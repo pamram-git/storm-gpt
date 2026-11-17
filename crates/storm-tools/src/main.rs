@@ -3,12 +3,14 @@
 //!   storm-tools build-base <db3k.db3> <spmbt.db3> <xref.db3> <corrections.toml> <out-dir>
 //!                                                             import, merge, compile, report
 //!   storm-tools report <base.bin>                             coverage report of a compiled base
+//!   storm-tools show <base.bin> <name>                        full record(s) with source and confidence
 //!
 //! Source databases are never modified (opened read-only) and never stored in the repository.
 
 mod import;
 mod merge;
 mod report;
+mod templates;
 
 use std::path::Path;
 
@@ -19,7 +21,10 @@ fn main() {
         Some("report") if args.len() == 3 => storm_data::Base::load(Path::new(&args[2]))
             .map(|b| println!("{}", report::markdown(&b)))
             .map_err(|e| e.to_string()),
-        _ => Err("usage: storm-tools build-base <db3k.db3> <spmbt.db3> <xref.db3> <corrections.toml> <out-dir> | report <base.bin>".into()),
+        Some("show") if args.len() == 4 => storm_data::Base::load(Path::new(&args[2]))
+            .map(|b| print!("{}", report::show(&b, &args[3])))
+            .map_err(|e| e.to_string()),
+        _ => Err("usage: storm-tools build-base <db3k.db3> <spmbt.db3> <xref.db3> <corrections.toml> <out-dir> | report <base.bin> | show <base.bin> <name>".into()),
     };
     if let Err(e) = r { eprintln!("error: {e}"); std::process::exit(1); }
 }

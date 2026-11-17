@@ -9,6 +9,30 @@ use storm_data::*;
 pub const NM: f64 = 1852.0;
 /// Class prefix of DB3K ground groups (CMO mobile facilities): formations, not single vehicles.
 pub const GROUP_CLASS: &str = "db3k-group-";
+/// Classes without armour: no armour template, not counted as missing armour.
+pub const UNARMOURED: [&str; 4] = ["Towed Artillery", "Mortar", "Truck", "Radar Vehicle"];
+
+/// DB3K ground unit category -> WinSPMBT class, so that both sources share one class vocabulary.
+fn ground_class(cat: Option<i64>) -> Option<&'static str> {
+    Some(match cat? {
+        2000 => "MBT",
+        2500 | 10000 | 10010 => "Scout Vehicle",
+        3000 | 3020 => "SP Howitzer",
+        3010 => "Towed Artillery",
+        3110 | 3120 | 4000 => "SP Rocket Launcher",
+        3200 => "Mortar",
+        5000 => "SP Flak",
+        6000 => "SP SAM",
+        7000 => "Engineer Vehicle",
+        8000 | 12000 => "Truck",
+        9000 | 14000 | 14100 => "Radar Vehicle",
+        11000 | 11010 | 11040 => "APC (Track)",
+        11500 => "APC (Wheel)",
+        13000 => "SP ATGM",
+        _ => return None,
+    })
+}
+
 /// Knot (m/s): DB3K speeds are in knots.
 pub const KT: f64 = NM / 3600.0;
 const YEAR: u16 = 2026;
@@ -59,7 +83,9 @@ fn db3k_record(d: &Connection, t: &Table, r: Db3kRow, iso: &str, sensor_ids: &mu
         let mut p = Platform {
             key: format!("db3k:{}:{id}", t.name.trim_start_matches("Data").to_lowercase()),
             name: name.trim().to_string(), domain: if group { Domain::Ground } else { t.domain },
-            class: if group { format!("{GROUP_CLASS}{}", cat.unwrap_or(0)) } else { format!("db3k-category-{}", cat.unwrap_or(0)) },
+            class: if group { format!("{GROUP_CLASS}{}", cat.unwrap_or(0)) }
+                   else if let (Domain::Ground, Some(c)) = (t.domain, ground_class(cat)) { c.to_string() }
+                   else { format!("db3k-category-{}", cat.unwrap_or(0)) },
             nations: vec![iso.to_string()],
             in_service: tr(y0.map(|a| (a as u16, y1.unwrap_or(0) as u16)), &src, Confidence::Manufacturer),
             length: tr(pos(len), &src, Confidence::Manufacturer), width: tr(pos(wid), &src, Confidence::Manufacturer),
@@ -191,7 +217,7 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
     let mut merge_log = crate::merge::apply(&mut platforms, &pairs);
     // WinSPMBT records left alone: enrich from the DB3K record of the same equipment filed under another nation.
     let mut enriched = Vec::new();
-    for (s_key, facility, id) in crate::merge::enrichment(&ro(xref_path)?, &platforms)? {
+    for (s_key, facility, id) in crate::merge::enrichment(&ro(xref_path)?, &platforms, &corrections)? {
         let Some(other) = db3k_ground(&d, facility, id, &mut sensor_ids, &mut weapon_ids)? else { continue };
         if let Some(p) = platforms.iter_mut().find(|p| p.key == s_key) {
             enriched.push(format!("| {} | {} | {} | {} |", p.name, other.name, other.key, if facility { "capteurs, armes" } else { "toutes valeurs" }));
@@ -199,6 +225,9 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
         }
     }
     merge_log += &format!("\n## Enrichissement par DB3K (fiches d'autres pays)\n\n{} fiches WinSPMBT complétées par la fiche DB3K du même matériel, quel que soit le pays qui l'emploie dans DB3K. Fiche véhicule : dimensions, masse, vitesse, SER, capteurs, armes. Groupement (section CMO) : capteurs et armes seulement. Dates et pays restent ceux de WinSPMBT.\n\n| WinSPMBT | DB3K | Clé DB3K | Apport |\n|---|---|---|---|\n{}\n", enriched.len(), enriched.join("\n"));
+
+    // --- Class templates for the fields still empty (task P0.6) ------------------------------
+    merge_log += &crate::templates::apply(&mut platforms);
 
     // --- Sensors and weapons referenced by the platforms ------------------------------------
     let mut sensors = Vec::new();

@@ -19,6 +19,9 @@ pub struct Corrections {
     /// Pairs from the cross-reference that must not be merged.
     #[serde(default)]
     pub reject: Vec<Pair>,
+    /// Enrichment imposed by hand: WinSPMBT record completed from a DB3K ground unit of a nation outside the theatre.
+    #[serde(default)]
+    pub enrich: Vec<Pair>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -73,15 +76,17 @@ pub fn pairs(x: &Connection, platforms: &[Platform], c: &Corrections) -> Result<
 
 /// WinSPMBT records not merged, with the best DB3K record of the same equipment (any operator):
 /// a ground unit (single vehicle) when there is one, otherwise a mobile facility (CMO group).
-pub fn enrichment(x: &Connection, platforms: &[Platform]) -> Result<Vec<(String, bool, i64)>, String> {
+pub fn enrichment(x: &Connection, platforms: &[Platform], c: &Corrections) -> Result<Vec<(String, bool, i64)>, String> {
     let e = |x: rusqlite::Error| x.to_string();
     let mut st = x.prepare(
         "select x.source_id from equipment_spmbt_units s join xref x on x.equipment_id = s.equipment_id
           where s.nation_id = ?1 and s.unit_slot = ?2 and x.source = 'DB3K' and x.confidence in ('high', 'medium')
             and (x.source_id like 'GroundUnit:%' or x.source_id like 'Facility:%')
           order by x.source_id like 'Facility:%', x.score desc, x.source_id limit 1").map_err(e)?;
+    let forced: BTreeMap<String, i64> = c.enrich.iter().map(|p| (format!("spmbt:{}", p.spmbt), p.db3k)).collect();
     let mut out = Vec::new();
     for p in platforms.iter().filter(|p| p.key.starts_with("spmbt:")) {
+        if let Some(&id) = forced.get(&p.key) { out.push((p.key.clone(), false, id)); continue; }
         let mut it = p.key.split(':').skip(1).map(|v| v.parse::<i64>());
         let (Some(Ok(n)), Some(Ok(sl))) = (it.next(), it.next()) else { continue };
         if let Ok(sid) = st.query_row([n, sl], |r| r.get::<_, String>(0)) {
@@ -122,6 +127,8 @@ pub fn apply(platforms: &mut Vec<Platform>, pairs: &BTreeMap<String, String>) ->
         d.max_speed = merge(d.max_speed.take(), s.max_speed);
         d.in_service = merge(d.in_service.take(), s.in_service);
         if d.armour.kinetic.is_empty() { d.armour = s.armour; }
+        // WinSPMBT classes (MBT, APC (Track), SP SAM…) are finer than DB3K ground categories.
+        d.class = s.class;
         for n in s.nations { if !d.nations.contains(&n) { d.nations.push(n); } }
         d.merged_from.push(s.key.clone());
         lines.push(format!("| {} | {} | {} |", s.name, d.name, s.key));

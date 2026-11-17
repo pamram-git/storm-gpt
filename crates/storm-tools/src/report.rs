@@ -3,7 +3,9 @@
 use std::collections::BTreeMap;
 use storm_data::*;
 
-type FieldConfidence = fn(&Platform) -> Option<Confidence>;
+/// Confidence of a field and whether it comes from a class template.
+type FieldConfidence = fn(&Platform) -> Option<(Confidence, bool)>;
+fn ct<T>(t: &Option<Traced<T>>) -> Option<(Confidence, bool)> { t.as_ref().map(|t| (t.confidence, matches!(t.source, Source::ClassTemplate { .. }))) }
 type Applies = fn(&Platform) -> bool;
 
 /// Reporting category: ground groups (CMO mobile facilities) are kept apart from single vehicles.
@@ -40,25 +42,28 @@ pub fn markdown(b: &Base) -> String {
     o += "## Plateformes par domaine et par pays\n\n| Domaine | Pays | Nombre |\n|---|---|---|\n";
     for ((c, n), k) in &by { o += &format!("| {} | {n} | {k} |\n", cat_fr(*c)); }
 
-    o += "\n## Couverture des champs\n\nSeules les plateformes concernées sont comptées : pas de masse ni de vitesse pour une installation, blindage pour les véhicules terrestres seulement ; les groupements DB3K ne comptent que pour la SER.\n\n";
-    o += "| Champ | Concernées | Measured | Manufacturer | Estimated | Placeholder | Manquant |\n|---|---|---|---|---|---|---|\n";
+    o += "\n## Couverture des champs\n\nSeules les plateformes concernées sont comptées : pas de masse ni de vitesse pour une installation, blindage pour les véhicules terrestres blindés seulement (pas les pièces tractées, mortiers, camions, véhicules radar) ; les groupements DB3K ne comptent que pour la SER.\n\n";
+    o += "| Champ | Concernées | Measured | Manufacturer | Estimated | dont gabarit | Placeholder | Manquant |\n|---|---|---|---|---|---|---|---|\n";
     let fields: [(&str, Applies, FieldConfidence); 6] = [
-        ("Longueur", vehicle, |p| p.length.as_ref().map(|t| t.confidence)),
-        ("Masse", |p| vehicle(p) && p.domain != Domain::Facility, |p| p.mass.as_ref().map(|t| t.confidence)),
-        ("Équipage", vehicle, |p| p.crew.as_ref().map(|t| t.confidence)),
-        ("Vitesse max.", |p| vehicle(p) && p.domain != Domain::Facility, |p| p.max_speed.as_ref().map(|t| t.confidence)),
-        ("SER radar", |_| true, |p| p.rcs.as_ref().map(|t| t.confidence)),
-        ("Blindage (terrestre)", |p| vehicle(p) && p.domain == Domain::Ground, |p| p.armour.kinetic.values().next().map(|t| t.confidence)),
+        ("Longueur", vehicle, |p| ct(&p.length)),
+        ("Masse", |p| vehicle(p) && p.domain != Domain::Facility, |p| ct(&p.mass)),
+        ("Équipage", vehicle, |p| ct(&p.crew)),
+        ("Vitesse max.", |p| vehicle(p) && p.domain != Domain::Facility, |p| ct(&p.max_speed)),
+        ("SER radar", |_| true, |p| ct(&p.rcs)),
+        ("Blindage (terrestre)", |p| vehicle(p) && p.domain == Domain::Ground && !crate::import::UNARMOURED.contains(&p.class.as_str()), |p| ct(&p.armour.kinetic.values().next().cloned())),
     ];
     for (name, applies, f) in fields {
         let mut acc: BTreeMap<Confidence, usize> = BTreeMap::new();
-        let (mut total, mut missing) = (0, 0);
+        let (mut total, mut missing, mut tpl) = (0, 0, 0);
         for p in b.platforms.iter().filter(|p| applies(p)) {
             total += 1;
-            match f(p) { Some(c) => *acc.entry(c).or_default() += 1, None => missing += 1 }
+            match f(p) {
+                Some((c, t)) => { *acc.entry(c).or_default() += 1; if t { tpl += 1; } }
+                None => missing += 1,
+            }
         }
         let g = |c| acc.get(&c).copied().unwrap_or(0);
-        o += &format!("| {name} | {total} | {} | {} | {} | {} | {missing} |\n", g(Confidence::Measured), g(Confidence::Manufacturer), g(Confidence::Estimated), g(Confidence::Placeholder));
+        o += &format!("| {name} | {total} | {} | {} | {} | {tpl} | {} | {missing} |\n", g(Confidence::Measured), g(Confidence::Manufacturer), g(Confidence::Estimated), g(Confidence::Placeholder));
     }
     let air: Vec<&Platform> = b.platforms.iter().filter(|p| p.domain == Domain::Air).collect();
     let armed = air.iter().filter(|p| !p.weapons.is_empty()).count();
@@ -66,6 +71,60 @@ pub fn markdown(b: &Base) -> String {
     let gv: Vec<&Platform> = b.platforms.iter().filter(|p| vehicle(p) && p.domain == Domain::Ground).collect();
     let armed = gv.iter().filter(|p| !p.weapons.is_empty()).count();
     o += &format!("Véhicules terrestres avec au moins une arme : {armed} sur {}.\n", gv.len());
-    o += "\nLes champs manquants seront comblés par les gabarits par classe (tâche P0.6) puis par le recalage (P0.7).\n";
+    // Classes holding placeholders: where re-calibration and class curation pay off first.
+    let mut ph: BTreeMap<(String, String), usize> = BTreeMap::new();
+    for p in &b.platforms {
+        let n = [ct(&p.length), ct(&p.mass), ct(&p.max_speed), ct(&p.rcs), ct(&p.armour.kinetic.values().next().cloned())]
+            .iter().filter(|c| matches!(c, Some((Confidence::Placeholder, _)))).count();
+        if n > 0 { *ph.entry((cat_fr(cat(p)).to_string(), p.class.clone())).or_default() += 1; }
+    }
+    let mut ph: Vec<_> = ph.into_iter().collect();
+    ph.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+    o += "\n### Classes comptant des valeurs « placeholder » (15 premières)\n\n| Domaine | Classe | Fiches |\n|---|---|---|\n";
+    for ((d, c), n) in ph.iter().take(15) { o += &format!("| {d} | {c} | {n} |\n"); }
+    o += "\nLes valeurs « placeholder » et issues de gabarits seront remplacées en priorité par le recalage (P0.7).\n";
+    o
+}
+
+fn src_fr(s: &Source) -> String {
+    match s {
+        Source::Db3k { table, id } => format!("DB3K {table} #{id}"),
+        Source::Cwdb { table, id } => format!("CWDB {table} #{id}"),
+        Source::Spmbt { nation, slot } => format!("WinSPMBT nation {nation} emplacement {slot}"),
+        Source::Manual { reference } => format!("manuel : {reference}"),
+        Source::ClassTemplate { class } => format!("gabarit {class}"),
+        Source::Default => "défaut du domaine".into(),
+    }
+}
+
+fn line<T>(name: &str, t: &Option<Traced<T>>, fmt: impl Fn(&T) -> String) -> String {
+    match t {
+        Some(t) => format!("  {name:<22} {:<28} {:?}, {}\n", fmt(&t.value), t.confidence, src_fr(&t.source)),
+        None => format!("  {name:<22} —\n"),
+    }
+}
+
+/// Full record of every platform whose name contains `needle` (case-insensitive), in French.
+pub fn show(b: &Base, needle: &str) -> String {
+    let n = needle.to_lowercase();
+    let mut o = String::new();
+    for p in b.platforms.iter().filter(|p| p.name.to_lowercase().contains(&n)) {
+        o += &format!("{} [{}] — {} — classe {} — pays {}\n", p.name, p.key, cat_fr(cat(p)), p.class, p.nations.join(", "));
+        o += &line("en service", &p.in_service, |v| format!("{}–{}", v.0, if v.1 == 0 { "…".into() } else { v.1.to_string() }));
+        o += &line("longueur", &p.length, |v| format!("{v:.2} m"));
+        o += &line("largeur", &p.width, |v| format!("{v:.2} m"));
+        o += &line("masse", &p.mass, |v| format!("{:.1} t", v / 1000.0));
+        o += &line("équipage", &p.crew, |v| v.to_string());
+        o += &line("vitesse max.", &p.max_speed, |v| format!("{:.0} km/h ({:.0} nd)", v * 3.6, v * 3600.0 / 1852.0));
+        o += &line("SER (av/fl/ar/dessus)", &p.rcs, |v| format!("{:.2}/{:.2}/{:.2}/{:.2} m²", v.front, v.side, v.rear, v.top));
+        for (lab, map) in [("blindage EC", &p.armour.kinetic), ("blindage CC", &p.armour.shaped)] {
+            if let (Some(f), Some(t)) = (map.get(&Face::HullFront), map.get(&Face::TurretFront)) {
+                o += &format!("  {lab:<22} {:<28} {:?}, {}\n", format!("caisse {:.0} / tourelle {:.0} mm", f.value * 1000.0, t.value * 1000.0), f.confidence, src_fr(&f.source));
+            }
+        }
+        o += &format!("  capteurs {}, armes {}{}\n\n", p.sensors.len(), p.weapons.len(),
+            if p.merged_from.is_empty() { String::new() } else { format!(", fusionné depuis {}", p.merged_from.join(", ")) });
+    }
+    if o.is_empty() { o = format!("aucune plateforme ne contient « {needle} »\n"); }
     o
 }

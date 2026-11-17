@@ -1,9 +1,21 @@
 # Manual corrections to the WinSPMBT -> DB3K merge (lot P0, task P0.5).
 #
-# [[pair]]    forces a merge the cross-reference missed.
+# [[pair]]    forces a merge the cross-reference missed (DB3K record of a theatre nation).
 # [[reject]]  forbids a merge the cross-reference proposed.
+# [[enrich]]  completes a WinSPMBT record from a DB3K ground unit filed under a nation
+#             outside the theatre (all values but service dates and nations).
 #   spmbt  = "<WinSPMBT nation id>:<unit slot>"
 #   db3k   = <DB3K DataGroundUnit ID>
 #   reason = free text (source of the decision)
 #
 # Values only: no extract of the source databases is stored here.
+
+[[pair]]
+spmbt = "11:59"
+db3k = 136
+reason = "T-90M Proryv = T-90M (name variant missed by the cross-reference)"
+
+[[enrich]]
+spmbt = "2:9"
+db3k = 23
+reason = "M1A1P (Poland, ex-US M1A1 FEP) completed from DB3K M1A1HC Abrams"
