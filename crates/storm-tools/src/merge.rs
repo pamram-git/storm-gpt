@@ -22,7 +22,13 @@ pub struct Corrections {
     /// Enrichment imposed by hand: WinSPMBT record completed from a DB3K ground unit of a nation outside the theatre.
     #[serde(default)]
     pub enrich: Vec<Pair>,
+    /// Equipment of a nation absent from WinSPMBT, attached to the record of another nation.
+    #[serde(default)]
+    pub attach: Vec<Attach>,
 }
+
+#[derive(Debug, Deserialize)]
+pub struct Attach { pub nation: String, pub spmbt: String, pub reason: String }
 
 #[derive(Debug, Deserialize)]
 pub struct Pair {

@@ -139,6 +139,55 @@ pub fn db3k_ground(d: &Connection, facility: bool, id: i64, sensor_ids: &mut BTr
     match row { Ok(r) => db3k_record(d, t, r, "", sensor_ids, weapon_ids).map(Some), Err(rusqlite::Error::QueryReturnedNoRows) => Ok(None), Err(x) => Err(e(x)) }
 }
 
+/// One WinSPMBT unit as read from `v_units_physical`.
+pub struct SpRow { slot: i64, name: String, class: String, y0: i64, y1: i64, crew: Option<i64>, kmh: Option<f64>,
+                   kmh_conf: Option<String>, ke: [f64; 7], ce: [f64; 7], era: Option<String> }
+
+fn spmbt_rows(s: &Connection, filter: &str, params: (i64, i64)) -> Result<Vec<SpRow>, String> {
+    let e = |x: rusqlite::Error| x.to_string();
+    let mut st = s.prepare(&format!("select unit_slot, name, class_name, start_year, end_year, crew, speed_road_kmh, speed_confidence,
+            rha_ke_hf_mm, rha_ke_hs_mm, rha_ke_hr_mm, rha_ke_tf_mm, rha_ke_ts_mm, rha_ke_tr_mm, rha_ke_top_mm,
+            rha_ce_hf_mm, rha_ce_hs_mm, rha_ce_hr_mm, rha_ce_tf_mm, rha_ce_ts_mm, rha_ce_tr_mm, rha_ce_top_mm, era_type
+         from v_units_physical where {filter} order by unit_slot")).map_err(e)?;
+    let rows = st.query_map(params, |r| {
+        let mut ke = [0f64; 7];
+        let mut ce = [0f64; 7];
+        for i in 0..7 { ke[i] = r.get::<_, Option<f64>>(8 + i)?.unwrap_or(0.0); ce[i] = r.get::<_, Option<f64>>(15 + i)?.unwrap_or(0.0); }
+        Ok(SpRow { slot: r.get(0)?, name: r.get(1)?, class: r.get(2)?, y0: r.get(3)?, y1: r.get(4)?, crew: r.get(5)?, kmh: r.get(6)?,
+                   kmh_conf: r.get(7)?, ke, ce, era: r.get(22)? })
+    }).map_err(e)?;
+    rows.collect::<Result<Vec<_>, _>>().map_err(e)
+}
+
+/// Add a WinSPMBT unit for nation `iso`; the same equipment in several nations is one platform with several operators.
+fn add_spmbt(platforms: &mut Vec<Platform>, by_name: &mut BTreeMap<String, usize>, nid: u16, r: SpRow, iso: &str) {
+    let name = r.name.trim().to_string();
+    if let Some(&i) = by_name.get(&name) {
+        if !platforms[i].nations.iter().any(|n| n == iso) { platforms[i].nations.push(iso.to_string()); }
+        return;
+    }
+    let src = Source::Spmbt { nation: nid, slot: r.slot as u16 };
+    // Speed calibrated on DB3K (study E7): "high"/"medium"/"estimated" are usable estimates, anything else is a placeholder.
+    let conf_speed = match r.kmh_conf.as_deref() { Some("high" | "medium" | "estimated") => Confidence::Estimated, _ => Confidence::Placeholder };
+    let mut armour = Armour::default();
+    for (i, f) in FACES.iter().enumerate() {
+        armour.kinetic.insert(*f, Traced::new(r.ke[i] / 1000.0, src.clone(), Confidence::Estimated));
+        armour.shaped.insert(*f, Traced::new(r.ce[i] / 1000.0, src.clone(), Confidence::Estimated));
+    }
+    armour.era = tr(r.era.filter(|x| !x.is_empty() && x != "none"), &src, Confidence::Estimated);
+    platforms.push(Platform {
+        key: format!("spmbt:{nid}:{}", r.slot), name: name.clone(), domain: Domain::Ground, class: r.class,
+        nations: vec![iso.to_string()],
+        // WinSPMBT stops every service date at its 2025 horizon: 2025 or later means still in service (0).
+        in_service: Some(Traced::new((r.y0 as u16, if r.y1 >= 2025 { 0 } else { r.y1 as u16 }), src.clone(), Confidence::Estimated)),
+        length: None, width: None, height: None, mass: None,
+        crew: tr(r.crew.filter(|c| *c > 0).map(|c| c as u32), &src, Confidence::Estimated),
+        max_speed: tr(pos(r.kmh).map(|v| v / 3.6), &src, conf_speed),
+        rcs: None, armour, sensors: vec![], weapons: vec![], merged_from: vec![],
+    });
+    by_name.insert(name, platforms.len() - 1);
+}
+
 pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_path: &Path, out: &Path) -> Result<(), String> {
     let d = ro(db3k_path)?;
     let s = ro(spmbt_path)?;
@@ -166,55 +215,31 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
     }
 
     // --- WinSPMBT ground vehicles (converted values, view v_units_physical) ------------------
+    let corrections = crate::merge::Corrections::load(corrections_path)?;
     let mut by_name: BTreeMap<String, usize> = BTreeMap::new();
     for (iso, _, spmbt) in NATIONS {
         let Some(nid) = spmbt else { continue };
-        let mut st = s.prepare("select unit_slot, name, class_name, start_year, end_year, crew, speed_road_kmh, speed_confidence,
-                rha_ke_hf_mm, rha_ke_hs_mm, rha_ke_hr_mm, rha_ke_tf_mm, rha_ke_ts_mm, rha_ke_tr_mm, rha_ke_top_mm,
-                rha_ce_hf_mm, rha_ce_hs_mm, rha_ce_hr_mm, rha_ce_tf_mm, rha_ce_ts_mm, rha_ce_tr_mm, rha_ce_top_mm, era_type
-             from v_units_physical where nation_id = ?1 and start_year <= ?2 and end_year >= 2023 order by unit_slot").map_err(e)?;
-        let rows = st.query_map((nid, YEAR), |r| {
-            let mut ke = [0f64; 7];
-            let mut ce = [0f64; 7];
-            for i in 0..7 { ke[i] = r.get::<_, Option<f64>>(8 + i)?.unwrap_or(0.0); ce[i] = r.get::<_, Option<f64>>(15 + i)?.unwrap_or(0.0); }
-            Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?, r.get::<_, i64>(3)?, r.get::<_, i64>(4)?,
-                r.get::<_, Option<i64>>(5)?, r.get::<_, Option<f64>>(6)?, r.get::<_, Option<String>>(7)?, ke, ce, r.get::<_, Option<String>>(22)?))
-        }).map_err(e)?;
-        for row in rows {
-            let (slot, name, class, y0, y1, crew, kmh, kmh_conf, ke, ce, era) = row.map_err(e)?;
-            if !GROUND_CLASSES.contains(&class.as_str()) { continue; }
-            let name = name.trim().to_string();
-            // Same equipment in several nations: one platform, several operators (national variants later).
-            if let Some(&i) = by_name.get(&name) {
-                if !platforms[i].nations.iter().any(|n| n == iso) { platforms[i].nations.push(iso.to_string()); }
-                continue;
-            }
-            let src = Source::Spmbt { nation: nid, slot: slot as u16 };
-            // Speed calibrated on DB3K (study E7): "high"/"medium"/"estimated" are usable estimates, anything else is a placeholder.
-            let conf_speed = match kmh_conf.as_deref() { Some("high" | "medium" | "estimated") => Confidence::Estimated, _ => Confidence::Placeholder };
-            let mut armour = Armour::default();
-            for (i, f) in FACES.iter().enumerate() {
-                armour.kinetic.insert(*f, Traced::new(ke[i] / 1000.0, src.clone(), Confidence::Estimated));
-                armour.shaped.insert(*f, Traced::new(ce[i] / 1000.0, src.clone(), Confidence::Estimated));
-            }
-            armour.era = tr(era.filter(|x| !x.is_empty() && x != "none"), &src, Confidence::Estimated);
-            platforms.push(Platform {
-                key: format!("spmbt:{nid}:{slot}"), name: name.clone(), domain: Domain::Ground, class: class.clone(),
-                nations: vec![iso.to_string()],
-                in_service: Some(Traced::new((y0 as u16, y1 as u16), src.clone(), Confidence::Estimated)),
-                length: None, width: None, height: None, mass: None,
-                crew: tr(crew.filter(|c| *c > 0).map(|c| c as u32), &src, Confidence::Estimated),
-                max_speed: tr(pos(kmh).map(|v| v / 3.6), &src, conf_speed),
-                rcs: None, armour, sensors: vec![], weapons: vec![], merged_from: vec![],
-            });
-            by_name.insert(name, platforms.len() - 1);
+        for r in spmbt_rows(&s, "nation_id = ?1 and start_year <= ?2 and end_year >= 2023", (nid as i64, YEAR as i64))? {
+            if !GROUND_CLASSES.contains(&r.class.as_str()) { continue; }
+            add_spmbt(&mut platforms, &mut by_name, nid, r, iso);
         }
+    }
+    // Equipment of nations absent from WinSPMBT (Baltic states), attached by hand to the record of
+    // another nation (data/corrections.toml, [[attach]]).
+    let mut attached = Vec::new();
+    for a in &corrections.attach {
+        let mut it = a.spmbt.split(':').map(|v| v.parse::<u16>());
+        let (Some(Ok(nid)), Some(Ok(slot))) = (it.next(), it.next()) else { return Err(format!("corrections.toml: bad spmbt key {}", a.spmbt)); };
+        let Some(r) = spmbt_rows(&s, "nation_id = ?1 and unit_slot = ?2", (nid as i64, slot as i64))?.pop()
+            else { return Err(format!("corrections.toml: no WinSPMBT unit {}", a.spmbt)); };
+        attached.push(format!("| {} | {} | {} | {} |", a.nation, r.name.trim(), a.spmbt, a.reason));
+        add_spmbt(&mut platforms, &mut by_name, nid, r, &a.nation);
     }
 
     // --- Merge WinSPMBT records into their DB3K counterparts (task P0.5) ---------------------
-    let corrections = crate::merge::Corrections::load(corrections_path)?;
     let pairs = crate::merge::pairs(&ro(xref_path)?, &platforms, &corrections)?;
-    let mut merge_log = crate::merge::apply(&mut platforms, &pairs);
+    let mut merge_log = format!("\n## Rattachements manuels (pays absents de WinSPMBT)\n\n{} matériels rattachés.\n\n| Pays | Fiche WinSPMBT | Clé | Justification |\n|---|---|---|---|\n{}\n", attached.len(), attached.join("\n"));
+    merge_log += &crate::merge::apply(&mut platforms, &pairs);
     // WinSPMBT records left alone: enrich from the DB3K record of the same equipment filed under another nation.
     let mut enriched = Vec::new();
     for (s_key, facility, id) in crate::merge::enrichment(&ro(xref_path)?, &platforms, &corrections)? {

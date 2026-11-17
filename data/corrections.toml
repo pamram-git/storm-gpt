@@ -19,3 +19,92 @@ reason = "T-90M Proryv = T-90M (name variant missed by the cross-reference)"
 spmbt = "2:9"
 db3k = 23
 reason = "M1A1P (Poland, ex-US M1A1 FEP) completed from DB3K M1A1HC Abrams"
+
+[[pair]]
+spmbt = "44:55"
+db3k = 368
+reason = "Boxer APC = Boxer GTK (German transport variant)"
+
+[[enrich]]
+spmbt = "7:600"
+db3k = 256
+reason = "Scimitar LEP completed from DB3K FV107 Scimitar"
+
+[[enrich]]
+spmbt = "7:358"
+db3k = 255
+reason = "Spartan completed from DB3K FV103 Spartan"
+
+[[enrich]]
+spmbt = "46:42"
+db3k = 409
+reason = "M109A5Oe completed from DB3K M109A5"
+
+[[enrich]]
+spmbt = "12:545"
+db3k = 187
+reason = "HIMARS completed from DB3K M142 HIMARS"
+
+# --- Baltic states (absent from WinSPMBT): equipment in service in 2026 --------------------------
+# Only deliveries established before 2026; pending ones (Patria 6x6, Lithuanian CAESAR and HIMARS,
+# Latvian HIMARS and NASAMS) are added when confirmed.
+
+[[attach]]
+nation = "EE"
+spmbt = "28:114"
+reason = "CV9035EE: ex-Dutch CV9035NL bought by Estonia (2014-2016)"
+
+[[attach]]
+nation = "EE"
+spmbt = "65:49"
+reason = "XA-180EST: ex-Finnish Patria XA-180"
+
+[[attach]]
+nation = "EE"
+spmbt = "28:118"
+reason = "XA-188: ex-Dutch vehicles bought by Estonia"
+
+[[attach]]
+nation = "EE"
+spmbt = "65:329"
+reason = "K9EST Thunder: same K9 standard as the Finnish K9FIN Moukari"
+
+[[attach]]
+nation = "EE"
+spmbt = "12:545"
+reason = "M142 HIMARS: delivered to Estonia in 2025"
+
+[[attach]]
+nation = "LV"
+spmbt = "7:600"
+reason = "CVR(T) Scimitar: ex-British vehicles in Latvian service since 2015"
+
+[[attach]]
+nation = "LV"
+spmbt = "7:358"
+reason = "CVR(T) Spartan: ex-British vehicles in Latvian service since 2015"
+
+[[attach]]
+nation = "LV"
+spmbt = "46:42"
+reason = "M109A5Oe: ex-Austrian howitzers bought by Latvia (2017)"
+
+[[attach]]
+nation = "LT"
+spmbt = "44:56"
+reason = "IFV Vilkas: Boxer IFV (Lithuanian variant with Samson turret)"
+
+[[attach]]
+nation = "LT"
+spmbt = "44:106"
+reason = "PzH 2000: delivered to Lithuania from 2016"
+
+[[attach]]
+nation = "LT"
+spmbt = "28:110"
+reason = "M113A1/A2: Lithuanian APC fleet"
+
+[[attach]]
+nation = "LT"
+spmbt = "65:349"
+reason = "NASAMS: in Lithuanian service since 2020"
