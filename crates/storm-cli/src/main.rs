@@ -96,6 +96,51 @@ fn demo(args: &[String]) -> Result<(), String> {
     else { Err("fingerprints differ".into()) }
 }
 
+/// `storm terrain <dir> <lat> <lon>` or `storm terrain <dir> check <checkpoints.csv>`.
+fn terrain(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    let t = storm_geo::terrain::Terrain::open(&args[2], 2000)?;
+    if args.get(3).map(String::as_str) == Some("check") {
+        let csv = std::fs::read_to_string(args.get(4).ok_or("missing checkpoints.csv")?)?;
+        let (mut n, mut worst, mut missing) = (0usize, 0.0f64, 0usize);
+        let t0 = now();
+        for line in csv.lines().skip(1) {
+            let f: Vec<&str> = line.split(',').collect();
+            let (level, lat, lon, want): (u8, f64, f64, f64) = (f[0].parse()?, f[1].parse()?, f[2].parse()?, f[3].parse()?);
+            match t.height_at(level, lat, lon) {
+                Some(h) => { worst = worst.max((h - want).abs()); n += 1; }
+                None => missing += 1,
+            }
+        }
+        let cold = t0.elapsed().as_secs_f64() * 1e6 / n.max(1) as f64;
+        // Second pass: tiles already decoded, cost of the interpolation itself.
+        let t1 = now();
+        let mut sum = 0.0;
+        for _ in 0..100 {
+            for line in csv.lines().skip(1) {
+                let f: Vec<&str> = line.split(',').collect();
+                sum += t.height_at(f[0].parse()?, f[1].parse()?, f[2].parse()?).unwrap_or(0.0);
+            }
+        }
+        let warm = t1.elapsed().as_secs_f64() * 1e6 / (100 * n.max(1)) as f64;
+        println!("levels {:?}: {n} points checked, {missing} not covered, worst difference {worst:.6} m", t.levels());
+        println!("cost per point: {cold:.1} µs cold (tile read + inflate), {warm:.2} µs warm incl. CSV parsing (checksum {sum:.0})");
+        // Tolerance: the CSV rounds coordinates to 1e-9 degree (0.1 mm), heights to 1e-6 m.
+        if worst > 1e-3 || missing > 0 { return Err("terrain check failed".into()); }
+        println!("RESULT: Rust reader = Python reference");
+        return Ok(());
+    }
+    let lat: f64 = args.get(3).ok_or("missing lat")?.parse()?;
+    let lon: f64 = args.get(4).ok_or("missing lon")?.parse()?;
+    for &l in t.levels() {
+        match t.height_at(l, lat, lon) {
+            Some(h) => println!("L{l}: {h:.2} m"),
+            None => println!("L{l}: not covered"),
+        }
+    }
+    println!("height: {:.2} m", t.height(lat, lon));
+    Ok(())
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
@@ -123,6 +168,7 @@ fn main() {
         }
         Some("run") if args.len() >= 3 => if let Err(e) = run(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("demo") if args.len() >= 3 => if let Err(e) = demo(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("terrain") if args.len() >= 4 => if let Err(e) = terrain(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("version") | None => println!("{}", storm_core::version_string()),
         Some(other) => { eprintln!("unknown command: {other}"); std::process::exit(2); }
     }

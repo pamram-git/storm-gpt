@@ -1,5 +1,7 @@
 //! STORM geography: geodesy, terrain, line of sight (study E8). Filled in lot P2.
 
+pub mod terrain;
+
 use storm_core::math::{self, R_EARTH, R_EFF};
 
 /// WGS84-sphere ECEF position (m) from latitude/longitude (rad) and altitude (m).

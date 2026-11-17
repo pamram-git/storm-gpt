@@ -3554,6 +3554,7 @@ dependencies = [
  "rayon",
  "storm-core",
  "storm-data",
+ "storm-geo",
 ]
 
 [[package]]
@@ -3580,6 +3581,7 @@ dependencies = [
 name = "storm-geo"
 version = "0.0.1"
 dependencies = [
+ "miniz_oxide 0.8.9",
  "storm-core",
 ]
 

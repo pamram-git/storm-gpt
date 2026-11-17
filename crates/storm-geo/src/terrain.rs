@@ -1,0 +1,400 @@
+//! Engine elevation grids (lot P2.3): land + sea heights read on demand from cell files.
+//!
+//! # Layout on disk
+//! `<root>/L<level>/N<lat>_E<lon>.ster`, one file per 1 x 1 degree cell, named after its
+//! south-west corner. Levels: 0 = 1 arc-second (about 30 m), 1 = 3 arc-seconds (about 90 m),
+//! 2 = 15 arc-seconds (about 450 m). Level 0 only covers the combat zone.
+//!
+//! # Cell file (format 1, little-endian)
+//! ```text
+//! magic "STORMTER" | format u32 | level u32 | lat i32 | lon i32 | per_degree u32 | tile u32 | tiles u32
+//! index: tiles x { offset u64 | len u32 | constant i16 | reserved u16 }   (len 0 = constant tile)
+//! payloads: zlib( TILE x TILE int16, row by row, each row delta-encoded with wrapping arithmetic )
+//! ```
+//! Tiles are 240 x 240 cells, so that a degree holds a whole number of them at every level
+//! (15 x 15, 5 x 5 and 1 x 1).
+//!
+//! # Sampling
+//! Value (row r, column c) of a cell is the height at the centre of its pixel:
+//! latitude `lat + 1 - (r + 0.5) / per_degree`, longitude `lon + (c + 0.5) / per_degree`
+//! (GDAL "pixel is area" convention of the preparation chain). Heights are integer metres;
+//! [`Terrain::height`] interpolates bilinearly between the four surrounding centres, across
+//! tile and cell boundaries. The result is a pure function of the files: the tile cache only
+//! changes speed, never values.
+
+use std::collections::BTreeMap;
+use std::fs::File;
+use std::io::{self, Read, Seek, SeekFrom};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+
+pub const MAGIC: &[u8; 8] = b"STORMTER";
+pub const FORMAT: u32 = 1;
+pub const TILE: usize = 240;
+/// Cells per degree for levels 0, 1 and 2.
+pub const PER_DEGREE: [u32; 3] = [3600, 1200, 240];
+const HEADER: usize = 8 + 4 * 7;
+const ENTRY: usize = 16;
+
+#[derive(Debug)]
+pub enum TerrainError {
+    Io(io::Error),
+    Format(String),
+}
+
+impl std::fmt::Display for TerrainError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            TerrainError::Io(e) => write!(f, "terrain: {e}"),
+            TerrainError::Format(m) => write!(f, "terrain: {m}"),
+        }
+    }
+}
+
+impl std::error::Error for TerrainError {}
+
+impl From<io::Error> for TerrainError {
+    fn from(e: io::Error) -> Self {
+        TerrainError::Io(e)
+    }
+}
+
+fn bad(m: String) -> TerrainError {
+    TerrainError::Format(m)
+}
+
+/// File name of a cell, from its south-west corner (whole degrees).
+pub fn cell_name(lat: i32, lon: i32) -> String {
+    let ns = if lat >= 0 { format!("N{lat:02}") } else { format!("S{:02}", -lat) };
+    let ew = if lon >= 0 { format!("E{lon:03}") } else { format!("W{:03}", -lon) };
+    format!("{ns}_{ew}.ster")
+}
+
+#[derive(Clone, Copy)]
+struct Entry {
+    offset: u64,
+    len: u32,
+    constant: i16,
+}
+
+struct Cell {
+    path: PathBuf,
+    entries: Vec<Entry>,
+}
+
+type CellKey = (u8, i32, i32);
+type TileKey = (u8, i32, i32, u32);
+
+/// Bounded, least-recently-used tile cache. Ordered maps only (engine rule, ADR-04).
+struct Cache {
+    cells: BTreeMap<CellKey, Option<Arc<Cell>>>,
+    tiles: BTreeMap<TileKey, (u64, Arc<[i16]>)>,
+    by_use: BTreeMap<u64, TileKey>,
+    clock: u64,
+    capacity: usize,
+}
+
+/// Elevation of a theatre, read on demand from its cell files.
+pub struct Terrain {
+    root: PathBuf,
+    levels: Vec<u8>,
+    cache: Mutex<Cache>,
+}
+
+impl Terrain {
+    /// Opens a terrain folder. `capacity` = number of decoded tiles kept in memory
+    /// (one tile = 112.5 KiB; 1 000 tiles ≈ 110 MiB).
+    pub fn open(root: impl AsRef<Path>, capacity: usize) -> Result<Terrain, TerrainError> {
+        let root = root.as_ref().to_path_buf();
+        let levels: Vec<u8> = (0..PER_DEGREE.len() as u8).filter(|l| root.join(format!("L{l}")).is_dir()).collect();
+        if levels.is_empty() {
+            return Err(bad(format!("no level folder (L0, L1, L2) in {}", root.display())));
+        }
+        Ok(Terrain {
+            root,
+            levels,
+            cache: Mutex::new(Cache {
+                cells: BTreeMap::new(),
+                tiles: BTreeMap::new(),
+                by_use: BTreeMap::new(),
+                clock: 0,
+                capacity: capacity.max(4),
+            }),
+        })
+    }
+
+    /// Levels present on disk, finest first.
+    pub fn levels(&self) -> &[u8] {
+        &self.levels
+    }
+
+    /// Height (m) at a point, from the finest level that covers it; 0 (sea level) outside the theatre.
+    pub fn height(&self, lat_deg: f64, lon_deg: f64) -> f64 {
+        for &l in &self.levels {
+            if let Some(h) = self.height_at(l, lat_deg, lon_deg) {
+                return h;
+            }
+        }
+        0.0
+    }
+
+    /// Bilinear height (m) on one level, or `None` if one of the four samples is not covered.
+    pub fn height_at(&self, level: u8, lat_deg: f64, lon_deg: f64) -> Option<f64> {
+        let per = f64::from(PER_DEGREE[level as usize]);
+        let y = lat_deg * per - 0.5;
+        let x = lon_deg * per - 0.5;
+        let (j0, i0) = (y.floor(), x.floor());
+        let (fy, fx) = (y - j0, x - i0);
+        let (j0, i0) = (j0 as i64, i0 as i64);
+        let s00 = f64::from(self.sample(level, j0, i0)?);
+        let s01 = f64::from(self.sample(level, j0, i0 + 1)?);
+        let s10 = f64::from(self.sample(level, j0 + 1, i0)?);
+        let s11 = f64::from(self.sample(level, j0 + 1, i0 + 1)?);
+        let south = s00 + (s01 - s00) * fx;
+        let north = s10 + (s11 - s10) * fx;
+        Some(south + (north - south) * fy)
+    }
+
+    /// Raw sample by global indices: `j` counts pixel rows northwards from the equator,
+    /// `i` pixel columns eastwards from the Greenwich meridian, at this level's resolution.
+    pub fn sample(&self, level: u8, j: i64, i: i64) -> Option<i16> {
+        let per = i64::from(PER_DEGREE[level as usize]);
+        let (lat, lon) = (j.div_euclid(per) as i32, i.div_euclid(per) as i32);
+        let row = (per - 1 - j.rem_euclid(per)) as usize;
+        let col = i.rem_euclid(per) as usize;
+        let tiles_per_side = per as usize / TILE;
+        let t = (row / TILE) * tiles_per_side + col / TILE;
+        let tile = self.tile(level, lat, lon, t as u32)?;
+        Some(tile[(row % TILE) * TILE + col % TILE])
+    }
+
+    fn tile(&self, level: u8, lat: i32, lon: i32, t: u32) -> Option<Arc<[i16]>> {
+        let key = (level, lat, lon, t);
+        let mut c = self.cache.lock().unwrap_or_else(|p| p.into_inner());
+        c.clock += 1;
+        let now = c.clock;
+        if let Some((stamp, data)) = c.tiles.get(&key).map(|(s, d)| (*s, d.clone())) {
+            c.by_use.remove(&stamp);
+            c.by_use.insert(now, key);
+            c.tiles.insert(key, (now, data.clone()));
+            return Some(data);
+        }
+        let cell = match c.cells.get(&(level, lat, lon)) {
+            Some(cell) => cell.clone()?,
+            None => {
+                let path = self.root.join(format!("L{level}")).join(cell_name(lat, lon));
+                let cell = if path.exists() {
+                    // A corrupt file is a preparation error: say it loudly rather than treat it as sea.
+                    Some(Arc::new(read_index(&path, level, lat, lon).unwrap_or_else(|e| panic!("{e}"))))
+                } else {
+                    None
+                };
+                c.cells.insert((level, lat, lon), cell.clone());
+                cell?
+            }
+        };
+        let data: Arc<[i16]> = read_tile(&cell, t as usize).unwrap_or_else(|e| panic!("{e}")).into();
+        while c.tiles.len() >= c.capacity {
+            let Some((_, old)) = c.by_use.pop_first() else { break };
+            c.tiles.remove(&old);
+        }
+        c.by_use.insert(now, key);
+        c.tiles.insert(key, (now, data.clone()));
+        Some(data)
+    }
+}
+
+fn u32_at(b: &[u8], o: usize) -> u32 {
+    u32::from_le_bytes(b[o..o + 4].try_into().unwrap())
+}
+
+fn read_index(path: &Path, level: u8, lat: i32, lon: i32) -> Result<Cell, TerrainError> {
+    let mut f = File::open(path)?;
+    let mut h = [0u8; HEADER];
+    f.read_exact(&mut h)?;
+    let name = path.display();
+    if &h[..8] != MAGIC {
+        return Err(bad(format!("{name}: not a STORM terrain cell")));
+    }
+    let fields = [u32_at(&h, 8), u32_at(&h, 12), u32_at(&h, 16), u32_at(&h, 20), u32_at(&h, 24), u32_at(&h, 28)];
+    let per = PER_DEGREE[level as usize];
+    let expect = [FORMAT, u32::from(level), lat as u32, lon as u32, per, TILE as u32];
+    if fields != expect {
+        return Err(bad(format!("{name}: header {fields:?}, expected {expect:?}")));
+    }
+    let tiles = u32_at(&h, 32) as usize;
+    let side = per as usize / TILE;
+    if tiles != side * side {
+        return Err(bad(format!("{name}: {tiles} tiles, expected {}", side * side)));
+    }
+    let mut idx = vec![0u8; tiles * ENTRY];
+    f.read_exact(&mut idx)?;
+    let entries = idx
+        .chunks_exact(ENTRY)
+        .map(|e| Entry {
+            offset: u64::from_le_bytes(e[0..8].try_into().unwrap()),
+            len: u32_at(e, 8),
+            constant: i16::from_le_bytes([e[12], e[13]]),
+        })
+        .collect();
+    Ok(Cell { path: path.to_path_buf(), entries })
+}
+
+fn read_tile(cell: &Cell, t: usize) -> Result<Vec<i16>, TerrainError> {
+    let e = cell.entries[t];
+    if e.len == 0 {
+        return Ok(vec![e.constant; TILE * TILE]);
+    }
+    let mut f = File::open(&cell.path)?;
+    f.seek(SeekFrom::Start(e.offset))?;
+    let mut z = vec![0u8; e.len as usize];
+    f.read_exact(&mut z)?;
+    let raw = miniz_oxide::inflate::decompress_to_vec_zlib(&z)
+        .map_err(|err| bad(format!("{}: tile {t}: {err:?}", cell.path.display())))?;
+    if raw.len() != TILE * TILE * 2 {
+        return Err(bad(format!("{}: tile {t}: {} bytes", cell.path.display(), raw.len())));
+    }
+    let mut out = Vec::with_capacity(TILE * TILE);
+    for row in raw.chunks_exact(TILE * 2) {
+        let mut acc = 0i16;
+        for v in row.chunks_exact(2) {
+            acc = acc.wrapping_add(i16::from_le_bytes([v[0], v[1]]));
+            out.push(acc);
+        }
+    }
+    Ok(out)
+}
+
+/// Writes one cell file (used by tests and tools; the production files come from
+/// `tools/geo/build_engine_grids.py`: same layout and values; zlib streams may differ byte-wise).
+/// `values` holds per_degree x per_degree heights, row 0 = northernmost.
+pub fn write_cell(path: &Path, level: u8, lat: i32, lon: i32, values: &[i16]) -> io::Result<()> {
+    let per = PER_DEGREE[level as usize] as usize;
+    assert_eq!(values.len(), per * per);
+    let side = per / TILE;
+    let mut index = Vec::with_capacity(side * side * ENTRY);
+    let mut payload = Vec::new();
+    let base = (HEADER + side * side * ENTRY) as u64;
+    for tr in 0..side {
+        for tc in 0..side {
+            let mut raw = Vec::with_capacity(TILE * TILE * 2);
+            let first = values[tr * TILE * per + tc * TILE];
+            let mut constant = true;
+            for r in 0..TILE {
+                let row = &values[(tr * TILE + r) * per + tc * TILE..][..TILE];
+                let mut prev = 0i16;
+                for &v in row {
+                    constant &= v == first;
+                    raw.extend_from_slice(&v.wrapping_sub(prev).to_le_bytes());
+                    prev = v;
+                }
+            }
+            let (offset, len) = if constant {
+                (0u64, 0u32)
+            } else {
+                let z = miniz_oxide::deflate::compress_to_vec_zlib(&raw, 6);
+                let at = base + payload.len() as u64;
+                payload.extend_from_slice(&z);
+                (at, z.len() as u32)
+            };
+            index.extend_from_slice(&offset.to_le_bytes());
+            index.extend_from_slice(&len.to_le_bytes());
+            index.extend_from_slice(&(if constant { first } else { 0 }).to_le_bytes());
+            index.extend_from_slice(&[0, 0]);
+        }
+    }
+    let mut out = Vec::with_capacity(base as usize + payload.len());
+    out.extend_from_slice(MAGIC);
+    for v in [FORMAT, u32::from(level), lat as u32, lon as u32, per as u32, TILE as u32, (side * side) as u32] {
+        out.extend_from_slice(&v.to_le_bytes());
+    }
+    out.extend_from_slice(&index);
+    out.extend_from_slice(&payload);
+    std::fs::write(path, out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tmp(name: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("storm-terrain-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    /// Synthetic cell: height = a plane in metres.
+    fn plane(level: u8, lat: i32, lon: i32) -> Vec<i16> {
+        let per = PER_DEGREE[level as usize] as usize;
+        let mut v = vec![0i16; per * per];
+        for r in 0..per {
+            for c in 0..per {
+                let (y, x) = ((lat as f64 + 1.0 - (r as f64 + 0.5) / per as f64), (lon as f64 + (c as f64 + 0.5) / per as f64));
+                v[r * per + c] = (100.0 * (y - 54.0) + 10.0 * (x - 20.0)) as i16;
+            }
+        }
+        v
+    }
+
+    #[test]
+    fn round_trip_and_sampling() {
+        let d = tmp("rt");
+        std::fs::create_dir_all(d.join("L2")).unwrap();
+        write_cell(&d.join("L2").join(cell_name(55, 20)), 2, 55, 20, &vec![-40i16; 240 * 240]).unwrap();
+        for (lat, lon) in [(54, 20), (54, 21), (55, 21)] {
+            write_cell(&d.join("L2").join(cell_name(lat, lon)), 2, lat, lon, &plane(2, lat, lon)).unwrap();
+        }
+        let t = Terrain::open(&d, 8).unwrap();
+        assert_eq!(t.levels(), &[2]);
+        // Pixel centres return the stored value exactly.
+        let per = 240.0;
+        let v = plane(2, 54, 21);
+        let (r, c) = (100usize, 37usize);
+        let (lat, lon) = (55.0 - (r as f64 + 0.5) / per, 21.0 + (c as f64 + 0.5) / per);
+        assert_eq!(t.height_at(2, lat, lon), Some(f64::from(v[r * 240 + c])));
+        // Constant (sea) cell.
+        assert_eq!(t.height(55.5, 20.5), -40.0);
+        // Bilinear across the 21°E cell boundary stays between its neighbours.
+        let h = t.height(54.5, 21.0);
+        let (a, b) = (t.height_at(2, 54.5, 21.0 - 0.5 / per).unwrap(), t.height_at(2, 54.5, 21.0 + 0.5 / per).unwrap());
+        assert!(h >= a.min(b) && h <= a.max(b), "{a} {h} {b}");
+        // Outside the cells: sea level; the cache stayed within its bound.
+        assert_eq!(t.height(40.0, 20.0), 0.0);
+        assert!(t.cache.lock().unwrap().tiles.len() <= 8);
+        std::fs::remove_dir_all(d).unwrap();
+    }
+
+    #[test]
+    fn finest_level_first() {
+        let d = tmp("lv");
+        for l in [0u8, 2] {
+            std::fs::create_dir_all(d.join(format!("L{l}"))).unwrap();
+        }
+        let per = 3600usize;
+        write_cell(&d.join("L0").join(cell_name(54, 20)), 0, 54, 20, &vec![7i16; per * per]).unwrap();
+        write_cell(&d.join("L2").join(cell_name(54, 20)), 2, 54, 20, &vec![3i16; 240 * 240]).unwrap();
+        write_cell(&d.join("L2").join(cell_name(54, 21)), 2, 54, 21, &vec![3i16; 240 * 240]).unwrap();
+        let t = Terrain::open(&d, 16).unwrap();
+        assert_eq!(t.height(54.5, 20.5), 7.0);
+        // Next to the 30 m cell's east edge, level 0 lacks a sample: level 2 answers.
+        assert_eq!(t.height(54.5, 20.99999), 3.0);
+        assert_eq!(t.height(54.5, 21.5), 3.0);
+        // A constant 30 m cell is 225 index entries and no payload.
+        let len = std::fs::metadata(d.join("L0").join(cell_name(54, 20))).unwrap().len();
+        assert_eq!(len as usize, HEADER + 225 * ENTRY);
+        std::fs::remove_dir_all(d).unwrap();
+    }
+
+    #[test]
+    fn corrupt_header_is_reported() {
+        let d = tmp("bad");
+        std::fs::create_dir_all(d.join("L2")).unwrap();
+        let p = d.join("L2").join(cell_name(54, 20));
+        write_cell(&p, 2, 54, 20, &vec![1i16; 240 * 240]).unwrap();
+        assert!(read_index(&p, 2, 54, 21).is_err());
+        std::fs::write(&p, b"garbage").unwrap();
+        assert!(read_index(&p, 2, 54, 20).is_err());
+        std::fs::remove_dir_all(d).unwrap();
+    }
+}

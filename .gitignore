@@ -2,3 +2,4 @@
 **/node_modules
 app/ui/dist
 *.swp
+__pycache__/
