@@ -35,6 +35,7 @@ pub const TILE: usize = 240;
 pub const PER_DEGREE: [u32; 3] = [3600, 1200, 240];
 const HEADER: usize = 8 + 4 * 7;
 const ENTRY: usize = 16;
+const ROW_BYTES: usize = TILE * 2;
 
 #[derive(Debug)]
 pub enum TerrainError {
@@ -230,7 +231,9 @@ fn read_index(path: &Path, level: u8, lat: i32, lon: i32) -> Result<Cell, Terrai
     let mut idx = vec![0u8; tiles * ENTRY];
     f.read_exact(&mut idx)?;
     let entries = idx
-        .chunks_exact(ENTRY)
+        .as_chunks::<ENTRY>()
+        .0
+        .iter()
         .map(|e| Entry {
             offset: u64::from_le_bytes(e[0..8].try_into().unwrap()),
             len: u32_at(e, 8),
@@ -255,10 +258,10 @@ fn read_tile(cell: &Cell, t: usize) -> Result<Vec<i16>, TerrainError> {
         return Err(bad(format!("{}: tile {t}: {} bytes", cell.path.display(), raw.len())));
     }
     let mut out = Vec::with_capacity(TILE * TILE);
-    for row in raw.chunks_exact(TILE * 2) {
+    for row in raw.as_chunks::<ROW_BYTES>().0 {
         let mut acc = 0i16;
-        for v in row.chunks_exact(2) {
-            acc = acc.wrapping_add(i16::from_le_bytes([v[0], v[1]]));
+        for v in row.as_chunks::<2>().0 {
+            acc = acc.wrapping_add(i16::from_le_bytes(*v));
             out.push(acc);
         }
     }
