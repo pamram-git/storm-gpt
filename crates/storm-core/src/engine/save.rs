@@ -1,0 +1,140 @@
+//! Save, resume and replay (lot P1.6–P1.7, ADR-08).
+//!
+//! - A save is the full world image: versioned binary (bincode), compressed with `lz4_flex`
+//!   (pure Rust, fast: decision of P, 17/11/2026), behind a magic header and a format number
+//!   so an unknown file or version is refused with a clear message, never a crash.
+//! - Taking the image is a copy between two ticks (`Engine::snapshot`); serialising and
+//!   writing can run on another thread (`Snapshot::to_bytes` does not touch the engine).
+//! - Replay = initial image + journal of orders: re-applying each order at its journaled tick
+//!   reproduces the run bit for bit. Key frames every 15 simulated minutes allow seeking.
+
+use super::{Clock, Engine, JournalEntry, Orders, Stats, Unit};
+use crate::time::Tick;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+const MAGIC: &[u8; 8] = b"STORMSAV";
+/// Save format; bumped on every incompatible change (migrations then become explicit).
+pub const SAVE_FORMAT: u32 = 1;
+/// Key frame period: 15 simulated minutes.
+pub const KEYFRAME_TICKS: u64 = 15 * 60 * 100;
+
+/// The world image.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Snapshot {
+    pub seed: u64,
+    pub tick: Tick,
+    /// Units in `UnitId` order.
+    pub units: Vec<Unit>,
+    pub next_seq: u64,
+    pub pending: Vec<((Tick, u64), super::Command)>,
+    pub journal: Vec<JournalEntry>,
+    pub stats: Stats,
+}
+
+#[derive(Debug, PartialEq)]
+pub enum SaveError { NotASave, Format(u32), Corrupt(String) }
+
+impl std::fmt::Display for SaveError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            SaveError::NotASave => write!(f, "not a STORM save file"),
+            SaveError::Format(v) => write!(f, "save format {v} not supported (this version reads format {SAVE_FORMAT})"),
+            SaveError::Corrupt(e) => write!(f, "corrupt save: {e}"),
+        }
+    }
+}
+impl std::error::Error for SaveError {}
+
+impl Snapshot {
+    pub fn to_bytes(&self) -> Vec<u8> {
+        let raw = bincode::serialize(self).expect("snapshot serialisation cannot fail");
+        let mut out = Vec::with_capacity(raw.len() / 2 + 16);
+        out.extend_from_slice(MAGIC);
+        out.extend_from_slice(&SAVE_FORMAT.to_le_bytes());
+        out.extend_from_slice(&lz4_flex::compress_prepend_size(&raw));
+        out
+    }
+
+    pub fn from_bytes(b: &[u8]) -> Result<Snapshot, SaveError> {
+        if b.len() < 12 || &b[..8] != MAGIC { return Err(SaveError::NotASave); }
+        let v = u32::from_le_bytes([b[8], b[9], b[10], b[11]]);
+        if v != SAVE_FORMAT { return Err(SaveError::Format(v)); }
+        let raw = lz4_flex::decompress_size_prepended(&b[12..]).map_err(|e| SaveError::Corrupt(e.to_string()))?;
+        bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))
+    }
+}
+
+impl Engine {
+    /// Copy of the world between two ticks.
+    pub fn snapshot(&self) -> Snapshot {
+        let o = self.world.resource::<Orders>();
+        Snapshot {
+            seed: self.seed(), tick: self.tick(), units: self.units(), next_seq: o.next_seq,
+            pending: o.pending.iter().map(|(k, c)| (*k, *c)).collect(), journal: o.journal.clone(), stats: self.stats(),
+        }
+    }
+
+    /// Rebuild an engine from an image; resuming gives exactly the same future as never stopping.
+    pub fn from_snapshot(s: &Snapshot) -> Result<Engine, String> {
+        let mut e = Engine::new(s.seed);
+        for u in &s.units {
+            if e.index.contains_key(&u.id) { return Err(format!("save: unit {} appears twice", u.id.0)); }
+            e.insert(*u);
+        }
+        e.world.resource_mut::<Clock>().tick = s.tick;
+        *e.world.resource_mut::<Stats>() = s.stats;
+        let mut o = e.world.resource_mut::<Orders>();
+        o.next_seq = s.next_seq;
+        o.pending = s.pending.iter().copied().collect();
+        o.journal = s.journal.clone();
+        Ok(e)
+    }
+
+    /// Replay: start from `initial` (an image taken before any order of `journal`) and re-apply
+    /// each journaled order at its tick, up to `until`.
+    pub fn replay(initial: &Snapshot, journal: &[JournalEntry], until: Tick) -> Result<Engine, String> {
+        let mut e = Engine::from_snapshot(initial)?;
+        {
+            let mut o = e.world.resource_mut::<Orders>();
+            for j in journal.iter().filter(|j| j.tick >= initial.tick) {
+                o.pending.insert((j.tick, j.seq), j.command);
+                o.next_seq = o.next_seq.max(j.seq + 1);
+            }
+        }
+        e.run_until(until);
+        Ok(e)
+    }
+}
+
+/// Replay with key frames every 15 simulated minutes, for seeking.
+pub struct Replay {
+    journal: Vec<JournalEntry>,
+    frames: BTreeMap<Tick, Vec<u8>>,
+}
+
+impl Replay {
+    /// Run the whole replay once up to `end`, keeping a compressed key frame every 15 minutes.
+    pub fn build(initial: Snapshot, journal: Vec<JournalEntry>, end: Tick) -> Result<(Replay, Engine), String> {
+        let mut e = Engine::replay(&initial, &journal, initial.tick)?;
+        let mut frames = BTreeMap::new();
+        frames.insert(e.tick(), e.snapshot().to_bytes());
+        while e.tick() < end {
+            let next = Tick(((e.tick().0 / KEYFRAME_TICKS) + 1) * KEYFRAME_TICKS).min(end);
+            e.run_until(next);
+            if e.tick().0 % KEYFRAME_TICKS == 0 { frames.insert(e.tick(), e.snapshot().to_bytes()); }
+        }
+        Ok((Replay { journal, frames }, e))
+    }
+
+    pub fn keyframes(&self) -> Vec<Tick> { self.frames.keys().copied().collect() }
+
+    /// Engine at tick `t`: nearest key frame at or before `t`, then simulate forward.
+    pub fn seek(&self, t: Tick) -> Result<Engine, String> {
+        let (_, bytes) = self.frames.range(..=t).next_back().ok_or("no key frame before this tick")?;
+        let s = Snapshot::from_bytes(bytes).map_err(|e| e.to_string())?;
+        // Orders already applied are in the frame's journal; later ones still have to be fed.
+        let later: Vec<JournalEntry> = self.journal.iter().filter(|j| j.tick >= s.tick).copied().collect();
+        Engine::replay(&s, &later, t)
+    }
+}

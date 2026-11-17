@@ -1,0 +1,256 @@
+//! The STORM engine (lot P1): world, multi-rate scheduler, orders and journal.
+//!
+//! Determinism rules (ADR-03/04):
+//! - units are identified by a stable `UnitId`; every system iterates in `UnitId` order,
+//!   never in the ECS internal order;
+//! - parallelism only inside a step, on lists sorted by `UnitId`; each unit's new state
+//!   depends only on the previous state, so writes can land in any order;
+//! - orders are applied at the tick following their submission, in submission order,
+//!   and every applied order is journaled (replay = initial state + seed + journal);
+//! - time is an integer tick of 10 ms.
+//!
+//! The rest of the code sees only the types of this module, never `bevy_ecs` directly
+//! (thin layer, risk R-T5): swapping the ECS would not touch callers.
+
+pub mod clock;
+pub mod motion;
+pub mod save;
+
+use crate::rng::Fingerprint;
+use crate::time::Tick;
+use bevy_ecs::prelude::*;
+use bevy_ecs::schedule::SingleThreadedExecutor;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+/// Stable unit identifier, assigned by the scenario; the sort key of every system.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub struct UnitId(pub u32);
+
+/// What a unit is currently doing.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub enum Task {
+    /// No order: keeps heading and speed (speed 0 for a unit that arrived).
+    Idle,
+    /// Great-circle route to a point at the requested speed (m/s), clamped to the platform maximum.
+    Goto { lat: f64, lon: f64, speed: f64 },
+}
+
+/// Full state of one unit (P1: kinematics only; sensors, weapons, damage come in P3 to P5).
+#[derive(Component, Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Unit {
+    pub id: UnitId,
+    pub side: u8,
+    /// Index of the platform in the compiled equipment base.
+    pub platform: u32,
+    /// Geodetic position (radians, metres) and motion (heading in radians from north, speed in m/s).
+    pub lat: f64,
+    pub lon: f64,
+    pub alt: f64,
+    pub hdg: f64,
+    pub spd: f64,
+    /// Maximum speed from the equipment base (m/s).
+    pub max_speed: f64,
+    pub alive: bool,
+    pub task: Task,
+}
+
+/// A unit to create.
+#[derive(Clone, Copy, Debug)]
+pub struct UnitSpec {
+    pub id: UnitId,
+    pub side: u8,
+    pub platform: u32,
+    pub lat: f64,
+    pub lon: f64,
+    pub alt: f64,
+    pub hdg: f64,
+    pub max_speed: f64,
+}
+
+/// An order from the player, the AI or the scenario.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub enum Command {
+    Goto { unit: UnitId, lat: f64, lon: f64, speed: f64 },
+    SetSpeed { unit: UnitId, speed: f64 },
+    SetHeading { unit: UnitId, hdg: f64 },
+    SetAltitude { unit: UnitId, alt: f64 },
+    Stop { unit: UnitId },
+}
+
+impl Command {
+    pub fn unit(&self) -> UnitId {
+        match *self {
+            Command::Goto { unit, .. } | Command::SetSpeed { unit, .. } | Command::SetHeading { unit, .. }
+            | Command::SetAltitude { unit, .. } | Command::Stop { unit } => unit,
+        }
+    }
+}
+
+/// One journaled order: the tick it is applied at and its submission sequence number.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct JournalEntry { pub tick: Tick, pub seq: u64, pub command: Command }
+
+/// Simulation rates. Each runs at its own period with a phase offset that spreads the load:
+/// the slow schedules never fall on the same tick as each other.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Rate { Hz100, Hz10, Hz1, Hz01 }
+
+impl Rate {
+    pub const ALL: [Rate; 4] = [Rate::Hz100, Rate::Hz10, Rate::Hz1, Rate::Hz01];
+    /// (period, phase) in ticks.
+    pub fn period_phase(self) -> (u64, u64) {
+        match self { Rate::Hz100 => (1, 0), Rate::Hz10 => (10, 0), Rate::Hz1 => (100, 50), Rate::Hz01 => (1000, 505) }
+    }
+    pub fn due(self, t: Tick) -> bool { let (p, ph) = self.period_phase(); t.0 % p == ph % p }
+}
+
+#[derive(Resource)]
+pub(crate) struct Clock { pub seed: u64, pub tick: Tick }
+
+#[derive(Resource, Default)]
+pub(crate) struct Orders {
+    pub next_seq: u64,
+    /// Orders waiting for their tick, keyed by (tick, sequence).
+    pub pending: BTreeMap<(Tick, u64), Command>,
+    pub journal: Vec<JournalEntry>,
+}
+
+/// Counters for reports and tests.
+#[derive(Resource, Default, Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Stats { pub orders_applied: u64, pub orders_rejected: u64, pub arrivals: u64 }
+
+/// The engine: one simulated world and its schedules.
+pub struct Engine {
+    world: World,
+    schedules: Vec<(Rate, Schedule)>,
+    /// UnitId → entity, kept sorted (BTreeMap) so every lookup and iteration is deterministic.
+    index: BTreeMap<UnitId, Entity>,
+}
+
+fn schedule(rate: Rate) -> Schedule {
+    let mut s = Schedule::default();
+    s.set_executor(SingleThreadedExecutor::new());
+    match rate {
+        Rate::Hz10 => { s.add_systems(motion::move_units); }
+        Rate::Hz100 | Rate::Hz1 | Rate::Hz01 => {} // filled by P3 (environment), P4 (sensors), P5 (weapons), P8 (AI)
+    }
+    s
+}
+
+impl Engine {
+    pub fn new(seed: u64) -> Engine {
+        let mut world = World::new();
+        world.insert_resource(Clock { seed, tick: Tick(0) });
+        world.insert_resource(Orders::default());
+        world.insert_resource(Stats::default());
+        Engine { world, schedules: Rate::ALL.iter().map(|&r| (r, schedule(r))).collect(), index: BTreeMap::new() }
+    }
+
+    /// Create a unit; an id already in use is an error (scenarios must give unique ids).
+    pub fn spawn(&mut self, s: UnitSpec) -> Result<(), String> {
+        if self.index.contains_key(&s.id) { return Err(format!("unit {} already exists", s.id.0)); }
+        if !(s.lat.is_finite() && s.lon.is_finite() && s.alt.is_finite() && s.max_speed.is_finite() && s.max_speed >= 0.0) {
+            return Err(format!("unit {}: invalid position or speed", s.id.0));
+        }
+        let u = Unit { id: s.id, side: s.side, platform: s.platform, lat: s.lat, lon: s.lon, alt: s.alt, hdg: s.hdg,
+                       spd: 0.0, max_speed: s.max_speed, alive: true, task: Task::Idle };
+        self.insert(u);
+        Ok(())
+    }
+
+    fn insert(&mut self, u: Unit) { let e = self.world.spawn(u).id(); self.index.insert(u.id, e); }
+
+    pub fn tick(&self) -> Tick { self.world.resource::<Clock>().tick }
+    pub fn seed(&self) -> u64 { self.world.resource::<Clock>().seed }
+    pub fn stats(&self) -> Stats { *self.world.resource::<Stats>() }
+    pub fn unit_count(&self) -> usize { self.index.len() }
+    pub fn unit(&self, id: UnitId) -> Option<Unit> { self.index.get(&id).and_then(|&e| self.world.get::<Unit>(e).copied()) }
+
+    /// Every unit, in `UnitId` order.
+    pub fn units(&self) -> Vec<Unit> {
+        self.index.values().filter_map(|&e| self.world.get::<Unit>(e).copied()).collect()
+    }
+
+    /// Submit an order: it is applied at the next tick and journaled then.
+    pub fn submit(&mut self, c: Command) {
+        let at = Tick(self.tick().0 + 1);
+        let mut o = self.world.resource_mut::<Orders>();
+        let seq = o.next_seq;
+        o.next_seq += 1;
+        o.pending.insert((at, seq), c);
+    }
+
+    /// Journal of applied orders, in application order.
+    pub fn journal(&self) -> &[JournalEntry] { &self.world.resource::<Orders>().journal }
+
+    /// Advance one tick: apply the orders due, run the schedules due, then advance the clock.
+    pub fn step(&mut self) {
+        let t = self.tick();
+        self.apply_orders(t);
+        for (rate, s) in &mut self.schedules {
+            if rate.due(t) { s.run(&mut self.world); }
+        }
+        self.world.resource_mut::<Clock>().tick = Tick(t.0 + 1);
+    }
+
+    /// Run until the clock reaches `t` (no-op if already there).
+    pub fn run_until(&mut self, t: Tick) { while self.tick() < t { self.step(); } }
+
+    fn apply_orders(&mut self, t: Tick) {
+        let due: Vec<((Tick, u64), Command)> = {
+            let mut o = self.world.resource_mut::<Orders>();
+            let keys: Vec<(Tick, u64)> = o.pending.range(..=(t, u64::MAX)).map(|(k, _)| *k).collect();
+            keys.into_iter().map(|k| (k, o.pending.remove(&k).expect("key just read"))).collect()
+        };
+        for ((_, seq), c) in due {
+            let ok = match self.index.get(&c.unit()).copied() {
+                Some(e) => {
+                    let mut u = self.world.get_mut::<Unit>(e).expect("indexed entity has a Unit");
+                    if u.alive { apply(&mut u, c); true } else { false }
+                }
+                None => false,
+            };
+            let mut st = self.world.resource_mut::<Stats>();
+            if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
+            self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
+        }
+    }
+
+    /// Fingerprint of the full simulated state (units in id order, clock, pending orders).
+    pub fn fingerprint(&self) -> u64 {
+        let mut f = Fingerprint::default();
+        f.add(self.tick().0);
+        f.add(self.seed());
+        for u in self.units() {
+            f.add(u.id.0 as u64);
+            f.add(u.side as u64);
+            f.add(u.platform as u64);
+            for x in [u.lat, u.lon, u.alt, u.hdg, u.spd, u.max_speed] { f.add(x.to_bits()); }
+            f.add(u.alive as u64);
+            match u.task {
+                Task::Idle => f.add(0),
+                Task::Goto { lat, lon, speed } => { f.add(1); f.add(lat.to_bits()); f.add(lon.to_bits()); f.add(speed.to_bits()); }
+            }
+        }
+        for (t, seq) in self.world.resource::<Orders>().pending.keys() { f.add(t.0); f.add(*seq); }
+        f.value()
+    }
+}
+
+/// Apply one order to a unit (the platform limits are enforced by the motion system).
+fn apply(u: &mut Unit, c: Command) {
+    match c {
+        Command::Goto { lat, lon, speed, .. } => u.task = Task::Goto { lat, lon, speed: speed.max(0.0) },
+        Command::SetSpeed { speed, .. } => {
+            let s = speed.clamp(0.0, u.max_speed);
+            match &mut u.task { Task::Goto { speed: v, .. } => *v = s, Task::Idle => u.spd = s }
+        }
+        Command::SetHeading { hdg, .. } => { u.task = Task::Idle; u.hdg = crate::math::fmod(hdg, crate::math::TAU); }
+        Command::SetAltitude { alt, .. } => u.alt = alt,
+        Command::Stop { .. } => { u.task = Task::Idle; u.spd = 0.0; }
+    }
+}
+
+#[cfg(test)]
+mod tests;

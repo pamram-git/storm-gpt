@@ -10,6 +10,9 @@ publish.workspace = true
 bevy_ecs.workspace = true
 rayon.workspace = true
 libm.workspace = true
+serde.workspace = true
+bincode.workspace = true
+lz4_flex.workspace = true
 
 [lints]
 workspace = true

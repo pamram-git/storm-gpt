@@ -4,6 +4,7 @@
 //! pure-Rust `libm` for transcendental functions, no `HashMap`, no wall clock.
 
 pub mod bench;
+pub mod engine;
 pub mod math;
 pub mod rng;
 pub mod time;

@@ -3,7 +3,7 @@
 pub const TICK_MS: u64 = 10;
 pub const TICK_S: f64 = TICK_MS as f64 / 1000.0;
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
 pub struct Tick(pub u64);
 
 impl Tick {
