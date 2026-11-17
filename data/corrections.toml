@@ -1,0 +1,9 @@
+# Manual corrections to the WinSPMBT -> DB3K merge (lot P0, task P0.5).
+#
+# [[pair]]    forces a merge the cross-reference missed.
+# [[reject]]  forbids a merge the cross-reference proposed.
+#   spmbt  = "<WinSPMBT nation id>:<unit slot>"
+#   db3k   = <DB3K DataGroundUnit ID>
+#   reason = free text (source of the decision)
+#
+# Values only: no extract of the source databases is stored here.

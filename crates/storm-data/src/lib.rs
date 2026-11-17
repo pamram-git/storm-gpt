@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 /// Base format version; bumped on every incompatible change of these types.
-pub const BASE_FORMAT: u32 = 1;
+pub const BASE_FORMAT: u32 = 2;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -104,6 +104,8 @@ pub struct Platform {
     pub sensors: Vec<String>,
     /// Keys of the weapons carried (mounts and magazines in a later increment).
     pub weapons: Vec<String>,
+    /// Keys of the source records merged into this platform (e.g. `spmbt:11:59` folded into a DB3K record).
+    pub merged_from: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
