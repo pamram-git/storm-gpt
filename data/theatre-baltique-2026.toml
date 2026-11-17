@@ -1,0 +1,73 @@
+# STORM — MVP theatre: Baltic / Kaliningrad, reference year 2026 (lot P0, task P0.1)
+# Generated from WinSPMBT (April 2023) units in service in 2023 or later, then curated by hand.
+# Source data are NOT in this repository (personal-use licences); only names and source keys are listed.
+
+[theatre]
+name = "Baltic / Kaliningrad"
+year = 2026
+red = ["RU"]
+blue = ["PL", "LT", "LV", "EE", "DE", "DK", "SE", "FI"]
+
+# Baltic states are absent from WinSPMBT: their ground equipment is mapped by hand to
+# equivalent entries of other nations (e.g. CV9035EE -> Danish/Swedish CV90 family).
+
+[ground.RU]  # Rouge, 132 candidate vehicles/systems
+tank = ["2S25 Sprut-SD #s454", "MT-LB w/ZU-23 #s870", "Truck w/ZU-23 #s873", "ZSU-23-4M2 CS #s820", "T-72B #s77", "T-72BM #s674", "T-80U #s687", "T-90A #s860", "BMPT-72 #s879", "T-14 Armata #s170", "T-64BV #s838", "T-72B3 #s37", "T-72B3M #s697", "T-80BV #s623", "T-80BVMa #s46", "T-80BVMb #s48", "T-90M Proryv #s59", "T-62MV #s793", "T-55AMD #s625", "T-55M5 #s752", "T-55M6 #s753", "T-62M #s624"]
+ifv_apc = ["BTR-70 #s661", "BTR-70M #s305", "BTR-80 #s306", "BTR-80A #s307", "BTR-82 #s60", "BTR-82A #s207", "Bumerang IFV #s348", "MT-LB #s871", "MT-LBM 6M1A3 # #s213", "MT-LBM 6M1B2 # #s223", "MT-LBM 6MA #s800", "MT-LBM 6MB #s801", "MT-LBVM #s872", "BMMP #s390", "BMP-1M #s650", "BMP-1PG #s654", "BMP-2 #s336", "BMP-2 Berezhok #s787", "BMP-2M #s788", "BMP-2PG #s786", "BMP-3 #s634", "BMP-3M #s637", "Kurganets 25(P) #s332", "T-15 Armata(P) #s346", "T-15 ArmataHIFV #s374", "BMD-1P #s646", "BMD-2 Budka #s649", "BMD-3 Bakhcha #s667", "BMD-4M #s341", "BTR-MD Rakushka #s339", "GAZ-3937 #s549", "GAZ-3937 14.5AC #s976", "BTR-D #s516", "BTR-RD Robot #s679", "BTR-ZD Skrezhet #s439", "BTR-50PK #s342", "GSP Ferry #s983", "BMP-2M (-) #s850", "BMP-3 (-) #s641", "BMP-3M (-) #s643", "BTR-70 (+) #s210", "BTR-80 (+) #s212", "BTR-80A (+) #s211", "K-61 #s774", "PTS-M #s775", "Kamaz Typhoon-K #s308", "Ural Typhoon #s309"]
+recon = ["BRM-3K Rys #s272", "BRDM-2 #s628", "GAZ-2330 Tigr #s689"]
+air_defence = ["S-400 Triumf #s295", "ZU-23-2 AA Gun #s799", "ZU-23-2M AA Gun #s814", "ZU-23-2M1 AA #s794", "ZU-23-2M1-3 AA #s816", "ZU-23-2M3 AA #s797", "GAZ-3937 AA #s978", "2S6 Tunguska M #s406", "2S6 Tunguska M1 #s823", "Pantsyr-S1 #s414", "ZSU-23-4M2 #s922", "ZSU-23-4M4 #s862", "ZSU-23-4M5 #s863", "Buk M1 #s612", "Osa-AKM #s222", "Strela-10Gyurza #s428", "Strela-10M3 #s287", "Tor-M1 #s338", "Tor-M2 #s344"]
+sp_atgm = ["BRDM-2 Konkurs #s386", "BRDM-2 KonkursM #s620", "9P149 Shturm-S #s407", "9P149 Shturm-SM #s408", "BMP-3 Kornet #s388", "Khrizantema-S #s389", "Tigr Kvartet #s652", "UAZ Faktoria #s984", "UAZ Konkurs #s985", "Vest ATGM #s653"]
+artillery = ["GAZ-3937 Mortar #s977", "Para UAZ SPG-9 #s973", "300mm CM Sec #s263", "300mm MLRS Pl #s259", "BM-21 CM Pl #s266", "BM-21 Grad Pl #s260", "BM-27 CM Sec #s261", "Prima CM Sec #s275", "2S1 Gvozdika #s500", "2S19 MSTA-S #s506", "2S19 MSTA-S+ #s600", "2S35 Koalitsiya #s345", "2S3M Akatsiya #s502", "2S3M1 Akatsiya #s503", "2S43 Malva #s854", "2S5 Giatsint #s505", "2S7M Malka #s813", "2S23 Nona-SVK #s595", "2S31 Vena #s594", "2S9 Nona-S #s593", "Sviristelka SPA #s789", "2S4 Tulpan #s589", "MT-LB Vasilek #s591", "MT-LB/82 #s660", "S34 Hosta #s581", "BM-21 Grad #s257", "BM-21 Grad CM #s255", "BM-21V Grad-V #s274", "TOS-1 #s265", "TOS-1A #s906"]
+drone = ["RPAS Drone #s907"]
+
+[ground.PL]  # Bleu, 83 candidate vehicles/systems
+tank = ["K2PL #s36", "Leopard 2A4 #s20", "Leopard 2A4+ #s22", "Leopard 2A4P #s23", "Leopard 2A5 #s26", "Leopard 2PL #s31", "M1A1P #s9", "M1A2P #s7", "PT-91 Twardy #s21", "PT-91MA1 #s711", "T-72M1R #s32"]
+ifv_apc = ["MT-LB Durian #s605", "Medium Truck #s602", "BWP-1 #s65", "BWP-1m #s63", "HMMWV Tumak-2 #s858", "HMMWV Tumak-3 #s859", "PWA Aero #s844", "Tarpan Honker #s849", "BRDM-2 Zbik-A #s572", "BRDM-2 Zbik-B #s571", "BRDM-2M96i #s570", "HMMWV Trynka #s583", "Ferry #s700", "Rosomak #s686", "Rosomak 2 #s679", "Rosomak 2M #s680", "BTR-60PB #s843", "PTS-M #s706", "M-ATV #s850", "Rosomak WRT #s683", "TRI Hors #s922", "Rosomak M2 #s675", "Rosomak M3 #s208", "Rosomak M3M #s669", "Rosomak MMG #s867", "Rosomak M1 #s681", "Rosomak M1M #s682", "Rosomak S #s674"]
+recon = ["BRDM-2 Szakal #s578", "BWR-1D #s404", "BWR-1S Svatava #s403", "HMMWV Tumak-7 #s863", "Honker Skorpion #s723", "LPU Zmija #s846", "Tarpan Skorpion #s841", "Zubr #s726"]
+air_defence = ["Narew CAMM #s85", "Patriot SAM #s62", "12.7 NSW AAMG #s623", "57mm S-60M AAG #s620", "Piorun PILICA #s171", "ZU-23-2 AA-Gun #s88", "ZU-23-2E #s619", "ZUR23-2KG Jodek #s95", "Hibneryt SPAA #s200", "Hibneryt-P SPAA #s191", "Loara SPAAG #s40", "PSR-A PILICA #s187", "ZSU-23-MP Biala #s202", "//Loara SP-SAM #s611", "2K12 Kub #s563", "Osa-AK #s44", "Poprad #s612", "S-125 Newa-SC #s569", "Zubr P #s614"]
+sp_atgm = ["BRDM-2 Konkurs #s34", "BRDM-2 Malutka2 #s24", "HMMWV Trynka AT #s77", "HMMWV Tumak-5 #s861"]
+artillery = ["Homar Section #s975", "K239 Chunmoo PL #s976", "RM-70 MRS Pl #s162", "WR-40 Pl #s974", "2S1 Gozdzik #s552", "Dana #s541", "Dana M2 #s864", "K9PL Krab #s37", "SMK-120 Rak #s667", "RM-70 MRL #s296", "WR-40 Langusta #s973", "WR-40-CM #s295"]
+drone = ["RPAS Drone #s990"]
+
+[ground.DE]  # Bleu, 41 candidate vehicles/systems
+tank = ["Wiesel 1 MK 20 #s61", "Wiesel 1 TOW #s62", "Wiesel 2 TOW #s96", "Leopard 2A6M #s37", "Leopard 2A7 #s267", "Leopard 2A7 EX #s800", "Leopard 2A7V #s795"]
+ifv_apc = ["M113GA1 #s47", "Marder 1A3 #s54", "Puma IFV #s99", "Puma IFV + #s100", "TPz Fuchs #s550", "TPz Fuchs+ #s551", "TPz Fuchs+ ATGM #s546", "TPz Fuchs+ GMG #s552", "Wiesel 2 APC #s97", "Mungo ESK #s640", "Marder 1 A3+ #s53", "Marder 1 A5 #s118", "Marder 1 A5+ #s673", "PTS-M #s315", "Duro 3 Yak #s323", "Boxer APC #s55", "<Boxer Lance> #s560", "Boxer IFV GL/AT #s56", "Dingo II #s620"]
+recon = ["Dingo #s66", "Fennek #s67", "SpPz Luchs A3 #s68", "Wolf MG #s82"]
+air_defence = ["Hawk SAM #s184", "Patriot SAM #s186", "20mm AA-Gun #s181", "40mm AA-Gun #s182", "Ozelot #s91", "Roland #s107"]
+sp_atgm = ["Wolf Milan III #s83"]
+artillery = ["MARS Section #s140", "PzH 2000 #s106", "PzMrs M113 A1G #s110"]
+drone = ["RPAS Drone #s999"]
+
+[ground.DK]  # Bleu, 19 candidate vehicles/systems
+tank = ["Leopard 2A5 CS #s28", "Leopard 2A5 DK #s26", "Leopard 2A5 DK+ #s27", "Leopard 2A7 #s29"]
+ifv_apc = ["M113A1 HA #s75", "Piranha V #s78", "MOWAG Eagle IV #s345", "CV9035 DK #s62", "DURO IIIP #s450", "MRAP 6x6 #s440"]
+recon = ["MOWAG Eagle #s344", "Recon Jeep #s343"]
+air_defence = ["Imp.Hawk SAM #s53"]
+sp_atgm = ["M113/TOW-2 #s45", "TOW-2 HMMWV #s42", "TOW-2 Landrover #s39"]
+artillery = ["ATMOS #s48", "M109A3 #s47", "Piranha V 120 #s33"]
+
+[ground.SE]  # Bleu, 27 candidate vehicles/systems
+tank = ["Strv 122A #s358", "Strv 122B #s353", "Strv 122M #s351"]
+ifv_apc = ["Pbv 302 #s54", "Strf 9040A #s58", "Strf 9040B #s59", "Strf 9040C #s60", "PvPjbv 2062 56 #s200", "PvPjbv2062 56TI #s201", "PvRbbv 2063 #s197", "9cm PvPjbv 2062 #s182", "Patgb 203 B #s659", "Ptgb 360 AMV #s67", "RG-32M Galten #s68"]
+air_defence = ["RBS-103 SAM #s386", "RBS-90 SAM #s385", "RBS-97 SAM #s381", "40mm DIRSI #s375", "40mm TriAD #s376", "Lvkv 90 #s394", "Lvkv 90C #s395"]
+sp_atgm = ["PvRbTgb 56 TI #s199", "Pvrbv 551 #s195"]
+artillery = ["BW L52  Archer #s416", "<AMV AMOS> #s432", "Grkpbv Mjolner #s434"]
+drone = ["RPAS Drone #s999"]
+
+[ground.FI]  # Bleu, 33 candidate vehicles/systems
+tank = ["Leopard 2A4S #s24", "Leopard 2A6FIN #s21"]
+ifv_apc = ["BMP-2 #s32", "BMP-2FIN #s33", "CV9030S #s400", "MT-LBv #s215", "AMV Patria APC #s54", "XA-180 PaSi #s49", "XA-185 PaSi #s50", "XA-203 PaSi #s51", "XA-203 PaSi AT #s52", "RG-32M #s728"]
+air_defence = ["23mm AAG #s92", "35mm AAG #s97", "35mm AAG Radar #s150", "ItPsv Leo2 AA #s322", "SP-ZU-23M2 #s323", "Bandvagn Bolide #s352", "ITO05 Unimog #s351", "NASAMS II #s349", "Pasi Crotale M #s353", "SA-11 Buk-M1 #s561"]
+sp_atgm = ["Bv 206 TOW #s38"]
+artillery = ["MLRS MSL Plt #s558", "MLRS Platoon #s557", "RAKH 89 Platoon #s556", "122 PSH 74 #s327", "K9FIN Moukari #s329", "Bv206 SP-Mortar #s333", "Nasu SP-Mortar #s334", "XA361 AMV AMOS #s335", "122 RAKH 89 #s551"]
+drone = ["RPAS Drone #s999"]
+
+[ground.LT]  # Bleu — manual mapping to be completed in P0.1
+mapped = []
+
+[ground.LV]  # Bleu — manual mapping to be completed in P0.1
+mapped = []
+
+[ground.EE]  # Bleu — manual mapping to be completed in P0.1
+mapped = []
+
