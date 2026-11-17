@@ -1,0 +1,53 @@
+//! Reference scenario generated from the compiled equipment base (lot P1.8, decision of P,
+//! 17/11/2026), until hand-written TOML scenarios exist.
+//!
+//! Real platforms of the base, Russia in the east (Kaliningrad, Baltic states border), the
+//! eight riparian states in the west; every unit is ordered towards the other side's area.
+//! Deterministic: platform choice and positions come from counter-based draws.
+
+use storm_core::engine::{Command, Engine, UnitId, UnitSpec};
+use storm_core::math::DEG;
+use storm_core::rng::{uniform, Stream};
+use storm_data::{Base, Domain};
+
+/// Share of units per domain: air 30 %, surface 19 %, subsurface 1 %, ground 50 % (as in E12).
+const MIX: [(Domain, f64); 4] = [(Domain::Air, 0.30), (Domain::Surface, 0.19), (Domain::Subsurface, 0.01), (Domain::Ground, 0.50)];
+
+fn area(red: bool) -> ((f64, f64), (f64, f64)) {
+    // (lat range, lon range) in degrees.
+    if red { ((54.3, 59.5), (20.5, 30.0)) } else { ((53.5, 59.5), (10.0, 19.0)) }
+}
+
+/// Build the engine with `n` units and their initial orders (applied at tick 1).
+pub fn build(base: &Base, n: usize, seed: u64) -> Result<Engine, String> {
+    let mut e = Engine::new(seed);
+    // Candidate platforms per (side, domain), in base order (deterministic); ground groups excluded.
+    let pick = |red: bool, d: Domain| -> Vec<(u32, f64)> {
+        base.platforms.iter().enumerate()
+            .filter(|(_, p)| p.domain == d && !p.class.starts_with("db3k-group-"))
+            .filter(|(_, p)| p.nations.iter().any(|x| x == "RU") == red)
+            .map(|(i, p)| (i as u32, p.max_speed.as_ref().map(|t| t.value).unwrap_or(10.0)))
+            .collect()
+    };
+    let mut lists = Vec::new();
+    for red in [false, true] { for (d, _) in MIX { lists.push(((red, d), pick(red, d))); } }
+    let r = |i: usize, k: u64| uniform(seed, Stream::Setup, i as u64, k, 0);
+    for i in 0..n {
+        let red = i % 2 == 1;
+        let x = r(i, 1);
+        let mut acc = 0.0;
+        let d = MIX.iter().find(|(_, s)| { acc += s; x < acc }).map(|(d, _)| *d).unwrap_or(Domain::Ground);
+        let cands = &lists.iter().find(|(k, _)| *k == (red, d)).ok_or("no candidate list")?.1;
+        if cands.is_empty() { return Err(format!("no platform for side {red} domain {d:?}")); }
+        let (platform, vmax) = cands[(r(i, 2) * cands.len() as f64) as usize % cands.len()];
+        let ((la0, la1), (lo0, lo1)) = area(red);
+        let lat = (la0 + r(i, 3) * (la1 - la0)) * DEG;
+        let lon = (lo0 + r(i, 4) * (lo1 - lo0)) * DEG;
+        let alt = if d == Domain::Air { 3000.0 + r(i, 5) * 9000.0 } else if d == Domain::Subsurface { -100.0 } else { 0.0 };
+        let id = UnitId(i as u32 + 1);
+        e.spawn(UnitSpec { id, side: red as u8, platform, lat, lon, alt, hdg: 0.0, max_speed: vmax })?;
+        let ((ta0, ta1), (to0, to1)) = area(!red);
+        e.submit(Command::Goto { unit: id, lat: (ta0 + r(i, 6) * (ta1 - ta0)) * DEG, lon: (to0 + r(i, 7) * (to1 - to0)) * DEG, speed: vmax });
+    }
+    Ok(e)
+}

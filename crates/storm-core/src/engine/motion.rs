@@ -60,12 +60,13 @@ pub fn advance(u: &Unit) -> (Unit, bool) {
 /// 10 Hz system: snapshot in `UnitId` order, compute in parallel, write back.
 /// Each new state depends only on the unit's own previous state, so the result does not
 /// depend on the number of threads.
-pub fn move_units(mut q: Query<&mut Unit>, mut stats: ResMut<Stats>) {
-    let mut before: Vec<Unit> = q.iter().copied().collect();
-    before.sort_unstable_by_key(|u| u.id);
-    let after: Vec<(Unit, bool)> = before.par_iter().map(advance).collect();
-    stats.arrivals += after.iter().filter(|(_, a)| *a).count() as u64;
-    // Writes keyed by id: order of the ECS iteration is irrelevant.
-    let by_id: std::collections::BTreeMap<_, _> = after.into_iter().map(|(u, _)| (u.id, u)).collect();
-    for mut u in &mut q { if let Some(n) = by_id.get(&u.id) { *u = *n; } }
+pub fn move_units(mut q: Query<(Entity, &mut Unit)>, mut stats: ResMut<Stats>) {
+    let mut before: Vec<(Entity, Unit)> = q.iter().map(|(e, u)| (e, *u)).collect();
+    before.sort_unstable_by_key(|(_, u)| u.id);
+    let after: Vec<(Unit, bool)> = before.par_iter().map(|(_, u)| advance(u)).collect();
+    // Each write targets its own entity: the order of the writes cannot change the result.
+    for ((e, _), (n, arrived)) in before.iter().zip(after) {
+        if arrived { stats.arrivals += 1; }
+        if let Ok((_, mut u)) = q.get_mut(*e) { *u = n; }
+    }
 }

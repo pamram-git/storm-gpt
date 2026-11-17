@@ -1,10 +1,100 @@
 //! `storm` — headless mode. Usage:
 //!   storm bench [units] [seconds] [calm]   reference scenario, prints compression and state hash
 //!   storm base <storm-base.bin>            load a compiled equipment base and time it
+//!   storm run <base.bin> [units] [minutes] [save.sav]   reference scenario from the base, optional final save
+//!   storm demo <base.bin> [units] [minutes]          end-of-lot P1 demonstration: run, save at mid-course,
+//!                                                    resume, replay; compares fingerprints and times each step
 //!   storm version
 
+mod scenario;
+
+use std::path::Path;
 use storm_core::bench::{Bench, BenchConfig};
-use storm_core::time::TICK_S;
+use storm_core::engine::save::Snapshot;
+use storm_core::engine::Engine;
+use storm_core::time::{Tick, TICK_S};
+
+#[allow(clippy::disallowed_methods)] // wall clock is fine outside the simulation
+fn now() -> std::time::Instant { std::time::Instant::now() }
+
+fn load_base(p: &str) -> storm_data::Base {
+    storm_data::Base::load(Path::new(p)).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(1) })
+}
+
+fn arg<T: std::str::FromStr>(args: &[String], i: usize, default: T) -> T { args.get(i).and_then(|s| s.parse().ok()).unwrap_or(default) }
+
+/// Run to `end`, returning wall seconds.
+fn timed_run(e: &mut Engine, end: Tick) -> f64 { let t0 = now(); e.run_until(end); t0.elapsed().as_secs_f64() }
+
+fn run(args: &[String]) -> Result<(), String> {
+    let base = load_base(&args[2]);
+    let (units, minutes): (usize, f64) = (arg(args, 3, 2000), arg(args, 4, 60.0));
+    let t0 = now();
+    let mut e = scenario::build(&base, units, 0x5702_2026)?;
+    let setup = t0.elapsed().as_secs_f64();
+    let end = Tick((minutes * 60.0 / TICK_S) as u64);
+    let wall = timed_run(&mut e, end);
+    let st = e.stats();
+    println!("units={units} simulated={minutes} min threads={} setup={setup:.3}s wall={wall:.2}s compression={:.1}x orders={} arrivals={}",
+        rayon::current_num_threads(), minutes * 60.0 / wall, st.orders_applied, st.arrivals);
+    println!("fingerprint={:016x}", e.fingerprint());
+    if let Some(p) = args.get(5) {
+        let bytes = e.snapshot().to_bytes();
+        std::fs::write(p, &bytes).map_err(|x| x.to_string())?;
+        println!("saved {} ({} KiB)", p, bytes.len() / 1024);
+    }
+    Ok(())
+}
+
+fn demo(args: &[String]) -> Result<(), String> {
+    let base = load_base(&args[2]);
+    let (units, minutes): (usize, f64) = (arg(args, 3, 2000), arg(args, 4, 60.0));
+    let end = Tick((minutes * 60.0 / TICK_S) as u64);
+    let mid = Tick(end.0 / 2);
+    let seed = 0x5702_2026;
+    println!("STORM P1 demonstration: {units} units from the base, {minutes} simulated minutes, {} threads", rayon::current_num_threads());
+
+    // 1. Continuous run.
+    let mut a = scenario::build(&base, units, seed)?;
+    let initial = a.snapshot();
+    let wall = timed_run(&mut a, end);
+    let fa = a.fingerprint();
+    println!("1. continuous run   : {wall:.2}s wall, compression {:.1}x, fingerprint {fa:016x}", minutes * 60.0 / wall);
+
+    // 2. Run to mid-course, save (copy between two ticks + background-able serialisation/write), resume.
+    let mut b = scenario::build(&base, units, seed)?;
+    b.run_until(mid);
+    let t0 = now();
+    let snap = b.snapshot();
+    let pause = t0.elapsed().as_secs_f64();
+    let t1 = now();
+    let bytes = snap.to_bytes();
+    let path = std::env::temp_dir().join("storm-p1-demo.sav");
+    std::fs::write(&path, &bytes).map_err(|x| x.to_string())?;
+    let write = t1.elapsed().as_secs_f64();
+    let t2 = now();
+    let loaded = Snapshot::from_bytes(&std::fs::read(&path).map_err(|x| x.to_string())?).map_err(|x| x.to_string())?;
+    let mut b = Engine::from_snapshot(&loaded)?;
+    let load = t2.elapsed().as_secs_f64();
+    b.run_until(end);
+    let fb = b.fingerprint();
+    println!("2. save at {:.0} min : game paused {:.1} ms, compress+write {:.1} ms ({} KiB), reload {:.1} ms; resumed fingerprint {fb:016x} {}",
+        mid.seconds() / 60.0, pause * 1e3, write * 1e3, bytes.len() / 1024, load * 1e3, if fb == fa { "= continuous" } else { "DIFFERENT" });
+
+    // 3. Replay from the initial image and the journal, with key frames.
+    let t3 = now();
+    let (r, c) = storm_core::engine::save::Replay::build(initial, a.journal().to_vec(), end)?;
+    let replay = t3.elapsed().as_secs_f64();
+    let fc = c.fingerprint();
+    println!("3. replay           : {replay:.2}s, {} key frames, fingerprint {fc:016x} {}", r.keyframes().len(), if fc == fa { "= continuous" } else { "DIFFERENT" });
+    let seek_at = Tick(end.0 * 3 / 4);
+    let t4 = now();
+    let s = r.seek(seek_at)?;
+    println!("   seek to {:.0} min : {:.2}s (from the nearest key frame), tick {}", seek_at.seconds() / 60.0, t4.elapsed().as_secs_f64(), s.tick().0);
+    let _ = std::fs::remove_file(&path);
+    if fa == fb && fa == fc { println!("RESULT: identical bit for bit (continuous = resume = replay)"); Ok(()) }
+    else { Err("fingerprints differ".into()) }
+}
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -15,8 +105,7 @@ fn main() {
             let combat = args.get(4).map(String::as_str) != Some("calm");
             let mut b = Bench::new(BenchConfig { units, combat, ..Default::default() });
             let ticks = (seconds / TICK_S) as u64;
-            #[allow(clippy::disallowed_methods)] // wall clock is fine outside the simulation
-            let t0 = std::time::Instant::now();
+            let t0 = now();
             for _ in 0..ticks { b.step(); }
             let wall = t0.elapsed().as_secs_f64();
             let r = b.report();
@@ -25,14 +114,15 @@ fn main() {
             println!("hash={:016x}", r.hash);
         }
         Some("base") if args.len() == 3 => {
-            #[allow(clippy::disallowed_methods)] // wall clock is fine outside the simulation
-            let t0 = std::time::Instant::now();
+            let t0 = now();
             match storm_data::Base::load(std::path::Path::new(&args[2])) {
                 Ok(b) => println!("base loaded in {:.3}s: {} platforms, {} sensors, {} weapons ({} {})",
                     t0.elapsed().as_secs_f64(), b.platforms.len(), b.sensors.len(), b.weapons.len(), b.theatre, b.year),
                 Err(e) => { eprintln!("{e}"); std::process::exit(1); }
             }
         }
+        Some("run") if args.len() >= 3 => if let Err(e) = run(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("demo") if args.len() >= 3 => if let Err(e) = demo(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("version") | None => println!("{}", storm_core::version_string()),
         Some(other) => { eprintln!("unknown command: {other}"); std::process::exit(2); }
     }
