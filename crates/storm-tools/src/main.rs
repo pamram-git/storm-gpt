@@ -9,6 +9,7 @@
 
 mod import;
 mod merge;
+mod recal;
 mod report;
 mod templates;
 

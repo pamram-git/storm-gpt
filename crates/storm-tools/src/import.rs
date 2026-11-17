@@ -254,6 +254,10 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
     // --- Class templates for the fields still empty (task P0.6) ------------------------------
     merge_log += &crate::templates::apply(&mut platforms);
 
+    // --- Manual re-calibration (task P0.7): data/recalage.toml next to corrections.toml -------
+    let recal_path = corrections_path.with_file_name("recalage.toml");
+    merge_log += &crate::recal::apply(&mut platforms, &crate::recal::Recal::load(&recal_path)?)?;
+
     // --- Sensors and weapons referenced by the platforms ------------------------------------
     let mut sensors = Vec::new();
     {
