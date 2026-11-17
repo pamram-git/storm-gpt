@@ -294,6 +294,11 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
     }
     merge_log += &format!("\n## Enrichissement par DB3K (fiches d'autres pays)\n\n{} fiches WinSPMBT complétées par la fiche DB3K du même matériel, quel que soit le pays qui l'emploie dans DB3K. Fiche véhicule : dimensions, masse, vitesse, SER, capteurs, armes. Groupement (section CMO) : capteurs et armes seulement. Dates et pays restent ceux de WinSPMBT.\n\n| WinSPMBT | DB3K | Clé DB3K | Apport |\n|---|---|---|---|\n{}\n", enriched.len(), enriched.join("\n"));
 
+    // --- Platforms entered by hand (recent drones, task P0.8): data/plateformes.toml ------------
+    let (manual, log) = crate::recal::Manual::load(&corrections_path.with_file_name("plateformes.toml"))?.platforms(&platforms)?;
+    platforms.extend(manual);
+    merge_log += &log;
+
     // --- Class templates for the fields still empty (task P0.6) ------------------------------
     merge_log += &crate::templates::apply(&mut platforms);
 

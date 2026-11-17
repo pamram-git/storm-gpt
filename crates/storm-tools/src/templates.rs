@@ -39,8 +39,9 @@ fn real<T>(t: &Option<Traced<T>>) -> bool {
     t.as_ref().is_some_and(|t| !matches!(t.source, Source::ClassTemplate { .. } | Source::Default))
 }
 
-/// Ground groups (CMO formations) carry no vehicle values and get no template.
-fn templated(p: &Platform) -> bool { !p.class.starts_with(crate::import::GROUP_CLASS) }
+/// Ground groups (CMO formations) carry no vehicle values and get no template; neither do
+/// drones entered by hand (class "drone-…"): a median of crewed aircraft would be meaningless.
+fn templated(p: &Platform) -> bool { !p.class.starts_with(crate::import::GROUP_CLASS) && !p.class.starts_with("drone-") }
 
 type Get = fn(&Platform) -> Option<Vec<f64>>;
 type Set = fn(&mut Platform, &[f64], Source, Confidence);

@@ -113,7 +113,7 @@ pub fn show(b: &Base, needle: &str) -> String {
         o += &line("en service", &p.in_service, |v| format!("{}–{}", v.0, if v.1 == 0 { "…".into() } else { v.1.to_string() }));
         o += &line("longueur", &p.length, |v| format!("{v:.2} m"));
         o += &line("largeur", &p.width, |v| format!("{v:.2} m"));
-        o += &line("masse", &p.mass, |v| format!("{:.1} t", v / 1000.0));
+        o += &line("masse", &p.mass, |v| if *v < 1000.0 { format!("{v:.1} kg") } else { format!("{:.1} t", v / 1000.0) });
         o += &line("équipage", &p.crew, |v| v.to_string());
         o += &line("vitesse max.", &p.max_speed, |v| format!("{:.0} km/h ({:.0} nd)", v * 3.6, v * 3600.0 / 1852.0));
         o += &line("SER (av/fl/ar/dessus)", &p.rcs, |v| format!("{:.2}/{:.2}/{:.2}/{:.2} m²", v.front, v.side, v.rear, v.top));

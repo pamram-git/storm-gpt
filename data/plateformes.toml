@@ -1,0 +1,241 @@
+# Platforms missing from every source (lot P0, task P0.8: recent drones, requirement F-152).
+# Drones are platforms, not weapons (study finding L13). SI units; one reference per value.
+# Researched 17/11/2026. Drone classes ("drone-...") get no class template: unknown stays missing.
+
+[[platform]]
+key = "manual:drone:lancet-3"
+name = "ZALA Lancet-3 (Izdeliye 52)"
+domain = "air"
+class = "drone-loitering"
+nations = ["RU"]
+in_service_from = 2020
+reference = "ZALA Aero statements at Army-2019 (MTOW 12 kg, payload 3 kg, 80-110 km/h, 40 km), via Army Recognition and GlobalSecurity"
+
+[[platform.value]]
+field = "mass"
+value = 12
+confidence = "manufacturer"
+reference = "ZALA Aero via Army Recognition / GlobalSecurity: MTOW 12 kg, payload 3 kg"
+
+[[platform.value]]
+field = "width"
+value = 1.65
+confidence = "estimated"
+reference = "Army Recognition (April 2023): wingspan 1.65 m"
+note = "wingspan"
+
+[[platform.value]]
+field = "max_speed"
+value = 30.556
+confidence = "manufacturer"
+reference = "ZALA Aero via Army Recognition: 80-110 km/h"
+note = "110 km/h level flight; about 300 km/h in the terminal dive"
+
+[[platform.value]]
+field = "crew"
+value = 0
+confidence = "manufacturer"
+reference = "uncrewed"
+
+[[platform]]
+key = "manual:drone:geran-2"
+name = "Geran-2 (Shahed-136)"
+domain = "air"
+class = "drone-oneway"
+nations = ["RU"]
+in_service_from = 2022
+reference = "IRGC poster reported by Janes (May 2023): 200 kg, 50 kg warhead, MD550 engine, 185 km/h, 2.5 m span, 3.5 m length"
+
+[[platform.value]]
+field = "mass"
+value = 200
+confidence = "manufacturer"
+reference = "IRGC poster via Janes (17 May 2023): 200 kg"
+note = "Russian-built versions up to 240 kg with 90 kg warhead (open sources)"
+
+[[platform.value]]
+field = "length"
+value = 3.5
+confidence = "manufacturer"
+reference = "IRGC poster via Janes: length 3.5 m"
+
+[[platform.value]]
+field = "width"
+value = 2.5
+confidence = "manufacturer"
+reference = "IRGC poster via Janes: wingspan 2.5 m"
+note = "wingspan"
+
+[[platform.value]]
+field = "max_speed"
+value = 51.389
+confidence = "manufacturer"
+reference = "IRGC poster via Janes: 185 km/h"
+
+[[platform.value]]
+field = "crew"
+value = 0
+confidence = "manufacturer"
+reference = "uncrewed"
+
+[[platform]]
+key = "manual:drone:gerbera"
+name = "Gerbera (decoy / strike)"
+domain = "air"
+class = "drone-oneway"
+nations = ["RU"]
+in_service_from = 2024
+reference = "Ukrainian Defence Intelligence (HUR) War & Sanctions sheet: MTOW 18 kg, 160 km/h, 600 km; Wikipedia: length 2 m, span 2.5 m"
+
+[[platform.value]]
+field = "mass"
+value = 18
+confidence = "estimated"
+reference = "HUR War & Sanctions, Gerbera declared characteristics: MTOW 18 kg"
+
+[[platform.value]]
+field = "length"
+value = 2.0
+confidence = "estimated"
+reference = "Wikipedia, Gerbera (drone): length 2 m"
+
+[[platform.value]]
+field = "width"
+value = 2.5
+confidence = "estimated"
+reference = "Wikipedia, Gerbera (drone): wingspan 2.5 m"
+note = "wingspan; HUR sheet gives 1.8 m, Gerbera-2 (2026) 3 m"
+
+[[platform.value]]
+field = "max_speed"
+value = 44.444
+confidence = "estimated"
+reference = "HUR War & Sanctions, Gerbera: 160 km/h"
+
+[[platform.value]]
+field = "crew"
+value = 0
+confidence = "manufacturer"
+reference = "uncrewed"
+
+[[platform]]
+key = "manual:drone:supercam-s350"
+name = "Supercam S350"
+domain = "air"
+class = "drone-recon"
+nations = ["RU"]
+in_service_from = 2020
+reference = "Rosoboronexport S350M-E sheet (span 3.2 m, dimensions 3200 x 830 x 460 mm, >120 km/h); www1.ru (weight 9.5-11.5 kg)"
+
+[[platform.value]]
+field = "width"
+value = 3.2
+confidence = "manufacturer"
+reference = "Rosoboronexport S350M-E: span 3.2 m"
+note = "wingspan"
+
+[[platform.value]]
+field = "length"
+value = 0.83
+confidence = "manufacturer"
+reference = "Rosoboronexport S350M-E: UAV dimensions 3200 x 830 x 460 mm"
+
+[[platform.value]]
+field = "mass"
+value = 11.5
+confidence = "estimated"
+reference = "www1.ru, Supercam S350 characteristics: aircraft weight 9.5-11.5 kg"
+note = "upper bound; S350M up to 15.5 kg"
+
+[[platform.value]]
+field = "max_speed"
+value = 33.333
+confidence = "manufacturer"
+reference = "Rosoboronexport S350M-E: maximum speed 120 km/h"
+
+[[platform.value]]
+field = "crew"
+value = 0
+confidence = "manufacturer"
+reference = "uncrewed"
+
+[[platform]]
+key = "manual:drone:warmate"
+name = "WB Electronics Warmate"
+domain = "air"
+class = "drone-loitering"
+nations = ["PL"]
+in_service_from = 2016
+reference = "WB Group Warmate product page and brochure: span 1.6 m, length 1.1 m, MTOW 5.7 kg, 120 km/h horizontal, 150 km/h attack"
+
+[[platform.value]]
+field = "width"
+value = 1.6
+confidence = "manufacturer"
+reference = "WB Group Warmate product page: wingspan 1.6 m"
+note = "wingspan"
+
+[[platform.value]]
+field = "length"
+value = 1.1
+confidence = "manufacturer"
+reference = "WB Group Warmate product page: fuselage length 1.1 m"
+
+[[platform.value]]
+field = "mass"
+value = 5.7
+confidence = "manufacturer"
+reference = "WB Group Warmate brochure: maximum take-off weight 5.7 kg"
+
+[[platform.value]]
+field = "max_speed"
+value = 33.333
+confidence = "manufacturer"
+reference = "WB Group Warmate brochure: maximum horizontal speed 120 km/h"
+note = "attack speed 150 km/h"
+
+[[platform.value]]
+field = "crew"
+value = 0
+confidence = "manufacturer"
+reference = "uncrewed"
+
+[[platform]]
+key = "manual:drone:flyeye"
+name = "WB Electronics FlyEye"
+domain = "air"
+class = "drone-recon"
+nations = ["PL"]
+in_service_from = 2011
+reference = "WB Group FlyEye technical sheet: span 3.6 m, length 1.8 m, MTOW 12 kg, 60-120 km/h, endurance 2.5 h"
+
+[[platform.value]]
+field = "width"
+value = 3.6
+confidence = "manufacturer"
+reference = "WB Group FlyEye sheet: wingspan 3.6 m"
+note = "wingspan"
+
+[[platform.value]]
+field = "length"
+value = 1.8
+confidence = "manufacturer"
+reference = "WB Group FlyEye sheet: length 1.8 m"
+
+[[platform.value]]
+field = "mass"
+value = 12
+confidence = "manufacturer"
+reference = "WB Group FlyEye sheet: MTOW 12 kg"
+
+[[platform.value]]
+field = "max_speed"
+value = 33.333
+confidence = "manufacturer"
+reference = "WB Group FlyEye sheet: cruise speed 60-120 km/h"
+
+[[platform.value]]
+field = "crew"
+value = 0
+confidence = "manufacturer"
+reference = "uncrewed"
