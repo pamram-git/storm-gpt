@@ -15,6 +15,10 @@ publish = false
 bevy_ecs = "0.19"
 rayon = "1.12"
 libm = "0.2"
+serde = { version = "1", features = ["derive"] }
+bincode = "1"
+rusqlite = { version = "0.37", features = ["bundled"] }
+toml = "0.9"
 storm-core = { path = "crates/storm-core" }
 storm-geo = { path = "crates/storm-geo" }
 storm-data = { path = "crates/storm-data" }

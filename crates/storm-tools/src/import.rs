@@ -1,0 +1,183 @@
+//! Import of DB3K and WinSPMBT for the MVP theatre (Baltic / Kaliningrad, 2026).
+
+use rusqlite::{Connection, OpenFlags};
+use std::collections::BTreeMap;
+use std::path::Path;
+use storm_data::*;
+
+/// Nautical mile (m): DB3K ranges are in nautical miles.
+pub const NM: f64 = 1852.0;
+const YEAR: u16 = 2026;
+
+/// Theatre nations: ISO code, DB3K operator id, WinSPMBT nation id (absent for the Baltic states).
+pub const NATIONS: [(&str, i64, Option<u16>); 9] = [
+    ("RU", 2079, Some(11)), ("PL", 2074, Some(2)), ("DE", 2035, Some(44)), ("DK", 2025, Some(35)),
+    ("SE", 2091, Some(66)), ("FI", 2031, Some(65)), ("EE", 2030, None), ("LV", 2051, None), ("LT", 2054, None),
+];
+
+/// WinSPMBT classes kept as ground vehicles/systems for the MVP (curated further in P0.1).
+const GROUND_CLASSES: [&str; 33] = ["MBT", "Medium Tank", "CS MBT", "Reserve Tank", "Airborne Lt Tank", "Close Support Tank",
+    "APC (Track)", "MRV APC", "APC", "Airborne APC", "Light APC", "MRV IFV", "Heavy MRV APC", "APC (Wheel)", "MRV Light IFV",
+    "Heavy APC", "Gun APC (Wheeled)", "Gun APC (Tracked)", "Light MRV APC", "Scout Vehicle", "Armoured Car", "Heavy Armoured Car",
+    "SP SAM", "Area SAM", "SP Flak", "SP ATGM", "Wheeled SP-ATGM", "Light SP ATGM", "SP Artillery", "SP Howitzer",
+    "SP Rocket Launcher", "SP Mortar", "Drone"];
+
+fn ro(p: &Path) -> Result<Connection, String> {
+    Connection::open_with_flags(p, OpenFlags::SQLITE_OPEN_READ_ONLY).map_err(|e| format!("{}: {e}", p.display()))
+}
+fn db3k(table: &str, id: i64) -> Source { Source::Db3k { table: table.into(), id } }
+fn pos(v: Option<f64>) -> Option<f64> { v.filter(|x| x.is_finite() && *x > 0.0) }
+fn tr<T>(v: Option<T>, s: &Source, c: Confidence) -> Option<Traced<T>> { v.map(|x| Traced::new(x, s.clone(), c)) }
+
+struct Table { name: &'static str, domain: Domain, sensors: &'static str, mounts: &'static str, signatures: &'static str,
+               width: &'static str, mass: &'static str }
+const TABLES: [Table; 5] = [
+    Table { name: "DataAircraft", domain: Domain::Air, sensors: "DataAircraftSensors", mounts: "DataAircraftMounts", signatures: "DataAircraftSignatures", width: "Span", mass: "WeightMax" },
+    Table { name: "DataShip", domain: Domain::Surface, sensors: "DataShipSensors", mounts: "DataShipMounts", signatures: "DataShipSignatures", width: "Beam", mass: "DisplacementFull" },
+    Table { name: "DataSubmarine", domain: Domain::Subsurface, sensors: "DataSubmarineSensors", mounts: "DataSubmarineMounts", signatures: "DataSubmarineSignatures", width: "Beam", mass: "DisplacementFull" },
+    Table { name: "DataGroundUnit", domain: Domain::Ground, sensors: "DataGroundUnitSensors", mounts: "DataGroundUnitMounts", signatures: "DataGroundUnitSignatures", width: "Width", mass: "Mass" },
+    Table { name: "DataFacility", domain: Domain::Facility, sensors: "DataFacilitySensors", mounts: "DataFacilityMounts", signatures: "DataFacilitySignatures", width: "Width", mass: "NULL" },
+];
+
+pub fn build(db3k_path: &Path, spmbt_path: &Path, out: &Path) -> Result<(), String> {
+    let d = ro(db3k_path)?;
+    let s = ro(spmbt_path)?;
+    let mut platforms: Vec<Platform> = Vec::new();
+    let mut sensor_ids: BTreeMap<i64, ()> = BTreeMap::new();
+    let mut weapon_ids: BTreeMap<i64, ()> = BTreeMap::new();
+    let e = |x: rusqlite::Error| x.to_string();
+
+    // --- DB3K / CWDB-type platforms -------------------------------------------------------
+    for t in &TABLES {
+        // Displacement is in tonnes for ships and submarines, mass in kg elsewhere.
+        let mass_factor = if matches!(t.domain, Domain::Surface | Domain::Subsurface) { 1000.0 } else { 1.0 };
+        for (iso, op, _) in NATIONS {
+            let sql = format!("select ID, Name, Category, YearCommissioned, YearDecommissioned, Length, {w}, {m}, Crew from {n}
+                 where OperatorCountry = ?1 and YearCommissioned <= ?2 and (YearDecommissioned = 0 or YearDecommissioned is null or YearDecommissioned >= ?2)
+                 order by ID", w = t.width, m = t.mass, n = t.name);
+            let mut st = d.prepare(&sql).map_err(e)?;
+            let rows = st.query_map((op, YEAR), |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, Option<i64>>(2)?,
+                r.get::<_, Option<i64>>(3)?, r.get::<_, Option<i64>>(4)?, r.get::<_, Option<f64>>(5)?, r.get::<_, Option<f64>>(6)?,
+                r.get::<_, Option<f64>>(7)?, r.get::<_, Option<i64>>(8)?))).map_err(e)?;
+            for row in rows {
+                let (id, name, cat, y0, y1, len, wid, mass, crew) = row.map_err(e)?;
+                let src = db3k(t.name, id);
+                let mut p = Platform {
+                    key: format!("db3k:{}:{id}", t.name.trim_start_matches("Data").to_lowercase()),
+                    name: name.trim().to_string(), domain: t.domain, class: format!("db3k-category-{}", cat.unwrap_or(0)),
+                    nations: vec![iso.to_string()],
+                    in_service: tr(y0.map(|a| (a as u16, y1.unwrap_or(0) as u16)), &src, Confidence::Manufacturer),
+                    length: tr(pos(len), &src, Confidence::Manufacturer), width: tr(pos(wid), &src, Confidence::Manufacturer),
+                    height: None, mass: tr(pos(mass).map(|m| m * mass_factor), &src, Confidence::Manufacturer),
+                    crew: tr(crew.filter(|c| *c > 0).map(|c| c as u32), &src, Confidence::Manufacturer),
+                    max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![],
+                };
+                // Radar cross-section, E-M band (2–100 GHz), by aspect.
+                let mut q = d.prepare(&format!("select Front, Side, Rear, Top from {} where ID = ?1 and Type = 5002", t.signatures)).map_err(e)?;
+                if let Ok((f, si, re, to)) = q.query_row([id], |r| Ok((r.get::<_, f64>(0)?, r.get::<_, f64>(1)?, r.get::<_, f64>(2)?, r.get::<_, f64>(3)?))) {
+                    p.rcs = Some(Traced::new(Aspects { front: f, side: si, rear: re, top: to }, src.clone(), Confidence::Estimated));
+                }
+                let mut q = d.prepare(&format!("select ComponentID from {} where ID = ?1 order by ComponentNumber", t.sensors)).map_err(e)?;
+                for sid in q.query_map([id], |r| r.get::<_, i64>(0)).map_err(e)? {
+                    let sid = sid.map_err(e)?;
+                    sensor_ids.insert(sid, ());
+                    p.sensors.push(format!("db3k:sensor:{sid}"));
+                }
+                let mut q = d.prepare(&format!("select distinct mw.ComponentID from {} m join DataMountWeapons mw on mw.ID = m.ComponentID where m.ID = ?1 order by 1", t.mounts)).map_err(e)?;
+                for wid in q.query_map([id], |r| r.get::<_, i64>(0)).map_err(e)? {
+                    let wid = wid.map_err(e)?;
+                    weapon_ids.insert(wid, ());
+                    p.weapons.push(format!("db3k:weapon:{wid}"));
+                }
+                platforms.push(p);
+            }
+        }
+    }
+
+    // --- WinSPMBT ground vehicles (converted values, view v_units_physical) ------------------
+    let mut by_name: BTreeMap<String, usize> = BTreeMap::new();
+    for (iso, _, spmbt) in NATIONS {
+        let Some(nid) = spmbt else { continue };
+        let mut st = s.prepare("select unit_slot, name, class_name, start_year, end_year, crew, speed_road_kmh, speed_confidence,
+                rha_ke_hf_mm, rha_ke_hs_mm, rha_ke_hr_mm, rha_ke_tf_mm, rha_ke_ts_mm, rha_ke_tr_mm, rha_ke_top_mm,
+                rha_ce_hf_mm, rha_ce_hs_mm, rha_ce_hr_mm, rha_ce_tf_mm, rha_ce_ts_mm, rha_ce_tr_mm, rha_ce_top_mm, era_type
+             from v_units_physical where nation_id = ?1 and start_year <= ?2 and end_year >= 2023 order by unit_slot").map_err(e)?;
+        let rows = st.query_map((nid, YEAR), |r| {
+            let mut ke = [0f64; 7];
+            let mut ce = [0f64; 7];
+            for i in 0..7 { ke[i] = r.get::<_, Option<f64>>(8 + i)?.unwrap_or(0.0); ce[i] = r.get::<_, Option<f64>>(15 + i)?.unwrap_or(0.0); }
+            Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?, r.get::<_, i64>(3)?, r.get::<_, i64>(4)?,
+                r.get::<_, Option<i64>>(5)?, r.get::<_, Option<f64>>(6)?, r.get::<_, Option<String>>(7)?, ke, ce, r.get::<_, Option<String>>(22)?))
+        }).map_err(e)?;
+        for row in rows {
+            let (slot, name, class, y0, y1, crew, kmh, kmh_conf, ke, ce, era) = row.map_err(e)?;
+            if !GROUND_CLASSES.contains(&class.as_str()) { continue; }
+            let name = name.trim().to_string();
+            // Same equipment in several nations: one platform, several operators (national variants later).
+            if let Some(&i) = by_name.get(&name) {
+                if !platforms[i].nations.iter().any(|n| n == iso) { platforms[i].nations.push(iso.to_string()); }
+                continue;
+            }
+            let src = Source::Spmbt { nation: nid, slot: slot as u16 };
+            // Speed calibrated on DB3K (study E7): "high"/"medium"/"estimated" are usable estimates, anything else is a placeholder.
+            let conf_speed = match kmh_conf.as_deref() { Some("high" | "medium" | "estimated") => Confidence::Estimated, _ => Confidence::Placeholder };
+            let mut armour = Armour::default();
+            for (i, f) in FACES.iter().enumerate() {
+                armour.kinetic.insert(*f, Traced::new(ke[i] / 1000.0, src.clone(), Confidence::Estimated));
+                armour.shaped.insert(*f, Traced::new(ce[i] / 1000.0, src.clone(), Confidence::Estimated));
+            }
+            armour.era = tr(era.filter(|x| !x.is_empty() && x != "none"), &src, Confidence::Estimated);
+            platforms.push(Platform {
+                key: format!("spmbt:{nid}:{slot}"), name: name.clone(), domain: Domain::Ground, class: class.clone(),
+                nations: vec![iso.to_string()],
+                in_service: Some(Traced::new((y0 as u16, y1 as u16), src.clone(), Confidence::Estimated)),
+                length: None, width: None, height: None, mass: None,
+                crew: tr(crew.filter(|c| *c > 0).map(|c| c as u32), &src, Confidence::Estimated),
+                max_speed: tr(pos(kmh).map(|v| v / 3.6), &src, conf_speed),
+                rcs: None, armour, sensors: vec![], weapons: vec![],
+            });
+            by_name.insert(name, platforms.len() - 1);
+        }
+    }
+
+    // --- Sensors and weapons referenced by the platforms ------------------------------------
+    let mut sensors = Vec::new();
+    {
+        let mut st = d.prepare("select Name, Type, RangeMax, RadarPeakPower, FrequencyLower, FrequencyUpper from DataSensor where ID = ?1").map_err(e)?;
+        for &id in sensor_ids.keys() {
+            if let Ok((name, kind, rmax, pp, fl, fu)) = st.query_row([id], |r| Ok((r.get::<_, String>(0)?, r.get::<_, Option<i64>>(1)?,
+                r.get::<_, Option<f64>>(2)?, r.get::<_, Option<f64>>(3)?, r.get::<_, Option<f64>>(4)?, r.get::<_, Option<f64>>(5)?))) {
+                let src = db3k("DataSensor", id);
+                sensors.push(Sensor { key: format!("db3k:sensor:{id}"), name: name.trim().into(), kind: format!("db3k-type-{}", kind.unwrap_or(0)),
+                    range_max: tr(pos(rmax).map(|v| v * NM), &src, Confidence::Estimated),
+                    peak_power: tr(pos(pp), &src, Confidence::Estimated),
+                    frequency: match (pos(fl), pos(fu)) { (Some(a), Some(b)) => Some(Traced::new((a, b), src.clone(), Confidence::Estimated)), _ => None } });
+            }
+        }
+    }
+    let mut weapons = Vec::new();
+    {
+        let mut st = d.prepare("select Name, Type, AirRangeMax, SurfaceRangeMax, LandRangeMax, Weight from DataWeapon where ID = ?1").map_err(e)?;
+        for &id in weapon_ids.keys() {
+            if let Ok((name, kind, ra, rs, rl, w)) = st.query_row([id], |r| Ok((r.get::<_, String>(0)?, r.get::<_, Option<i64>>(1)?,
+                r.get::<_, Option<f64>>(2)?, r.get::<_, Option<f64>>(3)?, r.get::<_, Option<f64>>(4)?, r.get::<_, Option<f64>>(5)?))) {
+                let src = db3k("DataWeapon", id);
+                weapons.push(Weapon { key: format!("db3k:weapon:{id}"), name: name.trim().into(), kind: format!("db3k-type-{}", kind.unwrap_or(0)),
+                    range_air_max: tr(pos(ra).map(|v| v * NM), &src, Confidence::Estimated),
+                    range_surface_max: tr(pos(rs).map(|v| v * NM), &src, Confidence::Estimated),
+                    range_land_max: tr(pos(rl).map(|v| v * NM), &src, Confidence::Estimated),
+                    mass: tr(pos(w), &src, Confidence::Manufacturer) });
+            }
+        }
+    }
+
+    let base = Base { format: BASE_FORMAT, theatre: "Baltic / Kaliningrad".into(), year: YEAR, platforms, sensors, weapons };
+    std::fs::create_dir_all(out).map_err(|x| x.to_string())?;
+    let bin = out.join("storm-base-p0.bin");
+    std::fs::write(&bin, base.to_bytes()).map_err(|x| x.to_string())?;
+    let rep = crate::report::markdown(&base);
+    std::fs::write(out.join("rapport-base-p0.md"), &rep).map_err(|x| x.to_string())?;
+    println!("{rep}");
+    println!("written: {}", bin.display());
+    Ok(())
+}
