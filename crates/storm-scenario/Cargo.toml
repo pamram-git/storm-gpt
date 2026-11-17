@@ -1,0 +1,13 @@
+[package]
+name = "storm-scenario"
+description = "STORM : scénarios TOML et événements déclaratifs (ADR-06, ADR-07)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+storm-core.workspace = true
+
+[lints]
+workspace = true

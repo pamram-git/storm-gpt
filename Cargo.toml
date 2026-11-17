@@ -1,0 +1,30 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "app/src-tauri"]
+# L'application Tauri n'est pas compilée par défaut (dépendances graphiques) :
+# `cargo build` / `cargo test` ne visent que le moteur et les outils.
+default-members = ["crates/*"]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2024"
+license = "LicenseRef-Proprietary"
+publish = false
+
+[workspace.dependencies]
+bevy_ecs = "0.19"
+rayon = "1.12"
+libm = "0.2"
+storm-core = { path = "crates/storm-core" }
+storm-geo = { path = "crates/storm-geo" }
+storm-data = { path = "crates/storm-data" }
+storm-ai = { path = "crates/storm-ai" }
+storm-scenario = { path = "crates/storm-scenario" }
+
+[workspace.lints.clippy]
+disallowed_methods = "deny"
+disallowed_types = "deny"
+
+[profile.release]
+codegen-units = 1
+lto = "thin"

@@ -1,0 +1,41 @@
+# STORM — consignes du dépôt
+
+STORM (*Simulation of Theater Operations, Realistic & Multidomains*) : simulation militaire solo de théâtre, multidomaine, « CMO en mieux ». Projet personnel de P, sans diffusion. L'étude (E1–E14) est validée ; ses fiches sont dans le projet claude.ai « STORM » et sur pCloud (`P:\Mes projets\claude\STORM\etude\`).
+
+## Langues
+- Code, noms, commentaires, messages de commit : **anglais**.
+- Fiches, comptes rendus, échanges avec P : **français** (France).
+
+## Organisation
+| Dossier | Rôle |
+|---|---|
+| `crates/storm-core` | Monde simulé, ordonnanceur, modèles physiques ; aucune dépendance graphique |
+| `crates/storm-geo` | Géodésie, relief, ligne de vue (E8) |
+| `crates/storm-data` | Base de matériels compilée (E7, ADR-05) |
+| `crates/storm-ai` | IA à trois niveaux (E10) |
+| `crates/storm-scenario` | Scénarios TOML, événements déclaratifs (ADR-06/07) |
+| `crates/storm-cli` | Binaire `storm` : mode sans affichage, bancs |
+| `app/src-tauri` | Application Tauri 2 (hors `default-members`, compilée par l'intégration continue Windows) |
+| `app/ui` | Interface : MapLibre GL JS + milsymbol, bibliothèques copiées localement (hors ligne) |
+
+## Règles du moteur (déterminisme au bit près, ADR-03/04)
+- Fonctions transcendantes uniquement via `storm_core::math` (libm Rust pur). `f64::sin`, `powi`, etc. sont interdits par `clippy.toml`.
+- Pas de `HashMap`/`HashSet` (ordre aléatoire) : `BTreeMap`/`BTreeSet` ou listes triées.
+- Pas d'horloge machine dans la simulation ; temps en `Tick` entiers de 10 ms.
+- Aléatoire uniquement par tirage à compteur `storm_core::rng::uniform(seed, stream, …)`, un flux par sous-système.
+- Parallélisme seulement à l'intérieur d'une étape, sur des listes triées par identifiant stable ; écritures appliquées dans un ordre fixe.
+- Unités SI dans le moteur ; conversions à l'affichage seulement.
+
+## Commandes
+- `cargo build --release` / `cargo test --release` / `cargo clippy --release --all-targets -- -D warnings`
+- `./target/release/storm bench 2000 600` : banc de référence (compression et empreinte d'état).
+- Interface : `cd app/ui && npm install && npm run build`, puis `cargo build --release -p storm-app` (Windows, ou Linux avec WebKitGTK).
+
+## Intégration continue
+`.github/workflows/ci.yml` : clippy + tests sous Linux et Windows ; même empreinte d'état exigée sur les deux systèmes ; exécutable Windows (`storm-app.exe`, `storm.exe`) en artefact.
+
+## Procédure de session (E14 §7)
+- **Début** : relire la feuille de route, la fiche du lot en cours, le journal des décisions ; vérifier l'état du dépôt et de l'intégration continue ; résumer en trois lignes.
+- **Fin** : commit clair ; fiche du lot et feuille de route à jour ; synchronisation pCloud avec noms de fichiers uniques et contrôle d'empreinte ; compte rendu court pour P.
+- **Fin de lot** : démonstration, revue des risques (E13), `git bundle` + exécutable dans `STORM\versions\`.
+- Ne jamais compiler dans un dossier pCloud.

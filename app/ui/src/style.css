@@ -1,0 +1,5 @@
+html,body{margin:0;height:100%;background:#0b1420;color:#dfe7ef;font:13px system-ui,sans-serif}
+#timebar{position:absolute;top:0;left:0;right:0;height:32px;line-height:32px;padding:0 12px;background:#101c2b;border-bottom:1px solid #2a3b50;z-index:2}
+#timebar span{margin-left:16px;color:#9fb3c8}
+#map{position:absolute;top:33px;bottom:20px;left:0;right:0}
+#attrib{position:absolute;bottom:0;left:0;right:0;height:20px;line-height:20px;padding:0 8px;font-size:11px;color:#7f93a8;background:#101c2b}

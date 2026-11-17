@@ -1,0 +1,7 @@
+# STORM
+
+*Simulation of Theater Operations, Realistic & Multidomains* — simulation militaire solo de théâtre, multidomaine (air, terre, mer, sous-marin, espace), moteur Rust déterministe, interface cartographique 2D/3D (Tauri + MapLibre).
+
+Projet personnel, sans diffusion. État : lot **L0 — mise en place** (étude E1–E14 validée le 17/11/2026).
+
+Voir `CLAUDE.md` pour l'organisation du code, les règles du moteur et les commandes.

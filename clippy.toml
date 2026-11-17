@@ -1,0 +1,22 @@
+# Règles du moteur STORM (E14 §3, ADR-04) : déterminisme au bit près.
+disallowed-methods = [
+  { path = "f64::sin", reason = "utiliser storm_core::math (libm Rust pur)" },
+  { path = "f64::cos", reason = "utiliser storm_core::math (libm Rust pur)" },
+  { path = "f64::tan", reason = "utiliser storm_core::math (libm Rust pur)" },
+  { path = "f64::asin", reason = "utiliser storm_core::math (libm Rust pur)" },
+  { path = "f64::acos", reason = "utiliser storm_core::math (libm Rust pur)" },
+  { path = "f64::atan", reason = "utiliser storm_core::math (libm Rust pur)" },
+  { path = "f64::atan2", reason = "utiliser storm_core::math (libm Rust pur)" },
+  { path = "f64::exp", reason = "utiliser storm_core::math (libm Rust pur)" },
+  { path = "f64::ln", reason = "utiliser storm_core::math (libm Rust pur)" },
+  { path = "f64::log10", reason = "utiliser storm_core::math (libm Rust pur)" },
+  { path = "f64::powf", reason = "utiliser storm_core::math (libm Rust pur)" },
+  { path = "f64::powi", reason = "écrire la multiplication explicitement" },
+  { path = "f64::hypot", reason = "utiliser storm_core::math (libm Rust pur)" },
+  { path = "std::time::Instant::now", reason = "pas d'horloge machine dans la simulation" },
+  { path = "std::time::SystemTime::now", reason = "pas d'horloge machine dans la simulation" },
+]
+disallowed-types = [
+  { path = "std::collections::HashMap", reason = "ordre d'itération aléatoire : utiliser BTreeMap" },
+  { path = "std::collections::HashSet", reason = "ordre d'itération aléatoire : utiliser BTreeSet" },
+]

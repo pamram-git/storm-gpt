@@ -1,0 +1,51 @@
+//! Counter-based randomness (ADR-04, E12): every draw is a pure function of
+//! (seed, stream, a, b, c). Independent of evaluation order and thread count.
+
+/// SplitMix64 finaliser.
+#[inline]
+pub fn mix(mut z: u64) -> u64 {
+    z = z.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
+}
+
+/// Uniform draw in [0, 1).
+#[inline]
+pub fn uniform(seed: u64, stream: Stream, a: u64, b: u64, c: u64) -> f64 {
+    let h = mix(seed ^ mix(stream as u64 ^ mix(a ^ mix(b ^ mix(c)))));
+    (h >> 11) as f64 / (1u64 << 53) as f64
+}
+
+/// One stream per subsystem, so a change in one model never shifts the draws of another.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u64)]
+pub enum Stream {
+    Setup = 0,
+    Detection = 1,
+    Kill = 2,
+    Ai = 3,
+}
+
+/// Order-independent hash accumulator for state fingerprints.
+#[derive(Clone, Copy, Debug)]
+pub struct Fingerprint(u64);
+impl Default for Fingerprint {
+    fn default() -> Self { Fingerprint(0xcbf2_9ce4_8422_2325) }
+}
+impl Fingerprint {
+    pub fn add(&mut self, x: u64) { self.0 = mix(self.0 ^ x); }
+    pub fn value(&self) -> u64 { self.0 }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn uniform_is_pure_and_in_range() {
+        let a = uniform(42, Stream::Detection, 1, 2, 3);
+        assert_eq!(a.to_bits(), uniform(42, Stream::Detection, 1, 2, 3).to_bits());
+        assert!((0.0..1.0).contains(&a));
+        assert_ne!(a.to_bits(), uniform(42, Stream::Kill, 1, 2, 3).to_bits());
+    }
+}

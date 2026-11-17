@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  engine:
+    name: Engine (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Clippy (engine rules are deny-level)
+        run: cargo clippy --release --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --release
+      - name: Reference run (determinism fingerprint)
+        shell: bash
+        run: |
+          ./target/release/storm bench 300 60 | tee bench.txt
+          grep '^hash=' bench.txt > hash-${{ runner.os }}.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hash-${{ runner.os }}
+          path: hash-${{ runner.os }}.txt
+
+  determinism:
+    name: Same hash on Windows and Linux
+    needs: engine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: hash-*
+          merge-multiple: true
+      - run: |
+          cat hash-*.txt
+          test "$(cat hash-Linux.txt)" = "$(cat hash-Windows.txt)"
+
+  app-windows:
+    name: Windows executable
+    needs: engine
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build UI
+        working-directory: app/ui
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Build application and CLI
+        run: |
+          cargo build --release -p storm-app
+          cargo build --release -p storm-cli
+      - uses: actions/upload-artifact@v4
+        with:
+          name: storm-windows
+          path: |
+            target/release/storm-app.exe
+            target/release/storm.exe
