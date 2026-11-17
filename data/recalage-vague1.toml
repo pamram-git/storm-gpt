@@ -3,62 +3,152 @@
 # Munitions listed are re-calibrated together with their carrier (penetration, range, speed).
 
 [[item]]  # 1
-name = "T-90M Proryv"; side = "red"; nations = ["RU"]; fields = ["armour 7 faces KE/CE", "ERA Relikt", "125 mm 3BM60 Svinets-2", "9M119M1 Invar-M", "mobility", "fire control"]
+name = "T-90M Proryv"
+side = "red"
+nations = ["RU"]
+fields = ["armour 7 faces KE/CE", "ERA Relikt", "125 mm 3BM60 Svinets-2", "9M119M1 Invar-M", "mobility", "fire control"]
 [[item]]  # 2
-name = "T-72B3M"; side = "red"; nations = ["RU"]; fields = ["armour", "ERA Relikt", "125 mm 3BM60", "mobility"]
+name = "T-72B3M"
+side = "red"
+nations = ["RU"]
+fields = ["armour", "ERA Relikt", "125 mm 3BM60", "mobility"]
 [[item]]  # 3
-name = "T-80BVM"; side = "red"; nations = ["RU"]; fields = ["armour", "ERA", "125 mm", "gas turbine mobility"]
+name = "T-80BVM"
+side = "red"
+nations = ["RU"]
+fields = ["armour", "ERA", "125 mm", "gas turbine mobility"]
 [[item]]  # 4
-name = "BMP-3"; side = "red"; nations = ["RU"]; fields = ["armour", "100 mm 2A70 + 9M117M1 Arkan", "30 mm 2A72", "amphibious"]
+name = "BMP-3"
+side = "red"
+nations = ["RU"]
+fields = ["armour", "100 mm 2A70 + 9M117M1 Arkan", "30 mm 2A72", "amphibious"]
 [[item]]  # 5
-name = "BMP-2M Berezhok"; side = "red"; nations = ["RU"]; fields = ["armour", "30 mm 2A42", "9M133 Kornet"]
+name = "BMP-2M Berezhok"
+side = "red"
+nations = ["RU"]
+fields = ["armour", "30 mm 2A42", "9M133 Kornet"]
 [[item]]  # 6
-name = "BTR-82A"; side = "red"; nations = ["RU"]; fields = ["armour", "30 mm 2A72", "mobility", "amphibious"]
+name = "BTR-82A"
+side = "red"
+nations = ["RU"]
+fields = ["armour", "30 mm 2A72", "mobility", "amphibious"]
 [[item]]  # 7
-name = "S-400 Triumf"; side = "red"; nations = ["RU"]; fields = ["92N6 / 91N6 radars", "48N6DM, 40N6, 9M96 missiles", "channels", "deployment times"]
+name = "S-400 Triumf"
+side = "red"
+nations = ["RU"]
+fields = ["92N6 / 91N6 radars", "48N6DM, 40N6, 9M96 missiles", "channels", "deployment times"]
 [[item]]  # 8
-name = "Buk-M3"; side = "red"; nations = ["RU"]; fields = ["radar", "9M317M missile", "channels"]
+name = "Buk-M3"
+side = "red"
+nations = ["RU"]
+fields = ["radar", "9M317M missile", "channels"]
 [[item]]  # 9
-name = "Tor-M2"; side = "red"; nations = ["RU"]; fields = ["radar", "9M338K missile", "channels"]
+name = "Tor-M2"
+side = "red"
+nations = ["RU"]
+fields = ["radar", "9M338K missile", "channels"]
 [[item]]  # 10
-name = "Pantsir-S1"; side = "red"; nations = ["RU"]; fields = ["radars", "57E6 missile", "30 mm 2A38M"]
+name = "Pantsir-S1"
+side = "red"
+nations = ["RU"]
+fields = ["radars", "57E6 missile", "30 mm 2A38M"]
 [[item]]  # 11
-name = "Iskander-M"; side = "red"; nations = ["RU"]; fields = ["9M723 ballistic missile", "9M728/9M729 cruise missiles", "trajectory, manoeuvre, decoys"]
+name = "Iskander-M"
+side = "red"
+nations = ["RU"]
+fields = ["9M723 ballistic missile", "9M728/9M729 cruise missiles", "trajectory, manoeuvre, decoys"]
 [[item]]  # 12
-name = "K-300P Bastion-P"; side = "red"; nations = ["RU"]; fields = ["P-800 Oniks", "radar", "salvo"]
+name = "K-300P Bastion-P"
+side = "red"
+nations = ["RU"]
+fields = ["P-800 Oniks", "radar", "salvo"]
 [[item]]  # 13
-name = "3K60 Bal"; side = "red"; nations = ["RU"]; fields = ["Kh-35U", "radar", "salvo"]
+name = "3K60 Bal"
+side = "red"
+nations = ["RU"]
+fields = ["Kh-35U", "radar", "salvo"]
 [[item]]  # 14
-name = "Leopard 2A6 / 2A7"; side = "blue"; nations = ["DE", "DK", "FI"]; fields = ["armour 7 faces", "120 mm L55 DM53/DM63", "mobility", "fire control"]
+name = "Leopard 2A6 / 2A7"
+side = "blue"
+nations = ["DE", "DK", "FI"]
+fields = ["armour 7 faces", "120 mm L55 DM53/DM63", "mobility", "fire control"]
 [[item]]  # 15
-name = "Strv 122"; side = "blue"; nations = ["SE"]; fields = ["armour (Leopard 2 improved)", "120 mm", "mobility"]
+name = "Strv 122"
+side = "blue"
+nations = ["SE"]
+fields = ["armour (Leopard 2 improved)", "120 mm", "mobility"]
 [[item]]  # 16
-name = "Leopard 2PL"; side = "blue"; nations = ["PL"]; fields = ["armour", "120 mm L44 DM63A1", "mobility"]
+name = "Leopard 2PL"
+side = "blue"
+nations = ["PL"]
+fields = ["armour", "120 mm L44 DM63A1", "mobility"]
 [[item]]  # 17
-name = "K2PL / K2"; side = "blue"; nations = ["PL"]; fields = ["armour", "120 mm L55 K279", "hydropneumatic mobility", "APS"]
+name = "K2PL / K2"
+side = "blue"
+nations = ["PL"]
+fields = ["armour", "120 mm L55 K279", "hydropneumatic mobility", "APS"]
 [[item]]  # 18
-name = "M1A2 SEPv3 (M1A2P)"; side = "blue"; nations = ["PL"]; fields = ["armour", "120 mm M829A4", "mobility"]
+name = "M1A2 SEPv3 (M1A2P)"
+side = "blue"
+nations = ["PL"]
+fields = ["armour", "120 mm M829A4", "mobility"]
 [[item]]  # 19
-name = "PT-91 Twardy"; side = "blue"; nations = ["PL"]; fields = ["armour", "ERA ERAWA", "125 mm", "mobility"]
+name = "PT-91 Twardy"
+side = "blue"
+nations = ["PL"]
+fields = ["armour", "ERA ERAWA", "125 mm", "mobility"]
 [[item]]  # 20
-name = "Puma"; side = "blue"; nations = ["DE"]; fields = ["armour (modular)", "30 mm MK30-2/ABM", "Spike-LR", "APS"]
+name = "Puma"
+side = "blue"
+nations = ["DE"]
+fields = ["armour (modular)", "30 mm MK30-2/ABM", "Spike-LR", "APS"]
 [[item]]  # 21
-name = "CV90 family (CV9035DK, Strv 9040, CV9030FIN, CV9035EE)"; side = "blue"; nations = ["DK", "SE", "FI", "EE"]; fields = ["armour", "35/40/30 mm cannons", "mobility"]
+name = "CV90 family (CV9035DK, Strv 9040, CV9030FIN, CV9035EE)"
+side = "blue"
+nations = ["DK", "SE", "FI", "EE"]
+fields = ["armour", "35/40/30 mm cannons", "mobility"]
 [[item]]  # 22
-name = "Boxer / Vilkas"; side = "blue"; nations = ["DE", "LT"]; fields = ["armour", "30 mm (Vilkas) / RCWS", "Spike-LR (Vilkas)", "mobility"]
+name = "Boxer / Vilkas"
+side = "blue"
+nations = ["DE", "LT"]
+fields = ["armour", "30 mm (Vilkas) / RCWS", "Spike-LR (Vilkas)", "mobility"]
 [[item]]  # 23
-name = "KTO Rosomak"; side = "blue"; nations = ["PL"]; fields = ["armour", "30 mm Mk44", "Spike-LR", "mobility"]
+name = "KTO Rosomak"
+side = "blue"
+nations = ["PL"]
+fields = ["armour", "30 mm Mk44", "Spike-LR", "mobility"]
 [[item]]  # 24
-name = "Patria AMV / Patria 6x6"; side = "blue"; nations = ["FI", "LV"]; fields = ["armour", "RCWS", "mobility"]
+name = "Patria AMV / Patria 6x6"
+side = "blue"
+nations = ["FI", "LV"]
+fields = ["armour", "RCWS", "mobility"]
 [[item]]  # 25
-name = "Patriot (PAC-3 MSE, GEM-T)"; side = "blue"; nations = ["PL", "DE", "SE"]; fields = ["AN/MPQ-65 / LTAMDS radar", "missiles", "channels"]
+name = "Patriot (PAC-3 MSE, GEM-T)"
+side = "blue"
+nations = ["PL", "DE", "SE"]
+fields = ["AN/MPQ-65 / LTAMDS radar", "missiles", "channels"]
 [[item]]  # 26
-name = "IRIS-T SLM"; side = "blue"; nations = ["DE", "EE", "LV"]; fields = ["TRML-4D radar", "IRIS-T SL missile", "channels"]
+name = "IRIS-T SLM"
+side = "blue"
+nations = ["DE", "EE", "LV"]
+fields = ["TRML-4D radar", "IRIS-T SL missile", "channels"]
 [[item]]  # 27
-name = "NASAMS"; side = "blue"; nations = ["FI", "LT"]; fields = ["AN/MPQ-64F1 Sentinel radar", "AIM-120C-7 / AMRAAM-ER", "channels"]
+name = "NASAMS"
+side = "blue"
+nations = ["FI", "LT"]
+fields = ["AN/MPQ-64F1 Sentinel radar", "AIM-120C-7 / AMRAAM-ER", "channels"]
 [[item]]  # 28
-name = "Narew (CAMM)"; side = "blue"; nations = ["PL"]; fields = ["radar", "CAMM / CAMM-ER missiles", "channels"]
+name = "Narew (CAMM)"
+side = "blue"
+nations = ["PL"]
+fields = ["radar", "CAMM / CAMM-ER missiles", "channels"]
 [[item]]  # 29
-name = "NSM coastal battery (MJR)"; side = "blue"; nations = ["PL"]; fields = ["Naval Strike Missile", "radar", "salvo"]
+name = "NSM coastal battery (MJR)"
+side = "blue"
+nations = ["PL"]
+fields = ["Naval Strike Missile", "radar", "salvo"]
 [[item]]  # 30
-name = "HIMARS / K239 Chunmoo"; side = "blue"; nations = ["PL", "EE", "LT", "LV"]; fields = ["GMLRS", "ATACMS / CTM-290", "reload times"]
+name = "HIMARS / K239 Chunmoo"
+side = "blue"
+nations = ["PL", "EE", "LT", "LV"]
+fields = ["GMLRS", "ATACMS / CTM-290", "reload times"]
