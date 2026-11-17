@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 /// Base format version; bumped on every incompatible change of these types.
-pub const BASE_FORMAT: u32 = 2;
+pub const BASE_FORMAT: u32 = 3;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -127,6 +127,10 @@ pub struct Weapon {
     pub range_surface_max: Option<Traced<f64>>,
     pub range_land_max: Option<Traced<f64>>,
     pub mass: Option<Traced<f64>>,
+    /// Muzzle penetration of the kinetic round (m RHA), when the weapon has one.
+    pub penetration_kinetic: Option<Traced<f64>>,
+    /// Penetration of the shaped-charge round (m RHA), independent of range.
+    pub penetration_shaped: Option<Traced<f64>>,
 }
 
 /// The compiled base.

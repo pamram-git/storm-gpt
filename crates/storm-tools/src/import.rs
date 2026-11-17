@@ -110,7 +110,8 @@ fn db3k_record(d: &Connection, t: &Table, r: Db3kRow, iso: &str, sensor_ids: &mu
             sensor_ids.insert(sid, ());
             p.sensors.push(format!("db3k:sensor:{sid}"));
         }
-        let mut q = d.prepare(&format!("select distinct mw.ComponentID from {} m join DataMountWeapons mw on mw.ID = m.ComponentID where m.ID = ?1 order by 1", t.mounts)).map_err(e)?;
+        let mut q = d.prepare(&format!("select distinct wr.ComponentID from {} m join DataMountWeapons mw on mw.ID = m.ComponentID
+                 join DataWeaponRecord wr on wr.ID = mw.ComponentID where m.ID = ?1 order by 1", t.mounts)).map_err(e)?;
         for wid in q.query_map([id], |r| r.get::<_, i64>(0)).map_err(e)? {
             let wid = wid.map_err(e)?;
             weapon_ids.insert(wid, ());
@@ -118,7 +119,8 @@ fn db3k_record(d: &Connection, t: &Table, r: Db3kRow, iso: &str, sensor_ids: &mu
         }
         // Aircraft: weapons of every loadout (stores carried under the wings) in addition to fixed mounts.
         if t.domain == Domain::Air {
-            let mut q = d.prepare("select distinct lw.ComponentID from DataAircraftLoadouts al join DataLoadoutWeapons lw on lw.ID = al.ComponentID where al.ID = ?1 order by 1").map_err(e)?;
+            let mut q = d.prepare("select distinct wr.ComponentID from DataAircraftLoadouts al join DataLoadoutWeapons lw on lw.ID = al.ComponentID
+                     join DataWeaponRecord wr on wr.ID = lw.ComponentID where al.ID = ?1 order by 1").map_err(e)?;
             for wid in q.query_map([id], |r| r.get::<_, i64>(0)).map_err(e)? {
                 let wid = wid.map_err(e)?;
                 let key = format!("db3k:weapon:{wid}");
@@ -186,6 +188,47 @@ fn add_spmbt(platforms: &mut Vec<Platform>, by_name: &mut BTreeMap<String, usize
         rcs: None, armour, sensors: vec![], weapons: vec![], merged_from: vec![],
     });
     by_name.insert(name, platforms.len() - 1);
+}
+
+/// Attach WinSPMBT weapons (converted values, view v_weapons_physical) to ground vehicles of
+/// WinSPMBT origin that carry no DB3K weapon; returns a French summary for the report.
+fn spmbt_weapons(s: &Connection, platforms: &mut [Platform], weapons: &mut Vec<Weapon>) -> Result<String, String> {
+    let e = |x: rusqlite::Error| x.to_string();
+    let mut uw = s.prepare("select weapon_slot from unit_weapons where nation_id = ?1 and unit_slot = ?2 and weapon_slot > 0 order by mount").map_err(e)?;
+    let mut wp = s.prepare("select name, storm_category, range_m, sabot_pen_muzzle_mm, ap_pen_muzzle_mm, heat_pen_mm, sabot_range_m
+                            from v_weapons_physical where nation_id = ?1 and weapon_slot = ?2").map_err(e)?;
+    let mut known: BTreeMap<String, ()> = weapons.iter().map(|w| (w.key.clone(), ())).collect();
+    let (mut n_platforms, mut n_new) = (0, 0);
+    for p in platforms.iter_mut().filter(|p| p.domain == Domain::Ground && p.weapons.is_empty()) {
+        let origin = std::iter::once(&p.key).chain(p.merged_from.iter()).find(|k| k.starts_with("spmbt:")).cloned();
+        let Some(origin) = origin else { continue };
+        let mut it = origin.split(':').skip(1).map(|v| v.parse::<i64>());
+        let (Some(Ok(nid)), Some(Ok(slot))) = (it.next(), it.next()) else { continue };
+        let slots: Vec<i64> = uw.query_map([nid, slot], |r| r.get(0)).map_err(e)?.collect::<Result<_, _>>().map_err(e)?;
+        for ws in slots {
+            let key = format!("spmbt-weapon:{nid}:{ws}");
+            if !known.contains_key(&key) {
+                let Ok((name, cat, range, sabot, ap, heat, _sabot_range)) = wp.query_row([nid, ws], |r| Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?,
+                    r.get::<_, Option<f64>>(2)?, r.get::<_, Option<f64>>(3)?, r.get::<_, Option<f64>>(4)?, r.get::<_, Option<f64>>(5)?, r.get::<_, Option<f64>>(6)?))) else { continue };
+                let src = Source::Spmbt { nation: nid as u16, slot: ws as u16 };
+                let cat = cat.unwrap_or_else(|| "unknown".into());
+                let air = matches!(cat.as_str(), "aaa" | "sam" | "autocannon_aa");
+                let ke = pos(sabot).or(pos(ap)).map(|mm| mm / 1000.0);
+                weapons.push(Weapon { key: key.clone(), name: name.trim().into(), kind: format!("spmbt-{cat}"),
+                    range_air_max: if air { tr(pos(range), &src, Confidence::Estimated) } else { None },
+                    range_surface_max: None,
+                    range_land_max: tr(pos(range), &src, Confidence::Estimated),
+                    mass: None,
+                    penetration_kinetic: tr(ke, &src, Confidence::Estimated),
+                    penetration_shaped: tr(pos(heat).map(|mm| mm / 1000.0), &src, Confidence::Estimated) });
+                known.insert(key.clone(), ());
+                n_new += 1;
+            }
+            if !p.weapons.contains(&key) { p.weapons.push(key); }
+        }
+        if !p.weapons.is_empty() { n_platforms += 1; }
+    }
+    Ok(format!("\n## Armes WinSPMBT\n\n{n_platforms} véhicules terrestres d'origine WinSPMBT, sans arme DB3K, reçoivent leur armement WinSPMBT ({n_new} armes ajoutées : portée, pénétration cinétique et charge creuse, « estimated »).\n"))
 }
 
 pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_path: &Path, out: &Path) -> Result<(), String> {
@@ -284,10 +327,13 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
                     range_air_max: tr(pos(ra).map(|v| v * NM), &src, Confidence::Estimated),
                     range_surface_max: tr(pos(rs).map(|v| v * NM), &src, Confidence::Estimated),
                     range_land_max: tr(pos(rl).map(|v| v * NM), &src, Confidence::Estimated),
-                    mass: tr(pos(w), &src, Confidence::Manufacturer) });
+                    mass: tr(pos(w), &src, Confidence::Manufacturer), penetration_kinetic: None, penetration_shaped: None });
             }
         }
     }
+
+    // --- WinSPMBT weapons for ground vehicles that have none from DB3K -------------------------
+    merge_log += &spmbt_weapons(&s, &mut platforms, &mut weapons)?;
 
     let base = Base { format: BASE_FORMAT, theatre: "Baltic / Kaliningrad".into(), year: YEAR, platforms, sensors, weapons };
     std::fs::create_dir_all(out).map_err(|x| x.to_string())?;

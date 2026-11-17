@@ -122,6 +122,14 @@ pub fn show(b: &Base, needle: &str) -> String {
                 o += &format!("  {lab:<22} {:<28} {:?}, {}\n", format!("caisse {:.0} / tourelle {:.0} mm", f.value * 1000.0, t.value * 1000.0), f.confidence, src_fr(&f.source));
             }
         }
+        for k in &p.weapons {
+            if let Some(w) = b.weapons.iter().find(|w| &w.key == k) {
+                let km = |t: &Option<Traced<f64>>| t.as_ref().map(|t| format!("{:.1} km", t.value / 1000.0)).unwrap_or("—".into());
+                let mm = |t: &Option<Traced<f64>>| t.as_ref().map(|t| format!("{:.0} mm", t.value * 1000.0)).unwrap_or("—".into());
+                o += &format!("  arme : {} [{}] portée sol {}, air {} ; pénétration EC {}, CC {}\n", w.name, w.kind,
+                    km(&w.range_land_max), km(&w.range_air_max), mm(&w.penetration_kinetic), mm(&w.penetration_shaped));
+            }
+        }
         o += &format!("  capteurs {}, armes {}{}\n\n", p.sensors.len(), p.weapons.len(),
             if p.merged_from.is_empty() { String::new() } else { format!(", fusionné depuis {}", p.merged_from.join(", ")) });
     }
