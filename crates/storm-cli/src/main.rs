@@ -141,6 +141,33 @@ fn terrain(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// `storm los <terrain> <lat1> <lon1> <agl1> <lat2> <lon2> <agl2> [k]`: heights above the visible surface.
+fn los(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    use storm_geo::los::{above_surface, line_of_sight, lowest_visible_altitude, surface, LosParams};
+    let t = storm_geo::terrain::Terrain::open(&args[2], 4000)?;
+    let v: Vec<f64> = args[3..9].iter().map(|s| s.parse()).collect::<Result<_, _>>()?;
+    let mut p = LosParams::default();
+    if let Some(k) = args.get(9) { p.k = k.parse()?; }
+    let a = above_surface(&t, v[0], v[1], v[2]);
+    let b = above_surface(&t, v[3], v[4], v[5]);
+    let t0 = now();
+    let r = line_of_sight(&t, a, b, p);
+    let first = t0.elapsed().as_secs_f64() * 1e3;
+    let t1 = now();
+    let need = lowest_visible_altitude(&t, a, b.lat, b.lon, p);
+    let second = t1.elapsed().as_secs_f64() * 1e3;
+    println!("A {:.5} {:.5}: surface {:.1} m, eye {:.1} m | B {:.5} {:.5}: surface {:.1} m, target {:.1} m | distance {:.2} km, k = {:.3}, step {} m",
+        a.lat, a.lon, surface(&t, a.lat, a.lon), a.alt, b.lat, b.lon, surface(&t, b.lat, b.lon), b.alt, r.distance / 1000.0, p.k, p.step);
+    match r.obstacle {
+        Some(o) => println!("{}: clearance {:.1} m, limiting point at {:.2} km ({:.5} {:.5}, surface {:.1} m)",
+            if r.visible { "VISIBLE" } else { "MASKED" }, r.clearance, o.distance / 1000.0, o.lat, o.lon, o.surface),
+        None => println!("VISIBLE (shorter than one step)"),
+    }
+    println!("lowest visible altitude over B: {need:.1} m above sea level ({:.1} m above the surface)", need - surface(&t, b.lat, b.lon));
+    println!("time: {first:.2} ms (cold), {second:.2} ms (warm)");
+    Ok(())
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
@@ -168,6 +195,7 @@ fn main() {
         }
         Some("run") if args.len() >= 3 => if let Err(e) = run(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("demo") if args.len() >= 3 => if let Err(e) = demo(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("los") if args.len() >= 9 => if let Err(e) = los(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("terrain") if args.len() >= 4 => if let Err(e) = terrain(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("version") | None => println!("{}", storm_core::version_string()),
         Some(other) => { eprintln!("unknown command: {other}"); std::process::exit(2); }
