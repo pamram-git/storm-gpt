@@ -98,11 +98,9 @@ pub fn checks(b: &Base) -> (usize, String) {
     let mut out = Vec::new();
     for p in &b.platforms {
         let mut chk = |field: &str, v: f64, s: &Source| {
-            if let Some((lo, hi)) = bounds(p.domain, field) {
-                if !(lo..=hi).contains(&v) {
-                    let (src, r) = src_text(s);
-                    out.push(format!("| {} | {} | {field} | {v} | {lo} – {hi} | {src} {r} |", p.name, p.key));
-                }
+            if let Some((lo, hi)) = bounds(p.domain, field).filter(|(lo, hi)| !(*lo..=*hi).contains(&v)) {
+                let (src, r) = src_text(s);
+                out.push(format!("| {} | {} | {field} | {v} | {lo} – {hi} | {src} {r} |", p.name, p.key));
             }
         };
         for (f, t) in [("length", &p.length), ("width", &p.width), ("mass", &p.mass), ("max_speed", &p.max_speed)] {
