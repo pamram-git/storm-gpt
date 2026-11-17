@@ -30,7 +30,7 @@ jobs:
       - name: Reference run (determinism fingerprint)
         shell: bash
         run: |
-          ./target/release/storm bench 300 60 | tee bench.txt
+          cargo run --release -p storm-cli -- bench 300 60 | tee bench.txt
           grep '^hash=' bench.txt > hash-${{ runner.os }}.txt
       - uses: actions/upload-artifact@v4
         with:
