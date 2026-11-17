@@ -1,6 +1,6 @@
 // STORM UI — lot L0: Baltic map (offline), a few APP-6 symbols, engine check through Tauri.
 const map = new maplibregl.Map({
-  container: 'map', center: [19.0, 55.6], zoom: 5.6, attributionControl: false,
+  container: 'map', center: [19.0, 55.6], zoom: 5.6, minZoom: 3.5, maxBounds: [[-12, 40], [48, 72]], attributionControl: false,
   style: { version: 8, sources: { land: { type: 'geojson', data: 'land.json' } },
     layers: [
       { id: 'sea', type: 'background', paint: { 'background-color': '#12304a' } },
