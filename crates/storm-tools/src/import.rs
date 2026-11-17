@@ -7,6 +7,8 @@ use storm_data::*;
 
 /// Nautical mile (m): DB3K ranges are in nautical miles.
 pub const NM: f64 = 1852.0;
+/// Knot (m/s): DB3K speeds are in knots.
+pub const KT: f64 = NM / 3600.0;
 const YEAR: u16 = 2026;
 
 /// Theatre nations: ISO code, DB3K operator id, WinSPMBT nation id (absent for the Baltic states).
@@ -30,13 +32,13 @@ fn pos(v: Option<f64>) -> Option<f64> { v.filter(|x| x.is_finite() && *x > 0.0) 
 fn tr<T>(v: Option<T>, s: &Source, c: Confidence) -> Option<Traced<T>> { v.map(|x| Traced::new(x, s.clone(), c)) }
 
 struct Table { name: &'static str, domain: Domain, sensors: &'static str, mounts: &'static str, signatures: &'static str,
-               width: &'static str, mass: &'static str }
+               width: &'static str, mass: &'static str, propulsion: Option<&'static str> }
 const TABLES: [Table; 5] = [
-    Table { name: "DataAircraft", domain: Domain::Air, sensors: "DataAircraftSensors", mounts: "DataAircraftMounts", signatures: "DataAircraftSignatures", width: "Span", mass: "WeightMax" },
-    Table { name: "DataShip", domain: Domain::Surface, sensors: "DataShipSensors", mounts: "DataShipMounts", signatures: "DataShipSignatures", width: "Beam", mass: "DisplacementFull" },
-    Table { name: "DataSubmarine", domain: Domain::Subsurface, sensors: "DataSubmarineSensors", mounts: "DataSubmarineMounts", signatures: "DataSubmarineSignatures", width: "Beam", mass: "DisplacementFull" },
-    Table { name: "DataGroundUnit", domain: Domain::Ground, sensors: "DataGroundUnitSensors", mounts: "DataGroundUnitMounts", signatures: "DataGroundUnitSignatures", width: "Width", mass: "Mass" },
-    Table { name: "DataFacility", domain: Domain::Facility, sensors: "DataFacilitySensors", mounts: "DataFacilityMounts", signatures: "DataFacilitySignatures", width: "Width", mass: "NULL" },
+    Table { name: "DataAircraft", domain: Domain::Air, sensors: "DataAircraftSensors", mounts: "DataAircraftMounts", signatures: "DataAircraftSignatures", width: "Span", mass: "WeightMax", propulsion: Some("DataAircraftPropulsion") },
+    Table { name: "DataShip", domain: Domain::Surface, sensors: "DataShipSensors", mounts: "DataShipMounts", signatures: "DataShipSignatures", width: "Beam", mass: "DisplacementFull", propulsion: Some("DataShipPropulsion") },
+    Table { name: "DataSubmarine", domain: Domain::Subsurface, sensors: "DataSubmarineSensors", mounts: "DataSubmarineMounts", signatures: "DataSubmarineSignatures", width: "Beam", mass: "DisplacementFull", propulsion: Some("DataSubmarinePropulsion") },
+    Table { name: "DataGroundUnit", domain: Domain::Ground, sensors: "DataGroundUnitSensors", mounts: "DataGroundUnitMounts", signatures: "DataGroundUnitSignatures", width: "Width", mass: "Mass", propulsion: Some("DataGroundUnitPropulsion") },
+    Table { name: "DataFacility", domain: Domain::Facility, sensors: "DataFacilitySensors", mounts: "DataFacilityMounts", signatures: "DataFacilitySignatures", width: "Width", mass: "NULL", propulsion: None },
 ];
 
 pub fn build(db3k_path: &Path, spmbt_path: &Path, out: &Path) -> Result<(), String> {
@@ -77,6 +79,12 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, out: &Path) -> Result<(), Stri
                 if let Ok((f, si, re, to)) = q.query_row([id], |r| Ok((r.get::<_, f64>(0)?, r.get::<_, f64>(1)?, r.get::<_, f64>(2)?, r.get::<_, f64>(3)?))) {
                     p.rcs = Some(Traced::new(Aspects { front: f, side: si, rear: re, top: to }, src.clone(), Confidence::Estimated));
                 }
+                // Maximum speed: best speed over every altitude/depth band and throttle setting of the fitted propulsion.
+                if let Some(prop) = t.propulsion {
+                    let mut q = d.prepare(&format!("select max(pp.Speed) from {prop} p join DataPropulsionPerformance pp on pp.ID = p.ComponentID where p.ID = ?1")).map_err(e)?;
+                    let kt: Option<f64> = q.query_row([id], |r| r.get(0)).map_err(e)?;
+                    p.max_speed = tr(pos(kt).map(|v| v * KT), &src, Confidence::Manufacturer);
+                }
                 let mut q = d.prepare(&format!("select ComponentID from {} where ID = ?1 order by ComponentNumber", t.sensors)).map_err(e)?;
                 for sid in q.query_map([id], |r| r.get::<_, i64>(0)).map_err(e)? {
                     let sid = sid.map_err(e)?;
@@ -88,6 +96,15 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, out: &Path) -> Result<(), Stri
                     let wid = wid.map_err(e)?;
                     weapon_ids.insert(wid, ());
                     p.weapons.push(format!("db3k:weapon:{wid}"));
+                }
+                // Aircraft: weapons of every loadout (stores carried under the wings) in addition to fixed mounts.
+                if t.domain == Domain::Air {
+                    let mut q = d.prepare("select distinct lw.ComponentID from DataAircraftLoadouts al join DataLoadoutWeapons lw on lw.ID = al.ComponentID where al.ID = ?1 order by 1").map_err(e)?;
+                    for wid in q.query_map([id], |r| r.get::<_, i64>(0)).map_err(e)? {
+                        let wid = wid.map_err(e)?;
+                        let key = format!("db3k:weapon:{wid}");
+                        if !p.weapons.contains(&key) { weapon_ids.insert(wid, ()); p.weapons.push(key); }
+                    }
                 }
                 platforms.push(p);
             }
