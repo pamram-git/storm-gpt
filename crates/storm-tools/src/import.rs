@@ -93,10 +93,13 @@ fn db3k_record(d: &Connection, t: &Table, r: Db3kRow, iso: &str, sensor_ids: &mu
             crew: tr(crew.filter(|c| *c > 0).map(|c| c as u32), &src, Confidence::Manufacturer),
             max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![], merged_from: vec![],
         };
-        // Radar cross-section, E-M band (2–100 GHz), by aspect.
+        // Radar cross-section, E-M band (2–100 GHz), by aspect, in dBsm in DB3K.
         let mut q = d.prepare(&format!("select Front, Side, Rear, Top from {} where ID = ?1 and Type = 5002", t.signatures)).map_err(e)?;
         if let Ok((f, si, re, to)) = q.query_row([id], |r| Ok((r.get::<_, f64>(0)?, r.get::<_, f64>(1)?, r.get::<_, f64>(2)?, r.get::<_, f64>(3)?))) {
-            p.rcs = Some(Traced::new(Aspects { front: f, side: si, rear: re, top: to }, src.clone(), Confidence::Estimated));
+            // DB3K signatures are in dBsm (decibels relative to 1 m²): converted to m². The sentinel
+        // -10000 (bunkers, buried sites) means no radar return: 0 m².
+        let m2 = |db: f64| if db <= -1000.0 { 0.0 } else { storm_core::math::pow(10.0, db / 10.0) };
+        p.rcs = Some(Traced::new(Aspects { front: m2(f), side: m2(si), rear: m2(re), top: m2(to) }, src.clone(), Confidence::Estimated));
         }
         // Maximum speed: best speed over every altitude/depth band and throttle setting of the fitted propulsion.
         if let Some(prop) = t.propulsion {
@@ -345,9 +348,12 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
     let bin = out.join("storm-base-p0.bin");
     std::fs::write(&bin, base.to_bytes()).map_err(|x| x.to_string())?;
     let mut rep = crate::report::markdown(&base);
+    let (n_out, checks) = crate::export::checks(&base);
+    rep += &checks;
     rep += &merge_log;
+    crate::export::sqlite(&base, &out.join("storm-base-p0.db3"))?;
     std::fs::write(out.join("rapport-base-p0.md"), &rep).map_err(|x| x.to_string())?;
     println!("{rep}");
-    println!("written: {}", bin.display());
+    println!("written: {} (+ storm-base-p0.db3); {n_out} values out of physical bounds", bin.display());
     Ok(())
 }

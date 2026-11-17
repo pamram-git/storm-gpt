@@ -7,6 +7,7 @@
 //!
 //! Source databases are never modified (opened read-only) and never stored in the repository.
 
+mod export;
 mod import;
 mod merge;
 mod recal;

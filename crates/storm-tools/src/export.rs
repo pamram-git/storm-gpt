@@ -1,0 +1,119 @@
+//! SQLite export of the compiled base (lot P0, task P0.9) and physical bound checks (P0.10).
+//!
+//! The SQLite file is the readable reference (encyclopedia, editor, ad-hoc queries): one row per
+//! value with its unit, source and confidence. The binary base stays what the engine loads.
+
+use rusqlite::{params, Connection};
+use std::path::Path;
+use storm_data::*;
+
+fn src_text(s: &Source) -> (String, String) {
+    match s {
+        Source::Db3k { table, id } => ("DB3K".into(), format!("{table}#{id}")),
+        Source::Cwdb { table, id } => ("CWDB".into(), format!("{table}#{id}")),
+        Source::Spmbt { nation, slot } => ("WinSPMBT".into(), format!("nation {nation} slot {slot}")),
+        Source::Manual { reference } => ("Manual".into(), reference.clone()),
+        Source::ClassTemplate { class } => ("ClassTemplate".into(), class.clone()),
+        Source::Default => ("Default".into(), String::new()),
+    }
+}
+
+/// Write the base as SQLite; the file is recreated from scratch.
+pub fn sqlite(b: &Base, path: &Path) -> Result<(), String> {
+    let e = |x: rusqlite::Error| x.to_string();
+    if path.exists() { std::fs::remove_file(path).map_err(|x| x.to_string())?; }
+    let mut c = Connection::open(path).map_err(e)?;
+    c.execute_batch("
+        create table meta(key text primary key, value text);
+        create table platform(key text primary key, name text, domain text, class text, nations text, merged_from text);
+        create table platform_value(platform text, field text, aspect text, value real, unit text, source text, source_ref text, confidence text);
+        create table sensor(key text primary key, name text, kind text, range_max_m real, peak_power_w real, freq_low real, freq_high real);
+        create table weapon(key text primary key, name text, kind text, range_air_m real, range_surface_m real, range_land_m real, mass_kg real,
+                            pen_kinetic_m real, pen_shaped_m real);
+        create table platform_sensor(platform text, sensor text);
+        create table platform_weapon(platform text, weapon text);
+        create index pv_platform on platform_value(platform);").map_err(e)?;
+    let t = c.transaction().map_err(e)?;
+    {
+        t.execute("insert into meta values ('format', ?1), ('theatre', ?2), ('year', ?3)", params![b.format, b.theatre, b.year]).map_err(e)?;
+        let mut p_ins = t.prepare("insert into platform values (?1, ?2, ?3, ?4, ?5, ?6)").map_err(e)?;
+        let mut v_ins = t.prepare("insert into platform_value values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)").map_err(e)?;
+        let mut ps = t.prepare("insert into platform_sensor values (?1, ?2)").map_err(e)?;
+        let mut pw = t.prepare("insert into platform_weapon values (?1, ?2)").map_err(e)?;
+        for p in &b.platforms {
+            p_ins.execute(params![p.key, p.name, format!("{:?}", p.domain), p.class, p.nations.join(","), p.merged_from.join(",")]).map_err(e)?;
+            let mut val = |field: &str, aspect: &str, v: f64, unit: &str, s: &Source, cf: Confidence| -> Result<(), String> {
+                let (src, r) = src_text(s);
+                v_ins.execute(params![p.key, field, aspect, v, unit, src, r, format!("{cf:?}")]).map(|_| ()).map_err(e)
+            };
+            if let Some(t) = &p.in_service { val("in_service_from", "", t.value.0 as f64, "year", &t.source, t.confidence)?;
+                                             if t.value.1 > 0 { val("in_service_to", "", t.value.1 as f64, "year", &t.source, t.confidence)?; } }
+            for (f, t, u) in [("length", &p.length, "m"), ("width", &p.width, "m"), ("height", &p.height, "m"), ("mass", &p.mass, "kg"), ("max_speed", &p.max_speed, "m/s")] {
+                if let Some(t) = t { val(f, "", t.value, u, &t.source, t.confidence)?; }
+            }
+            if let Some(t) = &p.crew { val("crew", "", t.value as f64, "persons", &t.source, t.confidence)?; }
+            if let Some(t) = &p.rcs {
+                for (a, v) in [("front", t.value.front), ("side", t.value.side), ("rear", t.value.rear), ("top", t.value.top)] { val("rcs", a, v, "m2", &t.source, t.confidence)?; }
+            }
+            for (f, m) in [("armour_kinetic", &p.armour.kinetic), ("armour_shaped", &p.armour.shaped)] {
+                for (face, t) in m { val(f, &format!("{face:?}"), t.value, "m RHA", &t.source, t.confidence)?; }
+            }
+            for s in &p.sensors { ps.execute(params![p.key, s]).map_err(e)?; }
+            for w in &p.weapons { pw.execute(params![p.key, w]).map_err(e)?; }
+        }
+        let v = |t: &Option<Traced<f64>>| t.as_ref().map(|t| t.value);
+        let mut s_ins = t.prepare("insert into sensor values (?1, ?2, ?3, ?4, ?5, ?6, ?7)").map_err(e)?;
+        for s in &b.sensors {
+            let (lo, hi) = s.frequency.as_ref().map(|t| (Some(t.value.0), Some(t.value.1))).unwrap_or((None, None));
+            s_ins.execute(params![s.key, s.name, s.kind, v(&s.range_max), v(&s.peak_power), lo, hi]).map_err(e)?;
+        }
+        let mut w_ins = t.prepare("insert into weapon values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)").map_err(e)?;
+        for w in &b.weapons {
+            w_ins.execute(params![w.key, w.name, w.kind, v(&w.range_air_max), v(&w.range_surface_max), v(&w.range_land_max), v(&w.mass),
+                                  v(&w.penetration_kinetic), v(&w.penetration_shaped)]).map_err(e)?;
+        }
+    }
+    t.commit().map_err(e)
+}
+
+/// Physical bounds per domain (SI). A value outside is reported, never silently corrected.
+fn bounds(d: Domain, field: &str) -> Option<(f64, f64)> {
+    use Domain::*;
+    Some(match (d, field) {
+        (Air, "length") => (0.3, 90.0),          (Air, "mass") => (0.5, 700_000.0),       (Air, "max_speed") => (10.0, 1100.0),
+        (Surface, "length") => (2.0, 350.0),     (Surface, "mass") => (500.0, 120_000_000.0), (Surface, "max_speed") => (1.0, 40.0),
+        (Subsurface, "length") => (0.5, 180.0),  (Subsurface, "mass") => (10.0, 50_000_000.0), (Subsurface, "max_speed") => (0.5, 25.0),
+        (Ground, "length") => (0.5, 20.0),       (Ground, "mass") => (20.0, 200_000.0),  (Ground, "max_speed") => (0.5, 42.0),
+        (Facility, "length") => (0.5, 6000.0),   (Facility, "width") => (0.1, 6000.0),
+        (_, "width") => (0.1, 120.0),
+        (_, "crew") => (0.0, 5000.0),
+        (_, "rcs") => (0.0, 1e5),
+        (Ground, "armour") => (0.0, 2.5),
+        _ => return None,
+    })
+}
+
+/// Check every platform value against its physical bounds; returns (count, French report section).
+pub fn checks(b: &Base) -> (usize, String) {
+    let mut out = Vec::new();
+    for p in &b.platforms {
+        let mut chk = |field: &str, v: f64, s: &Source| {
+            if let Some((lo, hi)) = bounds(p.domain, field) {
+                if !(lo..=hi).contains(&v) {
+                    let (src, r) = src_text(s);
+                    out.push(format!("| {} | {} | {field} | {v} | {lo} – {hi} | {src} {r} |", p.name, p.key));
+                }
+            }
+        };
+        for (f, t) in [("length", &p.length), ("width", &p.width), ("mass", &p.mass), ("max_speed", &p.max_speed)] {
+            if let Some(t) = t { chk(f, t.value, &t.source); }
+        }
+        if let Some(t) = &p.crew { chk("crew", t.value as f64, &t.source); }
+        if let Some(t) = &p.rcs { for v in [t.value.front, t.value.side, t.value.rear, t.value.top] { chk("rcs", v, &t.source); } }
+        for t in p.armour.kinetic.values().chain(p.armour.shaped.values()) { chk("armour", t.value, &t.source); }
+    }
+    let n = out.len();
+    let mut o = format!("\n## Contrôles de bornes physiques (P0.10)\n\n{n} valeurs hors bornes (signalées, jamais corrigées automatiquement).\n");
+    if n > 0 { o += &format!("\n| Plateforme | Clé | Champ | Valeur (SI) | Bornes | Source |\n|---|---|---|---|---|---|\n{}\n", out.join("\n")); }
+    (n, o)
+}
