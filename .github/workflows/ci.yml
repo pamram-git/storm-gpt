@@ -75,12 +75,14 @@ jobs:
         run: |
           cargo build --release -p storm-app
           cargo build --release -p storm-cli
+          cargo build --release -p storm-tools
       - uses: actions/upload-artifact@v4
         with:
           name: storm-windows
           path: |
             target/release/storm-app.exe
             target/release/storm.exe
+            target/release/storm-tools.exe
 
   release:
     name: Pre-release
@@ -94,7 +96,7 @@ jobs:
         with:
           name: storm-windows
           path: storm-windows
-      - run: cd storm-windows && zip -9 ../storm-v${{ inputs.release }}-windows.zip storm-app.exe storm.exe
+      - run: cd storm-windows && zip -9 ../storm-v${{ inputs.release }}-windows.zip storm-app.exe storm.exe storm-tools.exe
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ inputs.release }}
