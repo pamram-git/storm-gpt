@@ -3,3 +3,6 @@ html,body{margin:0;height:100%;background:#0b1420;color:#dfe7ef;font:13px system
 #timebar span{margin-left:16px;color:#9fb3c8}
 #map{position:absolute;top:33px;bottom:20px;left:0;right:0}
 #attrib{position:absolute;bottom:0;left:0;right:0;height:20px;line-height:20px;padding:0 8px;font-size:11px;color:#7f93a8;background:#101c2b}
+/* Map popups: dark theme (MapLibre's default is a white box, unreadable with our light text) */
+.maplibregl-popup-content{background:#101c2b;color:#dfe7ef;border:1px solid #3c6a99;border-radius:4px;padding:4px 8px;font-size:12px}
+.maplibregl-popup-tip{border-top-color:#3c6a99 !important;border-bottom-color:#3c6a99 !important}
