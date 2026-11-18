@@ -165,9 +165,6 @@ pub struct GroundModels(pub Vec<crate::ground::GroundModel>);
 #[derive(Resource, Clone)]
 pub struct LandData(pub std::sync::Arc<dyn crate::ground::Land>);
 
-/// Sea state (Douglas scale 0–9), uniform until P3.8 derives it from the wind.
-#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
-pub struct Sea { pub state: f64 }
 
 /// Wind (east, north, m/s), uniform until the weather of P3.6.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -210,7 +207,6 @@ impl Engine {
         world.insert_resource(SeaModels::default());
         world.insert_resource(GroundModels::default());
         world.insert_resource(LandData(std::sync::Arc::new(crate::ground::Flat)));
-        world.insert_resource(Sea::default());
         world.insert_resource(WeatherData::default());
         world.insert_resource(Epoch::default());
         Engine { world, schedules: Rate::ALL.iter().map(|&r| (r, schedule(r))).collect(), index: BTreeMap::new() }
@@ -267,8 +263,6 @@ impl Engine {
     /// Land data for ground vehicles (default: flat, unknown cover).
     pub fn set_land(&mut self, land: std::sync::Arc<dyn crate::ground::Land>) { self.world.insert_resource(LandData(land)); }
     pub fn land(&self) -> std::sync::Arc<dyn crate::ground::Land> { self.world.resource::<LandData>().0.clone() }
-    pub fn set_sea(&mut self, s: Sea) { *self.world.resource_mut::<Sea>() = s; }
-    pub fn sea(&self) -> Sea { *self.world.resource::<Sea>() }
     /// Uniform wind everywhere (replaces the weather; tests and simple runs).
     pub fn set_wind(&mut self, w: Wind) {
         let speed = crate::math::sqrt(w.east * w.east + w.north * w.north);
@@ -359,7 +353,6 @@ impl Engine {
         f.add(self.start().to_bits());
         // The weather is a fixed input of the run (scenario): its serialised form enters the fingerprint.
         for b in bincode::serialize(self.weather()).expect("weather serialisation cannot fail") { f.add(b as u64); }
-        f.add(self.sea().state.to_bits());
         f.value()
     }
 }

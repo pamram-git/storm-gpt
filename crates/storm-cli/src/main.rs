@@ -11,6 +11,7 @@
 //!                                                    aircraft, and the check of every reference (markdown)
 //!   storm endurance <base.bin> <validation-ships.toml>  ship and submarine endurance against published figures
 //!   storm land <theatre> <lat> <lon> [...]          surface, bare earth, land cover and ground surface at points
+//!   storm ocean <file.stoc> <month> <lat> <lon>      sound speed, temperature and salinity profile
 //!   storm version
 
 use storm_scenario as scenario;
@@ -297,6 +298,14 @@ fn main() {
                 },
                 Err(e) => { eprintln!("{e}"); std::process::exit(1); }
             }
+        }
+        Some("ocean") if args.len() >= 6 => {
+            let o = storm_geo::ocean::Ocean::open(&args[2]).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(1) });
+            let (m, la, lo): (u32, f64, f64) = (arg(&args, 3, 1), arg(&args, 4, 57.3), arg(&args, 5, 20.1));
+            use storm_geo::ocean::Field;
+            let (c, t, s) = (o.profile(Field::SoundSpeed, m, la, lo), o.profile(Field::Temperature, m, la, lo), o.profile(Field::Salinity, m, la, lo));
+            println!("month {m}, {la} N {lo} E ({} years from {}):", o.years, o.first_year);
+            for k in 0..c.len() { println!("{:6.1} m  c {:7.1} m/s  T {:5.2} °C  S {:5.2}", c[k].0, c[k].1, t[k].1, s[k].1); }
         }
         Some("version") | None => println!("{}", storm_core::version_string()),
         Some(other) => { eprintln!("unknown command: {other}"); std::process::exit(2); }

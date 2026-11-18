@@ -2,7 +2,7 @@
 //! for aircraft, the point-mass flight model with fuel and wind (lot P3.2). Ships and ground
 //! units get their own models in P3.3 (`naval`) and P3.4 (`ground`).
 
-use super::{AirModels, Clock, GroundModels, LandData, Motion, Sea, SeaModels, Stats, Task, Unit, WeatherData};
+use super::{AirModels, Clock, GroundModels, LandData, Motion, SeaModels, Stats, Task, Unit, WeatherData};
 use crate::time::Tick;
 use crate::weather::Weather;
 use crate::ground::{self, GroundModel, GroundState, Land};
@@ -75,7 +75,7 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
 }
 
 /// One step of a ship or submarine: route steering, model, position. A route ends stopped.
-pub fn advance_sea(u: &Unit, m: &SeaModel, sea: &Sea) -> (Unit, Event) {
+pub fn advance_sea(u: &Unit, m: &SeaModel, env: &Env) -> (Unit, Event) {
     let mut n = *u;
     let mut ev = Event::default();
     let (mut speed, mut hdg_c, mut target) = (u.cmd_spd, u.hdg, None);
@@ -87,7 +87,7 @@ pub fn advance_sea(u: &Unit, m: &SeaModel, sea: &Sea) -> (Unit, Event) {
         target = Some((lat, lon, d));
     }
     let s = SeaState { v: u.spd, h: u.alt, hdg: u.hdg, fuel: u.fuel, battery: u.battery, aip: u.aip, vs: u.vs };
-    let ns = naval::step(m, &s, &SeaControl { speed: speed.min(u.max_speed.max(0.0)), depth: u.cmd_alt, hdg: hdg_c }, sea.state, DT_SLOW);
+    let ns = naval::step(m, &s, &SeaControl { speed: speed.min(u.max_speed.max(0.0)), depth: u.cmd_alt, hdg: hdg_c }, naval::sea_state(env.weather.at(env.tick, u.lat, u.lon).wind_speed), DT_SLOW);
     let step = ns.v * DT_SLOW;
     match target {
         Some((lat, lon, d)) if d <= step.max(1.0) => {
@@ -161,14 +161,13 @@ pub struct Env<'a> {
     pub ground: &'a GroundModels,
     pub land: &'a dyn Land,
     pub weather: &'a Weather,
-    pub sea: &'a Sea,
 }
 
 /// New state of one unit after one step; a pure function of the previous state and the environment.
 pub fn advance(u: &Unit, env: &Env) -> (Unit, Event) {
     if !u.alive { return (*u, Event::default()); }
     if let Motion::Air(i) = u.motion && let Some(m) = env.air.0.get(i as usize) { return advance_air(u, m, env); }
-    if let Motion::Sea(i) = u.motion && let Some(m) = env.sea_models.0.get(i as usize) { return advance_sea(u, m, env.sea); }
+    if let Motion::Sea(i) = u.motion && let Some(m) = env.sea_models.0.get(i as usize) { return advance_sea(u, m, env); }
     if let Motion::Ground(i) = u.motion && let Some(m) = env.ground.0.get(i as usize) { return advance_ground(u, m, env.land); }
     let (n, arrived) = advance_kinematic(u);
     (n, Event { arrived, crashed: false })
@@ -216,7 +215,6 @@ pub struct EnvRes<'w> {
     ground: Res<'w, GroundModels>,
     land: Res<'w, LandData>,
     weather: Res<'w, WeatherData>,
-    sea: Res<'w, Sea>,
 }
 
 pub fn move_fast(q: Query<(Entity, &mut Unit)>, stats: ResMut<Stats>, env: EnvRes) { move_units(false, q, stats, env); }
@@ -225,7 +223,7 @@ pub fn move_slow(q: Query<(Entity, &mut Unit)>, stats: ResMut<Stats>, env: EnvRe
 fn move_units(slow_rate: bool, mut q: Query<(Entity, &mut Unit)>, mut stats: ResMut<Stats>, r: EnvRes) {
     let mut before: Vec<(Entity, Unit)> = q.iter().map(|(e, u)| (e, *u)).filter(|(_, u)| slow(u) == slow_rate).collect();
     before.sort_unstable_by_key(|(_, u)| u.id);
-    let env = Env { tick: r.clock.tick, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, sea: &r.sea };
+    let env = Env { tick: r.clock.tick, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0 };
     let after: Vec<(Unit, Event)> = before.par_iter().map(|(_, u)| advance(u, &env)).collect();
     // Each write targets its own entity: the order of the writes cannot change the result.
     for ((e, _), (n, ev)) in before.iter().zip(after) {

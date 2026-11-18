@@ -99,6 +99,33 @@ pub const PEUKERT_LI: f64 = 1.05;
 /// Rate of depth change at full headway (m/s).
 pub const DEPTH_RATE: f64 = 1.0;
 
+/// Effective fetch of the Baltic (m): waves rarely grow over more than a few hundred kilometres.
+pub const BALTIC_FETCH: f64 = 250_000.0;
+
+/// Significant wave height (m) raised by a 10 m wind `u10` (m/s): the smaller of the fully developed
+/// sea (Pierson–Moskowitz, Hs = 0.21 U19.5²/g, U19.5 ≈ 1.07 U10) and the fetch-limited sea (JONSWAP,
+/// g·Hs/U² = 0.0016 (g·F/U²)^½).
+pub fn wave_height(u10: f64) -> f64 {
+    let u = u10.max(0.0);
+    let g = crate::flight::G;
+    let pm = 0.21 * (1.07 * u) * (1.07 * u) / g;
+    let fetch = 0.0016 * u * crate::math::sqrt(BALTIC_FETCH / g);
+    pm.min(fetch)
+}
+
+/// Douglas sea state (0–9, continuous) of a significant wave height (m): class limits 0, 0.1,
+/// 0.5, 1.25, 2.5, 4, 6, 9, 14 m, linear inside a class.
+pub fn douglas(hs: f64) -> f64 {
+    const LIM: [f64; 9] = [0.0, 0.1, 0.5, 1.25, 2.5, 4.0, 6.0, 9.0, 14.0];
+    for k in 1..LIM.len() {
+        if hs < LIM[k] { return (k - 1) as f64 + (hs - LIM[k - 1]) / (LIM[k] - LIM[k - 1]); }
+    }
+    9.0
+}
+
+/// Sea state raised by a 10 m wind (m/s) on the Baltic.
+pub fn sea_state(u10: f64) -> f64 { douglas(wave_height(u10)) }
+
 /// Share of the top speed a hull of `length` keeps in sea state `ss` (Douglas 0–9): none lost up to
 /// 3 + length/50, then 15 % per step, never below 30 %.
 pub fn sea_speed_factor(ss: f64, length: f64) -> f64 {
@@ -219,6 +246,15 @@ mod tests {
         let s3 = step(&m, &s, &SeaControl { speed: 18.0 * KT, depth: 0.0, hdg: 3.0 }, 0.0, 0.1);
         let rate = (s3.hdg - s.hdg) / 0.1 / math::DEG;
         assert!(rate > 1.4 && rate < 1.8, "{rate} °/s");
+    }
+
+    #[test]
+    fn sea_state_from_wind() {
+        assert_eq!(sea_state(0.0), 0.0);
+        // Force 4 (7 m/s): slight sea; force 8 (19 m/s): fetch-limited on the Baltic, about 4.7 m.
+        assert!((sea_state(7.0) - 3.0).abs() < 0.6, "{}", sea_state(7.0));
+        assert!((wave_height(19.0) - 4.8).abs() < 0.3, "{}", wave_height(19.0));
+        assert!(sea_state(19.0) > 5.0 && sea_state(19.0) < 6.0);
     }
 
     #[test]

@@ -2,6 +2,7 @@
 
 pub mod land;
 pub mod los;
+pub mod ocean;
 pub mod terrain;
 
 use storm_core::math::{self, R_EARTH, R_EFF};
