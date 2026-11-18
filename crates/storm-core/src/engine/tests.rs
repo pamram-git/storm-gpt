@@ -308,19 +308,19 @@ fn radar_sees_within_range_and_horizon_esm_hears_emitters() {
     e.fit_sensors(UnitId(2), vec![Fit { model: esm, on: true }]).unwrap();
     e.run_until(Tick(100 * 30));
     let blue = e.picture(0);
-    assert!(blue.tracks.contains_key(&UnitId(2)) && !blue.tracks.contains_key(&UnitId(3)), "{blue:?}");
-    let t2 = blue.tracks[&UnitId(2)];
+    assert!(blue.track_of(UnitId(2)).is_some() && blue.track_of(UnitId(3)).is_none(), "{blue:?}");
+    let t2 = blue.track_of(UnitId(2)).unwrap();
     assert!(t2.class == Class::Classified && t2.domain == AIR && t2.by & SensorKind::Radar.bit() != 0 && t2.error < 2_000.0, "{t2:?}");
     // Contact numbers start at 1 and never expose the object id.
     assert!(blue.tracks.values().all(|t| t.contact >= 1 && t.contact <= blue.next_contact));
     // The red aircraft hears the blue radar and identifies it.
     let red = e.picture(1);
-    assert_eq!(red.tracks.get(&UnitId(1)).map(|t| t.class), Some(Class::Identified), "{red:?}");
+    assert_eq!(red.track_of(UnitId(1)).map(|t| t.class), Some(Class::Identified), "{red:?}");
     // Radar off: the ESM loses it (the track is no longer refreshed), the blue picture ages.
     e.submit(Command::SetEmission { unit: UnitId(1), on: false });
     e.run_until(Tick(100 * 90));
     let red = e.picture(1);
-    let t = red.tracks[&UnitId(1)];
+    let t = red.track_of(UnitId(1)).unwrap();
     assert!(t.last.0 < 100 * 32 && t.by == 0 && t.error > 30.0, "{t:?}");
     assert!(!e.fits(UnitId(1))[0].on);
     // A sensor below the horizon of a low target: a ship radar at sea level against a ship 60 km away.
@@ -368,7 +368,7 @@ fn eyes_need_light_and_clear_air_thermal_imagers_less() {
         let sig = e.add_signature(test_signature());
         for id in 1..=3 { e.set_signature(UnitId(id), sig).unwrap(); }
         e.run_until(Tick(100 * 60));
-        let t = e.picture(0).tracks.get(&UnitId(2)).copied();
+        let t = e.picture(0).track_of(UnitId(2)).cloned();
         t.map(|t| (t.by, t.class))
     };
     let noon = crate::astro::unix_time(2027, 6, 21, 11, 0, 0.0);
@@ -407,7 +407,7 @@ fn radar_follows_the_fourth_root_of_rcs_and_has_a_notch() {
     for id in 1..=3 { e.set_signature(UnitId(id), sig).unwrap(); }
     e.run_until(Tick(100 * 20));
     let p = e.picture(0);
-    assert!(p.tracks.contains_key(&UnitId(2)) && !p.tracks.contains_key(&UnitId(3)), "{p:?}");
+    assert!(p.track_of(UnitId(2)).is_some() && p.track_of(UnitId(3)).is_none(), "{p:?}");
 }
 
 #[test]
@@ -429,7 +429,7 @@ fn hills_and_forests_hide_low_targets() {
     e.fit_sensors(UnitId(1), vec![Fit { model: eye, on: true }]).unwrap();
     e.run_until(Tick(100 * 20));
     let p = e.picture(0);
-    assert!(!p.tracks.contains_key(&UnitId(2)) && p.tracks.contains_key(&UnitId(3)), "{p:?}");
+    assert!(p.track_of(UnitId(2)).is_none() && p.track_of(UnitId(3)).is_some(), "{p:?}");
 }
 
 struct Profile(Vec<(f64, f64)>);
@@ -461,7 +461,7 @@ fn sonar_world(profile: Vec<(f64, f64)>, sub_depth: f64, km: f64, array_depth: f
     e.set_signature(UnitId(1), ship).unwrap();
     e.set_signature(UnitId(2), sub).unwrap();
     e.run_until(Tick(100 * 120));
-    e.picture(0).tracks.get(&UnitId(2)).copied()
+    e.picture(0).track_of(UnitId(2)).cloned()
 }
 
 #[test]
@@ -483,3 +483,75 @@ fn a_quiet_submarine_hides_below_the_summer_layer() {
 }
 
 
+
+fn fusion_world(seed: u64) -> (Engine, u32) {
+    let mut e = Engine::new(seed);
+    let radar = e.add_sensor_model(test_sensor(SensorKind::Radar, AIR | SURFACE, 150_000.0, 1.0));
+    (e, radar)
+}
+
+fn mover(id: u32, side: u8, lat: f64, lon: f64, alt: f64, hdg_deg: f64, spd: f64) -> UnitSpec {
+    UnitSpec { id: UnitId(id), side, platform: 0, lat: lat * DEG, lon: lon * DEG, alt, hdg: hdg_deg * DEG,
+        max_speed: spd.max(1.0), motion: Motion::Kinematic, spd, fuel: 0.0, home: None }
+}
+
+#[test]
+fn a_tight_formation_is_one_contact_until_it_splits() {
+    let (mut e, radar) = fusion_world(31);
+    e.spawn(mover(1, 0, 55.0, 20.0, 10_000.0, 0.0, 0.0)).unwrap();
+    // Two aircraft 60 km north, 250 m apart, flying east together.
+    e.spawn(mover(2, 1, 55.54, 20.0, 8_000.0, 90.0, 220.0)).unwrap();
+    e.spawn(mover(3, 1, 55.54, 20.004, 8_000.0, 90.0, 220.0)).unwrap();
+    e.fit_sensors(UnitId(1), vec![Fit { model: radar, on: true }]).unwrap();
+    e.run_until(Tick(100 * 40));
+    let p = e.picture(0);
+    assert_eq!(p.confirmed().count(), 1, "one contact for the pair: {p:?}");
+    // The wingman breaks north: two contacts within a minute or two.
+    e.submit(Command::SetHeading { unit: UnitId(3), hdg: 0.0 });
+    e.run_until(Tick(100 * 160));
+    // Contacts held now (lost ones coast and fade until dropped).
+    let p = e.picture(0);
+    let live: Vec<_> = p.confirmed().filter(|t| t.last.0 + 1000 > e.tick().0).collect();
+    assert!(live.len() == 2 && live.iter().any(|t| t.src == UnitId(2)) && live.iter().any(|t| t.src == UnitId(3)), "{p:?}");
+}
+
+#[test]
+fn a_radar_track_learns_course_and_speed() {
+    let (mut e, radar) = fusion_world(32);
+    e.spawn(mover(1, 0, 55.0, 20.0, 10_000.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(2, 1, 55.5, 20.0, 8_000.0, 90.0, 250.0)).unwrap();
+    e.fit_sensors(UnitId(1), vec![Fit { model: radar, on: true }]).unwrap();
+    e.run_until(Tick(100 * 90));
+    let p = e.picture(0);
+    let t = p.track_of(UnitId(2)).unwrap();
+    let u = e.unit(UnitId(2)).unwrap();
+    assert!((t.spd - 250.0).abs() < 40.0 && crate::math::wrap_pi(t.hdg - u.hdg).abs() < 10.0 * DEG, "{t:?}");
+    let miss = crate::engine::motion::distance_bearing(t.lat, t.lon, u.lat, u.lon).0;
+    assert!(miss < 1.5 * t.error.max(500.0), "{miss} m off, error {}", t.error);
+}
+
+#[test]
+fn bearings_alone_fix_a_ship_only_after_a_manoeuvre() {
+    let mut e = Engine::new(33);
+    let mut m = test_sensor(SensorKind::SonarPassive, SURFACE, 40_000.0, 1.0);
+    m.accuracy_angle = 0.5 * DEG;
+    let sonar = e.add_sensor_model(m);
+    // Our ship heads north at 8 m/s; the other one is 15 km east, heading north at 5 m/s.
+    e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 8.0)).unwrap();
+    e.spawn(mover(2, 1, 55.0, 20.0 + 15.0 / (111.2 * 0.5736), 0.0, 0.0, 5.0)).unwrap();
+    e.fit_sensors(UnitId(1), vec![Fit { model: sonar, on: true }]).unwrap();
+    let check = |e: &Engine| {
+        let p = e.picture(0);
+        let t = p.track_of(UnitId(2)).cloned().unwrap();
+        let u = e.unit(UnitId(2)).unwrap();
+        (t.solved, t.error, crate::engine::motion::distance_bearing(t.lat, t.lon, u.lat, u.lon).0)
+    };
+    e.run_until(Tick(100 * 600));
+    let (solved, err, _) = check(&e);
+    assert!(!solved || err > 4_000.0, "a straight leg leaves the range open: {solved} {err}");
+    // Turn away to the north-west, ten minutes on the new leg.
+    e.submit(Command::SetHeading { unit: UnitId(1), hdg: 300.0 * DEG });
+    e.run_until(Tick(100 * 1200));
+    let (solved, err, miss) = check(&e);
+    assert!(solved && err < 3_000.0 && miss < 1.5 * err.max(500.0), "after the turn: {solved} {err} m, {miss} m off");
+}

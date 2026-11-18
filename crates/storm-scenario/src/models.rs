@@ -199,10 +199,10 @@ pub fn sensor_model(s: &storm_data::Sensor) -> Option<SensorModel> {
     let range = s.range_max.as_ref().map(|r| r.value).unwrap_or(match kind { SensorKind::Visual | SensorKind::Infrared => 30_000.0, _ => 0.0 });
     if range <= 0.0 { return None; }
     let (acc_r, acc_a) = match kind {
-        // A passive bearing gives no range: until the motion analysis of P4.7, the error is a
-        // quarter of the distance (ESM) or a fifth (passive sonar), plus the bearing error.
-        SensorKind::Esm => (2_000.0, 0.25 + d.bearing_accuracy.max(storm_core::math::DEG)),
-        SensorKind::SonarPassive => (1_000.0, 0.2 + d.resolution_angle.max(2.0 * storm_core::math::DEG)),
+        // A passive sensor measures a bearing only (standard deviation); the range comes from the
+        // motion analysis of the tactical picture (P4.7).
+        SensorKind::Esm => (0.0, d.bearing_accuracy.max(storm_core::math::DEG)),
+        SensorKind::SonarPassive => (0.0, d.resolution_angle.clamp(storm_core::math::DEG, 5.0 * storm_core::math::DEG)),
         _ => (d.resolution_range.max(30.0), d.resolution_angle.max(0.2 * storm_core::math::DEG) * 0.5),
     };
     // What a radar radiates, for the ESM of the other side. DB3K often lacks the frequency

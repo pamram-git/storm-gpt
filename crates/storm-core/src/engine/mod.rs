@@ -13,6 +13,7 @@
 //! (thin layer, risk R-T5): swapping the ECS would not touch callers.
 
 pub mod clock;
+mod fusion;
 pub mod motion;
 pub mod save;
 pub mod sense;

@@ -19,8 +19,10 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// Save format; bumped on every incompatible change (migrations then become explicit).
 /// Format 2 (lot P3): fuel, energy and flight state in units; flight, sea and ground models, weather
 /// and sea state in the image. Format 3 (lot P4): sensor models, sensors fitted and the tactical
-/// picture of each side. A format 2 save is still read (no sensors, empty pictures).
-pub const SAVE_FORMAT: u32 = 3;
+/// picture of each side. Format 4 (lot P4.7): tracks by contact number, with velocity, bearings
+/// and fix. Formats 2 and 3 are still read (format 3 tracks are carried over, format 2 has no
+/// sensors).
+pub const SAVE_FORMAT: u32 = 4;
 /// Key frame period: 15 simulated minutes.
 pub const KEYFRAME_TICKS: u64 = 15 * 60 * 100;
 
@@ -54,6 +56,21 @@ struct SnapshotV2 {
     stats: Stats, air_models: AirModels, weather: WeatherData, sea_models: SeaModels, ground_models: GroundModels, epoch: Epoch, routes: Routes,
 }
 
+/// Format 3 image (lot P4.2–P4.6): pictures keyed by object, tracks without velocity.
+#[derive(Deserialize)]
+struct SnapshotV3 {
+    seed: u64, tick: Tick, units: Vec<Unit>, next_seq: u64, pending: Vec<((Tick, u64), super::Command)>, journal: Vec<JournalEntry>,
+    stats: Stats, air_models: AirModels, weather: WeatherData, sea_models: SeaModels, ground_models: GroundModels, epoch: Epoch, routes: Routes,
+    sensor_models: super::sense::SensorModels, fits: super::sense::Fits, pictures: BTreeMap<u8, PictureV3>, signatures: super::sense::Signatures,
+}
+#[derive(Deserialize)]
+struct PictureV3 { tracks: BTreeMap<super::UnitId, TrackV3>, next_contact: u32 }
+#[derive(Deserialize)]
+struct TrackV3 {
+    contact: u32, first: Tick, last: Tick, lat: f64, lon: f64, alt: f64, hdg: f64, spd: f64, error: f64,
+    class: super::sense::Class, domain: u8, by: u8, hits: u32,
+}
+
 #[derive(Debug, PartialEq)]
 pub enum SaveError { NotASave, Format(u32), Corrupt(String) }
 
@@ -81,13 +98,28 @@ impl Snapshot {
     pub fn from_bytes(b: &[u8]) -> Result<Snapshot, SaveError> {
         if b.len() < 12 || &b[..8] != MAGIC { return Err(SaveError::NotASave); }
         let v = u32::from_le_bytes([b[8], b[9], b[10], b[11]]);
-        if v != SAVE_FORMAT && v != 2 { return Err(SaveError::Format(v)); }
+        if v != SAVE_FORMAT && v != 2 && v != 3 { return Err(SaveError::Format(v)); }
         let raw = lz4_flex::decompress_size_prepended(&b[12..]).map_err(|e| SaveError::Corrupt(e.to_string()))?;
         if v == 2 {
             let o: SnapshotV2 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
             return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
                 stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
                 epoch: o.epoch, routes: o.routes, sensor_models: Default::default(), fits: Default::default(), pictures: Default::default(), signatures: Default::default() });
+        }
+        if v == 3 {
+            let o: SnapshotV3 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
+            let pictures = super::sense::Pictures(o.pictures.into_iter().map(|(side, p)| {
+                let tracks = p.tracks.into_iter().map(|(src, t)| (t.contact, super::sense::Track {
+                    contact: t.contact, first: t.first, last: t.last, lat: t.lat, lon: t.lon, alt: t.alt, hdg: t.hdg, spd: t.spd, error: t.error,
+                    class: t.class, domain: t.domain, by: t.by, hits: t.hits,
+                    vn: t.spd * crate::math::cos(t.hdg), ve: t.spd * crate::math::sin(t.hdg), cpv: 0.0, cvv: 100.0, fix: t.last, solved: true, sensed: t.domain,
+                    bearings: Vec::new(), src,
+                })).collect();
+                (side, super::sense::Picture { tracks, next_contact: p.next_contact })
+            }).collect());
+            return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
+                stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
+                epoch: o.epoch, routes: o.routes, sensor_models: o.sensor_models, fits: o.fits, pictures, signatures: o.signatures });
         }
         bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))
     }

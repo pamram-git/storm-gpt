@@ -8,10 +8,10 @@
 //!   sonar) gives a single-scan probability of detection (P4.3 to P4.6); the draw is a
 //!   counter-based random number of (seed, tick, sensor, target), so the outcome does not depend
 //!   on the order of evaluation or on the number of threads.
-//! - Detections update the side's picture: one track per detected object, with an estimated
-//!   position, an error radius, a classification level and the kinds of sensor that hold it.
-//!   Tracks age and are dropped when no sensor has seen them for a while. The association of
-//!   detections to tracks is by object for now; imperfect fusion comes with P4.7.
+//! - A detection is a noisy measurement: a position fix (radar, active sonar, optics) or a bearing
+//!   alone (ESM, passive sonar). The side's picture is built from those only (module `fusion`,
+//!   lot P4.7): association by gated nearest neighbour, filtering, target motion analysis of the
+//!   bearings. Tracks age and are dropped when no sensor has seen them for a while.
 //!
 //! Everything here is part of the saved image and of the fingerprint.
 
@@ -178,7 +178,7 @@ pub struct Fits(pub BTreeMap<UnitId, Vec<Fit>>);
 pub enum Class { Detected, Classified, Identified }
 
 /// What a side believes about one object.
-#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Track {
     /// Contact number shown to the player (never the object's id).
     pub contact: u32,
@@ -198,12 +198,46 @@ pub struct Track {
     /// Kinds of sensor that saw it at the last scan that did (bits of `SensorKind::bit`).
     pub by: u8,
     pub hits: u32,
+    /// Estimated velocity (m/s, north and east).
+    pub vn: f64,
+    pub ve: f64,
+    /// Kalman filter covariance per axis, besides the position variance (`error` = 2 sigma):
+    /// position–velocity (m²/s) and velocity (m²/s²).
+    pub cpv: f64,
+    pub cvv: f64,
+    /// Last position fix (radar, active sonar, optics).
+    pub fix: Tick,
+    /// The position is known (a recent fix or a motion analysis), not only a bearing.
+    pub solved: bool,
+    /// Domain reported by the sensors (air, surface, subsurface…), used to gate associations.
+    pub sensed: u8,
+    /// Bearings kept for the motion analysis of a passive track.
+    pub bearings: Vec<Bearing>,
+    /// Engine bookkeeping only, never shown: the object behind the last measurement associated
+    /// (for the platform of an identified track, and to drop the track when it is destroyed).
+    pub src: UnitId,
 }
 
-/// The tactical picture of one side. Keyed by the object for now (perfect association, P4.7
-/// replaces it); the key never leaves the engine: the interface sees contact numbers.
+/// One bearing of a passive sensor: when, from where (rad), the bearing (rad, clockwise from
+/// north), its standard deviation (rad), and how many raw bearings it averages.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Bearing { pub t: Tick, pub lat: f64, pub lon: f64, pub brg: f64, pub sigma: f64, pub n: u32 }
+
+/// The tactical picture of one side, by contact number. Built from measurements only: the
+/// association does not know which object a detection comes from.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-pub struct Picture { pub tracks: BTreeMap<UnitId, Track>, pub next_contact: u32 }
+pub struct Picture { pub tracks: BTreeMap<u32, Track>, pub next_contact: u32 }
+
+impl Picture {
+    /// The track whose last measurement came from an object (tests and statistics only: the
+    /// side itself does not know).
+    pub fn track_of(&self, id: UnitId) -> Option<&Track> { self.tracks.values().find(|t| t.src == id) }
+    /// Confirmed contacts (three hits or more): the ones shown to the player; a tentative contact
+    /// may be noise or a duplicate and is dropped if not seen again.
+    pub fn confirmed(&self) -> impl Iterator<Item = &Track> { self.tracks.values().filter(|t| t.hits >= 3) }
+    /// Number of tracks whose last measurement came from an object.
+    pub fn tracks_of(&self, id: UnitId) -> usize { self.tracks.values().filter(|t| t.src == id).count() }
+}
 
 /// Pictures of every side, by side number.
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -488,8 +522,26 @@ fn dist(a: &Unit, b: &Unit) -> f64 {
 const CELL: f64 = 0.5 * math::DEG;
 fn cell(u: &Unit) -> (i32, i32) { ((u.lat / CELL).floor() as i32, (u.lon / CELL).floor() as i32) }
 
-/// One detection, before it is written into a picture.
-struct Seen { side: u8, target: UnitId, kind: SensorKind, error: f64, domain: u8, class: Class }
+/// What a detection measures: a position (sigma per axis, m), or a bearing from the sensor's
+/// position (rad, sigma in rad) with the reach of that sensor (m).
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum Meas {
+    Fix { lat: f64, lon: f64, alt: f64, sigma: f64 },
+    Bearing { lat: f64, lon: f64, brg: f64, sigma: f64, reach: f64 },
+}
+
+/// One detection, before it is written into a picture. `target` serves only to group the
+/// detections of one object within the same second (perfect correlation between the sensors of
+/// a side within one second) and as bookkeeping; the association to tracks ignores it.
+pub(crate) struct Seen { pub side: u8, pub target: UnitId, pub kind: SensorKind, pub domain: u8, pub class: Class, pub meas: Meas }
+
+/// A pair of independent standard normal draws from two counter-based uniforms (Box–Muller).
+fn gauss2(seed: u64, t: Tick, key: u64, target: UnitId) -> (f64, f64) {
+    let u1 = uniform(seed, Stream::Detection, t.0, key | 1 << 48, u64::from(target.0)).max(1e-12);
+    let u2 = uniform(seed, Stream::Detection, t.0, key | 2 << 48, u64::from(target.0));
+    let (r, a) = (math::sqrt(-2.0 * math::ln(u1)), math::TAU * u2);
+    (r * math::cos(a), r * math::sin(a))
+}
 
 /// The detection step (1 Hz).
 #[allow(clippy::too_many_arguments)]
@@ -570,8 +622,19 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                         let draw = uniform(clock.seed, Stream::Detection, t.0, (u64::from(s.id.0) << 8) | slot as u64, u64::from(tg.id.0));
                         // Masking last: only for a draw that would detect (the cost is in the terrain).
                         if draw < p && (sonar || !masked(land.0.as_ref(), &los, s, doms[i], tg, doms[j], r)) {
-                            let error = (m.accuracy_range + r * m.accuracy_angle).max(10.0);
-                            seen.push(Seen { side: s.side, target: tg.id, kind: m.kind, error, domain: doms[j], class });
+                            let key = (u64::from(s.id.0) << 8) | slot as u64;
+                            let meas = if matches!(m.kind, SensorKind::Esm | SensorKind::SonarPassive) {
+                                let sigma = m.accuracy_angle.max(1e-4);
+                                let brg = math::wrap_tau(bearing(s, tg) + sigma * gauss2(clock.seed, t, key, tg.id).0);
+                                Meas::Bearing { lat: s.lat, lon: s.lon, brg, sigma, reach: m.range_max }
+                            } else {
+                                // Range and angle errors combined into a circular error (sigma per axis).
+                                let sigma = 0.5 * (m.accuracy_range + r * m.accuracy_angle).max(10.0);
+                                let (gn, ge) = gauss2(clock.seed, t, key, tg.id);
+                                let (dn, de) = (sigma * gn, sigma * ge);
+                                Meas::Fix { lat: tg.lat + dn / R_EARTH, lon: tg.lon + de / (R_EARTH * math::cos(tg.lat)).max(1.0), alt: tg.alt, sigma }
+                            };
+                            seen.push(Seen { side: s.side, target: tg.id, kind: m.kind, domain: doms[j], class, meas });
                         }
                     }
                 }
@@ -579,55 +642,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
         }
         seen
     }).collect();
-    let mut seen: Vec<Seen> = per_unit.into_iter().flatten().collect();
-    // Write the detections, side by side and target by target, in a fixed order.
-    seen.sort_by(|a, b| (a.side, a.target, a.kind).cmp(&(b.side, b.target, b.kind)).then(a.error.total_cmp(&b.error)));
-    let by_id: BTreeMap<UnitId, &Unit> = units.iter().map(|u| (u.id, *u)).collect();
-    let mut cleared: BTreeMap<(u8, UnitId), ()> = BTreeMap::new();
-    for x in &seen {
-        let tg = by_id[&x.target];
-        let pic = pics.0.entry(x.side).or_default();
-        let fresh = !pic.tracks.contains_key(&x.target);
-        if fresh { pic.next_contact += 1; }
-        let contact = pic.next_contact;
-        let tr = pic.tracks.entry(x.target).or_insert(Track { contact, first: t, last: t, lat: tg.lat, lon: tg.lon, alt: tg.alt, hdg: tg.hdg, spd: tg.spd,
-            error: x.error, class: Class::Detected, domain: 0, by: 0, hits: 0 });
-        // A new scan of this second resets the sensor kinds holding the track.
-        if cleared.insert((x.side, x.target), ()).is_none() { tr.by = 0; tr.error = x.error; }
-        // Position noise: a deterministic offset within the error radius.
-        let a = uniform(clock.seed, Stream::Detection, t.0, u64::from(x.target.0) | 1 << 40, u64::from(x.side)) * math::TAU;
-        let k = uniform(clock.seed, Stream::Detection, t.0, u64::from(x.target.0) | 2 << 40, u64::from(x.side)) * 0.5;
-        let e = x.error.min(tr.error);
-        tr.error = e;
-        tr.lat = tg.lat + k * e * math::cos(a) / R_EARTH;
-        tr.lon = tg.lon + k * e * math::sin(a) / (R_EARTH * math::cos(tg.lat)).max(1.0);
-        tr.alt = tg.alt;
-        tr.hdg = tg.hdg;
-        tr.spd = tg.spd;
-        tr.last = t;
-        tr.hits += 1;
-        tr.by |= x.kind.bit();
-        // Classification: the domain after a few radar or sonar hits, the type from a passive
-        // signature (ESM) or a look (optics); refined in P4.7.
-        let level = match x.kind {
-            SensorKind::Esm | SensorKind::Visual | SensorKind::Infrared => x.class,
-            _ if tr.hits >= 3 => Class::Classified,
-            _ => Class::Detected,
-        };
-        if level > tr.class { tr.class = level; }
-        if tr.class >= Class::Classified { tr.domain = x.domain; }
-    }
-    // Ageing: dead reckoning of tracks not seen this second, error growth, drop when too old.
-    let drop = Tick((TRACK_DROP_S / TICK_S) as u64);
-    for pic in pics.0.values_mut() {
-        pic.tracks.retain(|id, tr| t.0.saturating_sub(tr.last.0) < drop.0 && by_id.get(id).is_some_and(|u| u.alive));
-        for tr in pic.tracks.values_mut() {
-            if tr.last == t { continue; }
-            let d = tr.spd * 1.0;
-            tr.lat += d * math::cos(tr.hdg) / R_EARTH;
-            tr.lon += d * math::sin(tr.hdg) / (R_EARTH * math::cos(tr.lat)).max(1.0);
-            tr.error += 0.1 * tr.spd + 1.0;
-            tr.by = 0;
-        }
-    }
+    let seen: Vec<Seen> = per_unit.into_iter().flatten().collect();
+    let alive: BTreeMap<UnitId, bool> = units.iter().map(|u| (u.id, u.alive)).collect();
+    super::fusion::update(&mut pics, seen, t, |id| alive.get(&id).copied().unwrap_or(false));
 }

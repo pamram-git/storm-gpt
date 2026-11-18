@@ -325,15 +325,16 @@ pub fn encode(engine: &Engine, frame: u32, paused: bool, level: u8, downgraded: 
     // The player's picture: what the side knows, never the identity of an object it has not
     // identified (the platform goes out only for identified tracks).
     let pic = engine.picture(PLAYER_SIDE);
-    b.reserve(4 + pic.tracks.len() * CONTACT_BYTES);
-    b.extend_from_slice(&(pic.tracks.len() as u32).to_le_bytes());
+    let shown: Vec<_> = pic.confirmed().collect();
+    b.reserve(4 + shown.len() * CONTACT_BYTES);
+    b.extend_from_slice(&(shown.len() as u32).to_le_bytes());
     let now = engine.tick().0;
-    for (id, t) in &pic.tracks {
+    for t in shown {
         use storm_core::engine::sense::Class;
-        let platform = if t.class == Class::Identified { engine.unit(*id).map(|u| u.platform).unwrap_or(u32::MAX) } else { u32::MAX };
+        let platform = if t.class == Class::Identified { engine.unit(t.src).map(|u| u.platform).unwrap_or(u32::MAX) } else { u32::MAX };
         b.extend_from_slice(&t.contact.to_le_bytes());
         b.extend_from_slice(&platform.to_le_bytes());
-        b.extend_from_slice(&[t.domain, t.class as u8, t.by, 0]);
+        b.extend_from_slice(&[t.domain, t.class as u8, t.by, u8::from(!t.solved)]);
         for v in [t.lat / DEG, t.lon / DEG, t.alt, t.spd] { b.extend_from_slice(&(v as f32).to_le_bytes()); }
         b.extend_from_slice(&(((t.hdg / DEG).rem_euclid(360.0) * 100.0) as u16).to_le_bytes());
         let age = (now.saturating_sub(t.last.0) as f64 * TICK_S).min(65_535.0) as u16;

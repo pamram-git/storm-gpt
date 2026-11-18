@@ -1,0 +1,513 @@
+//! The tactical picture of each side, built from measurements only (lot P4.7).
+//!
+//! Once a second, after the detections:
+//! 1. Every track is predicted one second ahead (estimated velocity) and its error grows; tracks
+//!    nobody has seen for `TRACK_DROP_S`, or whose object is destroyed, are dropped.
+//! 2. The detections of one object within the second are put together (a side correlates its
+//!    own sensors within a second): an inverse-variance average of the position fixes, and the
+//!    bearings.
+//! 3. Each such group is associated with the track of the side that is nearest in units of its
+//!    gate (4 sigma of the measurement and of the track together), among the tracks of a
+//!    compatible domain; none within the gate makes a new contact. Nothing tells the association
+//!    which object a measurement comes from: two aircraft in close formation make one contact,
+//!    and a contact can pass from one object to another. Only the sensors' own track continuity
+//!    is used: the contact fed by the same sensor track in the last half-minute is taken first when the
+//!    measurement falls well inside its gate.
+//! 4. A fix updates the track by an alpha-beta filter (position and velocity).
+//! 5. A bearing alone corrects a recently fixed track across the line of sight; otherwise the
+//!    track is passive and its position comes from the target motion analysis of the bearings
+//!    kept (`tma`): least squares, stationary target over the last two minutes (cross-fixes of
+//!    several sensors), or constant velocity over up to twenty minutes once enough bearings
+//!    exist. Its error comes from the covariance of the solution, so it shrinks only when the
+//!    geometry allows it: several sensors, or an observer that manoeuvres. Without a solution,
+//!    the contact sits on its last bearing at a guessed range with a matching error.
+//!
+//! The sides run in parallel, each on its own picture; within a side everything runs in a fixed
+//! order (groups by object id, contact numbers), so the result does not depend on threads.
+
+use super::sense::{Bearing, Class, Meas, Picture, Pictures, Seen, SensorKind, Track, TRACK_DROP_S};
+use rayon::prelude::*;
+use super::UnitId;
+use crate::math::{self, sq, sqrt, R_EARTH};
+use crate::time::{Tick, TICK_S};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// A contact with fewer than three hits is dropped when not seen for this long (s).
+const TENTATIVE_S: f64 = 30.0;
+/// Association gate, in standard deviations of the measurement and the track together (a
+/// fix falls outside it once in about three thousand).
+const GATE: f64 = 4.0;
+/// A fix older than this (s) no longer holds the position of a track that is now only heard.
+const FIX_HOLD_S: f64 = 120.0;
+/// Bearings kept for the motion analysis: at most this many, over at most this long (s), one per
+/// observer every `BEARING_EVERY_S` at most.
+const BEARINGS_MAX: usize = 80;
+const BEARINGS_SPAN_S: f64 = 20.0 * 60.0;
+const BEARING_EVERY_S: f64 = 15.0;
+/// Cell of the track grid (rad), and the largest error (m) of a track kept in it; wider tracks
+/// are checked against every measurement.
+const CELL: f64 = 0.5 * math::DEG;
+const GRID_ERROR_MAX: f64 = 10_000.0;
+/// Least departure (m) of the observers from a straight leg for a constant-velocity solution.
+const MANOEUVRE_MIN: f64 = 300.0;
+
+/// Measurements of one object in one second, for one side.
+struct Group {
+    side: u8,
+    src: UnitId,
+    domain: u8,
+    kinds: u8,
+    /// Best classification reached by a passive signature or a look (ESM, optics).
+    class: Class,
+    fix: Option<(f64, f64, f64, f64)>,
+    bearings: Vec<Bearing>,
+    reach: f64,
+}
+
+/// Local plane (m, east and north) around a point.
+#[derive(Clone, Copy)]
+struct Plane { lat0: f64, lon0: f64, k: f64 }
+impl Plane {
+    fn at(lat0: f64, lon0: f64) -> Plane { Plane { lat0, lon0, k: math::cos(lat0) } }
+    fn xy(&self, lat: f64, lon: f64) -> (f64, f64) { (math::wrap_pi(lon - self.lon0) * self.k * R_EARTH, (lat - self.lat0) * R_EARTH) }
+    fn ll(&self, x: f64, y: f64) -> (f64, f64) { (self.lat0 + y / R_EARTH, self.lon0 + x / (self.k * R_EARTH).max(1.0)) }
+}
+
+fn dist(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {
+    let dlon = math::wrap_pi(lon2 - lon1) * math::cos(0.5 * (lat1 + lat2));
+    R_EARTH * sqrt(sq(lat2 - lat1) + sq(dlon))
+}
+fn bearing_to(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {
+    math::wrap_tau(math::atan2(math::wrap_pi(lon2 - lon1) * math::cos(0.5 * (lat1 + lat2)), lat2 - lat1))
+}
+/// Manoeuvre acceleration (m/s², one sigma) and top speed (m/s) assumed for a domain.
+fn accel(domain: u8) -> f64 { if domain == super::sense::AIR { 15.0 } else if domain == super::sense::LAND { 1.5 } else { 0.3 } }
+fn top_speed(domain: u8) -> f64 { if domain == super::sense::AIR { 300.0 } else if domain == super::sense::LAND { 20.0 } else { 15.0 } }
+fn cell(lat: f64, lon: f64) -> (i32, i32) { ((lat / CELL).floor() as i32, (lon / CELL).floor() as i32) }
+
+pub(crate) fn update(pics: &mut Pictures, mut seen: Vec<Seen>, t: Tick, alive: impl Fn(UnitId) -> bool + Sync) {
+    // 2. Groups: by side and object, sensors in a fixed order.
+    seen.sort_by_key(|x| (x.side, x.target, x.kind as u8));
+    let mut groups: Vec<Group> = Vec::new();
+    let mut fixes: Vec<(f64, f64, f64, f64)> = Vec::new();
+    for x in &seen {
+        let new = groups.last().is_none_or(|g| (g.side, g.src) != (x.side, x.target));
+        if new {
+            close_fix(groups.last_mut(), &mut fixes);
+            groups.push(Group { side: x.side, src: x.target, domain: x.domain, kinds: 0, class: Class::Detected, fix: None, bearings: Vec::new(), reach: 0.0 });
+        }
+        let g = groups.last_mut().expect("pushed");
+        g.kinds |= x.kind.bit();
+        if matches!(x.kind, SensorKind::Esm | SensorKind::Visual | SensorKind::Infrared) && x.class > g.class { g.class = x.class; }
+        match x.meas {
+            Meas::Fix { lat, lon, alt, sigma } => fixes.push((lat, lon, alt, sigma)),
+            Meas::Bearing { lat, lon, brg, sigma, reach } => {
+                g.bearings.push(Bearing { t, lat, lon, brg, sigma, n: 1 });
+                g.reach = g.reach.max(reach);
+            }
+        }
+    }
+    close_fix(groups.last_mut(), &mut fixes);
+    // 1 and 3–5, side by side in parallel (the sides are independent).
+    let mut by_side: BTreeMap<u8, Vec<Group>> = BTreeMap::new();
+    for g in groups { by_side.entry(g.side).or_default().push(g); }
+    for side in by_side.keys() { pics.0.entry(*side).or_default(); }
+    pics.0.par_iter_mut().for_each(|(side, pic)| {
+        predict(pic, t, &alive);
+        if let Some(gs) = by_side.get(side) { associate_all(pic, gs, t); }
+    });
+}
+
+/// Step 1: prediction and ageing of the tracks of one side.
+fn predict(pic: &mut Picture, t: Tick, alive: &(impl Fn(UnitId) -> bool + Sync)) {
+    let drop = (TRACK_DROP_S / TICK_S) as u64;
+    {
+        // A tentative contact (fewer than three hits) not seen again within half a minute was
+        // noise or a duplicate: dropped.
+        let tentative = (TENTATIVE_S / TICK_S) as u64;
+        pic.tracks.retain(|_, tr| {
+            let age = t.0.saturating_sub(tr.last.0);
+            age < drop && (tr.hits >= 3 || age < tentative) && alive(tr.src)
+        });
+        for tr in pic.tracks.values_mut() {
+            tr.lat += tr.vn / R_EARTH;
+            tr.lon += tr.ve / (R_EARTH * math::cos(tr.lat)).max(1.0);
+            if tr.solved {
+                // Kalman prediction over one second, white-noise acceleration of the domain.
+                let q = sq(accel(tr.sensed));
+                let ppp = sq(0.5 * tr.error) + 2.0 * tr.cpv + tr.cvv + q / 3.0;
+                tr.cpv += tr.cvv + q / 2.0;
+                tr.cvv += q;
+                tr.error = 2.0 * sqrt(ppp);
+            } else {
+                tr.error += 1.0;
+            }
+            tr.by = 0;
+            let oldest = t.0.saturating_sub((BEARINGS_SPAN_S / TICK_S) as u64);
+            tr.bearings.retain(|b| b.t.0 >= oldest);
+        }
+    }
+}
+
+/// Steps 3–5 for one side.
+fn associate_all(pic: &mut Picture, groups: &[Group], t: Tick) {
+    // Grid of the tracks of this side (positions as predicted), and the wide ones.
+    let mut grid: BTreeMap<(i32, i32), Vec<u32>> = BTreeMap::new();
+    let mut wide: Vec<u32> = Vec::new();
+    for (c, tr) in &pic.tracks {
+        if tr.error > GRID_ERROR_MAX || !tr.solved { wide.push(*c); } else { grid.entry(cell(tr.lat, tr.lon)).or_default().push(*c); }
+    }
+    // Which contact each object fed last (the sensors' own track continuity).
+    // Confirmed contacts only, the one with most hits when two were fed by the same object.
+    let mut fed: BTreeMap<UnitId, (u32, u32)> = BTreeMap::new();
+    for (c, tr) in &pic.tracks {
+        if tr.hits >= 3 && tr.last.0 + 3000 >= t.0 && fed.get(&tr.src).is_none_or(|&(h, _)| tr.hits > h) { fed.insert(tr.src, (tr.hits, *c)); }
+    }
+    let fed: BTreeMap<UnitId, u32> = fed.into_iter().map(|(k, (_, c))| (k, c)).collect();
+    for g in groups {
+        let contact = associate(pic, &grid, &wide, g, fed.get(&g.src).copied());
+        let c = match contact {
+            Some(c) => c,
+            None => {
+                pic.next_contact += 1;
+                let c = pic.next_contact;
+                pic.tracks.insert(c, new_track(c, g, t));
+                let tr = &pic.tracks[&c];
+                if tr.error > GRID_ERROR_MAX || !tr.solved { wide.push(c); } else { grid.entry(cell(tr.lat, tr.lon)).or_default().push(c); }
+                c
+            }
+        };
+        let tr = pic.tracks.get_mut(&c).expect("present");
+        apply(tr, g, t);
+    }
+}
+
+/// Inverse-variance average of the fixes of a group.
+fn close_fix(g: Option<&mut Group>, fixes: &mut Vec<(f64, f64, f64, f64)>) {
+    let Some(g) = g else { fixes.clear(); return };
+    if fixes.is_empty() { return; }
+    let (mut w, mut la, mut lo, mut al) = (0.0, 0.0, 0.0, 0.0);
+    let lon0 = fixes[0].1;
+    for &(lat, lon, alt, s) in fixes.iter() {
+        let k = 1.0 / sq(s);
+        w += k;
+        la += k * lat;
+        lo += k * math::wrap_pi(lon - lon0);
+        al += k * alt;
+    }
+    g.fix = Some((la / w, lon0 + lo / w, al / w, sqrt(1.0 / w)));
+    fixes.clear();
+}
+
+/// Nearest track within the gate, in units of the gate; ties to the lower contact number.
+fn associate(pic: &Picture, grid: &BTreeMap<(i32, i32), Vec<u32>>, wide: &[u32], g: &Group, hint: Option<u32>) -> Option<u32> {
+    // Sensor-level continuity: the sensors of a side keep their own track numbers, so the
+    // contact fed by the same sensor track last second keeps it while it stays well inside its
+    // gate. The full search runs otherwise.
+    if let Some(c) = hint && let Some(tr) = pic.tracks.get(&c) && score(tr, g).is_some_and(|x| x < 0.5) { return Some(c); }
+    let mut cands: Vec<u32> = wide.to_vec();
+    let mut seen_cells: BTreeSet<(i32, i32)> = BTreeSet::new();
+    let mut near = |lat: f64, lon: f64| {
+        let (a, b) = cell(lat, lon);
+        for da in -1..=1 {
+            for db in -1..=1 {
+                if seen_cells.insert((a + da, b + db)) && let Some(v) = grid.get(&(a + da, b + db)) { cands.extend(v.iter().copied()); }
+            }
+        }
+    };
+    if let Some((lat, lon, _, _)) = g.fix {
+        near(lat, lon);
+    } else if let Some(b) = g.bearings.first() {
+        // Cells along the bearing, out to the reach of the sensor.
+        let step = CELL * R_EARTH * math::cos(b.lat).max(0.3);
+        let p = Plane::at(b.lat, b.lon);
+        let n = ((g.reach.min(600_000.0) / step).ceil() as usize).max(1);
+        for k in 0..=n {
+            let r = k as f64 * step;
+            let (lat, lon) = p.ll(r * math::sin(b.brg), r * math::cos(b.brg));
+            near(lat, lon);
+        }
+    }
+    cands.sort_unstable();
+    cands.dedup();
+    let mut best: Option<(f64, u32)> = None;
+    for c in cands {
+        let Some(score) = score(&pic.tracks[&c], g) else { continue };
+        // A confirmed contact is preferred to a tentative one (fewer than three hits).
+        let score = if pic.tracks[&c].hits < 3 { 1.5 * score } else { score };
+        if score < 1.0 && best.is_none_or(|(s, _)| score < s) { best = Some((score, c)); }
+    }
+    best.map(|(_, c)| c)
+}
+
+
+/// Distance of a group from a track in units of the gate (below 1: inside), none if they
+/// cannot be the same object (domain, reach, behind the sensor).
+fn score(tr: &Track, g: &Group) -> Option<f64> {
+    if tr.sensed != 0 && tr.sensed != g.domain { return None; }
+    let pt = sq(0.5 * tr.error);
+    Some(if let Some((lat, lon, _, s)) = g.fix {
+        if !tr.solved {
+            // A passive track: the fix must lie near one of its last bearings' lines.
+            let b = tr.bearings.last()?;
+            let r = dist(b.lat, b.lon, lat, lon);
+            let off = math::wrap_pi(bearing_to(b.lat, b.lon, lat, lon) - b.brg);
+            if math::cos(off) <= 0.0 { return None; }
+            (r * math::sin(off)).abs() / (GATE * sqrt(sq(s) + sq(r * b.sigma)))
+        } else {
+            dist(tr.lat, tr.lon, lat, lon) / (GATE * sqrt(sq(s) + pt))
+        }
+    } else {
+        let b = g.bearings.first().expect("a group has a measurement");
+        let r = dist(b.lat, b.lon, tr.lat, tr.lon).max(1.0);
+        if r > 1.2 * g.reach { return None; }
+        let off = math::wrap_pi(bearing_to(b.lat, b.lon, tr.lat, tr.lon) - b.brg).abs();
+        // Angular size of the track's error seen from the sensor (no more than a half-turn).
+        let ang = math::atan2(0.5 * tr.error, r);
+        off / (GATE * sqrt(sq(b.sigma) + sq(ang)))
+    })
+}
+
+fn new_track(c: u32, g: &Group, t: Tick) -> Track {
+    let (lat, lon, alt, error, solved) = match (g.fix, g.bearings.first()) {
+        (Some((lat, lon, alt, s)), _) => (lat, lon, alt, 2.0 * s, true),
+        (None, Some(b)) => {
+            // On the bearing at a guessed range, the error as large as the guess.
+            let r = 0.5 * g.reach.min(100_000.0);
+            let (lat, lon) = Plane::at(b.lat, b.lon).ll(r * math::sin(b.brg), r * math::cos(b.brg));
+            (lat, lon, 0.0, r, false)
+        }
+        _ => unreachable!("a group has a measurement"),
+    };
+    Track { contact: c, first: t, last: t, lat, lon, alt, hdg: 0.0, spd: 0.0, error, class: Class::Detected, domain: 0, by: 0, hits: 0,
+            vn: 0.0, ve: 0.0, cpv: 0.0, cvv: sq(top_speed(g.domain)), fix: if solved { t } else { Tick(0) }, solved, sensed: g.domain, bearings: Vec::new(), src: g.src }
+}
+
+fn apply(tr: &mut Track, g: &Group, t: Tick) {
+    let fresh = tr.hits == 0;
+    tr.src = g.src;
+    tr.last = t;
+    tr.hits += 1;
+    tr.by |= g.kinds;
+    tr.sensed = g.domain;
+    // Classification: the type from a passive signature (ESM) or a look (optics), the domain
+    // after a few hits of any sensor.
+    let level = if g.class > Class::Detected { g.class } else if tr.hits >= 3 { Class::Classified } else { Class::Detected };
+    if level > tr.class { tr.class = level; }
+    if tr.class >= Class::Classified { tr.domain = g.domain; }
+    // Bearings are kept for the motion analysis: those of one observer over a few seconds are
+    // averaged into one (a bearing tracker), whose error falls with the root of their number.
+    let mut pushed = false;
+    for b in &g.bearings {
+        let same = tr.bearings.iter_mut().rev().find(|k| (t.0 - k.t.0) as f64 * TICK_S < BEARING_EVERY_S && dist(k.lat, k.lon, b.lat, b.lon) < 200.0);
+        match same {
+            Some(k) => {
+                let n = f64::from(k.n);
+                k.brg = math::wrap_tau(k.brg + math::wrap_pi(b.brg - k.brg) / (n + 1.0));
+                k.sigma = k.sigma * sqrt(n) / sqrt(n + 1.0);
+                k.n += 1;
+            }
+            None => {
+                pushed = true;
+                tr.bearings.push(*b);
+                if tr.bearings.len() > BEARINGS_MAX { tr.bearings.remove(0); }
+            }
+        }
+    }
+    if let Some((lat, lon, alt, s)) = g.fix {
+        if fresh || !tr.solved {
+            // First fix (or the first after a passive phase): position, velocity unknown.
+            tr.lat = lat;
+            tr.lon = lon;
+            tr.error = 2.0 * s;
+            if fresh { tr.vn = 0.0; tr.ve = 0.0; }
+            tr.cpv = 0.0;
+            tr.cvv = sq(top_speed(g.domain));
+        } else {
+            // Kalman update, the same on both axes (isotropic fix).
+            let (ppp, r) = (sq(0.5 * tr.error), sq(s));
+            let (kp, kv) = (ppp / (ppp + r), tr.cpv / (ppp + r));
+            let plane = Plane::at(tr.lat, tr.lon);
+            let (rx, ry) = plane.xy(lat, lon);
+            let (nlat, nlon) = plane.ll(kp * rx, kp * ry);
+            tr.lat = nlat;
+            tr.lon = nlon;
+            tr.ve += kv * rx;
+            tr.vn += kv * ry;
+            tr.cvv -= kv * tr.cpv;
+            tr.cpv *= 1.0 - kp;
+            tr.error = 2.0 * sqrt((1.0 - kp) * ppp);
+        }
+        tr.alt = alt;
+        tr.fix = t;
+        tr.solved = true;
+    } else if !g.bearings.is_empty() {
+        let held = tr.solved && tr.fix.0 > 0 && (t.0 - tr.fix.0) as f64 * TICK_S < FIX_HOLD_S;
+        if held {
+            // Correction across the line of sight only.
+            for b in &g.bearings {
+                let r = dist(b.lat, b.lon, tr.lat, tr.lon).max(1.0);
+                let bp = bearing_to(b.lat, b.lon, tr.lat, tr.lon);
+                let cross = r * math::wrap_pi(b.brg - bp);
+                let p = sq(0.5 * tr.error);
+                let k = p / (p + sq(r * b.sigma));
+                let (x, y) = (k * cross * math::cos(bp), -k * cross * math::sin(bp));
+                let (nlat, nlon) = Plane::at(tr.lat, tr.lon).ll(x, y);
+                tr.lat = nlat;
+                tr.lon = nlon;
+            }
+        } else if !pushed && tr.solved {
+            // Nothing new for the motion analysis: the solution runs on (prediction).
+        } else if let Some((lat, lon, vn, ve, err)) = if pushed { tma(&tr.bearings, t, (tr.lat, tr.lon), g.reach) } else { None } {
+            tr.lat = lat;
+            tr.lon = lon;
+            tr.vn = vn;
+            tr.ve = ve;
+            tr.error = err;
+            tr.cpv = 0.0;
+            tr.cvv = sq(0.1 * err / 60.0).max(1.0);
+            tr.solved = true;
+        } else {
+            // No solution: the contact stays on the last bearing at its present range.
+            let b = *g.bearings.first().expect("not empty");
+            let r = dist(b.lat, b.lon, tr.lat, tr.lon).clamp(1_000.0, g.reach.max(1_000.0));
+            let (nlat, nlon) = Plane::at(b.lat, b.lon).ll(r * math::sin(b.brg), r * math::cos(b.brg));
+            tr.lat = nlat;
+            tr.lon = nlon;
+            tr.vn = 0.0;
+            tr.ve = 0.0;
+            tr.error = tr.error.max(0.5 * r);
+            tr.solved = false;
+        }
+    }
+    tr.spd = sqrt(sq(tr.vn) + sq(tr.ve));
+    tr.hdg = if tr.spd > 0.1 { math::wrap_tau(math::atan2(tr.ve, tr.vn)) } else { tr.hdg };
+}
+
+/// Target motion analysis of a list of bearings at `t`: position, velocity (north, east) and
+/// error radius (2 sigma), or none if the geometry does not fix the target within half its
+/// range. Two models:
+/// - stationary, on the bearings of the last ten seconds from at least two places a kilometre
+///   apart (a cross-fix by several sensors);
+/// - constant velocity, on all the bearings kept once they span three minutes.
+///
+/// Pseudo-linear least squares for a start, then Gauss–Newton on the bearing residuals
+/// (maximum likelihood), whose covariance gives the error: a single straight leg leaves the
+/// range almost free, and the error says so.
+fn tma(bs: &[Bearing], t: Tick, prev: (f64, f64), reach: f64) -> Option<(f64, f64, f64, f64, f64)> {
+    let last = bs.last()?;
+    let plane = Plane::at(last.lat, last.lon);
+    let obs: Vec<(f64, f64, f64, f64, f64)> = bs.iter().map(|b| {
+        let (x, y) = plane.xy(b.lat, b.lon);
+        (x, y, b.brg, b.sigma, (b.t.0 as f64 - t.0 as f64) * TICK_S)
+    }).collect();
+    let (px, py) = plane.xy(prev.0, prev.1);
+    let span = -obs[0].4;
+    let mut best: Option<(f64, f64, f64, f64, f64)> = None;
+    for moving in [false, true] {
+        let used: Vec<_> = if moving {
+            if obs.len() < 6 || span < 180.0 || own_manoeuvre(&obs) < MANOEUVRE_MIN { continue; }
+            obs.clone()
+        } else {
+            let v: Vec<_> = obs.iter().copied().filter(|o| o.4 >= -10.0).collect();
+            let spread = v.iter().any(|a| v.iter().any(|b| sq(a.0 - b.0) + sq(a.1 - b.1) > sq(1_000.0)));
+            if !spread { continue; }
+            v
+        };
+        let n = if moving { 4 } else { 2 };
+        // Pseudo-linear start: cos b (x + vx τ − ox) − sin b (y + vy τ − oy) = 0, weighted by the
+        // range of the previous estimate.
+        let mut m = [[0.0f64; 4]; 4];
+        let mut v = [0.0f64; 4];
+        for &(ox, oy, b, s, tau) in &used {
+            let (cb, sb) = (math::cos(b), math::sin(b));
+            let row = [cb, -sb, cb * tau, -sb * tau];
+            let rhs = cb * ox - sb * oy;
+            let w = 1.0 / sq(sqrt(sq(px - ox) + sq(py - oy)).max(1_000.0) * s);
+            for a in 0..n {
+                v[a] += w * row[a] * rhs;
+                for c in 0..n { m[a][c] += w * row[a] * row[c]; }
+            }
+        }
+        let Some(inv) = invert(&m, n) else { continue };
+        let mut x = [0.0f64; 4];
+        for a in 0..n { for c in 0..n { x[a] += inv[a][c] * v[c]; } }
+        // Gauss–Newton on the bearings themselves.
+        let mut cov = None;
+        for _ in 0..8 {
+            let mut m = [[0.0f64; 4]; 4];
+            let mut g = [0.0f64; 4];
+            for &(ox, oy, b, s, tau) in &used {
+                let (dx, dy) = (x[0] + x[2] * tau - ox, x[1] + x[3] * tau - oy);
+                let r2 = (sq(dx) + sq(dy)).max(1.0);
+                let res = math::wrap_pi(b - math::atan2(dx, dy));
+                // ∂b/∂x = dy/r², ∂b/∂y = −dx/r²
+                let row = [dy / r2, -dx / r2, dy / r2 * tau, -dx / r2 * tau];
+                let w = 1.0 / sq(s);
+                for a in 0..n {
+                    g[a] += w * row[a] * res;
+                    for c in 0..n { m[a][c] += w * row[a] * row[c]; }
+                }
+            }
+            let Some(inv) = invert(&m, n) else { cov = None; break };
+            let mut d = [0.0f64; 4];
+            for a in 0..n { for c in 0..n { d[a] += inv[a][c] * g[c]; } }
+            for a in 0..n { x[a] += d[a]; }
+            cov = Some(inv);
+            if sq(d[0]) + sq(d[1]) < 1.0 { break; }
+        }
+        let Some(cov) = cov else { continue };
+        // The bearings must fit the solution (a false minimum near the observer does not).
+        let chi2: f64 = used.iter().map(|&(ox, oy, b, s, tau)| sq(math::wrap_pi(b - math::atan2(x[0] + x[2] * tau - ox, x[1] + x[3] * tau - oy)) / s)).sum();
+        if used.len() > n && chi2 / (used.len() - n) as f64 > 4.0 { continue; }
+        // In front of the last bearing, within reach, at a sane speed.
+        let (dx, dy) = (x[0] - obs.last().expect("not empty").0, x[1] - obs.last().expect("not empty").1);
+        let range = sqrt(sq(dx) + sq(dy));
+        if dx * math::sin(last.brg) + dy * math::cos(last.brg) <= 0.0 || range > 1.5 * reach.max(1_000.0) { continue; }
+        if sqrt(sq(x[2]) + sq(x[3])) > 400.0 { continue; }
+        let err = 2.0 * sqrt((cov[0][0] + cov[1][1]).max(0.0));
+        if !err.is_finite() || err > 0.3 * range.max(1_000.0) { continue; }
+        if best.is_none_or(|b| err < b.4) {
+            let (lat, lon) = plane.ll(x[0], x[1]);
+            best = Some((lat, lon, x[3], x[2], err));
+        }
+    }
+    best
+}
+
+/// How far (m) the observers stray from a single straight leg at constant speed: zero for one
+/// ship that holds its course, whose bearings cannot give the range of a moving target (the
+/// target could be anywhere along the line of sight with a matching velocity).
+fn own_manoeuvre(obs: &[(f64, f64, f64, f64, f64)]) -> f64 {
+    let n = obs.len() as f64;
+    let (mt, mx, my) = obs.iter().fold((0.0, 0.0, 0.0), |a, o| (a.0 + o.4 / n, a.1 + o.0 / n, a.2 + o.1 / n));
+    let stt: f64 = obs.iter().map(|o| sq(o.4 - mt)).sum();
+    if stt <= 0.0 { return 0.0; }
+    let vx = obs.iter().map(|o| (o.4 - mt) * (o.0 - mx)).sum::<f64>() / stt;
+    let vy = obs.iter().map(|o| (o.4 - mt) * (o.1 - my)).sum::<f64>() / stt;
+    obs.iter().map(|o| sqrt(sq(o.0 - mx - vx * (o.4 - mt)) + sq(o.1 - my - vy * (o.4 - mt)))).fold(0.0, f64::max)
+}
+
+/// Inverse of the leading n×n block (Gauss–Jordan with partial pivoting), none if singular.
+fn invert(m: &[[f64; 4]; 4], n: usize) -> Option<[[f64; 4]; 4]> {
+    let mut a = *m;
+    let mut inv = [[0.0f64; 4]; 4];
+    for (i, row) in inv.iter_mut().enumerate().take(n) { row[i] = 1.0; }
+    let scale = (0..n).map(|i| a[i][i].abs()).fold(0.0, f64::max);
+    if scale <= 0.0 { return None; }
+    for col in 0..n {
+        let p = (col..n).max_by(|&x, &y| a[x][col].abs().total_cmp(&a[y][col].abs()))?;
+        if a[p][col].abs() < 1e-12 * scale { return None; }
+        a.swap(col, p);
+        inv.swap(col, p);
+        let d = a[col][col];
+        for k in 0..n { a[col][k] /= d; inv[col][k] /= d; }
+        for r in 0..n {
+            if r == col { continue; }
+            let f = a[r][col];
+            if f == 0.0 { continue; }
+            for k in 0..n { a[r][k] -= f * a[col][k]; inv[r][k] -= f * inv[col][k]; }
+        }
+    }
+    Some(inv)
+}
