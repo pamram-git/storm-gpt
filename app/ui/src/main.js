@@ -119,6 +119,10 @@ function theatreStyle(geo, theme) {
           'text-size': 10, 'text-letter-spacing': 0.1 },
         paint: { 'text-color': g.text, 'text-halo-color': theme.unitHalo, 'text-halo-width': 1.2 } });
   }
+  // Place names more discreet whatever the theme (P's review, 18/11/2026): partly transparent.
+  for (const l of layers) {
+    if (l.type === 'symbol' && /^(places_|water_label|earth_label|roads_label)/.test(l.id)) l.paint = { ...l.paint, 'text-opacity': 0.55 };
+  }
   style.layers = layers;
   return style;
 }
