@@ -107,11 +107,11 @@ if ($Skip -notcontains "fabdem") {
 if ($Skip -notcontains "ocean") {
   $cm = Join-Path $Root "tools\copernicusmarine.exe"
   if (-not (Test-Path $cm)) {
-    $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/mercator-ocean/copernicus-marine-toolbox/releases/latest" -UseBasicParsing
-    $asset = $rel.assets | Where-Object { $_.name -match "\.exe$" } | Select-Object -First 1
-    if (-not $asset) { throw "Copernicus Marine Toolbox: no Windows executable in the latest release" }
-    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $cm -UseBasicParsing
-    Log "Copernicus Marine Toolbox $($rel.tag_name) installed in tools\"
+    # Fixed version: the newest GitHub release does not always carry the Windows binary.
+    $url = "https://github.com/mercator-ocean/copernicus-marine-toolbox/releases/download/v2.5.1/copernicusmarine.exe"
+    $r = Get-File $url $cm 1000000
+    if ($r -ne "ok" -and $r -ne "skip") { throw "Copernicus Marine Toolbox: download failed ($url)" }
+    Log "Copernicus Marine Toolbox v2.5.1 installed in tools\"
   }
   & $cm login --check-credentials-valid 2>$null | Out-Null
   if ($LASTEXITCODE -ne 0) {
