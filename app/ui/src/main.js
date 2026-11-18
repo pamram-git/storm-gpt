@@ -9,7 +9,8 @@ function report(what, e) {
   errors += 1; lastError = `${what}: ${(e && (e.message || e.reason || e)) || e}`.slice(0, 160);
   if (new URLSearchParams(location.search).has('debug') || window.STORM_DEBUG) lastError += ' | ' + String(e && e.stack).slice(0, 400);
   const el = document.getElementById('errors');
-  el.textContent = `${errors} error(s) — last: ${lastError}`;
+  el.textContent = `${errors} erreur(s)`;
+  el.title = lastError;               // full text on hover, the header stays on one line
   console.error(what, e);
 }
 window.addEventListener('error', (e) => report('script', e.error || e.message));
@@ -50,7 +51,9 @@ function fallbackStyle() {
 }
 
 function theatreStyle(geo, theme) {
-  const style = { version: 8, glyphs: BASE + 'fonts/{fontstack}/{range}.pbf',
+  // Projection declared explicitly: MapLibre otherwise has none while a new style loads, and a
+  // frame drawn in 3D during that moment fails ("reading 'shaderPreludeCode'").
+  const style = { version: 8, projection: { type: 'mercator' }, glyphs: BASE + 'fonts/{fontstack}/{range}.pbf',
     sources: {}, layers: [] };
   let layers;
   if (geo.vector) {
@@ -437,7 +440,12 @@ async function start() {
     themeKey = select.value;
     document.body.dataset.theme = themeKey;
     try { localStorage.setItem('storm.theme', themeKey); } catch { /* storage unavailable */ }
-    if (tauri) map.setStyle(theatreStyle(geo, THEMES[themeKey]), { diff: false });
+    if (!tauri) return;
+    // Leave 3D while the style is replaced (the terrain belongs to the old style), then restore it.
+    const was3d = !!map.getTerrain();
+    if (was3d) map.setTerrain(null);
+    map.setStyle(theatreStyle(geo, THEMES[themeKey]), { diff: false });
+    if (was3d) map.once('style.load', () => map.setTerrain({ source: 'terrain', exaggeration: 1.5 }));
   };
   map.on('error', (e) => report(`map${e.sourceId ? ' [' + e.sourceId + ']' : ''}${e.error && e.error.url ? ' ' + e.error.url : ''}`, e.error || e));
   map.on('idle', () => { document.getElementById('zoom').textContent = `z ${map.getZoom().toFixed(1)}`; });

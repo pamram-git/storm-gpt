@@ -48,3 +48,11 @@ body[data-theme=futurist] #timebar #clock,body[data-theme=futurist] #timebar #le
 #saves button:hover{background:#1d2a36}
 body[data-theme=futurist] #saves{background:#020a0f;border-color:#00b8cc}
 body[data-theme=futurist] #saves button{color:#8ff7ff}
+/* The header stays on one line whatever its content */
+#timebar{white-space:nowrap;overflow:hidden}
+#timebar #errors{cursor:help}
+/* Header: left part shrinks and is cut, right-hand controls always visible */
+#timebar{display:flex;align-items:center}
+#timebar .lft{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#timebar .rgt{flex:0 0 auto;display:flex;gap:6px;align-items:center;margin-left:8px}
+#timebar .rgt button,#timebar .rgt select{float:none;margin:0}
