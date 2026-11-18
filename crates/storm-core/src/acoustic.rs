@@ -36,10 +36,15 @@ pub fn absorption(f: f64) -> f64 {
 }
 
 /// Ambient noise spectrum level (dB re 1 µPa²/Hz) at a frequency (Hz): wind by sea state
-/// (Knudsen–Wenz) and the heavy shipping of the Baltic below 1 kHz.
+/// (Knudsen's curves: 44.5 dB at 1 kHz in a calm sea, 64.5 in sea state 3, 70 in sea state 6,
+/// falling 17 dB per decade above 1 kHz; Wenz: about flat below 500 Hz), and the heavy
+/// shipping of the Baltic below 1 kHz.
 pub fn ambient_spectrum(f: f64, sea_state: f64) -> f64 {
-    let fk = (f / 1000.0).max(0.05);
-    let wind = 51.0 + 7.5 * sqrt(sea_state.max(0.0)) * 2.0 - 17.0 * math::log10(fk);
+    const KNUDSEN: [f64; 7] = [44.5, 55.0, 61.5, 64.5, 66.5, 68.5, 70.0];
+    let ss = sea_state.clamp(0.0, 6.0);
+    let i = (ss as usize).min(5);
+    let at_1k = KNUDSEN[i] + (ss - i as f64) * (KNUDSEN[i + 1] - KNUDSEN[i]);
+    let wind = at_1k - 17.0 * math::log10((f / 1000.0).max(0.5));
     let shipping = if f < 1000.0 { 75.0 - 20.0 * math::log10((f / 100.0).max(0.5)) } else { 0.0 };
     10.0 * math::log10(math::pow(10.0, wind / 10.0) + math::pow(10.0, shipping / 10.0))
 }
@@ -47,8 +52,10 @@ pub fn ambient_spectrum(f: f64, sea_state: f64) -> f64 {
 /// Range step of the tables (m) and their extent.
 pub const TL_STEP: f64 = 250.0;
 pub const TL_MAX: f64 = 60_000.0;
-/// Loss per bottom bounce above the critical angle (dB) and per surface bounce per sea state (dB, at 10° and above).
-pub const BOTTOM_LOSS: f64 = 6.0;
+/// Sea floor of the Baltic basins taken as a fluid half-space of silty sand (Hamilton's
+/// tables): sound speed (m/s), density ratio to water, attenuation (dB per wavelength).
+pub const BOTTOM: (f64, f64, f64) = (1600.0, 1.6, 0.5);
+/// Loss per surface bounce per sea state (dB, at 10° grazing and above).
 pub const SURFACE_LOSS_PER_SS: f64 = 0.5;
 
 /// Transmission loss (dB) from a source at depth `zs` to a receiver at depth `zr` (m), every
@@ -109,9 +116,7 @@ pub fn transmission_loss(profile: &[(f64, f64)], zs: f64, zr: f64, f: f64, ss: f
                 if z > floor {
                     z = 2.0 * floor - z;
                     down = false;
-                    // Below the critical angle (about 15° on Baltic sands and muds) little is lost.
-                    let g = graze(floor);
-                    loss_db += if g < 15.0 { 0.3 + 0.1 * g } else { BOTTOM_LOSS };
+                    loss_db += bottom_loss(graze(floor) * math::DEG, c_at(floor));
                 }
             }
             zs_at[k][i] = z;
@@ -141,6 +146,27 @@ pub fn transmission_loss(profile: &[(f64, f64)], zs: f64, zr: f64, f: f64, ss: f
     }
     out[0] = 0.0;
     out
+}
+
+/// Loss (dB) of one bounce on the sea floor at a grazing angle (rad), water sound speed `cw`
+/// at the floor: Rayleigh reflection on the fluid half-space `BOTTOM` (complex sound speed
+/// for its attenuation). Almost nothing is lost below the critical angle (about 25°).
+pub fn bottom_loss(graze: f64, cw: f64) -> f64 {
+    let (cb, m, alpha) = BOTTOM;
+    // δ = α / (40 π log₁₀ e)
+    let delta = alpha / (40.0 * math::PI * std::f64::consts::LOG10_E);
+    // n = cw / cb · (1 + iδ); s = sqrt(n² − cos²θ), complex.
+    let (nr, ni) = (cw / cb, cw / cb * delta);
+    let c2 = sq(math::cos(graze));
+    let (ar, ai) = (nr * nr - ni * ni - c2, 2.0 * nr * ni);
+    let mag = sqrt(sqrt(ar * ar + ai * ai));
+    let ang = 0.5 * math::atan2(ai, ar);
+    let (sr, si) = (mag * math::cos(ang), mag * math::sin(ang));
+    let ms = m * math::sin(graze);
+    // R = (ms − s) / (ms + s)
+    let num = sq(ms - sr) + sq(si);
+    let den = sq(ms + sr) + sq(si);
+    -10.0 * math::log10((num / den.max(1e-30)).max(1e-12))
 }
 
 /// Transmission loss at a range (m), linear in the table.
@@ -188,10 +214,19 @@ mod tests {
     }
 
     #[test]
+    fn bottom_reflects_below_the_critical_angle() {
+        let deg = math::DEG;
+        assert!(bottom_loss(5.0 * deg, 1440.0) < 1.0, "{}", bottom_loss(5.0 * deg, 1440.0));
+        assert!(bottom_loss(45.0 * deg, 1440.0) > 8.0, "{}", bottom_loss(45.0 * deg, 1440.0));
+    }
+
+    #[test]
     fn absorption_and_noise_are_sane() {
         assert!(absorption(200.0) < 0.02 && (absorption(10_000.0) - 0.9).abs() < 0.4);
         assert!(ambient_spectrum(3000.0, 4.0) > ambient_spectrum(3000.0, 1.0));
         assert!(ambient_spectrum(200.0, 2.0) > ambient_spectrum(3000.0, 2.0));
+        // Knudsen, sea state 3 at 1 kHz.
+        assert!((ambient_spectrum(1000.0, 3.0) - 64.5).abs() < 0.5, "{}", ambient_spectrum(1000.0, 3.0));
         assert_eq!(month_of(1_802_703_600.0), 2);
     }
 }

@@ -357,13 +357,16 @@ fn sonar_pd(m: &SensorModel, sp: SonarPhys, sg: &Signature, s: &Unit, tg: &Unit,
     1.0 / (1.0 + math::exp(-se / 3.3))
 }
 
-/// DB3K radiated noise is on a scale of its own (a Kilo on battery 66 in the LF band, a
-/// corvette 106), compared here with noise spectrum levels (dB re 1 µPa²/Hz). Provisional
-/// offset (risk R-D8), set so that a hull sonar at 5 kn hears a Kilo on battery at 60 m half
-/// the time at about 3 km in a winter profile and 1 km below a summer layer, the order of
-/// magnitude given for quiet diesel submarines in shallow water; to be fitted on published
-/// detection ranges.
-pub const PASSIVE_SL_OFFSET: f64 = 32.0;
+/// DB3K radiated noise (VLF, LF, MF, HF bands) behaves as a spectrum level falling 6 dB per
+/// octave (a Kilo on battery 95 / 66 / 58 / 49, a Steregushchiy corvette 135 / 106 / 98 / 89),
+/// some 9 to 15 dB below published orders of magnitude (dB re 1 µPa²/Hz at 1 m): a quiet
+/// 1980s diesel submarine about 90 at 1 kHz, so 80 at 3 kHz and 104 at 200 Hz (Miasnikov's
+/// model, after Urick: SL(f) = SL(1 kHz) − 20 log f); a warship at cruise about 145 at 200 Hz.
+/// The middle of that span is taken (risk R-D8 stays open: no published detection range
+/// pins it closer). With the Knudsen ambient noise and the heavy Baltic shipping, a submarine
+/// on battery is then all but silent to broadband passive sonar beyond a kilometre or two,
+/// as open sources say of the Baltic; surface ships are heard by towed arrays at 30–40 km.
+pub const PASSIVE_SL_OFFSET: f64 = 12.0;
 
 /// Terrain and vegetation masking (lot P4.3) on the straight path between two units, with the
 /// 4/3-earth curvature: true if the ground plus the height of what stands on it (trees,

@@ -391,6 +391,24 @@ fn main() {
                 Err(e) => { eprintln!("{e}"); std::process::exit(1); }
             }
         }
+        // storm tl <stoc> <month> <lat> <lon> <zs> <zr> <f Hz> [sea state]: profile and STORM's
+        // transmission loss every km (lot P4.6, comparison with a reference solution).
+        Some("tl") if args.len() >= 9 => {
+            let (m, la, lo): (u32, f64, f64) = (arg(&args, 3, 2), arg(&args, 4, 57.3), arg(&args, 5, 20.1));
+            let (zs, zr, f, ss): (f64, f64, f64, f64) = (arg(&args, 6, 50.0), arg(&args, 7, 50.0), arg(&args, 8, 1000.0), arg(&args, 9, 0.0));
+            // "-" instead of a climatology: a profile "z:c z:c …" on standard input (test cases).
+            let p: Vec<(f64, f64)> = if args[2] == "-" {
+                let mut s = String::new();
+                std::io::Read::read_to_string(&mut std::io::stdin(), &mut s).ok();
+                s.split_whitespace().filter_map(|t| { let (z, c) = t.split_once(':')?; Some((z.parse().ok()?, c.parse().ok()?)) }).collect()
+            } else {
+                let o = storm_geo::ocean::Ocean::open(&args[2]).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(1) });
+                o.profile(storm_geo::ocean::Field::SoundSpeed, m, la, lo)
+            };
+            println!("profile {}", p.iter().map(|(z, c)| format!("{z:.1}:{c:.2}")).collect::<Vec<_>>().join(" "));
+            let t = storm_core::acoustic::transmission_loss(&p, zs, zr, f, ss);
+            println!("tl {}", (1..=40).map(|k| format!("{:.1}", storm_core::acoustic::tl_at(&t, k as f64 * 1000.0))).collect::<Vec<_>>().join(" "));
+        }
         Some("ocean") if args.len() >= 6 => {
             let o = storm_geo::ocean::Ocean::open(&args[2]).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(1) });
             let (m, la, lo): (u32, f64, f64) = (arg(&args, 3, 1), arg(&args, 4, 57.3), arg(&args, 5, 20.1));

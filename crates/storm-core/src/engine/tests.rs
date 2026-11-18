@@ -437,11 +437,16 @@ impl crate::acoustic::OceanEnv for Profile {
     fn profile(&self, _lat: f64, _lon: f64, _m: u32) -> Vec<(f64, f64)> { self.0.clone() }
 }
 
-fn sonar_world(profile: Vec<(f64, f64)>, sub_depth: f64, km: f64) -> Option<Track> {
+fn sonar_world(profile: Vec<(f64, f64)>, sub_depth: f64, km: f64, array_depth: f64, sub_noise: [f64; 4]) -> Option<Track> {
     let mut e = Engine::new(8);
     e.set_ocean(std::sync::Arc::new(Profile(profile)));
     let mut m = test_sensor(SensorKind::SonarPassive, SURFACE | SUBSURFACE, 40_000.0, 1.0);
-    m.sonar = Some(SonarPhys { di: 18.0, rd_passive: 6.0, rd_active: 12.0, sl_active: 0.0, bands: 0b0110, active_band: 2, depth: 0.0, self_noise: 55.0, hull: true });
+    // Hull sonar, or a towed array at `array_depth` (VLF and LF).
+    m.sonar = Some(if array_depth > 0.0 {
+        SonarPhys { di: 20.0, rd_passive: 0.0, rd_active: 10.0, sl_active: 0.0, bands: 0b0011, active_band: 1, depth: array_depth, self_noise: 45.0, hull: false }
+    } else {
+        SonarPhys { di: 18.0, rd_passive: 6.0, rd_active: 12.0, sl_active: 0.0, bands: 0b0110, active_band: 2, depth: 0.0, self_noise: 55.0, hull: true }
+    });
     let sonar = e.add_sensor_model(m);
     let kilo = crate::naval::test_kilo();
     let km_ = e.add_sea_model(kilo);
@@ -452,7 +457,7 @@ fn sonar_world(profile: Vec<(f64, f64)>, sub_depth: f64, km: f64) -> Option<Trac
     e.fit_sensors(UnitId(1), vec![Fit { model: sonar, on: true }]).unwrap();
     let a = |x: f64| [x, x + 1.0, x + 2.0, x + 1.0];
     let ship = e.add_signature(Signature { noise: [a(135.0), a(106.0), a(98.0), a(89.0)], ..Default::default() });
-    let sub = e.add_signature(Signature { noise: [a(95.0), a(66.0), a(58.0), a(49.0)], ..Default::default() });
+    let sub = e.add_signature(Signature { noise: sub_noise.map(a), ..Default::default() });
     e.set_signature(UnitId(1), ship).unwrap();
     e.set_signature(UnitId(2), sub).unwrap();
     e.run_until(Tick(100 * 120));
@@ -461,11 +466,20 @@ fn sonar_world(profile: Vec<(f64, f64)>, sub_depth: f64, km: f64) -> Option<Trac
 
 #[test]
 fn a_quiet_submarine_hides_below_the_summer_layer() {
-    // Corvette hull sonar at 5 kn against a Kilo on battery at 60 m, over two minutes.
+    // A corvette at 5 kn, calm sea, two minutes; submarine at 60 m.
     let winter = vec![(0.0, 1430.0), (50.0, 1430.5), (70.0, 1440.0), (100.0, 1448.0), (150.0, 1452.0)];
     let summer = vec![(0.0, 1485.0), (20.0, 1484.0), (40.0, 1440.0), (60.0, 1437.0), (90.0, 1450.0), (150.0, 1455.0)];
-    let hits = |p: &Vec<(f64, f64)>, km: f64| sonar_world(p.clone(), 60.0, km).map(|t| t.hits).unwrap_or(0);
-    assert!(hits(&winter, 1.0) > 60 && hits(&summer, 1.0) > 20);
-    assert!(hits(&winter, 4.0) > 20 && hits(&summer, 4.0) < 10, "{} {}", hits(&winter, 4.0), hits(&summer, 4.0));
-    assert!(hits(&winter, 16.0) + hits(&summer, 16.0) < 5);
+    let (kilo, akula) = ([95.0, 66.0, 58.0, 49.0], [115.0, 86.0, 78.0, 69.0]);
+    let hits = |p: &Vec<(f64, f64)>, km: f64, array: f64, n: [f64; 4]| sonar_world(p.clone(), 60.0, km, array, n).map(|t| t.hits).unwrap_or(0);
+    // Hull sonar: a Kilo on battery is all but silent; a noisier boat is heard, less far below
+    // the summer layer.
+    assert!(hits(&winter, 2.0, 0.0, kilo) + hits(&summer, 2.0, 0.0, kilo) <= 2);
+    assert!(hits(&winter, 1.0, 0.0, akula) > 60 && hits(&summer, 1.0, 0.0, akula) > 20);
+    assert!(hits(&winter, 4.0, 0.0, akula) > 20 && hits(&summer, 4.0, 0.0, akula) < 10, "{} {}", hits(&winter, 4.0, 0.0, akula), hits(&summer, 4.0, 0.0, akula));
+    assert!(hits(&winter, 30.0, 0.0, akula) + hits(&summer, 30.0, 0.0, akula) < 5);
+    // Towed array at 15 m (VLF and LF): the Kilo within a few kilometres, not at 30.
+    assert!(hits(&winter, 2.0, 15.0, kilo) > 60 && hits(&summer, 2.0, 15.0, kilo) > 60);
+    assert!(hits(&winter, 30.0, 15.0, kilo) + hits(&summer, 30.0, 15.0, kilo) < 8);
 }
+
+
