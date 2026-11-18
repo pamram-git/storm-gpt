@@ -1,0 +1,42 @@
+# Published endurances of ships and submarines (lot P3.3), checked by `storm endurance`.
+# distance in nautical miles at speed in knots; depth in metres (negative submerged).
+
+[[ship]]
+key = "db3k:ship:2307"
+name = "Steregushchiy (Pr. 20380)"
+speed = 14
+depth = 0
+distance = 3800
+source = "Wikipedia / Jane's: 3 800 nmi at 14 kn"
+
+[[ship]]
+key = "db3k:ship:439"
+name = "Visby"
+speed = 15
+depth = 0
+distance = 2500
+source = "Kockums / Saab: 2 500 nmi at 15 kn"
+
+[[ship]]
+key = "db3k:submarine:508"
+name = "Kilo (Pr. 636.3), snorkelling"
+speed = 7
+depth = -10
+distance = 7500
+source = "Rubin / reference works: 6 000 – 7 500 nmi at 7 kn snorkelling"
+
+[[ship]]
+key = "db3k:submarine:508"
+name = "Kilo (Pr. 636.3), submerged on battery"
+speed = 3
+depth = -100
+distance = 400
+source = "Rubin / reference works: 400 nmi at 3 kn submerged"
+
+[[ship]]
+key = "db3k:submarine:508"
+name = "Kilo (Pr. 636.3), full run on battery"
+speed = 20
+depth = -100
+distance = 12.7
+source = "Reference works: 12.7 nmi at 21 kn (20 kn in the base)"

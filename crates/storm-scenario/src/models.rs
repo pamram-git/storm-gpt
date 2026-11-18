@@ -4,6 +4,7 @@
 //! `AirModel` fitted here on its DB3K performance tables, stored with the scenario.
 
 use storm_core::flight::{AirModel, BandInput, Wing};
+use storm_core::naval::{Plant, PlantBand, SeaModel, Store};
 use storm_data::{Domain, EngineKind, FuelKind, Platform, Throttle};
 
 /// Correction of the DB3K fuel flows of jet aircraft (decision of P, 18/11/2026): the tables give
@@ -72,6 +73,69 @@ pub fn ferry_range(m: &AirModel, alt: f64, reserve: f64) -> (f64, f64) {
 pub fn best_range(m: &AirModel, reserve: f64) -> (f64, f64, f64) {
     m.bands.iter().map(|b| { let h = b.mid.max(300.0); let (d, t) = ferry_range(m, h, reserve); (h, d, t) })
         .max_by(|a, b| a.1.total_cmp(&b.1)).unwrap_or((0.0, 0.0, 0.0))
+}
+
+/// Ship or submarine model from the base record: one plant per DB3K engine set (electric →
+/// battery, air-independent → AIP, nuclear → unlimited, the rest → fuel), rows grouped by depth band.
+pub fn sea_model(p: &Platform) -> Option<SeaModel> {
+    if !matches!(p.domain, Domain::Surface | Domain::Subsurface) { return None; }
+    let engines = &p.propulsion.as_ref()?.value;
+    let tanks: &[storm_data::Tank] = p.fuel.as_ref().map(|t| t.value.as_slice()).unwrap_or(&[]);
+    let mut plants = Vec::new();
+    for e in engines {
+        let store = match e.kind {
+            EngineKind::Electric => Store::Battery,
+            EngineKind::AirIndependent => Store::Aip,
+            EngineKind::Nuclear => Store::Unlimited,
+            _ => Store::Fuel,
+        };
+        let mut bands: Vec<PlantBand> = Vec::new();
+        for r in &e.performance {
+            if r.speed <= 0.0 { continue; }
+            if !bands.last().is_some_and(|b| b.lo == r.alt_min && b.hi == r.alt_max) {
+                bands.push(PlantBand { lo: r.alt_min, hi: r.alt_max, rows: vec![] });
+            }
+            bands.last_mut().expect("just pushed").rows.push((r.speed, r.consumption));
+        }
+        for b in &mut bands {
+            b.rows.sort_by(|x, y| x.0.total_cmp(&y.0).then(x.1.total_cmp(&y.1)));
+            b.rows.dedup_by(|x, y| x.0 <= y.0);
+        }
+        if !bands.is_empty() { plants.push(Plant { store, bands }); }
+    }
+    if plants.is_empty() { return None; }
+    // Ships' fuel: every mass fuel except the aviation fuel kept for embarked aircraft.
+    let fuel_max: f64 = tanks.iter().filter(|t| t.kind.is_mass() && t.kind != FuelKind::Aviation).map(|t| t.capacity).sum();
+    let battery_max: f64 = tanks.iter().filter(|t| matches!(t.kind, FuelKind::Battery | FuelKind::LithiumIon)).map(|t| t.capacity).sum();
+    let aip_max: f64 = tanks.iter().filter(|t| t.kind == FuelKind::AirIndependent).map(|t| t.capacity).sum();
+    let submarine = p.domain == Domain::Subsurface;
+    let lows = |st: Option<Store>| plants.iter().filter(|pl| st.is_none_or(|s| pl.store == s)).flat_map(|pl| pl.bands.iter().map(|b| b.lo)).fold(0.0, f64::min);
+    Some(SeaModel {
+        submarine,
+        length: p.length.as_ref().map(|t| t.value).unwrap_or(50.0),
+        fuel_max, battery_max, aip_max,
+        max_depth: if submarine { lows(None).min(-50.0) } else { 0.0 },
+        snorkel: if submarine { lows(Some(Store::Fuel)) } else { 0.0 },
+        lithium: tanks.iter().any(|t| t.kind == FuelKind::LithiumIon),
+        plants,
+    })
+}
+
+/// Distance (m) run at a steady `speed` and depth until the store that plant draws from is empty
+/// (no reserve); `None` if no plant can hold that speed there.
+pub fn endurance(m: &SeaModel, speed: f64, depth: f64) -> Option<f64> {
+    use storm_core::naval::{step, SeaControl, SeaState};
+    let mut s = SeaState { v: speed, h: depth, hdg: 0.0, fuel: m.fuel_max, battery: m.battery_max, aip: m.aip_max, vs: 0.0 };
+    let store = m.plant(&s)?.store;
+    if m.plant(&s)?.v_max(depth) < speed - 0.01 { return None; }
+    let left = |s: &SeaState| match store { Store::Fuel => s.fuel, Store::Battery => s.battery, Store::Aip => s.aip, Store::Unlimited => 0.0 };
+    let (mut d, mut t) = (0.0, 0.0);
+    while left(&s) > 0.0 && t < 120.0 * 86400.0 {
+        s = step(m, &s, &SeaControl { speed, depth, hdg: 0.0 }, 0.0, 10.0);
+        d += s.v * 10.0;
+        t += 10.0;
+    }
+    Some(d)
 }
 
 #[cfg(test)]

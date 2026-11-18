@@ -36,6 +36,7 @@ pub fn build(base: &Base, n: usize, seed: u64) -> Result<Engine, String> {
     let r = |i: usize, k: u64| uniform(seed, Stream::Setup, i as u64, k, 0);
     // One flight model per aircraft type in play, registered on first use (deterministic order).
     let mut air: std::collections::BTreeMap<u32, Option<(u32, f64)>> = std::collections::BTreeMap::new();
+    let mut sea_models: std::collections::BTreeMap<u32, Option<(u32, f64)>> = std::collections::BTreeMap::new();
     for i in 0..n {
         let red = i % 2 == 1;
         let x = r(i, 1);
@@ -55,10 +56,24 @@ pub fn build(base: &Base, n: usize, seed: u64) -> Result<Engine, String> {
                 (e.add_air_model(m), fuel)
             }))
         } else { None };
-        let (motion, spd, fuel, speed) = match model {
+        let sea = if matches!(d, Domain::Surface | Domain::Subsurface) {
+            *sea_models.entry(platform).or_insert_with(|| models::sea_model(&base.platforms[platform as usize]).map(|m| {
+                let fuel = m.fuel_max;
+                (e.add_sea_model(m), fuel)
+            }))
+        } else { None };
+        let (motion, spd, fuel, speed) = match (model, sea) {
             // Aircraft fly at the cruise speed of their tables, on full internal fuel.
-            Some((k, fuel)) => { let v = e.air_model(k).map(|m| m.v_cruise(alt)).unwrap_or(vmax); (Motion::Air(k), v, fuel, v) }
-            None => (Motion::Kinematic, 0.0, 0.0, vmax),
+            (Some((k, fuel)), _) => { let v = e.air_model(k).map(|m| m.v_cruise(alt)).unwrap_or(vmax); (Motion::Air(k), v, fuel, v) }
+            // Ships and submarines sail at the second (cruise) row of the plant they use at that depth.
+            (None, Some((k, fuel))) => {
+                let v = e.sea_model(k).and_then(|m| {
+                    let st = storm_core::naval::SeaState { v: 0.0, h: alt, hdg: 0.0, fuel: m.fuel_max, battery: m.battery_max, aip: m.aip_max, vs: 0.0 };
+                    m.plant(&st).map(|p| { let r = &p.band(alt).rows; r[1.min(r.len() - 1)].0 })
+                }).unwrap_or(vmax);
+                (Motion::Sea(k), 0.0, fuel, v)
+            }
+            _ => (Motion::Kinematic, 0.0, 0.0, vmax),
         };
         e.spawn(UnitSpec { id, side: red as u8, platform, lat, lon, alt, hdg: 0.0, max_speed: vmax, motion, spd, fuel })?;
         let ((ta0, ta1), (to0, to1)) = area(!red);

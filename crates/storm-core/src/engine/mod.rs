@@ -43,6 +43,8 @@ pub enum Motion {
     Kinematic,
     /// Point-mass flight model (P3.2): index of the model in the engine's air models.
     Air(u32),
+    /// Ship or submarine model (P3.3): index in the engine's sea models.
+    Sea(u32),
 }
 
 /// Full state of one unit (kinematics, motion model, fuel; sensors, weapons, damage come in P4 to P5).
@@ -68,8 +70,11 @@ pub struct Unit {
     /// Commanded speed (m/s) and altitude (m) when no route sets them (flight model).
     pub cmd_spd: f64,
     pub cmd_alt: f64,
-    /// Vertical speed (m/s) of the last step (flight model).
+    /// Vertical speed (m/s) of the last step (flight and submarine models).
     pub vs: f64,
+    /// Battery and air-independent stores of submarines (DB3K energy units).
+    pub battery: f64,
+    pub aip: f64,
 }
 
 /// A unit to create.
@@ -145,6 +150,14 @@ pub struct Stats { pub orders_applied: u64, pub orders_rejected: u64, pub arriva
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct AirModels(pub Vec<crate::flight::AirModel>);
 
+/// Ship and submarine models in play, indexed by `Motion::Sea`.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct SeaModels(pub Vec<crate::naval::SeaModel>);
+
+/// Sea state (Douglas scale 0–9), uniform until P3.8 derives it from the wind.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Sea { pub state: f64 }
+
 /// Wind (east, north, m/s), uniform until the weather of P3.6.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Wind { pub east: f64, pub north: f64 }
@@ -174,6 +187,8 @@ impl Engine {
         world.insert_resource(Orders::default());
         world.insert_resource(Stats::default());
         world.insert_resource(AirModels::default());
+        world.insert_resource(SeaModels::default());
+        world.insert_resource(Sea::default());
         world.insert_resource(Wind::default());
         Engine { world, schedules: Rate::ALL.iter().map(|&r| (r, schedule(r))).collect(), index: BTreeMap::new() }
     }
@@ -188,9 +203,14 @@ impl Engine {
         if let Motion::Air(i) = s.motion && i as usize >= self.world.resource::<AirModels>().0.len() {
             return Err(format!("unit {}: unknown flight model {i}", s.id.0));
         }
+        let (mut battery, mut aip) = (0.0, 0.0);
+        if let Motion::Sea(i) = s.motion {
+            let Some(m) = self.world.resource::<SeaModels>().0.get(i as usize) else { return Err(format!("unit {}: unknown sea model {i}", s.id.0)) };
+            (battery, aip) = (m.battery_max, m.aip_max);
+        }
         let u = Unit { id: s.id, side: s.side, platform: s.platform, lat: s.lat, lon: s.lon, alt: s.alt, hdg: s.hdg,
                        spd: s.spd, max_speed: s.max_speed, alive: true, task: Task::Idle, motion: s.motion,
-                       fuel: s.fuel.max(0.0), cmd_spd: s.spd, cmd_alt: s.alt, vs: 0.0 };
+                       fuel: s.fuel.max(0.0), cmd_spd: s.spd, cmd_alt: s.alt, vs: 0.0, battery, aip };
         self.insert(u);
         Ok(())
     }
@@ -204,6 +224,15 @@ impl Engine {
         (v.0.len() - 1) as u32
     }
     pub fn air_model(&self, i: u32) -> Option<&crate::flight::AirModel> { self.world.resource::<AirModels>().0.get(i as usize) }
+    /// Register a ship or submarine model; returns its index for `Motion::Sea`.
+    pub fn add_sea_model(&mut self, m: crate::naval::SeaModel) -> u32 {
+        let mut v = self.world.resource_mut::<SeaModels>();
+        v.0.push(m);
+        (v.0.len() - 1) as u32
+    }
+    pub fn sea_model(&self, i: u32) -> Option<&crate::naval::SeaModel> { self.world.resource::<SeaModels>().0.get(i as usize) }
+    pub fn set_sea(&mut self, s: Sea) { *self.world.resource_mut::<Sea>() = s; }
+    pub fn sea(&self) -> Sea { *self.world.resource::<Sea>() }
     pub fn set_wind(&mut self, w: Wind) { *self.world.resource_mut::<Wind>() = w; }
     pub fn wind(&self) -> Wind { *self.world.resource::<Wind>() }
 
@@ -272,9 +301,9 @@ impl Engine {
             f.add(u.id.0 as u64);
             f.add(u.side as u64);
             f.add(u.platform as u64);
-            for x in [u.lat, u.lon, u.alt, u.hdg, u.spd, u.max_speed, u.fuel, u.cmd_spd, u.cmd_alt, u.vs] { f.add(x.to_bits()); }
+            for x in [u.lat, u.lon, u.alt, u.hdg, u.spd, u.max_speed, u.fuel, u.cmd_spd, u.cmd_alt, u.vs, u.battery, u.aip] { f.add(x.to_bits()); }
             f.add(u.alive as u64);
-            match u.motion { Motion::Kinematic => f.add(0), Motion::Air(i) => { f.add(1); f.add(i as u64); } }
+            match u.motion { Motion::Kinematic => f.add(0), Motion::Air(i) => { f.add(1); f.add(i as u64); } Motion::Sea(i) => { f.add(2); f.add(i as u64); } }
             match u.task {
                 Task::Idle => f.add(0),
                 Task::Goto { lat, lon, speed } => { f.add(1); f.add(lat.to_bits()); f.add(lon.to_bits()); f.add(speed.to_bits()); }
@@ -284,15 +313,17 @@ impl Engine {
         let w = self.wind();
         f.add(w.east.to_bits());
         f.add(w.north.to_bits());
+        f.add(self.sea().state.to_bits());
         f.value()
     }
 }
 
 /// Apply one order to a unit (the platform limits are enforced by the motion system).
 /// Aircraft never stop and change altitude through the flight model: `Stop` makes them hold
-/// their heading at loiter speed, `SetAltitude` sets the commanded altitude.
+/// their heading at loiter speed, `SetAltitude` sets the commanded altitude (depth for submarines).
+/// Ships and submarines slow down and stop through their model.
 fn apply(u: &mut Unit, c: Command) {
-    let air = matches!(u.motion, Motion::Air(_));
+    let air = matches!(u.motion, Motion::Air(_) | Motion::Sea(_));
     match c {
         Command::Goto { lat, lon, speed, .. } => { u.task = Task::Goto { lat, lon, speed: speed.max(0.0) }; u.cmd_spd = speed.max(0.0); }
         Command::SetSpeed { speed, .. } => {

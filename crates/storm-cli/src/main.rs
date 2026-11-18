@@ -8,6 +8,7 @@
 //!                                                    low level and at the best band, against data/validation-ranges.toml
 //!   storm calibrate <base.bin> <validation-ranges.toml>  fuel flow factors fitted on the calibration
 //!                                                    aircraft, and the check of every reference (markdown)
+//!   storm endurance <base.bin> <validation-ships.toml>  ship and submarine endurance against published figures
 //!   storm version
 
 use storm_scenario as scenario;
@@ -88,6 +89,27 @@ fn calibrate(args: &[String]) -> Result<(), String> {
     println!("| Avion | Rôle | Brut haut (km) | STORM haut (km) | Publié (km) | Écart | STORM bas (km) | Publié bas (km) | Écart bas | Source |");
     println!("|---|---|---|---|---|---|---|---|---|---|");
     for r in rows { println!("{r}"); }
+    Ok(())
+}
+
+#[derive(serde::Deserialize)]
+struct ShipRefs { ship: Vec<ShipRef> }
+#[derive(serde::Deserialize)]
+struct ShipRef { key: String, name: String, speed: f64, depth: f64, distance: f64, source: String }
+
+fn endurance(args: &[String]) -> Result<(), String> {
+    let base = load_base(&args[2]);
+    let refs: ShipRefs = toml::from_str(&std::fs::read_to_string(&args[3]).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+    println!("| Navire | Vitesse (nd) | Immersion (m) | STORM (nq) | Publié (nq) | Écart | Source |\n|---|---|---|---|---|---|---|");
+    for r in &refs.ship {
+        let p = base.platform(&r.key).ok_or(format!("{}: {} not in the base", r.name, r.key))?;
+        let m = scenario::models::sea_model(p).ok_or(format!("{}: no sea model", r.name))?;
+        let kt = 1852.0 / 3600.0;
+        match scenario::models::endurance(&m, r.speed * kt, r.depth) {
+            Some(d) => println!("| {} | {} | {} | {:.1} | {} | {:+.0} % | {} |", r.name, r.speed, r.depth, d / 1852.0, r.distance, 100.0 * (d / 1852.0 / r.distance - 1.0), r.source),
+            None => println!("| {} | {} | {} | vitesse hors table | {} | — | {} |", r.name, r.speed, r.depth, r.distance, r.source),
+        }
+    }
     Ok(())
 }
 
@@ -257,6 +279,7 @@ fn main() {
         Some("terrain") if args.len() >= 4 => if let Err(e) = terrain(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("range") if args.len() >= 4 => if let Err(e) = range(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("calibrate") if args.len() >= 4 => if let Err(e) = calibrate(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("endurance") if args.len() >= 4 => if let Err(e) = endurance(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("version") | None => println!("{}", storm_core::version_string()),
         Some(other) => { eprintln!("unknown command: {other}"); std::process::exit(2); }
     }

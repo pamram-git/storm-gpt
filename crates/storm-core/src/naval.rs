@@ -1,0 +1,260 @@
+//! Ship and submarine motion (lot P3.3, study E5 §2).
+//!
+//! From the DB3K tables (speed and consumption per throttle, per depth band for submarines):
+//! - speed follows the order with a first-order lag whose time constant grows with the ship's
+//!   size; the top speed of the plant in use is reduced by the sea state for small hulls;
+//! - turns are limited by a minimum turning radius proportional to the length (tactical
+//!   diameter about five lengths), and need headway;
+//! - fuel or energy flow is interpolated on speed in the table of the plant in use, with a
+//!   hotel load when stopped;
+//! - submarines choose their plant by depth: diesel at periscope/snorkel depth (recharging the
+//!   battery), air-independent plant or battery deeper; nuclear plants work at any depth and
+//!   use no store. Depth changes at a limited rate that needs headway.
+//!
+//! Every function is pure: the new state depends only on the previous one (ADR-03).
+
+use crate::math::{self, TAU};
+use serde::{Deserialize, Serialize};
+
+/// What a propulsion plant draws from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Store { Fuel, Battery, Aip, Unlimited }
+
+/// One depth band of a plant: limits (m, negative below the surface) and (speed m/s, flow /s)
+/// rows sorted by speed.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct PlantBand { pub lo: f64, pub hi: f64, pub rows: Vec<(f64, f64)> }
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Plant { pub store: Store, pub bands: Vec<PlantBand> }
+
+impl Plant {
+    /// Band containing depth `h`, or the nearest one.
+    pub fn band(&self, h: f64) -> &PlantBand {
+        let dist = |b: &PlantBand| if h < b.lo { b.lo - h } else if h > b.hi { h - b.hi } else { 0.0 };
+        self.bands.iter().min_by(|a, b| dist(a).total_cmp(&dist(b))).expect("a plant has bands")
+    }
+    /// True when depth `h` lies inside one of the plant's bands (with 1 m of slack).
+    pub fn works_at(&self, h: f64) -> bool { self.bands.iter().any(|b| h >= b.lo - 1.0 && h <= b.hi + 1.0) }
+    pub fn v_max(&self, h: f64) -> f64 { self.band(h).rows.last().map(|r| r.0).unwrap_or(0.0) }
+    /// Flow at speed `v` (store units per second): interpolated on speed; at rest, 20 % of the
+    /// first row (hotel load).
+    pub fn flow(&self, h: f64, v: f64) -> f64 {
+        let r = &self.band(h).rows;
+        if r.is_empty() { return 0.0; }
+        if v <= r[0].0 { return r[0].1 * (0.2 + 0.8 * (v / r[0].0).max(0.0)); }
+        for i in 1..r.len() {
+            if v <= r[i].0 {
+                let k = (v - r[i - 1].0) / (r[i].0 - r[i - 1].0).max(1e-9);
+                return r[i - 1].1 + k * (r[i].1 - r[i - 1].1);
+            }
+        }
+        r[r.len() - 1].1
+    }
+}
+
+/// Motion model of one ship or submarine type.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct SeaModel {
+    pub submarine: bool,
+    /// Length (m): turning radius and sea keeping.
+    pub length: f64,
+    /// Plants: the first that can run wins, in this order of preference by depth.
+    pub plants: Vec<Plant>,
+    /// Stores at full load (kg of fuel; DB3K units for battery and AIP).
+    pub fuel_max: f64,
+    pub battery_max: f64,
+    pub aip_max: f64,
+    /// Deepest operating depth (m, negative) and shallowest depth of the diesel plant.
+    pub max_depth: f64,
+    pub snorkel: f64,
+    /// Lithium-ion battery (milder Peukert effect).
+    pub lithium: bool,
+}
+
+/// Dynamic state of a ship or submarine.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct SeaState {
+    pub v: f64,
+    /// Altitude (m): 0 at the surface, negative submerged.
+    pub h: f64,
+    pub hdg: f64,
+    pub fuel: f64,
+    pub battery: f64,
+    pub aip: f64,
+    pub vs: f64,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct SeaControl { pub speed: f64, pub depth: f64, pub hdg: f64 }
+
+/// Battery recharge time on the diesel plant (s): a full charge in about six hours of snorkelling.
+pub const RECHARGE_S: f64 = 6.0 * 3600.0;
+/// Peukert exponent of lead-acid batteries: drawing faster than the slowest table row costs
+/// (flow / slowest flow)^(k−1) more charge. 1.2 gives the published 12.7 nm at 21 kn of a Kilo
+/// whose battery lasts 400 nm at 3 kn. Lithium-ion batteries (`Store::Battery` with
+/// `SeaModel::lithium`) use 1.05.
+pub const PEUKERT: f64 = 1.2;
+pub const PEUKERT_LI: f64 = 1.05;
+/// Rate of depth change at full headway (m/s).
+pub const DEPTH_RATE: f64 = 1.0;
+
+/// Share of the top speed a hull of `length` keeps in sea state `ss` (Douglas 0–9): none lost up to
+/// 3 + length/50, then 15 % per step, never below 30 %.
+pub fn sea_speed_factor(ss: f64, length: f64) -> f64 {
+    let limit = 3.0 + length / 50.0;
+    (1.0 - 0.15 * (ss - limit).max(0.0)).max(0.3)
+}
+
+impl SeaModel {
+    /// Plant in use at depth `h` with the stores of `s`: nuclear or surface plant within its bands,
+    /// then air-independent, then battery.
+    pub fn plant(&self, s: &SeaState) -> Option<&Plant> {
+        let has = |p: &Plant| match p.store {
+            Store::Fuel => s.fuel > 0.0, Store::Battery => s.battery > 0.0, Store::Aip => s.aip > 0.0, Store::Unlimited => true,
+        };
+        let order = [Store::Unlimited, Store::Fuel, Store::Aip, Store::Battery];
+        order.iter().find_map(|st| self.plants.iter().find(|p| p.store == *st && has(p) && (!self.submarine || p.works_at(s.h))))
+            // A surface ship's band does not depend on depth: any plant with something left.
+            .or_else(|| if self.submarine { None } else { order.iter().find_map(|st| self.plants.iter().find(|p| p.store == *st && has(p))) })
+    }
+
+    /// Time constant (s) of speed changes: 30 s for a 50 m hull, growing with length, 30 s to 5 min.
+    pub fn tau(&self) -> f64 { (30.0 * self.length / 50.0).clamp(30.0, 300.0) }
+    /// Minimum turning radius (m): half a tactical diameter of five lengths.
+    pub fn turn_radius(&self) -> f64 { (2.5 * self.length).max(10.0) }
+}
+
+/// One step of `dt` seconds; `ss` is the sea state (Douglas). A pure function of the previous state.
+pub fn step(m: &SeaModel, s: &SeaState, c: &SeaControl, ss: f64, dt: f64) -> SeaState {
+    let plant = m.plant(s);
+    // Surface (and periscope depth) speed is limited by the sea; deep submarines are not.
+    let sea = if s.h > -20.0 { sea_speed_factor(ss, m.length) } else { 1.0 };
+    let vmax = plant.map(|p| p.v_max(s.h)).unwrap_or(0.0) * sea;
+    let target = c.speed.clamp(0.0, vmax);
+    let v = (s.v + (target - s.v) * (dt / m.tau()).min(1.0)).max(0.0);
+    // Turn: proportional to the heading error, within V / R_min.
+    let w_max = v / m.turn_radius();
+    let err = crate::flight::angle_diff(s.hdg, c.hdg);
+    let turn = (0.3 * err).clamp(-w_max, w_max);
+    // Depth: submarines only, with headway (half rate at 1 m/s, full from 2 m/s).
+    let mut vs = 0.0;
+    if m.submarine {
+        let want = c.depth.clamp(m.max_depth, 0.0);
+        let rate = DEPTH_RATE * (v / 2.0).clamp(0.25, 1.0);
+        vs = (0.02 * (want - s.h)).clamp(-rate, rate);
+    }
+    let h = (s.h + vs * dt).clamp(m.max_depth.min(0.0), 0.0);
+    let mut n = SeaState { v, h, hdg: math::fmod(s.hdg + turn * dt + TAU, TAU), vs, ..*s };
+    if let Some(p) = plant {
+        let used = p.flow(s.h, v) * dt;
+        match p.store {
+            Store::Fuel => {
+                n.fuel = (s.fuel - used).max(0.0);
+                // Diesel-electric submarine snorkelling: the diesels recharge the battery.
+                if m.submarine && m.battery_max > 0.0 { n.battery = (s.battery + m.battery_max * dt / RECHARGE_S).min(m.battery_max); }
+            }
+            Store::Battery => {
+                let slowest = p.bands.iter().filter_map(|b| b.rows.first().map(|r| r.1)).fold(f64::INFINITY, f64::min);
+                let k = if m.lithium { PEUKERT_LI } else { PEUKERT };
+                let rate = p.flow(s.h, v);
+                let extra = if slowest > 0.0 && rate > slowest { math::pow(rate / slowest, k - 1.0) } else { 1.0 };
+                n.battery = (s.battery - used * extra).max(0.0);
+            }
+            Store::Aip => n.aip = (s.aip - used).max(0.0),
+            Store::Unlimited => {}
+        }
+    }
+    n
+}
+
+#[cfg(test)]
+pub(crate) fn test_kilo() -> SeaModel {
+    const KT: f64 = 1852.0 / 3600.0;
+    let rows = |v: &[(f64, f64)]| v.iter().map(|&(s, f)| (s * KT, f / 60.0)).collect::<Vec<_>>();
+    SeaModel {
+        submarine: true, length: 73.0,
+        plants: vec![
+            Plant { store: Store::Fuel, bands: vec![PlantBand { lo: -20.0, hi: 0.0, rows: rows(&[(5.0, 3.0), (7.0, 3.3), (11.0, 6.4)]) }] },
+            Plant { store: Store::Battery, bands: vec![
+                PlantBand { lo: -240.0, hi: -20.0, rows: rows(&[(3.0, 1.0), (5.0, 4.0), (12.0, 25.0), (20.0, 85.0)]) },
+                PlantBand { lo: -20.0, hi: 0.0, rows: rows(&[(3.0, 1.0), (5.0, 4.0), (11.0, 25.0)]) }] },
+        ],
+        fuel_max: 200_000.0, battery_max: 8000.0, aip_max: 0.0, max_depth: -240.0, snorkel: -20.0, lithium: false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const KT: f64 = 1852.0 / 3600.0;
+
+    fn frigate() -> SeaModel {
+        SeaModel { submarine: false, length: 130.0, fuel_max: 500_000.0, battery_max: 0.0, aip_max: 0.0, max_depth: 0.0, snorkel: 0.0, lithium: false,
+            plants: vec![Plant { store: Store::Fuel, bands: vec![PlantBand { lo: 0.0, hi: 0.0,
+                rows: vec![(5.0 * KT, 1.0 / 60.0), (18.0 * KT, 2.0 / 60.0), (28.0 * KT, 4.0 / 60.0), (30.0 * KT, 6.0 / 60.0)] }] }] }
+    }
+
+    fn run(m: &SeaModel, s: SeaState, c: SeaControl, ss: f64, secs: f64) -> SeaState {
+        let mut s = s;
+        for _ in 0..(secs * 10.0) as usize { s = step(m, &s, &c, ss, 0.1); }
+        s
+    }
+
+    fn rest(m: &SeaModel) -> SeaState { SeaState { v: 0.0, h: 0.0, hdg: 0.0, fuel: m.fuel_max, battery: m.battery_max, aip: m.aip_max, vs: 0.0 } }
+
+    #[test]
+    fn ship_accelerates_turns_and_burns_fuel() {
+        let m = frigate();
+        let s = run(&m, rest(&m), SeaControl { speed: 18.0 * KT, depth: 0.0, hdg: 0.0 }, 0.0, 60.0);
+        assert!(s.v > 5.0 * KT && s.v < 18.0 * KT, "lag: {} kt", s.v / KT);
+        let s = run(&m, s, SeaControl { speed: 18.0 * KT, depth: 0.0, hdg: 0.0 }, 0.0, 600.0);
+        assert!((s.v - 18.0 * KT).abs() < 0.05);
+        // 2 kg/min at 18 kt.
+        let f0 = s.fuel;
+        let s2 = run(&m, s, SeaControl { speed: 18.0 * KT, depth: 0.0, hdg: 0.0 }, 0.0, 60.0);
+        assert!((f0 - s2.fuel - 2.0).abs() < 0.01);
+        // Turn rate at 18 kt with R = 325 m: about 1.6 °/s.
+        let s3 = step(&m, &s, &SeaControl { speed: 18.0 * KT, depth: 0.0, hdg: 3.0 }, 0.0, 0.1);
+        let rate = (s3.hdg - s.hdg) / 0.1 / math::DEG;
+        assert!(rate > 1.4 && rate < 1.8, "{rate} °/s");
+    }
+
+    #[test]
+    fn sea_state_slows_small_hulls() {
+        assert_eq!(sea_speed_factor(4.0, 130.0), 1.0);
+        assert!((sea_speed_factor(6.0, 30.0) - 0.64).abs() < 0.01);
+        let m = SeaModel { length: 30.0, ..frigate() };
+        let s = run(&m, rest(&m), SeaControl { speed: 40.0, depth: 0.0, hdg: 0.0 }, 6.0, 1200.0);
+        assert!((s.v - 0.64 * 30.0 * KT).abs() < 0.2, "{} kt", s.v / KT);
+    }
+
+    #[test]
+    fn submarine_plants_by_depth_and_recharge() {
+        let m = test_kilo();
+        // Deep: on battery.
+        let mut s = SeaState { h: -100.0, battery: 4000.0, ..rest(&m) };
+        s = run(&m, s, SeaControl { speed: 3.0 * KT, depth: -100.0, hdg: 0.0 }, 0.0, 600.0);
+        assert!(s.battery < 4000.0 && s.fuel == m.fuel_max);
+        // 1 unit/min at 3 kt: 8 000 units ≈ 133 h ≈ 400 nm (the published Kilo figure).
+        assert!((m.plants[1].flow(-100.0, 3.0 * KT) * 60.0 - 1.0).abs() < 1e-9);
+        // Rising to snorkel depth: diesels run and recharge the battery.
+        let b0 = s.battery;
+        s = run(&m, s, SeaControl { speed: 7.0 * KT, depth: -10.0, hdg: 0.0 }, 0.0, 1800.0);
+        assert!((s.h + 10.0).abs() < 1.0, "{}", s.h);
+        assert!(s.fuel < m.fuel_max && s.battery > b0 - 50.0);
+        // Never below the test depth, never above the surface.
+        s = run(&m, s, SeaControl { speed: 5.0 * KT, depth: -1000.0, hdg: 0.0 }, 0.0, 3600.0);
+        assert!(s.h >= -240.0 && s.h < -200.0);
+        // Full speed on battery: the Peukert effect shortens the run (≈ 12 nm at 20 kt, not 31).
+        let mut f = SeaState { v: 20.0 * KT, h: -100.0, battery: 8000.0, ..rest(&m) };
+        let mut dist = 0.0;
+        while f.battery > 0.0 { f = step(&m, &f, &SeaControl { speed: 20.0 * KT, depth: -100.0, hdg: 0.0 }, 0.0, 1.0); dist += f.v; }
+        assert!(dist / 1852.0 > 11.0 && dist / 1852.0 < 14.5, "{} nm", dist / 1852.0);
+        // Battery flat at depth: no plant, speed decays to 0.
+        s.battery = 0.0;
+        s = run(&m, s, SeaControl { speed: 5.0 * KT, depth: -200.0, hdg: 0.0 }, 0.0, 900.0);
+        assert!(s.v < 0.1);
+    }
+}

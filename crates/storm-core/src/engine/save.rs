@@ -8,14 +8,15 @@
 //! - Replay = initial image + journal of orders: re-applying each order at its journaled tick
 //!   reproduces the run bit for bit. Key frames every 15 simulated minutes allow seeking.
 
-use super::{AirModels, Clock, Engine, JournalEntry, Orders, Stats, Unit, Wind};
+use super::{AirModels, Clock, Engine, JournalEntry, Orders, Sea, SeaModels, Stats, Unit, Wind};
 use crate::time::Tick;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 const MAGIC: &[u8; 8] = b"STORMSAV";
 /// Save format; bumped on every incompatible change (migrations then become explicit).
-/// Format 2 (lot P3.2): fuel and flight state in units, flight models and wind in the image.
+/// Format 2 (lot P3): fuel, energy and flight state in units; flight and sea models, wind and sea
+/// state in the image.
 pub const SAVE_FORMAT: u32 = 2;
 /// Key frame period: 15 simulated minutes.
 pub const KEYFRAME_TICKS: u64 = 15 * 60 * 100;
@@ -33,6 +34,8 @@ pub struct Snapshot {
     pub stats: Stats,
     pub air_models: AirModels,
     pub wind: Wind,
+    pub sea_models: SeaModels,
+    pub sea: Sea,
 }
 
 #[derive(Debug, PartialEq)]
@@ -76,6 +79,7 @@ impl Engine {
             seed: self.seed(), tick: self.tick(), units: self.units(), next_seq: o.next_seq,
             pending: o.pending.iter().map(|(k, c)| (*k, *c)).collect(), journal: o.journal.clone(), stats: self.stats(),
             air_models: self.world.resource::<AirModels>().clone(), wind: self.wind(),
+            sea_models: self.world.resource::<SeaModels>().clone(), sea: self.sea(),
         }
     }
 
@@ -84,6 +88,8 @@ impl Engine {
         let mut e = Engine::new(s.seed);
         *e.world.resource_mut::<AirModels>() = s.air_models.clone();
         e.set_wind(s.wind);
+        *e.world.resource_mut::<SeaModels>() = s.sea_models.clone();
+        e.set_sea(s.sea);
         for u in &s.units {
             if e.index.contains_key(&u.id) { return Err(format!("save: unit {} appears twice", u.id.0)); }
             e.insert(*u);

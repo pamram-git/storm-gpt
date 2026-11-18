@@ -6,6 +6,7 @@
 pub mod bench;
 pub mod engine;
 pub mod flight;
+pub mod naval;
 pub mod math;
 pub mod rng;
 pub mod time;

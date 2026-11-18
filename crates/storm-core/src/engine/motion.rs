@@ -1,9 +1,10 @@
 //! Platform motion at 10 Hz: great-circle kinematics at the commanded speed (lot P1) and,
 //! for aircraft, the point-mass flight model with fuel and wind (lot P3.2). Ships and ground
-//! units get their own models in P3.3 and P3.4.
+//! units get their own models in P3.3 (`naval`) and P3.4.
 
-use super::{AirModels, Motion, Stats, Task, Unit, Wind};
+use super::{AirModels, Motion, Sea, SeaModels, Stats, Task, Unit, Wind};
 use crate::flight::{self, AirControl, AirModel, AirState};
+use crate::naval::{self, SeaControl, SeaModel, SeaState};
 use crate::math::{self, R_EARTH, TAU, asin, atan2, cos, sin, sq, sqrt};
 use crate::time::TICK_S;
 use bevy_ecs::prelude::*;
@@ -68,10 +69,36 @@ pub fn advance_air(u: &Unit, m: &AirModel, wind: &Wind) -> (Unit, Event) {
     (n, ev)
 }
 
+/// One step of a ship or submarine: route steering, model, position. A route ends stopped.
+pub fn advance_sea(u: &Unit, m: &SeaModel, sea: &Sea) -> (Unit, Event) {
+    let mut n = *u;
+    let mut ev = Event::default();
+    let (mut speed, mut hdg_c, mut target) = (u.cmd_spd, u.hdg, None);
+    if let Task::Goto { lat, lon, speed: s } = u.task {
+        let (d, brg) = distance_bearing(u.lat, u.lon, lat, lon);
+        // Slow down on the last stretch so as to stop near the point (about one time constant out).
+        speed = s.min((d / m.tau()).max(0.5));
+        hdg_c = brg;
+        target = Some((lat, lon, d));
+    }
+    let s = SeaState { v: u.spd, h: u.alt, hdg: u.hdg, fuel: u.fuel, battery: u.battery, aip: u.aip, vs: u.vs };
+    let ns = naval::step(m, &s, &SeaControl { speed: speed.min(u.max_speed.max(0.0)), depth: u.cmd_alt, hdg: hdg_c }, sea.state, DT);
+    let step = ns.v * DT;
+    match target {
+        Some((lat, lon, d)) if d <= step.max(1.0) => {
+            n.lat = lat; n.lon = lon; n.task = Task::Idle; n.cmd_spd = 0.0; ev.arrived = true;
+        }
+        _ => if step > 0.0 { let (la, lo) = destination(u.lat, u.lon, ns.hdg, step); n.lat = la; n.lon = lo; }
+    }
+    n.spd = ns.v; n.alt = ns.h; n.hdg = ns.hdg; n.fuel = ns.fuel; n.battery = ns.battery; n.aip = ns.aip; n.vs = ns.vs;
+    (n, ev)
+}
+
 /// New state of one unit after one 10 Hz step; a pure function of the previous state.
-pub fn advance(u: &Unit, models: &AirModels, wind: &Wind) -> (Unit, Event) {
+pub fn advance(u: &Unit, models: &AirModels, sea_models: &SeaModels, wind: &Wind, sea: &Sea) -> (Unit, Event) {
     if !u.alive { return (*u, Event::default()); }
     if let Motion::Air(i) = u.motion && let Some(m) = models.0.get(i as usize) { return advance_air(u, m, wind); }
+    if let Motion::Sea(i) = u.motion && let Some(m) = sea_models.0.get(i as usize) { return advance_sea(u, m, sea); }
     let (n, arrived) = advance_kinematic(u);
     (n, Event { arrived, crashed: false })
 }
@@ -105,11 +132,12 @@ pub fn advance_kinematic(u: &Unit) -> (Unit, bool) {
 /// 10 Hz system: snapshot in `UnitId` order, compute in parallel, write back.
 /// Each new state depends only on the unit's own previous state, so the result does not
 /// depend on the number of threads.
-pub fn move_units(mut q: Query<(Entity, &mut Unit)>, mut stats: ResMut<Stats>, models: Res<AirModels>, wind: Res<Wind>) {
+pub fn move_units(mut q: Query<(Entity, &mut Unit)>, mut stats: ResMut<Stats>, models: Res<AirModels>, sea_models: Res<SeaModels>,
+                  wind: Res<Wind>, sea: Res<Sea>) {
     let mut before: Vec<(Entity, Unit)> = q.iter().map(|(e, u)| (e, *u)).collect();
     before.sort_unstable_by_key(|(_, u)| u.id);
-    let (models, wind) = (&*models, &*wind);
-    let after: Vec<(Unit, Event)> = before.par_iter().map(|(_, u)| advance(u, models, wind)).collect();
+    let (models, sea_models, wind, sea) = (&*models, &*sea_models, &*wind, &*sea);
+    let after: Vec<(Unit, Event)> = before.par_iter().map(|(_, u)| advance(u, models, sea_models, wind, sea)).collect();
     // Each write targets its own entity: the order of the writes cannot change the result.
     for ((e, _), (n, ev)) in before.iter().zip(after) {
         if ev.arrived { stats.arrivals += 1; }

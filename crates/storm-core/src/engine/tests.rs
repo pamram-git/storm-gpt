@@ -5,15 +5,18 @@ use super::save::{Replay, SaveError, Snapshot, KEYFRAME_TICKS};
 use super::*;
 use crate::math::DEG;
 
-/// `n` units; one in four (ids 1003, 1007…) is an aircraft flying the test flight model.
+/// `n` units; one in four (ids 1003, 1007…) is an aircraft flying the test flight model, one in
+/// four (ids 1002, 1006…) a submarine with the test model.
 fn world(n: u32, seed: u64) -> Engine {
     let mut e = Engine::new(seed);
     let fighter = e.add_air_model(crate::flight::test_fighter());
+    let kilo = e.add_sea_model(crate::naval::test_kilo());
     for i in 0..n {
         let lat = (54.0 + (i % 40) as f64 * 0.05) * DEG;
         let lon = (14.0 + (i / 40) as f64 * 0.07) * DEG;
         let air = i % 4 == 3;
         let (motion, alt, spd, fuel, max_speed) = if air { (Motion::Air(fighter), 3000.0 + i as f64, 240.0, 1500.0 + i as f64, 340.0) }
+                                                  else if i % 4 == 2 { (Motion::Sea(kilo), -50.0 - i as f64 % 30.0, 0.0, 100_000.0, 12.0) }
                                                   else { (Motion::Kinematic, 0.0, 0.0, 0.0, 5.0 + (i % 50) as f64) };
         e.spawn(UnitSpec { id: UnitId(1000 + i), side: (i % 2) as u8, platform: i % 17, lat, lon, alt,
                            hdg: 0.0, max_speed, motion, spd, fuel }).unwrap();
@@ -160,6 +163,25 @@ fn aircraft_fly_burn_fuel_and_crash_when_dry() {
     e.run_until(Tick(100 * 3600 * 2));
     assert!(!e.unit(id).unwrap().alive);
     assert_eq!(e.stats().crashes, 1);
+}
+
+#[test]
+fn submarine_sails_dives_and_stops_at_its_point() {
+    let mut e = world(3, 4);
+    let id = UnitId(1002);
+    let u0 = e.unit(id).unwrap();
+    let (lat1, lon1) = motion::destination(u0.lat, u0.lon, 45.0 * DEG, 5_000.0);
+    e.submit(Command::Goto { unit: id, lat: lat1, lon: lon1, speed: 5.0 * 1852.0 / 3600.0 });
+    e.submit(Command::SetAltitude { unit: id, alt: -150.0 });
+    e.run_until(Tick(100 * 3600));
+    let u = e.unit(id).unwrap();
+    assert_eq!(u.task, Task::Idle, "{u:?}");
+    // It coasts about one hull length past the point after stopping the engine.
+    assert!(motion::distance_bearing(u.lat, u.lon, lat1, lon1).0 < 100.0 && (u.alt + 150.0).abs() < 1.0 && u.battery < 8000.0, "{u:?}");
+    // Stopped: it no longer moves.
+    e.run_until(Tick(100 * 3900));
+    let v = e.unit(id).unwrap();
+    assert!(v.spd < 0.05 && motion::distance_bearing(u.lat, u.lon, v.lat, v.lon).0 < 60.0, "{v:?}");
 }
 
 #[test]
