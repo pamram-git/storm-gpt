@@ -77,6 +77,28 @@ const THEMES = {
     unitText: { color: '#dfe7ef', upper: true, spacing: 0.08 },
   },
 
+  // Day theme (request of P, 18/11/2026): Protomaps light basemap, light sea-floor shades, dark
+  // labels; the night shading shows clearly on it.
+  jour: {
+    label: 'Jour (clair)',
+    base: 'light',
+    flavor: (light) => ({ ...light, water: '#a9cbe6', earth: '#eef0ea', background: '#e8ebe4' }),
+    post: (layers) => restyle(layers, { upper: UPPER, spacing: 0.15, hide: QUIET }),
+    shallow: '#a9cbe6',
+    relief: ['interpolate', ['linear'], ['elevation'],
+      -700, '#3d6f9e', -300, '#5687b4', -100, '#73a0c8', -40, '#8db5d7', -10, '#a0c3e0', -4, '#a9cbe6', -3, 'rgba(169, 203, 230, 0)'],
+    hill: { 'hillshade-exaggeration': 0.4, 'hillshade-shadow-color': '#5b6670', 'hillshade-highlight-color': '#ffffff' },
+    coast: [{ color: '#4f7da6', width: 0.8, opacity: 0.9 }],
+    graticule: { step: 1, line: '#b9c4cc', width: 0.6, text: '#6a7a88' },
+    military: '#b4561c',
+    unitHalo: '#ffffff',
+    unitText: { color: '#1b2733' },
+    landcoverOpacity: 0.35,
+    // Darker NTDS colours: the console palette (light blue, light red) vanishes on a light map.
+    ntds: { line: ['#0050b4', '#c4102c', '#a87a00'], fill: ['#3d8be0', '#d9343f', '#e0b020'] },
+    weather: { text: '#1b2733', halo: '#ffffff', line: '#36597a', fill: '#5d7f9e' },
+  },
+
   futurist: {
     label: 'Militaire futuriste',
     flavor: (dark) => ({

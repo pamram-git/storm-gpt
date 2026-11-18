@@ -23,7 +23,12 @@ const MILITARY = ['military', 'naval_base', 'airfield'];
 
 // Basemap icons: the sprite atlas is loaded here and handed to MapLibre on demand
 // ('styleimagemissing'), because loading it through the style fails in some webviews (WebKitGTK).
+const SPRITES = {};
 async function loadSprite(name) {
+  if (!(name in SPRITES)) SPRITES[name] = await loadSpriteFiles(name);
+  return SPRITES[name];
+}
+async function loadSpriteFiles(name) {
   const ratio = window.devicePixelRatio > 1 ? 2 : 1;
   const suffix = ratio === 2 ? '@2x' : '';
   try {
@@ -59,7 +64,7 @@ function theatreStyle(geo, theme) {
   if (geo.vector) {
     style.sources.protomaps = { type: 'vector', url: local(geo.vector),
       attribution: '© OpenStreetMap contributors · Protomaps' };
-    layers = theme.post(basemaps.layers('protomaps', theme.flavor(basemaps.namedFlavor('dark')), { lang: 'en' }));
+    layers = theme.post(basemaps.layers('protomaps', theme.flavor(basemaps.namedFlavor(theme.base || 'dark')), { lang: 'en' }));
   } else {
     style.sources.land = { type: 'geojson', data: 'land.json' };
     layers = fallbackStyle().layers;
@@ -152,8 +157,11 @@ function decode(buf) {
 
 // ---- Symbology: APP-6 (2525C via milsymbol) or NTDS (naval tactical display shapes) --------
 let SYMBOLOGY = (() => { try { return localStorage.getItem('storm.symbology'); } catch { return null; } })() || 'ntds';   // NTDS by default (decision of P, 18/11/2026)
-const NTDS_LINE = ['#7fd3ff', '#ff4a4a', '#ffd23f'];  // friend, hostile, unknown (air and sea: line symbols)
-const NTDS_FILL = ['#8fd3f5', '#e53935', '#f2c53d'];  // land: filled frames, black glyphs
+const NTDS_LINE_DARK = ['#7fd3ff', '#ff4a4a', '#ffd23f'];  // friend, hostile, unknown (air and sea: line symbols)
+const NTDS_FILL_DARK = ['#8fd3f5', '#e53935', '#f2c53d'];  // land: filled frames, black glyphs
+// The palette in use: the theme may replace it (day theme).
+let NTDS_LINE = NTDS_LINE_DARK, NTDS_FILL = NTDS_FILL_DARK;
+function setNtdsPalette(theme) { NTDS_LINE = (theme.ntds && theme.ntds.line) || NTDS_LINE_DARK; NTDS_FILL = (theme.ntds && theme.ntds.fill) || NTDS_FILL_DARK; }
 const NTDS_DIM = { Air: 'air', Surface: 'sea', Subsurface: 'sub', Ground: 'land', Facility: 'land' };
 
 /// NTDS-style key of a unit: dimension, variant (air: fixed wing or rotary; land: glyph), side.
@@ -572,6 +580,9 @@ function weatherFeatures(env) {
   return { type: 'FeatureCollection', features: out };
 }
 
+/** Weather-layer colours of the current theme. */
+const WX = () => (STORM_THEMES.THEMES[document.body.dataset.theme] || {}).weather || {};
+
 function addEnvLayers(map) {
   if (map.getSource('night')) return;
   const [lo0, la0, lo1, la1] = NIGHT_BOUNDS;
@@ -584,12 +595,12 @@ function addEnvLayers(map) {
     paint: { 'raster-opacity': 1, 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, before);
   const vis = ENV.weather ? 'visible' : 'none';
   map.addLayer({ id: 'wx_fill', type: 'fill', source: 'wx', filter: ['==', '$type', 'Polygon'], layout: { visibility: vis },
-    paint: { 'fill-color': ['case', ['==', ['get', 'snow'], 1], '#dfefff', '#8fb3d9'], 'fill-opacity': 0.14 } }, before);
+    paint: { 'fill-color': ['case', ['==', ['get', 'snow'], 1], WX().fill || '#dfefff', '#8fb3d9'], 'fill-opacity': 0.14 } }, before);
   map.addLayer({ id: 'wx_line', type: 'line', source: 'wx', filter: ['==', '$type', 'Polygon'], layout: { visibility: vis },
-    paint: { 'line-color': '#cfe3ff', 'line-width': 1.2, 'line-dasharray': [4, 3], 'line-opacity': 0.8 } }, before);
+    paint: { 'line-color': WX().line || '#cfe3ff', 'line-width': 1.2, 'line-dasharray': [4, 3], 'line-opacity': 0.8 } }, before);
   map.addLayer({ id: 'wx_label', type: 'symbol', source: 'wx', filter: ['==', '$type', 'Point'], layout: { visibility: vis, 'text-field': ['get', 'label'],
     'text-font': ['Noto Sans Regular'], 'text-size': 11, 'symbol-placement': 'point', 'text-max-width': 30 },
-    paint: { 'text-color': '#e6f1ff', 'text-halo-color': '#0b1420', 'text-halo-width': 1.4 } }, before);
+    paint: { 'text-color': WX().text || '#e6f1ff', 'text-halo-color': WX().halo || '#0b1420', 'text-halo-width': 1.4 } }, before);
 }
 
 function showEnv(env) {
@@ -720,8 +731,10 @@ async function start() {
   const select = document.getElementById('theme');
   for (const [k, t] of Object.entries(THEMES)) select.add(new Option(t.label, k, false, k === themeKey));
   document.body.dataset.theme = themeKey;
+  setNtdsPalette(THEMES[themeKey]);
   const style = tauri ? theatreStyle(geo, THEMES[themeKey]) : fallbackStyle();
-  const sprite = await loadSprite('dark');
+  await Promise.all(['dark', 'light'].map(loadSprite));   // both ready before any theme switch
+  let sprite = await loadSprite(THEMES[themeKey].base || 'dark');
   const map = new maplibregl.Map({ container: 'map', style, center: [20.5, 56.6], zoom: 5.4, minZoom: 3.5,
     maxZoom: 16, maxPitch: 75, maxBounds: [[-5, 45], [45, 72]], attributionControl: false });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
@@ -740,8 +753,12 @@ async function start() {
   select.onchange = () => {
     themeKey = select.value;
     document.body.dataset.theme = themeKey;
+    setNtdsPalette(THEMES[themeKey]);
     try { localStorage.setItem('storm.theme', themeKey); } catch { /* storage unavailable */ }
     if (!tauri) return;
+    // The basemap icons follow the theme's flavor (dark or light).
+    sprite = SPRITES[THEMES[themeKey].base || 'dark'] || sprite;
+    loadSprite(THEMES[themeKey].base || 'dark').then((sp) => { if (sp) sprite = sp; });
     // Leave 3D while the style is replaced (the terrain belongs to the old style), then restore it.
     const was3d = !!map.getTerrain();
     if (was3d) map.setTerrain(null);
