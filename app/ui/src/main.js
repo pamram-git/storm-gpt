@@ -128,19 +128,32 @@ function decode(buf) {
   if (v.getUint32(0, true) !== 0x4d525453) throw new Error('bad frame');
   const f = { frame: v.getUint32(8, true), tick: Number(v.getBigUint64(12, true)), paused: v.getUint8(20) === 1,
     level: v.getUint8(21), downgraded: v.getUint8(22) === 1, achieved: v.getFloat32(24, true),
-    lastSeq: v.getUint32(28, true), stepMs: v.getFloat32(32, true), n: v.getUint32(36, true), units: [] };
-  for (let i = 0, o = 40; i < f.n; i++, o += 24) {
+    lastSeq: v.getUint32(28, true), stepMs: v.getFloat32(32, true), n: v.getUint32(36, true), units: [],
+    version: v.getUint32(4, true), god: v.getUint8(23) === 1, contacts: [] };
+  let o = 40;
+  for (let i = 0; i < f.n; i++, o += 24) {
     f.units.push({ id: v.getUint32(o, true), side: v.getUint8(o + 4), alive: v.getUint8(o + 5) === 1,
       hdg: v.getUint16(o + 6, true) / 100, lat: v.getFloat32(o + 8, true), lon: v.getFloat32(o + 12, true),
       alt: v.getFloat32(o + 16, true), spd: v.getFloat32(o + 20, true) });
+  }
+  // Frame version 2 (lot P4.10): the player's contacts follow the units.
+  if (f.version >= 2 && o + 4 <= buf.byteLength) {
+    const nc = v.getUint32(o, true); o += 4;
+    for (let i = 0; i < nc; i++, o += 36) {
+      const pl = v.getUint32(o + 4, true);
+      f.contacts.push({ contact: v.getUint32(o, true), platform: pl === 0xffffffff ? null : pl, domain: v.getUint8(o + 8),
+        cls: v.getUint8(o + 9), by: v.getUint8(o + 10), lat: v.getFloat32(o + 12, true), lon: v.getFloat32(o + 16, true),
+        alt: v.getFloat32(o + 20, true), spd: v.getFloat32(o + 24, true), hdg: v.getUint16(o + 28, true) / 100,
+        age: v.getUint16(o + 30, true), error: v.getFloat32(o + 32, true) });
+    }
   }
   return f;
 }
 
 // ---- Symbology: APP-6 (2525C via milsymbol) or NTDS (naval tactical display shapes) --------
 let SYMBOLOGY = (() => { try { return localStorage.getItem('storm.symbology'); } catch { return null; } })() || 'ntds';   // NTDS by default (decision of P, 18/11/2026)
-const NTDS_LINE = ['#7fd3ff', '#ff4a4a'];            // friend, hostile (air and sea: line symbols)
-const NTDS_FILL = ['#8fd3f5', '#e53935'];            // land: filled frames, black glyphs
+const NTDS_LINE = ['#7fd3ff', '#ff4a4a', '#ffd23f'];  // friend, hostile, unknown (air and sea: line symbols)
+const NTDS_FILL = ['#8fd3f5', '#e53935', '#f2c53d'];  // land: filled frames, black glyphs
 const NTDS_DIM = { Air: 'air', Surface: 'sea', Subsurface: 'sub', Ground: 'land', Facility: 'land' };
 
 /// NTDS-style key of a unit: dimension, variant (air: fixed wing or rotary; land: glyph), side.
@@ -166,12 +179,12 @@ function ntdsKey(m) {
 /// Draws an NTDS-style symbol for a key made by ntdsKey (own drawings, generic shapes).
 function ntdsImage(key) {
   const [, dim, variant, side] = key.split('-');
-  const hostile = side === 'h', r = 2, n = 32 * r, c = document.createElement('canvas');
+  const hostile = side === 'h' || side === 'u', col = side === 'u' ? 2 : hostile ? 1 : 0, r = 2, n = 32 * r, c = document.createElement('canvas');
   c.width = n; c.height = n;
   const g = c.getContext('2d'), m = n / 2, k = 9 * r;
   const dot = (x, y, rad) => { g.beginPath(); g.arc(x, y, rad, 0, 2 * Math.PI); g.fill(); };
   if (dim !== 'land') {
-    g.strokeStyle = g.fillStyle = NTDS_LINE[hostile ? 1 : 0]; g.lineWidth = 2.2 * r; g.lineJoin = 'miter';
+    g.strokeStyle = g.fillStyle = NTDS_LINE[col]; g.lineWidth = 2.2 * r; g.lineJoin = 'miter';
     g.beginPath();
     if (dim === 'air') {
       if (hostile) { g.moveTo(m - k, m + k * 0.45); g.lineTo(m, m - k * 0.75); g.lineTo(m + k, m + k * 0.45); }
@@ -200,9 +213,9 @@ function ntdsImage(key) {
     if (hostile) { g.moveTo(m, m - d - grow); g.lineTo(m + d + grow, m); g.lineTo(m, m + d + grow); g.lineTo(m - d - grow, m); g.closePath(); }
     else g.rect(m - w - grow, m - h - grow, 2 * (w + grow), 2 * (h + grow));
   };
-  g.fillStyle = NTDS_FILL[hostile ? 1 : 0]; g.strokeStyle = '#000'; g.lineWidth = 1.4 * r;
+  g.fillStyle = NTDS_FILL[col]; g.strokeStyle = '#000'; g.lineWidth = 1.4 * r;
   if (glyph === 'inst') {                          // installation: grid, no frame fill
-    g.strokeStyle = NTDS_FILL[hostile ? 1 : 0]; g.lineWidth = 1.6 * r;
+    g.strokeStyle = NTDS_FILL[col]; g.lineWidth = 1.6 * r;
     const s = 9 * r;
     for (let i = 0; i <= 3; i++) {
       g.beginPath(); g.moveTo(m - s + (i * 2 * s) / 3, m - s); g.lineTo(m - s + (i * 2 * s) / 3, m + s);
@@ -259,6 +272,73 @@ function unitFeatures(f) {
   }) };
 }
 
+// ---- Contacts of the player's side (lot P4.10) ---------------------------------------------
+const DOM_BITS = { 1: 'Air', 2: 'Surface', 4: 'Subsurface', 8: 'Ground' };
+const DOM_SIDC = { 1: 'SHAP------', 2: 'SHSP------', 4: 'SHUP------', 8: 'SHGPE-----' };
+const CLASS_FR = ['détecté', 'classé', 'identifié'];
+const SENSOR_FR = ['radar', 'ESM', 'visuel', 'IR', 'sonar passif', 'sonar actif'];
+
+/** Symbol key of a contact: unknown frame until classified, the domain once classified, the exact
+ *  type once identified. */
+function contactIcon(c) {
+  const pm = c.platform != null && SIM.info && SIM.info.platforms ? SIM.info.platforms[c.platform] : null;
+  if (SYMBOLOGY === 'ntds') {
+    if (c.cls === 0 || !c.domain) return 'ntds-sea-x-u';
+    const m = pm ? { domain: pm.domain, sidc: pm.sidc_hostile, side: 1 } : { domain: DOM_BITS[c.domain] || 'Surface', sidc: DOM_SIDC[c.domain] || '', side: 1 };
+    return ntdsKey(m);
+  }
+  if (c.cls === 0 || !c.domain) return 'SUZP------';
+  return pm ? pm.sidc_hostile : (DOM_SIDC[c.domain] || 'SUZP------');
+}
+
+function contactFeatures(f) {
+  const pts = [], rings = [];
+  for (const c of f.contacts) {
+    const pm = c.platform != null && SIM.info && SIM.info.platforms ? SIM.info.platforms[c.platform] : null;
+    const label = `C${c.contact}${pm ? ' ' + pm.name : ''}${c.age > 30 ? ` (${c.age < 120 ? c.age + ' s' : Math.round(c.age / 60) + ' min'})` : ''}`;
+    pts.push({ type: 'Feature', id: c.contact, properties: { contact: c.contact, s: contactIcon(c), n: label, hdg: c.hdg, spd: Math.round(c.spd * 3.6),
+      stale: Math.min(1, c.age / 600) }, geometry: { type: 'Point', coordinates: [c.lon, c.lat] } });
+    if (c.error > 200) {
+      const ring = [], R = 6371000, la = c.lat * Math.PI / 180;
+      for (let k = 0; k <= 40; k++) {
+        const a = 2 * Math.PI * k / 40;
+        ring.push([c.lon + (c.error * Math.sin(a) / (R * Math.cos(la))) * 180 / Math.PI, c.lat + (c.error * Math.cos(a) / R) * 180 / Math.PI]);
+      }
+      rings.push({ type: 'Feature', properties: { cls: c.cls }, geometry: { type: 'Polygon', coordinates: [ring] } });
+    }
+  }
+  return { points: { type: 'FeatureCollection', features: pts }, rings: { type: 'FeatureCollection', features: rings } };
+}
+
+function addContactImages(map) {
+  for (const k of ['SUZP------', ...Object.values(DOM_SIDC), ...Object.values((SIM.info && SIM.info.platforms) || {}).map((p) => p.sidc_hostile)]) {
+    if (map.hasImage(k)) continue;
+    const c = new ms.Symbol(k, { size: 22 }).asCanvas();
+    map.addImage(k, c.getContext('2d').getImageData(0, 0, c.width, c.height));
+  }
+  const keys = new Set(['ntds-sea-x-u', ...Object.entries(DOM_BITS).map(([b, d]) => ntdsKey({ domain: d, sidc: DOM_SIDC[b], side: 1 })),
+    ...Object.values((SIM.info && SIM.info.platforms) || {}).map((p) => ntdsKey({ domain: p.domain, sidc: p.sidc_hostile, side: 1 }))]);
+  for (const k of keys) if (!map.hasImage(k)) { const i = ntdsImage(k); map.addImage(k, i.data, { pixelRatio: i.ratio }); }
+}
+
+function addContacts(map, theme) {
+  addContactImages(map);
+  if (map.getSource('contacts')) return;
+  const empty = { type: 'FeatureCollection', features: [] };
+  const cf = SIM.frame ? contactFeatures(SIM.frame) : { points: empty, rings: empty };
+  map.addSource('contact_err', { type: 'geojson', data: cf.rings });
+  map.addSource('contacts', { type: 'geojson', data: cf.points });
+  const before = map.getLayer('selected') ? 'selected' : undefined;
+  map.addLayer({ id: 'contact_err', type: 'fill', source: 'contact_err', paint: { 'fill-color': '#ff6b5a', 'fill-opacity': 0.07 } }, before);
+  map.addLayer({ id: 'contact_err_line', type: 'line', source: 'contact_err', paint: { 'line-color': '#ff8a7a', 'line-width': 0.8, 'line-opacity': 0.6, 'line-dasharray': [2, 2] } }, before);
+  map.addLayer({ id: 'contacts', type: 'symbol', source: 'contacts',
+    layout: { 'icon-image': ['get', 's'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.35, 7, 0.6, 10, 1],
+      'text-field': ['step', ['zoom'], '', 7, ['get', 'n']], 'text-font': ['Noto Sans Regular'], 'text-size': 10,
+      'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true },
+    paint: { 'icon-opacity': ['-', 1, ['*', 0.6, ['get', 'stale']]], 'text-color': '#ffb3a8', 'text-halo-color': theme.unitHalo, 'text-halo-width': 1.2 } });
+}
+
 function addImages(map) {
   for (const sidc of new Set([...SIM.meta.values()].map((m) => m.sidc))) {
     if (map.hasImage(sidc)) continue;
@@ -277,6 +357,8 @@ function setSymbology(map, value) {
   if (map.getLayer('leaders')) map.setLayoutProperty('leaders', 'visibility', value === 'ntds' ? 'visible' : 'none');
   const src = map.getSource('units');
   if (src && SIM.frame) src.setData(unitFeatures(SIM.frame));
+  const cs = map.getSource('contacts');
+  if (cs && SIM.frame) cs.setData(contactFeatures(SIM.frame).points);
 }
 
 function addUnits(map, theme) {
@@ -322,6 +404,8 @@ function showTime(f) {
     setTimeout(() => { el.textContent = ''; }, 5000);
   }
   document.getElementById('lat').textContent = SIM.latency == null ? '' : `ordre → écran ${Math.round(SIM.latency)} ms`;
+  document.getElementById('godflag').textContent = f.god ? 'GOD EYES' : '';
+  document.getElementById('god').classList.toggle('on', f.god);
 }
 
 async function startSim(map) {
@@ -346,6 +430,11 @@ async function startSim(map) {
       }
       const src = map.getSource('units');
       if (src) src.setData(unitFeatures(f));
+      if (!map.getSource('contacts')) { try { addContacts(map, STORM_THEMES.THEMES[document.body.dataset.theme]); } catch { /* style not parsed yet */ } }
+      const cf = contactFeatures(f);
+      const cs = map.getSource('contacts'), ce = map.getSource('contact_err');
+      if (cs) cs.setData(cf.points);
+      if (ce) ce.setData(cf.rings);
       showTime(f);
     }
     requestAnimationFrame(tick);
@@ -416,6 +505,19 @@ async function startSim(map) {
   });
   map.on('mouseleave', 'units', () => popup.remove());
   if (info.scenario) status(`${info.scenario} · ${info.units.length} unités`);
+  // God eyes (lot P4.10, decision 4): the truth, for checking and debriefing; off by default.
+  document.getElementById('god').onclick = () => tauri.core.invoke('sim_god_eyes', { on: !(SIM.frame && SIM.frame.god) }).catch((e) => report('god', e));
+  const cpop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 14 });
+  map.on('mousemove', 'contacts', (e) => {
+    const p = e.features[0].properties, c = SIM.frame && SIM.frame.contacts.find((x) => x.contact === p.contact);
+    if (!c) return;
+    const pm = c.platform != null ? SIM.info.platforms[c.platform] : null;
+    const by = SENSOR_FR.filter((_, i) => c.by & (1 << i)).join(', ') || 'aucun capteur à l\u2019instant';
+    cpop.setLngLat(e.lngLat).setHTML(`<b>Contact C${c.contact}</b> — ${CLASS_FR[c.cls] || ''}${pm ? ' : ' + pm.name : c.domain ? ' : ' + ({ 1: 'aérien', 2: 'surface', 4: 'sous-marin', 8: 'terrestre' }[c.domain] || '') : ''}`
+      + `<br>erreur ± ${c.error < 1000 ? Math.round(c.error) + ' m' : (c.error / 1000).toFixed(1) + ' km'} · ${Math.round(c.spd * 1.94384)} kt · cap ${String(Math.round(c.hdg) % 360).padStart(3, '0')}°`
+      + `<br>${by}${c.age > 0 ? ` · vu il y a ${c.age < 120 ? c.age + ' s' : Math.round(c.age / 60) + ' min'}` : ''}`).addTo(map);
+  });
+  map.on('mouseleave', 'contacts', () => cpop.remove());
   startEnvironment(map);
   startCard();
   startOcean(map);
@@ -629,7 +731,7 @@ async function start() {
     if (!icon || map.hasImage(e.id)) return;
     map.addImage(e.id, sprite.ctx.getImageData(icon.x, icon.y, icon.width, icon.height), { pixelRatio: sprite.ratio });
   });
-  map.on('style.load', () => { if (SIM.meta.size || !tauri) addUnits(map, THEMES[themeKey]); if (tauri && ENV.last) addEnvLayers(map); });
+  map.on('style.load', () => { if (SIM.meta.size || !tauri) addUnits(map, THEMES[themeKey]); if (tauri && ENV.last) addEnvLayers(map); if (tauri && SIM.info) { try { addContacts(map, THEMES[themeKey]); } catch { /* next frame */ } } });
   if (tauri) startSim(map).catch((e) => report('engine', e));
   if (geo.symbology) SYMBOLOGY = geo.symbology;
   const symb = document.getElementById('symbology');

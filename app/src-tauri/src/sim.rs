@@ -16,6 +16,11 @@
 //! level u8 | downgraded u8 | reserved u8 | achieved f32 (simulated s per wall s) |
 //! last order seq u32 | step time f32 (ms per frame) | units u32, then per unit (24 bytes):
 //! id u32 | side u8 | alive u8 | heading u16 (0.01°) | lat f32 (°) | lon f32 (°) | alt f32 (m) | speed f32 (m/s).
+//! Version 2 (lot P4.10): the units are those of the player's side only, or every unit in
+//! "God eyes" (`reserved` byte of the header = 1); then contacts u32, and per contact (36 bytes):
+//! contact u32 | platform u32 (index in the base once identified, else u32::MAX) | domain u8 |
+//! class u8 (0 detected, 1 classified, 2 identified) | sensors u8 (bits) | 0 u8 | lat f32 | lon f32 |
+//! alt f32 | speed f32 | heading u16 (0.01°) | age u16 (s) | error f32 (m).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -36,7 +41,10 @@ const FRAME: Duration = Duration::from_millis(16);
 const PUBLISH: Duration = Duration::from_millis(50);
 /// Work budget per frame: beyond it the frame counts as "behind" (TimeControl lowers the level).
 const BUDGET: Duration = Duration::from_millis(12);
-pub const FRAME_VERSION: u32 = 1;
+pub const FRAME_VERSION: u32 = 2;
+pub const CONTACT_BYTES: usize = 36;
+/// Side of the player (blue).
+pub const PLAYER_SIDE: u8 = 0;
 pub const UNIT_BYTES: usize = 24;
 pub const HEADER_BYTES: usize = 40;
 
@@ -55,6 +63,8 @@ enum Ctl {
     Save(Sender<(Vec<u8>, u64)>),
     /// Replace the running engine (loaded save); the simulation is paused.
     Replace(Box<Engine>),
+    /// God eyes: show the truth (every unit) instead of the player's picture only.
+    GodEyes(bool),
     /// Read the engine state between two ticks (unit card, environment).
     Inspect(Box<dyn FnOnce(&Engine) + Send>),
 }
@@ -84,6 +94,19 @@ pub struct SimInfo {
     /// Scenario title and start (Unix seconds, UTC) of the simulated clock.
     scenario: String,
     start: f64,
+    /// Platforms of the scenario by base index: name, domain, hostile and friendly symbol codes
+    /// (to draw an identified contact).
+    platforms: BTreeMap<u32, PlatformMeta>,
+}
+
+#[derive(Clone, serde::Serialize)]
+pub struct PlatformMeta { name: String, domain: String, sidc_hostile: String, sidc_friend: String }
+
+fn platform_metas(base: &Base, engine: &Engine) -> BTreeMap<u32, PlatformMeta> {
+    engine.units().iter().map(|u| {
+        let p = &base.platforms[u.platform as usize];
+        (u.platform, PlatformMeta { name: p.name.clone(), domain: format!("{:?}", p.domain), sidc_hostile: storm_data::app6::sidc(p, true), sidc_friend: storm_data::app6::sidc(p, false) })
+    }).collect()
 }
 
 pub struct Sim {
@@ -155,7 +178,7 @@ impl Sim {
     pub fn start() -> Sim {
         let fail = |message: String, base: String| Sim {
             tx: Mutex::new(None),
-            info: Mutex::new(SimInfo { ok: false, message, base, seed: SEED, levels: vec![], units: vec![], scenario: String::new(), start: 0.0 }),
+            info: Mutex::new(SimInfo { ok: false, message, base, seed: SEED, levels: vec![], units: vec![], scenario: String::new(), start: 0.0, platforms: BTreeMap::new() }),
             base: None,
             land: None,
             names: BTreeMap::new(),
@@ -176,13 +199,14 @@ impl Sim {
         let land = land();
         if let Some(l) = &land { engine.set_land(l.clone()); }
         let units = metas(&base, &engine, &names);
+        let platforms = platform_metas(&base, &engine);
         let (start, seed) = (engine.start(), engine.seed());
         let levels = LEVELS.iter().map(|l| match l { Level::X(x) => format!("×{x}"), Level::Max => "max".into() }).collect();
         let (tx, rx) = channel();
         std::thread::Builder::new().name("storm-engine".into()).spawn(move || run(engine, rx)).expect("engine thread");
         Sim {
             tx: Mutex::new(Some(tx)),
-            info: Mutex::new(SimInfo { ok: true, message: format!("{} units", units.len()), base: shown, seed, levels, units, scenario: title, start }),
+            info: Mutex::new(SimInfo { ok: true, message: format!("{} units", units.len()), base: shown, seed, levels, units, scenario: title, start, platforms }),
             base: Some(Arc::new(base)),
             land,
             names,
@@ -214,6 +238,7 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
     let (mut window_start, mut window_ticks, mut achieved) = (wall(), 0u64, 0.0f32);
     let mut step_ms = 0.0f32;
     let mut published_seq = 0u32;
+    let mut god = false;
     loop {
         for c in rx.try_iter() {
             match c {
@@ -228,6 +253,7 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
                     let _ = reply.send((engine.snapshot().to_bytes(), engine.tick().0));
                 }
                 Ctl::Inspect(f) => f(&engine),
+                Ctl::GodEyes(g) => { god = g; published_seq = u32::MAX; }
                 Ctl::Replace(e) => {
                     engine = *e;
                     tc.paused = true;
@@ -261,7 +287,7 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
             last_publish = wall();
             frame_no = frame_no.wrapping_add(1);
             let level = LEVELS.iter().position(|l| *l == tc.level()).unwrap_or(0) as u8;
-            let bytes = encode(&engine, frame_no, tc.paused, level, tc.downgraded, achieved, last_seq, step_ms);
+            let bytes = encode(&engine, frame_no, tc.paused, level, tc.downgraded, achieved, last_seq, step_ms, god);
             tc.downgraded = false;
             subscribers.retain(|ch| ch.send(InvokeResponseBody::Raw(bytes.clone())).is_ok());
         }
@@ -273,14 +299,14 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
 }
 
 #[allow(clippy::too_many_arguments)]
-pub fn encode(engine: &Engine, frame: u32, paused: bool, level: u8, downgraded: bool, achieved: f32, last_seq: u32, step_ms: f32) -> Vec<u8> {
-    let units = engine.units();
+pub fn encode(engine: &Engine, frame: u32, paused: bool, level: u8, downgraded: bool, achieved: f32, last_seq: u32, step_ms: f32, god: bool) -> Vec<u8> {
+    let units: Vec<_> = engine.units().into_iter().filter(|u| god || u.side == PLAYER_SIDE).collect();
     let mut b = Vec::with_capacity(HEADER_BYTES + units.len() * UNIT_BYTES);
     b.extend_from_slice(b"STRM");
     b.extend_from_slice(&FRAME_VERSION.to_le_bytes());
     b.extend_from_slice(&frame.to_le_bytes());
     b.extend_from_slice(&engine.tick().0.to_le_bytes());
-    b.extend_from_slice(&[paused as u8, level, downgraded as u8, 0]);
+    b.extend_from_slice(&[paused as u8, level, downgraded as u8, god as u8]);
     b.extend_from_slice(&achieved.to_le_bytes());
     b.extend_from_slice(&last_seq.to_le_bytes());
     b.extend_from_slice(&step_ms.to_le_bytes());
@@ -294,8 +320,30 @@ pub fn encode(engine: &Engine, frame: u32, paused: bool, level: u8, downgraded: 
             b.extend_from_slice(&(v as f32).to_le_bytes());
         }
     }
+    // The player's picture: what the side knows, never the identity of an object it has not
+    // identified (the platform goes out only for identified tracks).
+    let pic = engine.picture(PLAYER_SIDE);
+    b.reserve(4 + pic.tracks.len() * CONTACT_BYTES);
+    b.extend_from_slice(&(pic.tracks.len() as u32).to_le_bytes());
+    let now = engine.tick().0;
+    for (id, t) in &pic.tracks {
+        use storm_core::engine::sense::Class;
+        let platform = if t.class == Class::Identified { engine.unit(*id).map(|u| u.platform).unwrap_or(u32::MAX) } else { u32::MAX };
+        b.extend_from_slice(&t.contact.to_le_bytes());
+        b.extend_from_slice(&platform.to_le_bytes());
+        b.extend_from_slice(&[t.domain, t.class as u8, t.by, 0]);
+        for v in [t.lat / DEG, t.lon / DEG, t.alt, t.spd] { b.extend_from_slice(&(v as f32).to_le_bytes()); }
+        b.extend_from_slice(&(((t.hdg / DEG).rem_euclid(360.0) * 100.0) as u16).to_le_bytes());
+        let age = (now.saturating_sub(t.last.0) as f64 * TICK_S).min(65_535.0) as u16;
+        b.extend_from_slice(&age.to_le_bytes());
+        b.extend_from_slice(&(t.error as f32).to_le_bytes());
+    }
     b
 }
+
+/// God eyes (lot P4.10): show every unit, or only the player's side and its contacts.
+#[tauri::command]
+pub fn sim_god_eyes(sim: tauri::State<'_, Sim>, on: bool) -> Result<(), String> { sim.send(Ctl::GodEyes(on)) }
 
 #[tauri::command]
 pub fn sim_info(sim: tauri::State<'_, Sim>) -> SimInfo {
@@ -372,10 +420,12 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     }
     let units = metas(base, &engine, &sim.names);
     let start = engine.start();
+    let platforms = platform_metas(base, &engine);
     sim.send(Ctl::Replace(Box::new(engine)))?;
     let mut info = sim.info.lock().map_err(|_| "info lock")?;
     info.units = units;
     info.start = start;
+    info.platforms = platforms;
     info.message = format!("loaded {name}");
     Ok(info.clone())
 }
@@ -581,8 +631,8 @@ mod tests {
         for i in 1..=3u32 {
             e.spawn(UnitSpec { id: UnitId(i), side: (i % 2) as u8, platform: 0, lat: 55.0 * DEG, lon: (20.0 + f64::from(i)) * DEG, alt: 100.0, hdg: 0.0, max_speed: 10.0, motion: storm_core::engine::Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).unwrap();
         }
-        let b = encode(&e, 7, true, 3, false, 1.5, 42, 0.25);
-        assert_eq!(b.len(), HEADER_BYTES + 3 * UNIT_BYTES);
+        let b = encode(&e, 7, true, 3, false, 1.5, 42, 0.25, true);
+        assert_eq!(b.len(), HEADER_BYTES + 3 * UNIT_BYTES + 4);
         assert_eq!(&b[..4], b"STRM");
         assert_eq!(u32::from_le_bytes(b[8..12].try_into().unwrap()), 7);
         assert_eq!(b[20], 1);

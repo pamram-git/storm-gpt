@@ -82,3 +82,6 @@ body[data-theme=futurist] #card{background:rgba(2,10,15,.94);border-color:#00b8c
 svg.prof text{fill:#9fb3c8;font-size:10px}
 svg.prof path{fill:none;stroke:#5fd0ff;stroke-width:2}
 svg.prof .grid{stroke:#2a3b50;stroke-width:1}
+/* God eyes (lot P4.10) */
+#timebar #godflag{color:#ff5a4a;font-weight:bold;letter-spacing:.1em}
+#timebar button#god.on{border-color:#ff5a4a;color:#ff8a7a}
