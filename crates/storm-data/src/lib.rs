@@ -385,6 +385,9 @@ pub struct Sensor {
     pub frequency: Option<Traced<(f64, f64)>>,
     /// Full parameters (format 6, lot P4.1).
     pub detail: Option<Traced<SensorDetail>>,
+    /// Radars: published detection range (m) at a 50 % chance per scan against 5 m² head-on
+    /// (manual re-calibration, decision 8 of lot P4); `None` when unknown.
+    pub reference_range: Option<Traced<f64>>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

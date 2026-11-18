@@ -140,3 +140,43 @@ pub fn apply(platforms: &mut [Platform], r: &Recal) -> Result<String, String> {
     }
     Ok(format!("\n## Recalage manuel (P0.7)\n\n{} valeurs saisies, chacune avec sa référence (priorité maximale).\n\n| Matériel | Champ | Valeur (SI) | Référence |\n|---|---|---|---|\n{}\n", lines.len(), lines.join("\n")))
 }
+
+/// Published radar detection ranges (decision 8 of lot P4, option c): `data/radars.toml`.
+#[derive(Debug, Default, Deserialize)]
+pub struct Radars { #[serde(default)] pub radar: Vec<RadarRef> }
+
+/// One published figure: detection range (km) against a target of `rcs_m2`, head-on, at the
+/// usual 50 % chance per scan; converted to the 5 m² reference by the fourth root of the RCS.
+#[derive(Debug, Deserialize)]
+pub struct RadarRef {
+    /// DB3K sensor ids this figure applies to (variants of the same radar).
+    pub db3k: Vec<i64>,
+    pub name: String,
+    pub range_km: f64,
+    pub rcs_m2: f64,
+    pub confidence: String,
+    pub reference: String,
+}
+
+/// Sets the reference range of the radars listed in `radars.toml`; returns the report section.
+pub fn radars(sensors: &mut [Sensor], path: &Path) -> Result<String, String> {
+    if !path.exists() { return Ok(String::new()); }
+    let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let r: Radars = toml::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+    let mut lines = Vec::new();
+    for x in &r.radar {
+        if !(x.range_km > 0.0 && x.rcs_m2 > 0.0) { return Err(format!("radars.toml: bad values for {}", x.name)); }
+        let r5 = x.range_km * 1000.0 * storm_core::math::pow(5.0 / x.rcs_m2, 0.25);
+        let c = conf(&x.confidence)?;
+        let mut n = 0;
+        for id in &x.db3k {
+            let key = format!("db3k:sensor:{id}");
+            if let Some(s) = sensors.iter_mut().find(|s| s.key == key) {
+                s.reference_range = Some(Traced::new(r5, Source::Manual { reference: x.reference.clone() }, c));
+                n += 1;
+            }
+        }
+        lines.push(format!("| {} | {:.0} km sur {} m² | {:.0} km | {} fiches | {} |", x.name, x.range_km, x.rcs_m2, r5 / 1000.0, n, x.reference));
+    }
+    Ok(format!("\n## Portées radar publiées (P4.3, décision 8)\n\nPortée de détection à 50 % par balayage, de face ; ramenée à 5 m² par la racine quatrième de la SER. Les autres radars : portée DB3K × facteur global.\n\n| Radar | Publié | Équivalent 5 m² | Fiches DB3K | Source |\n|---|---|---|---|---|\n{}\n", lines.join("\n")))
+}

@@ -62,7 +62,37 @@ pub struct SensorModel {
     pub precise_id: bool,
     /// Optics: magnification for detection and for classification (1 = naked eye), P4.5.
     pub zoom: (f64, f64),
+    /// Radar performance (P4.3).
+    pub radar: Option<RadarPhys>,
 }
+
+/// Radar performance (decision 8 of lot P4, option c): the range at a 50 % chance per scan
+/// against 5 m² head-on (published, or DB3K range times a global factor); the rest is physics.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct RadarPhys {
+    pub r50_5m2: f64,
+    /// Pulse-Doppler (airborne fire-control radars): no sea or ground clutter, but a notch on
+    /// targets with almost no radial speed when looking down.
+    pub doppler: bool,
+    /// Carrier frequency (Hz), for rain attenuation.
+    pub frequency: f64,
+}
+
+/// Signal-to-noise ratio giving a 50 % chance per scan at a false-alarm probability of 10⁻⁶
+/// (Swerling 1: Pd = Pfa^(1/(1+SNR))).
+const PFA: f64 = 1e-6;
+fn snr50() -> f64 { math::ln(PFA) / math::ln(0.5) - 1.0 }
+
+impl RadarPhys {
+    /// Range (m) at a given single-scan probability against a cross-section (m²), free space.
+    pub fn range_at(&self, pd: f64, rcs: f64) -> f64 {
+        let snr = math::ln(PFA) / math::ln(pd.clamp(1e-6, 0.999_999)) - 1.0;
+        self.r50_5m2 * math::sqrt(math::sqrt(snr50() / snr * rcs / 5.0))
+    }
+}
+
+/// Radial speed (m/s) below which a pulse-Doppler radar looking down loses a target in the clutter notch.
+pub const NOTCH: f64 = 25.0;
 
 /// A radiating sensor as an ESM receiver sees it.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -229,6 +259,67 @@ fn optical(m: &SensorModel, sg: &Signature, s: &Unit, tg: &Unit, r: f64, lux: f6
     (p, if r <= rc { Class::Identified } else { Class::Classified })
 }
 
+/// Terrain and vegetation masking (lot P4.3) on the straight path between two units, with the
+/// 4/3-earth curvature: true if the ground plus the height of what stands on it (trees,
+/// buildings) rises above the line. Checked only when one end is below 3 000 m and the path is
+/// longer than 2 km; sampled every 2 km at most, 48 samples at most.
+fn masked(land: &dyn crate::ground::Land, s: &Unit, ds: u8, t: &Unit, dt: u8, r: f64) -> bool {
+    let abs_h = |u: &Unit, d: u8| match d { AIR => u.alt, LAND => u.alt + 2.5, SURFACE => u.alt.max(0.0) + 15.0, _ => u.alt };
+    let (h1, h2) = (abs_h(s, ds), abs_h(t, dt));
+    if h1.min(h2) > 3000.0 || r < 2000.0 { return false; }
+    let n = ((r / 2000.0).ceil() as usize).clamp(4, 48);
+    let re = R_EARTH * 4.0 / 3.0;
+    for k in 1..n {
+        let f = k as f64 / n as f64;
+        let (la, lo) = (s.lat + f * (t.lat - s.lat), s.lon + f * math::wrap_pi(t.lon - s.lon));
+        let d = f * r;
+        // Height of the line above the curved earth at this point.
+        let line = h1 + f * (h2 - h1) - d * (r - d) / (2.0 * re);
+        if line > 2500.0 { continue; }
+        let ground = land.elevation(la, lo).max(0.0);
+        if ground + land.cover(la, lo).obstacle_height() > line { return true; }
+    }
+    false
+}
+
+/// Single-scan probability of detection of a radar (lot P4.3).
+/// - Signal: the reference range scales with the fourth root of the target's cross-section seen
+///   from the radar (aspect and elevation); SNR ∝ (R50/R)⁴, Swerling 1.
+/// - Rain: two-way attenuation 1e-4 · f²(GHz) dB/km per mm/h, at the middle of the path.
+/// - Sea clutter: a radar without Doppler processing loses 1.5 dB per sea state on targets
+///   below 100 m at sea; ground clutter costs it 10 dB on vehicles.
+/// - Notch: a pulse-Doppler radar looking down does not see a target whose radial speed is
+///   under 25 m/s (beaming, hovering, ships and vehicles).
+fn radar_pd(rp: RadarPhys, rcs: &[f64; 4], s: &Unit, tg: &Unit, dom: u8, r: f64, env: &Light) -> f64 {
+    let rel = bearing(tg, s) - tg.hdg;
+    let elev = math::atan2(s.alt - tg.alt, r.max(1.0));
+    let mut sigma = aspect(rcs, rel, elev);
+    if sigma <= 0.0 {
+        // No DB3K value: a typical cross-section of the domain.
+        sigma = match dom { AIR => 5.0, LAND => 10.0, _ => 1000.0 };
+    }
+    let mut loss_db = 0.0;
+    let (mlat, mlon) = (0.5 * (s.lat + tg.lat), tg.lon + 0.5 * math::wrap_pi(s.lon - tg.lon));
+    let c = env.weather.at(env.tick, mlat, mlon);
+    if c.precip == crate::weather::Precip::Rain {
+        let f = rp.frequency / 1e9;
+        loss_db += 2.0 * 1e-4 * f * f * c.precip_rate * r / 1000.0;
+    }
+    let low = tg.alt < 100.0;
+    if rp.doppler {
+        if s.alt > tg.alt + 300.0 || dom != AIR {
+            let radial = tg.spd * math::cos(rel);
+            if radial.abs() < NOTCH { return 0.0; }
+        }
+    } else if dom == SURFACE || dom == AIR && low {
+        loss_db += 1.5 * crate::naval::sea_state(c.wind_speed);
+    } else if dom == LAND {
+        loss_db += 10.0;
+    }
+    let snr = snr50() * math::pow(rp.r50_5m2 / r.max(1.0), 4.0) * (sigma / 5.0) * math::pow(10.0, -loss_db / 10.0);
+    math::pow(PFA, 1.0 / (1.0 + snr))
+}
+
 /// ESM intercept of the strongest emitter of a target (lot P4.4): one-way link budget with the
 /// emitter's main lobe, which sweeps the receiver once per scan when it lies in the scanned
 /// sector. Certain 3 dB above the sensitivity, nothing 3 dB below.
@@ -265,7 +356,7 @@ struct Seen { side: u8, target: UnitId, kind: SensorKind, error: f64, domain: u8
 /// The detection step (1 Hz).
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModels>, fits: Res<Fits>, sigs: Res<Signatures>,
-                     weather: Res<super::WeatherData>, epoch: Res<super::Epoch>, mut pics: ResMut<Pictures>) {
+                     weather: Res<super::WeatherData>, epoch: Res<super::Epoch>, land: Res<super::LandData>, mut pics: ResMut<Pictures>) {
     let t = clock.tick;
     let second = t.0 / 100;
     // Units in id order, with their domain; a grid of the alive ones.
@@ -318,12 +409,17 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                         } else {
                             if doms[j] == SUBSURFACE || doms[i] == SUBSURFACE && m.kind != SensorKind::Esm && s.alt < -20.0 { continue; }
                             if r > horizon(height(s, doms[i]), height(tg, doms[j])) { continue; }
+                            if masked(land.0.as_ref(), s, doms[i], tg, doms[j], r) { continue; }
                         }
                         let (p, class) = match m.kind {
                             SensorKind::Esm => match esm(m, s, tg, r) { Some(x) => x, None => continue },
                             SensorKind::Visual | SensorKind::Infrared => {
                                 let Some(&sg) = sigs.of.get(&tg.id) else { continue };
                                 optical(m, &sigs.models[sg as usize], s, tg, r, light.unwrap_or(1.0), &env)
+                            }
+                            SensorKind::Radar if m.radar.is_some() => {
+                                let rcs = sigs.of.get(&tg.id).map(|&k| sigs.models[k as usize].rcs).unwrap_or([0.0; 4]);
+                                (radar_pd(m.radar.expect("checked"), &rcs, s, tg, doms[j], r, &env), Class::Detected)
                             }
                             _ => (p_detect(m, r), Class::Detected),
                         };

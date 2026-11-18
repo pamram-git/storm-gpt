@@ -4,7 +4,7 @@
 use super::save::{Replay, SaveError, Snapshot, KEYFRAME_TICKS};
 use super::*;
 use crate::math::DEG;
-use super::sense::{Class, Emitter, Fit, SensorKind, SensorModel, Signature, AIR, LAND, SUBSURFACE, SURFACE};
+use super::sense::{Class, Emitter, Fit, RadarPhys, SensorKind, SensorModel, Signature, AIR, LAND, SUBSURFACE, SURFACE};
 
 /// Synthetic land: rolling hills, a forest band from 54.15 to 54.3°N, a lake around (54.6°N, 14.9°E).
 struct TestLand;
@@ -61,7 +61,7 @@ fn test_signature() -> Signature {
 fn test_sensor(kind: SensorKind, domains: u8, range: f64, scan: f64) -> SensorModel {
     SensorModel { name: format!("{kind:?}"), kind, domains, range_max: range, scan, accuracy_range: 150.0, accuracy_angle: 0.01,
         emitter: (kind == SensorKind::Radar).then_some(Emitter { peak_power: 20_000.0, gain_dbi: 33.0, frequency: 9.5e9, sector: crate::math::PI }),
-        esm_dbm: -60.0, precise_id: true, zoom: (1.0, 1.0) }
+        esm_dbm: -60.0, precise_id: true, zoom: (1.0, 1.0), radar: None }
 }
 
 /// Orders given along the run: (tick at which they are submitted, command).
@@ -383,4 +383,51 @@ fn eyes_need_light_and_clear_air_thermal_imagers_less() {
     assert!(dark.0 & eye == 0 && dark.0 & ir != 0, "{dark:?}");
     // Fog of 1 km: nobody at 3.4 km.
     assert_eq!(setup(noon, 1_000.0).map(|x| x.0 & (eye | ir)).unwrap_or(0), 0);
+}
+
+#[test]
+fn radar_follows_the_fourth_root_of_rcs_and_has_a_notch() {
+    let rp = RadarPhys { r50_5m2: 100_000.0, doppler: true, frequency: 9.5e9 };
+    assert!((rp.range_at(0.5, 5.0) - 100_000.0).abs() < 1.0);
+    assert!((rp.range_at(0.5, 80.0) - 200_000.0).abs() < 1.0);
+    assert!(rp.range_at(0.9, 5.0) < 0.7 * 100_000.0);
+    // In the engine: a fighter radar at 9 km against two aircraft at 60 km and 2 km altitude, one
+    // flying straight at it, one beaming (90°) at 200 m/s: the second sits in the notch.
+    let mut e = Engine::new(3);
+    let mut m = test_sensor(SensorKind::Radar, AIR, 150_000.0, 1.0);
+    m.radar = Some(rp);
+    let radar = e.add_sensor_model(m);
+    let k = |id: u32, side: u8, lat: f64, alt: f64, hdg: f64, spd: f64| UnitSpec { id: UnitId(id), side, platform: 0, lat: lat * DEG, lon: 20.0 * DEG, alt, hdg,
+        max_speed: 300.0, motion: Motion::Kinematic, spd, fuel: 0.0, home: None };
+    e.spawn(k(1, 0, 55.0, 9000.0, 0.0, 0.0)).unwrap();
+    e.spawn(k(2, 1, 55.54, 2000.0, crate::math::PI, 200.0)).unwrap();
+    e.spawn(k(3, 1, 55.54, 2000.0, 0.5 * crate::math::PI, 200.0)).unwrap();
+    e.fit_sensors(UnitId(1), vec![Fit { model: radar, on: true }]).unwrap();
+    let sig = e.add_signature(test_signature());
+    for id in 1..=3 { e.set_signature(UnitId(id), sig).unwrap(); }
+    e.run_until(Tick(100 * 20));
+    let p = e.picture(0);
+    assert!(p.tracks.contains_key(&UnitId(2)) && !p.tracks.contains_key(&UnitId(3)), "{p:?}");
+}
+
+#[test]
+fn hills_and_forests_hide_low_targets() {
+    // Synthetic land: a 300 m ridge between latitudes 55.1° and 55.15°.
+    struct Ridge;
+    impl crate::ground::Land for Ridge {
+        fn elevation(&self, lat: f64, _lon: f64) -> f64 { if lat > 55.1 * DEG && lat < 55.15 * DEG { 300.0 } else { 0.0 } }
+        fn cover(&self, _lat: f64, _lon: f64) -> crate::ground::Cover { crate::ground::Cover::Grass }
+    }
+    let mut e = Engine::new(4);
+    e.set_land(std::sync::Arc::new(Ridge));
+    let eye = e.add_sensor_model(test_sensor(SensorKind::Radar, AIR, 100_000.0, 1.0));
+    let k = |id: u32, side: u8, lat: f64, alt: f64| UnitSpec { id: UnitId(id), side, platform: 0, lat: lat * DEG, lon: 20.0 * DEG, alt, hdg: 0.0,
+        max_speed: 0.0, motion: Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None };
+    e.spawn(k(1, 0, 55.0, 60.0)).unwrap();   // coastal site, antenna at 60 m
+    e.spawn(k(2, 1, 55.3, 100.0)).unwrap();  // behind the ridge, low
+    e.spawn(k(3, 1, 55.3, 4000.0)).unwrap(); // behind the ridge, high
+    e.fit_sensors(UnitId(1), vec![Fit { model: eye, on: true }]).unwrap();
+    e.run_until(Tick(100 * 20));
+    let p = e.picture(0);
+    assert!(!p.tracks.contains_key(&UnitId(2)) && p.tracks.contains_key(&UnitId(3)), "{p:?}");
 }

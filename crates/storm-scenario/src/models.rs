@@ -162,7 +162,12 @@ pub fn endurance(m: &SeaModel, speed: f64, depth: f64) -> Option<f64> {
 
 // ---- Sensors (lot P4.2) -------------------------------------------------------------------
 
-use storm_core::engine::sense::{Emitter, Fit, Signature, SensorKind, SensorModel, AIR, LAND, SUBSURFACE, SURFACE};
+use storm_core::engine::sense::{Emitter, Fit, RadarPhys, Signature, SensorKind, SensorModel, AIR, LAND, SUBSURFACE, SURFACE};
+
+/// Share of the DB3K radar range taken as the range at 50 % per scan against 5 m² head-on, for
+/// the radars without a published figure (decision 8 of lot P4): median of the radars of
+/// `data/radars.toml` (Zhuk-ME 0.59, Irbis-E 0.77, Bars 0.47, PS-05/A 0.54).
+pub const RADAR_RANGE_FACTOR: f64 = 0.565;
 
 /// Engine sensor model of a base sensor; `None` for what lot P4 does not simulate yet (jammers,
 /// laser, magnetic detectors, mine countermeasures, sensor groups whose members are fitted).
@@ -213,8 +218,13 @@ pub fn sensor_model(s: &storm_data::Sensor) -> Option<SensorModel> {
     };
     let (esm_dbm, precise_id) = d.esm.map(|e| (if e.sensitivity_db < 0.0 { e.sensitivity_db } else { -60.0 }, e.precise_id)).unwrap_or((-60.0, false));
     let zoom = match kind { SensorKind::Visual => d.visual_zoom, SensorKind::Infrared => d.ir_zoom, _ => None }.unwrap_or((1.0, 1.0));
+    let radar = (kind == SensorKind::Radar).then(|| RadarPhys {
+        r50_5m2: s.reference_range.as_ref().map(|r| r.value).unwrap_or(range * RADAR_RANGE_FACTOR),
+        doppler: fcr_air,
+        frequency: emitter.map(|e| e.frequency).unwrap_or(3.0e9),
+    });
     Some(SensorModel { name: s.name.clone(), kind, domains, range_max: range, scan: d.scan_interval.max(1.0), accuracy_range: acc_r, accuracy_angle: acc_a,
-                       emitter, esm_dbm, precise_id, zoom })
+                       emitter, esm_dbm, precise_id, zoom, radar })
 }
 
 /// Signature of a platform as a target (lot P4). Ranges missing from DB3K (vehicles that come

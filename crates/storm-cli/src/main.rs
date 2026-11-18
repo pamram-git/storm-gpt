@@ -107,6 +107,32 @@ struct ShipRefs { ship: Vec<ShipRef> }
 #[derive(serde::Deserialize)]
 struct ShipRef { key: String, name: String, speed: f64, depth: f64, distance: f64, source: String }
 
+/// Radars whose name contains the needle: DB3K range, reference range used (published or
+/// global factor) and ranges at 50 % per scan against 1, 5 and 100 m² (lot P4.3).
+fn radar(args: &[String]) -> Result<(), String> {
+    let base = load_base(&args[2]);
+    let needle = args[3].to_lowercase();
+    println!("| Radar | Clé | DB3K (km) | Référence | 1 m² | 5 m² | 100 m² |\n|---|---|---|---|---|---|---|");
+    for s in base.sensors.iter().filter(|s| s.name.to_lowercase().contains(&needle)) {
+        let Some(m) = scenario::models::sensor_model(s) else { continue };
+        let Some(rp) = m.radar else { continue };
+        let src = if s.reference_range.is_some() { "publiée" } else { "facteur global" };
+        println!("| {} | {} | {:.0} | {} | {:.0} | {:.0} | {:.0} |", s.name, s.key, m.range_max / 1000.0, src,
+            rp.range_at(0.5, 1.0) / 1000.0, rp.range_at(0.5, 5.0) / 1000.0, rp.range_at(0.5, 100.0) / 1000.0);
+    }
+    // Leave-one-out check of the global factor on the published radars.
+    let refs: Vec<(String, f64, f64)> = base.sensors.iter().filter_map(|s| Some((s.name.clone(), s.reference_range.as_ref()?.value, s.range_max.as_ref()?.value))).collect();
+    if refs.len() > 2 {
+        println!("\nFacteur global, validation croisée (chaque radar prédit par la médiane des autres) :");
+        for (i, (n, r5, rdb)) in refs.iter().enumerate() {
+            let others: Vec<f64> = refs.iter().enumerate().filter(|(j, _)| *j != i).map(|(_, x)| x.1 / x.2).collect();
+            let f = median(others);
+            println!("  {n}: prédit {:.0} km, publié {:.0} km ({:+.0} %)", f * rdb / 1000.0, r5 / 1000.0, 100.0 * (f * rdb / r5 - 1.0));
+        }
+    }
+    Ok(())
+}
+
 /// Ground models of the platforms whose name contains the needle: fuel, table, road range.
 fn ground(args: &[String]) -> Result<(), String> {
     let base = load_base(&args[2]);
@@ -347,6 +373,7 @@ fn main() {
         Some("terrain") if args.len() >= 4 => if let Err(e) = terrain(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("range") if args.len() >= 4 => if let Err(e) = range(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("calibrate") if args.len() >= 4 => if let Err(e) = calibrate(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("radar") if args.len() >= 4 => if let Err(e) = radar(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("ground") if args.len() >= 4 => if let Err(e) = ground(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("endurance") if args.len() >= 4 => if let Err(e) = endurance(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("land") if args.len() >= 5 => {

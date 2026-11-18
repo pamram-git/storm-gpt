@@ -520,10 +520,11 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
                     range_max: tr(pos(rmax).map(|v| v * NM), &src, Confidence::Estimated),
                     peak_power: tr(pos(pp), &src, Confidence::Estimated),
                     frequency: match (pos(fl), pos(fu)) { (Some(a), Some(b)) => Some(Traced::new((a, b), src.clone(), Confidence::Estimated)), _ => None },
-                    detail: sensor_detail(&d, id)?.map(|x| Traced::new(x, src.clone(), Confidence::Estimated)) });
+                    detail: sensor_detail(&d, id)?.map(|x| Traced::new(x, src.clone(), Confidence::Estimated)), reference_range: None });
             }
         }
     }
+    merge_log += &crate::recal::radars(&mut sensors, &corrections_path.with_file_name("radars.toml"))?;
     merge_log += &sensor_coverage(&sensors, &platforms);
     let mut weapons = Vec::new();
     {
