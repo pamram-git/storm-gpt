@@ -15,7 +15,7 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver, Sender};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use storm_core::engine::clock::{Level, TimeControl, LEVELS};
@@ -46,6 +46,10 @@ enum Ctl {
     Pause(bool),
     Level(usize),
     Order(u32, Command),
+    /// Snapshot of the current state (always taken between two ticks).
+    Save(Sender<(Vec<u8>, u64)>),
+    /// Replace the running engine (loaded save); the simulation is paused.
+    Replace(Box<Engine>),
 }
 
 #[derive(Clone, serde::Serialize)]
@@ -69,7 +73,24 @@ pub struct SimInfo {
 
 pub struct Sim {
     tx: Mutex<Option<Sender<Ctl>>>,
-    info: SimInfo,
+    info: Mutex<SimInfo>,
+    base: Option<Arc<Base>>,
+}
+
+fn metas(base: &Base, engine: &Engine) -> Vec<UnitMeta> {
+    engine.units().iter().map(|u| {
+        let p = &base.platforms[u.platform as usize];
+        UnitMeta { id: u.id.0, side: u.side, name: p.name.clone(), domain: format!("{:?}", p.domain), sidc: storm_data::app6::sidc(p, u.side == 1) }
+    }).collect()
+}
+
+/// Save folder: `STORM_SAVES`, else `Documents\STORM\sauvegardes` in the user's profile.
+fn saves_dir() -> PathBuf {
+    if let Some(p) = std::env::var_os("STORM_SAVES") {
+        return PathBuf::from(p);
+    }
+    let home = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")).map(PathBuf::from).unwrap_or_default();
+    home.join("Documents").join("STORM").join("sauvegardes")
 }
 
 /// Equipment base: `STORM_BASE`, else a `storm-base*.bin` next to the executable, else the P0
@@ -97,7 +118,8 @@ impl Sim {
     pub fn start() -> Sim {
         let fail = |message: String, base: String| Sim {
             tx: Mutex::new(None),
-            info: SimInfo { ok: false, message, base, seed: SEED, levels: vec![], units: vec![] },
+            info: Mutex::new(SimInfo { ok: false, message, base, seed: SEED, levels: vec![], units: vec![] }),
+            base: None,
         };
         let Some(path) = base_path() else {
             return fail("equipment base not found (set STORM_BASE)".into(), String::new());
@@ -111,16 +133,14 @@ impl Sim {
             Ok(e) => e,
             Err(e) => return fail(format!("scenario: {e}"), shown),
         };
-        let units = engine.units().iter().map(|u| {
-            let p = &base.platforms[u.platform as usize];
-            UnitMeta { id: u.id.0, side: u.side, name: p.name.clone(), domain: format!("{:?}", p.domain), sidc: storm_data::app6::sidc(p, u.side == 1) }
-        }).collect();
+        let units = metas(&base, &engine);
         let levels = LEVELS.iter().map(|l| match l { Level::X(x) => format!("×{x}"), Level::Max => "max".into() }).collect();
         let (tx, rx) = channel();
         std::thread::Builder::new().name("storm-engine".into()).spawn(move || run(engine, rx)).expect("engine thread");
         Sim {
             tx: Mutex::new(Some(tx)),
-            info: SimInfo { ok: true, message: format!("{UNITS} units, reference scenario"), base: shown, seed: SEED, levels, units },
+            info: Mutex::new(SimInfo { ok: true, message: format!("{UNITS} units, reference scenario"), base: shown, seed: SEED, levels, units }),
+            base: Some(Arc::new(base)),
         }
     }
 
@@ -150,6 +170,14 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
                 Ctl::Order(seq, cmd) => {
                     engine.submit(cmd);
                     last_seq = last_seq.max(seq);
+                }
+                Ctl::Save(reply) => {
+                    let _ = reply.send((engine.snapshot().to_bytes(), engine.tick().0));
+                }
+                Ctl::Replace(e) => {
+                    engine = *e;
+                    tc.paused = true;
+                    published_seq = u32::MAX;      // publish the loaded state at once
                 }
             }
         }
@@ -217,7 +245,74 @@ pub fn encode(engine: &Engine, frame: u32, paused: bool, level: u8, downgraded: 
 
 #[tauri::command]
 pub fn sim_info(sim: tauri::State<'_, Sim>) -> SimInfo {
-    sim.info.clone()
+    sim.info.lock().map(|i| i.clone()).unwrap_or_else(|p| p.into_inner().clone())
+}
+
+#[derive(serde::Serialize)]
+pub struct SaveEntry {
+    name: String,
+    bytes: u64,
+    /// Seconds since 1970 (file modification time), for sorting and display.
+    modified: u64,
+}
+
+/// Saves the running simulation (format STORMSAV, lot P1.6) in the save folder. File names come
+/// from the simulated clock (`storm-J<day>-<hhmmss>.stormsav`), with a counter if taken.
+#[tauri::command]
+pub fn sim_save(sim: tauri::State<'_, Sim>) -> Result<SaveEntry, String> {
+    let (tx, rx) = channel();
+    sim.send(Ctl::Save(tx))?;
+    let (bytes, tick) = rx.recv_timeout(Duration::from_secs(10)).map_err(|_| "engine did not answer")?;
+    let dir = saves_dir();
+    std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    let s = tick / 100;
+    let stem = format!("storm-J{}-{:02}{:02}{:02}", s / 86400, s / 3600 % 24, s / 60 % 60, s % 60);
+    let mut name = format!("{stem}.stormsav");
+    let mut k = 2;
+    while dir.join(&name).exists() {
+        name = format!("{stem}-{k}.stormsav");
+        k += 1;
+    }
+    std::fs::write(dir.join(&name), &bytes).map_err(|e| e.to_string())?;
+    Ok(SaveEntry { name, bytes: bytes.len() as u64, modified: 0 })
+}
+
+/// Saves in the save folder, most recent first.
+#[tauri::command]
+pub fn sim_saves() -> Vec<SaveEntry> {
+    let mut v: Vec<SaveEntry> = std::fs::read_dir(saves_dir()).into_iter().flatten().filter_map(|e| {
+        let e = e.ok()?;
+        let name = e.file_name().into_string().ok()?;
+        if !name.ends_with(".stormsav") {
+            return None;
+        }
+        let m = e.metadata().ok()?;
+        let modified = m.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
+        Some(SaveEntry { name, bytes: m.len(), modified })
+    }).collect();
+    v.sort_by(|a, b| b.modified.cmp(&a.modified).then(a.name.cmp(&b.name)));
+    v
+}
+
+/// Loads a save by name: the engine is replaced and paused; returns the new unit list.
+#[tauri::command]
+pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, String> {
+    if name.contains(['/', '\\']) || !name.ends_with(".stormsav") {
+        return Err("invalid save name".into());
+    }
+    let base = sim.base.as_ref().ok_or("engine not running")?;
+    let bytes = std::fs::read(saves_dir().join(&name)).map_err(|e| e.to_string())?;
+    let snap = storm_core::engine::save::Snapshot::from_bytes(&bytes).map_err(|e| e.to_string())?;
+    let engine = Engine::from_snapshot(&snap).map_err(|e| format!("{name}: {e}"))?;
+    if engine.units().iter().any(|u| u.platform as usize >= base.platforms.len()) {
+        return Err(format!("{name}: made with another equipment base"));
+    }
+    let units = metas(base, &engine);
+    sim.send(Ctl::Replace(Box::new(engine)))?;
+    let mut info = sim.info.lock().map_err(|_| "info lock")?;
+    info.units = units;
+    info.message = format!("loaded {name}");
+    Ok(info.clone())
 }
 
 #[tauri::command]

@@ -125,7 +125,7 @@ function decode(buf) {
 }
 
 // ---- Symbology: APP-6 (2525C via milsymbol) or NTDS (naval tactical display shapes) --------
-let SYMBOLOGY = (() => { try { return localStorage.getItem('storm.symbology'); } catch { return null; } })() || 'app6';
+let SYMBOLOGY = (() => { try { return localStorage.getItem('storm.symbology'); } catch { return null; } })() || 'ntds';   // NTDS by default (decision of P, 18/11/2026)
 const NTDS_LINE = ['#7fd3ff', '#ff4a4a'];            // friend, hostile (air and sea: line symbols)
 const NTDS_FILL = ['#8fd3f5', '#e53935'];            // land: filled frames, black glyphs
 const NTDS_DIM = { Air: 'air', Surface: 'sea', Subsurface: 'sub', Ground: 'land', Facility: 'land' };
@@ -338,6 +338,38 @@ async function startSim(map) {
   document.getElementById('play').onclick = () => control({ paused: !(SIM.frame && SIM.frame.paused) });
   document.getElementById('slower').onclick = () => SIM.frame && control({ level: Math.max(0, SIM.frame.level - 1) });
   document.getElementById('faster').onclick = () => SIM.frame && control({ level: Math.min(SIM.levels.length - 1, SIM.frame.level + 1) });
+  // Save and load (lot P2, end-of-lot demonstration): STORMSAV files in Documents\STORM\sauvegardes.
+  const flash = (t) => { const el = document.getElementById('alert'); el.textContent = t; setTimeout(() => { el.textContent = ''; }, 4000); };
+  document.getElementById('save').onclick = async () => {
+    try { const r = await tauri.core.invoke('sim_save'); flash(`sauvegardé : ${r.name} (${Math.round(r.bytes / 1024)} Ko)`); }
+    catch (e) { report('save', e); }
+  };
+  const panel = document.getElementById('saves');
+  document.getElementById('load').onclick = async () => {
+    if (panel.style.display === 'block') { panel.style.display = 'none'; return; }
+    const list = await tauri.core.invoke('sim_saves').catch((e) => { report('saves', e); return []; });
+    panel.replaceChildren();
+    if (!list.length) panel.textContent = 'aucune sauvegarde';
+    for (const sv of list) {
+      const b = document.createElement('button');
+      const when = new Date(sv.modified * 1000).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+      b.textContent = `${sv.name.replace('.stormsav', '')} — ${when} — ${Math.round(sv.bytes / 1024)} Ko`;
+      b.onclick = async () => {
+        panel.style.display = 'none';
+        try {
+          const info = await tauri.core.invoke('sim_load', { name: sv.name });
+          SIM.meta = new Map(info.units.map((u) => [u.id, u]));
+          SIM.sent.clear(); SIM.latency = null;
+          select(map, null);
+          addImages(map);
+          flash(`chargé : ${sv.name}`);
+        } catch (e) { report('load', e); }
+      };
+      panel.appendChild(b);
+    }
+    panel.style.display = 'block';
+  };
+
   // Captured before MapLibre, which otherwise zooms on + and -.
   window.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'SELECT') return;

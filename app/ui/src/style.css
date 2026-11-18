@@ -42,3 +42,9 @@ body[data-theme=futurist] #timebar select option{background:#020a0f;color:#8ff7f
 body[data-theme=futurist] #timebar #clock,body[data-theme=futurist] #timebar #level{color:#8ff7ff}
 #attrib #foot{float:right;margin-left:12px}
 #attrib #foot span{margin:0}
+/* Save list */
+#saves{display:none;position:absolute;top:34px;left:330px;z-index:3;min-width:340px;max-height:60vh;overflow:auto;background:#0f161d;border:1px solid #3a4c5e;padding:4px;color:#9fb3c8;font-size:12px}
+#saves button{display:block;width:100%;text-align:left;background:transparent;color:#c9d3dc;border:0;padding:4px 6px;cursor:pointer;font:inherit}
+#saves button:hover{background:#1d2a36}
+body[data-theme=futurist] #saves{background:#020a0f;border-color:#00b8cc}
+body[data-theme=futurist] #saves button{color:#8ff7ff}
