@@ -44,12 +44,14 @@ pub fn markdown(b: &Base) -> String {
 
     o += "\n## Couverture des champs\n\nSeules les plateformes concernées sont comptées : pas de masse ni de vitesse pour une installation, blindage pour les véhicules terrestres blindés seulement (pas les pièces tractées, mortiers, camions, véhicules radar) ; les groupements DB3K ne comptent que pour la SER.\n\n";
     o += "| Champ | Concernées | Measured | Manufacturer | Estimated | dont gabarit | Placeholder | Manquant |\n|---|---|---|---|---|---|---|---|\n";
-    let fields: [(&str, Applies, FieldConfidence); 6] = [
+    let fields: [(&str, Applies, FieldConfidence); 8] = [
         ("Longueur", vehicle, |p| ct(&p.length)),
         ("Masse", |p| vehicle(p) && p.domain != Domain::Facility, |p| ct(&p.mass)),
         ("Équipage", vehicle, |p| ct(&p.crew)),
         ("Vitesse max.", |p| vehicle(p) && p.domain != Domain::Facility, |p| ct(&p.max_speed)),
         ("SER radar", |_| true, |p| ct(&p.rcs)),
+        ("Propulsion", |p| vehicle(p) && p.domain != Domain::Facility, |p| ct(&p.propulsion)),
+        ("Carburant", |p| vehicle(p) && p.domain != Domain::Facility, |p| ct(&p.fuel)),
         ("Blindage (terrestre)", |p| vehicle(p) && p.domain == Domain::Ground && !crate::import::UNARMOURED.contains(&p.class.as_str()), |p| ct(&p.armour.kinetic.values().next().cloned())),
     ];
     for (name, applies, f) in fields {
@@ -122,6 +124,22 @@ pub fn show(b: &Base, needle: &str) -> String {
                 o += &format!("  {lab:<22} {:<28} {:?}, {}\n", format!("caisse {:.0} / tourelle {:.0} mm", f.value * 1000.0, t.value * 1000.0), f.confidence, src_fr(&f.source));
             }
         }
+        if let Some(t) = &p.propulsion {
+            for e in &t.value {
+                let kn = |f: Option<f64>| f.map(|v| format!("{:.0} kN", v / 1000.0)).unwrap_or("—".into());
+                o += &format!("  moteur : {} ×{} [{:?}] poussée mil. {}, PC {} — {:?}, {}\n", e.name, e.count, e.kind,
+                    kn(e.thrust_military), kn(e.thrust_afterburner), t.confidence, src_fr(&t.source));
+                for r in &e.performance {
+                    o += &format!("    {:>7.0} – {:<7.0} m  {:<7} {:>5.0} nd  {:>8.2} kg/min\n", r.alt_min, r.alt_max, format!("{:?}", r.throttle),
+                        r.speed * 3600.0 / 1852.0, r.consumption * 60.0);
+                }
+            }
+        }
+        if let Some(t) = &p.fuel {
+            let v: Vec<String> = t.value.iter().map(|k| format!("{:?} {:.0}{}", k.kind, k.capacity, if k.kind.is_mass() { " kg" } else { " u." })).collect();
+            o += &format!("  carburant : {} — {:?}, {}\n", v.join(", "), t.confidence, src_fr(&t.source));
+        }
+        if let Some(r) = p.range_estimate() { o += &format!("  distance franchissable (données, sans réserve) : {:.0} km ({:.0} nq)\n", r / 1000.0, r / 1852.0); }
         for k in &p.weapons {
             if let Some(w) = b.weapons.iter().find(|w| &w.key == k) {
                 let km = |t: &Option<Traced<f64>>| t.as_ref().map(|t| format!("{:.1} km", t.value / 1000.0)).unwrap_or("—".into());

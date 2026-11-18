@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 /// Base format version; bumped on every incompatible change of these types.
 pub mod app6;
 
-pub const BASE_FORMAT: u32 = 4;
+pub const BASE_FORMAT: u32 = 5;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -111,6 +111,145 @@ pub struct Platform {
     /// DB3K type code (EnumAircraftType, EnumShipType, EnumSubmarineType or EnumFacilityType,
     /// by domain), finer than the class; used for APP-6 symbols (format 4, lot P2.8).
     pub db3k_type: Option<u32>,
+    /// Engines fitted, each with its performance table (format 5, lot P3.1). One source for the set.
+    pub propulsion: Option<Traced<Vec<Engine>>>,
+    /// Fuel and energy stores carried (format 5, lot P3.1).
+    pub fuel: Option<Traced<Vec<Tank>>>,
+}
+
+/// Engine family (DB3K `EnumPropulsionType`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum EngineKind {
+    Turbojet, Turbofan, Turboprop, Piston, Turboshaft,
+    Diesel, Steam, GasTurbine, Nuclear, PumpJet, Gasoline, Personnel, Electric, AirIndependent,
+    /// Any other DB3K code (weapons, static), kept as is.
+    Other(u32),
+}
+
+impl EngineKind {
+    pub fn from_db3k(code: u32) -> EngineKind {
+        use EngineKind::*;
+        match code {
+            2001 => Turbojet, 2002 => Turbofan, 2003 => Turboprop, 2004 => Piston, 2005 => Turboshaft,
+            3001 => Diesel, 3002 => Steam, 3003 => GasTurbine, 3004 => Nuclear, 3005 => PumpJet,
+            3006 => Gasoline, 3007 => Personnel, 4001 => Electric, 4002 => AirIndependent,
+            c => Other(c),
+        }
+    }
+    /// Store an engine of this kind draws from; `None` for nuclear and muscle power.
+    /// Electric motors draw from a lead-acid or a lithium-ion battery, whichever is carried.
+    pub fn fuel(self) -> Option<&'static [FuelKind]> {
+        use EngineKind::*;
+        Some(match self {
+            Turbojet | Turbofan | Turboprop | Turboshaft => &[FuelKind::Aviation],
+            Piston | Gasoline => &[FuelKind::Gasoline, FuelKind::Aviation],
+            Diesel => &[FuelKind::Diesel],
+            Steam => &[FuelKind::Oil],
+            GasTurbine | PumpJet => &[FuelKind::Gas, FuelKind::Diesel, FuelKind::Oil],
+            Electric => &[FuelKind::Battery, FuelKind::LithiumIon],
+            AirIndependent => &[FuelKind::AirIndependent],
+            Nuclear | Personnel | Other(_) => return None,
+        })
+    }
+}
+
+/// Kind of store (DB3K `EnumFuelType`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum FuelKind { Aviation, Diesel, Oil, Gas, Gasoline, Battery, AirIndependent, LithiumIon, Other(u32) }
+
+impl FuelKind {
+    pub fn from_db3k(code: u32) -> FuelKind {
+        use FuelKind::*;
+        match code {
+            2001 => Aviation, 3001 => Diesel, 3002 => Oil, 3003 => Gas, 3006 => Gasoline,
+            4001 => Battery, 4002 => AirIndependent, 4003 => LithiumIon, c => Other(c),
+        }
+    }
+    /// True for stores measured in kilograms of fuel; batteries and AIP use DB3K energy units.
+    pub fn is_mass(self) -> bool { !matches!(self, FuelKind::Battery | FuelKind::AirIndependent | FuelKind::LithiumIon) }
+}
+
+/// Throttle setting of a performance row (DB3K 1–4).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum Throttle { Loiter, Cruise, Full, Flank }
+
+impl Throttle {
+    pub fn from_db3k(t: u32) -> Option<Throttle> {
+        Some(match t { 1 => Throttle::Loiter, 2 => Throttle::Cruise, 3 => Throttle::Full, 4 => Throttle::Flank, _ => return None })
+    }
+}
+
+/// One row of a performance table: speed and consumption at a throttle setting, inside an
+/// altitude band (aircraft) or a depth band (submarines, negative altitudes); surface and
+/// ground units have a single band at 0.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Performance {
+    /// Band limits (m above sea level; negative below).
+    pub alt_min: f64,
+    pub alt_max: f64,
+    pub throttle: Throttle,
+    /// Speed reached at this setting (m/s).
+    pub speed: f64,
+    /// Consumption of the whole engine set at this setting: kg/s for fuels, DB3K energy units
+    /// per second for batteries and AIP (same unit as the store capacity).
+    pub consumption: f64,
+}
+
+/// A set of identical engines (one DB3K propulsion record).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Engine {
+    /// Stable key, e.g. `db3k:propulsion:744`, or `template:<class>` for an estimate.
+    pub key: String,
+    pub name: String,
+    pub kind: EngineKind,
+    /// Number of engines in the set (at least 1).
+    pub count: u32,
+    /// Static thrust of the whole set at military power and with afterburner (N); jets only.
+    pub thrust_military: Option<f64>,
+    pub thrust_afterburner: Option<f64>,
+    /// Specific fuel consumption at military power and with afterburner (kg/(N·s)).
+    pub sfc_military: Option<f64>,
+    pub sfc_afterburner: Option<f64>,
+    /// Rows sorted by band then throttle.
+    pub performance: Vec<Performance>,
+}
+
+/// A fuel or energy store.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Tank {
+    pub kind: FuelKind,
+    /// kg for fuels; DB3K energy units for batteries and AIP (see `FuelKind::is_mass`).
+    pub capacity: f64,
+}
+
+impl Platform {
+    /// Distance (m) on the stores the engine set draws from, at the cruise setting of the most
+    /// economical band, without reserve: the "ferry" range of the data.
+    /// Uses the first engine set that burns a mass fuel carried by the platform.
+    pub fn range_estimate(&self) -> Option<f64> {
+        let engines = &self.propulsion.as_ref()?.value;
+        let tanks = &self.fuel.as_ref()?.value;
+        for e in engines {
+            let Some(kinds) = e.kind.fuel() else { continue };
+            let fuel: f64 = tanks.iter().filter(|t| t.kind.is_mass() && kinds.contains(&t.kind)).map(|t| t.capacity).sum();
+            if fuel <= 0.0 { continue; }
+            let per_m = e.performance.iter().filter(|r| r.throttle == Throttle::Cruise && r.consumption > 0.0)
+                .map(|r| r.consumption / r.speed).min_by(f64::total_cmp);
+            if let Some(k) = per_m { return Some(fuel / k); }
+        }
+        None
+    }
+}
+
+impl Engine {
+    /// Rows of the band containing `alt` (the nearest band when outside every band).
+    pub fn band(&self, alt: f64) -> Vec<&Performance> {
+        let inside: Vec<&Performance> = self.performance.iter().filter(|p| alt >= p.alt_min && alt <= p.alt_max).collect();
+        if !inside.is_empty() { return inside; }
+        let dist = |p: &Performance| if alt < p.alt_min { p.alt_min - alt } else { alt - p.alt_max };
+        let best = self.performance.iter().map(dist).min_by(f64::total_cmp);
+        match best { Some(d) => self.performance.iter().filter(|p| dist(p) == d).collect(), None => vec![] }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -178,6 +317,22 @@ impl Base {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn engine_band_and_codes() {
+        let row = |lo: f64, hi: f64, t, v| Performance { alt_min: lo, alt_max: hi, throttle: t, speed: v, consumption: 1.0 };
+        let e = Engine { key: "k".into(), name: "n".into(), kind: EngineKind::from_db3k(2002), count: 1,
+            thrust_military: None, thrust_afterburner: None, sfc_military: None, sfc_afterburner: None,
+            performance: vec![row(0.0, 3657.6, Throttle::Cruise, 240.0), row(3657.6, 7315.2, Throttle::Cruise, 250.0)] };
+        assert_eq!(e.kind, EngineKind::Turbofan);
+        assert_eq!(e.band(5000.0)[0].speed, 250.0);
+        assert_eq!(e.band(12000.0)[0].speed, 250.0);
+        assert_eq!(e.band(-50.0)[0].speed, 240.0);
+        assert_eq!(FuelKind::from_db3k(4001), FuelKind::Battery);
+        assert!(!FuelKind::Battery.is_mass() && FuelKind::Diesel.is_mass());
+        assert_eq!(EngineKind::Diesel.fuel(), Some(&[FuelKind::Diesel][..]));
+        assert_eq!(Throttle::from_db3k(4), Some(Throttle::Flank));
+    }
 
     fn t(v: f64, s: Source) -> Option<Traced<f64>> { Some(Traced::new(v, s, Confidence::Estimated)) }
 

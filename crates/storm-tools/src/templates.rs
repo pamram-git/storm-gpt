@@ -116,6 +116,95 @@ pub fn apply(platforms: &mut [Platform]) -> String {
     format!("\n## Gabarits par classe\n\nValeurs ajoutées aux champs vides : médiane de la classe (au moins {MIN_SAMPLES} exemples), sinon de la famille (chars, chenillés, roues, sol-air, antichar, artillerie), toutes deux en confiance « estimated » ; à défaut, médiane du domaine (« placeholder »).\n\n| Champ | Classe | Famille | Domaine |\n|---|---|---|---|\n{}\n", lines.join("\n"))
 }
 
+/// Ground classes without an engine of their own (towed pieces, man-portable mortars).
+pub const TOWED: [&str; 2] = ["Towed Artillery", "Mortar"];
+
+/// Shape of a ground propulsion sample: fuel carried (kg), and per throttle setting the speed as
+/// a fraction of the fastest row and the consumption per metre (kg/m).
+struct GroundSample { fuel: f64, rows: BTreeMap<Throttle, (f64, f64)> }
+
+/// Median shape: fuel (kg), then (throttle, speed fraction, kg/m) rows.
+type Shape = (f64, Vec<(Throttle, f64, f64)>);
+
+fn ground_sample(p: &Platform) -> Option<GroundSample> {
+    if !real(&p.propulsion) || !real(&p.fuel) { return None; }
+    // DB3K holds a few inconsistent ground records (e.g. 1 200 kg lasting 40 000 km): never a sample.
+    let (lo, hi) = crate::export::range_bounds(Domain::Ground)?;
+    if !p.range_estimate().is_some_and(|r| (lo..=hi).contains(&r)) { return None; }
+    let tanks = &p.fuel.as_ref()?.value;
+    for e in &p.propulsion.as_ref()?.value {
+        let Some(kinds) = e.kind.fuel() else { continue };
+        let fuel: f64 = tanks.iter().filter(|t| t.kind.is_mass() && kinds.contains(&t.kind)).map(|t| t.capacity).sum();
+        let vmax = e.performance.iter().map(|r| r.speed).fold(0.0, f64::max);
+        if fuel <= 0.0 || vmax <= 0.0 { continue; }
+        let rows = e.performance.iter().filter(|r| r.consumption > 0.0).map(|r| (r.throttle, (r.speed / vmax, r.consumption / r.speed))).collect();
+        return Some(GroundSample { fuel, rows });
+    }
+    None
+}
+
+/// Ground vehicles without DB3K propulsion (WinSPMBT origin, decision 5 of lot P3): a diesel engine
+/// set and a fuel store estimated from the DB3K vehicles of the same class, then family, then
+/// domain. Speeds scale with the vehicle's own maximum speed and consumption per metre keeps the
+/// class median, so the range at each setting is the class median range. Returns a French summary.
+pub fn ground_propulsion(platforms: &mut [Platform]) -> String {
+    let eligible = |p: &Platform| p.domain == Domain::Ground && templated(p) && !TOWED.contains(&p.class.as_str());
+    let mut by_class: BTreeMap<String, Vec<GroundSample>> = BTreeMap::new();
+    let mut by_family: BTreeMap<&str, Vec<GroundSample>> = BTreeMap::new();
+    let mut all: Vec<GroundSample> = Vec::new();
+    for p in platforms.iter().filter(|p| eligible(p)) {
+        let push = |v: &mut Vec<GroundSample>| if let Some(s) = ground_sample(p) { v.push(s) };
+        push(by_class.entry(p.class.clone()).or_default());
+        if let Some(f) = family(&p.class) { push(by_family.entry(f).or_default()); }
+        push(&mut all);
+    }
+    // Median shape of a set of samples: fuel, then per throttle the median fraction and kg/m.
+    let shape = |v: &[GroundSample]| -> Option<Shape> {
+        let fuel = median(v.iter().map(|s| s.fuel).collect())?;
+        let mut rows = Vec::new();
+        for t in [Throttle::Loiter, Throttle::Cruise, Throttle::Full, Throttle::Flank] {
+            let fr: Vec<f64> = v.iter().filter_map(|s| s.rows.get(&t).map(|r| r.0)).collect();
+            let kg: Vec<f64> = v.iter().filter_map(|s| s.rows.get(&t).map(|r| r.1)).collect();
+            if fr.len() * 2 >= v.len() && let (Some(a), Some(b)) = (median(fr), median(kg)) { rows.push((t, a, b)); }
+        }
+        Some((fuel, rows))
+    };
+    // DB3K records whose cruise range is outside the ground bounds (consumption about ten times too
+    // low on many Russian vehicles): their engine and fuel give way to the class estimate, listed.
+    let (lo, hi) = crate::export::range_bounds(Domain::Ground).unwrap_or((0.0, f64::MAX));
+    let mut replaced = Vec::new();
+    for p in platforms.iter_mut().filter(|p| eligible(p) && real(&p.propulsion)) {
+        if let Some(r) = p.range_estimate().filter(|r| !(lo..=hi).contains(r)) {
+            replaced.push(format!("| {} | {} | {:.0} km |", p.name, p.key, r / 1000.0));
+            p.propulsion = None;
+            p.fuel = None;
+        }
+    }
+    let (mut n_class, mut n_family, mut n_domain, mut lines) = (0, 0, 0, Vec::new());
+    for p in platforms.iter_mut().filter(|p| eligible(p) && p.propulsion.is_none()) {
+        let class = by_class.get(&p.class).filter(|v| v.len() >= MIN_SAMPLES);
+        let fam = family(&p.class).and_then(|f| by_family.get(f).filter(|v| v.len() >= MIN_SAMPLES).map(|v| (f, v)));
+        let (label, src, conf, (fuel, rows)) = if let Some(s) = class.and_then(|v| shape(v)) {
+            n_class += 1; (p.class.clone(), Source::ClassTemplate { class: p.class.clone() }, Confidence::Estimated, s)
+        } else if let Some((f, s)) = fam.and_then(|(f, v)| shape(v).map(|s| (f, s))) {
+            n_family += 1; (f.to_string(), Source::ClassTemplate { class: f.to_string() }, Confidence::Estimated, s)
+        } else if let Some(s) = shape(&all) {
+            n_domain += 1; ("ground".to_string(), Source::Default, Confidence::Placeholder, s)
+        } else { continue };
+        let Some(vmax) = p.max_speed.as_ref().map(|t| t.value) else { continue };
+        let performance: Vec<Performance> = rows.iter().map(|&(throttle, fr, kg)| {
+            let speed = fr * vmax;
+            Performance { alt_min: 0.0, alt_max: 0.0, throttle, speed, consumption: kg * speed }
+        }).collect();
+        let engine = Engine { key: format!("template:{label}"), name: format!("estimated diesel ({label})"), kind: EngineKind::Diesel, count: 1,
+            thrust_military: None, thrust_afterburner: None, sfc_military: None, sfc_afterburner: None, performance };
+        p.propulsion = Some(Traced::new(vec![engine], src.clone(), conf));
+        if p.fuel.is_none() { p.fuel = Some(Traced::new(vec![Tank { kind: FuelKind::Diesel, capacity: fuel }], src, conf)); }
+        if lines.len() < 12 { lines.push(format!("| {} | {} | {:.0} km |", p.name, label, p.range_estimate().unwrap_or(0.0) / 1000.0)); }
+    }
+    format!("\n## Propulsion estimée des véhicules terrestres (P3.1)\n\nVéhicules sans propulsion DB3K (origine WinSPMBT pour l'essentiel), hors pièces tractées et mortiers : moteur diesel et carburant estimés sur les véhicules DB3K de la même classe ({n_class}), sinon de la famille ({n_family}), en confiance « estimated » ; à défaut, sur tout le domaine ({n_domain}, « placeholder »). Les vitesses suivent la vitesse maximale du véhicule ; la consommation au mètre et le carburant sont les médianes de la classe.\n\n| Véhicule (exemples) | Gabarit | Distance franchissable |\n|---|---|---|\n{}\n\n{} fiches DB3K dont la distance franchissable en croisière sort des bornes ({:.0} – {:.0} km) reçoivent aussi l'estimation de leur classe (moteur et carburant DB3K écartés) :\n\n| Véhicule | Clé | Distance DB3K |\n|---|---|---|\n{}\n", lines.join("\n"), replaced.len(), lo / 1000.0, hi / 1000.0, replaced.join("\n"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -124,7 +213,7 @@ mod tests {
         Platform { key: key.into(), name: key.into(), domain: Domain::Surface, class: class.into(), nations: vec!["RU".into()],
             in_service: None, length: len.map(|v| Traced::new(v, Source::Db3k { table: "DataShip".into(), id: 1 }, Confidence::Manufacturer)),
             width: None, height: None, mass: None, crew: None, max_speed: None, rcs: None, armour: Armour::default(),
-            sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: None }
+            sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: None, propulsion: None, fuel: None }
     }
 
     #[test]
@@ -141,5 +230,36 @@ mod tests {
         let before = v.clone();
         apply(&mut v);
         assert_eq!(v, before);
+    }
+
+    #[test]
+    fn ground_propulsion_from_class_samples() {
+        let src = Source::Db3k { table: "DataGroundUnit".into(), id: 1 };
+        let row = |t, kt: f64, kgmin: f64| Performance { alt_min: 0.0, alt_max: 0.0, throttle: t, speed: kt * 1852.0 / 3600.0, consumption: kgmin / 60.0 };
+        let mk = |key: &str, real: bool, fuel: f64| {
+            let mut x = p(key, "MBT", Some(9.0));
+            x.domain = Domain::Ground;
+            x.max_speed = Some(Traced::new(20.0, src.clone(), Confidence::Manufacturer));
+            if real {
+                x.propulsion = Some(Traced::new(vec![Engine { key: "e".into(), name: "e".into(), kind: EngineKind::Diesel, count: 1,
+                    thrust_military: None, thrust_afterburner: None, sfc_military: None, sfc_afterburner: None,
+                    performance: vec![row(Throttle::Cruise, 15.0, 0.92), row(Throttle::Flank, 32.0, 3.47)] }], src.clone(), Confidence::Manufacturer));
+                x.fuel = Some(Traced::new(vec![Tank { kind: FuelKind::Diesel, capacity: fuel }], src.clone(), Confidence::Manufacturer));
+            }
+            x
+        };
+        // Three consistent samples and one DB3K outlier (range far above the ground bounds).
+        let mut v = vec![mk("a", true, 1000.0), mk("b", true, 1100.0), mk("c", true, 1200.0), mk("d", false, 0.0), mk("e", true, 20000.0)];
+        let log = ground_propulsion(&mut v);
+        let d = &v[3];
+        assert!(matches!(d.propulsion.as_ref().unwrap().source, Source::ClassTemplate { .. }));
+        assert_eq!(d.fuel.as_ref().unwrap().value[0].capacity, 1100.0);
+        // Same kg/m as the samples, speeds scaled to the vehicle's 20 m/s.
+        let r = d.range_estimate().unwrap();
+        let sample = v[1].range_estimate().unwrap();
+        assert!((r - sample).abs() < 1.0, "{r} vs {sample}");
+        assert_eq!(d.propulsion.as_ref().unwrap().value[0].performance.last().unwrap().speed, 20.0);
+        assert!(matches!(v[4].propulsion.as_ref().unwrap().source, Source::ClassTemplate { .. }));
+        assert!(log.contains("1 fiches DB3K"));
     }
 }

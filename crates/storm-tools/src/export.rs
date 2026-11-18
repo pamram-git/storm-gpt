@@ -31,6 +31,10 @@ pub fn sqlite(b: &Base, path: &Path) -> Result<(), String> {
         create table weapon(key text primary key, name text, kind text, range_air_m real, range_surface_m real, range_land_m real, mass_kg real,
                             pen_kinetic_m real, pen_shaped_m real);
         create table platform_sensor(platform text, sensor text);
+        create table platform_engine(platform text, engine text, name text, kind text, count integer, thrust_mil_n real, thrust_ab_n real,
+                                     sfc_mil real, sfc_ab real, source text, source_ref text, confidence text);
+        create table engine_performance(platform text, engine text, alt_min_m real, alt_max_m real, throttle text, speed_ms real, consumption_kgs real);
+        create table platform_fuel(platform text, kind text, capacity real, unit text, source text, source_ref text, confidence text);
         create table platform_weapon(platform text, weapon text);
         create index pv_platform on platform_value(platform);").map_err(e)?;
     let t = c.transaction().map_err(e)?;
@@ -40,6 +44,9 @@ pub fn sqlite(b: &Base, path: &Path) -> Result<(), String> {
         let mut v_ins = t.prepare("insert into platform_value values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)").map_err(e)?;
         let mut ps = t.prepare("insert into platform_sensor values (?1, ?2)").map_err(e)?;
         let mut pw = t.prepare("insert into platform_weapon values (?1, ?2)").map_err(e)?;
+        let mut pe = t.prepare("insert into platform_engine values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)").map_err(e)?;
+        let mut pp = t.prepare("insert into engine_performance values (?1, ?2, ?3, ?4, ?5, ?6, ?7)").map_err(e)?;
+        let mut pf = t.prepare("insert into platform_fuel values (?1, ?2, ?3, ?4, ?5, ?6, ?7)").map_err(e)?;
         for p in &b.platforms {
             p_ins.execute(params![p.key, p.name, format!("{:?}", p.domain), p.class, p.nations.join(","), p.merged_from.join(",")]).map_err(e)?;
             let mut val = |field: &str, aspect: &str, v: f64, unit: &str, s: &Source, cf: Confidence| -> Result<(), String> {
@@ -57,6 +64,22 @@ pub fn sqlite(b: &Base, path: &Path) -> Result<(), String> {
             }
             for (f, m) in [("armour_kinetic", &p.armour.kinetic), ("armour_shaped", &p.armour.shaped)] {
                 for (face, t) in m { val(f, &format!("{face:?}"), t.value, "m RHA", &t.source, t.confidence)?; }
+            }
+            if let Some(t) = &p.propulsion {
+                let (src, r) = src_text(&t.source);
+                for g in &t.value {
+                    pe.execute(params![p.key, g.key, g.name, format!("{:?}", g.kind), g.count, g.thrust_military, g.thrust_afterburner,
+                                       g.sfc_military, g.sfc_afterburner, src, r, format!("{:?}", t.confidence)]).map_err(e)?;
+                    for x in &g.performance {
+                        pp.execute(params![p.key, g.key, x.alt_min, x.alt_max, format!("{:?}", x.throttle), x.speed, x.consumption]).map_err(e)?;
+                    }
+                }
+            }
+            if let Some(t) = &p.fuel {
+                let (src, r) = src_text(&t.source);
+                for k in &t.value {
+                    pf.execute(params![p.key, format!("{:?}", k.kind), k.capacity, if k.kind.is_mass() { "kg" } else { "db3k energy unit" }, src, r, format!("{:?}", t.confidence)]).map_err(e)?;
+                }
             }
             for s in &p.sensors { ps.execute(params![p.key, s]).map_err(e)?; }
             for w in &p.weapons { pw.execute(params![p.key, w]).map_err(e)?; }
@@ -93,6 +116,18 @@ fn bounds(d: Domain, field: &str) -> Option<(f64, f64)> {
     })
 }
 
+/// Plausible range on internal fuel at cruise (m), per domain: wider than any real platform of
+/// the theatre, so that only data errors fall outside.
+pub fn range_bounds(d: Domain) -> Option<(f64, f64)> {
+    Some(match d {
+        Domain::Air => (50e3, 30_000e3),
+        Domain::Surface => (100e3, 60_000e3),
+        Domain::Subsurface => (300e3, 40_000e3),
+        Domain::Ground => (100e3, 1500e3),
+        Domain::Facility => return None,
+    })
+}
+
 /// Check every platform value against its physical bounds; returns (count, French report section).
 pub fn checks(b: &Base) -> (usize, String) {
     let mut out = Vec::new();
@@ -109,6 +144,29 @@ pub fn checks(b: &Base) -> (usize, String) {
         if let Some(t) = &p.crew { chk("crew", t.value as f64, &t.source); }
         if let Some(t) = &p.rcs { for v in [t.value.front, t.value.side, t.value.rear, t.value.top] { chk("rcs", v, &t.source); } }
         for t in p.armour.kinetic.values().chain(p.armour.shaped.values()) { chk("armour", t.value, &t.source); }
+        if let (Some(r), Some((lo, hi)), Some(t)) = (p.range_estimate(), range_bounds(p.domain), p.fuel.as_ref())
+            && !(lo..=hi).contains(&r) {
+            let (src, rf) = src_text(&t.source);
+            out.push(format!("| {} | {} | range (cruise) | {:.0} km | {:.0} – {:.0} km | {src} {rf} |", p.name, p.key, r / 1000.0, lo / 1000.0, hi / 1000.0));
+        }
+        if let Some(t) = &p.propulsion {
+            for e in &t.value {
+                for r in &e.performance {
+                    if r.speed > 1100.0 || r.consumption * 60.0 > 2000.0 {
+                        let (src, rf) = src_text(&t.source);
+                        out.push(format!("| {} | {} | performance {:?} | {:.1} m/s, {:.2} kg/min | ≤ 1100 m/s, ≤ 2000 kg/min | {src} {rf} |", p.name, p.key, r.throttle, r.speed, r.consumption * 60.0));
+                    }
+                }
+            }
+        }
+        if let Some(t) = &p.fuel {
+            for k in &t.value {
+                if k.kind.is_mass() && k.capacity > 30e6 {
+                    let (src, rf) = src_text(&t.source);
+                    out.push(format!("| {} | {} | fuel {:?} | {:.0} kg | ≤ 30 000 t | {src} {rf} |", p.name, p.key, k.kind, k.capacity));
+                }
+            }
+        }
     }
     let n = out.len();
     let mut o = format!("\n## Contrôles de bornes physiques (P0.10)\n\n{n} valeurs hors bornes (signalées, jamais corrigées automatiquement).\n");

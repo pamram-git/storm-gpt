@@ -58,14 +58,63 @@ fn pos(v: Option<f64>) -> Option<f64> { v.filter(|x| x.is_finite() && *x > 0.0) 
 fn tr<T>(v: Option<T>, s: &Source, c: Confidence) -> Option<Traced<T>> { v.map(|x| Traced::new(x, s.clone(), c)) }
 
 struct Table { name: &'static str, domain: Domain, sensors: &'static str, mounts: &'static str, signatures: &'static str,
-               width: &'static str, mass: &'static str, propulsion: Option<&'static str> }
+               width: &'static str, mass: &'static str, propulsion: Option<&'static str>, fuel: &'static str }
 const TABLES: [Table; 5] = [
-    Table { name: "DataAircraft", domain: Domain::Air, sensors: "DataAircraftSensors", mounts: "DataAircraftMounts", signatures: "DataAircraftSignatures", width: "Span", mass: "WeightMax", propulsion: Some("DataAircraftPropulsion") },
-    Table { name: "DataShip", domain: Domain::Surface, sensors: "DataShipSensors", mounts: "DataShipMounts", signatures: "DataShipSignatures", width: "Beam", mass: "DisplacementFull", propulsion: Some("DataShipPropulsion") },
-    Table { name: "DataSubmarine", domain: Domain::Subsurface, sensors: "DataSubmarineSensors", mounts: "DataSubmarineMounts", signatures: "DataSubmarineSignatures", width: "Beam", mass: "DisplacementFull", propulsion: Some("DataSubmarinePropulsion") },
-    Table { name: "DataGroundUnit", domain: Domain::Ground, sensors: "DataGroundUnitSensors", mounts: "DataGroundUnitMounts", signatures: "DataGroundUnitSignatures", width: "Width", mass: "Mass", propulsion: Some("DataGroundUnitPropulsion") },
-    Table { name: "DataFacility", domain: Domain::Facility, sensors: "DataFacilitySensors", mounts: "DataFacilityMounts", signatures: "DataFacilitySignatures", width: "Width", mass: "NULL", propulsion: None },
+    Table { name: "DataAircraft", domain: Domain::Air, sensors: "DataAircraftSensors", mounts: "DataAircraftMounts", signatures: "DataAircraftSignatures", width: "Span", mass: "WeightMax", propulsion: Some("DataAircraftPropulsion"), fuel: "DataAircraftFuel" },
+    Table { name: "DataShip", domain: Domain::Surface, sensors: "DataShipSensors", mounts: "DataShipMounts", signatures: "DataShipSignatures", width: "Beam", mass: "DisplacementFull", propulsion: Some("DataShipPropulsion"), fuel: "DataShipFuel" },
+    Table { name: "DataSubmarine", domain: Domain::Subsurface, sensors: "DataSubmarineSensors", mounts: "DataSubmarineMounts", signatures: "DataSubmarineSignatures", width: "Beam", mass: "DisplacementFull", propulsion: Some("DataSubmarinePropulsion"), fuel: "DataSubmarineFuel" },
+    Table { name: "DataGroundUnit", domain: Domain::Ground, sensors: "DataGroundUnitSensors", mounts: "DataGroundUnitMounts", signatures: "DataGroundUnitSignatures", width: "Width", mass: "Mass", propulsion: Some("DataGroundUnitPropulsion"), fuel: "DataGroundUnitFuel" },
+    Table { name: "DataFacility", domain: Domain::Facility, sensors: "DataFacilitySensors", mounts: "DataFacilityMounts", signatures: "DataFacilitySignatures", width: "Width", mass: "NULL", propulsion: None, fuel: "DataFacilityFuel" },
 ];
+
+/// Standard gravity (m/s²): DB3K thrust is in kilograms-force.
+pub const G0: f64 = 9.80665;
+
+/// Engines of a DB3K platform with their performance tables, in SI (lot P3.1).
+/// DB3K: speed in knots, consumption in kg/min for the whole set, altitude bands in metres,
+/// thrust per engine in kgf, specific consumption in kg/(kgf·h).
+pub fn db3k_propulsion(d: &Connection, link: &str, id: i64) -> Result<Vec<Engine>, String> {
+    let e = |x: rusqlite::Error| x.to_string();
+    let mut q = d.prepare(&format!("select p.ID, p.Name, p.Type, p.NumberOfEngines, p.ThrustPerEngineMilitary, p.ThrustPerEngineAfterburner,
+            p.SFCMilitary, p.SFCAfterburner from {link} l join DataPropulsion p on p.ID = l.ComponentID where l.ID = ?1 order by l.ComponentNumber, p.ID")).map_err(e)?;
+    let mut perf = d.prepare("select AltitudeMin, AltitudeMax, Throttle, Speed, Consumption from DataPropulsionPerformance
+            where ID = ?1 order by AltitudeBand, Throttle").map_err(e)?;
+    let rows = q.query_map([id], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, Option<i64>>(2)?, r.get::<_, Option<f64>>(3)?,
+        r.get::<_, Option<f64>>(4)?, r.get::<_, Option<f64>>(5)?, r.get::<_, Option<f64>>(6)?, r.get::<_, Option<f64>>(7)?))).map_err(e)?
+        .collect::<Result<Vec<_>, _>>().map_err(e)?;
+    let mut out = Vec::new();
+    for (pid, name, kind, n, t_mil, t_ab, sfc_mil, sfc_ab) in rows {
+        let count = n.filter(|v| v.is_finite() && *v >= 1.0).map(|v| v.round() as u32).unwrap_or(1);
+        let thrust = |t: Option<f64>| pos(t).map(|v| v * G0 * count as f64);
+        let sfc = |v: Option<f64>| pos(v).map(|v| v / (G0 * 3600.0));
+        let mut performance = Vec::new();
+        for row in perf.query_map([pid], |r| Ok((r.get::<_, Option<f64>>(0)?, r.get::<_, Option<f64>>(1)?, r.get::<_, i64>(2)?,
+                                                 r.get::<_, Option<f64>>(3)?, r.get::<_, Option<f64>>(4)?))).map_err(e)? {
+            let (lo, hi, t, v, c) = row.map_err(e)?;
+            let (Some(throttle), Some(speed)) = (Throttle::from_db3k(t as u32), pos(v)) else { continue };
+            performance.push(Performance { alt_min: lo.unwrap_or(0.0), alt_max: hi.unwrap_or(0.0), throttle, speed: speed * KT,
+                consumption: c.filter(|c| c.is_finite() && *c >= 0.0).unwrap_or(0.0) / 60.0 });
+        }
+        out.push(Engine { key: format!("db3k:propulsion:{pid}"), name: name.trim().into(), kind: EngineKind::from_db3k(kind.unwrap_or(0) as u32),
+            count, thrust_military: thrust(t_mil), thrust_afterburner: thrust(t_ab), sfc_military: sfc(sfc_mil), sfc_afterburner: sfc(sfc_ab), performance });
+    }
+    Ok(out)
+}
+
+/// Fuel and energy stores of a DB3K platform (capacity in kg, or energy units for batteries and AIP).
+pub fn db3k_fuel(d: &Connection, link: &str, id: i64) -> Result<Vec<Tank>, String> {
+    let e = |x: rusqlite::Error| x.to_string();
+    let mut q = d.prepare(&format!("select f.Type, f.Capacity from {link} l join DataFuel f on f.ID = l.ComponentID where l.ID = ?1
+            order by l.ComponentNumber, f.ID")).map_err(e)?;
+    let rows = q.query_map([id], |r| Ok((r.get::<_, Option<i64>>(0)?, r.get::<_, Option<f64>>(1)?))).map_err(e)?;
+    let mut out = Vec::new();
+    for row in rows {
+        let (t, c) = row.map_err(e)?;
+        let kind = FuelKind::from_db3k(t.unwrap_or(0) as u32);
+        if let (false, Some(capacity)) = (matches!(kind, FuelKind::Other(_)), pos(c)) { out.push(Tank { kind, capacity }); }
+    }
+    Ok(out)
+}
 
 /// One DB3K record as read from its main table.
 pub struct Db3kRow { pub id: i64, pub name: String, pub cat: Option<i64>, pub y0: Option<i64>, pub y1: Option<i64>,
@@ -92,7 +141,7 @@ fn db3k_record(d: &Connection, t: &Table, r: Db3kRow, iso: &str, sensor_ids: &mu
             height: None, mass: tr(pos(mass).map(|m| m * mass_factor), &src, Confidence::Manufacturer),
             crew: tr(crew.filter(|c| *c > 0).map(|c| c as u32), &src, Confidence::Manufacturer),
             max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![], merged_from: vec![],
-            db3k_type: None,
+            db3k_type: None, propulsion: None, fuel: None,
         };
         // Detailed type (frigate, fighter, SAM site…): every DB3K table but ground units has one.
         if t.domain != Domain::Ground {
@@ -112,6 +161,13 @@ fn db3k_record(d: &Connection, t: &Table, r: Db3kRow, iso: &str, sensor_ids: &mu
             let mut q = d.prepare(&format!("select max(pp.Speed) from {prop} p join DataPropulsionPerformance pp on pp.ID = p.ComponentID where p.ID = ?1")).map_err(e)?;
             let kt: Option<f64> = q.query_row([id], |r| r.get(0)).map_err(e)?;
             p.max_speed = tr(pos(kt).map(|v| v * KT), &src, Confidence::Manufacturer);
+            let engines = db3k_propulsion(d, prop, id)?;
+            if !engines.is_empty() { p.propulsion = Some(Traced::new(engines, src.clone(), Confidence::Manufacturer)); }
+        }
+        // Groups (CMO formations) keep no fuel: their stores describe a whole formation.
+        if !group {
+            let tanks = db3k_fuel(d, t.fuel, id)?;
+            if !tanks.is_empty() { p.fuel = Some(Traced::new(tanks, src.clone(), Confidence::Manufacturer)); }
         }
         let mut q = d.prepare(&format!("select ComponentID from {} where ID = ?1 order by ComponentNumber", t.sensors)).map_err(e)?;
         for sid in q.query_map([id], |r| r.get::<_, i64>(0)).map_err(e)? {
@@ -194,7 +250,7 @@ fn add_spmbt(platforms: &mut Vec<Platform>, by_name: &mut BTreeMap<String, usize
         length: None, width: None, height: None, mass: None,
         crew: tr(r.crew.filter(|c| *c > 0).map(|c| c as u32), &src, Confidence::Estimated),
         max_speed: tr(pos(r.kmh).map(|v| v / 3.6), &src, conf_speed),
-        rcs: None, armour, sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: None,
+        rcs: None, armour, sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: None, propulsion: None, fuel: None,
     });
     by_name.insert(name, platforms.len() - 1);
 }
@@ -310,6 +366,7 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
 
     // --- Class templates for the fields still empty (task P0.6) ------------------------------
     merge_log += &crate::templates::apply(&mut platforms);
+    merge_log += &crate::templates::ground_propulsion(&mut platforms);
 
     // --- Manual re-calibration (task P0.7): data/recalage.toml next to corrections.toml -------
     let recal_path = corrections_path.with_file_name("recalage.toml");
