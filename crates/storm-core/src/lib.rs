@@ -3,6 +3,7 @@
 //! Rules (study E11/E14): SI units, integer ticks, counter-based randomness,
 //! pure-Rust `libm` for transcendental functions, no `HashMap`, no wall clock.
 
+pub mod acoustic;
 pub mod astro;
 pub mod bench;
 pub mod engine;

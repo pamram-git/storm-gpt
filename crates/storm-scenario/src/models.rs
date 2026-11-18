@@ -162,7 +162,7 @@ pub fn endurance(m: &SeaModel, speed: f64, depth: f64) -> Option<f64> {
 
 // ---- Sensors (lot P4.2) -------------------------------------------------------------------
 
-use storm_core::engine::sense::{Emitter, Fit, RadarPhys, Signature, SensorKind, SensorModel, AIR, LAND, SUBSURFACE, SURFACE};
+use storm_core::engine::sense::{Emitter, Fit, RadarPhys, SonarPhys, Signature, SensorKind, SensorModel, AIR, LAND, SUBSURFACE, SURFACE};
 
 /// Share of the DB3K radar range taken as the range at 50 % per scan against 5 m² head-on, for
 /// the radars without a published figure (decision 8 of lot P4): median of the radars of
@@ -224,8 +224,26 @@ pub fn sensor_model(s: &storm_data::Sensor) -> Option<SensorModel> {
         doppler: fcr_air,
         frequency: emitter.map(|e| e.frequency).unwrap_or(3.0e9),
     });
+    let sonar = matches!(kind, SensorKind::SonarPassive | SensorKind::SonarActive).then(|| sonar_template(d));
     Some(SensorModel { name: s.name.clone(), kind, domains, range_max: range, scan: d.scan_interval.max(1.0), accuracy_range: acc_r, accuracy_angle: acc_a,
-                       emitter, esm_dbm, precise_id, zoom, radar })
+                       emitter, esm_dbm, precise_id, zoom, radar, sonar })
+}
+
+/// Sonar parameters (lot P4.6). DB3K has no directivity index and no recognition differential
+/// for any sonar: templates by type, from open textbook orders of magnitude (Urick; Ainslie),
+/// marked here as estimates. Bands: hull and variable-depth sonars listen in LF and MF, towed
+/// arrays in VLF and LF, dipping sonars in MF and HF.
+fn sonar_template(d: &storm_data::SensorDetail) -> SonarPhys {
+    let sl_active = d.sonar.map(|x| x.source_level_db).unwrap_or(0.0);
+    let deploy = d.sonar.map(|x| x.depth_max).unwrap_or(0.0);
+    let (di, rd_p, rd_a, bands, active_band, depth, self_noise, hull) = match d.type_code {
+        5011..=5013 => (20.0, 0.0, 10.0, 0b0011, 1, if deploy > 0.0 { deploy.min(120.0) } else { 60.0 }, 45.0, false),
+        5021..=5023 => (18.0, 3.0, 10.0, 0b0110, 2, if deploy > 0.0 { deploy.min(150.0) } else { 50.0 }, 48.0, false),
+        5031..=5033 => (15.0, 6.0, 12.0, 0b1100, 2, if deploy > 0.0 { deploy.min(150.0) } else { 50.0 }, 40.0, false),
+        5041 => (25.0, 0.0, 10.0, 0b0011, 1, 80.0, 40.0, false),
+        _ => (18.0, 6.0, 12.0, 0b0110, 2, 0.0, 55.0, true),
+    };
+    SonarPhys { di, rd_passive: rd_p, rd_active: rd_a, sl_active, bands, active_band, depth, self_noise, hull }
 }
 
 /// Signature of a platform as a target (lot P4). Ranges missing from DB3K (vehicles that come
@@ -251,6 +269,7 @@ pub fn signature(p: &storm_data::Platform) -> Signature {
         if let Some(x) = &v.ir_detection { s.ir = a(x); }
         if let Some(x) = &v.ir_classification { s.ir_class = a(x); }
         if let Some(n) = &v.noise { s.noise = [a(&n[0]), a(&n[1]), a(&n[2]), a(&n[3])]; }
+        if let Some(x) = &v.sonar_active { s.sonar_area = a(x); }
     }
     s
 }

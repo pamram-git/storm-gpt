@@ -250,6 +250,8 @@ impl Engine {
         world.insert_resource(sense::Fits::default());
         world.insert_resource(sense::Pictures::default());
         world.insert_resource(sense::Signatures::default());
+        world.insert_resource(sense::LosMemo::default());
+        world.insert_resource(sense::Acoustics::new(std::sync::Arc::new(crate::acoustic::Isovelocity)));
         Engine { world, schedules: Rate::ALL.iter().map(|&r| (r, schedule(r))).collect(), index: BTreeMap::new() }
     }
 
@@ -302,8 +304,13 @@ impl Engine {
     }
     pub fn ground_model(&self, i: u32) -> Option<&crate::ground::GroundModel> { self.world.resource::<GroundModels>().0.get(i as usize) }
     /// Land data for ground vehicles (default: flat, unknown cover).
-    pub fn set_land(&mut self, land: std::sync::Arc<dyn crate::ground::Land>) { self.world.insert_resource(LandData(land)); }
+    pub fn set_land(&mut self, land: std::sync::Arc<dyn crate::ground::Land>) { self.world.insert_resource(LandData(land)); self.world.insert_resource(sense::LosMemo::default()); }
     pub fn land(&self) -> std::sync::Arc<dyn crate::ground::Land> { self.world.resource::<LandData>().0.clone() }
+    /// Ocean data for the sonars (default: an isovelocity sea 100 m deep); not saved, re-attach
+    /// after a load like the land data.
+    /// Transmission-loss tables computed so far (diagnostics).
+    pub fn sonar_tables(&self) -> usize { self.world.resource::<sense::Acoustics>().tables() }
+    pub fn set_ocean(&mut self, ocean: std::sync::Arc<dyn crate::acoustic::OceanEnv>) { self.world.insert_resource(sense::Acoustics::new(ocean)); }
     /// Uniform wind everywhere (replaces the weather; tests and simple runs).
     pub fn set_wind(&mut self, w: Wind) {
         let speed = crate::math::sqrt(w.east * w.east + w.north * w.north);

@@ -45,11 +45,14 @@ fn run(args: &[String]) -> Result<(), String> {
         let g = storm_geo::land::GeoLand::open(&dir, 2048).map_err(|e| format!("{dir}: {e}"))?;
         println!("land: {dir} (bare earth {}, land cover {})", g.has_bare(), g.has_cover());
         e.set_land(std::sync::Arc::new(g));
+        let oc = std::path::Path::new(&dir).join("ocean").join("baltic-sound.stoc");
+        if oc.is_file() { e.set_ocean(std::sync::Arc::new(storm_geo::ocean::Ocean::open(&oc)?)); println!("ocean: {}", oc.display()); }
     }
     let setup = t0.elapsed().as_secs_f64();
     let end = Tick((minutes * 60.0 / TICK_S) as u64);
     let wall = timed_run(&mut e, end);
     let st = e.stats();
+    println!("sonar tables: {}", e.sonar_tables());
     println!("units={units} simulated={minutes} min threads={} setup={setup:.3}s wall={wall:.2}s compression={:.1}x orders={} arrivals={}",
         rayon::current_num_threads(), minutes * 60.0 / wall, st.orders_applied, st.arrivals);
     println!("fingerprint={:016x}", e.fingerprint());
@@ -173,6 +176,8 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
     if let Ok(dir) = std::env::var("STORM_GEO") {
         let g = storm_geo::land::GeoLand::open(&dir, 2048).map_err(|x| format!("{dir}: {x}"))?;
         e.set_land(std::sync::Arc::new(g));
+        let oc = std::path::Path::new(&dir).join("ocean").join("baltic-sound.stoc");
+        if oc.is_file() { e.set_ocean(std::sync::Arc::new(storm_geo::ocean::Ocean::open(&oc)?)); }
     }
     let minutes: f64 = arg(args, 4, 240.0);
     println!("{} — {} units, start {}", l.name, e.unit_count(), e.start());

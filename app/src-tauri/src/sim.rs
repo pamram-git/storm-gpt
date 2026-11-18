@@ -198,6 +198,8 @@ impl Sim {
         };
         let land = land();
         if let Some(l) = &land { engine.set_land(l.clone()); }
+        let ocean = ocean_env();
+        if let Some(o) = &ocean { engine.set_ocean(o.clone()); }
         let units = metas(&base, &engine, &names);
         let platforms = platform_metas(&base, &engine);
         let (start, seed) = (engine.start(), engine.seed());
@@ -404,6 +406,12 @@ fn land() -> Option<Arc<dyn storm_core::ground::Land>> {
     storm_geo::land::GeoLand::open(&root, 2048).ok().map(|g| Arc::new(g) as Arc<dyn storm_core::ground::Land>)
 }
 
+/// Ocean climatology for the sonars (lot P4.6), when the geographic folder holds it.
+fn ocean_env() -> Option<Arc<dyn storm_core::acoustic::OceanEnv>> {
+    let p = crate::geo::root().join("ocean").join("baltic-sound.stoc");
+    storm_geo::ocean::Ocean::open(&p).ok().map(|o| Arc::new(o) as Arc<dyn storm_core::acoustic::OceanEnv>)
+}
+
 /// Loads a save by name: the engine is replaced and paused; returns the new unit list.
 #[tauri::command]
 pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, String> {
@@ -415,6 +423,7 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     let snap = storm_core::engine::save::Snapshot::from_bytes(&bytes).map_err(|e| e.to_string())?;
     let mut engine = Engine::from_snapshot(&snap).map_err(|e| format!("{name}: {e}"))?;
     if let Some(l) = &sim.land { engine.set_land(l.clone()); }
+    if let Some(o) = ocean_env() { engine.set_ocean(o); }
     if engine.units().iter().any(|u| u.platform as usize >= base.platforms.len()) {
         return Err(format!("{name}: made with another equipment base"));
     }

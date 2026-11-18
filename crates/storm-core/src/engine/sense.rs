@@ -64,6 +64,28 @@ pub struct SensorModel {
     pub zoom: (f64, f64),
     /// Radar performance (P4.3).
     pub radar: Option<RadarPhys>,
+    /// Sonar performance (P4.6).
+    pub sonar: Option<SonarPhys>,
+}
+
+/// Sonar performance (lot P4.6). DB3K gives no directivity index nor recognition differential:
+/// they come from templates by sonar type (storm-scenario).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct SonarPhys {
+    /// Directivity index (dB), recognition differentials passive and active (dB).
+    pub di: f64,
+    pub rd_passive: f64,
+    pub rd_active: f64,
+    /// Active source level (dB re 1 µPa at 1 m), 0 for a passive-only sonar.
+    pub sl_active: f64,
+    /// Noise bands listened to (bits: 1 VLF, 2 LF, 4 MF, 8 HF); active band index.
+    pub bands: u8,
+    pub active_band: u8,
+    /// Depth of a towed, variable-depth or dipping body (m); 0 for a hull sonar.
+    pub depth: f64,
+    /// Own-ship noise at 5 kn (spectrum level dB), and whether it grows with speed (hull).
+    pub self_noise: f64,
+    pub hull: bool,
 }
 
 /// Radar performance (decision 8 of lot P4, option c): the range at a 50 % chance per scan
@@ -119,6 +141,8 @@ pub struct Signature {
     pub ir_class: [f64; 4],
     /// Radiated noise by band (dB re 1 µPa at 1 m): VLF, LF, MF, HF.
     pub noise: [[f64; 4]; 4],
+    /// Active sonar return by aspect (m², DB3K: 10·log₁₀ gives the target strength).
+    pub sonar_area: [f64; 4],
 }
 
 /// Signature types in play and the type of each unit.
@@ -259,19 +283,130 @@ fn optical(m: &SensorModel, sg: &Signature, s: &Unit, tg: &Unit, r: f64, lux: f6
     (p, if r <= rc { Class::Identified } else { Class::Classified })
 }
 
+/// Ocean data and the memo of transmission-loss tables (not saved: the tables are pure
+/// functions of the ocean data, re-attached like the land data).
+#[derive(Resource, Clone)]
+pub struct Acoustics { pub ocean: std::sync::Arc<dyn crate::acoustic::OceanEnv>, pub memo: std::sync::Arc<std::sync::Mutex<BTreeMap<TlKey, std::sync::Arc<Vec<f32>>>>> }
+
+/// Key of a transmission-loss table: cell of 0.25° (about 25 km) of the path's midpoint, month,
+/// source and receiver depths in 10 m steps, band, sea state.
+pub type TlKey = (i32, i32, u32, u16, u16, u8, u8);
+
+impl Acoustics {
+    pub fn new(ocean: std::sync::Arc<dyn crate::acoustic::OceanEnv>) -> Acoustics { Acoustics { ocean, memo: Default::default() } }
+    /// Number of tables computed so far.
+    pub fn tables(&self) -> usize { self.memo.lock().map(|m| m.len()).unwrap_or(0) }
+    /// Transmission loss (dB) at range `r` between depths `zs` and `zr` (m) in band `band`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn tl(&self, lat: f64, lon: f64, month: u32, zs: f64, zr: f64, band: usize, ss: f64, r: f64) -> f64 {
+        const C: f64 = 0.25 * math::DEG;
+        let key = ((lat / C).floor() as i32, (lon / C).floor() as i32, month, (zs.max(0.0) / 10.0).round() as u16, (zr.max(0.0) / 10.0).round() as u16, band as u8, ss.round().clamp(0.0, 9.0) as u8);
+        let hit = self.memo.lock().ok().and_then(|m| m.get(&key).cloned());
+        let table = match hit {
+            Some(t) => t,
+            None => {
+                let (clat, clon) = ((f64::from(key.0) + 0.5) * C, (f64::from(key.1) + 0.5) * C);
+                let prof = self.ocean.profile(clat, clon, month);
+                let t = std::sync::Arc::new(crate::acoustic::transmission_loss(&prof, f64::from(key.3) * 10.0, f64::from(key.4) * 10.0,
+                    crate::acoustic::BAND_HZ[band], f64::from(key.6)));
+                if let Ok(mut m) = self.memo.lock() { m.insert(key, t.clone()); }
+                t
+            }
+        };
+        crate::acoustic::tl_at(&table, r)
+    }
+}
+
+/// Single-scan probability of a sonar detection (lot P4.6), by the sonar equation:
+/// passive SE = SL − TL − (NL − DI) − RD; active SE = SL − 2·TL + TS − (NL − DI) − RD, both
+/// with the transmission loss of the Baltic profile of the month. Noise: ambient (sea state,
+/// shipping) plus own-ship noise for a hull sonar, growing with speed. A 6 dB fluctuation
+/// turns the signal excess into a probability.
+#[allow(clippy::too_many_arguments)]
+fn sonar_pd(m: &SensorModel, sp: SonarPhys, sg: &Signature, s: &Unit, tg: &Unit, r: f64, env: &Light, ac: &Acoustics, month: u32) -> f64 {
+    let (mlat, mlon) = (0.5 * (s.lat + tg.lat), tg.lon + 0.5 * math::wrap_pi(s.lon - tg.lon));
+    let c = env.weather.at(env.tick, mlat, mlon);
+    let ss = crate::naval::sea_state(c.wind_speed);
+    let zr = if sp.depth > 0.0 { sp.depth } else { (-s.alt).max(5.0) };
+    let zt = (-tg.alt).max(3.0);
+    let rel = bearing(tg, s) - tg.hdg;
+    let kn = s.spd / 0.514_444;
+    let noise = |band: usize| {
+        let amb = crate::acoustic::ambient_spectrum(crate::acoustic::BAND_HZ[band], ss);
+        let own = if sp.hull { sp.self_noise + 20.0 * math::log10((kn / 5.0).max(1.0)) } else { sp.self_noise };
+        10.0 * math::log10(math::pow(10.0, amb / 10.0) + math::pow(10.0, own / 10.0))
+    };
+    let se = if m.kind == SensorKind::SonarActive {
+        let b = (sp.active_band as usize).min(3);
+        let ts = 10.0 * math::log10(aspect(&sg.sonar_area, rel, 0.0).max(1e-3));
+        let tl = ac.tl(mlat, mlon, month, zr, zt, b, ss, r);
+        // Echo against the noise in the receiver band (500 Hz); reverberation is not modelled yet.
+        sp.sl_active - 2.0 * tl + ts - (noise(b) + 27.0 - sp.di) - sp.rd_active
+    } else {
+        let mut best = f64::NEG_INFINITY;
+        for b in 0..4 {
+            if sp.bands & (1 << b) == 0 { continue; }
+            let sl = aspect(&sg.noise[b], rel, 0.0) + PASSIVE_SL_OFFSET;
+            if sl <= PASSIVE_SL_OFFSET { continue; }
+            let tl = ac.tl(mlat, mlon, month, zt, zr, b, ss, r);
+            best = best.max(sl - tl - (noise(b) - sp.di) - sp.rd_passive);
+        }
+        best
+    };
+    if !se.is_finite() { return 0.0; }
+    1.0 / (1.0 + math::exp(-se / 3.3))
+}
+
+/// DB3K radiated noise is on a scale of its own (a Kilo on battery 66 in the LF band, a
+/// corvette 106), compared here with noise spectrum levels (dB re 1 µPa²/Hz). Provisional
+/// offset (risk R-D8), set so that a hull sonar at 5 kn hears a Kilo on battery at 60 m half
+/// the time at about 3 km in a winter profile and 1 km below a summer layer, the order of
+/// magnitude given for quiet diesel submarines in shallow water; to be fitted on published
+/// detection ranges.
+pub const PASSIVE_SL_OFFSET: f64 = 32.0;
+
 /// Terrain and vegetation masking (lot P4.3) on the straight path between two units, with the
 /// 4/3-earth curvature: true if the ground plus the height of what stands on it (trees,
 /// buildings) rises above the line. Checked only when one end is below 3 000 m and the path is
-/// longer than 2 km; sampled every 2 km at most, 48 samples at most.
-fn masked(land: &dyn crate::ground::Land, s: &Unit, ds: u8, t: &Unit, dt: u8, r: f64) -> bool {
+/// longer than 2 km, and not between two points at sea; sampled every 3 km, 24 samples at most.
+/// The ends are taken on a grid of 0.001° (about 100 m) and 10 m in height, so the answer is a
+/// pure function of that key and can be kept in a memo (`LosMemo`).
+fn masked(land: &dyn crate::ground::Land, memo: &LosMemo, s: &Unit, ds: u8, t: &Unit, dt: u8, r: f64) -> bool {
     let abs_h = |u: &Unit, d: u8| match d { AIR => u.alt, LAND => u.alt + 2.5, SURFACE => u.alt.max(0.0) + 15.0, _ => u.alt };
     let (h1, h2) = (abs_h(s, ds), abs_h(t, dt));
     if h1.min(h2) > 3000.0 || r < 2000.0 { return false; }
-    let n = ((r / 2000.0).ceil() as usize).clamp(4, 48);
+    const Q: f64 = 0.001 * math::DEG;
+    let q = |x: f64| (x / Q).round() as i32;
+    let key = (q(s.lat), q(s.lon), (h1 / 10.0).round() as i32, q(t.lat), q(t.lon), (h2 / 10.0).round() as i32, ds, dt);
+    if let Some(v) = memo.0.lock().ok().and_then(|m| m.get(&key).copied()) { return v; }
+    let (slat, slon, tlat, tlon) = (f64::from(key.0) * Q, f64::from(key.1) * Q, f64::from(key.3) * Q, f64::from(key.4) * Q);
+    let (h1, h2) = (f64::from(key.2) * 10.0, f64::from(key.5) * 10.0);
+    let v = masked_path(land, slat, slon, h1, tlat, tlon, h2, ds != LAND && dt != LAND, r);
+    if let Ok(mut m) = memo.0.lock() {
+        // Bounded: emptied when full (a memo, the answers do not change).
+        if m.len() > 500_000 { m.clear(); }
+        m.insert(key, v);
+    }
+    v
+}
+
+/// Memo of the masking answers (not saved: pure function of positions and land data).
+#[derive(Resource, Clone, Default)]
+pub struct LosMemo(pub std::sync::Arc<std::sync::Mutex<BTreeMap<LosKey, bool>>>);
+
+/// Quantised ends of a path: lat, lon, height of each end, and their domains.
+pub type LosKey = (i32, i32, i32, i32, i32, i32, u8, u8);
+
+#[allow(clippy::too_many_arguments)]
+fn masked_path(land: &dyn crate::ground::Land, slat: f64, slon: f64, h1: f64, tlat: f64, tlon: f64, h2: f64, sea_ok: bool, r: f64) -> bool {
+    // Both ends at sea: open water between them (islands are not checked).
+    let wet = |la: f64, lo: f64| land.cover(la, lo) == crate::ground::Cover::Water;
+    if sea_ok && wet(slat, slon) && wet(tlat, tlon) { return false; }
+    let n = ((r / 3000.0).ceil() as usize).clamp(4, 24);
     let re = R_EARTH * 4.0 / 3.0;
     for k in 1..n {
         let f = k as f64 / n as f64;
-        let (la, lo) = (s.lat + f * (t.lat - s.lat), s.lon + f * math::wrap_pi(t.lon - s.lon));
+        let (la, lo) = (slat + f * (tlat - slat), slon + f * math::wrap_pi(tlon - slon));
         let d = f * r;
         // Height of the line above the curved earth at this point.
         let line = h1 + f * (h2 - h1) - d * (r - d) / (2.0 * re);
@@ -356,7 +491,8 @@ struct Seen { side: u8, target: UnitId, kind: SensorKind, error: f64, domain: u8
 /// The detection step (1 Hz).
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModels>, fits: Res<Fits>, sigs: Res<Signatures>,
-                     weather: Res<super::WeatherData>, epoch: Res<super::Epoch>, land: Res<super::LandData>, mut pics: ResMut<Pictures>) {
+                     weather: Res<super::WeatherData>, epoch: Res<super::Epoch>, land: Res<super::LandData>, acoustics: Res<Acoustics>, los: Res<LosMemo>,
+                     mut pics: ResMut<Pictures>) {
     let t = clock.tick;
     let second = t.0 / 100;
     // Units in id order, with their domain; a grid of the alive ones.
@@ -374,6 +510,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
     let env = Light { weather: &weather.0, tick: t };
     let moon_fraction = crate::astro::moon_illumination(epoch.unix_start + t.0 as f64 * TICK_S);
     let utc = epoch.unix_start + t.0 as f64 * TICK_S;
+    let month = crate::acoustic::month_of(utc);
     // Each sensing unit is independent: computed in parallel, gathered in id order.
     let per_unit: Vec<Vec<Seen>> = (0..units.len()).into_par_iter().map(|i| {
         let mut seen = Vec::new();
@@ -409,13 +546,16 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                         } else {
                             if doms[j] == SUBSURFACE || doms[i] == SUBSURFACE && m.kind != SensorKind::Esm && s.alt < -20.0 { continue; }
                             if r > horizon(height(s, doms[i]), height(tg, doms[j])) { continue; }
-                            if masked(land.0.as_ref(), s, doms[i], tg, doms[j], r) { continue; }
                         }
                         let (p, class) = match m.kind {
                             SensorKind::Esm => match esm(m, s, tg, r) { Some(x) => x, None => continue },
                             SensorKind::Visual | SensorKind::Infrared => {
                                 let Some(&sg) = sigs.of.get(&tg.id) else { continue };
                                 optical(m, &sigs.models[sg as usize], s, tg, r, light.unwrap_or(1.0), &env)
+                            }
+                            SensorKind::SonarPassive | SensorKind::SonarActive if m.sonar.is_some() => {
+                                let Some(&sg) = sigs.of.get(&tg.id) else { continue };
+                                (sonar_pd(m, m.sonar.expect("checked"), &sigs.models[sg as usize], s, tg, r, &env, &acoustics, month), Class::Detected)
                             }
                             SensorKind::Radar if m.radar.is_some() => {
                                 let rcs = sigs.of.get(&tg.id).map(|&k| sigs.models[k as usize].rcs).unwrap_or([0.0; 4]);
@@ -425,7 +565,8 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                         };
                         if p <= 0.0 { continue; }
                         let draw = uniform(clock.seed, Stream::Detection, t.0, (u64::from(s.id.0) << 8) | slot as u64, u64::from(tg.id.0));
-                        if draw < p {
+                        // Masking last: only for a draw that would detect (the cost is in the terrain).
+                        if draw < p && (sonar || !masked(land.0.as_ref(), &los, s, doms[i], tg, doms[j], r)) {
                             let error = (m.accuracy_range + r * m.accuracy_angle).max(10.0);
                             seen.push(Seen { side: s.side, target: tg.id, kind: m.kind, error, domain: doms[j], class });
                         }

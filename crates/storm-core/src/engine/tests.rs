@@ -4,7 +4,7 @@
 use super::save::{Replay, SaveError, Snapshot, KEYFRAME_TICKS};
 use super::*;
 use crate::math::DEG;
-use super::sense::{Class, Emitter, Fit, RadarPhys, SensorKind, SensorModel, Signature, AIR, LAND, SUBSURFACE, SURFACE};
+use super::sense::{Class, Emitter, Fit, RadarPhys, SensorKind, SensorModel, Signature, SonarPhys, Track, AIR, LAND, SUBSURFACE, SURFACE};
 
 /// Synthetic land: rolling hills, a forest band from 54.15 to 54.3°N, a lake around (54.6°N, 14.9°E).
 struct TestLand;
@@ -61,7 +61,7 @@ fn test_signature() -> Signature {
 fn test_sensor(kind: SensorKind, domains: u8, range: f64, scan: f64) -> SensorModel {
     SensorModel { name: format!("{kind:?}"), kind, domains, range_max: range, scan, accuracy_range: 150.0, accuracy_angle: 0.01,
         emitter: (kind == SensorKind::Radar).then_some(Emitter { peak_power: 20_000.0, gain_dbi: 33.0, frequency: 9.5e9, sector: crate::math::PI }),
-        esm_dbm: -60.0, precise_id: true, zoom: (1.0, 1.0), radar: None }
+        esm_dbm: -60.0, precise_id: true, zoom: (1.0, 1.0), radar: None, sonar: None }
 }
 
 /// Orders given along the run: (tick at which they are submitted, command).
@@ -430,4 +430,42 @@ fn hills_and_forests_hide_low_targets() {
     e.run_until(Tick(100 * 20));
     let p = e.picture(0);
     assert!(!p.tracks.contains_key(&UnitId(2)) && p.tracks.contains_key(&UnitId(3)), "{p:?}");
+}
+
+struct Profile(Vec<(f64, f64)>);
+impl crate::acoustic::OceanEnv for Profile {
+    fn profile(&self, _lat: f64, _lon: f64, _m: u32) -> Vec<(f64, f64)> { self.0.clone() }
+}
+
+fn sonar_world(profile: Vec<(f64, f64)>, sub_depth: f64, km: f64) -> Option<Track> {
+    let mut e = Engine::new(8);
+    e.set_ocean(std::sync::Arc::new(Profile(profile)));
+    let mut m = test_sensor(SensorKind::SonarPassive, SURFACE | SUBSURFACE, 40_000.0, 1.0);
+    m.sonar = Some(SonarPhys { di: 18.0, rd_passive: 6.0, rd_active: 12.0, sl_active: 0.0, bands: 0b0110, active_band: 2, depth: 0.0, self_noise: 55.0, hull: true });
+    let sonar = e.add_sensor_model(m);
+    let kilo = crate::naval::test_kilo();
+    let km_ = e.add_sea_model(kilo);
+    let k = |id: u32, side: u8, lat: f64, alt: f64, motion| UnitSpec { id: UnitId(id), side, platform: 0, lat: lat * DEG, lon: 20.0 * DEG, alt, hdg: 0.0,
+        max_speed: 10.0, motion, spd: 0.0, fuel: 100_000.0, home: None };
+    e.spawn(k(1, 0, 55.0, 0.0, Motion::Kinematic)).unwrap();
+    e.spawn(k(2, 1, 55.0 + km / 111.2, -sub_depth, Motion::Sea(km_))).unwrap();
+    e.fit_sensors(UnitId(1), vec![Fit { model: sonar, on: true }]).unwrap();
+    let a = |x: f64| [x, x + 1.0, x + 2.0, x + 1.0];
+    let ship = e.add_signature(Signature { noise: [a(135.0), a(106.0), a(98.0), a(89.0)], ..Default::default() });
+    let sub = e.add_signature(Signature { noise: [a(95.0), a(66.0), a(58.0), a(49.0)], ..Default::default() });
+    e.set_signature(UnitId(1), ship).unwrap();
+    e.set_signature(UnitId(2), sub).unwrap();
+    e.run_until(Tick(100 * 120));
+    e.picture(0).tracks.get(&UnitId(2)).copied()
+}
+
+#[test]
+fn a_quiet_submarine_hides_below_the_summer_layer() {
+    // Corvette hull sonar at 5 kn against a Kilo on battery at 60 m, over two minutes.
+    let winter = vec![(0.0, 1430.0), (50.0, 1430.5), (70.0, 1440.0), (100.0, 1448.0), (150.0, 1452.0)];
+    let summer = vec![(0.0, 1485.0), (20.0, 1484.0), (40.0, 1440.0), (60.0, 1437.0), (90.0, 1450.0), (150.0, 1455.0)];
+    let hits = |p: &Vec<(f64, f64)>, km: f64| sonar_world(p.clone(), 60.0, km).map(|t| t.hits).unwrap_or(0);
+    assert!(hits(&winter, 1.0) > 60 && hits(&summer, 1.0) > 20);
+    assert!(hits(&winter, 4.0) > 20 && hits(&summer, 4.0) < 10, "{} {}", hits(&winter, 4.0), hits(&summer, 4.0));
+    assert!(hits(&winter, 16.0) + hits(&summer, 16.0) < 5);
 }
