@@ -1,5 +1,7 @@
-// STORM application shell (lot L0): Tauri window with the MapLibre map, engine reachable by command.
+// STORM application shell: Tauri window with the MapLibre map (lot P2.6), engine reachable by command.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod geo;
 
 use storm_core::bench::{Bench, BenchConfig};
 use storm_core::time::TICK_S;
@@ -16,9 +18,17 @@ fn engine_check() -> EngineCheck {
     EngineCheck { version: storm_core::version_string(), units, seconds, hash: format!("{:016x}", b.report().hash) }
 }
 
+// generate_context! expands to a HashMap: the engine rule does not apply to the shell.
+#[allow(clippy::disallowed_types)]
 fn main() {
+    let root = geo::root();
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![engine_check])
+        .register_asynchronous_uri_scheme_protocol("storm", move |_ctx, request, responder| {
+            let root = root.clone();
+            // File reads happen off the webview thread.
+            std::thread::spawn(move || responder.respond(geo::serve(&root, &request)));
+        })
+        .invoke_handler(tauri::generate_handler![engine_check, geo::geo_info])
         .run(tauri::generate_context!())
         .expect("error while running STORM");
 }

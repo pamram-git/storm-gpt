@@ -2,7 +2,14 @@
   "name": "storm-ui",
   "private": true,
   "version": "0.0.1",
-  "description": "STORM user interface (static, no bundler in L0)",
-  "scripts": { "build": "node build.mjs" },
-  "dependencies": { "maplibre-gl": "5.24.0", "milsymbol": "3.0.5" }
+  "description": "STORM user interface (static files, libraries vendored for offline use)",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "maplibre-gl": "5.24.0",
+    "milsymbol": "3.0.5",
+    "pmtiles": "4.5.0",
+    "@protomaps/basemaps": "5.7.2"
+  }
 }
