@@ -99,7 +99,11 @@ const THEMES = {
     relief: bands([[-700, '#000a10'], [-400, '#00121b'], [-200, '#001a25'], [-100, '#00222f'], [-60, '#012a38'],
       [-30, '#023341'], [-15, '#033a48'], [-6, '#04303d'], [-3, 'rgba(4, 48, 61, 0)']]),
     hill: { 'hillshade-exaggeration': 0.6, 'hillshade-shadow-color': '#000000', 'hillshade-highlight-color': '#2fd2f0', 'hillshade-accent-color': '#06303a' },
-    coast: [{ color: '#00e5ff', width: 5, opacity: 0.25, blur: 4 }, { color: '#8ff7ff', width: 0.9, opacity: 0.95 }],
+    // Thin coastline whose weight follows the zoom, with a faint glow (revised after P's review, 18/11/2026).
+    coast: [
+      { color: '#00e5ff', width: ['interpolate', ['linear'], ['zoom'], 5, 1.2, 9, 2.5, 13, 4], opacity: 0.12, blur: 2 },
+      { color: '#8ff7ff', width: ['interpolate', ['linear'], ['zoom'], 5, 0.35, 9, 0.6, 13, 1], opacity: 0.75 },
+    ],
     graticule: { step: 0.5, line: '#0c3a44', width: 0.5, text: '#2a8a97' },
     military: '#ff4d5e',
     unitHalo: '#010306',
