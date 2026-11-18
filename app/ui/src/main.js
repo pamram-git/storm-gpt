@@ -105,25 +105,137 @@ function theatreStyle(geo, theme) {
   return style;
 }
 
-const demo = [
-  ['SFSPCLFF--', 'HNoMS Skjold', 14.6, 55.2], ['SFAPMFF---', 'F-35A', 16.5, 56.2],
-  ['SHSPCLCO--', 'Soobrazitelny', 19.6, 54.75], ['SHGPUCD---', 'S-400 Baltiysk', 19.9, 54.65],
-];
+// ---- Engine bridge (lot P2.7) --------------------------------------------------------------
+// Frames: see app/src-tauri/src/sim.rs (header 40 bytes, 24 bytes per unit).
+const SIM = { info: null, meta: new Map(), latest: null, applied: 0, frame: null, selected: null,
+  seq: 0, sent: new Map(), latency: null, levels: [] };
+
+function decode(buf) {
+  const v = new DataView(buf);
+  if (v.getUint32(0, true) !== 0x4d525453) throw new Error('bad frame');
+  const f = { frame: v.getUint32(8, true), tick: Number(v.getBigUint64(12, true)), paused: v.getUint8(20) === 1,
+    level: v.getUint8(21), downgraded: v.getUint8(22) === 1, achieved: v.getFloat32(24, true),
+    lastSeq: v.getUint32(28, true), stepMs: v.getFloat32(32, true), n: v.getUint32(36, true), units: [] };
+  for (let i = 0, o = 40; i < f.n; i++, o += 24) {
+    f.units.push({ id: v.getUint32(o, true), side: v.getUint8(o + 4), alive: v.getUint8(o + 5) === 1,
+      hdg: v.getUint16(o + 6, true) / 100, lat: v.getFloat32(o + 8, true), lon: v.getFloat32(o + 12, true),
+      alt: v.getFloat32(o + 16, true), spd: v.getFloat32(o + 20, true) });
+  }
+  return f;
+}
+
+function unitFeatures(f) {
+  return { type: 'FeatureCollection', features: f.units.filter((u) => u.alive).map((u) => {
+    const m = SIM.meta.get(u.id) || { sidc: 'SUGP------', name: `#${u.id}` };
+    return { type: 'Feature', id: u.id, properties: { id: u.id, s: m.sidc, n: m.name, spd: Math.round(u.spd * 3.6) },
+      geometry: { type: 'Point', coordinates: [u.lon, u.lat] } };
+  }) };
+}
 
 function addUnits(map, theme) {
-  for (const [sidc] of demo) {
+  const sidcs = new Set([...SIM.meta.values()].map((m) => m.sidc));
+  for (const sidc of sidcs) {
     if (map.hasImage(sidc)) continue;
-    const c = new ms.Symbol(sidc, { size: 26 }).asCanvas();
+    const c = new ms.Symbol(sidc, { size: 22 }).asCanvas();
     map.addImage(sidc, c.getContext('2d').getImageData(0, 0, c.width, c.height));
   }
   if (map.getSource('units')) return;
-  map.addSource('units', { type: 'geojson', data: { type: 'FeatureCollection', features: demo.map(([s, n, lo, la]) => (
-    { type: 'Feature', properties: { s, n }, geometry: { type: 'Point', coordinates: [lo, la] } })) } });
+  const empty = { type: 'FeatureCollection', features: [] };
+  map.addSource('units', { type: 'geojson', data: SIM.frame ? unitFeatures(SIM.frame) : empty });
+  map.addLayer({ id: 'selected', type: 'circle', source: 'units', filter: ['==', ['get', 'id'], SIM.selected ?? -1],
+    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 7, 7, 11, 10, 17], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#ffd23f', 'circle-stroke-width': 2 } });
   map.addLayer({ id: 'units', type: 'symbol', source: 'units',
-    layout: { 'icon-image': ['get', 's'], 'icon-allow-overlap': true, 'text-field': ['get', 'n'],
-      'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.6], 'text-anchor': 'top', 'text-optional': true,
+    layout: { 'icon-image': ['get', 's'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.35, 7, 0.6, 10, 1],
+      'text-field': ['step', ['zoom'], '', 8, ['get', 'n']],
+      'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true,
       'text-transform': theme.unitText.upper ? 'uppercase' : 'none', 'text-letter-spacing': theme.unitText.spacing || 0 },
     paint: { 'text-color': theme.unitText.color, 'text-halo-color': theme.unitHalo, 'text-halo-width': 1.2 } });
+}
+
+function fmtClock(tick) {
+  const s = Math.floor(tick / 100), d = Math.floor(s / 86400);
+  const hh = String(Math.floor(s / 3600) % 24).padStart(2, '0'), mm = String(Math.floor(s / 60) % 60).padStart(2, '0');
+  return `J+${d} ${hh}:${mm}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function showTime(f) {
+  document.getElementById('play').textContent = f.paused ? '▶' : '❚❚';
+  document.getElementById('level').textContent = SIM.levels[f.level] || '?';
+  document.getElementById('clock').textContent = fmtClock(f.tick);
+  const ach = f.paused ? 'pause' : `réel ×${f.achieved < 10 ? f.achieved.toFixed(1) : Math.round(f.achieved)}`;
+  document.getElementById('speed').textContent = `${ach} · moteur ${f.stepMs.toFixed(1)} ms/img`;
+  if (f.downgraded) {
+    const el = document.getElementById('alert');
+    el.textContent = 'compression réduite : machine en limite';
+    setTimeout(() => { el.textContent = ''; }, 5000);
+  }
+  document.getElementById('lat').textContent = SIM.latency == null ? '' : `ordre → écran ${Math.round(SIM.latency)} ms`;
+}
+
+async function startSim(map) {
+  const info = await tauri.core.invoke('sim_info');
+  SIM.info = info;
+  SIM.levels = info.levels;
+  if (!info.ok) { report('engine', info.message); return; }
+  for (const u of info.units) SIM.meta.set(u.id, u);
+  if (map.isStyleLoaded()) addUnits(map, STORM_THEMES.THEMES[document.body.dataset.theme]);
+  const ch = new tauri.core.Channel();
+  ch.onmessage = (buf) => { SIM.latest = buf; };
+  await tauri.core.invoke('sim_subscribe', { channel: ch });
+  const tick = () => {
+    if (SIM.latest) {
+      const f = decode(SIM.latest instanceof ArrayBuffer ? SIM.latest : new Uint8Array(SIM.latest).buffer);
+      SIM.latest = null;
+      SIM.frame = f;
+      for (const [seq, t0] of SIM.sent) {
+        if (f.lastSeq >= seq) { SIM.latency = performance.now() - t0; SIM.sent.delete(seq); }
+      }
+      const src = map.getSource('units');
+      if (src) src.setData(unitFeatures(f));
+      showTime(f);
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+
+  const control = (args) => tauri.core.invoke('sim_control', args).catch((e) => report('control', e));
+  document.getElementById('play').onclick = () => control({ paused: !(SIM.frame && SIM.frame.paused) });
+  document.getElementById('slower').onclick = () => SIM.frame && control({ level: Math.max(0, SIM.frame.level - 1) });
+  document.getElementById('faster').onclick = () => SIM.frame && control({ level: Math.min(SIM.levels.length - 1, SIM.frame.level + 1) });
+  // Captured before MapLibre, which otherwise zooms on + and -.
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'SELECT') return;
+    const act = { ' ': 'play', '+': 'faster', '=': 'faster', '-': 'slower', '_': 'slower' }[e.key];
+    if (act) { e.preventDefault(); e.stopPropagation(); document.getElementById(act).click(); }
+    if (e.key === 'Escape') select(map, null);
+  }, true);
+
+  // Selection and orders: click a unit to select it, then click the map to send it there.
+  map.on('click', (e) => {
+    const hit = map.queryRenderedFeatures(e.point, { layers: ['units'] })[0];
+    if (hit) { select(map, hit.properties.id); return; }
+    if (SIM.selected == null) return;
+    const seq = ++SIM.seq;
+    SIM.sent.set(seq, performance.now());
+    tauri.core.invoke('sim_order', { seq, unit: SIM.selected, kind: 'goto', lat: e.lngLat.lat, lon: e.lngLat.lng })
+      .catch((err) => report('order', err));
+  });
+  map.on('mouseenter', 'units', () => { map.getCanvas().style.cursor = 'pointer'; });
+  map.on('mouseleave', 'units', () => { map.getCanvas().style.cursor = ''; });
+  const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 14 });
+  map.on('mousemove', 'units', (e) => {
+    const p = e.features[0].properties, m = SIM.meta.get(p.id);
+    popup.setLngLat(e.lngLat).setHTML(`<b>${m ? m.name : p.id}</b><br>${m ? m.domain : ''} · ${m && m.side === 1 ? 'rouge' : 'bleu'} · ${p.spd} km/h`).addTo(map);
+  });
+  map.on('mouseleave', 'units', () => popup.remove());
+}
+
+function select(map, id) {
+  SIM.selected = id;
+  if (map.getLayer('selected')) map.setFilter('selected', ['==', ['get', 'id'], id ?? -1]);
+  const m = id == null ? null : SIM.meta.get(id);
+  document.getElementById('sel').textContent = m ? `sélection : ${m.name} — cliquer sur la carte pour l'y envoyer` : '';
 }
 
 async function start() {
@@ -149,6 +261,7 @@ async function start() {
     map.addImage(e.id, sprite.ctx.getImageData(icon.x, icon.y, icon.width, icon.height), { pixelRatio: sprite.ratio });
   });
   map.on('style.load', () => addUnits(map, THEMES[themeKey]));
+  if (tauri) startSim(map).catch((e) => report('engine', e));
   select.onchange = () => {
     themeKey = select.value;
     document.body.dataset.theme = themeKey;

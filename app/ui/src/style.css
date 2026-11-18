@@ -26,3 +26,19 @@ body[data-theme=futurist] #timebar b{color:#8ff7ff;text-shadow:0 0 6px #00e5ff}
 body[data-theme=futurist] #timebar button,body[data-theme=futurist] #timebar select{background:transparent;border-color:#00b8cc;color:#8ff7ff;border-radius:0;box-shadow:0 0 6px rgba(0,229,255,.35) inset}
 body[data-theme=futurist] .maplibregl-ctrl-group{background:#020a0f;box-shadow:0 0 8px rgba(0,229,255,.4)}
 body[data-theme=futurist] .maplibregl-ctrl-group button span{filter:invert(1) sepia(1) hue-rotate(140deg) saturate(4)}
+/* Time controls (lot P2.7/P2.9) */
+#timebar .tc{margin-left:14px}
+#timebar .tc button{float:none;margin:0 2px;padding:0 8px;min-width:28px}
+#timebar .tc span{margin-left:8px}
+#timebar #clock{font-variant-numeric:tabular-nums;color:#dfe7ef}
+#timebar #level{display:inline-block;min-width:34px;text-align:center;margin:0 2px !important;color:#dfe7ef}
+#timebar #sel{color:#ffd23f}
+#timebar #alert{color:#ff7a59}
+#timebar #ver,#timebar #status{font-size:11px;opacity:.7}
+/* Theme menu: the open list must follow the theme (white by default in WebView2) */
+#timebar select option{background:#101c2b;color:#dfe7ef}
+body[data-theme=modern] #timebar select option{background:#17212b;color:#c9d3dc}
+body[data-theme=futurist] #timebar select option{background:#020a0f;color:#8ff7ff}
+body[data-theme=futurist] #timebar #clock,body[data-theme=futurist] #timebar #level{color:#8ff7ff}
+#attrib #foot{float:right;margin-left:12px}
+#attrib #foot span{margin:0}

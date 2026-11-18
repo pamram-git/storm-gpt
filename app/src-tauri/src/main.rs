@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod geo;
+mod sim;
 
 use storm_core::bench::{Bench, BenchConfig};
 use storm_core::time::TICK_S;
@@ -22,13 +23,15 @@ fn engine_check() -> EngineCheck {
 #[allow(clippy::disallowed_types)]
 fn main() {
     let root = geo::root();
+    let sim = sim::Sim::start();
     tauri::Builder::default()
+        .manage(sim)
         .register_asynchronous_uri_scheme_protocol("storm", move |_ctx, request, responder| {
             let root = root.clone();
             // File reads happen off the webview thread.
             std::thread::spawn(move || responder.respond(geo::serve(&root, &request)));
         })
-        .invoke_handler(tauri::generate_handler![engine_check, geo::geo_info])
+        .invoke_handler(tauri::generate_handler![engine_check, geo::geo_info, sim::sim_info, sim::sim_subscribe, sim::sim_control, sim::sim_order])
         .run(tauri::generate_context!())
         .expect("error while running STORM");
 }

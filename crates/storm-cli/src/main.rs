@@ -6,7 +6,7 @@
 //!                                                    resume, replay; compares fingerprints and times each step
 //!   storm version
 
-mod scenario;
+use storm_scenario as scenario;
 
 use std::path::Path;
 use storm_core::bench::{Bench, BenchConfig};

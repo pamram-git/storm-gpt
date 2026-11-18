@@ -11,6 +11,7 @@ name = "storm"
 path = "src/main.rs"
 
 [dependencies]
+storm-scenario.workspace = true
 storm-geo.workspace = true
 storm-core.workspace = true
 storm-data.workspace = true

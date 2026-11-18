@@ -3543,6 +3543,8 @@ version = "0.0.1"
 dependencies = [
  "serde",
  "storm-core",
+ "storm-data",
+ "storm-scenario",
  "tauri",
  "tauri-build",
 ]
@@ -3555,6 +3557,7 @@ dependencies = [
  "storm-core",
  "storm-data",
  "storm-geo",
+ "storm-scenario",
 ]
 
 [[package]]
@@ -3590,6 +3593,7 @@ name = "storm-scenario"
 version = "0.0.1"
 dependencies = [
  "storm-core",
+ "storm-data",
 ]
 
 [[package]]
