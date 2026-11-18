@@ -8,10 +8,12 @@
 //! - Replay = initial image + journal of orders: re-applying each order at its journaled tick
 //!   reproduces the run bit for bit. Key frames every 15 simulated minutes allow seeking.
 
-use super::{AirModels, Clock, Engine, JournalEntry, Orders, Sea, SeaModels, Stats, Unit, Wind};
+use super::{AirModels, Clock, Engine, GroundModels, JournalEntry, Orders, Sea, SeaModels, Stats, Unit, Wind};
 use crate::time::Tick;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+use std::sync::Arc;
+use crate::ground::Land;
 
 const MAGIC: &[u8; 8] = b"STORMSAV";
 /// Save format; bumped on every incompatible change (migrations then become explicit).
@@ -36,6 +38,7 @@ pub struct Snapshot {
     pub wind: Wind,
     pub sea_models: SeaModels,
     pub sea: Sea,
+    pub ground_models: GroundModels,
 }
 
 #[derive(Debug, PartialEq)]
@@ -80,16 +83,19 @@ impl Engine {
             pending: o.pending.iter().map(|(k, c)| (*k, *c)).collect(), journal: o.journal.clone(), stats: self.stats(),
             air_models: self.world.resource::<AirModels>().clone(), wind: self.wind(),
             sea_models: self.world.resource::<SeaModels>().clone(), sea: self.sea(),
+            ground_models: self.world.resource::<GroundModels>().clone(),
         }
     }
 
-    /// Rebuild an engine from an image; resuming gives exactly the same future as never stopping.
+    /// Rebuild an engine from an image; resuming gives exactly the same future as never stopping,
+    /// once the same land data is set again (`set_land`; flat by default).
     pub fn from_snapshot(s: &Snapshot) -> Result<Engine, String> {
         let mut e = Engine::new(s.seed);
         *e.world.resource_mut::<AirModels>() = s.air_models.clone();
         e.set_wind(s.wind);
         *e.world.resource_mut::<SeaModels>() = s.sea_models.clone();
         e.set_sea(s.sea);
+        *e.world.resource_mut::<GroundModels>() = s.ground_models.clone();
         for u in &s.units {
             if e.index.contains_key(&u.id) { return Err(format!("save: unit {} appears twice", u.id.0)); }
             e.insert(*u);
@@ -104,9 +110,10 @@ impl Engine {
     }
 
     /// Replay: start from `initial` (an image taken before any order of `journal`) and re-apply
-    /// each journaled order at its tick, up to `until`.
-    pub fn replay(initial: &Snapshot, journal: &[JournalEntry], until: Tick) -> Result<Engine, String> {
+    /// each journaled order at its tick, up to `until`, on the land data of the original run.
+    pub fn replay(initial: &Snapshot, journal: &[JournalEntry], until: Tick, land: &Arc<dyn Land>) -> Result<Engine, String> {
         let mut e = Engine::from_snapshot(initial)?;
+        e.set_land(land.clone());
         {
             let mut o = e.world.resource_mut::<Orders>();
             for j in journal.iter().filter(|j| j.tick >= initial.tick) {
@@ -123,12 +130,13 @@ impl Engine {
 pub struct Replay {
     journal: Vec<JournalEntry>,
     frames: BTreeMap<Tick, Vec<u8>>,
+    land: Arc<dyn Land>,
 }
 
 impl Replay {
     /// Run the whole replay once up to `end`, keeping a compressed key frame every 15 minutes.
-    pub fn build(initial: Snapshot, journal: Vec<JournalEntry>, end: Tick) -> Result<(Replay, Engine), String> {
-        let mut e = Engine::replay(&initial, &journal, initial.tick)?;
+    pub fn build(initial: Snapshot, journal: Vec<JournalEntry>, end: Tick, land: Arc<dyn Land>) -> Result<(Replay, Engine), String> {
+        let mut e = Engine::replay(&initial, &journal, initial.tick, &land)?;
         let mut frames = BTreeMap::new();
         frames.insert(e.tick(), e.snapshot().to_bytes());
         while e.tick() < end {
@@ -136,7 +144,7 @@ impl Replay {
             e.run_until(next);
             if e.tick().0 % KEYFRAME_TICKS == 0 { frames.insert(e.tick(), e.snapshot().to_bytes()); }
         }
-        Ok((Replay { journal, frames }, e))
+        Ok((Replay { journal, frames, land }, e))
     }
 
     pub fn keyframes(&self) -> Vec<Tick> { self.frames.keys().copied().collect() }
@@ -147,6 +155,6 @@ impl Replay {
         let s = Snapshot::from_bytes(bytes).map_err(|e| e.to_string())?;
         // Orders already applied are in the frame's journal; later ones still have to be fed.
         let later: Vec<JournalEntry> = self.journal.iter().filter(|j| j.tick >= s.tick).copied().collect();
-        Engine::replay(&s, &later, t)
+        Engine::replay(&s, &later, t, &self.land)
     }
 }

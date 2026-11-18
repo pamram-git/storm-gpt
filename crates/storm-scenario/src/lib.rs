@@ -37,6 +37,7 @@ pub fn build(base: &Base, n: usize, seed: u64) -> Result<Engine, String> {
     // One flight model per aircraft type in play, registered on first use (deterministic order).
     let mut air: std::collections::BTreeMap<u32, Option<(u32, f64)>> = std::collections::BTreeMap::new();
     let mut sea_models: std::collections::BTreeMap<u32, Option<(u32, f64)>> = std::collections::BTreeMap::new();
+    let mut ground_models: std::collections::BTreeMap<u32, Option<(u32, f64)>> = std::collections::BTreeMap::new();
     for i in 0..n {
         let red = i % 2 == 1;
         let x = r(i, 1);
@@ -62,6 +63,12 @@ pub fn build(base: &Base, n: usize, seed: u64) -> Result<Engine, String> {
                 (e.add_sea_model(m), fuel)
             }))
         } else { None };
+        let ground = if d == Domain::Ground {
+            *ground_models.entry(platform).or_insert_with(|| models::ground_model(&base.platforms[platform as usize]).map(|m| {
+                let fuel = m.fuel_max;
+                (e.add_ground_model(m), fuel)
+            }))
+        } else { None };
         let (motion, spd, fuel, speed) = match (model, sea) {
             // Aircraft fly at the cruise speed of their tables, on full internal fuel.
             (Some((k, fuel)), _) => { let v = e.air_model(k).map(|m| m.v_cruise(alt)).unwrap_or(vmax); (Motion::Air(k), v, fuel, v) }
@@ -73,7 +80,11 @@ pub fn build(base: &Base, n: usize, seed: u64) -> Result<Engine, String> {
                 }).unwrap_or(vmax);
                 (Motion::Sea(k), 0.0, fuel, v)
             }
-            _ => (Motion::Kinematic, 0.0, 0.0, vmax),
+            _ => match ground {
+                // Vehicles drive at their road speed; the land slows them down.
+                Some((k, fuel)) => (Motion::Ground(k), 0.0, fuel, vmax),
+                None => (Motion::Kinematic, 0.0, 0.0, vmax),
+            },
         };
         e.spawn(UnitSpec { id, side: red as u8, platform, lat, lon, alt, hdg: 0.0, max_speed: vmax, motion, spd, fuel })?;
         let ((ta0, ta1), (to0, to1)) = area(!red);

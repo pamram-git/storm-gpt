@@ -13,7 +13,7 @@
 //!
 //! Every function is pure: the new state depends only on the previous one (ADR-03).
 
-use crate::math::{self, TAU};
+use crate::math;
 use serde::{Deserialize, Serialize};
 
 /// What a propulsion plant draws from.
@@ -145,7 +145,7 @@ pub fn step(m: &SeaModel, s: &SeaState, c: &SeaControl, ss: f64, dt: f64) -> Sea
         vs = (0.02 * (want - s.h)).clamp(-rate, rate);
     }
     let h = (s.h + vs * dt).clamp(m.max_depth.min(0.0), 0.0);
-    let mut n = SeaState { v, h, hdg: math::fmod(s.hdg + turn * dt + TAU, TAU), vs, ..*s };
+    let mut n = SeaState { v, h, hdg: math::wrap_tau(s.hdg + turn * dt), vs, ..*s };
     if let Some(p) = plant {
         let used = p.flow(s.h, v) * dt;
         match p.store {

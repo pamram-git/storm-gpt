@@ -5,10 +5,25 @@ use super::save::{Replay, SaveError, Snapshot, KEYFRAME_TICKS};
 use super::*;
 use crate::math::DEG;
 
+/// Synthetic land: rolling hills, a forest band from 54.15 to 54.3°N, a lake around (54.6°N, 14.9°E).
+struct TestLand;
+impl crate::ground::Land for TestLand {
+    fn elevation(&self, lat: f64, lon: f64) -> f64 { 60.0 + 40.0 * crate::math::sin(lon * 400.0) * crate::math::cos(lat * 300.0) }
+    fn cover(&self, lat: f64, lon: f64) -> crate::ground::Cover {
+        use crate::ground::Cover;
+        let (la, lo) = (lat / DEG, lon / DEG);
+        if (la - 54.6).abs() < 0.05 && (lo - 14.9).abs() < 0.08 { Cover::Water } else if la > 54.15 && la < 54.3 { Cover::Tree } else { Cover::Crop }
+    }
+}
+fn test_land() -> std::sync::Arc<dyn crate::ground::Land> { std::sync::Arc::new(TestLand) }
+
 /// `n` units; one in four (ids 1003, 1007…) is an aircraft flying the test flight model, one in
-/// four (ids 1002, 1006…) a submarine with the test model.
+/// four (ids 1002, 1006…) a submarine with the test model, one in four (ids 1001, 1005…) a tank
+/// on the synthetic land.
 fn world(n: u32, seed: u64) -> Engine {
     let mut e = Engine::new(seed);
+    e.set_land(test_land());
+    let tank = e.add_ground_model(crate::ground::test_tank());
     let fighter = e.add_air_model(crate::flight::test_fighter());
     let kilo = e.add_sea_model(crate::naval::test_kilo());
     for i in 0..n {
@@ -17,6 +32,7 @@ fn world(n: u32, seed: u64) -> Engine {
         let air = i % 4 == 3;
         let (motion, alt, spd, fuel, max_speed) = if air { (Motion::Air(fighter), 3000.0 + i as f64, 240.0, 1500.0 + i as f64, 340.0) }
                                                   else if i % 4 == 2 { (Motion::Sea(kilo), -50.0 - i as f64 % 30.0, 0.0, 100_000.0, 12.0) }
+                                                  else if i % 4 == 1 { (Motion::Ground(tank), 0.0, 0.0, 1100.0, 60.0 / 3.6) }
                                                   else { (Motion::Kinematic, 0.0, 0.0, 0.0, 5.0 + (i % 50) as f64) };
         e.spawn(UnitSpec { id: UnitId(1000 + i), side: (i % 2) as u8, platform: i % 17, lat, lon, alt,
                            hdg: 0.0, max_speed, motion, spd, fuel }).unwrap();
@@ -88,9 +104,10 @@ fn continuous_equals_save_resume_equals_replay() {
     run(&mut b, &s, 8_123);
     let bytes = b.snapshot().to_bytes();
     let mut b = Engine::from_snapshot(&Snapshot::from_bytes(&bytes).unwrap()).unwrap();
+    b.set_land(test_land());
     run(&mut b, &s, end);
 
-    let c = Engine::replay(&initial, a.journal(), Tick(end)).unwrap();
+    let c = Engine::replay(&initial, a.journal(), Tick(end), &a.land()).unwrap();
 
     assert_eq!(a.fingerprint(), b.fingerprint());
     assert_eq!(a.fingerprint(), c.fingerprint());
@@ -118,7 +135,7 @@ fn replay_key_frames_allow_seeking() {
     let initial = a.snapshot();
     let end = 2 * KEYFRAME_TICKS + 1234;
     run(&mut a, &s, end);
-    let (r, last) = Replay::build(initial, a.journal().to_vec(), Tick(end)).unwrap();
+    let (r, last) = Replay::build(initial, a.journal().to_vec(), Tick(end), a.land()).unwrap();
     assert_eq!(last.fingerprint(), a.fingerprint());
     assert_eq!(r.keyframes(), vec![Tick(0), Tick(KEYFRAME_TICKS), Tick(2 * KEYFRAME_TICKS)]);
     let mid = Tick(KEYFRAME_TICKS + 777);
@@ -182,6 +199,31 @@ fn submarine_sails_dives_and_stops_at_its_point() {
     e.run_until(Tick(100 * 3900));
     let v = e.unit(id).unwrap();
     assert!(v.spd < 0.05 && motion::distance_bearing(u.lat, u.lon, v.lat, v.lon).0 < 60.0, "{v:?}");
+}
+
+#[test]
+fn tank_slows_in_forest_and_stops_at_water() {
+    let mut e = world(2, 6);
+    let id = UnitId(1001);
+    let land = TestLand;
+    use crate::ground::Land;
+    // Across crops then into the forest band (north): slower in the forest.
+    e.submit(Command::Goto { unit: id, lat: 54.28 * DEG, lon: 14.0 * DEG, speed: 99.0 });
+    let speed_in = |e: &mut Engine, cover: crate::ground::Cover| {
+        for _ in 0..200_000 { e.step(); let u = e.unit(id).unwrap(); if land.cover(u.lat, u.lon) == cover && e.tick().0.is_multiple_of(1000) { return u.spd; } }
+        panic!("never reached {cover:?}");
+    };
+    let crop = speed_in(&mut e, crate::ground::Cover::Crop);
+    let tree = speed_in(&mut e, crate::ground::Cover::Tree);
+    assert!(tree < 0.6 * crop, "crop {crop} tree {tree}");
+    let u = e.unit(id).unwrap();
+    assert!((u.alt - land.elevation(u.lat, u.lon)).abs() < 1e-9 && u.fuel < 1100.0);
+    // Towards the lake: stops at its edge.
+    e.submit(Command::Goto { unit: id, lat: 54.6 * DEG, lon: 14.9 * DEG, speed: 99.0 });
+    e.run_until(Tick(e.tick().0 + 100 * 3 * 3600));
+    let u = e.unit(id).unwrap();
+    assert!(u.spd < 0.01 && matches!(u.task, Task::Goto { .. }), "{u:?}");
+    assert_ne!(land.cover(u.lat, u.lon), crate::ground::Cover::Water);
 }
 
 #[test]

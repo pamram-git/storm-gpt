@@ -17,7 +17,7 @@
 //! Helicopters use a simpler model (speed and climb rates, fuel interpolated on speed).
 //! Every function is pure: the new state depends only on the previous one (ADR-03).
 
-use crate::math::{self, atan2, cos, exp, pow, sin, sq, sqrt, PI, TAU};
+use crate::math::{self, atan2, cos, exp, pow, sin, sq, sqrt};
 use serde::{Deserialize, Serialize};
 
 /// Standard gravity (m/s²).
@@ -235,7 +235,7 @@ pub const N_NAV: f64 = 2.5;
 pub struct StepInfo { pub thrust: f64, pub drag: f64, pub flow: f64, pub n: f64 }
 
 /// Signed smallest angle from `a` to `b` (rad).
-pub fn angle_diff(a: f64, b: f64) -> f64 { math::fmod(b - a + 3.0 * PI, TAU) - PI }
+pub fn angle_diff(a: f64, b: f64) -> f64 { math::wrap_pi(b - a) }
 
 /// Heading to fly to make good `course` with wind (east, north m/s) at airspeed `v`.
 pub fn wind_correction(course: f64, v: f64, wind: (f64, f64)) -> f64 {
@@ -243,7 +243,7 @@ pub fn wind_correction(course: f64, v: f64, wind: (f64, f64)) -> f64 {
     // Crosswind component, positive from the left of the course.
     let cross = wind.0 * cos(course) - wind.1 * sin(course);
     let k = (cross / v).clamp(-0.9, 0.9);
-    math::fmod(course - math::asin(k) + TAU, TAU)
+    math::wrap_tau(course - math::asin(k))
 }
 
 /// Ground velocity (east, north, m/s) from airspeed, heading, climb angle and wind.
@@ -253,7 +253,7 @@ pub fn ground_velocity(v: f64, hdg: f64, vs: f64, wind: (f64, f64)) -> (f64, f64
 }
 
 /// Course over ground (rad) and ground speed (m/s) of a ground velocity.
-pub fn track(gv: (f64, f64)) -> (f64, f64) { (math::fmod(atan2(gv.0, gv.1) + TAU, TAU), sqrt(sq(gv.0) + sq(gv.1))) }
+pub fn track(gv: (f64, f64)) -> (f64, f64) { (math::wrap_tau(atan2(gv.0, gv.1)), sqrt(sq(gv.0) + sq(gv.1))) }
 
 /// One step of `dt` seconds. A pure function of the previous state.
 pub fn step(m: &AirModel, s: &AirState, c: &AirControl, dt: f64) -> (AirState, StepInfo) {
@@ -296,7 +296,7 @@ fn step_fixed(m: &AirModel, s: &AirState, c: &AirControl, dt: f64) -> (AirState,
     let ns = AirState {
         v: (v + acc * dt).clamp(v_min.min(v), vmax.max(v)),
         h: s.h + vs * dt,
-        hdg: math::fmod(s.hdg + turn * dt + TAU, TAU),
+        hdg: math::wrap_tau(s.hdg + turn * dt),
         fuel: (s.fuel - flow * dt).max(0.0),
         vs, turn,
     };
@@ -312,7 +312,7 @@ fn step_rotary(m: &AirModel, s: &AirState, c: &AirControl, dt: f64) -> (AirState
     let turn = (0.5 * angle_diff(s.hdg, c.hdg)).clamp(-w_max, w_max);
     let vs = if s.fuel > 0.0 { (0.05 * (c.alt.min(m.ceiling) - s.h)).clamp(-8.0, 8.0) } else { -10.0 };
     let flow = if s.fuel > 0.0 { m.flow_speed(s.h, v) } else { 0.0 };
-    let ns = AirState { v: v.max(0.0), h: s.h + vs * dt, hdg: math::fmod(s.hdg + turn * dt + TAU, TAU), fuel: (s.fuel - flow * dt).max(0.0), vs, turn };
+    let ns = AirState { v: v.max(0.0), h: s.h + vs * dt, hdg: math::wrap_tau(s.hdg + turn * dt), fuel: (s.fuel - flow * dt).max(0.0), vs, turn };
     (ns, StepInfo { thrust: 0.0, drag: 0.0, flow, n: 1.0 })
 }
 
@@ -333,6 +333,7 @@ pub(crate) fn test_fighter() -> AirModel {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::math::PI;
 
     const KT: f64 = 1852.0 / 3600.0;
 

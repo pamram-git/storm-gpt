@@ -2,6 +2,7 @@
 //!   storm bench [units] [seconds] [calm]   reference scenario, prints compression and state hash
 //!   storm base <storm-base.bin>            load a compiled equipment base and time it
 //!   storm run <base.bin> [units] [minutes] [save.sav]   reference scenario from the base, optional final save
+//!                                                    (STORM_TERRAIN=<engine grid folder>: ground vehicles on real relief)
 //!   storm demo <base.bin> [units] [minutes]          end-of-lot P1 demonstration: run, save at mid-course,
 //!                                                    resume, replay; compares fingerprints and times each step
 //!   storm range <base.bin> <name>                    ferry range of the matching aircraft (P3.2 flight model),
@@ -36,6 +37,12 @@ fn run(args: &[String]) -> Result<(), String> {
     let (units, minutes): (usize, f64) = (arg(args, 3, 2000), arg(args, 4, 60.0));
     let t0 = now();
     let mut e = scenario::build(&base, units, 0x5702_2026)?;
+    // Optional land data for ground vehicles: STORM_TERRAIN = folder of the engine grids (.ster).
+    if let Ok(dir) = std::env::var("STORM_TERRAIN") {
+        let t = storm_geo::terrain::Terrain::open(&dir, 2048).map_err(|e| format!("{dir}: {e}"))?;
+        e.set_land(std::sync::Arc::new(t));
+        println!("terrain: {dir}");
+    }
     let setup = t0.elapsed().as_secs_f64();
     let end = Tick((minutes * 60.0 / TICK_S) as u64);
     let wall = timed_run(&mut e, end);
@@ -163,7 +170,7 @@ fn demo(args: &[String]) -> Result<(), String> {
 
     // 3. Replay from the initial image and the journal, with key frames.
     let t3 = now();
-    let (r, c) = storm_core::engine::save::Replay::build(initial, a.journal().to_vec(), end)?;
+    let (r, c) = storm_core::engine::save::Replay::build(initial, a.journal().to_vec(), end, a.land())?;
     let replay = t3.elapsed().as_secs_f64();
     let fc = c.fingerprint();
     println!("3. replay           : {replay:.2}s, {} key frames, fingerprint {fc:016x} {}", r.keyframes().len(), if fc == fa { "= continuous" } else { "DIFFERENT" });

@@ -5,6 +5,7 @@
 
 use storm_core::flight::{AirModel, BandInput, Wing};
 use storm_core::naval::{Plant, PlantBand, SeaModel, Store};
+use storm_core::ground::GroundModel;
 use storm_data::{Domain, EngineKind, FuelKind, Platform, Throttle};
 
 /// Correction of the DB3K fuel flows of jet aircraft (decision of P, 18/11/2026): the tables give
@@ -119,6 +120,24 @@ pub fn sea_model(p: &Platform) -> Option<SeaModel> {
         lithium: tanks.iter().any(|t| t.kind == FuelKind::LithiumIon),
         plants,
     })
+}
+
+/// Wheeled ground classes (WinSPMBT vocabulary); every other vehicle class is taken as tracked.
+pub const WHEELED: [&str; 8] = ["APC (Wheel)", "Light APC", "Scout Vehicle", "Armoured Car", "Heavy Armoured Car", "Truck", "Radar Vehicle", "APC"];
+
+/// Ground vehicle model from the base record (not for CMO groups nor towed pieces).
+pub fn ground_model(p: &Platform) -> Option<GroundModel> {
+    if p.domain != Domain::Ground || p.class.starts_with("db3k-group-") || matches!(p.class.as_str(), "Towed Artillery" | "Mortar") { return None; }
+    let tracked = !(p.class.contains("Wheel") || WHEELED.contains(&p.class.as_str()));
+    let tanks: &[storm_data::Tank] = p.fuel.as_ref().map(|t| t.value.as_slice()).unwrap_or(&[]);
+    let engine = p.propulsion.as_ref().and_then(|t| t.value.iter().find(|e| e.kind.fuel().is_some()));
+    let mut rows: Vec<(f64, f64)> = engine.map(|e| e.performance.iter().filter(|r| r.speed > 0.0).map(|r| (r.speed, r.consumption)).collect()).unwrap_or_default();
+    rows.sort_by(|x, y| x.0.total_cmp(&y.0).then(x.1.total_cmp(&y.1)));
+    rows.dedup_by(|x, y| x.0 <= y.0);
+    let fuel_max = engine.and_then(|e| e.kind.fuel()).map(|k| tanks.iter().filter(|t| t.kind.is_mass() && k.contains(&t.kind)).map(|t| t.capacity).sum()).unwrap_or(0.0);
+    let road_speed = p.max_speed.as_ref().map(|t| t.value).or(rows.last().map(|r| r.0))?;
+    if fuel_max <= 0.0 { rows.clear(); }
+    Some(GroundModel { tracked, road_speed, rows, fuel_max })
 }
 
 /// Distance (m) run at a steady `speed` and depth until the store that plant draws from is empty

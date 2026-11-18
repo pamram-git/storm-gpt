@@ -45,6 +45,8 @@ pub enum Motion {
     Air(u32),
     /// Ship or submarine model (P3.3): index in the engine's sea models.
     Sea(u32),
+    /// Ground vehicle model (P3.4): index in the engine's ground models.
+    Ground(u32),
 }
 
 /// Full state of one unit (kinematics, motion model, fuel; sensors, weapons, damage come in P4 to P5).
@@ -154,6 +156,15 @@ pub struct AirModels(pub Vec<crate::flight::AirModel>);
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct SeaModels(pub Vec<crate::naval::SeaModel>);
 
+/// Ground vehicle models in play, indexed by `Motion::Ground`.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct GroundModels(pub Vec<crate::ground::GroundModel>);
+
+/// Land data (elevation, cover) read by ground vehicles. External to the saved image: a save is
+/// resumed with the same geographic data (checked by its fingerprint at load time, lot P3.10).
+#[derive(Resource, Clone)]
+pub struct LandData(pub std::sync::Arc<dyn crate::ground::Land>);
+
 /// Sea state (Douglas scale 0–9), uniform until P3.8 derives it from the wind.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Sea { pub state: f64 }
@@ -174,8 +185,9 @@ fn schedule(rate: Rate) -> Schedule {
     let mut s = Schedule::default();
     s.set_executor(SingleThreadedExecutor::new());
     match rate {
-        Rate::Hz10 => { s.add_systems(motion::move_units); }
-        Rate::Hz100 | Rate::Hz1 | Rate::Hz01 => {} // filled by P3 (environment), P4 (sensors), P5 (weapons), P8 (AI)
+        Rate::Hz10 => { s.add_systems(motion::move_fast); }
+        Rate::Hz1 => { s.add_systems(motion::move_slow); }
+        Rate::Hz100 | Rate::Hz01 => {} // filled by P3 (environment), P4 (sensors), P5 (weapons), P8 (AI)
     }
     s
 }
@@ -188,6 +200,8 @@ impl Engine {
         world.insert_resource(Stats::default());
         world.insert_resource(AirModels::default());
         world.insert_resource(SeaModels::default());
+        world.insert_resource(GroundModels::default());
+        world.insert_resource(LandData(std::sync::Arc::new(crate::ground::Flat)));
         world.insert_resource(Sea::default());
         world.insert_resource(Wind::default());
         Engine { world, schedules: Rate::ALL.iter().map(|&r| (r, schedule(r))).collect(), index: BTreeMap::new() }
@@ -202,6 +216,9 @@ impl Engine {
         }
         if let Motion::Air(i) = s.motion && i as usize >= self.world.resource::<AirModels>().0.len() {
             return Err(format!("unit {}: unknown flight model {i}", s.id.0));
+        }
+        if let Motion::Ground(i) = s.motion && i as usize >= self.world.resource::<GroundModels>().0.len() {
+            return Err(format!("unit {}: unknown ground model {i}", s.id.0));
         }
         let (mut battery, mut aip) = (0.0, 0.0);
         if let Motion::Sea(i) = s.motion {
@@ -231,6 +248,16 @@ impl Engine {
         (v.0.len() - 1) as u32
     }
     pub fn sea_model(&self, i: u32) -> Option<&crate::naval::SeaModel> { self.world.resource::<SeaModels>().0.get(i as usize) }
+    /// Register a ground vehicle model; returns its index for `Motion::Ground`.
+    pub fn add_ground_model(&mut self, m: crate::ground::GroundModel) -> u32 {
+        let mut v = self.world.resource_mut::<GroundModels>();
+        v.0.push(m);
+        (v.0.len() - 1) as u32
+    }
+    pub fn ground_model(&self, i: u32) -> Option<&crate::ground::GroundModel> { self.world.resource::<GroundModels>().0.get(i as usize) }
+    /// Land data for ground vehicles (default: flat, unknown cover).
+    pub fn set_land(&mut self, land: std::sync::Arc<dyn crate::ground::Land>) { self.world.insert_resource(LandData(land)); }
+    pub fn land(&self) -> std::sync::Arc<dyn crate::ground::Land> { self.world.resource::<LandData>().0.clone() }
     pub fn set_sea(&mut self, s: Sea) { *self.world.resource_mut::<Sea>() = s; }
     pub fn sea(&self) -> Sea { *self.world.resource::<Sea>() }
     pub fn set_wind(&mut self, w: Wind) { *self.world.resource_mut::<Wind>() = w; }
@@ -303,7 +330,7 @@ impl Engine {
             f.add(u.platform as u64);
             for x in [u.lat, u.lon, u.alt, u.hdg, u.spd, u.max_speed, u.fuel, u.cmd_spd, u.cmd_alt, u.vs, u.battery, u.aip] { f.add(x.to_bits()); }
             f.add(u.alive as u64);
-            match u.motion { Motion::Kinematic => f.add(0), Motion::Air(i) => { f.add(1); f.add(i as u64); } Motion::Sea(i) => { f.add(2); f.add(i as u64); } }
+            match u.motion { Motion::Kinematic => f.add(0), Motion::Air(i) => { f.add(1); f.add(i as u64); } Motion::Sea(i) => { f.add(2); f.add(i as u64); } Motion::Ground(i) => { f.add(3); f.add(i as u64); } }
             match u.task {
                 Task::Idle => f.add(0),
                 Task::Goto { lat, lon, speed } => { f.add(1); f.add(lat.to_bits()); f.add(lon.to_bits()); f.add(speed.to_bits()); }
@@ -323,7 +350,7 @@ impl Engine {
 /// their heading at loiter speed, `SetAltitude` sets the commanded altitude (depth for submarines).
 /// Ships and submarines slow down and stop through their model.
 fn apply(u: &mut Unit, c: Command) {
-    let air = matches!(u.motion, Motion::Air(_) | Motion::Sea(_));
+    let air = matches!(u.motion, Motion::Air(_) | Motion::Sea(_) | Motion::Ground(_));
     match c {
         Command::Goto { lat, lon, speed, .. } => { u.task = Task::Goto { lat, lon, speed: speed.max(0.0) }; u.cmd_spd = speed.max(0.0); }
         Command::SetSpeed { speed, .. } => {
@@ -332,7 +359,7 @@ fn apply(u: &mut Unit, c: Command) {
             match &mut u.task { Task::Goto { speed: v, .. } => *v = s, Task::Idle => if !air { u.spd = s } }
         }
         Command::SetHeading { hdg, .. } => { u.task = Task::Idle; u.hdg = crate::math::fmod(hdg, crate::math::TAU); }
-        Command::SetAltitude { alt, .. } => if air { u.cmd_alt = alt } else { u.alt = alt },
+        Command::SetAltitude { alt, .. } => match u.motion { Motion::Ground(_) => {} _ if air => u.cmd_alt = alt, _ => u.alt = alt },
         Command::Stop { .. } => { u.task = Task::Idle; if air { u.cmd_spd = 0.0 } else { u.spd = 0.0 } }
     }
 }

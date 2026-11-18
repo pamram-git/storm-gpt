@@ -26,7 +26,8 @@ use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::{self, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, RwLock};
 
 pub const MAGIC: &[u8; 8] = b"STORMTER";
 pub const FORMAT: u32 = 1;
@@ -86,12 +87,12 @@ struct Cell {
 type CellKey = (u8, i32, i32);
 type TileKey = (u8, i32, i32, u32);
 
-/// Bounded, least-recently-used tile cache. Ordered maps only (engine rule, ADR-04).
+/// Bounded tile cache, least recently used out. Ordered maps only (engine rule, ADR-04).
+/// Hits take a shared read lock and stamp the tile atomically, so threads reading the same
+/// region do not queue; only misses take the write lock. The cache never changes a value.
 struct Cache {
     cells: BTreeMap<CellKey, Option<Arc<Cell>>>,
-    tiles: BTreeMap<TileKey, (u64, Arc<[i16]>)>,
-    by_use: BTreeMap<u64, TileKey>,
-    clock: u64,
+    tiles: BTreeMap<TileKey, (Arc<AtomicU64>, Arc<[i16]>)>,
     capacity: usize,
 }
 
@@ -99,7 +100,8 @@ struct Cache {
 pub struct Terrain {
     root: PathBuf,
     levels: Vec<u8>,
-    cache: Mutex<Cache>,
+    cache: RwLock<Cache>,
+    clock: AtomicU64,
 }
 
 impl Terrain {
@@ -114,13 +116,8 @@ impl Terrain {
         Ok(Terrain {
             root,
             levels,
-            cache: Mutex::new(Cache {
-                cells: BTreeMap::new(),
-                tiles: BTreeMap::new(),
-                by_use: BTreeMap::new(),
-                clock: 0,
-                capacity: capacity.max(4),
-            }),
+            cache: RwLock::new(Cache { cells: BTreeMap::new(), tiles: BTreeMap::new(), capacity: capacity.max(4) }),
+            clock: AtomicU64::new(0),
         })
     }
 
@@ -147,6 +144,22 @@ impl Terrain {
         let (j0, i0) = (y.floor(), x.floor());
         let (fy, fx) = (y - j0, x - i0);
         let (j0, i0) = (j0 as i64, i0 as i64);
+        // Fast path: the four samples lie in one tile (all but one row and column of each tile).
+        let per_i = i64::from(PER_DEGREE[level as usize]);
+        let (row, col) = (per_i - 1 - j0.rem_euclid(per_i), i0.rem_euclid(per_i));
+        if row >= 1 && !(row as usize).is_multiple_of(TILE) && (col as usize) % TILE != TILE - 1 {
+            let (lat, lon) = (j0.div_euclid(per_i) as i32, i0.div_euclid(per_i) as i32);
+            let (row, col) = (row as usize, col as usize);
+            let t = (row / TILE) * (per_i as usize / TILE) + col / TILE;
+            let tile = self.tile(level, lat, lon, t as u32)?;
+            let (r, c) = (row % TILE, col % TILE);
+            let at = |r: usize, c: usize| f64::from(tile[r * TILE + c]);
+            // Row r is the southern sample (j0), row r − 1 the northern one (j0 + 1).
+            let (s00, s01, s10, s11) = (at(r, c), at(r, c + 1), at(r - 1, c), at(r - 1, c + 1));
+            let south = s00 + (s01 - s00) * fx;
+            let north = s10 + (s11 - s10) * fx;
+            return Some(south + (north - south) * fy);
+        }
         let s00 = f64::from(self.sample(level, j0, i0)?);
         let s01 = f64::from(self.sample(level, j0, i0 + 1)?);
         let s10 = f64::from(self.sample(level, j0 + 1, i0)?);
@@ -171,14 +184,20 @@ impl Terrain {
 
     fn tile(&self, level: u8, lat: i32, lon: i32, t: u32) -> Option<Arc<[i16]>> {
         let key = (level, lat, lon, t);
-        let mut c = self.cache.lock().unwrap_or_else(|p| p.into_inner());
-        c.clock += 1;
-        let now = c.clock;
-        if let Some((stamp, data)) = c.tiles.get(&key).map(|(s, d)| (*s, d.clone())) {
-            c.by_use.remove(&stamp);
-            c.by_use.insert(now, key);
-            c.tiles.insert(key, (now, data.clone()));
-            return Some(data);
+        let now = self.clock.fetch_add(1, Ordering::Relaxed);
+        {
+            let c = self.cache.read().unwrap_or_else(|p| p.into_inner());
+            if let Some((stamp, data)) = c.tiles.get(&key) {
+                stamp.store(now, Ordering::Relaxed);
+                return Some(data.clone());
+            }
+            // A known missing cell: no tile, no write lock.
+            if let Some(None) = c.cells.get(&(level, lat, lon)) { return None; }
+        }
+        let mut c = self.cache.write().unwrap_or_else(|p| p.into_inner());
+        if let Some((stamp, data)) = c.tiles.get(&key) {
+            stamp.store(now, Ordering::Relaxed);
+            return Some(data.clone());
         }
         let cell = match c.cells.get(&(level, lat, lon)) {
             Some(cell) => cell.clone()?,
@@ -195,12 +214,13 @@ impl Terrain {
             }
         };
         let data: Arc<[i16]> = read_tile(&cell, t as usize).unwrap_or_else(|e| panic!("{e}")).into();
-        while c.tiles.len() >= c.capacity {
-            let Some((_, old)) = c.by_use.pop_first() else { break };
-            c.tiles.remove(&old);
+        if c.tiles.len() >= c.capacity {
+            // Evict the least recently stamped eighth in one pass (a scan only happens on a miss).
+            let mut by_age: Vec<(u64, TileKey)> = c.tiles.iter().map(|(k, (s, _))| (s.load(Ordering::Relaxed), *k)).collect();
+            by_age.sort_unstable();
+            for (_, k) in by_age.iter().take((c.capacity / 8).max(1)) { c.tiles.remove(k); }
         }
-        c.by_use.insert(now, key);
-        c.tiles.insert(key, (now, data.clone()));
+        c.tiles.insert(key, (Arc::new(AtomicU64::new(now)), data.clone()));
         Some(data)
     }
 }
@@ -316,6 +336,21 @@ pub fn write_cell(path: &Path, level: u8, lat: i32, lon: i32, values: &[i16]) ->
     std::fs::write(path, out)
 }
 
+/// The engine reads ground elevation through `storm_core::ground::Land`; the cover comes with the
+/// land-cover grids (lot P3.5) and is unknown on a bare terrain.
+/// Ground vehicles read the 3″ level first (about 90 m: enough for slopes over the 30 m look-ahead,
+/// and 25 times fewer tiles than 1″), then 15″, then 1″.
+impl storm_core::ground::Land for Terrain {
+    fn elevation(&self, lat: f64, lon: f64) -> f64 {
+        let d = 180.0 / storm_core::math::PI;
+        for l in [1u8, 2, 0] {
+            if self.levels.contains(&l) && let Some(h) = self.height_at(l, lat * d, lon * d) { return h; }
+        }
+        0.0
+    }
+    fn cover(&self, _: f64, _: f64) -> storm_core::ground::Cover { storm_core::ground::Cover::Unknown }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -364,7 +399,30 @@ mod tests {
         assert!(h >= a.min(b) && h <= a.max(b), "{a} {h} {b}");
         // Outside the cells: sea level; the cache stayed within its bound.
         assert_eq!(t.height(40.0, 20.0), 0.0);
-        assert!(t.cache.lock().unwrap().tiles.len() <= 8);
+        assert!(t.cache.read().unwrap().tiles.len() <= 8);
+        std::fs::remove_dir_all(d).unwrap();
+    }
+
+    #[test]
+    fn single_tile_fast_path_equals_four_samples() {
+        let d = tmp("fast");
+        std::fs::create_dir_all(d.join("L1")).unwrap();
+        let per = 1200usize;
+        let mut v = vec![0i16; per * per];
+        for (k, x) in v.iter_mut().enumerate() { *x = ((k * 7919) % 613) as i16 - 100; }
+        write_cell(&d.join("L1").join(cell_name(54, 20)), 1, 54, 20, &v).unwrap();
+        let t = Terrain::open(&d, 64).unwrap();
+        let p = 1200.0;
+        for k in 0..5000 {
+            let (lat, lon) = (54.0 + 1.0 / p + (k as f64 * 0.618_034) % 0.998, 20.0 + 1.0 / p + (k as f64 * 0.414_214) % 0.998);
+            let (y, x) = (lat * p - 0.5, lon * p - 0.5);
+            let (j0, i0) = (y.floor() as i64, x.floor() as i64);
+            let (fy, fx) = (y - y.floor(), x - x.floor());
+            let s = |j, i| f64::from(t.sample(1, j, i).unwrap());
+            let south = s(j0, i0) + (s(j0, i0 + 1) - s(j0, i0)) * fx;
+            let north = s(j0 + 1, i0) + (s(j0 + 1, i0 + 1) - s(j0 + 1, i0)) * fx;
+            assert_eq!(t.height_at(1, lat, lon).unwrap(), south + (north - south) * fy, "{lat} {lon}");
+        }
         std::fs::remove_dir_all(d).unwrap();
     }
 

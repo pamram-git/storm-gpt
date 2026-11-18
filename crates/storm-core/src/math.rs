@@ -15,6 +15,20 @@
 #[inline] pub fn sqrt(x: f64) -> f64 { libm::sqrt(x) }
 #[inline] pub fn sq(x: f64) -> f64 { x * x }
 
+/// `x` wrapped into [0, 2π): exact IEEE additions, much cheaper than `fmod` for angles that are
+/// at most a few turns out of range (headings, bearings). Not a number gives 0.
+#[inline]
+pub fn wrap_tau(mut x: f64) -> f64 {
+    if !x.is_finite() { return 0.0; }
+    if x.abs() > 64.0 * TAU { x = fmod(x, TAU); }
+    while x >= TAU { x -= TAU; }
+    while x < 0.0 { x += TAU; }
+    x
+}
+/// `x` wrapped into [−π, π).
+#[inline]
+pub fn wrap_pi(x: f64) -> f64 { wrap_tau(x + PI) - PI }
+
 pub const PI: f64 = std::f64::consts::PI;
 pub const TAU: f64 = std::f64::consts::TAU;
 pub const DEG: f64 = PI / 180.0;
