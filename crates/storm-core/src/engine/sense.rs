@@ -55,6 +55,55 @@ pub struct SensorModel {
     /// Range accuracy (m) and angular accuracy (rad), for the error of the position it reports.
     pub accuracy_range: f64,
     pub accuracy_angle: f64,
+    /// What it radiates when on (radars, active sonars): seen by ESM (P4.4).
+    pub emitter: Option<Emitter>,
+    /// ESM: sensitivity (dBm) and whether it identifies the exact emitter.
+    pub esm_dbm: f64,
+    pub precise_id: bool,
+    /// Optics: magnification for detection and for classification (1 = naked eye), P4.5.
+    pub zoom: (f64, f64),
+}
+
+/// A radiating sensor as an ESM receiver sees it.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Emitter {
+    /// Peak power (W), main-lobe gain (dBi), carrier frequency (Hz).
+    pub peak_power: f64,
+    pub gain_dbi: f64,
+    pub frequency: f64,
+    /// Half-width of the sector it scans (rad): π for a rotating antenna; the main lobe only
+    /// sweeps a receiver inside that sector.
+    pub sector: f64,
+}
+
+/// Signatures of a target type by aspect [front, side, rear, top] (lot P4).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Signature {
+    /// Radar cross-section, E-M and A-D bands (m²).
+    pub rcs: [f64; 4],
+    pub rcs_low: [f64; 4],
+    /// Daylight clear-air ranges (m): visual and infrared, detection and classification.
+    pub visual: [f64; 4],
+    pub visual_class: [f64; 4],
+    pub ir: [f64; 4],
+    pub ir_class: [f64; 4],
+    /// Radiated noise by band (dB re 1 µPa at 1 m): VLF, LF, MF, HF.
+    pub noise: [[f64; 4]; 4],
+}
+
+/// Signature types in play and the type of each unit.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Signatures { pub models: Vec<Signature>, pub of: BTreeMap<UnitId, u32> }
+
+/// Value of an aspect table [front, side, rear, top] seen from a sensor: `rel` is the angle (rad)
+/// between the target's heading and the direction from the target to the sensor, `elev` the
+/// sensor's elevation seen from the target (rad). Linear between front, side and rear; the top
+/// blends in with the elevation.
+pub fn aspect(a: &[f64; 4], rel: f64, elev: f64) -> f64 {
+    let x = math::wrap_pi(rel).abs() / (0.5 * math::PI); // 0 front, 1 side, 2 rear
+    let flat = if x <= 1.0 { a[0] + (a[1] - a[0]) * x } else { a[1] + (a[2] - a[1]) * (x - 1.0) };
+    let k = math::sin(elev.abs().min(0.5 * math::PI));
+    flat + (a[3] - flat) * k * k
 }
 
 /// A sensor fitted to a unit.
@@ -138,6 +187,67 @@ fn p_detect(m: &SensorModel, r: f64) -> f64 {
     if x <= 0.5 { 1.0 } else if x >= 1.0 { 0.0 } else { 1.0 / (1.0 + 9.0 * math::pow((x - 0.5) / 0.5, 4.0)) }
 }
 
+/// Weather and time for the optics.
+struct Light<'a> { weather: &'a crate::weather::Weather, tick: Tick }
+
+/// Bearing (rad) from `a` to `b` on a local flat earth (sensor ranges).
+fn bearing(a: &Unit, b: &Unit) -> f64 {
+    math::atan2(math::wrap_pi(b.lon - a.lon) * math::cos(0.5 * (a.lat + b.lat)), b.lat - a.lat)
+}
+
+/// Probability of one look of an optical sensor (eye, camera, thermal imager), and the
+/// classification it reaches (decision 3 of lot P4: reference ranges, physical factors).
+/// - The reference ranges are the target's daylight clear-air ranges by aspect (DB3K), stretched
+///   by the square root of the optics' magnification.
+/// - Light (visual only): full above 10 000 lux, about a third at sunset, a sixth under a full
+///   moon, a twentieth on a dark night; a thermal imager does not need light.
+/// - Air: the visibility at the middle of the path bounds the range (a thermal imager sees half
+///   again as far in haze, not through rain or snow); a solid cloud layer between sensor and
+///   target hides it.
+fn optical(m: &SensorModel, sg: &Signature, s: &Unit, tg: &Unit, r: f64, lux: f64, env: &Light) -> (f64, Class) {
+    let ir = m.kind == SensorKind::Infrared;
+    let rel = bearing(tg, s) - tg.hdg;
+    let elev = math::atan2(s.alt - tg.alt, r.max(1.0));
+    let (det, cls) = if ir { (aspect(&sg.ir, rel, elev), aspect(&sg.ir_class, rel, elev)) } else { (aspect(&sg.visual, rel, elev), aspect(&sg.visual_class, rel, elev)) };
+    if det <= 0.0 { return (0.0, Class::Detected); }
+    let (zd, zc) = (math::sqrt(m.zoom.0.max(1.0)), math::sqrt(m.zoom.1.max(1.0)));
+    let light: f64 = if ir { 1.0 } else { (0.3 + 0.175 * math::log10(lux.max(1e-6))).clamp(0.05, 1.0) };
+    let (mlat, mlon) = (0.5 * (s.lat + tg.lat), tg.lon + 0.5 * math::wrap_pi(s.lon - tg.lon));
+    let c = env.weather.at(env.tick, mlat, mlon);
+    // Solid cloud between the two.
+    if c.cloud_cover >= 0.75 {
+        let (lo, hi) = (s.alt.min(tg.alt), s.alt.max(tg.alt));
+        if lo < c.cloud_base && hi > c.cloud_top { return (0.0, Class::Detected); }
+    }
+    let wet = c.precip != crate::weather::Precip::None;
+    // "10 km or more" in the scenario means clear air.
+    let vis = if c.visibility >= 10_000.0 { 40_000.0 } else { c.visibility } * if ir && !wet { 1.5 } else { 1.0 };
+    // Smooth minimum of the lit range and the visibility (fourth-power norm).
+    let shorten = |r0: f64| { let r0 = (r0 * light).max(1.0); 1.0 / math::sqrt(math::sqrt(math::pow(r0, -4.0) + math::pow(vis, -4.0))) };
+    let (rd, rc) = (shorten(det * zd), shorten(cls * zc));
+    let p = if r <= 0.5 * rd { 1.0 } else if r >= rd { 0.0 } else { 1.0 / (1.0 + 9.0 * math::pow((r / rd - 0.5) / 0.5, 4.0)) };
+    (p, if r <= rc { Class::Identified } else { Class::Classified })
+}
+
+/// ESM intercept of the strongest emitter of a target (lot P4.4): one-way link budget with the
+/// emitter's main lobe, which sweeps the receiver once per scan when it lies in the scanned
+/// sector. Certain 3 dB above the sensitivity, nothing 3 dB below.
+fn esm_detect(m: &SensorModel, s: &Unit, tg: &Unit, r: f64, emitters: &[Emitter]) -> Option<(f64, Class)> {
+    let off = math::wrap_pi(bearing(tg, s) - tg.hdg).abs();
+    let mut best = f64::NEG_INFINITY;
+    for e in emitters {
+        // Outside the sector: sidelobes only, 30 dB below the main lobe.
+        let g = if off <= e.sector { e.gain_dbi } else { e.gain_dbi - 30.0 };
+        let lambda = 299_792_458.0 / e.frequency.max(1e6);
+        let path = 20.0 * math::log10(lambda / (4.0 * math::PI * r.max(1.0)));
+        let p_dbm = 10.0 * math::log10(e.peak_power.max(1e-3) * 1000.0) + g + path;
+        best = best.max(p_dbm);
+    }
+    let margin = best - m.esm_dbm;
+    let p = ((margin + 3.0) / 6.0).clamp(0.0, 1.0);
+    (p > 0.0).then_some((p, if m.precise_id { Class::Identified } else { Class::Classified }))
+}
+
 /// Distance (m) on the sphere, fast and exact enough for sensor ranges.
 fn dist(a: &Unit, b: &Unit) -> f64 {
     let dlat = b.lat - a.lat;
@@ -150,10 +260,12 @@ const CELL: f64 = 0.5 * math::DEG;
 fn cell(u: &Unit) -> (i32, i32) { ((u.lat / CELL).floor() as i32, (u.lon / CELL).floor() as i32) }
 
 /// One detection, before it is written into a picture.
-struct Seen { side: u8, target: UnitId, kind: SensorKind, error: f64, domain: u8 }
+struct Seen { side: u8, target: UnitId, kind: SensorKind, error: f64, domain: u8, class: Class }
 
 /// The detection step (1 Hz).
-pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModels>, fits: Res<Fits>, mut pics: ResMut<Pictures>) {
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModels>, fits: Res<Fits>, sigs: Res<Signatures>,
+                     weather: Res<super::WeatherData>, epoch: Res<super::Epoch>, mut pics: ResMut<Pictures>) {
     let t = clock.tick;
     let second = t.0 / 100;
     // Units in id order, with their domain; a grid of the alive ones.
@@ -162,16 +274,26 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
     let doms: Vec<u8> = units.iter().map(|u| domain_of(u)).collect();
     let mut grid: BTreeMap<(i32, i32), Vec<usize>> = BTreeMap::new();
     for (i, u) in units.iter().enumerate() { if u.alive { grid.entry(cell(u)).or_default().push(i); } }
-    // Emitters: flying or sailing units with a radiating sensor switched on (for ESM).
-    let emitting: BTreeMap<UnitId, ()> = units.iter().zip(&doms)
-        .filter(|(u, d)| **d != 0 && fits.0.get(&u.id).is_some_and(|v| v.iter().any(|f| f.on && models.0.get(f.model as usize).is_some_and(|m| m.kind.emits()))))
-        .map(|(u, _)| (u.id, ())).collect();
+    // Emitters: flying or sailing units with radiating sensors switched on (for ESM).
+    let emitting: BTreeMap<UnitId, Vec<Emitter>> = units.iter().zip(&doms).filter(|(_, d)| **d != 0).filter_map(|(u, _)| {
+        let v: Vec<Emitter> = fits.0.get(&u.id)?.iter().filter(|f| f.on).filter_map(|f| models.0.get(f.model as usize)?.emitter).collect();
+        (!v.is_empty()).then_some((u.id, v))
+    }).collect();
+    let esm = |m: &SensorModel, s: &Unit, tg: &Unit, r: f64| esm_detect(m, s, tg, r, emitting.get(&tg.id)?);
+    let env = Light { weather: &weather.0, tick: t };
+    let moon_fraction = crate::astro::moon_illumination(epoch.unix_start + t.0 as f64 * TICK_S);
+    let utc = epoch.unix_start + t.0 as f64 * TICK_S;
     // Each sensing unit is independent: computed in parallel, gathered in id order.
     let per_unit: Vec<Vec<Seen>> = (0..units.len()).into_par_iter().map(|i| {
         let mut seen = Vec::new();
         let s = units[i];
         if !s.alive || doms[i] == 0 { return seen; }
         let Some(list) = fits.0.get(&s.id) else { return seen };
+        // Light at the sensor (lux), computed once per unit carrying optics.
+        let light = list.iter().any(|f| models.0.get(f.model as usize).is_some_and(|m| m.kind == SensorKind::Visual)).then(|| {
+            let (sun, moon, _) = crate::astro::sun_moon_altitudes(s.lat, s.lon, utc);
+            crate::astro::illuminance(sun, moon, moon_fraction, weather.0.at(t, s.lat, s.lon).cloud_cover)
+        });
         for (slot, f) in list.iter().enumerate() {
             let Some(m) = models.0.get(f.model as usize) else { continue };
             // Passive sensors are never "off" for emission control, only active ones.
@@ -197,13 +319,19 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                             if doms[j] == SUBSURFACE || doms[i] == SUBSURFACE && m.kind != SensorKind::Esm && s.alt < -20.0 { continue; }
                             if r > horizon(height(s, doms[i]), height(tg, doms[j])) { continue; }
                         }
-                        if m.kind == SensorKind::Esm && !emitting.contains_key(&tg.id) { continue; }
-                        let p = p_detect(m, r);
+                        let (p, class) = match m.kind {
+                            SensorKind::Esm => match esm(m, s, tg, r) { Some(x) => x, None => continue },
+                            SensorKind::Visual | SensorKind::Infrared => {
+                                let Some(&sg) = sigs.of.get(&tg.id) else { continue };
+                                optical(m, &sigs.models[sg as usize], s, tg, r, light.unwrap_or(1.0), &env)
+                            }
+                            _ => (p_detect(m, r), Class::Detected),
+                        };
                         if p <= 0.0 { continue; }
                         let draw = uniform(clock.seed, Stream::Detection, t.0, (u64::from(s.id.0) << 8) | slot as u64, u64::from(tg.id.0));
                         if draw < p {
                             let error = (m.accuracy_range + r * m.accuracy_angle).max(10.0);
-                            seen.push(Seen { side: s.side, target: tg.id, kind: m.kind, error, domain: doms[j] });
+                            seen.push(Seen { side: s.side, target: tg.id, kind: m.kind, error, domain: doms[j], class });
                         }
                     }
                 }
@@ -242,7 +370,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
         // Classification: the domain after a few radar or sonar hits, the type from a passive
         // signature (ESM) or a look (optics); refined in P4.7.
         let level = match x.kind {
-            SensorKind::Esm | SensorKind::Visual | SensorKind::Infrared => Class::Identified,
+            SensorKind::Esm | SensorKind::Visual | SensorKind::Infrared => x.class,
             _ if tr.hits >= 3 => Class::Classified,
             _ => Class::Detected,
         };

@@ -162,7 +162,7 @@ pub fn endurance(m: &SeaModel, speed: f64, depth: f64) -> Option<f64> {
 
 // ---- Sensors (lot P4.2) -------------------------------------------------------------------
 
-use storm_core::engine::sense::{Fit, SensorKind, SensorModel, AIR, LAND, SUBSURFACE, SURFACE};
+use storm_core::engine::sense::{Emitter, Fit, Signature, SensorKind, SensorModel, AIR, LAND, SUBSURFACE, SURFACE};
 
 /// Engine sensor model of a base sensor; `None` for what lot P4 does not simulate yet (jammers,
 /// laser, magnetic detectors, mine countermeasures, sensor groups whose members are fitted).
@@ -199,7 +199,49 @@ pub fn sensor_model(s: &storm_data::Sensor) -> Option<SensorModel> {
         SensorKind::SonarPassive => (0.2 * range, d.resolution_angle.max(2.0 * storm_core::math::DEG)),
         _ => (d.resolution_range.max(30.0), d.resolution_angle.max(0.2 * storm_core::math::DEG) * 0.5),
     };
-    Some(SensorModel { name: s.name.clone(), kind, domains, range_max: range, scan: d.scan_interval.max(1.0), accuracy_range: acc_r, accuracy_angle: acc_a })
+    // What a radar radiates, for the ESM of the other side. DB3K often lacks the frequency
+    // (71 % of radars): airborne fire-control radars are taken in X band, others in S band.
+    let fcr_air = matches!(d.role, 2111..=2126);
+    let emitter = match (kind, d.radar) {
+        (SensorKind::Radar, Some(r)) => {
+            let f = s.frequency.as_ref().map(|f| 0.5 * (f.value.0 + f.value.1)).filter(|f| *f > 1e6).unwrap_or(if fcr_air { 9.5e9 } else { 3.0e9 });
+            let (bh, bv) = (r.beam_h.max(0.5 * storm_core::math::DEG), r.beam_v.max(0.5 * storm_core::math::DEG));
+            let gain = 10.0 * storm_core::math::log10(0.6 * 4.0 * storm_core::math::PI / (bh * bv));
+            Some(Emitter { peak_power: r.peak_power, gain_dbi: gain, frequency: f, sector: if fcr_air { 60.0 * storm_core::math::DEG } else { storm_core::math::PI } })
+        }
+        _ => None,
+    };
+    let (esm_dbm, precise_id) = d.esm.map(|e| (if e.sensitivity_db < 0.0 { e.sensitivity_db } else { -60.0 }, e.precise_id)).unwrap_or((-60.0, false));
+    let zoom = match kind { SensorKind::Visual => d.visual_zoom, SensorKind::Infrared => d.ir_zoom, _ => None }.unwrap_or((1.0, 1.0));
+    Some(SensorModel { name: s.name.clone(), kind, domains, range_max: range, scan: d.scan_interval.max(1.0), accuracy_range: acc_r, accuracy_angle: acc_a,
+                       emitter, esm_dbm, precise_id, zoom })
+}
+
+/// Signature of a platform as a target (lot P4). Ranges missing from DB3K (vehicles that come
+/// from WinSPMBT) take domain defaults, marked as such here: aircraft 7/14/7/18 km seen, ground
+/// vehicles 2 km seen and 0.5 km classified by eye, 3 and 0.8 km in infrared.
+pub fn signature(p: &storm_data::Platform) -> Signature {
+    let a = |x: &storm_data::Aspects| [x.front, x.side, x.rear, x.top];
+    let mut s = Signature::default();
+    if let Some(r) = &p.rcs { s.rcs = a(&r.value); }
+    let defaults = match p.domain {
+        storm_data::Domain::Air => ([7e3, 14e3, 7e3, 18e3], [3e3, 7e3, 3e3, 9e3]),
+        storm_data::Domain::Ground => ([2e3; 4], [0.5e3; 4]),
+        storm_data::Domain::Surface => ([15e3, 25e3, 15e3, 30e3], [6e3, 10e3, 6e3, 11e3]),
+        _ => ([0.0; 4], [0.0; 4]),
+    };
+    (s.visual, s.visual_class) = defaults;
+    (s.ir, s.ir_class) = if p.domain == storm_data::Domain::Ground { ([3e3; 4], [0.8e3; 4]) } else { defaults };
+    if let Some(sg) = &p.signatures {
+        let v = &sg.value;
+        if let Some(x) = &v.rcs_low { s.rcs_low = a(x); }
+        if let Some(x) = &v.visual_detection { s.visual = a(x); }
+        if let Some(x) = &v.visual_classification { s.visual_class = a(x); }
+        if let Some(x) = &v.ir_detection { s.ir = a(x); }
+        if let Some(x) = &v.ir_classification { s.ir_class = a(x); }
+        if let Some(n) = &v.noise { s.noise = [a(&n[0]), a(&n[1]), a(&n[2]), a(&n[3])]; }
+    }
+    s
 }
 
 /// Fits the sensors of a platform to a unit, adding each sensor model once (cache by key).
@@ -226,6 +268,10 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
         }
     }
     if !fits.is_empty() { e.fit_sensors(unit, fits)?; }
+    // Its signature as a target, one type per platform.
+    let key = format!("sig:{}", p.key);
+    let sig = match cache.get(&key) { Some(Some(i)) => *i, _ => { let i = e.add_signature(signature(p)); cache.insert(key, Some(i)); i } };
+    e.set_signature(unit, sig)?;
     Ok(())
 }
 

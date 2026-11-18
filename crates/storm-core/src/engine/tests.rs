@@ -4,7 +4,7 @@
 use super::save::{Replay, SaveError, Snapshot, KEYFRAME_TICKS};
 use super::*;
 use crate::math::DEG;
-use super::sense::{Class, Fit, SensorKind, SensorModel, AIR, LAND, SUBSURFACE, SURFACE};
+use super::sense::{Class, Emitter, Fit, SensorKind, SensorModel, Signature, AIR, LAND, SUBSURFACE, SURFACE};
 
 /// Synthetic land: rolling hills, a forest band from 54.15 to 54.3°N, a lake around (54.6°N, 14.9°E).
 struct TestLand;
@@ -49,11 +49,19 @@ fn world(n: u32, seed: u64) -> Engine {
         let f = match i % 4 { 3 => vec![Fit { model: radar, on: true }, Fit { model: esm, on: true }], 2 => vec![Fit { model: sonar, on: true }], _ => vec![Fit { model: eye, on: true }] };
         e.fit_sensors(UnitId(1000 + i), f).unwrap();
     }
+    let sig = e.add_signature(test_signature());
+    for i in 0..n { e.set_signature(UnitId(1000 + i), sig).unwrap(); }
     e
 }
 
+fn test_signature() -> Signature {
+    Signature { rcs: [5.0, 10.0, 5.0, 15.0], visual: [7e3, 14e3, 7e3, 18e3], visual_class: [3e3, 7e3, 3e3, 9e3], ir: [7e3, 17e3, 26e3, 20e3], ir_class: [3e3, 7e3, 3e3, 9e3], ..Default::default() }
+}
+
 fn test_sensor(kind: SensorKind, domains: u8, range: f64, scan: f64) -> SensorModel {
-    SensorModel { name: format!("{kind:?}"), kind, domains, range_max: range, scan, accuracy_range: 150.0, accuracy_angle: 0.01 }
+    SensorModel { name: format!("{kind:?}"), kind, domains, range_max: range, scan, accuracy_range: 150.0, accuracy_angle: 0.01,
+        emitter: (kind == SensorKind::Radar).then_some(Emitter { peak_power: 20_000.0, gain_dbi: 33.0, frequency: 9.5e9, sector: crate::math::PI }),
+        esm_dbm: -60.0, precise_id: true, zoom: (1.0, 1.0) }
 }
 
 /// Orders given along the run: (tick at which they are submitted, command).
@@ -338,4 +346,41 @@ fn pictures_survive_save_and_resume() {
     run(&mut b, &script(n), 100 * 400);
     assert_eq!(a.fingerprint(), b.fingerprint());
     assert_eq!(a.picture(0), b.picture(0));
+}
+
+#[test]
+fn eyes_need_light_and_clear_air_thermal_imagers_less() {
+    use crate::weather::{Conditions, Timeline, Weather};
+    // Two ships 3.4 km apart, head-on: within half the 7 km visual reference range by day.
+    let setup = |start_utc: f64, vis: f64| {
+        let mut e = Engine::new(9);
+        e.set_start(start_utc);
+        e.set_weather(Weather { default: Timeline(vec![(Tick(0), Conditions { visibility: vis, ..Conditions::default() })]), zones: vec![] });
+        let eye = e.add_sensor_model(test_sensor(SensorKind::Visual, SURFACE, 30_000.0, 1.0));
+        let flir = e.add_sensor_model(test_sensor(SensorKind::Infrared, SURFACE, 30_000.0, 1.0));
+        let k = |id: u32, side: u8, lat: f64, hdg: f64| UnitSpec { id: UnitId(id), side, platform: 0, lat: lat * DEG, lon: 20.0 * DEG, alt: 0.0, hdg,
+            max_speed: 0.0, motion: Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None };
+        e.spawn(k(1, 0, 55.0, 0.0)).unwrap();
+        e.spawn(k(2, 1, 55.0306, crate::math::PI)).unwrap();
+        e.spawn(k(3, 0, 55.0, 0.0)).unwrap();
+        e.fit_sensors(UnitId(1), vec![Fit { model: eye, on: true }]).unwrap();
+        e.fit_sensors(UnitId(3), vec![Fit { model: flir, on: true }]).unwrap();
+        let sig = e.add_signature(test_signature());
+        for id in 1..=3 { e.set_signature(UnitId(id), sig).unwrap(); }
+        e.run_until(Tick(100 * 60));
+        let t = e.picture(0).tracks.get(&UnitId(2)).copied();
+        t.map(|t| (t.by, t.class))
+    };
+    let noon = crate::astro::unix_time(2027, 6, 21, 11, 0, 0.0);
+    let night = crate::astro::unix_time(2027, 12, 21, 23, 0, 0.0);
+    let eye = SensorKind::Visual.bit();
+    let ir = SensorKind::Infrared.bit();
+    // Day, clear: seen by both, classified (3.4 km is beyond the 3 km classification range).
+    let day = setup(noon, 20_000.0).unwrap();
+    assert!(day.0 & eye != 0 && day.0 & ir != 0 && day.1 == Class::Classified, "{day:?}");
+    // Night: the eye loses it, the thermal imager keeps it.
+    let dark = setup(night, 20_000.0).unwrap();
+    assert!(dark.0 & eye == 0 && dark.0 & ir != 0, "{dark:?}");
+    // Fog of 1 km: nobody at 3.4 km.
+    assert_eq!(setup(noon, 1_000.0).map(|x| x.0 & (eye | ir)).unwrap_or(0), 0);
 }

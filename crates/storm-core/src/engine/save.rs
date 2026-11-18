@@ -44,6 +44,7 @@ pub struct Snapshot {
     pub sensor_models: super::sense::SensorModels,
     pub fits: super::sense::Fits,
     pub pictures: super::sense::Pictures,
+    pub signatures: super::sense::Signatures,
 }
 
 /// Format 2 image (lot P3), read and completed with empty sensor data.
@@ -86,7 +87,7 @@ impl Snapshot {
             let o: SnapshotV2 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
             return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
                 stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
-                epoch: o.epoch, routes: o.routes, sensor_models: Default::default(), fits: Default::default(), pictures: Default::default() });
+                epoch: o.epoch, routes: o.routes, sensor_models: Default::default(), fits: Default::default(), pictures: Default::default(), signatures: Default::default() });
         }
         bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))
     }
@@ -107,6 +108,7 @@ impl Engine {
             sensor_models: self.world.resource::<super::sense::SensorModels>().clone(),
             fits: self.world.resource::<super::sense::Fits>().clone(),
             pictures: self.world.resource::<super::sense::Pictures>().clone(),
+            signatures: self.world.resource::<super::sense::Signatures>().clone(),
         }
     }
 
@@ -123,6 +125,7 @@ impl Engine {
         *e.world.resource_mut::<super::sense::SensorModels>() = s.sensor_models.clone();
         *e.world.resource_mut::<super::sense::Fits>() = s.fits.clone();
         *e.world.resource_mut::<super::sense::Pictures>() = s.pictures.clone();
+        *e.world.resource_mut::<super::sense::Signatures>() = s.signatures.clone();
         for u in &s.units {
             if e.index.contains_key(&u.id) { return Err(format!("save: unit {} appears twice", u.id.0)); }
             e.insert(*u);

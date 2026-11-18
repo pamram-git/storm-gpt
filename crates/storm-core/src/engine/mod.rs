@@ -249,6 +249,7 @@ impl Engine {
         world.insert_resource(sense::SensorModels::default());
         world.insert_resource(sense::Fits::default());
         world.insert_resource(sense::Pictures::default());
+        world.insert_resource(sense::Signatures::default());
         Engine { world, schedules: Rate::ALL.iter().map(|&r| (r, schedule(r))).collect(), index: BTreeMap::new() }
     }
 
@@ -330,6 +331,19 @@ impl Engine {
         let n = self.world.resource::<sense::SensorModels>().0.len();
         if let Some(f) = fits.iter().find(|f| f.model as usize >= n) { return Err(format!("unit {}: unknown sensor model {}", unit.0, f.model)); }
         self.world.resource_mut::<sense::Fits>().0.insert(unit, fits);
+        Ok(())
+    }
+    /// Register a signature type; returns its index for `set_signature`.
+    pub fn add_signature(&mut self, s: sense::Signature) -> u32 {
+        let mut v = self.world.resource_mut::<sense::Signatures>();
+        v.models.push(s);
+        (v.models.len() - 1) as u32
+    }
+    /// Give a unit a signature type (radar, optical, acoustic) as a target.
+    pub fn set_signature(&mut self, unit: UnitId, sig: u32) -> Result<(), String> {
+        if !self.index.contains_key(&unit) { return Err(format!("unit {} does not exist", unit.0)); }
+        if sig as usize >= self.world.resource::<sense::Signatures>().models.len() { return Err(format!("unit {}: unknown signature {sig}", unit.0)); }
+        self.world.resource_mut::<sense::Signatures>().of.insert(unit, sig);
         Ok(())
     }
     pub fn fits(&self, unit: UnitId) -> &[sense::Fit] { self.world.resource::<sense::Fits>().0.get(&unit).map(Vec::as_slice).unwrap_or(&[]) }
@@ -444,6 +458,11 @@ impl Engine {
         f.add(self.start().to_bits());
         // Sensors fitted and the pictures of every side (lot P4).
         for b in bincode::serialize(&self.world.resource::<sense::Fits>().0).expect("fits serialise").chunks(8) {
+            let mut w = [0u8; 8];
+            w[..b.len()].copy_from_slice(b);
+            f.add(u64::from_le_bytes(w));
+        }
+        for b in bincode::serialize(self.world.resource::<sense::Signatures>()).expect("signatures serialise").chunks(8) {
             let mut w = [0u8; 8];
             w[..b.len()].copy_from_slice(b);
             f.add(u64::from_le_bytes(w));
