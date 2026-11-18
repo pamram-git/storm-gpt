@@ -300,6 +300,11 @@ function addUnits(map, theme) {
 }
 
 function fmtClock(tick) {
+  if (SIM.info && SIM.info.start > 0) {
+    // Simulated UTC date and time (lot P3.10).
+    const d = new Date((SIM.info.start + tick / 100) * 1000), p2 = (n) => String(n).padStart(2, '0');
+    return `${p2(d.getUTCDate())}/${p2(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}:${p2(d.getUTCSeconds())} Z`;
+  }
   const s = Math.floor(tick / 100), d = Math.floor(s / 86400);
   const hh = String(Math.floor(s / 3600) % 24).padStart(2, '0'), mm = String(Math.floor(s / 60) % 60).padStart(2, '0');
   return `J+${d} ${hh}:${mm}:${String(s % 60).padStart(2, '0')}`;
@@ -331,7 +336,7 @@ async function startSim(map) {
   const tick = () => {
     // The units layer appears whenever both the style and the engine metadata are ready
     // (whichever comes last), and again after a theme change.
-    if (!map.getSource('units') && map.isStyleLoaded()) addUnits(map, STORM_THEMES.THEMES[document.body.dataset.theme]);
+    if (!map.getSource('units')) { try { addUnits(map, STORM_THEMES.THEMES[document.body.dataset.theme]); } catch { /* style not parsed yet */ } }
     if (SIM.latest) {
       const f = decode(SIM.latest instanceof ArrayBuffer ? SIM.latest : new Uint8Array(SIM.latest).buffer);
       SIM.latest = null;
@@ -372,6 +377,7 @@ async function startSim(map) {
         try {
           const info = await tauri.core.invoke('sim_load', { name: sv.name });
           SIM.meta = new Map(info.units.map((u) => [u.id, u]));
+          SIM.info = info;
           SIM.sent.clear(); SIM.latency = null;
           select(map, null);
           addImages(map);
@@ -406,9 +412,13 @@ async function startSim(map) {
   const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 14 });
   map.on('mousemove', 'units', (e) => {
     const p = e.features[0].properties, m = SIM.meta.get(p.id);
-    popup.setLngLat(e.lngLat).setHTML(`<b>${m ? m.name : p.id}</b><br>${m ? m.domain : ''} · ${m && m.side === 1 ? 'rouge' : 'bleu'} · ${p.spd} km/h`).addTo(map);
+    popup.setLngLat(e.lngLat).setHTML(`<b>${m ? m.name : p.id}</b>${m && m.platform && m.platform !== m.name ? ' · ' + m.platform : ''}<br>${m ? m.domain : ''} · ${m && m.side === 1 ? 'rouge' : 'bleu'} · ${p.spd} km/h`).addTo(map);
   });
   map.on('mouseleave', 'units', () => popup.remove());
+  if (info.scenario) status(`${info.scenario} · ${info.units.length} unités`);
+  startEnvironment(map);
+  startCard();
+  startOcean(map);
 }
 
 function select(map, id) {
@@ -416,6 +426,182 @@ function select(map, id) {
   if (map.getLayer('selected')) map.setFilter('selected', ['==', ['get', 'id'], id ?? -1]);
   const m = id == null ? null : SIM.meta.get(id);
   document.getElementById('sel').textContent = m ? `sélection : ${m.name} — cliquer sur la carte pour l'y envoyer` : '';
+  refreshCard();
+}
+
+// ---- Environment (lot P3.10): date, Sun and Moon, night shading, weather zones -------------
+const ENV = { last: null, night: (() => { try { return localStorage.getItem('storm.night') !== '0'; } catch { return true; } })(),
+  weather: (() => { try { return localStorage.getItem('storm.weather') !== '0'; } catch { return true; } })() };
+const NIGHT_BOUNDS = [-5, 45, 45, 72];            // lon0, lat0, lon1, lat1: the map's maximum extent
+const NIGHT_W = 200, NIGHT_H = 160;
+const nightCanvas = document.createElement('canvas');
+nightCanvas.width = NIGHT_W; nightCanvas.height = NIGHT_H;
+
+/** Shades the night side: darkness grows from sunset (0°) through civil, nautical and astronomical
+ *  twilight (−6°, −12°, −18°). Pixel rows are evenly spaced in Web Mercator, like the map. */
+function drawNight(env) {
+  const g = nightCanvas.getContext('2d'), img = g.createImageData(NIGHT_W, NIGHT_H), R = Math.PI / 180;
+  const [lo0, la0, lo1, la1] = NIGHT_BOUNDS, merc = (la) => Math.log(Math.tan(Math.PI / 4 + la * R / 2));
+  const y0 = merc(la1), y1 = merc(la0), ss = Math.sin(env.sun_lat * R), cs = Math.cos(env.sun_lat * R);
+  for (let j = 0; j < NIGHT_H; j++) {
+    const lat = (2 * Math.atan(Math.exp(y0 + (y1 - y0) * (j + 0.5) / NIGHT_H)) - Math.PI / 2);
+    const sl = Math.sin(lat), cl = Math.cos(lat);
+    for (let i = 0; i < NIGHT_W; i++) {
+      const lon = (lo0 + (lo1 - lo0) * (i + 0.5) / NIGHT_W) * R;
+      const alt = Math.asin(sl * ss + cl * cs * Math.cos(lon - env.sun_lon * R)) / R;
+      const a = alt >= 0 ? 0 : Math.min(1, -alt / 18);
+      const k = 4 * (j * NIGHT_W + i);
+      img.data[k] = 2; img.data[k + 1] = 6; img.data[k + 2] = 22; img.data[k + 3] = Math.round(255 * 0.62 * Math.sqrt(a));
+    }
+  }
+  g.putImageData(img, 0, 0);
+}
+
+function weatherFeatures(env) {
+  const out = [];
+  env.zones.forEach((z, i) => {
+    const label = `${z.name}\n${[z.precip, `vis. ${(z.visibility / 1000).toFixed(z.visibility < 2000 ? 1 : 0)} km`, `nuages ${Math.round(z.cloud_cover * 8)}/8`].filter(Boolean).join(' · ')}`;
+    const snow = z.precip === 'neige' ? 1 : 0, pts = z.ring.slice(0, -1);
+    out.push({ type: 'Feature', id: 2 * i, properties: { snow }, geometry: { type: 'Polygon', coordinates: [z.ring] } });
+    // One label per zone, at the centre of its outline (a polygon label repeats on every tile).
+    const c = pts.reduce((a, p) => [a[0] + p[0] / pts.length, a[1] + p[1] / pts.length], [0, 0]);
+    out.push({ type: 'Feature', id: 2 * i + 1, properties: { label }, geometry: { type: 'Point', coordinates: c } });
+  });
+  return { type: 'FeatureCollection', features: out };
+}
+
+function addEnvLayers(map) {
+  if (map.getSource('night')) return;
+  const [lo0, la0, lo1, la1] = NIGHT_BOUNDS;
+  map.addSource('night', { type: 'image', url: nightCanvas.toDataURL(),
+    coordinates: [[lo0, la1], [lo1, la1], [lo1, la0], [lo0, la0]] });
+  map.addSource('wx', { type: 'geojson', data: ENV.last ? weatherFeatures(ENV.last) : { type: 'FeatureCollection', features: [] } });
+  // Below the units: night first, then the weather zones.
+  const before = map.getLayer('selected') ? 'selected' : undefined;
+  map.addLayer({ id: 'night', type: 'raster', source: 'night', layout: { visibility: ENV.night ? 'visible' : 'none' },
+    paint: { 'raster-opacity': 1, 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, before);
+  const vis = ENV.weather ? 'visible' : 'none';
+  map.addLayer({ id: 'wx_fill', type: 'fill', source: 'wx', filter: ['==', '$type', 'Polygon'], layout: { visibility: vis },
+    paint: { 'fill-color': ['case', ['==', ['get', 'snow'], 1], '#dfefff', '#8fb3d9'], 'fill-opacity': 0.14 } }, before);
+  map.addLayer({ id: 'wx_line', type: 'line', source: 'wx', filter: ['==', '$type', 'Polygon'], layout: { visibility: vis },
+    paint: { 'line-color': '#cfe3ff', 'line-width': 1.2, 'line-dasharray': [4, 3], 'line-opacity': 0.8 } }, before);
+  map.addLayer({ id: 'wx_label', type: 'symbol', source: 'wx', filter: ['==', '$type', 'Point'], layout: { visibility: vis, 'text-field': ['get', 'label'],
+    'text-font': ['Noto Sans Regular'], 'text-size': 11, 'symbol-placement': 'point', 'text-max-width': 30 },
+    paint: { 'text-color': '#e6f1ff', 'text-halo-color': '#0b1420', 'text-halo-width': 1.4 } }, before);
+}
+
+function showEnv(env) {
+  const wind = env.wind_speed > 0.2 ? `vent ${String(Math.round(env.wind_from) % 360).padStart(3, '0')}°/${Math.round(env.wind_speed * 1.94384)} kt` : 'vent calme';
+  const vis = env.visibility >= 10000 ? 'vis. 10 km+' : `vis. ${(env.visibility / 1000).toFixed(env.visibility < 2000 ? 1 : 0)} km`;
+  const sky = env.sun_alt > -0.833 ? 'jour' : env.sun_alt > -6 ? 'crépuscule civil' : env.sun_alt > -12 ? 'crépuscule nautique' : env.sun_alt > -18 ? 'crépuscule astro.' : 'nuit';
+  const moon = env.moon_alt > 0 ? `lune ${Math.round(env.moon_illum * 100)} % à ${Math.round(env.moon_alt)}°` : 'lune couchée';
+  document.getElementById('env').textContent =
+    `soleil ${env.sun_alt.toFixed(0)}° (${sky}) · ${moon} · ${wind} · ${vis}${env.precip ? ' · ' + env.precip : ''} · ${Math.round(env.temperature)} °C`;
+}
+
+function startEnvironment(map) {
+  const poll = async () => {
+    try {
+      const c = map.getCenter();
+      const env = await tauri.core.invoke('sim_env', { lat: c.lat, lon: c.lng });
+      const changed = !ENV.last || ENV.last.tick !== env.tick;
+      ENV.last = env;
+      // Not gated on isStyleLoaded(): it stays false while tiles stream in; adding only needs the style itself.
+      if (!map.getSource('night')) { try { addEnvLayers(map); } catch { /* style not parsed yet: next poll */ } }
+      if (changed || !ENV.drawn) {
+        const wx = map.getSource('wx');
+        if (wx) wx.setData(weatherFeatures(env));
+        drawNight(env); ENV.drawn = true;
+        const src = map.getSource('night');
+        if (src) src.updateImage({ url: nightCanvas.toDataURL(), coordinates: src.coordinates });
+      }
+      showEnv(env);
+    } catch (e) { report('env', e); }
+    setTimeout(poll, 1000);
+  };
+  map.on('style.load', () => { ENV.drawn = false; });
+  poll();
+  const toggle = (id, key, layers) => {
+    const b = document.getElementById(id);
+    b.classList.toggle('on', ENV[key]);
+    b.onclick = () => {
+      ENV[key] = !ENV[key];
+      b.classList.toggle('on', ENV[key]);
+      try { localStorage.setItem(`storm.${key}`, ENV[key] ? '1' : '0'); } catch { /* storage unavailable */ }
+      for (const l of layers) if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', ENV[key] ? 'visible' : 'none');
+    };
+  };
+  toggle('night', 'night', ['night']);
+  toggle('weather', 'weather', ['wx_fill', 'wx_line', 'wx_label']);
+}
+
+// ---- Unit card (lot P3.10) ------------------------------------------------------------------
+const CARD = { timer: null };
+
+async function refreshCard() {
+  const el = document.getElementById('card');
+  clearTimeout(CARD.timer);
+  if (SIM.selected == null || !tauri) { el.style.display = 'none'; return; }
+  try {
+    const u = await tauri.core.invoke('sim_unit', { id: SIM.selected });
+    const m = SIM.meta.get(SIM.selected);
+    if (!u || !m) { el.style.display = 'none'; return; }
+    const kt = u.spd * 1.94384, rows = [];
+    const row = (k, v) => rows.push(`<tr><th>${k}</th><td>${v}</td></tr>`);
+    row('Tâche', u.task);
+    row('Position', `${u.lat.toFixed(3)}° N ${u.lon.toFixed(3)}° E`);
+    if (u.kind === 'air') row('Altitude', `${Math.round(u.alt).toLocaleString('fr-FR')} m · FL${String(Math.max(0, Math.round(u.alt / 30.48))).padStart(3, '0')}${Math.abs(u.vs) > 1 ? ` · ${u.vs > 0 ? '↑' : '↓'} ${Math.round(Math.abs(u.vs) * 196.85)} ft/min` : ''}`);
+    else if (u.kind === 'sea' && u.alt < -1) row('Immersion', `${Math.round(-u.alt)} m`);
+    row('Vitesse', `${Math.round(kt)} kt · ${Math.round(u.spd * 3.6)} km/h`);
+    row('Cap', `${String(Math.round(u.hdg) % 360).padStart(3, '0')}°`);
+    let gauge = '';
+    if (u.fuel_max > 0) {
+      const f = Math.max(0, Math.min(1, u.fuel / u.fuel_max)), b = u.bingo > 0 ? Math.min(1, u.bingo / u.fuel_max) : 0;
+      const cls = b > 0 && f <= b ? 'low' : f < 0.25 ? 'warn' : '';
+      gauge = `<div class="gauge ${cls}"><div class="fill" style="width:${(100 * f).toFixed(1)}%"></div>${b > 0 ? `<div class="bingo" style="left:${(100 * b).toFixed(1)}%" title="bingo"></div>` : ''}</div>`;
+      row('Carburant', `${Math.round(u.fuel).toLocaleString('fr-FR')} / ${Math.round(u.fuel_max).toLocaleString('fr-FR')} kg (${Math.round(100 * f)} %)${b > 0 ? ` · bingo ${Math.round(u.bingo).toLocaleString('fr-FR')} kg` : ''}`);
+    }
+    if (u.battery_max > 0) row('Batterie', `${Math.round(100 * u.battery / u.battery_max)} %`);
+    el.innerHTML = `<div class="hd"><b>${m.name}</b> <span>${m.platform || ''}</span><span class="side s${m.side}">${m.side === 1 ? 'rouge' : 'bleu'}</span></div>${gauge}<table>${rows.join('')}</table>`;
+    el.style.display = 'block';
+  } catch (e) { report('card', e); }
+  CARD.timer = setTimeout(refreshCard, 500);
+}
+
+function startCard() { /* refreshed by select() */ }
+
+// ---- Ocean (lot P3.10): sound-speed profile on a right click at sea -------------------------
+function profileSvg(p) {
+  const W = 230, H = 190, L = 38, B = 26, T = 8, Rr = 10, pts = p.points;
+  const dmax = Math.max(10, pts[pts.length - 1][0]);
+  const cs = pts.map((q) => q[1]), cmin = Math.floor(Math.min(...cs) - 1), cmax = Math.ceil(Math.max(...cs) + 1);
+  const x = (c) => L + (W - L - Rr) * (c - cmin) / (cmax - cmin), y = (d) => T + (H - T - B) * d / dmax;
+  const line = pts.map((q, i) => `${i ? 'L' : 'M'}${x(q[1]).toFixed(1)},${y(q[0]).toFixed(1)}`).join('');
+  const ticksD = [0, dmax / 2, dmax].map((d) => `<text x="${L - 4}" y="${y(d) + 4}" text-anchor="end">${Math.round(d)}</text><line x1="${L}" x2="${W - Rr}" y1="${y(d)}" y2="${y(d)}" class="grid"/>`).join('');
+  const ticksC = [cmin, (cmin + cmax) / 2, cmax].map((c) => `<text x="${x(c)}" y="${H - B + 14}" text-anchor="middle">${Math.round(c)}</text>`).join('');
+  return `<svg width="${W}" height="${H}" class="prof">${ticksD}${ticksC}<path d="${line}"/>`
+    + `<text x="${W - Rr}" y="${H - 2}" text-anchor="end">c (m/s)</text><text x="2" y="${T + 4}">m</text></svg>`;
+}
+
+function startOcean(map) {
+  const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  const pop = new maplibregl.Popup({ closeButton: true, closeOnClick: true, maxWidth: '280px', className: 'ocean' });
+  map.on('contextmenu', async (e) => {
+    e.preventDefault();
+    try {
+      const p = await tauri.core.invoke('ocean_profile', { lat: e.lngLat.lat, lon: e.lngLat.lng });
+      let html;
+      if (!p.points.length) html = 'Pas de données océaniques ici (terre ou hors de la grille).';
+      else {
+        const s = p.points[0], deep = p.points[p.points.length - 1];
+        const min = p.points.reduce((a, q) => (q[1] < a[1] ? q : a));
+        html = `<b>Célérité du son — ${MONTHS[p.month - 1]}</b><br>${profileSvg(p)}<br>`
+          + `surface ${s[1].toFixed(1)} m/s · ${s[2].toFixed(1)} °C · fond ${Math.round(deep[0])} m<br>`
+          + `minimum ${min[1].toFixed(1)} m/s à ${Math.round(min[0])} m`;
+      }
+      pop.setLngLat(e.lngLat).setHTML(html).addTo(map);
+    } catch (err) { report('ocean', err); }
+  });
 }
 
 /** Land-cover layer switch, kept across theme changes and sessions. */
@@ -443,7 +629,7 @@ async function start() {
     if (!icon || map.hasImage(e.id)) return;
     map.addImage(e.id, sprite.ctx.getImageData(icon.x, icon.y, icon.width, icon.height), { pixelRatio: sprite.ratio });
   });
-  map.on('style.load', () => { if (SIM.meta.size || !tauri) addUnits(map, THEMES[themeKey]); });
+  map.on('style.load', () => { if (SIM.meta.size || !tauri) addUnits(map, THEMES[themeKey]); if (tauri && ENV.last) addEnvLayers(map); });
   if (tauri) startSim(map).catch((e) => report('engine', e));
   if (geo.symbology) SYMBOLOGY = geo.symbology;
   const symb = document.getElementById('symbology');

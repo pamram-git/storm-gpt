@@ -126,6 +126,9 @@ pub enum Command {
     /// returning to base at bingo fuel and resuming after refuelling.
     Patrol { unit: UnitId, route: u32, speed: f64, alt: f64 },
     ReturnToBase { unit: UnitId },
+    /// An aircraft at its home base stays on the ground until `until`, then flies its mission
+    /// (scenario start with a delayed take-off).
+    HoldOnGround { unit: UnitId, until: Tick },
 }
 
 impl Command {
@@ -133,7 +136,7 @@ impl Command {
         match *self {
             Command::Goto { unit, .. } | Command::SetSpeed { unit, .. } | Command::SetHeading { unit, .. }
             | Command::SetAltitude { unit, .. } | Command::Stop { unit } | Command::Patrol { unit, .. }
-            | Command::ReturnToBase { unit } => unit,
+            | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } => unit,
         }
     }
 }
@@ -429,6 +432,10 @@ fn apply(u: &mut Unit, c: Command) {
             if !matches!(u.task, Task::Grounded { .. }) { u.task = Task::Patrol { route, leg: 0, speed }; u.cmd_alt = alt; u.cmd_spd = speed; }
         },
         Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
+        Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
+            u.task = Task::Grounded { until };
+            (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);
+        },
     }
 }
 

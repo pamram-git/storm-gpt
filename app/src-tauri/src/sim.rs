@@ -7,19 +7,24 @@
 //! * Engine → UI: a binary frame on a Tauri channel, 20 times per second (format below).
 //! * UI → engine: typed commands (`sim_control`, `sim_order`), queued to the engine thread and
 //!   submitted to the engine, which applies them at its next tick and journals them.
+//! * Reads (`sim_env`, `sim_unit`): a closure run by the engine thread between two ticks.
+//!
+//! Scenario (lot P3.10): `STORM_SCENARIO` = path of a TOML scenario, or `reference` for the
+//! 2000-unit benchmark scenario; by default the demonstration scenario built into the executable.
 //!
 //! Frame (little-endian): magic "STRM" | version u32 | frame u32 | tick u64 | paused u8 |
 //! level u8 | downgraded u8 | reserved u8 | achieved f32 (simulated s per wall s) |
 //! last order seq u32 | step time f32 (ms per frame) | units u32, then per unit (24 bytes):
 //! id u32 | side u8 | alive u8 | heading u16 (0.01°) | lat f32 (°) | lon f32 (°) | alt f32 (m) | speed f32 (m/s).
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use storm_core::engine::clock::{Level, TimeControl, LEVELS};
-use storm_core::engine::{Command, Engine, UnitId};
+use storm_core::engine::{Command, Engine, Motion, Task, UnitId};
 use storm_core::math::DEG;
 use storm_core::time::TICK_S;
 use storm_data::Base;
@@ -50,13 +55,20 @@ enum Ctl {
     Save(Sender<(Vec<u8>, u64)>),
     /// Replace the running engine (loaded save); the simulation is paused.
     Replace(Box<Engine>),
+    /// Read the engine state between two ticks (unit card, environment).
+    Inspect(Box<dyn FnOnce(&Engine) + Send>),
 }
+
+/// Demonstration scenario built into the executable (lot P3.10).
+const DEMO: &str = include_str!("../../../data/scenarios/crepuscule-baltique.toml");
 
 #[derive(Clone, serde::Serialize)]
 pub struct UnitMeta {
     id: u32,
     side: u8,
+    /// Call sign from the scenario, else the platform name.
     name: String,
+    platform: String,
     domain: String,
     sidc: String,
 }
@@ -69,6 +81,9 @@ pub struct SimInfo {
     seed: u64,
     levels: Vec<String>,
     units: Vec<UnitMeta>,
+    /// Scenario title and start (Unix seconds, UTC) of the simulated clock.
+    scenario: String,
+    start: f64,
 }
 
 pub struct Sim {
@@ -76,13 +91,34 @@ pub struct Sim {
     info: Mutex<SimInfo>,
     base: Option<Arc<Base>>,
     land: Option<Arc<dyn storm_core::ground::Land>>,
+    /// Call signs of the scenario's units (kept for saves of the same scenario).
+    names: BTreeMap<u32, String>,
+    /// Ocean climatology (sound speed, temperature), opened on first use.
+    ocean: Mutex<Option<storm_geo::ocean::Ocean>>,
 }
 
-fn metas(base: &Base, engine: &Engine) -> Vec<UnitMeta> {
+fn metas(base: &Base, engine: &Engine, names: &BTreeMap<u32, String>) -> Vec<UnitMeta> {
     engine.units().iter().map(|u| {
         let p = &base.platforms[u.platform as usize];
-        UnitMeta { id: u.id.0, side: u.side, name: p.name.clone(), domain: format!("{:?}", p.domain), sidc: storm_data::app6::sidc(p, u.side == 1) }
+        let name = names.get(&u.id.0).cloned().unwrap_or_else(|| p.name.clone());
+        UnitMeta { id: u.id.0, side: u.side, name, platform: p.name.clone(), domain: format!("{:?}", p.domain), sidc: storm_data::app6::sidc(p, u.side == 1) }
     }).collect()
+}
+
+/// Engine of the chosen scenario, its title and the units' call signs.
+fn scenario(base: &Base) -> Result<(Engine, String, BTreeMap<u32, String>), String> {
+    match std::env::var("STORM_SCENARIO").ok().as_deref() {
+        Some("reference") => Ok((storm_scenario::build(base, UNITS, SEED)?, format!("{UNITS} units, reference scenario"), BTreeMap::new())),
+        Some(path) => {
+            let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+            let l = storm_scenario::file::load(&text, base)?;
+            Ok((l.engine, l.name, l.names))
+        }
+        None => {
+            let l = storm_scenario::file::load(DEMO, base)?;
+            Ok((l.engine, l.name, l.names))
+        }
+    }
 }
 
 /// Save folder: `STORM_SAVES`, else `Documents\STORM\sauvegardes` in the user's profile.
@@ -119,9 +155,11 @@ impl Sim {
     pub fn start() -> Sim {
         let fail = |message: String, base: String| Sim {
             tx: Mutex::new(None),
-            info: Mutex::new(SimInfo { ok: false, message, base, seed: SEED, levels: vec![], units: vec![] }),
+            info: Mutex::new(SimInfo { ok: false, message, base, seed: SEED, levels: vec![], units: vec![], scenario: String::new(), start: 0.0 }),
             base: None,
             land: None,
+            names: BTreeMap::new(),
+            ocean: Mutex::new(None),
         };
         let Some(path) = base_path() else {
             return fail("equipment base not found (set STORM_BASE)".into(), String::new());
@@ -131,27 +169,37 @@ impl Sim {
             Ok(b) => b,
             Err(e) => return fail(format!("equipment base: {e}"), shown),
         };
-        let mut engine = match storm_scenario::build(&base, UNITS, SEED) {
-            Ok(e) => e,
+        let (mut engine, title, names) = match scenario(&base) {
+            Ok(x) => x,
             Err(e) => return fail(format!("scenario: {e}"), shown),
         };
         let land = land();
         if let Some(l) = &land { engine.set_land(l.clone()); }
-        let units = metas(&base, &engine);
+        let units = metas(&base, &engine, &names);
+        let (start, seed) = (engine.start(), engine.seed());
         let levels = LEVELS.iter().map(|l| match l { Level::X(x) => format!("×{x}"), Level::Max => "max".into() }).collect();
         let (tx, rx) = channel();
         std::thread::Builder::new().name("storm-engine".into()).spawn(move || run(engine, rx)).expect("engine thread");
         Sim {
             tx: Mutex::new(Some(tx)),
-            info: Mutex::new(SimInfo { ok: true, message: format!("{UNITS} units, reference scenario"), base: shown, seed: SEED, levels, units }),
+            info: Mutex::new(SimInfo { ok: true, message: format!("{} units", units.len()), base: shown, seed, levels, units, scenario: title, start }),
             base: Some(Arc::new(base)),
             land,
+            names,
+            ocean: Mutex::new(None),
         }
     }
 
     fn send(&self, c: Ctl) -> Result<(), String> {
         let g = self.tx.lock().map_err(|_| "engine lock poisoned")?;
         g.as_ref().ok_or("engine not running")?.send(c).map_err(|_| "engine thread stopped".into())
+    }
+
+    /// Runs `f` on the engine thread between two ticks and returns its result.
+    fn inspect<T: Send + 'static>(&self, f: impl FnOnce(&Engine) -> T + Send + 'static) -> Result<T, String> {
+        let (tx, rx) = channel();
+        self.send(Ctl::Inspect(Box::new(move |e| { let _ = tx.send(f(e)); })))?;
+        rx.recv_timeout(Duration::from_secs(5)).map_err(|_| "engine did not answer".into())
     }
 }
 
@@ -179,6 +227,7 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
                 Ctl::Save(reply) => {
                     let _ = reply.send((engine.snapshot().to_bytes(), engine.tick().0));
                 }
+                Ctl::Inspect(f) => f(&engine),
                 Ctl::Replace(e) => {
                     engine = *e;
                     tc.paused = true;
@@ -321,10 +370,12 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     if engine.units().iter().any(|u| u.platform as usize >= base.platforms.len()) {
         return Err(format!("{name}: made with another equipment base"));
     }
-    let units = metas(base, &engine);
+    let units = metas(base, &engine, &sim.names);
+    let start = engine.start();
     sim.send(Ctl::Replace(Box::new(engine)))?;
     let mut info = sim.info.lock().map_err(|_| "info lock")?;
     info.units = units;
+    info.start = start;
     info.message = format!("loaded {name}");
     Ok(info.clone())
 }
@@ -359,10 +410,170 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
     sim.send(Ctl::Order(seq, cmd))
 }
 
+// ---- Environment, unit card, ocean (lot P3.10) ------------------------------------------------
+
+/// Month (1–12) of a Unix time (UTC), proleptic Gregorian calendar.
+pub fn month_of(unix_s: f64) -> u32 {
+    let z = (unix_s / 86_400.0).floor() as i64 + 719_468;
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    (if mp < 10 { mp + 3 } else { mp - 9 }) as u32
+}
+
+#[derive(serde::Serialize)]
+pub struct ZoneView {
+    name: String,
+    /// Outline at the current time, [lon, lat] in degrees (closed ring).
+    ring: Vec<[f64; 2]>,
+    precip: String,
+    visibility: f64,
+    cloud_cover: f64,
+}
+
+#[derive(serde::Serialize)]
+pub struct EnvView {
+    tick: u64,
+    utc: f64,
+    /// Sub-solar point (degrees): drives the night shading.
+    sun_lat: f64,
+    sun_lon: f64,
+    /// At the queried point: Sun and Moon altitudes (degrees), Moon illuminated fraction.
+    sun_alt: f64,
+    moon_alt: f64,
+    moon_illum: f64,
+    /// Weather at the queried point (wind from, degrees; m/s; m; °C).
+    wind_from: f64,
+    wind_speed: f64,
+    visibility: f64,
+    cloud_cover: f64,
+    precip: String,
+    temperature: f64,
+    zones: Vec<ZoneView>,
+}
+
+fn precip_name(p: storm_core::weather::Precip) -> String {
+    match p { storm_core::weather::Precip::None => "", storm_core::weather::Precip::Rain => "pluie", storm_core::weather::Precip::Snow => "neige" }.into()
+}
+
+/// Simulated date, Sun and Moon, weather at a point (degrees) and the weather zones.
+#[tauri::command]
+pub fn sim_env(sim: tauri::State<'_, Sim>, lat: f64, lon: f64) -> Result<EnvView, String> {
+    sim.inspect(move |e| {
+        let (t, utc) = (e.tick(), e.utc());
+        let (la, lo) = (lat * DEG, lon * DEG);
+        let (sun_alt, moon_alt, _) = storm_core::astro::sun_moon_altitudes(la, lo, utc);
+        let (slat, slon) = storm_core::astro::subsolar(utc);
+        let w = e.weather();
+        let c = w.at(t, la, lo);
+        let zones = w.zones.iter().map(|z| {
+            // Drift moves the outline forwards (the engine moves the point backwards).
+            let (dn, de) = match z.drift {
+                Some((brg, v)) => { let d = v * TICK_S * t.0 as f64; (d * storm_core::math::cos(brg), d * storm_core::math::sin(brg)) }
+                None => (0.0, 0.0),
+            };
+            let r = storm_core::math::R_EARTH;
+            let mut ring: Vec<[f64; 2]> = z.polygon.iter().map(|&(a, b)| {
+                let a2 = a + dn / r;
+                [(b + de / (r * storm_core::math::cos(a)).max(1.0)) / DEG, a2 / DEG]
+            }).collect();
+            if let Some(&p) = ring.first() { ring.push(p); }
+            let zc = z.timeline.at(t);
+            ZoneView { name: z.name.clone(), ring, precip: precip_name(zc.precip), visibility: zc.visibility, cloud_cover: zc.cloud_cover }
+        }).collect();
+        EnvView { tick: t.0, utc, sun_lat: slat / DEG, sun_lon: slon / DEG, sun_alt: sun_alt / DEG, moon_alt: moon_alt / DEG,
+                  moon_illum: storm_core::astro::moon_illumination(utc), wind_from: c.wind_from / DEG, wind_speed: c.wind_speed,
+                  visibility: c.visibility, cloud_cover: c.cloud_cover, precip: precip_name(c.precip), temperature: c.temperature, zones }
+    })
+}
+
+#[derive(serde::Serialize)]
+pub struct UnitCard {
+    id: u32,
+    alive: bool,
+    lat: f64,
+    lon: f64,
+    alt: f64,
+    hdg: f64,
+    spd: f64,
+    vs: f64,
+    /// Kind of model: "air", "sea", "ground" or "kinematic".
+    kind: String,
+    fuel: f64,
+    fuel_max: f64,
+    /// Fuel at which an aircraft turns home (0 without a base).
+    bingo: f64,
+    battery: f64,
+    battery_max: f64,
+    task: String,
+}
+
+/// Unit card: state, stores and task of one unit.
+#[tauri::command]
+pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>, String> {
+    sim.inspect(move |e| {
+        let u = e.unit(UnitId(id))?;
+        let (kind, fuel_max, battery_max, bingo) = match u.motion {
+            Motion::Air(i) => e.air_model(i).map(|m| ("air", m.fuel_max, 0.0, storm_core::engine::motion::bingo_fuel(m, &u))).unwrap_or(("air", 0.0, 0.0, 0.0)),
+            Motion::Sea(i) => e.sea_model(i).map(|m| ("sea", m.fuel_max, m.battery_max, 0.0)).unwrap_or(("sea", 0.0, 0.0, 0.0)),
+            Motion::Ground(i) => e.ground_model(i).map(|m| ("ground", m.fuel_max, 0.0, 0.0)).unwrap_or(("ground", 0.0, 0.0, 0.0)),
+            Motion::Kinematic => ("kinematic", 0.0, 0.0, 0.0),
+        };
+        let task = match u.task {
+            _ if !u.alive => "détruit".to_string(),
+            Task::Idle => "en attente".into(),
+            Task::Goto { .. } => "en route".into(),
+            Task::Patrol { route, leg, .. } => format!("patrouille {} · point {}", route + 1, leg + 1),
+            Task::ReturnToBase => "retour à la base".into(),
+            Task::Grounded { until } => format!("au sol · départ dans {} min", (until.0.saturating_sub(e.tick().0) as f64 * TICK_S / 60.0).ceil()),
+        };
+        Some(UnitCard { id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
+                        kind: kind.into(), fuel: u.fuel, fuel_max, bingo, battery: u.battery, battery_max, task })
+    })
+}
+
+#[derive(serde::Serialize)]
+pub struct OceanProfile {
+    month: u32,
+    /// (depth m, sound speed m/s, temperature °C), surface first; empty on land or off the grid.
+    points: Vec<[f64; 3]>,
+}
+
+/// Sound-speed and temperature profile at a point (degrees) for the simulated month.
+#[tauri::command]
+pub fn ocean_profile(sim: tauri::State<'_, Sim>, lat: f64, lon: f64) -> Result<OceanProfile, String> {
+    let month = month_of(sim.inspect(|e| e.utc())?);
+    let mut g = sim.ocean.lock().map_err(|_| "ocean lock")?;
+    if g.is_none() {
+        let path = crate::geo::root().join("ocean").join("baltic-sound.stoc");
+        *g = Some(storm_geo::ocean::Ocean::open(&path).map_err(|e| format!("{}: {e}", path.display()))?);
+    }
+    let o = g.as_ref().ok_or("ocean")?;
+    use storm_geo::ocean::Field;
+    let c = o.profile(Field::SoundSpeed, month, lat, lon);
+    let t = o.profile(Field::Temperature, month, lat, lon);
+    let points = c.iter().zip(t.iter().map(Some).chain(std::iter::repeat(None))).map(|(&(d, v), t)| [d, v, t.map_or(f64::NAN, |x| x.1)]).collect();
+    Ok(OceanProfile { month, points })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use storm_core::engine::UnitSpec;
+
+    #[test]
+    fn months() {
+        assert_eq!(month_of(1_802_703_600.0), 2);       // 2027-02-15T15:00:00Z
+        assert_eq!(month_of(0.0), 1);
+        assert_eq!(month_of(1_798_761_599.0), 12);      // 2026-12-31T23:59:59Z
+    }
+
+    #[test]
+    fn demo_scenario_loads() {
+        let base = Base::load(Path::new(&std::env::var("STORM_BASE").unwrap_or_default()));
+        if let Ok(b) = base { let (e, title, names) = scenario(&b).unwrap(); assert!(e.unit_count() > 20 && !title.is_empty() && !names.is_empty()); }
+    }
 
     #[test]
     fn frame_layout() {

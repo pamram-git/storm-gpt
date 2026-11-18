@@ -294,6 +294,9 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             names.insert(id.0, label);
             let at = tick_of_min(u.delay_min);
             let mut orders = Vec::new();
+            // An aircraft starting at its base with a delay waits on the ground, its mission set.
+            let parked = p.domain == Domain::Air && home.is_some() && u.patrol.is_some() && u.delay_min > 0.0;
+            if parked { e.schedule(Tick(0), Command::HoldOnGround { unit: id, until: at }); }
             if let Some(r) = &u.patrol {
                 let route = *routes.get(r.as_str()).ok_or_else(|| format!("unit {}: no route {r:?}", u.name))?;
                 orders.push(Command::Patrol { unit: id, route, speed, alt: u.alt_m.unwrap_or(6000.0) });
@@ -301,7 +304,7 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             if let Some([la, lo]) = u.goto { orders.push(Command::Goto { unit: id, lat: la * DEG, lon: lo * DEG, speed }); }
             if p.domain == Domain::Subsurface { orders.push(Command::SetAltitude { unit: id, alt }); }
             if p.domain == Domain::Air && u.patrol.is_none() && u.goto.is_none() { orders.push(Command::SetAltitude { unit: id, alt: u.alt_m.unwrap_or(6000.0) }); }
-            for o in orders { e.schedule(at, o); }
+            for o in orders { e.schedule(if parked { Tick(0) } else { at }, o); }
         }
     }
     Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names })
@@ -361,6 +364,13 @@ count = 2
 base = "Home"
 patrol = "CAP"
 alt_m = 7000
+[[unit]]
+name = "Late"
+platform = "db3k:aircraft:1"
+side = "red"
+base = "Home"
+patrol = "CAP"
+delay_min = 20
 "#;
 
     #[test]
@@ -375,6 +385,12 @@ alt_m = 7000
         e.run_until(Tick(100 * 600));
         let u = e.unit(UnitId(1)).unwrap();
         assert!(matches!(u.task, storm_core::engine::Task::Patrol { .. }) && u.home.is_some() && u.alt > 1000.0, "{u:?}");
+        // A delayed take-off waits on the ground at the base, then flies its patrol.
+        let late = e.unit(UnitId(3)).unwrap();
+        assert!(matches!(late.task, storm_core::engine::Task::Grounded { .. }) && late.spd == 0.0 && late.alt == 20.0, "{late:?}");
+        e.run_until(Tick(100 * 1800));
+        let late = e.unit(UnitId(3)).unwrap();
+        assert!(matches!(late.task, storm_core::engine::Task::Patrol { .. }) && late.alt > 300.0, "{late:?}");
     }
 
     #[test]
