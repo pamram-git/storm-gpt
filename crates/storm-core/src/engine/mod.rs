@@ -36,7 +36,16 @@ pub enum Task {
     Goto { lat: f64, lon: f64, speed: f64 },
 }
 
-/// Full state of one unit (P1: kinematics only; sensors, weapons, damage come in P3 to P5).
+/// How a unit moves.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Motion {
+    /// Great-circle kinematics at the commanded speed (P1; ships and ground units until P3.3/P3.4).
+    Kinematic,
+    /// Point-mass flight model (P3.2): index of the model in the engine's air models.
+    Air(u32),
+}
+
+/// Full state of one unit (kinematics, motion model, fuel; sensors, weapons, damage come in P4 to P5).
 #[derive(Component, Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Unit {
     pub id: UnitId,
@@ -53,6 +62,14 @@ pub struct Unit {
     pub max_speed: f64,
     pub alive: bool,
     pub task: Task,
+    pub motion: Motion,
+    /// Fuel left (kg); unused by kinematic units.
+    pub fuel: f64,
+    /// Commanded speed (m/s) and altitude (m) when no route sets them (flight model).
+    pub cmd_spd: f64,
+    pub cmd_alt: f64,
+    /// Vertical speed (m/s) of the last step (flight model).
+    pub vs: f64,
 }
 
 /// A unit to create.
@@ -66,6 +83,10 @@ pub struct UnitSpec {
     pub alt: f64,
     pub hdg: f64,
     pub max_speed: f64,
+    pub motion: Motion,
+    /// Initial speed (m/s) and fuel (kg).
+    pub spd: f64,
+    pub fuel: f64,
 }
 
 /// An order from the player, the AI or the scenario.
@@ -118,7 +139,15 @@ pub(crate) struct Orders {
 
 /// Counters for reports and tests.
 #[derive(Resource, Default, Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Stats { pub orders_applied: u64, pub orders_rejected: u64, pub arrivals: u64 }
+pub struct Stats { pub orders_applied: u64, pub orders_rejected: u64, pub arrivals: u64, pub crashes: u64 }
+
+/// Flight models of the aircraft types in play, indexed by `Motion::Air`.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct AirModels(pub Vec<crate::flight::AirModel>);
+
+/// Wind (east, north, m/s), uniform until the weather of P3.6.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Wind { pub east: f64, pub north: f64 }
 
 /// The engine: one simulated world and its schedules.
 pub struct Engine {
@@ -144,22 +173,39 @@ impl Engine {
         world.insert_resource(Clock { seed, tick: Tick(0) });
         world.insert_resource(Orders::default());
         world.insert_resource(Stats::default());
+        world.insert_resource(AirModels::default());
+        world.insert_resource(Wind::default());
         Engine { world, schedules: Rate::ALL.iter().map(|&r| (r, schedule(r))).collect(), index: BTreeMap::new() }
     }
 
     /// Create a unit; an id already in use is an error (scenarios must give unique ids).
     pub fn spawn(&mut self, s: UnitSpec) -> Result<(), String> {
         if self.index.contains_key(&s.id) { return Err(format!("unit {} already exists", s.id.0)); }
-        if !(s.lat.is_finite() && s.lon.is_finite() && s.alt.is_finite() && s.max_speed.is_finite() && s.max_speed >= 0.0) {
-            return Err(format!("unit {}: invalid position or speed", s.id.0));
+        if !(s.lat.is_finite() && s.lon.is_finite() && s.alt.is_finite() && s.max_speed.is_finite() && s.max_speed >= 0.0
+             && s.spd.is_finite() && s.fuel.is_finite()) {
+            return Err(format!("unit {}: invalid position, speed or fuel", s.id.0));
+        }
+        if let Motion::Air(i) = s.motion && i as usize >= self.world.resource::<AirModels>().0.len() {
+            return Err(format!("unit {}: unknown flight model {i}", s.id.0));
         }
         let u = Unit { id: s.id, side: s.side, platform: s.platform, lat: s.lat, lon: s.lon, alt: s.alt, hdg: s.hdg,
-                       spd: 0.0, max_speed: s.max_speed, alive: true, task: Task::Idle };
+                       spd: s.spd, max_speed: s.max_speed, alive: true, task: Task::Idle, motion: s.motion,
+                       fuel: s.fuel.max(0.0), cmd_spd: s.spd, cmd_alt: s.alt, vs: 0.0 };
         self.insert(u);
         Ok(())
     }
 
     fn insert(&mut self, u: Unit) { let e = self.world.spawn(u).id(); self.index.insert(u.id, e); }
+
+    /// Register a flight model; returns its index for `Motion::Air`.
+    pub fn add_air_model(&mut self, m: crate::flight::AirModel) -> u32 {
+        let mut v = self.world.resource_mut::<AirModels>();
+        v.0.push(m);
+        (v.0.len() - 1) as u32
+    }
+    pub fn air_model(&self, i: u32) -> Option<&crate::flight::AirModel> { self.world.resource::<AirModels>().0.get(i as usize) }
+    pub fn set_wind(&mut self, w: Wind) { *self.world.resource_mut::<Wind>() = w; }
+    pub fn wind(&self) -> Wind { *self.world.resource::<Wind>() }
 
     pub fn tick(&self) -> Tick { self.world.resource::<Clock>().tick }
     pub fn seed(&self) -> u64 { self.world.resource::<Clock>().seed }
@@ -226,29 +272,37 @@ impl Engine {
             f.add(u.id.0 as u64);
             f.add(u.side as u64);
             f.add(u.platform as u64);
-            for x in [u.lat, u.lon, u.alt, u.hdg, u.spd, u.max_speed] { f.add(x.to_bits()); }
+            for x in [u.lat, u.lon, u.alt, u.hdg, u.spd, u.max_speed, u.fuel, u.cmd_spd, u.cmd_alt, u.vs] { f.add(x.to_bits()); }
             f.add(u.alive as u64);
+            match u.motion { Motion::Kinematic => f.add(0), Motion::Air(i) => { f.add(1); f.add(i as u64); } }
             match u.task {
                 Task::Idle => f.add(0),
                 Task::Goto { lat, lon, speed } => { f.add(1); f.add(lat.to_bits()); f.add(lon.to_bits()); f.add(speed.to_bits()); }
             }
         }
         for (t, seq) in self.world.resource::<Orders>().pending.keys() { f.add(t.0); f.add(*seq); }
+        let w = self.wind();
+        f.add(w.east.to_bits());
+        f.add(w.north.to_bits());
         f.value()
     }
 }
 
 /// Apply one order to a unit (the platform limits are enforced by the motion system).
+/// Aircraft never stop and change altitude through the flight model: `Stop` makes them hold
+/// their heading at loiter speed, `SetAltitude` sets the commanded altitude.
 fn apply(u: &mut Unit, c: Command) {
+    let air = matches!(u.motion, Motion::Air(_));
     match c {
-        Command::Goto { lat, lon, speed, .. } => u.task = Task::Goto { lat, lon, speed: speed.max(0.0) },
+        Command::Goto { lat, lon, speed, .. } => { u.task = Task::Goto { lat, lon, speed: speed.max(0.0) }; u.cmd_spd = speed.max(0.0); }
         Command::SetSpeed { speed, .. } => {
             let s = speed.clamp(0.0, u.max_speed);
-            match &mut u.task { Task::Goto { speed: v, .. } => *v = s, Task::Idle => u.spd = s }
+            u.cmd_spd = s;
+            match &mut u.task { Task::Goto { speed: v, .. } => *v = s, Task::Idle => if !air { u.spd = s } }
         }
         Command::SetHeading { hdg, .. } => { u.task = Task::Idle; u.hdg = crate::math::fmod(hdg, crate::math::TAU); }
-        Command::SetAltitude { alt, .. } => u.alt = alt,
-        Command::Stop { .. } => { u.task = Task::Idle; u.spd = 0.0; }
+        Command::SetAltitude { alt, .. } => if air { u.cmd_alt = alt } else { u.alt = alt },
+        Command::Stop { .. } => { u.task = Task::Idle; if air { u.cmd_spd = 0.0 } else { u.spd = 0.0 } }
     }
 }
 

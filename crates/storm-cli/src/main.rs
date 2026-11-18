@@ -4,6 +4,8 @@
 //!   storm run <base.bin> [units] [minutes] [save.sav]   reference scenario from the base, optional final save
 //!   storm demo <base.bin> [units] [minutes]          end-of-lot P1 demonstration: run, save at mid-course,
 //!                                                    resume, replay; compares fingerprints and times each step
+//!   storm range <base.bin> <name>                    ferry range of the matching aircraft (P3.2 flight model),
+//!                                                    low level and at the best band, against data/validation-ranges.toml
 //!   storm version
 
 use storm_scenario as scenario;
@@ -42,6 +44,20 @@ fn run(args: &[String]) -> Result<(), String> {
         let bytes = e.snapshot().to_bytes();
         std::fs::write(p, &bytes).map_err(|x| x.to_string())?;
         println!("saved {} ({} KiB)", p, bytes.len() / 1024);
+    }
+    Ok(())
+}
+
+fn range(args: &[String]) -> Result<(), String> {
+    let base = load_base(&args[2]);
+    let needle = args[3].to_lowercase();
+    for p in base.platforms.iter().filter(|p| p.name.to_lowercase().contains(&needle)) {
+        let Some(m) = scenario::models::air_model(p) else { println!("{} [{}]: no flight model", p.name, p.key); continue };
+        let (lo, tlo) = scenario::models::ferry_range(&m, 300.0);
+        let best = m.bands.iter().map(|b| (b.mid.max(300.0), scenario::models::ferry_range(&m, b.mid.max(300.0))))
+            .max_by(|a, b| a.1 .0.total_cmp(&b.1 .0)).expect("a model has bands");
+        println!("{} [{}] {:?} fuel {:.0} kg dry {:.0} kg n {:.1} — low level {:.0} km ({:.1} h) — best {:.0} m: {:.0} km ({:.1} h)",
+            p.name, p.key, m.wing, m.fuel_max, m.dry_mass, m.n_max, lo / 1000.0, tlo / 3600.0, best.0, best.1 .0 / 1000.0, best.1 .1 / 3600.0);
     }
     Ok(())
 }
@@ -197,6 +213,7 @@ fn main() {
         Some("demo") if args.len() >= 3 => if let Err(e) = demo(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("los") if args.len() >= 9 => if let Err(e) = los(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("terrain") if args.len() >= 4 => if let Err(e) = terrain(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("range") if args.len() >= 4 => if let Err(e) = range(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("version") | None => println!("{}", storm_core::version_string()),
         Some(other) => { eprintln!("unknown command: {other}"); std::process::exit(2); }
     }

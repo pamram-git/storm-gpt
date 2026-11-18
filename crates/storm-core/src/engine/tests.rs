@@ -5,13 +5,18 @@ use super::save::{Replay, SaveError, Snapshot, KEYFRAME_TICKS};
 use super::*;
 use crate::math::DEG;
 
+/// `n` units; one in four (ids 1003, 1007…) is an aircraft flying the test flight model.
 fn world(n: u32, seed: u64) -> Engine {
     let mut e = Engine::new(seed);
+    let fighter = e.add_air_model(crate::flight::test_fighter());
     for i in 0..n {
         let lat = (54.0 + (i % 40) as f64 * 0.05) * DEG;
         let lon = (14.0 + (i / 40) as f64 * 0.07) * DEG;
-        e.spawn(UnitSpec { id: UnitId(1000 + i), side: (i % 2) as u8, platform: i % 17, lat, lon, alt: 0.0,
-                           hdg: 0.0, max_speed: 5.0 + (i % 50) as f64 }).unwrap();
+        let air = i % 4 == 3;
+        let (motion, alt, spd, fuel, max_speed) = if air { (Motion::Air(fighter), 3000.0 + i as f64, 240.0, 1500.0 + i as f64, 340.0) }
+                                                  else { (Motion::Kinematic, 0.0, 0.0, 0.0, 5.0 + (i % 50) as f64) };
+        e.spawn(UnitSpec { id: UnitId(1000 + i), side: (i % 2) as u8, platform: i % 17, lat, lon, alt,
+                           hdg: 0.0, max_speed, motion, spd, fuel }).unwrap();
     }
     e
 }
@@ -130,7 +135,31 @@ fn invalid_saves_are_refused_cleanly() {
     b.truncate(n - 5);
     assert!(matches!(Snapshot::from_bytes(&b), Err(SaveError::Corrupt(_))));
     let mut e = world(2, 1);
-    assert!(e.spawn(UnitSpec { id: UnitId(1000), side: 0, platform: 0, lat: 0.0, lon: 0.0, alt: 0.0, hdg: 0.0, max_speed: 1.0 }).is_err());
+    assert!(e.spawn(UnitSpec { id: UnitId(1000), side: 0, platform: 0, lat: 0.0, lon: 0.0, alt: 0.0, hdg: 0.0, max_speed: 1.0, motion: Motion::Kinematic, spd: 0.0, fuel: 0.0 }).is_err());
+}
+
+#[test]
+fn aircraft_fly_burn_fuel_and_crash_when_dry() {
+    let mut e = world(4, 2);
+    let id = UnitId(1003);
+    let u0 = e.unit(id).unwrap();
+    let (lat1, lon1) = motion::destination(u0.lat, u0.lon, 90.0 * DEG, 50_000.0);
+    e.submit(Command::Goto { unit: id, lat: lat1, lon: lon1, speed: 240.0 });
+    e.submit(Command::SetAltitude { unit: id, alt: 6000.0 });
+    e.run_until(Tick(100 * 120));
+    let u = e.unit(id).unwrap();
+    assert!(u.fuel < u0.fuel && u.alt > u0.alt && u.alive, "{u:?}");
+    assert!((u.hdg - 90.0 * DEG).abs() < 5.0 * DEG);
+    // A crosswind does not push the aircraft off its route: it crabs.
+    e.set_wind(Wind { east: 0.0, north: 30.0 });
+    e.run_until(Tick(100 * 240));
+    let u = e.unit(id).unwrap();
+    assert_eq!(e.stats().arrivals, 1, "{u:?}");
+    // Out of fuel, low: it glides down and crashes.
+    e.submit(Command::SetAltitude { unit: id, alt: 0.0 });
+    e.run_until(Tick(100 * 3600 * 2));
+    assert!(!e.unit(id).unwrap().alive);
+    assert_eq!(e.stats().crashes, 1);
 }
 
 #[test]

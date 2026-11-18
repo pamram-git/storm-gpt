@@ -354,7 +354,7 @@ mod tests {
     fn frame_layout() {
         let mut e = Engine::new(1);
         for i in 1..=3u32 {
-            e.spawn(UnitSpec { id: UnitId(i), side: (i % 2) as u8, platform: 0, lat: 55.0 * DEG, lon: (20.0 + f64::from(i)) * DEG, alt: 100.0, hdg: 0.0, max_speed: 10.0 }).unwrap();
+            e.spawn(UnitSpec { id: UnitId(i), side: (i % 2) as u8, platform: 0, lat: 55.0 * DEG, lon: (20.0 + f64::from(i)) * DEG, alt: 100.0, hdg: 0.0, max_speed: 10.0, motion: storm_core::engine::Motion::Kinematic, spd: 0.0, fuel: 0.0 }).unwrap();
         }
         let b = encode(&e, 7, true, 3, false, 1.5, 42, 0.25);
         assert_eq!(b.len(), HEADER_BYTES + 3 * UNIT_BYTES);

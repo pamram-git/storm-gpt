@@ -1,7 +1,9 @@
-//! Platform motion at 10 Hz (lot P1: great-circle kinematics at the commanded speed;
-//! acceleration, turn rates, fuel and terrain come in P3).
+//! Platform motion at 10 Hz: great-circle kinematics at the commanded speed (lot P1) and,
+//! for aircraft, the point-mass flight model with fuel and wind (lot P3.2). Ships and ground
+//! units get their own models in P3.3 and P3.4.
 
-use super::{Stats, Task, Unit};
+use super::{AirModels, Motion, Stats, Task, Unit, Wind};
+use crate::flight::{self, AirControl, AirModel, AirState};
 use crate::math::{self, R_EARTH, TAU, asin, atan2, cos, sin, sq, sqrt};
 use crate::time::TICK_S;
 use bevy_ecs::prelude::*;
@@ -30,10 +32,53 @@ pub fn destination(lat: f64, lon: f64, brg: f64, d: f64) -> (f64, f64) {
     (lat2, math::fmod(lon2 + 3.0 * math::PI, TAU) - math::PI)
 }
 
-/// New state of one unit after one 10 Hz step; a pure function of the previous state.
-pub fn advance(u: &Unit) -> (Unit, bool) {
+/// Outcome of a step besides the new state.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Event { pub arrived: bool, pub crashed: bool }
+
+/// One step of an aircraft: route steering with wind correction, flight model, ground track.
+pub fn advance_air(u: &Unit, m: &AirModel, wind: &Wind) -> (Unit, Event) {
     let mut n = *u;
-    if !u.alive { return (n, false); }
+    let mut ev = Event::default();
+    let w = (wind.east, wind.north);
+    let (mut speed, mut hdg_c) = (u.cmd_spd, u.hdg);
+    let mut target = None;
+    if let Task::Goto { lat, lon, speed: s } = u.task {
+        let (d, brg) = distance_bearing(u.lat, u.lon, lat, lon);
+        speed = s;
+        hdg_c = flight::wind_correction(brg, u.spd, w);
+        target = Some((lat, lon, d));
+    }
+    // Speed 0 (stop) means loiter: an aircraft cannot hover (helicopters can: the model allows 0).
+    let at = m.at(u.alt);
+    if speed <= 0.0 && m.wing == flight::Wing::Fixed { speed = at.v_loiter(); }
+    let s = AirState { v: u.spd, h: u.alt, hdg: u.hdg, fuel: u.fuel, vs: u.vs, turn: 0.0 };
+    let (ns, _) = flight::step(m, &s, &AirControl { speed: speed.min(u.max_speed.max(at.v_max())), alt: u.cmd_alt, hdg: hdg_c, n: flight::N_NAV }, DT);
+    let (course, gs) = flight::track(flight::ground_velocity(ns.v, ns.hdg, ns.vs, w));
+    let step = gs * DT;
+    match target {
+        Some((lat, lon, d)) if d <= step => {
+            n.lat = lat; n.lon = lon; n.task = Task::Idle; n.cmd_spd = speed; ev.arrived = true;
+        }
+        _ => { let (la, lo) = destination(u.lat, u.lon, course, step); n.lat = la; n.lon = lo; }
+    }
+    n.spd = ns.v; n.alt = ns.h; n.hdg = ns.hdg; n.fuel = ns.fuel; n.vs = ns.vs;
+    // Ground elevation comes with the terrain coupling (P3.4); sea level until then.
+    if n.alt <= 0.0 && (n.fuel <= 0.0 || n.vs < -1.0) { n.alt = 0.0; n.spd = 0.0; n.alive = false; ev.crashed = true; }
+    (n, ev)
+}
+
+/// New state of one unit after one 10 Hz step; a pure function of the previous state.
+pub fn advance(u: &Unit, models: &AirModels, wind: &Wind) -> (Unit, Event) {
+    if !u.alive { return (*u, Event::default()); }
+    if let Motion::Air(i) = u.motion && let Some(m) = models.0.get(i as usize) { return advance_air(u, m, wind); }
+    let (n, arrived) = advance_kinematic(u);
+    (n, Event { arrived, crashed: false })
+}
+
+/// Great-circle kinematics at the commanded speed (P1).
+pub fn advance_kinematic(u: &Unit) -> (Unit, bool) {
+    let mut n = *u;
     let mut arrived = false;
     match u.task {
         Task::Goto { lat, lon, speed } => {
@@ -60,13 +105,15 @@ pub fn advance(u: &Unit) -> (Unit, bool) {
 /// 10 Hz system: snapshot in `UnitId` order, compute in parallel, write back.
 /// Each new state depends only on the unit's own previous state, so the result does not
 /// depend on the number of threads.
-pub fn move_units(mut q: Query<(Entity, &mut Unit)>, mut stats: ResMut<Stats>) {
+pub fn move_units(mut q: Query<(Entity, &mut Unit)>, mut stats: ResMut<Stats>, models: Res<AirModels>, wind: Res<Wind>) {
     let mut before: Vec<(Entity, Unit)> = q.iter().map(|(e, u)| (e, *u)).collect();
     before.sort_unstable_by_key(|(_, u)| u.id);
-    let after: Vec<(Unit, bool)> = before.par_iter().map(|(_, u)| advance(u)).collect();
+    let (models, wind) = (&*models, &*wind);
+    let after: Vec<(Unit, Event)> = before.par_iter().map(|(_, u)| advance(u, models, wind)).collect();
     // Each write targets its own entity: the order of the writes cannot change the result.
-    for ((e, _), (n, arrived)) in before.iter().zip(after) {
-        if arrived { stats.arrivals += 1; }
+    for ((e, _), (n, ev)) in before.iter().zip(after) {
+        if ev.arrived { stats.arrivals += 1; }
+        if ev.crashed { stats.crashes += 1; }
         if let Ok((_, mut u)) = q.get_mut(*e) { *u = n; }
     }
 }
