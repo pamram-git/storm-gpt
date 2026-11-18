@@ -8,7 +8,7 @@
 //! - Replay = initial image + journal of orders: re-applying each order at its journaled tick
 //!   reproduces the run bit for bit. Key frames every 15 simulated minutes allow seeking.
 
-use super::{AirModels, Clock, Engine, GroundModels, JournalEntry, Orders, Sea, SeaModels, Stats, Unit, Wind};
+use super::{AirModels, Clock, Engine, GroundModels, JournalEntry, Orders, Sea, SeaModels, Stats, Unit, WeatherData};
 use crate::time::Tick;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -17,8 +17,8 @@ use crate::ground::Land;
 
 const MAGIC: &[u8; 8] = b"STORMSAV";
 /// Save format; bumped on every incompatible change (migrations then become explicit).
-/// Format 2 (lot P3): fuel, energy and flight state in units; flight and sea models, wind and sea
-/// state in the image.
+/// Format 2 (lot P3): fuel, energy and flight state in units; flight, sea and ground models, weather
+/// and sea state in the image.
 pub const SAVE_FORMAT: u32 = 2;
 /// Key frame period: 15 simulated minutes.
 pub const KEYFRAME_TICKS: u64 = 15 * 60 * 100;
@@ -35,7 +35,7 @@ pub struct Snapshot {
     pub journal: Vec<JournalEntry>,
     pub stats: Stats,
     pub air_models: AirModels,
-    pub wind: Wind,
+    pub weather: WeatherData,
     pub sea_models: SeaModels,
     pub sea: Sea,
     pub ground_models: GroundModels,
@@ -81,7 +81,7 @@ impl Engine {
         Snapshot {
             seed: self.seed(), tick: self.tick(), units: self.units(), next_seq: o.next_seq,
             pending: o.pending.iter().map(|(k, c)| (*k, *c)).collect(), journal: o.journal.clone(), stats: self.stats(),
-            air_models: self.world.resource::<AirModels>().clone(), wind: self.wind(),
+            air_models: self.world.resource::<AirModels>().clone(), weather: WeatherData(self.weather().clone()),
             sea_models: self.world.resource::<SeaModels>().clone(), sea: self.sea(),
             ground_models: self.world.resource::<GroundModels>().clone(),
         }
@@ -92,7 +92,7 @@ impl Engine {
     pub fn from_snapshot(s: &Snapshot) -> Result<Engine, String> {
         let mut e = Engine::new(s.seed);
         *e.world.resource_mut::<AirModels>() = s.air_models.clone();
-        e.set_wind(s.wind);
+        e.set_weather(s.weather.0.clone());
         *e.world.resource_mut::<SeaModels>() = s.sea_models.clone();
         e.set_sea(s.sea);
         *e.world.resource_mut::<GroundModels>() = s.ground_models.clone();

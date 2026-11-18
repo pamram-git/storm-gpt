@@ -173,6 +173,10 @@ pub struct Sea { pub state: f64 }
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Wind { pub east: f64, pub north: f64 }
 
+/// Weather of the theatre (lot P3.6): zones and timelines set by the scenario.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct WeatherData(pub crate::weather::Weather);
+
 /// The engine: one simulated world and its schedules.
 pub struct Engine {
     world: World,
@@ -203,7 +207,7 @@ impl Engine {
         world.insert_resource(GroundModels::default());
         world.insert_resource(LandData(std::sync::Arc::new(crate::ground::Flat)));
         world.insert_resource(Sea::default());
-        world.insert_resource(Wind::default());
+        world.insert_resource(WeatherData::default());
         Engine { world, schedules: Rate::ALL.iter().map(|&r| (r, schedule(r))).collect(), index: BTreeMap::new() }
     }
 
@@ -260,8 +264,14 @@ impl Engine {
     pub fn land(&self) -> std::sync::Arc<dyn crate::ground::Land> { self.world.resource::<LandData>().0.clone() }
     pub fn set_sea(&mut self, s: Sea) { *self.world.resource_mut::<Sea>() = s; }
     pub fn sea(&self) -> Sea { *self.world.resource::<Sea>() }
-    pub fn set_wind(&mut self, w: Wind) { *self.world.resource_mut::<Wind>() = w; }
-    pub fn wind(&self) -> Wind { *self.world.resource::<Wind>() }
+    /// Uniform wind everywhere (replaces the weather; tests and simple runs).
+    pub fn set_wind(&mut self, w: Wind) {
+        let speed = crate::math::sqrt(w.east * w.east + w.north * w.north);
+        let from = crate::math::wrap_tau(crate::math::atan2(-w.east, -w.north));
+        self.set_weather(crate::weather::Weather::uniform_wind(from, speed));
+    }
+    pub fn set_weather(&mut self, w: crate::weather::Weather) { self.world.resource_mut::<WeatherData>().0 = w; }
+    pub fn weather(&self) -> &crate::weather::Weather { &self.world.resource::<WeatherData>().0 }
 
     pub fn tick(&self) -> Tick { self.world.resource::<Clock>().tick }
     pub fn seed(&self) -> u64 { self.world.resource::<Clock>().seed }
@@ -337,9 +347,8 @@ impl Engine {
             }
         }
         for (t, seq) in self.world.resource::<Orders>().pending.keys() { f.add(t.0); f.add(*seq); }
-        let w = self.wind();
-        f.add(w.east.to_bits());
-        f.add(w.north.to_bits());
+        // The weather is a fixed input of the run (scenario): its serialised form enters the fingerprint.
+        for b in bincode::serialize(self.weather()).expect("weather serialisation cannot fail") { f.add(b as u64); }
         f.add(self.sea().state.to_bits());
         f.value()
     }

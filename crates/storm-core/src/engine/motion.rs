@@ -2,7 +2,9 @@
 //! for aircraft, the point-mass flight model with fuel and wind (lot P3.2). Ships and ground
 //! units get their own models in P3.3 (`naval`) and P3.4 (`ground`).
 
-use super::{AirModels, GroundModels, LandData, Motion, Sea, SeaModels, Stats, Task, Unit, Wind};
+use super::{AirModels, Clock, GroundModels, LandData, Motion, Sea, SeaModels, Stats, Task, Unit, WeatherData};
+use crate::time::Tick;
+use crate::weather::Weather;
 use crate::ground::{self, GroundModel, GroundState, Land};
 use crate::flight::{self, AirControl, AirModel, AirState};
 use crate::naval::{self, SeaControl, SeaModel, SeaState};
@@ -41,10 +43,10 @@ pub fn destination(lat: f64, lon: f64, brg: f64, d: f64) -> (f64, f64) {
 pub struct Event { pub arrived: bool, pub crashed: bool }
 
 /// One step of an aircraft: route steering with wind correction, flight model, ground track.
-pub fn advance_air(u: &Unit, m: &AirModel, wind: &Wind) -> (Unit, Event) {
+pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
     let mut n = *u;
     let mut ev = Event::default();
-    let w = (wind.east, wind.north);
+    let w = env.weather.at(env.tick, u.lat, u.lon).wind_at(u.alt);
     let (mut speed, mut hdg_c) = (u.cmd_spd, u.hdg);
     let mut target = None;
     if let Task::Goto { lat, lon, speed: s } = u.task {
@@ -151,13 +153,23 @@ pub fn move_by(lat: f64, lon: f64, brg: f64, d: f64) -> (f64, f64) {
     (lat2, math::wrap_pi(lon2))
 }
 
-/// New state of one unit after one 10 Hz step; a pure function of the previous state.
-pub fn advance(u: &Unit, models: &AirModels, sea_models: &SeaModels, ground_models: &GroundModels, land: &dyn Land,
-               wind: &Wind, sea: &Sea) -> (Unit, Event) {
+/// Everything a step reads besides the unit itself.
+pub struct Env<'a> {
+    pub tick: Tick,
+    pub air: &'a AirModels,
+    pub sea_models: &'a SeaModels,
+    pub ground: &'a GroundModels,
+    pub land: &'a dyn Land,
+    pub weather: &'a Weather,
+    pub sea: &'a Sea,
+}
+
+/// New state of one unit after one step; a pure function of the previous state and the environment.
+pub fn advance(u: &Unit, env: &Env) -> (Unit, Event) {
     if !u.alive { return (*u, Event::default()); }
-    if let Motion::Air(i) = u.motion && let Some(m) = models.0.get(i as usize) { return advance_air(u, m, wind); }
-    if let Motion::Sea(i) = u.motion && let Some(m) = sea_models.0.get(i as usize) { return advance_sea(u, m, sea); }
-    if let Motion::Ground(i) = u.motion && let Some(m) = ground_models.0.get(i as usize) { return advance_ground(u, m, land); }
+    if let Motion::Air(i) = u.motion && let Some(m) = env.air.0.get(i as usize) { return advance_air(u, m, env); }
+    if let Motion::Sea(i) = u.motion && let Some(m) = env.sea_models.0.get(i as usize) { return advance_sea(u, m, env.sea); }
+    if let Motion::Ground(i) = u.motion && let Some(m) = env.ground.0.get(i as usize) { return advance_ground(u, m, env.land); }
     let (n, arrived) = advance_kinematic(u);
     (n, Event { arrived, crashed: false })
 }
@@ -195,24 +207,26 @@ fn slow(u: &Unit) -> bool { matches!(u.motion, Motion::Sea(_) | Motion::Ground(_
 /// snapshot in `UnitId` order, compute in parallel, write back.
 /// Each new state depends only on the unit's own previous state, so the result does not
 /// depend on the number of threads.
-#[allow(clippy::too_many_arguments)] // one parameter per resource read by the system
-pub fn move_fast(q: Query<(Entity, &mut Unit)>, stats: ResMut<Stats>, models: Res<AirModels>, sea_models: Res<SeaModels>,
-                 ground_models: Res<GroundModels>, land: Res<LandData>, wind: Res<Wind>, sea: Res<Sea>) {
-    move_units(false, q, stats, models, sea_models, ground_models, land, wind, sea);
-}
-#[allow(clippy::too_many_arguments)]
-pub fn move_slow(q: Query<(Entity, &mut Unit)>, stats: ResMut<Stats>, models: Res<AirModels>, sea_models: Res<SeaModels>,
-                 ground_models: Res<GroundModels>, land: Res<LandData>, wind: Res<Wind>, sea: Res<Sea>) {
-    move_units(true, q, stats, models, sea_models, ground_models, land, wind, sea);
+/// The resources a motion system reads.
+#[derive(bevy_ecs::system::SystemParam)]
+pub struct EnvRes<'w> {
+    clock: Res<'w, Clock>,
+    air: Res<'w, AirModels>,
+    sea_models: Res<'w, SeaModels>,
+    ground: Res<'w, GroundModels>,
+    land: Res<'w, LandData>,
+    weather: Res<'w, WeatherData>,
+    sea: Res<'w, Sea>,
 }
 
-#[allow(clippy::too_many_arguments)]
-fn move_units(slow_rate: bool, mut q: Query<(Entity, &mut Unit)>, mut stats: ResMut<Stats>, models: Res<AirModels>, sea_models: Res<SeaModels>,
-              ground_models: Res<GroundModels>, land: Res<LandData>, wind: Res<Wind>, sea: Res<Sea>) {
+pub fn move_fast(q: Query<(Entity, &mut Unit)>, stats: ResMut<Stats>, env: EnvRes) { move_units(false, q, stats, env); }
+pub fn move_slow(q: Query<(Entity, &mut Unit)>, stats: ResMut<Stats>, env: EnvRes) { move_units(true, q, stats, env); }
+
+fn move_units(slow_rate: bool, mut q: Query<(Entity, &mut Unit)>, mut stats: ResMut<Stats>, r: EnvRes) {
     let mut before: Vec<(Entity, Unit)> = q.iter().map(|(e, u)| (e, *u)).filter(|(_, u)| slow(u) == slow_rate).collect();
     before.sort_unstable_by_key(|(_, u)| u.id);
-    let (models, sea_models, ground_models, land, wind, sea) = (&*models, &*sea_models, &*ground_models, &*land.0, &*wind, &*sea);
-    let after: Vec<(Unit, Event)> = before.par_iter().map(|(_, u)| advance(u, models, sea_models, ground_models, land, wind, sea)).collect();
+    let env = Env { tick: r.clock.tick, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, sea: &r.sea };
+    let after: Vec<(Unit, Event)> = before.par_iter().map(|(_, u)| advance(u, &env)).collect();
     // Each write targets its own entity: the order of the writes cannot change the result.
     for ((e, _), (n, ev)) in before.iter().zip(after) {
         if ev.arrived { stats.arrivals += 1; }

@@ -11,6 +11,7 @@ pub mod naval;
 pub mod math;
 pub mod rng;
 pub mod time;
+pub mod weather;
 
 /// Engine version string shown by the UI and the CLI.
 pub fn version_string() -> String {
