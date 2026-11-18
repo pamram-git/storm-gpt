@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 /// Base format version; bumped on every incompatible change of these types.
 pub mod app6;
 
-pub const BASE_FORMAT: u32 = 5;
+pub const BASE_FORMAT: u32 = 6;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -68,9 +68,128 @@ pub enum Domain { Air, Surface, Subsurface, Ground, Facility }
 pub enum Face { HullFront, HullSide, HullRear, TurretFront, TurretSide, TurretRear, Top }
 pub const FACES: [Face; 7] = [Face::HullFront, Face::HullSide, Face::HullRear, Face::TurretFront, Face::TurretSide, Face::TurretRear, Face::Top];
 
-/// Radar cross-section by aspect (m²).
+/// A quantity by aspect (front, side, rear, top): radar cross-section (m²), detection range (m),
+/// noise level (dB)… The unit is stated where the field is declared.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Aspects { pub front: f64, pub side: f64, pub rear: f64, pub top: f64 }
+
+/// Signatures of a platform by aspect (format 6, lot P4.1), from DB3K. The E-M band radar
+/// cross-section stays in `Platform::rcs`.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
+pub struct Signatures {
+    /// Radar cross-section in the A–D bands, 30 MHz – 2 GHz (m²).
+    pub rcs_low: Option<Aspects>,
+    /// Daylight visual detection and classification ranges in clear air (m). DB3K gives ranges,
+    /// not contrasts (decision 3 of lot P4).
+    pub visual_detection: Option<Aspects>,
+    pub visual_classification: Option<Aspects>,
+    /// Infrared detection and classification ranges (m).
+    pub ir_detection: Option<Aspects>,
+    pub ir_classification: Option<Aspects>,
+    /// Radiated noise by band (dB re 1 µPa at 1 m): VLF (< 1 kHz), LF (1–5 kHz), MF (5–10 kHz),
+    /// HF (10–500 kHz). Ships and submarines only.
+    pub noise: Option<[Aspects; 4]>,
+    /// Active sonar return, as in DB3K (unit unconfirmed: target strength in dB, or an area).
+    pub sonar_active: Option<Aspects>,
+}
+
+/// Running gear of a ground vehicle (format 6, from the WinSPMBT movement class).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum RunningGear { Wheeled, AllTerrainWheeled, Tracked }
+
+/// Parameters of a radar mode (search or illumination). SI units except where noted.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct RadarParams {
+    /// Peak power (W), pulse width (s), pulse repetition frequency (Hz).
+    pub peak_power: f64,
+    pub pulse_width: f64,
+    pub prf: f64,
+    /// Beam widths (rad), horizontal and vertical.
+    pub beam_h: f64,
+    pub beam_v: f64,
+    /// System noise figure (dB) and processing gain or loss (dB), as in DB3K.
+    pub noise_db: f64,
+    pub processing_db: f64,
+    /// Receiver blind time after each pulse (s).
+    pub blind_time: f64,
+}
+
+/// Electronic support measures (passive detection).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EsmParams {
+    /// Sensitivity (dB, DB3K value; dBm assumed, to be confirmed at P4.4), system loss (dB).
+    pub sensitivity_db: f64,
+    pub loss_db: f64,
+    pub channels: u32,
+    /// Identifies the emitter precisely (otherwise its type only).
+    pub precise_id: bool,
+}
+
+/// Jammer (used from lot P5).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EcmParams {
+    pub gain_db: f64,
+    /// Peak power (W), bandwidth (Hz).
+    pub peak_power: f64,
+    pub bandwidth: f64,
+    pub targets: u32,
+    /// DB3K reduction of the kill probability (parametric, last resort).
+    pub pok_reduction: f64,
+}
+
+/// Sonar parameters (dB values as in DB3K, distances in m, times in s).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct SonarParams {
+    pub source_level_db: f64,
+    pub pulse_length: f64,
+    pub directivity_db: f64,
+    pub recognition_active_db: f64,
+    pub recognition_passive_db: f64,
+    /// Distance from the hydrophones to the ship's machinery (self-noise), towed cable length.
+    pub machinery_distance: f64,
+    pub tow_length: f64,
+    /// Deployment depths (m, positive down) of towed, dipping and variable-depth sonars.
+    pub depth_min: f64,
+    pub depth_max: f64,
+    /// Convergence zones exploited (DB3K count).
+    pub convergence_zones: u32,
+}
+
+/// Full description of a sensor (format 6, lot P4.1).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct SensorDetail {
+    /// DB3K codes: type (EnumSensorType), role (EnumSensorRole), generation (EnumSensorGeneration).
+    pub type_code: u32,
+    pub role: u32,
+    pub generation: u32,
+    /// Minimum range (m); altitude window of the targets (m, above ground and above sea level).
+    pub range_min: f64,
+    pub altitude_min: f64,
+    pub altitude_max: f64,
+    pub altitude_min_asl: f64,
+    pub altitude_max_asl: f64,
+    /// Time for one full scan (s).
+    pub scan_interval: f64,
+    /// Resolution in range (m), height (m) and angle (rad); bearing accuracy of a passive sensor (rad).
+    pub resolution_range: f64,
+    pub resolution_height: f64,
+    pub resolution_angle: f64,
+    pub bearing_accuracy: f64,
+    /// Tracks handled at once: air, surface, submarine, illuminated.
+    pub max_contacts: [u32; 4],
+    /// Share of time the sensor works (0–1).
+    pub availability: f64,
+    /// Illumination band (Hz).
+    pub frequency_illuminate: Option<(f64, f64)>,
+    pub radar: Option<RadarParams>,
+    pub radar_illuminate: Option<RadarParams>,
+    pub esm: Option<EsmParams>,
+    pub ecm: Option<EcmParams>,
+    pub sonar: Option<SonarParams>,
+    /// Zoom of the optics (visual, infrared): detection and classification.
+    pub visual_zoom: Option<(f64, f64)>,
+    pub ir_zoom: Option<(f64, f64)>,
+}
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 pub struct Armour {
@@ -115,6 +234,10 @@ pub struct Platform {
     pub propulsion: Option<Traced<Vec<Engine>>>,
     /// Fuel and energy stores carried (format 5, lot P3.1).
     pub fuel: Option<Traced<Vec<Tank>>>,
+    /// Signatures by aspect other than the E-M radar cross-section (format 6, lot P4.1).
+    pub signatures: Option<Traced<Signatures>>,
+    /// Ground vehicles: wheels or tracks (format 6).
+    pub running_gear: Option<Traced<RunningGear>>,
 }
 
 /// Engine family (DB3K `EnumPropulsionType`).
@@ -260,6 +383,8 @@ pub struct Sensor {
     pub range_max: Option<Traced<f64>>,
     pub peak_power: Option<Traced<f64>>,
     pub frequency: Option<Traced<(f64, f64)>>,
+    /// Full parameters (format 6, lot P4.1).
+    pub detail: Option<Traced<SensorDetail>>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

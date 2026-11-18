@@ -131,7 +131,7 @@ fn saves_dir() -> PathBuf {
 }
 
 /// Equipment base: `STORM_BASE`, else a `storm-base*.bin` next to the executable, else the P0
-/// base (format 5) in the STORM pCloud folder (read only; nothing is written or compiled there).
+/// base (format 6) in the STORM pCloud folder (read only; nothing is written or compiled there).
 fn base_path() -> Option<PathBuf> {
     if let Some(p) = std::env::var_os("STORM_BASE") {
         return Some(PathBuf::from(p));
@@ -147,7 +147,7 @@ fn base_path() -> Option<PathBuf> {
             return Some(p);
         }
     }
-    let p = PathBuf::from(r"P:\Mes projets\claude\STORM\database\storm-base-p0-format5.bin");
+    let p = PathBuf::from(r"P:\Mes projets\claude\STORM\database\storm-base-p0-format6.bin");
     p.is_file().then_some(p)
 }
 

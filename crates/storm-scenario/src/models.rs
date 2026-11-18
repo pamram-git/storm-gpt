@@ -123,16 +123,15 @@ pub fn sea_model(p: &Platform) -> Option<SeaModel> {
 }
 
 /// Wheeled ground classes (WinSPMBT vocabulary); every other vehicle class is taken as tracked.
-/// Tracked families that DB3K files under wheeled-looking classes ("Light APC", "APC"). Provisional:
-/// the running gear is not yet a field of the base.
-pub const TRACKED_FAMILIES: [&str; 4] = ["BMP-", "BMD-", "MT-LB", "M113"];
 pub const WHEELED: [&str; 8] = ["APC (Wheel)", "Light APC", "Scout Vehicle", "Armoured Car", "Heavy Armoured Car", "Truck", "Radar Vehicle", "APC"];
 
 /// Ground vehicle model from the base record (not for CMO groups nor towed pieces).
 pub fn ground_model(p: &Platform) -> Option<GroundModel> {
     if p.domain != Domain::Ground || p.class.starts_with("db3k-group-") || matches!(p.class.as_str(), "Towed Artillery" | "Mortar") { return None; }
-    let tracked = TRACKED_FAMILIES.iter().any(|f| p.name.starts_with(f))
-        || !(p.class.contains("Wheel") || WHEELED.contains(&p.class.as_str()));
+    let tracked = match &p.running_gear {
+        Some(g) => g.value == storm_data::RunningGear::Tracked,
+        None => !(p.class.contains("Wheel") || WHEELED.contains(&p.class.as_str())),
+    };
     let tanks: &[storm_data::Tank] = p.fuel.as_ref().map(|t| t.value.as_slice()).unwrap_or(&[]);
     let engine = p.propulsion.as_ref().and_then(|t| t.value.iter().find(|e| e.kind.fuel().is_some()));
     let mut rows: Vec<(f64, f64)> = engine.map(|e| e.performance.iter().filter(|r| r.speed > 0.0).map(|r| (r.speed, r.consumption)).collect()).unwrap_or_default();
@@ -178,7 +177,7 @@ mod tests {
         let p = Platform { key: "t".into(), name: "test fighter".into(), domain: Domain::Air, class: "db3k-category-2001".into(),
             nations: vec![], in_service: None, length: None, width: None, height: None,
             mass: Some(Traced::new(19_000.0, src.clone(), Confidence::Estimated)), crew: None, max_speed: None, rcs: None,
-            armour: Armour::default(), sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: Some(2001),
+            armour: Armour::default(), sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: Some(2001), signatures: None, running_gear: None,
             propulsion: Some(Traced::new(vec![Engine { key: "e".into(), name: "e".into(), kind: EngineKind::Turbofan, count: 1,
                 thrust_military: Some(75_000.0), thrust_afterburner: None, sfc_military: None, sfc_afterburner: None, performance: rows }], src.clone(), Confidence::Estimated)),
             fuel: Some(Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: 3200.0 }], src, Confidence::Estimated)) };

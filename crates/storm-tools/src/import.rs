@@ -53,6 +53,124 @@ const GROUND_CLASSES: [&str; 33] = ["MBT", "Medium Tank", "CS MBT", "Reserve Tan
 fn ro(p: &Path) -> Result<Connection, String> {
     Connection::open_with_flags(p, OpenFlags::SQLITE_OPEN_READ_ONLY).map_err(|e| format!("{}: {e}", p.display()))
 }
+/// Wheels or tracks of every ground vehicle (format 6): the WinSPMBT movement class of the
+/// vehicle or of a record merged into it; otherwise the DB3K class (wheeled classes, else tracked).
+fn running_gear(s: &Connection, platforms: &mut [Platform]) -> Result<String, String> {
+    let mut q = s.prepare("select move_class_id from units where nation_id = ?1 and unit_slot = ?2").map_err(|x| x.to_string())?;
+    let (mut from_spmbt, mut from_class) = (0, 0);
+    for p in platforms.iter_mut().filter(|p| p.domain == Domain::Ground && !p.class.starts_with(GROUP_CLASS)) {
+        let keys = std::iter::once(&p.key).chain(p.merged_from.iter()).filter(|k| k.starts_with("spmbt:"));
+        let mut found = None;
+        for k in keys {
+            let mut it = k.split(':').skip(1).map(|x| x.parse::<i64>());
+            let (Some(Ok(n)), Some(Ok(slot))) = (it.next(), it.next()) else { continue };
+            let gear = match q.query_row([n, slot], |r| r.get::<_, Option<i64>>(0)).ok().flatten() {
+                Some(2) => Some(RunningGear::Wheeled), Some(3) => Some(RunningGear::AllTerrainWheeled), Some(4) => Some(RunningGear::Tracked), _ => None,
+            };
+            if let Some(g) = gear { found = Some(Traced::new(g, Source::Spmbt { nation: n as u16, slot: slot as u16 }, Confidence::Estimated)); break; }
+        }
+        p.running_gear = match found {
+            Some(g) => { from_spmbt += 1; Some(g) }
+            None => {
+                from_class += 1;
+                let wheeled = p.class.contains("Wheel") || WHEELED_CLASSES.contains(&p.class.as_str());
+                Some(Traced::new(if wheeled { RunningGear::Wheeled } else { RunningGear::Tracked }, Source::ClassTemplate { class: p.class.clone() }, Confidence::Placeholder))
+            }
+        };
+    }
+    Ok(format!("\n## Train de roulement (format 6)\n\n{from_spmbt} véhicules d'après la classe de déplacement WinSPMBT, {from_class} d'après leur classe DB3K (« placeholder »).\n"))
+}
+
+/// DB3K ground classes of wheeled vehicles (used when WinSPMBT says nothing).
+pub const WHEELED_CLASSES: [&str; 8] = ["APC (Wheel)", "Light APC", "Scout Vehicle", "Armoured Car", "Heavy Armoured Car", "Truck", "Radar Vehicle", "APC"];
+
+/// Report section: what the sensor parameters and signatures cover (format 6, lot P4.1).
+fn sensor_coverage(sensors: &[Sensor], platforms: &[Platform]) -> String {
+    let family = |c: u32| match c { 2001 => "radar", 2003 => "optique", 2004 => "infrarouge", 3001 => "ESM", 3002 => "ECM", 5001..=5099 => "sonar", 9001 => "groupe", _ => "autre" };
+    let mut rows: BTreeMap<&str, [usize; 3]> = BTreeMap::new();
+    for s in sensors {
+        let Some(x) = s.detail.as_ref().map(|t| &t.value) else { continue };
+        let f = family(x.type_code);
+        let full = match f {
+            "radar" => x.radar.is_some_and(|r| r.prf > 0.0 && r.pulse_width > 0.0 && r.beam_h > 0.0),
+            "ESM" => x.esm.is_some_and(|e| e.sensitivity_db < 0.0),
+            "sonar" => x.sonar.is_some_and(|s| s.directivity_db > 0.0 && s.recognition_passive_db > 0.0),
+            "optique" => x.visual_zoom.is_some(),
+            "infrarouge" => x.ir_zoom.is_some(),
+            _ => true,
+        };
+        let r = rows.entry(f).or_default();
+        r[0] += 1;
+        if full { r[1] += 1; }
+        if x.scan_interval > 0.0 { r[2] += 1; }
+    }
+    let lines: Vec<String> = rows.iter().map(|(f, r)| format!("| {f} | {} | {} | {} |", r[0], r[1], r[2])).collect();
+    let with_sig = platforms.iter().filter(|p| p.signatures.is_some()).count();
+    let with_noise = platforms.iter().filter(|p| p.signatures.as_ref().is_some_and(|s| s.value.noise.is_some())).count();
+    format!("\n## Capteurs et signatures (format 6, P4.1)\n\n| Famille | Capteurs | Paramètres complets | Période de balayage |\n|---|---|---|---|\n{}\n\nParamètres complets : radar (PRF, impulsion, faisceau), ESM (sensibilité), sonar (indice de directivité et différentiel de reconnaissance : **absents de toute la base DB3K**, gabarits nécessaires en P4.6), optique et IR (zoom). Signatures par aspect : {with_sig} plateformes, dont {with_noise} avec le bruit rayonné par bande. Les signatures visuelles et IR de DB3K sont des portées (milles nautiques convertis en mètres), pas des contrastes.\n", lines.join("\n"))
+}
+
+/// Signature rows of one platform: type code → (front, side, rear, top), raw DB3K values.
+fn signature_rows(d: &rusqlite::Connection, table: &str, id: i64) -> Result<BTreeMap<i64, Aspects>, String> {
+    let mut q = d.prepare(&format!("select Type, Front, Side, Rear, Top from {table} where ID = ?1 order by Type")).map_err(|x| x.to_string())?;
+    let it = q.query_map([id], |r| Ok((r.get::<_, i64>(0)?, Aspects { front: r.get(1)?, side: r.get(2)?, rear: r.get(3)?, top: r.get(4)? })))
+        .map_err(|x| x.to_string())?;
+    let mut out = BTreeMap::new();
+    for row in it { let (k, a) = row.map_err(|x| x.to_string())?; out.insert(k, a); }
+    Ok(out)
+}
+
+/// Full parameters of a DB3K sensor (format 6, lot P4.1). Units as found in DB3K and checked on
+/// known sensors (R-D8): ranges in nautical miles, altitudes in metres, angles in degrees, pulse
+/// width and blind time in microseconds, sonar pulse length in seconds, powers in watts.
+fn sensor_detail(d: &rusqlite::Connection, id: i64) -> Result<Option<SensorDetail>, String> {
+    const COLS: &str = "Type, Role, Generation, RangeMin, AltitudeMin, AltitudeMax, AltitudeMin_ASL, AltitudeMax_ASL, ScanInterval, \
+        ResolutionRange, ResolutionHeight, ResolutionAngle, DirectionFindingAccuracy, MaxContactsAir, MaxContactsSurface, \
+        MaxContactsSubmarine, MaxContactsIlluminate, Availability, FrequencyLowerIlluminate, FrequencyUpperIlluminate, \
+        RadarHorizontalBeamwidth, RadarVerticalBeamwidth, RadarSystemNoiseLevel, RadarProcessingGainLoss, RadarPeakPower, RadarPulseWidth, RadarBlindTime, RadarPRF, \
+        RadarHorizontalBeamwidthIlluminate, RadarVerticalBeamwidthIlluminate, RadarSystemNoiseLevelIlluminate, RadarProcessingGainLossIlluminate, \
+        RadarPeakPowerIlluminate, RadarPulseWidthIlluminate, RadarBlindTimeIlluminate, RadarPRFIlluminate, \
+        ESMSensitivity, ESMSystemLoss, ESMNumberOfChannels, ESMPreciseEmitterID, ECMGain, ECMPeakPower, ECMBandwidth, ECMNumberOfTargets, ECMPoKReduction, \
+        SonarSourceLevel, SonarPulseLength, SonarDirectivityIndex, SonarRecognitionDifferentialActive, SonarRecognitionDifferentialPassive, \
+        SonarSensorToMachineryDistance, SonarTowLength, SonarMinimumDeploymentDepth, SonarMaximumDeploymentDepth, SonarCZNumber, \
+        VisualDetectionZoomLevel, VisualClassificationZoomLevel, IRDetectionZoomLevel, IRClassificationZoomLevel";
+    let mut q = d.prepare(&format!("select {COLS} from DataSensor where ID = ?1")).map_err(|x| x.to_string())?;
+    let v: Option<Vec<f64>> = q.query_row([id], |r| {
+        let mut v = Vec::with_capacity(59);
+        for i in 0..59 {
+            // Booleans are stored as text in some rows ('True'/'False'): read leniently.
+            let x = match r.get_ref(i)? {
+                rusqlite::types::ValueRef::Integer(n) => n as f64,
+                rusqlite::types::ValueRef::Real(f) => f,
+                rusqlite::types::ValueRef::Text(t) => match std::str::from_utf8(t).unwrap_or("") { "True" | "Yes" | "true" => 1.0, s => s.parse().unwrap_or(0.0) },
+                _ => 0.0,
+            };
+            v.push(x);
+        }
+        Ok(v)
+    }).ok();
+    let Some(v) = v else { return Ok(None) };
+    let deg = storm_core::math::DEG;
+    let radar = |o: usize| (v[o + 4] > 0.0).then(|| RadarParams { beam_h: v[o] * deg, beam_v: v[o + 1] * deg, noise_db: v[o + 2], processing_db: v[o + 3],
+        peak_power: v[o + 4], pulse_width: v[o + 5] * 1e-6, blind_time: v[o + 6] * 1e-6, prf: v[o + 7] });
+    let pair = |a: f64, b: f64| (a > 0.0 || b > 0.0).then_some((a, b));
+    Ok(Some(SensorDetail {
+        type_code: v[0] as u32, role: v[1] as u32, generation: v[2] as u32,
+        range_min: v[3].max(0.0) * NM, altitude_min: v[4], altitude_max: v[5], altitude_min_asl: v[6], altitude_max_asl: v[7],
+        scan_interval: v[8].max(0.0), resolution_range: v[9].max(0.0) * NM, resolution_height: v[10].max(0.0),
+        resolution_angle: v[11].max(0.0) * deg, bearing_accuracy: v[12].max(0.0) * deg,
+        max_contacts: [v[13] as u32, v[14] as u32, v[15] as u32, v[16] as u32], availability: (v[17] / 100.0).clamp(0.0, 1.0),
+        frequency_illuminate: pair(v[18], v[19]),
+        radar: radar(20), radar_illuminate: radar(28),
+        esm: (v[36] != 0.0 || v[38] > 0.0).then(|| EsmParams { sensitivity_db: v[36], loss_db: v[37], channels: v[38] as u32, precise_id: v[39] != 0.0 }),
+        ecm: (v[41] > 0.0).then(|| EcmParams { gain_db: v[40], peak_power: v[41], bandwidth: v[42], targets: v[43] as u32, pok_reduction: v[44] }),
+        sonar: (v[45] > 0.0 || v[47] > 0.0 || v[49] > 0.0).then(|| SonarParams { source_level_db: v[45], pulse_length: v[46], directivity_db: v[47],
+            recognition_active_db: v[48], recognition_passive_db: v[49], machinery_distance: v[50].max(0.0), tow_length: v[51].max(0.0),
+            depth_min: v[52].max(0.0), depth_max: v[53].max(0.0), convergence_zones: v[54].max(0.0) as u32 }),
+        visual_zoom: pair(v[55], v[56]), ir_zoom: pair(v[57], v[58]),
+    }))
+}
+
 fn db3k(table: &str, id: i64) -> Source { Source::Db3k { table: table.into(), id } }
 fn pos(v: Option<f64>) -> Option<f64> { v.filter(|x| x.is_finite() && *x > 0.0) }
 fn tr<T>(v: Option<T>, s: &Source, c: Confidence) -> Option<Traced<T>> { v.map(|x| Traced::new(x, s.clone(), c)) }
@@ -141,21 +259,30 @@ fn db3k_record(d: &Connection, t: &Table, r: Db3kRow, iso: &str, sensor_ids: &mu
             height: None, mass: tr(pos(mass).map(|m| m * mass_factor), &src, Confidence::Manufacturer),
             crew: tr(crew.filter(|c| *c > 0).map(|c| c as u32), &src, Confidence::Manufacturer),
             max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![], merged_from: vec![],
-            db3k_type: None, propulsion: None, fuel: None,
+            db3k_type: None, propulsion: None, fuel: None, signatures: None, running_gear: None,
         };
         // Detailed type (frigate, fighter, SAM site…): every DB3K table but ground units has one.
         if t.domain != Domain::Ground {
             let mut q = d.prepare(&format!("select Type from {} where ID = ?1", t.name)).map_err(e)?;
             p.db3k_type = q.query_row([id], |r| r.get::<_, Option<i64>>(0)).map_err(e)?.filter(|v| *v > 1001).map(|v| v as u32);
         }
-        // Radar cross-section, E-M band (2–100 GHz), by aspect, in dBsm in DB3K.
-        let mut q = d.prepare(&format!("select Front, Side, Rear, Top from {} where ID = ?1 and Type = 5002", t.signatures)).map_err(e)?;
-        if let Ok((f, si, re, to)) = q.query_row([id], |r| Ok((r.get::<_, f64>(0)?, r.get::<_, f64>(1)?, r.get::<_, f64>(2)?, r.get::<_, f64>(3)?))) {
-            // DB3K signatures are in dBsm (decibels relative to 1 m²): converted to m². The sentinel
-        // -10000 (bunkers, buried sites) means no radar return: 0 m².
+        // Signatures by aspect (DB3K, one row per EnumSignatureType): radar in dBsm, converted to m²
+        // (the sentinel -10000 of bunkers and buried sites means no return: 0 m²); visual and
+        // infrared detection and classification ranges in nautical miles; radiated noise in dB.
+        let rows = signature_rows(d, t.signatures, id)?;
         let m2 = |db: f64| if db <= -1000.0 { 0.0 } else { storm_core::math::pow(10.0, db / 10.0) };
-        p.rcs = Some(Traced::new(Aspects { front: m2(f), side: m2(si), rear: m2(re), top: m2(to) }, src.clone(), Confidence::Estimated));
-        }
+        let get = |code: i64| rows.get(&code).copied();
+        let map = |a: Option<Aspects>, f: &dyn Fn(f64) -> f64| a.map(|a| Aspects { front: f(a.front), side: f(a.side), rear: f(a.rear), top: f(a.top) });
+        if let Some(a) = get(5002) { p.rcs = Some(Traced::new(map(Some(a), &m2).expect("some"), src.clone(), Confidence::Estimated)); }
+        let nm = |v: f64| v.max(0.0) * NM;
+        let noise = match (get(1001), get(1002), get(1003), get(1004)) { (Some(a), Some(b), Some(c), Some(e)) => Some([a, b, c, e]), _ => None };
+        let sig = Signatures {
+            rcs_low: map(get(5001), &m2),
+            visual_detection: map(get(3001), &nm), visual_classification: map(get(3002), &nm),
+            ir_detection: map(get(4001), &nm), ir_classification: map(get(4002), &nm),
+            noise, sonar_active: get(2001),
+        };
+        if sig != Signatures::default() { p.signatures = Some(Traced::new(sig, src.clone(), Confidence::Estimated)); }
         // Maximum speed: best speed over every altitude/depth band and throttle setting of the fitted propulsion.
         if let Some(prop) = t.propulsion {
             let mut q = d.prepare(&format!("select max(pp.Speed) from {prop} p join DataPropulsionPerformance pp on pp.ID = p.ComponentID where p.ID = ?1")).map_err(e)?;
@@ -174,6 +301,13 @@ fn db3k_record(d: &Connection, t: &Table, r: Db3kRow, iso: &str, sensor_ids: &mu
             let sid = sid.map_err(e)?;
             sensor_ids.insert(sid, ());
             p.sensors.push(format!("db3k:sensor:{sid}"));
+            // A sensor group (type 9001: a turret with IR, TV and laser, for instance) brings its members.
+            let mut g = d.prepare("select ComponentID from DataSensorSensorGroups where ID = ?1 order by ComponentNumber").map_err(e)?;
+            for m in g.query_map([sid], |r| r.get::<_, i64>(0)).map_err(e)? {
+                let m = m.map_err(e)?;
+                let k = format!("db3k:sensor:{m}");
+                if !p.sensors.contains(&k) { sensor_ids.insert(m, ()); p.sensors.push(k); }
+            }
         }
         let mut q = d.prepare(&format!("select distinct wr.ComponentID from {} m join DataMountWeapons mw on mw.ID = m.ComponentID
                  join DataWeaponRecord wr on wr.ID = mw.ComponentID where m.ID = ?1 order by 1", t.mounts)).map_err(e)?;
@@ -251,6 +385,7 @@ fn add_spmbt(platforms: &mut Vec<Platform>, by_name: &mut BTreeMap<String, usize
         crew: tr(r.crew.filter(|c| *c > 0).map(|c| c as u32), &src, Confidence::Estimated),
         max_speed: tr(pos(r.kmh).map(|v| v / 3.6), &src, conf_speed),
         rcs: None, armour, sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: None, propulsion: None, fuel: None,
+        signatures: None, running_gear: None,
     });
     by_name.insert(name, platforms.len() - 1);
 }
@@ -367,6 +502,7 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
     // --- Class templates for the fields still empty (task P0.6) ------------------------------
     merge_log += &crate::templates::apply(&mut platforms);
     merge_log += &crate::templates::ground_propulsion(&mut platforms);
+    merge_log += &running_gear(&s, &mut platforms)?;
 
     // --- Manual re-calibration (task P0.7): data/recalage.toml next to corrections.toml -------
     let recal_path = corrections_path.with_file_name("recalage.toml");
@@ -383,10 +519,12 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
                 sensors.push(Sensor { key: format!("db3k:sensor:{id}"), name: name.trim().into(), kind: format!("db3k-type-{}", kind.unwrap_or(0)),
                     range_max: tr(pos(rmax).map(|v| v * NM), &src, Confidence::Estimated),
                     peak_power: tr(pos(pp), &src, Confidence::Estimated),
-                    frequency: match (pos(fl), pos(fu)) { (Some(a), Some(b)) => Some(Traced::new((a, b), src.clone(), Confidence::Estimated)), _ => None } });
+                    frequency: match (pos(fl), pos(fu)) { (Some(a), Some(b)) => Some(Traced::new((a, b), src.clone(), Confidence::Estimated)), _ => None },
+                    detail: sensor_detail(&d, id)?.map(|x| Traced::new(x, src.clone(), Confidence::Estimated)) });
             }
         }
     }
+    merge_log += &sensor_coverage(&sensors, &platforms);
     let mut weapons = Vec::new();
     {
         let mut st = d.prepare("select Name, Type, AirRangeMax, SurfaceRangeMax, LandRangeMax, Weight from DataWeapon where ID = ?1").map_err(e)?;

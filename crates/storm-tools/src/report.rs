@@ -148,6 +148,23 @@ pub fn show(b: &Base, needle: &str) -> String {
                     km(&w.range_land_max), km(&w.range_air_max), mm(&w.penetration_kinetic), mm(&w.penetration_shaped));
             }
         }
+        if let Some(g) = &p.running_gear { o += &format!("  train de roulement : {:?} — {:?}, {}\n", g.value, g.confidence, src_fr(&g.source)); }
+        if let Some(sg) = &p.signatures {
+            let km = |a: &Option<Aspects>| a.map(|a| format!("{:.1}/{:.1}/{:.1}/{:.1} km", a.front / 1000.0, a.side / 1000.0, a.rear / 1000.0, a.top / 1000.0)).unwrap_or("—".into());
+            o += &format!("  signatures : visuel détection {} classif. {} ; IR détection {} classif. {}\n", km(&sg.value.visual_detection), km(&sg.value.visual_classification), km(&sg.value.ir_detection), km(&sg.value.ir_classification));
+            if let Some(n) = &sg.value.noise { o += &format!("  bruit rayonné (dB, avant) : TBF {:.0}, BF {:.0}, MF {:.0}, HF {:.0}\n", n[0].front, n[1].front, n[2].front, n[3].front); }
+        }
+        for k in &p.sensors {
+            let Some(c) = b.sensors.iter().find(|c| &c.key == k) else { continue };
+            let Some(d) = &c.detail else { continue };
+            let d = &d.value;
+            let rng = c.range_max.as_ref().map(|r| format!("{:.0} km", r.value / 1000.0)).unwrap_or("—".into());
+            let mut extra = String::new();
+            if let Some(r) = &d.radar { extra += &format!(" ; radar {:.0} kW, {:.2} µs, PRF {:.0} Hz, faisceau {:.1}°×{:.1}°", r.peak_power / 1000.0, r.pulse_width * 1e6, r.prf, r.beam_h / storm_core::math::DEG, r.beam_v / storm_core::math::DEG); }
+            if let Some(e) = &d.esm { extra += &format!(" ; ESM {:.0} dB, {} canaux", e.sensitivity_db, e.channels); }
+            if let Some(sn) = &d.sonar { extra += &format!(" ; sonar SL {:.0} dB, DI {:.0} dB, RD {:.0}/{:.0} dB", sn.source_level_db, sn.directivity_db, sn.recognition_active_db, sn.recognition_passive_db); }
+            o += &format!("  capteur : {} [type {}, rôle {}] portée {}, balayage {:.0} s{}\n", c.name, d.type_code, d.role, rng, d.scan_interval, extra);
+        }
         o += &format!("  capteurs {}, armes {}{}\n\n", p.sensors.len(), p.weapons.len(),
             if p.merged_from.is_empty() { String::new() } else { format!(", fusionné depuis {}", p.merged_from.join(", ")) });
     }
