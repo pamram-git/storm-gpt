@@ -86,7 +86,7 @@ pub fn build(base: &Base, n: usize, seed: u64) -> Result<Engine, String> {
                 None => (Motion::Kinematic, 0.0, 0.0, vmax),
             },
         };
-        e.spawn(UnitSpec { id, side: red as u8, platform, lat, lon, alt, hdg: 0.0, max_speed: vmax, motion, spd, fuel })?;
+        e.spawn(UnitSpec { id, side: red as u8, platform, lat, lon, alt, hdg: 0.0, max_speed: vmax, motion, spd, fuel, home: None })?;
         let ((ta0, ta1), (to0, to1)) = area(!red);
         e.submit(Command::Goto { unit: id, lat: (ta0 + r(i, 6) * (ta1 - ta0)) * DEG, lon: (to0 + r(i, 7) * (to1 - to0)) * DEG, speed });
     }

@@ -2,7 +2,7 @@
 //! for aircraft, the point-mass flight model with fuel and wind (lot P3.2). Ships and ground
 //! units get their own models in P3.3 (`naval`) and P3.4 (`ground`).
 
-use super::{AirModels, Clock, GroundModels, LandData, Motion, SeaModels, Stats, Task, Unit, WeatherData};
+use super::{AirModels, Clock, GroundModels, LandData, Mission, Motion, Routes, SeaModels, TURNAROUND_S, Stats, Task, Unit, WeatherData};
 use crate::time::Tick;
 use crate::weather::Weather;
 use crate::ground::{self, GroundModel, GroundState, Land};
@@ -42,18 +42,70 @@ pub fn destination(lat: f64, lon: f64, brg: f64, d: f64) -> (f64, f64) {
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Event { pub arrived: bool, pub crashed: bool }
 
-/// One step of an aircraft: route steering with wind correction, flight model, ground track.
+/// Fuel (kg) an aircraft needs to fly home from where it is: cruise at its altitude over the
+/// great-circle distance, 15 % for wind, descent and approach, plus a 10 % reserve of its tanks.
+pub fn bingo_fuel(m: &AirModel, u: &Unit) -> f64 {
+    let Some((hl, hn, _)) = u.home else { return 0.0 };
+    let (d, _) = distance_bearing(u.lat, u.lon, hl, hn);
+    let at = m.at(u.alt);
+    let v = m.v_cruise(u.alt).max(1.0);
+    let mass = m.dry_mass + u.fuel.max(0.0);
+    let flow = at.flow_thrust(at.drag(v, 1.0, mass));
+    flow * d / v * 1.15 + 0.10 * m.fuel_max
+}
+
+/// Distance (m) from a patrol point or the base at which it counts as reached.
+pub const REACHED: f64 = 2000.0;
+
+/// One step of an aircraft: task (route, patrol, return to base, turnaround), steering with wind
+/// correction, flight model, ground track.
 pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
     let mut n = *u;
     let mut ev = Event::default();
+    // On the ground: wait for the end of the turnaround, then take off with full tanks.
+    if let Task::Grounded { until } = u.task {
+        if env.tick < until { return (n, ev); }
+        n.fuel = m.fuel_max;
+        n.alt = u.alt + 300.0;
+        n.spd = m.v_loiter(n.alt);
+        n.vs = 0.0;
+        n.task = match u.mission {
+            Mission::Patrol { route, speed, alt } => { n.cmd_alt = alt; n.cmd_spd = speed; Task::Patrol { route, leg: 0, speed } }
+            Mission::None => Task::Idle,
+        };
+        return (n, ev);
+    }
+    // Bingo: a patrolling aircraft with a base heads home when its fuel only just covers the way back.
+    if matches!(u.task, Task::Patrol { .. }) && u.home.is_some() && u.fuel <= bingo_fuel(m, u) {
+        n.task = Task::ReturnToBase;
+    }
     let w = env.weather.at(env.tick, u.lat, u.lon).wind_at(u.alt);
     let (mut speed, mut hdg_c) = (u.cmd_spd, u.hdg);
     let mut target = None;
-    if let Task::Goto { lat, lon, speed: s } = u.task {
+    match n.task {
+        Task::Goto { lat, lon, speed: s } => { speed = s; target = Some((lat, lon, 0.0)); }
+        Task::Patrol { route, leg, speed: s } => {
+            if let Some(r) = env.routes.0.get(route as usize).filter(|r| !r.is_empty()) {
+                let (lat, lon) = r[leg as usize % r.len()];
+                speed = s;
+                if distance_bearing(u.lat, u.lon, lat, lon).0 < REACHED {
+                    n.task = Task::Patrol { route, leg: (leg + 1) % r.len() as u32, speed: s };
+                }
+                let (lat, lon) = r[(if let Task::Patrol { leg, .. } = n.task { leg } else { leg }) as usize % r.len()];
+                target = Some((lat, lon, REACHED));
+            }
+        }
+        Task::ReturnToBase => if let Some((lat, lon, _)) = u.home {
+            speed = m.v_cruise(u.alt);
+            target = Some((lat, lon, REACHED));
+        },
+        _ => {}
+    }
+    let mut dist = f64::INFINITY;
+    if let Some((lat, lon, _)) = target {
         let (d, brg) = distance_bearing(u.lat, u.lon, lat, lon);
-        speed = s;
+        dist = d;
         hdg_c = flight::wind_correction(brg, u.spd, w);
-        target = Some((lat, lon, d));
     }
     // Speed 0 (stop) means loiter: an aircraft cannot hover (helicopters can: the model allows 0).
     let at = m.at(u.alt);
@@ -62,13 +114,23 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
     let (ns, _) = flight::step(m, &s, &AirControl { speed: speed.min(u.max_speed.max(at.v_max())), alt: u.cmd_alt, hdg: hdg_c, n: flight::N_NAV }, DT);
     let (course, gs) = flight::track(flight::ground_velocity(ns.v, ns.hdg, ns.vs, w));
     let step = gs * DT;
-    match target {
-        Some((lat, lon, d)) if d <= step => {
+    match (n.task, target) {
+        (Task::Goto { .. }, Some((lat, lon, _))) if dist <= step => {
             n.lat = lat; n.lon = lon; n.task = Task::Idle; n.cmd_spd = speed; ev.arrived = true;
+        }
+        (Task::ReturnToBase, Some((lat, lon, _))) if dist <= REACHED => {
+            // Landed: the turnaround starts.
+            let (_, _, h) = u.home.expect("returning units have a home");
+            n.lat = lat; n.lon = lon; n.alt = h; n.spd = 0.0; n.vs = 0.0; n.fuel = ns.fuel;
+            n.task = Task::Grounded { until: Tick(env.tick.0 + (TURNAROUND_S / crate::time::TICK_S) as u64) };
+            ev.arrived = true;
+            return (n, ev);
         }
         _ => { let (la, lo) = move_by(u.lat, u.lon, course, step); n.lat = la; n.lon = lo; }
     }
     n.spd = ns.v; n.alt = ns.h; n.hdg = ns.hdg; n.fuel = ns.fuel; n.vs = ns.vs;
+    // Returning home: descend to the base's altitude on the last 60 km.
+    if n.task == Task::ReturnToBase && let Some((_, _, h)) = u.home && dist < 60_000.0 { n.cmd_alt = n.cmd_alt.min(h + 300.0 + dist * 0.05); }
     // Ground elevation comes with the terrain coupling (P3.4); sea level until then.
     if n.alt <= 0.0 && (n.fuel <= 0.0 || n.vs < -1.0) { n.alt = 0.0; n.spd = 0.0; n.alive = false; ev.crashed = true; }
     (n, ev)
@@ -156,6 +218,7 @@ pub fn move_by(lat: f64, lon: f64, brg: f64, d: f64) -> (f64, f64) {
 /// Everything a step reads besides the unit itself.
 pub struct Env<'a> {
     pub tick: Tick,
+    pub routes: &'a Routes,
     pub air: &'a AirModels,
     pub sea_models: &'a SeaModels,
     pub ground: &'a GroundModels,
@@ -189,7 +252,8 @@ pub fn advance_kinematic(u: &Unit) -> (Unit, bool) {
                 n.lat = la; n.lon = lo; n.hdg = brg; n.spd = v;
             }
         }
-        Task::Idle => {
+        // Patrols and bases are for aircraft; any other task keeps heading and speed here.
+        _ => {
             if u.spd > 0.0 {
                 let (la, lo) = move_by(u.lat, u.lon, u.hdg, u.spd.min(u.max_speed) * DT);
                 n.lat = la; n.lon = lo;
@@ -210,6 +274,7 @@ fn slow(u: &Unit) -> bool { matches!(u.motion, Motion::Sea(_) | Motion::Ground(_
 #[derive(bevy_ecs::system::SystemParam)]
 pub struct EnvRes<'w> {
     clock: Res<'w, Clock>,
+    routes: Res<'w, Routes>,
     air: Res<'w, AirModels>,
     sea_models: Res<'w, SeaModels>,
     ground: Res<'w, GroundModels>,
@@ -223,7 +288,7 @@ pub fn move_slow(q: Query<(Entity, &mut Unit)>, stats: ResMut<Stats>, env: EnvRe
 fn move_units(slow_rate: bool, mut q: Query<(Entity, &mut Unit)>, mut stats: ResMut<Stats>, r: EnvRes) {
     let mut before: Vec<(Entity, Unit)> = q.iter().map(|(e, u)| (e, *u)).filter(|(_, u)| slow(u) == slow_rate).collect();
     before.sort_unstable_by_key(|(_, u)| u.id);
-    let env = Env { tick: r.clock.tick, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0 };
+    let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0 };
     let after: Vec<(Unit, Event)> = before.par_iter().map(|(_, u)| advance(u, &env)).collect();
     // Each write targets its own entity: the order of the writes cannot change the result.
     for ((e, _), (n, ev)) in before.iter().zip(after) {

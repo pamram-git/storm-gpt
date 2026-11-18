@@ -34,6 +34,19 @@ pub enum Task {
     Idle,
     /// Great-circle route to a point at the requested speed (m/s), clamped to the platform maximum.
     Goto { lat: f64, lon: f64, speed: f64 },
+    /// Flying the points of a patrol route in a loop (lot P3.9): `leg` is the point flown to.
+    Patrol { route: u32, leg: u32, speed: f64 },
+    /// Returning to the home base (fuel at bingo, or ordered).
+    ReturnToBase,
+    /// On the ground at the home base until `until` (turnaround: refuelling), then the mission resumes.
+    Grounded { until: Tick },
+}
+
+/// Standing mission an aircraft resumes after refuelling (lot P3.9).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub enum Mission {
+    None,
+    Patrol { route: u32, speed: f64, alt: f64 },
 }
 
 /// How a unit moves.
@@ -77,6 +90,9 @@ pub struct Unit {
     /// Battery and air-independent stores of submarines (DB3K energy units).
     pub battery: f64,
     pub aip: f64,
+    /// Home base (lat, lon in radians; altitude m) of aircraft, and the mission resumed after refuelling.
+    pub home: Option<(f64, f64, f64)>,
+    pub mission: Mission,
 }
 
 /// A unit to create.
@@ -94,6 +110,8 @@ pub struct UnitSpec {
     /// Initial speed (m/s) and fuel (kg).
     pub spd: f64,
     pub fuel: f64,
+    /// Home base (lat, lon in radians; altitude m), aircraft only.
+    pub home: Option<(f64, f64, f64)>,
 }
 
 /// An order from the player, the AI or the scenario.
@@ -104,13 +122,18 @@ pub enum Command {
     SetHeading { unit: UnitId, hdg: f64 },
     SetAltitude { unit: UnitId, alt: f64 },
     Stop { unit: UnitId },
+    /// Fly a patrol route (registered with `Engine::add_route`) in a loop at a speed and altitude,
+    /// returning to base at bingo fuel and resuming after refuelling.
+    Patrol { unit: UnitId, route: u32, speed: f64, alt: f64 },
+    ReturnToBase { unit: UnitId },
 }
 
 impl Command {
     pub fn unit(&self) -> UnitId {
         match *self {
             Command::Goto { unit, .. } | Command::SetSpeed { unit, .. } | Command::SetHeading { unit, .. }
-            | Command::SetAltitude { unit, .. } | Command::Stop { unit } => unit,
+            | Command::SetAltitude { unit, .. } | Command::Stop { unit } | Command::Patrol { unit, .. }
+            | Command::ReturnToBase { unit } => unit,
         }
     }
 }
@@ -151,6 +174,13 @@ pub struct Stats { pub orders_applied: u64, pub orders_rejected: u64, pub arriva
 /// Flight models of the aircraft types in play, indexed by `Motion::Air`.
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct AirModels(pub Vec<crate::flight::AirModel>);
+
+/// Patrol routes: lists of (lat, lon) in radians, indexed by `Task::Patrol`.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Routes(pub Vec<Vec<(f64, f64)>>);
+
+/// Turnaround of an aircraft at its base (s): landing, refuelling, take-off.
+pub const TURNAROUND_S: f64 = 45.0 * 60.0;
 
 /// Ship and submarine models in play, indexed by `Motion::Sea`.
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -209,6 +239,7 @@ impl Engine {
         world.insert_resource(LandData(std::sync::Arc::new(crate::ground::Flat)));
         world.insert_resource(WeatherData::default());
         world.insert_resource(Epoch::default());
+        world.insert_resource(Routes::default());
         Engine { world, schedules: Rate::ALL.iter().map(|&r| (r, schedule(r))).collect(), index: BTreeMap::new() }
     }
 
@@ -232,7 +263,7 @@ impl Engine {
         }
         let u = Unit { id: s.id, side: s.side, platform: s.platform, lat: s.lat, lon: s.lon, alt: s.alt, hdg: s.hdg,
                        spd: s.spd, max_speed: s.max_speed, alive: true, task: Task::Idle, motion: s.motion,
-                       fuel: s.fuel.max(0.0), cmd_spd: s.spd, cmd_alt: s.alt, vs: 0.0, battery, aip };
+                       fuel: s.fuel.max(0.0), cmd_spd: s.spd, cmd_alt: s.alt, vs: 0.0, battery, aip, home: s.home, mission: Mission::None };
         self.insert(u);
         Ok(())
     }
@@ -269,6 +300,14 @@ impl Engine {
         let from = crate::math::wrap_tau(crate::math::atan2(-w.east, -w.north));
         self.set_weather(crate::weather::Weather::uniform_wind(from, speed));
     }
+    /// Register a patrol route (points in radians); returns its index for `Command::Patrol`.
+    pub fn add_route(&mut self, points: Vec<(f64, f64)>) -> u32 {
+        let mut r = self.world.resource_mut::<Routes>();
+        r.0.push(points);
+        (r.0.len() - 1) as u32
+    }
+    pub fn route(&self, i: u32) -> Option<&Vec<(f64, f64)>> { self.world.resource::<Routes>().0.get(i as usize) }
+
     /// Scenario start (UTC, Unix seconds) and the simulated UTC time now.
     pub fn set_start(&mut self, unix_start: f64) { self.world.resource_mut::<Epoch>().unix_start = unix_start; }
     pub fn start(&self) -> f64 { self.world.resource::<Epoch>().unix_start }
@@ -337,17 +376,18 @@ impl Engine {
         let mut f = Fingerprint::default();
         f.add(self.tick().0);
         f.add(self.seed());
+        // Every unit field, through its serialised form (bincode: fixed layout, little-endian).
         for u in self.units() {
-            f.add(u.id.0 as u64);
-            f.add(u.side as u64);
-            f.add(u.platform as u64);
-            for x in [u.lat, u.lon, u.alt, u.hdg, u.spd, u.max_speed, u.fuel, u.cmd_spd, u.cmd_alt, u.vs, u.battery, u.aip] { f.add(x.to_bits()); }
-            f.add(u.alive as u64);
-            match u.motion { Motion::Kinematic => f.add(0), Motion::Air(i) => { f.add(1); f.add(i as u64); } Motion::Sea(i) => { f.add(2); f.add(i as u64); } Motion::Ground(i) => { f.add(3); f.add(i as u64); } }
-            match u.task {
-                Task::Idle => f.add(0),
-                Task::Goto { lat, lon, speed } => { f.add(1); f.add(lat.to_bits()); f.add(lon.to_bits()); f.add(speed.to_bits()); }
+            for b in bincode::serialize(&u).expect("unit serialisation cannot fail").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
             }
+        }
+        for b in bincode::serialize(&self.world.resource::<Routes>().0).expect("routes serialise").chunks(8) {
+            let mut w = [0u8; 8];
+            w[..b.len()].copy_from_slice(b);
+            f.add(u64::from_le_bytes(w));
         }
         for (t, seq) in self.world.resource::<Orders>().pending.keys() { f.add(t.0); f.add(*seq); }
         f.add(self.start().to_bits());
@@ -364,15 +404,21 @@ impl Engine {
 fn apply(u: &mut Unit, c: Command) {
     let air = matches!(u.motion, Motion::Air(_) | Motion::Sea(_) | Motion::Ground(_));
     match c {
-        Command::Goto { lat, lon, speed, .. } => { u.task = Task::Goto { lat, lon, speed: speed.max(0.0) }; u.cmd_spd = speed.max(0.0); }
+        Command::Goto { lat, lon, speed, .. } => { u.task = Task::Goto { lat, lon, speed: speed.max(0.0) }; u.cmd_spd = speed.max(0.0); u.mission = Mission::None; }
         Command::SetSpeed { speed, .. } => {
             let s = speed.clamp(0.0, u.max_speed);
             u.cmd_spd = s;
-            match &mut u.task { Task::Goto { speed: v, .. } => *v = s, Task::Idle => if !air { u.spd = s } }
+            match &mut u.task { Task::Goto { speed: v, .. } | Task::Patrol { speed: v, .. } => *v = s, Task::Idle if !air => u.spd = s, _ => {} }
         }
-        Command::SetHeading { hdg, .. } => { u.task = Task::Idle; u.hdg = crate::math::fmod(hdg, crate::math::TAU); }
+        Command::SetHeading { hdg, .. } => { u.task = Task::Idle; u.mission = Mission::None; u.hdg = crate::math::fmod(hdg, crate::math::TAU); }
         Command::SetAltitude { alt, .. } => match u.motion { Motion::Ground(_) => {} _ if air => u.cmd_alt = alt, _ => u.alt = alt },
-        Command::Stop { .. } => { u.task = Task::Idle; if air { u.cmd_spd = 0.0 } else { u.spd = 0.0 } }
+        Command::Stop { .. } => { u.task = Task::Idle; u.mission = Mission::None; if air { u.cmd_spd = 0.0 } else { u.spd = 0.0 } }
+        Command::Patrol { route, speed, alt, .. } => if matches!(u.motion, Motion::Air(_)) {
+            u.mission = Mission::Patrol { route, speed, alt };
+            // An aircraft on the ground takes the patrol when its turnaround ends.
+            if !matches!(u.task, Task::Grounded { .. }) { u.task = Task::Patrol { route, leg: 0, speed }; u.cmd_alt = alt; u.cmd_spd = speed; }
+        },
+        Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
     }
 }
 

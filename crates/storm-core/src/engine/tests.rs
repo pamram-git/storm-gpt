@@ -24,6 +24,7 @@ fn world(n: u32, seed: u64) -> Engine {
     let mut e = Engine::new(seed);
     e.set_land(test_land());
     let tank = e.add_ground_model(crate::ground::test_tank());
+    e.add_route(vec![(54.6 * DEG, 14.6 * DEG), (54.9 * DEG, 14.6 * DEG)]);
     let fighter = e.add_air_model(crate::flight::test_fighter());
     let kilo = e.add_sea_model(crate::naval::test_kilo());
     for i in 0..n {
@@ -35,7 +36,7 @@ fn world(n: u32, seed: u64) -> Engine {
                                                   else if i % 4 == 1 { (Motion::Ground(tank), 0.0, 0.0, 1100.0, 60.0 / 3.6) }
                                                   else { (Motion::Kinematic, 0.0, 0.0, 0.0, 5.0 + (i % 50) as f64) };
         e.spawn(UnitSpec { id: UnitId(1000 + i), side: (i % 2) as u8, platform: i % 17, lat, lon, alt,
-                           hdg: 0.0, max_speed, motion, spd, fuel }).unwrap();
+                           hdg: 0.0, max_speed, motion, spd, fuel, home: air.then_some((lat, lon, 0.0)) }).unwrap();
     }
     e
 }
@@ -45,7 +46,8 @@ fn script(n: u32) -> Vec<(u64, Command)> {
     let mut v = Vec::new();
     for i in 0..n {
         let u = UnitId(1000 + i);
-        v.push((0, Command::Goto { unit: u, lat: (57.0 - (i % 7) as f64 * 0.3) * DEG, lon: (20.0 + (i % 5) as f64 * 0.4) * DEG, speed: 400.0 }));
+        if i % 8 == 7 { v.push((0, Command::Patrol { unit: u, route: 0, speed: 230.0, alt: 6000.0 })); }
+        else { v.push((0, Command::Goto { unit: u, lat: (57.0 - (i % 7) as f64 * 0.3) * DEG, lon: (20.0 + (i % 5) as f64 * 0.4) * DEG, speed: 400.0 })); }
         if i % 3 == 0 { v.push((3000 + i as u64, Command::SetSpeed { unit: u, speed: 7.5 })); }
         if i % 11 == 0 { v.push((9000, Command::Stop { unit: u })); }
     }
@@ -155,7 +157,7 @@ fn invalid_saves_are_refused_cleanly() {
     b.truncate(n - 5);
     assert!(matches!(Snapshot::from_bytes(&b), Err(SaveError::Corrupt(_))));
     let mut e = world(2, 1);
-    assert!(e.spawn(UnitSpec { id: UnitId(1000), side: 0, platform: 0, lat: 0.0, lon: 0.0, alt: 0.0, hdg: 0.0, max_speed: 1.0, motion: Motion::Kinematic, spd: 0.0, fuel: 0.0 }).is_err());
+    assert!(e.spawn(UnitSpec { id: UnitId(1000), side: 0, platform: 0, lat: 0.0, lon: 0.0, alt: 0.0, hdg: 0.0, max_speed: 1.0, motion: Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).is_err());
 }
 
 #[test]
@@ -224,6 +226,32 @@ fn tank_slows_in_forest_and_stops_at_water() {
     let u = e.unit(id).unwrap();
     assert!(u.spd < 0.01 && matches!(u.task, Task::Goto { .. }), "{u:?}");
     assert_ne!(land.cover(u.lat, u.lon), crate::ground::Cover::Water);
+}
+
+#[test]
+fn patrol_bingo_return_refuel_and_resume() {
+    let mut e = world(4, 9);
+    let id = UnitId(1003);
+    let home = e.unit(id).unwrap().home.unwrap();
+    e.submit(Command::Patrol { unit: id, route: 0, speed: 230.0, alt: 6000.0 });
+    // 1 503 kg of fuel at about 40 kg/min: bingo within the hour, then home.
+    let mut seen = (false, false, false);
+    let mut legs = std::collections::BTreeSet::new();
+    for _ in 0..(100 * 3 * 3600) {
+        e.step();
+        let u = e.unit(id).unwrap();
+        match u.task {
+            Task::Patrol { leg, .. } => { legs.insert(leg); if seen.1 { seen.2 = true; break; } }
+            Task::ReturnToBase => seen.0 = true,
+            Task::Grounded { .. } => { seen.1 = true; assert!(motion::distance_bearing(u.lat, u.lon, home.0, home.1).0 < 1.0 && u.spd == 0.0); }
+            _ => {}
+        }
+        assert!(u.alive, "{u:?}");
+    }
+    assert!(legs.len() == 2, "both patrol points flown: {legs:?}");
+    assert_eq!(seen, (true, true, true), "bingo → base → turnaround → patrol again");
+    let u = e.unit(id).unwrap();
+    assert!((u.fuel - 3200.0).abs() < 50.0, "refuelled to full tanks: {}", u.fuel);
 }
 
 #[test]
