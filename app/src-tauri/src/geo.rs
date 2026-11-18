@@ -31,6 +31,8 @@ pub struct GeoInfo {
     vector: Option<String>,
     /// Map theme forced by the environment variable `STORM_THEME` (tests, screenshots).
     theme: Option<String>,
+    /// Symbology forced by `STORM_SYMBOLOGY` (`app6` or `ntds`; tests, screenshots).
+    symbology: Option<String>,
 }
 
 /// What the map can load from the data folder.
@@ -48,7 +50,8 @@ pub fn geo_info() -> GeoInfo {
         names.pop().map(|n| format!("sources/vector/{n}"))
     });
     let theme = std::env::var("STORM_THEME").ok();
-    GeoInfo { root: root.display().to_string(), elevation, vector, theme }
+    let symbology = std::env::var("STORM_SYMBOLOGY").ok();
+    GeoInfo { root: root.display().to_string(), elevation, vector, theme, symbology }
 }
 
 fn reply(status: StatusCode, body: Vec<u8>) -> Response<Vec<u8>> {

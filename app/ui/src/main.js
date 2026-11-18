@@ -124,26 +124,159 @@ function decode(buf) {
   return f;
 }
 
+// ---- Symbology: APP-6 (2525C via milsymbol) or NTDS (naval tactical display shapes) --------
+let SYMBOLOGY = (() => { try { return localStorage.getItem('storm.symbology'); } catch { return null; } })() || 'app6';
+const NTDS_LINE = ['#7fd3ff', '#ff4a4a'];            // friend, hostile (air and sea: line symbols)
+const NTDS_FILL = ['#8fd3f5', '#e53935'];            // land: filled frames, black glyphs
+const NTDS_DIM = { Air: 'air', Surface: 'sea', Subsurface: 'sub', Ground: 'land', Facility: 'land' };
+
+/// NTDS-style key of a unit: dimension, variant (air: fixed wing or rotary; land: glyph), side.
+function ntdsKey(m) {
+  const dim = NTDS_DIM[m.domain] || 'land', fn = (m.sidc || '').slice(4, 10), side = m.side === 1 ? 'h' : 'f';
+  if (dim === 'air') return `ntds-air-${fn.startsWith('MH') ? 'rot' : 'fix'}-${side}`;
+  if (dim !== 'land') return `ntds-${dim}-x-${side}`;
+  const has = (...p) => p.some((x) => fn.startsWith(x));
+  let g = 'mobile';
+  if (m.domain === 'Facility') g = 'inst';
+  else if (has('UCDM', 'EWMA')) g = 'sam';
+  else if (has('UCD', 'EWA')) g = 'aaa';
+  else if (has('ESR', 'UUSR')) g = 'radar';
+  else if (has('UCII', 'EVAI')) g = 'mech';
+  else if (has('UCI')) g = 'inf';
+  else if (has('UCA', 'EVAT', 'EVAA', 'EVAL')) g = 'armor';
+  else if (has('UCF', 'EWH', 'EWO', 'EWRR')) g = 'arty';
+  else if (has('UCM', 'EWMT', 'UCAA')) g = 'missile';
+  const group = fn.startsWith('U') && m.domain !== 'Facility';
+  return `ntds-land-${g}${group ? '2' : ''}-${side}`;
+}
+
+/// Draws an NTDS-style symbol for a key made by ntdsKey (own drawings, generic shapes).
+function ntdsImage(key) {
+  const [, dim, variant, side] = key.split('-');
+  const hostile = side === 'h', r = 2, n = 32 * r, c = document.createElement('canvas');
+  c.width = n; c.height = n;
+  const g = c.getContext('2d'), m = n / 2, k = 9 * r;
+  const dot = (x, y, rad) => { g.beginPath(); g.arc(x, y, rad, 0, 2 * Math.PI); g.fill(); };
+  if (dim !== 'land') {
+    g.strokeStyle = g.fillStyle = NTDS_LINE[hostile ? 1 : 0]; g.lineWidth = 2.2 * r; g.lineJoin = 'miter';
+    g.beginPath();
+    if (dim === 'air') {
+      if (hostile) { g.moveTo(m - k, m + k * 0.45); g.lineTo(m, m - k * 0.75); g.lineTo(m + k, m + k * 0.45); }
+      else g.arc(m, m + k * 0.35, k, Math.PI, 0);
+    } else if (dim === 'sub') {
+      if (hostile) { g.moveTo(m - k, m - k * 0.45); g.lineTo(m, m + k * 0.75); g.lineTo(m + k, m - k * 0.45); }
+      else g.arc(m, m - k * 0.35, k, 0, Math.PI);
+    } else if (hostile) {
+      g.moveTo(m, m - k); g.lineTo(m + k, m); g.lineTo(m, m + k); g.lineTo(m - k, m); g.closePath();
+    } else g.arc(m, m, k * 0.85, 0, 2 * Math.PI);
+    g.stroke();
+    dot(m, dim === 'air' ? m + 1.5 * r : dim === 'sub' ? m - 1.5 * r : m, 2 * r);
+    if (variant === 'rot') {                       // rotor marks either side of the air symbol
+      for (const sx of [-1, 1]) {
+        g.beginPath(); g.moveTo(m + sx * (k + 1 * r), m - 4 * r); g.lineTo(m + sx * (k + 5 * r), m - 7 * r);
+        g.moveTo(m + sx * (k + 1 * r), m - 4 * r); g.lineTo(m + sx * (k + 5 * r), m - 1 * r); g.stroke();
+      }
+    }
+    return { data: g.getImageData(0, 0, n, n), ratio: r };
+  }
+  // Land: filled frame (rectangle friend, diamond hostile), black outline and glyph.
+  const group = variant.endsWith('2'), glyph = group ? variant.slice(0, -1) : variant;
+  const w = 11 * r, h = 7.5 * r, d = 11 * r;
+  const frame = (grow) => {
+    g.beginPath();
+    if (hostile) { g.moveTo(m, m - d - grow); g.lineTo(m + d + grow, m); g.lineTo(m, m + d + grow); g.lineTo(m - d - grow, m); g.closePath(); }
+    else g.rect(m - w - grow, m - h - grow, 2 * (w + grow), 2 * (h + grow));
+  };
+  g.fillStyle = NTDS_FILL[hostile ? 1 : 0]; g.strokeStyle = '#000'; g.lineWidth = 1.4 * r;
+  if (glyph === 'inst') {                          // installation: grid, no frame fill
+    g.strokeStyle = NTDS_FILL[hostile ? 1 : 0]; g.lineWidth = 1.6 * r;
+    const s = 9 * r;
+    for (let i = 0; i <= 3; i++) {
+      g.beginPath(); g.moveTo(m - s + (i * 2 * s) / 3, m - s); g.lineTo(m - s + (i * 2 * s) / 3, m + s);
+      g.moveTo(m - s, m - s + (i * 2 * s) / 3); g.lineTo(m + s, m - s + (i * 2 * s) / 3); g.stroke();
+    }
+    return { data: g.getImageData(0, 0, n, n), ratio: r };
+  }
+  if (group) { frame(2.5 * r); g.fill(); g.stroke(); }
+  frame(0); g.fill(); g.stroke();
+  g.fillStyle = '#000'; g.lineWidth = 1.3 * r;
+  const iw = hostile ? 5.5 * r : 7 * r, ih = hostile ? 4 * r : 4.5 * r;
+  const line = (...pts) => { g.beginPath(); g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.stroke(); };
+  if (glyph === 'inf' || glyph === 'mech') {
+    const x = hostile ? 7 * r : w, y = hostile ? 7 * r : h;
+    line(m - x, m - y, m + x, m + y); line(m - x, m + y, m + x, m - y);
+  }
+  if (glyph === 'armor' || glyph === 'mech') {
+    g.beginPath(); g.roundRect(m - iw, m - ih / 1.4, 2 * iw, 2 * ih / 1.4, ih / 1.4); g.stroke();
+  }
+  if (glyph === 'aaa' || glyph === 'sam') {
+    g.beginPath(); g.arc(m, m + ih, iw, Math.PI, 0); g.stroke();
+    if (glyph === 'aaa') dot(m, m + 0.5 * r, 1.8 * r);
+    else { g.beginPath(); g.moveTo(m - 2.5 * r, m + ih); g.lineTo(m - 2.5 * r, m); g.arc(m, m, 2.5 * r, Math.PI, 0); g.lineTo(m + 2.5 * r, m + ih); g.stroke(); }
+  }
+  if (glyph === 'radar') {
+    g.beginPath(); g.arc(m - iw * 0.6, m + ih * 0.8, iw * 1.1, -Math.PI / 2, 0); g.stroke();
+    line(m - 2 * r, m + 3 * r, m + 1 * r, m - 1 * r, m - 0.5 * r, m - 1 * r, m + 3 * r, m - 4.5 * r);
+  }
+  if (glyph === 'arty') dot(m, m, 2.6 * r);
+  if (glyph === 'missile') { g.beginPath(); g.moveTo(m - 3 * r, m + ih); g.lineTo(m - 3 * r, m - 1 * r); g.arc(m, m - 1 * r, 3 * r, Math.PI, 0); g.lineTo(m + 3 * r, m + ih); g.stroke(); }
+  if (glyph === 'mobile') { g.font = `bold ${10 * r}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('M', m, m + 0.5 * r); }
+  return { data: g.getImageData(0, 0, n, n), ratio: r };
+}
+
+/// Course leader: a line from the symbol centre forwards (rotated by heading on the map).
+function leaderImage() {
+  const r = 2, w = 4 * r, h = 64 * r, c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.strokeStyle = '#d7e3ee'; g.lineWidth = 1.4 * r;
+  g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h / 2 - 8 * r); g.stroke();
+  return { data: g.getImageData(0, 0, w, h), ratio: r };
+}
+
+function iconOf(m) {
+  return SYMBOLOGY === 'ntds' ? ntdsKey(m) : m.sidc;
+}
+
 function unitFeatures(f) {
   return { type: 'FeatureCollection', features: f.units.filter((u) => u.alive).map((u) => {
-    const m = SIM.meta.get(u.id) || { sidc: 'SUGP------', name: `#${u.id}` };
-    return { type: 'Feature', id: u.id, properties: { id: u.id, s: m.sidc, n: m.name, spd: Math.round(u.spd * 3.6) },
+    const m = SIM.meta.get(u.id) || { sidc: 'SUGP------', name: `#${u.id}`, domain: 'Ground', side: u.side };
+    return { type: 'Feature', id: u.id, properties: { id: u.id, s: iconOf(m), n: m.name, spd: Math.round(u.spd * 3.6), hdg: u.hdg },
       geometry: { type: 'Point', coordinates: [u.lon, u.lat] } };
   }) };
 }
 
-function addUnits(map, theme) {
-  const sidcs = new Set([...SIM.meta.values()].map((m) => m.sidc));
-  for (const sidc of sidcs) {
+function addImages(map) {
+  for (const sidc of new Set([...SIM.meta.values()].map((m) => m.sidc))) {
     if (map.hasImage(sidc)) continue;
     const c = new ms.Symbol(sidc, { size: 22 }).asCanvas();
     map.addImage(sidc, c.getContext('2d').getImageData(0, 0, c.width, c.height));
   }
+  for (const id of new Set([...SIM.meta.values()].map(ntdsKey))) {
+    if (!map.hasImage(id)) { const i = ntdsImage(id); map.addImage(id, i.data, { pixelRatio: i.ratio }); }
+  }
+  if (!map.hasImage('leader')) { const i = leaderImage(); map.addImage('leader', i.data, { pixelRatio: i.ratio }); }
+}
+
+function setSymbology(map, value) {
+  SYMBOLOGY = value;
+  try { localStorage.setItem('storm.symbology', value); } catch { /* storage unavailable */ }
+  if (map.getLayer('leaders')) map.setLayoutProperty('leaders', 'visibility', value === 'ntds' ? 'visible' : 'none');
+  const src = map.getSource('units');
+  if (src && SIM.frame) src.setData(unitFeatures(SIM.frame));
+}
+
+function addUnits(map, theme) {
+  addImages(map);
   if (map.getSource('units')) return;
   const empty = { type: 'FeatureCollection', features: [] };
   map.addSource('units', { type: 'geojson', data: SIM.frame ? unitFeatures(SIM.frame) : empty });
   map.addLayer({ id: 'selected', type: 'circle', source: 'units', filter: ['==', ['get', 'id'], SIM.selected ?? -1],
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 7, 7, 11, 10, 17], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#ffd23f', 'circle-stroke-width': 2 } });
+  map.addLayer({ id: 'leaders', type: 'symbol', source: 'units', filter: ['>', ['get', 'spd'], 1],
+    layout: { 'icon-image': 'leader', 'icon-rotate': ['get', 'hdg'], 'icon-rotation-alignment': 'map',
+      'icon-allow-overlap': true, 'icon-ignore-placement': true, visibility: SYMBOLOGY === 'ntds' ? 'visible' : 'none',
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.35, 7, 0.6, 10, 1] } });
   map.addLayer({ id: 'units', type: 'symbol', source: 'units',
     layout: { 'icon-image': ['get', 's'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
       'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.35, 7, 0.6, 10, 1],
@@ -264,6 +397,10 @@ async function start() {
   });
   map.on('style.load', () => { if (SIM.meta.size || !tauri) addUnits(map, THEMES[themeKey]); });
   if (tauri) startSim(map).catch((e) => report('engine', e));
+  if (geo.symbology) SYMBOLOGY = geo.symbology;
+  const symb = document.getElementById('symbology');
+  for (const [k, l] of [['app6', 'APP-6'], ['ntds', 'NTDS']]) symb.add(new Option(l, k, false, k === SYMBOLOGY));
+  symb.onchange = () => setSymbology(map, symb.value);
   select.onchange = () => {
     themeKey = select.value;
     document.body.dataset.theme = themeKey;
