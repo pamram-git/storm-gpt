@@ -3544,6 +3544,7 @@ dependencies = [
  "serde",
  "storm-core",
  "storm-data",
+ "storm-geo",
  "storm-scenario",
  "tauri",
  "tauri-build",

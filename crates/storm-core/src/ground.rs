@@ -47,6 +47,23 @@ impl Cover {
     }
 }
 
+impl Cover {
+    /// Typical height (m) of what stands on this cover above the bare ground (trees, buildings,
+    /// shrubs, standing crops): added to the bare-earth relief for ground-level lines of sight
+    /// (decision 1 of lot P3, risk R-D9). Class averages, not measurements.
+    pub fn obstacle_height(self) -> f64 {
+        match self {
+            Cover::Tree => 15.0,
+            Cover::Built => 10.0,
+            Cover::Mangrove => 8.0,
+            Cover::Shrub => 2.0,
+            Cover::Crop => 1.0,
+            Cover::Wetland => 0.5,
+            _ => 0.0,
+        }
+    }
+}
+
 /// Land data seen by the engine. Implementations must be deterministic (same answer for the
 /// same point on every platform); they are shared by the threads of a step.
 pub trait Land: Send + Sync {

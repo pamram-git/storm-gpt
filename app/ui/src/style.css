@@ -56,3 +56,6 @@ body[data-theme=futurist] #saves button{color:#8ff7ff}
 #timebar .lft{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #timebar .rgt{flex:0 0 auto;display:flex;gap:6px;align-items:center;margin-left:8px}
 #timebar .rgt button,#timebar .rgt select{float:none;margin:0}
+/* Toggle buttons (land cover): lit when on. */
+#timebar button.on{border-color:#d9a441;color:#ffd27a}
+body[data-theme=futurist] #timebar button.on{border-color:#00e5ff;color:#e6fdff;box-shadow:0 0 8px rgba(0,229,255,.7) inset}

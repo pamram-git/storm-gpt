@@ -75,6 +75,16 @@ function theatreStyle(geo, theme) {
     layers[water] = { ...layers[water], paint: { ...layers[water].paint, 'fill-color': theme.shallow } };
     layers.splice(water + 1, 0, relief, shade);
   }
+  if (geo.landcover) {
+    // Land cover (ESA WorldCover) between the relief colours and the hillshade, hidden by default
+    // ("storm_" prefix: the Protomaps basemap already has a "landcover" layer).
+    style.sources.storm_landcover = { type: 'raster', url: local(geo.landcover), tileSize: 256,
+      attribution: 'ESA WorldCover 2021 (CC BY 4.0)' };
+    const at = layers.findIndex((l) => l.id === 'hillshade');
+    layers.splice(at < 0 ? layers.findIndex((l) => l.id === 'water') + 1 : at, 0,
+      { id: 'storm_landcover', type: 'raster', source: 'storm_landcover', layout: { visibility: LANDCOVER.on ? 'visible' : 'none' },
+        paint: { 'raster-opacity': theme.landcoverOpacity ?? 0.45, 'raster-resampling': 'nearest' } });
+  }
   if (geo.vector) {
     // Military areas (bases, ranges and their danger areas at sea): taken out of the grey "park"
     // fill of the basemap and drawn above the water as a dashed amber outline.
@@ -408,8 +418,11 @@ function select(map, id) {
   document.getElementById('sel').textContent = m ? `sélection : ${m.name} — cliquer sur la carte pour l'y envoyer` : '';
 }
 
+/** Land-cover layer switch, kept across theme changes and sessions. */
+const LANDCOVER = { on: (() => { try { return localStorage.getItem('storm.landcover') === '1'; } catch { return false; } })() };
+
 async function start() {
-  let geo = { root: '', elevation: null, vector: null };
+  let geo = { root: '', elevation: null, vector: null, landcover: null };
   if (tauri) {
     try { geo = await tauri.core.invoke('geo_info'); } catch (e) { report('geo_info', e); }
   }
@@ -453,6 +466,16 @@ async function start() {
   const missing = [!geo.vector && 'vector basemap', !geo.elevation && 'elevation'].filter(Boolean);
   status(tauri ? (missing.length ? `geo data in ${geo.root}: missing ${missing.join(', ')}` : `theatre: Baltic · data ${geo.root}`)
     : 'browser preview: coastlines only');
+
+  const lc = document.getElementById('landcover');
+  lc.disabled = !geo.landcover;
+  lc.classList.toggle('on', LANDCOVER.on);
+  lc.onclick = () => {
+    LANDCOVER.on = !LANDCOVER.on;
+    lc.classList.toggle('on', LANDCOVER.on);
+    try { localStorage.setItem('storm.landcover', LANDCOVER.on ? '1' : '0'); } catch { /* storage unavailable */ }
+    if (map.getLayer('storm_landcover')) map.setLayoutProperty('storm_landcover', 'visibility', LANDCOVER.on ? 'visible' : 'none');
+  };
 
   const btn = document.getElementById('view3d');
   btn.disabled = !geo.elevation;

@@ -75,6 +75,7 @@ pub struct Sim {
     tx: Mutex<Option<Sender<Ctl>>>,
     info: Mutex<SimInfo>,
     base: Option<Arc<Base>>,
+    land: Option<Arc<dyn storm_core::ground::Land>>,
 }
 
 fn metas(base: &Base, engine: &Engine) -> Vec<UnitMeta> {
@@ -120,6 +121,7 @@ impl Sim {
             tx: Mutex::new(None),
             info: Mutex::new(SimInfo { ok: false, message, base, seed: SEED, levels: vec![], units: vec![] }),
             base: None,
+            land: None,
         };
         let Some(path) = base_path() else {
             return fail("equipment base not found (set STORM_BASE)".into(), String::new());
@@ -129,10 +131,12 @@ impl Sim {
             Ok(b) => b,
             Err(e) => return fail(format!("equipment base: {e}"), shown),
         };
-        let engine = match storm_scenario::build(&base, UNITS, SEED) {
+        let mut engine = match storm_scenario::build(&base, UNITS, SEED) {
             Ok(e) => e,
             Err(e) => return fail(format!("scenario: {e}"), shown),
         };
+        let land = land();
+        if let Some(l) = &land { engine.set_land(l.clone()); }
         let units = metas(&base, &engine);
         let levels = LEVELS.iter().map(|l| match l { Level::X(x) => format!("×{x}"), Level::Max => "max".into() }).collect();
         let (tx, rx) = channel();
@@ -141,6 +145,7 @@ impl Sim {
             tx: Mutex::new(Some(tx)),
             info: Mutex::new(SimInfo { ok: true, message: format!("{UNITS} units, reference scenario"), base: shown, seed: SEED, levels, units }),
             base: Some(Arc::new(base)),
+            land,
         }
     }
 
@@ -294,6 +299,14 @@ pub fn sim_saves() -> Vec<SaveEntry> {
     v
 }
 
+/// Land data of the theatre (relief, bare earth, land cover) for ground vehicles, when the
+/// geographic folder holds the engine grids (lot P3.5).
+fn land() -> Option<Arc<dyn storm_core::ground::Land>> {
+    let root = crate::geo::root();
+    if !root.join("terrain").is_dir() { return None; }
+    storm_geo::land::GeoLand::open(&root, 2048).ok().map(|g| Arc::new(g) as Arc<dyn storm_core::ground::Land>)
+}
+
 /// Loads a save by name: the engine is replaced and paused; returns the new unit list.
 #[tauri::command]
 pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, String> {
@@ -303,7 +316,8 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     let base = sim.base.as_ref().ok_or("engine not running")?;
     let bytes = std::fs::read(saves_dir().join(&name)).map_err(|e| e.to_string())?;
     let snap = storm_core::engine::save::Snapshot::from_bytes(&bytes).map_err(|e| e.to_string())?;
-    let engine = Engine::from_snapshot(&snap).map_err(|e| format!("{name}: {e}"))?;
+    let mut engine = Engine::from_snapshot(&snap).map_err(|e| format!("{name}: {e}"))?;
+    if let Some(l) = &sim.land { engine.set_land(l.clone()); }
     if engine.units().iter().any(|u| u.platform as usize >= base.platforms.len()) {
         return Err(format!("{name}: made with another equipment base"));
     }

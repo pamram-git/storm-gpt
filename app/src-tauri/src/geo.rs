@@ -29,6 +29,8 @@ pub struct GeoInfo {
     /// Paths relative to the root, `/`-separated, or null when missing.
     elevation: Option<String>,
     vector: Option<String>,
+    /// Land-cover display tiles (lot P3.5).
+    landcover: Option<String>,
     /// Map theme forced by the environment variable `STORM_THEME` (tests, screenshots).
     theme: Option<String>,
     /// Symbology forced by `STORM_SYMBOLOGY` (`app6` or `ntds`; tests, screenshots).
@@ -40,6 +42,7 @@ pub struct GeoInfo {
 pub fn geo_info() -> GeoInfo {
     let root = root();
     let elevation = Some("display/baltique-elevation.pmtiles".to_string()).filter(|p| root.join(p).is_file());
+    let landcover = Some("display/baltique-landcover.pmtiles".to_string()).filter(|p| root.join(p).is_file());
     // Most recent Protomaps extract of the theatre (file names end with the build date).
     let vector = std::fs::read_dir(root.join("sources").join("vector")).ok().and_then(|it| {
         let mut names: Vec<String> = it
@@ -51,7 +54,7 @@ pub fn geo_info() -> GeoInfo {
     });
     let theme = std::env::var("STORM_THEME").ok();
     let symbology = std::env::var("STORM_SYMBOLOGY").ok();
-    GeoInfo { root: root.display().to_string(), elevation, vector, theme, symbology }
+    GeoInfo { root: root.display().to_string(), elevation, vector, landcover, theme, symbology }
 }
 
 fn reply(status: StatusCode, body: Vec<u8>) -> Response<Vec<u8>> {

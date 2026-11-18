@@ -1,5 +1,6 @@
 //! STORM geography: geodesy, terrain, line of sight (study E8). Filled in lot P2.
 
+pub mod land;
 pub mod los;
 pub mod terrain;
 

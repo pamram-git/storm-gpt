@@ -2,7 +2,7 @@
 //!   storm bench [units] [seconds] [calm]   reference scenario, prints compression and state hash
 //!   storm base <storm-base.bin>            load a compiled equipment base and time it
 //!   storm run <base.bin> [units] [minutes] [save.sav]   reference scenario from the base, optional final save
-//!                                                    (STORM_TERRAIN=<engine grid folder>: ground vehicles on real relief)
+//!                                                    (STORM_GEO=<theatre folder>: ground vehicles on real relief and land cover)
 //!   storm demo <base.bin> [units] [minutes]          end-of-lot P1 demonstration: run, save at mid-course,
 //!                                                    resume, replay; compares fingerprints and times each step
 //!   storm range <base.bin> <name>                    ferry range of the matching aircraft (P3.2 flight model),
@@ -10,6 +10,7 @@
 //!   storm calibrate <base.bin> <validation-ranges.toml>  fuel flow factors fitted on the calibration
 //!                                                    aircraft, and the check of every reference (markdown)
 //!   storm endurance <base.bin> <validation-ships.toml>  ship and submarine endurance against published figures
+//!   storm land <theatre> <lat> <lon> [...]          surface, bare earth, land cover and ground surface at points
 //!   storm version
 
 use storm_scenario as scenario;
@@ -37,11 +38,11 @@ fn run(args: &[String]) -> Result<(), String> {
     let (units, minutes): (usize, f64) = (arg(args, 3, 2000), arg(args, 4, 60.0));
     let t0 = now();
     let mut e = scenario::build(&base, units, 0x5702_2026)?;
-    // Optional land data for ground vehicles: STORM_TERRAIN = folder of the engine grids (.ster).
-    if let Ok(dir) = std::env::var("STORM_TERRAIN") {
-        let t = storm_geo::terrain::Terrain::open(&dir, 2048).map_err(|e| format!("{dir}: {e}"))?;
-        e.set_land(std::sync::Arc::new(t));
-        println!("terrain: {dir}");
+    // Optional land data for ground vehicles: STORM_GEO = theatre folder (terrain/, bare/, landcover/).
+    if let Ok(dir) = std::env::var("STORM_GEO") {
+        let g = storm_geo::land::GeoLand::open(&dir, 2048).map_err(|e| format!("{dir}: {e}"))?;
+        println!("land: {dir} (bare earth {}, land cover {})", g.has_bare(), g.has_cover());
+        e.set_land(std::sync::Arc::new(g));
     }
     let setup = t0.elapsed().as_secs_f64();
     let end = Tick((minutes * 60.0 / TICK_S) as u64);
@@ -287,6 +288,16 @@ fn main() {
         Some("range") if args.len() >= 4 => if let Err(e) = range(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("calibrate") if args.len() >= 4 => if let Err(e) = calibrate(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("endurance") if args.len() >= 4 => if let Err(e) = endurance(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("land") if args.len() >= 5 => {
+            match storm_geo::land::GeoLand::open(&args[2], 64) {
+                Ok(g) => for p in args[3..].chunks(2) {
+                    let (Ok(la), Some(Ok(lo))) = (p[0].parse::<f64>(), p.get(1).map(|v| v.parse::<f64>())) else { continue };
+                    println!("{la:.5} {lon:.5}: surface {:.1} m, bare {:.1} m, cover {:?}, ground surface {:.1} m",
+                        g.surface().height(la, lo), g.bare_height(la, lo), g.cover_at(la, lo), g.ground_surface(la, lo), lon = lo);
+                },
+                Err(e) => { eprintln!("{e}"); std::process::exit(1); }
+            }
+        }
         Some("version") | None => println!("{}", storm_core::version_string()),
         Some(other) => { eprintln!("unknown command: {other}"); std::process::exit(2); }
     }
