@@ -164,6 +164,10 @@ pub fn advance_sea(u: &Unit, m: &SeaModel, env: &Env) -> (Unit, Event) {
 /// Distance (m) ahead at which a ground vehicle reads the terrain: more than it covers while
 /// braking from road speed at the 1 Hz step (about 27 m from 60 km/h).
 pub const LOOKAHEAD: f64 = 50.0;
+/// Widest water (m beyond the look-ahead point) a ground vehicle crosses without a detour.
+pub const WATER_GAP: f64 = 150.0;
+/// Heading step (rad) of the detour search around an impassable obstacle.
+pub const DETOUR_STEP: f64 = 20.0 * crate::math::DEG;
 
 /// One step of a ground vehicle: route steering, terrain ahead, model, position on the ground.
 pub fn advance_ground(u: &Unit, m: &GroundModel, land: &dyn Land) -> (Unit, Event) {
@@ -183,10 +187,35 @@ pub fn advance_ground(u: &Unit, m: &GroundModel, land: &dyn Land) -> (Unit, Even
     let here = u.alt;
     // 50 m: a local flat-earth offset is exact to well under a millimetre and far cheaper.
     let k_lon = 1.0 / (R_EARTH * cos(u.lat)).max(1.0);
+    let at = |h: f64, d: f64| (u.lat + d * cos(h) / R_EARTH, u.lon + d * sin(h) * k_lon);
     let ahead = |h: f64| {
-        let (la, lo) = (u.lat + LOOKAHEAD * cos(h) / R_EARTH, u.lon + LOOKAHEAD * sin(h) * k_lon);
-        ground::Terrain { cover: land.cover(la, lo), grade: (land.elevation(la, lo) - here) / LOOKAHEAD }
+        let (la, lo) = at(h, LOOKAHEAD);
+        let cover = land.cover(la, lo);
+        // A stream or a canal no wider than WATER_GAP is crossed slowly (bridge, ford or swimming:
+        // the road network is not modelled yet); wider water stays impassable.
+        if cover == ground::Cover::Water {
+            let mut d = LOOKAHEAD + 25.0;
+            while d <= LOOKAHEAD + WATER_GAP {
+                let (lb, lp) = at(h, d);
+                if land.cover(lb, lp) != ground::Cover::Water { return ground::Terrain { cover: ground::Cover::Wetland, grade: 0.0 }; }
+                d += 25.0;
+            }
+        }
+        ground::Terrain { cover, grade: (land.elevation(la, lo) - here) / LOOKAHEAD }
     };
+    // Blocked towards the goal (lake, cliff): take the passable heading closest to the bearing,
+    // trying first the side the vehicle is already turned to (keeps it on one side of the obstacle).
+    // A goal in the water itself is not reachable: the vehicle stops at the shore.
+    let goal_dry = target.is_some_and(|(la, lo, _)| land.cover(la, lo) != ground::Cover::Water);
+    if goal_dry && ground::mobility(m, &ahead(hdg_c)) == 0.0 {
+        let side = if crate::flight::angle_diff(hdg_c, u.hdg) < 0.0 { -1.0 } else { 1.0 };
+        'search: for k in 1..=8 {
+            for sgn in [side, -side] {
+                let h = crate::math::wrap_tau(hdg_c + sgn * k as f64 * DETOUR_STEP);
+                if ground::mobility(m, &ahead(h)) > 0.0 { hdg_c = h; break 'search; }
+            }
+        }
+    }
     let t1 = ahead(u.hdg);
     let t = if crate::flight::angle_diff(u.hdg, hdg_c).abs() < 1e-3 { t1 } else {
         let t2 = ahead(hdg_c);

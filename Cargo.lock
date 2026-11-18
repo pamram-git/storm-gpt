@@ -3595,8 +3595,10 @@ dependencies = [
 name = "storm-scenario"
 version = "0.0.1"
 dependencies = [
+ "serde",
  "storm-core",
  "storm-data",
+ "toml 0.9.12+spec-1.1.0",
 ]
 
 [[package]]

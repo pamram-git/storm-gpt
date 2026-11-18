@@ -12,6 +12,7 @@
 //!   storm endurance <base.bin> <validation-ships.toml>  ship and submarine endurance against published figures
 //!   storm land <theatre> <lat> <lon> [...]          surface, bare earth, land cover and ground surface at points
 //!   storm ocean <file.stoc> <month> <lat> <lon>      sound speed, temperature and salinity profile
+//!   storm scenario <base.bin> <scenario.toml> [minutes]   run a TOML scenario headless and report (STORM_GEO for land data)
 //!   storm version
 
 use storm_scenario as scenario;
@@ -106,6 +107,21 @@ struct ShipRefs { ship: Vec<ShipRef> }
 #[derive(serde::Deserialize)]
 struct ShipRef { key: String, name: String, speed: f64, depth: f64, distance: f64, source: String }
 
+/// Ground models of the platforms whose name contains the needle: fuel, table, road range.
+fn ground(args: &[String]) -> Result<(), String> {
+    let base = load_base(&args[2]);
+    let needle = args[3].to_lowercase();
+    for p in base.platforms.iter().filter(|p| p.name.to_lowercase().contains(&needle)) {
+        let Some(m) = scenario::models::ground_model(p) else { continue };
+        let rows: Vec<String> = m.rows.iter().map(|r| format!("{:.0} km/h {:.1} kg/h", r.0 * 3.6, r.1 * 3600.0)).collect();
+        let v = m.road_speed * 0.7;
+        let range = if m.flow(v) > 0.0 { m.fuel_max / m.flow(v) * v / 1000.0 } else { f64::INFINITY };
+        println!("{} [{}] {} road {:.0} km/h fuel {:.0} kg — {} — range at {:.0} km/h: {:.0} km",
+            p.name, p.key, if m.tracked { "tracked" } else { "wheeled" }, m.road_speed * 3.6, m.fuel_max, rows.join(", "), v * 3.6, range);
+    }
+    Ok(())
+}
+
 fn endurance(args: &[String]) -> Result<(), String> {
     let base = load_base(&args[2]);
     let refs: ShipRefs = toml::from_str(&std::fs::read_to_string(&args[3]).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
@@ -118,6 +134,46 @@ fn endurance(args: &[String]) -> Result<(), String> {
             Some(d) => println!("| {} | {} | {} | {:.1} | {} | {:+.0} % | {} |", r.name, r.speed, r.depth, d / 1852.0, r.distance, 100.0 * (d / 1852.0 / r.distance - 1.0), r.source),
             None => println!("| {} | {} | {} | vitesse hors table | {} | — | {} |", r.name, r.speed, r.depth, r.distance, r.source),
         }
+    }
+    Ok(())
+}
+
+fn scenario_run(args: &[String]) -> Result<(), String> {
+    use storm_core::engine::Task;
+    let base = load_base(&args[2]);
+    let text = std::fs::read_to_string(&args[3]).map_err(|e| format!("{}: {e}", args[3]))?;
+    let l = scenario::file::load(&text, &base)?;
+    let mut e = l.engine;
+    if let Ok(dir) = std::env::var("STORM_GEO") {
+        let g = storm_geo::land::GeoLand::open(&dir, 2048).map_err(|x| format!("{dir}: {x}"))?;
+        e.set_land(std::sync::Arc::new(g));
+    }
+    let minutes: f64 = arg(args, 4, 240.0);
+    println!("{} — {} units, start {}", l.name, e.unit_count(), e.start());
+    let step = Tick((std::env::var("STORM_STEP_MIN").ok().and_then(|v| v.parse::<f64>().ok()).unwrap_or(15.0) * 60.0 / TICK_S) as u64);
+    let watch: Option<u32> = std::env::var("STORM_WATCH").ok().and_then(|v| v.parse().ok());
+    let end = Tick((minutes * 60.0 / TICK_S) as u64);
+    while e.tick() < end {
+        e.run_until(Tick((e.tick().0 + step.0).min(end.0)));
+        let units = e.units();
+        let count = |f: &dyn Fn(&storm_core::engine::Unit) -> bool| units.iter().filter(|u| f(u)).count();
+        let t = e.utc();
+        let (sun, _, _) = {
+            let u = &units[0];
+            storm_core::astro::sun_moon_altitudes(u.lat, u.lon, t)
+        };
+        if let Some(w) = watch && let Some(u) = e.unit(storm_core::engine::UnitId(w)) {
+            println!("   watch {w}: alt {:.0} spd {:.1} vs {:.1} fuel {:.0} alive {} {:?}", u.alt, u.spd, u.vs, u.fuel, u.alive, u.task);
+        }
+        println!("T+{:>4.0} min  sun {:>5.1}°  patrol {:>2}  rtb {:>2}  grounded {:>2}  crashed {}  fuel min {:>4.0} kg",
+            e.tick().0 as f64 * TICK_S / 60.0, sun / storm_core::math::DEG,
+            count(&|u| matches!(u.task, Task::Patrol { .. })), count(&|u| u.task == Task::ReturnToBase),
+            count(&|u| matches!(u.task, Task::Grounded { .. })), e.stats().crashes,
+            units.iter().filter(|u| matches!(u.motion, storm_core::engine::Motion::Air(_))).map(|u| u.fuel).fold(f64::INFINITY, f64::min));
+    }
+    for u in e.units() {
+        let n = l.names.get(&u.id.0).cloned().unwrap_or_default();
+        println!("{:>3} {:<16} {:>8.4} {:>8.4} alt {:>6.0} spd {:>5.1} fuel {:>7.0} {:?}", u.id.0, n, u.lat / storm_core::math::DEG, u.lon / storm_core::math::DEG, u.alt, u.spd, u.fuel, u.task);
     }
     Ok(())
 }
@@ -288,6 +344,7 @@ fn main() {
         Some("terrain") if args.len() >= 4 => if let Err(e) = terrain(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("range") if args.len() >= 4 => if let Err(e) = range(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("calibrate") if args.len() >= 4 => if let Err(e) = calibrate(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("ground") if args.len() >= 4 => if let Err(e) = ground(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("endurance") if args.len() >= 4 => if let Err(e) = endurance(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("land") if args.len() >= 5 => {
             match storm_geo::land::GeoLand::open(&args[2], 64) {
@@ -307,6 +364,7 @@ fn main() {
             println!("month {m}, {la} N {lo} E ({} years from {}):", o.years, o.first_year);
             for k in 0..c.len() { println!("{:6.1} m  c {:7.1} m/s  T {:5.2} °C  S {:5.2}", c[k].0, c[k].1, t[k].1, s[k].1); }
         }
+        Some("scenario") if args.len() >= 4 => if let Err(e) = scenario_run(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("version") | None => println!("{}", storm_core::version_string()),
         Some(other) => { eprintln!("unknown command: {other}"); std::process::exit(2); }
     }

@@ -1,0 +1,386 @@
+//! Hand-written TOML scenarios (lot P3.10, ADR-06).
+//!
+//! Units in the file are those of an operations order: degrees, knots, metres, kilometres,
+//! minutes, °C; the loader converts them to SI. A scenario holds:
+//!
+//! ```toml
+//! [scenario]
+//! name = "…"
+//! start = "2027-02-15T15:30:00Z"     # UTC
+//! seed = 1
+//!
+//! [weather]                           # theatre default (all fields optional)
+//! wind_from = 240                     # degrees, direction the wind blows from
+//! wind_kt = 12
+//! cloud_cover = 0.6                   # 0 clear … 1 overcast
+//! cloud_base_m = 900
+//! cloud_top_m = 2500
+//! precip = "none"                     # none | rain | snow
+//! precip_mm_h = 0
+//! visibility_km = 15
+//! temperature_c = -2
+//!
+//! [[weather.zone]]                    # a front: polygon, optional drift, timeline
+//! name = "front"
+//! polygon = [[54.0, 14.0], [58.0, 14.0], [58.0, 16.0], [54.0, 16.0]]   # [lat, lon]
+//! drift_to = 90                       # degrees
+//! drift_kt = 20
+//! [[weather.zone.step]]
+//! at_min = 0
+//! wind_from = 250
+//! wind_kt = 35
+//!
+//! [[base]]
+//! name = "Chkalovsk"
+//! lat = 54.766
+//! lon = 20.397
+//! elevation_m = 20
+//!
+//! [[route]]
+//! name = "CAP north"
+//! points = [[55.3, 19.6], [55.6, 20.4]]
+//!
+//! [[unit]]
+//! name = "Sokol 1"
+//! platform = "db3k:aircraft:3819"     # base key (or exact platform name)
+//! side = "red"                        # red | blue
+//! count = 2                           # optional: several identical units in a group
+//! base = "Chkalovsk"                  # aircraft: home base; starts there unless lat/lon given
+//! patrol = "CAP north"                # aircraft: route flown in a loop
+//! alt_m = 7000
+//! speed_kt = 450
+//! lat = 54.65                         # optional start position (otherwise the base)
+//! lon = 19.9
+//! goto = [55.5, 18.0]                 # optional destination [lat, lon]
+//! depth_m = 80                        # submarines
+//! delay_min = 0                       # optional: order given after this delay
+//! ```
+
+use crate::models;
+use serde::Deserialize;
+use std::collections::BTreeMap;
+use storm_core::astro;
+use storm_core::engine::{Command, Engine, Motion, UnitId, UnitSpec};
+use storm_core::math::DEG;
+use storm_core::time::{Tick, TICK_S};
+use storm_core::weather::{Conditions, Precip, Timeline, Weather, Zone};
+use storm_data::{Base, Domain};
+
+const KT: f64 = 1852.0 / 3600.0;
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScenarioFile {
+    pub scenario: Header,
+    #[serde(default)]
+    pub weather: Option<WeatherSpec>,
+    #[serde(default)]
+    pub base: Vec<BaseSpec>,
+    #[serde(default)]
+    pub route: Vec<RouteSpec>,
+    #[serde(default)]
+    pub unit: Vec<UnitFileSpec>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Header { pub name: String, pub start: String, #[serde(default)] pub seed: u64, #[serde(default)] pub description: String }
+
+#[derive(Debug, Default, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CondSpec {
+    pub wind_from: Option<f64>,
+    pub wind_kt: Option<f64>,
+    pub cloud_cover: Option<f64>,
+    pub cloud_base_m: Option<f64>,
+    pub cloud_top_m: Option<f64>,
+    pub precip: Option<String>,
+    pub precip_mm_h: Option<f64>,
+    pub visibility_km: Option<f64>,
+    pub temperature_c: Option<f64>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WeatherSpec {
+    #[serde(flatten)]
+    pub default: CondSpec,
+    #[serde(default)]
+    pub zone: Vec<ZoneSpec>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ZoneSpec {
+    pub name: String,
+    pub polygon: Vec<[f64; 2]>,
+    pub drift_to: Option<f64>,
+    pub drift_kt: Option<f64>,
+    pub step: Vec<StepSpec>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StepSpec {
+    pub at_min: f64,
+    #[serde(flatten)]
+    pub cond: CondSpec,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BaseSpec { pub name: String, pub lat: f64, pub lon: f64, #[serde(default)] pub elevation_m: f64 }
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RouteSpec { pub name: String, pub points: Vec<[f64; 2]> }
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UnitFileSpec {
+    pub name: String,
+    pub platform: String,
+    pub side: String,
+    #[serde(default = "one")]
+    pub count: u32,
+    pub base: Option<String>,
+    pub patrol: Option<String>,
+    pub alt_m: Option<f64>,
+    pub depth_m: Option<f64>,
+    pub speed_kt: Option<f64>,
+    pub lat: Option<f64>,
+    pub lon: Option<f64>,
+    pub goto: Option<[f64; 2]>,
+    #[serde(default)]
+    pub delay_min: f64,
+}
+fn one() -> u32 { 1 }
+
+/// A loaded scenario: the engine and the display names of its units (by id).
+pub struct Loaded {
+    pub engine: Engine,
+    pub name: String,
+    pub description: String,
+    pub names: BTreeMap<u32, String>,
+}
+
+/// Parses "YYYY-MM-DDTHH:MM:SSZ" (UTC).
+pub fn parse_utc(s: &str) -> Result<f64, String> {
+    let bad = || format!("bad UTC time {s:?} (expected YYYY-MM-DDTHH:MM:SSZ)");
+    let s = s.trim().trim_end_matches('Z');
+    let (d, t) = s.split_once('T').ok_or_else(bad)?;
+    let d: Vec<&str> = d.split('-').collect();
+    let t: Vec<&str> = t.split(':').collect();
+    if d.len() != 3 || t.len() < 2 { return Err(bad()); }
+    let n = |v: &str| v.parse::<u32>().map_err(|_| bad());
+    let sec = t.get(2).map(|v| v.parse::<f64>().map_err(|_| bad())).transpose()?.unwrap_or(0.0);
+    Ok(astro::unix_time(d[0].parse::<i32>().map_err(|_| bad())?, n(d[1])?, n(d[2])?, n(t[0])?, n(t[1])?, sec))
+}
+
+fn conditions(base: &Conditions, c: &CondSpec) -> Result<Conditions, String> {
+    let precip = match c.precip.as_deref() {
+        None => base.precip,
+        Some("none") => Precip::None,
+        Some("rain") => Precip::Rain,
+        Some("snow") => Precip::Snow,
+        Some(o) => return Err(format!("precip {o:?}: none, rain or snow")),
+    };
+    Ok(Conditions {
+        wind_from: c.wind_from.map(|v| v * DEG).unwrap_or(base.wind_from),
+        wind_speed: c.wind_kt.map(|v| v * KT).unwrap_or(base.wind_speed),
+        cloud_cover: c.cloud_cover.unwrap_or(base.cloud_cover).clamp(0.0, 1.0),
+        cloud_base: c.cloud_base_m.unwrap_or(base.cloud_base),
+        cloud_top: c.cloud_top_m.unwrap_or(base.cloud_top),
+        precip,
+        precip_rate: c.precip_mm_h.unwrap_or(base.precip_rate),
+        visibility: c.visibility_km.map(|v| v * 1000.0).unwrap_or(base.visibility),
+        temperature: c.temperature_c.unwrap_or(base.temperature),
+    })
+}
+
+fn tick_of_min(m: f64) -> Tick { Tick((m.max(0.0) * 60.0 / TICK_S).round() as u64) }
+
+/// Weather from the file: theatre default, then zones whose steps inherit from the default and
+/// from their previous step.
+pub fn weather(w: &WeatherSpec) -> Result<Weather, String> {
+    let default = conditions(&Conditions::default(), &w.default)?;
+    let mut zones = Vec::new();
+    for z in &w.zone {
+        if z.polygon.len() < 3 { return Err(format!("weather zone {}: at least 3 points", z.name)); }
+        let mut prev = default;
+        let mut steps = Vec::new();
+        for s in &z.step {
+            prev = conditions(&prev, &s.cond)?;
+            steps.push((tick_of_min(s.at_min), prev));
+        }
+        steps.sort_by_key(|(t, _)| *t);
+        zones.push(Zone {
+            name: z.name.clone(),
+            polygon: z.polygon.iter().map(|p| (p[0] * DEG, p[1] * DEG)).collect(),
+            timeline: Timeline(steps),
+            drift: match (z.drift_to, z.drift_kt) { (Some(d), Some(v)) => Some((d * DEG, v * KT)), _ => None },
+        });
+    }
+    Ok(Weather { default: Timeline(vec![(Tick(0), default)]), zones })
+}
+
+/// Load a scenario text against the compiled base.
+pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
+    let f: ScenarioFile = toml::from_str(text).map_err(|e| format!("scenario: {e}"))?;
+    let mut e = Engine::new(f.scenario.seed);
+    e.set_start(parse_utc(&f.scenario.start)?);
+    if let Some(w) = &f.weather { e.set_weather(weather(w)?); }
+    let bases: BTreeMap<&str, &BaseSpec> = f.base.iter().map(|b| (b.name.as_str(), b)).collect();
+    let mut routes = BTreeMap::new();
+    for r in &f.route {
+        if r.points.is_empty() { return Err(format!("route {}: no point", r.name)); }
+        routes.insert(r.name.as_str(), e.add_route(r.points.iter().map(|p| (p[0] * DEG, p[1] * DEG)).collect()));
+    }
+    let (mut air, mut sea, mut ground) = (BTreeMap::new(), BTreeMap::new(), BTreeMap::new());
+    let mut names = BTreeMap::new();
+    let mut next_id = 1u32;
+    for u in &f.unit {
+        let idx = base.platforms.iter().position(|p| p.key == u.platform)
+            .or_else(|| base.platforms.iter().position(|p| p.name == u.platform))
+            .ok_or_else(|| format!("unit {}: no platform {:?} in the base", u.name, u.platform))?;
+        let p = &base.platforms[idx];
+        let side = match u.side.as_str() { "blue" => 0u8, "red" => 1u8, o => return Err(format!("unit {}: side {o:?} (red or blue)", u.name)) };
+        let home = match &u.base {
+            Some(b) => { let b = bases.get(b.as_str()).ok_or_else(|| format!("unit {}: no base {b:?}", u.name))?; Some(*b) }
+            None => None,
+        };
+        let (lat0, lon0) = match (u.lat, u.lon, home) {
+            (Some(a), Some(o), _) => (a, o),
+            (_, _, Some(b)) => (b.lat, b.lon),
+            _ => return Err(format!("unit {}: give lat/lon or a base", u.name)),
+        };
+        let vmax = p.max_speed.as_ref().map(|t| t.value).unwrap_or(10.0);
+        for k in 0..u.count {
+            // Members of a group start 600 m apart, east-west.
+            let lon = lon0 + f64::from(k) * 600.0 / (111_320.0 * storm_core::math::cos(lat0 * DEG));
+            let id = UnitId(next_id);
+            next_id += 1;
+            let label = if u.count > 1 { format!("{} {}", u.name, k + 1) } else { u.name.clone() };
+            let (motion, alt, spd, fuel, speed) = match p.domain {
+                Domain::Air => {
+                    let k = *air.entry(idx).or_insert_with(|| models::air_model(p).map(|m| e.add_air_model(m)));
+                    let k = k.ok_or_else(|| format!("unit {}: {} has no flight model", u.name, p.name))?;
+                    let m = e.air_model(k).expect("just added").clone();
+                    let alt = u.alt_m.unwrap_or(6000.0);
+                    let speed = u.speed_kt.map(|v| v * KT).unwrap_or_else(|| m.v_cruise(alt));
+                    // Starting at its base: on the runway, airborne at 300 m once the order is given.
+                    let start_alt = if u.lat.is_some() { alt } else { home.map(|b| b.elevation_m).unwrap_or(0.0) + 300.0 };
+                    (Motion::Air(k), start_alt, m.v_loiter(start_alt).max(speed.min(m.v_cruise(start_alt))), m.fuel_max, speed)
+                }
+                Domain::Surface | Domain::Subsurface => {
+                    let k = *sea.entry(idx).or_insert_with(|| models::sea_model(p).map(|m| e.add_sea_model(m)));
+                    let k = k.ok_or_else(|| format!("unit {}: {} has no sea model", u.name, p.name))?;
+                    let m = e.sea_model(k).expect("just added");
+                    let depth = if p.domain == Domain::Subsurface { -u.depth_m.unwrap_or(50.0).abs() } else { 0.0 };
+                    (Motion::Sea(k), depth, 0.0, m.fuel_max, u.speed_kt.map(|v| v * KT).unwrap_or(vmax * 0.6))
+                }
+                Domain::Ground => {
+                    let k = *ground.entry(idx).or_insert_with(|| models::ground_model(p).map(|m| e.add_ground_model(m)));
+                    match k {
+                        Some(k) => (Motion::Ground(k), 0.0, 0.0, e.ground_model(k).expect("just added").fuel_max, u.speed_kt.map(|v| v * KT).unwrap_or(vmax)),
+                        None => (Motion::Kinematic, 0.0, 0.0, 0.0, u.speed_kt.map(|v| v * KT).unwrap_or(vmax)),
+                    }
+                }
+                Domain::Facility => (Motion::Kinematic, 0.0, 0.0, 0.0, 0.0),
+            };
+            let home_spec = if p.domain == Domain::Air { home.map(|b| (b.lat * DEG, b.lon * DEG, b.elevation_m)) } else { None };
+            e.spawn(UnitSpec { id, side, platform: idx as u32, lat: lat0 * DEG, lon: lon * DEG, alt, hdg: 0.0, max_speed: vmax.max(speed),
+                               motion, spd, fuel, home: home_spec })?;
+            names.insert(id.0, label);
+            let at = tick_of_min(u.delay_min);
+            let mut orders = Vec::new();
+            if let Some(r) = &u.patrol {
+                let route = *routes.get(r.as_str()).ok_or_else(|| format!("unit {}: no route {r:?}", u.name))?;
+                orders.push(Command::Patrol { unit: id, route, speed, alt: u.alt_m.unwrap_or(6000.0) });
+            }
+            if let Some([la, lo]) = u.goto { orders.push(Command::Goto { unit: id, lat: la * DEG, lon: lo * DEG, speed }); }
+            if p.domain == Domain::Subsurface { orders.push(Command::SetAltitude { unit: id, alt }); }
+            if p.domain == Domain::Air && u.patrol.is_none() && u.goto.is_none() { orders.push(Command::SetAltitude { unit: id, alt: u.alt_m.unwrap_or(6000.0) }); }
+            for o in orders { e.schedule(at, o); }
+        }
+    }
+    Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use storm_data::*;
+
+    fn base() -> storm_data::Base {
+        let s = Source::Default;
+        let kt = 1852.0 / 3600.0;
+        let rows: Vec<Performance> = (0..4).map(|i| Performance { alt_min: 0.0, alt_max: 12000.0,
+            throttle: [Throttle::Loiter, Throttle::Cruise, Throttle::Full, Throttle::Flank][i],
+            speed: [340.0, 470.0, 570.0, 700.0][i] * kt, consumption: [30.0, 38.0, 50.0, 160.0][i] / 60.0 }).collect();
+        let p = Platform { key: "db3k:aircraft:1".into(), name: "Test fighter".into(), domain: Domain::Air, class: "db3k-category-2001".into(),
+            nations: vec!["RU".into()], in_service: None, length: None, width: None, height: None,
+            mass: Some(Traced::new(19_000.0, s.clone(), Confidence::Estimated)), crew: None,
+            max_speed: Some(Traced::new(360.0, s.clone(), Confidence::Estimated)), rcs: None, armour: Armour::default(),
+            sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: Some(2001),
+            propulsion: Some(Traced::new(vec![storm_data::Engine { key: "e".into(), name: "e".into(), kind: EngineKind::Turbofan, count: 1,
+                thrust_military: Some(75_000.0), thrust_afterburner: None, sfc_military: None, sfc_afterburner: None, performance: rows }], s.clone(), Confidence::Estimated)),
+            fuel: Some(Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: 3200.0 }], s, Confidence::Estimated)) };
+        storm_data::Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![] }
+    }
+
+    const TEXT: &str = r#"
+[scenario]
+name = "test"
+start = "2027-02-15T15:30:00Z"
+[weather]
+wind_from = 270
+wind_kt = 10
+[[weather.zone]]
+name = "front"
+polygon = [[54.0, 14.0], [58.0, 14.0], [58.0, 16.0], [54.0, 16.0]]
+drift_to = 90
+drift_kt = 20
+[[weather.zone.step]]
+at_min = 0
+wind_kt = 35
+precip = "rain"
+[[base]]
+name = "Home"
+lat = 54.7
+lon = 20.4
+elevation_m = 20
+[[route]]
+name = "CAP"
+points = [[55.0, 19.8], [55.3, 20.4]]
+[[unit]]
+name = "Sokol"
+platform = "db3k:aircraft:1"
+side = "red"
+count = 2
+base = "Home"
+patrol = "CAP"
+alt_m = 7000
+"#;
+
+    #[test]
+    fn loads_and_flies() {
+        let l = load(TEXT, &base()).unwrap();
+        let mut e = l.engine;
+        assert_eq!(l.names.get(&2).map(String::as_str), Some("Sokol 2"));
+        assert_eq!(e.start(), astro::unix_time(2027, 2, 15, 15, 30, 0.0));
+        assert_eq!(e.weather().zones.len(), 1);
+        let w = e.weather().at(Tick(0), 55.0 * DEG, 15.0 * DEG);
+        assert!((w.wind_speed - 35.0 * KT).abs() < 1e-9 && w.precip == Precip::Rain);
+        e.run_until(Tick(100 * 600));
+        let u = e.unit(UnitId(1)).unwrap();
+        assert!(matches!(u.task, storm_core::engine::Task::Patrol { .. }) && u.home.is_some() && u.alt > 1000.0, "{u:?}");
+    }
+
+    #[test]
+    fn errors_are_explicit() {
+        let bad = TEXT.replace("db3k:aircraft:1", "nope");
+        assert!(load(&bad, &base()).err().unwrap().contains("no platform"));
+        assert!(parse_utc("2027-02-15 15:30").is_err());
+    }
+}

@@ -171,7 +171,8 @@ fn aircraft_fly_burn_fuel_and_crash_when_dry() {
     e.run_until(Tick(100 * 120));
     let u = e.unit(id).unwrap();
     assert!(u.fuel < u0.fuel && u.alt > u0.alt && u.alive, "{u:?}");
-    assert!((u.hdg - 90.0 * DEG).abs() < 5.0 * DEG);
+    let (_, brg) = motion::distance_bearing(u.lat, u.lon, lat1, lon1);
+    assert!((u.hdg - brg).abs() < 2.0 * DEG, "{u:?} bearing {brg}");
     // A crosswind does not push the aircraft off its route: it crabs.
     e.set_wind(Wind { east: 0.0, north: 30.0 });
     e.run_until(Tick(100 * 240));
@@ -226,6 +227,12 @@ fn tank_slows_in_forest_and_stops_at_water() {
     let u = e.unit(id).unwrap();
     assert!(u.spd < 0.01 && matches!(u.task, Task::Goto { .. }), "{u:?}");
     assert_ne!(land.cover(u.lat, u.lon), crate::ground::Cover::Water);
+    // To a point beyond the lake: it goes round it and arrives.
+    let arrivals = e.stats().arrivals;
+    e.submit(Command::Goto { unit: id, lat: 54.75 * DEG, lon: 14.9 * DEG, speed: 99.0 });
+    e.run_until(Tick(e.tick().0 + 100 * 3 * 3600));
+    let u = e.unit(id).unwrap();
+    assert!(u.task == Task::Idle && e.stats().arrivals > arrivals, "{u:?}");
 }
 
 #[test]

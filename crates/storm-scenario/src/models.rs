@@ -12,7 +12,7 @@ use storm_data::{Domain, EngineKind, FuelKind, Platform, Throttle};
 /// ranges 20 to 45 % above published figures. Factors at sea level and from 9 000 m up, fitted
 /// with `storm calibrate` on the calibration half of `data/validation-ranges.toml` (10 % reserve)
 /// and checked on the other half.
-pub const JET_FLOW_FACTOR: (f64, f64) = (1.28, 1.13);
+pub const JET_FLOW_FACTOR: (f64, f64) = (1.37, 1.14);
 
 /// Structural load factor by DB3K aircraft type (EnumAircraftType): fighters 8, attack and
 /// trainers 7, bombers 3, helicopters 3, everything else (transport, tanker, AEW, patrol) 2.5.
@@ -123,12 +123,16 @@ pub fn sea_model(p: &Platform) -> Option<SeaModel> {
 }
 
 /// Wheeled ground classes (WinSPMBT vocabulary); every other vehicle class is taken as tracked.
+/// Tracked families that DB3K files under wheeled-looking classes ("Light APC", "APC"). Provisional:
+/// the running gear is not yet a field of the base.
+pub const TRACKED_FAMILIES: [&str; 4] = ["BMP-", "BMD-", "MT-LB", "M113"];
 pub const WHEELED: [&str; 8] = ["APC (Wheel)", "Light APC", "Scout Vehicle", "Armoured Car", "Heavy Armoured Car", "Truck", "Radar Vehicle", "APC"];
 
 /// Ground vehicle model from the base record (not for CMO groups nor towed pieces).
 pub fn ground_model(p: &Platform) -> Option<GroundModel> {
     if p.domain != Domain::Ground || p.class.starts_with("db3k-group-") || matches!(p.class.as_str(), "Towed Artillery" | "Mortar") { return None; }
-    let tracked = !(p.class.contains("Wheel") || WHEELED.contains(&p.class.as_str()));
+    let tracked = TRACKED_FAMILIES.iter().any(|f| p.name.starts_with(f))
+        || !(p.class.contains("Wheel") || WHEELED.contains(&p.class.as_str()));
     let tanks: &[storm_data::Tank] = p.fuel.as_ref().map(|t| t.value.as_slice()).unwrap_or(&[]);
     let engine = p.propulsion.as_ref().and_then(|t| t.value.iter().find(|e| e.kind.fuel().is_some()));
     let mut rows: Vec<(f64, f64)> = engine.map(|e| e.performance.iter().filter(|r| r.speed > 0.0).map(|r| (r.speed, r.consumption)).collect()).unwrap_or_default();

@@ -5,6 +5,7 @@
 //! eight riparian states in the west; every unit is ordered towards the other side's area.
 //! Deterministic: platform choice and positions come from counter-based draws.
 
+pub mod file;
 pub mod models;
 
 use storm_core::engine::{Command, Engine, Motion, UnitId, UnitSpec};

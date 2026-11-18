@@ -139,7 +139,11 @@ impl AirModel {
         let (x, y, w) = self.around(h);
         let k = (h / FLOW_FACTOR_ALT).clamp(0.0, 1.0);
         let ff = self.flow_factor.0 + k * (self.flow_factor.1 - self.flow_factor.0);
-        At { x, y, w, rho: density(h), m_ref: self.dry_mass + self.fuel_max, ff }
+        let rho = density(h);
+        // Thrust (and with it fuel flow) follows the air density within a band: the rows were fitted
+        // at the band's reference altitude.
+        let lapse = pow(rho / density(x.mid + w * (y.mid - x.mid)), LAPSE);
+        At { x, y, w, rho, m_ref: self.dry_mass + self.fuel_max, ff, lapse }
     }
 
     /// Drag (N) at speed `v`, altitude `h`, load factor `n`, mass `m`.
@@ -172,7 +176,7 @@ impl AirModel {
 }
 
 /// Model values at one altitude: the two bands around it, their blend weight, the air density.
-pub struct At<'a> { x: &'a Band, y: &'a Band, w: f64, pub rho: f64, m_ref: f64, ff: f64 }
+pub struct At<'a> { x: &'a Band, y: &'a Band, w: f64, pub rho: f64, m_ref: f64, ff: f64, lapse: f64 }
 
 impl At<'_> {
     fn blend(&self, f: impl Fn(&Band) -> f64) -> f64 { let a = f(self.x); a + self.w * (f(self.y) - a) }
@@ -183,14 +187,23 @@ impl At<'_> {
         let v = v.max(1.0);
         a * self.rho * sq(v) + b * sq(n) * sq(m / self.m_ref) / (self.rho * sq(v))
     }
-    pub fn thrust_max(&self, boost: bool) -> f64 { self.blend(|b| if boost { b.rows[b.rows.len() - 1].thrust } else { b.rows[b.mil].thrust }) }
+    /// Highest load factor that thrust `t` sustains at speed `v` and mass `m` (≥ 1).
+    pub fn sustained_n(&self, v: f64, m: f64, t: f64) -> f64 {
+        let (a, b) = (self.blend(|b| b.a), self.blend(|b| b.b));
+        let v = v.max(1.0);
+        let parasite = a * self.rho * sq(v);
+        let per_n2 = b * sq(m / self.m_ref) / (self.rho * sq(v));
+        if t <= parasite || per_n2 <= 0.0 { 1.0 } else { sqrt((t - parasite) / per_n2).max(1.0) }
+    }
+    pub fn thrust_max(&self, boost: bool) -> f64 { self.lapse * self.blend(|b| if boost { b.rows[b.rows.len() - 1].thrust } else { b.rows[b.mil].thrust }) }
     pub fn v_loiter(&self) -> f64 { self.blend(|b| b.rows[0].speed) }
     pub fn v_mil(&self) -> f64 { self.blend(|b| b.rows[b.mil].speed) }
     pub fn v_max(&self) -> f64 { self.blend(|b| b.rows[b.rows.len() - 1].speed) }
     /// Fuel flow (kg/s) for thrust `t`: interpolated on thrust through the rows; below the loiter
     /// row, 30 % of the loiter flow at idle rising linearly.
     pub fn flow_thrust(&self, t: f64) -> f64 {
-        self.ff * self.blend(|b| {
+        let t = t / self.lapse;
+        self.ff * self.lapse * self.blend(|b| {
             let r = &b.rows;
             if t <= r[0].thrust { return r[0].flow * (0.3 + 0.7 * (t / r[0].thrust).max(0.0)); }
             for i in 1..r.len() {
@@ -268,8 +281,11 @@ fn step_fixed(m: &AirModel, s: &AirState, c: &AirControl, dt: f64) -> (AirState,
     let (vl, vmax) = (at.v_loiter(), at.v_max());
     let v_min = 0.6 * vl;
     let v_stall = 0.5 * vl;
-    // Turn: proportional to the heading error, limited by structure and by lift (n ≤ (V/Vs)²).
-    let n_lim = m.n_max.min(c.n).min(sq(v / v_stall)).max(1.0);
+    // Turn: proportional to the heading error, limited by structure and by lift (n ≤ (V/Vs)²); a
+    // routine (navigation) turn is also kept within what military thrust sustains, so that the
+    // aircraft does not bleed its speed away.
+    let mut n_lim = m.n_max.min(c.n).min(sq(v / v_stall)).max(1.0);
+    if c.n <= N_NAV && s.fuel > 0.0 { n_lim = n_lim.min(at.sustained_n(v, mass, at.thrust_max(false)).max(1.15)); }
     let w_max = G * sqrt(sq(n_lim) - 1.0) / v;
     let turn = (0.5 * angle_diff(s.hdg, c.hdg)).clamp(-w_max, w_max);
     let n = sqrt(1.0 + sq(turn * v / G));

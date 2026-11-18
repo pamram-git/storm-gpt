@@ -335,6 +335,16 @@ impl Engine {
         o.pending.insert((at, seq), c);
     }
 
+    /// Submit an order to be applied at tick `at` (at the next tick at the earliest): scenario
+    /// orders given with a delay. Journaled when applied, like any order.
+    pub fn schedule(&mut self, at: Tick, c: Command) {
+        let at = Tick(at.0.max(self.tick().0 + 1));
+        let mut o = self.world.resource_mut::<Orders>();
+        let seq = o.next_seq;
+        o.next_seq += 1;
+        o.pending.insert((at, seq), c);
+    }
+
     /// Journal of applied orders, in application order.
     pub fn journal(&self) -> &[JournalEntry] { &self.world.resource::<Orders>().journal }
 

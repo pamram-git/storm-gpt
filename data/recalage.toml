@@ -978,3 +978,21 @@ value = 27.778
 confidence = "estimated"
 reference = "Patria AMV (Military Wiki / Wikipedia: 7.7 x 2.8 m, over 100 km/h); mass 16-32 t depending on configuration, not set"
 note = "100 km/h road"
+
+# --- Lot P3 (task P3.10): fuel of the BMP-3 family; DB3K gives 300 kg, i.e. about 330 km ----------
+# The tank capacity is not published; it is set so that the DB3K consumption table (cruise row,
+# 22 kt = 41 km/h, 0.61 kg/min) gives the official road range of 600 km: 600 / 41 x 36.6 = 536 kg.
+
+[[set]]
+platform = "db3k:groundunit:223"
+field = "fuel"
+value = 540
+confidence = "estimated"
+reference = "FSVTS (Russian Federal Service for Military-Technical Cooperation), BMP-3 catalogue: highway range 600 km; capacity derived from the DB3K cruise consumption"
+
+[[set]]
+platform = "db3k:groundunit:224"
+field = "fuel"
+value = 540
+confidence = "estimated"
+reference = "BMP-3M: same hull and range as the BMP-3 (FSVTS: 600 km); capacity derived as for the BMP-3"

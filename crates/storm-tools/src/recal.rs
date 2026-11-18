@@ -10,7 +10,7 @@ use storm_data::*;
 #[derive(Debug, Default, Deserialize)]
 pub struct Recal { #[serde(default)] pub set: Vec<Set> }
 
-/// One value: platform key, field, value in SI units (m, kg, m/s, persons), confidence, reference.
+/// One value: platform key, field, value in SI units (m, kg, m/s, persons; fuel = total kg), confidence, reference.
 #[derive(Debug, Deserialize)]
 pub struct Set {
     pub platform: String,
@@ -98,6 +98,14 @@ fn set(p: &mut Platform, field: &str, value: f64, confidence: &str, reference: &
         "mass" => p.mass = t,
         "max_speed" => p.max_speed = t,
         "crew" => p.crew = Some(Traced::new(value.round() as u32, src, c)),
+        // Total fuel mass (kg): the fuel tanks are scaled to it, the others (batteries) kept.
+        "fuel" => {
+            let mut tanks = p.fuel.as_ref().map(|t| t.value.clone()).unwrap_or_default();
+            let total: f64 = tanks.iter().filter(|t| t.kind.is_mass()).map(|t| t.capacity).sum();
+            if total <= 0.0 { return Err(format!("{}: no fuel tank to scale", p.key)); }
+            for t in tanks.iter_mut().filter(|t| t.kind.is_mass()) { t.capacity *= value / total; }
+            p.fuel = Some(Traced::new(tanks, src, c));
+        }
         f => return Err(format!("field {f} not handled yet")),
     }
     Ok(())
