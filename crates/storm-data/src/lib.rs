@@ -8,7 +8,9 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 /// Base format version; bumped on every incompatible change of these types.
-pub const BASE_FORMAT: u32 = 3;
+pub mod app6;
+
+pub const BASE_FORMAT: u32 = 4;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -106,6 +108,9 @@ pub struct Platform {
     pub weapons: Vec<String>,
     /// Keys of the source records merged into this platform (e.g. `spmbt:11:59` folded into a DB3K record).
     pub merged_from: Vec<String>,
+    /// DB3K type code (EnumAircraftType, EnumShipType, EnumSubmarineType or EnumFacilityType,
+    /// by domain), finer than the class; used for APP-6 symbols (format 4, lot P2.8).
+    pub db3k_type: Option<u32>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

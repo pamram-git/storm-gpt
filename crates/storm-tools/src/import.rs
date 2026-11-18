@@ -92,7 +92,13 @@ fn db3k_record(d: &Connection, t: &Table, r: Db3kRow, iso: &str, sensor_ids: &mu
             height: None, mass: tr(pos(mass).map(|m| m * mass_factor), &src, Confidence::Manufacturer),
             crew: tr(crew.filter(|c| *c > 0).map(|c| c as u32), &src, Confidence::Manufacturer),
             max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![], merged_from: vec![],
+            db3k_type: None,
         };
+        // Detailed type (frigate, fighter, SAM site…): every DB3K table but ground units has one.
+        if t.domain != Domain::Ground {
+            let mut q = d.prepare(&format!("select Type from {} where ID = ?1", t.name)).map_err(e)?;
+            p.db3k_type = q.query_row([id], |r| r.get::<_, Option<i64>>(0)).map_err(e)?.filter(|v| *v > 1001).map(|v| v as u32);
+        }
         // Radar cross-section, E-M band (2–100 GHz), by aspect, in dBsm in DB3K.
         let mut q = d.prepare(&format!("select Front, Side, Rear, Top from {} where ID = ?1 and Type = 5002", t.signatures)).map_err(e)?;
         if let Ok((f, si, re, to)) = q.query_row([id], |r| Ok((r.get::<_, f64>(0)?, r.get::<_, f64>(1)?, r.get::<_, f64>(2)?, r.get::<_, f64>(3)?))) {
@@ -188,7 +194,7 @@ fn add_spmbt(platforms: &mut Vec<Platform>, by_name: &mut BTreeMap<String, usize
         length: None, width: None, height: None, mass: None,
         crew: tr(r.crew.filter(|c| *c > 0).map(|c| c as u32), &src, Confidence::Estimated),
         max_speed: tr(pos(r.kmh).map(|v| v / 3.6), &src, conf_speed),
-        rcs: None, armour, sensors: vec![], weapons: vec![], merged_from: vec![],
+        rcs: None, armour, sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: None,
     });
     by_name.insert(name, platforms.len() - 1);
 }

@@ -74,7 +74,7 @@ impl Manual {
             let mut p = Platform { key: m.key.clone(), name: m.name.clone(), domain, class: m.class.clone(), nations: m.nations.clone(),
                 in_service: Some(Traced::new((m.in_service_from, 0), src, Confidence::Estimated)),
                 length: None, width: None, height: None, mass: None, crew: None, max_speed: None, rcs: None,
-                armour: Armour::default(), sensors: vec![], weapons: vec![], merged_from: vec![] };
+                armour: Armour::default(), sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: None };
             for v in &m.value { set(&mut p, &v.field, v.value, &v.confidence, &v.reference)?; }
             lines.push(format!("| {} | {} | {} | {} |", m.name, m.class, m.nations.join(", "), m.value.len()));
             out.push(p);

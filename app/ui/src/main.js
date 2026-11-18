@@ -179,11 +179,13 @@ async function startSim(map) {
   SIM.levels = info.levels;
   if (!info.ok) { report('engine', info.message); return; }
   for (const u of info.units) SIM.meta.set(u.id, u);
-  if (map.isStyleLoaded()) addUnits(map, STORM_THEMES.THEMES[document.body.dataset.theme]);
   const ch = new tauri.core.Channel();
   ch.onmessage = (buf) => { SIM.latest = buf; };
   await tauri.core.invoke('sim_subscribe', { channel: ch });
   const tick = () => {
+    // The units layer appears whenever both the style and the engine metadata are ready
+    // (whichever comes last), and again after a theme change.
+    if (!map.getSource('units') && map.isStyleLoaded()) addUnits(map, STORM_THEMES.THEMES[document.body.dataset.theme]);
     if (SIM.latest) {
       const f = decode(SIM.latest instanceof ArrayBuffer ? SIM.latest : new Uint8Array(SIM.latest).buffer);
       SIM.latest = null;
@@ -260,7 +262,7 @@ async function start() {
     if (!icon || map.hasImage(e.id)) return;
     map.addImage(e.id, sprite.ctx.getImageData(icon.x, icon.y, icon.width, icon.height), { pixelRatio: sprite.ratio });
   });
-  map.on('style.load', () => addUnits(map, THEMES[themeKey]));
+  map.on('style.load', () => { if (SIM.meta.size || !tauri) addUnits(map, THEMES[themeKey]); });
   if (tauri) startSim(map).catch((e) => report('engine', e));
   select.onchange = () => {
     themeKey = select.value;

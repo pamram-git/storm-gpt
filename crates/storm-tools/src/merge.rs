@@ -159,7 +159,7 @@ mod tests {
         Platform { key: key.into(), name: key.into(), domain: Domain::Ground, class: "MBT".into(), nations: vec![nation.into()],
             in_service: None, length: None, width: None, height: None, mass: None, crew: None,
             max_speed: speed.map(|(v, s)| Traced::new(v, s, Confidence::Estimated)), rcs: None, armour: a,
-            sensors: vec![], weapons: vec![], merged_from: vec![] }
+            sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: None }
     }
 
     #[test]

@@ -22,7 +22,7 @@ use storm_core::engine::clock::{Level, TimeControl, LEVELS};
 use storm_core::engine::{Command, Engine, UnitId};
 use storm_core::math::DEG;
 use storm_core::time::TICK_S;
-use storm_data::{Base, Domain};
+use storm_data::Base;
 use tauri::ipc::{Channel, InvokeResponseBody};
 
 pub const UNITS: usize = 2000;
@@ -73,7 +73,7 @@ pub struct Sim {
 }
 
 /// Equipment base: `STORM_BASE`, else a `storm-base*.bin` next to the executable, else the P0
-/// base in the STORM pCloud folder (read only; nothing is written or compiled there).
+/// base (format 4) in the STORM pCloud folder (read only; nothing is written or compiled there).
 fn base_path() -> Option<PathBuf> {
     if let Some(p) = std::env::var_os("STORM_BASE") {
         return Some(PathBuf::from(p));
@@ -89,21 +89,8 @@ fn base_path() -> Option<PathBuf> {
             return Some(p);
         }
     }
-    let p = PathBuf::from(r"P:\Mes projets\claude\STORM\database\storm-base-p0-format3-controles.bin");
+    let p = PathBuf::from(r"P:\Mes projets\claude\STORM\database\storm-base-p0-format4.bin");
     p.is_file().then_some(p)
-}
-
-/// Provisional APP-6 code from side and domain (lot P2.8 refines it per platform class).
-fn sidc(side: u8, d: Domain) -> String {
-    let id = if side == 0 { 'F' } else { 'H' };
-    let rest = match d {
-        Domain::Air => "AP--------",
-        Domain::Surface => "SP--------",
-        Domain::Subsurface => "UP--------",
-        Domain::Ground => "GPU-------",
-        Domain::Facility => "GPI-------",
-    };
-    format!("S{id}{rest}")
 }
 
 impl Sim {
@@ -126,7 +113,7 @@ impl Sim {
         };
         let units = engine.units().iter().map(|u| {
             let p = &base.platforms[u.platform as usize];
-            UnitMeta { id: u.id.0, side: u.side, name: p.name.clone(), domain: format!("{:?}", p.domain), sidc: sidc(u.side, p.domain) }
+            UnitMeta { id: u.id.0, side: u.side, name: p.name.clone(), domain: format!("{:?}", p.domain), sidc: storm_data::app6::sidc(p, u.side == 1) }
         }).collect();
         let levels = LEVELS.iter().map(|l| match l { Level::X(x) => format!("×{x}"), Level::Max => "max".into() }).collect();
         let (tx, rx) = channel();
