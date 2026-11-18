@@ -8,7 +8,7 @@
 //! - Replay = initial image + journal of orders: re-applying each order at its journaled tick
 //!   reproduces the run bit for bit. Key frames every 15 simulated minutes allow seeking.
 
-use super::{AirModels, Clock, Engine, GroundModels, JournalEntry, Orders, Sea, SeaModels, Stats, Unit, WeatherData};
+use super::{AirModels, Clock, Engine, Epoch, GroundModels, JournalEntry, Orders, Sea, SeaModels, Stats, Unit, WeatherData};
 use crate::time::Tick;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -39,6 +39,7 @@ pub struct Snapshot {
     pub sea_models: SeaModels,
     pub sea: Sea,
     pub ground_models: GroundModels,
+    pub epoch: Epoch,
 }
 
 #[derive(Debug, PartialEq)]
@@ -84,6 +85,7 @@ impl Engine {
             air_models: self.world.resource::<AirModels>().clone(), weather: WeatherData(self.weather().clone()),
             sea_models: self.world.resource::<SeaModels>().clone(), sea: self.sea(),
             ground_models: self.world.resource::<GroundModels>().clone(),
+            epoch: *self.world.resource::<Epoch>(),
         }
     }
 
@@ -96,6 +98,7 @@ impl Engine {
         *e.world.resource_mut::<SeaModels>() = s.sea_models.clone();
         e.set_sea(s.sea);
         *e.world.resource_mut::<GroundModels>() = s.ground_models.clone();
+        e.set_start(s.epoch.unix_start);
         for u in &s.units {
             if e.index.contains_key(&u.id) { return Err(format!("save: unit {} appears twice", u.id.0)); }
             e.insert(*u);

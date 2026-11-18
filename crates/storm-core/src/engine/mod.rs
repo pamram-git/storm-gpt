@@ -173,6 +173,10 @@ pub struct Sea { pub state: f64 }
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Wind { pub east: f64, pub north: f64 }
 
+/// UTC date and time of tick 0 (Unix seconds), set by the scenario (lot P3.7).
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Epoch { pub unix_start: f64 }
+
 /// Weather of the theatre (lot P3.6): zones and timelines set by the scenario.
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct WeatherData(pub crate::weather::Weather);
@@ -208,6 +212,7 @@ impl Engine {
         world.insert_resource(LandData(std::sync::Arc::new(crate::ground::Flat)));
         world.insert_resource(Sea::default());
         world.insert_resource(WeatherData::default());
+        world.insert_resource(Epoch::default());
         Engine { world, schedules: Rate::ALL.iter().map(|&r| (r, schedule(r))).collect(), index: BTreeMap::new() }
     }
 
@@ -270,6 +275,10 @@ impl Engine {
         let from = crate::math::wrap_tau(crate::math::atan2(-w.east, -w.north));
         self.set_weather(crate::weather::Weather::uniform_wind(from, speed));
     }
+    /// Scenario start (UTC, Unix seconds) and the simulated UTC time now.
+    pub fn set_start(&mut self, unix_start: f64) { self.world.resource_mut::<Epoch>().unix_start = unix_start; }
+    pub fn start(&self) -> f64 { self.world.resource::<Epoch>().unix_start }
+    pub fn utc(&self) -> f64 { self.start() + self.tick().0 as f64 * crate::time::TICK_S }
     pub fn set_weather(&mut self, w: crate::weather::Weather) { self.world.resource_mut::<WeatherData>().0 = w; }
     pub fn weather(&self) -> &crate::weather::Weather { &self.world.resource::<WeatherData>().0 }
 
@@ -347,6 +356,7 @@ impl Engine {
             }
         }
         for (t, seq) in self.world.resource::<Orders>().pending.keys() { f.add(t.0); f.add(*seq); }
+        f.add(self.start().to_bits());
         // The weather is a fixed input of the run (scenario): its serialised form enters the fingerprint.
         for b in bincode::serialize(self.weather()).expect("weather serialisation cannot fail") { f.add(b as u64); }
         f.add(self.sea().state.to_bits());
