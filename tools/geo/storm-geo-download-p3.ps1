@@ -114,6 +114,14 @@ if ($Skip -notcontains "ocean") {
     if ($r -ne "ok" -and $r -ne "skip") { throw "Copernicus Marine Toolbox: download failed ($url)" }
     Log "Copernicus Marine Toolbox v2.5.1 installed in tools\"
   }
+  # The one-file toolbox unpacks itself in %TEMP% and may lose its CA bundle there (seen on P's PC:
+  # "Could not find a suitable TLS CA certificate bundle"). Give it the Mozilla bundle explicitly.
+  $ca = Join-Path $Root "tools\cacert.pem"
+  $r = Get-File "https://curl.se/ca/cacert.pem" $ca 100000
+  if ($r -ne "ok" -and $r -ne "skip") { throw "CA bundle: download failed" }
+  $env:COPERNICUSMARINE_SET_SSL_CERTIFICATE_PATH = $ca
+  $env:REQUESTS_CA_BUNDLE = $ca
+  $env:SSL_CERT_FILE = $ca
   # The toolbox writes its information messages on stderr: Windows PowerShell would treat them as
   # errors under "Stop", so native calls run with "Continue" and are judged on their exit code only.
   $ErrorActionPreference = "Continue"
