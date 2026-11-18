@@ -9,3 +9,20 @@ html,body{margin:0;height:100%;background:#0b1420;color:#dfe7ef;font:13px system
 #timebar button{float:right;margin-top:5px;background:#1d3550;color:#dfe7ef;border:1px solid #3c6a99;border-radius:3px;padding:2px 12px;cursor:pointer}
 #timebar button:disabled{opacity:.4;cursor:default}
 #timebar #errors{color:#e8a25c}
+#timebar select{appearance:none;-webkit-appearance:none;padding-right:8px !important;float:right;margin:5px 8px 0 0;background:#1d3550;color:#dfe7ef;border:1px solid #3c6a99;border-radius:3px;padding:1px 4px}
+/* Theme: modern military (C2 console) */
+body[data-theme=modern]{background:#0d1218}
+body[data-theme=modern] #timebar,body[data-theme=modern] #attrib{background:#0f161d;border-color:#26323e;color:#8fa0b0}
+body[data-theme=modern] #timebar{letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+body[data-theme=modern] #timebar span{color:#8fa0b0}
+body[data-theme=modern] #timebar b{color:#d9a441}
+body[data-theme=modern] #timebar button,body[data-theme=modern] #timebar select{background:#17212b;border-color:#3a4c5e;color:#c9d3dc;border-radius:0}
+/* Theme: futuristic military (holographic) */
+body[data-theme=futurist]{background:#010306}
+body[data-theme=futurist] #timebar,body[data-theme=futurist] #attrib{background:rgba(1,8,12,.92);border-color:#0e5a66;color:#3fb6c4}
+body[data-theme=futurist] #timebar{font-family:Consolas,'Cascadia Mono','DejaVu Sans Mono',monospace;letter-spacing:.12em;text-transform:uppercase;font-size:12px;box-shadow:0 0 12px rgba(0,229,255,.25)}
+body[data-theme=futurist] #timebar span{color:#3fb6c4}
+body[data-theme=futurist] #timebar b{color:#8ff7ff;text-shadow:0 0 6px #00e5ff}
+body[data-theme=futurist] #timebar button,body[data-theme=futurist] #timebar select{background:transparent;border-color:#00b8cc;color:#8ff7ff;border-radius:0;box-shadow:0 0 6px rgba(0,229,255,.35) inset}
+body[data-theme=futurist] .maplibregl-ctrl-group{background:#020a0f;box-shadow:0 0 8px rgba(0,229,255,.4)}
+body[data-theme=futurist] .maplibregl-ctrl-group button span{filter:invert(1) sepia(1) hue-rotate(140deg) saturate(4)}

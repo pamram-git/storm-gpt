@@ -29,6 +29,8 @@ pub struct GeoInfo {
     /// Paths relative to the root, `/`-separated, or null when missing.
     elevation: Option<String>,
     vector: Option<String>,
+    /// Map theme forced by the environment variable `STORM_THEME` (tests, screenshots).
+    theme: Option<String>,
 }
 
 /// What the map can load from the data folder.
@@ -45,7 +47,8 @@ pub fn geo_info() -> GeoInfo {
         names.sort();
         names.pop().map(|n| format!("sources/vector/{n}"))
     });
-    GeoInfo { root: root.display().to_string(), elevation, vector }
+    let theme = std::env::var("STORM_THEME").ok();
+    GeoInfo { root: root.display().to_string(), elevation, vector, theme }
 }
 
 fn reply(status: StatusCode, body: Vec<u8>) -> Response<Vec<u8>> {

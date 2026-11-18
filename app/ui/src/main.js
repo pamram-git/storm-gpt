@@ -18,13 +18,6 @@ window.addEventListener('unhandledrejection', (e) => report('promise', e.reason)
 maplibregl.addProtocol('pmtiles', new pmtiles.Protocol().tile);
 const local = (rel) => 'pmtiles://' + tauri.core.convertFileSrc(rel, 'storm');
 
-// Depths (m) → colours. Drawn over the (opaque) water polygons, so it tints the sea floor only and
-// whatever the basemap puts under the water stays hidden. Transparent from -3 m up: land below sea
-// level (Żuławy, Neman delta polders) keeps its land colour; the shallows show the water colour.
-const SHALLOW = '#1f4f77';
-const RELIEF = ['interpolate', ['linear'], ['elevation'],
-  -700, '#03101e', -300, '#071d33', -100, '#0c2c4a', -40, '#123b5f', -10, '#1b4c74', -4, SHALLOW,
-  -3, 'rgba(31, 79, 119, 0)'];
 const MILITARY = ['military', 'naval_base', 'airfield'];
 
 // Basemap icons: the sprite atlas is loaded here and handed to MapLibre on demand
@@ -56,14 +49,14 @@ function fallbackStyle() {
       { id: 'coast', type: 'line', source: 'land', paint: { 'line-color': '#8fa3b5', 'line-width': 0.7 } } ] };
 }
 
-function theatreStyle(geo) {
+function theatreStyle(geo, theme) {
   const style = { version: 8, glyphs: BASE + 'fonts/{fontstack}/{range}.pbf',
     sources: {}, layers: [] };
   let layers;
   if (geo.vector) {
     style.sources.protomaps = { type: 'vector', url: local(geo.vector),
       attribution: '© OpenStreetMap contributors · Protomaps' };
-    layers = basemaps.layers('protomaps', basemaps.namedFlavor('dark'), { lang: 'en' });
+    layers = theme.post(basemaps.layers('protomaps', theme.flavor(basemaps.namedFlavor('dark')), { lang: 'en' }));
   } else {
     style.sources.land = { type: 'geojson', data: 'land.json' };
     layers = fallbackStyle().layers;
@@ -72,12 +65,11 @@ function theatreStyle(geo) {
     const dem = { type: 'raster-dem', url: local(geo.elevation), encoding: 'terrarium', tileSize: 256 };
     style.sources.dem = dem;
     style.sources.terrain = { ...dem };          // separate source for the 3D mesh (MapLibre advice)
-    const relief = { id: 'relief', type: 'color-relief', source: 'dem', paint: { 'color-relief-color': RELIEF } };
-    const shade = { id: 'hillshade', type: 'hillshade', source: 'dem',
-      paint: { 'hillshade-exaggeration': 0.45, 'hillshade-shadow-color': '#000000', 'hillshade-highlight-color': '#9aa7b4' } };
+    const relief = { id: 'relief', type: 'color-relief', source: 'dem', paint: { 'color-relief-color': theme.relief } };
+    const shade = { id: 'hillshade', type: 'hillshade', source: 'dem', paint: theme.hill };
     // Order: … land use, water, sea-floor colours, hillshade (land and sea floor), roads, labels.
     const water = layers.findIndex((l) => l.id === 'water');
-    layers[water] = { ...layers[water], paint: { ...layers[water].paint, 'fill-color': SHALLOW } };
+    layers[water] = { ...layers[water], paint: { ...layers[water].paint, 'fill-color': theme.shallow } };
     layers.splice(water + 1, 0, relief, shade);
   }
   if (geo.vector) {
@@ -89,9 +81,25 @@ function theatreStyle(geo) {
     const military = ['in', ['get', 'kind'], ['literal', MILITARY]];
     layers.splice(after, 0,
       { id: 'military_fill', type: 'fill', source: 'protomaps', 'source-layer': 'landuse', minzoom: 6, filter: military,
-        paint: { 'fill-color': '#d08a3c', 'fill-opacity': 0.06 } },
+        paint: { 'fill-color': theme.military, 'fill-opacity': 0.06 } },
       { id: 'military_line', type: 'line', source: 'protomaps', 'source-layer': 'landuse', minzoom: 6, filter: military,
-        paint: { 'line-color': '#d08a3c', 'line-opacity': 0.7, 'line-width': 1, 'line-dasharray': [3, 2] } });
+        paint: { 'line-color': theme.military, 'line-opacity': 0.75, 'line-width': 1, 'line-dasharray': [3, 2] } });
+    // Coastline (outline of the water polygons): one line, or a glow plus a sharp line.
+    const coastAt = layers.findIndex((l) => l.id === 'military_line') + 1;
+    layers.splice(coastAt, 0, ...theme.coast.map((c, i) => ({ id: `coast_${i}`, type: 'line', source: 'protomaps',
+      'source-layer': 'water', filter: ['==', '$type', 'Polygon'],
+      paint: { 'line-color': c.color, 'line-width': c.width, 'line-opacity': c.opacity, ...(c.blur ? { 'line-blur': c.blur } : {}) } })));
+  }
+  if (theme.graticule) {
+    const g = theme.graticule;
+    style.sources.graticule = { type: 'geojson', data: STORM_THEMES.graticule(g.step) };
+    const labels = layers.findIndex((l) => l.type === 'symbol');
+    layers.splice(labels < 0 ? layers.length : labels, 0,
+      { id: 'graticule', type: 'line', source: 'graticule', paint: { 'line-color': g.line, 'line-width': g.width } },
+      { id: 'graticule_label', type: 'symbol', source: 'graticule', minzoom: 5,
+        layout: { 'symbol-placement': 'line', 'symbol-spacing': 400, 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Regular'],
+          'text-size': 10, 'text-letter-spacing': 0.1 },
+        paint: { 'text-color': g.text, 'text-halo-color': theme.unitHalo, 'text-halo-width': 1.2 } });
   }
   style.layers = layers;
   return style;
@@ -102,18 +110,20 @@ const demo = [
   ['SHSPCLCO--', 'Soobrazitelny', 19.6, 54.75], ['SHGPUCD---', 'S-400 Baltiysk', 19.9, 54.65],
 ];
 
-function addUnits(map) {
+function addUnits(map, theme) {
   for (const [sidc] of demo) {
     if (map.hasImage(sidc)) continue;
     const c = new ms.Symbol(sidc, { size: 26 }).asCanvas();
     map.addImage(sidc, c.getContext('2d').getImageData(0, 0, c.width, c.height));
   }
+  if (map.getSource('units')) return;
   map.addSource('units', { type: 'geojson', data: { type: 'FeatureCollection', features: demo.map(([s, n, lo, la]) => (
     { type: 'Feature', properties: { s, n }, geometry: { type: 'Point', coordinates: [lo, la] } })) } });
   map.addLayer({ id: 'units', type: 'symbol', source: 'units',
     layout: { 'icon-image': ['get', 's'], 'icon-allow-overlap': true, 'text-field': ['get', 'n'],
-      'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.6], 'text-anchor': 'top', 'text-optional': true },
-    paint: { 'text-color': '#e6edf3', 'text-halo-color': '#0b1520', 'text-halo-width': 1.2 } });
+      'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.6], 'text-anchor': 'top', 'text-optional': true,
+      'text-transform': theme.unitText.upper ? 'uppercase' : 'none', 'text-letter-spacing': theme.unitText.spacing || 0 },
+    paint: { 'text-color': theme.unitText.color, 'text-halo-color': theme.unitHalo, 'text-halo-width': 1.2 } });
 }
 
 async function start() {
@@ -121,7 +131,13 @@ async function start() {
   if (tauri) {
     try { geo = await tauri.core.invoke('geo_info'); } catch (e) { report('geo_info', e); }
   }
-  const style = tauri ? theatreStyle(geo) : fallbackStyle();
+  const { THEMES } = STORM_THEMES;
+  let themeKey = geo.theme || (() => { try { return localStorage.getItem('storm.theme'); } catch { return null; } })() || 'modern';
+  if (!THEMES[themeKey]) themeKey = 'modern';
+  const select = document.getElementById('theme');
+  for (const [k, t] of Object.entries(THEMES)) select.add(new Option(t.label, k, false, k === themeKey));
+  document.body.dataset.theme = themeKey;
+  const style = tauri ? theatreStyle(geo, THEMES[themeKey]) : fallbackStyle();
   const sprite = await loadSprite('dark');
   const map = new maplibregl.Map({ container: 'map', style, center: [20.5, 56.6], zoom: 5.4, minZoom: 3.5,
     maxZoom: 16, maxPitch: 75, maxBounds: [[-5, 45], [45, 72]], attributionControl: false });
@@ -132,7 +148,13 @@ async function start() {
     if (!icon || map.hasImage(e.id)) return;
     map.addImage(e.id, sprite.ctx.getImageData(icon.x, icon.y, icon.width, icon.height), { pixelRatio: sprite.ratio });
   });
-  map.on('load', () => addUnits(map));
+  map.on('style.load', () => addUnits(map, THEMES[themeKey]));
+  select.onchange = () => {
+    themeKey = select.value;
+    document.body.dataset.theme = themeKey;
+    try { localStorage.setItem('storm.theme', themeKey); } catch { /* storage unavailable */ }
+    if (tauri) map.setStyle(theatreStyle(geo, THEMES[themeKey]), { diff: false });
+  };
   map.on('error', (e) => report(`map${e.sourceId ? ' [' + e.sourceId + ']' : ''}${e.error && e.error.url ? ' ' + e.error.url : ''}`, e.error || e));
   map.on('idle', () => { document.getElementById('zoom').textContent = `z ${map.getZoom().toFixed(1)}`; });
 
