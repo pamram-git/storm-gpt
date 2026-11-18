@@ -4,6 +4,7 @@
 use super::save::{Replay, SaveError, Snapshot, KEYFRAME_TICKS};
 use super::*;
 use crate::math::DEG;
+use super::sense::{Class, Fit, SensorKind, SensorModel, AIR, LAND, SUBSURFACE, SURFACE};
 
 /// Synthetic land: rolling hills, a forest band from 54.15 to 54.3°N, a lake around (54.6°N, 14.9°E).
 struct TestLand;
@@ -38,7 +39,21 @@ fn world(n: u32, seed: u64) -> Engine {
         e.spawn(UnitSpec { id: UnitId(1000 + i), side: (i % 2) as u8, platform: i % 17, lat, lon, alt,
                            hdg: 0.0, max_speed, motion, spd, fuel, home: air.then_some((lat, lon, 0.0)) }).unwrap();
     }
+    // Sensors (lot P4): every aircraft a radar and an ESM, every submarine a passive sonar,
+    // every other unit an eye; so that the determinism tests also cover detection.
+    let radar = e.add_sensor_model(test_sensor(SensorKind::Radar, AIR | SURFACE, 60_000.0, 2.0));
+    let esm = e.add_sensor_model(test_sensor(SensorKind::Esm, AIR | SURFACE | LAND, 150_000.0, 5.0));
+    let sonar = e.add_sensor_model(test_sensor(SensorKind::SonarPassive, SURFACE | SUBSURFACE, 20_000.0, 10.0));
+    let eye = e.add_sensor_model(test_sensor(SensorKind::Visual, AIR | SURFACE | LAND, 8_000.0, 1.0));
+    for i in 0..n {
+        let f = match i % 4 { 3 => vec![Fit { model: radar, on: true }, Fit { model: esm, on: true }], 2 => vec![Fit { model: sonar, on: true }], _ => vec![Fit { model: eye, on: true }] };
+        e.fit_sensors(UnitId(1000 + i), f).unwrap();
+    }
     e
+}
+
+fn test_sensor(kind: SensorKind, domains: u8, range: f64, scan: f64) -> SensorModel {
+    SensorModel { name: format!("{kind:?}"), kind, domains, range_max: range, scan, accuracy_range: 150.0, accuracy_angle: 0.01 }
 }
 
 /// Orders given along the run: (tick at which they are submitted, command).
@@ -267,4 +282,60 @@ fn rates_are_phase_shifted() {
     assert_eq!(due(Rate::Hz10).len(), 100);
     assert_eq!(due(Rate::Hz1), vec![50, 150, 250, 350, 450, 550, 650, 750, 850, 950]);
     assert_eq!(due(Rate::Hz01), vec![505]);
+}
+
+#[test]
+fn radar_sees_within_range_and_horizon_esm_hears_emitters() {
+    let mut e = Engine::new(5);
+    let radar = e.add_sensor_model(test_sensor(SensorKind::Radar, AIR | SURFACE, 100_000.0, 2.0));
+    let esm = e.add_sensor_model(test_sensor(SensorKind::Esm, AIR | SURFACE, 300_000.0, 5.0));
+    let k = |id: u32, side: u8, lat: f64, alt: f64| UnitSpec { id: UnitId(id), side, platform: 0, lat: lat * DEG, lon: 20.0 * DEG, alt, hdg: 0.0,
+        max_speed: 0.0, motion: Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None };
+    e.spawn(k(1, 0, 55.0, 9000.0)).unwrap();                 // radar aircraft
+    e.spawn(k(2, 1, 55.4, 8000.0)).unwrap();                 // 44 km: seen
+    e.spawn(k(3, 1, 56.4, 8000.0)).unwrap();                 // 156 km: out of range
+    e.spawn(k(4, 1, 55.7, 60.0)).unwrap();                   // 78 km, very low: beyond the horizon? no, 4120(√9000+√60) ≈ 423 km
+    e.spawn(k(5, 1, 55.0 + 0.85, 0.0)).unwrap();             // ship 94 km: within range, close to the edge
+    e.fit_sensors(UnitId(1), vec![Fit { model: radar, on: true }]).unwrap();
+    e.fit_sensors(UnitId(2), vec![Fit { model: esm, on: true }]).unwrap();
+    e.run_until(Tick(100 * 30));
+    let blue = e.picture(0);
+    assert!(blue.tracks.contains_key(&UnitId(2)) && !blue.tracks.contains_key(&UnitId(3)), "{blue:?}");
+    let t2 = blue.tracks[&UnitId(2)];
+    assert!(t2.class == Class::Classified && t2.domain == AIR && t2.by & SensorKind::Radar.bit() != 0 && t2.error < 2_000.0, "{t2:?}");
+    // Contact numbers start at 1 and never expose the object id.
+    assert!(blue.tracks.values().all(|t| t.contact >= 1 && t.contact <= blue.next_contact));
+    // The red aircraft hears the blue radar and identifies it.
+    let red = e.picture(1);
+    assert_eq!(red.tracks.get(&UnitId(1)).map(|t| t.class), Some(Class::Identified), "{red:?}");
+    // Radar off: the ESM loses it (the track is no longer refreshed), the blue picture ages.
+    e.submit(Command::SetEmission { unit: UnitId(1), on: false });
+    e.run_until(Tick(100 * 90));
+    let red = e.picture(1);
+    let t = red.tracks[&UnitId(1)];
+    assert!(t.last.0 < 100 * 32 && t.by == 0 && t.error > 30.0, "{t:?}");
+    assert!(!e.fits(UnitId(1))[0].on);
+    // A sensor below the horizon of a low target: a ship radar at sea level against a ship 60 km away.
+    let mut e = Engine::new(5);
+    let r = e.add_sensor_model(test_sensor(SensorKind::Radar, SURFACE, 100_000.0, 1.0));
+    e.spawn(k(1, 0, 55.0, 0.0)).unwrap();
+    e.spawn(k(2, 1, 55.55, 0.0)).unwrap();
+    e.fit_sensors(UnitId(1), vec![Fit { model: r, on: true }]).unwrap();
+    e.run_until(Tick(100 * 20));
+    assert!(e.picture(0).tracks.is_empty(), "61 km is beyond the 32 km horizon of two 15 m masts");
+}
+
+#[test]
+fn pictures_survive_save_and_resume() {
+    let n = 40;
+    let mut a = world(n, 21);
+    run(&mut a, &script(n), 100 * 120);
+    assert!(!a.picture(0).tracks.is_empty() || !a.picture(1).tracks.is_empty(), "the test world detects something");
+    let snap = a.snapshot();
+    let mut b = Engine::from_snapshot(&Snapshot::from_bytes(&snap.to_bytes()).unwrap()).unwrap();
+    b.set_land(test_land());
+    run(&mut a, &script(n), 100 * 400);
+    run(&mut b, &script(n), 100 * 400);
+    assert_eq!(a.fingerprint(), b.fingerprint());
+    assert_eq!(a.picture(0), b.picture(0));
 }

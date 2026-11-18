@@ -165,6 +165,9 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
         if let Some(w) = watch && let Some(u) = e.unit(storm_core::engine::UnitId(w)) {
             println!("   watch {w}: alt {:.0} spd {:.1} vs {:.1} fuel {:.0} alive {} {:?}", u.alt, u.spd, u.vs, u.fuel, u.alive, u.task);
         }
+        let (b, r) = (e.picture(0), e.picture(1));
+        let ident = |p: &storm_core::engine::sense::Picture| p.tracks.values().filter(|t| t.class == storm_core::engine::sense::Class::Identified).count();
+        print!("tracks blue {:>2} ({:>2} id.) red {:>2} ({:>2} id.)  ", b.tracks.len(), ident(&b), r.tracks.len(), ident(&r));
         println!("T+{:>4.0} min  sun {:>5.1}°  patrol {:>2}  rtb {:>2}  grounded {:>2}  crashed {}  fuel min {:>4.0} kg",
             e.tick().0 as f64 * TICK_S / 60.0, sun / storm_core::math::DEG,
             count(&|u| matches!(u.task, Task::Patrol { .. })), count(&|u| u.task == Task::ReturnToBase),

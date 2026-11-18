@@ -160,6 +160,75 @@ pub fn endurance(m: &SeaModel, speed: f64, depth: f64) -> Option<f64> {
     Some(d)
 }
 
+// ---- Sensors (lot P4.2) -------------------------------------------------------------------
+
+use storm_core::engine::sense::{Fit, SensorKind, SensorModel, AIR, LAND, SUBSURFACE, SURFACE};
+
+/// Engine sensor model of a base sensor; `None` for what lot P4 does not simulate yet (jammers,
+/// laser, magnetic detectors, mine countermeasures, sensor groups whose members are fitted).
+pub fn sensor_model(s: &storm_data::Sensor) -> Option<SensorModel> {
+    let d = &s.detail.as_ref()?.value;
+    let kind = match d.type_code {
+        2001 => SensorKind::Radar,
+        2003 => SensorKind::Visual,
+        2004 => SensorKind::Infrared,
+        3001 => SensorKind::Esm,
+        5001 | 5002 | 5004 | 5011 | 5012 | 5021 | 5022 | 5031 | 5032 | 5041 => SensorKind::SonarPassive,
+        5003 | 5013 | 5023 | 5033 => SensorKind::SonarActive,
+        _ => return None,
+    };
+    // Targets by DB3K role (EnumSensorRole); radars without a clear role see air and surface.
+    let domains = match kind {
+        SensorKind::Radar => match d.role {
+            2001..=2006 | 2017..=2019 | 2111..=2113 | 2131..=2133 | 2201..=2299 => AIR,
+            2011..=2016 | 2101..=2104 | 2121..=2123 | 2141..=2143 | 2191 => AIR | SURFACE,
+            2021..=2031 | 2105 | 2151..=2161 => SURFACE,
+            2032 | 2051 | 2124..=2126 => SURFACE | LAND,
+            2109 => AIR,
+            _ => AIR | SURFACE,
+        },
+        SensorKind::Esm => AIR | SURFACE | LAND,
+        SensorKind::Visual | SensorKind::Infrared => AIR | SURFACE | LAND,
+        SensorKind::SonarPassive | SensorKind::SonarActive => SURFACE | SUBSURFACE,
+    };
+    let range = s.range_max.as_ref().map(|r| r.value).unwrap_or(match kind { SensorKind::Visual | SensorKind::Infrared => 30_000.0, _ => 0.0 });
+    if range <= 0.0 { return None; }
+    let (acc_r, acc_a) = match kind {
+        // A passive bearing gives no range: the error is a large share of the range until P4.7.
+        SensorKind::Esm => (0.3 * range, d.bearing_accuracy.max(storm_core::math::DEG)),
+        SensorKind::SonarPassive => (0.2 * range, d.resolution_angle.max(2.0 * storm_core::math::DEG)),
+        _ => (d.resolution_range.max(30.0), d.resolution_angle.max(0.2 * storm_core::math::DEG) * 0.5),
+    };
+    Some(SensorModel { name: s.name.clone(), kind, domains, range_max: range, scan: d.scan_interval.max(1.0), accuracy_range: acc_r, accuracy_angle: acc_a })
+}
+
+/// Fits the sensors of a platform to a unit, adding each sensor model once (cache by key).
+/// Default emissions (decision 7 of lot P4): aircraft and ships radiate, submarines and ground
+/// vehicles stay silent.
+pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, cache: &mut std::collections::BTreeMap<String, Option<u32>>,
+                   unit: storm_core::engine::UnitId, p: &storm_data::Platform) -> Result<(), String> {
+    let silent = matches!(p.domain, storm_data::Domain::Subsurface | storm_data::Domain::Ground);
+    let mut fits = Vec::new();
+    for k in &p.sensors {
+        let idx = match cache.get(k) {
+            Some(i) => *i,
+            None => {
+                let i = base.sensors.iter().find(|s| &s.key == k).and_then(sensor_model).map(|m| e.add_sensor_model(m));
+                cache.insert(k.clone(), i);
+                i
+            }
+        };
+        if let Some(model) = idx {
+            let emits = e.sensor_model(model).is_some_and(|m| m.kind.emits());
+            // A sonar that only transmits stays quiet by default, like any emitter of a silent unit.
+            let active_sonar = e.sensor_model(model).is_some_and(|m| m.kind == SensorKind::SonarActive);
+            fits.push(Fit { model, on: !(emits && (silent || active_sonar)) });
+        }
+    }
+    if !fits.is_empty() { e.fit_sensors(unit, fits)?; }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

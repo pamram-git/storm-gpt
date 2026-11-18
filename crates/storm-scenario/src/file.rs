@@ -228,6 +228,7 @@ pub fn weather(w: &WeatherSpec) -> Result<Weather, String> {
 pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
     let f: ScenarioFile = toml::from_str(text).map_err(|e| format!("scenario: {e}"))?;
     let mut e = Engine::new(f.scenario.seed);
+    let mut sensor_cache = BTreeMap::new();
     e.set_start(parse_utc(&f.scenario.start)?);
     if let Some(w) = &f.weather { e.set_weather(weather(w)?); }
     let bases: BTreeMap<&str, &BaseSpec> = f.base.iter().map(|b| (b.name.as_str(), b)).collect();
@@ -291,6 +292,7 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             let home_spec = if p.domain == Domain::Air { home.map(|b| (b.lat * DEG, b.lon * DEG, b.elevation_m)) } else { None };
             e.spawn(UnitSpec { id, side, platform: idx as u32, lat: lat0 * DEG, lon: lon * DEG, alt, hdg: 0.0, max_speed: vmax.max(speed),
                                motion, spd, fuel, home: home_spec })?;
+            models::fit_sensors(&mut e, base, &mut sensor_cache, id, p)?;
             names.insert(id.0, label);
             let at = tick_of_min(u.delay_min);
             let mut orders = Vec::new();

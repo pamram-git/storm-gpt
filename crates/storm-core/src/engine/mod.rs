@@ -15,6 +15,7 @@
 pub mod clock;
 pub mod motion;
 pub mod save;
+pub mod sense;
 
 use crate::rng::Fingerprint;
 use crate::time::Tick;
@@ -126,6 +127,8 @@ pub enum Command {
     /// returning to base at bingo fuel and resuming after refuelling.
     Patrol { unit: UnitId, route: u32, speed: f64, alt: f64 },
     ReturnToBase { unit: UnitId },
+    /// Emission control (lot P4.8): switch the radiating sensors of a unit on or off.
+    SetEmission { unit: UnitId, on: bool },
     /// An aircraft at its home base stays on the ground until `until`, then flies its mission
     /// (scenario start with a delayed take-off).
     HoldOnGround { unit: UnitId, until: Tick },
@@ -136,7 +139,7 @@ impl Command {
         match *self {
             Command::Goto { unit, .. } | Command::SetSpeed { unit, .. } | Command::SetHeading { unit, .. }
             | Command::SetAltitude { unit, .. } | Command::Stop { unit } | Command::Patrol { unit, .. }
-            | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } => unit,
+            | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } => unit,
         }
     }
 }
@@ -224,7 +227,7 @@ fn schedule(rate: Rate) -> Schedule {
     s.set_executor(SingleThreadedExecutor::new());
     match rate {
         Rate::Hz10 => { s.add_systems(motion::move_fast); }
-        Rate::Hz1 => { s.add_systems(motion::move_slow); }
+        Rate::Hz1 => { s.add_systems((motion::move_slow, sense::detect).chain()); }
         Rate::Hz100 | Rate::Hz01 => {} // filled by P3 (environment), P4 (sensors), P5 (weapons), P8 (AI)
     }
     s
@@ -243,6 +246,9 @@ impl Engine {
         world.insert_resource(WeatherData::default());
         world.insert_resource(Epoch::default());
         world.insert_resource(Routes::default());
+        world.insert_resource(sense::SensorModels::default());
+        world.insert_resource(sense::Fits::default());
+        world.insert_resource(sense::Pictures::default());
         Engine { world, schedules: Rate::ALL.iter().map(|&r| (r, schedule(r))).collect(), index: BTreeMap::new() }
     }
 
@@ -311,6 +317,25 @@ impl Engine {
     }
     pub fn route(&self, i: u32) -> Option<&Vec<(f64, f64)>> { self.world.resource::<Routes>().0.get(i as usize) }
 
+    /// Register a sensor model; returns its index for `sense::Fit::model`.
+    pub fn add_sensor_model(&mut self, m: sense::SensorModel) -> u32 {
+        let mut v = self.world.resource_mut::<sense::SensorModels>();
+        v.0.push(m);
+        (v.0.len() - 1) as u32
+    }
+    pub fn sensor_model(&self, i: u32) -> Option<&sense::SensorModel> { self.world.resource::<sense::SensorModels>().0.get(i as usize) }
+    /// Fit sensors to a unit (replaces any previous fit).
+    pub fn fit_sensors(&mut self, unit: UnitId, fits: Vec<sense::Fit>) -> Result<(), String> {
+        if !self.index.contains_key(&unit) { return Err(format!("unit {} does not exist", unit.0)); }
+        let n = self.world.resource::<sense::SensorModels>().0.len();
+        if let Some(f) = fits.iter().find(|f| f.model as usize >= n) { return Err(format!("unit {}: unknown sensor model {}", unit.0, f.model)); }
+        self.world.resource_mut::<sense::Fits>().0.insert(unit, fits);
+        Ok(())
+    }
+    pub fn fits(&self, unit: UnitId) -> &[sense::Fit] { self.world.resource::<sense::Fits>().0.get(&unit).map(Vec::as_slice).unwrap_or(&[]) }
+    /// The tactical picture of a side (empty if it has detected nothing yet).
+    pub fn picture(&self, side: u8) -> sense::Picture { self.world.resource::<sense::Pictures>().0.get(&side).cloned().unwrap_or_default() }
+
     /// Scenario start (UTC, Unix seconds) and the simulated UTC time now.
     pub fn set_start(&mut self, unix_start: f64) { self.world.resource_mut::<Epoch>().unix_start = unix_start; }
     pub fn start(&self) -> f64 { self.world.resource::<Epoch>().unix_start }
@@ -371,6 +396,19 @@ impl Engine {
             keys.into_iter().map(|k| (k, o.pending.remove(&k).expect("key just read"))).collect()
         };
         for ((_, seq), c) in due {
+            if let Command::SetEmission { unit, on } = c {
+                let ok = self.index.contains_key(&unit) && self.unit(unit).is_some_and(|u| u.alive);
+                if ok {
+                    let models = self.world.resource::<sense::SensorModels>().0.clone();
+                    if let Some(v) = self.world.resource_mut::<sense::Fits>().0.get_mut(&unit) {
+                        for f in v.iter_mut() { if models.get(f.model as usize).is_some_and(|m| m.kind.emits()) { f.on = on; } }
+                    }
+                }
+                let mut st = self.world.resource_mut::<Stats>();
+                if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
+                self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
+                continue;
+            }
             let ok = match self.index.get(&c.unit()).copied() {
                 Some(e) => {
                     let mut u = self.world.get_mut::<Unit>(e).expect("indexed entity has a Unit");
@@ -404,6 +442,17 @@ impl Engine {
         }
         for (t, seq) in self.world.resource::<Orders>().pending.keys() { f.add(t.0); f.add(*seq); }
         f.add(self.start().to_bits());
+        // Sensors fitted and the pictures of every side (lot P4).
+        for b in bincode::serialize(&self.world.resource::<sense::Fits>().0).expect("fits serialise").chunks(8) {
+            let mut w = [0u8; 8];
+            w[..b.len()].copy_from_slice(b);
+            f.add(u64::from_le_bytes(w));
+        }
+        for b in bincode::serialize(&self.world.resource::<sense::Pictures>().0).expect("pictures serialise").chunks(8) {
+            let mut w = [0u8; 8];
+            w[..b.len()].copy_from_slice(b);
+            f.add(u64::from_le_bytes(w));
+        }
         // The weather is a fixed input of the run (scenario): its serialised form enters the fingerprint.
         for b in bincode::serialize(self.weather()).expect("weather serialisation cannot fail") { f.add(b as u64); }
         f.value()
@@ -432,6 +481,7 @@ fn apply(u: &mut Unit, c: Command) {
             if !matches!(u.task, Task::Grounded { .. }) { u.task = Task::Patrol { route, leg: 0, speed }; u.cmd_alt = alt; u.cmd_spd = speed; }
         },
         Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
+        Command::SetEmission { .. } => {} // applied to the fits by `apply_orders`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

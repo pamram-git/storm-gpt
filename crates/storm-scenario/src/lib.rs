@@ -24,6 +24,7 @@ fn area(red: bool) -> ((f64, f64), (f64, f64)) {
 /// Build the engine with `n` units and their initial orders (applied at tick 1).
 pub fn build(base: &Base, n: usize, seed: u64) -> Result<Engine, String> {
     let mut e = Engine::new(seed);
+    let mut sensor_cache = std::collections::BTreeMap::new();
     // Candidate platforms per (side, domain), in base order (deterministic); ground groups excluded.
     let pick = |red: bool, d: Domain| -> Vec<(u32, f64)> {
         base.platforms.iter().enumerate()
@@ -88,6 +89,7 @@ pub fn build(base: &Base, n: usize, seed: u64) -> Result<Engine, String> {
             },
         };
         e.spawn(UnitSpec { id, side: red as u8, platform, lat, lon, alt, hdg: 0.0, max_speed: vmax, motion, spd, fuel, home: None })?;
+        models::fit_sensors(&mut e, base, &mut sensor_cache, id, &base.platforms[platform as usize])?;
         let ((ta0, ta1), (to0, to1)) = area(!red);
         e.submit(Command::Goto { unit: id, lat: (ta0 + r(i, 6) * (ta1 - ta0)) * DEG, lon: (to0 + r(i, 7) * (to1 - to0)) * DEG, speed });
     }

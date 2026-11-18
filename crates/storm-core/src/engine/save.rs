@@ -18,8 +18,9 @@ use crate::ground::Land;
 const MAGIC: &[u8; 8] = b"STORMSAV";
 /// Save format; bumped on every incompatible change (migrations then become explicit).
 /// Format 2 (lot P3): fuel, energy and flight state in units; flight, sea and ground models, weather
-/// and sea state in the image.
-pub const SAVE_FORMAT: u32 = 2;
+/// and sea state in the image. Format 3 (lot P4): sensor models, sensors fitted and the tactical
+/// picture of each side. A format 2 save is still read (no sensors, empty pictures).
+pub const SAVE_FORMAT: u32 = 3;
 /// Key frame period: 15 simulated minutes.
 pub const KEYFRAME_TICKS: u64 = 15 * 60 * 100;
 
@@ -40,6 +41,16 @@ pub struct Snapshot {
     pub ground_models: GroundModels,
     pub epoch: Epoch,
     pub routes: Routes,
+    pub sensor_models: super::sense::SensorModels,
+    pub fits: super::sense::Fits,
+    pub pictures: super::sense::Pictures,
+}
+
+/// Format 2 image (lot P3), read and completed with empty sensor data.
+#[derive(Deserialize)]
+struct SnapshotV2 {
+    seed: u64, tick: Tick, units: Vec<Unit>, next_seq: u64, pending: Vec<((Tick, u64), super::Command)>, journal: Vec<JournalEntry>,
+    stats: Stats, air_models: AirModels, weather: WeatherData, sea_models: SeaModels, ground_models: GroundModels, epoch: Epoch, routes: Routes,
 }
 
 #[derive(Debug, PartialEq)]
@@ -69,8 +80,14 @@ impl Snapshot {
     pub fn from_bytes(b: &[u8]) -> Result<Snapshot, SaveError> {
         if b.len() < 12 || &b[..8] != MAGIC { return Err(SaveError::NotASave); }
         let v = u32::from_le_bytes([b[8], b[9], b[10], b[11]]);
-        if v != SAVE_FORMAT { return Err(SaveError::Format(v)); }
+        if v != SAVE_FORMAT && v != 2 { return Err(SaveError::Format(v)); }
         let raw = lz4_flex::decompress_size_prepended(&b[12..]).map_err(|e| SaveError::Corrupt(e.to_string()))?;
+        if v == 2 {
+            let o: SnapshotV2 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
+            return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
+                stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
+                epoch: o.epoch, routes: o.routes, sensor_models: Default::default(), fits: Default::default(), pictures: Default::default() });
+        }
         bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))
     }
 }
@@ -87,6 +104,9 @@ impl Engine {
             ground_models: self.world.resource::<GroundModels>().clone(),
             epoch: *self.world.resource::<Epoch>(),
             routes: self.world.resource::<Routes>().clone(),
+            sensor_models: self.world.resource::<super::sense::SensorModels>().clone(),
+            fits: self.world.resource::<super::sense::Fits>().clone(),
+            pictures: self.world.resource::<super::sense::Pictures>().clone(),
         }
     }
 
@@ -100,6 +120,9 @@ impl Engine {
         *e.world.resource_mut::<GroundModels>() = s.ground_models.clone();
         e.set_start(s.epoch.unix_start);
         *e.world.resource_mut::<Routes>() = s.routes.clone();
+        *e.world.resource_mut::<super::sense::SensorModels>() = s.sensor_models.clone();
+        *e.world.resource_mut::<super::sense::Fits>() = s.fits.clone();
+        *e.world.resource_mut::<super::sense::Pictures>() = s.pictures.clone();
         for u in &s.units {
             if e.index.contains_key(&u.id) { return Err(format!("save: unit {} appears twice", u.id.0)); }
             e.insert(*u);
