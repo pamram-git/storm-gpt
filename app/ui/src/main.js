@@ -18,10 +18,14 @@ window.addEventListener('unhandledrejection', (e) => report('promise', e.reason)
 maplibregl.addProtocol('pmtiles', new pmtiles.Protocol().tile);
 const local = (rel) => 'pmtiles://' + tauri.core.convertFileSrc(rel, 'storm');
 
-// Depths and heights (m) → colours; land is mostly covered by the basemap, so this shows the sea floor.
+// Depths (m) → colours. Drawn over the (opaque) water polygons, so it tints the sea floor only and
+// whatever the basemap puts under the water stays hidden. Transparent from -3 m up: land below sea
+// level (Żuławy, Neman delta polders) keeps its land colour; the shallows show the water colour.
+const SHALLOW = '#1f4f77';
 const RELIEF = ['interpolate', ['linear'], ['elevation'],
-  -700, '#03101e', -300, '#071d33', -100, '#0c2c4a', -40, '#123b5f', -10, '#1b4c74', 0, '#245a84',
-  0.5, '#2a3323', 300, '#3b432f', 1000, '#5b5947', 2200, '#8d887a'];
+  -700, '#03101e', -300, '#071d33', -100, '#0c2c4a', -40, '#123b5f', -10, '#1b4c74', -4, SHALLOW,
+  -3, 'rgba(31, 79, 119, 0)'];
+const MILITARY = ['military', 'naval_base', 'airfield'];
 
 // Basemap icons: the sprite atlas is loaded here and handed to MapLibre on demand
 // ('styleimagemissing'), because loading it through the style fails in some webviews (WebKitGTK).
@@ -68,16 +72,26 @@ function theatreStyle(geo) {
     const dem = { type: 'raster-dem', url: local(geo.elevation), encoding: 'terrarium', tileSize: 256 };
     style.sources.dem = dem;
     style.sources.terrain = { ...dem };          // separate source for the 3D mesh (MapLibre advice)
-    // Sea-floor colours just above the background; the water polygons are made translucent over them.
     const relief = { id: 'relief', type: 'color-relief', source: 'dem', paint: { 'color-relief-color': RELIEF } };
     const shade = { id: 'hillshade', type: 'hillshade', source: 'dem',
       paint: { 'hillshade-exaggeration': 0.45, 'hillshade-shadow-color': '#000000', 'hillshade-highlight-color': '#9aa7b4' } };
-    for (const l of layers) {
-      if (l.id === 'water' && l.type === 'fill') l.paint = { ...l.paint, 'fill-opacity': 0.45 };
-    }
-    const water = Math.max(1, layers.findIndex((l) => l.id === 'water'));
-    layers.splice(water, 0, shade);
-    layers.splice(1, 0, relief);
+    // Order: … land use, water, sea-floor colours, hillshade (land and sea floor), roads, labels.
+    const water = layers.findIndex((l) => l.id === 'water');
+    layers[water] = { ...layers[water], paint: { ...layers[water].paint, 'fill-color': SHALLOW } };
+    layers.splice(water + 1, 0, relief, shade);
+  }
+  if (geo.vector) {
+    // Military areas (bases, ranges and their danger areas at sea): taken out of the grey "park"
+    // fill of the basemap and drawn above the water as a dashed amber outline.
+    const park = layers.find((l) => l.id === 'landuse_park');
+    if (park) park.filter = park.filter.filter((k) => !MILITARY.includes(k));
+    const after = layers.findIndex((l) => l.id === (geo.elevation ? 'hillshade' : 'water')) + 1;
+    const military = ['in', ['get', 'kind'], ['literal', MILITARY]];
+    layers.splice(after, 0,
+      { id: 'military_fill', type: 'fill', source: 'protomaps', 'source-layer': 'landuse', minzoom: 6, filter: military,
+        paint: { 'fill-color': '#d08a3c', 'fill-opacity': 0.06 } },
+      { id: 'military_line', type: 'line', source: 'protomaps', 'source-layer': 'landuse', minzoom: 6, filter: military,
+        paint: { 'line-color': '#d08a3c', 'line-opacity': 0.7, 'line-width': 1, 'line-dasharray': [3, 2] } });
   }
   style.layers = layers;
   return style;
