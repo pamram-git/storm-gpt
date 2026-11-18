@@ -344,9 +344,9 @@ fn sonar_pd(m: &SensorModel, sp: SonarPhys, sg: &Signature, s: &Unit, tg: &Unit,
         sp.sl_active - 2.0 * tl + ts - (noise(b) + 27.0 - sp.di) - sp.rd_active
     } else {
         let mut best = f64::NEG_INFINITY;
-        for b in 0..4 {
+        for (b, band_noise) in sg.noise.iter().enumerate() {
             if sp.bands & (1 << b) == 0 { continue; }
-            let sl = aspect(&sg.noise[b], rel, 0.0) + PASSIVE_SL_OFFSET;
+            let sl = aspect(band_noise, rel, 0.0) + PASSIVE_SL_OFFSET;
             if sl <= PASSIVE_SL_OFFSET { continue; }
             let tl = ac.tl(mlat, mlon, month, zt, zr, b, ss, r);
             best = best.max(sl - tl - (noise(b) - sp.di) - sp.rd_passive);
