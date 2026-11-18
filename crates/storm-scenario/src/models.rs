@@ -6,6 +6,12 @@
 use storm_core::flight::{AirModel, BandInput, Wing};
 use storm_data::{Domain, EngineKind, FuelKind, Platform, Throttle};
 
+/// Correction of the DB3K fuel flows of jet aircraft (decision of P, 18/11/2026): the tables give
+/// ranges 20 to 45 % above published figures. Factors at sea level and from 9 000 m up, fitted
+/// with `storm calibrate` on the calibration half of `data/validation-ranges.toml` (10 % reserve)
+/// and checked on the other half.
+pub const JET_FLOW_FACTOR: (f64, f64) = (1.28, 1.13);
+
 /// Structural load factor by DB3K aircraft type (EnumAircraftType): fighters 8, attack and
 /// trainers 7, bombers 3, helicopters 3, everything else (transport, tanker, AEW, patrol) 2.5.
 pub fn load_factor(p: &Platform) -> f64 {
@@ -39,18 +45,20 @@ pub fn air_model(p: &Platform) -> Option<AirModel> {
     }
     let mtow = p.mass.as_ref().map(|t| t.value).unwrap_or(2.0 * fuel);
     let dry = (0.5 * mtow).min(mtow - fuel).max(0.25 * mtow);
+    let jet = matches!(e.kind, EngineKind::Turbofan | EngineKind::Turbojet);
     AirModel::fit(wing, &bands, e.thrust_military, dry, fuel, load_factor(p))
+        .map(|m| AirModel { flow_factor: if jet { JET_FLOW_FACTOR } else { (1.0, 1.0) }, ..m })
 }
 
-/// Range (m) and endurance (s) of a ferry flight, no wind, no reserve: start at 300 m at the
-/// loiter speed, climb to `alt`, cruise at the cruise-row speed of that altitude until the fuel
-/// is gone. Step 0.5 s.
-pub fn ferry_range(m: &AirModel, alt: f64) -> (f64, f64) {
+/// Range (m) and endurance (s) of a ferry flight, no wind: start at 300 m at the loiter speed,
+/// climb to `alt`, cruise at the cruise-row speed of that altitude until only `reserve` (share of
+/// the internal fuel) is left. Step 0.5 s.
+pub fn ferry_range(m: &AirModel, alt: f64, reserve: f64) -> (f64, f64) {
     use storm_core::flight::{step, AirControl, AirState};
     let dt = 0.5;
     let mut s = AirState { v: m.v_loiter(300.0), h: 300.0, hdg: 0.0, fuel: m.fuel_max, vs: 0.0, turn: 0.0 };
     let (mut dist, mut t) = (0.0, 0.0);
-    while s.fuel > 0.0 && t < 48.0 * 3600.0 {
+    while s.fuel > reserve * m.fuel_max && t < 48.0 * 3600.0 {
         let c = AirControl { speed: m.v_cruise(s.h), alt, hdg: 0.0, n: storm_core::flight::N_NAV };
         let (n, _) = step(m, &s, &c, dt);
         dist += storm_core::math::sqrt((n.v * n.v - n.vs * n.vs).max(0.0)) * dt;
@@ -58,6 +66,12 @@ pub fn ferry_range(m: &AirModel, alt: f64) -> (f64, f64) {
         s = n;
     }
     (dist, t)
+}
+
+/// Best ferry range over the band altitudes of the model: (altitude m, range m, endurance s).
+pub fn best_range(m: &AirModel, reserve: f64) -> (f64, f64, f64) {
+    m.bands.iter().map(|b| { let h = b.mid.max(300.0); let (d, t) = ferry_range(m, h, reserve); (h, d, t) })
+        .max_by(|a, b| a.1.total_cmp(&b.1)).unwrap_or((0.0, 0.0, 0.0))
 }
 
 #[cfg(test)]
@@ -85,9 +99,10 @@ mod tests {
         assert_eq!((m.bands.len(), m.n_max, m.dry_mass), (2, 8.0, 9_500.0));
         // Cruise row of band 2: 3 200 kg / 36 kg/min = 89 min at 470 kt ≈ 1 290 km; a little less
         // with the climb, a little more as the aircraft gets lighter.
-        let (d, _) = ferry_range(&m, 6000.0);
+        let m = AirModel { flow_factor: (1.0, 1.0), ..m };
+        let (d, _) = ferry_range(&m, 6000.0, 0.0);
         assert!(d > 1_150e3 && d < 1_450e3, "{} km", d / 1000.0);
-        let (lo, _) = ferry_range(&m, 300.0);
+        let (lo, _) = ferry_range(&m, 300.0, 0.0);
         assert!(lo < d);
     }
 }

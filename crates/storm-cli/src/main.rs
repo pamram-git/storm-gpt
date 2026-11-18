@@ -6,6 +6,8 @@
 //!                                                    resume, replay; compares fingerprints and times each step
 //!   storm range <base.bin> <name>                    ferry range of the matching aircraft (P3.2 flight model),
 //!                                                    low level and at the best band, against data/validation-ranges.toml
+//!   storm calibrate <base.bin> <validation-ranges.toml>  fuel flow factors fitted on the calibration
+//!                                                    aircraft, and the check of every reference (markdown)
 //!   storm version
 
 use storm_scenario as scenario;
@@ -48,16 +50,56 @@ fn run(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+#[derive(serde::Deserialize)]
+struct Refs { reserve: f64, aircraft: Vec<RefAircraft> }
+#[derive(serde::Deserialize)]
+struct RefAircraft { key: String, name: String, role: String, high: f64, low: Option<f64>, source: String }
+
+fn median(mut v: Vec<f64>) -> f64 {
+    v.sort_by(f64::total_cmp);
+    let n = v.len();
+    if n == 0 { f64::NAN } else if n % 2 == 1 { v[n / 2] } else { (v[n / 2 - 1] + v[n / 2]) / 2.0 }
+}
+
+fn calibrate(args: &[String]) -> Result<(), String> {
+    let base = load_base(&args[2]);
+    let refs: Refs = toml::from_str(&std::fs::read_to_string(&args[3]).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+    let (mut hi, mut lo) = (Vec::new(), Vec::new());
+    let mut rows = Vec::new();
+    for r in &refs.aircraft {
+        let p = base.platform(&r.key).ok_or(format!("{}: {} not in the base", r.name, r.key))?;
+        let m = scenario::models::air_model(p).ok_or(format!("{}: no flight model", r.name))?;
+        let raw = storm_core::flight::AirModel { flow_factor: (1.0, 1.0), ..m.clone() };
+        // Range scales as 1 / flow factor: the raw ratio is the factor that would fit this aircraft.
+        let (_, raw_hi, _) = scenario::models::best_range(&raw, refs.reserve);
+        let raw_lo = scenario::models::ferry_range(&raw, 300.0, refs.reserve).0;
+        if r.role == "calibration" {
+            hi.push(raw_hi / 1000.0 / r.high);
+            if let Some(l) = r.low { lo.push(raw_lo / 1000.0 / l); }
+        }
+        let (_, d_hi, _) = scenario::models::best_range(&m, refs.reserve);
+        let d_lo = scenario::models::ferry_range(&m, 300.0, refs.reserve).0;
+        let pct = |d: f64, pub_km: f64| 100.0 * (d / 1000.0 / pub_km - 1.0);
+        let lo_txt = r.low.map(|l| format!("{:.0} | {l:.0} | {:+.0} %", d_lo / 1000.0, pct(d_lo, l))).unwrap_or("— | — | —".into());
+        rows.push(format!("| {} | {} | {:.0} | {:.0} | {:.0} | {:+.0} % | {lo_txt} | {} |", r.name, r.role, raw_hi / 1000.0, d_hi / 1000.0, r.high, pct(d_hi, r.high), r.source));
+    }
+    println!("Suggested jet fuel flow factors (median of the calibration aircraft): sea level {:.2}, high altitude {:.2}", median(lo), median(hi));
+    println!("Factors in use: {:?}, reserve {:.0} %\n", scenario::models::JET_FLOW_FACTOR, refs.reserve * 100.0);
+    println!("| Avion | Rôle | Brut haut (km) | STORM haut (km) | Publié (km) | Écart | STORM bas (km) | Publié bas (km) | Écart bas | Source |");
+    println!("|---|---|---|---|---|---|---|---|---|---|");
+    for r in rows { println!("{r}"); }
+    Ok(())
+}
+
 fn range(args: &[String]) -> Result<(), String> {
     let base = load_base(&args[2]);
     let needle = args[3].to_lowercase();
     for p in base.platforms.iter().filter(|p| p.name.to_lowercase().contains(&needle)) {
         let Some(m) = scenario::models::air_model(p) else { println!("{} [{}]: no flight model", p.name, p.key); continue };
-        let (lo, tlo) = scenario::models::ferry_range(&m, 300.0);
-        let best = m.bands.iter().map(|b| (b.mid.max(300.0), scenario::models::ferry_range(&m, b.mid.max(300.0))))
-            .max_by(|a, b| a.1 .0.total_cmp(&b.1 .0)).expect("a model has bands");
-        println!("{} [{}] {:?} fuel {:.0} kg dry {:.0} kg n {:.1} — low level {:.0} km ({:.1} h) — best {:.0} m: {:.0} km ({:.1} h)",
-            p.name, p.key, m.wing, m.fuel_max, m.dry_mass, m.n_max, lo / 1000.0, tlo / 3600.0, best.0, best.1 .0 / 1000.0, best.1 .1 / 3600.0);
+        let (lo, tlo) = scenario::models::ferry_range(&m, 300.0, 0.0);
+        let (h, d, t) = scenario::models::best_range(&m, 0.0);
+        println!("{} [{}] {:?} fuel {:.0} kg dry {:.0} kg n {:.1} flow factor {:?} — no reserve: low level {:.0} km ({:.1} h) — best {:.0} m: {:.0} km ({:.1} h)",
+            p.name, p.key, m.wing, m.fuel_max, m.dry_mass, m.n_max, m.flow_factor, lo / 1000.0, tlo / 3600.0, h, d / 1000.0, t / 3600.0);
     }
     Ok(())
 }
@@ -214,6 +256,7 @@ fn main() {
         Some("los") if args.len() >= 9 => if let Err(e) = los(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("terrain") if args.len() >= 4 => if let Err(e) = terrain(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("range") if args.len() >= 4 => if let Err(e) = range(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("calibrate") if args.len() >= 4 => if let Err(e) = calibrate(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("version") | None => println!("{}", storm_core::version_string()),
         Some(other) => { eprintln!("unknown command: {other}"); std::process::exit(2); }
     }

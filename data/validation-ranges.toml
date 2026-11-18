@@ -1,0 +1,58 @@
+# Published ranges on internal fuel, used to calibrate and check the aircraft fuel model (lot P3.2).
+# Ranges in km; "high" at the best cruise altitude, "low" at low level (300 m in the model).
+# role: "calibration" fits STORM's jet fuel flow factors, "validation" checks them (criterion +-15 %).
+# Figures are public manufacturer or reference-work values; keys are records of the compiled base.
+
+reserve = 0.10   # share of internal fuel left at the end (published ranges keep a reserve)
+
+[[aircraft]]
+key = "db3k:aircraft:603"
+name = "Su-27S"
+role = "calibration"
+high = 3530
+low = 1340
+source = "Sukhoi: 3 530 km at altitude, 1 340 km at sea level (2 R-27R + 2 R-73 launched halfway)"
+
+[[aircraft]]
+key = "db3k:aircraft:5705"
+name = "F-35A"
+role = "calibration"
+high = 2220
+source = "Lockheed Martin: range on internal fuel > 1 200 nm"
+
+[[aircraft]]
+key = "db3k:aircraft:275"
+name = "Su-34"
+role = "calibration"
+high = 4000
+source = "Flight International directory: 4 000 km, maximum internal fuel"
+
+[[aircraft]]
+key = "db3k:aircraft:857"
+name = "MiG-29 (9.12)"
+role = "calibration"
+high = 1430
+source = "Reference works: 1 430 km with maximum internal fuel"
+
+[[aircraft]]
+key = "db3k:aircraft:2689"
+name = "Su-35S"
+role = "validation"
+high = 3600
+low = 1580
+source = "Sukhoi: 3 600 km at altitude, 1 580 km near the ground, internal fuel"
+
+[[aircraft]]
+key = "db3k:aircraft:3819"
+name = "Su-30SM"
+role = "validation"
+high = 3000
+low = 1270
+source = "Irkut / Sukhoi: 3 000 km at altitude, 1 270 km at sea level"
+
+[[aircraft]]
+key = "db3k:aircraft:844"
+name = "MiG-29SMT"
+role = "validation"
+high = 2100
+source = "Reference works: 2 100 km on internal fuel"

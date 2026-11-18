@@ -78,7 +78,13 @@ pub struct AirModel {
     pub n_max: f64,
     /// Highest altitude of the tables (m): the model ceiling.
     pub ceiling: f64,
+    /// Correction of the table fuel flows at sea level and from `FLOW_FACTOR_ALT` up, linear in
+    /// between (1 = tables as they are; set by the model builder from published ranges).
+    pub flow_factor: (f64, f64),
 }
+
+/// Altitude (m) from which the high-altitude fuel flow factor applies.
+pub const FLOW_FACTOR_ALT: f64 = 9000.0;
 
 /// Raw input of the fit: one band of the base tables.
 #[derive(Clone, Debug)]
@@ -114,7 +120,7 @@ impl AirModel {
         if bands.is_empty() { return None; }
         bands.sort_by(|x, y| x.mid.total_cmp(&y.mid));
         let ceiling = bands.iter().map(|b| b.hi).fold(0.0, f64::max).max(if wing == Wing::Rotary { 3000.0 } else { 6000.0 });
-        Some(AirModel { wing, bands, dry_mass, fuel_max, n_max, ceiling })
+        Some(AirModel { wing, bands, dry_mass, fuel_max, n_max, ceiling, flow_factor: (1.0, 1.0) })
     }
 
     /// The two bands around `h` and the weight of the upper one (linear blend between band mids).
@@ -131,7 +137,9 @@ impl AirModel {
     /// Band blend and air density at altitude `h`, computed once per step.
     pub fn at(&self, h: f64) -> At<'_> {
         let (x, y, w) = self.around(h);
-        At { x, y, w, rho: density(h), m_ref: self.dry_mass + self.fuel_max }
+        let k = (h / FLOW_FACTOR_ALT).clamp(0.0, 1.0);
+        let ff = self.flow_factor.0 + k * (self.flow_factor.1 - self.flow_factor.0);
+        At { x, y, w, rho: density(h), m_ref: self.dry_mass + self.fuel_max, ff }
     }
 
     /// Drag (N) at speed `v`, altitude `h`, load factor `n`, mass `m`.
@@ -148,7 +156,8 @@ impl AirModel {
 
     /// Fuel flow (kg/s) at speed `v` (helicopters): interpolated on speed, hover = 110 % of loiter.
     pub fn flow_speed(&self, h: f64, v: f64) -> f64 {
-        self.at(h).blend(|b| {
+        let at = self.at(h);
+        at.ff * at.blend(|b| {
             let r = &b.rows;
             if v <= r[0].speed { let k = (v / r[0].speed).max(0.0); return r[0].flow * (1.1 - 0.1 * k); }
             for i in 1..r.len() {
@@ -163,7 +172,7 @@ impl AirModel {
 }
 
 /// Model values at one altitude: the two bands around it, their blend weight, the air density.
-pub struct At<'a> { x: &'a Band, y: &'a Band, w: f64, pub rho: f64, m_ref: f64 }
+pub struct At<'a> { x: &'a Band, y: &'a Band, w: f64, pub rho: f64, m_ref: f64, ff: f64 }
 
 impl At<'_> {
     fn blend(&self, f: impl Fn(&Band) -> f64) -> f64 { let a = f(self.x); a + self.w * (f(self.y) - a) }
@@ -181,7 +190,7 @@ impl At<'_> {
     /// Fuel flow (kg/s) for thrust `t`: interpolated on thrust through the rows; below the loiter
     /// row, 30 % of the loiter flow at idle rising linearly.
     pub fn flow_thrust(&self, t: f64) -> f64 {
-        self.blend(|b| {
+        self.ff * self.blend(|b| {
             let r = &b.rows;
             if t <= r[0].thrust { return r[0].flow * (0.3 + 0.7 * (t / r[0].thrust).max(0.0)); }
             for i in 1..r.len() {
