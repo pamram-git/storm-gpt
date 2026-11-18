@@ -24,8 +24,21 @@ use serde::{Deserialize, Serialize};
 pub const G: f64 = 9.80665;
 /// ISA sea-level density (kg/m³).
 pub const RHO0: f64 = 1.225;
-/// Exponent of the jet thrust lapse with density.
-pub const LAPSE: f64 = 0.7;
+/// Exponent of the jet thrust lapse with density: 3 / 4.25588, i.e. the cube of the ISA
+/// temperature ratio in the troposphere (σ^0.705, the usual σ^0.7 at the cost of a product).
+pub const LAPSE: f64 = 3.0 / 4.255_88;
+
+/// σ^LAPSE at altitude `h` (m), σ the ISA density ratio: thrust available relative to sea level.
+pub fn thrust_scale(h: f64) -> f64 {
+    let h = h.clamp(-500.0, 20_000.0);
+    if h <= 11_000.0 {
+        let th = 1.0 - 0.0065 * h / 288.15;
+        th * th * th
+    } else {
+        const TH11: f64 = 216.65 / 288.15;
+        TH11 * TH11 * TH11 * exp(-LAPSE * G / (287.053 * 216.65) * (h - 11_000.0))
+    }
+}
 
 /// ISA atmosphere at geopotential altitude `h` (m): (temperature K, pressure Pa, density kg/m³).
 pub fn isa(h: f64) -> (f64, f64, f64) {
@@ -142,7 +155,7 @@ impl AirModel {
         let rho = density(h);
         // Thrust (and with it fuel flow) follows the air density within a band: the rows were fitted
         // at the band's reference altitude.
-        let lapse = pow(rho / density(x.mid + w * (y.mid - x.mid)), LAPSE);
+        let lapse = thrust_scale(h) / thrust_scale(x.mid + w * (y.mid - x.mid));
         At { x, y, w, rho, m_ref: self.dry_mass + self.fuel_max, ff, lapse }
     }
 
@@ -285,7 +298,7 @@ fn step_fixed(m: &AirModel, s: &AirState, c: &AirControl, dt: f64) -> (AirState,
     // routine (navigation) turn is also kept within what military thrust sustains, so that the
     // aircraft does not bleed its speed away.
     let mut n_lim = m.n_max.min(c.n).min(sq(v / v_stall)).max(1.0);
-    if c.n <= N_NAV && s.fuel > 0.0 { n_lim = n_lim.min(at.sustained_n(v, mass, at.thrust_max(false)).max(1.15)); }
+    if c.n <= N_NAV && s.fuel > 0.0 && angle_diff(s.hdg, c.hdg).abs() > 1e-4 { n_lim = n_lim.min(at.sustained_n(v, mass, at.thrust_max(false)).max(1.15)); }
     let w_max = G * sqrt(sq(n_lim) - 1.0) / v;
     let turn = (0.5 * angle_diff(s.hdg, c.hdg)).clamp(-w_max, w_max);
     let n = sqrt(1.0 + sq(turn * v / G));

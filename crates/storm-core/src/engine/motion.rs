@@ -170,7 +170,7 @@ pub const WATER_GAP: f64 = 150.0;
 pub const DETOUR_STEP: f64 = 20.0 * crate::math::DEG;
 
 /// One step of a ground vehicle: route steering, terrain ahead, model, position on the ground.
-pub fn advance_ground(u: &Unit, m: &GroundModel, land: &dyn Land) -> (Unit, Event) {
+pub fn advance_ground(u: &Unit, m: &GroundModel, land: &dyn Land, tick: Tick) -> (Unit, Event) {
     // Stopped with no order: engine off, nothing to read or burn.
     if u.task == Task::Idle && u.spd == 0.0 && u.cmd_spd == 0.0 { return (*u, Event::default()); }
     let mut n = *u;
@@ -194,11 +194,11 @@ pub fn advance_ground(u: &Unit, m: &GroundModel, land: &dyn Land) -> (Unit, Even
         // A stream or a canal no wider than WATER_GAP is crossed slowly (bridge, ford or swimming:
         // the road network is not modelled yet); wider water stays impassable.
         if cover == ground::Cover::Water {
-            let mut d = LOOKAHEAD + 25.0;
+            let mut d = LOOKAHEAD + 50.0;
             while d <= LOOKAHEAD + WATER_GAP {
                 let (lb, lp) = at(h, d);
                 if land.cover(lb, lp) != ground::Cover::Water { return ground::Terrain { cover: ground::Cover::Wetland, grade: 0.0 }; }
-                d += 25.0;
+                d += 50.0;
             }
         }
         ground::Terrain { cover, grade: (land.elevation(la, lo) - here) / LOOKAHEAD }
@@ -206,20 +206,34 @@ pub fn advance_ground(u: &Unit, m: &GroundModel, land: &dyn Land) -> (Unit, Even
     // Blocked towards the goal (lake, cliff): take the passable heading closest to the bearing,
     // trying first the side the vehicle is already turned to (keeps it on one side of the obstacle).
     // A goal in the water itself is not reachable: the vehicle stops at the shore.
-    let goal_dry = target.is_some_and(|(la, lo, _)| land.cover(la, lo) != ground::Cover::Water);
-    if goal_dry && ground::mobility(m, &ahead(hdg_c)) == 0.0 {
+    let mut t_c = ahead(hdg_c);
+    // A vehicle already stopped against the obstacle looks again every 10 s only (cost), each on
+    // its own second.
+    let look = u.spd > 0.0 || (tick.0 / 100 + u64::from(u.id.0)).is_multiple_of(10);
+    if look && ground::mobility(m, &t_c) == 0.0 && target.is_some_and(|(la, lo, _)| land.cover(la, lo) != ground::Cover::Water) {
         let side = if crate::flight::angle_diff(hdg_c, u.hdg) < 0.0 { -1.0 } else { 1.0 };
-        'search: for k in 1..=8 {
-            for sgn in [side, -side] {
-                let h = crate::math::wrap_tau(hdg_c + sgn * k as f64 * DETOUR_STEP);
-                if ground::mobility(m, &ahead(h)) > 0.0 { hdg_c = h; break 'search; }
+        // Already going round: first one step back towards the goal, then the current heading
+        // (two probes per step while following a shore), the full search only if both are shut.
+        let back = crate::math::wrap_tau(u.hdg - side * DETOUR_STEP);
+        let dev = |h: f64| crate::flight::angle_diff(hdg_c, h).abs();
+        let mut found = false;
+        for h in [back, u.hdg] {
+            if dev(h) > 0.0 && dev(h) <= 8.0 * DETOUR_STEP + 1e-9 {
+                let th = ahead(h);
+                if ground::mobility(m, &th) > 0.0 { hdg_c = h; t_c = th; found = true; break; }
             }
         }
+        if !found { 'search: for k in 1..=8 {
+            for sgn in [side, -side] {
+                let h = crate::math::wrap_tau(hdg_c + sgn * k as f64 * DETOUR_STEP);
+                let th = ahead(h);
+                if ground::mobility(m, &th) > 0.0 { hdg_c = h; t_c = th; break 'search; }
+            }
+        } }
     }
-    let t1 = ahead(u.hdg);
-    let t = if crate::flight::angle_diff(u.hdg, hdg_c).abs() < 1e-3 { t1 } else {
-        let t2 = ahead(hdg_c);
-        if ground::mobility(m, &t2) < ground::mobility(m, &t1) { t2 } else { t1 }
+    let t = if crate::flight::angle_diff(u.hdg, hdg_c).abs() < 1e-3 { t_c } else {
+        let t1 = ahead(u.hdg);
+        if ground::mobility(m, &t_c) < ground::mobility(m, &t1) { t_c } else { t1 }
     };
     let ns = ground::step(m, &GroundState { v: u.spd, hdg: u.hdg, fuel: u.fuel }, speed.min(u.max_speed.max(0.0)), hdg_c, &t, DT_SLOW);
     let step = ns.v * DT_SLOW;
@@ -260,7 +274,7 @@ pub fn advance(u: &Unit, env: &Env) -> (Unit, Event) {
     if !u.alive { return (*u, Event::default()); }
     if let Motion::Air(i) = u.motion && let Some(m) = env.air.0.get(i as usize) { return advance_air(u, m, env); }
     if let Motion::Sea(i) = u.motion && let Some(m) = env.sea_models.0.get(i as usize) { return advance_sea(u, m, env); }
-    if let Motion::Ground(i) = u.motion && let Some(m) = env.ground.0.get(i as usize) { return advance_ground(u, m, env.land); }
+    if let Motion::Ground(i) = u.motion && let Some(m) = env.ground.0.get(i as usize) { return advance_ground(u, m, env.land, env.tick); }
     let (n, arrived) = advance_kinematic(u);
     (n, Event { arrived, crashed: false })
 }
