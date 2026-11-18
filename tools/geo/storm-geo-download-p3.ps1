@@ -34,6 +34,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$Skip = @($Skip | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim().ToLower() })
 $ProgressPreference = "SilentlyContinue"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -113,21 +114,26 @@ if ($Skip -notcontains "ocean") {
     if ($r -ne "ok" -and $r -ne "skip") { throw "Copernicus Marine Toolbox: download failed ($url)" }
     Log "Copernicus Marine Toolbox v2.5.1 installed in tools\"
   }
-  & $cm login --check-credentials-valid 2>$null | Out-Null
+  # The toolbox writes its information messages on stderr: Windows PowerShell would treat them as
+  # errors under "Stop", so native calls run with "Continue" and are judged on their exit code only.
+  $ErrorActionPreference = "Continue"
+  & $cm login --check-credentials-valid *> $null
   if ($LASTEXITCODE -ne 0) {
     Write-Host ""
     Write-Host "Copernicus Marine: please log in with your Copernicus Marine account (asked once)."
     & $cm login
     if ($LASTEXITCODE -ne 0) { Log "ERROR: Copernicus Marine login failed"; $errors++ }
-  }
+  } else { Log "Copernicus Marine: already logged in" }
   for ($y = $FirstYear; $y -le $LastYear; $y++) {
     $file = "bal_phy_my_P1M_TS_$y.nc"
     if (Test-Path (Join-Path $Root "ocean\$file")) { continue }
     & $cm subset --dataset-id cmems_mod_bal_phy_my_P1M-m --variable thetao --variable so `
       --start-datetime "$y-01-01T00:00:00" --end-datetime "$y-12-31T23:59:59" `
-      --output-directory (Join-Path $Root "ocean") --output-filename $file --disable-progress-bar
+      --output-directory (Join-Path $Root "ocean") --output-filename $file --disable-progress-bar 2>&1 |
+      ForEach-Object { "$_" } | Select-Object -Last 3 | ForEach-Object { Write-Host "  $_" }
     if ($LASTEXITCODE -ne 0) { Log "ERROR: ocean $y"; $errors++ } else { Log "ocean $y : $file" }
   }
+  $ErrorActionPreference = "Stop"
 }
 
 $sum = Get-ChildItem -Recurse -File (Join-Path $Root "worldcover"), (Join-Path $Root "fabdem"), (Join-Path $Root "ocean") | Measure-Object -Property Length -Sum
