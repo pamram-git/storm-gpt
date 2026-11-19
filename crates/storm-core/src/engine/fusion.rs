@@ -36,6 +36,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 /// A contact with fewer than three hits is dropped when not seen for this long (s).
 const TENTATIVE_S: f64 = 30.0;
+/// A contact unseen for longer than this (s) coasts with a fading velocity.
+const COAST_S: f64 = 30.0;
+/// A contact whose error radius passes this (m) is lost.
+const LOST_ERROR: f64 = 100_000.0;
 /// Association gate, in standard deviations of the measurement and the track together (a
 /// fix falls outside it once in about three thousand).
 const GATE: f64 = 4.0;
@@ -84,6 +88,8 @@ fn bearing_to(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {
 }
 /// Manoeuvre acceleration (m/s², one sigma) and top speed (m/s) assumed for a domain.
 fn accel(domain: u8) -> f64 { if domain == super::sense::AIR { 15.0 } else if domain == super::sense::LAND { 1.5 } else { 0.3 } }
+/// Highest speed (m/s) an estimate may reach in a domain.
+fn max_speed(domain: u8) -> f64 { if domain == super::sense::AIR { 650.0 } else if domain == super::sense::LAND { 30.0 } else { 20.0 } }
 fn top_speed(domain: u8) -> f64 { if domain == super::sense::AIR { 300.0 } else if domain == super::sense::LAND { 20.0 } else { 15.0 } }
 fn cell(lat: f64, lon: f64) -> (i32, i32) { ((lat / CELL).floor() as i32, (lon / CELL).floor() as i32) }
 
@@ -129,9 +135,16 @@ fn predict(pic: &mut Picture, t: Tick, alive: &(impl Fn(UnitId) -> bool + Sync))
         let tentative = (TENTATIVE_S / TICK_S) as u64;
         pic.tracks.retain(|_, tr| {
             let age = t.0.saturating_sub(tr.last.0);
-            age < drop && (tr.hits >= 3 || age < tentative) && alive(tr.src)
+            age < drop && (tr.hits >= 3 || age < tentative) && tr.error < LOST_ERROR && alive(tr.src)
         });
+        let coast = (COAST_S / TICK_S) as u64;
         pic.tracks.par_iter_mut().for_each(|(_, tr)| {
+            // A contact nobody sees any more is not dead-reckoned at full speed for ever: its
+            // velocity fades (half-life of about half a minute) and its error grows.
+            if t.0.saturating_sub(tr.last.0) > coast {
+                tr.vn *= 0.98;
+                tr.ve *= 0.98;
+            }
             tr.lat += tr.vn / R_EARTH;
             tr.lon += tr.ve / (R_EARTH * math::cos(tr.lat)).max(1.0);
             if tr.solved {
@@ -399,6 +412,10 @@ fn apply(tr: &mut Track, g: &Group, t: Tick) {
             tr.solved = false;
         }
     }
+    // No estimate beyond what the domain can do (a wrong association can throw the filter).
+    let vmax = max_speed(g.domain);
+    let v = sqrt(sq(tr.vn) + sq(tr.ve));
+    if v > vmax { tr.vn *= vmax / v; tr.ve *= vmax / v; }
     tr.spd = sqrt(sq(tr.vn) + sq(tr.ve));
     tr.hdg = if tr.spd > 0.1 { math::wrap_tau(math::atan2(tr.ve, tr.vn)) } else { tr.hdg };
 }

@@ -148,12 +148,16 @@ function decode(buf) {
   // Frame version 2 (lot P4.10): the player's contacts follow the units.
   if (f.version >= 2 && o + 4 <= buf.byteLength) {
     const nc = v.getUint32(o, true); o += 4;
-    for (let i = 0; i < nc; i++, o += 36) {
+    const size = f.version >= 3 ? 52 : 36;
+    for (let i = 0; i < nc; i++, o += size) {
       const pl = v.getUint32(o + 4, true);
-      f.contacts.push({ contact: v.getUint32(o, true), platform: pl === 0xffffffff ? null : pl, domain: v.getUint8(o + 8),
-        cls: v.getUint8(o + 9), by: v.getUint8(o + 10), lat: v.getFloat32(o + 12, true), lon: v.getFloat32(o + 16, true),
+      const c = { contact: v.getUint32(o, true), platform: pl === 0xffffffff ? null : pl, domain: v.getUint8(o + 8),
+        cls: v.getUint8(o + 9), by: v.getUint8(o + 10), passive: v.getUint8(o + 11) === 1, lat: v.getFloat32(o + 12, true), lon: v.getFloat32(o + 16, true),
         alt: v.getFloat32(o + 20, true), spd: v.getFloat32(o + 24, true), hdg: v.getUint16(o + 28, true) / 100,
-        age: v.getUint16(o + 30, true), error: v.getFloat32(o + 32, true) });
+        age: v.getUint16(o + 30, true), error: v.getFloat32(o + 32, true) };
+      // Version 3: last bearing (observer, bearing, length of the line).
+      if (size === 52) { c.olat = v.getFloat32(o + 36, true); c.olon = v.getFloat32(o + 40, true); c.brg = v.getFloat32(o + 44, true); c.blen = v.getFloat32(o + 48, true); }
+      f.contacts.push(c);
     }
   }
   return f;
@@ -303,14 +307,28 @@ function contactIcon(c) {
   return pm ? pm.sidc_hostile : (DOM_SIDC[c.domain] || 'SUZP------');
 }
 
+/** A point at distance d (m) and bearing b (°) from (lat, lon), on the sphere. */
+function destination(lat, lon, b, d) {
+  const R = 6371000, p1 = lat * Math.PI / 180, l1 = lon * Math.PI / 180, th = b * Math.PI / 180, dr = d / R;
+  const p2 = Math.asin(Math.sin(p1) * Math.cos(dr) + Math.cos(p1) * Math.sin(dr) * Math.cos(th));
+  const l2 = l1 + Math.atan2(Math.sin(th) * Math.sin(dr) * Math.cos(p1), Math.cos(dr) - Math.sin(p1) * Math.sin(p2));
+  return [l2 * 180 / Math.PI, p2 * 180 / Math.PI];
+}
+
 function contactFeatures(f) {
-  const pts = [], rings = [];
+  const pts = [], rings = [], lines = [];
   for (const c of f.contacts) {
+    // A contact heard but not located: its bearing line, from the sensor outwards.
+    if (c.passive && c.blen > 0) {
+      const line = [];
+      for (let k = 0; k <= 24; k++) line.push(destination(c.olat, c.olon, c.brg, c.blen * k / 24));
+      lines.push({ type: 'Feature', properties: { contact: c.contact, stale: Math.min(1, c.age / 600) }, geometry: { type: 'LineString', coordinates: line } });
+    }
     const pm = c.platform != null && SIM.info && SIM.info.platforms ? SIM.info.platforms[c.platform] : null;
-    const label = `C${c.contact}${pm ? ' ' + pm.name : ''}${c.age > 30 ? ` (${c.age < 120 ? c.age + ' s' : Math.round(c.age / 60) + ' min'})` : ''}`;
+    const label = `C${c.contact}${pm ? ' ' + pm.name : ''}${c.passive ? ' (relèvement)' : ''}${c.age > 30 ? ` (${c.age < 120 ? c.age + ' s' : Math.round(c.age / 60) + ' min'})` : ''}`;
     pts.push({ type: 'Feature', id: c.contact, properties: { contact: c.contact, s: contactIcon(c), n: label, hdg: c.hdg, spd: Math.round(c.spd * 3.6),
-      stale: Math.min(1, c.age / 600) }, geometry: { type: 'Point', coordinates: [c.lon, c.lat] } });
-    if (c.error > 200) {
+      stale: Math.min(1, c.age / 600) + (c.passive ? 0.5 : 0) }, geometry: { type: 'Point', coordinates: [c.lon, c.lat] } });
+    if (c.error > 200 && !c.passive) {
       const ring = [], R = 6371000, la = c.lat * Math.PI / 180;
       for (let k = 0; k <= 40; k++) {
         const a = 2 * Math.PI * k / 40;
@@ -319,7 +337,8 @@ function contactFeatures(f) {
       rings.push({ type: 'Feature', properties: { cls: c.cls }, geometry: { type: 'Polygon', coordinates: [ring] } });
     }
   }
-  return { points: { type: 'FeatureCollection', features: pts }, rings: { type: 'FeatureCollection', features: rings } };
+  return { points: { type: 'FeatureCollection', features: pts }, rings: { type: 'FeatureCollection', features: rings },
+    lines: { type: 'FeatureCollection', features: lines } };
 }
 
 function addContactImages(map) {
@@ -339,10 +358,13 @@ function addContacts(map, theme) {
   const empty = { type: 'FeatureCollection', features: [] };
   const cf = SIM.frame ? contactFeatures(SIM.frame) : { points: empty, rings: empty };
   map.addSource('contact_err', { type: 'geojson', data: cf.rings });
+  map.addSource('contact_brg', { type: 'geojson', data: cf.lines || empty });
   map.addSource('contacts', { type: 'geojson', data: cf.points });
   const before = map.getLayer('selected') ? 'selected' : undefined;
   map.addLayer({ id: 'contact_err', type: 'fill', source: 'contact_err', paint: { 'fill-color': '#ff6b5a', 'fill-opacity': 0.07 } }, before);
   map.addLayer({ id: 'contact_err_line', type: 'line', source: 'contact_err', paint: { 'line-color': '#ff8a7a', 'line-width': 0.8, 'line-opacity': 0.6, 'line-dasharray': [2, 2] } }, before);
+  map.addLayer({ id: 'contact_brg', type: 'line', source: 'contact_brg',
+    paint: { 'line-color': '#ffb347', 'line-width': 1.2, 'line-opacity': ['-', 0.85, ['*', 0.6, ['get', 'stale']]], 'line-dasharray': [6, 3] } }, before);
   map.addLayer({ id: 'contacts', type: 'symbol', source: 'contacts',
     layout: { 'icon-image': ['get', 's'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
       'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.35, 7, 0.6, 10, 1],
@@ -447,6 +469,9 @@ async function startSim(map) {
       const cs = map.getSource('contacts'), ce = map.getSource('contact_err');
       if (cs) cs.setData(cf.points);
       if (ce) ce.setData(cf.rings);
+      const cb = map.getSource('contact_brg');
+      if (cb) cb.setData(cf.lines);
+      refreshContactList(map, f);
       showTime(f);
     }
     requestAnimationFrame(tick);
@@ -526,12 +551,15 @@ async function startSim(map) {
     const pm = c.platform != null ? SIM.info.platforms[c.platform] : null;
     const by = SENSOR_FR.filter((_, i) => c.by & (1 << i)).join(', ') || 'aucun capteur à l\u2019instant';
     cpop.setLngLat(e.lngLat).setHTML(`<b>Contact C${c.contact}</b> — ${CLASS_FR[c.cls] || ''}${pm ? ' : ' + pm.name : c.domain ? ' : ' + ({ 1: 'aérien', 2: 'surface', 4: 'sous-marin', 8: 'terrestre' }[c.domain] || '') : ''}`
-      + `<br>erreur ± ${c.error < 1000 ? Math.round(c.error) + ' m' : (c.error / 1000).toFixed(1) + ' km'} · ${Math.round(c.spd * 1.94384)} kt · cap ${String(Math.round(c.hdg) % 360).padStart(3, '0')}°`
+      + (c.passive ? `<br>relèvement ${String(Math.round(c.brg || 0) % 360).padStart(3, '0')}° seul : position inconnue, l'observateur doit manœuvrer`
+        : `<br>erreur ± ${c.error < 1000 ? Math.round(c.error) + ' m' : (c.error / 1000).toFixed(1) + ' km'} · ${Math.round(c.spd * 1.94384)} kt · cap ${String(Math.round(c.hdg) % 360).padStart(3, '0')}°`)
       + `<br>${by}${c.age > 0 ? ` · vu il y a ${c.age < 120 ? c.age + ' s' : Math.round(c.age / 60) + ' min'}` : ''}`).addTo(map);
   });
   map.on('mouseleave', 'contacts', () => cpop.remove());
   startEnvironment(map);
   startCard();
+  startContactList(map);
+  startRanges();
   startOcean(map);
 }
 
@@ -652,17 +680,127 @@ function startEnvironment(map) {
   toggle('weather', 'weather', ['wx_fill', 'wx_line', 'wx_label']);
 }
 
+// ---- Contact list (lot P4.10, panel P-05) -----------------------------------------------------
+const CLIST = { on: (() => { try { return localStorage.getItem('storm.clist') === '1'; } catch { return false; } })(), last: 0, sort: 'contact' };
+
+function refreshContactList(map, f) {
+  const el = document.getElementById('contactlist');
+  if (!CLIST.on) { el.style.display = 'none'; return; }
+  const now = performance.now();
+  if (now - CLIST.last < 1000) return;
+  CLIST.last = now;
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const DOM_FR = { 1: 'air', 2: 'surface', 4: 'sous-marin', 8: 'terrestre' };
+  const sensors = (by) => SENSOR_FR.filter((_, i) => by & (1 << i)).join(', ');
+  const key = { contact: (c) => c.contact, age: (c) => c.age, error: (c) => c.error, cls: (c) => -c.cls };
+  const list = [...f.contacts].sort((a, b) => key[CLIST.sort](a) - key[CLIST.sort](b) || a.contact - b.contact);
+  const rows = list.map((c) => {
+    const pm = c.platform != null && SIM.info && SIM.info.platforms ? SIM.info.platforms[c.platform] : null;
+    const what = pm ? esc(pm.name) : c.cls > 0 && c.domain ? DOM_FR[c.domain] || '?' : 'inconnu';
+    const err = c.passive ? 'relèvement' : c.error >= 1000 ? `${(c.error / 1000).toFixed(1)} km` : `${Math.round(c.error)} m`;
+    const kin = c.passive || c.spd < 0.5 ? '—' : `${Math.round(c.spd * 1.94384)} kt · ${String(Math.round(c.hdg) % 360).padStart(3, '0')}°`;
+    const age = c.age < 5 ? 'actif' : c.age < 120 ? `${c.age} s` : `${Math.round(c.age / 60)} min`;
+    return `<tr data-c="${c.contact}" class="c${c.cls}${c.age > 60 ? ' old' : ''}"><td>C${c.contact}</td><td>${what}</td><td>${CLASS_FR[c.cls] || ''}</td>`
+      + `<td>${kin}</td><td>${err}</td><td>${esc(sensors(c.by)) || '—'}</td><td>${age}</td></tr>`;
+  }).join('');
+  const th = (k, t) => `<th data-sort="${k}" class="${CLIST.sort === k ? 'on' : ''}">${t}</th>`;
+  el.innerHTML = `<div class="hd"><b>Contacts</b> <span>${f.contacts.length}</span></div><div class="scroll"><table><thead><tr>${th('contact', 'N°')}<th>Type</th>${th('cls', 'Classe')}`
+    + `<th>Vitesse · cap</th>${th('error', 'Erreur')}<th>Capteurs</th>${th('age', 'Âge')}</tr></thead><tbody>${rows || '<tr><td colspan="7">Aucun contact</td></tr>'}</tbody></table></div>`;
+  el.style.display = 'block';
+}
+
+function startContactList(map) {
+  const btn = document.getElementById('clist'), el = document.getElementById('contactlist');
+  btn.classList.toggle('on', CLIST.on);
+  btn.onclick = () => {
+    CLIST.on = !CLIST.on;
+    btn.classList.toggle('on', CLIST.on);
+    try { localStorage.setItem('storm.clist', CLIST.on ? '1' : '0'); } catch { /* storage unavailable */ }
+    CLIST.last = 0;
+    if (SIM.frame) refreshContactList(map, SIM.frame); else el.style.display = CLIST.on ? 'block' : 'none';
+  };
+  el.addEventListener('pointerdown', (ev) => {
+    const h = ev.target.closest('th[data-sort]');
+    if (h) { CLIST.sort = h.dataset.sort; CLIST.last = 0; if (SIM.frame) refreshContactList(map, SIM.frame); return; }
+    const r = ev.target.closest('tr[data-c]');
+    if (!r || !SIM.frame) return;
+    const c = SIM.frame.contacts.find((x) => x.contact === Number(r.dataset.c));
+    if (c) map.flyTo({ center: [c.lon, c.lat], zoom: Math.max(map.getZoom(), 8), duration: 600 });
+  });
+}
+
+// ---- Sensor ranges of the selected unit (lot P4.10) ------------------------------------------
+const RANGES = { on: (() => { try { return localStorage.getItem('storm.ranges') === '1'; } catch { return false; } })() };
+const RANGE_COLOR = { radar: '#ffd23f', ESM: '#c792ea', visuel: '#9be37a', IR: '#ff9f43', 'sonar actif': '#4fc3f7', 'sonar passif': '#80deea' };
+
+function rangeFeatures(u) {
+  const circles = [], labels = [];
+  if (!u || !RANGES.on) return { circles, labels };
+  // One circle per kind of sensor switched on: the longest of its kind. For a radar, the range at
+  // one chance in two against 5 m² head-on; otherwise the maximum range of the base.
+  const best = new Map();
+  for (const x of u.sensors) {
+    if (!x.on) continue;
+    const r = x.r50_km > 0 ? x.r50_km : x.range_km;
+    if (r > 0 && (!best.has(x.kind) || best.get(x.kind).r < r)) best.set(x.kind, { r, name: x.name, r50: x.r50_km > 0 });
+  }
+  // Labels spread round the circles so that they do not overlap.
+  const ANGLES = [0, 35, -35, 70, -70, 105, -105];
+  let i = 0;
+  for (const [kind, b] of [...best].sort((a, c) => a[1].r - c[1].r)) {
+    const at = ANGLES[i++ % ANGLES.length];
+    const ring = [];
+    for (let k = 0; k <= 72; k++) ring.push(destination(u.lat, u.lon, k * 5, b.r * 1000));
+    circles.push({ type: 'Feature', properties: { c: RANGE_COLOR[kind] || '#cccccc' }, geometry: { type: 'LineString', coordinates: ring } });
+    labels.push({ type: 'Feature', properties: { c: RANGE_COLOR[kind] || '#cccccc', t: `${kind} ${Math.round(b.r)} km${b.r50 ? ' (5 m², 50 %)' : ' (max.)'}` },
+      geometry: { type: 'Point', coordinates: destination(u.lat, u.lon, at, b.r * 1000) } });
+  }
+  return { circles, labels };
+}
+
+function drawRanges(u) {
+  const map = SIM.map;
+  if (!map || !map.isStyleLoaded || !map.getSource) return;
+  const rf = rangeFeatures(u);
+  const fc = (a) => ({ type: 'FeatureCollection', features: a });
+  try {
+    if (!map.getSource('ranges')) {
+      map.addSource('ranges', { type: 'geojson', data: fc(rf.circles) });
+      map.addSource('range_labels', { type: 'geojson', data: fc(rf.labels) });
+      map.addLayer({ id: 'ranges', type: 'line', source: 'ranges', paint: { 'line-color': ['get', 'c'], 'line-width': 1.2, 'line-opacity': 0.75, 'line-dasharray': [4, 3] } });
+      map.addLayer({ id: 'range_labels', type: 'symbol', source: 'range_labels',
+        layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-anchor': 'bottom', 'text-allow-overlap': true },
+        paint: { 'text-color': ['get', 'c'], 'text-halo-color': '#000000', 'text-halo-width': 1.2 } });
+    } else {
+      map.getSource('ranges').setData(fc(rf.circles));
+      map.getSource('range_labels').setData(fc(rf.labels));
+    }
+  } catch { /* style being replaced: redrawn at the next card refresh */ }
+}
+
+function startRanges() {
+  const btn = document.getElementById('ranges');
+  btn.classList.toggle('on', RANGES.on);
+  btn.onclick = () => {
+    RANGES.on = !RANGES.on;
+    btn.classList.toggle('on', RANGES.on);
+    try { localStorage.setItem('storm.ranges', RANGES.on ? '1' : '0'); } catch { /* storage unavailable */ }
+    if (!RANGES.on) drawRanges(null); else refreshCard();
+  };
+}
+
 // ---- Unit card (lot P3.10) ------------------------------------------------------------------
 const CARD = { timer: null, pending: new Map() };
 
 async function refreshCard() {
   const el = document.getElementById('card');
   clearTimeout(CARD.timer);
-  if (SIM.selected == null || !tauri) { el.style.display = 'none'; return; }
+  if (SIM.selected == null || !tauri) { el.style.display = 'none'; drawRanges(null); return; }
   try {
     const u = await tauri.core.invoke('sim_unit', { id: SIM.selected });
     const m = SIM.meta.get(SIM.selected);
-    if (!u || !m) { el.style.display = 'none'; return; }
+    if (!u || !m) { el.style.display = 'none'; drawRanges(null); return; }
+    drawRanges(u.alive ? u : null);
     const kt = u.spd * 1.94384, rows = [];
     const row = (k, v) => rows.push(`<tr><th>${k}</th><td>${v}</td></tr>`);
     row('Tâche', u.task);
@@ -772,7 +910,7 @@ async function start() {
   const style = tauri ? theatreStyle(geo, THEMES[themeKey]) : fallbackStyle();
   await Promise.all(['dark', 'light'].map(loadSprite));   // both ready before any theme switch
   let sprite = await loadSprite(THEMES[themeKey].base || 'dark');
-  const map = new maplibregl.Map({ container: 'map', style, center: [20.5, 56.6], zoom: 5.4, minZoom: 3.5,
+  const map = SIM.map = new maplibregl.Map({ container: 'map', style, center: [20.5, 56.6], zoom: 5.4, minZoom: 3.5,
     maxZoom: 16, maxPitch: 75, maxBounds: [[-5, 45], [45, 72]], attributionControl: false });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
   map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');

@@ -107,3 +107,22 @@ body[data-theme=jour] #env{background:rgba(232,234,229,.9);border-color:#9aa8b4;
 #card ul.sensors li.off::before{content:'○ ';color:#5f6f7f}
 #card .emcon button.pending{background:#1d2a36;color:#ffd23f;border:1px dashed #ffd23f}
 #card .note{color:#ffd23f;font-size:11px;margin:-3px 0 6px}
+#contactlist{display:none;position:absolute;right:56px;top:46px;z-index:3;width:470px;max-height:55vh;background:rgba(15,22,29,.94);border:1px solid #3a4c5e;padding:8px 10px;font-size:12px;color:#c9d3dc}
+#contactlist .hd{margin-bottom:6px}
+#contactlist .hd b{color:#ffd23f;font-size:13px}
+#contactlist .hd span{margin-left:6px;color:#8fa0b0}
+#contactlist .scroll{max-height:calc(55vh - 40px);overflow-y:auto;overflow-x:hidden}
+#contactlist table{border-collapse:collapse;width:100%}
+#contactlist th{position:sticky;top:0;background:#16212c;text-align:left;font-weight:normal;color:#8fa0b0;padding:2px 6px 2px 0;cursor:default;white-space:nowrap}
+#contactlist th[data-sort]{cursor:pointer}
+#contactlist th.on{color:#ffd23f}
+#contactlist td{padding:2px 6px 2px 0;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}
+#contactlist tr[data-c]{cursor:pointer}
+#contactlist tr[data-c]:hover td{background:#1f2e3c}
+#contactlist tr.c0 td:first-child{color:#f2c53d}
+#contactlist tr.c1 td:first-child{color:#ff9f43}
+#contactlist tr.c2 td:first-child{color:#ff6b5a}
+#contactlist tr.old td{opacity:.55}
+body[data-theme=jour] #contactlist{background:rgba(244,245,241,.95);border-color:#9aa8b4;color:#1b2733}
+body[data-theme=jour] #contactlist th{background:#e8eae5;color:#4a5866}
+body[data-theme=jour] #contactlist tr[data-c]:hover td{background:#dfe3dc}

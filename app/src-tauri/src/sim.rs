@@ -21,6 +21,10 @@
 //! contact u32 | platform u32 (index in the base once identified, else u32::MAX) | domain u8 |
 //! class u8 (0 detected, 1 classified, 2 identified) | sensors u8 (bits) | 0 u8 | lat f32 | lon f32 |
 //! alt f32 | speed f32 | heading u16 (0.01°) | age u16 (s) | error f32 (m).
+//! Version 3 (lot P4.10): the fourth flag byte is 1 for a contact without a position (bearings
+//! only), and each contact carries 16 more bytes (52 in all): the last bearing's observer lat f32
+//! and lon f32 (°), the bearing f32 (°) and the length f32 (m) of the line to draw; zeros when
+//! the contact has no bearing.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -41,8 +45,8 @@ const FRAME: Duration = Duration::from_millis(16);
 const PUBLISH: Duration = Duration::from_millis(50);
 /// Work budget per frame: beyond it the frame counts as "behind" (TimeControl lowers the level).
 const BUDGET: Duration = Duration::from_millis(12);
-pub const FRAME_VERSION: u32 = 2;
-pub const CONTACT_BYTES: usize = 36;
+pub const FRAME_VERSION: u32 = 3;
+pub const CONTACT_BYTES: usize = 52;
 /// Side of the player (blue).
 pub const PLAYER_SIDE: u8 = 0;
 pub const UNIT_BYTES: usize = 24;
@@ -340,6 +344,13 @@ pub fn encode(engine: &Engine, frame: u32, paused: bool, level: u8, downgraded: 
         let age = (now.saturating_sub(t.last.0) as f64 * TICK_S).min(65_535.0) as u16;
         b.extend_from_slice(&age.to_le_bytes());
         b.extend_from_slice(&(t.error as f32).to_le_bytes());
+        // Last bearing (for the bearing line of a passive contact).
+        // Drawn out to 1.5 times the guessed range of the contact (20 to 200 km).
+        let (olat, olon, brg, reach) = t.bearings.last().map(|x| {
+            let r = storm_core::engine::motion::distance_bearing(x.lat, x.lon, t.lat, t.lon).0;
+            (x.lat / DEG, x.lon / DEG, (x.brg / DEG).rem_euclid(360.0), (1.5 * r).clamp(20_000.0, 200_000.0))
+        }).unwrap_or((0.0, 0.0, 0.0, 0.0));
+        for v in [olat, olon, brg, reach] { b.extend_from_slice(&(v as f32).to_le_bytes()); }
     }
     b
 }
@@ -562,6 +573,8 @@ pub struct SensorRow {
     /// Radiates when on.
     emits: bool,
     range_km: f64,
+    /// Radar: range (km) at one chance in two per scan against 5 m² head-on; 0 otherwise.
+    r50_km: f64,
 }
 
 #[derive(serde::Serialize)]
@@ -611,7 +624,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             let m = e.sensor_model(f.model)?;
             use storm_core::engine::sense::SensorKind as K;
             let kind = match m.kind { K::Radar => "radar", K::Esm => "ESM", K::Visual => "visuel", K::Infrared => "IR", K::SonarActive => "sonar actif", K::SonarPassive => "sonar passif" };
-            Some(SensorRow { name: m.name.clone(), kind: kind.into(), on: f.on, emits: m.kind.emits(), range_km: m.range_max / 1000.0 })
+            Some(SensorRow { name: m.name.clone(), kind: kind.into(), on: f.on, emits: m.kind.emits(), range_km: m.range_max / 1000.0, r50_km: m.radar.map(|r| r.r50_5m2 / 1000.0).unwrap_or(0.0) })
         }).collect();
         Some(UnitCard { emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
                         kind: kind.into(), fuel: u.fuel, fuel_max, bingo, battery: u.battery, battery_max, task })
