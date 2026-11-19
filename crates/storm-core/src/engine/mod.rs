@@ -285,7 +285,7 @@ fn schedule(rate: Rate) -> Schedule {
     s.set_executor(SingleThreadedExecutor::new());
     match rate {
         Rate::Hz10 => { s.add_systems((motion::move_fast, weapons::step, weapons::apply_effects, combat::resolve_shots).chain()); }
-        Rate::Hz1 => { s.add_systems((motion::move_slow, motion::drop_finished_drives, combat::clear_smoke, sense::detect, damage::evolve, sense::detect_munitions, weapons::auto_engage).chain()); }
+        Rate::Hz1 => { s.add_systems((motion::move_slow, motion::drop_finished_drives, combat::clear_smoke, sense::detect, damage::evolve, sense::detect_munitions, weapons::auto_engage, combat::auto_fire).chain()); }
         Rate::Hz100 | Rate::Hz01 => {} // filled by P3 (environment), P4 (sensors), P5 (weapons), P8 (AI)
     }
     s
@@ -422,10 +422,10 @@ impl Engine {
         let models = self.world.resource::<combat::DirectModels>().clone();
         let r = self.world.resource_scope(|w, mut bf: Mut<combat::Battlefield>| {
             let mut vs = w.resource_mut::<combat::Vehicles>();
-            combat::fire(&mut bf, &mut vs, &models, land.as_ref(), &memo, t, &s, &tg, gun, round)
+            combat::fire(&mut bf, &mut vs, &models, land.as_ref(), &memo, t, &s, &tg, gun, round, 0.0)
         });
         if let Ok(shot) = r {
-            self.world.resource_mut::<weapons::EngageLog>().0.push(weapons::Event::DirectShot { t, shot: shot.id, shooter: unit, target, model: shot.model, round: shot.round, p_hit: shot.p_hit });
+            self.world.resource_mut::<weapons::EngageLog>().push(weapons::Event::DirectShot { t, shot: shot.id, shooter: unit, target, model: shot.model, round: shot.round, p_hit: shot.p_hit });
         }
         r
     }

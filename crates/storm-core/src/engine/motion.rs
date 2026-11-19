@@ -315,6 +315,8 @@ pub struct Env<'a> {
     pub land: &'a dyn Land,
     pub weather: &'a Weather,
     pub drives: &'a Drives,
+    /// Vehicles halted to fire (lot P6.9) until the given tick.
+    pub halts: &'a std::collections::BTreeMap<super::UnitId, Tick>,
 }
 
 /// New state of one unit after one step; a pure function of the previous state and the environment.
@@ -322,6 +324,12 @@ pub fn advance(u: &Unit, env: &Env) -> (Unit, Event) {
     if !u.alive { return (*u, Event::default()); }
     if let Motion::Air(i) = u.motion && let Some(m) = env.air.0.get(i as usize) { return advance_air(u, m, env); }
     if let Motion::Sea(i) = u.motion && let Some(m) = env.sea_models.0.get(i as usize) { return advance_sea(u, m, env); }
+    // A vehicle without a stabiliser halts to fire (lot P6.9).
+    if matches!(u.motion, Motion::Ground(_)) && env.halts.get(&u.id).is_some_and(|&h| env.tick < h) {
+        let mut n = *u;
+        n.spd = (u.spd - 4.0 * DT_SLOW).max(0.0);
+        return (n, Event::default());
+    }
     if let Motion::Ground(i) = u.motion && let Some(m) = env.ground.0.get(i as usize) { return advance_ground(u, m, env.land, env.tick, env.drives.0.get(&u.id).map(Vec::as_slice)); }
     let (n, arrived) = advance_kinematic(u);
     (n, Event { arrived, crashed: false })
@@ -372,6 +380,7 @@ pub struct EnvRes<'w> {
     land: Res<'w, LandData>,
     weather: Res<'w, WeatherData>,
     drives: Res<'w, Drives>,
+    bf: Res<'w, super::combat::Battlefield>,
 }
 
 pub fn move_fast(q: Query<(Entity, &mut Unit)>, stats: ResMut<Stats>, env: EnvRes) { move_units(false, q, stats, env); }
@@ -380,7 +389,7 @@ pub fn move_slow(q: Query<(Entity, &mut Unit)>, stats: ResMut<Stats>, env: EnvRe
 fn move_units(slow_rate: bool, mut q: Query<(Entity, &mut Unit)>, mut stats: ResMut<Stats>, r: EnvRes) {
     let mut before: Vec<(Entity, Unit)> = q.iter().map(|(e, u)| (e, *u)).filter(|(_, u)| slow(u) == slow_rate).collect();
     before.sort_unstable_by_key(|(_, u)| u.id);
-    let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, drives: &r.drives };
+    let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, drives: &r.drives, halts: &r.bf.halts };
     let after: Vec<(Unit, Event)> = before.par_iter().map(|(_, u)| advance(u, &env)).collect();
     // Each write targets its own entity: the order of the writes cannot change the result.
     for ((e, _), (n, ev)) in before.iter().zip(after) {

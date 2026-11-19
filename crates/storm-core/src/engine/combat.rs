@@ -183,7 +183,7 @@ impl Smoke {
 
 /// Smoke clouds and the last time each unit fired (detection, P6.4).
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-pub struct Battlefield { pub smokes: Vec<Smoke>, pub fired: BTreeMap<UnitId, Tick>, pub shots: Vec<Shot>, pub next_shot: u32 }
+pub struct Battlefield { pub smokes: Vec<Smoke>, pub fired: BTreeMap<UnitId, Tick>, pub shots: Vec<Shot>, pub next_shot: u32, pub halts: BTreeMap<UnitId, Tick> }
 
 /// Life of a smoke screen (s) and its radius (m); it is laid this far ahead of the vehicle (m).
 pub const SMOKE_LIFE: f64 = 120.0;
@@ -230,6 +230,7 @@ pub(crate) fn clear_smoke(clock: Res<Clock>, mut bf: ResMut<Battlefield>) {
     if bf.smokes.iter().any(|s| t >= s.until) { bf.smokes.retain(|s| t < s.until); }
     let keep = (FIRE_SHOWS / crate::time::TICK_S) as u64;
     if bf.fired.values().any(|f| t.0.saturating_sub(f.0) > keep) { bf.fired.retain(|_, f| t.0.saturating_sub(f.0) <= keep); }
+    if bf.halts.values().any(|h| t >= *h) { bf.halts.retain(|_, h| t < *h); }
 }
 
 // ---- Direct fire (lot P6.5) ----
@@ -273,7 +274,7 @@ pub struct Shot {
 
 /// Why a fire order is not carried out.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Refusal { NoUnit, NoWeapon, NoRound, Reloading, OutOfRange, NoSight, WeaponsOut }
+pub enum Refusal { NoUnit, NoWeapon, NoRound, Reloading, OutOfRange, NoSight, WeaponsOut, LowChance }
 
 /// What a shot did (logged).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -377,10 +378,11 @@ pub fn sight(bf: &Battlefield, land: &dyn crate::ground::Land, memo: &super::sen
     Some(tv.turret_h > 0.0 && ground_masked(land, memo, s, tg, GROUND_EYE, 0.8 * tv.hull_h))
 }
 
-/// Fire weapon `gun` of a vehicle at a target: checks, round taken, shot in flight.
+/// Fire weapon `gun` of a vehicle at a target: checks, round taken, shot in flight. A shot whose
+/// chance of hitting is below `min_p` is not fired.
 #[allow(clippy::too_many_arguments)]
 pub fn fire(bf: &mut Battlefield, vehicles: &mut Vehicles, models: &DirectModels, land: &dyn crate::ground::Land, memo: &super::sense::LosMemo,
-            t: Tick, s: &Unit, tg: &Unit, gun: usize, round: Option<Round>) -> Result<Shot, Refusal> {
+            t: Tick, s: &Unit, tg: &Unit, gun: usize, round: Option<Round>, min_p: f64) -> Result<Shot, Refusal> {
     if !s.alive || !tg.alive { return Err(Refusal::NoUnit); }
     let tv = vehicles.0.get(&tg.id).cloned().ok_or(Refusal::NoUnit)?;
     let sv = vehicles.0.get(&s.id).ok_or(Refusal::NoUnit)?;
@@ -395,6 +397,7 @@ pub fn fire(bf: &mut Battlefield, vehicles: &mut Vehicles, models: &DirectModels
     let rel = math::wrap_pi(bearing(tg, s) - tg.hdg);
     let cross = tg.spd * math::sin(math::wrap_pi(tg.hdg - bearing(s, tg)));
     let p = p_hit(sv, m, round, r, &tv, rel, hull_down, cross, s.spd > 1.0);
+    if p < min_p { return Err(Refusal::LowChance); }
     let sv = vehicles.0.get_mut(&s.id).ok_or(Refusal::NoUnit)?;
     if !take(&mut sv.guns[gun], round) { return Err(Refusal::NoRound); }
     sv.guns[gun].next = Tick(t.0 + (m.cycle / crate::time::TICK_S) as u64);
@@ -522,6 +525,94 @@ pub(crate) fn resolve_shots(mut q: Query<&mut Unit>, clock: Res<Clock>, land: Re
         let mut tv = tv;
         let result = resolve(clock.seed, &shot, m, s.as_ref(), tg, &mut tv, guided);
         vehicles.0.insert(shot.target, tv);
-        log.0.push(super::weapons::Event::DirectResult { t, shot: shot.id, shooter: shot.shooter, target: shot.target, result });
+        log.push(super::weapons::Event::DirectResult { t, shot: shot.id, shooter: shot.shooter, target: shot.target, result });
+    }
+}
+
+// ---- Engagement (lot P6.9) ----
+
+/// Lowest chance of hitting at which a crew opens fire on its own.
+pub const MIN_P: f64 = 0.15;
+
+/// Rank of the kind of weapon in the choice: main gun, cannon, missile, machine gun.
+fn kind_rank(k: DKind) -> u8 { match k { DKind::Gun => 0, DKind::Autocannon => 1, DKind::Atgm { .. } => 2, DKind::MachineGun => 3 } }
+
+/// Share of the armour presented that a round must reach to be worth firing: main gun and
+/// missile 0.6 (a hit can still find a weak spot), cannon and machine gun 0.8.
+fn worth(m: &DirectModel, round: Round, r: f64, tv: &Vehicle, rel: f64) -> bool {
+    let (f, ob) = face_of(rel, false, round == Round::Missile && m.top_attack);
+    let a = if matches!(round, Round::Sabot | Round::Ap | Round::He) { tv.ke[f] } else { tv.ce[f] } / math::cos(ob).max(0.5);
+    let k = if matches!(m.kind, DKind::Gun | DKind::Atgm { .. }) { 0.6 } else { 0.8 };
+    penetration(m, round, r) >= k * a
+}
+
+/// Ground engagement, once a second (decision of lot P6.9): each armed vehicle whose rules of
+/// engagement allow it (weapons free: any contact of its side; weapons tight: identified
+/// contacts only; weapons held: none) fires at the most threatening enemy vehicle it can see
+/// and hurt — tanks before carriers before light vehicles, nearer first — with the round that
+/// fits, one main weapon (gun or missile) per second and its cannons and machine guns besides.
+/// A vehicle without a stabiliser halts to fire (10 s, renewed while it engages).
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::LandData>, memo: Res<super::sense::LosMemo>, models: Res<DirectModels>,
+                        roe: Res<super::weapons::Roe>, pics: Res<super::sense::Pictures>, mut vehicles: ResMut<Vehicles>, mut bf: ResMut<Battlefield>,
+                        mut log: ResMut<super::weapons::EngageLog>) {
+    use super::weapons::{Event, RoeLevel};
+    if vehicles.0.is_empty() { return; }
+    let t = clock.tick;
+    let units: BTreeMap<UnitId, &Unit> = q.iter().map(|u| (u.id, u)).collect();
+    let ids: Vec<UnitId> = vehicles.0.iter().filter(|(_, v)| !v.guns.is_empty() && !v.damage.weapons_out).map(|(id, _)| *id).collect();
+    for id in ids {
+        let Some(&s) = units.get(&id) else { continue };
+        if !s.alive { continue; }
+        let level = roe.of(s);
+        if level == RoeLevel::Hold { continue; }
+        let Some(pic) = pics.0.get(&s.side) else { continue };
+        let sv = vehicles.0[&id].clone();
+        let reach = sv.guns.iter().filter(|g| g.rounds() > 0).filter_map(|g| models.0.get(g.model as usize)).map(|m| m.range).fold(0.0, f64::max);
+        if reach <= 0.0 { continue; }
+        let mut cands: Vec<(f64, UnitId, f64)> = pic.tracks.values()
+            .filter(|tr| level == RoeLevel::Free || tr.class == super::sense::Class::Identified)
+            .filter_map(|tr| {
+                let tg = units.get(&tr.src)?;
+                if !tg.alive || tg.side == s.side { return None; }
+                let tv = vehicles.0.get(&tg.id)?;
+                let r = range(s, tg);
+                if r > reach { return None; }
+                let w = match tv.class { VClass::Tank { .. } => 3.0, VClass::Carrier => 2.0, VClass::Light => 1.0 };
+                Some((w / r.max(100.0), tg.id, r))
+            }).collect();
+        if cands.is_empty() { continue; }
+        cands.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
+        if !sv.stabilised {
+            bf.halts.insert(id, Tick(t.0 + (10.0 / crate::time::TICK_S) as u64));
+            if s.spd > 1.0 { continue; }
+        }
+        let mut order: Vec<usize> = (0..sv.guns.len()).collect();
+        order.sort_by_key(|&i| (models.0.get(sv.guns[i].model as usize).map_or(9, |m| kind_rank(m.kind)), i));
+        let mut major = false;
+        for gi in order {
+            let g = vehicles.0[&id].guns[gi];
+            if g.next > t || g.rounds() == 0 { continue; }
+            let Some(m) = models.0.get(g.model as usize) else { continue };
+            let is_major = matches!(m.kind, DKind::Gun | DKind::Atgm { .. });
+            if is_major && major { continue; }
+            for &(_, tid, r) in &cands {
+                if r > m.range { continue; }
+                let Some(tg) = units.get(&tid).copied() else { continue };
+                let tv = &vehicles.0[&tid];
+                if matches!(m.kind, DKind::Atgm { .. }) && tv.class == VClass::Light { continue; }
+                let Some(round) = choose_round(&g, m, tv) else { continue };
+                let rel = math::wrap_pi(bearing(tg, s) - tg.hdg);
+                if !worth(m, round, r, tv, rel) { continue; }
+                // Missiles are kept for what the main gun cannot do (reach or armour).
+                if matches!(m.kind, DKind::Atgm { .. }) && sv.guns.iter().any(|og| models.0.get(og.model as usize).is_some_and(|om| om.kind == DKind::Gun && r <= om.range
+                    && choose_round(og, om, tv).is_some_and(|or| worth(om, or, r, tv, rel)))) { continue; }
+                if let Ok(shot) = fire(&mut bf, &mut vehicles, &models, land.0.as_ref(), &memo, t, s, tg, gi, Some(round), MIN_P) {
+                    log.push(Event::DirectShot { t, shot: shot.id, shooter: id, target: tid, model: shot.model, round: shot.round, p_hit: shot.p_hit });
+                    major |= is_major;
+                    break;
+                }
+            }
+        }
     }
 }

@@ -1683,3 +1683,48 @@ fn launchers_fire_through_the_battery_radar_and_the_command_post_shares_targets(
     assert_eq!(a.fingerprint(), b.fingerprint());
     assert_eq!(b.batteries().len(), 2);
 }
+
+// ---- Ground engagement (lot P6.9) ----
+
+fn shots(e: &Engine) -> usize { e.engagements().iter().filter(|x| matches!(x, Event::DirectShot { .. })).count() }
+
+#[test]
+fn vehicles_engage_on_their_own_within_their_rules() {
+    // Weapons tight: the tank 2 km off is only classified by eye, not identified: no fire.
+    let mut e = duel(2.0, 0.5 * crate::math::PI, true, 3);
+    e.run_until(Tick(100 * 30));
+    assert!(e.picture(0).track_of(UnitId(2)).is_some());
+    assert_eq!(shots(&e), 0);
+    // Weapons free: it fires its gun (long rods at a tank), the coaxial gun stays silent
+    // against armour, and the target ends up destroyed; the target, weapons held, never fires.
+    let mut e = duel(2.0, 0.5 * crate::math::PI, true, 3);
+    e.submit(Command::SetRoe { unit: UnitId(1), level: RoeLevel::Free });
+    e.submit(Command::SetRoe { unit: UnitId(2), level: RoeLevel::Hold });
+    e.run_until(Tick(100 * 90));
+    let fired: Vec<(UnitId, Round)> = e.engagements().iter().filter_map(|x| if let Event::DirectShot { shooter, round, .. } = x { Some((*shooter, *round)) } else { None }).collect();
+    assert!(!fired.is_empty() && fired.iter().all(|&(s, r)| s == UnitId(1) && r == Round::Sabot), "{fired:?}");
+    assert!(!e.unit(UnitId(2)).unwrap().alive, "{:?}", results(&e));
+    let n = shots(&e);
+    e.run_until(Tick(100 * 120));
+    assert_eq!(shots(&e), n, "no fire at a wreck");
+}
+
+#[test]
+fn a_vehicle_without_stabiliser_halts_to_fire() {
+    let mut e = duel(1.5, 0.5 * crate::math::PI, true, 4);
+    let mut v = e.vehicle(UnitId(1)).unwrap().clone();
+    v.stabilised = false;
+    e.set_vehicle(UnitId(1), v).unwrap();
+    e.submit(Command::Goto { unit: UnitId(1), lat: 55.0 * DEG, lon: 20.5 * DEG, speed: 10.0 });
+    e.run_until(Tick(100 * 15));
+    assert!(e.unit(UnitId(1)).unwrap().spd > 5.0 && shots(&e) == 0);
+    e.submit(Command::SetRoe { unit: UnitId(1), level: RoeLevel::Free });
+    // It brakes first, then fires once stopped.
+    let mut first = None;
+    for _ in 0..100 * 30 {
+        e.step();
+        if shots(&e) > 0 { first = Some(e.unit(UnitId(1)).unwrap().spd); break; }
+    }
+    let v = first.expect("fired");
+    assert!(v <= 1.0, "fired at {v} m/s");
+}
