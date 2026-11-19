@@ -302,7 +302,15 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
     if !fits.is_empty() { e.fit_sensors(unit, fits)?; }
     // Its signature as a target, one type per platform.
     let key = format!("sig:{}", p.key);
-    let sig = match cache.get(&key) { Some(Some(i)) => *i, _ => { let i = e.add_signature(signature(p)); cache.insert(key, Some(i)); i } };
+    let sig = match cache.get(&key) {
+        Some(Some(i)) => *i,
+        _ => {
+            let s = match &p.ground { Some(k) => crate::ground::ground_signature(signature(p), &k.value), None => signature(p) };
+            let i = e.add_signature(s);
+            cache.insert(key, Some(i));
+            i
+        }
+    };
     e.set_signature(unit, sig)?;
     // Noise jammers (lot P5.6), switched off: the player or the engagement rules turn them on.
     let jam: Vec<storm_core::engine::sense::Jammer> = p.sensors.iter().filter_map(|k| base.sensors.iter().find(|s| &s.key == k))
@@ -310,7 +318,8 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
     e.fit_jammers(unit, jam)?;
     // Damage points (lot P5.8).
     if let Some(pr) = &p.protection { e.set_damage_points(unit, pr.value.damage_points)?; }
-    Ok(())
+    // Ground combat kit (lot P6.4): sights and combat vehicle.
+    crate::ground::fit_ground(e, base, cache, unit, p)
 }
 
 /// Engine jammer from DB3K ECM values: peak power in W, gain in dB, bandwidth in kHz (R-D8:

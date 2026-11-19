@@ -15,6 +15,7 @@
 pub mod clock;
 pub mod damage;
 mod fusion;
+pub mod combat;
 pub mod motion;
 pub mod save;
 pub mod sense;
@@ -154,6 +155,8 @@ pub enum Command {
     FormationGoto { formation: u32, lat: f64, lon: f64, speed: f64 },
     /// Stop every vehicle of a formation.
     FormationStop { formation: u32 },
+    /// Fire a salvo of the smoke dischargers of a vehicle (lot P6.4): a screen ahead of it for two minutes.
+    PopSmoke { unit: UnitId },
 }
 
 impl Command {
@@ -162,7 +165,7 @@ impl Command {
             Command::Goto { unit, .. } | Command::SetSpeed { unit, .. } | Command::SetHeading { unit, .. }
             | Command::SetAltitude { unit, .. } | Command::Stop { unit } | Command::Patrol { unit, .. }
             | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. }
-            | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } => unit,
+            | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } => unit,
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } => UnitId(u32::MAX),
         }
     }
@@ -279,7 +282,7 @@ fn schedule(rate: Rate) -> Schedule {
     s.set_executor(SingleThreadedExecutor::new());
     match rate {
         Rate::Hz10 => { s.add_systems((motion::move_fast, weapons::step, weapons::apply_effects).chain()); }
-        Rate::Hz1 => { s.add_systems((motion::move_slow, motion::drop_finished_drives, sense::detect, damage::evolve, sense::detect_munitions, weapons::auto_engage).chain()); }
+        Rate::Hz1 => { s.add_systems((motion::move_slow, motion::drop_finished_drives, combat::clear_smoke, sense::detect, damage::evolve, sense::detect_munitions, weapons::auto_engage).chain()); }
         Rate::Hz100 | Rate::Hz01 => {} // filled by P3 (environment), P4 (sensors), P5 (weapons), P8 (AI)
     }
     s
@@ -303,6 +306,9 @@ impl Engine {
         world.insert_resource(BrokenBridges::default());
         world.insert_resource(GroundMasses::default());
         world.insert_resource(Formations::default());
+        world.insert_resource(combat::Battlefield::default());
+        world.insert_resource(combat::Vehicles::default());
+        world.insert_resource(combat::DirectModels::default());
         world.insert_resource(sense::SensorModels::default());
         world.insert_resource(sense::Fits::default());
         world.insert_resource(sense::Pictures::default());
@@ -377,6 +383,34 @@ impl Engine {
         (f.0.len() - 1) as u32
     }
     pub fn formations(&self) -> &[FormationRec] { &self.world.resource::<Formations>().0 }
+    /// Register a direct-fire weapon type (lot P6.4); returns its index for `combat::Gun::model`.
+    pub fn add_direct_model(&mut self, m: combat::DirectModel) -> u32 {
+        let v = &mut self.world.resource_mut::<combat::DirectModels>().0;
+        v.push(m);
+        (v.len() - 1) as u32
+    }
+    pub fn direct_model(&self, i: u32) -> Option<&combat::DirectModel> { self.world.resource::<combat::DirectModels>().0.get(i as usize) }
+    /// Make a unit a combat vehicle: protection, fire control and direct-fire weapons (lot P6.4).
+    pub fn set_vehicle(&mut self, unit: UnitId, v: combat::Vehicle) -> Result<(), String> {
+        if !self.index.contains_key(&unit) { return Err(format!("unit {} does not exist", unit.0)); }
+        let n = self.world.resource::<combat::DirectModels>().0.len();
+        if let Some(g) = v.guns.iter().find(|g| g.model as usize >= n) { return Err(format!("unit {}: unknown direct-fire model {}", unit.0, g.model)); }
+        self.world.resource_mut::<combat::Vehicles>().0.insert(unit, v);
+        Ok(())
+    }
+    pub fn vehicle(&self, unit: UnitId) -> Option<&combat::Vehicle> { self.world.resource::<combat::Vehicles>().0.get(&unit) }
+    /// Smoke clouds and recent shots.
+    pub fn battlefield(&self) -> &combat::Battlefield { self.world.resource::<combat::Battlefield>() }
+    /// Fire a smoke salvo: the vehicle must be alive and have one left.
+    fn pop_smoke(&mut self, unit: UnitId, t: Tick) -> bool {
+        let Some(u) = self.index.get(&unit).and_then(|&e| self.world.get::<Unit>(e)).filter(|u| u.alive).cloned() else { return false };
+        let left = self.world.resource::<combat::Vehicles>().0.get(&unit).map_or(0, |v| v.smoke);
+        if left == 0 { return false; }
+        if let Some(v) = self.world.resource_mut::<combat::Vehicles>().0.get_mut(&unit) { v.smoke -= 1; }
+        let wind = self.weather().at(t, u.lat, u.lon).wind_at(2.0);
+        self.world.resource_mut::<combat::Battlefield>().lay_smoke(&u, t, wind);
+        true
+    }
 
     /// Combat mass (kg) of a ground model: bridges too weak for it are not used (lot P6.2).
     pub fn set_ground_mass(&mut self, model: u32, kg: f64) {
@@ -710,6 +744,13 @@ impl Engine {
                 self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
                 continue;
             }
+            if let Command::PopSmoke { unit } = c {
+                let ok = self.pop_smoke(unit, t);
+                let mut st = self.world.resource_mut::<Stats>();
+                if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
+                self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
+                continue;
+            }
             if let Command::BreakBridge { section } = c {
                 let ok = self.break_bridge(section);
                 let mut st = self.world.resource_mut::<Stats>();
@@ -792,6 +833,15 @@ impl Engine {
                 f.add(u64::from_le_bytes(w));
             }
         }
+        // Ground combat (lot P6.4 onwards), only when there are vehicles or smoke.
+        let (vs, bf) = (self.world.resource::<combat::Vehicles>(), self.world.resource::<combat::Battlefield>());
+        if !vs.0.is_empty() || !bf.smokes.is_empty() {
+            for b in bincode::serialize(vs).expect("vehicles serialise").chunks(8).chain(bincode::serialize(bf).expect("battlefield serialise").chunks(8)) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
         // The weather is a fixed input of the run (scenario): its serialised form enters the fingerprint.
         for b in bincode::serialize(self.weather()).expect("weather serialisation cannot fail") { f.add(b as u64); }
         f.value()
@@ -821,7 +871,7 @@ fn apply(u: &mut Unit, c: Command) {
         },
         Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
         Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } | Command::SetRoe { .. } | Command::SetSideRoe { .. }
-        | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } => {} // applied by `apply_orders`
+        | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } | Command::PopSmoke { .. } => {} // applied by `apply_orders`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

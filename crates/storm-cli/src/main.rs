@@ -563,6 +563,26 @@ fn main() {
                 println!("{}\t{}\t{}\t{:?}\t{} vehicles {:?}", f.key, f.nation, f.name, f.kind, v.len(), by);
             }
         }
+        Some("vehicles") if args.len() >= 4 => {
+            // Combat vehicle of each ground platform matching a name, as the scenario builds it (lot P6.4).
+            let base = load_base(&args[2]);
+            let needle = args[3].to_lowercase();
+            let mut e = storm_core::engine::Engine::new(0);
+            let mut cache = std::collections::BTreeMap::new();
+            for p in base.platforms.iter().filter(|p| p.name.to_lowercase().contains(&needle)) {
+                let Some(kit) = p.ground.as_ref().map(|g| &g.value) else { continue };
+                let v = scenario::ground::vehicle(&mut e, &base, &mut cache, p, kit);
+                println!("{} [{}] {:?} — KE {:?} mm, CE {:?} mm, ERA {:?} {:?} (in armour {:?}), APS {} ×{}, smoke {}, rangefinder {}, FC {:.2}, stab {}, thermal {}, {:.1}×{:.1}+{:.1} m",
+                    p.name, p.class, v.class, v.ke.map(|x| (x * 1e3) as i32), v.ce.map(|x| (x * 1e3) as i32), v.era, v.era_left, v.era_in_armour,
+                    if v.aps_hard { "hard" } else { "soft" }, v.aps_shots, v.smoke, v.rangefinder, v.fire_control, v.stabilised, v.thermal, v.width, v.hull_h, v.turret_h);
+                for g in &v.guns {
+                    let m = e.direct_model(g.model).expect("model");
+                    println!("    {} {:?} {:.1} km KE {:.0} mm @{:.1} km CE {:.0} mm{}{}{} — HE {} AP {} HEAT {} APFSDS {}", m.name, m.kind, m.range / 1e3,
+                        m.pen_ke * 1e3, m.ke_range / 1e3, m.pen_ce * 1e3, if m.tandem { " tandem" } else { "" }, if m.top_attack { " top" } else { "" },
+                        if m.anti_era { " anti-ERA" } else { "" }, g.he, g.ap, g.heat, g.sabot);
+                }
+            }
+        }
         Some("roads-build") if args.len() >= 8 => if let Err(e) = roads_build(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("roads") if args.len() >= 7 => if let Err(e) = roads_route(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("terrain") if args.len() >= 4 => if let Err(e) = terrain(&args) { eprintln!("{e}"); std::process::exit(1); },

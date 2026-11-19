@@ -411,12 +411,14 @@ fn bearing(a: &Unit, b: &Unit) -> f64 {
 /// - Air: the visibility at the middle of the path bounds the range (a thermal imager sees half
 ///   again as far in haze, not through rain or snow); a solid cloud layer between sensor and
 ///   target hides it.
-fn optical(m: &SensorModel, sg: &Signature, s: &Unit, tg: &Unit, r: f64, lux: f64, env: &Light) -> (f64, Class) {
+#[allow(clippy::too_many_arguments)]
+fn optical(m: &SensorModel, sg: &Signature, s: &Unit, tg: &Unit, r: f64, lux: f64, env: &Light, k_sig: f64) -> (f64, Class) {
     let ir = m.kind == SensorKind::Infrared;
     let rel = bearing(tg, s) - tg.hdg;
     let elev = math::atan2(s.alt - tg.alt, r.max(1.0));
     let (det, cls) = if ir { (aspect(&sg.ir, rel, elev), aspect(&sg.ir_class, rel, elev)) } else { (aspect(&sg.visual, rel, elev), aspect(&sg.visual_class, rel, elev)) };
     if det <= 0.0 { return (0.0, Class::Detected); }
+    let (det, cls) = (det * k_sig, cls * k_sig);
     let (zd, zc) = (math::sqrt(m.zoom.0.max(1.0)), math::sqrt(m.zoom.1.max(1.0)));
     let light: f64 = if ir { 1.0 } else { (0.3 + 0.175 * math::log10(lux.max(1e-6))).clamp(0.05, 1.0) };
     let (mlat, mlon) = (0.5 * (s.lat + tg.lat), tg.lon + 0.5 * math::wrap_pi(s.lon - tg.lon));
@@ -548,6 +550,46 @@ fn masked(land: &dyn crate::ground::Land, memo: &LosMemo, s: &Unit, ds: u8, t: &
     let v = masked_path(land, slat, slon, h1, tlat, tlon, h2, ds != LAND && dt != LAND, r);
     if let Ok(mut m) = shard.lock() {
         // Bounded: emptied when full (a memo, the answers do not change).
+        if m.len() > 500_000 / LOS_SHARDS { m.clear(); }
+        m.insert(key, v);
+    }
+    v
+}
+
+/// Height of a vehicle's sights and of the top of a target vehicle above the ground (m).
+pub const GROUND_EYE: f64 = 2.5;
+pub const GROUND_TARGET: f64 = 2.2;
+/// Step of the terrain profile between two ground units (m), and the stretch near each end left
+/// out (a vehicle at the edge of a wood sees out of it).
+const GROUND_STEP: f64 = 60.0;
+const GROUND_END: f64 = 40.0;
+
+/// Terrain and vegetation between two ground units (lot P6.4): bare earth plus the height of
+/// what stands on it, every 60 m, against the line from the observer's sights (`h_eye` above
+/// its ground) to a point `h_target` above the target's ground, with the 4/3-earth curvature.
+/// Ends snapped to 1.5″ (about 45 m) and 1 m in height so the answer can be memorised.
+pub fn ground_masked(land: &dyn crate::ground::Land, memo: &LosMemo, s: &Unit, t: &Unit, h_eye: f64, h_target: f64) -> bool {
+    const Q: f64 = math::DEG / 2400.0;
+    let q = |x: f64| (x / Q).round() as i32;
+    let (h1, h2) = (s.alt.max(0.0) + h_eye, t.alt.max(0.0) + h_target);
+    let key = (q(s.lat), q(s.lon), h1.round() as i32, q(t.lat), q(t.lon), h2.round() as i32, 0xF0u8, 0xF0u8);
+    let shard = &memo.0[shard_of(&key)];
+    if let Some(v) = shard.lock().ok().and_then(|m| m.get(&key).copied()) { return v; }
+    let (slat, slon, tlat, tlon) = (f64::from(key.0) * Q, f64::from(key.1) * Q, f64::from(key.3) * Q, f64::from(key.4) * Q);
+    let (h1, h2) = (f64::from(key.2), f64::from(key.5));
+    let r = R_EARTH * math::sqrt(math::sq(tlat - slat) + math::sq(math::wrap_pi(tlon - slon) * math::cos(0.5 * (slat + tlat))));
+    let n = ((r / GROUND_STEP).ceil() as usize).clamp(2, 200);
+    let re = R_EARTH * 4.0 / 3.0;
+    let mut v = false;
+    for k in 1..n {
+        let f = k as f64 / n as f64;
+        let d = f * r;
+        if d < GROUND_END || r - d < GROUND_END { continue; }
+        let (la, lo) = (slat + f * (tlat - slat), slon + f * math::wrap_pi(tlon - slon));
+        let line = h1 + f * (h2 - h1) - d * (r - d) / (2.0 * re);
+        if land.elevation(la, lo).max(0.0) + land.cover(la, lo).obstacle_height() > line { v = true; break; }
+    }
+    if let Ok(mut m) = shard.lock() {
         if m.len() > 500_000 / LOS_SHARDS { m.clear(); }
         m.insert(key, v);
     }
@@ -690,7 +732,7 @@ fn gauss2(seed: u64, t: Tick, key: u64, target: UnitId) -> (f64, f64) {
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModels>, fits: Res<Fits>, sigs: Res<Signatures>,
                      weather: Res<super::WeatherData>, epoch: Res<super::Epoch>, land: Res<super::LandData>, acoustics: Res<Acoustics>, los: Res<LosMemo>,
-                     jammers: Res<Jammers>, mut pics: ResMut<Pictures>) {
+                     jammers: Res<Jammers>, bf: Res<super::combat::Battlefield>, mut pics: ResMut<Pictures>) {
     let t = clock.tick;
     let second = t.0 / 100;
     // Units in id order, with their domain; a grid of the alive ones.
@@ -758,7 +800,9 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                             SensorKind::Esm => match esm(m, s, tg, r) { Some(x) => x, None => continue },
                             SensorKind::Visual | SensorKind::Infrared => {
                                 let Some(&sg) = sigs.of.get(&tg.id) else { continue };
-                                optical(m, &sigs.models[sg as usize], s, tg, r, light.unwrap_or(1.0), &env)
+                                // Ground targets (lot P6.4): moving, firing or hidden under cover.
+                                let k = if doms[j] == LAND { bf.sign_factor(t, tg, land.0.cover(tg.lat, tg.lon)) } else { 1.0 };
+                                optical(m, &sigs.models[sg as usize], s, tg, r, light.unwrap_or(1.0), &env, k)
                             }
                             SensorKind::SonarPassive | SensorKind::SonarActive if m.sonar.is_some() => {
                                 let Some(&sg) = sigs.of.get(&tg.id) else { continue };
@@ -773,7 +817,11 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                         if p <= 0.0 { continue; }
                         let draw = uniform(clock.seed, Stream::Detection, t.0, (u64::from(s.id.0) << 8) | slot as u64, u64::from(tg.id.0));
                         // Masking last: only for a draw that would detect (the cost is in the terrain).
-                        if draw < p && (sonar || !masked(land.0.as_ref(), &los, s, doms[i], tg, doms[j], r)) {
+                        // Between two ground units (lot P6.4): fine terrain profile and smoke.
+                        let hidden = |s: &Unit, tg: &Unit| if doms[i] == LAND && doms[j] == LAND {
+                            bf.smoke_blocks(t, (s.lat, s.lon), (tg.lat, tg.lon)) || ground_masked(land.0.as_ref(), &los, s, tg, GROUND_EYE, GROUND_TARGET)
+                        } else { masked(land.0.as_ref(), &los, s, doms[i], tg, doms[j], r) };
+                        if draw < p && (sonar || !hidden(s, tg)) {
                             let key = (u64::from(s.id.0) << 8) | slot as u64;
                             let meas = if matches!(m.kind, SensorKind::Esm | SensorKind::SonarPassive) {
                                 let sigma = m.accuracy_angle.max(1e-4);

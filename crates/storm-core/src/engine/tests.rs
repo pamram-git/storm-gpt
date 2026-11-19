@@ -1402,3 +1402,76 @@ fn formation_drives_in_column_and_spreads_in_line() {
     let d01 = motion::distance_bearing(goals[0].0, goals[0].1, goals[1].0, goals[1].1).0;
     assert!((d01 - 100.0).abs() < 1.0, "{d01}");
 }
+
+// ---- Ground combat (lot P6.4) ----
+
+use super::combat::{Vehicle, VClass, VDamage};
+
+fn test_vehicle(smoke: u32) -> Vehicle {
+    Vehicle { ke: [0.5; 7], ce: [0.6; 7], era: None, era_left: [0; 7], era_in_armour: [false; 7], aps_hard: false, aps_shots: 0, smoke,
+        rangefinder: 3, fire_control: 0.5, stabilised: true, thermal: true, width: 3.6, hull_h: 1.6, turret_h: 0.7,
+        class: VClass::Tank { carousel: false }, crew: 3, guns: vec![], damage: VDamage::default(), shots: 0 }
+}
+
+/// Two tanks on open flat ground, the target `km` north of the observer, seen by eye with a
+/// naked-eye detection range of 2.4 km (WinSPMBT size 4), no wind.
+fn ground_pair(km: f64, target_moves: bool) -> Engine {
+    use crate::weather::{Conditions, Timeline, Weather};
+    struct Flat;
+    impl crate::ground::Land for Flat {
+        fn elevation(&self, _lat: f64, _lon: f64) -> f64 { 0.0 }
+        fn cover(&self, _lat: f64, _lon: f64) -> crate::ground::Cover { crate::ground::Cover::Grass }
+    }
+    let mut e = Engine::new(21);
+    e.set_land(std::sync::Arc::new(Flat));
+    e.set_start(crate::astro::unix_time(2027, 6, 21, 11, 0, 0.0));
+    e.set_weather(Weather { default: Timeline(vec![(Tick(0), Conditions { wind_speed: 0.0, visibility: 20_000.0, ..Conditions::default() })]), zones: vec![] });
+    let tank = e.add_ground_model(crate::ground::test_tank());
+    let eye = e.add_sensor_model(test_sensor(SensorKind::Visual, AIR | SURFACE | LAND, 8_000.0, 1.0));
+    let k = |id: u32, side: u8, lat: f64| UnitSpec { id: UnitId(id), side, platform: 0, lat: lat * DEG, lon: 20.0 * DEG, alt: 0.0, hdg: 0.0,
+        max_speed: 15.0, motion: Motion::Ground(tank), spd: 0.0, fuel: 1000.0, home: None };
+    e.spawn(k(1, 0, 55.0)).unwrap();
+    e.spawn(k(2, 1, 55.0 + km / 111.2)).unwrap();
+    e.fit_sensors(UnitId(1), vec![Fit { model: eye, on: true }]).unwrap();
+    let sig = e.add_signature(Signature { visual: [2400.0; 4], visual_class: [720.0; 4], ..Default::default() });
+    for id in 1..=2 { e.set_signature(UnitId(id), sig).unwrap(); }
+    e.set_vehicle(UnitId(1), test_vehicle(2)).unwrap();
+    e.set_vehicle(UnitId(2), test_vehicle(0)).unwrap();
+    if target_moves { e.submit(Command::Goto { unit: UnitId(2), lat: 55.0 * DEG, lon: 20.2 * DEG, speed: 10.0 }); }
+    e
+}
+
+#[test]
+fn a_moving_vehicle_is_seen_farther_than_a_still_one() {
+    let mut still = ground_pair(3.0, false);
+    still.run_until(Tick(100 * 60));
+    assert!(still.picture(0).track_of(UnitId(2)).is_none());
+    let mut moving = ground_pair(3.0, true);
+    moving.run_until(Tick(100 * 60));
+    assert!(moving.picture(0).track_of(UnitId(2)).is_some());
+}
+
+#[test]
+fn smoke_hides_for_two_minutes_and_survives_save_resume() {
+    // Without smoke: seen at 1.5 km.
+    let mut clear = ground_pair(1.5, false);
+    clear.run_until(Tick(100 * 20));
+    assert!(clear.picture(0).track_of(UnitId(2)).is_some());
+    // The observer pops smoke at once: hidden while the cloud lasts, seen again after.
+    let mut e = ground_pair(1.5, false);
+    e.submit(Command::PopSmoke { unit: UnitId(1) });
+    e.submit(Command::PopSmoke { unit: UnitId(2) }); // no salvo: rejected
+    e.run_until(Tick(100 * 30));
+    assert_eq!(e.vehicle(UnitId(1)).unwrap().smoke, 1);
+    assert_eq!(e.battlefield().smokes.len(), 1);
+    assert_eq!(e.stats().orders_rejected, 1);
+    let snap = Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap();
+    let mut r = Engine::from_snapshot(&snap).unwrap();
+    r.set_land(e.land());
+    e.run_until(Tick(100 * 100));
+    assert!(e.picture(0).track_of(UnitId(2)).is_none(), "seen through the smoke");
+    e.run_until(Tick(100 * 150));
+    assert!(e.picture(0).track_of(UnitId(2)).is_some() && e.battlefield().smokes.is_empty());
+    r.run_until(Tick(100 * 150));
+    assert_eq!(r.fingerprint(), e.fingerprint());
+}
