@@ -137,6 +137,9 @@ pub enum Command {
     HoldOnGround { unit: UnitId, until: Tick },
     /// Emission state (lot P4.8): which emitters may radiate.
     SetEmcon { unit: UnitId, level: sense::Emcon },
+    /// Rules of engagement of a unit, or of a whole side (lot P5.9).
+    SetRoe { unit: UnitId, level: weapons::RoeLevel },
+    SetSideRoe { side: u8, level: weapons::RoeLevel },
     /// Switch the unit's noise jammers on or off (lot P5.6).
     SetJamming { unit: UnitId, on: bool },
     /// Fire a salvo from a launcher of the unit at an aim (lot P5.2).
@@ -149,7 +152,8 @@ impl Command {
             Command::Goto { unit, .. } | Command::SetSpeed { unit, .. } | Command::SetHeading { unit, .. }
             | Command::SetAltitude { unit, .. } | Command::Stop { unit } | Command::Patrol { unit, .. }
             | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. }
-            | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } => unit,
+            | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } => unit,
+            Command::SetSideRoe { .. } => UnitId(u32::MAX),
         }
     }
 }
@@ -237,7 +241,7 @@ fn schedule(rate: Rate) -> Schedule {
     s.set_executor(SingleThreadedExecutor::new());
     match rate {
         Rate::Hz10 => { s.add_systems((motion::move_fast, weapons::step, weapons::apply_effects).chain()); }
-        Rate::Hz1 => { s.add_systems((motion::move_slow, sense::detect, damage::evolve).chain()); }
+        Rate::Hz1 => { s.add_systems((motion::move_slow, sense::detect, damage::evolve, sense::detect_munitions, weapons::auto_engage).chain()); }
         Rate::Hz100 | Rate::Hz01 => {} // filled by P3 (environment), P4 (sensors), P5 (weapons), P8 (AI)
     }
     s
@@ -270,6 +274,8 @@ impl Engine {
         world.insert_resource(weapons::Harms::default());
         world.insert_resource(sense::Jammers::default());
         world.insert_resource(damage::Hulls::default());
+        world.insert_resource(weapons::Roe::default());
+        world.insert_resource(sense::Threats::default());
         Engine { world, schedules: Rate::ALL.iter().map(|&r| (r, schedule(r))).collect(), index: BTreeMap::new() }
     }
 
@@ -391,6 +397,8 @@ impl Engine {
         if dp > 0.0 { self.world.resource_mut::<damage::Hulls>().0.insert(unit, damage::Hull::new(dp)); }
         Ok(())
     }
+    /// Rules of engagement in force for a unit (lot P5.9).
+    pub fn roe(&self, unit: UnitId) -> Option<weapons::RoeLevel> { self.unit(unit).map(|u| self.world.resource::<weapons::Roe>().of(&u)) }
     /// Damage state of a unit (lot P5.8).
     pub fn hull(&self, unit: UnitId) -> Option<&damage::Hull> { self.world.resource::<damage::Hulls>().0.get(&unit) }
     /// Fit noise jammers to a unit (lot P5.6), switched off unless `on`.
@@ -484,6 +492,17 @@ impl Engine {
                 self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
                 continue;
             }
+            if let Command::SetRoe { .. } | Command::SetSideRoe { .. } = c {
+                let ok = match c {
+                    Command::SetRoe { unit, level } => self.unit(unit).is_some_and(|u| u.alive) && { self.world.resource_mut::<weapons::Roe>().units.insert(unit, level); true },
+                    Command::SetSideRoe { side, level } => { self.world.resource_mut::<weapons::Roe>().sides.insert(side, level); true }
+                    _ => false,
+                };
+                let mut st = self.world.resource_mut::<Stats>();
+                if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
+                self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
+                continue;
+            }
             if let Command::SetJamming { unit, on } = c {
                 let ok = self.unit(unit).is_some_and(|u| u.alive) && self.world.resource::<sense::Jammers>().0.contains_key(&unit);
                 if ok { for j in self.world.resource_mut::<sense::Jammers>().0.get_mut(&unit).expect("checked").iter_mut() { j.on = on; } }
@@ -569,7 +588,9 @@ impl Engine {
             for b in bincode::serialize(&ars.0).expect("arsenals serialise").chunks(8).chain(bincode::serialize(mun).expect("munitions serialise").chunks(8))
                 .chain(bincode::serialize(&harms.0).expect("harms serialise").chunks(8))
                 .chain(bincode::serialize(&self.world.resource::<sense::Jammers>().0).expect("jammers serialise").chunks(8))
-                .chain(bincode::serialize(&self.world.resource::<damage::Hulls>().0.iter().filter(|(_, h)| h.dp_lost > 0.0).collect::<Vec<_>>()).expect("hulls serialise").chunks(8)) {
+                .chain(bincode::serialize(&self.world.resource::<damage::Hulls>().0.iter().filter(|(_, h)| h.dp_lost > 0.0).collect::<Vec<_>>()).expect("hulls serialise").chunks(8))
+                .chain(bincode::serialize(self.world.resource::<weapons::Roe>()).expect("roe serialise").chunks(8))
+                .chain(bincode::serialize(self.world.resource::<sense::Threats>()).expect("threats serialise").chunks(8)) {
                 let mut w = [0u8; 8];
                 w[..b.len()].copy_from_slice(b);
                 f.add(u64::from_le_bytes(w));
@@ -603,7 +624,7 @@ fn apply(u: &mut Unit, c: Command) {
             if !matches!(u.task, Task::Grounded { .. }) { u.task = Task::Patrol { route, leg: 0, speed }; u.cmd_alt = alt; u.cmd_spd = speed; }
         },
         Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
-        Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } => {} // applied by `apply_orders`
+        Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } | Command::SetRoe { .. } | Command::SetSideRoe { .. } => {} // applied by `apply_orders`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

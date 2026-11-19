@@ -78,6 +78,30 @@ pub struct WeaponModel {
     pub wire: bool,
     /// Damage points of the warhead (DB3K scale, as the platforms'), lot P5.8.
     pub damage: f64,
+    /// Radar cross-section of the munition seen from ahead (m²), for the defences (lot P5.9).
+    pub rcs: f64,
+}
+
+/// Rules of engagement (lot P5.9, decision 6): weapons free (automatic engagement of hostile
+/// contacts), tight (only contacts identified hostile, on order), hold (no fire). Self-defence
+/// against munitions inbound is always allowed.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum RoeLevel { Free, #[default] Tight, Hold }
+
+impl RoeLevel {
+    pub fn label(self) -> &'static str { match self { RoeLevel::Free => "armes libres", RoeLevel::Tight => "armes restreintes", RoeLevel::Hold => "armes tenues" } }
+    pub fn parse(s: &str) -> Option<RoeLevel> {
+        match s.to_lowercase().as_str() { "free" | "libres" | "armes libres" => Some(RoeLevel::Free), "tight" | "restreintes" | "armes restreintes" => Some(RoeLevel::Tight),
+            "hold" | "tenues" | "armes tenues" => Some(RoeLevel::Hold), _ => None }
+    }
+}
+
+/// Rules of engagement by side, overridden by unit.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Roe { pub sides: BTreeMap<u8, RoeLevel>, pub units: BTreeMap<UnitId, RoeLevel> }
+
+impl Roe {
+    pub fn of(&self, u: &Unit) -> RoeLevel { self.units.get(&u.id).or_else(|| self.sides.get(&u.side)).copied().unwrap_or_default() }
 }
 
 /// Torpedo speeds (m/s) and runs (m) at cruise and full speed.
@@ -347,6 +371,8 @@ pub enum Aim {
     Unit(UnitId),
     /// A fixed point (lat, lon in radians, altitude m).
     Point { lat: f64, lon: f64, alt: f64 },
+    /// A munition in flight, seen by the side's radars (defence, lot P5.9).
+    Munition(u32),
 }
 
 /// A munition in flight.
@@ -390,7 +416,7 @@ pub struct Munition {
 
 /// Why a munition ended without reaching a unit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Loss { Missed, OutOfRange, Spent, Crashed, Decoyed }
+pub enum Loss { Missed, OutOfRange, Spent, Crashed, Decoyed, Intercepted }
 
 /// Engagement log entry.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -411,6 +437,10 @@ pub enum Event {
     /// destroyed by its damage (lot P5.8).
     SystemHit { t: Tick, unit: UnitId, system: super::damage::SysKind, destroyed: bool },
     Sunk { t: Tick, unit: UnitId },
+    /// An interceptor (missile or gun burst) reaches a munition: destroyed or missed (lot P5.9).
+    Intercept { t: Tick, munition: u32, target: u32, miss: f64, kill: bool },
+    /// A fire order refused by the rules of engagement.
+    Refused { t: Tick, unit: UnitId, aim: Aim },
 }
 
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -433,8 +463,14 @@ impl EngageLog {
 }
 
 /// Position, altitude and domain bits of an aim as the shooter's side sees it at `t`.
-fn aim_point(aim: Aim, side: u8, units: &BTreeMap<UnitId, &Unit>, pics: &Pictures, t: Tick) -> Option<(f64, f64, f64, u8)> {
+/// Position of the munitions in flight (lat, lon, alt, heading, speed, flight path angle).
+pub(crate) type MunPos = BTreeMap<u32, (f64, f64, f64, f64, f64, f64)>;
+
+fn mun_positions(mun: &Munitions) -> MunPos { mun.live.values().map(|m| (m.id, (m.lat, m.lon, m.alt, m.hdg, m.spd, m.gamma))).collect() }
+
+fn aim_point(aim: Aim, side: u8, units: &BTreeMap<UnitId, &Unit>, pics: &Pictures, t: Tick, mpos: &MunPos, threats: &sense::Threats) -> Option<(f64, f64, f64, u8)> {
     match aim {
+        Aim::Munition(id) => if threats.seen(side, id, t) { mpos.get(&id).map(|p| (p.0, p.1, p.2, AIR)) } else { None },
         Aim::Unit(id) => units.get(&id).filter(|u| u.alive).map(|u| (u.lat, u.lon, u.alt, sense::domain_of(u))),
         Aim::Point { lat, lon, alt } => Some((lat, lon, alt, if alt < 0.0 { SUBSURFACE } else if alt > 50.0 { AIR } else { SURFACE | LAND })),
         Aim::Contact(c) => {
@@ -467,7 +503,18 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
     let Some(l) = arsenal.launchers.get(launcher as usize).copied() else { return false };
     if arsenal.rounds(l.weapon) == 0 { return false; }
     let Some(m) = world.resource::<WeaponModels>().0.get(l.weapon as usize) else { return false };
-    let Some((la, lo, _, dom)) = aim_point(aim, shooter.side, &map, world.resource::<Pictures>(), t) else { return false };
+    // Rules of engagement: none under hold, identified hostile contacts only under tight;
+    // self-defence against munitions always (lot P5.9).
+    let level = world.resource::<Roe>().of(shooter);
+    let allowed = match (aim, level) {
+        (Aim::Munition(_), _) => true,
+        (Aim::Contact(_), RoeLevel::Hold) => false,
+        (Aim::Contact(c), RoeLevel::Tight) => world.resource::<Pictures>().0.get(&shooter.side).and_then(|p| p.tracks.get(&c)).is_some_and(|tr| tr.class == sense::Class::Identified),
+        _ => true,
+    };
+    if !allowed { world.resource_mut::<EngageLog>().push(Event::Refused { t, unit, aim }); return false; }
+    let mpos = mun_positions(world.resource::<Munitions>());
+    let Some((la, lo, _, dom)) = aim_point(aim, shooter.side, &map, world.resource::<Pictures>(), t, &mpos, world.resource::<sense::Threats>()) else { return false };
     let Some(d) = domain_index(dom) else { return false };
     let (dist, brg) = super::motion::distance_bearing(shooter.lat, shooter.lon, la, lo);
     if m.range_max[d] <= 0.0 || dist > m.range_max[d] || dist < m.range_min[d] || !in_arcs(l.arcs, shooter, brg) { return false; }
@@ -481,13 +528,14 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>,
                    sigs: Res<sense::Signatures>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>, air: Res<super::AirModels>,
-                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
+                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, threats: Res<sense::Threats>, mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
     let t = clock.tick;
     // Nothing to do (the usual case outside combat): no round in flight, no salvo, nothing to reload.
     let busy = !mun.live.is_empty() || !mun.decoys.is_empty() || arsenals.0.values().any(|a| a.launchers.iter().any(|l| l.salvo.is_some() || l.loading.is_some()
         || (l.ready < l.capacity && (l.reserve > 0 || a.stores.iter().any(|s| s.weapon == l.weapon && s.count > 0)))));
     if !busy { return; }
     let units: BTreeMap<UnitId, &Unit> = q.iter().map(|u| (u.id, u)).collect();
+    let mpos = mun_positions(&mun);
     // Channels held by munitions in flight, per shooter.
     let mut held: BTreeMap<UnitId, u32> = BTreeMap::new();
     for m in mun.live.values().filter(|m| m.channel) { *held.entry(m.shooter).or_default() += 1; }
@@ -522,7 +570,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             if l.ready == 0 || t < l.next { continue; }
             let Some(m) = models.0.get(w as usize) else { a.launchers[li].salvo = None; continue };
             if m.needs_channel && held.get(&id).copied().unwrap_or(0) >= a.channels { continue; }
-            let Some((la, lo, al, dom)) = aim_point(sv.aim, u.side, &units, &pics, t) else { a.launchers[li].salvo = None; continue };
+            let Some((la, lo, al, dom)) = aim_point(sv.aim, u.side, &units, &pics, t, &mpos, &threats) else { a.launchers[li].salvo = None; continue };
             let Some(d) = domain_index(dom) else { a.launchers[li].salvo = None; continue };
             let (_, brg) = super::motion::distance_bearing(u.lat, u.lon, la, lo);
             let mid = mun.next_id;
@@ -580,11 +628,11 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         let Some(wm) = models.0.get(m.weapon as usize) else { ended.push((mid, Err(Loss::Missed))); continue };
         // A torpedo runs to the point it was fired at, unless its wire still links it to its shooter.
         let updated = wm.kind != WeaponKind::Torpedo || (wm.wire && units.get(&m.shooter).is_some_and(|s| s.alive));
-        if updated && let Some((la, lo, al, _)) = aim_point(m.aim, m.side, &units, &pics, t) { m.aim_point = (la, lo, al); }
+        if updated && let Some((la, lo, al, _)) = aim_point(m.aim, m.side, &units, &pics, t, &mpos, &threats) { m.aim_point = (la, lo, al); }
         let (mut la, mut lo, mut al) = m.aim_point;
         // Homing (lot P5.4): a locked seeker steers onto the unit it sees; otherwise it searches
         // around the aim point once within reach.
-        if let (Some(sk), true) = (wm.seeker, wm.kin.is_some() || wm.kind == WeaponKind::Torpedo) {
+        if let (Some(sk), true) = (wm.seeker, (wm.kin.is_some() || wm.kind == WeaponKind::Torpedo) && !matches!(m.aim, Aim::Munition(_))) {
             if let Some(did) = m.decoy {
                 // Drawn onto a decoy: follows it while it stays in view.
                 match mun_decoys.get(&did).filter(|d| { let (off, _) = SeekerEnv::geometry_to(m, d.lat, d.lon, d.alt); off <= 1.5 * sk.half_fov }) {
@@ -626,7 +674,10 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                 Some(did) => mun_decoys.get(&did).filter(|d| d.kind == DecoyKind::Towed).map(|d| d.owner),
                 None => m.lock.or(match m.aim { Aim::Unit(id) => Some(id), _ => None }),
             };
-            let vel = homing_on.and_then(|id| units.get(&id)).map(|u| (u.spd * math::sin(u.hdg), u.spd * math::cos(u.hdg), u.vs)).unwrap_or((0.0, 0.0, 0.0));
+            let vel = match m.aim {
+                Aim::Munition(tid) => mpos.get(&tid).map(|p| (p.4 * math::cos(p.5) * math::sin(p.3), p.4 * math::cos(p.5) * math::cos(p.3), p.4 * math::sin(p.5))).unwrap_or((0.0, 0.0, 0.0)),
+                _ => homing_on.and_then(|id| units.get(&id)).map(|u| (u.spd * math::sin(u.hdg), u.spd * math::cos(u.hdg), u.vs)).unwrap_or((0.0, 0.0, 0.0)),
+            };
             match fly_missile(m, p, &wm.profile, (la, lo, al), vel, dist, brg) {
                 Flight::Flying => {}
                 Flight::Arrived(miss) => { m.miss = Some(miss); ended.push((mid, Ok(()))) }
@@ -649,7 +700,8 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             (m.lat, m.lon) = (la, lo);
             m.alt = if wm.kind == WeaponKind::Torpedo { al.min(-5.0) } else { al };
             // Miss: distance to the unit homed on (or aimed at) where the round ends.
-            if m.decoy.is_some() { m.miss = Some(0.0); } else if let Some(u) = m.lock.or(match m.aim { Aim::Unit(id) => Some(id), _ => None }).and_then(|id| units.get(&id)) {
+            if let Aim::Munition(tid) = m.aim { m.miss = mpos.get(&tid).map(|p| { let (dh, _) = super::motion::distance_bearing(m.lat, m.lon, p.0, p.1); math::sqrt(dh * dh + (p.2 - m.alt) * (p.2 - m.alt)) }); }
+            else if m.decoy.is_some() { m.miss = Some(0.0); } else if let Some(u) = m.lock.or(match m.aim { Aim::Unit(id) => Some(id), _ => None }).and_then(|id| units.get(&id)) {
                 let (dh, _) = super::motion::distance_bearing(m.lat, m.lon, u.lat, u.lon);
                 let dz = u.alt - m.alt;
                 m.miss = Some(math::sqrt(dh * dh + dz * dz));
@@ -666,9 +718,36 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         if m.range_left <= 0.0 { ended.push((mid, Err(Loss::OutOfRange))); }
     }
     for e in seeker_events { log.push(e); }
+    let mut intercepted: Vec<u32> = Vec::new();
     for (mid, arrived) in ended {
         let Some(m) = mun.live.remove(&mid) else { continue };
         if let Err(why) = arrived { log.push(Event::Lost { t, munition: mid, why }); continue; }
+        // Interception of a munition (lot P5.9): missile endgame against a small weaving target,
+        // or gun burst on a missile-sized area.
+        if let Aim::Munition(tid) = m.aim {
+            let (Some(cpa), Some(wm), true) = (m.miss, models.0.get(m.weapon as usize), mun.live.contains_key(&tid)) else { log.push(Event::Lost { t, munition: mid, why: Loss::Missed }); continue };
+            let draw = |k: u64| crate::rng::uniform(clock.seed, crate::rng::Stream::Kill, mid as u64, 0xFFFF_0000 | tid as u64, k);
+            let (miss, kill) = match (&wm.kin, wm.kind) {
+                (Some(p), _) => {
+                    let (_, rho) = missile::atmosphere(m.alt);
+                    let n_m = p.n_available(0.5 * rho * m.spd * m.spd, p.mass(m.t_flight));
+                    let (miss, o) = endgame(cpa, wm.seeker.map(|s| s.kind), 1.0, MUNITION_WEAVE, n_m, wm.lethal_radius, true, 0.0, draw(0), draw(1));
+                    (miss, o == Outcome::Killed)
+                }
+                (None, WeaponKind::Gun) => {
+                    let sp = units.get(&m.shooter).map(|s| (s.lat, s.lon)).unwrap_or((m.lat, m.lon));
+                    let (sd, _) = super::motion::distance_bearing(sp.0, sp.1, m.lat, m.lon);
+                    let tof = t.0.saturating_sub(m.launched.0) as f64 * crate::time::TICK_S;
+                    let (_, o) = gun_burst(sd, tof, wm.rounds.max(1), MUNITION_WEAVE, MUNITION_AREA, MUNITION_ROUND_KILL, true, &|k| draw(10 + k));
+                    (cpa, o == Outcome::Killed)
+                }
+                // No physical model: the DB3K kill probability against air targets, inside 50 m.
+                _ => (cpa, cpa <= 50.0 && draw(1) < wm.pok[0]),
+            };
+            log.push(Event::Intercept { t, munition: mid, target: tid, miss, kill });
+            if kill { intercepted.push(tid); }
+            continue;
+        }
         // The unit homed on, at the closest approach; else the nearest unit of another side in the
         // aimed domain within the arrival radius of the arrival point.
         let homed = m.lock.or(match m.aim { Aim::Unit(id) => Some(id), _ => None }).filter(|id| units.get(id).is_some_and(|u| u.alive));
@@ -752,7 +831,16 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                 kind: wm.kind });
         }
     }
+    for tid in intercepted {
+        if mun.live.remove(&tid).is_some() { log.push(Event::Lost { t, munition: tid, why: Loss::Intercepted }); }
+    }
 }
+
+/// Load factor a munition pulls against interceptors (g), presented area to a gun (m²), and
+/// the equivalent explosive per round making one hit kill a missile one time in three.
+const MUNITION_WEAVE: f64 = 3.0;
+const MUNITION_AREA: f64 = 0.5;
+const MUNITION_ROUND_KILL: f64 = 0.02;
 
 /// Outcome of one missile step.
 enum Flight { Flying, Arrived(f64), Ended(Loss) }
@@ -1030,4 +1118,92 @@ fn dispense(t: Tick, units: &BTreeMap<UnitId, &Unit>, models: &WeaponModels, ars
         mun.decoys.insert(did, Decoy { id: did, kind: k, owner: id, side: u.side, lat: u.lat, lon: u.lon, alt: u.alt, born: t, bloom, life, strength });
         log.push(Event::Decoy { t, unit: id, decoy: did, kind: k });
     }
+}
+
+/// Automatic engagement, once a second (lot P5.9, decisions 6 and 7):
+/// - self-defence and area defence, whatever the rules: each munition of another side seen by
+///   the side's radars is engaged by the unit's longest-reaching weapon that covers it (two
+///   interceptors at most in the air or in salvo per munition and side); as the threat closes,
+///   the shorter layers take over: long-range missiles, then short-range ones, then guns;
+/// - weapons free: each confirmed contact of another side within an envelope is engaged
+///   (two rounds against aircraft, one otherwise), unless the side already has as many in the
+///   air or in salvo against it.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
+                          roe: Res<Roe>, mun: Res<Munitions>, mut arsenals: ResMut<Arsenals>) {
+    if arsenals.0.is_empty() { return; }
+    let t = clock.tick;
+    let units: BTreeMap<UnitId, &Unit> = q.iter().map(|u| (u.id, u)).collect();
+    // Rounds already committed by each side against each aim.
+    let mut committed: BTreeMap<(u8, Aim2), u32> = BTreeMap::new();
+    for m in mun.live.values() { if let Some(k) = Aim2::of(m.aim) { *committed.entry((m.side, k)).or_default() += 1; } }
+    for (id, a) in arsenals.0.iter() {
+        let Some(u) = units.get(id) else { continue };
+        for l in a.launchers.iter() { if let (Some(sv), Some(k)) = (l.salvo, l.salvo.and_then(|s| Aim2::of(s.aim))) { *committed.entry((u.side, k)).or_default() += sv.left; } }
+    }
+    let mut held: BTreeMap<UnitId, u32> = BTreeMap::new();
+    for m in mun.live.values().filter(|m| m.channel) { *held.entry(m.shooter).or_default() += 1; }
+    let ids: Vec<UnitId> = arsenals.0.keys().copied().collect();
+    for id in ids {
+        let Some(u) = units.get(&id).copied() else { continue };
+        if !u.alive { continue; }
+        let level = roe.of(u);
+        let a = arsenals.0.get_mut(&id).expect("key just read");
+        // Choose a free launcher covering a point at `dist` (3D) on bearing `brg` in domain `d`.
+        let pick = |a: &Arsenal, held: u32, d: usize, dist: f64, brg: f64, defence: bool| -> Option<usize> {
+            let mut best: Option<(f64, usize)> = None;
+            for (li, l) in a.launchers.iter().enumerate() {
+                if l.salvo.is_some() || l.ready == 0 { continue; }
+                let Some(m) = models.0.get(l.weapon as usize) else { continue };
+                if m.decoy.is_some() || !matches!(m.kind, WeaponKind::Missile | WeaponKind::Gun | WeaponKind::Torpedo | WeaponKind::Rocket) { continue; }
+                if defence && !matches!(m.kind, WeaponKind::Missile | WeaponKind::Gun) { continue; }
+                if m.range_max[d] <= 0.0 || dist > m.range_max[d] || dist < m.range_min[d] || !in_arcs(l.arcs, u, brg) { continue; }
+                if m.needs_channel && held >= a.channels { continue; }
+                if best.is_none_or(|(r, _)| m.range_max[d] > r) { best = Some((m.range_max[d], li)); }
+            }
+            best.map(|(_, li)| li)
+        };
+        // Defence against munitions, nearest first.
+        if let Some(seen) = threats.0.get(&u.side) {
+            let mut list: Vec<(f64, u32, f64)> = seen.keys().filter(|&&mid| threats.seen(u.side, mid, t)).filter_map(|&mid| {
+                let m = mun.live.get(&mid)?;
+                (m.side != u.side).then(|| {
+                    let (dh, brg) = super::motion::distance_bearing(u.lat, u.lon, m.lat, m.lon);
+                    (math::sqrt(dh * dh + (m.alt - u.alt) * (m.alt - u.alt)), mid, brg)
+                })
+            }).collect();
+            list.sort_by(|x, y| x.0.total_cmp(&y.0).then(x.1.cmp(&y.1)));
+            for (dist, mid, brg) in list {
+                let key = (u.side, Aim2::Munition(mid));
+                if committed.get(&key).copied().unwrap_or(0) >= 2 { continue; }
+                let h = held.get(&id).copied().unwrap_or(0);
+                let Some(li) = pick(a, h, 0, dist, brg, true) else { continue };
+                a.launchers[li].salvo = Some(Salvo { aim: Aim::Munition(mid), left: 1 });
+                *committed.entry(key).or_default() += 1;
+                if models.0.get(a.launchers[li].weapon as usize).is_some_and(|m| m.needs_channel) { *held.entry(id).or_default() += 1; }
+            }
+        }
+        if level != RoeLevel::Free { continue; }
+        let Some(pic) = pics.0.get(&u.side) else { continue };
+        for tr in pic.confirmed().filter(|tr| tr.solved) {
+            let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
+            let Some(d) = domain_index(dom) else { continue };
+            let want = if d == 0 { 2 } else { 1 };
+            let key = (u.side, Aim2::Contact(tr.contact));
+            let done = committed.get(&key).copied().unwrap_or(0);
+            if done >= want { continue; }
+            let (dh, brg) = super::motion::distance_bearing(u.lat, u.lon, tr.lat, tr.lon);
+            let h = held.get(&id).copied().unwrap_or(0);
+            let Some(li) = pick(a, h, d, dh, brg, false) else { continue };
+            a.launchers[li].salvo = Some(Salvo { aim: Aim::Contact(tr.contact), left: want - done });
+            *committed.entry(key).or_default() += want - done;
+        }
+    }
+}
+
+/// Aims that rounds can be committed against.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Aim2 { Contact(u32), Munition(u32) }
+impl Aim2 {
+    fn of(a: Aim) -> Option<Aim2> { match a { Aim::Contact(c) => Some(Aim2::Contact(c)), Aim::Munition(m) => Some(Aim2::Munition(m)), _ => None } }
 }

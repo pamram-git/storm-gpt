@@ -605,7 +605,7 @@ use super::weapons::{Aim, Arsenal, Event, Launcher, Loss, Store, WeaponKind, Wea
 fn sam(range: f64, needs_channel: bool) -> WeaponModel {
     WeaponModel { name: "test SAM".into(), kind: WeaponKind::Missile, range_min: [1000.0, 1000.0, 0.0, 0.0],
         range_max: [range, range, 0.0, 0.0], speed: 600.0, explosive: 20.0, pok: [0.8, 0.8, 0.0, 0.0], needs_channel,
-        kin: None, profile: crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 }, stage: None, seeker: None, lethal_radius: 10.0, decoy: None, cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 10.0 }
+        kin: None, profile: crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 }, stage: None, seeker: None, lethal_radius: 10.0, decoy: None, cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 10.0, rcs: 0.1 }
 }
 
 fn launcher(weapon: u32, ready: u32, reserve: u32, cycle_s: u64, reload_s: u64) -> Launcher {
@@ -710,6 +710,8 @@ fn a_round_fired_at_a_contact_flies_to_where_the_side_believes_the_target_is() {
     e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 2, 0, 2, 5)], stores: vec![], channels: 0 }).unwrap();
     e.run_until(Tick(100 * 20));
     let c = e.picture(0).confirmed().find(|t| t.src == UnitId(2)).expect("target tracked").contact;
+    // A radar contact is not identified: firing on it needs weapons free (lot P5.9).
+    e.submit(Command::SetRoe { unit: UnitId(1), level: super::weapons::RoeLevel::Free });
     // A contact number the side does not hold is refused.
     e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Contact(c + 50), salvo: 1 });
     e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Contact(c), salvo: 1 });
@@ -771,7 +773,7 @@ fn calibrated(name: &str, spec: &Spec, domain: usize, profile: msl::Profile) -> 
     let mut range_max = [0.0; 4];
     range_max[domain] = spec.target_range * 1.5;
     (WeaponModel { name: name.into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max, speed: 0.0, explosive: 20.0,
-        pok: [0.9; 4], needs_channel: false, kin: Some(c.params), profile, stage: None, seeker: None, lethal_radius: 10.0, decoy: None, cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 10.0 }, c.achieved)
+        pok: [0.9; 4], needs_channel: false, kin: Some(c.params), profile, stage: None, seeker: None, lethal_radius: 10.0, decoy: None, cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 10.0, rcs: 0.1 }, c.achieved)
 }
 
 /// Fire one round at a unit placed `range` m north and say whether it arrives.
@@ -959,7 +961,7 @@ fn a_kill_removes_the_aircraft_and_is_logged() {
 fn a_weapon_without_a_physical_model_falls_back_on_its_kill_probability() {
     let mut e = Engine::new(42);
     let w = WeaponModel { name: "gun".into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max: [0.0, 20_000.0, 0.0, 0.0], speed: 600.0, explosive: 5.0,
-        pok: [0.0, 1.0, 0.0, 0.0], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 5.0, decoy: None, cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 10.0 };
+        pok: [0.0, 1.0, 0.0, 0.0], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 5.0, decoy: None, cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 10.0, rcs: 0.1 };
     let wi = e.add_weapon_model(w);
     e.spawn(mover(1, 0, 55.0, 18.0, 0.0, 0.0, 0.0)).unwrap();
     e.spawn(mover(2, 1, 55.05, 18.0, 0.0, 0.0, 0.0)).unwrap();
@@ -1013,7 +1015,7 @@ fn a_self_protection_jammer_hides_its_aircraft_down_to_the_burn_through_range() 
 /// A launcher of decoys.
 fn decoys(e: &mut Engine, kind: DecoyKind, n: u32) -> Launcher {
     let w = e.add_weapon_model(WeaponModel { name: format!("{kind:?}"), kind: WeaponKind::Decoy, range_min: [0.0; 4], range_max: [0.0; 4], speed: 0.0,
-        explosive: 0.0, pok: [0.0; 4], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 0.0, decoy: Some(kind), cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 10.0 });
+        explosive: 0.0, pok: [0.0; 4], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 0.0, decoy: Some(kind), cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 10.0, rcs: 0.1 });
     launcher(w, n, 0, 1, 1)
 }
 
@@ -1111,7 +1113,7 @@ fn torpedo_at_ship(seeker: Option<Seeker>, wire: bool) -> Vec<Event> {
     let mut e = Engine::new(71);
     let w = e.add_weapon_model(WeaponModel { name: "torpedo".into(), kind: WeaponKind::Torpedo, range_min: [0.0; 4], range_max: [0.0, 20_000.0, 0.0, 20_000.0],
         speed: 25.0, explosive: 250.0, pok: [0.0; 4], needs_channel: false, kin: None, profile: NONE, stage: None, seeker, lethal_radius: lethal_radius(250.0), decoy: None,
-        cep: [0.0; 2], rounds: 1, torpedo: Some(TorpedoRun { cruise_speed: 15.0, cruise_range: 40_000.0, full_speed: 25.0, full_range: 20_000.0 }), wire, damage: 270.0 });
+        cep: [0.0; 2], rounds: 1, torpedo: Some(TorpedoRun { cruise_speed: 15.0, cruise_range: 40_000.0, full_speed: 25.0, full_range: 20_000.0 }), wire, damage: 270.0, rcs: 0.1 });
     e.spawn(mover(1, 0, 55.0, 18.0, -50.0, 0.0, 2.0)).unwrap();
     e.spawn(mover(2, 1, 55.054, 18.0, 0.0, 90.0, 8.0)).unwrap();
     e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 1, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
@@ -1144,7 +1146,7 @@ fn strike(dp: f64, damage: f64, kind: WeaponKind, n: u32, run_s: u64) -> Engine 
     let mut e = Engine::new(81);
     let w = e.add_weapon_model(WeaponModel { name: "hit".into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max: [0.0, 30_000.0, 0.0, 0.0], speed: 300.0,
         explosive: 100.0, pok: [0.0, 1.0, 0.0, 0.0], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 10.0, decoy: None,
-        cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage });
+        cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage, rcs: 0.1 });
     let _ = kind;
     let radar = e.add_sensor_model(test_sensor(SensorKind::Radar, AIR | SURFACE, 100_000.0, 1.0));
     e.spawn(mover(1, 0, 55.0, 18.0, 0.0, 0.0, 0.0)).unwrap();
@@ -1209,4 +1211,95 @@ fn torpedoes_flood_the_hull_until_it_sinks_and_hits_knock_out_systems() {
     assert_eq!(h.state_of(SysKind::Propulsion), Some(SysState::Destroyed));
     assert_eq!(u.max_speed, 0.0);
     assert!(log.0.iter().any(|x| matches!(x, Event::SystemHit { system: SysKind::Propulsion, destroyed: true, .. })));
+}
+
+// --- Rules of engagement and layered defence (lot P5.9) ---------------------------------------------
+
+use super::weapons::RoeLevel;
+
+/// Two ships 30 km apart; side 0 sees side 1 with its radar.
+fn two_ships(seed: u64) -> (Engine, u32) {
+    let mut e = Engine::new(seed);
+    let mut m = test_sensor(SensorKind::Radar, AIR | SURFACE, 80_000.0, 1.0);
+    m.radar = Some(RadarPhys { r50_5m2: 60_000.0, doppler: false, frequency: 9.5e9 });
+    let radar = e.add_sensor_model(m);
+    e.spawn(mover(1, 0, 55.0, 18.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(2, 1, 55.27, 18.0, 0.0, 0.0, 0.0)).unwrap();
+    e.fit_sensors(UnitId(1), vec![Fit { model: radar, on: true }]).unwrap();
+    let w = e.add_weapon_model(WeaponModel { pok: [0.0; 4], ..sam(40_000.0, false) });
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 4, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    (e, w)
+}
+
+#[test]
+fn rules_of_engagement_hold_restrict_and_free_the_fire() {
+    let launched = |e: &Engine| e.engagements().iter().filter(|x| matches!(x, Event::Launch { .. })).count();
+    // Hold: an order on the contact is refused; nothing leaves.
+    let (mut e, _) = two_ships(91);
+    e.submit(Command::SetSideRoe { side: 0, level: RoeLevel::Hold });
+    e.run_until(Tick(100 * 20));
+    let c = e.picture(0).track_of(UnitId(2)).map(|t| t.contact).expect("seen");
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Contact(c), salvo: 1 });
+    e.run_until(Tick(100 * 40));
+    assert_eq!(launched(&e), 0);
+    assert!(e.engagements().iter().any(|x| matches!(x, Event::Refused { unit: UnitId(1), .. })));
+    // Tight (the default): a radar contact is not identified, the order is refused too.
+    let (mut e, _) = two_ships(92);
+    assert_eq!(e.roe(UnitId(1)), Some(RoeLevel::Tight));
+    e.run_until(Tick(100 * 20));
+    let c = e.picture(0).track_of(UnitId(2)).map(|t| t.contact).expect("seen");
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Contact(c), salvo: 1 });
+    e.run_until(Tick(100 * 40));
+    assert_eq!(launched(&e), 0);
+    // Free: the ship engages the contact by itself, one round against a ship.
+    let (mut e, _) = two_ships(93);
+    e.submit(Command::SetRoe { unit: UnitId(1), level: RoeLevel::Free });
+    e.run_until(Tick(100 * 40));
+    assert_eq!(launched(&e), 1, "{:?}", e.engagements());
+}
+
+/// A ship with a long-range missile, a short-range missile and a gun, attacked by `n`
+/// sea-skimmers fired from 40 km.
+fn layered(n: u32, seed: u64) -> Engine { layered_with(n, seed, false) }
+
+fn layered_with(n: u32, seed: u64, ripple: bool) -> Engine {
+    let mut e = Engine::new(seed);
+    let mut m = test_sensor(SensorKind::Radar, AIR | SURFACE, 100_000.0, 1.0);
+    m.radar = Some(RadarPhys { r50_5m2: 80_000.0, doppler: false, frequency: 9.5e9 });
+    let radar = e.add_sensor_model(m);
+    let skimmer = e.add_weapon_model(WeaponModel { name: "skimmer".into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max: [0.0, 60_000.0, 0.0, 0.0], speed: 280.0,
+        explosive: 150.0, pok: [0.0, 1.0, 0.0, 0.0], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 20.0, decoy: None,
+        cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 150.0, rcs: 0.1 });
+    let long = e.add_weapon_model(WeaponModel { range_min: [2_000.0, 0.0, 0.0, 0.0], range_max: [30_000.0, 0.0, 0.0, 0.0], speed: 900.0, pok: [0.7, 0.0, 0.0, 0.0], ..sam(30_000.0, ripple) });
+    let short = e.add_weapon_model(WeaponModel { range_min: [500.0, 0.0, 0.0, 0.0], range_max: [9_000.0, 0.0, 0.0, 0.0], speed: 700.0, pok: [0.6, 0.0, 0.0, 0.0], ..sam(9_000.0, ripple) });
+    let gun = e.add_weapon_model(WeaponModel { name: "CIWS".into(), kind: WeaponKind::Gun, range_min: [0.0; 4], range_max: [2_000.0, 0.0, 0.0, 0.0], speed: 1_000.0,
+        explosive: 1.0, pok: [0.0; 4], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 0.0, decoy: None,
+        cep: [0.0; 2], rounds: 75, torpedo: None, wire: false, damage: 1.0, rcs: 0.0 });
+    e.spawn(mover(1, 0, 55.0, 18.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(2, 1, 55.36, 18.0, 10.0, 180.0, 0.0)).unwrap();
+    e.set_damage_points(UnitId(1), 1000.0).unwrap();
+    e.fit_sensors(UnitId(1), vec![Fit { model: radar, on: true }]).unwrap();
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(long, 4, 0, 2, 2), launcher(short, 4, 0, 2, 2), launcher(gun, 20, 0, 1, 1)], stores: vec![], channels: if ripple { 1 } else { 0 } }).unwrap();
+    // A ripple salvo leaves 0.1 s apart and arrives all together.
+    let mut l = launcher(skimmer, n, 0, 1, 1);
+    if ripple { l.cycle = 10; }
+    e.fit_weapons(UnitId(2), Arsenal { launchers: vec![l], stores: vec![], channels: 0 }).unwrap();
+    e.submit(Command::Fire { unit: UnitId(2), launcher: 0, aim: Aim::Unit(UnitId(1)), salvo: n });
+    e.run_until(Tick(100 * 300));
+    e
+}
+
+#[test]
+fn a_ship_defends_itself_in_layers_against_sea_skimmers() {
+    let e = layered(1, 95);
+    let ev = e.engagements();
+    let weapons: Vec<u32> = ev.iter().filter_map(|x| match x { Event::Launch { shooter: UnitId(1), weapon, .. } => Some(*weapon), _ => None }).collect();
+    assert!(!weapons.is_empty(), "{ev:?}");
+    // The long-range layer fires first (model 1), at the radar horizon of a sea-skimmer.
+    assert_eq!(weapons[0], 1, "{weapons:?}");
+    assert!(ev.iter().any(|x| matches!(x, Event::Intercept { kill: true, .. })), "{ev:?}");
+    assert!(e.hull(UnitId(1)).is_none_or(|h| h.dp_lost == 0.0));
+    // A ripple of eight against one fire-control channel saturates the defence: some get through.
+    let hits: u32 = (0..4).map(|sd| layered_with(8, 300 + sd, true).hull(UnitId(1)).map(|h| (h.dp_lost > 0.0) as u32).unwrap_or(0)).sum();
+    assert!(hits >= 1, "{hits}");
 }

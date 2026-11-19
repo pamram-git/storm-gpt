@@ -60,6 +60,7 @@ pub fn weapon_model(w: &Weapon, base: &Base) -> Option<WeaponModel> {
         wire: kind == WeaponKind::Torpedo && x.codes.contains(&2025),
         // Damage points of the warheads (a warhead that releases a stage carries none).
         damage: x.warheads.iter().filter(|h| h.payload.is_none()).map(|h| h.damage_points * h.count.max(1) as f64).sum(),
+        rcs: x.rcs.map(|a| a.front).unwrap_or(0.0),
     })
 }
 

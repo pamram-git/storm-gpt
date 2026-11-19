@@ -798,3 +798,56 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
     let alive: BTreeMap<UnitId, bool> = units.iter().map(|u| (u.id, u.alive)).collect();
     super::fusion::update(&mut pics, seen, t, |id| alive.get(&id).copied().unwrap_or(false));
 }
+
+/// Munitions in flight seen by each side's radars (lot P5.9): munition id → last tick seen.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Threats(pub BTreeMap<u8, BTreeMap<u32, Tick>>);
+
+impl Threats {
+    /// Seen by the side within the last 3 s.
+    pub fn seen(&self, side: u8, munition: u32, t: Tick) -> bool {
+        self.0.get(&side).and_then(|m| m.get(&munition)).is_some_and(|&s| t.0.saturating_sub(s.0) <= 300)
+    }
+}
+
+/// Radar detection of munitions in flight, once a second (lot P5.9): each radar switched on
+/// sees the munitions of other sides above the sea within its range and horizon, with the
+/// munition's cross-section (a sea-skimmer appears late, under the horizon until then).
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn detect_munitions(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModels>, fits: Res<Fits>, weather: Res<super::WeatherData>,
+                               jammers: Res<Jammers>, wmodels: Res<super::weapons::WeaponModels>, mun: Res<super::weapons::Munitions>, mut threats: ResMut<Threats>) {
+    let t = clock.tick;
+    if mun.live.is_empty() {
+        if !threats.0.is_empty() { threats.0.clear(); }
+        return;
+    }
+    let mut units: Vec<&Unit> = q.iter().collect();
+    units.sort_by_key(|u| u.id);
+    let jam = jam_sources(units.iter().copied(), &jammers);
+    let env = Light { weather: &weather.0, tick: t };
+    for s in units.iter().filter(|u| u.alive) {
+        let Some(list) = fits.0.get(&s.id) else { continue };
+        let dom_s = domain_of(s);
+        if dom_s == 0 || dom_s == SUBSURFACE { continue; }
+        for (slot, f) in list.iter().enumerate() {
+            if !f.on { continue; }
+            let Some(m) = models.0.get(f.model as usize) else { continue };
+            let (Some(rp), SensorKind::Radar) = (m.radar, m.kind) else { continue };
+            if m.domains & AIR == 0 { continue; }
+            for mu in mun.live.values().filter(|x| x.side != s.side && x.alt >= 0.0) {
+                if threats.seen(s.side, mu.id, t) && threats.0.get(&s.side).and_then(|v| v.get(&mu.id)) == Some(&t) { continue; }
+                let mut tg = **s;
+                (tg.id, tg.lat, tg.lon, tg.alt, tg.hdg, tg.spd) = (UnitId(u32::MAX), mu.lat, mu.lon, mu.alt, mu.hdg, mu.spd);
+                let r = dist(s, &tg);
+                if r > m.range_max || r > horizon(height(s, dom_s), mu.alt.max(1.0)) { continue; }
+                let sigma = wmodels.0.get(mu.weapon as usize).map(|w| w.rcs).filter(|x| *x > 0.0).unwrap_or(0.1);
+                let p = radar_pd(rp, m.emitter.as_ref(), &jam, &[sigma; 4], s, &tg, AIR, r, &env);
+                if p > 0.0 && uniform(clock.seed, Stream::Detection, t.0 ^ 0x5EED, (u64::from(s.id.0) << 8) | slot as u64, u64::from(mu.id)) < p {
+                    threats.0.entry(s.side).or_default().insert(mu.id, t);
+                }
+            }
+        }
+    }
+    // Forget the munitions gone.
+    for v in threats.0.values_mut() { v.retain(|id, _| mun.live.contains_key(id)); }
+}
