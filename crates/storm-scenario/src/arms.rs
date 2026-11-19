@@ -6,7 +6,7 @@
 //! the one with the most guided weapons: provisional until the missions of P8 and P9 choose).
 
 use std::collections::BTreeMap;
-use storm_core::engine::weapons::{Arsenal, Launcher, Seeker, SeekerKind, Store, WeaponKind, WeaponModel};
+use storm_core::engine::weapons::{Arsenal, DecoyKind, Launcher, Seeker, SeekerKind, Store, WeaponKind, WeaponModel};
 use storm_core::engine::{Engine, UnitId};
 use storm_core::time::Tick;
 use storm_core::missile::{Band, Params, Profile, Sustain};
@@ -24,10 +24,11 @@ pub fn weapon_model(w: &Weapon, base: &Base) -> Option<WeaponModel> {
         2005..=2007 => WeaponKind::Decoy,
         _ => WeaponKind::Other,
     };
+    let decoy = if kind == WeaponKind::Decoy { decoy_kind(&w.name, x.type_code, x.generation) } else { None };
     let mut range_max = [x.range[0].max, x.range[1].max, x.range[2].max, x.range[3].max];
     // A published range (key weapons, P5.1) sets the launch envelope of its domain.
     if let Some(p) = &w.published { range_max[p.value.domain as usize % 4] = p.value.range; }
-    if range_max.iter().all(|r| *r <= 0.0) { return None; }
+    if range_max.iter().all(|r| *r <= 0.0) && decoy.is_none() { return None; }
     let table = x.propulsion.iter().flat_map(|e| e.performance.iter()).map(|r| r.speed).fold(0.0_f64, f64::max);
     // Placeholder speed until the energy model of P5.3: fastest row of the speed table, torpedo
     // speeds, else a figure by family.
@@ -51,7 +52,25 @@ pub fn weapon_model(w: &Weapon, base: &Base) -> Option<WeaponModel> {
         seeker: x.seekers.first().and_then(|sk| seeker(sk, base)),
         lethal_radius: storm_core::engine::weapons::lethal_radius(x.warheads.iter().map(|h| h.explosive_mass * h.count as f64).sum::<f64>()
             * if x.warheads.iter().any(|h| h.type_code == 2008) { 1.5 } else { 1.0 }),
+        decoy,
     })
+}
+
+/// Kind of a DB3K decoy (lot P5.6), from its type (2005 expendable, 2006 towed), generation
+/// (3001/3002 infrared decoys) and name; `None` for what P5 does not model (smoke, towed
+/// targets, decoy vehicles).
+pub fn decoy_kind(name: &str, type_code: u32, generation: u32) -> Option<DecoyKind> {
+    let n = name.to_lowercase();
+    let has = |keys: &[&str]| keys.iter().any(|k| n.contains(k));
+    if has(&["smoke", "towed target", "practice"]) { return None; }
+    match type_code {
+        2006 if has(&["torpedo", "nixie", "slq", "fanfare", "acoustic", "maareech", "sentor", "type 182", "g738", "gi738", "bat-", "atc-"]) => Some(DecoyKind::Acoustic),
+        2006 => Some(DecoyKind::Towed),
+        2005 if generation == 3001 || generation == 3002 || has(&["flare"]) => Some(DecoyKind::Flare),
+        2005 if has(&["chaff", "rboc", "dlf", "rubber duck", "nulka", "rf decoy", "brite cloud", "gen-x", "ale-", "siren", "floating decoy", "fds-3", "c-gem", "electric jammer", "j/alq"]) => Some(DecoyKind::Chaff),
+        2005 => Some(DecoyKind::Acoustic),
+        _ => None,
+    }
 }
 
 /// Engine seeker from a DB3K seeker sensor: kind by sensor type, range, field of view from its arcs.

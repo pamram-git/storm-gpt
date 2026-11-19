@@ -605,7 +605,7 @@ use super::weapons::{Aim, Arsenal, Event, Launcher, Loss, Store, WeaponKind, Wea
 fn sam(range: f64, needs_channel: bool) -> WeaponModel {
     WeaponModel { name: "test SAM".into(), kind: WeaponKind::Missile, range_min: [1000.0, 1000.0, 0.0, 0.0],
         range_max: [range, range, 0.0, 0.0], speed: 600.0, explosive: 20.0, pok: [0.8, 0.8, 0.0, 0.0], needs_channel,
-        kin: None, profile: crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 }, stage: None, seeker: None, lethal_radius: 10.0 }
+        kin: None, profile: crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 }, stage: None, seeker: None, lethal_radius: 10.0, decoy: None }
 }
 
 fn launcher(weapon: u32, ready: u32, reserve: u32, cycle_s: u64, reload_s: u64) -> Launcher {
@@ -771,7 +771,7 @@ fn calibrated(name: &str, spec: &Spec, domain: usize, profile: msl::Profile) -> 
     let mut range_max = [0.0; 4];
     range_max[domain] = spec.target_range * 1.5;
     (WeaponModel { name: name.into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max, speed: 0.0, explosive: 20.0,
-        pok: [0.9; 4], needs_channel: false, kin: Some(c.params), profile, stage: None, seeker: None, lethal_radius: 10.0 }, c.achieved)
+        pok: [0.9; 4], needs_channel: false, kin: Some(c.params), profile, stage: None, seeker: None, lethal_radius: 10.0, decoy: None }, c.achieved)
 }
 
 /// Fire one round at a unit placed `range` m north and say whether it arrives.
@@ -910,7 +910,7 @@ fn kill_rate(cpa: f64, seeker: Option<SeekerKind>, n_t: f64, n_m: f64, lethal: f
     let n = 2000;
     let kills = (0..n).filter(|&i| {
         let u = |k| crate::rng::uniform(7, crate::rng::Stream::Kill, i, 0, k);
-        endgame(cpa, seeker, n_t, n_m, lethal, true, 12.0, u(0), u(1)).1 == Outcome::Killed
+        endgame(cpa, seeker, 1.0, n_t, n_m, lethal, true, 12.0, u(0), u(1)).1 == Outcome::Killed
     }).count();
     kills as f64 / n as f64
 }
@@ -929,9 +929,9 @@ fn the_endgame_kills_a_straight_flying_aircraft_and_struggles_against_a_hard_tur
     assert!(kill_rate(0.0, Some(SeekerKind::Infrared), 1.0, 30.0, lethal_radius(3.0)) > kill_rate(0.0, Some(SeekerKind::SemiActive), 1.0, 30.0, lethal_radius(3.0)));
     assert!(kill_rate(40.0, Some(SeekerKind::ActiveRadar), 1.0, 30.0, r) < 0.01);
     // Ships: a direct hit or nothing.
-    let (_, o) = endgame(0.0, Some(SeekerKind::ActiveRadar), 0.0, 20.0, r, false, 12.0, 0.5, 0.5);
+    let (_, o) = endgame(0.0, Some(SeekerKind::ActiveRadar), 1.0, 0.0, 20.0, r, false, 12.0, 0.5, 0.5);
     assert_eq!(o, Outcome::Impact);
-    let (_, o) = endgame(30.0, Some(SeekerKind::ActiveRadar), 0.0, 20.0, r, false, 12.0, 0.5, 0.5);
+    let (_, o) = endgame(30.0, Some(SeekerKind::ActiveRadar), 1.0, 0.0, 20.0, r, false, 12.0, 0.5, 0.5);
     assert_eq!(o, Outcome::Unharmed);
 }
 
@@ -959,7 +959,7 @@ fn a_kill_removes_the_aircraft_and_is_logged() {
 fn a_weapon_without_a_physical_model_falls_back_on_its_kill_probability() {
     let mut e = Engine::new(42);
     let w = WeaponModel { name: "gun".into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max: [0.0, 20_000.0, 0.0, 0.0], speed: 600.0, explosive: 5.0,
-        pok: [0.0, 1.0, 0.0, 0.0], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 5.0 };
+        pok: [0.0, 1.0, 0.0, 0.0], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 5.0, decoy: None };
     let wi = e.add_weapon_model(w);
     e.spawn(mover(1, 0, 55.0, 18.0, 0.0, 0.0, 0.0)).unwrap();
     e.spawn(mover(2, 1, 55.05, 18.0, 0.0, 0.0, 0.0)).unwrap();
@@ -969,4 +969,109 @@ fn a_weapon_without_a_physical_model_falls_back_on_its_kill_probability() {
     assert!(e.engagements().iter().any(|x| matches!(x, Event::Effect { outcome: Outcome::Impact, pok: Some(p), .. } if *p == 1.0)), "{:?}", e.engagements());
     assert!(e.unit(UnitId(2)).unwrap().alive, "a ship hit is left to the damage model");
     assert_eq!(e.harm(UnitId(2)).unwrap().hits, 1);
+}
+
+// --- Countermeasures and jamming (lot P5.6) ---------------------------------------------------------
+
+use super::sense::{burn_through, Jammer};
+use super::weapons::DecoyKind;
+
+/// A radar on the ground and a jamming aircraft at `range` m; says whether the radar holds a
+/// track on it after 30 s.
+fn jammed_radar_sees(range: f64, jamming: bool) -> bool {
+    let mut e = Engine::new(51);
+    let mut m = test_sensor(SensorKind::Radar, AIR, 300_000.0, 1.0);
+    m.radar = Some(RadarPhys { r50_5m2: 150_000.0, doppler: false, frequency: 9.5e9 });
+    let radar = e.add_sensor_model(m);
+    e.spawn(mover(1, 0, 55.0, 18.0, 20.0, 0.0, 0.0)).unwrap();
+    let (la, _) = motion::destination(55.0 * DEG, 18.0 * DEG, 0.0, range);
+    let mut jet = mover(2, 1, 55.0, 18.0, 10_000.0, 180.0, 0.0);
+    jet.lat = la;
+    e.spawn(jet).unwrap();
+    e.fit_sensors(UnitId(1), vec![Fit { model: radar, on: true }]).unwrap();
+    e.fit_jammers(UnitId(2), vec![Jammer { power: 100.0, gain_db: 10.0, bandwidth: 50e6, on: false }]).unwrap();
+    if jamming { e.submit(Command::SetJamming { unit: UnitId(2), on: true }); }
+    e.run_until(Tick(100 * 30));
+    e.picture(0).track_of(UnitId(2)).is_some()
+}
+
+#[test]
+fn a_self_protection_jammer_hides_its_aircraft_down_to_the_burn_through_range() {
+    // Jamming equation: 100 W, 10 dB, 50 MHz spread over a 1 MHz receiver, against 20 kW and
+    // 33 dB on 5 m²: burn-through about 6.5 km.
+    let em = Emitter { peak_power: 20_000.0, gain_dbi: 33.0, frequency: 9.5e9, sector: crate::math::PI };
+    let j = Jammer { power: 100.0, gain_db: 10.0, bandwidth: 50e6, on: true };
+    let bt = burn_through(&em, 5.0, j.erp_in_band());
+    assert!((bt - 6_470.0).abs() < 100.0, "{bt}");
+    assert!(jammed_radar_sees(60_000.0, false));
+    assert!(!jammed_radar_sees(60_000.0, true));
+    // At four times the burn-through range the chance per scan is 0.2 %: nothing in 30 scans.
+    assert!(!jammed_radar_sees(4.0 * bt, true));
+    assert!(jammed_radar_sees(0.5 * bt, true));
+}
+
+/// A launcher of decoys.
+fn decoys(e: &mut Engine, kind: DecoyKind, n: u32) -> Launcher {
+    let w = e.add_weapon_model(WeaponModel { name: format!("{kind:?}"), kind: WeaponKind::Decoy, range_min: [0.0; 4], range_max: [0.0; 4], speed: 0.0,
+        explosive: 0.0, pok: [0.0; 4], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 0.0, decoy: Some(kind) });
+    launcher(w, n, 0, 1, 1)
+}
+
+/// Fire `w` from 30 km at an aircraft carrying `cm` decoys, for `runs` seeds; counts
+/// (decoyed, killed).
+fn decoy_duel(w: &WeaponModel, cm: Option<(DecoyKind, u32)>, runs: u64) -> (u32, u32) {
+    let (mut decoyed, mut killed) = (0, 0);
+    for seed in 0..runs {
+        let mut e = Engine::new(600 + seed);
+        let wi = e.add_weapon_model(w.clone());
+        let (la, _) = motion::destination(55.0 * DEG, 18.0 * DEG, 0.0, 30_000.0);
+        let mut target = mover(2, 1, 55.0, 18.0, 6_000.0, 180.0, 250.0);
+        target.lat = la;
+        e.spawn(mover(1, 0, 55.0, 18.0, 6_000.0, 0.0, 250.0)).unwrap();
+        e.spawn(target).unwrap();
+        let sg = e.add_signature(test_signature());
+        e.set_signature(UnitId(2), sg).unwrap();
+        e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(wi, 1, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+        if let Some((k, n)) = cm { let l = decoys(&mut e, k, n); e.fit_weapons(UnitId(2), Arsenal { launchers: vec![l], stores: vec![], channels: 0 }).unwrap(); }
+        e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Unit(UnitId(2)), salvo: 1 });
+        e.run_until(Tick(100 * 90));
+        let ev = e.engagements();
+        decoyed += ev.iter().any(|x| matches!(x, Event::Seduced { .. })) as u32;
+        killed += ev.iter().any(|x| matches!(x, Event::Effect { outcome: Outcome::Killed, .. })) as u32;
+    }
+    (decoyed, killed)
+}
+
+#[test]
+fn chaff_draws_off_radar_homers_and_flares_infrared_ones() {
+    let mut radar = amraam_with(Some(ACTIVE));
+    radar.lethal_radius = 12.0;
+    let clean = decoy_duel(&radar, None, 12);
+    let chaffed = decoy_duel(&radar, Some((DecoyKind::Chaff, 30)), 12);
+    assert_eq!(clean.0, 0);
+    assert!(chaffed.0 >= 3 && chaffed.1 < clean.1, "chaff {chaffed:?} against {clean:?}");
+    // Flares do nothing against a radar homer, and work against an infrared one.
+    assert_eq!(decoy_duel(&radar, Some((DecoyKind::Flare, 30)), 4).0, 0);
+    let mut ir = amraam_with(Some(Seeker { kind: SeekerKind::Infrared, range: 15_000.0, half_fov: 30.0 * DEG }));
+    ir.lethal_radius = 12.0;
+    let flared = decoy_duel(&ir, Some((DecoyKind::Flare, 30)), 12);
+    assert!(flared.0 >= 3, "{flared:?}");
+}
+
+#[test]
+fn a_towed_decoy_is_streamed_once_and_may_still_let_the_warhead_reach_its_aircraft() {
+    let mut radar = amraam_with(Some(ACTIVE));
+    radar.lethal_radius = 12.0;
+    let (decoyed, _) = decoy_duel(&radar, Some((DecoyKind::Towed, 2)), 12);
+    assert!(decoyed >= 3, "{decoyed}");
+}
+
+#[test]
+fn homing_on_a_jammer_doubles_the_seeker_noise() {
+    let r = lethal_radius(3.0);
+    let rate = |mul: f64| (0..2000).filter(|&i| {
+        let u = |k| crate::rng::uniform(9, crate::rng::Stream::Kill, i, 0, k);
+        endgame(0.0, Some(SeekerKind::ActiveRadar), mul, 1.0, 30.0, r, true, 12.0, u(0), u(1)).1 == Outcome::Killed
+    }).count();
+    assert!(rate(2.0) * 10 < rate(1.0) * 8, "{} {}", rate(2.0), rate(1.0));
 }

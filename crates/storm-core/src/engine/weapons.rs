@@ -68,6 +68,65 @@ pub struct WeaponModel {
     pub seeker: Option<Seeker>,
     /// Lethal radius of the warhead against aircraft (m), from its explosive mass (lot P5.5).
     pub lethal_radius: f64,
+    /// A decoy the unit dispenses or tows (lot P5.6).
+    pub decoy: Option<DecoyKind>,
+}
+
+/// Kinds of decoy (lot P5.6).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum DecoyKind {
+    /// Chaff cloud against radar seekers.
+    Chaff,
+    /// Infrared flare.
+    Flare,
+    /// Towed radar decoy (repeater) behind an aircraft.
+    Towed,
+    /// Acoustic decoy against torpedoes.
+    Acoustic,
+}
+
+/// A decoy in the air or the water.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Decoy {
+    pub id: u32,
+    pub kind: DecoyKind,
+    pub owner: UnitId,
+    pub side: u8,
+    pub lat: f64,
+    pub lon: f64,
+    pub alt: f64,
+    pub born: Tick,
+    /// Time to full strength and lifetime (s).
+    pub bloom: f64,
+    pub life: f64,
+    /// Chaff: cross-section (m²); flare, towed and acoustic decoys: strength relative to the
+    /// signature of the unit that released it.
+    pub strength: f64,
+}
+
+impl DecoyKind {
+    /// Decoys that work against a seeker.
+    fn counters(self, k: SeekerKind) -> bool {
+        matches!((self, k), (DecoyKind::Chaff | DecoyKind::Towed, SeekerKind::ActiveRadar | SeekerKind::SemiActive)
+            | (DecoyKind::Flare, SeekerKind::Infrared) | (DecoyKind::Acoustic, SeekerKind::Acoustic))
+    }
+}
+
+/// Seeker discrimination against decoys: the decoy must look this many times stronger than the
+/// target to win half the time (Doppler and kinematic rejection of radar seekers, two-colour
+/// and imaging infrared rejection of flares are not modelled one by one).
+fn discrimination(k: SeekerKind) -> f64 {
+    match k { SeekerKind::ActiveRadar => 3.0, SeekerKind::SemiActive => 2.0, SeekerKind::Infrared => 2.0, _ => 2.0 }
+}
+
+impl Decoy {
+    /// Strength now (bloom, then a linear fade over the last half of its life).
+    fn strength_at(&self, t: Tick) -> f64 {
+        let age = (t.0.saturating_sub(self.born.0)) as f64 * crate::time::TICK_S;
+        let grow = if self.bloom > 0.0 { (age / self.bloom).min(1.0) } else { 1.0 };
+        let fade = if self.life >= 1e8 { 1.0 } else { ((self.life - age) / (0.5 * self.life)).clamp(0.0, 1.0) };
+        self.strength * grow * fade
+    }
 }
 
 /// Lethal radius (m) of a blast-fragmentation warhead against an aircraft: 4 m per cube root of
@@ -104,12 +163,13 @@ fn seeker_noise(k: Option<SeekerKind>) -> f64 {
 /// `n_target`, g) against the load factor the missile still has (`n_missile`); then the effect:
 /// against an aircraft, kill probability exp(-(miss/R)²) with R the lethal radius and damage up
 /// to twice that radius; against a ship or ground target, a direct hit within `hit_radius`.
+/// `noise_mul` scales the seeker noise (2 when homing on a jammer: angles only, lot P5.6).
 /// `u1`, `u2` are uniform draws. Returns the miss distance and the outcome.
 #[allow(clippy::too_many_arguments)]
-pub fn endgame(cpa: f64, seeker: Option<SeekerKind>, n_target: f64, n_missile: f64, lethal: f64, air: bool, hit_radius: f64, u1: f64, u2: f64) -> (f64, Outcome) {
+pub fn endgame(cpa: f64, seeker: Option<SeekerKind>, noise_mul: f64, n_target: f64, n_missile: f64, lethal: f64, air: bool, hit_radius: f64, u1: f64, u2: f64) -> (f64, Outcome) {
     const TAU: f64 = 0.3;
     let agility = if n_missile > 0.0 { (3.0 * n_target / n_missile).max(1.0) } else { 10.0 };
-    let sigma = seeker_noise(seeker) + 1.25 * n_target * missile::G * TAU * TAU * agility * agility;
+    let sigma = seeker_noise(seeker) * noise_mul + 1.25 * n_target * missile::G * TAU * TAU * agility * agility;
     let r = sigma * math::sqrt(-2.0 * math::ln(u1.max(1e-12)));
     let miss = math::sqrt(cpa * cpa + r * r);
     let out = if air {
@@ -243,11 +303,13 @@ pub struct Munition {
     pub lock: Option<UnitId>,
     /// Closest approach to the aim at arrival (m), set when the munition ends.
     pub miss: Option<f64>,
+    /// Decoy the seeker has been drawn onto (lot P5.6); `lock` keeps the unit it was locked on.
+    pub decoy: Option<u32>,
 }
 
 /// Why a munition ended without reaching a unit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Loss { Missed, OutOfRange, Spent, Crashed }
+pub enum Loss { Missed, OutOfRange, Spent, Crashed, Decoyed }
 
 /// Engagement log entry.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -261,6 +323,9 @@ pub enum Event {
     /// Effect at the target (lot P5.5): `pok` is set when the DB3K kill probability decided it
     /// (weapons without a physical model, decision 2).
     Effect { t: Tick, munition: u32, target: UnitId, miss: f64, outcome: Outcome, pok: Option<f64> },
+    /// A unit releases a decoy; a seeker is drawn onto one (lot P5.6).
+    Decoy { t: Tick, unit: UnitId, decoy: u32, kind: DecoyKind },
+    Seduced { t: Tick, munition: u32, decoy: u32 },
 }
 
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -270,7 +335,7 @@ pub struct WeaponModels(pub Vec<WeaponModel>);
 pub struct Arsenals(pub BTreeMap<UnitId, Arsenal>);
 
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-pub struct Munitions { pub live: BTreeMap<u32, Munition>, pub next_id: u32 }
+pub struct Munitions { pub live: BTreeMap<u32, Munition>, pub next_id: u32, pub decoys: BTreeMap<u32, Decoy>, pub next_decoy: u32 }
 
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct EngageLog(pub Vec<Event>);
@@ -331,10 +396,10 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>,
                    sigs: Res<sense::Signatures>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>, air: Res<super::AirModels>,
-                   mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
+                   jammers: Res<sense::Jammers>, mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
     let t = clock.tick;
     // Nothing to do (the usual case outside combat): no round in flight, no salvo, nothing to reload.
-    let busy = !mun.live.is_empty() || arsenals.0.values().any(|a| a.launchers.iter().any(|l| l.salvo.is_some() || l.loading.is_some()
+    let busy = !mun.live.is_empty() || !mun.decoys.is_empty() || arsenals.0.values().any(|a| a.launchers.iter().any(|l| l.salvo.is_some() || l.loading.is_some()
         || (l.ready < l.capacity && (l.reserve > 0 || a.stores.iter().any(|s| s.weapon == l.weapon && s.count > 0)))));
     if !busy { return; }
     let units: BTreeMap<UnitId, &Unit> = q.iter().map(|u| (u.id, u)).collect();
@@ -389,7 +454,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             mun.live.insert(mid, Munition { id: mid, weapon: w, shooter: id, side: u.side, aim: sv.aim, domain: d as u8,
                 lat: u.lat, lon: u.lon, alt, hdg: brg, spd, launched: t, range_left: m.range_max[d],
                 channel: m.needs_channel, aim_point: (la, lo, al), gamma, t_flight: 0.0, impulse: 0.0, los: None,
-                cruise: if m.profile.cruise_alt > 0.0 { m.profile.cruise_alt } else { alt }, lock: None, miss: None });
+                cruise: if m.profile.cruise_alt > 0.0 { m.profile.cruise_alt } else { alt }, lock: None, miss: None, decoy: None });
             if m.needs_channel { *held.entry(id).or_default() += 1; }
             log.push(Event::Launch { t, munition: mid, shooter: id, weapon: w, aim: sv.aim });
             let l = &mut a.launchers[li];
@@ -399,10 +464,28 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         }
     }
 
+    // Decoys (lot P5.6): expire, follow their tug, fall; then the threatened units release more.
+    mun.decoys.retain(|_, d| {
+        let age = t.0.saturating_sub(d.born.0) as f64 * crate::time::TICK_S;
+        age < d.life && (d.kind != DecoyKind::Towed || units.get(&d.owner).is_some_and(|u| u.alive))
+    });
+    for d in mun.decoys.values_mut() {
+        match d.kind {
+            DecoyKind::Towed => if let Some(u) = units.get(&d.owner) {
+                let (la, lo) = super::motion::destination(u.lat, u.lon, u.hdg + math::PI, TOW_LENGTH);
+                (d.lat, d.lon, d.alt) = (la, lo, u.alt);
+            },
+            DecoyKind::Flare => d.alt = (d.alt - 15.0 * DT).max(0.0),
+            _ => {}
+        }
+    }
+    dispense(t, &units, &models, &mut arsenals, &mut mun, &mut log);
+
     // Munitions, in id order.
     let mut ended: Vec<(u32, Result<(), Loss>)> = Vec::new();
     let mut seeker_events = Vec::new();
     let env = SeekerEnv { units: &units, sigs: &sigs, fits: &fits, smodels: &smodels, seed: clock.seed };
+    let mun_decoys = mun.decoys.clone();
     for (&mid, m) in mun.live.iter_mut() {
         let Some(wm) = models.0.get(m.weapon as usize) else { ended.push((mid, Err(Loss::Missed))); continue };
         if let Some((la, lo, al, _)) = aim_point(m.aim, m.side, &units, &pics, t) { m.aim_point = (la, lo, al); }
@@ -410,9 +493,23 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         // Homing (lot P5.4): a locked seeker steers onto the unit it sees; otherwise it searches
         // around the aim point once within reach.
         if let (Some(sk), Some(_)) = (wm.seeker, &wm.kin) {
-            if let Some(id) = m.lock {
+            if let Some(did) = m.decoy {
+                // Drawn onto a decoy: follows it while it stays in view.
+                match mun_decoys.get(&did).filter(|d| { let (off, _) = SeekerEnv::geometry_to(m, d.lat, d.lon, d.alt); off <= 1.5 * sk.half_fov }) {
+                    Some(d) => (la, lo, al) = (d.lat, d.lon, d.alt),
+                    None => { m.decoy = None; m.lock = None; seeker_events.push(Event::LockLost { t, munition: mid }); }
+                }
+            } else if let Some(id) = m.lock {
                 match env.keep_lock(&sk, m, id) {
-                    Some(u) => (la, lo, al) = (u.lat, u.lon, u.alt),
+                    Some(u) => {
+                        (la, lo, al) = (u.lat, u.lon, u.alt);
+                        // Decoys in view compete with the target (lot P5.6), checked at the search rate.
+                        if (t.0 + mid as u64).is_multiple_of(5) && let Some(d) = env.seduction(&sk, m, u, &mun_decoys, t) {
+                            m.decoy = Some(d.id);
+                            (la, lo, al) = (d.lat, d.lon, d.alt);
+                            seeker_events.push(Event::Seduced { t, munition: mid, decoy: d.id });
+                        }
+                    }
                     None => { m.lock = None; seeker_events.push(Event::LockLost { t, munition: mid }); }
                 }
             } else if (t.0 + mid as u64).is_multiple_of(5) {
@@ -433,7 +530,10 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                 continue;
             }
             // Velocity of the unit steered onto (east, north, up), for the closest approach.
-            let homing_on = m.lock.or(match m.aim { Aim::Unit(id) => Some(id), _ => None });
+            let homing_on = match m.decoy {
+                Some(did) => mun_decoys.get(&did).filter(|d| d.kind == DecoyKind::Towed).map(|d| d.owner),
+                None => m.lock.or(match m.aim { Aim::Unit(id) => Some(id), _ => None }),
+            };
             let vel = homing_on.and_then(|id| units.get(&id)).map(|u| (u.spd * math::sin(u.hdg), u.spd * math::cos(u.hdg), u.vs)).unwrap_or((0.0, 0.0, 0.0));
             match fly_missile(m, p, &wm.profile, (la, lo, al), vel, dist, brg) {
                 Flight::Flying => {}
@@ -465,6 +565,17 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         // aimed domain within the arrival radius of the arrival point.
         let homed = m.lock.or(match m.aim { Aim::Unit(id) => Some(id), _ => None }).filter(|id| units.get(id).is_some_and(|u| u.alive));
         let hit = match (homed, m.miss) {
+            // Drawn onto a decoy: the warhead goes off there; the target is hit only if it is
+            // still close (a towed decoy 100 m behind its aircraft).
+            (Some(id), Some(_)) if m.decoy.is_some() => {
+                if let Some(d) = m.decoy.and_then(|d| mun.decoys.get(&d)).filter(|d| d.kind == DecoyKind::Towed).map(|d| d.id) { mun.decoys.remove(&d); }
+                let u = units[&id];
+                let (dh, _) = super::motion::distance_bearing(m.lat, m.lon, u.lat, u.lon);
+                let dz = u.alt - m.alt;
+                let r = math::sqrt(dh * dh + dz * dz);
+                let reach = models.0.get(m.weapon as usize).map(|w| if sense::domain_of(u) == AIR { 2.5 * w.lethal_radius } else { HIT_RADIUS_SURFACE }).unwrap_or(0.0);
+                if r <= reach { Some((r, id)) } else { log.push(Event::Lost { t, munition: mid, why: Loss::Decoyed }); continue }
+            }
             (Some(id), Some(cpa)) => Some((cpa, id)),
             _ => {
                 let bit = [AIR, SURFACE, LAND, SUBSURFACE][m.domain as usize];
@@ -488,7 +599,10 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             let (_, rho) = missile::atmosphere(m.alt);
             let n_m = p.n_available(0.5 * rho * m.spd * m.spd, p.mass(m.t_flight));
             let hit_r = if sense::domain_of(u) & LAND != 0 { HIT_RADIUS_LAND } else { HIT_RADIUS_SURFACE };
-            let (miss, o) = endgame(cpa, wm.seeker.map(|s| s.kind), n_target, n_m, wm.lethal_radius, is_air, hit_r, draw(0), draw(1));
+            // Homing on a jammer (HOJ): angles only, twice the noise (lot P5.6).
+            let hoj = wm.seeker.is_some_and(|s| matches!(s.kind, SeekerKind::ActiveRadar | SeekerKind::SemiActive))
+                && jammers.0.get(&id).is_some_and(|v| v.iter().any(|j| j.on));
+            let (miss, o) = endgame(cpa, wm.seeker.map(|s| s.kind), if hoj { 2.0 } else { 1.0 }, n_target, n_m, wm.lethal_radius, is_air, hit_r, draw(0), draw(1));
             (miss, o, None)
         } else {
             // No physical model (guns, bombs, torpedoes until P5.7): DB3K kill probability.
@@ -614,6 +728,42 @@ impl SeekerEnv<'_> {
         (math::acos(c), r)
     }
 
+    /// Angle off the munition's velocity and range to a point.
+    fn geometry_to(m: &Munition, lat: f64, lon: f64, alt: f64) -> (f64, f64) {
+        let (d, brg) = super::motion::distance_bearing(m.lat, m.lon, lat, lon);
+        let dz = alt - m.alt;
+        let r = math::sqrt(d * d + dz * dz).max(1.0);
+        let los = (d * math::sin(brg) / r, d * math::cos(brg) / r, dz / r);
+        let v = (math::cos(m.gamma) * math::sin(m.hdg), math::cos(m.gamma) * math::cos(m.hdg), math::sin(m.gamma));
+        let c = (los.0 * v.0 + los.1 * v.1 + los.2 * v.2).clamp(-1.0, 1.0);
+        (math::acos(c), r)
+    }
+
+    /// A decoy that draws the seeker off the unit `u` it is locked on (lot P5.6): each decoy of
+    /// another side in view that counters this seeker wins with the probability
+    /// S_d / (S_d + D·S_t), signatures seen by the seeker and D its discrimination; one draw per
+    /// munition and decoy, so a decoy that grows stronger may win later.
+    fn seduction<'d>(&self, sk: &Seeker, m: &Munition, u: &Unit, decoys: &'d BTreeMap<u32, Decoy>, t: Tick) -> Option<&'d Decoy> {
+        let s_t = match sk.kind {
+            SeekerKind::ActiveRadar | SeekerKind::SemiActive => {
+                let sig = self.sigs.of.get(&u.id).and_then(|i| self.sigs.models.get(*i as usize));
+                let (d, b) = super::motion::distance_bearing(u.lat, u.lon, m.lat, m.lon);
+                sig.map(|s| sense::aspect(&s.rcs, b - u.hdg, math::atan2(m.alt - u.alt, d.max(1.0)))).filter(|x| *x > 0.0).unwrap_or(SEEKER_REF_RCS)
+            }
+            _ => 1.0,
+        };
+        for d in decoys.values() {
+            if d.side == m.side || !d.kind.counters(sk.kind) { continue; }
+            let (off, r) = Self::geometry_to(m, d.lat, d.lon, d.alt);
+            if off > sk.half_fov || r > 1.3 * sk.range { continue; }
+            // Chaff is an absolute cross-section; the others scale with what they protect.
+            let s_d = match d.kind { DecoyKind::Chaff => d.strength_at(t), _ => d.strength_at(t) * s_t };
+            let p = s_d / (s_d + discrimination(sk.kind) * s_t);
+            if crate::rng::uniform(self.seed, crate::rng::Stream::Decoy, m.id as u64, d.id as u64, 0) < p { return Some(d); }
+        }
+        None
+    }
+
     /// The unit still seen by a locked seeker, if any.
     fn keep_lock<'u>(&'u self, sk: &Seeker, m: &Munition, id: UnitId) -> Option<&'u Unit> {
         let u = *self.units.get(&id)?;
@@ -667,5 +817,53 @@ pub(crate) fn apply_effects(mut q: Query<&mut Unit>, mut pending: ResMut<Pending
                 Outcome::Impact | Outcome::Unharmed => {}
             }
         }
+    }
+}
+
+/// Length of the tow line of a towed decoy (m).
+const TOW_LENGTH: f64 = 100.0;
+/// Range at which a missile approach warner sees an infrared or acoustic homer (m); radar
+/// homers are heard by the radar warner as soon as they lock.
+const WARNING_RANGE: f64 = 5_000.0;
+
+/// Release decoys against the homers locked on each unit (lot P5.6): chaff and flares a few
+/// seconds before impact (6 s for an aircraft, 30 s for a ship's seduction chaff), one per
+/// launcher cycle; a towed decoy streamed once; acoustic decoys against a torpedo.
+fn dispense(t: Tick, units: &BTreeMap<UnitId, &Unit>, models: &WeaponModels, arsenals: &mut Arsenals, mun: &mut Munitions, log: &mut EngageLog) {
+    if mun.live.is_empty() { return; }
+    let mut wanted: std::collections::BTreeSet<(UnitId, DecoyKind)> = Default::default();
+    for m in mun.live.values() {
+        let (Some(id), None) = (m.lock, m.decoy) else { continue };
+        let Some(sk) = models.0.get(m.weapon as usize).and_then(|w| w.seeker) else { continue };
+        let Some(u) = units.get(&id) else { continue };
+        let (dh, _) = super::motion::distance_bearing(m.lat, m.lon, u.lat, u.lon);
+        let warned = matches!(sk.kind, SeekerKind::ActiveRadar | SeekerKind::SemiActive) || dh <= WARNING_RANGE;
+        if !warned { continue; }
+        let tgo = dh / m.spd.max(50.0);
+        let window = if sense::domain_of(u) == AIR { 6.0 } else { 30.0 };
+        for k in [DecoyKind::Towed, DecoyKind::Chaff, DecoyKind::Flare, DecoyKind::Acoustic] {
+            if !k.counters(sk.kind) { continue; }
+            if k == DecoyKind::Towed || tgo <= window || k == DecoyKind::Acoustic { wanted.insert((id, k)); }
+        }
+    }
+    for (id, k) in wanted {
+        let Some(u) = units.get(&id).copied() else { continue };
+        if k == DecoyKind::Towed && mun.decoys.values().any(|d| d.owner == id && d.kind == DecoyKind::Towed) { continue; }
+        let Some(a) = arsenals.0.get_mut(&id) else { continue };
+        let Some(l) = a.launchers.iter_mut().find(|l| l.ready > 0 && t >= l.next && models.0.get(l.weapon as usize).is_some_and(|w| w.decoy == Some(k))) else { continue };
+        l.ready -= 1;
+        l.next = Tick(t.0 + l.cycle.max(1));
+        let air = sense::domain_of(u) == AIR;
+        let (bloom, life, strength) = match k {
+            DecoyKind::Chaff if air => (1.0, 20.0, 50.0),
+            DecoyKind::Chaff => (10.0, 240.0, 3000.0),
+            DecoyKind::Flare => (0.3, 5.0, 3.0),
+            DecoyKind::Towed => (0.0, 1e9, 4.0),
+            DecoyKind::Acoustic => (0.0, 300.0, 3.0),
+        };
+        let did = mun.next_decoy;
+        mun.next_decoy += 1;
+        mun.decoys.insert(did, Decoy { id: did, kind: k, owner: id, side: u.side, lat: u.lat, lon: u.lon, alt: u.alt, born: t, bloom, life, strength });
+        log.push(Event::Decoy { t, unit: id, decoy: did, kind: k });
     }
 }

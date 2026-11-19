@@ -136,6 +136,8 @@ pub enum Command {
     HoldOnGround { unit: UnitId, until: Tick },
     /// Emission state (lot P4.8): which emitters may radiate.
     SetEmcon { unit: UnitId, level: sense::Emcon },
+    /// Switch the unit's noise jammers on or off (lot P5.6).
+    SetJamming { unit: UnitId, on: bool },
     /// Fire a salvo from a launcher of the unit at an aim (lot P5.2).
     Fire { unit: UnitId, launcher: u16, aim: weapons::Aim, salvo: u32 },
 }
@@ -146,7 +148,7 @@ impl Command {
             Command::Goto { unit, .. } | Command::SetSpeed { unit, .. } | Command::SetHeading { unit, .. }
             | Command::SetAltitude { unit, .. } | Command::Stop { unit } | Command::Patrol { unit, .. }
             | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. }
-            | Command::Fire { unit, .. } => unit,
+            | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } => unit,
         }
     }
 }
@@ -265,6 +267,7 @@ impl Engine {
         world.insert_resource(weapons::EngageLog::default());
         world.insert_resource(weapons::PendingEffects::default());
         world.insert_resource(weapons::Harms::default());
+        world.insert_resource(sense::Jammers::default());
         Engine { world, schedules: Rate::ALL.iter().map(|&r| (r, schedule(r))).collect(), index: BTreeMap::new() }
     }
 
@@ -380,6 +383,13 @@ impl Engine {
     }
     pub fn weapon_model(&self, i: u32) -> Option<&weapons::WeaponModel> { self.world.resource::<weapons::WeaponModels>().0.get(i as usize) }
     /// Give a unit its weapons (replaces any previous arsenal).
+    /// Fit noise jammers to a unit (lot P5.6), switched off unless `on`.
+    pub fn fit_jammers(&mut self, unit: UnitId, j: Vec<sense::Jammer>) -> Result<(), String> {
+        if !self.index.contains_key(&unit) { return Err(format!("unit {} does not exist", unit.0)); }
+        if !j.is_empty() { self.world.resource_mut::<sense::Jammers>().0.insert(unit, j); }
+        Ok(())
+    }
+    pub fn jammers(&self, unit: UnitId) -> Option<&Vec<sense::Jammer>> { self.world.resource::<sense::Jammers>().0.get(&unit) }
     pub fn fit_weapons(&mut self, unit: UnitId, a: weapons::Arsenal) -> Result<(), String> {
         if !self.index.contains_key(&unit) { return Err(format!("unit {} does not exist", unit.0)); }
         let n = self.world.resource::<weapons::WeaponModels>().0.len();
@@ -464,6 +474,14 @@ impl Engine {
                 self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
                 continue;
             }
+            if let Command::SetJamming { unit, on } = c {
+                let ok = self.unit(unit).is_some_and(|u| u.alive) && self.world.resource::<sense::Jammers>().0.contains_key(&unit);
+                if ok { for j in self.world.resource_mut::<sense::Jammers>().0.get_mut(&unit).expect("checked").iter_mut() { j.on = on; } }
+                let mut st = self.world.resource_mut::<Stats>();
+                if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
+                self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
+                continue;
+            }
             if let Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. } = c {
                 let ok = self.index.contains_key(&unit) && self.unit(unit).is_some_and(|u| u.alive);
                 if ok {
@@ -539,7 +557,8 @@ impl Engine {
         if !ars.0.is_empty() || mun.next_id > 0 {
             let harms = self.world.resource::<weapons::Harms>();
             for b in bincode::serialize(&ars.0).expect("arsenals serialise").chunks(8).chain(bincode::serialize(mun).expect("munitions serialise").chunks(8))
-                .chain(bincode::serialize(&harms.0).expect("harms serialise").chunks(8)) {
+                .chain(bincode::serialize(&harms.0).expect("harms serialise").chunks(8))
+                .chain(bincode::serialize(&self.world.resource::<sense::Jammers>().0).expect("jammers serialise").chunks(8)) {
                 let mut w = [0u8; 8];
                 w[..b.len()].copy_from_slice(b);
                 f.add(u64::from_le_bytes(w));
@@ -573,7 +592,7 @@ fn apply(u: &mut Unit, c: Command) {
             if !matches!(u.task, Task::Grounded { .. }) { u.task = Task::Patrol { route, leg: 0, speed }; u.cmd_alt = alt; u.cmd_spd = speed; }
         },
         Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
-        Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } => {} // applied by `apply_orders`
+        Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } => {} // applied by `apply_orders`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

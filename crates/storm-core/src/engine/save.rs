@@ -53,6 +53,7 @@ pub struct Snapshot {
     pub munitions: super::weapons::Munitions,
     pub engagements: super::weapons::EngageLog,
     pub harms: super::weapons::Harms,
+    pub jammers: super::sense::Jammers,
 }
 
 /// Format 4 image (lot P4.7–P4.10): no weapons.
@@ -119,7 +120,7 @@ impl Snapshot {
             return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
                 stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
                 epoch: o.epoch, routes: o.routes, sensor_models: Default::default(), fits: Default::default(), pictures: Default::default(), signatures: Default::default(),
-                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default() });
+                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default(), jammers: Default::default() });
         }
         if v == 3 {
             let o: SnapshotV3 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -135,14 +136,14 @@ impl Snapshot {
             return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
                 stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
                 epoch: o.epoch, routes: o.routes, sensor_models: o.sensor_models, fits: o.fits, pictures, signatures: o.signatures,
-                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default() });
+                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default(), jammers: Default::default() });
         }
         if v == 4 {
             let o: SnapshotV4 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
             return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
                 stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
                 epoch: o.epoch, routes: o.routes, sensor_models: o.sensor_models, fits: o.fits, pictures: o.pictures, signatures: o.signatures,
-                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default() });
+                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default(), jammers: Default::default() });
         }
         bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))
     }
@@ -169,6 +170,7 @@ impl Engine {
             munitions: self.world.resource::<super::weapons::Munitions>().clone(),
             engagements: self.world.resource::<super::weapons::EngageLog>().clone(),
             harms: self.world.resource::<super::weapons::Harms>().clone(),
+            jammers: self.world.resource::<super::sense::Jammers>().clone(),
         }
     }
 
@@ -191,6 +193,7 @@ impl Engine {
         *e.world.resource_mut::<super::weapons::Munitions>() = s.munitions.clone();
         *e.world.resource_mut::<super::weapons::EngageLog>() = s.engagements.clone();
         *e.world.resource_mut::<super::weapons::Harms>() = s.harms.clone();
+        *e.world.resource_mut::<super::sense::Jammers>() = s.jammers.clone();
         for u in &s.units {
             if e.index.contains_key(&u.id) { return Err(format!("save: unit {} appears twice", u.id.0)); }
             e.insert(*u);

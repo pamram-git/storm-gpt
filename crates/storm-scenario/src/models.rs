@@ -304,7 +304,17 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
     let key = format!("sig:{}", p.key);
     let sig = match cache.get(&key) { Some(Some(i)) => *i, _ => { let i = e.add_signature(signature(p)); cache.insert(key, Some(i)); i } };
     e.set_signature(unit, sig)?;
+    // Noise jammers (lot P5.6), switched off: the player or the engagement rules turn them on.
+    let jam: Vec<storm_core::engine::sense::Jammer> = p.sensors.iter().filter_map(|k| base.sensors.iter().find(|s| &s.key == k))
+        .filter_map(|s| s.detail.as_ref()?.value.ecm).map(jammer).collect();
+    e.fit_jammers(unit, jam)?;
     Ok(())
+}
+
+/// Engine jammer from DB3K ECM values: peak power in W, gain in dB, bandwidth in kHz (R-D8:
+/// 50 000 for an airborne pod, 500 000 for the ALQ-99 or the SLQ-32 make 50 and 500 MHz).
+pub fn jammer(x: storm_data::EcmParams) -> storm_core::engine::sense::Jammer {
+    storm_core::engine::sense::Jammer { power: x.peak_power, gain_db: x.gain_db, bandwidth: (x.bandwidth * 1e3).max(1e6), on: false }
 }
 
 #[cfg(test)]

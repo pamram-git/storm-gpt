@@ -182,6 +182,71 @@ pub struct Emitter {
     pub sector: f64,
 }
 
+/// Noise jammer fitted to a unit (lot P5.6): peak power (W), antenna gain (dB), bandwidth
+/// (Hz) over which the power is spread.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Jammer { pub power: f64, pub gain_db: f64, pub bandwidth: f64, pub on: bool }
+
+impl Jammer {
+    /// Effective radiated power falling in a radar's receiver bandwidth (W).
+    pub fn erp_in_band(&self) -> f64 { self.power * math::pow(10.0, self.gain_db / 10.0) * (RADAR_BANDWIDTH / self.bandwidth.max(RADAR_BANDWIDTH)) }
+}
+
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Jammers(pub BTreeMap<UnitId, Vec<Jammer>>);
+
+/// Instantaneous bandwidth of a radar receiver (Hz) and the processing gain of the radar on its
+/// own echo (pulse compression, coherent integration) that noise jamming does not share. DB3K
+/// gives neither: typical values, documented in the P5 fiche.
+pub const RADAR_BANDWIDTH: f64 = 1e6;
+pub const PROCESSING_GAIN: f64 = 1e3;
+/// Half-width of a radar's main lobe for jamming (rad) and its sidelobe level.
+const JAM_LOBE: f64 = 2.0 * math::DEG;
+const SIDELOBE: f64 = 1e-3;
+
+/// A jammer radiating, as the radars see it.
+#[derive(Clone, Copy, Debug)]
+pub struct JamSource { pub unit: UnitId, pub side: u8, pub lat: f64, pub lon: f64, pub alt: f64, pub erp: f64 }
+
+/// Active jammers of the alive units, in id order.
+pub fn jam_sources<'a>(units: impl Iterator<Item = &'a Unit>, jammers: &Jammers) -> Vec<JamSource> {
+    if jammers.0.is_empty() { return Vec::new(); }
+    let mut v: Vec<JamSource> = units.filter(|u| u.alive).filter_map(|u| {
+        let erp: f64 = jammers.0.get(&u.id)?.iter().filter(|j| j.on).map(Jammer::erp_in_band).sum();
+        (erp > 0.0).then_some(JamSource { unit: u.id, side: u.side, lat: u.lat, lon: u.lon, alt: u.alt, erp })
+    }).collect();
+    v.sort_by_key(|j| j.unit);
+    v
+}
+
+/// Jamming-to-signal ratio at a radar against a target of cross-section `sigma` at range `r`
+/// (lot P5.6): J/S = ERP·G·4π·R⁴ / (Pt·Gt·σ·Rj²·Gp), main lobe when the jammer is the target
+/// (self-protection) or within 2° of it, sidelobe −30 dB otherwise (stand-off escort).
+pub fn jam_to_signal(em: &Emitter, sigma: f64, s: &Unit, tg: &Unit, r: f64, jam: &[JamSource]) -> f64 {
+    if jam.is_empty() { return 0.0; }
+    let gt = math::pow(10.0, em.gain_dbi / 10.0);
+    let brg_t = bearing(s, tg);
+    let mut js = 0.0;
+    for j in jam.iter().filter(|j| j.side != s.side) {
+        let (rj, g) = if j.unit == tg.id { (r, 1.0) } else {
+            let (d, b) = super::motion::distance_bearing(s.lat, s.lon, j.lat, j.lon);
+            let dz = j.alt - s.alt;
+            if d > horizon(s.alt.max(2.0), j.alt.max(2.0)) { continue; }
+            (math::sqrt(d * d + dz * dz), if math::wrap_pi(b - brg_t).abs() <= JAM_LOBE { 1.0 } else { SIDELOBE })
+        };
+        js += j.erp * g * 4.0 * math::PI * r * r * r * r / (em.peak_power.max(1.0) * gt * sigma.max(1e-4) * (rj * rj).max(1.0) * PROCESSING_GAIN);
+    }
+    js
+}
+
+/// Range (m) at which a radar gets a 50 % chance per scan on a self-protection jammer of ERP in
+/// band `erp` and cross-section `sigma`: the burn-through range, from the jamming equation alone
+/// (noise neglected), J/S = 1/SNR50.
+pub fn burn_through(em: &Emitter, sigma: f64, erp: f64) -> f64 {
+    let gt = math::pow(10.0, em.gain_dbi / 10.0);
+    math::sqrt(em.peak_power * gt * sigma * PROCESSING_GAIN / (snr50() * erp * 4.0 * math::PI))
+}
+
 /// Signatures of a target type by aspect [front, side, rear, top] (lot P4).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Signature {
@@ -534,7 +599,8 @@ fn masked_path(land: &dyn crate::ground::Land, slat: f64, slon: f64, h1: f64, tl
 ///   below 100 m at sea; ground clutter costs it 10 dB on vehicles.
 /// - Notch: a pulse-Doppler radar looking down does not see a target whose radial speed is
 ///   under 25 m/s (beaming, hovering, ships and vehicles).
-fn radar_pd(rp: RadarPhys, rcs: &[f64; 4], s: &Unit, tg: &Unit, dom: u8, r: f64, env: &Light) -> f64 {
+#[allow(clippy::too_many_arguments)]
+fn radar_pd(rp: RadarPhys, em: Option<&Emitter>, jam: &[JamSource], rcs: &[f64; 4], s: &Unit, tg: &Unit, dom: u8, r: f64, env: &Light) -> f64 {
     let rel = bearing(tg, s) - tg.hdg;
     let elev = math::atan2(s.alt - tg.alt, r.max(1.0));
     let mut sigma = aspect(rcs, rel, elev);
@@ -560,7 +626,12 @@ fn radar_pd(rp: RadarPhys, rcs: &[f64; 4], s: &Unit, tg: &Unit, dom: u8, r: f64,
     } else if dom == LAND {
         loss_db += 10.0;
     }
-    let snr = snr50() * math::pow(rp.r50_5m2 / r.max(1.0), 4.0) * (sigma / 5.0) * math::pow(10.0, -loss_db / 10.0);
+    let mut snr = snr50() * math::pow(rp.r50_5m2 / r.max(1.0), 4.0) * (sigma / 5.0) * math::pow(10.0, -loss_db / 10.0);
+    // Noise jamming (lot P5.6): S/(N+J).
+    if let Some(em) = em && !jam.is_empty() {
+        let js = jam_to_signal(em, sigma, s, tg, r, jam);
+        if js > 0.0 { snr = 1.0 / (1.0 / snr.max(1e-30) + js); }
+    }
     math::pow(PFA, 1.0 / (1.0 + snr))
 }
 
@@ -619,7 +690,7 @@ fn gauss2(seed: u64, t: Tick, key: u64, target: UnitId) -> (f64, f64) {
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModels>, fits: Res<Fits>, sigs: Res<Signatures>,
                      weather: Res<super::WeatherData>, epoch: Res<super::Epoch>, land: Res<super::LandData>, acoustics: Res<Acoustics>, los: Res<LosMemo>,
-                     mut pics: ResMut<Pictures>) {
+                     jammers: Res<Jammers>, mut pics: ResMut<Pictures>) {
     let t = clock.tick;
     let second = t.0 / 100;
     // Units in id order, with their domain; a grid of the alive ones.
@@ -633,6 +704,13 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
         let v: Vec<Emitter> = fits.0.get(&u.id)?.iter().filter(|f| f.on).filter_map(|f| models.0.get(f.model as usize)?.emitter).collect();
         (!v.is_empty()).then_some((u.id, v))
     }).collect();
+    // Jammers radiating (lot P5.6): they jam the radars and are heard by ESM like any emitter.
+    let jam = jam_sources(units.iter().copied(), &jammers);
+    let mut emitting = emitting;
+    for j in &jam {
+        let list = jammers.0.get(&j.unit).map(|v| v.iter().filter(|x| x.on).map(|x| Emitter { peak_power: x.power, gain_dbi: x.gain_db, frequency: 9e9, sector: math::PI }).collect::<Vec<_>>()).unwrap_or_default();
+        emitting.entry(j.unit).or_default().extend(list);
+    }
     let esm = |m: &SensorModel, s: &Unit, tg: &Unit, r: f64| esm_detect(m, s, tg, r, emitting.get(&tg.id)?);
     let env = Light { weather: &weather.0, tick: t };
     let moon_fraction = crate::astro::moon_illumination(epoch.unix_start + t.0 as f64 * TICK_S);
@@ -688,7 +766,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                             }
                             SensorKind::Radar if m.radar.is_some() => {
                                 let rcs = sigs.of.get(&tg.id).map(|&k| sigs.models[k as usize].rcs).unwrap_or([0.0; 4]);
-                                (radar_pd(m.radar.expect("checked"), &rcs, s, tg, doms[j], r, &env), Class::Detected)
+                                (radar_pd(m.radar.expect("checked"), m.emitter.as_ref(), &jam, &rcs, s, tg, doms[j], r, &env), Class::Detected)
                             }
                             _ => (p_detect(m, r), Class::Detected),
                         };
