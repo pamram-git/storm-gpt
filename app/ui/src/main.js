@@ -653,7 +653,7 @@ function startEnvironment(map) {
 }
 
 // ---- Unit card (lot P3.10) ------------------------------------------------------------------
-const CARD = { timer: null };
+const CARD = { timer: null, pending: new Map() };
 
 async function refreshCard() {
   const el = document.getElementById('card');
@@ -683,8 +683,14 @@ async function refreshCard() {
     let emcon = '';
     if (u.sensors.length) {
       const LEVELS = [['silence', 'Silence'], ['navigation', 'Nav.'], ['radars', 'Radars'], ['tout actif', 'Tout actif']];
+      // An order given is shown as pending until the engine applies it (at the next tick: on
+      // resume when paused).
+      const want = CARD.pending.get(SIM.selected);
+      if (want === u.emcon) CARD.pending.delete(SIM.selected);
+      const pending = CARD.pending.get(SIM.selected);
+      const note = pending ? `<div class="note">${SIM.frame && SIM.frame.paused ? 'ordre en attente : appliqué à la reprise du temps' : 'ordre envoyé…'}</div>` : '';
       emcon = m.side === 0 && u.alive
-        ? `<div class="emcon">${LEVELS.map(([k, t]) => `<button data-emcon="${k}" class="${u.emcon === k ? 'on' : ''}">${t}</button>`).join('')}</div>`
+        ? `<div class="emcon">${LEVELS.map(([k, t]) => `<button data-emcon="${k}" class="${pending === k ? 'pending' : !pending && u.emcon === k ? 'on' : ''}">${t}</button>`).join('')}</div>${note}`
         : '';
       if (!emcon) row('Émissions', u.emcon);
       const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -699,13 +705,18 @@ async function refreshCard() {
 
 function startCard() {
   // Emission orders from the unit card (one listener: the card is redrawn twice a second).
-  document.getElementById('card').addEventListener('click', (ev) => {
+  // pointerdown, not click: the card is redrawn twice a second, and a button replaced between
+  // the press and the release never receives the click.
+  document.getElementById('card').addEventListener('pointerdown', (ev) => {
     const b = ev.target.closest('button[data-emcon]');
     if (!b || SIM.selected == null || !tauri) return;
-    const seq = ++SIM.seq;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const seq = ++SIM.seq, unit = SIM.selected, level = b.dataset.emcon;
     SIM.sent.set(seq, performance.now());
-    tauri.core.invoke('sim_order', { seq, unit: SIM.selected, kind: 'emcon', level: b.dataset.emcon })
-      .then(() => setTimeout(refreshCard, 150)).catch((err) => report('emcon', err));
+    CARD.pending.set(unit, level);
+    tauri.core.invoke('sim_order', { seq, unit, kind: 'emcon', level })
+      .then(() => refreshCard()).catch((err) => { CARD.pending.delete(unit); report('emcon', err); });
   });
 }
 
