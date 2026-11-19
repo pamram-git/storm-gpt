@@ -228,6 +228,10 @@ pub struct RoadsData(pub Option<std::sync::Arc<crate::roads::RoadNet>>);
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Drives(pub BTreeMap<UnitId, Vec<crate::roads::Waypoint>>);
 
+/// Combat mass (kg) of each ground model, for bridge capacities (lot P6.2); 0 = unknown.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct GroundMasses(pub Vec<f64>);
+
 /// Destroyed bridges: road sections (lot P6.2).
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct BrokenBridges(pub std::collections::BTreeSet<u32>);
@@ -280,6 +284,7 @@ impl Engine {
         world.insert_resource(RoadsData::default());
         world.insert_resource(Drives::default());
         world.insert_resource(BrokenBridges::default());
+        world.insert_resource(GroundMasses::default());
         world.insert_resource(sense::SensorModels::default());
         world.insert_resource(sense::Fits::default());
         world.insert_resource(sense::Pictures::default());
@@ -347,6 +352,13 @@ impl Engine {
         v.0.push(m);
         (v.0.len() - 1) as u32
     }
+    /// Combat mass (kg) of a ground model: bridges too weak for it are not used (lot P6.2).
+    pub fn set_ground_mass(&mut self, model: u32, kg: f64) {
+        let mut v = self.world.resource_mut::<GroundMasses>();
+        if v.0.len() <= model as usize { v.0.resize(model as usize + 1, 0.0); }
+        v.0[model as usize] = kg.max(0.0);
+    }
+    pub fn ground_mass(&self, model: u32) -> f64 { self.world.resource::<GroundMasses>().0.get(model as usize).copied().unwrap_or(0.0) }
     pub fn ground_model(&self, i: u32) -> Option<&crate::ground::GroundModel> { self.world.resource::<GroundModels>().0.get(i as usize) }
     /// Land data for ground vehicles (default: flat, unknown cover).
     /// Road network of the theatre (lot P6.2); like the land, set again after loading a save.
@@ -516,7 +528,8 @@ impl Engine {
         let route = match (u.task, u.motion, &self.world.resource::<RoadsData>().0) {
             (Task::Goto { lat, lon, speed }, Motion::Ground(i), Some(net)) => {
                 let m = self.world.resource::<GroundModels>().0.get(i as usize).cloned();
-                m.and_then(|m| net.route((u.lat, u.lon), (lat, lon), m.road_speed, m.tracked, &self.world.resource::<BrokenBridges>().0))
+                let mass = self.ground_mass(i);
+                m.and_then(|m| net.route((u.lat, u.lon), (lat, lon), m.road_speed, m.tracked, mass, &self.world.resource::<BrokenBridges>().0))
                     .map(|w| (lat, lon, speed, w))
             }
             (Task::Drive { .. }, _, _) => return,

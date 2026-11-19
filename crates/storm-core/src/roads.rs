@@ -28,6 +28,17 @@ impl RoadClass {
             RoadClass::Track => if tracked { 0.6 } else { 0.5 },
         }
     }
+    /// Estimated load limit (kg) of a bridge of this class (decision of P, 19/11/2026): the
+    /// basemap has no bridge loads, so they follow the road. Main roads carry any vehicle;
+    /// local roads 50 t, unclassified roads 40 t, tracks 30 t (heavy tanks are kept off).
+    pub fn bridge_limit(self) -> Option<f64> {
+        match self {
+            RoadClass::Motorway | RoadClass::Trunk | RoadClass::Primary | RoadClass::Secondary => None,
+            RoadClass::Tertiary => Some(50_000.0),
+            RoadClass::Minor => Some(40_000.0),
+            RoadClass::Track => Some(30_000.0),
+        }
+    }
     pub fn code(self) -> u8 { self as u8 }
     pub fn from_code(c: u8) -> Option<RoadClass> {
         use RoadClass::*;
@@ -164,7 +175,7 @@ impl RoadNet {
     pub fn is_empty(&self) -> bool { self.data.sections.is_empty() }
 
     /// Nearest point of the network within `ACCESS_MAX` of (lat, lon) in radians.
-    fn nearest(&self, lat: f64, lon: f64, broken: &BTreeSet<u32>) -> Option<OnRoad> {
+    fn nearest(&self, lat: f64, lon: f64, mass: f64, broken: &BTreeSet<u32>) -> Option<OnRoad> {
         let (cy, cx) = (((lat * 180.0 / PI) / CELL).floor() as i32, ((lon * 180.0 / PI) / CELL).floor() as i32);
         // 0.02° is about 2.2 km north-south and 1.3 km east-west at 55°N: 3 cells around cover 3 km.
         let mut best: Option<OnRoad> = None;
@@ -173,7 +184,7 @@ impl RoadNet {
             for dx in -3..=3 {
                 let Some(list) = self.cells.get(&(cy + dy, cx + dx)) else { continue };
                 for &s in list {
-                    if !seen.insert(s) || broken.contains(&s) { continue; }
+                    if !seen.insert(s) || self.blocked(s, mass, broken) { continue; }
                     let pts = self.section_points(s);
                     let k = math::cos(lat);
                     let mut run = 0.0;
@@ -203,12 +214,21 @@ impl RoadNet {
         best
     }
 
-    /// Fastest route from `from` to `to` (radians) for a vehicle of road speed `v` (m/s), or None
-    /// when driving straight is as fast or no road is in reach. `broken`: destroyed bridges.
-    pub fn route(&self, from: (f64, f64), to: (f64, f64), v: f64, tracked: bool, broken: &BTreeSet<u32>) -> Option<Vec<Waypoint>> {
+    /// Whether a vehicle of `mass` kg (0 = unknown) may not use section `s`: destroyed bridge,
+    /// or a bridge too weak for it.
+    pub fn blocked(&self, s: u32, mass: f64, broken: &BTreeSet<u32>) -> bool {
+        if broken.contains(&s) { return true; }
+        let sec = self.data.sections[s as usize];
+        sec.bridge && mass > 0.0 && sec.class.bridge_limit().is_some_and(|l| mass > l)
+    }
+
+    /// Fastest route from `from` to `to` (radians) for a vehicle of road speed `v` (m/s) and
+    /// combat mass `mass` (kg, 0 = unknown), or None when driving straight is as fast or no road
+    /// is in reach. `broken`: destroyed bridges.
+    pub fn route(&self, from: (f64, f64), to: (f64, f64), v: f64, tracked: bool, mass: f64, broken: &BTreeSet<u32>) -> Option<Vec<Waypoint>> {
         if self.is_empty() || v <= 0.0 { return None; }
-        let a = self.nearest(from.0, from.1, broken)?;
-        let b = self.nearest(to.0, to.1, broken)?;
+        let a = self.nearest(from.0, from.1, mass, broken)?;
+        let b = self.nearest(to.0, to.1, mass, broken)?;
         let off_speed = v * OFFROAD_PLAN;
         let speed = |c: RoadClass| v * c.factor(tracked);
         let direct = dist(from, to) / off_speed;
@@ -251,7 +271,7 @@ impl RoadNet {
                 best_path = Some(path);
             }
             for &s in &self.adj[node as usize] {
-                if broken.contains(&s) { continue; }
+                if self.blocked(s, mass, broken) { continue; }
                 let sec = secs[s as usize];
                 let other = if sec.a == node { sec.b } else { sec.a };
                 let c = gn + self.len[s as usize] / speed(sec.class);
@@ -352,12 +372,12 @@ mod tests {
         let net = square();
         // From near the south-west corner to near the north-east corner: 2 roads (about 20 km)
         // at full speed beat 14 km across country at 45 %.
-        let w = net.route(r(54.001, 23.001), r(54.089, 23.149), 15.0, true, &BTreeSet::new()).expect("road route");
+        let w = net.route(r(54.001, 23.001), r(54.089, 23.149), 15.0, true, 0.0, &BTreeSet::new()).expect("road route");
         assert!(w.len() >= 4);
         assert!(w.iter().any(|p| p.road == Some(RoadClass::Primary)));
         assert_eq!(w.last().map(|p| (p.lat, p.lon)), Some(r(54.089, 23.149)));
         // Short hop: driving straight is faster, no route.
-        assert!(net.route(r(54.04, 23.07), r(54.045, 23.075), 15.0, true, &BTreeSet::new()).is_none());
+        assert!(net.route(r(54.04, 23.07), r(54.045, 23.075), 15.0, true, 0.0, &BTreeSet::new()).is_none());
     }
 
     #[test]
@@ -365,20 +385,33 @@ mod tests {
         let net = square();
         let from = r(54.0005, 23.06);
         let to = r(54.0005, 23.14);
-        let w = net.route(from, to, 15.0, true, &BTreeSet::new());
+        let w = net.route(from, to, 15.0, true, 0.0, &BTreeSet::new());
         // Along the south road: straight is shorter than 45 % speed? 5 km at 15 m/s vs 5 km at 6.75 m/s: road wins.
         let w = w.expect("route along the south road");
         assert!(w.iter().all(|p| p.lat < 54.0006 * PI / 180.0));
         // South road cut: the way round the square is longer than across country, so none.
         let broken: BTreeSet<u32> = [0].into_iter().collect();
-        assert!(net.route(from, to, 15.0, true, &broken).is_none());
+        assert!(net.route(from, to, 15.0, true, 0.0, &broken).is_none());
+    }
+
+    #[test]
+    fn weak_bridge_keeps_heavy_tanks_off() {
+        // The south road is a track bridge (30 t): a 46 t tank cannot use it, a 19 t carrier can.
+        let mut net = square();
+        net.data.sections[0].class = RoadClass::Track;
+        net.data.sections[0].bridge = true;
+        let net = RoadNet::new(net.data);
+        let (from, to) = (r(54.0005, 23.06), r(54.0005, 23.14));
+        assert!(net.route(from, to, 15.0, true, 19_000.0, &BTreeSet::new()).is_some());
+        assert!(net.route(from, to, 15.0, true, 46_000.0, &BTreeSet::new()).is_none());
+        assert_eq!(RoadClass::Primary.bridge_limit(), None);
     }
 
     #[test]
     fn deterministic() {
         let net = square();
-        let a = net.route(r(54.001, 23.001), r(54.089, 23.149), 15.0, false, &BTreeSet::new());
-        let b = net.route(r(54.001, 23.001), r(54.089, 23.149), 15.0, false, &BTreeSet::new());
+        let a = net.route(r(54.001, 23.001), r(54.089, 23.149), 15.0, false, 0.0, &BTreeSet::new());
+        let b = net.route(r(54.001, 23.001), r(54.089, 23.149), 15.0, false, 0.0, &BTreeSet::new());
         assert_eq!(a, b);
     }
 }

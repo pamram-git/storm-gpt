@@ -70,7 +70,9 @@ pub fn build(base: &Base, n: usize, seed: u64) -> Result<Engine, String> {
         let ground = if d == Domain::Ground {
             *ground_models.entry(platform).or_insert_with(|| models::ground_model(&base.platforms[platform as usize]).map(|m| {
                 let fuel = m.fuel_max;
-                (e.add_ground_model(m), fuel)
+                let k = e.add_ground_model(m);
+                if let Some(t) = &base.platforms[platform as usize].mass { e.set_ground_mass(k, t.value); }
+                (k, fuel)
             }))
         } else { None };
         let (motion, spd, fuel, speed) = match (model, sea) {

@@ -287,7 +287,11 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
                     (Motion::Sea(k), depth, 0.0, m.fuel_max, u.speed_kt.map(|v| v * KT).unwrap_or(vmax * 0.6))
                 }
                 Domain::Ground => {
-                    let k = *ground.entry(idx).or_insert_with(|| models::ground_model(p).map(|m| e.add_ground_model(m)));
+                    let k = *ground.entry(idx).or_insert_with(|| models::ground_model(p).map(|m| {
+                        let k = e.add_ground_model(m);
+                        if let Some(t) = &p.mass { e.set_ground_mass(k, t.value); }
+                        k
+                    }));
                     match k {
                         Some(k) => (Motion::Ground(k), 0.0, 0.0, e.ground_model(k).expect("just added").fuel_max, u.speed_kt.map(|v| v * KT).unwrap_or(vmax)),
                         None => (Motion::Kinematic, 0.0, 0.0, 0.0, u.speed_kt.map(|v| v * KT).unwrap_or(vmax)),

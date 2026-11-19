@@ -16,7 +16,7 @@
 //!   storm kinematics <base.bin>                      engine range of the key missiles against their published range (P5.3)
 //!   storm roads-build <vector.pmtiles> <roads.bin> <lon0> <lat0> <lon1> <lat1>   road network of an area from the
 //!                                                    Protomaps basemap (P6.2): extraction, statistics, file
-//!   storm roads <roads.bin> <lat0> <lon0> <lat1> <lon1> [tracked|wheeled] [km/h]   fastest route between two points
+//!   storm roads <roads.bin> <lat0> <lon0> <lat1> <lon1> [tracked|wheeled] [km/h] [tonnes]   fastest route between two points
 //!   storm version
 
 use storm_scenario as scenario;
@@ -497,8 +497,9 @@ fn roads_route(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     let (from, to) = ((f(3)?, f(4)?), (f(5)?, f(6)?));
     let tracked = args.get(7).map(String::as_str) != Some("wheeled");
     let v = args.get(8).and_then(|s| s.parse::<f64>().ok()).unwrap_or(60.0) / 3.6;
+    let mass = args.get(9).and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0) * 1000.0;
     let t1 = now();
-    let r = net.route(from, to, v, tracked, &std::collections::BTreeSet::new());
+    let r = net.route(from, to, v, tracked, mass, &std::collections::BTreeSet::new());
     let ms = t1.elapsed().as_secs_f64() * 1000.0;
     match r {
         None => println!("no road route faster than driving straight ({ms:.1} ms)"),
