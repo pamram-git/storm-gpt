@@ -18,6 +18,7 @@
 use super::sense::{self, Pictures, AIR, LAND, SUBSURFACE, SURFACE};
 use super::{Clock, Unit, UnitId};
 use crate::math;
+use crate::missile;
 use crate::time::Tick;
 use bevy_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -56,6 +57,13 @@ pub struct WeaponModel {
     pub pok: [f64; 4],
     /// Needs a fire-control channel (illumination or command guidance) while in flight.
     pub needs_channel: bool,
+    /// Calibrated missile kinematics (lot P5.3) and profile against surface targets; weapons
+    /// without them fly the placeholder pursuit (guns, torpedoes, bombs until P5.7).
+    pub kin: Option<missile::Params>,
+    pub profile: missile::Profile,
+    /// Second stage released at a distance from the aim (m), e.g. the supersonic terminal stage
+    /// of the 3M54 Kalibr: index of its model.
+    pub stage: Option<(u32, f64)>,
 }
 
 /// One launcher: a mount with one weapon type.
@@ -137,11 +145,20 @@ pub struct Munition {
     pub channel: bool,
     /// Last aim point known (lat, lon, alt): flown to when the aim is lost.
     pub aim_point: (f64, f64, f64),
+    /// Missile flight (lot P5.3): flight path angle (rad), time since launch or staging (s),
+    /// sustainer impulse spent (N·s), and the line of sight of the previous step (unit vector
+    /// east, north, up and range) for proportional navigation.
+    pub gamma: f64,
+    pub t_flight: f64,
+    pub impulse: f64,
+    pub los: Option<(f64, f64, f64, f64)>,
+    /// Cruise altitude against a surface target: the profile's, or the launch altitude.
+    pub cruise: f64,
 }
 
 /// Why a munition ended without reaching a unit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Loss { Missed, OutOfRange }
+pub enum Loss { Missed, OutOfRange, Spent, Crashed }
 
 /// Engagement log entry.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -263,10 +280,19 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             let (_, brg) = super::motion::distance_bearing(u.lat, u.lon, la, lo);
             let mid = mun.next_id;
             mun.next_id += 1;
-            let alt = if m.kind == WeaponKind::Torpedo { u.alt.min(-5.0) } else { u.alt };
+            let alt = if m.kind == WeaponKind::Torpedo { u.alt.min(-5.0) } else if m.kin.is_some() { u.alt.max(10.0) } else { u.alt };
+            // Missiles leave at the launcher's speed (aircraft) or from rest, climbing out of a
+            // surface launcher; the placeholder weapons fly at their constant speed.
+            let airborne = sense::domain_of(u) == AIR;
+            let (spd, gamma) = match m.kin {
+                Some(_) if airborne => (u.spd, 0.0),
+                Some(_) => (0.0, if d == 0 { 0.6 } else { 0.3 }),
+                None => (m.speed, 0.0),
+            };
             mun.live.insert(mid, Munition { id: mid, weapon: w, shooter: id, side: u.side, aim: sv.aim, domain: d as u8,
-                lat: u.lat, lon: u.lon, alt, hdg: brg, spd: m.speed, launched: t, range_left: m.range_max[d],
-                channel: m.needs_channel, aim_point: (la, lo, al) });
+                lat: u.lat, lon: u.lon, alt, hdg: brg, spd, launched: t, range_left: m.range_max[d],
+                channel: m.needs_channel, aim_point: (la, lo, al), gamma, t_flight: 0.0, impulse: 0.0, los: None,
+                cruise: if m.profile.cruise_alt > 0.0 { m.profile.cruise_alt } else { alt } });
             if m.needs_channel { *held.entry(id).or_default() += 1; }
             log.push(Event::Launch { t, munition: mid, shooter: id, weapon: w, aim: sv.aim });
             let l = &mut a.launchers[li];
@@ -277,17 +303,31 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
     }
 
     // Munitions, in id order.
-    let mut ended = Vec::new();
+    let mut ended: Vec<(u32, Result<(), Loss>)> = Vec::new();
     for (&mid, m) in mun.live.iter_mut() {
-        let Some(wm) = models.0.get(m.weapon as usize) else { ended.push((mid, None)); continue };
+        let Some(wm) = models.0.get(m.weapon as usize) else { ended.push((mid, Err(Loss::Missed))); continue };
         if let Some((la, lo, al, _)) = aim_point(m.aim, m.side, &units, &pics, t) { m.aim_point = (la, lo, al); }
         let (la, lo, al) = m.aim_point;
         let (dist, brg) = super::motion::distance_bearing(m.lat, m.lon, la, lo);
+        if let Some(p) = &wm.kin {
+            // Second stage: switch model at the release distance.
+            if let Some((next, release)) = wm.stage && dist <= release {
+                m.weapon = next;
+                (m.t_flight, m.impulse) = (0.0, 0.0);
+                continue;
+            }
+            match fly_missile(m, p, &wm.profile, (la, lo, al), dist, brg) {
+                Flight::Flying => {}
+                Flight::Arrived => ended.push((mid, Ok(()))),
+                Flight::Ended(why) => ended.push((mid, Err(why))),
+            }
+            continue;
+        }
         let step = m.spd * DT;
         if dist <= step {
             (m.lat, m.lon) = (la, lo);
             m.alt = if wm.kind == WeaponKind::Torpedo { al.min(-5.0) } else { al };
-            ended.push((mid, Some(())));
+            ended.push((mid, Ok(())));
             continue;
         }
         (m.lat, m.lon) = super::motion::destination(m.lat, m.lon, brg, step);
@@ -296,11 +336,11 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         let target_alt = if wm.kind == WeaponKind::Torpedo { al.min(-5.0) } else { al };
         m.alt += (target_alt - m.alt) * (step / dist).min(1.0);
         m.range_left -= step;
-        if m.range_left <= 0.0 { ended.push((mid, None)); }
+        if m.range_left <= 0.0 { ended.push((mid, Err(Loss::OutOfRange))); }
     }
     for (mid, arrived) in ended {
         let Some(m) = mun.live.remove(&mid) else { continue };
-        if arrived.is_none() { log.push(Event::Lost { t, munition: mid, why: Loss::OutOfRange }); continue; }
+        if let Err(why) = arrived { log.push(Event::Lost { t, munition: mid, why }); continue; }
         // Nearest unit of another side, in the aimed domain, within the arrival radius.
         let bit = [AIR, SURFACE, LAND, SUBSURFACE][m.domain as usize];
         let mut best: Option<(f64, UnitId)> = None;
@@ -315,4 +355,63 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             None => Event::Lost { t, munition: mid, why: Loss::Missed },
         });
     }
+}
+
+/// Outcome of one missile step.
+enum Flight { Flying, Arrived, Ended(Loss) }
+
+/// Navigation constant of proportional navigation.
+const PN_N: f64 = 4.0;
+
+/// One 10 Hz step of a missile on its calibrated kinematics (lot P5.3): proportional navigation
+/// onto the aim point in three dimensions against an air target; against a surface or land
+/// target, horizontal proportional navigation with the altitude profile (cruise, low terminal
+/// run, final dive).
+fn fly_missile(m: &mut Munition, p: &missile::Params, prof: &missile::Profile, aim: (f64, f64, f64), dist: f64, brg: f64) -> Flight {
+    let al = aim.2;
+    let st = missile::State { v: m.spd, gamma: m.gamma, psi: m.hdg, h: m.alt, t: m.t_flight, impulse: m.impulse };
+    // Line of sight (east, north, up) and its rate.
+    let dz = al - m.alt;
+    let range = math::sqrt(dist * dist + dz * dz).max(1e-6);
+    let u = (dist * math::sin(brg) / range, dist * math::cos(brg) / range, dz / range);
+    let (cg, sg, cp, sp) = (math::cos(st.gamma), math::sin(st.gamma), math::cos(st.psi), math::sin(st.psi));
+    let e_up = (-sg * sp, -sg * cp, cg);
+    let e_right = (cp, -sp, 0.0);
+    let dot = |a: (f64, f64, f64), b: (f64, f64, f64)| a.0 * b.0 + a.1 * b.1 + a.2 * b.2;
+    let (mut a_v, mut a_h) = match m.los {
+        Some((ux, uy, uz, r0)) => {
+            let vc = ((r0 - range) / DT).max(st.v * 0.5);
+            let rate = ((u.0 - ux) / DT, (u.1 - uy) / DT, (u.2 - uz) / DT);
+            let a = (PN_N * vc * rate.0, PN_N * vc * rate.1, PN_N * vc * rate.2);
+            (dot(a, e_up), dot(a, e_right))
+        }
+        None => (0.0, 0.0),
+    };
+    // A pursuit term turns the missile towards the line of sight at launch and keeps it there.
+    let pursuit = 0.5 * st.v.max(50.0);
+    a_v += pursuit * dot(u, e_up);
+    a_h += pursuit * dot(u, e_right);
+    if m.domain != 0 {
+        // Surface or land: the altitude follows the profile until the final dive.
+        let dive = dist <= (st.v * 6.0).max(2_000.0);
+        if !dive {
+            let h_cmd = if dist <= prof.terminal_range { prof.terminal_alt } else { m.cruise };
+            a_v = missile::hold_altitude(&st, h_cmd.max(al + 2.0));
+        }
+    } else if dist > (st.v * 15.0).max(10_000.0) {
+        // Air target far away: mid-course at the target's altitude (the calibration path), then
+        // full three-dimensional navigation for the last 15 s.
+        a_v = missile::hold_altitude(&st, al);
+    }
+    // Arrival: the aim point is within this step, or it has just been passed (closest approach).
+    let step_len = st.v.max(1.0) * DT;
+    let passed = m.los.is_some_and(|(_, _, _, r0)| range > r0 && r0 < 5.0 * step_len);
+    m.los = Some((u.0, u.1, u.2, range));
+    if range <= 1.5 * step_len || passed { return Flight::Arrived; }
+    let (ns, horiz) = missile::step(p, &st, a_v, a_h, DT);
+    (m.lat, m.lon) = super::motion::destination(m.lat, m.lon, ns.psi, horiz);
+    (m.spd, m.gamma, m.hdg, m.alt, m.t_flight, m.impulse) = (ns.v, ns.gamma, ns.psi, ns.h, ns.t, ns.impulse);
+    if m.alt < 0.0 { return Flight::Ended(Loss::Crashed); }
+    if missile::spent(p, &ns) || ns.t > missile::T_MAX { return Flight::Ended(Loss::Spent); }
+    Flight::Flying
 }

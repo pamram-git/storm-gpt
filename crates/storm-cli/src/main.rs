@@ -13,6 +13,7 @@
 //!   storm land <theatre> <lat> <lon> [...]          surface, bare earth, land cover and ground surface at points
 //!   storm ocean <file.stoc> <month> <lat> <lon>      sound speed, temperature and salinity profile
 //!   storm scenario <base.bin> <scenario.toml> [minutes]   run a TOML scenario headless and report (STORM_GEO for land data)
+//!   storm kinematics <base.bin>                      engine range of the key missiles against their published range (P5.3)
 //!   storm version
 
 use storm_scenario as scenario;
@@ -165,6 +166,54 @@ fn endurance(args: &[String]) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// Engine range of the key missiles (lot P5.3 acceptance): longest range at which a round fired in
+/// the engine at the calibration reference still arrives, against the published range.
+fn kinematics_check(base: &storm_data::Base) {
+    use storm_core::engine::weapons::{Aim, Arsenal, Event, Launcher};
+    use storm_core::engine::{motion, Command, Motion, UnitId, UnitSpec};
+    println!("| Arme | Portée publiée (km) | Portée dans le moteur (km) | Écart |\n|---|---|---|---|");
+    for w in base.weapons.iter().filter(|w| w.published.is_some()) {
+        let Some(k) = w.detail.as_ref().and_then(|d| d.value.kinematics.clone()) else { continue };
+        let Some(m) = scenario::arms::weapon_model(w) else { continue };
+        let (h0, v0, g0, ht, vt) = k.reference;
+        let d = w.published.as_ref().map(|p| p.value.domain).unwrap_or(0) as usize;
+        let arrives = |range: f64| {
+            let mut e = Engine::new(1);
+            let wi = e.add_weapon_model(m.clone());
+            let lat0 = 55.0 * storm_core::math::DEG;
+            let shooter = UnitSpec { id: UnitId(1), side: 0, platform: 0, lat: lat0, lon: 0.3, alt: h0, hdg: 0.0, max_speed: v0.max(1.0),
+                motion: Motion::Kinematic, spd: v0, fuel: 0.0, home: None };
+            let (lt, _) = motion::destination(lat0, 0.3, 0.0, range);
+            let target = UnitSpec { id: UnitId(2), side: 1, platform: 0, lat: lt, lon: 0.3, alt: if d == 0 { ht } else { 0.0 }, hdg: storm_core::math::PI,
+                max_speed: vt.max(1.0), motion: Motion::Kinematic, spd: vt.max(0.0), fuel: 0.0, home: None };
+            e.spawn(shooter).unwrap();
+            e.spawn(target).unwrap();
+            e.fit_weapons(UnitId(1), Arsenal { launchers: vec![Launcher { weapon: wi, ready: 1, capacity: 1, reserve: 0, cycle: 100, reload: 100, arcs: u16::MAX,
+                next: Tick(0), loading: None, salvo: None }], stores: vec![], channels: 9 }).unwrap();
+            let _ = g0;
+            e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Unit(UnitId(2)), salvo: 1 });
+            if std::env::var("STORM_TRACE").is_ok_and(|n| w.name.contains(&n)) {
+                for k in 1..400 {
+                    e.run_until(Tick(100 * 5 * k + 1));
+                    let Some(m) = e.munitions().first().copied() else { break };
+                    println!("   t {:>4} v {:>5.0} γ {:>6.3} h {:>6.0} impulse {:>9.0}", k * 5, m.spd, m.gamma, m.alt, m.impulse);
+                }
+                println!("   {:?}", e.engagements());
+            }
+            while e.tick() < Tick(100 * 4000) {
+                e.run_until(Tick(e.tick().0 + 1000));
+                if e.munitions().is_empty() { break; }
+            }
+            e.engagements().iter().any(|ev| matches!(ev, Event::Arrival { .. }))
+        };
+        if std::env::var("STORM_TRACE").is_ok_and(|n| w.name.contains(&n)) { arrives(0.6 * k.target_range); println!("budget {} terminal {} {} cruise {}", k.budget, k.terminal_alt, k.terminal_range, k.cruise_alt); continue; }
+        let (mut lo, mut hi) = (0.0, 2.0 * k.target_range);
+        for _ in 0..14 { let mid = 0.5 * (lo + hi); if arrives(mid) { lo = mid } else { hi = mid } }
+        let pubr = w.published.as_ref().map(|p| p.value.range).unwrap_or(k.target_range);
+        println!("| {} | {:.0} | {:.0} | {:+.0} % |", w.name, pubr / 1000.0, lo / 1000.0, (lo / pubr - 1.0) * 100.0);
+    }
 }
 
 fn scenario_run(args: &[String]) -> Result<(), String> {
@@ -402,6 +451,7 @@ fn main() {
         }
         // storm tl <stoc> <month> <lat> <lon> <zs> <zr> <f Hz> [sea state]: profile and STORM's
         // transmission loss every km (lot P4.6, comparison with a reference solution).
+        Some("kinematics") if args.len() >= 3 => kinematics_check(&load_base(&args[2])),
         Some("tl") if args.len() >= 9 => {
             let (m, la, lo): (u32, f64, f64) = (arg(&args, 3, 2), arg(&args, 4, 57.3), arg(&args, 5, 20.1));
             let (zs, zr, f, ss): (f64, f64, f64, f64) = (arg(&args, 6, 50.0), arg(&args, 7, 50.0), arg(&args, 8, 1000.0), arg(&args, 9, 0.0));

@@ -432,7 +432,7 @@ fn db3k_weapon_detail(d: &Connection, id: i64, sensor_ids: &mut BTreeMap<i64, ()
         target_speed: span(v[32], v[33], KT), target_altitude: alt(v[34], v[35], v[36], v[37]),
         snap_altitude: p(v[38]), can_act_as_sensor: v[39] != 0.0, max_flight_time: p(v[40]), detonation_delay: p(v[41]), torpedo,
         propulsion: db3k_propulsion(d, "DataWeaponPropulsion", id)?, seekers, warheads, codes: codes_of("DataWeaponCodes")?, targets: codes_of("DataWeaponTargets")?,
-        wra, directors: dirs.iter().map(|s| format!("db3k:sensor:{s}")).collect(), rcs, ir_detection: ir,
+        wra, directors: dirs.iter().map(|s| format!("db3k:sensor:{s}")).collect(), rcs, ir_detection: ir, kinematics: None,
     }))
 }
 
@@ -773,6 +773,7 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
     // --- WinSPMBT weapons for ground vehicles that have none from DB3K -------------------------
     merge_log += &spmbt_weapons(&s, &mut platforms, &mut weapons)?;
     merge_log += &weapon_coverage(&weapons, &platforms);
+    merge_log += &crate::kinematics::calibrate_all(&mut weapons, &platforms);
 
     let base = Base { format: BASE_FORMAT, theatre: "Baltic / Kaliningrad".into(), year: YEAR, platforms, sensors, weapons };
     std::fs::create_dir_all(out).map_err(|x| x.to_string())?;

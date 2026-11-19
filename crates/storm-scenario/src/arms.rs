@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 use storm_core::engine::weapons::{Arsenal, Launcher, Store, WeaponKind, WeaponModel};
 use storm_core::engine::{Engine, UnitId};
 use storm_core::time::Tick;
+use storm_core::missile::{Band, Params, Profile, Sustain};
 use storm_data::{Base, Load, Platform, Weapon};
 
 /// Engine weapon type from a base weapon; `None` when it can engage nothing.
@@ -23,7 +24,9 @@ pub fn weapon_model(w: &Weapon) -> Option<WeaponModel> {
         2005..=2007 => WeaponKind::Decoy,
         _ => WeaponKind::Other,
     };
-    let range_max = [x.range[0].max, x.range[1].max, x.range[2].max, x.range[3].max];
+    let mut range_max = [x.range[0].max, x.range[1].max, x.range[2].max, x.range[3].max];
+    // A published range (key weapons, P5.1) sets the launch envelope of its domain.
+    if let Some(p) = &w.published { range_max[p.value.domain as usize % 4] = p.value.range; }
     if range_max.iter().all(|r| *r <= 0.0) { return None; }
     let table = x.propulsion.iter().flat_map(|e| e.performance.iter()).map(|r| r.speed).fold(0.0_f64, f64::max);
     // Placeholder speed until the energy model of P5.3: fastest row of the speed table, torpedo
@@ -41,7 +44,18 @@ pub fn weapon_model(w: &Weapon) -> Option<WeaponModel> {
         range_min: [x.range[0].min, x.range[1].min, x.range[2].min, x.range[3].min], range_max, speed,
         explosive: x.warheads.iter().map(|h| h.explosive_mass * h.count as f64).sum(), pok: x.pok,
         needs_channel: x.codes.iter().any(|c| matches!(c, 1001 | 1002)),
+        kin: x.kinematics.as_ref().map(params),
+        profile: x.kinematics.as_ref().map(|k| Profile { cruise_alt: k.cruise_alt, terminal_alt: k.terminal_alt, terminal_range: k.terminal_range })
+            .unwrap_or(Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 }),
+        stage: None,
     })
+}
+
+/// Engine kinematics from the calibrated values of the base.
+fn params(k: &storm_data::Kinematics) -> Params {
+    Params { mass0: k.mass0, mass_bo: k.mass_bo, burn: k.burn, thrust: k.thrust, area: k.area, k_drag: k.k_drag, k_induced: k.k_induced,
+        cn_max: k.cn_max, n_max: k.n_max, v_min: k.v_min,
+        sustain: k.air_breathing.then(|| Sustain { budget: k.budget, table: k.table.iter().map(|&(a, b, v)| Band { alt_min: a, alt_max: b, speed: v }).collect() }) }
 }
 
 fn ticks(s: f64) -> u64 { (s.max(0.0) * 100.0).round() as u64 }
@@ -50,7 +64,16 @@ fn ticks(s: f64) -> u64 { (s.max(0.0) * 100.0).round() as u64 }
 fn model_of(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32>>, key: &str) -> Option<u32> {
     let ck = format!("wpn:{key}");
     if let Some(i) = cache.get(&ck) { return *i; }
-    let i = base.weapons.iter().find(|w| w.key == key).and_then(weapon_model).map(|m| e.add_weapon_model(m));
+    let Some(w) = base.weapons.iter().find(|w| w.key == key) else { cache.insert(ck, None); return None };
+    let Some(mut m) = weapon_model(w) else { cache.insert(ck, None); return None };
+    // A warhead that releases another weapon (terminal stage) makes a two-stage missile.
+    let payload = w.detail.as_ref().and_then(|d| d.value.warheads.iter().find_map(|h| h.payload.clone()));
+    if let Some(pk) = payload.filter(|k| k.starts_with("db3k:weapon:") && k.as_str() != key) {
+        let release = base.weapons.iter().find(|x| x.key == pk).and_then(|x| x.detail.as_ref())
+            .map(|d| d.value.kinematics.as_ref().map(|k| k.achieved).unwrap_or(d.value.range[1].max) * 0.6).unwrap_or(0.0);
+        if let Some(si) = model_of(e, base, cache, &pk) && release > 0.0 { m.stage = Some((si, release)); }
+    }
+    let i = Some(e.add_weapon_model(m));
     cache.insert(ck, i);
     i
 }

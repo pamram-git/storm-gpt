@@ -11,6 +11,7 @@ pub mod flight;
 pub mod ground;
 pub mod naval;
 pub mod math;
+pub mod missile;
 pub mod rng;
 pub mod time;
 pub mod weather;

@@ -546,6 +546,41 @@ pub struct WeaponDetail {
     /// Radar cross-section by aspect (m², top = side) and IR detection ranges (m).
     pub rcs: Option<Aspects>,
     pub ir_detection: Option<Aspects>,
+    /// Calibrated kinematics of a missile (lot P5.3), computed when the base is built.
+    pub kinematics: Option<Kinematics>,
+}
+
+/// Calibrated energy model of a missile (lot P5.3, see `storm_core::missile`). SI units.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Kinematics {
+    /// Air-breathing (turbojet, ramjet) rather than rocket.
+    pub air_breathing: bool,
+    pub mass0: f64,
+    pub mass_bo: f64,
+    pub burn: f64,
+    pub thrust: f64,
+    pub area: f64,
+    pub k_drag: f64,
+    pub k_induced: f64,
+    pub cn_max: f64,
+    pub n_max: f64,
+    pub v_min: f64,
+    /// Sustainer impulse budget (N·s) of an air-breathing missile.
+    pub budget: f64,
+    /// Speed table by altitude band (alt min, alt max, m/s).
+    pub table: Vec<(f64, f64, f64)>,
+    /// Profile against surface and land targets: cruise altitude, terminal altitude and range.
+    pub cruise_alt: f64,
+    pub terminal_alt: f64,
+    pub terminal_range: f64,
+    /// Reference launch of the calibration: launch altitude and speed, initial path angle,
+    /// target altitude and head-on closing speed.
+    pub reference: (f64, f64, f64, f64, f64),
+    /// Range aimed at (m), whether it is a published value, range reached, burnout speed.
+    pub target_range: f64,
+    pub published: bool,
+    pub achieved: f64,
+    pub burnout: f64,
 }
 
 /// Weapons a mount, magazine or loadout holds (DB3K `DataWeaponRecord`).

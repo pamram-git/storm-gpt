@@ -12,6 +12,7 @@
 mod armes;
 mod export;
 mod import;
+mod kinematics;
 mod merge;
 mod recal;
 mod report;

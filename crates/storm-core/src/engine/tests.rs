@@ -604,7 +604,8 @@ use super::weapons::{Aim, Arsenal, Event, Launcher, Loss, Store, WeaponKind, Wea
 
 fn sam(range: f64, needs_channel: bool) -> WeaponModel {
     WeaponModel { name: "test SAM".into(), kind: WeaponKind::Missile, range_min: [1000.0, 1000.0, 0.0, 0.0],
-        range_max: [range, range, 0.0, 0.0], speed: 600.0, explosive: 20.0, pok: [0.8, 0.8, 0.0, 0.0], needs_channel }
+        range_max: [range, range, 0.0, 0.0], speed: 600.0, explosive: 20.0, pok: [0.8, 0.8, 0.0, 0.0], needs_channel,
+        kin: None, profile: crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 }, stage: None }
 }
 
 fn launcher(weapon: u32, ready: u32, reserve: u32, cycle_s: u64, reload_s: u64) -> Launcher {
@@ -748,4 +749,85 @@ fn save_resume_and_replay_with_munitions_in_flight_are_bit_identical() {
     assert_eq!(a.engagements(), c.engagements());
     assert_eq!(launches(&a).len(), 5);
     let _ = build();
+}
+
+// --- Missile kinematics in the engine (lot P5.3) -------------------------------------------------
+
+use crate::missile::{self as msl, Band, Motor, Reference, Spec};
+
+const KT: f64 = 1852.0 / 3600.0;
+
+fn bands(v: [f64; 4]) -> Vec<Band> {
+    vec![Band { alt_min: 0.0, alt_max: 3657.6, speed: v[0] * KT }, Band { alt_min: 3657.6, alt_max: 7315.2, speed: v[1] * KT },
+         Band { alt_min: 7315.2, alt_max: 10972.8, speed: v[2] * KT }, Band { alt_min: 10972.8, alt_max: 30000.0, speed: v[3] * KT }]
+}
+
+/// A weapon model with calibrated kinematics.
+fn calibrated(name: &str, spec: &Spec, domain: usize, profile: msl::Profile) -> (WeaponModel, f64) {
+    let mut spec = spec.clone();
+    spec.profile = profile;
+    let c = msl::calibrate(&spec);
+    let mut range_max = [0.0; 4];
+    range_max[domain] = spec.target_range * 1.5;
+    (WeaponModel { name: name.into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max, speed: 0.0, explosive: 20.0,
+        pok: [0.9; 4], needs_channel: false, kin: Some(c.params), profile, stage: None }, c.achieved)
+}
+
+/// Fire one round at a unit placed `range` m north and say whether it arrives.
+fn shot(w: &WeaponModel, shooter: UnitSpec, mut target: UnitSpec, range: f64) -> (bool, Vec<Event>) {
+    let mut e = Engine::new(21);
+    let wi = e.add_weapon_model(w.clone());
+    let (la, _) = motion::destination(shooter.lat, shooter.lon, 0.0, range);
+    target.lat = la;
+    e.spawn(shooter).unwrap();
+    e.spawn(target).unwrap();
+    e.fit_weapons(shooter.id, Arsenal { launchers: vec![launcher(wi, 1, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    e.submit(Command::Fire { unit: shooter.id, launcher: 0, aim: Aim::Unit(target.id), salvo: 1 });
+    e.run_until(Tick(100 * 1200));
+    let arrived = e.engagements().iter().any(|ev| matches!(ev, Event::Arrival { .. }));
+    (arrived, e.engagements().to_vec())
+}
+
+const NONE: msl::Profile = msl::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 };
+
+#[test]
+fn an_amraam_class_missile_reaches_a_head_on_target_within_15_percent_of_its_range() {
+    let spec = Spec { mass0: 161.5, diameter: 0.178, motor: Motor::Rocket, burn: Some(7.75), table: bands([1620.0, 1770.0, 2180.0, 2500.0]),
+        target_range: 120_000.0, reference: Reference { h_launch: 10_000.0, v_launch: 250.0, gamma0: 0.0, h_target: 10_000.0, v_target: 250.0 }, profile: NONE };
+    let (w, _) = calibrated("AMRAAM", &spec, 0, NONE);
+    let fighter = |id, side, hdg| mover(id, side, 55.0, 18.0, 10_000.0, hdg, 250.0);
+    let (near, ev) = shot(&w, fighter(1, 0, 0.0), fighter(2, 1, 180.0), 0.85 * 120_000.0);
+    assert!(near, "{ev:?}");
+    let (far, ev) = shot(&w, fighter(1, 0, 0.0), fighter(2, 1, 180.0), 1.15 * 120_000.0);
+    assert!(!far && ev.iter().any(|e| matches!(e, Event::Lost { why: Loss::Spent, .. })), "{ev:?}");
+    // The same shot at a target running away falls short well inside the head-on range.
+    let (tail, _) = shot(&w, fighter(1, 0, 0.0), fighter(2, 1, 0.0), 0.6 * 120_000.0);
+    assert!(!tail);
+}
+
+#[test]
+fn a_surface_to_air_missile_climbs_to_its_target_within_15_percent_of_its_range() {
+    let spec = Spec { mass0: 280.0, diameter: 0.254, motor: Motor::Rocket, burn: None, table: bands([1460.0, 1590.0, 1960.0, 2250.0]),
+        target_range: 50_000.0, reference: Reference { h_launch: 10.0, v_launch: 0.0, gamma0: 0.6, h_target: 8_000.0, v_target: 250.0 }, profile: NONE };
+    let (w, _) = calibrated("ESSM", &spec, 0, NONE);
+    let ship = mover(1, 0, 55.0, 18.0, 0.0, 0.0, 0.0);
+    let jet = mover(2, 1, 55.0, 18.0, 8_000.0, 180.0, 250.0);
+    assert!(shot(&w, ship, jet, 0.85 * 50_000.0).0);
+    assert!(!shot(&w, ship, jet, 1.15 * 50_000.0).0);
+}
+
+#[test]
+fn a_ramjet_anti_ship_missile_keeps_its_range_high_and_loses_it_low() {
+    let spec = Spec { mass0: 610.0, diameter: 0.36, motor: Motor::AirBreathing, burn: None, table: bands([1610.0, 1680.0, 1870.0, 2000.0]),
+        target_range: 70_000.0, reference: Reference { h_launch: 15_000.0, v_launch: 250.0, gamma0: 0.0, h_target: 15_000.0, v_target: 0.0 }, profile: NONE };
+    let prof = msl::Profile { cruise_alt: 15_000.0, terminal_alt: 10.0, terminal_range: 20_000.0 };
+    let (w, _) = calibrated("Kh-31A", &spec, 1, prof);
+    let ship = mover(2, 1, 55.0, 18.0, 0.0, 0.0, 0.0);
+    let jet = |alt| mover(1, 0, 55.0, 18.0, alt, 0.0, 250.0);
+    assert!(shot(&w, jet(15_000.0), ship, 0.85 * 70_000.0).0);
+    assert!(!shot(&w, jet(15_000.0), ship, 1.15 * 70_000.0).0);
+    // The same missile flying its whole course low (a sea-skimming profile from 5 km) goes far shorter.
+    let mut low = w.clone();
+    low.profile = msl::Profile { cruise_alt: 5_000.0, terminal_alt: 10.0, terminal_range: 20_000.0 };
+    assert!(!shot(&low, jet(5_000.0), ship, 0.85 * 70_000.0).0, "far shorter in thick air");
 }
