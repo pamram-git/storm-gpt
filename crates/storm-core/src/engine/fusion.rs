@@ -299,7 +299,8 @@ fn apply(tr: &mut Track, g: &Group, t: Tick) {
     // averaged into one (a bearing tracker), whose error falls with the root of their number.
     let mut pushed = false;
     for b in &g.bearings {
-        let same = tr.bearings.iter_mut().rev().find(|k| (t.0 - k.t.0) as f64 * TICK_S < BEARING_EVERY_S && dist(k.lat, k.lon, b.lat, b.lon) < 200.0);
+        // Kept in time order: only the last few seconds need looking at.
+        let same = tr.bearings.iter_mut().rev().take_while(|k| (t.0 - k.t.0) as f64 * TICK_S < BEARING_EVERY_S).find(|k| dist(k.lat, k.lon, b.lat, b.lon) < 200.0);
         match same {
             Some(k) => {
                 let n = f64::from(k.n);

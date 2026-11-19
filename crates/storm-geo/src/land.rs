@@ -41,10 +41,11 @@ static NEXT_ID: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize:
 /// mask is sampled every 3 km or so: a finer grid would only make the answer noisier and the
 /// lookups slower (tile cache misses on 1″ land cover).
 const SIGHT_PER_DEGREE: usize = 240;
+const SIGHT_LAST_MAX: usize = 16;
 
 thread_local! {
-    /// Last coarse block used by this thread: (land identity, block, values).
-    static SIGHT_LAST: RefCell<Option<SightEntry>> = const { RefCell::new(None) };
+    /// Last coarse blocks used by this thread: (land identity, block, values), newest first.
+    static SIGHT_LAST: RefCell<Vec<SightEntry>> = const { RefCell::new(Vec::new()) };
 }
 
 const DEG: f64 = 180.0 / PI;
@@ -91,7 +92,7 @@ impl GeoLand {
         let j = (((lat_deg * BLOCKS - f64::from(block.0)) * N as f64) as usize).min(N - 1);
         let i = (((lon_deg * BLOCKS - f64::from(block.1)) * N as f64) as usize).min(N - 1);
         let me = self.id;
-        let hit = SIGHT_LAST.with(|l| l.borrow().as_ref().filter(|(id, c, _)| *id == me && *c == block).map(|(_, _, v)| f64::from(v[j * N + i])));
+        let hit = SIGHT_LAST.with(|l| l.borrow().iter().find(|(id, c, _)| *id == me && *c == block).map(|(_, _, v)| f64::from(v[j * N + i])));
         if let Some(h) = hit { return h; }
         let found = self.sight.read().unwrap_or_else(|p| p.into_inner()).get(&block).cloned();
         let v = match found {
@@ -107,7 +108,11 @@ impl GeoLand {
             }
         };
         let h = f64::from(v[j * N + i]);
-        SIGHT_LAST.with(|l| *l.borrow_mut() = Some((me, block, v)));
+        SIGHT_LAST.with(|l| {
+            let mut l = l.borrow_mut();
+            l.insert(0, (me, block, v));
+            l.truncate(SIGHT_LAST_MAX);
+        });
         h
     }
 

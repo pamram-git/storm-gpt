@@ -649,6 +649,8 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                     for &j in cands {
                         let tg = units[j];
                         if tg.side == s.side || m.domains & doms[j] == 0 { continue; }
+                        // An ESM hears emitters only: the others are skipped before any geometry.
+                        if m.kind == SensorKind::Esm && !emitting.contains_key(&tg.id) { continue; }
                         let r = dist(s, tg);
                         if r > m.range_max { continue; }
                         let sonar = matches!(m.kind, SensorKind::SonarPassive | SensorKind::SonarActive);
