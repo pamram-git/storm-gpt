@@ -388,3 +388,29 @@ top_attack = true
 absent_ok = true
 confidence = "manufacturer"
 reference = "Saab / Wikipedia NLAW: more than 500 mm; overfly top attack"
+
+# ---------------------------------------------------------------- United States (nation added in lot P6)
+[[penetration]]
+weapon = "spmbt-weapon:12:105"
+munition = "M829A3"
+kinetic = 0.80
+range = 2000
+anti_era = true
+confidence = "estimated"
+reference = "Reddit TankPorn (M829A4 thread): M829A3 about 800 mm at 2 km, plate at 60 degrees"
+note = "low confidence; the M829 series performance is classified"
+
+[[penetration]]
+weapon = "spmbt-weapon:12:100"
+munition = "M829A4"
+kinetic = 0.85
+range = 2000
+anti_era = true
+confidence = "estimated"
+reference = "Reddit TankPorn (M829A4 thread): classified, likely 840-900 mm at 2 km"
+note = "low confidence; lower bound of the published estimate"
+
+[[check]]
+platform = "spmbt:12:517"
+value = "turret front 950 mm KE"
+reference = "battlefront forum: M1A2 SEPv2 about 960 mm KE claimed"

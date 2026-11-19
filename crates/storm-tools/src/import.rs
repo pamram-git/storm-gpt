@@ -38,10 +38,15 @@ pub const KT: f64 = NM / 3600.0;
 const YEAR: u16 = 2026;
 
 /// Theatre nations: ISO code, DB3K operator id, WinSPMBT nation id (absent for the Baltic states).
-pub const NATIONS: [(&str, i64, Option<u16>); 9] = [
+/// United States, United Kingdom and Norway added in lot P6 (NATO forward presence, P's decision of 19/11/2026).
+pub const NATIONS: [(&str, i64, Option<u16>); 12] = [
     ("RU", 2079, Some(11)), ("PL", 2074, Some(2)), ("DE", 2035, Some(44)), ("DK", 2025, Some(35)),
     ("SE", 2091, Some(66)), ("FI", 2031, Some(65)), ("EE", 2030, None), ("LV", 2051, None), ("LT", 2054, None),
+    ("US", 2101, Some(12)), ("GB", 2100, Some(7)), ("NO", 2067, Some(29)),
 ];
+
+/// Nations whose DB3K records are reduced to the latest record of each name (added in lot P6).
+const LATEST_ONLY: [&str; 3] = ["US", "GB", "NO"];
 
 /// WinSPMBT classes kept as ground vehicles/systems for the MVP (curated further in P0.1).
 const GROUND_CLASSES: [&str; 33] = ["MBT", "Medium Tank", "CS MBT", "Reserve Tank", "Airborne Lt Tank", "Close Support Tank",
@@ -759,8 +764,20 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
             let rows = st.query_map((op, YEAR), |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, Option<i64>>(2)?,
                 r.get::<_, Option<i64>>(3)?, r.get::<_, Option<i64>>(4)?, r.get::<_, Option<f64>>(5)?, r.get::<_, Option<f64>>(6)?,
                 r.get::<_, Option<f64>>(7)?, r.get::<_, Option<i64>>(8)?))).map_err(e)?;
+            let mut rows: Vec<_> = rows.collect::<Result<Vec<_>, _>>().map_err(e)?;
+            // Nations added in lot P6: DB3K keeps one record per refit with no end date; only the latest
+            // record of each name is kept (latest commissioning year, then highest ID).
+            if LATEST_ONLY.contains(&iso) {
+                let mut best: BTreeMap<String, (i64, i64)> = BTreeMap::new();
+                for r in &rows {
+                    let k = (r.3.unwrap_or(0), r.0);
+                    let b = best.entry(r.1.trim().to_lowercase()).or_insert(k);
+                    if k > *b { *b = k; }
+                }
+                rows.retain(|r| best.get(&r.1.trim().to_lowercase()).map(|b| b.1) == Some(r.0));
+            }
             for row in rows {
-                let (id, name, cat, y0, y1, len, wid, mass, crew) = row.map_err(e)?;
+                let (id, name, cat, y0, y1, len, wid, mass, crew) = row;
                 let p = db3k_record(&d, t, Db3kRow { id, name, cat, y0, y1, len, wid, mass, crew }, iso, &mut sensor_ids, &mut weapon_ids)?;
                 platforms.push(p);
             }
