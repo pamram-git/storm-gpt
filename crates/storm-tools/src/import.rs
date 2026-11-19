@@ -388,9 +388,17 @@ fn db3k_weapon_detail(d: &Connection, id: i64, sensor_ids: &mut BTreeMap<i64, ()
             where l.ID = ?1 order by l.ComponentNumber, h.ID").map_err(e)?;
     for row in wq.query_map([id], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, [num(r, 2)?, num(r, 3)?, num(r, 4)?, num(r, 5)?, num(r, 6)?, num(r, 7)?, num(r, 8)?, num(r, 9)?]))).map_err(e)? {
         let (h, name, x) = row.map_err(e)?;
-        warheads.push(Warhead { key: format!("db3k:warhead:{h}"), name: name.trim().into(), type_code: x[0] as u32, damage_points: p(x[1]),
-            explosive_code: x[2] as u32, explosive_mass: p(x[3]), count: x[4].max(1.0) as u32, caliber_code: x[5] as u32,
-            cluster_area: (x[6] > 0.0 && x[7] > 0.0).then_some((x[6], x[7])) });
+        // DB3K types 5002–5007 store the ID of what the warhead releases in DamagePoints.
+        let payload = match x[0] as u32 {
+            5002 => Some(format!("db3k:weapon:{}", x[1] as i64)), 5003 => Some(format!("db3k:aircraft:{}", x[1] as i64)),
+            5004 => Some(format!("db3k:ship:{}", x[1] as i64)), 5005 => Some(format!("db3k:submarine:{}", x[1] as i64)),
+            5006 => Some(format!("db3k:groundunit:{}", x[1] as i64)), 5007 => Some(format!("db3k:satellite:{}", x[1] as i64)),
+            _ => None,
+        };
+        let carrier = payload.is_some();
+        warheads.push(Warhead { key: format!("db3k:warhead:{h}"), name: name.trim().into(), type_code: x[0] as u32,
+            damage_points: if carrier { 0.0 } else { p(x[1]) }, explosive_code: x[2] as u32, explosive_mass: if carrier { 0.0 } else { p(x[3]) },
+            count: x[4].max(1.0) as u32, caliber_code: x[5] as u32, cluster_area: (x[6] > 0.0 && x[7] > 0.0).then_some((x[6], x[7])), payload });
     }
     let codes_of = |table: &str| -> Result<Vec<u32>, String> {
         let mut q = d.prepare(&format!("select distinct CodeID from {table} where ID = ?1 order by 1")).map_err(e)?;
@@ -621,7 +629,7 @@ fn spmbt_weapons(s: &Connection, platforms: &mut [Platform], weapons: &mut Vec<W
                     range_land_max: tr(pos(range), &src, Confidence::Estimated),
                     mass: None,
                     penetration_kinetic: tr(ke, &src, Confidence::Estimated),
-                    penetration_shaped: tr(pos(heat).map(|mm| mm / 1000.0), &src, Confidence::Estimated), detail: None });
+                    penetration_shaped: tr(pos(heat).map(|mm| mm / 1000.0), &src, Confidence::Estimated), detail: None, published: None });
                 known.insert(key.clone(), ());
                 n_new += 1;
             }
@@ -713,20 +721,29 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
     let mut weapons = Vec::new();
     {
         let mut st = d.prepare("select Name, Type, AirRangeMax, SurfaceRangeMax, LandRangeMax, Weight from DataWeapon where ID = ?1").map_err(e)?;
-        for &id in weapon_ids.keys() {
+        // Weapons released by another weapon's warhead (terminal stages) are added as they are found.
+        let mut todo: std::collections::BTreeSet<i64> = weapon_ids.keys().copied().collect();
+        let mut done = std::collections::BTreeSet::new();
+        while let Some(id) = todo.pop_first() {
+            if !done.insert(id) { continue; }
             if let Ok((name, kind, ra, rs, rl, w)) = st.query_row([id], |r| Ok((r.get::<_, String>(0)?, r.get::<_, Option<i64>>(1)?,
                 r.get::<_, Option<f64>>(2)?, r.get::<_, Option<f64>>(3)?, r.get::<_, Option<f64>>(4)?, r.get::<_, Option<f64>>(5)?))) {
                 let src = db3k("DataWeapon", id);
                 let detail = db3k_weapon_detail(&d, id, &mut sensor_ids, &mut BTreeMap::new())?;
+                for k in detail.iter().flat_map(|x| x.warheads.iter()).filter_map(|h| h.payload.as_deref()) {
+                    if let Some(Ok(n)) = k.strip_prefix("db3k:weapon:").map(|v| v.parse::<i64>()) && !done.contains(&n) { todo.insert(n); }
+                }
                 weapons.push(Weapon { key: format!("db3k:weapon:{id}"), name: name.trim().into(), kind: format!("db3k-type-{}", kind.unwrap_or(0)),
                     range_air_max: tr(pos(ra).map(|v| v * NM), &src, Confidence::Estimated),
                     range_surface_max: tr(pos(rs).map(|v| v * NM), &src, Confidence::Estimated),
                     range_land_max: tr(pos(rl).map(|v| v * NM), &src, Confidence::Estimated),
                     mass: tr(pos(w), &src, Confidence::Manufacturer), penetration_kinetic: None, penetration_shaped: None,
-                    detail: detail.map(|x| Traced::new(x, src.clone(), Confidence::Estimated)) });
+                    detail: detail.map(|x| Traced::new(x, src.clone(), Confidence::Estimated)), published: None });
             }
         }
+        weapons.sort_by_key(|w| w.key.rsplit(':').next().and_then(|v| v.parse::<i64>().ok()).unwrap_or(0));
     }
+    merge_log += &crate::armes::apply(&mut weapons, &corrections_path.with_file_name("armes.toml"))?;
 
     // --- Sensors referenced by the platforms and the weapons ---------------------------------
     let mut sensors = Vec::new();

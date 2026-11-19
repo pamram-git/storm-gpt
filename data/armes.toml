@@ -1,0 +1,337 @@
+# Published performance of the key weapons (lot P5.1, decision 4 of lot P5, list validated by P
+# on 19/11/2026). Open sources only, researched 19/11/2026. SI units: m, kg, m/s, s.
+#
+# These values do not replace the DB3K record: they are the targets the energy model of P5.3 is
+# calibrated against (range at the stated launch conditions) and the published masses kept beside
+# the DB3K figures. `range` is the maximum kinematic or launch range against the domain given;
+# `low_range` the range of the low-altitude (sea-skimming) profile when it is published separately.
+# confidence: "manufacturer" = manufacturer, export agency or official sheet; "estimated" = secondary
+# open source or estimate.
+
+# --- Air-to-air -----------------------------------------------------------------------------------
+
+[[weapon]]
+key = "db3k:weapon:718"
+name = "AIM-120C-7"
+domain = "air"
+range = 120000
+max_speed = 1372
+burn_time = 7.75
+mass = 161.5
+warhead_mass = 20
+confidence = "estimated"
+reference = "Wikipedia AIM-120 AMRAAM (Janes): C-5/6/7 161.5 kg, 20 kg warhead, 105-120 km, Mach 4; C-5 boost 7.75-8 s, same motor for C-7 and early D (open discussion of the motor)"
+note = "official range classified; launch conditions not published (high altitude, supersonic launcher assumed)"
+
+[[weapon]]
+key = "db3k:weapon:51"
+name = "AIM-120D"
+domain = "air"
+range = 160000
+max_speed = 1372
+burn_time = 7.75
+mass = 162.4
+warhead_mass = 20
+confidence = "estimated"
+reference = "NAVAIR AMRAAM fact sheet (AIM-120D 358 lb); Wikipedia AIM-120 AMRAAM: AIM-120D 160-180 km, Mach 4"
+note = "same motor as C-7; longer range from trajectory shaping and battery life"
+
+[[weapon]]
+key = "db3k:weapon:2056"
+name = "R-77-1 (RVV-SD)"
+domain = "air"
+range = 110000
+mass = 190
+warhead_mass = 22.5
+target_altitude_min = 20
+target_altitude_max = 25000
+confidence = "manufacturer"
+reference = "Rosoboronexport and FSVTS RVV-SD sheets: 190 kg, 22.5 kg warhead, up to 110 km head-on, 0.3 km minimum tail-chase, targets 0.02-25 km, 12 g"
+
+[[weapon]]
+key = "db3k:weapon:961"
+name = "Meteor"
+domain = "air"
+range = 200000
+max_speed = 1400
+mass = 190
+confidence = "estimated"
+reference = "MBDA Meteor data sheets (190 kg, ramjet, largest no-escape zone); Army Recognition and Wikipedia: maximum range 200 km+, no-escape zone 60 km+, Mach 4+"
+note = "official range only 'in excess of 100 km'; ramjet ignition from about Mach 1.8"
+
+[[weapon]]
+key = "db3k:weapon:371"
+name = "RB 101 Meteor"
+domain = "air"
+range = 200000
+max_speed = 1400
+mass = 190
+confidence = "estimated"
+reference = "same as Meteor (db3k:weapon:961), Swedish designation"
+
+[[weapon]]
+key = "db3k:weapon:1129"
+name = "IRIS-T"
+domain = "air"
+range = 25000
+mass = 87.4
+warhead_mass = 11.4
+confidence = "estimated"
+reference = "Wikipedia IRIS-T: 87.4 kg, 11.4 kg warhead, air-to-air range 25 km (SLS ground launch 12 km)"
+
+[[weapon]]
+key = "db3k:weapon:2053"
+name = "R-73M"
+domain = "air"
+range = 40000
+max_speed = 850
+mass = 110
+warhead_mass = 7.4
+confidence = "estimated"
+reference = "missilery.info R-73: RMD-2 (R-73M) 110 kg, 7.4 kg warhead, maximum launch range 40 km (RMD-1 20-30 km); Wikipedia R-73: Mach 2.5"
+note = "DB3K gives 10 nm (18.5 km), close to the R-73 RMD-1"
+
+# --- Surface-to-air -------------------------------------------------------------------------------
+
+[[weapon]]
+key = "db3k:weapon:926"
+name = "RIM-162C ESSM"
+domain = "air"
+range = 50000
+max_speed = 1170
+mass = 280
+warhead_mass = 39
+confidence = "manufacturer"
+reference = "Wikipedia RIM-162 ESSM and Strategypage: 280 kg, 39 kg warhead, 50 km+, top speed 4,210 km/h"
+
+[[weapon]]
+key = "db3k:weapon:927"
+name = "RIM-162B ESSM"
+domain = "air"
+range = 50000
+max_speed = 1170
+mass = 280
+warhead_mass = 39
+confidence = "manufacturer"
+reference = "same as RIM-162C"
+
+[[weapon]]
+key = "db3k:weapon:1195"
+name = "SM-2MR Block IIIA"
+domain = "air"
+range = 167000
+max_speed = 1190
+mass = 708
+target_altitude_max = 24400
+confidence = "manufacturer"
+reference = "US Navy Standard Missile fact file: SM-2 Block III/IIIA/IIIB MR 708 kg, up to 90 nmi; Wikipedia RIM-66: Mach 3.5, ceiling over 24,400 m"
+
+[[weapon]]
+key = "db3k:weapon:1113"
+name = "48N6E"
+domain = "air"
+range = 150000
+range_min = 3000
+max_speed = 2100
+mass = 1800
+warhead_mass = 145
+target_altitude_min = 10
+target_altitude_max = 27000
+confidence = "estimated"
+reference = "Deagel 48N6E (1,800 kg, 145 kg warhead, 150 km, 25 g); valka.cz S-300PM: 150 km, 3-5 km minimum, 10 m-27 km, 2,100 m/s"
+
+[[weapon]]
+key = "db3k:weapon:699"
+name = "48N6 (naval)"
+domain = "air"
+range = 150000
+range_min = 3000
+max_speed = 2100
+mass = 1800
+warhead_mass = 145
+target_altitude_min = 10
+target_altitude_max = 27000
+confidence = "estimated"
+reference = "same as 48N6E (db3k:weapon:1113)"
+
+[[weapon]]
+key = "db3k:weapon:3220"
+name = "9M96 (9M96E2 class)"
+domain = "air"
+range = 120000
+range_min = 1000
+mass = 420
+warhead_mass = 24
+target_altitude_min = 5
+target_altitude_max = 30000
+confidence = "estimated"
+reference = "Deagel 9M96 (9M96E2 up to 120 km, 5 m-30 km, 24 kg warhead); Wikipedia S-300: 9M96E2 420 kg, 1-120 km"
+
+[[weapon]]
+key = "db3k:weapon:2970"
+name = "9M317M"
+domain = "air"
+range = 70000
+range_min = 3500
+max_speed = 1550
+mass = 581
+warhead_mass = 62
+target_altitude_max = 35000
+confidence = "estimated"
+reference = "missilery.info Buk-M3: 9M317M 70 km, targets up to 35 km, 1,550 m/s; missilery.info and Deagel: 581 kg, 62 kg warhead (Shtil-1 9M317ME: 3.5-50 km)"
+
+[[weapon]]
+key = "db3k:weapon:2740"
+name = "57E6 (Pantsir-S1)"
+domain = "air"
+range = 20000
+range_min = 1200
+max_speed = 1300
+burn_time = 2
+mass = 74.5
+warhead_mass = 20
+target_altitude_min = 15
+target_altitude_max = 15000
+confidence = "manufacturer"
+reference = "Rostec Pantsir-S1M (57E6E 1.2-20 km, 15 m-15 km, 1,300 m/s); EDR Magazine (74.5 kg, 20 kg warhead); redstar.gr (mean speed 700 m/s over 20 km); boost 2 s (Wikipedia 57E6-E)"
+note = "two-stage: the booster is dropped, the dart coasts"
+
+[[weapon]]
+key = "db3k:weapon:2783"
+name = "CAMM"
+domain = "air"
+range = 25000
+range_min = 1000
+max_speed = 1020
+mass = 99
+warhead_mass = 10
+target_altitude_max = 10000
+confidence = "manufacturer"
+reference = "MBDA CAMM data sheet (99 kg, out to 25 km); Wikipedia CAMM (Janes): Mach 3 (1,020 m/s), 10 kg warhead, 10 km altitude"
+
+# --- Anti-ship ------------------------------------------------------------------------------------
+
+[[weapon]]
+key = "db3k:weapon:978"
+name = "Kh-35U"
+domain = "surface"
+range = 260000
+range_min = 7000
+max_speed = 290
+mass = 550
+warhead_mass = 145
+launch_altitude_min = 200
+launch_altitude_max = 10000
+launch_speed_min = 120
+launch_speed_max = 300
+cruise_altitude = 12
+confidence = "manufacturer"
+reference = "FSVTS Kh-35E/Kh-35UE sheet: 260 km, launch 0.2-10 km at Mach 0.35-0.9, cruise 10-15 m, 4 m terminal, Mach 0.8-0.85, aircraft version 550 kg, 145 kg warhead; Wikipedia Kh-35: turbofan 360 kgf"
+
+[[weapon]]
+key = "db3k:weapon:1309"
+name = "Kh-31A"
+domain = "surface"
+range = 70000
+low_range = 25000
+range_min = 7500
+max_speed = 1000
+mass = 610
+warhead_mass = 94
+launch_altitude_ref = 15000
+launch_altitude_min = 100
+launch_altitude_max = 15000
+launch_speed_min = 167
+launch_speed_max = 347
+confidence = "manufacturer"
+reference = "FSVTS and Rosoboronexport Kh-31A sheets: 50 km launched at 10 km, 70 km at 15 km, 25 km below 6.5 km; 7.5 km minimum; launcher 600-1,250 km/h; 1,000 m/s maximum, 600-700 m/s mean; 610 kg, 94 kg warhead"
+note = "reference case for the altitude dependence of range (P5.3); DB3K gives 60 nm (111 km)"
+
+[[weapon]]
+key = "db3k:weapon:3218"
+name = "3M54T Kalibr"
+domain = "surface"
+range = 440000
+max_speed = 990
+warhead_mass = 200
+confidence = "estimated"
+reference = "Wikipedia Kalibr: 3M54T/3M54K domestic 440-660 km (estimate), export 3M54TE 220 km; subsonic cruise, terminal sprint Mach 2.9 at 4.6 m, 200 kg warhead"
+note = "range of the domestic version is an estimate; lower bound kept"
+
+[[weapon]]
+key = "db3k:weapon:1173"
+name = "P-800 Oniks"
+domain = "surface"
+range = 600000
+low_range = 120000
+max_speed = 750
+mass = 3000
+warhead_mass = 250
+cruise_altitude = 14000
+confidence = "estimated"
+reference = "CSIS Missile Threat and Wikipedia P-800: 3,000 kg, Yakhont export 300 km hi-lo, 120 km lo-lo; 600 km for the Russian version; 750 m/s at altitude, Mach 2 (680 m/s) low; 250 kg warhead"
+note = "the low-low range is the export figure"
+
+[[weapon]]
+key = "db3k:weapon:299"
+name = "NSM Block 1"
+domain = "surface"
+range = 185000
+max_speed = 316
+mass = 407
+warhead_mass = 125
+confidence = "manufacturer"
+reference = "Kongsberg NSM technical data (407 kg, >185 km, high subsonic); Royal Australian Navy (Mach 0.93, 316 m/s); 125 kg warhead"
+
+[[weapon]]
+key = "db3k:weapon:20"
+name = "RBS 15 Mk3"
+domain = "surface"
+range = 200000
+max_speed = 300
+mass = 800
+warhead_mass = 200
+confidence = "manufacturer"
+reference = "Saab (range greater than 200 km); naval-technology: Mach 0.9; Wikipedia RBS 15: 800 kg with boosters, 650-660 kg in flight, 200 kg warhead, TRI 60-5 4.4 kN; boosters 3 s (missilery.info)"
+
+[[weapon]]
+key = "db3k:weapon:589"
+name = "Harpoon Block II (ship)"
+domain = "surface"
+range = 124000
+max_speed = 240
+mass = 690.8
+warhead_mass = 221
+confidence = "manufacturer"
+reference = "Royal Australian Navy Harpoon Block II: 690.8 kg with booster, 124 km, 272 kgf; US Navy fact file: warhead 488 lb; Wikipedia: 240 m/s"
+note = "DB3K warhead field is the explosive mass (98 kg), the published 221 kg is the whole warhead"
+
+# --- Torpedoes ------------------------------------------------------------------------------------
+
+[[weapon]]
+key = "db3k:weapon:348"
+name = "Tp 62"
+domain = "surface"
+range = 50000
+torpedo_cruise_speed = 20.6
+torpedo_cruise_range = 50000
+torpedo_full_speed = 25.7
+mass = 1450
+confidence = "estimated"
+reference = "Saab via altair.com.pl: range over 50 km, depth over 500 m, speed over 50 kn; Wikipedia Torped 62: 1,400 kg, 40-45 kn, 40-50 km; naval-technology: 1,450 kg"
+note = "speed and range pairs not published together; full-speed range left to the model"
+
+[[weapon]]
+key = "db3k:weapon:1139"
+name = "UGST (Fizik-1)"
+domain = "surface"
+range = 50000
+torpedo_cruise_speed = 20.6
+torpedo_cruise_range = 50000
+torpedo_full_speed = 25.7
+torpedo_full_range = 40000
+mass = 2200
+warhead_mass = 300
+confidence = "estimated"
+reference = "armedconflicts.com UGST: 2,200 kg, 300 kg warhead, 50 km at 40 kn and 40 km at 50 kn, 400 m depth; Deagel Fizik-1: 50 km, 50 kn, 300 kg"
+note = "DB3K gives 70 kn at full speed"

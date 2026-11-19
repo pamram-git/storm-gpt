@@ -409,6 +409,33 @@ pub struct Weapon {
     pub penetration_shaped: Option<Traced<f64>>,
     /// Full DB3K record (format 7, lot P5.1).
     pub detail: Option<Traced<WeaponDetail>>,
+    /// Published performance from open sources (format 7, key weapons of lot P5): targets of the
+    /// kinematic calibration, kept beside the DB3K record rather than replacing it.
+    pub published: Option<Traced<Published>>,
+}
+
+/// Published performance of a weapon (SI). Absent values are not published.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
+pub struct Published {
+    /// Target domain of `range`, index into `TARGET_DOMAINS`.
+    pub domain: u8,
+    /// Maximum range (m) and minimum range; range of the low-altitude profile or launch.
+    pub range: f64,
+    pub range_min: Option<f64>,
+    pub low_range: Option<f64>,
+    /// Launch altitude the range refers to, and the launch envelope (m, m/s).
+    pub launch_altitude_ref: Option<f64>,
+    pub launch_altitude: Option<Span>,
+    pub launch_speed: Option<Span>,
+    pub target_altitude: Option<Span>,
+    pub cruise_altitude: Option<f64>,
+    pub max_speed: Option<f64>,
+    pub burn_time: Option<f64>,
+    /// Launch mass and whole warhead mass (kg).
+    pub mass: Option<f64>,
+    pub warhead_mass: Option<f64>,
+    pub torpedo: Option<TorpedoSpeeds>,
+    pub note: String,
 }
 
 /// Arcs of fire or of view: one bit per 22.5° half-sector, clockwise from the bow (bit 0 =
@@ -450,6 +477,9 @@ pub struct Warhead {
     pub caliber_code: u32,
     /// Cluster bombs: dispersion area length and width (m).
     pub cluster_area: Option<(f64, f64)>,
+    /// Types 5002–5007: what the warhead releases (a weapon, aircraft, ship… key), e.g. the
+    /// supersonic terminal stage of the 3M54 Kalibr; damage points and explosive are then 0.
+    pub payload: Option<String>,
 }
 
 /// Weapon release authorisation of DB3K for one target type (`EnumWeaponWRA`), raw codes:

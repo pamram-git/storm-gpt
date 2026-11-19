@@ -9,6 +9,7 @@
 //!
 //! Source databases are never modified (opened read-only) and never stored in the repository.
 
+mod armes;
 mod export;
 mod import;
 mod merge;

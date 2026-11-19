@@ -208,6 +208,16 @@ pub fn show(b: &Base, needle: &str) -> String {
         }
         for h in &x.warheads { o += &format!("  charge {} — type {}, {:.0} kg d'explosif, {:.0} PD\n", h.name, h.type_code, h.explosive_mass, h.damage_points); }
         if let Some(r) = x.rcs { o += &format!("  SER avant {:.3} m², flanc {:.3} m²\n", r.front, r.side); }
+        for h in x.warheads.iter().filter_map(|h| h.payload.as_deref()) { o += &format!("  libère {h}\n"); }
+        if let Some(p) = &w.published {
+            let v = &p.value;
+            o += &format!("  publié : portée {:.0} km ({}){}{}, vitesse max. {}, combustion {}, masse {}, charge {} — {:?}, {}\n", v.range / 1000.0,
+                TARGET_DOMAINS[v.domain as usize], v.low_range.map(|r| format!(", basse altitude {:.0} km", r / 1000.0)).unwrap_or_default(),
+                v.launch_altitude_ref.map(|a| format!(" tiré à {a:.0} m")).unwrap_or_default(),
+                v.max_speed.map(|s| format!("{s:.0} m/s")).unwrap_or("—".into()), v.burn_time.map(|s| format!("{s:.1} s")).unwrap_or("—".into()),
+                v.mass.map(|m| format!("{m:.0} kg")).unwrap_or("—".into()), v.warhead_mass.map(|m| format!("{m:.0} kg")).unwrap_or("—".into()),
+                p.confidence, crate::report::src_fr(&p.source));
+        }
         o += &format!("  codes {:?}\n  salves (WRA) {}\n  conduites de tir {}\n\n", x.codes, x.wra.len(), x.directors.len());
     }
     if o.is_empty() { o = format!("aucune plateforme ni arme ne contient « {needle} »\n"); }
