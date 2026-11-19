@@ -130,6 +130,7 @@ base = "Donskoye"
 patrol = "CAP Baltique centrale"
 alt_m = 9000
 delay_min = 20
+emcon = "silence"                    # radar off: unseen by blue ESM until it radiates
 
 # --- Blue ----------------------------------------------------------------------------------------
 [[unit]]

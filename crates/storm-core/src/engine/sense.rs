@@ -35,6 +35,60 @@ impl SensorKind {
     pub fn emits(self) -> bool { matches!(self, SensorKind::Radar | SensorKind::SonarActive) }
 }
 
+/// Emission control state of a unit (lot P4.8): what it lets radiate. Passive sensors always
+/// listen.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum Emcon {
+    /// Nothing radiates.
+    Silent,
+    /// Navigation radars only (short-range surface radars).
+    Navigation,
+    /// All radars, active sonars off: the usual watch of a ship, an aircraft or a SAM site.
+    Radars,
+    /// Everything, active sonars included.
+    Active,
+}
+
+impl Emcon {
+    /// French label for the interface and reports.
+    pub fn label(self) -> &'static str {
+        match self { Emcon::Silent => "silence", Emcon::Navigation => "navigation", Emcon::Radars => "radars", Emcon::Active => "tout actif" }
+    }
+    /// Parse a scenario or interface keyword (French or English).
+    pub fn parse(s: &str) -> Option<Emcon> {
+        match s.to_lowercase().as_str() {
+            "silence" | "silent" => Some(Emcon::Silent),
+            "navigation" | "nav" => Some(Emcon::Navigation),
+            "radars" | "radar" | "veille" => Some(Emcon::Radars),
+            "actif" | "tout actif" | "active" | "all" => Some(Emcon::Active),
+            _ => None,
+        }
+    }
+}
+
+/// A navigation radar: a surface radar of short range (60 km or less), unable to see aircraft.
+pub fn is_navigation_radar(m: &SensorModel) -> bool { m.kind == SensorKind::Radar && m.domains & AIR == 0 && m.range_max <= 60_000.0 }
+
+/// Whether a sensor works under an emission state.
+pub fn emcon_allows(m: &SensorModel, level: Emcon) -> bool {
+    if !m.kind.emits() { return true; }
+    match level {
+        Emcon::Silent => false,
+        Emcon::Navigation => is_navigation_radar(m),
+        Emcon::Radars => m.kind != SensorKind::SonarActive,
+        Emcon::Active => true,
+    }
+}
+
+/// Emission state that matches what a unit's sensors do now (the highest level reached).
+pub fn emcon_of(fits: &[Fit], models: &[SensorModel]) -> Emcon {
+    let on: Vec<&SensorModel> = fits.iter().filter(|f| f.on).filter_map(|f| models.get(f.model as usize)).filter(|m| m.kind.emits()).collect();
+    if on.iter().any(|m| m.kind == SensorKind::SonarActive) { Emcon::Active }
+    else if on.iter().any(|m| !is_navigation_radar(m)) { Emcon::Radars }
+    else if !on.is_empty() { Emcon::Navigation }
+    else { Emcon::Silent }
+}
+
 /// Target domains a sensor can see (bit set).
 pub const AIR: u8 = 1;
 pub const SURFACE: u8 = 2;

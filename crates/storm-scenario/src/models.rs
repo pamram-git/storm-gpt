@@ -162,7 +162,7 @@ pub fn endurance(m: &SeaModel, speed: f64, depth: f64) -> Option<f64> {
 
 // ---- Sensors (lot P4.2) -------------------------------------------------------------------
 
-use storm_core::engine::sense::{Emitter, Fit, RadarPhys, SonarPhys, Signature, SensorKind, SensorModel, AIR, LAND, SUBSURFACE, SURFACE};
+use storm_core::engine::sense::{emcon_allows, Emcon, Emitter, Fit, RadarPhys, SonarPhys, Signature, SensorKind, SensorModel, AIR, LAND, SUBSURFACE, SURFACE};
 
 /// Share of the DB3K radar range taken as the range at 50 % per scan against 5 m² head-on, for
 /// the radars without a published figure (decision 8 of lot P4): median of the radars of
@@ -275,12 +275,12 @@ pub fn signature(p: &storm_data::Platform) -> Signature {
 }
 
 /// Fits the sensors of a platform to a unit, adding each sensor model once (cache by key).
-/// Default emissions (decision 7 of lot P4): aircraft and ships radiate, submarines and ground
-/// vehicles stay silent.
+/// Emissions follow `emcon`, or the defaults of decision 7 of lot P4: aircraft, ships and SAM
+/// sites (ground units with an air-search radar) keep their radars on, active sonars off;
+/// submarines and other ground units stay silent.
 pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, cache: &mut std::collections::BTreeMap<String, Option<u32>>,
-                   unit: storm_core::engine::UnitId, p: &storm_data::Platform) -> Result<(), String> {
-    let silent = matches!(p.domain, storm_data::Domain::Subsurface | storm_data::Domain::Ground);
-    let mut fits = Vec::new();
+                   unit: storm_core::engine::UnitId, p: &storm_data::Platform, emcon: Option<Emcon>) -> Result<(), String> {
+    let mut models = Vec::new();
     for k in &p.sensors {
         let idx = match cache.get(k) {
             Some(i) => *i,
@@ -290,13 +290,15 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
                 i
             }
         };
-        if let Some(model) = idx {
-            let emits = e.sensor_model(model).is_some_and(|m| m.kind.emits());
-            // A sonar that only transmits stays quiet by default, like any emitter of a silent unit.
-            let active_sonar = e.sensor_model(model).is_some_and(|m| m.kind == SensorKind::SonarActive);
-            fits.push(Fit { model, on: !(emits && (silent || active_sonar)) });
-        }
+        if let Some(model) = idx { models.push(model); }
     }
+    let air_radar = models.iter().any(|&i| e.sensor_model(i).is_some_and(|m| m.kind == SensorKind::Radar && m.domains & AIR != 0));
+    let level = emcon.unwrap_or(match p.domain {
+        storm_data::Domain::Subsurface => Emcon::Silent,
+        storm_data::Domain::Ground if !air_radar => Emcon::Silent,
+        _ => Emcon::Radars,
+    });
+    let fits: Vec<Fit> = models.iter().map(|&model| Fit { model, on: e.sensor_model(model).is_some_and(|m| emcon_allows(m, level)) }).collect();
     if !fits.is_empty() { e.fit_sensors(unit, fits)?; }
     // Its signature as a target, one type per platform.
     let key = format!("sig:{}", p.key);

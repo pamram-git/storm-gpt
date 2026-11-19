@@ -95,3 +95,13 @@ body[data-theme=jour] #timebar button,body[data-theme=jour] #timebar select{back
 body[data-theme=jour] #timebar select option{background:#ffffff;color:#1b2733}
 body[data-theme=jour] #timebar button.on{border-color:#a5521a;color:#a5521a}
 body[data-theme=jour] #env{background:rgba(232,234,229,.9);border-color:#9aa8b4;color:#1b2733}
+#card .emcon{display:flex;gap:3px;margin:2px 0 6px}
+#card .emcon button{flex:1;background:#1d2a36;color:#c9d3dc;border:1px solid #3a4c5e;font-size:11px;padding:2px 0;cursor:pointer}
+#card .emcon button.on{background:#2f4a63;color:#ffd23f;border-color:#ffd23f}
+#card ul.sensors{margin:0;padding:0;list-style:none;max-height:150px;overflow-y:auto}
+#card ul.sensors li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+#card ul.sensors li i{color:#8fa0b0;font-style:normal;font-size:11px}
+#card ul.sensors li.off{color:#5f6f7f}
+#card ul.sensors li.emit::before{content:'● ';color:#ff9f43}
+#card ul.sensors li.on::before{content:'● ';color:#5fd38d}
+#card ul.sensors li.off::before{content:'○ ';color:#5f6f7f}

@@ -133,6 +133,8 @@ pub enum Command {
     /// An aircraft at its home base stays on the ground until `until`, then flies its mission
     /// (scenario start with a delayed take-off).
     HoldOnGround { unit: UnitId, until: Tick },
+    /// Emission state (lot P4.8): which emitters may radiate.
+    SetEmcon { unit: UnitId, level: sense::Emcon },
 }
 
 impl Command {
@@ -140,7 +142,7 @@ impl Command {
         match *self {
             Command::Goto { unit, .. } | Command::SetSpeed { unit, .. } | Command::SetHeading { unit, .. }
             | Command::SetAltitude { unit, .. } | Command::Stop { unit } | Command::Patrol { unit, .. }
-            | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } => unit,
+            | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. } => unit,
         }
     }
 }
@@ -355,6 +357,8 @@ impl Engine {
         Ok(())
     }
     pub fn fits(&self, unit: UnitId) -> &[sense::Fit] { self.world.resource::<sense::Fits>().0.get(&unit).map(Vec::as_slice).unwrap_or(&[]) }
+    /// Emission state of a unit, as its sensors stand.
+    pub fn emcon(&self, unit: UnitId) -> sense::Emcon { sense::emcon_of(self.fits(unit), &self.world.resource::<sense::SensorModels>().0) }
     /// The tactical picture of a side (empty if it has detected nothing yet).
     pub fn picture(&self, side: u8) -> sense::Picture { self.world.resource::<sense::Pictures>().0.get(&side).cloned().unwrap_or_default() }
 
@@ -418,12 +422,19 @@ impl Engine {
             keys.into_iter().map(|k| (k, o.pending.remove(&k).expect("key just read"))).collect()
         };
         for ((_, seq), c) in due {
-            if let Command::SetEmission { unit, on } = c {
+            if let Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. } = c {
                 let ok = self.index.contains_key(&unit) && self.unit(unit).is_some_and(|u| u.alive);
                 if ok {
                     let models = self.world.resource::<sense::SensorModels>().0.clone();
                     if let Some(v) = self.world.resource_mut::<sense::Fits>().0.get_mut(&unit) {
-                        for f in v.iter_mut() { if models.get(f.model as usize).is_some_and(|m| m.kind.emits()) { f.on = on; } }
+                        for f in v.iter_mut() {
+                            let Some(m) = models.get(f.model as usize) else { continue };
+                            match c {
+                                Command::SetEmission { on, .. } => if m.kind.emits() { f.on = on; },
+                                Command::SetEmcon { level, .. } => f.on = sense::emcon_allows(m, level),
+                                _ => {}
+                            }
+                        }
                     }
                 }
                 let mut st = self.world.resource_mut::<Stats>();
@@ -508,7 +519,7 @@ fn apply(u: &mut Unit, c: Command) {
             if !matches!(u.task, Task::Grounded { .. }) { u.task = Task::Patrol { route, leg: 0, speed }; u.cmd_alt = alt; u.cmd_spd = speed; }
         },
         Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
-        Command::SetEmission { .. } => {} // applied to the fits by `apply_orders`
+        Command::SetEmission { .. } | Command::SetEmcon { .. } => {} // applied to the fits by `apply_orders`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

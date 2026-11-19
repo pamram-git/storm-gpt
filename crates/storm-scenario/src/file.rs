@@ -153,6 +153,8 @@ pub struct UnitFileSpec {
     pub goto: Option<[f64; 2]>,
     #[serde(default)]
     pub delay_min: f64,
+    /// Emission state: "silence", "navigation", "radars" or "actif" (default by unit type).
+    pub emcon: Option<String>,
 }
 fn one() -> u32 { 1 }
 
@@ -292,7 +294,11 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             let home_spec = if p.domain == Domain::Air { home.map(|b| (b.lat * DEG, b.lon * DEG, b.elevation_m)) } else { None };
             e.spawn(UnitSpec { id, side, platform: idx as u32, lat: lat0 * DEG, lon: lon * DEG, alt, hdg: 0.0, max_speed: vmax.max(speed),
                                motion, spd, fuel, home: home_spec })?;
-            models::fit_sensors(&mut e, base, &mut sensor_cache, id, p)?;
+            let emcon = match &u.emcon {
+                Some(k) => Some(storm_core::engine::sense::Emcon::parse(k).ok_or_else(|| format!("unit {}: unknown emcon {k:?}", u.name))?),
+                None => None,
+            };
+            models::fit_sensors(&mut e, base, &mut sensor_cache, id, p, emcon)?;
             names.insert(id.0, label);
             let at = tick_of_min(u.delay_min);
             let mut orders = Vec::new();

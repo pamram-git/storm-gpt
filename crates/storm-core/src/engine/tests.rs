@@ -555,3 +555,24 @@ fn bearings_alone_fix_a_ship_only_after_a_manoeuvre() {
     let (solved, err, miss) = check(&e);
     assert!(solved && err < 3_000.0 && miss < 1.5 * err.max(500.0), "after the turn: {solved} {err} m, {miss} m off");
 }
+
+#[test]
+fn emcon_levels_switch_the_right_emitters() {
+    use crate::engine::sense::Emcon;
+    let mut e = Engine::new(41);
+    let nav = e.add_sensor_model(test_sensor(SensorKind::Radar, SURFACE, 40_000.0, 3.0));
+    let air = e.add_sensor_model(test_sensor(SensorKind::Radar, AIR | SURFACE, 150_000.0, 3.0));
+    let ping = e.add_sensor_model(test_sensor(SensorKind::SonarActive, SUBSURFACE, 20_000.0, 10.0));
+    let ears = e.add_sensor_model(test_sensor(SensorKind::SonarPassive, SUBSURFACE, 20_000.0, 10.0));
+    e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 5.0)).unwrap();
+    e.fit_sensors(UnitId(1), [nav, air, ping, ears].map(|model| Fit { model, on: true }).to_vec()).unwrap();
+    assert_eq!(e.emcon(UnitId(1)), Emcon::Active);
+    let on = |e: &Engine| e.fits(UnitId(1)).iter().map(|f| f.on).collect::<Vec<_>>();
+    for (level, want) in [(Emcon::Silent, [false, false, false, true]), (Emcon::Navigation, [true, false, false, true]),
+                          (Emcon::Radars, [true, true, false, true]), (Emcon::Active, [true, true, true, true])] {
+        e.submit(Command::SetEmcon { unit: UnitId(1), level });
+        e.run_until(Tick(e.tick().0 + 10));
+        assert_eq!(on(&e), want.to_vec(), "{level:?}");
+        assert_eq!(e.emcon(UnitId(1)), level);
+    }
+}

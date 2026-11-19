@@ -679,13 +679,35 @@ async function refreshCard() {
       row('Carburant', `${Math.round(u.fuel).toLocaleString('fr-FR')} / ${Math.round(u.fuel_max).toLocaleString('fr-FR')} kg (${Math.round(100 * f)} %)${b > 0 ? ` · bingo ${Math.round(u.bingo).toLocaleString('fr-FR')} kg` : ''}`);
     }
     if (u.battery_max > 0) row('Batterie', `${Math.round(100 * u.battery / u.battery_max)} %`);
-    el.innerHTML = `<div class="hd"><b>${m.name}</b> <span>${m.platform || ''}</span><span class="side s${m.side}">${m.side === 1 ? 'rouge' : 'bleu'}</span></div>${gauge}<table>${rows.join('')}</table>`;
+    // Emissions (lot P4.8): the player's own units take an order; others only show their state.
+    let emcon = '';
+    if (u.sensors.length) {
+      const LEVELS = [['silence', 'Silence'], ['navigation', 'Nav.'], ['radars', 'Radars'], ['tout actif', 'Tout actif']];
+      emcon = m.side === 0 && u.alive
+        ? `<div class="emcon">${LEVELS.map(([k, t]) => `<button data-emcon="${k}" class="${u.emcon === k ? 'on' : ''}">${t}</button>`).join('')}</div>`
+        : '';
+      if (!emcon) row('Émissions', u.emcon);
+      const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const list = u.sensors.map((x) => `<li class="${x.on ? (x.emits ? 'emit' : 'on') : 'off'}" title="${esc(x.kind)} · ${Math.round(x.range_km)} km">${esc(x.name)} <i>${esc(x.kind)}</i></li>`).join('');
+      row('Capteurs', `<ul class="sensors">${list}</ul>`);
+    }
+    el.innerHTML = `<div class="hd"><b>${m.name}</b> <span>${m.platform || ''}</span><span class="side s${m.side}">${m.side === 1 ? 'rouge' : 'bleu'}</span></div>${gauge}${emcon}<table>${rows.join('')}</table>`;
     el.style.display = 'block';
   } catch (e) { report('card', e); }
   CARD.timer = setTimeout(refreshCard, 500);
 }
 
-function startCard() { /* refreshed by select() */ }
+function startCard() {
+  // Emission orders from the unit card (one listener: the card is redrawn twice a second).
+  document.getElementById('card').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-emcon]');
+    if (!b || SIM.selected == null || !tauri) return;
+    const seq = ++SIM.seq;
+    SIM.sent.set(seq, performance.now());
+    tauri.core.invoke('sim_order', { seq, unit: SIM.selected, kind: 'emcon', level: b.dataset.emcon })
+      .then(() => setTimeout(refreshCard, 150)).catch((err) => report('emcon', err));
+  });
+}
 
 // ---- Ocean (lot P3.10): sound-speed profile on a right click at sea -------------------------
 function profileSvg(p) {

@@ -460,11 +460,16 @@ pub fn sim_control(sim: tauri::State<'_, Sim>, paused: Option<bool>, level: Opti
 /// Orders from the interface. `kind`: "goto" (lat, lon in degrees, speed in m/s or the unit's
 /// maximum) or "stop". `seq` is echoed in the frames once the order has reached the engine.
 #[tauri::command]
-pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, lat: Option<f64>, lon: Option<f64>, speed: Option<f64>) -> Result<(), String> {
+pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, lat: Option<f64>, lon: Option<f64>, speed: Option<f64>,
+                 level: Option<String>) -> Result<(), String> {
     let id = UnitId(unit);
     let cmd = match kind.as_str() {
         "goto" => Command::Goto { unit: id, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG, speed: speed.unwrap_or(f64::INFINITY) },
         "stop" => Command::Stop { unit: id },
+        "emcon" => {
+            let k = level.ok_or("level")?;
+            Command::SetEmcon { unit: id, level: storm_core::engine::sense::Emcon::parse(&k).ok_or_else(|| format!("unknown emission state {k}"))? }
+        }
         k => return Err(format!("unknown order {k}")),
     };
     sim.send(Ctl::Order(seq, cmd))
@@ -549,7 +554,21 @@ pub fn sim_env(sim: tauri::State<'_, Sim>, lat: f64, lon: f64) -> Result<EnvView
 }
 
 #[derive(serde::Serialize)]
+pub struct SensorRow {
+    name: String,
+    /// "radar", "ESM", "visuel", "IR", "sonar actif", "sonar passif".
+    kind: String,
+    on: bool,
+    /// Radiates when on.
+    emits: bool,
+    range_km: f64,
+}
+
+#[derive(serde::Serialize)]
 pub struct UnitCard {
+    /// Emission state ("silence", "navigation", "radars", "tout actif") and sensors (lot P4.8).
+    emcon: String,
+    sensors: Vec<SensorRow>,
     id: u32,
     alive: bool,
     lat: f64,
@@ -588,7 +607,13 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             Task::ReturnToBase => "retour à la base".into(),
             Task::Grounded { until } => format!("au sol · départ dans {} min", (until.0.saturating_sub(e.tick().0) as f64 * TICK_S / 60.0).ceil()),
         };
-        Some(UnitCard { id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
+        let sensors = e.fits(u.id).iter().filter_map(|f| {
+            let m = e.sensor_model(f.model)?;
+            use storm_core::engine::sense::SensorKind as K;
+            let kind = match m.kind { K::Radar => "radar", K::Esm => "ESM", K::Visual => "visuel", K::Infrared => "IR", K::SonarActive => "sonar actif", K::SonarPassive => "sonar passif" };
+            Some(SensorRow { name: m.name.clone(), kind: kind.into(), on: f.on, emits: m.kind.emits(), range_km: m.range_max / 1000.0 })
+        }).collect();
+        Some(UnitCard { emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
                         kind: kind.into(), fuel: u.fuel, fuel_max, bingo, battery: u.battery, battery_max, task })
     })
 }
