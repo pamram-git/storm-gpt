@@ -165,8 +165,10 @@ pub fn advance_sea(u: &Unit, m: &SeaModel, env: &Env) -> (Unit, Event) {
 /// Distance (m) ahead at which a ground vehicle reads the terrain: more than it covers while
 /// braking from road speed at the 1 Hz step (about 27 m from 60 km/h).
 pub const LOOKAHEAD: f64 = 50.0;
-/// Widest water (m beyond the look-ahead point) a ground vehicle crosses without a detour.
-pub const WATER_GAP: f64 = 150.0;
+/// Widest water (m beyond the look-ahead point) a ground vehicle crosses without a detour: a
+/// stream or a ditch. Since the road network (lot P6.2) wider water is crossed on bridges only;
+/// it was 150 m before lot P6.10, which let tanks wade through the narrows of lakes.
+pub const WATER_GAP: f64 = 50.0;
 /// Heading step (rad) of the detour search around an impassable obstacle.
 pub const DETOUR_STEP: f64 = 20.0 * crate::math::DEG;
 
@@ -211,8 +213,8 @@ pub fn advance_ground(u: &Unit, m: &GroundModel, land: &dyn Land, tick: Tick, dr
     let ahead = |h: f64| {
         let (la, lo) = at(h, LOOKAHEAD);
         let cover = land.cover(la, lo);
-        // A stream or a canal no wider than WATER_GAP is crossed slowly (bridge, ford or swimming:
-        // the road network is not modelled yet); wider water stays impassable.
+        // A stream or a ditch no wider than WATER_GAP is crossed slowly (ford); wider water is
+        // crossed on the bridges of the road network only.
         if cover == ground::Cover::Water {
             let mut d = LOOKAHEAD + 50.0;
             while d <= LOOKAHEAD + WATER_GAP {

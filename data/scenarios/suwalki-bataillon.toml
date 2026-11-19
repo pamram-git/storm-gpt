@@ -1,13 +1,13 @@
 # STORM — demonstration scenario of lot P6 (combat terrestre).
-# June morning south of Suwałki: a Russian battalion group holds the low ground north of the
-# Szeszupa (T-72B3 company, BMP-3 company, a Buk-M1-2 battery with its Snow Drift search radar
-# and command post); a Polish armoured group attacks from the south (two Leopard 2PL companies,
+# June morning north of Suwałki: a Russian battalion group holds the open fields beyond the
+# forest belt (T-72B3 company, BMP-3 company, a Buk-M1-2 battery with its Snow Drift search radar
+# and command post); a Polish armoured group attacks from the edge of the town, through the forest (two Leopard 2PL companies,
 # a Rosomak company). A pair of Polish F-16 crosses the area later, inside the Buk envelope.
 # Both ground forces are weapons free; the F-16 hold their fire.
 
 [scenario]
 name = "Bataillon près de Suwałki"
-description = "Juin 2027, 10 h : un groupement blindé polonais attaque un groupement russe tenu au sud de Suwałki ; batterie Buk en réseau"
+description = "Juin 2027, 10 h : un groupement blindé polonais attaque un groupement russe tenu au nord de Suwałki ; batterie Buk en réseau"
 start = "2027-06-15T08:00:00Z"
 seed = 20270615
 
@@ -27,7 +27,7 @@ formation = "MBT Company /3"
 nation = "RU"
 side = "red"
 lat = 54.205
-lon = 22.930
+lon = 22.920
 heading = 180
 roe = "free"
 
@@ -35,8 +35,8 @@ roe = "free"
 name = "2e cie de BMP"
 formation = "spmbt-formation:11:112"
 side = "red"
-lat = 54.215
-lon = 22.975
+lat = 54.212
+lon = 22.945
 heading = 180
 roe = "free"
 
@@ -44,7 +44,7 @@ roe = "free"
 name = "Kupol"
 platform = "db3k:facility:1654"     # Snow Drift [9S18M1]: Buk search radar
 side = "red"
-lat = 54.255
+lat = 54.250
 lon = 22.950
 roe = "free"
 emcon = "radars"
@@ -54,16 +54,16 @@ name = "Buk"
 platform = "db3k:facility:192"      # SAM Plt SA-17 Grizzly [Buk-M1-2]
 side = "red"
 count = 2
-lat = 54.250
-lon = 22.940
+lat = 54.247
+lon = 22.960
 roe = "free"
 
 [[unit]]
 name = "PC batterie"
 platform = "db3k:groundunit:225"    # BMP-3K command vehicle
 side = "red"
-lat = 54.258
-lon = 22.935
+lat = 54.252
+lon = 22.945
 roe = "hold"
 
 [[battery]]
@@ -76,10 +76,10 @@ members = ["Kupol", "Buk 1", "Buk 2"]
 name = "1 Kompania"
 formation = "spmbt-formation:2:410"
 side = "blue"
-lat = 54.115
-lon = 22.925
+lat = 54.132
+lon = 22.915
 heading = 0
-goto = [54.215, 22.930]
+goto = [54.205, 22.920]
 speed_kt = 12
 roe = "free"
 
@@ -87,10 +87,10 @@ roe = "free"
 name = "2 Kompania"
 formation = "spmbt-formation:2:410"
 side = "blue"
-lat = 54.115
-lon = 22.975
+lat = 54.132
+lon = 22.955
 heading = 0
-goto = [54.225, 22.975]
+goto = [54.210, 22.945]
 speed_kt = 12
 roe = "free"
 
@@ -98,10 +98,10 @@ roe = "free"
 name = "Kompania Rosomak"
 formation = "spmbt-formation:2:335"
 side = "blue"
-lat = 54.095
-lon = 22.950
+lat = 54.128
+lon = 22.935
 heading = 0
-goto = [54.190, 22.950]
+goto = [54.190, 22.935]
 speed_kt = 12
 delay_min = 5
 roe = "free"

@@ -129,8 +129,9 @@ function theatreStyle(geo, theme) {
 
 // ---- Engine bridge (lot P2.7) --------------------------------------------------------------
 // Frames: see app/src-tauri/src/sim.rs (header 40 bytes, 24 bytes per unit).
+const BOX = { justDone: false };
 const SIM = { info: null, meta: new Map(), latest: null, applied: 0, frame: null, selected: null,
-  formations: new Map(), memberOf: new Map(), selFormation: null,
+  formations: new Map(), memberOf: new Map(), selFormation: null, group: [],
   seq: 0, sent: new Map(), latency: null, levels: [] };
 
 function decode(buf) {
@@ -609,11 +610,33 @@ async function startSim(map) {
 
   // Selection and orders: click a unit to select it, then click the map to send it there.
   map.on('click', (e) => {
+    if (BOX.justDone) { BOX.justDone = false; return; }
+    const ctrl = e.originalEvent.ctrlKey || e.originalEvent.metaKey;
     const hit = map.queryRenderedFeatures(e.point, { layers: ['units'] })[0];
-    if (hit) { select(map, hit.properties.id); return; }
     const fh = map.getLayer('formations') && map.queryRenderedFeatures(e.point, { layers: ['formations'] })[0];
+    if (ctrl && (hit || fh)) {
+      // Ctrl + click: add to the selection, or take out what is already in it.
+      const cur = selectionIds(), add = hit ? [hit.properties.id] : SIM.formations.get(fh.properties.fid).units;
+      const inside = add.every((id) => cur.includes(id));
+      selectGroup(map, inside ? cur.filter((id) => !add.includes(id)) : [...cur, ...add]);
+      return;
+    }
+    if (hit) { select(map, hit.properties.id); return; }
     if (fh) { selectFormation(map, fh.properties.fid); return; }
     const seq = ++SIM.seq;
+    if (SIM.group.length) {
+      // A group keeps its shape: each unit goes to the point plus its offset from the group's centre.
+      const pos = new Map((SIM.frame ? SIM.frame.units : []).filter((u) => u.alive).map((u) => [u.id, u]));
+      const ids = SIM.group.filter((id) => pos.has(id));
+      if (!ids.length) return;
+      const c = ids.reduce((a, id) => [a[0] + pos.get(id).lat / ids.length, a[1] + pos.get(id).lon / ids.length], [0, 0]);
+      SIM.sent.set(seq, performance.now());
+      for (const id of ids) {
+        const u = pos.get(id);
+        tauri.core.invoke('sim_order', { seq, unit: id, kind: 'goto', lat: e.lngLat.lat + u.lat - c[0], lon: e.lngLat.lng + u.lon - c[1] }).catch((err) => report('order', err));
+      }
+      return;
+    }
     if (SIM.selFormation != null) {
       const fm = SIM.formations.get(SIM.selFormation);
       if (!fm || fm.side !== 0) return;
@@ -626,6 +649,42 @@ async function startSim(map) {
     SIM.sent.set(seq, performance.now());
     tauri.core.invoke('sim_order', { seq, unit: SIM.selected, kind: 'goto', lat: e.lngLat.lat, lon: e.lngLat.lng })
       .catch((err) => report('order', err));
+  });
+  // Shift + drag: box selection of the player's units (MapLibre's own box zoom is turned off).
+  map.boxZoom.disable();
+  const canvas = map.getCanvasContainer();
+  canvas.addEventListener('mousedown', (ev) => {
+    if (!ev.shiftKey || ev.button !== 0) return;
+    ev.preventDefault(); ev.stopPropagation();
+    map.dragPan.disable();
+    const r = canvas.getBoundingClientRect(), p0 = [ev.clientX - r.left, ev.clientY - r.top];
+    const box = document.createElement('div');
+    box.className = 'selbox';
+    canvas.appendChild(box);
+    const move = (m) => {
+      const p1 = [m.clientX - r.left, m.clientY - r.top];
+      Object.assign(box.style, { left: `${Math.min(p0[0], p1[0])}px`, top: `${Math.min(p0[1], p1[1])}px`, width: `${Math.abs(p1[0] - p0[0])}px`, height: `${Math.abs(p1[1] - p0[1])}px` });
+    };
+    const up = (m) => {
+      window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up);
+      box.remove(); map.dragPan.enable();
+      const p1 = [m.clientX - r.left, m.clientY - r.top];
+      if (Math.abs(p1[0] - p0[0]) < 4 && Math.abs(p1[1] - p0[1]) < 4) return;
+      const bb = [[Math.min(p0[0], p1[0]), Math.min(p0[1], p1[1])], [Math.max(p0[0], p1[0]), Math.max(p0[1], p1[1])]];
+      const layers = ['units', 'formations'].filter((l) => map.getLayer(l));
+      const ids = [];
+      for (const ft of map.queryRenderedFeatures(bb, { layers })) {
+        if (ft.properties.fid != null) ids.push(...SIM.formations.get(ft.properties.fid).units); else ids.push(ft.properties.id);
+      }
+      BOX.justDone = true;
+      setTimeout(() => { BOX.justDone = false; }, 300);
+      selectGroup(map, ids);
+    };
+    window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+  }, true);
+  window.addEventListener('keydown', (e) => {
+    // F: from a selected vehicle, select its whole formation.
+    if ((e.key === 'f' || e.key === 'F') && SIM.selected != null && SIM.memberOf.has(SIM.selected) && e.target.tagName !== 'INPUT') selectFormation(map, SIM.memberOf.get(SIM.selected));
   });
   map.on('mouseenter', 'formations', () => { map.getCanvas().style.cursor = 'pointer'; });
   map.on('mouseleave', 'formations', () => { map.getCanvas().style.cursor = ''; });
@@ -640,7 +699,7 @@ async function startSim(map) {
   const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 14 });
   map.on('mousemove', 'units', (e) => {
     const p = e.features[0].properties, m = SIM.meta.get(p.id);
-    popup.setLngLat(e.lngLat).setHTML(`<b>${m ? m.name : p.id}</b>${m && m.platform && m.platform !== m.name ? ' · ' + m.platform : ''}<br>${m ? m.domain : ''} · ${m && m.side === 1 ? 'rouge' : 'bleu'} · ${p.spd} km/h`).addTo(map);
+    popup.setLngLat(e.lngLat).setHTML(`<b>${m ? m.name : p.id}</b>${m && m.platform && m.platform !== m.name ? ' · ' + m.platform : ''}<br>${m ? ({ Air: 'aérien', Surface: 'surface', Subsurface: 'sous-marin', Ground: 'terrestre', Facility: 'installation' }[m.domain] || m.domain) : ''} · ${m && m.side === 1 ? 'rouge' : 'bleu'} · ${p.spd} km/h`).addTo(map);
   });
   map.on('mouseleave', 'units', () => popup.remove());
   if (info.scenario) status(`${info.scenario} · ${info.units.length} unités`);
@@ -666,10 +725,37 @@ async function startSim(map) {
   startOcean(map);
 }
 
+/** Group of the player's units (lot P6.10): Shift + drag a box, or Ctrl + click to add or remove. */
+function selectGroup(map, ids) {
+  ids = [...new Set(ids)].filter((id) => { const m = SIM.meta.get(id); return m && m.side === 0; });
+  if (ids.length <= 1) { select(map, ids.length ? ids[0] : null); return; }
+  // The whole of one formation: select the formation (one road route, column or line).
+  const f0 = SIM.memberOf.get(ids[0]);
+  const alive = (id) => !SIM.frame || SIM.frame.units.some((u) => u.id === id && u.alive);
+  if (f0 != null && ids.every((id) => SIM.memberOf.get(id) === f0) && SIM.formations.get(f0).units.filter(alive).every((id) => ids.includes(id))) {
+    selectFormation(map, f0); return;
+  }
+  SIM.selected = null; SIM.selFormation = null; SIM.group = ids;
+  if (map.getLayer('fselected')) map.setFilter('fselected', ['==', ['get', 'fid'], -1]);
+  if (map.getLayer('selected')) map.setFilter('selected', ['in', ['get', 'id'], ['literal', ids]]);
+  document.getElementById('sel').textContent = `groupe de ${ids.length} unités — cliquer sur la carte pour l'y envoyer`;
+  refreshCard();
+}
+
+/** Units of a selection: the group, the formation's members, or the selected unit. */
+function selectionIds() {
+  if (SIM.group.length) return SIM.group;
+  if (SIM.selFormation != null) return (SIM.formations.get(SIM.selFormation) || { units: [] }).units;
+  return SIM.selected != null ? [SIM.selected] : [];
+}
+
 function selectFormation(map, fid) {
+  SIM.group = [];
   SIM.selected = null;
   SIM.selFormation = fid;
-  if (map.getLayer('selected')) map.setFilter('selected', ['==', ['get', 'id'], -1]);
+  // Its vehicles are ringed when zoomed in (the formation symbol when zoomed out).
+  const members = fid == null ? [] : (SIM.formations.get(fid) || { units: [] }).units;
+  if (map.getLayer('selected')) map.setFilter('selected', ['in', ['get', 'id'], ['literal', members]]);
   if (map.getLayer('fselected')) map.setFilter('fselected', ['==', ['get', 'fid'], fid ?? -1]);
   const fm = fid == null ? null : SIM.formations.get(fid);
   document.getElementById('sel').textContent = fm ? `formation : ${fm.name}${fm.side === 0 ? ' — cliquer sur la carte pour l\'y envoyer' : ''}` : '';
@@ -678,6 +764,7 @@ function selectFormation(map, fid) {
 
 function select(map, id) {
   SIM.selFormation = null;
+  SIM.group = [];
   if (map.getLayer('fselected')) map.setFilter('fselected', ['==', ['get', 'fid'], -1]);
   SIM.selected = id;
   if (map.getLayer('selected')) map.setFilter('selected', ['==', ['get', 'id'], id ?? -1]);
@@ -910,9 +997,10 @@ const CARD = { timer: null, pending: new Map(), last: null };
 const escHtml = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROE_BUTTONS = [['armes libres', 'Libres'], ['armes restreintes', 'Restreintes'], ['armes tenues', 'Tenues']];
 
-/** Card of a formation (lot P6.10): vehicles alive by type, orders to all. */
+/** Card of a formation or a group (lot P6.10): vehicles alive by type, orders to all. */
 function formationCard(el) {
-  const fm = SIM.formations.get(SIM.selFormation);
+  const fm = SIM.group.length ? { name: `Groupe de ${SIM.group.length} unités`, echelon: 'sélection', side: 0, units: SIM.group, group: true }
+    : SIM.formations.get(SIM.selFormation);
   if (!fm) { el.style.display = 'none'; return; }
   const seen = new Map((SIM.frame ? SIM.frame.units : []).map((u) => [u.id, u]));
   const by = new Map();
@@ -929,7 +1017,8 @@ function formationCard(el) {
   const list = [...by].map(([k, r]) => `<li class="${r.alive ? 'on' : 'off'}">${escHtml(k)} <i>${r.alive}/${r.n}</i></li>`).join('');
   const orders = own ? `<div class="emcon">${ROE_BUTTONS.map(([k, t]) => `<button data-froe="${k}">${t}</button>`).join('')}</div>`
     + `<div class="emcon"><button data-fstop="1">Arrêter</button><button data-fsmoke="1">Fumigènes</button></div>`
-    + '<div class="hint">Cliquer sur la carte pour envoyer la formation : itinéraire routier commun en colonne, ou en ligne en terrain libre.</div>' : '';
+    + (fm.group ? '<div class="hint">Cliquer sur la carte pour envoyer le groupe : chaque unité garde sa place dans le dispositif. Maj + glisser pour un autre groupe, Ctrl + clic pour ajouter ou retirer.</div>'
+      : '<div class="hint">Cliquer sur la carte pour envoyer la formation : itinéraire routier commun en colonne, ou en ligne en terrain libre.</div>') : '';
   el.innerHTML = `<div class="hd"><b>${escHtml(fm.name)}</b> <span>${fm.echelon}</span><span class="side s${fm.side}">${fm.side === 1 ? 'rouge' : 'bleu'}</span></div>${orders}`
     + `<table><tr><th>Véhicules</th><td>${alive} / ${fm.units.length}${moving ? ` · ${moving} en mouvement` : ''}</td></tr>`
     + `<tr><th>Composition</th><td><ul class="sensors">${list}</ul></td></tr></table>`;
@@ -958,7 +1047,7 @@ function vehicleRows(v, own, row) {
 async function refreshCard() {
   const el = document.getElementById('card');
   clearTimeout(CARD.timer);
-  if (SIM.selFormation != null && tauri) { formationCard(el); CARD.timer = setTimeout(refreshCard, 500); drawRanges(null); return; }
+  if ((SIM.selFormation != null || SIM.group.length) && tauri) { formationCard(el); CARD.timer = setTimeout(refreshCard, 500); drawRanges(null); return; }
   if (SIM.selected == null || !tauri) { el.style.display = 'none'; drawRanges(null); return; }
   try {
     const u = await tauri.core.invoke('sim_unit', { id: SIM.selected });
@@ -967,6 +1056,7 @@ async function refreshCard() {
     drawRanges(u.alive ? u : null);
     const kt = u.spd * 1.94384, rows = [];
     const row = (k, v) => rows.push(`<tr><th>${k}</th><td>${v}</td></tr>`);
+    row('Type', `${escHtml(u.category)}${u.nations ? ' · ' + escHtml(u.nations) : ''}`);
     row('Tâche', u.task);
     row('Position', `${u.lat.toFixed(3)}° N ${u.lon.toFixed(3)}° E`);
     if (u.kind === 'air') row('Altitude', `${Math.round(u.alt).toLocaleString('fr-FR')} m · FL${String(Math.max(0, Math.round(u.alt / 30.48))).padStart(3, '0')}${Math.abs(u.vs) > 1 ? ` · ${u.vs > 0 ? '↑' : '↓'} ${Math.round(Math.abs(u.vs) * 196.85)} ft/min` : ''}`);
@@ -1047,6 +1137,16 @@ function startCard() {
       return tauri.core.invoke('sim_order', { seq, unit: SIM.selFormation, ...args }).catch((err) => report(what, err));
     };
     const fr = ev.target.closest('button[data-froe]'), fs = ev.target.closest('button[data-fstop]'), fk = ev.target.closest('button[data-fsmoke]');
+    if ((fr || fs || fk) && SIM.group.length && tauri) {
+      ev.preventDefault(); ev.stopPropagation();
+      const seq = ++SIM.seq;
+      SIM.sent.set(seq, performance.now());
+      for (const unit of SIM.group) {
+        const args = fr ? { kind: 'roe', level: fr.dataset.froe } : fs ? { kind: 'stop' } : { kind: 'smoke' };
+        tauri.core.invoke('sim_order', { seq, unit, ...args }).catch(() => { /* units without smoke refuse it */ });
+      }
+      return;
+    }
     if ((fr || fs || fk) && SIM.selFormation != null && tauri) {
       ev.preventDefault(); ev.stopPropagation();
       if (fr) fo({ kind: 'formation_roe', level: fr.dataset.froe }, 'roe');
@@ -1206,7 +1306,7 @@ async function start() {
   const map = SIM.map = new maplibregl.Map({ container: 'map', style, center: [20.5, 56.6], zoom: 5.4, minZoom: 3.5,
     maxZoom: 16, maxPitch: 75, maxBounds: [[-5, 45], [45, 72]], attributionControl: false });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
-  map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
+  map.addControl(new maplibregl.ScaleControl({ unit: 'metric', maxWidth: 140 }), 'bottom-right');
   map.on('styleimagemissing', (e) => {
     const icon = sprite && sprite.index[e.id];
     if (!icon || map.hasImage(e.id)) return;

@@ -456,7 +456,36 @@ impl Engine {
     pub fn drive(&self, unit: UnitId) -> Option<&[crate::roads::Waypoint]> { self.world.resource::<Drives>().0.get(&unit).map(Vec::as_slice) }
     pub fn broken_bridges(&self) -> &std::collections::BTreeSet<u32> { &self.world.resource::<BrokenBridges>().0 }
 
+    /// Attach the land data (a pure input: the simulated state does not change).
     pub fn set_land(&mut self, land: std::sync::Arc<dyn crate::ground::Land>) { self.world.insert_resource(LandData(land)); self.world.insert_resource(sense::LosMemo::default()); }
+    /// Set the ground vehicles of a new scenario on the land, once it is attached (lot P6.10):
+    /// each takes the height of the ground (a vehicle that has not moved would otherwise keep the
+    /// altitude of its spawn, 0 m, and be hidden below the relief); one standing on water (a
+    /// point a little off the shore, a formation laid out across a lake) moves to the nearest dry
+    /// ground. Called by the scenario loaders, never on a save or a replay.
+    pub fn settle_ground(&mut self) {
+        let ground: Vec<(UnitId, f64, f64)> = self.units().iter().filter(|u| u.alive && matches!(u.motion, Motion::Ground(_)))
+            .map(|u| { let (la, lo) = self.dry(u.lat, u.lon); (u.id, la, lo) }).collect();
+        for (id, la, lo) in ground {
+            let h = self.world.resource::<LandData>().0.elevation(la, lo);
+            let e = self.index[&id];
+            let mut u = self.world.get_mut::<Unit>(e).expect("indexed entity has a Unit");
+            (u.lat, u.lon, u.alt) = (la, lo, h);
+        }
+    }
+    /// The point itself if it is not water, else the nearest dry point found on rings 30 m apart
+    /// (16 bearings each, from north clockwise) up to 3 km; the point itself if none.
+    pub fn dry(&self, lat: f64, lon: f64) -> (f64, f64) {
+        let land = &self.world.resource::<LandData>().0;
+        if land.cover(lat, lon) != crate::ground::Cover::Water { return (lat, lon); }
+        for k in 1..=100 {
+            for b in 0..16 {
+                let (la, lo) = motion::move_by(lat, lon, f64::from(b) * crate::math::PI / 8.0, 30.0 * f64::from(k));
+                if land.cover(la, lo) != crate::ground::Cover::Water { return (la, lo); }
+            }
+        }
+        (lat, lon)
+    }
     pub fn land(&self) -> std::sync::Arc<dyn crate::ground::Land> { self.world.resource::<LandData>().0.clone() }
     /// Ocean data for the sonars (default: an isovelocity sea 100 m deep); not saved, re-attach
     /// after a load like the land data.
@@ -612,6 +641,11 @@ impl Engine {
     /// (lot P6.2); any other task drops the road route.
     fn plan_drive(&mut self, unit: UnitId) {
         let Some(&e) = self.index.get(&unit) else { return };
+        // A ground vehicle sent into a lake goes to the nearest shore (lot P6.10).
+        if let (Task::Goto { lat, lon, speed }, Motion::Ground(_)) = (self.world.get::<Unit>(e).expect("indexed").task, self.world.get::<Unit>(e).expect("indexed").motion) {
+            let (la, lo) = self.dry(lat, lon);
+            if la != lat || lo != lon { self.world.get_mut::<Unit>(e).expect("indexed").task = Task::Goto { lat: la, lon: lo, speed }; }
+        }
         let u = *self.world.get::<Unit>(e).expect("indexed entity has a Unit");
         let route = match (u.task, u.motion, &self.world.resource::<RoadsData>().0) {
             (Task::Goto { lat, lon, speed }, Motion::Ground(i), Some(net)) => {
@@ -638,6 +672,7 @@ impl Engine {
     /// country, `LINE_GAP` apart, square to the direction of the goal.
     fn formation_goto(&mut self, f: u32, lat: f64, lon: f64, speed: f64, t: Tick) -> bool {
         let Some(rec) = self.world.resource::<Formations>().0.get(f as usize).cloned() else { return false };
+        let (lat, lon) = self.dry(lat, lon);
         let members: Vec<Unit> = rec.units.iter().filter_map(|id| self.unit(*id)).filter(|u| u.alive).collect();
         if members.is_empty() { return false; }
         // Slowest road speed, heaviest mass, tracked only if every vehicle is.
@@ -672,6 +707,7 @@ impl Engine {
                     let off = (k as f64 - 0.5 * (n - 1.0)) * LINE_GAP;
                     let h = if off >= 0.0 { brg + 0.5 * crate::math::PI } else { brg - 0.5 * crate::math::PI };
                     let (la, lo) = if off == 0.0 { (lat, lon) } else { motion::move_by(lat, lon, crate::math::wrap_tau(h), off.abs()) };
+                    let (la, lo) = self.dry(la, lo);
                     self.world.resource_mut::<Drives>().0.remove(&u.id);
                     let e = self.index[&u.id];
                     let mut m = self.world.get_mut::<Unit>(e).expect("indexed entity has a Unit");

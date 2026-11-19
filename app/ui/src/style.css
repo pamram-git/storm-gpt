@@ -136,7 +136,7 @@ body[data-theme=jour] #contactlist tr[data-c]:hover td{background:#dfe3dc}
 #englog .hd b{color:#ffd23f;font-size:13px}
 #englog .hd span{margin-left:6px;color:#8fa0b0}
 #englog .scroll{max-height:calc(34vh - 40px);overflow-y:auto}
-#englog .l{padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#englog .l{padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'Segoe UI',system-ui,sans-serif;font-weight:300;-webkit-font-smoothing:antialiased}
 #englog .l span{color:#8fa0b0;margin-right:4px}
 #englog .l.touche{color:#5fd38d}
 #englog .l.perte,#englog .l.avarie{color:#ff6b5a}
@@ -158,3 +158,6 @@ body[data-theme=jour] #englog,body[data-theme=jour] #firepanel{background:rgba(2
 #card table.armour tr:first-child td,#card table.armour td:first-child{color:#8fa0b0;text-align:left}
 #card i.unit{color:#8fa0b0;font-size:10px;font-style:normal}
 #card .hint{color:#8fa0b0;font-size:11px;margin:2px 0 6px}
+.selbox{position:absolute;border:1px dashed #ffd23f;background:rgba(255,210,63,.08);pointer-events:none;z-index:4}
+.maplibregl-ctrl-bottom-right{bottom:22px}
+.maplibregl-ctrl-scale{background:rgba(15,22,29,.75);color:#c9d3dc;border-color:#8fa0b0;font-size:11px}

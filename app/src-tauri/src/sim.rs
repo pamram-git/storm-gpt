@@ -257,7 +257,7 @@ impl Sim {
             Err(e) => return fail(format!("scenario: {e}"), shown),
         };
         let land = land();
-        if let Some(l) = &land { engine.set_land(l.clone()); }
+        if let Some(l) = &land { engine.set_land(l.clone()); engine.settle_ground(); }
         let roads = roads();
         if let Some(r) = &roads { engine.set_roads(r.clone()); }
         let ocean = ocean_env();
@@ -692,6 +692,9 @@ pub struct SensorRow {
 
 #[derive(serde::Serialize)]
 pub struct UnitCard {
+    /// Kind of platform in French ("char de bataille", "frégate", "avion de chasse"…) and its nations.
+    category: String,
+    nations: String,
     /// Emission state ("silence", "navigation", "radars", "tout actif") and sensors (lot P4.8).
     emcon: String,
     sensors: Vec<SensorRow>,
@@ -809,6 +812,7 @@ pub struct DamageView {
 /// Unit card: state, stores and task of one unit.
 #[tauri::command]
 pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>, String> {
+    let base = sim.base.clone().ok_or("engine not running")?;
     sim.inspect(move |e| {
         let u = e.unit(UnitId(id))?;
         let (kind, fuel_max, battery_max, bingo) = match u.motion {
@@ -853,7 +857,8 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                 if s.state == SysState::Destroyed { "détruit" } else { "hors service" })).collect(),
         });
         let jamming = e.jammers(u.id).map(|v| v.iter().any(|j| j.on));
-        Some(UnitCard { emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
+        let (category, nations) = base.platforms.get(u.platform as usize).map(|p| (storm_data::app6::label_fr(p).to_string(), p.nations.join(", "))).unwrap_or_default();
+        Some(UnitCard { category, nations, emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
                         kind: kind.into(), fuel: u.fuel, fuel_max, bingo, battery: u.battery, battery_max, task,
                         roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(), weapons, jamming, damage,
                         vehicle: vehicle_view(e, u.id),

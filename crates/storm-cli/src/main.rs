@@ -60,6 +60,7 @@ fn run(args: &[String]) -> Result<(), String> {
         let g = storm_geo::land::GeoLand::open(&dir, 2048).map_err(|e| format!("{dir}: {e}"))?;
         println!("land: {dir} (bare earth {}, land cover {})", g.has_bare(), g.has_cover());
         e.set_land(std::sync::Arc::new(g));
+        e.settle_ground();
         let oc = std::path::Path::new(&dir).join("ocean").join("baltic-sound.stoc");
         if oc.is_file() { e.set_ocean(std::sync::Arc::new(storm_geo::ocean::Ocean::open(&oc)?)); println!("ocean: {}", oc.display()); }
         if let Some(r) = load_roads(&dir)? { e.set_roads(r); }
@@ -253,6 +254,8 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
     if let Ok(dir) = std::env::var("STORM_GEO") {
         let g = storm_geo::land::GeoLand::open(&dir, 2048).map_err(|x| format!("{dir}: {x}"))?;
         e.set_land(std::sync::Arc::new(g));
+        e.settle_ground();
+        e.settle_ground();
         let oc = std::path::Path::new(&dir).join("ocean").join("baltic-sound.stoc");
         if oc.is_file() { e.set_ocean(std::sync::Arc::new(storm_geo::ocean::Ocean::open(&oc)?)); }
         if let Some(r) = load_roads(&dir)? { e.set_roads(r); }
@@ -582,6 +585,27 @@ fn main() {
                         if m.anti_era { " anti-ERA" } else { "" }, g.he, g.ap, g.heat, g.sabot);
                 }
             }
+        }
+        Some("ground-los") if args.len() >= 7 => {
+            // Line of sight between two ground vehicles (lot P6.4): profile and masking.
+            use storm_core::math::DEG;
+            let g = storm_geo::land::GeoLand::open(&args[2], 64).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(1) });
+            let v: Vec<f64> = args[3..7].iter().filter_map(|x| x.parse().ok()).collect();
+            use storm_core::ground::Land;
+            let mut e = storm_core::engine::Engine::new(0);
+            for (i, (la, lo)) in [(v[0], v[1]), (v[2], v[3])].into_iter().enumerate() {
+                e.spawn(storm_core::engine::UnitSpec { id: storm_core::engine::UnitId(i as u32), side: 0, platform: 0, lat: la * DEG, lon: lo * DEG,
+                    alt: g.elevation(la * DEG, lo * DEG), hdg: 0.0, max_speed: 0.0, motion: storm_core::engine::Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).expect("spawn");
+            }
+            let (a, b) = (e.unit(storm_core::engine::UnitId(0)).expect("a"), e.unit(storm_core::engine::UnitId(1)).expect("b"));
+            let memo = storm_core::engine::sense::LosMemo::default();
+            for k in 0..=10 {
+                let f = f64::from(k) / 10.0;
+                let (la, lo) = (a.lat + f * (b.lat - a.lat), a.lon + f * (b.lon - a.lon));
+                println!("{:.0}% elevation {:.1} m, cover {:?} (+{:.0} m)", f * 100.0, g.elevation(la, lo), g.cover(la, lo), g.cover(la, lo).obstacle_height());
+            }
+            println!("masked at hull {} / full height {}", storm_core::engine::sense::ground_masked(&g, &memo, &a, &b, 2.5, 1.3),
+                storm_core::engine::sense::ground_masked(&g, &memo, &a, &b, 2.5, 2.2));
         }
         Some("roads-build") if args.len() >= 8 => if let Err(e) = roads_build(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("roads") if args.len() >= 7 => if let Err(e) = roads_route(&args) { eprintln!("{e}"); std::process::exit(1); },

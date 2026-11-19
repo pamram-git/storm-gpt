@@ -1728,3 +1728,24 @@ fn a_vehicle_without_stabiliser_halts_to_fire() {
     let v = first.expect("fired");
     assert!(v <= 1.0, "fired at {v} m/s");
 }
+
+#[test]
+fn a_vehicle_laid_out_in_a_lake_lands_on_the_shore_and_a_goal_in_it_moves_ashore() {
+    use crate::ground::Land;
+    // The test lake spans 54.55–54.65° N, 14.82–14.98° E.
+    let mut e = Engine::new(3);
+    let tank = e.add_ground_model(crate::ground::test_tank());
+    e.spawn(UnitSpec { id: UnitId(1), side: 0, platform: 0, lat: 54.64 * DEG, lon: 14.9 * DEG, alt: 0.0, hdg: 0.0,
+        max_speed: 15.0, motion: Motion::Ground(tank), spd: 0.0, fuel: 1000.0, home: None }).unwrap();
+    e.set_land(test_land());
+    e.settle_ground();
+    let u = e.unit(UnitId(1)).unwrap();
+    assert_ne!(TestLand.cover(u.lat, u.lon), crate::ground::Cover::Water);
+    assert_eq!(u.alt, TestLand.elevation(u.lat, u.lon));
+    assert!((u.lat / DEG - 54.65).abs() < 0.003, "{}", u.lat / DEG); // nearest shore: north, 1.1 km
+    let (la, lo) = e.dry(54.63 * DEG, 14.9 * DEG);
+    assert_ne!(TestLand.cover(la, lo), crate::ground::Cover::Water);
+    e.submit(Command::Goto { unit: UnitId(1), lat: 54.63 * DEG, lon: 14.9 * DEG, speed: 10.0 });
+    e.run_until(Tick(100));
+    assert!(matches!(e.unit(UnitId(1)).unwrap().task, Task::Goto { lat, lon, .. } if (lat, lon) == (la, lo)));
+}
