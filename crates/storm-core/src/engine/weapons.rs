@@ -70,7 +70,69 @@ pub struct WeaponModel {
     pub lethal_radius: f64,
     /// A decoy the unit dispenses or tows (lot P5.6).
     pub decoy: Option<DecoyKind>,
+    /// Lot P5.7: circular error probable against land and surface targets (m); rounds in one
+    /// gun burst; torpedo speeds and runs; wire guidance (torpedo updated from its shooter).
+    pub cep: [f64; 2],
+    pub rounds: u32,
+    pub torpedo: Option<TorpedoRun>,
+    pub wire: bool,
 }
+
+/// Torpedo speeds (m/s) and runs (m) at cruise and full speed.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct TorpedoRun { pub cruise_speed: f64, pub cruise_range: f64, pub full_speed: f64, pub full_range: f64 }
+
+impl TorpedoRun {
+    /// Speed and run for a target at `dist`: full speed when it reaches, else cruise.
+    pub fn choose(&self, dist: f64) -> (f64, f64) {
+        if self.full_speed > 0.0 && (dist <= self.full_range || self.cruise_speed <= 0.0) { (self.full_speed, self.full_range) } else { (self.cruise_speed, self.cruise_range) }
+    }
+}
+
+/// Angular dispersion of a gun burst (rad, one sigma per axis) and the fraction of the target's
+/// load factor it pulls, unpredicted, during the time of flight.
+const GUN_DISPERSION: f64 = 2e-3;
+/// Aim error of the fire control (rad), shared by the rounds of a burst.
+const GUN_AIM_ERROR: f64 = 1e-3;
+const GUN_MANOEUVRE: f64 = 0.3;
+/// Presented area of a target to a gun burst (m²).
+fn gun_area(dom: u8) -> f64 { match dom { AIR => 10.0, SURFACE => 600.0, LAND => 8.0, _ => 0.0 } }
+
+/// A gun burst at its target (lot P5.7): a common aim error (fire-control error plus the target's
+/// unpredicted manoeuvre over the time of flight `tof`) shared by the burst, then each of the
+/// `rounds` rounds lands around it with the dispersion; the expected hits follow from the
+/// presented `area`, the number of hits is Poisson. Against an aircraft each hit kills with
+/// 1 − exp(−W/0.05), W the explosive per round (kg). Returns (hits, outcome).
+#[allow(clippy::too_many_arguments)]
+pub fn gun_burst(dist: f64, tof: f64, rounds: u32, n_target: f64, area: f64, explosive_per_round: f64, air: bool, u: &dyn Fn(u64) -> f64) -> (u32, Outcome) {
+    let s_r = (GUN_DISPERSION * dist).max(0.5);
+    let s_b = math::sqrt(math::pow(GUN_AIM_ERROR * dist, 2.0) + math::pow(0.5 * GUN_MANOEUVRE * n_target * missile::G * tof * tof, 2.0));
+    let (u1, u2) = (u(0).max(1e-12), u(1));
+    let b = s_b * math::sqrt(-2.0 * math::ln(u1));
+    let _ = u2;
+    let p1 = (area / (2.0 * math::PI * s_r * s_r) * math::exp(-b * b / (2.0 * s_r * s_r))).min(1.0);
+    let lambda = rounds.max(1) as f64 * p1;
+    // Poisson draw by inversion.
+    let (mut k, mut term, mut cum, v) = (0u32, math::exp(-lambda), math::exp(-lambda), u(2));
+    while v > cum && k < rounds { k += 1; term *= lambda / k as f64; cum += term; }
+    let out = if k == 0 { Outcome::Unharmed } else if air {
+        let pk1 = 1.0 - math::exp(-explosive_per_round / 0.05);
+        if u(3) < 1.0 - math::pow(1.0 - pk1, k as f64) { Outcome::Killed } else { Outcome::Damaged }
+    } else { Outcome::Impact };
+    (k, out)
+}
+
+/// A bomb or rocket at its target (lot P5.7): circular normal miss of the given CEP around the
+/// geometric miss; direct hit on a ship within `hit_radius`, on land within the lethal radius.
+pub fn bomb_fall(cpa: f64, cep: f64, hit_radius: f64, u1: f64) -> (f64, Outcome) {
+    let sigma = cep.max(1.0) / 1.1774;
+    let r = sigma * math::sqrt(-2.0 * math::ln(u1.max(1e-12)));
+    let miss = math::sqrt(cpa * cpa + r * r);
+    (miss, if miss <= hit_radius { Outcome::Impact } else { Outcome::Unharmed })
+}
+
+/// Half-size of a submarine counted as a direct hit (m).
+pub const HIT_RADIUS_SUB: f64 = 6.0;
 
 /// Kinds of decoy (lot P5.6).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -194,7 +256,21 @@ pub struct Harms(pub BTreeMap<UnitId, Harm>);
 
 /// Effects decided by the weapon step, applied to the units by `apply_effects` (same tick).
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
-pub(crate) struct PendingEffects(pub Vec<(UnitId, Outcome)>);
+pub(crate) struct PendingEffects(pub Vec<Hit>);
+
+/// A hit to apply (lot P5.5, with what the damage model of P5.8 needs).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Hit {
+    pub target: UnitId,
+    pub outcome: Outcome,
+    /// Explosive delivered (kg) and number of hits (gun bursts).
+    pub explosive: f64,
+    pub hits: u32,
+    /// Direction the round came from, relative to the target's heading (rad), and whether it
+    /// struck below the waterline (torpedo).
+    pub rel: f64,
+    pub below: bool,
+}
 
 /// Kind of homing seeker.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -322,7 +398,7 @@ pub enum Event {
     LockLost { t: Tick, munition: u32 },
     /// Effect at the target (lot P5.5): `pok` is set when the DB3K kill probability decided it
     /// (weapons without a physical model, decision 2).
-    Effect { t: Tick, munition: u32, target: UnitId, miss: f64, outcome: Outcome, pok: Option<f64> },
+    Effect { t: Tick, munition: u32, target: UnitId, miss: f64, outcome: Outcome, pok: Option<f64>, hits: u32 },
     /// A unit releases a decoy; a seeker is drawn onto one (lot P5.6).
     Decoy { t: Tick, unit: UnitId, decoy: u32, kind: DecoyKind },
     Seduced { t: Tick, munition: u32, decoy: u32 },
@@ -396,7 +472,7 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>,
                    sigs: Res<sense::Signatures>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>, air: Res<super::AirModels>,
-                   jammers: Res<sense::Jammers>, mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
+                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
     let t = clock.tick;
     // Nothing to do (the usual case outside combat): no round in flight, no salvo, nothing to reload.
     let busy = !mun.live.is_empty() || !mun.decoys.is_empty() || arsenals.0.values().any(|a| a.launchers.iter().any(|l| l.salvo.is_some() || l.loading.is_some()
@@ -451,8 +527,12 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                 Some(_) => (0.0, if d == 0 { 0.6 } else { 0.3 }),
                 None => (m.speed, 0.0),
             };
+            let (spd, run) = match m.torpedo {
+                Some(tr) => { let (dd, _) = super::motion::distance_bearing(u.lat, u.lon, la, lo); tr.choose(dd) }
+                None => (spd, m.range_max[d]),
+            };
             mun.live.insert(mid, Munition { id: mid, weapon: w, shooter: id, side: u.side, aim: sv.aim, domain: d as u8,
-                lat: u.lat, lon: u.lon, alt, hdg: brg, spd, launched: t, range_left: m.range_max[d],
+                lat: u.lat, lon: u.lon, alt, hdg: brg, spd, launched: t, range_left: run,
                 channel: m.needs_channel, aim_point: (la, lo, al), gamma, t_flight: 0.0, impulse: 0.0, los: None,
                 cruise: if m.profile.cruise_alt > 0.0 { m.profile.cruise_alt } else { alt }, lock: None, miss: None, decoy: None });
             if m.needs_channel { *held.entry(id).or_default() += 1; }
@@ -484,15 +564,18 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
     // Munitions, in id order.
     let mut ended: Vec<(u32, Result<(), Loss>)> = Vec::new();
     let mut seeker_events = Vec::new();
-    let env = SeekerEnv { units: &units, sigs: &sigs, fits: &fits, smodels: &smodels, seed: clock.seed };
+    let month = crate::acoustic::month_of(epoch.unix_start + t.0 as f64 * crate::time::TICK_S);
+    let env = SeekerEnv { units: &units, sigs: &sigs, fits: &fits, smodels: &smodels, seed: clock.seed, acoustics: &acoustics, month };
     let mun_decoys = mun.decoys.clone();
     for (&mid, m) in mun.live.iter_mut() {
         let Some(wm) = models.0.get(m.weapon as usize) else { ended.push((mid, Err(Loss::Missed))); continue };
-        if let Some((la, lo, al, _)) = aim_point(m.aim, m.side, &units, &pics, t) { m.aim_point = (la, lo, al); }
+        // A torpedo runs to the point it was fired at, unless its wire still links it to its shooter.
+        let updated = wm.kind != WeaponKind::Torpedo || (wm.wire && units.get(&m.shooter).is_some_and(|s| s.alive));
+        if updated && let Some((la, lo, al, _)) = aim_point(m.aim, m.side, &units, &pics, t) { m.aim_point = (la, lo, al); }
         let (mut la, mut lo, mut al) = m.aim_point;
         // Homing (lot P5.4): a locked seeker steers onto the unit it sees; otherwise it searches
         // around the aim point once within reach.
-        if let (Some(sk), Some(_)) = (wm.seeker, &wm.kin) {
+        if let (Some(sk), true) = (wm.seeker, wm.kin.is_some() || wm.kind == WeaponKind::Torpedo) {
             if let Some(did) = m.decoy {
                 // Drawn onto a decoy: follows it while it stays in view.
                 match mun_decoys.get(&did).filter(|d| { let (off, _) = SeekerEnv::geometry_to(m, d.lat, d.lon, d.alt); off <= 1.5 * sk.half_fov }) {
@@ -544,8 +627,24 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         }
         let step = m.spd * DT;
         if dist <= step {
+            // A homing torpedo that reached its point without a lock runs on and keeps searching.
+            if wm.kind == WeaponKind::Torpedo && wm.seeker.is_some() && m.lock.is_none() && m.decoy.is_none() {
+                let (fa, fo) = super::motion::destination(m.lat, m.lon, m.hdg, m.range_left.max(step));
+                m.aim_point = (fa, fo, m.alt);
+                m.aim = Aim::Point { lat: fa, lon: fo, alt: m.alt };
+                (m.lat, m.lon) = super::motion::destination(m.lat, m.lon, m.hdg, step);
+                m.range_left -= step;
+                if m.range_left <= 0.0 { ended.push((mid, Err(Loss::OutOfRange))); }
+                continue;
+            }
             (m.lat, m.lon) = (la, lo);
             m.alt = if wm.kind == WeaponKind::Torpedo { al.min(-5.0) } else { al };
+            // Miss: distance to the unit homed on (or aimed at) where the round ends.
+            if m.decoy.is_some() { m.miss = Some(0.0); } else if let Some(u) = m.lock.or(match m.aim { Aim::Unit(id) => Some(id), _ => None }).and_then(|id| units.get(&id)) {
+                let (dh, _) = super::motion::distance_bearing(m.lat, m.lon, u.lat, u.lon);
+                let dz = u.alt - m.alt;
+                m.miss = Some(math::sqrt(dh * dh + dz * dz));
+            }
             ended.push((mid, Ok(())));
             continue;
         }
@@ -595,7 +694,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         let draw = |k: u64| crate::rng::uniform(clock.seed, crate::rng::Stream::Kill, mid as u64, id.0 as u64, k);
         let is_air = sense::domain_of(u) == AIR;
         let n_target = match u.motion { super::Motion::Air(i) if is_air => air.0.get(i as usize).map(|a| a.n_max).unwrap_or(5.0), _ => 0.0 };
-        let (miss, outcome, pok) = if let Some(p) = &wm.kin {
+        let (miss, outcome, pok, hits) = if let Some(p) = &wm.kin {
             let (_, rho) = missile::atmosphere(m.alt);
             let n_m = p.n_available(0.5 * rho * m.spd * m.spd, p.mass(m.t_flight));
             let hit_r = if sense::domain_of(u) & LAND != 0 { HIT_RADIUS_LAND } else { HIT_RADIUS_SURFACE };
@@ -603,15 +702,43 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             let hoj = wm.seeker.is_some_and(|s| matches!(s.kind, SeekerKind::ActiveRadar | SeekerKind::SemiActive))
                 && jammers.0.get(&id).is_some_and(|v| v.iter().any(|j| j.on));
             let (miss, o) = endgame(cpa, wm.seeker.map(|s| s.kind), if hoj { 2.0 } else { 1.0 }, n_target, n_m, wm.lethal_radius, is_air, hit_r, draw(0), draw(1));
-            (miss, o, None)
+            (miss, o, None, 1)
         } else {
-            // No physical model (guns, bombs, torpedoes until P5.7): DB3K kill probability.
-            let pk = wm.pok[m.domain as usize % 4];
-            let o = if draw(1) < pk { if is_air { Outcome::Killed } else { Outcome::Impact } } else { Outcome::Unharmed };
-            (cpa, o, Some(pk))
+            let dom = sense::domain_of(u);
+            let hit_r = if dom & LAND != 0 { HIT_RADIUS_LAND } else if dom == SUBSURFACE { HIT_RADIUS_SUB } else { HIT_RADIUS_SURFACE };
+            match wm.kind {
+                WeaponKind::Gun => {
+                    let (sd, _) = super::motion::distance_bearing(units.get(&m.shooter).map(|s| s.lat).unwrap_or(m.lat), units.get(&m.shooter).map(|s| s.lon).unwrap_or(m.lon), u.lat, u.lon);
+                    let tof = (t.0.saturating_sub(m.launched.0)) as f64 * crate::time::TICK_S;
+                    let rounds = wm.rounds.max(1);
+                    let (k, o) = gun_burst(sd, tof, rounds, n_target, gun_area(dom), wm.explosive / rounds as f64, is_air, &|k| draw(10 + k));
+                    (cpa, o, None, k)
+                }
+                WeaponKind::Bomb | WeaponKind::Rocket if !is_air => {
+                    let cep = if dom & LAND != 0 { wm.cep[0] } else { wm.cep[1] };
+                    let reach = if dom & LAND != 0 { hit_r.max(wm.lethal_radius) } else { hit_r };
+                    let (miss, o) = bomb_fall(cpa, if cep > 0.0 { cep } else { 50.0 }, reach, draw(0));
+                    (miss, o, None, 1)
+                }
+                WeaponKind::Torpedo if !is_air => {
+                    // An under-keel or proximity detonation counts within 60 % of the warhead's lethal radius.
+                    let (miss, o) = endgame(cpa, wm.seeker.map(|s| s.kind), 1.0, 0.0, 0.0, wm.lethal_radius, false, hit_r.max(0.6 * wm.lethal_radius), draw(0), draw(1));
+                    (miss, o, None, 1)
+                }
+                _ => {
+                    // No physical model: DB3K kill probability (decision 2, last resort).
+                    let pk = wm.pok[m.domain as usize % 4];
+                    let o = if draw(1) < pk { if is_air { Outcome::Killed } else { Outcome::Impact } } else { Outcome::Unharmed };
+                    (cpa, o, Some(pk), 1)
+                }
+            }
         };
-        log.push(Event::Effect { t, munition: mid, target: id, miss, outcome, pok });
-        if outcome != Outcome::Unharmed { pending.0.push((id, outcome)); }
+        log.push(Event::Effect { t, munition: mid, target: id, miss, outcome, pok, hits });
+        if outcome != Outcome::Unharmed {
+            let (_, b) = super::motion::distance_bearing(u.lat, u.lon, m.lat - (math::cos(m.hdg) * 50.0 / math::R_EARTH), m.lon - math::sin(m.hdg) * 50.0 / (math::R_EARTH * math::cos(m.lat)));
+            pending.0.push(Hit { target: id, outcome, explosive: if wm.kind == WeaponKind::Gun { wm.explosive / wm.rounds.max(1) as f64 * hits as f64 } else { wm.explosive },
+                hits, rel: math::wrap_pi(b - u.hdg), below: wm.kind == WeaponKind::Torpedo });
+        }
     }
 }
 
@@ -690,6 +817,8 @@ struct SeekerEnv<'a> {
     fits: &'a sense::Fits,
     smodels: &'a sense::SensorModels,
     seed: u64,
+    acoustics: &'a sense::Acoustics,
+    month: u32,
 }
 
 impl SeekerEnv<'_> {
@@ -713,7 +842,14 @@ impl SeekerEnv<'_> {
                 let emitting = self.fits.0.get(&u.id).is_some_and(|v| v.iter().any(|f| f.on && self.smodels.0.get(f.model as usize).is_some_and(|x| x.emitter.is_some())));
                 if emitting { sk.range } else { 0.0 }
             }
-            SeekerKind::Acoustic => sk.range,
+            // Acoustic homing (lot P5.7): the seeker's range in spherical spreading with 3 dB/km
+            // absorption, scaled by the Baltic propagation of P4.6 (layers, shadow zones).
+            SeekerKind::Acoustic => {
+                let r = math::sqrt(d * d + (m.alt - u.alt) * (m.alt - u.alt)).max(10.0);
+                let tl = self.acoustics.tl(m.lat, m.lon, self.month, (-m.alt).max(3.0), (-u.alt).max(3.0), 3, 3.0, r);
+                let tl_ref = 20.0 * math::log10(r) + 0.003 * r;
+                (sk.range * math::pow(10.0, (tl_ref - tl) / 40.0)).min(cap)
+            }
         }
     }
 
@@ -770,6 +906,8 @@ impl SeekerEnv<'_> {
         if !u.alive { return None; }
         if sk.kind == SeekerKind::SemiActive && !self.units.get(&m.shooter).is_some_and(|s| s.alive) { return None; }
         let (off, r) = Self::geometry(m, u);
+        // Inside 100 m the fuze has it: the seeker cannot lose it any more.
+        if r < 100.0 { return Some(u); }
         (off <= 1.5 * sk.half_fov && r <= 1.3 * self.acquisition(sk, m, u)).then_some(u)
     }
 
@@ -802,13 +940,13 @@ impl SeekerEnv<'_> {
 pub(crate) fn apply_effects(mut q: Query<&mut Unit>, mut pending: ResMut<PendingEffects>, mut harms: ResMut<Harms>) {
     if pending.0.is_empty() { return; }
     let mut list = std::mem::take(&mut pending.0);
-    list.sort_by_key(|(id, _)| *id);
+    list.sort_by_key(|h| h.target);
     for mut u in q.iter_mut() {
         let uid = u.id;
-        for (_, o) in list.iter().filter(|(id, _)| *id == uid) {
+        for hit in list.iter().filter(|h| h.target == uid) {
             let h = harms.0.entry(uid).or_default();
-            h.hits += 1;
-            match o {
+            h.hits += hit.hits.max(1);
+            match hit.outcome {
                 Outcome::Killed => { u.alive = false; u.spd = 0.0; }
                 Outcome::Damaged => {
                     h.aborted = true;

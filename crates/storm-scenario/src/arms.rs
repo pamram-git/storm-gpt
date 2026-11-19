@@ -6,7 +6,7 @@
 //! the one with the most guided weapons: provisional until the missions of P8 and P9 choose).
 
 use std::collections::BTreeMap;
-use storm_core::engine::weapons::{Arsenal, DecoyKind, Launcher, Seeker, SeekerKind, Store, WeaponKind, WeaponModel};
+use storm_core::engine::weapons::{Arsenal, DecoyKind, Launcher, Seeker, SeekerKind, Store, TorpedoRun, WeaponKind, WeaponModel};
 use storm_core::engine::{Engine, UnitId};
 use storm_core::time::Tick;
 use storm_core::missile::{Band, Params, Profile, Sustain};
@@ -53,7 +53,18 @@ pub fn weapon_model(w: &Weapon, base: &Base) -> Option<WeaponModel> {
         lethal_radius: storm_core::engine::weapons::lethal_radius(x.warheads.iter().map(|h| h.explosive_mass * h.count as f64).sum::<f64>()
             * if x.warheads.iter().any(|h| h.type_code == 2008) { 1.5 } else { 1.0 }),
         decoy,
+        cep: [x.cep_land, x.cep_surface],
+        rounds: rounds_in(&w.name),
+        torpedo: x.torpedo.filter(|_| kind == WeaponKind::Torpedo).map(|t| TorpedoRun { cruise_speed: t.cruise_speed, cruise_range: t.cruise_range, full_speed: t.full_speed, full_range: t.full_range }),
+        // DB3K 2025 "launcher occupied during guidance": a wire-guided torpedo.
+        wire: kind == WeaponKind::Torpedo && x.codes.contains(&2025),
     })
+}
+
+/// Rounds in a DB3K gun burst, from its name ("… Burst [30 rnds]"); 1 otherwise.
+pub fn rounds_in(name: &str) -> u32 {
+    let n = name.to_lowercase();
+    n.find(" rnds").and_then(|i| n[..i].rsplit(|c: char| !c.is_ascii_digit()).next()?.parse().ok()).unwrap_or(1)
 }
 
 /// Kind of a DB3K decoy (lot P5.6), from its type (2005 expendable, 2006 towed), generation
@@ -165,4 +176,22 @@ pub fn fit_weapons(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Opt
     let needs = a.launchers.iter().any(|l| e.weapon_model(l.weapon).is_some_and(|m| m.needs_channel));
     if needs && a.channels == 0 { a.channels = 1; }
     e.fit_weapons(unit, a)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn burst_sizes_and_decoy_kinds_from_db3k_names() {
+        assert_eq!(rounds_in("20mm/100 Mk15 Phalanx Blk 1B Burst [300 rnds]"), 300);
+        assert_eq!(rounds_in("76mm/62 Super Rapido HE Burst [2 rnds]"), 2);
+        assert_eq!(rounds_in("76mm/50 Mk22 Bofors HE"), 1);
+        assert_eq!(decoy_kind("Mk182 SRBOC Chaff [Seduction]", 2005, 1002), Some(DecoyKind::Chaff));
+        assert_eq!(decoy_kind("Generic Flare Salvo [4x Cartridges, Single Spectral]", 2005, 3001), Some(DecoyKind::Flare));
+        assert_eq!(decoy_kind("AN/ALE-50 [RT-1646/ALE]", 2006, 2010), Some(DecoyKind::Towed));
+        assert_eq!(decoy_kind("AN/SLQ-25A Nixie", 2006, 2008), Some(DecoyKind::Acoustic));
+        assert_eq!(decoy_kind("MG-74", 2005, 2007), Some(DecoyKind::Acoustic));
+        assert_eq!(decoy_kind("Smoke Grenade", 2005, 1002), None);
+    }
 }
