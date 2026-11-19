@@ -23,7 +23,7 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// and fix. Formats 2 and 3 are still read (format 3 tracks are carried over, format 2 has no
 /// sensors). Format 5 (lot P5.2): weapon models, arsenals, munitions in flight and the
 /// engagement log; format 4 is read with no weapons. Format 6 (lot P6.2): road routes being
-/// driven, destroyed bridges and the combat mass of the ground models; format 5 is read with none.
+/// driven, destroyed bridges, the combat mass of the ground models and the formations (P6.3); format 5 is read with none.
 pub const SAVE_FORMAT: u32 = 6;
 /// Key frame period: 15 simulated minutes.
 pub const KEYFRAME_TICKS: u64 = 15 * 60 * 100;
@@ -61,6 +61,7 @@ pub struct Snapshot {
     pub drives: super::Drives,
     pub broken_bridges: super::BrokenBridges,
     pub ground_masses: super::GroundMasses,
+    pub formations: super::Formations,
 }
 
 /// Format 5 image (lot P5): no road routes.
@@ -138,7 +139,7 @@ impl Snapshot {
             return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
                 stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
                 epoch: o.epoch, routes: o.routes, sensor_models: Default::default(), fits: Default::default(), pictures: Default::default(), signatures: Default::default(),
-                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default(), jammers: Default::default(), hulls: Default::default(), roe: Default::default(), threats: Default::default(), drives: Default::default(), broken_bridges: Default::default(), ground_masses: Default::default() });
+                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default(), jammers: Default::default(), hulls: Default::default(), roe: Default::default(), threats: Default::default(), drives: Default::default(), broken_bridges: Default::default(), ground_masses: Default::default(), formations: Default::default() });
         }
         if v == 3 {
             let o: SnapshotV3 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -154,14 +155,14 @@ impl Snapshot {
             return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
                 stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
                 epoch: o.epoch, routes: o.routes, sensor_models: o.sensor_models, fits: o.fits, pictures, signatures: o.signatures,
-                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default(), jammers: Default::default(), hulls: Default::default(), roe: Default::default(), threats: Default::default(), drives: Default::default(), broken_bridges: Default::default(), ground_masses: Default::default() });
+                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default(), jammers: Default::default(), hulls: Default::default(), roe: Default::default(), threats: Default::default(), drives: Default::default(), broken_bridges: Default::default(), ground_masses: Default::default(), formations: Default::default() });
         }
         if v == 4 {
             let o: SnapshotV4 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
             return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
                 stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
                 epoch: o.epoch, routes: o.routes, sensor_models: o.sensor_models, fits: o.fits, pictures: o.pictures, signatures: o.signatures,
-                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default(), jammers: Default::default(), hulls: Default::default(), roe: Default::default(), threats: Default::default(), drives: Default::default(), broken_bridges: Default::default(), ground_masses: Default::default() });
+                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default(), jammers: Default::default(), hulls: Default::default(), roe: Default::default(), threats: Default::default(), drives: Default::default(), broken_bridges: Default::default(), ground_masses: Default::default(), formations: Default::default() });
         }
         if v == 5 {
             let o: SnapshotV5 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -169,7 +170,7 @@ impl Snapshot {
                 stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
                 epoch: o.epoch, routes: o.routes, sensor_models: o.sensor_models, fits: o.fits, pictures: o.pictures, signatures: o.signatures,
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
-                jammers: o.jammers, hulls: o.hulls, roe: o.roe, threats: o.threats, drives: Default::default(), broken_bridges: Default::default(), ground_masses: Default::default() });
+                jammers: o.jammers, hulls: o.hulls, roe: o.roe, threats: o.threats, drives: Default::default(), broken_bridges: Default::default(), ground_masses: Default::default(), formations: Default::default() });
         }
         bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))
     }
@@ -203,6 +204,7 @@ impl Engine {
             drives: self.world.resource::<super::Drives>().clone(),
             broken_bridges: self.world.resource::<super::BrokenBridges>().clone(),
             ground_masses: self.world.resource::<super::GroundMasses>().clone(),
+            formations: self.world.resource::<super::Formations>().clone(),
         }
     }
 
@@ -232,6 +234,7 @@ impl Engine {
         *e.world.resource_mut::<super::Drives>() = s.drives.clone();
         *e.world.resource_mut::<super::BrokenBridges>() = s.broken_bridges.clone();
         *e.world.resource_mut::<super::GroundMasses>() = s.ground_masses.clone();
+        *e.world.resource_mut::<super::Formations>() = s.formations.clone();
         for u in &s.units {
             if e.index.contains_key(&u.id) { return Err(format!("save: unit {} appears twice", u.id.0)); }
             e.insert(*u);

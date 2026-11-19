@@ -46,7 +46,7 @@ pub enum Task {
     Grounded { until: Tick },
     /// Ground vehicle driving a road route to (lat, lon) (lot P6.2): the waypoints are in the
     /// `Drives` resource, `leg` is the waypoint driven to.
-    Drive { lat: f64, lon: f64, speed: f64, leg: u32 },
+    Drive { lat: f64, lon: f64, speed: f64, leg: u32, start: u64 },
 }
 
 /// Standing mission an aircraft resumes after refuelling (lot P3.9).
@@ -149,6 +149,11 @@ pub enum Command {
     Fire { unit: UnitId, launcher: u16, aim: weapons::Aim, salvo: u32 },
     /// Destroy a bridge: road section of the network (lot P6.2); routes are found again.
     BreakBridge { section: u32 },
+    /// Send a formation to a point (lot P6.3): one road route for all, driven in column; a
+    /// line abreast across country when no road route is faster.
+    FormationGoto { formation: u32, lat: f64, lon: f64, speed: f64 },
+    /// Stop every vehicle of a formation.
+    FormationStop { formation: u32 },
 }
 
 impl Command {
@@ -158,7 +163,7 @@ impl Command {
             | Command::SetAltitude { unit, .. } | Command::Stop { unit } | Command::Patrol { unit, .. }
             | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. }
             | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } => unit,
-            Command::SetSideRoe { .. } | Command::BreakBridge { .. } => UnitId(u32::MAX),
+            Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } => UnitId(u32::MAX),
         }
     }
 }
@@ -228,6 +233,18 @@ pub struct RoadsData(pub Option<std::sync::Arc<crate::roads::RoadNet>>);
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Drives(pub BTreeMap<UnitId, Vec<crate::roads::Waypoint>>);
 
+/// A formation (lot P6.3): name and vehicles, leader first.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct FormationRec { pub name: String, pub units: Vec<UnitId> }
+
+/// Formations in play, indexed by `Command::FormationGoto`.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Formations(pub Vec<FormationRec>);
+
+/// Spacing of a column on the road (m) and of a line abreast across country (m).
+pub const COLUMN_GAP: f64 = 50.0;
+pub const LINE_GAP: f64 = 100.0;
+
 /// Combat mass (kg) of each ground model, for bridge capacities (lot P6.2); 0 = unknown.
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct GroundMasses(pub Vec<f64>);
@@ -285,6 +302,7 @@ impl Engine {
         world.insert_resource(Drives::default());
         world.insert_resource(BrokenBridges::default());
         world.insert_resource(GroundMasses::default());
+        world.insert_resource(Formations::default());
         world.insert_resource(sense::SensorModels::default());
         world.insert_resource(sense::Fits::default());
         world.insert_resource(sense::Pictures::default());
@@ -352,6 +370,14 @@ impl Engine {
         v.0.push(m);
         (v.0.len() - 1) as u32
     }
+    /// Register a formation; returns its number for `Command::FormationGoto`.
+    pub fn add_formation(&mut self, name: &str, units: Vec<UnitId>) -> u32 {
+        let mut f = self.world.resource_mut::<Formations>();
+        f.0.push(FormationRec { name: name.to_string(), units });
+        (f.0.len() - 1) as u32
+    }
+    pub fn formations(&self) -> &[FormationRec] { &self.world.resource::<Formations>().0 }
+
     /// Combat mass (kg) of a ground model: bridges too weak for it are not used (lot P6.2).
     pub fn set_ground_mass(&mut self, model: u32, kg: f64) {
         let mut v = self.world.resource_mut::<GroundMasses>();
@@ -538,10 +564,60 @@ impl Engine {
         match route {
             Some((lat, lon, speed, w)) => {
                 self.world.resource_mut::<Drives>().0.insert(unit, w);
-                self.world.get_mut::<Unit>(e).expect("indexed entity has a Unit").task = Task::Drive { lat, lon, speed, leg: 0 };
+                self.world.get_mut::<Unit>(e).expect("indexed entity has a Unit").task = Task::Drive { lat, lon, speed, leg: 0, start: 0 };
             }
             None => { self.world.resource_mut::<Drives>().0.remove(&unit); }
         }
+    }
+
+    /// Formation order: the route is found once, for the slowest and heaviest vehicle, from the
+    /// leader; the vehicles drive it in column, each starting `COLUMN_GAP` behind the previous
+    /// one, nearest to the road first. Without a faster road route, a line abreast across
+    /// country, `LINE_GAP` apart, square to the direction of the goal.
+    fn formation_goto(&mut self, f: u32, lat: f64, lon: f64, speed: f64, t: Tick) -> bool {
+        let Some(rec) = self.world.resource::<Formations>().0.get(f as usize).cloned() else { return false };
+        let members: Vec<Unit> = rec.units.iter().filter_map(|id| self.unit(*id)).filter(|u| u.alive).collect();
+        if members.is_empty() { return false; }
+        // Slowest road speed, heaviest mass, tracked only if every vehicle is.
+        let models = self.world.resource::<GroundModels>().0.clone();
+        let (mut v, mut mass, mut tracked) = (speed.max(0.1), 0.0f64, true);
+        for u in &members {
+            if let Motion::Ground(i) = u.motion && let Some(m) = models.get(i as usize) {
+                v = v.min(m.road_speed); mass = mass.max(self.ground_mass(i)); tracked &= m.tracked;
+            } else { v = v.min(u.max_speed.max(0.1)); }
+        }
+        let leader = members[0];
+        let route = self.world.resource::<RoadsData>().0.clone()
+            .and_then(|net| net.route((leader.lat, leader.lon), (lat, lon), v, tracked, mass, &self.world.resource::<BrokenBridges>().0));
+        match route {
+            Some(w) => {
+                let (alat, alon) = (w[0].lat, w[0].lon);
+                let mut order: Vec<(f64, UnitId)> = members.iter().map(|u| (motion::distance_bearing(u.lat, u.lon, alat, alon).0, u.id)).collect();
+                order.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+                let gap_ticks = (COLUMN_GAP / v / crate::time::TICK_S).round() as u64;
+                for (k, (_, id)) in order.iter().enumerate() {
+                    self.world.resource_mut::<Drives>().0.insert(*id, w.clone());
+                    let e = self.index[id];
+                    let mut u = self.world.get_mut::<Unit>(e).expect("indexed entity has a Unit");
+                    u.task = Task::Drive { lat, lon, speed: v, leg: 0, start: t.0 + k as u64 * gap_ticks };
+                    u.cmd_spd = v; u.mission = Mission::None;
+                }
+            }
+            None => {
+                let brg = motion::distance_bearing(leader.lat, leader.lon, lat, lon).1;
+                let n = members.len() as f64;
+                for (k, u) in members.iter().enumerate() {
+                    let off = (k as f64 - 0.5 * (n - 1.0)) * LINE_GAP;
+                    let h = if off >= 0.0 { brg + 0.5 * crate::math::PI } else { brg - 0.5 * crate::math::PI };
+                    let (la, lo) = if off == 0.0 { (lat, lon) } else { motion::move_by(lat, lon, crate::math::wrap_tau(h), off.abs()) };
+                    self.world.resource_mut::<Drives>().0.remove(&u.id);
+                    let e = self.index[&u.id];
+                    let mut m = self.world.get_mut::<Unit>(e).expect("indexed entity has a Unit");
+                    m.task = Task::Goto { lat: la, lon: lo, speed: v }; m.cmd_spd = v; m.mission = Mission::None;
+                }
+            }
+        }
+        true
     }
 
     /// Destroy a bridge; vehicles whose route crosses it ahead look for another way.
@@ -609,6 +685,25 @@ impl Engine {
                             }
                         }
                     }
+                }
+                let mut st = self.world.resource_mut::<Stats>();
+                if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
+                self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
+                continue;
+            }
+            if let Command::FormationGoto { formation, lat, lon, speed } = c {
+                let ok = self.formation_goto(formation, lat, lon, speed, t);
+                let mut st = self.world.resource_mut::<Stats>();
+                if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
+                self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
+                continue;
+            }
+            if let Command::FormationStop { formation } = c {
+                let members = self.world.resource::<Formations>().0.get(formation as usize).map(|f| f.units.clone());
+                let ok = members.is_some();
+                for id in members.unwrap_or_default() {
+                    if let Some(&e) = self.index.get(&id) && let Some(mut u) = self.world.get_mut::<Unit>(e) && u.alive { apply(&mut u, Command::Stop { unit: id }); }
+                    self.world.resource_mut::<Drives>().0.remove(&id);
                 }
                 let mut st = self.world.resource_mut::<Stats>();
                 if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
@@ -726,7 +821,7 @@ fn apply(u: &mut Unit, c: Command) {
         },
         Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
         Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } | Command::SetRoe { .. } | Command::SetSideRoe { .. }
-        | Command::BreakBridge { .. } => {} // applied by `apply_orders`
+        | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } => {} // applied by `apply_orders`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

@@ -80,6 +80,34 @@ pub struct ScenarioFile {
     pub route: Vec<RouteSpec>,
     #[serde(default)]
     pub unit: Vec<UnitFileSpec>,
+    #[serde(default)]
+    pub formation: Vec<FormationFileSpec>,
+}
+
+/// A real order-of-battle formation (lot P6.3): its vehicles are created from the WinSPMBT
+/// formation of the base, sub-formations included, and take orders together.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FormationFileSpec {
+    pub name: String,
+    /// Base formation key ("spmbt-formation:2:123") or its exact name (with `nation`).
+    pub formation: String,
+    pub nation: Option<String>,
+    pub side: String,
+    pub lat: f64,
+    pub lon: f64,
+    /// Direction the formation faces (degrees); its vehicles are laid out behind the head.
+    #[serde(default)]
+    pub heading: f64,
+    pub goto: Option<[f64; 2]>,
+    pub speed_kt: Option<f64>,
+    #[serde(default)]
+    pub delay_min: f64,
+    pub roe: Option<String>,
+    pub emcon: Option<String>,
+    /// Vehicles to swap: [[base vehicle name, replacement name]] (e.g. another tank model).
+    #[serde(default)]
+    pub replace: Vec<[String; 2]>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -135,7 +163,7 @@ pub struct BaseSpec { pub name: String, pub lat: f64, pub lon: f64, #[serde(defa
 #[serde(deny_unknown_fields)]
 pub struct RouteSpec { pub name: String, pub points: Vec<[f64; 2]> }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct UnitFileSpec {
     pub name: String,
@@ -246,7 +274,28 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
     let (mut air, mut sea, mut ground) = (BTreeMap::new(), BTreeMap::new(), BTreeMap::new());
     let mut names = BTreeMap::new();
     let mut next_id = 1u32;
-    for u in &f.unit {
+    // Formations become single units laid out behind their head; their ranges of specs are kept.
+    let mut specs: Vec<UnitFileSpec> = f.unit.clone();
+    let mut groups: Vec<(usize, usize, &FormationFileSpec)> = Vec::new();
+    for fs in &f.formation {
+        let vehicles = formation_vehicles(base, fs)?;
+        if vehicles.is_empty() { return Err(format!("formation {}: no vehicle of the base in it", fs.name)); }
+        let first = specs.len();
+        for (k, (key, pname)) in vehicles.iter().enumerate() {
+            // Rows of four, 100 m apart abreast, 200 m between rows, behind the head.
+            let (row, col) = ((k / 4) as f64, (k % 4) as f64 - 1.5);
+            let h = fs.heading * DEG;
+            let (dn, de) = (-row * 200.0 * storm_core::math::cos(h) + col * 100.0 * storm_core::math::cos(h + 0.5 * storm_core::math::PI),
+                            -row * 200.0 * storm_core::math::sin(h) + col * 100.0 * storm_core::math::sin(h + 0.5 * storm_core::math::PI));
+            specs.push(UnitFileSpec { name: format!("{} {:02} {}", fs.name, k + 1, pname), platform: key.clone(), side: fs.side.clone(), count: 1,
+                base: None, patrol: None, alt_m: None, depth_m: None, speed_kt: fs.speed_kt,
+                lat: Some(fs.lat + dn / 111_320.0), lon: Some(fs.lon + de / (111_320.0 * storm_core::math::cos(fs.lat * DEG))),
+                goto: None, delay_min: 0.0, emcon: fs.emcon.clone(), loadout: None, roe: fs.roe.clone() });
+        }
+        groups.push((first, specs.len(), fs));
+    }
+    let mut spec_ids: Vec<Vec<UnitId>> = vec![Vec::new(); specs.len()];
+    for (si, u) in specs.iter().enumerate() {
         let idx = base.platforms.iter().position(|p| p.key == u.platform)
             .or_else(|| base.platforms.iter().position(|p| p.name == u.platform))
             .ok_or_else(|| format!("unit {}: no platform {:?} in the base", u.name, u.platform))?;
@@ -267,6 +316,7 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             let lon = lon0 + f64::from(k) * 600.0 / (111_320.0 * storm_core::math::cos(lat0 * DEG));
             let id = UnitId(next_id);
             next_id += 1;
+            spec_ids[si].push(id);
             let label = if u.count > 1 { format!("{} {}", u.name, k + 1) } else { u.name.clone() };
             let (motion, alt, spd, fuel, speed) = match p.domain {
                 Domain::Air => {
@@ -328,7 +378,48 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             for o in orders { e.schedule(if parked { Tick(0) } else { at }, o); }
         }
     }
+    for (a, b, fs) in groups {
+        let ids: Vec<UnitId> = spec_ids[a..b].iter().flatten().copied().collect();
+        let k = e.add_formation(&fs.name, ids);
+        if let Some([la, lo]) = fs.goto {
+            let speed = fs.speed_kt.map(|v| v * KT).unwrap_or(15.0);
+            e.schedule(tick_of_min(fs.delay_min), Command::FormationGoto { formation: k, lat: la * DEG, lon: lo * DEG, speed });
+        }
+    }
     Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names })
+}
+
+/// Vehicles of a base formation, sub-formations expanded in order: (platform key, name).
+/// Members STORM does not simulate (infantry, towed guns) are left out.
+pub fn formation_vehicles(base: &Base, fs: &FormationFileSpec) -> Result<Vec<(String, String)>, String> {
+    let find = |k: &str| base.formations.iter().find(|f| f.key == k);
+    let root = find(&fs.formation)
+        .or_else(|| base.formations.iter().find(|f| f.name == fs.formation && fs.nation.as_deref().is_none_or(|n| f.nation == n)))
+        .ok_or_else(|| format!("formation {}: no formation {:?} in the base", fs.name, fs.formation))?;
+    let mut out = Vec::new();
+    let mut stack = vec![(root, 0usize)];
+    while let Some((f, depth)) = stack.pop() {
+        if depth > 6 { continue; }
+        // Members in order: push sub-formations in reverse so that they come out in order.
+        let mut subs = Vec::new();
+        for m in &f.members {
+            match m {
+                storm_data::Member::Platform(k) => if let Some(p) = base.platform(k) {
+                    match fs.replace.iter().find(|r| r[0] == p.name) {
+                        Some(r) => {
+                            let q = base.platforms.iter().find(|q| q.name == r[1]).ok_or_else(|| format!("formation {}: no vehicle {:?} in the base", fs.name, r[1]))?;
+                            out.push((q.key.clone(), q.name.clone()));
+                        }
+                        None => out.push((k.clone(), p.name.clone())),
+                    }
+                },
+                storm_data::Member::Formation(k) => if let Some(sf) = find(k) { subs.push(sf); },
+                storm_data::Member::Other(_) => {}
+            }
+        }
+        for sf in subs.into_iter().rev() { stack.push((sf, depth + 1)); }
+    }
+    Ok(out)
 }
 
 #[cfg(test)]

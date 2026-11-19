@@ -699,10 +699,29 @@ fn spmbt_arms(s: &Connection, platforms: &mut [Platform], weapons: &mut Vec<Weap
     Ok(format!("\n## Armement WinSPMBT (P6.1, décision 1a)\n\n{n_platforms} véhicules terrestres d'origine WinSPMBT reçoivent leur armement WinSPMBT, arme par arme avec leur dotation ({n_rounds} coups au total). {n_replaced} d'entre eux portaient des montures DB3K, remplacées ; la défense sol-air garde ses montures DB3K. {n_new} armes WinSPMBT : portée, pénétration cinétique en bouche et charge creuse, « estimated ».\n"))
 }
 
+/// A formation member as read: unit slot, sub-formation slot, unit name, unit class.
+type MemberRow = (Option<i64>, Option<i64>, Option<String>, Option<String>);
+
 /// WinSPMBT formations of the theatre nations in service at the base year (decision 5 of lot P6),
 /// members resolved to base platforms; elements not simulated (infantry…) kept by name.
-fn spmbt_formations(s: &Connection, platforms: &[Platform], slots: &BTreeMap<(u16, u16), String>) -> Result<(Vec<Formation>, String), String> {
+fn spmbt_formations(s: &Connection, platforms: &[Platform], slots: &BTreeMap<(u16, u16), String>, defaults_path: &Path) -> Result<(Vec<Formation>, String), String> {
     let e = |x: rusqlite::Error| x.to_string();
+    // Standard vehicles by nation and family (data/formations.toml).
+    #[derive(serde::Deserialize)]
+    struct Defaults { #[serde(default)] default: Vec<Default1> }
+    #[derive(serde::Deserialize)]
+    struct Default1 { nation: String, tank: String, ifv: String, apc: String }
+    let mut std_of: BTreeMap<(String, u8), String> = BTreeMap::new();
+    if defaults_path.exists() {
+        let d: Defaults = toml::from_str(&std::fs::read_to_string(defaults_path).map_err(|x| x.to_string())?).map_err(|x| format!("formations.toml: {x}"))?;
+        for x in d.default {
+            for (fam, name) in [(1u8, &x.tank), (2, &x.ifv), (7, &x.apc)] {
+                let p = platforms.iter().find(|p| p.domain == Domain::Ground && p.name == *name && p.nations.contains(&x.nation))
+                    .ok_or_else(|| format!("formations.toml: no {} vehicle named {name:?}", x.nation))?;
+                std_of.insert((x.nation.clone(), fam), p.key.clone());
+            }
+        }
+    }
     // Platform key after merges: a WinSPMBT key may now live in another record's merged_from.
     let mut final_key: BTreeMap<String, String> = BTreeMap::new();
     for p in platforms {
@@ -711,11 +730,44 @@ fn spmbt_formations(s: &Connection, platforms: &[Platform], slots: &BTreeMap<(u1
     }
     let mut fs = s.prepare("select formation_slot, name, form_type, from_year, from_month, to_year, to_month from formations
                             where nation_id = ?1 and from_year + 1900 <= ?2 and (to_year >= 125 or to_year + 1900 >= ?2) order by formation_slot").map_err(e)?;
-    let mut ms = s.prepare("select m.member_unit_slot, m.member_formation_slot, u.name from formation_members m
+    let mut ms = s.prepare("select m.member_unit_slot, m.member_formation_slot, u.name, c.name from formation_members m
                             left join units u on u.nation_id = m.nation_id and u.unit_slot = m.member_unit_slot
+                            left join unit_classes c on c.class_id = u.class_id
                             where m.nation_id = ?1 and m.formation_slot = ?2 order by m.position").map_err(e)?;
+    // WinSPMBT formations name a template vehicle per slot (often an old one: the player picks the
+    // equipment of the date). A template out of service at the base year is replaced by the most
+    // recent vehicle of the same class in service with that nation.
+    let standard_of = |iso: &str, class: &str| -> Option<String> {
+        let c = class.to_lowercase();
+        if ["infantry", "squad", "section", "team", "crew"].iter().any(|w| c.contains(w)) { return None; }
+        let f = if c.contains("tank") || c.contains("mbt") { 1 } else if (c.contains("ifv") && !c.contains("mrv")) || c.contains("apc (track)") || c == "heavy apc" || c.contains("gun apc (tracked)") { 2 }
+            else if c.contains("apc") || c.contains("mrv") { 7 } else { 0 };
+        std_of.get(&(iso.to_string(), f)).cloned()
+    };
+    let current = |iso: &str, class: &str| -> Option<String> {
+        let pick = |ok: &dyn Fn(&str) -> bool| platforms.iter().filter(|p| p.domain == Domain::Ground && ok(&p.class) && p.nations.iter().any(|n| n == iso))
+            .filter_map(|p| p.in_service.as_ref().map(|t| (t.value, p)))
+            .filter(|((y0, y1), _)| *y0 <= YEAR && (*y1 == 0 || *y1 >= YEAR))
+            .max_by(|a, b| a.0.0.cmp(&b.0.0).then(b.1.key.cmp(&a.1.key)))
+            .map(|(_, p)| p.key.clone());
+        // Infantry, crews and towed weapons are not vehicles: no substitute.
+        let lc = class.to_lowercase();
+        if ["infantry", "squad", "section", "team", "crew", "sniper", "hq", "towed", "mortar", "mg unit", "sam unit"].iter().any(|w| lc.contains(w)) && !lc.contains("sp ") { return None; }
+        // Main battle tanks, tracked carriers and wheeled carriers: the nation's standard vehicle
+        // (data/formations.toml); other families: the most recent vehicle of the family.
+        let family = |c: &str| -> u8 {
+            let c = c.to_lowercase();
+            if c.contains("tank") || c.contains("mbt") { 1 } else if c.contains("ifv") && !c.contains("mrv") || c.contains("apc (track)") || c == "heavy apc" || c.contains("gun apc (tracked)") { 2 }
+            else if c.contains("apc") || c.contains("mrv") { 7 } else if c.contains("sam") || c.contains("flak") { 3 }
+            else if c.contains("atgm") { 4 } else if c.contains("artillery") || c.contains("howitzer") || c.contains("rocket") { 5 }
+            else if c.contains("scout") || c.contains("armoured car") { 6 } else { 0 }
+        };
+        let f = family(class);
+        if let Some(k) = std_of.get(&(iso.to_string(), f)) { return Some(k.clone()); }
+        pick(&|c| c == class).or_else(|| (f != 0).then(|| pick(&|c| family(c) == f && !c.contains("Airborne") && !c.contains("Amphib"))).flatten())
+    };
     let mut out = Vec::new();
-    let (mut n_veh, mut n_other) = (0, 0);
+    let (mut n_veh, mut n_other, mut n_sub) = (0, 0, 0);
     for (iso, _, spmbt) in NATIONS {
         let Some(nid) = spmbt else { continue };
         let rows: Vec<(i64, String, i64, i64, i64, i64, i64)> = fs.query_map((nid as i64, YEAR as i64), |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?,
@@ -725,14 +777,21 @@ fn spmbt_formations(s: &Connection, platforms: &[Platform], slots: &BTreeMap<(u1
             let kind = match kind { 0 => FormationKind::Section, 1 => FormationKind::Platoon, 2 => FormationKind::Company,
                                     3 => FormationKind::CombatGroup, 4 => FormationKind::Naval, _ => FormationKind::BattalionHq };
             let mut members = Vec::new();
-            let mrows: Vec<(Option<i64>, Option<i64>, Option<String>)> = ms.query_map([nid as i64, slot], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+            let mrows: Vec<MemberRow> = ms.query_map([nid as i64, slot], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))
                 .map_err(e)?.collect::<Result<_, _>>().map_err(e)?;
-            for (u, f, uname) in mrows {
+            for (u, f, uname, uclass) in mrows {
                 if let Some(f) = f.filter(|f| *f > 0) {
                     if live.contains_key(&f) { members.push(Member::Formation(format!("spmbt-formation:{nid}:{f}"))); }
                 } else if let Some(u) = u.filter(|u| *u > 0) {
-                    match slots.get(&(nid, u as u16)).and_then(|k| final_key.get(k)) {
-                        Some(k) => { members.push(Member::Platform(k.clone())); n_veh += 1; }
+                    // The template of a slot is only an example of its class: tanks and carriers take
+                    // the nation's standard vehicle, other slots keep a template still in service.
+                    let direct = slots.get(&(nid, u as u16)).and_then(|k| final_key.get(k)).cloned();
+                    let standard = uclass.as_deref().and_then(|c| standard_of(iso, c));
+                    let sub = || uclass.as_deref().and_then(|c| current(iso, c));
+                    let chosen = if standard.is_some() && standard != direct { n_sub += 1; standard }
+                        else { direct.or_else(|| { let s = sub(); if s.is_some() { n_sub += 1; } s }) };
+                    match chosen {
+                        Some(k) => { members.push(Member::Platform(k)); n_veh += 1; }
                         None => { members.push(Member::Other(uname.unwrap_or_default().trim().to_string())); n_other += 1; }
                     }
                 }
@@ -743,7 +802,7 @@ fn spmbt_formations(s: &Connection, platforms: &[Platform], slots: &BTreeMap<(u1
         }
     }
     let n = out.len();
-    Ok((out, format!("\n## Formations WinSPMBT (P6.1, décision 5)\n\n{n} formations des nations du théâtre en service en {YEAR}. Membres : {n_veh} véhicules de la base, {n_other} éléments non simulés en P6 (infanterie, pièces tractées…), gardés par leur nom.\n")))
+    Ok((out, format!("\n## Formations WinSPMBT (P6.1, décision 5)\n\n{n} formations des nations du théâtre en service en {YEAR}. Membres : {n_veh} véhicules de la base, dont {n_sub} remplacés : le véhicule modèle de WinSPMBT n'est qu'un exemple de sa classe ; chars et transports prennent le véhicule standard du pays (data/formations.toml), les autres un véhicule de la même famille en service ; {n_other} éléments non simulés en P6 (infanterie, pièces tractées…), gardés par leur nom.\n")))
 }
 
 pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_path: &Path, out: &Path) -> Result<(), String> {
@@ -892,7 +951,7 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
     // --- WinSPMBT armament of ground vehicles (P6.1, decision 1a) and formations (decision 5) --
     merge_log += &spmbt_arms(&s, &mut platforms, &mut weapons)?;
     merge_log += &crate::recal::Blindage::load(&corrections_path.with_file_name("blindage.toml"))?.apply(&mut platforms, &mut weapons)?;
-    let (formations, log) = spmbt_formations(&s, &platforms, &slots)?;
+    let (formations, log) = spmbt_formations(&s, &platforms, &slots, &corrections_path.with_file_name("formations.toml"))?;
     merge_log += &log;
     merge_log += &weapon_coverage(&weapons, &platforms);
     merge_log += &crate::kinematics::calibrate_all(&mut weapons, &platforms);

@@ -177,6 +177,12 @@ pub fn advance_ground(u: &Unit, m: &GroundModel, land: &dyn Land, tick: Tick, dr
     // Road route (lot P6.2): road legs follow the road; off-road legs (to the road, from it to the
     // goal) are driven like a move to a point.
     let mut leg_next: Option<u32> = None;
+    // A vehicle of a column waits for its turn (lot P6.3).
+    if let Task::Drive { start, .. } = u.task && tick.0 < start {
+        let mut n = *u;
+        n.spd = (u.spd - 4.0 * DT_SLOW).max(0.0);
+        return (n, Event::default());
+    }
     if let (Task::Drive { speed, leg, .. }, Some(w)) = (u.task, drive) && let Some(p) = w.get(leg as usize) {
         if p.road.is_some() { return follow_road(u, m, land, w, leg as usize, speed); }
         if (leg as usize) + 1 < w.len() { leg_next = Some(leg + 1); }
@@ -255,7 +261,7 @@ pub fn advance_ground(u: &Unit, m: &GroundModel, land: &dyn Land, tick: Tick, dr
         Some((lat, lon, d)) if d <= step.max(0.5) => {
             n.lat = lat; n.lon = lon;
             match (leg_next, u.task) {
-                (Some(k), Task::Drive { lat, lon, speed, .. }) => n.task = Task::Drive { lat, lon, speed, leg: k },
+                (Some(k), Task::Drive { lat, lon, speed, start, .. }) => n.task = Task::Drive { lat, lon, speed, leg: k, start },
                 _ => { n.task = Task::Idle; n.cmd_spd = 0.0; ev.arrived = true; }
             }
         }
@@ -283,7 +289,7 @@ fn follow_road(u: &Unit, m: &GroundModel, land: &dyn Land, w: &[Waypoint], leg: 
         if d <= budget { lat = w[k].lat; lon = w[k].lon; budget -= d; k += 1; }
         else { (lat, lon) = move_by(lat, lon, b, budget); budget = 0.0; }
     }
-    if let Task::Drive { lat: gl, lon: go, speed: s, .. } = u.task { n.task = Task::Drive { lat: gl, lon: go, speed: s, leg: k as u32 }; }
+    if let Task::Drive { lat: gl, lon: go, speed: s, start, .. } = u.task { n.task = Task::Drive { lat: gl, lon: go, speed: s, leg: k as u32, start }; }
     n.lat = lat; n.lon = lon; n.hdg = hdg; n.spd = ns.v; n.fuel = ns.fuel;
     n.alt = land.elevation(n.lat, n.lon);
     (n, Event::default())

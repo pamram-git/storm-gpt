@@ -17,6 +17,7 @@
 //!   storm roads-build <vector.pmtiles> <roads.bin> <lon0> <lat0> <lon1> <lat1>   road network of an area from the
 //!                                                    Protomaps basemap (P6.2): extraction, statistics, file
 //!   storm roads <roads.bin> <lat0> <lon0> <lat1> <lon1> [tracked|wheeled] [km/h] [tonnes]   fastest route between two points
+//!   storm formations <base.bin> <text|nation>        WinSPMBT formations of the base and their vehicles (P6.3)
 //!   storm version
 
 use storm_scenario as scenario;
@@ -550,6 +551,18 @@ fn main() {
         Some("run") if args.len() >= 3 => if let Err(e) = run(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("demo") if args.len() >= 3 => if let Err(e) = demo(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("los") if args.len() >= 9 => if let Err(e) = los(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("formations") if args.len() >= 4 => {
+            let base = load_base(&args[2]);
+            let needle = args[3].to_lowercase();
+            for f in base.formations.iter().filter(|f| f.name.to_lowercase().contains(&needle) || f.nation.to_lowercase() == needle) {
+                let fs = scenario::file::FormationFileSpec { name: f.name.clone(), formation: f.key.clone(), nation: None, side: "blue".into(), lat: 0.0, lon: 0.0,
+                    heading: 0.0, goto: None, speed_kt: None, delay_min: 0.0, roe: None, emcon: None, replace: vec![] };
+                let v = scenario::file::formation_vehicles(&base, &fs).unwrap_or_default();
+                let mut by: std::collections::BTreeMap<&str, u32> = std::collections::BTreeMap::new();
+                for (_, n) in &v { *by.entry(n.as_str()).or_default() += 1; }
+                println!("{}\t{}\t{}\t{:?}\t{} vehicles {:?}", f.key, f.nation, f.name, f.kind, v.len(), by);
+            }
+        }
         Some("roads-build") if args.len() >= 8 => if let Err(e) = roads_build(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("roads") if args.len() >= 7 => if let Err(e) = roads_route(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("terrain") if args.len() >= 4 => if let Err(e) = terrain(&args) { eprintln!("{e}"); std::process::exit(1); },

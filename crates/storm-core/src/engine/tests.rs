@@ -1367,3 +1367,38 @@ fn broken_bridge_reroutes_and_save_resume_is_exact() {
     r.run_until(Tick(1800 * 100));
     assert_eq!(e.fingerprint(), r.fingerprint());
 }
+
+#[test]
+fn formation_drives_in_column_and_spreads_in_line() {
+    let mut e = road_world();
+    let tank = 0u32;
+    for k in 0..3u32 {
+        e.spawn(UnitSpec { id: UnitId(10 + k), side: 0, platform: 0, lat: (54.098 - 0.001 * f64::from(k)) * DEG, lon: 14.001 * DEG, alt: 0.0, hdg: 0.0,
+            max_speed: 60.0 / 3.6, motion: Motion::Ground(tank), spd: 0.0, fuel: 1100.0, home: None }).unwrap();
+    }
+    let f = e.add_formation("1re compagnie", vec![UnitId(1), UnitId(10), UnitId(11), UnitId(12)]);
+    e.submit(Command::FormationGoto { formation: f, lat: 54.401 * DEG, lon: 14.001 * DEG, speed: 60.0 / 3.6 });
+    e.run_until(Tick(100));
+    // Same route for all, staggered starts 50 m apart at road speed (3 s).
+    let starts: Vec<u64> = [1, 10, 11, 12].iter().map(|&i| match e.unit(UnitId(i)).unwrap().task { Task::Drive { start, .. } => start, t => panic!("{t:?}") }).collect();
+    let mut s = starts.clone();
+    s.sort_unstable();
+    assert_eq!(s[1] - s[0], 300);
+    assert!(e.drive(UnitId(1)) == e.drive(UnitId(12)));
+    e.run_until(Tick(600 * 100));
+    // All moving north along the road, in a column: spread along the road, not abreast.
+    let lats: Vec<f64> = [1, 10, 11, 12].iter().map(|&i| e.unit(UnitId(i)).unwrap().lat / DEG).collect();
+    let lons: Vec<f64> = [1, 10, 11, 12].iter().map(|&i| e.unit(UnitId(i)).unwrap().lon / DEG).collect();
+    assert!(lats.iter().all(|&l| l > 54.15), "{lats:?}");
+    assert!(lons.iter().all(|&l| (l - 14.0).abs() < 0.002), "{lons:?}");
+    // Stop: everyone halts.
+    e.submit(Command::FormationStop { formation: f });
+    e.run_until(Tick(620 * 100));
+    assert!([1, 10, 11, 12].iter().all(|&i| e.unit(UnitId(i)).unwrap().spd == 0.0));
+    // Across country (no road nearer than 3 km to the goal): a line abreast, 100 m apart.
+    e.submit(Command::FormationGoto { formation: f, lat: 54.30 * DEG, lon: 14.40 * DEG, speed: 10.0 });
+    e.run_until(Tick(621 * 100));
+    let goals: Vec<(f64, f64)> = [1, 10, 11, 12].iter().map(|&i| match e.unit(UnitId(i)).unwrap().task { Task::Goto { lat, lon, .. } => (lat, lon), t => panic!("{t:?}") }).collect();
+    let d01 = motion::distance_bearing(goals[0].0, goals[0].1, goals[1].0, goals[1].1).0;
+    assert!((d01 - 100.0).abs() < 1.0, "{d01}");
+}
