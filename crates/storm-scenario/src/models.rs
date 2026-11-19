@@ -127,7 +127,12 @@ pub const WHEELED: [&str; 8] = ["APC (Wheel)", "Light APC", "Scout Vehicle", "Ar
 
 /// Ground vehicle model from the base record (not for CMO groups nor towed pieces).
 pub fn ground_model(p: &Platform) -> Option<GroundModel> {
-    if p.domain != Domain::Ground || p.class.starts_with("db3k-group-") || matches!(p.class.as_str(), "Towed Artillery" | "Mortar") { return None; }
+    if p.domain != Domain::Ground || matches!(p.class.as_str(), "Towed Artillery" | "Mortar") { return None; }
+    // A DB3K group (battery, site, radar): it stands on the ground like a vehicle (relief, masking)
+    // and moves at its road speed, wheeled, with no fuel modelled (lot P6.10).
+    if p.class.starts_with("db3k-group-") {
+        return Some(GroundModel { tracked: false, road_speed: p.max_speed.as_ref().map_or(0.0, |t| t.value), rows: vec![], fuel_max: 0.0 });
+    }
     let tracked = match &p.running_gear {
         Some(g) => g.value == storm_data::RunningGear::Tracked,
         None => !(p.class.contains("Wheel") || WHEELED.contains(&p.class.as_str())),

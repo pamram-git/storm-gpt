@@ -10,8 +10,8 @@
 //! * Reads (`sim_env`, `sim_unit`): a closure run by the engine thread between two ticks.
 //!
 //! Scenario (lot P3.10): `STORM_SCENARIO` = path of a TOML scenario, or `reference` for the
-//! 2000-unit benchmark scenario, or `crepuscule` for the lot P3 scenario; by default the naval raid of
-//! lot P5, built into the executable.
+//! 2000-unit benchmark scenario, `crepuscule` for the lot P3 scenario, `raid` for the naval raid of
+//! lot P5; by default the battalion engagement of lot P6, built into the executable.
 //!
 //! Frame (little-endian): magic "STRM" | version u32 | frame u32 | tick u64 | paused u8 |
 //! level u8 | downgraded u8 | reserved u8 | achieved f32 (simulated s per wall s) |
@@ -79,9 +79,11 @@ enum Ctl {
     Inspect(Box<dyn FnOnce(&Engine) + Send>),
 }
 
-/// Demonstration scenario built into the executable: the naval raid of lot P5 (jalon J3); the
-/// dusk scenario of lot P3 stays available with `STORM_SCENARIO=crepuscule`.
-const DEMO: &str = include_str!("../../../data/scenarios/raid-baltique.toml");
+/// Demonstration scenario built into the executable: the battalion engagement of lot P6; the
+/// naval raid of lot P5 (jalon J3) and the dusk scenario of lot P3 stay available with
+/// `STORM_SCENARIO=raid` and `STORM_SCENARIO=crepuscule`.
+const DEMO: &str = include_str!("../../../data/scenarios/suwalki-bataillon.toml");
+const RAID: &str = include_str!("../../../data/scenarios/raid-baltique.toml");
 const DUSK: &str = include_str!("../../../data/scenarios/crepuscule-baltique.toml");
 
 #[derive(Clone, serde::Serialize)]
@@ -109,6 +111,34 @@ pub struct SimInfo {
     /// Platforms of the scenario by base index: name, domain, hostile and friendly symbol codes
     /// (to draw an identified contact).
     platforms: BTreeMap<u32, PlatformMeta>,
+    /// Formations (lot P6.10): drawn as one symbol of the higher unit when zoomed out.
+    formations: Vec<FormationMeta>,
+}
+
+#[derive(Clone, serde::Serialize)]
+pub struct FormationMeta { id: u32, name: String, side: u8, units: Vec<u32>, sidc: String, echelon: String }
+
+/// Symbol of a formation (APP-6 unit, MIL-STD-2525C letters): armour when tanks make most of it,
+/// mechanised infantry when carriers do, air defence for SAM vehicles, else a ground unit; the
+/// echelon from its size (up to 5 vehicles a platoon, 20 a company, beyond a battalion).
+fn formation_metas(base: &Base, engine: &Engine) -> Vec<FormationMeta> {
+    use storm_core::engine::combat::VClass;
+    engine.formations().iter().enumerate().map(|(i, f)| {
+        let units: Vec<u32> = f.units.iter().map(|u| u.0).collect();
+        let side = f.units.first().and_then(|id| engine.unit(*id)).map_or(0, |u| u.side);
+        let (mut tank, mut carrier, mut sam) = (0, 0, 0);
+        for id in &f.units {
+            let Some(u) = engine.unit(*id) else { continue };
+            let p = &base.platforms[u.platform as usize];
+            if p.class.contains("SAM") || p.class.contains("AA") { sam += 1; continue; }
+            match storm_scenario::ground::vclass(p) { VClass::Tank { .. } => tank += 1, VClass::Carrier => carrier += 1, VClass::Light => {} }
+        }
+        let n = f.units.len();
+        let function = if 2 * tank > n { "UCA---" } else if 2 * carrier > n { "UCIZ--" } else if 2 * sam > n { "UCD---" } else { "UC----" };
+        let (ech, echelon) = if n <= 5 { ('D', "section") } else if n <= 20 { ('E', "compagnie") } else { ('F', "bataillon") };
+        let sidc = format!("S{}GP{function}-{ech}---", if side == 1 { 'H' } else { 'F' });
+        FormationMeta { id: i as u32, name: f.name.clone(), side, units, sidc, echelon: echelon.into() }
+    }).collect()
 }
 
 #[derive(Clone, serde::Serialize)]
@@ -148,6 +178,10 @@ fn scenario(base: &Base) -> Result<(Engine, String, BTreeMap<u32, String>), Stri
         Some("reference") => Ok((storm_scenario::build(base, UNITS, SEED)?, format!("{UNITS} units, reference scenario"), BTreeMap::new())),
         Some("crepuscule") => {
             let l = storm_scenario::file::load(DUSK, base)?;
+            Ok((l.engine, l.name, l.names))
+        }
+        Some("raid") => {
+            let l = storm_scenario::file::load(RAID, base)?;
             Ok((l.engine, l.name, l.names))
         }
         Some(path) => {
@@ -203,7 +237,7 @@ impl Sim {
     pub fn start() -> Sim {
         let fail = |message: String, base: String| Sim {
             tx: Mutex::new(None),
-            info: Mutex::new(SimInfo { ok: false, message, base, seed: SEED, levels: vec![], units: vec![], scenario: String::new(), start: 0.0, platforms: BTreeMap::new() }),
+            info: Mutex::new(SimInfo { ok: false, message, base, seed: SEED, levels: vec![], units: vec![], scenario: String::new(), start: 0.0, platforms: BTreeMap::new(), formations: vec![] }),
             base: None,
             land: None,
             roads: None,
@@ -230,13 +264,14 @@ impl Sim {
         if let Some(o) = &ocean { engine.set_ocean(o.clone()); }
         let units = metas(&base, &engine, &names);
         let platforms = platform_metas(&base, &engine);
+        let formations = formation_metas(&base, &engine);
         let (start, seed) = (engine.start(), engine.seed());
         let levels = LEVELS.iter().map(|l| match l { Level::X(x) => format!("×{x}"), Level::Max => "max".into() }).collect();
         let (tx, rx) = channel();
         std::thread::Builder::new().name("storm-engine".into()).spawn(move || run(engine, rx)).expect("engine thread");
         Sim {
             tx: Mutex::new(Some(tx)),
-            info: Mutex::new(SimInfo { ok: true, message: format!("{} units", units.len()), base: shown, seed, levels, units, scenario: title, start, platforms }),
+            info: Mutex::new(SimInfo { ok: true, message: format!("{} units", units.len()), base: shown, seed, levels, units, scenario: title, start, platforms, formations }),
             base: Some(Arc::new(base)),
             land,
             roads,
@@ -489,9 +524,11 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     let units = metas(base, &engine, &sim.names);
     let start = engine.start();
     let platforms = platform_metas(base, &engine);
+    let formations = formation_metas(base, &engine);
     sim.send(Ctl::Replace(Box::new(engine)))?;
     let mut info = sim.info.lock().map_err(|_| "info lock")?;
     info.units = units;
+    info.formations = formations;
     info.start = start;
     info.platforms = platforms;
     info.message = format!("loaded {name}");
@@ -523,7 +560,27 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
                  level: Option<String>, launcher: Option<u16>, contact: Option<u32>, salvo: Option<u32>) -> Result<(), String> {
     use storm_core::engine::weapons::{Aim, RoeLevel};
     let id = UnitId(unit);
+    // Lot P6.10: orders to a formation (`unit` is then the formation number).
+    if let Some(rest) = kind.strip_prefix("formation_") {
+        let cmd = match rest {
+            "goto" => Command::FormationGoto { formation: unit, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG, speed: speed.unwrap_or(f64::INFINITY) },
+            "stop" => Command::FormationStop { formation: unit },
+            "roe" | "smoke" => {
+                // Given to every vehicle of the formation.
+                let k = level.clone().unwrap_or_default();
+                let roe = if rest == "roe" { Some(RoeLevel::parse(&k).ok_or_else(|| format!("unknown rules of engagement {k}"))?) } else { None };
+                let members = sim.inspect(move |e| e.formations().get(unit as usize).map(|f| f.units.clone()))?.ok_or("unknown formation")?;
+                for m in members {
+                    sim.send(Ctl::Order(seq, match roe { Some(level) => Command::SetRoe { unit: m, level }, None => Command::PopSmoke { unit: m } }))?;
+                }
+                return Ok(());
+            }
+            k => return Err(format!("unknown formation order {k}")),
+        };
+        return sim.send(Ctl::Order(seq, cmd));
+    }
     let cmd = match kind.as_str() {
+        "smoke" => Command::PopSmoke { unit: id },
         // Lot P5.10: fire a salvo at a contact, rules of engagement, jamming.
         "fire" => Command::Fire { unit: id, launcher: launcher.ok_or("launcher")?, aim: Aim::Contact(contact.ok_or("contact")?), salvo: salvo.unwrap_or(1).max(1) },
         "roe" => {
@@ -660,6 +717,66 @@ pub struct UnitCard {
     weapons: Vec<WeaponRow>,
     jamming: Option<bool>,
     damage: Option<DamageView>,
+    /// Lot P6.10: protection, fire control, direct-fire weapons and damage of a combat vehicle.
+    vehicle: Option<VehicleView>,
+    /// Formation the unit belongs to (number, name).
+    formation: Option<(u32, String)>,
+}
+
+#[derive(serde::Serialize)]
+pub struct VehicleView {
+    /// Armour (mm RHA) by face — hull front, side, rear; turret front, side, rear; top — against
+    /// long rods and against shaped charges.
+    ke: [u32; 7],
+    ce: [u32; 7],
+    /// Reactive armour ("Kontakt-1"…), bricks left, counted in the face values.
+    era: Option<String>,
+    bricks: u32,
+    era_in_armour: bool,
+    /// Active protection ("destructive", "brouillage") and charges left; smoke salvos left.
+    aps: Option<String>,
+    aps_shots: u32,
+    smoke: u32,
+    /// Fire control in words: range finder, stabiliser, thermal sight, quality (0–100).
+    sights: String,
+    fire_control: u32,
+    class: String,
+    crew: u32,
+    crew_lost: u32,
+    /// Damage in words ("immobilisé", "armement hors service", "optique hors service").
+    damage: Vec<String>,
+    hits: u32,
+    guns: Vec<GunRow>,
+}
+
+#[derive(serde::Serialize)]
+pub struct GunRow { name: String, kind: String, range_km: f64, he: u32, ap: u32, heat: u32, sabot: u32, ready: bool }
+
+fn vehicle_view(e: &Engine, id: UnitId) -> Option<VehicleView> {
+    use storm_core::engine::combat::{DKind, Era, VClass};
+    let v = e.vehicle(id)?;
+    let mm = |a: [f64; 7]| a.map(|x| (x * 1000.0).round() as u32);
+    let d = v.damage;
+    let mut damage = vec![];
+    if d.immobilised { damage.push("immobilisé".to_string()); }
+    if d.weapons_out { damage.push("armement hors service".into()); }
+    if d.optics_out { damage.push("optique hors service".into()); }
+    let rf = match v.rangefinder { 3 => "télémètre laser", 2 => "télémètre optique", 1 => "hausse simple", _ => "sans télémètre" };
+    let guns = v.guns.iter().filter_map(|g| {
+        let m = e.direct_model(g.model)?;
+        let kind = match m.kind { DKind::Gun => "canon", DKind::Autocannon => "canon automatique", DKind::Atgm { .. } => "missile antichar", DKind::MachineGun => "mitrailleuse" };
+        Some(GunRow { name: m.name.clone(), kind: kind.into(), range_km: m.range / 1000.0, he: g.he, ap: g.ap, heat: g.heat, sabot: g.sabot, ready: g.next <= e.tick() })
+    }).collect();
+    Some(VehicleView {
+        ke: mm(v.ke), ce: mm(v.ce),
+        era: v.era.map(|x| match x { Era::Light => "léger (Kontakt-1)", Era::Heavy => "lourd (Kontakt-5)", Era::Relikt => "Relikt" }.to_string()),
+        bricks: v.era_left.iter().map(|&b| u32::from(b)).sum(), era_in_armour: v.era_in_armour.iter().any(|&b| b),
+        aps: (v.aps_shots > 0 || v.aps_hard).then(|| if v.aps_hard { "destructive" } else { "brouillage" }.to_string()), aps_shots: v.aps_shots, smoke: v.smoke,
+        sights: format!("{rf}{}{}", if v.stabilised { " · stabilisé" } else { " · non stabilisé" }, if v.thermal { " · caméra thermique" } else { "" }),
+        fire_control: (v.fire_control * 100.0).round() as u32,
+        class: match v.class { VClass::Tank { carousel: true } => "char (carrousel)", VClass::Tank { .. } => "char", VClass::Carrier => "véhicule de combat ou transport", VClass::Light => "véhicule léger" }.into(),
+        crew: u32::from(v.crew), crew_lost: u32::from(d.crew_lost), damage, hits: d.hits, guns,
+    })
 }
 
 #[derive(serde::Serialize)]
@@ -738,7 +855,9 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
         let jamming = e.jammers(u.id).map(|v| v.iter().any(|j| j.on));
         Some(UnitCard { emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
                         kind: kind.into(), fuel: u.fuel, fuel_max, bingo, battery: u.battery, battery_max, task,
-                        roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(), weapons, jamming, damage })
+                        roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(), weapons, jamming, damage,
+                        vehicle: vehicle_view(e, u.id),
+                        formation: e.formations().iter().enumerate().find(|(_, f)| f.units.contains(&u.id)).map(|(i, f)| (i as u32, f.name.clone())) })
     })
 }
 

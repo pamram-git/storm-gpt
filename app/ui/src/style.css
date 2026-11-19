@@ -153,3 +153,8 @@ body[data-theme=jour] #contactlist tr[data-c]:hover td{background:#dfe3dc}
 #firepanel tr.far td{color:#5f6f7f}
 #firepanel .note{color:#8fa0b0;font-size:11px;margin-top:6px}
 body[data-theme=jour] #englog,body[data-theme=jour] #firepanel{background:rgba(244,245,241,.96);border-color:#9aa8b4;color:#1b2733}
+#card table.armour{width:auto;margin:1px 0}
+#card table.armour td{padding:0 8px 0 0;font-size:11px;color:#dfe7ef;text-align:right}
+#card table.armour tr:first-child td,#card table.armour td:first-child{color:#8fa0b0;text-align:left}
+#card i.unit{color:#8fa0b0;font-size:10px;font-style:normal}
+#card .hint{color:#8fa0b0;font-size:11px;margin:2px 0 6px}

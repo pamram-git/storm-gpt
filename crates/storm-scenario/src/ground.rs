@@ -32,14 +32,15 @@ fn optic(name: &str, kind: SensorKind, zoom: (f64, f64), range: f64, accuracy: f
     }
 }
 
-/// Sights of a ground vehicle (names are stable keys of the cache).
+/// Sights of a ground vehicle (their French names, shown in the unit card, are also the keys of
+/// the cache).
 pub fn sights(kit: &GroundKit, armed: bool) -> Vec<SensorModel> {
     let laser = kit.rangefinder == Rangefinder::Laser;
-    let mut v = vec![optic("naked eye", SensorKind::Visual, (1.0, 1.0), 6e3, 200.0)];
-    if armed { v.push(optic(if laser { "day sight (laser)" } else { "day sight" }, SensorKind::Visual, (8.0, 12.0), 8e3, if laser { 5.0 } else { 100.0 })); }
+    let mut v = vec![optic("œil nu", SensorKind::Visual, (1.0, 1.0), 6e3, 200.0)];
+    if armed { v.push(optic(if laser { "viseur de jour (laser)" } else { "viseur de jour" }, SensorKind::Visual, (8.0, 12.0), 8e3, if laser { 5.0 } else { 100.0 })); }
     if kit.vision >= 40 {
         let (zoom, g) = match kit.vision { 40..=44 => ((6.0, 10.0), 1), 45..=49 => ((8.0, 14.0), 2), _ => ((10.0, 18.0), 3) };
-        v.push(optic(&format!("thermal sight gen {g}{}", if laser { " (laser)" } else { "" }), SensorKind::Infrared, zoom, 10e3, if laser { 5.0 } else { 100.0 }));
+        v.push(optic(&format!("caméra thermique gén. {g}{}", if laser { " (laser)" } else { "" }), SensorKind::Infrared, zoom, 10e3, if laser { 5.0 } else { 100.0 }));
     }
     v
 }
@@ -153,9 +154,33 @@ pub fn vehicle(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<
     }
 }
 
+/// A soft vehicle (radar, launcher, truck) for a ground unit without a WinSPMBT sheet: 15 mm of
+/// steel, the size of a large truck, no direct-fire weapon.
+pub fn soft_vehicle(p: &Platform) -> Vehicle {
+    Vehicle {
+        ke: [0.015; 7], ce: [0.015; 7], era: None, era_left: [0; 7], era_in_armour: [false; 7], aps_hard: false, aps_shots: 0, smoke: 0,
+        rangefinder: 0, fire_control: 0.0, stabilised: false, thermal: false,
+        length: p.length.as_ref().map(|l| l.value).filter(|v| (2.0..30.0).contains(v)).unwrap_or(9.0),
+        width: p.width.as_ref().map(|w| w.value).filter(|v| (1.5..6.0).contains(v)).unwrap_or(2.8), hull_h: 3.0, turret_h: 0.0,
+        class: VClass::Light, crew: p.crew.as_ref().map_or(3, |c| c.value.clamp(1, 255) as u8), guns: vec![], damage: VDamage::default(), shots: 0,
+    }
+}
+
 /// Fit the ground kit to a unit: sights added to the sensors already fitted, combat vehicle.
 pub fn fit_ground(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32>>, unit: UnitId, p: &Platform) -> Result<(), String> {
-    let Some(kit) = p.ground.as_ref().map(|g| &g.value) else { return Ok(()) };
+    let Some(kit) = p.ground.as_ref().map(|g| &g.value) else {
+        // Ground units without a WinSPMBT sheet (DB3K batteries, radars, sites): soft targets
+        // for direct fire, with the crews' eyes (lot P6.10).
+        if p.domain == storm_data::Domain::Ground {
+            let eye = optic("œil nu", SensorKind::Visual, (1.0, 1.0), 6e3, 200.0);
+            let model = match cache.get("sight:œil nu") { Some(Some(i)) => *i, _ => { let i = e.add_sensor_model(eye); cache.insert("sight:œil nu".into(), Some(i)); i } };
+            let mut fits: Vec<Fit> = e.fits(unit).to_vec();
+            fits.push(Fit { model, on: true });
+            e.fit_sensors(unit, fits)?;
+            e.set_vehicle(unit, soft_vehicle(p))?;
+        }
+        return Ok(());
+    };
     let v = vehicle(e, base, cache, p, kit);
     let mut fits: Vec<Fit> = e.fits(unit).to_vec();
     for m in sights(kit, !v.guns.is_empty()) {
@@ -182,7 +207,7 @@ mod tests {
         assert_eq!(s.visual[0], 2400.0);
         assert!((s.visual_class[1] - 720.0).abs() < 1e-9 && (s.ir[3] - 3120.0).abs() < 1e-9);
         let names: Vec<String> = sights(&kit, true).into_iter().map(|m| m.name).collect();
-        assert_eq!(names, ["naked eye", "day sight (laser)", "thermal sight gen 2 (laser)"]);
+        assert_eq!(names, ["œil nu", "viseur de jour (laser)", "caméra thermique gén. 2 (laser)"]);
         assert_eq!(sights(&kit, false).len(), 2);
     }
 }

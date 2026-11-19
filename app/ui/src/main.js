@@ -130,6 +130,7 @@ function theatreStyle(geo, theme) {
 // ---- Engine bridge (lot P2.7) --------------------------------------------------------------
 // Frames: see app/src-tauri/src/sim.rs (header 40 bytes, 24 bytes per unit).
 const SIM = { info: null, meta: new Map(), latest: null, applied: 0, frame: null, selected: null,
+  formations: new Map(), memberOf: new Map(), selFormation: null,
   seq: 0, sent: new Map(), latency: null, levels: [] };
 
 function decode(buf) {
@@ -312,8 +313,38 @@ function iconOf(m) {
   return SYMBOLOGY === 'ntds' ? ntdsKey(m) : m.sidc;
 }
 
+// ---- Formations (lot P6.10): one symbol of the higher unit below zoom 10 -----------------------
+const FORMATION_ZOOM = 10;
+const formationsShown = () => SIM.map && SIM.map.getZoom() < FORMATION_ZOOM && SIM.formations.size > 0;
+
+/** Formation symbols: at the centre of the members the player sees (alive). */
+function formationFeatures(f) {
+  if (!formationsShown()) return { type: 'FeatureCollection', features: [] };
+  const acc = new Map();
+  for (const u of f.units) {
+    const fid = SIM.memberOf.get(u.id);
+    if (fid == null || !u.alive) continue;
+    const a = acc.get(fid) || { lat: 0, lon: 0, n: 0 };
+    a.lat += u.lat; a.lon += u.lon; a.n += 1; acc.set(fid, a);
+  }
+  const features = [];
+  for (const [fid, a] of acc) {
+    const fm = SIM.formations.get(fid);
+    features.push({ type: 'Feature', id: fid, properties: { fid, s: fm.sidc, n: `${fm.name} (${a.n}/${fm.units.length})` },
+      geometry: { type: 'Point', coordinates: [a.lon / a.n, a.lat / a.n] } });
+  }
+  return { type: 'FeatureCollection', features };
+}
+
+function setFormations(info) {
+  SIM.formations = new Map((info.formations || []).map((x) => [x.id, x]));
+  SIM.memberOf = new Map();
+  for (const x of info.formations || []) for (const u of x.units) SIM.memberOf.set(u, x.id);
+}
+
 function unitFeatures(f) {
-  return { type: 'FeatureCollection', features: f.units.filter((u) => u.alive).map((u) => {
+  const hide = formationsShown();
+  return { type: 'FeatureCollection', features: f.units.filter((u) => u.alive && !(hide && SIM.memberOf.has(u.id))).map((u) => {
     const m = SIM.meta.get(u.id) || { sidc: 'SUGP------', name: `#${u.id}`, domain: 'Ground', side: u.side };
     return { type: 'Feature', id: u.id, properties: { id: u.id, s: iconOf(m), n: m.name, spd: Math.round(u.spd * 3.6), hdg: u.hdg },
       geometry: { type: 'Point', coordinates: [u.lon, u.lat] } };
@@ -411,6 +442,11 @@ function addImages(map) {
     const c = new ms.Symbol(sidc, { size: 22 }).asCanvas();
     map.addImage(sidc, c.getContext('2d').getImageData(0, 0, c.width, c.height));
   }
+  for (const fm of SIM.formations.values()) {
+    if (map.hasImage(fm.sidc)) continue;
+    const c = new ms.Symbol(fm.sidc, { size: 26 }).asCanvas();
+    map.addImage(fm.sidc, c.getContext('2d').getImageData(0, 0, c.width, c.height));
+  }
   for (const id of new Set([...SIM.meta.values()].map(ntdsKey))) {
     if (!map.hasImage(id)) { const i = ntdsImage(id); map.addImage(id, i.data, { pixelRatio: i.ratio }); }
   }
@@ -432,6 +468,15 @@ function addUnits(map, theme) {
   if (map.getSource('units')) return;
   const empty = { type: 'FeatureCollection', features: [] };
   map.addSource('units', { type: 'geojson', data: SIM.frame ? unitFeatures(SIM.frame) : empty });
+  map.addSource('formations', { type: 'geojson', data: SIM.frame ? formationFeatures(SIM.frame) : empty });
+  map.addLayer({ id: 'fselected', type: 'circle', source: 'formations', filter: ['==', ['get', 'fid'], SIM.selFormation ?? -1],
+    paint: { 'circle-radius': 16, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#ffd23f', 'circle-stroke-width': 2 } });
+  map.addLayer({ id: 'formations', type: 'symbol', source: 'formations',
+    layout: { 'icon-image': ['get', 's'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.5, 7, 0.8, 10, 1],
+      'text-field': ['step', ['zoom'], '', 6, ['get', 'n']], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.7], 'text-anchor': 'top', 'text-optional': true,
+      'text-transform': theme.unitText.upper ? 'uppercase' : 'none', 'text-letter-spacing': theme.unitText.spacing || 0 },
+    paint: { 'text-color': theme.unitText.color, 'text-halo-color': theme.unitHalo, 'text-halo-width': 1.2 } });
   map.addLayer({ id: 'selected', type: 'circle', source: 'units', filter: ['==', ['get', 'id'], SIM.selected ?? -1],
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 7, 7, 11, 10, 17], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#ffd23f', 'circle-stroke-width': 2 } });
   map.addLayer({ id: 'leaders', type: 'symbol', source: 'units', filter: ['>', ['get', 'spd'], 1],
@@ -480,6 +525,7 @@ async function startSim(map) {
   SIM.levels = info.levels;
   if (!info.ok) { report('engine', info.message); return; }
   for (const u of info.units) SIM.meta.set(u.id, u);
+  setFormations(info);
   const ch = new tauri.core.Channel();
   ch.onmessage = (buf) => { SIM.latest = buf; };
   await tauri.core.invoke('sim_subscribe', { channel: ch });
@@ -496,6 +542,8 @@ async function startSim(map) {
       }
       const src = map.getSource('units');
       if (src) src.setData(unitFeatures(f));
+      const fsrc = map.getSource('formations');
+      if (fsrc) fsrc.setData(formationFeatures(f));
       if (!map.getSource('contacts')) { try { addContacts(map, STORM_THEMES.THEMES[document.body.dataset.theme]); } catch { /* style not parsed yet */ } }
       const cf = contactFeatures(f);
       const cs = map.getSource('contacts'), ce = map.getSource('contact_err');
@@ -538,6 +586,7 @@ async function startSim(map) {
         try {
           const info = await tauri.core.invoke('sim_load', { name: sv.name });
           SIM.meta = new Map(info.units.map((u) => [u.id, u]));
+          setFormations(info);
           SIM.info = info;
           SIM.sent.clear(); SIM.latency = null;
           select(map, null);
@@ -562,11 +611,29 @@ async function startSim(map) {
   map.on('click', (e) => {
     const hit = map.queryRenderedFeatures(e.point, { layers: ['units'] })[0];
     if (hit) { select(map, hit.properties.id); return; }
-    if (SIM.selected == null) return;
+    const fh = map.getLayer('formations') && map.queryRenderedFeatures(e.point, { layers: ['formations'] })[0];
+    if (fh) { selectFormation(map, fh.properties.fid); return; }
     const seq = ++SIM.seq;
+    if (SIM.selFormation != null) {
+      const fm = SIM.formations.get(SIM.selFormation);
+      if (!fm || fm.side !== 0) return;
+      SIM.sent.set(seq, performance.now());
+      tauri.core.invoke('sim_order', { seq, unit: SIM.selFormation, kind: 'formation_goto', lat: e.lngLat.lat, lon: e.lngLat.lng })
+        .catch((err) => report('order', err));
+      return;
+    }
+    if (SIM.selected == null) return;
     SIM.sent.set(seq, performance.now());
     tauri.core.invoke('sim_order', { seq, unit: SIM.selected, kind: 'goto', lat: e.lngLat.lat, lon: e.lngLat.lng })
       .catch((err) => report('order', err));
+  });
+  map.on('mouseenter', 'formations', () => { map.getCanvas().style.cursor = 'pointer'; });
+  map.on('mouseleave', 'formations', () => { map.getCanvas().style.cursor = ''; });
+  // Crossing the formation zoom: redraw at once (the next frame may wait while paused).
+  map.on('zoomend', () => {
+    if (!SIM.frame) return;
+    if (map.getSource('units')) map.getSource('units').setData(unitFeatures(SIM.frame));
+    if (map.getSource('formations')) map.getSource('formations').setData(formationFeatures(SIM.frame));
   });
   map.on('mouseenter', 'units', () => { map.getCanvas().style.cursor = 'pointer'; });
   map.on('mouseleave', 'units', () => { map.getCanvas().style.cursor = ''; });
@@ -599,7 +666,19 @@ async function startSim(map) {
   startOcean(map);
 }
 
+function selectFormation(map, fid) {
+  SIM.selected = null;
+  SIM.selFormation = fid;
+  if (map.getLayer('selected')) map.setFilter('selected', ['==', ['get', 'id'], -1]);
+  if (map.getLayer('fselected')) map.setFilter('fselected', ['==', ['get', 'fid'], fid ?? -1]);
+  const fm = fid == null ? null : SIM.formations.get(fid);
+  document.getElementById('sel').textContent = fm ? `formation : ${fm.name}${fm.side === 0 ? ' — cliquer sur la carte pour l\'y envoyer' : ''}` : '';
+  refreshCard();
+}
+
 function select(map, id) {
+  SIM.selFormation = null;
+  if (map.getLayer('fselected')) map.setFilter('fselected', ['==', ['get', 'fid'], -1]);
   SIM.selected = id;
   if (map.getLayer('selected')) map.setFilter('selected', ['==', ['get', 'id'], id ?? -1]);
   const m = id == null ? null : SIM.meta.get(id);
@@ -828,9 +907,58 @@ function startRanges() {
 // ---- Unit card (lot P3.10) ------------------------------------------------------------------
 const CARD = { timer: null, pending: new Map(), last: null };
 
+const escHtml = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ROE_BUTTONS = [['armes libres', 'Libres'], ['armes restreintes', 'Restreintes'], ['armes tenues', 'Tenues']];
+
+/** Card of a formation (lot P6.10): vehicles alive by type, orders to all. */
+function formationCard(el) {
+  const fm = SIM.formations.get(SIM.selFormation);
+  if (!fm) { el.style.display = 'none'; return; }
+  const seen = new Map((SIM.frame ? SIM.frame.units : []).map((u) => [u.id, u]));
+  const by = new Map();
+  let alive = 0, moving = 0;
+  for (const id of fm.units) {
+    const u = seen.get(id), m = SIM.meta.get(id);
+    const k = m ? m.platform : '?';
+    const r = by.get(k) || { n: 0, alive: 0 };
+    r.n += 1;
+    if (u && u.alive) { r.alive += 1; alive += 1; if (u.spd > 1) moving += 1; }
+    by.set(k, r);
+  }
+  const own = fm.side === 0;
+  const list = [...by].map(([k, r]) => `<li class="${r.alive ? 'on' : 'off'}">${escHtml(k)} <i>${r.alive}/${r.n}</i></li>`).join('');
+  const orders = own ? `<div class="emcon">${ROE_BUTTONS.map(([k, t]) => `<button data-froe="${k}">${t}</button>`).join('')}</div>`
+    + `<div class="emcon"><button data-fstop="1">Arrêter</button><button data-fsmoke="1">Fumigènes</button></div>`
+    + '<div class="hint">Cliquer sur la carte pour envoyer la formation : itinéraire routier commun en colonne, ou en ligne en terrain libre.</div>' : '';
+  el.innerHTML = `<div class="hd"><b>${escHtml(fm.name)}</b> <span>${fm.echelon}</span><span class="side s${fm.side}">${fm.side === 1 ? 'rouge' : 'bleu'}</span></div>${orders}`
+    + `<table><tr><th>Véhicules</th><td>${alive} / ${fm.units.length}${moving ? ` · ${moving} en mouvement` : ''}</td></tr>`
+    + `<tr><th>Composition</th><td><ul class="sensors">${list}</ul></td></tr></table>`;
+  el.style.display = 'block';
+}
+
+/** Rows of a combat vehicle (lot P6.10): armour by face, protection, fire control, rounds. */
+function vehicleRows(v, own, row) {
+  const F = ['caisse av.', 'caisse fl.', 'caisse ar.', 'tour. av.', 'tour. fl.', 'tour. ar.', 'toit'];
+  row('Classe', v.class);
+  const cells = F.map((f, i) => `<tr><td>${f}</td><td>${v.ke[i]}</td><td>${v.ce[i]}</td></tr>`).join('');
+  row('Blindage', `<table class="armour"><tr><td></td><td>flèche</td><td>ch. creuse</td></tr>${cells}</table><i class="unit">mm équivalent acier</i>`);
+  if (v.era) row('Réactif', `${escHtml(v.era)} · ${v.bricks} briques${v.era_in_armour ? ' (comprises dans le blindage)' : ''}`);
+  if (v.aps) row('Protection active', `${v.aps} · ${v.aps_shots} charge${v.aps_shots > 1 ? 's' : ''}`);
+  row('Fumigènes', `${v.smoke} salve${v.smoke > 1 ? 's' : ''}${own && v.smoke > 0 ? ' <button class="mini" data-smoke="1">Tirer</button>' : ''}`);
+  row('Conduite de tir', `${escHtml(v.sights)} · qualité ${v.fire_control}/100`);
+  row('Équipage', `${v.crew - Math.min(v.crew, v.crew_lost)} / ${v.crew}`);
+  if (v.damage.length || v.hits) row('État', `${v.hits} coup${v.hits > 1 ? 's' : ''} reçu${v.hits > 1 ? 's' : ''}${v.damage.length ? ' · ' + v.damage.map(escHtml).join(' · ') : ''}`);
+  if (v.guns.length) {
+    const rounds = (g) => g.kind === 'missile antichar' ? `${g.he + g.ap + g.heat + g.sabot} missiles`
+      : [[g.sabot, 'flèche'], [g.ap, 'perf.'], [g.heat, 'ch. creuse'], [g.he, 'expl.']].filter(([n]) => n > 0).map(([n, k]) => `${n} ${k}`).join(' · ') || 'vide';
+    row('Tir direct', `<ul class="sensors weapons">${v.guns.map((g) => `<li class="${g.ready ? 'on' : 'off'}" title="${escHtml(g.kind)} · ${g.range_km.toFixed(1)} km">${escHtml(g.name)} <i>${rounds(g)}</i></li>`).join('')}</ul>`);
+  }
+}
+
 async function refreshCard() {
   const el = document.getElementById('card');
   clearTimeout(CARD.timer);
+  if (SIM.selFormation != null && tauri) { formationCard(el); CARD.timer = setTimeout(refreshCard, 500); drawRanges(null); return; }
   if (SIM.selected == null || !tauri) { el.style.display = 'none'; drawRanges(null); return; }
   try {
     const u = await tauri.core.invoke('sim_unit', { id: SIM.selected });
@@ -875,11 +1003,13 @@ async function refreshCard() {
     const own = m.side === 0 && u.alive;
     const escH = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     let roe = '';
-    if (u.weapons && u.weapons.length) {
+    if ((u.weapons && u.weapons.length) || (u.vehicle && u.vehicle.guns.length)) {
       const R = [['armes libres', 'Libres'], ['armes restreintes', 'Restreintes'], ['armes tenues', 'Tenues']];
       roe = own ? `<div class="emcon roe">${R.map(([k, t]) => `<button data-roe="${k}" class="${u.roe === k ? 'on' : ''}">${t}</button>`).join('')}</div>` : '';
       if (!own) row('Règles', u.roe);
     }
+    if (u.formation) row('Formation', `${escH(u.formation[1])} <button class="mini" data-selform="${u.formation[0]}">Sélectionner</button>`);
+    if (u.vehicle) vehicleRows(u.vehicle, own, row);
     if (u.jamming != null) row('Brouillage', own ? `<button class="mini" data-jam="${u.jamming ? 'off' : 'on'}">${u.jamming ? 'en marche — arrêter' : 'arrêté — mettre en marche'}</button>` : (u.jamming ? 'en marche' : 'arrêté'));
     if (u.damage) {
       const d = u.damage;
@@ -911,6 +1041,29 @@ function startCard() {
       SIM.sent.set(seq, performance.now());
       return tauri.core.invoke('sim_order', { seq, unit: SIM.selected, ...args }).then(() => refreshCard()).catch((err) => report(what, err));
     };
+    const fo = (args, what) => {
+      const seq = ++SIM.seq;
+      SIM.sent.set(seq, performance.now());
+      return tauri.core.invoke('sim_order', { seq, unit: SIM.selFormation, ...args }).catch((err) => report(what, err));
+    };
+    const fr = ev.target.closest('button[data-froe]'), fs = ev.target.closest('button[data-fstop]'), fk = ev.target.closest('button[data-fsmoke]');
+    if ((fr || fs || fk) && SIM.selFormation != null && tauri) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (fr) fo({ kind: 'formation_roe', level: fr.dataset.froe }, 'roe');
+      if (fs) fo({ kind: 'formation_stop' }, 'stop');
+      if (fk) fo({ kind: 'formation_smoke' }, 'smoke');
+      return;
+    }
+    const sf = ev.target.closest('button[data-selform]');
+    if (sf) { ev.preventDefault(); ev.stopPropagation(); selectFormation(SIM.map, Number(sf.dataset.selform)); return; }
+    const sm = ev.target.closest('button[data-smoke]');
+    if (sm && SIM.selected != null && tauri) {
+      ev.preventDefault(); ev.stopPropagation();
+      const seq = ++SIM.seq;
+      SIM.sent.set(seq, performance.now());
+      tauri.core.invoke('sim_order', { seq, unit: SIM.selected, kind: 'smoke' }).then(() => refreshCard()).catch((err) => report('smoke', err));
+      return;
+    }
     const r = ev.target.closest('button[data-roe]'), j = ev.target.closest('button[data-jam]'), fb = ev.target.closest('button[data-fire]');
     if ((r || j || fb) && SIM.selected != null && tauri) {
       ev.preventDefault(); ev.stopPropagation();

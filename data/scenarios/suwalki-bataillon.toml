@@ -1,0 +1,119 @@
+# STORM — demonstration scenario of lot P6 (combat terrestre).
+# June morning south of Suwałki: a Russian battalion group holds the low ground north of the
+# Szeszupa (T-72B3 company, BMP-3 company, a Buk-M1-2 battery with its Snow Drift search radar
+# and command post); a Polish armoured group attacks from the south (two Leopard 2PL companies,
+# a Rosomak company). A pair of Polish F-16 crosses the area later, inside the Buk envelope.
+# Both ground forces are weapons free; the F-16 hold their fire.
+
+[scenario]
+name = "Bataillon près de Suwałki"
+description = "Juin 2027, 10 h : un groupement blindé polonais attaque un groupement russe tenu au sud de Suwałki ; batterie Buk en réseau"
+start = "2027-06-15T08:00:00Z"
+seed = 20270615
+
+[weather]
+wind_from = 240
+wind_kt = 8
+cloud_cover = 0.2
+cloud_base_m = 1500
+cloud_top_m = 2500
+visibility_km = 25
+temperature_c = 18
+
+# --- Red: battalion group in position --------------------------------------------------------------
+[[formation]]
+name = "1re cie de chars"
+formation = "MBT Company /3"
+nation = "RU"
+side = "red"
+lat = 54.205
+lon = 22.930
+heading = 180
+roe = "free"
+
+[[formation]]
+name = "2e cie de BMP"
+formation = "spmbt-formation:11:112"
+side = "red"
+lat = 54.215
+lon = 22.975
+heading = 180
+roe = "free"
+
+[[unit]]
+name = "Kupol"
+platform = "db3k:facility:1654"     # Snow Drift [9S18M1]: Buk search radar
+side = "red"
+lat = 54.255
+lon = 22.950
+roe = "free"
+emcon = "radars"
+
+[[unit]]
+name = "Buk"
+platform = "db3k:facility:192"      # SAM Plt SA-17 Grizzly [Buk-M1-2]
+side = "red"
+count = 2
+lat = 54.250
+lon = 22.940
+roe = "free"
+
+[[unit]]
+name = "PC batterie"
+platform = "db3k:groundunit:225"    # BMP-3K command vehicle
+side = "red"
+lat = 54.258
+lon = 22.935
+roe = "hold"
+
+[[battery]]
+name = "Batterie Buk"
+cp = "PC batterie"
+members = ["Kupol", "Buk 1", "Buk 2"]
+
+# --- Blue: armoured group attacking north ----------------------------------------------------------
+[[formation]]
+name = "1 Kompania"
+formation = "spmbt-formation:2:410"
+side = "blue"
+lat = 54.115
+lon = 22.925
+heading = 0
+goto = [54.215, 22.930]
+speed_kt = 12
+roe = "free"
+
+[[formation]]
+name = "2 Kompania"
+formation = "spmbt-formation:2:410"
+side = "blue"
+lat = 54.115
+lon = 22.975
+heading = 0
+goto = [54.225, 22.975]
+speed_kt = 12
+roe = "free"
+
+[[formation]]
+name = "Kompania Rosomak"
+formation = "spmbt-formation:2:335"
+side = "blue"
+lat = 54.095
+lon = 22.950
+heading = 0
+goto = [54.190, 22.950]
+speed_kt = 12
+delay_min = 5
+roe = "free"
+
+[[unit]]
+name = "Jastrząb"
+platform = "db3k:aircraft:841"      # F-16CJ Block 52+
+side = "blue"
+count = 2
+lat = 52.950
+lon = 21.700
+alt_m = 6000
+goto = [54.600, 23.400]
+speed_kt = 420
+roe = "hold"
