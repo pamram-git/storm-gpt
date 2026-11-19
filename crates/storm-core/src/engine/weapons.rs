@@ -459,6 +459,53 @@ pub struct Munitions { pub live: BTreeMap<u32, Munition>, pub next_id: u32, pub 
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct EngageLog(pub Vec<Event>);
 
+/// An air-defence battery (lot P6.8, decision 9 of lot P6): launchers, fire-control radars and
+/// a command post fighting as one. A launcher fires a weapon that needs a fire-control channel
+/// only through the battery, whose channels are those of its living members while one of them
+/// has an air radar on; missiles that guide themselves (infrared, active radar) fire freely.
+/// While the command post lives (or when none is named) the side shares out its targets; once
+/// it is destroyed each battery picks its own, and several may fire at the same aircraft.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Battery { pub name: String, pub cp: Option<UnitId>, pub members: Vec<UnitId> }
+
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Batteries(pub Vec<Battery>);
+
+/// Who holds the fire-control channels a unit fires through: itself, or its battery.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) enum Pool { Unit(UnitId), Battery(u32) }
+
+/// Channel pools and target-sharing groups (lot P6.8).
+pub(crate) struct Pools { of: BTreeMap<UnitId, u32>, cap: BTreeMap<u32, u32>, group: BTreeMap<UnitId, u32>, pub held: BTreeMap<Pool, u32> }
+
+impl Pools {
+    pub(crate) fn new(bats: &Batteries, arsenals: &Arsenals, units: &BTreeMap<UnitId, &Unit>, fits: &sense::Fits, smodels: &sense::SensorModels, mun: &Munitions) -> Pools {
+        let mut p = Pools { of: BTreeMap::new(), cap: BTreeMap::new(), group: BTreeMap::new(), held: BTreeMap::new() };
+        let alive = |id: &UnitId| units.get(id).is_some_and(|u| u.alive);
+        for (b, bat) in bats.0.iter().enumerate() {
+            let b = b as u32;
+            let radar = bat.members.iter().filter(|id| alive(id)).any(|id| fits.0.get(id).is_some_and(|fs| fs.iter().any(|f| f.on
+                && smodels.0.get(f.model as usize).is_some_and(|m| m.kind == sense::SensorKind::Radar && m.domains & AIR != 0))));
+            let cap = if radar { bat.members.iter().filter(|id| alive(id)).map(|id| arsenals.0.get(id).map_or(0, |a| a.channels)).sum() } else { 0 };
+            p.cap.insert(b, cap);
+            let shared = bat.cp.is_none_or(|cp| alive(&cp));
+            for &id in &bat.members {
+                p.of.entry(id).or_insert(b);
+                if !shared { p.group.entry(id).or_insert(b + 1); }
+            }
+        }
+        for m in mun.live.values().filter(|m| m.channel) { *p.held.entry(p.pool(m.shooter)).or_default() += 1; }
+        p
+    }
+    pub(crate) fn pool(&self, id: UnitId) -> Pool { self.of.get(&id).map_or(Pool::Unit(id), |&b| Pool::Battery(b)) }
+    /// Channels of the pool a unit fires through.
+    pub(crate) fn cap(&self, id: UnitId, own: u32) -> u32 { self.of.get(&id).map_or(own, |b| self.cap.get(b).copied().unwrap_or(0)) }
+    pub(crate) fn free(&self, id: UnitId, own: u32) -> bool { self.held.get(&self.pool(id)).copied().unwrap_or(0) < self.cap(id, own) }
+    pub(crate) fn take(&mut self, id: UnitId) { *self.held.entry(self.pool(id)).or_default() += 1; }
+    /// Target-sharing group: 0 for the whole side, else a battery on its own.
+    pub(crate) fn group(&self, id: UnitId) -> u32 { self.group.get(&id).copied().unwrap_or(0) }
+}
+
 impl EngageLog {
     pub(crate) fn push(&mut self, e: Event) {
         self.0.push(e);
@@ -532,7 +579,7 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>,
                    sigs: Res<sense::Signatures>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>, air: Res<super::AirModels>,
-                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, threats: Res<sense::Threats>, mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
+                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats): (Res<sense::Threats>, Res<Batteries>), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
     let t = clock.tick;
     // Nothing to do (the usual case outside combat): no round in flight, no salvo, nothing to reload.
     let busy = !mun.live.is_empty() || !mun.decoys.is_empty() || arsenals.0.values().any(|a| a.launchers.iter().any(|l| l.salvo.is_some() || l.loading.is_some()
@@ -540,9 +587,8 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
     if !busy { return; }
     let units: BTreeMap<UnitId, &Unit> = q.iter().map(|u| (u.id, u)).collect();
     let mpos = mun_positions(&mun);
-    // Channels held by munitions in flight, per shooter.
-    let mut held: BTreeMap<UnitId, u32> = BTreeMap::new();
-    for m in mun.live.values().filter(|m| m.channel) { *held.entry(m.shooter).or_default() += 1; }
+    // Channels held by munitions in flight, per shooter or battery.
+    let mut pools = Pools::new(&bats, &arsenals, &units, &fits, &smodels, &mun);
 
     // Launchers, in (unit, launcher) order.
     let ids: Vec<UnitId> = arsenals.0.keys().copied().collect();
@@ -573,7 +619,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             let Some(sv) = l.salvo else { continue };
             if l.ready == 0 || t < l.next { continue; }
             let Some(m) = models.0.get(w as usize) else { a.launchers[li].salvo = None; continue };
-            if m.needs_channel && held.get(&id).copied().unwrap_or(0) >= a.channels { continue; }
+            if m.needs_channel && !pools.free(id, a.channels) { continue; }
             let Some((la, lo, al, dom)) = aim_point(sv.aim, u.side, &units, &pics, t, &mpos, &threats) else { a.launchers[li].salvo = None; continue };
             let Some(d) = domain_index(dom) else { a.launchers[li].salvo = None; continue };
             let (_, brg) = super::motion::distance_bearing(u.lat, u.lon, la, lo);
@@ -596,7 +642,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                 lat: u.lat, lon: u.lon, alt, hdg: brg, spd, launched: t, range_left: run,
                 channel: m.needs_channel, aim_point: (la, lo, al), gamma, t_flight: 0.0, impulse: 0.0, los: None,
                 cruise: if m.profile.cruise_alt > 0.0 { m.profile.cruise_alt } else { alt }, lock: None, miss: None, decoy: None });
-            if m.needs_channel { *held.entry(id).or_default() += 1; }
+            if m.needs_channel { pools.take(id); }
             log.push(Event::Launch { t, munition: mid, shooter: id, weapon: w, aim: sv.aim });
             let l = &mut a.launchers[li];
             l.ready -= 1;
@@ -1135,20 +1181,21 @@ fn dispense(t: Tick, units: &BTreeMap<UnitId, &Unit>, models: &WeaponModels, ars
 ///   air or in salvo against it.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
-                          roe: Res<Roe>, mun: Res<Munitions>, mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>) {
+                          roe: Res<Roe>, mun: Res<Munitions>, bats: Res<Batteries>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
+                          mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>) {
     let reach = std::cell::RefCell::new(&mut reach.0);
     if arsenals.0.is_empty() { return; }
     let t = clock.tick;
     let units: BTreeMap<UnitId, &Unit> = q.iter().map(|u| (u.id, u)).collect();
-    // Rounds already committed by each side against each aim.
-    let mut committed: BTreeMap<(u8, Aim2), u32> = BTreeMap::new();
-    for m in mun.live.values() { if let Some(k) = Aim2::of(m.aim) { *committed.entry((m.side, k)).or_default() += 1; } }
+    // Fire-control channels by shooter or battery, and target-sharing groups (lot P6.8).
+    let mut pools = Pools::new(&bats, &arsenals, &units, &fits, &smodels, &mun);
+    // Rounds already committed by each side (or battery on its own) against each aim.
+    let mut committed: BTreeMap<(u8, u32, Aim2), u32> = BTreeMap::new();
+    for m in mun.live.values() { if let Some(k) = Aim2::of(m.aim) { *committed.entry((m.side, pools.group(m.shooter), k)).or_default() += 1; } }
     for (id, a) in arsenals.0.iter() {
         let Some(u) = units.get(id) else { continue };
-        for l in a.launchers.iter() { if let (Some(sv), Some(k)) = (l.salvo, l.salvo.and_then(|s| Aim2::of(s.aim))) { *committed.entry((u.side, k)).or_default() += sv.left; } }
+        for l in a.launchers.iter() { if let (Some(sv), Some(k)) = (l.salvo, l.salvo.and_then(|s| Aim2::of(s.aim))) { *committed.entry((u.side, pools.group(*id), k)).or_default() += sv.left; } }
     }
-    let mut held: BTreeMap<UnitId, u32> = BTreeMap::new();
-    for m in mun.live.values().filter(|m| m.channel) { *held.entry(m.shooter).or_default() += 1; }
     let ids: Vec<UnitId> = arsenals.0.keys().copied().collect();
     for id in ids {
         let Some(u) = units.get(&id).copied() else { continue };
@@ -1157,7 +1204,7 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
         let a = arsenals.0.get_mut(&id).expect("key just read");
         // Choose a free launcher covering a point at `dist` (3D) on bearing `brg` in domain `d`.
         // `target_alt`: altitude of what is engaged; `margin`: share of the reach used.
-        let pick = |a: &Arsenal, held: u32, d: usize, dist: f64, brg: f64, defence: bool, target_alt: f64, closing: f64, margin: f64| -> Option<usize> {
+        let pick = |a: &Arsenal, free: bool, d: usize, dist: f64, brg: f64, defence: bool, target_alt: f64, closing: f64, margin: f64| -> Option<usize> {
             let mut best: Option<(f64, usize)> = None;
             for (li, l) in a.launchers.iter().enumerate() {
                 if l.salvo.is_some() || l.ready == 0 { continue; }
@@ -1175,7 +1222,7 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
                     None => m.range_max[d] * margin,
                 };
                 if dist > limit { continue; }
-                if m.needs_channel && held >= a.channels { continue; }
+                if m.needs_channel && !free { continue; }
                 if best.is_none_or(|(r, _)| m.range_max[d] > r) { best = Some((m.range_max[d], li)); }
             }
             best.map(|(_, li)| li)
@@ -1194,14 +1241,14 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
             }).collect();
             list.sort_by(|x, y| x.0.total_cmp(&y.0).then(x.1.cmp(&y.1)));
             for (dist, mid, brg) in list {
-                let key = (u.side, Aim2::Munition(mid));
+                let key = (u.side, pools.group(id), Aim2::Munition(mid));
                 if committed.get(&key).copied().unwrap_or(0) >= 2 { continue; }
-                let h = held.get(&id).copied().unwrap_or(0);
+                let h = pools.free(id, a.channels);
                 let (talt, closing) = mun.live.get(&mid).map(|m| (m.alt, m.spd * math::cos(m.hdg - brg - math::PI))).unwrap_or((0.0, 0.0));
                 let Some(li) = pick(a, h, 0, dist, brg, true, talt, closing, 0.9) else { continue };
                 a.launchers[li].salvo = Some(Salvo { aim: Aim::Munition(mid), left: 1 });
                 *committed.entry(key).or_default() += 1;
-                if models.0.get(a.launchers[li].weapon as usize).is_some_and(|m| m.needs_channel) { *held.entry(id).or_default() += 1; }
+                if models.0.get(a.launchers[li].weapon as usize).is_some_and(|m| m.needs_channel) { pools.take(id); }
             }
         }
         if level != RoeLevel::Free { continue; }
@@ -1216,7 +1263,7 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
             // within 10 km (the estimate along the bearing is poor beyond).
             if !tr.solved && dh > BEARING_SHOT { continue; }
             let want = if !tr.solved { 2 } else { match d { 0 => 2, 1 => 4, _ => 1 } };
-            let key = (u.side, Aim2::Contact(tr.contact));
+            let key = (u.side, pools.group(id), Aim2::Contact(tr.contact));
             // Closing speed of the target along the line of sight (negative when it opens).
             let closing = tr.spd * math::cos(tr.hdg - brg - math::PI);
             // A contact without a position (bearings only) can only take a homing torpedo, fired
@@ -1234,7 +1281,7 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
             loop {
                 let done = committed.get(&key).copied().unwrap_or(0);
                 if done >= want { break; }
-                let h = held.get(&id).copied().unwrap_or(0);
+                let h = pools.free(id, a.channels);
                 let Some(li) = pick(a, h, d, dh, brg, false, tr.alt, closing, if d == 0 { 0.85 } else { 0.9 }) else { break };
                 let l = a.launchers[li];
                 if !tr.solved && !models.0.get(l.weapon as usize).is_some_and(|m| m.kind == WeaponKind::Torpedo && m.seeker.is_some()) { break; }

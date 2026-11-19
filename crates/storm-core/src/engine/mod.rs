@@ -312,6 +312,7 @@ impl Engine {
         world.insert_resource(combat::Battlefield::default());
         world.insert_resource(combat::Vehicles::default());
         world.insert_resource(combat::DirectModels::default());
+        world.insert_resource(weapons::Batteries::default());
         world.insert_resource(sense::SensorModels::default());
         world.insert_resource(sense::Fits::default());
         world.insert_resource(sense::Pictures::default());
@@ -402,6 +403,14 @@ impl Engine {
         Ok(())
     }
     pub fn vehicle(&self, unit: UnitId) -> Option<&combat::Vehicle> { self.world.resource::<combat::Vehicles>().0.get(&unit) }
+    /// Form an air-defence battery (lot P6.8); returns its index.
+    pub fn add_battery(&mut self, b: weapons::Battery) -> Result<u32, String> {
+        if let Some(id) = b.members.iter().chain(b.cp.iter()).find(|id| !self.index.contains_key(id)) { return Err(format!("battery {}: unit {} does not exist", b.name, id.0)); }
+        let v = &mut self.world.resource_mut::<weapons::Batteries>().0;
+        v.push(b);
+        Ok((v.len() - 1) as u32)
+    }
+    pub fn batteries(&self) -> &[weapons::Battery] { &self.world.resource::<weapons::Batteries>().0 }
     /// Smoke clouds and recent shots.
     pub fn battlefield(&self) -> &combat::Battlefield { self.world.resource::<combat::Battlefield>() }
     /// Direct fire order (lot P6.5).
@@ -859,6 +868,9 @@ impl Engine {
                 f.add(u64::from_le_bytes(w));
             }
         }
+        // Air-defence batteries (lot P6.8), only when there are some.
+        let bats = self.world.resource::<weapons::Batteries>();
+        if !bats.0.is_empty() { for b in bincode::serialize(bats).expect("batteries serialise") { f.add(b as u64); } }
         // Ground combat (lot P6.4 onwards), only when there are vehicles or smoke.
         let (vs, bf) = (self.world.resource::<combat::Vehicles>(), self.world.resource::<combat::Battlefield>());
         if !vs.0.is_empty() || !bf.smokes.is_empty() {

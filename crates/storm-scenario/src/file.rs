@@ -82,6 +82,18 @@ pub struct ScenarioFile {
     pub unit: Vec<UnitFileSpec>,
     #[serde(default)]
     pub formation: Vec<FormationFileSpec>,
+    #[serde(default)]
+    pub battery: Vec<BatteryFileSpec>,
+}
+
+/// An air-defence battery (lot P6.8): its members and its command post, by unit name.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BatteryFileSpec {
+    pub name: String,
+    #[serde(default)]
+    pub cp: Option<String>,
+    pub members: Vec<String>,
 }
 
 /// A real order-of-battle formation (lot P6.3): its vehicles are created from the WinSPMBT
@@ -386,6 +398,14 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             e.schedule(tick_of_min(fs.delay_min), Command::FormationGoto { formation: k, lat: la * DEG, lon: lo * DEG, speed });
         }
     }
+    // Air-defence batteries (lot P6.8), members named as in the scenario.
+    let by_name: BTreeMap<&str, u32> = names.iter().map(|(id, n)| (n.as_str(), *id)).collect();
+    let find = |n: &str, b: &str| by_name.get(n).map(|&id| UnitId(id)).ok_or_else(|| format!("battery {b}: no unit named {n:?}"));
+    for b in &f.battery {
+        let members = b.members.iter().map(|n| find(n, &b.name)).collect::<Result<Vec<_>, _>>()?;
+        let cp = b.cp.as_deref().map(|n| find(n, &b.name)).transpose()?;
+        e.add_battery(storm_core::engine::weapons::Battery { name: b.name.clone(), cp, members })?;
+    }
     Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names })
 }
 
@@ -510,5 +530,10 @@ delay_min = 20
         let bad = TEXT.replace("db3k:aircraft:1", "nope");
         assert!(load(&bad, &base()).err().unwrap().contains("no platform"));
         assert!(parse_utc("2027-02-15 15:30").is_err());
+        let bat = format!("{TEXT}[[battery]]\nname = \"1st\"\ncp = \"Late\"\nmembers = [\"Sokol 1\", \"Sokol 2\"]\n");
+        let l = load(&bat, &base()).unwrap();
+        assert_eq!(l.engine.batteries()[0].members, vec![UnitId(1), UnitId(2)]);
+        assert_eq!(l.engine.batteries()[0].cp, Some(UnitId(3)));
+        assert!(load(&bat.replace("Sokol 2\"]", "Sokol 9\"]"), &base()).err().unwrap().contains("no unit named"));
     }
 }

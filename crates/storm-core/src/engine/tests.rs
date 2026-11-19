@@ -1625,3 +1625,61 @@ fn a_command_missile_is_lost_when_the_target_hides_in_smoke() {
     e.run_until(Tick(e.tick().0 + 10));
     assert_eq!(e.stats().orders_rejected, before + 1);
 }
+
+// ---- Air-defence batteries (lot P6.8) ----
+
+/// Two batteries of side 0, each a launcher with no channel of its own (ids 1, 4) and a
+/// fire-control radar with two (ids 3, 5); an aircraft of side 1 (id 2) 22 km north; a command
+/// post (id 6) that falls out of the sky at once when `cp_dies`. Weapons free.
+fn battery_world(seed: u64, cp: Option<bool>, radar_on: bool) -> Engine {
+    let (mut e, radar) = fusion_world(seed);
+    let w = e.add_weapon_model(WeaponModel { pok: [0.0; 4], ..sam(60_000.0, true) });
+    for (id, lon) in [(1, 20.0), (3, 20.01), (4, 20.3), (5, 20.31)] {
+        e.spawn(mover(id, 0, 55.0, lon, 10.0, 0.0, 0.0)).unwrap();
+        e.fit_sensors(UnitId(id), vec![Fit { model: radar, on: radar_on }]).unwrap();
+    }
+    for id in [1, 4] { e.fit_weapons(UnitId(id), Arsenal { launchers: vec![launcher(w, 4, 0, 2, 5)], stores: vec![], channels: 0 }).unwrap(); }
+    for id in [3, 5] { e.fit_weapons(UnitId(id), Arsenal { launchers: vec![], stores: vec![], channels: 2 }).unwrap(); }
+    e.spawn(mover(2, 1, 55.2, 20.15, 6_000.0, 270.0, 150.0)).unwrap();
+    let sig = e.add_signature(test_signature());
+    e.set_signature(UnitId(2), sig).unwrap();
+    let cp_id = cp.map(|dies| {
+        let spec = if dies {
+            let f = e.add_air_model(crate::flight::test_fighter());
+            UnitSpec { motion: Motion::Air(f), alt: 20.0, spd: 80.0, fuel: 0.0, max_speed: 340.0, ..mover(6, 0, 54.9, 20.1, 20.0, 0.0, 80.0) }
+        } else { mover(6, 0, 54.9, 20.1, 0.0, 0.0, 0.0) };
+        e.spawn(spec).unwrap();
+        UnitId(6)
+    });
+    e.add_battery(super::weapons::Battery { name: "A".into(), cp: cp_id, members: vec![UnitId(1), UnitId(3)] }).unwrap();
+    e.add_battery(super::weapons::Battery { name: "B".into(), cp: cp_id, members: vec![UnitId(4), UnitId(5)] }).unwrap();
+    e.submit(Command::SetSideRoe { side: 0, level: RoeLevel::Free });
+    e
+}
+
+#[test]
+fn launchers_fire_through_the_battery_radar_and_the_command_post_shares_targets() {
+    // Command post alive: the side fires its two rounds at the aircraft, not four.
+    let mut e = battery_world(31, Some(false), true);
+    e.run_until(Tick(100 * 40));
+    let alive = launches(&e).len();
+    assert_eq!(alive, 2, "{:?}", e.engagements());
+    // Radars silent: no channel, no launch.
+    let mut quiet = battery_world(31, Some(false), false);
+    quiet.run_until(Tick(100 * 40));
+    assert!(launches(&quiet).is_empty());
+    // Command post destroyed: each battery engages on its own, both fire their pair.
+    let mut e = battery_world(31, Some(true), true);
+    e.run_until(Tick(100 * 40));
+    assert!(!e.unit(UnitId(6)).unwrap().alive);
+    assert_eq!(launches(&e).len(), 4, "{:?}", e.engagements());
+    // Save and resume with a battery: identical.
+    let mut a = battery_world(32, None, true);
+    a.run_until(Tick(100 * 10));
+    let snap = Snapshot::from_bytes(&a.snapshot().to_bytes()).unwrap();
+    let mut b = Engine::from_snapshot(&snap).unwrap();
+    a.run_until(Tick(100 * 40));
+    b.run_until(Tick(100 * 40));
+    assert_eq!(a.fingerprint(), b.fingerprint());
+    assert_eq!(b.batteries().len(), 2);
+}
