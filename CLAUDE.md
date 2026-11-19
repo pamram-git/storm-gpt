@@ -32,7 +32,9 @@ STORM (*Simulation of Theater Operations, Realistic & Multidomains*) : simulatio
 - Interface : `cd app/ui && npm install && npm run build`, puis `cargo build --release -p storm-app` (Windows, ou Linux avec WebKitGTK).
 
 ## Intégration continue
-`.github/workflows/ci.yml` : clippy + tests sous Linux et Windows ; même empreinte d'état exigée sur les deux systèmes ; exécutable Windows (`storm-app.exe`, `storm.exe`) en artefact.
+`.github/workflows/ci.yml` : **à la demande seulement** depuis le 19/11/2026 (minutes GitHub Actions limitées, les machines Windows comptent double). Lancée à la main pour publier une version : clippy + tests sous Linux et Windows, même empreinte d'état sur les deux, exécutables Windows en artefact.
+- Avant chaque commit : clippy, tests et banc dans le conteneur Linux.
+- Fin de lot : P compile sur son PC (`C:\STORM-build\storm`, Rust stable, outils C++ de Visual Studio, Node.js ; `npm.cmd` dans PowerShell) et compare l'empreinte de `storm.exe bench 2000 600` à celle du conteneur.
 
 ## Procédure de session (E14 §7)
 - **Début** : relire la feuille de route, la fiche du lot en cours, le journal des décisions ; vérifier l'état du dépôt et de l'intégration continue ; résumer en trois lignes.

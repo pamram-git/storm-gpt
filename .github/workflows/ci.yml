@@ -1,9 +1,9 @@
 name: CI
 
+# On demand only (Actions minutes are limited on a private repository): the routine checks
+# (clippy, tests, reference fingerprint) run before each commit, and the Windows fingerprint
+# is checked on P's PC at the end of each lot.
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
     inputs:
       release:
