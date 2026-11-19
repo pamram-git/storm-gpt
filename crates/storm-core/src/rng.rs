@@ -25,6 +25,12 @@ pub enum Stream {
     Detection = 1,
     Kill = 2,
     Ai = 3,
+    /// Seeker acquisition draws (lot P5.4).
+    Seeker = 4,
+    /// Damage, fire and flooding draws (lot P5.8).
+    Damage = 5,
+    /// Countermeasure draws (lot P5.6).
+    Decoy = 6,
 }
 
 /// Order-independent hash accumulator for state fingerprints.

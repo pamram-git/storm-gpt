@@ -605,7 +605,7 @@ use super::weapons::{Aim, Arsenal, Event, Launcher, Loss, Store, WeaponKind, Wea
 fn sam(range: f64, needs_channel: bool) -> WeaponModel {
     WeaponModel { name: "test SAM".into(), kind: WeaponKind::Missile, range_min: [1000.0, 1000.0, 0.0, 0.0],
         range_max: [range, range, 0.0, 0.0], speed: 600.0, explosive: 20.0, pok: [0.8, 0.8, 0.0, 0.0], needs_channel,
-        kin: None, profile: crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 }, stage: None }
+        kin: None, profile: crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 }, stage: None, seeker: None }
 }
 
 fn launcher(weapon: u32, ready: u32, reserve: u32, cycle_s: u64, reload_s: u64) -> Launcher {
@@ -770,7 +770,7 @@ fn calibrated(name: &str, spec: &Spec, domain: usize, profile: msl::Profile) -> 
     let mut range_max = [0.0; 4];
     range_max[domain] = spec.target_range * 1.5;
     (WeaponModel { name: name.into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max, speed: 0.0, explosive: 20.0,
-        pok: [0.9; 4], needs_channel: false, kin: Some(c.params), profile, stage: None }, c.achieved)
+        pok: [0.9; 4], needs_channel: false, kin: Some(c.params), profile, stage: None, seeker: None }, c.achieved)
 }
 
 /// Fire one round at a unit placed `range` m north and say whether it arrives.
@@ -830,4 +830,72 @@ fn a_ramjet_anti_ship_missile_keeps_its_range_high_and_loses_it_low() {
     let mut low = w.clone();
     low.profile = msl::Profile { cruise_alt: 5_000.0, terminal_alt: 10.0, terminal_range: 20_000.0 };
     assert!(!shot(&low, jet(5_000.0), ship, 0.85 * 70_000.0).0, "far shorter in thick air");
+}
+
+// --- Seekers (lot P5.4) -----------------------------------------------------------------------------
+
+use super::weapons::{Seeker, SeekerKind};
+
+fn amraam_with(seeker: Option<Seeker>) -> WeaponModel {
+    let spec = Spec { mass0: 161.5, diameter: 0.178, motor: Motor::Rocket, burn: Some(7.75), table: bands([1620.0, 1770.0, 2180.0, 2500.0]),
+        target_range: 120_000.0, reference: Reference { h_launch: 10_000.0, v_launch: 250.0, gamma0: 0.0, h_target: 10_000.0, v_target: 250.0 }, profile: NONE };
+    let (mut w, _) = calibrated("AMRAAM", &spec, 0, NONE);
+    w.seeker = seeker;
+    w
+}
+
+const ACTIVE: Seeker = Seeker { kind: SeekerKind::ActiveRadar, range: 18_000.0, half_fov: 45.0 * DEG };
+
+/// Fire at a point `offset` m east of an aircraft flying 40 km north, as a bad track would.
+fn fire_at_offset(w: WeaponModel, offset: f64, wingman: bool) -> Engine {
+    let mut e = Engine::new(31);
+    let wi = e.add_weapon_model(w);
+    e.spawn(mover(1, 0, 55.0, 18.0, 10_000.0, 0.0, 250.0)).unwrap();
+    e.spawn(mover(2, 1, 55.36, 18.0, 10_000.0, 180.0, 220.0)).unwrap();
+    if wingman { e.spawn(mover(3, 1, 55.36, 18.0048, 10_000.0, 180.0, 220.0)).unwrap(); }
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(wi, 1, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    let (la, lo) = motion::destination(55.36 * DEG, 18.0 * DEG, 0.5 * crate::math::PI, offset);
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Point { lat: la, lon: lo, alt: 10_000.0 }, salvo: 1 });
+    e.run_until(Tick(100 * 200));
+    e
+}
+
+#[test]
+fn an_active_seeker_finds_the_aircraft_a_bad_track_misses() {
+    // Aimed 2 km beside the aircraft (a point that does not move): without a seeker the round
+    // flies to the empty point; with one it locks on the aircraft and arrives on it.
+    let blind = fire_at_offset(amraam_with(None), 2_000.0, false);
+    assert!(blind.engagements().iter().any(|e| matches!(e, Event::Lost { why: Loss::Missed, .. })), "{:?}", blind.engagements());
+    let e = fire_at_offset(amraam_with(Some(ACTIVE)), 2_000.0, false);
+    let ev = e.engagements();
+    assert!(ev.iter().any(|x| matches!(x, Event::Lock { target: UnitId(2), .. })), "{ev:?}");
+    assert!(ev.iter().any(|x| matches!(x, Event::Arrival { target: UnitId(2), miss, .. } if *miss < 50.0)), "{ev:?}");
+}
+
+#[test]
+fn a_seeker_locks_one_aircraft_of_a_tight_pair() {
+    let e = fire_at_offset(amraam_with(Some(ACTIVE)), 150.0, true);
+    let locks: Vec<UnitId> = e.engagements().iter().filter_map(|x| match x { Event::Lock { target, .. } => Some(*target), _ => None }).collect();
+    assert!(!locks.is_empty() && locks.iter().all(|t| *t == UnitId(2) || *t == UnitId(3)), "{:?}", e.engagements());
+    assert!(e.engagements().iter().any(|x| matches!(x, Event::Arrival { .. })));
+}
+
+#[test]
+fn an_anti_radiation_seeker_loses_its_lock_when_the_radar_goes_silent() {
+    let mut e = Engine::new(32);
+    let radar = e.add_sensor_model(test_sensor(SensorKind::Radar, AIR | SURFACE, 150_000.0, 1.0));
+    let mut w = amraam_with(Some(Seeker { kind: SeekerKind::AntiRadiation, range: 60_000.0, half_fov: 45.0 * DEG }));
+    w.range_max = [0.0, 150_000.0, 0.0, 0.0];
+    w.profile = msl::Profile { cruise_alt: 0.0, terminal_alt: 10.0, terminal_range: 15_000.0 };
+    let wi = e.add_weapon_model(w);
+    e.spawn(mover(1, 0, 55.0, 18.0, 10_000.0, 0.0, 250.0)).unwrap();
+    e.spawn(mover(2, 1, 55.5, 18.0, 0.0, 90.0, 8.0)).unwrap();
+    e.fit_sensors(UnitId(2), vec![Fit { model: radar, on: true }]).unwrap();
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(wi, 1, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Unit(UnitId(2)), salvo: 1 });
+    e.run_until(Tick(100 * 20));
+    assert!(e.engagements().iter().any(|x| matches!(x, Event::Lock { target: UnitId(2), .. })), "{:?}", e.engagements());
+    e.submit(Command::SetEmission { unit: UnitId(2), on: false });
+    e.run_until(Tick(100 * 22));
+    assert!(e.engagements().iter().any(|x| matches!(x, Event::LockLost { .. })), "{:?}", e.engagements());
 }

@@ -176,7 +176,7 @@ fn kinematics_check(base: &storm_data::Base) {
     println!("| Arme | Portée publiée (km) | Portée dans le moteur (km) | Écart |\n|---|---|---|---|");
     for w in base.weapons.iter().filter(|w| w.published.is_some()) {
         let Some(k) = w.detail.as_ref().and_then(|d| d.value.kinematics.clone()) else { continue };
-        let Some(m) = scenario::arms::weapon_model(w) else { continue };
+        let Some(m) = scenario::arms::weapon_model(w, base) else { continue };
         let (h0, v0, g0, ht, vt) = k.reference;
         let d = w.published.as_ref().map(|p| p.value.domain).unwrap_or(0) as usize;
         let arrives = |range: f64| {

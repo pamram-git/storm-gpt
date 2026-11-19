@@ -6,14 +6,14 @@
 //! the one with the most guided weapons: provisional until the missions of P8 and P9 choose).
 
 use std::collections::BTreeMap;
-use storm_core::engine::weapons::{Arsenal, Launcher, Store, WeaponKind, WeaponModel};
+use storm_core::engine::weapons::{Arsenal, Launcher, Seeker, SeekerKind, Store, WeaponKind, WeaponModel};
 use storm_core::engine::{Engine, UnitId};
 use storm_core::time::Tick;
 use storm_core::missile::{Band, Params, Profile, Sustain};
 use storm_data::{Base, Load, Platform, Weapon};
 
 /// Engine weapon type from a base weapon; `None` when it can engage nothing.
-pub fn weapon_model(w: &Weapon) -> Option<WeaponModel> {
+pub fn weapon_model(w: &Weapon, base: &Base) -> Option<WeaponModel> {
     let x = &w.detail.as_ref()?.value;
     let kind = match x.type_code {
         2001 | 2012 | 2014 | 8001..=8003 => WeaponKind::Missile,
@@ -48,7 +48,23 @@ pub fn weapon_model(w: &Weapon) -> Option<WeaponModel> {
         profile: x.kinematics.as_ref().map(|k| Profile { cruise_alt: k.cruise_alt, terminal_alt: k.terminal_alt, terminal_range: k.terminal_range })
             .unwrap_or(Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 }),
         stage: None,
+        seeker: x.seekers.first().and_then(|sk| seeker(sk, base)),
     })
+}
+
+/// Engine seeker from a DB3K seeker sensor: kind by sensor type, range, field of view from its arcs.
+fn seeker(sk: &storm_data::Seeker, base: &Base) -> Option<Seeker> {
+    let s = base.sensors.iter().find(|x| x.key == sk.sensor)?;
+    let code = s.detail.as_ref().map(|d| d.value.type_code).unwrap_or(0);
+    let kind = match code {
+        2001 => SeekerKind::ActiveRadar, 2002 => SeekerKind::SemiActive, 2004 => SeekerKind::Infrared,
+        2003 | 4003 => SeekerKind::Optical, 3001 => SeekerKind::AntiRadiation, 5001..=5099 => SeekerKind::Acoustic,
+        _ => return None,
+    };
+    let range = s.range_max.as_ref().map(|r| r.value).filter(|r| *r > 0.0)?;
+    let bits = sk.arcs.count_ones();
+    let half_fov = if bits == 0 || bits == 16 { 45.0 } else { (bits as f64 * 22.5 / 2.0).clamp(15.0, 60.0) } * storm_core::math::DEG;
+    Some(Seeker { kind, range, half_fov })
 }
 
 /// Engine kinematics from the calibrated values of the base.
@@ -65,7 +81,7 @@ fn model_of(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32
     let ck = format!("wpn:{key}");
     if let Some(i) = cache.get(&ck) { return *i; }
     let Some(w) = base.weapons.iter().find(|w| w.key == key) else { cache.insert(ck, None); return None };
-    let Some(mut m) = weapon_model(w) else { cache.insert(ck, None); return None };
+    let Some(mut m) = weapon_model(w, base) else { cache.insert(ck, None); return None };
     // A warhead that releases another weapon (terminal stage) makes a two-stage missile.
     let payload = w.detail.as_ref().and_then(|d| d.value.warheads.iter().find_map(|h| h.payload.clone()));
     if let Some(pk) = payload.filter(|k| k.starts_with("db3k:weapon:") && k.as_str() != key) {

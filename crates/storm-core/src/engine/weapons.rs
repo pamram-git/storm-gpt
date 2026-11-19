@@ -64,7 +64,24 @@ pub struct WeaponModel {
     /// Second stage released at a distance from the aim (m), e.g. the supersonic terminal stage
     /// of the 3M54 Kalibr: index of its model.
     pub stage: Option<(u32, f64)>,
+    /// Homing seeker (lot P5.4); `None`: guided on the side's track to the end (command guidance).
+    pub seeker: Option<Seeker>,
 }
+
+/// Kind of homing seeker.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SeekerKind { ActiveRadar, SemiActive, Infrared, Optical, AntiRadiation, Acoustic }
+
+/// A homing seeker: acquisition range against the reference target, half field of view.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Seeker { pub kind: SeekerKind, pub range: f64, pub half_fov: f64 }
+
+/// Reference target of seeker ranges: 5 m² radar cross-section; infrared signature whose
+/// clear-air detection range (DB3K signature) is 20 km.
+pub const SEEKER_REF_RCS: f64 = 5.0;
+pub const SEEKER_REF_IR: f64 = 20_000.0;
+/// The seeker searches from this multiple of its acquisition range to the aim point.
+pub const SEEKER_START: f64 = 1.2;
 
 /// One launcher: a mount with one weapon type.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -154,6 +171,10 @@ pub struct Munition {
     pub los: Option<(f64, f64, f64, f64)>,
     /// Cruise altitude against a surface target: the profile's, or the launch altitude.
     pub cruise: f64,
+    /// Unit the seeker is locked on (lot P5.4).
+    pub lock: Option<UnitId>,
+    /// Closest approach to the aim at arrival (m), set when the munition ends.
+    pub miss: Option<f64>,
 }
 
 /// Why a munition ended without reaching a unit.
@@ -166,6 +187,9 @@ pub enum Event {
     Launch { t: Tick, munition: u32, shooter: UnitId, weapon: u32, aim: Aim },
     Arrival { t: Tick, munition: u32, target: UnitId, miss: f64 },
     Lost { t: Tick, munition: u32, why: Loss },
+    /// The seeker locks on a unit, or loses its lock (lot P5.4).
+    Lock { t: Tick, munition: u32, target: UnitId },
+    LockLost { t: Tick, munition: u32 },
 }
 
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -191,7 +215,7 @@ impl EngageLog {
 fn aim_point(aim: Aim, side: u8, units: &BTreeMap<UnitId, &Unit>, pics: &Pictures, t: Tick) -> Option<(f64, f64, f64, u8)> {
     match aim {
         Aim::Unit(id) => units.get(&id).filter(|u| u.alive).map(|u| (u.lat, u.lon, u.alt, sense::domain_of(u))),
-        Aim::Point { lat, lon, alt } => Some((lat, lon, alt, if alt < 0.0 { SUBSURFACE } else { SURFACE | LAND })),
+        Aim::Point { lat, lon, alt } => Some((lat, lon, alt, if alt < 0.0 { SUBSURFACE } else if alt > 50.0 { AIR } else { SURFACE | LAND })),
         Aim::Contact(c) => {
             let tr = pics.0.get(&side)?.tracks.get(&c)?;
             if !tr.solved { return None; }
@@ -233,7 +257,9 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
 }
 
 /// 10 Hz step: reloads, launches, munition flight and arrivals.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>,
+                   sigs: Res<sense::Signatures>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
                    mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>) {
     let t = clock.tick;
     // Nothing to do (the usual case outside combat): no round in flight, no salvo, nothing to reload.
@@ -292,7 +318,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             mun.live.insert(mid, Munition { id: mid, weapon: w, shooter: id, side: u.side, aim: sv.aim, domain: d as u8,
                 lat: u.lat, lon: u.lon, alt, hdg: brg, spd, launched: t, range_left: m.range_max[d],
                 channel: m.needs_channel, aim_point: (la, lo, al), gamma, t_flight: 0.0, impulse: 0.0, los: None,
-                cruise: if m.profile.cruise_alt > 0.0 { m.profile.cruise_alt } else { alt } });
+                cruise: if m.profile.cruise_alt > 0.0 { m.profile.cruise_alt } else { alt }, lock: None, miss: None });
             if m.needs_channel { *held.entry(id).or_default() += 1; }
             log.push(Event::Launch { t, munition: mid, shooter: id, weapon: w, aim: sv.aim });
             let l = &mut a.launchers[li];
@@ -304,10 +330,29 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
 
     // Munitions, in id order.
     let mut ended: Vec<(u32, Result<(), Loss>)> = Vec::new();
+    let mut seeker_events = Vec::new();
+    let env = SeekerEnv { units: &units, sigs: &sigs, fits: &fits, smodels: &smodels, seed: clock.seed };
     for (&mid, m) in mun.live.iter_mut() {
         let Some(wm) = models.0.get(m.weapon as usize) else { ended.push((mid, Err(Loss::Missed))); continue };
         if let Some((la, lo, al, _)) = aim_point(m.aim, m.side, &units, &pics, t) { m.aim_point = (la, lo, al); }
-        let (la, lo, al) = m.aim_point;
+        let (mut la, mut lo, mut al) = m.aim_point;
+        // Homing (lot P5.4): a locked seeker steers onto the unit it sees; otherwise it searches
+        // around the aim point once within reach.
+        if let (Some(sk), Some(_)) = (wm.seeker, &wm.kin) {
+            if let Some(id) = m.lock {
+                match env.keep_lock(&sk, m, id) {
+                    Some(u) => (la, lo, al) = (u.lat, u.lon, u.alt),
+                    None => { m.lock = None; seeker_events.push(Event::LockLost { t, munition: mid }); }
+                }
+            } else if (t.0 + mid as u64).is_multiple_of(5) {
+                let (dist, _) = super::motion::distance_bearing(m.lat, m.lon, la, lo);
+                if dist <= SEEKER_START * sk.range * 3.0 && let Some(u) = env.search(&sk, m, t, dist) {
+                    m.lock = Some(u.id);
+                    (la, lo, al) = (u.lat, u.lon, u.alt);
+                    seeker_events.push(Event::Lock { t, munition: mid, target: u.id });
+                }
+            }
+        }
         let (dist, brg) = super::motion::distance_bearing(m.lat, m.lon, la, lo);
         if let Some(p) = &wm.kin {
             // Second stage: switch model at the release distance.
@@ -316,9 +361,12 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                 (m.t_flight, m.impulse) = (0.0, 0.0);
                 continue;
             }
-            match fly_missile(m, p, &wm.profile, (la, lo, al), dist, brg) {
+            // Velocity of the unit steered onto (east, north, up), for the closest approach.
+            let homing_on = m.lock.or(match m.aim { Aim::Unit(id) => Some(id), _ => None });
+            let vel = homing_on.and_then(|id| units.get(&id)).map(|u| (u.spd * math::sin(u.hdg), u.spd * math::cos(u.hdg), u.vs)).unwrap_or((0.0, 0.0, 0.0));
+            match fly_missile(m, p, &wm.profile, (la, lo, al), vel, dist, brg) {
                 Flight::Flying => {}
-                Flight::Arrived => ended.push((mid, Ok(()))),
+                Flight::Arrived(miss) => { m.miss = Some(miss); ended.push((mid, Ok(()))) }
                 Flight::Ended(why) => ended.push((mid, Err(why))),
             }
             continue;
@@ -338,10 +386,14 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         m.range_left -= step;
         if m.range_left <= 0.0 { ended.push((mid, Err(Loss::OutOfRange))); }
     }
+    for e in seeker_events { log.push(e); }
     for (mid, arrived) in ended {
         let Some(m) = mun.live.remove(&mid) else { continue };
         if let Err(why) = arrived { log.push(Event::Lost { t, munition: mid, why }); continue; }
-        // Nearest unit of another side, in the aimed domain, within the arrival radius.
+        // The unit homed on, at the closest approach; else the nearest unit of another side in the
+        // aimed domain within the arrival radius of the arrival point.
+        let homed = m.lock.or(match m.aim { Aim::Unit(id) => Some(id), _ => None }).filter(|id| units.get(id).is_some_and(|u| u.alive));
+        if let (Some(id), Some(miss)) = (homed, m.miss) { log.push(Event::Arrival { t, munition: mid, target: id, miss }); continue; }
         let bit = [AIR, SURFACE, LAND, SUBSURFACE][m.domain as usize];
         let mut best: Option<(f64, UnitId)> = None;
         for u in units.values().filter(|u| u.alive && u.side != m.side && sense::domain_of(u) & bit != 0) {
@@ -358,7 +410,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
 }
 
 /// Outcome of one missile step.
-enum Flight { Flying, Arrived, Ended(Loss) }
+enum Flight { Flying, Arrived(f64), Ended(Loss) }
 
 /// Navigation constant of proportional navigation.
 const PN_N: f64 = 4.0;
@@ -367,7 +419,7 @@ const PN_N: f64 = 4.0;
 /// onto the aim point in three dimensions against an air target; against a surface or land
 /// target, horizontal proportional navigation with the altitude profile (cruise, low terminal
 /// run, final dive).
-fn fly_missile(m: &mut Munition, p: &missile::Params, prof: &missile::Profile, aim: (f64, f64, f64), dist: f64, brg: f64) -> Flight {
+fn fly_missile(m: &mut Munition, p: &missile::Params, prof: &missile::Profile, aim: (f64, f64, f64), aim_vel: (f64, f64, f64), dist: f64, brg: f64) -> Flight {
     let al = aim.2;
     let st = missile::State { v: m.spd, gamma: m.gamma, psi: m.hdg, h: m.alt, t: m.t_flight, impulse: m.impulse };
     // Line of sight (east, north, up) and its rate.
@@ -403,15 +455,101 @@ fn fly_missile(m: &mut Munition, p: &missile::Params, prof: &missile::Profile, a
         // full three-dimensional navigation for the last 15 s.
         a_v = missile::hold_altitude(&st, al);
     }
-    // Arrival: the aim point is within this step, or it has just been passed (closest approach).
-    let step_len = st.v.max(1.0) * DT;
-    let passed = m.los.is_some_and(|(_, _, _, r0)| range > r0 && r0 < 5.0 * step_len);
     m.los = Some((u.0, u.1, u.2, range));
-    if range <= 1.5 * step_len || passed { return Flight::Arrived; }
     let (ns, horiz) = missile::step(p, &st, a_v, a_h, DT);
+    // Closest approach within the step (relative motion taken as linear over 0.1 s): the munition
+    // arrives when it passes the aim within `ARRIVAL_RADIUS`.
+    let r0 = (u.0 * range, u.1 * range, u.2 * range);
+    let dm = (horiz * math::sin(ns.psi), horiz * math::cos(ns.psi), ns.h - st.h);
+    let r1 = (r0.0 + aim_vel.0 * DT - dm.0, r0.1 + aim_vel.1 * DT - dm.1, r0.2 + aim_vel.2 * DT - dm.2);
+    let d = (r1.0 - r0.0, r1.1 - r0.1, r1.2 - r0.2);
+    let dd = dot(d, d);
+    let s_star = if dd > 0.0 { (-dot(r0, d) / dd).clamp(0.0, 1.0) } else { 0.0 };
     (m.lat, m.lon) = super::motion::destination(m.lat, m.lon, ns.psi, horiz);
     (m.spd, m.gamma, m.hdg, m.alt, m.t_flight, m.impulse) = (ns.v, ns.gamma, ns.psi, ns.h, ns.t, ns.impulse);
+    if s_star < 1.0 {
+        let c = (r0.0 + d.0 * s_star, r0.1 + d.1 * s_star, r0.2 + d.2 * s_star);
+        let miss = math::sqrt(dot(c, c));
+        if miss <= ARRIVAL_RADIUS { return Flight::Arrived(miss); }
+    }
     if m.alt < 0.0 { return Flight::Ended(Loss::Crashed); }
     if missile::spent(p, &ns) || ns.t > missile::T_MAX { return Flight::Ended(Loss::Spent); }
     Flight::Flying
+}
+
+/// What a seeker can see.
+struct SeekerEnv<'a> {
+    units: &'a BTreeMap<UnitId, &'a Unit>,
+    sigs: &'a sense::Signatures,
+    fits: &'a sense::Fits,
+    smodels: &'a sense::SensorModels,
+    seed: u64,
+}
+
+impl SeekerEnv<'_> {
+    /// Acquisition range of a seeker against a unit seen from a point (lot P5.4): radar seekers
+    /// scale with the fourth root of the radar cross-section by aspect, infrared and optical ones
+    /// with the target's signature range; an anti-radiation seeker needs an emitter switched on.
+    fn acquisition(&self, sk: &Seeker, m: &Munition, u: &Unit) -> f64 {
+        let sig = self.sigs.of.get(&u.id).and_then(|i| self.sigs.models.get(*i as usize));
+        let (d, brg_t2s) = super::motion::distance_bearing(u.lat, u.lon, m.lat, m.lon);
+        let rel = brg_t2s - u.hdg;
+        let elev = math::atan2(m.alt - u.alt, d.max(1.0));
+        let cap = 3.0 * sk.range;
+        match sk.kind {
+            SeekerKind::ActiveRadar | SeekerKind::SemiActive => {
+                let rcs = sig.map(|s| sense::aspect(&s.rcs, rel, elev)).unwrap_or(SEEKER_REF_RCS).max(1e-4);
+                (sk.range * math::sqrt(math::sqrt(rcs / SEEKER_REF_RCS))).min(cap)
+            }
+            SeekerKind::Infrared => (sk.range * sig.map(|s| sense::aspect(&s.ir, rel, elev)).unwrap_or(SEEKER_REF_IR) / SEEKER_REF_IR).min(cap),
+            SeekerKind::Optical => (sk.range * sig.map(|s| sense::aspect(&s.visual, rel, elev)).unwrap_or(SEEKER_REF_IR) / SEEKER_REF_IR).min(cap),
+            SeekerKind::AntiRadiation => {
+                let emitting = self.fits.0.get(&u.id).is_some_and(|v| v.iter().any(|f| f.on && self.smodels.0.get(f.model as usize).is_some_and(|x| x.emitter.is_some())));
+                if emitting { sk.range } else { 0.0 }
+            }
+            SeekerKind::Acoustic => sk.range,
+        }
+    }
+
+    /// Angle between the munition's velocity and the direction to a unit, and the range.
+    fn geometry(m: &Munition, u: &Unit) -> (f64, f64) {
+        let (d, brg) = super::motion::distance_bearing(m.lat, m.lon, u.lat, u.lon);
+        let dz = u.alt - m.alt;
+        let r = math::sqrt(d * d + dz * dz).max(1.0);
+        let los = (d * math::sin(brg) / r, d * math::cos(brg) / r, dz / r);
+        let v = (math::cos(m.gamma) * math::sin(m.hdg), math::cos(m.gamma) * math::cos(m.hdg), math::sin(m.gamma));
+        let c = (los.0 * v.0 + los.1 * v.1 + los.2 * v.2).clamp(-1.0, 1.0);
+        (math::acos(c), r)
+    }
+
+    /// The unit still seen by a locked seeker, if any.
+    fn keep_lock<'u>(&'u self, sk: &Seeker, m: &Munition, id: UnitId) -> Option<&'u Unit> {
+        let u = *self.units.get(&id)?;
+        if !u.alive { return None; }
+        if sk.kind == SeekerKind::SemiActive && !self.units.get(&m.shooter).is_some_and(|s| s.alive) { return None; }
+        let (off, r) = Self::geometry(m, u);
+        (off <= 1.5 * sk.half_fov && r <= 1.3 * self.acquisition(sk, m, u)).then_some(u)
+    }
+
+    /// Search the field of view for the strongest unit of another side in the aimed domain; each
+    /// candidate is seen with a probability rising from 0 at 90 % to 1 at 120 % of the range
+    /// ratio (acquisition range over range).
+    fn search<'u>(&'u self, sk: &Seeker, m: &Munition, t: Tick, aim_dist: f64) -> Option<&'u Unit> {
+        if sk.kind == SeekerKind::SemiActive && !self.units.get(&m.shooter).is_some_and(|s| s.alive) { return None; }
+        let bit = [AIR, SURFACE, LAND, SUBSURFACE][m.domain as usize];
+        let reach = 3.0 * sk.range;
+        let dlat = reach / math::R_EARTH;
+        let mut best: Option<(f64, &Unit)> = None;
+        for u in self.units.values() {
+            if !u.alive || u.side == m.side || sense::domain_of(u) & bit == 0 || (u.lat - m.lat).abs() > dlat { continue; }
+            let (off, r) = Self::geometry(m, u);
+            if off > sk.half_fov || r > reach { continue; }
+            let ratio = self.acquisition(sk, m, u) / r;
+            let p = ((ratio - 0.9) / 0.3).clamp(0.0, 1.0);
+            if p <= 0.0 || crate::rng::uniform(self.seed, crate::rng::Stream::Seeker, m.id as u64, t.0, u.id.0 as u64) >= p { continue; }
+            if best.is_none_or(|(b, bu)| ratio > b || (ratio == b && u.id < bu.id)) { best = Some((ratio, u)); }
+        }
+        let _ = aim_dist;
+        best.map(|(_, u)| u)
+    }
 }
