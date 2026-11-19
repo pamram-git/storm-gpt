@@ -374,7 +374,10 @@ fn optical(m: &SensorModel, sg: &Signature, s: &Unit, tg: &Unit, r: f64, lux: f6
 /// Ocean data and the memo of transmission-loss tables (not saved: the tables are pure
 /// functions of the ocean data, re-attached like the land data).
 #[derive(Resource, Clone)]
-pub struct Acoustics { pub ocean: std::sync::Arc<dyn crate::acoustic::OceanEnv>, pub memo: std::sync::Arc<std::sync::Mutex<BTreeMap<TlKey, std::sync::Arc<Vec<f32>>>>> }
+pub struct Acoustics { pub ocean: std::sync::Arc<dyn crate::acoustic::OceanEnv>, pub memo: std::sync::Arc<std::sync::RwLock<TlTables>> }
+
+/// Transmission-loss tables by key (shared, read far more often than written).
+pub type TlTables = BTreeMap<TlKey, std::sync::Arc<Vec<f32>>>;
 
 /// Key of a transmission-loss table: cell of 0.25° (about 25 km) of the path's midpoint, month,
 /// source and receiver depths in 10 m steps, band, sea state.
@@ -383,13 +386,13 @@ pub type TlKey = (i32, i32, u32, u16, u16, u8, u8);
 impl Acoustics {
     pub fn new(ocean: std::sync::Arc<dyn crate::acoustic::OceanEnv>) -> Acoustics { Acoustics { ocean, memo: Default::default() } }
     /// Number of tables computed so far.
-    pub fn tables(&self) -> usize { self.memo.lock().map(|m| m.len()).unwrap_or(0) }
+    pub fn tables(&self) -> usize { self.memo.read().map(|m| m.len()).unwrap_or(0) }
     /// Transmission loss (dB) at range `r` between depths `zs` and `zr` (m) in band `band`.
     #[allow(clippy::too_many_arguments)]
     pub fn tl(&self, lat: f64, lon: f64, month: u32, zs: f64, zr: f64, band: usize, ss: f64, r: f64) -> f64 {
         const C: f64 = 0.25 * math::DEG;
         let key = ((lat / C).floor() as i32, (lon / C).floor() as i32, month, (zs.max(0.0) / 10.0).round() as u16, (zr.max(0.0) / 10.0).round() as u16, band as u8, ss.round().clamp(0.0, 9.0) as u8);
-        let hit = self.memo.lock().ok().and_then(|m| m.get(&key).cloned());
+        let hit = self.memo.read().ok().and_then(|m| m.get(&key).cloned());
         let table = match hit {
             Some(t) => t,
             None => {
@@ -397,7 +400,7 @@ impl Acoustics {
                 let prof = self.ocean.profile(clat, clon, month);
                 let t = std::sync::Arc::new(crate::acoustic::transmission_loss(&prof, f64::from(key.3) * 10.0, f64::from(key.4) * 10.0,
                     crate::acoustic::BAND_HZ[band], f64::from(key.6)));
-                if let Ok(mut m) = self.memo.lock() { m.insert(key, t.clone()); }
+                if let Ok(mut m) = self.memo.write() { m.insert(key, t.clone()); }
                 t
             }
         };
@@ -470,24 +473,36 @@ fn masked(land: &dyn crate::ground::Land, memo: &LosMemo, s: &Unit, ds: u8, t: &
     const Q: f64 = math::DEG / 240.0;
     let q = |x: f64| (x / Q).round() as i32;
     let key = (q(s.lat), q(s.lon), (h1 / 10.0).round() as i32, q(t.lat), q(t.lon), (h2 / 10.0).round() as i32, ds, dt);
-    if let Some(v) = memo.0.lock().ok().and_then(|m| m.get(&key).copied()) { return v; }
+    let shard = &memo.0[shard_of(&key)];
+    if let Some(v) = shard.lock().ok().and_then(|m| m.get(&key).copied()) { return v; }
     let (slat, slon, tlat, tlon) = (f64::from(key.0) * Q, f64::from(key.1) * Q, f64::from(key.3) * Q, f64::from(key.4) * Q);
     let (h1, h2) = (f64::from(key.2) * 10.0, f64::from(key.5) * 10.0);
     // Everything from the key alone: the memo is shared between threads, so the answer must
     // not depend on which pair computed it first (the true range would).
     let r = R_EARTH * math::sqrt(math::sq(tlat - slat) + math::sq(math::wrap_pi(tlon - slon) * math::cos(0.5 * (slat + tlat))));
     let v = masked_path(land, slat, slon, h1, tlat, tlon, h2, ds != LAND && dt != LAND, r);
-    if let Ok(mut m) = memo.0.lock() {
+    if let Ok(mut m) = shard.lock() {
         // Bounded: emptied when full (a memo, the answers do not change).
-        if m.len() > 500_000 { m.clear(); }
+        if m.len() > 500_000 / LOS_SHARDS { m.clear(); }
         m.insert(key, v);
     }
     v
 }
 
 /// Memo of the masking answers (not saved: pure function of positions and land data).
-#[derive(Resource, Clone, Default)]
-pub struct LosMemo(pub std::sync::Arc<std::sync::Mutex<BTreeMap<LosKey, bool>>>);
+#[derive(Resource, Clone)]
+pub struct LosMemo(pub std::sync::Arc<[std::sync::Mutex<BTreeMap<LosKey, bool>>; LOS_SHARDS]>);
+
+impl Default for LosMemo {
+    fn default() -> LosMemo { LosMemo(std::sync::Arc::new(std::array::from_fn(|_| Default::default()))) }
+}
+
+/// The memo is split in shards so that many threads rarely wait on the same lock.
+const LOS_SHARDS: usize = 64;
+fn shard_of(k: &LosKey) -> usize {
+    let h = (k.0 as u32).wrapping_mul(0x9E37_79B1) ^ (k.1 as u32).wrapping_mul(0x85EB_CA77) ^ (k.3 as u32).wrapping_mul(0xC2B2_AE3D) ^ (k.4 as u32).wrapping_mul(0x27D4_EB2F);
+    (h >> 26) as usize % LOS_SHARDS
+}
 
 /// Quantised ends of a path: lat, lon, height of each end, and their domains.
 pub type LosKey = (i32, i32, i32, i32, i32, i32, u8, u8);

@@ -22,8 +22,10 @@
 //!    geometry allows it: several sensors, or an observer that manoeuvres. Without a solution,
 //!    the contact sits on its last bearing at a guessed range with a matching error.
 //!
-//! The sides run in parallel, each on its own picture; within a side everything runs in a fixed
-//! order (groups by object id, contact numbers), so the result does not depend on threads.
+//! The sides run in parallel, each on its own picture. Within a side, the prediction, the
+//! search for each group's contact (against the picture as predicted for the second) and the
+//! updates of distinct contacts run in parallel; new contacts are numbered in group order and
+//! each contact applies its groups in their order, so the result does not depend on threads.
 
 use super::sense::{Bearing, Class, Meas, Picture, Pictures, Seen, SensorKind, Track, TRACK_DROP_S};
 use rayon::prelude::*;
@@ -129,7 +131,7 @@ fn predict(pic: &mut Picture, t: Tick, alive: &(impl Fn(UnitId) -> bool + Sync))
             let age = t.0.saturating_sub(tr.last.0);
             age < drop && (tr.hits >= 3 || age < tentative) && alive(tr.src)
         });
-        for tr in pic.tracks.values_mut() {
+        pic.tracks.par_iter_mut().for_each(|(_, tr)| {
             tr.lat += tr.vn / R_EARTH;
             tr.lon += tr.ve / (R_EARTH * math::cos(tr.lat)).max(1.0);
             if tr.solved {
@@ -145,7 +147,7 @@ fn predict(pic: &mut Picture, t: Tick, alive: &(impl Fn(UnitId) -> bool + Sync))
             tr.by = 0;
             let oldest = t.0.saturating_sub((BEARINGS_SPAN_S / TICK_S) as u64);
             tr.bearings.retain(|b| b.t.0 >= oldest);
-        }
+        });
     }
 }
 
@@ -164,22 +166,38 @@ fn associate_all(pic: &mut Picture, groups: &[Group], t: Tick) {
         if tr.hits >= 3 && tr.last.0 + 3000 >= t.0 && fed.get(&tr.src).is_none_or(|&(h, _)| tr.hits > h) { fed.insert(tr.src, (tr.hits, *c)); }
     }
     let fed: BTreeMap<UnitId, u32> = fed.into_iter().map(|(k, (_, c))| (k, c)).collect();
-    for g in groups {
-        let contact = associate(pic, &grid, &wide, g, fed.get(&g.src).copied());
-        let c = match contact {
+    // Association against the picture as predicted for this second, in parallel (read-only).
+    let found: Vec<Option<u32>> = groups.par_iter().map(|g| associate(pic, &grid, &wide, g, fed.get(&g.src).copied())).collect();
+    // New contacts, in group order: a group left without a contact may join one opened earlier
+    // in the same second (two sensors' fixes of one new object fall in separate groups only if
+    // they come from two objects, but a formation does that).
+    let mut fresh: Vec<u32> = Vec::new();
+    let mut assign: Vec<u32> = Vec::with_capacity(groups.len());
+    for (g, f) in groups.iter().zip(found) {
+        let c = match f {
             Some(c) => c,
             None => {
-                pic.next_contact += 1;
-                let c = pic.next_contact;
-                pic.tracks.insert(c, new_track(c, g, t));
-                let tr = &pic.tracks[&c];
-                if tr.error > GRID_ERROR_MAX || !tr.solved { wide.push(c); } else { grid.entry(cell(tr.lat, tr.lon)).or_default().push(c); }
-                c
+                let near = fresh.iter().filter_map(|&c| score(&pic.tracks[&c], g).filter(|x| *x < 1.0).map(|x| (x, c))).min_by(|a, b| a.0.total_cmp(&b.0));
+                match near {
+                    Some((_, c)) => c,
+                    None => {
+                        pic.next_contact += 1;
+                        let c = pic.next_contact;
+                        pic.tracks.insert(c, new_track(c, g, t));
+                        fresh.push(c);
+                        c
+                    }
+                }
             }
         };
-        let tr = pic.tracks.get_mut(&c).expect("present");
-        apply(tr, g, t);
+        assign.push(c);
     }
+    // Updates: each contact takes its groups in their order; the contacts are independent, so
+    // they run in parallel.
+    let mut by_contact: BTreeMap<u32, Vec<usize>> = BTreeMap::new();
+    for (k, c) in assign.iter().enumerate() { by_contact.entry(*c).or_default().push(k); }
+    let mut work: Vec<(&mut Track, &Vec<usize>)> = pic.tracks.iter_mut().filter_map(|(c, tr)| by_contact.get(c).map(|v| (tr, v))).collect();
+    work.par_iter_mut().for_each(|(tr, ks)| { for &k in ks.iter() { apply(tr, &groups[k], t); } });
 }
 
 /// Inverse-variance average of the fixes of a group.

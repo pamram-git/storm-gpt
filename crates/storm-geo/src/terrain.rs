@@ -246,7 +246,15 @@ impl Terrain {
                 cell?
             }
         };
+        // Decompressed outside the lock, so that other threads keep reading meanwhile; two
+        // threads may decode the same tile, the second insert keeps the first.
+        drop(c);
         let data: Arc<[i16]> = read_tile(&cell, t as usize).unwrap_or_else(|e| panic!("{e}")).into();
+        let mut c = self.cache.write().unwrap_or_else(|p| p.into_inner());
+        if let Some((stamp, data)) = c.tiles.get(&key) {
+            stamp.store(now, Ordering::Relaxed);
+            return Some(data.clone());
+        }
         if c.tiles.len() >= c.capacity {
             // Evict the least recently stamped eighth in one pass (a scan only happens on a miss).
             let mut by_age: Vec<(u64, TileKey)> = c.tiles.iter().map(|(k, (s, _))| (s.load(Ordering::Relaxed), *k)).collect();
