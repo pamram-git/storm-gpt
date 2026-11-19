@@ -1409,20 +1409,22 @@ use super::combat::{Vehicle, VClass, VDamage};
 
 fn test_vehicle(smoke: u32) -> Vehicle {
     Vehicle { ke: [0.5; 7], ce: [0.6; 7], era: None, era_left: [0; 7], era_in_armour: [false; 7], aps_hard: false, aps_shots: 0, smoke,
-        rangefinder: 3, fire_control: 0.5, stabilised: true, thermal: true, width: 3.6, hull_h: 1.6, turret_h: 0.7,
+        rangefinder: 3, fire_control: 0.5, stabilised: true, thermal: true, length: 6.9, width: 3.6, hull_h: 1.6, turret_h: 0.7,
         class: VClass::Tank { carousel: false }, crew: 3, guns: vec![], damage: VDamage::default(), shots: 0 }
 }
 
 /// Two tanks on open flat ground, the target `km` north of the observer, seen by eye with a
 /// naked-eye detection range of 2.4 km (WinSPMBT size 4), no wind.
-fn ground_pair(km: f64, target_moves: bool) -> Engine {
+fn ground_pair(km: f64, target_moves: bool) -> Engine { ground_pair_seeded(km, target_moves, 21) }
+
+fn ground_pair_seeded(km: f64, target_moves: bool, seed: u64) -> Engine {
     use crate::weather::{Conditions, Timeline, Weather};
     struct Flat;
     impl crate::ground::Land for Flat {
         fn elevation(&self, _lat: f64, _lon: f64) -> f64 { 0.0 }
         fn cover(&self, _lat: f64, _lon: f64) -> crate::ground::Cover { crate::ground::Cover::Grass }
     }
-    let mut e = Engine::new(21);
+    let mut e = Engine::new(seed);
     e.set_land(std::sync::Arc::new(Flat));
     e.set_start(crate::astro::unix_time(2027, 6, 21, 11, 0, 0.0));
     e.set_weather(Weather { default: Timeline(vec![(Tick(0), Conditions { wind_speed: 0.0, visibility: 20_000.0, ..Conditions::default() })]), zones: vec![] });
@@ -1474,4 +1476,152 @@ fn smoke_hides_for_two_minutes_and_survives_save_resume() {
     assert!(e.picture(0).track_of(UnitId(2)).is_some() && e.battlefield().smokes.is_empty());
     r.run_until(Tick(100 * 150));
     assert_eq!(r.fingerprint(), e.fingerprint());
+}
+
+// ---- Direct fire, penetration, effects (lot P6.5–P6.7) ----
+
+use super::combat::{self as cb, DKind, DirectModel, Effect, Gun, HitResult, Round};
+
+fn test_gun_model() -> DirectModel {
+    DirectModel { name: "120mm".into(), kind: DKind::Gun, range: 4000.0, pen_ke: 0.70, ke_range: 2000.0, pen_ce: 0.60, pen_he: 0.05,
+        tandem: false, top_attack: false, anti_era: false, speed: 1500.0, cycle: 7.0 }
+}
+
+fn test_atgm_model() -> DirectModel {
+    DirectModel { name: "ATGM".into(), kind: DKind::Atgm { command: true }, range: 5000.0, pen_ke: 0.0, ke_range: 0.0, pen_ce: 0.90, pen_he: 0.0,
+        tandem: true, top_attack: false, anti_era: false, speed: 200.0, cycle: 15.0 }
+}
+
+#[test]
+fn hit_probability_is_calibrated_on_a_modern_tank() {
+    let mut v = test_vehicle(0);
+    v.fire_control = 0.6;
+    let m = test_gun_model();
+    let p = |r: f64| cb::p_hit(&v, &m, Round::Sabot, r, &test_vehicle(0), 0.0, false, 0.0, false);
+    for (r, want) in [(1000.0, 0.9), (2000.0, 0.7), (3000.0, 0.5)] { assert!((p(r) - want).abs() < 0.05, "{r} m: {}", p(r)); }
+    // A side view is wider; hull down only the turret shows; on the move without a stabiliser
+    // almost nothing; an optical range finder with a slow shaped-charge round loses much at 3 km.
+    assert!(cb::p_hit(&v, &m, Round::Sabot, 3000.0, &test_vehicle(0), 0.5 * crate::math::PI, false, 0.0, false) > p(3000.0) + 0.1);
+    assert!(cb::p_hit(&v, &m, Round::Sabot, 2000.0, &test_vehicle(0), 0.0, true, 0.0, false) < 0.5 * p(2000.0));
+    let mut old = v.clone();
+    old.stabilised = false;
+    assert!(cb::p_hit(&old, &m, Round::Sabot, 2000.0, &test_vehicle(0), 0.0, false, 0.0, true) < 0.1);
+    old.rangefinder = 2;
+    old.fire_control = 0.2;
+    assert!(cb::p_hit(&old, &m, Round::Heat, 3000.0, &test_vehicle(0), 0.0, false, 0.0, false) < 0.15);
+    // A crossing target at 10 m/s costs a good fire control little, a poor one more.
+    let crossing = cb::p_hit(&v, &m, Round::Sabot, 2000.0, &test_vehicle(0), 0.0, false, 10.0, false);
+    old.rangefinder = 3;
+    assert!(crossing > 0.5 && cb::p_hit(&old, &m, Round::Sabot, 2000.0, &test_vehicle(0), 0.0, false, 10.0, false) < crossing - 0.1, "{crossing}");
+}
+
+#[test]
+fn faces_obliquity_and_kinetic_fall_with_range() {
+    let d = crate::math::DEG;
+    assert_eq!(cb::face_of(0.0, false, false).0, cb::HULL_FRONT);
+    let (f, ob) = cb::face_of(30.0 * d, true, false);
+    assert!(f == cb::TURRET_FRONT && (ob - 30.0 * d).abs() < 1e-12);
+    let (f, ob) = cb::face_of(-100.0 * d, false, false);
+    assert!(f == cb::HULL_SIDE && (ob - 10.0 * d).abs() < 1e-9);
+    assert_eq!(cb::face_of(170.0 * d, false, false).0, cb::HULL_REAR);
+    assert_eq!(cb::face_of(0.0, false, true).0, cb::TOP);
+    let m = test_gun_model();
+    assert!((cb::penetration(&m, Round::Sabot, 2000.0) - 0.70).abs() < 1e-12);
+    assert!((cb::penetration(&m, Round::Sabot, 4000.0) / 0.70 - crate::math::exp(-0.08)).abs() < 1e-9);
+    assert_eq!(cb::penetration(&m, Round::Heat, 4000.0), 0.60);
+}
+
+#[test]
+fn hard_protection_stops_most_missiles_and_era_eats_a_single_charge() {
+    let shot = |id: u32| cb::Shot { id, shooter: UnitId(1), target: UnitId(2), model: 0, round: Round::Missile, fired: Tick(0), impact: Tick(1), p_hit: 1.0, range: 2000.0, hull_down: false };
+    let target = UnitSpec { id: UnitId(2), side: 1, platform: 0, lat: 0.95, lon: 0.35, alt: 0.0, hdg: 0.0, max_speed: 15.0, motion: Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None };
+    let mk = |spec: &UnitSpec| { let mut e = Engine::new(1); e.spawn(*spec).unwrap(); e.unit(spec.id).unwrap() };
+    let base = mk(&target);
+    let mut m = test_atgm_model();
+    let n = 400;
+    let mut stopped = 0;
+    for i in 0..n {
+        let mut tv = test_vehicle(0);
+        tv.aps_hard = true;
+        tv.aps_shots = 1;
+        let mut u = base;
+        if cb::resolve(7, &shot(i), &m, None, &mut u, &mut tv, true) == HitResult::Intercepted { stopped += 1; }
+    }
+    assert!((stopped as f64 / n as f64 - 0.8).abs() < 0.06, "{stopped}");
+    // Heavy reactive armour on bare armour (500 mm against shaped charges, full cover): a single
+    // charge of 900 mm meets 1 100 mm; a tandem one meets the bare 500 mm.
+    m.tandem = false;
+    let mut tv = test_vehicle(0);
+    tv.ce = [0.5; 7];
+    tv.era = Some(cb::Era::Heavy);
+    tv.era_left = [20; 7];
+    let mut u = base;
+    let r = cb::resolve(7, &shot(1), &m, None, &mut u, &mut tv, true);
+    assert!(matches!(r, HitResult::Hit { era: true, armour, .. } if (armour - 1.1).abs() < 1e-9), "{r:?}");
+    assert_eq!(tv.era_left[cb::HULL_FRONT] + tv.era_left[cb::TURRET_FRONT], 39);
+    m.tandem = true;
+    let mut tv2 = test_vehicle(0);
+    tv2.ce = [0.5; 7];
+    tv2.era = Some(cb::Era::Heavy);
+    tv2.era_left = [20; 7];
+    let r = cb::resolve(7, &shot(1), &m, None, &mut { base }, &mut tv2, true);
+    assert!(matches!(r, HitResult::Hit { armour, .. } if (armour - 0.5).abs() < 1e-9), "{r:?}");
+}
+
+/// Shooter (id 1, side 0) and target (id 2, side 1) on flat ground, `km` apart, the target
+/// showing the given face angle; shooter armed with a gun and a missile.
+fn duel(km: f64, target_hdg: f64, carousel: bool, seed: u64) -> Engine {
+    let mut e = ground_pair_seeded(km, false, seed);
+    let gun = e.add_direct_model(test_gun_model());
+    let atgm = e.add_direct_model(test_atgm_model());
+    let mut sv = test_vehicle(2);
+    sv.fire_control = 0.6;
+    sv.guns = vec![Gun { model: gun, he: 5, ap: 0, heat: 5, sabot: 20, next: Tick(0) }, Gun { model: atgm, he: 0, ap: 4, heat: 0, sabot: 0, next: Tick(0) }];
+    e.set_vehicle(UnitId(1), sv).unwrap();
+    let mut tv = test_vehicle(3);
+    tv.ke = [0.75, 0.08, 0.06, 0.75, 0.2, 0.1, 0.05];
+    tv.class = cb::VClass::Tank { carousel };
+    e.set_vehicle(UnitId(2), tv).unwrap();
+    e.submit(Command::SetHeading { unit: UnitId(2), hdg: target_hdg });
+    e.run_until(Tick(10));
+    e
+}
+
+fn results(e: &Engine) -> Vec<HitResult> {
+    e.engagements().iter().filter_map(|x| if let Event::DirectResult { result, .. } = x { Some(*result) } else { None }).collect()
+}
+
+#[test]
+fn a_side_hit_blows_up_a_carousel_tank_and_a_frontal_one_bounces() {
+    // Side shots at 1 km: hull side pierced; the carousel goes up more often than not.
+    let mut exploded = 0;
+    for seed in 0..12u64 {
+        let mut e = duel(1.0, 0.5 * crate::math::PI, true, seed);
+        for k in 0..4 { e.submit(Command::FireAt { unit: UnitId(1), target: UnitId(2), gun: 0, round: Some(Round::Sabot) }); e.run_until(Tick(e.tick().0 + 800 * (k + 1))); }
+        if results(&e).iter().any(|r| matches!(r, HitResult::Hit { effect: Effect::Exploded, .. })) { exploded += 1; }
+        assert_eq!(e.unit(UnitId(2)).unwrap().alive, !results(&e).iter().any(|r| matches!(r, HitResult::Hit { effect: Effect::Killed | Effect::Exploded, .. })));
+    }
+    assert!(exploded >= 3, "{exploded}");
+    // Head on at 3 km: 750 mm of front against a rod down to 672 mm: hits do not go through.
+    let mut e = duel(3.0, crate::math::PI, true, 5);
+    for k in 0..6 { e.submit(Command::FireAt { unit: UnitId(1), target: UnitId(2), gun: 0, round: Some(Round::Sabot) }); e.run_until(Tick(e.tick().0 + 800 * (k + 1))); }
+    let r = results(&e);
+    assert!(r.iter().any(|x| matches!(x, HitResult::Hit { .. })), "{r:?}");
+    assert!(r.iter().all(|x| !matches!(x, HitResult::Hit { face, pen, armour, .. } if (*face as usize).is_multiple_of(3) && pen > armour)), "{r:?}");
+    assert_eq!(e.vehicle(UnitId(1)).unwrap().guns[0].sabot, 14);
+}
+
+#[test]
+fn a_command_missile_is_lost_when_the_target_hides_in_smoke() {
+    let mut e = duel(3.0, crate::math::PI, false, 5);
+    e.submit(Command::FireAt { unit: UnitId(1), target: UnitId(2), gun: 1, round: None });
+    e.run_until(Tick(e.tick().0 + 300));
+    e.submit(Command::PopSmoke { unit: UnitId(2) });
+    e.run_until(Tick(e.tick().0 + 2000));
+    assert_eq!(results(&e), vec![HitResult::Lost]);
+    // Through the smoke, no new shot.
+    let before = e.stats().orders_rejected;
+    e.submit(Command::FireAt { unit: UnitId(1), target: UnitId(2), gun: 0, round: None });
+    e.run_until(Tick(e.tick().0 + 10));
+    assert_eq!(e.stats().orders_rejected, before + 1);
 }

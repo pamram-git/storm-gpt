@@ -83,6 +83,8 @@ pub struct DirectModel {
     pub pen_ke: f64,
     pub ke_range: f64,
     pub pen_ce: f64,
+    /// Effect of a high-explosive round (or machine-gun ball) as equivalent penetration (m RHA).
+    pub pen_he: f64,
     pub tandem: bool,
     pub top_attack: bool,
     pub anti_era: bool,
@@ -149,7 +151,8 @@ pub struct Vehicle {
     pub stabilised: bool,
     /// Thermal sight.
     pub thermal: bool,
-    /// Silhouette (m): width, hull height, turret height above the hull (0: no turret).
+    /// Silhouette (m): length, width, hull height, turret height above the hull (0: no turret).
+    pub length: f64,
     pub width: f64,
     pub hull_h: f64,
     pub turret_h: f64,
@@ -180,7 +183,7 @@ impl Smoke {
 
 /// Smoke clouds and the last time each unit fired (detection, P6.4).
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-pub struct Battlefield { pub smokes: Vec<Smoke>, pub fired: BTreeMap<UnitId, Tick> }
+pub struct Battlefield { pub smokes: Vec<Smoke>, pub fired: BTreeMap<UnitId, Tick>, pub shots: Vec<Shot>, pub next_shot: u32 }
 
 /// Life of a smoke screen (s) and its radius (m); it is laid this far ahead of the vehicle (m).
 pub const SMOKE_LIFE: f64 = 120.0;
@@ -227,4 +230,298 @@ pub(crate) fn clear_smoke(clock: Res<Clock>, mut bf: ResMut<Battlefield>) {
     if bf.smokes.iter().any(|s| t >= s.until) { bf.smokes.retain(|s| t < s.until); }
     let keep = (FIRE_SHOWS / crate::time::TICK_S) as u64;
     if bf.fired.values().any(|f| t.0.saturating_sub(f.0) > keep) { bf.fired.retain(|_, f| t.0.saturating_sub(f.0) <= keep); }
+}
+
+// ---- Direct fire (lot P6.5) ----
+
+/// Type of round fired.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum Round { He, Ap, Heat, Sabot, Missile }
+
+impl Round {
+    /// Mean speed over the flight (m/s) for a gun or cannon round.
+    pub fn speed(self, kind: DKind) -> f64 {
+        match (kind, self) {
+            (DKind::Gun, Round::Sabot) => 1650.0,
+            (DKind::Gun, Round::Heat) => 950.0,
+            (DKind::Gun, _) => 850.0,
+            (DKind::Autocannon, Round::He) => 1000.0,
+            (DKind::Autocannon, _) => 1100.0,
+            (DKind::MachineGun, _) => 800.0,
+            (DKind::Atgm { .. }, _) => 200.0,
+        }
+    }
+}
+
+/// A round or missile in flight.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Shot {
+    pub id: u32,
+    pub shooter: UnitId,
+    pub target: UnitId,
+    pub model: u32,
+    pub round: Round,
+    pub fired: Tick,
+    pub impact: Tick,
+    /// Probability of a hit, computed when fired (dispersion, range, lead, silhouette).
+    pub p_hit: f64,
+    /// Range at firing (m), for the kinetic penetration.
+    pub range: f64,
+    /// The target showed only its turret above the ground (hull down).
+    pub hull_down: bool,
+}
+
+/// Why a fire order is not carried out.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Refusal { NoUnit, NoWeapon, NoRound, Reloading, OutOfRange, NoSight, WeaponsOut }
+
+/// What a shot did (logged).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub enum HitResult {
+    Miss,
+    /// A command-guided missile lost its guidance (target hidden, gunner killed).
+    Lost,
+    /// Destroyed by active protection.
+    Intercepted,
+    /// A hit on face `face` (see the constants): penetration and armour met (m RHA), a reactive
+    /// brick fired, and what it did.
+    Hit { face: u8, pen: f64, armour: f64, era: bool, effect: Effect },
+}
+
+/// Effect behind the armour (lot P6.7).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Effect { None, Damaged, Killed, Exploded }
+
+/// Fixed part of the aiming error at the target (m: aim point, gun jump, ammunition lot) and the
+/// gun's own dispersion (rad); the aiming error of the fire control grows from 0 (perfect) to
+/// 0.9 mrad (none). Calibrated so that a modern tank (laser, fire control 0.6, stabilised)
+/// hits a still tank seen from the front 9 times in 10 at 1 km, 7 at 2 km, 5 at 3 km.
+pub const AIM_FIXED: f64 = 0.57;
+pub const DISPERSION: f64 = 0.2e-3;
+pub const AIM_FC: f64 = 0.9e-3;
+/// Guidance success of an anti-tank missile, and of one guided by a gunner on the move.
+pub const ATGM_P: f64 = 0.9;
+pub const ATGM_P_MOVING: f64 = 0.5;
+
+/// Silhouette presented to a shooter (m): width across the line of sight and height.
+pub fn presented(v: &Vehicle, rel: f64, hull_down: bool) -> (f64, f64) {
+    let w = (math::cos(rel) * v.width).abs() + (math::sin(rel) * v.length).abs();
+    (w, if hull_down && v.turret_h > 0.0 { v.turret_h } else { v.hull_h + v.turret_h })
+}
+
+/// Hit probability of one shot (decision 3b of lot P6). `rel`: angle between the target's
+/// heading and the direction to the shooter; `cross`: target speed across the line of sight
+/// (m/s); `moving`: the shooter is moving.
+#[allow(clippy::too_many_arguments)]
+pub fn p_hit(shooter: &Vehicle, m: &DirectModel, round: Round, r: f64, target: &Vehicle, rel: f64, hull_down: bool, cross: f64, moving: bool) -> f64 {
+    let (w, h) = presented(target, rel, hull_down);
+    if let DKind::Atgm { command } = m.kind {
+        return if moving && command { if shooter.stabilised { ATGM_P_MOVING } else { 0.0 } } else { ATGM_P };
+    }
+    let fc = if shooter.damage.optics_out { 0.0 } else { shooter.fire_control };
+    let mut ang = math::sqrt(DISPERSION * DISPERSION + math::sq(AIM_FC * (1.0 - fc)));
+    if moving { ang += if shooter.stabilised { 0.3e-3 } else { 2.0e-3 }; }
+    let v = round.speed(m.kind);
+    let tof = r / v;
+    let lead = (0.2 - 0.15 * fc) * cross.abs() * tof;
+    let range_err = match shooter.rangefinder { 3 => 5.0, 2 => 0.1 * r, 1 => 0.2 * r, _ => 0.25 * r };
+    let fall = 9.81 * tof / v;
+    let base = math::sq(ang * r) + AIM_FIXED * AIM_FIXED;
+    let sx = math::sqrt(base + lead * lead);
+    let sy = math::sqrt(base + math::sq(range_err * fall));
+    let p = math::erf(w / (2.0 * math::SQRT_2 * sx)) * math::erf(h / (2.0 * math::SQRT_2 * sy));
+    // A burst of an automatic weapon: several rounds, each with this chance.
+    match m.kind { DKind::Autocannon => 1.0 - math::pow(1.0 - p, 3.0), DKind::MachineGun => 1.0 - math::pow(1.0 - p, 5.0), _ => p }
+}
+
+/// Bearing (rad) from `a` to `b`.
+pub fn bearing(a: &Unit, b: &Unit) -> f64 {
+    math::atan2(math::wrap_pi(b.lon - a.lon) * math::cos(0.5 * (a.lat + b.lat)), b.lat - a.lat)
+}
+
+/// Range (m) between two units.
+pub fn range(a: &Unit, b: &Unit) -> f64 { super::motion::distance_bearing(a.lat, a.lon, b.lat, b.lon).0 }
+
+/// The round a weapon fires at a vehicle: a missile from a launcher; a gun fires its long rod at
+/// a tank, its shaped charge at other armour when it has one, its explosive round at soft and
+/// light vehicles; a cannon its armour-piercing round at armour, explosive otherwise.
+pub fn choose_round(g: &Gun, m: &DirectModel, target: &Vehicle) -> Option<Round> {
+    if g.rounds() == 0 { return None; }
+    if matches!(m.kind, DKind::Atgm { .. }) { return Some(Round::Missile); }
+    let armour = target.ke[HULL_FRONT].max(target.ke[TURRET_FRONT]);
+    let order: &[Round] = match target.class {
+        VClass::Tank { .. } => &[Round::Sabot, Round::Heat, Round::Ap, Round::He],
+        _ if armour >= 0.03 => &[Round::Ap, Round::Sabot, Round::Heat, Round::He],
+        _ => &[Round::He, Round::Heat, Round::Ap, Round::Sabot],
+    };
+    order.iter().copied().find(|r| match r { Round::He => g.he > 0, Round::Ap => g.ap > 0, Round::Heat => g.heat > 0, Round::Sabot => g.sabot > 0, Round::Missile => false })
+}
+
+/// Take one round of a type from a gun (a missile: from any count).
+fn take(g: &mut Gun, round: Round) -> bool {
+    let c = match round {
+        Round::He => &mut g.he, Round::Ap => &mut g.ap, Round::Heat => &mut g.heat, Round::Sabot => &mut g.sabot,
+        Round::Missile => if g.ap > 0 { &mut g.ap } else if g.heat > 0 { &mut g.heat } else if g.he > 0 { &mut g.he } else { &mut g.sabot },
+    };
+    if *c == 0 { return false; }
+    *c -= 1;
+    true
+}
+
+/// Whether the shooter sees the target (no smoke, not masked by the ground at full height), and
+/// whether only the turret shows (hull down).
+pub fn sight(bf: &Battlefield, land: &dyn crate::ground::Land, memo: &super::sense::LosMemo, t: Tick, s: &Unit, tg: &Unit, tv: &Vehicle) -> Option<bool> {
+    use super::sense::{ground_masked, GROUND_EYE};
+    if bf.smoke_blocks(t, (s.lat, s.lon), (tg.lat, tg.lon)) { return None; }
+    if ground_masked(land, memo, s, tg, GROUND_EYE, tv.hull_h + tv.turret_h) { return None; }
+    Some(tv.turret_h > 0.0 && ground_masked(land, memo, s, tg, GROUND_EYE, 0.8 * tv.hull_h))
+}
+
+/// Fire weapon `gun` of a vehicle at a target: checks, round taken, shot in flight.
+#[allow(clippy::too_many_arguments)]
+pub fn fire(bf: &mut Battlefield, vehicles: &mut Vehicles, models: &DirectModels, land: &dyn crate::ground::Land, memo: &super::sense::LosMemo,
+            t: Tick, s: &Unit, tg: &Unit, gun: usize, round: Option<Round>) -> Result<Shot, Refusal> {
+    if !s.alive || !tg.alive { return Err(Refusal::NoUnit); }
+    let tv = vehicles.0.get(&tg.id).cloned().ok_or(Refusal::NoUnit)?;
+    let sv = vehicles.0.get(&s.id).ok_or(Refusal::NoUnit)?;
+    if sv.damage.weapons_out { return Err(Refusal::WeaponsOut); }
+    let g = *sv.guns.get(gun).ok_or(Refusal::NoWeapon)?;
+    let m = models.0.get(g.model as usize).ok_or(Refusal::NoWeapon)?;
+    if g.next > t { return Err(Refusal::Reloading); }
+    let round = match round { Some(r) => r, None => choose_round(&g, m, &tv).ok_or(Refusal::NoRound)? };
+    let r = range(s, tg);
+    if r > m.range { return Err(Refusal::OutOfRange); }
+    let hull_down = sight(bf, land, memo, t, s, tg, &tv).ok_or(Refusal::NoSight)?;
+    let rel = math::wrap_pi(bearing(tg, s) - tg.hdg);
+    let cross = tg.spd * math::sin(math::wrap_pi(tg.hdg - bearing(s, tg)));
+    let p = p_hit(sv, m, round, r, &tv, rel, hull_down, cross, s.spd > 1.0);
+    let sv = vehicles.0.get_mut(&s.id).ok_or(Refusal::NoUnit)?;
+    if !take(&mut sv.guns[gun], round) { return Err(Refusal::NoRound); }
+    sv.guns[gun].next = Tick(t.0 + (m.cycle / crate::time::TICK_S) as u64);
+    sv.shots += 1;
+    let tof = r / round.speed(m.kind);
+    let shot = Shot { id: bf.next_shot, shooter: s.id, target: tg.id, model: g.model, round, fired: t, impact: Tick(t.0 + ((tof / crate::time::TICK_S).ceil() as u64).max(1)),
+                      p_hit: p, range: r, hull_down };
+    bf.next_shot += 1;
+    bf.fired.insert(s.id, t);
+    bf.shots.push(shot);
+    Ok(shot)
+}
+
+// ---- Penetration (lot P6.6) and effects (lot P6.7) ----
+
+/// Penetration of a round at range `r` (m RHA).
+pub fn penetration(m: &DirectModel, round: Round, r: f64) -> f64 {
+    match round {
+        Round::Sabot => m.pen_ke_at(r),
+        Round::Ap => if m.kind == DKind::Gun { 0.6 * m.pen_ke_at(r) } else { m.pen_ke_at(r) },
+        Round::Heat | Round::Missile => m.pen_ce,
+        Round::He => m.pen_he,
+    }
+}
+
+/// Face hit and obliquity in that face (rad): `rel` is the angle between the target's heading
+/// and the direction to the shooter; `turret`: the round strikes the turret.
+pub fn face_of(rel: f64, turret: bool, top: bool) -> (usize, f64) {
+    if top { return (TOP, 0.0); }
+    let a = math::wrap_pi(rel).abs();
+    let q = 0.25 * math::PI;
+    let (f, ob) = if a <= q { (0, a) } else if a <= 3.0 * q { (1, (a - 2.0 * q).abs()) } else { (2, math::PI - a) };
+    (if turret { f + 3 } else { f }, ob)
+}
+
+/// Resolve a shot reaching its target: hit or miss, active protection, face, reactive armour,
+/// penetration and effect. Draws: `Direct` for the hit, `Effect` for the rest, keyed by the shot.
+#[allow(clippy::too_many_arguments)]
+pub fn resolve(seed: u64, shot: &Shot, m: &DirectModel, s: Option<&Unit>, tg: &mut Unit, tv: &mut Vehicle, guided: bool) -> HitResult {
+    use crate::rng::{uniform, Stream};
+    let key = u64::from(shot.id);
+    let tid = u64::from(tg.id.0);
+    if !tg.alive { return HitResult::Miss; }
+    if !guided { return HitResult::Lost; }
+    if uniform(seed, Stream::Direct, key, tid, 0) >= shot.p_hit { return HitResult::Miss; }
+    let e = |k: u64| uniform(seed, Stream::Effect, key, tid, k);
+    let missile = shot.round == Round::Missile;
+    // Active protection: a destructive system against missiles; a soft one against those a gunner guides.
+    if missile && tv.aps_shots > 0 {
+        let p = if tv.aps_hard { if m.top_attack { 0.5 } else { 0.8 } } else if matches!(m.kind, DKind::Atgm { command: true }) { 0.5 } else { 0.0 };
+        if p > 0.0 {
+            tv.aps_shots -= 1;
+            if e(1) < p { return HitResult::Intercepted; }
+        }
+    }
+    tv.damage.hits += 1;
+    let rel = s.map_or(0.0, |s| math::wrap_pi(bearing(tg, s) - tg.hdg));
+    let turret = tv.turret_h > 0.0 && (shot.hull_down || e(2) < tv.turret_h / (tv.hull_h + tv.turret_h));
+    let (face, ob) = face_of(rel, turret, missile && m.top_attack);
+    let kinetic = matches!(shot.round, Round::Sabot | Round::Ap);
+    let mut armour = if kinetic || shot.round == Round::He { tv.ke[face] } else { tv.ce[face] } / math::cos(ob).max(0.5);
+    // Reactive armour: a brick where the round strikes, with the chance of its coverage.
+    let mut era = false;
+    if let Some(x) = tv.era && matches!(shot.round, Round::Sabot | Round::Heat | Round::Missile) {
+        let (ke_eff, ce_eff) = x.effect();
+        let eff = if kinetic { if m.anti_era { 0.5 * ke_eff } else { ke_eff } } else if m.tandem { 0.0 } else { ce_eff };
+        let brick = e(3) < f64::from(tv.era_left[face]) / 20.0;
+        if brick { tv.era_left[face] -= 1; era = true; }
+        if tv.era_in_armour[face] { if !brick { armour = (armour - eff).max(0.3 * armour); } } else if brick { armour += eff; }
+    }
+    let pen = penetration(m, shot.round, shot.range);
+    let margin = if armour > 0.0 { pen / armour } else { 10.0 };
+    let effect = effect_of(tv, face, margin, &e);
+    match effect {
+        Effect::Killed | Effect::Exploded => { tg.alive = false; tg.spd = 0.0; }
+        _ => if tv.damage.immobilised { tg.max_speed = 0.0; tg.spd = 0.0; tg.task = super::Task::Idle; }
+    }
+    HitResult::Hit { face: face as u8, pen, armour, era, effect }
+}
+
+/// Effect behind the armour from the margin of penetration (decision 7 of lot P6).
+fn effect_of(tv: &mut Vehicle, face: usize, margin: f64, e: &dyn Fn(u64) -> f64) -> Effect {
+    let d = &mut tv.damage;
+    if margin < 0.8 {
+        if e(4) < 0.05 { d.optics_out = true; return Effect::Damaged; }
+        return Effect::None;
+    }
+    if margin < 1.0 {
+        if e(4) >= 0.3 { return Effect::None; }
+        match (e(5) * 4.0) as u32 { 0 => d.immobilised = true, 1 => d.weapons_out = true, 2 => d.optics_out = true, _ => d.crew_lost += 1 }
+        return Effect::Damaged;
+    }
+    let over = (margin - 1.0).min(1.0);
+    // T-64/72/80/90: the carousel under the turret explodes when the hull side is pierced.
+    if let VClass::Tank { carousel: true } = tv.class && face == HULL_SIDE && e(4) < 0.7 { return Effect::Exploded; }
+    let pk = match tv.class { VClass::Tank { .. } => 0.4 + 0.3 * over, VClass::Carrier => 0.6 + 0.3 * over, VClass::Light => 0.9 };
+    if e(6) < pk { return Effect::Killed; }
+    if e(7) < 0.3 { d.immobilised = true; }
+    if e(8) < 0.3 { d.weapons_out = true; }
+    if e(9) < 0.2 { d.optics_out = true; }
+    d.crew_lost += if margin > 1.5 { 2 } else { 1 };
+    if d.crew_lost >= tv.crew { return Effect::Killed; }
+    Effect::Damaged
+}
+
+/// Shots reaching their target, every 0.1 s.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn resolve_shots(mut q: Query<&mut Unit>, clock: Res<Clock>, land: Res<super::LandData>, memo: Res<super::sense::LosMemo>,
+                            models: Res<DirectModels>, mut vehicles: ResMut<Vehicles>, mut bf: ResMut<Battlefield>, mut log: ResMut<super::weapons::EngageLog>) {
+    let t = clock.tick;
+    if !bf.shots.iter().any(|s| s.impact <= t) { return; }
+    let (due, keep): (Vec<Shot>, Vec<Shot>) = bf.shots.iter().partition(|s| s.impact <= t);
+    bf.shots = keep;
+    let mut units: BTreeMap<UnitId, Mut<Unit>> = q.iter_mut().map(|u| (u.id, u)).collect();
+    for shot in due {
+        let Some(m) = models.0.get(shot.model as usize) else { continue };
+        let s = units.get(&shot.shooter).map(|u| **u);
+        let Some(tv) = vehicles.0.get(&shot.target).cloned() else { continue };
+        // A missile guided by its gunner needs him alive and the target in his sight to the end.
+        let guided = match m.kind {
+            DKind::Atgm { command: true } => s.as_ref().zip(units.get(&shot.target)).is_some_and(|(s, tg)| s.alive && sight(&bf, land.0.as_ref(), &memo, t, s, tg, &tv).is_some()),
+            _ => true,
+        };
+        let Some(tg) = units.get_mut(&shot.target) else { continue };
+        let mut tv = tv;
+        let result = resolve(clock.seed, &shot, m, s.as_ref(), tg, &mut tv, guided);
+        vehicles.0.insert(shot.target, tv);
+        log.0.push(super::weapons::Event::DirectResult { t, shot: shot.id, shooter: shot.shooter, target: shot.target, result });
+    }
 }

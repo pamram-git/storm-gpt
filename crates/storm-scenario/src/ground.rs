@@ -95,6 +95,9 @@ pub fn direct_model(w: &Weapon) -> Option<DirectModel> {
     Some(DirectModel {
         name: w.name.clone(), kind, range,
         pen_ke, ke_range: g.kinetic_range,
+        // High explosive against armour: about 0.4·calibre for a gun, 0.35·calibre for a cannon;
+        // the ball of a machine gun.
+        pen_he: match kind { DKind::Gun => 0.4e-3 * cal, DKind::Autocannon => 0.35e-3 * cal, DKind::MachineGun => pen_ke, DKind::Atgm { .. } => 0.0 },
         pen_ce: w.penetration_shaped.as_ref().map_or(0.0, |p| p.value),
         tandem: g.tandem, top_attack: g.top_attack, anti_era: g.anti_era, speed, cycle,
     })
@@ -146,7 +149,7 @@ pub fn vehicle(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<
         smoke: kit.smoke,
         rangefinder: match kit.rangefinder { Rangefinder::None => 0, Rangefinder::Simple => 1, Rangefinder::Optical => 2, Rangefinder::Laser => 3 },
         fire_control: (f64::from(kit.fire_control) / 99.0).clamp(0.0, 1.0), stabilised: kit.stabiliser >= 2, thermal: kit.vision >= 40,
-        width, hull_h, turret_h, class, crew: p.crew.as_ref().map_or(3, |c| c.value.min(255) as u8), guns, damage: VDamage::default(), shots: 0,
+        length: p.length.as_ref().map_or(1.9 * width, |l| l.value), width, hull_h, turret_h, class, crew: p.crew.as_ref().map_or(3, |c| c.value.min(255) as u8), guns, damage: VDamage::default(), shots: 0,
     }
 }
 

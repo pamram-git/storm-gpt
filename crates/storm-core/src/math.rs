@@ -17,6 +17,7 @@
 #[inline] pub fn fmod(x: f64, y: f64) -> f64 { libm::fmod(x, y) }
 /// IEEE 754 square root is correctly rounded everywhere; kept here for uniformity.
 #[inline] pub fn sqrt(x: f64) -> f64 { libm::sqrt(x) }
+#[inline] pub fn erf(x: f64) -> f64 { libm::erf(x) }
 #[inline] pub fn sq(x: f64) -> f64 { x * x }
 
 /// `x` wrapped into [0, 2π): exact IEEE additions, much cheaper than `fmod` for angles that are
@@ -34,6 +35,7 @@ pub fn wrap_tau(mut x: f64) -> f64 {
 pub fn wrap_pi(x: f64) -> f64 { wrap_tau(x + PI) - PI }
 
 pub const PI: f64 = std::f64::consts::PI;
+pub const SQRT_2: f64 = std::f64::consts::SQRT_2;
 pub const TAU: f64 = std::f64::consts::TAU;
 pub const DEG: f64 = PI / 180.0;
 /// Mean Earth radius (m).

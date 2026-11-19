@@ -441,6 +441,10 @@ pub enum Event {
     Intercept { t: Tick, munition: u32, target: u32, miss: f64, kill: bool },
     /// A fire order refused by the rules of engagement.
     Refused { t: Tick, unit: UnitId, aim: Aim },
+    /// Direct fire (lot P6.5): a round or missile leaves, with its chance of hitting.
+    DirectShot { t: Tick, shot: u32, shooter: UnitId, target: UnitId, model: u32, round: super::combat::Round, p_hit: f64 },
+    /// What it did on arrival (lot P6.6–P6.7).
+    DirectResult { t: Tick, shot: u32, shooter: UnitId, target: UnitId, result: super::combat::HitResult },
 }
 
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

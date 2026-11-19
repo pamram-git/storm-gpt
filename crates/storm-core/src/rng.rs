@@ -31,6 +31,10 @@ pub enum Stream {
     Damage = 5,
     /// Countermeasure draws (lot P5.6).
     Decoy = 6,
+    /// Direct fire: hits (lot P6.5).
+    Direct = 7,
+    /// What a hit does: face, reactive armour, active protection, damage (lot P6.6–P6.7).
+    Effect = 8,
 }
 
 /// Order-independent hash accumulator for state fingerprints.

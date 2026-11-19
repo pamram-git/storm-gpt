@@ -5,6 +5,7 @@
 //! shows everything (God eyes).
 
 use std::collections::BTreeMap;
+use storm_core::engine::combat::{Effect, HitResult, Round};
 use storm_core::engine::damage::SysKind;
 use storm_core::engine::weapons::{Aim, DecoyKind, Event, Loss, Outcome};
 use storm_core::engine::{Engine, UnitId};
@@ -20,6 +21,10 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
     // Munition → (shooter, weapon), from the launches.
     let mut launched: BTreeMap<u32, (UnitId, u32)> = BTreeMap::new();
     for ev in log { if let Event::Launch { munition, shooter, weapon, .. } = ev { launched.insert(*munition, (*shooter, *weapon)); } }
+    // Direct-fire shot → weapon (lot P6.5).
+    let mut shots: BTreeMap<u32, u32> = BTreeMap::new();
+    for ev in log { if let Event::DirectShot { shot, model, .. } = ev { shots.insert(*shot, *model); } }
+    let direct = |shot: u32| shots.get(&shot).and_then(|m| e.direct_model(*m)).map(|m| m.name.clone()).unwrap_or_else(|| "?".into());
     let side_of = |id: UnitId| e.unit(id).map(|u| u.side);
     let mine = |id: UnitId| viewer.is_none_or(|v| side_of(id) == Some(v));
     let pic = viewer.map(|v| e.picture(v));
@@ -109,6 +114,26 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                 if !mine(s) { continue; }
                 (*t, true, "guidage", format!("{} de {} accroche {}", weapon(w), unit_name(s), unit_name(*target)))
             }
+            Event::DirectShot { t, shooter, target, model, round, p_hit, .. } => {
+                if !mine(*shooter) { continue; }
+                let w = e.direct_model(*model).map(|m| m.name.clone()).unwrap_or_default();
+                (*t, true, "tir", format!("{} tire {} ({}) sur {} — {:.0} % de toucher", unit_name(*shooter), w, round_fr(*round), unit_name(*target), p_hit * 100.0))
+            }
+            Event::DirectResult { t, shot, shooter, target, result } => {
+                let ours = mine(*shooter);
+                if !ours && !mine(*target) { continue; }
+                let w = direct(*shot);
+                let (kind, what) = match result {
+                    HitResult::Miss => ("rate", "manqué".to_string()),
+                    HitResult::Lost => ("rate", "guidage perdu".to_string()),
+                    HitResult::Intercepted => ("rate", "détruit par la protection active".to_string()),
+                    HitResult::Hit { face, pen, armour, era, effect } => {
+                        let eff = match effect { Effect::None => "sans pénétration", Effect::Damaged => "endommagé", Effect::Killed => "détruit", Effect::Exploded => "détruit, explosion des munitions" };
+                        ("touche", format!("{} ({}{} : {:.0} mm contre {:.0} mm)", eff, face_fr(*face), if *era { ", brique réactive" } else { "" }, pen * 1e3, armour * 1e3))
+                    }
+                };
+                (*t, ours, kind, format!("{w} de {} → {} : {what}", unit_name(*shooter), unit_name(*target)))
+            }
             Event::Arrival { .. } | Event::LockLost { .. } => continue,
         };
         out.push(Line { tick: t.0, text, own, kind });
@@ -116,6 +141,16 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
     let n = out.len();
     if n > max { out.drain(..n - max); }
     out
+}
+
+/// Round type in French.
+pub fn round_fr(r: Round) -> &'static str {
+    match r { Round::He => "explosif", Round::Ap => "perforant", Round::Heat => "charge creuse", Round::Sabot => "flèche", Round::Missile => "missile" }
+}
+
+/// Face of a vehicle in French.
+pub fn face_fr(f: u8) -> &'static str {
+    ["caisse avant", "caisse flanc", "caisse arrière", "tourelle avant", "tourelle flanc", "tourelle arrière", "toit"].get(f as usize).copied().unwrap_or("?")
 }
 
 /// Name of a damaged system in French.

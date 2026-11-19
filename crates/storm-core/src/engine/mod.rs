@@ -155,6 +155,9 @@ pub enum Command {
     FormationGoto { formation: u32, lat: f64, lon: f64, speed: f64 },
     /// Stop every vehicle of a formation.
     FormationStop { formation: u32 },
+    /// Direct fire (lot P6.5): weapon `gun` of a vehicle at a target unit; the round fitting the
+    /// target when `round` is not given.
+    FireAt { unit: UnitId, target: UnitId, gun: u8, round: Option<combat::Round> },
     /// Fire a salvo of the smoke dischargers of a vehicle (lot P6.4): a screen ahead of it for two minutes.
     PopSmoke { unit: UnitId },
 }
@@ -165,7 +168,7 @@ impl Command {
             Command::Goto { unit, .. } | Command::SetSpeed { unit, .. } | Command::SetHeading { unit, .. }
             | Command::SetAltitude { unit, .. } | Command::Stop { unit } | Command::Patrol { unit, .. }
             | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. }
-            | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } => unit,
+            | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } | Command::FireAt { unit, .. } => unit,
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } => UnitId(u32::MAX),
         }
     }
@@ -281,7 +284,7 @@ fn schedule(rate: Rate) -> Schedule {
     let mut s = Schedule::default();
     s.set_executor(SingleThreadedExecutor::new());
     match rate {
-        Rate::Hz10 => { s.add_systems((motion::move_fast, weapons::step, weapons::apply_effects).chain()); }
+        Rate::Hz10 => { s.add_systems((motion::move_fast, weapons::step, weapons::apply_effects, combat::resolve_shots).chain()); }
         Rate::Hz1 => { s.add_systems((motion::move_slow, motion::drop_finished_drives, combat::clear_smoke, sense::detect, damage::evolve, sense::detect_munitions, weapons::auto_engage).chain()); }
         Rate::Hz100 | Rate::Hz01 => {} // filled by P3 (environment), P4 (sensors), P5 (weapons), P8 (AI)
     }
@@ -401,6 +404,22 @@ impl Engine {
     pub fn vehicle(&self, unit: UnitId) -> Option<&combat::Vehicle> { self.world.resource::<combat::Vehicles>().0.get(&unit) }
     /// Smoke clouds and recent shots.
     pub fn battlefield(&self) -> &combat::Battlefield { self.world.resource::<combat::Battlefield>() }
+    /// Direct fire order (lot P6.5).
+    fn fire_at(&mut self, unit: UnitId, target: UnitId, gun: usize, round: Option<combat::Round>, t: Tick) -> Result<combat::Shot, combat::Refusal> {
+        let get = |id: UnitId| self.index.get(&id).and_then(|&e| self.world.get::<Unit>(e)).cloned();
+        let (Some(s), Some(tg)) = (get(unit), get(target)) else { return Err(combat::Refusal::NoUnit) };
+        let land = self.world.resource::<LandData>().0.clone();
+        let memo = self.world.resource::<sense::LosMemo>().clone();
+        let models = self.world.resource::<combat::DirectModels>().clone();
+        let r = self.world.resource_scope(|w, mut bf: Mut<combat::Battlefield>| {
+            let mut vs = w.resource_mut::<combat::Vehicles>();
+            combat::fire(&mut bf, &mut vs, &models, land.as_ref(), &memo, t, &s, &tg, gun, round)
+        });
+        if let Ok(shot) = r {
+            self.world.resource_mut::<weapons::EngageLog>().0.push(weapons::Event::DirectShot { t, shot: shot.id, shooter: unit, target, model: shot.model, round: shot.round, p_hit: shot.p_hit });
+        }
+        r
+    }
     /// Fire a smoke salvo: the vehicle must be alive and have one left.
     fn pop_smoke(&mut self, unit: UnitId, t: Tick) -> bool {
         let Some(u) = self.index.get(&unit).and_then(|&e| self.world.get::<Unit>(e)).filter(|u| u.alive).cloned() else { return false };
@@ -744,6 +763,13 @@ impl Engine {
                 self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
                 continue;
             }
+            if let Command::FireAt { unit, target, gun, round } = c {
+                let ok = self.fire_at(unit, target, gun as usize, round, t).is_ok();
+                let mut st = self.world.resource_mut::<Stats>();
+                if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
+                self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
+                continue;
+            }
             if let Command::PopSmoke { unit } = c {
                 let ok = self.pop_smoke(unit, t);
                 let mut st = self.world.resource_mut::<Stats>();
@@ -871,7 +897,7 @@ fn apply(u: &mut Unit, c: Command) {
         },
         Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
         Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } | Command::SetRoe { .. } | Command::SetSideRoe { .. }
-        | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } | Command::PopSmoke { .. } => {} // applied by `apply_orders`
+        | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } | Command::PopSmoke { .. } | Command::FireAt { .. } => {} // applied by `apply_orders`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);
