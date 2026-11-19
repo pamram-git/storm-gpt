@@ -160,7 +160,39 @@ function decode(buf) {
       f.contacts.push(c);
     }
   }
+  // Version 4 (lot P5.10): munitions in flight, 24 bytes each.
+  f.munitions = [];
+  if (f.version >= 4 && o + 4 <= buf.byteLength) {
+    const nm = v.getUint32(o, true); o += 4;
+    for (let i = 0; i < nm; i++, o += 24) {
+      f.munitions.push({ id: v.getUint32(o, true), side: v.getUint8(o + 4), kind: v.getUint8(o + 5),
+        lat: v.getFloat32(o + 8, true), lon: v.getFloat32(o + 12, true), alt: v.getFloat32(o + 16, true), hdg: v.getUint16(o + 20, true) / 100 });
+    }
+  }
   return f;
+}
+
+// ---- Munitions in flight (lot P5.10) ----------------------------------------------------
+const MUN_KIND = ['missile', 'obus', 'roquette', 'bombe', 'torpille', 'leurre', 'munition'];
+function munitionFeatures(f) {
+  const pts = [], tails = [];
+  for (const m of f.munitions || []) {
+    pts.push({ type: 'Feature', properties: { own: m.side === 0 ? 1 : 0, k: MUN_KIND[m.kind] || '' }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } });
+    // A short tail behind the munition shows where it goes.
+    const back = destination(m.lat, m.lon, (m.hdg + 180) % 360, m.kind === 4 ? 600 : 2500);
+    tails.push({ type: 'Feature', properties: { own: m.side === 0 ? 1 : 0 }, geometry: { type: 'LineString', coordinates: [back, [m.lon, m.lat]] } });
+  }
+  return { points: { type: 'FeatureCollection', features: pts }, tails: { type: 'FeatureCollection', features: tails } };
+}
+function addMunitions(map) {
+  if (map.getSource('munitions')) return;
+  const mf = SIM.frame ? munitionFeatures(SIM.frame) : { points: { type: 'FeatureCollection', features: [] }, tails: { type: 'FeatureCollection', features: [] } };
+  map.addSource('mun_tails', { type: 'geojson', data: mf.tails });
+  map.addSource('munitions', { type: 'geojson', data: mf.points });
+  const color = ['case', ['==', ['get', 'own'], 1], '#7fd3ff', '#ff4a4a'];
+  map.addLayer({ id: 'mun_tails', type: 'line', source: 'mun_tails', paint: { 'line-color': color, 'line-width': 1.5, 'line-opacity': 0.8 } });
+  map.addLayer({ id: 'munitions', type: 'circle', source: 'munitions',
+    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 2, 8, 3.5, 11, 5], 'circle-color': color, 'circle-stroke-color': '#000', 'circle-stroke-width': 0.5 } });
 }
 
 // ---- Symbology: APP-6 (2525C via milsymbol) or NTDS (naval tactical display shapes) --------
@@ -471,6 +503,9 @@ async function startSim(map) {
       if (ce) ce.setData(cf.rings);
       const cb = map.getSource('contact_brg');
       if (cb) cb.setData(cf.lines);
+      if (!map.getSource('munitions')) { try { addMunitions(map); } catch { /* style not parsed yet */ } }
+      const mf = munitionFeatures(f);
+      if (map.getSource('munitions')) { map.getSource('munitions').setData(mf.points); map.getSource('mun_tails').setData(mf.tails); }
       refreshContactList(map, f);
       showTime(f);
     }
@@ -558,6 +593,7 @@ async function startSim(map) {
   map.on('mouseleave', 'contacts', () => cpop.remove());
   startEnvironment(map);
   startCard();
+  startLog();
   startContactList(map);
   startRanges();
   startOcean(map);
@@ -790,7 +826,7 @@ function startRanges() {
 }
 
 // ---- Unit card (lot P3.10) ------------------------------------------------------------------
-const CARD = { timer: null, pending: new Map() };
+const CARD = { timer: null, pending: new Map(), last: null };
 
 async function refreshCard() {
   const el = document.getElementById('card');
@@ -835,7 +871,31 @@ async function refreshCard() {
       const list = u.sensors.map((x) => `<li class="${x.on ? (x.emits ? 'emit' : 'on') : 'off'}" title="${esc(x.kind)} · ${Math.round(x.range_km)} km">${esc(x.name)} <i>${esc(x.kind)}</i></li>`).join('');
       row('Capteurs', `<ul class="sensors">${list}</ul>`);
     }
-    el.innerHTML = `<div class="hd"><b>${m.name}</b> <span>${m.platform || ''}</span><span class="side s${m.side}">${m.side === 1 ? 'rouge' : 'bleu'}</span></div>${gauge}${emcon}<table>${rows.join('')}</table>`;
+    // Lot P5.10: rules of engagement, jamming, damage, weapons with a fire button.
+    const own = m.side === 0 && u.alive;
+    const escH = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    let roe = '';
+    if (u.weapons && u.weapons.length) {
+      const R = [['armes libres', 'Libres'], ['armes restreintes', 'Restreintes'], ['armes tenues', 'Tenues']];
+      roe = own ? `<div class="emcon roe">${R.map(([k, t]) => `<button data-roe="${k}" class="${u.roe === k ? 'on' : ''}">${t}</button>`).join('')}</div>` : '';
+      if (!own) row('Règles', u.roe);
+    }
+    if (u.jamming != null) row('Brouillage', own ? `<button class="mini" data-jam="${u.jamming ? 'off' : 'on'}">${u.jamming ? 'en marche — arrêter' : 'arrêté — mettre en marche'}</button>` : (u.jamming ? 'en marche' : 'arrêté'));
+    if (u.damage) {
+      const d = u.damage;
+      row('Dégâts', `${Math.round(100 * d.lost)} %${d.fires ? ` · incendie (${d.fires} zone${d.fires > 1 ? 's' : ''})` : ''}${d.flooding > 0.005 ? ` · envahissement ${Math.round(100 * d.flooding)} %` : ''}`);
+      if (d.systems.length) row('Avaries', `<ul class="sensors">${d.systems.map((x) => `<li class="off">${escH(x)}</li>`).join('')}</ul>`);
+    }
+    if (u.weapons && u.weapons.length) {
+      const km = (r) => { const m2 = Math.max(...r); return m2 > 0 ? `${Math.round(m2)} km` : ''; };
+      const list = u.weapons.filter((w) => w.kind !== 'leurre' || w.ready + w.reserve > 0).map((w) => {
+        const canFire = own && !w.out && w.ready > 0 && w.kind !== 'leurre' && Math.max(...w.range_km) > 0;
+        return `<li class="${w.out ? 'off' : w.ready > 0 ? 'on' : 'off'}" title="${escH(w.kind)} · ${km(w.range_km)}">${canFire ? `<button class="mini" data-fire="${w.launcher}">Tirer</button> ` : ''}${escH(w.name)} <i>${w.ready}${w.reserve ? `+${w.reserve}` : ''}${w.busy ? ' · salve' : ''}${w.out ? ' · hors service' : ''}</i></li>`;
+      }).join('');
+      row('Armement', `<ul class="sensors weapons">${list}</ul>`);
+    }
+    CARD.last = u;
+    el.innerHTML = `<div class="hd"><b>${m.name}</b> <span>${m.platform || ''}</span><span class="side s${m.side}">${m.side === 1 ? 'rouge' : 'bleu'}</span></div>${gauge}${emcon}${roe}<table>${rows.join('')}</table>`;
     el.style.display = 'block';
   } catch (e) { report('card', e); }
   CARD.timer = setTimeout(refreshCard, 500);
@@ -846,6 +906,19 @@ function startCard() {
   // pointerdown, not click: the card is redrawn twice a second, and a button replaced between
   // the press and the release never receives the click.
   document.getElementById('card').addEventListener('pointerdown', (ev) => {
+    const order = (args, what) => {
+      const seq = ++SIM.seq;
+      SIM.sent.set(seq, performance.now());
+      return tauri.core.invoke('sim_order', { seq, unit: SIM.selected, ...args }).then(() => refreshCard()).catch((err) => report(what, err));
+    };
+    const r = ev.target.closest('button[data-roe]'), j = ev.target.closest('button[data-jam]'), fb = ev.target.closest('button[data-fire]');
+    if ((r || j || fb) && SIM.selected != null && tauri) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (r) order({ kind: 'roe', level: r.dataset.roe }, 'roe');
+      if (j) order({ kind: 'jam', level: j.dataset.jam }, 'jam');
+      if (fb) openFirePanel(Number(fb.dataset.fire), ev);
+      return;
+    }
     const b = ev.target.closest('button[data-emcon]');
     if (!b || SIM.selected == null || !tauri) return;
     ev.preventDefault();
@@ -856,6 +929,73 @@ function startCard() {
     tauri.core.invoke('sim_order', { seq, unit, kind: 'emcon', level })
       .then(() => refreshCard()).catch((err) => { CARD.pending.delete(unit); report('emcon', err); });
   });
+}
+
+// ---- Fire order (lot P5.10): choose a contact within the weapon's reach ----------------------
+function haversineKm(a, b) {
+  const R = Math.PI / 180, dl = (b.lat - a.lat) * R, dn = (b.lon - a.lon) * R;
+  const h = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * R) * Math.cos(b.lat * R) * Math.sin(dn / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+function openFirePanel(launcher, ev) {
+  const el = document.getElementById('firepanel'), u = CARD.last;
+  if (!u || !SIM.frame) return;
+  const w = u.weapons.find((x) => x.launcher === launcher);
+  if (!w) return;
+  const DOMI = { 1: 0, 2: 1, 8: 2, 4: 3 };
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const list = SIM.frame.contacts.filter((c) => !c.passive).map((c) => {
+    const dk = c.domain ? DOMI[c.domain] : null;
+    const reach = dk != null ? w.range_km[dk] : Math.max(...w.range_km);
+    return { c, d: haversineKm(u, c), reach };
+  }).filter((x) => x.reach > 0).sort((a, b) => a.d - b.d);
+  const rows = list.map(({ c, d, reach }) => {
+    const pm = c.platform != null && SIM.info && SIM.info.platforms ? SIM.info.platforms[c.platform] : null;
+    const what = pm ? pm.name : CLASS_FR[c.cls] || '';
+    const ok = d <= reach;
+    return `<tr class="${ok ? '' : 'far'}"><td>C${c.contact}</td><td>${esc(what)}</td><td>${d.toFixed(0)} km</td><td>${ok ? `<button class="mini" data-c="${c.contact}" data-n="1">1</button> <button class="mini" data-c="${c.contact}" data-n="2">2</button> <button class="mini" data-c="${c.contact}" data-n="4">4</button>` : 'hors de portée'}</td></tr>`;
+  }).join('');
+  el.innerHTML = `<div class="hd"><b>Tirer : ${esc(w.name)}</b> <span>${w.ready} prêt${w.ready > 1 ? 's' : ''}</span> <button class="mini close">✕</button></div>`
+    + `<table>${rows || '<tr><td>Aucun contact à portée de cette arme.</td></tr>'}</table><div class="note">Le tir obéit aux règles d'engagement : en « restreintes », seul un contact identifié peut être visé.</div>`;
+  el.style.display = 'block';
+  el.style.left = `${Math.max(10, ev.clientX - 380)}px`;
+  el.style.top = `${Math.min(window.innerHeight - 200, ev.clientY)}px`;
+  el.onpointerdown = (e2) => {
+    if (e2.target.closest('.close')) { el.style.display = 'none'; return; }
+    const b = e2.target.closest('button[data-c]');
+    if (!b || SIM.selected == null) return;
+    const seq = ++SIM.seq;
+    SIM.sent.set(seq, performance.now());
+    tauri.core.invoke('sim_order', { seq, unit: SIM.selected, kind: 'fire', launcher, contact: Number(b.dataset.c), salvo: Number(b.dataset.n) })
+      .then(() => { el.style.display = 'none'; refreshCard(); }).catch((err) => report('fire', err));
+  };
+}
+
+// ---- Engagement log (lot P5.10) -------------------------------------------------------------
+const ELOG = { on: (() => { try { return localStorage.getItem('storm.elog') === '1'; } catch { return false; } })(), timer: null };
+async function refreshLog() {
+  const el = document.getElementById('englog');
+  clearTimeout(ELOG.timer);
+  if (!ELOG.on || !tauri) { el.style.display = 'none'; return; }
+  try {
+    const lines = await tauri.core.invoke('sim_log', { god: !!(SIM.frame && SIM.frame.god), max: 60 });
+    const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const rows = lines.slice().reverse().map((l) => `<div class="l ${l.kind}${l.own ? ' own' : ''}"><span>${fmtClock(l.tick).replace(/^J\+\d+ /, '')}</span> ${esc(l.text)}</div>`).join('');
+    el.innerHTML = `<div class="hd"><b>Engagements</b> <span>${lines.length}</span></div><div class="scroll">${rows || '<div class="l">Aucun engagement</div>'}</div>`;
+    el.style.display = 'block';
+  } catch (e) { report('log', e); }
+  ELOG.timer = setTimeout(refreshLog, 1000);
+}
+function startLog() {
+  const btn = document.getElementById('elog');
+  btn.classList.toggle('on', ELOG.on);
+  btn.onclick = () => {
+    ELOG.on = !ELOG.on;
+    btn.classList.toggle('on', ELOG.on);
+    try { localStorage.setItem('storm.elog', ELOG.on ? '1' : '0'); } catch { /* storage unavailable */ }
+    refreshLog();
+  };
+  refreshLog();
 }
 
 // ---- Ocean (lot P3.10): sound-speed profile on a right click at sea -------------------------

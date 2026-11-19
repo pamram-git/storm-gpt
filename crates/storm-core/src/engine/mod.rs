@@ -276,6 +276,7 @@ impl Engine {
         world.insert_resource(damage::Hulls::default());
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(sense::Threats::default());
+        world.insert_resource(weapons::ReachCache::default());
         Engine { world, schedules: Rate::ALL.iter().map(|&r| (r, schedule(r))).collect(), index: BTreeMap::new() }
     }
 
@@ -397,6 +398,8 @@ impl Engine {
         if dp > 0.0 { self.world.resource_mut::<damage::Hulls>().0.insert(unit, damage::Hull::new(dp)); }
         Ok(())
     }
+    /// Whether a side's radars see a munition in flight (lot P5.9).
+    pub fn threat_seen(&self, side: u8, munition: u32) -> bool { self.world.resource::<sense::Threats>().seen(side, munition, self.tick()) }
     /// Rules of engagement in force for a unit (lot P5.9).
     pub fn roe(&self, unit: UnitId) -> Option<weapons::RoeLevel> { self.unit(unit).map(|u| self.world.resource::<weapons::Roe>().of(&u)) }
     /// Damage state of a unit (lot P5.8).

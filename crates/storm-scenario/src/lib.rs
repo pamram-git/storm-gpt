@@ -7,6 +7,7 @@
 
 pub mod arms;
 pub mod file;
+pub mod log;
 pub mod models;
 
 use storm_core::engine::{Command, Engine, Motion, UnitId, UnitSpec};

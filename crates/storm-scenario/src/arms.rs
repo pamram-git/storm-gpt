@@ -56,8 +56,12 @@ pub fn weapon_model(w: &Weapon, base: &Base) -> Option<WeaponModel> {
         cep: [x.cep_land, x.cep_surface],
         rounds: rounds_in(&w.name),
         torpedo: x.torpedo.filter(|_| kind == WeaponKind::Torpedo).map(|t| TorpedoRun { cruise_speed: t.cruise_speed, cruise_range: t.cruise_range, full_speed: t.full_speed, full_range: t.full_range }),
-        // DB3K 2025 "launcher occupied during guidance": a wire-guided torpedo.
-        wire: kind == WeaponKind::Torpedo && x.codes.contains(&2025),
+        // DB3K 2025 "launcher occupied during guidance": a wire-guided torpedo. Modern
+        // heavyweight torpedoes (150 kg of explosive or more, a run of 15 km or more: UGST,
+        // DM2A4, Mk 48, Tp 62) are wire-guided even when DB3K omits the code.
+        wire: kind == WeaponKind::Torpedo && (x.codes.contains(&2025)
+            || (x.warheads.iter().map(|h| h.explosive_mass * h.count.max(1) as f64).sum::<f64>() >= 150.0
+                && x.torpedo.is_some_and(|t| t.full_range.max(t.cruise_range) >= 15_000.0))),
         // Damage points of the warheads (a warhead that releases a stage carries none).
         damage: x.warheads.iter().filter(|h| h.payload.is_none()).map(|h| h.damage_points * h.count.max(1) as f64).sum(),
         rcs: x.rcs.map(|a| a.front).unwrap_or(0.0),
@@ -80,8 +84,10 @@ pub fn decoy_kind(name: &str, type_code: u32, generation: u32) -> Option<DecoyKi
     match type_code {
         2006 if has(&["torpedo", "nixie", "slq", "fanfare", "acoustic", "maareech", "sentor", "type 182", "g738", "gi738", "bat-", "atc-"]) => Some(DecoyKind::Acoustic),
         2006 => Some(DecoyKind::Towed),
+        // A combined chaff and flare round counts as chaff (the radar threat comes first).
+        2005 if has(&["chaff"]) => Some(DecoyKind::Chaff),
         2005 if generation == 3001 || generation == 3002 || has(&["flare"]) => Some(DecoyKind::Flare),
-        2005 if has(&["chaff", "rboc", "dlf", "rubber duck", "nulka", "rf decoy", "brite cloud", "gen-x", "ale-", "siren", "floating decoy", "fds-3", "c-gem", "electric jammer", "j/alq"]) => Some(DecoyKind::Chaff),
+        2005 if has(&[ "rboc", "dlf", "rubber duck", "nulka", "rf decoy", "brite cloud", "gen-x", "ale-", "siren", "floating decoy", "fds-3", "c-gem", "electric jammer", "j/alq"]) => Some(DecoyKind::Chaff),
         2005 => Some(DecoyKind::Acoustic),
         _ => None,
     }

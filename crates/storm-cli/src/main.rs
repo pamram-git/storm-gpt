@@ -216,6 +216,19 @@ fn kinematics_check(base: &storm_data::Base) {
     }
 }
 
+/// Aircraft loadouts of a platform (base key or part of its name), with their weapons.
+fn loadouts(base: &storm_data::Base, which: &str) {
+    for p in base.platforms.iter().filter(|p| p.key == which || p.name.contains(which)) {
+        println!("{} [{}]", p.name, p.key);
+        let Some(a) = p.arms.as_ref() else { continue };
+        for l in &a.value.loadouts {
+            let w: Vec<String> = l.weapons.iter().filter(|x| x.default > 0)
+                .map(|x| format!("{}×{}", base.weapons.iter().find(|w| w.key == x.weapon).map(|w| w.name.as_str()).unwrap_or("?"), x.default)).collect();
+            if !w.is_empty() { println!("  {} : {}", l.name, w.join(", ")); }
+        }
+    }
+}
+
 fn scenario_run(args: &[String]) -> Result<(), String> {
     use storm_core::engine::Task;
     let base = load_base(&args[2]);
@@ -241,7 +254,22 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
     let step = Tick((std::env::var("STORM_STEP_MIN").ok().and_then(|v| v.parse::<f64>().ok()).unwrap_or(15.0) * 60.0 / TICK_S) as u64);
     let watch: Option<u32> = std::env::var("STORM_WATCH").ok().and_then(|v| v.parse().ok());
     let end = Tick((minutes * 60.0 / TICK_S) as u64);
+    let trace_mun = std::env::var("STORM_MUN").ok();
     while e.tick() < end {
+        if let Some(w) = &trace_mun {
+            // Trace the munitions of one weapon model every second (debugging aid).
+            let stop = Tick((e.tick().0 + step.0).min(end.0));
+            while e.tick() < stop {
+                e.run_until(Tick(e.tick().0 + 100));
+                for m in e.munitions().iter().filter(|m| e.weapon_model(m.weapon).is_some_and(|x| x.name.contains(w.as_str()))) {
+                    let (la, lo, al) = m.aim_point;
+                    let (d, _) = storm_core::engine::motion::distance_bearing(m.lat, m.lon, la, lo);
+                    let near = e.units().iter().filter(|u| u.alive && u.side != m.side).map(|u| (storm_core::engine::motion::distance_bearing(m.lat, m.lon, u.lat, u.lon).0, u.id.0)).fold((f64::INFINITY, 0), |a, b| if b.0 < a.0 { b } else { a });
+                    println!("   mun {} t {:.0} alt {:.0} spd {:.0} hdg {:.0} to aim {:.0} m (aim alt {:.0}) lock {:?} nearest enemy {} at {:.0} m", m.id, m.t_flight, m.alt, m.spd, m.hdg / storm_core::math::DEG, d, al, m.lock, near.1, near.0);
+                }
+            }
+            continue;
+        }
         e.run_until(Tick((e.tick().0 + step.0).min(end.0)));
         let units = e.units();
         let count = |f: &dyn Fn(&storm_core::engine::Unit) -> bool| units.iter().filter(|u| f(u)).count();
@@ -251,7 +279,17 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
             storm_core::astro::sun_moon_altitudes(u.lat, u.lon, t)
         };
         if let Some(w) = watch && let Some(u) = e.unit(storm_core::engine::UnitId(w)) {
-            println!("   watch {w}: alt {:.0} spd {:.1} vs {:.1} fuel {:.0} alive {} {:?}", u.alt, u.spd, u.vs, u.fuel, u.alive, u.task);
+            println!("   watch {w}: alt {:.0} spd {:.1} vs {:.1} fuel {:.0} alive {} {:?} roe {:?}", u.alt, u.spd, u.vs, u.fuel, u.alive, u.task, e.roe(u.id));
+            if let Some(a) = e.arsenal(u.id) {
+                for l in &a.launchers {
+                    let m = e.weapon_model(l.weapon);
+                    println!("      {} ready {} reserve {} arcs {:016b} salvo {:?} ranges {:?} seeker {:?} torpedo {:?}", m.map(|m| m.name.as_str()).unwrap_or("?"), l.ready, l.reserve, l.arcs, l.salvo, m.map(|m| m.range_max), m.and_then(|m| m.seeker), m.and_then(|m| m.torpedo));
+                }
+            }
+            for t in e.picture(u.side).confirmed() {
+                let (d, b) = storm_core::engine::motion::distance_bearing(u.lat, u.lon, t.lat, t.lon);
+                println!("      C{} dom {} solved {} class {:?} dist {:.0} brg {:.0}", t.contact, t.domain, t.solved, t.class, d, b / storm_core::math::DEG);
+            }
         }
         let (b, r) = (e.picture(0), e.picture(1));
         let ident = |p: &storm_core::engine::sense::Picture| p.tracks.values().filter(|t| t.class == storm_core::engine::sense::Class::Identified).count();
@@ -266,6 +304,18 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
     for u in e.units() {
         let n = l.names.get(&u.id.0).cloned().unwrap_or_default();
         println!("{:>3} {:<16} {:>8.4} {:>8.4} alt {:>6.0} spd {:>5.1} fuel {:>7.0} {:?}", u.id.0, n, u.lat / storm_core::math::DEG, u.lon / storm_core::math::DEG, u.alt, u.spd, u.fuel, u.task);
+    }
+    // Engagements (lot P5.10): the whole log in words (STORM_LOG=1), else a count by kind.
+    let pname = |i: u32| base.platforms.get(i as usize).map(|p| p.name.clone()).unwrap_or_default();
+    let lines = scenario::log::lines(&e, &l.names, &pname, None, usize::MAX);
+    if std::env::var("STORM_LOG").is_ok() {
+        for x in &lines { println!("  T+{:>6.1} min  {}", x.tick as f64 * TICK_S / 60.0, x.text); }
+    }
+    let mut by: std::collections::BTreeMap<&str, usize> = std::collections::BTreeMap::new();
+    for x in &lines { *by.entry(x.kind).or_default() += 1; }
+    println!("engagements: {by:?}");
+    for u in e.units().iter().filter(|u| !u.alive) {
+        println!("   lost: {:>3} {}", u.id.0, l.names.get(&u.id.0).cloned().unwrap_or_else(|| pname(u.platform)));
     }
     Ok(())
 }
@@ -452,6 +502,7 @@ fn main() {
         // storm tl <stoc> <month> <lat> <lon> <zs> <zr> <f Hz> [sea state]: profile and STORM's
         // transmission loss every km (lot P4.6, comparison with a reference solution).
         Some("kinematics") if args.len() >= 3 => kinematics_check(&load_base(&args[2])),
+        Some("loadouts") if args.len() >= 4 => loadouts(&load_base(&args[2]), &args[3]),
         Some("tl") if args.len() >= 9 => {
             let (m, la, lo): (u32, f64, f64) = (arg(&args, 3, 2), arg(&args, 4, 57.3), arg(&args, 5, 20.1));
             let (zs, zr, f, ss): (f64, f64, f64, f64) = (arg(&args, 6, 50.0), arg(&args, 7, 50.0), arg(&args, 8, 1000.0), arg(&args, 9, 0.0));

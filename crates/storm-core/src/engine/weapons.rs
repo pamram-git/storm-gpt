@@ -654,7 +654,8 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                 }
             } else if (t.0 + mid as u64).is_multiple_of(5) {
                 let (dist, _) = super::motion::distance_bearing(m.lat, m.lon, la, lo);
-                if dist <= SEEKER_START * sk.range * 3.0 && let Some(u) = env.search(&sk, m, t, dist) {
+                // A torpedo searches all along its run (it may pass its aim point and run on).
+                if (dist <= SEEKER_START * sk.range * 3.0 || wm.kind == WeaponKind::Torpedo) && let Some(u) = env.search(&sk, m, t, dist) {
                     m.lock = Some(u.id);
                     (la, lo, al) = (u.lat, u.lon, u.alt);
                     seeker_events.push(Event::Lock { t, munition: mid, target: u.id });
@@ -1130,7 +1131,8 @@ fn dispense(t: Tick, units: &BTreeMap<UnitId, &Unit>, models: &WeaponModels, ars
 ///   air or in salvo against it.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
-                          roe: Res<Roe>, mun: Res<Munitions>, mut arsenals: ResMut<Arsenals>) {
+                          roe: Res<Roe>, mun: Res<Munitions>, mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>) {
+    let reach = std::cell::RefCell::new(&mut reach.0);
     if arsenals.0.is_empty() { return; }
     let t = clock.tick;
     let units: BTreeMap<UnitId, &Unit> = q.iter().map(|u| (u.id, u)).collect();
@@ -1150,24 +1152,38 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
         let level = roe.of(u);
         let a = arsenals.0.get_mut(&id).expect("key just read");
         // Choose a free launcher covering a point at `dist` (3D) on bearing `brg` in domain `d`.
-        let pick = |a: &Arsenal, held: u32, d: usize, dist: f64, brg: f64, defence: bool| -> Option<usize> {
+        // `target_alt`: altitude of what is engaged; `margin`: share of the reach used.
+        let pick = |a: &Arsenal, held: u32, d: usize, dist: f64, brg: f64, defence: bool, target_alt: f64, closing: f64, margin: f64| -> Option<usize> {
             let mut best: Option<(f64, usize)> = None;
             for (li, l) in a.launchers.iter().enumerate() {
                 if l.salvo.is_some() || l.ready == 0 { continue; }
                 let Some(m) = models.0.get(l.weapon as usize) else { continue };
                 if m.decoy.is_some() || !matches!(m.kind, WeaponKind::Missile | WeaponKind::Gun | WeaponKind::Torpedo | WeaponKind::Rocket) { continue; }
                 if defence && !matches!(m.kind, WeaponKind::Missile | WeaponKind::Gun) { continue; }
-                if m.range_max[d] <= 0.0 || dist > m.range_max[d] || dist < m.range_min[d] || !in_arcs(l.arcs, u, brg) { continue; }
+                if m.range_max[d] <= 0.0 || dist < m.range_min[d] || !in_arcs(l.arcs, u, brg) { continue; }
+                // A missile fires within what it can actually fly from here (launch altitude and
+                // speed, target altitude), not the range published at its best launch.
+                let limit = match &m.kin {
+                    Some(p) => m.range_max[d].min(margin * reach_from(&mut reach.borrow_mut(), l.weapon, m, p, u, d, target_alt, closing)),
+                    // A torpedo without a wire runs to where the target was: fired close, at a
+                    // third of its run, so that its seeker finds the target there.
+                    None if m.kind == WeaponKind::Torpedo && !m.wire => m.range_max[d] * margin.min(TORPEDO_FREE_SHOT),
+                    None => m.range_max[d] * margin,
+                };
+                if dist > limit { continue; }
                 if m.needs_channel && held >= a.channels { continue; }
                 if best.is_none_or(|(r, _)| m.range_max[d] > r) { best = Some((m.range_max[d], li)); }
             }
             best.map(|(_, li)| li)
         };
-        // Defence against munitions, nearest first.
-        if let Some(seen) = threats.0.get(&u.side) {
+        // Defence against munitions, nearest first: ships and ground units against the
+        // munitions striking surface or land targets (anti-air missiles are left to the
+        // aircraft's own countermeasures; interceptors are never engaged).
+        let defends = matches!(sense::domain_of(u), SURFACE | LAND);
+        if defends && let Some(seen) = threats.0.get(&u.side) {
             let mut list: Vec<(f64, u32, f64)> = seen.keys().filter(|&&mid| threats.seen(u.side, mid, t)).filter_map(|&mid| {
                 let m = mun.live.get(&mid)?;
-                (m.side != u.side).then(|| {
+                (m.side != u.side && m.domain != 0 && !matches!(m.aim, Aim::Munition(_))).then(|| {
                     let (dh, brg) = super::motion::distance_bearing(u.lat, u.lon, m.lat, m.lon);
                     (math::sqrt(dh * dh + (m.alt - u.alt) * (m.alt - u.alt)), mid, brg)
                 })
@@ -1177,7 +1193,8 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
                 let key = (u.side, Aim2::Munition(mid));
                 if committed.get(&key).copied().unwrap_or(0) >= 2 { continue; }
                 let h = held.get(&id).copied().unwrap_or(0);
-                let Some(li) = pick(a, h, 0, dist, brg, true) else { continue };
+                let (talt, closing) = mun.live.get(&mid).map(|m| (m.alt, m.spd * math::cos(m.hdg - brg - math::PI))).unwrap_or((0.0, 0.0));
+                let Some(li) = pick(a, h, 0, dist, brg, true, talt, closing, 0.9) else { continue };
                 a.launchers[li].salvo = Some(Salvo { aim: Aim::Munition(mid), left: 1 });
                 *committed.entry(key).or_default() += 1;
                 if models.0.get(a.launchers[li].weapon as usize).is_some_and(|m| m.needs_channel) { *held.entry(id).or_default() += 1; }
@@ -1185,25 +1202,78 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
         }
         if level != RoeLevel::Free { continue; }
         let Some(pic) = pics.0.get(&u.side) else { continue };
-        for tr in pic.confirmed().filter(|tr| tr.solved) {
+        for tr in pic.confirmed() {
             let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
             let Some(d) = domain_index(dom) else { continue };
-            let want = if d == 0 { 2 } else { 1 };
-            let key = (u.side, Aim2::Contact(tr.contact));
-            let done = committed.get(&key).copied().unwrap_or(0);
-            if done >= want { continue; }
+            // Two rounds against an aircraft, a salvo of four against a ship (to saturate its
+            // defences), one against anything else.
             let (dh, brg) = super::motion::distance_bearing(u.lat, u.lon, tr.lat, tr.lon);
-            let h = held.get(&id).copied().unwrap_or(0);
-            let Some(li) = pick(a, h, d, dh, brg, false) else { continue };
-            a.launchers[li].salvo = Some(Salvo { aim: Aim::Contact(tr.contact), left: want - done });
-            *committed.entry(key).or_default() += want - done;
+            // On bearings only, a pair of torpedoes, and only when the estimate puts the target
+            // within 10 km (the estimate along the bearing is poor beyond).
+            if !tr.solved && dh > BEARING_SHOT { continue; }
+            let want = if !tr.solved { 2 } else { match d { 0 => 2, 1 => 4, _ => 1 } };
+            let key = (u.side, Aim2::Contact(tr.contact));
+            // Closing speed of the target along the line of sight (negative when it opens).
+            let closing = tr.spd * math::cos(tr.hdg - brg - math::PI);
+            // A contact without a position (bearings only) can only take a homing torpedo, fired
+            // at the estimated position to search there.
+            let aim = if tr.solved { Aim::Contact(tr.contact) } else { Aim::Point { lat: tr.lat, lon: tr.lon, alt: if d == 3 { -50.0 } else { 0.0 } } };
+            if !tr.solved && !committed.contains_key(&key) {
+                // Torpedoes already running towards that estimate count against it.
+                let near = mun.live.values().filter(|m| m.side == u.side && matches!(m.aim, Aim::Point { .. })
+                    && super::motion::distance_bearing(m.aim_point.0, m.aim_point.1, tr.lat, tr.lon).0 < 5_000.0).count() as u32;
+                if near > 0 { committed.insert(key, near); }
+            }
+            // Fire inside the envelope with a margin: 85 % of the reach against an aircraft
+            // (which can still turn away), 90 % against a ship or a ground target. A salvo is
+            // spread over as many launchers as it takes.
+            loop {
+                let done = committed.get(&key).copied().unwrap_or(0);
+                if done >= want { break; }
+                let h = held.get(&id).copied().unwrap_or(0);
+                let Some(li) = pick(a, h, d, dh, brg, false, tr.alt, closing, if d == 0 { 0.85 } else { 0.9 }) else { break };
+                let l = a.launchers[li];
+                if !tr.solved && !models.0.get(l.weapon as usize).is_some_and(|m| m.kind == WeaponKind::Torpedo && m.seeker.is_some()) { break; }
+                let n = (want - done).min(l.ready + l.reserve).max(1);
+                a.launchers[li].salvo = Some(Salvo { aim, left: n });
+                *committed.entry(key).or_default() += n;
+            }
         }
     }
 }
+
+/// Share of its run at which a torpedo without a wire is fired.
+const TORPEDO_FREE_SHOT: f64 = 0.33;
+
+/// Longest estimated range of a shot on a contact held on bearings only (m).
+const BEARING_SHOT: f64 = 10_000.0;
 
 /// Aims that rounds can be committed against.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 enum Aim2 { Contact(u32), Munition(u32) }
 impl Aim2 {
     fn of(a: Aim) -> Option<Aim2> { match a { Aim::Contact(c) => Some(Aim2::Contact(c)), Aim::Munition(m) => Some(Aim2::Munition(m)), _ => None } }
+}
+
+/// Reach of each missile by launch conditions (memo, not part of the simulated state).
+#[derive(Resource, Default)]
+pub(crate) struct ReachCache(pub BTreeMap<(u32, u8, i32, i32, i32, i32), f64>);
+
+/// Reach (m) of a missile fired by `u` at a target of domain `d` at `target_alt`, closing at
+/// `closing` m/s (negative when it opens): launch altitude and target altitude by 500 m, speeds
+/// by 25 m/s.
+#[allow(clippy::too_many_arguments)]
+fn reach_from(cache: &mut BTreeMap<(u32, u8, i32, i32, i32, i32), f64>, w: u32, m: &WeaponModel, p: &missile::Params, u: &Unit, d: usize, target_alt: f64, closing: f64) -> f64 {
+    let air = sense::domain_of(u) == AIR;
+    let h = u.alt.max(10.0);
+    let v = if air { u.spd } else { 0.0 };
+    let key = (w, d as u8, (h / 500.0).round() as i32, (v / 25.0).round() as i32, (target_alt.max(0.0) / 500.0).round() as i32, (closing / 25.0).round() as i32);
+    if let Some(r) = cache.get(&key) { return *r; }
+    let r0 = missile::Reference { h_launch: key.2 as f64 * 500.0 + 10.0, v_launch: key.3 as f64 * 25.0, gamma0: if air { 0.0 } else if d == 0 { 0.6 } else { 0.3 },
+        h_target: key.4 as f64 * 500.0, v_target: key.5 as f64 * 25.0 };
+    let prof = if d == 0 { missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 } }
+        else { missile::Profile { cruise_alt: if m.profile.cruise_alt > 0.0 { m.profile.cruise_alt } else { r0.h_launch }, ..m.profile } };
+    let r = if d == 0 { missile::kinematic_range(p, &r0) } else { missile::reach(p, &r0, &prof) };
+    cache.insert(key, r);
+    r
 }

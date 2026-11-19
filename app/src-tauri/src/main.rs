@@ -31,7 +31,7 @@ fn main() {
             // File reads happen off the webview thread.
             std::thread::spawn(move || responder.respond(geo::serve(&root, &request)));
         })
-        .invoke_handler(tauri::generate_handler![engine_check, geo::geo_info, sim::sim_info, sim::sim_subscribe, sim::sim_control, sim::sim_order, sim::sim_save, sim::sim_saves, sim::sim_load, sim::sim_env, sim::sim_unit, sim::ocean_profile, sim::sim_god_eyes])
+        .invoke_handler(tauri::generate_handler![engine_check, geo::geo_info, sim::sim_info, sim::sim_subscribe, sim::sim_control, sim::sim_order, sim::sim_save, sim::sim_saves, sim::sim_load, sim::sim_env, sim::sim_unit, sim::ocean_profile, sim::sim_god_eyes, sim::sim_log])
         .run(tauri::generate_context!())
         .expect("error while running STORM");
 }

@@ -1251,11 +1251,11 @@ fn rules_of_engagement_hold_restrict_and_free_the_fire() {
     e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Contact(c), salvo: 1 });
     e.run_until(Tick(100 * 40));
     assert_eq!(launched(&e), 0);
-    // Free: the ship engages the contact by itself, one round against a ship.
+    // Free: the ship engages the contact by itself, a salvo of four against a ship.
     let (mut e, _) = two_ships(93);
     e.submit(Command::SetRoe { unit: UnitId(1), level: RoeLevel::Free });
     e.run_until(Tick(100 * 40));
-    assert_eq!(launched(&e), 1, "{:?}", e.engagements());
+    assert_eq!(launched(&e), 4, "{:?}", e.engagements());
 }
 
 /// A ship with a long-range missile, a short-range missile and a gun, attacked by `n`

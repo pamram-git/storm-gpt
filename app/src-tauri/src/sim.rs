@@ -10,7 +10,8 @@
 //! * Reads (`sim_env`, `sim_unit`): a closure run by the engine thread between two ticks.
 //!
 //! Scenario (lot P3.10): `STORM_SCENARIO` = path of a TOML scenario, or `reference` for the
-//! 2000-unit benchmark scenario; by default the demonstration scenario built into the executable.
+//! 2000-unit benchmark scenario, or `crepuscule` for the lot P3 scenario; by default the naval raid of
+//! lot P5, built into the executable.
 //!
 //! Frame (little-endian): magic "STRM" | version u32 | frame u32 | tick u64 | paused u8 |
 //! level u8 | downgraded u8 | reserved u8 | achieved f32 (simulated s per wall s) |
@@ -25,6 +26,10 @@
 //! only), and each contact carries 16 more bytes (52 in all): the last bearing's observer lat f32
 //! and lon f32 (°), the bearing f32 (°) and the length f32 (m) of the line to draw; zeros when
 //! the contact has no bearing.
+//! Version 4 (lot P5.10): then munitions u32, and per munition (24 bytes): id u32 | side u8 |
+//! kind u8 (0 missile, 1 gun, 2 rocket, 3 bomb, 4 torpedo, 5 decoy, 6 other) | 0 u8 | 0 u8 |
+//! lat f32 | lon f32 | alt f32 | heading u16 (0.01°) | 0 u16. The player sees his own munitions
+//! and those his radars hold; God eyes shows them all.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -45,7 +50,8 @@ const FRAME: Duration = Duration::from_millis(16);
 const PUBLISH: Duration = Duration::from_millis(50);
 /// Work budget per frame: beyond it the frame counts as "behind" (TimeControl lowers the level).
 const BUDGET: Duration = Duration::from_millis(12);
-pub const FRAME_VERSION: u32 = 3;
+pub const FRAME_VERSION: u32 = 4;
+pub const MUNITION_BYTES: usize = 24;
 pub const CONTACT_BYTES: usize = 52;
 /// Side of the player (blue).
 pub const PLAYER_SIDE: u8 = 0;
@@ -73,8 +79,10 @@ enum Ctl {
     Inspect(Box<dyn FnOnce(&Engine) + Send>),
 }
 
-/// Demonstration scenario built into the executable (lot P3.10).
-const DEMO: &str = include_str!("../../../data/scenarios/crepuscule-baltique.toml");
+/// Demonstration scenario built into the executable: the naval raid of lot P5 (jalon J3); the
+/// dusk scenario of lot P3 stays available with `STORM_SCENARIO=crepuscule`.
+const DEMO: &str = include_str!("../../../data/scenarios/raid-baltique.toml");
+const DUSK: &str = include_str!("../../../data/scenarios/crepuscule-baltique.toml");
 
 #[derive(Clone, serde::Serialize)]
 pub struct UnitMeta {
@@ -136,6 +144,10 @@ fn metas(base: &Base, engine: &Engine, names: &BTreeMap<u32, String>) -> Vec<Uni
 fn scenario(base: &Base) -> Result<(Engine, String, BTreeMap<u32, String>), String> {
     match std::env::var("STORM_SCENARIO").ok().as_deref() {
         Some("reference") => Ok((storm_scenario::build(base, UNITS, SEED)?, format!("{UNITS} units, reference scenario"), BTreeMap::new())),
+        Some("crepuscule") => {
+            let l = storm_scenario::file::load(DUSK, base)?;
+            Ok((l.engine, l.name, l.names))
+        }
         Some(path) => {
             let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
             let l = storm_scenario::file::load(&text, base)?;
@@ -352,6 +364,21 @@ pub fn encode(engine: &Engine, frame: u32, paused: bool, level: u8, downgraded: 
         }).unwrap_or((0.0, 0.0, 0.0, 0.0));
         for v in [olat, olon, brg, reach] { b.extend_from_slice(&(v as f32).to_le_bytes()); }
     }
+    // Munitions in flight (version 4).
+    let mun: Vec<_> = engine.munitions().into_iter().filter(|m| god || m.side == PLAYER_SIDE || engine.threat_seen(PLAYER_SIDE, m.id)).collect();
+    b.reserve(4 + mun.len() * MUNITION_BYTES);
+    b.extend_from_slice(&(mun.len() as u32).to_le_bytes());
+    for m in &mun {
+        use storm_core::engine::weapons::WeaponKind as K;
+        let kind = match engine.weapon_model(m.weapon).map(|w| w.kind) {
+            Some(K::Missile) => 0u8, Some(K::Gun) => 1, Some(K::Rocket) => 2, Some(K::Bomb) => 3, Some(K::Torpedo) => 4, Some(K::Decoy) => 5, _ => 6,
+        };
+        b.extend_from_slice(&m.id.to_le_bytes());
+        b.extend_from_slice(&[m.side, kind, 0, 0]);
+        for v in [m.lat / DEG, m.lon / DEG, m.alt] { b.extend_from_slice(&(v as f32).to_le_bytes()); }
+        b.extend_from_slice(&(((m.hdg / DEG).rem_euclid(360.0) * 100.0) as u16).to_le_bytes());
+        b.extend_from_slice(&0u16.to_le_bytes());
+    }
     b
 }
 
@@ -471,10 +498,19 @@ pub fn sim_control(sim: tauri::State<'_, Sim>, paused: Option<bool>, level: Opti
 /// Orders from the interface. `kind`: "goto" (lat, lon in degrees, speed in m/s or the unit's
 /// maximum) or "stop". `seq` is echoed in the frames once the order has reached the engine.
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, lat: Option<f64>, lon: Option<f64>, speed: Option<f64>,
-                 level: Option<String>) -> Result<(), String> {
+                 level: Option<String>, launcher: Option<u16>, contact: Option<u32>, salvo: Option<u32>) -> Result<(), String> {
+    use storm_core::engine::weapons::{Aim, RoeLevel};
     let id = UnitId(unit);
     let cmd = match kind.as_str() {
+        // Lot P5.10: fire a salvo at a contact, rules of engagement, jamming.
+        "fire" => Command::Fire { unit: id, launcher: launcher.ok_or("launcher")?, aim: Aim::Contact(contact.ok_or("contact")?), salvo: salvo.unwrap_or(1).max(1) },
+        "roe" => {
+            let k = level.ok_or("level")?;
+            Command::SetRoe { unit: id, level: RoeLevel::parse(&k).ok_or_else(|| format!("unknown rules of engagement {k}"))? }
+        }
+        "jam" => Command::SetJamming { unit: id, on: level.as_deref() == Some("on") },
         "goto" => Command::Goto { unit: id, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG, speed: speed.unwrap_or(f64::INFINITY) },
         "stop" => Command::Stop { unit: id },
         "emcon" => {
@@ -599,6 +635,38 @@ pub struct UnitCard {
     battery: f64,
     battery_max: f64,
     task: String,
+    /// Lot P5.10: rules of engagement, weapons, jammers, damage.
+    roe: String,
+    weapons: Vec<WeaponRow>,
+    jamming: Option<bool>,
+    damage: Option<DamageView>,
+}
+
+#[derive(serde::Serialize)]
+pub struct WeaponRow {
+    /// Launcher index (for the fire order).
+    launcher: u16,
+    name: String,
+    /// "missile", "canon", "roquette", "bombe", "torpille", "leurre".
+    kind: String,
+    ready: u32,
+    /// Rounds in the mount's reserve and in the magazines.
+    reserve: u32,
+    /// Maximum range by domain (km): air, surface, land, subsurface.
+    range_km: [f64; 4],
+    /// Out of action (damage) or busy with a salvo.
+    out: bool,
+    busy: bool,
+}
+
+#[derive(serde::Serialize)]
+pub struct DamageView {
+    /// Share of the damage points lost, flooding and zones on fire.
+    lost: f64,
+    flooding: f64,
+    fires: u32,
+    /// Systems out of action or destroyed, in words.
+    systems: Vec<String>,
 }
 
 /// Unit card: state, stores and task of one unit.
@@ -626,8 +694,39 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             let kind = match m.kind { K::Radar => "radar", K::Esm => "ESM", K::Visual => "visuel", K::Infrared => "IR", K::SonarActive => "sonar actif", K::SonarPassive => "sonar passif" };
             Some(SensorRow { name: m.name.clone(), kind: kind.into(), on: f.on, emits: m.kind.emits(), range_km: m.range_max / 1000.0, r50_km: m.radar.map(|r| r.r50_5m2 / 1000.0).unwrap_or(0.0) })
         }).collect();
+        use storm_core::engine::damage::SysState;
+        use storm_core::engine::weapons::WeaponKind as K;
+        let hull = e.hull(u.id);
+        let out_launchers: Vec<u16> = hull.map(|h| h.systems.iter().filter_map(|s| match (s.kind, s.state) {
+            (storm_core::engine::damage::SysKind::Launcher(j), SysState::Damaged { .. } | SysState::Destroyed) => Some(j), _ => None }).collect()).unwrap_or_default();
+        let weapons = e.arsenal(u.id).map(|a| a.launchers.iter().enumerate().filter_map(|(j, l)| {
+            let m = e.weapon_model(l.weapon)?;
+            let kind = match m.kind { K::Missile => "missile", K::Gun => "canon", K::Rocket => "roquette", K::Bomb => "bombe", K::Torpedo => "torpille", K::Decoy => "leurre", K::Other => "autre" };
+            let stores: u32 = a.stores.iter().filter(|s| s.weapon == l.weapon).map(|s| s.count).sum();
+            Some(WeaponRow { launcher: j as u16, name: m.name.clone(), kind: kind.into(), ready: l.ready, reserve: l.reserve + stores,
+                             range_km: m.range_max.map(|r| r / 1000.0), out: out_launchers.contains(&(j as u16)), busy: l.salvo.is_some() })
+        }).collect()).unwrap_or_default();
+        let damage = hull.filter(|h| h.dp_lost > 0.0).map(|h| DamageView {
+            lost: (h.dp_lost / h.dp_max).min(1.0), flooding: h.flooding(), fires: h.zones.iter().filter(|z| z.fire > 0.0).count() as u32,
+            systems: h.systems.iter().filter(|s| s.state != SysState::Ok).map(|s| format!("{} {}", storm_scenario::log::system_name(e, u.id, s.kind),
+                if s.state == SysState::Destroyed { "détruit" } else { "hors service" })).collect(),
+        });
+        let jamming = e.jammers(u.id).map(|v| v.iter().any(|j| j.on));
         Some(UnitCard { emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
-                        kind: kind.into(), fuel: u.fuel, fuel_max, bingo, battery: u.battery, battery_max, task })
+                        kind: kind.into(), fuel: u.fuel, fuel_max, bingo, battery: u.battery, battery_max, task,
+                        roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(), weapons, jamming, damage })
+    })
+}
+
+/// Engagement log in words (lot P5.10): what the player's side knows, or everything in God
+/// eyes; the latest `max` lines, oldest first.
+#[tauri::command]
+pub fn sim_log(sim: tauri::State<'_, Sim>, god: bool, max: Option<usize>) -> Result<Vec<storm_scenario::log::Line>, String> {
+    let base = sim.base.clone().ok_or("engine not running")?;
+    let names = sim.names.clone();
+    sim.inspect(move |e| {
+        let pname = |i: u32| base.platforms.get(i as usize).map(|p| p.name.clone()).unwrap_or_default();
+        storm_scenario::log::lines(e, &names, &pname, if god { None } else { Some(PLAYER_SIDE) }, max.unwrap_or(80))
     })
 }
 
@@ -680,7 +779,7 @@ mod tests {
             e.spawn(UnitSpec { id: UnitId(i), side: (i % 2) as u8, platform: 0, lat: 55.0 * DEG, lon: (20.0 + f64::from(i)) * DEG, alt: 100.0, hdg: 0.0, max_speed: 10.0, motion: storm_core::engine::Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).unwrap();
         }
         let b = encode(&e, 7, true, 3, false, 1.5, 42, 0.25, true);
-        assert_eq!(b.len(), HEADER_BYTES + 3 * UNIT_BYTES + 4);
+        assert_eq!(b.len(), HEADER_BYTES + 3 * UNIT_BYTES + 4 + 4);
         assert_eq!(&b[..4], b"STRM");
         assert_eq!(u32::from_le_bytes(b[8..12].try_into().unwrap()), 7);
         assert_eq!(b[20], 1);

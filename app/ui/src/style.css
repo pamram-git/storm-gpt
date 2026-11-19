@@ -126,3 +126,30 @@ body[data-theme=jour] #env{background:rgba(232,234,229,.9);border-color:#9aa8b4;
 body[data-theme=jour] #contactlist{background:rgba(244,245,241,.95);border-color:#9aa8b4;color:#1b2733}
 body[data-theme=jour] #contactlist th{background:#e8eae5;color:#4a5866}
 body[data-theme=jour] #contactlist tr[data-c]:hover td{background:#dfe3dc}
+#card .roe{margin-top:4px}
+#card button.mini,#firepanel button.mini{background:#1d2a36;color:#c9d3dc;border:1px solid #3a4c5e;font-size:11px;padding:0 5px;cursor:pointer}
+#card button.mini:hover,#firepanel button.mini:hover{border-color:#ffd23f;color:#ffd23f}
+#card ul.weapons{max-height:190px}
+#card ul.weapons li{max-width:290px}
+#englog{display:none;position:absolute;left:10px;bottom:34px;z-index:3;width:520px;max-height:34vh;background:rgba(15,22,29,.94);border:1px solid #3a4c5e;padding:8px 10px;font-size:12px;color:#c9d3dc}
+#englog .hd{margin-bottom:6px}
+#englog .hd b{color:#ffd23f;font-size:13px}
+#englog .hd span{margin-left:6px;color:#8fa0b0}
+#englog .scroll{max-height:calc(34vh - 40px);overflow-y:auto}
+#englog .l{padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#englog .l span{color:#8fa0b0;margin-right:4px}
+#englog .l.touche{color:#5fd38d}
+#englog .l.perte,#englog .l.avarie{color:#ff6b5a}
+#englog .l.rate,#englog .l.perdu{color:#8fa0b0}
+#englog .l.leurre{color:#c792ea}
+#englog .l.refus{color:#ffd23f}
+#englog .l:not(.own).touche{color:#ff6b5a}
+#firepanel{display:none;position:absolute;z-index:5;width:370px;max-height:45vh;overflow-y:auto;background:rgba(15,22,29,.97);border:1px solid #ffd23f;padding:8px 10px;font-size:12px;color:#c9d3dc}
+#firepanel .hd{margin-bottom:6px;display:flex;gap:6px;align-items:center}
+#firepanel .hd b{color:#ffd23f}
+#firepanel .hd .close{margin-left:auto}
+#firepanel table{border-collapse:collapse;width:100%}
+#firepanel td{padding:2px 6px 2px 0;white-space:nowrap}
+#firepanel tr.far td{color:#5f6f7f}
+#firepanel .note{color:#8fa0b0;font-size:11px;margin-top:6px}
+body[data-theme=jour] #englog,body[data-theme=jour] #firepanel{background:rgba(244,245,241,.96);border-color:#9aa8b4;color:#1b2733}
