@@ -233,7 +233,7 @@ fn schedule(rate: Rate) -> Schedule {
     let mut s = Schedule::default();
     s.set_executor(SingleThreadedExecutor::new());
     match rate {
-        Rate::Hz10 => { s.add_systems((motion::move_fast, weapons::step).chain()); }
+        Rate::Hz10 => { s.add_systems((motion::move_fast, weapons::step, weapons::apply_effects).chain()); }
         Rate::Hz1 => { s.add_systems((motion::move_slow, sense::detect).chain()); }
         Rate::Hz100 | Rate::Hz01 => {} // filled by P3 (environment), P4 (sensors), P5 (weapons), P8 (AI)
     }
@@ -263,6 +263,8 @@ impl Engine {
         world.insert_resource(weapons::Arsenals::default());
         world.insert_resource(weapons::Munitions::default());
         world.insert_resource(weapons::EngageLog::default());
+        world.insert_resource(weapons::PendingEffects::default());
+        world.insert_resource(weapons::Harms::default());
         Engine { world, schedules: Rate::ALL.iter().map(|&r| (r, schedule(r))).collect(), index: BTreeMap::new() }
     }
 
@@ -390,6 +392,8 @@ impl Engine {
     pub fn arsenal(&self, unit: UnitId) -> Option<&weapons::Arsenal> { self.world.resource::<weapons::Arsenals>().0.get(&unit) }
     /// Munitions in flight, in id order.
     pub fn munitions(&self) -> Vec<weapons::Munition> { self.world.resource::<weapons::Munitions>().live.values().copied().collect() }
+    /// Hits taken by a unit (lot P5.5).
+    pub fn harm(&self, unit: UnitId) -> Option<weapons::Harm> { self.world.resource::<weapons::Harms>().0.get(&unit).copied() }
     /// Engagement log (launches, arrivals, losses), oldest first.
     pub fn engagements(&self) -> &[weapons::Event] { &self.world.resource::<weapons::EngageLog>().0 }
 
@@ -533,7 +537,9 @@ impl Engine {
         // so that earlier fingerprints stay comparable.
         let (ars, mun) = (self.world.resource::<weapons::Arsenals>(), self.world.resource::<weapons::Munitions>());
         if !ars.0.is_empty() || mun.next_id > 0 {
-            for b in bincode::serialize(&ars.0).expect("arsenals serialise").chunks(8).chain(bincode::serialize(mun).expect("munitions serialise").chunks(8)) {
+            let harms = self.world.resource::<weapons::Harms>();
+            for b in bincode::serialize(&ars.0).expect("arsenals serialise").chunks(8).chain(bincode::serialize(mun).expect("munitions serialise").chunks(8))
+                .chain(bincode::serialize(&harms.0).expect("harms serialise").chunks(8)) {
                 let mut w = [0u8; 8];
                 w[..b.len()].copy_from_slice(b);
                 f.add(u64::from_le_bytes(w));

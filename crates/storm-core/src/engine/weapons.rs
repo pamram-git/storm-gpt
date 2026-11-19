@@ -66,7 +66,75 @@ pub struct WeaponModel {
     pub stage: Option<(u32, f64)>,
     /// Homing seeker (lot P5.4); `None`: guided on the side's track to the end (command guidance).
     pub seeker: Option<Seeker>,
+    /// Lethal radius of the warhead against aircraft (m), from its explosive mass (lot P5.5).
+    pub lethal_radius: f64,
 }
+
+/// Lethal radius (m) of a blast-fragmentation warhead against an aircraft: 4 m per cube root of
+/// the explosive mass in kg (18 kg: 10.5 m; 145 kg: 21 m), lot P5.5.
+pub fn lethal_radius(explosive: f64) -> f64 { 4.0 * math::pow(explosive.max(0.0), 1.0 / 3.0) }
+
+/// Outcome of a round at its target (lot P5.5).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Outcome {
+    /// Aircraft destroyed.
+    Killed,
+    /// Aircraft damaged: it aborts its mission.
+    Damaged,
+    /// Passed without effect.
+    Unharmed,
+    /// Direct hit on a ship, vehicle or installation: the warhead goes to the damage model (P5.8).
+    Impact,
+}
+
+/// Homing noise of the seeker (m, one sigma per axis).
+fn seeker_noise(k: Option<SeekerKind>) -> f64 {
+    match k {
+        Some(SeekerKind::Infrared | SeekerKind::Optical) => 2.0,
+        Some(SeekerKind::ActiveRadar) => 4.0,
+        Some(SeekerKind::Acoustic) => 3.0,
+        Some(SeekerKind::SemiActive) => 6.0,
+        Some(SeekerKind::AntiRadiation) => 10.0,
+        None => 8.0,
+    }
+}
+
+/// Endgame of a round (lot P5.5, decision 2): the geometric closest approach `cpa` combined
+/// with a homing error drawn from the seeker noise and the target's manoeuvre (load factor
+/// `n_target`, g) against the load factor the missile still has (`n_missile`); then the effect:
+/// against an aircraft, kill probability exp(-(miss/R)²) with R the lethal radius and damage up
+/// to twice that radius; against a ship or ground target, a direct hit within `hit_radius`.
+/// `u1`, `u2` are uniform draws. Returns the miss distance and the outcome.
+#[allow(clippy::too_many_arguments)]
+pub fn endgame(cpa: f64, seeker: Option<SeekerKind>, n_target: f64, n_missile: f64, lethal: f64, air: bool, hit_radius: f64, u1: f64, u2: f64) -> (f64, Outcome) {
+    const TAU: f64 = 0.3;
+    let agility = if n_missile > 0.0 { (3.0 * n_target / n_missile).max(1.0) } else { 10.0 };
+    let sigma = seeker_noise(seeker) + 1.25 * n_target * missile::G * TAU * TAU * agility * agility;
+    let r = sigma * math::sqrt(-2.0 * math::ln(u1.max(1e-12)));
+    let miss = math::sqrt(cpa * cpa + r * r);
+    let out = if air {
+        let pk = math::exp(-(miss / lethal.max(0.5)) * (miss / lethal.max(0.5)));
+        let pd = math::exp(-(miss / (2.0 * lethal.max(0.5))) * (miss / (2.0 * lethal.max(0.5))));
+        if u2 < pk { Outcome::Killed } else if u2 < pd { Outcome::Damaged } else { Outcome::Unharmed }
+    } else if miss <= hit_radius { Outcome::Impact } else { Outcome::Unharmed };
+    (miss, out)
+}
+
+/// Half-size of a surface target counted as a direct hit (m): a ship's beam and superstructure,
+/// a vehicle, an installation.
+pub const HIT_RADIUS_SURFACE: f64 = 12.0;
+pub const HIT_RADIUS_LAND: f64 = 5.0;
+
+/// State of units hit (lot P5.5; the system-by-system model of P5.8 extends it).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Harm { pub aborted: bool, pub hits: u32 }
+
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Harms(pub BTreeMap<UnitId, Harm>);
+
+/// Effects decided by the weapon step, applied to the units by `apply_effects` (same tick).
+#[derive(Resource, Clone, Debug, Default, PartialEq)]
+pub(crate) struct PendingEffects(pub Vec<(UnitId, Outcome)>);
 
 /// Kind of homing seeker.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -190,6 +258,9 @@ pub enum Event {
     /// The seeker locks on a unit, or loses its lock (lot P5.4).
     Lock { t: Tick, munition: u32, target: UnitId },
     LockLost { t: Tick, munition: u32 },
+    /// Effect at the target (lot P5.5): `pok` is set when the DB3K kill probability decided it
+    /// (weapons without a physical model, decision 2).
+    Effect { t: Tick, munition: u32, target: UnitId, miss: f64, outcome: Outcome, pok: Option<f64> },
 }
 
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -259,8 +330,8 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
 /// 10 Hz step: reloads, launches, munition flight and arrivals.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>,
-                   sigs: Res<sense::Signatures>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
-                   mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>) {
+                   sigs: Res<sense::Signatures>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>, air: Res<super::AirModels>,
+                   mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
     let t = clock.tick;
     // Nothing to do (the usual case outside combat): no round in flight, no salvo, nothing to reload.
     let busy = !mun.live.is_empty() || arsenals.0.values().any(|a| a.launchers.iter().any(|l| l.salvo.is_some() || l.loading.is_some()
@@ -393,19 +464,40 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         // The unit homed on, at the closest approach; else the nearest unit of another side in the
         // aimed domain within the arrival radius of the arrival point.
         let homed = m.lock.or(match m.aim { Aim::Unit(id) => Some(id), _ => None }).filter(|id| units.get(id).is_some_and(|u| u.alive));
-        if let (Some(id), Some(miss)) = (homed, m.miss) { log.push(Event::Arrival { t, munition: mid, target: id, miss }); continue; }
-        let bit = [AIR, SURFACE, LAND, SUBSURFACE][m.domain as usize];
-        let mut best: Option<(f64, UnitId)> = None;
-        for u in units.values().filter(|u| u.alive && u.side != m.side && sense::domain_of(u) & bit != 0) {
-            let (d, _) = super::motion::distance_bearing(m.lat, m.lon, u.lat, u.lon);
-            let dz = u.alt - m.alt;
-            let r = math::sqrt(d * d + dz * dz);
-            if r <= ARRIVAL_RADIUS && best.is_none_or(|(b, bid)| r < b || (r == b && u.id < bid)) { best = Some((r, u.id)); }
-        }
-        log.push(match best {
-            Some((r, id)) => Event::Arrival { t, munition: mid, target: id, miss: r },
-            None => Event::Lost { t, munition: mid, why: Loss::Missed },
-        });
+        let hit = match (homed, m.miss) {
+            (Some(id), Some(cpa)) => Some((cpa, id)),
+            _ => {
+                let bit = [AIR, SURFACE, LAND, SUBSURFACE][m.domain as usize];
+                let mut best: Option<(f64, UnitId)> = None;
+                for u in units.values().filter(|u| u.alive && u.side != m.side && sense::domain_of(u) & bit != 0) {
+                    let (d, _) = super::motion::distance_bearing(m.lat, m.lon, u.lat, u.lon);
+                    let dz = u.alt - m.alt;
+                    let r = math::sqrt(d * d + dz * dz);
+                    if r <= ARRIVAL_RADIUS && best.is_none_or(|(b, bid)| r < b || (r == b && u.id < bid)) { best = Some((r, u.id)); }
+                }
+                best
+            }
+        };
+        let Some((cpa, id)) = hit else { log.push(Event::Lost { t, munition: mid, why: Loss::Missed }); continue };
+        log.push(Event::Arrival { t, munition: mid, target: id, miss: cpa });
+        let (Some(u), Some(wm)) = (units.get(&id), models.0.get(m.weapon as usize)) else { continue };
+        let draw = |k: u64| crate::rng::uniform(clock.seed, crate::rng::Stream::Kill, mid as u64, id.0 as u64, k);
+        let is_air = sense::domain_of(u) == AIR;
+        let n_target = match u.motion { super::Motion::Air(i) if is_air => air.0.get(i as usize).map(|a| a.n_max).unwrap_or(5.0), _ => 0.0 };
+        let (miss, outcome, pok) = if let Some(p) = &wm.kin {
+            let (_, rho) = missile::atmosphere(m.alt);
+            let n_m = p.n_available(0.5 * rho * m.spd * m.spd, p.mass(m.t_flight));
+            let hit_r = if sense::domain_of(u) & LAND != 0 { HIT_RADIUS_LAND } else { HIT_RADIUS_SURFACE };
+            let (miss, o) = endgame(cpa, wm.seeker.map(|s| s.kind), n_target, n_m, wm.lethal_radius, is_air, hit_r, draw(0), draw(1));
+            (miss, o, None)
+        } else {
+            // No physical model (guns, bombs, torpedoes until P5.7): DB3K kill probability.
+            let pk = wm.pok[m.domain as usize % 4];
+            let o = if draw(1) < pk { if is_air { Outcome::Killed } else { Outcome::Impact } } else { Outcome::Unharmed };
+            (cpa, o, Some(pk))
+        };
+        log.push(Event::Effect { t, munition: mid, target: id, miss, outcome, pok });
+        if outcome != Outcome::Unharmed { pending.0.push((id, outcome)); }
     }
 }
 
@@ -551,5 +643,29 @@ impl SeekerEnv<'_> {
         }
         let _ = aim_dist;
         best.map(|(_, u)| u)
+    }
+}
+
+/// Apply the effects of the weapon step to the units (lot P5.5): a killed aircraft is lost, a
+/// damaged one aborts and returns to its base; hits on ships and ground targets are counted
+/// until the damage model of P5.8.
+pub(crate) fn apply_effects(mut q: Query<&mut Unit>, mut pending: ResMut<PendingEffects>, mut harms: ResMut<Harms>) {
+    if pending.0.is_empty() { return; }
+    let mut list = std::mem::take(&mut pending.0);
+    list.sort_by_key(|(id, _)| *id);
+    for mut u in q.iter_mut() {
+        let uid = u.id;
+        for (_, o) in list.iter().filter(|(id, _)| *id == uid) {
+            let h = harms.0.entry(uid).or_default();
+            h.hits += 1;
+            match o {
+                Outcome::Killed => { u.alive = false; u.spd = 0.0; }
+                Outcome::Damaged => {
+                    h.aborted = true;
+                    if u.home.is_some() && !matches!(u.task, super::Task::Grounded { .. }) { u.task = super::Task::ReturnToBase; }
+                }
+                Outcome::Impact | Outcome::Unharmed => {}
+            }
+        }
     }
 }

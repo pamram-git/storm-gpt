@@ -605,7 +605,7 @@ use super::weapons::{Aim, Arsenal, Event, Launcher, Loss, Store, WeaponKind, Wea
 fn sam(range: f64, needs_channel: bool) -> WeaponModel {
     WeaponModel { name: "test SAM".into(), kind: WeaponKind::Missile, range_min: [1000.0, 1000.0, 0.0, 0.0],
         range_max: [range, range, 0.0, 0.0], speed: 600.0, explosive: 20.0, pok: [0.8, 0.8, 0.0, 0.0], needs_channel,
-        kin: None, profile: crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 }, stage: None, seeker: None }
+        kin: None, profile: crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 }, stage: None, seeker: None, lethal_radius: 10.0 }
 }
 
 fn launcher(weapon: u32, ready: u32, reserve: u32, cycle_s: u64, reload_s: u64) -> Launcher {
@@ -620,7 +620,8 @@ fn launches(e: &Engine) -> Vec<(u64, u32)> {
 #[test]
 fn a_salvo_leaves_at_the_launcher_cycle_and_reloads_from_the_reserve() {
     let mut e = Engine::new(5);
-    let w = e.add_weapon_model(sam(40_000.0, false));
+    // No kill probability: every round reaches the aircraft (the effect is tested in P5.5).
+    let w = e.add_weapon_model(WeaponModel { pok: [0.0; 4], ..sam(40_000.0, false) });
     e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
     e.spawn(mover(2, 1, 55.2, 20.0, 5_000.0, 0.0, 0.0)).unwrap();
     // Two rounds ready, two in the reserve; 2 s between rounds, 5 s to reload one round.
@@ -770,7 +771,7 @@ fn calibrated(name: &str, spec: &Spec, domain: usize, profile: msl::Profile) -> 
     let mut range_max = [0.0; 4];
     range_max[domain] = spec.target_range * 1.5;
     (WeaponModel { name: name.into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max, speed: 0.0, explosive: 20.0,
-        pok: [0.9; 4], needs_channel: false, kin: Some(c.params), profile, stage: None, seeker: None }, c.achieved)
+        pok: [0.9; 4], needs_channel: false, kin: Some(c.params), profile, stage: None, seeker: None, lethal_radius: 10.0 }, c.achieved)
 }
 
 /// Fire one round at a unit placed `range` m north and say whether it arrives.
@@ -898,4 +899,74 @@ fn an_anti_radiation_seeker_loses_its_lock_when_the_radar_goes_silent() {
     e.submit(Command::SetEmission { unit: UnitId(2), on: false });
     e.run_until(Tick(100 * 22));
     assert!(e.engagements().iter().any(|x| matches!(x, Event::LockLost { .. })), "{:?}", e.engagements());
+}
+
+// --- Endgame and effect (lot P5.5) -----------------------------------------------------------------
+
+use super::weapons::{endgame, lethal_radius, Outcome};
+
+/// Share of kills over `n` draws of the endgame.
+fn kill_rate(cpa: f64, seeker: Option<SeekerKind>, n_t: f64, n_m: f64, lethal: f64) -> f64 {
+    let n = 2000;
+    let kills = (0..n).filter(|&i| {
+        let u = |k| crate::rng::uniform(7, crate::rng::Stream::Kill, i, 0, k);
+        endgame(cpa, seeker, n_t, n_m, lethal, true, 12.0, u(0), u(1)).1 == Outcome::Killed
+    }).count();
+    kills as f64 / n as f64
+}
+
+#[test]
+fn the_endgame_kills_a_straight_flying_aircraft_and_struggles_against_a_hard_turning_one() {
+    let r = lethal_radius(23.0);
+    assert!((r - 11.4).abs() < 0.2, "{r}");
+    let easy = kill_rate(0.0, Some(SeekerKind::ActiveRadar), 1.0, 30.0, r);
+    let hard = kill_rate(0.0, Some(SeekerKind::ActiveRadar), 9.0, 30.0, r);
+    let tired = kill_rate(0.0, Some(SeekerKind::ActiveRadar), 9.0, 8.0, r);
+    assert!(easy > 0.7, "{easy}");
+    assert!(hard < easy - 0.2 && hard > 0.05, "{hard}");
+    assert!(tired < hard / 2.0, "a slow missile at the end of its range cannot follow: {tired}");
+    // A small warhead needs a precise guidance; a geometric miss of 40 m is beyond any warhead here.
+    assert!(kill_rate(0.0, Some(SeekerKind::Infrared), 1.0, 30.0, lethal_radius(3.0)) > kill_rate(0.0, Some(SeekerKind::SemiActive), 1.0, 30.0, lethal_radius(3.0)));
+    assert!(kill_rate(40.0, Some(SeekerKind::ActiveRadar), 1.0, 30.0, r) < 0.01);
+    // Ships: a direct hit or nothing.
+    let (_, o) = endgame(0.0, Some(SeekerKind::ActiveRadar), 0.0, 20.0, r, false, 12.0, 0.5, 0.5);
+    assert_eq!(o, Outcome::Impact);
+    let (_, o) = endgame(30.0, Some(SeekerKind::ActiveRadar), 0.0, 20.0, r, false, 12.0, 0.5, 0.5);
+    assert_eq!(o, Outcome::Unharmed);
+}
+
+#[test]
+fn a_kill_removes_the_aircraft_and_is_logged() {
+    let mut w = amraam_with(Some(ACTIVE));
+    w.lethal_radius = 500.0;
+    let fighter = |id, side, hdg| mover(id, side, 55.0, 18.0, 10_000.0, hdg, 250.0);
+    let mut e = Engine::new(41);
+    let wi = e.add_weapon_model(w);
+    let (la, _) = motion::destination(55.0 * DEG, 18.0 * DEG, 0.0, 40_000.0);
+    let mut target = fighter(2, 1, 180.0);
+    target.lat = la;
+    e.spawn(fighter(1, 0, 0.0)).unwrap();
+    e.spawn(target).unwrap();
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(wi, 1, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Unit(UnitId(2)), salvo: 1 });
+    e.run_until(Tick(100 * 120));
+    assert!(e.engagements().iter().any(|x| matches!(x, Event::Effect { target: UnitId(2), outcome: Outcome::Killed, pok: None, .. })), "{:?}", e.engagements());
+    assert!(!e.unit(UnitId(2)).unwrap().alive);
+    assert_eq!(e.harm(UnitId(2)).unwrap().hits, 1);
+}
+
+#[test]
+fn a_weapon_without_a_physical_model_falls_back_on_its_kill_probability() {
+    let mut e = Engine::new(42);
+    let w = WeaponModel { name: "gun".into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max: [0.0, 20_000.0, 0.0, 0.0], speed: 600.0, explosive: 5.0,
+        pok: [0.0, 1.0, 0.0, 0.0], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 5.0 };
+    let wi = e.add_weapon_model(w);
+    e.spawn(mover(1, 0, 55.0, 18.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(2, 1, 55.05, 18.0, 0.0, 0.0, 0.0)).unwrap();
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(wi, 1, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Unit(UnitId(2)), salvo: 1 });
+    e.run_until(Tick(100 * 60));
+    assert!(e.engagements().iter().any(|x| matches!(x, Event::Effect { outcome: Outcome::Impact, pok: Some(p), .. } if *p == 1.0)), "{:?}", e.engagements());
+    assert!(e.unit(UnitId(2)).unwrap().alive, "a ship hit is left to the damage model");
+    assert_eq!(e.harm(UnitId(2)).unwrap().hits, 1);
 }

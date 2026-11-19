@@ -49,6 +49,8 @@ pub fn weapon_model(w: &Weapon, base: &Base) -> Option<WeaponModel> {
             .unwrap_or(Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 }),
         stage: None,
         seeker: x.seekers.first().and_then(|sk| seeker(sk, base)),
+        lethal_radius: storm_core::engine::weapons::lethal_radius(x.warheads.iter().map(|h| h.explosive_mass * h.count as f64).sum::<f64>()
+            * if x.warheads.iter().any(|h| h.type_code == 2008) { 1.5 } else { 1.0 }),
     })
 }
 
