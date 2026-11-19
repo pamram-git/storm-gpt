@@ -181,6 +181,14 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
     }
     let minutes: f64 = arg(args, 4, 240.0);
     println!("{} — {} units, start {}", l.name, e.unit_count(), e.start());
+    for u in e.units() {
+        let Some(a) = e.arsenal(u.id) else { continue };
+        let mut by: std::collections::BTreeMap<u32, u32> = std::collections::BTreeMap::new();
+        for l in &a.launchers { *by.entry(l.weapon).or_default() += l.ready + l.reserve; }
+        for s in &a.stores { *by.entry(s.weapon).or_default() += s.count; }
+        let list: Vec<String> = by.iter().map(|(w, n)| format!("{} ×{n}", e.weapon_model(*w).map(|m| m.name.as_str()).unwrap_or("?"))).collect();
+        println!("   arms {:>4} {:<24} channels {:>2}: {}", u.id.0, l.names.get(&u.id.0).map(String::as_str).unwrap_or(""), a.channels, list.join(", "));
+    }
     let step = Tick((std::env::var("STORM_STEP_MIN").ok().and_then(|v| v.parse::<f64>().ok()).unwrap_or(15.0) * 60.0 / TICK_S) as u64);
     let watch: Option<u32> = std::env::var("STORM_WATCH").ok().and_then(|v| v.parse().ok());
     let end = Tick((minutes * 60.0 / TICK_S) as u64);

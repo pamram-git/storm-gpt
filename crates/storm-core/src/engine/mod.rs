@@ -17,6 +17,7 @@ mod fusion;
 pub mod motion;
 pub mod save;
 pub mod sense;
+pub mod weapons;
 
 use crate::rng::Fingerprint;
 use crate::time::Tick;
@@ -135,6 +136,8 @@ pub enum Command {
     HoldOnGround { unit: UnitId, until: Tick },
     /// Emission state (lot P4.8): which emitters may radiate.
     SetEmcon { unit: UnitId, level: sense::Emcon },
+    /// Fire a salvo from a launcher of the unit at an aim (lot P5.2).
+    Fire { unit: UnitId, launcher: u16, aim: weapons::Aim, salvo: u32 },
 }
 
 impl Command {
@@ -142,7 +145,8 @@ impl Command {
         match *self {
             Command::Goto { unit, .. } | Command::SetSpeed { unit, .. } | Command::SetHeading { unit, .. }
             | Command::SetAltitude { unit, .. } | Command::Stop { unit } | Command::Patrol { unit, .. }
-            | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. } => unit,
+            | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. }
+            | Command::Fire { unit, .. } => unit,
         }
     }
 }
@@ -229,7 +233,7 @@ fn schedule(rate: Rate) -> Schedule {
     let mut s = Schedule::default();
     s.set_executor(SingleThreadedExecutor::new());
     match rate {
-        Rate::Hz10 => { s.add_systems(motion::move_fast); }
+        Rate::Hz10 => { s.add_systems((motion::move_fast, weapons::step).chain()); }
         Rate::Hz1 => { s.add_systems((motion::move_slow, sense::detect).chain()); }
         Rate::Hz100 | Rate::Hz01 => {} // filled by P3 (environment), P4 (sensors), P5 (weapons), P8 (AI)
     }
@@ -255,6 +259,10 @@ impl Engine {
         world.insert_resource(sense::Signatures::default());
         world.insert_resource(sense::LosMemo::default());
         world.insert_resource(sense::Acoustics::new(std::sync::Arc::new(crate::acoustic::Isovelocity)));
+        world.insert_resource(weapons::WeaponModels::default());
+        world.insert_resource(weapons::Arsenals::default());
+        world.insert_resource(weapons::Munitions::default());
+        world.insert_resource(weapons::EngageLog::default());
         Engine { world, schedules: Rate::ALL.iter().map(|&r| (r, schedule(r))).collect(), index: BTreeMap::new() }
     }
 
@@ -362,6 +370,29 @@ impl Engine {
     /// The tactical picture of a side (empty if it has detected nothing yet).
     pub fn picture(&self, side: u8) -> sense::Picture { self.world.resource::<sense::Pictures>().0.get(&side).cloned().unwrap_or_default() }
 
+    /// Register a weapon type; returns its index for `weapons::Launcher::weapon`.
+    pub fn add_weapon_model(&mut self, m: weapons::WeaponModel) -> u32 {
+        let mut v = self.world.resource_mut::<weapons::WeaponModels>();
+        v.0.push(m);
+        (v.0.len() - 1) as u32
+    }
+    pub fn weapon_model(&self, i: u32) -> Option<&weapons::WeaponModel> { self.world.resource::<weapons::WeaponModels>().0.get(i as usize) }
+    /// Give a unit its weapons (replaces any previous arsenal).
+    pub fn fit_weapons(&mut self, unit: UnitId, a: weapons::Arsenal) -> Result<(), String> {
+        if !self.index.contains_key(&unit) { return Err(format!("unit {} does not exist", unit.0)); }
+        let n = self.world.resource::<weapons::WeaponModels>().0.len();
+        if let Some(w) = a.launchers.iter().map(|l| l.weapon).chain(a.stores.iter().map(|s| s.weapon)).find(|w| *w as usize >= n) {
+            return Err(format!("unit {}: unknown weapon model {w}", unit.0));
+        }
+        self.world.resource_mut::<weapons::Arsenals>().0.insert(unit, a);
+        Ok(())
+    }
+    pub fn arsenal(&self, unit: UnitId) -> Option<&weapons::Arsenal> { self.world.resource::<weapons::Arsenals>().0.get(&unit) }
+    /// Munitions in flight, in id order.
+    pub fn munitions(&self) -> Vec<weapons::Munition> { self.world.resource::<weapons::Munitions>().live.values().copied().collect() }
+    /// Engagement log (launches, arrivals, losses), oldest first.
+    pub fn engagements(&self) -> &[weapons::Event] { &self.world.resource::<weapons::EngageLog>().0 }
+
     /// Scenario start (UTC, Unix seconds) and the simulated UTC time now.
     pub fn set_start(&mut self, unix_start: f64) { self.world.resource_mut::<Epoch>().unix_start = unix_start; }
     pub fn start(&self) -> f64 { self.world.resource::<Epoch>().unix_start }
@@ -422,6 +453,13 @@ impl Engine {
             keys.into_iter().map(|k| (k, o.pending.remove(&k).expect("key just read"))).collect()
         };
         for ((_, seq), c) in due {
+            if let Command::Fire { unit, launcher, aim, salvo } = c {
+                let ok = weapons::accept_fire(&mut self.world, unit, launcher, aim, salvo);
+                let mut st = self.world.resource_mut::<Stats>();
+                if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
+                self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
+                continue;
+            }
             if let Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. } = c {
                 let ok = self.index.contains_key(&unit) && self.unit(unit).is_some_and(|u| u.alive);
                 if ok {
@@ -491,6 +529,16 @@ impl Engine {
             w[..b.len()].copy_from_slice(b);
             f.add(u64::from_le_bytes(w));
         }
+        // Weapons fitted and munitions in flight (lot P5.2); nothing added for a world without weapons,
+        // so that earlier fingerprints stay comparable.
+        let (ars, mun) = (self.world.resource::<weapons::Arsenals>(), self.world.resource::<weapons::Munitions>());
+        if !ars.0.is_empty() || mun.next_id > 0 {
+            for b in bincode::serialize(&ars.0).expect("arsenals serialise").chunks(8).chain(bincode::serialize(mun).expect("munitions serialise").chunks(8)) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
         // The weather is a fixed input of the run (scenario): its serialised form enters the fingerprint.
         for b in bincode::serialize(self.weather()).expect("weather serialisation cannot fail") { f.add(b as u64); }
         f.value()
@@ -519,7 +567,7 @@ fn apply(u: &mut Unit, c: Command) {
             if !matches!(u.task, Task::Grounded { .. }) { u.task = Task::Patrol { route, leg: 0, speed }; u.cmd_alt = alt; u.cmd_spd = speed; }
         },
         Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
-        Command::SetEmission { .. } | Command::SetEmcon { .. } => {} // applied to the fits by `apply_orders`
+        Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } => {} // applied by `apply_orders`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

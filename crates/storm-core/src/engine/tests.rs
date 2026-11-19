@@ -597,3 +597,155 @@ fn a_side_picture_depends_only_on_what_it_detects() {
     assert!(!a.tracks.is_empty());
     assert_eq!(a, b, "blue's picture changed with red units it cannot see");
 }
+
+// --- Engagements (lot P5.2) ---------------------------------------------------------------------
+
+use super::weapons::{Aim, Arsenal, Event, Launcher, Loss, Store, WeaponKind, WeaponModel};
+
+fn sam(range: f64, needs_channel: bool) -> WeaponModel {
+    WeaponModel { name: "test SAM".into(), kind: WeaponKind::Missile, range_min: [1000.0, 1000.0, 0.0, 0.0],
+        range_max: [range, range, 0.0, 0.0], speed: 600.0, explosive: 20.0, pok: [0.8, 0.8, 0.0, 0.0], needs_channel }
+}
+
+fn launcher(weapon: u32, ready: u32, reserve: u32, cycle_s: u64, reload_s: u64) -> Launcher {
+    Launcher { weapon, ready, capacity: ready, reserve, cycle: cycle_s * 100, reload: reload_s * 100, arcs: u16::MAX,
+        next: Tick(0), loading: None, salvo: None }
+}
+
+fn launches(e: &Engine) -> Vec<(u64, u32)> {
+    e.engagements().iter().filter_map(|ev| match ev { Event::Launch { t, munition, .. } => Some((t.0, *munition)), _ => None }).collect()
+}
+
+#[test]
+fn a_salvo_leaves_at_the_launcher_cycle_and_reloads_from_the_reserve() {
+    let mut e = Engine::new(5);
+    let w = e.add_weapon_model(sam(40_000.0, false));
+    e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(2, 1, 55.2, 20.0, 5_000.0, 0.0, 0.0)).unwrap();
+    // Two rounds ready, two in the reserve; 2 s between rounds, 5 s to reload one round.
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 2, 2, 2, 5)], stores: vec![], channels: 0 }).unwrap();
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Unit(UnitId(2)), salvo: 4 });
+    e.run_until(Tick(100 * 30));
+    let l = launches(&e);
+    assert_eq!(l.len(), 4, "{l:?}");
+    // First two at the cycle (2 s apart); the reloads come at the reload interval.
+    assert_eq!(l[1].0 - l[0].0, 200, "{l:?}");
+    assert!(l[2].0 - l[1].0 >= 200 && l[3].0 - l[2].0 >= 200, "{l:?}");
+    let a = e.arsenal(UnitId(1)).unwrap();
+    assert_eq!(a.rounds(w), 0);
+    // Every round reached the aircraft 22 km away at 600 m/s in about 37 s; ids allocated in order.
+    e.run_until(Tick(100 * 90));
+    let arrivals: Vec<(u32, UnitId)> = e.engagements().iter().filter_map(|ev| match ev { Event::Arrival { munition, target, .. } => Some((*munition, *target)), _ => None }).collect();
+    assert_eq!(arrivals, vec![(0, UnitId(2)), (1, UnitId(2)), (2, UnitId(2)), (3, UnitId(2))]);
+    assert!(e.munitions().is_empty());
+}
+
+#[test]
+fn fire_orders_outside_the_envelope_are_rejected() {
+    let mut e = Engine::new(6);
+    let w = e.add_weapon_model(sam(40_000.0, false));
+    e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(2, 1, 55.5, 20.0, 5_000.0, 0.0, 0.0)).unwrap(); // 56 km: out of range
+    e.spawn(mover(3, 1, 55.003, 20.0, 5_000.0, 0.0, 0.0)).unwrap(); // 330 m: inside the minimum range
+    e.spawn(mover(4, 1, 54.9, 20.0, 5_000.0, 0.0, 0.0)).unwrap(); // astern, outside a forward arc
+    let mut fwd = launcher(w, 2, 0, 2, 5);
+    fwd.arcs = 0b1000_0000_0000_0001; // 337.5° to 22.5°
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 2, 0, 2, 5), fwd], stores: vec![], channels: 0 }).unwrap();
+    for (l, t) in [(0, 2), (0, 3), (1, 4), (5, 4)] {
+        e.submit(Command::Fire { unit: UnitId(1), launcher: l, aim: Aim::Unit(UnitId(t)), salvo: 1 });
+    }
+    // Firing at a point under the sea: no subsurface range.
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Point { lat: 55.1 * DEG, lon: 20.0 * DEG, alt: -50.0 }, salvo: 1 });
+    e.run_until(Tick(100 * 5));
+    assert_eq!(e.stats().orders_rejected, 5);
+    assert!(launches(&e).is_empty());
+    assert_eq!(e.journal().len(), 5, "rejected orders are journaled too");
+}
+
+#[test]
+fn guided_rounds_wait_for_a_free_fire_control_channel() {
+    let mut e = Engine::new(7);
+    let w = e.add_weapon_model(sam(40_000.0, true));
+    e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(2, 1, 55.15, 20.0, 5_000.0, 0.0, 0.0)).unwrap();
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 4, 0, 1, 5)], stores: vec![], channels: 1 }).unwrap();
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Unit(UnitId(2)), salvo: 2 });
+    e.run_until(Tick(100 * 60));
+    let l = launches(&e);
+    assert_eq!(l.len(), 2);
+    // The second round leaves only when the first has ended (about 28 s of flight), not after the 1 s cycle.
+    let first_end = e.engagements().iter().find_map(|ev| match ev { Event::Arrival { t, munition: 0, .. } => Some(t.0), _ => None }).unwrap();
+    assert!(l[1].0 > first_end && l[1].0 <= first_end + 10, "{l:?}, first ended at {first_end}");
+}
+
+#[test]
+fn a_magazine_refills_an_empty_launcher_and_a_fleeing_target_outruns_the_range_budget() {
+    let mut e = Engine::new(8);
+    let mut slow = sam(20_000.0, false);
+    slow.speed = 300.0;
+    let w = e.add_weapon_model(slow);
+    e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    // Target 18 km north flying away at 250 m/s: a 300 m/s round with a 20 km budget never catches it.
+    e.spawn(mover(2, 1, 55.162, 20.0, 5_000.0, 0.0, 250.0)).unwrap();
+    let mut empty = launcher(w, 0, 0, 1, 5);
+    empty.capacity = 1;
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![empty], stores: vec![Store { weapon: w, count: 1, cycle: 1000 }], channels: 0 }).unwrap();
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Unit(UnitId(2)), salvo: 1 });
+    e.run_until(Tick(100 * 100));
+    let l = launches(&e);
+    assert_eq!(l.len(), 1);
+    assert!(l[0].0 >= 1000, "the round came up from the magazine after 10 s: {l:?}");
+    assert!(e.engagements().iter().any(|ev| matches!(ev, Event::Lost { why: Loss::OutOfRange, .. })), "{:?}", e.engagements());
+}
+
+#[test]
+fn a_round_fired_at_a_contact_flies_to_where_the_side_believes_the_target_is() {
+    let (mut e, radar) = fusion_world(9);
+    let w = e.add_weapon_model(sam(60_000.0, false));
+    e.spawn(mover(1, 0, 55.0, 20.0, 20.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(2, 1, 55.3, 20.0, 6_000.0, 270.0, 200.0)).unwrap();
+    e.fit_sensors(UnitId(1), vec![Fit { model: radar, on: true }]).unwrap();
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 2, 0, 2, 5)], stores: vec![], channels: 0 }).unwrap();
+    e.run_until(Tick(100 * 20));
+    let c = e.picture(0).confirmed().find(|t| t.src == UnitId(2)).expect("target tracked").contact;
+    // A contact number the side does not hold is refused.
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Contact(c + 50), salvo: 1 });
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Contact(c), salvo: 1 });
+    e.run_until(Tick(100 * 120));
+    assert_eq!(e.stats().orders_rejected, 1);
+    // The track is good (radar, a few hundred metres): the round arrives near the aircraft, with
+    // the miss distance of a round flown on the track alone (no seeker before P5.4).
+    let hit = e.engagements().iter().find_map(|ev| match ev { Event::Arrival { target, miss, .. } => Some((*target, *miss)), _ => None });
+    assert!(matches!(hit, Some((UnitId(2), m)) if m > 0.0 && m < 500.0), "{:?}", e.engagements());
+}
+
+#[test]
+fn save_resume_and_replay_with_munitions_in_flight_are_bit_identical() {
+    let build = || {
+        let mut e = Engine::new(10);
+        let w = e.add_weapon_model(sam(40_000.0, true));
+        e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
+        e.spawn(mover(2, 1, 55.25, 20.1, 5_000.0, 200.0, 220.0)).unwrap();
+        e.spawn(mover(3, 1, 55.2, 19.8, 3_000.0, 120.0, 180.0)).unwrap();
+        e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 3, 3, 2, 4)], stores: vec![], channels: 3 }).unwrap();
+        e
+    };
+    let mut a = build();
+    let initial = a.snapshot();
+    a.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Unit(UnitId(2)), salvo: 3 });
+    a.run_until(Tick(100 * 5));
+    a.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Unit(UnitId(3)), salvo: 2 });
+    a.run_until(Tick(100 * 12));
+    assert!(!a.munitions().is_empty(), "rounds in flight at the save");
+    let bytes = a.snapshot().to_bytes();
+    let mut b = Engine::from_snapshot(&Snapshot::from_bytes(&bytes).unwrap()).unwrap();
+    a.run_until(Tick(100 * 90));
+    b.run_until(Tick(100 * 90));
+    assert_eq!(a.fingerprint(), b.fingerprint());
+    assert_eq!(a.engagements(), b.engagements());
+    let c = Engine::replay(&initial, a.journal(), Tick(100 * 90), &a.land()).unwrap();
+    assert_eq!(a.fingerprint(), c.fingerprint());
+    assert_eq!(a.engagements(), c.engagements());
+    assert_eq!(launches(&a).len(), 5);
+    let _ = build();
+}

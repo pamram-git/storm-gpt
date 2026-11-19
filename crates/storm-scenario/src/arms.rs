@@ -1,0 +1,108 @@
+//! Weapons of the units, built from the compiled equipment base (lot P5.2).
+//!
+//! Each DB3K mount fitted to the platform becomes one launcher per weapon type it holds by
+//! default (rounds ready, rounds in the mount's reserve, cycle and reload times, arcs);
+//! magazines become stores; an aircraft carries one loadout (named in the scenario, otherwise
+//! the one with the most guided weapons: provisional until the missions of P8 and P9 choose).
+
+use std::collections::BTreeMap;
+use storm_core::engine::weapons::{Arsenal, Launcher, Store, WeaponKind, WeaponModel};
+use storm_core::engine::{Engine, UnitId};
+use storm_core::time::Tick;
+use storm_data::{Base, Load, Platform, Weapon};
+
+/// Engine weapon type from a base weapon; `None` when it can engage nothing.
+pub fn weapon_model(w: &Weapon) -> Option<WeaponModel> {
+    let x = &w.detail.as_ref()?.value;
+    let kind = match x.type_code {
+        2001 | 2012 | 2014 | 8001..=8003 => WeaponKind::Missile,
+        2004 | 2013 => WeaponKind::Gun,
+        2002 => WeaponKind::Rocket,
+        2003 => WeaponKind::Bomb,
+        4001 | 4012 => WeaponKind::Torpedo,
+        2005..=2007 => WeaponKind::Decoy,
+        _ => WeaponKind::Other,
+    };
+    let range_max = [x.range[0].max, x.range[1].max, x.range[2].max, x.range[3].max];
+    if range_max.iter().all(|r| *r <= 0.0) { return None; }
+    let table = x.propulsion.iter().flat_map(|e| e.performance.iter()).map(|r| r.speed).fold(0.0_f64, f64::max);
+    // Placeholder speed until the energy model of P5.3: fastest row of the speed table, torpedo
+    // speeds, else a figure by family.
+    let speed = match (kind, x.torpedo) {
+        (WeaponKind::Torpedo, Some(t)) => t.full_speed.max(t.cruise_speed),
+        _ if table > 0.0 => table,
+        (WeaponKind::Gun, _) => 900.0,
+        (WeaponKind::Bomb, _) => 250.0,
+        (WeaponKind::Rocket, _) => 600.0,
+        _ => 300.0,
+    };
+    Some(WeaponModel {
+        name: w.name.clone(), kind,
+        range_min: [x.range[0].min, x.range[1].min, x.range[2].min, x.range[3].min], range_max, speed,
+        explosive: x.warheads.iter().map(|h| h.explosive_mass * h.count as f64).sum(), pok: x.pok,
+        needs_channel: x.codes.iter().any(|c| matches!(c, 1001 | 1002)),
+    })
+}
+
+fn ticks(s: f64) -> u64 { (s.max(0.0) * 100.0).round() as u64 }
+
+/// Model index of a weapon, added once per scenario.
+fn model_of(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32>>, key: &str) -> Option<u32> {
+    let ck = format!("wpn:{key}");
+    if let Some(i) = cache.get(&ck) { return *i; }
+    let i = base.weapons.iter().find(|w| w.key == key).and_then(weapon_model).map(|m| e.add_weapon_model(m));
+    cache.insert(ck, i);
+    i
+}
+
+/// Guided rounds of a loadout (for the default choice).
+fn guided(base: &Base, l: &[Load]) -> u32 {
+    l.iter().filter(|x| base.weapons.iter().any(|w| w.key == x.weapon && w.detail.as_ref().is_some_and(|d| d.value.type_code == 2001))).map(|x| x.default).sum()
+}
+
+/// Fit the weapons of a platform to a unit; `loadout` names an aircraft loadout (part of its name).
+pub fn fit_weapons(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32>>, unit: UnitId, p: &Platform, loadout: Option<&str>) -> Result<(), String> {
+    let Some(arms) = p.arms.as_ref().map(|a| &a.value) else { return Ok(()) };
+    let mut a = Arsenal::default();
+    let mut directors: Vec<&str> = Vec::new();
+    for m in &arms.mounts {
+        for l in m.weapons.iter().filter(|l| l.default > 0) {
+            let Some(w) = model_of(e, base, cache, &l.weapon) else { continue };
+            let reserve = m.reserve_weapons.iter().filter(|r| r.weapon == l.weapon).map(|r| r.default).sum();
+            let cycle = if l.cycle > 0.0 { l.cycle } else { m.cycle };
+            a.launchers.push(Launcher { weapon: w, ready: l.default, capacity: l.default, reserve, cycle: ticks(cycle).max(1),
+                reload: ticks(if m.reload > 0.0 { m.reload } else { cycle }).max(1), arcs: if m.arcs == 0 { u16::MAX } else { m.arcs },
+                next: Tick(0), loading: None, salvo: None });
+            directors.extend(m.directors.iter().map(String::as_str));
+        }
+    }
+    if !arms.loadouts.is_empty() {
+        let chosen = match loadout {
+            Some(n) => Some(arms.loadouts.iter().find(|l| l.name.to_lowercase().contains(&n.to_lowercase()))
+                .ok_or_else(|| format!("{}: no loadout matching {n:?}", p.name))?),
+            None => arms.loadouts.iter().max_by_key(|l| (guided(base, &l.weapons), std::cmp::Reverse(l.key.clone()))),
+        };
+        for l in chosen.into_iter().flat_map(|o| o.weapons.iter()).filter(|l| l.default > 0) {
+            let Some(w) = model_of(e, base, cache, &l.weapon) else { continue };
+            a.launchers.push(Launcher { weapon: w, ready: l.default, capacity: l.default, reserve: 0, cycle: ticks(if l.cycle > 0.0 { l.cycle } else { 1.0 }).max(1),
+                reload: 100, arcs: u16::MAX, next: Tick(0), loading: None, salvo: None });
+        }
+    }
+    for g in &arms.magazines {
+        for l in g.weapons.iter().filter(|l| l.default > 0) {
+            let Some(w) = model_of(e, base, cache, &l.weapon) else { continue };
+            a.stores.push(Store { weapon: w, count: l.default, cycle: ticks(if l.cycle > 0.0 { l.cycle } else { g.cycle }).max(1) });
+        }
+    }
+    if a.launchers.is_empty() && a.stores.is_empty() { return Ok(()); }
+    // Fire-control channels: illumination channels of the platform's sensors that can direct its
+    // mounts; at least one per director carried when a weapon needs a channel.
+    directors.sort_unstable();
+    directors.dedup();
+    let carried: Vec<&storm_data::Sensor> = directors.iter().filter(|d| p.sensors.iter().any(|s| s == *d))
+        .filter_map(|d| base.sensors.iter().find(|s| s.key == *d)).collect();
+    a.channels = carried.iter().map(|s| s.detail.as_ref().map(|x| x.value.max_contacts[3]).unwrap_or(0).max(1)).sum();
+    let needs = a.launchers.iter().any(|l| e.weapon_model(l.weapon).is_some_and(|m| m.needs_channel));
+    if needs && a.channels == 0 { a.channels = 1; }
+    e.fit_weapons(unit, a)
+}

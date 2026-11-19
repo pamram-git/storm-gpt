@@ -155,6 +155,8 @@ pub struct UnitFileSpec {
     pub delay_min: f64,
     /// Emission state: "silence", "navigation", "radars" or "actif" (default by unit type).
     pub emcon: Option<String>,
+    /// Aircraft loadout: part of its DB3K name (default: the one with the most guided weapons).
+    pub loadout: Option<String>,
 }
 fn one() -> u32 { 1 }
 
@@ -299,6 +301,7 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
                 None => None,
             };
             models::fit_sensors(&mut e, base, &mut sensor_cache, id, p, emcon)?;
+            crate::arms::fit_weapons(&mut e, base, &mut sensor_cache, id, p, u.loadout.as_deref())?;
             names.insert(id.0, label);
             let at = tick_of_min(u.delay_min);
             let mut orders = Vec::new();

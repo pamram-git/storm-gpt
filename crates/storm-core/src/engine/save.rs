@@ -21,8 +21,9 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// and sea state in the image. Format 3 (lot P4): sensor models, sensors fitted and the tactical
 /// picture of each side. Format 4 (lot P4.7): tracks by contact number, with velocity, bearings
 /// and fix. Formats 2 and 3 are still read (format 3 tracks are carried over, format 2 has no
-/// sensors).
-pub const SAVE_FORMAT: u32 = 4;
+/// sensors). Format 5 (lot P5.2): weapon models, arsenals, munitions in flight and the
+/// engagement log; format 4 is read with no weapons.
+pub const SAVE_FORMAT: u32 = 5;
 /// Key frame period: 15 simulated minutes.
 pub const KEYFRAME_TICKS: u64 = 15 * 60 * 100;
 
@@ -47,6 +48,18 @@ pub struct Snapshot {
     pub fits: super::sense::Fits,
     pub pictures: super::sense::Pictures,
     pub signatures: super::sense::Signatures,
+    pub weapon_models: super::weapons::WeaponModels,
+    pub arsenals: super::weapons::Arsenals,
+    pub munitions: super::weapons::Munitions,
+    pub engagements: super::weapons::EngageLog,
+}
+
+/// Format 4 image (lot P4.7–P4.10): no weapons.
+#[derive(Deserialize)]
+struct SnapshotV4 {
+    seed: u64, tick: Tick, units: Vec<Unit>, next_seq: u64, pending: Vec<((Tick, u64), super::Command)>, journal: Vec<JournalEntry>,
+    stats: Stats, air_models: AirModels, weather: WeatherData, sea_models: SeaModels, ground_models: GroundModels, epoch: Epoch, routes: Routes,
+    sensor_models: super::sense::SensorModels, fits: super::sense::Fits, pictures: super::sense::Pictures, signatures: super::sense::Signatures,
 }
 
 /// Format 2 image (lot P3), read and completed with empty sensor data.
@@ -98,13 +111,14 @@ impl Snapshot {
     pub fn from_bytes(b: &[u8]) -> Result<Snapshot, SaveError> {
         if b.len() < 12 || &b[..8] != MAGIC { return Err(SaveError::NotASave); }
         let v = u32::from_le_bytes([b[8], b[9], b[10], b[11]]);
-        if v != SAVE_FORMAT && v != 2 && v != 3 { return Err(SaveError::Format(v)); }
+        if v != SAVE_FORMAT && !(2..=4).contains(&v) { return Err(SaveError::Format(v)); }
         let raw = lz4_flex::decompress_size_prepended(&b[12..]).map_err(|e| SaveError::Corrupt(e.to_string()))?;
         if v == 2 {
             let o: SnapshotV2 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
             return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
                 stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
-                epoch: o.epoch, routes: o.routes, sensor_models: Default::default(), fits: Default::default(), pictures: Default::default(), signatures: Default::default() });
+                epoch: o.epoch, routes: o.routes, sensor_models: Default::default(), fits: Default::default(), pictures: Default::default(), signatures: Default::default(),
+                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default() });
         }
         if v == 3 {
             let o: SnapshotV3 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -119,7 +133,15 @@ impl Snapshot {
             }).collect());
             return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
                 stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
-                epoch: o.epoch, routes: o.routes, sensor_models: o.sensor_models, fits: o.fits, pictures, signatures: o.signatures });
+                epoch: o.epoch, routes: o.routes, sensor_models: o.sensor_models, fits: o.fits, pictures, signatures: o.signatures,
+                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default() });
+        }
+        if v == 4 {
+            let o: SnapshotV4 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
+            return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
+                stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
+                epoch: o.epoch, routes: o.routes, sensor_models: o.sensor_models, fits: o.fits, pictures: o.pictures, signatures: o.signatures,
+                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default() });
         }
         bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))
     }
@@ -141,6 +163,10 @@ impl Engine {
             fits: self.world.resource::<super::sense::Fits>().clone(),
             pictures: self.world.resource::<super::sense::Pictures>().clone(),
             signatures: self.world.resource::<super::sense::Signatures>().clone(),
+            weapon_models: self.world.resource::<super::weapons::WeaponModels>().clone(),
+            arsenals: self.world.resource::<super::weapons::Arsenals>().clone(),
+            munitions: self.world.resource::<super::weapons::Munitions>().clone(),
+            engagements: self.world.resource::<super::weapons::EngageLog>().clone(),
         }
     }
 
@@ -158,6 +184,10 @@ impl Engine {
         *e.world.resource_mut::<super::sense::Fits>() = s.fits.clone();
         *e.world.resource_mut::<super::sense::Pictures>() = s.pictures.clone();
         *e.world.resource_mut::<super::sense::Signatures>() = s.signatures.clone();
+        *e.world.resource_mut::<super::weapons::WeaponModels>() = s.weapon_models.clone();
+        *e.world.resource_mut::<super::weapons::Arsenals>() = s.arsenals.clone();
+        *e.world.resource_mut::<super::weapons::Munitions>() = s.munitions.clone();
+        *e.world.resource_mut::<super::weapons::EngageLog>() = s.engagements.clone();
         for u in &s.units {
             if e.index.contains_key(&u.id) { return Err(format!("save: unit {} appears twice", u.id.0)); }
             e.insert(*u);

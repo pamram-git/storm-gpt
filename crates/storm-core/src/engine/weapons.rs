@@ -1,0 +1,318 @@
+//! Engagements (lot P5.2): weapons fitted to units, fire orders, munitions in flight.
+//!
+//! - A unit carries an `Arsenal`: launchers (one per mount and weapon type, with ready rounds,
+//!   a reserve in the mount, a cycle time and a reload time), magazines, and fire-control
+//!   channels for the weapons that need illumination.
+//! - `Command::Fire` queues a salvo on a launcher against an aim (a contact of the side's
+//!   picture, a unit for scripted tests, or a point). Rounds leave at the launcher's cycle,
+//!   while rounds are ready and a channel is free.
+//! - Munitions are objects of the engine, stepped at 10 Hz in id order. Their flight here is a
+//!   placeholder (pursuit at a constant speed on a range budget): the energy model of P5.3, the
+//!   guidance and seekers of P5.4 and the endgame of P5.5 replace it. A munition that reaches
+//!   its aim point "arrives": the nearest enemy unit of the aimed domain within `ARRIVAL_RADIUS`
+//!   is reported as reached; no damage is done before P5.8.
+//!
+//! Determinism: launchers and munitions are visited in (unit id, launcher index) and munition id
+//! order; munition ids are allocated in that order; no random draw is made in this lot.
+
+use super::sense::{self, Pictures, AIR, LAND, SUBSURFACE, SURFACE};
+use super::{Clock, Unit, UnitId};
+use crate::math;
+use crate::time::Tick;
+use bevy_ecs::prelude::*;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+/// Step of the munition update (s): the 10 Hz schedule.
+pub const DT: f64 = 0.1;
+/// Distance (m) within which a unit counts as reached when a munition arrives at its aim point
+/// (placeholder: the basket a seeker would search, until P5.4 and P5.5).
+pub const ARRIVAL_RADIUS: f64 = 500.0;
+/// Engagement log length kept (oldest entries dropped first).
+pub const LOG_MAX: usize = 4096;
+
+/// Family of a weapon.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum WeaponKind { Missile, Gun, Rocket, Bomb, Torpedo, Decoy, Other }
+
+/// Target domain index: air, surface, land, subsurface (the order of the equipment base).
+pub fn domain_index(bits: u8) -> Option<usize> {
+    if bits & AIR != 0 { Some(0) } else if bits & SURFACE != 0 { Some(1) } else if bits & LAND != 0 { Some(2) } else if bits & SUBSURFACE != 0 { Some(3) } else { None }
+}
+
+/// A weapon type in play (SI units).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct WeaponModel {
+    pub name: String,
+    pub kind: WeaponKind,
+    /// Minimum and maximum range (m) by target domain (air, surface, land, subsurface); a maximum
+    /// of 0 means the weapon cannot engage that domain.
+    pub range_min: [f64; 4],
+    pub range_max: [f64; 4],
+    /// Mean flight speed (m/s), placeholder kinematics until P5.3.
+    pub speed: f64,
+    /// Explosive mass (kg) and DB3K kill probability by domain (fallback of decision 2).
+    pub explosive: f64,
+    pub pok: [f64; 4],
+    /// Needs a fire-control channel (illumination or command guidance) while in flight.
+    pub needs_channel: bool,
+}
+
+/// One launcher: a mount with one weapon type.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Launcher {
+    /// Index in `WeaponModels`.
+    pub weapon: u32,
+    /// Rounds ready to fire, the most the mount holds ready, and rounds in the mount's reserve.
+    pub ready: u32,
+    pub capacity: u32,
+    pub reserve: u32,
+    /// Ticks between two rounds, and to bring one round from the reserve.
+    pub cycle: u64,
+    pub reload: u64,
+    /// Arcs of fire (bit per 22.5° clockwise from the bow; all bits set = all round).
+    pub arcs: u16,
+    /// Earliest tick of the next round; tick at which the round being brought up is ready.
+    pub next: Tick,
+    pub loading: Option<Tick>,
+    /// Salvo being fired.
+    pub salvo: Option<Salvo>,
+}
+
+/// Rounds still to fire at an aim.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Salvo { pub aim: Aim, pub left: u32 }
+
+/// A magazine holding rounds of one weapon type for the launchers of the same weapon.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Store { pub weapon: u32, pub count: u32, pub cycle: u64 }
+
+/// Everything a unit can fire.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Arsenal {
+    pub launchers: Vec<Launcher>,
+    pub stores: Vec<Store>,
+    /// Fire-control channels for weapons that need one (illumination, command guidance).
+    pub channels: u32,
+}
+
+impl Arsenal {
+    /// Rounds of a weapon left anywhere on the unit.
+    pub fn rounds(&self, weapon: u32) -> u32 {
+        self.launchers.iter().filter(|l| l.weapon == weapon).map(|l| l.ready + l.reserve + l.loading.is_some() as u32).sum::<u32>()
+            + self.stores.iter().filter(|s| s.weapon == weapon).map(|s| s.count).sum::<u32>()
+    }
+}
+
+/// What a munition is fired at.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub enum Aim {
+    /// A contact of the shooter's side picture (the normal case: the side fires at what it believes).
+    Contact(u32),
+    /// A unit, whatever the picture says (scripted tests and the scenario).
+    Unit(UnitId),
+    /// A fixed point (lat, lon in radians, altitude m).
+    Point { lat: f64, lon: f64, alt: f64 },
+}
+
+/// A munition in flight.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Munition {
+    pub id: u32,
+    pub weapon: u32,
+    pub shooter: UnitId,
+    pub side: u8,
+    pub aim: Aim,
+    /// Domain index of the aim (air, surface, land, subsurface).
+    pub domain: u8,
+    pub lat: f64,
+    pub lon: f64,
+    pub alt: f64,
+    pub hdg: f64,
+    pub spd: f64,
+    pub launched: Tick,
+    /// Distance it can still fly (m).
+    pub range_left: f64,
+    /// Holds a fire-control channel of its shooter.
+    pub channel: bool,
+    /// Last aim point known (lat, lon, alt): flown to when the aim is lost.
+    pub aim_point: (f64, f64, f64),
+}
+
+/// Why a munition ended without reaching a unit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Loss { Missed, OutOfRange }
+
+/// Engagement log entry.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub enum Event {
+    Launch { t: Tick, munition: u32, shooter: UnitId, weapon: u32, aim: Aim },
+    Arrival { t: Tick, munition: u32, target: UnitId, miss: f64 },
+    Lost { t: Tick, munition: u32, why: Loss },
+}
+
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct WeaponModels(pub Vec<WeaponModel>);
+
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Arsenals(pub BTreeMap<UnitId, Arsenal>);
+
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Munitions { pub live: BTreeMap<u32, Munition>, pub next_id: u32 }
+
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct EngageLog(pub Vec<Event>);
+
+impl EngageLog {
+    fn push(&mut self, e: Event) {
+        self.0.push(e);
+        if self.0.len() > LOG_MAX { let n = self.0.len() - LOG_MAX; self.0.drain(..n); }
+    }
+}
+
+/// Position, altitude and domain bits of an aim as the shooter's side sees it at `t`.
+fn aim_point(aim: Aim, side: u8, units: &BTreeMap<UnitId, &Unit>, pics: &Pictures, t: Tick) -> Option<(f64, f64, f64, u8)> {
+    match aim {
+        Aim::Unit(id) => units.get(&id).filter(|u| u.alive).map(|u| (u.lat, u.lon, u.alt, sense::domain_of(u))),
+        Aim::Point { lat, lon, alt } => Some((lat, lon, alt, if alt < 0.0 { SUBSURFACE } else { SURFACE | LAND })),
+        Aim::Contact(c) => {
+            let tr = pics.0.get(&side)?.tracks.get(&c)?;
+            if !tr.solved { return None; }
+            // Dead reckoning from the last update.
+            let dt = t.0.saturating_sub(tr.last.0) as f64 * crate::time::TICK_S;
+            let (n, e) = (tr.vn * dt, tr.ve * dt);
+            let (la, lo) = super::motion::destination(tr.lat, tr.lon, math::atan2(e, n), math::sqrt(n * n + e * e));
+            Some((la, lo, tr.alt, if tr.domain != 0 { tr.domain } else { tr.sensed }))
+        }
+    }
+}
+
+fn in_arcs(arcs: u16, shooter: &Unit, brg: f64) -> bool {
+    if arcs == u16::MAX { return true; }
+    let rel = math::wrap_tau(brg - shooter.hdg);
+    let sector = ((rel / (math::TAU / 16.0)) as u32).min(15);
+    arcs & (1 << sector) != 0
+}
+
+/// Check a fire order and queue its salvo; false when it cannot be fired (journaled anyway).
+pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: Aim, salvo: u32) -> bool {
+    let t = world.resource::<Clock>().tick;
+    let units: Vec<Unit> = world.query::<&Unit>().iter(world).copied().collect();
+    let map: BTreeMap<UnitId, &Unit> = units.iter().map(|u| (u.id, u)).collect();
+    let Some(shooter) = map.get(&unit).copied() else { return false };
+    if !shooter.alive || salvo == 0 { return false; }
+    let Some(arsenal) = world.resource::<Arsenals>().0.get(&unit) else { return false };
+    let Some(l) = arsenal.launchers.get(launcher as usize).copied() else { return false };
+    if arsenal.rounds(l.weapon) == 0 { return false; }
+    let Some(m) = world.resource::<WeaponModels>().0.get(l.weapon as usize) else { return false };
+    let Some((la, lo, _, dom)) = aim_point(aim, shooter.side, &map, world.resource::<Pictures>(), t) else { return false };
+    let Some(d) = domain_index(dom) else { return false };
+    let (dist, brg) = super::motion::distance_bearing(shooter.lat, shooter.lon, la, lo);
+    if m.range_max[d] <= 0.0 || dist > m.range_max[d] || dist < m.range_min[d] || !in_arcs(l.arcs, shooter, brg) { return false; }
+    if let Some(l) = world.resource_mut::<Arsenals>().0.get_mut(&unit).and_then(|a| a.launchers.get_mut(launcher as usize)) {
+        l.salvo = Some(Salvo { aim, left: salvo });
+    }
+    true
+}
+
+/// 10 Hz step: reloads, launches, munition flight and arrivals.
+pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>,
+                   mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>) {
+    let t = clock.tick;
+    // Nothing to do (the usual case outside combat): no round in flight, no salvo, nothing to reload.
+    let busy = !mun.live.is_empty() || arsenals.0.values().any(|a| a.launchers.iter().any(|l| l.salvo.is_some() || l.loading.is_some()
+        || (l.ready < l.capacity && (l.reserve > 0 || a.stores.iter().any(|s| s.weapon == l.weapon && s.count > 0)))));
+    if !busy { return; }
+    let units: BTreeMap<UnitId, &Unit> = q.iter().map(|u| (u.id, u)).collect();
+    // Channels held by munitions in flight, per shooter.
+    let mut held: BTreeMap<UnitId, u32> = BTreeMap::new();
+    for m in mun.live.values().filter(|m| m.channel) { *held.entry(m.shooter).or_default() += 1; }
+
+    // Launchers, in (unit, launcher) order.
+    let ids: Vec<UnitId> = arsenals.0.keys().copied().collect();
+    for id in ids {
+        let Some(u) = units.get(&id).copied() else { continue };
+        let a = arsenals.0.get_mut(&id).expect("key just read");
+        if !u.alive { for l in a.launchers.iter_mut() { l.salvo = None; } continue; }
+        for li in 0..a.launchers.len() {
+            let w = a.launchers[li].weapon;
+            // Bring one round up from the mount's reserve, else from a magazine of the same weapon;
+            // it is ready after the reload (or magazine transfer) time.
+            let l = a.launchers[li];
+            match l.loading {
+                Some(at) if t >= at => { let l = &mut a.launchers[li]; l.ready += 1; l.loading = None; }
+                None if l.ready < l.capacity => {
+                    if l.reserve > 0 {
+                        let l = &mut a.launchers[li];
+                        l.reserve -= 1; l.loading = Some(Tick(t.0 + l.reload.max(1)));
+                    } else if let Some(s) = a.stores.iter_mut().find(|s| s.weapon == w && s.count > 0) {
+                        s.count -= 1;
+                        let at = Tick(t.0 + s.cycle.max(1));
+                        a.launchers[li].loading = Some(at);
+                    }
+                }
+                _ => {}
+            }
+            let l = a.launchers[li];
+            let Some(sv) = l.salvo else { continue };
+            if l.ready == 0 || t < l.next { continue; }
+            let Some(m) = models.0.get(w as usize) else { a.launchers[li].salvo = None; continue };
+            if m.needs_channel && held.get(&id).copied().unwrap_or(0) >= a.channels { continue; }
+            let Some((la, lo, al, dom)) = aim_point(sv.aim, u.side, &units, &pics, t) else { a.launchers[li].salvo = None; continue };
+            let Some(d) = domain_index(dom) else { a.launchers[li].salvo = None; continue };
+            let (_, brg) = super::motion::distance_bearing(u.lat, u.lon, la, lo);
+            let mid = mun.next_id;
+            mun.next_id += 1;
+            let alt = if m.kind == WeaponKind::Torpedo { u.alt.min(-5.0) } else { u.alt };
+            mun.live.insert(mid, Munition { id: mid, weapon: w, shooter: id, side: u.side, aim: sv.aim, domain: d as u8,
+                lat: u.lat, lon: u.lon, alt, hdg: brg, spd: m.speed, launched: t, range_left: m.range_max[d],
+                channel: m.needs_channel, aim_point: (la, lo, al) });
+            if m.needs_channel { *held.entry(id).or_default() += 1; }
+            log.push(Event::Launch { t, munition: mid, shooter: id, weapon: w, aim: sv.aim });
+            let l = &mut a.launchers[li];
+            l.ready -= 1;
+            l.next = Tick(t.0 + l.cycle.max(1));
+            l.salvo = if sv.left > 1 { Some(Salvo { aim: sv.aim, left: sv.left - 1 }) } else { None };
+        }
+    }
+
+    // Munitions, in id order.
+    let mut ended = Vec::new();
+    for (&mid, m) in mun.live.iter_mut() {
+        let Some(wm) = models.0.get(m.weapon as usize) else { ended.push((mid, None)); continue };
+        if let Some((la, lo, al, _)) = aim_point(m.aim, m.side, &units, &pics, t) { m.aim_point = (la, lo, al); }
+        let (la, lo, al) = m.aim_point;
+        let (dist, brg) = super::motion::distance_bearing(m.lat, m.lon, la, lo);
+        let step = m.spd * DT;
+        if dist <= step {
+            (m.lat, m.lon) = (la, lo);
+            m.alt = if wm.kind == WeaponKind::Torpedo { al.min(-5.0) } else { al };
+            ended.push((mid, Some(())));
+            continue;
+        }
+        (m.lat, m.lon) = super::motion::destination(m.lat, m.lon, brg, step);
+        m.hdg = brg;
+        // Altitude: straight towards the aim altitude over the remaining distance.
+        let target_alt = if wm.kind == WeaponKind::Torpedo { al.min(-5.0) } else { al };
+        m.alt += (target_alt - m.alt) * (step / dist).min(1.0);
+        m.range_left -= step;
+        if m.range_left <= 0.0 { ended.push((mid, None)); }
+    }
+    for (mid, arrived) in ended {
+        let Some(m) = mun.live.remove(&mid) else { continue };
+        if arrived.is_none() { log.push(Event::Lost { t, munition: mid, why: Loss::OutOfRange }); continue; }
+        // Nearest unit of another side, in the aimed domain, within the arrival radius.
+        let bit = [AIR, SURFACE, LAND, SUBSURFACE][m.domain as usize];
+        let mut best: Option<(f64, UnitId)> = None;
+        for u in units.values().filter(|u| u.alive && u.side != m.side && sense::domain_of(u) & bit != 0) {
+            let (d, _) = super::motion::distance_bearing(m.lat, m.lon, u.lat, u.lon);
+            let dz = u.alt - m.alt;
+            let r = math::sqrt(d * d + dz * dz);
+            if r <= ARRIVAL_RADIUS && best.is_none_or(|(b, bid)| r < b || (r == b && u.id < bid)) { best = Some((r, u.id)); }
+        }
+        log.push(match best {
+            Some((r, id)) => Event::Arrival { t, munition: mid, target: id, miss: r },
+            None => Event::Lost { t, munition: mid, why: Loss::Missed },
+        });
+    }
+}

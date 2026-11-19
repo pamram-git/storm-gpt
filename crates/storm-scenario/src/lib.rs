@@ -5,6 +5,7 @@
 //! eight riparian states in the west; every unit is ordered towards the other side's area.
 //! Deterministic: platform choice and positions come from counter-based draws.
 
+pub mod arms;
 pub mod file;
 pub mod models;
 
@@ -90,6 +91,7 @@ pub fn build(base: &Base, n: usize, seed: u64) -> Result<Engine, String> {
         };
         e.spawn(UnitSpec { id, side: red as u8, platform, lat, lon, alt, hdg: 0.0, max_speed: vmax, motion, spd, fuel, home: None })?;
         models::fit_sensors(&mut e, base, &mut sensor_cache, id, &base.platforms[platform as usize], None)?;
+        arms::fit_weapons(&mut e, base, &mut sensor_cache, id, &base.platforms[platform as usize], None)?;
         let ((ta0, ta1), (to0, to1)) = area(!red);
         e.submit(Command::Goto { unit: id, lat: (ta0 + r(i, 6) * (ta1 - ta0)) * DEG, lon: (to0 + r(i, 7) * (to1 - to0)) * DEG, speed });
     }
