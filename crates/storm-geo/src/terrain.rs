@@ -102,7 +102,19 @@ pub struct Terrain {
     levels: Vec<u8>,
     cache: RwLock<Cache>,
     clock: AtomicU64,
+    /// Unique identity of this instance, for the thread-local memo.
+    id: u64,
 }
+
+static NEXT_TERRAIN: AtomicU64 = AtomicU64::new(1);
+
+thread_local! {
+    /// Last tiles read by this thread: (terrain identity, key, data), most recent first. Spares
+    /// the shared cache's lock and counters on runs of samples in the same tiles.
+    static LAST_TILES: std::cell::RefCell<Vec<LastTile>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+const LAST_TILES_MAX: usize = 6;
+type LastTile = (u64, TileKey, Arc<[i16]>);
 
 impl Terrain {
     /// Opens a terrain folder. `capacity` = number of decoded tiles kept in memory
@@ -118,6 +130,7 @@ impl Terrain {
             levels,
             cache: RwLock::new(Cache { cells: BTreeMap::new(), tiles: BTreeMap::new(), capacity: capacity.max(4) }),
             clock: AtomicU64::new(0),
+            id: NEXT_TERRAIN.fetch_add(1, Ordering::Relaxed),
         })
     }
 
@@ -184,6 +197,26 @@ impl Terrain {
 
     fn tile(&self, level: u8, lat: i32, lon: i32, t: u32) -> Option<Arc<[i16]>> {
         let key = (level, lat, lon, t);
+        let hit = LAST_TILES.with(|l| {
+            let mut l = l.borrow_mut();
+            let k = l.iter().position(|(id, k, _)| *id == self.id && *k == key)?;
+            let e = l.remove(k);
+            let d = e.2.clone();
+            l.insert(0, e);
+            Some(d)
+        });
+        if hit.is_some() { return hit; }
+        let d = self.tile_shared(key)?;
+        LAST_TILES.with(|l| {
+            let mut l = l.borrow_mut();
+            l.insert(0, (self.id, key, d.clone()));
+            l.truncate(LAST_TILES_MAX);
+        });
+        Some(d)
+    }
+
+    fn tile_shared(&self, key: TileKey) -> Option<Arc<[i16]>> {
+        let (level, lat, lon, t) = key;
         let now = self.clock.fetch_add(1, Ordering::Relaxed);
         {
             let c = self.cache.read().unwrap_or_else(|p| p.into_inner());

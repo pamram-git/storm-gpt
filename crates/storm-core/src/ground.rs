@@ -71,6 +71,10 @@ pub trait Land: Send + Sync {
     fn elevation(&self, lat: f64, lon: f64) -> f64;
     /// Land cover at (lat, lon) in radians.
     fn cover(&self, lat: f64, lon: f64) -> Cover;
+    /// Height (m, sea level at least) that a ground-level line of sight meets at (lat, lon) in
+    /// radians: ground plus the obstacle height of the cover. Implementations may answer on a
+    /// coarser grid (detection masking, lot P4.9).
+    fn sight_height(&self, lat: f64, lon: f64) -> f64 { self.elevation(lat, lon).max(0.0) + self.cover(lat, lon).obstacle_height() }
 }
 
 /// No land data: sea level, unknown cover.

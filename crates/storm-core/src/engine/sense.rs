@@ -466,7 +466,8 @@ fn masked(land: &dyn crate::ground::Land, memo: &LosMemo, s: &Unit, ds: u8, t: &
     let abs_h = |u: &Unit, d: u8| match d { AIR => u.alt, LAND => u.alt + 2.5, SURFACE => u.alt.max(0.0) + 15.0, _ => u.alt };
     let (h1, h2) = (abs_h(s, ds), abs_h(t, dt));
     if h1.min(h2) > 3000.0 || r < 2000.0 { return false; }
-    const Q: f64 = 0.001 * math::DEG;
+    // Ends snapped to the 15″ squares of the sight grid (lot P4.9).
+    const Q: f64 = math::DEG / 240.0;
     let q = |x: f64| (x / Q).round() as i32;
     let key = (q(s.lat), q(s.lon), (h1 / 10.0).round() as i32, q(t.lat), q(t.lon), (h2 / 10.0).round() as i32, ds, dt);
     if let Some(v) = memo.0.lock().ok().and_then(|m| m.get(&key).copied()) { return v; }
@@ -502,8 +503,7 @@ fn masked_path(land: &dyn crate::ground::Land, slat: f64, slon: f64, h1: f64, tl
         // Height of the line above the curved earth at this point.
         let line = h1 + f * (h2 - h1) - d * (r - d) / (2.0 * re);
         if line > 2500.0 { continue; }
-        let ground = land.elevation(la, lo).max(0.0);
-        if ground + land.cover(la, lo).obstacle_height() > line { return true; }
+        if land.sight_height(la, lo) > line { return true; }
     }
     false
 }

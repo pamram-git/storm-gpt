@@ -12,15 +12,39 @@
 //! typical obstacle height of the cover (`Cover::obstacle_height`).
 
 use crate::terrain::{Terrain, TerrainError};
+use std::cell::RefCell;
+use std::collections::BTreeMap;
 use std::path::Path;
+use std::sync::{Arc, RwLock};
 use storm_core::ground::{Cover, Land};
 use storm_core::math::PI;
+
+/// A block of the sight grid (lat, lon in 1/15°), and a thread's last block.
+type Block = (i32, i32);
+type SightEntry = (usize, Block, Arc<[f32]>);
 
 /// Bare earth, cover and surface relief of a theatre.
 pub struct GeoLand {
     surface: Terrain,
     bare: Option<Terrain>,
     cover: Option<Terrain>,
+    /// Sight heights on the coarse grid, by block of 1/15°, built on first use (lot P4.9).
+    sight: RwLock<BTreeMap<Block, Arc<[f32]>>>,
+    /// Unique identity of this instance, for the thread-local cache.
+    id: usize,
+}
+
+static NEXT_ID: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(1);
+
+/// Coarse grid of sight heights for detection masking: 15″ (about 460 m by 270 m in the
+/// Baltic), each value the bare earth plus the cover obstacle at the centre of its square. A
+/// mask is sampled every 3 km or so: a finer grid would only make the answer noisier and the
+/// lookups slower (tile cache misses on 1″ land cover).
+const SIGHT_PER_DEGREE: usize = 240;
+
+thread_local! {
+    /// Last coarse block used by this thread: (land identity, block, values).
+    static SIGHT_LAST: RefCell<Option<SightEntry>> = const { RefCell::new(None) };
 }
 
 const DEG: f64 = 180.0 / PI;
@@ -31,7 +55,7 @@ impl GeoLand {
     pub fn open(root: impl AsRef<Path>, capacity: usize) -> Result<GeoLand, TerrainError> {
         let root = root.as_ref();
         let opt = |d: &str| if root.join(d).is_dir() { Terrain::open(root.join(d), capacity).ok() } else { None };
-        Ok(GeoLand { surface: Terrain::open(root.join("terrain"), capacity)?, bare: opt("bare"), cover: opt("landcover") })
+        Ok(GeoLand { surface: Terrain::open(root.join("terrain"), capacity)?, bare: opt("bare"), cover: opt("landcover"), sight: RwLock::new(BTreeMap::new()), id: NEXT_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed) })
     }
 
     pub fn has_bare(&self) -> bool { self.bare.is_some() }
@@ -58,6 +82,35 @@ impl GeoLand {
         c.sample(0, j, i).map(|v| Cover::from_worldcover(v.clamp(0, 255) as u8)).unwrap_or(Cover::Unknown)
     }
 
+    /// Sight height (m) on the coarse grid at a point in degrees (see `SIGHT_PER_DEGREE`).
+    /// Built by blocks of 1/15° (16 × 16 values, one land-cover tile), only where asked.
+    pub fn sight_height_deg(&self, lat_deg: f64, lon_deg: f64) -> f64 {
+        const BLOCKS: f64 = 15.0;
+        const N: usize = SIGHT_PER_DEGREE / 15;
+        let block = ((lat_deg * BLOCKS).floor() as i32, (lon_deg * BLOCKS).floor() as i32);
+        let j = (((lat_deg * BLOCKS - f64::from(block.0)) * N as f64) as usize).min(N - 1);
+        let i = (((lon_deg * BLOCKS - f64::from(block.1)) * N as f64) as usize).min(N - 1);
+        let me = self.id;
+        let hit = SIGHT_LAST.with(|l| l.borrow().as_ref().filter(|(id, c, _)| *id == me && *c == block).map(|(_, _, v)| f64::from(v[j * N + i])));
+        if let Some(h) = hit { return h; }
+        let found = self.sight.read().unwrap_or_else(|p| p.into_inner()).get(&block).cloned();
+        let v = match found {
+            Some(v) => v,
+            None => {
+                let step = 1.0 / (BLOCKS * N as f64);
+                let v: Arc<[f32]> = (0..N * N).map(|k| {
+                    let la = f64::from(block.0) / BLOCKS + ((k / N) as f64 + 0.5) * step;
+                    let lo = f64::from(block.1) / BLOCKS + ((k % N) as f64 + 0.5) * step;
+                    (self.bare_height(la, lo).max(0.0) + self.cover_at(la, lo).obstacle_height()) as f32
+                }).collect();
+                self.sight.write().unwrap_or_else(|p| p.into_inner()).entry(block).or_insert(v).clone()
+            }
+        };
+        let h = f64::from(v[j * N + i]);
+        SIGHT_LAST.with(|l| *l.borrow_mut() = Some((me, block, v)));
+        h
+    }
+
     /// Height (m) a ground-level line of sight meets: bare earth plus the cover's obstacle height.
     pub fn ground_surface(&self, lat_deg: f64, lon_deg: f64) -> f64 {
         self.bare_height(lat_deg, lon_deg) + self.cover_at(lat_deg, lon_deg).obstacle_height()
@@ -67,6 +120,7 @@ impl GeoLand {
 impl Land for GeoLand {
     fn elevation(&self, lat: f64, lon: f64) -> f64 { self.bare_height(lat * DEG, lon * DEG) }
     fn cover(&self, lat: f64, lon: f64) -> Cover { self.cover_at(lat * DEG, lon * DEG) }
+    fn sight_height(&self, lat: f64, lon: f64) -> f64 { self.sight_height_deg(lat * DEG, lon * DEG) }
 }
 
 #[cfg(test)]
