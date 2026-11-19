@@ -324,7 +324,7 @@ mod tests {
         let p = Platform { key: "t".into(), name: "test fighter".into(), domain: Domain::Air, class: "db3k-category-2001".into(),
             nations: vec![], in_service: None, length: None, width: None, height: None,
             mass: Some(Traced::new(19_000.0, src.clone(), Confidence::Estimated)), crew: None, max_speed: None, rcs: None,
-            armour: Armour::default(), sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: Some(2001), signatures: None, running_gear: None,
+            armour: Armour::default(), sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: Some(2001), signatures: None, running_gear: None, arms: None, protection: None,
             propulsion: Some(Traced::new(vec![Engine { key: "e".into(), name: "e".into(), kind: EngineKind::Turbofan, count: 1,
                 thrust_military: Some(75_000.0), thrust_afterburner: None, sfc_military: None, sfc_afterburner: None, performance: rows }], src.clone(), Confidence::Estimated)),
             fuel: Some(Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: 3200.0 }], src, Confidence::Estimated)) };

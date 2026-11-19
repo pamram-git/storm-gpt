@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 /// Base format version; bumped on every incompatible change of these types.
 pub mod app6;
 
-pub const BASE_FORMAT: u32 = 6;
+pub const BASE_FORMAT: u32 = 7;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -238,6 +238,10 @@ pub struct Platform {
     pub signatures: Option<Traced<Signatures>>,
     /// Ground vehicles: wheels or tracks (format 6).
     pub running_gear: Option<Traced<RunningGear>>,
+    /// Mounts, magazines and aircraft loadouts (format 7, lot P5.1).
+    pub arms: Option<Traced<Armament>>,
+    /// Damage points, armour by zone, agility (format 7, lot P5.1).
+    pub protection: Option<Traced<Protection>>,
 }
 
 /// Engine family (DB3K `EnumPropulsionType`).
@@ -403,6 +407,217 @@ pub struct Weapon {
     pub penetration_kinetic: Option<Traced<f64>>,
     /// Penetration of the shaped-charge round (m RHA), independent of range.
     pub penetration_shaped: Option<Traced<f64>>,
+    /// Full DB3K record (format 7, lot P5.1).
+    pub detail: Option<Traced<WeaponDetail>>,
+}
+
+/// Arcs of fire or of view: one bit per 22.5° half-sector, clockwise from the bow (bit 0 =
+/// 000–022.5°, bit 15 = 337.5–360°). DB3K names them SB1, SB2, SMF1 … SS2 on the starboard side
+/// and PS1, PS2, PMA1 … PB2 on the port side, numbered clockwise on both sides (checked on known
+/// fits, R-D8).
+pub type Arcs = u16;
+pub const ALL_ARCS: Arcs = u16::MAX;
+
+/// Interval of a quantity; 0 for an unknown bound.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Default)]
+pub struct Span { pub min: f64, pub max: f64 }
+
+/// Altitude limits, above ground and above sea level (m); 0 for an unknown bound.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Default)]
+pub struct AltitudeLimits { pub agl: Span, pub asl: Span }
+
+/// Target domains of the range, kill probability and launch tables, in this order.
+pub const TARGET_DOMAINS: [&str; 4] = ["air", "surface", "land", "subsurface"];
+
+/// One seeker of a weapon: a sensor of the base with its field of view.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Seeker { pub sensor: String, pub arcs: Arcs, pub arcs_max: Arcs }
+
+/// One warhead (DB3K `DataWarhead`).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Warhead {
+    pub key: String,
+    pub name: String,
+    /// DB3K `EnumWarheadType` (2001 blast-frag, 2003 shaped charge, 2008 continuous rod, 3001 torpedo…).
+    pub type_code: u32,
+    /// DB3K damage points (same scale as platform damage points).
+    pub damage_points: f64,
+    /// DB3K `EnumWarheadExplosivesType` and mass of explosive (kg).
+    pub explosive_code: u32,
+    pub explosive_mass: f64,
+    pub count: u32,
+    /// DB3K `EnumWarheadCaliber`.
+    pub caliber_code: u32,
+    /// Cluster bombs: dispersion area length and width (m).
+    pub cluster_area: Option<(f64, f64)>,
+}
+
+/// Weapon release authorisation of DB3K for one target type (`EnumWeaponWRA`), raw codes:
+/// weapon quantity (1–8 rounds, 0 never, −2…−6 relative to the target's missile defence, −99 all),
+/// shooter quantity (−99 as many as needed), automatic fire range (percent of the maximum range,
+/// −99 maximum, 0 none) and self-defence range (nautical miles, −99 maximum, 0 none).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Wra { pub target: u32, pub weapon_qty: i32, pub shooter_qty: i32, pub auto_fire: i32, pub self_defence: i32 }
+
+/// Torpedo speeds (m/s) and ranges (m) at cruise and full speed.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct TorpedoSpeeds { pub cruise_speed: f64, pub cruise_range: f64, pub full_speed: f64, pub full_range: f64 }
+
+/// Full DB3K description of a weapon (format 7, lot P5.1), in SI. Checked units (R-D8): ranges in
+/// nautical miles, speeds in knots, altitudes, CEP and dimensions in metres, climb rate in m/s,
+/// kill probabilities in percent, times in seconds.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct WeaponDetail {
+    /// DB3K `EnumWeaponType` (2001 guided weapon, 2004 gun, 4001 torpedo…) and generation.
+    pub type_code: u32,
+    pub generation: u32,
+    pub length: f64,
+    pub span: f64,
+    pub diameter: f64,
+    /// Rocket motor burn time (s) and mass after burnout (kg), when DB3K gives them (rare).
+    pub burnout_time: Option<f64>,
+    pub burnout_mass: Option<f64>,
+    /// Cruise altitude above ground and above sea level (m); 0 when not given.
+    pub cruise_agl: f64,
+    pub cruise_asl: f64,
+    /// Climb rate (m/s) and snap-up/down altitude (m).
+    pub climb_rate: f64,
+    pub snap_altitude: f64,
+    pub waypoints: u32,
+    /// Illumination time needed in the terminal phase (s), maximum flight time (s), fuse delay (s).
+    pub illumination_time: f64,
+    pub max_flight_time: f64,
+    pub detonation_delay: f64,
+    /// Circular error probable against land and sea targets (m).
+    pub cep_land: f64,
+    pub cep_surface: f64,
+    /// Kill probability (0–1) and range (m) by target domain, see `TARGET_DOMAINS`.
+    pub pok: [f64; 4],
+    pub range: [Span; 4],
+    /// Launch envelope: launcher speed (m/s) and altitude.
+    pub launch_speed: Span,
+    pub launch_altitude: AltitudeLimits,
+    /// Target envelope: target speed (m/s) and altitude.
+    pub target_speed: Span,
+    pub target_altitude: AltitudeLimits,
+    pub torpedo: Option<TorpedoSpeeds>,
+    pub can_act_as_sensor: bool,
+    /// Motor(s) with the speed table by altitude band (rows in m/s); rocket thrust is not in DB3K.
+    pub propulsion: Vec<Engine>,
+    pub seekers: Vec<Seeker>,
+    pub warheads: Vec<Warhead>,
+    /// DB3K `EnumWeaponCode` values (guidance, profiles, fuses, navigation), sorted.
+    pub codes: Vec<u32>,
+    /// DB3K `EnumWeaponTarget` values, sorted.
+    pub targets: Vec<u32>,
+    pub wra: Vec<Wra>,
+    /// Sensors able to guide or illuminate for this weapon (DB3K list, all platforms together).
+    pub directors: Vec<String>,
+    /// Radar cross-section by aspect (m², top = side) and IR detection ranges (m).
+    pub rcs: Option<Aspects>,
+    pub ir_detection: Option<Aspects>,
+}
+
+/// Weapons a mount, magazine or loadout holds (DB3K `DataWeaponRecord`).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Load {
+    pub weapon: String,
+    pub default: u32,
+    pub max: u32,
+    /// Seconds between two rounds or salvoes of this weapon from this mount.
+    pub cycle: f64,
+    /// Rounds per shot.
+    pub multiple: u32,
+    /// Loadouts: optional store and internal carriage.
+    pub optional: bool,
+    pub internal: bool,
+}
+
+/// A weapon mount (launcher, gun, tube), as fitted on one platform.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Mount {
+    pub key: String,
+    pub name: String,
+    /// Seconds between two shots, ready rounds, seconds to bring a round from the mount's own
+    /// magazine and that magazine's capacity.
+    pub cycle: f64,
+    pub capacity: u32,
+    pub reload: f64,
+    pub reserve: u32,
+    pub damage_points: f64,
+    /// Armour as DB3K `EnumArmorType` (1001 none … 2004 special) and its upper bound (m RHA).
+    pub armour_code: u32,
+    pub armour: f64,
+    pub arcs: Arcs,
+    pub hot_reload: bool,
+    pub trainable: bool,
+    pub autonomous: bool,
+    pub weapons: Vec<Load>,
+    pub reserve_weapons: Vec<Load>,
+    /// Fire-control sensors the mount can use (DB3K list, the platform must carry one).
+    pub directors: Vec<String>,
+    /// Sensors built into the mount.
+    pub sensors: Vec<String>,
+}
+
+/// A magazine (ship, submarine, ground unit, facility).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Magazine {
+    pub key: String,
+    pub name: String,
+    /// Seconds to transfer one round, capacity in rounds, armour as for mounts.
+    pub cycle: f64,
+    pub capacity: u32,
+    pub armour_code: u32,
+    pub armour: f64,
+    pub aviation: bool,
+    pub weapons: Vec<Load>,
+}
+
+/// An aircraft loadout (DB3K `DataLoadout`).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Loadout {
+    pub key: String,
+    pub name: String,
+    /// DB3K `EnumLoadoutRole`, time of day, weather and mission profile codes.
+    pub role: u32,
+    pub time_of_day: u32,
+    pub weather: u32,
+    pub profile: u32,
+    /// Seconds to make the aircraft ready, normal and sustained.
+    pub ready_time: f64,
+    pub ready_time_sustained: f64,
+    /// Default combat radius (m) and time on station (s).
+    pub combat_radius: f64,
+    pub time_on_station: f64,
+    pub buddy_illumination: bool,
+    pub weapons: Vec<Load>,
+}
+
+/// Everything a platform carries to fight (format 7).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
+pub struct Armament { pub mounts: Vec<Mount>, pub magazines: Vec<Magazine>, pub loadouts: Vec<Loadout> }
+
+/// Armoured zone of a platform (DB3K fields).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum ArmourZone { General, Belt, Bulkheads, Deck, Bridge, Cic, Engineering, Rudder, Engine, Fuselage, Cockpit }
+
+/// Damage model inputs of a platform (format 7).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
+pub struct Protection {
+    pub damage_points: f64,
+    /// Armour by zone: DB3K `EnumArmorType` code and its upper bound (m RHA); zones without armour omitted.
+    pub armour: BTreeMap<ArmourZone, (u32, f64)>,
+    /// Aircraft agility (DB3K, 1–5+).
+    pub agility: Option<f64>,
+}
+
+/// Upper bound of a DB3K armour class (m RHA): what the class resists.
+pub fn armour_rha(code: u32) -> f64 {
+    match code {
+        1005 => 0.005, 1010 => 0.010, 1015 => 0.015, 1020 => 0.025, 1025 => 0.030, 1030 => 0.035, 1035 => 0.040,
+        2001 => 0.090, 2002 => 0.140, 2003 => 0.200, 2004 => 0.500, _ => 0.0,
+    }
 }
 
 /// The compiled base.
@@ -476,6 +691,7 @@ mod tests {
 
     #[test]
     fn round_trip_and_format_check() {
+        assert_eq!(armour_rha(2002), 0.14);
         let b = Base { format: BASE_FORMAT, theatre: "test".into(), year: 2026, platforms: vec![], sensors: vec![], weapons: vec![] };
         assert_eq!(Base::from_bytes(&b.to_bytes()).unwrap(), b);
         let mut old = b.clone();

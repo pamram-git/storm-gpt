@@ -234,6 +234,200 @@ pub fn db3k_fuel(d: &Connection, link: &str, id: i64) -> Result<Vec<Tank>, Strin
     Ok(out)
 }
 
+/// Lenient numeric read: DB3K stores some booleans as text ('True'/'False') and leaves gaps.
+fn num(r: &rusqlite::Row, i: usize) -> rusqlite::Result<f64> {
+    Ok(match r.get_ref(i)? {
+        rusqlite::types::ValueRef::Integer(n) => n as f64,
+        rusqlite::types::ValueRef::Real(f) => f,
+        rusqlite::types::ValueRef::Text(t) => match std::str::from_utf8(t).unwrap_or("") { "True" | "Yes" | "true" => 1.0, s => s.parse().unwrap_or(0.0) },
+        _ => 0.0,
+    })
+}
+
+/// The 16 arc columns of DB3K (SB1 … PS2, in table order) as a bit mask clockwise from the bow.
+const ARC_COLUMNS: &str = "SB1, SB2, SMF1, SMF2, SMA1, SMA2, SS1, SS2, PB1, PB2, PMF1, PMF2, PMA1, PMA2, PS1, PS2";
+// Half-sectors are numbered clockwise on both sides (checked on the JAS 39 gun, SB1 + PB2, and on
+// the beam torpedo tubes of Visby and Admiral Grigorovich, which mirror each other exactly).
+const ARC_BITS: [u32; 16] = [0, 1, 2, 3, 4, 5, 6, 7, 14, 15, 12, 13, 10, 11, 8, 9];
+fn arcs(r: &rusqlite::Row, first: usize) -> rusqlite::Result<Arcs> {
+    let mut m: Arcs = 0;
+    for (k, bit) in ARC_BITS.iter().enumerate() { if num(r, first + k)? != 0.0 { m |= 1 << bit; } }
+    Ok(m)
+}
+
+/// Weapon records (DB3K `DataWeaponRecord`) listed by a link table, in order.
+fn loads(d: &Connection, link: &str, id: i64, extra: bool, weapon_ids: &mut BTreeMap<i64, ()>) -> Result<Vec<Load>, String> {
+    let e = |x: rusqlite::Error| x.to_string();
+    let cols = if extra { "l.Optional, l.Internal" } else { "0, 0" };
+    let mut q = d.prepare(&format!("select wr.ComponentID, wr.DefaultLoad, wr.MaxLoad, wr.ROF, wr.Multiple, {cols} from {link} l
+            join DataWeaponRecord wr on wr.ID = l.ComponentID where l.ID = ?1 order by l.ComponentNumber, wr.ID")).map_err(e)?;
+    let rows = q.query_map([id], |r| Ok((r.get::<_, i64>(0)?, num(r, 1)?, num(r, 2)?, num(r, 3)?, num(r, 4)?, num(r, 5)?, num(r, 6)?))).map_err(e)?;
+    let mut out = Vec::new();
+    for row in rows {
+        let (w, def, max, rof, mult, opt, int) = row.map_err(e)?;
+        weapon_ids.insert(w, ());
+        out.push(Load { weapon: format!("db3k:weapon:{w}"), default: def.max(0.0) as u32, max: max.max(0.0) as u32, cycle: rof.max(0.0),
+            multiple: mult.max(1.0) as u32, optional: opt != 0.0, internal: int != 0.0 });
+    }
+    Ok(out)
+}
+
+fn sensor_list(d: &Connection, link: &str, id: i64) -> Result<Vec<i64>, String> {
+    let e = |x: rusqlite::Error| x.to_string();
+    let mut q = d.prepare(&format!("select ComponentID from {link} where ID = ?1 order by ComponentNumber, ComponentID")).map_err(e)?;
+    let v = q.query_map([id], |r| r.get::<_, i64>(0)).map_err(e)?.collect::<Result<Vec<_>, _>>().map_err(e)?;
+    Ok(v)
+}
+
+/// Mounts, magazines and loadouts of a DB3K platform (format 7, lot P5.1). Times in seconds
+/// (DB3K "ROF" is the interval between two rounds), armour as `EnumArmorType`.
+fn db3k_armament(d: &Connection, t: &Table, id: i64, sensor_ids: &mut BTreeMap<i64, ()>, weapon_ids: &mut BTreeMap<i64, ()>,
+                 directors: &mut BTreeMap<i64, ()>) -> Result<Armament, String> {
+    let e = |x: rusqlite::Error| x.to_string();
+    let mut a = Armament::default();
+    let mut q = d.prepare(&format!("select l.ComponentID, {ARC_COLUMNS}, m.Name, m.ROF, m.Capacity, m.MagazineROF, m.MagazineCapacity, m.DamagePoints,
+            m.ArmorGeneral, m.CanHotReload, m.Trainable, m.Autonomous from {} l join DataMount m on m.ID = l.ComponentID where l.ID = ?1
+            order by l.ComponentNumber, l.ComponentID", t.mounts)).map_err(e)?;
+    let rows = q.query_map([id], |r| Ok((r.get::<_, i64>(0)?, arcs(r, 1)?, r.get::<_, String>(17)?,
+        [num(r, 18)?, num(r, 19)?, num(r, 20)?, num(r, 21)?, num(r, 22)?, num(r, 23)?, num(r, 24)?, num(r, 25)?, num(r, 26)?]))).map_err(e)?
+        .collect::<Result<Vec<_>, _>>().map_err(e)?;
+    for (mid, arc, name, v) in rows {
+        let code = v[5] as u32;
+        let sensors = sensor_list(d, "DataMountSensors", mid)?;
+        for &s in &sensors { sensor_ids.insert(s, ()); }
+        let dirs = sensor_list(d, "DataMountDirectors", mid)?;
+        for &s in &dirs { directors.insert(s, ()); }
+        a.mounts.push(Mount { key: format!("db3k:mount:{mid}"), name: name.trim().into(), cycle: v[0].max(0.0), capacity: v[1].max(0.0) as u32,
+            reload: v[2].max(0.0), reserve: v[3].max(0.0) as u32, damage_points: v[4].max(0.0), armour_code: code, armour: armour_rha(code), arcs: arc,
+            hot_reload: v[6] != 0.0, trainable: v[7] != 0.0, autonomous: v[8] != 0.0,
+            weapons: loads(d, "DataMountWeapons", mid, false, weapon_ids)?, reserve_weapons: loads(d, "DataMountMagazineWeapons", mid, false, weapon_ids)?,
+            directors: dirs.iter().map(|s| format!("db3k:sensor:{s}")).collect(), sensors: sensors.iter().map(|s| format!("db3k:sensor:{s}")).collect() });
+    }
+    if t.domain != Domain::Air {
+        let link = format!("{}Magazines", t.name);
+        let mut q = d.prepare(&format!("select g.ID, g.Name, g.ROF, g.Capacity, g.ArmorGeneral, g.AviationMagazine from {link} l
+                join DataMagazine g on g.ID = l.ComponentID where l.ID = ?1 order by l.ComponentNumber, l.ComponentID")).map_err(e)?;
+        let rows = q.query_map([id], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, num(r, 2)?, num(r, 3)?, num(r, 4)?, num(r, 5)?))).map_err(e)?
+            .collect::<Result<Vec<_>, _>>().map_err(e)?;
+        for (gid, name, rof, cap, arm, avi) in rows {
+            let code = arm as u32;
+            a.magazines.push(Magazine { key: format!("db3k:magazine:{gid}"), name: name.trim().into(), cycle: rof.max(0.0), capacity: cap.max(0.0) as u32,
+                armour_code: code, armour: armour_rha(code), aviation: avi != 0.0, weapons: loads(d, "DataMagazineWeapons", gid, false, weapon_ids)? });
+        }
+    } else {
+        let mut q = d.prepare("select o.ID, o.Name, o.LoadoutRole, o.TimeofDay, o.Weather, o.DefaultMissionProfile, o.ReadyTime, o.ReadyTime_Sustained,
+                o.DefaultCombatRadius, o.DefaultTimeOnStation, o.RequiresBuddyIllumination from DataAircraftLoadouts l join DataLoadout o on o.ID = l.ComponentID
+                where l.ID = ?1 order by o.ID").map_err(e)?;
+        let rows = q.query_map([id], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?,
+            [num(r, 2)?, num(r, 3)?, num(r, 4)?, num(r, 5)?, num(r, 6)?, num(r, 7)?, num(r, 8)?, num(r, 9)?, num(r, 10)?]))).map_err(e)?
+            .collect::<Result<Vec<_>, _>>().map_err(e)?;
+        for (oid, name, v) in rows {
+            // DB3K: ready times in minutes, combat radius in nautical miles, time on station in minutes.
+            a.loadouts.push(Loadout { key: format!("db3k:loadout:{oid}"), name: name.trim().into(), role: v[0] as u32, time_of_day: v[1] as u32,
+                weather: v[2] as u32, profile: v[3] as u32, ready_time: v[4].max(0.0) * 60.0, ready_time_sustained: v[5].max(0.0) * 60.0,
+                combat_radius: v[6].max(0.0) * NM, time_on_station: v[7].max(0.0) * 60.0, buddy_illumination: v[8] != 0.0,
+                weapons: loads(d, "DataLoadoutWeapons", oid, true, weapon_ids)? });
+        }
+    }
+    Ok(a)
+}
+
+/// Damage points, armour by zone and agility of a DB3K platform (format 7).
+fn db3k_protection(d: &Connection, t: &Table, id: i64) -> Result<Option<Protection>, String> {
+    use ArmourZone::*;
+    let zones: &[(&str, ArmourZone)] = match t.domain {
+        Domain::Air => &[("AircraftEngineArmor", Engine), ("AircraftFuselageArmor", Fuselage), ("AircraftCockpitArmor", Cockpit)],
+        Domain::Surface => &[("ArmorBelt", Belt), ("ArmorBulkheads", Bulkheads), ("ArmorDeck", Deck), ("ArmorBridge", Bridge), ("ArmorCIC", Cic),
+                             ("ArmorEngineering", Engineering), ("ArmorRudder", Rudder)],
+        Domain::Ground | Domain::Facility => &[("ArmorGeneral", General)],
+        Domain::Subsurface => &[],
+    };
+    let mut cols = vec!["DamagePoints", if t.domain == Domain::Air { "Agility" } else { "0" }];
+    cols.extend(zones.iter().map(|z| z.0));
+    let mut q = d.prepare(&format!("select {} from {} where ID = ?1", cols.join(", "), t.name)).map_err(|x| x.to_string())?;
+    let v: Vec<f64> = q.query_row([id], |r| (0..cols.len()).map(|i| num(r, i)).collect()).map_err(|x| x.to_string())?;
+    let mut p = Protection { damage_points: v[0].max(0.0), armour: BTreeMap::new(), agility: (t.domain == Domain::Air && v[1] > 0.0).then_some(v[1]) };
+    for (k, (_, z)) in zones.iter().enumerate() {
+        let code = v[2 + k] as u32;
+        if armour_rha(code) > 0.0 { p.armour.insert(*z, (code, armour_rha(code))); }
+    }
+    Ok((p.damage_points > 0.0 || !p.armour.is_empty() || p.agility.is_some()).then_some(p))
+}
+
+/// Full DB3K record of a weapon (format 7, lot P5.1). Seekers are added to `sensor_ids`,
+/// directors to `directors` (kept later only if some platform of the theatre carries them).
+fn db3k_weapon_detail(d: &Connection, id: i64, sensor_ids: &mut BTreeMap<i64, ()>, directors: &mut BTreeMap<i64, ()>) -> Result<Option<WeaponDetail>, String> {
+    let e = |x: rusqlite::Error| x.to_string();
+    const COLS: &str = "Type, Generation, Length, Span, Diameter, BurnoutTime, BurnoutWeight, CruiseAltitude, CruiseAltitude_ASL, WaypointNumber,
+        IlluminationTime, CEP, CEPSurface, AirPoK, SurfacePoK, LandPoK, SubsurfacePoK, ClimbRate, AirRangeMin, AirRangeMax, SurfaceRangeMin, SurfaceRangeMax,
+        LandRangeMin, LandRangeMax, SubsurfaceRangeMin, SubsurfaceRangeMax, LaunchSpeedMin, LaunchSpeedMax, LaunchAltitudeMin, LaunchAltitudeMax,
+        LaunchAltitudeMin_ASL, LaunchAltitudeMax_ASL, TargetSpeedMin, TargetSpeedMax, TargetAltitudeMin, TargetAltitudeMax, TargetAltitudeMin_ASL,
+        TargetAltitudeMax_ASL, SnapUpDownAltitude, CanActAsSensor, MaxFlightTime, DetonationDelay, TorpedoSpeedCruise, TorpedoRangeCruise,
+        TorpedoSpeedFull, TorpedoRangeFull";
+    let n = COLS.split(',').count();
+    let mut q = d.prepare(&format!("select {COLS} from DataWeapon where ID = ?1")).map_err(e)?;
+    let v: Vec<f64> = match q.query_row([id], |r| (0..n).map(|i| num(r, i)).collect()) {
+        Ok(v) => v, Err(rusqlite::Error::QueryReturnedNoRows) => return Ok(None), Err(x) => return Err(e(x)),
+    };
+    let p = |x: f64| x.max(0.0);
+    let span = |a: f64, b: f64, k: f64| Span { min: p(a) * k, max: p(b) * k };
+    let alt = |a: f64, b: f64, c: f64, f: f64| AltitudeLimits { agl: Span { min: a, max: b }, asl: Span { min: c, max: f } };
+    let torpedo = (v[42] > 0.0 || v[44] > 0.0).then(|| TorpedoSpeeds { cruise_speed: p(v[42]) * KT, cruise_range: p(v[43]) * NM,
+        full_speed: p(v[44]) * KT, full_range: p(v[45]) * NM });
+    let mut seekers = Vec::new();
+    let mut sq = d.prepare(&format!("select ComponentID, {ARC_COLUMNS}, {} from DataWeaponSensors where ID = ?1 order by ComponentNumber, ComponentID",
+        ARC_COLUMNS.split(", ").map(|c| format!("{c}Max")).collect::<Vec<_>>().join(", "))).map_err(e)?;
+    for row in sq.query_map([id], |r| Ok((r.get::<_, i64>(0)?, arcs(r, 1)?, arcs(r, 17)?))).map_err(e)? {
+        let (s, a, m) = row.map_err(e)?;
+        sensor_ids.insert(s, ());
+        seekers.push(Seeker { sensor: format!("db3k:sensor:{s}"), arcs: a, arcs_max: m });
+    }
+    let mut warheads = Vec::new();
+    let mut wq = d.prepare("select h.ID, h.Name, h.Type, h.DamagePoints, h.ExplosivesType, h.ExplosivesWeight, h.NumberOfWarheads, h.ProjectileCaliber,
+            h.ClusterBombDispersionAreaLength, h.ClusterBombDispersionAreaWidth from DataWeaponWarheads l join DataWarhead h on h.ID = l.ComponentID
+            where l.ID = ?1 order by l.ComponentNumber, h.ID").map_err(e)?;
+    for row in wq.query_map([id], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, [num(r, 2)?, num(r, 3)?, num(r, 4)?, num(r, 5)?, num(r, 6)?, num(r, 7)?, num(r, 8)?, num(r, 9)?]))).map_err(e)? {
+        let (h, name, x) = row.map_err(e)?;
+        warheads.push(Warhead { key: format!("db3k:warhead:{h}"), name: name.trim().into(), type_code: x[0] as u32, damage_points: p(x[1]),
+            explosive_code: x[2] as u32, explosive_mass: p(x[3]), count: x[4].max(1.0) as u32, caliber_code: x[5] as u32,
+            cluster_area: (x[6] > 0.0 && x[7] > 0.0).then_some((x[6], x[7])) });
+    }
+    let codes_of = |table: &str| -> Result<Vec<u32>, String> {
+        let mut q = d.prepare(&format!("select distinct CodeID from {table} where ID = ?1 order by 1")).map_err(e)?;
+        let v = q.query_map([id], |r| r.get::<_, i64>(0)).map_err(e)?.map(|c| c.map(|c| c as u32)).collect::<Result<Vec<_>, _>>().map_err(e)?;
+        Ok(v)
+    };
+    let mut wra = Vec::new();
+    let mut rq = d.prepare("select CodeID, WeaponQty, ShooterQty, AutoFireRange, SelfDefenceRange from DataWeaponWRA where ID = ?1 order by CodeID").map_err(e)?;
+    for row in rq.query_map([id], |r| Ok(Wra { target: num(r, 0)? as u32, weapon_qty: num(r, 1)? as i32, shooter_qty: num(r, 2)? as i32,
+        auto_fire: num(r, 3)? as i32, self_defence: num(r, 4)? as i32 })).map_err(e)? { wra.push(row.map_err(e)?); }
+    let dirs = sensor_list(d, "DataWeaponDirectors", id)?;
+    for &s in &dirs { directors.insert(s, ()); }
+    // Signatures: radar in dBsm, IR detection range in nautical miles (no top aspect: side used).
+    let mut gq = d.prepare("select Type, Front, Side, Rear from DataWeaponSignatures where ID = ?1").map_err(e)?;
+    let (mut rcs, mut ir) = (None, None);
+    for row in gq.query_map([id], |r| Ok((num(r, 0)? as i64, num(r, 1)?, num(r, 2)?, num(r, 3)?))).map_err(e)? {
+        let (k, f, s, b) = row.map_err(e)?;
+        if k == 5002 && (f != 0.0 || s != 0.0 || b != 0.0) {
+            let m2 = |db: f64| storm_core::math::pow(10.0, db / 10.0);
+            rcs = Some(Aspects { front: m2(f), side: m2(s), rear: m2(b), top: m2(s) });
+        }
+        if k == 4001 && (f > 0.0 || s > 0.0 || b > 0.0) { ir = Some(Aspects { front: p(f) * NM, side: p(s) * NM, rear: p(b) * NM, top: p(s) * NM }); }
+    }
+    Ok(Some(WeaponDetail {
+        type_code: v[0] as u32, generation: v[1] as u32, length: p(v[2]), span: p(v[3]), diameter: p(v[4]),
+        burnout_time: pos(Some(v[5])), burnout_mass: pos(Some(v[6])), cruise_agl: v[7], cruise_asl: v[8], waypoints: p(v[9]) as u32,
+        illumination_time: p(v[10]), cep_land: p(v[11]), cep_surface: p(v[12]),
+        pok: [p(v[13]) / 100.0, p(v[14]) / 100.0, p(v[15]) / 100.0, p(v[16]) / 100.0], climb_rate: p(v[17]),
+        range: [span(v[18], v[19], NM), span(v[20], v[21], NM), span(v[22], v[23], NM), span(v[24], v[25], NM)],
+        launch_speed: span(v[26], v[27], KT), launch_altitude: alt(v[28], v[29], v[30], v[31]),
+        target_speed: span(v[32], v[33], KT), target_altitude: alt(v[34], v[35], v[36], v[37]),
+        snap_altitude: p(v[38]), can_act_as_sensor: v[39] != 0.0, max_flight_time: p(v[40]), detonation_delay: p(v[41]), torpedo,
+        propulsion: db3k_propulsion(d, "DataWeaponPropulsion", id)?, seekers, warheads, codes: codes_of("DataWeaponCodes")?, targets: codes_of("DataWeaponTargets")?,
+        wra, directors: dirs.iter().map(|s| format!("db3k:sensor:{s}")).collect(), rcs, ir_detection: ir,
+    }))
+}
+
 /// One DB3K record as read from its main table.
 pub struct Db3kRow { pub id: i64, pub name: String, pub cat: Option<i64>, pub y0: Option<i64>, pub y1: Option<i64>,
                      pub len: Option<f64>, pub wid: Option<f64>, pub mass: Option<f64>, pub crew: Option<i64> }
@@ -259,7 +453,7 @@ fn db3k_record(d: &Connection, t: &Table, r: Db3kRow, iso: &str, sensor_ids: &mu
             height: None, mass: tr(pos(mass).map(|m| m * mass_factor), &src, Confidence::Manufacturer),
             crew: tr(crew.filter(|c| *c > 0).map(|c| c as u32), &src, Confidence::Manufacturer),
             max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![], merged_from: vec![],
-            db3k_type: None, propulsion: None, fuel: None, signatures: None, running_gear: None,
+            db3k_type: None, propulsion: None, fuel: None, signatures: None, running_gear: None, arms: None, protection: None,
         };
         // Detailed type (frigate, fighter, SAM site…): every DB3K table but ground units has one.
         if t.domain != Domain::Ground {
@@ -326,6 +520,13 @@ fn db3k_record(d: &Connection, t: &Table, r: Db3kRow, iso: &str, sensor_ids: &mu
                 if !p.weapons.contains(&key) { weapon_ids.insert(wid, ()); p.weapons.push(key); }
             }
         }
+        // Format 7: mounts with their arcs, magazines, loadouts; weapons held only in reserve or in a magazine are listed too.
+        let arms = db3k_armament(d, t, id, sensor_ids, weapon_ids, &mut BTreeMap::new())?;
+        let held = arms.mounts.iter().flat_map(|m| m.weapons.iter().chain(m.reserve_weapons.iter()))
+            .chain(arms.magazines.iter().flat_map(|g| g.weapons.iter())).map(|l| l.weapon.clone()).collect::<Vec<_>>();
+        for k in held { if !p.weapons.contains(&k) { p.weapons.push(k); } }
+        if arms != Armament::default() { p.arms = Some(Traced::new(arms, src.clone(), Confidence::Manufacturer)); }
+        p.protection = db3k_protection(d, t, id)?.map(|x| Traced::new(x, src.clone(), Confidence::Estimated));
     Ok(p)
 }
 
@@ -385,7 +586,7 @@ fn add_spmbt(platforms: &mut Vec<Platform>, by_name: &mut BTreeMap<String, usize
         crew: tr(r.crew.filter(|c| *c > 0).map(|c| c as u32), &src, Confidence::Estimated),
         max_speed: tr(pos(r.kmh).map(|v| v / 3.6), &src, conf_speed),
         rcs: None, armour, sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: None, propulsion: None, fuel: None,
-        signatures: None, running_gear: None,
+        signatures: None, running_gear: None, arms: None, protection: None,
     });
     by_name.insert(name, platforms.len() - 1);
 }
@@ -420,7 +621,7 @@ fn spmbt_weapons(s: &Connection, platforms: &mut [Platform], weapons: &mut Vec<W
                     range_land_max: tr(pos(range), &src, Confidence::Estimated),
                     mass: None,
                     penetration_kinetic: tr(ke, &src, Confidence::Estimated),
-                    penetration_shaped: tr(pos(heat).map(|mm| mm / 1000.0), &src, Confidence::Estimated) });
+                    penetration_shaped: tr(pos(heat).map(|mm| mm / 1000.0), &src, Confidence::Estimated), detail: None });
                 known.insert(key.clone(), ());
                 n_new += 1;
             }
@@ -508,7 +709,26 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
     let recal_path = corrections_path.with_file_name("recalage.toml");
     merge_log += &crate::recal::apply(&mut platforms, &crate::recal::Recal::load(&recal_path)?)?;
 
-    // --- Sensors and weapons referenced by the platforms ------------------------------------
+    // --- Weapons referenced by the platforms (format 7: full record; seekers join the sensors) ---
+    let mut weapons = Vec::new();
+    {
+        let mut st = d.prepare("select Name, Type, AirRangeMax, SurfaceRangeMax, LandRangeMax, Weight from DataWeapon where ID = ?1").map_err(e)?;
+        for &id in weapon_ids.keys() {
+            if let Ok((name, kind, ra, rs, rl, w)) = st.query_row([id], |r| Ok((r.get::<_, String>(0)?, r.get::<_, Option<i64>>(1)?,
+                r.get::<_, Option<f64>>(2)?, r.get::<_, Option<f64>>(3)?, r.get::<_, Option<f64>>(4)?, r.get::<_, Option<f64>>(5)?))) {
+                let src = db3k("DataWeapon", id);
+                let detail = db3k_weapon_detail(&d, id, &mut sensor_ids, &mut BTreeMap::new())?;
+                weapons.push(Weapon { key: format!("db3k:weapon:{id}"), name: name.trim().into(), kind: format!("db3k-type-{}", kind.unwrap_or(0)),
+                    range_air_max: tr(pos(ra).map(|v| v * NM), &src, Confidence::Estimated),
+                    range_surface_max: tr(pos(rs).map(|v| v * NM), &src, Confidence::Estimated),
+                    range_land_max: tr(pos(rl).map(|v| v * NM), &src, Confidence::Estimated),
+                    mass: tr(pos(w), &src, Confidence::Manufacturer), penetration_kinetic: None, penetration_shaped: None,
+                    detail: detail.map(|x| Traced::new(x, src.clone(), Confidence::Estimated)) });
+            }
+        }
+    }
+
+    // --- Sensors referenced by the platforms and the weapons ---------------------------------
     let mut sensors = Vec::new();
     {
         let mut st = d.prepare("select Name, Type, RangeMax, RadarPeakPower, FrequencyLower, FrequencyUpper from DataSensor where ID = ?1").map_err(e)?;
@@ -524,26 +744,18 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
             }
         }
     }
+    // Directors: DB3K lists every sensor able to guide a weapon or a mount, on any platform of
+    // the world; keep those present in the theatre.
+    {
+        let known: std::collections::BTreeSet<&str> = sensors.iter().map(|x| x.key.as_str()).collect();
+        for w in weapons.iter_mut() { if let Some(x) = w.detail.as_mut() { x.value.directors.retain(|k| known.contains(k.as_str())); } }
+        for p in platforms.iter_mut() { if let Some(a) = p.arms.as_mut() { for m in a.value.mounts.iter_mut() { m.directors.retain(|k| known.contains(k.as_str())); } } }
+    }
     merge_log += &crate::recal::radars(&mut sensors, &corrections_path.with_file_name("radars.toml"))?;
     merge_log += &sensor_coverage(&sensors, &platforms);
-    let mut weapons = Vec::new();
-    {
-        let mut st = d.prepare("select Name, Type, AirRangeMax, SurfaceRangeMax, LandRangeMax, Weight from DataWeapon where ID = ?1").map_err(e)?;
-        for &id in weapon_ids.keys() {
-            if let Ok((name, kind, ra, rs, rl, w)) = st.query_row([id], |r| Ok((r.get::<_, String>(0)?, r.get::<_, Option<i64>>(1)?,
-                r.get::<_, Option<f64>>(2)?, r.get::<_, Option<f64>>(3)?, r.get::<_, Option<f64>>(4)?, r.get::<_, Option<f64>>(5)?))) {
-                let src = db3k("DataWeapon", id);
-                weapons.push(Weapon { key: format!("db3k:weapon:{id}"), name: name.trim().into(), kind: format!("db3k-type-{}", kind.unwrap_or(0)),
-                    range_air_max: tr(pos(ra).map(|v| v * NM), &src, Confidence::Estimated),
-                    range_surface_max: tr(pos(rs).map(|v| v * NM), &src, Confidence::Estimated),
-                    range_land_max: tr(pos(rl).map(|v| v * NM), &src, Confidence::Estimated),
-                    mass: tr(pos(w), &src, Confidence::Manufacturer), penetration_kinetic: None, penetration_shaped: None });
-            }
-        }
-    }
-
     // --- WinSPMBT weapons for ground vehicles that have none from DB3K -------------------------
     merge_log += &spmbt_weapons(&s, &mut platforms, &mut weapons)?;
+    merge_log += &weapon_coverage(&weapons, &platforms);
 
     let base = Base { format: BASE_FORMAT, theatre: "Baltic / Kaliningrad".into(), year: YEAR, platforms, sensors, weapons };
     std::fs::create_dir_all(out).map_err(|x| x.to_string())?;
@@ -558,4 +770,36 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
     println!("{rep}");
     println!("written: {} (+ storm-base-p0.db3); {n_out} values out of physical bounds", bin.display());
     Ok(())
+}
+
+/// Report section: what the weapon records and platform mounts cover (format 7, lot P5.1).
+fn weapon_coverage(weapons: &[Weapon], platforms: &[Platform]) -> String {
+    let family = |c: u32| match c {
+        2001 => "arme guidée", 2002 => "roquette", 2003 => "bombe", 2004 => "canon", 2005..=2007 => "leurre", 2012 => "projectile guidé",
+        4001 => "torpille", 4002 | 4012 => "grenade ASM", 4003 => "bouée", 4004..=4011 => "mine", 3001..=3004 => "nacelle, réservoir", _ => "autre",
+    };
+    let mut rows: BTreeMap<&str, [usize; 6]> = BTreeMap::new();
+    let mut no_detail = 0;
+    for w in weapons {
+        let Some(x) = w.detail.as_ref().map(|d| &d.value) else { no_detail += 1; continue };
+        let r = rows.entry(family(x.type_code)).or_default();
+        r[0] += 1;
+        if x.propulsion.iter().any(|e| !e.performance.is_empty()) { r[1] += 1; }
+        if !x.seekers.is_empty() { r[2] += 1; }
+        if !x.warheads.is_empty() { r[3] += 1; }
+        if x.burnout_time.is_some() { r[4] += 1; }
+        if x.rcs.is_some() { r[5] += 1; }
+    }
+    let lines: Vec<String> = rows.iter().map(|(f, r)| format!("| {f} | {} | {} | {} | {} | {} | {} |", r[0], r[1], r[2], r[3], r[4], r[5])).collect();
+    let by_domain = |d: Domain| {
+        let ps: Vec<&Platform> = platforms.iter().filter(|p| p.domain == d).collect();
+        let armed = ps.iter().filter(|p| p.arms.as_ref().is_some_and(|a| !a.value.mounts.is_empty() || !a.value.loadouts.is_empty())).count();
+        let prot = ps.iter().filter(|p| p.protection.as_ref().is_some_and(|x| x.value.damage_points > 0.0)).count();
+        format!("{armed}/{} avec montures ou emports, {prot} avec points de dégâts", ps.len())
+    };
+    let mounts: usize = platforms.iter().filter_map(|p| p.arms.as_ref()).map(|a| a.value.mounts.len()).sum();
+    let magazines: usize = platforms.iter().filter_map(|p| p.arms.as_ref()).map(|a| a.value.magazines.len()).sum();
+    let loadouts: usize = platforms.iter().filter_map(|p| p.arms.as_ref()).map(|a| a.value.loadouts.len()).sum();
+    format!("\n## Armes, montures et soutes (format 7, P5.1)\n\n| Famille | Armes | Table de vitesse | Autodirecteur | Charge | Temps de combustion | SER |\n|---|---|---|---|---|---|---|\n{}\n\n{no_detail} armes WinSPMBT sans fiche détaillée. Montures : {mounts} ; soutes : {magazines} ; emports d'aéronefs : {loadouts}.\n\n- Aéronefs : {}\n- Navires : {}\n- Sous-marins : {}\n- Terrestres : {}\n- Installations : {}\n\nUnités vérifiées sur des armes connues (R-D8) : portées en milles nautiques (Kh-35U 140 → 259 km, RB 15 Mk3 110 → 204 km), vitesses en nœuds (AMRAAM 1 620 à 2 500), cadences en secondes entre deux coups (VLS 2 s, Phalanx 4 s par rafale), PoK en pourcentage. Le blindage DB3K est une classe (`EnumArmorType`), convertie en sa borne haute en mm RHA.\n",
+        lines.join("\n"), by_domain(Domain::Air), by_domain(Domain::Surface), by_domain(Domain::Subsurface), by_domain(Domain::Ground), by_domain(Domain::Facility))
 }

@@ -109,7 +109,9 @@ pub fn enrich(p: &mut Platform, other: Platform, kit_only: bool) {
     for k in &other.sensors { if !p.sensors.contains(k) { p.sensors.push(k.clone()); } }
     for k in &other.weapons { if !p.weapons.contains(k) { p.weapons.push(k.clone()); } }
     p.merged_from.push(other.key);
+    if p.arms.is_none() { p.arms = other.arms; }
     if kit_only { return; }
+    if p.protection.is_none() { p.protection = other.protection; }
     p.length = merge(p.length.take(), other.length);
     p.width = merge(p.width.take(), other.width);
     p.height = merge(p.height.take(), other.height);
@@ -163,7 +165,7 @@ mod tests {
         Platform { key: key.into(), name: key.into(), domain: Domain::Ground, class: "MBT".into(), nations: vec![nation.into()],
             in_service: None, length: None, width: None, height: None, mass: None, crew: None,
             max_speed: speed.map(|(v, s)| Traced::new(v, s, Confidence::Estimated)), rcs: None, armour: a,
-            sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: None, propulsion: None, fuel: None, signatures: None, running_gear: None }
+            sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: None, propulsion: None, fuel: None, signatures: None, running_gear: None, arms: None, protection: None }
     }
 
     #[test]

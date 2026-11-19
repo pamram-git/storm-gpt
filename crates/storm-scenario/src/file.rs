@@ -333,7 +333,7 @@ mod tests {
             nations: vec!["RU".into()], in_service: None, length: None, width: None, height: None,
             mass: Some(Traced::new(19_000.0, s.clone(), Confidence::Estimated)), crew: None,
             max_speed: Some(Traced::new(360.0, s.clone(), Confidence::Estimated)), rcs: None, armour: Armour::default(),
-            sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: Some(2001), signatures: None, running_gear: None,
+            sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: Some(2001), signatures: None, running_gear: None, arms: None, protection: None,
             propulsion: Some(Traced::new(vec![storm_data::Engine { key: "e".into(), name: "e".into(), kind: EngineKind::Turbofan, count: 1,
                 thrust_military: Some(75_000.0), thrust_afterburner: None, sfc_military: None, sfc_afterburner: None, performance: rows }], s.clone(), Confidence::Estimated)),
             fuel: Some(Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: 3200.0 }], s, Confidence::Estimated)) };

@@ -213,7 +213,7 @@ mod tests {
         Platform { key: key.into(), name: key.into(), domain: Domain::Surface, class: class.into(), nations: vec!["RU".into()],
             in_service: None, length: len.map(|v| Traced::new(v, Source::Db3k { table: "DataShip".into(), id: 1 }, Confidence::Manufacturer)),
             width: None, height: None, mass: None, crew: None, max_speed: None, rcs: None, armour: Armour::default(),
-            sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: None, propulsion: None, fuel: None, signatures: None, running_gear: None }
+            sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: None, propulsion: None, fuel: None, signatures: None, running_gear: None, arms: None, protection: None }
     }
 
     #[test]
