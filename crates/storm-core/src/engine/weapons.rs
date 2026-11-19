@@ -76,6 +76,8 @@ pub struct WeaponModel {
     pub rounds: u32,
     pub torpedo: Option<TorpedoRun>,
     pub wire: bool,
+    /// Damage points of the warhead (DB3K scale, as the platforms'), lot P5.8.
+    pub damage: f64,
 }
 
 /// Torpedo speeds (m/s) and runs (m) at cruise and full speed.
@@ -270,6 +272,9 @@ pub(crate) struct Hit {
     /// struck below the waterline (torpedo).
     pub rel: f64,
     pub below: bool,
+    /// Damage points delivered and the weapon's kind (lot P5.8).
+    pub damage: f64,
+    pub kind: WeaponKind,
 }
 
 /// Kind of homing seeker.
@@ -402,6 +407,10 @@ pub enum Event {
     /// A unit releases a decoy; a seeker is drawn onto one (lot P5.6).
     Decoy { t: Tick, unit: UnitId, decoy: u32, kind: DecoyKind },
     Seduced { t: Tick, munition: u32, decoy: u32 },
+    /// A system of a unit is put out of action or destroyed; a ship sinks or a unit is
+    /// destroyed by its damage (lot P5.8).
+    SystemHit { t: Tick, unit: UnitId, system: super::damage::SysKind, destroyed: bool },
+    Sunk { t: Tick, unit: UnitId },
 }
 
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -417,7 +426,7 @@ pub struct Munitions { pub live: BTreeMap<u32, Munition>, pub next_id: u32, pub 
 pub struct EngageLog(pub Vec<Event>);
 
 impl EngageLog {
-    fn push(&mut self, e: Event) {
+    pub(crate) fn push(&mut self, e: Event) {
         self.0.push(e);
         if self.0.len() > LOG_MAX { let n = self.0.len() - LOG_MAX; self.0.drain(..n); }
     }
@@ -737,7 +746,10 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         if outcome != Outcome::Unharmed {
             let (_, b) = super::motion::distance_bearing(u.lat, u.lon, m.lat - (math::cos(m.hdg) * 50.0 / math::R_EARTH), m.lon - math::sin(m.hdg) * 50.0 / (math::R_EARTH * math::cos(m.lat)));
             pending.0.push(Hit { target: id, outcome, explosive: if wm.kind == WeaponKind::Gun { wm.explosive / wm.rounds.max(1) as f64 * hits as f64 } else { wm.explosive },
-                hits, rel: math::wrap_pi(b - u.hdg), below: wm.kind == WeaponKind::Torpedo });
+                hits, rel: math::wrap_pi(b - u.hdg), below: wm.kind == WeaponKind::Torpedo,
+                // A gun burst's damage points assume some 30 % of its rounds on target.
+                damage: if wm.kind == WeaponKind::Gun { wm.damage * (hits as f64 / (0.3 * wm.rounds.max(1) as f64)).min(1.0) } else { wm.damage },
+                kind: wm.kind });
         }
     }
 }
@@ -935,15 +947,22 @@ impl SeekerEnv<'_> {
 }
 
 /// Apply the effects of the weapon step to the units (lot P5.5): a killed aircraft is lost, a
-/// damaged one aborts and returns to its base; hits on ships and ground targets are counted
-/// until the damage model of P5.8.
-pub(crate) fn apply_effects(mut q: Query<&mut Unit>, mut pending: ResMut<PendingEffects>, mut harms: ResMut<Harms>) {
+/// damaged one aborts and returns to its base; hits on ships, submarines and ground targets go
+/// to the damage model (lot P5.8).
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn apply_effects(mut q: Query<&mut Unit>, clock: Res<Clock>, mut pending: ResMut<PendingEffects>, mut harms: ResMut<Harms>,
+                            mut hulls: ResMut<super::damage::Hulls>, mut fits: ResMut<sense::Fits>, smodels: Res<sense::SensorModels>,
+                            mut arsenals: ResMut<Arsenals>, mut log: ResMut<EngageLog>) {
     if pending.0.is_empty() { return; }
     let mut list = std::mem::take(&mut pending.0);
     list.sort_by_key(|h| h.target);
-    for mut u in q.iter_mut() {
+    let t = clock.tick;
+    let mut units: Vec<Mut<Unit>> = q.iter_mut().filter(|u| list.iter().any(|h| h.target == u.id)).collect();
+    units.sort_by_key(|u| u.id);
+    for u in units.iter_mut() {
         let uid = u.id;
-        for hit in list.iter().filter(|h| h.target == uid) {
+        for (n, hit) in list.iter().filter(|h| h.target == uid).enumerate() {
+            if !u.alive { break; }
             let h = harms.0.entry(uid).or_default();
             h.hits += hit.hits.max(1);
             match hit.outcome {
@@ -952,7 +971,14 @@ pub(crate) fn apply_effects(mut q: Query<&mut Unit>, mut pending: ResMut<Pending
                     h.aborted = true;
                     if u.home.is_some() && !matches!(u.task, super::Task::Grounded { .. }) { u.task = super::Task::ReturnToBase; }
                 }
-                Outcome::Impact | Outcome::Unharmed => {}
+                Outcome::Impact => {
+                    // Ships, submarines, vehicles, installations: the damage model (lot P5.8).
+                    let dom = sense::domain_of(u);
+                    let hull = hulls.0.entry(uid).or_insert_with(|| super::damage::Hull::new(super::damage::default_dp(dom)));
+                    super::damage::hit(u, hull, t, clock.seed, hit.damage, hit.rel, hit.below, hit.kind, &mut fits, &smodels, &mut arsenals, &mut log, n as u64);
+                    if super::damage::lost(hull) { u.alive = false; u.spd = 0.0; log.push(Event::Sunk { t, unit: uid }); }
+                }
+                Outcome::Unharmed => {}
             }
         }
     }

@@ -308,6 +308,8 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
     let jam: Vec<storm_core::engine::sense::Jammer> = p.sensors.iter().filter_map(|k| base.sensors.iter().find(|s| &s.key == k))
         .filter_map(|s| s.detail.as_ref()?.value.ecm).map(jammer).collect();
     e.fit_jammers(unit, jam)?;
+    // Damage points (lot P5.8).
+    if let Some(pr) = &p.protection { e.set_damage_points(unit, pr.value.damage_points)?; }
     Ok(())
 }
 

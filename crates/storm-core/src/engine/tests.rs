@@ -605,7 +605,7 @@ use super::weapons::{Aim, Arsenal, Event, Launcher, Loss, Store, WeaponKind, Wea
 fn sam(range: f64, needs_channel: bool) -> WeaponModel {
     WeaponModel { name: "test SAM".into(), kind: WeaponKind::Missile, range_min: [1000.0, 1000.0, 0.0, 0.0],
         range_max: [range, range, 0.0, 0.0], speed: 600.0, explosive: 20.0, pok: [0.8, 0.8, 0.0, 0.0], needs_channel,
-        kin: None, profile: crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 }, stage: None, seeker: None, lethal_radius: 10.0, decoy: None, cep: [0.0; 2], rounds: 1, torpedo: None, wire: false }
+        kin: None, profile: crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 }, stage: None, seeker: None, lethal_radius: 10.0, decoy: None, cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 10.0 }
 }
 
 fn launcher(weapon: u32, ready: u32, reserve: u32, cycle_s: u64, reload_s: u64) -> Launcher {
@@ -771,7 +771,7 @@ fn calibrated(name: &str, spec: &Spec, domain: usize, profile: msl::Profile) -> 
     let mut range_max = [0.0; 4];
     range_max[domain] = spec.target_range * 1.5;
     (WeaponModel { name: name.into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max, speed: 0.0, explosive: 20.0,
-        pok: [0.9; 4], needs_channel: false, kin: Some(c.params), profile, stage: None, seeker: None, lethal_radius: 10.0, decoy: None, cep: [0.0; 2], rounds: 1, torpedo: None, wire: false }, c.achieved)
+        pok: [0.9; 4], needs_channel: false, kin: Some(c.params), profile, stage: None, seeker: None, lethal_radius: 10.0, decoy: None, cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 10.0 }, c.achieved)
 }
 
 /// Fire one round at a unit placed `range` m north and say whether it arrives.
@@ -959,7 +959,7 @@ fn a_kill_removes_the_aircraft_and_is_logged() {
 fn a_weapon_without_a_physical_model_falls_back_on_its_kill_probability() {
     let mut e = Engine::new(42);
     let w = WeaponModel { name: "gun".into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max: [0.0, 20_000.0, 0.0, 0.0], speed: 600.0, explosive: 5.0,
-        pok: [0.0, 1.0, 0.0, 0.0], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 5.0, decoy: None, cep: [0.0; 2], rounds: 1, torpedo: None, wire: false };
+        pok: [0.0, 1.0, 0.0, 0.0], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 5.0, decoy: None, cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 10.0 };
     let wi = e.add_weapon_model(w);
     e.spawn(mover(1, 0, 55.0, 18.0, 0.0, 0.0, 0.0)).unwrap();
     e.spawn(mover(2, 1, 55.05, 18.0, 0.0, 0.0, 0.0)).unwrap();
@@ -1013,7 +1013,7 @@ fn a_self_protection_jammer_hides_its_aircraft_down_to_the_burn_through_range() 
 /// A launcher of decoys.
 fn decoys(e: &mut Engine, kind: DecoyKind, n: u32) -> Launcher {
     let w = e.add_weapon_model(WeaponModel { name: format!("{kind:?}"), kind: WeaponKind::Decoy, range_min: [0.0; 4], range_max: [0.0; 4], speed: 0.0,
-        explosive: 0.0, pok: [0.0; 4], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 0.0, decoy: Some(kind), cep: [0.0; 2], rounds: 1, torpedo: None, wire: false });
+        explosive: 0.0, pok: [0.0; 4], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 0.0, decoy: Some(kind), cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 10.0 });
     launcher(w, n, 0, 1, 1)
 }
 
@@ -1111,7 +1111,7 @@ fn torpedo_at_ship(seeker: Option<Seeker>, wire: bool) -> Vec<Event> {
     let mut e = Engine::new(71);
     let w = e.add_weapon_model(WeaponModel { name: "torpedo".into(), kind: WeaponKind::Torpedo, range_min: [0.0; 4], range_max: [0.0, 20_000.0, 0.0, 20_000.0],
         speed: 25.0, explosive: 250.0, pok: [0.0; 4], needs_channel: false, kin: None, profile: NONE, stage: None, seeker, lethal_radius: lethal_radius(250.0), decoy: None,
-        cep: [0.0; 2], rounds: 1, torpedo: Some(TorpedoRun { cruise_speed: 15.0, cruise_range: 40_000.0, full_speed: 25.0, full_range: 20_000.0 }), wire });
+        cep: [0.0; 2], rounds: 1, torpedo: Some(TorpedoRun { cruise_speed: 15.0, cruise_range: 40_000.0, full_speed: 25.0, full_range: 20_000.0 }), wire, damage: 270.0 });
     e.spawn(mover(1, 0, 55.0, 18.0, -50.0, 0.0, 2.0)).unwrap();
     e.spawn(mover(2, 1, 55.054, 18.0, 0.0, 90.0, 8.0)).unwrap();
     e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 1, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
@@ -1130,4 +1130,83 @@ fn a_straight_runner_misses_a_moving_ship_that_a_wire_or_a_homing_torpedo_hits()
     let homing = torpedo_at_ship(Some(Seeker { kind: SeekerKind::Acoustic, range: 2_500.0, half_fov: 45.0 * DEG }), false);
     assert!(homing.iter().any(|x| matches!(x, Event::Lock { target: UnitId(2), .. })), "{homing:?}");
     assert!(impact(&homing), "{homing:?}");
+}
+
+// --- System-by-system damage (lot P5.8) -------------------------------------------------------------
+
+use super::damage::{self, Hull, SysKind, SysState};
+use super::sense::{Fits, SensorModels};
+use super::weapons::{Arsenals, EngageLog};
+
+/// A ship with one radar and one launcher, `dp` damage points, struck by `n` rounds of a
+/// weapon of `damage` points (DB3K PoK 1, no physical model) from dead ahead.
+fn strike(dp: f64, damage: f64, kind: WeaponKind, n: u32, run_s: u64) -> Engine {
+    let mut e = Engine::new(81);
+    let w = e.add_weapon_model(WeaponModel { name: "hit".into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max: [0.0, 30_000.0, 0.0, 0.0], speed: 300.0,
+        explosive: 100.0, pok: [0.0, 1.0, 0.0, 0.0], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 10.0, decoy: None,
+        cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage });
+    let _ = kind;
+    let radar = e.add_sensor_model(test_sensor(SensorKind::Radar, AIR | SURFACE, 100_000.0, 1.0));
+    e.spawn(mover(1, 0, 55.0, 18.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(2, 1, 55.1, 18.0, 0.0, 180.0, 10.0)).unwrap();
+    e.set_damage_points(UnitId(2), dp).unwrap();
+    e.fit_sensors(UnitId(2), vec![Fit { model: radar, on: true }]).unwrap();
+    let sam = e.add_weapon_model(sam(20_000.0, false));
+    e.fit_weapons(UnitId(2), Arsenal { launchers: vec![launcher(sam, 4, 0, 1, 1)], stores: vec![], channels: 1 }).unwrap();
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, n, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Unit(UnitId(2)), salvo: n });
+    e.run_until(Tick(100 * run_s));
+    e
+}
+
+#[test]
+fn a_small_ship_sinks_under_one_heavy_warhead_and_a_large_one_fights_its_fires() {
+    // 166 points (a Harpoon) on 140 (a Visby): lost at once.
+    let small = strike(140.0, 166.0, WeaponKind::Missile, 1, 120);
+    assert!(!small.unit(UnitId(2)).unwrap().alive);
+    assert!(small.engagements().iter().any(|x| matches!(x, Event::Sunk { unit: UnitId(2), .. })));
+    // The same on 1 270 (an Arleigh Burke): it survives, its damage control puts the fire out.
+    let big = strike(1270.0, 166.0, WeaponKind::Missile, 1, 1800);
+    let u = big.unit(UnitId(2)).unwrap();
+    let h = big.hull(UnitId(2)).unwrap();
+    assert!(u.alive && h.dp_lost >= 166.0 && h.dp_lost < 400.0, "{h:?}");
+    assert!(!h.burning(), "{h:?}");
+    assert!(!h.systems.is_empty());
+}
+
+fn bare_ship(dp: f64) -> (Unit, Hull, Fits, SensorModels, Arsenals, EngageLog) {
+    let mut e = Engine::new(82);
+    e.spawn(mover(1, 0, 55.0, 18.0, 0.0, 0.0, 10.0)).unwrap();
+    (e.unit(UnitId(1)).unwrap(), Hull::new(dp), Fits::default(), SensorModels::default(), Arsenals::default(), EngageLog::default())
+}
+
+#[test]
+fn torpedoes_flood_the_hull_until_it_sinks_and_hits_knock_out_systems() {
+    let (mut u, mut h, mut f, sm, mut a, mut log) = bare_ship(1000.0);
+    // A torpedo under the bow: the forward lower zone floods.
+    damage::hit(&mut u, &mut h, Tick(0), 1, 270.0, 0.0, true, WeaponKind::Torpedo, &mut f, &sm, &mut a, &mut log, 0);
+    assert!(h.zones[1].leak > 0.5, "{h:?}");
+    for z in h.zones.iter_mut() { z.flood = (z.flood + 4.0 * z.leak).min(1.0); }
+    assert!(!damage::lost(&h) && h.flooding() > 0.25);
+    // A second one aft, a third amidships (from abeam): past 60 % flooded, she sinks.
+    damage::hit(&mut u, &mut h, Tick(1), 1, 270.0, crate::math::PI, true, WeaponKind::Torpedo, &mut f, &sm, &mut a, &mut log, 1);
+    for z in h.zones.iter_mut() { z.flood = (z.flood + 4.0 * z.leak).min(1.0); }
+    assert!(!damage::lost(&h), "{}", h.flooding());
+    let mut k = 2;
+    while h.zones[3].leak == 0.0 && k < 50 {
+        damage::hit(&mut u, &mut h, Tick(k), 1, 50.0, 0.5 * crate::math::PI, true, WeaponKind::Torpedo, &mut f, &sm, &mut a, &mut log, k);
+        k += 1;
+    }
+    for z in h.zones.iter_mut() { z.flood = (z.flood + 4.0 * z.leak).min(1.0); }
+    assert!(damage::lost(&h), "{}", h.flooding());
+    // Propulsion is aft and below: a heavy aft hit stops the ship.
+    let (mut u, mut h, mut f, sm, mut a, mut log) = bare_ship(1000.0);
+    let mut k = 0;
+    while h.state_of(SysKind::Propulsion) != Some(SysState::Destroyed) && k < 40 {
+        damage::hit(&mut u, &mut h, Tick(k), 2, 120.0, crate::math::PI, true, WeaponKind::Torpedo, &mut f, &sm, &mut a, &mut log, k);
+        k += 1;
+    }
+    assert_eq!(h.state_of(SysKind::Propulsion), Some(SysState::Destroyed));
+    assert_eq!(u.max_speed, 0.0);
+    assert!(log.0.iter().any(|x| matches!(x, Event::SystemHit { system: SysKind::Propulsion, destroyed: true, .. })));
 }

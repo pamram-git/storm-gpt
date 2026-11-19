@@ -58,6 +58,8 @@ pub fn weapon_model(w: &Weapon, base: &Base) -> Option<WeaponModel> {
         torpedo: x.torpedo.filter(|_| kind == WeaponKind::Torpedo).map(|t| TorpedoRun { cruise_speed: t.cruise_speed, cruise_range: t.cruise_range, full_speed: t.full_speed, full_range: t.full_range }),
         // DB3K 2025 "launcher occupied during guidance": a wire-guided torpedo.
         wire: kind == WeaponKind::Torpedo && x.codes.contains(&2025),
+        // Damage points of the warheads (a warhead that releases a stage carries none).
+        damage: x.warheads.iter().filter(|h| h.payload.is_none()).map(|h| h.damage_points * h.count.max(1) as f64).sum(),
     })
 }
 

@@ -13,6 +13,7 @@
 //! (thin layer, risk R-T5): swapping the ECS would not touch callers.
 
 pub mod clock;
+pub mod damage;
 mod fusion;
 pub mod motion;
 pub mod save;
@@ -236,7 +237,7 @@ fn schedule(rate: Rate) -> Schedule {
     s.set_executor(SingleThreadedExecutor::new());
     match rate {
         Rate::Hz10 => { s.add_systems((motion::move_fast, weapons::step, weapons::apply_effects).chain()); }
-        Rate::Hz1 => { s.add_systems((motion::move_slow, sense::detect).chain()); }
+        Rate::Hz1 => { s.add_systems((motion::move_slow, sense::detect, damage::evolve).chain()); }
         Rate::Hz100 | Rate::Hz01 => {} // filled by P3 (environment), P4 (sensors), P5 (weapons), P8 (AI)
     }
     s
@@ -268,6 +269,7 @@ impl Engine {
         world.insert_resource(weapons::PendingEffects::default());
         world.insert_resource(weapons::Harms::default());
         world.insert_resource(sense::Jammers::default());
+        world.insert_resource(damage::Hulls::default());
         Engine { world, schedules: Rate::ALL.iter().map(|&r| (r, schedule(r))).collect(), index: BTreeMap::new() }
     }
 
@@ -383,6 +385,14 @@ impl Engine {
     }
     pub fn weapon_model(&self, i: u32) -> Option<&weapons::WeaponModel> { self.world.resource::<weapons::WeaponModels>().0.get(i as usize) }
     /// Give a unit its weapons (replaces any previous arsenal).
+    /// Damage points of a unit (DB3K scale), lot P5.8.
+    pub fn set_damage_points(&mut self, unit: UnitId, dp: f64) -> Result<(), String> {
+        if !self.index.contains_key(&unit) { return Err(format!("unit {} does not exist", unit.0)); }
+        if dp > 0.0 { self.world.resource_mut::<damage::Hulls>().0.insert(unit, damage::Hull::new(dp)); }
+        Ok(())
+    }
+    /// Damage state of a unit (lot P5.8).
+    pub fn hull(&self, unit: UnitId) -> Option<&damage::Hull> { self.world.resource::<damage::Hulls>().0.get(&unit) }
     /// Fit noise jammers to a unit (lot P5.6), switched off unless `on`.
     pub fn fit_jammers(&mut self, unit: UnitId, j: Vec<sense::Jammer>) -> Result<(), String> {
         if !self.index.contains_key(&unit) { return Err(format!("unit {} does not exist", unit.0)); }
@@ -558,7 +568,8 @@ impl Engine {
             let harms = self.world.resource::<weapons::Harms>();
             for b in bincode::serialize(&ars.0).expect("arsenals serialise").chunks(8).chain(bincode::serialize(mun).expect("munitions serialise").chunks(8))
                 .chain(bincode::serialize(&harms.0).expect("harms serialise").chunks(8))
-                .chain(bincode::serialize(&self.world.resource::<sense::Jammers>().0).expect("jammers serialise").chunks(8)) {
+                .chain(bincode::serialize(&self.world.resource::<sense::Jammers>().0).expect("jammers serialise").chunks(8))
+                .chain(bincode::serialize(&self.world.resource::<damage::Hulls>().0.iter().filter(|(_, h)| h.dp_lost > 0.0).collect::<Vec<_>>()).expect("hulls serialise").chunks(8)) {
                 let mut w = [0u8; 8];
                 w[..b.len()].copy_from_slice(b);
                 f.add(u64::from_le_bytes(w));
