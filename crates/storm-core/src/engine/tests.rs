@@ -576,3 +576,24 @@ fn emcon_levels_switch_the_right_emitters() {
         assert_eq!(e.emcon(UnitId(1)), level);
     }
 }
+
+#[test]
+fn a_side_picture_depends_only_on_what_it_detects() {
+    // Two worlds that differ only by red units blue cannot detect (far beyond every sensor):
+    // blue's picture must be the same, contact for contact, bit for bit.
+    let build = |extra: bool| {
+        let (mut e, radar) = fusion_world(51);
+        e.spawn(mover(1, 0, 55.0, 20.0, 10_000.0, 0.0, 0.0)).unwrap();
+        e.spawn(mover(2, 1, 55.6, 20.0, 8_000.0, 90.0, 220.0)).unwrap();
+        e.spawn(mover(3, 1, 55.4, 20.5, 6_000.0, 200.0, 200.0)).unwrap();
+        if extra {
+            for k in 0..5 { e.spawn(mover(10 + k, 1, 62.0, 28.0 + k as f64 * 0.1, 9_000.0, 45.0, 250.0)).unwrap(); }
+        }
+        e.fit_sensors(UnitId(1), vec![Fit { model: radar, on: true }]).unwrap();
+        e.run_until(Tick(100 * 300));
+        e.picture(0)
+    };
+    let (a, b) = (build(false), build(true));
+    assert!(!a.tracks.is_empty());
+    assert_eq!(a, b, "blue's picture changed with red units it cannot see");
+}
