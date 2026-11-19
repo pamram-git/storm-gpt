@@ -2,7 +2,8 @@
 //! for aircraft, the point-mass flight model with fuel and wind (lot P3.2). Ships and ground
 //! units get their own models in P3.3 (`naval`) and P3.4 (`ground`).
 
-use super::{AirModels, Clock, GroundModels, LandData, Mission, Motion, Routes, SeaModels, TURNAROUND_S, Stats, Task, Unit, WeatherData};
+use super::{AirModels, Clock, Drives, GroundModels, LandData, Mission, Motion, Routes, SeaModels, TURNAROUND_S, Stats, Task, Unit, WeatherData};
+use crate::roads::Waypoint;
 use crate::time::Tick;
 use crate::weather::Weather;
 use crate::ground::{self, GroundModel, GroundState, Land};
@@ -170,15 +171,28 @@ pub const WATER_GAP: f64 = 150.0;
 pub const DETOUR_STEP: f64 = 20.0 * crate::math::DEG;
 
 /// One step of a ground vehicle: route steering, terrain ahead, model, position on the ground.
-pub fn advance_ground(u: &Unit, m: &GroundModel, land: &dyn Land, tick: Tick) -> (Unit, Event) {
+pub fn advance_ground(u: &Unit, m: &GroundModel, land: &dyn Land, tick: Tick, drive: Option<&[Waypoint]>) -> (Unit, Event) {
     // Stopped with no order: engine off, nothing to read or burn.
     if u.task == Task::Idle && u.spd == 0.0 && u.cmd_spd == 0.0 { return (*u, Event::default()); }
+    // Road route (lot P6.2): road legs follow the road; off-road legs (to the road, from it to the
+    // goal) are driven like a move to a point.
+    let mut leg_next: Option<u32> = None;
+    if let (Task::Drive { speed, leg, .. }, Some(w)) = (u.task, drive) && let Some(p) = w.get(leg as usize) {
+        if p.road.is_some() { return follow_road(u, m, land, w, leg as usize, speed); }
+        if (leg as usize) + 1 < w.len() { leg_next = Some(leg + 1); }
+    }
     let mut n = *u;
     let mut ev = Event::default();
     let (mut speed, mut hdg_c, mut target) = (u.cmd_spd, u.hdg, None);
-    if let Task::Goto { lat, lon, speed: s } = u.task {
+    let goal = match (u.task, drive) {
+        (Task::Goto { lat, lon, speed: s }, _) => Some((lat, lon, s)),
+        (Task::Drive { speed: s, leg, .. }, Some(w)) => w.get(leg as usize).map(|p| (p.lat, p.lon, s)),
+        _ => None,
+    };
+    if let Some((lat, lon, s)) = goal {
         let (d, brg) = distance_bearing(u.lat, u.lon, lat, lon);
-        speed = s.min((d / 3.0).max(0.5));
+        // Slow down only for the end of the move, not for the point where the road begins.
+        speed = if leg_next.is_some() { s } else { s.min((d / 3.0).max(0.5)) };
         hdg_c = brg;
         target = Some((lat, lon, d));
     }
@@ -197,11 +211,11 @@ pub fn advance_ground(u: &Unit, m: &GroundModel, land: &dyn Land, tick: Tick) ->
             let mut d = LOOKAHEAD + 50.0;
             while d <= LOOKAHEAD + WATER_GAP {
                 let (lb, lp) = at(h, d);
-                if land.cover(lb, lp) != ground::Cover::Water { return ground::Terrain { cover: ground::Cover::Wetland, grade: 0.0 }; }
+                if land.cover(lb, lp) != ground::Cover::Water { return ground::Terrain::off_road(ground::Cover::Wetland, 0.0); }
                 d += 50.0;
             }
         }
-        ground::Terrain { cover, grade: (land.elevation(la, lo) - here) / LOOKAHEAD }
+        ground::Terrain::off_road(cover, (land.elevation(la, lo) - here) / LOOKAHEAD)
     };
     // Blocked towards the goal (lake, cliff): take the passable heading closest to the bearing,
     // trying first the side the vehicle is already turned to (keeps it on one side of the obstacle).
@@ -239,13 +253,40 @@ pub fn advance_ground(u: &Unit, m: &GroundModel, land: &dyn Land, tick: Tick) ->
     let step = ns.v * DT_SLOW;
     match target {
         Some((lat, lon, d)) if d <= step.max(0.5) => {
-            n.lat = lat; n.lon = lon; n.task = Task::Idle; n.cmd_spd = 0.0; ev.arrived = true;
+            n.lat = lat; n.lon = lon;
+            match (leg_next, u.task) {
+                (Some(k), Task::Drive { lat, lon, speed, .. }) => n.task = Task::Drive { lat, lon, speed, leg: k },
+                _ => { n.task = Task::Idle; n.cmd_spd = 0.0; ev.arrived = true; }
+            }
         }
         _ => if step > 0.0 { let (a, b) = move_by(u.lat, u.lon, ns.hdg, step); n.lat = a; n.lon = b; }
     }
     n.spd = ns.v; n.hdg = ns.hdg; n.fuel = ns.fuel;
     n.alt = land.elevation(n.lat, n.lon);
     (n, ev)
+}
+
+/// One step along the road legs of a route: the vehicle runs along the waypoints, as many as
+/// its step covers, at the speed the road class allows.
+fn follow_road(u: &Unit, m: &GroundModel, land: &dyn Land, w: &[Waypoint], leg: usize, speed: f64) -> (Unit, Event) {
+    let mut n = *u;
+    let class = w[leg].road;
+    let (_, brg) = distance_bearing(u.lat, u.lon, w[leg].lat, w[leg].lon);
+    let t = ground::Terrain { cover: ground::Cover::Unknown, grade: 0.0, road: class };
+    let ns = ground::step(m, &GroundState { v: u.spd, hdg: brg, fuel: u.fuel }, speed.min(u.max_speed.max(0.0)), brg, &t, DT_SLOW);
+    let (mut lat, mut lon, mut hdg) = (u.lat, u.lon, u.hdg);
+    let mut budget = ns.v * DT_SLOW;
+    let mut k = leg;
+    while budget > 0.0 && k < w.len() && w[k].road.is_some() {
+        let (d, b) = distance_bearing(lat, lon, w[k].lat, w[k].lon);
+        if d > 0.01 { hdg = b; }
+        if d <= budget { lat = w[k].lat; lon = w[k].lon; budget -= d; k += 1; }
+        else { (lat, lon) = move_by(lat, lon, b, budget); budget = 0.0; }
+    }
+    if let Task::Drive { lat: gl, lon: go, speed: s, .. } = u.task { n.task = Task::Drive { lat: gl, lon: go, speed: s, leg: k as u32 }; }
+    n.lat = lat; n.lon = lon; n.hdg = hdg; n.spd = ns.v; n.fuel = ns.fuel;
+    n.alt = land.elevation(n.lat, n.lon);
+    (n, Event::default())
 }
 
 /// Position after a short move (one step, under 1 km): local flat-earth offset, which differs from
@@ -267,6 +308,7 @@ pub struct Env<'a> {
     pub ground: &'a GroundModels,
     pub land: &'a dyn Land,
     pub weather: &'a Weather,
+    pub drives: &'a Drives,
 }
 
 /// New state of one unit after one step; a pure function of the previous state and the environment.
@@ -274,7 +316,7 @@ pub fn advance(u: &Unit, env: &Env) -> (Unit, Event) {
     if !u.alive { return (*u, Event::default()); }
     if let Motion::Air(i) = u.motion && let Some(m) = env.air.0.get(i as usize) { return advance_air(u, m, env); }
     if let Motion::Sea(i) = u.motion && let Some(m) = env.sea_models.0.get(i as usize) { return advance_sea(u, m, env); }
-    if let Motion::Ground(i) = u.motion && let Some(m) = env.ground.0.get(i as usize) { return advance_ground(u, m, env.land, env.tick); }
+    if let Motion::Ground(i) = u.motion && let Some(m) = env.ground.0.get(i as usize) { return advance_ground(u, m, env.land, env.tick, env.drives.0.get(&u.id).map(Vec::as_slice)); }
     let (n, arrived) = advance_kinematic(u);
     (n, Event { arrived, crashed: false })
 }
@@ -323,6 +365,7 @@ pub struct EnvRes<'w> {
     ground: Res<'w, GroundModels>,
     land: Res<'w, LandData>,
     weather: Res<'w, WeatherData>,
+    drives: Res<'w, Drives>,
 }
 
 pub fn move_fast(q: Query<(Entity, &mut Unit)>, stats: ResMut<Stats>, env: EnvRes) { move_units(false, q, stats, env); }
@@ -331,7 +374,7 @@ pub fn move_slow(q: Query<(Entity, &mut Unit)>, stats: ResMut<Stats>, env: EnvRe
 fn move_units(slow_rate: bool, mut q: Query<(Entity, &mut Unit)>, mut stats: ResMut<Stats>, r: EnvRes) {
     let mut before: Vec<(Entity, Unit)> = q.iter().map(|(e, u)| (e, *u)).filter(|(_, u)| slow(u) == slow_rate).collect();
     before.sort_unstable_by_key(|(_, u)| u.id);
-    let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0 };
+    let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, drives: &r.drives };
     let after: Vec<(Unit, Event)> = before.par_iter().map(|(_, u)| advance(u, &env)).collect();
     // Each write targets its own entity: the order of the writes cannot change the result.
     for ((e, _), (n, ev)) in before.iter().zip(after) {
@@ -339,4 +382,11 @@ fn move_units(slow_rate: bool, mut q: Query<(Entity, &mut Unit)>, mut stats: Res
         if ev.crashed { stats.crashes += 1; }
         if let Ok((_, mut u)) = q.get_mut(*e) { *u = n; }
     }
+}
+
+/// Road routes of vehicles that no longer drive them (arrived, new order, destroyed) are dropped.
+pub fn drop_finished_drives(q: Query<&Unit>, mut d: ResMut<Drives>) {
+    if d.0.is_empty() { return; }
+    let live: std::collections::BTreeSet<super::UnitId> = q.iter().filter(|u| u.alive && matches!(u.task, Task::Drive { .. })).map(|u| u.id).collect();
+    d.0.retain(|id, _| live.contains(id));
 }

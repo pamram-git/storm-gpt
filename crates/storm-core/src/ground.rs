@@ -126,12 +126,22 @@ impl GroundModel {
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GroundState { pub v: f64, pub hdg: f64, pub fuel: f64 }
 
-/// Terrain met just ahead: cover and grade along the heading.
+/// Terrain met just ahead: cover and grade along the heading, or the road driven on (lot P6.2).
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Terrain { pub cover: Cover, pub grade: f64 }
+pub struct Terrain { pub cover: Cover, pub grade: f64, pub road: Option<crate::roads::RoadClass> }
 
-/// Mobility factor of the terrain for this vehicle (0 = impassable).
-pub fn mobility(m: &GroundModel, t: &Terrain) -> f64 { t.cover.factor(m.tracked) * slope_factor(t.grade, m.tracked) }
+impl Terrain {
+    pub fn off_road(cover: Cover, grade: f64) -> Terrain { Terrain { cover, grade, road: None } }
+}
+
+/// Mobility factor of the terrain for this vehicle (0 = impassable). On a road the class sets it:
+/// roads are graded and bridged, so neither the cover nor the slope count.
+pub fn mobility(m: &GroundModel, t: &Terrain) -> f64 {
+    match t.road {
+        Some(c) => c.factor(m.tracked),
+        None => t.cover.factor(m.tracked) * slope_factor(t.grade, m.tracked),
+    }
+}
 
 /// One step of `dt` seconds. A pure function of the previous state and the terrain ahead.
 pub fn step(m: &GroundModel, s: &GroundState, speed: f64, hdg: f64, t: &Terrain, dt: f64) -> GroundState {
@@ -171,7 +181,7 @@ mod tests {
     fn cover_and_running_gear() {
         let tank = test_tank();
         let truck = GroundModel { tracked: false, ..test_tank() };
-        let at = |c| Terrain { cover: c, grade: 0.0 };
+        let at = |c| Terrain::off_road(c, 0.0);
         assert!((drive(&tank, at(Cover::Grass), 99.0, 60.0).v - 0.8 * tank.road_speed).abs() < 1e-3);
         assert!((drive(&tank, at(Cover::Tree), 99.0, 60.0).v - 0.25 * tank.road_speed).abs() < 1e-3);
         assert!(drive(&truck, at(Cover::Tree), 99.0, 60.0).v < drive(&tank, at(Cover::Tree), 99.0, 60.0).v);
@@ -186,7 +196,7 @@ mod tests {
         assert_eq!(slope_factor(0.50, false), 0.0);
         assert!(slope_factor(-0.1, true) == 1.0 && slope_factor(-0.55, true) >= 0.4);
         let tank = test_tank();
-        let up = drive(&tank, Terrain { cover: Cover::Grass, grade: 0.3 }, 99.0, 60.0);
+        let up = drive(&tank, Terrain::off_road(Cover::Grass, 0.3), 99.0, 60.0);
         assert!((up.v - 0.8 * 0.6 * tank.road_speed).abs() < 1e-3);
     }
 
@@ -195,7 +205,7 @@ mod tests {
         let tank = test_tank();
         let km = |c: Cover| {
             let (mut s, mut d) = (GroundState { v: 0.0, hdg: 0.0, fuel: 1100.0 }, 0.0);
-            while d < 10_000.0 { s = step(&tank, &s, 15.0 * 1852.0 / 3600.0, 0.0, &Terrain { cover: c, grade: 0.0 }, 1.0); d += s.v; }
+            while d < 10_000.0 { s = step(&tank, &s, 15.0 * 1852.0 / 3600.0, 0.0, &Terrain::off_road(c, 0.0), 1.0); d += s.v; }
             1100.0 - s.fuel
         };
         // 10 km at 15 kt on open ground: about the table cruise consumption (0.92 kg/min).

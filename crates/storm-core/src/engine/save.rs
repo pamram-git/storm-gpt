@@ -22,8 +22,9 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// picture of each side. Format 4 (lot P4.7): tracks by contact number, with velocity, bearings
 /// and fix. Formats 2 and 3 are still read (format 3 tracks are carried over, format 2 has no
 /// sensors). Format 5 (lot P5.2): weapon models, arsenals, munitions in flight and the
-/// engagement log; format 4 is read with no weapons.
-pub const SAVE_FORMAT: u32 = 5;
+/// engagement log; format 4 is read with no weapons. Format 6 (lot P6.2): road routes being
+/// driven and destroyed bridges; format 5 is read with none.
+pub const SAVE_FORMAT: u32 = 6;
 /// Key frame period: 15 simulated minutes.
 pub const KEYFRAME_TICKS: u64 = 15 * 60 * 100;
 
@@ -57,6 +58,19 @@ pub struct Snapshot {
     pub hulls: super::damage::Hulls,
     pub roe: super::weapons::Roe,
     pub threats: super::sense::Threats,
+    pub drives: super::Drives,
+    pub broken_bridges: super::BrokenBridges,
+}
+
+/// Format 5 image (lot P5): no road routes.
+#[derive(Deserialize)]
+struct SnapshotV5 {
+    seed: u64, tick: Tick, units: Vec<Unit>, next_seq: u64, pending: Vec<((Tick, u64), super::Command)>, journal: Vec<JournalEntry>,
+    stats: Stats, air_models: AirModels, weather: WeatherData, sea_models: SeaModels, ground_models: GroundModels, epoch: Epoch, routes: Routes,
+    sensor_models: super::sense::SensorModels, fits: super::sense::Fits, pictures: super::sense::Pictures, signatures: super::sense::Signatures,
+    weapon_models: super::weapons::WeaponModels, arsenals: super::weapons::Arsenals, munitions: super::weapons::Munitions,
+    engagements: super::weapons::EngageLog, harms: super::weapons::Harms, jammers: super::sense::Jammers, hulls: super::damage::Hulls,
+    roe: super::weapons::Roe, threats: super::sense::Threats,
 }
 
 /// Format 4 image (lot P4.7–P4.10): no weapons.
@@ -116,14 +130,14 @@ impl Snapshot {
     pub fn from_bytes(b: &[u8]) -> Result<Snapshot, SaveError> {
         if b.len() < 12 || &b[..8] != MAGIC { return Err(SaveError::NotASave); }
         let v = u32::from_le_bytes([b[8], b[9], b[10], b[11]]);
-        if v != SAVE_FORMAT && !(2..=4).contains(&v) { return Err(SaveError::Format(v)); }
+        if v != SAVE_FORMAT && !(2..=5).contains(&v) { return Err(SaveError::Format(v)); }
         let raw = lz4_flex::decompress_size_prepended(&b[12..]).map_err(|e| SaveError::Corrupt(e.to_string()))?;
         if v == 2 {
             let o: SnapshotV2 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
             return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
                 stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
                 epoch: o.epoch, routes: o.routes, sensor_models: Default::default(), fits: Default::default(), pictures: Default::default(), signatures: Default::default(),
-                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default(), jammers: Default::default(), hulls: Default::default(), roe: Default::default(), threats: Default::default() });
+                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default(), jammers: Default::default(), hulls: Default::default(), roe: Default::default(), threats: Default::default(), drives: Default::default(), broken_bridges: Default::default() });
         }
         if v == 3 {
             let o: SnapshotV3 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -139,14 +153,22 @@ impl Snapshot {
             return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
                 stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
                 epoch: o.epoch, routes: o.routes, sensor_models: o.sensor_models, fits: o.fits, pictures, signatures: o.signatures,
-                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default(), jammers: Default::default(), hulls: Default::default(), roe: Default::default(), threats: Default::default() });
+                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default(), jammers: Default::default(), hulls: Default::default(), roe: Default::default(), threats: Default::default(), drives: Default::default(), broken_bridges: Default::default() });
         }
         if v == 4 {
             let o: SnapshotV4 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
             return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
                 stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
                 epoch: o.epoch, routes: o.routes, sensor_models: o.sensor_models, fits: o.fits, pictures: o.pictures, signatures: o.signatures,
-                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default(), jammers: Default::default(), hulls: Default::default(), roe: Default::default(), threats: Default::default() });
+                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default(), jammers: Default::default(), hulls: Default::default(), roe: Default::default(), threats: Default::default(), drives: Default::default(), broken_bridges: Default::default() });
+        }
+        if v == 5 {
+            let o: SnapshotV5 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
+            return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
+                stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
+                epoch: o.epoch, routes: o.routes, sensor_models: o.sensor_models, fits: o.fits, pictures: o.pictures, signatures: o.signatures,
+                weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
+                jammers: o.jammers, hulls: o.hulls, roe: o.roe, threats: o.threats, drives: Default::default(), broken_bridges: Default::default() });
         }
         bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))
     }
@@ -177,6 +199,8 @@ impl Engine {
             hulls: self.world.resource::<super::damage::Hulls>().clone(),
             roe: self.world.resource::<super::weapons::Roe>().clone(),
             threats: self.world.resource::<super::sense::Threats>().clone(),
+            drives: self.world.resource::<super::Drives>().clone(),
+            broken_bridges: self.world.resource::<super::BrokenBridges>().clone(),
         }
     }
 
@@ -203,6 +227,8 @@ impl Engine {
         *e.world.resource_mut::<super::damage::Hulls>() = s.hulls.clone();
         *e.world.resource_mut::<super::weapons::Roe>() = s.roe.clone();
         *e.world.resource_mut::<super::sense::Threats>() = s.threats.clone();
+        *e.world.resource_mut::<super::Drives>() = s.drives.clone();
+        *e.world.resource_mut::<super::BrokenBridges>() = s.broken_bridges.clone();
         for u in &s.units {
             if e.index.contains_key(&u.id) { return Err(format!("save: unit {} appears twice", u.id.0)); }
             e.insert(*u);
@@ -218,9 +244,11 @@ impl Engine {
 
     /// Replay: start from `initial` (an image taken before any order of `journal`) and re-apply
     /// each journaled order at its tick, up to `until`, on the land data of the original run.
-    pub fn replay(initial: &Snapshot, journal: &[JournalEntry], until: Tick, land: &Arc<dyn Land>) -> Result<Engine, String> {
+    /// The road network of the original run, if it had one (lot P6.2), is set again too.
+    pub fn replay(initial: &Snapshot, journal: &[JournalEntry], until: Tick, land: &Arc<dyn Land>, roads: Option<&Arc<crate::roads::RoadNet>>) -> Result<Engine, String> {
         let mut e = Engine::from_snapshot(initial)?;
         e.set_land(land.clone());
+        if let Some(r) = roads { e.set_roads(r.clone()); }
         {
             let mut o = e.world.resource_mut::<Orders>();
             for j in journal.iter().filter(|j| j.tick >= initial.tick) {
@@ -238,12 +266,13 @@ pub struct Replay {
     journal: Vec<JournalEntry>,
     frames: BTreeMap<Tick, Vec<u8>>,
     land: Arc<dyn Land>,
+    roads: Option<Arc<crate::roads::RoadNet>>,
 }
 
 impl Replay {
     /// Run the whole replay once up to `end`, keeping a compressed key frame every 15 minutes.
-    pub fn build(initial: Snapshot, journal: Vec<JournalEntry>, end: Tick, land: Arc<dyn Land>) -> Result<(Replay, Engine), String> {
-        let mut e = Engine::replay(&initial, &journal, initial.tick, &land)?;
+    pub fn build(initial: Snapshot, journal: Vec<JournalEntry>, end: Tick, land: Arc<dyn Land>, roads: Option<Arc<crate::roads::RoadNet>>) -> Result<(Replay, Engine), String> {
+        let mut e = Engine::replay(&initial, &journal, initial.tick, &land, roads.as_ref())?;
         let mut frames = BTreeMap::new();
         frames.insert(e.tick(), e.snapshot().to_bytes());
         while e.tick() < end {
@@ -251,7 +280,7 @@ impl Replay {
             e.run_until(next);
             if e.tick().0 % KEYFRAME_TICKS == 0 { frames.insert(e.tick(), e.snapshot().to_bytes()); }
         }
-        Ok((Replay { journal, frames, land }, e))
+        Ok((Replay { journal, frames, land, roads }, e))
     }
 
     pub fn keyframes(&self) -> Vec<Tick> { self.frames.keys().copied().collect() }
@@ -262,6 +291,6 @@ impl Replay {
         let s = Snapshot::from_bytes(bytes).map_err(|e| e.to_string())?;
         // Orders already applied are in the frame's journal; later ones still have to be fed.
         let later: Vec<JournalEntry> = self.journal.iter().filter(|j| j.tick >= s.tick).copied().collect();
-        Engine::replay(&s, &later, t, &self.land)
+        Engine::replay(&s, &later, t, &self.land, self.roads.as_ref())
     }
 }

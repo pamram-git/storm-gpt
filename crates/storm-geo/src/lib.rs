@@ -3,7 +3,9 @@
 pub mod land;
 pub mod los;
 pub mod ocean;
+pub mod roads;
 pub mod terrain;
+pub mod vector;
 
 use storm_core::math::{self, R_EARTH, R_EFF};
 

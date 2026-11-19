@@ -9,6 +9,8 @@ publish.workspace = true
 [dependencies]
 storm-core.workspace = true
 miniz_oxide = "0.8"
+bincode.workspace = true
+lz4_flex.workspace = true
 
 [lints]
 workspace = true

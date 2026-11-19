@@ -44,6 +44,9 @@ pub enum Task {
     ReturnToBase,
     /// On the ground at the home base until `until` (turnaround: refuelling), then the mission resumes.
     Grounded { until: Tick },
+    /// Ground vehicle driving a road route to (lat, lon) (lot P6.2): the waypoints are in the
+    /// `Drives` resource, `leg` is the waypoint driven to.
+    Drive { lat: f64, lon: f64, speed: f64, leg: u32 },
 }
 
 /// Standing mission an aircraft resumes after refuelling (lot P3.9).
@@ -144,6 +147,8 @@ pub enum Command {
     SetJamming { unit: UnitId, on: bool },
     /// Fire a salvo from a launcher of the unit at an aim (lot P5.2).
     Fire { unit: UnitId, launcher: u16, aim: weapons::Aim, salvo: u32 },
+    /// Destroy a bridge: road section of the network (lot P6.2); routes are found again.
+    BreakBridge { section: u32 },
 }
 
 impl Command {
@@ -153,7 +158,7 @@ impl Command {
             | Command::SetAltitude { unit, .. } | Command::Stop { unit } | Command::Patrol { unit, .. }
             | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. }
             | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } => unit,
-            Command::SetSideRoe { .. } => UnitId(u32::MAX),
+            Command::SetSideRoe { .. } | Command::BreakBridge { .. } => UnitId(u32::MAX),
         }
     }
 }
@@ -215,6 +220,18 @@ pub struct GroundModels(pub Vec<crate::ground::GroundModel>);
 #[derive(Resource, Clone)]
 pub struct LandData(pub std::sync::Arc<dyn crate::ground::Land>);
 
+/// Road network of the theatre (lot P6.2): an input like the land data, not saved.
+#[derive(Resource, Clone, Default)]
+pub struct RoadsData(pub Option<std::sync::Arc<crate::roads::RoadNet>>);
+
+/// Road routes being driven, by unit (lot P6.2).
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Drives(pub BTreeMap<UnitId, Vec<crate::roads::Waypoint>>);
+
+/// Destroyed bridges: road sections (lot P6.2).
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct BrokenBridges(pub std::collections::BTreeSet<u32>);
+
 
 /// Wind (east, north, m/s), uniform until the weather of P3.6.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -241,7 +258,7 @@ fn schedule(rate: Rate) -> Schedule {
     s.set_executor(SingleThreadedExecutor::new());
     match rate {
         Rate::Hz10 => { s.add_systems((motion::move_fast, weapons::step, weapons::apply_effects).chain()); }
-        Rate::Hz1 => { s.add_systems((motion::move_slow, sense::detect, damage::evolve, sense::detect_munitions, weapons::auto_engage).chain()); }
+        Rate::Hz1 => { s.add_systems((motion::move_slow, motion::drop_finished_drives, sense::detect, damage::evolve, sense::detect_munitions, weapons::auto_engage).chain()); }
         Rate::Hz100 | Rate::Hz01 => {} // filled by P3 (environment), P4 (sensors), P5 (weapons), P8 (AI)
     }
     s
@@ -260,6 +277,9 @@ impl Engine {
         world.insert_resource(WeatherData::default());
         world.insert_resource(Epoch::default());
         world.insert_resource(Routes::default());
+        world.insert_resource(RoadsData::default());
+        world.insert_resource(Drives::default());
+        world.insert_resource(BrokenBridges::default());
         world.insert_resource(sense::SensorModels::default());
         world.insert_resource(sense::Fits::default());
         world.insert_resource(sense::Pictures::default());
@@ -329,6 +349,13 @@ impl Engine {
     }
     pub fn ground_model(&self, i: u32) -> Option<&crate::ground::GroundModel> { self.world.resource::<GroundModels>().0.get(i as usize) }
     /// Land data for ground vehicles (default: flat, unknown cover).
+    /// Road network of the theatre (lot P6.2); like the land, set again after loading a save.
+    pub fn set_roads(&mut self, net: std::sync::Arc<crate::roads::RoadNet>) { self.world.insert_resource(RoadsData(Some(net))); }
+    pub fn roads(&self) -> Option<std::sync::Arc<crate::roads::RoadNet>> { self.world.resource::<RoadsData>().0.clone() }
+    /// Road route a unit is driving, if any.
+    pub fn drive(&self, unit: UnitId) -> Option<&[crate::roads::Waypoint]> { self.world.resource::<Drives>().0.get(&unit).map(Vec::as_slice) }
+    pub fn broken_bridges(&self) -> &std::collections::BTreeSet<u32> { &self.world.resource::<BrokenBridges>().0 }
+
     pub fn set_land(&mut self, land: std::sync::Arc<dyn crate::ground::Land>) { self.world.insert_resource(LandData(land)); self.world.insert_resource(sense::LosMemo::default()); }
     pub fn land(&self) -> std::sync::Arc<dyn crate::ground::Land> { self.world.resource::<LandData>().0.clone() }
     /// Ocean data for the sonars (default: an isovelocity sea 100 m deep); not saved, re-attach
@@ -481,6 +508,47 @@ impl Engine {
     /// Run until the clock reaches `t` (no-op if already there).
     pub fn run_until(&mut self, t: Tick) { while self.tick() < t { self.step(); } }
 
+    /// After an order: a ground vehicle sent to a point takes the road when it is faster
+    /// (lot P6.2); any other task drops the road route.
+    fn plan_drive(&mut self, unit: UnitId) {
+        let Some(&e) = self.index.get(&unit) else { return };
+        let u = *self.world.get::<Unit>(e).expect("indexed entity has a Unit");
+        let route = match (u.task, u.motion, &self.world.resource::<RoadsData>().0) {
+            (Task::Goto { lat, lon, speed }, Motion::Ground(i), Some(net)) => {
+                let m = self.world.resource::<GroundModels>().0.get(i as usize).cloned();
+                m.and_then(|m| net.route((u.lat, u.lon), (lat, lon), m.road_speed, m.tracked, &self.world.resource::<BrokenBridges>().0))
+                    .map(|w| (lat, lon, speed, w))
+            }
+            (Task::Drive { .. }, _, _) => return,
+            _ => None,
+        };
+        match route {
+            Some((lat, lon, speed, w)) => {
+                self.world.resource_mut::<Drives>().0.insert(unit, w);
+                self.world.get_mut::<Unit>(e).expect("indexed entity has a Unit").task = Task::Drive { lat, lon, speed, leg: 0 };
+            }
+            None => { self.world.resource_mut::<Drives>().0.remove(&unit); }
+        }
+    }
+
+    /// Destroy a bridge; vehicles whose route crosses it ahead look for another way.
+    fn break_bridge(&mut self, section: u32) -> bool {
+        let valid = self.world.resource::<RoadsData>().0.as_ref().is_some_and(|n| n.data.sections.get(section as usize).is_some_and(|s| s.bridge));
+        if !valid || !self.world.resource_mut::<BrokenBridges>().0.insert(section) { return false; }
+        let affected: Vec<UnitId> = self.world.resource::<Drives>().0.iter().filter_map(|(id, w)| {
+            let e = self.index.get(id)?;
+            let Task::Drive { leg, .. } = self.world.get::<Unit>(*e)?.task else { return None };
+            w.iter().skip(leg as usize).any(|p| p.sec == section).then_some(*id)
+        }).collect();
+        for id in affected {
+            let e = self.index[&id];
+            let mut u = self.world.get_mut::<Unit>(e).expect("indexed entity has a Unit");
+            if let Task::Drive { lat, lon, speed, .. } = u.task { u.task = Task::Goto { lat, lon, speed }; }
+            self.plan_drive(id);
+        }
+        true
+    }
+
     fn apply_orders(&mut self, t: Tick) {
         let due: Vec<((Tick, u64), Command)> = {
             let mut o = self.world.resource_mut::<Orders>();
@@ -534,6 +602,13 @@ impl Engine {
                 self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
                 continue;
             }
+            if let Command::BreakBridge { section } = c {
+                let ok = self.break_bridge(section);
+                let mut st = self.world.resource_mut::<Stats>();
+                if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
+                self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
+                continue;
+            }
             let ok = match self.index.get(&c.unit()).copied() {
                 Some(e) => {
                     let mut u = self.world.get_mut::<Unit>(e).expect("indexed entity has a Unit");
@@ -541,6 +616,7 @@ impl Engine {
                 }
                 None => false,
             };
+            if ok { self.plan_drive(c.unit()); }
             let mut st = self.world.resource_mut::<Stats>();
             if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
             self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
@@ -599,6 +675,15 @@ impl Engine {
                 f.add(u64::from_le_bytes(w));
             }
         }
+        // Road routes and destroyed bridges (lot P6.2), only when there are some.
+        let (dr, br) = (self.world.resource::<Drives>(), self.world.resource::<BrokenBridges>());
+        if !dr.0.is_empty() || !br.0.is_empty() {
+            for b in bincode::serialize(dr).expect("drives serialise").chunks(8).chain(bincode::serialize(br).expect("bridges serialise").chunks(8)) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
         // The weather is a fixed input of the run (scenario): its serialised form enters the fingerprint.
         for b in bincode::serialize(self.weather()).expect("weather serialisation cannot fail") { f.add(b as u64); }
         f.value()
@@ -616,7 +701,7 @@ fn apply(u: &mut Unit, c: Command) {
         Command::SetSpeed { speed, .. } => {
             let s = speed.clamp(0.0, u.max_speed);
             u.cmd_spd = s;
-            match &mut u.task { Task::Goto { speed: v, .. } | Task::Patrol { speed: v, .. } => *v = s, Task::Idle if !air => u.spd = s, _ => {} }
+            match &mut u.task { Task::Goto { speed: v, .. } | Task::Patrol { speed: v, .. } | Task::Drive { speed: v, .. } => *v = s, Task::Idle if !air => u.spd = s, _ => {} }
         }
         Command::SetHeading { hdg, .. } => { u.task = Task::Idle; u.mission = Mission::None; u.hdg = crate::math::fmod(hdg, crate::math::TAU); }
         Command::SetAltitude { alt, .. } => match u.motion { Motion::Ground(_) => {} _ if air => u.cmd_alt = alt, _ => u.alt = alt },
@@ -627,7 +712,8 @@ fn apply(u: &mut Unit, c: Command) {
             if !matches!(u.task, Task::Grounded { .. }) { u.task = Task::Patrol { route, leg: 0, speed }; u.cmd_alt = alt; u.cmd_spd = speed; }
         },
         Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
-        Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } | Command::SetRoe { .. } | Command::SetSideRoe { .. } => {} // applied by `apply_orders`
+        Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } | Command::SetRoe { .. } | Command::SetSideRoe { .. }
+        | Command::BreakBridge { .. } => {} // applied by `apply_orders`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

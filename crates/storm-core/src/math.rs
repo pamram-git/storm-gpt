@@ -7,6 +7,9 @@
 #[inline] pub fn asin(x: f64) -> f64 { libm::asin(x) }
 #[inline] pub fn acos(x: f64) -> f64 { libm::acos(x) }
 #[inline] pub fn atan2(y: f64, x: f64) -> f64 { libm::atan2(y, x) }
+#[inline] pub fn atan(x: f64) -> f64 { libm::atan(x) }
+#[inline] pub fn sinh(x: f64) -> f64 { libm::sinh(x) }
+#[inline] pub fn asinh(x: f64) -> f64 { libm::asinh(x) }
 #[inline] pub fn exp(x: f64) -> f64 { libm::exp(x) }
 #[inline] pub fn ln(x: f64) -> f64 { libm::log(x) }
 #[inline] pub fn log10(x: f64) -> f64 { libm::log10(x) }

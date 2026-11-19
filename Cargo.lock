@@ -3587,6 +3587,8 @@ dependencies = [
 name = "storm-geo"
 version = "0.0.1"
 dependencies = [
+ "bincode",
+ "lz4_flex",
  "miniz_oxide 0.8.9",
  "storm-core",
 ]

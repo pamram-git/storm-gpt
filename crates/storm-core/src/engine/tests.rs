@@ -132,7 +132,7 @@ fn continuous_equals_save_resume_equals_replay() {
     b.set_land(test_land());
     run(&mut b, &s, end);
 
-    let c = Engine::replay(&initial, a.journal(), Tick(end), &a.land()).unwrap();
+    let c = Engine::replay(&initial, a.journal(), Tick(end), &a.land(), None).unwrap();
 
     assert_eq!(a.fingerprint(), b.fingerprint());
     assert_eq!(a.fingerprint(), c.fingerprint());
@@ -160,7 +160,7 @@ fn replay_key_frames_allow_seeking() {
     let initial = a.snapshot();
     let end = 2 * KEYFRAME_TICKS + 1234;
     run(&mut a, &s, end);
-    let (r, last) = Replay::build(initial, a.journal().to_vec(), Tick(end), a.land()).unwrap();
+    let (r, last) = Replay::build(initial, a.journal().to_vec(), Tick(end), a.land(), None).unwrap();
     assert_eq!(last.fingerprint(), a.fingerprint());
     assert_eq!(r.keyframes(), vec![Tick(0), Tick(KEYFRAME_TICKS), Tick(2 * KEYFRAME_TICKS)]);
     let mid = Tick(KEYFRAME_TICKS + 777);
@@ -747,7 +747,7 @@ fn save_resume_and_replay_with_munitions_in_flight_are_bit_identical() {
     b.run_until(Tick(100 * 90));
     assert_eq!(a.fingerprint(), b.fingerprint());
     assert_eq!(a.engagements(), b.engagements());
-    let c = Engine::replay(&initial, a.journal(), Tick(100 * 90), &a.land()).unwrap();
+    let c = Engine::replay(&initial, a.journal(), Tick(100 * 90), &a.land(), None).unwrap();
     assert_eq!(a.fingerprint(), c.fingerprint());
     assert_eq!(a.engagements(), c.engagements());
     assert_eq!(launches(&a).len(), 5);
@@ -1302,4 +1302,68 @@ fn a_ship_defends_itself_in_layers_against_sea_skimmers() {
     // A ripple of eight against one fire-control channel saturates the defence: some get through.
     let hits: u32 = (0..4).map(|sd| layered_with(8, 300 + sd, true).hull(UnitId(1)).map(|h| (h.dp_lost > 0.0) as u32).unwrap_or(0)).sum();
     assert!(hits >= 1, "{hits}");
+}
+
+/// A road from (54.10°N, 14.00°E) north through the forest band to (54.40°N, 14.00°E), with a
+/// bridge section in the middle, and a parallel detour road 5 km to the east (lot P6.2).
+fn test_roads() -> std::sync::Arc<crate::roads::RoadNet> {
+    use crate::roads::{RoadClass, RoadData, RoadNet, Section};
+    let ud = |la: f64, lo: f64| ((la * 1e6).round() as i32, (lo * 1e6).round() as i32);
+    let nodes = vec![ud(54.10, 14.00), ud(54.24, 14.00), ud(54.26, 14.00), ud(54.40, 14.00), ud(54.10, 14.08), ud(54.40, 14.08)];
+    let s = |a, b, bridge| Section { a, b, class: RoadClass::Secondary, bridge, pts: (0, 0) };
+    std::sync::Arc::new(RoadNet::new(RoadData { nodes, points: vec![ud(54.17, 14.0005)], sections: vec![
+        Section { a: 0, b: 1, class: RoadClass::Secondary, bridge: false, pts: (0, 1) }, s(1, 2, true), s(2, 3, false),
+        s(0, 4, false), s(4, 5, false), s(5, 3, false),
+    ] }))
+}
+
+fn road_world() -> Engine {
+    let mut e = Engine::new(7);
+    e.set_land(test_land());
+    e.set_roads(test_roads());
+    let tank = e.add_ground_model(crate::ground::test_tank());
+    e.spawn(UnitSpec { id: UnitId(1), side: 0, platform: 0, lat: 54.099 * DEG, lon: 14.001 * DEG, alt: 0.0, hdg: 0.0,
+        max_speed: 60.0 / 3.6, motion: Motion::Ground(tank), spd: 0.0, fuel: 1100.0, home: None }).unwrap();
+    e
+}
+
+#[test]
+fn ground_vehicle_takes_the_road_through_the_forest() {
+    // With roads: north through the forest band on the road, at road speed.
+    let mut e = road_world();
+    e.submit(Command::Goto { unit: UnitId(1), lat: 54.401 * DEG, lon: 14.001 * DEG, speed: 60.0 / 3.6 });
+    e.run_until(Tick(100));
+    assert!(matches!(e.unit(UnitId(1)).unwrap().task, Task::Drive { .. }));
+    assert!(e.drive(UnitId(1)).is_some_and(|w| w.iter().any(|p| p.road.is_some())));
+    let mut t = 0;
+    while !matches!(e.unit(UnitId(1)).unwrap().task, Task::Idle) && t < 7200 { t += 10; e.run_until(Tick(t * 100)); }
+    let u = e.unit(UnitId(1)).unwrap();
+    assert!(motion::distance_bearing(u.lat, u.lon, 54.401 * DEG, 14.001 * DEG).0 < 1.0, "{u:?}");
+    // 33 km at up to 60 km/h on a secondary road: well under the hour; across the forest at
+    // a quarter of road speed it would take far longer.
+    assert!(t < 3000, "took {t} s");
+    assert!(e.drive(UnitId(1)).is_none(), "route dropped on arrival");
+}
+
+#[test]
+fn broken_bridge_reroutes_and_save_resume_is_exact() {
+    let mut e = road_world();
+    e.submit(Command::Goto { unit: UnitId(1), lat: 54.401 * DEG, lon: 14.001 * DEG, speed: 60.0 / 3.6 });
+    e.run_until(Tick(60 * 100));
+    // The bridge (section 1) is cut ahead: the route now goes by the eastern road.
+    e.submit(Command::BreakBridge { section: 1 });
+    e.submit(Command::BreakBridge { section: 0 }); // not a bridge: rejected
+    e.run_until(Tick(61 * 100));
+    assert!(e.broken_bridges().contains(&1) && !e.broken_bridges().contains(&0));
+    let w = e.drive(UnitId(1)).expect("new route").to_vec();
+    assert!(w.iter().all(|p| p.sec != 1));
+    assert!(w.iter().any(|p| p.lon > 14.07 * DEG), "goes east");
+    // Save in the middle of the drive, resume: identical future.
+    let snap = Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap();
+    let mut r = Engine::from_snapshot(&snap).unwrap();
+    r.set_land(test_land());
+    r.set_roads(test_roads());
+    e.run_until(Tick(1800 * 100));
+    r.run_until(Tick(1800 * 100));
+    assert_eq!(e.fingerprint(), r.fingerprint());
 }

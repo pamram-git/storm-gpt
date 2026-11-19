@@ -126,6 +126,8 @@ pub struct Sim {
     info: Mutex<SimInfo>,
     base: Option<Arc<Base>>,
     land: Option<Arc<dyn storm_core::ground::Land>>,
+    /// Road network of the theatre (lot P6.2), when the geographic folder holds it.
+    roads: Option<Arc<storm_core::roads::RoadNet>>,
     /// Call signs of the scenario's units (kept for saves of the same scenario).
     names: BTreeMap<u32, String>,
     /// Ocean climatology (sound speed, temperature), opened on first use.
@@ -169,6 +171,13 @@ fn saves_dir() -> PathBuf {
     home.join("Documents").join("STORM").join("sauvegardes")
 }
 
+/// French name of a road class (lot P6.2).
+fn road_fr(c: Option<storm_core::roads::RoadClass>) -> &'static str {
+    use storm_core::roads::RoadClass::*;
+    match c { Some(Motorway) => "autoroute", Some(Trunk) => "voie express", Some(Primary) => "route principale", Some(Secondary) => "route secondaire",
+              Some(Tertiary) => "route locale", Some(Minor) => "petite route", Some(Track) => "piste", None => "hors route" }
+}
+
 /// Equipment base: `STORM_BASE`, else a `storm-base*.bin` next to the executable, else the P0
 /// base (format 8) in the STORM pCloud folder (read only; nothing is written or compiled there).
 fn base_path() -> Option<PathBuf> {
@@ -197,6 +206,7 @@ impl Sim {
             info: Mutex::new(SimInfo { ok: false, message, base, seed: SEED, levels: vec![], units: vec![], scenario: String::new(), start: 0.0, platforms: BTreeMap::new() }),
             base: None,
             land: None,
+            roads: None,
             names: BTreeMap::new(),
             ocean: Mutex::new(None),
         };
@@ -214,6 +224,8 @@ impl Sim {
         };
         let land = land();
         if let Some(l) = &land { engine.set_land(l.clone()); }
+        let roads = roads();
+        if let Some(r) = &roads { engine.set_roads(r.clone()); }
         let ocean = ocean_env();
         if let Some(o) = &ocean { engine.set_ocean(o.clone()); }
         let units = metas(&base, &engine, &names);
@@ -227,6 +239,7 @@ impl Sim {
             info: Mutex::new(SimInfo { ok: true, message: format!("{} units", units.len()), base: shown, seed, levels, units, scenario: title, start, platforms }),
             base: Some(Arc::new(base)),
             land,
+            roads,
             names,
             ocean: Mutex::new(None),
         }
@@ -445,6 +458,12 @@ fn land() -> Option<Arc<dyn storm_core::ground::Land>> {
     storm_geo::land::GeoLand::open(&root, 2048).ok().map(|g| Arc::new(g) as Arc<dyn storm_core::ground::Land>)
 }
 
+/// Road network of the theatre (lot P6.2): `roads/roads.bin` in the geographic folder.
+fn roads() -> Option<Arc<storm_core::roads::RoadNet>> {
+    let p = crate::geo::root().join("roads").join("roads.bin");
+    storm_geo::roads::load(&p).ok().map(|d| Arc::new(storm_core::roads::RoadNet::new(d)))
+}
+
 /// Ocean climatology for the sonars (lot P4.6), when the geographic folder holds it.
 fn ocean_env() -> Option<Arc<dyn storm_core::acoustic::OceanEnv>> {
     let p = crate::geo::root().join("ocean").join("baltic-sound.stoc");
@@ -462,6 +481,7 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     let snap = storm_core::engine::save::Snapshot::from_bytes(&bytes).map_err(|e| e.to_string())?;
     let mut engine = Engine::from_snapshot(&snap).map_err(|e| format!("{name}: {e}"))?;
     if let Some(l) = &sim.land { engine.set_land(l.clone()); }
+    if let Some(r) = &sim.roads { engine.set_roads(r.clone()); }
     if let Some(o) = ocean_env() { engine.set_ocean(o); }
     if engine.units().iter().any(|u| u.platform as usize >= base.platforms.len()) {
         return Err(format!("{name}: made with another equipment base"));
@@ -684,6 +704,10 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             _ if !u.alive => "détruit".to_string(),
             Task::Idle => "en attente".into(),
             Task::Goto { .. } => "en route".into(),
+            Task::Drive { leg, .. } => match e.drive(u.id).and_then(|w| w.get(leg as usize)) {
+                Some(p) if p.road.is_some() => format!("sur route · {}", road_fr(p.road)),
+                _ => "en route · hors route".into(),
+            },
             Task::Patrol { route, leg, .. } => format!("patrouille {} · point {}", route + 1, leg + 1),
             Task::ReturnToBase => "retour à la base".into(),
             Task::Grounded { until } => format!("au sol · départ dans {} min", (until.0.saturating_sub(e.tick().0) as f64 * TICK_S / 60.0).ceil()),

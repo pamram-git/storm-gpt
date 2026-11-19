@@ -14,6 +14,9 @@
 //!   storm ocean <file.stoc> <month> <lat> <lon>      sound speed, temperature and salinity profile
 //!   storm scenario <base.bin> <scenario.toml> [minutes]   run a TOML scenario headless and report (STORM_GEO for land data)
 //!   storm kinematics <base.bin>                      engine range of the key missiles against their published range (P5.3)
+//!   storm roads-build <vector.pmtiles> <roads.bin> <lon0> <lat0> <lon1> <lat1>   road network of an area from the
+//!                                                    Protomaps basemap (P6.2): extraction, statistics, file
+//!   storm roads <roads.bin> <lat0> <lon0> <lat1> <lon1> [tracked|wheeled] [km/h]   fastest route between two points
 //!   storm version
 
 use storm_scenario as scenario;
@@ -36,6 +39,16 @@ fn arg<T: std::str::FromStr>(args: &[String], i: usize, default: T) -> T { args.
 /// Run to `end`, returning wall seconds.
 fn timed_run(e: &mut Engine, end: Tick) -> f64 { let t0 = now(); e.run_until(end); t0.elapsed().as_secs_f64() }
 
+/// Road network of the theatre folder (`roads/roads.bin`, lot P6.2), when present.
+fn load_roads(dir: &str) -> Result<Option<std::sync::Arc<storm_core::roads::RoadNet>>, String> {
+    let p = Path::new(dir).join("roads").join("roads.bin");
+    if !p.is_file() { return Ok(None); }
+    let t0 = now();
+    let net = storm_core::roads::RoadNet::new(storm_geo::roads::load(&p).map_err(|e| e.to_string())?);
+    println!("roads: {} ({} sections, {:.1} s)", p.display(), net.data.sections.len(), t0.elapsed().as_secs_f64());
+    Ok(Some(std::sync::Arc::new(net)))
+}
+
 fn run(args: &[String]) -> Result<(), String> {
     let base = load_base(&args[2]);
     let (units, minutes): (usize, f64) = (arg(args, 3, 2000), arg(args, 4, 60.0));
@@ -48,6 +61,7 @@ fn run(args: &[String]) -> Result<(), String> {
         e.set_land(std::sync::Arc::new(g));
         let oc = std::path::Path::new(&dir).join("ocean").join("baltic-sound.stoc");
         if oc.is_file() { e.set_ocean(std::sync::Arc::new(storm_geo::ocean::Ocean::open(&oc)?)); println!("ocean: {}", oc.display()); }
+        if let Some(r) = load_roads(&dir)? { e.set_roads(r); }
     }
     let setup = t0.elapsed().as_secs_f64();
     let end = Tick((minutes * 60.0 / TICK_S) as u64);
@@ -240,6 +254,7 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
         e.set_land(std::sync::Arc::new(g));
         let oc = std::path::Path::new(&dir).join("ocean").join("baltic-sound.stoc");
         if oc.is_file() { e.set_ocean(std::sync::Arc::new(storm_geo::ocean::Ocean::open(&oc)?)); }
+        if let Some(r) = load_roads(&dir)? { e.set_roads(r); }
     }
     let minutes: f64 = arg(args, 4, 240.0);
     println!("{} — {} units, start {}", l.name, e.unit_count(), e.start());
@@ -370,7 +385,7 @@ fn demo(args: &[String]) -> Result<(), String> {
 
     // 3. Replay from the initial image and the journal, with key frames.
     let t3 = now();
-    let (r, c) = storm_core::engine::save::Replay::build(initial, a.journal().to_vec(), end, a.land())?;
+    let (r, c) = storm_core::engine::save::Replay::build(initial, a.journal().to_vec(), end, a.land(), a.roads())?;
     let replay = t3.elapsed().as_secs_f64();
     let fc = c.fingerprint();
     println!("3. replay           : {replay:.2}s, {} key frames, fingerprint {fc:016x} {}", r.keyframes().len(), if fc == fa { "= continuous" } else { "DIFFERENT" });
@@ -455,6 +470,57 @@ fn los(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// Road network extraction (lot P6.2).
+fn roads_build(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    let f = |i: usize| args[i].parse::<f64>();
+    let (lon0, lat0, lon1, lat1) = (f(4)?, f(5)?, f(6)?, f(7)?);
+    let mut pm = storm_geo::vector::PmTiles::open(&args[2])?;
+    let t0 = now();
+    let (data, st) = storm_geo::roads::extract(&mut pm, lon0, lat0, lon1, lat1, |i, n| if i % 50 == 0 { eprintln!("row {i}/{n} ({:.0} s)", t0.elapsed().as_secs_f64()); })?;
+    storm_geo::roads::save(&data, &args[3])?;
+    println!("{} tiles, {} road lines, {} vertices ({} merged on tile edges)", st.tiles, st.lines, st.vertices, st.merged);
+    println!("{} junctions, {} sections, {} intermediate points, {} bridges, {:.0} s", st.nodes, st.sections, st.points, st.bridges, t0.elapsed().as_secs_f64());
+    for (c, (n, len)) in &st.by_class { println!("  {c:?}: {n} sections, {:.0} km", len / 1000.0); }
+    println!("file: {} bytes", std::fs::metadata(&args[3])?.len());
+    Ok(())
+}
+
+/// Fastest route between two points on a road file (lot P6.2).
+fn roads_route(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    let t0 = now();
+    let net = storm_core::roads::RoadNet::new(storm_geo::roads::load(&args[2])?);
+    println!("network loaded in {:.2} s: {} junctions, {} sections", t0.elapsed().as_secs_f64(), net.data.nodes.len(), net.data.sections.len());
+    let mut sizes = net.comp_size.clone();
+    sizes.sort_unstable_by(|a, b| b.cmp(a));
+    println!("{} components; largest {:?}; {} of under 200 junctions", sizes.len(), &sizes[..sizes.len().min(8)], sizes.iter().filter(|&&s| s < 200).count());
+    let f = |i: usize| args[i].parse::<f64>().map(f64::to_radians);
+    let (from, to) = ((f(3)?, f(4)?), (f(5)?, f(6)?));
+    let tracked = args.get(7).map(String::as_str) != Some("wheeled");
+    let v = args.get(8).and_then(|s| s.parse::<f64>().ok()).unwrap_or(60.0) / 3.6;
+    let t1 = now();
+    let r = net.route(from, to, v, tracked, &std::collections::BTreeSet::new());
+    let ms = t1.elapsed().as_secs_f64() * 1000.0;
+    match r {
+        None => println!("no road route faster than driving straight ({ms:.1} ms)"),
+        Some(w) => {
+            let mut by: std::collections::BTreeMap<String, f64> = std::collections::BTreeMap::new();
+            let (mut total, mut time) = (0.0, 0.0);
+            for p in w.windows(2) {
+                let d = storm_core::engine::motion::distance_bearing(p[0].lat, p[0].lon, p[1].lat, p[1].lon).0;
+                total += d;
+                let k = p[1].road.map(|c| c.factor(tracked)).unwrap_or(storm_core::roads::OFFROAD_PLAN);
+                time += d / (v * k);
+                *by.entry(p[1].road.map(|c| format!("{c:?}")).unwrap_or("off road".into())).or_default() += d;
+            }
+            println!("route: {} points, {:.1} km, about {:.0} min ({ms:.1} ms to compute)", w.len(), total / 1000.0, time / 60.0);
+            for (k, d) in by { println!("  {k}: {:.1} km", d / 1000.0); }
+            let direct = storm_core::engine::motion::distance_bearing(from.0, from.1, to.0, to.1).0;
+            println!("straight line {:.1} km, about {:.0} min across country", direct / 1000.0, direct / (v * storm_core::roads::OFFROAD_PLAN) / 60.0);
+        }
+    }
+    Ok(())
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
@@ -483,6 +549,8 @@ fn main() {
         Some("run") if args.len() >= 3 => if let Err(e) = run(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("demo") if args.len() >= 3 => if let Err(e) = demo(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("los") if args.len() >= 9 => if let Err(e) = los(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("roads-build") if args.len() >= 8 => if let Err(e) = roads_build(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("roads") if args.len() >= 7 => if let Err(e) = roads_route(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("terrain") if args.len() >= 4 => if let Err(e) = terrain(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("range") if args.len() >= 4 => if let Err(e) = range(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("calibrate") if args.len() >= 4 => if let Err(e) = calibrate(&args) { eprintln!("{e}"); std::process::exit(1); },
