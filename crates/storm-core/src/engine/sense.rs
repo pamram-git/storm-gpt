@@ -473,6 +473,9 @@ fn masked(land: &dyn crate::ground::Land, memo: &LosMemo, s: &Unit, ds: u8, t: &
     if let Some(v) = memo.0.lock().ok().and_then(|m| m.get(&key).copied()) { return v; }
     let (slat, slon, tlat, tlon) = (f64::from(key.0) * Q, f64::from(key.1) * Q, f64::from(key.3) * Q, f64::from(key.4) * Q);
     let (h1, h2) = (f64::from(key.2) * 10.0, f64::from(key.5) * 10.0);
+    // Everything from the key alone: the memo is shared between threads, so the answer must
+    // not depend on which pair computed it first (the true range would).
+    let r = R_EARTH * math::sqrt(math::sq(tlat - slat) + math::sq(math::wrap_pi(tlon - slon) * math::cos(0.5 * (slat + tlat))));
     let v = masked_path(land, slat, slon, h1, tlat, tlon, h2, ds != LAND && dt != LAND, r);
     if let Ok(mut m) = memo.0.lock() {
         // Bounded: emptied when full (a memo, the answers do not change).
