@@ -23,6 +23,7 @@ pub fn markdown(b: &Base) -> String {
     let mut o = String::new();
     o += &format!("# Base STORM — {} ({})\n\n", b.theatre, b.year);
     o += &format!("{} plateformes, {} capteurs, {} armes (format {}).\n\n", b.platforms.len(), b.sensors.len(), b.weapons.len(), b.format);
+    o += &ground_section(b);
 
     // Unique records per domain and side; a platform used by several nations is counted once per side.
     let mut side: BTreeMap<Cat, (usize, usize, usize)> = BTreeMap::new();
@@ -144,8 +145,22 @@ pub fn show(b: &Base, needle: &str) -> String {
             if let Some(w) = b.weapons.iter().find(|w| &w.key == k) {
                 let km = |t: &Option<Traced<f64>>| t.as_ref().map(|t| format!("{:.1} km", t.value / 1000.0)).unwrap_or("—".into());
                 let mm = |t: &Option<Traced<f64>>| t.as_ref().map(|t| format!("{:.0} mm", t.value * 1000.0)).unwrap_or("—".into());
-                o += &format!("  arme : {} [{}] portée sol {}, air {} ; pénétration EC {}, CC {}\n", w.name, w.kind,
-                    km(&w.range_land_max), km(&w.range_air_max), mm(&w.penetration_kinetic), mm(&w.penetration_shaped));
+                let g = w.ground.as_ref().map(|g| &g.value);
+                let at = g.filter(|g| g.kinetic_range > 0.0 && w.penetration_kinetic.is_some()).map(|g| format!(" à {:.0} km", g.kinetic_range / 1000.0)).unwrap_or_default();
+                let flags = g.map(|g| [(g.tandem, " tandem"), (g.top_attack, " toit"), (g.anti_era, " anti-ERA")].iter().filter(|f| f.0).map(|f| f.1).collect::<String>()).unwrap_or_default();
+                o += &format!("  arme : {} [{}] portée sol {}, air {} ; pénétration EC {}{}, CC {}{}\n", w.name, w.kind,
+                    km(&w.range_land_max), km(&w.range_air_max), mm(&w.penetration_kinetic), at, mm(&w.penetration_shaped), flags);
+            }
+        }
+        if let Some(k) = &p.ground {
+            let g = &k.value;
+            let aps = g.aps.map(|a| format!("{:?} ×{}", a.kind, a.shots)).unwrap_or("aucune".into());
+            o += &format!("  terrestre : réactif {} {:?} ; protection active {} ; fumigènes {} ; télémètre {:?} ; vision {} ; conduite de tir {} ; stabilisation {} ; taille {}{} — {:?}, {}\n",
+                g.era_kind.map(|e| format!("{e:?}")).unwrap_or("aucun".into()), g.era, aps, g.smoke, g.rangefinder, g.vision, g.fire_control, g.stabiliser, g.size,
+                if g.amphibious { " ; amphibie" } else { "" }, k.confidence, src_fr(&k.source));
+            for a in &g.ammo {
+                let name = b.weapons.iter().find(|w| w.key == a.weapon).map(|w| w.name.as_str()).unwrap_or(a.weapon.as_str());
+                o += &format!("  dotation : monture {} — {} : explosif {}, perforant {}, charge creuse {}, flèche {}\n", a.mount, name, a.he, a.ap, a.heat, a.sabot);
             }
         }
         if let Some(g) = &p.running_gear { o += &format!("  train de roulement : {:?} — {:?}, {}\n", g.value, g.confidence, src_fr(&g.source)); }
@@ -221,5 +236,23 @@ pub fn show(b: &Base, needle: &str) -> String {
         o += &format!("  codes {:?}\n  salves (WRA) {}\n  conduites de tir {}\n\n", x.codes, x.wra.len(), x.directors.len());
     }
     if o.is_empty() { o = format!("aucune plateforme ni arme ne contient « {needle} »\n"); }
+    o
+}
+
+/// Ground combat data (format 8, lot P6.1): kits, armament, formations.
+fn ground_section(b: &Base) -> String {
+    let kits: Vec<&GroundKit> = b.platforms.iter().filter_map(|p| p.ground.as_ref().map(|g| &g.value)).collect();
+    let n = |f: &dyn Fn(&GroundKit) -> bool| kits.iter().filter(|g| f(g)).count();
+    let mut o = String::from("## Combat terrestre (format 8)\n\n");
+    o += &format!("{} véhicules avec fiche terrestre : {} avec dotation WinSPMBT, {} avec blindage réactif (léger {}, lourd {}, Relikt {}), {} avec protection active (destructive {}, brouillage {}), {} avec caméra thermique, {} avec télémètre laser, {} stabilisés.\n\n",
+        kits.len(), n(&|g| !g.ammo.is_empty()), n(&|g| g.era_kind.is_some()),
+        n(&|g| g.era_kind == Some(EraKind::Light)), n(&|g| g.era_kind == Some(EraKind::Heavy)), n(&|g| g.era_kind == Some(EraKind::Relikt)),
+        n(&|g| g.aps.is_some()), n(&|g| matches!(g.aps, Some(Aps { kind: ApsKind::Hard, .. }))), n(&|g| matches!(g.aps, Some(Aps { kind: ApsKind::Soft, .. }))),
+        n(&|g| g.vision >= 40), n(&|g| g.rangefinder == Rangefinder::Laser), n(&|g| g.stabiliser > 0));
+    let mut by: BTreeMap<(String, FormationKind), usize> = BTreeMap::new();
+    for f in &b.formations { *by.entry((f.nation.clone(), f.kind)).or_default() += 1; }
+    o += &format!("{} formations WinSPMBT.\n\n| Pays | Type | Formations |\n|---|---|---|\n", b.formations.len());
+    for ((nat, k), c) in &by { o += &format!("| {nat} | {k:?} | {c} |\n"); }
+    o += "\n";
     o
 }

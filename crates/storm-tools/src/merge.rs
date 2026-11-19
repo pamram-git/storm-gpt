@@ -111,6 +111,7 @@ pub fn enrich(p: &mut Platform, other: Platform, kit_only: bool) {
     p.merged_from.push(other.key);
     if p.arms.is_none() { p.arms = other.arms; }
     if kit_only { return; }
+    if p.ground.is_none() { p.ground = other.ground; }
     if p.protection.is_none() { p.protection = other.protection; }
     p.length = merge(p.length.take(), other.length);
     p.width = merge(p.width.take(), other.width);
@@ -139,6 +140,7 @@ pub fn apply(platforms: &mut Vec<Platform>, pairs: &BTreeMap<String, String>) ->
         d.propulsion = merge(d.propulsion.take(), s.propulsion);
         d.fuel = merge(d.fuel.take(), s.fuel);
         if d.armour.kinetic.is_empty() { d.armour = s.armour; }
+        if d.ground.is_none() { d.ground = s.ground; }
         // WinSPMBT classes (MBT, APC (Track), SP SAM…) are finer than DB3K ground categories.
         d.class = s.class;
         for n in s.nations { if !d.nations.contains(&n) { d.nations.push(n); } }
@@ -165,7 +167,7 @@ mod tests {
         Platform { key: key.into(), name: key.into(), domain: Domain::Ground, class: "MBT".into(), nations: vec![nation.into()],
             in_service: None, length: None, width: None, height: None, mass: None, crew: None,
             max_speed: speed.map(|(v, s)| Traced::new(v, s, Confidence::Estimated)), rcs: None, armour: a,
-            sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: None, propulsion: None, fuel: None, signatures: None, running_gear: None, arms: None, protection: None }
+            sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: None, propulsion: None, fuel: None, signatures: None, running_gear: None, arms: None, protection: None, ground: None }
     }
 
     #[test]

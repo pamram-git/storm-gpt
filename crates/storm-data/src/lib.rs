@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 /// Base format version; bumped on every incompatible change of these types.
 pub mod app6;
 
-pub const BASE_FORMAT: u32 = 7;
+pub const BASE_FORMAT: u32 = 8;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -242,6 +242,100 @@ pub struct Platform {
     pub arms: Option<Traced<Armament>>,
     /// Damage points, armour by zone, agility (format 7, lot P5.1).
     pub protection: Option<Traced<Protection>>,
+    /// Ground vehicles: reactive and active protection, fire control, ammunition (format 8, lot P6.1).
+    pub ground: Option<Traced<GroundKit>>,
+}
+
+/// Explosive reactive armour family (format 8). `Light`: first generation (Kontakt-1 class),
+/// shaped charges only; `Heavy`: Kontakt-5 class, also against long-rod penetrators;
+/// `Relikt`: third generation, stronger against both.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum EraKind { Light, Heavy, Relikt }
+
+impl EraKind {
+    pub fn parse(s: &str) -> Option<EraKind> {
+        match s { "light" => Some(EraKind::Light), "heavy" => Some(EraKind::Heavy), "relikt" => Some(EraKind::Relikt), _ => None }
+    }
+}
+
+/// Range finding of the main sight (WinSPMBT classes).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum Rangefinder { None, Simple, Optical, Laser }
+
+/// Active protection: `Hard` intercepts the incoming missile or rocket (Arena, Trophy);
+/// `Soft` blinds its guidance with a multispectral smoke screen (VIRSS class).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum ApsKind { Hard, Soft }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Aps { pub kind: ApsKind, pub shots: u32 }
+
+/// Rounds carried for one weapon of one mount (WinSPMBT loadout).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GroundAmmo { pub mount: u32, pub weapon: String, pub he: u32, pub ap: u32, pub heat: u32, pub sabot: u32 }
+
+/// What a ground vehicle fights with besides its armour (format 8, lot P6.1).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct GroundKit {
+    pub era_kind: Option<EraKind>,
+    /// Reactive armour coverage per face, in `Face` order (WinSPMBT index 0–20: relative chance and brick count).
+    pub era: [u8; 7],
+    pub aps: Option<Aps>,
+    /// Smoke discharger salvos.
+    pub smoke: u32,
+    pub rangefinder: Rangefinder,
+    /// Night vision grade (WinSPMBT; 40 and above is thermal, higher is a later generation).
+    pub vision: u32,
+    /// Fire-control quality grade (WinSPMBT 0–99) and stabiliser grade (0: none).
+    pub fire_control: u32,
+    pub stabiliser: u32,
+    /// Size class (WinSPMBT 0–6+), used for the signature until real dimensions are known.
+    pub size: u8,
+    pub amphibious: bool,
+    pub ammo: Vec<GroundAmmo>,
+}
+
+/// Direct-fire properties of a ground weapon (format 8, lot P6.1).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
+pub struct GroundWeapon {
+    /// Range (m) at which the kinetic round's published penetration is given; 0 = muzzle.
+    pub kinetic_range: f64,
+    /// Tandem shaped charge (defeats reactive armour), top attack, anti-ERA long rod.
+    pub tandem: bool,
+    pub top_attack: bool,
+    pub anti_era: bool,
+    /// Weapon class and caliber or warhead size (WinSPMBT, ordinal).
+    pub class: String,
+    pub warhead: u32,
+}
+
+/// Formation type (WinSPMBT).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum FormationKind { Section, Platoon, Company, CombatGroup, Naval, BattalionHq }
+
+/// One element of a formation.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Member {
+    /// A vehicle in the base.
+    Platform(String),
+    /// A sub-formation (key).
+    Formation(String),
+    /// An element STORM does not simulate yet (infantry, towed gun…): WinSPMBT name.
+    Other(String),
+}
+
+/// A real order-of-battle formation (WinSPMBT, format 8).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Formation {
+    pub key: String,
+    pub name: String,
+    /// ISO code of the nation.
+    pub nation: String,
+    pub kind: FormationKind,
+    /// Service window (year, month); `to` year 0 = still in service.
+    pub from: (u16, u8),
+    pub to: (u16, u8),
+    pub members: Vec<Member>,
 }
 
 /// Engine family (DB3K `EnumPropulsionType`).
@@ -412,6 +506,8 @@ pub struct Weapon {
     /// Published performance from open sources (format 7, key weapons of lot P5): targets of the
     /// kinematic calibration, kept beside the DB3K record rather than replacing it.
     pub published: Option<Traced<Published>>,
+    /// Ground direct-fire properties (format 8, lot P6.1).
+    pub ground: Option<Traced<GroundWeapon>>,
 }
 
 /// Published performance of a weapon (SI). Absent values are not published.
@@ -694,6 +790,8 @@ pub struct Base {
     pub platforms: Vec<Platform>,
     pub sensors: Vec<Sensor>,
     pub weapons: Vec<Weapon>,
+    /// Order-of-battle formations of the theatre nations (format 8).
+    pub formations: Vec<Formation>,
 }
 
 #[derive(Debug)]
@@ -757,7 +855,7 @@ mod tests {
     #[test]
     fn round_trip_and_format_check() {
         assert_eq!(armour_rha(2002), 0.14);
-        let b = Base { format: BASE_FORMAT, theatre: "test".into(), year: 2026, platforms: vec![], sensors: vec![], weapons: vec![] };
+        let b = Base { format: BASE_FORMAT, theatre: "test".into(), year: 2026, platforms: vec![], sensors: vec![], weapons: vec![], formations: vec![] };
         assert_eq!(Base::from_bytes(&b.to_bytes()).unwrap(), b);
         let mut old = b.clone();
         old.format = 0;
