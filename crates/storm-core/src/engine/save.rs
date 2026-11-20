@@ -314,6 +314,8 @@ impl Engine {
     /// The road network of the original run, if it had one (lot P6.2), is set again too.
     pub fn replay(initial: &Snapshot, journal: &[JournalEntry], until: Tick, land: &Arc<dyn Land>, roads: Option<&Arc<crate::roads::RoadNet>>) -> Result<Engine, String> {
         let mut e = Engine::from_snapshot(initial)?;
+        // Held orders are in the journal at the tick they were sent (lot P7.6): not twice.
+        e.world.resource_mut::<super::comms::Comms>().held.clear();
         e.set_land(land.clone());
         if let Some(r) = roads { e.set_roads(r.clone()); }
         {

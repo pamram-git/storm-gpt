@@ -161,6 +161,8 @@ pub enum Command {
     FireAt { unit: UnitId, target: UnitId, gun: u8, round: Option<combat::Round> },
     /// Fire a salvo of the smoke dischargers of a vehicle (lot P6.4): a screen ahead of it for two minutes.
     PopSmoke { unit: UnitId },
+    /// Radio silence (lot P7.7): the unit still receives but neither transmits nor relays.
+    SetRadioSilence { unit: UnitId, on: bool },
 }
 
 impl Command {
@@ -169,7 +171,8 @@ impl Command {
             Command::Goto { unit, .. } | Command::SetSpeed { unit, .. } | Command::SetHeading { unit, .. }
             | Command::SetAltitude { unit, .. } | Command::Stop { unit } | Command::Patrol { unit, .. }
             | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. }
-            | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } | Command::FireAt { unit, .. } => unit,
+            | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } | Command::FireAt { unit, .. }
+            | Command::SetRadioSilence { unit, .. } => unit,
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } => UnitId(u32::MAX),
         }
     }
@@ -530,6 +533,18 @@ impl Engine {
         c.computed = None;
         Ok(())
     }
+    /// Communications jammers of a unit (lot P7.5), switched by `Command::SetJamming`.
+    pub fn fit_comm_jammers(&mut self, unit: UnitId, j: Vec<comms::CommJammer>) -> Result<(), String> {
+        if !self.index.contains_key(&unit) { return Err(format!("unit {} does not exist", unit.0)); }
+        if !j.is_empty() { self.world.resource_mut::<comms::Comms>().jammers.insert(unit, j); }
+        Ok(())
+    }
+    /// Command post of a side (lot P7.6): the root of its network while it lives.
+    pub fn set_command_post(&mut self, side: u8, unit: UnitId) { let mut c = self.world.resource_mut::<comms::Comms>(); c.posts.insert(side, unit); c.computed = None; }
+    /// Order delay setting (lot P7.6, off by default).
+    pub fn set_order_delays(&mut self, d: comms::OrderDelays) { self.world.resource_mut::<comms::Comms>().delays = d; }
+    /// Band (Hz) heard by an ESM sensor model able to intercept communications (lot P7.7).
+    pub fn set_esm_band(&mut self, model: u32, band: (f64, f64)) { self.world.resource_mut::<comms::Comms>().esm_bands.insert(model, band); }
     /// Command datalink of a weapon model (range in m; 0: none): see `comms::guided` (lot P7.4).
     pub fn set_weapon_link(&mut self, weapon: u32, range: f64) { self.world.resource_mut::<comms::Comms>().weapon_links.insert(weapon, range.max(0.0)); }
     /// Communication means, networks and transmitted detections (lot P7).
@@ -625,11 +640,46 @@ impl Engine {
 
     /// Submit an order: it is applied at the next tick and journaled then.
     pub fn submit(&mut self, c: Command) {
-        let at = Tick(self.tick().0 + 1);
-        let mut o = self.world.resource_mut::<Orders>();
-        let seq = o.next_seq;
-        o.next_seq += 1;
-        o.pending.insert((at, seq), c);
+        let mut at = Tick(self.tick().0 + 1);
+        let seq = {
+            let mut o = self.world.resource_mut::<Orders>();
+            let seq = o.next_seq;
+            o.next_seq += 1;
+            seq
+        };
+        // Order delays (lot P7.6): through the network to the unit, held while it is out of reach.
+        match self.order_delay(&c) {
+            Some(None) => { self.world.resource_mut::<comms::Comms>().held.push((seq, c)); return; }
+            Some(Some(d)) => at = Tick(at.0 + (d / crate::time::TICK_S).round() as u64),
+            None => {}
+        }
+        self.world.resource_mut::<Orders>().pending.insert((at, seq), c);
+    }
+
+    /// Delay of an order (s) under the delay setting of lot P7.6: `None` when no delay applies
+    /// (setting off, side without means, order to a whole side), `Some(None)` when the unit is out
+    /// of reach of its side's network (the order waits), else the delay of the path from the root
+    /// (the command post) to the unit, plus in the realistic setting the time its echelon takes:
+    /// a formation 2, 5 or 15 min by size (section, company, battalion), a ground vehicle 1 min.
+    pub fn order_delay(&self, c: &Command) -> Option<Option<f64>> {
+        let cm = self.world.resource::<comms::Comms>();
+        if cm.delays == comms::OrderDelays::None { return None; }
+        let (unit, size) = match *c {
+            Command::FormationGoto { formation, .. } | Command::FormationStop { formation } => {
+                let f = self.world.resource::<Formations>().0.get(formation as usize)?;
+                (*f.units.iter().find(|id| self.unit(**id).is_some_and(|u| u.alive))?, f.units.len())
+            }
+            Command::SetSideRoe { .. } | Command::BreakBridge { .. } => return None,
+            _ => (c.unit(), 0),
+        };
+        let u = self.unit(unit)?;
+        // A unit without any means of communication follows its orders as before lot P7.
+        if !cm.networked.contains(&u.side) || !cm.fits.contains_key(&unit) { return None; }
+        let Some(r) = cm.reach(u.side, unit) else { return Some(None) };
+        let extra = if cm.delays == comms::OrderDelays::Realistic {
+            if size > 20 { 900.0 } else if size > 5 { 300.0 } else if size > 0 { 120.0 } else if matches!(u.motion, Motion::Ground(_)) { 60.0 } else { 0.0 }
+        } else { 0.0 };
+        Some(Some(r.delay + extra))
     }
 
     /// Submit an order to be applied at tick `at` (at the next tick at the earliest): scenario
@@ -648,6 +698,19 @@ impl Engine {
     /// Advance one tick: apply the orders due, run the schedules due, then advance the clock.
     pub fn step(&mut self) {
         let t = self.tick();
+        // Held orders (lot P7.6): sent once their unit is back within reach, checked every second.
+        if t.0.is_multiple_of(100) && !self.world.resource::<comms::Comms>().held.is_empty() {
+            let held = std::mem::take(&mut self.world.resource_mut::<comms::Comms>().held);
+            for (seq, c) in held {
+                match self.order_delay(&c) {
+                    Some(None) => self.world.resource_mut::<comms::Comms>().held.push((seq, c)),
+                    d => {
+                        let at = Tick(t.0 + 1 + d.flatten().map_or(0, |d| (d / crate::time::TICK_S).round() as u64));
+                        self.world.resource_mut::<Orders>().pending.insert((at, seq), c);
+                    }
+                }
+            }
+        }
         self.apply_orders(t);
         for (rate, s) in &mut self.schedules {
             if rate.due(t) { s.run(&mut self.world); }
@@ -782,9 +845,21 @@ impl Engine {
                 self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
                 continue;
             }
+            if let Command::SetRadioSilence { unit, on } = c {
+                let ok = self.unit(unit).is_some_and(|u| u.alive);
+                if ok { let mut cm = self.world.resource_mut::<comms::Comms>(); if on { cm.silent.insert(unit); } else { cm.silent.remove(&unit); } cm.computed = None; }
+                let mut st = self.world.resource_mut::<Stats>();
+                if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
+                self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
+                continue;
+            }
             if let Command::SetJamming { unit, on } = c {
-                let ok = self.unit(unit).is_some_and(|u| u.alive) && self.world.resource::<sense::Jammers>().0.contains_key(&unit);
-                if ok { for j in self.world.resource_mut::<sense::Jammers>().0.get_mut(&unit).expect("checked").iter_mut() { j.on = on; } }
+                let radar = self.world.resource::<sense::Jammers>().0.contains_key(&unit);
+                let comm = self.world.resource::<comms::Comms>().jammers.contains_key(&unit);
+                let ok = self.unit(unit).is_some_and(|u| u.alive) && (radar || comm);
+                if ok && radar { for j in self.world.resource_mut::<sense::Jammers>().0.get_mut(&unit).expect("checked").iter_mut() { j.on = on; } }
+                // Communications jammers (lot P7.5): the networks are recomputed at the next second.
+                if ok && comm { let mut cm = self.world.resource_mut::<comms::Comms>(); for j in cm.jammers.get_mut(&unit).expect("checked").iter_mut() { j.on = on; } cm.computed = None; }
                 let mut st = self.world.resource_mut::<Stats>();
                 if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
                 self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
@@ -975,7 +1050,8 @@ fn apply(u: &mut Unit, c: Command) {
         },
         Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
         Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } | Command::SetRoe { .. } | Command::SetSideRoe { .. }
-        | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } | Command::PopSmoke { .. } | Command::FireAt { .. } => {} // applied by `apply_orders`
+        | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } | Command::PopSmoke { .. } | Command::FireAt { .. }
+        | Command::SetRadioSilence { .. } => {} // applied by `apply_orders`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

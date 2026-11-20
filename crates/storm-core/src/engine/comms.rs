@@ -83,7 +83,42 @@ pub struct CommModel {
     pub secure: bool,
     pub jam_resistant: bool,
     pub lpi: bool,
+    /// Carrier band (Hz): for jamming (overlap with the jammer's) and for the ESM that hear it.
+    pub band: (f64, f64),
 }
+
+/// Radiated power (W, isotropic) assumed for a means of this kind (DB3K gives none): tactical
+/// voice radio 50 W, data link terminal 200 W, HF set 400 W (lot P7.5).
+pub fn tx_power(m: &CommModel) -> f64 {
+    if m.beyond_los { 400.0 } else if m.role == CommRole::TacticalLink { 200.0 } else { 50.0 }
+}
+/// Processing gain against jamming of a jam-resistant means (frequency hopping, spreading): 20 dB.
+pub const JAM_RESIST: f64 = 100.0;
+/// Jamming-to-signal ratio (after the processing gain) above which a link is cut, and above which
+/// it is degraded (one quality grade less, delay doubled).
+pub const JAM_CUT: f64 = 1.0;
+pub const JAM_DEGRADE: f64 = 0.1;
+/// Distance (m) at which an HF link is reckoned for jamming (HF reaches across the theatre).
+const HF_REFERENCE: f64 = 300_000.0;
+/// Antenna height (m) of a ground jammer (telescopic mast).
+const JAMMER_MAST: f64 = 15.0;
+
+/// A communications jammer fitted to a unit (lot P7.5): effective radiated power (W) and band
+/// (Hz; (0, 0): every band). Switched by the same order as the radar jammers.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct CommJammer { pub erp: f64, pub band: (f64, f64), pub on: bool }
+
+/// How long order delays are (lot P7.6, decision 3 of P7): none (the default), the transmission
+/// delay of the path to the unit, or that delay plus the time an echelon takes to act on an order.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum OrderDelays { #[default] None, Simplified, Realistic }
+
+/// A unit has transmitted within this time (s): its radio can be heard (lot P7.7).
+pub const TALK_WINDOW_S: u64 = 10;
+/// Power reduction (dB) of a low-probability-of-intercept means as heard by an ESM.
+pub const LPI_DB: f64 = 20.0;
+
+fn overlap(a: (f64, f64), b: (f64, f64)) -> bool { b == (0.0, 0.0) || a == (0.0, 0.0) || (a.0 <= b.1 && b.0 <= a.1) }
 
 impl CommModel {
     fn networks(&self) -> bool { matches!(self.role, CommRole::Voice | CommRole::TacticalLink | CommRole::Satcom) }
@@ -132,6 +167,19 @@ pub struct Comms {
     pub transit: BTreeMap<Tick, Vec<Seen>>,
     /// Own detections: observer → object → last tick seen.
     pub local: BTreeMap<UnitId, BTreeMap<UnitId, Tick>>,
+    /// Communications jammers (lot P7.5).
+    pub jammers: BTreeMap<UnitId, Vec<CommJammer>>,
+    /// Units keeping radio silence: they receive, never transmit nor relay (lot P7.7).
+    pub silent: BTreeSet<UnitId>,
+    /// Last tick each unit transmitted (a report or a relay): heard by enemy ESM (lot P7.7).
+    pub talking: BTreeMap<UnitId, Tick>,
+    /// Band (Hz) of the ESM sensor models able to hear communications; the others hear radars only.
+    pub esm_bands: BTreeMap<u32, (f64, f64)>,
+    /// Command post of each side (lot P7.6): the root of its network while it lives.
+    pub posts: BTreeMap<u8, UnitId>,
+    pub delays: OrderDelays,
+    /// Orders waiting for their unit to join the network (sequence number, order).
+    pub held: Vec<(u64, super::Command)>,
 }
 
 impl Comms {
@@ -162,47 +210,79 @@ fn can_talk(u: &Unit, dom: u8) -> bool { u.alive && !(dom == SUBSURFACE && u.alt
 
 /// What a unit brings to the line-of-sight links, computed once per recomputation: position
 /// (m, earth-centred), horizon term 4120·√h (m), and its best means by family.
-struct Node { p: [f64; 3], horizon: f64, ground: bool, reach: f64, links: Vec<(u32, f64, u8, f64)> }
+struct Node { p: [f64; 3], horizon: f64, ground: bool, reach: f64, relay: bool, links: Vec<NodeLink> }
+/// Best means of a family at a node: range (m), quality, hop delay (s), jamming power received
+/// in its band (W/m² up to a constant), transmit power (W), processing gain.
+#[derive(Clone, Copy)]
+struct NodeLink { family: u32, range: f64, q: u8, delay: f64, jam: f64, tx: f64, gain: f64 }
 
-fn node(u: &Unit, dom: u8, fits: &[CommFit], models: &[CommModel]) -> Node {
+/// Active jammer: side, position (earth-centred, m), horizon term, ERP, band.
+struct Jam { side: u8, p: [f64; 3], horizon: f64, erp: f64, band: (f64, f64) }
+
+fn ecef(u: &Unit) -> [f64; 3] {
     let r = R_EARTH + u.alt.max(0.0);
     let (cl, sl, co, so) = (math::cos(u.lat), math::sin(u.lat), math::cos(u.lon), math::sin(u.lon));
+    [r * cl * co, r * cl * so, r * sl]
+}
+fn d2(a: &[f64; 3], b: &[f64; 3]) -> f64 { (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]) }
+
+/// Jamming received at `p` (horizon term `h`) from the enemies of `side` in `band`: Σ ERP/d².
+fn jam_at(jams: &[Jam], side: u8, p: &[f64; 3], h: f64, band: (f64, f64)) -> f64 {
+    jams.iter().filter(|j| j.side != side && overlap(j.band, band)).map(|j| {
+        let dd = d2(&j.p, p);
+        if dd > (j.horizon + h) * (j.horizon + h) { 0.0 } else { j.erp / dd.max(1.0) }
+    }).sum()
+}
+
+/// Jamming margin of a link: J/S after the processing gain, S = P/d².
+pub fn jam_margin(jam: f64, tx: f64, gain: f64, d: f64) -> f64 { jam * d * d / (tx * gain).max(1e-9) }
+
+/// Quality and delay of a link once jammed, or `None` when cut.
+fn jammed(q: u8, delay: f64, margin: f64) -> Option<(u8, f64)> {
+    if margin >= JAM_CUT { None } else if margin >= JAM_DEGRADE { Some((q.saturating_sub(1).max(Q_GENERAL), 2.0 * delay)) } else { Some((q, delay)) }
+}
+
+fn node(u: &Unit, dom: u8, fits: &[CommFit], models: &[CommModel], jams: &[Jam], silent: bool) -> Node {
+    let p = ecef(u);
     let h = antenna(u, dom);
     let horizon = 4120.0 * math::sqrt(h.max(0.0));
     // Best means of each family: highest quality, then shortest delay, then longest range.
-    let mut links: Vec<(u32, f64, u8, f64)> = Vec::new();
+    let mut links: Vec<NodeLink> = Vec::new();
     for f in fits {
         let Some(m) = models.get(f.model as usize) else { continue };
         if !m.networks() || m.hub() { continue; }
         let range = if m.range > 0.0 { m.range } else { f64::INFINITY };
-        let x = (m.family, range, m.quality, hop_delay(m.latency));
-        match links.iter_mut().find(|l| l.0 == m.family) {
-            Some(l) => if (x.2, -x.3, x.1) > (l.2, -l.3, l.1) { *l = x; },
+        let x = NodeLink { family: m.family, range, q: m.quality, delay: hop_delay(m.latency), jam: jam_at(jams, u.side, &p, horizon, m.band),
+                           tx: tx_power(m), gain: if m.jam_resistant { JAM_RESIST } else { 1.0 } };
+        match links.iter_mut().find(|l| l.family == m.family) {
+            Some(l) => if (x.q, -x.delay, x.range) > (l.q, -l.delay, l.range) { *l = x; },
             None => links.push(x),
         }
     }
-    links.sort_by_key(|l| l.0);
+    links.sort_by_key(|l| l.family);
     let far = horizon + 4120.0 * math::sqrt(PARTNER_MAX_HEIGHT);
-    let reach = links.iter().map(|l| l.1.min(far)).fold(0.0, f64::max);
-    Node { p: [r * cl * co, r * cl * so, r * sl], horizon, ground: dom == LAND, reach, links }
+    let reach = links.iter().map(|l| l.range.min(far)).fold(0.0, f64::max);
+    Node { p, horizon, ground: dom == LAND, reach, relay: !silent, links }
 }
 
 /// Best link between two units, if any: (quality, delay of the hop). Distance by the chord
 /// (within 0.1 % of the arc below 500 km); the relief is checked between two ground units only.
 fn link(a: &Node, b: &Node, ua: &Unit, ub: &Unit, land: &dyn crate::ground::Land, memo: &sense::LosMemo) -> Option<(u8, f64)> {
-    let d2 = (a.p[0] - b.p[0]) * (a.p[0] - b.p[0]) + (a.p[1] - b.p[1]) * (a.p[1] - b.p[1]) + (a.p[2] - b.p[2]) * (a.p[2] - b.p[2]);
+    let dd = d2(&a.p, &b.p);
     let h = a.horizon + b.horizon;
-    if d2 > h * h { return None; }
-    let d = math::sqrt(d2);
+    if dd > h * h { return None; }
+    let d = math::sqrt(dd);
     let mut best: Option<(u8, f64)> = None;
     let (mut i, mut j) = (0, 0);
     while i < a.links.len() && j < b.links.len() {
         let (x, y) = (a.links[i], b.links[j]);
-        if x.0 < y.0 { i += 1; continue; }
-        if y.0 < x.0 { j += 1; continue; }
-        if d <= x.1.min(y.1) {
-            let c = (x.2.min(y.2), x.3.max(y.3));
-            if best.is_none_or(|(bq, bd)| (c.0, -c.1) > (bq, -bd)) { best = Some(c); }
+        if x.family < y.family { i += 1; continue; }
+        if y.family < x.family { j += 1; continue; }
+        if d <= x.range.min(y.range) {
+            // Jamming at either end (lot P7.5): the weaker transmitter and processing gain count.
+            let margin = jam_margin(x.jam.max(y.jam), x.tx.min(y.tx), x.gain.min(y.gain), d);
+            if let Some(c) = jammed(x.q.min(y.q), x.delay.max(y.delay), margin)
+                && best.is_none_or(|(bq, bd)| (c.0, -c.1) > (bq, -bd)) { best = Some(c); }
         }
         i += 1;
         j += 1;
@@ -218,10 +298,24 @@ pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<supe
     let t = clock.tick;
     let second = t.0 / 100;
     if comms.computed.is_some_and(|c| c == t) || (comms.computed.is_some() && !second.is_multiple_of(NET_EVERY_S)) { return; }
+    // Jammers radiating now (lot P7.5).
+    let mut jams: Vec<Jam> = Vec::new();
+    if !comms.jammers.is_empty() {
+        let mut all: Vec<&Unit> = q.iter().filter(|u| u.alive && comms.jammers.get(&u.id).is_some_and(|v| v.iter().any(|j| j.on))).collect();
+        all.sort_by_key(|u| u.id);
+        for u in all {
+            let dom = sense::domain_of(u);
+            let h = if dom == LAND { JAMMER_MAST } else { sense::height_of(u, dom) };
+            for j in comms.jammers[&u.id].iter().filter(|j| j.on) {
+                jams.push(Jam { side: u.side, p: ecef(u), horizon: 4120.0 * math::sqrt(h), erp: j.erp, band: j.band });
+            }
+        }
+    }
     let mut units: Vec<&Unit> = q.iter().filter(|u| comms.fits.contains_key(&u.id)).collect();
     units.sort_by_key(|u| u.id);
     let sides: BTreeSet<u8> = units.iter().map(|u| u.side).collect();
     let models = comms.models.clone();
+    let mut relays: Vec<UnitId> = Vec::new();
     let mut nets = BTreeMap::new();
     for &side in &sides {
         let members: Vec<(&Unit, u8)> = units.iter().filter(|u| u.side == side).map(|u| (*u, sense::domain_of(u))).filter(|(u, d)| can_talk(u, *d)).collect();
@@ -234,18 +328,25 @@ pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<supe
             adj[i].push((j, q, d));
             adj[j].push((i, q, d));
         };
+        let nodes: Vec<Node> = members.iter().map(|(u, d)| node(u, *d, &comms.fits[&u.id], &models, &jams, comms.silent.contains(&u.id))).collect();
         for (i, (u, _)) in members.iter().enumerate() {
             for f in &comms.fits[&u.id] {
                 let Some(m) = models.get(f.model as usize) else { continue };
                 if !m.networks() || !m.hub() { continue; }
+                // HF is jammed like any radio (reckoned at 300 km); satellite links are not (lot P7.5).
+                let (q, d) = if m.role == CommRole::Satcom { (m.quality.max(Q_GENERAL), hop_delay(m.latency)) } else {
+                    let jam = jam_at(&jams, u.side, &nodes[i].p, nodes[i].horizon.max(4120.0 * math::sqrt(PARTNER_MAX_HEIGHT)), m.band);
+                    let margin = jam_margin(jam, tx_power(m), if m.jam_resistant { JAM_RESIST } else { 1.0 }, HF_REFERENCE);
+                    let Some(x) = jammed(m.quality, hop_delay(m.latency), margin) else { continue };
+                    x
+                };
                 let next = n + hubs.len();
                 let h = *hubs.entry(m.family).or_insert(next);
                 // Half the hop delay on each side of the hub.
-                add(&mut adj, i, h, if m.role == CommRole::Satcom { m.quality.max(Q_GENERAL) } else { m.quality }, 0.5 * hop_delay(m.latency));
+                add(&mut adj, i, h, q, 0.5 * d);
             }
         }
         // Line-of-sight links, searched in a grid.
-        let nodes: Vec<Node> = members.iter().map(|(u, d)| node(u, *d, &comms.fits[&u.id], &models)).collect();
         // Dense grid over the members' extent (cells of 0.5°), so that a long-reach node (an
         // aircraft sees 400 km) visits its window without a map lookup per cell.
         let cell = |u: &Unit| ((u.lat / CELL).floor() as i32, (u.lon / CELL).floor() as i32);
@@ -312,7 +413,12 @@ pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<supe
             let q = fits.iter().filter_map(|f| models.get(f.model as usize)).filter(|m| m.networks()).map(|m| m.quality).max().unwrap_or(0);
             (q, fits.iter().any(|f| f.relay))
         };
-        let root = (0..n).filter(|&i| comp[i] == main).max_by(|&x, &y| score(x).cmp(&score(y)).then(y.cmp(&x))).expect("main group not empty");
+        // The side's command post while it lives and talks (lot P7.6); else the best-equipped member
+        // of the largest group (radio-silent members last).
+        let post = comms.posts.get(&side).and_then(|p| members.iter().position(|(u, _)| u.id == *p)).filter(|&i| nodes[i].relay);
+        let main = post.map(|i| comp[i]).unwrap_or(main);
+        let root = post.unwrap_or_else(|| (0..n).filter(|&i| comp[i] == main)
+            .max_by(|&x, &y| (nodes[x].relay, score(x)).cmp(&(nodes[y].relay, score(y))).then(y.cmp(&x))).expect("main group not empty"));
         net.root = Some(members[root].0.id);
         // Widest path (quality), then shortest delay at that quality: one label-setting pass,
         // since extending a path never raises its quality nor shortens its delay.
@@ -326,6 +432,8 @@ pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<supe
         while let Some((_, _, v)) = heap.pop_first() {
             if done[v] { continue; }
             done[v] = true;
+            // A radio-silent unit receives but relays nothing (lot P7.7).
+            if v < n && v != root && !nodes[v].relay { continue; }
             let (vq, vd, vh, _) = got[v].expect("labelled");
             for &(w, q, d) in &adj[v] {
                 if done[w] { continue; }
@@ -338,6 +446,8 @@ pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<supe
                 }
             }
         }
+        // Units relaying for others transmit (heard by enemy ESM, lot P7.7).
+        for v in got.iter().flatten().filter_map(|g| g.3) { if v < n { relays.push(members[v].0.id); } }
         for (i, (u, _)) in members.iter().enumerate() {
             match got[i] {
                 Some((q, d, h, p)) => { net.reach.insert(u.id, Reach { quality: q, delay: d, hops: h, via: p.filter(|&p| p < n).map(|p| members[p].0.id) }); }
@@ -351,6 +461,11 @@ pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<supe
     comms.networked = sides;
     comms.nets = nets;
     comms.computed = Some(t);
+    relays.sort();
+    relays.dedup();
+    for r in relays { comms.talking.insert(r, t); }
+    let window = TALK_WINDOW_S * 100;
+    comms.talking.retain(|_, s| t.0.saturating_sub(s.0) <= window);
     // Local memories: forget what is too old.
     let keep = (LOCAL_KEEP_S / TICK_S) as u64;
     for m in comms.local.values_mut() { m.retain(|_, s| t.0.saturating_sub(s.0) <= keep); }
@@ -371,7 +486,9 @@ pub(crate) fn route(comms: &mut Comms, seen: Vec<Seen>, t: Tick) -> Vec<Seen> {
     for x in seen {
         if !comms.networked.contains(&x.side) { now.push(x); continue; }
         comms.local.entry(x.observer).or_default().insert(x.target, t);
+        if comms.silent.contains(&x.observer) { continue; }
         let Some(r) = comms.reach(x.side, x.observer).copied() else { continue };
+        comms.talking.insert(x.observer, t);
         let mut y = x;
         let grow = 0.5 * drift_speed(y.domain) * r.delay;
         y.meas = match y.meas {

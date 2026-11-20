@@ -1772,7 +1772,7 @@ fn practical_range_of_a_modern_tank_gun_is_below_its_maximum() {
 use super::comms::{CommFit, CommModel, CommRole};
 
 fn comm(role: CommRole, family: u32, range: f64, quality: u8, latency: u8) -> CommModel {
-    CommModel { name: format!("{role:?}"), role, family, range, quality, latency, beyond_los: false, secure: true, jam_resistant: false, lpi: false }
+    CommModel { name: format!("{role:?}"), role, family, range, quality, latency, beyond_los: false, secure: true, jam_resistant: false, lpi: false, band: (3e7, 3e8) }
 }
 fn fit(model: u32) -> CommFit { CommFit { model, relay: false } }
 
@@ -1906,4 +1906,122 @@ fn e_unit(lat: f64) -> Unit {
     let mut e = Engine::new(1);
     e.spawn(mover(1, 0, lat, 20.0, 10_000.0, 0.0, 250.0)).unwrap();
     e.unit(UnitId(1)).unwrap()
+}
+
+// --- Communications jamming, command posts and delays, interception (lot P7.5–P7.7) -------------
+
+use super::comms::{jam_margin, CommJammer, OrderDelays};
+
+/// Two blue ships 10 km apart linked by `radio`; a red aircraft 60 km from them carrying a
+/// 26 kW (ERP) VHF jammer, switched on or not. Returns the reach of ship 2.
+fn jammed_link(radio: CommModel, on: bool) -> Option<super::comms::Reach> {
+    let mut e = Engine::new(74);
+    let r = e.add_comm_model(radio);
+    e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(2, 0, 55.09, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(3, 1, 55.585, 20.0, 3_000.0, 90.0, 0.0)).unwrap();
+    e.fit_comms(UnitId(1), vec![fit(r)]).unwrap();
+    e.fit_comms(UnitId(2), vec![fit(r)]).unwrap();
+    e.fit_comm_jammers(UnitId(3), vec![CommJammer { erp: 26_000.0, band: (2e7, 5e8), on: false }]).unwrap();
+    if on { e.submit(Command::SetJamming { unit: UnitId(3), on: true }); }
+    e.run_until(Tick(100 * 6));
+    e.comms().reach(0, UnitId(2)).copied()
+}
+
+#[test]
+fn a_jammer_cuts_a_radio_link_and_frequency_hopping_holds_longer() {
+    let voice = comm(CommRole::Voice, 1, 185_000.0, 1, 2);
+    let quiet = jammed_link(voice.clone(), false).expect("linked without jamming");
+    assert!(jammed_link(voice.clone(), true).is_none(), "plain radio: cut (J/S about 14)");
+    // Frequency hopping (20 dB): J/S about 0.14, degraded (delay doubled) but held.
+    let hop = jammed_link(CommModel { jam_resistant: true, ..voice.clone() }, true).expect("hopping radio holds");
+    assert!((hop.delay - 2.0 * quiet.delay).abs() < 1e-9, "{} vs {}", hop.delay, quiet.delay);
+    // Out of the jammer's band: untouched.
+    let uhf = jammed_link(CommModel { band: (6e8, 3e9), ..voice }, true).expect("other band");
+    assert_eq!(uhf.delay, quiet.delay);
+}
+
+#[test]
+fn the_burn_through_distance_follows_the_jamming_equation() {
+    // J/S = (ERP_j / d_j²) · d² / (P_tx · G): 1 at d = d_j · √(P_tx · G / ERP_j).
+    let (erp, dj, tx) = (26_000.0, 60_000.0, 50.0);
+    let d_bt = dj * crate::math::sqrt(tx / erp);
+    let j = erp / (dj * dj);
+    assert!((jam_margin(j, tx, 1.0, d_bt) - 1.0).abs() < 1e-9);
+    assert!(jam_margin(j, tx, 1.0, 0.9 * d_bt) < 1.0 && jam_margin(j, tx, 1.0, 1.1 * d_bt) > 1.0);
+    // Frequency hopping pushes it ten times further (20 dB).
+    assert!((jam_margin(j, tx, 100.0, 10.0 * d_bt) - 1.0).abs() < 1e-9);
+}
+
+/// Blue: command post 1, ship 2 at 20 km linked by voice (60 s per hop), ship 3 out of reach at
+/// 80 km steaming towards them at 10 m/s. Orders to 2 and 3 at t = 10 s under `delays`.
+fn ordered(delays: OrderDelays) -> (Engine, Snapshot) {
+    let mut e = Engine::new(75);
+    let voice = e.add_comm_model(comm(CommRole::Voice, 1, 185_000.0, 1, 2));
+    let l16 = e.add_comm_model(comm(CommRole::TacticalLink, 4004, 555_000.0, 2, 4));
+    e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(2, 0, 55.18, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(3, 0, 55.72, 20.0, 0.0, 180.0, 10.0)).unwrap();
+    e.spawn(mover(4, 0, 54.9, 20.0, 0.0, 0.0, 0.0)).unwrap(); // better equipped, but not the post
+    e.fit_comms(UnitId(1), vec![fit(voice)]).unwrap();
+    e.fit_comms(UnitId(2), vec![fit(voice)]).unwrap();
+    e.fit_comms(UnitId(3), vec![fit(voice)]).unwrap();
+    e.fit_comms(UnitId(4), vec![fit(voice), fit(l16)]).unwrap();
+    e.set_command_post(0, UnitId(1));
+    e.set_order_delays(delays);
+    let initial = e.snapshot();
+    e.run_until(Tick(100 * 10));
+    e.submit(Command::SetSpeed { unit: UnitId(2), speed: 5.0 });
+    e.submit(Command::SetSpeed { unit: UnitId(3), speed: 1.0 });
+    e.run_until(Tick(100 * 3600));
+    (e, initial)
+}
+
+fn applied_at(e: &Engine, unit: u32) -> Option<f64> {
+    e.journal().iter().find(|j| j.command.unit() == UnitId(unit)).map(|j| j.tick.0 as f64 / 100.0)
+}
+
+#[test]
+fn orders_travel_the_network_and_wait_for_an_unreachable_unit() {
+    let (e, _) = ordered(OrderDelays::None);
+    assert_eq!(applied_at(&e, 2), Some(10.01));
+    let (e, initial) = ordered(OrderDelays::Simplified);
+    assert_eq!(e.comms().nets[&0].root, Some(UnitId(1)), "the command post is the root");
+    // One voice hop: a minute.
+    assert_eq!(applied_at(&e, 2), Some(70.01));
+    // Ship 3, 60 km from ship 2 and closing at 10 m/s, comes within the radio horizon (32 km)
+    // after about 45 min: the order waits until then, then travels.
+    let t3 = applied_at(&e, 3).expect("delivered once in reach");
+    assert!(t3 > 2500.0 && t3 < 3200.0, "{t3}");
+    // Replay from the start with the journal: same world (held orders are not applied twice).
+    let r = Engine::replay(&initial, e.journal(), e.tick(), &test_land(), None).unwrap();
+    assert_eq!(r.fingerprint(), e.fingerprint());
+}
+
+#[test]
+fn radios_are_heard_by_comint_and_silence_hides_them() {
+    // Blue ship 2 reports what its radar sees to ship 1 by voice; a red ship 15 km away carries
+    // an ESM able to hear VHF. With radio silence, ship 2 is not heard, and its reports stop.
+    let run = |silent: bool| {
+        let (mut e, _) = fusion_world(76);
+        // A radar that radiates nothing an ESM could hear (only the radio should give ship 2 away).
+        let radar = e.add_sensor_model(SensorModel { emitter: None, ..test_sensor(SensorKind::Radar, AIR | SURFACE, 150_000.0, 1.0) });
+        let mut esm = test_sensor(SensorKind::Esm, SURFACE, 150_000.0, 1.0);
+        esm.esm_dbm = -90.0;
+        let esm = e.add_sensor_model(esm);
+        e.set_esm_band(esm, (2e7, 5e8));
+        let voice = e.add_comm_model(comm(CommRole::Voice, 1, 185_000.0, 1, 2));
+        e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
+        e.spawn(mover(2, 0, 55.1, 20.0, 0.0, 0.0, 0.0)).unwrap();
+        e.spawn(mover(3, 1, 55.235, 20.0, 0.0, 0.0, 0.0)).unwrap();
+        e.fit_comms(UnitId(1), vec![fit(voice)]).unwrap();
+        e.fit_comms(UnitId(2), vec![fit(voice)]).unwrap();
+        e.fit_sensors(UnitId(2), vec![Fit { model: radar, on: true }]).unwrap();
+        e.fit_sensors(UnitId(3), vec![Fit { model: esm, on: true }]).unwrap();
+        if silent { e.submit(Command::SetRadioSilence { unit: UnitId(2), on: true }); }
+        e.run_until(Tick(100 * 180));
+        (e.picture(1).tracks.values().any(|t| t.src == UnitId(2)), e.picture(0).tracks.values().any(|t| t.src == UnitId(3)))
+    };
+    assert_eq!(run(false), (true, true), "heard, and its reports reach its side");
+    assert_eq!(run(true), (false, false), "silent: not heard, reports kept to itself");
 }

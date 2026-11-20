@@ -84,6 +84,22 @@ pub struct ScenarioFile {
     pub formation: Vec<FormationFileSpec>,
     #[serde(default)]
     pub battery: Vec<BatteryFileSpec>,
+    /// Command posts and order delays (lot P7.6).
+    #[serde(default)]
+    pub command: Vec<CommandFileSpec>,
+}
+
+/// Command post of a side (lot P7.6) and, once per scenario, the order delays: "none" (the
+/// default), "simplified" (transmission delay of the path to the unit) or "realistic" (plus the
+/// echelon's time to act).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CommandFileSpec {
+    pub side: String,
+    #[serde(default)]
+    pub post: Option<String>,
+    #[serde(default)]
+    pub delays: Option<String>,
 }
 
 /// An air-defence battery (lot P6.8): its members and its command post, by unit name.
@@ -405,6 +421,19 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
         let members = b.members.iter().map(|n| find(n, &b.name)).collect::<Result<Vec<_>, _>>()?;
         let cp = b.cp.as_deref().map(|n| find(n, &b.name)).transpose()?;
         e.add_battery(storm_core::engine::weapons::Battery { name: b.name.clone(), cp, members })?;
+    }
+    // Command posts and order delays (lot P7.6).
+    for c in &f.command {
+        let side = match c.side.as_str() { "blue" | "bleu" => 0, "red" | "rouge" => 1, s => return Err(format!("command: unknown side {s:?}")) };
+        if let Some(p) = &c.post {
+            let id = by_name.get(p.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("command: no unit named {p:?}"))?;
+            e.set_command_post(side, id);
+        }
+        if let Some(d) = &c.delays {
+            use storm_core::engine::comms::OrderDelays;
+            e.set_order_delays(match d.as_str() { "none" => OrderDelays::None, "simplified" => OrderDelays::Simplified, "realistic" => OrderDelays::Realistic,
+                                                  x => return Err(format!("command: unknown delays {x:?} (none, simplified, realistic)")) });
+        }
     }
     Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names })
 }

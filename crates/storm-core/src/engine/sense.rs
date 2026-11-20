@@ -731,6 +731,9 @@ fn gauss2(seed: u64, t: Tick, key: u64, target: UnitId) -> (f64, f64) {
     (r * math::cos(a), r * math::sin(a))
 }
 
+/// Communication emitters by unit, each with its band (Hz) (lot P7.7).
+type CommEmitters = BTreeMap<UnitId, Vec<(Emitter, (f64, f64))>>;
+
 /// The detection step (1 Hz).
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModels>, fits: Res<Fits>, sigs: Res<Signatures>,
@@ -757,6 +760,37 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
         emitting.entry(j.unit).or_default().extend(list);
     }
     let esm = |m: &SensorModel, s: &Unit, tg: &Unit, r: f64| esm_detect(m, s, tg, r, emitting.get(&tg.id)?);
+    // Radios and data links transmitting (lot P7.7), and communications jammers: heard only by
+    // the ESM able to intercept communications (band of the model), each emitter in its band.
+    let comm_emitting: CommEmitters = {
+        let cm = &*comms;
+        let mut out: CommEmitters = BTreeMap::new();
+        if !cm.esm_bands.is_empty() {
+            for (id, _) in cm.talking.iter().filter(|(id, _)| !cm.silent.contains(id)) {
+                let Some(fits) = cm.fits.get(id) else { continue };
+                for f in fits {
+                    let Some(m) = cm.models.get(f.model as usize) else { continue };
+                    if !matches!(m.role, super::comms::CommRole::Voice | super::comms::CommRole::TacticalLink) { continue; }
+                    let p = super::comms::tx_power(m) * if m.lpi { math::pow(10.0, -super::comms::LPI_DB / 10.0) } else { 1.0 };
+                    out.entry(*id).or_default().push((Emitter { peak_power: p, gain_dbi: 0.0, frequency: 0.5 * (m.band.0 + m.band.1), sector: math::PI }, m.band));
+                }
+            }
+            for (id, js) in &cm.jammers {
+                for j in js.iter().filter(|j| j.on) {
+                    let band = if j.band == (0.0, 0.0) { (3e7, 3e9) } else { j.band };
+                    out.entry(*id).or_default().push((Emitter { peak_power: j.erp, gain_dbi: 0.0, frequency: 0.5 * (band.0 + band.1), sector: math::PI }, band));
+                }
+            }
+        }
+        out
+    };
+    let comm_esm = |model: u32, m: &SensorModel, s: &Unit, tg: &Unit, r: f64| -> Option<(f64, Class)> {
+        let band = comms.esm_bands.get(&model)?;
+        let heard: Vec<Emitter> = comm_emitting.get(&tg.id)?.iter().filter(|(_, b)| b.0 <= band.1 && band.0 <= b.1).map(|(e, _)| *e).collect();
+        if heard.is_empty() { return None; }
+        // A radio is recognised as such, not identified as a type of platform.
+        esm_detect(m, s, tg, r, &heard).map(|(p, _)| (p, Class::Detected))
+    };
     let env = Light { weather: &weather.0, tick: t };
     let moon_fraction = crate::astro::moon_illumination(epoch.unix_start + t.0 as f64 * TICK_S);
     let utc = epoch.unix_start + t.0 as f64 * TICK_S;
@@ -788,7 +822,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                         let tg = units[j];
                         if tg.side == s.side || m.domains & doms[j] == 0 { continue; }
                         // An ESM hears emitters only: the others are skipped before any geometry.
-                        if m.kind == SensorKind::Esm && !emitting.contains_key(&tg.id) { continue; }
+                        if m.kind == SensorKind::Esm && !emitting.contains_key(&tg.id) && !(comms.esm_bands.contains_key(&f.model) && comm_emitting.contains_key(&tg.id)) { continue; }
                         let r = dist(s, tg);
                         if r > m.range_max { continue; }
                         let sonar = matches!(m.kind, SensorKind::SonarPassive | SensorKind::SonarActive);
@@ -800,7 +834,11 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                             if r > horizon(height(s, doms[i]), height(tg, doms[j])) { continue; }
                         }
                         let (p, class) = match m.kind {
-                            SensorKind::Esm => match esm(m, s, tg, r) { Some(x) => x, None => continue },
+                            SensorKind::Esm => match (esm(m, s, tg, r), comm_esm(f.model, m, s, tg, r)) {
+                                (Some(a), Some(b)) => if b.0 > a.0 { (b.0, a.1) } else { a },
+                                (Some(a), None) | (None, Some(a)) => a,
+                                (None, None) => continue,
+                            },
                             SensorKind::Visual | SensorKind::Infrared => {
                                 let Some(&sg) = sigs.of.get(&tg.id) else { continue };
                                 // Ground targets (lot P6.4): moving, firing or hidden under cover.

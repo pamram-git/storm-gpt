@@ -318,15 +318,37 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
     };
     e.set_signature(unit, sig)?;
     // Noise jammers (lot P5.6), switched off: the player or the engagement rules turn them on.
-    let jam: Vec<storm_core::engine::sense::Jammer> = p.sensors.iter().filter_map(|k| base.sensors.iter().find(|s| &s.key == k))
-        .filter_map(|s| s.detail.as_ref()?.value.ecm).map(jammer).collect();
+    // Communications jammers go to the networks instead (lot P7.5).
+    let ecms: Vec<&storm_data::Sensor> = p.sensors.iter().filter_map(|k| base.sensors.iter().find(|s| &s.key == k))
+        .filter(|s| s.detail.as_ref().is_some_and(|d| d.value.ecm.is_some())).collect();
+    let jam: Vec<storm_core::engine::sense::Jammer> = ecms.iter().filter(|s| !is_comm_jammer(s)).filter_map(|s| s.detail.as_ref()?.value.ecm).map(jammer).collect();
     e.fit_jammers(unit, jam)?;
+    let cj: Vec<storm_core::engine::comms::CommJammer> = ecms.iter().filter(|s| is_comm_jammer(s)).filter_map(|s| {
+        let x = s.detail.as_ref()?.value.ecm?;
+        Some(storm_core::engine::comms::CommJammer { erp: x.peak_power * storm_core::math::pow(10.0, x.gain_db / 10.0),
+            band: s.frequency.as_ref().map(|f| f.value).unwrap_or((0.0, 0.0)), on: false })
+    }).collect();
+    e.fit_comm_jammers(unit, cj)?;
+    // ESM able to intercept communications (lot P7.7): a band reaching below 3 GHz.
+    for k in &p.sensors {
+        let Some(s) = base.sensors.iter().find(|s| &s.key == k) else { continue };
+        let (Some(Some(model)), Some(f)) = (cache.get(k).copied(), s.frequency.as_ref()) else { continue };
+        if e.sensor_model(model).is_some_and(|m| m.kind == SensorKind::Esm) && f.value.0 > 0.0 && f.value.0 < 3e9 { e.set_esm_band(model, f.value); }
+    }
     // Damage points (lot P5.8).
     if let Some(pr) = &p.protection { e.set_damage_points(unit, pr.value.damage_points)?; }
     // Communication means (lot P7.2).
     fit_comms(e, base, cache, unit, p)?;
     // Ground combat kit (lot P6.4): sights and combat vehicle.
     crate::ground::fit_ground(e, base, cache, unit, p)
+}
+
+/// An ECM set that jams communications rather than radars (lot P7.5): named so in DB3K, or
+/// working below 2.6 GHz.
+pub fn is_comm_jammer(s: &storm_data::Sensor) -> bool {
+    let n = s.name.to_lowercase();
+    n.contains("comms jammer") || n.contains("communications jammer") || n.contains("comm jammer") || n.contains("quick fix") || n.contains("low-band")
+        || s.frequency.as_ref().is_some_and(|f| f.value.1 > 0.0 && f.value.1 <= 2.6e9)
 }
 
 /// Engine model of a communication means of the base (lot P7.2).
@@ -343,11 +365,17 @@ pub fn comm_model(c: &storm_data::Comm) -> storm_core::engine::comms::CommModel 
         _ if c.db3k_type > 0 => c.db3k_type,
         _ => 1_000_000 + c.key.bytes().fold(0u32, |h, b| h.wrapping_mul(31).wrapping_add(u32::from(b))) % 1_000_000,
     };
+    // Carrier band from the DB3K bands (Hz); none given: VHF and UHF.
+    let span = |b: &CommBand| -> Option<(f64, f64)> { Some(match b {
+        CommBand::Hf => (3e6, 3e7), CommBand::Vhf => (3e7, 3e8), CommBand::Uhf => (3e8, 3e9), CommBand::Shf => (3e9, 3e10),
+        CommBand::Ehf => (3e10, 3e11), CommBand::Lf | CommBand::Mf => (3e4, 3e6), CommBand::Vlf | CommBand::Elf | CommBand::Slf | CommBand::Ulf => (3.0, 3e4),
+        _ => return None }) };
+    let band = c.caps.bands.iter().filter_map(span).fold(None, |a: Option<(f64, f64)>, x| Some(a.map_or(x, |a| (a.0.min(x.0), a.1.max(x.1))))).unwrap_or((3e7, 3e9));
     CommModel {
         name: c.name.clone(), role, family, range: c.range.as_ref().map(|r| r.value).unwrap_or(0.0),
         quality: c.quality.value as u8, latency: c.latency.value as u8,
         beyond_los: c.caps.bands.contains(&CommBand::Hf) && !c.caps.line_of_sight,
-        secure: c.caps.secure, jam_resistant: c.caps.jam_resistant, lpi: c.caps.lpi,
+        secure: c.caps.secure, jam_resistant: c.caps.jam_resistant, lpi: c.caps.lpi, band,
     }
 }
 
