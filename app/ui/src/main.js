@@ -262,7 +262,7 @@ function addMunitions(map) {
   const mf = SIM.frame ? munitionFeatures(SIM.frame) : { points: { type: 'FeatureCollection', features: [] }, tails: { type: 'FeatureCollection', features: [] } };
   map.addSource('mun_tails', { type: 'geojson', data: mf.tails });
   map.addSource('munitions', { type: 'geojson', data: mf.points });
-  const color = ['case', ['==', ['get', 'own'], 1], '#9cc0dc', '#e0806e'];
+  const color = ['case', ['==', ['get', 'own'], 1], TAC().own, TAC().foe];
   map.addLayer({ id: 'mun_tails', type: 'line', source: 'mun_tails', paint: { 'line-color': color, 'line-width': 1.5, 'line-opacity': 0.8 } });
   map.addLayer({ id: 'munitions', type: 'circle', source: 'munitions',
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 2, 8, 3.5, 11, 5], 'circle-color': color, 'circle-stroke-color': '#000', 'circle-stroke-width': 0.5 } });
@@ -272,8 +272,17 @@ function addMunitions(map) {
 let SYMBOLOGY = (() => { try { return localStorage.getItem('storm.symbology'); } catch { return null; } })() || 'ntds';   // NTDS by default (decision of P, 18/11/2026)
 // APP-6 fills in the muted colours of proposal E (civilian, friend, hostile, neutral, unknown, suspect).
 const APP6_COLORS = ms.ColorMode('#c7c2b8', '#86a6bf', '#c9705f', '#93ae84', '#c7a458', '#c9705f');
-const NTDS_LINE_DARK = ['#9cc0dc', '#e0806e', '#d8b866'];  // friend, hostile, unknown (air and sea: line symbols)
-const NTDS_FILL_DARK = ['#86a6bf', '#c9705f', '#c7a458'];  // land: filled frames, black glyphs
+const NTDS_LINE_DARK = ['#7fd3ff', '#ff4a4a', '#ffd23f'];  // friend, hostile, unknown (air and sea: line symbols)
+const NTDS_FILL_DARK = ['#8fd3f5', '#e53935', '#f2c53d'];  // land: filled frames, black glyphs
+/** Current map theme (chosen apart from the interface theme since 20/11/2026). */
+const mapTheme = () => STORM_THEMES.THEMES[SIM.mapTheme] || STORM_THEMES.THEMES[STORM_THEMES.DEFAULT_THEME];
+/** Colours of what is drawn over the map: the earlier bright ones, or the muted ones of the graphite map themes. */
+const TAC_BRIGHT = { own: '#7fd3ff', foe: '#ff4a4a', err: '#ff6b5a', errLine: '#ff8a7a', bearing: '#ffb347', select: '#ffd23f',
+  netRoot: '#ffffff', netJam: '#ff9d2e', netCut: '#ff5a4a', side: ['#4fb3ff', '#ff5a4a'] };
+const TAC_MUTED = { own: '#9cc0dc', foe: '#e0806e', err: '#c9705f', errLine: '#d8957f', bearing: '#c7a458', select: '#dfe1e4',
+  netRoot: '#dfe1e4', netJam: '#c7a458', netCut: '#c9705f', side: ['#86a6bf', '#c9705f'] };
+const TAC = () => (mapTheme().muted ? { ...TAC_MUTED, select: mapTheme().select || TAC_MUTED.select } : TAC_BRIGHT);
+const app6Opts = (size) => (mapTheme().muted ? { size, colorMode: APP6_COLORS } : { size });
 // The palette in use: the theme may replace it (day theme).
 let NTDS_LINE = NTDS_LINE_DARK, NTDS_FILL = NTDS_FILL_DARK;
 function setNtdsPalette(theme) { NTDS_LINE = (theme.ntds && theme.ntds.line) || NTDS_LINE_DARK; NTDS_FILL = (theme.ntds && theme.ntds.fill) || NTDS_FILL_DARK; }
@@ -486,7 +495,7 @@ function contactFeatures(f) {
 function addContactImages(map) {
   for (const k of ['SUZP------', ...Object.values(DOM_SIDC), ...Object.values((SIM.info && SIM.info.platforms) || {}).map((p) => p.sidc_hostile)]) {
     if (map.hasImage(k)) continue;
-    const c = new ms.Symbol(k, { size: 22, colorMode: APP6_COLORS }).asCanvas();
+    const c = new ms.Symbol(k, app6Opts(22)).asCanvas();
     map.addImage(k, c.getContext('2d').getImageData(0, 0, c.width, c.height));
   }
   const keys = new Set(['ntds-sea-x-u', ...Object.entries(DOM_BITS).map(([b, d]) => ntdsKey({ domain: d, sidc: DOM_SIDC[b], side: 1 })),
@@ -503,10 +512,10 @@ function addContacts(map, theme) {
   map.addSource('contact_brg', { type: 'geojson', data: cf.lines || empty });
   map.addSource('contacts', { type: 'geojson', data: cf.points });
   const before = map.getLayer('selected') ? 'selected' : undefined;
-  map.addLayer({ id: 'contact_err', type: 'fill', source: 'contact_err', paint: { 'fill-color': '#c9705f', 'fill-opacity': 0.07 } }, before);
-  map.addLayer({ id: 'contact_err_line', type: 'line', source: 'contact_err', paint: { 'line-color': '#d8957f', 'line-width': 0.8, 'line-opacity': 0.6, 'line-dasharray': [2, 2] } }, before);
+  map.addLayer({ id: 'contact_err', type: 'fill', source: 'contact_err', paint: { 'fill-color': TAC().err, 'fill-opacity': 0.07 } }, before);
+  map.addLayer({ id: 'contact_err_line', type: 'line', source: 'contact_err', paint: { 'line-color': TAC().errLine, 'line-width': 0.8, 'line-opacity': 0.6, 'line-dasharray': [2, 2] } }, before);
   map.addLayer({ id: 'contact_brg', type: 'line', source: 'contact_brg',
-    paint: { 'line-color': '#c7a458', 'line-width': 1.2, 'line-opacity': ['-', 0.85, ['*', 0.6, ['get', 'stale']]], 'line-dasharray': [6, 3] } }, before);
+    paint: { 'line-color': TAC().bearing, 'line-width': 1.2, 'line-opacity': ['-', 0.85, ['*', 0.6, ['get', 'stale']]], 'line-dasharray': [6, 3] } }, before);
   map.addLayer({ id: 'contacts', type: 'symbol', source: 'contacts',
     layout: { 'icon-image': ['get', 's'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
       'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.35, 7, 0.6, 10, 1],
@@ -518,12 +527,12 @@ function addContacts(map, theme) {
 function addImages(map) {
   for (const sidc of new Set([...SIM.meta.values()].map((m) => m.sidc))) {
     if (map.hasImage(sidc)) continue;
-    const c = new ms.Symbol(sidc, { size: 22, colorMode: APP6_COLORS }).asCanvas();
+    const c = new ms.Symbol(sidc, app6Opts(22)).asCanvas();
     map.addImage(sidc, c.getContext('2d').getImageData(0, 0, c.width, c.height));
   }
   for (const fm of SIM.formations.values()) {
     if (map.hasImage(fm.sidc)) continue;
-    const c = new ms.Symbol(fm.sidc, { size: 26, colorMode: APP6_COLORS }).asCanvas();
+    const c = new ms.Symbol(fm.sidc, app6Opts(26)).asCanvas();
     map.addImage(fm.sidc, c.getContext('2d').getImageData(0, 0, c.width, c.height));
   }
   for (const id of new Set([...SIM.meta.values()].map(ntdsKey))) {
@@ -549,7 +558,7 @@ function addUnits(map, theme) {
   map.addSource('units', { type: 'geojson', data: SIM.frame ? unitFeatures(SIM.frame) : empty });
   map.addSource('formations', { type: 'geojson', data: SIM.frame ? formationFeatures(SIM.frame) : empty });
   map.addLayer({ id: 'fselected', type: 'circle', source: 'formations', filter: ['==', ['get', 'fid'], SIM.selFormation ?? -1],
-    paint: { 'circle-radius': 16, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': theme.select || '#b9c0c8', 'circle-stroke-width': 2 } });
+    paint: { 'circle-radius': 16, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': TAC().select, 'circle-stroke-width': 2 } });
   map.addLayer({ id: 'formations', type: 'symbol', source: 'formations',
     layout: { 'icon-image': ['get', 's'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
       'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.5, 7, 0.8, 10, 1],
@@ -557,7 +566,7 @@ function addUnits(map, theme) {
       'text-transform': theme.unitText.upper ? 'uppercase' : 'none', 'text-letter-spacing': theme.unitText.spacing || 0 },
     paint: { 'text-color': theme.unitText.color, 'text-halo-color': theme.unitHalo, 'text-halo-width': 1.2 } });
   map.addLayer({ id: 'selected', type: 'circle', source: 'units', filter: ['==', ['get', 'id'], SIM.selected ?? -1],
-    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 7, 7, 11, 10, 17], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': theme.select || '#b9c0c8', 'circle-stroke-width': 2 } });
+    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 7, 7, 11, 10, 17], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': TAC().select, 'circle-stroke-width': 2 } });
   map.addLayer({ id: 'leaders', type: 'symbol', source: 'units', filter: ['>', ['get', 'spd'], 1],
     layout: { 'icon-image': 'leader', 'icon-rotate': ['get', 'hdg'], 'icon-rotation-alignment': 'map',
       'icon-allow-overlap': true, 'icon-ignore-placement': true, visibility: SYMBOLOGY === 'ntds' ? 'visible' : 'none',
@@ -623,7 +632,7 @@ async function startSim(map) {
   const tick = () => {
     // The units layer appears whenever both the style and the engine metadata are ready
     // (whichever comes last), and again after a theme change.
-    if (!map.getSource('units')) { try { addUnits(map, STORM_THEMES.THEMES[document.body.dataset.theme]); } catch { /* style not parsed yet */ } }
+    if (!map.getSource('units')) { try { addUnits(map, mapTheme()); } catch { /* style not parsed yet */ } }
     if (SIM.latest) {
       const f = decode(SIM.latest instanceof ArrayBuffer ? SIM.latest : new Uint8Array(SIM.latest).buffer);
       SIM.latest = null;
@@ -635,7 +644,7 @@ async function startSim(map) {
       if (src) src.setData(unitFeatures(f));
       const fsrc = map.getSource('formations');
       if (fsrc) fsrc.setData(formationFeatures(f));
-      if (!map.getSource('contacts')) { try { addContacts(map, STORM_THEMES.THEMES[document.body.dataset.theme]); } catch { /* style not parsed yet */ } }
+      if (!map.getSource('contacts')) { try { addContacts(map, mapTheme()); } catch { /* style not parsed yet */ } }
       const cf = contactFeatures(f);
       const cs = map.getSource('contacts'), ce = map.getSource('contact_err');
       if (cs) cs.setData(cf.points);
@@ -934,7 +943,7 @@ function weatherFeatures(env) {
 }
 
 /** Weather-layer colours of the current theme. */
-const WX = () => (STORM_THEMES.THEMES[document.body.dataset.theme] || {}).weather || {};
+const WX = () => (mapTheme() || {}).weather || {};
 
 function addEnvLayers(map) {
   if (map.getSource('night')) return;
@@ -1008,11 +1017,16 @@ function startContactList() {
 
 // ---- Sensor ranges of the selected unit (lot P4.10) ------------------------------------------
 const RANGES = { on: (() => { try { return localStorage.getItem('storm.ranges') === '1'; } catch { return false; } })() };
-// Colours by kind (dictionary keys sent by the application).
-const RANGE_COLOR = { 'sensor.radar': '#c7a458', 'sensor.esm': '#a79cc4', 'sensor.visual': '#93ae84', 'sensor.ir': '#c98f5f', 'sensor.sonar_active': '#86a6bf', 'sensor.sonar_passive': '#7fa8ad' };
+// Colours by kind (dictionary keys sent by the application): bright, or muted on graphite maps.
+const RANGE_COLOR = { 'sensor.radar': '#ffd23f', 'sensor.esm': '#c792ea', 'sensor.visual': '#9be37a', 'sensor.ir': '#ff9f43', 'sensor.sonar_active': '#4fc3f7', 'sensor.sonar_passive': '#80deea' };
+const RANGE_COLOR_MUTED = { 'sensor.radar': '#c7a458', 'sensor.esm': '#a79cc4', 'sensor.visual': '#93ae84', 'sensor.ir': '#c98f5f', 'sensor.sonar_active': '#86a6bf', 'sensor.sonar_passive': '#7fa8ad' };
 // Weapons (lot P6.10): reds and pinks, apart from the sensors' colours.
-const WEAPON_COLOR = { 'dw.gun': '#c9705f', 'dw.atgm': '#c47a9a', 'dw.autocannon': '#d8957f', 'dw.mg': '#b8938a',
+const WEAPON_COLOR = { 'dw.gun': '#ff5252', 'dw.atgm': '#ff5fd2', 'dw.autocannon': '#ff9a9a', 'dw.mg': '#d9a0a0',
+  'wk.missile': '#ff4040', 'wk.rocket': '#ff8a65', 'wk.bomb': '#ff8a65', 'wk.torpedo': '#ff6e9a', 'wk.gun': '#ff5252' };
+const WEAPON_COLOR_MUTED = { 'dw.gun': '#c9705f', 'dw.atgm': '#c47a9a', 'dw.autocannon': '#d8957f', 'dw.mg': '#b8938a',
   'wk.missile': '#c9705f', 'wk.rocket': '#d08a6a', 'wk.bomb': '#d08a6a', 'wk.torpedo': '#c47a9a', 'wk.gun': '#c9705f' };
+const rangeColor = (k) => (mapTheme().muted ? RANGE_COLOR_MUTED : RANGE_COLOR)[k] || '#cccccc';
+const weaponColor = (k) => (mapTheme().muted ? WEAPON_COLOR_MUTED : WEAPON_COLOR)[k] || '#ff8080';
 const DOMAINS = ['dom.air', 'dom.surface', 'dom.ground', 'dom.subsurface'];
 const fmtKm = (r) => `${r < 10 ? fmtNum(r, 1) : Math.round(r)} km`;
 
@@ -1029,11 +1043,11 @@ function rangeFeatures(u) {
     const r = x.r50_km > 0 ? x.r50_km : x.range_km;
     if (r > 0 && (!best.has(x.kind) || best.get(x.kind).r < r)) best.set(x.kind, { r, r50: x.r50_km > 0 });
   }
-  for (const [kind, b] of best) rings.push({ k: 's', r: b.r, c: RANGE_COLOR[kind] || '#cccccc', t: `${t(kind)} ${fmtKm(b.r)} ${t(b.r50 ? 'range.r50' : 'range.max')}` });
+  for (const [kind, b] of best) rings.push({ k: 's', r: b.r, c: rangeColor(kind), t: `${t(kind)} ${fmtKm(b.r)} ${t(b.r50 ? 'range.r50' : 'range.max')}` });
   const wbest = new Map();
   const keep = (key, r, c, text, k) => { if (r > 0 && (!wbest.has(key) || wbest.get(key).r < r)) wbest.set(key, { k, r, c, t: text }); };
   if (u.vehicle) for (const g of u.vehicle.guns) {
-    const c = WEAPON_COLOR[g.kind] || '#ff8080';
+    const c = weaponColor(g.kind);
     keep(g.kind, g.range_km, c, `${t(g.kind)} ${fmtKm(g.range_km)} ${t('range.max')}`, 'w');
     if (g.practical_km < g.range_km - 0.05) keep(g.kind + ' p', g.practical_km, c, t('range.practical', t(g.kind), fmtKm(g.practical_km)), 'p');
   }
@@ -1041,7 +1055,7 @@ function rangeFeatures(u) {
     const m = Math.max(...w.range_km);
     if (!(m > 0) || w.kind === 'wk.decoy') continue;
     const doms = DOMAINS.filter((_, i) => w.range_km[i] >= m - 1e-6).map((k) => t(k)).join(', ');
-    keep(w.kind, m, WEAPON_COLOR[w.kind] || '#ff8080', `${t(w.kind)} ${fmtKm(m)} (${doms})`, 'w');
+    keep(w.kind, m, weaponColor(w.kind), `${t(w.kind)} ${fmtKm(m)} (${doms})`, 'w');
   }
   rings.push(...wbest.values());
   // Labels spread round the circles so that they do not overlap.
@@ -1133,7 +1147,7 @@ function drawNets(v) {
       map.addLayer({ id: 'net_pts', type: 'circle', source: 'net_pts', paint: {
         'circle-radius': ['match', ['get', 'k'], 'root', 13, 'jam', 18, 9], 'circle-color': 'rgba(0,0,0,0)',
         'circle-stroke-width': ['match', ['get', 'k'], 'root', 2, 1.2],
-        'circle-stroke-color': ['match', ['get', 'k'], 'root', '#dfe1e4', 'jam', '#c7a458', '#c9705f'],
+        'circle-stroke-color': ['match', ['get', 'k'], 'root', TAC().netRoot, 'jam', TAC().netJam, TAC().netCut],
         'circle-stroke-opacity': 0.85 } }, before);
     } else {
       map.getSource('nets').setData(fc(lines));
@@ -1163,7 +1177,7 @@ function startNets() {
 
 // ---- Missions and AI decisions (lot P8.8) ----------------------------------------------------
 const AIV = { on: (() => { try { return localStorage.getItem('storm.aiv') === '1'; } catch { return false; } })(), timer: null };
-const SIDE_C = ['#86a6bf', '#c9705f'];
+const SIDE_C = () => TAC().side;
 
 /** A circle of `r` metres around (lon, lat) as a polygon ring. */
 function ring(lon, lat, r) {
@@ -1179,8 +1193,8 @@ function drawAi(v) {
   const map = SIM.map;
   if (!map || !map.getSource) return;
   const fc = (a) => ({ type: 'FeatureCollection', features: a });
-  const zones = v ? v.missions.map((m) => ({ type: 'Feature', properties: { c: SIDE_C[m.side] || '#ccc', t: `${m.label} · ${m.units}` }, geometry: { type: 'Polygon', coordinates: [ring(m.lon, m.lat, m.radius)] } })) : [];
-  const labels = v ? v.missions.map((m) => ({ type: 'Feature', properties: { c: SIDE_C[m.side] || '#ccc', t: `${m.name} (${m.units})` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } })) : [];
+  const zones = v ? v.missions.map((m) => ({ type: 'Feature', properties: { c: SIDE_C()[m.side] || '#ccc', t: `${m.label} · ${m.units}` }, geometry: { type: 'Polygon', coordinates: [ring(m.lon, m.lat, m.radius)] } })) : [];
+  const labels = v ? v.missions.map((m) => ({ type: 'Feature', properties: { c: SIDE_C()[m.side] || '#ccc', t: `${m.name} (${m.units})` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } })) : [];
   try {
     if (!map.getSource('ai_zones')) {
       map.addSource('ai_zones', { type: 'geojson', data: fc(zones) });
@@ -1324,6 +1338,7 @@ function doMenu(id) {
     return;
   }
   if (id === 'help:about') { about(); return; }
+  if (id.startsWith('view:ui:')) { setUiTheme(id.slice(8)); return; }
   if (id === 'game:quit') { if (tauri) tauri.core.invoke('app_quit'); return; }
   if (id.startsWith('opt:lang:')) { if (tauri) tauri.core.invoke('ui_lang', { lang: id.slice(9) }).catch((e) => report('lang', e)); return; }
   if (id === 'view:banner') {
@@ -1408,6 +1423,14 @@ function startOcean(map) {
 /** Land-cover layer switch, kept across theme changes and sessions. */
 const LANDCOVER = { on: (() => { try { return localStorage.getItem('storm.landcover') === '1'; } catch { return false; } })() };
 
+/** Interface theme (proposal E): graphite night or day, for this window and the panel windows
+ *  (they follow storm.uitheme through the storage event). */
+function setUiTheme(k) {
+  const key = k === 'jour' ? 'jour' : 'nuit';
+  document.body.dataset.theme = key;
+  try { localStorage.setItem('storm.uitheme', key); } catch { /* storage unavailable */ }
+}
+
 /** Language of the last session (French the first time), given to the application. */
 async function initLang() {
   if (!tauri) return;
@@ -1424,14 +1447,17 @@ async function start() {
     try { geo = await tauri.core.invoke('geo_info'); } catch (e) { report('geo_info', e); }
   }
   const { THEMES } = STORM_THEMES;
-  let themeKey = geo.theme || (() => { try { return localStorage.getItem('storm.theme'); } catch { return null; } })() || STORM_THEMES.DEFAULT_THEME;
-  if (!THEMES[themeKey]) {
-    themeKey = STORM_THEMES.DEFAULT_THEME;
-    try { localStorage.setItem('storm.theme', themeKey); } catch { /* storage unavailable */ }
-  }
+  // Map theme (storm.maptheme) and interface theme (storm.uitheme) are chosen apart (P, 20/11/2026).
+  // The map choice of earlier versions was kept in storm.theme; "nuit" there meant graphite night.
+  const stored = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  let themeKey = geo.theme || stored('storm.maptheme') || stored('storm.theme') || STORM_THEMES.DEFAULT_THEME;
+  if (themeKey === 'nuit') themeKey = 'graphite-nuit';
+  if (!THEMES[themeKey]) themeKey = STORM_THEMES.DEFAULT_THEME;
+  try { localStorage.setItem('storm.maptheme', themeKey); } catch { /* storage unavailable */ }
+  SIM.mapTheme = themeKey;
+  setUiTheme(stored('storm.uitheme') || 'nuit');
   const select = document.getElementById('theme');
   for (const [k, th] of Object.entries(THEMES)) select.add(new Option(th.label, k, false, k === themeKey));
-  document.body.dataset.theme = themeKey;
   setNtdsPalette(THEMES[themeKey]);
   const style = tauri ? theatreStyle(geo, THEMES[themeKey]) : fallbackStyle();
   await Promise.all(['dark', 'light'].map(loadSprite));   // both ready before any theme switch
@@ -1453,9 +1479,9 @@ async function start() {
   symb.onchange = () => setSymbology(map, symb.value);
   select.onchange = () => {
     themeKey = select.value;
-    document.body.dataset.theme = themeKey;
+    SIM.mapTheme = themeKey;
     setNtdsPalette(THEMES[themeKey]);
-    try { localStorage.setItem('storm.theme', themeKey); } catch { /* storage unavailable */ }
+    try { localStorage.setItem('storm.maptheme', themeKey); } catch { /* storage unavailable */ }
     restyle();
   };
   // A new style for the map: theme changed, or the language of the place names.

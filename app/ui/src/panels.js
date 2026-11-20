@@ -18,11 +18,11 @@ const n0 = (x) => fmtNum(x, 0);
 function report(what, e) { console.error(what, e); document.title = `STORM · ${t('ui.error')} ${what}`; }
 window.addEventListener('error', (e) => report('script', e.error || e.message));
 
-// Window colours follow the map's theme (proposal E: graphite night or day).
+// Window colours follow the interface theme (proposal E: graphite night or day).
 const panelTheme = (k) => (k === 'jour' ? 'jour' : 'nuit');
-try { document.body.dataset.theme = panelTheme(localStorage.getItem('storm.theme')); } catch { document.body.dataset.theme = 'nuit'; }
+try { document.body.dataset.theme = panelTheme(localStorage.getItem('storm.uitheme')); } catch { document.body.dataset.theme = 'nuit'; }
 // The theme follows the map window's choice (localStorage is shared between the windows).
-window.addEventListener('storage', (e) => { if (e.key === 'storm.theme') document.body.dataset.theme = panelTheme(e.newValue); });
+window.addEventListener('storage', (e) => { if (e.key === 'storm.uitheme') document.body.dataset.theme = panelTheme(e.newValue); });
 
 function fmtClock(tick) {
   if (ST.info && ST.info.start > 0) {
