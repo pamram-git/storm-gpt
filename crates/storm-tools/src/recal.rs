@@ -75,7 +75,7 @@ impl Manual {
                 in_service: Some(Traced::new((m.in_service_from, 0), src, Confidence::Estimated)),
                 length: None, width: None, height: None, mass: None, crew: None, max_speed: None, rcs: None,
                 armour: Armour::default(), sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: None, propulsion: None, fuel: None,
-                signatures: None, running_gear: None, arms: None, protection: None, ground: None };
+                signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![] };
             for v in &m.value { set(&mut p, &v.field, v.value, &v.confidence, &v.reference)?; }
             lines.push(format!("| {} | {} | {} | {} |", m.name, m.class, m.nations.join(", "), m.value.len()));
             out.push(p);
@@ -338,12 +338,12 @@ mod tests {
         Platform { key: "t".into(), name: "T".into(), domain: Domain::Ground, class: "MBT".into(), nations: vec!["RU".into()], in_service: None,
             length: None, width: None, height: None, mass: None, crew: None, max_speed: None, rcs: None, armour: Armour::default(),
             sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: None, propulsion: None, fuel: None, signatures: None,
-            running_gear: None, arms: None, protection: None, ground: Some(Traced::new(kit, src, Confidence::Estimated)) }
+            running_gear: None, arms: None, protection: None, ground: Some(Traced::new(kit, src, Confidence::Estimated)), comms: vec![] }
     }
 
     fn gun() -> Weapon {
         Weapon { key: "g".into(), name: "G".into(), kind: "spmbt-gun_heavy".into(), range_air_max: None, range_surface_max: None, range_land_max: None,
-            mass: None, penetration_kinetic: None, penetration_shaped: None, detail: None, published: None, ground: None }
+            mass: None, penetration_kinetic: None, penetration_shaped: None, detail: None, published: None, ground: None, comms: vec![] }
     }
 
     #[test]

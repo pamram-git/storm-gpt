@@ -229,7 +229,7 @@ fn base_path() -> Option<PathBuf> {
             return Some(p);
         }
     }
-    let p = PathBuf::from(r"P:\Mes projets\claude\STORM\database\storm-base-p0-format8.bin");
+    let p = PathBuf::from(r"P:\Mes projets\claude\STORM\database\storm-base-p0-format9.bin");
     p.is_file().then_some(p)
 }
 

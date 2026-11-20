@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 /// Base format version; bumped on every incompatible change of these types.
 pub mod app6;
 
-pub const BASE_FORMAT: u32 = 8;
+pub const BASE_FORMAT: u32 = 9;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -244,6 +244,81 @@ pub struct Platform {
     pub protection: Option<Traced<Protection>>,
     /// Ground vehicles: reactive and active protection, fire control, ammunition (format 8, lot P6.1).
     pub ground: Option<Traced<GroundKit>>,
+    /// Communication means fitted, those of its mounts included (format 9, lot P7.1).
+    pub comms: Vec<CommFit>,
+}
+
+/// What a communication means is for (format 9). Derived from the DB3K type, name and grades.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum CommRole {
+    /// Voice radio: general position only, with delay.
+    Voice,
+    /// Tactical data link (Link 11, Link 16, CEC, national links): contacts with their accuracy.
+    TacticalLink,
+    /// Satellite communications: no distance limit.
+    Satcom,
+    /// Link of a guided weapon with its launcher (command datalink, wire).
+    WeaponLink,
+    /// Sonobuoy receiver or transmitter.
+    Sonobuoy,
+    /// Anything else (UAV control links, land lines).
+    Other,
+}
+
+/// DB3K quality grade (EnumCommQuality): what can be passed on the link.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum CommQuality { None, GeneralLocation, TacticalPicture, OffboardAaw, RemoteBmd, Video }
+
+/// DB3K refresh-rate grade (EnumCommLatency).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum CommLatency { None, Slow, Normal, Fast, Instant, Bmd }
+
+/// Frequency band or medium (DB3K capabilities 3001–3203).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum CommBand { Elf, Slf, Ulf, Vlf, Lf, Mf, Hf, Vhf, Uhf, Shf, Ehf, SatLeo, SatMeo, Acoustic }
+
+/// Capabilities of a communication means (DB3K DataCommCapabilities).
+#[derive(Clone, Debug, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct CommCaps {
+    pub send_only: bool,
+    pub receive_only: bool,
+    /// Needs a line of sight (radio horizon and relief).
+    pub line_of_sight: bool,
+    pub degrades_with_range: bool,
+    pub secure: bool,
+    pub broadcast: bool,
+    /// Low probability of interception: harder for enemy ESM to hear.
+    pub lpi: bool,
+    pub jam_resistant: bool,
+    pub daisy_chain: bool,
+    pub bands: Vec<CommBand>,
+}
+
+/// One communication means (format 9, lot P7.1). Range in metres; `None`: no distance limit (satellite).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Comm {
+    /// Stable key, e.g. `db3k:comm:52`.
+    pub key: String,
+    pub name: String,
+    /// DB3K type code (EnumCommType and later codes).
+    pub db3k_type: u32,
+    pub role: CommRole,
+    pub range: Option<Traced<f64>>,
+    pub channels: u32,
+    pub quality: Traced<CommQuality>,
+    pub latency: Traced<CommLatency>,
+    pub caps: CommCaps,
+}
+
+/// A communication means fitted to a platform.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct CommFit {
+    pub comm: String,
+    /// The platform relays the traffic of others on this means (DB3K IsRelay).
+    pub relay: bool,
+    /// Where the fit comes from: DB3K record, a mount, or a class template (decision 4 of P7).
+    pub source: Source,
+    pub confidence: Confidence,
 }
 
 /// Explosive reactive armour family (format 8). `Light`: first generation (Kontakt-1 class),
@@ -508,6 +583,8 @@ pub struct Weapon {
     pub published: Option<Traced<Published>>,
     /// Ground direct-fire properties (format 8, lot P6.1).
     pub ground: Option<Traced<GroundWeapon>>,
+    /// Communication means of the weapon itself (its command datalink receiver, format 9).
+    pub comms: Vec<String>,
 }
 
 /// Published performance of a weapon (SI). Absent values are not published.
@@ -792,6 +869,8 @@ pub struct Base {
     pub weapons: Vec<Weapon>,
     /// Order-of-battle formations of the theatre nations (format 8).
     pub formations: Vec<Formation>,
+    /// Communication means referenced by the platforms and the weapons (format 9).
+    pub comms: Vec<Comm>,
 }
 
 #[derive(Debug)]
@@ -818,6 +897,7 @@ impl Base {
         Base::from_bytes(&std::fs::read(path).map_err(BaseError::Io)?)
     }
     pub fn platform(&self, key: &str) -> Option<&Platform> { self.platforms.iter().find(|p| p.key == key) }
+    pub fn comm(&self, key: &str) -> Option<&Comm> { self.comms.iter().find(|c| c.key == key) }
 }
 
 #[cfg(test)]
@@ -855,7 +935,7 @@ mod tests {
     #[test]
     fn round_trip_and_format_check() {
         assert_eq!(armour_rha(2002), 0.14);
-        let b = Base { format: BASE_FORMAT, theatre: "test".into(), year: 2026, platforms: vec![], sensors: vec![], weapons: vec![], formations: vec![] };
+        let b = Base { format: BASE_FORMAT, theatre: "test".into(), year: 2026, platforms: vec![], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![] };
         assert_eq!(Base::from_bytes(&b.to_bytes()).unwrap(), b);
         let mut old = b.clone();
         old.format = 0;

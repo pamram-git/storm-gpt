@@ -217,7 +217,7 @@ mod tests {
             key: "t".into(), name: "t".into(), domain, class: class.into(), nations: vec![], in_service: None,
             length: None, width: None, height: None, mass: None, crew: None, max_speed: None, rcs: None,
             armour: Default::default(), sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: t, propulsion: None, fuel: None,
-            signatures: None, running_gear: None, arms: None, protection: None, ground: None,
+            signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
         }
     }
 

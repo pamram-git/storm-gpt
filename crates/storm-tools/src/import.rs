@@ -466,7 +466,7 @@ fn db3k_record(d: &Connection, t: &Table, r: Db3kRow, iso: &str, sensor_ids: &mu
             height: None, mass: tr(pos(mass).map(|m| m * mass_factor), &src, Confidence::Manufacturer),
             crew: tr(crew.filter(|c| *c > 0).map(|c| c as u32), &src, Confidence::Manufacturer),
             max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![], merged_from: vec![],
-            db3k_type: None, propulsion: None, fuel: None, signatures: None, running_gear: None, arms: None, protection: None, ground: None,
+            db3k_type: None, propulsion: None, fuel: None, signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
         };
         // Detailed type (frigate, fighter, SAM site…): every DB3K table but ground units has one.
         if t.domain != Domain::Ground {
@@ -625,7 +625,7 @@ fn add_spmbt(platforms: &mut Vec<Platform>, by_name: &mut BTreeMap<String, usize
         max_speed: tr(pos(r.kmh).map(|v| v / 3.6), &src, conf_speed),
         rcs: None, armour, sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: None, propulsion: None, fuel: None,
         signatures: None, running_gear: None, arms: None, protection: None,
-        ground: Some(Traced::new(r.kit, src.clone(), Confidence::Estimated)),
+        ground: Some(Traced::new(r.kit, src.clone(), Confidence::Estimated)), comms: vec![],
     });
     slots.insert((nid, r.slot as u16), format!("spmbt:{nid}:{}", r.slot));
     by_name.insert(name, platforms.len() - 1);
@@ -684,7 +684,7 @@ fn spmbt_arms(s: &Connection, platforms: &mut [Platform], weapons: &mut Vec<Weap
                     mass: None,
                     penetration_kinetic: tr(ke, &src, Confidence::Estimated),
                     penetration_shaped: tr(pos(heat_pen).map(|mm| mm / 1000.0), &src, Confidence::Estimated), detail: None, published: None,
-                    ground: Some(Traced::new(gw, src.clone(), Confidence::Estimated)) });
+                    ground: Some(Traced::new(gw, src.clone(), Confidence::Estimated)), comms: vec![] });
                 known.insert(key.clone(), ());
                 n_new += 1;
             }
@@ -895,6 +895,23 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
     let recal_path = corrections_path.with_file_name("recalage.toml");
     merge_log += &crate::recal::apply(&mut platforms, &crate::recal::Recal::load(&recal_path)?)?;
 
+    // --- Communication means (format 9, lot P7.1): the platform's own, then those of its mounts;
+    // for a WinSPMBT vehicle merged with or enriched by DB3K, those of the DB3K record(s). ---------
+    let mut comm_ids: BTreeMap<i64, ()> = BTreeMap::new();
+    for p in platforms.iter_mut() {
+        let mut fits = Vec::new();
+        for k in std::iter::once(&p.key).chain(p.merged_from.iter()) {
+            let mut it = k.split(':');
+            let (Some("db3k"), Some(kind), Some(Ok(id))) = (it.next(), it.next(), it.next().map(|v| v.parse::<i64>())) else { continue };
+            let Some(t) = TABLES.iter().find(|t| t.name.trim_start_matches("Data").to_lowercase() == kind) else { continue };
+            for f in crate::comms::fits(&d, &format!("{}Comms", t.name), id, &mut comm_ids)? {
+                if !fits.iter().any(|x: &storm_data::CommFit| x.comm == f.comm) { fits.push(f); }
+            }
+            crate::comms::mount_fits(&d, t.mounts, id, &mut comm_ids, &mut fits)?;
+        }
+        p.comms = fits;
+    }
+
     // --- Weapons referenced by the platforms (format 7: full record; seekers join the sensors) ---
     let mut weapons = Vec::new();
     {
@@ -908,6 +925,7 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
                 r.get::<_, Option<f64>>(2)?, r.get::<_, Option<f64>>(3)?, r.get::<_, Option<f64>>(4)?, r.get::<_, Option<f64>>(5)?))) {
                 let src = db3k("DataWeapon", id);
                 let detail = db3k_weapon_detail(&d, id, &mut sensor_ids, &mut BTreeMap::new())?;
+                let links = crate::comms::weapon_links(&d, id, &mut comm_ids)?;
                 for k in detail.iter().flat_map(|x| x.warheads.iter()).filter_map(|h| h.payload.as_deref()) {
                     if let Some(Ok(n)) = k.strip_prefix("db3k:weapon:").map(|v| v.parse::<i64>()) && !done.contains(&n) { todo.insert(n); }
                 }
@@ -916,7 +934,7 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
                     range_surface_max: tr(pos(rs).map(|v| v * NM), &src, Confidence::Estimated),
                     range_land_max: tr(pos(rl).map(|v| v * NM), &src, Confidence::Estimated),
                     mass: tr(pos(w), &src, Confidence::Manufacturer), penetration_kinetic: None, penetration_shaped: None,
-                    detail: detail.map(|x| Traced::new(x, src.clone(), Confidence::Estimated)), published: None, ground: None });
+                    detail: detail.map(|x| Traced::new(x, src.clone(), Confidence::Estimated)), published: None, ground: None, comms: links });
             }
         }
         weapons.sort_by_key(|w| w.key.rsplit(':').next().and_then(|v| v.parse::<i64>().ok()).unwrap_or(0));
@@ -956,7 +974,9 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
     merge_log += &weapon_coverage(&weapons, &platforms);
     merge_log += &crate::kinematics::calibrate_all(&mut weapons, &platforms);
 
-    let base = Base { format: BASE_FORMAT, theatre: "Baltic / Kaliningrad".into(), year: YEAR, platforms, sensors, weapons, formations };
+    let comms = crate::comms::load(&d, &comm_ids)?;
+    merge_log += &crate::comms::coverage(&comms, &platforms, &weapons);
+    let base = Base { format: BASE_FORMAT, theatre: "Baltic / Kaliningrad".into(), year: YEAR, platforms, sensors, weapons, formations, comms };
     std::fs::create_dir_all(out).map_err(|x| x.to_string())?;
     let bin = out.join("storm-base-p0.bin");
     std::fs::write(&bin, base.to_bytes()).map_err(|x| x.to_string())?;
