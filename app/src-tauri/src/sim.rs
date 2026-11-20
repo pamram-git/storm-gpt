@@ -993,6 +993,34 @@ pub fn sim_log(sim: tauri::State<'_, Sim>, god: bool, max: Option<usize>) -> Res
 }
 
 #[derive(serde::Serialize)]
+pub struct Brief { id: u32, alive: bool, spd: f64 }
+
+/// State of some of the player's units (lot P9.1: the card of a formation or a group).
+#[tauri::command]
+pub fn sim_brief(sim: tauri::State<'_, Sim>, ids: Vec<u32>) -> Result<Vec<Brief>, String> {
+    sim.inspect(move |e| ids.iter().filter_map(|&i| e.unit(UnitId(i))).map(|u| Brief { id: u.id.0, alive: u.alive, spd: u.spd }).collect())
+}
+
+#[derive(serde::Serialize)]
+pub struct ContactRow { contact: u32, platform: Option<String>, domain: u8, cls: u8, by: u8, passive: bool, lat: f64, lon: f64, alt: f64, spd: f64, hdg: f64, age: f64, error: f64 }
+
+/// The player's confirmed contacts (lot P9.1: the contacts window), as in the map frame.
+#[tauri::command]
+pub fn sim_contacts(sim: tauri::State<'_, Sim>) -> Result<Vec<ContactRow>, String> {
+    let base = sim.base.clone().ok_or("engine not running")?;
+    sim.inspect(move |e| {
+        use storm_core::engine::sense::Class;
+        let now = e.tick().0;
+        e.picture(PLAYER_SIDE).confirmed().map(|t| ContactRow {
+            contact: t.contact,
+            platform: if t.class == Class::Identified { e.unit(t.src).and_then(|u| base.platforms.get(u.platform as usize)).map(|p| p.name.clone()) } else { None },
+            domain: t.domain, cls: t.class as u8, by: t.by, passive: !t.solved, lat: t.lat / DEG, lon: t.lon / DEG, alt: t.alt, spd: t.spd,
+            hdg: (t.hdg / DEG).rem_euclid(360.0), age: now.saturating_sub(t.last.0) as f64 * TICK_S, error: t.error,
+        }).collect()
+    })
+}
+
+#[derive(serde::Serialize)]
 pub struct MissionView { side: u8, name: String, label: String, state: String, lon: f64, lat: f64, radius: f64, units: usize }
 
 #[derive(serde::Serialize)]

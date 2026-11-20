@@ -172,3 +172,9 @@ body[data-theme=jour] #englog,body[data-theme=jour] #firepanel{background:rgba(2
 #ailog .l{padding:2px 0;font-family:'Segoe UI',system-ui,sans-serif;font-weight:300}
 #ailog .l span{color:#8fa0b0;margin-right:4px}
 #ailog .l.Theatre{color:#ffd23f}
+/* Lot P9.1 bis: the toggles of the time bar are in the menu bar now (kept hidden for the menu). */
+#timebar .rgt{display:none}
+#about{display:none;position:absolute;left:50%;top:80px;transform:translateX(-50%);z-index:5;width:520px;background:rgba(15,22,29,.97);border:1px solid #3a4c5e;padding:10px 14px;color:#c9d3dc}
+#about .hd b{color:#ffd23f;font-size:14px}
+#about .close{float:right}
+#about .small{font-size:11px;color:#8fa0b0}

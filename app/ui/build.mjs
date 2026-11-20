@@ -6,6 +6,8 @@ cpSync('src', 'dist', { recursive: true });
 cpSync('node_modules/maplibre-gl/dist/maplibre-gl.js', 'dist/lib/maplibre-gl.js');
 cpSync('node_modules/maplibre-gl/dist/maplibre-gl.css', 'dist/lib/maplibre-gl.css');
 cpSync('node_modules/milsymbol/dist/milsymbol.js', 'dist/lib/milsymbol.js');
+// Preact with htm (MIT), one file without a build step: the panel windows (lot P9).
+cpSync('node_modules/htm/preact/standalone.umd.js', 'dist/lib/htm-preact.js');
 cpSync('node_modules/pmtiles/dist/pmtiles.js', 'dist/lib/pmtiles.js');
 cpSync('node_modules/@protomaps/basemaps/dist/basemaps.js', 'dist/lib/basemaps.js');
 // Protomaps basemaps-assets: Noto Sans glyphs (Latin, Latin Extended, Cyrillic, punctuation; OFL) and dark sprites.

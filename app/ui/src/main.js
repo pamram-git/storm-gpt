@@ -359,6 +359,7 @@ function unitFeatures(f) {
 // ---- Contacts of the player's side (lot P4.10) ---------------------------------------------
 const DOM_BITS = { 1: 'Air', 2: 'Surface', 4: 'Subsurface', 8: 'Ground' };
 const DOM_SIDC = { 1: 'SHAP------', 2: 'SHSP------', 4: 'SHUP------', 8: 'SHGPE-----' };
+const escHtml = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
 const CLASS_FR = ['détecté', 'classé', 'identifié'];
 const SENSOR_FR = ['radar', 'ESM', 'visuel', 'IR', 'sonar passif', 'sonar actif'];
 
@@ -708,7 +709,12 @@ async function startSim(map) {
   map.on('mouseleave', 'units', () => popup.remove());
   if (info.scenario) status(`${info.scenario} · ${info.units.length} unités`);
   // God eyes (lot P4.10, decision 4): the truth, for checking and debriefing; off by default.
-  document.getElementById('god').onclick = () => tauri.core.invoke('sim_god_eyes', { on: !(SIM.frame && SIM.frame.god) }).catch((e) => report('god', e));
+  document.getElementById('god').onclick = () => {
+    const on = !(SIM.frame && SIM.frame.god);
+    tauri.core.invoke('sim_god_eyes', { on }).catch((e) => report('god', e));
+    tauri.core.invoke('ui_ares', { on }).catch((e) => report('ares', e));
+    tauri.core.invoke('menu_check', { id: 'view:ares', on }).catch(() => {});
+  };
   const cpop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 14 });
   map.on('mousemove', 'contacts', (e) => {
     const p = e.features[0].properties, c = SIM.frame && SIM.frame.contacts.find((x) => x.contact === p.contact);
@@ -724,7 +730,9 @@ async function startSim(map) {
   startEnvironment(map);
   startCard();
   startLog();
-  startContactList(map);
+  startContactList();
+  startPanels();
+  startMenu();
   startRanges();
   startNets();
   startAi();
@@ -893,7 +901,7 @@ const CLIST = { on: (() => { try { return localStorage.getItem('storm.clist') ==
 
 function refreshContactList(map, f) {
   const el = document.getElementById('contactlist');
-  if (!CLIST.on) { el.style.display = 'none'; return; }
+  if (!CLIST.on || true) { el.style.display = 'none'; return; }
   const now = performance.now();
   if (now - CLIST.last < 1000) return;
   CLIST.last = now;
@@ -917,24 +925,8 @@ function refreshContactList(map, f) {
   el.style.display = 'block';
 }
 
-function startContactList(map) {
-  const btn = document.getElementById('clist'), el = document.getElementById('contactlist');
-  btn.classList.toggle('on', CLIST.on);
-  btn.onclick = () => {
-    CLIST.on = !CLIST.on;
-    btn.classList.toggle('on', CLIST.on);
-    try { localStorage.setItem('storm.clist', CLIST.on ? '1' : '0'); } catch { /* storage unavailable */ }
-    CLIST.last = 0;
-    if (SIM.frame) refreshContactList(map, SIM.frame); else el.style.display = CLIST.on ? 'block' : 'none';
-  };
-  el.addEventListener('pointerdown', (ev) => {
-    const h = ev.target.closest('th[data-sort]');
-    if (h) { CLIST.sort = h.dataset.sort; CLIST.last = 0; if (SIM.frame) refreshContactList(map, SIM.frame); return; }
-    const r = ev.target.closest('tr[data-c]');
-    if (!r || !SIM.frame) return;
-    const c = SIM.frame.contacts.find((x) => x.contact === Number(r.dataset.c));
-    if (c) map.flyTo({ center: [c.lon, c.lat], zoom: Math.max(map.getZoom(), 8), duration: 600 });
-  });
+function startContactList() {
+  document.getElementById('clist').onclick = () => openPanel('contacts');
 }
 
 // ---- Sensor ranges of the selected unit (lot P4.10) ------------------------------------------
@@ -1124,8 +1116,9 @@ function drawAi(v) {
       map.getSource('ai_labels').setData(fc(labels));
     }
   } catch { /* style being replaced: redrawn at the next refresh */ }
+  // The decisions are shown in their own window (lot P9.1).
   const el = document.getElementById('ailog');
-  if (!v || !v.decisions.length) { el.style.display = 'none'; return; }
+  if (!v || !v.decisions.length || true) { el.style.display = 'none'; return; }
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const rows = v.decisions.slice().reverse().map((d) => `<div class="l ${d.level}"><span>${fmtClock(d.tick).replace(/^J\+\d+ /, '')} ${d.side === 0 ? 'bleu' : 'rouge'}</span> ${esc(d.text)}</div>`).join('');
   el.innerHTML = `<div class="hd"><b>Décisions de l'IA</b></div><div class="scroll">${rows}</div>`;
@@ -1151,279 +1144,100 @@ function startAi() {
   refreshAi();
 }
 
-// ---- Unit card (lot P3.10) ------------------------------------------------------------------
-const CARD = { timer: null, pending: new Map(), last: null };
+// ---- Selection shared with the panel windows (lot P9.1) ---------------------------------------
+// The unit card, contacts, journal and AI decisions live in windows of their own (panel.html);
+// the map publishes its selection to them and follows a selection made in them.
+const CARD = { timer: null, pub: '' };
 
-const escHtml = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const ROE_BUTTONS = [['armes libres', 'Libres'], ['armes restreintes', 'Restreintes'], ['armes tenues', 'Tenues']];
-
-/** Card of a formation or a group (lot P6.10): vehicles alive by type, orders to all. */
-function formationCard(el) {
-  const fm = SIM.group.length ? { name: `Groupe de ${SIM.group.length} unités`, echelon: 'sélection', side: 0, units: SIM.group, group: true }
-    : SIM.formations.get(SIM.selFormation);
-  if (!fm) { el.style.display = 'none'; return; }
-  const seen = new Map((SIM.frame ? SIM.frame.units : []).map((u) => [u.id, u]));
-  const by = new Map();
-  let alive = 0, moving = 0;
-  for (const id of fm.units) {
-    const u = seen.get(id), m = SIM.meta.get(id);
-    const k = m ? m.platform : '?';
-    const r = by.get(k) || { n: 0, alive: 0 };
-    r.n += 1;
-    if (u && u.alive) { r.alive += 1; alive += 1; if (u.spd > 1) moving += 1; }
-    by.set(k, r);
-  }
-  const own = fm.side === 0;
-  const list = [...by].map(([k, r]) => `<li class="${r.alive ? 'on' : 'off'}">${escHtml(k)} <i>${r.alive}/${r.n}</i></li>`).join('');
-  const orders = own ? `<div class="emcon">${ROE_BUTTONS.map(([k, t]) => `<button data-froe="${k}">${t}</button>`).join('')}</div>`
-    + `<div class="emcon"><button data-fstop="1">Arrêter</button><button data-fsmoke="1">Fumigènes</button></div>`
-    + (fm.group ? '<div class="hint">Cliquer sur la carte pour envoyer le groupe : chaque unité garde sa place dans le dispositif. Maj + glisser pour un autre groupe, Ctrl + clic pour ajouter ou retirer.</div>'
-      : '<div class="hint">Cliquer sur la carte pour envoyer la formation : itinéraire routier commun en colonne, ou en ligne en terrain libre.</div>') : '';
-  el.innerHTML = `<div class="hd"><b>${escHtml(fm.name)}</b> <span>${fm.echelon}</span><span class="side s${fm.side}">${fm.side === 1 ? 'rouge' : 'bleu'}</span></div>${orders}`
-    + `<table><tr><th>Véhicules</th><td>${alive} / ${fm.units.length}${moving ? ` · ${moving} en mouvement` : ''}</td></tr>`
-    + `<tr><th>Composition</th><td><ul class="sensors">${list}</ul></td></tr></table>`;
-  el.style.display = 'block';
-}
-
-/** Rows of a combat vehicle (lot P6.10): armour by face, protection, fire control, rounds. */
-function vehicleRows(v, own, row) {
-  const F = ['caisse av.', 'caisse fl.', 'caisse ar.', 'tour. av.', 'tour. fl.', 'tour. ar.', 'toit'];
-  row('Classe', v.class);
-  const cells = F.map((f, i) => `<tr><td>${f}</td><td>${v.ke[i]}</td><td>${v.ce[i]}</td></tr>`).join('');
-  row('Blindage', `<table class="armour"><tr><td></td><td>flèche</td><td>ch. creuse</td></tr>${cells}</table><i class="unit">mm équivalent acier</i>`);
-  if (v.era) row('Réactif', `${escHtml(v.era)} · ${v.bricks} briques${v.era_in_armour ? ' (comprises dans le blindage)' : ''}`);
-  if (v.aps) row('Protection active', `${v.aps} · ${v.aps_shots} charge${v.aps_shots > 1 ? 's' : ''}`);
-  row('Fumigènes', `${v.smoke} salve${v.smoke > 1 ? 's' : ''}${own && v.smoke > 0 ? ' <button class="mini" data-smoke="1">Tirer</button>' : ''}`);
-  row('Conduite de tir', `${escHtml(v.sights)} · qualité ${v.fire_control}/100`);
-  row('Équipage', `${v.crew - Math.min(v.crew, v.crew_lost)} / ${v.crew}`);
-  if (v.damage.length || v.hits) row('État', `${v.hits} coup${v.hits > 1 ? 's' : ''} reçu${v.hits > 1 ? 's' : ''}${v.damage.length ? ' · ' + v.damage.map(escHtml).join(' · ') : ''}`);
-  if (v.guns.length) {
-    const rounds = (g) => g.kind === 'missile antichar' ? `${g.he + g.ap + g.heat + g.sabot} missiles`
-      : [[g.sabot, 'flèche'], [g.ap, 'perf.'], [g.heat, 'ch. creuse'], [g.he, 'expl.']].filter(([n]) => n > 0).map(([n, k]) => `${n} ${k}`).join(' · ') || 'vide';
-    row('Tir direct', `<ul class="sensors weapons">${v.guns.map((g) => `<li class="${g.ready ? 'on' : 'off'}" title="${escHtml(g.kind)} · ${g.range_km.toFixed(1)} km">${escHtml(g.name)} <i>${rounds(g)}</i></li>`).join('')}</ul>`);
-  }
-}
-
+/** Publish the selection to every window, and draw the ranges of the selected unit. */
 async function refreshCard() {
-  const el = document.getElementById('card');
   clearTimeout(CARD.timer);
-  if ((SIM.selFormation != null || SIM.group.length) && tauri) { formationCard(el); CARD.timer = setTimeout(refreshCard, 500); drawRanges(null); return; }
-  if (SIM.selected == null || !tauri) { el.style.display = 'none'; drawRanges(null); return; }
+  if (!tauri) return;
+  const ids = selectionIds(), formation = SIM.group.length ? null : SIM.selFormation;
+  const key = JSON.stringify([ids, formation ?? null]);
+  if (key !== CARD.pub) { CARD.pub = key; tauri.core.invoke('ui_select', { ids, formation: formation ?? null }).catch((e) => report('ui', e)); }
+  if (!RANGES.on || SIM.selected == null) { drawRanges(null); return; }
   try {
     const u = await tauri.core.invoke('sim_unit', { id: SIM.selected });
-    const m = SIM.meta.get(SIM.selected);
-    if (!u || !m) { el.style.display = 'none'; drawRanges(null); return; }
-    drawRanges(u.alive ? u : null);
-    const kt = u.spd * 1.94384, rows = [];
-    const row = (k, v) => rows.push(`<tr><th>${k}</th><td>${v}</td></tr>`);
-    row('Type', `${escHtml(u.category)}${u.nations ? ' · ' + escHtml(u.nations) : ''}`);
-    row('Tâche', u.task);
-    row('Position', `${u.lat.toFixed(3)}° N ${u.lon.toFixed(3)}° E`);
-    if (u.kind === 'air') row('Altitude', `${Math.round(u.alt).toLocaleString('fr-FR')} m · FL${String(Math.max(0, Math.round(u.alt / 30.48))).padStart(3, '0')}${Math.abs(u.vs) > 1 ? ` · ${u.vs > 0 ? '↑' : '↓'} ${Math.round(Math.abs(u.vs) * 196.85)} ft/min` : ''}`);
-    else if (u.kind === 'sea' && u.alt < -1) row('Immersion', `${Math.round(-u.alt)} m`);
-    row('Vitesse', `${Math.round(kt)} kt · ${Math.round(u.spd * 3.6)} km/h`);
-    row('Cap', `${String(Math.round(u.hdg) % 360).padStart(3, '0')}°`);
-    let gauge = '';
-    if (u.fuel_max > 0) {
-      const f = Math.max(0, Math.min(1, u.fuel / u.fuel_max)), b = u.bingo > 0 ? Math.min(1, u.bingo / u.fuel_max) : 0;
-      const cls = b > 0 && f <= b ? 'low' : f < 0.25 ? 'warn' : '';
-      gauge = `<div class="gauge ${cls}"><div class="fill" style="width:${(100 * f).toFixed(1)}%"></div>${b > 0 ? `<div class="bingo" style="left:${(100 * b).toFixed(1)}%" title="bingo"></div>` : ''}</div>`;
-      row('Carburant', `${Math.round(u.fuel).toLocaleString('fr-FR')} / ${Math.round(u.fuel_max).toLocaleString('fr-FR')} kg (${Math.round(100 * f)} %)${b > 0 ? ` · bingo ${Math.round(u.bingo).toLocaleString('fr-FR')} kg` : ''}`);
-    }
-    if (u.battery_max > 0) row('Batterie', `${Math.round(100 * u.battery / u.battery_max)} %`);
-    // Emissions (lot P4.8): the player's own units take an order; others only show their state.
-    let emcon = '';
-    if (u.sensors.length) {
-      const LEVELS = [['silence', 'Silence'], ['navigation', 'Nav.'], ['radars', 'Radars'], ['tout actif', 'Tout actif']];
-      // An order given is shown as pending until the engine applies it (at the next tick: on
-      // resume when paused).
-      const want = CARD.pending.get(SIM.selected);
-      if (want === u.emcon) CARD.pending.delete(SIM.selected);
-      const pending = CARD.pending.get(SIM.selected);
-      const note = pending ? `<div class="note">${SIM.frame && SIM.frame.paused ? 'ordre en attente : appliqué à la reprise du temps' : 'ordre envoyé…'}</div>` : '';
-      emcon = m.side === 0 && u.alive
-        ? `<div class="emcon">${LEVELS.map(([k, t]) => `<button data-emcon="${k}" class="${pending === k ? 'pending' : !pending && u.emcon === k ? 'on' : ''}">${t}</button>`).join('')}</div>${note}`
-        : '';
-      if (!emcon) row('Émissions', u.emcon);
-      const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      const list = u.sensors.map((x) => `<li class="${x.on ? (x.emits ? 'emit' : 'on') : 'off'}" title="${esc(x.kind)} · ${Math.round(x.range_km)} km">${esc(x.name)} <i>${esc(x.kind)}</i></li>`).join('');
-      row('Capteurs', `<ul class="sensors">${list}</ul>`);
-    }
-    // Lot P5.10: rules of engagement, jamming, damage, weapons with a fire button.
-    const own = m.side === 0 && u.alive;
-    const escH = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    let roe = '';
-    if ((u.weapons && u.weapons.length) || (u.vehicle && u.vehicle.guns.length)) {
-      const R = [['armes libres', 'Libres'], ['armes restreintes', 'Restreintes'], ['armes tenues', 'Tenues']];
-      roe = own ? `<div class="emcon roe">${R.map(([k, t]) => `<button data-roe="${k}" class="${u.roe === k ? 'on' : ''}">${t}</button>`).join('')}</div>` : '';
-      if (!own) row('Règles', u.roe);
-    }
-    if (u.formation) row('Formation', `${escH(u.formation[1])} <button class="mini" data-selform="${u.formation[0]}">Sélectionner</button>`);
-    if (u.vehicle) vehicleRows(u.vehicle, own, row);
-    // Lot P7.8: place in the side's network, means, radio silence.
-    if (u.comms) {
-      const c = u.comms;
-      const st = c.state === 'relié'
-        ? (c.is_root ? 'relié · racine du réseau' : `relié · ${escH(c.quality)} · ${Math.round(c.delay_s)} s${c.via ? ` · par ${escH(c.via)}` : ''}`)
-        : escH(c.state);
-      const btn = own ? ` <button class="mini" data-radio="${c.silent ? 'off' : 'on'}">${c.silent ? 'Émettre' : 'Silence radio'}</button>` : '';
-      row('Réseau', `${st}${btn}`);
-      if (c.delays !== 'aucun') row('Délais d\'ordres', escH(c.delays));
-      const km = (r) => r > 0 ? `${Math.round(r)} km` : 'sans limite';
-      const means = c.means.filter((x) => x.role !== 'liaison d\'arme').map((x) => `<li class="on" title="${escH(x.role)} · ${km(x.range_km)} · ${escH(x.quality)} · ${Math.round(x.delay_s)} s par relais${x.jam_resistant ? ' · résiste au brouillage' : ''}${x.relay ? ' · relais' : ''}">${escH(x.name)} <i>${escH(x.role)}${x.relay ? ' · relais' : ''}</i></li>`).join('');
-      if (means) row('Communications', `<ul class="sensors">${means}</ul>`);
-    }
-    if (u.jamming != null) row('Brouillage', own ? `<button class="mini" data-jam="${u.jamming ? 'off' : 'on'}">${u.jamming ? 'en marche — arrêter' : 'arrêté — mettre en marche'}</button>` : (u.jamming ? 'en marche' : 'arrêté'));
-    if (u.damage) {
-      const d = u.damage;
-      row('Dégâts', `${Math.round(100 * d.lost)} %${d.fires ? ` · incendie (${d.fires} zone${d.fires > 1 ? 's' : ''})` : ''}${d.flooding > 0.005 ? ` · envahissement ${Math.round(100 * d.flooding)} %` : ''}`);
-      if (d.systems.length) row('Avaries', `<ul class="sensors">${d.systems.map((x) => `<li class="off">${escH(x)}</li>`).join('')}</ul>`);
-    }
-    if (u.weapons && u.weapons.length) {
-      const km = (r) => { const m2 = Math.max(...r); return m2 > 0 ? `${Math.round(m2)} km` : ''; };
-      const list = u.weapons.filter((w) => w.kind !== 'leurre' || w.ready + w.reserve > 0).map((w) => {
-        const canFire = own && !w.out && w.ready > 0 && w.kind !== 'leurre' && Math.max(...w.range_km) > 0;
-        return `<li class="${w.out ? 'off' : w.ready > 0 ? 'on' : 'off'}" title="${escH(w.kind)} · ${km(w.range_km)}">${canFire ? `<button class="mini" data-fire="${w.launcher}">Tirer</button> ` : ''}${escH(w.name)} <i>${w.ready}${w.reserve ? `+${w.reserve}` : ''}${w.busy ? ' · salve' : ''}${w.out ? ' · hors service' : ''}</i></li>`;
-      }).join('');
-      row('Armement', `<ul class="sensors weapons">${list}</ul>`);
-    }
-    CARD.last = u;
-    el.innerHTML = `<div class="hd"><b>${m.name}</b> <span>${m.platform || ''}</span><span class="side s${m.side}">${m.side === 1 ? 'rouge' : 'bleu'}</span></div>${gauge}${emcon}${roe}<table>${rows.join('')}</table>`;
-    el.style.display = 'block';
-  } catch (e) { report('card', e); }
-  CARD.timer = setTimeout(refreshCard, 500);
+    drawRanges(u && u.alive ? u : null);
+  } catch (e) { report('ranges', e); }
+  CARD.timer = setTimeout(refreshCard, 1000);
 }
 
 function startCard() {
-  // Emission orders from the unit card (one listener: the card is redrawn twice a second).
-  // pointerdown, not click: the card is redrawn twice a second, and a button replaced between
-  // the press and the release never receives the click.
-  document.getElementById('card').addEventListener('pointerdown', (ev) => {
-    const order = (args, what) => {
-      const seq = ++SIM.seq;
-      SIM.sent.set(seq, performance.now());
-      return tauri.core.invoke('sim_order', { seq, unit: SIM.selected, ...args }).then(() => refreshCard()).catch((err) => report(what, err));
-    };
-    const fo = (args, what) => {
-      const seq = ++SIM.seq;
-      SIM.sent.set(seq, performance.now());
-      return tauri.core.invoke('sim_order', { seq, unit: SIM.selFormation, ...args }).catch((err) => report(what, err));
-    };
-    const fr = ev.target.closest('button[data-froe]'), fs = ev.target.closest('button[data-fstop]'), fk = ev.target.closest('button[data-fsmoke]');
-    if ((fr || fs || fk) && SIM.group.length && tauri) {
-      ev.preventDefault(); ev.stopPropagation();
-      const seq = ++SIM.seq;
-      SIM.sent.set(seq, performance.now());
-      for (const unit of SIM.group) {
-        const args = fr ? { kind: 'roe', level: fr.dataset.froe } : fs ? { kind: 'stop' } : { kind: 'smoke' };
-        tauri.core.invoke('sim_order', { seq, unit, ...args }).catch(() => { /* units without smoke refuse it */ });
-      }
-      return;
-    }
-    if ((fr || fs || fk) && SIM.selFormation != null && tauri) {
-      ev.preventDefault(); ev.stopPropagation();
-      if (fr) fo({ kind: 'formation_roe', level: fr.dataset.froe }, 'roe');
-      if (fs) fo({ kind: 'formation_stop' }, 'stop');
-      if (fk) fo({ kind: 'formation_smoke' }, 'smoke');
-      return;
-    }
-    const sf = ev.target.closest('button[data-selform]');
-    if (sf) { ev.preventDefault(); ev.stopPropagation(); selectFormation(SIM.map, Number(sf.dataset.selform)); return; }
-    const sm = ev.target.closest('button[data-smoke]');
-    if (sm && SIM.selected != null && tauri) {
-      ev.preventDefault(); ev.stopPropagation();
-      const seq = ++SIM.seq;
-      SIM.sent.set(seq, performance.now());
-      tauri.core.invoke('sim_order', { seq, unit: SIM.selected, kind: 'smoke' }).then(() => refreshCard()).catch((err) => report('smoke', err));
-      return;
-    }
-    const r = ev.target.closest('button[data-roe]'), j = ev.target.closest('button[data-jam]'), fb = ev.target.closest('button[data-fire]');
-    const rd = ev.target.closest('button[data-radio]');
-    if (rd && SIM.selected != null && tauri) { ev.preventDefault(); ev.stopPropagation(); order({ kind: 'radio', level: rd.dataset.radio }, 'radio'); return; }
-    if ((r || j || fb) && SIM.selected != null && tauri) {
-      ev.preventDefault(); ev.stopPropagation();
-      if (r) order({ kind: 'roe', level: r.dataset.roe }, 'roe');
-      if (j) order({ kind: 'jam', level: j.dataset.jam }, 'jam');
-      if (fb) openFirePanel(Number(fb.dataset.fire), ev);
-      return;
-    }
-    const b = ev.target.closest('button[data-emcon]');
-    if (!b || SIM.selected == null || !tauri) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    const seq = ++SIM.seq, unit = SIM.selected, level = b.dataset.emcon;
-    SIM.sent.set(seq, performance.now());
-    CARD.pending.set(unit, level);
-    tauri.core.invoke('sim_order', { seq, unit, kind: 'emcon', level })
-      .then(() => refreshCard()).catch((err) => { CARD.pending.delete(unit); report('emcon', err); });
+  if (!tauri) return;
+  tauri.event.listen('ui', (e) => {
+    const s = e.payload, key = JSON.stringify([s.selected, s.formation ?? null]);
+    if (key === CARD.pub) return;
+    CARD.pub = key;
+    if (s.formation != null) selectFormation(SIM.map, s.formation);
+    else if (s.selected.length > 1) selectGroup(SIM.map, s.selected);
+    else select(SIM.map, s.selected.length ? s.selected[0] : null);
   });
+  tauri.event.listen('focus', (e) => SIM.map.flyTo({ center: [e.payload.lon, e.payload.lat], zoom: Math.max(SIM.map.getZoom(), 8), duration: 600 }));
 }
 
-// ---- Fire order (lot P5.10): choose a contact within the weapon's reach ----------------------
-function haversineKm(a, b) {
-  const R = Math.PI / 180, dl = (b.lat - a.lat) * R, dn = (b.lon - a.lon) * R;
-  const h = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * R) * Math.cos(b.lat * R) * Math.sin(dn / 2) ** 2;
-  return 12742 * Math.asin(Math.sqrt(h));
-}
-function openFirePanel(launcher, ev) {
-  const el = document.getElementById('firepanel'), u = CARD.last;
-  if (!u || !SIM.frame) return;
-  const w = u.weapons.find((x) => x.launcher === launcher);
-  if (!w) return;
-  const DOMI = { 1: 0, 2: 1, 8: 2, 4: 3 };
-  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const list = SIM.frame.contacts.filter((c) => !c.passive).map((c) => {
-    const dk = c.domain ? DOMI[c.domain] : null;
-    const reach = dk != null ? w.range_km[dk] : Math.max(...w.range_km);
-    return { c, d: haversineKm(u, c), reach };
-  }).filter((x) => x.reach > 0).sort((a, b) => a.d - b.d);
-  const rows = list.map(({ c, d, reach }) => {
-    const pm = c.platform != null && SIM.info && SIM.info.platforms ? SIM.info.platforms[c.platform] : null;
-    const what = pm ? pm.name : CLASS_FR[c.cls] || '';
-    const ok = d <= reach;
-    return `<tr class="${ok ? '' : 'far'}"><td>C${c.contact}</td><td>${esc(what)}</td><td>${d.toFixed(0)} km</td><td>${ok ? `<button class="mini" data-c="${c.contact}" data-n="1">1</button> <button class="mini" data-c="${c.contact}" data-n="2">2</button> <button class="mini" data-c="${c.contact}" data-n="4">4</button>` : 'hors de portée'}</td></tr>`;
-  }).join('');
-  el.innerHTML = `<div class="hd"><b>Tirer : ${esc(w.name)}</b> <span>${w.ready} prêt${w.ready > 1 ? 's' : ''}</span> <button class="mini close">✕</button></div>`
-    + `<table>${rows || '<tr><td>Aucun contact à portée de cette arme.</td></tr>'}</table><div class="note">Le tir obéit aux règles d'engagement : en « restreintes », seul un contact identifié peut être visé.</div>`;
-  el.style.display = 'block';
-  el.style.left = `${Math.max(10, ev.clientX - 380)}px`;
-  el.style.top = `${Math.min(window.innerHeight - 200, ev.clientY)}px`;
-  el.onpointerdown = (e2) => {
-    if (e2.target.closest('.close')) { el.style.display = 'none'; return; }
-    const b = e2.target.closest('button[data-c]');
-    if (!b || SIM.selected == null) return;
-    const seq = ++SIM.seq;
-    SIM.sent.set(seq, performance.now());
-    tauri.core.invoke('sim_order', { seq, unit: SIM.selected, kind: 'fire', launcher, contact: Number(b.dataset.c), salvo: Number(b.dataset.n) })
-      .then(() => { el.style.display = 'none'; refreshCard(); }).catch((err) => report('fire', err));
-  };
+// ---- Panel windows and menu (lots P9.1 and P9.1 bis) ------------------------------------------
+function openPanel(name) {
+  if (!tauri) return;
+  tauri.core.invoke('open_panel', { name }).catch((e) => report('panel', e));
 }
 
-// ---- Engagement log (lot P5.10) -------------------------------------------------------------
-const ELOG = { on: (() => { try { return localStorage.getItem('storm.elog') === '1'; } catch { return false; } })(), timer: null };
-async function refreshLog() {
-  const el = document.getElementById('englog');
-  clearTimeout(ELOG.timer);
-  if (!ELOG.on || !tauri) { el.style.display = 'none'; return; }
-  try {
-    const lines = await tauri.core.invoke('sim_log', { god: !!(SIM.frame && SIM.frame.god), max: 60 });
-    const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const rows = lines.slice().reverse().map((l) => `<div class="l ${l.kind}${l.own ? ' own' : ''}"><span>${fmtClock(l.tick).replace(/^J\+\d+ /, '')}</span> ${esc(l.text)}</div>`).join('');
-    el.innerHTML = `<div class="hd"><b>Engagements</b> <span>${lines.length}</span></div><div class="scroll">${rows || '<div class="l">Aucun engagement</div>'}</div>`;
-    el.style.display = 'block';
-  } catch (e) { report('log', e); }
-  ELOG.timer = setTimeout(refreshLog, 1000);
+/** The panels open at the end of the last session reopen; the list is kept every few seconds. */
+function startPanels() {
+  if (!tauri) return;
+  let open = [];
+  try { open = JSON.parse(localStorage.getItem('storm.panels') || '[]'); } catch { /* none */ }
+  for (const p of open) openPanel(p);
+  setInterval(() => {
+    tauri.core.invoke('open_panels').then((l) => { try { localStorage.setItem('storm.panels', JSON.stringify(l)); } catch { /* storage unavailable */ } }).catch(() => {});
+  }, 3000);
 }
+
 function startLog() {
-  const btn = document.getElementById('elog');
-  btn.classList.toggle('on', ELOG.on);
-  btn.onclick = () => {
-    ELOG.on = !ELOG.on;
-    btn.classList.toggle('on', ELOG.on);
-    try { localStorage.setItem('storm.elog', ELOG.on ? '1' : '0'); } catch { /* storage unavailable */ }
-    refreshLog();
-  };
-  refreshLog();
+  document.getElementById('elog').onclick = () => openPanel('journal');
+}
+
+/** Menu ids that do what a (now hidden) button of the time bar does. */
+const MENU_BTN = { 'layer:night': 'night', 'layer:weather': 'weather', 'layer:landcover': 'landcover', 'layer:nets': 'nets', 'layer:ai': 'aiv',
+  'layer:ranges': 'ranges', 'view:3d': 'view3d', 'view:ares': 'god', 'time:play': 'play', 'time:faster': 'faster', 'time:slower': 'slower',
+  'game:save': 'save', 'game:load': 'load' };
+const MENU_CHECKS = ['layer:night', 'layer:weather', 'layer:landcover', 'layer:nets', 'layer:ai', 'layer:ranges', 'view:3d', 'view:ares'];
+
+/** Tick the menu's check items as the layers stand. */
+function syncChecks() {
+  if (!tauri) return;
+  for (const id of MENU_CHECKS) {
+    const b = document.getElementById(MENU_BTN[id]);
+    const on = id === 'view:3d' ? !!(SIM.map && SIM.map.getTerrain && SIM.map.getTerrain()) : id === 'view:ares' ? !!(SIM.frame && SIM.frame.god) : !!(b && b.classList.contains('on'));
+    tauri.core.invoke('menu_check', { id, on }).catch(() => {});
+  }
+}
+
+function about() {
+  const el = document.getElementById('about');
+  el.innerHTML = `<div class="hd"><b>STORM</b> <button class="mini close">✕</button></div><p>${document.getElementById('ver').textContent}</p>`
+    + `<p>Simulation of Theater Operations, Realistic &amp; Multidomains. Projet personnel, sans diffusion.</p><p class="small">${document.getElementById('attrib').innerText.replace(/^.*?©/, '©')}</p>`;
+  el.style.display = 'block';
+  el.querySelector('.close').onclick = () => { el.style.display = 'none'; };
+}
+
+function startMenu() {
+  if (!tauri) return;
+  tauri.event.listen('menu', (e) => {
+    const id = e.payload;
+    if (id.startsWith('panel:')) { openPanel(id.slice(6)); return; }
+    if (id.startsWith('view:theme:') || id.startsWith('view:symb:')) {
+      const sel = document.getElementById(id.startsWith('view:theme:') ? 'theme' : 'symbology');
+      sel.value = id.split(':')[2];
+      sel.dispatchEvent(new Event('change'));
+      return;
+    }
+    if (id === 'help:about') { about(); return; }
+    const b = MENU_BTN[id] && document.getElementById(MENU_BTN[id]);
+    if (b && !b.disabled) { b.click(); setTimeout(syncChecks, 300); }
+  });
+  setTimeout(syncChecks, 2000);
 }
 
 // ---- Ocean (lot P3.10): sound-speed profile on a right click at sea -------------------------
