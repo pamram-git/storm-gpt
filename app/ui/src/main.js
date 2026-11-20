@@ -262,7 +262,7 @@ function addMunitions(map) {
   const mf = SIM.frame ? munitionFeatures(SIM.frame) : { points: { type: 'FeatureCollection', features: [] }, tails: { type: 'FeatureCollection', features: [] } };
   map.addSource('mun_tails', { type: 'geojson', data: mf.tails });
   map.addSource('munitions', { type: 'geojson', data: mf.points });
-  const color = ['case', ['==', ['get', 'own'], 1], '#7fd3ff', '#ff4a4a'];
+  const color = ['case', ['==', ['get', 'own'], 1], '#9cc0dc', '#e0806e'];
   map.addLayer({ id: 'mun_tails', type: 'line', source: 'mun_tails', paint: { 'line-color': color, 'line-width': 1.5, 'line-opacity': 0.8 } });
   map.addLayer({ id: 'munitions', type: 'circle', source: 'munitions',
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 2, 8, 3.5, 11, 5], 'circle-color': color, 'circle-stroke-color': '#000', 'circle-stroke-width': 0.5 } });
@@ -270,8 +270,10 @@ function addMunitions(map) {
 
 // ---- Symbology: APP-6 (2525C via milsymbol) or NTDS (naval tactical display shapes) --------
 let SYMBOLOGY = (() => { try { return localStorage.getItem('storm.symbology'); } catch { return null; } })() || 'ntds';   // NTDS by default (decision of P, 18/11/2026)
-const NTDS_LINE_DARK = ['#7fd3ff', '#ff4a4a', '#ffd23f'];  // friend, hostile, unknown (air and sea: line symbols)
-const NTDS_FILL_DARK = ['#8fd3f5', '#e53935', '#f2c53d'];  // land: filled frames, black glyphs
+// APP-6 fills in the muted colours of proposal E (civilian, friend, hostile, neutral, unknown, suspect).
+const APP6_COLORS = ms.ColorMode('#c7c2b8', '#86a6bf', '#c9705f', '#93ae84', '#c7a458', '#c9705f');
+const NTDS_LINE_DARK = ['#9cc0dc', '#e0806e', '#d8b866'];  // friend, hostile, unknown (air and sea: line symbols)
+const NTDS_FILL_DARK = ['#86a6bf', '#c9705f', '#c7a458'];  // land: filled frames, black glyphs
 // The palette in use: the theme may replace it (day theme).
 let NTDS_LINE = NTDS_LINE_DARK, NTDS_FILL = NTDS_FILL_DARK;
 function setNtdsPalette(theme) { NTDS_LINE = (theme.ntds && theme.ntds.line) || NTDS_LINE_DARK; NTDS_FILL = (theme.ntds && theme.ntds.fill) || NTDS_FILL_DARK; }
@@ -484,7 +486,7 @@ function contactFeatures(f) {
 function addContactImages(map) {
   for (const k of ['SUZP------', ...Object.values(DOM_SIDC), ...Object.values((SIM.info && SIM.info.platforms) || {}).map((p) => p.sidc_hostile)]) {
     if (map.hasImage(k)) continue;
-    const c = new ms.Symbol(k, { size: 22 }).asCanvas();
+    const c = new ms.Symbol(k, { size: 22, colorMode: APP6_COLORS }).asCanvas();
     map.addImage(k, c.getContext('2d').getImageData(0, 0, c.width, c.height));
   }
   const keys = new Set(['ntds-sea-x-u', ...Object.entries(DOM_BITS).map(([b, d]) => ntdsKey({ domain: d, sidc: DOM_SIDC[b], side: 1 })),
@@ -501,10 +503,10 @@ function addContacts(map, theme) {
   map.addSource('contact_brg', { type: 'geojson', data: cf.lines || empty });
   map.addSource('contacts', { type: 'geojson', data: cf.points });
   const before = map.getLayer('selected') ? 'selected' : undefined;
-  map.addLayer({ id: 'contact_err', type: 'fill', source: 'contact_err', paint: { 'fill-color': '#ff6b5a', 'fill-opacity': 0.07 } }, before);
-  map.addLayer({ id: 'contact_err_line', type: 'line', source: 'contact_err', paint: { 'line-color': '#ff8a7a', 'line-width': 0.8, 'line-opacity': 0.6, 'line-dasharray': [2, 2] } }, before);
+  map.addLayer({ id: 'contact_err', type: 'fill', source: 'contact_err', paint: { 'fill-color': '#c9705f', 'fill-opacity': 0.07 } }, before);
+  map.addLayer({ id: 'contact_err_line', type: 'line', source: 'contact_err', paint: { 'line-color': '#d8957f', 'line-width': 0.8, 'line-opacity': 0.6, 'line-dasharray': [2, 2] } }, before);
   map.addLayer({ id: 'contact_brg', type: 'line', source: 'contact_brg',
-    paint: { 'line-color': '#ffb347', 'line-width': 1.2, 'line-opacity': ['-', 0.85, ['*', 0.6, ['get', 'stale']]], 'line-dasharray': [6, 3] } }, before);
+    paint: { 'line-color': '#c7a458', 'line-width': 1.2, 'line-opacity': ['-', 0.85, ['*', 0.6, ['get', 'stale']]], 'line-dasharray': [6, 3] } }, before);
   map.addLayer({ id: 'contacts', type: 'symbol', source: 'contacts',
     layout: { 'icon-image': ['get', 's'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
       'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.35, 7, 0.6, 10, 1],
@@ -516,12 +518,12 @@ function addContacts(map, theme) {
 function addImages(map) {
   for (const sidc of new Set([...SIM.meta.values()].map((m) => m.sidc))) {
     if (map.hasImage(sidc)) continue;
-    const c = new ms.Symbol(sidc, { size: 22 }).asCanvas();
+    const c = new ms.Symbol(sidc, { size: 22, colorMode: APP6_COLORS }).asCanvas();
     map.addImage(sidc, c.getContext('2d').getImageData(0, 0, c.width, c.height));
   }
   for (const fm of SIM.formations.values()) {
     if (map.hasImage(fm.sidc)) continue;
-    const c = new ms.Symbol(fm.sidc, { size: 26 }).asCanvas();
+    const c = new ms.Symbol(fm.sidc, { size: 26, colorMode: APP6_COLORS }).asCanvas();
     map.addImage(fm.sidc, c.getContext('2d').getImageData(0, 0, c.width, c.height));
   }
   for (const id of new Set([...SIM.meta.values()].map(ntdsKey))) {
@@ -547,7 +549,7 @@ function addUnits(map, theme) {
   map.addSource('units', { type: 'geojson', data: SIM.frame ? unitFeatures(SIM.frame) : empty });
   map.addSource('formations', { type: 'geojson', data: SIM.frame ? formationFeatures(SIM.frame) : empty });
   map.addLayer({ id: 'fselected', type: 'circle', source: 'formations', filter: ['==', ['get', 'fid'], SIM.selFormation ?? -1],
-    paint: { 'circle-radius': 16, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#ffd23f', 'circle-stroke-width': 2 } });
+    paint: { 'circle-radius': 16, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': theme.select || '#b9c0c8', 'circle-stroke-width': 2 } });
   map.addLayer({ id: 'formations', type: 'symbol', source: 'formations',
     layout: { 'icon-image': ['get', 's'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
       'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.5, 7, 0.8, 10, 1],
@@ -555,7 +557,7 @@ function addUnits(map, theme) {
       'text-transform': theme.unitText.upper ? 'uppercase' : 'none', 'text-letter-spacing': theme.unitText.spacing || 0 },
     paint: { 'text-color': theme.unitText.color, 'text-halo-color': theme.unitHalo, 'text-halo-width': 1.2 } });
   map.addLayer({ id: 'selected', type: 'circle', source: 'units', filter: ['==', ['get', 'id'], SIM.selected ?? -1],
-    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 7, 7, 11, 10, 17], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#ffd23f', 'circle-stroke-width': 2 } });
+    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 7, 7, 11, 10, 17], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': theme.select || '#b9c0c8', 'circle-stroke-width': 2 } });
   map.addLayer({ id: 'leaders', type: 'symbol', source: 'units', filter: ['>', ['get', 'spd'], 1],
     layout: { 'icon-image': 'leader', 'icon-rotate': ['get', 'hdg'], 'icon-rotation-alignment': 'map',
       'icon-allow-overlap': true, 'icon-ignore-placement': true, visibility: SYMBOLOGY === 'ntds' ? 'visible' : 'none',
@@ -572,8 +574,10 @@ function addUnits(map, theme) {
 function fmtClock(tick) {
   if (SIM.info && SIM.info.start > 0) {
     // Simulated UTC date and time (lot P3.10).
+    // Military date-time group (proposal E): 151542Z SEP 27, seconds apart.
     const d = new Date((SIM.info.start + tick / 100) * 1000), p2 = (n) => String(n).padStart(2, '0');
-    return `${p2(d.getUTCDate())}/${p2(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}:${p2(d.getUTCSeconds())} Z`;
+    const mon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d.getUTCMonth()];
+    return `${p2(d.getUTCDate())}${p2(d.getUTCHours())}${p2(d.getUTCMinutes())}Z ${mon} ${p2(d.getUTCFullYear() % 100)}`;
   }
   const s = Math.floor(tick / 100), d = Math.floor(s / 86400);
   const hh = String(Math.floor(s / 3600) % 24).padStart(2, '0'), mm = String(Math.floor(s / 60) % 60).padStart(2, '0');
@@ -583,9 +587,19 @@ function fmtClock(tick) {
 function showTime(f) {
   document.getElementById('play').textContent = f.paused ? '▶' : '❚❚';
   document.getElementById('level').textContent = SIM.levels[f.level] || '?';
-  document.getElementById('clock').textContent = fmtClock(f.tick);
-  const ach = f.paused ? t('time.paused') : t('time.real', f.achieved < 10 ? fmtNum(f.achieved, 1) : Math.round(f.achieved));
-  document.getElementById('speed').textContent = t('time.speed', ach, fmtNum(f.stepMs, 1));
+  const clock = document.getElementById('clock');
+  clock.textContent = fmtClock(f.tick);
+  if (SIM.info && SIM.info.start > 0) {
+    const sec = document.createElement('small');
+    sec.textContent = ':' + String(Math.floor(SIM.info.start + f.tick / 100) % 60).padStart(2, '0');
+    clock.appendChild(sec);
+  }
+  document.getElementById('held').textContent = f.paused ? t('time.paused') : t('time.held', f.achieved < 10 ? fmtNum(f.achieved, 1) : Math.round(f.achieved));
+  document.getElementById('speed').textContent = t('time.engine', fmtNum(f.stepMs, 1));
+  // Compression gauge: one segment per level, lit up to the chosen one.
+  const g = document.getElementById('rategauge'), n = SIM.levels.length || 1;
+  if (g.childElementCount !== n) g.replaceChildren(...Array.from({ length: n }, () => document.createElement('i')));
+  [...g.children].forEach((c, i) => c.classList.toggle('on', i <= f.level));
   if (f.downgraded) {
     const el = document.getElementById('alert');
     el.textContent = t('time.downgraded');
@@ -779,12 +793,13 @@ async function startSim(map) {
   });
   map.on('mouseleave', 'units', () => popup.remove());
   if (info.scenario) status(t('status.scenario', info.scenario, info.units.length));
+  showBanner();
   // God eyes (lot P4.10, decision 4): the truth, for checking and debriefing; off by default.
   document.getElementById('god').onclick = () => {
     const on = !(SIM.frame && SIM.frame.god);
     tauri.core.invoke('sim_god_eyes', { on }).catch((e) => report('god', e));
     tauri.core.invoke('ui_ares', { on }).catch((e) => report('ares', e));
-    tauri.core.invoke('menu_check', { id: 'view:ares', on }).catch(() => {});
+    MENUBAR.check('view:ares', on);
   };
   const cpop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 14 });
   map.on('mousemove', 'contacts', (e) => {
@@ -824,8 +839,26 @@ function selectGroup(map, ids) {
   SIM.selected = null; SIM.selFormation = null; SIM.group = ids;
   if (map.getLayer('fselected')) map.setFilter('fselected', ['==', ['get', 'fid'], -1]);
   if (map.getLayer('selected')) map.setFilter('selected', ['in', ['get', 'id'], ['literal', ids]]);
-  document.getElementById('sel').textContent = t('sel.group', ids.length);
+  showSelection(t('card.group', ids.length), 0, t('sel.hint'));
   refreshCard();
+}
+
+/** The selection in the header: symbol of its side, name, what a click on the map does. */
+function showSelection(name, side, hint) {
+  document.getElementById('sel').textContent = name;
+  document.getElementById('selhint').textContent = hint;
+  const sym = document.getElementById('selsym');
+  sym.className = name ? `s${side}` : '';
+}
+
+/** Exercise banner above the map (proposal E), switched in View > Exercise banner. */
+const BANNER = { on: (() => { try { return localStorage.getItem('storm.banner') !== '0'; } catch { return true; } })() };
+function showBanner() {
+  const el = document.getElementById('banner');
+  el.textContent = t('banner.exercise', ((SIM.info && SIM.info.scenario) || 'STORM').toUpperCase());
+  el.hidden = !BANNER.on;
+  document.body.classList.toggle('banner', BANNER.on);
+  if (SIM.map) SIM.map.resize();
 }
 
 /** Units of a selection: the group, the formation's members, or the selected unit. */
@@ -844,7 +877,7 @@ function selectFormation(map, fid) {
   if (map.getLayer('selected')) map.setFilter('selected', ['in', ['get', 'id'], ['literal', members]]);
   if (map.getLayer('fselected')) map.setFilter('fselected', ['==', ['get', 'fid'], fid ?? -1]);
   const fm = fid == null ? null : SIM.formations.get(fid);
-  document.getElementById('sel').textContent = fm ? t(fm.side === 0 ? 'sel.formation_own' : 'sel.formation', fm.name) : '';
+  showSelection(fm ? `${fm.name} · ${t('card.vehicles_n', fm.units.length)}` : '', fm ? fm.side : 0, fm ? t(fm.side === 0 ? 'sel.hint' : 'sel.hint_enemy') : '');
   refreshCard();
 }
 
@@ -855,7 +888,7 @@ function select(map, id) {
   SIM.selected = id;
   if (map.getLayer('selected')) map.setFilter('selected', ['==', ['get', 'id'], id ?? -1]);
   const m = id == null ? null : SIM.meta.get(id);
-  document.getElementById('sel').textContent = m ? t('sel.unit', m.name) : '';
+  showSelection(m ? m.name : '', m ? m.side : 0, m ? t(m.side === 0 ? 'sel.hint' : 'sel.hint_enemy') : '');
   refreshCard();
 }
 
@@ -976,10 +1009,10 @@ function startContactList() {
 // ---- Sensor ranges of the selected unit (lot P4.10) ------------------------------------------
 const RANGES = { on: (() => { try { return localStorage.getItem('storm.ranges') === '1'; } catch { return false; } })() };
 // Colours by kind (dictionary keys sent by the application).
-const RANGE_COLOR = { 'sensor.radar': '#ffd23f', 'sensor.esm': '#c792ea', 'sensor.visual': '#9be37a', 'sensor.ir': '#ff9f43', 'sensor.sonar_active': '#4fc3f7', 'sensor.sonar_passive': '#80deea' };
+const RANGE_COLOR = { 'sensor.radar': '#c7a458', 'sensor.esm': '#a79cc4', 'sensor.visual': '#93ae84', 'sensor.ir': '#c98f5f', 'sensor.sonar_active': '#86a6bf', 'sensor.sonar_passive': '#7fa8ad' };
 // Weapons (lot P6.10): reds and pinks, apart from the sensors' colours.
-const WEAPON_COLOR = { 'dw.gun': '#ff5252', 'dw.atgm': '#ff5fd2', 'dw.autocannon': '#ff9a9a', 'dw.mg': '#d9a0a0',
-  'wk.missile': '#ff4040', 'wk.rocket': '#ff8a65', 'wk.bomb': '#ff8a65', 'wk.torpedo': '#ff6e9a', 'wk.gun': '#ff5252' };
+const WEAPON_COLOR = { 'dw.gun': '#c9705f', 'dw.atgm': '#c47a9a', 'dw.autocannon': '#d8957f', 'dw.mg': '#b8938a',
+  'wk.missile': '#c9705f', 'wk.rocket': '#d08a6a', 'wk.bomb': '#d08a6a', 'wk.torpedo': '#c47a9a', 'wk.gun': '#c9705f' };
 const DOMAINS = ['dom.air', 'dom.surface', 'dom.ground', 'dom.subsurface'];
 const fmtKm = (r) => `${r < 10 ? fmtNum(r, 1) : Math.round(r)} km`;
 
@@ -1100,7 +1133,7 @@ function drawNets(v) {
       map.addLayer({ id: 'net_pts', type: 'circle', source: 'net_pts', paint: {
         'circle-radius': ['match', ['get', 'k'], 'root', 13, 'jam', 18, 9], 'circle-color': 'rgba(0,0,0,0)',
         'circle-stroke-width': ['match', ['get', 'k'], 'root', 2, 1.2],
-        'circle-stroke-color': ['match', ['get', 'k'], 'root', '#ffffff', 'jam', '#ff9d2e', '#ff5a4a'],
+        'circle-stroke-color': ['match', ['get', 'k'], 'root', '#dfe1e4', 'jam', '#c7a458', '#c9705f'],
         'circle-stroke-opacity': 0.85 } }, before);
     } else {
       map.getSource('nets').setData(fc(lines));
@@ -1130,7 +1163,7 @@ function startNets() {
 
 // ---- Missions and AI decisions (lot P8.8) ----------------------------------------------------
 const AIV = { on: (() => { try { return localStorage.getItem('storm.aiv') === '1'; } catch { return false; } })(), timer: null };
-const SIDE_C = ['#4fb3ff', '#ff5a4a'];
+const SIDE_C = ['#86a6bf', '#c9705f'];
 
 /** A circle of `r` metres around (lon, lat) as a polygon ring. */
 function ring(lon, lat, r) {
@@ -1241,15 +1274,15 @@ function startLog() {
 const MENU_BTN = { 'layer:night': 'night', 'layer:weather': 'weather', 'layer:landcover': 'landcover', 'layer:nets': 'nets', 'layer:ai': 'aiv',
   'layer:ranges': 'ranges', 'view:3d': 'view3d', 'view:ares': 'god', 'time:play': 'play', 'time:faster': 'faster', 'time:slower': 'slower',
   'game:save': 'save', 'game:load': 'load' };
-const MENU_CHECKS = ['layer:night', 'layer:weather', 'layer:landcover', 'layer:nets', 'layer:ai', 'layer:ranges', 'view:3d', 'view:ares'];
+const MENU_CHECKS = ['layer:night', 'layer:weather', 'layer:landcover', 'layer:nets', 'layer:ai', 'layer:ranges', 'view:3d', 'view:ares', 'view:banner'];
 
 /** Tick the menu's check items as the layers stand. */
 function syncChecks() {
   if (!tauri) return;
   for (const id of MENU_CHECKS) {
     const b = document.getElementById(MENU_BTN[id]);
-    const on = id === 'view:3d' ? !!(SIM.map && SIM.map.getTerrain && SIM.map.getTerrain()) : id === 'view:ares' ? !!(SIM.frame && SIM.frame.god) : !!(b && b.classList.contains('on'));
-    tauri.core.invoke('menu_check', { id, on }).catch(() => {});
+    const on = id === 'view:3d' ? !!(SIM.map && SIM.map.getTerrain && SIM.map.getTerrain()) : id === 'view:ares' ? !!(SIM.frame && SIM.frame.god) : id === 'view:banner' ? BANNER.on : !!(b && b.classList.contains('on'));
+    MENUBAR.check(id, on);
   }
 }
 
@@ -1271,7 +1304,12 @@ function menuKey(e) {
 }
 
 function startMenu() {
+  MENUBAR.mount(document.getElementById('menubar'), doMenu);
+  MENUBAR.check('opt:lang:fr', I18N.lang === 'fr');
+  MENUBAR.check('opt:lang:en', I18N.lang === 'en');
+  onLang((lang) => { MENUBAR.check('opt:lang:fr', lang === 'fr'); MENUBAR.check('opt:lang:en', lang === 'en'); });
   if (!tauri) return;
+  // Shortcuts typed in a panel window arrive here (panels.js).
   tauri.event.listen('menu', (e) => doMenu(e.payload));
   setTimeout(syncChecks, 2000);
 }
@@ -1286,6 +1324,13 @@ function doMenu(id) {
     return;
   }
   if (id === 'help:about') { about(); return; }
+  if (id === 'game:quit') { if (tauri) tauri.core.invoke('app_quit'); return; }
+  if (id.startsWith('opt:lang:')) { if (tauri) tauri.core.invoke('ui_lang', { lang: id.slice(9) }).catch((e) => report('lang', e)); return; }
+  if (id === 'view:banner') {
+    BANNER.on = !BANNER.on;
+    try { localStorage.setItem('storm.banner', BANNER.on ? '1' : '0'); } catch { /* storage unavailable */ }
+    showBanner(); setTimeout(syncChecks, 100); return;
+  }
   const b = MENU_BTN[id] && document.getElementById(MENU_BTN[id]);
   if (b && !b.disabled) { b.click(); setTimeout(syncChecks, 300); }
 }
@@ -1379,8 +1424,11 @@ async function start() {
     try { geo = await tauri.core.invoke('geo_info'); } catch (e) { report('geo_info', e); }
   }
   const { THEMES } = STORM_THEMES;
-  let themeKey = geo.theme || (() => { try { return localStorage.getItem('storm.theme'); } catch { return null; } })() || 'modern';
-  if (!THEMES[themeKey]) themeKey = 'modern';
+  let themeKey = geo.theme || (() => { try { return localStorage.getItem('storm.theme'); } catch { return null; } })() || STORM_THEMES.DEFAULT_THEME;
+  if (!THEMES[themeKey]) {
+    themeKey = STORM_THEMES.DEFAULT_THEME;
+    try { localStorage.setItem('storm.theme', themeKey); } catch { /* storage unavailable */ }
+  }
   const select = document.getElementById('theme');
   for (const [k, th] of Object.entries(THEMES)) select.add(new Option(th.label, k, false, k === themeKey));
   document.body.dataset.theme = themeKey;
@@ -1436,6 +1484,7 @@ async function start() {
     try { localStorage.setItem('storm.lang', lang); } catch { /* storage unavailable */ }
     restyle();
     if (ENV.last) showEnv(ENV.last);
+    showBanner();
     if (SIM.info && SIM.info.scenario) status(t('status.scenario', SIM.info.scenario, SIM.info.units.length));
     setTimeout(syncChecks, 300);
   });

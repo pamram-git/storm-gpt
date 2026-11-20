@@ -18,9 +18,11 @@ const n0 = (x) => fmtNum(x, 0);
 function report(what, e) { console.error(what, e); document.title = `STORM · ${t('ui.error')} ${what}`; }
 window.addEventListener('error', (e) => report('script', e.error || e.message));
 
-try { document.body.dataset.theme = localStorage.getItem('storm.theme') || 'modern'; } catch { /* storage unavailable */ }
+// Window colours follow the map's theme (proposal E: graphite night or day).
+const panelTheme = (k) => (k === 'jour' ? 'jour' : 'nuit');
+try { document.body.dataset.theme = panelTheme(localStorage.getItem('storm.theme')); } catch { document.body.dataset.theme = 'nuit'; }
 // The theme follows the map window's choice (localStorage is shared between the windows).
-window.addEventListener('storage', (e) => { if (e.key === 'storm.theme' && e.newValue) document.body.dataset.theme = e.newValue; });
+window.addEventListener('storage', (e) => { if (e.key === 'storm.theme') document.body.dataset.theme = panelTheme(e.newValue); });
 
 function fmtClock(tick) {
   if (ST.info && ST.info.start > 0) {
@@ -117,12 +119,17 @@ async function formationCard(el) {
   }
   const own = fm.side === 0;
   const list = [...by].map(([k, r]) => `<li class="${r.alive ? 'on' : 'off'}">${esc(k)} <i>${r.alive}/${r.n}</i></li>`).join('');
-  const orders = own ? `<div class="emcon">${ROE_BUTTONS.map(([k, , b]) => `<button data-froe="${k}">${t(b)}</button>`).join('')}</div>`
-    + `<div class="emcon"><button data-fstop="1">${t('btn.stop')}</button><button data-fsmoke="1">${t('btn.smoke')}</button></div>`
+  const orders = own ? `<div class="ctl"><div class="lab">${t('card.roe')}</div><div class="seg">${ROE_BUTTONS.map(([k, , b]) => `<button data-froe="${k}">${t(b)}</button>`).join('')}</div>`
+    + `<div class="seg"><button data-fstop="1">${t('btn.stop')}</button><button data-fsmoke="1">${t('btn.smoke')}</button></div></div>`
     + `<div class="hint">${t('card.hint_send')}</div>` : '';
-  el.innerHTML = `<div class="hd"><b>${esc(fm.name)}</b> <span>${t(fm.echelon)}</span><span class="side s${fm.side}">${side(fm.side)}</span></div>${orders}`
+  el.innerHTML = ident(fm.name, t(fm.echelon), fm.side) + orders
     + `<table><tr><th>${t('card.vehicles')}</th><td>${alive} / ${fm.units.length}${moving ? ` · ${t('card.moving', moving)}` : ''}</td></tr>`
     + `<tr><th>${t('card.composition')}</th><td><ul class="sensors">${list}</ul></td></tr></table>`;
+}
+
+/** Header of the card: symbol of the side, name, kind, side (proposal E, corner marks). */
+function ident(name, kind, s) {
+  return `<div class="ident corners"><span class="sym s${s}"></span><div><b>${esc(name)}</b><small>${esc(kind)}</small></div><span class="sidelab s${s}">${side(s)}</span></div>`;
 }
 
 function vehicleRows(v, own, row) {
@@ -169,8 +176,11 @@ async function refreshCard() {
     if (u.fuel_max > 0) {
       const f = Math.max(0, Math.min(1, u.fuel / u.fuel_max)), b = u.bingo > 0 ? Math.min(1, u.bingo / u.fuel_max) : 0;
       const gc = b > 0 && f <= b ? 'low' : f < 0.25 ? 'warn' : '';
-      gauge = `<div class="gauge ${gc}"><div class="fill" style="width:${(100 * f).toFixed(1)}%"></div>${b > 0 ? `<div class="bingo" style="left:${(100 * b).toFixed(1)}%" title="bingo"></div>` : ''}</div>`;
-      row(t('card.fuel'), `${n0(u.fuel)} / ${n0(u.fuel_max)} kg (${Math.round(100 * f)} %)${b > 0 ? ` · bingo ${n0(u.bingo)} kg` : ''}`);
+      // Segmented gauge (proposal E), bingo mark across it.
+      const lit = Math.round(20 * f);
+      gauge = `<div class="fuel"><div class="lab">${t('card.fuel')}<span>${n0(u.fuel)} / ${n0(u.fuel_max)} kg</span></div>`
+        + `<div class="gauge ${gc}">${Array.from({ length: 20 }, (_, i) => `<i class="${i < lit ? 'on' : ''}"></i>`).join('')}${b > 0 ? `<b style="left:${(100 * b).toFixed(1)}%" title="bingo"></b>` : ''}</div>`
+        + `<small class="${gc}">${Math.round(100 * f)} %${b > 0 ? ` · bingo ${n0(u.bingo)} kg` : ''}</small></div>`;
     }
     if (u.battery_max > 0) row(t('card.battery'), `${Math.round(100 * u.battery / u.battery_max)} %`);
     const own = m.side === 0 && u.alive;
@@ -182,13 +192,13 @@ async function refreshCard() {
       if (keyOf(CARD.pending.get(id)) === u.emcon) CARD.pending.delete(id);
       const pending = CARD.pending.get(id);
       const note = pending ? `<div class="note">${t('card.order_sent')}</div>` : '';
-      emcon = own ? `<div class="emcon">${LEVELS.map(([k, key, b]) => `<button data-emcon="${k}" class="${pending === k ? 'pending' : !pending && u.emcon === key ? 'on' : ''}">${t(b)}</button>`).join('')}</div>${note}` : '';
+      emcon = own ? `<div class="lab">${t('card.emissions')}</div><div class="seg">${LEVELS.map(([k, key, b]) => `<button data-emcon="${k}" class="${pending === k ? 'pending' : !pending && u.emcon === key ? 'on' : ''}">${t(b)}</button>`).join('')}</div>${note}` : '';
       if (!emcon) row(t('card.emissions'), t(u.emcon));
       row(t('col.sensors'), `<ul class="sensors">${u.sensors.map((x) => `<li class="${x.on ? (x.emits ? 'emit' : 'on') : 'off'}" title="${esc(t(x.kind))} · ${Math.round(x.range_km)} km">${esc(x.name)} <i>${esc(t(x.kind))}</i></li>`).join('')}</ul>`);
     }
     let roe = '';
     if ((u.weapons && u.weapons.length) || (u.vehicle && u.vehicle.guns.length)) {
-      roe = own ? `<div class="emcon roe">${ROE_BUTTONS.map(([k, key, b]) => `<button data-roe="${k}" class="${u.roe === key ? 'on' : ''}">${t(b)}</button>`).join('')}</div>` : '';
+      roe = own ? `<div class="lab">${t('card.roe')}</div><div class="seg">${ROE_BUTTONS.map(([k, key, b]) => `<button data-roe="${k}" class="${u.roe === key ? 'on' : ''}">${t(b)}</button>`).join('')}</div>` : '';
       if (!own) row(t('card.roe'), t(u.roe));
     }
     if (u.formation) row(t('card.formation'), `${esc(u.formation[1])} <button class="mini" data-selform="${u.formation[0]}">${t('btn.select')}</button>`);
@@ -212,12 +222,12 @@ async function refreshCard() {
       const km = (r) => { const m2 = Math.max(...r); return m2 > 0 ? `${Math.round(m2)} km` : ''; };
       const list = u.weapons.filter((w) => w.kind !== 'wk.decoy' || w.ready + w.reserve > 0).map((w) => {
         const canFire = own && !w.out && w.ready > 0 && w.kind !== 'wk.decoy' && Math.max(...w.range_km) > 0;
-        return `<li class="${w.out ? 'off' : w.ready > 0 ? 'on' : 'off'}" title="${esc(t(w.kind))} · ${km(w.range_km)}">${canFire ? `<button class="mini" data-fire="${w.launcher}">${t('btn.fire')}</button> ` : ''}${esc(w.name)} <i>${w.ready}${w.reserve ? `+${w.reserve}` : ''}${w.busy ? ` · ${t('card.salvo_busy')}` : ''}${w.out ? ` · ${t('card.out_of_action')}` : ''}</i></li>`;
+        return `<li class="${w.out ? 'off' : w.ready > 0 ? 'on' : 'off'}" title="${esc(t(w.kind))} · ${km(w.range_km)}">${esc(w.name)} <i>${w.ready}${w.reserve ? `+${w.reserve}` : ''}${w.busy ? ` · ${t('card.salvo_busy')}` : ''}${w.out ? ` · ${t('card.out_of_action')}` : ''}</i>${canFire ? `<span class="cut fire"><button data-fire="${w.launcher}">${t('btn.fire')}</button></span>` : ''}</li>`;
       }).join('');
       row(t('card.weapons'), `<ul class="sensors weapons">${list}</ul>`);
     }
     CARD.last = u;
-    el.innerHTML = `<div class="hd"><b>${esc(m.name)}</b> <span>${esc(m.platform || '')}</span><span class="side s${m.side}">${side(m.side)}</span></div>${gauge}${emcon}${roe}<table>${rows.join('')}</table>`;
+    el.innerHTML = ident(m.name, m.platform || '', m.side) + `<table>${rows.join('')}</table>${gauge}<div class="ctl">${roe}${emcon}</div>`;
   } catch (e) { report('card', e); }
 }
 

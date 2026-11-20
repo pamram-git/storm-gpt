@@ -1,0 +1,101 @@
+// STORM — menu bar drawn by the page (lot P9.2 bis, proposal E): it replaces the native menu of
+// the window, which Windows draws light and STORM cannot style. Same menus, same ids, same
+// shortcuts; a choice calls doMenu(id) in main.js. Labels: dictionary key "menu." + id with "."
+// for ":"; items of later tasks are greyed with "(coming)".
+const MENUBAR = (() => {
+  // [id, kind, shortcut]; kind: 'act' (default), 'check', 'later'; '-' is a separator;
+  // { sub: key, items: [...] } a submenu.
+  const L = 'later', C = 'check';
+  const TREE = [
+    ['game', [[ 'game:home', L ], [ 'game:new', L ], [ 'game:open', L ], [ 'game:briefing', L ], '-',
+      [ 'game:save', 'act', 'Ctrl+S' ], [ 'game:load', 'act', 'Ctrl+O' ], [ 'game:replay', L ], '-', [ 'game:debrief', L ], '-', [ 'game:quit', 'act', 'Alt+F4' ]]],
+    ['time', [[ 'time:play', 'act', 'Space' ], [ 'time:faster', 'act', '+' ], [ 'time:slower', 'act', '−' ], '-', [ 'time:until', L ], [ 'time:stops', L ]]],
+    ['view', [{ sub: 'menu.view.theme', items: [[ 'view:theme:nuit' ], [ 'view:theme:jour' ]] },
+      { sub: 'menu.view.symbols', items: [[ 'view:symb:ntds' ], [ 'view:symb:app6' ]] }, [ 'view:3d', C ], '-',
+      [ 'layer:night', C ], [ 'layer:weather', C ], [ 'layer:landcover', C ], [ 'layer:nets', C ], [ 'layer:ai', C ], [ 'layer:ranges', C ], '-',
+      [ 'view:ares', C ], [ 'view:banner', C ]]],
+    ['windows', [[ 'panel:oob', L ], [ 'panel:card', 'act', 'F2' ], [ 'panel:contacts', 'act', 'F3' ], [ 'panel:journal', 'act', 'F4' ], [ 'panel:ai', 'act', 'F5' ], '-',
+      [ 'panel:missions', L ], [ 'panel:objectives', L ], [ 'panel:doctrine', L ], [ 'panel:table', L ], [ 'panel:todo', L ], [ 'panel:why', L ]]],
+    ['command', [[ 'cmd:mission', L ], [ 'cmd:objectives', L ], [ 'cmd:doctrine', L ], [ 'cmd:posts', L ], [ 'cmd:emcon', L ]]],
+    ['editors', [[ 'edit:scenario', L ], [ 'edit:missions', L ], [ 'edit:formations', L ], [ 'edit:objectives', L ], [ 'edit:weather', L ]]],
+    ['options', [[ 'opt:realism', L ], [ 'opt:display', L ], [ 'opt:units', L ], [ 'opt:time', L ],
+      { sub: 'menu.opt.lang', items: [[ 'opt:lang:fr', C ], [ 'opt:lang:en', C ]] }, [ 'opt:keys', L ], [ 'opt:folders', L ]]],
+    ['help', [[ 'help:keys', L ], [ 'help:palette', L ], [ 'help:about' ]]],
+  ];
+  const checks = new Map();
+  let bar = null, open = null, onChoose = () => {};
+  const label = (id) => t(`menu.${id.replace(/:/g, '.')}`);
+  const accel = (k) => (k === 'Space' ? t('key.space') : k);
+
+  function item(def) {
+    if (def === '-') { const hr = document.createElement('div'); hr.className = 'mb-sep'; return hr; }
+    if (def.sub) {
+      const wrap = document.createElement('div');
+      wrap.className = 'mb-item mb-sub';
+      wrap.tabIndex = -1;
+      wrap.innerHTML = `<span class="mb-check"></span><span class="mb-label">${t(def.sub)}</span><span class="mb-key">›</span>`;
+      const box = document.createElement('div');
+      box.className = 'mb-drop mb-side';
+      def.items.forEach((d) => box.appendChild(item(d)));
+      wrap.appendChild(box);
+      return wrap;
+    }
+    const [id, kind = 'act', key] = def;
+    const b = document.createElement('button');
+    b.className = 'mb-item';
+    b.dataset.id = id;
+    b.disabled = kind === L;
+    b.innerHTML = `<span class="mb-check${kind === C ? ' box' : ''}"></span><span class="mb-label">${kind === L ? t('menu.later', label(id)) : label(id)}</span><span class="mb-key">${key ? accel(key) : ''}</span>`;
+    if (kind === C) { b.setAttribute('role', 'menuitemcheckbox'); b.classList.toggle('on', !!checks.get(id)); }
+    b.onclick = (e) => { e.stopPropagation(); close(); onChoose(id); };
+    return b;
+  }
+
+  function close() {
+    if (open) { open.classList.remove('open'); open = null; }
+  }
+
+  function render() {
+    bar.replaceChildren();
+    const brand = document.createElement('span');
+    brand.className = 'mb-brand';
+    brand.textContent = 'STORM';
+    bar.appendChild(brand);
+    for (const [key, items] of TREE) {
+      const top = document.createElement('div');
+      top.className = 'mb-top';
+      const b = document.createElement('button');
+      b.className = 'mb-title';
+      b.textContent = t(`menu.${key}`);
+      b.setAttribute('aria-haspopup', 'true');
+      const drop = document.createElement('div');
+      drop.className = 'mb-drop';
+      items.forEach((d) => drop.appendChild(item(d)));
+      b.onclick = (e) => { e.stopPropagation(); const was = open === top; close(); if (!was) { top.classList.add('open'); open = top; } };
+      b.onmouseenter = () => { if (open && open !== top) { close(); top.classList.add('open'); open = top; } };
+      top.append(b, drop);
+      bar.appendChild(top);
+    }
+    const k = document.createElement('span');
+    k.className = 'mb-hint';
+    k.textContent = `${t('menu.help.palette')}  Ctrl+K`;
+    bar.appendChild(k);
+  }
+
+  return {
+    /** Draw the bar in `el`; `choose(id)` carries out a choice. */
+    mount(el, choose) {
+      bar = el; onChoose = choose;
+      render();
+      document.addEventListener('click', close);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+      onLang(render);
+    },
+    /** Tick or untick a check item. */
+    check(id, on) {
+      checks.set(id, on);
+      const b = bar && bar.querySelector(`button[data-id="${id}"]`);
+      if (b) b.classList.toggle('on', on);
+    },
+  };
+})();

@@ -12,4 +12,10 @@ cpSync('node_modules/pmtiles/dist/pmtiles.js', 'dist/lib/pmtiles.js');
 cpSync('node_modules/@protomaps/basemaps/dist/basemaps.js', 'dist/lib/basemaps.js');
 // Protomaps basemaps-assets: Noto Sans glyphs (Latin, Latin Extended, Cyrillic, punctuation; OFL) and dark sprites.
 cpSync('vendor', 'dist', { recursive: true });
+// Interface font (lot P9.2 bis, proposal E): IBM Plex Sans Condensed (OFL-1.1), Latin and Latin Extended.
+mkdirSync('dist/fonts-ui', { recursive: true });
+for (const sub of ['latin', 'latin-ext']) for (const w of [400, 500, 600, 700]) {
+  const f = `ibm-plex-sans-condensed-${sub}-${w}-normal.woff2`;
+  cpSync(`node_modules/@fontsource/ibm-plex-sans-condensed/files/${f}`, `dist/fonts-ui/${f}`);
+}
 console.log('ui/dist ready');

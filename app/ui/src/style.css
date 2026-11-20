@@ -1,180 +1,158 @@
-html,body{margin:0;height:100%;background:#0b1420;color:#dfe7ef;font:13px system-ui,sans-serif}
-#timebar{position:absolute;top:0;left:0;right:0;height:32px;line-height:32px;padding:0 12px;background:#101c2b;border-bottom:1px solid #2a3b50;z-index:2}
-#timebar span{margin-left:16px;color:#9fb3c8}
-#map{position:absolute;top:33px;bottom:20px;left:0;right:0}
-#attrib{position:absolute;bottom:0;left:0;right:0;height:20px;line-height:20px;padding:0 8px;font-size:11px;color:#7f93a8;background:#101c2b}
-/* Map popups: dark theme (MapLibre's default is a white box, unreadable with our light text) */
-.maplibregl-popup-content{background:#101c2b;color:#dfe7ef;border:1px solid #3c6a99;border-radius:4px;padding:4px 8px;font-size:12px}
-.maplibregl-popup-tip{border-top-color:#3c6a99 !important;border-bottom-color:#3c6a99 !important}
-#timebar button{float:right;margin-top:5px;background:#1d3550;color:#dfe7ef;border:1px solid #3c6a99;border-radius:3px;padding:2px 12px;cursor:pointer}
-#timebar button:disabled{opacity:.4;cursor:default}
-#timebar #errors{color:#e8a25c}
-#timebar select{appearance:none;-webkit-appearance:none;padding-right:8px !important;float:right;margin:5px 8px 0 0;background:#1d3550;color:#dfe7ef;border:1px solid #3c6a99;border-radius:3px;padding:1px 4px}
-/* Theme: modern military (C2 console) */
-body[data-theme=modern]{background:#0d1218}
-body[data-theme=modern] #timebar,body[data-theme=modern] #attrib{background:#0f161d;border-color:#26323e;color:#8fa0b0}
-body[data-theme=modern] #timebar{letter-spacing:.06em;text-transform:uppercase;font-size:12px}
-body[data-theme=modern] #timebar span{color:#8fa0b0}
-body[data-theme=modern] #timebar b{color:#d9a441}
-body[data-theme=modern] #timebar button,body[data-theme=modern] #timebar select{background:#17212b;border-color:#3a4c5e;color:#c9d3dc;border-radius:0}
-/* Theme: futuristic military (holographic) */
-body[data-theme=futurist]{background:#010306}
-body[data-theme=futurist] #timebar,body[data-theme=futurist] #attrib{background:rgba(1,8,12,.92);border-color:#0e5a66;color:#3fb6c4}
-body[data-theme=futurist] #timebar{font-family:Consolas,'Cascadia Mono','DejaVu Sans Mono',monospace;letter-spacing:.12em;text-transform:uppercase;font-size:12px;box-shadow:0 0 12px rgba(0,229,255,.25)}
-body[data-theme=futurist] #timebar span{color:#3fb6c4}
-body[data-theme=futurist] #timebar b{color:#8ff7ff;text-shadow:0 0 6px #00e5ff}
-body[data-theme=futurist] #timebar button,body[data-theme=futurist] #timebar select{background:transparent;border-color:#00b8cc;color:#8ff7ff;border-radius:0;box-shadow:0 0 6px rgba(0,229,255,.35) inset}
-body[data-theme=futurist] .maplibregl-ctrl-group{background:#020a0f;box-shadow:0 0 8px rgba(0,229,255,.4)}
-body[data-theme=futurist] .maplibregl-ctrl-group button span{filter:invert(1) sepia(1) hue-rotate(140deg) saturate(4)}
-/* Time controls (lot P2.7/P2.9) */
-#timebar .tc{margin-left:14px}
-#timebar .tc button{float:none;margin:0 2px;padding:0 8px;min-width:28px}
-#timebar .tc span{margin-left:8px}
-#timebar #clock{font-variant-numeric:tabular-nums;color:#dfe7ef}
-#timebar #level{display:inline-block;min-width:34px;text-align:center;margin:0 2px !important;color:#dfe7ef}
-#timebar #sel{color:#ffd23f}
-#timebar #alert{color:#ff7a59}
-#timebar #ver,#timebar #status{font-size:11px;opacity:.7}
-/* Theme menu: the open list must follow the theme (white by default in WebView2) */
-#timebar select option{background:#101c2b;color:#dfe7ef}
-body[data-theme=modern] #timebar select option{background:#17212b;color:#c9d3dc}
-body[data-theme=futurist] #timebar select option{background:#020a0f;color:#8ff7ff}
-body[data-theme=futurist] #timebar #clock,body[data-theme=futurist] #timebar #level{color:#8ff7ff}
-#attrib #foot{float:right;margin-left:12px}
-#attrib #foot span{margin:0}
-/* Save list */
-#saves{display:none;position:absolute;top:34px;left:330px;z-index:3;min-width:340px;max-height:60vh;overflow:auto;background:#0f161d;border:1px solid #3a4c5e;padding:4px;color:#9fb3c8;font-size:12px}
-#saves button{display:block;width:100%;text-align:left;background:transparent;color:#c9d3dc;border:0;padding:4px 6px;cursor:pointer;font:inherit}
-#saves button:hover{background:#1d2a36}
-body[data-theme=futurist] #saves{background:#020a0f;border-color:#00b8cc}
-body[data-theme=futurist] #saves button{color:#8ff7ff}
-/* The header stays on one line whatever its content */
-#timebar{white-space:nowrap;overflow:hidden}
-#timebar #errors{cursor:help}
-/* Header: left part shrinks and is cut, right-hand controls always visible */
-#timebar{display:flex;align-items:center}
-#timebar .lft{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#timebar .rgt{flex:0 0 auto;display:flex;gap:6px;align-items:center;margin-left:8px}
-#timebar .rgt button,#timebar .rgt select{float:none;margin:0}
-/* Toggle buttons (land cover): lit when on. */
-#timebar button.on{border-color:#d9a441;color:#ffd27a}
-body[data-theme=futurist] #timebar button.on{border-color:#00e5ff;color:#e6fdff;box-shadow:0 0 8px rgba(0,229,255,.7) inset}
-/* Environment line, unit card, sound-speed profile (lot P3.10) */
-#env{position:absolute;top:40px;left:50%;transform:translateX(-50%);z-index:2;padding:3px 12px;background:rgba(15,22,29,.82);border:1px solid #3a4c5e;color:#c9d3dc;font-size:12px;white-space:nowrap;pointer-events:none}
-#env:empty{display:none}
-body[data-theme=futurist] #env{background:rgba(2,10,15,.85);border-color:#0e5a66;color:#8ff7ff;font-family:Consolas,'DejaVu Sans Mono',monospace;letter-spacing:.06em}
-#card{display:none;position:absolute;left:10px;bottom:34px;z-index:3;width:300px;background:rgba(15,22,29,.94);border:1px solid #3a4c5e;padding:8px 10px;font-size:12px;color:#c9d3dc}
-#card .hd{margin-bottom:6px}
-#card .hd b{color:#ffd23f;font-size:13px}
-#card .hd span{margin-left:6px;color:#8fa0b0}
-#card .side{float:right;padding:0 6px;border:1px solid}
-#card .s0{color:#7fd3ff}#card .s1{color:#ff6b6b}
-#card table{border-collapse:collapse;width:100%}
-#card th{text-align:left;font-weight:normal;color:#8fa0b0;padding:1px 8px 1px 0;white-space:nowrap;vertical-align:top}
-#card td{color:#dfe7ef;padding:1px 0}
-#card .gauge{position:relative;height:9px;background:#1d2a36;border:1px solid #3a4c5e;margin:2px 0 6px}
-#card .gauge .fill{height:100%;background:#4caf7d}
-#card .gauge.warn .fill{background:#e0a83a}
-#card .gauge.low .fill{background:#e5533d}
-#card .gauge .bingo{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ffd23f}
-body[data-theme=futurist] #card{background:rgba(2,10,15,.94);border-color:#00b8cc;color:#8ff7ff}
-.ocean .maplibregl-popup-content{font-size:12px;line-height:1.5}
-.ocean .dim{opacity:.65;font-size:11px}
-svg.prof text{fill:#9fb3c8;font-size:10px}
-svg.prof path{fill:none;stroke:#5fd0ff;stroke-width:2}
-svg.prof .grid{stroke:#2a3b50;stroke-width:1}
-/* God eyes (lot P4.10) */
-#timebar #godflag{color:#ff5a4a;font-weight:bold;letter-spacing:.1em}
-#timebar button#god.on{border-color:#ff5a4a;color:#ff8a7a}
-/* Day theme (light map): light header, dark text */
-body[data-theme=jour]{background:#bfc3bb}
-body[data-theme=jour] #timebar,body[data-theme=jour] #attrib{background:#d8dbd4;border-color:#a9b1b8;color:#3a4652}
-body[data-theme=jour] #timebar span,body[data-theme=jour] #attrib span{color:#3a4652}
-body[data-theme=jour] #timebar b{color:#a5521a}
-body[data-theme=jour] #timebar #clock,body[data-theme=jour] #timebar #level{color:#1b2733}
-body[data-theme=jour] #timebar button,body[data-theme=jour] #timebar select{background:#e8eae5;border-color:#9aa8b4;color:#1b2733}
-body[data-theme=jour] #timebar select option{background:#ffffff;color:#1b2733}
-body[data-theme=jour] #timebar button.on{border-color:#a5521a;color:#a5521a}
-body[data-theme=jour] #env{background:rgba(232,234,229,.9);border-color:#9aa8b4;color:#1b2733}
-#card .emcon{display:flex;gap:3px;margin:2px 0 6px}
-#card .emcon button{flex:1;background:#1d2a36;color:#c9d3dc;border:1px solid #3a4c5e;font-size:11px;padding:2px 0;cursor:pointer}
-#card .emcon button.on{background:#2f4a63;color:#ffd23f;border-color:#ffd23f}
-#card ul.sensors{margin:0;padding:0;list-style:none;max-height:150px;overflow-y:auto}
-#card ul.sensors li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
-#card ul.sensors li i{color:#8fa0b0;font-style:normal;font-size:11px}
-#card ul.sensors li.off{color:#5f6f7f}
-#card ul.sensors li.emit::before{content:'● ';color:#ff9f43}
-#card ul.sensors li.on::before{content:'● ';color:#5fd38d}
-#card ul.sensors li.off::before{content:'○ ';color:#5f6f7f}
-#card .emcon button.pending{background:#1d2a36;color:#ffd23f;border:1px dashed #ffd23f}
-#card .note{color:#ffd23f;font-size:11px;margin:-3px 0 6px}
-#contactlist{display:none;position:absolute;right:56px;top:46px;z-index:3;width:470px;max-height:55vh;background:rgba(15,22,29,.94);border:1px solid #3a4c5e;padding:8px 10px;font-size:12px;color:#c9d3dc}
-#contactlist .hd{margin-bottom:6px}
-#contactlist .hd b{color:#ffd23f;font-size:13px}
-#contactlist .hd span{margin-left:6px;color:#8fa0b0}
-#contactlist .scroll{max-height:calc(55vh - 40px);overflow-y:auto;overflow-x:hidden}
-#contactlist table{border-collapse:collapse;width:100%}
-#contactlist th{position:sticky;top:0;background:#16212c;text-align:left;font-weight:normal;color:#8fa0b0;padding:2px 6px 2px 0;cursor:default;white-space:nowrap}
-#contactlist th[data-sort]{cursor:pointer}
-#contactlist th.on{color:#ffd23f}
-#contactlist td{padding:2px 6px 2px 0;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}
-#contactlist tr[data-c]{cursor:pointer}
-#contactlist tr[data-c]:hover td{background:#1f2e3c}
-#contactlist tr.c0 td:first-child{color:#f2c53d}
-#contactlist tr.c1 td:first-child{color:#ff9f43}
-#contactlist tr.c2 td:first-child{color:#ff6b5a}
-#contactlist tr.old td{opacity:.55}
-body[data-theme=jour] #contactlist{background:rgba(244,245,241,.95);border-color:#9aa8b4;color:#1b2733}
-body[data-theme=jour] #contactlist th{background:#e8eae5;color:#4a5866}
-body[data-theme=jour] #contactlist tr[data-c]:hover td{background:#dfe3dc}
-#card .roe{margin-top:4px}
-#card button.mini,#firepanel button.mini{background:#1d2a36;color:#c9d3dc;border:1px solid #3a4c5e;font-size:11px;padding:0 5px;cursor:pointer}
-#card button.mini:hover,#firepanel button.mini:hover{border-color:#ffd23f;color:#ffd23f}
-#card ul.weapons{max-height:190px}
-#card ul.weapons li{max-width:290px}
-#englog{display:none;position:absolute;left:10px;bottom:34px;z-index:3;width:520px;max-height:34vh;background:rgba(15,22,29,.94);border:1px solid #3a4c5e;padding:8px 10px;font-size:12px;color:#c9d3dc}
-#englog .hd{margin-bottom:6px}
-#englog .hd b{color:#ffd23f;font-size:13px}
-#englog .hd span{margin-left:6px;color:#8fa0b0}
-#englog .scroll{max-height:calc(34vh - 40px);overflow-y:auto}
-#englog .l{padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'Segoe UI',system-ui,sans-serif;font-weight:300;-webkit-font-smoothing:antialiased}
-#englog .l span{color:#8fa0b0;margin-right:4px}
-#englog .l.touche{color:#5fd38d}
-#englog .l.perte,#englog .l.avarie{color:#ff6b5a}
-#englog .l.rate,#englog .l.perdu{color:#8fa0b0}
-#englog .l.leurre{color:#c792ea}
-#englog .l.refus{color:#ffd23f}
-#englog .l:not(.own).touche{color:#ff6b5a}
-#firepanel{display:none;position:absolute;z-index:5;width:370px;max-height:45vh;overflow-y:auto;background:rgba(15,22,29,.97);border:1px solid #ffd23f;padding:8px 10px;font-size:12px;color:#c9d3dc}
-#firepanel .hd{margin-bottom:6px;display:flex;gap:6px;align-items:center}
-#firepanel .hd b{color:#ffd23f}
-#firepanel .hd .close{margin-left:auto}
-#firepanel table{border-collapse:collapse;width:100%}
-#firepanel td{padding:2px 6px 2px 0;white-space:nowrap}
-#firepanel tr.far td{color:#5f6f7f}
-#firepanel .note{color:#8fa0b0;font-size:11px;margin-top:6px}
-body[data-theme=jour] #englog,body[data-theme=jour] #firepanel{background:rgba(244,245,241,.96);border-color:#9aa8b4;color:#1b2733}
-#card table.armour{width:auto;margin:1px 0}
-#card table.armour td{padding:0 8px 0 0;font-size:11px;color:#dfe7ef;text-align:right}
-#card table.armour tr:first-child td,#card table.armour td:first-child{color:#8fa0b0;text-align:left}
-#card i.unit{color:#8fa0b0;font-size:10px;font-style:normal}
-#card .hint{color:#8fa0b0;font-size:11px;margin:2px 0 6px}
-.selbox{position:absolute;border:1px dashed #ffd23f;background:rgba(255,210,63,.08);pointer-events:none;z-index:4}
-.maplibregl-ctrl-bottom-right{bottom:22px}
-.maplibregl-ctrl-scale{background:rgba(15,22,29,.75);color:#c9d3dc;border-color:#8fa0b0;font-size:11px}
-#rangelegend{position:absolute;right:10px;bottom:62px;z-index:5;background:rgba(10,16,22,.82);border:1px solid #2a3a48;padding:4px 8px;font:11px 'Segoe UI',system-ui,sans-serif;font-weight:300;display:none;pointer-events:none}
-#rangelegend div{white-space:nowrap;line-height:15px}
-#rangelegend svg{vertical-align:middle}
-#ailog{display:none;position:absolute;right:10px;bottom:34px;z-index:3;width:460px;max-height:34vh;background:rgba(15,22,29,.94);border:1px solid #3a4c5e;padding:8px 10px;font-size:12px;color:#c9d3dc}
-#ailog .hd{margin-bottom:6px}
-#ailog .hd b{color:#ffd23f;font-size:13px}
-#ailog .scroll{max-height:calc(34vh - 40px);overflow-y:auto}
-#ailog .l{padding:2px 0;font-family:'Segoe UI',system-ui,sans-serif;font-weight:300}
-#ailog .l span{color:#8fa0b0;margin-right:4px}
-#ailog .l.Theatre{color:#ffd23f}
-/* Lot P9.1 bis: the toggles of the time bar are in the menu bar now (kept hidden for the menu). */
+/* STORM — map window and shared look (lot P9.2 bis, proposal E validated by P on 20/11/2026):
+   graphite greys, colour for tactical meaning only, one condensed typeface with aligned figures,
+   2 px corners, corner marks on panels laid over the map, cut corners for strong actions. */
+
+@font-face{font-family:'Plex Condensed';font-weight:400;src:url(fonts-ui/ibm-plex-sans-condensed-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Plex Condensed';font-weight:500;src:url(fonts-ui/ibm-plex-sans-condensed-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Plex Condensed';font-weight:600;src:url(fonts-ui/ibm-plex-sans-condensed-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Plex Condensed';font-weight:700;src:url(fonts-ui/ibm-plex-sans-condensed-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Plex Condensed';font-weight:400;src:url(fonts-ui/ibm-plex-sans-condensed-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Plex Condensed';font-weight:500;src:url(fonts-ui/ibm-plex-sans-condensed-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Plex Condensed';font-weight:600;src:url(fonts-ui/ibm-plex-sans-condensed-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Plex Condensed';font-weight:700;src:url(fonts-ui/ibm-plex-sans-condensed-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+/* ---- Colours by theme ---- */
+body,body[data-theme=nuit]{
+  --bg:#16181b;--panel:#1e2125;--raised:#272b30;--line:#2a2e33;--line2:#363b41;--edge:#4a5058;
+  --t0:#eceef0;--t1:#dfe1e4;--t2:#c6c9cd;--t3:#a6abb1;--t4:#8b9097;
+  --prim:#4d5663;--primB:#7a8594;--primT:#f3f4f5;--act:#b9c0c8;--mark:#8b9097;
+  --fr:#86a6bf;--frBg:#2c3a45;--frT:#a9c2d5;--ho:#c9705f;--hoBg:#3a2420;--hoB:#8a4a3e;--hoT:#e0a093;
+  --un:#c7a458;--unBg:#352e1c;--unT:#dcc184;--ne:#93ae84;--neT:#b3c9a7;
+  --band:#3f454d;--bandT:#eceef0;--glass:rgba(22,24,27,.9);color-scheme:dark}
+body[data-theme=jour]{
+  --bg:#e8e9eb;--panel:#f7f7f8;--raised:#dcdee1;--line:#d1d4d8;--line2:#c0c4c9;--edge:#a3a8ae;
+  --t0:#16181b;--t1:#1f2226;--t2:#3a3e43;--t3:#474c52;--t4:#596067;
+  --prim:#3f4855;--primB:#2c333d;--primT:#f7f7f8;--act:#3f4855;--mark:#596067;
+  --fr:#2f5f86;--frBg:#dbe6ee;--frT:#2f5f86;--ho:#b0432f;--hoBg:#f4e1db;--hoB:#c7867a;--hoT:#9c3424;
+  --un:#b48a2a;--unBg:#f3ead2;--unT:#7a5c12;--ne:#4f7a43;--neT:#3e6534;
+  --band:#3f454d;--bandT:#f7f7f8;--glass:rgba(247,247,248,.92);color-scheme:light}
+
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--t1);font:14px 'Plex Condensed','Arial Narrow',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit}
+
+/* Corner marks (from proposal D): four short strokes drawn by the background, no extra markup. */
+.corners,#env,#rangelegend,#about,#saves{
+  background-image:
+    linear-gradient(var(--mark),var(--mark)),linear-gradient(var(--mark),var(--mark)),
+    linear-gradient(var(--mark),var(--mark)),linear-gradient(var(--mark),var(--mark)),
+    linear-gradient(var(--mark),var(--mark)),linear-gradient(var(--mark),var(--mark)),
+    linear-gradient(var(--mark),var(--mark)),linear-gradient(var(--mark),var(--mark));
+  background-repeat:no-repeat;
+  background-size:8px 1.5px,1.5px 8px,8px 1.5px,1.5px 8px,8px 1.5px,1.5px 8px,8px 1.5px,1.5px 8px;
+  background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%}
+
+/* ---- Exercise banner and header ---- */
+#banner{position:absolute;top:0;left:0;right:0;height:20px;line-height:20px;text-align:center;background:var(--band);color:var(--bandT);font-size:11px;font-weight:600;letter-spacing:.14em;z-index:3}
+#timebar{position:absolute;top:0;left:0;right:0;height:56px;display:flex;align-items:stretch;background:var(--panel);border-bottom:1px solid var(--line2);z-index:2;white-space:nowrap;overflow:hidden}
+#timebar{top:30px}
+body.banner #timebar{top:50px}
+#map{position:absolute;top:87px;bottom:24px;left:0;right:0}
+body.banner #map{top:107px}
+#timebar small{display:block;font-size:12px;color:var(--t4);font-weight:400}
+#timebar .dtg{display:flex;flex-direction:column;justify-content:center;padding:0 18px;border-right:1px solid var(--line2);min-width:190px}
+#timebar #clock{font-size:23px;font-weight:600;letter-spacing:.04em;color:var(--t0)}
+#timebar #clock small{display:inline;font-size:14px;font-weight:500;color:var(--t3);letter-spacing:0;margin-left:2px}
+#timebar .tc{display:flex;align-items:center;gap:14px;padding:0 16px;border-right:1px solid var(--line2)}
+#timebar .seg3{display:flex;border:1px solid var(--edge);border-radius:2px}
+#timebar .seg3 button{width:34px;height:32px;border:0;border-right:1px solid var(--line2);background:transparent;color:var(--t2);font-size:16px;font-weight:600;cursor:pointer}
+#timebar .seg3 button:last-child{border-right:0}
+#timebar .seg3 button.prim{width:42px;background:var(--prim);color:var(--primT);font-size:13px}
+#timebar .seg3 button:hover{background:var(--raised)}
+#timebar .seg3 button.prim:hover{background:var(--primB)}
+#timebar .rate{display:flex;flex-direction:column;gap:3px;width:150px}
+#timebar .rate .row{display:flex;justify-content:space-between;align-items:baseline}
+#timebar #level{font-size:17px;font-weight:600;color:var(--t0)}
+#timebar #held{display:inline}
+#timebar #speed{font-size:11px}
+.segbar{display:flex;gap:2px}
+.segbar i{flex:1;height:5px;background:var(--line2)}
+.segbar i.on{background:var(--t3)}
+#timebar .selection{display:flex;align-items:center;gap:12px;padding:0 18px;min-width:0;flex:1 1 auto;overflow:hidden}
+#timebar .selection > div{min-width:0;overflow:hidden}
+#timebar #sel{display:block;font-size:15px;font-weight:600;color:var(--t0);overflow:hidden;text-overflow:ellipsis}
+#timebar #selsym{flex-shrink:0;width:22px;height:16px;border:2px solid transparent}
+#timebar #selsym.s0{border-color:var(--fr);background:var(--frBg)}
+#timebar #selsym.s1{border-color:var(--ho);background:var(--hoBg);transform:rotate(45deg) scale(.8)}
+#timebar .status{display:flex;align-items:center;gap:14px;padding:0 16px;font-size:13px;color:var(--t4)}
+#timebar .status span:empty{display:none}
+#timebar #alert{color:var(--unT)}
+#timebar #errors{color:var(--hoT);cursor:help}
+#timebar #godflag{color:var(--hoT);font-weight:700;letter-spacing:.12em;padding:2px 8px;border:1px solid var(--hoB);background:var(--hoBg)}
+/* The legacy toggles stay in the page for the menu bar, hidden (lot P9.1 bis). */
 #timebar .rgt{display:none}
-#about{display:none;position:absolute;left:50%;top:80px;transform:translateX(-50%);z-index:5;width:520px;background:rgba(15,22,29,.97);border:1px solid #3a4c5e;padding:10px 14px;color:#c9d3dc}
-#about .hd b{color:#ffd23f;font-size:14px}
-#about .close{float:right}
-#about .small{font-size:11px;color:#8fa0b0}
+
+#attrib{position:absolute;bottom:0;left:0;right:0;height:24px;line-height:24px;padding:0 12px;font-size:12px;color:var(--t4);background:var(--bg);border-top:1px solid var(--line);white-space:nowrap;overflow:hidden}
+#attrib #foot{float:right;position:relative;z-index:1;margin-left:12px;padding-left:12px;background:var(--bg)}
+#attrib #foot span{margin:0}
+
+/* ---- Menu bar drawn by the page (replaces the native one) ---- */
+#menubar{position:absolute;top:0;left:0;right:0;height:30px;display:flex;align-items:stretch;padding:0 6px;background:var(--bg);border-bottom:1px solid var(--line);z-index:6;user-select:none}
+body.banner #menubar{top:20px}
+#menubar .mb-brand{display:flex;align-items:center;padding:0 14px 0 8px;font-size:13px;font-weight:700;letter-spacing:.22em;color:var(--t3)}
+#menubar .mb-top{position:relative}
+#menubar .mb-title{height:30px;padding:0 12px;border:0;background:transparent;color:var(--t2);font-size:14px;font-weight:500;cursor:pointer}
+#menubar .mb-top.open .mb-title,#menubar .mb-title:hover{background:var(--raised);color:var(--t0)}
+#menubar .mb-drop{display:none;position:absolute;top:30px;left:0;min-width:260px;padding:4px 0;background:var(--panel);border:1px solid var(--line2);box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:7}
+#menubar .mb-top.open > .mb-drop{display:block}
+#menubar .mb-item{position:relative;display:flex;align-items:center;gap:8px;width:100%;height:28px;padding:0 12px 0 8px;border:0;background:transparent;color:var(--t1);font-size:14px;text-align:left;cursor:pointer;white-space:nowrap;box-sizing:border-box}
+#menubar .mb-item:hover:not(:disabled){background:var(--raised);color:var(--t0)}
+#menubar .mb-item:disabled{color:var(--t4);cursor:default}
+#menubar .mb-check{flex-shrink:0;width:12px;height:12px}
+#menubar .mb-check.box{box-sizing:border-box;border:1px solid var(--edge)}
+#menubar .mb-item.on .mb-check.box{background:var(--act);border-color:var(--act);box-shadow:inset 0 0 0 2px var(--panel)}
+#menubar .mb-label{flex:1}
+#menubar .mb-key{color:var(--t4);font-size:13px;padding-left:24px}
+#menubar .mb-sep{height:1px;margin:4px 0;background:var(--line2)}
+#menubar .mb-side{top:-5px;left:100%}
+#menubar .mb-sub:hover > .mb-side{display:block}
+#menubar .mb-hint{margin-left:auto;display:flex;align-items:center;padding:0 10px;font-size:13px;color:var(--t4)}
+
+/* ---- Panels laid over the map ---- */
+#env{position:absolute;top:96px;left:14px;z-index:2;padding:8px 12px;background-color:var(--glass);border:1px solid var(--line2);color:var(--t2);font-size:13px;white-space:nowrap;pointer-events:none}
+body.banner #env{top:116px}
+#env:empty{display:none}
+.maplibregl-popup-content{background:var(--glass);color:var(--t1);border:1px solid var(--line2);border-radius:2px;padding:6px 10px;font:13px 'Plex Condensed',sans-serif}
+.maplibregl-popup-tip{border-top-color:var(--line2) !important;border-bottom-color:var(--line2) !important}
+.maplibregl-popup-close-button{color:var(--t3)}
+.maplibregl-ctrl-group{background:var(--glass) !important;border:1px solid var(--line2);border-radius:2px !important;box-shadow:none !important}
+.maplibregl-ctrl-group button + button{border-top:1px solid var(--line2) !important}
+body:not([data-theme=jour]) .maplibregl-ctrl-group button span{filter:invert(.85)}
+.maplibregl-ctrl-bottom-right{bottom:26px}
+/* Distance scale as a graduated rule (from proposal D). */
+.maplibregl-ctrl-scale{background:transparent !important;border:0 !important;border-bottom:1px solid var(--t3) !important;color:var(--t3) !important;font:12px 'Plex Condensed',sans-serif !important;padding:0 4px 2px !important;
+  background-image:linear-gradient(var(--t3),var(--t3)),linear-gradient(var(--t3),var(--t3)),linear-gradient(var(--t3),var(--t3)) !important;
+  background-repeat:no-repeat !important;background-size:1px 9px,1px 5px,1px 9px !important;background-position:0 100%,50% 100%,100% 100% !important;text-align:right}
+#rangelegend{position:absolute;right:14px;bottom:62px;z-index:5;background-color:var(--glass);border:1px solid var(--line2);padding:8px 12px;font-size:12px;display:none;pointer-events:none}
+#rangelegend div{white-space:nowrap;line-height:17px}
+#rangelegend svg{vertical-align:middle}
+.ocean .maplibregl-popup-content{font-size:13px;line-height:1.5}
+.ocean .dim,.maplibregl-popup .dim{color:var(--t4);font-size:12px}
+svg.prof text{fill:var(--t3);font-size:10px}
+svg.prof path{fill:none;stroke:var(--fr);stroke-width:2}
+svg.prof .grid{stroke:var(--line2);stroke-width:1}
+.selbox{position:absolute;border:1px dashed var(--act);background:rgba(185,192,200,.08);pointer-events:none;z-index:4}
+
+/* Save list and about box */
+#saves{display:none;position:absolute;top:94px;left:200px;z-index:4;min-width:360px;max-height:60vh;overflow:auto;background-color:var(--panel);border:1px solid var(--line2);padding:6px;color:var(--t3);font-size:13px}
+#saves button{display:block;width:100%;text-align:left;background:transparent;color:var(--t1);border:0;padding:6px 8px;cursor:pointer}
+#saves button:hover{background:var(--raised)}
+#about{display:none;position:absolute;left:50%;top:90px;transform:translateX(-50%);z-index:5;width:540px;background-color:var(--panel);border:1px solid var(--line2);padding:14px 18px;color:var(--t2)}
+#about .hd b{color:var(--t0);font-size:17px}
+#about .close{float:right;background:var(--raised);color:var(--t1);border:1px solid var(--edge);border-radius:2px;cursor:pointer}
+#about .small{font-size:12px;color:var(--t4)}
+
+/* ---- Shared controls (map window and panel windows) ---- */
+/* Strong action: cut corners (from proposal D), border drawn by the wrapper. */
+.cut{display:inline-block;padding:1px;background:var(--primB);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.cut > button{display:block;width:100%;height:30px;padding:0 14px;border:0;background:var(--prim);color:var(--primT);font-weight:600;cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.cut.fire{background:var(--hoB)}
+.cut.fire > button{background:var(--hoBg);color:var(--hoT)}
+.cut > button:hover{filter:brightness(1.15)}
+/* Segmented choice (rules of engagement, emissions): the active one underlined. */
+.seg{display:flex;border:1px solid var(--edge);border-radius:2px}
+.seg button{flex:1;height:30px;border:0;border-right:1px solid var(--line2);background:transparent;color:var(--t3);font-weight:500;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:var(--raised)}
+.seg button.on{background:var(--raised);color:var(--t0);font-weight:600;box-shadow:inset 0 -2px 0 var(--act)}
+.seg button.pending{color:var(--unT);box-shadow:inset 0 -2px 0 var(--un)}

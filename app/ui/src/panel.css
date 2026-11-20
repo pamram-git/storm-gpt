@@ -1,38 +1,92 @@
-/* Panel windows (lot P9.1): the panels of the map, now in windows of their own, fill them and
-   follow their size; long lists scroll inside the window. */
-body.panel{overflow:hidden;background:#0f161d;color:#c9d3dc;font:12px system-ui,sans-serif}
+/* Panel windows (lot P9.1), proposal E (lot P9.2 bis): the colours come from style.css
+   (body[data-theme=…] variables); each panel fills its window and scrolls inside it. */
+body.panel{overflow:hidden;background:var(--bg);color:var(--t1);font-size:14px}
 body.panel #root{position:absolute;inset:0;display:flex;flex-direction:column}
-body.panel .pane{flex:1;min-height:0;overflow:auto;padding:8px 10px}
-body.panel .pane > .hd{position:sticky;top:-8px;background:#0f161d;padding:4px 0 6px;margin-top:-4px;z-index:1}
-body.panel .hd b{color:#ffd23f;font-size:13px}
-body.panel .hd span{margin-left:6px;color:#8fa0b0}
-body.panel #card,body.panel #contactlist,body.panel #englog,body.panel #ailog,body.panel #firepanel{display:block;position:static;width:auto;max-height:none;border:none;background:transparent;padding:0}
-body.panel #card ul.sensors{max-height:none}
-body.panel #card ul.sensors li{max-width:none}
-body.panel #englog .scroll,body.panel #ailog .scroll,body.panel #contactlist .scroll{max-height:none;overflow:visible}
-body.panel #englog .l{white-space:normal}
+body.panel .pane{flex:1;min-height:0;overflow:auto;padding:0 0 10px}
+body.panel .pane > .hd{position:sticky;top:0;z-index:1;display:flex;align-items:baseline;gap:10px;height:44px;line-height:44px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line2)}
+body.panel .hd b{color:var(--t0);font-size:15px;font-weight:600}
+body.panel .hd span{color:var(--t4);font-size:13px}
+body.panel .empty{color:var(--t4);padding:14px 16px}
 body.panel table{border-collapse:collapse;width:100%}
-body.panel #contactlist th{cursor:pointer;text-align:left;color:#8fa0b0;font-weight:normal;padding:2px 6px 2px 0}
-body.panel #contactlist td{padding:1px 6px 1px 0;white-space:nowrap}
-body.panel #contactlist tr[data-c]:hover{background:#17212b;cursor:pointer}
-body.panel #contactlist th.on{color:#ffd23f}
-body.panel #firepanel{border-top:1px solid #3a4c5e;margin-top:8px;padding-top:6px}
-body.panel .empty{color:#8fa0b0;padding:12px 0}
-body.panel button.mini{background:#1d2a36;color:#c9d3dc;border:1px solid #3a4c5e;font-size:11px;padding:0 6px;cursor:pointer}
-body[data-theme=futurist].panel{background:#020a0f;color:#8ff7ff}
-/* Light theme (P's review, 20/11/2026): dark text on a light window. */
-body[data-theme=jour].panel{background:#eef0ec;color:#1b2733}
-body[data-theme=jour].panel .pane > .hd{background:#eef0ec}
-body[data-theme=jour].panel .hd b{color:#a5521a}
-body[data-theme=jour].panel .hd span,body[data-theme=jour].panel th,body[data-theme=jour].panel .empty,body[data-theme=jour].panel .l span,body[data-theme=jour].panel #card ul.sensors li i{color:#4a5866}
-body[data-theme=jour].panel #card td,body[data-theme=jour].panel #contactlist td{color:#1b2733}
-body[data-theme=jour].panel #card .s0{color:#0050b4}
-body[data-theme=jour].panel #card .s1{color:#c4102c}
-body[data-theme=jour].panel #card .gauge{background:#d6dad2;border-color:#9aa8b4}
-body[data-theme=jour].panel #card .emcon button,body[data-theme=jour].panel button.mini{background:#e2e5df;color:#1b2733;border-color:#9aa8b4}
-body[data-theme=jour].panel #card .emcon button.on{background:#f3e3d2;color:#a5521a;border-color:#a5521a}
-body[data-theme=jour].panel #card .note,body[data-theme=jour].panel #contactlist th.on,body[data-theme=jour].panel #ailog .l.Theatre{color:#a5521a}
-body[data-theme=jour].panel #contactlist tr[data-c]:hover{background:#dfe3dc}
-body[data-theme=jour].panel #englog .l.touche{color:#1e7a45}
-body[data-theme=jour].panel #englog .l.perte,body[data-theme=jour].panel #englog .l.avarie{color:#b3261e}
-body[data-theme=jour].panel #card ul.sensors li.off{color:#7a8794}
+body.panel button{cursor:pointer}
+body.panel button.mini{height:24px;padding:0 10px;margin-left:6px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);border-radius:2px;font-size:13px;vertical-align:middle}
+body.panel button.mini:hover{border-color:var(--act)}
+
+/* ---- Unit card ---- */
+#card{padding:10px}
+#card .ident{position:relative;display:flex;align-items:center;gap:14px;padding:12px 14px;background-color:var(--panel);border:1px solid var(--line2);margin-bottom:6px}
+#card .ident > div{display:flex;flex-direction:column;min-width:0}
+#card .ident b{font-size:20px;font-weight:600;color:var(--t0);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#card .ident small{font-size:13px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#card .sym{flex-shrink:0;width:40px;height:30px;border:2px solid var(--fr);background:var(--frBg)}
+#card .sym.s1{border-color:var(--ho);background:var(--hoBg);width:26px;height:26px;transform:rotate(45deg);margin:0 7px}
+#card .sidelab{margin-left:auto;font-size:13px;font-weight:600;color:var(--frT)}
+#card .sidelab.s1{color:var(--hoT)}
+#card table{border-collapse:collapse;width:100%}
+#card th{width:118px;padding:6px 10px 6px 6px;text-align:left;font-weight:400;color:var(--t4);vertical-align:top;white-space:nowrap}
+#card td{padding:6px 6px 6px 0;color:var(--t1)}
+#card tr{border-bottom:1px solid var(--line)}
+#card .lab{display:flex;justify-content:space-between;align-items:baseline;margin:12px 6px 6px;font-size:15px;font-weight:600;color:var(--t0)}
+#card .lab span{font-size:14px;font-weight:500;color:var(--t1)}
+#card .fuel{padding:0 0 2px}
+#card .gauge{position:relative;display:flex;gap:2px;margin:0 6px}
+#card .gauge i{flex:1;height:8px;background:var(--line2)}
+#card .gauge i.on{background:var(--t3)}
+#card .gauge.warn i.on,#card .gauge.low i.on{background:var(--un)}
+#card .gauge b{position:absolute;top:-4px;width:2px;height:16px;background:var(--ho)}
+#card .fuel small{display:block;margin:5px 6px 0;font-size:13px;color:var(--t4)}
+#card .fuel small.low,#card .fuel small.warn{color:var(--unT)}
+#card .ctl{display:flex;flex-direction:column;gap:6px;padding:0 6px}
+#card .ctl .lab{margin:10px 0 0}
+#card .note{color:var(--unT);font-size:13px;margin:2px 0}
+#card .hint{color:var(--t4);font-size:13px;margin:4px 0}
+#card ul.sensors{margin:0;padding:0;list-style:none}
+#card ul.sensors li{display:flex;align-items:center;gap:8px;padding:3px 0;white-space:nowrap}
+#card ul.sensors li::before{content:'';flex-shrink:0;width:8px;height:8px;background:var(--ne)}
+#card ul.sensors li.emit::before{background:var(--un)}
+#card ul.sensors li.off{color:var(--t4)}
+#card ul.sensors li.off::before{background:transparent;border:1px solid var(--t4);width:6px;height:6px}
+#card ul.sensors li i{color:var(--t4);font-style:normal;font-size:13px}
+#card ul.weapons li::before{display:none}
+#card ul.weapons li .cut{margin-left:auto}
+#card .cut > button{height:26px}
+#card table.armour{width:auto}
+#card table.armour tr{border:0}
+#card table.armour td{padding:0 10px 0 0;font-size:13px;text-align:right}
+#card table.armour tr:first-child td,#card table.armour td:first-child{color:var(--t4);text-align:left}
+#card i.unit{color:var(--t4);font-size:12px;font-style:normal}
+
+/* Fire panel under the card */
+#firepanel{margin:10px;padding:10px 12px;border:1px solid var(--hoB);background:var(--panel)}
+#firepanel .hd{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+#firepanel .hd b{color:var(--hoT);font-size:15px}
+#firepanel .hd span{color:var(--t4)}
+#firepanel .hd .close{margin-left:auto}
+#firepanel td{padding:4px 8px 4px 0;white-space:nowrap}
+#firepanel tr.far td{color:var(--t4)}
+#firepanel .note{color:var(--t4);font-size:13px;margin-top:8px}
+
+/* ---- Contacts ---- */
+#contactlist th{position:sticky;top:44px;height:32px;padding:0 10px;text-align:left;background:var(--raised);color:var(--t4);font-weight:600;font-size:13px;white-space:nowrap;cursor:pointer}
+#contactlist th.on{color:var(--t0)}
+#contactlist td{height:32px;padding:0 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+#contactlist tbody tr{cursor:pointer}
+#contactlist tbody tr:hover td{background:var(--raised)}
+#contactlist tr td:first-child{font-weight:600}
+#contactlist tr.c0 td:first-child{color:var(--t3)}
+#contactlist tr.c1 td:first-child{color:var(--unT)}
+#contactlist tr.c2 td:first-child{color:var(--hoT)}
+#contactlist tr.old td{opacity:.6}
+
+/* ---- Engagement log and AI decisions ---- */
+#englog .l,#ailog .l{display:flex;gap:12px;align-items:baseline;padding:7px 16px;border-bottom:1px solid var(--line);color:var(--t1)}
+#englog .l > span,#ailog .l > span{flex-shrink:0;color:var(--t4);font-size:13px}
+#englog .l::before{content:'';flex-shrink:0;align-self:center;width:8px;height:8px;background:var(--t4)}
+#englog .l.tir::before{background:var(--fr)}
+#englog .l.touche::before{background:var(--ne)}
+#englog .l:not(.own).touche::before,#englog .l.perte::before,#englog .l.avarie::before{background:var(--ho)}
+#englog .l.perte{background:var(--hoBg)}
+#englog .l.refus::before,#englog .l.leurre::before{background:var(--un)}
+#englog .l.rate,#englog .l.perdu{color:var(--t3)}
+#ailog .l.Theatre{color:var(--t0);font-weight:500}
+#ailog .l.Theatre > span{color:var(--unT)}
