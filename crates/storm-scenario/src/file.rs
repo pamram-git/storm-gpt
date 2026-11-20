@@ -89,6 +89,85 @@ pub struct ScenarioFile {
     pub command: Vec<CommandFileSpec>,    /// Sides commanded by the AI (lot P8.1).
     #[serde(default)]
     pub ai: Vec<AiFileSpec>,
+    /// Objectives of the sides by phase (lot P8.2).
+    #[serde(default)]
+    pub objective: Vec<ObjectiveFileSpec>,
+    /// Missions set by the scenario (lot P8.2): standing orders for named units.
+    #[serde(default)]
+    pub mission: Vec<MissionFileSpec>,
+}
+
+/// A circular zone: centre in degrees and radius in km.
+#[derive(Debug, Deserialize, Clone, Copy)]
+#[serde(deny_unknown_fields)]
+pub struct ZoneFileSpec { pub lat: f64, pub lon: f64, pub radius_km: f64 }
+
+impl ZoneFileSpec {
+    fn zone(&self) -> storm_core::engine::missions::Zone {
+        storm_core::engine::missions::Zone { lat: self.lat * storm_core::math::DEG, lon: self.lon * storm_core::math::DEG, radius: self.radius_km * 1000.0 }
+    }
+}
+
+/// An objective (decision 4 of lot P8): kind "tenir", "prendre", "interdire" (with `domains`:
+/// "air", "surface", "sous-marin", "terre"), "detruire" (with `platforms`, keys or names; any if
+/// absent), "proteger" (with `units`) or "durer" (with `until_min`, minutes from the start).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ObjectiveFileSpec {
+    pub side: String,
+    pub name: String,
+    pub kind: String,
+    #[serde(default)]
+    pub zone: Option<ZoneFileSpec>,
+    #[serde(default)]
+    pub domains: Vec<String>,
+    #[serde(default)]
+    pub platforms: Vec<String>,
+    #[serde(default)]
+    pub units: Vec<String>,
+    #[serde(default)]
+    pub until_min: Option<f64>,
+    #[serde(default = "unit_value")]
+    pub value: f64,
+    #[serde(default = "one")]
+    pub phase: u32,
+}
+fn unit_value() -> f64 { 1.0 }
+
+/// A mission set by the scenario: kind "patrouille-aerienne", "balayage", "frappe" (with
+/// `domains`), "escorte" (with `lead`, the name of another mission), "suppression",
+/// "patrouille-navale", "anti-sous-marine", "attaque", "defense", "freinage" (with `fallback`),
+/// "reconnaissance"; `alt` in metres for aircraft.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MissionFileSpec {
+    pub side: String,
+    pub name: String,
+    pub kind: String,
+    #[serde(default)]
+    pub zone: Option<ZoneFileSpec>,
+    #[serde(default)]
+    pub units: Vec<String>,
+    #[serde(default)]
+    pub alt: Option<f64>,
+    #[serde(default)]
+    pub domains: Vec<String>,
+    #[serde(default)]
+    pub lead: Option<String>,
+    #[serde(default)]
+    pub fallback: Option<ZoneFileSpec>,
+}
+
+fn side_of(s: &str, what: &str) -> Result<u8, String> {
+    match s { "blue" | "bleu" => Ok(0), "red" | "rouge" => Ok(1), x => Err(format!("{what}: unknown side {x:?}")) }
+}
+
+fn domain_bits(list: &[String], what: &str) -> Result<u8, String> {
+    use storm_core::engine::sense::{AIR, LAND, SUBSURFACE, SURFACE};
+    list.iter().try_fold(0u8, |acc, d| Ok(acc | match d.as_str() {
+        "air" => AIR, "surface" => SURFACE, "sous-marin" | "subsurface" => SUBSURFACE, "terre" | "land" => LAND,
+        x => return Err(format!("{what}: unknown domain {x:?} (air, surface, sous-marin, terre)")),
+    }))
 }
 
 /// A side given to the AI (lot P8.1): doctrine ("otan", "russie"), profile ("agressif",
@@ -451,6 +530,55 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
                                                   x => return Err(format!("command: unknown delays {x:?} (none, simplified, realistic)")) });
         }
     }
+    // Objectives and missions (lot P8.2).
+    {
+        use storm_core::engine::missions::{MissionKind, Objective, ObjectiveKind};
+        for (i, o) in f.objective.iter().enumerate() {
+            let what = format!("objective {}", o.name);
+            let side = side_of(&o.side, &what)?;
+            let zone = || o.zone.map(|z| z.zone()).ok_or_else(|| format!("{what}: zone needed"));
+            let kind = match o.kind.as_str() {
+                "tenir" | "hold" => ObjectiveKind::Hold { zone: zone()? },
+                "prendre" | "take" => ObjectiveKind::Take { zone: zone()? },
+                "interdire" | "deny" => ObjectiveKind::Deny { zone: zone()?, domains: domain_bits(&o.domains, &what)? },
+                "detruire" | "détruire" | "destroy" => ObjectiveKind::Destroy { zone: zone()?, platforms: o.platforms.iter().map(|k| {
+                    base.platforms.iter().position(|p| p.key == *k || p.name == *k).map(|i| i as u32).ok_or_else(|| format!("{what}: no platform {k:?} in the base"))
+                }).collect::<Result<Vec<_>, _>>()? },
+                "proteger" | "protéger" | "protect" => ObjectiveKind::Protect { units: o.units.iter().map(|n| by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("{what}: no unit named {n:?}"))).collect::<Result<Vec<_>, _>>()? },
+                "durer" | "endure" => ObjectiveKind::Endure { until: storm_core::time::Tick((o.until_min.ok_or_else(|| format!("{what}: until_min needed"))? * 6000.0).round() as u64) },
+                x => return Err(format!("{what}: unknown kind {x:?} (tenir, prendre, interdire, detruire, proteger, durer)")),
+            };
+            e.add_objective(Objective { id: i as u32 + 1, side, name: o.name.clone(), kind, value: o.value, phase: o.phase })?;
+        }
+        let mut ids: BTreeMap<&str, u32> = BTreeMap::new();
+        for m in &f.mission {
+            let what = format!("mission {}", m.name);
+            let side = side_of(&m.side, &what)?;
+            let zone = || m.zone.map(|z| z.zone()).ok_or_else(|| format!("{what}: zone needed"));
+            let alt = m.alt.unwrap_or(6000.0);
+            let kind = match m.kind.as_str() {
+                "patrouille-aerienne" | "cap" => MissionKind::AirPatrol { zone: zone()?, alt },
+                "balayage" | "sweep" => MissionKind::Sweep { zone: zone()?, alt },
+                "frappe" | "strike" => MissionKind::Strike { zone: zone()?, domains: if m.domains.is_empty() { storm_core::engine::sense::SURFACE | storm_core::engine::sense::LAND } else { domain_bits(&m.domains, &what)? }, alt },
+                "escorte" | "escort" => MissionKind::Escort { lead: *m.lead.as_deref().and_then(|l| ids.get(l)).ok_or_else(|| format!("{what}: lead must name an earlier mission"))? },
+                "suppression" | "sead" => MissionKind::Sead { zone: zone()?, alt },
+                "patrouille-navale" => MissionKind::SeaPatrol { zone: zone()?, asw: false },
+                "anti-sous-marine" | "asw" => MissionKind::SeaPatrol { zone: zone()?, asw: true },
+                "attaque" | "attack" => MissionKind::GroundAttack { zone: zone()? },
+                "defense" | "défense" | "defend" => MissionKind::GroundDefend { zone: zone()? },
+                "freinage" | "delay" => { let fb = m.fallback.ok_or_else(|| format!("{what}: fallback needed"))?.zone(); MissionKind::GroundDelay { zone: zone()?, fallback: (fb.lat, fb.lon) } }
+                "reconnaissance" | "recon" => MissionKind::Recon { zone: zone()? },
+                x => return Err(format!("{what}: unknown kind {x:?}")),
+            };
+            let id = e.next_mission_id(side);
+            e.define_mission(id, side, &m.name, kind)?;
+            ids.insert(m.name.as_str(), id);
+            for n in &m.units {
+                let uid = by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("{what}: no unit named {n:?}"))?;
+                e.submit(storm_core::engine::Command::AssignMission { unit: uid, mission: id });
+            }
+        }
+    }
     // Sides commanded by the AI (lot P8.1).
     for a in &f.ai {
         let side = match a.side.as_str() { "blue" | "bleu" => 0, "red" | "rouge" => 1, s => return Err(format!("ai: unknown side {s:?}")) };
@@ -594,6 +722,20 @@ delay_min = 20
         assert_eq!(e.ai_sides(), vec![1]);
         let bad = format!("{TEXT}[[ai]]\nside = \"red\"\ndoctrine = \"martienne\"\n");
         assert!(load(&bad, &base()).err().unwrap().contains("unknown doctrine"));
+    }
+
+    #[test]
+    fn objectives_and_missions() {
+        let text = format!("{TEXT}[[objective]]\nside = \"red\"\nname = \"Tenir Kaliningrad\"\nkind = \"tenir\"\nzone = {{ lat = 54.7, lon = 20.5, radius_km = 20 }}\nvalue = 10\n\n[[objective]]\nside = \"red\"\nname = \"Durer\"\nkind = \"durer\"\nuntil_min = 120\nphase = 2\n\n[[mission]]\nside = \"red\"\nname = \"CAP\"\nkind = \"patrouille-aerienne\"\nzone = {{ lat = 54.9, lon = 20.0, radius_km = 40 }}\nunits = [\"Sokol 1\"]\n\n[[mission]]\nside = \"red\"\nname = \"Escorte\"\nkind = \"escorte\"\nlead = \"CAP\"\nunits = [\"Sokol 2\"]\n");
+        let mut e = load(&text, &base()).unwrap().engine;
+        assert_eq!(e.objectives().len(), 2);
+        assert_eq!(e.objectives()[1].kind, storm_core::engine::missions::ObjectiveKind::Endure { until: Tick(100 * 7200) });
+        assert_eq!(e.missions().len(), 2);
+        e.step(); e.step();
+        assert_eq!(e.mission_of(UnitId(1)), Some(1 << 24 | 1));
+        assert_eq!(e.mission_of(UnitId(2)), Some(1 << 24 | 2));
+        let bad = text.replace("lead = \"CAP\"", "lead = \"Nope\"");
+        assert!(load(&bad, &base()).err().unwrap().contains("lead must name"));
     }
 
     #[test]

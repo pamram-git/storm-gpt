@@ -29,7 +29,15 @@ pub struct Decision { pub tick: Tick, pub side: u8, pub level: Level, pub text: 
 
 /// What a commander returns from one call.
 #[derive(Clone, Debug, Default, PartialEq)]
-pub struct Thought { pub orders: Vec<Command>, pub decisions: Vec<(Level, String)> }
+pub struct Thought {
+    pub orders: Vec<Command>,
+    pub decisions: Vec<(Level, String)>,
+    /// Missions defined at the side's headquarters (no delay), before the orders are sent:
+    /// (id, name, kind); ids are `side << 24 | n`.
+    pub missions: Vec<(u32, String, super::missions::MissionKind)>,
+    /// Missions cancelled.
+    pub cancel: Vec<u32>,
+}
 
 /// An AI commander for one side.
 pub trait Commander: Send + Sync {
@@ -123,6 +131,15 @@ impl<'a> SideView<'a> {
             (!alive.is_empty()).then(|| (i as u32, f.name.clone(), alive))
         }).collect()
     }
+    /// The side's missions (all states), by id.
+    pub fn missions(&self) -> Vec<&super::missions::MissionRec> { self.e.missions().values().filter(|m| m.side == self.side).collect() }
+    /// Mission of an own unit.
+    pub fn mission_of(&self, id: UnitId) -> Option<u32> { self.unit(id).and(self.e.mission_of(id)) }
+    /// The side's objectives and current phase.
+    pub fn objectives(&self) -> Vec<&super::missions::Objective> { self.e.objectives().iter().filter(|o| o.side == self.side).collect() }
+    pub fn phase(&self) -> u32 { self.e.phase(self.side) }
+    /// Rounds left on an own unit for weapons reaching the domains (bits).
+    pub fn rounds_for(&self, id: UnitId, domains: u8) -> u32 { if self.unit(id).is_some() { self.e.rounds_for(id, domains) } else { 0 } }
     /// Domain of an own unit (air, surface, subsurface, land; 0 for an aircraft on the ground).
     pub fn domain(&self, u: &Unit) -> u8 { super::sense::domain_of(u) }
     pub fn is_ground(&self, u: &Unit) -> bool { matches!(u.motion, Motion::Ground(_)) }
@@ -181,6 +198,12 @@ impl Engine {
         }
         self.commanders = cmds;
         for (side, th) in out {
+            for (id, name, kind) in th.missions {
+                if id >> 24 == u32::from(side) { let _ = self.define_mission(id, side, &name, kind); }
+            }
+            for id in th.cancel {
+                if self.missions().get(&id).is_some_and(|m| m.side == side) { self.cancel_mission(id); }
+            }
             for (level, text) in th.decisions {
                 self.world.resource_mut::<AiData>().log.push(Decision { tick: t, side, level, text });
             }

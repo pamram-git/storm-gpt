@@ -2087,3 +2087,86 @@ fn ai_commander_orders_are_deterministic_saved_and_replayed() {
     d.run_until(Tick(end));
     assert_ne!(d.fingerprint(), a.fingerprint());
 }
+
+// ---- Missions and objectives (lot P8.2) ----
+
+use super::missions::{MissionKind, MissionState, Objective, ObjectiveKind, Status, Zone};
+
+fn zone(lat: f64, lon: f64, km: f64) -> Zone { Zone { lat: lat * DEG, lon: lon * DEG, radius: km * 1000.0 } }
+
+#[test]
+fn an_air_patrol_flies_its_racetrack_goes_home_at_bingo_and_comes_back() {
+    let mut e = world(4, 9);
+    let id = UnitId(1003);
+    let z = zone(54.6, 14.9, 40.0);
+    e.define_mission(1 << 24 | 1, 1, "CAP nord", MissionKind::AirPatrol { zone: z, alt: 6000.0 }).unwrap();
+    e.submit(Command::AssignMission { unit: id, mission: 1 << 24 | 1 });
+    let (mut inside, mut wps, mut grounded, mut back) = (false, std::collections::BTreeSet::new(), false, false);
+    for _ in 0..(3 * 3600) {
+        e.run_until(Tick(e.tick().0 + 100));
+        let u = e.unit(id).unwrap();
+        assert!(u.alive, "{u:?}");
+        if let Some(l) = e.missions()[&(1 << 24 | 1)].legs.get(&id) && l.stage == 1 { inside = true; wps.insert(l.wp); }
+        if matches!(u.task, Task::Grounded { .. }) { grounded = true; }
+        if grounded && !matches!(u.task, Task::Grounded { .. }) && z.contains(u.lat, u.lon) { back = true; break; }
+    }
+    assert!(inside && wps.len() == 2 && grounded && back, "{inside} {wps:?} {grounded} {back}");
+    assert_eq!(e.missions()[&(1 << 24 | 1)].state, MissionState::Active);
+    assert_eq!(e.mission_of(id), Some(1 << 24 | 1));
+    // Orders to join a mission of the other side are refused.
+    e.define_mission(1, 0, "bleue", MissionKind::Recon { zone: z }).unwrap();
+    let before = e.stats().orders_rejected;
+    e.submit(Command::AssignMission { unit: id, mission: 1 });
+    e.step(); e.step();
+    assert_eq!(e.stats().orders_rejected, before + 1);
+}
+
+#[test]
+fn a_strike_closes_fires_what_it_carries_and_ends() {
+    let mut e = Engine::new(4);
+    let radar = e.add_sensor_model(test_sensor(SensorKind::Radar, AIR | SURFACE, 100_000.0, 1.0));
+    let w = e.add_weapon_model(WeaponModel { name: "ssm".into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max: [0.0, 30_000.0, 0.0, 0.0], speed: 300.0,
+        explosive: 100.0, pok: [0.0, 1.0, 0.0, 0.0], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 10.0, decoy: None,
+        cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 500.0, rcs: 0.1 });
+    e.spawn(mover(1, 0, 55.0, 18.0, 0.0, 0.0, 12.0)).unwrap();
+    e.spawn(mover(2, 1, 55.45, 18.0, 0.0, 90.0, 3.0)).unwrap();
+    e.set_damage_points(UnitId(2), 300.0).unwrap();
+    e.fit_sensors(UnitId(1), vec![Fit { model: radar, on: true }]).unwrap();
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 2, 0, 5, 5)], stores: vec![], channels: 0 }).unwrap();
+    e.add_objective(Objective { id: 1, side: 0, name: "couler le navire".into(), kind: ObjectiveKind::Destroy { zone: zone(55.45, 18.0, 20.0), platforms: vec![] }, value: 10.0, phase: 1 }).unwrap();
+    e.add_objective(Objective { id: 2, side: 0, name: "tenir".into(), kind: ObjectiveKind::Endure { until: Tick(100 * 7200) }, value: 1.0, phase: 2 }).unwrap();
+    e.define_mission(5, 0, "Frappe", MissionKind::Strike { zone: zone(55.45, 18.0, 15.0), domains: SURFACE, alt: 0.0 }).unwrap();
+    e.submit(Command::AssignMission { unit: UnitId(1), mission: 5 });
+    assert_eq!(e.objective_status(&e.objectives()[0].clone()), Status::Pending);
+    e.run_until(Tick(100 * 3600));
+    assert!(!e.unit(UnitId(2)).unwrap().alive, "target sunk");
+    assert_eq!(e.rounds_for(UnitId(1), SURFACE), 0);
+    assert_eq!(e.missions()[&5].state, MissionState::Done);
+    assert_eq!(e.mission_of(UnitId(1)), None);
+    assert_eq!(e.objective_status(&e.objectives()[0].clone()), Status::Achieved);
+    assert_eq!(e.phase(0), 2);
+    // Missions and objectives are saved.
+    let snap = Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap();
+    let r = Engine::from_snapshot(&snap).unwrap();
+    assert_eq!(r.fingerprint(), e.fingerprint());
+}
+
+#[test]
+fn a_ground_attack_drives_to_its_zone_and_a_lost_mission_fails() {
+    let mut e = world(8, 2);
+    let tanks = [UnitId(1001), UnitId(1005)];
+    let start = e.unit(tanks[0]).unwrap();
+    let z = Zone { lat: start.lat + 3000.0 / crate::math::R_EARTH, lon: start.lon, radius: 1500.0 };
+    e.define_mission(1 << 24 | 7, 1, "Attaque", MissionKind::GroundAttack { zone: z }).unwrap();
+    for t in tanks { e.submit(Command::AssignMission { unit: t, mission: 1 << 24 | 7 }); }
+    e.run_until(Tick(100 * 3600));
+    assert_eq!(e.missions()[&(1 << 24 | 7)].state, MissionState::Done, "{:?}", e.missions()[&(1 << 24 | 7)]);
+    // A recon whose only unit is lost fails.
+    e.define_mission(1 << 24 | 8, 1, "Reco", MissionKind::Recon { zone: z }).unwrap();
+    e.submit(Command::AssignMission { unit: UnitId(1001), mission: 1 << 24 | 8 });
+    e.step(); e.step();
+    let ent = e.index[&UnitId(1001)];
+    e.world.get_mut::<Unit>(ent).unwrap().alive = false;
+    e.run_until(Tick(e.tick().0 + 200));
+    assert_eq!(e.missions()[&(1 << 24 | 8)].state, MissionState::Failed, "{:?} {:?}", e.missions()[&(1 << 24 | 8)], e.unit(UnitId(1001)));
+}

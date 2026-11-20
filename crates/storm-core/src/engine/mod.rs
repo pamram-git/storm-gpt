@@ -18,6 +18,7 @@ pub mod damage;
 mod fusion;
 pub mod combat;
 pub mod comms;
+pub mod missions;
 pub mod motion;
 pub mod save;
 pub mod sense;
@@ -164,6 +165,10 @@ pub enum Command {
     PopSmoke { unit: UnitId },
     /// Radio silence (lot P7.7): the unit still receives but neither transmits nor relays.
     SetRadioSilence { unit: UnitId, on: bool },
+    /// Join a mission defined by the unit's side (lot P8.2).
+    AssignMission { unit: UnitId, mission: u32 },
+    /// Leave its mission: aircraft go home, the others stop.
+    LeaveMission { unit: UnitId },
 }
 
 impl Command {
@@ -173,7 +178,7 @@ impl Command {
             | Command::SetAltitude { unit, .. } | Command::Stop { unit } | Command::Patrol { unit, .. }
             | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. }
             | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } | Command::FireAt { unit, .. }
-            | Command::SetRadioSilence { unit, .. } => unit,
+            | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } => unit,
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } => UnitId(u32::MAX),
         }
     }
@@ -304,6 +309,7 @@ impl Engine {
         world.insert_resource(Clock { seed, tick: Tick(0) });
         world.insert_resource(Orders::default());
         world.insert_resource(ai::AiData::default());
+        world.insert_resource(missions::Plans::default());
         world.insert_resource(Stats::default());
         world.insert_resource(AirModels::default());
         world.insert_resource(SeaModels::default());
@@ -720,6 +726,7 @@ impl Engine {
             if rate.due(t) { s.run(&mut self.world); }
         }
         self.think(t);
+        self.run_missions(t);
         self.world.resource_mut::<Clock>().tick = Tick(t.0 + 1);
     }
 
@@ -848,6 +855,11 @@ impl Engine {
 
     /// Carry out one order at tick `t`; false when it is refused.
     fn exec(&mut self, t: Tick, c: Command) -> bool {
+        match c {
+            Command::AssignMission { unit, mission } => return self.assign(unit, Some(mission)),
+            Command::LeaveMission { unit } => { let had = self.mission_of(unit).is_some(); return self.assign(unit, None) && had && { self.release_unit(unit); true }; }
+            _ => {}
+        }
         if let Command::Fire { unit, launcher, aim, salvo } = c {
             let ok = weapons::accept_fire(&mut self.world, unit, launcher, aim, salvo);
             return ok;
@@ -1022,6 +1034,15 @@ impl Engine {
             }
             f.add(ad.lost);
         }
+        // Objectives and missions (lot P8.2), only when there are some.
+        let pl = self.world.resource::<missions::Plans>();
+        if !pl.is_empty() {
+            for b in bincode::serialize(pl).expect("plans serialise").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
         // The weather is a fixed input of the run (scenario): its serialised form enters the fingerprint.
         for b in bincode::serialize(self.weather()).expect("weather serialisation cannot fail") { f.add(b as u64); }
         f.value()
@@ -1052,7 +1073,7 @@ fn apply(u: &mut Unit, c: Command) {
         Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
         Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } | Command::SetRoe { .. } | Command::SetSideRoe { .. }
         | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } | Command::PopSmoke { .. } | Command::FireAt { .. }
-        | Command::SetRadioSilence { .. } => {} // applied by `apply_orders`
+        | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);
