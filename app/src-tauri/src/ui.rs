@@ -92,7 +92,12 @@ fn find(m: &Menu<Wry>, id: &str) -> Option<tauri::menu::MenuItemKind<Wry>> {
 
 /// The menu bar (§8 bis of the lot P9 fiche).
 pub fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
-    let item = |id: &str, text: &str, on: bool, acc: Option<&str>| MenuItem::with_id(app, id, text, on, acc);
+    // The shortcut is shown in the label but handled by the pages themselves (menuKey in main.js and panels.js):
+    // on Windows the webview keeps the keyboard, so native accelerators never fire.
+    let item = |id: &str, text: &str, on: bool, acc: Option<&str>| {
+        let label = match acc { Some(k) => format!("{text}\t{}", k.replace("CmdOrCtrl", "Ctrl").replace("Space", "Espace")), None => text.to_string() };
+        MenuItem::with_id(app, id, label, on, None::<&str>)
+    };
     let check = |id: &str, text: &str| CheckMenuItem::with_id(app, id, text, true, false, None::<&str>);
     let later = |id: &str, text: &str| MenuItem::with_id(app, id, format!("{text} (à venir)"), false, None::<&str>);
     let sep = || PredefinedMenuItem::separator(app);

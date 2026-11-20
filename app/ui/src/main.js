@@ -606,10 +606,11 @@ async function startSim(map) {
   };
 
   // Captured before MapLibre, which otherwise zooms on + and -.
+  // Menu shortcuts are handled here, not by the native menu (see ui.rs).
   window.addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'SELECT') return;
-    const act = { ' ': 'play', '+': 'faster', '=': 'faster', '-': 'slower', '_': 'slower' }[e.key];
-    if (act) { e.preventDefault(); e.stopPropagation(); document.getElementById(act).click(); }
+    if (['SELECT', 'INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    const id = menuKey(e);
+    if (id) { e.preventDefault(); e.stopPropagation(); doMenu(id); return; }
     if (e.key === 'Escape') select(map, null);
   }, true);
 
@@ -1222,22 +1223,33 @@ function about() {
   el.querySelector('.close').onclick = () => { el.style.display = 'none'; };
 }
 
+/** The menu id a key press stands for (the same table in panels.js), or null. */
+function menuKey(e) {
+  const ctrl = e.ctrlKey || e.metaKey;
+  if (ctrl) return { s: 'game:save', o: 'game:load' }[e.key.toLowerCase()] || null;
+  if (e.altKey) return null;
+  return { ' ': 'time:play', '+': 'time:faster', '=': 'time:faster', '-': 'time:slower', '_': 'time:slower',
+    F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai' }[e.key] || null;
+}
+
 function startMenu() {
   if (!tauri) return;
-  tauri.event.listen('menu', (e) => {
-    const id = e.payload;
-    if (id.startsWith('panel:')) { openPanel(id.slice(6)); return; }
-    if (id.startsWith('view:theme:') || id.startsWith('view:symb:')) {
-      const sel = document.getElementById(id.startsWith('view:theme:') ? 'theme' : 'symbology');
-      sel.value = id.split(':')[2];
-      sel.dispatchEvent(new Event('change'));
-      return;
-    }
-    if (id === 'help:about') { about(); return; }
-    const b = MENU_BTN[id] && document.getElementById(MENU_BTN[id]);
-    if (b && !b.disabled) { b.click(); setTimeout(syncChecks, 300); }
-  });
+  tauri.event.listen('menu', (e) => doMenu(e.payload));
   setTimeout(syncChecks, 2000);
+}
+
+/** Carry out a menu choice, from the menu bar or a shortcut in any window. */
+function doMenu(id) {
+  if (id.startsWith('panel:')) { openPanel(id.slice(6)); return; }
+  if (id.startsWith('view:theme:') || id.startsWith('view:symb:')) {
+    const sel = document.getElementById(id.startsWith('view:theme:') ? 'theme' : 'symbology');
+    sel.value = id.split(':')[2];
+    sel.dispatchEvent(new Event('change'));
+    return;
+  }
+  if (id === 'help:about') { about(); return; }
+  const b = MENU_BTN[id] && document.getElementById(MENU_BTN[id]);
+  if (b && !b.disabled) { b.click(); setTimeout(syncChecks, 300); }
 }
 
 // ---- Ocean (lot P3.10): sound-speed profile on a right click at sea -------------------------

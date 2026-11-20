@@ -39,6 +39,8 @@ fn main() {
         .on_menu_event(|app, ev| {
             let id = ev.id().0.clone();
             if id == "game:quit" { app.exit(0); return; }
+            // Give the keyboard back to the map after a menu choice.
+            if let Some(w) = app.get_webview_window("main") { let _ = w.set_focus(); }
             let _ = app.emit_to("main", "menu", id);
         })
         // Closing the map ends the game: the panel windows close with it.

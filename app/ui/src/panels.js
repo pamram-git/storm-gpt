@@ -305,3 +305,16 @@ async function start() {
   }
 }
 start();
+
+// Menu shortcuts typed in a panel window go to the map window, which carries them out.
+window.addEventListener('keydown', (e) => {
+  if (!tauri || ['SELECT', 'INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  const ctrl = e.ctrlKey || e.metaKey;
+  const id = ctrl ? { s: 'game:save', o: 'game:load' }[e.key.toLowerCase()]
+    : e.altKey ? null
+    : { ' ': 'time:play', '+': 'time:faster', '=': 'time:faster', '-': 'time:slower', '_': 'time:slower',
+      F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai' }[e.key];
+  if (!id) return;
+  e.preventDefault();
+  tauri.event.emitTo('main', 'menu', id).catch(() => {});
+}, true);
