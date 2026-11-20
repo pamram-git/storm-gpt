@@ -1,0 +1,88 @@
+# STORM — communication means added where DB3K has none (lot P7.1, decision 4 of P7,
+# list G1 to G8 validated by P on 20/11/2026). G5 (links inside a SAM battery) is an engine
+# rule (P7.4), not a template.
+#
+# [[template]]: a communication means absent from DB3K, with its reference.
+# [[fit]]: adds a means (DB3K key `db3k:comm:<id>` or template key) to the platforms that match:
+#   nations / domain / key_prefix / groups (DB3K groups and facilities only) / no_groups (vehicles only) narrow the set;
+#   names: any of these strings at the start of a word of the name (case ignored); exclude: none of these;
+#   without_comms: only platforms with no radio, data link or satellite means in DB3K (a weapon link alone does not count);
+#   unless_link: skip platforms that already have a tactical link passing a tactical picture.
+
+[[template]]
+key = "storm:comm:ru-naval-link"
+name = "Liaison de données navale russe (estimée)"
+role = "TacticalLink"
+range_nm = 300
+quality = "TacticalPicture"
+latency = "Fast"
+secure = true
+broadcast = true
+bands = ["Hf", "Uhf"]
+reference = "Gabarit G3 (P7) : DB3K ne décrit aucune liaison navale russe ; valeurs de Link 11 (DB3K DataComm 217), portée HF au-delà de l'horizon"
+
+[[fit]]
+rule = "G1"
+nations = ["RU"]
+domain = "Air"
+names = ["Su-27SM", "Su-30", "Su-33", "Su-34", "Su-35S", "Su-75", "MiG-29SMT", "MiG-35", "Tu-22M-3", "Tu-160", "Tu-142", "Il-38N", "Il-20M", "Il-22PP"]
+unless_link = true
+comm = "db3k:comm:517"
+reference = "Gabarit G1 (P7) : liaison TKS-2M (DB3K « TCS-2M Datalink », attribuée à aucune plateforme dans DB3K)"
+
+[[fit]]
+rule = "G2"
+nations = ["RU"]
+domain = "Air"
+names = ["A-50", "A-100"]
+comm = "db3k:comm:517"
+relay = true
+reference = "Gabarit G2 (P7) : TKS-2M avec relais sur les avions de guet aérien"
+
+[[fit]]
+rule = "G3"
+nations = ["RU"]
+domain = "Surface"
+names = ["Gorshkov", "Kasatonov", "Grigorovich", "Steregush", "Soobrazitelny", "Gremyashchy", "Karakurt", "Buyan", "Bykov", "Gepard", "Neustrashimy", "Udaloy", "Sovremenny", "Orlan", "Atlant", "Kuznetsov", "Ivan Gren"]
+exclude = ["Moskva"]
+comm = "storm:comm:ru-naval-link"
+reference = "Gabarit G3 (P7) : navires de combat russes modernes"
+
+[[fit]]
+rule = "G4"
+groups = true
+without_comms = true
+comm = "db3k:comm:187"
+reference = "Gabarit G4 (P7) : groupements et installations sans moyen dans DB3K, radio VHF/UHF sécurisée"
+
+[[fit]]
+rule = "G4"
+groups = true
+without_comms = true
+names = ["HQ", "Command Post", "CP", "Headquarters"]
+comm = "db3k:comm:72"
+reference = "Gabarit G4 (P7) : postes de commandement, radio HF sécurisée en plus"
+
+[[fit]]
+rule = "G6"
+domain = "Ground"
+no_groups = true
+without_comms = true
+comm = "db3k:comm:209"
+reference = "Gabarit G6 (P7) : véhicules terrestres sans moyen (WinSPMBT sans fiche DB3K, quelques véhicules DB3K), radio de combat VHF sécurisée"
+
+[[fit]]
+rule = "G7"
+nations = ["US"]
+domain = "Ground"
+names = ["M1A2", "M2A3", "M3A3", "Stryker", "M1126", "M1134", "AMPV", "M109A7"]
+comm = "db3k:comm:468"
+reference = "Gabarit G7 (P7) : terminal BFT/JCR (EPLRS) des véhicules américains récents"
+
+[[fit]]
+rule = "G8"
+nations = ["RU"]
+domain = "Ground"
+names = ["Armata", "Kurganets", "Bumerang", "T-14", "T-15"]
+comm = "db3k:comm:471"
+reference = "Gabarit G8 (P7) : terminal Andromeda des véhicules russes de nouvelle génération"

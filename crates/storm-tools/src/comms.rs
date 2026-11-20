@@ -152,6 +152,89 @@ pub fn coverage(comms: &[Comm], platforms: &[Platform], weapons: &[Weapon]) -> S
     o
 }
 
+/// `n` appears in `name` (lower case) at the start of a word: "A-50" matches "A-50U Mainstay"
+/// but not "Ka-50 Hokum", "T-14" not "AT-14 Spriggan".
+fn has_word(name: &str, n: &str) -> bool {
+    let n = n.to_lowercase();
+    name.match_indices(&n).any(|(i, _)| name[..i].chars().next_back().is_none_or(|c| !c.is_alphanumeric()))
+}
+
+// ---- Class templates for the gaps (decision 4 of P7, data/liaisons.toml) -----------------------
+
+#[derive(Debug, serde::Deserialize)]
+struct Template {
+    key: String, name: String, role: CommRole, range_nm: Option<f64>, #[serde(default)] channels: u32,
+    quality: CommQuality, latency: CommLatency, #[serde(default)] secure: bool, #[serde(default)] broadcast: bool,
+    #[serde(default)] line_of_sight: bool, #[serde(default)] jam_resistant: bool, #[serde(default)] lpi: bool,
+    #[serde(default)] bands: Vec<CommBand>, reference: String,
+}
+
+#[derive(Debug, serde::Deserialize)]
+struct Fit {
+    rule: String, comm: String, reference: String,
+    #[serde(default)] nations: Vec<String>, domain: Option<storm_data::Domain>, key_prefix: Option<String>,
+    #[serde(default)] groups: bool, #[serde(default)] no_groups: bool, #[serde(default)] names: Vec<String>, #[serde(default)] exclude: Vec<String>,
+    #[serde(default)] without_comms: bool, #[serde(default)] unless_link: bool, #[serde(default)] relay: bool,
+}
+
+/// The template file: means absent from DB3K and the fits to add.
+#[derive(Debug, Default, serde::Deserialize)]
+pub struct Templates { #[serde(default)] template: Vec<Template>, #[serde(default)] fit: Vec<Fit> }
+
+impl Templates {
+    pub fn load(p: &std::path::Path) -> Result<Templates, String> {
+        if !p.is_file() { return Ok(Templates::default()); }
+        let s = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
+        toml::from_str(&s).map_err(|e| format!("{}: {e}", p.display()))
+    }
+    /// DB3K records the fits need, to load with the others.
+    pub fn db3k_ids(&self, ids: &mut BTreeMap<i64, ()>) {
+        for f in &self.fit { if let Some(Ok(id)) = f.comm.strip_prefix("db3k:comm:").map(|v| v.parse::<i64>()) { ids.insert(id, ()); } }
+    }
+    /// Adds the template means to `comms` and the fits to the platforms; returns the report section.
+    /// `group_class`: class prefix of the DB3K groups. Conditions are evaluated on the DB3K fits,
+    /// before any template, so the order of the rules does not matter.
+    pub fn apply(&self, platforms: &mut [Platform], comms: &mut Vec<Comm>, group_class: &str) -> Result<String, String> {
+        for t in &self.template {
+            let src = Source::Manual { reference: t.reference.clone() };
+            let caps = CommCaps { secure: t.secure, broadcast: t.broadcast, line_of_sight: t.line_of_sight, jam_resistant: t.jam_resistant,
+                                  lpi: t.lpi, bands: t.bands.clone(), ..CommCaps::default() };
+            comms.push(Comm { key: t.key.clone(), name: t.name.clone(), db3k_type: 0, role: t.role,
+                range: t.range_nm.map(|r| Traced::new(r * NM, src.clone(), Confidence::Estimated)), channels: t.channels,
+                quality: Traced::new(t.quality, src.clone(), Confidence::Estimated), latency: Traced::new(t.latency, src.clone(), Confidence::Estimated), caps });
+        }
+        let by_key: BTreeMap<String, Comm> = comms.iter().map(|c| (c.key.clone(), c.clone())).collect();
+        let linked = |p: &Platform| p.comms.iter().any(|f| by_key.get(&f.comm).is_some_and(|c| c.role == CommRole::TacticalLink && c.quality.value >= CommQuality::TacticalPicture));
+        // "Without comms": no radio, data link or satellite means (a weapon link alone does not count).
+        let talks = |p: &Platform| p.comms.iter().any(|f| by_key.get(&f.comm).is_some_and(|c| matches!(c.role, CommRole::Voice | CommRole::TacticalLink | CommRole::Satcom)));
+        let before: Vec<(bool, bool)> = platforms.iter().map(|p| (!talks(p), linked(p))).collect();
+        let mut o = String::from("\n## Gabarits de communication (décision 4 de P7, data/liaisons.toml)\n\n| Règle | Moyen ajouté | Plateformes | Exemples | Référence |\n|---|---|---|---|---|\n");
+        for f in &self.fit {
+            let Some(c) = by_key.get(&f.comm) else { return Err(format!("liaisons.toml: unknown comm {}", f.comm)) };
+            let mut hit = Vec::new();
+            for (p, &(empty, has_link)) in platforms.iter_mut().zip(&before) {
+                let name = p.name.to_lowercase();
+                let ok = (f.nations.is_empty() || p.nations.iter().any(|n| f.nations.contains(n)))
+                    && f.domain.is_none_or(|d| p.domain == d)
+                    && f.key_prefix.as_deref().is_none_or(|k| p.key.starts_with(k))
+                    && (!f.groups || p.domain == storm_data::Domain::Facility || p.class.starts_with(group_class))
+                    && (!f.no_groups || !(p.domain == storm_data::Domain::Facility || p.class.starts_with(group_class)))
+                    && (f.names.is_empty() || f.names.iter().any(|n| has_word(&name, n)))
+                    && !f.exclude.iter().any(|n| has_word(&name, n))
+                    && (!f.without_comms || empty) && (!f.unless_link || !has_link)
+                    && !p.comms.iter().any(|x| x.comm == f.comm);
+                if !ok { continue; }
+                p.comms.push(CommFit { comm: f.comm.clone(), relay: f.relay, source: Source::ClassTemplate { class: f.rule.clone() }, confidence: Confidence::Estimated });
+                hit.push(p.name.clone());
+            }
+            hit.sort(); hit.dedup();
+            let ex: Vec<&str> = hit.iter().take(6).map(String::as_str).collect();
+            o += &format!("| {} | {} | {} | {} | {} |\n", f.rule, c.name, hit.len(), ex.join(", "), f.reference);
+        }
+        Ok(o)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -168,5 +251,51 @@ mod tests {
         assert_eq!(role(10091, "AK-RLDN Airborne Datalink", 1000, &[CommBand::Hf]), CommRole::TacticalLink);
         assert_eq!(role(9002, "Generic Sonobuoy Receiver [38 Channels]", 2000, &[]), CommRole::Sonobuoy);
         assert_eq!(default_grades(CommRole::WeaponLink), (CommQuality::OffboardAaw, CommLatency::Instant));
+        assert!(has_word("a-50u mainstay a", "A-50") && !has_word("ka-50 hokum a", "A-50"));
+        assert!(has_word("armored plt (t-14 armata mbt x 3)", "T-14") && !has_word("ssm plt (at-14 spriggan)", "T-14"));
+    }
+
+    #[test]
+    fn templates_fill_only_the_gaps() {
+        use storm_data::{Armour, Domain};
+        let plat = |key: &str, name: &str, dom: Domain, nat: &str, comms: Vec<&str>| Platform {
+            key: key.into(), name: name.into(), domain: dom, class: "c".into(), nations: vec![nat.into()], in_service: None, length: None,
+            width: None, height: None, mass: None, crew: None, max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![],
+            weapons: vec![], merged_from: vec![], db3k_type: None, propulsion: None, fuel: None, signatures: None, running_gear: None,
+            arms: None, protection: None, ground: None,
+            comms: comms.into_iter().map(|c| CommFit { comm: c.into(), relay: false, source: Source::Default, confidence: Confidence::Manufacturer }).collect() };
+        let comm = |key: &str, role: CommRole, q: CommQuality| Comm { key: key.into(), name: key.into(), db3k_type: 0, role, range: None, channels: 0,
+            quality: Traced::new(q, Source::Default, Confidence::Manufacturer), latency: Traced::new(CommLatency::Fast, Source::Default, Confidence::Manufacturer),
+            caps: CommCaps::default() };
+        let mut comms = vec![comm("db3k:comm:517", CommRole::TacticalLink, CommQuality::TacticalPicture), comm("db3k:comm:473", CommRole::TacticalLink, CommQuality::TacticalPicture),
+                             comm("db3k:comm:209", CommRole::Voice, CommQuality::GeneralLocation), comm("db3k:comm:9", CommRole::WeaponLink, CommQuality::OffboardAaw)];
+        let mut ps = vec![
+            plat("a", "Su-35S Flanker M", Domain::Air, "RU", vec![]),
+            plat("b", "Su-30SM2 Flanker G", Domain::Air, "RU", vec!["db3k:comm:473"]),   // OSNOD already: skipped
+            plat("c", "Ka-50 Hokum A", Domain::Air, "RU", vec![]),                         // not "A-50"
+            plat("d", "T-72B3", Domain::Ground, "RU", vec!["db3k:comm:9"]),                // weapon link alone: gets a radio
+            plat("e", "BMP-3", Domain::Ground, "RU", vec!["db3k:comm:209"]),               // has a radio already
+        ];
+        let t: Templates = toml::from_str(r#"
+            [[fit]]
+            rule = "G1"
+            nations = ["RU"]
+            domain = "Air"
+            names = ["Su-30", "Su-35S", "A-50"]
+            unless_link = true
+            comm = "db3k:comm:517"
+            reference = "test"
+            [[fit]]
+            rule = "G6"
+            domain = "Ground"
+            no_groups = true
+            without_comms = true
+            comm = "db3k:comm:209"
+            reference = "test"
+        "#).unwrap();
+        t.apply(&mut ps, &mut comms, "db3k-group-").unwrap();
+        let n = |i: usize| ps[i].comms.len();
+        assert_eq!((n(0), n(1), n(2), n(3), n(4)), (1, 1, 0, 2, 1));
+        assert_eq!(ps[0].comms[0].source, Source::ClassTemplate { class: "G1".into() });
     }
 }

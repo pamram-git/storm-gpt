@@ -974,7 +974,10 @@ pub fn build(db3k_path: &Path, spmbt_path: &Path, xref_path: &Path, corrections_
     merge_log += &weapon_coverage(&weapons, &platforms);
     merge_log += &crate::kinematics::calibrate_all(&mut weapons, &platforms);
 
-    let comms = crate::comms::load(&d, &comm_ids)?;
+    let templates = crate::comms::Templates::load(&corrections_path.with_file_name("liaisons.toml"))?;
+    templates.db3k_ids(&mut comm_ids);
+    let mut comms = crate::comms::load(&d, &comm_ids)?;
+    merge_log += &templates.apply(&mut platforms, &mut comms, GROUP_CLASS)?;
     merge_log += &crate::comms::coverage(&comms, &platforms, &weapons);
     let base = Base { format: BASE_FORMAT, theatre: "Baltic / Kaliningrad".into(), year: YEAR, platforms, sensors, weapons, formations, comms };
     std::fs::create_dir_all(out).map_err(|x| x.to_string())?;
