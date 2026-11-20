@@ -889,6 +889,12 @@ impl std::error::Error for BaseError {}
 impl Base {
     pub fn to_bytes(&self) -> Vec<u8> { bincode::serialize(self).expect("base serialisation cannot fail") }
     pub fn from_bytes(bytes: &[u8]) -> Result<Base, BaseError> {
+        // The format is the first field (u32, little-endian): an older base is named as such
+        // rather than reported as corrupt.
+        if bytes.len() >= 4 {
+            let v = u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
+            if v != BASE_FORMAT { return Err(BaseError::Format(v)); }
+        }
         let b: Base = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
         if b.format != BASE_FORMAT { return Err(BaseError::Format(b.format)); }
         Ok(b)
