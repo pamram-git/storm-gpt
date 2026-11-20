@@ -19,6 +19,7 @@ mod fusion;
 pub mod combat;
 pub mod comms;
 pub mod missions;
+pub mod reflexes;
 pub mod motion;
 pub mod save;
 pub mod sense;
@@ -51,6 +52,9 @@ pub enum Task {
     /// Ground vehicle driving a road route to (lat, lon) (lot P6.2): the waypoints are in the
     /// `Drives` resource, `leg` is the waypoint driven to.
     Drive { lat: f64, lon: f64, speed: f64, leg: u32, start: u64 },
+    /// Aircraft evading a missile (lot P8.4): full speed and the hardest turn to heading `hdg`
+    /// (rad) until `until`, then idle (the mission takes it back).
+    Evade { hdg: f64, until: Tick },
 }
 
 /// Standing mission an aircraft resumes after refuelling (lot P3.9).
@@ -727,6 +731,7 @@ impl Engine {
         }
         self.think(t);
         self.run_missions(t);
+        self.run_reflexes(t);
         self.world.resource_mut::<Clock>().tick = Tick(t.0 + 1);
     }
 

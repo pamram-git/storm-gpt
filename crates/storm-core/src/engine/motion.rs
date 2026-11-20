@@ -100,6 +100,9 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
             speed = m.v_cruise(u.alt);
             target = Some((lat, lon, REACHED));
         },
+        Task::Evade { hdg, until } => {
+            if env.tick >= until { n.task = Task::Idle; } else { speed = f64::INFINITY; hdg_c = hdg; }
+        }
         _ => {}
     }
     let mut dist = f64::INFINITY;
@@ -112,7 +115,8 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
     let at = m.at(u.alt);
     if speed <= 0.0 && m.wing == flight::Wing::Fixed { speed = at.v_loiter(); }
     let s = AirState { v: u.spd, h: u.alt, hdg: u.hdg, fuel: u.fuel, vs: u.vs, turn: 0.0 };
-    let (ns, _) = flight::step(m, &s, &AirControl { speed: speed.min(u.max_speed.max(at.v_max())), alt: u.cmd_alt, hdg: hdg_c, n: flight::N_NAV }, DT);
+    let load = if matches!(n.task, Task::Evade { .. }) { m.n_max } else { flight::N_NAV };
+    let (ns, _) = flight::step(m, &s, &AirControl { speed: speed.min(u.max_speed.max(at.v_max())), alt: u.cmd_alt, hdg: hdg_c, n: load }, DT);
     let (course, gs) = flight::track(flight::ground_velocity(ns.v, ns.hdg, ns.vs, w));
     let step = gs * DT;
     match (n.task, target) {

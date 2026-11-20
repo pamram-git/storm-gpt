@@ -204,6 +204,9 @@ pub struct CommandFileSpec {
     pub post: Option<String>,
     #[serde(default)]
     pub delays: Option<String>,
+    /// Tactical reflexes of the side's units (lot P8.4): on by default.
+    #[serde(default)]
+    pub reflexes: Option<bool>,
 }
 
 /// An air-defence battery (lot P6.8): its members and its command post, by unit name.
@@ -533,6 +536,7 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             let id = by_name.get(p.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("command: no unit named {p:?}"))?;
             e.set_command_post(side, id);
         }
+        if let Some(r) = c.reflexes { e.set_reflexes(side, r); }
         if let Some(d) = &c.delays {
             use storm_core::engine::comms::OrderDelays;
             e.set_order_delays(match d.as_str() { "none" => OrderDelays::None, "simplified" => OrderDelays::Simplified, "realistic" => OrderDelays::Realistic,

@@ -2170,3 +2170,38 @@ fn a_ground_attack_drives_to_its_zone_and_a_lost_mission_fails() {
     e.run_until(Tick(e.tick().0 + 200));
     assert_eq!(e.missions()[&(1 << 24 | 8)].state, MissionState::Failed, "{:?} {:?}", e.missions()[&(1 << 24 | 8)], e.unit(UnitId(1001)));
 }
+
+// ---- Tactical reflexes (lot P8.4) ----
+
+/// A fighter (flight model) 83 km north, flying south at 9 000 m; an AMRAAM fired at it.
+fn evasion(reflexes: bool) -> (Engine, bool) {
+    let mut e = Engine::new(33);
+    let fighter = e.add_air_model(crate::flight::test_fighter());
+    let wi = e.add_weapon_model(amraam_with(Some(ACTIVE)));
+    e.spawn(mover(1, 0, 55.0, 18.0, 10_000.0, 0.0, 250.0)).unwrap();
+    e.spawn(UnitSpec { id: UnitId(2), side: 1, platform: 0, lat: 55.75 * DEG, lon: 18.0 * DEG, alt: 9000.0, hdg: crate::math::PI, max_speed: 600.0,
+                       motion: Motion::Air(fighter), spd: 250.0, fuel: 3000.0, home: None }).unwrap();
+    e.submit(Command::SetAltitude { unit: UnitId(2), alt: 9000.0 });
+    e.set_reflexes(1, reflexes);
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(wi, 1, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Unit(UnitId(2)), salvo: 1 });
+    let mut evaded = false;
+    for _ in 0..(100 * 120) {
+        e.step();
+        if matches!(e.unit(UnitId(2)).unwrap().task, Task::Evade { .. }) { evaded = true; }
+    }
+    (e, evaded)
+}
+
+#[test]
+fn a_fighter_beams_and_dives_away_from_a_radar_missile() {
+    let miss = |e: &Engine| e.engagements().iter().find_map(|x| match x { Event::Arrival { miss, .. } => Some(*miss), _ => None });
+    let (still, ev0) = evasion(false);
+    let (dodger, ev1) = evasion(true);
+    assert!(!ev0 && ev1);
+    // Fired from 83 km: it reaches a target coming on; beamed, it runs out of energy.
+    assert!(miss(&still).is_some_and(|m| m < 20.0), "{:?}", still.engagements());
+    assert!(miss(&dodger).is_none() && dodger.engagements().iter().any(|x| matches!(x, Event::Lost { why: Loss::Spent, .. })), "{:?}", dodger.engagements());
+    let u = dodger.unit(UnitId(2)).unwrap();
+    assert!(u.alt < 8000.0, "dived: {u:?}");
+}

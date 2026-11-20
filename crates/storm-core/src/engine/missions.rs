@@ -142,10 +142,12 @@ pub struct Plans {
     pub missions: BTreeMap<u32, MissionRec>,
     /// Mission of each assigned unit.
     pub assigned: BTreeMap<UnitId, u32>,
+    /// Tactical reflexes (lot P8.4).
+    pub reflexes: super::reflexes::Reflexes,
 }
 
 impl Plans {
-    pub fn is_empty(&self) -> bool { self.objectives.is_empty() && self.missions.is_empty() }
+    pub fn is_empty(&self) -> bool { self.objectives.is_empty() && self.missions.is_empty() && self.reflexes.is_empty() }
     pub fn phase(&self, side: u8) -> u32 { self.phases.get(&side).copied().unwrap_or(1) }
 }
 
