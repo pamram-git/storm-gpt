@@ -80,6 +80,21 @@ function theatreStyle(geo, theme) {
     layers[water] = { ...layers[water], paint: { ...layers[water].paint, 'fill-color': theme.shallow } };
     layers.splice(water + 1, 0, relief, shade);
   }
+  if (geo.vector) {
+    // Beyond the theatre extract, no hole in the map: sea in the background and a coarse land
+    // outline of Europe (Natural Earth) underneath; the detailed tiles cover both where they exist.
+    const bg = layers.find((l) => l.type === 'background'), earth = layers.find((l) => l.id === 'earth');
+    const water = layers.find((l) => l.id === 'water');
+    if (bg && earth && water) {
+      style.sources.land = { type: 'geojson', data: 'land.json' };
+      bg.paint = { ...bg.paint, 'background-color': water.paint['fill-color'] };
+      const at = layers.indexOf(bg) + 1;
+      layers.splice(at, 0,
+        { id: 'ne_land', type: 'fill', source: 'land', paint: { 'fill-color': earth.paint['fill-color'] } },
+        { id: 'ne_coast', type: 'line', source: 'land',
+          paint: { 'line-color': (theme.coast.at(-1) || { color: '#7fa3c0' }).color, 'line-width': 0.8, 'line-opacity': 0.6 } });
+    }
+  }
   if (geo.landcover) {
     // Land cover (ESA WorldCover) between the relief colours and the hillshade, hidden by default
     // ("storm_" prefix: the Protomaps basemap already has a "landcover" layer).
