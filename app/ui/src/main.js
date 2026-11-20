@@ -710,6 +710,7 @@ async function startSim(map) {
   // Selection and orders: click a unit to select it, then click the map to send it there.
   map.on('click', (e) => {
     if (BOX.justDone) { BOX.justDone = false; return; }
+    if (RADIAL.swallow) { RADIAL.swallow = false; return; }
     const ctrl = e.originalEvent.ctrlKey || e.originalEvent.metaKey;
     const hit = map.queryRenderedFeatures(e.point, { layers: ['units'] })[0];
     const fh = map.getLayer('formations') && map.queryRenderedFeatures(e.point, { layers: ['formations'] })[0];
@@ -722,6 +723,11 @@ async function startSim(map) {
     }
     if (hit) { select(map, hit.properties.id); return; }
     if (fh) { selectFormation(map, fh.properties.fid); return; }
+    moveSelection(e.lngLat);
+  });
+  /** Send the selection to a point: a group keeps its shape, a formation takes its route. */
+  function moveSelection(lngLat) {
+    const e = { lngLat };
     const seq = ++SIM.seq;
     if (SIM.group.length) {
       // A group keeps its shape: each unit goes to the point plus its offset from the group's centre.
@@ -748,7 +754,8 @@ async function startSim(map) {
     SIM.sent.set(seq, performance.now());
     tauri.core.invoke('sim_order', { seq, unit: SIM.selected, kind: 'goto', lat: e.lngLat.lat, lon: e.lngLat.lng })
       .catch((err) => report('order', err));
-  });
+  }
+  SIM.moveSelection = moveSelection;
   // Shift + drag: box selection of the player's units (MapLibre's own box zoom is turned off).
   map.boxZoom.disable();
   const canvas = map.getCanvasContainer();
@@ -834,6 +841,7 @@ async function startSim(map) {
   startAi();
   startOcean(map);
   startGroups(map);
+  startRadial(map);
   // A selection made in a panel window (order of battle, table view, "To do") may ask to centre.
   if (tauri) tauri.event.listen('centre', (e) => centreOn(map, e.payload.ids || []));
 }
@@ -1436,42 +1444,84 @@ const DOMAIN_INDEX = { 1: 0, 2: 1, 8: 2, 4: 3 };
 const CTX = { el: null };
 function closeContext() { if (CTX.el) { CTX.el.remove(); CTX.el = null; } }
 
-/** Right click on a contact (attack) or on one of the player's units (similar units, its
- *  formation). Returns false when there is neither under the cursor. */
+/** What is under a point of the map: a contact, one of the player's units, or nothing. */
+function hitAt(map, point) {
+  const layers = ['contacts', 'units'].filter((l) => map.getLayer(l));
+  // A small box around the point (a plain {x, y} would be read as the whole view).
+  const box = [[point.x - 4, point.y - 4], [point.x + 4, point.y + 4]];
+  const hits = map.queryRenderedFeatures(box, { layers });
+  const ch = hits.find((f) => f.layer.id === 'contacts');
+  const c = ch && SIM.frame && SIM.frame.contacts.find((x) => x.contact === ch.properties.contact);
+  if (c) return { contact: c };
+  const uh = hits.find((f) => f.layer.id === 'units' && SIM.meta.get(f.properties.id) && SIM.meta.get(f.properties.id).side === 0);
+  return uh ? { unit: uh.properties.id } : {};
+}
+
+/** The player's living units of the selection. */
+const ownSelection = () => selectionIds().filter((id) => { const m = SIM.meta.get(id); return m && m.side === 0; });
+
+/** Orders available at a point (lot P9.3 ter): one model for the right-click list and the
+ *  radial menu. Sectors: { icon, label, run } or { icon, label, sub: [{ label, run }] }. */
+async function orderModel(map, point, lngLat, hit) {
+  const each = (ids, args) => { const seq = ++SIM.seq; for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, ...args }).catch(() => {}); };
+  if (hit.contact) {
+    const c = hit.contact, ids = ownSelection();
+    const sectors = [
+      { icon: '⌖', label: ids.length ? t('rad.attack_n', ids.length) : t('rad.attack'), disabled: !ids.length, run: () => attack(c, ids) },
+      { icon: '◎', label: t('rad.centre'), run: () => map.flyTo({ center: [c.lon, c.lat], duration: 500 }) },
+    ];
+    if (ids.length === 1) sectors.splice(1, 0, { icon: '⊕', label: t('rad.attack_with'), sub: await attackWithItems(c, ids[0]) });
+    return { head: t('ctx.contact', c.contact), sectors };
+  }
+  if (hit.unit != null) {
+    const id = hit.unit, m = SIM.meta.get(id), sel = selectionIds(), ids = sel.includes(id) ? sel : [id];
+    let rows = [];
+    try { rows = await tauri.core.invoke('sim_roster', { ids }); } catch { /* none */ }
+    const busy = rows.filter((r) => r.attack != null).map((r) => r.id);
+    const air = rows.filter((r) => r.alive && r.domain === 'Air').map((r) => r.id), subs = rows.filter((r) => r.alive && r.domain === 'Subsurface').map((r) => r.id);
+    const ground = rows.filter((r) => r.alive && r.domain === 'Ground').map((r) => r.id), alive = rows.filter((r) => r.alive).map((r) => r.id);
+    const conduct = [
+      ...[[0.25, '¼'], [0.5, '½'], [0.75, '¾'], [1, t('btn.max')]].map(([k, l]) => ({ label: `${t('card.ordered_speed')} ${l}`, run: () => each(alive, { kind: 'speed_share', speed: k }) })),
+      ...(air.length ? [150, 1000, 3000, 6000, 9000].map((a) => ({ label: `${t('card.ordered_alt')} ${fmtNum(a, 0)} m`, run: () => each(air, { kind: 'altitude', alt: a }) })) : []),
+      ...(subs.length ? [[0, t('btn.surface')], [20, t('btn.periscope')], [100, '100 m'], [200, '200 m']].map(([d, l]) => ({ label: `${t('card.ordered_depth')} ${l}`, run: () => each(subs, { kind: 'altitude', alt: -d }) })) : []),
+      ...(ground.length ? [{ label: `${t('card.route')} : ${t('btn.roads')}`, run: () => each(ground, { kind: 'roads', level: 'on' }) }, { label: `${t('card.route')} : ${t('btn.off_road')}`, run: () => each(ground, { kind: 'roads', level: 'off' }) }] : []),
+    ];
+    const sectors = [
+      { icon: '▣', label: t('rad.select'), run: () => select(map, id) },
+      { icon: '≡', label: t('rad.similar'), run: () => selectSimilar(map, id) },
+      { icon: '⋯', label: t('rad.formation'), disabled: !SIM.memberOf.has(id), run: () => selectFormation(map, SIM.memberOf.get(id)) },
+      { icon: '⇡', label: t('rad.conduct'), disabled: !alive.length, sub: conduct },
+      { icon: '■', label: t('rad.stop'), disabled: !alive.length, run: () => each(alive, { kind: 'stop' }) },
+      { icon: '✕', label: busy.length ? t('ctx.cancel_attack', busy.length) : t('rad.cancel_attack'), disabled: !busy.length, run: () => cancelAttacks(busy) },
+    ];
+    return { head: ids.length > 1 ? `${m.name} · ${t('card.group', ids.length)}` : m.name, sectors };
+  }
+  const ids = ownSelection();
+  return { head: `${dm(lngLat.lat, 'N', 'S')} · ${dm(lngLat.lng, 'E', t('dir.w_letter'))}`, sectors: [
+    { icon: '➤', label: ids.length ? t('rad.go_n', ids.length) : t('rad.go'), disabled: !ids.length, run: () => SIM.moveSelection(lngLat) },
+    { icon: '≈', label: t('rad.point'), run: () => pointInfo(map, lngLat) },
+    { icon: '◎', label: t('rad.centre'), run: () => map.flyTo({ center: [lngLat.lng, lngLat.lat], duration: 500 }) },
+  ] };
+}
+
+/** Right click on a contact or on one of the player's units: the orders as a list. Returns
+ *  false when there is neither under the cursor (the point information is shown instead). */
 function contextMenu(map, e) {
   closeContext();
-  const layers = ['contacts', 'units'].filter((l) => map.getLayer(l));
-  const hits = map.queryRenderedFeatures(e.point, { layers });
-  const ch = hits.find((f) => f.layer.id === 'contacts');
-  const uh = hits.find((f) => f.layer.id === 'units' && SIM.meta.get(f.properties.id) && SIM.meta.get(f.properties.id).side === 0);
-  const items = [];
-  if (ch) {
-    const c = SIM.frame && SIM.frame.contacts.find((x) => x.contact === ch.properties.contact);
-    if (c) {
-      const ids = selectionIds().filter((id) => { const m = SIM.meta.get(id); return m && m.side === 0; });
-      items.push({ head: t('ctx.contact', c.contact) });
-      items.push({ label: ids.length ? t('ctx.attack_n', ids.length) : t('ctx.attack_none'), disabled: !ids.length, run: () => attack(c, ids) });
-      if (ids.length === 1) items.push({ label: t('ctx.attack_with'), more: true, run: () => attackWith(map, e, c, ids[0]) });
-      items.push({ label: t('ctx.center'), run: () => map.flyTo({ center: [c.lon, c.lat], duration: 500 }) });
-    }
-  } else if (uh) {
-    const id = uh.properties.id, m = SIM.meta.get(id);
-    items.push({ head: m.name });
-    items.push({ label: t('ctx.select'), run: () => select(map, id) });
-    items.push({ label: t('ctx.similar', m.platform), run: () => selectSimilar(map, id) });
-    if (SIM.memberOf.has(id)) items.push({ label: t('ctx.formation'), run: () => selectFormation(map, SIM.memberOf.get(id)) });
-    // Cancel the attacks of the selection (when the unit is in it) or of this unit.
-    const sel = selectionIds(), ids = sel.includes(id) ? sel : [id];
-    tauri.core.invoke('sim_roster', { ids }).then((rows) => {
-      const busy = rows.filter((r) => r.attack != null).map((r) => r.id);
-      if (busy.length) items.push({ label: t('ctx.cancel_attack', busy.length), run: () => cancelAttacks(busy) });
-      showMenu(e.point, items);
-    }).catch(() => showMenu(e.point, items));
-    return true;
-  }
-  if (!items.length) return false;
-  showMenu(e.point, items);
+  const hit = hitAt(map, e.point);
+  if (!hit.contact && hit.unit == null) return false;
+  orderModel(map, e.point, e.lngLat, hit).then((mdl) => showMenu(e.point, listItems(mdl, e.point))).catch((err) => report('menu', err));
   return true;
+}
+
+/** The model as list items: a sector with a sub-list opens it in its place. */
+function listItems(mdl, point) {
+  const items = [{ head: mdl.head }];
+  for (const sct of mdl.sectors) {
+    if (sct.sub) items.push({ label: sct.label, more: true, disabled: sct.disabled || !sct.sub.length, run: () => showMenu(point, [{ head: sct.label }, ...sct.sub]) });
+    else items.push({ label: sct.label, disabled: sct.disabled, run: sct.run });
+  }
+  return items;
 }
 
 /** End the attack orders of these units; they keep their route. */
@@ -1522,12 +1572,12 @@ async function attack(c, ids) {
 }
 
 /** Attack with a chosen weapon and salvo (one unit): its weapons that reach the contact's domain. */
-async function attackWith(map, e, c, id) {
+async function attackWithItems(c, id) {
   let u;
-  try { u = await tauri.core.invoke('sim_unit', { id }); } catch (err) { report('unit', err); return; }
+  try { u = await tauri.core.invoke('sim_unit', { id }); } catch (err) { report('unit', err); return []; }
   const d = DOMAIN_INDEX[c.domain];
   const ws = (u && u.weapons || []).filter((w) => !w.out && w.ready + w.reserve > 0 && (d == null || w.range_km[d] > 0));
-  const items = [{ head: t('ctx.attack_with_title', SIM.meta.get(id).name, c.contact) }];
+  const items = [];
   if (!ws.length) items.push({ label: t('ctx.no_weapon'), disabled: true, run: () => {} });
   for (const w of ws) {
     const reach = d == null ? '' : ` · ${fmtNum(w.range_km[d], 0)} km`;
@@ -1538,7 +1588,115 @@ async function attackWith(map, e, c, id) {
       } });
     }
   }
-  showMenu(e.point, items);
+  return items;
+}
+
+// ---- Radial menu (lot P9.3 ter, asked by P): hold the left button still for a moment ------------
+const RADIAL = { el: null, timer: null, ring: null, swallow: false, delay: (() => { try { return Number(localStorage.getItem('storm.radialms')) || 600; } catch { return 600; } })() };
+
+function closeRadial() {
+  if (RADIAL.el) { RADIAL.el.remove(); RADIAL.el = null; }
+  closeContext();
+}
+
+function startRadial(map) {
+  const canvas = map.getCanvasContainer();
+  const cancel = () => { clearTimeout(RADIAL.timer); RADIAL.timer = null; if (RADIAL.ring) { RADIAL.ring.remove(); RADIAL.ring = null; } };
+  canvas.addEventListener('mousedown', (ev) => {
+    if (ev.button !== 0 || ev.shiftKey || ev.ctrlKey || ev.metaKey) return;
+    closeRadial();
+    const r = canvas.getBoundingClientRect(), p0 = { x: ev.clientX - r.left, y: ev.clientY - r.top };
+    // A ring fills under the cursor while the button is held.
+    const ring = RADIAL.ring = document.createElement('div');
+    ring.className = 'radial-wait';
+    ring.style.left = `${ev.clientX}px`; ring.style.top = `${ev.clientY}px`;
+    ring.style.animationDuration = `${RADIAL.delay}ms`;
+    setTimeout(() => { if (RADIAL.ring === ring) document.body.appendChild(ring); }, 150);
+    const move = (m) => { if (Math.hypot(m.clientX - ev.clientX, m.clientY - ev.clientY) > 6) { cancel(); off(); } };
+    const up = () => { cancel(); off(); };
+    const off = () => { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up); };
+    window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+    RADIAL.timer = setTimeout(async () => {
+      cancel(); off();
+      RADIAL.swallow = true;           // the click that ends this press is not a route order
+      window.addEventListener('mouseup', () => setTimeout(() => { RADIAL.swallow = false; }, 50), { once: true });
+      map.dragPan.disable(); setTimeout(() => map.dragPan.enable(), 0);
+      const ll = map.unproject([p0.x, p0.y]);
+      try { showRadial(await orderModel(map, p0, ll, hitAt(map, p0)), ev.clientX, ev.clientY, p0); } catch (err) { report('radial', err); }
+    }, RADIAL.delay);
+  }, true);
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeRadial(); });
+  window.addEventListener('pointerdown', (e) => { if (RADIAL.el && !RADIAL.el.contains(e.target) && !(CTX.el && CTX.el.contains(e.target))) closeRadial(); }, true);
+}
+
+/** Draw the ring: one sector per action, its icon and short label; hover names it in the centre. */
+function showRadial(mdl, cx, cy, point) {
+  closeRadial();
+  const n = mdl.sectors.length, R = 104, r0 = 44, gap = 0.035, size = 2 * R + 8;
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = RADIAL.el = document.createElement('div');
+  el.className = 'radial';
+  el.style.left = `${Math.min(window.innerWidth - size / 2, Math.max(size / 2, cx))}px`;
+  el.style.top = `${Math.min(window.innerHeight - size / 2, Math.max(size / 2, cy))}px`;
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', size); svg.setAttribute('height', size); svg.setAttribute('viewBox', `${-size / 2} ${-size / 2} ${size} ${size}`);
+  const centre = document.createElement('div');
+  centre.className = 'radial-centre';
+  centre.textContent = mdl.head;
+  const pt = (a, rr) => `${(rr * Math.sin(a)).toFixed(1)},${(-rr * Math.cos(a)).toFixed(1)}`;
+  mdl.sectors.forEach((sct, i) => {
+    const a0 = (2 * Math.PI * i) / n - Math.PI / n + gap, a1 = (2 * Math.PI * (i + 1)) / n - Math.PI / n - gap;
+    const large = a1 - a0 > Math.PI ? 1 : 0;
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', `sector${sct.disabled ? ' off' : ''}`);
+    g.setAttribute('tabindex', sct.disabled ? '-1' : '0');
+    g.setAttribute('role', 'menuitem');
+    g.setAttribute('aria-label', sct.label);
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', `M${pt(a0, r0)} L${pt(a0, R)} A${R},${R} 0 ${large} 1 ${pt(a1, R)} L${pt(a1, r0)} A${r0},${r0} 0 ${large} 0 ${pt(a0, r0)} Z`);
+    g.appendChild(path);
+    const am = (a0 + a1) / 2, rm = (r0 + R) / 2;
+    const ic = document.createElementNS(NS, 'text');
+    ic.setAttribute('x', (rm * Math.sin(am)).toFixed(1)); ic.setAttribute('y', (-rm * Math.cos(am) + 6).toFixed(1));
+    ic.setAttribute('class', 'ic'); ic.textContent = sct.icon;
+    g.appendChild(ic);
+    if (sct.sub) {
+      const mark = document.createElementNS(NS, 'path');
+      const ra = R - 6;
+      mark.setAttribute('d', `M${pt(a1 - 0.08, ra)} L${pt(a1 - 0.02, ra - 6)} L${pt(a1 - 0.14, ra - 6)} Z`);
+      mark.setAttribute('class', 'more');
+      g.appendChild(mark);
+    }
+    const hover = () => { centre.textContent = sct.label; };
+    g.addEventListener('mouseenter', hover); g.addEventListener('focus', hover);
+    g.addEventListener('mouseleave', () => { centre.textContent = mdl.head; });
+    const choose = (ev) => {
+      ev.stopPropagation();
+      if (sct.disabled) return;
+      if (sct.sub) {
+        if (!sct.sub.length) return;
+        // Its list beside the ring, on the side of the sector.
+        const bx = el.getBoundingClientRect();
+        const side = Math.sin(am) >= 0 ? bx.right + 4 : bx.left - 4;
+        showMenu({ x: 0, y: 0 }, [{ head: sct.label }, ...sct.sub.map((it) => ({ ...it, run: () => { closeRadial(); it.run(); } }))]);
+        const m = CTX.el;
+        if (m) {
+          const w = m.getBoundingClientRect().width;
+          m.style.left = `${Math.max(0, Math.min(window.innerWidth - w - 4, Math.sin(am) >= 0 ? side : side - w))}px`;
+          m.style.top = `${Math.max(0, Math.min(window.innerHeight - m.getBoundingClientRect().height - 4, bx.top + bx.height / 2 - 60))}px`;
+        }
+        return;
+      }
+      closeRadial();
+      sct.run();
+    };
+    g.addEventListener('click', choose);
+    g.addEventListener('keydown', (k) => { if (k.key === 'Enter' || k.key === ' ') choose(k); });
+    svg.appendChild(g);
+  });
+  el.appendChild(svg);
+  el.appendChild(centre);
+  document.body.appendChild(el);
 }
 
 /** Every living unit of the player of the same platform as `id`. */
@@ -1583,13 +1741,12 @@ function centreOn(map, ids) {
   map.flyTo({ center: [lon, lat], duration: 500 });
 }
 
-function startOcean(map) {
-  const pop = new maplibregl.Popup({ closeButton: true, closeOnClick: true, maxWidth: '280px', className: 'ocean' });
-  map.on('contextmenu', async (e) => {
-    e.preventDefault();
-    // Lot P9.3: on a contact or one of the player's units, the orders menu; elsewhere the water
-    // or ground under the cursor, as before.
-    if (contextMenu(map, e)) return;
+const POINT = { pop: null };
+/** Water (sound-speed profile, thermocline) or ground under a point, in a popup. */
+async function pointInfo(map, ll) {
+  if (!POINT.pop) POINT.pop = new maplibregl.Popup({ closeButton: true, closeOnClick: true, maxWidth: '280px', className: 'ocean' });
+  const pop = POINT.pop, e = { lngLat: ll };
+  {
     try {
       const p = await tauri.core.invoke('ocean_profile', { lat: e.lngLat.lat, lon: e.lngLat.lng });
       let html;
@@ -1606,6 +1763,16 @@ function startOcean(map) {
       }
       pop.setLngLat(e.lngLat).setHTML(html).addTo(map);
     } catch (err) { report('ocean', err); }
+  }
+}
+
+function startOcean(map) {
+  map.on('contextmenu', (e) => {
+    e.preventDefault();
+    // Lot P9.3: on a contact or one of the player's units, the orders menu; elsewhere the water
+    // or ground under the cursor, as before.
+    if (contextMenu(map, e)) return;
+    pointInfo(map, e.lngLat);
   });
 }
 
