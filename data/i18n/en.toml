@@ -758,3 +758,8 @@
 "stop.kind.fuel" = "fuel at threshold"
 "stop.enabled" = "Automatic stop on: {0}"
 "stop.disabled" = "Automatic stop off: {0}"
+"until.min" = "Run {0} min ahead"
+"until.h" = "Run {0} h ahead"
+"until.running" = "Running fast until {0}"
+"until.reached" = "Time reached: paused"
+"until.cancel" = "Cancel the run"

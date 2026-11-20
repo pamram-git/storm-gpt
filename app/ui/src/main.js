@@ -638,6 +638,7 @@ async function startSim(map) {
       SIM.latest = null;
       SIM.frame = f;
       checkStops(f);
+      checkUntil(f);
       for (const [seq, t0] of SIM.sent) {
         if (f.lastSeq >= seq) { SIM.latency = performance.now() - t0; SIM.sent.delete(seq); }
       }
@@ -1447,6 +1448,7 @@ function startMenu() {
 function doMenu(id) {
   if (id === 'help:palette') { openPalette(); return; }
   if (id === 'time:stops') { openStops(); return; }
+  if (id === 'time:until') { openUntil(); return; }
   // The missions window also holds the objectives (lot P9.4).
   if (id === 'panel:objectives' || id === 'cmd:mission' || id === 'cmd:objectives') { openPanel('missions'); return; }
   if (id.startsWith('panel:')) { openPanel(id.slice(6)); return; }
@@ -1860,6 +1862,36 @@ function stopNow(h) {
   clearTimeout(STOPS.hide);
   STOPS.hide = setTimeout(() => { el.hidden = true; }, 20000);
   return true;
+}
+
+/** Time > Run until: the time runs at the fastest pace the machine holds and pauses at the
+ *  chosen moment (the automatic stops still apply on the way). */
+const UNTIL = { tick: null, level: null };
+function openUntil() {
+  const now = SIM.frame ? SIM.frame.tick : 0;
+  const items = [{ head: t('menu.time.until') }, ...[[15, 'until.min'], [60, 'until.h'], [180, 'until.h'], [360, 'until.h']].map(([m, k]) => ({
+    label: t(k, m < 60 ? m : m / 60), run: () => {
+      UNTIL.tick = now + m * 60 * 100;
+      UNTIL.level = SIM.frame ? SIM.frame.level : null;
+      UNTIL.since = performance.now();
+      tauri.core.invoke('sim_control', { paused: false, level: SIM.levels.length - 1 }).catch(() => {});
+      notice(t('until.running', fmtClock(UNTIL.tick)));
+    } }))];
+  if (UNTIL.tick != null) items.push({ label: t('until.cancel'), run: () => { UNTIL.tick = null; } });
+  showMenu({ x: 260, y: 10 }, items);
+}
+/** On each frame: pause once the chosen moment is reached, back to the pace of before. */
+function checkUntil(f) {
+  if (UNTIL.tick == null) return;
+  if (f.tick >= UNTIL.tick) {
+    UNTIL.tick = null;
+    tauri.core.invoke('sim_control', { paused: true, level: UNTIL.level ?? f.level }).catch(() => {});
+    notice(t('until.reached'));
+  } else if (f.paused && performance.now() - UNTIL.since > 1500) {
+    // Stopped on the way (by the player or an automatic stop): back to the pace of before.
+    UNTIL.tick = null;
+    if (UNTIL.level != null) tauri.core.invoke('sim_control', { level: UNTIL.level }).catch(() => {});
+  }
 }
 
 /** Time > Automatic stops: one switch per kind of event. */

@@ -758,3 +758,8 @@
 "stop.kind.fuel" = "carburant au seuil"
 "stop.enabled" = "Arrêt automatique activé : {0}"
 "stop.disabled" = "Arrêt automatique désactivé : {0}"
+"until.min" = "Avancer de {0} min"
+"until.h" = "Avancer de {0} h"
+"until.running" = "Avance rapide jusqu'à {0}"
+"until.reached" = "Heure atteinte : pause"
+"until.cancel" = "Annuler l'avance"
