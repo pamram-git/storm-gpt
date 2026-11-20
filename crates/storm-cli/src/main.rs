@@ -255,7 +255,6 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
         let g = storm_geo::land::GeoLand::open(&dir, 2048).map_err(|x| format!("{dir}: {x}"))?;
         e.set_land(std::sync::Arc::new(g));
         e.settle_ground();
-        e.settle_ground();
         let oc = std::path::Path::new(&dir).join("ocean").join("baltic-sound.stoc");
         if oc.is_file() { e.set_ocean(std::sync::Arc::new(storm_geo::ocean::Ocean::open(&oc)?)); }
         if let Some(r) = load_roads(&dir)? { e.set_roads(r); }
@@ -273,6 +272,7 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
     let step = Tick((std::env::var("STORM_STEP_MIN").ok().and_then(|v| v.parse::<f64>().ok()).unwrap_or(15.0) * 60.0 / TICK_S) as u64);
     let watch: Option<u32> = std::env::var("STORM_WATCH").ok().and_then(|v| v.parse().ok());
     let end = Tick((minutes * 60.0 / TICK_S) as u64);
+    let wall = now();
     let trace_mun = std::env::var("STORM_MUN").ok();
     while e.tick() < end {
         if let Some(w) = &trace_mun {
@@ -320,6 +320,8 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
             count(&|u| matches!(u.task, Task::Grounded { .. })), e.stats().crashes,
             units.iter().filter(|u| matches!(u.motion, storm_core::engine::Motion::Air(_))).map(|u| u.fuel).fold(f64::INFINITY, f64::min));
     }
+    let secs = wall.elapsed().as_secs_f64();
+    println!("simulated {minutes:.0} min in {secs:.1} s: {:.1}x real time (fingerprint {:016x})", minutes * 60.0 / secs.max(1e-9), e.fingerprint());
     for u in e.units() {
         let n = l.names.get(&u.id.0).cloned().unwrap_or_default();
         println!("{:>3} {:<16} {:>8.4} {:>8.4} alt {:>6.0} spd {:>5.1} fuel {:>7.0} {:?}", u.id.0, n, u.lat / storm_core::math::DEG, u.lon / storm_core::math::DEG, u.alt, u.spd, u.fuel, u.task);
