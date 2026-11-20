@@ -6,6 +6,8 @@
 //! deterministic: same seed, same decisions. Difficulty changes only the quality of decisions.
 
 use serde::{Deserialize, Serialize};
+
+pub mod situation;
 use storm_core::engine::ai::{Commander, Level, SideView, Thought};
 
 /// National doctrine (E10 §5.1): how a task is carried out.
@@ -53,11 +55,33 @@ pub struct Brain {
     pub cfg: Config,
     /// Calls so far (one a simulated second).
     pub calls: u64,
+    /// Enemies seen and remembered (situation map, P8.3).
+    pub memory: situation::Memory,
 }
 
 impl Brain {
-    pub fn new(side: u8, cfg: Config) -> Brain { Brain { side, cfg, calls: 0 } }
+    pub fn new(side: u8, cfg: Config) -> Brain { Brain { side, cfg, calls: 0, memory: situation::Memory::default() } }
+
+    /// Initial intelligence of the scenario: estimated enemy groups, remembered as if seen at
+    /// the start, `count` units each at the centre, with `error` (m) of uncertainty.
+    pub fn with_intel(mut self, intel: &[Intel]) -> Brain {
+        let mut n = INTEL_CONTACTS;
+        for i in intel {
+            for _ in 0..i.count.max(1) {
+                self.memory.enemies.insert(n, situation::Estimate { contact: n, lat: i.lat, lon: i.lon, domain: i.domain, platform: None,
+                    seen: storm_core::time::Tick(0), error: i.error, live: false });
+                n += 1;
+            }
+        }
+        self
+    }
 }
+
+pub use situation::INTEL_CONTACTS;
+
+/// An estimated enemy group (scenario intelligence): position (rad), domain bit, units, error (m).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Intel { pub lat: f64, pub lon: f64, pub domain: u8, pub count: u32, pub error: f64 }
 
 impl Commander for Brain {
     fn side(&self) -> u8 { self.side }
@@ -69,6 +93,7 @@ impl Commander for Brain {
             th.decisions.push((Level::Theatre, format!("Prise de commandement : {} unités ; {}.", own.len(), self.cfg.describe())));
         }
         self.calls += 1;
+        self.memory.update(view);
         th
     }
 
@@ -85,9 +110,12 @@ fn rebuild(side: u8, state: &[u8]) -> Result<Box<dyn Commander>, String> {
 pub fn install() { storm_core::engine::ai::install(rebuild); }
 
 /// Give `side` of `engine` to a new commander.
-pub fn attach(engine: &mut storm_core::engine::Engine, side: u8, cfg: Config) {
+pub fn attach(engine: &mut storm_core::engine::Engine, side: u8, cfg: Config) { attach_with(engine, side, cfg, &[]); }
+
+/// Same, with initial intelligence on the enemy.
+pub fn attach_with(engine: &mut storm_core::engine::Engine, side: u8, cfg: Config, intel: &[Intel]) {
     install();
-    engine.attach_commander(Box::new(Brain::new(side, cfg)));
+    engine.attach_commander(Box::new(Brain::new(side, cfg).with_intel(intel)));
 }
 
 #[cfg(test)]

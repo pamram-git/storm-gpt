@@ -140,6 +140,21 @@ impl<'a> SideView<'a> {
     pub fn phase(&self) -> u32 { self.e.phase(self.side) }
     /// Rounds left on an own unit for weapons reaching the domains (bits).
     pub fn rounds_for(&self, id: UnitId, domains: u8) -> u32 { if self.unit(id).is_some() { self.e.rounds_for(id, domains) } else { 0 } }
+    /// Reach (m) of a platform's weapons against each target domain (air, surface, land,
+    /// subsurface): the longest weapon any unit of that type carries. Type knowledge, as from
+    /// open sources: used for identified contacts and for the side's own units.
+    pub fn type_reach(&self, platform: u32) -> [f64; 4] {
+        let models = &self.e.world.resource::<super::weapons::WeaponModels>().0;
+        let ars = &self.e.world.resource::<super::weapons::Arsenals>().0;
+        let mut r = [0.0f64; 4];
+        for u in self.e.units().iter().filter(|u| u.platform == platform) {
+            let Some(a) = ars.get(&u.id) else { continue };
+            for w in a.launchers.iter().map(|l| l.weapon).chain(a.stores.iter().map(|s| s.weapon)) {
+                if let Some(m) = models.get(w as usize) && m.decoy.is_none() { for (x, y) in r.iter_mut().zip(m.range_max) { *x = x.max(y); } }
+            }
+        }
+        r
+    }
     /// Domain of an own unit (air, surface, subsurface, land; 0 for an aircraft on the ground).
     pub fn domain(&self, u: &Unit) -> u8 { super::sense::domain_of(u) }
     pub fn is_ground(&self, u: &Unit) -> bool { matches!(u.motion, Motion::Ground(_)) }

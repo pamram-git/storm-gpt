@@ -182,7 +182,16 @@ pub struct AiFileSpec {
     pub profile: Option<String>,
     #[serde(default)]
     pub difficulty: Option<String>,
+    /// Initial intelligence on the enemy (lot P8.3): estimated groups.
+    #[serde(default)]
+    pub intel: Vec<IntelFileSpec>,
 }
+
+/// An estimated enemy group: centre (degrees), domain ("air", "surface", "sous-marin", "terre"),
+/// number of units, uncertainty (km).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct IntelFileSpec { pub lat: f64, pub lon: f64, pub domain: String, #[serde(default)] pub count: Option<u32>, #[serde(default)] pub error_km: Option<f64> }
 
 /// Command post of a side (lot P7.6) and, once per scenario, the order delays: "none" (the
 /// default), "simplified" (transmission delay of the path to the unit) or "realistic" (plus the
@@ -583,7 +592,10 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
     for a in &f.ai {
         let side = match a.side.as_str() { "blue" | "bleu" => 0, "red" | "rouge" => 1, s => return Err(format!("ai: unknown side {s:?}")) };
         let cfg = storm_ai::Config::parse(&a.doctrine, a.profile.as_deref().unwrap_or("prudent"), a.difficulty.as_deref().unwrap_or("veteran"))?;
-        storm_ai::attach(&mut e, side, cfg);
+        let intel = a.intel.iter().map(|i| Ok(storm_ai::Intel { lat: i.lat * storm_core::math::DEG, lon: i.lon * storm_core::math::DEG,
+            domain: domain_bits(std::slice::from_ref(&i.domain), "ai intel")?, count: i.count.unwrap_or(1), error: i.error_km.unwrap_or(10.0) * 1000.0 }))
+            .collect::<Result<Vec<_>, String>>()?;
+        storm_ai::attach_with(&mut e, side, cfg, &intel);
     }
     Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names })
 }
