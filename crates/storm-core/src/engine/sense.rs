@@ -50,9 +50,9 @@ pub enum Emcon {
 }
 
 impl Emcon {
-    /// French label for the interface and reports.
+    /// Dictionary key of the posture's name (`storm_scenario::i18n`).
     pub fn label(self) -> &'static str {
-        match self { Emcon::Silent => "silence", Emcon::Navigation => "navigation", Emcon::Radars => "radars", Emcon::Active => "tout actif" }
+        match self { Emcon::Silent => "emcon.silent", Emcon::Navigation => "emcon.navigation", Emcon::Radars => "emcon.radars", Emcon::Active => "emcon.active" }
     }
     /// Parse a scenario or interface keyword (French or English).
     pub fn parse(s: &str) -> Option<Emcon> {

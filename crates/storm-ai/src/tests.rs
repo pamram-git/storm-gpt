@@ -17,7 +17,7 @@ fn config_words() {
     let c = Config::parse("russie", "prudent", "veteran").unwrap();
     assert_eq!(c, Config { doctrine: Doctrine::Russia, profile: Profile::Cautious, difficulty: Difficulty::Veteran });
     assert!(Config::parse("otan", "fou", "expert").is_err());
-    assert_eq!(c.describe(), "doctrine Russie, profil prudent, difficulté vétéran");
+    assert_eq!(c.describe(), ["~ai.doctrine.russia", "~ai.profile.cautious", "~ai.difficulty.veteran"]);
 }
 
 #[test]
@@ -26,7 +26,7 @@ fn takes_command_and_survives_a_save() {
     attach(&mut e, 1, Config::parse("russie", "agressif", "expert").unwrap());
     e.run_until(Tick(100 * 30));
     assert_eq!(e.decisions().len(), 1);
-    assert_eq!(e.decisions()[0].text, "Prise de commandement : 3 unités ; doctrine Russie, profil agressif, difficulté expert.");
+    assert_eq!(e.decisions()[0].text, "@ai.take_command|3|~ai.doctrine.russia|~ai.profile.aggressive|~ai.difficulty.expert");
     let snap = storm_core::engine::save::Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap();
     let mut r = Engine::from_snapshot(&snap).unwrap();
     assert_eq!(r.ai_sides(), vec![1]);
@@ -166,15 +166,15 @@ fn the_reserve_follows_the_enemy_effort_without_a_script() {
     let mut e = axis_world("prudent", 25);
     e.run_until(Tick(100 * 60 * 25));
     let log = |e: &Engine| e.decisions().iter().map(|d| format!("{:>6} {}", d.tick.0 / 6000, d.text)).collect::<Vec<_>>().join("\n");
-    assert!(e.decisions().iter().any(|d| d.text.starts_with("Effort principal : Tenir le nord")), "{}", log(&e));
+    assert!(e.decisions().iter().any(|d| d.text.starts_with("@ai.effort_main|Tenir le nord|")), "{}", log(&e));
     // A reserve formation goes north while the blue group comes on there.
     let north = |e: &Engine| [30u32, 40].iter().filter(|f| { let (la, _) = centre(e, **f); la > 54.5 }).count();
     e.run_until(Tick(100 * 60 * 60));
     assert!(north(&e) >= 1, "{}\n{:?} {:?}", log(&e), centre(&e, 30), centre(&e, 40));
     // Blue turns south at 25 min: within 2 h the effort moves and the reserve with it.
     e.run_until(Tick(100 * 60 * (25 + 120)));
-    assert!(e.decisions().iter().any(|d| d.text.starts_with("Changement d'effort : Tenir le nord → Tenir le sud")), "{}", log(&e));
-    let t_change = e.decisions().iter().find(|d| d.text.starts_with("Changement d'effort")).unwrap().tick;
+    assert!(e.decisions().iter().any(|d| d.text.starts_with("@ai.effort_change|Tenir le nord|Tenir le sud|") || d.text.starts_with("@ai.effort_change_surprise|Tenir le nord|Tenir le sud|")), "{}", log(&e));
+    let t_change = e.decisions().iter().find(|d| d.text.starts_with("@ai.effort_change")).unwrap().tick;
     assert!(t_change.0 <= 100 * 60 * (25 + 120));
     e.run_until(Tick(100 * 60 * (25 + 180)));
     let south = [30u32, 40].iter().filter(|f| { let (la, _) = centre(&e, **f); la < 54.3 }).count();

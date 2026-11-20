@@ -90,12 +90,22 @@ impl MissionKind {
         }
     }
     /// French name, for the logs and the interface.
+    /// Dictionary key of the kind's name (`storm_scenario::i18n`).
     pub fn label(&self) -> &'static str {
         match self {
-            MissionKind::AirPatrol { .. } => "patrouille aérienne", MissionKind::Sweep { .. } => "balayage", MissionKind::Strike { .. } => "frappe",
-            MissionKind::Escort { .. } => "escorte", MissionKind::Sead { .. } => "suppression des défenses", MissionKind::SeaPatrol { asw: false, .. } => "patrouille de surface",
-            MissionKind::SeaPatrol { asw: true, .. } => "patrouille anti-sous-marine", MissionKind::GroundAttack { .. } => "attaque",
-            MissionKind::GroundDefend { .. } => "défense", MissionKind::GroundDelay { .. } => "freinage", MissionKind::Recon { .. } => "reconnaissance",
+            MissionKind::AirPatrol { .. } => "mk.air_patrol", MissionKind::Sweep { .. } => "mk.sweep", MissionKind::Strike { .. } => "mk.strike",
+            MissionKind::Escort { .. } => "mk.escort", MissionKind::Sead { .. } => "mk.sead", MissionKind::SeaPatrol { asw: false, .. } => "mk.sea_patrol",
+            MissionKind::SeaPatrol { asw: true, .. } => "mk.asw_patrol", MissionKind::GroundAttack { .. } => "mk.ground_attack",
+            MissionKind::GroundDefend { .. } => "mk.ground_defend", MissionKind::GroundDelay { .. } => "mk.ground_delay", MissionKind::Recon { .. } => "mk.recon",
+        }
+    }
+    /// Short code naming the missions the AI creates (the same in every language).
+    pub fn code(&self) -> &'static str {
+        match self {
+            MissionKind::AirPatrol { .. } => "CAP", MissionKind::Sweep { .. } => "SWEEP", MissionKind::Strike { .. } => "STRIKE",
+            MissionKind::Escort { .. } => "ESCORT", MissionKind::Sead { .. } => "SEAD", MissionKind::SeaPatrol { asw: false, .. } => "SUW",
+            MissionKind::SeaPatrol { asw: true, .. } => "ASW", MissionKind::GroundAttack { .. } => "ATK",
+            MissionKind::GroundDefend { .. } => "DEF", MissionKind::GroundDelay { .. } => "DELAY", MissionKind::Recon { .. } => "RECCE",
         }
     }
     /// Missions that end by themselves (the others run until cancelled).

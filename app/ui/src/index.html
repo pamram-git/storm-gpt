@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
 <title>STORM</title>
@@ -7,14 +7,9 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header id="timebar"><div class="lft"><b>STORM</b> <span class="tc"><button id="play" title="Pause / lecture (espace)">▶</button><button id="slower" title="Plus lent (-)">−</button><span id="level">×1</span><button id="faster" title="Plus vite (+)">+</button><span id="clock">J+0 00:00:00</span><span id="speed"></span><button id="save" title="Sauvegarder la partie">Sauver</button><button id="load" title="Charger une sauvegarde">Charger…</button></span> <span id="lat"></span> <span id="alert"></span> <span id="sel"></span> <span id="godflag"></span> <span id="errors"></span></div><div class="rgt"><select id="symbology" title="Symboles : APP-6 ou NTDS"></select> <select id="theme" title="Thème de la carte"></select> <button id="clist" title="Liste des contacts de votre camp">Contacts</button> <button id="elog" title="Journal des engagements">Journal</button> <button id="ranges" title="Portées des capteurs et des armes de l'unité sélectionnée">Portées</button> <button id="nets" title="Réseaux de communication de votre camp : liaisons vers la racine, unités isolées, brouilleurs">Réseaux</button> <button id="aiv" title="Missions sur la carte ; en mode Ares, missions et journal de décisions de l'IA">IA</button> <button id="god" title="Ares : la vérité, toutes les unités (contrôle, débriefing)">Ares</button> <button id="night" title="Ombre de la nuit et crépuscules">Nuit</button> <button id="weather" title="Zones météo">Météo</button> <button id="landcover" title="Occupation du sol (ESA WorldCover)">Sol</button> <button id="view3d" title="2D / 3D">3D</button></div></header>
+<header id="timebar"><div class="lft"><b>STORM</b> <span class="tc"><button id="play" data-i18n-title="tip.play">▶</button><button id="slower" data-i18n-title="tip.slower">−</button><span id="level">×1</span><button id="faster" data-i18n-title="tip.faster">+</button><span id="clock">J+0 00:00:00</span><span id="speed"></span><button id="save" data-i18n-title="tip.save" data-i18n="btn.save">Sauver</button><button id="load" data-i18n-title="tip.load" data-i18n="btn.load">Charger…</button></span> <span id="lat"></span> <span id="alert"></span> <span id="sel"></span> <span id="godflag"></span> <span id="errors"></span></div><div class="rgt"><select id="symbology" data-i18n-title="tip.symbology"></select> <select id="theme" data-i18n-title="tip.theme"></select> <button id="clist" data-i18n-title="tip.contacts" data-i18n="btn.contacts">Contacts</button> <button id="elog" data-i18n-title="tip.journal" data-i18n="btn.journal">Journal</button> <button id="ranges" data-i18n-title="tip.ranges" data-i18n="btn.ranges">Portées</button> <button id="nets" data-i18n-title="tip.nets" data-i18n="btn.nets">Réseaux</button> <button id="aiv" data-i18n-title="tip.ai" data-i18n="btn.ai">IA</button> <button id="god" data-i18n-title="tip.ares">Ares</button> <button id="night" data-i18n-title="tip.night" data-i18n="btn.night">Nuit</button> <button id="weather" data-i18n-title="tip.weather" data-i18n="btn.weather">Météo</button> <button id="landcover" data-i18n-title="tip.landcover" data-i18n="btn.landcover">Sol</button> <button id="view3d" data-i18n-title="tip.3d">3D</button></div></header>
 <div id="map"></div>
 <div id="saves"></div>
-<div id="card"></div>
-<div id="contactlist"></div>
-<div id="englog"></div>
-<div id="ailog"></div>
-<div id="firepanel"></div>
 <div id="env"></div>
 <div id="about"></div>
 <footer id="attrib"><span id="foot"><span id="zoom"></span> · <span id="ver">…</span> · <span id="status">…</span></span>© OpenStreetMap contributors · Protomaps · Copernicus DEM © DLR e.V., © Airbus Defence and Space, provided under COPERNICUS by the EU and ESA · EMODnet Bathymetry · Natural Earth · MapLibre GL JS · milsymbol</footer>
@@ -22,6 +17,7 @@
 <script src="lib/milsymbol.js"></script>
 <script src="lib/pmtiles.js"></script>
 <script src="lib/basemaps.js"></script>
+<script src="i18n.js"></script>
 <script src="themes.js"></script>
 <script src="main.js"></script>
 </body>

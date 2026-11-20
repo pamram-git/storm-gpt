@@ -41,12 +41,13 @@ impl Config {
         Ok(Config { doctrine, profile, difficulty })
     }
 
-    /// French words, for the decision log.
-    pub fn describe(&self) -> String {
-        let d = match self.doctrine { Doctrine::Nato => "OTAN", Doctrine::Russia => "Russie" };
-        let p = match self.profile { Profile::Aggressive => "agressif", Profile::Cautious => "prudent", Profile::Methodical => "méthodique", Profile::Opportunist => "opportuniste" };
-        let l = match self.difficulty { Difficulty::Recruit => "recrue", Difficulty::Veteran => "vétéran", Difficulty::Expert => "expert" };
-        format!("doctrine {d}, profil {p}, difficulté {l}")
+    /// Message arguments naming the doctrine, profile and difficulty (dictionary keys).
+    pub fn describe(&self) -> [&'static str; 3] {
+        let d = match self.doctrine { Doctrine::Nato => "~ai.doctrine.nato", Doctrine::Russia => "~ai.doctrine.russia" };
+        let p = match self.profile { Profile::Aggressive => "~ai.profile.aggressive", Profile::Cautious => "~ai.profile.cautious",
+                                     Profile::Methodical => "~ai.profile.methodical", Profile::Opportunist => "~ai.profile.opportunist" };
+        let l = match self.difficulty { Difficulty::Recruit => "~ai.difficulty.recruit", Difficulty::Veteran => "~ai.difficulty.veteran", Difficulty::Expert => "~ai.difficulty.expert" };
+        [d, p, l]
     }
 }
 
@@ -95,7 +96,8 @@ impl Commander for Brain {
         let tu = doctrine::tuning(&self.cfg);
         if self.calls == 0 {
             let own = view.own();
-            th.decisions.push((Level::Theatre, format!("Prise de commandement : {} unités ; {}.", own.len(), self.cfg.describe())));
+            let [d, p, l] = self.cfg.describe();
+            th.decisions.push((Level::Theatre, msg("ai.take_command", &[&own.len(), &d, &p, &l])));
             // Weapons free for the side, except for a cautious commander.
             if self.cfg.profile != Profile::Cautious {
                 th.orders.push(storm_core::engine::Command::SetSideRoe { side: self.side, level: storm_core::engine::weapons::RoeLevel::Free });
@@ -135,3 +137,11 @@ pub fn attach_with(engine: &mut storm_core::engine::Engine, side: u8, cfg: Confi
 
 #[cfg(test)]
 mod tests;
+
+/// A message for the decision log, `@key|arg…`, put into words when shown
+/// (`storm_scenario::i18n`; an argument starting with `~` is itself a key).
+pub(crate) fn msg(key: &str, args: &[&dyn std::fmt::Display]) -> String {
+    let mut s = format!("@{key}");
+    for a in args { s.push('|'); s.push_str(&a.to_string().replace('|', "/")); }
+    s
+}

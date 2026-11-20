@@ -89,7 +89,8 @@ pub struct WeaponModel {
 pub enum RoeLevel { Free, #[default] Tight, Hold }
 
 impl RoeLevel {
-    pub fn label(self) -> &'static str { match self { RoeLevel::Free => "armes libres", RoeLevel::Tight => "armes restreintes", RoeLevel::Hold => "armes tenues" } }
+    /// Dictionary key of the level's name.
+    pub fn label(self) -> &'static str { match self { RoeLevel::Free => "roe.free", RoeLevel::Tight => "roe.tight", RoeLevel::Hold => "roe.hold" } }
     pub fn parse(s: &str) -> Option<RoeLevel> {
         match s.to_lowercase().as_str() { "free" | "libres" | "armes libres" => Some(RoeLevel::Free), "tight" | "restreintes" | "armes restreintes" => Some(RoeLevel::Tight),
             "hold" | "tenues" | "armes tenues" => Some(RoeLevel::Hold), _ => None }

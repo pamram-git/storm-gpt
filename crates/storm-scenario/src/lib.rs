@@ -8,6 +8,7 @@
 pub mod arms;
 pub mod file;
 pub mod ground;
+pub mod i18n;
 pub mod log;
 pub mod models;
 

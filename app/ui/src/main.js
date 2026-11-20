@@ -9,7 +9,7 @@ function report(what, e) {
   errors += 1; lastError = `${what}: ${(e && (e.message || e.reason || e)) || e}`.slice(0, 160);
   if (new URLSearchParams(location.search).has('debug') || window.STORM_DEBUG) lastError += ' | ' + String(e && e.stack).slice(0, 400);
   const el = document.getElementById('errors');
-  el.textContent = `${errors} erreur(s)`;
+  el.textContent = t('ui.errors', errors);
   el.title = lastError;               // full text on hover, the header stays on one line
   console.error(what, e);
 }
@@ -101,7 +101,7 @@ function theatreStyle(geo, theme) {
   if (geo.vector) {
     style.sources.protomaps = { type: 'vector', url: local(geo.vector),
       attribution: '© OpenStreetMap contributors · Protomaps' };
-    layers = declutter(theme.post(basemaps.layers('protomaps', theme.flavor(basemaps.namedFlavor(theme.base || 'dark')), { lang: 'en' })));
+    layers = declutter(theme.post(basemaps.layers('protomaps', theme.flavor(basemaps.namedFlavor(theme.base || 'dark')), { lang: I18N.lang })));
   } else {
     style.sources.land = { type: 'geojson', data: 'land.json' };
     layers = fallbackStyle().layers;
@@ -137,7 +137,7 @@ function theatreStyle(geo, theme) {
         style.sources.overview = { type: 'vector', url: local(geo.overview), attribution: '© OpenStreetMap contributors · Protomaps' };
         const [w, s, e, n] = geo.vector_bounds || [9, 53, 31, 66];
         const inside = { type: 'Polygon', coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] };
-        const ov = declutter(theme.post(basemaps.layers('overview', theme.flavor(basemaps.namedFlavor(theme.base || 'dark')), { lang: 'en' })))
+        const ov = declutter(theme.post(basemaps.layers('overview', theme.flavor(basemaps.namedFlavor(theme.base || 'dark')), { lang: I18N.lang })))
           .filter((l) => l.type !== 'background').map((l) => ({ ...l, id: 'ov_' + l.id }));
         const under = ov.filter((l) => l.type !== 'symbol');
         const labels = ov.filter((l) => l.type === 'symbol').map((l) => ({ ...l,
@@ -246,7 +246,7 @@ function decode(buf) {
 }
 
 // ---- Munitions in flight (lot P5.10) ----------------------------------------------------
-const MUN_KIND = ['missile', 'obus', 'roquette', 'bombe', 'torpille', 'leurre', 'munition'];
+const MUN_KIND = ['missile', 'shell', 'rocket', 'bomb', 'torpedo', 'decoy', 'munition'];   // feature property, not shown
 function munitionFeatures(f) {
   const pts = [], tails = [];
   for (const m of f.munitions || []) {
@@ -427,8 +427,12 @@ function unitFeatures(f) {
 const DOM_BITS = { 1: 'Air', 2: 'Surface', 4: 'Subsurface', 8: 'Ground' };
 const DOM_SIDC = { 1: 'SHAP------', 2: 'SHSP------', 4: 'SHUP------', 8: 'SHGPE-----' };
 const escHtml = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
-const CLASS_FR = ['détecté', 'classé', 'identifié'];
-const SENSOR_FR = ['radar', 'ESM', 'visuel', 'IR', 'sonar passif', 'sonar actif'];
+const CLASS_KEYS = ['cls.detected', 'cls.classified', 'cls.identified'];
+const SENSOR_KEYS = ['sensor.radar', 'sensor.esm', 'sensor.visual', 'sensor.ir', 'sensor.sonar_passive', 'sensor.sonar_active'];
+const DOMAIN_KEYS = { 1: 'dom.air', 2: 'dom.surface', 4: 'dom.subsurface', 8: 'dom.ground' };
+const DOM_NAME = { Air: 'dom.air', Surface: 'dom.surface', Subsurface: 'dom.subsurface', Ground: 'dom.ground', Facility: 'dom.facility' };
+/** Age of a contact: "45 s" or "3 min". */
+const fmtAge = (a) => (a < 120 ? t('unit.s', a) : t('unit.min', Math.round(a / 60)));
 
 /** Symbol key of a contact: unknown frame until classified, the domain once classified, the exact
  *  type once identified. */
@@ -461,7 +465,7 @@ function contactFeatures(f) {
       lines.push({ type: 'Feature', properties: { contact: c.contact, stale: Math.min(1, c.age / 600) }, geometry: { type: 'LineString', coordinates: line } });
     }
     const pm = c.platform != null && SIM.info && SIM.info.platforms ? SIM.info.platforms[c.platform] : null;
-    const label = `C${c.contact}${pm ? ' ' + pm.name : ''}${c.passive ? ' (relèvement)' : ''}${c.age > 30 ? ` (${c.age < 120 ? c.age + ' s' : Math.round(c.age / 60) + ' min'})` : ''}`;
+    const label = `C${c.contact}${pm ? ' ' + pm.name : ''}${c.passive ? ` (${t('contact.bearing_only')})` : ''}${c.age > 30 ? ` (${fmtAge(c.age)})` : ''}`;
     pts.push({ type: 'Feature', id: c.contact, properties: { contact: c.contact, s: contactIcon(c), n: label, hdg: c.hdg, spd: Math.round(c.spd * 3.6),
       stale: Math.min(1, c.age / 600) + (c.passive ? 0.5 : 0) }, geometry: { type: 'Point', coordinates: [c.lon, c.lat] } });
     if (c.error > 200 && !c.passive) {
@@ -573,21 +577,21 @@ function fmtClock(tick) {
   }
   const s = Math.floor(tick / 100), d = Math.floor(s / 86400);
   const hh = String(Math.floor(s / 3600) % 24).padStart(2, '0'), mm = String(Math.floor(s / 60) % 60).padStart(2, '0');
-  return `J+${d} ${hh}:${mm}:${String(s % 60).padStart(2, '0')}`;
+  return `${t('time.day', d)} ${hh}:${mm}:${String(s % 60).padStart(2, '0')}`;
 }
 
 function showTime(f) {
   document.getElementById('play').textContent = f.paused ? '▶' : '❚❚';
   document.getElementById('level').textContent = SIM.levels[f.level] || '?';
   document.getElementById('clock').textContent = fmtClock(f.tick);
-  const ach = f.paused ? 'pause' : `réel ×${f.achieved < 10 ? f.achieved.toFixed(1) : Math.round(f.achieved)}`;
-  document.getElementById('speed').textContent = `${ach} · moteur ${f.stepMs.toFixed(1)} ms/img`;
+  const ach = f.paused ? t('time.paused') : t('time.real', f.achieved < 10 ? fmtNum(f.achieved, 1) : Math.round(f.achieved));
+  document.getElementById('speed').textContent = t('time.speed', ach, fmtNum(f.stepMs, 1));
   if (f.downgraded) {
     const el = document.getElementById('alert');
-    el.textContent = 'compression réduite : machine en limite';
+    el.textContent = t('time.downgraded');
     setTimeout(() => { el.textContent = ''; }, 5000);
   }
-  document.getElementById('lat').textContent = SIM.latency == null ? '' : `ordre → écran ${Math.round(SIM.latency)} ms`;
+  document.getElementById('lat').textContent = SIM.latency == null ? '' : t('time.latency', Math.round(SIM.latency));
   document.getElementById('godflag').textContent = f.god ? 'ARES' : '';
   document.getElementById('god').classList.toggle('on', f.god);
 }
@@ -627,7 +631,6 @@ async function startSim(map) {
       if (!map.getSource('munitions')) { try { addMunitions(map); } catch { /* style not parsed yet */ } }
       const mf = munitionFeatures(f);
       if (map.getSource('munitions')) { map.getSource('munitions').setData(mf.points); map.getSource('mun_tails').setData(mf.tails); }
-      refreshContactList(map, f);
       showTime(f);
     }
     requestAnimationFrame(tick);
@@ -641,7 +644,7 @@ async function startSim(map) {
   // Save and load (lot P2, end-of-lot demonstration): STORMSAV files in Documents\STORM\sauvegardes.
   const flash = (t) => { const el = document.getElementById('alert'); el.textContent = t; setTimeout(() => { el.textContent = ''; }, 4000); };
   document.getElementById('save').onclick = async () => {
-    try { const r = await tauri.core.invoke('sim_save'); flash(`sauvegardé : ${r.name} (${Math.round(r.bytes / 1024)} Ko)`); }
+    try { const r = await tauri.core.invoke('sim_save'); flash(t('save.saved', r.name, Math.round(r.bytes / 1024))); }
     catch (e) { report('save', e); }
   };
   const panel = document.getElementById('saves');
@@ -649,11 +652,11 @@ async function startSim(map) {
     if (panel.style.display === 'block') { panel.style.display = 'none'; return; }
     const list = await tauri.core.invoke('sim_saves').catch((e) => { report('saves', e); return []; });
     panel.replaceChildren();
-    if (!list.length) panel.textContent = 'aucune sauvegarde';
+    if (!list.length) panel.textContent = t('save.none');
     for (const sv of list) {
       const b = document.createElement('button');
-      const when = new Date(sv.modified * 1000).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
-      b.textContent = `${sv.name.replace('.stormsav', '')} — ${when} — ${Math.round(sv.bytes / 1024)} Ko`;
+      const when = new Date(sv.modified * 1000).toLocaleString(I18N.lang === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' });
+      b.textContent = t('save.entry', sv.name.replace('.stormsav', ''), when, Math.round(sv.bytes / 1024));
       b.onclick = async () => {
         panel.style.display = 'none';
         try {
@@ -664,7 +667,7 @@ async function startSim(map) {
           SIM.sent.clear(); SIM.latency = null;
           select(map, null);
           addImages(map);
-          flash(`chargé : ${sv.name}`);
+          flash(t('save.loaded', sv.name));
         } catch (e) { report('load', e); }
       };
       panel.appendChild(b);
@@ -772,10 +775,10 @@ async function startSim(map) {
   const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 14 });
   map.on('mousemove', 'units', (e) => {
     const p = e.features[0].properties, m = SIM.meta.get(p.id);
-    popup.setLngLat(e.lngLat).setHTML(`<b>${m ? m.name : p.id}</b>${m && m.platform && m.platform !== m.name ? ' · ' + m.platform : ''}<br>${m ? ({ Air: 'aérien', Surface: 'surface', Subsurface: 'sous-marin', Ground: 'terrestre', Facility: 'installation' }[m.domain] || m.domain) : ''} · ${m && m.side === 1 ? 'rouge' : 'bleu'} · ${p.spd} km/h`).addTo(map);
+    popup.setLngLat(e.lngLat).setHTML(`<b>${m ? m.name : p.id}</b>${m && m.platform && m.platform !== m.name ? ' · ' + m.platform : ''}<br>${m ? (DOM_NAME[m.domain] ? t(DOM_NAME[m.domain]) : m.domain) : ''} · ${t(m && m.side === 1 ? 'side.red' : 'side.blue')} · ${p.spd} km/h`).addTo(map);
   });
   map.on('mouseleave', 'units', () => popup.remove());
-  if (info.scenario) status(`${info.scenario} · ${info.units.length} unités`);
+  if (info.scenario) status(t('status.scenario', info.scenario, info.units.length));
   // God eyes (lot P4.10, decision 4): the truth, for checking and debriefing; off by default.
   document.getElementById('god').onclick = () => {
     const on = !(SIM.frame && SIM.frame.god);
@@ -788,11 +791,12 @@ async function startSim(map) {
     const p = e.features[0].properties, c = SIM.frame && SIM.frame.contacts.find((x) => x.contact === p.contact);
     if (!c) return;
     const pm = c.platform != null ? SIM.info.platforms[c.platform] : null;
-    const by = SENSOR_FR.filter((_, i) => c.by & (1 << i)).join(', ') || 'aucun capteur à l\u2019instant';
-    cpop.setLngLat(e.lngLat).setHTML(`<b>Contact C${c.contact}</b> — ${CLASS_FR[c.cls] || ''}${pm ? ' : ' + pm.name : c.domain ? ' : ' + ({ 1: 'aérien', 2: 'surface', 4: 'sous-marin', 8: 'terrestre' }[c.domain] || '') : ''}`
-      + (c.passive ? `<br>relèvement ${String(Math.round(c.brg || 0) % 360).padStart(3, '0')}° seul : position inconnue, l'observateur doit manœuvrer`
-        : `<br>erreur ± ${c.error < 1000 ? Math.round(c.error) + ' m' : (c.error / 1000).toFixed(1) + ' km'} · ${Math.round(c.spd * 1.94384)} kt · cap ${String(Math.round(c.hdg) % 360).padStart(3, '0')}°`)
-      + `<br>${by}${c.age > 0 ? ` · vu il y a ${c.age < 120 ? c.age + ' s' : Math.round(c.age / 60) + ' min'}` : ''}`).addTo(map);
+    const by = SENSOR_KEYS.filter((_, i) => c.by & (1 << i)).map((k) => t(k)).join(', ') || t('contact.no_sensor');
+    const deg = (x) => String(Math.round(x || 0) % 360).padStart(3, '0');
+    const err = c.error < 1000 ? `${Math.round(c.error)} m` : `${fmtNum(c.error / 1000, 1)} km`;
+    cpop.setLngLat(e.lngLat).setHTML(`<b>${t('contact.title', c.contact)}</b> — ${CLASS_KEYS[c.cls] ? t(CLASS_KEYS[c.cls]) : ''}${pm ? ' : ' + pm.name : c.domain ? ' : ' + (DOMAIN_KEYS[c.domain] ? t(DOMAIN_KEYS[c.domain]) : '') : ''}`
+      + (c.passive ? `<br>${t('contact.passive', deg(c.brg))}` : `<br>${t('contact.track', err, Math.round(c.spd * 1.94384), deg(c.hdg))}`)
+      + `<br>${by}${c.age > 0 ? ` · ${t('contact.seen', fmtAge(c.age))}` : ''}`).addTo(map);
   });
   map.on('mouseleave', 'contacts', () => cpop.remove());
   startEnvironment(map);
@@ -820,7 +824,7 @@ function selectGroup(map, ids) {
   SIM.selected = null; SIM.selFormation = null; SIM.group = ids;
   if (map.getLayer('fselected')) map.setFilter('fselected', ['==', ['get', 'fid'], -1]);
   if (map.getLayer('selected')) map.setFilter('selected', ['in', ['get', 'id'], ['literal', ids]]);
-  document.getElementById('sel').textContent = `groupe de ${ids.length} unités — cliquer sur la carte pour l'y envoyer`;
+  document.getElementById('sel').textContent = t('sel.group', ids.length);
   refreshCard();
 }
 
@@ -840,7 +844,7 @@ function selectFormation(map, fid) {
   if (map.getLayer('selected')) map.setFilter('selected', ['in', ['get', 'id'], ['literal', members]]);
   if (map.getLayer('fselected')) map.setFilter('fselected', ['==', ['get', 'fid'], fid ?? -1]);
   const fm = fid == null ? null : SIM.formations.get(fid);
-  document.getElementById('sel').textContent = fm ? `formation : ${fm.name}${fm.side === 0 ? ' — cliquer sur la carte pour l\'y envoyer' : ''}` : '';
+  document.getElementById('sel').textContent = fm ? t(fm.side === 0 ? 'sel.formation_own' : 'sel.formation', fm.name) : '';
   refreshCard();
 }
 
@@ -851,7 +855,7 @@ function select(map, id) {
   SIM.selected = id;
   if (map.getLayer('selected')) map.setFilter('selected', ['==', ['get', 'id'], id ?? -1]);
   const m = id == null ? null : SIM.meta.get(id);
-  document.getElementById('sel').textContent = m ? `sélection : ${m.name} — cliquer sur la carte pour l'y envoyer` : '';
+  document.getElementById('sel').textContent = m ? t('sel.unit', m.name) : '';
   refreshCard();
 }
 
@@ -886,8 +890,8 @@ function drawNight(env) {
 function weatherFeatures(env) {
   const out = [];
   env.zones.forEach((z, i) => {
-    const label = `${z.name}\n${[z.precip, `vis. ${(z.visibility / 1000).toFixed(z.visibility < 2000 ? 1 : 0)} km`, `nuages ${Math.round(z.cloud_cover * 8)}/8`].filter(Boolean).join(' · ')}`;
-    const snow = z.precip === 'neige' ? 1 : 0, pts = z.ring.slice(0, -1);
+    const label = `${z.name}\n${[z.precip, t('env.vis', fmtNum(z.visibility / 1000, z.visibility < 2000 ? 1 : 0)), t('env.clouds', Math.round(z.cloud_cover * 8))].filter(Boolean).join(' · ')}`;
+    const snow = z.precip === t('precip.snow') ? 1 : 0, pts = z.ring.slice(0, -1);
     out.push({ type: 'Feature', id: 2 * i, properties: { snow }, geometry: { type: 'Polygon', coordinates: [z.ring] } });
     // One label per zone, at the centre of its outline (a polygon label repeats on every tile).
     const c = pts.reduce((a, p) => [a[0] + p[0] / pts.length, a[1] + p[1] / pts.length], [0, 0]);
@@ -920,12 +924,12 @@ function addEnvLayers(map) {
 }
 
 function showEnv(env) {
-  const wind = env.wind_speed > 0.2 ? `vent ${String(Math.round(env.wind_from) % 360).padStart(3, '0')}°/${Math.round(env.wind_speed * 1.94384)} kt` : 'vent calme';
-  const vis = env.visibility >= 10000 ? 'vis. 10 km+' : `vis. ${(env.visibility / 1000).toFixed(env.visibility < 2000 ? 1 : 0)} km`;
-  const sky = env.sun_alt > -0.833 ? 'jour' : env.sun_alt > -6 ? 'crépuscule civil' : env.sun_alt > -12 ? 'crépuscule nautique' : env.sun_alt > -18 ? 'crépuscule astro.' : 'nuit';
-  const moon = env.moon_alt > 0 ? `lune ${Math.round(env.moon_illum * 100)} % à ${Math.round(env.moon_alt)}°` : 'lune couchée';
+  const wind = env.wind_speed > 0.2 ? t('env.wind', String(Math.round(env.wind_from) % 360).padStart(3, '0'), Math.round(env.wind_speed * 1.94384)) : t('env.calm');
+  const vis = env.visibility >= 10000 ? t('env.vis', '10+') : t('env.vis', fmtNum(env.visibility / 1000, env.visibility < 2000 ? 1 : 0));
+  const sky = t(env.sun_alt > -0.833 ? 'env.day' : env.sun_alt > -6 ? 'env.civil' : env.sun_alt > -12 ? 'env.nautical' : env.sun_alt > -18 ? 'env.astro' : 'env.night');
+  const moon = env.moon_alt > 0 ? t('env.moon', Math.round(env.moon_illum * 100), Math.round(env.moon_alt)) : t('env.moon_set');
   document.getElementById('env').textContent =
-    `soleil ${env.sun_alt.toFixed(0)}° (${sky}) · ${moon} · ${wind} · ${vis}${env.precip ? ' · ' + env.precip : ''} · ${Math.round(env.temperature)} °C`;
+    `${t('env.sun', env.sun_alt.toFixed(0), sky)} · ${moon} · ${wind} · ${vis}${env.precip ? ' · ' + env.precip : ''} · ${Math.round(env.temperature)} °C`;
 }
 
 function startEnvironment(map) {
@@ -965,46 +969,19 @@ function startEnvironment(map) {
 }
 
 // ---- Contact list (lot P4.10, panel P-05) -----------------------------------------------------
-const CLIST = { on: (() => { try { return localStorage.getItem('storm.clist') === '1'; } catch { return false; } })(), last: 0, sort: 'contact' };
-
-function refreshContactList(map, f) {
-  const el = document.getElementById('contactlist');
-  if (!CLIST.on || true) { el.style.display = 'none'; return; }
-  const now = performance.now();
-  if (now - CLIST.last < 1000) return;
-  CLIST.last = now;
-  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const DOM_FR = { 1: 'air', 2: 'surface', 4: 'sous-marin', 8: 'terrestre' };
-  const sensors = (by) => SENSOR_FR.filter((_, i) => by & (1 << i)).join(', ');
-  const key = { contact: (c) => c.contact, age: (c) => c.age, error: (c) => c.error, cls: (c) => -c.cls };
-  const list = [...f.contacts].sort((a, b) => key[CLIST.sort](a) - key[CLIST.sort](b) || a.contact - b.contact);
-  const rows = list.map((c) => {
-    const pm = c.platform != null && SIM.info && SIM.info.platforms ? SIM.info.platforms[c.platform] : null;
-    const what = pm ? esc(pm.name) : c.cls > 0 && c.domain ? DOM_FR[c.domain] || '?' : 'inconnu';
-    const err = c.passive ? 'relèvement' : c.error >= 1000 ? `${(c.error / 1000).toFixed(1)} km` : `${Math.round(c.error)} m`;
-    const kin = c.passive || c.spd < 0.5 ? '—' : `${Math.round(c.spd * 1.94384)} kt · ${String(Math.round(c.hdg) % 360).padStart(3, '0')}°`;
-    const age = c.age < 5 ? 'actif' : c.age < 120 ? `${c.age} s` : `${Math.round(c.age / 60)} min`;
-    return `<tr data-c="${c.contact}" class="c${c.cls}${c.age > 60 ? ' old' : ''}"><td>C${c.contact}</td><td>${what}</td><td>${CLASS_FR[c.cls] || ''}</td>`
-      + `<td>${kin}</td><td>${err}</td><td>${esc(sensors(c.by)) || '—'}</td><td>${age}</td></tr>`;
-  }).join('');
-  const th = (k, t) => `<th data-sort="${k}" class="${CLIST.sort === k ? 'on' : ''}">${t}</th>`;
-  el.innerHTML = `<div class="hd"><b>Contacts</b> <span>${f.contacts.length}</span></div><div class="scroll"><table><thead><tr>${th('contact', 'N°')}<th>Type</th>${th('cls', 'Classe')}`
-    + `<th>Vitesse · cap</th>${th('error', 'Erreur')}<th>Capteurs</th>${th('age', 'Âge')}</tr></thead><tbody>${rows || '<tr><td colspan="7">Aucun contact</td></tr>'}</tbody></table></div>`;
-  el.style.display = 'block';
-}
-
 function startContactList() {
   document.getElementById('clist').onclick = () => openPanel('contacts');
 }
 
 // ---- Sensor ranges of the selected unit (lot P4.10) ------------------------------------------
 const RANGES = { on: (() => { try { return localStorage.getItem('storm.ranges') === '1'; } catch { return false; } })() };
-const RANGE_COLOR = { radar: '#ffd23f', ESM: '#c792ea', visuel: '#9be37a', IR: '#ff9f43', 'sonar actif': '#4fc3f7', 'sonar passif': '#80deea' };
+// Colours by kind (dictionary keys sent by the application).
+const RANGE_COLOR = { 'sensor.radar': '#ffd23f', 'sensor.esm': '#c792ea', 'sensor.visual': '#9be37a', 'sensor.ir': '#ff9f43', 'sensor.sonar_active': '#4fc3f7', 'sensor.sonar_passive': '#80deea' };
 // Weapons (lot P6.10): reds and pinks, apart from the sensors' colours.
-const WEAPON_COLOR = { canon: '#ff5252', 'missile antichar': '#ff5fd2', 'canon automatique': '#ff9a9a', mitrailleuse: '#d9a0a0',
-  missile: '#ff4040', roquette: '#ff8a65', bombe: '#ff8a65', torpille: '#ff6e9a' };
-const DOMAINS = ['air', 'surface', 'sol', 'sous-marin'];
-const fmtKm = (r) => (r < 10 ? r.toFixed(1).replace('.', ',') : Math.round(r)) + ' km';
+const WEAPON_COLOR = { 'dw.gun': '#ff5252', 'dw.atgm': '#ff5fd2', 'dw.autocannon': '#ff9a9a', 'dw.mg': '#d9a0a0',
+  'wk.missile': '#ff4040', 'wk.rocket': '#ff8a65', 'wk.bomb': '#ff8a65', 'wk.torpedo': '#ff6e9a', 'wk.gun': '#ff5252' };
+const DOMAINS = ['dom.air', 'dom.surface', 'dom.ground', 'dom.subsurface'];
+const fmtKm = (r) => `${r < 10 ? fmtNum(r, 1) : Math.round(r)} km`;
 
 /** Range circles of the selected unit: sensors (dashed), weapons (solid) and the practical
  *  range of direct fire (dotted: a still crew opens fire on its own at a tank seen from the front
@@ -1019,19 +996,19 @@ function rangeFeatures(u) {
     const r = x.r50_km > 0 ? x.r50_km : x.range_km;
     if (r > 0 && (!best.has(x.kind) || best.get(x.kind).r < r)) best.set(x.kind, { r, r50: x.r50_km > 0 });
   }
-  for (const [kind, b] of best) rings.push({ k: 's', r: b.r, c: RANGE_COLOR[kind] || '#cccccc', t: `${kind} ${fmtKm(b.r)}${b.r50 ? ' (5 m², 50 %)' : ' (max.)'}` });
+  for (const [kind, b] of best) rings.push({ k: 's', r: b.r, c: RANGE_COLOR[kind] || '#cccccc', t: `${t(kind)} ${fmtKm(b.r)} ${t(b.r50 ? 'range.r50' : 'range.max')}` });
   const wbest = new Map();
-  const keep = (key, r, c, t, k) => { if (r > 0 && (!wbest.has(key) || wbest.get(key).r < r)) wbest.set(key, { k, r, c, t }); };
+  const keep = (key, r, c, text, k) => { if (r > 0 && (!wbest.has(key) || wbest.get(key).r < r)) wbest.set(key, { k, r, c, t: text }); };
   if (u.vehicle) for (const g of u.vehicle.guns) {
     const c = WEAPON_COLOR[g.kind] || '#ff8080';
-    keep(g.kind, g.range_km, c, `${g.kind} ${fmtKm(g.range_km)} (max.)`, 'w');
-    if (g.practical_km < g.range_km - 0.05) keep(g.kind + ' p', g.practical_km, c, `${g.kind} : tir ${fmtKm(g.practical_km)}`, 'p');
+    keep(g.kind, g.range_km, c, `${t(g.kind)} ${fmtKm(g.range_km)} ${t('range.max')}`, 'w');
+    if (g.practical_km < g.range_km - 0.05) keep(g.kind + ' p', g.practical_km, c, t('range.practical', t(g.kind), fmtKm(g.practical_km)), 'p');
   }
   for (const w of u.weapons || []) {
     const m = Math.max(...w.range_km);
-    if (!(m > 0) || w.kind === 'leurre') continue;
-    const doms = DOMAINS.filter((_, i) => w.range_km[i] >= m - 1e-6).join(', ');
-    keep(w.kind, m, WEAPON_COLOR[w.kind] || '#ff8080', `${w.kind} ${fmtKm(m)} (${doms})`, 'w');
+    if (!(m > 0) || w.kind === 'wk.decoy') continue;
+    const doms = DOMAINS.filter((_, i) => w.range_km[i] >= m - 1e-6).map((k) => t(k)).join(', ');
+    keep(w.kind, m, WEAPON_COLOR[w.kind] || '#ff8080', `${t(w.kind)} ${fmtKm(m)} (${doms})`, 'w');
   }
   rings.push(...wbest.values());
   // Labels spread round the circles so that they do not overlap.
@@ -1185,12 +1162,6 @@ function drawAi(v) {
     }
   } catch { /* style being replaced: redrawn at the next refresh */ }
   // The decisions are shown in their own window (lot P9.1).
-  const el = document.getElementById('ailog');
-  if (!v || !v.decisions.length || true) { el.style.display = 'none'; return; }
-  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const rows = v.decisions.slice().reverse().map((d) => `<div class="l ${d.level}"><span>${fmtClock(d.tick).replace(/^J\+\d+ /, '')} ${d.side === 0 ? 'bleu' : 'rouge'}</span> ${esc(d.text)}</div>`).join('');
-  el.innerHTML = `<div class="hd"><b>Décisions de l'IA</b></div><div class="scroll">${rows}</div>`;
-  el.style.display = 'block';
 }
 
 function refreshAi() {
@@ -1285,7 +1256,7 @@ function syncChecks() {
 function about() {
   const el = document.getElementById('about');
   el.innerHTML = `<div class="hd"><b>STORM</b> <button class="mini close">✕</button></div><p>${document.getElementById('ver').textContent}</p>`
-    + `<p>Simulation of Theater Operations, Realistic &amp; Multidomains. Projet personnel, sans diffusion.</p><p class="small">${document.getElementById('attrib').innerText.replace(/^.*?©/, '©')}</p>`;
+    + `<p>Simulation of Theater Operations, Realistic &amp; Multidomains. ${t('about.personal')}</p><p class="small">${document.getElementById('attrib').innerText.replace(/^.*?©/, '©')}</p>`;
   el.style.display = 'block';
   el.querySelector('.close').onclick = () => { el.style.display = 'none'; };
 }
@@ -1335,40 +1306,40 @@ function profileSvg(p) {
 /** Degrees and decimal minutes, e.g. 54°21,456′ N. */
 function dm(v, pos, neg) {
   const a = Math.abs(v), d = Math.floor(a), m = (a - d) * 60;
-  return `${d}°${m.toFixed(3).padStart(6, '0').replace('.', ',')}′ ${v >= 0 ? pos : neg}`;
+  return `${d}°${m.toFixed(3).padStart(6, '0').replace('.', I18N.lang === 'fr' ? ',' : '.')}′ ${v >= 0 ? pos : neg}`;
 }
 
-const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+const COMPASS = ['dir.n', 'dir.ne', 'dir.e', 'dir.se', 'dir.s', 'dir.sw', 'dir.w', 'dir.nw'];
 
 /** Right click on land: elevation, cover, slope, going across country, nearest road. */
-function terrainHtml(t, ll) {
-  const where = `<span class="dim">${dm(ll.lat, 'N', 'S')} · ${dm(ll.lng, 'E', 'O')}</span>`;
-  if (!t.ok) return `<b>Terrain</b><br>${where}<br>Pas de données terrestres (dossier géographique incomplet).`;
-  const n = (x) => Math.round(x).toLocaleString('fr-FR');
+function terrainHtml(ti, ll) {
+  const where = `<span class="dim">${dm(ll.lat, 'N', 'S')} · ${dm(ll.lng, 'E', t('dir.w_letter'))}</span>`;
+  const title = `<b>${t('terrain.title')}</b><br>${where}<br>`;
+  if (!ti.ok) return title + t('terrain.no_data');
+  const n = (x) => fmtNum(x, 0);
   const rows = [];
-  const water = t.cover === 'water';
-  rows.push(water ? `niveau de l'eau ${n(t.elevation)} m` : `altitude ${n(t.elevation)} m${t.bare ? ' (sol nu)' : ' (relief de surface)'}`);
-  const above = t.surface - t.elevation;
-  if (t.bare && above >= 2) rows.push(`sommet des arbres ou des toits ${n(t.surface)} m (+${n(above)} m)`);
-  rows.push(`sol : <b>${t.cover_name}</b>${t.obstacle > 0 ? ` · obstacle à la vue ${n(t.obstacle)} m` : ''}`);
-  if (!water && t.cover !== 'unknown') {
-    rows.push(`pente ${t.slope < 1 ? '< 1' : n(t.slope)} %${t.slope >= 1 ? ` vers le ${COMPASS[Math.round(t.aspect / 45) % 8]}` : ''}`);
-    const g = (x) => (x <= 0 ? 'infranchissable' : `${n(x)} %`);
-    rows.push(`tout-terrain : chenillés ${g(t.going_tracked)} · roues ${g(t.going_wheeled)} <span class="dim">de la vitesse sur route</span>`);
+  const water = ti.cover === 'water';
+  rows.push(water ? t('terrain.water_level', n(ti.elevation)) : t(ti.bare ? 'terrain.altitude_bare' : 'terrain.altitude_surface', n(ti.elevation)));
+  const above = ti.surface - ti.elevation;
+  if (ti.bare && above >= 2) rows.push(t('terrain.canopy', n(ti.surface), n(above)));
+  rows.push(t('terrain.cover', ti.cover_name) + (ti.obstacle > 0 ? ` · ${t('terrain.obstacle', n(ti.obstacle))}` : ''));
+  if (!water && ti.cover !== 'unknown') {
+    rows.push(ti.slope >= 1 ? t('terrain.slope_to', n(ti.slope), t(COMPASS[Math.round(ti.aspect / 45) % 8])) : t('terrain.slope', '< 1'));
+    const g = (x) => (x <= 0 ? t('terrain.impassable') : `${n(x)} %`);
+    rows.push(t('terrain.going', g(ti.going_tracked), g(ti.going_wheeled)));
   }
-  if (water) rows.push('eau (lac, lagune, rivière) : franchissable seulement par un pont ou un gué de moins de 50 m');
-  if (t.road) {
-    const r = t.road;
-    let txt = `${r.bridge ? 'pont sur ' : ''}${r.class} à ${n(r.distance)} m`;
-    if (r.bridge) txt += r.limit_t ? ` · charge limite ${n(r.limit_t)} t` : ' · tout véhicule';
-    if (r.destroyed) txt += ' · <b>détruit</b>';
+  if (water) rows.push(t('terrain.water'));
+  if (ti.road) {
+    const r = ti.road;
+    let txt = t(r.bridge ? 'terrain.bridge' : 'terrain.road', r.class, n(r.distance));
+    if (r.bridge) txt += ' · ' + (r.limit_t ? t('terrain.limit', n(r.limit_t)) : t('terrain.any_vehicle'));
+    if (r.destroyed) txt += ` · <b>${t('terrain.destroyed')}</b>`;
     rows.push(txt);
-  } else rows.push('aucune route à moins de 500 m');
-  return `<b>Terrain</b><br>${where}<br>${rows.join('<br>')}`;
+  } else rows.push(t('terrain.no_road'));
+  return title + rows.join('<br>');
 }
 
 function startOcean(map) {
-  const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   const pop = new maplibregl.Popup({ closeButton: true, closeOnClick: true, maxWidth: '280px', className: 'ocean' });
   map.on('contextmenu', async (e) => {
     e.preventDefault();
@@ -1379,9 +1350,10 @@ function startOcean(map) {
       else {
         const s = p.points[0], deep = p.points[p.points.length - 1];
         const min = p.points.reduce((a, q) => (q[1] < a[1] ? q : a));
-        html = `<b>Célérité du son — ${MONTHS[p.month - 1]}</b><br>${profileSvg(p)}<br>`
-          + `surface ${s[1].toFixed(1)} m/s · ${s[2].toFixed(1)} °C · fond ${Math.round(deep[0])} m<br>`
-          + `minimum ${min[1].toFixed(1)} m/s à ${Math.round(min[0])} m`;
+        const month = new Date(Date.UTC(2000, p.month - 1, 1)).toLocaleString(I18N.lang === 'fr' ? 'fr-FR' : 'en-GB', { month: 'long', timeZone: 'UTC' });
+        html = `<b>${t('ocean.title', month)}</b><br>${profileSvg(p)}<br>`
+          + t('ocean.surface', fmtNum(s[1], 1), fmtNum(s[2], 1), Math.round(deep[0])) + '<br>'
+          + t('ocean.minimum', fmtNum(min[1], 1), Math.round(min[0]));
       }
       pop.setLngLat(e.lngLat).setHTML(html).addTo(map);
     } catch (err) { report('ocean', err); }
@@ -1391,7 +1363,17 @@ function startOcean(map) {
 /** Land-cover layer switch, kept across theme changes and sessions. */
 const LANDCOVER = { on: (() => { try { return localStorage.getItem('storm.landcover') === '1'; } catch { return false; } })() };
 
+/** Language of the last session (French the first time), given to the application. */
+async function initLang() {
+  if (!tauri) return;
+  let lang = 'fr';
+  try { lang = localStorage.getItem('storm.lang') || 'fr'; } catch { /* storage unavailable */ }
+  await tauri.core.invoke('ui_lang', { lang });
+  await loadDict();
+}
+
 async function start() {
+  await initLang().catch((e) => report('lang', e));
   let geo = { root: '', elevation: null, vector: null, landcover: null };
   if (tauri) {
     try { geo = await tauri.core.invoke('geo_info'); } catch (e) { report('geo_info', e); }
@@ -1400,7 +1382,7 @@ async function start() {
   let themeKey = geo.theme || (() => { try { return localStorage.getItem('storm.theme'); } catch { return null; } })() || 'modern';
   if (!THEMES[themeKey]) themeKey = 'modern';
   const select = document.getElementById('theme');
-  for (const [k, t] of Object.entries(THEMES)) select.add(new Option(t.label, k, false, k === themeKey));
+  for (const [k, th] of Object.entries(THEMES)) select.add(new Option(th.label, k, false, k === themeKey));
   document.body.dataset.theme = themeKey;
   setNtdsPalette(THEMES[themeKey]);
   const style = tauri ? theatreStyle(geo, THEMES[themeKey]) : fallbackStyle();
@@ -1426,6 +1408,10 @@ async function start() {
     document.body.dataset.theme = themeKey;
     setNtdsPalette(THEMES[themeKey]);
     try { localStorage.setItem('storm.theme', themeKey); } catch { /* storage unavailable */ }
+    restyle();
+  };
+  // A new style for the map: theme changed, or the language of the place names.
+  const restyle = () => {
     if (!tauri) return;
     // The basemap icons follow the theme's flavor (dark or light).
     sprite = SPRITES[THEMES[themeKey].base || 'dark'] || sprite;
@@ -1439,9 +1425,20 @@ async function start() {
   map.on('error', (e) => report(`map${e.sourceId ? ' [' + e.sourceId + ']' : ''}${e.error && e.error.url ? ' ' + e.error.url : ''}`, e.error || e));
   map.on('idle', () => { document.getElementById('zoom').textContent = `z ${map.getZoom().toFixed(1)}`; });
 
-  const missing = [!geo.vector && 'vector basemap', !geo.elevation && 'elevation'].filter(Boolean);
-  status(tauri ? (missing.length ? `geo data in ${geo.root}: missing ${missing.join(', ')}` : `theatre: Baltic · data ${geo.root}`)
+  const missing = [!geo.vector && 'status.no_vector', !geo.elevation && 'status.no_elevation'].filter(Boolean);
+  status(tauri ? (missing.length ? t('status.geo_missing', geo.root, missing.map((k) => t(k)).join(', ')) : t('status.theatre', geo.root))
     : 'browser preview: coastlines only');
+  // Change of language (menu Options): place names, weather line, menu ticks.
+  let shownLang = I18N.lang;
+  onLang((lang) => {
+    if (lang === shownLang) return;         // the same dictionary loaded again (start-up)
+    shownLang = lang;
+    try { localStorage.setItem('storm.lang', lang); } catch { /* storage unavailable */ }
+    restyle();
+    if (ENV.last) showEnv(ENV.last);
+    if (SIM.info && SIM.info.scenario) status(t('status.scenario', SIM.info.scenario, SIM.info.units.length));
+    setTimeout(syncChecks, 300);
+  });
 
   const lc = document.getElementById('landcover');
   lc.disabled = !geo.landcover;

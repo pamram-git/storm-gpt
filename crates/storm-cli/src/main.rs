@@ -328,7 +328,8 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
     }
     // Engagements (lot P5.10): the whole log in words (STORM_LOG=1), else a count by kind.
     let pname = |i: u32| base.platforms.get(i as usize).map(|p| p.name.clone()).unwrap_or_default();
-    let lines = scenario::log::lines(&e, &l.names, &pname, None, usize::MAX);
+    let lang = scenario::i18n::Lang::parse(&std::env::var("STORM_LANG").unwrap_or_default());
+    let lines = scenario::log::lines(&e, &l.names, &pname, None, usize::MAX, lang);
     if std::env::var("STORM_LOG").is_ok() {
         for x in &lines { println!("  T+{:>6.1} min  {}", x.tick as f64 * TICK_S / 60.0, x.text); }
     }
@@ -340,7 +341,7 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
         if std::env::var("STORM_AI_LOG").is_ok() {
             for d in e.decisions() {
                 let side = if d.side == 0 { "bleu" } else { "rouge" };
-                println!("  T+{:>6.1} min  IA {side} {:?}: {}", d.tick.0 as f64 * TICK_S / 60.0, d.level, d.text);
+                println!("  T+{:>6.1} min  IA {side} {:?}: {}", d.tick.0 as f64 * TICK_S / 60.0, d.level, scenario::i18n::msg(lang, &d.text));
             }
         }
         println!("AI decisions: {} ; orders lost (out of reach): {} ; missions: {}", e.decisions().len(), e.ai_orders_lost(),

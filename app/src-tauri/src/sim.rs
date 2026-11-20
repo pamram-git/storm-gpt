@@ -43,6 +43,8 @@ use storm_core::engine::{Command, Engine, Motion, Task, UnitId};
 use storm_core::math::DEG;
 use storm_core::time::TICK_S;
 use storm_data::Base;
+
+use crate::ui::{lang, t};
 use tauri::ipc::{Channel, InvokeResponseBody};
 
 pub const UNITS: usize = 2000;
@@ -138,7 +140,7 @@ fn formation_metas(base: &Base, engine: &Engine) -> Vec<FormationMeta> {
         }
         let n = f.units.len();
         let function = if 2 * tank > n { "UCA---" } else if 2 * carrier > n { "UCIZ--" } else if 2 * sam > n { "UCD---" } else { "UC----" };
-        let (ech, echelon) = if n <= 5 { ('D', "section") } else if n <= 20 { ('E', "compagnie") } else { ('F', "bataillon") };
+        let (ech, echelon) = if n <= 5 { ('D', "echelon.platoon") } else if n <= 20 { ('E', "echelon.company") } else { ('F', "echelon.battalion") };
         let sidc = format!("S{}GP{function}-{ech}---", if side == 1 { 'H' } else { 'F' });
         FormationMeta { id: i as u32, name: f.name.clone(), side, units, sidc, echelon: echelon.into() }
     }).collect()
@@ -216,11 +218,9 @@ fn saves_dir() -> PathBuf {
     home.join("Documents").join("STORM").join("sauvegardes")
 }
 
-/// French name of a road class (lot P6.2).
-fn road_fr(c: Option<storm_core::roads::RoadClass>) -> &'static str {
-    use storm_core::roads::RoadClass::*;
-    match c { Some(Motorway) => "autoroute", Some(Trunk) => "voie express", Some(Primary) => "route principale", Some(Secondary) => "route secondaire",
-              Some(Tertiary) => "route locale", Some(Minor) => "petite route", Some(Track) => "piste", None => "hors route" }
+/// Name of a road class (lot P6.2), or "off road".
+fn road_fr(c: Option<storm_core::roads::RoadClass>) -> String {
+    c.map_or_else(|| t("road.none", &[]), |c| t(road_name(c), &[]))
 }
 
 /// Equipment base: `STORM_BASE`, else a `storm-base*.bin` next to the executable, else the P0
@@ -657,7 +657,7 @@ pub struct EnvView {
 }
 
 fn precip_name(p: storm_core::weather::Precip) -> String {
-    match p { storm_core::weather::Precip::None => "", storm_core::weather::Precip::Rain => "pluie", storm_core::weather::Precip::Snow => "neige" }.into()
+    match p { storm_core::weather::Precip::None => String::new(), storm_core::weather::Precip::Rain => t("precip.rain", &[]), storm_core::weather::Precip::Snow => t("precip.snow", &[]) }
 }
 
 /// Simulated date, Sun and Moon, weather at a point (degrees) and the weather zones.
@@ -694,7 +694,7 @@ pub fn sim_env(sim: tauri::State<'_, Sim>, lat: f64, lon: f64) -> Result<EnvView
 #[derive(serde::Serialize)]
 pub struct SensorRow {
     name: String,
-    /// "radar", "ESM", "visuel", "IR", "sonar actif", "sonar passif".
+    /// Dictionary key of the kind: "sensor.radar", "sensor.esm", "sensor.visual"…
     kind: String,
     on: bool,
     /// Radiates when on.
@@ -706,10 +706,10 @@ pub struct SensorRow {
 
 #[derive(serde::Serialize)]
 pub struct UnitCard {
-    /// Kind of platform in French ("char de bataille", "frégate", "avion de chasse"…) and its nations.
+    /// Kind of platform in the interface language ("char de bataille", "frigate"…) and its nations.
     category: String,
     nations: String,
-    /// Emission state ("silence", "navigation", "radars", "tout actif") and sensors (lot P4.8).
+    /// Emission state as a dictionary key ("emcon.silent"…) and sensors (lot P4.8).
     emcon: String,
     sensors: Vec<SensorRow>,
     id: u32,
@@ -744,7 +744,7 @@ pub struct UnitCard {
 
 #[derive(serde::Serialize)]
 pub struct CommsView {
-    /// "relié", "isolé", "silence radio", or "partage parfait" (side without means).
+    /// Dictionary key: "net.linked", "net.isolated", "net.silent", or "net.perfect" (side without means).
     state: String,
     /// Path to the root: quality in words, delay (s), hops, next unit, root.
     quality: String,
@@ -755,14 +755,14 @@ pub struct CommsView {
     is_root: bool,
     silent: bool,
     means: Vec<CommRow>,
-    /// Order delay setting of the scenario ("aucun", "simplifié", "réaliste").
+    /// Order delay setting of the scenario (key "delays.none", "delays.simplified", "delays.realistic").
     delays: String,
 }
 
 #[derive(serde::Serialize)]
 pub struct CommRow {
     name: String,
-    /// "radio", "liaison de données", "satellite", "liaison d'arme", "bouées", "autre".
+    /// Dictionary key: "means.voice", "means.datalink", "means.satcom", "means.weapon_link"…
     role: String,
     /// km; 0: no distance limit.
     range_km: f64,
@@ -774,30 +774,30 @@ pub struct CommRow {
 
 /// Quality grade in words (DB3K EnumCommQuality).
 fn quality_fr(q: u8) -> &'static str {
-    match q { 0 => "aucune", 1 => "position générale", 2 => "image tactique", 3 => "défense aérienne déportée", 4 => "défense antimissile", _ => "vidéo" }
+    match q { 0 => "netq.none", 1 => "netq.position", 2 => "netq.picture", 3 => "netq.remote_ad", 4 => "netq.bmd", _ => "netq.video" }
 }
 
 fn comms_view(e: &Engine, u: &storm_core::engine::Unit, names: &BTreeMap<u32, String>) -> Option<CommsView> {
     use storm_core::engine::comms::{hop_delay, CommRole as R, OrderDelays};
     let c = e.comms();
     let fits = c.fits.get(&u.id)?;
-    let name = |id: UnitId| names.get(&id.0).cloned().unwrap_or_else(|| format!("unité {}", id.0));
+    let name = |id: UnitId| names.get(&id.0).cloned().unwrap_or_else(|| t("unit.n", &[&id.0.to_string()]));
     let means = fits.iter().filter_map(|f| {
         let m = c.models.get(f.model as usize)?;
-        let role = match m.role { R::Voice => "radio", R::TacticalLink => "liaison de données", R::Satcom => "satellite", R::WeaponLink => "liaison d'arme", R::Sonobuoy => "bouées", R::Other => "autre" };
-        Some(CommRow { name: m.name.clone(), role: role.into(), range_km: m.range / 1000.0, quality: quality_fr(m.quality).into(), delay_s: hop_delay(m.latency),
+        let role = match m.role { R::Voice => "means.voice", R::TacticalLink => "means.datalink", R::Satcom => "means.satcom", R::WeaponLink => "means.weapon_link", R::Sonobuoy => "means.sonobuoy", R::Other => "means.other" }.to_string();
+        Some(CommRow { name: m.name.clone(), role, range_km: m.range / 1000.0, quality: t(quality_fr(m.quality), &[]), delay_s: hop_delay(m.latency),
                        jam_resistant: m.jam_resistant, relay: f.relay })
     }).collect();
     let silent = c.silent.contains(&u.id);
     let net = c.nets.get(&u.side);
     let root = net.and_then(|n| n.root);
     let reach = c.reach(u.side, u.id);
-    let state = if !c.networked.contains(&u.side) { "partage parfait" } else if silent { "silence radio" } else if reach.is_some() { "relié" } else { "isolé" };
-    let delays = match c.delays { OrderDelays::None => "aucun", OrderDelays::Simplified => "simplifié", OrderDelays::Realistic => "réaliste" };
+    let state = if !c.networked.contains(&u.side) { "net.perfect" } else if silent { "net.silent" } else if reach.is_some() { "net.linked" } else { "net.isolated" }.to_string();
+    let delays = match c.delays { OrderDelays::None => "delays.none", OrderDelays::Simplified => "delays.simplified", OrderDelays::Realistic => "delays.realistic" }.to_string();
     Some(CommsView {
-        state: state.into(), quality: reach.map(|r| quality_fr(r.quality)).unwrap_or("—").into(), delay_s: reach.map(|r| r.delay).unwrap_or(0.0),
+        state, quality: reach.map_or_else(|| "—".to_string(), |r| t(quality_fr(r.quality), &[])), delay_s: reach.map(|r| r.delay).unwrap_or(0.0),
         hops: reach.map(|r| u32::from(r.hops)).unwrap_or(0), via: reach.and_then(|r| r.via).map(name), root: root.map(name), is_root: root == Some(u.id),
-        silent, means, delays: delays.into(),
+        silent, means, delays,
     })
 }
 
@@ -866,24 +866,24 @@ fn vehicle_view(e: &Engine, id: UnitId) -> Option<VehicleView> {
     let mm = |a: [f64; 7]| a.map(|x| (x * 1000.0).round() as u32);
     let d = v.damage;
     let mut damage = vec![];
-    if d.immobilised { damage.push("immobilisé".to_string()); }
-    if d.weapons_out { damage.push("armement hors service".into()); }
-    if d.optics_out { damage.push("optique hors service".into()); }
-    let rf = match v.rangefinder { 3 => "télémètre laser", 2 => "télémètre optique", 1 => "hausse simple", _ => "sans télémètre" };
+    if d.immobilised { damage.push(t("dmg.immobilised", &[])); }
+    if d.weapons_out { damage.push(t("dmg.weapons_out", &[])); }
+    if d.optics_out { damage.push(t("dmg.optics_out", &[])); }
+    let rf = t(match v.rangefinder { 3 => "rf.laser", 2 => "rf.optical", 1 => "rf.simple", _ => "rf.none" }, &[]);
     let guns = v.guns.iter().filter_map(|g| {
         let m = e.direct_model(g.model)?;
-        let kind = match m.kind { DKind::Gun => "canon", DKind::Autocannon => "canon automatique", DKind::Atgm { .. } => "missile antichar", DKind::MachineGun => "mitrailleuse" };
+        let kind = match m.kind { DKind::Gun => "dw.gun", DKind::Autocannon => "dw.autocannon", DKind::Atgm { .. } => "dw.atgm", DKind::MachineGun => "dw.mg" };
         Some(GunRow { name: m.name.clone(), kind: kind.into(), range_km: m.range / 1000.0,
             practical_km: storm_core::engine::combat::practical_range(v, g, m) / 1000.0, he: g.he, ap: g.ap, heat: g.heat, sabot: g.sabot, ready: g.next <= e.tick() })
     }).collect();
     Some(VehicleView {
         ke: mm(v.ke), ce: mm(v.ce),
-        era: v.era.map(|x| match x { Era::Light => "léger (Kontakt-1)", Era::Heavy => "lourd (Kontakt-5)", Era::Relikt => "Relikt" }.to_string()),
+        era: v.era.map(|x| t(match x { Era::Light => "era.light", Era::Heavy => "era.heavy", Era::Relikt => "era.relikt" }, &[])),
         bricks: v.era_left.iter().map(|&b| u32::from(b)).sum(), era_in_armour: v.era_in_armour.iter().any(|&b| b),
-        aps: (v.aps_shots > 0 || v.aps_hard).then(|| if v.aps_hard { "destructive" } else { "brouillage" }.to_string()), aps_shots: v.aps_shots, smoke: v.smoke,
-        sights: format!("{rf}{}{}", if v.stabilised { " · stabilisé" } else { " · non stabilisé" }, if v.thermal { " · caméra thermique" } else { "" }),
+        aps: (v.aps_shots > 0 || v.aps_hard).then(|| t(if v.aps_hard { "aps.hard" } else { "aps.soft" }, &[])), aps_shots: v.aps_shots, smoke: v.smoke,
+        sights: format!("{rf} · {}{}", t(if v.stabilised { "sights.stabilised" } else { "sights.unstabilised" }, &[]), if v.thermal { format!(" · {}", t("sights.thermal", &[])) } else { String::new() }),
         fire_control: (v.fire_control * 100.0).round() as u32,
-        class: match v.class { VClass::Tank { carousel: true } => "char (carrousel)", VClass::Tank { .. } => "char", VClass::Carrier => "véhicule de combat ou transport", VClass::Light => "véhicule léger" }.into(),
+        class: t(match v.class { VClass::Tank { carousel: true } => "vclass.tank_carousel", VClass::Tank { .. } => "vclass.tank", VClass::Carrier => "vclass.carrier", VClass::Light => "vclass.light" }, &[]),
         crew: u32::from(v.crew), crew_lost: u32::from(d.crew_lost), damage, hits: d.hits, guns,
     })
 }
@@ -893,7 +893,7 @@ pub struct WeaponRow {
     /// Launcher index (for the fire order).
     launcher: u16,
     name: String,
-    /// "missile", "canon", "roquette", "bombe", "torpille", "leurre".
+    /// Dictionary key of the kind: "wk.missile", "wk.gun", "wk.rocket"…
     kind: String,
     ready: u32,
     /// Rounds in the mount's reserve and in the magazines.
@@ -929,24 +929,24 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             Motion::Kinematic => ("kinematic", 0.0, 0.0, 0.0),
         };
         let task = match u.task {
-            _ if !u.alive => "détruit".to_string(),
-            Task::Idle => "en attente".into(),
-            Task::Goto { .. } => "en route".into(),
+            _ if !u.alive => t("task.destroyed", &[]),
+            Task::Idle => t("task.idle", &[]),
+            Task::Goto { .. } => t("task.goto", &[]),
             Task::Drive { leg, .. } => match e.drive(u.id).and_then(|w| w.get(leg as usize)) {
-                Some(p) if p.road.is_some() => format!("sur route · {}", road_fr(p.road)),
-                _ => "en route · hors route".into(),
+                Some(p) if p.road.is_some() => t("task.on_road", &[&road_fr(p.road)]),
+                _ => t("task.off_road", &[]),
             },
-            Task::Patrol { route, leg, .. } => format!("patrouille {} · point {}", route + 1, leg + 1),
-            Task::ReturnToBase => "retour à la base".into(),
-            Task::Evade { .. } => "esquive un missile".into(),
-            Task::Grounded { until } => format!("au sol · départ dans {} min", (until.0.saturating_sub(e.tick().0) as f64 * TICK_S / 60.0).ceil()),
+            Task::Patrol { route, leg, .. } => t("task.patrol", &[&(route + 1).to_string(), &(leg + 1).to_string()]),
+            Task::ReturnToBase => t("task.rtb", &[]),
+            Task::Evade { .. } => t("task.evade", &[]),
+            Task::Grounded { until } => t("task.grounded", &[&format!("{}", (until.0.saturating_sub(e.tick().0) as f64 * TICK_S / 60.0).ceil())]),
         };
         // Mission of the unit (lot P8.2), when it has one.
-        let task = match e.mission_of(u.id).and_then(|m| e.missions().get(&m)) { Some(m) => format!("{task} · mission {} ({})", m.name, m.kind.label()), None => task };
+        let task = match e.mission_of(u.id).and_then(|m| e.missions().get(&m)) { Some(m) => t("task.with_mission", &[&task, &m.name, &t(m.kind.label(), &[])]), None => task };
         let sensors = e.fits(u.id).iter().filter_map(|f| {
             let m = e.sensor_model(f.model)?;
             use storm_core::engine::sense::SensorKind as K;
-            let kind = match m.kind { K::Radar => "radar", K::Esm => "ESM", K::Visual => "visuel", K::Infrared => "IR", K::SonarActive => "sonar actif", K::SonarPassive => "sonar passif" };
+            let kind = match m.kind { K::Radar => "sensor.radar", K::Esm => "sensor.esm", K::Visual => "sensor.visual", K::Infrared => "sensor.ir", K::SonarActive => "sensor.sonar_active", K::SonarPassive => "sensor.sonar_passive" };
             Some(SensorRow { name: m.name.clone(), kind: kind.into(), on: f.on, emits: m.kind.emits(), range_km: m.range_max / 1000.0, r50_km: m.radar.map(|r| r.r50_5m2 / 1000.0).unwrap_or(0.0) })
         }).collect();
         use storm_core::engine::damage::SysState;
@@ -956,21 +956,21 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             (storm_core::engine::damage::SysKind::Launcher(j), SysState::Damaged { .. } | SysState::Destroyed) => Some(j), _ => None }).collect()).unwrap_or_default();
         let weapons = e.arsenal(u.id).map(|a| a.launchers.iter().enumerate().filter_map(|(j, l)| {
             let m = e.weapon_model(l.weapon)?;
-            let kind = match m.kind { K::Missile => "missile", K::Gun => "canon", K::Rocket => "roquette", K::Bomb => "bombe", K::Torpedo => "torpille", K::Decoy => "leurre", K::Other => "autre" };
+            let kind = match m.kind { K::Missile => "wk.missile", K::Gun => "wk.gun", K::Rocket => "wk.rocket", K::Bomb => "wk.bomb", K::Torpedo => "wk.torpedo", K::Decoy => "wk.decoy", K::Other => "wk.other" };
             let stores: u32 = a.stores.iter().filter(|s| s.weapon == l.weapon).map(|s| s.count).sum();
             Some(WeaponRow { launcher: j as u16, name: m.name.clone(), kind: kind.into(), ready: l.ready, reserve: l.reserve + stores,
                              range_km: m.range_max.map(|r| r / 1000.0), out: out_launchers.contains(&(j as u16)), busy: l.salvo.is_some() })
         }).collect()).unwrap_or_default();
         let damage = hull.filter(|h| h.dp_lost > 0.0).map(|h| DamageView {
             lost: (h.dp_lost / h.dp_max).min(1.0), flooding: h.flooding(), fires: h.zones.iter().filter(|z| z.fire > 0.0).count() as u32,
-            systems: h.systems.iter().filter(|s| s.state != SysState::Ok).map(|s| format!("{} {}", storm_scenario::log::system_name(e, u.id, s.kind),
-                if s.state == SysState::Destroyed { "détruit" } else { "hors service" })).collect(),
+            systems: h.systems.iter().filter(|s| s.state != SysState::Ok).map(|s| t(if s.state == SysState::Destroyed { "sys.destroyed" } else { "sys.down" },
+                &[&storm_scenario::log::system_name(e, u.id, s.kind, lang())])).collect(),
         });
         // Radar or communications jammers (lot P7.5).
         let jamming = match (e.jammers(u.id).map(|v| v.iter().any(|j| j.on)), e.comms().jammers.get(&u.id).map(|v| v.iter().any(|j| j.on))) {
             (Some(a), Some(b)) => Some(a || b), (a, b) => a.or(b),
         };
-        let (category, nations) = base.platforms.get(u.platform as usize).map(|p| (storm_data::app6::label_fr(p).to_string(), p.nations.join(", "))).unwrap_or_default();
+        let (category, nations) = base.platforms.get(u.platform as usize).map(|p| (t(storm_data::app6::category_key(p), &[]), p.nations.join(", "))).unwrap_or_default();
         Some(UnitCard { category, nations, emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
                         kind: kind.into(), fuel: u.fuel, fuel_max, bingo, battery: u.battery, battery_max, task,
                         roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(), weapons, jamming, damage,
@@ -988,7 +988,7 @@ pub fn sim_log(sim: tauri::State<'_, Sim>, god: bool, max: Option<usize>) -> Res
     let names = sim.names.clone();
     sim.inspect(move |e| {
         let pname = |i: u32| base.platforms.get(i as usize).map(|p| p.name.clone()).unwrap_or_default();
-        storm_scenario::log::lines(e, &names, &pname, if god { None } else { Some(PLAYER_SIDE) }, max.unwrap_or(80))
+        storm_scenario::log::lines(e, &names, &pname, if god { None } else { Some(PLAYER_SIDE) }, max.unwrap_or(80), lang())
     })
 }
 
@@ -1039,10 +1039,10 @@ pub fn sim_ai(sim: tauri::State<'_, Sim>, god: bool) -> Result<AiView, String> {
         let shown = |side: u8| god || (side == PLAYER_SIDE && !sides.contains(&side));
         let missions = e.missions().values().filter(|m| m.state == MissionState::Active && shown(m.side)).filter_map(|m| {
             let z = m.kind.zone().or_else(|| m.legs.keys().filter_map(|id| e.unit(*id)).next().map(|u| storm_core::engine::missions::Zone { lat: u.lat, lon: u.lon, radius: 5_000.0 }))?;
-            Some(MissionView { side: m.side, name: m.name.clone(), label: m.kind.label().into(), state: "active".into(), lon: z.lon / DEG, lat: z.lat / DEG, radius: z.radius, units: m.legs.len() })
+            Some(MissionView { side: m.side, name: m.name.clone(), label: t(m.kind.label(), &[]), state: "active".into(), lon: z.lon / DEG, lat: z.lat / DEG, radius: z.radius, units: m.legs.len() })
         }).collect();
         let decisions = if god {
-            e.decisions().iter().rev().take(80).rev().map(|d| DecisionView { tick: d.tick.0, side: d.side, level: format!("{:?}", d.level), text: d.text.clone() }).collect()
+            e.decisions().iter().rev().take(80).rev().map(|d| DecisionView { tick: d.tick.0, side: d.side, level: format!("{:?}", d.level), text: storm_scenario::i18n::msg(lang(), &d.text) }).collect()
         } else { Vec::new() };
         AiView { sides, missions, decisions }
     })
@@ -1111,18 +1111,18 @@ pub struct RoadInfo {
 fn cover_key(c: storm_core::ground::Cover) -> (&'static str, &'static str) {
     use storm_core::ground::Cover::*;
     match c {
-        Unknown => ("unknown", "inconnu"), Tree => ("tree", "forêt"), Shrub => ("shrub", "broussailles"),
-        Grass => ("grass", "prairie"), Crop => ("crop", "cultures"), Built => ("built", "zone bâtie"),
-        Bare => ("bare", "sol nu"), Snow => ("snow", "neige et glace"), Water => ("water", "eau"),
-        Wetland => ("wetland", "zone humide"), Mangrove => ("mangrove", "mangrove"), Moss => ("moss", "mousses et lichens"),
+        Unknown => ("unknown", "cover.unknown"), Tree => ("tree", "cover.tree"), Shrub => ("shrub", "cover.shrub"),
+        Grass => ("grass", "cover.grass"), Crop => ("crop", "cover.crop"), Built => ("built", "cover.built"),
+        Bare => ("bare", "cover.bare"), Snow => ("snow", "cover.snow"), Water => ("water", "cover.water"),
+        Wetland => ("wetland", "cover.wetland"), Mangrove => ("mangrove", "cover.mangrove"), Moss => ("moss", "cover.moss"),
     }
 }
 
 fn road_name(c: storm_core::roads::RoadClass) -> &'static str {
     use storm_core::roads::RoadClass::*;
     match c {
-        Motorway => "autoroute", Trunk => "voie express", Primary => "route principale", Secondary => "route secondaire",
-        Tertiary => "route locale", Minor => "petite route", Track => "piste",
+        Motorway => "road.motorway", Trunk => "road.trunk", Primary => "road.primary", Secondary => "road.secondary",
+        Tertiary => "road.tertiary", Minor => "road.minor", Track => "road.track",
     }
 }
 
@@ -1137,7 +1137,7 @@ fn terrain_at(land: Option<&storm_geo::land::GeoLand>, roads: Option<&storm_core
               broken: &std::collections::BTreeSet<u32>, lat: f64, lon: f64) -> TerrainInfo {
     use storm_core::ground::{slope_factor, Cover};
     let Some(land) = land else {
-        return TerrainInfo { ok: false, elevation: 0.0, bare: false, surface: 0.0, cover: "unknown".into(), cover_name: "inconnu".into(),
+        return TerrainInfo { ok: false, elevation: 0.0, bare: false, surface: 0.0, cover: "unknown".into(), cover_name: t("cover.unknown", &[]),
             obstacle: 0.0, slope: 0.0, aspect: 0.0, going_tracked: 0.0, going_wheeled: 0.0, road: None };
     };
     let bare = land.bare_only(lat, lon);
@@ -1159,14 +1159,14 @@ fn terrain_at(land: Option<&storm_geo::land::GeoLand>, roads: Option<&storm_core
             let (la, lo) = (lat * DEG, lon * DEG);
             net.nearest_section(la, lo, 500.0).map(|(s, d)| {
                 let sec = net.data.sections[s as usize];
-                RoadInfo { class: road_name(sec.class).into(), distance: d, bridge: sec.bridge,
+                RoadInfo { class: t(road_name(sec.class), &[]), distance: d, bridge: sec.bridge,
                            limit_t: if sec.bridge { sec.class.bridge_limit().map(|kg| kg / 1000.0) } else { None },
                            destroyed: broken.contains(&s) }
             })
         }
         None => None,
     };
-    TerrainInfo { ok: true, elevation, bare: bare.is_some(), surface, cover: key.into(), cover_name: name.into(),
+    TerrainInfo { ok: true, elevation, bare: bare.is_some(), surface, cover: key.into(), cover_name: t(name, &[]),
         obstacle: cover.obstacle_height(), slope: 100.0 * grade, aspect, going_tracked: going(true), going_wheeled: going(false), road }
 }
 

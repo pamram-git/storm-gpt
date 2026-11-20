@@ -14,6 +14,7 @@
 //! wanted are cancelled, missions failed or done are replaced while still wanted (repair).
 
 use crate::doctrine::Tuning;
+use crate::msg;
 use crate::situation::{dist, dom_index, Situation};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -131,7 +132,7 @@ impl Staff {
         let t = view.tick();
         let enemy: BTreeMap<u32, f64> = sectors.iter().map(|s| (s.objective, sit.forces(&around(&s.zone)).1)).collect();
         if sectors.is_empty() {
-            if self.plan.main.is_some() { th.decisions.push((Level::Theatre, "Plus d'objectif dans cette phase : les forces restent sur place.".into())); }
+            if self.plan.main.is_some() { th.decisions.push((Level::Theatre, msg("ai.no_objective", &[]))); }
             self.plan = Plan { phase: view.phase(), made: t, enemy, ..Plan::default() };
             return;
         }
@@ -144,18 +145,18 @@ impl Staff {
         let (main_score, main) = if keep { current.expect("matched") } else { (best_score, best) };
         let secondary = opts.iter().find(|(_, s)| s.objective != main.objective).map(|(_, s)| s.objective);
         let (ours, theirs) = sit.forces(&around(&main.zone));
-        let why = match &surprise { Some(n) => format!(" (surprise : l'ennemi se renforce à {n})"), None => String::new() };
+        // A surprise is told by the "_surprise" form of the message, with the sector as last argument.
+        let (sfx, at) = match &surprise { Some(n) => ("_surprise", n.clone()), None => ("", String::new()) };
+        let f1 = |x: f64| format!("{x:.1}");
         let text = if self.plan.main != Some(main.objective) {
             match self.plan.main.and_then(|m| sectors.iter().find(|s| s.objective == m)) {
-                Some(old) => format!("Changement d'effort : {} → {}{why}. Forces estimées dans le secteur : {:.1} amies contre {:.1} ennemies ; note {:.1} contre {:.1}.",
-                                     old.name, main.name, ours, theirs, main_score, current.map_or(0.0, |c| c.0)),
-                None => format!("Effort principal : {}{why} ({} ; forces estimées {:.1} amies contre {:.1} ennemies).", main.name,
-                                if main.offensive { "offensif" } else { "défensif" }, ours, theirs),
+                Some(old) => msg(&format!("ai.effort_change{sfx}"), &[&old.name, &main.name, &f1(ours), &f1(theirs), &f1(main_score), &f1(current.map_or(0.0, |c| c.0)), &at]),
+                None => msg(&format!("ai.effort_main{sfx}"), &[&main.name, &if main.offensive { "~ai.offensive" } else { "~ai.defensive" }, &f1(ours), &f1(theirs), &at]),
             }
         } else if keep {
-            format!("Effort maintenu sur {} malgré {} (note {:.1} contre {:.1}, inertie du profil).", main.name, best.name, main_score, best_score)
+            msg("ai.effort_kept_despite", &[&main.name, &best.name, &f1(main_score), &f1(best_score)])
         } else {
-            format!("Effort maintenu sur {}{why}.", main.name)
+            msg(&format!("ai.effort_kept{sfx}"), &[&main.name, &at])
         };
         let changed = self.plan.main != Some(main.objective) || keep;
         if changed { th.decisions.push((Level::Theatre, text)); }
@@ -229,7 +230,7 @@ impl Staff {
                     want.push((format!("eff:{}:{fi}", m.objective), kind, us.clone(), us.len()));
                 }
             } else if self.deferred.insert(m.objective) {
-                th.decisions.push((Level::Operational, format!("Attaque de {} différée : rapport de forces estimé {:.1} contre {:.1} exigé.", m.name, (ours_m + commit_power) / theirs_m.max(0.5), tu.attack_ratio)));
+                th.decisions.push((Level::Operational, msg("ai.attack_deferred", &[&m.name, &format!("{:.1}", (ours_m + commit_power) / theirs_m.max(0.5)), &format!("{:.1}", tu.attack_ratio)])));
             }
         }
 
@@ -290,7 +291,7 @@ impl Staff {
             if active {
                 th.cancel.push(mid);
                 for u in missions[&mid].legs.keys() { free.insert(*u); busy.remove(u); }
-                th.decisions.push((Level::Operational, format!("Mission {} annulée : elle ne sert plus le plan.", missions[&mid].name)));
+                th.decisions.push((Level::Operational, msg("ai.mission_cancelled", &[&missions[&mid].name])));
             }
         }
         let mut taken: BTreeSet<UnitId> = BTreeSet::new();
@@ -303,8 +304,8 @@ impl Staff {
             }
             let routine = key.starts_with("rec:");
             if let Some(old) = self.tasks.get(&key).and_then(|m| missions.get(m)).filter(|_| !routine) {
-                let how = match old.state { MissionState::Failed => "échouée", MissionState::Done => "terminée", _ => "arrêtée" };
-                th.decisions.push((Level::Operational, format!("Mission {} {how}.", old.name)));
+                let how = match old.state { MissionState::Failed => "ai.mission_failed", MissionState::Done => "ai.mission_done", _ => "ai.mission_stopped" };
+                th.decisions.push((Level::Operational, msg(how, &[&old.name])));
             }
             let zone = kind.zone().unwrap_or(Zone { lat: 0.0, lon: 0.0, radius: 0.0 });
             let chosen: Vec<UnitId> = if !units.is_empty() {
@@ -326,11 +327,16 @@ impl Staff {
             };
             self.next_id += 1;
             let id = u32::from(side) << 24 | 0x80_0000 | self.next_id;
-            let name = format!("{} {}", kind.label(), self.next_id);
+            let name = format!("{}-{}", kind.code(), self.next_id);
             if let Some(o) = key.strip_prefix("strk:") { strike_id.insert(o.parse().unwrap_or(0), id); }
             // Reconnaissance flights follow one another: only the first is logged.
-            if !(routine && self.tasks.contains_key(&key)) { th.decisions.push((Level::Operational, format!("Mission {name} : {} unité(s){}.", chosen.len(),
-                sectors.iter().find(|s| key.split(':').nth(1) == Some(s.objective.to_string().as_str())).map_or(String::new(), |s| format!(" pour {}", s.name))))); }
+            if !(routine && self.tasks.contains_key(&key)) {
+                let n = chosen.len();
+                th.decisions.push((Level::Operational, match sectors.iter().find(|s| key.split(':').nth(1) == Some(s.objective.to_string().as_str())) {
+                    Some(s) => msg("ai.mission_new_for", &[&name, &n, &s.name]),
+                    None => msg("ai.mission_new", &[&name, &n]),
+                }));
+            }
             th.missions.push((id, name, kind));
             for u in &chosen {
                 th.orders.push(Command::AssignMission { unit: *u, mission: id });
