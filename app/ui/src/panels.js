@@ -176,9 +176,20 @@ function TableView() {
     { key: 'roe', label: t('col.roe'), sort: (r) => r.roe, cell: (r) => (r.roe ? t(r.roe) : '—') },
     { key: 'emcon', label: t('col.emcon'), sort: (r) => r.emcon, cell: (r) => (r.emcon ? t(r.emcon) : '—') },
   ];
+  // Orders to the whole selection: rules, stop, speed as a share of each unit's top speed,
+  // altitude for its aircraft and depth for its submarines, cancel the attacks (lot P9.3 bis).
+  const each = (pred, args) => { for (const r of list) if (r.alive && pred(r)) invoke('sim_order', { seq: 0, unit: r.id, ...args }).catch(() => {}); };
+  const anyAir = list.some((r) => r.alive && r.domain === 'Air'), anySub = list.some((r) => r.alive && r.domain === 'Subsurface');
+  const attacking = list.filter((r) => r.attack != null);
   const bar = list.length ? html`<div class="tools">
       <span class="lab">${t('card.roe')}</span><span class="seg">${ROE_BUTTONS.map(([k, , b]) => html`<button onClick=${() => orderSelection({ kind: 'roe', level: k })}>${t(b)}</button>`)}</span>
-      <span class="seg"><button onClick=${() => orderSelection({ kind: 'stop' })}>${t('btn.stop')}</button></span></div>` : '';
+      <span class="seg"><button onClick=${() => orderSelection({ kind: 'stop' })}>${t('btn.stop')}</button></span>
+      ${attacking.length ? html`<span class="seg"><button onClick=${() => each((r) => r.attack != null, { kind: 'cancel_attack' })}>${t('btn.cancel_attacks', attacking.length)}</button></span>` : ''}</div>
+    <div class="tools">
+      <span class="lab">${t('card.ordered_speed')}</span><span class="seg">${[[0.25, '¼'], [0.5, '½'], [0.75, '¾'], [1, t('btn.max')]].map(([k, l]) => html`<button onClick=${() => each(() => true, { kind: 'speed_share', speed: k })}>${l}</button>`)}</span>
+      ${anyAir ? html`<span class="lab">${t('table.air_alt')}</span><span class="seg">${[150, 1000, 3000, 6000, 9000].map((a) => html`<button onClick=${() => each((r) => r.domain === 'Air', { kind: 'altitude', alt: a })}>${n0(a)} m</button>`)}</span>` : ''}
+      ${anySub ? html`<span class="lab">${t('table.sub_depth')}</span><span class="seg">${[[0, t('btn.surface')], [20, t('btn.periscope')], [100, '100 m'], [200, '200 m']].map(([d, l]) => html`<button onClick=${() => each((r) => r.domain === 'Subsurface', { kind: 'altitude', alt: -d })}>${l}</button>`)}</span>` : ''}
+    </div>` : '';
   return html`<div class="pane gridpane" id="tableview"><div class="hd"><b>${t('panel.table')}</b><span>${list.length}</span></div>${bar}
     <${STORM_UI.SortableTable} cols=${cols} rows=${list} rowKey=${(r) => r.id} empty=${t('table.none')}
       onRow=${(r) => { selectUnits([r.id]); centre([r.id]); }} rowClass=${(r) => (r.alive ? '' : 'dead')} /></div>`;
@@ -340,8 +351,72 @@ async function refreshCard() {
       row(t('card.weapons'), `<ul class="sensors weapons">${list}</ul>`);
     }
     CARD.last = u;
-    el.innerHTML = ident(m.name, m.platform || '', m.side) + `<table>${rows.join('')}</table>${gauge}<div class="ctl">${roe}${emcon}</div>`;
+    const conduct = own ? conductBlock(u) : '';
+    const atk = own && u.attack != null ? `<div class="lab">${t('card.attack')}<span>C${u.attack}</span></div><div class="seg"><button data-cancelatk="1">${t('btn.cancel_attack')}</button></div>` : '';
+    el.innerHTML = ident(m.name, m.platform || '', m.side) + `<table>${rows.join('')}</table>${gauge}<div class="ctl">${atk}${conduct}${roe}${emcon}</div>`;
   } catch (e) { report('card', e); }
+}
+
+// ---- Conduct of a unit (lot P9.3 bis, asked by P): ordered speed, altitude or depth, heading,
+// as each kind of platform allows. Buttons only (the card is redrawn twice a second).
+const KT = 1.94384;
+function conductBlock(u) {
+  const ground = u.kind === 'ground', air = u.kind === 'air', sub = u.max_depth < 0;
+  if (u.kind === 'kinematic' || u.max_spd <= 0) return '';
+  const unit = ground ? 'km/h' : 'kt', f = ground ? 3.6 : KT;
+  const steps = ground ? [-10, -5, 5, 10] : [-50, -10, 10, 50];
+  let h = `<div class="lab">${t('card.conduct')}</div>`;
+  h += `<div class="crow"><span class="k">${t('card.ordered_speed')}</span><b>${n0(u.cmd_spd * f)} ${unit}</b><span class="seg">`
+    + steps.map((d) => `<button data-spd="${d / f}">${d > 0 ? '+' : '−'}${Math.abs(d)}</button>`).join('')
+    + `<button data-spdmax="1">${t('btn.max')}</button></span></div>`;
+  if (air) {
+    const ceil = u.ceiling > 0 ? u.ceiling : 15000;
+    const presets = [150, 1000, 3000, 6000, 9000].filter((a) => a < ceil - 200);
+    const fl = (a) => `FL${String(Math.max(0, Math.round(a / 30.48))).padStart(3, '0')}`;
+    h += `<div class="crow"><span class="k">${t('card.ordered_alt')}</span><b>${n0(u.cmd_alt)} m · ${fl(u.cmd_alt)}</b><span class="seg">`
+      + `<button data-altd="-300">−300</button><button data-altd="300">+300</button></span></div>`
+      + `<div class="crow more"><span class="seg">${presets.map((a) => `<button data-alt="${a}" class="${Math.abs(u.cmd_alt - a) < 50 ? 'on' : ''}">${n0(a)} m</button>`).join('')}`
+      + `<button data-alt="${Math.round(ceil)}">${t('btn.ceiling')}</button></span></div>`;
+  }
+  if (sub) {
+    const deepest = -u.max_depth, snork = -u.snorkel;
+    const presets = [[0, t('btn.surface')], [snork, t('btn.periscope')], [50, '50 m'], [100, '100 m'], [200, '200 m'], [deepest, t('btn.deepest')]]
+      .filter(([d], i, a) => d <= deepest && a.findIndex((x) => Math.abs(x[0] - d) < 5) === i);
+    h += `<div class="crow"><span class="k">${t('card.ordered_depth')}</span><b>${n0(-u.cmd_alt)} m</b><span class="seg">`
+      + `<button data-altd="10">−10</button><button data-altd="-10">+10</button></span></div>`
+      + `<div class="crow more"><span class="seg">${presets.map(([d, l]) => `<button data-alt="${-d}" class="${Math.abs(-u.cmd_alt - d) < 3 ? 'on' : ''}">${l}</button>`).join('')}</span></div>`;
+  }
+  if (!ground) {
+    h += `<div class="crow"><span class="k">${t('card.turn')}</span><b>${String(Math.round(u.hdg) % 360).padStart(3, '0')}°</b><span class="seg">`
+      + [-90, -30, -10, 10, 30, 90].map((d) => `<button data-hdg="${d}">${d > 0 ? '+' : '−'}${Math.abs(d)}°</button>`).join('') + '</span></div>';
+  }
+  return h;
+}
+
+/** Point `km` away on bearing `deg` from (lat, lon), degrees. */
+function destination(lat, lon, deg, km) {
+  const R = Math.PI / 180, d = km / 6371, b = deg * R, p1 = lat * R, l1 = lon * R;
+  const p2 = Math.asin(Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(b));
+  const l2 = l1 + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * Math.sin(p2));
+  return [p2 / R, l2 / R];
+}
+
+/** A conduct button of the card: speed, altitude or depth, heading, cancel the attack. */
+function conductOrder(b, u) {
+  if (b.dataset.cancelatk) return { kind: 'cancel_attack' };
+  if (b.dataset.spd) return { kind: 'speed', speed: Math.min(u.max_spd, Math.max(0, u.cmd_spd + Number(b.dataset.spd))) };
+  if (b.dataset.spdmax) return { kind: 'speed', speed: u.max_spd };
+  if (b.dataset.alt) return { kind: 'altitude', alt: Number(b.dataset.alt) };
+  if (b.dataset.altd) {
+    const lo = u.max_depth < 0 ? u.max_depth : 30, hi = u.max_depth < 0 ? 0 : (u.ceiling || 15000);
+    return { kind: 'altitude', alt: Math.min(hi, Math.max(lo, u.cmd_alt + Number(b.dataset.altd))) };
+  }
+  if (b.dataset.hdg) {
+    // A new heading: a route 200 km out on it, so that the unit turns at its own rate.
+    const [lat, lon] = destination(u.lat, u.lon, (u.hdg + Number(b.dataset.hdg) + 360) % 360, 200);
+    return { kind: 'goto', lat, lon, speed: u.cmd_spd > 0 ? u.cmd_spd : undefined };
+  }
+  return null;
 }
 
 function haversineKm(a, b) {
@@ -405,6 +480,8 @@ function startCard() {
     const id = s.selected.length ? s.selected[0] : null;
     if (id == null) return;
     if (b('button[data-smoke]')) { order(id, { kind: 'smoke' }, 'smoke'); return; }
+    const cb = b('button[data-spd],button[data-spdmax],button[data-alt],button[data-altd],button[data-hdg],button[data-cancelatk]');
+    if (cb && CARD.last) { const args = conductOrder(cb, CARD.last); if (args) order(id, args, 'conduct'); return; }
     const rd = b('button[data-radio]'), r = b('button[data-roe]'), j = b('button[data-jam]'), fb = b('button[data-fire]'), em = b('button[data-emcon]');
     if (rd) order(id, { kind: 'radio', level: rd.dataset.radio }, 'radio');
     else if (r) order(id, { kind: 'roe', level: r.dataset.roe }, 'roe');

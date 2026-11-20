@@ -176,6 +176,8 @@ pub enum Command {
     /// Attack a contact of the side's picture (lot P9.3), whatever the rules of engagement,
     /// closing in until it is within reach; a later route or stop order ends it.
     Attack { unit: UnitId, contact: u32 },
+    /// End the unit's attack order, without changing its route (lot P9.3).
+    CancelAttack { unit: UnitId },
 }
 
 impl Command {
@@ -185,7 +187,7 @@ impl Command {
             | Command::SetAltitude { unit, .. } | Command::Stop { unit } | Command::Patrol { unit, .. }
             | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. }
             | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } | Command::FireAt { unit, .. }
-            | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } | Command::Attack { unit, .. } => unit,
+            | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } | Command::Attack { unit, .. } | Command::CancelAttack { unit } => unit,
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } => UnitId(u32::MAX),
         }
     }
@@ -740,6 +742,10 @@ impl Engine {
         self.world.resource_mut::<Clock>().tick = Tick(t.0 + 1);
     }
 
+    /// Whether the unit has something left that reaches that contact of its side's picture
+    /// (an attack order would be accepted, lot P9.3).
+    pub fn can_attack(&self, unit: UnitId, contact: u32) -> bool { self.attack_target(unit, contact).is_some() }
+
     /// Contact a unit is ordered to attack (lot P9.3).
     pub fn attack_of(&self, unit: UnitId) -> Option<u32> { self.world.resource::<weapons::Attacks>().0.get(&unit).copied() }
 
@@ -937,6 +943,9 @@ impl Engine {
             Command::AssignMission { unit, mission } => return self.assign(unit, Some(mission)),
             Command::LeaveMission { unit } => { let had = self.mission_of(unit).is_some(); return self.assign(unit, None) && had && { self.release_unit(unit); true }; }
             _ => {}
+        }
+        if let Command::CancelAttack { unit } = c {
+            return self.world.resource_mut::<weapons::Attacks>().0.remove(&unit).is_some();
         }
         if let Command::Attack { unit, contact } = c {
             let ok = self.attack_target(unit, contact).is_some();
@@ -1158,7 +1167,7 @@ fn apply(u: &mut Unit, c: Command) {
         Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
         Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } | Command::SetRoe { .. } | Command::SetSideRoe { .. }
         | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } | Command::PopSmoke { .. } | Command::FireAt { .. }
-        | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::Attack { .. } => {} // applied by `exec`
+        | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::Attack { .. } | Command::CancelAttack { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

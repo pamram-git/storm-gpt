@@ -1282,6 +1282,21 @@ fn an_attack_order_fires_whatever_the_rules_and_a_route_ends_it() {
 }
 
 #[test]
+fn an_attack_can_be_cancelled_without_a_new_route() {
+    let (mut e, _) = two_ships(96);
+    e.submit(Command::SetSideRoe { side: 0, level: RoeLevel::Hold });
+    e.run_until(Tick(100 * 20));
+    let c = e.picture(0).track_of(UnitId(2)).map(|t| t.contact).expect("seen");
+    assert!(e.can_attack(UnitId(1), c));
+    assert!(!e.can_attack(UnitId(1), 9_999));
+    e.submit(Command::Attack { unit: UnitId(1), contact: c });
+    e.submit(Command::CancelAttack { unit: UnitId(1) });
+    e.run_until(Tick(100 * 40));
+    assert_eq!(e.attack_of(UnitId(1)), None);
+    assert_eq!(e.engagements().iter().filter(|x| matches!(x, Event::Launch { .. })).count(), 0, "weapons hold again");
+}
+
+#[test]
 fn two_attackers_of_one_contact_do_not_double_their_rounds() {
     let (mut e, w) = two_ships(99);
     e.spawn(mover(3, 0, 55.0, 18.02, 0.0, 0.0, 0.0)).unwrap();

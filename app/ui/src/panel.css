@@ -132,3 +132,10 @@ body.panel .tools .lab{color:var(--t4);font-size:13px}
 #todo .item.idle .what{color:var(--t3)}
 #todo .item .nm{font-weight:600;color:var(--t0)}
 #todo .item .what{margin-left:auto;font-size:13px}
+/* Conduct of the unit (lot P9.3 bis) */
+#card .crow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 6px}
+#card .crow .k{width:80px;color:var(--t4);font-size:13px}
+#card .crow b{min-width:120px;font-weight:600;color:var(--t0);font-variant-numeric:tabular-nums}
+#card .crow .seg button{min-width:0;padding:0 8px}
+#card .crow button{white-space:nowrap}
+#card .crow.more{padding-left:90px}

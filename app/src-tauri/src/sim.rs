@@ -569,7 +569,7 @@ pub fn sim_control(sim: tauri::State<'_, Sim>, paused: Option<bool>, level: Opti
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, lat: Option<f64>, lon: Option<f64>, speed: Option<f64>,
-                 level: Option<String>, launcher: Option<u16>, contact: Option<u32>, salvo: Option<u32>) -> Result<(), String> {
+                 level: Option<String>, launcher: Option<u16>, contact: Option<u32>, salvo: Option<u32>, alt: Option<f64>) -> Result<(), String> {
     use storm_core::engine::weapons::{Aim, RoeLevel};
     let id = UnitId(unit);
     // Lot P6.10: orders to a formation (`unit` is then the formation number).
@@ -600,8 +600,18 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
     }
     let cmd = match kind.as_str() {
         "smoke" => Command::PopSmoke { unit: id },
-        // Lot P9.3: attack a contact with whatever reaches it, closing in if needed.
+        // Lot P9.3: attack a contact with whatever reaches it, closing in if needed; cancel it.
         "attack" => Command::Attack { unit: id, contact: contact.ok_or("contact")? },
+        "cancel_attack" => Command::CancelAttack { unit: id },
+        // Lot P9.3 bis: ordered speed (m/s), or a share of the unit's top speed; altitude (m,
+        // negative: depth of a submarine).
+        "speed" => Command::SetSpeed { unit: id, speed: speed.ok_or("speed")?.max(0.0) },
+        "speed_share" => {
+            let share = speed.ok_or("speed")?.clamp(0.0, 1.0);
+            let top = sim.inspect(move |e| e.unit(id).map(|u| u.max_speed))?.ok_or("unknown unit")?;
+            Command::SetSpeed { unit: id, speed: share * top }
+        }
+        "altitude" => Command::SetAltitude { unit: id, alt: alt.ok_or("alt")? },
         // Lot P5.10: fire a salvo at a contact, rules of engagement, jamming.
         "fire" => Command::Fire { unit: id, launcher: launcher.ok_or("launcher")?, aim: Aim::Contact(contact.ok_or("contact")?), salvo: salvo.unwrap_or(1).max(1) },
         "roe" => {
@@ -751,6 +761,14 @@ pub struct UnitCard {
     comms: Option<CommsView>,
     /// Lot P9.3: contact it is ordered to attack.
     attack: Option<u32>,
+    /// Lot P9.3 bis: ordered speed and altitude, top speed, ceiling (aircraft), deepest and
+    /// snorkel depths (submarines), all SI.
+    cmd_spd: f64,
+    cmd_alt: f64,
+    max_spd: f64,
+    ceiling: f64,
+    max_depth: f64,
+    snorkel: f64,
 }
 
 #[derive(serde::Serialize)]
@@ -987,7 +1005,11 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(), weapons, jamming, damage,
                         vehicle: vehicle_view(e, u.id),
                         formation: e.formations().iter().enumerate().find(|(_, f)| f.units.contains(&u.id)).map(|(i, f)| (i as u32, f.name.clone())),
-                        comms: comms_view(e, &u, &names), attack: e.attack_of(u.id) })
+                        comms: comms_view(e, &u, &names), attack: e.attack_of(u.id),
+                        cmd_spd: if u.cmd_spd.is_finite() { u.cmd_spd } else { u.max_speed }, cmd_alt: u.cmd_alt, max_spd: u.max_speed,
+                        ceiling: match u.motion { Motion::Air(i) => e.air_model(i).map_or(0.0, |m| m.ceiling), _ => 0.0 },
+                        max_depth: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.max_depth), _ => 0.0 },
+                        snorkel: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.snorkel), _ => 0.0 } })
     })
 }
 
@@ -1115,6 +1137,20 @@ pub fn sim_roster(sim: tauri::State<'_, Sim>, ids: Option<Vec<u32>>) -> Result<V
             }
         }).collect()
     })
+}
+
+/// Outcome of an attack order to several units (lot P9.3): how many took it, how many have
+/// nothing that reaches the contact.
+#[derive(serde::Serialize)]
+pub struct AttackReport { accepted: Vec<u32>, refused: Vec<u32> }
+
+/// Attack order to the units `ids`: given to those with a weapon that reaches the contact, the
+/// others are reported (lot P9.3).
+#[tauri::command]
+pub fn sim_attack(sim: tauri::State<'_, Sim>, seq: u32, ids: Vec<u32>, contact: u32) -> Result<AttackReport, String> {
+    let (accepted, refused): (Vec<u32>, Vec<u32>) = sim.inspect(move |e| ids.iter().copied().partition(|&i| e.can_attack(UnitId(i), contact)))?;
+    for &u in &accepted { sim.send(Ctl::Order(seq, Command::Attack { unit: UnitId(u), contact }))?; }
+    Ok(AttackReport { accepted, refused })
 }
 
 #[derive(serde::Serialize)]

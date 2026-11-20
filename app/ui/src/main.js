@@ -1460,10 +1460,25 @@ function contextMenu(map, e) {
     items.push({ label: t('ctx.select'), run: () => select(map, id) });
     items.push({ label: t('ctx.similar', m.platform), run: () => selectSimilar(map, id) });
     if (SIM.memberOf.has(id)) items.push({ label: t('ctx.formation'), run: () => selectFormation(map, SIM.memberOf.get(id)) });
+    // Cancel the attacks of the selection (when the unit is in it) or of this unit.
+    const sel = selectionIds(), ids = sel.includes(id) ? sel : [id];
+    tauri.core.invoke('sim_roster', { ids }).then((rows) => {
+      const busy = rows.filter((r) => r.attack != null).map((r) => r.id);
+      if (busy.length) items.push({ label: t('ctx.cancel_attack', busy.length), run: () => cancelAttacks(busy) });
+      showMenu(e.point, items);
+    }).catch(() => showMenu(e.point, items));
+    return true;
   }
   if (!items.length) return false;
   showMenu(e.point, items);
   return true;
+}
+
+/** End the attack orders of these units; they keep their route. */
+function cancelAttacks(ids) {
+  const seq = ++SIM.seq;
+  for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, kind: 'cancel_attack' }).catch((err) => report('cancel', err));
+  notice(t('ctx.attack_cancelled', ids.length));
 }
 
 function showMenu(point, items) {
@@ -1493,15 +1508,17 @@ window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeContext
 
 /** Attack order: each unit engages with what reaches the contact (rounds shared, not doubled),
  *  and closes in when nothing reaches it yet. A formation selected gets one order. */
-function attack(c, ids) {
+async function attack(c, ids) {
   const seq = ++SIM.seq;
   SIM.sent.set(seq, performance.now());
-  if (SIM.selFormation != null && !SIM.group.length) {
-    tauri.core.invoke('sim_order', { seq, unit: SIM.selFormation, kind: 'formation_attack', contact: c.contact }).catch((err) => report('attack', err));
-  } else {
-    for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, kind: 'attack', contact: c.contact }).catch((err) => report('attack', err));
-  }
-  notice(t('ctx.attack_sent', ids.length, c.contact));
+  // Only the units with something that reaches the contact take the order; the others are named.
+  const alive = new Set((SIM.frame ? SIM.frame.units : []).filter((u) => u.alive).map((u) => u.id));
+  try {
+    const r = await tauri.core.invoke('sim_attack', { seq, ids: ids.filter((id) => !SIM.frame || alive.has(id)), contact: c.contact });
+    if (!r.accepted.length) notice(t('ctx.attack_none_reach', c.contact));
+    else if (r.refused.length) notice(t('ctx.attack_some', r.accepted.length, c.contact, r.refused.length));
+    else notice(t('ctx.attack_sent', r.accepted.length, c.contact));
+  } catch (err) { report('attack', err); }
 }
 
 /** Attack with a chosen weapon and salvo (one unit): its weapons that reach the contact's domain. */
