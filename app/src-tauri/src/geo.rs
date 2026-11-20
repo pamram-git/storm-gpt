@@ -4,7 +4,8 @@
 //!
 //! Data folder: environment variable `STORM_GEO`, else `geo` next to the executable, else
 //! `D:\STORM-geo` (decision of P, 17/11/2026: outside pCloud). Expected layout:
-//! `display/baltique-elevation.pmtiles` and `sources/vector/baltique-z14-<date>.pmtiles`.
+//! `display/baltique-elevation.pmtiles`, `sources/vector/baltique-z14-<date>.pmtiles` and,
+//! optionally, `sources/vector/europe-z8-<date>.pmtiles` (coarse map beyond the theatre).
 
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
@@ -29,6 +30,10 @@ pub struct GeoInfo {
     /// Paths relative to the root, `/`-separated, or null when missing.
     elevation: Option<String>,
     vector: Option<String>,
+    /// Bounds of the theatre extract [west, south, east, north] (degrees), from its header.
+    vector_bounds: Option<[f64; 4]>,
+    /// Coarse map of all of Europe drawn under the theatre (`europe-z*-<date>.pmtiles`).
+    overview: Option<String>,
     /// Land-cover display tiles (lot P3.5).
     landcover: Option<String>,
     /// Map theme forced by the environment variable `STORM_THEME` (tests, screenshots).
@@ -43,18 +48,32 @@ pub fn geo_info() -> GeoInfo {
     let root = root();
     let elevation = Some("display/baltique-elevation.pmtiles".to_string()).filter(|p| root.join(p).is_file());
     let landcover = Some("display/baltique-landcover.pmtiles".to_string()).filter(|p| root.join(p).is_file());
-    // Most recent Protomaps extract of the theatre (file names end with the build date).
-    let vector = std::fs::read_dir(root.join("sources").join("vector")).ok().and_then(|it| {
-        let mut names: Vec<String> = it
-            .filter_map(|e| e.ok()?.file_name().into_string().ok())
-            .filter(|n| n.starts_with("baltique-z14-") && n.ends_with(".pmtiles"))
-            .collect();
-        names.sort();
-        names.pop().map(|n| format!("sources/vector/{n}"))
-    });
+    // Most recent Protomaps extracts (file names end with the build date).
+    let latest = |prefix: &str| {
+        std::fs::read_dir(root.join("sources").join("vector")).ok().and_then(|it| {
+            let mut names: Vec<String> = it
+                .filter_map(|e| e.ok()?.file_name().into_string().ok())
+                .filter(|n| n.starts_with(prefix) && n.ends_with(".pmtiles"))
+                .collect();
+            names.sort();
+            names.pop().map(|n| format!("sources/vector/{n}"))
+        })
+    };
+    let vector = latest("baltique-z14-");
+    let overview = latest("europe-z");
+    let vector_bounds = vector.as_ref().and_then(|v| pmtiles_bounds(&root.join(v)));
     let theme = std::env::var("STORM_THEME").ok();
     let symbology = std::env::var("STORM_SYMBOLOGY").ok();
-    GeoInfo { root: root.display().to_string(), elevation, vector, landcover, theme, symbology }
+    GeoInfo { root: root.display().to_string(), elevation, vector, vector_bounds, overview, landcover, theme, symbology }
+}
+
+/// Bounds stored in a PMTiles v3 header: four little-endian i32 at byte 102, in 1e-7 degrees.
+fn pmtiles_bounds(path: &Path) -> Option<[f64; 4]> {
+    let mut h = [0u8; 118];
+    File::open(path).ok()?.read_exact(&mut h).ok()?;
+    if &h[..7] != b"PMTiles" { return None; }
+    let v = |i: usize| f64::from(i32::from_le_bytes([h[i], h[i + 1], h[i + 2], h[i + 3]])) / 1e7;
+    Some([v(102), v(106), v(110), v(114)])
 }
 
 fn reply(status: StatusCode, body: Vec<u8>) -> Response<Vec<u8>> {

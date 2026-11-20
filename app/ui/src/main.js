@@ -55,6 +55,24 @@ function fallbackStyle() {
       { id: 'coast', type: 'line', source: 'land', paint: { 'line-color': '#8fa3b5', 'line-width': 0.7 } } ] };
 }
 
+/** A layer filter in the expression syntax (old-style filters cannot be combined with `within`). */
+function toExpression(f) {
+  if (!Array.isArray(f)) return f;
+  const [op, ...a] = f;
+  if (op === 'all' || op === 'any') return [op, ...a.map(toExpression)];
+  if (op === 'none') return ['!', ['any', ...a.map(toExpression)]];
+  if (typeof a[0] !== 'string') return f;              // already an expression
+  const get = a[0] === '$type' ? ['geometry-type'] : a[0] === '$id' ? ['id'] : ['get', a[0]];
+  switch (op) {
+    case '==': case '!=': case '<': case '<=': case '>': case '>=': return [op, get, a[1]];
+    case 'in': return ['in', get, ['literal', a.slice(1)]];
+    case '!in': return ['!', ['in', get, ['literal', a.slice(1)]]];
+    case 'has': return ['has', a[0]];
+    case '!has': return ['!', ['has', a[0]]];
+    default: return f;
+  }
+}
+
 function theatreStyle(geo, theme) {
   // Projection declared explicitly: MapLibre otherwise has none while a new style loads, and a
   // frame drawn in 3D during that moment fails ("reading 'shaderPreludeCode'").
@@ -93,6 +111,21 @@ function theatreStyle(geo, theme) {
         { id: 'ne_land', type: 'fill', source: 'land', paint: { 'fill-color': earth.paint['fill-color'] } },
         { id: 'ne_coast', type: 'line', source: 'land',
           paint: { 'line-color': (theme.coast.at(-1) || { color: '#7fa3c0' }).color, 'line-width': 0.8, 'line-opacity': 0.6 } });
+      if (geo.overview) {
+        // Coarse map of all of Europe (tools/geo/storm-geo-europe.ps1), same look as the theatre:
+        // fills and lines under the detailed tiles, labels with the others but not inside the
+        // theatre extract, where the detailed labels already are.
+        style.sources.overview = { type: 'vector', url: local(geo.overview), attribution: '© OpenStreetMap contributors · Protomaps' };
+        const [w, s, e, n] = geo.vector_bounds || [9, 53, 31, 66];
+        const inside = { type: 'Polygon', coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] };
+        const ov = theme.post(basemaps.layers('overview', theme.flavor(basemaps.namedFlavor(theme.base || 'dark')), { lang: 'en' }))
+          .filter((l) => l.type !== 'background').map((l) => ({ ...l, id: 'ov_' + l.id }));
+        const under = ov.filter((l) => l.type !== 'symbol');
+        const labels = ov.filter((l) => l.type === 'symbol').map((l) => ({ ...l,
+          filter: l.filter ? ['all', toExpression(l.filter), ['!', ['within', inside]]] : ['!', ['within', inside]] }));
+        layers.splice(at + 2, 0, ...under);
+        layers.push(...labels);
+      }
     }
   }
   if (geo.landcover) {
