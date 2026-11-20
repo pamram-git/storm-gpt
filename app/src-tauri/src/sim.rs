@@ -753,7 +753,7 @@ pub struct VehicleView {
 }
 
 #[derive(serde::Serialize)]
-pub struct GunRow { name: String, kind: String, range_km: f64, he: u32, ap: u32, heat: u32, sabot: u32, ready: bool }
+pub struct GunRow { name: String, kind: String, range_km: f64, practical_km: f64, he: u32, ap: u32, heat: u32, sabot: u32, ready: bool }
 
 fn vehicle_view(e: &Engine, id: UnitId) -> Option<VehicleView> {
     use storm_core::engine::combat::{DKind, Era, VClass};
@@ -768,7 +768,8 @@ fn vehicle_view(e: &Engine, id: UnitId) -> Option<VehicleView> {
     let guns = v.guns.iter().filter_map(|g| {
         let m = e.direct_model(g.model)?;
         let kind = match m.kind { DKind::Gun => "canon", DKind::Autocannon => "canon automatique", DKind::Atgm { .. } => "missile antichar", DKind::MachineGun => "mitrailleuse" };
-        Some(GunRow { name: m.name.clone(), kind: kind.into(), range_km: m.range / 1000.0, he: g.he, ap: g.ap, heat: g.heat, sabot: g.sabot, ready: g.next <= e.tick() })
+        Some(GunRow { name: m.name.clone(), kind: kind.into(), range_km: m.range / 1000.0,
+            practical_km: storm_core::engine::combat::practical_range(v, g, m) / 1000.0, he: g.he, ap: g.ap, heat: g.heat, sabot: g.sabot, ready: g.next <= e.tick() })
     }).collect();
     Some(VehicleView {
         ke: mm(v.ke), ce: mm(v.ce),

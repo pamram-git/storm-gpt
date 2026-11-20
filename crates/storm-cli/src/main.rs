@@ -580,7 +580,8 @@ fn main() {
                     if v.aps_hard { "hard" } else { "soft" }, v.aps_shots, v.smoke, v.rangefinder, v.fire_control, v.stabilised, v.thermal, v.width, v.hull_h, v.turret_h);
                 for g in &v.guns {
                     let m = e.direct_model(g.model).expect("model");
-                    println!("    {} {:?} {:.1} km KE {:.0} mm @{:.1} km CE {:.0} mm{}{}{} — HE {} AP {} HEAT {} APFSDS {}", m.name, m.kind, m.range / 1e3,
+                    println!("    {} {:?} {:.1} km (practical {:.1} km) KE {:.0} mm @{:.1} km CE {:.0} mm{}{}{} — HE {} AP {} HEAT {} APFSDS {}", m.name, m.kind, m.range / 1e3,
+                        storm_core::engine::combat::practical_range(&v, g, m) / 1e3,
                         m.pen_ke * 1e3, m.ke_range / 1e3, m.pen_ce * 1e3, if m.tandem { " tandem" } else { "" }, if m.top_attack { " top" } else { "" },
                         if m.anti_era { " anti-ERA" } else { "" }, g.he, g.ap, g.heat, g.sabot);
                 }

@@ -161,3 +161,6 @@ body[data-theme=jour] #englog,body[data-theme=jour] #firepanel{background:rgba(2
 .selbox{position:absolute;border:1px dashed #ffd23f;background:rgba(255,210,63,.08);pointer-events:none;z-index:4}
 .maplibregl-ctrl-bottom-right{bottom:22px}
 .maplibregl-ctrl-scale{background:rgba(15,22,29,.75);color:#c9d3dc;border-color:#8fa0b0;font-size:11px}
+#rangelegend{position:absolute;right:10px;bottom:62px;z-index:5;background:rgba(10,16,22,.82);border:1px solid #2a3a48;padding:4px 8px;font:11px 'Segoe UI',system-ui,sans-serif;font-weight:300;display:none;pointer-events:none}
+#rangelegend div{white-space:nowrap;line-height:15px}
+#rangelegend svg{vertical-align:middle}

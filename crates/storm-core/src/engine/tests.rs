@@ -1749,3 +1749,20 @@ fn a_vehicle_laid_out_in_a_lake_lands_on_the_shore_and_a_goal_in_it_moves_ashore
     e.run_until(Tick(100));
     assert!(matches!(e.unit(UnitId(1)).unwrap().task, Task::Goto { lat, lon, .. } if (lat, lon) == (la, lo)));
 }
+
+#[test]
+fn practical_range_of_a_modern_tank_gun_is_below_its_maximum() {
+    let mut v = test_vehicle(0);
+    v.fire_control = 0.6;
+    let g = Gun { model: 0, he: 5, ap: 0, heat: 5, sabot: 20, next: Tick(0) };
+    // A long-reaching gun: 15 % against a tank front at about 6.8 km for a modern fire control.
+    let m = DirectModel { range: 8000.0, ..test_gun_model() };
+    let r = cb::practical_range(&v, &g, &m);
+    assert!((6000.0..7500.0).contains(&r), "{r}");
+    let mut old = v.clone();
+    (old.rangefinder, old.fire_control) = (2, 0.2);
+    let ro = cb::practical_range(&old, &g, &m);
+    assert!(ro < r - 1000.0, "{ro}");
+    assert_eq!(cb::practical_range(&v, &g, &test_gun_model()), 4000.0);
+    assert_eq!(cb::practical_range(&v, &g, &test_atgm_model()), 5000.0);
+}

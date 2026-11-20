@@ -934,45 +934,81 @@ function startContactList(map) {
 // ---- Sensor ranges of the selected unit (lot P4.10) ------------------------------------------
 const RANGES = { on: (() => { try { return localStorage.getItem('storm.ranges') === '1'; } catch { return false; } })() };
 const RANGE_COLOR = { radar: '#ffd23f', ESM: '#c792ea', visuel: '#9be37a', IR: '#ff9f43', 'sonar actif': '#4fc3f7', 'sonar passif': '#80deea' };
+// Weapons (lot P6.10): reds and pinks, apart from the sensors' colours.
+const WEAPON_COLOR = { canon: '#ff5252', 'missile antichar': '#ff5fd2', 'canon automatique': '#ff9a9a', mitrailleuse: '#d9a0a0',
+  missile: '#ff4040', roquette: '#ff8a65', bombe: '#ff8a65', torpille: '#ff6e9a' };
+const DOMAINS = ['air', 'surface', 'sol', 'sous-marin'];
+const fmtKm = (r) => (r < 10 ? r.toFixed(1).replace('.', ',') : Math.round(r)) + ' km';
 
+/** Range circles of the selected unit: sensors (dashed), weapons (solid) and the practical
+ *  range of direct fire (dotted: a still crew opens fire on its own at a tank seen from the front
+ *  with at least 15 % to hit). Each kind keeps its longest circle. */
 function rangeFeatures(u) {
-  const circles = [], labels = [];
-  if (!u || !RANGES.on) return { circles, labels };
-  // One circle per kind of sensor switched on: the longest of its kind. For a radar, the range at
-  // one chance in two against 5 m² head-on; otherwise the maximum range of the base.
+  const circles = [], labels = [], legend = [];
+  if (!u || !RANGES.on) return { circles, labels, legend };
+  const rings = [];
   const best = new Map();
   for (const x of u.sensors) {
     if (!x.on) continue;
     const r = x.r50_km > 0 ? x.r50_km : x.range_km;
-    if (r > 0 && (!best.has(x.kind) || best.get(x.kind).r < r)) best.set(x.kind, { r, name: x.name, r50: x.r50_km > 0 });
+    if (r > 0 && (!best.has(x.kind) || best.get(x.kind).r < r)) best.set(x.kind, { r, r50: x.r50_km > 0 });
   }
+  for (const [kind, b] of best) rings.push({ k: 's', r: b.r, c: RANGE_COLOR[kind] || '#cccccc', t: `${kind} ${fmtKm(b.r)}${b.r50 ? ' (5 m², 50 %)' : ' (max.)'}` });
+  const wbest = new Map();
+  const keep = (key, r, c, t, k) => { if (r > 0 && (!wbest.has(key) || wbest.get(key).r < r)) wbest.set(key, { k, r, c, t }); };
+  if (u.vehicle) for (const g of u.vehicle.guns) {
+    const c = WEAPON_COLOR[g.kind] || '#ff8080';
+    keep(g.kind, g.range_km, c, `${g.kind} ${fmtKm(g.range_km)} (max.)`, 'w');
+    if (g.practical_km < g.range_km - 0.05) keep(g.kind + ' p', g.practical_km, c, `${g.kind} : tir ${fmtKm(g.practical_km)}`, 'p');
+  }
+  for (const w of u.weapons || []) {
+    const m = Math.max(...w.range_km);
+    if (!(m > 0) || w.kind === 'leurre') continue;
+    const doms = DOMAINS.filter((_, i) => w.range_km[i] >= m - 1e-6).join(', ');
+    keep(w.kind, m, WEAPON_COLOR[w.kind] || '#ff8080', `${w.kind} ${fmtKm(m)} (${doms})`, 'w');
+  }
+  rings.push(...wbest.values());
   // Labels spread round the circles so that they do not overlap.
-  const ANGLES = [0, 35, -35, 70, -70, 105, -105];
-  let i = 0;
-  for (const [kind, b] of [...best].sort((a, c) => a[1].r - c[1].r)) {
-    const at = ANGLES[i++ % ANGLES.length];
+  const ANGLES = [0, 35, -35, 70, -70, 105, -105, 140, -140];
+  rings.sort((a, b) => a.r - b.r).forEach((g, i) => {
     const ring = [];
-    for (let k = 0; k <= 72; k++) ring.push(destination(u.lat, u.lon, k * 5, b.r * 1000));
-    circles.push({ type: 'Feature', properties: { c: RANGE_COLOR[kind] || '#cccccc' }, geometry: { type: 'LineString', coordinates: ring } });
-    labels.push({ type: 'Feature', properties: { c: RANGE_COLOR[kind] || '#cccccc', t: `${kind} ${Math.round(b.r)} km${b.r50 ? ' (5 m², 50 %)' : ' (max.)'}` },
-      geometry: { type: 'Point', coordinates: destination(u.lat, u.lon, at, b.r * 1000) } });
-  }
-  return { circles, labels };
+    for (let k = 0; k <= 90; k++) ring.push(destination(u.lat, u.lon, k * 4, g.r * 1000));
+    circles.push({ type: 'Feature', properties: { c: g.c, k: g.k }, geometry: { type: 'LineString', coordinates: ring } });
+    labels.push({ type: 'Feature', properties: { c: g.c, t: g.t }, geometry: { type: 'Point', coordinates: destination(u.lat, u.lon, ANGLES[i % ANGLES.length], g.r * 1000) } });
+    legend.push(g);
+  });
+  return { circles, labels, legend };
+}
+
+/** Legend of the circles, bottom right: readable even when a circle leaves the screen. */
+function drawRangeLegend(legend) {
+  let el = document.getElementById('rangelegend');
+  if (!el) { el = document.createElement('div'); el.id = 'rangelegend'; document.body.appendChild(el); }
+  if (!legend.length) { el.style.display = 'none'; return; }
+  const dash = { s: '4 3', w: '', p: '1 2' };
+  el.innerHTML = legend.slice().reverse().map((g) => `<div><svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="${g.c}" stroke-width="1.2" stroke-dasharray="${dash[g.k]}"/></svg> <span style="color:${g.c}">${escHtml(g.t)}</span></div>`).join('');
+  el.style.display = 'block';
 }
 
 function drawRanges(u) {
   const map = SIM.map;
-  if (!map || !map.isStyleLoaded || !map.getSource) return;
   const rf = rangeFeatures(u);
+  drawRangeLegend(rf.legend);
+  if (!map || !map.isStyleLoaded || !map.getSource) return;
   const fc = (a) => ({ type: 'FeatureCollection', features: a });
   try {
     if (!map.getSource('ranges')) {
       map.addSource('ranges', { type: 'geojson', data: fc(rf.circles) });
       map.addSource('range_labels', { type: 'geojson', data: fc(rf.labels) });
-      map.addLayer({ id: 'ranges', type: 'line', source: 'ranges', paint: { 'line-color': ['get', 'c'], 'line-width': 1.2, 'line-opacity': 0.75, 'line-dasharray': [4, 3] } });
+      // Thin lines: sensors dashed, weapons solid, practical range dotted.
+      const line = (id, k, dash) => map.addLayer({ id, type: 'line', source: 'ranges', filter: ['==', ['get', 'k'], k],
+        paint: { 'line-color': ['get', 'c'], 'line-width': 0.8, 'line-opacity': 0.8, ...(dash ? { 'line-dasharray': dash } : {}) } });
+      line('ranges', 's', [4, 3]);
+      line('ranges_w', 'w', null);
+      line('ranges_p', 'p', [1, 2]);
       map.addLayer({ id: 'range_labels', type: 'symbol', source: 'range_labels',
-        layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-anchor': 'bottom', 'text-allow-overlap': true },
-        paint: { 'text-color': ['get', 'c'], 'text-halo-color': '#000000', 'text-halo-width': 1.2 } });
+        layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Regular'], 'text-size': 10.5, 'text-anchor': 'bottom', 'text-allow-overlap': true },
+        paint: { 'text-color': ['get', 'c'], 'text-halo-color': '#000000', 'text-halo-width': 1 } });
     } else {
       map.getSource('ranges').setData(fc(rf.circles));
       map.getSource('range_labels').setData(fc(rf.labels));

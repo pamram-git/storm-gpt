@@ -534,6 +534,29 @@ pub(crate) fn resolve_shots(mut q: Query<&mut Unit>, clock: Res<Clock>, land: Re
 /// Lowest chance of hitting at which a crew opens fire on its own.
 pub const MIN_P: f64 = 0.15;
 
+/// Reference target for practical ranges: a battle tank, still, seen from the front.
+pub fn reference_tank() -> Vehicle {
+    Vehicle { ke: [0.6; 7], ce: [0.9; 7], era: None, era_left: [0; 7], era_in_armour: [false; 7], aps_hard: false, aps_shots: 0, smoke: 0,
+        rangefinder: 3, fire_control: 0.6, stabilised: true, thermal: true, length: 7.0, width: 3.6, hull_h: 1.6, turret_h: 0.7,
+        class: VClass::Tank { carousel: false }, crew: 3, guns: vec![], damage: VDamage::default(), shots: 0 }
+}
+
+/// Practical range of a weapon of a vehicle (m): the farthest a still crew opens fire on its own
+/// at a still battle tank seen from the front (chance of hitting at least `MIN_P`), with the
+/// round it would choose; the maximum range when the chance never falls that low.
+pub fn practical_range(v: &Vehicle, g: &Gun, m: &DirectModel) -> f64 {
+    let target = reference_tank();
+    let round = choose_round(g, m, &target).unwrap_or(match m.kind { DKind::Atgm { .. } => Round::Missile, DKind::Gun => Round::Sabot, _ => Round::Ap });
+    let p = |r: f64| p_hit(v, m, round, r, &target, 0.0, false, 0.0, false);
+    if p(m.range) >= MIN_P { return m.range; }
+    let (mut lo, mut hi) = (0.0, m.range);
+    for _ in 0..40 {
+        let mid = 0.5 * (lo + hi);
+        if p(mid) >= MIN_P { lo = mid } else { hi = mid }
+    }
+    lo
+}
+
 /// Rank of the kind of weapon in the choice: main gun, cannon, missile, machine gun.
 fn kind_rank(k: DKind) -> u8 { match k { DKind::Gun => 0, DKind::Autocannon => 1, DKind::Atgm { .. } => 2, DKind::MachineGun => 3 } }
 
