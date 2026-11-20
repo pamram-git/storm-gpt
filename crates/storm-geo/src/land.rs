@@ -65,15 +65,17 @@ impl GeoLand {
 
     /// Bare-earth height (m) at a point in degrees: 3″ then 1″ bare earth, else the surface relief.
     pub fn bare_height(&self, lat_deg: f64, lon_deg: f64) -> f64 {
-        if let Some(b) = &self.bare {
-            for l in [1u8, 0] {
-                if let Some(h) = b.height_at(l, lat_deg, lon_deg) { return h; }
-            }
-        }
+        if let Some(h) = self.bare_only(lat_deg, lon_deg) { return h; }
         for l in [1u8, 2, 0] {
             if let Some(h) = self.surface.height_at(l, lat_deg, lon_deg) { return h; }
         }
         0.0
+    }
+
+    /// Bare-earth height (m) from the bare-earth grids only (3″ then 1″); `None` outside them.
+    pub fn bare_only(&self, lat_deg: f64, lon_deg: f64) -> Option<f64> {
+        let b = self.bare.as_ref()?;
+        [1u8, 0].into_iter().find_map(|l| b.height_at(l, lat_deg, lon_deg))
     }
 
     /// Land cover of the 1″ pixel containing a point in degrees (nearest pixel, no blending).

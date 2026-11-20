@@ -1378,6 +1378,41 @@ function profileSvg(p) {
     + `<text x="${W - Rr}" y="${H - 2}" text-anchor="end">c (m/s)</text><text x="2" y="${T + 4}">m</text></svg>`;
 }
 
+/** Degrees and decimal minutes, e.g. 54°21,456′ N. */
+function dm(v, pos, neg) {
+  const a = Math.abs(v), d = Math.floor(a), m = (a - d) * 60;
+  return `${d}°${m.toFixed(3).padStart(6, '0').replace('.', ',')}′ ${v >= 0 ? pos : neg}`;
+}
+
+const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+
+/** Right click on land: elevation, cover, slope, going across country, nearest road. */
+function terrainHtml(t, ll) {
+  const where = `<span class="dim">${dm(ll.lat, 'N', 'S')} · ${dm(ll.lng, 'E', 'O')}</span>`;
+  if (!t.ok) return `<b>Terrain</b><br>${where}<br>Pas de données terrestres (dossier géographique incomplet).`;
+  const n = (x) => Math.round(x).toLocaleString('fr-FR');
+  const rows = [];
+  const water = t.cover === 'water';
+  rows.push(water ? `niveau de l'eau ${n(t.elevation)} m` : `altitude ${n(t.elevation)} m${t.bare ? ' (sol nu)' : ' (relief de surface)'}`);
+  const above = t.surface - t.elevation;
+  if (t.bare && above >= 2) rows.push(`sommet des arbres ou des toits ${n(t.surface)} m (+${n(above)} m)`);
+  rows.push(`sol : <b>${t.cover_name}</b>${t.obstacle > 0 ? ` · obstacle à la vue ${n(t.obstacle)} m` : ''}`);
+  if (!water && t.cover !== 'unknown') {
+    rows.push(`pente ${t.slope < 1 ? '< 1' : n(t.slope)} %${t.slope >= 1 ? ` vers le ${COMPASS[Math.round(t.aspect / 45) % 8]}` : ''}`);
+    const g = (x) => (x <= 0 ? 'infranchissable' : `${n(x)} %`);
+    rows.push(`tout-terrain : chenillés ${g(t.going_tracked)} · roues ${g(t.going_wheeled)} <span class="dim">de la vitesse sur route</span>`);
+  }
+  if (water) rows.push('eau (lac, lagune, rivière) : franchissable seulement par un pont ou un gué de moins de 50 m');
+  if (t.road) {
+    const r = t.road;
+    let txt = `${r.bridge ? 'pont sur ' : ''}${r.class} à ${n(r.distance)} m`;
+    if (r.bridge) txt += r.limit_t ? ` · charge limite ${n(r.limit_t)} t` : ' · tout véhicule';
+    if (r.destroyed) txt += ' · <b>détruit</b>';
+    rows.push(txt);
+  } else rows.push('aucune route à moins de 500 m');
+  return `<b>Terrain</b><br>${where}<br>${rows.join('<br>')}`;
+}
+
 function startOcean(map) {
   const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   const pop = new maplibregl.Popup({ closeButton: true, closeOnClick: true, maxWidth: '280px', className: 'ocean' });
@@ -1386,7 +1421,7 @@ function startOcean(map) {
     try {
       const p = await tauri.core.invoke('ocean_profile', { lat: e.lngLat.lat, lon: e.lngLat.lng });
       let html;
-      if (!p.points.length) html = 'Pas de données océaniques ici (terre ou hors de la grille).';
+      if (!p.points.length) html = terrainHtml(await tauri.core.invoke('terrain_info', { lat: e.lngLat.lat, lon: e.lngLat.lng }), e.lngLat);
       else {
         const s = p.points[0], deep = p.points[p.points.length - 1];
         const min = p.points.reduce((a, q) => (q[1] < a[1] ? q : a));

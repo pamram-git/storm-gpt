@@ -309,6 +309,35 @@ impl RoadNet {
         Some(w)
     }
 
+    /// Nearest road section within `radius` metres of (lat, lon) in radians, for display: the
+    /// section, its class, whether it is a bridge, and the distance (m). Every section counts,
+    /// destroyed bridges and cut-off fragments included.
+    pub fn nearest_section(&self, lat: f64, lon: f64, radius: f64) -> Option<(u32, f64)> {
+        let (cy, cx) = (((lat * 180.0 / PI) / CELL).floor() as i32, ((lon * 180.0 / PI) / CELL).floor() as i32);
+        let r = (radius / 1000.0).ceil() as i32 + 1;
+        let k = math::cos(lat);
+        let mut best: Option<(u32, f64)> = None;
+        let mut seen = BTreeSet::new();
+        for dy in -r..=r { for dx in -2 * r..=2 * r {
+            let Some(list) = self.cells.get(&(cy + dy, cx + dx)) else { continue };
+            for &s in list {
+                if !seen.insert(s) { continue; }
+                let pts = self.section_points(s);
+                for w in pts.windows(2) {
+                    let (ax, ay) = ((w[0].1 - lon) * k, w[0].0 - lat);
+                    let (bx, by) = ((w[1].1 - lon) * k, w[1].0 - lat);
+                    let (vx, vy) = (bx - ax, by - ay);
+                    let l2 = vx * vx + vy * vy;
+                    let t = if l2 > 0.0 { (-(ax * vx + ay * vy) / l2).clamp(0.0, 1.0) } else { 0.0 };
+                    let (px, py) = (ax + t * vx, ay + t * vy);
+                    let d = 6_371_000.0 * math::sqrt(px * px + py * py);
+                    if d <= radius && best.is_none_or(|b| d < b.1 || (d == b.1 && s < b.0)) { best = Some((s, d)); }
+                }
+            }
+        } }
+        best
+    }
+
     /// Bridge sections within `radius` metres of (lat, lon) in radians, nearest first.
     pub fn bridges_near(&self, lat: f64, lon: f64, radius: f64) -> Vec<(u32, f64)> {
         let (cy, cx) = (((lat * 180.0 / PI) / CELL).floor() as i32, ((lon * 180.0 / PI) / CELL).floor() as i32);
@@ -405,6 +434,19 @@ mod tests {
         assert!(net.route(from, to, 15.0, true, 19_000.0, &BTreeSet::new()).is_some());
         assert!(net.route(from, to, 15.0, true, 46_000.0, &BTreeSet::new()).is_none());
         assert_eq!(RoadClass::Primary.bridge_limit(), None);
+    }
+
+    #[test]
+    fn nearest_section_for_display() {
+        let net = square();
+        // 0.001° north of the south road (about 111 m), far from the others.
+        let (lat, lon) = r(54.001, 23.07);
+        let (s, d) = net.nearest_section(lat, lon, 500.0).expect("south road in reach");
+        assert_eq!(s, 0);
+        assert!((d - 111.2).abs() < 2.0, "{d}");
+        // The middle of the square is more than 4 km from every road.
+        let (lat, lon) = r(54.045, 23.075);
+        assert!(net.nearest_section(lat, lon, 500.0).is_none());
     }
 
     #[test]

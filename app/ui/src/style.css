@@ -79,6 +79,7 @@ body[data-theme=futurist] #env{background:rgba(2,10,15,.85);border-color:#0e5a66
 #card .gauge .bingo{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ffd23f}
 body[data-theme=futurist] #card{background:rgba(2,10,15,.94);border-color:#00b8cc;color:#8ff7ff}
 .ocean .maplibregl-popup-content{font-size:12px;line-height:1.5}
+.ocean .dim{opacity:.65;font-size:11px}
 svg.prof text{fill:#9fb3c8;font-size:10px}
 svg.prof path{fill:none;stroke:#5fd0ff;stroke-width:2}
 svg.prof .grid{stroke:#2a3b50;stroke-width:1}

@@ -156,7 +156,7 @@ pub struct Sim {
     tx: Mutex<Option<Sender<Ctl>>>,
     info: Mutex<SimInfo>,
     base: Option<Arc<Base>>,
-    land: Option<Arc<dyn storm_core::ground::Land>>,
+    land: Option<Arc<storm_geo::land::GeoLand>>,
     /// Road network of the theatre (lot P6.2), when the geographic folder holds it.
     roads: Option<Arc<storm_core::roads::RoadNet>>,
     /// Call signs of the scenario's units (kept for saves of the same scenario).
@@ -262,7 +262,7 @@ impl Sim {
             Err(e) => return fail(format!("scenario: {e}"), shown),
         };
         let land = land();
-        if let Some(l) = &land { engine.set_land(l.clone()); engine.settle_ground(); }
+        if let Some(l) = &land { engine.set_land(l.clone() as Arc<dyn storm_core::ground::Land>); engine.settle_ground(); }
         let roads = roads();
         if let Some(r) = &roads { engine.set_roads(r.clone()); }
         let ocean = ocean_env();
@@ -492,10 +492,10 @@ pub fn sim_saves() -> Vec<SaveEntry> {
 
 /// Land data of the theatre (relief, bare earth, land cover) for ground vehicles, when the
 /// geographic folder holds the engine grids (lot P3.5).
-fn land() -> Option<Arc<dyn storm_core::ground::Land>> {
+fn land() -> Option<Arc<storm_geo::land::GeoLand>> {
     let root = crate::geo::root();
     if !root.join("terrain").is_dir() { return None; }
-    storm_geo::land::GeoLand::open(&root, 2048).ok().map(|g| Arc::new(g) as Arc<dyn storm_core::ground::Land>)
+    storm_geo::land::GeoLand::open(&root, 2048).ok().map(Arc::new)
 }
 
 /// Road network of the theatre (lot P6.2): `roads/roads.bin` in the geographic folder.
@@ -520,7 +520,7 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     let bytes = std::fs::read(saves_dir().join(&name)).map_err(|e| e.to_string())?;
     let snap = storm_core::engine::save::Snapshot::from_bytes(&bytes).map_err(|e| e.to_string())?;
     let mut engine = Engine::from_snapshot(&snap).map_err(|e| format!("{name}: {e}"))?;
-    if let Some(l) = &sim.land { engine.set_land(l.clone()); }
+    if let Some(l) = &sim.land { engine.set_land(l.clone() as Arc<dyn storm_core::ground::Land>); }
     if let Some(r) = &sim.roads { engine.set_roads(r.clone()); }
     if let Some(o) = ocean_env() { engine.set_ocean(o); }
     if engine.units().iter().any(|u| u.platform as usize >= base.platforms.len()) {
@@ -1006,10 +1006,126 @@ pub fn ocean_profile(sim: tauri::State<'_, Sim>, lat: f64, lon: f64) -> Result<O
     Ok(OceanProfile { month, points })
 }
 
+#[derive(serde::Serialize)]
+pub struct TerrainInfo {
+    /// False when the geographic folder has no land grids.
+    ok: bool,
+    /// Ground elevation (m): bare earth where FABDEM covers the point, else the surface relief.
+    elevation: f64,
+    /// Whether `elevation` is bare earth (FABDEM) rather than the surface relief (Copernicus).
+    bare: bool,
+    /// Surface relief (m): tree tops and roofs (Copernicus DSM).
+    surface: f64,
+    /// WorldCover class key and its French name.
+    cover: String,
+    cover_name: String,
+    /// Typical obstacle height (m) of the cover, used by ground-level lines of sight.
+    obstacle: f64,
+    /// Steepest grade (%) and the direction it faces downhill (degrees from north).
+    slope: f64,
+    aspect: f64,
+    /// Share (%) of road speed kept across country, tracked and wheeled (cover and slope, uphill
+    /// on the steepest grade); 0 = impassable.
+    going_tracked: f64,
+    going_wheeled: f64,
+    /// Nearest road within 500 m, when the network is loaded.
+    road: Option<RoadInfo>,
+}
+
+#[derive(serde::Serialize)]
+pub struct RoadInfo {
+    class: String,
+    distance: f64,
+    bridge: bool,
+    /// Bridge load limit (t), none for main roads.
+    limit_t: Option<f64>,
+    destroyed: bool,
+}
+
+fn cover_key(c: storm_core::ground::Cover) -> (&'static str, &'static str) {
+    use storm_core::ground::Cover::*;
+    match c {
+        Unknown => ("unknown", "inconnu"), Tree => ("tree", "forêt"), Shrub => ("shrub", "broussailles"),
+        Grass => ("grass", "prairie"), Crop => ("crop", "cultures"), Built => ("built", "zone bâtie"),
+        Bare => ("bare", "sol nu"), Snow => ("snow", "neige et glace"), Water => ("water", "eau"),
+        Wetland => ("wetland", "zone humide"), Mangrove => ("mangrove", "mangrove"), Moss => ("moss", "mousses et lichens"),
+    }
+}
+
+fn road_name(c: storm_core::roads::RoadClass) -> &'static str {
+    use storm_core::roads::RoadClass::*;
+    match c {
+        Motorway => "autoroute", Trunk => "voie express", Primary => "route principale", Secondary => "route secondaire",
+        Tertiary => "route locale", Minor => "petite route", Track => "piste",
+    }
+}
+
+/// Ground at a point (degrees): elevation, cover, slope, going and nearest road (right click on land).
+#[tauri::command]
+pub fn terrain_info(sim: tauri::State<'_, Sim>, lat: f64, lon: f64) -> Result<TerrainInfo, String> {
+    let broken = if sim.roads.is_some() { sim.inspect(|e| e.broken_bridges().clone()).unwrap_or_default() } else { Default::default() };
+    Ok(terrain_at(sim.land.as_deref(), sim.roads.as_deref(), &broken, lat, lon))
+}
+
+fn terrain_at(land: Option<&storm_geo::land::GeoLand>, roads: Option<&storm_core::roads::RoadNet>,
+              broken: &std::collections::BTreeSet<u32>, lat: f64, lon: f64) -> TerrainInfo {
+    use storm_core::ground::{slope_factor, Cover};
+    let Some(land) = land else {
+        return TerrainInfo { ok: false, elevation: 0.0, bare: false, surface: 0.0, cover: "unknown".into(), cover_name: "inconnu".into(),
+            obstacle: 0.0, slope: 0.0, aspect: 0.0, going_tracked: 0.0, going_wheeled: 0.0, road: None };
+    };
+    let bare = land.bare_only(lat, lon);
+    let elevation = land.bare_height(lat, lon);
+    let surface = land.surface().height(lat, lon);
+    let cover = land.cover_at(lat, lon);
+    let (key, name) = cover_key(cover);
+    // Grade by central differences over about 30 m each way (1″ of latitude).
+    let (dlat, dlon) = (1.0 / 3600.0, 1.0 / (3600.0 * storm_core::math::cos(lat * DEG)));
+    let dy = 2.0 * dlat * DEG * storm_core::math::R_EARTH;
+    let dx = 2.0 * dlon * DEG * storm_core::math::R_EARTH * storm_core::math::cos(lat * DEG);
+    let gn = (land.bare_height(lat + dlat, lon) - land.bare_height(lat - dlat, lon)) / dy;
+    let ge = (land.bare_height(lat, lon + dlon) - land.bare_height(lat, lon - dlon)) / dx;
+    let grade = storm_core::math::sqrt(gn * gn + ge * ge);
+    let aspect = if grade > 1e-6 { (storm_core::math::atan2(-ge, -gn) / DEG).rem_euclid(360.0) } else { 0.0 };
+    let going = |tracked: bool| if cover == Cover::Unknown { 0.0 } else { 100.0 * cover.factor(tracked) * slope_factor(grade, tracked) };
+    let road = match roads {
+        Some(net) => {
+            let (la, lo) = (lat * DEG, lon * DEG);
+            net.nearest_section(la, lo, 500.0).map(|(s, d)| {
+                let sec = net.data.sections[s as usize];
+                RoadInfo { class: road_name(sec.class).into(), distance: d, bridge: sec.bridge,
+                           limit_t: if sec.bridge { sec.class.bridge_limit().map(|kg| kg / 1000.0) } else { None },
+                           destroyed: broken.contains(&s) }
+            })
+        }
+        None => None,
+    };
+    TerrainInfo { ok: true, elevation, bare: bare.is_some(), surface, cover: key.into(), cover_name: name.into(),
+        obstacle: cover.obstacle_height(), slope: 100.0 * grade, aspect, going_tracked: going(true), going_wheeled: going(false), road }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use storm_core::engine::UnitSpec;
+
+    #[test]
+    fn terrain_at_a_point() {
+        // Only with the theatre's land grids (STORM_GEO); skipped otherwise.
+        let Some(root) = std::env::var_os("STORM_GEO") else { return };
+        let Ok(land) = storm_geo::land::GeoLand::open(&root, 64) else { return };
+        let roads = storm_geo::roads::load(Path::new(&root).join("roads").join("roads.bin")).ok().map(storm_core::roads::RoadNet::new);
+        for (la, lo) in [(54.71, 20.51), (54.62, 20.15), (54.47, 20.95), (54.93, 20.25), (54.25, 20.75)] {
+            let t = terrain_at(Some(&land), roads.as_ref(), &Default::default(), la, lo);
+            eprintln!("{la} {lo}: {} m ({}), surface {} m, {}, pente {:.1} %, chenillés {:.0} %, roues {:.0} %, route {:?}", t.elevation, t.bare, t.surface, t.cover_name, t.slope, t.going_tracked, t.going_wheeled, t.road.as_ref().map(|r| (&r.class, r.distance.round(), r.bridge, r.limit_t)));
+        }
+        let t = terrain_at(Some(&land), roads.as_ref(), &Default::default(), 54.35, 20.6);
+        eprintln!("{} m ({}), surface {} m, {} ({} m), pente {:.1} % vers {:.0}°, chenillés {:.0} %, roues {:.0} %, route {:?}", t.elevation, t.bare, t.surface, t.cover_name, t.obstacle, t.slope, t.aspect, t.going_tracked, t.going_wheeled, t.road.as_ref().map(|r| (&r.class, r.distance, r.bridge)));
+        assert!(t.ok && t.elevation > -10.0 && t.elevation < 400.0);
+        assert!(t.going_tracked >= t.going_wheeled || t.cover == "built");
+        let none = terrain_at(None, None, &Default::default(), 54.35, 20.6);
+        assert!(!none.ok);
+    }
 
     #[test]
     fn months() {
