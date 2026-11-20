@@ -329,11 +329,12 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
             band: s.frequency.as_ref().map(|f| f.value).unwrap_or((0.0, 0.0)), on: false })
     }).collect();
     e.fit_comm_jammers(unit, cj)?;
-    // ESM able to intercept communications (lot P7.7): a band reaching below 3 GHz.
+    // ESM able to intercept communications (lot P7.7): a band reaching down to 500 MHz or below
+    // (ship ESM, communications monitors, direction finders), not the radar warning receivers.
     for k in &p.sensors {
         let Some(s) = base.sensors.iter().find(|s| &s.key == k) else { continue };
         let (Some(Some(model)), Some(f)) = (cache.get(k).copied(), s.frequency.as_ref()) else { continue };
-        if e.sensor_model(model).is_some_and(|m| m.kind == SensorKind::Esm) && f.value.0 > 0.0 && f.value.0 < 3e9 { e.set_esm_band(model, f.value); }
+        if e.sensor_model(model).is_some_and(|m| m.kind == SensorKind::Esm) && f.value.0 > 0.0 && f.value.0 <= 5e8 { e.set_esm_band(model, f.value); }
     }
     // Damage points (lot P5.8).
     if let Some(pr) = &p.protection { e.set_damage_points(unit, pr.value.damage_points)?; }

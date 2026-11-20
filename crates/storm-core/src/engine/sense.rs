@@ -784,12 +784,18 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
         }
         out
     };
-    let comm_esm = |model: u32, m: &SensorModel, s: &Unit, tg: &Unit, r: f64| -> Option<(f64, Class)> {
+    let comm_esm = |model: u32, m: &SensorModel, tg: &Unit, r: f64| -> Option<(f64, Class)> {
         let band = comms.esm_bands.get(&model)?;
-        let heard: Vec<Emitter> = comm_emitting.get(&tg.id)?.iter().filter(|(_, b)| b.0 <= band.1 && band.0 <= b.1).map(|(e, _)| *e).collect();
-        if heard.is_empty() { return None; }
+        // Omnidirectional antennas: the strongest emitter in band (no allocation, hot loop).
+        let mut best = f64::NEG_INFINITY;
+        for (e, b) in comm_emitting.get(&tg.id)? {
+            if b.0 > band.1 || band.0 > b.1 { continue; }
+            let lambda = 299_792_458.0 / e.frequency.max(1e6);
+            best = best.max(10.0 * math::log10(e.peak_power.max(1e-3) * 1000.0) + e.gain_dbi + 20.0 * math::log10(lambda / (4.0 * math::PI * r.max(1.0))));
+        }
         // A radio is recognised as such, not identified as a type of platform.
-        esm_detect(m, s, tg, r, &heard).map(|(p, _)| (p, Class::Detected))
+        let p = ((best - m.esm_dbm + 3.0) / 6.0).clamp(0.0, 1.0);
+        (p > 0.0).then_some((p, Class::Detected))
     };
     let env = Light { weather: &weather.0, tick: t };
     let moon_fraction = crate::astro::moon_illumination(epoch.unix_start + t.0 as f64 * TICK_S);
@@ -834,7 +840,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                             if r > horizon(height(s, doms[i]), height(tg, doms[j])) { continue; }
                         }
                         let (p, class) = match m.kind {
-                            SensorKind::Esm => match (esm(m, s, tg, r), comm_esm(f.model, m, s, tg, r)) {
+                            SensorKind::Esm => match (esm(m, s, tg, r), comm_esm(f.model, m, tg, r)) {
                                 (Some(a), Some(b)) => if b.0 > a.0 { (b.0, a.1) } else { a },
                                 (Some(a), None) | (None, Some(a)) => a,
                                 (None, None) => continue,
