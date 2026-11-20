@@ -86,7 +86,23 @@ pub struct ScenarioFile {
     pub battery: Vec<BatteryFileSpec>,
     /// Command posts and order delays (lot P7.6).
     #[serde(default)]
-    pub command: Vec<CommandFileSpec>,
+    pub command: Vec<CommandFileSpec>,    /// Sides commanded by the AI (lot P8.1).
+    #[serde(default)]
+    pub ai: Vec<AiFileSpec>,
+}
+
+/// A side given to the AI (lot P8.1): doctrine ("otan", "russie"), profile ("agressif",
+/// "prudent" by default, "methodique", "opportuniste") and difficulty ("recrue", "veteran" by
+/// default, "expert").
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AiFileSpec {
+    pub side: String,
+    pub doctrine: String,
+    #[serde(default)]
+    pub profile: Option<String>,
+    #[serde(default)]
+    pub difficulty: Option<String>,
 }
 
 /// Command post of a side (lot P7.6) and, once per scenario, the order delays: "none" (the
@@ -435,6 +451,12 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
                                                   x => return Err(format!("command: unknown delays {x:?} (none, simplified, realistic)")) });
         }
     }
+    // Sides commanded by the AI (lot P8.1).
+    for a in &f.ai {
+        let side = match a.side.as_str() { "blue" | "bleu" => 0, "red" | "rouge" => 1, s => return Err(format!("ai: unknown side {s:?}")) };
+        let cfg = storm_ai::Config::parse(&a.doctrine, a.profile.as_deref().unwrap_or("prudent"), a.difficulty.as_deref().unwrap_or("veteran"))?;
+        storm_ai::attach(&mut e, side, cfg);
+    }
     Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names })
 }
 
@@ -563,6 +585,15 @@ delay_min = 20
         assert_eq!(e.comms().posts.get(&1), Some(&UnitId(3)));
         let bad = format!("{TEXT}[[command]]\nside = \"red\"\ndelays = \"slow\"\n");
         assert!(load(&bad, &base()).err().unwrap().contains("unknown delays"));
+    }
+
+    #[test]
+    fn ai_sides() {
+        let text = format!("{TEXT}[[ai]]\nside = \"red\"\ndoctrine = \"russie\"\nprofile = \"agressif\"\n");
+        let e = load(&text, &base()).unwrap().engine;
+        assert_eq!(e.ai_sides(), vec![1]);
+        let bad = format!("{TEXT}[[ai]]\nside = \"red\"\ndoctrine = \"martienne\"\n");
+        assert!(load(&bad, &base()).err().unwrap().contains("unknown doctrine"));
     }
 
     #[test]

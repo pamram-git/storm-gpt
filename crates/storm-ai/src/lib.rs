@@ -1,1 +1,94 @@
-//! Placeholder: filled in a later lot (see study E14 §4).
+//! STORM AI (lot P8, study E10): the commander of a side played by the computer.
+//!
+//! Three levels over a shared situation map: theatre (objectives, effort, reserve), operational
+//! (missions, repair) and tactical (the reflexes, in the engine, shared with the player's units).
+//! The commander sees only what its side knows (`SideView`), gives the player's orders, and is
+//! deterministic: same seed, same decisions. Difficulty changes only the quality of decisions.
+
+use serde::{Deserialize, Serialize};
+use storm_core::engine::ai::{Commander, Level, SideView, Thought};
+
+/// National doctrine (E10 §5.1): how a task is carried out.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Doctrine { Nato, Russia }
+
+/// Command profile (E10 §5.2), set by the scenario.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Profile { Aggressive, Cautious, Methodical, Opportunist }
+
+/// Difficulty (E10 §6): quality of decision only, never more means or information.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Difficulty { Recruit, Veteran, Expert }
+
+/// Settings of one AI side.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Config { pub doctrine: Doctrine, pub profile: Profile, pub difficulty: Difficulty }
+
+impl Config {
+    /// From the scenario's words (French or English).
+    pub fn parse(doctrine: &str, profile: &str, difficulty: &str) -> Result<Config, String> {
+        let doctrine = match doctrine { "nato" | "otan" => Doctrine::Nato, "russia" | "russie" => Doctrine::Russia,
+            x => return Err(format!("ai: unknown doctrine {x:?} (otan, russie)")) };
+        let profile = match profile { "aggressive" | "agressif" => Profile::Aggressive, "cautious" | "prudent" => Profile::Cautious,
+            "methodical" | "methodique" | "méthodique" => Profile::Methodical, "opportunist" | "opportuniste" => Profile::Opportunist,
+            x => return Err(format!("ai: unknown profile {x:?} (agressif, prudent, methodique, opportuniste)")) };
+        let difficulty = match difficulty { "recruit" | "recrue" => Difficulty::Recruit, "veteran" | "vétéran" => Difficulty::Veteran,
+            "expert" => Difficulty::Expert, x => return Err(format!("ai: unknown difficulty {x:?} (recrue, veteran, expert)")) };
+        Ok(Config { doctrine, profile, difficulty })
+    }
+
+    /// French words, for the decision log.
+    pub fn describe(&self) -> String {
+        let d = match self.doctrine { Doctrine::Nato => "OTAN", Doctrine::Russia => "Russie" };
+        let p = match self.profile { Profile::Aggressive => "agressif", Profile::Cautious => "prudent", Profile::Methodical => "méthodique", Profile::Opportunist => "opportuniste" };
+        let l = match self.difficulty { Difficulty::Recruit => "recrue", Difficulty::Veteran => "vétéran", Difficulty::Expert => "expert" };
+        format!("doctrine {d}, profil {p}, difficulté {l}")
+    }
+}
+
+/// The commander of one side. Its whole state is serialised with the world.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Brain {
+    pub side: u8,
+    pub cfg: Config,
+    /// Calls so far (one a simulated second).
+    pub calls: u64,
+}
+
+impl Brain {
+    pub fn new(side: u8, cfg: Config) -> Brain { Brain { side, cfg, calls: 0 } }
+}
+
+impl Commander for Brain {
+    fn side(&self) -> u8 { self.side }
+
+    fn think(&mut self, view: &SideView) -> Thought {
+        let mut th = Thought::default();
+        if self.calls == 0 {
+            let own = view.own();
+            th.decisions.push((Level::Theatre, format!("Prise de commandement : {} unités ; {}.", own.len(), self.cfg.describe())));
+        }
+        self.calls += 1;
+        th
+    }
+
+    fn save(&self) -> Vec<u8> { bincode::serialize(self).expect("brain serialisation cannot fail") }
+}
+
+fn rebuild(side: u8, state: &[u8]) -> Result<Box<dyn Commander>, String> {
+    let b: Brain = bincode::deserialize(state).map_err(|e| format!("AI state of side {side}: {e}"))?;
+    if b.side != side { return Err(format!("AI state of side {side} belongs to side {}", b.side)); }
+    Ok(Box::new(b))
+}
+
+/// Lets the engine rebuild the commanders of a save or a replay. Call once at start-up.
+pub fn install() { storm_core::engine::ai::install(rebuild); }
+
+/// Give `side` of `engine` to a new commander.
+pub fn attach(engine: &mut storm_core::engine::Engine, side: u8, cfg: Config) {
+    install();
+    engine.attach_commander(Box::new(Brain::new(side, cfg)));
+}
+
+#[cfg(test)]
+mod tests;

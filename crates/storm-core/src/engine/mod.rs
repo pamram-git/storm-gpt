@@ -12,6 +12,7 @@
 //! The rest of the code sees only the types of this module, never `bevy_ecs` directly
 //! (thin layer, risk R-T5): swapping the ECS would not touch callers.
 
+pub mod ai;
 pub mod clock;
 pub mod damage;
 mod fusion;
@@ -282,6 +283,8 @@ pub struct Engine {
     schedules: Vec<(Rate, Schedule)>,
     /// UnitId → entity, kept sorted (BTreeMap) so every lookup and iteration is deterministic.
     index: BTreeMap<UnitId, Entity>,
+    /// AI commanders by side (lot P8.1), sorted by side.
+    commanders: Vec<Box<dyn ai::Commander>>,
 }
 
 fn schedule(rate: Rate) -> Schedule {
@@ -300,6 +303,7 @@ impl Engine {
         let mut world = World::new();
         world.insert_resource(Clock { seed, tick: Tick(0) });
         world.insert_resource(Orders::default());
+        world.insert_resource(ai::AiData::default());
         world.insert_resource(Stats::default());
         world.insert_resource(AirModels::default());
         world.insert_resource(SeaModels::default());
@@ -335,7 +339,7 @@ impl Engine {
         world.insert_resource(sense::Threats::default());
         world.insert_resource(weapons::ReachCache::default());
         world.insert_resource(comms::Comms::default());
-        Engine { world, schedules: Rate::ALL.iter().map(|&r| (r, schedule(r))).collect(), index: BTreeMap::new() }
+        Engine { world, schedules: Rate::ALL.iter().map(|&r| (r, schedule(r))).collect(), index: BTreeMap::new(), commanders: Vec::new() }
     }
 
     /// Create a unit; an id already in use is an error (scenarios must give unique ids).
@@ -715,6 +719,7 @@ impl Engine {
         for (rate, s) in &mut self.schedules {
             if rate.due(t) { s.run(&mut self.world); }
         }
+        self.think(t);
         self.world.resource_mut::<Clock>().tick = Tick(t.0 + 1);
     }
 
@@ -827,116 +832,99 @@ impl Engine {
             keys.into_iter().map(|k| (k, o.pending.remove(&k).expect("key just read"))).collect()
         };
         for ((_, seq), c) in due {
-            if let Command::Fire { unit, launcher, aim, salvo } = c {
-                let ok = weapons::accept_fire(&mut self.world, unit, launcher, aim, salvo);
-                let mut st = self.world.resource_mut::<Stats>();
-                if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
-                self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
-                continue;
-            }
-            if let Command::SetRoe { .. } | Command::SetSideRoe { .. } = c {
-                let ok = match c {
-                    Command::SetRoe { unit, level } => self.unit(unit).is_some_and(|u| u.alive) && { self.world.resource_mut::<weapons::Roe>().units.insert(unit, level); true },
-                    Command::SetSideRoe { side, level } => { self.world.resource_mut::<weapons::Roe>().sides.insert(side, level); true }
-                    _ => false,
-                };
-                let mut st = self.world.resource_mut::<Stats>();
-                if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
-                self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
-                continue;
-            }
-            if let Command::SetRadioSilence { unit, on } = c {
-                let ok = self.unit(unit).is_some_and(|u| u.alive);
-                if ok { let mut cm = self.world.resource_mut::<comms::Comms>(); if on { cm.silent.insert(unit); } else { cm.silent.remove(&unit); } cm.computed = None; }
-                let mut st = self.world.resource_mut::<Stats>();
-                if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
-                self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
-                continue;
-            }
-            if let Command::SetJamming { unit, on } = c {
-                let radar = self.world.resource::<sense::Jammers>().0.contains_key(&unit);
-                let comm = self.world.resource::<comms::Comms>().jammers.contains_key(&unit);
-                let ok = self.unit(unit).is_some_and(|u| u.alive) && (radar || comm);
-                if ok && radar { for j in self.world.resource_mut::<sense::Jammers>().0.get_mut(&unit).expect("checked").iter_mut() { j.on = on; } }
-                // Communications jammers (lot P7.5): the networks are recomputed at the next second.
-                if ok && comm { let mut cm = self.world.resource_mut::<comms::Comms>(); for j in cm.jammers.get_mut(&unit).expect("checked").iter_mut() { j.on = on; } cm.computed = None; }
-                let mut st = self.world.resource_mut::<Stats>();
-                if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
-                self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
-                continue;
-            }
-            if let Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. } = c {
-                let ok = self.index.contains_key(&unit) && self.unit(unit).is_some_and(|u| u.alive);
-                if ok {
-                    let models = self.world.resource::<sense::SensorModels>().0.clone();
-                    if let Some(v) = self.world.resource_mut::<sense::Fits>().0.get_mut(&unit) {
-                        for f in v.iter_mut() {
-                            let Some(m) = models.get(f.model as usize) else { continue };
-                            match c {
-                                Command::SetEmission { on, .. } => if m.kind.emits() { f.on = on; },
-                                Command::SetEmcon { level, .. } => f.on = sense::emcon_allows(m, level),
-                                _ => {}
-                            }
-                        }
-                    }
-                }
-                let mut st = self.world.resource_mut::<Stats>();
-                if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
-                self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
-                continue;
-            }
-            if let Command::FormationGoto { formation, lat, lon, speed } = c {
-                let ok = self.formation_goto(formation, lat, lon, speed, t);
-                let mut st = self.world.resource_mut::<Stats>();
-                if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
-                self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
-                continue;
-            }
-            if let Command::FormationStop { formation } = c {
-                let members = self.world.resource::<Formations>().0.get(formation as usize).map(|f| f.units.clone());
-                let ok = members.is_some();
-                for id in members.unwrap_or_default() {
-                    if let Some(&e) = self.index.get(&id) && let Some(mut u) = self.world.get_mut::<Unit>(e) && u.alive { apply(&mut u, Command::Stop { unit: id }); }
-                    self.world.resource_mut::<Drives>().0.remove(&id);
-                }
-                let mut st = self.world.resource_mut::<Stats>();
-                if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
-                self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
-                continue;
-            }
-            if let Command::FireAt { unit, target, gun, round } = c {
-                let ok = self.fire_at(unit, target, gun as usize, round, t).is_ok();
-                let mut st = self.world.resource_mut::<Stats>();
-                if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
-                self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
-                continue;
-            }
-            if let Command::PopSmoke { unit } = c {
-                let ok = self.pop_smoke(unit, t);
-                let mut st = self.world.resource_mut::<Stats>();
-                if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
-                self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
-                continue;
-            }
-            if let Command::BreakBridge { section } = c {
-                let ok = self.break_bridge(section);
-                let mut st = self.world.resource_mut::<Stats>();
-                if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
-                self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
-                continue;
-            }
-            let ok = match self.index.get(&c.unit()).copied() {
-                Some(e) => {
-                    let mut u = self.world.get_mut::<Unit>(e).expect("indexed entity has a Unit");
-                    if u.alive { apply(&mut u, c); true } else { false }
-                }
-                None => false,
-            };
-            if ok { self.plan_drive(c.unit()); }
+            let ok = self.exec(t, c);
             let mut st = self.world.resource_mut::<Stats>();
             if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
             self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
         }
+        // Orders of the AI commanders (lot P8.1): after the journaled ones, not journaled (a replay
+        // runs the commanders again).
+        for c in self.take_ai_due(t) {
+            let ok = self.exec(t, c);
+            let mut st = self.world.resource_mut::<Stats>();
+            if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
+        }
+    }
+
+    /// Carry out one order at tick `t`; false when it is refused.
+    fn exec(&mut self, t: Tick, c: Command) -> bool {
+        if let Command::Fire { unit, launcher, aim, salvo } = c {
+            let ok = weapons::accept_fire(&mut self.world, unit, launcher, aim, salvo);
+            return ok;
+        }
+        if let Command::SetRoe { .. } | Command::SetSideRoe { .. } = c {
+            let ok = match c {
+                Command::SetRoe { unit, level } => self.unit(unit).is_some_and(|u| u.alive) && { self.world.resource_mut::<weapons::Roe>().units.insert(unit, level); true },
+                Command::SetSideRoe { side, level } => { self.world.resource_mut::<weapons::Roe>().sides.insert(side, level); true }
+                _ => false,
+            };
+            return ok;
+        }
+        if let Command::SetRadioSilence { unit, on } = c {
+            let ok = self.unit(unit).is_some_and(|u| u.alive);
+            if ok { let mut cm = self.world.resource_mut::<comms::Comms>(); if on { cm.silent.insert(unit); } else { cm.silent.remove(&unit); } cm.computed = None; }
+            return ok;
+        }
+        if let Command::SetJamming { unit, on } = c {
+            let radar = self.world.resource::<sense::Jammers>().0.contains_key(&unit);
+            let comm = self.world.resource::<comms::Comms>().jammers.contains_key(&unit);
+            let ok = self.unit(unit).is_some_and(|u| u.alive) && (radar || comm);
+            if ok && radar { for j in self.world.resource_mut::<sense::Jammers>().0.get_mut(&unit).expect("checked").iter_mut() { j.on = on; } }
+            // Communications jammers (lot P7.5): the networks are recomputed at the next second.
+            if ok && comm { let mut cm = self.world.resource_mut::<comms::Comms>(); for j in cm.jammers.get_mut(&unit).expect("checked").iter_mut() { j.on = on; } cm.computed = None; }
+            return ok;
+        }
+        if let Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. } = c {
+            let ok = self.index.contains_key(&unit) && self.unit(unit).is_some_and(|u| u.alive);
+            if ok {
+                let models = self.world.resource::<sense::SensorModels>().0.clone();
+                if let Some(v) = self.world.resource_mut::<sense::Fits>().0.get_mut(&unit) {
+                    for f in v.iter_mut() {
+                        let Some(m) = models.get(f.model as usize) else { continue };
+                        match c {
+                            Command::SetEmission { on, .. } => if m.kind.emits() { f.on = on; },
+                            Command::SetEmcon { level, .. } => f.on = sense::emcon_allows(m, level),
+                            _ => {}
+                        }
+                    }
+                }
+            }
+            return ok;
+        }
+        if let Command::FormationGoto { formation, lat, lon, speed } = c {
+            let ok = self.formation_goto(formation, lat, lon, speed, t);
+            return ok;
+        }
+        if let Command::FormationStop { formation } = c {
+            let members = self.world.resource::<Formations>().0.get(formation as usize).map(|f| f.units.clone());
+            let ok = members.is_some();
+            for id in members.unwrap_or_default() {
+                if let Some(&e) = self.index.get(&id) && let Some(mut u) = self.world.get_mut::<Unit>(e) && u.alive { apply(&mut u, Command::Stop { unit: id }); }
+                self.world.resource_mut::<Drives>().0.remove(&id);
+            }
+            return ok;
+        }
+        if let Command::FireAt { unit, target, gun, round } = c {
+            let ok = self.fire_at(unit, target, gun as usize, round, t).is_ok();
+            return ok;
+        }
+        if let Command::PopSmoke { unit } = c {
+            let ok = self.pop_smoke(unit, t);
+            return ok;
+        }
+        if let Command::BreakBridge { section } = c {
+            let ok = self.break_bridge(section);
+            return ok;
+        }
+        let ok = match self.index.get(&c.unit()).copied() {
+            Some(e) => {
+                let mut u = self.world.get_mut::<Unit>(e).expect("indexed entity has a Unit");
+                if u.alive { apply(&mut u, c); true } else { false }
+            }
+            None => false,
+        };
+        if ok { self.plan_drive(c.unit()); }
+    ok
     }
 
     /// Fingerprint of the full simulated state (units in id order, clock, pending orders).
@@ -1020,6 +1008,19 @@ impl Engine {
                 w[..b.len()].copy_from_slice(b);
                 f.add(u64::from_le_bytes(w));
             }
+        }
+        // AI commanders (lot P8.1), only when there are some: orders in transit, decisions, states.
+        let ad = self.world.resource::<ai::AiData>();
+        if !ad.is_empty() || !self.commanders.is_empty() {
+            let states: Vec<(u8, Vec<u8>)> = self.commanders.iter().map(|c| (c.side(), c.save())).collect();
+            for b in bincode::serialize(&ad.pending).expect("ai orders serialise").chunks(8)
+                .chain(bincode::serialize(&ad.log).expect("decisions serialise").chunks(8))
+                .chain(bincode::serialize(&states).expect("ai states serialise").chunks(8)) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+            f.add(ad.lost);
         }
         // The weather is a fixed input of the run (scenario): its serialised form enters the fingerprint.
         for b in bincode::serialize(self.weather()).expect("weather serialisation cannot fail") { f.add(b as u64); }

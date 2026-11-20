@@ -240,6 +240,7 @@ fn base_path() -> Option<PathBuf> {
 
 impl Sim {
     pub fn start() -> Sim {
+        storm_ai::install();
         let fail = |message: String, base: String| Sim {
             tx: Mutex::new(None),
             info: Mutex::new(SimInfo { ok: false, message, base, seed: SEED, levels: vec![], units: vec![], scenario: String::new(), start: 0.0, platforms: BTreeMap::new(), formations: vec![] }),

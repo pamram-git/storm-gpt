@@ -18,6 +18,7 @@ tauri = { version = "2", features = [] }
 storm-core.workspace = true
 storm-data.workspace = true
 storm-scenario.workspace = true
+storm-ai.workspace = true
 storm-geo.workspace = true
 serde = { version = "1", features = ["derive"] }
 

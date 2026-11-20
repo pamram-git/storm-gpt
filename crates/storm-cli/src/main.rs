@@ -529,6 +529,7 @@ fn roads_route(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn main() {
+    storm_ai::install();
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
         Some("bench") => {

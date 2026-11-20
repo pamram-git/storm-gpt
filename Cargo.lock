@@ -3533,12 +3533,18 @@ checksum = "ff7589a1859b09232522bb9edf076ca7fcf14ded96685d3fa629db73023ffbb7"
 [[package]]
 name = "storm-ai"
 version = "0.0.29"
+dependencies = [
+ "bincode",
+ "serde",
+ "storm-core",
+]
 
 [[package]]
 name = "storm-app"
 version = "0.0.29"
 dependencies = [
  "serde",
+ "storm-ai",
  "storm-core",
  "storm-data",
  "storm-geo",
@@ -3553,6 +3559,7 @@ version = "0.0.29"
 dependencies = [
  "rayon",
  "serde",
+ "storm-ai",
  "storm-core",
  "storm-data",
  "storm-geo",
@@ -3595,6 +3602,7 @@ name = "storm-scenario"
 version = "0.0.29"
 dependencies = [
  "serde",
+ "storm-ai",
  "storm-core",
  "storm-data",
  "toml 0.9.12+spec-1.1.0",

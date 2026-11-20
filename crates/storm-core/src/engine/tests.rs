@@ -2025,3 +2025,65 @@ fn radios_are_heard_by_comint_and_silence_hides_them() {
     assert_eq!(run(false), (true, true), "heard, and its reports reach its side");
     assert_eq!(run(true), (false, false), "silent: not heard, reports kept to itself");
 }
+
+/// A test commander (lot P8.1): every 10 s sends its first unit somewhere that depends on what
+/// its side sees, and once tries to order an enemy unit.
+#[derive(serde::Serialize, serde::Deserialize)]
+struct TestCommander { side: u8, calls: u64 }
+
+impl ai::Commander for TestCommander {
+    fn side(&self) -> u8 { self.side }
+    fn think(&mut self, view: &ai::SideView) -> ai::Thought {
+        let mut th = ai::Thought::default();
+        self.calls += 1;
+        if self.calls % 10 == 1 {
+            let own = view.own();
+            let n = view.contacts().len() as f64;
+            if let Some(u) = own.first() {
+                th.orders.push(Command::Goto { unit: u.id, lat: u.lat + 0.001 * (1.0 + n), lon: u.lon, speed: 5.0 });
+                th.decisions.push((ai::Level::Operational, format!("{} part vers le nord ({n} contacts)", u.id.0)));
+            }
+            if self.calls == 1 { th.orders.push(Command::Stop { unit: UnitId(1000 + u32::from(1 - self.side)) }); }
+        }
+        th
+    }
+    fn save(&self) -> Vec<u8> { bincode::serialize(self).unwrap() }
+}
+
+fn test_factory(side: u8, st: &[u8]) -> Result<Box<dyn ai::Commander>, String> {
+    let c: TestCommander = bincode::deserialize(st).map_err(|e| e.to_string())?;
+    assert_eq!(c.side, side);
+    Ok(Box::new(c))
+}
+
+#[test]
+fn ai_commander_orders_are_deterministic_saved_and_replayed() {
+    ai::install(test_factory);
+    let end = 100 * 120;
+    let make = || { let mut e = world(40, 3); e.attach_commander(Box::new(TestCommander { side: 1, calls: 0 })); e };
+    let initial = make().snapshot();
+    let mut a = make();
+    a.run_until(Tick(end));
+    // The orders went through (not journaled), the order to an enemy unit was lost, decisions logged.
+    assert!(a.journal().is_empty());
+    assert_eq!(a.ai_orders_lost(), 1);
+    assert_eq!(a.decisions().len(), 12);
+    assert_eq!(a.decisions()[0].tick, Tick(75));
+    assert!(a.stats().orders_applied >= 12);
+    assert_eq!(a.ai_sides(), vec![1]);
+
+    let mut b = make();
+    b.run_until(Tick(100 * 47 + 33));
+    let bytes = b.snapshot().to_bytes();
+    let mut b = Engine::from_snapshot(&Snapshot::from_bytes(&bytes).unwrap()).unwrap();
+    b.set_land(test_land());
+    b.run_until(Tick(end));
+    let c = Engine::replay(&initial, a.journal(), Tick(end), &a.land(), None).unwrap();
+    assert_eq!(a.fingerprint(), b.fingerprint());
+    assert_eq!(a.fingerprint(), c.fingerprint());
+    assert_eq!(a.decisions(), c.decisions());
+    // The commander's orders change the world.
+    let mut d = world(40, 3);
+    d.run_until(Tick(end));
+    assert_ne!(d.fingerprint(), a.fingerprint());
+}

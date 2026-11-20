@@ -1,0 +1,221 @@
+//! Hook for the AI commanders (lot P8.1, E10).
+//!
+//! A side commanded by the AI has a `Commander` (written in the `storm-ai` crate). The engine
+//! calls it once a simulated second, between two ticks, with a `SideView`: what that side knows
+//! (its own units, its tactical picture, its formations), never the truth about the enemy. The
+//! commander answers with ordinary orders (`Command`), which travel like the player's: through
+//! the side's network, with the order delays of lot P7.6. An order to a unit out of reach is lost
+//! (the commander sees it did not happen and decides again).
+//!
+//! Determinism: the commander runs inside the step, at fixed ticks, on sorted inputs; its own
+//! state is saved with the world (`AiData::states`) and rebuilt on load by the factory that the
+//! `storm-ai` crate installs. Its orders are not journaled: a replay runs the commander again and
+//! it gives the same orders. Each decision of the operational and theatre levels is written to
+//! the decision log with its reason (E10 I5), shown at the debriefing (P9).
+
+use super::{Command, Engine, Motion, Tick, Unit, UnitId};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use std::sync::OnceLock;
+
+/// Level of a decision in the log.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum Level { Theatre, Operational, Tactical }
+
+/// One line of the decision log: when, which side, which level, what and why (French, shown
+/// to the player at the debriefing).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Decision { pub tick: Tick, pub side: u8, pub level: Level, pub text: String }
+
+/// What a commander returns from one call.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Thought { pub orders: Vec<Command>, pub decisions: Vec<(Level, String)> }
+
+/// An AI commander for one side.
+pub trait Commander: Send + Sync {
+    fn side(&self) -> u8;
+    /// Called once a simulated second. Must depend only on its own state and the view.
+    fn think(&mut self, view: &SideView) -> Thought;
+    /// State to save with the world; `factory(side, state)` rebuilds the same commander.
+    fn save(&self) -> Vec<u8>;
+}
+
+/// Rebuilds a commander from its saved state.
+pub type Factory = fn(side: u8, state: &[u8]) -> Result<Box<dyn Commander>, String>;
+
+static FACTORY: OnceLock<Factory> = OnceLock::new();
+
+/// Installed once by the `storm-ai` crate, so that saves and replays rebuild their commanders.
+pub fn install(f: Factory) { let _ = FACTORY.set(f); }
+
+/// Saved part of the AI: orders in transit, commanders' states, decision log (save format 9).
+#[derive(bevy_ecs::prelude::Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct AiData {
+    pub next_seq: u64,
+    /// Orders of the commanders waiting for their tick, keyed by (tick, sequence).
+    pub pending: BTreeMap<(Tick, u64), Command>,
+    /// Commanders' states by side, as of the last snapshot.
+    pub states: BTreeMap<u8, Vec<u8>>,
+    pub log: Vec<Decision>,
+    /// Orders lost because their unit was out of reach of its network.
+    pub lost: u64,
+}
+
+impl AiData {
+    pub fn is_empty(&self) -> bool { self.pending.is_empty() && self.states.is_empty() && self.log.is_empty() && self.next_seq == 0 }
+}
+
+/// The commanders call at this phase of each second: after the sensors (phase 50), so that they
+/// read a fresh picture.
+pub const THINK_PHASE: u64 = 75;
+
+/// What one side knows: its own units in full, its picture of the others. The only door from a
+/// commander to the world (E10 I2: an honest AI).
+pub struct SideView<'a> { e: &'a Engine, side: u8 }
+
+/// A contact of the side's picture, as the side knows it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ContactView {
+    pub contact: u32,
+    pub lat: f64,
+    pub lon: f64,
+    pub alt: f64,
+    pub hdg: f64,
+    pub spd: f64,
+    /// Radius of the position error (m).
+    pub error: f64,
+    pub class: super::sense::Class,
+    /// Domain bit once classified, else the domain the sensors reported.
+    pub domain: u8,
+    /// Platform (base index) once identified.
+    pub platform: Option<u32>,
+    pub first: Tick,
+    pub last: Tick,
+    /// The position is known, not only a bearing.
+    pub solved: bool,
+}
+
+impl<'a> SideView<'a> {
+    pub fn new(e: &'a Engine, side: u8) -> SideView<'a> { SideView { e, side } }
+    pub fn side(&self) -> u8 { self.side }
+    pub fn tick(&self) -> Tick { self.e.tick() }
+    pub fn seed(&self) -> u64 { self.e.seed() }
+    /// Unix time (s) of the current tick.
+    pub fn utc(&self) -> f64 { self.e.utc() }
+    /// Own units alive, in id order.
+    pub fn own(&self) -> Vec<Unit> { self.e.units().into_iter().filter(|u| u.side == self.side && u.alive).collect() }
+    pub fn unit(&self, id: UnitId) -> Option<Unit> { self.e.unit(id).filter(|u| u.side == self.side) }
+    /// Confirmed contacts of the side's picture, in contact order.
+    pub fn contacts(&self) -> Vec<ContactView> {
+        let pics = self.e.world.resource::<super::sense::Pictures>();
+        let Some(p) = pics.0.get(&self.side) else { return Vec::new() };
+        p.confirmed().map(|t| ContactView {
+            contact: t.contact, lat: t.lat, lon: t.lon, alt: t.alt, hdg: t.hdg, spd: t.spd, error: t.error, class: t.class,
+            domain: if t.domain != 0 { t.domain } else { t.sensed },
+            platform: if t.class == super::sense::Class::Identified { self.e.unit(t.src).map(|u| u.platform) } else { None },
+            first: t.first, last: t.last, solved: t.solved,
+        }).collect()
+    }
+    /// The side's formations: (index, name, vehicles alive).
+    pub fn formations(&self) -> Vec<(u32, String, Vec<UnitId>)> {
+        self.e.world.resource::<super::Formations>().0.iter().enumerate().filter_map(|(i, f)| {
+            let alive: Vec<UnitId> = f.units.iter().copied().filter(|id| self.unit(*id).is_some_and(|u| u.alive)).collect();
+            (!alive.is_empty()).then(|| (i as u32, f.name.clone(), alive))
+        }).collect()
+    }
+    /// Domain of an own unit (air, surface, subsurface, land; 0 for an aircraft on the ground).
+    pub fn domain(&self, u: &Unit) -> u8 { super::sense::domain_of(u) }
+    pub fn is_ground(&self, u: &Unit) -> bool { matches!(u.motion, Motion::Ground(_)) }
+    /// Whether an order to this own unit can reach it now (always true without networks).
+    pub fn reachable(&self, id: UnitId) -> bool {
+        let cm = self.e.world.resource::<super::comms::Comms>();
+        !cm.networked.contains(&self.side) || !cm.fits.contains_key(&id) || cm.reach(self.side, id).is_some()
+    }
+}
+
+impl Engine {
+    /// Give a side to an AI commander (replaces the side's previous commander).
+    pub fn attach_commander(&mut self, c: Box<dyn Commander>) {
+        let side = c.side();
+        self.commanders.retain(|x| x.side() != side);
+        self.commanders.push(c);
+        self.commanders.sort_by_key(|x| x.side());
+        let st = self.commanders.iter().find(|x| x.side() == side).map(|x| x.save()).unwrap_or_default();
+        self.world.resource_mut::<AiData>().states.insert(side, st);
+    }
+
+    /// Sides commanded by the AI.
+    pub fn ai_sides(&self) -> Vec<u8> { self.commanders.iter().map(|c| c.side()).collect() }
+
+    /// Decision log of the AI commanders, oldest first.
+    pub fn decisions(&self) -> &[Decision] { &self.world.resource::<AiData>().log }
+
+    /// Orders of the commanders lost on the way (unit out of reach).
+    pub fn ai_orders_lost(&self) -> u64 { self.world.resource::<AiData>().lost }
+
+    /// Rebuild the commanders of a loaded world from their saved states.
+    pub(crate) fn restore_commanders(&mut self) -> Result<(), String> {
+        let states = self.world.resource::<AiData>().states.clone();
+        if states.is_empty() { return Ok(()); }
+        let f = FACTORY.get().ok_or("this save has AI commanders, but the AI is not installed")?;
+        self.commanders.clear();
+        for (side, st) in states { self.commanders.push(f(side, &st)?); }
+        Ok(())
+    }
+
+    /// Saved states of the commanders, refreshed (for a snapshot).
+    pub(crate) fn ai_data(&self) -> AiData {
+        let mut d = self.world.resource::<AiData>().clone();
+        for c in &self.commanders { d.states.insert(c.side(), c.save()); }
+        d
+    }
+
+    /// Run the commanders due at tick `t` and queue their orders.
+    pub(crate) fn think(&mut self, t: Tick) {
+        if self.commanders.is_empty() || t.0 % 100 != THINK_PHASE { return; }
+        let mut cmds = std::mem::take(&mut self.commanders);
+        let mut out: Vec<(u8, Thought)> = Vec::with_capacity(cmds.len());
+        for c in cmds.iter_mut() {
+            let view = SideView::new(self, c.side());
+            out.push((c.side(), c.think(&view)));
+        }
+        self.commanders = cmds;
+        for (side, th) in out {
+            for (level, text) in th.decisions {
+                self.world.resource_mut::<AiData>().log.push(Decision { tick: t, side, level, text });
+            }
+            for c in th.orders { self.submit_ai(side, c); }
+        }
+    }
+
+    /// Queue an order of a commander: only to its own side's units, with the order delay; lost
+    /// when the unit is out of reach.
+    fn submit_ai(&mut self, side: u8, c: Command) {
+        let own = match c {
+            Command::FormationGoto { formation, .. } | Command::FormationStop { formation } => self.world.resource::<super::Formations>().0
+                .get(formation as usize).and_then(|f| f.units.first()).and_then(|id| self.unit(*id)).is_some_and(|u| u.side == side),
+            Command::SetSideRoe { side: s, .. } => s == side,
+            Command::BreakBridge { .. } => false,
+            _ => self.unit(c.unit()).is_some_and(|u| u.side == side),
+        };
+        if !own { self.world.resource_mut::<AiData>().lost += 1; return; }
+        let mut at = Tick(self.tick().0 + 1);
+        match self.order_delay(&c) {
+            Some(None) => { self.world.resource_mut::<AiData>().lost += 1; return; }
+            Some(Some(d)) => at = Tick(at.0 + (d / crate::time::TICK_S).round() as u64),
+            None => {}
+        }
+        let mut d = self.world.resource_mut::<AiData>();
+        let seq = d.next_seq;
+        d.next_seq += 1;
+        d.pending.insert((at, seq), c);
+    }
+
+    /// Orders of the commanders due at tick `t`, in (tick, sequence) order.
+    pub(crate) fn take_ai_due(&mut self, t: Tick) -> Vec<Command> {
+        let mut d = self.world.resource_mut::<AiData>();
+        if d.pending.is_empty() { return Vec::new(); }
+        let keys: Vec<(Tick, u64)> = d.pending.range(..=(t, u64::MAX)).map(|(k, _)| *k).collect();
+        keys.into_iter().map(|k| d.pending.remove(&k).expect("key just read")).collect()
+    }
+}

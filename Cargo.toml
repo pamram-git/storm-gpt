@@ -24,6 +24,7 @@ storm-core = { path = "crates/storm-core" }
 storm-geo = { path = "crates/storm-geo" }
 storm-data = { path = "crates/storm-data" }
 storm-scenario = { path = "crates/storm-scenario" }
+storm-ai = { path = "crates/storm-ai" }
 
 [workspace.lints.clippy]
 disallowed_methods = "deny"
