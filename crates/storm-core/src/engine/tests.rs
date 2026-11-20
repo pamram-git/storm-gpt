@@ -1766,3 +1766,144 @@ fn practical_range_of_a_modern_tank_gun_is_below_its_maximum() {
     assert_eq!(cb::practical_range(&v, &g, &test_gun_model()), 4000.0);
     assert_eq!(cb::practical_range(&v, &g, &test_atgm_model()), 5000.0);
 }
+
+// --- Command networks and transmitted picture (lot P7.2–P7.4) ------------------------------------
+
+use super::comms::{CommFit, CommModel, CommRole};
+
+fn comm(role: CommRole, family: u32, range: f64, quality: u8, latency: u8) -> CommModel {
+    CommModel { name: format!("{role:?}"), role, family, range, quality, latency, beyond_los: false, secure: true, jam_resistant: false, lpi: false }
+}
+fn fit(model: u32) -> CommFit { CommFit { model, relay: false } }
+
+#[test]
+fn a_radio_link_needs_the_horizon_and_a_satellite_does_not() {
+    let mut e = Engine::new(71);
+    let vhf = e.add_comm_model(comm(CommRole::Voice, 1, 185_000.0, 1, 2));
+    let sat = e.add_comm_model(comm(CommRole::Satcom, 2, 0.0, 1, 2));
+    // Ships: 15 m masts, horizon 32 km between them.
+    e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(2, 0, 55.225, 20.0, 0.0, 0.0, 0.0)).unwrap(); // 25 km
+    e.spawn(mover(3, 0, 55.54, 20.0, 0.0, 0.0, 0.0)).unwrap();  // 60 km
+    e.spawn(mover(4, 0, 56.5, 20.0, 0.0, 0.0, 0.0)).unwrap();   // 167 km
+    for id in 1..=4 { e.fit_comms(UnitId(id), vec![fit(vhf)]).unwrap(); }
+    e.run_until(Tick(200));
+    let c = e.comms();
+    assert!(c.reach(0, UnitId(1)).is_some() && c.reach(0, UnitId(2)).is_some());
+    assert!(c.reach(0, UnitId(3)).is_none() && c.reach(0, UnitId(4)).is_none(), "{:?}", c.nets);
+    // A satellite terminal on 1 and 4 joins them, whatever the distance.
+    e.fit_comms(UnitId(1), vec![fit(vhf), fit(sat)]).unwrap();
+    e.fit_comms(UnitId(4), vec![fit(vhf), fit(sat)]).unwrap();
+    e.run_until(Tick(e.tick().0 + 100 * super::comms::NET_EVERY_S));
+    let c = e.comms();
+    assert!(c.reach(0, UnitId(4)).is_some() && c.reach(0, UnitId(3)).is_none(), "{:?}", c.nets);
+}
+
+/// Second at which the aircraft first appears as a confirmed contact of blue, observed by unit 2
+/// (radar) linked to unit 1 by `link` (voice or Link 16); unit 1 also carries a Link 16 so it is the root.
+fn first_contact(link: CommModel, isolated: bool) -> (Option<u64>, Engine) {
+    let (mut e, radar) = fusion_world(72);
+    let l16 = e.add_comm_model(comm(CommRole::TacticalLink, 4004, 555_000.0, 2, 4));
+    let l = e.add_comm_model(link);
+    e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(2, 0, if isolated { 53.0 } else { 55.1 }, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(3, 1, if isolated { 53.5 } else { 55.6 }, 20.0, 8_000.0, 90.0, 200.0)).unwrap();
+    e.fit_comms(UnitId(1), vec![fit(l16), fit(l)]).unwrap();
+    e.fit_comms(UnitId(2), vec![fit(l)]).unwrap();
+    e.fit_sensors(UnitId(2), vec![Fit { model: radar, on: true }]).unwrap();
+    let mut first = None;
+    for s in 1..=120u64 {
+        e.run_until(Tick(100 * s));
+        if first.is_none() && e.picture(0).confirmed().any(|t| t.src == UnitId(3)) { first = Some(s); }
+    }
+    (first, e)
+}
+
+#[test]
+fn a_contact_reaches_the_side_picture_after_the_delay_of_its_link() {
+    // Voice report: about a minute; Link 16: within 15 s (criterion of P7).
+    let (voice, _) = first_contact(comm(CommRole::Voice, 1, 185_000.0, 1, 2), false);
+    let (l16, _) = first_contact(comm(CommRole::TacticalLink, 4004, 555_000.0, 2, 4), false);
+    let (voice, l16) = (voice.expect("voice report arrives"), l16.expect("Link 16 report arrives"));
+    assert!(l16 <= 15, "Link 16: {l16} s");
+    assert!((60..=75).contains(&voice), "voice: {voice} s");
+    // A voice report carries a general location only: the contact's error is at least 1 km.
+    let (_, e) = first_contact(comm(CommRole::Voice, 1, 185_000.0, 1, 2), false);
+    let tr = e.picture(0).confirmed().find(|t| t.src == UnitId(3)).cloned().unwrap();
+    assert!(tr.error >= 500.0, "{}", tr.error);
+}
+
+#[test]
+fn an_isolated_unit_keeps_what_it_sees_to_itself() {
+    // Unit 2 is 220 km from the network (beyond every horizon): it sees the aircraft, its side does not.
+    let (first, e) = first_contact(comm(CommRole::Voice, 1, 185_000.0, 1, 2), true);
+    assert_eq!(first, None);
+    assert!(e.comms().saw(UnitId(2), UnitId(3), e.tick()));
+    // Bit for bit: the side picture is the one of a world where unit 2 has no radar at all.
+    let (mut b, _) = fusion_world(72);
+    let l16 = b.add_comm_model(comm(CommRole::TacticalLink, 4004, 555_000.0, 2, 4));
+    let l = b.add_comm_model(comm(CommRole::Voice, 1, 185_000.0, 1, 2));
+    b.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    b.spawn(mover(2, 0, 53.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    b.spawn(mover(3, 1, 53.5, 20.0, 8_000.0, 90.0, 200.0)).unwrap();
+    b.fit_comms(UnitId(1), vec![fit(l16), fit(l)]).unwrap();
+    b.fit_comms(UnitId(2), vec![fit(l)]).unwrap();
+    b.run_until(e.tick());
+    assert_eq!(e.picture(0), b.picture(0));
+}
+
+#[test]
+fn networks_and_reports_in_transit_survive_save_and_resume() {
+    let (_, mut e) = first_contact(comm(CommRole::Voice, 1, 185_000.0, 1, 2), false);
+    let mut r = Engine::from_snapshot(&Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap()).unwrap();
+    assert!(!e.comms().nets.is_empty());
+    e.run_until(Tick(e.tick().0 + 100 * 90));
+    r.run_until(e.tick());
+    assert_eq!(e.fingerprint(), r.fingerprint());
+}
+
+/// Ship 1 carries a SAM needing a fire-control channel but no radar; ship 2, 5 km away, tracks the
+/// aircraft; `link` joins them. Launches of ship 1 in 60 s, weapons free.
+fn remote_shots(link: CommModel) -> usize {
+    let (mut e, radar) = fusion_world(73);
+    let w = e.add_weapon_model(sam(40_000.0, true));
+    let l = e.add_comm_model(link);
+    e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(2, 0, 55.045, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(3, 1, 55.27, 20.0, 5_000.0, 90.0, 200.0)).unwrap();
+    e.fit_comms(UnitId(1), vec![fit(l)]).unwrap();
+    e.fit_comms(UnitId(2), vec![fit(l)]).unwrap();
+    e.fit_sensors(UnitId(2), vec![Fit { model: radar, on: true }]).unwrap();
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 2, 0, 2, 5)], stores: vec![], channels: 1 }).unwrap();
+    e.submit(Command::SetRoe { unit: UnitId(1), level: RoeLevel::Free });
+    e.run_until(Tick(100 * 60));
+    launches(&e).len()
+}
+
+#[test]
+fn a_remote_track_takes_a_fire_control_link_cec_not_link_16() {
+    assert_eq!(remote_shots(comm(CommRole::TacticalLink, 4004, 555_000.0, 2, 4)), 0, "Link 16 passes a picture, not a fire-control track");
+    assert!(remote_shots(comm(CommRole::TacticalLink, 4011, 300_000.0, 3, 5)) > 0, "CEC allows engaging on the remote track");
+}
+
+#[test]
+fn a_missile_is_updated_only_while_its_launcher_holds_the_link() {
+    use super::comms::{guided, Comms};
+    let mut c = Comms::default();
+    c.weapon_links.insert(0, 74_000.0); // AIM-120 class, 40 nautical miles
+    c.weapon_links.insert(1, 0.0);      // no datalink
+    let shooter = |lat: f64, alive: bool| Unit { alive, ..e_unit(lat) };
+    // Missile 60 km ahead at 10 km: held; 90 km: lost; launcher dead: lost; no link: never.
+    assert!(guided(&c, 0, Some(&shooter(55.0, true)), 55.54 * DEG, 20.0 * DEG, 10_000.0));
+    assert!(!guided(&c, 0, Some(&shooter(55.0, true)), 55.81 * DEG, 20.0 * DEG, 10_000.0));
+    assert!(!guided(&c, 0, Some(&shooter(55.0, false)), 55.54 * DEG, 20.0 * DEG, 10_000.0));
+    assert!(!guided(&c, 1, Some(&shooter(55.0, true)), 55.1 * DEG, 20.0 * DEG, 10_000.0));
+    // A weapon the scenario said nothing about keeps the behaviour of lot P5.
+    assert!(guided(&c, 7, None, 55.1 * DEG, 20.0 * DEG, 10_000.0));
+}
+
+fn e_unit(lat: f64) -> Unit {
+    let mut e = Engine::new(1);
+    e.spawn(mover(1, 0, lat, 20.0, 10_000.0, 0.0, 250.0)).unwrap();
+    e.unit(UnitId(1)).unwrap()
+}

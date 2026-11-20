@@ -579,7 +579,7 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>,
                    sigs: Res<sense::Signatures>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>, air: Res<super::AirModels>,
-                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats): (Res<sense::Threats>, Res<Batteries>), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
+                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
     let t = clock.tick;
     // Nothing to do (the usual case outside combat): no round in flight, no salvo, nothing to reload.
     let busy = !mun.live.is_empty() || !mun.decoys.is_empty() || arsenals.0.values().any(|a| a.launchers.iter().any(|l| l.salvo.is_some() || l.loading.is_some()
@@ -678,6 +678,8 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         let Some(wm) = models.0.get(m.weapon as usize) else { ended.push((mid, Err(Loss::Missed))); continue };
         // A torpedo runs to the point it was fired at, unless its wire still links it to its shooter.
         let updated = wm.kind != WeaponKind::Torpedo || (wm.wire && units.get(&m.shooter).is_some_and(|s| s.alive));
+        // Lot P7.4: a missile with a command datalink only while its launcher holds the link.
+        let updated = updated && (wm.kind == WeaponKind::Torpedo || super::comms::guided(&comms, m.weapon, units.get(&m.shooter).copied(), m.lat, m.lon, m.alt));
         if updated && let Some((la, lo, al, _)) = aim_point(m.aim, m.side, &units, &pics, t, &mpos, &threats) { m.aim_point = (la, lo, al); }
         let (mut la, mut lo, mut al) = m.aim_point;
         // Homing (lot P5.4): a locked seeker steers onto the unit it sees; otherwise it searches
@@ -1182,7 +1184,8 @@ fn dispense(t: Tick, units: &BTreeMap<UnitId, &Unit>, models: &WeaponModels, ars
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
                           roe: Res<Roe>, mun: Res<Munitions>, bats: Res<Batteries>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
-                          mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>) {
+                          mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>) {
+    use super::comms::{Q_AAW, Q_PICTURE};
     let reach = std::cell::RefCell::new(&mut reach.0);
     if arsenals.0.is_empty() { return; }
     let t = clock.tick;
@@ -1253,9 +1256,15 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
         }
         if level != RoeLevel::Free { continue; }
         let Some(pic) = pics.0.get(&u.side) else { continue };
+        let mates: Vec<UnitId> = bats.0.iter().filter(|b| b.members.contains(&id) || b.cp == Some(id)).flat_map(|b| b.members.iter().chain(b.cp.iter()).copied()).collect();
         for tr in pic.confirmed() {
             let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
             let Some(d) = domain_index(dom) else { continue };
+            // Lot P7.3: a contact seen by the unit itself, or received over a tactical picture.
+            if !comms.knows(u.side, id, tr.src, Q_PICTURE, t) && !mates.iter().any(|&m| comms.saw(m, tr.src, t)) { continue; }
+            // Lot P7.4: a missile needing a fire-control channel on a remote contact needs an
+            // off-board air-defence link (CEC), unless its own battery holds the target.
+            let fire_control = comms.knows(u.side, id, tr.src, Q_AAW, t) || mates.iter().any(|&m| comms.saw(m, tr.src, t));
             // Two rounds against an aircraft, a salvo of four against a ship (to saturate its
             // defences), one against anything else.
             let (dh, brg) = super::motion::distance_bearing(u.lat, u.lon, tr.lat, tr.lon);
@@ -1281,7 +1290,7 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
             loop {
                 let done = committed.get(&key).copied().unwrap_or(0);
                 if done >= want { break; }
-                let h = pools.free(id, a.channels);
+                let h = pools.free(id, a.channels) && fire_control;
                 let Some(li) = pick(a, h, d, dh, brg, false, tr.alt, closing, if d == 0 { 0.85 } else { 0.9 }) else { break };
                 let l = a.launchers[li];
                 if !tr.solved && !models.0.get(l.weapon as usize).is_some_and(|m| m.kind == WeaponKind::Torpedo && m.seeker.is_some()) { break; }

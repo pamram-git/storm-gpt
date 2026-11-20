@@ -130,7 +130,15 @@ fn model_of(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32
             .map(|d| d.value.kinematics.as_ref().map(|k| k.achieved).unwrap_or(d.value.range[1].max) * 0.6).unwrap_or(0.0);
         if let Some(si) = model_of(e, base, cache, &pk) && release > 0.0 { m.stage = Some((si, release)); }
     }
-    let i = Some(e.add_weapon_model(m));
+    let missile = m.kind == WeaponKind::Missile && m.kin.is_some();
+    let idx = e.add_weapon_model(m);
+    // Lot P7.4: the command datalink of a guided missile (its longest), or none.
+    if missile {
+        let link = w.comms.iter().filter_map(|k| base.comm(k)).filter(|c| c.role == storm_data::CommRole::WeaponLink)
+            .filter_map(|c| c.range.as_ref().map(|r| r.value)).fold(0.0, f64::max);
+        e.set_weapon_link(idx, link);
+    }
+    let i = Some(idx);
     cache.insert(ck, i);
     i
 }

@@ -323,8 +323,52 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
     e.fit_jammers(unit, jam)?;
     // Damage points (lot P5.8).
     if let Some(pr) = &p.protection { e.set_damage_points(unit, pr.value.damage_points)?; }
+    // Communication means (lot P7.2).
+    fit_comms(e, base, cache, unit, p)?;
     // Ground combat kit (lot P6.4): sights and combat vehicle.
     crate::ground::fit_ground(e, base, cache, unit, p)
+}
+
+/// Engine model of a communication means of the base (lot P7.2).
+pub fn comm_model(c: &storm_data::Comm) -> storm_core::engine::comms::CommModel {
+    use storm_core::engine::comms::{CommModel, CommRole as R};
+    use storm_data::{CommBand, CommRole};
+    let role = match c.role { CommRole::Voice => R::Voice, CommRole::TacticalLink => R::TacticalLink, CommRole::Satcom => R::Satcom,
+                              CommRole::WeaponLink => R::WeaponLink, CommRole::Sonobuoy => R::Sonobuoy, CommRole::Other => R::Other };
+    // Family: voice radios together, satellite terminals together, each data link with itself
+    // (DB3K type; a template without one by its key).
+    let family = match c.role {
+        CommRole::Voice => 1,
+        CommRole::Satcom => 2,
+        _ if c.db3k_type > 0 => c.db3k_type,
+        _ => 1_000_000 + c.key.bytes().fold(0u32, |h, b| h.wrapping_mul(31).wrapping_add(u32::from(b))) % 1_000_000,
+    };
+    CommModel {
+        name: c.name.clone(), role, family, range: c.range.as_ref().map(|r| r.value).unwrap_or(0.0),
+        quality: c.quality.value as u8, latency: c.latency.value as u8,
+        beyond_los: c.caps.bands.contains(&CommBand::Hf) && !c.caps.line_of_sight,
+        secure: c.caps.secure, jam_resistant: c.caps.jam_resistant, lpi: c.caps.lpi,
+    }
+}
+
+/// Fit the communication means of a platform to a unit; the models are added once per scenario.
+pub fn fit_comms(e: &mut storm_core::engine::Engine, base: &storm_data::Base, cache: &mut std::collections::BTreeMap<String, Option<u32>>,
+                 unit: storm_core::engine::UnitId, p: &storm_data::Platform) -> Result<(), String> {
+    let mut fits = Vec::new();
+    for f in &p.comms {
+        let ck = format!("comm:{}", f.comm);
+        let idx = match cache.get(&ck) {
+            Some(i) => *i,
+            None => {
+                let i = base.comm(&f.comm).map(|c| e.add_comm_model(comm_model(c)));
+                cache.insert(ck, i);
+                i
+            }
+        };
+        if let Some(model) = idx { fits.push(storm_core::engine::comms::CommFit { model, relay: f.relay }); }
+    }
+    if fits.is_empty() { return Ok(()); }
+    e.fit_comms(unit, fits)
 }
 
 /// Engine jammer from DB3K ECM values: peak power in W, gain in dB, bandwidth in kHz (R-D8:

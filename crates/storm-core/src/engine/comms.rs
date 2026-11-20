@@ -1,0 +1,404 @@
+//! Command networks and the transmitted tactical picture (lot P7.2 to P7.4).
+//!
+//! **Networks** (P7.2), recomputed every `NET_EVERY_S` seconds. Two units of a side are linked
+//! when they share a means of the same family (voice radios together, each tactical data link
+//! with itself, satellite terminals together) and the link holds:
+//! - a line-of-sight means (VHF, UHF, SHF, most data links): within the shorter of the two ranges,
+//!   within the radio horizon (4/3 earth, same formula as the radar) and, between two ground
+//!   units, not masked by the relief and the cover;
+//! - an HF means (beyond the line of sight) or a satellite terminal: every unit carrying it is
+//!   reached through a hub of the side, without distance limit. A submarine talks only at the
+//!   surface or at periscope depth (above 20 m).
+//! - the radars, launchers and command post of one air-defence battery are always linked to each
+//!   other within 40 km (cable or fire-control radio; decision G5 of P7).
+//!
+//! A link keeps the lower quality and the longer latency of its two ends. The side network is the
+//! largest connected group; its *root* is the member with the best means (then a relay, then the
+//! lowest id). Each member gets the best quality of a path to the root, then the shortest delay
+//! at that quality (sum of the latencies of the hops). A side without any means fitted is not
+//! networked and keeps the perfect sharing of lot P4.
+//!
+//! **Transmitted picture** (P7.3, decision 2a). A detection made by a member of the side network
+//! reaches the side picture after the delay of its path, its error grown by the distance the
+//! object may have moved meanwhile; a link that passes only a general location (voice) widens a
+//! fix to at least 1 km. A detection made by a unit outside the network stays local: the unit
+//! remembers what it saw itself for `LOCAL_KEEP_S`.
+//!
+//! **Engagement** (P7.3, P7.4): a networked unit engages a contact it saw itself recently, or one
+//! it receives over a link passing a tactical picture; a missile that needs a fire-control channel
+//! fires on a remote contact only over a link of off-board air-defence quality (CEC), otherwise on
+//! a target held by its own battery. A missile with a command datalink is updated in flight only
+//! while its launcher lives and holds the link (range and horizon); a missile known to have none
+//! flies to the point it was fired at and searches there.
+
+use super::sense::{self, Seen, LAND, SUBSURFACE};
+use super::{Unit, UnitId};
+use crate::math::{self, R_EARTH};
+use crate::time::{Tick, TICK_S};
+use bevy_ecs::prelude::*;
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// The networks are recomputed every this many seconds.
+pub const NET_EVERY_S: u64 = 5;
+/// A unit remembers its own detections this long (s): its local picture.
+pub const LOCAL_KEEP_S: f64 = 30.0;
+/// Members of one battery are linked within this distance (m).
+pub const BATTERY_LINK: f64 = 40_000.0;
+/// Antenna height of a ground unit (m) for the radio horizon and the masking.
+const GROUND_ANTENNA: f64 = 3.0;
+/// Largest height of a partner considered when searching the neighbours of a unit (m).
+const PARTNER_MAX_HEIGHT: f64 = 12_000.0;
+/// Grid cell used to find the partners of a unit (rad, about 55 km).
+const CELL: f64 = 0.5 * math::DEG;
+
+/// What a communication means is for (copy of the base's role, lot P7.1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum CommRole { Voice, TacticalLink, Satcom, WeaponLink, Sonobuoy, Other }
+
+/// Quality grades (DB3K EnumCommQuality): 0 none, 1 general location, 2 tactical picture,
+/// 3 off-board air defence (CEC), 4 remote ballistic-missile defence, 5 full-motion video.
+pub const Q_GENERAL: u8 = 1;
+pub const Q_PICTURE: u8 = 2;
+pub const Q_AAW: u8 = 3;
+
+/// Delay of one hop (s) by latency grade (DB3K EnumCommLatency): none, slow, normal (voice
+/// report), fast (Link 11 cycle), near-instant (Link 16, CEC), ballistic-missile defence.
+pub fn hop_delay(latency: u8) -> f64 { [60.0, 300.0, 60.0, 12.0, 4.0, 1.0][latency.min(5) as usize] }
+
+/// One communication means, as the engine uses it.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct CommModel {
+    pub name: String,
+    pub role: CommRole,
+    /// Means of the same family talk together: 1 voice radios, 2 satellite terminals, the DB3K
+    /// type for a data link (Link 16 with Link 16, TKS-2 with TKS-2).
+    pub family: u32,
+    /// Range (m); 0: no distance limit.
+    pub range: f64,
+    pub quality: u8,
+    pub latency: u8,
+    /// Beyond the line of sight (HF band without the line-of-sight limit), reached through a hub.
+    pub beyond_los: bool,
+    pub secure: bool,
+    pub jam_resistant: bool,
+    pub lpi: bool,
+}
+
+impl CommModel {
+    fn networks(&self) -> bool { matches!(self.role, CommRole::Voice | CommRole::TacticalLink | CommRole::Satcom) }
+    fn hub(&self) -> bool { self.role == CommRole::Satcom || self.beyond_los }
+}
+
+/// A means fitted to a unit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CommFit { pub model: u32, pub relay: bool }
+
+/// How a member of the side network reaches its root.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Reach {
+    /// Best quality of a path to the root.
+    pub quality: u8,
+    /// Delay of that path (s).
+    pub delay: f64,
+    pub hops: u8,
+    /// Next unit towards the root (`None` for the root, or through a hub).
+    pub via: Option<UnitId>,
+}
+
+/// The network of one side at the last computation.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct SideNet {
+    pub root: Option<UnitId>,
+    pub reach: BTreeMap<UnitId, Reach>,
+    /// Units carrying a means but outside the side network.
+    pub isolated: Vec<UnitId>,
+}
+
+
+/// Means, fits, networks, detections in transit and local memories (lot P7).
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Comms {
+    pub models: Vec<CommModel>,
+    pub fits: BTreeMap<UnitId, Vec<CommFit>>,
+    /// Range (m) of the command datalink of a weapon model; 0: the weapon has none. A weapon
+    /// absent from this map is updated in flight as before lot P7 (no data).
+    pub weapon_links: BTreeMap<u32, f64>,
+    /// Sides with at least one means fitted (the others share their picture perfectly).
+    pub networked: BTreeSet<u8>,
+    pub nets: BTreeMap<u8, SideNet>,
+    pub computed: Option<Tick>,
+    /// Detections on their way to the side pictures, by tick of arrival.
+    pub transit: BTreeMap<Tick, Vec<Seen>>,
+    /// Own detections: observer → object → last tick seen.
+    pub local: BTreeMap<UnitId, BTreeMap<UnitId, Tick>>,
+}
+
+impl Comms {
+    pub fn is_empty(&self) -> bool { self.fits.is_empty() && self.weapon_links.is_empty() }
+    /// How `unit` reaches the network of its side, if it does.
+    pub fn reach(&self, side: u8, unit: UnitId) -> Option<&Reach> { self.nets.get(&side)?.reach.get(&unit) }
+    /// `unit` saw `target` itself within the local memory.
+    pub fn saw(&self, unit: UnitId, target: UnitId, t: Tick) -> bool {
+        self.local.get(&unit).and_then(|m| m.get(&target)).is_some_and(|&s| (t.0.saturating_sub(s.0)) as f64 * TICK_S <= LOCAL_KEEP_S)
+    }
+    /// `unit` may act on the contact of object `target` with a link of quality `q` at least
+    /// (or on what it saw itself). Always true for a side that is not networked.
+    pub fn knows(&self, side: u8, unit: UnitId, target: UnitId, q: u8, t: Tick) -> bool {
+        !self.networked.contains(&side) || self.saw(unit, target, t) || self.reach(side, unit).is_some_and(|r| r.quality >= q)
+    }
+}
+
+fn dist3(a: &Unit, b: &Unit) -> f64 {
+    let (d, _) = super::motion::distance_bearing(a.lat, a.lon, b.lat, b.lon);
+    math::sqrt(d * d + (a.alt - b.alt) * (a.alt - b.alt))
+}
+
+/// Antenna height (m) for the radio horizon.
+fn antenna(u: &Unit, dom: u8) -> f64 { if dom == LAND { GROUND_ANTENNA } else { sense::height_of(u, dom) } }
+
+/// Usable for communications now: alive, and a submarine only near the surface.
+fn can_talk(u: &Unit, dom: u8) -> bool { u.alive && !(dom == SUBSURFACE && u.alt < -20.0) }
+
+/// What a unit brings to the line-of-sight links, computed once per recomputation: position
+/// (m, earth-centred), horizon term 4120·√h (m), and its best means by family.
+struct Node { p: [f64; 3], horizon: f64, ground: bool, reach: f64, links: Vec<(u32, f64, u8, f64)> }
+
+fn node(u: &Unit, dom: u8, fits: &[CommFit], models: &[CommModel]) -> Node {
+    let r = R_EARTH + u.alt.max(0.0);
+    let (cl, sl, co, so) = (math::cos(u.lat), math::sin(u.lat), math::cos(u.lon), math::sin(u.lon));
+    let h = antenna(u, dom);
+    let horizon = 4120.0 * math::sqrt(h.max(0.0));
+    // Best means of each family: highest quality, then shortest delay, then longest range.
+    let mut links: Vec<(u32, f64, u8, f64)> = Vec::new();
+    for f in fits {
+        let Some(m) = models.get(f.model as usize) else { continue };
+        if !m.networks() || m.hub() { continue; }
+        let range = if m.range > 0.0 { m.range } else { f64::INFINITY };
+        let x = (m.family, range, m.quality, hop_delay(m.latency));
+        match links.iter_mut().find(|l| l.0 == m.family) {
+            Some(l) => if (x.2, -x.3, x.1) > (l.2, -l.3, l.1) { *l = x; },
+            None => links.push(x),
+        }
+    }
+    links.sort_by_key(|l| l.0);
+    let far = horizon + 4120.0 * math::sqrt(PARTNER_MAX_HEIGHT);
+    let reach = links.iter().map(|l| l.1.min(far)).fold(0.0, f64::max);
+    Node { p: [r * cl * co, r * cl * so, r * sl], horizon, ground: dom == LAND, reach, links }
+}
+
+/// Best link between two units, if any: (quality, delay of the hop). Distance by the chord
+/// (within 0.1 % of the arc below 500 km); the relief is checked between two ground units only.
+fn link(a: &Node, b: &Node, ua: &Unit, ub: &Unit, land: &dyn crate::ground::Land, memo: &sense::LosMemo) -> Option<(u8, f64)> {
+    let d2 = (a.p[0] - b.p[0]) * (a.p[0] - b.p[0]) + (a.p[1] - b.p[1]) * (a.p[1] - b.p[1]) + (a.p[2] - b.p[2]) * (a.p[2] - b.p[2]);
+    let h = a.horizon + b.horizon;
+    if d2 > h * h { return None; }
+    let d = math::sqrt(d2);
+    let mut best: Option<(u8, f64)> = None;
+    let (mut i, mut j) = (0, 0);
+    while i < a.links.len() && j < b.links.len() {
+        let (x, y) = (a.links[i], b.links[j]);
+        if x.0 < y.0 { i += 1; continue; }
+        if y.0 < x.0 { j += 1; continue; }
+        if d <= x.1.min(y.1) {
+            let c = (x.2.min(y.2), x.3.max(y.3));
+            if best.is_none_or(|(bq, bd)| (c.0, -c.1) > (bq, -bd)) { best = Some(c); }
+        }
+        i += 1;
+        j += 1;
+    }
+    if best.is_some() && a.ground && b.ground && sense::ground_masked(land, memo, ua, ub, GROUND_ANTENNA, GROUND_ANTENNA) { return None; }
+    best
+}
+
+/// Recompute the networks of every side (every `NET_EVERY_S` seconds, before the detections).
+pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<super::LandData>, memo: Res<sense::LosMemo>,
+                       bats: Res<super::weapons::Batteries>, mut comms: ResMut<Comms>) {
+    if comms.fits.is_empty() { return; }
+    let t = clock.tick;
+    let second = t.0 / 100;
+    if comms.computed.is_some_and(|c| c == t) || (comms.computed.is_some() && !second.is_multiple_of(NET_EVERY_S)) { return; }
+    let mut units: Vec<&Unit> = q.iter().filter(|u| comms.fits.contains_key(&u.id)).collect();
+    units.sort_by_key(|u| u.id);
+    let sides: BTreeSet<u8> = units.iter().map(|u| u.side).collect();
+    let models = comms.models.clone();
+    let mut nets = BTreeMap::new();
+    for &side in &sides {
+        let members: Vec<(&Unit, u8)> = units.iter().filter(|u| u.side == side).map(|u| (*u, sense::domain_of(u))).filter(|(u, d)| can_talk(u, *d)).collect();
+        // Graph: real units by index, hubs after them (one per family of beyond-the-horizon means).
+        let n = members.len();
+        let mut adj: Vec<Vec<(usize, u8, f64)>> = vec![Vec::new(); n];
+        let mut hubs: BTreeMap<u32, usize> = BTreeMap::new();
+        let add = |adj: &mut Vec<Vec<(usize, u8, f64)>>, i: usize, j: usize, q: u8, d: f64| {
+            while adj.len() <= i.max(j) { adj.push(Vec::new()); }
+            adj[i].push((j, q, d));
+            adj[j].push((i, q, d));
+        };
+        for (i, (u, _)) in members.iter().enumerate() {
+            for f in &comms.fits[&u.id] {
+                let Some(m) = models.get(f.model as usize) else { continue };
+                if !m.networks() || !m.hub() { continue; }
+                let next = n + hubs.len();
+                let h = *hubs.entry(m.family).or_insert(next);
+                // Half the hop delay on each side of the hub.
+                add(&mut adj, i, h, if m.role == CommRole::Satcom { m.quality.max(Q_GENERAL) } else { m.quality }, 0.5 * hop_delay(m.latency));
+            }
+        }
+        // Line-of-sight links, searched in a grid.
+        let nodes: Vec<Node> = members.iter().map(|(u, d)| node(u, *d, &comms.fits[&u.id], &models)).collect();
+        // Dense grid over the members' extent (cells of 0.5°), so that a long-reach node (an
+        // aircraft sees 400 km) visits its window without a map lookup per cell.
+        let cell = |u: &Unit| ((u.lat / CELL).floor() as i32, (u.lon / CELL).floor() as i32);
+        let cells: Vec<(i32, i32)> = members.iter().map(|(u, _)| cell(u)).collect();
+        let (y0, y1) = cells.iter().fold((i32::MAX, i32::MIN), |a, c| (a.0.min(c.0), a.1.max(c.0)));
+        let (x0, x1) = cells.iter().fold((i32::MAX, i32::MIN), |a, c| (a.0.min(c.1), a.1.max(c.1)));
+        let (w, hgt) = if n == 0 { (0, 0) } else { ((x1 - x0 + 1) as usize, (y1 - y0 + 1) as usize) };
+        let mut grid: Vec<Vec<usize>> = vec![Vec::new(); w * hgt];
+        for (i, c) in cells.iter().enumerate() { if !nodes[i].links.is_empty() { grid[(c.0 - y0) as usize * w + (c.1 - x0) as usize].push(i); } }
+        let pairs: Vec<Vec<(usize, u8, f64)>> = {
+            use rayon::prelude::*;
+            (0..n).into_par_iter().map(|i| {
+                let mut out = Vec::new();
+                let r = nodes[i].reach;
+                if r <= 0.0 { return out; }
+                let (a, _) = members[i];
+                let ny = (r / (R_EARTH * CELL)).ceil() as i32;
+                let nx = (r / (R_EARTH * CELL * math::cos(a.lat).max(0.1))).ceil() as i32;
+                let (cy, cx) = cells[i];
+                for y in (cy - ny).max(y0)..=(cy + ny).min(y1) {
+                    for x in (cx - nx).max(x0)..=(cx + nx).min(x1) {
+                        for &j in &grid[(y - y0) as usize * w + (x - x0) as usize] {
+                            if j <= i { continue; }
+                            if let Some((q, dl)) = link(&nodes[i], &nodes[j], a, members[j].0, land.0.as_ref(), &memo) { out.push((j, q, dl)); }
+                        }
+                    }
+                }
+                out.sort_by_key(|x| x.0);
+                out
+            }).collect()
+        };
+        for (i, list) in pairs.into_iter().enumerate() { for (j, q, d) in list { add(&mut adj, i, j, q, d); } }
+        // Batteries: members linked to each other within 40 km (G5).
+        let pos: BTreeMap<UnitId, usize> = members.iter().enumerate().map(|(i, (u, _))| (u.id, i)).collect();
+        for b in &bats.0 {
+            let ids: Vec<usize> = b.members.iter().chain(b.cp.iter()).filter_map(|id| pos.get(id).copied()).collect();
+            for (k, &i) in ids.iter().enumerate() {
+                for &j in &ids[k + 1..] {
+                    if dist3(members[i].0, members[j].0) <= BATTERY_LINK { add(&mut adj, i, j, Q_AAW, hop_delay(4)); }
+                }
+            }
+        }
+        // Largest connected group, by real units (ties: the one holding the lowest id).
+        let total = adj.len();
+        let mut comp = vec![usize::MAX; total];
+        let mut sizes: Vec<(usize, usize)> = Vec::new();
+        for s in 0..n {
+            if comp[s] != usize::MAX { continue; }
+            let c = sizes.len();
+            let (mut stack, mut size) = (vec![s], 0);
+            comp[s] = c;
+            while let Some(v) = stack.pop() {
+                if v < n { size += 1; }
+                for &(w, _, _) in &adj[v] { if comp[w] == usize::MAX { comp[w] = c; stack.push(w); } }
+            }
+            sizes.push((size, s));
+        }
+        let mut net = SideNet::default();
+        let Some(&(_, first)) = sizes.iter().max_by(|x, y| x.0.cmp(&y.0).then(y.1.cmp(&x.1))) else { nets.insert(side, net); continue };
+        let main = comp[first];
+        // Root: best means, then a relay, then the lowest id.
+        let score = |i: usize| {
+            let fits = &comms.fits[&members[i].0.id];
+            let q = fits.iter().filter_map(|f| models.get(f.model as usize)).filter(|m| m.networks()).map(|m| m.quality).max().unwrap_or(0);
+            (q, fits.iter().any(|f| f.relay))
+        };
+        let root = (0..n).filter(|&i| comp[i] == main).max_by(|&x, &y| score(x).cmp(&score(y)).then(y.cmp(&x))).expect("main group not empty");
+        net.root = Some(members[root].0.id);
+        // Widest path (quality), then shortest delay at that quality: one label-setting pass,
+        // since extending a path never raises its quality nor shortens its delay.
+        let mut got: Vec<Option<Hop>> = vec![None; total];
+        let mut best: Vec<(u8, u64)> = vec![(0, u64::MAX); total];
+        let mut heap: BTreeSet<(u8, u64, usize)> = BTreeSet::new(); // (255 − quality, delay in ms, node)
+        best[root] = (5, 0);
+        got[root] = Some((5, 0.0, 0, None));
+        heap.insert((255 - 5, 0, root));
+        let mut done = vec![false; total];
+        while let Some((_, _, v)) = heap.pop_first() {
+            if done[v] { continue; }
+            done[v] = true;
+            let (vq, vd, vh, _) = got[v].expect("labelled");
+            for &(w, q, d) in &adj[v] {
+                if done[w] { continue; }
+                let (nq, nd) = (vq.min(q), vd + d);
+                let key = (nq, (nd * 1000.0) as u64);
+                if key.0 > best[w].0 || (key.0 == best[w].0 && key.1 < best[w].1) {
+                    best[w] = key;
+                    got[w] = Some((nq, nd, vh.saturating_add(1), Some(v)));
+                    heap.insert((255 - nq, key.1, w));
+                }
+            }
+        }
+        for (i, (u, _)) in members.iter().enumerate() {
+            match got[i] {
+                Some((q, d, h, p)) => { net.reach.insert(u.id, Reach { quality: q, delay: d, hops: h, via: p.filter(|&p| p < n).map(|p| members[p].0.id) }); }
+                None => net.isolated.push(u.id),
+            }
+        }
+        // The root reaches itself at the best quality it carries.
+        if let Some(r) = net.reach.get_mut(&members[root].0.id) { r.quality = score(root).0.max(Q_GENERAL); }
+        nets.insert(side, net);
+    }
+    comms.networked = sides;
+    comms.nets = nets;
+    comms.computed = Some(t);
+    // Local memories: forget what is too old.
+    let keep = (LOCAL_KEEP_S / TICK_S) as u64;
+    for m in comms.local.values_mut() { m.retain(|_, s| t.0.saturating_sub(s.0) <= keep); }
+    comms.local.retain(|_, m| !m.is_empty());
+}
+
+/// Path found to the root: quality, delay (s), hops, previous node.
+type Hop = (u8, f64, u8, Option<usize>);
+
+/// Speed (m/s) used to grow the error of a contact reported late, by domain.
+fn drift_speed(domain: u8) -> f64 { if domain == sense::AIR { 250.0 } else if domain == LAND { 10.0 } else { 8.0 } }
+
+/// Route this second's detections (P7.3): to the side picture after the delay of the observer's
+/// path, or nowhere when the observer is outside the network; detections due now are released.
+pub(crate) fn route(comms: &mut Comms, seen: Vec<Seen>, t: Tick) -> Vec<Seen> {
+    if comms.networked.is_empty() && comms.transit.is_empty() { return seen; }
+    let mut now = Vec::with_capacity(seen.len());
+    for x in seen {
+        if !comms.networked.contains(&x.side) { now.push(x); continue; }
+        comms.local.entry(x.observer).or_default().insert(x.target, t);
+        let Some(r) = comms.reach(x.side, x.observer).copied() else { continue };
+        let mut y = x;
+        let grow = 0.5 * drift_speed(y.domain) * r.delay;
+        y.meas = match y.meas {
+            sense::Meas::Fix { lat, lon, alt, sigma } => {
+                let s = if r.quality <= Q_GENERAL { sigma.max(1000.0) } else { sigma };
+                sense::Meas::Fix { lat, lon, alt, sigma: s + grow }
+            }
+            sense::Meas::Bearing { lat, lon, brg, sigma, reach } => sense::Meas::Bearing { lat, lon, brg, sigma: if r.quality <= Q_GENERAL { 2.0 * sigma } else { sigma }, reach },
+        };
+        let wait = (r.delay / TICK_S).round() as u64;
+        if wait < 100 { now.push(y); } else { comms.transit.entry(Tick(t.0 + wait)).or_default().push(y); }
+    }
+    while comms.transit.first_key_value().is_some_and(|(due, _)| *due <= t) {
+        let (_, v) = comms.transit.pop_first().expect("checked");
+        now.extend(v);
+    }
+    now
+}
+
+/// A missile with a command datalink is updated only while its launcher lives and holds the
+/// link; one known to have none is not updated after launch (P7.4).
+pub(crate) fn guided(comms: &Comms, weapon: u32, shooter: Option<&Unit>, mlat: f64, mlon: f64, malt: f64) -> bool {
+    let Some(&range) = comms.weapon_links.get(&weapon) else { return true };
+    if range <= 0.0 { return false; }
+    let Some(s) = shooter.filter(|s| s.alive) else { return false };
+    let (d, _) = super::motion::distance_bearing(s.lat, s.lon, mlat, mlon);
+    let d = math::sqrt(d * d + (s.alt - malt) * (s.alt - malt));
+    let ds = sense::domain_of(s);
+    d <= range && d <= sense::horizon(antenna(s, ds), malt.max(0.0))
+}

@@ -584,7 +584,7 @@ fn worth(m: &DirectModel, round: Round, r: f64, tv: &Vehicle, rel: f64) -> bool 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::LandData>, memo: Res<super::sense::LosMemo>, models: Res<DirectModels>,
                         roe: Res<super::weapons::Roe>, pics: Res<super::sense::Pictures>, mut vehicles: ResMut<Vehicles>, mut bf: ResMut<Battlefield>,
-                        mut log: ResMut<super::weapons::EngageLog>) {
+                        mut log: ResMut<super::weapons::EngageLog>, comms: Res<super::comms::Comms>) {
     use super::weapons::{Event, RoeLevel};
     if vehicles.0.is_empty() { return; }
     let t = clock.tick;
@@ -621,6 +621,8 @@ pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::Lan
                 let Some(list) = cells.get(&(y, x)) else { continue };
                 for &(tid, identified) in list {
                     if level != RoeLevel::Free && !identified { continue; }
+                    // Lot P7.3: a contact the vehicle saw itself, or received over a tactical picture.
+                    if !comms.knows(s.side, id, tid, super::comms::Q_PICTURE, t) { continue; }
                     let (Some(tg), Some(tv)) = (units.get(&tid), vehicles.0.get(&tid)) else { continue };
                     let r = range(s, tg);
                     if r > reach { continue; }

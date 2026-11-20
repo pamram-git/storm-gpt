@@ -16,6 +16,7 @@ pub mod clock;
 pub mod damage;
 mod fusion;
 pub mod combat;
+pub mod comms;
 pub mod motion;
 pub mod save;
 pub mod sense;
@@ -285,7 +286,7 @@ fn schedule(rate: Rate) -> Schedule {
     s.set_executor(SingleThreadedExecutor::new());
     match rate {
         Rate::Hz10 => { s.add_systems((motion::move_fast, weapons::step, weapons::apply_effects, combat::resolve_shots).chain()); }
-        Rate::Hz1 => { s.add_systems((motion::move_slow, motion::drop_finished_drives, combat::clear_smoke, sense::detect, damage::evolve, sense::detect_munitions, weapons::auto_engage, combat::auto_fire).chain()); }
+        Rate::Hz1 => { s.add_systems((motion::move_slow, motion::drop_finished_drives, combat::clear_smoke, comms::networks, sense::detect, damage::evolve, sense::detect_munitions, weapons::auto_engage, combat::auto_fire).chain()); }
         Rate::Hz100 | Rate::Hz01 => {} // filled by P3 (environment), P4 (sensors), P5 (weapons), P8 (AI)
     }
     s
@@ -330,6 +331,7 @@ impl Engine {
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(sense::Threats::default());
         world.insert_resource(weapons::ReachCache::default());
+        world.insert_resource(comms::Comms::default());
         Engine { world, schedules: Rate::ALL.iter().map(|&r| (r, schedule(r))).collect(), index: BTreeMap::new() }
     }
 
@@ -513,6 +515,25 @@ impl Engine {
         (v.0.len() - 1) as u32
     }
     pub fn sensor_model(&self, i: u32) -> Option<&sense::SensorModel> { self.world.resource::<sense::SensorModels>().0.get(i as usize) }
+    /// Register a communication means (lot P7.2); returns its index for `fit_comms`.
+    pub fn add_comm_model(&mut self, m: comms::CommModel) -> u32 {
+        let mut c = self.world.resource_mut::<comms::Comms>();
+        c.models.push(m);
+        (c.models.len() - 1) as u32
+    }
+    /// Fit communication means to a unit (replaces any previous fit); none: the unit is left out.
+    pub fn fit_comms(&mut self, unit: UnitId, fits: Vec<comms::CommFit>) -> Result<(), String> {
+        if !self.index.contains_key(&unit) { return Err(format!("unit {} does not exist", unit.0)); }
+        let mut c = self.world.resource_mut::<comms::Comms>();
+        if let Some(f) = fits.iter().find(|f| f.model as usize >= c.models.len()) { return Err(format!("unit {}: unknown comm model {}", unit.0, f.model)); }
+        if fits.is_empty() { c.fits.remove(&unit); } else { c.fits.insert(unit, fits); }
+        c.computed = None;
+        Ok(())
+    }
+    /// Command datalink of a weapon model (range in m; 0: none): see `comms::guided` (lot P7.4).
+    pub fn set_weapon_link(&mut self, weapon: u32, range: f64) { self.world.resource_mut::<comms::Comms>().weapon_links.insert(weapon, range.max(0.0)); }
+    /// Communication means, networks and transmitted detections (lot P7).
+    pub fn comms(&self) -> &comms::Comms { self.world.resource::<comms::Comms>() }
     /// Fit sensors to a unit (replaces any previous fit).
     pub fn fit_sensors(&mut self, unit: UnitId, fits: Vec<sense::Fit>) -> Result<(), String> {
         if !self.index.contains_key(&unit) { return Err(format!("unit {} does not exist", unit.0)); }
@@ -911,6 +932,15 @@ impl Engine {
         let (vs, bf) = (self.world.resource::<combat::Vehicles>(), self.world.resource::<combat::Battlefield>());
         if !vs.0.is_empty() || !bf.smokes.is_empty() {
             for b in bincode::serialize(vs).expect("vehicles serialise").chunks(8).chain(bincode::serialize(bf).expect("battlefield serialise").chunks(8)) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
+        // Networks and detections in transit (lot P7), only when means are fitted.
+        let cm = self.world.resource::<comms::Comms>();
+        if !cm.is_empty() {
+            for b in bincode::serialize(cm).expect("comms serialise").chunks(8) {
                 let mut w = [0u8; 8];
                 w[..b.len()].copy_from_slice(b);
                 f.add(u64::from_le_bytes(w));

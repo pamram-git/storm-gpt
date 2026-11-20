@@ -382,6 +382,7 @@ pub fn domain_of(u: &Unit) -> u8 {
 fn height(u: &Unit, domain: u8) -> f64 {
     match domain { AIR => u.alt.max(10.0), SURFACE => u.alt.max(0.0) + 15.0, LAND => 3.0, _ => 0.0 }
 }
+pub(crate) fn height_of(u: &Unit, domain: u8) -> f64 { height(u, domain) }
 
 /// Line-of-sight horizon with standard refraction (4/3 earth), between two heights (m).
 pub fn horizon(h1: f64, h2: f64) -> f64 { 4120.0 * (math::sqrt(h1.max(0.0)) + math::sqrt(h2.max(0.0))) }
@@ -709,8 +710,8 @@ fn cell(u: &Unit) -> (i32, i32) { ((u.lat / CELL).floor() as i32, (u.lon / CELL)
 
 /// What a detection measures: a position (sigma per axis, m), or a bearing from the sensor's
 /// position (rad, sigma in rad) with the reach of that sensor (m).
-#[derive(Clone, Copy, Debug)]
-pub(crate) enum Meas {
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub enum Meas {
     Fix { lat: f64, lon: f64, alt: f64, sigma: f64 },
     Bearing { lat: f64, lon: f64, brg: f64, sigma: f64, reach: f64 },
 }
@@ -718,7 +719,9 @@ pub(crate) enum Meas {
 /// One detection, before it is written into a picture. `target` serves only to group the
 /// detections of one object within the same second (perfect correlation between the sensors of
 /// a side within one second) and as bookkeeping; the association to tracks ignores it.
-pub(crate) struct Seen { pub side: u8, pub target: UnitId, pub kind: SensorKind, pub domain: u8, pub class: Class, pub meas: Meas }
+/// `observer`: the unit whose sensor made it (lot P7.3: routes it through that unit's network).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Seen { pub side: u8, pub observer: UnitId, pub target: UnitId, pub kind: SensorKind, pub domain: u8, pub class: Class, pub meas: Meas }
 
 /// A pair of independent standard normal draws from two counter-based uniforms (Box–Muller).
 fn gauss2(seed: u64, t: Tick, key: u64, target: UnitId) -> (f64, f64) {
@@ -732,7 +735,7 @@ fn gauss2(seed: u64, t: Tick, key: u64, target: UnitId) -> (f64, f64) {
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModels>, fits: Res<Fits>, sigs: Res<Signatures>,
                      weather: Res<super::WeatherData>, epoch: Res<super::Epoch>, land: Res<super::LandData>, acoustics: Res<Acoustics>, los: Res<LosMemo>,
-                     jammers: Res<Jammers>, bf: Res<super::combat::Battlefield>, mut pics: ResMut<Pictures>) {
+                     jammers: Res<Jammers>, bf: Res<super::combat::Battlefield>, mut pics: ResMut<Pictures>, mut comms: ResMut<super::comms::Comms>) {
     let t = clock.tick;
     let second = t.0 / 100;
     // Units in id order, with their domain; a grid of the alive ones.
@@ -834,7 +837,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                                 let (dn, de) = (sigma * gn, sigma * ge);
                                 Meas::Fix { lat: tg.lat + dn / R_EARTH, lon: tg.lon + de / (R_EARTH * math::cos(tg.lat)).max(1.0), alt: tg.alt, sigma }
                             };
-                            seen.push(Seen { side: s.side, target: tg.id, kind: m.kind, domain: doms[j], class, meas });
+                            seen.push(Seen { side: s.side, observer: s.id, target: tg.id, kind: m.kind, domain: doms[j], class, meas });
                         }
                     }
                 }
@@ -843,6 +846,8 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
         seen
     }).collect();
     let seen: Vec<Seen> = per_unit.into_iter().flatten().collect();
+    // Lot P7.3: through the networks of the sides (delays, local memories).
+    let seen = super::comms::route(&mut comms, seen, t);
     let alive: BTreeMap<UnitId, bool> = units.iter().map(|u| (u.id, u.alive)).collect();
     super::fusion::update(&mut pics, seen, t, |id| alive.get(&id).copied().unwrap_or(false));
 }

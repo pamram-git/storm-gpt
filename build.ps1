@@ -31,7 +31,7 @@ $Base = 'P:\Mes projets\claude\STORM\database\storm-base-p0-format9.bin'
 $Versions = 'P:\Mes projets\claude\STORM\versions'
 # Expected fingerprints (see the lot fiches); update when a lot changes them on purpose.
 $BenchHash = '212722c3450212c3'
-$DemoHash = '1a2045b2575823df'
+$DemoHash = 'db0d21d86b760d97'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 function Run($exe, [string[]]$arguments) {
