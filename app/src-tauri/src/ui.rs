@@ -53,8 +53,10 @@ pub const PANELS: [(&str, &str, f64, f64); 4] = [
 ];
 
 /// Open a panel in its own window, or bring it to the front.
+/// Async on purpose: building a window inside a synchronous command deadlocks on
+/// Windows (the command runs on the main thread the new webview needs).
 #[tauri::command]
-pub fn open_panel(app: AppHandle, name: String) -> Result<(), String> {
+pub async fn open_panel(app: AppHandle, name: String) -> Result<(), String> {
     let (key, title, w, h) = *PANELS.iter().find(|p| p.0 == name).ok_or_else(|| format!("unknown panel {name}"))?;
     let label = format!("panel-{key}");
     if let Some(win) = app.get_webview_window(&label) {
@@ -64,6 +66,7 @@ pub fn open_panel(app: AppHandle, name: String) -> Result<(), String> {
         return Ok(());
     }
     WebviewWindowBuilder::new(&app, &label, WebviewUrl::App(format!("panel.html?p={key}").into()))
+        .initialization_script(format!("window.STORM_PANEL = '{key}';"))
         .title(title).inner_size(w, h).min_inner_size(260.0, 160.0).resizable(true)
         .build().map(|_| ()).map_err(|e| e.to_string())
 }

@@ -4,7 +4,7 @@
 // as the map, and sends its orders the same way.
 const tauri = window.__TAURI__;
 const { html, render, useState, useEffect } = window.htmPreact;
-const PANEL = new URLSearchParams(location.search).get('p');
+const PANEL = window.STORM_PANEL || new URLSearchParams(location.search).get('p');
 const invoke = (cmd, args) => tauri.core.invoke(cmd, args);
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ST = { info: null, meta: new Map(), formations: new Map(), ui: { selected: [], formation: null, ares: false }, subs: [] };
