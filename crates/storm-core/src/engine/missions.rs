@@ -214,6 +214,11 @@ impl Engine {
             let ok = self.world.resource::<Plans>().missions.get(&mid).is_some_and(|m| m.side == u.side && m.state == MissionState::Active);
             if !ok { return false; }
         }
+        // An aircraft held on the ground scrambles: ready within 15 min at most.
+        if mission.is_some() && let (Motion::Air(_), Task::Grounded { until }) = (u.motion, u.task) && let Some(&e) = self.index.get(&unit) {
+            let soon = Tick(t.0 + (15.0 * 60.0 / crate::time::TICK_S) as u64);
+            if until > soon && let Some(mut x) = self.world.get_mut::<Unit>(e) { x.task = Task::Grounded { until: soon }; }
+        }
         let mut p = self.world.resource_mut::<Plans>();
         if let Some(old) = p.assigned.remove(&unit) && let Some(m) = p.missions.get_mut(&old) { m.legs.remove(&unit); }
         if let Some(mid) = mission {

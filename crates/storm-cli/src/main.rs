@@ -335,6 +335,17 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
     let mut by: std::collections::BTreeMap<&str, usize> = std::collections::BTreeMap::new();
     for x in &lines { *by.entry(x.kind).or_default() += 1; }
     println!("engagements: {by:?}");
+    // AI decisions (lot P8): the whole log with STORM_AI_LOG=1, else a count.
+    if !e.ai_sides().is_empty() {
+        if std::env::var("STORM_AI_LOG").is_ok() {
+            for d in e.decisions() {
+                let side = if d.side == 0 { "bleu" } else { "rouge" };
+                println!("  T+{:>6.1} min  IA {side} {:?}: {}", d.tick.0 as f64 * TICK_S / 60.0, d.level, d.text);
+            }
+        }
+        println!("AI decisions: {} ; orders lost (out of reach): {} ; missions: {}", e.decisions().len(), e.ai_orders_lost(),
+                 e.missions().values().map(|m| format!("{} {:?}", m.name, m.state)).collect::<Vec<_>>().join(", "));
+    }
     for u in e.units().iter().filter(|u| !u.alive) {
         println!("   lost: {:>3} {}", u.id.0, l.names.get(&u.id.0).cloned().unwrap_or_else(|| pname(u.platform)));
     }

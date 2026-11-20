@@ -11,7 +11,8 @@
 //!
 //! Scenario (lot P3.10): `STORM_SCENARIO` = path of a TOML scenario, or `reference` for the
 //! 2000-unit benchmark scenario, `crepuscule` for the lot P3 scenario, `raid` for the naval raid of
-//! lot P5; by default the battalion engagement of lot P6, built into the executable.
+//! lot P5, `reseaux` for lot P7, `ia` for the AI of lot P8; by default the battalion engagement of
+//! lot P6, built into the executable.
 //!
 //! Frame (little-endian): magic "STRM" | version u32 | frame u32 | tick u64 | paused u8 |
 //! level u8 | downgraded u8 | reserved u8 | achieved f32 (simulated s per wall s) |
@@ -86,6 +87,7 @@ const DEMO: &str = include_str!("../../../data/scenarios/suwalki-bataillon.toml"
 const RAID: &str = include_str!("../../../data/scenarios/raid-baltique.toml");
 const DUSK: &str = include_str!("../../../data/scenarios/crepuscule-baltique.toml");
 const NETS: &str = include_str!("../../../data/scenarios/reseaux-baltique.toml");
+const AI: &str = include_str!("../../../data/scenarios/ia-kaliningrad.toml");
 
 #[derive(Clone, serde::Serialize)]
 pub struct UnitMeta {
@@ -187,6 +189,10 @@ fn scenario(base: &Base) -> Result<(Engine, String, BTreeMap<u32, String>), Stri
         }
         Some("reseaux") => {
             let l = storm_scenario::file::load(NETS, base)?;
+            Ok((l.engine, l.name, l.names))
+        }
+        Some("ia") => {
+            let l = storm_scenario::file::load(AI, base)?;
             Ok((l.engine, l.name, l.names))
         }
         Some(path) => {
@@ -935,6 +941,8 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             Task::Evade { .. } => "esquive un missile".into(),
             Task::Grounded { until } => format!("au sol · départ dans {} min", (until.0.saturating_sub(e.tick().0) as f64 * TICK_S / 60.0).ceil()),
         };
+        // Mission of the unit (lot P8.2), when it has one.
+        let task = match e.mission_of(u.id).and_then(|m| e.missions().get(&m)) { Some(m) => format!("{task} · mission {} ({})", m.name, m.kind.label()), None => task };
         let sensors = e.fits(u.id).iter().filter_map(|f| {
             let m = e.sensor_model(f.model)?;
             use storm_core::engine::sense::SensorKind as K;
@@ -981,6 +989,34 @@ pub fn sim_log(sim: tauri::State<'_, Sim>, god: bool, max: Option<usize>) -> Res
     sim.inspect(move |e| {
         let pname = |i: u32| base.platforms.get(i as usize).map(|p| p.name.clone()).unwrap_or_default();
         storm_scenario::log::lines(e, &names, &pname, if god { None } else { Some(PLAYER_SIDE) }, max.unwrap_or(80))
+    })
+}
+
+#[derive(serde::Serialize)]
+pub struct MissionView { side: u8, name: String, label: String, state: String, lon: f64, lat: f64, radius: f64, units: usize }
+
+#[derive(serde::Serialize)]
+pub struct DecisionView { tick: u64, side: u8, level: String, text: String }
+
+#[derive(serde::Serialize)]
+pub struct AiView { sides: Vec<u8>, missions: Vec<MissionView>, decisions: Vec<DecisionView> }
+
+/// Missions on the map and the AI's decision log (lot P8.8): the player's own missions always;
+/// those of the AI sides and their decisions only in God eyes (decision 7 of lot P8).
+#[tauri::command]
+pub fn sim_ai(sim: tauri::State<'_, Sim>, god: bool) -> Result<AiView, String> {
+    use storm_core::engine::missions::MissionState;
+    sim.inspect(move |e| {
+        let sides = e.ai_sides();
+        let shown = |side: u8| god || (side == PLAYER_SIDE && !sides.contains(&side));
+        let missions = e.missions().values().filter(|m| m.state == MissionState::Active && shown(m.side)).filter_map(|m| {
+            let z = m.kind.zone().or_else(|| m.legs.keys().filter_map(|id| e.unit(*id)).next().map(|u| storm_core::engine::missions::Zone { lat: u.lat, lon: u.lon, radius: 5_000.0 }))?;
+            Some(MissionView { side: m.side, name: m.name.clone(), label: m.kind.label().into(), state: "active".into(), lon: z.lon / DEG, lat: z.lat / DEG, radius: z.radius, units: m.legs.len() })
+        }).collect();
+        let decisions = if god {
+            e.decisions().iter().rev().take(80).rev().map(|d| DecisionView { tick: d.tick.0, side: d.side, level: format!("{:?}", d.level), text: d.text.clone() }).collect()
+        } else { Vec::new() };
+        AiView { sides, missions, decisions }
     })
 }
 

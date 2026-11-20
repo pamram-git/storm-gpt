@@ -155,6 +155,14 @@ impl<'a> SideView<'a> {
         }
         r
     }
+    /// Whether an own unit carries a camera or an infrared sensor able to see ground targets
+    /// (reconnaissance).
+    pub fn sees_ground(&self, id: UnitId) -> bool {
+        if self.unit(id).is_none() { return false; }
+        let models = &self.e.world.resource::<super::sense::SensorModels>().0;
+        self.e.world.resource::<super::sense::Fits>().0.get(&id).is_some_and(|v| v.iter().any(|f| models.get(f.model as usize)
+            .is_some_and(|m| m.domains & super::sense::LAND != 0 && matches!(m.kind, super::sense::SensorKind::Visual | super::sense::SensorKind::Infrared))))
+    }
     /// Domain of an own unit (air, surface, subsurface, land; 0 for an aircraft on the ground).
     pub fn domain(&self, u: &Unit) -> u8 { super::sense::domain_of(u) }
     pub fn is_ground(&self, u: &Unit) -> bool { matches!(u.motion, Motion::Ground(_)) }

@@ -727,6 +727,7 @@ async function startSim(map) {
   startContactList(map);
   startRanges();
   startNets();
+  startAi();
   startOcean(map);
 }
 
@@ -1088,6 +1089,66 @@ function startNets() {
     refreshNets();
   };
   refreshNets();
+}
+
+// ---- Missions and AI decisions (lot P8.8) ----------------------------------------------------
+const AIV = { on: (() => { try { return localStorage.getItem('storm.aiv') === '1'; } catch { return false; } })(), timer: null };
+const SIDE_C = ['#4fb3ff', '#ff5a4a'];
+
+/** A circle of `r` metres around (lon, lat) as a polygon ring. */
+function ring(lon, lat, r) {
+  const pts = [];
+  for (let i = 0; i <= 48; i++) {
+    const a = (i / 48) * 2 * Math.PI;
+    pts.push([lon + (r / 111320 / Math.cos(lat * Math.PI / 180)) * Math.sin(a), lat + (r / 110540) * Math.cos(a)]);
+  }
+  return pts;
+}
+
+function drawAi(v) {
+  const map = SIM.map;
+  if (!map || !map.getSource) return;
+  const fc = (a) => ({ type: 'FeatureCollection', features: a });
+  const zones = v ? v.missions.map((m) => ({ type: 'Feature', properties: { c: SIDE_C[m.side] || '#ccc', t: `${m.label} · ${m.units}` }, geometry: { type: 'Polygon', coordinates: [ring(m.lon, m.lat, m.radius)] } })) : [];
+  const labels = v ? v.missions.map((m) => ({ type: 'Feature', properties: { c: SIDE_C[m.side] || '#ccc', t: `${m.name} (${m.units})` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } })) : [];
+  try {
+    if (!map.getSource('ai_zones')) {
+      map.addSource('ai_zones', { type: 'geojson', data: fc(zones) });
+      map.addSource('ai_labels', { type: 'geojson', data: fc(labels) });
+      const before = map.getLayer('selected') ? 'selected' : undefined;
+      map.addLayer({ id: 'ai_zones', type: 'line', source: 'ai_zones', paint: { 'line-color': ['get', 'c'], 'line-width': 1, 'line-opacity': 0.75, 'line-dasharray': [2, 2] } }, before);
+      map.addLayer({ id: 'ai_labels', type: 'symbol', source: 'ai_labels', layout: { 'text-field': ['get', 't'], 'text-size': 11, 'text-font': ['Noto Sans Regular'], 'text-allow-overlap': false },
+        paint: { 'text-color': ['get', 'c'], 'text-halo-color': 'rgba(0,0,0,0.7)', 'text-halo-width': 1 } }, before);
+    } else {
+      map.getSource('ai_zones').setData(fc(zones));
+      map.getSource('ai_labels').setData(fc(labels));
+    }
+  } catch { /* style being replaced: redrawn at the next refresh */ }
+  const el = document.getElementById('ailog');
+  if (!v || !v.decisions.length) { el.style.display = 'none'; return; }
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const rows = v.decisions.slice().reverse().map((d) => `<div class="l ${d.level}"><span>${fmtClock(d.tick).replace(/^J\+\d+ /, '')} ${d.side === 0 ? 'bleu' : 'rouge'}</span> ${esc(d.text)}</div>`).join('');
+  el.innerHTML = `<div class="hd"><b>Décisions de l'IA</b></div><div class="scroll">${rows}</div>`;
+  el.style.display = 'block';
+}
+
+function refreshAi() {
+  clearTimeout(AIV.timer);
+  if (!AIV.on || !tauri) { drawAi(null); return; }
+  tauri.core.invoke('sim_ai', { god: !!(SIM.frame && SIM.frame.god) }).then(drawAi).catch((e) => report('ai', e))
+    .finally(() => { AIV.timer = setTimeout(refreshAi, 2000); });
+}
+
+function startAi() {
+  const btn = document.getElementById('aiv');
+  btn.classList.toggle('on', AIV.on);
+  btn.onclick = () => {
+    AIV.on = !AIV.on;
+    btn.classList.toggle('on', AIV.on);
+    try { localStorage.setItem('storm.aiv', AIV.on ? '1' : '0'); } catch { /* storage unavailable */ }
+    refreshAi();
+  };
+  refreshAi();
 }
 
 // ---- Unit card (lot P3.10) ------------------------------------------------------------------
