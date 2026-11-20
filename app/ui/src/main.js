@@ -520,7 +520,7 @@ function showTime(f) {
     setTimeout(() => { el.textContent = ''; }, 5000);
   }
   document.getElementById('lat').textContent = SIM.latency == null ? '' : `ordre → écran ${Math.round(SIM.latency)} ms`;
-  document.getElementById('godflag').textContent = f.god ? 'GOD EYES' : '';
+  document.getElementById('godflag').textContent = f.god ? 'ARES' : '';
   document.getElementById('god').classList.toggle('on', f.god);
 }
 
