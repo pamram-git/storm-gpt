@@ -726,6 +726,7 @@ async function startSim(map) {
   startLog();
   startContactList(map);
   startRanges();
+  startNets();
   startOcean(map);
 }
 
@@ -1034,6 +1035,61 @@ function startRanges() {
   };
 }
 
+// ---- Communication networks on the map (lot P7.8) ----------------------------------------------
+const NETS = { on: (() => { try { return localStorage.getItem('storm.nets') === '1'; } catch { return false; } })(), timer: null };
+/** Colour of a link by the quality of the path: voice grey, tactical picture blue, fire control green. */
+const NET_Q = ['#8a96a3', '#8a96a3', '#4fb3ff', '#41d17a', '#41d17a', '#41d17a'];
+
+function drawNets(v) {
+  const map = SIM.map;
+  if (!map || !map.getSource) return;
+  const fc = (a) => ({ type: 'FeatureCollection', features: a });
+  const empty = !v;
+  const lines = empty ? [] : v.links.map((l) => ({ type: 'Feature', properties: { c: NET_Q[l.q] || NET_Q[1], v: l.q <= 1 ? 1 : 0 }, geometry: { type: 'LineString', coordinates: [l.a, l.b] } }));
+  const pts = empty ? [] : [
+    ...v.roots.map((p) => ({ type: 'Feature', properties: { k: 'root' }, geometry: { type: 'Point', coordinates: p } })),
+    ...v.isolated.map((p) => ({ type: 'Feature', properties: { k: 'iso' }, geometry: { type: 'Point', coordinates: p } })),
+    ...v.jammers.map((p) => ({ type: 'Feature', properties: { k: 'jam' }, geometry: { type: 'Point', coordinates: p } })),
+  ];
+  try {
+    if (!map.getSource('nets')) {
+      map.addSource('nets', { type: 'geojson', data: fc(lines) });
+      map.addSource('net_pts', { type: 'geojson', data: fc(pts) });
+      const before = map.getLayer('selected') ? 'selected' : undefined;
+      // Data links solid, voice-only paths dashed; thin, under the units.
+      map.addLayer({ id: 'nets', type: 'line', source: 'nets', filter: ['==', ['get', 'v'], 0], paint: { 'line-color': ['get', 'c'], 'line-width': 1, 'line-opacity': 0.7 } }, before);
+      map.addLayer({ id: 'nets_voice', type: 'line', source: 'nets', filter: ['==', ['get', 'v'], 1], paint: { 'line-color': ['get', 'c'], 'line-width': 1, 'line-opacity': 0.6, 'line-dasharray': [3, 3] } }, before);
+      map.addLayer({ id: 'net_pts', type: 'circle', source: 'net_pts', paint: {
+        'circle-radius': ['match', ['get', 'k'], 'root', 13, 'jam', 18, 9], 'circle-color': 'rgba(0,0,0,0)',
+        'circle-stroke-width': ['match', ['get', 'k'], 'root', 2, 1.2],
+        'circle-stroke-color': ['match', ['get', 'k'], 'root', '#ffffff', 'jam', '#ff9d2e', '#ff5a4a'],
+        'circle-stroke-opacity': 0.85 } }, before);
+    } else {
+      map.getSource('nets').setData(fc(lines));
+      map.getSource('net_pts').setData(fc(pts));
+    }
+  } catch { /* style being replaced: redrawn at the next refresh */ }
+}
+
+function refreshNets() {
+  clearTimeout(NETS.timer);
+  if (!NETS.on || !tauri) { drawNets(null); return; }
+  tauri.core.invoke('sim_networks', { god: !!(SIM.frame && SIM.frame.god) }).then(drawNets).catch((e) => report('nets', e))
+    .finally(() => { NETS.timer = setTimeout(refreshNets, 2000); });
+}
+
+function startNets() {
+  const btn = document.getElementById('nets');
+  btn.classList.toggle('on', NETS.on);
+  btn.onclick = () => {
+    NETS.on = !NETS.on;
+    btn.classList.toggle('on', NETS.on);
+    try { localStorage.setItem('storm.nets', NETS.on ? '1' : '0'); } catch { /* storage unavailable */ }
+    refreshNets();
+  };
+  refreshNets();
+}
+
 // ---- Unit card (lot P3.10) ------------------------------------------------------------------
 const CARD = { timer: null, pending: new Map(), last: null };
 
@@ -1143,6 +1199,19 @@ async function refreshCard() {
     }
     if (u.formation) row('Formation', `${escH(u.formation[1])} <button class="mini" data-selform="${u.formation[0]}">Sélectionner</button>`);
     if (u.vehicle) vehicleRows(u.vehicle, own, row);
+    // Lot P7.8: place in the side's network, means, radio silence.
+    if (u.comms) {
+      const c = u.comms;
+      const st = c.state === 'relié'
+        ? (c.is_root ? 'relié · racine du réseau' : `relié · ${escH(c.quality)} · ${Math.round(c.delay_s)} s${c.via ? ` · par ${escH(c.via)}` : ''}`)
+        : escH(c.state);
+      const btn = own ? ` <button class="mini" data-radio="${c.silent ? 'off' : 'on'}">${c.silent ? 'Émettre' : 'Silence radio'}</button>` : '';
+      row('Réseau', `${st}${btn}`);
+      if (c.delays !== 'aucun') row('Délais d\'ordres', escH(c.delays));
+      const km = (r) => r > 0 ? `${Math.round(r)} km` : 'sans limite';
+      const means = c.means.filter((x) => x.role !== 'liaison d\'arme').map((x) => `<li class="on" title="${escH(x.role)} · ${km(x.range_km)} · ${escH(x.quality)} · ${Math.round(x.delay_s)} s par relais${x.jam_resistant ? ' · résiste au brouillage' : ''}${x.relay ? ' · relais' : ''}">${escH(x.name)} <i>${escH(x.role)}${x.relay ? ' · relais' : ''}</i></li>`).join('');
+      if (means) row('Communications', `<ul class="sensors">${means}</ul>`);
+    }
     if (u.jamming != null) row('Brouillage', own ? `<button class="mini" data-jam="${u.jamming ? 'off' : 'on'}">${u.jamming ? 'en marche — arrêter' : 'arrêté — mettre en marche'}</button>` : (u.jamming ? 'en marche' : 'arrêté'));
     if (u.damage) {
       const d = u.damage;
@@ -1208,6 +1277,8 @@ function startCard() {
       return;
     }
     const r = ev.target.closest('button[data-roe]'), j = ev.target.closest('button[data-jam]'), fb = ev.target.closest('button[data-fire]');
+    const rd = ev.target.closest('button[data-radio]');
+    if (rd && SIM.selected != null && tauri) { ev.preventDefault(); ev.stopPropagation(); order({ kind: 'radio', level: rd.dataset.radio }, 'radio'); return; }
     if ((r || j || fb) && SIM.selected != null && tauri) {
       ev.preventDefault(); ev.stopPropagation();
       if (r) order({ kind: 'roe', level: r.dataset.roe }, 'roe');

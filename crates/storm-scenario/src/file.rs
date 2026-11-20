@@ -555,6 +555,17 @@ delay_min = 20
     }
 
     #[test]
+    fn command_posts_and_order_delays() {
+        use storm_core::engine::comms::OrderDelays;
+        let text = format!("{TEXT}[[command]]\nside = \"red\"\npost = \"Late\"\ndelays = \"realistic\"\n");
+        let e = load(&text, &base()).unwrap().engine;
+        assert_eq!(e.comms().delays, OrderDelays::Realistic);
+        assert_eq!(e.comms().posts.get(&1), Some(&UnitId(3)));
+        let bad = format!("{TEXT}[[command]]\nside = \"red\"\ndelays = \"slow\"\n");
+        assert!(load(&bad, &base()).err().unwrap().contains("unknown delays"));
+    }
+
+    #[test]
     fn errors_are_explicit() {
         let bad = TEXT.replace("db3k:aircraft:1", "nope");
         assert!(load(&bad, &base()).err().unwrap().contains("no platform"));

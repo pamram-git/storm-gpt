@@ -85,6 +85,7 @@ enum Ctl {
 const DEMO: &str = include_str!("../../../data/scenarios/suwalki-bataillon.toml");
 const RAID: &str = include_str!("../../../data/scenarios/raid-baltique.toml");
 const DUSK: &str = include_str!("../../../data/scenarios/crepuscule-baltique.toml");
+const NETS: &str = include_str!("../../../data/scenarios/reseaux-baltique.toml");
 
 #[derive(Clone, serde::Serialize)]
 pub struct UnitMeta {
@@ -182,6 +183,10 @@ fn scenario(base: &Base) -> Result<(Engine, String, BTreeMap<u32, String>), Stri
         }
         Some("raid") => {
             let l = storm_scenario::file::load(RAID, base)?;
+            Ok((l.engine, l.name, l.names))
+        }
+        Some("reseaux") => {
+            let l = storm_scenario::file::load(NETS, base)?;
             Ok((l.engine, l.name, l.names))
         }
         Some(path) => {
@@ -588,6 +593,8 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
             Command::SetRoe { unit: id, level: RoeLevel::parse(&k).ok_or_else(|| format!("unknown rules of engagement {k}"))? }
         }
         "jam" => Command::SetJamming { unit: id, on: level.as_deref() == Some("on") },
+        // Lot P7.8: radio silence ("on") or transmit again ("off").
+        "radio" => Command::SetRadioSilence { unit: id, on: level.as_deref() == Some("on") },
         "goto" => Command::Goto { unit: id, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG, speed: speed.unwrap_or(f64::INFINITY) },
         "stop" => Command::Stop { unit: id },
         "emcon" => {
@@ -724,6 +731,97 @@ pub struct UnitCard {
     vehicle: Option<VehicleView>,
     /// Formation the unit belongs to (number, name).
     formation: Option<(u32, String)>,
+    /// Lot P7.8: communication means and place in its side's network.
+    comms: Option<CommsView>,
+}
+
+#[derive(serde::Serialize)]
+pub struct CommsView {
+    /// "relié", "isolé", "silence radio", or "partage parfait" (side without means).
+    state: String,
+    /// Path to the root: quality in words, delay (s), hops, next unit, root.
+    quality: String,
+    delay_s: f64,
+    hops: u32,
+    via: Option<String>,
+    root: Option<String>,
+    is_root: bool,
+    silent: bool,
+    means: Vec<CommRow>,
+    /// Order delay setting of the scenario ("aucun", "simplifié", "réaliste").
+    delays: String,
+}
+
+#[derive(serde::Serialize)]
+pub struct CommRow {
+    name: String,
+    /// "radio", "liaison de données", "satellite", "liaison d'arme", "bouées", "autre".
+    role: String,
+    /// km; 0: no distance limit.
+    range_km: f64,
+    quality: String,
+    delay_s: f64,
+    jam_resistant: bool,
+    relay: bool,
+}
+
+/// Quality grade in words (DB3K EnumCommQuality).
+fn quality_fr(q: u8) -> &'static str {
+    match q { 0 => "aucune", 1 => "position générale", 2 => "image tactique", 3 => "défense aérienne déportée", 4 => "défense antimissile", _ => "vidéo" }
+}
+
+fn comms_view(e: &Engine, u: &storm_core::engine::Unit, names: &BTreeMap<u32, String>) -> Option<CommsView> {
+    use storm_core::engine::comms::{hop_delay, CommRole as R, OrderDelays};
+    let c = e.comms();
+    let fits = c.fits.get(&u.id)?;
+    let name = |id: UnitId| names.get(&id.0).cloned().unwrap_or_else(|| format!("unité {}", id.0));
+    let means = fits.iter().filter_map(|f| {
+        let m = c.models.get(f.model as usize)?;
+        let role = match m.role { R::Voice => "radio", R::TacticalLink => "liaison de données", R::Satcom => "satellite", R::WeaponLink => "liaison d'arme", R::Sonobuoy => "bouées", R::Other => "autre" };
+        Some(CommRow { name: m.name.clone(), role: role.into(), range_km: m.range / 1000.0, quality: quality_fr(m.quality).into(), delay_s: hop_delay(m.latency),
+                       jam_resistant: m.jam_resistant, relay: f.relay })
+    }).collect();
+    let silent = c.silent.contains(&u.id);
+    let net = c.nets.get(&u.side);
+    let root = net.and_then(|n| n.root);
+    let reach = c.reach(u.side, u.id);
+    let state = if !c.networked.contains(&u.side) { "partage parfait" } else if silent { "silence radio" } else if reach.is_some() { "relié" } else { "isolé" };
+    let delays = match c.delays { OrderDelays::None => "aucun", OrderDelays::Simplified => "simplifié", OrderDelays::Realistic => "réaliste" };
+    Some(CommsView {
+        state: state.into(), quality: reach.map(|r| quality_fr(r.quality)).unwrap_or("—").into(), delay_s: reach.map(|r| r.delay).unwrap_or(0.0),
+        hops: reach.map(|r| u32::from(r.hops)).unwrap_or(0), via: reach.and_then(|r| r.via).map(name), root: root.map(name), is_root: root == Some(u.id),
+        silent, means, delays: delays.into(),
+    })
+}
+
+/// One link of a side's network as drawn on the map (lot P7.8): from a unit to the next unit
+/// towards the root, with the quality of the unit's path.
+#[derive(serde::Serialize)]
+pub struct NetLink { a: [f64; 2], b: [f64; 2], q: u8, side: u8 }
+
+#[derive(serde::Serialize)]
+pub struct NetView { links: Vec<NetLink>, roots: Vec<[f64; 2]>, isolated: Vec<[f64; 2]>, jammers: Vec<[f64; 2]> }
+
+/// Networks of the player's side (or of both sides in God eyes), recomputed every 5 s by the engine.
+#[tauri::command]
+pub fn sim_networks(sim: tauri::State<'_, Sim>, god: bool) -> Result<NetView, String> {
+    sim.inspect(move |e| {
+        let c = e.comms();
+        let pos = |id: UnitId| e.unit(id).filter(|u| u.alive).map(|u| [u.lon / DEG, u.lat / DEG]);
+        let mut v = NetView { links: vec![], roots: vec![], isolated: vec![], jammers: vec![] };
+        for (side, net) in &c.nets {
+            if !god && *side != PLAYER_SIDE { continue; }
+            for (id, r) in &net.reach {
+                if let (Some(a), Some(b)) = (pos(*id), r.via.and_then(pos)) { v.links.push(NetLink { a, b, q: r.quality, side: *side }); }
+            }
+            if let Some(p) = net.root.and_then(pos) { v.roots.push(p); }
+            v.isolated.extend(net.isolated.iter().filter_map(|id| pos(*id)));
+        }
+        for (id, js) in &c.jammers {
+            if js.iter().any(|j| j.on) && let Some(u) = e.unit(*id) && u.alive && (god || u.side == PLAYER_SIDE) { v.jammers.push([u.lon / DEG, u.lat / DEG]); }
+        }
+        v
+    })
 }
 
 #[derive(serde::Serialize)]
@@ -814,6 +912,7 @@ pub struct DamageView {
 #[tauri::command]
 pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>, String> {
     let base = sim.base.clone().ok_or("engine not running")?;
+    let names = sim.names.clone();
     sim.inspect(move |e| {
         let u = e.unit(UnitId(id))?;
         let (kind, fuel_max, battery_max, bingo) = match u.motion {
@@ -857,13 +956,17 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             systems: h.systems.iter().filter(|s| s.state != SysState::Ok).map(|s| format!("{} {}", storm_scenario::log::system_name(e, u.id, s.kind),
                 if s.state == SysState::Destroyed { "détruit" } else { "hors service" })).collect(),
         });
-        let jamming = e.jammers(u.id).map(|v| v.iter().any(|j| j.on));
+        // Radar or communications jammers (lot P7.5).
+        let jamming = match (e.jammers(u.id).map(|v| v.iter().any(|j| j.on)), e.comms().jammers.get(&u.id).map(|v| v.iter().any(|j| j.on))) {
+            (Some(a), Some(b)) => Some(a || b), (a, b) => a.or(b),
+        };
         let (category, nations) = base.platforms.get(u.platform as usize).map(|p| (storm_data::app6::label_fr(p).to_string(), p.nations.join(", "))).unwrap_or_default();
         Some(UnitCard { category, nations, emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
                         kind: kind.into(), fuel: u.fuel, fuel_max, bingo, battery: u.battery, battery_max, task,
                         roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(), weapons, jamming, damage,
                         vehicle: vehicle_view(e, u.id),
-                        formation: e.formations().iter().enumerate().find(|(_, f)| f.units.contains(&u.id)).map(|(i, f)| (i as u32, f.name.clone())) })
+                        formation: e.formations().iter().enumerate().find(|(_, f)| f.units.contains(&u.id)).map(|(i, f)| (i as u32, f.name.clone())),
+                        comms: comms_view(e, &u, &names) })
     })
 }
 
