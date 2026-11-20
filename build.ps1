@@ -53,10 +53,12 @@ try {
   Step 'Interface (npm)'
   Push-Location (Join-Path $Root 'app\ui')
   try {
-    # Reinstall when the lock file is newer than the installed tree (new dependency).
-    $stamp = 'node_modules\.package-lock.json'
-    if (-not (Test-Path $stamp) -or
-        (Get-Item 'package-lock.json').LastWriteTime -gt (Get-Item $stamp).LastWriteTime) {
+    # Install when a dependency listed in package.json is missing from node_modules
+    # (a date test is not enough: git pull does not always make the lock file newer).
+    $deps = (Get-Content 'package.json' -Raw | ConvertFrom-Json).dependencies.PSObject.Properties.Name
+    $missing = @($deps | Where-Object { -not (Test-Path (Join-Path 'node_modules' (Join-Path $_ 'package.json'))) })
+    if ($missing.Count -gt 0) {
+      Write-Host ('Dépendances manquantes : ' + ($missing -join ', '))
       Run npm.cmd @('install', '--no-audit', '--no-fund')
     }
     Run npm.cmd @('run', 'build')
