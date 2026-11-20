@@ -637,6 +637,7 @@ async function startSim(map) {
       const f = decode(SIM.latest instanceof ArrayBuffer ? SIM.latest : new Uint8Array(SIM.latest).buffer);
       SIM.latest = null;
       SIM.frame = f;
+      checkStops(f);
       for (const [seq, t0] of SIM.sent) {
         if (f.lastSeq >= seq) { SIM.latency = performance.now() - t0; SIM.sent.delete(seq); }
       }
@@ -1425,7 +1426,7 @@ function about() {
 /** The menu id a key press stands for (the same table in panels.js), or null. */
 function menuKey(e) {
   const ctrl = e.ctrlKey || e.metaKey;
-  if (ctrl) return { s: 'game:save', o: 'game:load' }[e.key.toLowerCase()] || null;
+  if (ctrl) return { s: 'game:save', o: 'game:load', k: 'help:palette' }[e.key.toLowerCase()] || null;
   if (e.altKey) return null;
   return { ' ': 'time:play', '+': 'time:faster', '=': 'time:faster', '-': 'time:slower', '_': 'time:slower',
     F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai', F6: 'panel:oob', F7: 'panel:table', F8: 'panel:todo', F9: 'panel:missions' }[e.key] || null;
@@ -1444,6 +1445,8 @@ function startMenu() {
 
 /** Carry out a menu choice, from the menu bar or a shortcut in any window. */
 function doMenu(id) {
+  if (id === 'help:palette') { openPalette(); return; }
+  if (id === 'time:stops') { openStops(); return; }
   // The missions window also holds the objectives (lot P9.4).
   if (id === 'panel:objectives' || id === 'cmd:mission' || id === 'cmd:objectives') { openPanel('missions'); return; }
   if (id.startsWith('panel:')) { openPanel(id.slice(6)); return; }
@@ -1706,6 +1709,169 @@ async function attackWithItems(c, id) {
     }
   }
   return items;
+}
+
+// ---- Command palette (lot P9.7): Ctrl+K, type a few letters, Enter ---------------------------------
+const PALETTE = { el: null, recent: (() => { try { return JSON.parse(localStorage.getItem('storm.palette') || '[]'); } catch { return []; } })() };
+const fold = (x) => String(x).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/** Everything the palette can do now: menu choices, orders to the selection, units, formations,
+ *  contacts, the player's missions. Each entry: { key, label, hint, group, run }. */
+async function paletteEntries() {
+  const map = SIM.map, out = [];
+  for (const a of MENUBAR.actions()) out.push({ key: `m:${a.id}`, label: a.label, hint: a.path + (a.key ? ` · ${a.key}` : ''), group: t('pal.menu'), run: () => doMenu(a.id) });
+  const ids = ownSelection();
+  if (ids.length) {
+    const each = (args) => { const seq = ++SIM.seq; for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, ...args }).catch(() => {}); };
+    const g = t('pal.orders', ids.length);
+    for (const [k, b] of [['free', 'btn.roe_free'], ['tight', 'btn.roe_tight'], ['hold', 'btn.roe_hold']]) out.push({ key: `o:roe:${k}`, label: `${t('card.roe')} : ${t(b)}`, group: g, run: () => each({ kind: 'roe', level: k }) });
+    out.push({ key: 'o:stop', label: t('rad.stop'), group: g, run: () => each({ kind: 'stop' }) });
+    out.push({ key: 'o:cancel', label: t('rad.cancel_attack'), group: g, run: () => each({ kind: 'cancel_attack' }) });
+    for (const [k, l] of [[0.5, '½'], [1, t('btn.max')]]) out.push({ key: `o:spd:${k}`, label: `${t('card.ordered_speed')} ${l}`, group: g, run: () => each({ kind: 'speed_share', speed: k }) });
+    out.push({ key: 'o:centre', label: t('pal.centre_selection'), group: g, run: () => centreOn(map, ids) });
+  }
+  for (const m of SIM.meta.values()) {
+    if (m.side !== 0) continue;
+    out.push({ key: `u:${m.id}`, label: m.name, hint: m.platform !== m.name ? m.platform : '', group: t('pal.units'), run: () => { select(map, m.id); centreOn(map, [m.id]); } });
+  }
+  for (const [fid, fm] of SIM.formations) {
+    if (fm.side !== 0) continue;
+    out.push({ key: `f:${fid}`, label: fm.name, hint: t('card.vehicles_n', fm.units.length), group: t('pal.formations'), run: () => { selectFormation(map, fid); centreOn(map, fm.units); } });
+  }
+  for (const c of (SIM.frame ? SIM.frame.contacts : [])) {
+    const pm = c.platform != null && SIM.info && SIM.info.platforms[c.platform];
+    out.push({ key: `c:${c.contact}`, label: `C${c.contact}${pm ? ` · ${pm.name}` : ''}`, hint: CLASS_KEYS[c.cls] ? t(CLASS_KEYS[c.cls]) : '', group: t('pal.contacts'), run: () => map.flyTo({ center: [c.lon, c.lat], zoom: Math.max(map.getZoom(), 8), duration: 500 }) });
+  }
+  try {
+    const v = await tauri.core.invoke('sim_plans');
+    for (const m of v.missions.filter((x) => x.state === 'active')) out.push({ key: `mi:${m.id}`, label: m.name, hint: t(m.kind), group: t('pal.missions'), run: () => map.flyTo({ center: [m.lon, m.lat], duration: 500 }) });
+  } catch { /* no engine */ }
+  return out;
+}
+
+async function openPalette() {
+  if (PALETTE.el) { PALETTE.el.querySelector('input').focus(); return; }
+  closeContext(); closeRadial();
+  const entries = await paletteEntries();
+  const el = PALETTE.el = document.createElement('div');
+  el.className = 'palette';
+  el.innerHTML = `<div class="pal-box" role="dialog" aria-label="${t('menu.help.palette')}"><input type="text" spellcheck="false" placeholder="${t('pal.placeholder')}" /><div class="pal-list" role="listbox"></div><div class="pal-foot">${t('pal.foot')}</div></div>`;
+  document.body.appendChild(el);
+  const input = el.querySelector('input'), list = el.querySelector('.pal-list');
+  let shown = [], cur = 0;
+  const close = () => { el.remove(); PALETTE.el = null; };
+  const choose = (e) => {
+    if (!e) return;
+    close();
+    PALETTE.recent = [e.key, ...PALETTE.recent.filter((k) => k !== e.key)].slice(0, 12);
+    try { localStorage.setItem('storm.palette', JSON.stringify(PALETTE.recent)); } catch { /* storage unavailable */ }
+    e.run();
+  };
+  const draw = () => {
+    const q = fold(input.value.trim()), words = q.split(/\s+/).filter(Boolean);
+    if (!words.length) {
+      // Empty: the last commands used, then the menu.
+      const recent = PALETTE.recent.map((k) => entries.find((e) => e.key === k)).filter(Boolean).map((e) => ({ ...e, group: t('pal.recent') }));
+      shown = [...recent, ...entries.filter((e) => e.key.startsWith('m:') && !PALETTE.recent.includes(e.key))].slice(0, 60);
+    } else {
+      const score = (e) => { const l = fold(e.label), h = fold(`${e.hint || ''} ${e.group}`); if (!words.every((w) => l.includes(w) || h.includes(w))) return -1; return (l.startsWith(words[0]) ? 2 : 0) + (words.every((w) => l.includes(w)) ? 1 : 0); };
+      shown = entries.map((e) => [score(e), e]).filter(([sc]) => sc >= 0).sort((a, b) => b[0] - a[0]).map(([, e]) => e).slice(0, 60);
+    }
+    cur = Math.min(cur, Math.max(0, shown.length - 1));
+    let last = null;
+    list.innerHTML = shown.length ? shown.map((e, i) => {
+      const head = e.group !== last ? `<div class="pal-group">${esc(e.group)}</div>` : '';
+      last = e.group;
+      return `${head}<div class="pal-item${i === cur ? ' on' : ''}" role="option" data-i="${i}"><span>${esc(e.label)}</span><small>${esc(e.hint || '')}</small></div>`;
+    }).join('') : `<div class="pal-empty">${t('pal.none')}</div>`;
+    const on = list.querySelector('.pal-item.on');
+    if (on) on.scrollIntoView({ block: 'nearest' });
+  };
+  input.addEventListener('input', () => { cur = 0; draw(); });
+  input.addEventListener('keydown', (k) => {
+    if (k.key === 'ArrowDown') { cur = Math.min(shown.length - 1, cur + 1); draw(); k.preventDefault(); }
+    else if (k.key === 'ArrowUp') { cur = Math.max(0, cur - 1); draw(); k.preventDefault(); }
+    else if (k.key === 'Enter') { choose(shown[cur]); k.preventDefault(); }
+    else if (k.key === 'Escape') { close(); k.preventDefault(); }
+    k.stopPropagation();
+  });
+  list.addEventListener('mousedown', (m) => { const it = m.target.closest('.pal-item'); if (it) { m.preventDefault(); choose(shown[Number(it.dataset.i)]); } });
+  el.addEventListener('mousedown', (m) => { if (m.target === el) close(); });
+  draw();
+  input.focus();
+}
+const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---- Automatic stops (lot P9.7, F-03): the time stops by itself on chosen events ----------------
+const STOP_KINDS = ['contact', 'inbound', 'loss', 'mission', 'fuel'];
+const STOPS = {
+  on: (() => { try { const v = JSON.parse(localStorage.getItem('storm.stops') || 'null'); if (v) return v; } catch { /* default */ } return { contact: true, inbound: true, loss: true, mission: true, fuel: true }; })(),
+  contacts: null, alive: null, inbound: new Set(), missions: null, fuel: null, lastCheck: 0, goto: null,
+};
+
+/** Called on every frame: compares with the previous one and stops the time on a chosen event. */
+function checkStops(f) {
+  const hit = [];
+  // New hostile contact.
+  const cs = new Set(f.contacts.map((c) => c.contact));
+  if (STOPS.contacts) for (const c of f.contacts) if (!STOPS.contacts.has(c.contact)) { hit.push({ k: 'contact', text: t('stop.contact', c.contact), at: [c.lon, c.lat] }); break; }
+  STOPS.contacts = cs;
+  // One of the player's units lost.
+  const own = f.units.filter((u) => u.side === 0);
+  const alive = new Set(own.filter((u) => u.alive).map((u) => u.id));
+  if (STOPS.alive) for (const u of own) if (!u.alive && STOPS.alive.has(u.id)) { const m = SIM.meta.get(u.id); hit.push({ k: 'loss', text: t('stop.loss', m ? m.name : u.id), at: [u.lon, u.lat] }); break; }
+  STOPS.alive = alive;
+  // Enemy munition within 30 km of one of the player's units (each munition once).
+  for (const m of f.munitions || []) {
+    if (m.side === 0 || STOPS.inbound.has(m.id)) continue;
+    const near = own.find((u) => u.alive && Math.abs(u.lat - m.lat) < 0.3 && haversineM({ lat: u.lat, lng: u.lon }, { lat: m.lat, lng: m.lon }) < 30000);
+    if (near) { STOPS.inbound.add(m.id); const nm = SIM.meta.get(near.id); hit.push({ k: 'inbound', text: t('stop.inbound', nm ? nm.name : near.id), at: [m.lon, m.lat] }); }
+  }
+  if (STOPS.inbound.size > 2000) STOPS.inbound.clear();
+  // Missions ended and fuel at threshold: polled every 2 s (engine questions).
+  const now = performance.now();
+  if (now - STOPS.lastCheck > 2000 && !f.paused && tauri) {
+    STOPS.lastCheck = now;
+    tauri.core.invoke('sim_plans').then((v) => {
+      const st = new Map(v.missions.map((m) => [m.id, m]));
+      if (STOPS.missions) for (const [id, m] of st) { const was = STOPS.missions.get(id); if (was === 'active' && (m.state === 'done' || m.state === 'failed')) stopNow({ k: 'mission', text: t(m.state === 'done' ? 'stop.mission_done' : 'stop.mission_failed', m.name), at: m.radius_km > 0 ? [m.lon, m.lat] : null }); }
+      STOPS.missions = new Map([...st].map(([id, m]) => [id, m.state]));
+    }).catch(() => {});
+    tauri.core.invoke('sim_roster', {}).then((rows) => {
+      const low = new Set(rows.filter((r) => r.fuel_low).map((r) => r.id));
+      if (STOPS.fuel) for (const r of rows) if (low.has(r.id) && !STOPS.fuel.has(r.id)) { stopNow({ k: 'fuel', text: t('stop.fuel', r.name), at: [r.lon, r.lat] }); break; }
+      STOPS.fuel = low;
+    }).catch(() => {});
+  }
+  if (!f.paused) for (const h of hit) { if (stopNow(h)) break; }
+}
+
+/** Pause and say why, with a button that centres the map on it. */
+function stopNow(h) {
+  if (!STOPS.on[h.k] || !SIM.frame || SIM.frame.paused) return false;
+  tauri.core.invoke('sim_control', { paused: true }).catch(() => {});
+  const el = document.getElementById('stopnote');
+  if (!el) return true;
+  el.innerHTML = `<span>${esc(t('stop.paused'))} · ${esc(h.text)}</span>${h.at ? `<button class="mini" data-go="1">${t('stop.goto')}</button>` : ''}<button class="mini" data-x="1">✕</button>`;
+  el.hidden = false;
+  el.querySelector('[data-x]').onclick = () => { el.hidden = true; };
+  const go = el.querySelector('[data-go]');
+  if (go) go.onclick = () => { SIM.map.flyTo({ center: h.at, zoom: Math.max(SIM.map.getZoom(), 8), duration: 600 }); };
+  clearTimeout(STOPS.hide);
+  STOPS.hide = setTimeout(() => { el.hidden = true; }, 20000);
+  return true;
+}
+
+/** Time > Automatic stops: one switch per kind of event. */
+function openStops() {
+  closeContext();
+  const items = [{ head: t('menu.time.stops') }, ...STOP_KINDS.map((k) => ({ label: `${STOPS.on[k] ? '☑' : '☐'}  ${t(`stop.kind.${k}`)}`, run: () => {
+    STOPS.on[k] = !STOPS.on[k];
+    try { localStorage.setItem('storm.stops', JSON.stringify(STOPS.on)); } catch { /* storage unavailable */ }
+    notice(t(STOPS.on[k] ? 'stop.enabled' : 'stop.disabled', t(`stop.kind.${k}`)));
+    openStops();
+  } }))];
+  showMenu({ x: 260, y: 10 }, items);
 }
 
 // ---- Radial menu (lot P9.3 ter, asked by P): hold the left button still for a moment ------------

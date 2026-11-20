@@ -9,7 +9,7 @@ const MENUBAR = (() => {
   const TREE = [
     ['game', [[ 'game:home', L ], [ 'game:new', L ], [ 'game:open', L ], [ 'game:briefing', L ], '-',
       [ 'game:save', 'act', 'Ctrl+S' ], [ 'game:load', 'act', 'Ctrl+O' ], [ 'game:replay', L ], '-', [ 'game:debrief', L ], '-', [ 'game:quit', 'act', 'Alt+F4' ]]],
-    ['time', [[ 'time:play', 'act', 'Space' ], [ 'time:faster', 'act', '+' ], [ 'time:slower', 'act', '−' ], '-', [ 'time:until', L ], [ 'time:stops', L ]]],
+    ['time', [[ 'time:play', 'act', 'Space' ], [ 'time:faster', 'act', '+' ], [ 'time:slower', 'act', '−' ], '-', [ 'time:until', L ], [ 'time:stops', 'act' ]]],
     ['view', [{ sub: 'menu.view.ui', items: [[ 'view:ui:nuit' ], [ 'view:ui:jour' ]] },
       { sub: 'menu.view.theme', items: [[ 'view:theme:standard' ], [ 'view:theme:modern' ], [ 'view:theme:futurist' ], [ 'view:theme:jour' ], '-', [ 'view:theme:graphite-nuit' ], [ 'view:theme:graphite-jour' ]] },
       { sub: 'menu.view.symbols', items: [[ 'view:symb:ntds' ], [ 'view:symb:app6' ]] }, [ 'view:3d', C ], '-',
@@ -21,7 +21,7 @@ const MENUBAR = (() => {
     ['editors', [[ 'edit:scenario', L ], [ 'edit:missions', L ], [ 'edit:formations', L ], [ 'edit:objectives', L ], [ 'edit:weather', L ]]],
     ['options', [[ 'opt:realism', L ], [ 'opt:display', L ], [ 'opt:units', L ], [ 'opt:time', L ],
       { sub: 'menu.opt.lang', items: [[ 'opt:lang:fr', C ], [ 'opt:lang:en', C ]] }, [ 'opt:keys', L ], [ 'opt:folders', L ]]],
-    ['help', [[ 'help:keys', L ], [ 'help:palette', L ], [ 'help:about' ]]],
+    ['help', [[ 'help:keys', L ], [ 'help:palette', 'act', 'Ctrl+K' ], [ 'help:about' ]]],
   ];
   const checks = new Map();
   let bar = null, open = null, onChoose = () => {};
@@ -91,6 +91,21 @@ const MENUBAR = (() => {
       document.addEventListener('click', close);
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
       onLang(render);
+    },
+    /** Every available choice of the menus, for the command palette: { id, label, path, key, check }. */
+    actions() {
+      const out = [];
+      const walk = (defs, path) => {
+        for (const d of defs) {
+          if (d === '-') continue;
+          if (d.sub) { walk(d.items, [...path, t(d.sub)]); continue; }
+          const [id, kind = 'act', key] = d;
+          if (kind === L) continue;
+          out.push({ id, label: label(id), path: path.join(' › '), key: key ? accel(key) : '', check: kind === C ? !!checks.get(id) : null });
+        }
+      };
+      for (const [top, items] of TREE) walk(items, [label(top)]);
+      return out;
     },
     /** Tick or untick a check item. */
     check(id, on) {

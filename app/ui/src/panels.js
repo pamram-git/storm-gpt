@@ -595,7 +595,7 @@ start();
 window.addEventListener('keydown', (e) => {
   if (!tauri || ['SELECT', 'INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
   const ctrl = e.ctrlKey || e.metaKey;
-  const id = ctrl ? { s: 'game:save', o: 'game:load' }[e.key.toLowerCase()]
+  const id = ctrl ? { s: 'game:save', o: 'game:load', k: 'help:palette' }[e.key.toLowerCase()]
     : e.altKey ? null
     : { ' ': 'time:play', '+': 'time:faster', '=': 'time:faster', '-': 'time:slower', '_': 'time:slower',
       F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai', F6: 'panel:oob', F7: 'panel:table', F8: 'panel:todo', F9: 'panel:missions' }[e.key];

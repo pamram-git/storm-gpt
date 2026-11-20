@@ -183,3 +183,19 @@ svg.prof text.thermo-t{fill:var(--un);font-size:10px}
 .radial .sector.off .ic{fill:var(--t4)}
 .radial-centre{position:absolute;left:50%;top:50%;width:80px;transform:translate(-50%,-50%);text-align:center;font-size:12px;line-height:1.25;color:var(--t2);pointer-events:none;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){.radial .sector path:first-child{transition:none}}
+/* Command palette (lot P9.7) */
+.palette{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.35);display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
+.palette .pal-box{width:min(620px,92vw);background:var(--panel);border:1px solid var(--edge);box-shadow:0 18px 48px rgba(0,0,0,.5)}
+.palette input{width:100%;box-sizing:border-box;height:46px;padding:0 16px;border:0;border-bottom:1px solid var(--line2);background:var(--panel);color:var(--t0);font:inherit;font-size:17px}
+.palette input:focus{outline:none}
+.palette .pal-list{max-height:52vh;overflow:auto;padding:4px 0}
+.palette .pal-group{padding:8px 16px 4px;font-size:12px;color:var(--t4)}
+.palette .pal-item{display:flex;align-items:baseline;gap:12px;padding:6px 16px;cursor:pointer;color:var(--t1)}
+.palette .pal-item small{margin-left:auto;color:var(--t4);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+.palette .pal-item.on,.palette .pal-item:hover{background:var(--raised);color:var(--t0);box-shadow:inset 3px 0 0 var(--act)}
+.palette .pal-empty{padding:14px 16px;color:var(--t4)}
+.palette .pal-foot{padding:6px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--t4)}
+/* Automatic stop note (lot P9.7) */
+#stopnote{position:fixed;z-index:9;top:118px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;background:var(--panel);border:1px solid var(--un);color:var(--t0);font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#stopnote[hidden]{display:none}
+#stopnote button.mini{height:24px;padding:0 10px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);cursor:pointer}
