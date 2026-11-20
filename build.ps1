@@ -58,6 +58,10 @@ try {
   } finally { Pop-Location }
 
   Step 'Application (cargo build --release -p storm-app)'
+  # Windows locks a running executable: the build could not replace it.
+  if (Get-Process -Name 'storm-app' -ErrorAction SilentlyContinue) {
+    throw "L'application STORM est ouverte : ferme-la, puis relance .\build.cmd -NoPull (le reste est déjà compilé)."
+  }
   Run cargo @('build', '--release', '-p', 'storm-app')
 
   $bin = Join-Path $Root 'target\release'

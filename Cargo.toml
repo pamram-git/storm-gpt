@@ -23,7 +23,6 @@ lz4_flex = "0.11"
 storm-core = { path = "crates/storm-core" }
 storm-geo = { path = "crates/storm-geo" }
 storm-data = { path = "crates/storm-data" }
-storm-ai = { path = "crates/storm-ai" }
 storm-scenario = { path = "crates/storm-scenario" }
 
 [workspace.lints.clippy]
