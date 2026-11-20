@@ -584,7 +584,7 @@ fn worth(m: &DirectModel, round: Round, r: f64, tv: &Vehicle, rel: f64) -> bool 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::LandData>, memo: Res<super::sense::LosMemo>, models: Res<DirectModels>,
                         roe: Res<super::weapons::Roe>, pics: Res<super::sense::Pictures>, mut vehicles: ResMut<Vehicles>, mut bf: ResMut<Battlefield>,
-                        mut log: ResMut<super::weapons::EngageLog>, comms: Res<super::comms::Comms>) {
+                        mut log: ResMut<super::weapons::EngageLog>, comms: Res<super::comms::Comms>, attacks: Res<super::weapons::Attacks>) {
     use super::weapons::{Event, RoeLevel};
     if vehicles.0.is_empty() { return; }
     let t = clock.tick;
@@ -606,7 +606,9 @@ pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::Lan
         let Some(&s) = units.get(&id) else { continue };
         if !s.alive { continue; }
         let level = roe.of(s);
-        if level == RoeLevel::Hold { continue; }
+        // Lot P9.3: the vehicle the player ordered it to attack, whatever the rules, first.
+        let designated = attacks.0.get(&id).and_then(|c| pics.0.get(&s.side)?.tracks.get(c)).map(|tr| tr.src);
+        if level == RoeLevel::Hold && designated.is_none() { continue; }
         let Some(cells) = targets.get(&s.side) else { continue };
         let sv = vehicles.0[&id].clone();
         let reach = sv.guns.iter().filter(|g| g.rounds() > 0).filter_map(|g| models.0.get(g.model as usize)).map(|m| m.range).fold(0.0, f64::max);
@@ -620,13 +622,15 @@ pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::Lan
             for x in cx - nx..=cx + nx {
                 let Some(list) = cells.get(&(y, x)) else { continue };
                 for &(tid, identified) in list {
-                    if level != RoeLevel::Free && !identified { continue; }
+                    let forced = Some(tid) == designated;
+                    if !forced && (level == RoeLevel::Hold || (level != RoeLevel::Free && !identified)) { continue; }
                     // Lot P7.3: a contact the vehicle saw itself, or received over a tactical picture.
-                    if !comms.knows(s.side, id, tid, super::comms::Q_PICTURE, t) { continue; }
+                    if !forced && !comms.knows(s.side, id, tid, super::comms::Q_PICTURE, t) { continue; }
                     let (Some(tg), Some(tv)) = (units.get(&tid), vehicles.0.get(&tid)) else { continue };
                     let r = range(s, tg);
                     if r > reach { continue; }
                     let w = match tv.class { VClass::Tank { .. } => 3.0, VClass::Carrier => 2.0, VClass::Light => 1.0 };
+                    let w = if forced { w * 1000.0 } else { w };
                     cands.push((w / r.max(100.0), tid, r));
                 }
             }

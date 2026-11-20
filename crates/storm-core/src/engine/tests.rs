@@ -1258,6 +1258,71 @@ fn rules_of_engagement_hold_restrict_and_free_the_fire() {
     assert_eq!(launched(&e), 4, "{:?}", e.engagements());
 }
 
+#[test]
+fn an_attack_order_fires_whatever_the_rules_and_a_route_ends_it() {
+    let launched = |e: &Engine| e.engagements().iter().filter(|x| matches!(x, Event::Launch { .. })).count();
+    // Weapons hold for the side: the ordered contact is still engaged (a salvo of four on a ship).
+    let (mut e, _) = two_ships(97);
+    e.submit(Command::SetSideRoe { side: 0, level: RoeLevel::Hold });
+    e.run_until(Tick(100 * 20));
+    let c = e.picture(0).track_of(UnitId(2)).map(|t| t.contact).expect("seen");
+    e.submit(Command::Attack { unit: UnitId(1), contact: c });
+    e.run_until(Tick(100 * 21));
+    assert_eq!(e.attack_of(UnitId(1)), Some(c));
+    e.run_until(Tick(100 * 40));
+    assert_eq!(launched(&e), 4, "{:?}", e.engagements());
+    // Its four rounds gone, nothing reaches the contact any more: the order ends.
+    e.run_until(Tick(100 * 50));
+    assert_eq!(e.attack_of(UnitId(1)), None);
+    // A stop order ends the attack; an unknown contact is refused.
+    e.submit(Command::Stop { unit: UnitId(1) });
+    e.submit(Command::Attack { unit: UnitId(1), contact: 9_999 });
+    e.run_until(Tick(100 * 42));
+    assert_eq!(e.attack_of(UnitId(1)), None);
+}
+
+#[test]
+fn two_attackers_of_one_contact_do_not_double_their_rounds() {
+    let (mut e, w) = two_ships(99);
+    e.spawn(mover(3, 0, 55.0, 18.02, 0.0, 0.0, 0.0)).unwrap();
+    e.fit_weapons(UnitId(3), Arsenal { launchers: vec![launcher(w, 4, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    e.submit(Command::SetSideRoe { side: 0, level: RoeLevel::Hold });
+    e.run_until(Tick(100 * 20));
+    let c = e.picture(0).track_of(UnitId(2)).map(|t| t.contact).expect("seen");
+    e.submit(Command::Attack { unit: UnitId(1), contact: c });
+    e.submit(Command::Attack { unit: UnitId(3), contact: c });
+    e.run_until(Tick(100 * 40));
+    let n = e.engagements().iter().filter(|x| matches!(x, Event::Launch { .. })).count();
+    assert_eq!(n, 4, "one salvo of four between them: {:?}", e.engagements());
+}
+
+#[test]
+fn an_attacker_out_of_reach_closes_in_then_fires() {
+    let mut e = Engine::new(98);
+    let mut m = test_sensor(SensorKind::Radar, AIR | SURFACE, 80_000.0, 1.0);
+    m.radar = Some(RadarPhys { r50_5m2: 60_000.0, doppler: false, frequency: 9.5e9 });
+    let radar = e.add_sensor_model(m);
+    let boat = e.add_sea_model(crate::naval::test_kilo());
+    e.spawn(UnitSpec { id: UnitId(1), side: 0, platform: 0, lat: 55.0 * DEG, lon: 18.0 * DEG, alt: 0.0, hdg: 0.0, max_speed: 12.0,
+                       motion: Motion::Sea(boat), spd: 0.0, fuel: 100_000.0, home: None }).unwrap();
+    e.spawn(mover(2, 1, 55.27, 18.0, 0.0, 0.0, 0.0)).unwrap();
+    e.fit_sensors(UnitId(1), vec![Fit { model: radar, on: true }]).unwrap();
+    let w = e.add_weapon_model(WeaponModel { pok: [0.0; 4], ..sam(15_000.0, false) });
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 4, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    e.run_until(Tick(100 * 20));
+    let c = e.picture(0).track_of(UnitId(2)).map(|t| t.contact).expect("seen");
+    e.submit(Command::Attack { unit: UnitId(1), contact: c });
+    e.run_until(Tick(100 * 60));
+    // Out of reach (30 km for 15 km): it heads for the contact, and holds its fire.
+    assert!(matches!(e.unit(UnitId(1)).unwrap().task, Task::Goto { .. }), "{:?}", e.unit(UnitId(1)).unwrap().task);
+    assert_eq!(e.engagements().iter().filter(|x| matches!(x, Event::Launch { .. })).count(), 0);
+    // A surfaced diesel boat makes about 5 m/s: within 15 km after an hour or so.
+    e.run_until(Tick(100 * 4_000));
+    let u = e.unit(UnitId(1)).unwrap();
+    assert!(u.lat > 55.1 * DEG, "moved north: {}", u.lat / DEG);
+    assert!(e.engagements().iter().any(|x| matches!(x, Event::Launch { shooter: UnitId(1), .. })), "{:?}", e.engagements());
+}
+
 /// A ship with a long-range missile, a short-range missile and a gun, attacked by `n`
 /// sea-skimmers fired from 40 km.
 fn layered(n: u32, seed: u64) -> Engine { layered_with(n, seed, false) }

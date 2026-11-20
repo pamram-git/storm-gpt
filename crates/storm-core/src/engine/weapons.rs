@@ -101,6 +101,12 @@ impl RoeLevel {
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Roe { pub sides: BTreeMap<u8, RoeLevel>, pub units: BTreeMap<UnitId, RoeLevel> }
 
+/// Standing attack orders (lot P9.3): unit → contact of its side's picture. The unit engages
+/// that contact whatever its rules of engagement, and closes in until it is within reach
+/// (`Engine::run_attacks`); the order ends with the contact or when nothing can reach it.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Attacks(pub BTreeMap<UnitId, u32>);
+
 impl Roe {
     pub fn of(&self, u: &Unit) -> RoeLevel { self.units.get(&u.id).or_else(|| self.sides.get(&u.side)).copied().unwrap_or_default() }
 }
@@ -1185,7 +1191,7 @@ fn dispense(t: Tick, units: &BTreeMap<UnitId, &Unit>, models: &WeaponModels, ars
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
                           roe: Res<Roe>, mun: Res<Munitions>, bats: Res<Batteries>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
-                          mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>) {
+                          mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>, attacks: Res<Attacks>) {
     use super::comms::{Q_AAW, Q_PICTURE};
     let reach = std::cell::RefCell::new(&mut reach.0);
     if arsenals.0.is_empty() { return; }
@@ -1194,11 +1200,16 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
     // Fire-control channels by shooter or battery, and target-sharing groups (lot P6.8).
     let mut pools = Pools::new(&bats, &arsenals, &units, &fits, &smodels, &mun);
     // Rounds already committed by each side (or battery on its own) against each aim.
+    // Lot P9.3: the units ordered to attack the same contact share one count, so that the
+    // rounds are not doubled between them.
+    const SHARED: u32 = u32::MAX;
+    let attacked: std::collections::BTreeSet<(u8, u32)> = attacks.0.iter().filter_map(|(id, c)| units.get(id).map(|u| (u.side, *c))).collect();
+    let group = |pools: &Pools, side: u8, s: UnitId, k: Aim2| if matches!(k, Aim2::Contact(c) if attacked.contains(&(side, c))) { SHARED } else { pools.group(s) };
     let mut committed: BTreeMap<(u8, u32, Aim2), u32> = BTreeMap::new();
-    for m in mun.live.values() { if let Some(k) = Aim2::of(m.aim) { *committed.entry((m.side, pools.group(m.shooter), k)).or_default() += 1; } }
+    for m in mun.live.values() { if let Some(k) = Aim2::of(m.aim) { *committed.entry((m.side, group(&pools, m.side, m.shooter, k), k)).or_default() += 1; } }
     for (id, a) in arsenals.0.iter() {
         let Some(u) = units.get(id) else { continue };
-        for l in a.launchers.iter() { if let (Some(sv), Some(k)) = (l.salvo, l.salvo.and_then(|s| Aim2::of(s.aim))) { *committed.entry((u.side, pools.group(*id), k)).or_default() += sv.left; } }
+        for l in a.launchers.iter() { if let (Some(sv), Some(k)) = (l.salvo, l.salvo.and_then(|s| Aim2::of(s.aim))) { *committed.entry((u.side, group(&pools, u.side, *id, k), k)).or_default() += sv.left; } }
     }
     let ids: Vec<UnitId> = arsenals.0.keys().copied().collect();
     for id in ids {
@@ -1255,14 +1266,21 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
                 if models.0.get(a.launchers[li].weapon as usize).is_some_and(|m| m.needs_channel) { pools.take(id); }
             }
         }
-        if level != RoeLevel::Free { continue; }
+        // Lot P9.3: a contact the player ordered the unit to attack comes first, whatever the
+        // rules; the others only with weapons free.
+        let ordered = attacks.0.get(&id).copied();
+        if level != RoeLevel::Free && ordered.is_none() { continue; }
         let Some(pic) = pics.0.get(&u.side) else { continue };
         let mates: Vec<UnitId> = bats.0.iter().filter(|b| b.members.contains(&id) || b.cp == Some(id)).flat_map(|b| b.members.iter().chain(b.cp.iter()).copied()).collect();
-        for tr in pic.confirmed() {
+        let first = ordered.and_then(|c| pic.tracks.get(&c));
+        let rest = pic.confirmed().filter(|tr| level == RoeLevel::Free && Some(tr.contact) != ordered);
+        for tr in first.into_iter().chain(rest) {
+            let forced = Some(tr.contact) == ordered;
             let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
             let Some(d) = domain_index(dom) else { continue };
-            // Lot P7.3: a contact seen by the unit itself, or received over a tactical picture.
-            if !comms.knows(u.side, id, tr.src, Q_PICTURE, t) && !mates.iter().any(|&m| comms.saw(m, tr.src, t)) { continue; }
+            // Lot P7.3: a contact seen by the unit itself, or received over a tactical picture
+            // (an attack order carries the contact with it).
+            if !forced && !comms.knows(u.side, id, tr.src, Q_PICTURE, t) && !mates.iter().any(|&m| comms.saw(m, tr.src, t)) { continue; }
             // Lot P7.4: a missile needing a fire-control channel on a remote contact needs an
             // off-board air-defence link (CEC), unless its own battery holds the target.
             let fire_control = comms.knows(u.side, id, tr.src, Q_AAW, t) || mates.iter().any(|&m| comms.saw(m, tr.src, t));
@@ -1273,7 +1291,7 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
             // within 10 km (the estimate along the bearing is poor beyond).
             if !tr.solved && dh > BEARING_SHOT { continue; }
             let want = if !tr.solved { 2 } else { match d { 0 => 2, 1 => 4, _ => 1 } };
-            let key = (u.side, pools.group(id), Aim2::Contact(tr.contact));
+            let key = (u.side, if forced { SHARED } else { pools.group(id) }, Aim2::Contact(tr.contact));
             // Closing speed of the target along the line of sight (negative when it opens).
             let closing = tr.spd * math::cos(tr.hdg - brg - math::PI);
             // A contact without a position (bearings only) can only take a homing torpedo, fired

@@ -173,6 +173,9 @@ pub enum Command {
     AssignMission { unit: UnitId, mission: u32 },
     /// Leave its mission: aircraft go home, the others stop.
     LeaveMission { unit: UnitId },
+    /// Attack a contact of the side's picture (lot P9.3), whatever the rules of engagement,
+    /// closing in until it is within reach; a later route or stop order ends it.
+    Attack { unit: UnitId, contact: u32 },
 }
 
 impl Command {
@@ -182,7 +185,7 @@ impl Command {
             | Command::SetAltitude { unit, .. } | Command::Stop { unit } | Command::Patrol { unit, .. }
             | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. }
             | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } | Command::FireAt { unit, .. }
-            | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } => unit,
+            | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } | Command::Attack { unit, .. } => unit,
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } => UnitId(u32::MAX),
         }
     }
@@ -346,6 +349,7 @@ impl Engine {
         world.insert_resource(sense::Jammers::default());
         world.insert_resource(damage::Hulls::default());
         world.insert_resource(weapons::Roe::default());
+        world.insert_resource(weapons::Attacks::default());
         world.insert_resource(sense::Threats::default());
         world.insert_resource(weapons::ReachCache::default());
         world.insert_resource(comms::Comms::default());
@@ -732,7 +736,75 @@ impl Engine {
         self.think(t);
         self.run_missions(t);
         self.run_reflexes(t);
+        self.run_attacks(t);
         self.world.resource_mut::<Clock>().tick = Tick(t.0 + 1);
+    }
+
+    /// Contact a unit is ordered to attack (lot P9.3).
+    pub fn attack_of(&self, unit: UnitId) -> Option<u32> { self.world.resource::<weapons::Attacks>().0.get(&unit).copied() }
+
+    /// A player's route or stop order ends the attack orders of the units it moves.
+    fn end_attacks(&mut self, c: &Command) {
+        let units: Vec<UnitId> = match *c {
+            Command::Goto { unit, .. } | Command::Stop { unit } | Command::Patrol { unit, .. } | Command::ReturnToBase { unit }
+            | Command::SetHeading { unit, .. } | Command::HoldOnGround { unit, .. } | Command::LeaveMission { unit } | Command::AssignMission { unit, .. } => vec![unit],
+            Command::FormationGoto { formation, .. } | Command::FormationStop { formation } =>
+                self.world.resource::<Formations>().0.get(formation as usize).map(|f| f.units.clone()).unwrap_or_default(),
+            _ => return,
+        };
+        let mut a = self.world.resource_mut::<weapons::Attacks>();
+        for u in units { a.0.remove(&u); }
+    }
+
+    /// Track of `contact` in the unit's side picture and the unit's reach (m) against its
+    /// domain, when the unit is alive and has a weapon with rounds left that reaches it.
+    fn attack_target(&self, unit: UnitId, contact: u32) -> Option<(sense::Track, f64)> {
+        let u = self.unit(unit).filter(|u| u.alive)?;
+        let tr = self.world.resource::<sense::Pictures>().0.get(&u.side)?.tracks.get(&contact)?.clone();
+        let d = weapons::domain_index(if tr.domain != 0 { tr.domain } else { tr.sensed })?;
+        let models = &self.world.resource::<weapons::WeaponModels>().0;
+        let mut reach: f64 = 0.0;
+        if let Some(a) = self.world.resource::<weapons::Arsenals>().0.get(&unit) {
+            for l in &a.launchers {
+                let Some(m) = models.get(l.weapon as usize) else { continue };
+                if !matches!(m.kind, weapons::WeaponKind::Missile | weapons::WeaponKind::Gun | weapons::WeaponKind::Rocket | weapons::WeaponKind::Bomb | weapons::WeaponKind::Torpedo) { continue; }
+                let rounds = l.ready + l.reserve + a.stores.iter().filter(|s| s.weapon == l.weapon).map(|s| s.count).sum::<u32>();
+                if rounds > 0 { reach = reach.max(m.range_max[d]); }
+            }
+        }
+        // Direct-fire guns of a combat vehicle, against ground targets.
+        if d == 2 && let Some(v) = self.world.resource::<combat::Vehicles>().0.get(&unit) && !v.damage.weapons_out {
+            let dm = &self.world.resource::<combat::DirectModels>().0;
+            for g in v.guns.iter().filter(|g| g.rounds() > 0) { if let Some(m) = dm.get(g.model as usize) { reach = reach.max(m.range); } }
+        }
+        (reach > 0.0).then_some((tr, reach))
+    }
+
+    /// Attack orders, every five seconds (lot P9.3): a unit out of reach of its target heads
+    /// for it; a ship or a vehicle within reach stops there (aircraft fly on, they cannot hold);
+    /// the order ends when the contact is lost or nothing left reaches it. Firing is done by the
+    /// automatic engagement, which serves the ordered contact first.
+    fn run_attacks(&mut self, t: Tick) {
+        if t.0 % 500 != 50 || self.world.resource::<weapons::Attacks>().0.is_empty() { return; }
+        let list: Vec<(UnitId, u32)> = self.world.resource::<weapons::Attacks>().0.iter().map(|(u, c)| (*u, *c)).collect();
+        for (id, c) in list {
+            let Some((tr, reach)) = self.attack_target(id, c) else { self.world.resource_mut::<weapons::Attacks>().0.remove(&id); continue };
+            let Some(u) = self.unit(id) else { continue };
+            if matches!(u.motion, Motion::Kinematic) || matches!(u.task, Task::Grounded { .. } | Task::ReturnToBase | Task::Evade { .. }) { continue; }
+            let dist = motion::distance_bearing(u.lat, u.lon, tr.lat, tr.lon).0;
+            let goal = match u.task { Task::Goto { lat, lon, .. } | Task::Drive { lat, lon, .. } => Some((lat, lon)), _ => None };
+            let towards = goal.is_some_and(|(la, lo)| motion::distance_bearing(la, lo, tr.lat, tr.lon).0 < (0.1 * dist).max(1_000.0));
+            let e = self.index[&id];
+            if dist > 0.8 * reach {
+                if !towards {
+                    apply(&mut self.world.get_mut::<Unit>(e).expect("indexed"), Command::Goto { unit: id, lat: tr.lat, lon: tr.lon, speed: f64::INFINITY });
+                    self.plan_drive(id);
+                }
+            } else if towards && !matches!(u.motion, Motion::Air(_)) {
+                apply(&mut self.world.get_mut::<Unit>(e).expect("indexed"), Command::Stop { unit: id });
+                self.world.resource_mut::<Drives>().0.remove(&id);
+            }
+        }
     }
 
     /// Run until the clock reaches `t` (no-op if already there).
@@ -844,6 +916,7 @@ impl Engine {
             keys.into_iter().map(|k| (k, o.pending.remove(&k).expect("key just read"))).collect()
         };
         for ((_, seq), c) in due {
+            self.end_attacks(&c);
             let ok = self.exec(t, c);
             let mut st = self.world.resource_mut::<Stats>();
             if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
@@ -864,6 +937,11 @@ impl Engine {
             Command::AssignMission { unit, mission } => return self.assign(unit, Some(mission)),
             Command::LeaveMission { unit } => { let had = self.mission_of(unit).is_some(); return self.assign(unit, None) && had && { self.release_unit(unit); true }; }
             _ => {}
+        }
+        if let Command::Attack { unit, contact } = c {
+            let ok = self.attack_target(unit, contact).is_some();
+            if ok { self.world.resource_mut::<weapons::Attacks>().0.insert(unit, contact); }
+            return ok;
         }
         if let Command::Fire { unit, launcher, aim, salvo } = c {
             let ok = weapons::accept_fire(&mut self.world, unit, launcher, aim, salvo);
@@ -1048,6 +1126,8 @@ impl Engine {
                 f.add(u64::from_le_bytes(w));
             }
         }
+        // Attack orders (lot P9.3), only when there are some.
+        for (u, c) in &self.world.resource::<weapons::Attacks>().0 { f.add(u64::from(u.0)); f.add(u64::from(*c)); }
         // The weather is a fixed input of the run (scenario): its serialised form enters the fingerprint.
         for b in bincode::serialize(self.weather()).expect("weather serialisation cannot fail") { f.add(b as u64); }
         f.value()
@@ -1078,7 +1158,7 @@ fn apply(u: &mut Unit, c: Command) {
         Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
         Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } | Command::SetRoe { .. } | Command::SetSideRoe { .. }
         | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } | Command::PopSmoke { .. } | Command::FireAt { .. }
-        | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } => {} // applied by `exec`
+        | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::Attack { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

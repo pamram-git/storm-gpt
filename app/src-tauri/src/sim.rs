@@ -577,6 +577,13 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
         let cmd = match rest {
             "goto" => Command::FormationGoto { formation: unit, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG, speed: speed.unwrap_or(f64::INFINITY) },
             "stop" => Command::FormationStop { formation: unit },
+            // Lot P9.3: every vehicle of the formation attacks the contact.
+            "attack" => {
+                let c = contact.ok_or("contact")?;
+                let members = sim.inspect(move |e| e.formations().get(unit as usize).map(|f| f.units.clone()))?.ok_or("unknown formation")?;
+                for m in members { sim.send(Ctl::Order(seq, Command::Attack { unit: m, contact: c }))?; }
+                return Ok(());
+            }
             "roe" | "smoke" => {
                 // Given to every vehicle of the formation.
                 let k = level.clone().unwrap_or_default();
@@ -593,6 +600,8 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
     }
     let cmd = match kind.as_str() {
         "smoke" => Command::PopSmoke { unit: id },
+        // Lot P9.3: attack a contact with whatever reaches it, closing in if needed.
+        "attack" => Command::Attack { unit: id, contact: contact.ok_or("contact")? },
         // Lot P5.10: fire a salvo at a contact, rules of engagement, jamming.
         "fire" => Command::Fire { unit: id, launcher: launcher.ok_or("launcher")?, aim: Aim::Contact(contact.ok_or("contact")?), salvo: salvo.unwrap_or(1).max(1) },
         "roe" => {
@@ -740,6 +749,8 @@ pub struct UnitCard {
     formation: Option<(u32, String)>,
     /// Lot P7.8: communication means and place in its side's network.
     comms: Option<CommsView>,
+    /// Lot P9.3: contact it is ordered to attack.
+    attack: Option<u32>,
 }
 
 #[derive(serde::Serialize)]
@@ -976,7 +987,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(), weapons, jamming, damage,
                         vehicle: vehicle_view(e, u.id),
                         formation: e.formations().iter().enumerate().find(|(_, f)| f.units.contains(&u.id)).map(|(i, f)| (i as u32, f.name.clone())),
-                        comms: comms_view(e, &u, &names) })
+                        comms: comms_view(e, &u, &names), attack: e.attack_of(u.id) })
     })
 }
 
@@ -999,6 +1010,111 @@ pub struct Brief { id: u32, alive: bool, spd: f64 }
 #[tauri::command]
 pub fn sim_brief(sim: tauri::State<'_, Sim>, ids: Vec<u32>) -> Result<Vec<Brief>, String> {
     sim.inspect(move |e| ids.iter().filter_map(|&i| e.unit(UnitId(i))).map(|u| Brief { id: u.id.0, alive: u.alive, spd: u.spd }).collect())
+}
+
+/// One of the player's units in the order of battle, the table view and "To do" (lot P9.3).
+#[derive(serde::Serialize)]
+pub struct RosterRow {
+    id: u32,
+    name: String,
+    platform: String,
+    /// Platform domain as in the unit metadata ("Air", "Surface"…).
+    domain: String,
+    alive: bool,
+    formation: Option<u32>,
+    /// Name of its mission, when it has one.
+    mission: Option<String>,
+    /// Dictionary key of what it is doing ("task.idle", "task.goto"…).
+    task: String,
+    lat: f64,
+    lon: f64,
+    spd: f64,
+    alt: f64,
+    /// Share of fuel left (None: no fuel to track).
+    fuel: Option<f64>,
+    /// Fuel at or below the return threshold (aircraft) or below a fifth (ships, vehicles).
+    fuel_low: bool,
+    /// Rounds left in its weapons (None: unarmed).
+    ammo: Option<u32>,
+    /// Share of damage taken, and whether a system or weapon is out of action.
+    damage: f64,
+    damaged: bool,
+    /// Dictionary keys of its rules of engagement and emission state.
+    roe: String,
+    emcon: String,
+    /// Contact it is ordered to attack.
+    attack: Option<u32>,
+}
+
+/// The player's units, or those of `ids` (lot P9.3: order of battle, table view, "To do").
+#[tauri::command]
+pub fn sim_roster(sim: tauri::State<'_, Sim>, ids: Option<Vec<u32>>) -> Result<Vec<RosterRow>, String> {
+    let base = sim.base.clone().ok_or("engine not running")?;
+    let names = sim.names.clone();
+    sim.inspect(move |e| {
+        use storm_core::engine::damage::SysState;
+        use storm_core::engine::weapons::WeaponKind as K;
+        let wanted: Option<std::collections::BTreeSet<u32>> = ids.map(|v| v.into_iter().collect());
+        let mut member: BTreeMap<UnitId, u32> = BTreeMap::new();
+        for (i, f) in e.formations().iter().enumerate() { for &u in &f.units { member.insert(u, i as u32); } }
+        e.units().iter().filter(|u| u.side == PLAYER_SIDE && wanted.as_ref().is_none_or(|w| w.contains(&u.id.0))).map(|u| {
+            let p = base.platforms.get(u.platform as usize);
+            let (fuel_max, bingo) = match u.motion {
+                Motion::Air(i) => e.air_model(i).map(|m| (m.fuel_max, storm_core::engine::motion::bingo_fuel(m, u))).unwrap_or((0.0, 0.0)),
+                Motion::Sea(i) => e.sea_model(i).map(|m| (m.fuel_max, 0.2 * m.fuel_max)).unwrap_or((0.0, 0.0)),
+                Motion::Ground(i) => e.ground_model(i).map(|m| (m.fuel_max, 0.2 * m.fuel_max)).unwrap_or((0.0, 0.0)),
+                Motion::Kinematic => (0.0, 0.0),
+            };
+            let task = match u.task {
+                _ if !u.alive => "task.destroyed",
+                Task::Idle => "task.idle",
+                Task::Goto { .. } => "task.goto",
+                Task::Drive { .. } => "task.goto",
+                Task::Patrol { .. } => "task.patrol_short",
+                Task::ReturnToBase => "task.rtb",
+                Task::Evade { .. } => "task.evade",
+                Task::Grounded { .. } => "task.grounded_short",
+            };
+            // Rounds of offensive weapons: launchers with their reserves and stores, and the
+            // direct-fire guns of combat vehicles.
+            let mut armed = false;
+            let mut rounds = 0u32;
+            if let Some(a) = e.arsenal(u.id) {
+                for l in &a.launchers {
+                    let Some(m) = e.weapon_model(l.weapon) else { continue };
+                    if !matches!(m.kind, K::Missile | K::Gun | K::Rocket | K::Bomb | K::Torpedo) { continue; }
+                    armed = true;
+                    rounds += l.ready + l.reserve + a.stores.iter().filter(|s| s.weapon == l.weapon).map(|s| s.count).sum::<u32>();
+                }
+            }
+            let veh = e.vehicle(u.id);
+            if let Some(v) = veh {
+                for g in &v.guns { armed = true; rounds += g.he + g.ap + g.heat + g.sabot; }
+            }
+            let hull = e.hull(u.id);
+            let damage = hull.map(|h| if h.dp_max > 0.0 { (h.dp_lost / h.dp_max).min(1.0) } else { 0.0 }).unwrap_or(0.0);
+            let damaged = hull.is_some_and(|h| h.systems.iter().any(|s| s.state != SysState::Ok))
+                || veh.is_some_and(|v| v.damage.immobilised || v.damage.weapons_out || v.damage.optics_out);
+            RosterRow {
+                id: u.id.0,
+                name: names.get(&u.id.0).cloned().unwrap_or_else(|| p.map(|p| p.name.clone()).unwrap_or_default()),
+                platform: p.map(|p| p.name.clone()).unwrap_or_default(),
+                domain: p.map(|p| format!("{:?}", p.domain)).unwrap_or_default(),
+                alive: u.alive,
+                formation: member.get(&u.id).copied(),
+                mission: e.mission_of(u.id).and_then(|m| e.missions().get(&m)).map(|m| m.name.clone()),
+                task: task.into(),
+                lat: u.lat / DEG, lon: u.lon / DEG, spd: u.spd, alt: u.alt,
+                fuel: (fuel_max > 0.0).then(|| (u.fuel / fuel_max).clamp(0.0, 1.0)),
+                fuel_low: u.alive && fuel_max > 0.0 && u.fuel <= bingo,
+                ammo: armed.then_some(rounds),
+                damage, damaged,
+                roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(),
+                emcon: e.emcon(u.id).label().into(),
+                attack: e.attack_of(u.id),
+            }
+        }).collect()
+    })
 }
 
 #[derive(serde::Serialize)]

@@ -90,3 +90,45 @@ body.panel button.mini:hover{border-color:var(--act)}
 #englog .l.rate,#englog .l.perdu{color:var(--t3)}
 #ailog .l.Theatre{color:var(--t0);font-weight:500}
 #ailog .l.Theatre > span{color:var(--unT)}
+
+/* ---- Order of battle, table view, To do (lot P9.3) ---- */
+body.panel .tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--bg)}
+body.panel .tools input[type=search]{flex:1;min-width:140px;height:28px;padding:0 8px;background:var(--panel);color:var(--t0);border:1px solid var(--line2);font:inherit;font-size:14px}
+body.panel .tools input[type=search]:focus{outline:none;border-color:var(--act)}
+body.panel .tools label{display:flex;align-items:center;gap:6px;color:var(--t3);font-size:13px;white-space:nowrap}
+body.panel .tools .lab{color:var(--t4);font-size:13px}
+#oob .tree{padding:4px 0}
+#oob .node{display:flex;align-items:center;gap:8px;height:28px;padding:0 12px;cursor:pointer;white-space:nowrap}
+#oob .node:hover{background:var(--raised)}
+#oob .node.sel{background:var(--raised);box-shadow:inset 3px 0 0 var(--fr)}
+#oob .node.dom{margin-top:6px;color:var(--t0);font-weight:600}
+#oob .node.form{color:var(--t1);font-weight:600}
+#oob .node.d1{padding-left:28px}
+#oob .node.d2{padding-left:48px}
+#oob .node.form.d1{padding-left:16px}
+#oob .node.unit .nm{color:var(--t1)}
+#oob .node .pl{color:var(--t4);font-size:13px;overflow:hidden;text-overflow:ellipsis}
+#oob .node .ct{margin-left:auto;color:var(--t4);font-size:13px;font-weight:400}
+#oob .node .tw{width:12px;color:var(--t4)}
+#oob .node.dead .nm{color:var(--t4);text-decoration:line-through}
+#oob .node .tag{margin-left:auto;color:var(--hoT);font-size:12px}
+#oob .foot{padding:8px 16px;color:var(--t4);font-size:12px}
+#tableview th{position:sticky;top:44px;height:32px;padding:0 10px;text-align:left;background:var(--raised);color:var(--t4);font-weight:600;font-size:13px;white-space:nowrap;cursor:pointer}
+#tableview th.on{color:var(--t0)}
+#tableview td{height:30px;padding:0 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+#tableview tbody tr{cursor:pointer}
+#tableview tbody tr:hover td{background:var(--raised)}
+#tableview tr td:first-child{font-weight:600;color:var(--t0)}
+#tableview tr.dead td{color:var(--t4)}
+#tableview .warn,#todo .what{color:var(--unT)}
+#tableview .seg button{height:26px;padding:0 10px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);font:inherit;font-size:13px}
+#tableview .seg button:hover{border-color:var(--act);color:var(--t0)}
+#todo .hd .chip{padding:0 6px;line-height:20px;height:20px;align-self:center;border:1px solid var(--line2);font-size:12px}
+#todo .item{display:flex;align-items:center;gap:10px;min-height:32px;padding:0 16px;border-bottom:1px solid var(--line);cursor:pointer}
+#todo .item:hover{background:var(--raised)}
+#todo .item::before{content:'';flex-shrink:0;width:8px;height:8px;background:var(--un)}
+#todo .item.damage::before{background:var(--ho)}
+#todo .item.idle::before{background:var(--t4)}
+#todo .item.idle .what{color:var(--t3)}
+#todo .item .nm{font-weight:600;color:var(--t0)}
+#todo .item .what{margin-left:auto;font-size:13px}

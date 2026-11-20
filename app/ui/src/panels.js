@@ -97,6 +97,119 @@ function Contacts() {
       rowClass=${(c) => `c${c.cls}${c.age > 60 ? ' old' : ''}`} /></div>`;
 }
 
+// ---- Order of battle, table view, "To do" (lot P9.3) -------------------------------------------
+const DOM_ORDER = ['Air', 'Surface', 'Subsurface', 'Ground', 'Facility'];
+const DOM_KEY = { Air: 'dom.air', Surface: 'dom.surface', Subsurface: 'dom.subsurface', Ground: 'dom.ground', Facility: 'dom.facility' };
+const pct = (x) => `${Math.round(x * 100)} %`;
+/** Speed in knots at sea and in the air, km/h on land. */
+const speedTxt = (r) => (r.domain === 'Ground' ? `${n0(r.spd * 3.6)} km/h` : `${n0(r.spd * 1.94384)} kt`);
+const selectUnits = (ids, formation = null) => invoke('ui_select', { ids, formation }).catch((e) => report('select', e));
+const centre = (ids) => tauri.event.emit('centre', { ids }).catch(() => {});
+
+/** Order of battle (P-02): domain → formation → unit, with search; a click selects on the map,
+ *  a double click also centres the map on it. */
+function Oob() {
+  useTick(1000);
+  const rows = usePoll('sim_roster', () => ({}), 2000);
+  const [q, setQ] = useState('');
+  const [alive, setAlive] = useState(false);
+  const [shut, setShut] = useState(() => new Set());
+  if (!rows) return html`<div class="pane"></div>`;
+  const needle = q.trim().toLowerCase();
+  const keep = (r) => (!alive || r.alive) && (!needle || r.name.toLowerCase().includes(needle) || r.platform.toLowerCase().includes(needle));
+  const sel = new Set(ST.ui.selected);
+  const toggle = (k) => { const n = new Set(shut); if (n.has(k)) n.delete(k); else n.add(k); setShut(n); };
+  const unitRow = (r, depth) => html`<div key=${`u${r.id}`} class=${`node unit d${depth}${sel.has(r.id) ? ' sel' : ''}${r.alive ? '' : ' dead'}`}
+      onClick=${() => selectUnits([r.id])} onDblClick=${() => { selectUnits([r.id]); centre([r.id]); }}>
+      <span class="nm">${r.name}</span><span class="pl">${r.name.includes(r.platform) ? '' : r.platform}</span>${r.alive ? '' : html`<span class="tag">${t('task.destroyed')}</span>`}</div>`;
+  const groups = DOM_ORDER.map((d) => [d, rows.filter((r) => r.domain === d)]).filter(([, l]) => l.length);
+  const out = [];
+  for (const [d, list] of groups) {
+    const shown = list.filter(keep);
+    if (!shown.length) continue;
+    const k = `d:${d}`, open = !shut.has(k) || !!needle;
+    out.push(html`<div key=${k} class="node dom" onClick=${() => toggle(k)}><span class="tw">${open ? '▾' : '▸'}</span><span class="nm">${t(DOM_KEY[d] || d)}</span>
+      <span class="ct">${list.filter((r) => r.alive).length} / ${list.length}</span></div>`);
+    if (!open) continue;
+    const byF = new Map();
+    for (const r of shown) { const f = r.formation ?? -1; if (!byF.has(f)) byF.set(f, []); byF.get(f).push(r); }
+    for (const [f, members] of [...byF].sort((a, b) => a[0] - b[0])) {
+      if (f < 0) { members.forEach((r) => out.push(unitRow(r, 1))); continue; }
+      const fm = ST.formations.get(f), fk = `f:${f}`, fopen = !shut.has(fk) || !!needle;
+      const all = fm ? fm.units : members.map((r) => r.id);
+      const fsel = ST.ui.formation === f;
+      out.push(html`<div key=${fk} class=${`node form d1${fsel ? ' sel' : ''}`} onClick=${() => selectUnits(all, f)} onDblClick=${() => { selectUnits(all, f); centre(all); }}>
+        <span class="tw" onClick=${(e) => { e.stopPropagation(); toggle(fk); }}>${fopen ? '▾' : '▸'}</span><span class="nm">${fm ? fm.name : `#${f}`}</span>
+        <span class="ct">${members.filter((r) => r.alive).length} / ${all.length}</span></div>`);
+      if (fopen) members.forEach((r) => out.push(unitRow(r, 2)));
+    }
+  }
+  return html`<div class="pane" id="oob"><div class="hd"><b>${t('panel.oob')}</b><span>${rows.filter((r) => r.alive).length} / ${rows.length}</span></div>
+    <div class="tools"><input type="search" placeholder=${t('oob.search')} value=${q} onInput=${(e) => setQ(e.target.value)} />
+      <label><input type="checkbox" checked=${alive} onChange=${(e) => setAlive(e.target.checked)} /> ${t('oob.alive_only')}</label></div>
+    <div class="tree">${out.length ? out : html`<div class="empty">${t('oob.none')}</div>`}</div>
+    <div class="foot">${t('oob.hint')}</div></div>`;
+}
+
+/** Orders given to every unit of the selection (table view toolbar). */
+function orderSelection(args) {
+  if (ST.ui.formation != null && args.kind !== 'emcon') { invoke('sim_order', { seq: 0, unit: ST.ui.formation, ...args, kind: `formation_${args.kind}` }).catch((e) => report('order', e)); return; }
+  for (const unit of ST.ui.selected) invoke('sim_order', { seq: 0, unit, ...args }).catch(() => { /* a unit may refuse (no smoke, no sensors) */ });
+}
+
+/** Table view of the selection (P-11): one row per unit, sortable; orders to all of it. */
+function TableView() {
+  useTick(1000);
+  const rows = usePoll('sim_roster', () => ({ ids: ST.ui.selected }), 1000);
+  if (!rows) return html`<div class="pane"></div>`;
+  const ids = new Set(ST.ui.selected);
+  const list = rows.filter((r) => ids.has(r.id));
+  const cols = [
+    { key: 'name', label: t('col.unit'), sort: (r) => r.name, cell: (r) => r.name },
+    { key: 'platform', label: t('col.platform'), sort: (r) => r.platform, cell: (r) => r.platform },
+    { key: 'task', label: t('col.task'), sort: (r) => t(r.task), cell: (r) => (r.attack != null ? t('table.attacking', r.attack) : t(r.task)) + (r.mission ? ` · ${r.mission}` : '') },
+    { key: 'spd', label: t('col.speed'), sort: (r) => r.spd, cell: (r) => (r.alive ? speedTxt(r) : '—') },
+    { key: 'alt', label: t('col.alt'), sort: (r) => r.alt, cell: (r) => (r.domain === 'Air' || r.domain === 'Subsurface' ? `${n0(r.alt)} m` : '—') },
+    { key: 'fuel', label: t('col.fuel'), sort: (r) => r.fuel ?? 2, cell: (r) => (r.fuel == null ? '—' : html`<span class=${r.fuel_low ? 'warn' : ''}>${pct(r.fuel)}</span>`) },
+    { key: 'ammo', label: t('col.ammo'), sort: (r) => r.ammo ?? 1e9, cell: (r) => (r.ammo == null ? '—' : html`<span class=${r.ammo === 0 ? 'warn' : ''}>${r.ammo}</span>`) },
+    { key: 'damage', label: t('col.damage'), sort: (r) => -r.damage - (r.damaged ? 0.001 : 0), cell: (r) => (!r.alive ? t('task.destroyed') : r.damage > 0 || r.damaged ? html`<span class="warn">${pct(r.damage)}</span>` : '—') },
+    { key: 'roe', label: t('col.roe'), sort: (r) => r.roe, cell: (r) => (r.roe ? t(r.roe) : '—') },
+    { key: 'emcon', label: t('col.emcon'), sort: (r) => r.emcon, cell: (r) => (r.emcon ? t(r.emcon) : '—') },
+  ];
+  const bar = list.length ? html`<div class="tools">
+      <span class="lab">${t('card.roe')}</span><span class="seg">${ROE_BUTTONS.map(([k, , b]) => html`<button onClick=${() => orderSelection({ kind: 'roe', level: k })}>${t(b)}</button>`)}</span>
+      <span class="seg"><button onClick=${() => orderSelection({ kind: 'stop' })}>${t('btn.stop')}</button></span></div>` : '';
+  return html`<div class="pane gridpane" id="tableview"><div class="hd"><b>${t('panel.table')}</b><span>${list.length}</span></div>${bar}
+    <${STORM_UI.SortableTable} cols=${cols} rows=${list} rowKey=${(r) => r.id} empty=${t('table.none')}
+      onRow=${(r) => { selectUnits([r.id]); centre([r.id]); }} rowClass=${(r) => (r.alive ? '' : 'dead')} /></div>`;
+}
+
+/** What needs the player (E9 "To do"): fuel at its threshold, rounds spent, damage, units
+ *  doing nothing; a click selects the unit and centres the map on it. */
+const TODO_KINDS = [['damage', 0], ['fuel', 1], ['ammo', 2], ['idle', 3]];
+function Todo() {
+  const rows = usePoll('sim_roster', () => ({}), 2000);
+  if (!rows) return html`<div class="pane"></div>`;
+  const items = [];
+  for (const r of rows) {
+    if (!r.alive) continue;
+    if (r.damage > 0 || r.damaged) items.push({ r, k: 'damage', text: t('todo.damage', pct(r.damage)) });
+    if (r.fuel_low) items.push({ r, k: 'fuel', text: t('todo.fuel', pct(r.fuel || 0)) });
+    if (r.ammo === 0) items.push({ r, k: 'ammo', text: t('todo.ammo') });
+    // Idle: aircraft and ships without an order or a mission (a ground vehicle holding its
+    // position, or a facility, is not idle in that sense).
+    if (r.task === 'task.idle' && !r.mission && r.attack == null && ['Air', 'Surface', 'Subsurface'].includes(r.domain)) items.push({ r, k: 'idle', text: t('todo.idle') });
+  }
+  const rank = Object.fromEntries(TODO_KINDS);
+  items.sort((a, b) => rank[a.k] - rank[b.k] || a.r.name.localeCompare(b.r.name));
+  const counts = TODO_KINDS.map(([k]) => [k, items.filter((i) => i.k === k).length]).filter(([, n]) => n);
+  return html`<div class="pane" id="todo"><div class="hd"><b>${t('panel.todo')}</b><span>${items.length}</span>
+      ${counts.map(([k, n]) => html`<span class=${`chip ${k}`}>${t(`todo.kind.${k}`)} ${n}</span>`)}</div>
+    ${items.length ? items.map((i) => html`<div key=${`${i.k}${i.r.id}`} class=${`item ${i.k}`} onClick=${() => { selectUnits([i.r.id]); centre([i.r.id]); }}>
+        <span class="nm">${i.r.name}</span><span class="what">${i.text}</span></div>`)
+      : html`<div class="empty">${t('todo.none')}</div>`}</div>`;
+}
+
 // ---- Unit card (moved from the map window; rebuilt with the doctrine panel in P9.3) ---------------
 const CARD = { timer: null, pending: new Map(), last: null };
 // Rules of engagement: order keyword, key of the level, key of the button.
@@ -320,6 +433,9 @@ async function start() {
     case 'journal': render(html`<${Journal} />`, root); break;
     case 'contacts': render(html`<${Contacts} />`, root); break;
     case 'ai': render(html`<${AiLog} />`, root); break;
+    case 'oob': render(html`<${Oob} />`, root); break;
+    case 'table': render(html`<${TableView} />`, root); break;
+    case 'todo': render(html`<${Todo} />`, root); break;
     default: root.textContent = `${t('ui.unknown_panel')} ${PANEL}`;
   }
 }
@@ -332,7 +448,7 @@ window.addEventListener('keydown', (e) => {
   const id = ctrl ? { s: 'game:save', o: 'game:load' }[e.key.toLowerCase()]
     : e.altKey ? null
     : { ' ': 'time:play', '+': 'time:faster', '=': 'time:faster', '-': 'time:slower', '_': 'time:slower',
-      F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai' }[e.key];
+      F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai', F6: 'panel:oob', F7: 'panel:table', F8: 'panel:todo' }[e.key];
   if (!id) return;
   e.preventDefault();
   tauri.event.emitTo('main', 'menu', id).catch(() => {});

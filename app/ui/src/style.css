@@ -131,6 +131,9 @@ body:not([data-theme=jour]) .maplibregl-ctrl-group button span{filter:invert(.85
 svg.prof text{fill:var(--t3);font-size:10px}
 svg.prof path{fill:none;stroke:var(--fr);stroke-width:2}
 svg.prof .grid{stroke:var(--line2);stroke-width:1}
+svg.prof .thermo{stroke:var(--un);stroke-width:1.5;stroke-dasharray:5 3}
+svg.prof .thermo-band{fill:var(--un);opacity:.14}
+svg.prof text.thermo-t{fill:var(--un);font-size:10px}
 .selbox{position:absolute;border:1px dashed var(--act);background:rgba(185,192,200,.08);pointer-events:none;z-index:4}
 
 /* Save list and about box */
@@ -156,3 +159,9 @@ svg.prof .grid{stroke:var(--line2);stroke-width:1}
 .seg button:hover{background:var(--raised)}
 .seg button.on{background:var(--raised);color:var(--t0);font-weight:600;box-shadow:inset 0 -2px 0 var(--act)}
 .seg button.pending{color:var(--unT);box-shadow:inset 0 -2px 0 var(--un)}
+/* Orders menu on the map (lot P9.3) */
+.ctxmenu{position:fixed;z-index:20;min-width:220px;padding:4px 0;background:var(--panel);border:1px solid var(--line2);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.ctxmenu .ctx-head{padding:4px 12px 5px;font-size:12px;color:var(--t4);border-bottom:1px solid var(--line);margin-bottom:3px;white-space:nowrap}
+.ctxmenu .ctx-item{display:block;width:100%;height:28px;padding:0 12px;border:0;background:transparent;color:var(--t1);font:inherit;font-size:14px;text-align:left;cursor:pointer;white-space:nowrap}
+.ctxmenu .ctx-item:hover:not(:disabled),.ctxmenu .ctx-item:focus-visible{background:var(--raised);color:var(--t0);outline:none}
+.ctxmenu .ctx-item:disabled{color:var(--t4);cursor:default}

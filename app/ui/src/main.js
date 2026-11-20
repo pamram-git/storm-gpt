@@ -833,6 +833,9 @@ async function startSim(map) {
   startNets();
   startAi();
   startOcean(map);
+  startGroups(map);
+  // A selection made in a panel window (order of battle, table view, "To do") may ask to centre.
+  if (tauri) tauri.event.listen('centre', (e) => centreOn(map, e.payload.ids || []));
 }
 
 /** Group of the player's units (lot P6.10): Shift + drag a box, or Ctrl + click to add or remove. */
@@ -1314,7 +1317,7 @@ function menuKey(e) {
   if (ctrl) return { s: 'game:save', o: 'game:load' }[e.key.toLowerCase()] || null;
   if (e.altKey) return null;
   return { ' ': 'time:play', '+': 'time:faster', '=': 'time:faster', '-': 'time:slower', '_': 'time:slower',
-    F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai' }[e.key] || null;
+    F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai', F6: 'panel:oob', F7: 'panel:table', F8: 'panel:todo' }[e.key] || null;
 }
 
 function startMenu() {
@@ -1351,6 +1354,19 @@ function doMenu(id) {
 }
 
 // ---- Ocean (lot P3.10): sound-speed profile on a right click at sea -------------------------
+/** Thermocline (P, 20/11/2026): depth of the steepest fall of temperature with depth, between
+ *  two levels of the profile, when it falls by 0.05 °C/m or more; null otherwise. */
+function thermocline(pts) {
+  let best = null;
+  for (let i = 1; i < pts.length; i++) {
+    const dz = pts[i][0] - pts[i - 1][0];
+    if (dz <= 0) continue;
+    const g = (pts[i - 1][2] - pts[i][2]) / dz;
+    if (g >= 0.05 && (!best || g > best.g)) best = { depth: (pts[i][0] + pts[i - 1][0]) / 2, g, top: pts[i - 1][0], bottom: pts[i][0] };
+  }
+  return best;
+}
+
 function profileSvg(p) {
   const W = 230, H = 190, L = 38, B = 26, T = 8, Rr = 10, pts = p.points;
   const dmax = Math.max(10, pts[pts.length - 1][0]);
@@ -1359,7 +1375,11 @@ function profileSvg(p) {
   const line = pts.map((q, i) => `${i ? 'L' : 'M'}${x(q[1]).toFixed(1)},${y(q[0]).toFixed(1)}`).join('');
   const ticksD = [0, dmax / 2, dmax].map((d) => `<text x="${L - 4}" y="${y(d) + 4}" text-anchor="end">${Math.round(d)}</text><line x1="${L}" x2="${W - Rr}" y1="${y(d)}" y2="${y(d)}" class="grid"/>`).join('');
   const ticksC = [cmin, (cmin + cmax) / 2, cmax].map((c) => `<text x="${x(c)}" y="${H - B + 14}" text-anchor="middle">${Math.round(c)}</text>`).join('');
-  return `<svg width="${W}" height="${H}" class="prof">${ticksD}${ticksC}<path d="${line}"/>`
+  const th = thermocline(pts);
+  const thl = th ? `<rect x="${L}" y="${y(th.top).toFixed(1)}" width="${W - L - Rr}" height="${Math.max(1, y(th.bottom) - y(th.top)).toFixed(1)}" class="thermo-band"/>`
+    + `<line x1="${L}" x2="${W - Rr}" y1="${y(th.depth).toFixed(1)}" y2="${y(th.depth).toFixed(1)}" class="thermo"/>`
+    + `<text x="${W - Rr - 2}" y="${(y(th.depth) - 3).toFixed(1)}" text-anchor="end" class="thermo-t">${t('ocean.thermocline_short')}</text>` : '';
+  return `<svg width="${W}" height="${H}" class="prof">${ticksD}${ticksC}${thl}<path d="${line}"/>`
     + `<text x="${W - Rr}" y="${H - 2}" text-anchor="end">c (m/s)</text><text x="2" y="${T + 4}">m</text></svg>`;
 }
 
@@ -1399,10 +1419,160 @@ function terrainHtml(ti, ll) {
   return title + rows.join('<br>');
 }
 
+// ---- Orders menu, groups, similar units (lot P9.3) ----------------------------------------------
+
+/** Short message in the time bar for a few seconds. */
+function notice(text) {
+  const el = document.getElementById('alert');
+  if (!el) return;
+  el.textContent = text;
+  clearTimeout(notice.timer);
+  notice.timer = setTimeout(() => { el.textContent = ''; }, 4000);
+}
+
+/** Weapon domain index of a contact (air, surface, land, subsurface), from its domain bits. */
+const DOMAIN_INDEX = { 1: 0, 2: 1, 8: 2, 4: 3 };
+
+const CTX = { el: null };
+function closeContext() { if (CTX.el) { CTX.el.remove(); CTX.el = null; } }
+
+/** Right click on a contact (attack) or on one of the player's units (similar units, its
+ *  formation). Returns false when there is neither under the cursor. */
+function contextMenu(map, e) {
+  closeContext();
+  const layers = ['contacts', 'units'].filter((l) => map.getLayer(l));
+  const hits = map.queryRenderedFeatures(e.point, { layers });
+  const ch = hits.find((f) => f.layer.id === 'contacts');
+  const uh = hits.find((f) => f.layer.id === 'units' && SIM.meta.get(f.properties.id) && SIM.meta.get(f.properties.id).side === 0);
+  const items = [];
+  if (ch) {
+    const c = SIM.frame && SIM.frame.contacts.find((x) => x.contact === ch.properties.contact);
+    if (c) {
+      const ids = selectionIds().filter((id) => { const m = SIM.meta.get(id); return m && m.side === 0; });
+      items.push({ head: t('ctx.contact', c.contact) });
+      items.push({ label: ids.length ? t('ctx.attack_n', ids.length) : t('ctx.attack_none'), disabled: !ids.length, run: () => attack(c, ids) });
+      if (ids.length === 1) items.push({ label: t('ctx.attack_with'), more: true, run: () => attackWith(map, e, c, ids[0]) });
+      items.push({ label: t('ctx.center'), run: () => map.flyTo({ center: [c.lon, c.lat], duration: 500 }) });
+    }
+  } else if (uh) {
+    const id = uh.properties.id, m = SIM.meta.get(id);
+    items.push({ head: m.name });
+    items.push({ label: t('ctx.select'), run: () => select(map, id) });
+    items.push({ label: t('ctx.similar', m.platform), run: () => selectSimilar(map, id) });
+    if (SIM.memberOf.has(id)) items.push({ label: t('ctx.formation'), run: () => selectFormation(map, SIM.memberOf.get(id)) });
+  }
+  if (!items.length) return false;
+  showMenu(e.point, items);
+  return true;
+}
+
+function showMenu(point, items) {
+  closeContext();
+  const el = CTX.el = document.createElement('div');
+  el.className = 'ctxmenu';
+  for (const it of items) {
+    if (it.head) { const h = document.createElement('div'); h.className = 'ctx-head'; h.textContent = it.head; el.appendChild(h); continue; }
+    const b = document.createElement('button');
+    b.className = 'ctx-item';
+    b.disabled = !!it.disabled;
+    b.textContent = it.label + (it.more ? ' …' : '');
+    b.onclick = (ev) => { ev.stopPropagation(); closeContext(); it.run(); };
+    el.appendChild(b);
+  }
+  const box = document.getElementById('map').getBoundingClientRect();
+  el.style.left = `${box.left + point.x + 2}px`;
+  el.style.top = `${box.top + point.y + 2}px`;
+  document.body.appendChild(el);
+  // Kept inside the window.
+  const r = el.getBoundingClientRect();
+  if (r.right > window.innerWidth) el.style.left = `${Math.max(0, window.innerWidth - r.width - 4)}px`;
+  if (r.bottom > window.innerHeight) el.style.top = `${Math.max(0, window.innerHeight - r.height - 4)}px`;
+}
+window.addEventListener('pointerdown', (e) => { if (CTX.el && !CTX.el.contains(e.target)) closeContext(); }, true);
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeContext(); });
+
+/** Attack order: each unit engages with what reaches the contact (rounds shared, not doubled),
+ *  and closes in when nothing reaches it yet. A formation selected gets one order. */
+function attack(c, ids) {
+  const seq = ++SIM.seq;
+  SIM.sent.set(seq, performance.now());
+  if (SIM.selFormation != null && !SIM.group.length) {
+    tauri.core.invoke('sim_order', { seq, unit: SIM.selFormation, kind: 'formation_attack', contact: c.contact }).catch((err) => report('attack', err));
+  } else {
+    for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, kind: 'attack', contact: c.contact }).catch((err) => report('attack', err));
+  }
+  notice(t('ctx.attack_sent', ids.length, c.contact));
+}
+
+/** Attack with a chosen weapon and salvo (one unit): its weapons that reach the contact's domain. */
+async function attackWith(map, e, c, id) {
+  let u;
+  try { u = await tauri.core.invoke('sim_unit', { id }); } catch (err) { report('unit', err); return; }
+  const d = DOMAIN_INDEX[c.domain];
+  const ws = (u && u.weapons || []).filter((w) => !w.out && w.ready + w.reserve > 0 && (d == null || w.range_km[d] > 0));
+  const items = [{ head: t('ctx.attack_with_title', SIM.meta.get(id).name, c.contact) }];
+  if (!ws.length) items.push({ label: t('ctx.no_weapon'), disabled: true, run: () => {} });
+  for (const w of ws) {
+    const reach = d == null ? '' : ` · ${fmtNum(w.range_km[d], 0)} km`;
+    for (const n of [1, 2, 4].filter((k) => k <= Math.max(1, w.ready))) {
+      items.push({ label: `${w.name}${reach} · ${t('ctx.salvo', n)}`, run: () => {
+        tauri.core.invoke('sim_order', { seq: ++SIM.seq, unit: id, kind: 'fire', launcher: w.launcher, contact: c.contact, salvo: n })
+          .then(() => notice(t('ctx.fire_sent', n, w.name))).catch((err) => report('fire', err));
+      } });
+    }
+  }
+  showMenu(e.point, items);
+}
+
+/** Every living unit of the player of the same platform as `id`. */
+function selectSimilar(map, id) {
+  const p = SIM.meta.get(id).platform;
+  const alive = new Set((SIM.frame ? SIM.frame.units : []).filter((u) => u.alive).map((u) => u.id));
+  const ids = [...SIM.meta.values()].filter((m) => m.side === 0 && m.platform === p && (!SIM.frame || alive.has(m.id))).map((m) => m.id);
+  selectGroup(map, ids);
+}
+
+/** Groups: Ctrl + 1–9 keeps the selection, 1–9 takes it back, twice quickly centres on it. */
+const GROUPS = { saved: new Map(), last: { k: null, at: 0 } };
+function startGroups(map) {
+  window.addEventListener('keydown', (e) => {
+    if (['SELECT', 'INPUT', 'TEXTAREA'].includes(e.target.tagName) || e.altKey) return;
+    const k = /^Digit([1-9])$/.exec(e.code);
+    if (!k) return;
+    const n = Number(k[1]);
+    e.preventDefault();
+    if (e.ctrlKey || e.metaKey) {
+      const ids = selectionIds();
+      if (!ids.length) { GROUPS.saved.delete(n); notice(t('group.cleared', n)); return; }
+      GROUPS.saved.set(n, { ids: [...ids], formation: SIM.group.length ? null : SIM.selFormation });
+      notice(t('group.saved', n, ids.length));
+      return;
+    }
+    const g = GROUPS.saved.get(n);
+    if (!g) return;
+    if (g.formation != null) selectFormation(map, g.formation);
+    else if (g.ids.length > 1) selectGroup(map, g.ids);
+    else select(map, g.ids[0]);
+    const now = performance.now();
+    if (GROUPS.last.k === n && now - GROUPS.last.at < 450) centreOn(map, g.ids);
+    GROUPS.last = { k: n, at: now };
+  });
+}
+
+function centreOn(map, ids) {
+  const pos = (SIM.frame ? SIM.frame.units : []).filter((u) => u.alive && ids.includes(u.id));
+  if (!pos.length) return;
+  const lat = pos.reduce((a, u) => a + u.lat, 0) / pos.length, lon = pos.reduce((a, u) => a + u.lon, 0) / pos.length;
+  map.flyTo({ center: [lon, lat], duration: 500 });
+}
+
 function startOcean(map) {
   const pop = new maplibregl.Popup({ closeButton: true, closeOnClick: true, maxWidth: '280px', className: 'ocean' });
   map.on('contextmenu', async (e) => {
     e.preventDefault();
+    // Lot P9.3: on a contact or one of the player's units, the orders menu; elsewhere the water
+    // or ground under the cursor, as before.
+    if (contextMenu(map, e)) return;
     try {
       const p = await tauri.core.invoke('ocean_profile', { lat: e.lngLat.lat, lon: e.lngLat.lng });
       let html;
@@ -1413,7 +1583,9 @@ function startOcean(map) {
         const month = new Date(Date.UTC(2000, p.month - 1, 1)).toLocaleString(I18N.lang === 'fr' ? 'fr-FR' : 'en-GB', { month: 'long', timeZone: 'UTC' });
         html = `<b>${t('ocean.title', month)}</b><br>${profileSvg(p)}<br>`
           + t('ocean.surface', fmtNum(s[1], 1), fmtNum(s[2], 1), Math.round(deep[0])) + '<br>'
-          + t('ocean.minimum', fmtNum(min[1], 1), Math.round(min[0]));
+          + t('ocean.minimum', fmtNum(min[1], 1), Math.round(min[0])) + '<br>';
+        const th = thermocline(p.points);
+        html += th ? t('ocean.thermocline', Math.round(th.depth), fmtNum(th.g, 2)) : t('ocean.no_thermocline');
       }
       pop.setLngLat(e.lngLat).setHTML(html).addTo(map);
     } catch (err) { report('ocean', err); }
