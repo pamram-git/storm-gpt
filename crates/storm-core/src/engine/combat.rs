@@ -531,6 +531,9 @@ pub(crate) fn resolve_shots(mut q: Query<&mut Unit>, clock: Res<Clock>, land: Re
 
 // ---- Engagement (lot P6.9) ----
 
+/// Cell of the target buckets of the engagement (rad of latitude and longitude: 0.1°).
+const CELL: f64 = 0.1 * math::DEG;
+
 /// Lowest chance of hitting at which a crew opens fire on its own.
 pub const MIN_P: f64 = 0.15;
 
@@ -584,27 +587,49 @@ pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::Lan
     let t = clock.tick;
     let units: BTreeMap<UnitId, &Unit> = q.iter().map(|u| (u.id, u)).collect();
     let ids: Vec<UnitId> = vehicles.0.iter().filter(|(_, v)| !v.guns.is_empty() && !v.damage.weapons_out).map(|(id, _)| *id).collect();
+    // Possible targets of each side, once a second: its contacts that are living vehicles,
+    // bucketed in cells of 0.1° of latitude (11 km) so that a shooter looks only near itself.
+    let cell = |la: f64, lo: f64| ((la / CELL).floor() as i32, (lo / CELL).floor() as i32);
+    let mut targets: BTreeMap<u8, BTreeMap<(i32, i32), Vec<(UnitId, bool)>>> = BTreeMap::new();
+    for (side, pic) in &pics.0 {
+        let cells = targets.entry(*side).or_default();
+        for tr in pic.tracks.values() {
+            let Some(tg) = units.get(&tr.src) else { continue };
+            if !tg.alive || tg.side == *side || !vehicles.0.contains_key(&tg.id) { continue; }
+            cells.entry(cell(tg.lat, tg.lon)).or_default().push((tg.id, tr.class == super::sense::Class::Identified));
+        }
+    }
     for id in ids {
         let Some(&s) = units.get(&id) else { continue };
         if !s.alive { continue; }
         let level = roe.of(s);
         if level == RoeLevel::Hold { continue; }
-        let Some(pic) = pics.0.get(&s.side) else { continue };
+        let Some(cells) = targets.get(&s.side) else { continue };
         let sv = vehicles.0[&id].clone();
         let reach = sv.guns.iter().filter(|g| g.rounds() > 0).filter_map(|g| models.0.get(g.model as usize)).map(|m| m.range).fold(0.0, f64::max);
         if reach <= 0.0 { continue; }
-        let mut cands: Vec<(f64, UnitId, f64)> = pic.tracks.values()
-            .filter(|tr| level == RoeLevel::Free || tr.class == super::sense::Class::Identified)
-            .filter_map(|tr| {
-                let tg = units.get(&tr.src)?;
-                if !tg.alive || tg.side == s.side { return None; }
-                let tv = vehicles.0.get(&tg.id)?;
-                let r = range(s, tg);
-                if r > reach { return None; }
-                let w = match tv.class { VClass::Tank { .. } => 3.0, VClass::Carrier => 2.0, VClass::Light => 1.0 };
-                Some((w / r.max(100.0), tg.id, r))
-            }).collect();
+        // Cells within reach: latitude span, and longitude span widened by 1/cos(latitude).
+        let (cy, cx) = cell(s.lat, s.lon);
+        let ny = (reach / (math::R_EARTH * CELL)).ceil() as i32;
+        let nx = (reach / (math::R_EARTH * CELL * math::cos(s.lat).max(0.1))).ceil() as i32;
+        let mut cands: Vec<(f64, UnitId, f64)> = Vec::new();
+        for y in cy - ny..=cy + ny {
+            for x in cx - nx..=cx + nx {
+                let Some(list) = cells.get(&(y, x)) else { continue };
+                for &(tid, identified) in list {
+                    if level != RoeLevel::Free && !identified { continue; }
+                    let (Some(tg), Some(tv)) = (units.get(&tid), vehicles.0.get(&tid)) else { continue };
+                    let r = range(s, tg);
+                    if r > reach { continue; }
+                    let w = match tv.class { VClass::Tank { .. } => 3.0, VClass::Carrier => 2.0, VClass::Light => 1.0 };
+                    cands.push((w / r.max(100.0), tid, r));
+                }
+            }
+        }
         if cands.is_empty() { continue; }
+        // A vehicle seen as two contacts counts once.
+        cands.sort_by_key(|c| c.1);
+        cands.dedup_by_key(|c| c.1);
         cands.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
         if !sv.stabilised {
             bf.halts.insert(id, Tick(t.0 + (10.0 / crate::time::TICK_S) as u64));
