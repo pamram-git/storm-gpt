@@ -55,6 +55,25 @@ function fallbackStyle() {
       { id: 'coast', type: 'line', source: 'land', paint: { 'line-color': '#8fa3b5', 'line-width': 0.7 } } ] };
 }
 
+/**
+ * Town names that do not crowd the map: big towns are placed first and stay opaque, small
+ * ones get more room around them and fade in as one zooms in (Protomaps `population_rank`:
+ * the higher, the bigger the town).
+ */
+function declutter(layers) {
+  const rank = ['get', 'population_rank'];
+  const fade = (big, mid, small, bigRank, midRank) => ['case', ['>=', rank, bigRank], big, ['>=', rank, midRank], mid, small];
+  return layers.map((l) => {
+    if (l.id !== 'places_locality') return l;
+    return { ...l,
+      layout: { ...l.layout, 'symbol-sort-key': ['-', 20, rank], 'text-padding': 8 },
+      paint: { ...l.paint,
+        'text-opacity': ['interpolate', ['linear'], ['zoom'],
+          5, fade(1, 0.45, 0.2, 12, 10), 8, fade(1, 0.6, 0.35, 11, 9), 11, fade(1, 0.85, 0.6, 9, 7), 13, 1],
+        'icon-opacity': ['interpolate', ['linear'], ['zoom'], 5, fade(1, 0.45, 0.2, 12, 10), 11, 1] } };
+  });
+}
+
 /** A layer filter in the expression syntax (old-style filters cannot be combined with `within`). */
 function toExpression(f) {
   if (!Array.isArray(f)) return f;
@@ -82,7 +101,7 @@ function theatreStyle(geo, theme) {
   if (geo.vector) {
     style.sources.protomaps = { type: 'vector', url: local(geo.vector),
       attribution: '© OpenStreetMap contributors · Protomaps' };
-    layers = theme.post(basemaps.layers('protomaps', theme.flavor(basemaps.namedFlavor(theme.base || 'dark')), { lang: 'en' }));
+    layers = declutter(theme.post(basemaps.layers('protomaps', theme.flavor(basemaps.namedFlavor(theme.base || 'dark')), { lang: 'en' })));
   } else {
     style.sources.land = { type: 'geojson', data: 'land.json' };
     layers = fallbackStyle().layers;
@@ -118,7 +137,7 @@ function theatreStyle(geo, theme) {
         style.sources.overview = { type: 'vector', url: local(geo.overview), attribution: '© OpenStreetMap contributors · Protomaps' };
         const [w, s, e, n] = geo.vector_bounds || [9, 53, 31, 66];
         const inside = { type: 'Polygon', coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] };
-        const ov = theme.post(basemaps.layers('overview', theme.flavor(basemaps.namedFlavor(theme.base || 'dark')), { lang: 'en' }))
+        const ov = declutter(theme.post(basemaps.layers('overview', theme.flavor(basemaps.namedFlavor(theme.base || 'dark')), { lang: 'en' })))
           .filter((l) => l.type !== 'background').map((l) => ({ ...l, id: 'ov_' + l.id }));
         const under = ov.filter((l) => l.type !== 'symbol');
         const labels = ov.filter((l) => l.type === 'symbol').map((l) => ({ ...l,
