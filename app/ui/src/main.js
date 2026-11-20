@@ -88,7 +88,7 @@ function theatreStyle(geo, theme) {
     const at = layers.findIndex((l) => l.id === 'hillshade');
     layers.splice(at < 0 ? layers.findIndex((l) => l.id === 'water') + 1 : at, 0,
       { id: 'storm_landcover', type: 'raster', source: 'storm_landcover', layout: { visibility: LANDCOVER.on ? 'visible' : 'none' },
-        paint: { 'raster-opacity': theme.landcoverOpacity ?? 0.45, 'raster-resampling': 'nearest' } });
+        paint: { 'raster-opacity': theme.landcoverOpacity ?? 0.3, 'raster-resampling': 'nearest' } });
   }
   if (geo.vector) {
     // Military areas (bases, ranges and their danger areas at sea): taken out of the grey "park"
@@ -119,9 +119,13 @@ function theatreStyle(geo, theme) {
           'text-size': 10, 'text-letter-spacing': 0.1 },
         paint: { 'text-color': g.text, 'text-halo-color': theme.unitHalo, 'text-halo-width': 1.2 } });
   }
-  // Place names more discreet whatever the theme (P's review, 18/11/2026): partly transparent.
+  // Place names more discreet whatever the theme (P's review, 18/11/2026): partly transparent;
+  // towns and villages 20 % more so on the dark themes (P's review, 20/11/2026).
+  const dark = (theme.base || 'dark') === 'dark';
   for (const l of layers) {
-    if (l.type === 'symbol' && /^(places_|water_label|earth_label|roads_label)/.test(l.id)) l.paint = { ...l.paint, 'text-opacity': 0.55 };
+    if (l.type !== 'symbol' || !/^(places_|water_label|earth_label|roads_label)/.test(l.id)) continue;
+    const town = /^places_(locality|subplace)/.test(l.id);
+    l.paint = { ...l.paint, 'text-opacity': dark && town ? 0.44 : 0.55 };
   }
   style.layers = layers;
   return style;
@@ -795,7 +799,7 @@ function drawNight(env) {
       const alt = Math.asin(sl * ss + cl * cs * Math.cos(lon - env.sun_lon * R)) / R;
       const a = alt >= 0 ? 0 : Math.min(1, -alt / 18);
       const k = 4 * (j * NIGHT_W + i);
-      img.data[k] = 2; img.data[k + 1] = 6; img.data[k + 2] = 22; img.data[k + 3] = Math.round(255 * 0.62 * Math.sqrt(a));
+      img.data[k] = 2; img.data[k + 1] = 6; img.data[k + 2] = 22; img.data[k + 3] = Math.round(255 * 0.8 * Math.sqrt(a));
     }
   }
   g.putImageData(img, 0, 0);
@@ -988,6 +992,9 @@ function drawRangeLegend(legend) {
   const dash = { s: '4 3', w: '', p: '1 2' };
   el.innerHTML = legend.slice().reverse().map((g) => `<div><svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="${g.c}" stroke-width="1.2" stroke-dasharray="${dash[g.k]}"/></svg> <span style="color:${g.c}">${escHtml(g.t)}</span></div>`).join('');
   el.style.display = 'block';
+  // Always just above the distance scale, whatever the height of the controls below it.
+  const sc = document.querySelector('.maplibregl-ctrl-bottom-right');
+  if (sc) el.style.bottom = `${Math.max(62, window.innerHeight - sc.getBoundingClientRect().top + 6)}px`;
 }
 
 function drawRanges(u) {

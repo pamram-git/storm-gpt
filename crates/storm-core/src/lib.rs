@@ -17,7 +17,8 @@ pub mod roads;
 pub mod time;
 pub mod weather;
 
-/// Engine version string shown by the UI and the CLI.
+/// Version string shown by the UI and the CLI: release number, then the Git commit it was built
+/// from ("+modif" when the checkout had uncommitted changes) and that commit's date.
 pub fn version_string() -> String {
-    format!("storm-core {}", env!("CARGO_PKG_VERSION"))
+    format!("STORM v{} ({} du {})", env!("CARGO_PKG_VERSION"), env!("STORM_COMMIT"), env!("STORM_COMMIT_DATE"))
 }
