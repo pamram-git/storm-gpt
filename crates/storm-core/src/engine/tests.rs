@@ -1426,6 +1426,27 @@ fn ground_vehicle_takes_the_road_through_the_forest() {
 }
 
 #[test]
+fn a_vehicle_told_to_keep_off_the_roads_drives_across_country() {
+    let mut e = road_world();
+    e.submit(Command::SetRoads { unit: UnitId(1), roads: false });
+    e.submit(Command::Goto { unit: UnitId(1), lat: 54.401 * DEG, lon: 14.001 * DEG, speed: 60.0 / 3.6 });
+    e.run_until(Tick(100));
+    assert!(e.off_road(UnitId(1)));
+    assert!(matches!(e.unit(UnitId(1)).unwrap().task, Task::Goto { .. }), "{:?}", e.unit(UnitId(1)).unwrap().task);
+    assert!(e.drive(UnitId(1)).is_none());
+    // Back to the roads on the way: the route is planned again at once.
+    e.submit(Command::SetRoads { unit: UnitId(1), roads: true });
+    e.run_until(Tick(200));
+    assert!(!e.off_road(UnitId(1)));
+    assert!(matches!(e.unit(UnitId(1)).unwrap().task, Task::Drive { .. }));
+    // Kept in a save.
+    e.submit(Command::SetRoads { unit: UnitId(1), roads: false });
+    e.run_until(Tick(300));
+    let back = Engine::from_snapshot(&crate::engine::save::Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap()).unwrap();
+    assert!(back.off_road(UnitId(1)));
+}
+
+#[test]
 fn broken_bridge_reroutes_and_save_resume_is_exact() {
     let mut e = road_world();
     e.submit(Command::Goto { unit: UnitId(1), lat: 54.401 * DEG, lon: 14.001 * DEG, speed: 60.0 / 3.6 });

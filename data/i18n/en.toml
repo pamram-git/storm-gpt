@@ -670,3 +670,6 @@
 "btn.deepest" = "max"
 "table.air_alt" = "Altitude (aircraft)"
 "table.sub_depth" = "Depth (submarines)"
+"card.route" = "Route"
+"btn.roads" = "roads"
+"btn.off_road" = "across country"

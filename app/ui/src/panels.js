@@ -244,7 +244,8 @@ async function formationCard(el) {
   const own = fm.side === 0;
   const list = [...by].map(([k, r]) => `<li class="${r.alive ? 'on' : 'off'}">${esc(k)} <i>${r.alive}/${r.n}</i></li>`).join('');
   const orders = own ? `<div class="ctl"><div class="lab">${t('card.roe')}</div><div class="seg">${ROE_BUTTONS.map(([k, , b]) => `<button data-froe="${k}">${t(b)}</button>`).join('')}</div>`
-    + `<div class="seg"><button data-fstop="1">${t('btn.stop')}</button><button data-fsmoke="1">${t('btn.smoke')}</button></div></div>`
+    + `<div class="seg"><button data-fstop="1">${t('btn.stop')}</button><button data-fsmoke="1">${t('btn.smoke')}</button></div>`
+    + `<div class="lab">${t('card.route')}</div><div class="seg"><button data-froads="on">${t('btn.roads')}</button><button data-froads="off">${t('btn.off_road')}</button></div></div>`
     + `<div class="hint">${t('card.hint_send')}</div>` : '';
   el.innerHTML = ident(fm.name, t(fm.echelon), fm.side) + orders
     + `<table><tr><th>${t('card.vehicles')}</th><td>${alive} / ${fm.units.length}${moving ? ` · ${t('card.moving', moving)}` : ''}</td></tr>`
@@ -386,6 +387,10 @@ function conductBlock(u) {
       + `<button data-altd="10">−10</button><button data-altd="-10">+10</button></span></div>`
       + `<div class="crow more"><span class="seg">${presets.map(([d, l]) => `<button data-alt="${-d}" class="${Math.abs(-u.cmd_alt - d) < 3 ? 'on' : ''}">${l}</button>`).join('')}</span></div>`;
   }
+  if (ground) {
+    h += `<div class="crow"><span class="k">${t('card.route')}</span><span class="seg">`
+      + `<button data-roads="on" class="${u.off_road ? '' : 'on'}">${t('btn.roads')}</button><button data-roads="off" class="${u.off_road ? 'on' : ''}">${t('btn.off_road')}</button></span></div>`;
+  }
   if (!ground) {
     h += `<div class="crow"><span class="k">${t('card.turn')}</span><b>${String(Math.round(u.hdg) % 360).padStart(3, '0')}°</b><span class="seg">`
       + [-90, -30, -10, 10, 30, 90].map((d) => `<button data-hdg="${d}">${d > 0 ? '+' : '−'}${Math.abs(d)}°</button>`).join('') + '</span></div>';
@@ -404,6 +409,7 @@ function destination(lat, lon, deg, km) {
 /** A conduct button of the card: speed, altitude or depth, heading, cancel the attack. */
 function conductOrder(b, u) {
   if (b.dataset.cancelatk) return { kind: 'cancel_attack' };
+  if (b.dataset.roads) return { kind: 'roads', level: b.dataset.roads };
   if (b.dataset.spd) return { kind: 'speed', speed: Math.min(u.max_spd, Math.max(0, u.cmd_spd + Number(b.dataset.spd))) };
   if (b.dataset.spdmax) return { kind: 'speed', speed: u.max_spd };
   if (b.dataset.alt) return { kind: 'altitude', alt: Number(b.dataset.alt) };
@@ -457,15 +463,15 @@ function startCard() {
   // pointerdown, not click: the card is redrawn twice a second.
   document.getElementById('card').addEventListener('pointerdown', (ev) => {
     const s = ST.ui, b = (sel) => ev.target.closest(sel);
-    const fr = b('button[data-froe]'), fs = b('button[data-fstop]'), fk = b('button[data-fsmoke]');
-    if (fr || fs || fk) {
+    const fr = b('button[data-froe]'), fs = b('button[data-fstop]'), fk = b('button[data-fsmoke]'), fd = b('button[data-froads]');
+    if (fr || fs || fk || fd) {
       ev.preventDefault();
       if (s.formation != null) {
-        const args = fr ? { kind: 'formation_roe', level: fr.dataset.froe } : fs ? { kind: 'formation_stop' } : { kind: 'formation_smoke' };
+        const args = fr ? { kind: 'formation_roe', level: fr.dataset.froe } : fs ? { kind: 'formation_stop' } : fd ? { kind: 'formation_roads', level: fd.dataset.froads } : { kind: 'formation_smoke' };
         invoke('sim_order', { seq: 0, unit: s.formation, ...args }).catch((err) => report('formation', err));
       } else {
         for (const unit of s.selected) {
-          const args = fr ? { kind: 'roe', level: fr.dataset.froe } : fs ? { kind: 'stop' } : { kind: 'smoke' };
+          const args = fr ? { kind: 'roe', level: fr.dataset.froe } : fs ? { kind: 'stop' } : fd ? { kind: 'roads', level: fd.dataset.froads } : { kind: 'smoke' };
           invoke('sim_order', { seq: 0, unit, ...args }).catch(() => { /* units without smoke refuse it */ });
         }
       }
@@ -480,7 +486,7 @@ function startCard() {
     const id = s.selected.length ? s.selected[0] : null;
     if (id == null) return;
     if (b('button[data-smoke]')) { order(id, { kind: 'smoke' }, 'smoke'); return; }
-    const cb = b('button[data-spd],button[data-spdmax],button[data-alt],button[data-altd],button[data-hdg],button[data-cancelatk]');
+    const cb = b('button[data-spd],button[data-spdmax],button[data-alt],button[data-altd],button[data-hdg],button[data-cancelatk],button[data-roads]');
     if (cb && CARD.last) { const args = conductOrder(cb, CARD.last); if (args) order(id, args, 'conduct'); return; }
     const rd = b('button[data-radio]'), r = b('button[data-roe]'), j = b('button[data-jam]'), fb = b('button[data-fire]'), em = b('button[data-emcon]');
     if (rd) order(id, { kind: 'radio', level: rd.dataset.radio }, 'radio');

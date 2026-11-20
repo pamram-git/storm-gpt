@@ -30,7 +30,7 @@ use crate::time::Tick;
 use bevy_ecs::prelude::*;
 use bevy_ecs::schedule::SingleThreadedExecutor;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Stable unit identifier, assigned by the scenario; the sort key of every system.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -178,6 +178,8 @@ pub enum Command {
     Attack { unit: UnitId, contact: u32 },
     /// End the unit's attack order, without changing its route (lot P9.3).
     CancelAttack { unit: UnitId },
+    /// Ground vehicle: take the roads when faster (default), or keep across country (lot P9.3 bis).
+    SetRoads { unit: UnitId, roads: bool },
 }
 
 impl Command {
@@ -187,7 +189,7 @@ impl Command {
             | Command::SetAltitude { unit, .. } | Command::Stop { unit } | Command::Patrol { unit, .. }
             | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. }
             | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } | Command::FireAt { unit, .. }
-            | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } | Command::Attack { unit, .. } | Command::CancelAttack { unit } => unit,
+            | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } | Command::Attack { unit, .. } | Command::CancelAttack { unit } | Command::SetRoads { unit, .. } => unit,
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } => UnitId(u32::MAX),
         }
     }
@@ -253,6 +255,10 @@ pub struct LandData(pub std::sync::Arc<dyn crate::ground::Land>);
 /// Road network of the theatre (lot P6.2): an input like the land data, not saved.
 #[derive(Resource, Clone, Default)]
 pub struct RoadsData(pub Option<std::sync::Arc<crate::roads::RoadNet>>);
+
+/// Ground vehicles told to keep off the roads (lot P9.3 bis).
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct OffRoad(pub BTreeSet<UnitId>);
 
 /// Road routes being driven, by unit (lot P6.2).
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -329,6 +335,7 @@ impl Engine {
         world.insert_resource(Routes::default());
         world.insert_resource(RoadsData::default());
         world.insert_resource(Drives::default());
+        world.insert_resource(OffRoad::default());
         world.insert_resource(BrokenBridges::default());
         world.insert_resource(GroundMasses::default());
         world.insert_resource(Formations::default());
@@ -746,6 +753,9 @@ impl Engine {
     /// (an attack order would be accepted, lot P9.3).
     pub fn can_attack(&self, unit: UnitId, contact: u32) -> bool { self.attack_target(unit, contact).is_some() }
 
+    /// Whether a ground vehicle is told to keep off the roads (lot P9.3 bis).
+    pub fn off_road(&self, unit: UnitId) -> bool { self.world.resource::<OffRoad>().0.contains(&unit) }
+
     /// Contact a unit is ordered to attack (lot P9.3).
     pub fn attack_of(&self, unit: UnitId) -> Option<u32> { self.world.resource::<weapons::Attacks>().0.get(&unit).copied() }
 
@@ -826,8 +836,9 @@ impl Engine {
             if la != lat || lo != lon { self.world.get_mut::<Unit>(e).expect("indexed").task = Task::Goto { lat: la, lon: lo, speed }; }
         }
         let u = *self.world.get::<Unit>(e).expect("indexed entity has a Unit");
+        let off_road = self.world.resource::<OffRoad>().0.contains(&unit);
         let route = match (u.task, u.motion, &self.world.resource::<RoadsData>().0) {
-            (Task::Goto { lat, lon, speed }, Motion::Ground(i), Some(net)) => {
+            (Task::Goto { lat, lon, speed }, Motion::Ground(i), Some(net)) if !off_road => {
                 let m = self.world.resource::<GroundModels>().0.get(i as usize).cloned();
                 let mass = self.ground_mass(i);
                 m.and_then(|m| net.route((u.lat, u.lon), (lat, lon), m.road_speed, m.tracked, mass, &self.world.resource::<BrokenBridges>().0))
@@ -863,7 +874,9 @@ impl Engine {
             } else { v = v.min(u.max_speed.max(0.1)); }
         }
         let leader = members[0];
-        let route = self.world.resource::<RoadsData>().0.clone()
+        // Across country when one of its vehicles is told to keep off the roads (lot P9.3 bis).
+        let off_road = members.iter().any(|u| self.world.resource::<OffRoad>().0.contains(&u.id));
+        let route = (if off_road { None } else { self.world.resource::<RoadsData>().0.clone() })
             .and_then(|net| net.route((leader.lat, leader.lon), (lat, lon), v, tracked, mass, &self.world.resource::<BrokenBridges>().0));
         match route {
             Some(w) => {
@@ -943,6 +956,22 @@ impl Engine {
             Command::AssignMission { unit, mission } => return self.assign(unit, Some(mission)),
             Command::LeaveMission { unit } => { let had = self.mission_of(unit).is_some(); return self.assign(unit, None) && had && { self.release_unit(unit); true }; }
             _ => {}
+        }
+        if let Command::SetRoads { unit, roads } = c {
+            let ok = self.unit(unit).is_some_and(|u| u.alive && matches!(u.motion, Motion::Ground(_)));
+            if ok {
+                let changed = { let mut o = self.world.resource_mut::<OffRoad>(); if roads { o.0.remove(&unit) } else { o.0.insert(unit) } };
+                // A vehicle on its way takes the new choice at once.
+                if changed && let Some(&e) = self.index.get(&unit) {
+                    let task = self.world.get::<Unit>(e).expect("indexed").task;
+                    if let Task::Drive { lat, lon, speed, .. } | Task::Goto { lat, lon, speed } = task {
+                        self.world.get_mut::<Unit>(e).expect("indexed").task = Task::Goto { lat, lon, speed };
+                        self.world.resource_mut::<Drives>().0.remove(&unit);
+                        self.plan_drive(unit);
+                    }
+                }
+            }
+            return ok;
         }
         if let Command::CancelAttack { unit } = c {
             return self.world.resource_mut::<weapons::Attacks>().0.remove(&unit).is_some();
@@ -1135,6 +1164,7 @@ impl Engine {
                 f.add(u64::from_le_bytes(w));
             }
         }
+        for u in &self.world.resource::<OffRoad>().0 { f.add(u64::from(u.0) | 1 << 40); }
         // Attack orders (lot P9.3), only when there are some.
         for (u, c) in &self.world.resource::<weapons::Attacks>().0 { f.add(u64::from(u.0)); f.add(u64::from(*c)); }
         // The weather is a fixed input of the run (scenario): its serialised form enters the fingerprint.
@@ -1167,7 +1197,7 @@ fn apply(u: &mut Unit, c: Command) {
         Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
         Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } | Command::SetRoe { .. } | Command::SetSideRoe { .. }
         | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } | Command::PopSmoke { .. } | Command::FireAt { .. }
-        | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::Attack { .. } | Command::CancelAttack { .. } => {} // applied by `exec`
+        | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::Attack { .. } | Command::CancelAttack { .. } | Command::SetRoads { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);
