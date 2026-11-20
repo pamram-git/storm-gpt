@@ -85,9 +85,10 @@ try {
 
   if ($Archive) {
     if (-not $ok) { throw 'Archivage refusé : un contrôle a échoué.' }
-    if ($version -notmatch 'v(\d+\.\d+\.\d+)') { throw "Version illisible : $version" }
     if ($version -match '\+modif') { throw 'Archivage refusé : la copie locale contient des modifications non validées.' }
-    $dest = Join-Path $Versions "v$($Matches[1])"
+    if ($version -notmatch 'v(\d+\.\d+\.\d+)') { throw "Version illisible : $version" }
+    $number = $Matches[1]
+    $dest = Join-Path $Versions "v$number"
     Step "Archivage des exécutables dans $dest"
     New-Item -ItemType Directory -Force -Path $dest | Out-Null
     foreach ($exe in 'storm-app.exe', 'storm.exe', 'storm-tools.exe') {
