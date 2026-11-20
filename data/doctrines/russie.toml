@@ -1,0 +1,22 @@
+# STORM — doctrine russe contemporaine (lot P8.7, E10 §5.1). Parameters of the AI's methods, not
+# measurements; reasoning from open sources (echelonment and strong reserves, massed fires,
+# integrated air defence and defence of bastions; summaries in E3 and E10).
+
+name = "Russie"
+# Strong reserves and second echelon.
+reserve = 0.3
+# Attack only with a clear superiority (classic 3:1 at the point of attack).
+attack_ratio = 3.0
+# Strikes rely on mass and stand-off weapons more than on dedicated suppression.
+sead_first = false
+escort_strikes = true
+# Forward security zone: a delaying action some 10 km ahead of the main defence.
+delay_ahead_km = 10.0
+# Air defence of the zones held rests first on ground-based systems, aircraft cover the main effort.
+cap_defended = false
+cap_size = 2
+strike_size = 4
+escort_size = 2
+sead_size = 2
+cap_alt = 8000.0
+strike_alt = 5000.0

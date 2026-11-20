@@ -932,6 +932,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             },
             Task::Patrol { route, leg, .. } => format!("patrouille {} · point {}", route + 1, leg + 1),
             Task::ReturnToBase => "retour à la base".into(),
+            Task::Evade { .. } => "esquive un missile".into(),
             Task::Grounded { until } => format!("au sol · départ dans {} min", (until.0.saturating_sub(e.tick().0) as f64 * TICK_S / 60.0).ceil()),
         };
         let sensors = e.fits(u.id).iter().filter_map(|f| {

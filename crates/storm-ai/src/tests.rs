@@ -112,3 +112,112 @@ fn intelligence_is_remembered_until_a_contact_replaces_it() {
     let z = storm_core::engine::missions::Zone { lat: 56.0 * DEG, lon: 19.0 * DEG, radius: 10_000.0 };
     assert_eq!(s.forces(&z).1, 7.0);
 }
+
+// ---- Adaptation (critère R4, lots P8.5 et P8.6) ----
+
+use storm_core::engine::missions::{Objective, ObjectiveKind, Zone};
+
+fn tank_model() -> storm_core::ground::GroundModel {
+    storm_core::ground::GroundModel { tracked: true, road_speed: 60.0 / 3.6, fuel_max: 1100.0, rows: vec![(2.6, 0.012), (12.3, 0.058)] }
+}
+
+fn tank(e: &mut Engine, id: u32, side: u8, lat: f64, lon: f64, m: u32) -> UnitId {
+    e.spawn(UnitSpec { id: UnitId(id), side, platform: 50, lat: lat * DEG, lon: lon * DEG, alt: 0.0, hdg: 0.0, max_speed: 60.0 / 3.6,
+                       motion: Motion::Ground(m), spd: 0.0, fuel: 1100.0, home: None }).unwrap();
+    UnitId(id)
+}
+
+/// Red (AI) holds a northern and a southern zone 44 km apart, a garrison in each and two
+/// formations in reserve between them, an A-50-like radar aircraft overhead. Blue (scripted)
+/// drives at the north, then at `switch_min` turns to the south.
+fn axis_world(profile: &str, switch_min: u64) -> Engine {
+    let mut e = Engine::new(21);
+    let m = e.add_ground_model(tank_model());
+    let sig = e.add_signature(storm_core::engine::sense::Signature { rcs: [10.0; 4], ..Default::default() });
+    let f = |e: &mut Engine, name: &str, first: u32, side: u8, lat: f64, lon: f64| {
+        let ids: Vec<UnitId> = (0..3).map(|k| tank(e, first + k, side, lat + 0.002 * f64::from(k), lon, m)).collect();
+        for id in &ids { e.set_signature(*id, sig).unwrap(); }
+        e.add_formation(name, ids)
+    };
+    f(&mut e, "Garnison nord", 10, 1, 54.6, 20.0);
+    f(&mut e, "Garnison sud", 20, 1, 54.2, 20.0);
+    f(&mut e, "Réserve 1", 30, 1, 54.4, 20.05);
+    f(&mut e, "Réserve 2", 40, 1, 54.4, 20.1);
+    let blue = f(&mut e, "Groupement bleu", 100, 0, 54.6, 19.45);
+    let r = e.add_sensor_model(SensorModel { domains: storm_core::engine::sense::LAND | SURFACE, range_max: 150_000.0, ..radar() });
+    e.spawn(UnitSpec { id: UnitId(1), side: 1, platform: 60, lat: 54.4 * DEG, lon: 20.4 * DEG, alt: 8000.0, hdg: 0.0, max_speed: 1.0, motion: Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).unwrap();
+    e.fit_sensors(UnitId(1), vec![Fit { model: r, on: true }]).unwrap();
+    let z = |lat: f64| Zone { lat: lat * DEG, lon: 20.0 * DEG, radius: 5_000.0 };
+    e.add_objective(Objective { id: 1, side: 1, name: "Tenir le nord".into(), kind: ObjectiveKind::Hold { zone: z(54.6) }, value: 10.0, phase: 1 }).unwrap();
+    e.add_objective(Objective { id: 2, side: 1, name: "Tenir le sud".into(), kind: ObjectiveKind::Hold { zone: z(54.2) }, value: 10.0, phase: 1 }).unwrap();
+    attach(&mut e, 1, Config::parse("russie", profile, "veteran").unwrap());
+    e.submit(storm_core::engine::Command::FormationGoto { formation: blue, lat: 54.6 * DEG, lon: 19.95 * DEG, speed: 60.0 / 3.6 });
+    e.schedule(Tick(100 * 60 * switch_min), storm_core::engine::Command::FormationGoto { formation: blue, lat: 54.2 * DEG, lon: 19.93 * DEG, speed: 60.0 / 3.6 });
+    e
+}
+
+fn centre(e: &Engine, first: u32) -> (f64, f64) {
+    let us: Vec<_> = (0..3).filter_map(|k| e.unit(UnitId(first + k))).collect();
+    (us.iter().map(|u| u.lat).sum::<f64>() / 3.0 / DEG, us.iter().map(|u| u.lon).sum::<f64>() / 3.0 / DEG)
+}
+
+#[test]
+fn the_reserve_follows_the_enemy_effort_without_a_script() {
+    let mut e = axis_world("prudent", 25);
+    e.run_until(Tick(100 * 60 * 25));
+    let log = |e: &Engine| e.decisions().iter().map(|d| format!("{:>6} {}", d.tick.0 / 6000, d.text)).collect::<Vec<_>>().join("\n");
+    assert!(e.decisions().iter().any(|d| d.text.starts_with("Effort principal : Tenir le nord")), "{}", log(&e));
+    // A reserve formation goes north while the blue group comes on there.
+    let north = |e: &Engine| [30u32, 40].iter().filter(|f| { let (la, _) = centre(e, **f); la > 54.5 }).count();
+    e.run_until(Tick(100 * 60 * 60));
+    assert!(north(&e) >= 1, "{}\n{:?} {:?}", log(&e), centre(&e, 30), centre(&e, 40));
+    // Blue turns south at 25 min: within 2 h the effort moves and the reserve with it.
+    e.run_until(Tick(100 * 60 * (25 + 120)));
+    assert!(e.decisions().iter().any(|d| d.text.starts_with("Changement d'effort : Tenir le nord → Tenir le sud")), "{}", log(&e));
+    let t_change = e.decisions().iter().find(|d| d.text.starts_with("Changement d'effort")).unwrap().tick;
+    assert!(t_change.0 <= 100 * 60 * (25 + 120));
+    e.run_until(Tick(100 * 60 * (25 + 180)));
+    let south = [30u32, 40].iter().filter(|f| { let (la, _) = centre(&e, **f); la < 54.3 }).count();
+    assert!(south >= 1, "{}\n{:?} {:?}", log(&e), centre(&e, 30), centre(&e, 40));
+    eprintln!("{}", log(&e));
+}
+
+#[test]
+fn profiles_differ_and_the_same_seed_gives_the_same_decisions() {
+    let run = |p: &str| { let mut e = axis_world(p, 25); e.run_until(Tick(100 * 60 * 50)); e };
+    let (a, b) = (run("prudent"), run("prudent"));
+    assert_eq!(a.decisions(), b.decisions());
+    assert_eq!(a.fingerprint(), b.fingerprint());
+    // A cautious commander keeps a formation in reserve, an aggressive one sends both north.
+    let north = |e: &Engine| [30u32, 40].iter().filter(|f| centre(e, **f).0 > 54.5).count();
+    let bold = run("agressif");
+    assert_eq!((north(&a), north(&bold)), (1, 2));
+    assert_ne!(a.decisions(), bold.decisions());
+}
+
+#[test]
+fn doctrine_files_parse_and_differ() {
+    let (n, r) = (doctrine::params(Doctrine::Nato), doctrine::params(Doctrine::Russia));
+    assert_eq!((n.name.as_str(), r.name.as_str()), ("OTAN", "Russie"));
+    assert!(r.reserve > n.reserve && r.attack_ratio > n.attack_ratio && r.delay_ahead_km > n.delay_ahead_km);
+    let t = |p: &str, d: &str| doctrine::tuning(&Config::parse("otan", p, d).unwrap());
+    assert!(t("agressif", "veteran").reserve < t("prudent", "veteran").reserve);
+    assert!(t("prudent", "expert").theatre_s < t("prudent", "recrue").theatre_s);
+}
+
+#[test]
+fn a_planning_commander_resumes_and_replays_bit_for_bit() {
+    let end = Tick(100 * 60 * 90);
+    let initial = axis_world("prudent", 25).snapshot();
+    let mut a = axis_world("prudent", 25);
+    a.run_until(end);
+    let mut b = axis_world("prudent", 25);
+    b.run_until(Tick(100 * 60 * 40 + 17));
+    let snap = storm_core::engine::save::Snapshot::from_bytes(&b.snapshot().to_bytes()).unwrap();
+    let mut b = Engine::from_snapshot(&snap).unwrap();
+    b.run_until(end);
+    let c = Engine::replay(&initial, a.journal(), end, &a.land(), None).unwrap();
+    assert_eq!(a.fingerprint(), b.fingerprint());
+    assert_eq!(a.fingerprint(), c.fingerprint());
+    assert_eq!(a.decisions(), c.decisions());
+}

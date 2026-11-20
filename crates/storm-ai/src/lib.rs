@@ -7,6 +7,8 @@
 
 use serde::{Deserialize, Serialize};
 
+pub mod doctrine;
+pub mod plan;
 pub mod situation;
 use storm_core::engine::ai::{Commander, Level, SideView, Thought};
 
@@ -57,10 +59,12 @@ pub struct Brain {
     pub calls: u64,
     /// Enemies seen and remembered (situation map, P8.3).
     pub memory: situation::Memory,
+    /// Theatre plan and missions (P8.5, P8.6).
+    pub staff: plan::Staff,
 }
 
 impl Brain {
-    pub fn new(side: u8, cfg: Config) -> Brain { Brain { side, cfg, calls: 0, memory: situation::Memory::default() } }
+    pub fn new(side: u8, cfg: Config) -> Brain { Brain { side, cfg, calls: 0, memory: situation::Memory::default(), staff: plan::Staff::default() } }
 
     /// Initial intelligence of the scenario: estimated enemy groups, remembered as if seen at
     /// the start, `count` units each at the centre, with `error` (m) of uncertainty.
@@ -88,12 +92,23 @@ impl Commander for Brain {
 
     fn think(&mut self, view: &SideView) -> Thought {
         let mut th = Thought::default();
+        let tu = doctrine::tuning(&self.cfg);
         if self.calls == 0 {
             let own = view.own();
             th.decisions.push((Level::Theatre, format!("Prise de commandement : {} unités ; {}.", own.len(), self.cfg.describe())));
+            // Weapons free for the side, except for a cautious commander.
+            if self.cfg.profile != Profile::Cautious {
+                th.orders.push(storm_core::engine::Command::SetSideRoe { side: self.side, level: storm_core::engine::weapons::RoeLevel::Free });
+            }
         }
         self.calls += 1;
         self.memory.update(view);
+        // Estimate quality of the difficulty: older memories are ignored.
+        let mut mem = self.memory.clone();
+        let t = view.tick();
+        mem.enemies.retain(|_, e| e.live || (t.0.saturating_sub(e.seen.0)) as f64 * storm_core::time::TICK_S <= tu.memory_s);
+        let sit = situation::Situation::build(view, &mem);
+        self.staff.think(view, &sit, &tu, &mut th);
         th
     }
 

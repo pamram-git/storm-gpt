@@ -1,0 +1,25 @@
+# STORM — doctrine OTAN (lot P8.7, E10 §5.1). Each value is a parameter of the AI's methods,
+# not a measurement; the comments give the reasoning (open sources on NATO doctrine: AJP-3.3
+# air operations, AJP-3.2 land operations; summaries in E3 and E10).
+
+name = "OTAN"
+# Share of the free ground formations held in reserve (AJP-3.2: a reserve at every level).
+reserve = 0.2
+# Smallest estimated force ratio (ours / theirs) for a ground attack.
+attack_ratio = 2.0
+# Suppress the air defences of a target zone before striking it (SEAD before the strike package).
+sead_first = true
+# Escort strikes with fighters when the enemy has aircraft.
+escort_strikes = true
+# Forward delaying action ahead of a defended zone (km); 0: the defence holds the zone itself.
+delay_ahead_km = 0.0
+# Combat air patrol over each defended zone threatened from the air.
+cap_defended = true
+# Aircraft per mission.
+cap_size = 2
+strike_size = 4
+escort_size = 2
+sead_size = 2
+# Altitudes (m): patrols high, strikes medium.
+cap_alt = 9000.0
+strike_alt = 6000.0

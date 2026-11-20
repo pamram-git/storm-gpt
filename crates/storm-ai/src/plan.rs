@@ -1,0 +1,330 @@
+//! Theatre and operational levels (lots P8.5 and P8.6, E10 §2.1–2.2).
+//!
+//! **Theatre**: the objectives of the present phase become sectors; each is scored from the
+//! situation map (value, estimated forces, threat) and the doctrine; the best of the options
+//! compared becomes the main effort, the next the secondary effort, part of the free forces stays
+//! in reserve. The plan is kept unless a new one scores clearly better (inertia of the profile),
+//! and is reconsidered at once when the enemy grows sharply in a sector (surprise).
+//!
+//! **Operational**: the plan becomes missions by methods of the doctrine (hierarchical tasks):
+//! hold a zone → defence (and forward delaying action) by the formations there, the reserve sent
+//! in when the zone is threatened, air patrol above; take a zone → attack when the force ratio
+//! allows, strikes on the enemy known there, suppression of its air defence and escort first;
+//! deny a sea zone → surface or anti-submarine patrol. Each mission has a key; missions no longer
+//! wanted are cancelled, missions failed or done are replaced while still wanted (repair).
+
+use crate::doctrine::Tuning;
+use crate::situation::{dist, dom_index, Situation};
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet};
+use storm_core::engine::ai::{Level, SideView, Thought};
+use storm_core::engine::missions::{MissionKind, MissionState, ObjectiveKind, Zone};
+use storm_core::engine::sense::{AIR, LAND, SUBSURFACE, SURFACE};
+use storm_core::engine::{Command, Motion, Task, UnitId};
+use storm_core::time::{Tick, TICK_S};
+
+/// A sector: an objective of the present phase, where it lies, what it is worth.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Sector { pub objective: u32, pub name: String, pub zone: Zone, pub value: f64, pub offensive: bool, pub domains: u8 }
+
+/// The theatre plan in force.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Plan {
+    pub main: Option<u32>,
+    pub secondary: Option<u32>,
+    pub score: f64,
+    pub phase: u32,
+    pub made: Tick,
+    /// Enemy forces estimated in each sector when the plan was made (surprise detection).
+    pub enemy: BTreeMap<u32, f64>,
+}
+
+/// The planner's own state (saved with the commander).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Staff {
+    pub plan: Plan,
+    pub last_theatre: Option<Tick>,
+    pub last_ops: Option<Tick>,
+    /// Mission of each task key.
+    pub tasks: BTreeMap<String, u32>,
+    pub next_id: u32,
+    /// Attacks put off for want of a force ratio (objective ids), logged once.
+    pub deferred: BTreeSet<u32>,
+    /// Garrisons: formations that stood in a defended zone when the commander took over, by
+    /// formation, with the objective they hold. The other formations manoeuvre.
+    pub garrison: Option<BTreeMap<u32, u32>>,
+}
+
+/// The side's sectors for its present phase.
+pub fn sectors(view: &SideView) -> Vec<Sector> {
+    let phase = view.phase();
+    view.objectives().into_iter().filter(|o| o.phase == phase).filter_map(|o| {
+        let (zone, offensive, domains) = match &o.kind {
+            ObjectiveKind::Hold { zone } => (*zone, false, LAND),
+            ObjectiveKind::Take { zone } => (*zone, true, LAND),
+            ObjectiveKind::Deny { zone, domains } => (*zone, false, *domains),
+            ObjectiveKind::Destroy { zone, .. } => (*zone, true, SURFACE | LAND),
+            ObjectiveKind::Protect { units } => {
+                let alive: Vec<_> = units.iter().filter_map(|id| view.unit(*id)).collect();
+                if alive.is_empty() { return None; }
+                let n = alive.len() as f64;
+                (Zone { lat: alive.iter().map(|u| u.lat).sum::<f64>() / n, lon: alive.iter().map(|u| u.lon).sum::<f64>() / n, radius: 20_000.0 }, false, AIR | SURFACE | LAND)
+            }
+            ObjectiveKind::Endure { .. } => return None,
+        };
+        Some(Sector { objective: o.id, name: o.name.clone(), zone, value: o.value, offensive, domains })
+    }).collect()
+}
+
+/// The zone of a sector grown to take in what threatens it.
+fn around(z: &Zone) -> Zone { Zone { radius: z.radius + 20_000.0, ..*z } }
+
+fn score(s: &Sector, sit: &Situation, tu: &Tuning) -> f64 {
+    let (ours, theirs) = sit.forces(&around(&s.zone));
+    if s.offensive { s.value * tu.offence * (1.0 + ours) / (1.0 + theirs) } else { s.value * (theirs + 0.5) / (ours + 1.0) / tu.offence }
+}
+
+fn secs(t: Tick) -> f64 { t.0 as f64 * TICK_S }
+
+/// What kind of unit a friend is for planning.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Role { Fighter, Striker, Ship, Ground, Other }
+
+fn role(f: &crate::situation::Friend, motion: Motion) -> Role {
+    match motion {
+        Motion::Air(_) if f.reach[1] > 0.0 || f.reach[2] > 0.0 => Role::Striker,
+        Motion::Air(_) if f.reach[0] > 0.0 => Role::Fighter,
+        Motion::Sea(_) => Role::Ship,
+        Motion::Ground(_) => Role::Ground,
+        Motion::Kinematic if f.domain == SURFACE => Role::Ship,
+        _ => Role::Other,
+    }
+}
+
+impl Staff {
+    /// One call of the commander: theatre when due, then operational when due.
+    pub fn think(&mut self, view: &SideView, sit: &Situation, tu: &Tuning, th: &mut Thought) {
+        let t = view.tick();
+        let secs_since = |x: Option<Tick>| x.map_or(f64::INFINITY, |x| secs(Tick(t.0.saturating_sub(x.0))));
+        let sectors = sectors(view);
+        // Surprise: the enemy has grown sharply in a sector since the plan was made.
+        let surprise = sectors.iter().find(|s| {
+            let now = sit.forces(&around(&s.zone)).1;
+            let then = self.plan.enemy.get(&s.objective).copied().unwrap_or(0.0);
+            now >= then + 1.0 && now >= 1.5 * then.max(0.5)
+        }).map(|s| s.name.clone());
+        let phase_changed = self.plan.phase != view.phase();
+        if secs_since(self.last_theatre) >= tu.theatre_s || phase_changed || (surprise.is_some() && secs_since(self.last_theatre) >= 60.0) {
+            self.theatre(view, sit, tu, &sectors, surprise, th);
+            self.last_theatre = Some(t);
+            self.last_ops = None;
+        }
+        if secs_since(self.last_ops) >= tu.ops_s {
+            self.operations(view, sit, tu, &sectors, th);
+            self.last_ops = Some(t);
+        }
+    }
+
+    fn theatre(&mut self, view: &SideView, sit: &Situation, tu: &Tuning, sectors: &[Sector], surprise: Option<String>, th: &mut Thought) {
+        let t = view.tick();
+        let enemy: BTreeMap<u32, f64> = sectors.iter().map(|s| (s.objective, sit.forces(&around(&s.zone)).1)).collect();
+        if sectors.is_empty() {
+            if self.plan.main.is_some() { th.decisions.push((Level::Theatre, "Plus d'objectif dans cette phase : les forces restent sur place.".into())); }
+            self.plan = Plan { phase: view.phase(), made: t, enemy, ..Plan::default() };
+            return;
+        }
+        // Options: the first objectives of the phase (all for an expert).
+        let mut opts: Vec<(f64, &Sector)> = sectors.iter().take(tu.options).map(|s| (score(s, sit, tu), s)).collect();
+        opts.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.objective.cmp(&b.1.objective)));
+        let (best_score, best) = opts[0];
+        let current = self.plan.main.and_then(|m| opts.iter().find(|(_, s)| s.objective == m)).copied();
+        let keep = matches!(current, Some((cs, cur)) if cur.objective != best.objective && best_score < cs * (1.0 + tu.inertia) && self.plan.phase == view.phase());
+        let (main_score, main) = if keep { current.expect("matched") } else { (best_score, best) };
+        let secondary = opts.iter().find(|(_, s)| s.objective != main.objective).map(|(_, s)| s.objective);
+        let (ours, theirs) = sit.forces(&around(&main.zone));
+        let why = match &surprise { Some(n) => format!(" (surprise : l'ennemi se renforce à {n})"), None => String::new() };
+        let text = if self.plan.main != Some(main.objective) {
+            match self.plan.main.and_then(|m| sectors.iter().find(|s| s.objective == m)) {
+                Some(old) => format!("Changement d'effort : {} → {}{why}. Forces estimées dans le secteur : {:.1} amies contre {:.1} ennemies ; note {:.1} contre {:.1}.",
+                                     old.name, main.name, ours, theirs, main_score, current.map_or(0.0, |c| c.0)),
+                None => format!("Effort principal : {}{why} ({} ; forces estimées {:.1} amies contre {:.1} ennemies).", main.name,
+                                if main.offensive { "offensif" } else { "défensif" }, ours, theirs),
+            }
+        } else if keep {
+            format!("Effort maintenu sur {} malgré {} (note {:.1} contre {:.1}, inertie du profil).", main.name, best.name, main_score, best_score)
+        } else {
+            format!("Effort maintenu sur {}{why}.", main.name)
+        };
+        let changed = self.plan.main != Some(main.objective) || keep || surprise.is_some() || self.plan.made == Tick(0) && self.last_theatre.is_none();
+        if changed { th.decisions.push((Level::Theatre, text)); }
+        self.plan = Plan { main: Some(main.objective), secondary, score: main_score, phase: view.phase(), made: t, enemy };
+    }
+
+    fn operations(&mut self, view: &SideView, sit: &Situation, tu: &Tuning, sectors: &[Sector], th: &mut Thought) {
+        let side = view.side();
+        let own: BTreeMap<UnitId, storm_core::engine::Unit> = view.own().into_iter().map(|u| (u.id, u)).collect();
+        let friends: BTreeMap<UnitId, crate::situation::Friend> = sit.friends.iter().map(|f| (f.id, *f)).collect();
+        let missions: BTreeMap<u32, &storm_core::engine::missions::MissionRec> = view.missions().into_iter().map(|m| (m.id, m)).collect();
+        let ours: BTreeSet<u32> = self.tasks.values().copied().collect();
+        // Units the commander may use: alive, in none of the scenario's missions.
+        let mut free: BTreeSet<UnitId> = own.keys().copied().filter(|id| view.mission_of(*id).is_none_or(|m| ours.contains(&m))).collect();
+        // Units already in our active missions stay there.
+        let mut busy: BTreeSet<UnitId> = BTreeSet::new();
+        for mid in self.tasks.values() {
+            if let Some(m) = missions.get(mid) && m.state == MissionState::Active { busy.extend(m.legs.keys().copied()); }
+        }
+        free.retain(|id| !busy.contains(id));
+        let main = self.plan.main.and_then(|m| sectors.iter().find(|s| s.objective == m));
+        let mut want: Vec<(String, MissionKind, Vec<UnitId>, usize)> = Vec::new();
+
+        // ---- Ground: garrisons defend their zone, the free formations go to the main effort.
+        let formations: Vec<(u32, String, Vec<UnitId>)> = view.formations().into_iter()
+            .filter(|(_, _, us)| us.iter().all(|id| free.contains(id) || busy.contains(id))).collect();
+        let centre = |us: &[UnitId]| { let n = us.len() as f64; (us.iter().map(|i| own[i].lat).sum::<f64>() / n, us.iter().map(|i| own[i].lon).sum::<f64>() / n) };
+        let mut loose: Vec<(f64, u32, Vec<UnitId>)> = Vec::new();
+        if self.garrison.is_none() {
+            let mut g = BTreeMap::new();
+            for (fi, _, us) in &formations {
+                let (la, lo) = centre(us);
+                let home = sectors.iter().filter(|s| !s.offensive && s.domains & LAND != 0 && s.zone.dist(la, lo) <= s.zone.radius + 5_000.0)
+                    .min_by(|a, b| a.zone.dist(la, lo).total_cmp(&b.zone.dist(la, lo)).then(a.objective.cmp(&b.objective)));
+                if let Some(s) = home { g.insert(*fi, s.objective); }
+            }
+            self.garrison = Some(g);
+        }
+        let garrison = self.garrison.clone().unwrap_or_default();
+        for (fi, _, us) in &formations {
+            let (la, lo) = centre(us);
+            match garrison.get(fi).and_then(|o| sectors.iter().find(|s| s.objective == *o)) {
+                Some(s) => {
+                    // Forward delaying action of the doctrine, by the first garrison of a threatened sector.
+                    let threatened = sit.forces(&around(&s.zone)).1 > 0.0;
+                    let first = garrison.iter().find(|(_, o)| **o == s.objective).map(|(f, _)| *f) == Some(*fi);
+                    let kind = match sit.enemies.iter().filter(|(e, _, _)| e.domain == LAND).min_by(|a, b| s.zone.dist(a.0.lat, a.0.lon).total_cmp(&s.zone.dist(b.0.lat, b.0.lon))) {
+                        Some((e, _, _)) if tu.d.delay_ahead_km > 0.0 && threatened && first && garrison.values().filter(|o| **o == s.objective).count() > 1 => {
+                            let (d, brg) = storm_core::engine::motion::distance_bearing(s.zone.lat, s.zone.lon, e.lat, e.lon);
+                            let (la2, lo2) = storm_core::engine::motion::move_by(s.zone.lat, s.zone.lon, brg, (tu.d.delay_ahead_km * 1000.0).min(d * 0.5));
+                            MissionKind::GroundDelay { zone: Zone { lat: la2, lon: lo2, radius: 1_500.0 }, fallback: (s.zone.lat, s.zone.lon) }
+                        }
+                        _ => MissionKind::GroundDefend { zone: Zone { radius: s.zone.radius.min(3_000.0), ..s.zone } },
+                    };
+                    want.push((format!("def:{}:{fi}", s.objective), kind, us.clone(), us.len()));
+                }
+                None => loose.push((main.map_or(0.0, |m| m.zone.dist(la, lo)), *fi, us.clone())),
+            }
+        }
+        loose.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+        if let Some(m) = main.filter(|m| m.domains & LAND != 0) {
+            let n = loose.len();
+            let reserve = if n >= 2 { ((n as f64) * tu.reserve).round().max(if tu.reserve >= 0.2 { 1.0 } else { 0.0 }) as usize } else { 0 };
+            let (ours_m, theirs_m) = sit.forces(&around(&m.zone));
+            let commit_power: f64 = loose.iter().take(n - reserve).flat_map(|(_, _, us)| us.iter()).filter_map(|i| friends.get(i)).map(|f| f.power).fold(0.0, |a, b| a + b);
+            let go = if m.offensive { (ours_m + commit_power) >= tu.attack_ratio * theirs_m.max(0.5) } else { true };
+            if go {
+                self.deferred.remove(&m.objective);
+                for (_, fi, us) in loose.iter().take(n - reserve) {
+                    let kind = if m.offensive { MissionKind::GroundAttack { zone: m.zone } } else { MissionKind::GroundDefend { zone: Zone { radius: m.zone.radius.min(3_000.0), ..m.zone } } };
+                    want.push((format!("eff:{}:{fi}", m.objective), kind, us.clone(), us.len()));
+                }
+            } else if self.deferred.insert(m.objective) {
+                th.decisions.push((Level::Operational, format!("Attaque de {} différée : rapport de forces estimé {:.1} contre {:.1} exigé.", m.name, (ours_m + commit_power) / theirs_m.max(0.5), tu.attack_ratio)));
+            }
+        }
+
+        // ---- Air.
+        let pick = |pool: &BTreeSet<UnitId>, r: Role, z: &Zone, n: usize, taken: &BTreeSet<UnitId>| -> Vec<UnitId> {
+            let mut c: Vec<(f64, UnitId)> = pool.iter().filter(|id| !taken.contains(id)).filter_map(|id| {
+                let f = friends.get(id)?;
+                (role(f, own[id].motion) == r && !matches!(own[id].task, Task::ReturnToBase)).then(|| (z.dist(f.lat, f.lon), *id))
+            }).collect();
+            c.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+            c.into_iter().take(n).map(|x| x.1).collect()
+        };
+        let enemy_air = sit.enemies.iter().any(|(e, _, _)| e.domain == AIR);
+        if let Some(m) = main {
+            want.push((format!("cap:{}", m.objective), MissionKind::AirPatrol { zone: Zone { radius: m.zone.radius.max(30_000.0), ..m.zone }, alt: tu.d.cap_alt }, Vec::new(), tu.d.cap_size));
+            let targets = sit.enemies_in(&around(&m.zone), m.domains & (SURFACE | LAND));
+            // A complete plan waits until its escort can fly.
+            let fighters = free.iter().filter_map(|i| friends.get(i)).filter(|f| role(f, own[&f.id].motion) == Role::Fighter).count();
+            let escort_ready = !(tu.d.escort_strikes && enemy_air) || fighters >= tu.d.cap_size + tu.d.escort_size || self.tasks.contains_key(&format!("esc:{}", m.objective));
+            if !targets.is_empty() && (escort_ready || !tu.complete_plans) {
+                let air_def = sit.threat(m.zone.lat, m.zone.lon, AIR) > 0;
+                if tu.d.sead_first && air_def { want.push((format!("sead:{}", m.objective), MissionKind::Sead { zone: around(&m.zone), alt: tu.d.strike_alt }, Vec::new(), tu.d.sead_size)); }
+                want.push((format!("strk:{}", m.objective), MissionKind::Strike { zone: around(&m.zone), domains: m.domains & (SURFACE | LAND), alt: tu.d.strike_alt }, Vec::new(), tu.d.strike_size));
+                if tu.d.escort_strikes && enemy_air { want.push((format!("esc:{}", m.objective), MissionKind::Escort { lead: 0 }, Vec::new(), tu.d.escort_size)); }
+            }
+        }
+        if tu.d.cap_defended {
+            for s in sectors.iter().filter(|s| !s.offensive && Some(s.objective) != self.plan.main) {
+                if sit.enemies.iter().any(|(e, r, _)| e.domain == AIR || r[dom_index(SURFACE)] > 0.0 && s.zone.dist(e.lat, e.lon) < 300_000.0) {
+                    want.push((format!("cap:{}", s.objective), MissionKind::AirPatrol { zone: Zone { radius: s.zone.radius.max(30_000.0), ..s.zone }, alt: tu.d.cap_alt }, Vec::new(), tu.d.cap_size));
+                }
+            }
+        }
+        // ---- Sea: patrols of the zones to deny at sea.
+        for s in sectors.iter().filter(|s| !s.offensive && s.domains & (SURFACE | SUBSURFACE) != 0) {
+            want.push((format!("sea:{}", s.objective), MissionKind::SeaPatrol { zone: s.zone, asw: s.domains & SUBSURFACE != 0 }, Vec::new(), 2));
+        }
+        // ---- Opportunities: an enemy ship seen within reach of a free striker.
+        if tu.opportunities {
+            for (e, _, _) in sit.enemies.iter().filter(|(e, _, _)| e.live && e.domain == SURFACE) {
+                let near = free.iter().filter_map(|i| friends.get(i)).any(|f| role(f, own[&f.id].motion) == Role::Striker && dist(f.lat, f.lon, e.lat, e.lon) < 400_000.0);
+                if near { want.push((format!("opp:{}", e.contact), MissionKind::Strike { zone: Zone { lat: e.lat, lon: e.lon, radius: 15_000.0 }, domains: SURFACE, alt: tu.d.strike_alt }, Vec::new(), 2)); }
+            }
+        }
+
+        // ---- Reconcile: cancel what is no longer wanted, keep what runs, create or repair the rest.
+        let keys: BTreeSet<String> = want.iter().map(|w| w.0.clone()).collect();
+        let stale: Vec<(String, u32)> = self.tasks.iter().filter(|(k, _)| !keys.contains(*k)).map(|(k, v)| (k.clone(), *v)).collect();
+        for (k, mid) in stale {
+            self.tasks.remove(&k);
+            if missions.get(&mid).is_some_and(|m| m.state == MissionState::Active) {
+                th.cancel.push(mid);
+                for u in missions[&mid].legs.keys() { free.insert(*u); busy.remove(u); }
+                th.decisions.push((Level::Operational, format!("Mission {} annulée : elle ne sert plus le plan.", missions[&mid].name)));
+            }
+        }
+        let mut taken: BTreeSet<UnitId> = BTreeSet::new();
+        let mut strike_id: BTreeMap<u32, u32> = BTreeMap::new();
+        for (key, kind, units, size) in want {
+            let running = self.tasks.get(&key).and_then(|m| missions.get(m)).is_some_and(|m| m.state == MissionState::Active);
+            if running {
+                if let Some(o) = key.strip_prefix("strk:") { strike_id.insert(o.parse().unwrap_or(0), self.tasks[&key]); }
+                continue;
+            }
+            if let Some(old) = self.tasks.get(&key).and_then(|m| missions.get(m)) {
+                let how = match old.state { MissionState::Failed => "échouée", MissionState::Done => "terminée", _ => "arrêtée" };
+                th.decisions.push((Level::Operational, format!("Mission {} {how}.", old.name)));
+            }
+            let zone = kind.zone().unwrap_or(Zone { lat: 0.0, lon: 0.0, radius: 0.0 });
+            let chosen: Vec<UnitId> = if !units.is_empty() {
+                units.into_iter().filter(|u| free.contains(u) && !taken.contains(u)).collect()
+            } else {
+                let r = match kind { MissionKind::AirPatrol { .. } | MissionKind::Escort { .. } => Role::Fighter, MissionKind::SeaPatrol { .. } => Role::Ship, _ => Role::Striker };
+                let z = if let MissionKind::Escort { .. } = kind { main.map_or(zone, |m| m.zone) } else { zone };
+                let mut c = pick(&free, r, &z, size, &taken);
+                // Fighters without a patrol to fly can sweep or escort; strikers can patrol only if no fighter is left.
+                if c.len() < size && r == Role::Fighter && matches!(kind, MissionKind::AirPatrol { .. }) { c.extend(pick(&free, Role::Striker, &z, size - c.len(), &taken)); }
+                c
+            };
+            if chosen.is_empty() { self.tasks.remove(&key); continue; }
+            // Strikes wait for their escort and suppression in a complete plan.
+            let kind = match kind {
+                MissionKind::Escort { .. } => match strike_id.get(&key[4..].parse().unwrap_or(0)) { Some(&l) => MissionKind::Escort { lead: l }, None => continue },
+                k => k,
+            };
+            self.next_id += 1;
+            let id = u32::from(side) << 24 | 0x80_0000 | self.next_id;
+            let name = format!("{} {}", kind.label(), self.next_id);
+            if let Some(o) = key.strip_prefix("strk:") { strike_id.insert(o.parse().unwrap_or(0), id); }
+            th.decisions.push((Level::Operational, format!("Mission {name} : {} unité(s){}.", chosen.len(),
+                sectors.iter().find(|s| key.split(':').nth(1) == Some(s.objective.to_string().as_str())).map_or(String::new(), |s| format!(" pour {}", s.name)))));
+            th.missions.push((id, name, kind));
+            for u in &chosen {
+                th.orders.push(Command::AssignMission { unit: *u, mission: id });
+                taken.insert(*u);
+            }
+            self.tasks.insert(key, id);
+        }
+    }
+}
