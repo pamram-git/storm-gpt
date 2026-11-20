@@ -6,7 +6,7 @@
   Steps, stopping at the first error:
     1. git pull (skipped with -NoPull)
     2. cargo build --release                 (storm.exe, storm-tools.exe)
-    3. npm install (first time only), npm run build   (interface)
+    3. npm install (when dependencies change), npm run build   (interface)
     4. cargo build --release -p storm-app    (storm-app.exe, with the fresh interface)
     5. prints the version of what was built
   Options:
@@ -53,7 +53,12 @@ try {
   Step 'Interface (npm)'
   Push-Location (Join-Path $Root 'app\ui')
   try {
-    if (-not (Test-Path 'node_modules')) { Run npm.cmd @('install') }
+    # Reinstall when the lock file is newer than the installed tree (new dependency).
+    $stamp = 'node_modules\.package-lock.json'
+    if (-not (Test-Path $stamp) -or
+        (Get-Item 'package-lock.json').LastWriteTime -gt (Get-Item $stamp).LastWriteTime) {
+      Run npm.cmd @('install', '--no-audit', '--no-fund')
+    }
     Run npm.cmd @('run', 'build')
   } finally { Pop-Location }
 

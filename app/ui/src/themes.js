@@ -97,9 +97,11 @@ const THEMES = {
       -700, '#24496b', -300, '#355c80', -100, '#476f94', -40, '#5a82a5', -10, '#6a90b0', -4, '#7495b2', -3, 'rgba(116, 149, 178, 0)'],
     hill: { 'hillshade-exaggeration': 0.6, 'hillshade-shadow-color': '#353d44', 'hillshade-highlight-color': '#d4d8db' },
     coast: [{ color: '#4f7da6', width: 0.8, opacity: 0.9 }],
-    graticule: { step: 1, line: '#b9c4cc', width: 0.6, text: '#6a7a88' },
+    // Dark labels on a light halo (P's review, 20/11/2026: light text on a white halo was unreadable).
+    graticule: { step: 1, line: '#a9b5bf', width: 0.6, text: '#2f3a44' },
     military: '#b4561c',
-    unitHalo: '#ffffff',
+    unitHalo: '#f4f5f1',
+    contactText: '#9b0f1c',
     unitText: { color: '#1b2733' },
     landcoverOpacity: 0.18,
     // Darker NTDS colours: the console palette (light blue, light red) vanishes on a light map.

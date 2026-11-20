@@ -439,7 +439,7 @@ function addContacts(map, theme) {
       'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.35, 7, 0.6, 10, 1],
       'text-field': ['step', ['zoom'], '', 7, ['get', 'n']], 'text-font': ['Noto Sans Regular'], 'text-size': 10,
       'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true },
-    paint: { 'icon-opacity': ['-', 1, ['*', 0.6, ['get', 'stale']]], 'text-color': '#ffb3a8', 'text-halo-color': theme.unitHalo, 'text-halo-width': 1.2 } });
+    paint: { 'icon-opacity': ['-', 1, ['*', 0.6, ['get', 'stale']]], 'text-color': theme.contactText || '#ffb3a8', 'text-halo-color': theme.unitHalo, 'text-halo-width': 1.2 } });
 }
 
 function addImages(map) {

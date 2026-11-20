@@ -16,6 +16,8 @@ function report(what, e) { console.error(what, e); document.title = `STORM · er
 window.addEventListener('error', (e) => report('script', e.error || e.message));
 
 try { document.body.dataset.theme = localStorage.getItem('storm.theme') || 'modern'; } catch { /* storage unavailable */ }
+// The theme follows the map window's choice (localStorage is shared between the windows).
+window.addEventListener('storage', (e) => { if (e.key === 'storm.theme' && e.newValue) document.body.dataset.theme = e.newValue; });
 
 function fmtClock(tick) {
   if (ST.info && ST.info.start > 0) {

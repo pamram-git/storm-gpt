@@ -20,3 +20,19 @@ body.panel #firepanel{border-top:1px solid #3a4c5e;margin-top:8px;padding-top:6p
 body.panel .empty{color:#8fa0b0;padding:12px 0}
 body.panel button.mini{background:#1d2a36;color:#c9d3dc;border:1px solid #3a4c5e;font-size:11px;padding:0 6px;cursor:pointer}
 body[data-theme=futurist].panel{background:#020a0f;color:#8ff7ff}
+/* Light theme (P's review, 20/11/2026): dark text on a light window. */
+body[data-theme=jour].panel{background:#eef0ec;color:#1b2733}
+body[data-theme=jour].panel .pane > .hd{background:#eef0ec}
+body[data-theme=jour].panel .hd b{color:#a5521a}
+body[data-theme=jour].panel .hd span,body[data-theme=jour].panel th,body[data-theme=jour].panel .empty,body[data-theme=jour].panel .l span,body[data-theme=jour].panel #card ul.sensors li i{color:#4a5866}
+body[data-theme=jour].panel #card td,body[data-theme=jour].panel #contactlist td{color:#1b2733}
+body[data-theme=jour].panel #card .s0{color:#0050b4}
+body[data-theme=jour].panel #card .s1{color:#c4102c}
+body[data-theme=jour].panel #card .gauge{background:#d6dad2;border-color:#9aa8b4}
+body[data-theme=jour].panel #card .emcon button,body[data-theme=jour].panel button.mini{background:#e2e5df;color:#1b2733;border-color:#9aa8b4}
+body[data-theme=jour].panel #card .emcon button.on{background:#f3e3d2;color:#a5521a;border-color:#a5521a}
+body[data-theme=jour].panel #card .note,body[data-theme=jour].panel #contactlist th.on,body[data-theme=jour].panel #ailog .l.Theatre{color:#a5521a}
+body[data-theme=jour].panel #contactlist tr[data-c]:hover{background:#dfe3dc}
+body[data-theme=jour].panel #englog .l.touche{color:#1e7a45}
+body[data-theme=jour].panel #englog .l.perte,body[data-theme=jour].panel #englog .l.avarie{color:#b3261e}
+body[data-theme=jour].panel #card ul.sensors li.off{color:#7a8794}
