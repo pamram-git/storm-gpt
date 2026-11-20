@@ -531,6 +531,9 @@ pub(crate) fn resolve_shots(mut q: Query<&mut Unit>, clock: Res<Clock>, land: Re
 
 // ---- Engagement (lot P6.9) ----
 
+/// Possible targets by cell: the vehicle and whether its contact is identified.
+type Cells = BTreeMap<(i32, i32), Vec<(UnitId, bool)>>;
+
 /// Cell of the target buckets of the engagement (rad of latitude and longitude: 0.1°).
 const CELL: f64 = 0.1 * math::DEG;
 
@@ -590,7 +593,7 @@ pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::Lan
     // Possible targets of each side, once a second: its contacts that are living vehicles,
     // bucketed in cells of 0.1° of latitude (11 km) so that a shooter looks only near itself.
     let cell = |la: f64, lo: f64| ((la / CELL).floor() as i32, (lo / CELL).floor() as i32);
-    let mut targets: BTreeMap<u8, BTreeMap<(i32, i32), Vec<(UnitId, bool)>>> = BTreeMap::new();
+    let mut targets: BTreeMap<u8, Cells> = BTreeMap::new();
     for (side, pic) in &pics.0 {
         let cells = targets.entry(*side).or_default();
         for tr in pic.tracks.values() {
