@@ -207,7 +207,7 @@ const THEMES = {
   },
 };
 /** Map theme shown when none is stored (the one of the earlier versions). */
-const DEFAULT_THEME = 'modern';
+const DEFAULT_THEME = 'futurist'; // first install: futurist map under the graphite night interface (P, 20/11/2026)
 
 /// Graticule lines over the theatre surroundings (GeoJSON, labels carried by the lines).
 function graticule(step) {
