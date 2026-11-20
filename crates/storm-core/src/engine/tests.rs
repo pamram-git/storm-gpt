@@ -2223,6 +2223,31 @@ fn an_air_patrol_flies_its_racetrack_goes_home_at_bingo_and_comes_back() {
 }
 
 #[test]
+fn the_player_defines_and_cancels_a_mission_by_orders() {
+    let mut e = world(4, 9);
+    let z = zone(54.6, 14.9, 40.0);
+    // The test world's aircraft are on side 1.
+    let id = e.next_mission_id(1);
+    e.submit(Command::DefineMission { id, side: 1, kind: MissionKind::AirPatrol { zone: z, alt: 6000.0 } });
+    // An id outside the side's range is refused.
+    e.submit(Command::DefineMission { id: 99, side: 1, kind: MissionKind::Recon { zone: z } });
+    e.run_until(Tick(10));
+    assert_eq!(e.missions()[&id].name, format!("CAP-{}", id & 0xff_ffff));
+    assert!(!e.missions().contains_key(&99));
+    // One of its aircraft joins it, then the mission is cancelled: the aircraft leaves it.
+    let plane = e.units().into_iter().find(|u| u.side == 1 && matches!(u.motion, Motion::Air(_))).expect("an aircraft").id;
+    e.submit(Command::AssignMission { unit: plane, mission: id });
+    e.run_until(Tick(200));
+    assert_eq!(e.mission_of(plane), Some(id));
+    e.submit(Command::CancelMission { id });
+    e.run_until(Tick(300));
+    assert_eq!(e.missions()[&id].state, MissionState::Cancelled);
+    assert_eq!(e.mission_of(plane), None);
+    // The orders are journaled: a replay from the start rebuilds the same missions.
+    assert!(e.journal().iter().any(|j| matches!(j.command, Command::DefineMission { .. })));
+}
+
+#[test]
 fn a_strike_closes_fires_what_it_carries_and_ends() {
     let mut e = Engine::new(4);
     let radar = e.add_sensor_model(test_sensor(SensorKind::Radar, AIR | SURFACE, 100_000.0, 1.0));

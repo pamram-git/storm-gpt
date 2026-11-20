@@ -139,3 +139,37 @@ body.panel .tools .lab{color:var(--t4);font-size:13px}
 #card .crow .seg button{min-width:0;padding:0 8px}
 #card .crow button{white-space:nowrap}
 #card .crow.more{padding-left:90px}
+
+/* ---- Missions and objectives (lot P9.4) ---- */
+#missions .newm{padding:8px 12px 12px;border-bottom:1px solid var(--line)}
+#missions .lab{margin:6px 0 8px;font-size:15px;font-weight:600;color:var(--t0)}
+#missions .lab.sect{display:flex;align-items:center;margin:14px 12px 6px}
+#missions .lab .old{margin-left:auto;font-size:13px;font-weight:400;color:var(--t3);display:flex;gap:6px;align-items:center}
+#missions .kinds{display:flex;flex-wrap:wrap;gap:4px}
+#missions .kinds button,#missions .seg button{height:26px;padding:0 10px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);font:inherit;font-size:13px}
+#missions .kinds button.on,#missions .seg button.on{background:var(--act);color:var(--bg);border-color:var(--act)}
+#missions .kinds button:hover,#missions .seg button:hover{border-color:var(--act)}
+#missions button:disabled{color:var(--t4);cursor:default}
+#missions .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+#missions .row .k{width:70px;color:var(--t4);font-size:13px}
+#missions .row label{display:flex;align-items:center;gap:6px;color:var(--t2);font-size:13px}
+#missions .hint{color:var(--t4);font-size:12px}
+#missions .mission{margin:0 12px 6px;border:1px solid var(--line2);background:var(--panel)}
+#missions .mission .top{display:flex;align-items:baseline;gap:10px;padding:8px 10px;cursor:pointer}
+#missions .mission .top b{color:var(--t0)}
+#missions .mission .kind,#missions .objective .kind{color:var(--t3);font-size:13px}
+#missions .mission .st,#missions .objective .st{margin-left:auto;color:var(--t3);font-size:13px;white-space:nowrap}
+#missions .mission.empty .st{color:var(--unT)}
+#missions .mission.done .st,#missions .objective.achieved .st{color:var(--neT)}
+#missions .mission.failed .st,#missions .objective.failed .st{color:var(--hoT)}
+#missions .mission.cancelled{opacity:.6}
+#missions .mission .body{padding:0 10px 10px;border-top:1px solid var(--line)}
+#missions .mission ul{margin:6px 0;padding:0;list-style:none}
+#missions .mission li{padding:3px 0;color:var(--t1);cursor:pointer}
+#missions .mission li:hover{color:var(--t0);text-decoration:underline}
+#missions .objective{display:flex;align-items:baseline;gap:10px;margin:0 12px 6px;padding:8px 10px;border-left:3px solid var(--line2);background:var(--panel)}
+#missions .objective.achieved{border-left-color:var(--ne)}
+#missions .objective.failed{border-left-color:var(--ho)}
+#missions .objective.later{opacity:.6}
+#todo .item.nomeans::before{background:var(--fr)}
+#missions button{white-space:nowrap}

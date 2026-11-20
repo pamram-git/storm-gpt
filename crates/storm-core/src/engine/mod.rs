@@ -180,6 +180,11 @@ pub enum Command {
     CancelAttack { unit: UnitId },
     /// Ground vehicle: take the roads when faster (default), or keep across country (lot P9.3 bis).
     SetRoads { unit: UnitId, roads: bool },
+    /// The player defines a mission of `side` (lot P9.4): `id` from `next_mission_id`, named by
+    /// its code and number ("CAP-2"); refused if the id is taken or outside the side's range.
+    DefineMission { id: u32, side: u8, kind: missions::MissionKind },
+    /// Cancel a mission: its units stop (aircraft go home).
+    CancelMission { id: u32 },
 }
 
 impl Command {
@@ -190,7 +195,8 @@ impl Command {
             | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. }
             | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } | Command::FireAt { unit, .. }
             | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } | Command::Attack { unit, .. } | Command::CancelAttack { unit } | Command::SetRoads { unit, .. } => unit,
-            Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } => UnitId(u32::MAX),
+            Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. }
+            | Command::DefineMission { .. } | Command::CancelMission { .. } => UnitId(u32::MAX),
         }
     }
 }
@@ -957,6 +963,14 @@ impl Engine {
             Command::LeaveMission { unit } => { let had = self.mission_of(unit).is_some(); return self.assign(unit, None) && had && { self.release_unit(unit); true }; }
             _ => {}
         }
+        if let Command::DefineMission { id, side, kind } = c {
+            if id >> 24 != u32::from(side) { return false; }
+            let name = format!("{}-{}", kind.code(), id & 0x00ff_ffff);
+            return self.define_mission(id, side, &name, kind).is_ok();
+        }
+        if let Command::CancelMission { id } = c {
+            return self.cancel_mission(id);
+        }
         if let Command::SetRoads { unit, roads } = c {
             let ok = self.unit(unit).is_some_and(|u| u.alive && matches!(u.motion, Motion::Ground(_)));
             if ok {
@@ -1197,7 +1211,7 @@ fn apply(u: &mut Unit, c: Command) {
         Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
         Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } | Command::SetRoe { .. } | Command::SetSideRoe { .. }
         | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } | Command::PopSmoke { .. } | Command::FireAt { .. }
-        | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::Attack { .. } | Command::CancelAttack { .. } | Command::SetRoads { .. } => {} // applied by `exec`
+        | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::Attack { .. } | Command::CancelAttack { .. } | Command::SetRoads { .. } | Command::DefineMission { .. } | Command::CancelMission { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

@@ -569,7 +569,7 @@ pub fn sim_control(sim: tauri::State<'_, Sim>, paused: Option<bool>, level: Opti
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, lat: Option<f64>, lon: Option<f64>, speed: Option<f64>,
-                 level: Option<String>, launcher: Option<u16>, contact: Option<u32>, salvo: Option<u32>, alt: Option<f64>) -> Result<(), String> {
+                 level: Option<String>, launcher: Option<u16>, contact: Option<u32>, salvo: Option<u32>, alt: Option<f64>, mission: Option<u32>) -> Result<(), String> {
     use storm_core::engine::weapons::{Aim, RoeLevel};
     let id = UnitId(unit);
     // Lot P6.10: orders to a formation (`unit` is then the formation number).
@@ -611,6 +611,9 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
         "attack" => Command::Attack { unit: id, contact: contact.ok_or("contact")? },
         "cancel_attack" => Command::CancelAttack { unit: id },
         "roads" => Command::SetRoads { unit: id, roads: level.as_deref() != Some("off") },
+        // Lot P9.4: join a mission of its side, or leave its mission.
+        "assign" => Command::AssignMission { unit: id, mission: mission.ok_or("mission")? },
+        "leave" => Command::LeaveMission { unit: id },
         // Lot P9.3 bis: ordered speed (m/s), or a share of the unit's top speed; altitude (m,
         // negative: depth of a submarine).
         "speed" => Command::SetSpeed { unit: id, speed: speed.ok_or("speed")?.max(0.0) },
@@ -1208,6 +1211,105 @@ pub fn sim_ai(sim: tauri::State<'_, Sim>, god: bool) -> Result<AiView, String> {
             e.decisions().iter().rev().take(80).rev().map(|d| DecisionView { tick: d.tick.0, side: d.side, level: format!("{:?}", d.level), text: storm_scenario::i18n::msg(lang(), &d.text) }).collect()
         } else { Vec::new() };
         AiView { sides, missions, decisions }
+    })
+}
+
+// ---- Missions and objectives of the player (lot P9.4) -----------------------------------------
+
+/// Last mission number given out, so that two missions created between two ticks do not get the
+/// same one (the engine's next free number only moves once an order is applied).
+static LAST_MISSION: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
+/// New mission of the player's side over a circular zone (degrees, km). `kind`: air_patrol,
+/// sweep, strike, sead, sea_patrol, asw_patrol, ground_attack, ground_defend, recon;
+/// `alt` (m) for the air missions, `domains` "surface" and/or "land" for a strike.
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+pub fn sim_mission_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: f64, lon: f64, radius_km: f64, alt: Option<f64>, domains: Option<Vec<String>>) -> Result<u32, String> {
+    use storm_core::engine::missions::{MissionKind as K, Zone};
+    use storm_core::engine::sense::{LAND, SURFACE};
+    use std::sync::atomic::Ordering;
+    let zone = Zone { lat: lat * DEG, lon: lon * DEG, radius: (radius_km.clamp(1.0, 500.0)) * 1000.0 };
+    let a = alt.unwrap_or(6000.0).clamp(30.0, 20_000.0);
+    let k = match kind.as_str() {
+        "air_patrol" => K::AirPatrol { zone, alt: a },
+        "sweep" => K::Sweep { zone, alt: a },
+        "strike" => {
+            let d = domains.unwrap_or_default();
+            let bits = d.iter().fold(0u8, |b, x| b | match x.as_str() { "surface" => SURFACE, "land" => LAND, _ => 0 });
+            K::Strike { zone, domains: if bits == 0 { SURFACE | LAND } else { bits }, alt: alt.unwrap_or(300.0).clamp(30.0, 20_000.0) }
+        }
+        "sead" => K::Sead { zone, alt: a },
+        "sea_patrol" => K::SeaPatrol { zone, asw: false },
+        "asw_patrol" => K::SeaPatrol { zone, asw: true },
+        "ground_attack" => K::GroundAttack { zone },
+        "ground_defend" => K::GroundDefend { zone },
+        "recon" => K::Recon { zone },
+        x => return Err(format!("unknown mission kind {x}")),
+    };
+    let free = sim.inspect(|e| e.next_mission_id(PLAYER_SIDE))?;
+    let id = free.max(LAST_MISSION.load(Ordering::Relaxed) + 1);
+    LAST_MISSION.store(id, Ordering::Relaxed);
+    sim.send(Ctl::Order(seq, Command::DefineMission { id, side: PLAYER_SIDE, kind: k }))?;
+    Ok(id)
+}
+
+#[tauri::command]
+pub fn sim_mission_cancel(sim: tauri::State<'_, Sim>, seq: u32, id: u32) -> Result<(), String> {
+    sim.send(Ctl::Order(seq, Command::CancelMission { id }))
+}
+
+#[derive(serde::Serialize)]
+pub struct PlanMission {
+    id: u32,
+    name: String,
+    /// Dictionary key of its kind ("mk.air_patrol"…) and its state ("active", "done"…).
+    kind: String,
+    state: String,
+    lat: f64,
+    lon: f64,
+    radius_km: f64,
+    alt: Option<f64>,
+    /// Units assigned, and how many it has had.
+    units: Vec<u32>,
+    had: u32,
+}
+
+#[derive(serde::Serialize)]
+pub struct PlanObjective {
+    name: String,
+    /// Dictionary key of its kind ("obj.hold"…) and the referee's judgement ("pending"…).
+    kind: String,
+    status: String,
+    value: f64,
+    phase: u32,
+}
+
+#[derive(serde::Serialize)]
+pub struct PlansView { phase: u32, missions: Vec<PlanMission>, objectives: Vec<PlanObjective> }
+
+/// The player's missions (newest first) and objectives with their status (lot P9.4).
+#[tauri::command]
+pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
+    use storm_core::engine::missions::{MissionKind as K, MissionState as S, ObjectiveKind as O, Status};
+    sim.inspect(|e| {
+        let missions = e.missions().values().rev().filter(|m| m.side == PLAYER_SIDE).map(|m| {
+            let z = m.kind.zone();
+            let alt = match m.kind { K::AirPatrol { alt, .. } | K::Sweep { alt, .. } | K::Strike { alt, .. } | K::Sead { alt, .. } => Some(alt), _ => None };
+            PlanMission {
+                id: m.id, name: m.name.clone(), kind: m.kind.label().into(),
+                state: match m.state { S::Active => "active", S::Done => "done", S::Failed => "failed", S::Cancelled => "cancelled" }.into(),
+                lat: z.map_or(0.0, |z| z.lat / DEG), lon: z.map_or(0.0, |z| z.lon / DEG), radius_km: z.map_or(0.0, |z| z.radius / 1000.0), alt,
+                units: m.legs.keys().map(|u| u.0).collect(), had: m.had,
+            }
+        }).collect();
+        let objectives = e.objectives().iter().filter(|o| o.side == PLAYER_SIDE).map(|o| PlanObjective {
+            name: o.name.clone(),
+            kind: match o.kind { O::Hold { .. } => "obj.hold", O::Take { .. } => "obj.take", O::Deny { .. } => "obj.deny", O::Destroy { .. } => "obj.destroy", O::Protect { .. } => "obj.protect", O::Endure { .. } => "obj.endure" }.into(),
+            status: match e.objective_status(o) { Status::Pending => "pending", Status::Achieved => "achieved", Status::Failed => "failed" }.into(),
+            value: o.value, phase: o.phase,
+        }).collect();
+        PlansView { phase: e.phase(PLAYER_SIDE), missions, objectives }
     })
 }
 

@@ -842,6 +842,7 @@ async function startSim(map) {
   startOcean(map);
   startGroups(map);
   startRadial(map);
+  startPlans(map);
   // A selection made in a panel window (order of battle, table view, "To do") may ask to centre.
   if (tauri) tauri.event.listen('centre', (e) => centreOn(map, e.payload.ids || []));
 }
@@ -1204,6 +1205,8 @@ function drawAi(v) {
   const map = SIM.map;
   if (!map || !map.getSource) return;
   const fc = (a) => ({ type: 'FeatureCollection', features: a });
+  // The player's own missions have their layer (lot P9.4).
+  if (v) v = { ...v, missions: v.missions.filter((m) => m.side !== 0) };
   const zones = v ? v.missions.map((m) => ({ type: 'Feature', properties: { c: SIDE_C()[m.side] || '#ccc', t: `${m.label} · ${m.units}` }, geometry: { type: 'Polygon', coordinates: [ring(m.lon, m.lat, m.radius)] } })) : [];
   const labels = v ? v.missions.map((m) => ({ type: 'Feature', properties: { c: SIDE_C()[m.side] || '#ccc', t: `${m.name} (${m.units})` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } })) : [];
   try {
@@ -1220,6 +1223,106 @@ function drawAi(v) {
     }
   } catch { /* style being replaced: redrawn at the next refresh */ }
   // The decisions are shown in their own window (lot P9.1).
+}
+
+// ---- The player's missions on the map, and drawing a new one (lot P9.4) ----------------------
+const PLANS = { timer: null, draw: null };
+
+function drawPlans(v) {
+  const map = SIM.map;
+  if (!map || !map.getSource) return;
+  const fc = (a) => ({ type: 'FeatureCollection', features: a });
+  const act = v ? v.missions.filter((m) => m.state === 'active' && m.radius_km > 0) : [];
+  const zones = act.map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [ring(m.lon, m.lat, m.radius_km * 1000)] } }));
+  const labels = act.map((m) => ({ type: 'Feature', properties: { t: `${m.name} · ${t(m.kind)} (${m.units.length})` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } }));
+  const c = SIDE_C()[0] || '#86a6bf';
+  try {
+    if (!map.getSource('plan_zones')) {
+      map.addSource('plan_zones', { type: 'geojson', data: fc(zones) });
+      map.addSource('plan_labels', { type: 'geojson', data: fc(labels) });
+      const before = map.getLayer('selected') ? 'selected' : undefined;
+      map.addLayer({ id: 'plan_zones', type: 'line', source: 'plan_zones', paint: { 'line-color': c, 'line-width': 1.5, 'line-opacity': ['case', ['>', ['get', 'units'], 0], 0.9, 0.5] } }, before);
+      map.addLayer({ id: 'plan_labels', type: 'symbol', source: 'plan_labels', layout: { 'text-field': ['get', 't'], 'text-size': 12, 'text-font': ['Noto Sans Regular'], 'text-offset': [0, -1] },
+        paint: { 'text-color': c, 'text-halo-color': 'rgba(0,0,0,0.7)', 'text-halo-width': 1 } }, before);
+    } else {
+      map.getSource('plan_zones').setData(fc(zones));
+      map.getSource('plan_labels').setData(fc(labels));
+      map.setPaintProperty('plan_zones', 'line-color', c);
+      map.setPaintProperty('plan_labels', 'text-color', c);
+    }
+  } catch { /* style being replaced: redrawn at the next refresh */ }
+}
+
+function refreshPlans() {
+  clearTimeout(PLANS.timer);
+  if (!tauri) return;
+  tauri.core.invoke('sim_plans').then(drawPlans).catch(() => {}).finally(() => { PLANS.timer = setTimeout(refreshPlans, 2000); });
+}
+
+/** Draw a mission zone: press at its centre and drag out its radius (a click alone: 20 km).
+ *  `spec`: { kind, alt, domains, assign } from the missions window. */
+function startDrawMission(map, spec) {
+  cancelDraw();
+  PLANS.draw = spec;
+  map.getCanvas().style.cursor = 'crosshair';
+  notice(t('mission.draw_hint', t(`mk.${spec.kind === 'asw_patrol' ? 'asw_patrol' : spec.kind}`)));
+}
+function cancelDraw() {
+  if (!PLANS.draw) return;
+  PLANS.draw = null;
+  if (SIM.map) { SIM.map.getCanvas().style.cursor = ''; const src = SIM.map.getSource('draw_zone'); if (src) src.setData({ type: 'FeatureCollection', features: [] }); }
+}
+function startPlans(map) {
+  refreshPlans();
+  if (!tauri) return;
+  tauri.event.listen('draw_mission', (e) => startDrawMission(map, e.payload));
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && PLANS.draw) { cancelDraw(); notice(t('mission.draw_cancelled')); } });
+  const canvas = map.getCanvasContainer();
+  canvas.addEventListener('mousedown', (ev) => {
+    if (!PLANS.draw || ev.button !== 0) return;
+    ev.preventDefault(); ev.stopPropagation();
+    clearTimeout(RADIAL.timer);
+    map.dragPan.disable();
+    const r = canvas.getBoundingClientRect();
+    const c = map.unproject([ev.clientX - r.left, ev.clientY - r.top]);
+    const radiusAt = (m) => { const p = map.unproject([m.clientX - r.left, m.clientY - r.top]); return haversineM(c, p); };
+    const show = (rad) => {
+      const data = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring(c.lng, c.lat, rad)] } }] };
+      if (!map.getSource('draw_zone')) {
+        map.addSource('draw_zone', { type: 'geojson', data });
+        map.addLayer({ id: 'draw_zone', type: 'line', source: 'draw_zone', paint: { 'line-color': SIDE_C()[0] || '#86a6bf', 'line-width': 2, 'line-dasharray': [3, 2] } });
+      } else map.getSource('draw_zone').setData(data);
+      notice(t('mission.radius', fmtNum(rad / 1000, 0)));
+    };
+    let rad = 20000;
+    show(rad);
+    const move = (m) => { rad = Math.max(2000, radiusAt(m)); show(rad); };
+    const up = async (m) => {
+      window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up);
+      map.dragPan.enable();
+      BOX.justDone = true; setTimeout(() => { BOX.justDone = false; }, 300);
+      if (radiusAt(m) < 1500) rad = 20000;
+      const spec = PLANS.draw;
+      cancelDraw();
+      if (!spec) return;
+      try {
+        const id = await tauri.core.invoke('sim_mission_new', { seq: ++SIM.seq, kind: spec.kind, lat: c.lat, lon: c.lng, radiusKm: rad / 1000, alt: spec.alt ?? null, domains: spec.domains ?? null });
+        const ids = spec.assign ? ownSelection() : [];
+        // The mission exists once its order is applied (next tick): the units join just after.
+        if (ids.length) setTimeout(() => { const seq = ++SIM.seq; for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, kind: 'assign', mission: id }).catch(() => {}); }, 300);
+        notice(ids.length ? t('mission.created_assigned', ids.length) : t('mission.created'));
+        refreshPlans();
+      } catch (err) { report('mission', err); }
+    };
+    window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+  }, true);
+}
+
+/** Great-circle distance in metres between two { lat, lng } points. */
+function haversineM(a, b) {
+  const R = Math.PI / 180, dl = (b.lat - a.lat) * R, dn = (b.lng - a.lng) * R;
+  const h = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * R) * Math.cos(b.lat * R) * Math.sin(dn / 2) ** 2;
+  return 12742000 * Math.asin(Math.sqrt(h));
 }
 
 function refreshAi() {
@@ -1325,7 +1428,7 @@ function menuKey(e) {
   if (ctrl) return { s: 'game:save', o: 'game:load' }[e.key.toLowerCase()] || null;
   if (e.altKey) return null;
   return { ' ': 'time:play', '+': 'time:faster', '=': 'time:faster', '-': 'time:slower', '_': 'time:slower',
-    F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai', F6: 'panel:oob', F7: 'panel:table', F8: 'panel:todo' }[e.key] || null;
+    F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai', F6: 'panel:oob', F7: 'panel:table', F8: 'panel:todo', F9: 'panel:missions' }[e.key] || null;
 }
 
 function startMenu() {
@@ -1341,6 +1444,8 @@ function startMenu() {
 
 /** Carry out a menu choice, from the menu bar or a shortcut in any window. */
 function doMenu(id) {
+  // The missions window also holds the objectives (lot P9.4).
+  if (id === 'panel:objectives' || id === 'cmd:mission' || id === 'cmd:objectives') { openPanel('missions'); return; }
   if (id.startsWith('panel:')) { openPanel(id.slice(6)); return; }
   if (id.startsWith('view:theme:') || id.startsWith('view:symb:')) {
     const sel = document.getElementById(id.startsWith('view:theme:') ? 'theme' : 'symbology');
@@ -1491,6 +1596,7 @@ async function orderModel(map, point, lngLat, hit) {
       { icon: '≡', label: t('rad.similar'), run: () => selectSimilar(map, id) },
       { icon: '⋯', label: t('rad.formation'), disabled: !SIM.memberOf.has(id), run: () => selectFormation(map, SIM.memberOf.get(id)) },
       { icon: '⇡', label: t('rad.conduct'), disabled: !alive.length, sub: conduct },
+      { icon: '⚑', label: t('rad.mission'), disabled: !alive.length, sub: await missionItems(alive, rows) },
       { icon: '■', label: t('rad.stop'), disabled: !alive.length, run: () => each(alive, { kind: 'stop' }) },
       { icon: '✕', label: busy.length ? t('ctx.cancel_attack', busy.length) : t('rad.cancel_attack'), disabled: !busy.length, run: () => cancelAttacks(busy) },
     ];
@@ -1502,6 +1608,17 @@ async function orderModel(map, point, lngLat, hit) {
     { icon: '≈', label: t('rad.point'), run: () => pointInfo(map, lngLat) },
     { icon: '◎', label: t('rad.centre'), run: () => map.flyTo({ center: [lngLat.lng, lngLat.lat], duration: 500 }) },
   ] };
+}
+
+/** Join one of the player's active missions, or leave the mission (lot P9.4). */
+async function missionItems(ids, rows) {
+  let v = null;
+  try { v = await tauri.core.invoke('sim_plans'); } catch { return []; }
+  const each = (args) => { const seq = ++SIM.seq; for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, ...args }).catch(() => {}); };
+  const items = v.missions.filter((m) => m.state === 'active').map((m) => ({ label: `${m.name} · ${t(m.kind)} (${m.units.length})`, run: () => { each({ kind: 'assign', mission: m.id }); notice(t('mission.assigned', ids.length, m.name)); } }));
+  if (rows.some((r) => r.mission)) items.push({ label: t('mission.leave'), run: () => each({ kind: 'leave' }) });
+  if (!items.length) items.push({ label: t('mission.none_active'), disabled: true, run: () => {} });
+  return items;
 }
 
 /** Right click on a contact or on one of the player's units: the orders as a list. Returns

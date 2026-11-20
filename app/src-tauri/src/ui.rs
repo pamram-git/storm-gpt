@@ -55,8 +55,8 @@ pub fn ui_ares(app: AppHandle, ui: tauri::State<'_, Ui>, on: bool) {
 }
 
 /// Panels: key (title "panel.<key>" in the dictionary), default size.
-pub const PANELS: [(&str, f64, f64); 7] = [("card", 420.0, 720.0), ("journal", 640.0, 420.0), ("contacts", 720.0, 420.0), ("ai", 560.0, 480.0),
-    ("oob", 380.0, 640.0), ("table", 900.0, 420.0), ("todo", 460.0, 420.0)];
+pub const PANELS: [(&str, f64, f64); 8] = [("card", 420.0, 720.0), ("journal", 640.0, 420.0), ("contacts", 720.0, 420.0), ("ai", 560.0, 480.0),
+    ("oob", 380.0, 640.0), ("table", 900.0, 420.0), ("todo", 460.0, 420.0), ("missions", 520.0, 680.0)];
 
 /// Open a panel in its own window, or bring it to the front.
 /// Async on purpose: building a window inside a synchronous command deadlocks on

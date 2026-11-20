@@ -197,11 +197,16 @@ function TableView() {
 
 /** What needs the player (E9 "To do"): fuel at its threshold, rounds spent, damage, units
  *  doing nothing; a click selects the unit and centres the map on it. */
-const TODO_KINDS = [['damage', 0], ['fuel', 1], ['ammo', 2], ['idle', 3]];
+const TODO_KINDS = [['damage', 0], ['nomeans', 1], ['fuel', 2], ['ammo', 3], ['idle', 4]];
 function Todo() {
   const rows = usePoll('sim_roster', () => ({}), 2000);
+  const plans = usePoll('sim_plans', () => ({}), 3000);
   if (!rows) return html`<div class="pane"></div>`;
   const items = [];
+  // A mission of the player with no unit left, or never manned (lot P9.4).
+  for (const m of (plans ? plans.missions : []).filter((x) => x.state === 'active' && !x.units.length)) {
+    items.push({ r: { id: -m.id, name: m.name, mission: m }, k: 'nomeans', text: t(m.had ? 'todo.mission_lost' : 'todo.mission_empty') });
+  }
   for (const r of rows) {
     if (!r.alive) continue;
     if (r.damage > 0 || r.damaged) items.push({ r, k: 'damage', text: t('todo.damage', pct(r.damage)) });
@@ -216,9 +221,70 @@ function Todo() {
   const counts = TODO_KINDS.map(([k]) => [k, items.filter((i) => i.k === k).length]).filter(([, n]) => n);
   return html`<div class="pane" id="todo"><div class="hd"><b>${t('panel.todo')}</b><span>${items.length}</span>
       ${counts.map(([k, n]) => html`<span class=${`chip ${k}`}>${t(`todo.kind.${k}`)} ${n}</span>`)}</div>
-    ${items.length ? items.map((i) => html`<div key=${`${i.k}${i.r.id}`} class=${`item ${i.k}`} onClick=${() => { selectUnits([i.r.id]); centre([i.r.id]); }}>
+    ${items.length ? items.map((i) => html`<div key=${`${i.k}${i.r.id}`} class=${`item ${i.k}`} onClick=${() => {
+        if (i.r.mission) { tauri.event.emit('focus', { lon: i.r.mission.lon, lat: i.r.mission.lat }).catch(() => {}); return; }
+        selectUnits([i.r.id]); centre([i.r.id]); }}>
         <span class="nm">${i.r.name}</span><span class="what">${i.text}</span></div>`)
       : html`<div class="empty">${t('todo.none')}</div>`}</div>`;
+}
+
+// ---- Missions and objectives of the player (lot P9.4) -------------------------------------------
+const MISSION_KINDS = [['air_patrol', 'air'], ['sweep', 'air'], ['strike', 'air'], ['sead', 'air'], ['recon', 'any'],
+  ['sea_patrol', 'sea'], ['asw_patrol', 'sea'], ['ground_attack', 'ground'], ['ground_defend', 'ground']];
+const AIR_ALTS = [150, 1000, 3000, 6000, 9000];
+const STATE_KEY = { active: 'mission.active', done: 'mission.done', failed: 'mission.failed', cancelled: 'mission.cancelled' };
+const OBJ_STATUS = { pending: 'obj.pending', achieved: 'obj.achieved', failed: 'obj.failed' };
+
+function Missions() {
+  useTick(1000);
+  const v = usePoll('sim_plans', () => ({}), 1500);
+  const [kind, setKind] = useState('air_patrol');
+  const [alt, setAlt] = useState(6000);
+  const [dom, setDom] = useState({ surface: true, land: true });
+  const [assign, setAssign] = useState(true);
+  const [showOld, setShowOld] = useState(false);
+  const [open, setOpen] = useState(null);
+  if (!v) return html`<div class="pane"></div>`;
+  const air = (MISSION_KINDS.find((k) => k[0] === kind) || [])[1] === 'air';
+  const sel = ST.ui.selected.filter((id) => { const m = ST.meta.get(id); return m && m.side === 0; });
+  const draw = () => {
+    const spec = { kind, assign, alt: air ? (kind === 'strike' && alt === 6000 ? 300 : alt) : null, domains: kind === 'strike' ? Object.keys(dom).filter((k) => dom[k]) : null };
+    tauri.event.emitTo('main', 'draw_mission', spec).catch((e) => report('draw', e));
+  };
+  const each = (ids, args) => { for (const unit of ids) invoke('sim_order', { seq: 0, unit, ...args }).catch(() => {}); };
+  const name = (id) => { const m = ST.meta.get(id); return m ? m.name : `#${id}`; };
+  const list = v.missions.filter((m) => showOld || m.state === 'active');
+  return html`<div class="pane" id="missions">
+    <div class="hd"><b>${t('panel.missions')}</b><span>${t('mission.phase', v.phase)}</span></div>
+    <div class="newm">
+      <div class="lab">${t('mission.new')}</div>
+      <div class="kinds">${MISSION_KINDS.map(([k]) => html`<button class=${kind === k ? 'on' : ''} onClick=${() => setKind(k)}>${t(`mk.${k}`)}</button>`)}</div>
+      ${air ? html`<div class="row"><span class="k">${t('card.ordered_alt')}</span><span class="seg">${AIR_ALTS.map((a) => html`<button class=${alt === a ? 'on' : ''} onClick=${() => setAlt(a)}>${n0(a)} m</button>`)}</span></div>` : ''}
+      ${kind === 'strike' ? html`<div class="row"><span class="k">${t('mission.targets')}</span>
+        <label><input type="checkbox" checked=${dom.surface} onChange=${(e) => setDom({ ...dom, surface: e.target.checked })} /> ${t('dom.surface')}</label>
+        <label><input type="checkbox" checked=${dom.land} onChange=${(e) => setDom({ ...dom, land: e.target.checked })} /> ${t('dom.ground')}</label></div>` : ''}
+      <div class="row"><label><input type="checkbox" checked=${assign} onChange=${(e) => setAssign(e.target.checked)} /> ${t('mission.assign_selection', sel.length)}</label></div>
+      <div class="row"><span class="cut"><button onClick=${draw}>${t('mission.draw')}</button></span><span class="hint">${t('mission.draw_how')}</span></div>
+    </div>
+    <div class="lab sect">${t('mission.list')}<label class="old"><input type="checkbox" checked=${showOld} onChange=${(e) => setShowOld(e.target.checked)} /> ${t('mission.show_ended')}</label></div>
+    ${list.length ? list.map((m) => html`<div key=${m.id} class=${`mission ${m.state}${m.units.length ? '' : ' empty'}`}>
+        <div class="top" onClick=${() => setOpen(open === m.id ? null : m.id)}>
+          <b>${m.name}</b><span class="kind">${t(m.kind)}${m.alt != null ? ` · ${n0(m.alt)} m` : ''}</span>
+          <span class="st">${t(STATE_KEY[m.state])} · ${t('mission.units', m.units.length)}</span></div>
+        ${open === m.id ? html`<div class="body">
+          ${m.units.length ? html`<ul>${m.units.map((id) => html`<li onClick=${() => { selectUnits([id]); centre([id]); }}>${name(id)}</li>`)}</ul>` : html`<div class="empty">${t('mission.no_units')}</div>`}
+          ${m.state === 'active' ? html`<div class="row">
+            <span class="seg"><button disabled=${!sel.length} onClick=${() => each(sel, { kind: 'assign', mission: m.id })}>${t('mission.add_selection', sel.length)}</button>
+              <button disabled=${!m.units.length} onClick=${() => selectUnits(m.units)}>${t('mission.select_units')}</button>
+              <button onClick=${() => tauri.event.emit('focus', { lon: m.lon, lat: m.lat }).catch(() => {})}>${t('rad.centre')}</button></span>
+            <span class="cut fire"><button onClick=${() => invoke('sim_mission_cancel', { seq: 0, id: m.id }).catch((e) => report('cancel', e))}>${t('mission.cancel')}</button></span></div>` : ''}
+        </div>` : ''}</div>`)
+      : html`<div class="empty">${t('mission.none')}</div>`}
+    <div class="lab sect">${t('mission.objectives')}</div>
+    ${v.objectives.length ? v.objectives.map((o) => html`<div class=${`objective ${o.status}${o.phase > v.phase ? ' later' : ''}`}>
+        <b>${o.name}</b><span class="kind">${t(o.kind)} · ${t('mission.phase', o.phase)} · ${t('obj.value', n0(o.value))}</span><span class="st">${t(OBJ_STATUS[o.status])}</span></div>`)
+      : html`<div class="empty">${t('obj.none')}</div>`}
+  </div>`;
 }
 
 // ---- Unit card (moved from the map window; rebuilt with the doctrine panel in P9.3) ---------------
@@ -519,6 +585,7 @@ async function start() {
     case 'oob': render(html`<${Oob} />`, root); break;
     case 'table': render(html`<${TableView} />`, root); break;
     case 'todo': render(html`<${Todo} />`, root); break;
+    case 'missions': render(html`<${Missions} />`, root); break;
     default: root.textContent = `${t('ui.unknown_panel')} ${PANEL}`;
   }
 }
@@ -531,7 +598,7 @@ window.addEventListener('keydown', (e) => {
   const id = ctrl ? { s: 'game:save', o: 'game:load' }[e.key.toLowerCase()]
     : e.altKey ? null
     : { ' ': 'time:play', '+': 'time:faster', '=': 'time:faster', '-': 'time:slower', '_': 'time:slower',
-      F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai', F6: 'panel:oob', F7: 'panel:table', F8: 'panel:todo' }[e.key];
+      F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai', F6: 'panel:oob', F7: 'panel:table', F8: 'panel:todo', F9: 'panel:missions' }[e.key];
   if (!id) return;
   e.preventDefault();
   tauri.event.emitTo('main', 'menu', id).catch(() => {});

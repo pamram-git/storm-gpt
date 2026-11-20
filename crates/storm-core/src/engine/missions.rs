@@ -55,7 +55,7 @@ pub struct Objective { pub id: u32, pub side: u8, pub name: String, pub kind: Ob
 pub enum Status { Pending, Achieved, Failed }
 
 /// Kinds of mission (§3 of the lot P8 fiche).
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub enum MissionKind {
     /// Combat air patrol over the zone (racetrack across it), at an altitude.
     AirPatrol { zone: Zone, alt: f64 },
