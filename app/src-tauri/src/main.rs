@@ -1,6 +1,7 @@
 // STORM application shell: Tauri window with the MapLibre map (lot P2.6), engine reachable by command.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod diag;
 mod editor;
 mod geo;
 mod sim;
@@ -25,6 +26,7 @@ fn engine_check() -> EngineCheck {
 // generate_context! expands to a HashMap: the engine rule does not apply to the shell.
 #[allow(clippy::disallowed_types)]
 fn main() {
+    diag::start();
     let root = geo::root();
     let sim = sim::Sim::start();
     tauri::Builder::default()
@@ -41,7 +43,7 @@ fn main() {
             // File reads happen off the webview thread.
             std::thread::spawn(move || responder.respond(geo::serve(&root, &request)));
         })
-        .invoke_handler(tauri::generate_handler![engine_check, geo::geo_info, sim::sim_info, sim::sim_subscribe, sim::sim_control, sim::sim_order, sim::sim_save, sim::sim_saves, sim::sim_load, sim::sim_scenarios, sim::sim_new_game, sim::sim_briefing, sim::sim_clock, editor::editor_open, editor::editor_search, editor::editor_check, editor::editor_save, sim::sim_realism, sim::sim_debrief, sim::sim_env, sim::sim_unit, sim::ocean_profile, sim::terrain_info, sim::sim_god_eyes, sim::sim_log, sim::sim_networks, sim::sim_ai, sim::sim_contacts, sim::sim_brief, sim::sim_roster, sim::sim_attack, sim::sim_mission_new, sim::sim_mission_cancel, sim::sim_plans, sim::sim_why, sim::sim_doctrine, sim::sim_status, sim::sim_losses, sim::sim_doctrine_set, ui::ui_get, ui::ui_select, ui::ui_ares, ui::open_panel, ui::open_panels, ui::ui_dict, ui::ui_lang, ui::app_quit])
+        .invoke_handler(tauri::generate_handler![engine_check, geo::geo_info, sim::sim_info, sim::sim_subscribe, sim::sim_control, sim::sim_order, sim::sim_save, sim::sim_saves, sim::sim_load, sim::sim_scenarios, sim::sim_new_game, sim::sim_briefing, sim::sim_clock, diag::ui_log, diag::log_info, editor::editor_open, editor::editor_search, editor::editor_check, editor::editor_save, sim::sim_realism, sim::sim_debrief, sim::sim_env, sim::sim_unit, sim::ocean_profile, sim::terrain_info, sim::sim_god_eyes, sim::sim_log, sim::sim_networks, sim::sim_ai, sim::sim_contacts, sim::sim_brief, sim::sim_roster, sim::sim_attack, sim::sim_mission_new, sim::sim_mission_cancel, sim::sim_plans, sim::sim_why, sim::sim_doctrine, sim::sim_status, sim::sim_losses, sim::sim_doctrine_set, ui::ui_get, ui::ui_select, ui::ui_ares, ui::open_panel, ui::open_panels, ui::ui_dict, ui::ui_lang, ui::app_quit, ui::ui_focus_main])
         .run(tauri::generate_context!())
         .expect("error while running STORM");
 }

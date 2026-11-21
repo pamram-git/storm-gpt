@@ -105,6 +105,12 @@ pub fn set_lang(app: &AppHandle, l: Lang) {
     let _ = app.emit("lang", l.code());
 }
 
+/// Bring the map window to the front (the Ares access window opens there).
+#[tauri::command]
+pub fn ui_focus_main(app: AppHandle) {
+    if let Some(w) = app.get_webview_window("main") { let _ = w.unminimize(); let _ = w.show(); let _ = w.set_focus(); }
+}
+
 /// Quit STORM (menu Partie > Quitter).
 #[tauri::command]
 pub fn app_quit(app: AppHandle) { app.exit(0); }

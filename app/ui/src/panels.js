@@ -15,7 +15,7 @@ const cls = (c) => (CLASS_KEYS[c] ? t(CLASS_KEYS[c]) : '');
 const side = (n) => t(n === 1 ? 'side.red' : 'side.blue');
 const n0 = (x) => fmtNum(x, 0);
 
-function report(what, e) { console.error(what, e); document.title = `STORM · ${t('ui.error')} ${what}`; }
+function report(what, e) { console.error(what, e); diagLog('error', `${what}: ${(e && (e.stack || e.message)) || e}`); document.title = `STORM · ${t('ui.error')} ${what}`; }
 window.addEventListener('error', (e) => report('script', e.error || e.message));
 
 // Window colours follow the interface theme (proposal E: graphite night or day).
@@ -90,7 +90,7 @@ function AiLog() {
   const ares = () => tauri.event.emitTo('main', 'menu', 'view:ares_on').catch(() => {});
   const leave = () => tauri.event.emitTo('main', 'menu', 'view:ares_off').catch(() => {});
   if (!ST.ui.ares) return html`<div class="pane" id="ailog"><div class="hd"><b>${t('panel.ai')}</b></div><div class="empty">${t('ai.hidden')}</div>
-    <div class="tools"><button class="prim" onClick=${ares}>${t('ai.ares_on')}</button></div></div>`;
+    <div class="tools"><button onClick=${ares}>${t('ai.ares_on')}</button></div></div>`;
   return html`<div class="pane" id="ailog"><div class="hd"><b>${t('panel.ai')}</b><span>${v.decisions.length}</span><button class="mini leave" onClick=${leave}>${t('ai.ares_off')}</button></div>
     ${v.decisions.length ? v.decisions.slice().reverse().map((d) => html`<div class=${`l ${d.level}`}><span>${fmtClock(d.tick)} ${side(d.side)}</span> ${d.text}</div>`)
       : html`<div class="empty">${t('ai.none')}</div>`}</div>`;

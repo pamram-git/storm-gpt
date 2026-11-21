@@ -130,3 +130,13 @@ const KEYS = {
     return k.replace(/^Ctrl\+(.)$/, (_, c) => `Ctrl+${c.toUpperCase()}`);
   },
 };
+
+// ---- Diagnostic log (P, 21/11/2026): errors of every window go to the session log file --------
+function diagLog(level, text) {
+  const tauri = window.__TAURI__;
+  if (!tauri) return;
+  const win = window.STORM_PANEL || new URLSearchParams(location.search).get('p') || 'main';
+  tauri.core.invoke('ui_log', { level, window: win, text: String(text).slice(0, 2000) }).catch(() => {});
+}
+window.addEventListener('error', (e) => diagLog('error', `${e.message} (${e.filename || ''}:${e.lineno || 0}:${e.colno || 0}) ${e.error && e.error.stack ? e.error.stack : ''}`));
+window.addEventListener('unhandledrejection', (e) => diagLog('error', `unhandled promise: ${(e.reason && (e.reason.stack || e.reason.message)) || e.reason}`));

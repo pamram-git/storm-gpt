@@ -262,16 +262,18 @@ impl Sim {
             ocean: Mutex::new(None),
         };
         let Some(path) = base_path() else {
+            crate::diag::log("error", "equipment base not found (set STORM_BASE)");
             return fail("equipment base not found (set STORM_BASE)".into(), String::new());
         };
+        crate::diag::log("start", &format!("equipment base {}", path.display()));
         let shown = path.display().to_string();
         let base = match Base::load(&path) {
             Ok(b) => b,
-            Err(e) => return fail(format!("equipment base: {e}"), shown),
+            Err(e) => { crate::diag::log("error", &format!("equipment base: {e}")); return fail(format!("equipment base: {e}"), shown) }
         };
         let Built { mut engine, title, names, id, text } = match scenario(&base) {
             Ok(x) => x,
-            Err(e) => return fail(format!("scenario: {e}"), shown),
+            Err(e) => { crate::diag::log("error", &format!("scenario: {e}")); return fail(format!("scenario: {e}"), shown) }
         };
         let land = land();
         if let Some(l) = &land { engine.set_land(l.clone() as Arc<dyn storm_core::ground::Land>); engine.settle_ground(); }
@@ -283,6 +285,8 @@ impl Sim {
         let platforms = platform_metas(&base, &engine);
         let formations = formation_metas(&base, &engine);
         let (start, seed) = (engine.start(), engine.seed());
+        crate::diag::log("start", &format!("scenario {id:?} « {title} »: {} units, seed {seed}, land {}, roads {}, ocean {}",
+            units.len(), land.is_some(), roads.is_some(), ocean.is_some()));
         let levels = LEVELS.iter().map(|l| match l { Level::X(x) => format!("×{x}"), Level::Max => "max".into() }).collect();
         let (tx, rx) = channel();
         std::thread::Builder::new().name("storm-engine".into()).spawn(move || run(engine, rx)).expect("engine thread");
@@ -329,13 +333,17 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
     let mut step_ms = 0.0f32;
     let mut published_seq = 0u32;
     let mut god = false;
+    // Diagnostic log (P, 21/11/2026): AI decisions and losses as they come, a status a minute.
+    let (mut seen_ai, mut seen_events) = (engine.decisions().len(), engine.engagements().len());
+    let (mut last_diag, mut last_status) = (wall(), wall());
     loop {
         for c in rx.try_iter() {
             match c {
                 Ctl::Subscribe(ch) => subscribers.push(ch),
-                Ctl::Pause(p) => tc.paused = p,
-                Ctl::Level(i) => tc.set_level(i),
+                Ctl::Pause(p) => { if tc.paused != p { crate::diag::log("time", &format!("{} at tick {}", if p { "pause" } else { "run" }, engine.tick().0)); } tc.paused = p }
+                Ctl::Level(i) => { crate::diag::log("time", &format!("level {i} at tick {}", engine.tick().0)); tc.set_level(i) }
                 Ctl::Order(seq, cmd) => {
+                    crate::diag::log("order", &format!("tick {} seq {seq} {cmd:?}", engine.tick().0));
                     engine.submit(cmd);
                     last_seq = last_seq.max(seq);
                 }
@@ -343,11 +351,13 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
                     let _ = reply.send((engine.snapshot().to_bytes(), engine.tick().0));
                 }
                 Ctl::Inspect(f) => f(&engine),
-                Ctl::GodEyes(g) => { god = g; published_seq = u32::MAX; }
+                Ctl::GodEyes(g) => { crate::diag::log("view", &format!("Ares {}", if g { "on" } else { "off" })); god = g; published_seq = u32::MAX; }
                 Ctl::Replace(e) => {
                     engine = *e;
                     tc.paused = true;
                     published_seq = u32::MAX;      // publish the loaded state at once
+                    (seen_ai, seen_events) = (engine.decisions().len(), engine.engagements().len());
+                    crate::diag::log("world", &format!("new world: {} units, tick {}, fingerprint {:016x}", engine.unit_count(), engine.tick().0, engine.fingerprint()));
                 }
             }
         }
@@ -366,6 +376,16 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
             tc.report_frame(done < n, 30);
         }
         window_ticks += done;
+        if last_diag.elapsed() >= Duration::from_secs(1) {
+            last_diag = wall();
+            diag_events(&engine, &mut seen_ai, &mut seen_events);
+            if last_status.elapsed() >= Duration::from_secs(60) {
+                last_status = wall();
+                let alive = engine.units().iter().filter(|u| u.alive).count();
+                crate::diag::log("status", &format!("tick {} (T+{} s), {}, level {:?}, achieved ×{achieved:.1}, engine {step_ms:.2} ms/frame, {alive}/{} units alive, {} subscribers",
+                    engine.tick().0, engine.tick().0 / 100, if tc.paused { "paused" } else { "running" }, tc.level(), engine.unit_count(), subscribers.len()));
+            }
+        }
         if window_start.elapsed() >= Duration::from_secs(1) {
             achieved = (window_ticks as f64 * TICK_S / window_start.elapsed().as_secs_f64()) as f32;
             window_start = wall();
@@ -387,6 +407,36 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
             std::thread::sleep(FRAME - spent);
         }
     }
+}
+
+/// New AI decisions and new losses since the last call, into the diagnostic log.
+fn diag_events(e: &Engine, seen_ai: &mut usize, seen_events: &mut usize) {
+    let ds = e.decisions();
+    if ds.len() > *seen_ai {
+        for d in &ds[*seen_ai..] {
+            crate::diag::log("ai", &format!("tick {} side {} {:?}: {}", d.tick.0, d.side, d.level, storm_scenario::i18n::msg(storm_scenario::i18n::Lang::Fr, &d.text)));
+        }
+    }
+    *seen_ai = ds.len();
+    use storm_core::engine::weapons::{Event, Outcome};
+    let ev = e.engagements();
+    if ev.len() > *seen_events {
+        let (mut launches, mut kills) = (0usize, Vec::new());
+        for x in &ev[*seen_events..] {
+            match x {
+                Event::Launch { .. } | Event::DirectShot { .. } => launches += 1,
+                Event::Effect { target, outcome: Outcome::Killed, t, .. } => kills.push((t.0, *target)),
+                Event::Sunk { unit, t } => kills.push((t.0, *unit)),
+                _ => {}
+            }
+        }
+        for (t, u) in kills {
+            let side = e.unit(u).map_or(9, |x| x.side);
+            crate::diag::log("loss", &format!("tick {t} unit {} (side {side}) destroyed", u.0));
+        }
+        if launches > 0 { crate::diag::log("fire", &format!("{launches} launches or shots")); }
+    }
+    *seen_events = ev.len();
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -489,7 +539,8 @@ pub fn sim_save(sim: tauri::State<'_, Sim>) -> Result<SaveEntry, String> {
         name = format!("{stem}-{k}.stormsav");
         k += 1;
     }
-    std::fs::write(dir.join(&name), &bytes).map_err(|e| e.to_string())?;
+    std::fs::write(dir.join(&name), &bytes).map_err(|e| { crate::diag::log("error", &format!("save {name}: {e}")); e.to_string() })?;
+    crate::diag::log("save", &format!("{name} ({} KB)", bytes.len() / 1024));
     Ok(SaveEntry { name, bytes: bytes.len() as u64, modified: 0 })
 }
 
@@ -537,8 +588,9 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
         return Err("invalid save name".into());
     }
     let base = sim.base.as_ref().ok_or("engine not running")?;
-    let bytes = std::fs::read(saves_dir().join(&name)).map_err(|e| e.to_string())?;
-    let snap = storm_core::engine::save::Snapshot::from_bytes(&bytes).map_err(|e| e.to_string())?;
+    crate::diag::log("save", &format!("loading {name}"));
+    let bytes = std::fs::read(saves_dir().join(&name)).map_err(|e| { crate::diag::log("error", &format!("load {name}: {e}")); e.to_string() })?;
+    let snap = storm_core::engine::save::Snapshot::from_bytes(&bytes).map_err(|e| { crate::diag::log("error", &format!("load {name}: {e}")); e.to_string() })?;
     let mut engine = Engine::from_snapshot(&snap).map_err(|e| format!("{name}: {e}"))?;
     if let Some(l) = &sim.land { engine.set_land(l.clone() as Arc<dyn storm_core::ground::Land>); }
     if let Some(r) = &sim.roads { engine.set_roads(r.clone()); }
@@ -613,7 +665,8 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
         let p = PathBuf::from(&id);
         if p.parent() != Some(scenarios_dir().as_path()) { return Err("scenario outside the scenarios folder".into()); }
     }
-    let Built { mut engine, title, names, id, text } = build_scenario(base, &id)?;
+    let Built { mut engine, title, names, id, text } = build_scenario(base, &id).inspect_err(|e| crate::diag::log("error", &format!("new simulation {id}: {e}")))?;
+    crate::diag::log("world", &format!("new simulation {id:?} « {title} », networks {nets:?}, delays {delays:?}, reflexes {reflexes:?}"));
     // Realism chosen in the options (lot P9.9), fixed for the whole simulation.
     use storm_core::engine::comms::{NetMode, OrderDelays};
     match nets.as_deref() { Some("simplified") => engine.set_net_mode(NetMode::Simplified), Some("off") => engine.set_net_mode(NetMode::Off), _ => {} }

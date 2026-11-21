@@ -6,6 +6,7 @@ const status = (t) => { document.getElementById('status').textContent = t; };
 // Errors are counted in the header (the developer tools are not open in normal use).
 let errors = 0, lastError = '';
 function report(what, e) {
+  diagLog('error', `${what}: ${(e && (e.stack || e.message || e.reason)) || e}`);
   errors += 1; lastError = `${what}: ${(e && (e.message || e.reason || e)) || e}`.slice(0, 160);
   if (new URLSearchParams(location.search).has('debug') || window.STORM_DEBUG) lastError += ' | ' + String(e && e.stack).slice(0, 400);
   const el = document.getElementById('errors');
@@ -833,7 +834,7 @@ async function startSim(map) {
   if (info.scenario) status(t('status.scenario', info.scenario, info.units.length));
   showBanner();
   // God eyes (lot P4.10, decision 4): the truth, for checking and debriefing; off by default.
-  document.getElementById('god').onclick = () => setAres(!aresOn());
+  document.getElementById('god').onclick = () => (aresOn() ? setAres(false) : requestAres());
   // The ARES badge of the time bar: a click leaves Ares mode (P, 21/11/2026).
   const flag = document.getElementById('godflag');
   flag.title = t('tip.ares_off');
@@ -1497,6 +1498,8 @@ function doMenu(id) {
   // The missions window also holds the objectives (lot P9.4).
   if (id === 'panel:objectives' || id === 'cmd:mission' || id === 'cmd:objectives') { openPanel('missions'); return; }
   if (id === 'cmd:doctrine') { openPanel('doctrine'); return; }
+  // F5 (AI decisions): the window, and Ares mode behind its access code when it is off.
+  if (id === 'panel:ai') { openPanel('ai'); if (!aresOn()) requestAres(); return; }
   if (id.startsWith('panel:')) { openPanel(id.slice(6)); return; }
   if (id.startsWith('view:theme:') || id.startsWith('view:symb:')) {
     const sel = document.getElementById(id.startsWith('view:theme:') ? 'theme' : 'symbology');
@@ -1505,13 +1508,14 @@ function doMenu(id) {
     return;
   }
   if (id === 'help:about') { about(); return; }
+  if (id === 'help:log') { showLogPath(); return; }
   if (id === 'game:home') { HOME.show('scenarios'); return; }
   if (id === 'game:new' || id === 'game:open') { HOME.show('scenarios'); return; }
   if (id === 'game:briefing') { openPanel('briefing'); return; }
   if (id === 'opt:keys_changed') { MENUBAR.refresh(); return; }
-  if (id === 'view:ares') { setAres(!aresOn()); return; }
+  if (id === 'view:ares') { if (aresOn()) setAres(false); else requestAres(); return; }
   if (id === 'view:ares_off') { setAres(false); return; }
-  if (id === 'view:ares_on') { setAres(true); return; }
+  if (id === 'view:ares_on') { requestAres(); return; }
   if (id.startsWith('edit:')) { try { localStorage.setItem('storm.edtab', { 'edit:missions': 'missions', 'edit:formations': 'forces', 'edit:objectives': 'objectives', 'edit:weather': 'general' }[id] || 'general'); } catch { /* storage unavailable */ } openPanel('editor'); return; }
   if (id === 'opt:settings' || id === 'opt:realism' || id === 'opt:display' || id === 'opt:units' || id === 'opt:time' || id === 'opt:keys' || id === 'help:keys') { openPanel('options'); return; }
   // From the briefing window: the clock was started; forget a stale stop banner and take the keyboard.
@@ -2654,7 +2658,7 @@ function drawEditor(map, features) {
 }
 
 // ---- Ares mode (lot P4.10), switched from the menu, the badge, a shortcut or the AI window ----
-const ARES = { on: false };
+const ARES = { on: false, cleared: false };
 function aresOn() { return ARES.on || !!(SIM.frame && SIM.frame.god); }
 function setAres(on) {
   ARES.on = on;
@@ -2663,4 +2667,59 @@ function setAres(on) {
   tauri.core.invoke('ui_ares', { on }).catch((e) => report('ares', e));
   MENUBAR.check('view:ares', on);
   document.getElementById('godflag').textContent = on ? 'ARES' : '';
+}
+
+/** Help > Diagnostic log: where the session file is (P, 21/11/2026). */
+async function showLogPath() {
+  const el = document.getElementById('about');
+  let info = { folder: '', file: '' };
+  try { info = await tauri.core.invoke('log_info'); } catch { /* none */ }
+  el.innerHTML = `<div class="hd"><b>${esc(t('diag.title'))}</b> <button class="mini close">✕</button></div><p>${esc(t('diag.text'))}</p>`
+    + `<p class="small">${esc(t('diag.file'))}<br><code>${esc(info.file)}</code></p><p class="small">${esc(t('diag.folder'))}<br><code>${esc(info.folder)}</code></p>`;
+  el.style.display = 'block';
+  el.querySelector('.close').onclick = () => { el.style.display = 'none'; };
+}
+
+// ---- Ares access (P, 21/11/2026): a restricted-access screen, the code asked once per run -------
+const ARES_CODE = 'PA543';
+function requestAres() {
+  if (ARES.cleared) { setAres(true); return; }
+  if (tauri) { tauri.core.invoke('ui_focus_main').catch(() => {}); setTimeout(() => tauri.core.invoke('ui_focus_main').catch(() => {}), 700); }
+  let el = document.getElementById('aresgate');
+  if (!el) { el = document.createElement('div'); el.id = 'aresgate'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="ag-box" role="dialog" aria-modal="true" aria-labelledby="ag-t">
+    <div class="ag-band"></div>
+    <div class="ag-body">
+      <div class="ag-sign" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><path d="M50 50 L28 12 A44 44 0 0 1 72 12 Z M50 50 L94 50 A44 44 0 0 1 72 88 Z M50 50 L28 88 A44 44 0 0 1 6 50 Z"/><circle class="hub" cx="50" cy="50" r="9"/></svg></div>
+      <div class="ag-text">
+        <div class="ag-k">${esc(t('ares.classified'))}</div>
+        <h2 id="ag-t">${esc(t('ares.title'))}</h2>
+        <p>${esc(t('ares.text'))}</p>
+        <label class="ag-field"><span>${esc(t('ares.code'))}</span><input type="password" autocomplete="off" spellcheck="false" maxlength="24"></label>
+        <div class="ag-msg" aria-live="assertive"></div>
+        <div class="ag-btns"><button class="ag-cancel">${esc(t('ares.cancel'))}</button><button class="ag-ok">${esc(t('ares.enter'))}</button></div>
+      </div>
+    </div>
+    <div class="ag-band"></div>
+  </div>`;
+  el.hidden = false;
+  const input = el.querySelector('input'), msg = el.querySelector('.ag-msg'), box = el.querySelector('.ag-box');
+  const close = () => { el.hidden = true; el.innerHTML = ''; };
+  const ok = () => {
+    if (input.value.trim().toUpperCase() === ARES_CODE) {
+      ARES.cleared = true;
+      diagLog('info', 'Ares access granted');
+      msg.textContent = t('ares.granted'); msg.className = 'ag-msg ok';
+      setTimeout(() => { close(); setAres(true); }, 450);
+    } else {
+      diagLog('warn', 'Ares access refused');
+      msg.textContent = t('ares.refused'); msg.className = 'ag-msg bad';
+      box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+      input.select();
+    }
+  };
+  el.querySelector('.ag-ok').onclick = ok;
+  el.querySelector('.ag-cancel').onclick = close;
+  input.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') ok(); if (e.key === 'Escape') close(); };
+  setTimeout(() => input.focus(), 30);
 }
