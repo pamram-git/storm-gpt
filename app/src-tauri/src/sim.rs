@@ -180,7 +180,7 @@ fn metas(base: &Base, engine: &Engine, names: &BTreeMap<u32, String>) -> Vec<Uni
 }
 
 /// Scenarios built into the application (lot P9.8): id, TOML text. The first is the default.
-const BUILTIN: [(&str, &str); 5] = [("suwalki", DEMO), ("ia", AI), ("raid", RAID), ("crepuscule", DUSK), ("reseaux", NETS)];
+pub(crate) const BUILTIN: [(&str, &str); 5] = [("suwalki", DEMO), ("ia", AI), ("raid", RAID), ("crepuscule", DUSK), ("reseaux", NETS)];
 
 /// A scenario ready to run: engine, title, call signs, id and TOML text (for the briefing).
 struct Built { engine: Engine, title: String, names: BTreeMap<u32, String>, id: String, text: String }
@@ -206,7 +206,7 @@ fn scenario(base: &Base) -> Result<Built, String> {
 }
 
 /// Folder of the player's scenario files: `STORM_SCENARIOS`, else `Documents\STORM\scenarios`.
-fn scenarios_dir() -> PathBuf {
+pub(crate) fn scenarios_dir() -> PathBuf {
     if let Some(p) = std::env::var_os("STORM_SCENARIOS") {
         return PathBuf::from(p);
     }
@@ -297,6 +297,9 @@ impl Sim {
             ocean: Mutex::new(None),
         }
     }
+
+    /// Equipment base (lot P9.10: the editor searches it).
+    pub(crate) fn base(&self) -> Option<Arc<Base>> { self.base.clone() }
 
     /// Call signs of the running scenario's units.
     fn names(&self) -> BTreeMap<u32, String> { self.names.lock().map(|n| n.clone()).unwrap_or_default() }

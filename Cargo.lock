@@ -3545,6 +3545,7 @@ name = "storm-app"
 version = "0.0.30"
 dependencies = [
  "serde",
+ "serde_json",
  "storm-ai",
  "storm-core",
  "storm-data",

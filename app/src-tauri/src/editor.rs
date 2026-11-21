@@ -1,0 +1,117 @@
+//! Minimal scenario editor (lot P9.10, screen S-06): the scenario file as data for the editor
+//! window, searches in the equipment base, checks and saves as TOML in the scenarios folder.
+//! The engine is not touched: a saved scenario is played with « New simulation ».
+
+use crate::sim::{scenarios_dir, Sim, BUILTIN};
+use std::path::PathBuf;
+
+/// An empty scenario: blue against red over the Baltic, now plus a year.
+const BLANK: &str = r#"[scenario]
+name = "Nouveau scénario"
+description = ""
+start = "2027-06-15T06:00:00Z"
+seed = 1
+
+[weather]
+wind_from = 270
+wind_kt = 10
+cloud_cover = 0.3
+visibility_km = 20
+temperature_c = 15
+"#;
+
+#[derive(serde::Serialize)]
+pub struct EditorDoc {
+    /// Built-in id, file path, or empty for a new scenario.
+    id: String,
+    /// File name it will be saved under.
+    file: String,
+    data: serde_json::Value,
+}
+
+/// Opens a scenario in the editor: a built-in (a copy is saved), a file of the scenarios
+/// folder, or a new one (`id` absent).
+#[tauri::command(async)]
+pub fn editor_open(id: Option<String>) -> Result<EditorDoc, String> {
+    let (id, file, text) = match id.as_deref() {
+        None | Some("") => (String::new(), "nouveau-scenario.toml".to_string(), BLANK.to_string()),
+        Some(k) => match BUILTIN.iter().find(|(b, _)| b == &k) {
+            Some((b, t)) => (String::new(), format!("{b}-copie.toml"), (*t).to_string()),
+            None => {
+                let p = PathBuf::from(k);
+                if p.parent() != Some(scenarios_dir().as_path()) { return Err("scenario outside the scenarios folder".into()); }
+                let text = std::fs::read_to_string(&p).map_err(|e| format!("{k}: {e}"))?;
+                (k.to_string(), p.file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default(), text)
+            }
+        },
+    };
+    let f = storm_scenario::file::parse(&text)?;
+    Ok(EditorDoc { id, file, data: serde_json::to_value(&f).map_err(|e| e.to_string())? })
+}
+
+#[derive(serde::Serialize)]
+pub struct Found { key: String, name: String, domain: String, detail: String }
+
+/// Platforms (by name or class) or formations (by name or nation) of the base, 60 at most.
+#[tauri::command(async)]
+pub fn editor_search(sim: tauri::State<'_, Sim>, what: String, query: String, domain: Option<String>) -> Result<Vec<Found>, String> {
+    let base = sim.base().ok_or("engine not running")?;
+    let q = query.trim().to_lowercase();
+    let mut out = Vec::new();
+    if what == "formation" {
+        for f in &base.formations {
+            if !q.is_empty() && !f.name.to_lowercase().contains(&q) && f.nation.to_lowercase() != q { continue; }
+            out.push(Found { key: f.key.clone(), name: f.name.clone(), domain: "Ground".into(), detail: format!("{} · {} véh.", f.nation, f.members.len()) });
+            if out.len() >= 60 { break; }
+        }
+    } else {
+        for p in &base.platforms {
+            let dom = format!("{:?}", p.domain);
+            if domain.as_deref().is_some_and(|d| d != dom) { continue; }
+            if !q.is_empty() && !p.name.to_lowercase().contains(&q) && !p.class.to_lowercase().contains(&q) { continue; }
+            out.push(Found { key: p.key.clone(), name: p.name.clone(), domain: dom, detail: format!("{} · {}", p.class, p.nations.join(" ")) });
+            if out.len() >= 60 { break; }
+        }
+    }
+    Ok(out)
+}
+
+#[derive(serde::Serialize)]
+pub struct Checked { ok: bool, message: String, units: u32, summary: Option<storm_scenario::file::Summary> }
+
+/// The scenario as TOML, once it reads back and builds a world with this base.
+fn checked(sim: &Sim, data: serde_json::Value) -> Result<(String, Checked), String> {
+    let base = sim.base().ok_or("engine not running")?;
+    let f: storm_scenario::file::ScenarioFile = serde_json::from_value(data).map_err(|e| format!("scenario: {e}"))?;
+    let text = storm_scenario::file::to_toml(&f)?;
+    let c = match storm_scenario::file::load(&text, &base) {
+        Ok(l) => Checked { ok: true, message: String::new(), units: l.engine.unit_count() as u32, summary: storm_scenario::file::summary(&text).ok() },
+        Err(e) => Checked { ok: false, message: e, units: 0, summary: None },
+    };
+    Ok((text, c))
+}
+
+/// Checks the scenario: does it build a world?
+#[tauri::command(async)]
+pub fn editor_check(sim: tauri::State<'_, Sim>, data: serde_json::Value) -> Result<Checked, String> {
+    Ok(checked(&sim, data)?.1)
+}
+
+#[derive(serde::Serialize)]
+pub struct Saved { id: String, file: String, check: Checked }
+
+/// Saves the scenario in the scenarios folder (even when it does not build yet, so that work is
+/// not lost; the check says what is wrong). Returns its id for « New simulation ».
+#[tauri::command(async)]
+pub fn editor_save(sim: tauri::State<'_, Sim>, data: serde_json::Value, file: String) -> Result<Saved, String> {
+    let mut name: String = file.trim().chars().map(|c| if c.is_alphanumeric() || c == '-' || c == '_' || c == '.' { c } else { '-' }).collect();
+    if name.is_empty() || name.starts_with('.') { return Err("invalid file name".into()); }
+    if !name.to_lowercase().ends_with(".toml") { name.push_str(".toml"); }
+    let (text, check) = checked(&sim, data)?;
+    let dir = scenarios_dir();
+    std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    let path = dir.join(&name);
+    let head = "# STORM — scénario enregistré par l'éditeur (lot P9.10).\n\n";
+    std::fs::write(&path, format!("{head}{text}")).map_err(|e| format!("{}: {e}", path.display()))?;
+    Ok(Saved { id: path.display().to_string(), file: name, check })
+}

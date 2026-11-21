@@ -1303,15 +1303,33 @@ function startPlans(map) {
   refreshPlans();
   if (!tauri) return;
   tauri.event.listen('draw_mission', (e) => startDrawMission(map, e.payload));
+  // Scenario editor (lot P9.10): pick a point or draw a zone, show what is being edited, try it.
+  tauri.event.listen('editor_pick', (e) => {
+    cancelDraw();
+    PLANS.draw = { editor: e.payload.tag, point: e.payload.mode === 'point' };
+    map.getCanvas().style.cursor = 'crosshair';
+    notice(t(e.payload.mode === 'point' ? 'ed.pick_point' : 'ed.pick_zone'));
+  });
+  tauri.event.listen('editor_overlay', (e) => drawEditor(map, e.payload));
+  tauri.event.listen('editor_test', (e) => { HOME.start_id(e.payload); });
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && PLANS.draw) { cancelDraw(); notice(t('mission.draw_cancelled')); } });
   const canvas = map.getCanvasContainer();
   canvas.addEventListener('mousedown', (ev) => {
     if (!PLANS.draw || ev.button !== 0) return;
     ev.preventDefault(); ev.stopPropagation();
     clearTimeout(RADIAL.timer);
-    map.dragPan.disable();
     const r = canvas.getBoundingClientRect();
     const c = map.unproject([ev.clientX - r.left, ev.clientY - r.top]);
+    // Scenario editor (lot P9.10): a point is one click.
+    if (PLANS.draw.editor && PLANS.draw.point) {
+      const tag = PLANS.draw.editor;
+      cancelDraw();
+      BOX.justDone = true; setTimeout(() => { BOX.justDone = false; }, 300);
+      tauri.event.emit('editor_picked', { tag, lat: c.lat, lon: c.lng }).catch(() => {});
+      notice(t('ed.picked'));
+      return;
+    }
+    map.dragPan.disable();
     const radiusAt = (m) => { const p = map.unproject([m.clientX - r.left, m.clientY - r.top]); return haversineM(c, p); };
     const show = (rad) => {
       const data = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring(c.lng, c.lat, rad)] } }] };
@@ -1332,6 +1350,7 @@ function startPlans(map) {
       const spec = PLANS.draw;
       cancelDraw();
       if (!spec) return;
+      if (spec.editor) { tauri.event.emit('editor_picked', { tag: spec.editor, lat: c.lat, lon: c.lng, radius_km: rad / 1000 }).catch(() => {}); notice(t('ed.picked')); return; }
       try {
         const id = await tauri.core.invoke('sim_mission_new', { seq: ++SIM.seq, kind: spec.kind, lat: c.lat, lon: c.lng, radiusKm: rad / 1000, alt: spec.alt ?? null, domains: spec.domains ?? null });
         const ids = spec.assign ? ownSelection() : [];
@@ -1491,6 +1510,7 @@ function doMenu(id) {
   if (id === 'game:new' || id === 'game:open') { HOME.show('scenarios'); return; }
   if (id === 'game:briefing') { openPanel('briefing'); return; }
   if (id === 'opt:keys_changed') { MENUBAR.refresh(); return; }
+  if (id.startsWith('edit:')) { try { localStorage.setItem('storm.edtab', { 'edit:missions': 'missions', 'edit:formations': 'forces', 'edit:objectives': 'objectives', 'edit:weather': 'general' }[id] || 'general'); } catch { /* storage unavailable */ } openPanel('editor'); return; }
   if (id === 'opt:settings' || id === 'opt:realism' || id === 'opt:display' || id === 'opt:units' || id === 'opt:time' || id === 'opt:keys' || id === 'help:keys') { openPanel('options'); return; }
   // From the briefing window: the clock was started; forget a stale stop banner and take the keyboard.
   if (id === 'time:run') { const n = document.getElementById('stopnote'); if (n) n.hidden = true; UNTIL.tick = null; window.focus(); return; }
@@ -2567,6 +2587,12 @@ const HOME = {
     else if (a === 'load') { this.hide(); document.getElementById('load').click(); }
     else if (a === 'quit') tauri.core.invoke('app_quit');
   },
+  /** A scenario saved by the editor: started at once (lot P9.10). */
+  async start_id(id) {
+    this.list = await tauri.core.invoke('sim_scenarios').catch(() => this.list);
+    if (!this.el) { this.el = document.createElement('div'); this.el.id = 'home'; this.el.hidden = true; document.body.appendChild(this.el); }
+    return this.launch(id);
+  },
   async launch(id) {
     const entry = this.list && this.list.entries.find((e) => e.id === id);
     if (this.busy || !entry || !entry.summary) return;
@@ -2607,3 +2633,20 @@ window.addEventListener('storage', (e) => {
   if (e.key === 'storm.compact') setCompact(e.newValue === '1');
   if (e.key === 'storm.flashes') { FLASH.on = e.newValue !== '0'; MENUBAR.check('opt:flashes', FLASH.on); }
 });
+
+/** What the scenario editor holds, on the map: bases, units, formations, zones (lot P9.10). */
+function drawEditor(map, features) {
+  const data = { type: 'FeatureCollection', features: features || [] };
+  const colour = ['match', ['get', 's'], 1, '#e0705f', 2, '#c7a458', '#7fb0d8'];
+  try {
+    if (!map.getSource('editor_ov')) {
+      map.addSource('editor_ov', { type: 'geojson', data });
+      map.addLayer({ id: 'editor_zone', type: 'line', source: 'editor_ov', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'line-color': colour, 'line-width': 1.6, 'line-dasharray': [4, 2] } });
+      map.addLayer({ id: 'editor_pt', type: 'circle', source: 'editor_ov', filter: ['==', ['geometry-type'], 'Point'],
+        paint: { 'circle-radius': ['match', ['get', 'k'], 'base', 5, 'formation', 7, 6], 'circle-color': colour, 'circle-stroke-color': '#000', 'circle-stroke-width': 1, 'circle-opacity': 0.85 } });
+      map.addLayer({ id: 'editor_lbl', type: 'symbol', source: 'editor_ov',
+        layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-allow-overlap': false },
+        paint: { 'text-color': colour, 'text-halo-color': '#000', 'text-halo-width': 1 } });
+    } else map.getSource('editor_ov').setData(data);
+  } catch { /* style being replaced */ }
+}

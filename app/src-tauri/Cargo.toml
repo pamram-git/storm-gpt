@@ -22,6 +22,7 @@ storm-scenario.workspace = true
 storm-ai.workspace = true
 storm-geo.workspace = true
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 
 [lints]
 workspace = true

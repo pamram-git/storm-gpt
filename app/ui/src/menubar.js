@@ -18,7 +18,7 @@ const MENUBAR = (() => {
     ['windows', [[ 'panel:oob', 'act', 'F6' ], [ 'panel:card', 'act', 'F2' ], [ 'panel:contacts', 'act', 'F3' ], [ 'panel:journal', 'act', 'F4' ], [ 'panel:ai', 'act', 'F5' ], '-',
       [ 'panel:table', 'act', 'F7' ], [ 'panel:todo', 'act', 'F8' ], [ 'panel:losses', 'act', 'F12' ], '-', [ 'panel:missions', 'act', 'F9' ], [ 'panel:objectives', 'act' ], [ 'panel:doctrine', 'act', 'F11' ], [ 'panel:why', 'act', 'F10' ]]],
     ['command', [[ 'cmd:mission', 'act' ], [ 'cmd:objectives', 'act' ], [ 'cmd:doctrine', 'act' ], [ 'cmd:posts', L ], [ 'cmd:emcon', L ]]],
-    ['editors', [[ 'edit:scenario', L ], [ 'edit:missions', L ], [ 'edit:formations', L ], [ 'edit:objectives', L ], [ 'edit:weather', L ]]],
+    ['editors', [[ 'edit:scenario' ], [ 'edit:missions' ], [ 'edit:formations' ], [ 'edit:objectives' ], [ 'edit:weather' ]]],
     ['options', [[ 'opt:settings' ], '-', [ 'opt:realism' ], [ 'opt:display' ], [ 'opt:units' ], [ 'opt:time' ],
       { sub: 'menu.opt.lang', items: [[ 'opt:lang:fr', C ], [ 'opt:lang:en', C ]] }, [ 'opt:compact', C ], [ 'opt:flashes', C ], [ 'opt:keys' ], [ 'opt:folders', L ]]],
     ['help', [[ 'help:keys' ], [ 'help:palette', 'act', 'Ctrl+K' ], [ 'help:about' ]]],

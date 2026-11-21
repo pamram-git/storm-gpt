@@ -68,37 +68,37 @@ use storm_data::{Base, Domain};
 
 const KT: f64 = 1852.0 / 3600.0;
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ScenarioFile {
     pub scenario: Header,
     #[serde(default)]
     pub weather: Option<WeatherSpec>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub base: Vec<BaseSpec>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub route: Vec<RouteSpec>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub unit: Vec<UnitFileSpec>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub formation: Vec<FormationFileSpec>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub battery: Vec<BatteryFileSpec>,
     /// Command posts and order delays (lot P7.6).
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub command: Vec<CommandFileSpec>,    /// Sides commanded by the AI (lot P8.1).
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub ai: Vec<AiFileSpec>,
     /// Objectives of the sides by phase (lot P8.2).
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub objective: Vec<ObjectiveFileSpec>,
     /// Missions set by the scenario (lot P8.2): standing orders for named units.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub mission: Vec<MissionFileSpec>,
 }
 
 /// A circular zone: centre in degrees and radius in km.
-#[derive(Debug, Deserialize, Clone, Copy)]
+#[derive(Debug, Deserialize, serde::Serialize, Clone, Copy)]
 #[serde(deny_unknown_fields)]
 pub struct ZoneFileSpec { pub lat: f64, pub lon: f64, pub radius_km: f64 }
 
@@ -111,7 +111,7 @@ impl ZoneFileSpec {
 /// An objective (decision 4 of lot P8): kind "tenir", "prendre", "interdire" (with `domains`:
 /// "air", "surface", "sous-marin", "terre"), "detruire" (with `platforms`, keys or names; any if
 /// absent), "proteger" (with `units`) or "durer" (with `until_min`, minutes from the start).
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ObjectiveFileSpec {
     pub side: String,
@@ -119,11 +119,11 @@ pub struct ObjectiveFileSpec {
     pub kind: String,
     #[serde(default)]
     pub zone: Option<ZoneFileSpec>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub domains: Vec<String>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub platforms: Vec<String>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub units: Vec<String>,
     #[serde(default)]
     pub until_min: Option<f64>,
@@ -138,7 +138,7 @@ fn unit_value() -> f64 { 1.0 }
 /// `domains`), "escorte" (with `lead`, the name of another mission), "suppression",
 /// "patrouille-navale", "anti-sous-marine", "attaque", "defense", "freinage" (with `fallback`),
 /// "reconnaissance"; `alt` in metres for aircraft.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct MissionFileSpec {
     pub side: String,
@@ -146,11 +146,11 @@ pub struct MissionFileSpec {
     pub kind: String,
     #[serde(default)]
     pub zone: Option<ZoneFileSpec>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub units: Vec<String>,
     #[serde(default)]
     pub alt: Option<f64>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub domains: Vec<String>,
     #[serde(default)]
     pub lead: Option<String>,
@@ -173,7 +173,7 @@ fn domain_bits(list: &[String], what: &str) -> Result<u8, String> {
 /// A side given to the AI (lot P8.1): doctrine ("otan", "russie"), profile ("agressif",
 /// "prudent" by default, "methodique", "opportuniste") and difficulty ("recrue", "veteran" by
 /// default, "expert").
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct AiFileSpec {
     pub side: String,
@@ -183,20 +183,20 @@ pub struct AiFileSpec {
     #[serde(default)]
     pub difficulty: Option<String>,
     /// Initial intelligence on the enemy (lot P8.3): estimated groups.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub intel: Vec<IntelFileSpec>,
 }
 
 /// An estimated enemy group: centre (degrees), domain ("air", "surface", "sous-marin", "terre"),
 /// number of units, uncertainty (km).
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct IntelFileSpec { pub lat: f64, pub lon: f64, pub domain: String, #[serde(default)] pub count: Option<u32>, #[serde(default)] pub error_km: Option<f64> }
 
 /// Command post of a side (lot P7.6) and, once per scenario, the order delays: "none" (the
 /// default), "simplified" (transmission delay of the path to the unit) or "realistic" (plus the
 /// echelon's time to act).
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct CommandFileSpec {
     pub side: String,
@@ -210,7 +210,7 @@ pub struct CommandFileSpec {
 }
 
 /// An air-defence battery (lot P6.8): its members and its command post, by unit name.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct BatteryFileSpec {
     pub name: String,
@@ -221,7 +221,7 @@ pub struct BatteryFileSpec {
 
 /// A real order-of-battle formation (lot P6.3): its vehicles are created from the WinSPMBT
 /// formation of the base, sub-formations included, and take orders together.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct FormationFileSpec {
     pub name: String,
@@ -241,15 +241,15 @@ pub struct FormationFileSpec {
     pub roe: Option<String>,
     pub emcon: Option<String>,
     /// Vehicles to swap: [[base vehicle name, replacement name]] (e.g. another tank model).
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub replace: Vec<[String; 2]>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Header { pub name: String, pub start: String, #[serde(default)] pub seed: u64, #[serde(default)] pub description: String }
 
-#[derive(Debug, Default, Clone, Deserialize)]
+#[derive(Debug, Default, Clone, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct CondSpec {
     pub wind_from: Option<f64>,
@@ -263,16 +263,16 @@ pub struct CondSpec {
     pub temperature_c: Option<f64>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct WeatherSpec {
     #[serde(flatten)]
     pub default: CondSpec,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub zone: Vec<ZoneSpec>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ZoneSpec {
     pub name: String,
@@ -282,7 +282,7 @@ pub struct ZoneSpec {
     pub step: Vec<StepSpec>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct StepSpec {
     pub at_min: f64,
@@ -290,15 +290,15 @@ pub struct StepSpec {
     pub cond: CondSpec,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct BaseSpec { pub name: String, pub lat: f64, pub lon: f64, #[serde(default)] pub elevation_m: f64 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct RouteSpec { pub name: String, pub points: Vec<[f64; 2]> }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct UnitFileSpec {
     pub name: String,
@@ -394,6 +394,12 @@ pub fn weather(w: &WeatherSpec) -> Result<Weather, String> {
 }
 
 /// Load a scenario text against the compiled base.
+/// The scenario file as data (lot P9.10, editor): read, then written back as TOML (comments of
+/// the original are not kept).
+pub fn parse(text: &str) -> Result<ScenarioFile, String> { toml::from_str(text).map_err(|e| format!("scenario: {e}")) }
+
+pub fn to_toml(f: &ScenarioFile) -> Result<String, String> { toml::to_string(f).map_err(|e| format!("scenario: {e}")) }
+
 /// What the scenario chooser and the briefing show (lot P9.8), read without building the world.
 #[derive(Clone, Debug, Default, serde::Serialize)]
 pub struct Summary {
@@ -776,6 +782,19 @@ delay_min = 20
         assert_eq!(e.ai_sides(), vec![1]);
         let bad = format!("{TEXT}[[ai]]\nside = \"red\"\ndoctrine = \"martienne\"\n");
         assert!(load(&bad, &base()).err().unwrap().contains("unknown doctrine"));
+    }
+
+    #[test]
+    fn scenario_files_round_trip_through_the_editor_form() {
+        for text in [include_str!("../../../data/scenarios/ia-kaliningrad.toml"), include_str!("../../../data/scenarios/raid-baltique.toml"),
+                     include_str!("../../../data/scenarios/crepuscule-baltique.toml"), include_str!("../../../data/scenarios/reseaux-baltique.toml"),
+                     include_str!("../../../data/scenarios/suwalki-bataillon.toml")] {
+            let once = to_toml(&parse(text).unwrap()).unwrap();
+            let twice = to_toml(&parse(&once).unwrap()).unwrap();
+            assert_eq!(once, twice);
+            let (a, b) = (summary(text).unwrap(), summary(&once).unwrap());
+            assert_eq!((a.name, a.units, a.formations, a.objectives.len(), a.ai.len()), (b.name, b.units, b.formations, b.objectives.len(), b.ai.len()));
+        }
     }
 
     #[test]

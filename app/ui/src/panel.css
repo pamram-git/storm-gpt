@@ -338,3 +338,44 @@ body.panel[data-compact="1"] #debrief .lrow,body.panel[data-compact="1"] #debrie
 #options .krow button{min-width:74px}
 #options .krow button.grab{border-color:var(--unT);color:var(--unT)}
 body.panel[data-compact="1"] #options .orow{padding:2px 12px}
+
+/* ---- Scenario editor (lot P9.10) ---- */
+#editor{display:flex;flex-direction:column;height:100vh}
+#editor .hd span{color:var(--t4);font-size:13px}
+#editor .ebody{flex:1;overflow-y:auto;padding-bottom:12px}
+#editor .seg button,#editor .mini,#editor .tools button,#editor .pos button{height:26px;padding:0 10px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);font:inherit;font-size:13px;cursor:pointer}
+#editor .seg button.on{background:var(--act);color:var(--bg);border-color:var(--act)}
+#editor .tools button.prim{background:var(--prim);border-color:var(--primB);color:var(--primT);font-weight:600}
+#editor button:disabled{opacity:.5;cursor:default}
+#editor .lab.sect{display:flex;align-items:center;gap:10px;margin:14px 14px 6px;color:var(--t4);font-size:13px}
+#editor .lab.sect .mini{margin-left:auto}
+#editor .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:8px 14px}
+#editor .grid.body{background:var(--bg);border-bottom:1px solid var(--line)}
+#editor .f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--t4);min-width:0}
+#editor .f.wide{grid-column:1 / -1}
+#editor .f input,#editor .f select,#editor .f textarea,#editor .tools select{height:28px;padding:0 7px;background:var(--panel);color:var(--t0);border:1px solid var(--line2);font:inherit;font-size:13px;min-width:0}
+#editor .f textarea{height:auto;padding:6px 7px;resize:vertical}
+#editor .f input:focus,#editor .f select:focus,#editor .f textarea:focus{outline:none;border-color:var(--act)}
+#editor .row{display:flex;gap:8px;align-items:center}
+#editor .row input{flex:1}
+#editor .row.wrap{flex-wrap:wrap;gap:4px 12px}
+#editor .row .q{flex:0 0 42%}
+#editor .ck{display:flex;align-items:center;gap:5px;color:var(--t2);font-size:13px}
+#editor .pos{flex-direction:column}
+#editor .pos button{align-self:flex-start}
+#editor .pos small{color:var(--t3);font-size:12px}
+#editor .found{display:flex;flex-direction:column;max-height:200px;overflow-y:auto;border:1px solid var(--line2);background:var(--panel)}
+#editor .found button{display:flex;justify-content:space-between;gap:10px;text-align:left;padding:4px 8px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--t1);font:inherit;font-size:13px;cursor:pointer}
+#editor .found button:hover{background:var(--raised)}
+#editor .found small{color:var(--t4);font-size:12px}
+#editor .it{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+#editor .it.open{background:var(--raised)}
+#editor .ith{flex:1;display:flex;align-items:baseline;gap:10px;text-align:left;padding:6px 14px;border:0;background:none;color:var(--t0);font:inherit;font-size:13px;cursor:pointer;min-width:0}
+#editor .ith small{color:var(--t4);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#editor .del{border:0;background:none;color:var(--t4);padding:0 12px;cursor:pointer}
+#editor .del:hover{color:var(--hoT)}
+#editor .note{margin:4px 14px;color:var(--t4);font-size:12px;line-height:1.45}
+#editor p.ok{margin:6px 14px;color:var(--neT);font-size:13px}
+#editor p.bad{margin:6px 14px;color:var(--hoT);font-size:13px;white-space:pre-wrap}
+#editor .foot{padding:8px 14px;color:var(--t4);font-size:12px;border-top:1px solid var(--line)}
+#editor .found.wide{grid-column:1 / -1}
