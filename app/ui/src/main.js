@@ -413,7 +413,7 @@ function formationFeatures(f) {
   const features = [];
   for (const [fid, a] of acc) {
     const fm = SIM.formations.get(fid);
-    features.push({ type: 'Feature', id: fid, properties: { fid, s: fm.sidc, n: `${fm.name} (${a.n}/${fm.units.length})` },
+    features.push({ type: 'Feature', id: fid, properties: { fid, s: fm.sidc, n: `${fm.name} (${a.n}/${fm.units.length})`, hc: healthColour(a.n / fm.units.length) },
       geometry: { type: 'Point', coordinates: [a.lon / a.n, a.lat / a.n] } });
   }
   return { type: 'FeatureCollection', features };
@@ -559,6 +559,9 @@ function addUnits(map, theme) {
   map.addSource('formations', { type: 'geojson', data: SIM.frame ? formationFeatures(SIM.frame) : empty });
   map.addLayer({ id: 'fselected', type: 'circle', source: 'formations', filter: ['==', ['get', 'fid'], SIM.selFormation ?? -1],
     paint: { 'circle-radius': 16, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': TAC().select, 'circle-stroke-width': 2 } });
+  // Lot P9.6 bis: a ring in the colour of the strength left, once the formation has lost some.
+  map.addLayer({ id: 'fstrength', type: 'circle', source: 'formations', filter: ['!=', ['get', 'hc'], '#5fa36a'],
+    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 9, 7, 13, 10, 16], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': ['get', 'hc'], 'circle-stroke-width': 2, 'circle-stroke-opacity': 0.9 } });
   map.addLayer({ id: 'formations', type: 'symbol', source: 'formations',
     layout: { 'icon-image': ['get', 's'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
       'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.5, 7, 0.8, 10, 1],
@@ -656,6 +659,7 @@ async function startSim(map) {
       if (!map.getSource('munitions')) { try { addMunitions(map); } catch { /* style not parsed yet */ } }
       const mf = munitionFeatures(f);
       if (map.getSource('munitions')) { map.getSource('munitions').setData(mf.points); map.getSource('mun_tails').setData(mf.tails); }
+      drawDamage(map, f);
       showTime(f);
     }
     requestAnimationFrame(tick);
@@ -845,6 +849,7 @@ async function startSim(map) {
   startGroups(map);
   startRadial(map);
   startPlans(map);
+  refreshDamage();
   // A selection made in a panel window (order of battle, table view, "To do") may ask to centre.
   if (tauri) tauri.event.listen('centre', (e) => centreOn(map, e.payload.ids || []));
 }
@@ -1258,7 +1263,7 @@ function drawPlans(v) {
 function refreshPlans() {
   clearTimeout(PLANS.timer);
   if (!tauri) return;
-  tauri.core.invoke('sim_plans').then(drawPlans).catch(() => {}).finally(() => { PLANS.timer = setTimeout(refreshPlans, 2000); });
+  tauri.core.invoke('sim_plans').then((v) => { PLANS.last = v; drawPlans(v); }).catch(() => {}).finally(() => { PLANS.timer = setTimeout(refreshPlans, 2000); });
 }
 
 /** Draw a mission zone: press at its centre and drag out its radius (a click alone: 20 km).
@@ -1725,6 +1730,118 @@ async function attackWithItems(c, id) {
   return items;
 }
 
+// ---- Damage on the map (lot P9.6 bis) ------------------------------------------------------------
+// A bar under each of the player's damaged units (green, yellow, orange, red by what is left),
+// marks for the capabilities lost (radar, weapons, mobility, fire), wrecks crossed out and fading
+// for two minutes, the battle damage assessment under the contacts the player's fire struck.
+const DAMAGE = { status: null, timer: null };
+const HEALTH_C = ['#c9483f', '#d98a3a', '#d6b84a', '#5fa36a'];
+const healthColour = (left) => HEALTH_C[left >= 0.75 ? 3 : left >= 0.5 ? 2 : left >= 0.25 ? 1 : 0];
+
+function canvasImage(w, h, draw) {
+  const r = 2, c = document.createElement('canvas');
+  c.width = w * r; c.height = h * r;
+  const g = c.getContext('2d');
+  g.scale(r, r);
+  draw(g);
+  return { data: g.getImageData(0, 0, c.width, c.height), ratio: r };
+}
+function addImageOnce(map, id, w, h, draw) {
+  if (map.hasImage(id)) return;
+  const i = canvasImage(w, h, draw);
+  map.addImage(id, i.data, { pixelRatio: i.ratio });
+}
+/** Health bar: `tenths` of the bar left (0–10). */
+function barImage(map, tenths) {
+  const id = `hb${tenths}`;
+  addImageOnce(map, id, 26, 6, (g) => {
+    g.fillStyle = 'rgba(10,12,14,0.85)'; g.fillRect(0, 0, 26, 6);
+    g.fillStyle = healthColour(tenths / 10); g.fillRect(1, 1, 24 * tenths / 10, 4);
+  });
+  return id;
+}
+/** Marks of the capabilities lost, side by side: bits 1 radar, 2 weapons, 4 mobility, 8 fire. */
+function flagsImage(map, bits) {
+  const id = `df${bits}`;
+  const marks = [1, 2, 4, 8].filter((b) => bits & b);
+  addImageOnce(map, id, 12 * marks.length, 12, (g) => {
+    marks.forEach((b, i) => {
+      const x = 12 * i + 6, y = 6;
+      g.save();
+      g.fillStyle = 'rgba(10,12,14,0.85)'; g.beginPath(); g.arc(x, y, 5.6, 0, 2 * Math.PI); g.fill();
+      g.strokeStyle = '#e8b04a'; g.fillStyle = '#e8b04a'; g.lineWidth = 1.3;
+      if (b === 1) { g.beginPath(); g.arc(x - 1, y + 1, 3.2, -Math.PI * 0.85, -Math.PI * 0.15); g.stroke(); g.beginPath(); g.moveTo(x - 1, y + 1); g.lineTo(x + 2.5, y - 2.5); g.stroke(); }
+      if (b === 2) { g.beginPath(); g.arc(x, y, 3, 0, 2 * Math.PI); g.stroke(); g.beginPath(); g.moveTo(x, y - 4.2); g.lineTo(x, y + 4.2); g.moveTo(x - 4.2, y); g.lineTo(x + 4.2, y); g.stroke(); }
+      if (b === 4) { g.beginPath(); g.arc(x, y, 3.2, 0, 2 * Math.PI); g.stroke(); g.beginPath(); g.arc(x, y, 1, 0, 2 * Math.PI); g.fill(); }
+      if (b === 8) { g.fillStyle = '#e4683a'; g.beginPath(); g.moveTo(x, y - 4.5); g.quadraticCurveTo(x + 4, y, x + 2.2, y + 3.5); g.lineTo(x - 2.2, y + 3.5); g.quadraticCurveTo(x - 4, y, x, y - 4.5); g.fill(); }
+      // Out of action: a slash over the mark (not over the fire).
+      if (b !== 8) { g.strokeStyle = '#c9483f'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x - 4, y + 4); g.lineTo(x + 4, y - 4); g.stroke(); }
+      g.restore();
+    });
+  });
+  return id;
+}
+function wreckImage(map, own) {
+  const id = own ? 'wreck_own' : 'wreck_foe';
+  addImageOnce(map, id, 20, 20, (g) => {
+    g.lineCap = 'round';
+    g.strokeStyle = 'rgba(10,12,14,0.9)'; g.lineWidth = 5; g.beginPath(); g.moveTo(4, 4); g.lineTo(16, 16); g.moveTo(16, 4); g.lineTo(4, 16); g.stroke();
+    g.strokeStyle = own ? (SIDE_C()[0] || '#86a6bf') : (SIDE_C()[1] || '#c9483f'); g.lineWidth = 2.4;
+    g.beginPath(); g.moveTo(4, 4); g.lineTo(16, 16); g.moveTo(16, 4); g.lineTo(4, 16); g.stroke();
+  });
+  return id;
+}
+
+function refreshDamage() {
+  clearTimeout(DAMAGE.timer);
+  if (!tauri) return;
+  tauri.core.invoke('sim_status').then((v) => { DAMAGE.status = v; }).catch(() => {})
+    .finally(() => { DAMAGE.timer = setTimeout(refreshDamage, 1000); });
+}
+
+function drawDamage(map, f) {
+  const v = DAMAGE.status;
+  if (!v || !map.getStyle()) return;
+  const fc = (a) => ({ type: 'FeatureCollection', features: a });
+  const pos = new Map(f.units.map((u) => [u.id, u]));
+  const hurt = [], marks = [], wrecks = [], bda = [];
+  for (const h of v.hurt) {
+    const u = pos.get(h.id);
+    if (!u || !u.alive) continue;
+    const at = { type: 'Point', coordinates: [u.lon, u.lat] };
+    hurt.push({ type: 'Feature', properties: { i: barImage(map, Math.max(0, Math.min(10, Math.round(10 * (1 - h.dmg))))) }, geometry: at });
+    const bits = (h.radar ? 1 : 0) | (h.weapons ? 2 : 0) | (h.mobility ? 4 : 0) | (h.fire ? 8 : 0);
+    if (bits) marks.push({ type: 'Feature', properties: { i: flagsImage(map, bits) }, geometry: at });
+  }
+  for (const w of v.wrecks) {
+    const age = (f.tick - w.tick) / 12000;
+    if (age < 0 || age > 1) continue;
+    wrecks.push({ type: 'Feature', properties: { i: wreckImage(map, w.own), op: Math.max(0.15, 1 - age) }, geometry: { type: 'Point', coordinates: [w.lon, w.lat] } });
+  }
+  const cpos = new Map(f.contacts.map((c) => [c.contact, c]));
+  for (const b of v.bda) {
+    const c = cpos.get(b.contact);
+    if (c) bda.push({ type: 'Feature', properties: { t: t(`bda.${b.level}`), l: b.level }, geometry: { type: 'Point', coordinates: [c.lon, c.lat] } });
+  }
+  try {
+    if (!map.getSource('dmg_bars')) {
+      for (const id of ['dmg_bars', 'dmg_marks', 'wrecks', 'bda']) map.addSource(id, { type: 'geojson', data: fc([]) });
+      const sym = (z) => ['interpolate', ['linear'], ['zoom'], 4, z * 0.7, 8, z];
+      map.addLayer({ id: 'wrecks', type: 'symbol', source: 'wrecks', layout: { 'icon-image': ['get', 'i'], 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': sym(1) },
+        paint: { 'icon-opacity': ['get', 'op'] } });
+      map.addLayer({ id: 'dmg_bars', type: 'symbol', source: 'dmg_bars', layout: { 'icon-image': ['get', 'i'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
+        'icon-offset': [0, 15], 'icon-size': sym(1) } });
+      map.addLayer({ id: 'dmg_marks', type: 'symbol', source: 'dmg_marks', layout: { 'icon-image': ['get', 'i'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
+        'icon-anchor': 'left', 'icon-offset': [14, -10], 'icon-size': sym(1) } });
+      map.addLayer({ id: 'bda', type: 'symbol', source: 'bda', layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.6], 'text-anchor': 'top',
+        'text-allow-overlap': true }, paint: { 'text-color': ['match', ['get', 'l'], 'destroyed', '#e06b5f', 'damaged', '#e8a24a', '#d6c46a'], 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 1.2 } });
+    }
+    // Only what changed goes to the map (a new GeoJSON is re-tiled by the map worker).
+    const put = (id, a) => { const k = JSON.stringify(a); if (DAMAGE[id] === k) return; DAMAGE[id] = k; map.getSource(id).setData(fc(a)); };
+    put('dmg_bars', hurt); put('dmg_marks', marks); put('wrecks', wrecks); put('bda', bda);
+  } catch { /* style being replaced: drawn again on the next frame */ }
+}
+
 // ---- Command palette (lot P9.7): Ctrl+K, type a few letters, Enter ---------------------------------
 const PALETTE = { el: null, recent: (() => { try { return JSON.parse(localStorage.getItem('storm.palette') || '[]'); } catch { return []; } })() };
 const fold = (x) => String(x).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -1844,13 +1961,16 @@ function checkStops(f) {
   if (STOPS.inbound.size > 2000) STOPS.inbound.clear();
   // Missions ended and fuel at threshold: polled every 2 s (engine questions).
   const now = performance.now();
-  if (now - STOPS.lastCheck > 2000 && !f.paused && tauri) {
+  // Missions from the map's own poll; fuel only when that stop is on, every 3 s.
+  if (PLANS.last && PLANS.last !== STOPS.plansSeen) {
+    const v = PLANS.last;
+    STOPS.plansSeen = v;
+    const st = new Map(v.missions.map((m) => [m.id, m]));
+    if (STOPS.missions && !f.paused) for (const [id, m] of st) { const was = STOPS.missions.get(id); if (was === 'active' && (m.state === 'done' || m.state === 'failed')) stopNow({ k: 'mission', text: t(m.state === 'done' ? 'stop.mission_done' : 'stop.mission_failed', m.name), at: m.radius_km > 0 ? [m.lon, m.lat] : null }); }
+    STOPS.missions = new Map([...st].map(([id, m]) => [id, m.state]));
+  }
+  if (now - STOPS.lastCheck > 3000 && !f.paused && tauri && STOPS.on.fuel) {
     STOPS.lastCheck = now;
-    tauri.core.invoke('sim_plans').then((v) => {
-      const st = new Map(v.missions.map((m) => [m.id, m]));
-      if (STOPS.missions) for (const [id, m] of st) { const was = STOPS.missions.get(id); if (was === 'active' && (m.state === 'done' || m.state === 'failed')) stopNow({ k: 'mission', text: t(m.state === 'done' ? 'stop.mission_done' : 'stop.mission_failed', m.name), at: m.radius_km > 0 ? [m.lon, m.lat] : null }); }
-      STOPS.missions = new Map([...st].map(([id, m]) => [id, m.state]));
-    }).catch(() => {});
     tauri.core.invoke('sim_roster', {}).then((rows) => {
       const low = new Set(rows.filter((r) => r.fuel_low).map((r) => r.id));
       if (STOPS.fuel) for (const r of rows) if (low.has(r.id) && !STOPS.fuel.has(r.id)) { stopNow({ k: 'fuel', text: t('stop.fuel', r.name), at: [r.lon, r.lat] }); break; }

@@ -788,6 +788,8 @@ pub struct UnitCard {
     roe_from: String,
     /// Whether the unit has rules of its own (it can drop them and inherit again).
     roe_own: bool,
+    /// Lot P9.6 bis: damage of a combat vehicle.
+    vdamage: Option<VehDamageView>,
 }
 
 #[derive(serde::Serialize)]
@@ -961,7 +963,17 @@ pub struct DamageView {
     fires: u32,
     /// Systems out of action or destroyed, in words.
     systems: Vec<String>,
+    /// Lot P9.6 bis: every system with its state ("ok", "down", "destroyed"), grouped
+    /// ("sensor", "weapon", "propulsion", "command").
+    parts: Vec<PartView>,
 }
+
+#[derive(serde::Serialize)]
+pub struct PartView { group: &'static str, name: String, state: &'static str }
+
+/// Damage of a combat vehicle (lot P9.6 bis).
+#[derive(serde::Serialize)]
+pub struct VehDamageView { immobilised: bool, weapons_out: bool, optics_out: bool, crew_lost: u8, crew: u8, hits: u32 }
 
 /// Unit card: state, stores and task of one unit.
 #[tauri::command]
@@ -997,7 +1009,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             let kind = match m.kind { K::Radar => "sensor.radar", K::Esm => "sensor.esm", K::Visual => "sensor.visual", K::Infrared => "sensor.ir", K::SonarActive => "sensor.sonar_active", K::SonarPassive => "sensor.sonar_passive" };
             Some(SensorRow { name: m.name.clone(), kind: kind.into(), on: f.on, emits: m.kind.emits(), range_km: m.range_max / 1000.0, r50_km: m.radar.map(|r| r.r50_5m2 / 1000.0).unwrap_or(0.0) })
         }).collect();
-        use storm_core::engine::damage::SysState;
+        use storm_core::engine::damage::{SysKind, SysState};
         use storm_core::engine::weapons::WeaponKind as K;
         let hull = e.hull(u.id);
         let out_launchers: Vec<u16> = hull.map(|h| h.systems.iter().filter_map(|s| match (s.kind, s.state) {
@@ -1009,11 +1021,18 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             Some(WeaponRow { launcher: j as u16, name: m.name.clone(), kind: kind.into(), ready: l.ready, reserve: l.reserve + stores,
                              range_km: m.range_max.map(|r| r / 1000.0), out: out_launchers.contains(&(j as u16)), busy: l.salvo.is_some() })
         }).collect()).unwrap_or_default();
-        let damage = hull.filter(|h| h.dp_lost > 0.0).map(|h| DamageView {
+        let damage = hull.map(|h| DamageView {
             lost: (h.dp_lost / h.dp_max).min(1.0), flooding: h.flooding(), fires: h.zones.iter().filter(|z| z.fire > 0.0).count() as u32,
             systems: h.systems.iter().filter(|s| s.state != SysState::Ok).map(|s| t(if s.state == SysState::Destroyed { "sys.destroyed" } else { "sys.down" },
                 &[&storm_scenario::log::system_name(e, u.id, s.kind, lang())])).collect(),
+            parts: h.systems.iter().map(|s| PartView {
+                group: match s.kind { SysKind::Sensor(_) => "sensor", SysKind::Launcher(_) => "weapon", SysKind::Propulsion => "propulsion", SysKind::Command => "command" },
+                name: storm_scenario::log::system_name(e, u.id, s.kind, lang()),
+                state: match s.state { SysState::Ok => "ok", SysState::Damaged { .. } => "down", SysState::Destroyed => "destroyed" },
+            }).collect(),
         });
+        let vdamage = e.vehicle(u.id).map(|v| VehDamageView { immobilised: v.damage.immobilised, weapons_out: v.damage.weapons_out, optics_out: v.damage.optics_out,
+            crew_lost: v.damage.crew_lost, crew: v.crew, hits: v.damage.hits });
         // Radar or communications jammers (lot P7.5).
         let jamming = match (e.jammers(u.id).map(|v| v.iter().any(|j| j.on)), e.comms().jammers.get(&u.id).map(|v| v.iter().any(|j| j.on))) {
             (Some(a), Some(b)) => Some(a || b), (a, b) => a.or(b),
@@ -1029,7 +1048,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         ceiling: match u.motion { Motion::Air(i) => e.air_model(i).map_or(0.0, |m| m.ceiling), _ => 0.0 },
                         max_depth: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.max_depth), _ => 0.0 },
                         snorkel: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.snorkel), _ => 0.0 },
-                        off_road: e.off_road(u.id), roe_from: roe_from(e, u.id), roe_own: matches!(e.roe_origin(u.id), Some(storm_core::engine::weapons::Level::Unit)) })
+                        off_road: e.off_road(u.id), roe_from: roe_from(e, u.id), roe_own: matches!(e.roe_origin(u.id), Some(storm_core::engine::weapons::Level::Unit)), vdamage })
     })
 }
 
@@ -1217,6 +1236,120 @@ pub fn sim_ai(sim: tauri::State<'_, Sim>, god: bool) -> Result<AiView, String> {
             e.decisions().iter().rev().take(80).rev().map(|d| DecisionView { tick: d.tick.0, side: d.side, level: format!("{:?}", d.level), text: storm_scenario::i18n::msg(lang(), &d.text) }).collect()
         } else { Vec::new() };
         AiView { sides, missions, decisions }
+    })
+}
+
+// ---- Damage on the map (lot P9.6 bis) ---------------------------------------------------------
+
+#[derive(serde::Serialize)]
+pub struct HurtUnit {
+    id: u32,
+    /// Share of damage (0 intact, 1 wrecked), and the capabilities lost.
+    dmg: f64,
+    radar: bool,
+    weapons: bool,
+    mobility: bool,
+    fire: bool,
+}
+
+#[derive(serde::Serialize)]
+pub struct Wreck {
+    lat: f64,
+    lon: f64,
+    /// Tick it was destroyed; whose it was (0: the player's, 1: a contact of the player).
+    tick: u64,
+    own: bool,
+}
+
+#[derive(serde::Serialize)]
+pub struct Bda {
+    contact: u32,
+    /// "hit" (struck, effect unknown), "damaged", "destroyed".
+    level: &'static str,
+}
+
+#[derive(serde::Serialize)]
+pub struct StatusView { hurt: Vec<HurtUnit>, wrecks: Vec<Wreck>, bda: Vec<Bda> }
+
+/// What the engagement log has said so far about the player's fire (read once per event).
+#[derive(Default)]
+struct BdaCache { read: usize, shooter: BTreeMap<u32, UnitId>, seen: BTreeMap<UnitId, u8>, deaths: BTreeMap<UnitId, u64> }
+static BDA_CACHE: std::sync::Mutex<BdaCache> = std::sync::Mutex::new(BdaCache { read: 0, shooter: BTreeMap::new(), seen: BTreeMap::new(), deaths: BTreeMap::new() });
+
+/// What the map shows of damage (lot P9.6 bis): the player's damaged units and the capabilities
+/// they lost, the units destroyed in the last two minutes (the player's, and the contacts it was
+/// tracking or had hit), and the battle damage assessment of its contacts, from what its own
+/// fire did (a hit, a damage seen, a kill) — never from what it could not have seen.
+#[tauri::command]
+pub fn sim_status(sim: tauri::State<'_, Sim>) -> Result<StatusView, String> {
+    use storm_core::engine::combat::{Effect as VE, HitResult};
+    use storm_core::engine::damage::{SysKind, SysState};
+    use storm_core::engine::sense::SensorKind;
+    use storm_core::engine::weapons::{Event, Outcome};
+    sim.inspect(|e| {
+        let now = e.tick().0;
+        let side_of = |id: UnitId| e.unit(id).map(|u| u.side);
+        let mut hurt = Vec::new();
+        for u in e.units().into_iter().filter(|u| u.side == PLAYER_SIDE && u.alive) {
+            let (mut dmg, mut radar, mut weapons, mut mobility, mut fire) = (0.0, false, false, false, false);
+            if let Some(h) = e.hull(u.id) {
+                dmg = (h.dp_lost / h.dp_max).min(1.0);
+                fire = h.burning();
+                for sy in h.systems.iter().filter(|s| s.state != SysState::Ok) {
+                    match sy.kind {
+                        SysKind::Sensor(i) => { if e.fits(u.id).get(i as usize).and_then(|f| e.sensor_model(f.model)).is_some_and(|m| m.kind == SensorKind::Radar) { radar = true; } }
+                        SysKind::Launcher(_) => weapons = true,
+                        SysKind::Propulsion => mobility = true,
+                        SysKind::Command => {}
+                    }
+                }
+            }
+            if let Some(v) = e.vehicle(u.id) {
+                let crew = f64::from(v.crew.max(1));
+                dmg = dmg.max(f64::from(v.damage.crew_lost) / crew).max(if v.damage.immobilised || v.damage.weapons_out { 0.5 } else if v.damage.hits > 0 { 0.1 } else { 0.0 });
+                weapons |= v.damage.weapons_out;
+                mobility |= v.damage.immobilised;
+                radar |= v.damage.optics_out;
+            }
+            if dmg > 0.0 || radar || weapons || mobility || fire { hurt.push(HurtUnit { id: u.id.0, dmg, radar, weapons, mobility, fire }); }
+        }
+        // Battle damage assessment, from the player's own fire. The engagement log only grows:
+        // its new events are read once, into a cache (started again when the log is shorter,
+        // after a load).
+        let pic = e.picture(PLAYER_SIDE);
+        let log = e.engagements();
+        let mut cache = BDA_CACHE.lock().map_err(|_| ()).ok();
+        let Some(c) = cache.as_deref_mut() else { return StatusView { hurt, wrecks: vec![], bda: vec![] } };
+        if log.len() < c.read { *c = BdaCache::default(); }
+        let BdaCache { read, shooter, seen, deaths } = c;
+        let bump = |m: &mut BTreeMap<UnitId, u8>, u: UnitId, l: u8| { let x = m.entry(u).or_insert(0); *x = (*x).max(l); };
+        for ev in &log[*read..] {
+            match ev {
+                Event::Launch { munition, shooter: s, .. } => { shooter.insert(*munition, *s); }
+                Event::Effect { t, munition, target, outcome, .. } => {
+                    if *outcome == Outcome::Killed { deaths.insert(*target, t.0); }
+                    let mine = shooter.get(munition).and_then(|s| side_of(*s)) == Some(PLAYER_SIDE);
+                    if mine { match outcome { Outcome::Killed => bump(seen, *target, 3), Outcome::Damaged => bump(seen, *target, 2), Outcome::Impact => bump(seen, *target, 1), Outcome::Unharmed => {} } }
+                }
+                Event::DirectResult { t, shooter: s, target, result: HitResult::Hit { effect, .. }, .. } => {
+                    if matches!(effect, VE::Killed | VE::Exploded) { deaths.insert(*target, t.0); }
+                    if side_of(*s) == Some(PLAYER_SIDE) { bump(seen, *target, match effect { VE::Killed | VE::Exploded => 3, VE::Damaged => 2, VE::None => 1 }); }
+                }
+                Event::SystemHit { unit, .. } => { if seen.contains_key(unit) { bump(seen, *unit, 2); } }
+                Event::Sunk { t, unit } => { deaths.insert(*unit, t.0); if seen.contains_key(unit) { bump(seen, *unit, 3); } }
+                _ => {}
+            }
+        }
+        *read = log.len();
+        let bda = seen.iter().filter_map(|(u, l)| pic.track_of(*u).map(|tr| Bda { contact: tr.contact, level: match l { 3 => "destroyed", 2 => "damaged", _ => "hit" } })).collect();
+        let wrecks = deaths.iter().filter(|(_, t)| now.saturating_sub(**t) < 12_000).filter_map(|(id, t)| {
+            let u = e.unit(*id)?;
+            let own = u.side == PLAYER_SIDE;
+            // Someone else's wreck only if the player saw it go (tracked, or hit by its fire).
+            if !own && !(seen.contains_key(id) || pic.track_of(*id).is_some()) { return None; }
+            Some(Wreck { lat: u.lat / DEG, lon: u.lon / DEG, tick: *t, own })
+        }).collect();
+        StatusView { hurt, wrecks, bda }
     })
 }
 

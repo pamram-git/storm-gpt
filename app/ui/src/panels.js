@@ -458,11 +458,7 @@ async function refreshCard() {
       if (means) row(t('card.comms'), `<ul class="sensors">${means}</ul>`);
     }
     if (u.jamming != null) row(t('card.jamming'), own ? `<button class="mini" data-jam="${u.jamming ? 'off' : 'on'}">${t(u.jamming ? 'btn.jam_stop' : 'btn.jam_start')}</button>` : t(u.jamming ? 'card.jam_on' : 'card.jam_off'));
-    if (u.damage) {
-      const d = u.damage;
-      row(t('card.damage'), `${Math.round(100 * d.lost)} %${d.fires ? ` · ${t(d.fires > 1 ? 'card.fires' : 'card.fire', d.fires)}` : ''}${d.flooding > 0.005 ? ` · ${t('card.flooding', Math.round(100 * d.flooding))}` : ''}`);
-      if (d.systems.length) row(t('card.systems_hit'), `<ul class="sensors">${d.systems.map((x) => `<li class="off">${esc(x)}</li>`).join('')}</ul>`);
-    }
+    // Lot P9.6 bis: the damage state is a block of its own (below).
     if (u.weapons && u.weapons.length) {
       const km = (r) => { const m2 = Math.max(...r); return m2 > 0 ? `${Math.round(m2)} km` : ''; };
       const list = u.weapons.filter((w) => w.kind !== 'wk.decoy' || w.ready + w.reserve > 0).map((w) => {
@@ -472,18 +468,22 @@ async function refreshCard() {
       row(t('card.weapons'), `<ul class="sensors weapons">${list}</ul>`);
     }
     CARD.last = u;
+    const state = stateBlock(u);
     const conduct = own ? conductBlock(u) : '';
+    // "Why?" asked every 2 s at most (the card is redrawn twice a second).
     let why = '';
     if (own) {
-      try {
-        const w = await invoke('sim_why', { id });
-        why = `<div class="lab">${t('why.title')}</div><ul class="why">${w.map((x) => `<li class="${x.level}">${esc(x.text)}</li>`).join('')}</ul>`;
-      } catch { /* engine busy */ }
+      const now = performance.now();
+      if (!CARD.why || CARD.why.id !== id || now - CARD.why.at > 2000) {
+        try { CARD.why = { id, at: now, w: await invoke('sim_why', { id }) }; } catch { /* engine busy */ }
+      }
+      const w = CARD.why && CARD.why.id === id ? CARD.why.w : [];
+      why = `<div class="lab">${t('why.title')}</div><ul class="why">${w.map((x) => `<li class="${x.level}">${esc(x.text)}</li>`).join('')}</ul>`;
     }
     const atk = own && u.attack != null ? `<div class="lab">${t('card.attack')}<span>C${u.attack}</span></div><div class="seg"><button data-cancelatk="1">${t('btn.cancel_attack')}</button></div>` : '';
     // A slider being dragged is not redrawn under the pointer.
     if (CARD.sliding) return;
-    el.innerHTML = ident(m.name, m.platform || '', m.side) + `<table>${rows.join('')}</table>${gauge}<div class="ctl">${why}${atk}${conduct}${roe}${emcon}</div>`;
+    el.innerHTML = ident(m.name, m.platform || '', m.side) + `<table>${rows.join('')}</table>${gauge}${state}<div class="ctl">${why}${atk}${conduct}${roe}${emcon}</div>`;
   } catch (e) { report('card', e); }
 }
 
@@ -528,6 +528,37 @@ function conductBlock(u) {
   if (!ground) {
     h += `<div class="crow"><span class="k">${t('card.turn')}</span><b>${String(Math.round(u.hdg) % 360).padStart(3, '0')}°</b><span class="seg">`
       + [-90, -30, -10, 10, 30, 90].map((d) => `<button data-hdg="${d}">${d > 0 ? '+' : '−'}${Math.abs(d)}°</button>`).join('') + '</span></div>';
+  }
+  return h;
+}
+
+/** Damage state (lot P9.6 bis): integrity bar, fire and flooding, every system by group with
+ *  its state; for a combat vehicle, mobility, weapons, optics and crew. */
+const HEALTH_C2 = ['#c9483f', '#d98a3a', '#d6b84a', '#5fa36a'];
+function stateBlock(u) {
+  const d = u.damage, v = u.vdamage;
+  if (!d && !v) return '';
+  const left = d ? 1 - d.lost : v ? 1 - Math.max(v.crew ? v.crew_lost / v.crew : 0, v.immobilised || v.weapons_out ? 0.5 : 0) : 1;
+  const col = HEALTH_C2[left >= 0.75 ? 3 : left >= 0.5 ? 2 : left >= 0.25 ? 1 : 0];
+  const extra = [];
+  if (!u.alive) extra.push(t('task.destroyed'));
+  if (d && d.fires) extra.push(t(d.fires > 1 ? 'card.fires' : 'card.fire', d.fires));
+  if (d && d.flooding > 0.005) extra.push(t('card.flooding', Math.round(100 * d.flooding)));
+  let h = `<div class="lab">${t('state.title')}<span>${t('state.integrity', Math.round(100 * left))}${extra.length ? ` · ${extra.join(' · ')}` : ''}</span></div>`
+    + `<div class="hbar"><i style="width:${Math.round(100 * left)}%;background:${col}"></i></div>`;
+  const st = { ok: t('state.ok'), down: t('state.down'), destroyed: t('state.destroyed') };
+  if (d && d.parts.length) {
+    const groups = ['propulsion', 'sensor', 'weapon', 'command'];
+    h += '<div class="parts">' + groups.map((g) => {
+      const list = d.parts.filter((p) => p.group === g);
+      if (!list.length) return '';
+      return `<div class="pg"><span class="k">${t(`state.group.${g}`)}</span><ul>${list.map((p) => `<li class="${p.state}" title="${esc(st[p.state])}">${esc(p.name)}${p.state === 'ok' ? '' : ` <i>${esc(st[p.state])}</i>`}</li>`).join('')}</ul></div>`;
+    }).join('') + '</div>';
+  }
+  if (v) {
+    const items = [[t('state.mobility'), v.immobilised], [t('state.weapons'), v.weapons_out], [t('state.optics'), v.optics_out]];
+    h += `<div class="parts"><div class="pg"><span class="k">${t('state.vehicle')}</span><ul>${items.map(([l, out]) => `<li class="${out ? 'destroyed' : 'ok'}">${esc(l)}${out ? ` <i>${st.destroyed}</i>` : ''}</li>`).join('')}`
+      + `<li class="${v.crew_lost ? 'down' : 'ok'}">${t('state.crew', v.crew - v.crew_lost, v.crew)}</li><li class="ok">${t('state.hits', v.hits)}</li></ul></div></div>`;
   }
   return h;
 }

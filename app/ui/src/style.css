@@ -200,3 +200,7 @@ svg.prof text.thermo-t{fill:var(--un);font-size:10px}
 #stopnote[hidden]{display:none}
 #stopnote button.mini{height:24px;padding:0 10px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);cursor:pointer}
 .seg button{white-space:nowrap}
+/* Radial centre: a frosted disc so that the label reads over any map (P, 21/11/2026) */
+.radial-centre{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:6px;box-sizing:border-box;
+  background:color-mix(in srgb,var(--panel) 82%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  border:1px solid var(--line2);color:var(--t0);font-size:12px}

@@ -208,3 +208,16 @@ body.panel .seg button,body.panel .tools button,.ctxmenu .ctx-item{white-space:n
 #card .crow input[type=range]{flex:1;min-width:150px;accent-color:var(--act);height:22px;margin:0}
 #card .crow .now{color:var(--t4);font-size:12px;white-space:nowrap}
 #card .crow .now.moving{color:var(--unT)}
+/* Damage state (lot P9.6 bis) */
+#card .hbar{height:6px;margin:0 6px 8px;background:var(--raised);border:1px solid var(--line2)}
+#card .hbar i{display:block;height:100%}
+#card .parts{margin:0 6px 6px}
+#card .parts .pg{display:flex;gap:10px;padding:3px 0;border-bottom:1px solid var(--line)}
+#card .parts .k{flex-shrink:0;width:100px;color:var(--t4);font-size:13px}
+#card .parts ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:2px 12px}
+#card .parts li{position:relative;padding-left:12px;font-size:13px;color:var(--t2)}
+#card .parts li::before{content:'';position:absolute;left:0;top:6px;width:7px;height:7px;background:#5fa36a}
+#card .parts li.down::before{background:#d98a3a}
+#card .parts li.destroyed::before{background:#c9483f}
+#card .parts li.down,#card .parts li.destroyed{color:var(--t0)}
+#card .parts li i{font-style:normal;color:var(--t4);font-size:12px}

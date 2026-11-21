@@ -40,7 +40,7 @@ fn main() {
             // File reads happen off the webview thread.
             std::thread::spawn(move || responder.respond(geo::serve(&root, &request)));
         })
-        .invoke_handler(tauri::generate_handler![engine_check, geo::geo_info, sim::sim_info, sim::sim_subscribe, sim::sim_control, sim::sim_order, sim::sim_save, sim::sim_saves, sim::sim_load, sim::sim_env, sim::sim_unit, sim::ocean_profile, sim::terrain_info, sim::sim_god_eyes, sim::sim_log, sim::sim_networks, sim::sim_ai, sim::sim_contacts, sim::sim_brief, sim::sim_roster, sim::sim_attack, sim::sim_mission_new, sim::sim_mission_cancel, sim::sim_plans, sim::sim_why, sim::sim_doctrine, sim::sim_doctrine_set, ui::ui_get, ui::ui_select, ui::ui_ares, ui::open_panel, ui::open_panels, ui::ui_dict, ui::ui_lang, ui::app_quit])
+        .invoke_handler(tauri::generate_handler![engine_check, geo::geo_info, sim::sim_info, sim::sim_subscribe, sim::sim_control, sim::sim_order, sim::sim_save, sim::sim_saves, sim::sim_load, sim::sim_env, sim::sim_unit, sim::ocean_profile, sim::terrain_info, sim::sim_god_eyes, sim::sim_log, sim::sim_networks, sim::sim_ai, sim::sim_contacts, sim::sim_brief, sim::sim_roster, sim::sim_attack, sim::sim_mission_new, sim::sim_mission_cancel, sim::sim_plans, sim::sim_why, sim::sim_doctrine, sim::sim_status, sim::sim_doctrine_set, ui::ui_get, ui::ui_select, ui::ui_ares, ui::open_panel, ui::open_panels, ui::ui_dict, ui::ui_lang, ui::app_quit])
         .run(tauri::generate_context!())
         .expect("error while running STORM");
 }
