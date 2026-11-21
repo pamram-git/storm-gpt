@@ -58,16 +58,13 @@ const MENUBAR = (() => {
 
   function render() {
     bar.replaceChildren();
-    const brand = document.createElement('span');
-    brand.className = 'mb-brand';
-    brand.textContent = 'STORM';
-    bar.appendChild(brand);
     for (const [key, items] of TREE) {
       const top = document.createElement('div');
       top.className = 'mb-top';
       const b = document.createElement('button');
-      b.className = 'mb-title';
-      b.textContent = t(`menu.${key}`);
+      // The first menu (simulation: home, new, save, debriefing, quit) is the STORM mark itself (P, 21/11/2026).
+      b.className = key === 'game' ? 'mb-title mb-brand' : 'mb-title';
+      b.textContent = key === 'game' ? 'STORM' : t(`menu.${key}`);
       b.setAttribute('aria-haspopup', 'true');
       const drop = document.createElement('div');
       drop.className = 'mb-drop';

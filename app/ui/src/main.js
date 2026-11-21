@@ -1490,6 +1490,8 @@ function doMenu(id) {
   if (id === 'game:home') { HOME.show('scenarios'); return; }
   if (id === 'game:new' || id === 'game:open') { HOME.show('scenarios'); return; }
   if (id === 'game:briefing') { openPanel('briefing'); return; }
+  // From the briefing window: the clock was started; forget a stale stop banner and take the keyboard.
+  if (id === 'time:run') { const n = document.getElementById('stopnote'); if (n) n.hidden = true; UNTIL.tick = null; window.focus(); return; }
   if (id === 'game:debrief') { openPanel('debrief'); return; }
   if (id.startsWith('view:ui:')) { setUiTheme(id.slice(8)); return; }
   if (id === 'game:quit') { if (tauri) tauri.core.invoke('app_quit'); return; }
@@ -2544,15 +2546,18 @@ const HOME = {
       this.list.current = id;
       this.hide();
       openPanel('briefing');
-      // The view goes to the player's forces once the new world's first picture has come.
-      setTimeout(() => {
-        const own = (SIM.frame ? SIM.frame.units : []).filter((u) => u.alive && SIM.meta.get(u.id) && SIM.meta.get(u.id).side === 0);
-        if (!own.length) return;
+      // The view goes to the player's forces once a picture of the new world has come.
+      const before = SIM.frame, t0 = performance.now();
+      const fit = () => {
+        const f = SIM.frame;
+        const own = f && f !== before ? f.units.filter((u) => u.alive && SIM.meta.get(u.id) && SIM.meta.get(u.id).side === 0) : [];
+        if (!own.length) { if (performance.now() - t0 < 6000) setTimeout(fit, 250); return; }
         const lons = own.map((u) => u.lon), lats = own.map((u) => u.lat);
         SIM.map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: 160, maxZoom: 9, duration: 800 });
-      }, 700);
+      };
+      setTimeout(fit, 300);
       const al = document.getElementById('alert'); al.textContent = t('home.started', info.scenario); setTimeout(() => { al.textContent = ''; }, 5000);
-    } catch (e) { report('new game', e); }
+    } catch (e) { report('new simulation', e); }
     this.busy = false;
     if (!this.el.hidden) this.render('scenarios');
   },

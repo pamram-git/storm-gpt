@@ -378,6 +378,7 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
             tc.downgraded = false;
             subscribers.retain(|ch| ch.send(InvokeResponseBody::Raw(bytes.clone())).is_ok());
         }
+        if let Ok(mut c) = CLOCK.lock() { *c = (tc.paused, engine.tick().0); }
         let spent = now.elapsed();
         if spent < FRAME {
             std::thread::sleep(FRAME - spent);
@@ -709,9 +710,25 @@ pub fn sim_debrief(sim: tauri::State<'_, Sim>) -> Result<Debrief, String> {
         }
         let pname = |p: u32| base.platforms.get(p as usize).map(|p| p.name.clone()).unwrap_or_default();
         let mut chronology: Vec<storm_scenario::log::Line> = storm_scenario::log::lines(e, &names, &pname, None, 100_000, lang())
-            .into_iter().filter(|l| matches!(l.kind, "perte" | "avarie")).collect();
+            .into_iter().filter(|l| matches!(l.kind, "perte" | "avarie" | "touche")).collect();
         let n = chronology.len();
         if n > 400 { chronology.drain(..n - 400); }
+        // Units lost without a combat event (an aircraft out of fuel, a crash): at the end, no time.
+        use storm_core::engine::combat::{Effect as VE, HitResult};
+        use storm_core::engine::weapons::{Event, Outcome};
+        let mut killed = std::collections::BTreeSet::new();
+        for ev in e.engagements() {
+            match ev {
+                Event::Effect { target, outcome: Outcome::Killed, .. } => { killed.insert(*target); }
+                Event::DirectResult { target, result: HitResult::Hit { effect: VE::Killed | VE::Exploded, .. }, .. } => { killed.insert(*target); }
+                Event::Sunk { unit, .. } => { killed.insert(*unit); }
+                _ => {}
+            }
+        }
+        for u in e.units().into_iter().filter(|u| !u.alive && !killed.contains(&u.id)) {
+            let name = names.get(&u.id.0).cloned().unwrap_or_else(|| pname(u.platform));
+            chronology.push(storm_scenario::log::Line { tick: u64::MAX, text: t("deb.lost_other", &[&name]), own: u.side == PLAYER_SIDE, kind: "perte" });
+        }
         let ai = e.decisions().iter().map(|d| DebriefDecision {
             tick: d.tick.0, side: d.side,
             level: match d.level { storm_core::engine::ai::Level::Theatre => "theatre", storm_core::engine::ai::Level::Operational => "operational", storm_core::engine::ai::Level::Tactical => "tactical" }.into(),
@@ -724,6 +741,19 @@ pub fn sim_debrief(sim: tauri::State<'_, Sim>) -> Result<Debrief, String> {
 #[tauri::command(async)]
 pub fn sim_subscribe(sim: tauri::State<'_, Sim>, channel: Channel<InvokeResponseBody>) -> Result<(), String> {
     sim.send(Ctl::Subscribe(channel))
+}
+
+/// Clock as the engine thread last left it: paused, tick (for windows without the frame stream).
+static CLOCK: Mutex<(bool, u64)> = Mutex::new((true, 0));
+
+#[derive(serde::Serialize)]
+pub struct ClockView { paused: bool, tick: u64 }
+
+/// Whether the time runs, and the simulated tick (lot P9.8: briefing window).
+#[tauri::command(async)]
+pub fn sim_clock() -> Result<ClockView, String> {
+    let c = CLOCK.lock().map_err(|_| "clock lock")?;
+    Ok(ClockView { paused: c.0, tick: c.1 })
 }
 
 /// `paused`: pause or run; `level`: index in the compression levels (×1 … max).

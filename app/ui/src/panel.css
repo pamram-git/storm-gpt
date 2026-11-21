@@ -315,3 +315,5 @@ body.panel[data-compact="1"] #losses .lrow{padding:1px 10px;font-size:12px}
 #debrief .foot{padding:8px 14px;color:var(--t4);font-size:12px;border-top:1px solid var(--line)}
 body.panel[data-compact="1"] #debrief .lrow,body.panel[data-compact="1"] #debrief .l,body.panel[data-compact="1"] #briefing .lrow{padding:1px 10px;font-size:12px}
 #debrief .lab.sect::first-letter{text-transform:uppercase}
+#briefing .tools.end .clock{margin-right:auto;color:var(--t3);font-size:13px}
+#briefing .tools button:disabled{opacity:.6;cursor:default}

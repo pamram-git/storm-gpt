@@ -386,7 +386,18 @@ function Briefing() {
   const dom = [['dom.air', b.own[0]], ['dom.surface', b.own[1]], ['dom.subsurface', b.own[2]], ['dom.ground', b.own[3]]].filter((x) => x[1] > 0);
   const w = s && s.weather;
   const objs = plans ? plans.objectives : [];
-  const run = () => invoke('sim_control', { paused: false }).catch((e) => report('run', e));
+  // The clock as the engine sees it, so the button shows what it did (P, 21/11/2026: « rien ne se passe »).
+  const clock = usePoll('sim_clock', () => ({}), 500);
+  const [msg, setMsg] = useState('');
+  const run = () => {
+    setMsg(t('brief.starting'));
+    invoke('sim_control', { paused: false })
+      .then(() => tauri.event.emitTo('main', 'menu', 'time:run').catch(() => {}))
+      .catch((e) => setMsg(`${t('ui.error')} ${e}`));
+    setTimeout(() => invoke('sim_clock').then((c) => setMsg(c.paused ? t('brief.still_paused') : '')).catch(() => {}), 1500);
+  };
+  const missions = () => invoke('open_panel', { name: 'missions' }).catch((e) => setMsg(`${t('ui.error')} ${e}`));
+  const running = clock && !clock.paused;
   return html`<div class="pane" id="briefing"><div class="hd"><b>${t('panel.briefing')}</b></div>
     <h2>${s ? s.name : (ST.info && ST.info.scenario)}</h2>
     ${s ? html`<div class="when">${fmtStartP(s.start)}</div><p class="desc">${s.description}</p>` : null}
@@ -401,8 +412,9 @@ function Briefing() {
       : html`<div class="empty">${t('brief.no_objective')}</div>`}
     <div class="lab sect">${t('brief.howto')}</div>
     <p class="small">${t('brief.howto_text')}</p>
-    <div class="tools end"><button onClick=${() => tauri.event.emitTo('main', 'menu', 'panel:missions').catch(() => {})}>${t('brief.missions')}</button>
-      <button class="prim" onClick=${run}>${t('brief.run')}</button></div></div>`;
+    <div class="tools end"><span class="clock">${msg || (clock ? (running ? t('brief.running', fmtClock(clock.tick)) : t('brief.paused', fmtClock(clock.tick))) : '')}</span>
+      <button onClick=${missions}>${t('brief.missions')}</button>
+      <button class="prim" disabled=${running} onClick=${run}>${running ? t('brief.run_on') : t('brief.run')}</button></div></div>`;
 }
 
 const DEB_TABS = [['result', 'deb.result'], ['losses', 'deb.losses'], ['chrono', 'deb.chrono'], ['ai', 'deb.ai']];
@@ -439,7 +451,7 @@ function Debrief() {
       <div class="lab sect">${t('loss.spent')}</div>
       ${l.spent.length ? l.spent.map((x) => html`<div class="lrow"><span class="nm">${x.name}</span><span class="n">${x.rounds}</span></div>`) : html`<div class="empty">${t('loss.none_spent')}</div>`}` : null;
   } else if (tab === 'chrono') {
-    body = v.chronology.length ? v.chronology.map((x) => html`<div class=${`l ${x.kind}`}><span>${fmtClock(x.tick)}</span> ${x.text}</div>`)
+    body = v.chronology.length ? v.chronology.map((x) => html`<div class=${`l ${x.kind}`}><span>${x.tick >= 1e15 ? '—' : fmtClock(x.tick)}</span> ${x.text}</div>`)
       : html`<div class="empty">${t('deb.no_event')}</div>`;
   } else {
     const ds = v.ai.filter((d) => lvl === 'all' || d.level === lvl);
