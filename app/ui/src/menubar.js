@@ -19,14 +19,13 @@ const MENUBAR = (() => {
       [ 'panel:table', 'act', 'F7' ], [ 'panel:todo', 'act', 'F8' ], [ 'panel:losses', 'act', 'F12' ], '-', [ 'panel:missions', 'act', 'F9' ], [ 'panel:objectives', 'act' ], [ 'panel:doctrine', 'act', 'F11' ], [ 'panel:why', 'act', 'F10' ]]],
     ['command', [[ 'cmd:mission', 'act' ], [ 'cmd:objectives', 'act' ], [ 'cmd:doctrine', 'act' ], [ 'cmd:posts', L ], [ 'cmd:emcon', L ]]],
     ['editors', [[ 'edit:scenario', L ], [ 'edit:missions', L ], [ 'edit:formations', L ], [ 'edit:objectives', L ], [ 'edit:weather', L ]]],
-    ['options', [[ 'opt:realism', L ], [ 'opt:display', L ], [ 'opt:units', L ], [ 'opt:time', L ],
-      { sub: 'menu.opt.lang', items: [[ 'opt:lang:fr', C ], [ 'opt:lang:en', C ]] }, [ 'opt:compact', C ], [ 'opt:flashes', C ], [ 'opt:keys', L ], [ 'opt:folders', L ]]],
-    ['help', [[ 'help:keys', L ], [ 'help:palette', 'act', 'Ctrl+K' ], [ 'help:about' ]]],
+    ['options', [[ 'opt:settings' ], '-', [ 'opt:realism' ], [ 'opt:display' ], [ 'opt:units' ], [ 'opt:time' ],
+      { sub: 'menu.opt.lang', items: [[ 'opt:lang:fr', C ], [ 'opt:lang:en', C ]] }, [ 'opt:compact', C ], [ 'opt:flashes', C ], [ 'opt:keys' ], [ 'opt:folders', L ]]],
+    ['help', [[ 'help:keys' ], [ 'help:palette', 'act', 'Ctrl+K' ], [ 'help:about' ]]],
   ];
   const checks = new Map();
   let bar = null, open = null, onChoose = () => {};
   const label = (id) => t(`menu.${id.replace(/:/g, '.')}`);
-  const accel = (k) => (k === 'Space' ? t('key.space') : k);
 
   function item(def) {
     if (def === '-') { const hr = document.createElement('div'); hr.className = 'mb-sep'; return hr; }
@@ -41,12 +40,14 @@ const MENUBAR = (() => {
       wrap.appendChild(box);
       return wrap;
     }
-    const [id, kind = 'act', key] = def;
+    const [id, kind = 'act'] = def;
+    // Shortcuts come from the key map, which the player may change (lot P9.9).
+    const key = id in KEYS.defaults ? KEYS.label(KEYS.map()[id]) : (def[2] || '');
     const b = document.createElement('button');
     b.className = 'mb-item';
     b.dataset.id = id;
     b.disabled = kind === L;
-    b.innerHTML = `<span class="mb-check${kind === C ? ' box' : ''}"></span><span class="mb-label">${kind === L ? t('menu.later', label(id)) : label(id)}</span><span class="mb-key">${key ? accel(key) : ''}</span>`;
+    b.innerHTML = `<span class="mb-check${kind === C ? ' box' : ''}"></span><span class="mb-label">${kind === L ? t('menu.later', label(id)) : label(id)}</span><span class="mb-key">${key}</span>`;
     if (kind === C) { b.setAttribute('role', 'menuitemcheckbox'); b.classList.toggle('on', !!checks.get(id)); }
     b.onclick = (e) => { e.stopPropagation(); close(); onChoose(id); };
     return b;
@@ -89,6 +90,8 @@ const MENUBAR = (() => {
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
       onLang(render);
     },
+    /** Redraw (after a change of the shortcuts). */
+    refresh() { if (bar) render(); },
     /** Every available choice of the menus, for the command palette: { id, label, path, key, check }. */
     actions() {
       const out = [];
@@ -96,9 +99,9 @@ const MENUBAR = (() => {
         for (const d of defs) {
           if (d === '-') continue;
           if (d.sub) { walk(d.items, [...path, t(d.sub)]); continue; }
-          const [id, kind = 'act', key] = d;
+          const [id, kind = 'act'] = d;
           if (kind === L) continue;
-          out.push({ id, label: label(id), path: path.join(' › '), key: key ? accel(key) : '', check: kind === C ? !!checks.get(id) : null });
+          out.push({ id, label: label(id), path: path.join(' › '), key: KEYS.label(KEYS.map()[id]), check: kind === C ? !!checks.get(id) : null });
         }
       };
       for (const [top, items] of TREE) walk(items, [label(top)]);

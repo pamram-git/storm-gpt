@@ -587,9 +587,10 @@ function fmtClock(tick) {
   if (SIM.info && SIM.info.start > 0) {
     // Simulated UTC date and time (lot P3.10).
     // Military date-time group (proposal E): 151542Z SEP 27, seconds apart.
-    const d = new Date((SIM.info.start + tick / 100) * 1000), p2 = (n) => String(n).padStart(2, '0');
+    // Zulu or local time of this computer (lot P9.9): the zone letter follows.
+    const { d, z } = simTime(SIM.info.start + tick / 100), p2 = (n) => String(n).padStart(2, '0');
     const mon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d.getUTCMonth()];
-    return `${p2(d.getUTCDate())}${p2(d.getUTCHours())}${p2(d.getUTCMinutes())}Z ${mon} ${p2(d.getUTCFullYear() % 100)}`;
+    return `${p2(d.getUTCDate())}${p2(d.getUTCHours())}${p2(d.getUTCMinutes())}${z} ${mon} ${p2(d.getUTCFullYear() % 100)}`;
   }
   const s = Math.floor(tick / 100), d = Math.floor(s / 86400);
   const hh = String(Math.floor(s / 3600) % 24).padStart(2, '0'), mm = String(Math.floor(s / 60) % 60).padStart(2, '0');
@@ -601,6 +602,8 @@ function showTime(f) {
   document.getElementById('level').textContent = SIM.levels[f.level] || '?';
   const clock = document.getElementById('clock');
   clock.textContent = fmtClock(f.tick);
+  const sub = clock.nextElementSibling;
+  if (sub) { const k = OPTS.time === 'local' ? 'time.dtg_local' : 'time.dtg'; if (sub.dataset.i18n !== k) { sub.dataset.i18n = k; sub.textContent = t(k); } }
   if (SIM.info && SIM.info.start > 0) {
     const sec = document.createElement('small');
     sec.textContent = ':' + String(Math.floor(SIM.info.start + f.tick / 100) % 60).padStart(2, '0');
@@ -824,7 +827,7 @@ async function startSim(map) {
   const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 14 });
   map.on('mousemove', 'units', (e) => {
     const p = e.features[0].properties, m = SIM.meta.get(p.id);
-    popup.setLngLat(e.lngLat).setHTML(`<b>${m ? m.name : p.id}</b>${m && m.platform && m.platform !== m.name ? ' · ' + m.platform : ''}<br>${m ? (DOM_NAME[m.domain] ? t(DOM_NAME[m.domain]) : m.domain) : ''} · ${t(m && m.side === 1 ? 'side.red' : 'side.blue')} · ${p.spd} km/h`).addTo(map);
+    popup.setLngLat(e.lngLat).setHTML(`<b>${m ? m.name : p.id}</b>${m && m.platform && m.platform !== m.name ? ' · ' + m.platform : ''}<br>${m ? (DOM_NAME[m.domain] ? t(DOM_NAME[m.domain]) : m.domain) : ''} · ${t(m && m.side === 1 ? 'side.red' : 'side.blue')} · ${fmtSpd(p.spd / 3.6, m && m.domain === 'Ground')}`).addTo(map);
   });
   map.on('mouseleave', 'units', () => popup.remove());
   if (info.scenario) status(t('status.scenario', info.scenario, info.units.length));
@@ -843,7 +846,7 @@ async function startSim(map) {
     const pm = c.platform != null ? SIM.info.platforms[c.platform] : null;
     const by = SENSOR_KEYS.filter((_, i) => c.by & (1 << i)).map((k) => t(k)).join(', ') || t('contact.no_sensor');
     const deg = (x) => String(Math.round(x || 0) % 360).padStart(3, '0');
-    const err = c.error < 1000 ? `${Math.round(c.error)} m` : `${fmtNum(c.error / 1000, 1)} km`;
+    const err = fmtDist(c.error);
     cpop.setLngLat(e.lngLat).setHTML(`<b>${t('contact.title', c.contact)}</b> — ${CLASS_KEYS[c.cls] ? t(CLASS_KEYS[c.cls]) : ''}${pm ? ' : ' + pm.name : c.domain ? ' : ' + (DOMAIN_KEYS[c.domain] ? t(DOMAIN_KEYS[c.domain]) : '') : ''}`
       + (c.passive ? `<br>${t('contact.passive', deg(c.brg))}` : `<br>${t('contact.track', err, Math.round(c.spd * 1.94384), deg(c.hdg))}`)
       + `<br>${by}${c.age > 0 ? ` · ${t('contact.seen', fmtAge(c.age))}` : ''}`).addTo(map);
@@ -1061,7 +1064,7 @@ const WEAPON_COLOR_MUTED = { 'dw.gun': '#c9705f', 'dw.atgm': '#c47a9a', 'dw.auto
 const rangeColor = (k) => (mapTheme().muted ? RANGE_COLOR_MUTED : RANGE_COLOR)[k] || '#cccccc';
 const weaponColor = (k) => (mapTheme().muted ? WEAPON_COLOR_MUTED : WEAPON_COLOR)[k] || '#ff8080';
 const DOMAINS = ['dom.air', 'dom.surface', 'dom.ground', 'dom.subsurface'];
-const fmtKm = (r) => `${r < 10 ? fmtNum(r, 1) : Math.round(r)} km`;
+const fmtKm = (r) => fmtDist(r * 1000);
 
 /** Range circles of the selected unit: sensors (dashed), weapons (solid) and the practical
  *  range of direct fire (dotted: a still crew opens fire on its own at a tank seen from the front
@@ -1091,6 +1094,9 @@ function rangeFeatures(u) {
     keep(w.kind, m, weaponColor(w.kind), `${t(w.kind)} ${fmtKm(m)} (${doms})`, 'w');
   }
   rings.push(...wbest.values());
+  // Options (lot P9.9): weapons, sensors or both.
+  const shown = OPTS.ranges;
+  for (let i = rings.length - 1; i >= 0; i--) if ((shown === 'weapons' && rings[i].k === 's') || (shown === 'sensors' && rings[i].k !== 's')) rings.splice(i, 1);
   // Labels spread round the circles so that they do not overlap.
   const ANGLES = [0, 35, -35, 70, -70, 105, -105, 140, -140];
   rings.sort((a, b) => a.r - b.r).forEach((g, i) => {
@@ -1446,13 +1452,7 @@ function about() {
 }
 
 /** The menu id a key press stands for (the same table in panels.js), or null. */
-function menuKey(e) {
-  const ctrl = e.ctrlKey || e.metaKey;
-  if (ctrl) return { s: 'game:save', o: 'game:load', k: 'help:palette' }[e.key.toLowerCase()] || null;
-  if (e.altKey) return null;
-  return { ' ': 'time:play', '+': 'time:faster', '=': 'time:faster', '-': 'time:slower', '_': 'time:slower',
-    F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai', F6: 'panel:oob', F7: 'panel:table', F8: 'panel:todo', F9: 'panel:missions', F10: 'panel:why', F11: 'panel:doctrine', F12: 'panel:losses' }[e.key] || null;
-}
+function menuKey(e) { return KEYS.action(e); }
 
 function startMenu() {
   MENUBAR.mount(document.getElementById('menubar'), doMenu);
@@ -1490,6 +1490,8 @@ function doMenu(id) {
   if (id === 'game:home') { HOME.show('scenarios'); return; }
   if (id === 'game:new' || id === 'game:open') { HOME.show('scenarios'); return; }
   if (id === 'game:briefing') { openPanel('briefing'); return; }
+  if (id === 'opt:keys_changed') { MENUBAR.refresh(); return; }
+  if (id === 'opt:settings' || id === 'opt:realism' || id === 'opt:display' || id === 'opt:units' || id === 'opt:time' || id === 'opt:keys' || id === 'help:keys') { openPanel('options'); return; }
   // From the briefing window: the clock was started; forget a stale stop banner and take the keyboard.
   if (id === 'time:run') { const n = document.getElementById('stopnote'); if (n) n.hidden = true; UNTIL.tick = null; window.focus(); return; }
   if (id === 'game:debrief') { openPanel('debrief'); return; }
@@ -1626,7 +1628,7 @@ async function orderModel(map, point, lngLat, hit) {
     const ground = rows.filter((r) => r.alive && r.domain === 'Ground').map((r) => r.id), alive = rows.filter((r) => r.alive).map((r) => r.id);
     const conduct = [
       ...[[0.25, '¼'], [0.5, '½'], [0.75, '¾'], [1, t('btn.max')]].map(([k, l]) => ({ label: `${t('card.ordered_speed')} ${l}`, run: () => each(alive, { kind: 'speed_share', speed: k }) })),
-      ...(air.length ? [150, 1000, 3000, 6000, 9000].map((a) => ({ label: `${t('card.ordered_alt')} ${fmtNum(a, 0)} m`, run: () => each(air, { kind: 'altitude', alt: a }) })) : []),
+      ...(air.length ? [150, 1000, 3000, 6000, 9000].map((a) => ({ label: `${t('card.ordered_alt')} ${fmtAlt(a)}`, run: () => each(air, { kind: 'altitude', alt: a }) })) : []),
       ...(subs.length ? [[0, t('btn.surface')], [20, t('btn.periscope')], [100, '100 m'], [200, '200 m']].map(([d, l]) => ({ label: `${t('card.ordered_depth')} ${l}`, run: () => each(subs, { kind: 'altitude', alt: -d }) })) : []),
       ...(ground.length ? [{ label: `${t('card.route')} : ${t('btn.roads')}`, run: () => each(ground, { kind: 'roads', level: 'on' }) }, { label: `${t('card.route')} : ${t('btn.off_road')}`, run: () => each(ground, { kind: 'roads', level: 'off' }) }] : []),
     ];
@@ -2058,18 +2060,47 @@ function stopNow(h) {
 /** Time > Run until: the time runs at the fastest pace the machine holds and pauses at the
  *  chosen moment (the automatic stops still apply on the way). */
 const UNTIL = { tick: null, level: null };
+function runUntil(tick) {
+  UNTIL.tick = tick;
+  UNTIL.level = SIM.frame ? SIM.frame.level : null;
+  UNTIL.since = performance.now();
+  tauri.core.invoke('sim_control', { paused: false, level: SIM.levels.length - 1 }).catch(() => {});
+  notice(t('until.running', fmtClock(UNTIL.tick)));
+}
 function openUntil() {
   const now = SIM.frame ? SIM.frame.tick : 0;
   const items = [{ head: t('menu.time.until') }, ...[[15, 'until.min'], [60, 'until.h'], [180, 'until.h'], [360, 'until.h']].map(([m, k]) => ({
-    label: t(k, m < 60 ? m : m / 60), run: () => {
-      UNTIL.tick = now + m * 60 * 100;
-      UNTIL.level = SIM.frame ? SIM.frame.level : null;
-      UNTIL.since = performance.now();
-      tauri.core.invoke('sim_control', { paused: false, level: SIM.levels.length - 1 }).catch(() => {});
-      notice(t('until.running', fmtClock(UNTIL.tick)));
-    } }))];
+    label: t(k, m < 60 ? m : m / 60), run: () => runUntil(now + m * 60 * 100) })),
+    { label: t('until.at'), run: () => untilAt() }];
   if (UNTIL.tick != null) items.push({ label: t('until.cancel'), run: () => { UNTIL.tick = null; } });
   showMenu({ x: 260, y: 10 }, items);
+}
+/** Time > Run until > a precise time (lot P9.9): in the zone shown (Zulu or local), the next
+ *  occurrence of that hour and minute. */
+function untilAt() {
+  if (!SIM.info || !(SIM.info.start > 0) || !SIM.frame) return;
+  let el = document.getElementById('untilat');
+  if (!el) { el = document.createElement('div'); el.id = 'untilat'; document.body.appendChild(el); }
+  const nowSec = SIM.info.start + SIM.frame.tick / 100, { d, z } = simTime(nowSec), p2 = (n) => String(n).padStart(2, '0');
+  el.innerHTML = `<label>${esc(t('until.at_label', z))} <input type="time" value="${p2((d.getUTCHours() + 1) % 24)}:${p2(d.getUTCMinutes())}"></label>
+    <button class="mini go">${esc(t('until.go'))}</button><button class="mini x">✕</button>`;
+  el.hidden = false;
+  const input = el.querySelector('input');
+  input.focus();
+  const go = () => {
+    const [hh, mm] = input.value.split(':').map(Number);
+    if (!Number.isFinite(hh) || !Number.isFinite(mm)) return;
+    // Seconds into the shown day, then the next such moment from now.
+    const shown = simTime(nowSec);
+    const dayStart = nowSec - (shown.d.getUTCHours() * 3600 + shown.d.getUTCMinutes() * 60 + shown.d.getUTCSeconds());
+    let target = dayStart + hh * 3600 + mm * 60;
+    if (target <= nowSec) target += 86400;
+    el.hidden = true;
+    runUntil(Math.round((target - SIM.info.start) * 100));
+  };
+  el.querySelector('.go').onclick = go;
+  el.querySelector('.x').onclick = () => { el.hidden = true; };
+  input.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') go(); if (e.key === 'Escape') el.hidden = true; };
 }
 /** On each frame: pause once the chosen moment is reached, back to the pace of before. */
 function checkUntil(f) {
@@ -2444,8 +2475,8 @@ const SIDE_KEY = ['side.blue', 'side.red'];
 
 /** A scenario's start in words: date and time UTC. */
 function fmtStart(sec) {
-  const d = new Date(sec * 1000);
-  return d.toLocaleString(I18N.lang === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC' }) + ' Z';
+  const local = OPTS.time === 'local';
+  return new Date(sec * 1000).toLocaleString(I18N.lang === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'long', timeStyle: 'short', ...(local ? {} : { timeZone: 'UTC' }) }) + (local ? '' : ' Z');
 }
 
 const HOME = {
@@ -2541,7 +2572,10 @@ const HOME = {
     if (this.busy || !entry || !entry.summary) return;
     this.busy = true; this.render('scenarios');
     try {
-      const info = await tauri.core.invoke('sim_new_game', { id });
+      // Realism chosen in the options (lot P9.9), fixed for the whole simulation.
+      const delays = OPTS.read('realism.delays', 'scenario');
+      const info = await tauri.core.invoke('sim_new_game', { id, nets: OPTS.read('realism.nets', 'full'), delays: delays === 'scenario' ? null : delays,
+        reflexes: OPTS.read('realism.reflexes', 'on') === 'on' });
       applyWorld(info);
       this.list.current = id;
       this.hide();
@@ -2562,3 +2596,14 @@ const HOME = {
     if (!this.el.hidden) this.render('scenarios');
   },
 };
+
+// ---- Options changed in the options window (lot P9.9) ------------------------------------------
+window.addEventListener('storage', (e) => {
+  if (!e.key || !e.key.startsWith('storm.')) return;
+  if (e.key === 'storm.radialms') RADIAL.delay = Number(e.newValue) || 600;
+  if (e.key === 'storm.keys') MENUBAR.refresh();
+  if (e.key === 'storm.units' || e.key === 'storm.rangekinds') refreshCard();
+  if (e.key === 'storm.time' && SIM.frame) showTime(SIM.frame);
+  if (e.key === 'storm.compact') setCompact(e.newValue === '1');
+  if (e.key === 'storm.flashes') { FLASH.on = e.newValue !== '0'; MENUBAR.check('opt:flashes', FLASH.on); }
+});

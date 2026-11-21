@@ -348,6 +348,7 @@ impl Engine {
         world.insert_resource(RoadsData::default());
         world.insert_resource(Drives::default());
         world.insert_resource(OffRoad::default());
+        world.insert_resource(comms::Realism::default());
         world.insert_resource(BrokenBridges::default());
         world.insert_resource(GroundMasses::default());
         world.insert_resource(Formations::default());
@@ -583,6 +584,15 @@ impl Engine {
     pub fn set_command_post(&mut self, side: u8, unit: UnitId) { let mut c = self.world.resource_mut::<comms::Comms>(); c.posts.insert(side, unit); c.computed = None; }
     /// Order delay setting (lot P7.6, off by default).
     pub fn set_order_delays(&mut self, d: comms::OrderDelays) { self.world.resource_mut::<comms::Comms>().delays = d; }
+    /// Realism of the networks (lot P9.9), set before the simulation starts. Off also drops the
+    /// weapon datalinks, as before lot P7 (missiles updated in flight as long as they fly).
+    pub fn set_net_mode(&mut self, m: comms::NetMode) {
+        self.world.resource_mut::<comms::Realism>().nets = m;
+        let mut c = self.world.resource_mut::<comms::Comms>();
+        if m == comms::NetMode::Off { c.weapon_links.clear(); }
+        c.computed = None;
+    }
+    pub fn net_mode(&self) -> comms::NetMode { self.world.resource::<comms::Realism>().nets }
     /// Band (Hz) heard by an ESM sensor model able to intercept communications (lot P7.7).
     pub fn set_esm_band(&mut self, model: u32, band: (f64, f64)) { self.world.resource_mut::<comms::Comms>().esm_bands.insert(model, band); }
     /// Command datalink of a weapon model (range in m; 0: none): see `comms::guided` (lot P7.4).
@@ -1268,6 +1278,8 @@ impl Engine {
             }
         }
         for u in &self.world.resource::<OffRoad>().0 { f.add(u64::from(u.0) | 1 << 40); }
+        let r = *self.world.resource::<comms::Realism>();
+        if r != comms::Realism::default() { f.add(0x5245_414c ^ r.nets as u64); }
         // Doctrine by level (lot P9.5), only when there is some.
         { let d = self.world.resource::<weapons::Doctrine>();
           for (m, l) in &d.missions { f.add(u64::from(*m) | 2 << 40); f.add(*l as u64); }

@@ -29,7 +29,7 @@ window.addEventListener('storage', (e) => { if (e.key === 'storm.compact') docum
 
 function fmtClock(tick) {
   if (ST.info && ST.info.start > 0) {
-    const d = new Date((ST.info.start + tick / 100) * 1000), p2 = (n) => String(n).padStart(2, '0');
+    const { d } = simTime(ST.info.start + tick / 100), p2 = (n) => String(n).padStart(2, '0');
     return `${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}:${p2(d.getUTCSeconds())}`;
   }
   const s = Math.floor(tick / 100);
@@ -101,8 +101,8 @@ function Contacts() {
     { key: 'contact', label: t('col.number'), sort: (c) => c.contact, cell: (c) => `C${c.contact}` },
     { key: 'type', label: t('col.type'), cell: (c) => c.platform || (c.cls > 0 && c.domain ? (DOMAIN_KEYS[c.domain] ? t(DOMAIN_KEYS[c.domain]) : '?') : t('contact.unknown')) },
     { key: 'cls', label: t('col.class'), sort: (c) => -c.cls, cell: (c) => cls(c.cls) },
-    { key: 'kin', label: t('col.speed_heading'), cell: (c) => (c.passive || c.spd < 0.5 ? '—' : `${Math.round(c.spd * 1.94384)} kt · ${String(Math.round(c.hdg) % 360).padStart(3, '0')}°`) },
-    { key: 'error', label: t('col.error'), sort: (c) => c.error, cell: (c) => (c.passive ? t('contact.bearing_only') : c.error >= 1000 ? `${fmtNum(c.error / 1000, 1)} km` : `${Math.round(c.error)} m`) },
+    { key: 'kin', label: t('col.speed_heading'), cell: (c) => (c.passive || c.spd < 0.5 ? '—' : `${fmtSpd(c.spd, c.domain === 8)} · ${String(Math.round(c.hdg) % 360).padStart(3, '0')}°`) },
+    { key: 'error', label: t('col.error'), sort: (c) => c.error, cell: (c) => (c.passive ? t('contact.bearing_only') : fmtDist(c.error)) },
     { key: 'by', label: t('col.sensors'), cell: (c) => SENSOR_KEYS.filter((_, i) => c.by & (1 << i)).map((k) => t(k)).join(', ') || '—' },
     { key: 'age', label: t('col.age'), sort: (c) => c.age, cell: (c) => (c.age < 5 ? t('contact.live') : c.age < 120 ? t('unit.s', Math.round(c.age)) : t('unit.min', Math.round(c.age / 60))) },
   ];
@@ -116,7 +116,7 @@ const DOM_ORDER = ['Air', 'Surface', 'Subsurface', 'Ground', 'Facility'];
 const DOM_KEY = { Air: 'dom.air', Surface: 'dom.surface', Subsurface: 'dom.subsurface', Ground: 'dom.ground', Facility: 'dom.facility' };
 const pct = (x) => `${Math.round(x * 100)} %`;
 /** Speed in knots at sea and in the air, km/h on land. */
-const speedTxt = (r) => (r.domain === 'Ground' ? `${n0(r.spd * 3.6)} km/h` : `${n0(r.spd * 1.94384)} kt`);
+const speedTxt = (r) => fmtSpd(r.spd, r.domain === 'Ground');
 const selectUnits = (ids, formation = null) => invoke('ui_select', { ids, formation }).catch((e) => report('select', e));
 const centre = (ids) => tauri.event.emit('centre', { ids }).catch(() => {});
 
@@ -183,7 +183,7 @@ function TableView() {
     { key: 'platform', label: t('col.platform'), sort: (r) => r.platform, cell: (r) => r.platform },
     { key: 'task', label: t('col.task'), sort: (r) => t(r.task), cell: (r) => (r.attack != null ? t('table.attacking', r.attack) : t(r.task)) + (r.mission ? ` · ${r.mission}` : '') },
     { key: 'spd', label: t('col.speed'), sort: (r) => r.spd, cell: (r) => (r.alive ? speedTxt(r) : '—') },
-    { key: 'alt', label: t('col.alt'), sort: (r) => r.alt, cell: (r) => (r.domain === 'Air' || r.domain === 'Subsurface' ? `${n0(r.alt)} m` : '—') },
+    { key: 'alt', label: t('col.alt'), sort: (r) => r.alt, cell: (r) => (r.domain === 'Air' || r.domain === 'Subsurface' ? fmtAlt(r.alt) : '—') },
     { key: 'fuel', label: t('col.fuel'), sort: (r) => r.fuel ?? 2, cell: (r) => (r.fuel == null ? '—' : html`<span class=${r.fuel_low ? 'warn' : ''}>${pct(r.fuel)}</span>`) },
     { key: 'ammo', label: t('col.ammo'), sort: (r) => r.ammo ?? 1e9, cell: (r) => (r.ammo == null ? '—' : html`<span class=${r.ammo === 0 ? 'warn' : ''}>${r.ammo}</span>`) },
     { key: 'damage', label: t('col.damage'), sort: (r) => -r.damage - (r.damaged ? 0.001 : 0), cell: (r) => (!r.alive ? t('task.destroyed') : r.damage > 0 || r.damaged ? html`<span class="warn">${pct(r.damage)}</span>` : '—') },
@@ -285,7 +285,7 @@ function Missions() {
     <div class="lab sect">${t('mission.list')}<label class="old"><input type="checkbox" checked=${showOld} onChange=${(e) => setShowOld(e.target.checked)} /> ${t('mission.show_ended')}</label></div>
     ${list.length ? list.map((m) => html`<div key=${m.id} class=${`mission ${m.state}${m.units.length ? '' : ' empty'}`}>
         <div class="top" onClick=${() => setOpen(open === m.id ? null : m.id)}>
-          <b>${m.name}</b><span class="kind">${t(m.kind)}${m.alt != null ? ` · ${n0(m.alt)} m` : ''}</span>
+          <b>${m.name}</b><span class="kind">${t(m.kind)}${m.alt != null ? ` · ${fmtAlt(m.alt)}` : ''}</span>
           <span class="st">${t(STATE_KEY[m.state])} · ${t('mission.units', m.units.length)}</span></div>
         ${open === m.id ? html`<div class="body">
           ${m.units.length ? html`<ul>${m.units.map((id) => html`<li onClick=${() => { selectUnits([id]); centre([id]); }}>${name(id)}</li>`)}</ul>` : html`<div class="empty">${t('mission.no_units')}</div>`}
@@ -370,7 +370,8 @@ function Losses() {
 // ---- Briefing and debriefing (lot P9.8, screens S-03 and S-05) ----------------------------------
 const OBJ_KIND = (k) => t(k);
 function fmtStartP(sec) {
-  return new Date(sec * 1000).toLocaleString(I18N.lang === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC' }) + ' Z';
+  const local = OPTS.time === 'local';
+  return new Date(sec * 1000).toLocaleString(I18N.lang === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'long', timeStyle: 'short', ...(local ? {} : { timeZone: 'UTC' }) }) + (local ? '' : ' Z');
 }
 function fmtSpan(ticks) {
   const m = Math.floor(ticks / 6000), h = Math.floor(m / 60);
@@ -380,7 +381,8 @@ function fmtSpan(ticks) {
 function Briefing() {
   const [b, setB] = useState(null);
   const plans = usePoll('sim_plans', () => ({}), 3000);
-  useEffect(() => { invoke('sim_briefing').then(setB).catch((e) => report('briefing', e)); }, []);
+  const [real, setReal] = useState(null);
+  useEffect(() => { invoke('sim_briefing').then(setB).catch((e) => report('briefing', e)); invoke('sim_realism').then(setReal).catch(() => {}); }, []);
   if (!b) return html`<div class="pane"></div>`;
   const s = b.summary;
   const dom = [['dom.air', b.own[0]], ['dom.surface', b.own[1]], ['dom.subsurface', b.own[2]], ['dom.ground', b.own[3]]].filter((x) => x[1] > 0);
@@ -407,6 +409,7 @@ function Briefing() {
       ${s.ai.map(([sd, doc, prof, diff]) => html`<p>${t('home.ai_line', side(sd), doc, prof || '—', diff || '—')}</p>`)}` : null}
     ${w ? html`<div class="lab sect">${t('home.weather_h')}</div><p>${t('home.weather', w[0] != null ? String(Math.round(w[0])).padStart(3, '0') : '—', w[1] != null ? Math.round(w[1]) : '—',
       w[2] != null ? Math.round(w[2] * 8) : '—', w[3] != null ? fmtNum(w[3]) : '—', w[4] != null ? Math.round(w[4]) : '—')}</p>` : null}
+    ${real ? html`<div class="lab sect">${t('brief.realism')}</div><p>${t('opt.current', t(`opt.nets_${real.nets}`), t(`opt.delays_${real.delays}`), t(real.reflexes ? 'opt.on' : 'opt.off')).replace(/^[^:]*:\s*/, '')}</p>` : null}
     <div class="lab sect">${t('home.objectives')}</div>
     ${objs.length ? objs.map((o) => html`<div class="lrow"><span class="nm">${o.name}</span><span class="what">${OBJ_KIND(o.kind)}</span><span class=${`lv ${o.status}`}>${t(OBJ_STATUS[o.status])}</span></div>`)
       : html`<div class="empty">${t('brief.no_objective')}</div>`}
@@ -463,6 +466,59 @@ function Debrief() {
     <div class="tools"><span class="seg">${DEB_TABS.map(([k, lab]) => html`<button class=${tab === k ? 'on' : ''} onClick=${() => setTab(k)}>${t(lab)}</button>`)}</span></div>
     <div class="debody">${body}</div>
     <div class="foot">${t('deb.note')}</div></div>`;
+}
+
+// ---- Options (lot P9.9, screen S-08) -----------------------------------------------------------
+const OPT_KEYS = ['time:play', 'time:faster', 'time:slower', 'game:save', 'game:load', 'help:palette', 'panel:card', 'panel:contacts', 'panel:journal',
+  'panel:ai', 'panel:oob', 'panel:table', 'panel:todo', 'panel:missions', 'panel:why', 'panel:doctrine', 'panel:losses'];
+function Options() {
+  const [, bump] = useState(0);
+  const redraw = () => bump((x) => x + 1);
+  const [cur, setCur] = useState(null);
+  const [grab, setGrab] = useState(null);
+  useEffect(() => { invoke('sim_realism').then(setCur).catch(() => {}); }, []);
+  useEffect(() => {
+    if (!grab) return undefined;
+    const f = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return;
+      if (e.key === 'Escape') { setGrab(null); return; }
+      KEYS.set(grab, e.key === 'Delete' || e.key === 'Backspace' ? '' : KEYS.of(e));
+      setGrab(null);
+      tauri.event.emitTo('main', 'menu', 'opt:keys_changed').catch(() => {});
+    };
+    window.addEventListener('keydown', f, true);
+    return () => window.removeEventListener('keydown', f, true);
+  }, [grab]);
+  const seg = (k, def, opts, after) => {
+    const v = OPTS.read(k, def);
+    return html`<span class="seg">${opts.map(([val, lab]) => html`<button class=${v === val ? 'on' : ''} onClick=${() => { OPTS.write(k, val); if (after) after(val); redraw(); }}>${t(lab)}</button>`)}</span>`;
+  };
+  const row = (label, ctl, note) => html`<div class="orow"><span class="ol">${t(label)}</span><span class="oc">${ctl}${note ? html`<small>${note}</small>` : null}</span></div>`;
+  const realism = cur ? t('opt.current', t(`opt.nets_${cur.nets}`), t(`opt.delays_${cur.delays}`), t(cur.reflexes ? 'opt.on' : 'opt.off')) : '';
+  const radial = Number(OPTS.read('radialms', '600')) || 600;
+  const keys = KEYS.map();
+  const sample = `${fmtDist(37000)} · ${fmtAlt(6000)} · ${fmtSpd(250, false)} · ${fmtSpd(12, true)}`;
+  return html`<div class="pane" id="options"><div class="hd"><b>${t('panel.options')}</b></div><div class="obody">
+    <div class="lab sect">${t('opt.realism')}</div>
+    ${row('opt.nets', seg('realism.nets', 'full', [['full', 'opt.nets_full'], ['simplified', 'opt.nets_simplified'], ['off', 'opt.nets_off']]), t('opt.nets_note'))}
+    ${row('opt.delays', seg('realism.delays', 'scenario', [['scenario', 'opt.delays_scenario'], ['none', 'opt.delays_none'], ['simplified', 'opt.delays_simplified'], ['realistic', 'opt.delays_realistic']]))}
+    ${row('opt.reflexes', seg('realism.reflexes', 'on', [['on', 'opt.on'], ['off', 'opt.off']]), t('opt.reflexes_note'))}
+    <p class="note">${t('opt.realism_note')} ${realism}</p>
+    <div class="lab sect">${t('opt.display')}</div>
+    ${row('opt.ranges', seg('rangekinds', 'both', [['both', 'opt.ranges_both'], ['weapons', 'opt.ranges_weapons'], ['sensors', 'opt.ranges_sensors']]))}
+    ${row('opt.compact', seg('compact', '0', [['1', 'opt.on'], ['0', 'opt.off']], (v) => { document.body.dataset.compact = v === '1' ? '1' : ''; }))}
+    ${row('opt.flashes', seg('flashes', '1', [['1', 'opt.on'], ['0', 'opt.off']]))}
+    ${row('opt.radial', html`<input type="range" min="300" max="1500" step="100" value=${radial} onInput=${(e) => { OPTS.write('radialms', e.target.value); redraw(); }} /><b class="num">${fmtNum(radial / 1000, 1)} s</b>`)}
+    <div class="lab sect">${t('opt.units')}</div>
+    ${row('opt.units_sys', seg('units', 'mixed', [['mixed', 'opt.units_mixed'], ['metric', 'opt.units_metric'], ['nautical', 'opt.units_nautical'], ['imperial', 'opt.units_imperial']]), sample)}
+    ${row('opt.time', seg('time', 'zulu', [['zulu', 'opt.time_zulu'], ['local', 'opt.time_local']]), t('opt.time_note'))}
+    ${row('opt.lang', html`<span class="seg">${[['fr', 'Français'], ['en', 'English']].map(([l, lab]) => html`<button class=${I18N.lang === l ? 'on' : ''} onClick=${() => invoke('ui_lang', { lang: l }).catch((e) => report('lang', e))}>${lab}</button>`)}</span>`)}
+    <div class="lab sect">${t('opt.keys')}<button class="mini" onClick=${() => { KEYS.reset(); tauri.event.emitTo('main', 'menu', 'opt:keys_changed').catch(() => {}); redraw(); }}>${t('opt.keys_reset')}</button></div>
+    <p class="note">${t('opt.keys_note')}</p>
+    <div class="keys">${OPT_KEYS.map((id) => html`<div class="krow"><span>${t(`menu.${id.replace(/:/g, '.')}`)}</span>
+      <button class=${grab === id ? 'grab' : ''} onClick=${() => setGrab(id)}>${grab === id ? t('opt.keys_press') : (KEYS.label(keys[id]) || t('opt.keys_none'))}</button></div>`)}</div>
+  </div></div>`;
 }
 
 // ---- Unit card (moved from the map window; rebuilt with the doctrine panel in P9.3) ---------------
@@ -550,9 +606,9 @@ async function refreshCard() {
     row(t('col.type'), `${esc(u.category)}${u.nations ? ' · ' + esc(u.nations) : ''}`);
     row(t('card.task'), esc(u.task));
     row(t('card.position'), `${fmtNum(u.lat, 3)}° N ${fmtNum(u.lon, 3)}° E`);
-    if (u.kind === 'air') row(t('card.altitude'), `${n0(u.alt)} m · FL${String(Math.max(0, Math.round(u.alt / 30.48))).padStart(3, '0')}${Math.abs(u.vs) > 1 ? ` · ${u.vs > 0 ? '↑' : '↓'} ${Math.round(Math.abs(u.vs) * 196.85)} ft/min` : ''}`);
-    else if (u.kind === 'sea' && u.alt < -1) row(t('card.depth'), `${Math.round(-u.alt)} m`);
-    row(t('card.speed'), `${Math.round(kt)} kt · ${Math.round(u.spd * 3.6)} km/h`);
+    if (u.kind === 'air') row(t('card.altitude'), `${fmtAlt(u.alt)} · FL${String(Math.max(0, Math.round(u.alt / 30.48))).padStart(3, '0')}${Math.abs(u.vs) > 1 ? ` · ${u.vs > 0 ? '↑' : '↓'} ${Math.round(Math.abs(u.vs) * 196.85)} ft/min` : ''}`);
+    else if (u.kind === 'sea' && u.alt < -1) row(t('card.depth'), fmtAlt(-u.alt));
+    row(t('card.speed'), OPTS.units === 'mixed' ? `${Math.round(kt)} kt · ${Math.round(u.spd * 3.6)} km/h` : fmtSpd(u.spd, u.kind === 'ground'));
     row(t('card.heading'), `${String(Math.round(u.hdg) % 360).padStart(3, '0')}°`);
     let gauge = '';
     if (u.fuel_max > 0) {
@@ -835,6 +891,8 @@ async function start() {
   await loadDict().catch((e) => report('lang', e));
   // A change of language redraws the window from scratch.
   tauri.event.listen('lang', () => location.reload());
+  // Units of measure and time zone changed in the options (lot P9.9): redrawn from scratch.
+  window.addEventListener('storage', (e) => { if (e.key === 'storm.units' || e.key === 'storm.time') location.reload(); });
   // A new world (new game, loaded save: lot P9.8) redraws the window from scratch.
   tauri.event.listen('world', () => location.reload());
   try {
@@ -859,6 +917,7 @@ async function start() {
     case 'losses': render(html`<${Losses} />`, root); break;
     case 'briefing': render(html`<${Briefing} />`, root); break;
     case 'debrief': render(html`<${Debrief} />`, root); break;
+    case 'options': render(html`<${Options} />`, root); break;
     default: root.textContent = `${t('ui.unknown_panel')} ${PANEL}`;
   }
 }
@@ -867,11 +926,7 @@ start();
 // Menu shortcuts typed in a panel window go to the map window, which carries them out.
 window.addEventListener('keydown', (e) => {
   if (!tauri || ['SELECT', 'INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
-  const ctrl = e.ctrlKey || e.metaKey;
-  const id = ctrl ? { s: 'game:save', o: 'game:load', k: 'help:palette' }[e.key.toLowerCase()]
-    : e.altKey ? null
-    : { ' ': 'time:play', '+': 'time:faster', '=': 'time:faster', '-': 'time:slower', '_': 'time:slower',
-      F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai', F6: 'panel:oob', F7: 'panel:table', F8: 'panel:todo', F9: 'panel:missions', F10: 'panel:why', F11: 'panel:doctrine', F12: 'panel:losses' }[e.key];
+  const id = KEYS.action(e);
   if (!id) return;
   e.preventDefault();
   tauri.event.emitTo('main', 'menu', id).catch(() => {});

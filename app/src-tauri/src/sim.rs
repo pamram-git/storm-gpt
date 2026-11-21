@@ -604,13 +604,23 @@ pub fn sim_scenarios(sim: tauri::State<'_, Sim>) -> Result<ScenarioList, String>
 /// Starts a new game of a scenario (built-in id or a file of the scenarios folder), paused for
 /// planning (lot P9.8, S-02 → S-03).
 #[tauri::command(async)]
-pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String) -> Result<SimInfo, String> {
+pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>, delays: Option<String>, reflexes: Option<bool>) -> Result<SimInfo, String> {
     let base = sim.base.as_ref().ok_or("engine not running")?;
     if !BUILTIN.iter().any(|(k, _)| *k == id) && id != "reference" {
         let p = PathBuf::from(&id);
         if p.parent() != Some(scenarios_dir().as_path()) { return Err("scenario outside the scenarios folder".into()); }
     }
     let Built { mut engine, title, names, id, text } = build_scenario(base, &id)?;
+    // Realism chosen in the options (lot P9.9), fixed for the whole simulation.
+    use storm_core::engine::comms::{NetMode, OrderDelays};
+    match nets.as_deref() { Some("simplified") => engine.set_net_mode(NetMode::Simplified), Some("off") => engine.set_net_mode(NetMode::Off), _ => {} }
+    match delays.as_deref() {
+        Some("none") => engine.set_order_delays(OrderDelays::None),
+        Some("simplified") => engine.set_order_delays(OrderDelays::Simplified),
+        Some("realistic") => engine.set_order_delays(OrderDelays::Realistic),
+        _ => {}
+    }
+    if let Some(r) = reflexes { engine.set_reflexes(PLAYER_SIDE, r); }
     if let Some(l) = &sim.land { engine.set_land(l.clone() as Arc<dyn storm_core::ground::Land>); engine.settle_ground(); }
     if let Some(r) = &sim.roads { engine.set_roads(r.clone()); }
     if let Some(o) = ocean_env() { engine.set_ocean(o); }
@@ -631,6 +641,20 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String) -> Result<SimInfo, S
     info.message = format!("{} units", info.units.len());
     info.scenario = title;
     Ok(info.clone())
+}
+
+#[derive(serde::Serialize)]
+pub struct RealismView { nets: &'static str, delays: &'static str, reflexes: bool }
+
+/// Realism of the running simulation (lot P9.9).
+#[tauri::command(async)]
+pub fn sim_realism(sim: tauri::State<'_, Sim>) -> Result<RealismView, String> {
+    use storm_core::engine::comms::{NetMode, OrderDelays};
+    sim.inspect(|e| RealismView {
+        nets: match e.net_mode() { NetMode::Full => "full", NetMode::Simplified => "simplified", NetMode::Off => "off" },
+        delays: match e.comms().delays { OrderDelays::None => "none", OrderDelays::Simplified => "simplified", OrderDelays::Realistic => "realistic" },
+        reflexes: e.reflexes_on(PLAYER_SIDE),
+    })
 }
 
 #[derive(serde::Serialize)]

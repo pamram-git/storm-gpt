@@ -252,3 +252,7 @@ body[data-theme=jour] #home{background:rgba(200,203,207,.55)}
 @media (prefers-reduced-motion:no-preference){#home .hm-box{animation:hm-in .18s ease-out}}
 @keyframes hm-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 #home .hm-row.bad b,#home .hm-row.bad small{color:var(--t4)}
+#untilat{position:absolute;top:64px;left:250px;z-index:9;display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border:1px solid var(--line2);box-shadow:0 8px 24px rgba(0,0,0,.35);color:var(--t2);font-size:13px}
+#untilat[hidden]{display:none}
+#untilat input{height:26px;padding:0 6px;background:var(--bg);color:var(--t0);border:1px solid var(--edge);font:inherit;font-size:14px;color-scheme:inherit}
+#untilat .mini{height:26px;padding:0 10px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);font:inherit;cursor:pointer}

@@ -113,6 +113,22 @@ pub struct CommJammer { pub erp: f64, pub band: (f64, f64), pub on: bool }
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum OrderDelays { #[default] None, Simplified, Realistic }
 
+/// Realism of the networks (lot P9.9, decision 3 of lot P9), fixed at the start of a simulation:
+/// - `Full`: lot P7 as built (relief between ground units, interception of communications,
+///   networks recomputed every `NET_EVERY_S` s);
+/// - `Simplified`: range and radio horizon only, no interception, recomputed every
+///   `NET_SIMPLE_S` s; weapon datalinks and CEC kept;
+/// - `Off`: perfect sharing of the picture in each side and orders without delay, as before P7.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum NetMode { #[default] Full, Simplified, Off }
+
+/// Realism settings saved with the world (format 13).
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Realism { pub nets: NetMode }
+
+/// Recomputation period of the simplified networks (s).
+pub const NET_SIMPLE_S: u64 = 30;
+
 /// A unit has transmitted within this time (s): its radio can be heard (lot P7.7).
 pub const TALK_WINDOW_S: u64 = 10;
 /// Power reduction (dB) of a low-probability-of-intercept means as heard by an ESM.
@@ -267,7 +283,7 @@ fn node(u: &Unit, dom: u8, fits: &[CommFit], models: &[CommModel], jams: &[Jam],
 
 /// Best link between two units, if any: (quality, delay of the hop). Distance by the chord
 /// (within 0.1 % of the arc below 500 km); the relief is checked between two ground units only.
-fn link(a: &Node, b: &Node, ua: &Unit, ub: &Unit, land: &dyn crate::ground::Land, memo: &sense::LosMemo) -> Option<(u8, f64)> {
+fn link(a: &Node, b: &Node, ua: &Unit, ub: &Unit, land: &dyn crate::ground::Land, memo: &sense::LosMemo, relief: bool) -> Option<(u8, f64)> {
     let dd = d2(&a.p, &b.p);
     let h = a.horizon + b.horizon;
     if dd > h * h { return None; }
@@ -287,17 +303,28 @@ fn link(a: &Node, b: &Node, ua: &Unit, ub: &Unit, land: &dyn crate::ground::Land
         i += 1;
         j += 1;
     }
-    if best.is_some() && a.ground && b.ground && sense::ground_masked(land, memo, ua, ub, GROUND_ANTENNA, GROUND_ANTENNA) { return None; }
+    if relief && best.is_some() && a.ground && b.ground && sense::ground_masked(land, memo, ua, ub, GROUND_ANTENNA, GROUND_ANTENNA) { return None; }
     best
 }
 
 /// Recompute the networks of every side (every `NET_EVERY_S` seconds, before the detections).
 pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<super::LandData>, memo: Res<sense::LosMemo>,
-                       bats: Res<super::weapons::Batteries>, mut comms: ResMut<Comms>) {
+                       bats: Res<super::weapons::Batteries>, realism: Res<Realism>, mut comms: ResMut<Comms>) {
     if comms.fits.is_empty() { return; }
     let t = clock.tick;
+    // Lot P9.9: no network at all (perfect sharing), or no interception of communications.
+    if realism.nets == NetMode::Off {
+        if !comms.networked.is_empty() || !comms.nets.is_empty() || !comms.talking.is_empty() || !comms.local.is_empty() {
+            comms.networked.clear(); comms.nets.clear(); comms.talking.clear(); comms.local.clear();
+        }
+        comms.computed = Some(t);
+        return;
+    }
+    if realism.nets == NetMode::Simplified && !comms.talking.is_empty() { comms.talking.clear(); }
+    let every = if realism.nets == NetMode::Simplified { NET_SIMPLE_S } else { NET_EVERY_S };
+    let relief = realism.nets == NetMode::Full;
     let second = t.0 / 100;
-    if comms.computed.is_some_and(|c| c == t) || (comms.computed.is_some() && !second.is_multiple_of(NET_EVERY_S)) { return; }
+    if comms.computed.is_some_and(|c| c == t) || (comms.computed.is_some() && !second.is_multiple_of(every)) { return; }
     // Jammers radiating now (lot P7.5).
     let mut jams: Vec<Jam> = Vec::new();
     if !comms.jammers.is_empty() {
@@ -370,7 +397,7 @@ pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<supe
                     for x in (cx - nx).max(x0)..=(cx + nx).min(x1) {
                         for &j in &grid[(y - y0) as usize * w + (x - x0) as usize] {
                             if j <= i { continue; }
-                            if let Some((q, dl)) = link(&nodes[i], &nodes[j], a, members[j].0, land.0.as_ref(), &memo) { out.push((j, q, dl)); }
+                            if let Some((q, dl)) = link(&nodes[i], &nodes[j], a, members[j].0, land.0.as_ref(), &memo, relief) { out.push((j, q, dl)); }
                         }
                     }
                 }

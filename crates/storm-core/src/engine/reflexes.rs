@@ -46,6 +46,9 @@ impl Engine {
         if on { p.reflexes.off.remove(&side); } else { p.reflexes.off.insert(side); }
     }
 
+    /// Whether a side's units have their reflexes.
+    pub fn reflexes_on(&self, side: u8) -> bool { !self.world.resource::<super::missions::Plans>().reflexes.off.contains(&side) }
+
     /// The unit a munition homes on: its seeker's lock, else the object behind its aim.
     fn homing_on(&self, m: &super::weapons::Munition) -> Option<UnitId> {
         if let Some(l) = m.lock { return Some(l); }

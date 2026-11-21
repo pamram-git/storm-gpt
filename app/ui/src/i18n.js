@@ -44,3 +44,89 @@ function fmtNum(x, digits = 0) {
 }
 
 if (window.__TAURI__) window.__TAURI__.event.listen('lang', () => loadDict().catch((e) => console.error('lang', e)));
+
+// ---- Player options shared by all windows (lot P9.9) -------------------------------------------
+// Kept in localStorage (shared by the windows of the application); a change in the options
+// window reaches the other windows by the `storage` event.
+const OPTS = {
+  read(k, d) { try { return localStorage.getItem(`storm.${k}`) ?? d; } catch { return d; } },
+  write(k, v) { try { localStorage.setItem(`storm.${k}`, v); } catch { /* storage unavailable */ } },
+  /** 'mixed' (default: km and m, knots at sea and in the air, km/h on land), 'metric', 'nautical', 'imperial'. */
+  get units() { return OPTS.read('units', 'mixed'); },
+  /** 'zulu' (default) or 'local' (time zone of this computer). */
+  get time() { return OPTS.read('time', 'zulu'); },
+  /** Range rings: 'both' (default), 'weapons', 'sensors'. */
+  get ranges() { return OPTS.read('rangekinds', 'both'); },
+};
+
+/** A distance in metres in the chosen units. */
+function fmtDist(m) {
+  const u = OPTS.units;
+  if (u === 'nautical') return m < 926 ? `${Math.round(m)} m` : `${fmtNum(m / 1852, m < 18520 ? 1 : 0)} NM`;
+  if (u === 'imperial') return m < 1609 ? `${fmtNum(Math.round(m / 0.3048 / 10) * 10)} ft` : `${fmtNum(m / 1609.344, m < 16093 ? 1 : 0)} mi`;
+  return m < 1000 ? `${Math.round(m)} m` : `${fmtNum(m / 1000, m < 10000 ? 1 : 0)} km`;
+}
+/** An altitude or a depth in metres in the chosen units. */
+function fmtAlt(m) {
+  return OPTS.units === 'nautical' || OPTS.units === 'imperial' ? `${fmtNum(Math.round(m / 0.3048))} ft` : `${fmtNum(Math.round(m))} m`;
+}
+/** A speed in m/s in the chosen units (`ground`: a land vehicle). */
+function fmtSpd(ms, ground) {
+  const u = OPTS.units;
+  if (u === 'metric' || (u === 'mixed' && ground)) return `${fmtNum(Math.round(ms * 3.6))} km/h`;
+  if (u === 'imperial') return `${fmtNum(Math.round(ms * 2.23694))} mph`;
+  return `${fmtNum(Math.round(ms * 1.94384))} kt`;
+}
+
+/** Simulated time in the chosen zone: a Date to read with the UTC getters, and the zone letter
+ *  of the military date-time group (Z, A = UTC+1, B = UTC+2…, N = UTC−1…). */
+function simTime(unixSec) {
+  if (OPTS.time !== 'local') return { d: new Date(unixSec * 1000), z: 'Z', off: 0 };
+  const off = -new Date(unixSec * 1000).getTimezoneOffset();
+  const h = Math.round(off / 60);
+  const z = h === 0 ? 'Z' : h > 0 ? 'ABCDEFGHIKLM'[Math.min(h, 12) - 1] : 'NOPQRSTUVWXY'[Math.min(-h, 12) - 1];
+  return { d: new Date((unixSec + off * 60) * 1000), z, off };
+}
+
+/** Keyboard shortcuts (lot P9.9, customisable): menu id → key. `Ctrl+x` for a control key. */
+const KEYS = {
+  defaults: { 'time:play': ' ', 'time:faster': '+', 'time:slower': '-', 'game:save': 'Ctrl+s', 'game:load': 'Ctrl+o', 'help:palette': 'Ctrl+k',
+    'panel:card': 'F2', 'panel:contacts': 'F3', 'panel:journal': 'F4', 'panel:ai': 'F5', 'panel:oob': 'F6', 'panel:table': 'F7', 'panel:todo': 'F8',
+    'panel:missions': 'F9', 'panel:why': 'F10', 'panel:doctrine': 'F11', 'panel:losses': 'F12' },
+  map() {
+    let own = {};
+    try { own = JSON.parse(localStorage.getItem('storm.keys') || '{}'); } catch { own = {}; }
+    return { ...KEYS.defaults, ...own };
+  },
+  set(id, key) {
+    const own = (() => { try { return JSON.parse(localStorage.getItem('storm.keys') || '{}'); } catch { return {}; } })();
+    // One key, one action: the action that had it loses it.
+    const all = KEYS.map();
+    for (const [k, v] of Object.entries(all)) if (v === key && k !== id) own[k] = '';
+    own[id] = key;
+    try { localStorage.setItem('storm.keys', JSON.stringify(own)); } catch { /* storage unavailable */ }
+  },
+  reset() { try { localStorage.removeItem('storm.keys'); } catch { /* storage unavailable */ } },
+  /** The key of a keydown event, in the same notation. */
+  of(e) {
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    return (e.ctrlKey || e.metaKey) ? `Ctrl+${k}` : k;
+  },
+  /** The menu id a key press stands for, or null (= and _ stay with + and −). */
+  action(e) {
+    if (e.altKey) return null;
+    let k = KEYS.of(e);
+    if (k === '=') k = '+';
+    if (k === '_') k = '-';
+    for (const [id, v] of Object.entries(KEYS.map())) if (v && v.toLowerCase() === k.toLowerCase()) return id;
+    return null;
+  },
+  /** How a key is shown in the menus. */
+  label(k) {
+    if (!k) return '';
+    if (k === ' ') return t('key.space');
+    if (k === '-') return '−';
+    if (k.length === 1) return k.toUpperCase();
+    return k.replace(/^Ctrl\+(.)$/, (_, c) => `Ctrl+${c.toUpperCase()}`);
+  },
+};

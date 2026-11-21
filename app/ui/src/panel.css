@@ -317,3 +317,24 @@ body.panel[data-compact="1"] #debrief .lrow,body.panel[data-compact="1"] #debrie
 #debrief .lab.sect::first-letter{text-transform:uppercase}
 #briefing .tools.end .clock{margin-right:auto;color:var(--t3);font-size:13px}
 #briefing .tools button:disabled{opacity:.6;cursor:default}
+
+/* ---- Options (lot P9.9) ---- */
+#options{display:flex;flex-direction:column;height:100vh}
+#options .obody{flex:1;overflow-y:auto;padding-bottom:14px}
+#options .lab.sect{display:flex;align-items:center;gap:10px;margin:16px 16px 6px;color:var(--t4);font-size:13px}
+#options .lab.sect .mini{margin-left:auto}
+#options .orow{display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:baseline;padding:5px 16px}
+#options .ol{color:var(--t2);font-size:13px}
+#options .oc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+#options .oc small{flex-basis:100%;color:var(--t4);font-size:12px}
+#options .seg button,#options .mini,#options .krow button{height:26px;padding:0 10px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);font:inherit;font-size:13px;cursor:pointer}
+#options .seg button.on{background:var(--act);color:var(--bg);border-color:var(--act)}
+#options .seg button:hover,#options .krow button:hover{border-color:var(--act)}
+#options input[type=range]{width:180px;accent-color:var(--act)}
+#options .num{color:var(--t0);font-weight:600;font-variant-numeric:tabular-nums}
+#options .note{margin:4px 16px;color:var(--t4);font-size:12px;line-height:1.45}
+#options .keys{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;padding:0 16px}
+#options .krow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--t2)}
+#options .krow button{min-width:74px}
+#options .krow button.grab{border-color:var(--unT);color:var(--unT)}
+body.panel[data-compact="1"] #options .orow{padding:2px 12px}

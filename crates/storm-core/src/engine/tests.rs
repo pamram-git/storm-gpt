@@ -2369,3 +2369,44 @@ fn a_fighter_beams_and_dives_away_from_a_radar_missile() {
     let u = dodger.unit(UnitId(2)).unwrap();
     assert!(u.alt < 8000.0, "dived: {u:?}");
 }
+
+// ---- Realism of the networks (lot P9.9) ----
+
+/// The same world as `ordered`, with the networks off: no network, orders without delay, and
+/// the setting survives a save; simplified: networks still built, but recomputed every 30 s.
+#[test]
+fn network_modes_off_and_simplified() {
+    use super::comms::NetMode;
+    let build = |m: NetMode| {
+        let mut e = Engine::new(75);
+        let voice = e.add_comm_model(comm(CommRole::Voice, 1, 185_000.0, 1, 2));
+        e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
+        e.spawn(mover(2, 0, 55.18, 20.0, 0.0, 0.0, 0.0)).unwrap();
+        e.fit_comms(UnitId(1), vec![fit(voice)]).unwrap();
+        e.fit_comms(UnitId(2), vec![fit(voice)]).unwrap();
+        e.set_command_post(0, UnitId(1));
+        e.set_order_delays(OrderDelays::Simplified);
+        e.set_net_mode(m);
+        e
+    };
+    let mut off = build(NetMode::Off);
+    off.run_until(Tick(100 * 10));
+    off.submit(Command::SetSpeed { unit: UnitId(2), speed: 5.0 });
+    off.run_until(Tick(100 * 120));
+    assert!(off.comms().networked.is_empty() && off.comms().nets.is_empty());
+    assert_eq!(applied_at(&off, 2), Some(10.01), "no delay without networks");
+    let back = Engine::from_snapshot(&Snapshot::from_bytes(&off.snapshot().to_bytes()).unwrap()).unwrap();
+    assert_eq!(back.net_mode(), NetMode::Off);
+    assert_eq!(back.fingerprint(), off.fingerprint());
+    let full = build(NetMode::Full);
+    assert_ne!(full.fingerprint(), build(NetMode::Off).fingerprint(), "the mode is part of the state");
+
+    let mut simple = build(NetMode::Simplified);
+    simple.run_until(Tick(100 * 12));
+    assert_eq!(simple.comms().nets[&0].root, Some(UnitId(1)));
+    let first = simple.comms().computed;
+    simple.run_until(Tick(100 * 29));
+    assert_eq!(simple.comms().computed, first, "not recomputed before 30 s");
+    simple.run_until(Tick(100 * 31));
+    assert_ne!(simple.comms().computed, first);
+}

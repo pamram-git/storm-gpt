@@ -251,6 +251,12 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
     let text = std::fs::read_to_string(&args[3]).map_err(|e| format!("{}: {e}", args[3]))?;
     let l = scenario::file::load(&text, &base)?;
     let mut e = l.engine;
+    // Realism of the networks (lot P9.9): STORM_NETS = full (default), simplified or off.
+    match std::env::var("STORM_NETS").ok().as_deref() {
+        Some("simplified") => e.set_net_mode(storm_core::engine::comms::NetMode::Simplified),
+        Some("off") => e.set_net_mode(storm_core::engine::comms::NetMode::Off),
+        _ => {}
+    }
     if let Ok(dir) = std::env::var("STORM_GEO") {
         let g = storm_geo::land::GeoLand::open(&dir, 2048).map_err(|x| format!("{dir}: {x}"))?;
         e.set_land(std::sync::Arc::new(g));
