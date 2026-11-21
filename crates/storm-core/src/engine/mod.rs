@@ -759,6 +759,9 @@ impl Engine {
     /// (an attack order would be accepted, lot P9.3).
     pub fn can_attack(&self, unit: UnitId, contact: u32) -> bool { self.attack_target(unit, contact).is_some() }
 
+    /// Orders waiting for the unit to be within reach of its network again (lot P7.6).
+    pub fn held_orders(&self, unit: UnitId) -> usize { self.world.resource::<comms::Comms>().held.iter().filter(|(_, c)| c.unit() == unit).count() }
+
     /// Whether a ground vehicle is told to keep off the roads (lot P9.3 bis).
     pub fn off_road(&self, unit: UnitId) -> bool { self.world.resource::<OffRoad>().0.contains(&unit) }
 
@@ -778,12 +781,9 @@ impl Engine {
         for u in units { a.0.remove(&u); }
     }
 
-    /// Track of `contact` in the unit's side picture and the unit's reach (m) against its
-    /// domain, when the unit is alive and has a weapon with rounds left that reaches it.
-    fn attack_target(&self, unit: UnitId, contact: u32) -> Option<(sense::Track, f64)> {
-        let u = self.unit(unit).filter(|u| u.alive)?;
-        let tr = self.world.resource::<sense::Pictures>().0.get(&u.side)?.tracks.get(&contact)?.clone();
-        let d = weapons::domain_index(if tr.domain != 0 { tr.domain } else { tr.sensed })?;
+    /// Longest reach (m) of the unit's weapons with rounds left against domain index `d` (air,
+    /// surface, land, subsurface), direct-fire guns of a combat vehicle included (lot P9.3, P9.6).
+    pub fn weapon_reach(&self, unit: UnitId, d: usize) -> f64 {
         let models = &self.world.resource::<weapons::WeaponModels>().0;
         let mut reach: f64 = 0.0;
         if let Some(a) = self.world.resource::<weapons::Arsenals>().0.get(&unit) {
@@ -794,11 +794,20 @@ impl Engine {
                 if rounds > 0 { reach = reach.max(m.range_max[d]); }
             }
         }
-        // Direct-fire guns of a combat vehicle, against ground targets.
         if d == 2 && let Some(v) = self.world.resource::<combat::Vehicles>().0.get(&unit) && !v.damage.weapons_out {
             let dm = &self.world.resource::<combat::DirectModels>().0;
             for g in v.guns.iter().filter(|g| g.rounds() > 0) { if let Some(m) = dm.get(g.model as usize) { reach = reach.max(m.range); } }
         }
+        reach
+    }
+
+    /// Track of `contact` in the unit's side picture and the unit's reach (m) against its
+    /// domain, when the unit is alive and has a weapon with rounds left that reaches it.
+    fn attack_target(&self, unit: UnitId, contact: u32) -> Option<(sense::Track, f64)> {
+        let u = self.unit(unit).filter(|u| u.alive)?;
+        let tr = self.world.resource::<sense::Pictures>().0.get(&u.side)?.tracks.get(&contact)?.clone();
+        let d = weapons::domain_index(if tr.domain != 0 { tr.domain } else { tr.sensed })?;
+        let reach = self.weapon_reach(unit, d);
         (reach > 0.0).then_some((tr, reach))
     }
 

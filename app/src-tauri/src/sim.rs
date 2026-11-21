@@ -1214,6 +1214,87 @@ pub fn sim_ai(sim: tauri::State<'_, Sim>, god: bool) -> Result<AiView, String> {
     })
 }
 
+// ---- "Why?" (lot P9.6): what the unit is doing and why it does not fire ------------------------
+
+#[derive(serde::Serialize)]
+pub struct WhyLine {
+    /// "info", "ok" (it fires or will), "warn" (something holds it back).
+    level: &'static str,
+    text: String,
+}
+
+/// The reasons behind a unit's current behaviour, in words: order waiting for a link, attack in
+/// progress and its range, return on fuel, evasion, rules of engagement against the contacts
+/// within reach, rounds spent, radars off, mission leg (lot P9.6, E9 "Why?").
+#[tauri::command]
+pub fn sim_why(sim: tauri::State<'_, Sim>, id: u32) -> Result<Vec<WhyLine>, String> {
+    use storm_core::engine::sense::{Class, Emcon};
+    use storm_core::engine::weapons::{domain_index, RoeLevel};
+    sim.inspect(move |e| {
+        let mut out = Vec::new();
+        let mut say = |level: &'static str, key: &str, args: &[&str]| out.push(WhyLine { level, text: t(key, args) });
+        let Some(u) = e.unit(UnitId(id)) else { return out };
+        if !u.alive { say("warn", "why.destroyed", &[]); return out; }
+        let km = |m: f64| format!("{:.0}", m / 1000.0);
+        let held = e.held_orders(u.id);
+        if held > 0 { say("warn", "why.held", &[&held.to_string()]); }
+        match u.task {
+            Task::ReturnToBase => {
+                let low = match u.motion { Motion::Air(i) => e.air_model(i).is_some_and(|m| u.fuel <= storm_core::engine::motion::bingo_fuel(m, &u) * 1.05), _ => false };
+                say("info", if low { "why.rtb_fuel" } else { "why.rtb" }, &[]);
+            }
+            Task::Evade { .. } => say("warn", "why.evade", &[]),
+            Task::Grounded { until } => say("info", "why.grounded", &[&format!("{:.0}", (until.0.saturating_sub(e.tick().0) as f64 * TICK_S / 60.0).ceil())]),
+            _ => {}
+        }
+        if let Some(mid) = e.mission_of(u.id) && let Some(m) = e.missions().get(&mid) {
+            let stage = m.legs.get(&u.id).map_or(0, |l| l.stage);
+            say("info", match stage { 0 => "why.mission_transit", 1 => "why.mission_station", _ => "why.mission_home" }, &[&m.name, &t(m.kind.label(), &[])]);
+        }
+        let pic = e.picture(u.side);
+        // Attack order (lot P9.3).
+        if let Some(c) = e.attack_of(u.id) {
+            if let Some(tr) = pic.tracks.get(&c) && let Some(d) = domain_index(if tr.domain != 0 { tr.domain } else { tr.sensed }) {
+                let dist = storm_core::engine::motion::distance_bearing(u.lat, u.lon, tr.lat, tr.lon).0;
+                let reach = e.weapon_reach(u.id, d);
+                if dist <= reach { say("ok", "why.attack_in", &[&c.to_string(), &km(dist)]); } else { say("info", "why.attack_out", &[&c.to_string(), &km(dist), &km(reach)]); }
+            }
+        }
+        // Weapons against the side's contacts.
+        let reaches: Vec<f64> = (0..4).map(|d| e.weapon_reach(u.id, d)).collect();
+        let armed = e.arsenal(u.id).is_some_and(|a| !a.launchers.is_empty()) || e.vehicle(u.id).is_some_and(|v| !v.guns.is_empty());
+        if armed {
+            let roe = e.roe(u.id).unwrap_or_default();
+            if reaches.iter().all(|&r| r <= 0.0) { say("warn", "why.no_rounds", &[]); }
+            else {
+                let mut near: Option<(f64, u32)> = None;
+                let (mut within, mut within_id) = (0usize, 0usize);
+                for tr in pic.confirmed() {
+                    let Some(d) = domain_index(if tr.domain != 0 { tr.domain } else { tr.sensed }) else { continue };
+                    let dist = storm_core::engine::motion::distance_bearing(u.lat, u.lon, tr.lat, tr.lon).0;
+                    if reaches[d] > 0.0 && near.is_none_or(|(x, _)| dist < x) { near = Some((dist, tr.contact)); }
+                    if dist <= reaches[d] { within += 1; if tr.class == Class::Identified { within_id += 1; } }
+                }
+                match (roe, within) {
+                    (_, 0) => match near {
+                        Some((dist, c)) => say("info", "why.none_in_reach_nearest", &[&c.to_string(), &km(dist)]),
+                        None => say("info", "why.none_in_reach", &[]),
+                    },
+                    (RoeLevel::Free, n) => say("ok", "why.free_engages", &[&n.to_string()]),
+                    (RoeLevel::Tight, n) if within_id == 0 => say("warn", "why.tight_unidentified", &[&n.to_string()]),
+                    (RoeLevel::Tight, n) => say("warn", "why.tight", &[&n.to_string()]),
+                    (RoeLevel::Hold, n) => say("warn", "why.hold", &[&n.to_string()]),
+                }
+            }
+        }
+        // Radars off.
+        let has_radar = e.fits(u.id).iter().any(|f| e.sensor_model(f.model).is_some_and(|m| m.kind == storm_core::engine::sense::SensorKind::Radar));
+        if has_radar && matches!(e.emcon(u.id), Emcon::Silent | Emcon::Navigation) { say("info", "why.radars_off", &[]); }
+        if out.is_empty() { out.push(WhyLine { level: "info", text: t("why.nothing", &[]) }); }
+        out
+    })
+}
+
 // ---- Missions and objectives of the player (lot P9.4) -----------------------------------------
 
 /// Last mission number given out, so that two missions created between two ticks do not get the

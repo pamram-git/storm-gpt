@@ -1430,7 +1430,7 @@ function menuKey(e) {
   if (ctrl) return { s: 'game:save', o: 'game:load', k: 'help:palette' }[e.key.toLowerCase()] || null;
   if (e.altKey) return null;
   return { ' ': 'time:play', '+': 'time:faster', '=': 'time:faster', '-': 'time:slower', '_': 'time:slower',
-    F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai', F6: 'panel:oob', F7: 'panel:table', F8: 'panel:todo', F9: 'panel:missions' }[e.key] || null;
+    F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai', F6: 'panel:oob', F7: 'panel:table', F8: 'panel:todo', F9: 'panel:missions', F10: 'panel:why' }[e.key] || null;
 }
 
 function startMenu() {

@@ -60,11 +60,22 @@ function usePoll(cmd, args, ms) {
 }
 
 // ---- Engagement journal ---------------------------------------------------------------------
+// Lot P9.6: the journal filtered by what happened, the player's losses pinned at the top.
+const LOG_FILTERS = { all: null, losses: ['perte'], hits: ['touche', 'avarie', 'perte'], fire: ['tir', 'guidage', 'leurre', 'rate', 'refus', 'perdu'] };
 function Journal() {
-  const lines = usePoll('sim_log', () => ({ god: ST.ui.ares, max: 300 }), 1000);
+  const lines = usePoll('sim_log', () => ({ god: ST.ui.ares, max: 400 }), 1000);
+  const [filter, setFilter] = useState('all');
+  const [mine, setMine] = useState(false);
   if (!lines) return html`<div class="pane"></div>`;
-  return html`<div class="pane" id="englog"><div class="hd"><b>${t('log.title')}</b><span>${lines.length}</span>${ST.ui.ares ? html`<span>· ${t('ui.ares_mode')}</span>` : ''}</div>
-    ${lines.length ? lines.slice().reverse().map((l) => html`<div class=${`l ${l.kind}${l.own ? ' own' : ''}`}><span>${fmtClock(l.tick)}</span> ${l.text}</div>`)
+  const kinds = LOG_FILTERS[filter];
+  const shown = lines.filter((l) => (!kinds || kinds.includes(l.kind)) && (!mine || l.own));
+  // Pinned: the last three losses of the player's own units.
+  const pinned = lines.filter((l) => l.kind === 'perte' && l.own).slice(-3).reverse();
+  return html`<div class="pane" id="englog"><div class="hd"><b>${t('log.title')}</b><span>${shown.length} / ${lines.length}</span>${ST.ui.ares ? html`<span>· ${t('ui.ares_mode')}</span>` : ''}</div>
+    <div class="tools"><span class="seg">${Object.keys(LOG_FILTERS).map((k) => html`<button class=${filter === k ? 'on' : ''} onClick=${() => setFilter(k)}>${t(`log.filter.${k}`)}</button>`)}</span>
+      <label><input type="checkbox" checked=${mine} onChange=${(e) => setMine(e.target.checked)} /> ${t('log.mine')}</label></div>
+    ${pinned.length ? html`<div class="pinned">${pinned.map((l) => html`<div class=${`l ${l.kind} own`}><span>${fmtClock(l.tick)}</span> ${l.text}</div>`)}</div>` : ''}
+    ${shown.length ? shown.slice().reverse().map((l) => html`<div class=${`l ${l.kind}${l.own ? ' own' : ''}`}><span>${fmtClock(l.tick)}</span> ${l.text}</div>`)
       : html`<div class="empty">${t('log.none')}</div>`}</div>`;
 }
 
@@ -287,6 +298,25 @@ function Missions() {
   </div>`;
 }
 
+// ---- "Why?" window (lot P9.6): the reasons of each unit of the selection ----------------------
+function Why() {
+  useTick(1000);
+  const [data, setData] = useState({ key: '', rows: [] });
+  const ids = ST.ui.selected.filter((id) => { const m = ST.meta.get(id); return m && m.side === 0; }).slice(0, 12);
+  useEffect(() => {
+    let live = true;
+    Promise.all(ids.map((id) => invoke('sim_why', { id }).then((w) => ({ id, w })).catch(() => ({ id, w: [] }))))
+      .then((rows) => { if (live) setData({ key: ids.join(','), rows }); });
+    return () => { live = false; };
+  });
+  const name = (id) => { const m = ST.meta.get(id); return m ? m.name : `#${id}`; };
+  return html`<div class="pane" id="why"><div class="hd"><b>${t('panel.why')}</b><span>${ids.length}</span></div>
+    ${ids.length ? data.rows.map((r) => html`<div class="whyunit" key=${r.id}><b onClick=${() => centre([r.id])}>${name(r.id)}</b>
+        <ul class="why">${r.w.map((x) => html`<li class=${x.level}>${x.text}</li>`)}</ul></div>`)
+      : html`<div class="empty">${t('why.select')}</div>`}
+    ${ST.ui.selected.length > 12 ? html`<div class="empty">${t('why.first12')}</div>` : ''}</div>`;
+}
+
 // ---- Unit card (moved from the map window; rebuilt with the doctrine panel in P9.3) ---------------
 const CARD = { timer: null, pending: new Map(), last: null };
 // Rules of engagement: order keyword, key of the level, key of the button.
@@ -419,8 +449,15 @@ async function refreshCard() {
     }
     CARD.last = u;
     const conduct = own ? conductBlock(u) : '';
+    let why = '';
+    if (own) {
+      try {
+        const w = await invoke('sim_why', { id });
+        why = `<div class="lab">${t('why.title')}</div><ul class="why">${w.map((x) => `<li class="${x.level}">${esc(x.text)}</li>`).join('')}</ul>`;
+      } catch { /* engine busy */ }
+    }
     const atk = own && u.attack != null ? `<div class="lab">${t('card.attack')}<span>C${u.attack}</span></div><div class="seg"><button data-cancelatk="1">${t('btn.cancel_attack')}</button></div>` : '';
-    el.innerHTML = ident(m.name, m.platform || '', m.side) + `<table>${rows.join('')}</table>${gauge}<div class="ctl">${atk}${conduct}${roe}${emcon}</div>`;
+    el.innerHTML = ident(m.name, m.platform || '', m.side) + `<table>${rows.join('')}</table>${gauge}<div class="ctl">${why}${atk}${conduct}${roe}${emcon}</div>`;
   } catch (e) { report('card', e); }
 }
 
@@ -586,6 +623,7 @@ async function start() {
     case 'table': render(html`<${TableView} />`, root); break;
     case 'todo': render(html`<${Todo} />`, root); break;
     case 'missions': render(html`<${Missions} />`, root); break;
+    case 'why': render(html`<${Why} />`, root); break;
     default: root.textContent = `${t('ui.unknown_panel')} ${PANEL}`;
   }
 }
@@ -598,7 +636,7 @@ window.addEventListener('keydown', (e) => {
   const id = ctrl ? { s: 'game:save', o: 'game:load', k: 'help:palette' }[e.key.toLowerCase()]
     : e.altKey ? null
     : { ' ': 'time:play', '+': 'time:faster', '=': 'time:faster', '-': 'time:slower', '_': 'time:slower',
-      F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai', F6: 'panel:oob', F7: 'panel:table', F8: 'panel:todo', F9: 'panel:missions' }[e.key];
+      F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai', F6: 'panel:oob', F7: 'panel:table', F8: 'panel:todo', F9: 'panel:missions', F10: 'panel:why' }[e.key];
   if (!id) return;
   e.preventDefault();
   tauri.event.emitTo('main', 'menu', id).catch(() => {});

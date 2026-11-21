@@ -173,3 +173,16 @@ body.panel .tools .lab{color:var(--t4);font-size:13px}
 #missions .objective.later{opacity:.6}
 #todo .item.nomeans::before{background:var(--fr)}
 #missions button{white-space:nowrap}
+
+/* ---- "Why?" and journal filters (lot P9.6) ---- */
+ul.why{margin:4px 0 8px;padding:0;list-style:none}
+ul.why li{position:relative;padding:3px 0 3px 16px;color:var(--t1);font-size:13px;line-height:1.35}
+ul.why li::before{content:'';position:absolute;left:2px;top:9px;width:7px;height:7px;background:var(--t4)}
+ul.why li.ok::before{background:var(--ne)}
+ul.why li.warn::before{background:var(--un)}
+#card ul.why{margin:0 0 6px}
+#why .whyunit{padding:8px 14px;border-bottom:1px solid var(--line)}
+#why .whyunit b{color:var(--t0);cursor:pointer}
+#englog .tools .seg button{height:26px;padding:0 10px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);font:inherit;font-size:13px}
+#englog .tools .seg button.on{background:var(--act);color:var(--bg);border-color:var(--act)}
+#englog .pinned{border-bottom:2px solid var(--ho);background:var(--hoBg)}
