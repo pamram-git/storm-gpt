@@ -481,6 +481,8 @@ async function refreshCard() {
       } catch { /* engine busy */ }
     }
     const atk = own && u.attack != null ? `<div class="lab">${t('card.attack')}<span>C${u.attack}</span></div><div class="seg"><button data-cancelatk="1">${t('btn.cancel_attack')}</button></div>` : '';
+    // A slider being dragged is not redrawn under the pointer.
+    if (CARD.sliding) return;
     el.innerHTML = ident(m.name, m.platform || '', m.side) + `<table>${rows.join('')}</table>${gauge}<div class="ctl">${why}${atk}${conduct}${roe}${emcon}</div>`;
   } catch (e) { report('card', e); }
 }
@@ -492,26 +494,31 @@ function conductBlock(u) {
   const ground = u.kind === 'ground', air = u.kind === 'air', sub = u.max_depth < 0;
   if (u.kind === 'kinematic' || u.max_spd <= 0) return '';
   const unit = ground ? 'km/h' : 'kt', f = ground ? 3.6 : KT;
-  const steps = ground ? [-10, -5, 5, 10] : [-50, -10, 10, 50];
+  const top = Math.round(u.max_spd * f);
+  // Sliders (P, 21/11/2026): the value shows while dragging, the order goes when let go. The
+  // actual value next to the ordered one: aircraft climb and submarines dive at their own rate.
+  const now = (actual, ordered, text) => `<span class="now${Math.abs(actual - ordered) > (air ? 30 : 2) ? ' moving' : ''}">${text}</span>`;
   let h = `<div class="lab">${t('card.conduct')}</div>`;
-  h += `<div class="crow"><span class="k">${t('card.ordered_speed')}</span><b>${n0(u.cmd_spd * f)} ${unit}</b><span class="seg">`
-    + steps.map((d) => `<button data-spd="${d / f}">${d > 0 ? '+' : '−'}${Math.abs(d)}</button>`).join('')
-    + `<button data-spdmax="1">${t('btn.max')}</button></span></div>`;
+  h += `<div class="crow"><span class="k">${t('card.ordered_speed')}</span><b data-out="spd">${n0(u.cmd_spd * f)} ${unit}</b>`
+    + `<input type="range" data-slider="spd" min="0" max="${top}" step="${ground ? 1 : 5}" value="${Math.round(u.cmd_spd * f)}" data-f="${f}" data-unit="${unit}" aria-label="${t('card.ordered_speed')}">`
+    + now(u.spd * f, u.cmd_spd * f, t('card.actual', `${n0(u.spd * f)} ${unit}`)) + '</div>';
   if (air) {
     const ceil = u.ceiling > 0 ? u.ceiling : 15000;
     const presets = [150, 1000, 3000, 6000, 9000].filter((a) => a < ceil - 200);
     const fl = (a) => `FL${String(Math.max(0, Math.round(a / 30.48))).padStart(3, '0')}`;
-    h += `<div class="crow"><span class="k">${t('card.ordered_alt')}</span><b>${n0(u.cmd_alt)} m · ${fl(u.cmd_alt)}</b><span class="seg">`
-      + `<button data-altd="-300">−300</button><button data-altd="300">+300</button></span></div>`
-      + `<div class="crow more"><span class="seg">${presets.map((a) => `<button data-alt="${a}" class="${Math.abs(u.cmd_alt - a) < 50 ? 'on' : ''}">${n0(a)}\u00a0m</button>`).join('')}`
+    h += `<div class="crow"><span class="k">${t('card.ordered_alt')}</span><b data-out="alt">${n0(u.cmd_alt)} m · ${fl(u.cmd_alt)}</b>`
+      + `<input type="range" data-slider="alt" min="30" max="${Math.round(ceil / 100) * 100}" step="100" value="${Math.round(u.cmd_alt)}" aria-label="${t('card.ordered_alt')}">`
+      + now(u.alt, u.cmd_alt, t('card.actual', `${n0(u.alt)} m`)) + '</div>'
+      + `<div class="crow more"><span class="seg">${presets.map((a) => `<button data-alt="${a}" class="${Math.abs(u.cmd_alt - a) < 50 ? 'on' : ''}">${n0(a)} m</button>`).join('')}`
       + `<button data-alt="${Math.round(ceil)}">${t('btn.ceiling')}</button></span></div>`;
   }
   if (sub) {
     const deepest = -u.max_depth, snork = -u.snorkel;
-    const presets = [[0, t('btn.surface')], [snork, t('btn.periscope')], [50, '50 m'], [100, '100 m'], [200, '200 m'], [deepest, t('btn.deepest')]]
+    const presets = [[0, t('btn.surface')], [snork, t('btn.periscope')], [50, '50 m'], [100, '100 m'], [200, '200 m'], [deepest, t('btn.deepest')]]
       .filter(([d], i, a) => d <= deepest && a.findIndex((x) => Math.abs(x[0] - d) < 5) === i);
-    h += `<div class="crow"><span class="k">${t('card.ordered_depth')}</span><b>${n0(-u.cmd_alt)} m</b><span class="seg">`
-      + `<button data-altd="10">−10</button><button data-altd="-10">+10</button></span></div>`
+    h += `<div class="crow"><span class="k">${t('card.ordered_depth')}</span><b data-out="depth">${n0(-u.cmd_alt)} m</b>`
+      + `<input type="range" data-slider="depth" min="0" max="${Math.round(deepest)}" step="5" value="${Math.round(-u.cmd_alt)}" aria-label="${t('card.ordered_depth')}">`
+      + now(-u.alt, -u.cmd_alt, t('card.actual', `${n0(-u.alt)} m`)) + '</div>'
       + `<div class="crow more"><span class="seg">${presets.map(([d, l]) => `<button data-alt="${-d}" class="${Math.abs(-u.cmd_alt - d) < 3 ? 'on' : ''}">${l}</button>`).join('')}</span></div>`;
   }
   if (ground) {
@@ -587,8 +594,35 @@ async function openFirePanel(launcher) {
 
 function startCard() {
   document.getElementById('root').innerHTML = '<div class="pane"><div id="card"></div><div id="firepanel" style="display:none"></div></div>';
+  // Conduct sliders (P, 21/11/2026): held, the card is not redrawn; the label follows the
+  // thumb; let go, the order is sent.
+  const card = document.getElementById('card');
+  const fmtSlider = (r) => {
+    const v = Number(r.value), k = r.dataset.slider;
+    if (k === 'spd') return `${n0(v)} ${r.dataset.unit}`;
+    if (k === 'alt') return `${n0(v)}\u00a0m · FL${String(Math.round(v / 30.48)).padStart(3, '0')}`;
+    return `${n0(v)}\u00a0m`;
+  };
+  card.addEventListener('pointerdown', (ev) => { if (ev.target.matches('input[type=range]')) CARD.sliding = true; }, true);
+  card.addEventListener('input', (ev) => {
+    const r = ev.target;
+    if (!r.matches('input[data-slider]')) return;
+    CARD.sliding = true;
+    const out = card.querySelector(`[data-out="${r.dataset.slider}"]`);
+    if (out) out.textContent = fmtSlider(r);
+  });
+  card.addEventListener('change', (ev) => {
+    const r = ev.target;
+    if (!r.matches('input[data-slider]')) return;
+    CARD.sliding = false;
+    const id = ST.ui.selected[0], v = Number(r.value);
+    if (id == null) return;
+    const args = r.dataset.slider === 'spd' ? { kind: 'speed', speed: v / Number(r.dataset.f) } : r.dataset.slider === 'alt' ? { kind: 'altitude', alt: v } : { kind: 'altitude', alt: -v };
+    order(id, args, 'conduct');
+  });
+  window.addEventListener('pointerup', () => { if (CARD.sliding) setTimeout(() => { CARD.sliding = false; }, 300); });
   // pointerdown, not click: the card is redrawn twice a second.
-  document.getElementById('card').addEventListener('pointerdown', (ev) => {
+  card.addEventListener('pointerdown', (ev) => {
     const s = ST.ui, b = (sel) => ev.target.closest(sel);
     const fr = b('button[data-froe]'), fs = b('button[data-fstop]'), fk = b('button[data-fsmoke]'), fd = b('button[data-froads]');
     if (fr || fs || fk || fd) {

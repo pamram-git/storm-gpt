@@ -810,3 +810,4 @@
 "doc.formations" = "Formations"
 "doc.no_formation" = "Aucune formation"
 "rad.new_mission" = "Nouvelle mission ici"
+"card.actual" = "actuelle {0}"

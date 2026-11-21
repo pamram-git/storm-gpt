@@ -198,3 +198,13 @@ ul.why li.warn::before{background:var(--un)}
 #doctrine .seg button.on{background:var(--act);color:var(--bg);border-color:var(--act)}
 #card .lab .from{margin-left:8px;font-weight:400;font-size:12px;color:var(--t4)}
 body.panel .seg button,body.panel .tools button,.ctxmenu .ctx-item{white-space:nowrap}
+/* Journal: denser and lighter (P, 21/11/2026) */
+#englog .l,#ailog .l{padding:2px 12px;gap:10px;font-size:13px;font-weight:400;line-height:1.35;color:var(--t2);border-bottom-color:transparent}
+#englog .l:nth-child(even){background:color-mix(in srgb,var(--raised) 35%,transparent)}
+#englog .l > span,#ailog .l > span{font-size:12px;font-variant-numeric:tabular-nums}
+#englog .l::before{width:6px;height:6px}
+#englog .l.perte{color:var(--t0)}
+/* Conduct sliders (P, 21/11/2026) */
+#card .crow input[type=range]{flex:1;min-width:150px;accent-color:var(--act);height:22px;margin:0}
+#card .crow .now{color:var(--t4);font-size:12px;white-space:nowrap}
+#card .crow .now.moving{color:var(--unT)}
