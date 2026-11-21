@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 2] = [
+pub const MODELS: [Model; 4] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -29,14 +29,47 @@ pub const MODELS: [Model; 2] = [
               RCS in m2, f in MHz, D in kilotons; given at 3 GHz (S band). Fitted on conventional warships \
               of 2 to 17 kt; not applied to hulls designed for low radar signature.",
     },
+    Model {
+        id: "rcs-air-size-v1",
+        doc: "Frontal radar cross-section of a conventional aircraft from its length, interpolated (log-log) \
+              between published typical values (MIT Lincoln Laboratory, Introduction to Radar Systems, \
+              'Examples of radar cross sections'): small single-engine aircraft 1 m2, four-passenger jet \
+              2 m2, large fighter 6 m2, medium jet airliner 40 m2, jumbo jet 100 m2, placed at the length \
+              of a representative type (8.3, 14.5, 19.4, 30.5 and 70.7 m); RCS proportional to the square \
+              of the length outside that span. Version 1: size only, no shape, intakes or external stores.",
+    },
+    Model {
+        id: "rcs-lo-v1",
+        doc: "Low-observable platforms: conventional cross-section (rcs-air-size-v1 or rcs-ship-skolnik-v1) \
+              reduced by a fixed amount per signature class: aircraft generation-5 -33 dB (calibrated on the \
+              publicly quoted order of magnitude of -30 dBsm for the F-35), naval-stealth -20 dB (designer's \
+              public claim of a 99 % reduction for the Visby).",
+    },
 ];
+
+/// Representative lengths (m) and typical frontal cross-sections (m2) of rcs-air-size-v1.
+const AIR_RCS_TABLE: [(f64, f64); 5] = [(8.3, 1.0), (14.5, 2.0), (19.4, 6.0), (30.5, 40.0), (70.7, 100.0)];
+
+/// Reduction (dB) of rcs-lo-v1 by signature class.
+fn lo_reduction_db(class: &str) -> Option<f64> {
+    match class {
+        "generation-5" => Some(33.0),
+        "naval-stealth" => Some(20.0),
+        _ => None,
+    }
+}
+
+fn text<'a>(t: &'a Table, field: &str) -> Option<&'a str> {
+    let q = t.get(field)?.as_table()?;
+    if q.get("class")?.as_str()? != "P" { return None; }
+    q.get("value")?.as_str()
+}
+
+fn db_factor(db: f64) -> f64 { math::pow(10.0, -db / 10.0) }
 
 /// Reference frequency of the stored ship cross-sections (S band).
 pub const SHIP_RCS_REF_MHZ: f64 = 3000.0;
 
-/// Platforms whose hull is designed for a low radar signature: the empirical ship formula does
-/// not apply (their cross-section needs a dedicated model, to be decided).
-const LOW_SIGNATURE_HULLS: [&str; 1] = ["visby"];
 
 pub fn known(id: &str) -> bool { MODELS.iter().any(|m| m.id == id) }
 
@@ -83,21 +116,58 @@ fn radar_range_norm(t: &Table) -> Option<Computed> {
 
 /// rcs-ship-skolnik-v1: median cross-section of a ship (surfaced submarine: surfaced displacement).
 fn rcs_ship(t: &Table, field_disp: &'static str) -> Option<Computed> {
-    if LOW_SIGNATURE_HULLS.contains(&t.get("key")?.as_str()?) { return None; }
     let kt = num(t, field_disp)? / 1.0e6; // kg -> kilotons
     if kt <= 0.0 { return None; }
     let v = 52.0 * math::sqrt(SHIP_RCS_REF_MHZ) * math::pow(kt, 1.5);
     let mut note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence".to_string();
     if !(2.0..=17.0).contains(&kt) { note.push_str(" ; déplacement hors du domaine d'ajustement (2 à 17 kt)"); }
     if field_disp == "displacement_surfaced" { note.push_str(" ; sous-marin en surface seulement"); }
-    Some(Computed {
-        field: "rcs_mean",
-        value: (v * 10.0).round() / 10.0,
-        unit: "m2",
-        model: MODELS[1].id,
-        inputs: vec![field_disp],
-        note,
-    })
+    let (v, model, inputs) = match text(t, "low_observable").and_then(|c| lo_reduction_db(c).map(|d| (c, d))) {
+        Some((c, d)) => {
+            note.push_str(&format!(" ; réduite de {d} dB (classe de signature {c})"));
+            (v * db_factor(d), MODELS[3].id, vec![field_disp, "low_observable"])
+        }
+        None => (v, MODELS[1].id, vec![field_disp]),
+    };
+    Some(Computed { field: "rcs_mean", value: round_sig(v), unit: "m2", model, inputs, note })
+}
+
+/// Round to 3 significant digits (cross-sections span ten orders of magnitude).
+fn round_sig(v: f64) -> f64 {
+    if v <= 0.0 { return 0.0; }
+    let e = math::log10(v).floor() as i32 - 2;
+    let scale = math::pow(10.0, e as f64);
+    let r = (v / scale).round() * scale;
+    // Re-parse through a short decimal to avoid binary noise in the files.
+    format!("{r:.*}", (-e).max(0) as usize).parse().unwrap_or(r)
+}
+
+/// rcs-air-size-v1 (and rcs-lo-v1): frontal cross-section of an aircraft.
+fn rcs_air(t: &Table) -> Option<Computed> {
+    let l = num(t, "length")?;
+    if l <= 0.0 { return None; }
+    let ln = math::ln;
+    let tab = AIR_RCS_TABLE;
+    let v = if l <= tab[0].0 {
+        tab[0].1 * math::sq(l / tab[0].0)
+    } else if l >= tab[4].0 {
+        tab[4].1 * math::sq(l / tab[4].0)
+    } else {
+        let i = (0..4).find(|&i| l <= tab[i + 1].0).unwrap_or(3);
+        let (l0, s0) = tab[i];
+        let (l1, s1) = tab[i + 1];
+        let k = (ln(l) - ln(l0)) / (ln(l1) - ln(l0));
+        math::exp(ln(s0) + k * (ln(s1) - ln(s0)))
+    };
+    let mut note = "SER frontale d'un aéronef classique d'après sa longueur (version 1 : taille seule)".to_string();
+    let (v, model, inputs) = match text(t, "low_observable").and_then(|c| lo_reduction_db(c).map(|d| (c, d))) {
+        Some((c, d)) => {
+            note.push_str(&format!(" ; réduite de {d} dB (classe de signature {c})"));
+            (v * db_factor(d), MODELS[3].id, vec!["length", "low_observable"])
+        }
+        None => (v, MODELS[2].id, vec!["length"]),
+    };
+    Some(Computed { field: "rcs_front", value: round_sig(v), unit: "m2", model, inputs, note })
 }
 
 /// All the values the models derive for one object of a given folder.
@@ -105,6 +175,7 @@ pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
     let mut out = Vec::new();
     match folder {
         "sensors" => out.extend(radar_range_norm(t)),
+        "platforms/air" => out.extend(rcs_air(t)),
         "platforms/surface" => out.extend(rcs_ship(t, "displacement_full")),
         "platforms/subsurface" => out.extend(rcs_ship(t, "displacement_surfaced")),
         _ => {}
@@ -167,7 +238,7 @@ pub fn rewrite(text: &str, computed: &[Computed]) -> String {
 pub fn apply(root: &Path) -> Result<(usize, usize), String> {
     let mut changed = 0;
     let mut values = 0;
-    for folder in ["sensors", "platforms/surface", "platforms/subsurface"] {
+    for folder in ["sensors", "platforms/air", "platforms/surface", "platforms/subsurface"] {
         let dir = root.join(folder);
         let Ok(rd) = std::fs::read_dir(&dir) else { continue };
         let mut paths: Vec<_> = rd.filter_map(|e| e.ok().map(|e| e.path()))
@@ -222,9 +293,26 @@ mod tests {
         let t: Table = "key = \"ddg\"\n[displacement_full]\nvalue = 9650000.0\nunit = \"kg\"\nclass = \"P\"\nsource = \"x\"\n".parse().unwrap();
         let c = compute_object("platforms/surface", &t);
         assert_eq!(c.len(), 1);
-        assert!((c[0].value - 85_418.0).abs() < 50.0, "{}", c[0].value);
-        let v: Table = "key = \"visby\"\n[displacement_full]\nvalue = 650000.0\nunit = \"kg\"\nclass = \"P\"\nsource = \"x\"\n".parse().unwrap();
-        assert!(compute_object("platforms/surface", &v).is_empty());
+        assert_eq!(c[0].value, 85_400.0);
+        let v: Table = "key = \"visby\"\n[displacement_full]\nvalue = 650000.0\nunit = \"kg\"\nclass = \"P\"\nsource = \"x\"\n\
+                        [low_observable]\nvalue = \"naval-stealth\"\nclass = \"P\"\nsource = \"x\"\n".parse().unwrap();
+        let c = compute_object("platforms/surface", &v);
+        assert_eq!(c[0].model, "rcs-lo-v1");
+        assert_eq!(c[0].value, 14.9); // 1 490 m2 - 20 dB
+    }
+
+    #[test]
+    fn aircraft_size_and_stealth() {
+        let a = |l: f64, lo: &str| -> f64 {
+            let mut src = format!("key = \"a\"\n[length]\nvalue = {l:?}\nunit = \"m\"\nclass = \"P\"\nsource = \"x\"\n");
+            if !lo.is_empty() { src += &format!("[low_observable]\nvalue = \"{lo}\"\nclass = \"P\"\nsource = \"x\"\n"); }
+            compute_object("platforms/air", &src.parse().unwrap())[0].value
+        };
+        assert_eq!(a(19.4, ""), 6.0);              // table point
+        assert!(a(14.8, "") > 2.0 && a(14.8, "") < 2.3);
+        assert_eq!(a(4.15, ""), 0.25);             // below the table: square of the length
+        let f35 = a(15.7, "generation-5");
+        assert!(f35 > 0.0010 && f35 < 0.0018, "{f35}"); // about -29 dBsm
     }
 
     #[test]
