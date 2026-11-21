@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 4] = [
+pub const MODELS: [Model; 6] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -44,6 +44,21 @@ pub const MODELS: [Model; 4] = [
               reduced by a fixed amount per signature class: aircraft generation-5 -33 dB (calibrated on the \
               publicly quoted order of magnitude of -30 dBsm for the F-35), naval-stealth -20 dB (designer's \
               public claim of a 99 % reduction for the Visby).",
+    },
+    Model {
+        id: "fuel-per-distance-v1",
+        doc: "Average fuel burn per distance of an aircraft: internal fuel divided by the published range \
+              flown on that fuel (ferry range if published, otherwise range at altitude or at sea level; never a \
+              combat radius). Version 1: one average figure, no dependence on speed, \
+              altitude or load.",
+    },
+    Model {
+        id: "visual-johnson-v1",
+        doc: "Maximum visual detection range in clear daylight and good contrast: R = D / theta, D the \
+              critical (smallest presented) dimension, here the height, theta = 2 arcmin, one cycle at the \
+              30 cycles per degree of normal visual acuity (20/20 vision resolves 1 arcmin), with the \
+              Johnson criterion of about one cycle across the critical dimension for detection. Version 1: \
+              no contrast, atmosphere, background or aspect.",
     },
 ];
 
@@ -170,12 +185,50 @@ fn rcs_air(t: &Table) -> Option<Computed> {
     Some(Computed { field: "rcs_front", value: round_sig(v), unit: "m2", model, inputs, note })
 }
 
+/// fuel-per-distance-v1: average fuel burn per metre.
+fn fuel_per_distance(t: &Table) -> Option<Computed> {
+    let fuel = num(t, "fuel_internal")?;
+    let (field, r) = ["range_ferry", "range_internal_altitude", "range_internal_sea_level"]
+        .into_iter().find_map(|f| num(t, f).map(|r| (f, r)))?;
+    if fuel <= 0.0 || r <= 0.0 { return None; }
+    Some(Computed {
+        field: "fuel_per_distance",
+        value: round_sig(fuel / r),
+        unit: "kg/m",
+        model: MODELS[4].id,
+        inputs: vec!["fuel_internal", field],
+        note: format!("consommation moyenne sur {field}"),
+    })
+}
+
+/// Angle of one resolvable cycle for the naked eye (2 arcmin), in radians.
+const EYE_CYCLE_RAD: f64 = 2.0 / 60.0 * std::f64::consts::PI / 180.0;
+
+/// visual-johnson-v1: visual detection range from the height.
+fn visual_detection(t: &Table) -> Option<Computed> {
+    let h = num(t, "height")?;
+    if h <= 0.0 { return None; }
+    Some(Computed {
+        field: "visual_range",
+        value: (h / EYE_CYCLE_RAD / 100.0).round() * 100.0,
+        unit: "m",
+        model: MODELS[5].id,
+        inputs: vec!["height"],
+        note: "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m".into(),
+    })
+}
+
 /// All the values the models derive for one object of a given folder.
 pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
     let mut out = Vec::new();
     match folder {
         "sensors" => out.extend(radar_range_norm(t)),
-        "platforms/air" => out.extend(rcs_air(t)),
+        "platforms/air" => {
+            out.extend(rcs_air(t));
+            out.extend(fuel_per_distance(t));
+            out.extend(visual_detection(t));
+        }
+        "platforms/ground" => out.extend(visual_detection(t)),
         "platforms/surface" => out.extend(rcs_ship(t, "displacement_full")),
         "platforms/subsurface" => out.extend(rcs_ship(t, "displacement_surfaced")),
         _ => {}
@@ -238,7 +291,7 @@ pub fn rewrite(text: &str, computed: &[Computed]) -> String {
 pub fn apply(root: &Path) -> Result<(usize, usize), String> {
     let mut changed = 0;
     let mut values = 0;
-    for folder in ["sensors", "platforms/air", "platforms/surface", "platforms/subsurface"] {
+    for folder in ["sensors", "platforms/air", "platforms/surface", "platforms/subsurface", "platforms/ground"] {
         let dir = root.join(folder);
         let Ok(rd) = std::fs::read_dir(&dir) else { continue };
         let mut paths: Vec<_> = rd.filter_map(|e| e.ok().map(|e| e.path()))
@@ -313,6 +366,18 @@ mod tests {
         assert_eq!(a(4.15, ""), 0.25);             // below the table: square of the length
         let f35 = a(15.7, "generation-5");
         assert!(f35 > 0.0010 && f35 < 0.0018, "{f35}"); // about -29 dBsm
+    }
+
+    #[test]
+    fn fuel_and_visual() {
+        let src = "key = \"a\"\n[fuel_internal]\nvalue = 3175.0\nunit = \"kg\"\nclass = \"P\"\nsource = \"x\"\n\
+                   [range_ferry]\nvalue = 3222480.0\nunit = \"m\"\nclass = \"P\"\nsource = \"x\"\n\
+                   [height]\nvalue = 4.8\nunit = \"m\"\nclass = \"P\"\nsource = \"x\"\n";
+        let c = compute_object("platforms/air", &src.parse().unwrap());
+        let fuel = c.iter().find(|c| c.field == "fuel_per_distance").unwrap();
+        assert_eq!(fuel.value, 0.000985);
+        let vis = c.iter().find(|c| c.field == "visual_range").unwrap();
+        assert_eq!(vis.value, 8_300.0); // 4.8 m / 2 arcmin = 8.25 km
     }
 
     #[test]

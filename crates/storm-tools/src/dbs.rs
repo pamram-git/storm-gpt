@@ -22,8 +22,8 @@ const DOMAINS: [(&str, &str); 5] = [
     ("platforms/ground", "ground"), ("platforms/facility", "facility"),
 ];
 /// SI units (and SI-derived compounds) accepted for a quantity.
-const UNITS: [&str; 22] = ["m", "m2", "m3", "kg", "s", "m/s", "m/s2", "rad", "rad/s", "N", "W", "J", "Hz", "K", "Pa",
-    "kg/s", "kg/(N.s)", "dB", "dBsm", "1", "persons", "year"];
+const UNITS: [&str; 23] = ["m", "m2", "m3", "kg", "s", "m/s", "m/s2", "rad", "rad/s", "N", "W", "J", "Hz", "K", "Pa",
+    "kg/s", "kg/m", "kg/(N.s)", "dB", "dBsm", "1", "persons", "year"];
 const SOURCE_KINDS: [&str; 5] = ["official", "manufacturer", "publication", "encyclopedia", "press"];
 
 /// Result of a check: errors (the repository is refused) and class counts.
