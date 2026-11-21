@@ -1,7 +1,7 @@
 {
   "name": "storm-ui",
   "private": true,
-  "version": "0.0.30",
+  "version": "0.0.31",
   "description": "STORM user interface (static files, libraries vendored for offline use)",
   "scripts": {
     "build": "node build.mjs"
