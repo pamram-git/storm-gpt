@@ -134,6 +134,47 @@ impl Doctrine {
     pub fn is_empty(&self) -> bool { self.missions.is_empty() && self.formations.is_empty() }
 }
 
+/// Rules by domain of the contact (lot P9.5): at each level, the rules may differ for air,
+/// surface, subsurface and land contacts. Codes: 0 inherit, 1 free, 2 tight, 3 hold; index 0 air,
+/// 1 surface, 2 subsurface, 3 land. At each level the domain's setting comes before the general
+/// one: unit[d], unit, formation or mission[d], formation or mission, side[d], side.
+/// `inherited` caches, by unit, its formation's (else its mission's) domain settings.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct DomainRoe {
+    pub sides: BTreeMap<u8, [u8; 4]>,
+    pub missions: BTreeMap<u32, [u8; 4]>,
+    pub formations: BTreeMap<u32, [u8; 4]>,
+    pub units: BTreeMap<UnitId, [u8; 4]>,
+    pub inherited: BTreeMap<UnitId, [u8; 4]>,
+}
+
+impl DomainRoe {
+    pub fn is_empty(&self) -> bool { self.sides.is_empty() && self.missions.is_empty() && self.formations.is_empty() && self.units.is_empty() && self.inherited.is_empty() }
+    /// Index of a domain bit (sense::AIR…); None for an unknown domain.
+    pub fn index(domain: u8) -> Option<usize> {
+        match domain { sense::AIR => Some(0), sense::SURFACE => Some(1), sense::SUBSURFACE => Some(2), sense::LAND => Some(3), _ => None }
+    }
+    pub fn code(r: Option<RoeLevel>) -> u8 { match r { None => 0, Some(RoeLevel::Free) => 1, Some(RoeLevel::Tight) => 2, Some(RoeLevel::Hold) => 3 } }
+    pub fn level(c: u8) -> Option<RoeLevel> { match c { 1 => Some(RoeLevel::Free), 2 => Some(RoeLevel::Tight), 3 => Some(RoeLevel::Hold), _ => None } }
+}
+
+impl Roe {
+    /// Rules of a unit against a contact of `domain` (a sense bit; 0 unknown: the general rules).
+    pub fn of_domain(&self, u: &Unit, doc: &Doctrine, dr: &DomainRoe, domain: u8) -> RoeLevel {
+        let Some(d) = DomainRoe::index(domain).filter(|_| !dr.is_empty()) else { return self.of(u, doc) };
+        let at = |m: Option<&[u8; 4]>| m.and_then(|a| DomainRoe::level(a[d]));
+        at(dr.units.get(&u.id)).or_else(|| self.units.get(&u.id).copied())
+            .or_else(|| at(dr.inherited.get(&u.id))).or_else(|| doc.inherited.get(&u.id).copied())
+            .or_else(|| at(dr.sides.get(&u.side))).or_else(|| self.sides.get(&u.side).copied())
+            .unwrap_or_default()
+    }
+    /// Whether the unit may fire on its own at some domain (weapons free for at least one).
+    pub fn any_free(&self, u: &Unit, doc: &Doctrine, dr: &DomainRoe) -> bool {
+        if dr.is_empty() { return self.of(u, doc) == RoeLevel::Free; }
+        [sense::AIR, sense::SURFACE, sense::SUBSURFACE, sense::LAND].iter().any(|&d| self.of_domain(u, doc, dr, d) == RoeLevel::Free)
+    }
+}
+
 /// Torpedo speeds (m/s) and runs (m) at cruise and full speed.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TorpedoRun { pub cruise_speed: f64, pub cruise_range: f64, pub full_speed: f64, pub full_range: f64 }
@@ -1214,7 +1255,7 @@ fn dispense(t: Tick, units: &BTreeMap<UnitId, &Unit>, models: &WeaponModels, ars
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
                           roe: Res<Roe>, mun: Res<Munitions>, bats: Res<Batteries>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
-                          mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>, attacks: Res<Attacks>, doc: Res<Doctrine>) {
+                          mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>, attacks: Res<Attacks>, doc: Res<Doctrine>, dr: Res<DomainRoe>) {
     use super::comms::{Q_AAW, Q_PICTURE};
     let reach = std::cell::RefCell::new(&mut reach.0);
     if arsenals.0.is_empty() { return; }
@@ -1238,7 +1279,8 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
     for id in ids {
         let Some(u) = units.get(&id).copied() else { continue };
         if !u.alive { continue; }
-        let level = roe.of(u, &doc);
+        // Lot P9.5: rules by domain of the contact; free for at least one, or nothing on its own.
+        let free_somewhere = roe.any_free(u, &doc, &dr);
         let a = arsenals.0.get_mut(&id).expect("key just read");
         // Choose a free launcher covering a point at `dist` (3D) on bearing `brg` in domain `d`.
         // `target_alt`: altitude of what is engaged; `margin`: share of the reach used.
@@ -1292,11 +1334,11 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
         // Lot P9.3: a contact the player ordered the unit to attack comes first, whatever the
         // rules; the others only with weapons free.
         let ordered = attacks.0.get(&id).copied();
-        if level != RoeLevel::Free && ordered.is_none() { continue; }
+        if !free_somewhere && ordered.is_none() { continue; }
         let Some(pic) = pics.0.get(&u.side) else { continue };
         let mates: Vec<UnitId> = bats.0.iter().filter(|b| b.members.contains(&id) || b.cp == Some(id)).flat_map(|b| b.members.iter().chain(b.cp.iter()).copied()).collect();
         let first = ordered.and_then(|c| pic.tracks.get(&c));
-        let rest = pic.confirmed().filter(|tr| level == RoeLevel::Free && Some(tr.contact) != ordered);
+        let rest = pic.confirmed().filter(|tr| free_somewhere && Some(tr.contact) != ordered && roe.of_domain(u, &doc, &dr, tr.domain) == RoeLevel::Free);
         for tr in first.into_iter().chain(rest) {
             let forced = Some(tr.contact) == ordered;
             let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };

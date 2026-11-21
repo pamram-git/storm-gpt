@@ -803,7 +803,7 @@
 "doc.from_side" = "side"
 "doc.own_n" = "{0} unit(s) with their own setting"
 "doc.overwrite" = "Apply to every unit concerned (overwrite the unit-by-unit settings)"
-"doc.rule" = "Each unit takes the closest rule: its own, then its formation's, its mission's, lastly its side's. Without overwriting, units set one by one keep their setting."
+"doc.rule" = "Each unit takes the closest rule: its own, then its formation's, its mission's, lastly its side's. Without overwriting, units set one by one keep their setting. Under each line, a rule by domain of contact (air, surface, subsurface, land) comes before that level's general rule."
 "doc.side" = "Side"
 "doc.side_name" = "All the units of the side"
 "doc.missions" = "Active missions"
@@ -1104,3 +1104,4 @@
 "menu.help.scenarios" = "Creating a scenario…"
 "panel.help" = "Help"
 "ed.help" = "Help: creating a scenario"
+"doc.by_domain" = "By domain of contact"

@@ -327,6 +327,7 @@ function Why() {
 }
 
 // ---- Doctrine and rules of engagement by level (lot P9.5) -----------------------------------------
+const DOM_ROE = [['air', 'dom.air'], ['surface', 'dom.surface'], ['subsurface', 'dom.subsurface'], ['land', 'dom.ground']];
 const DOC_LEVELS = [['inherit', 'doc.inherit'], ['free', 'btn.roe_free'], ['tight', 'btn.roe_tight'], ['hold', 'btn.roe_hold']];
 function Doctrine() {
   useTick(1000);
@@ -334,13 +335,22 @@ function Doctrine() {
   const [overwrite, setOverwrite] = useState(false);
   if (!v) return html`<div class="pane"></div>`;
   const set = (scope, id, level) => invoke('sim_doctrine_set', { seq: 0, scope, id, level, overwrite }).catch((e) => report('doctrine', e));
+  const setDom = (scope, id, domain, level) => invoke('sim_doctrine_domain', { seq: 0, scope, id, domain, level }).catch((e) => report('doctrine', e));
+  // Lot P9.5: emissions for every unit of a level at once (applied to each unit now).
+  const emc = (ids) => html`<span class="seg emc"><span class="k">${t('card.emissions')}</span>${[['silent', 'btn.emcon_silent'], ['navigation', 'btn.emcon_nav'], ['radars', 'btn.emcon_radars'], ['active', 'btn.emcon_active']]
+    .map(([k, l]) => html`<button onClick=${() => { for (const unit of ids) invoke('sim_order', { seq: 0, unit, kind: 'emcon', level: k }).catch(() => {}); }}>${t(l)}</button>`)}</span>`;
+  // Lot P9.5: rules by domain of contact at this level (inherit: the general rules of the line).
+  const doms = (scope, id, codes) => html`<div class="ddom">${DOM_ROE.map(([k, l], i) => html`<label class=${codes[i] ? 'own' : ''}><span>${t(l)}</span>
+    <select value=${['inherit', 'free', 'tight', 'hold'][codes[i]]} onChange=${(e) => setDom(scope, id, k, e.target.value)}>${[['inherit', 'doc.inherit'], ['free', 'btn.roe_free'], ['tight', 'btn.roe_tight'], ['hold', 'btn.roe_hold']].map(([v, lb]) => html`<option value=${v}>${t(lb)}</option>`)}</select></label>`)}</div>`;
   const row = (scope, r) => html`<div class="drow" key=${`${scope}${r.id}`}><b>${r.name}</b><span class="n">${t('mission.units', r.units)}</span>
-    <span class="seg">${DOC_LEVELS.map(([k, l]) => html`<button class=${(r.roe || 'roe.inherit') === (k === 'inherit' ? 'roe.inherit' : `roe.${k}`) ? 'on' : ''} onClick=${() => set(scope, r.id, k)}>${t(l)}</button>`)}</span></div>`;
+    <span class="seg">${DOC_LEVELS.map(([k, l]) => html`<button class=${(r.roe || 'roe.inherit') === (k === 'inherit' ? 'roe.inherit' : `roe.${k}`) ? 'on' : ''} onClick=${() => set(scope, r.id, k)}>${t(l)}</button>`)}</span></div>
+    ${doms(scope, r.id, r.dom)}<div class="ddom">${emc(r.ids)}</div>`;
   return html`<div class="pane" id="doctrine"><div class="hd"><b>${t('panel.doctrine')}</b><span>${t('doc.own_n', v.own)}</span></div>
     <div class="tools"><label><input type="checkbox" checked=${overwrite} onChange=${(e) => setOverwrite(e.target.checked)} /> ${t('doc.overwrite')}</label></div>
     <div class="note">${t('doc.rule')}</div>
     <div class="lab sect">${t('doc.side')}</div>
     <div class="drow"><b>${t('doc.side_name')}</b><span class="seg">${DOC_LEVELS.slice(1).map(([k, l]) => html`<button class=${v.side === `roe.${k}` ? 'on' : ''} onClick=${() => set('side', 0, k)}>${t(l)}</button>`)}</span></div>
+    ${doms('side', 0, v.side_dom)}<div class="ddom">${emc([...ST.meta.values()].filter((m) => m.side === 0).map((m) => m.id))}</div>
     <div class="lab sect">${t('doc.missions')}</div>
     ${v.missions.length ? v.missions.map((r) => row('mission', r)) : html`<div class="empty">${t('mission.none')}</div>`}
     <div class="lab sect">${t('doc.formations')}</div>
@@ -1009,6 +1019,13 @@ async function refreshCard() {
       roe = own ? `<div class="lab">${t('card.roe')}<span class="from">${esc(u.roe_from || '')}</span></div><div class="seg">${ROE_BUTTONS.map(([k, key, b]) => `<button data-roe="${k}" class="${u.roe === key ? 'on' : ''}">${t(b)}</button>`).join('')}`
         + `${u.roe_own ? `<button data-clearroe="1" title="${t('doc.inherit_hint')}">${t('doc.inherit')}</button>` : ''}</div>` : '';
       if (!own) row(t('card.roe'), t(u.roe));
+      // Lot P9.5: the rules in force by domain of contact, and the unit's own domain settings.
+      if (own && u.roe_dom) {
+        const opts = (code) => [['inherit', 'doc.inherit', 0], ['free', 'btn.roe_free', 1], ['tight', 'btn.roe_tight', 2], ['hold', 'btn.roe_hold', 3]]
+          .map(([k, l, c]) => `<option value="${k}" ${code === c ? 'selected' : ''}>${t(l)}</option>`).join('');
+        roe += `<div class="domroe">${DOM_ROE.map(([k, l], i) => `<label class="${u.roe_dom_own[i] ? 'own' : ''}"><span>${t(l)}</span><b>${t(u.roe_dom[i])}</b>`
+          + `<select data-domroe="${k}" aria-label="${t(l)}">${opts(u.roe_dom_own[i])}</select></label>`).join('')}</div>`;
+      }
     }
     if (u.formation) row(t('card.formation'), `${esc(u.formation[1])} <button class="mini" data-selform="${u.formation[0]}">${t('btn.select')}</button>`);
     if (u.vehicle) vehicleRows(u.vehicle, own, row);
@@ -1198,7 +1215,8 @@ function startCard() {
     if (k === 'alt') return `${n0(v)}\u00a0m · FL${String(Math.round(v / 30.48)).padStart(3, '0')}`;
     return `${n0(v)}\u00a0m`;
   };
-  card.addEventListener('pointerdown', (ev) => { if (ev.target.matches('input[type=range]')) CARD.sliding = true; }, true);
+  card.addEventListener('pointerdown', (ev) => { if (ev.target.matches('input[type=range], select')) CARD.sliding = true; }, true);
+  card.addEventListener('blur', (ev) => { if (ev.target.matches('select')) CARD.sliding = false; }, true);
   card.addEventListener('input', (ev) => {
     const r = ev.target;
     if (!r.matches('input[data-slider]')) return;
@@ -1217,6 +1235,11 @@ function startCard() {
   });
   card.addEventListener('change', (ev) => {
     const r = ev.target;
+    if (r.matches('select[data-domroe]')) {
+      const id = ST.ui.selected[0];
+      if (id != null) invoke('sim_doctrine_domain', { seq: 0, scope: 'unit', id, domain: r.dataset.domroe, level: r.value }).catch((e) => report('roe', e));
+      return;
+    }
     if (r.matches('input[data-galt]')) { CARD.sliding = false; groupAltitude(Number(r.value)); return; }
     if (r.matches('input[data-gdepth]')) { CARD.sliding = false; groupDepth(Number(r.value)); return; }
     if (!r.matches('input[data-gslider]')) return;

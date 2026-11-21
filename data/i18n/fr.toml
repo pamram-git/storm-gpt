@@ -803,7 +803,7 @@
 "doc.from_side" = "camp"
 "doc.own_n" = "{0} unité(s) à réglage propre"
 "doc.overwrite" = "Appliquer à toutes les unités concernées (écraser les réglages unité par unité)"
-"doc.rule" = "Chaque unité prend la règle la plus proche : la sienne, puis celle de sa formation, de sa mission, enfin du camp. Sans écrasement, les unités réglées une par une gardent leur réglage."
+"doc.rule" = "Chaque unité prend la règle la plus proche : la sienne, puis celle de sa formation, de sa mission, enfin du camp. Sans écrasement, les unités réglées une par une gardent leur réglage. Sous chaque ligne, une règle par milieu de contact (air, surface, sous-marin, terre) l'emporte sur la règle générale de ce niveau."
 "doc.side" = "Camp"
 "doc.side_name" = "Toutes les unités du camp"
 "doc.missions" = "Missions en cours"
@@ -1104,3 +1104,4 @@
 "menu.help.scenarios" = "Créer un scénario…"
 "panel.help" = "Aide"
 "ed.help" = "Aide : créer un scénario"
+"doc.by_domain" = "Par milieu de contact"

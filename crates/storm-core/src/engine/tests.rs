@@ -2410,3 +2410,46 @@ fn network_modes_off_and_simplified() {
     simple.run_until(Tick(100 * 31));
     assert_ne!(simple.comms().computed, first);
 }
+
+// ---- Rules by domain of contact (lot P9.5) ----
+
+#[test]
+fn rules_by_domain_of_the_contact() {
+    use crate::engine::weapons::Level;
+    let build = || {
+        let mut e = Engine::new(4);
+        let radar = e.add_sensor_model(test_sensor(SensorKind::Radar, AIR | SURFACE, 100_000.0, 1.0));
+        let w = e.add_weapon_model(WeaponModel { name: "ssm".into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max: [0.0, 30_000.0, 0.0, 0.0], speed: 300.0,
+            explosive: 100.0, pok: [0.0, 1.0, 0.0, 0.0], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 10.0, decoy: None,
+            cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 500.0, rcs: 0.1 });
+        e.spawn(mover(1, 0, 55.0, 18.0, 0.0, 0.0, 0.0)).unwrap();
+        e.spawn(mover(2, 1, 55.2, 18.0, 0.0, 90.0, 0.0)).unwrap();
+        e.fit_sensors(UnitId(1), vec![Fit { model: radar, on: true }]).unwrap();
+        e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 2, 0, 5, 5)], stores: vec![], channels: 0 }).unwrap();
+        e
+    };
+    // Tight for the side; free against aircraft only: the ship is not engaged.
+    let mut e = build();
+    e.submit(Command::SetDomainRoe { level: Level::Side(0), unit: UnitId(0), domain: AIR, roe: Some(RoeLevel::Free) });
+    e.run_until(Tick(100 * 600));
+    assert_eq!(e.rounds_for(UnitId(1), SURFACE), 2, "nothing fired at a ship");
+    assert_eq!(e.roe_against(UnitId(1), AIR), Some(RoeLevel::Free));
+    assert_eq!(e.roe_against(UnitId(1), SURFACE), Some(RoeLevel::Tight));
+    // Free against surface contacts for this unit: it fires.
+    e.submit(Command::SetDomainRoe { level: Level::Unit, unit: UnitId(1), domain: SURFACE, roe: Some(RoeLevel::Free) });
+    e.run_until(Tick(100 * 900));
+    assert!(e.rounds_for(UnitId(1), SURFACE) < 2, "fired at the ship");
+    // The unit's general rules come after its domain setting, before the side's domain setting.
+    e.submit(Command::SetRoe { unit: UnitId(1), level: RoeLevel::Hold });
+    e.run_until(Tick(100 * 901));
+    assert_eq!(e.roe_against(UnitId(1), SURFACE), Some(RoeLevel::Free));
+    assert_eq!(e.roe_against(UnitId(1), AIR), Some(RoeLevel::Hold));
+    // Saved and read back alike; inherit again.
+    let back = Engine::from_snapshot(&Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap()).unwrap();
+    assert_eq!(back.fingerprint(), e.fingerprint());
+    assert_eq!(back.roe_against(UnitId(1), SURFACE), Some(RoeLevel::Free));
+    e.submit(Command::SetDomainRoe { level: Level::Unit, unit: UnitId(1), domain: SURFACE, roe: None });
+    e.run_until(Tick(100 * 902));
+    assert!(e.domain_roe().units.is_empty());
+    assert_eq!(e.roe_against(UnitId(1), SURFACE), Some(RoeLevel::Hold));
+}

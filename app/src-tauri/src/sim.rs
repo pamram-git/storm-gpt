@@ -1072,6 +1072,10 @@ pub struct UnitCard {
     roe_from: String,
     /// Whether the unit has rules of its own (it can drop them and inherit again).
     roe_own: bool,
+    /// Lot P9.5: rules in force against air, surface, subsurface and land contacts, and the
+    /// unit's own domain settings (0 inherit, 1 free, 2 tight, 3 hold).
+    roe_dom: [String; 4],
+    roe_dom_own: [u8; 4],
     /// Lot P9.6 bis: damage of a combat vehicle.
     vdamage: Option<VehDamageView>,
 }
@@ -1344,7 +1348,10 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         ceiling: match u.motion { Motion::Air(i) => e.air_model(i).map_or(0.0, |m| m.ceiling), _ => 0.0 },
                         max_depth: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.max_depth), _ => 0.0 },
                         snorkel: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.snorkel), _ => 0.0 },
-                        off_road: e.off_road(u.id), roe_from: roe_from(e, u.id), roe_own: matches!(e.roe_origin(u.id), Some(storm_core::engine::weapons::Level::Unit)), vdamage })
+                        off_road: e.off_road(u.id), roe_from: roe_from(e, u.id), roe_own: matches!(e.roe_origin(u.id), Some(storm_core::engine::weapons::Level::Unit)), vdamage,
+                        roe_dom: [storm_core::engine::sense::AIR, storm_core::engine::sense::SURFACE, storm_core::engine::sense::SUBSURFACE, storm_core::engine::sense::LAND]
+                            .map(|d| e.roe_against(u.id, d).map(|r| r.label()).unwrap_or_default().to_string()),
+                        roe_dom_own: e.domain_roe().units.get(&u.id).copied().unwrap_or_default() })
     })
 }
 
@@ -1785,10 +1792,10 @@ fn roe_from(e: &Engine, unit: UnitId) -> String {
 }
 
 #[derive(serde::Serialize)]
-pub struct DoctrineRow { id: u32, name: String, roe: Option<String>, units: usize }
+pub struct DoctrineRow { id: u32, name: String, roe: Option<String>, units: usize, dom: [u8; 4], ids: Vec<u32> }
 
 #[derive(serde::Serialize)]
-pub struct DoctrineView { side: String, missions: Vec<DoctrineRow>, formations: Vec<DoctrineRow>, own: usize }
+pub struct DoctrineView { side: String, side_dom: [u8; 4], missions: Vec<DoctrineRow>, formations: Vec<DoctrineRow>, own: usize }
 
 /// Rules of the player's side, of its active missions and of its formations (lot P9.5).
 #[tauri::command(async)]
@@ -1796,13 +1803,14 @@ pub fn sim_doctrine(sim: tauri::State<'_, Sim>) -> Result<DoctrineView, String> 
     use storm_core::engine::missions::MissionState;
     sim.inspect(|e| {
         let d = e.doctrine();
+        let dr = e.domain_roe();
         let missions = e.missions().values().filter(|m| m.side == PLAYER_SIDE && m.state == MissionState::Active)
-            .map(|m| DoctrineRow { id: m.id, name: m.name.clone(), roe: d.missions.get(&m.id).map(|r| r.label().into()), units: m.legs.len() }).collect();
+            .map(|m| DoctrineRow { id: m.id, name: m.name.clone(), roe: d.missions.get(&m.id).map(|r| r.label().into()), units: m.legs.len(), dom: dr.missions.get(&m.id).copied().unwrap_or_default(), ids: m.legs.keys().map(|u| u.0).collect() }).collect();
         let formations = e.formations().iter().enumerate()
             .filter(|(_, f)| f.units.first().and_then(|u| e.unit(*u)).is_some_and(|u| u.side == PLAYER_SIDE))
-            .map(|(i, f)| DoctrineRow { id: i as u32, name: f.name.clone(), roe: d.formations.get(&(i as u32)).map(|r| r.label().into()), units: f.units.len() }).collect();
+            .map(|(i, f)| DoctrineRow { id: i as u32, name: f.name.clone(), roe: d.formations.get(&(i as u32)).map(|r| r.label().into()), units: f.units.len(), dom: dr.formations.get(&(i as u32)).copied().unwrap_or_default(), ids: f.units.iter().map(|u| u.0).collect() }).collect();
         let own = e.units().into_iter().filter(|u| u.side == PLAYER_SIDE && u.alive && matches!(e.roe_origin(u.id), Some(storm_core::engine::weapons::Level::Unit))).count();
-        DoctrineView { side: e.side_roe(PLAYER_SIDE).label().into(), missions, formations, own }
+        DoctrineView { side: e.side_roe(PLAYER_SIDE).label().into(), side_dom: dr.sides.get(&PLAYER_SIDE).copied().unwrap_or_default(), missions, formations, own }
     })
 }
 
@@ -1814,6 +1822,18 @@ pub fn sim_doctrine_set(sim: tauri::State<'_, Sim>, seq: u32, scope: String, id:
     let lv = match scope.as_str() { "side" => L::Side(PLAYER_SIDE), "mission" => L::Mission(id), "formation" => L::Formation(id), x => return Err(format!("unknown scope {x}")) };
     let roe = match level.as_deref() { None | Some("inherit") => None, Some(x) => Some(RoeLevel::parse(x).ok_or("unknown level")?) };
     sim.send(Ctl::Order(seq, Command::SetLevelRoe { level: lv, roe, overwrite }))
+}
+
+/// Rules against one domain of contact (lot P9.5): `scope` side, mission, formation or unit;
+/// `domain` air, surface, subsurface or land; `level` None or "inherit" to inherit.
+#[tauri::command(async)]
+pub fn sim_doctrine_domain(sim: tauri::State<'_, Sim>, seq: u32, scope: String, id: u32, domain: String, level: Option<String>) -> Result<(), String> {
+    use storm_core::engine::sense::{AIR, LAND, SUBSURFACE, SURFACE};
+    use storm_core::engine::weapons::{Level as L, RoeLevel};
+    let lv = match scope.as_str() { "side" => L::Side(PLAYER_SIDE), "mission" => L::Mission(id), "formation" => L::Formation(id), "unit" => L::Unit, x => return Err(format!("unknown scope {x}")) };
+    let dom = match domain.as_str() { "air" => AIR, "surface" => SURFACE, "subsurface" => SUBSURFACE, "land" => LAND, x => return Err(format!("unknown domain {x}")) };
+    let roe = match level.as_deref() { None | Some("inherit") => None, Some(x) => Some(RoeLevel::parse(x).ok_or("unknown level")?) };
+    sim.send(Ctl::Order(seq, Command::SetDomainRoe { level: lv, unit: UnitId(id), domain: dom, roe }))
 }
 
 // ---- "Why?" (lot P9.6): what the unit is doing and why it does not fire ------------------------
@@ -1864,27 +1884,32 @@ pub fn sim_why(sim: tauri::State<'_, Sim>, id: u32) -> Result<Vec<WhyLine>, Stri
         let reaches: Vec<f64> = (0..4).map(|d| e.weapon_reach(u.id, d)).collect();
         let armed = e.arsenal(u.id).is_some_and(|a| !a.launchers.is_empty()) || e.vehicle(u.id).is_some_and(|v| !v.guns.is_empty());
         if armed {
-            let roe = e.roe(u.id).unwrap_or_default();
             if reaches.iter().all(|&r| r <= 0.0) { say("warn", "why.no_rounds", &[]); }
             else {
+                // Lot P9.5: each contact judged by the rules for its domain.
                 let mut near: Option<(f64, u32)> = None;
-                let (mut within, mut within_id) = (0usize, 0usize);
+                let (mut free, mut tight, mut tight_id, mut hold) = (0usize, 0usize, 0usize, 0usize);
                 for tr in pic.confirmed() {
-                    let Some(d) = domain_index(if tr.domain != 0 { tr.domain } else { tr.sensed }) else { continue };
+                    let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
+                    let Some(d) = domain_index(dom) else { continue };
                     let dist = storm_core::engine::motion::distance_bearing(u.lat, u.lon, tr.lat, tr.lon).0;
                     if reaches[d] > 0.0 && near.is_none_or(|(x, _)| dist < x) { near = Some((dist, tr.contact)); }
-                    if dist <= reaches[d] { within += 1; if tr.class == Class::Identified { within_id += 1; } }
+                    if dist > reaches[d] { continue; }
+                    match e.roe_against(u.id, tr.domain).unwrap_or_default() {
+                        RoeLevel::Free => free += 1,
+                        RoeLevel::Tight => { tight += 1; if tr.class == Class::Identified { tight_id += 1; } }
+                        RoeLevel::Hold => hold += 1,
+                    }
                 }
-                match (roe, within) {
-                    (_, 0) => match near {
+                if free + tight + hold == 0 {
+                    match near {
                         Some((dist, c)) => say("info", "why.none_in_reach_nearest", &[&c.to_string(), &km(dist)]),
                         None => say("info", "why.none_in_reach", &[]),
-                    },
-                    (RoeLevel::Free, n) => say("ok", "why.free_engages", &[&n.to_string()]),
-                    (RoeLevel::Tight, n) if within_id == 0 => say("warn", "why.tight_unidentified", &[&n.to_string()]),
-                    (RoeLevel::Tight, n) => say("warn", "why.tight", &[&n.to_string()]),
-                    (RoeLevel::Hold, n) => say("warn", "why.hold", &[&n.to_string()]),
+                    }
                 }
+                if free > 0 { say("ok", "why.free_engages", &[&free.to_string()]); }
+                if tight > 0 { if tight_id == 0 { say("warn", "why.tight_unidentified", &[&tight.to_string()]) } else { say("warn", "why.tight", &[&tight.to_string()]) } }
+                if hold > 0 { say("warn", "why.hold", &[&hold.to_string()]); }
             }
         }
         // Radars off.

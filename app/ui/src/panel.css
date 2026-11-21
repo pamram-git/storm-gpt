@@ -398,3 +398,11 @@ body.panel[data-compact="1"] #options .orow{padding:2px 12px}
 #help th,#help td{border:1px solid var(--line2);padding:4px 8px;text-align:left;vertical-align:top}
 #help th{color:var(--t0);background:var(--raised)}
 #editor .foot .mini{margin-left:8px;height:22px;padding:0 8px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);font:inherit;font-size:12px;cursor:pointer}
+/* Rules by domain of contact (lot P9.5) */
+#doctrine .ddom{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 14px 8px 28px;border-bottom:1px solid var(--line)}
+#doctrine .ddom label,#card .domroe label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t4)}
+#doctrine .ddom label.own span,#card .domroe label.own span{color:var(--unT)}
+#doctrine .ddom select,#card .domroe select{height:22px;background:var(--panel);color:var(--t1);border:1px solid var(--line2);font:inherit;font-size:12px}
+#card .domroe{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:4px 0 8px}
+#card .domroe b{font-weight:500;color:var(--t1);min-width:64px}
+#doctrine .emc .k{font-size:12px;color:var(--t4);margin-right:6px}#doctrine .emc button{height:22px;padding:0 8px;font-size:12px}
