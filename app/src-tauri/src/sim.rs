@@ -1105,6 +1105,8 @@ pub struct RosterRow {
     emcon: String,
     /// Contact it is ordered to attack.
     attack: Option<u32>,
+    /// Ground vehicle told to keep off the roads.
+    off_road: bool,
 }
 
 /// The player's units, or those of `ids` (lot P9.3: order of battle, table view, "To do").
@@ -1173,6 +1175,7 @@ pub fn sim_roster(sim: tauri::State<'_, Sim>, ids: Option<Vec<u32>>) -> Result<V
                 roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(),
                 emcon: e.emcon(u.id).label().into(),
                 attack: e.attack_of(u.id),
+                off_road: e.off_road(u.id),
             }
         }).collect()
     })

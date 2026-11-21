@@ -830,3 +830,5 @@
 "bda.hit" = "touché"
 "bda.damaged" = "endommagé"
 "bda.destroyed" = "détruit"
+"time.map" = "carte {0} ms · {1} img/s"
+"menu.opt.compact" = "Fenêtres condensées"

@@ -830,3 +830,5 @@
 "bda.hit" = "hit"
 "bda.damaged" = "damaged"
 "bda.destroyed" = "destroyed"
+"time.map" = "map {0} ms · {1} fps"
+"menu.opt.compact" = "Compact windows"

@@ -20,7 +20,7 @@ const MENUBAR = (() => {
     ['command', [[ 'cmd:mission', 'act' ], [ 'cmd:objectives', 'act' ], [ 'cmd:doctrine', 'act' ], [ 'cmd:posts', L ], [ 'cmd:emcon', L ]]],
     ['editors', [[ 'edit:scenario', L ], [ 'edit:missions', L ], [ 'edit:formations', L ], [ 'edit:objectives', L ], [ 'edit:weather', L ]]],
     ['options', [[ 'opt:realism', L ], [ 'opt:display', L ], [ 'opt:units', L ], [ 'opt:time', L ],
-      { sub: 'menu.opt.lang', items: [[ 'opt:lang:fr', C ], [ 'opt:lang:en', C ]] }, [ 'opt:keys', L ], [ 'opt:folders', L ]]],
+      { sub: 'menu.opt.lang', items: [[ 'opt:lang:fr', C ], [ 'opt:lang:en', C ]] }, [ 'opt:compact', C ], [ 'opt:keys', L ], [ 'opt:folders', L ]]],
     ['help', [[ 'help:keys', L ], [ 'help:palette', 'act', 'Ctrl+K' ], [ 'help:about' ]]],
   ];
   const checks = new Map();

@@ -221,3 +221,31 @@ body.panel .seg button,body.panel .tools button,.ctxmenu .ctx-item{white-space:n
 #card .parts li.destroyed::before{background:#c9483f}
 #card .parts li.down,#card .parts li.destroyed{color:var(--t0)}
 #card .parts li i{font-style:normal;color:var(--t4);font-size:12px}
+
+/* ---- Compact windows (Options > Compact windows; P, 21/11/2026) ---- */
+body.panel[data-compact="1"]{font-size:13px}
+body.panel[data-compact="1"] .pane > .hd{height:34px;line-height:34px;padding:0 12px}
+body.panel[data-compact="1"] .tools{padding:5px 10px;gap:8px}
+body.panel[data-compact="1"] .seg button,body.panel[data-compact="1"] .tools button{height:22px !important;font-size:12px !important;padding:0 8px !important}
+body.panel[data-compact="1"] #card th,body.panel[data-compact="1"] #card td{padding:2px 6px;font-size:13px}
+body.panel[data-compact="1"] #card .lab{margin:7px 6px 3px;font-size:14px}
+body.panel[data-compact="1"] #card .ident{padding:8px 10px}
+body.panel[data-compact="1"] #card .ident b{font-size:17px}
+body.panel[data-compact="1"] #card .crow{margin-bottom:3px}
+body.panel[data-compact="1"] ul.sensors li,body.panel[data-compact="1"] ul.why li{padding-top:1px;padding-bottom:1px}
+body.panel[data-compact="1"] #contactlist th,body.panel[data-compact="1"] #tableview th{height:24px;top:34px}
+body.panel[data-compact="1"] #contactlist td,body.panel[data-compact="1"] #tableview td{height:22px;padding:0 8px;font-size:12px}
+body.panel[data-compact="1"] #contactlist tr td:first-child,body.panel[data-compact="1"] #tableview tr td:first-child{font-weight:500}
+body.panel[data-compact="1"] #oob .node{height:21px;font-size:12px}
+body.panel[data-compact="1"] #oob .node.dom{margin-top:3px}
+body.panel[data-compact="1"] #todo .item{min-height:22px;font-size:12px;padding:0 12px}
+body.panel[data-compact="1"] #todo .item .nm,body.panel[data-compact="1"] #missions .mission .top b,body.panel[data-compact="1"] #doctrine .drow b{font-weight:500}
+body.panel[data-compact="1"] #missions .newm{padding:4px 10px 8px}
+body.panel[data-compact="1"] #missions .row{margin-top:4px}
+body.panel[data-compact="1"] #missions .kinds button{height:22px;font-size:12px;padding:0 8px}
+body.panel[data-compact="1"] #missions .mission,body.panel[data-compact="1"] #missions .objective,body.panel[data-compact="1"] #doctrine .drow{margin-bottom:3px}
+body.panel[data-compact="1"] #missions .mission .top,body.panel[data-compact="1"] #missions .objective,body.panel[data-compact="1"] #doctrine .drow{padding:4px 8px}
+body.panel[data-compact="1"] #missions .lab.sect,body.panel[data-compact="1"] #doctrine .lab.sect{margin:8px 12px 4px;font-size:14px}
+body.panel[data-compact="1"] #why .whyunit{padding:4px 12px}
+body.panel[data-compact="1"] #ailog .l,body.panel[data-compact="1"] #englog .l{padding:1px 10px;font-size:12px}
+body.panel[data-compact="1"] .empty{padding:8px 12px}

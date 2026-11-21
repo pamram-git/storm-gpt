@@ -23,6 +23,9 @@ const panelTheme = (k) => (k === 'jour' ? 'jour' : 'nuit');
 try { document.body.dataset.theme = panelTheme(localStorage.getItem('storm.uitheme')); } catch { document.body.dataset.theme = 'nuit'; }
 // The theme follows the map window's choice (localStorage is shared between the windows).
 window.addEventListener('storage', (e) => { if (e.key === 'storm.uitheme') document.body.dataset.theme = panelTheme(e.newValue); });
+// Compact windows (P, 21/11/2026), followed live.
+try { document.body.dataset.compact = localStorage.getItem('storm.compact') === '1' ? '1' : ''; } catch { /* storage unavailable */ }
+window.addEventListener('storage', (e) => { if (e.key === 'storm.compact') document.body.dataset.compact = e.newValue === '1' ? '1' : ''; });
 
 function fmtClock(tick) {
   if (ST.info && ST.info.start > 0) {
@@ -361,9 +364,16 @@ async function formationCard(el) {
   }
   const own = fm.side === 0;
   const list = [...by].map(([k, r]) => `<li class="${r.alive ? 'on' : 'off'}">${esc(k)} <i>${r.alive}/${r.n}</i></li>`).join('');
-  const orders = own ? `<div class="ctl"><div class="lab">${t('card.roe')}</div><div class="seg">${ROE_BUTTONS.map(([k, , b]) => `<button data-froe="${k}">${t(b)}</button>`).join('')}</div>`
+  // The choice in force stays lit (P, 21/11/2026): "on" when every living unit has it, "part"
+  // when only some have it.
+  let rows = [];
+  if (own) { try { rows = (await invoke('sim_roster', { ids: fm.units })).filter((r) => r.alive); } catch { /* engine busy */ } }
+  const share = (pred) => { const n = rows.filter(pred).length; return !rows.length || !n ? '' : n === rows.length ? 'on' : 'part'; };
+  const ground = rows.filter((r) => r.domain === 'Ground');
+  const roadShare = (off) => { const n = ground.filter((r) => r.off_road === off).length; return !ground.length || !n ? '' : n === ground.length ? 'on' : 'part'; };
+  const orders = own ? `<div class="ctl"><div class="lab">${t('card.roe')}</div><div class="seg">${ROE_BUTTONS.map(([k, key, b]) => `<button data-froe="${k}" class="${share((r) => r.roe === key)}">${t(b)}</button>`).join('')}</div>`
     + `<div class="seg"><button data-fstop="1">${t('btn.stop')}</button><button data-fsmoke="1">${t('btn.smoke')}</button></div>`
-    + `<div class="lab">${t('card.route')}</div><div class="seg"><button data-froads="on">${t('btn.roads')}</button><button data-froads="off">${t('btn.off_road')}</button></div></div>`
+    + (ground.length ? `<div class="lab">${t('card.route')}</div><div class="seg"><button data-froads="on" class="${roadShare(false)}">${t('btn.roads')}</button><button data-froads="off" class="${roadShare(true)}">${t('btn.off_road')}</button></div>` : '') + '</div>'
     + `<div class="hint">${t('card.hint_send')}</div>` : '';
   el.innerHTML = ident(fm.name, t(fm.echelon), fm.side) + orders
     + `<table><tr><th>${t('card.vehicles')}</th><td>${alive} / ${fm.units.length}${moving ? ` · ${t('card.moving', moving)}` : ''}</td></tr>`

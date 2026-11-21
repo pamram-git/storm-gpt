@@ -204,3 +204,9 @@ svg.prof text.thermo-t{fill:var(--un);font-size:10px}
 .radial-centre{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:6px;box-sizing:border-box;
   background:color-mix(in srgb,var(--panel) 82%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   border:1px solid var(--line2);color:var(--t0);font-size:12px}
+/* Compact windows also tighten the menus of the map window */
+body[data-compact="1"] .ctxmenu .ctx-item{height:24px;font-size:13px}
+body[data-compact="1"] .palette .pal-item{padding:3px 14px}
+/* The choice in force, clearly lit (P, 21/11/2026); "part": only some units of the selection */
+.seg button.on{background:color-mix(in srgb,var(--act) 30%,var(--raised));color:var(--t0);box-shadow:inset 0 -2px 0 var(--act)}
+.seg button.part{background:color-mix(in srgb,var(--act) 12%,var(--raised));box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--act) 55%,transparent)}

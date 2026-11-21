@@ -607,7 +607,7 @@ function showTime(f) {
     clock.appendChild(sec);
   }
   document.getElementById('held').textContent = f.paused ? t('time.paused') : t('time.held', f.achieved < 10 ? fmtNum(f.achieved, 1) : Math.round(f.achieved));
-  document.getElementById('speed').textContent = t('time.engine', fmtNum(f.stepMs, 1));
+  document.getElementById('speed').textContent = t('time.engine', fmtNum(f.stepMs, 1)) + (SIM.drawMs != null ? ` · ${t('time.map', fmtNum(SIM.drawMs, 1), Math.round(SIM.fps || 0))}` : '');
   // Compression gauge: one segment per level, lit up to the chosen one.
   const g = document.getElementById('rategauge'), n = SIM.levels.length || 1;
   if (g.childElementCount !== n) g.replaceChildren(...Array.from({ length: n }, () => document.createElement('i')));
@@ -622,7 +622,14 @@ function showTime(f) {
   document.getElementById('god').classList.toggle('on', f.god);
 }
 
+/** Shortest interval between two map pictures (ms): 10 per second. */
+const MAP_MS = (() => { try { return Number(localStorage.getItem('storm.mapms')) || 100; } catch { return 100; } })();
+
 async function startSim(map) {
+  // Frames the map actually draws per second (all causes: pictures, panning, zoom).
+  let renders = 0;
+  map.on('render', () => { renders += 1; });
+  setInterval(() => { SIM.fps = renders; renders = 0; }, 1000);
   const info = await tauri.core.invoke('sim_info');
   SIM.info = info;
   SIM.levels = info.levels;
@@ -636,7 +643,11 @@ async function startSim(map) {
     // The units layer appears whenever both the style and the engine metadata are ready
     // (whichever comes last), and again after a theme change.
     if (!map.getSource('units')) { try { addUnits(map, mapTheme()); } catch { /* style not parsed yet */ } }
-    if (SIM.latest) {
+    // Performance (P, 21/11/2026): the map takes a new picture at most every MAP_MS (each new
+    // GeoJSON is cut again into tiles by the map's worker); the time this costs shows in the bar.
+    const now0 = performance.now();
+    if (SIM.latest && now0 - (SIM.lastDraw || 0) >= MAP_MS) {
+      SIM.lastDraw = now0;
       const f = decode(SIM.latest instanceof ArrayBuffer ? SIM.latest : new Uint8Array(SIM.latest).buffer);
       SIM.latest = null;
       SIM.frame = f;
@@ -661,6 +672,8 @@ async function startSim(map) {
       if (map.getSource('munitions')) { map.getSource('munitions').setData(mf.points); map.getSource('mun_tails').setData(mf.tails); }
       drawDamage(map, f);
       showTime(f);
+      const dt = performance.now() - now0;
+      SIM.drawMs = SIM.drawMs == null ? dt : 0.9 * SIM.drawMs + 0.1 * dt;
     }
     requestAnimationFrame(tick);
   };
@@ -1419,6 +1432,7 @@ function syncChecks() {
     const on = id === 'view:3d' ? !!(SIM.map && SIM.map.getTerrain && SIM.map.getTerrain()) : id === 'view:ares' ? !!(SIM.frame && SIM.frame.god) : id === 'view:banner' ? BANNER.on : !!(b && b.classList.contains('on'));
     MENUBAR.check(id, on);
   }
+  MENUBAR.check('opt:compact', document.body.dataset.compact === '1');
 }
 
 function about() {
@@ -1452,6 +1466,7 @@ function startMenu() {
 /** Carry out a menu choice, from the menu bar or a shortcut in any window. */
 function doMenu(id) {
   if (id === 'help:palette') { openPalette(); return; }
+  if (id === 'opt:compact') { setCompact(document.body.dataset.compact !== '1'); return; }
   if (id === 'time:stops') { openStops(); return; }
   if (id === 'time:until') { openUntil(); return; }
   // The missions window also holds the objectives (lot P9.4).
@@ -2228,6 +2243,14 @@ const LANDCOVER = { on: (() => { try { return localStorage.getItem('storm.landco
 
 /** Interface theme (proposal E): graphite night or day, for this window and the panel windows
  *  (they follow storm.uitheme through the storage event). */
+/** Compact windows (P, 21/11/2026): tighter rows and lighter type in every window, on or off. */
+function setCompact(on) {
+  document.body.dataset.compact = on ? '1' : '';
+  try { localStorage.setItem('storm.compact', on ? '1' : '0'); } catch { /* storage unavailable */ }
+  if (typeof MENUBAR !== 'undefined') MENUBAR.check('opt:compact', on);
+}
+try { document.body.dataset.compact = localStorage.getItem('storm.compact') === '1' ? '1' : ''; } catch { /* storage unavailable */ }
+
 function setUiTheme(k) {
   const key = k === 'jour' ? 'jour' : 'nuit';
   document.body.dataset.theme = key;
