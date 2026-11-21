@@ -16,12 +16,23 @@ pub trait OceanEnv: Send + Sync {
     /// (depth m, sound speed m/s) from the surface to the sea floor at (lat, lon) in radians,
     /// for a month (1–12); empty on land or off the grid.
     fn profile(&self, lat: f64, lon: f64, month: u32) -> Vec<(f64, f64)>;
+    /// Identity of the data (content hash): a file of precomputed transmission-loss tables is
+    /// only used with the climatology it was computed from. 0 = no stable identity.
+    fn identity(&self) -> u64 { 0 }
+}
+
+/// FNV-1a 64-bit hash (content identity of data files; not cryptographic).
+pub fn fnv1a(bytes: &[u8]) -> u64 {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in bytes { h ^= u64::from(*b); h = h.wrapping_mul(0x0100_0000_01b3); }
+    h
 }
 
 /// No ocean data: an isovelocity sea 100 m deep.
 pub struct Isovelocity;
 impl OceanEnv for Isovelocity {
     fn profile(&self, _lat: f64, _lon: f64, _month: u32) -> Vec<(f64, f64)> { vec![(0.0, 1450.0), (100.0, 1450.0)] }
+    fn identity(&self) -> u64 { 1 }
 }
 
 /// Centre frequencies (Hz) of the four imported noise bands: VLF, LF, MF, HF.

@@ -127,6 +127,7 @@ impl storm_core::acoustic::OceanEnv for Ocean {
     fn profile(&self, lat: f64, lon: f64, month: u32) -> Vec<(f64, f64)> {
         Ocean::profile(self, Field::SoundSpeed, month, lat / storm_core::math::DEG, lon / storm_core::math::DEG)
     }
+    fn identity(&self) -> u64 { storm_core::acoustic::fnv1a(&self.bytes) }
 }
 
 

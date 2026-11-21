@@ -2550,3 +2550,30 @@ fn the_player_defines_and_removes_objectives() {
     assert_eq!(e.stats().orders_rejected, before + 1);
     assert_eq!(e.objectives().len(), 2);
 }
+
+/// Precomputed transmission-loss tables (decision of P, 21/11/2026): a table loaded from a file
+/// gives exactly the loss computed on demand, and a file is refused with other ocean data.
+#[test]
+fn precomputed_sonar_tables_match_on_demand() {
+    use super::sense::Acoustics;
+    struct Other;
+    impl crate::acoustic::OceanEnv for Other {
+        fn profile(&self, _: f64, _: f64, _: u32) -> Vec<(f64, f64)> { vec![(0.0, 1450.0), (100.0, 1450.0)] }
+        fn identity(&self) -> u64 { 2 }
+    }
+    let iso = std::sync::Arc::new(crate::acoustic::Isovelocity);
+    let (lat, lon) = (57.0 * DEG, 20.0 * DEG);
+    let lazy = Acoustics::new(iso.clone());
+    let want: Vec<f64> = (1..30).map(|k| lazy.tl(lat, lon, 7, 40.0, 60.0, 1, 3.0, k as f64 * 1700.0)).collect();
+    let build = Acoustics::new(iso.clone());
+    let keys: Vec<_> = (0..4).map(|b| Acoustics::key(lat, lon, 7, 40.0, 60.0, b, 3.0)).collect();
+    assert_eq!(build.precompute(&keys), 4);
+    assert_eq!(build.precompute(&keys), 0);
+    let file = build.export();
+    let loaded = Acoustics::new(iso);
+    assert_eq!(loaded.import(&file), Ok(4));
+    let got: Vec<f64> = (1..30).map(|k| loaded.tl(lat, lon, 7, 40.0, 60.0, 1, 3.0, k as f64 * 1700.0)).collect();
+    assert_eq!(got, want);
+    assert_eq!(loaded.tables(), 4);
+    assert!(Acoustics::new(std::sync::Arc::new(Other)).import(&file).is_err());
+}

@@ -18,6 +18,9 @@
 //!                                                    Protomaps basemap (P6.2): extraction, statistics, file
 //!   storm roads <roads.bin> <lat0> <lon0> <lat1> <lon1> [tracked|wheeled] [km/h] [tonnes]   fastest route between two points
 //!   storm formations <base.bin> <text|nation>        imported formations of the base and their vehicles (P6.3)
+//!   storm tl-build <theatre> <month|all> <lat0> <lon0> <lat1> <lon1> [max depth m] [max sea state]
+//!                                                    precomputed sonar transmission-loss tables of an area
+//!                                                    (decision of P, 21/11/2026), merged into ocean/baltic-sound.stl
 //!   storm version
 
 use storm_scenario as scenario;
@@ -36,6 +39,61 @@ fn load_base(p: &str) -> storm_data::Base {
 }
 
 fn arg<T: std::str::FromStr>(args: &[String], i: usize, default: T) -> T { args.get(i).and_then(|s| s.parse().ok()).unwrap_or(default) }
+
+/// Ocean climatology of a theatre folder, with its precomputed transmission-loss tables when present.
+fn attach_ocean(e: &mut storm_core::engine::Engine, dir: &str) -> Result<bool, String> {
+    let oc = std::path::Path::new(dir).join("ocean").join("baltic-sound.stoc");
+    if !oc.is_file() { return Ok(false); }
+    e.set_ocean(std::sync::Arc::new(storm_geo::ocean::Ocean::open(&oc)?));
+    let tl = oc.with_extension("stl");
+    if let Ok(b) = std::fs::read(&tl) {
+        match e.acoustics().import(&b) { Ok(n) => println!("sonar tables: {n} precomputed"), Err(x) => eprintln!("{}: {x} (tables computed on demand)", tl.display()) }
+    }
+    Ok(true)
+}
+
+/// storm tl-build: precomputes the transmission-loss tables of every sea cell of an area, for
+/// the depths in 10 m steps down to the sea floor (or `max depth`), the four bands and the sea
+/// states 0 to `max sea state`; merges them into `ocean/baltic-sound.stl`.
+fn tl_build(args: &[String]) -> Result<(), String> {
+    use storm_core::engine::sense::{Acoustics, TL_CELL};
+    use storm_core::math::DEG;
+    let dir = &args[2];
+    let oc = std::path::Path::new(dir).join("ocean").join("baltic-sound.stoc");
+    let ocean = std::sync::Arc::new(storm_geo::ocean::Ocean::open(&oc)?);
+    let ac = Acoustics::new(ocean.clone());
+    let out = oc.with_extension("stl");
+    if let Ok(b) = std::fs::read(&out) { println!("existing tables: {}", ac.import(&b)?); }
+    let months: Vec<u32> = if args[3] == "all" { (1..=12).collect() } else { vec![args[3].parse().map_err(|_| "month: 1 to 12 or all")?] };
+    let (la0, lo0, la1, lo1): (f64, f64, f64, f64) = (arg(args, 4, 54.0), arg(args, 5, 13.0), arg(args, 6, 60.0), arg(args, 7, 24.0));
+    let (zmax, ssmax): (f64, u8) = (arg(args, 8, 300.0), arg(args, 9, 6u8));
+    let cell = |deg: f64| (deg * DEG / TL_CELL).floor() as i32;
+    let mut keys = Vec::new();
+    let mut cells = 0usize;
+    for &m in &months {
+        for i in cell(la0.min(la1))..=cell(la0.max(la1)) {
+            for j in cell(lo0.min(lo1))..=cell(lo0.max(lo1)) {
+                let (clat, clon) = ((f64::from(i) + 0.5) * TL_CELL, (f64::from(j) + 0.5) * TL_CELL);
+                let prof = storm_core::acoustic::OceanEnv::profile(ocean.as_ref(), clat, clon, m);
+                let Some(&(floor, _)) = prof.last() else { continue };
+                cells += 1;
+                let nz = (floor.min(zmax) / 10.0).round() as u16;
+                for zs in 0..=nz { for zr in 0..=nz { for band in 0..4u8 { for ss in 0..=ssmax.min(9) {
+                    keys.push((i, j, m, zs, zr, band, ss));
+                } } } }
+            }
+        }
+    }
+    println!("{cells} sea cells × months, {} tables wanted", keys.len());
+    let t0 = now();
+    let n = ac.precompute(&keys);
+    let bytes = ac.export();
+    let tmp = out.with_extension("stl.tmp");
+    std::fs::write(&tmp, &bytes).map_err(|e| format!("{}: {e}", tmp.display()))?;
+    std::fs::rename(&tmp, &out).map_err(|e| format!("{}: {e}", out.display()))?;
+    println!("{n} tables computed in {:.1} s; {} tables in {} ({:.1} MB)", t0.elapsed().as_secs_f64(), ac.tables(), out.display(), bytes.len() as f64 / 1e6);
+    Ok(())
+}
 
 /// Run to `end`, returning wall seconds.
 fn timed_run(e: &mut Engine, end: Tick) -> f64 { let t0 = now(); e.run_until(end); t0.elapsed().as_secs_f64() }
@@ -61,8 +119,7 @@ fn run(args: &[String]) -> Result<(), String> {
         println!("land: {dir} (bare earth {}, land cover {})", g.has_bare(), g.has_cover());
         e.set_land(std::sync::Arc::new(g));
         e.settle_ground();
-        let oc = std::path::Path::new(&dir).join("ocean").join("baltic-sound.stoc");
-        if oc.is_file() { e.set_ocean(std::sync::Arc::new(storm_geo::ocean::Ocean::open(&oc)?)); println!("ocean: {}", oc.display()); }
+        if attach_ocean(&mut e, &dir)? { println!("ocean: {dir}/ocean"); }
         if let Some(r) = load_roads(&dir)? { e.set_roads(r); }
     }
     let setup = t0.elapsed().as_secs_f64();
@@ -261,8 +318,7 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
         let g = storm_geo::land::GeoLand::open(&dir, 2048).map_err(|x| format!("{dir}: {x}"))?;
         e.set_land(std::sync::Arc::new(g));
         e.settle_ground();
-        let oc = std::path::Path::new(&dir).join("ocean").join("baltic-sound.stoc");
-        if oc.is_file() { e.set_ocean(std::sync::Arc::new(storm_geo::ocean::Ocean::open(&oc)?)); }
+        attach_ocean(&mut e, &dir)?;
         if let Some(r) = load_roads(&dir)? { e.set_roads(r); }
     }
     let minutes: f64 = arg(args, 4, 240.0);
@@ -667,6 +723,7 @@ fn main() {
             let t = storm_core::acoustic::transmission_loss(&p, zs, zr, f, ss);
             println!("tl {}", (1..=40).map(|k| format!("{:.1}", storm_core::acoustic::tl_at(&t, k as f64 * 1000.0))).collect::<Vec<_>>().join(" "));
         }
+        Some("tl-build") if args.len() >= 4 => if let Err(e) = tl_build(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("ocean") if args.len() >= 6 => {
             let o = storm_geo::ocean::Ocean::open(&args[2]).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(1) });
             let (m, la, lo): (u32, f64, f64) = (arg(&args, 3, 1), arg(&args, 4, 57.3), arg(&args, 5, 20.1));

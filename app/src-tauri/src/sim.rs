@@ -280,7 +280,7 @@ impl Sim {
         let roads = roads();
         if let Some(r) = &roads { engine.set_roads(r.clone()); }
         let ocean = ocean_env();
-        if let Some(o) = &ocean { engine.set_ocean(o.clone()); }
+        if let Some(o) = &ocean { attach_ocean(&mut engine, o.clone()); }
         let units = metas(&base, &engine, &names);
         let platforms = platform_metas(&base, &engine);
         let formations = formation_metas(&base, &engine);
@@ -575,6 +575,24 @@ fn roads() -> Option<Arc<storm_core::roads::RoadNet>> {
     storm_geo::roads::load(&p).ok().map(|d| Arc::new(storm_core::roads::RoadNet::new(d)))
 }
 
+/// Precomputed sonar transmission-loss tables (`ocean/baltic-sound.stl`, made by `storm tl-build`),
+/// read once and loaded into every engine (decision of P, 21/11/2026).
+fn sonar_tables() -> Option<&'static [u8]> {
+    static TABLES: std::sync::OnceLock<Option<Vec<u8>>> = std::sync::OnceLock::new();
+    TABLES.get_or_init(|| std::fs::read(crate::geo::root().join("ocean").join("baltic-sound.stl")).ok()).as_deref()
+}
+
+/// Attaches the ocean climatology and its precomputed tables to an engine.
+fn attach_ocean(engine: &mut Engine, ocean: Arc<dyn storm_core::acoustic::OceanEnv>) {
+    engine.set_ocean(ocean);
+    if let Some(b) = sonar_tables() {
+        match engine.acoustics().import(b) {
+            Ok(n) => crate::diag::log("ocean", &format!("{n} precomputed sonar tables")),
+            Err(e) => crate::diag::log("ocean", &format!("sonar tables not used: {e}")),
+        }
+    }
+}
+
 /// Ocean climatology for the sonars (lot P4.6), when the geographic folder holds it.
 fn ocean_env() -> Option<Arc<dyn storm_core::acoustic::OceanEnv>> {
     let p = crate::geo::root().join("ocean").join("baltic-sound.stoc");
@@ -594,7 +612,7 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     let mut engine = Engine::from_snapshot(&snap).map_err(|e| format!("{name}: {e}"))?;
     if let Some(l) = &sim.land { engine.set_land(l.clone() as Arc<dyn storm_core::ground::Land>); }
     if let Some(r) = &sim.roads { engine.set_roads(r.clone()); }
-    if let Some(o) = ocean_env() { engine.set_ocean(o); }
+    if let Some(o) = ocean_env() { attach_ocean(&mut engine, o); }
     if engine.units().iter().any(|u| u.platform as usize >= base.platforms.len()) {
         return Err(format!("{name}: made with another equipment base"));
     }
@@ -679,7 +697,7 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
     if let Some(r) = reflexes { engine.set_reflexes(PLAYER_SIDE, r); }
     if let Some(l) = &sim.land { engine.set_land(l.clone() as Arc<dyn storm_core::ground::Land>); engine.settle_ground(); }
     if let Some(r) = &sim.roads { engine.set_roads(r.clone()); }
-    if let Some(o) = ocean_env() { engine.set_ocean(o); }
+    if let Some(o) = ocean_env() { attach_ocean(&mut engine, o); }
     let units = metas(base, &engine, &names);
     let (start, seed) = (engine.start(), engine.seed());
     let platforms = platform_metas(base, &engine);
