@@ -27,7 +27,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $Root = $PSScriptRoot
-$Base = 'P:\Mes projets\claude\STORM\database\storm-base-p0-format9.bin'
+$Base = 'P:\Mes projets\claude\STORM\database\storm-base-dbs-format10.bin'
 $Versions = 'P:\Mes projets\claude\STORM\versions'
 # Expected fingerprints (see the lot fiches); update when a lot changes them on purpose.
 $BenchHash = '212722c3450212c3'

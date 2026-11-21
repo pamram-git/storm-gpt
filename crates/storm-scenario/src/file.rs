@@ -42,7 +42,7 @@
 //!
 //! [[unit]]
 //! name = "Sokol 1"
-//! platform = "db3k:aircraft:3819"     # base key (or exact platform name)
+//! platform = "dbs:aircraft:403"     # base key (or exact platform name)
 //! side = "red"                        # red | blue
 //! count = 2                           # optional: several identical units in a group
 //! base = "Chkalovsk"                  # aircraft: home base; starts there unless lat/lon given
@@ -219,13 +219,13 @@ pub struct BatteryFileSpec {
     pub members: Vec<String>,
 }
 
-/// A real order-of-battle formation (lot P6.3): its vehicles are created from the WinSPMBT
+/// A real order-of-battle formation (lot P6.3): its vehicles are created from the
 /// formation of the base, sub-formations included, and take orders together.
 #[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct FormationFileSpec {
     pub name: String,
-    /// Base formation key ("spmbt-formation:2:123") or its exact name (with `nation`).
+    /// Base formation key ("dbs:formation:123") or its exact name (with `nation`).
     pub formation: String,
     pub nation: Option<String>,
     pub side: String,
@@ -318,7 +318,7 @@ pub struct UnitFileSpec {
     pub delay_min: f64,
     /// Emission state: "silence", "navigation", "radars" or "actif" (default by unit type).
     pub emcon: Option<String>,
-    /// Aircraft loadout: part of its DB3K name (default: the one with the most guided weapons).
+    /// Aircraft loadout: part of its imported name (default: the one with the most guided weapons).
     pub loadout: Option<String>,
     /// Rules of engagement: "libres", "restreintes" (default) or "tenues" (lot P5.9).
     pub roe: Option<String>,
@@ -692,11 +692,11 @@ mod tests {
         let rows: Vec<Performance> = (0..4).map(|i| Performance { alt_min: 0.0, alt_max: 12000.0,
             throttle: [Throttle::Loiter, Throttle::Cruise, Throttle::Full, Throttle::Flank][i],
             speed: [340.0, 470.0, 570.0, 700.0][i] * kt, consumption: [30.0, 38.0, 50.0, 160.0][i] / 60.0 }).collect();
-        let p = Platform { key: "db3k:aircraft:1".into(), name: "Test fighter".into(), domain: Domain::Air, class: "db3k-category-2001".into(),
+        let p = Platform { key: "dbs:aircraft:1".into(), name: "Test fighter".into(), domain: Domain::Air, class: "dbs-category-2001".into(),
             nations: vec!["RU".into()], in_service: None, length: None, width: None, height: None,
             mass: Some(Traced::new(19_000.0, s.clone(), Confidence::Estimated)), crew: None,
             max_speed: Some(Traced::new(360.0, s.clone(), Confidence::Estimated)), rcs: None, armour: Armour::default(),
-            sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: Some(2001), signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+            sensors: vec![], weapons: vec![], type_code: Some(2001), signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
             propulsion: Some(Traced::new(vec![storm_data::Engine { key: "e".into(), name: "e".into(), kind: EngineKind::Turbofan, count: 1,
                 thrust_military: Some(75_000.0), thrust_afterburner: None, sfc_military: None, sfc_afterburner: None, performance: rows }], s.clone(), Confidence::Estimated)),
             fuel: Some(Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: 3200.0 }], s, Confidence::Estimated)) };
@@ -729,7 +729,7 @@ name = "CAP"
 points = [[55.0, 19.8], [55.3, 20.4]]
 [[unit]]
 name = "Sokol"
-platform = "db3k:aircraft:1"
+platform = "dbs:aircraft:1"
 side = "red"
 count = 2
 base = "Home"
@@ -737,7 +737,7 @@ patrol = "CAP"
 alt_m = 7000
 [[unit]]
 name = "Late"
-platform = "db3k:aircraft:1"
+platform = "dbs:aircraft:1"
 side = "red"
 base = "Home"
 patrol = "CAP"
@@ -824,7 +824,7 @@ delay_min = 20
 
     #[test]
     fn errors_are_explicit() {
-        let bad = TEXT.replace("db3k:aircraft:1", "nope");
+        let bad = TEXT.replace("dbs:aircraft:1", "nope");
         assert!(load(&bad, &base()).err().unwrap().contains("no platform"));
         assert!(parse_utc("2027-02-15 15:30").is_err());
         let bat = format!("{TEXT}[[battery]]\nname = \"1st\"\ncp = \"Late\"\nmembers = [\"Sokol 1\", \"Sokol 2\"]\n");

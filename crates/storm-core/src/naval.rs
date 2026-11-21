@@ -1,6 +1,6 @@
 //! Ship and submarine motion (lot P3.3, study E5 §2).
 //!
-//! From the DB3K tables (speed and consumption per throttle, per depth band for submarines):
+//! From the imported tables (speed and consumption per throttle, per depth band for submarines):
 //! - speed follows the order with a first-order lag whose time constant grows with the ship's
 //!   size; the top speed of the plant in use is reduced by the sea state for small hulls;
 //! - turns are limited by a minimum turning radius proportional to the length (tactical
@@ -61,7 +61,7 @@ pub struct SeaModel {
     pub length: f64,
     /// Plants: the first that can run wins, in this order of preference by depth.
     pub plants: Vec<Plant>,
-    /// Stores at full load (kg of fuel; DB3K units for battery and AIP).
+    /// Stores at full load (kg of fuel; imported units for battery and AIP).
     pub fuel_max: f64,
     pub battery_max: f64,
     pub aip_max: f64,

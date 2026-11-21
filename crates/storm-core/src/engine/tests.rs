@@ -1170,7 +1170,7 @@ use super::sense::{Fits, SensorModels};
 use super::weapons::{Arsenals, EngageLog};
 
 /// A ship with one radar and one launcher, `dp` damage points, struck by `n` rounds of a
-/// weapon of `damage` points (DB3K PoK 1, no physical model) from dead ahead.
+/// weapon of `damage` points (imported PoK 1, no physical model) from dead ahead.
 fn strike(dp: f64, damage: f64, kind: WeaponKind, n: u32, run_s: u64) -> Engine {
     let mut e = Engine::new(81);
     let w = e.add_weapon_model(WeaponModel { name: "hit".into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max: [0.0, 30_000.0, 0.0, 0.0], speed: 300.0,
@@ -1544,7 +1544,7 @@ fn test_vehicle(smoke: u32) -> Vehicle {
 }
 
 /// Two tanks on open flat ground, the target `km` north of the observer, seen by eye with a
-/// naked-eye detection range of 2.4 km (WinSPMBT size 4), no wind.
+/// naked-eye detection range of 2.4 km (imported size 4), no wind.
 fn ground_pair(km: f64, target_moves: bool) -> Engine { ground_pair_seeded(km, target_moves, 21) }
 
 fn ground_pair_seeded(km: f64, target_moves: bool, seed: u64) -> Engine {

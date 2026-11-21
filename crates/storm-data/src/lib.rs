@@ -1,8 +1,9 @@
 //! STORM equipment base (study E7, ADR-05).
 //!
-//! Every value carries its source and a confidence level (criterion R7). The merged base
-//! is built by `storm-tools` from DB3K, CWDB and WinSPMBT and compiled to a binary file
-//! that the engine loads directly. All quantities are SI (m, kg, s, m/s, m²).
+//! Every value carries its source and a confidence level (criterion R7). The base (DBS,
+//! Database STORM) is the master copy: it is edited through its JSON form (`storm-tools
+//! export-json` / `import-json`) and compiled to a binary file that the engine loads
+//! directly. All quantities are SI (m, kg, s, m/s, m²).
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -10,7 +11,7 @@ use std::collections::BTreeMap;
 /// Base format version; bumped on every incompatible change of these types.
 pub mod app6;
 
-pub const BASE_FORMAT: u32 = 9;
+pub const BASE_FORMAT: u32 = 10;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -19,12 +20,9 @@ pub enum Confidence { Placeholder, Estimated, Manufacturer, Measured }
 /// Where a value comes from.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Source {
-    /// DB3K record: table name and ID.
-    Db3k { table: String, id: i64 },
-    /// CWDB record: table name and ID.
-    Cwdb { table: String, id: i64 },
-    /// WinSPMBT unit: nation id and slot, after documented conversion rules.
-    Spmbt { nation: u16, slot: u16 },
+    /// Imported source: value taken over when the base was first built, not yet replaced by a
+    /// referenced one.
+    Imported,
     /// Manual correction with a bibliographic reference.
     Manual { reference: String },
     /// Estimated from the average of comparable equipment of the same class.
@@ -33,7 +31,7 @@ pub enum Source {
     Default,
 }
 
-/// A value with its provenance. Merge priority (E7 §3): Manual > DB3K/CWDB > SPMBT > class > default.
+/// A value with its provenance. Merge priority (E7 §3): Manual > imported > class > default.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Traced<T> { pub value: T, pub source: Source, pub confidence: Confidence }
 
@@ -43,8 +41,7 @@ impl<T> Traced<T> {
     pub fn rank(&self) -> u8 {
         match self.source {
             Source::Manual { .. } => 5,
-            Source::Db3k { .. } | Source::Cwdb { .. } => 4,
-            Source::Spmbt { .. } => 3,
+            Source::Imported => 4,
             Source::ClassTemplate { .. } => 2,
             Source::Default => 1,
         }
@@ -73,13 +70,13 @@ pub const FACES: [Face; 7] = [Face::HullFront, Face::HullSide, Face::HullRear, F
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Aspects { pub front: f64, pub side: f64, pub rear: f64, pub top: f64 }
 
-/// Signatures of a platform by aspect (format 6, lot P4.1), from DB3K. The E-M band radar
+/// Signatures of a platform by aspect (format 6, lot P4.1), from the imported source. The E-M band radar
 /// cross-section stays in `Platform::rcs`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 pub struct Signatures {
     /// Radar cross-section in the A–D bands, 30 MHz – 2 GHz (m²).
     pub rcs_low: Option<Aspects>,
-    /// Daylight visual detection and classification ranges in clear air (m). DB3K gives ranges,
+    /// Daylight visual detection and classification ranges in clear air (m). The imported source gives ranges,
     /// not contrasts (decision 3 of lot P4).
     pub visual_detection: Option<Aspects>,
     pub visual_classification: Option<Aspects>,
@@ -89,11 +86,11 @@ pub struct Signatures {
     /// Radiated noise by band (dB re 1 µPa at 1 m): VLF (< 1 kHz), LF (1–5 kHz), MF (5–10 kHz),
     /// HF (10–500 kHz). Ships and submarines only.
     pub noise: Option<[Aspects; 4]>,
-    /// Active sonar return, as in DB3K (unit unconfirmed: target strength in dB, or an area).
+    /// Active sonar return, as in the imported source (unit unconfirmed: target strength in dB, or an area).
     pub sonar_active: Option<Aspects>,
 }
 
-/// Running gear of a ground vehicle (format 6, from the WinSPMBT movement class).
+/// Running gear of a ground vehicle (format 6, from the imported movement class).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum RunningGear { Wheeled, AllTerrainWheeled, Tracked }
 
@@ -107,7 +104,7 @@ pub struct RadarParams {
     /// Beam widths (rad), horizontal and vertical.
     pub beam_h: f64,
     pub beam_v: f64,
-    /// System noise figure (dB) and processing gain or loss (dB), as in DB3K.
+    /// System noise figure (dB) and processing gain or loss (dB), as in the imported source.
     pub noise_db: f64,
     pub processing_db: f64,
     /// Receiver blind time after each pulse (s).
@@ -117,7 +114,7 @@ pub struct RadarParams {
 /// Electronic support measures (passive detection).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct EsmParams {
-    /// Sensitivity (dB, DB3K value; dBm assumed, to be confirmed at P4.4), system loss (dB).
+    /// Sensitivity (dB, imported value; dBm assumed, to be confirmed at P4.4), system loss (dB).
     pub sensitivity_db: f64,
     pub loss_db: f64,
     pub channels: u32,
@@ -133,11 +130,11 @@ pub struct EcmParams {
     pub peak_power: f64,
     pub bandwidth: f64,
     pub targets: u32,
-    /// DB3K reduction of the kill probability (parametric, last resort).
+    /// Imported reduction of the kill probability (parametric, last resort).
     pub pok_reduction: f64,
 }
 
-/// Sonar parameters (dB values as in DB3K, distances in m, times in s).
+/// Sonar parameters (dB values as in the imported source, distances in m, times in s).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SonarParams {
     pub source_level_db: f64,
@@ -151,14 +148,14 @@ pub struct SonarParams {
     /// Deployment depths (m, positive down) of towed, dipping and variable-depth sonars.
     pub depth_min: f64,
     pub depth_max: f64,
-    /// Convergence zones exploited (DB3K count).
+    /// Convergence zones exploited (imported count).
     pub convergence_zones: u32,
 }
 
 /// Full description of a sensor (format 6, lot P4.1).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SensorDetail {
-    /// DB3K codes: type (EnumSensorType), role (EnumSensorRole), generation (EnumSensorGeneration).
+    /// Imported codes: type (sensor type code), role (sensor role code), generation (sensor generation code).
     pub type_code: u32,
     pub role: u32,
     pub generation: u32,
@@ -204,7 +201,7 @@ pub struct Armour {
 /// One platform (aircraft, ship, submarine, ground vehicle, facility).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Platform {
-    /// Stable key, e.g. `db3k:aircraft:2689` or `spmbt:11:59`.
+    /// Stable DBS key, e.g. `dbs:aircraft:268` (`dbs:<namespace>:<number>`).
     pub key: String,
     pub name: String,
     pub domain: Domain,
@@ -225,11 +222,9 @@ pub struct Platform {
     pub sensors: Vec<String>,
     /// Keys of the weapons carried (mounts and magazines in a later increment).
     pub weapons: Vec<String>,
-    /// Keys of the source records merged into this platform (e.g. `spmbt:11:59` folded into a DB3K record).
-    pub merged_from: Vec<String>,
-    /// DB3K type code (EnumAircraftType, EnumShipType, EnumSubmarineType or EnumFacilityType,
+    /// Imported type code (aircraft type code, ship type code, submarine type code or facility type code,
     /// by domain), finer than the class; used for APP-6 symbols (format 4, lot P2.8).
-    pub db3k_type: Option<u32>,
+    pub type_code: Option<u32>,
     /// Engines fitted, each with its performance table (format 5, lot P3.1). One source for the set.
     pub propulsion: Option<Traced<Vec<Engine>>>,
     /// Fuel and energy stores carried (format 5, lot P3.1).
@@ -248,7 +243,7 @@ pub struct Platform {
     pub comms: Vec<CommFit>,
 }
 
-/// What a communication means is for (format 9). Derived from the DB3K type, name and grades.
+/// What a communication means is for (format 9). Derived from the type code, name and grades.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum CommRole {
     /// Voice radio: general position only, with delay.
@@ -265,19 +260,19 @@ pub enum CommRole {
     Other,
 }
 
-/// DB3K quality grade (EnumCommQuality): what can be passed on the link.
+/// Imported quality grade (comm quality code): what can be passed on the link.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum CommQuality { None, GeneralLocation, TacticalPicture, OffboardAaw, RemoteBmd, Video }
 
-/// DB3K refresh-rate grade (EnumCommLatency).
+/// Imported refresh-rate grade (comm latency code).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum CommLatency { None, Slow, Normal, Fast, Instant, Bmd }
 
-/// Frequency band or medium (DB3K capabilities 3001–3203).
+/// Frequency band or medium (imported capabilities 3001–3203).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum CommBand { Elf, Slf, Ulf, Vlf, Lf, Mf, Hf, Vhf, Uhf, Shf, Ehf, SatLeo, SatMeo, Acoustic }
 
-/// Capabilities of a communication means (DB3K DataCommCapabilities).
+/// Capabilities of a communication means (imported capability list).
 #[derive(Clone, Debug, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct CommCaps {
     pub send_only: bool,
@@ -297,11 +292,11 @@ pub struct CommCaps {
 /// One communication means (format 9, lot P7.1). Range in metres; `None`: no distance limit (satellite).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Comm {
-    /// Stable key, e.g. `db3k:comm:52`.
+    /// Stable key, e.g. `dbs:comm:34`.
     pub key: String,
     pub name: String,
-    /// DB3K type code (EnumCommType and later codes).
-    pub db3k_type: u32,
+    /// Imported type code (comm type code and later codes).
+    pub type_code: u32,
     pub role: CommRole,
     pub range: Option<Traced<f64>>,
     pub channels: u32,
@@ -314,9 +309,9 @@ pub struct Comm {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CommFit {
     pub comm: String,
-    /// The platform relays the traffic of others on this means (DB3K IsRelay).
+    /// The platform relays the traffic of others on this means (imported relay flag).
     pub relay: bool,
-    /// Where the fit comes from: DB3K record, a mount, or a class template (decision 4 of P7).
+    /// Where the fit comes from: imported record, a mount, or a class template (decision 4 of P7).
     pub source: Source,
     pub confidence: Confidence,
 }
@@ -333,7 +328,7 @@ impl EraKind {
     }
 }
 
-/// Range finding of the main sight (WinSPMBT classes).
+/// Range finding of the main sight (imported classes).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Rangefinder { None, Simple, Optical, Laser }
 
@@ -345,7 +340,7 @@ pub enum ApsKind { Hard, Soft }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Aps { pub kind: ApsKind, pub shots: u32 }
 
-/// Rounds carried for one weapon of one mount (WinSPMBT loadout).
+/// Rounds carried for one weapon of one mount (imported loadout).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GroundAmmo { pub mount: u32, pub weapon: String, pub he: u32, pub ap: u32, pub heat: u32, pub sabot: u32 }
 
@@ -353,18 +348,18 @@ pub struct GroundAmmo { pub mount: u32, pub weapon: String, pub he: u32, pub ap:
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GroundKit {
     pub era_kind: Option<EraKind>,
-    /// Reactive armour coverage per face, in `Face` order (WinSPMBT index 0–20: relative chance and brick count).
+    /// Reactive armour coverage per face, in `Face` order (imported index 0–20: relative chance and brick count).
     pub era: [u8; 7],
     pub aps: Option<Aps>,
     /// Smoke discharger salvos.
     pub smoke: u32,
     pub rangefinder: Rangefinder,
-    /// Night vision grade (WinSPMBT; 40 and above is thermal, higher is a later generation).
+    /// Night vision grade (imported; 40 and above is thermal, higher is a later generation).
     pub vision: u32,
-    /// Fire-control quality grade (WinSPMBT 0–99) and stabiliser grade (0: none).
+    /// Fire-control quality grade (imported 0–99) and stabiliser grade (0: none).
     pub fire_control: u32,
     pub stabiliser: u32,
-    /// Size class (WinSPMBT 0–6+), used for the signature until real dimensions are known.
+    /// Size class (imported 0–6+), used for the signature until real dimensions are known.
     pub size: u8,
     pub amphibious: bool,
     pub ammo: Vec<GroundAmmo>,
@@ -379,12 +374,12 @@ pub struct GroundWeapon {
     pub tandem: bool,
     pub top_attack: bool,
     pub anti_era: bool,
-    /// Weapon class and caliber or warhead size (WinSPMBT, ordinal).
+    /// Weapon class and caliber or warhead size (imported, ordinal).
     pub class: String,
     pub warhead: u32,
 }
 
-/// Formation type (WinSPMBT).
+/// Formation type (imported).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum FormationKind { Section, Platoon, Company, CombatGroup, Naval, BattalionHq }
 
@@ -395,11 +390,11 @@ pub enum Member {
     Platform(String),
     /// A sub-formation (key).
     Formation(String),
-    /// An element STORM does not simulate yet (infantry, towed gun…): WinSPMBT name.
+    /// An element STORM does not simulate yet (infantry, towed gun…): imported name.
     Other(String),
 }
 
-/// A real order-of-battle formation (WinSPMBT, format 8).
+/// A real order-of-battle formation (imported, format 8).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Formation {
     pub key: String,
@@ -413,17 +408,17 @@ pub struct Formation {
     pub members: Vec<Member>,
 }
 
-/// Engine family (DB3K `EnumPropulsionType`).
+/// Engine family (imported propulsion type code).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum EngineKind {
     Turbojet, Turbofan, Turboprop, Piston, Turboshaft,
     Diesel, Steam, GasTurbine, Nuclear, PumpJet, Gasoline, Personnel, Electric, AirIndependent,
-    /// Any other DB3K code (weapons, static), kept as is.
+    /// Any other imported code (weapons, static), kept as is.
     Other(u32),
 }
 
 impl EngineKind {
-    pub fn from_db3k(code: u32) -> EngineKind {
+    pub fn from_code(code: u32) -> EngineKind {
         use EngineKind::*;
         match code {
             2001 => Turbojet, 2002 => Turbofan, 2003 => Turboprop, 2004 => Piston, 2005 => Turboshaft,
@@ -449,28 +444,28 @@ impl EngineKind {
     }
 }
 
-/// Kind of store (DB3K `EnumFuelType`).
+/// Kind of store (imported fuel type code).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum FuelKind { Aviation, Diesel, Oil, Gas, Gasoline, Battery, AirIndependent, LithiumIon, Other(u32) }
 
 impl FuelKind {
-    pub fn from_db3k(code: u32) -> FuelKind {
+    pub fn from_code(code: u32) -> FuelKind {
         use FuelKind::*;
         match code {
             2001 => Aviation, 3001 => Diesel, 3002 => Oil, 3003 => Gas, 3006 => Gasoline,
             4001 => Battery, 4002 => AirIndependent, 4003 => LithiumIon, c => Other(c),
         }
     }
-    /// True for stores measured in kilograms of fuel; batteries and AIP use DB3K energy units.
+    /// True for stores measured in kilograms of fuel; batteries and AIP use imported energy units.
     pub fn is_mass(self) -> bool { !matches!(self, FuelKind::Battery | FuelKind::AirIndependent | FuelKind::LithiumIon) }
 }
 
-/// Throttle setting of a performance row (DB3K 1–4).
+/// Throttle setting of a performance row (imported 1–4).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Throttle { Loiter, Cruise, Full, Flank }
 
 impl Throttle {
-    pub fn from_db3k(t: u32) -> Option<Throttle> {
+    pub fn from_code(t: u32) -> Option<Throttle> {
         Some(match t { 1 => Throttle::Loiter, 2 => Throttle::Cruise, 3 => Throttle::Full, 4 => Throttle::Flank, _ => return None })
     }
 }
@@ -486,15 +481,15 @@ pub struct Performance {
     pub throttle: Throttle,
     /// Speed reached at this setting (m/s).
     pub speed: f64,
-    /// Consumption of the whole engine set at this setting: kg/s for fuels, DB3K energy units
+    /// Consumption of the whole engine set at this setting: kg/s for fuels, imported energy units
     /// per second for batteries and AIP (same unit as the store capacity).
     pub consumption: f64,
 }
 
-/// A set of identical engines (one DB3K propulsion record).
+/// A set of identical engines (one imported propulsion record).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Engine {
-    /// Stable key, e.g. `db3k:propulsion:744`, or `template:<class>` for an estimate.
+    /// Stable key, e.g. `dbs:propulsion:922`, or `template:<class>` for an estimate.
     pub key: String,
     pub name: String,
     pub kind: EngineKind,
@@ -514,7 +509,7 @@ pub struct Engine {
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Tank {
     pub kind: FuelKind,
-    /// kg for fuels; DB3K energy units for batteries and AIP (see `FuelKind::is_mass`).
+    /// kg for fuels; imported energy units for batteries and AIP (see `FuelKind::is_mass`).
     pub capacity: f64,
 }
 
@@ -576,10 +571,10 @@ pub struct Weapon {
     pub penetration_kinetic: Option<Traced<f64>>,
     /// Penetration of the shaped-charge round (m RHA), independent of range.
     pub penetration_shaped: Option<Traced<f64>>,
-    /// Full DB3K record (format 7, lot P5.1).
+    /// Full imported record (format 7, lot P5.1).
     pub detail: Option<Traced<WeaponDetail>>,
     /// Published performance from open sources (format 7, key weapons of lot P5): targets of the
-    /// kinematic calibration, kept beside the DB3K record rather than replacing it.
+    /// kinematic calibration, kept beside the imported record rather than replacing it.
     pub published: Option<Traced<Published>>,
     /// Ground direct-fire properties (format 8, lot P6.1).
     pub ground: Option<Traced<GroundWeapon>>,
@@ -612,7 +607,7 @@ pub struct Published {
 }
 
 /// Arcs of fire or of view: one bit per 22.5° half-sector, clockwise from the bow (bit 0 =
-/// 000–022.5°, bit 15 = 337.5–360°). DB3K names them SB1, SB2, SMF1 … SS2 on the starboard side
+/// 000–022.5°, bit 15 = 337.5–360°). The imported source names them SB1, SB2, SMF1 … SS2 on the starboard side
 /// and PS1, PS2, PMA1 … PB2 on the port side, numbered clockwise on both sides (checked on known
 /// fits, R-D8).
 pub type Arcs = u16;
@@ -633,20 +628,20 @@ pub const TARGET_DOMAINS: [&str; 4] = ["air", "surface", "land", "subsurface"];
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Seeker { pub sensor: String, pub arcs: Arcs, pub arcs_max: Arcs }
 
-/// One warhead (DB3K `DataWarhead`).
+/// One warhead (imported warhead record).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Warhead {
     pub key: String,
     pub name: String,
-    /// DB3K `EnumWarheadType` (2001 blast-frag, 2003 shaped charge, 2008 continuous rod, 3001 torpedo…).
+    /// Imported warhead type code (2001 blast-frag, 2003 shaped charge, 2008 continuous rod, 3001 torpedo…).
     pub type_code: u32,
-    /// DB3K damage points (same scale as platform damage points).
+    /// Imported damage points (same scale as platform damage points).
     pub damage_points: f64,
-    /// DB3K `EnumWarheadExplosivesType` and mass of explosive (kg).
+    /// Imported warhead explosives type code and mass of explosive (kg).
     pub explosive_code: u32,
     pub explosive_mass: f64,
     pub count: u32,
-    /// DB3K `EnumWarheadCaliber`.
+    /// Imported warhead caliber code.
     pub caliber_code: u32,
     /// Cluster bombs: dispersion area length and width (m).
     pub cluster_area: Option<(f64, f64)>,
@@ -655,7 +650,7 @@ pub struct Warhead {
     pub payload: Option<String>,
 }
 
-/// Weapon release authorisation of DB3K for one target type (`EnumWeaponWRA`), raw codes:
+/// Imported weapon release authorisation for one target type, raw codes:
 /// weapon quantity (1–8 rounds, 0 never, −2…−6 relative to the target's missile defence, −99 all),
 /// shooter quantity (−99 as many as needed), automatic fire range (percent of the maximum range,
 /// −99 maximum, 0 none) and self-defence range (nautical miles, −99 maximum, 0 none).
@@ -666,18 +661,18 @@ pub struct Wra { pub target: u32, pub weapon_qty: i32, pub shooter_qty: i32, pub
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TorpedoSpeeds { pub cruise_speed: f64, pub cruise_range: f64, pub full_speed: f64, pub full_range: f64 }
 
-/// Full DB3K description of a weapon (format 7, lot P5.1), in SI. Checked units (R-D8): ranges in
+/// Full imported description of a weapon (format 7, lot P5.1), in SI. Checked units (R-D8): ranges in
 /// nautical miles, speeds in knots, altitudes, CEP and dimensions in metres, climb rate in m/s,
 /// kill probabilities in percent, times in seconds.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct WeaponDetail {
-    /// DB3K `EnumWeaponType` (2001 guided weapon, 2004 gun, 4001 torpedo…) and generation.
+    /// Imported weapon type code (2001 guided weapon, 2004 gun, 4001 torpedo…) and generation.
     pub type_code: u32,
     pub generation: u32,
     pub length: f64,
     pub span: f64,
     pub diameter: f64,
-    /// Rocket motor burn time (s) and mass after burnout (kg), when DB3K gives them (rare).
+    /// Rocket motor burn time (s) and mass after burnout (kg), when the imported source gives them (rare).
     pub burnout_time: Option<f64>,
     pub burnout_mass: Option<f64>,
     /// Cruise altitude above ground and above sea level (m); 0 when not given.
@@ -705,16 +700,16 @@ pub struct WeaponDetail {
     pub target_altitude: AltitudeLimits,
     pub torpedo: Option<TorpedoSpeeds>,
     pub can_act_as_sensor: bool,
-    /// Motor(s) with the speed table by altitude band (rows in m/s); rocket thrust is not in DB3K.
+    /// Motor(s) with the speed table by altitude band (rows in m/s); rocket thrust is not in the imported source.
     pub propulsion: Vec<Engine>,
     pub seekers: Vec<Seeker>,
     pub warheads: Vec<Warhead>,
-    /// DB3K `EnumWeaponCode` values (guidance, profiles, fuses, navigation), sorted.
+    /// Imported weapon code values (guidance, profiles, fuses, navigation), sorted.
     pub codes: Vec<u32>,
-    /// DB3K `EnumWeaponTarget` values, sorted.
+    /// Imported weapon target code values, sorted.
     pub targets: Vec<u32>,
     pub wra: Vec<Wra>,
-    /// Sensors able to guide or illuminate for this weapon (DB3K list, all platforms together).
+    /// Sensors able to guide or illuminate for this weapon (imported list, all platforms together).
     pub directors: Vec<String>,
     /// Radar cross-section by aspect (m², top = side) and IR detection ranges (m).
     pub rcs: Option<Aspects>,
@@ -756,7 +751,7 @@ pub struct Kinematics {
     pub burnout: f64,
 }
 
-/// Weapons a mount, magazine or loadout holds (DB3K `DataWeaponRecord`).
+/// Weapons a mount, magazine or loadout holds (imported weapon record).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Load {
     pub weapon: String,
@@ -783,7 +778,7 @@ pub struct Mount {
     pub reload: f64,
     pub reserve: u32,
     pub damage_points: f64,
-    /// Armour as DB3K `EnumArmorType` (1001 none … 2004 special) and its upper bound (m RHA).
+    /// Armour as imported armor type code (1001 none … 2004 special) and its upper bound (m RHA).
     pub armour_code: u32,
     pub armour: f64,
     pub arcs: Arcs,
@@ -792,7 +787,7 @@ pub struct Mount {
     pub autonomous: bool,
     pub weapons: Vec<Load>,
     pub reserve_weapons: Vec<Load>,
-    /// Fire-control sensors the mount can use (DB3K list, the platform must carry one).
+    /// Fire-control sensors the mount can use (imported list, the platform must carry one).
     pub directors: Vec<String>,
     /// Sensors built into the mount.
     pub sensors: Vec<String>,
@@ -812,12 +807,12 @@ pub struct Magazine {
     pub weapons: Vec<Load>,
 }
 
-/// An aircraft loadout (DB3K `DataLoadout`).
+/// An aircraft loadout (imported loadout record).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Loadout {
     pub key: String,
     pub name: String,
-    /// DB3K `EnumLoadoutRole`, time of day, weather and mission profile codes.
+    /// Imported loadout role code, time of day, weather and mission profile codes.
     pub role: u32,
     pub time_of_day: u32,
     pub weather: u32,
@@ -836,7 +831,7 @@ pub struct Loadout {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 pub struct Armament { pub mounts: Vec<Mount>, pub magazines: Vec<Magazine>, pub loadouts: Vec<Loadout> }
 
-/// Armoured zone of a platform (DB3K fields).
+/// Armoured zone of a platform (imported fields).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum ArmourZone { General, Belt, Bulkheads, Deck, Bridge, Cic, Engineering, Rudder, Engine, Fuselage, Cockpit }
 
@@ -844,13 +839,13 @@ pub enum ArmourZone { General, Belt, Bulkheads, Deck, Bridge, Cic, Engineering, 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 pub struct Protection {
     pub damage_points: f64,
-    /// Armour by zone: DB3K `EnumArmorType` code and its upper bound (m RHA); zones without armour omitted.
+    /// Armour by zone: imported armor type code and its upper bound (m RHA); zones without armour omitted.
     pub armour: BTreeMap<ArmourZone, (u32, f64)>,
-    /// Aircraft agility (DB3K, 1–5+).
+    /// Aircraft agility (imported, 1–5+).
     pub agility: Option<f64>,
 }
 
-/// Upper bound of a DB3K armour class (m RHA): what the class resists.
+/// Upper bound of an imported armour class (m RHA): what the class resists.
 pub fn armour_rha(code: u32) -> f64 {
     match code {
         1005 => 0.005, 1010 => 0.010, 1015 => 0.015, 1020 => 0.025, 1025 => 0.030, 1030 => 0.035, 1035 => 0.040,
@@ -913,29 +908,29 @@ mod tests {
     #[test]
     fn engine_band_and_codes() {
         let row = |lo: f64, hi: f64, t, v| Performance { alt_min: lo, alt_max: hi, throttle: t, speed: v, consumption: 1.0 };
-        let e = Engine { key: "k".into(), name: "n".into(), kind: EngineKind::from_db3k(2002), count: 1,
+        let e = Engine { key: "k".into(), name: "n".into(), kind: EngineKind::from_code(2002), count: 1,
             thrust_military: None, thrust_afterburner: None, sfc_military: None, sfc_afterburner: None,
             performance: vec![row(0.0, 3657.6, Throttle::Cruise, 240.0), row(3657.6, 7315.2, Throttle::Cruise, 250.0)] };
         assert_eq!(e.kind, EngineKind::Turbofan);
         assert_eq!(e.band(5000.0)[0].speed, 250.0);
         assert_eq!(e.band(12000.0)[0].speed, 250.0);
         assert_eq!(e.band(-50.0)[0].speed, 240.0);
-        assert_eq!(FuelKind::from_db3k(4001), FuelKind::Battery);
+        assert_eq!(FuelKind::from_code(4001), FuelKind::Battery);
         assert!(!FuelKind::Battery.is_mass() && FuelKind::Diesel.is_mass());
         assert_eq!(EngineKind::Diesel.fuel(), Some(&[FuelKind::Diesel][..]));
-        assert_eq!(Throttle::from_db3k(4), Some(Throttle::Flank));
+        assert_eq!(Throttle::from_code(4), Some(Throttle::Flank));
     }
 
     fn t(v: f64, s: Source) -> Option<Traced<f64>> { Some(Traced::new(v, s, Confidence::Estimated)) }
 
     #[test]
     fn merge_keeps_highest_rank() {
-        let spmbt = t(65.0, Source::Spmbt { nation: 12, slot: 1 });
-        let db3k = t(74.0, Source::Db3k { table: "DataGroundUnit".into(), id: 1 });
-        assert_eq!(merge(spmbt.clone(), db3k.clone()).unwrap().value, 74.0);
-        assert_eq!(merge(db3k, spmbt).unwrap().value, 74.0);
+        let class = t(65.0, Source::ClassTemplate { class: "tank".into() });
+        let imported = t(74.0, Source::Imported);
+        assert_eq!(merge(class.clone(), imported.clone()).unwrap().value, 74.0);
+        assert_eq!(merge(imported, class).unwrap().value, 74.0);
         let manual = t(67.0, Source::Manual { reference: "manufacturer sheet".into() });
-        assert_eq!(merge(t(74.0, Source::Db3k { table: "x".into(), id: 1 }), manual).unwrap().value, 67.0);
+        assert_eq!(merge(t(74.0, Source::Imported), manual).unwrap().value, 67.0);
     }
 
     #[test]

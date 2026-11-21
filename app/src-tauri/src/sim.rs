@@ -244,7 +244,7 @@ fn base_path() -> Option<PathBuf> {
             return Some(p);
         }
     }
-    let p = PathBuf::from(r"P:\Mes projets\claude\STORM\database\storm-base-p0-format9.bin");
+    let p = PathBuf::from(r"P:\Mes projets\claude\STORM\database\storm-base-dbs-format10.bin");
     p.is_file().then_some(p)
 }
 
@@ -1117,7 +1117,7 @@ pub struct CommRow {
     relay: bool,
 }
 
-/// Quality grade in words (DB3K EnumCommQuality).
+/// Quality grade in words (imported comm quality code).
 fn quality_fr(q: u8) -> &'static str {
     match q { 0 => "netq.none", 1 => "netq.position", 2 => "netq.picture", 3 => "netq.remote_ad", 4 => "netq.bmd", _ => "netq.video" }
 }

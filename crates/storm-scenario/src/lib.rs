@@ -32,7 +32,7 @@ pub fn build(base: &Base, n: usize, seed: u64) -> Result<Engine, String> {
     // Candidate platforms per (side, domain), in base order (deterministic); ground groups excluded.
     let pick = |red: bool, d: Domain| -> Vec<(u32, f64)> {
         base.platforms.iter().enumerate()
-            .filter(|(_, p)| p.domain == d && !p.class.starts_with("db3k-group-"))
+            .filter(|(_, p)| p.domain == d && !p.class.starts_with("dbs-group-"))
             .filter(|(_, p)| p.nations.iter().any(|x| x == "RU") == red)
             .map(|(i, p)| (i as u32, p.max_speed.as_ref().map(|t| t.value).unwrap_or(10.0)))
             .collect()

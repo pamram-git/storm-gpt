@@ -24,7 +24,7 @@ impl OceanEnv for Isovelocity {
     fn profile(&self, _lat: f64, _lon: f64, _month: u32) -> Vec<(f64, f64)> { vec![(0.0, 1450.0), (100.0, 1450.0)] }
 }
 
-/// Centre frequencies (Hz) of the four DB3K noise bands: VLF, LF, MF, HF.
+/// Centre frequencies (Hz) of the four imported noise bands: VLF, LF, MF, HF.
 pub const BAND_HZ: [f64; 4] = [200.0, 3_000.0, 7_500.0, 20_000.0];
 /// Widths (Hz) of the bands, to turn a spectrum level into a band level.
 pub const BAND_WIDTH: [f64; 4] = [1_000.0, 4_000.0, 5_000.0, 10_000.0];

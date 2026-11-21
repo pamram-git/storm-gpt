@@ -1,6 +1,6 @@
 //! Aircraft flight model (lot P3.2, study E5 §2): point mass with energy, no 6-DOF.
 //!
-//! DB3K gives no aerodynamic coefficients (risk R-D2), only, per altitude band, the steady
+//! The imported source gives no aerodynamic coefficients (risk R-D2), only, per altitude band, the steady
 //! level speed and fuel flow at four throttle settings, plus the static thrust of jets. The
 //! model is calibrated on those tables so that steady flight reproduces them exactly:
 //!
@@ -115,7 +115,7 @@ impl AirModel {
             let mut rows: Vec<(f64, f64)> = b.rows.iter().copied().filter(|(v, f)| *v > 0.0 && *f >= 0.0).collect();
             if rows.is_empty() { continue; }
             let has_flank = b.has_flank && rows.len() >= 2;
-            // Keep speeds strictly increasing (DB3K repeats a speed now and then).
+            // Keep speeds strictly increasing (the imported source repeats a speed now and then).
             rows.sort_by(|x, y| x.0.total_cmp(&y.0).then(x.1.total_cmp(&y.1)));
             rows.dedup_by(|x, y| x.0 <= y.0);
             let mid = if b.lo <= 0.0 && b.hi <= 0.0 { 0.0 } else { (b.lo.max(0.0) + b.hi) / 2.0 };

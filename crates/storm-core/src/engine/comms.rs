@@ -56,13 +56,13 @@ const CELL: f64 = 0.5 * math::DEG;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum CommRole { Voice, TacticalLink, Satcom, WeaponLink, Sonobuoy, Other }
 
-/// Quality grades (DB3K EnumCommQuality): 0 none, 1 general location, 2 tactical picture,
+/// Quality grades (imported comm quality code): 0 none, 1 general location, 2 tactical picture,
 /// 3 off-board air defence (CEC), 4 remote ballistic-missile defence, 5 full-motion video.
 pub const Q_GENERAL: u8 = 1;
 pub const Q_PICTURE: u8 = 2;
 pub const Q_AAW: u8 = 3;
 
-/// Delay of one hop (s) by latency grade (DB3K EnumCommLatency): none, slow, normal (voice
+/// Delay of one hop (s) by latency grade (imported comm latency code): none, slow, normal (voice
 /// report), fast (Link 11 cycle), near-instant (Link 16, CEC), ballistic-missile defence.
 pub fn hop_delay(latency: u8) -> f64 { [60.0, 300.0, 60.0, 12.0, 4.0, 1.0][latency.min(5) as usize] }
 
@@ -71,7 +71,7 @@ pub fn hop_delay(latency: u8) -> f64 { [60.0, 300.0, 60.0, 12.0, 4.0, 1.0][laten
 pub struct CommModel {
     pub name: String,
     pub role: CommRole,
-    /// Means of the same family talk together: 1 voice radios, 2 satellite terminals, the DB3K
+    /// Means of the same family talk together: 1 voice radios, 2 satellite terminals, the imported
     /// type for a data link (Link 16 with Link 16, TKS-2 with TKS-2).
     pub family: u32,
     /// Range (m); 0: no distance limit.
@@ -87,7 +87,7 @@ pub struct CommModel {
     pub band: (f64, f64),
 }
 
-/// Radiated power (W, isotropic) assumed for a means of this kind (DB3K gives none): tactical
+/// Radiated power (W, isotropic) assumed for a means of this kind (the imported source gives none): tactical
 /// voice radio 50 W, data link terminal 200 W, HF set 400 W (lot P7.5).
 pub fn tx_power(m: &CommModel) -> f64 {
     if m.beyond_los { 400.0 } else if m.role == CommRole::TacticalLink { 200.0 } else { 50.0 }

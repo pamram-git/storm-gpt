@@ -102,7 +102,7 @@ pub struct Unit {
     pub cmd_alt: f64,
     /// Vertical speed (m/s) of the last step (flight and submarine models).
     pub vs: f64,
-    /// Battery and air-independent stores of submarines (DB3K energy units).
+    /// Battery and air-independent stores of submarines (imported energy units).
     pub battery: f64,
     pub aip: f64,
     /// Home base (lat, lon in radians; altitude m) of aircraft, and the mission resumed after refuelling.
@@ -649,7 +649,7 @@ impl Engine {
     }
     pub fn weapon_model(&self, i: u32) -> Option<&weapons::WeaponModel> { self.world.resource::<weapons::WeaponModels>().0.get(i as usize) }
     /// Give a unit its weapons (replaces any previous arsenal).
-    /// Damage points of a unit (DB3K scale), lot P5.8.
+    /// Damage points of a unit (imported scale), lot P5.8.
     pub fn set_damage_points(&mut self, unit: UnitId, dp: f64) -> Result<(), String> {
         if !self.index.contains_key(&unit) { return Err(format!("unit {} does not exist", unit.0)); }
         if dp > 0.0 { self.world.resource_mut::<damage::Hulls>().0.insert(unit, damage::Hull::new(dp)); }

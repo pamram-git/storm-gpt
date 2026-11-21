@@ -25,7 +25,7 @@ Le scénario enregistré apparaît ensuite dans l'accueil, rubrique *Vos scénar
 
 **Unités** (avions, hélicoptères, navires, sous-marins, véhicules isolés, sites) :
 
-- **Plateforme** : cherchée dans la base de matériels par son nom ou sa classe. La clé (`db3k:ship:439`) s'inscrit d'elle-même.
+- **Plateforme** : cherchée dans la base de matériels par son nom ou sa classe. La clé (`dbs:ship:509`) s'inscrit d'elle-même.
 - **Camp** : bleu (le joueur) ou rouge.
 - **Nombre** : 4 chasseurs identiques s'appellent alors « Sokol 1 » à « Sokol 4 ».
 - **Base de départ** (avions) : l'appareil part de cette base aérienne, définie plus bas. Sinon, **position** prise sur la carte : un avion y est déjà en vol.
@@ -34,7 +34,7 @@ Le scénario enregistré apparaît ensuite dans l'accueil, rubrique *Vos scénar
 - **Départ après** : délai en minutes avant que l'unité ne se mette en route (une seconde vague, par exemple).
 - **ROE** : libres, restreintes (par défaut), tenues. **Émissions** : silence, navigation, radars, actif. **Emport** : une partie du nom d'un emport de la base, pour choisir l'armement d'un avion (sinon celui qui a le plus d'armes guidées).
 
-**Formations terrestres** : une compagnie ou un bataillon réel de la base (WinSPMBT), avec tous ses véhicules. Cherchez-la par son nom ou le code de sa nation (*PL*, *RU*…), placez sa tête sur la carte, donnez son orientation (ses véhicules se rangent derrière), une destination, une vitesse et un départ différé si besoin.
+**Formations terrestres** : une compagnie ou un bataillon réel de la base, avec tous ses véhicules. Cherchez-la par son nom ou le code de sa nation (*PL*, *RU*…), placez sa tête sur la carte, donnez son orientation (ses véhicules se rangent derrière), une destination, une vitesse et un départ différé si besoin.
 
 **Bases aériennes** : nom, position, altitude du terrain. Les avions qui en partent les citent comme base de départ.
 
@@ -121,7 +121,7 @@ elevation_m = 40.0
 
 [[unit]]
 name = "Visby"
-platform = "db3k:ship:439"
+platform = "dbs:ship:509"
 side = "blue"
 lat = 55.6
 lon = 17.4
@@ -129,7 +129,7 @@ speed_kt = 16.0
 
 [[unit]]
 name = "Sokol"
-platform = "db3k:aircraft:2689"
+platform = "dbs:aircraft:268"
 side = "red"
 count = 2
 base = "Chkalovsk"

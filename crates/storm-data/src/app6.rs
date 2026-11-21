@@ -1,10 +1,10 @@
 //! Military symbols (lot P2.8): 15-character symbol identification codes, MIL-STD-2525C letter
-//! form (the APP-6(B) family, read by milsymbol), chosen from the platform's domain, its DB3K
+//! form (the APP-6(B) family, read by milsymbol), chosen from the platform's domain, its imported
 //! type code and its class.
 //!
 //! Code layout: scheme `S` | identity (`F` friend, `H` hostile) | dimension (`A` air,
 //! `S` sea surface, `U` subsurface, `G` ground) | status `P` | six-letter function | `-----`.
-//! Ground platforms are drawn as *equipment* (`E…`), DB3K ground formations and installations
+//! Ground platforms are drawn as *equipment* (`E…`), imported ground formations and installations
 //! as *units* (`U…`). Every code produced here is checked against milsymbol by
 //! `app/ui/tools/check-sidc.mjs`.
 
@@ -12,13 +12,13 @@ use crate::{Domain, Platform};
 
 /// Function code (6 letters, `-` padded) for a platform.
 pub fn function(p: &Platform) -> &'static str {
-    let t = p.db3k_type.unwrap_or(0);
+    let t = p.type_code.unwrap_or(0);
     let c = p.class.as_str();
     match p.domain {
         Domain::Air => air(t, c),
         Domain::Surface => surface(t),
         Domain::Subsurface => subsurface(t),
-        Domain::Ground if c.starts_with("db3k-group-") => formation(t),
+        Domain::Ground if c.starts_with("dbs-group-") => formation(t),
         Domain::Ground => ground(c),
         Domain::Facility => formation(t),
     }
@@ -76,7 +76,7 @@ pub fn category_key(p: &Platform) -> &'static str {
 }
 
 fn air(t: u32, class: &str) -> &'static str {
-    let rotary = class == "db3k-category-2003";
+    let rotary = class == "dbs-category-2003";
     if class.starts_with("drone-") {
         return "MFQ---";
     }
@@ -146,7 +146,7 @@ fn subsurface(t: u32) -> &'static str {
     }
 }
 
-/// DB3K formation or installation, by its EnumFacilityType.
+/// Imported formation or installation, by its facility type code.
 fn formation(t: u32) -> &'static str {
     match t {
         2001 => "UUSR--",
@@ -171,7 +171,7 @@ fn formation(t: u32) -> &'static str {
     }
 }
 
-/// Ground vehicle, by its WinSPMBT class (or the DB3K ground class).
+/// Ground vehicle, by its imported class (or the imported ground class).
 fn ground(class: &str) -> &'static str {
     let c = class.to_ascii_lowercase();
     let has = |w: &str| c.contains(w);
@@ -190,7 +190,7 @@ fn ground(class: &str) -> &'static str {
     } else if has("light tank") || has("airborne lt tank") {
         "EVATL-"
     } else if has("tank") || c == "mbt" {
-        // WinSPMBT calls some nations' battle tanks "Medium Tank" (Leopard 2PL): heavy armour.
+        // The imported source calls some nations' battle tanks "Medium Tank" (Leopard 2PL): heavy armour.
         "EVATH-"
     } else if has("ifv") {
         "EVAI--"
@@ -217,23 +217,23 @@ mod tests {
         Platform {
             key: "t".into(), name: "t".into(), domain, class: class.into(), nations: vec![], in_service: None,
             length: None, width: None, height: None, mass: None, crew: None, max_speed: None, rcs: None,
-            armour: Default::default(), sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: t, propulsion: None, fuel: None,
+            armour: Default::default(), sensors: vec![], weapons: vec![], type_code: t, propulsion: None, fuel: None,
             signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
         }
     }
 
     #[test]
     fn examples() {
-        assert_eq!(sidc(&p(Domain::Surface, "db3k-category-2002", Some(3303)), false), "SFSPCLFF-------");
-        assert_eq!(sidc(&p(Domain::Air, "db3k-category-2001", Some(2002)), true), "SHAPMFF--------");
-        assert_eq!(sidc(&p(Domain::Air, "db3k-category-2003", Some(3001)), true), "SHAPMHA--------");
-        assert_eq!(sidc(&p(Domain::Subsurface, "db3k-category-2001", Some(2008)), false), "SFUPSCF--------");
+        assert_eq!(sidc(&p(Domain::Surface, "dbs-category-2002", Some(3303)), false), "SFSPCLFF-------");
+        assert_eq!(sidc(&p(Domain::Air, "dbs-category-2001", Some(2002)), true), "SHAPMFF--------");
+        assert_eq!(sidc(&p(Domain::Air, "dbs-category-2003", Some(3001)), true), "SHAPMHA--------");
+        assert_eq!(sidc(&p(Domain::Subsurface, "dbs-category-2001", Some(2008)), false), "SFUPSCF--------");
         assert_eq!(sidc(&p(Domain::Ground, "MBT", None), true), "SHGPEVATH------");
         assert_eq!(sidc(&p(Domain::Ground, "SP SAM", None), false), "SFGPEWMA-------");
-        assert_eq!(sidc(&p(Domain::Ground, "db3k-group-5001", Some(9001)), false), "SFGPUCII-------");
-        assert!(sidc(&p(Domain::Facility, "db3k-category-3001", None), false).len() == 15);
+        assert_eq!(sidc(&p(Domain::Ground, "dbs-group-5001", Some(9001)), false), "SFGPUCII-------");
+        assert!(sidc(&p(Domain::Facility, "dbs-category-3001", None), false).len() == 15);
         assert_eq!(category_key(&p(Domain::Ground, "MBT", None)), "cat.mbt");
-        assert_eq!(category_key(&p(Domain::Surface, "db3k-category-2002", Some(3303))), "cat.frigate");
-        assert_eq!(category_key(&p(Domain::Air, "db3k-category-2001", Some(2002))), "cat.fighter");
+        assert_eq!(category_key(&p(Domain::Surface, "dbs-category-2002", Some(3303))), "cat.frigate");
+        assert_eq!(category_key(&p(Domain::Air, "dbs-category-2001", Some(2002))), "cat.fighter");
     }
 }

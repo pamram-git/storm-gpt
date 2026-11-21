@@ -1,6 +1,6 @@
 //! Weapons of the units, built from the compiled equipment base (lot P5.2).
 //!
-//! Each DB3K mount fitted to the platform becomes one launcher per weapon type it holds by
+//! Each imported mount fitted to the platform becomes one launcher per weapon type it holds by
 //! default (rounds ready, rounds in the mount's reserve, cycle and reload times, arcs);
 //! magazines become stores; an aircraft carries one loadout (named in the scenario, otherwise
 //! the one with the most guided weapons: provisional until the missions of P8 and P9 choose).
@@ -56,9 +56,9 @@ pub fn weapon_model(w: &Weapon, base: &Base) -> Option<WeaponModel> {
         cep: [x.cep_land, x.cep_surface],
         rounds: rounds_in(&w.name),
         torpedo: x.torpedo.filter(|_| kind == WeaponKind::Torpedo).map(|t| TorpedoRun { cruise_speed: t.cruise_speed, cruise_range: t.cruise_range, full_speed: t.full_speed, full_range: t.full_range }),
-        // DB3K 2025 "launcher occupied during guidance": a wire-guided torpedo. Modern
+        // Weapon code 2025 "launcher occupied during guidance": a wire-guided torpedo. Modern
         // heavyweight torpedoes (150 kg of explosive or more, a run of 15 km or more: UGST,
-        // DM2A4, Mk 48, Tp 62) are wire-guided even when DB3K omits the code.
+        // DM2A4, Mk 48, Tp 62) are wire-guided even when the imported source omits the code.
         wire: kind == WeaponKind::Torpedo && (x.codes.contains(&2025)
             || (x.warheads.iter().map(|h| h.explosive_mass * h.count.max(1) as f64).sum::<f64>() >= 150.0
                 && x.torpedo.is_some_and(|t| t.full_range.max(t.cruise_range) >= 15_000.0))),
@@ -68,13 +68,13 @@ pub fn weapon_model(w: &Weapon, base: &Base) -> Option<WeaponModel> {
     })
 }
 
-/// Rounds in a DB3K gun burst, from its name ("… Burst [30 rnds]"); 1 otherwise.
+/// Rounds in an imported gun burst, from its name ("… Burst [30 rnds]"); 1 otherwise.
 pub fn rounds_in(name: &str) -> u32 {
     let n = name.to_lowercase();
     n.find(" rnds").and_then(|i| n[..i].rsplit(|c: char| !c.is_ascii_digit()).next()?.parse().ok()).unwrap_or(1)
 }
 
-/// Kind of a DB3K decoy (lot P5.6), from its type (2005 expendable, 2006 towed), generation
+/// Kind of an imported decoy (lot P5.6), from its type (2005 expendable, 2006 towed), generation
 /// (3001/3002 infrared decoys) and name; `None` for what P5 does not model (smoke, towed
 /// targets, decoy vehicles).
 pub fn decoy_kind(name: &str, type_code: u32, generation: u32) -> Option<DecoyKind> {
@@ -93,7 +93,7 @@ pub fn decoy_kind(name: &str, type_code: u32, generation: u32) -> Option<DecoyKi
     }
 }
 
-/// Engine seeker from a DB3K seeker sensor: kind by sensor type, range, field of view from its arcs.
+/// Engine seeker from an imported seeker sensor: kind by sensor type, range, field of view from its arcs.
 fn seeker(sk: &storm_data::Seeker, base: &Base) -> Option<Seeker> {
     let s = base.sensors.iter().find(|x| x.key == sk.sensor)?;
     let code = s.detail.as_ref().map(|d| d.value.type_code).unwrap_or(0);
@@ -125,7 +125,7 @@ fn model_of(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32
     let Some(mut m) = weapon_model(w, base) else { cache.insert(ck, None); return None };
     // A warhead that releases another weapon (terminal stage) makes a two-stage missile.
     let payload = w.detail.as_ref().and_then(|d| d.value.warheads.iter().find_map(|h| h.payload.clone()));
-    if let Some(pk) = payload.filter(|k| k.starts_with("db3k:weapon:") && k.as_str() != key) {
+    if let Some(pk) = payload.filter(|k| k.starts_with("dbs:weapon:") && k.as_str() != key) {
         let release = base.weapons.iter().find(|x| x.key == pk).and_then(|x| x.detail.as_ref())
             .map(|d| d.value.kinematics.as_ref().map(|k| k.achieved).unwrap_or(d.value.range[1].max) * 0.6).unwrap_or(0.0);
         if let Some(si) = model_of(e, base, cache, &pk) && release > 0.0 { m.stage = Some((si, release)); }
@@ -200,7 +200,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn burst_sizes_and_decoy_kinds_from_db3k_names() {
+    fn burst_sizes_and_decoy_kinds_from_names() {
         assert_eq!(rounds_in("20mm/100 Mk15 Phalanx Blk 1B Burst [300 rnds]"), 300);
         assert_eq!(rounds_in("76mm/62 Super Rapido HE Burst [2 rnds]"), 2);
         assert_eq!(rounds_in("76mm/50 Mk22 Bofors HE"), 1);

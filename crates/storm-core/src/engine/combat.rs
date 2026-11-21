@@ -135,9 +135,9 @@ pub struct Vehicle {
     pub ke: [f64; 7],
     pub ce: [f64; 7],
     pub era: Option<Era>,
-    /// Reactive bricks left per face (index 0–20 of WinSPMBT: chance of cover and count).
+    /// Reactive bricks left per face (imported index 0–20: chance of cover and count).
     pub era_left: [u8; 7],
-    /// The face's armour value already counts the reactive armour (WinSPMBT values not recalibrated).
+    /// The face's armour value already counts the reactive armour (imported values not recalibrated).
     pub era_in_armour: [bool; 7],
     /// Active protection: destructive (Arena, Trophy) or soft (smoke against guided missiles), shots left.
     pub aps_hard: bool,

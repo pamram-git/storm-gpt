@@ -2,7 +2,7 @@
 //!
 //! A ship is cut into six zones: fore, middle and aft, each above and below the waterline.
 //! Its sensors, launchers, propulsion and command are placed in zones by kind and arcs. A hit
-//! costs damage points (DB3K scale, the same as the platform's) and may destroy or put out of
+//! costs damage points (imported scale, the same as the platform's) and may destroy or put out of
 //! action the systems of its zone (and, less likely, of the neighbouring ones); it may start a
 //! fire above the waterline or a leak below it. Fires grow and spread unless the damage
 //! control puts them out; leaks fill the zones until shored. The ship sinks when its damage

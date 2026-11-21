@@ -136,7 +136,7 @@ pub struct SensorModel {
     pub sonar: Option<SonarPhys>,
 }
 
-/// Sonar performance (lot P4.6). DB3K gives no directivity index nor recognition differential:
+/// Sonar performance (lot P4.6). The imported source gives no directivity index nor recognition differential:
 /// they come from templates by sonar type (storm-scenario).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SonarPhys {
@@ -157,7 +157,7 @@ pub struct SonarPhys {
 }
 
 /// Radar performance (decision 8 of lot P4, option c): the range at a 50 % chance per scan
-/// against 5 m² head-on (published, or DB3K range times a global factor); the rest is physics.
+/// against 5 m² head-on (published, or imported range times a global factor); the rest is physics.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RadarPhys {
     pub r50_5m2: f64,
@@ -210,7 +210,7 @@ impl Jammer {
 pub struct Jammers(pub BTreeMap<UnitId, Vec<Jammer>>);
 
 /// Instantaneous bandwidth of a radar receiver (Hz) and the processing gain of the radar on its
-/// own echo (pulse compression, coherent integration) that noise jamming does not share. DB3K
+/// own echo (pulse compression, coherent integration) that noise jamming does not share. Imported
 /// gives neither: typical values, documented in the P5 fiche.
 pub const RADAR_BANDWIDTH: f64 = 1e6;
 pub const PROCESSING_GAIN: f64 = 1e3;
@@ -274,7 +274,7 @@ pub struct Signature {
     pub ir_class: [f64; 4],
     /// Radiated noise by band (dB re 1 µPa at 1 m): VLF, LF, MF, HF.
     pub noise: [[f64; 4]; 4],
-    /// Active sonar return by aspect (m², DB3K: 10·log₁₀ gives the target strength).
+    /// Active sonar return by aspect (m², imported: 10·log₁₀ gives the target strength).
     pub sonar_area: [f64; 4],
 }
 
@@ -419,7 +419,7 @@ fn bearing(a: &Unit, b: &Unit) -> f64 {
 
 /// Probability of one look of an optical sensor (eye, camera, thermal imager), and the
 /// classification it reaches (decision 3 of lot P4: reference ranges, physical factors).
-/// - The reference ranges are the target's daylight clear-air ranges by aspect (DB3K), stretched
+/// - The reference ranges are the target's daylight clear-air ranges by aspect (imported), stretched
 ///   by the square root of the optics' magnification.
 /// - Light (visual only): full above 10 000 lux, about a third at sunset, a sixth under a full
 ///   moon, a twentieth on a dark night; a thermal imager does not need light.
@@ -530,7 +530,7 @@ fn sonar_pd(m: &SensorModel, sp: SonarPhys, sg: &Signature, s: &Unit, tg: &Unit,
     1.0 / (1.0 + math::exp(-se / 3.3))
 }
 
-/// DB3K radiated noise (VLF, LF, MF, HF bands) behaves as a spectrum level falling 6 dB per
+/// Imported radiated noise (VLF, LF, MF, HF bands) behaves as a spectrum level falling 6 dB per
 /// octave (a Kilo on battery 95 / 66 / 58 / 49, a Steregushchiy corvette 135 / 106 / 98 / 89),
 /// some 9 to 15 dB below published orders of magnitude (dB re 1 µPa²/Hz at 1 m): a quiet
 /// 1980s diesel submarine about 90 at 1 kHz, so 80 at 3 kHz and 104 at 200 Hz (Miasnikov's
@@ -662,7 +662,7 @@ fn radar_pd(rp: RadarPhys, em: Option<&Emitter>, jam: &[JamSource], rcs: &[f64; 
     let elev = math::atan2(s.alt - tg.alt, r.max(1.0));
     let mut sigma = aspect(rcs, rel, elev);
     if sigma <= 0.0 {
-        // No DB3K value: a typical cross-section of the domain.
+        // No imported value: a typical cross-section of the domain.
         sigma = match dom { AIR => 5.0, LAND => 10.0, _ => 1000.0 };
     }
     let mut loss_db = 0.0;

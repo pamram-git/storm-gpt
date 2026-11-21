@@ -40,7 +40,7 @@ roe = "free"
 
 [[formation]]
 name = "2e cie de BMP"
-formation = "spmbt-formation:11:112"
+formation = "dbs:formation:1004"
 side = "red"
 lat = 54.212
 lon = 22.945
@@ -49,7 +49,7 @@ roe = "free"
 
 [[unit]]
 name = "Kupol"
-platform = "db3k:facility:1654"     # Snow Drift [9S18M1]: Buk search radar
+platform = "dbs:facility:235"     # Snow Drift [9S18M1]: Buk search radar
 side = "red"
 lat = 54.250
 lon = 22.950
@@ -58,7 +58,7 @@ emcon = "radars"
 
 [[unit]]
 name = "Buk"
-platform = "db3k:facility:192"      # SAM Plt SA-17 Grizzly [Buk-M1-2]
+platform = "dbs:facility:288"      # SAM Plt SA-17 Grizzly [Buk-M1-2]
 side = "red"
 count = 2
 lat = 54.247
@@ -67,7 +67,7 @@ roe = "free"
 
 [[unit]]
 name = "PC batterie"
-platform = "db3k:groundunit:225"    # BMP-3K command vehicle
+platform = "dbs:ground:203"    # BMP-3K command vehicle
 side = "red"
 lat = 54.252
 lon = 22.945
@@ -81,7 +81,7 @@ members = ["Kupol", "Buk 1", "Buk 2"]
 # --- Blue: armoured group attacking north ----------------------------------------------------------
 [[formation]]
 name = "1 Kompania"
-formation = "spmbt-formation:2:410"
+formation = "dbs:formation:3"
 side = "blue"
 lat = 54.132
 lon = 22.915
@@ -92,7 +92,7 @@ roe = "free"
 
 [[formation]]
 name = "2 Kompania"
-formation = "spmbt-formation:2:410"
+formation = "dbs:formation:3"
 side = "blue"
 lat = 54.132
 lon = 22.955
@@ -103,7 +103,7 @@ roe = "free"
 
 [[formation]]
 name = "Kompania Rosomak"
-formation = "spmbt-formation:2:335"
+formation = "dbs:formation:262"
 side = "blue"
 lat = 54.128
 lon = 22.935
@@ -115,7 +115,7 @@ roe = "free"
 
 [[unit]]
 name = "Jastrząb"
-platform = "db3k:aircraft:841"      # F-16CJ Block 52+
+platform = "dbs:aircraft:98"      # F-16CJ Block 52+
 side = "blue"
 count = 2
 base = "Malbork"

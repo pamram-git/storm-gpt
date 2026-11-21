@@ -3,14 +3,14 @@
 //!
 //! - Sights: every crew sees with the naked eye (6 km instrumented); a vehicle with a gun or a
 //!   missile has a day sight (×8 for detection, ×12 for identification, 8 km); a thermal sight
-//!   when WinSPMBT gives night vision 40 or more, sharper by generation (40–44: ×6/×10,
+//!   when the imported source gives night vision 40 or more, sharper by generation (40–44: ×6/×10,
 //!   45–49: ×8/×14, 50 and above: ×10/×18), 10 km.
-//! - Signature: the DB3K visual ranges of ground vehicles (about 1 km for a tank) are far below
-//!   what crews report; the naked-eye detection range is taken as 600 m per WinSPMBT size class
+//! - Signature: the imported visual ranges of ground vehicles (about 1 km for a tank) are far below
+//!   what crews report; the naked-eye detection range is taken as 600 m per imported size class
 //!   (tank, size 4: 2.4 km; ×√8 with a day sight: 6.8 km), identification at 30 % of it;
 //!   infrared ×1.3.
 //! - Protection: armour by face, reactive armour (the face counts it already when its value comes
-//!   from WinSPMBT and was not recalibrated by hand), active protection, smoke salvos.
+//!   from the imported source and was not recalibrated by hand), active protection, smoke salvos.
 //! - Weapons: each mount of the loadout whose weapon has a direct-fire role.
 
 use std::collections::BTreeMap;
@@ -68,7 +68,7 @@ fn calibre(name: &str) -> f64 {
 /// Direct-fire model of a weapon, if it has a direct-fire role against vehicles.
 pub fn direct_model(w: &Weapon) -> Option<DirectModel> {
     let g = w.ground.as_ref().map(|g| g.value.clone()).unwrap_or_default();
-    let cat = w.kind.strip_prefix("spmbt-").unwrap_or(&w.kind);
+    let cat = w.kind.strip_prefix("dbs-").unwrap_or(&w.kind);
     let cal = calibre(&w.name);
     let gun_name = w.name.contains("Gun") && !w.name.contains("MG") && cal >= 60.0;
     let kind = if cat.starts_with("atgm") {
@@ -124,7 +124,7 @@ pub fn vehicle(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<
     // No shaped-charge value for a face: the kinetic one (plain steel or aluminium resists both alike).
     let ce = { let c = face(&p.armour.shaped); std::array::from_fn(|i| if c[i] > 0.0 { c[i] } else { ke[i] }) };
     let era = kit.era_kind.map(|k| match k { EraKind::Light => Era::Light, EraKind::Heavy => Era::Heavy, EraKind::Relikt => Era::Relikt });
-    // A face whose value was recalibrated by hand is bare armour; WinSPMBT values count the bricks.
+    // A face whose value was recalibrated by hand is bare armour; imported values count the bricks.
     let era_in_armour = std::array::from_fn(|i| era.is_some() && !p.armour.kinetic.get(&FACES[i]).is_some_and(|t| matches!(t.source, Source::Manual { .. })));
     let mut guns = Vec::new();
     for a in &kit.ammo {
@@ -154,7 +154,7 @@ pub fn vehicle(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<
     }
 }
 
-/// A soft vehicle (radar, launcher, truck) for a ground unit without a WinSPMBT sheet: 15 mm of
+/// A soft vehicle (radar, launcher, truck) for a ground unit without an imported sheet: 15 mm of
 /// steel, the size of a large truck, no direct-fire weapon.
 pub fn soft_vehicle(p: &Platform) -> Vehicle {
     Vehicle {
@@ -169,7 +169,7 @@ pub fn soft_vehicle(p: &Platform) -> Vehicle {
 /// Fit the ground kit to a unit: sights added to the sensors already fitted, combat vehicle.
 pub fn fit_ground(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32>>, unit: UnitId, p: &Platform) -> Result<(), String> {
     let Some(kit) = p.ground.as_ref().map(|g| &g.value) else {
-        // Ground units without a WinSPMBT sheet (DB3K batteries, radars, sites): soft targets
+        // Ground units without an imported sheet (imported batteries, radars, sites): soft targets
         // for direct fire, with the crews' eyes (lot P6.10).
         if p.domain == storm_data::Domain::Ground {
             let eye = optic("œil nu", SensorKind::Visual, (1.0, 1.0), 6e3, 200.0);

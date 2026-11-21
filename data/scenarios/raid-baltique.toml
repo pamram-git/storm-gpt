@@ -46,7 +46,7 @@ points = [[55.80, 19.00], [56.30, 18.40]]
 # --- Blue naval group ------------------------------------------------------------------------------
 [[unit]]
 name = "Sachsen"
-platform = "db3k:ship:4510"         # F 219 Sachsen [F124]: SM-2, ESSM, RAM
+platform = "dbs:ship:528"         # F 219 Sachsen [F124]: SM-2, ESSM, RAM
 side = "blue"
 lat = 55.550
 lon = 17.300
@@ -54,7 +54,7 @@ goto = [55.55, 19.40]
 speed_kt = 16
 [[unit]]
 name = "Iver Huitfeldt"
-platform = "db3k:ship:5235"         # F 361 Iver Huitfeldt: SM-2, ESSM
+platform = "dbs:ship:625"         # F 361 Iver Huitfeldt: SM-2, ESSM
 side = "blue"
 lat = 55.500
 lon = 17.250
@@ -62,7 +62,7 @@ goto = [55.50, 19.35]
 speed_kt = 16
 [[unit]]
 name = "Visby"
-platform = "db3k:ship:439"          # K 31 Visby
+platform = "dbs:ship:509"          # K 31 Visby
 side = "blue"
 lat = 55.600
 lon = 17.400
@@ -72,7 +72,7 @@ speed_kt = 16
 # --- Red strike ----------------------------------------------------------------------------------
 [[unit]]
 name = "Grom"
-platform = "db3k:aircraft:6209"     # Su-30SM2 with Kh-31A
+platform = "dbs:aircraft:722"     # Su-30SM2 with Kh-31A
 side = "red"
 count = 2
 base = "Chkalovsk"
@@ -82,7 +82,7 @@ loadout = "Kh-31A, ASM]"
 roe = "libres"
 [[unit]]
 name = "Volna"
-platform = "db3k:aircraft:4960"     # Su-34 with Kh-35U
+platform = "dbs:aircraft:566"     # Su-34 with Kh-35U
 side = "red"
 count = 2
 base = "Donskoye"
@@ -95,7 +95,7 @@ delay_min = 5
 # --- Fighters over Gotland -------------------------------------------------------------------------
 [[unit]]
 name = "Strizh"
-platform = "db3k:aircraft:2689"     # Su-35S
+platform = "dbs:aircraft:268"     # Su-35S
 side = "red"
 count = 2
 base = "Donskoye"
@@ -104,7 +104,7 @@ alt_m = 10000
 roe = "libres"
 [[unit]]
 name = "Viking"
-platform = "db3k:aircraft:816"      # JAS 39C Gripen
+platform = "dbs:aircraft:962"      # JAS 39C Gripen
 side = "blue"
 count = 2
 base = "Ronneby"
@@ -116,7 +116,7 @@ roe = "libres"
 # --- Submarine on the group's track ----------------------------------------------------------------
 [[unit]]
 name = "Kilo"
-platform = "db3k:submarine:508"     # PL-636.3 Improved Kilo II
+platform = "dbs:submarine:37"     # PL-636.3 Improved Kilo II
 side = "red"
 lat = 55.570
 lon = 17.700

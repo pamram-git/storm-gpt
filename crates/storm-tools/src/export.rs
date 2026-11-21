@@ -9,9 +9,7 @@ use storm_data::*;
 
 fn src_text(s: &Source) -> (String, String) {
     match s {
-        Source::Db3k { table, id } => ("DB3K".into(), format!("{table}#{id}")),
-        Source::Cwdb { table, id } => ("CWDB".into(), format!("{table}#{id}")),
-        Source::Spmbt { nation, slot } => ("WinSPMBT".into(), format!("nation {nation} slot {slot}")),
+        Source::Imported => ("Imported".into(), String::new()),
         Source::Manual { reference } => ("Manual".into(), reference.clone()),
         Source::ClassTemplate { class } => ("ClassTemplate".into(), class.clone()),
         Source::Default => ("Default".into(), String::new()),
@@ -25,7 +23,7 @@ pub fn sqlite(b: &Base, path: &Path) -> Result<(), String> {
     let mut c = Connection::open(path).map_err(e)?;
     c.execute_batch("
         create table meta(key text primary key, value text);
-        create table platform(key text primary key, name text, domain text, class text, nations text, merged_from text);
+        create table platform(key text primary key, name text, domain text, class text, nations text);
         create table platform_value(platform text, field text, aspect text, value real, unit text, source text, source_ref text, confidence text);
         create table sensor(key text primary key, name text, kind text, range_max_m real, peak_power_w real, freq_low real, freq_high real);
         create table weapon(key text primary key, name text, kind text, range_air_m real, range_surface_m real, range_land_m real, mass_kg real,
@@ -40,7 +38,7 @@ pub fn sqlite(b: &Base, path: &Path) -> Result<(), String> {
     let t = c.transaction().map_err(e)?;
     {
         t.execute("insert into meta values ('format', ?1), ('theatre', ?2), ('year', ?3)", params![b.format, b.theatre, b.year]).map_err(e)?;
-        let mut p_ins = t.prepare("insert into platform values (?1, ?2, ?3, ?4, ?5, ?6)").map_err(e)?;
+        let mut p_ins = t.prepare("insert into platform values (?1, ?2, ?3, ?4, ?5)").map_err(e)?;
         let mut v_ins = t.prepare("insert into platform_value values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)").map_err(e)?;
         let mut ps = t.prepare("insert into platform_sensor values (?1, ?2)").map_err(e)?;
         let mut pw = t.prepare("insert into platform_weapon values (?1, ?2)").map_err(e)?;
@@ -48,7 +46,7 @@ pub fn sqlite(b: &Base, path: &Path) -> Result<(), String> {
         let mut pp = t.prepare("insert into engine_performance values (?1, ?2, ?3, ?4, ?5, ?6, ?7)").map_err(e)?;
         let mut pf = t.prepare("insert into platform_fuel values (?1, ?2, ?3, ?4, ?5, ?6, ?7)").map_err(e)?;
         for p in &b.platforms {
-            p_ins.execute(params![p.key, p.name, format!("{:?}", p.domain), p.class, p.nations.join(","), p.merged_from.join(",")]).map_err(e)?;
+            p_ins.execute(params![p.key, p.name, format!("{:?}", p.domain), p.class, p.nations.join(",")]).map_err(e)?;
             let mut val = |field: &str, aspect: &str, v: f64, unit: &str, s: &Source, cf: Confidence| -> Result<(), String> {
                 let (src, r) = src_text(s);
                 v_ins.execute(params![p.key, field, aspect, v, unit, src, r, format!("{cf:?}")]).map(|_| ()).map_err(e)
@@ -78,7 +76,7 @@ pub fn sqlite(b: &Base, path: &Path) -> Result<(), String> {
             if let Some(t) = &p.fuel {
                 let (src, r) = src_text(&t.source);
                 for k in &t.value {
-                    pf.execute(params![p.key, format!("{:?}", k.kind), k.capacity, if k.kind.is_mass() { "kg" } else { "db3k energy unit" }, src, r, format!("{:?}", t.confidence)]).map_err(e)?;
+                    pf.execute(params![p.key, format!("{:?}", k.kind), k.capacity, if k.kind.is_mass() { "kg" } else { "imported energy unit" }, src, r, format!("{:?}", t.confidence)]).map_err(e)?;
                 }
             }
             for s in &p.sensors { ps.execute(params![p.key, s]).map_err(e)?; }

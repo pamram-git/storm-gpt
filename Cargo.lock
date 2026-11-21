@@ -3616,10 +3616,9 @@ name = "storm-tools"
 version = "0.0.31"
 dependencies = [
  "rusqlite",
- "serde",
+ "serde_json",
  "storm-core",
  "storm-data",
- "toml 0.9.12+spec-1.1.0",
 ]
 
 [[package]]

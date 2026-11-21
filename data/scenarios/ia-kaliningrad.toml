@@ -89,14 +89,14 @@ value = 4
 # --- Red (AI) ---------------------------------------------------------------------------------------
 [[unit]]
 name = "PC Kaliningrad"
-platform = "db3k:groundunit:225"    # BMP-3K command vehicle
+platform = "dbs:ground:203"    # BMP-3K command vehicle
 side = "red"
 lat = 54.705
 lon = 20.510
 roe = "hold"
 [[unit]]
 name = "Mainstay"
-platform = "db3k:aircraft:3461"     # A-50U
+platform = "dbs:aircraft:371"     # A-50U
 side = "red"
 base = "Chkalovsk"
 patrol = "Orbite A-50"
@@ -104,28 +104,28 @@ alt_m = 9000
 roe = "hold"
 [[unit]]
 name = "Sokol"
-platform = "db3k:aircraft:2689"     # Su-35S
+platform = "dbs:aircraft:268"     # Su-35S
 side = "red"
 count = 4
 base = "Chkalovsk"
 alt_m = 9000
 [[unit]]
 name = "Utka"
-platform = "db3k:aircraft:3723"     # Su-34
+platform = "dbs:aircraft:390"     # Su-34
 side = "red"
 count = 4
 base = "Chkalovsk"
 alt_m = 6000
 [[unit]]
 name = "Orlan"
-platform = "db3k:aircraft:5808"     # Orlan-10 reconnaissance drone (camera, infrared)
+platform = "dbs:aircraft:664"     # Orlan-10 reconnaissance drone (camera, infrared)
 side = "red"
 count = 4
 base = "Chkalovsk"
 alt_m = 1500
 [[unit]]
 name = "Steregushchiy"
-platform = "db3k:ship:2307"         # MPK Steregushchiy [Pr.20380]
+platform = "dbs:ship:26"         # MPK Steregushchiy [Pr.20380]
 side = "red"
 count = 2
 lat = 54.640
@@ -134,14 +134,14 @@ goto = [54.64, 19.86]
 speed_kt = 4
 [[unit]]
 name = "Big Fred ouest"
-platform = "db3k:facility:1175"     # SNAR-10 ground surveillance radar
+platform = "dbs:facility:133"     # SNAR-10 ground surveillance radar
 side = "red"
 lat = 54.490
 lon = 20.020
 emcon = "radars"
 [[unit]]
 name = "Big Fred est"
-platform = "db3k:facility:1175"
+platform = "dbs:facility:133"
 side = "red"
 lat = 54.480
 lon = 20.930
@@ -156,7 +156,7 @@ lon = 19.960
 heading = 200
 [[formation]]
 name = "Garnison est"
-formation = "spmbt-formation:11:112"
+formation = "dbs:formation:1004"
 side = "red"
 lat = 54.440
 lon = 20.990
@@ -171,7 +171,7 @@ lon = 20.430
 heading = 180
 [[formation]]
 name = "Réserve BMP"
-formation = "spmbt-formation:11:112"
+formation = "dbs:formation:1004"
 side = "red"
 lat = 54.650
 lon = 20.560
@@ -180,7 +180,7 @@ heading = 180
 # --- Blue (player) ------------------------------------------------------------------------------------
 [[unit]]
 name = "Sentry"
-platform = "db3k:aircraft:3187"     # E-3C
+platform = "dbs:aircraft:320"     # E-3C
 side = "blue"
 base = "Malbork"
 patrol = "Orbite AWACS"
@@ -188,7 +188,7 @@ alt_m = 9000
 roe = "hold"
 [[unit]]
 name = "Jastrząb"
-platform = "db3k:aircraft:841"      # F-16CJ Block 52+
+platform = "dbs:aircraft:98"      # F-16CJ Block 52+
 side = "blue"
 count = 4
 base = "Malbork"
@@ -197,7 +197,7 @@ alt_m = 8000
 roe = "libres"
 [[formation]]
 name = "Feinte ouest"
-formation = "spmbt-formation:2:410"
+formation = "dbs:formation:3"
 side = "blue"
 lat = 54.300
 lon = 19.900
@@ -206,7 +206,7 @@ goto = [54.46, 19.95]
 roe = "free"
 [[formation]]
 name = "Effort est 1"
-formation = "spmbt-formation:2:410"
+formation = "dbs:formation:3"
 side = "blue"
 lat = 54.280
 lon = 20.700
@@ -216,7 +216,7 @@ delay_min = 40
 roe = "free"
 [[formation]]
 name = "Effort est 2"
-formation = "spmbt-formation:2:410"
+formation = "dbs:formation:3"
 side = "blue"
 lat = 54.270
 lon = 20.760

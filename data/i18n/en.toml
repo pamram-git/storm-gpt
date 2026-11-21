@@ -66,7 +66,7 @@
 "log.hit" = "hit"
 "log.hits" = "{0} hits"
 "log.no_effect" = "no effect"
-"log.pok" = " (DB3K PoK {0} %)"
+"log.pok" = " (imported PoK {0} %)"
 "log.pass" = " (miss distance {0} m)"
 "log.effect" = "{0} → {1}: {2}{3}"
 "log.shot_down" = "{0} from {1} shot down in flight"

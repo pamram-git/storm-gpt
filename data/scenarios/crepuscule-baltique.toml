@@ -106,7 +106,7 @@ points = [[59.90, 23.50], [60.10, 25.00]]
 # --- Red: Baltic Fleet aviation ------------------------------------------------------------------
 [[unit]]
 name = "Sokol"
-platform = "db3k:aircraft:3819"     # Su-30SM
+platform = "dbs:aircraft:403"     # Su-30SM
 side = "red"
 count = 2
 base = "Chkalovsk"
@@ -114,7 +114,7 @@ patrol = "CAP Kaliningrad nord"
 alt_m = 7500
 [[unit]]
 name = "Berkut"
-platform = "db3k:aircraft:847"      # Su-27SM
+platform = "dbs:aircraft:981"      # Su-27SM
 side = "red"
 count = 2
 base = "Chkalovsk"
@@ -123,7 +123,7 @@ alt_m = 6500
 delay_min = 10
 [[unit]]
 name = "Strizh"
-platform = "db3k:aircraft:2689"     # Su-35S
+platform = "dbs:aircraft:268"     # Su-35S
 side = "red"
 count = 2
 base = "Donskoye"
@@ -135,7 +135,7 @@ emcon = "silence"                    # radar off: unseen by blue ESM until it ra
 # --- Blue ----------------------------------------------------------------------------------------
 [[unit]]
 name = "Viking"
-platform = "db3k:aircraft:816"      # JAS 39C Gripen
+platform = "dbs:aircraft:962"      # JAS 39C Gripen
 side = "blue"
 count = 2
 base = "Ronneby"
@@ -143,7 +143,7 @@ patrol = "CAP Gotland"
 alt_m = 8000
 [[unit]]
 name = "Hammer"
-platform = "db3k:aircraft:5180"     # F-35A (Denmark, Baltic Air Policing)
+platform = "dbs:aircraft:593"     # F-35A (Denmark, Baltic Air Policing)
 side = "blue"
 count = 2
 base = "Šiauliai"
@@ -152,7 +152,7 @@ alt_m = 9000
 delay_min = 5
 [[unit]]
 name = "Jastrząb"
-platform = "db3k:aircraft:841"      # F-16CJ Block 52+
+platform = "dbs:aircraft:98"      # F-16CJ Block 52+
 side = "blue"
 count = 2
 base = "Malbork"
@@ -161,7 +161,7 @@ alt_m = 7000
 delay_min = 15
 [[unit]]
 name = "Richthofen"
-platform = "db3k:aircraft:435"      # Eurofighter
+platform = "dbs:aircraft:466"      # Eurofighter
 side = "blue"
 count = 2
 base = "Rostock-Laage"
@@ -170,7 +170,7 @@ alt_m = 8500
 delay_min = 25
 [[unit]]
 name = "Ilves"
-platform = "db3k:aircraft:240"      # F/A-18C Hornet
+platform = "dbs:aircraft:232"      # F/A-18C Hornet
 side = "blue"
 count = 2
 base = "Pirkkala"
@@ -181,7 +181,7 @@ delay_min = 30
 # --- Ships -----------------------------------------------------------------------------------------
 [[unit]]
 name = "Steregushchiy"
-platform = "db3k:ship:2307"
+platform = "dbs:ship:26"
 side = "red"
 lat = 54.640
 lon = 19.880
@@ -189,7 +189,7 @@ goto = [57.00, 19.50]
 speed_kt = 14
 [[unit]]
 name = "Uragan"
-platform = "db3k:ship:3294"         # Karakurt
+platform = "dbs:ship:399"         # Karakurt
 side = "red"
 lat = 54.650
 lon = 19.860
@@ -197,7 +197,7 @@ goto = [55.60, 18.50]
 speed_kt = 18
 [[unit]]
 name = "B-261"
-platform = "db3k:submarine:288"     # Kilo
+platform = "dbs:submarine:117"     # Kilo
 side = "red"
 lat = 54.700
 lon = 19.700
@@ -206,7 +206,7 @@ speed_kt = 5
 depth_m = 60
 [[unit]]
 name = "Visby"
-platform = "db3k:ship:439"
+platform = "dbs:ship:509"
 side = "blue"
 lat = 56.080
 lon = 15.650
@@ -216,7 +216,7 @@ speed_kt = 15
 # --- Armoured column towards the Suwałki gap -----------------------------------------------------
 [[unit]]
 name = "T-72B3"
-platform = "db3k:groundunit:102"
+platform = "dbs:ground:100"
 side = "red"
 count = 4
 lat = 54.590
@@ -224,7 +224,7 @@ lon = 22.190
 goto = [54.120, 22.930]
 [[unit]]
 name = "BMP-3"
-platform = "db3k:groundunit:223"
+platform = "dbs:ground:201"
 side = "red"
 count = 4
 lat = 54.600

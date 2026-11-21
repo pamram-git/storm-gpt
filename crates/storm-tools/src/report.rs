@@ -8,11 +8,14 @@ type FieldConfidence = fn(&Platform) -> Option<(Confidence, bool)>;
 fn ct<T>(t: &Option<Traced<T>>) -> Option<(Confidence, bool)> { t.as_ref().map(|t| (t.confidence, matches!(t.source, Source::ClassTemplate { .. }))) }
 type Applies = fn(&Platform) -> bool;
 
-/// Reporting category: ground groups (CMO mobile facilities) are kept apart from single vehicles.
+/// Ground classes without armour (towed pieces, mortars, trucks, radar vehicles).
+const UNARMOURED: [&str; 4] = ["Towed Artillery", "Mortar", "Truck", "Radar Vehicle"];
+
+/// Reporting category: ground groups (mobile installations) are kept apart from single vehicles.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Cat { D(Domain), Group }
-fn cat(p: &Platform) -> Cat { if p.class.starts_with("db3k-group-") { Cat::Group } else { Cat::D(p.domain) } }
-fn cat_fr(c: Cat) -> &'static str { match c { Cat::D(d) => domain_fr(d), Cat::Group => "Groupements terrestres (DB3K)" } }
+fn cat(p: &Platform) -> Cat { if p.class.starts_with("dbs-group-") { Cat::Group } else { Cat::D(p.domain) } }
+fn cat_fr(c: Cat) -> &'static str { match c { Cat::D(d) => domain_fr(d), Cat::Group => "Groupements terrestres" } }
 fn vehicle(p: &Platform) -> bool { cat(p) != Cat::Group }
 
 fn domain_fr(d: Domain) -> &'static str {
@@ -43,7 +46,7 @@ pub fn markdown(b: &Base) -> String {
     o += "## Plateformes par domaine et par pays\n\n| Domaine | Pays | Nombre |\n|---|---|---|\n";
     for ((c, n), k) in &by { o += &format!("| {} | {n} | {k} |\n", cat_fr(*c)); }
 
-    o += "\n## Couverture des champs\n\nSeules les plateformes concernées sont comptées : pas de masse ni de vitesse pour une installation, blindage pour les véhicules terrestres blindés seulement (pas les pièces tractées, mortiers, camions, véhicules radar) ; les groupements DB3K ne comptent que pour la SER.\n\n";
+    o += "\n## Couverture des champs\n\nSeules les plateformes concernées sont comptées : pas de masse ni de vitesse pour une installation, blindage pour les véhicules terrestres blindés seulement (pas les pièces tractées, mortiers, camions, véhicules radar) ; les groupements ne comptent que pour la SER.\n\n";
     o += "| Champ | Concernées | Measured | Manufacturer | Estimated | dont gabarit | Placeholder | Manquant |\n|---|---|---|---|---|---|---|---|\n";
     let fields: [(&str, Applies, FieldConfidence); 8] = [
         ("Longueur", vehicle, |p| ct(&p.length)),
@@ -53,7 +56,7 @@ pub fn markdown(b: &Base) -> String {
         ("SER radar", |_| true, |p| ct(&p.rcs)),
         ("Propulsion", |p| vehicle(p) && p.domain != Domain::Facility, |p| ct(&p.propulsion)),
         ("Carburant", |p| vehicle(p) && p.domain != Domain::Facility, |p| ct(&p.fuel)),
-        ("Blindage (terrestre)", |p| vehicle(p) && p.domain == Domain::Ground && !crate::import::UNARMOURED.contains(&p.class.as_str()), |p| ct(&p.armour.kinetic.values().next().cloned())),
+        ("Blindage (terrestre)", |p| vehicle(p) && p.domain == Domain::Ground && !UNARMOURED.contains(&p.class.as_str()), |p| ct(&p.armour.kinetic.values().next().cloned())),
     ];
     for (name, applies, f) in fields {
         let mut acc: BTreeMap<Confidence, usize> = BTreeMap::new();
@@ -91,9 +94,7 @@ pub fn markdown(b: &Base) -> String {
 
 fn src_fr(s: &Source) -> String {
     match s {
-        Source::Db3k { table, id } => format!("DB3K {table} #{id}"),
-        Source::Cwdb { table, id } => format!("CWDB {table} #{id}"),
-        Source::Spmbt { nation, slot } => format!("WinSPMBT nation {nation} emplacement {slot}"),
+        Source::Imported => "source importée".into(),
         Source::Manual { reference } => format!("manuel : {reference}"),
         Source::ClassTemplate { class } => format!("gabarit {class}"),
         Source::Default => "défaut du domaine".into(),
@@ -199,8 +200,7 @@ pub fn show(b: &Base, needle: &str) -> String {
                 o += &format!("  emports : {} (ex. {} : {})\n", a.value.loadouts.len(), a.value.loadouts[0].name, loads(&a.value.loadouts[0].weapons));
             }
         }
-        o += &format!("  capteurs {}, armes {}{}\n\n", p.sensors.len(), p.weapons.len(),
-            if p.merged_from.is_empty() { String::new() } else { format!(", fusionné depuis {}", p.merged_from.join(", ")) });
+        o += &format!("  capteurs {}, armes {}\n\n", p.sensors.len(), p.weapons.len());
     }
     for w in b.weapons.iter().filter(|w| w.name.to_lowercase().contains(&n)) {
         let Some(t) = &w.detail else { continue };
@@ -244,14 +244,14 @@ fn ground_section(b: &Base) -> String {
     let kits: Vec<&GroundKit> = b.platforms.iter().filter_map(|p| p.ground.as_ref().map(|g| &g.value)).collect();
     let n = |f: &dyn Fn(&GroundKit) -> bool| kits.iter().filter(|g| f(g)).count();
     let mut o = String::from("## Combat terrestre (format 8)\n\n");
-    o += &format!("{} véhicules avec fiche terrestre : {} avec dotation WinSPMBT, {} avec blindage réactif (léger {}, lourd {}, Relikt {}), {} avec protection active (destructive {}, brouillage {}), {} avec caméra thermique, {} avec télémètre laser, {} stabilisés.\n\n",
+    o += &format!("{} véhicules avec fiche terrestre : {} avec dotation, {} avec blindage réactif (léger {}, lourd {}, Relikt {}), {} avec protection active (destructive {}, brouillage {}), {} avec caméra thermique, {} avec télémètre laser, {} stabilisés.\n\n",
         kits.len(), n(&|g| !g.ammo.is_empty()), n(&|g| g.era_kind.is_some()),
         n(&|g| g.era_kind == Some(EraKind::Light)), n(&|g| g.era_kind == Some(EraKind::Heavy)), n(&|g| g.era_kind == Some(EraKind::Relikt)),
         n(&|g| g.aps.is_some()), n(&|g| matches!(g.aps, Some(Aps { kind: ApsKind::Hard, .. }))), n(&|g| matches!(g.aps, Some(Aps { kind: ApsKind::Soft, .. }))),
         n(&|g| g.vision >= 40), n(&|g| g.rangefinder == Rangefinder::Laser), n(&|g| g.stabiliser > 0));
     let mut by: BTreeMap<(String, FormationKind), usize> = BTreeMap::new();
     for f in &b.formations { *by.entry((f.nation.clone(), f.kind)).or_default() += 1; }
-    o += &format!("{} formations WinSPMBT.\n\n| Pays | Type | Formations |\n|---|---|---|\n", b.formations.len());
+    o += &format!("{} formations.\n\n| Pays | Type | Formations |\n|---|---|---|\n", b.formations.len());
     for ((nat, k), c) in &by { o += &format!("| {nat} | {k:?} | {c} |\n"); }
     o += "\n";
     o

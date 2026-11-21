@@ -3,7 +3,7 @@
 //!
 //! - Thrust by phase: a rocket burns for `burn` seconds at constant thrust while its mass falls
 //!   linearly to the burnout mass, then coasts. An air-breathing missile (turbojet, ramjet) is
-//!   boosted to the cruise speed of its DB3K speed table, then its engine holds that speed as long
+//!   boosted to the cruise speed of its imported speed table, then its engine holds that speed as long
 //!   as its impulse budget lasts (thrust work at constant specific impulse), then it glides.
 //! - Drag: zero-lift drag with a generic Mach curve scaled by `k_drag`, plus induced drag from
 //!   the load factor: energy is lost in turns. The available load factor falls with dynamic
@@ -11,9 +11,9 @@
 //! - A missile is spent when its speed falls below `v_min` (it can no longer manoeuvre onto a
 //!   target), when it hits the surface, or at its maximum flight time.
 //! - Calibration (`calibrate`): the rocket thrust is set so the burnout speed at the reference
-//!   launch matches the DB3K speed table at that altitude, then `k_drag` (rockets) or the impulse
+//!   launch matches the imported speed table at that altitude, then `k_drag` (rockets) or the impulse
 //!   budget (air-breathers) so the kinematic range at the reference launch matches the target
-//!   range (published, else DB3K). Both use the same integrator as the engine (`step`, 0.1 s).
+//!   range (published, else imported). Both use the same integrator as the engine (`step`, 0.1 s).
 //!
 //! All functions are pure and use `crate::math` only (bit-identical across platforms).
 
@@ -49,7 +49,7 @@ pub fn cd_shape(mach: f64) -> f64 {
     base + rise
 }
 
-/// Speed by altitude band (m, m, m/s), from the DB3K table.
+/// Speed by altitude band (m, m, m/s), from the imported speed table.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Band { pub alt_min: f64, pub alt_max: f64, pub speed: f64 }
 
@@ -240,7 +240,7 @@ pub struct Spec {
     pub mass0: f64,
     pub diameter: f64,
     pub motor: Motor,
-    /// Boost time (s) when published or given by DB3K.
+    /// Boost time (s) when published or given in the imported source.
     pub burn: Option<f64>,
     pub table: Vec<Band>,
     pub target_range: f64,

@@ -1,24 +1,24 @@
 //! Engine motion models built from the compiled equipment base (lot P3.2).
 //!
 //! The engine (`storm-core`) knows nothing of the base: each aircraft type gets an
-//! `AirModel` fitted here on its DB3K performance tables, stored with the scenario.
+//! `AirModel` fitted here on its imported performance tables, stored with the scenario.
 
 use storm_core::flight::{AirModel, BandInput, Wing};
 use storm_core::naval::{Plant, PlantBand, SeaModel, Store};
 use storm_core::ground::GroundModel;
 use storm_data::{Domain, EngineKind, FuelKind, Platform, Throttle};
 
-/// Correction of the DB3K fuel flows of jet aircraft (decision of P, 18/11/2026): the tables give
+/// Correction of the imported fuel flows of jet aircraft (decision of P, 18/11/2026): the tables give
 /// ranges 20 to 45 % above published figures. Factors at sea level and from 9 000 m up, fitted
 /// with `storm calibrate` on the calibration half of `data/validation-ranges.toml` (10 % reserve)
 /// and checked on the other half.
 pub const JET_FLOW_FACTOR: (f64, f64) = (1.37, 1.14);
 
-/// Structural load factor by DB3K aircraft type (EnumAircraftType): fighters 8, attack and
+/// Structural load factor by aircraft type code: fighters 8, attack and
 /// trainers 7, bombers 3, helicopters 3, everything else (transport, tanker, AEW, patrol) 2.5.
 pub fn load_factor(p: &Platform) -> f64 {
-    if p.class == "db3k-category-2003" { return 3.0; }
-    match p.db3k_type.unwrap_or(0) {
+    if p.class == "dbs-category-2003" { return 3.0; }
+    match p.type_code.unwrap_or(0) {
         2001 | 2002 | 2101 => 8.0,
         3001 | 3002 | 3401 | 8101..=8103 => 7.0,
         3101 => 3.0,
@@ -35,7 +35,7 @@ pub fn air_model(p: &Platform) -> Option<AirModel> {
     let e = engines.iter().find(|e| e.kind.fuel().is_some_and(|k| k.contains(&FuelKind::Aviation)) && !e.performance.is_empty())?;
     let fuel: f64 = p.fuel.as_ref()?.value.iter().filter(|t| t.kind == FuelKind::Aviation).map(|t| t.capacity).sum();
     if fuel <= 0.0 { return None; }
-    let wing = if p.class == "db3k-category-2003" || e.kind == EngineKind::Turboshaft { Wing::Rotary } else { Wing::Fixed };
+    let wing = if p.class == "dbs-category-2003" || e.kind == EngineKind::Turboshaft { Wing::Rotary } else { Wing::Fixed };
     // Group the rows by band, in the base order (band, then throttle).
     let mut bands: Vec<BandInput> = Vec::new();
     for r in &e.performance {
@@ -76,7 +76,7 @@ pub fn best_range(m: &AirModel, reserve: f64) -> (f64, f64, f64) {
         .max_by(|a, b| a.1.total_cmp(&b.1)).unwrap_or((0.0, 0.0, 0.0))
 }
 
-/// Ship or submarine model from the base record: one plant per DB3K engine set (electric →
+/// Ship or submarine model from the base record: one plant per imported engine set (electric →
 /// battery, air-independent → AIP, nuclear → unlimited, the rest → fuel), rows grouped by depth band.
 pub fn sea_model(p: &Platform) -> Option<SeaModel> {
     if !matches!(p.domain, Domain::Surface | Domain::Subsurface) { return None; }
@@ -122,15 +122,15 @@ pub fn sea_model(p: &Platform) -> Option<SeaModel> {
     })
 }
 
-/// Wheeled ground classes (WinSPMBT vocabulary); every other vehicle class is taken as tracked.
+/// Wheeled ground classes (imported vocabulary); every other vehicle class is taken as tracked.
 pub const WHEELED: [&str; 8] = ["APC (Wheel)", "Light APC", "Scout Vehicle", "Armoured Car", "Heavy Armoured Car", "Truck", "Radar Vehicle", "APC"];
 
-/// Ground vehicle model from the base record (not for CMO groups nor towed pieces).
+/// Ground vehicle model from the base record (not for ground groups nor towed pieces).
 pub fn ground_model(p: &Platform) -> Option<GroundModel> {
     if p.domain != Domain::Ground || matches!(p.class.as_str(), "Towed Artillery" | "Mortar") { return None; }
-    // A DB3K group (battery, site, radar): it stands on the ground like a vehicle (relief, masking)
+    // A imported group (battery, site, radar): it stands on the ground like a vehicle (relief, masking)
     // and moves at its road speed, wheeled, with no fuel modelled (lot P6.10).
-    if p.class.starts_with("db3k-group-") {
+    if p.class.starts_with("dbs-group-") {
         return Some(GroundModel { tracked: false, road_speed: p.max_speed.as_ref().map_or(0.0, |t| t.value), rows: vec![], fuel_max: 0.0 });
     }
     let tracked = match &p.running_gear {
@@ -169,9 +169,9 @@ pub fn endurance(m: &SeaModel, speed: f64, depth: f64) -> Option<f64> {
 
 use storm_core::engine::sense::{emcon_allows, Emcon, Emitter, Fit, RadarPhys, SonarPhys, Signature, SensorKind, SensorModel, AIR, LAND, SUBSURFACE, SURFACE};
 
-/// Share of the DB3K radar range taken as the range at 50 % per scan against 5 m² head-on, for
+/// Share of the imported radar range taken as the range at 50 % per scan against 5 m² head-on, for
 /// the radars without a published figure (decision 8 of lot P4): median of the radars of
-/// `data/radars.toml` (Zhuk-ME 0.59, Irbis-E 0.77, Bars 0.47, PS-05/A 0.54).
+/// published figures (Zhuk-ME 0.59, Irbis-E 0.77, Bars 0.47, PS-05/A 0.54).
 pub const RADAR_RANGE_FACTOR: f64 = 0.565;
 
 /// Engine sensor model of a base sensor; `None` for what lot P4 does not simulate yet (jammers,
@@ -187,7 +187,7 @@ pub fn sensor_model(s: &storm_data::Sensor) -> Option<SensorModel> {
         5003 | 5013 | 5023 | 5033 => SensorKind::SonarActive,
         _ => return None,
     };
-    // Targets by DB3K role (EnumSensorRole); radars without a clear role see air and surface.
+    // Targets by sensor role code; radars without a clear role see air and surface.
     let domains = match kind {
         SensorKind::Radar => match d.role {
             2001..=2006 | 2017..=2019 | 2111..=2113 | 2131..=2133 | 2201..=2299 => AIR,
@@ -210,7 +210,7 @@ pub fn sensor_model(s: &storm_data::Sensor) -> Option<SensorModel> {
         SensorKind::SonarPassive => (0.0, d.resolution_angle.clamp(storm_core::math::DEG, 5.0 * storm_core::math::DEG)),
         _ => (d.resolution_range.max(30.0), d.resolution_angle.max(0.2 * storm_core::math::DEG) * 0.5),
     };
-    // What a radar radiates, for the ESM of the other side. DB3K often lacks the frequency
+    // What a radar radiates, for the ESM of the other side. The imported source often lacks the frequency
     // (71 % of radars): airborne fire-control radars are taken in X band, others in S band.
     let fcr_air = matches!(d.role, 2111..=2126);
     let emitter = match (kind, d.radar) {
@@ -234,7 +234,7 @@ pub fn sensor_model(s: &storm_data::Sensor) -> Option<SensorModel> {
                        emitter, esm_dbm, precise_id, zoom, radar, sonar })
 }
 
-/// Sonar parameters (lot P4.6). DB3K has no directivity index and no recognition differential
+/// Sonar parameters (lot P4.6). The imported source has no directivity index and no recognition differential
 /// for any sonar: templates by type, from open textbook orders of magnitude (Urick; Ainslie),
 /// marked here as estimates. Bands: hull and variable-depth sonars listen in LF and MF, towed
 /// arrays in VLF and LF, dipping sonars in MF and HF.
@@ -251,8 +251,8 @@ fn sonar_template(d: &storm_data::SensorDetail) -> SonarPhys {
     SonarPhys { di, rd_passive: rd_p, rd_active: rd_a, sl_active, bands, active_band, depth, self_noise, hull }
 }
 
-/// Signature of a platform as a target (lot P4). Ranges missing from DB3K (vehicles that come
-/// from WinSPMBT) take domain defaults, marked as such here: aircraft 7/14/7/18 km seen, ground
+/// Signature of a platform as a target (lot P4). Ranges missing from the base (vehicles without imported
+/// signature) take domain defaults, marked as such here: aircraft 7/14/7/18 km seen, ground
 /// vehicles 2 km seen and 0.5 km classified by eye, 3 and 0.8 km in infrared.
 pub fn signature(p: &storm_data::Platform) -> Signature {
     let a = |x: &storm_data::Aspects| [x.front, x.side, x.rear, x.top];
@@ -344,7 +344,7 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
     crate::ground::fit_ground(e, base, cache, unit, p)
 }
 
-/// An ECM set that jams communications rather than radars (lot P7.5): named so in DB3K, or
+/// An ECM set that jams communications rather than radars (lot P7.5): named so in the imported source, or
 /// working below 2.6 GHz.
 pub fn is_comm_jammer(s: &storm_data::Sensor) -> bool {
     let n = s.name.to_lowercase();
@@ -359,14 +359,14 @@ pub fn comm_model(c: &storm_data::Comm) -> storm_core::engine::comms::CommModel 
     let role = match c.role { CommRole::Voice => R::Voice, CommRole::TacticalLink => R::TacticalLink, CommRole::Satcom => R::Satcom,
                               CommRole::WeaponLink => R::WeaponLink, CommRole::Sonobuoy => R::Sonobuoy, CommRole::Other => R::Other };
     // Family: voice radios together, satellite terminals together, each data link with itself
-    // (DB3K type; a template without one by its key).
+    // (imported type; a template without one by its key).
     let family = match c.role {
         CommRole::Voice => 1,
         CommRole::Satcom => 2,
-        _ if c.db3k_type > 0 => c.db3k_type,
+        _ if c.type_code > 0 => c.type_code,
         _ => 1_000_000 + c.key.bytes().fold(0u32, |h, b| h.wrapping_mul(31).wrapping_add(u32::from(b))) % 1_000_000,
     };
-    // Carrier band from the DB3K bands (Hz); none given: VHF and UHF.
+    // Carrier band from the imported bands (Hz); none given: VHF and UHF.
     let span = |b: &CommBand| -> Option<(f64, f64)> { Some(match b {
         CommBand::Hf => (3e6, 3e7), CommBand::Vhf => (3e7, 3e8), CommBand::Uhf => (3e8, 3e9), CommBand::Shf => (3e9, 3e10),
         CommBand::Ehf => (3e10, 3e11), CommBand::Lf | CommBand::Mf => (3e4, 3e6), CommBand::Vlf | CommBand::Elf | CommBand::Slf | CommBand::Ulf => (3.0, 3e4),
@@ -400,7 +400,7 @@ pub fn fit_comms(e: &mut storm_core::engine::Engine, base: &storm_data::Base, ca
     e.fit_comms(unit, fits)
 }
 
-/// Engine jammer from DB3K ECM values: peak power in W, gain in dB, bandwidth in kHz (R-D8:
+/// Engine jammer from the imported ECM values: peak power in W, gain in dB, bandwidth in kHz (R-D8:
 /// 50 000 for an airborne pod, 500 000 for the ALQ-99 or the SLQ-32 make 50 and 500 MHz).
 pub fn jammer(x: storm_data::EcmParams) -> storm_core::engine::sense::Jammer {
     storm_core::engine::sense::Jammer { power: x.peak_power, gain_db: x.gain_db, bandwidth: (x.bandwidth * 1e3).max(1e6), on: false }
@@ -420,10 +420,10 @@ mod tests {
             .iter().flat_map(|&(lo, hi, s, f)| (0..4).map(move |i| Performance { alt_min: lo, alt_max: hi,
                 throttle: [Throttle::Loiter, Throttle::Cruise, Throttle::Full, Throttle::Flank][i], speed: s[i] * kt, consumption: f[i] / 60.0 }))
             .collect();
-        let p = Platform { key: "t".into(), name: "test fighter".into(), domain: Domain::Air, class: "db3k-category-2001".into(),
+        let p = Platform { key: "t".into(), name: "test fighter".into(), domain: Domain::Air, class: "dbs-category-2001".into(),
             nations: vec![], in_service: None, length: None, width: None, height: None,
             mass: Some(Traced::new(19_000.0, src.clone(), Confidence::Estimated)), crew: None, max_speed: None, rcs: None,
-            armour: Armour::default(), sensors: vec![], weapons: vec![], merged_from: vec![], db3k_type: Some(2001), signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+            armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: Some(2001), signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
             propulsion: Some(Traced::new(vec![Engine { key: "e".into(), name: "e".into(), kind: EngineKind::Turbofan, count: 1,
                 thrust_military: Some(75_000.0), thrust_afterburner: None, sfc_military: None, sfc_afterburner: None, performance: rows }], src.clone(), Confidence::Estimated)),
             fuel: Some(Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: 3200.0 }], src, Confidence::Estimated)) };

@@ -64,7 +64,7 @@ post = "PC Kaliningrad"
 # --- Blue ------------------------------------------------------------------------------------------
 [[unit]]
 name = "Sentry"
-platform = "db3k:aircraft:3187"     # E-3C: Link 11, Link 16, radios
+platform = "dbs:aircraft:320"     # E-3C: Link 11, Link 16, radios
 side = "blue"
 base = "Malbork"
 patrol = "Orbite AWACS"
@@ -72,7 +72,7 @@ alt_m = 9000
 roe = "hold"
 [[unit]]
 name = "Jastrząb"
-platform = "db3k:aircraft:841"      # F-16CJ Block 52+: Link 16, AIM-120 datalink
+platform = "dbs:aircraft:98"      # F-16CJ Block 52+: Link 16, AIM-120 datalink
 side = "blue"
 count = 4
 base = "Malbork"
@@ -81,7 +81,7 @@ alt_m = 8000
 roe = "libres"
 [[unit]]
 name = "Compass Call"
-platform = "db3k:aircraft:4883"     # EA-37B: VHF/UHF communications jammers (off at the start)
+platform = "dbs:aircraft:545"     # EA-37B: VHF/UHF communications jammers (off at the start)
 side = "blue"
 base = "Malbork"
 patrol = "Orbite EW"
@@ -89,7 +89,7 @@ alt_m = 7500
 roe = "hold"
 [[unit]]
 name = "Dewey"
-platform = "db3k:ship:3209"         # DDG 105 Dewey [Flight IIA]: Aegis, Link 16, CEC
+platform = "dbs:ship:391"         # DDG 105 Dewey [Flight IIA]: Aegis, Link 16, CEC
 side = "blue"
 lat = 54.950
 lon = 18.550
@@ -98,7 +98,7 @@ speed_kt = 5
 roe = "libres"
 [[unit]]
 name = "Pinckney"
-platform = "db3k:ship:5095"         # DDG 91 Pinckney [Flight IIA]: Aegis, Link 16, CEC
+platform = "dbs:ship:604"         # DDG 91 Pinckney [Flight IIA]: Aegis, Link 16, CEC
 side = "blue"
 lat = 55.050
 lon = 18.900
@@ -107,7 +107,7 @@ speed_kt = 5
 roe = "libres"
 [[unit]]
 name = "Sachsen"
-platform = "db3k:ship:4510"         # F 219 Sachsen [F124]: Link 16, no CEC
+platform = "dbs:ship:528"         # F 219 Sachsen [F124]: Link 16, no CEC
 side = "blue"
 lat = 54.900
 lon = 18.300
@@ -116,7 +116,7 @@ speed_kt = 5
 roe = "libres"
 [[formation]]
 name = "1 Kompania"
-formation = "spmbt-formation:2:410"
+formation = "dbs:formation:3"
 side = "blue"
 lat = 54.330
 lon = 19.780
@@ -126,14 +126,14 @@ roe = "free"
 # --- Red -------------------------------------------------------------------------------------------
 [[unit]]
 name = "PC Kaliningrad"
-platform = "db3k:groundunit:225"    # BMP-3K command vehicle
+platform = "dbs:ground:203"    # BMP-3K command vehicle
 side = "red"
 lat = 54.705
 lon = 20.510
 roe = "hold"
 [[unit]]
 name = "Mainstay"
-platform = "db3k:aircraft:3461"     # A-50U: TKS-2 with relay (template G2)
+platform = "dbs:aircraft:371"     # A-50U: TKS-2 with relay (template G2)
 side = "red"
 base = "Chkalovsk"
 patrol = "Orbite A-50"
@@ -141,7 +141,7 @@ alt_m = 9000
 roe = "hold"
 [[unit]]
 name = "Sokol"
-platform = "db3k:aircraft:2689"     # Su-35S: TKS-2 (template G1)
+platform = "dbs:aircraft:268"     # Su-35S: TKS-2 (template G1)
 side = "red"
 count = 4
 base = "Chkalovsk"
@@ -150,7 +150,7 @@ alt_m = 9000
 roe = "libres"
 [[unit]]
 name = "Foxhound"
-platform = "db3k:aircraft:3963"     # MiG-31BM with R-37M
+platform = "dbs:aircraft:419"     # MiG-31BM with R-37M
 side = "red"
 count = 2
 base = "Chkalovsk"
@@ -161,7 +161,7 @@ roe = "libres"
 delay_min = 10
 [[unit]]
 name = "Steregushchiy"
-platform = "db3k:ship:2307"         # MPK Steregushchiy [Pr.20380]: naval link (template G3)
+platform = "dbs:ship:26"         # MPK Steregushchiy [Pr.20380]: naval link (template G3)
 side = "red"
 count = 2
 lat = 54.950
@@ -180,7 +180,7 @@ heading = 240
 roe = "free"
 [[formation]]
 name = "2e cie de BMP"
-formation = "spmbt-formation:11:112"
+formation = "dbs:formation:1004"
 side = "red"
 lat = 54.440
 lon = 20.120

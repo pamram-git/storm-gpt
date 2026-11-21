@@ -17,7 +17,7 @@
 //!   storm roads-build <vector.pmtiles> <roads.bin> <lon0> <lat0> <lon1> <lat1>   road network of an area from the
 //!                                                    Protomaps basemap (P6.2): extraction, statistics, file
 //!   storm roads <roads.bin> <lat0> <lon0> <lat1> <lon1> [tracked|wheeled] [km/h] [tonnes]   fastest route between two points
-//!   storm formations <base.bin> <text|nation>        WinSPMBT formations of the base and their vehicles (P6.3)
+//!   storm formations <base.bin> <text|nation>        imported formations of the base and their vehicles (P6.3)
 //!   storm version
 
 use storm_scenario as scenario;
@@ -127,12 +127,12 @@ struct ShipRefs { ship: Vec<ShipRef> }
 #[derive(serde::Deserialize)]
 struct ShipRef { key: String, name: String, speed: f64, depth: f64, distance: f64, source: String }
 
-/// Radars whose name contains the needle: DB3K range, reference range used (published or
+/// Radars whose name contains the needle: imported range, reference range used (published or
 /// global factor) and ranges at 50 % per scan against 1, 5 and 100 m² (lot P4.3).
 fn radar(args: &[String]) -> Result<(), String> {
     let base = load_base(&args[2]);
     let needle = args[3].to_lowercase();
-    println!("| Radar | Clé | DB3K (km) | Référence | 1 m² | 5 m² | 100 m² |\n|---|---|---|---|---|---|---|");
+    println!("| Radar | Clé | Base (km) | Référence | 1 m² | 5 m² | 100 m² |\n|---|---|---|---|---|---|---|");
     for s in base.sensors.iter().filter(|s| s.name.to_lowercase().contains(&needle)) {
         let Some(m) = scenario::models::sensor_model(s) else { continue };
         let Some(rp) = m.radar else { continue };

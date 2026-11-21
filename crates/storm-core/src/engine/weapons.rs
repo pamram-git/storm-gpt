@@ -52,7 +52,7 @@ pub struct WeaponModel {
     pub range_max: [f64; 4],
     /// Mean flight speed (m/s), placeholder kinematics until P5.3.
     pub speed: f64,
-    /// Explosive mass (kg) and DB3K kill probability by domain (fallback of decision 2).
+    /// Explosive mass (kg) and imported kill probability by domain (fallback of decision 2).
     pub explosive: f64,
     pub pok: [f64; 4],
     /// Needs a fire-control channel (illumination or command guidance) while in flight.
@@ -76,7 +76,7 @@ pub struct WeaponModel {
     pub rounds: u32,
     pub torpedo: Option<TorpedoRun>,
     pub wire: bool,
-    /// Damage points of the warhead (DB3K scale, as the platforms'), lot P5.8.
+    /// Damage points of the warhead (imported scale, as the platforms'), lot P5.8.
     pub damage: f64,
     /// Radar cross-section of the munition seen from ahead (m²), for the defences (lot P5.9).
     pub rcs: f64,
@@ -381,7 +381,7 @@ pub enum SeekerKind { ActiveRadar, SemiActive, Infrared, Optical, AntiRadiation,
 pub struct Seeker { pub kind: SeekerKind, pub range: f64, pub half_fov: f64 }
 
 /// Reference target of seeker ranges: 5 m² radar cross-section; infrared signature whose
-/// clear-air detection range (DB3K signature) is 20 km.
+/// clear-air detection range (imported signature) is 20 km.
 pub const SEEKER_REF_RCS: f64 = 5.0;
 pub const SEEKER_REF_IR: f64 = 20_000.0;
 /// The seeker searches from this multiple of its acquisition range to the aim point.
@@ -498,7 +498,7 @@ pub enum Event {
     /// The seeker locks on a unit, or loses its lock (lot P5.4).
     Lock { t: Tick, munition: u32, target: UnitId },
     LockLost { t: Tick, munition: u32 },
-    /// Effect at the target (lot P5.5): `pok` is set when the DB3K kill probability decided it
+    /// Effect at the target (lot P5.5): `pok` is set when the imported kill probability decided it
     /// (weapons without a physical model, decision 2).
     Effect { t: Tick, munition: u32, target: UnitId, miss: f64, outcome: Outcome, pok: Option<f64>, hits: u32 },
     /// A unit releases a decoy; a seeker is drawn onto one (lot P5.6).
@@ -865,7 +865,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                     let (_, o) = gun_burst(sd, tof, wm.rounds.max(1), MUNITION_WEAVE, MUNITION_AREA, MUNITION_ROUND_KILL, true, &|k| draw(10 + k));
                     (cpa, o == Outcome::Killed)
                 }
-                // No physical model: the DB3K kill probability against air targets, inside 50 m.
+                // No physical model: the imported kill probability against air targets, inside 50 m.
                 _ => (cpa, cpa <= 50.0 && draw(1) < wm.pok[0]),
             };
             log.push(Event::Intercept { t, munition: mid, target: tid, miss, kill });
@@ -938,7 +938,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                     (miss, o, None, 1)
                 }
                 _ => {
-                    // No physical model: DB3K kill probability (decision 2, last resort).
+                    // No physical model: imported kill probability (decision 2, last resort).
                     let pk = wm.pok[m.domain as usize % 4];
                     let o = if draw(1) < pk { if is_air { Outcome::Killed } else { Outcome::Impact } } else { Outcome::Unharmed };
                     (cpa, o, Some(pk), 1)
