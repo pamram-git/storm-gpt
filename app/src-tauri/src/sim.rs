@@ -1119,6 +1119,9 @@ pub struct RosterRow {
     attack: Option<u32>,
     /// Ground vehicle told to keep off the roads.
     off_road: bool,
+    /// Lot P9.6 bis: cannot move, or a radar out of action.
+    immobile: bool,
+    radar_out: bool,
 }
 
 /// The player's units, or those of `ids` (lot P9.3: order of battle, table view, "To do").
@@ -1188,6 +1191,9 @@ pub fn sim_roster(sim: tauri::State<'_, Sim>, ids: Option<Vec<u32>>) -> Result<V
                 emcon: e.emcon(u.id).label().into(),
                 attack: e.attack_of(u.id),
                 off_road: e.off_road(u.id),
+                immobile: veh.is_some_and(|v| v.damage.immobilised) || hull.is_some_and(|h| h.systems.iter().any(|s| s.kind == storm_core::engine::damage::SysKind::Propulsion && s.state == SysState::Destroyed)),
+                radar_out: hull.is_some_and(|h| h.systems.iter().any(|s| s.state != SysState::Ok && matches!(s.kind, storm_core::engine::damage::SysKind::Sensor(i)
+                    if e.fits(u.id).get(i as usize).and_then(|f| e.sensor_model(f.model)).is_some_and(|m| m.kind == storm_core::engine::sense::SensorKind::Radar)))),
             }
         }).collect()
     })
@@ -1367,6 +1373,103 @@ pub fn sim_status(sim: tauri::State<'_, Sim>) -> Result<StatusView, String> {
         StatusView { hurt, wrecks, bda }
     })
 }
+
+// ---- Losses summary (lot P9.6 bis, step 2) -----------------------------------------------------
+
+#[derive(serde::Serialize)]
+pub struct LossRow { id: Option<u32>, name: String, what: String, level: &'static str, tick: u64, lat: f64, lon: f64 }
+
+#[derive(serde::Serialize)]
+pub struct SpentRow { name: String, rounds: u32 }
+
+#[derive(serde::Serialize)]
+pub struct LossesView {
+    /// The player's units destroyed and damaged; the contacts its fire struck (as it saw them).
+    received: Vec<LossRow>,
+    inflicted: Vec<LossRow>,
+    /// Totals: own destroyed, own damaged; foes destroyed, damaged, hit.
+    own_lost: usize, own_damaged: usize, foe_destroyed: usize, foe_damaged: usize, foe_hit: usize,
+    /// Rounds the player fired, by weapon (missiles, bombs, torpedoes; gun bursts as rounds).
+    spent: Vec<SpentRow>,
+}
+
+/// Names under which the player knew the contacts it struck (kept once a track is gone).
+static FOE_LABELS: std::sync::Mutex<BTreeMap<u32, String>> = std::sync::Mutex::new(BTreeMap::new());
+
+/// Losses received and inflicted, and rounds spent, for the player's side (lot P9.6 bis).
+#[tauri::command(async)]
+pub fn sim_losses(sim: tauri::State<'_, Sim>) -> Result<LossesView, String> {
+    use storm_core::engine::combat::{Effect as VE, HitResult};
+    use storm_core::engine::sense::Class;
+    use storm_core::engine::weapons::{Event, Outcome};
+    let base = sim.base.clone().ok_or("engine not running")?;
+    let names = sim.names.clone();
+    sim.inspect(move |e| {
+        let side_of = |id: UnitId| e.unit(id).map(|u| u.side);
+        let pname = |u: &storm_core::engine::Unit| base.platforms.get(u.platform as usize).map(|p| p.name.clone()).unwrap_or_default();
+        let pic = e.picture(PLAYER_SIDE);
+        let mut shooter: BTreeMap<u32, UnitId> = BTreeMap::new();
+        let mut struck: BTreeMap<UnitId, (u8, u64)> = BTreeMap::new();
+        let mut dead: BTreeMap<UnitId, u64> = BTreeMap::new();
+        let mut spent: BTreeMap<String, u32> = BTreeMap::new();
+        let up = |m: &mut BTreeMap<UnitId, (u8, u64)>, u: UnitId, l: u8, t: u64| { let x = m.entry(u).or_insert((0, t)); if l > x.0 { *x = (l, t); } };
+        for ev in e.engagements() {
+            match ev {
+                Event::Launch { munition, shooter: s, weapon, .. } => {
+                    shooter.insert(*munition, *s);
+                    if side_of(*s) == Some(PLAYER_SIDE) { *spent.entry(e.weapon_model(*weapon).map(|m| m.name.clone()).unwrap_or_default()).or_default() += 1; }
+                }
+                Event::DirectShot { shooter: s, model, .. } => {
+                    if side_of(*s) == Some(PLAYER_SIDE) { *spent.entry(e.direct_model(*model).map(|m| m.name.clone()).unwrap_or_default()).or_default() += 1; }
+                }
+                Event::Effect { t, munition, target, outcome, .. } => {
+                    if *outcome == Outcome::Killed { dead.insert(*target, t.0); }
+                    if shooter.get(munition).and_then(|s| side_of(*s)) == Some(PLAYER_SIDE) {
+                        match outcome { Outcome::Killed => up(&mut struck, *target, 3, t.0), Outcome::Damaged => up(&mut struck, *target, 2, t.0), Outcome::Impact => up(&mut struck, *target, 1, t.0), Outcome::Unharmed => {} }
+                    }
+                }
+                Event::DirectResult { t, shooter: s, target, result: HitResult::Hit { effect, .. }, .. } => {
+                    if matches!(effect, VE::Killed | VE::Exploded) { dead.insert(*target, t.0); }
+                    if side_of(*s) == Some(PLAYER_SIDE) { up(&mut struck, *target, match effect { VE::Killed | VE::Exploded => 3, VE::Damaged => 2, VE::None => 1 }, t.0); }
+                }
+                Event::Sunk { t, unit } => { dead.insert(*unit, t.0); if struck.contains_key(unit) { up(&mut struck, *unit, 3, t.0); } }
+                _ => {}
+            }
+        }
+        let mut received = Vec::new();
+        for u in e.units().into_iter().filter(|u| u.side == PLAYER_SIDE) {
+            let name = names.get(&u.id.0).cloned().unwrap_or_else(|| pname(&u));
+            if !u.alive {
+                received.push(LossRow { id: Some(u.id.0), name, what: pname(&u), level: "destroyed", tick: dead.get(&u.id).copied().unwrap_or(0), lat: u.lat / DEG, lon: u.lon / DEG });
+                continue;
+            }
+            let dmg = e.hull(u.id).map_or(0.0, |h| h.dp_lost / h.dp_max) + e.vehicle(u.id).map_or(0.0, |v| f64::from(v.damage.hits.min(1)) * 0.1);
+            if dmg > 0.0 { received.push(LossRow { id: Some(u.id.0), name, what: pname(&u), level: "damaged", tick: 0, lat: u.lat / DEG, lon: u.lon / DEG }); }
+        }
+        received.sort_by(|a, b| (a.level != "destroyed").cmp(&(b.level != "destroyed")).then(b.tick.cmp(&a.tick)));
+        let mut labels = FOE_LABELS.lock().unwrap_or_else(|p| p.into_inner());
+        let mut inflicted = Vec::new();
+        for (uid, (lvl, t)) in &struck {
+            let Some(u) = e.unit(*uid) else { continue };
+            if u.side == PLAYER_SIDE { continue; }
+            if let Some(tr) = pic.track_of(*uid) {
+                let lab = if tr.class == Class::Identified { format!("C{} · {}", tr.contact, pname(&u)) } else { format!("C{}", tr.contact) };
+                labels.insert(uid.0, lab);
+            }
+            let name = labels.get(&uid.0).cloned().unwrap_or_else(|| t_("loss.unknown"));
+            inflicted.push(LossRow { id: None, name, what: String::new(), level: match lvl { 3 => "destroyed", 2 => "damaged", _ => "hit" }, tick: *t, lat: u.lat / DEG, lon: u.lon / DEG });
+        }
+        inflicted.sort_by_key(|r| std::cmp::Reverse(r.tick));
+        let count = |v: &[LossRow], l: &str| v.iter().filter(|r| r.level == l).count();
+        LossesView {
+            own_lost: count(&received, "destroyed"), own_damaged: count(&received, "damaged"),
+            foe_destroyed: count(&inflicted, "destroyed"), foe_damaged: count(&inflicted, "damaged"), foe_hit: count(&inflicted, "hit"),
+            spent: spent.into_iter().filter(|(n, _)| !n.is_empty()).map(|(name, rounds)| SpentRow { name, rounds }).collect(),
+            received, inflicted,
+        }
+    })
+}
+fn t_(k: &str) -> String { t(k, &[]) }
 
 // ---- Doctrine by level (lot P9.5) ---------------------------------------------------------------
 

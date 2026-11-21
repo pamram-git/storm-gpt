@@ -226,6 +226,8 @@ function Todo() {
     if (r.damage > 0 || r.damaged) items.push({ r, k: 'damage', text: t('todo.damage', pct(r.damage)) });
     if (r.fuel_low) items.push({ r, k: 'fuel', text: t('todo.fuel', pct(r.fuel || 0)) });
     if (r.ammo === 0) items.push({ r, k: 'ammo', text: t('todo.ammo') });
+    if (r.immobile) items.push({ r, k: 'damage', text: t('todo.immobile') });
+    if (r.radar_out) items.push({ r, k: 'damage', text: t('todo.radar_out') });
     // Idle: aircraft and ships without an order or a mission (a ground vehicle holding its
     // position, or a facility, is not idle in that sense).
     if (r.task === 'task.idle' && !r.mission && r.attack == null && ['Air', 'Surface', 'Subsurface'].includes(r.domain)) items.push({ r, k: 'idle', text: t('todo.idle') });
@@ -342,6 +344,29 @@ function Doctrine() {
   </div>`;
 }
 
+// ---- Losses summary (lot P9.6 bis, step 2): received, inflicted, rounds spent ------------------
+function Losses() {
+  useTick(1000);
+  const v = usePoll('sim_losses', () => ({}), 3000);
+  const [tab, setTab] = useState('received');
+  if (!v) return html`<div class="pane"></div>`;
+  const go = (r) => { if (r.id != null) { selectUnits([r.id]); centre([r.id]); } else tauri.event.emit('focus', { lon: r.lon, lat: r.lat }).catch(() => {}); };
+  const rows = tab === 'received' ? v.received : v.inflicted;
+  const lvl = { destroyed: t('bda.destroyed'), damaged: t('bda.damaged'), hit: t('bda.hit') };
+  return html`<div class="pane" id="losses"><div class="hd"><b>${t('panel.losses')}</b></div>
+    <div class="sums">
+      <div class="sum own"><span>${t('loss.received')}</span><b>${v.own_lost}</b><small>${t('loss.destroyed_n', v.own_lost)} · ${t('loss.damaged_n', v.own_damaged)}</small></div>
+      <div class="sum foe"><span>${t('loss.inflicted')}</span><b>${v.foe_destroyed}</b><small>${t('loss.destroyed_n', v.foe_destroyed)} · ${t('loss.damaged_n', v.foe_damaged)} · ${t('loss.hit_n', v.foe_hit)}</small></div>
+    </div>
+    <div class="tools"><span class="seg">${[['received', 'loss.received'], ['inflicted', 'loss.inflicted'], ['spent', 'loss.spent']].map(([k, l]) => html`<button class=${tab === k ? 'on' : ''} onClick=${() => setTab(k)}>${t(l)}</button>`)}</span></div>
+    ${tab === 'spent'
+      ? (v.spent.length ? v.spent.map((x) => html`<div class="lrow"><span class="nm">${x.name}</span><span class="n">${x.rounds}</span></div>`) : html`<div class="empty">${t('loss.none_spent')}</div>`)
+      : (rows.length ? rows.map((r) => html`<div class=${`lrow ${r.level}`} onClick=${() => go(r)}><span class="nm">${r.name}</span><span class="what">${r.what}</span>
+          <span class="lv">${lvl[r.level]}</span><span class="tm">${r.tick ? fmtClock(r.tick) : ''}</span></div>`)
+        : html`<div class="empty">${t(tab === 'received' ? 'loss.none_received' : 'loss.none_inflicted')}</div>`)}
+    <div class="foot">${t('loss.note')}</div></div>`;
+}
+
 // ---- Unit card (moved from the map window; rebuilt with the doctrine panel in P9.3) ---------------
 const CARD = { timer: null, pending: new Map(), last: null };
 // Rules of engagement: order keyword, key of the level, key of the button.
@@ -363,13 +388,19 @@ async function formationCard(el) {
     by.set(k, r);
   }
   const own = fm.side === 0;
-  const list = [...by].map(([k, r]) => `<li class="${r.alive ? 'on' : 'off'}">${esc(k)} <i>${r.alive}/${r.n}</i></li>`).join('');
+  let list = [...by].map(([k, r]) => `<li class="${r.alive ? 'on' : 'off'}">${esc(k)} <i>${r.alive}/${r.n}</i></li>`).join('');
   // The choice in force stays lit (P, 21/11/2026): "on" when every living unit has it, "part"
   // when only some have it.
   let rows = [];
   if (own) { try { rows = (await invoke('sim_roster', { ids: fm.units })).filter((r) => r.alive); } catch { /* engine busy */ } }
   const share = (pred) => { const n = rows.filter(pred).length; return !rows.length || !n ? '' : n === rows.length ? 'on' : 'part'; };
   const ground = rows.filter((r) => r.domain === 'Ground');
+  // Lot P9.6 bis: strength left by type, with the damaged ones.
+  if (rows.length) {
+    const hurt = new Map();
+    for (const r of rows) if (r.damage > 0 || r.damaged) hurt.set(r.platform, (hurt.get(r.platform) || 0) + 1);
+    list = [...by].map(([k, r]) => `<li class="${r.alive ? 'on' : 'off'}">${esc(k)} <i>${r.alive}/${r.n}${hurt.get(k) ? ` · ${t('loss.damaged_n', hurt.get(k))}` : ''}</i></li>`).join('');
+  }
   const roadShare = (off) => { const n = ground.filter((r) => r.off_road === off).length; return !ground.length || !n ? '' : n === ground.length ? 'on' : 'part'; };
   const orders = own ? `<div class="ctl"><div class="lab">${t('card.roe')}</div><div class="seg">${ROE_BUTTONS.map(([k, key, b]) => `<button data-froe="${k}" class="${share((r) => r.roe === key)}">${t(b)}</button>`).join('')}</div>`
     + `<div class="seg"><button data-fstop="1">${t('btn.stop')}</button><button data-fsmoke="1">${t('btn.smoke')}</button></div>`
@@ -725,6 +756,7 @@ async function start() {
     case 'missions': render(html`<${Missions} />`, root); break;
     case 'why': render(html`<${Why} />`, root); break;
     case 'doctrine': render(html`<${Doctrine} />`, root); break;
+    case 'losses': render(html`<${Losses} />`, root); break;
     default: root.textContent = `${t('ui.unknown_panel')} ${PANEL}`;
   }
 }
@@ -737,7 +769,7 @@ window.addEventListener('keydown', (e) => {
   const id = ctrl ? { s: 'game:save', o: 'game:load', k: 'help:palette' }[e.key.toLowerCase()]
     : e.altKey ? null
     : { ' ': 'time:play', '+': 'time:faster', '=': 'time:faster', '-': 'time:slower', '_': 'time:slower',
-      F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai', F6: 'panel:oob', F7: 'panel:table', F8: 'panel:todo', F9: 'panel:missions', F10: 'panel:why', F11: 'panel:doctrine' }[e.key];
+      F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai', F6: 'panel:oob', F7: 'panel:table', F8: 'panel:todo', F9: 'panel:missions', F10: 'panel:why', F11: 'panel:doctrine', F12: 'panel:losses' }[e.key];
   if (!id) return;
   e.preventDefault();
   tauri.event.emitTo('main', 'menu', id).catch(() => {});

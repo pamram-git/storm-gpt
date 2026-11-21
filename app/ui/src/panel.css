@@ -252,3 +252,21 @@ body.panel[data-compact="1"] .empty{padding:8px 12px}
 /* Conduct rows: buttons keep their width, the row wraps instead (P, 21/11/2026) */
 #card .crow .seg{flex:0 1 auto;flex-wrap:wrap}
 #card .crow .seg button{flex:0 0 auto;width:auto;overflow:visible}
+
+/* ---- Losses summary (lot P9.6 bis) ---- */
+#losses .sums{display:flex;gap:8px;padding:10px 12px}
+#losses .sum{flex:1;display:flex;flex-direction:column;gap:2px;padding:8px 10px;background:var(--panel);border:1px solid var(--line2);border-left:3px solid var(--fr)}
+#losses .sum.foe{border-left-color:var(--ho)}
+#losses .sum span{color:var(--t4);font-size:12px}
+#losses .sum b{font-size:24px;font-weight:600;color:var(--t0);font-variant-numeric:tabular-nums}
+#losses .sum small{color:var(--t3);font-size:12px}
+#losses .lrow{display:flex;align-items:baseline;gap:10px;padding:4px 14px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+#losses .lrow:hover{background:var(--raised)}
+#losses .lrow .nm{color:var(--t0)}
+#losses .lrow .what{color:var(--t4);font-size:12px}
+#losses .lrow .lv{margin-left:auto;font-size:12px;color:var(--unT)}
+#losses .lrow.destroyed .lv{color:var(--hoT)}
+#losses .lrow .tm,#losses .lrow .n{color:var(--t4);font-size:12px;font-variant-numeric:tabular-nums}
+#losses .lrow .n{margin-left:auto;color:var(--t1)}
+#losses .foot{padding:8px 14px;color:var(--t4);font-size:12px}
+body.panel[data-compact="1"] #losses .lrow{padding:1px 10px;font-size:12px}
