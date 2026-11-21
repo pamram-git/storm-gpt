@@ -568,7 +568,11 @@ function Debrief() {
 
 // ---- Options (lot P9.9, screen S-08) -----------------------------------------------------------
 const OPT_KEYS = ['view:ares', 'time:play', 'time:faster', 'time:slower', 'game:save', 'game:load', 'help:palette', 'panel:card', 'panel:contacts', 'panel:journal',
-  'panel:ai', 'panel:oob', 'panel:table', 'panel:todo', 'panel:missions', 'panel:why', 'panel:doctrine', 'panel:losses'];
+  'panel:ai', 'panel:oob', 'panel:table', 'panel:todo', 'panel:missions', 'cmd:mission', 'panel:why', 'panel:doctrine', 'panel:losses',
+  // Lot P9.7: orders and map actions.
+  'act:attack', 'act:attack_with', 'act:card_weapons', 'act:card_mounts', 'act:card_sensors', 'act:card_state', 'act:oob_contacts',
+  'act:roe_hold', 'act:roe_hold_all', 'act:cancel_attack', 'act:cancel_attack_all', 'act:stop', 'act:stop_all', 'act:leave_mission',
+  'act:goto', 'act:track', 'act:next_unit', 'act:prev_unit', 'act:labels', 'act:zoom_in', 'act:zoom_out', 'act:ruler'];
 function Options() {
   const [, bump] = useState(0);
   const redraw = () => bump((x) => x + 1);
@@ -614,6 +618,7 @@ function Options() {
     ${row('opt.time', seg('time', 'zulu', [['zulu', 'opt.time_zulu'], ['local', 'opt.time_local']]), t('opt.time_note'))}
     ${row('opt.lang', html`<span class="seg">${[['fr', 'Français'], ['en', 'English']].map(([l, lab]) => html`<button class=${I18N.lang === l ? 'on' : ''} onClick=${() => invoke('ui_lang', { lang: l }).catch((e) => report('lang', e))}>${lab}</button>`)}</span>`)}
     <div class="lab sect">${t('opt.keys')}<button class="mini" onClick=${() => { KEYS.reset(); tauri.event.emitTo('main', 'menu', 'opt:keys_changed').catch(() => {}); redraw(); }}>${t('opt.keys_reset')}</button></div>
+    ${row('opt.keyset', html`<span class="seg">${[['wargame', 'opt.keyset_wargame'], ['storm', 'opt.keyset_storm']].map(([k, l]) => html`<button class=${KEYS.set_name === k ? 'on' : ''} onClick=${() => { KEYS.use(k); tauri.event.emitTo('main', 'menu', 'opt:keys_changed').catch(() => {}); redraw(); }}>${t(l)}</button>`)}</span>`, t('opt.keyset_note'))}
     <p class="note">${t('opt.keys_note')}</p>
     <div class="keys">${OPT_KEYS.map((id) => html`<div class="krow"><span>${t(`menu.${id.replace(/:/g, '.')}`)}</span>
       <button class=${grab === id ? 'grab' : ''} onClick=${() => setGrab(id)}>${grab === id ? t('opt.keys_press') : (KEYS.label(keys[id]) || t('opt.keys_none'))}</button></div>`)}</div>
@@ -904,7 +909,7 @@ function Help() {
 }
 
 // ---- Unit card (moved from the map window; rebuilt with the doctrine panel in P9.3) ---------------
-const CARD = { timer: null, pending: new Map(), last: null };
+const CARD = { timer: null, pending: new Map(), last: null, focus: null };
 // Rules of engagement: order keyword, key of the level, key of the button.
 const ROE_BUTTONS = [['free', 'roe.free', 'btn.roe_free'], ['tight', 'roe.tight', 'btn.roe_tight'], ['hold', 'roe.hold', 'btn.roe_hold']];
 const order = (unit, args, what) => invoke('sim_order', { seq: 0, unit, ...args }).then(() => refreshCard()).catch((err) => report(what, err));
@@ -1157,6 +1162,14 @@ async function refreshCard() {
     // A slider being dragged is not redrawn under the pointer.
     if (CARD.sliding) return;
     el.innerHTML = ident(m.name, m.platform || '', m.side) + `<table>${rows.join('')}</table>${gauge}${state}<div class="ctl">${why}${atk}${conduct}${roe}${emcon}</div>`;
+    // Lot P9.7: F5/F8 (weapons), F9 (sensors), F10 (state) open the card on that block.
+    if (CARD.focus) {
+      const want = CARD.focus; CARD.focus = null;
+      const th = (key) => [...el.querySelectorAll('th')].find((x) => x.textContent === t(key));
+      const target = want === 'state' ? (el.querySelector('.parts') || th('card.state')) : th(want === 'weapons' ? 'card.weapons' : 'col.sensors');
+      const row = target && (target.closest('tr') || target);
+      if (row) { row.scrollIntoView({ block: 'center' }); row.classList.add('focus'); setTimeout(() => row.classList.remove('focus'), 1500); }
+    }
   } catch (e) { report('card', e); }
 }
 
@@ -1411,6 +1424,7 @@ async function start() {
     ST.ui = await invoke('ui_get');
   } catch (e) { report('start', e); }
   tauri.event.listen('ui', (e) => { ST.ui = e.payload; for (const f of ST.subs) f(); });
+  tauri.event.listen('card_section', (e) => { CARD.focus = e.payload; });
   const root = document.getElementById('root');
   switch (PANEL) {
     case 'card': startCard(); break;

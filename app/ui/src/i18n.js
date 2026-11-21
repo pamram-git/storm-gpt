@@ -89,10 +89,29 @@ function simTime(unixSec) {
 }
 
 /** Keyboard shortcuts (lot P9.9, customisable): menu id → key. `Ctrl+x` for a control key. */
-const KEYS = {
-  defaults: { 'view:ares': '', 'time:play': ' ', 'time:faster': '+', 'time:slower': '-', 'game:save': 'Ctrl+s', 'game:load': 'Ctrl+o', 'help:palette': 'Ctrl+k',
+// Lot P9.7: two sets of keys. « wargame » (default): the usual keys of naval and air wargames
+// (function keys for the unit's panels, letters for orders), adapted by P on 21/11/2026;
+// « storm »: the keys of STORM before (one function key per window).
+const KEYSETS = {
+  wargame: { 'time:play': ' ', 'time:faster': '+', 'time:slower': '-', 'game:save': 'Ctrl+s', 'game:load': 'Ctrl+o', 'help:palette': 'Ctrl+k',
+    'act:attack': 'F1', 'act:attack_with': 'Shift+F1', 'panel:card': 'F2', 'panel:contacts': 'F3', 'panel:journal': 'F4', 'act:card_weapons': 'F5',
+    'panel:oob': 'F6', 'panel:table': 'F7', 'act:card_mounts': 'F8', 'panel:todo': 'Shift+F8', 'act:card_sensors': 'F9', 'panel:doctrine': 'Ctrl+F9',
+    'act:card_state': 'F10', 'panel:why': 'Shift+F10', 'panel:missions': 'F11', 'cmd:mission': 'Ctrl+F11', 'panel:losses': 'F12', 'panel:ai': '',
+    'view:ares': 'Ctrl+Shift+a', 'act:oob_contacts': 'o', 'act:roe_hold': 'a', 'act:roe_hold_all': 'Ctrl+a', 'act:cancel_attack': 'e', 'act:cancel_attack_all': 'Ctrl+e',
+    'act:stop': 'l', 'act:stop_all': 'Ctrl+l', 'act:leave_mission': 'u', 'act:track': 't', 'act:next_unit': 'Home', 'act:prev_unit': 'End', 'act:labels': '*',
+    'act:zoom_in': 'PageUp', 'act:zoom_out': 'PageDown', 'act:goto': 'Insert', 'act:ruler': 'r' },
+  storm: { 'view:ares': '', 'time:play': ' ', 'time:faster': '+', 'time:slower': '-', 'game:save': 'Ctrl+s', 'game:load': 'Ctrl+o', 'help:palette': 'Ctrl+k',
     'panel:card': 'F2', 'panel:contacts': 'F3', 'panel:journal': 'F4', 'panel:ai': 'F5', 'panel:oob': 'F6', 'panel:table': 'F7', 'panel:todo': 'F8',
-    'panel:missions': 'F9', 'panel:why': 'F10', 'panel:doctrine': 'F11', 'panel:losses': 'F12' },
+    'panel:missions': 'F9', 'panel:why': 'F10', 'panel:doctrine': 'F11', 'panel:losses': 'F12',
+    'act:zoom_in': 'PageUp', 'act:zoom_out': 'PageDown', 'act:next_unit': 'Home', 'act:prev_unit': 'End', 'act:track': 't', 'act:labels': '*', 'act:goto': 'Insert', 'act:ruler': 'r' },
+};
+/** Second keys of the wargame set (Ctrl+Enter also runs the clock, as in those games). */
+const KEY_ALIASES = { wargame: { 'Ctrl+Enter': 'time:play', 'Ctrl+Shift+F9': 'panel:doctrine', 'Ctrl+Shift+m': 'panel:journal' }, storm: {} };
+const KEYS = {
+  get set_name() { try { return localStorage.getItem('storm.keyset') || 'wargame'; } catch { return 'wargame'; } },
+  get defaults() { return KEYSETS[KEYS.set_name] || KEYSETS.wargame; },
+  /** Choose a set of keys: the player's own changes are dropped. */
+  use(name) { try { localStorage.setItem('storm.keyset', name); localStorage.removeItem('storm.keys'); } catch { /* storage unavailable */ } },
   map() {
     let own = {};
     try { own = JSON.parse(localStorage.getItem('storm.keys') || '{}'); } catch { own = {}; }
@@ -110,7 +129,9 @@ const KEYS = {
   /** The key of a keydown event, in the same notation. */
   of(e) {
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    return (e.ctrlKey || e.metaKey) ? `Ctrl+${k}` : k;
+    // Shift counts with letters and named keys (F1, Home…), not with the signs it types (*, +).
+    const shift = e.shiftKey && (e.key.length > 1 || /^[a-z]$/i.test(e.key)) ? 'Shift+' : '';
+    return `${(e.ctrlKey || e.metaKey) ? 'Ctrl+' : ''}${shift}${k}`;
   },
   /** The menu id a key press stands for, or null (= and _ stay with + and −). */
   action(e) {
@@ -119,6 +140,8 @@ const KEYS = {
     if (k === '=') k = '+';
     if (k === '_') k = '-';
     for (const [id, v] of Object.entries(KEYS.map())) if (v && v.toLowerCase() === k.toLowerCase()) return id;
+    const al = KEY_ALIASES[KEYS.set_name] || {};
+    for (const [key, id] of Object.entries(al)) if (key.toLowerCase() === k.toLowerCase()) return id;
     return null;
   },
   /** How a key is shown in the menus. */
@@ -127,7 +150,8 @@ const KEYS = {
     if (k === ' ') return t('key.space');
     if (k === '-') return '−';
     if (k.length === 1) return k.toUpperCase();
-    return k.replace(/^Ctrl\+(.)$/, (_, c) => `Ctrl+${c.toUpperCase()}`);
+    const named = { Home: t('key.home'), End: t('key.end'), PageUp: t('key.pgup'), PageDown: t('key.pgdn'), Insert: t('key.insert') };
+    return k.replace(/(^|\+)([a-z])$/, (_, p, c) => `${p}${c.toUpperCase()}`).replace(/(Home|End|PageUp|PageDown|Insert)$/, (x) => named[x] || x);
   },
 };
 

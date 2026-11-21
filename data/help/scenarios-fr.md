@@ -81,7 +81,7 @@ L'IA crée elle-même ses missions si elle commande un camp : les missions du sc
 - Un camp rouge sans IA ni ordres reste immobile : donnez-lui des destinations, des missions, ou confiez-le à l'IA.
 - Les avions tiennent mieux leur rôle avec une mission (patrouille, frappe) qu'avec une simple destination.
 - Les sites fixes (radars, batteries, postes de commandement) sont des unités comme les autres : cherchez-les par leur nom (*SNAR-10*, *S-400*…).
-- Pour voir ce que fait l'IA pendant l'essai : F5, puis le code d'accès du mode Ares ; au débriefing, l'onglet *Intentions de l'IA* montre toutes ses décisions.
+- Pour voir ce que fait l'IA pendant l'essai : Ctrl+Maj+A (mode Ares, avec son code d'accès), puis la fenêtre Décisions de l'IA ; au débriefing, l'onglet *Intentions de l'IA* montre toutes ses décisions.
 
 ## Ce que l'éditeur ne fait pas encore
 

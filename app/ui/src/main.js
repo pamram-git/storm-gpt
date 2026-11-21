@@ -700,6 +700,9 @@ async function startSim(map) {
       if (map.getSource('munitions')) { map.getSource('munitions').setData(mf.points); map.getSource('mun_tails').setData(mf.tails); }
       drawDamage(map, f);
       STALK.feats = [uf.features, ff.features, cf.points.features];
+      // Lot P9.7 (T): the camera follows the selection.
+      if (KBD.track) { const ids = selectionIds(); const pos = f.units.filter((u) => u.alive && ids.includes(u.id));
+        if (pos.length) map.jumpTo({ center: [pos.reduce((a, u) => a + u.lon, 0) / pos.length, pos.reduce((a, u) => a + u.lat, 0) / pos.length] }); else KBD.track = false; }
       map.triggerRepaint();
       showTime(f);
       const dt = performance.now() - now0;
@@ -754,12 +757,19 @@ async function startSim(map) {
     if (['SELECT', 'INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
     const id = menuKey(e);
     if (id) { e.preventDefault(); e.stopPropagation(); doMenu(id); return; }
+    if (e.key === 'Escape' && RULER.on) { toggleRuler(map); return; }
+    if (e.key === 'Escape' && KBD.gotoMode) { KBD.gotoMode = false; map.getCanvas().style.cursor = ''; notice(t('kbd.goto_cancelled')); return; }
     if (e.key === 'Escape') select(map, null);
   }, true);
 
   // Selection and orders: click a unit to select it, then click the map to send it there.
+  map.on('mousemove', (e) => { KBD.mouse = e.point; if (RULER.on) rulerMove(map, e.lngLat); });
+  map.on('dragstart', () => { if (KBD.track) { KBD.track = false; notice(t('kbd.track_off')); } });
   map.on('click', (e) => {
     if (BOX.justDone) { BOX.justDone = false; return; }
+    // Lot P9.7: the ruler takes the clicks while it is on; « go to » sends the selection there.
+    if (RULER.on) { rulerClick(map, e.lngLat); return; }
+    if (KBD.gotoMode) { KBD.gotoMode = false; map.getCanvas().style.cursor = ''; moveSelection(e.lngLat); return; }
     if (RADIAL.swallow) { RADIAL.swallow = false; return; }
     const ctrl = e.originalEvent.ctrlKey || e.originalEvent.metaKey;
     const hit = map.queryRenderedFeatures(e.point, { layers: ['units'] })[0];
@@ -1541,7 +1551,139 @@ function startMenu() {
 }
 
 /** Carry out a menu choice, from the menu bar or a shortcut in any window. */
+// ---- Ruler, compass and distance (lot P9.7, key R, asked by P on 21/11/2026) -----------------------
+// Click points on the map: each leg shows its length, its true bearing and the reverse bearing; a
+// range ring (the compass) is drawn around the last point out to the cursor; the label at the
+// cursor gives the total and, with one moving unit selected, the time to get there at its speed.
+// Right click takes the last point off; R or Escape puts the ruler away.
+const RULER = { on: false, pts: [], cur: null };
+function rulerGeo(a, b) {
+  const R = Math.PI / 180, p1 = a[1] * R, p2 = b[1] * R, dl = (b[0] - a[0]) * R;
+  const y = Math.sin(dl) * Math.cos(p2), x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+  const brg = (Math.atan2(y, x) / R + 360) % 360;
+  return { d: haversineM({ lat: a[1], lng: a[0] }, { lat: b[1], lng: b[0] }), brg };
+}
+function rulerDraw(map) {
+  const feats = [], pts = RULER.cur ? [...RULER.pts, RULER.cur] : RULER.pts;
+  const deg = (x) => `${String(Math.round(x) % 360).padStart(3, '0')}°`;
+  if (pts.length >= 2) feats.push({ type: 'Feature', properties: { k: 'line' }, geometry: { type: 'LineString', coordinates: pts } });
+  let total = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const g = rulerGeo(pts[i - 1], pts[i]);
+    total += g.d;
+    const mid = [(pts[i - 1][0] + pts[i][0]) / 2, (pts[i - 1][1] + pts[i][1]) / 2];
+    feats.push({ type: 'Feature', properties: { k: 'label', t: `${fmtDist(g.d)} · ${deg(g.brg)} (${t('ruler.back')} ${deg(g.brg + 180)})` }, geometry: { type: 'Point', coordinates: mid } });
+  }
+  for (const p of RULER.pts) feats.push({ type: 'Feature', properties: { k: 'pt' }, geometry: { type: 'Point', coordinates: p } });
+  if (RULER.pts.length && RULER.cur) {
+    const last = RULER.pts[RULER.pts.length - 1], g = rulerGeo(last, RULER.cur);
+    if (g.d > 0) feats.push({ type: 'Feature', properties: { k: 'ring' }, geometry: { type: 'Polygon', coordinates: [ring(last[0], last[1], g.d)] } });
+    // Total, and the time to go for one moving unit selected.
+    let eta = '';
+    const ids = selectionIds();
+    const u = ids.length === 1 && SIM.frame ? SIM.frame.units.find((x) => x.id === ids[0]) : null;
+    if (u && u.spd > 0.5) { const sec = total / u.spd, h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60); eta = ` · ${t('ruler.eta', h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`)}`; }
+    feats.push({ type: 'Feature', properties: { k: 'total', t: `${pts.length > 2 ? `${t('ruler.total')} ${fmtDist(total)}` : fmtDist(total)}${eta}` }, geometry: { type: 'Point', coordinates: RULER.cur } });
+  }
+  const data = { type: 'FeatureCollection', features: feats };
+  if (!map.getSource('ruler')) {
+    map.addSource('ruler', { type: 'geojson', data });
+    const c = '#ffd23f';
+    map.addLayer({ id: 'ruler_ring', type: 'line', source: 'ruler', filter: ['==', ['get', 'k'], 'ring'], paint: { 'line-color': c, 'line-width': 1, 'line-opacity': 0.5, 'line-dasharray': [4, 3] } });
+    map.addLayer({ id: 'ruler_line', type: 'line', source: 'ruler', filter: ['==', ['get', 'k'], 'line'], paint: { 'line-color': c, 'line-width': 1.6 } });
+    map.addLayer({ id: 'ruler_pt', type: 'circle', source: 'ruler', filter: ['==', ['get', 'k'], 'pt'], paint: { 'circle-radius': 3.5, 'circle-color': c, 'circle-stroke-color': '#000', 'circle-stroke-width': 1 } });
+    map.addLayer({ id: 'ruler_label', type: 'symbol', source: 'ruler', filter: ['in', ['get', 'k'], ['literal', ['label', 'total']]],
+      layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-offset': [0, -1.1], 'text-max-width': 40, 'text-allow-overlap': true, 'text-ignore-placement': true },
+      paint: { 'text-color': '#ffe58a', 'text-halo-color': '#000', 'text-halo-width': 1.5 } });
+  } else map.getSource('ruler').setData(data);
+}
+function toggleRuler(map) {
+  RULER.on = !RULER.on; RULER.pts = []; RULER.cur = null;
+  map.getCanvas().style.cursor = RULER.on ? 'crosshair' : '';
+  try { rulerDraw(map); } catch { /* style not ready */ }
+  notice(t(RULER.on ? 'ruler.on' : 'ruler.off'));
+}
+function rulerClick(map, ll) { RULER.pts.push([ll.lng, ll.lat]); rulerDraw(map); }
+function rulerMove(map, ll) { RULER.cur = [ll.lng, ll.lat]; if (RULER.pts.length) rulerDraw(map); }
+function rulerUndo(map) { RULER.pts.pop(); rulerDraw(map); }
+
+// ---- Keyboard actions (lot P9.7): orders and map actions behind the keys of the wargame set ----
+const KBD = { mouse: null, track: false, labels: true, roeAll: false, gotoMode: false, unitIdx: -1 };
+function kbdAction(id) {
+  const map = SIM.map;
+  if (!map) return true;
+  const each = (ids, args) => { const seq = ++SIM.seq; for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, ...args }).catch(() => {}); };
+  const own = () => (SIM.frame ? SIM.frame.units : []).filter((u) => u.alive && (SIM.meta.get(u.id) || {}).side === 0).map((u) => u.id);
+  const sel = ownSelection();
+  const card = (sec) => { openPanel('card'); for (const ms of [250, 900]) setTimeout(() => tauri.event.emitTo('panel-card', 'card_section', sec).catch(() => {}), ms); };
+  switch (id) {
+    case 'act:attack': case 'act:attack_with': {
+      const hit = KBD.mouse ? hitAt(map, KBD.mouse) : {};
+      if (!hit.contact) { notice(t('kbd.no_contact')); return true; }
+      if (!sel.length) { notice(t('kbd.no_selection')); return true; }
+      if (id === 'act:attack') attack(hit.contact, sel);
+      else attackWithItems(hit.contact, sel[0]).then((items) => showMenu(KBD.mouse, [{ head: t('rad.attack_with') }, ...items])).catch((e) => report('attack', e));
+      return true;
+    }
+    case 'act:card_weapons': case 'act:card_mounts': card('weapons'); return true;
+    case 'act:card_sensors': card('sensors'); return true;
+    case 'act:card_state': card('state'); return true;
+    case 'act:oob_contacts': openPanel('oob'); openPanel('contacts'); return true;
+    case 'act:roe_hold': {
+      if (!sel.length) { notice(t('kbd.no_selection')); return true; }
+      // Weapons hold, or back to the inherited rules when the first unit already holds.
+      tauri.core.invoke('sim_unit', { id: sel[0] }).then((u) => {
+        const hold = !(u && u.roe === 'roe.hold');
+        each(sel, hold ? { kind: 'roe', level: 'hold' } : { kind: 'clear_roe' });
+        notice(t(hold ? 'kbd.roe_hold' : 'kbd.roe_inherit', sel.length));
+      }).catch((e) => report('roe', e));
+      return true;
+    }
+    case 'act:roe_hold_all': {
+      KBD.roeAll = !KBD.roeAll;
+      const ids = own();
+      each(ids, KBD.roeAll ? { kind: 'roe', level: 'hold' } : { kind: 'clear_roe' });
+      notice(t(KBD.roeAll ? 'kbd.roe_hold' : 'kbd.roe_inherit', ids.length));
+      return true;
+    }
+    case 'act:cancel_attack': if (sel.length) cancelAttacks(sel); return true;
+    case 'act:cancel_attack_all': cancelAttacks(own()); return true;
+    case 'act:stop': if (sel.length) { each(sel, { kind: 'stop' }); notice(t('kbd.stopped', sel.length)); } return true;
+    case 'act:stop_all': { const ids = own(); each(ids, { kind: 'stop' }); notice(t('kbd.stopped', ids.length)); return true; }
+    case 'act:leave_mission': if (sel.length) { each(sel, { kind: 'leave' }); notice(t('kbd.left_mission', sel.length)); } return true;
+    case 'act:goto':
+      if (!sel.length && SIM.selFormation == null) { notice(t('kbd.no_selection')); return true; }
+      KBD.gotoMode = true; map.getCanvas().style.cursor = 'crosshair'; notice(t('kbd.goto'));
+      return true;
+    case 'act:track':
+      KBD.track = !KBD.track && selectionIds().length > 0;
+      notice(t(KBD.track ? 'kbd.track_on' : 'kbd.track_off'));
+      return true;
+    case 'act:next_unit': case 'act:prev_unit': {
+      const ids = own().sort((a, b) => a - b);
+      if (!ids.length) return true;
+      const cur = selectionIds().length === 1 ? ids.indexOf(selectionIds()[0]) : KBD.unitIdx;
+      const i = ((cur < 0 ? (id === 'act:next_unit' ? -1 : 0) : cur) + (id === 'act:next_unit' ? 1 : -1) + ids.length) % ids.length;
+      KBD.unitIdx = i;
+      select(map, ids[i]); centreOn(map, [ids[i]]);
+      return true;
+    }
+    case 'act:labels': {
+      KBD.labels = !KBD.labels;
+      for (const l of ['units', 'formations', 'contacts']) if (map.getLayer(l)) map.setPaintProperty(l, 'text-opacity', KBD.labels ? ['case', ['==', ['get', 'up'], 1], 0, 1] : 0);
+      map.triggerRepaint();
+      notice(t(KBD.labels ? 'kbd.labels_on' : 'kbd.labels_off'));
+      return true;
+    }
+    case 'act:zoom_in': map.zoomIn({ duration: 200 }); return true;
+    case 'act:zoom_out': map.zoomOut({ duration: 200 }); return true;
+    case 'act:ruler': toggleRuler(map); return true;
+    default: return false;
+  }
+}
+
 function doMenu(id) {
+  if (id.startsWith('act:') && kbdAction(id)) return;
   if (id === 'help:palette') { openPalette(); return; }
   if (id === 'opt:compact') { setCompact(document.body.dataset.compact !== '1'); return; }
   if (id === 'view:altstalk') {
@@ -2335,6 +2477,25 @@ function selectSimilar(map, id) {
 /** Groups: Ctrl + 1–9 keeps the selection, 1–9 takes it back, twice quickly centres on it. */
 const GROUPS = { saved: new Map(), last: { k: null, at: 0 } };
 function startGroups(map) {
+  // Lot P9.7: map views (as the quick-jump slots of wargames), Ctrl+Alt+1–9 keeps the view,
+  // Alt+1–9 goes back to it.
+  const VIEWS = (() => { try { return JSON.parse(localStorage.getItem('storm.views') || '{}'); } catch { return {}; } })();
+  window.addEventListener('keydown', (e) => {
+    if (!e.altKey || ['SELECT', 'INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    const k = /^Digit([1-9])$/.exec(e.code);
+    if (!k) return;
+    e.preventDefault();
+    const n = k[1];
+    if (e.ctrlKey || e.metaKey) {
+      const c = map.getCenter();
+      VIEWS[n] = { lon: c.lng, lat: c.lat, zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
+      try { localStorage.setItem('storm.views', JSON.stringify(VIEWS)); } catch { /* storage unavailable */ }
+      notice(t('view.saved', n));
+      return;
+    }
+    const v = VIEWS[n];
+    if (v) map.flyTo({ center: [v.lon, v.lat], zoom: v.zoom, pitch: v.pitch, bearing: v.bearing, duration: 600 });
+  }, true);
   window.addEventListener('keydown', (e) => {
     if (['SELECT', 'INPUT', 'TEXTAREA'].includes(e.target.tagName) || e.altKey) return;
     const k = /^Digit([1-9])$/.exec(e.code);
@@ -2394,6 +2555,7 @@ async function pointInfo(map, ll) {
 function startOcean(map) {
   map.on('contextmenu', (e) => {
     e.preventDefault();
+    if (RULER.on) { rulerUndo(map); return; }
     // Lot P9.3: on a contact or one of the player's units, the orders menu; elsewhere the water
     // or ground under the cursor, as before.
     if (contextMenu(map, e)) return;
@@ -2889,7 +3051,7 @@ function drawStalks(map) {
       STALK.hits.push({ x: b.x, y: b.y, r: Math.max(iw, ih) / 2 + 4, gx: a.x, gy: a.y });
       const id = kind === 0 ? p.id : null;
       if (id != null && sel.has(id)) { g.strokeStyle = TAC().select; g.lineWidth = 2; g.beginPath(); g.arc(b.x, b.y, Math.max(iw, ih) / 2 + 3, 0, 2 * Math.PI); g.stroke(); }
-      if (z >= (kind === 2 ? 7 : kind === 1 ? 6 : 8) && p.n) {
+      if (KBD.labels && z >= (kind === 2 ? 7 : kind === 1 ? 6 : 8) && p.n) {
         // Labels do not pile up: one that would cover an earlier one is left out (as on the map).
         const tw = g.measureText(p.n).width, box = [b.x - tw / 2, b.y + ih / 2 + 2, b.x + tw / 2, b.y + ih / 2 + 15];
         if (boxes.some((q) => box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1])) continue;
