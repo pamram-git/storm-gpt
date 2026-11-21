@@ -47,6 +47,39 @@ pub enum ObjectiveKind {
     Endure { until: Tick },
 }
 
+/// Objective the player defines during the simulation (lot P9.4), carried by an order (hence
+/// plain data: one unit to protect, any platform to destroy).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub enum PlayerObjective {
+    Hold { zone: Zone },
+    Take { zone: Zone },
+    Deny { zone: Zone, domains: u8 },
+    Destroy { zone: Zone },
+    Protect { unit: UnitId },
+    Endure { until: Tick },
+}
+
+impl PlayerObjective {
+    pub fn kind(self) -> ObjectiveKind {
+        match self {
+            PlayerObjective::Hold { zone } => ObjectiveKind::Hold { zone },
+            PlayerObjective::Take { zone } => ObjectiveKind::Take { zone },
+            PlayerObjective::Deny { zone, domains } => ObjectiveKind::Deny { zone, domains },
+            PlayerObjective::Destroy { zone } => ObjectiveKind::Destroy { zone, platforms: Vec::new() },
+            PlayerObjective::Protect { unit } => ObjectiveKind::Protect { units: vec![unit] },
+            PlayerObjective::Endure { until } => ObjectiveKind::Endure { until },
+        }
+    }
+    /// Short code of the objective's name ("TENIR-2" in French data, codes stay English).
+    pub fn code(self) -> &'static str {
+        match self { PlayerObjective::Hold { .. } => "HOLD", PlayerObjective::Take { .. } => "TAKE", PlayerObjective::Deny { .. } => "DENY",
+            PlayerObjective::Destroy { .. } => "DESTROY", PlayerObjective::Protect { .. } => "PROTECT", PlayerObjective::Endure { .. } => "ENDURE" }
+    }
+}
+
+/// Bit of an objective number that marks it as the player's own (it may remove it).
+pub const PLAYER_OBJECTIVE: u32 = 0x0080_0000;
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Objective { pub id: u32, pub side: u8, pub name: String, pub kind: ObjectiveKind, pub value: f64, pub phase: u32 }
 
@@ -188,6 +221,12 @@ impl Engine {
         self.world.resource::<Plans>().missions.range(base..base + (1 << 24)).next_back().map_or(base + 1, |(id, _)| id + 1)
     }
 
+    /// Next free number for an objective the player defines (side in the top byte, marked).
+    pub fn next_objective_id(&self, side: u8) -> u32 {
+        let base = u32::from(side) << 24 | PLAYER_OBJECTIVE;
+        self.world.resource::<Plans>().objectives.iter().filter(|o| o.id & 0xff80_0000 == base).map(|o| o.id + 1).max().unwrap_or(base + 1)
+    }
+
     /// Cancel a mission: its units stop where they are (aircraft go home).
     pub fn cancel_mission(&mut self, id: u32) -> bool {
         let units: Vec<UnitId> = {
@@ -237,6 +276,8 @@ impl Engine {
             m.legs.insert(unit, Leg { stage: 0, since: t, wp: 0, rounds: u32::MAX });
             m.had += 1;
         }
+        // The mission's emission posture, if it has one, reaches the unit that joins it (lot P9.5).
+        if let Some(mid) = mission && let Some(&e) = self.world.resource::<super::sense::LevelEmcon>().missions.get(&mid) { self.apply_emcon(unit, e); }
         true
     }
 

@@ -1078,6 +1078,13 @@ pub struct UnitCard {
     roe_dom_own: [u8; 4],
     /// Lot P9.6 bis: damage of a combat vehicle.
     vdamage: Option<VehDamageView>,
+    /// Lot P9.3: effective doctrine: mission (number, name), emission posture asked by its levels
+    /// and where it comes from ("mission CAP-1"), reflexes of its side, automatic return at bingo.
+    mission: Option<(u32, String)>,
+    emcon_want: Option<String>,
+    emcon_from: Option<String>,
+    reflexes: bool,
+    auto_rtb: bool,
 }
 
 #[derive(serde::Serialize)]
@@ -1351,7 +1358,10 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         off_road: e.off_road(u.id), roe_from: roe_from(e, u.id), roe_own: matches!(e.roe_origin(u.id), Some(storm_core::engine::weapons::Level::Unit)), vdamage,
                         roe_dom: [storm_core::engine::sense::AIR, storm_core::engine::sense::SURFACE, storm_core::engine::sense::SUBSURFACE, storm_core::engine::sense::LAND]
                             .map(|d| e.roe_against(u.id, d).map(|r| r.label()).unwrap_or_default().to_string()),
-                        roe_dom_own: e.domain_roe().units.get(&u.id).copied().unwrap_or_default() })
+                        roe_dom_own: e.domain_roe().units.get(&u.id).copied().unwrap_or_default(),
+                        mission: e.mission_of(u.id).and_then(|m| e.missions().get(&m).map(|x| (m, x.name.clone()))),
+                        emcon_want: e.emcon_want_label(u.id), emcon_from: e.emcon_wanted(u.id).map(|(l, _)| level_words(e, l)),
+                        reflexes: e.reflexes_on(u.side), auto_rtb: matches!(u.motion, Motion::Air(_)) && u.home.is_some() })
     })
 }
 
@@ -1781,6 +1791,17 @@ fn t_(k: &str) -> String { t(k, &[]) }
 // ---- Doctrine by level (lot P9.5) ---------------------------------------------------------------
 
 /// Where a unit's rules come from, in words.
+/// A doctrine level in words ("mission CAP-1", "formation Feinte ouest", "camp").
+fn level_words(e: &Engine, l: storm_core::engine::weapons::Level) -> String {
+    use storm_core::engine::weapons::Level as L;
+    match l {
+        L::Unit => t("doc.from_unit", &[]),
+        L::Mission(m) => t("doc.from_mission", &[&e.missions().get(&m).map(|m| m.name.clone()).unwrap_or_default()]),
+        L::Formation(f) => t("doc.from_formation", &[&e.formations().get(f as usize).map(|f| f.name.clone()).unwrap_or_default()]),
+        L::Side(_) => t("doc.from_side", &[]),
+    }
+}
+
 fn roe_from(e: &Engine, unit: UnitId) -> String {
     use storm_core::engine::weapons::Level as L;
     match e.roe_origin(unit) {
@@ -1792,10 +1813,10 @@ fn roe_from(e: &Engine, unit: UnitId) -> String {
 }
 
 #[derive(serde::Serialize)]
-pub struct DoctrineRow { id: u32, name: String, roe: Option<String>, units: usize, dom: [u8; 4], ids: Vec<u32> }
+pub struct DoctrineRow { id: u32, name: String, roe: Option<String>, units: usize, dom: [u8; 4], ids: Vec<u32>, emcon: Option<String> }
 
 #[derive(serde::Serialize)]
-pub struct DoctrineView { side: String, side_dom: [u8; 4], missions: Vec<DoctrineRow>, formations: Vec<DoctrineRow>, own: usize }
+pub struct DoctrineView { side: String, side_dom: [u8; 4], side_emcon: Option<String>, missions: Vec<DoctrineRow>, formations: Vec<DoctrineRow>, own: usize }
 
 /// Rules of the player's side, of its active missions and of its formations (lot P9.5).
 #[tauri::command(async)]
@@ -1804,13 +1825,14 @@ pub fn sim_doctrine(sim: tauri::State<'_, Sim>) -> Result<DoctrineView, String> 
     sim.inspect(|e| {
         let d = e.doctrine();
         let dr = e.domain_roe();
+        let le = e.level_emcon();
         let missions = e.missions().values().filter(|m| m.side == PLAYER_SIDE && m.state == MissionState::Active)
-            .map(|m| DoctrineRow { id: m.id, name: m.name.clone(), roe: d.missions.get(&m.id).map(|r| r.label().into()), units: m.legs.len(), dom: dr.missions.get(&m.id).copied().unwrap_or_default(), ids: m.legs.keys().map(|u| u.0).collect() }).collect();
+            .map(|m| DoctrineRow { id: m.id, name: m.name.clone(), roe: d.missions.get(&m.id).map(|r| r.label().into()), units: m.legs.len(), dom: dr.missions.get(&m.id).copied().unwrap_or_default(), ids: m.legs.keys().map(|u| u.0).collect(), emcon: le.missions.get(&m.id).map(|x| x.label().into()) }).collect();
         let formations = e.formations().iter().enumerate()
             .filter(|(_, f)| f.units.first().and_then(|u| e.unit(*u)).is_some_and(|u| u.side == PLAYER_SIDE))
-            .map(|(i, f)| DoctrineRow { id: i as u32, name: f.name.clone(), roe: d.formations.get(&(i as u32)).map(|r| r.label().into()), units: f.units.len(), dom: dr.formations.get(&(i as u32)).copied().unwrap_or_default(), ids: f.units.iter().map(|u| u.0).collect() }).collect();
+            .map(|(i, f)| DoctrineRow { id: i as u32, name: f.name.clone(), roe: d.formations.get(&(i as u32)).map(|r| r.label().into()), units: f.units.len(), dom: dr.formations.get(&(i as u32)).copied().unwrap_or_default(), ids: f.units.iter().map(|u| u.0).collect(), emcon: le.formations.get(&(i as u32)).map(|x| x.label().into()) }).collect();
         let own = e.units().into_iter().filter(|u| u.side == PLAYER_SIDE && u.alive && matches!(e.roe_origin(u.id), Some(storm_core::engine::weapons::Level::Unit))).count();
-        DoctrineView { side: e.side_roe(PLAYER_SIDE).label().into(), side_dom: dr.sides.get(&PLAYER_SIDE).copied().unwrap_or_default(), missions, formations, own }
+        DoctrineView { side: e.side_roe(PLAYER_SIDE).label().into(), side_dom: dr.sides.get(&PLAYER_SIDE).copied().unwrap_or_default(), side_emcon: le.sides.get(&PLAYER_SIDE).map(|x| x.label().into()), missions, formations, own }
     })
 }
 
@@ -1834,6 +1856,17 @@ pub fn sim_doctrine_domain(sim: tauri::State<'_, Sim>, seq: u32, scope: String, 
     let dom = match domain.as_str() { "air" => AIR, "surface" => SURFACE, "subsurface" => SUBSURFACE, "land" => LAND, x => return Err(format!("unknown domain {x}")) };
     let roe = match level.as_deref() { None | Some("inherit") => None, Some(x) => Some(RoeLevel::parse(x).ok_or("unknown level")?) };
     sim.send(Ctl::Order(seq, Command::SetDomainRoe { level: lv, unit: UnitId(id), domain: dom, roe }))
+}
+
+/// Emission posture of the side, a mission or a formation (lot P9.5): `emcon` silent,
+/// navigation, radars or active; None or "inherit" removes a mission's or formation's posture.
+#[tauri::command(async)]
+pub fn sim_doctrine_emcon(sim: tauri::State<'_, Sim>, seq: u32, scope: String, id: u32, emcon: Option<String>) -> Result<(), String> {
+    use storm_core::engine::sense::Emcon;
+    use storm_core::engine::weapons::Level as L;
+    let lv = match scope.as_str() { "side" => L::Side(PLAYER_SIDE), "mission" => L::Mission(id), "formation" => L::Formation(id), x => return Err(format!("unknown scope {x}")) };
+    let em = match emcon.as_deref() { None | Some("inherit") => None, Some(x) => Some(Emcon::parse(x).ok_or("unknown emission state")?) };
+    sim.send(Ctl::Order(seq, Command::SetLevelEmcon { level: lv, emcon: em }))
 }
 
 // ---- "Why?" (lot P9.6): what the unit is doing and why it does not fire ------------------------
@@ -1908,8 +1941,26 @@ pub fn sim_why(sim: tauri::State<'_, Sim>, id: u32) -> Result<Vec<WhyLine>, Stri
                     }
                 }
                 if free > 0 { say("ok", "why.free_engages", &[&free.to_string()]); }
+                // Lot P9.6: the tactical side of the automatic engagement. Every fire-control
+                // channel busy guiding earlier rounds: the next shot waits for one.
+                if free + tight + hold > 0 && let Some((held, cap)) = e.channels_in_use(u.id) && held >= cap {
+                    say("warn", if cap == 0 { "why.no_channel" } else { "why.channels_busy" }, &[&held.to_string(), &cap.to_string()]);
+                }
                 if tight > 0 { if tight_id == 0 { say("warn", "why.tight_unidentified", &[&tight.to_string()]) } else { say("warn", "why.tight", &[&tight.to_string()]) } }
                 if hold > 0 { say("warn", "why.hold", &[&hold.to_string()]); }
+            }
+        }
+        // Lot P9.6: its last shot in the past two minutes, and at what (the target it chose).
+        {
+            use storm_core::engine::weapons::{Aim, Event as Ev};
+            let now = e.tick().0;
+            let last = e.engagements().iter().rev().take_while(|x| now.saturating_sub(ev_tick(x)) <= 12_000).find_map(|x| match *x {
+                Ev::Launch { t, shooter, weapon, aim, .. } if shooter == u.id => Some((t, e.weapon_model(weapon).map(|m| m.name.clone()).unwrap_or_default(), match aim { Aim::Contact(c) => Some(c), _ => None })),
+                _ => None,
+            });
+            if let Some((tt, w, c)) = last {
+                let ago = format!("{:.0}", (now.saturating_sub(tt.0)) as f64 * TICK_S);
+                match c { Some(c) => say("ok", "why.last_shot_at", &[&w, &c.to_string(), &ago]), None => say("ok", "why.last_shot", &[&w, &ago]) }
             }
         }
         // Radars off.
@@ -1918,6 +1969,17 @@ pub fn sim_why(sim: tauri::State<'_, Sim>, id: u32) -> Result<Vec<WhyLine>, Stri
         if out.is_empty() { out.push(WhyLine { level: "info", text: t("why.nothing", &[]) }); }
         out
     })
+}
+
+/// Instant of an engagement event (lot P9.6).
+fn ev_tick(x: &storm_core::engine::weapons::Event) -> u64 {
+    use storm_core::engine::weapons::Event as Ev;
+    match *x {
+        Ev::Launch { t, .. } | Ev::Arrival { t, .. } | Ev::Lost { t, .. } | Ev::Lock { t, .. } | Ev::LockLost { t, .. } | Ev::Effect { t, .. } | Ev::Decoy { t, .. }
+        | Ev::Seduced { t, .. } | Ev::SystemHit { t, .. } | Ev::Sunk { t, .. } | Ev::Intercept { t, .. } | Ev::Refused { t, .. } | Ev::DirectShot { t, .. } => t.0,
+        #[allow(unreachable_patterns)]
+        _ => u64::MAX,
+    }
 }
 
 // ---- Missions and objectives of the player (lot P9.4) -----------------------------------------
@@ -1931,7 +1993,8 @@ static LAST_MISSION: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32
 /// `alt` (m) for the air missions, `domains` "surface" and/or "land" for a strike.
 #[tauri::command(async)]
 #[allow(clippy::too_many_arguments)]
-pub fn sim_mission_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: f64, lon: f64, radius_km: f64, alt: Option<f64>, domains: Option<Vec<String>>) -> Result<u32, String> {
+pub fn sim_mission_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: f64, lon: f64, radius_km: f64, alt: Option<f64>, domains: Option<Vec<String>>,
+                       lead: Option<u32>, fallback_lat: Option<f64>, fallback_lon: Option<f64>) -> Result<u32, String> {
     use storm_core::engine::missions::{MissionKind as K, Zone};
     use storm_core::engine::sense::{LAND, SURFACE};
     use std::sync::atomic::Ordering;
@@ -1951,6 +2014,9 @@ pub fn sim_mission_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: 
         "ground_attack" => K::GroundAttack { zone },
         "ground_defend" => K::GroundDefend { zone },
         "recon" => K::Recon { zone },
+        // Lot P9.4: escort of another mission's aircraft; delaying action with its fallback point.
+        "escort" => K::Escort { lead: lead.ok_or("escort without a mission to escort")? },
+        "ground_delay" => K::GroundDelay { zone, fallback: (fallback_lat.ok_or("no fallback point")? * DEG, fallback_lon.ok_or("no fallback point")? * DEG) },
         x => return Err(format!("unknown mission kind {x}")),
     };
     let free = sim.inspect(|e| e.next_mission_id(PLAYER_SIDE))?;
@@ -1958,6 +2024,44 @@ pub fn sim_mission_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: 
     LAST_MISSION.store(id, Ordering::Relaxed);
     sim.send(Ctl::Order(seq, Command::DefineMission { id, side: PLAYER_SIDE, kind: k }))?;
     Ok(id)
+}
+
+/// New objective of the player's side (lot P9.4): `kind` hold, take, deny, destroy (zone in
+/// degrees and km), protect (`unit`), endure (`minutes` from now); `domains` air, surface,
+/// subsurface, land for « deny ».
+#[tauri::command(async)]
+#[allow(clippy::too_many_arguments)]
+pub fn sim_objective_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: Option<f64>, lon: Option<f64>, radius_km: Option<f64>, domains: Option<Vec<String>>,
+                         unit: Option<u32>, minutes: Option<f64>, value: f64, phase: u32) -> Result<u32, String> {
+    use storm_core::engine::missions::{PlayerObjective as P, Zone};
+    use storm_core::engine::sense::{AIR, LAND, SUBSURFACE, SURFACE};
+    use std::sync::atomic::Ordering;
+    let zone = || -> Result<Zone, String> { Ok(Zone { lat: lat.ok_or("no zone")? * DEG, lon: lon.ok_or("no zone")? * DEG, radius: radius_km.ok_or("no zone")?.clamp(0.5, 500.0) * 1000.0 }) };
+    let now = sim.inspect(|e| e.tick())?;
+    let k = match kind.as_str() {
+        "hold" => P::Hold { zone: zone()? },
+        "take" => P::Take { zone: zone()? },
+        "deny" => {
+            let bits = domains.unwrap_or_default().iter().fold(0u8, |b, x| b | match x.as_str() { "air" => AIR, "surface" => SURFACE, "subsurface" => SUBSURFACE, "land" => LAND, _ => 0 });
+            P::Deny { zone: zone()?, domains: if bits == 0 { AIR | SURFACE | SUBSURFACE | LAND } else { bits } }
+        }
+        "destroy" => P::Destroy { zone: zone()? },
+        "protect" => P::Protect { unit: UnitId(unit.ok_or("no unit to protect")?) },
+        "endure" => P::Endure { until: storm_core::time::Tick(now.0 + (minutes.unwrap_or(60.0).clamp(1.0, 7.0 * 24.0 * 60.0) * 60.0 / TICK_S) as u64) },
+        x => return Err(format!("unknown objective kind {x}")),
+    };
+    let free = sim.inspect(|e| e.next_objective_id(PLAYER_SIDE))?;
+    let id = free.max(LAST_OBJECTIVE.load(Ordering::Relaxed) + 1);
+    LAST_OBJECTIVE.store(id, Ordering::Relaxed);
+    sim.send(Ctl::Order(seq, Command::DefineObjective { id, side: PLAYER_SIDE, kind: k, value, phase }))?;
+    Ok(id)
+}
+static LAST_OBJECTIVE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
+/// Remove an objective the player defined (lot P9.4).
+#[tauri::command(async)]
+pub fn sim_objective_remove(sim: tauri::State<'_, Sim>, seq: u32, id: u32) -> Result<(), String> {
+    sim.send(Ctl::Order(seq, Command::RemoveObjective { id }))
 }
 
 #[tauri::command(async)]
@@ -1976,6 +2080,8 @@ pub struct PlanMission {
     lon: f64,
     radius_km: f64,
     alt: Option<f64>,
+    /// Escort: the mission it escorts.
+    lead: Option<u32>,
     /// Units assigned, and how many it has had.
     units: Vec<u32>,
     had: u32,
@@ -1983,6 +2089,10 @@ pub struct PlanMission {
 
 #[derive(serde::Serialize)]
 pub struct PlanObjective {
+    /// Number, and whether the player defined it (he may remove it); zone (degrees, km) if any.
+    id: u32,
+    own: bool,
+    zone: Option<(f64, f64, f64)>,
     name: String,
     /// Dictionary key of its kind ("obj.hold"…) and the referee's judgement ("pending"…).
     kind: String,
@@ -2005,11 +2115,13 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
             PlanMission {
                 id: m.id, name: m.name.clone(), kind: m.kind.label().into(),
                 state: match m.state { S::Active => "active", S::Done => "done", S::Failed => "failed", S::Cancelled => "cancelled" }.into(),
-                lat: z.map_or(0.0, |z| z.lat / DEG), lon: z.map_or(0.0, |z| z.lon / DEG), radius_km: z.map_or(0.0, |z| z.radius / 1000.0), alt,
+                lat: z.map_or(0.0, |z| z.lat / DEG), lon: z.map_or(0.0, |z| z.lon / DEG), radius_km: z.map_or(0.0, |z| z.radius / 1000.0), alt, lead: match m.kind { K::Escort { lead } => Some(lead), _ => None },
                 units: m.legs.keys().map(|u| u.0).collect(), had: m.had,
             }
         }).collect();
         let objectives = e.objectives().iter().filter(|o| o.side == PLAYER_SIDE).map(|o| PlanObjective {
+            id: o.id, own: o.id & storm_core::engine::missions::PLAYER_OBJECTIVE != 0,
+            zone: match &o.kind { O::Hold { zone } | O::Take { zone } | O::Deny { zone, .. } | O::Destroy { zone, .. } => Some((zone.lat / DEG, zone.lon / DEG, zone.radius / 1000.0)), _ => None },
             name: o.name.clone(),
             kind: match o.kind { O::Hold { .. } => "obj.hold", O::Take { .. } => "obj.take", O::Deny { .. } => "obj.deny", O::Destroy { .. } => "obj.destroy", O::Protect { .. } => "obj.protect", O::Endure { .. } => "obj.endure" }.into(),
             status: match e.objective_status(o) { Status::Pending => "pending", Status::Achieved => "achieved", Status::Failed => "failed" }.into(),

@@ -65,20 +65,35 @@ function usePoll(cmd, args, ms) {
 // ---- Engagement journal ---------------------------------------------------------------------
 // Lot P9.6: the journal filtered by what happened, the player's losses pinned at the top.
 const LOG_FILTERS = { all: null, losses: ['perte'], hits: ['touche', 'avarie', 'perte'], fire: ['tir', 'guidage', 'leurre', 'rate', 'refus', 'perdu'] };
+/** Lot P9.6: repeated messages folded into one line (same kind and wording, the miss distance
+ *  and hit chance aside, less than two minutes apart): "×4" and the first and last times. */
+function foldLines(lines) {
+  const key = (l) => `${l.kind}|${l.own ? 1 : 0}|${l.text.replace(/\s*\((?:passage|pass)[^)]*\)/g, '').replace(/\d+ %/g, '#')}`;
+  const out = [];
+  for (const l of lines) {
+    const k = key(l), last = out[out.length - 1];
+    if (last && last.k === k && l.tick - last.tick <= 12000) { last.n += 1; last.tick = l.tick; last.text = l.text; }
+    else out.push({ ...l, k, n: 1, first: l.tick });
+  }
+  return out;
+}
 function Journal() {
   const lines = usePoll('sim_log', () => ({ god: ST.ui.ares, max: 400 }), 1000);
   const [filter, setFilter] = useState('all');
   const [mine, setMine] = useState(false);
+  const [fold, setFold] = useState(true);
   if (!lines) return html`<div class="pane"></div>`;
   const kinds = LOG_FILTERS[filter];
-  const shown = lines.filter((l) => (!kinds || kinds.includes(l.kind)) && (!mine || l.own));
+  const kept = lines.filter((l) => (!kinds || kinds.includes(l.kind)) && (!mine || l.own));
+  const shown = fold ? foldLines(kept) : kept;
   // Pinned: the last three losses of the player's own units.
   const pinned = lines.filter((l) => l.kind === 'perte' && l.own).slice(-3).reverse();
-  return html`<div class="pane" id="englog"><div class="hd"><b>${t('log.title')}</b><span>${shown.length} / ${lines.length}</span>${ST.ui.ares ? html`<span>· ${t('ui.ares_mode')}</span>` : ''}</div>
+  return html`<div class="pane" id="englog"><div class="hd"><b>${t('log.title')}</b><span>${kept.length} / ${lines.length}</span>${ST.ui.ares ? html`<span>· ${t('ui.ares_mode')}</span>` : ''}</div>
     <div class="tools"><span class="seg">${Object.keys(LOG_FILTERS).map((k) => html`<button class=${filter === k ? 'on' : ''} onClick=${() => setFilter(k)}>${t(`log.filter.${k}`)}</button>`)}</span>
-      <label><input type="checkbox" checked=${mine} onChange=${(e) => setMine(e.target.checked)} /> ${t('log.mine')}</label></div>
+      <label><input type="checkbox" checked=${mine} onChange=${(e) => setMine(e.target.checked)} /> ${t('log.mine')}</label>
+      <label><input type="checkbox" checked=${fold} onChange=${(e) => setFold(e.target.checked)} /> ${t('log.fold')}</label></div>
     ${pinned.length ? html`<div class="pinned">${pinned.map((l) => html`<div class=${`l ${l.kind} own`}><span>${fmtClock(l.tick)}</span> ${l.text}</div>`)}</div>` : ''}
-    ${shown.length ? shown.slice().reverse().map((l) => html`<div class=${`l ${l.kind}${l.own ? ' own' : ''}`}><span>${fmtClock(l.tick)}</span> ${l.text}</div>`)
+    ${shown.length ? shown.slice().reverse().map((l) => html`<div class=${`l ${l.kind}${l.own ? ' own' : ''}`}><span>${l.n > 1 ? `${fmtClock(l.first)} → ${fmtClock(l.tick)}` : fmtClock(l.tick)}</span> ${l.text}${l.n > 1 ? html` <b class="times">×${l.n}</b>` : ''}</div>`)
       : html`<div class="empty">${t('log.none')}</div>`}</div>`;
 }
 
@@ -249,8 +264,11 @@ function Todo() {
 }
 
 // ---- Missions and objectives of the player (lot P9.4) -------------------------------------------
-const MISSION_KINDS = [['air_patrol', 'air'], ['sweep', 'air'], ['strike', 'air'], ['sead', 'air'], ['recon', 'any'],
-  ['sea_patrol', 'sea'], ['asw_patrol', 'sea'], ['ground_attack', 'ground'], ['ground_defend', 'ground']];
+const MISSION_KINDS = [['air_patrol', 'air'], ['sweep', 'air'], ['strike', 'air'], ['sead', 'air'], ['escort', 'air'], ['recon', 'any'],
+  ['sea_patrol', 'sea'], ['asw_patrol', 'sea'], ['ground_attack', 'ground'], ['ground_defend', 'ground'], ['ground_delay', 'ground']];
+// Lot P9.4: objectives the player defines (zone ones are drawn on the map).
+const PLAYER_OBJ_KINDS = [['hold', true], ['take', true], ['deny', true], ['destroy', true], ['protect', false], ['endure', false]];
+const OBJ_DOMS = [['air', 'dom.air'], ['surface', 'dom.surface'], ['subsurface', 'dom.subsurface'], ['land', 'dom.ground']];
 const AIR_ALTS = [150, 1000, 3000, 6000, 9000];
 const STATE_KEY = { active: 'mission.active', done: 'mission.done', failed: 'mission.failed', cancelled: 'mission.cancelled' };
 const OBJ_STATUS = { pending: 'obj.pending', achieved: 'obj.achieved', failed: 'obj.failed' };
@@ -264,12 +282,58 @@ function Missions() {
   const [assign, setAssign] = useState(true);
   const [showOld, setShowOld] = useState(false);
   const [open, setOpen] = useState(null);
+  const [lead, setLead] = useState(null);
+  const [okind, setOkind] = useState('hold');
+  const [oval, setOval] = useState(100);
+  const [ophase, setOphase] = useState(0);
+  const [odom, setOdom] = useState({ air: true, surface: true, subsurface: true, land: true });
+  const [omin, setOmin] = useState(120);
+  const [over, setOver] = useState(null);
   if (!v) return html`<div class="pane"></div>`;
-  const air = (MISSION_KINDS.find((k) => k[0] === kind) || [])[1] === 'air';
+  const air = (MISSION_KINDS.find((k) => k[0] === kind) || [])[1] === 'air' && kind !== 'escort';
   const sel = ST.ui.selected.filter((id) => { const m = ST.meta.get(id); return m && m.side === 0; });
   const draw = () => {
     const spec = { kind, assign, alt: air ? (kind === 'strike' && alt === 6000 ? 300 : alt) : null, domains: kind === 'strike' ? Object.keys(dom).filter((k) => dom[k]) : null };
     tauri.event.emitTo('main', 'draw_mission', spec).catch((e) => report('draw', e));
+  };
+  // Escort (lot P9.4): no zone, it follows the aircraft of the mission it escorts.
+  const leads = v.missions.filter((m) => m.state === 'active' && m.lead == null && /^mk\.(air_patrol|sweep|strike|sead|recon)$/.test(m.kind));
+  const escort = async () => {
+    const l = lead ?? (leads[0] && leads[0].id);
+    if (l == null) return;
+    try {
+      const id = await invoke('sim_mission_new', { seq: 0, kind: 'escort', lat: 0, lon: 0, radiusKm: 1, alt: null, domains: null, lead: l, fallbackLat: null, fallbackLon: null });
+      if (assign && sel.length) setTimeout(() => each(sel, { kind: 'assign', mission: id }), 300);
+    } catch (e) { report('mission', e); }
+  };
+  // Objectives (lot P9.4): a zone drawn on the map, the selection to protect, or a duration.
+  const zoneObj = (PLAYER_OBJ_KINDS.find((k) => k[0] === okind) || [])[1];
+  const newObjective = () => {
+    const base = { seq: 0, kind: okind, value: oval, phase: ophase, domains: okind === 'deny' ? Object.keys(odom).filter((k) => odom[k]) : null };
+    if (zoneObj) { tauri.event.emitTo('main', 'draw_objective', { objective: okind, value: oval, phase: ophase, domains: base.domains }).catch((e) => report('draw', e)); return; }
+    if (okind === 'protect') { for (const unit of sel) invoke('sim_objective_new', { ...base, lat: null, lon: null, radiusKm: null, unit, minutes: null }).catch((e) => report('objective', e)); return; }
+    invoke('sim_objective_new', { ...base, lat: null, lon: null, radiusKm: null, unit: null, minutes: omin }).catch((e) => report('objective', e));
+  };
+  // Drag and drop (lot P9.4): a unit of the selection, or the whole selection, onto a mission.
+  // Pointer events rather than HTML drag and drop, which the web views of Windows and Linux treat
+  // differently: press on a chip, move over a mission, release.
+  const dragIds = (e, ids) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const ghost = document.createElement('div');
+    ghost.className = 'dragghost'; ghost.textContent = ids.length > 1 ? t('mission.drag_all', ids.length) : name(ids[0]);
+    document.body.appendChild(ghost);
+    const at = (ev) => { const el = document.elementFromPoint(ev.clientX, ev.clientY); const m = el && el.closest('[data-mid]'); return m ? Number(m.dataset.mid) : null; };
+    const move = (ev) => { ghost.style.left = `${ev.clientX + 12}px`; ghost.style.top = `${ev.clientY + 8}px`; setOver(at(ev)); };
+    const up = (ev) => {
+      window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up);
+      ghost.remove(); setOver(null);
+      const mid = at(ev);
+      const m = mid != null && v.missions.find((x) => x.id === mid);
+      if (m && m.state === 'active') each(ids, { kind: 'assign', mission: mid });
+    };
+    move(e);
+    window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
   };
   const each = (ids, args) => { for (const unit of ids) invoke('sim_order', { seq: 0, unit, ...args }).catch(() => {}); };
   const name = (id) => { const m = ST.meta.get(id); return m ? m.name : `#${id}`; };
@@ -284,12 +348,19 @@ function Missions() {
         <label><input type="checkbox" checked=${dom.surface} onChange=${(e) => setDom({ ...dom, surface: e.target.checked })} /> ${t('dom.surface')}</label>
         <label><input type="checkbox" checked=${dom.land} onChange=${(e) => setDom({ ...dom, land: e.target.checked })} /> ${t('dom.ground')}</label></div>` : ''}
       <div class="row"><label><input type="checkbox" checked=${assign} onChange=${(e) => setAssign(e.target.checked)} /> ${t('mission.assign_selection', sel.length)}</label></div>
-      <div class="row"><span class="cut"><button onClick=${draw}>${t('mission.draw')}</button></span><span class="hint">${t('mission.draw_how')}</span></div>
+      ${kind === 'escort' ? html`<div class="row"><span class="k">${t('mission.escorted')}</span>${leads.length
+          ? html`<select value=${lead ?? leads[0].id} onChange=${(e) => setLead(Number(e.target.value))}>${leads.map((m) => html`<option value=${m.id}>${m.name}</option>`)}</select>`
+          : html`<span class="hint">${t('mission.no_lead')}</span>`}</div>
+        <div class="row"><span class="cut"><button disabled=${!leads.length} onClick=${escort}>${t('mission.create_escort')}</button></span></div>`
+        : html`<div class="row"><span class="cut"><button onClick=${draw}>${t('mission.draw')}</button></span><span class="hint">${t(kind === 'ground_delay' ? 'mission.draw_how_delay' : 'mission.draw_how')}</span></div>`}
     </div>
+    ${sel.length ? html`<div class="dragsel"><span class="k">${t('mission.drag_hint')}</span>
+      <span class="chip all" onMouseDown=${(e) => dragIds(e, sel)}>${t('mission.drag_all', sel.length)}</span>
+      ${sel.slice(0, 6).map((id) => html`<span class="chip" onMouseDown=${(e) => dragIds(e, [id])}>${name(id)}</span>`)}${sel.length > 6 ? html`<span class="k">+${sel.length - 6}</span>` : ''}</div>` : ''}
     <div class="lab sect">${t('mission.list')}<label class="old"><input type="checkbox" checked=${showOld} onChange=${(e) => setShowOld(e.target.checked)} /> ${t('mission.show_ended')}</label></div>
-    ${list.length ? list.map((m) => html`<div key=${m.id} class=${`mission ${m.state}${m.units.length ? '' : ' empty'}`}>
+    ${list.length ? list.map((m) => html`<div key=${m.id} class=${`mission ${m.state}${m.units.length ? '' : ' empty'}${over === m.id ? ' dropping' : ''}`} data-mid=${m.id}>
         <div class="top" onClick=${() => setOpen(open === m.id ? null : m.id)}>
-          <b>${m.name}</b><span class="kind">${t(m.kind)}${m.alt != null ? ` · ${fmtAlt(m.alt)}` : ''}</span>
+          <b>${m.name}</b><span class="kind">${t(m.kind)}${m.alt != null ? ` · ${fmtAlt(m.alt)}` : ''}${m.lead != null ? ` · ${(v.missions.find((x) => x.id === m.lead) || {}).name || ''}` : ''}</span>
           <span class="st">${t(STATE_KEY[m.state])} · ${t('mission.units', m.units.length)}</span></div>
         ${open === m.id ? html`<div class="body">
           ${m.units.length ? html`<ul>${m.units.map((id) => html`<li onClick=${() => { selectUnits([id]); centre([id]); }}>${name(id)}</li>`)}</ul>` : html`<div class="empty">${t('mission.no_units')}</div>`}
@@ -301,8 +372,19 @@ function Missions() {
         </div>` : ''}</div>`)
       : html`<div class="empty">${t('mission.none')}</div>`}
     <div class="lab sect">${t('mission.objectives')}</div>
+    <div class="newm newobj">
+      <div class="lab">${t('obj.new')}</div>
+      <div class="kinds">${PLAYER_OBJ_KINDS.map(([k]) => html`<button class=${okind === k ? 'on' : ''} onClick=${() => setOkind(k)}>${t(`obj.${k}`)}</button>`)}</div>
+      <div class="row"><span class="k">${t('obj.value_k')}</span><input type="number" min="0" max="1000" step="10" value=${oval} onInput=${(e) => setOval(Number(e.target.value) || 0)} />
+        <span class="k">${t('obj.phase_k')}</span><input type="number" min="0" max="9" value=${ophase} onInput=${(e) => setOphase(Math.max(0, Number(e.target.value) || 0))} /></div>
+      ${okind === 'deny' ? html`<div class="row"><span class="k">${t('obj.domains')}</span>${OBJ_DOMS.map(([k, l]) => html`<label><input type="checkbox" checked=${odom[k]} onChange=${(e) => setOdom({ ...odom, [k]: e.target.checked })} /> ${t(l)}</label>`)}</div>` : ''}
+      ${okind === 'endure' ? html`<div class="row"><span class="k">${t('obj.minutes')}</span><input type="number" min="1" step="15" value=${omin} onInput=${(e) => setOmin(Math.max(1, Number(e.target.value) || 1))} /></div>` : ''}
+      <div class="row"><span class="cut"><button disabled=${okind === 'protect' && !sel.length} onClick=${newObjective}>${t(zoneObj ? 'obj.draw' : okind === 'protect' ? 'obj.protect_sel' : 'obj.create', sel.length)}</button></span>
+        ${zoneObj ? html`<span class="hint">${t('mission.draw_how')}</span>` : ''}</div>
+    </div>
     ${v.objectives.length ? v.objectives.map((o) => html`<div class=${`objective ${o.status}${o.phase > v.phase ? ' later' : ''}`}>
-        <b>${o.name}</b><span class="kind">${t(o.kind)} · ${t('mission.phase', o.phase)} · ${t('obj.value', n0(o.value))}</span><span class="st">${t(OBJ_STATUS[o.status])}</span></div>`)
+        <b onClick=${() => o.zone && tauri.event.emit('focus', { lat: o.zone[0], lon: o.zone[1] }).catch(() => {})}>${o.name}</b><span class="kind">${t(o.kind)} · ${t('mission.phase', o.phase)} · ${t('obj.value', n0(o.value))}</span><span class="st">${t(OBJ_STATUS[o.status])}</span>
+        ${o.own ? html`<button class="mini" title=${t('obj.remove')} onClick=${() => invoke('sim_objective_remove', { seq: 0, id: o.id }).catch((e) => report('objective', e))}>✕</button>` : ''}</div>`)
       : html`<div class="empty">${t('obj.none')}</div>`}
   </div>`;
 }
@@ -336,21 +418,23 @@ function Doctrine() {
   if (!v) return html`<div class="pane"></div>`;
   const set = (scope, id, level) => invoke('sim_doctrine_set', { seq: 0, scope, id, level, overwrite }).catch((e) => report('doctrine', e));
   const setDom = (scope, id, domain, level) => invoke('sim_doctrine_domain', { seq: 0, scope, id, domain, level }).catch((e) => report('doctrine', e));
-  // Lot P9.5: emissions for every unit of a level at once (applied to each unit now).
-  const emc = (ids) => html`<span class="seg emc"><span class="k">${t('card.emissions')}</span>${[['silent', 'btn.emcon_silent'], ['navigation', 'btn.emcon_nav'], ['radars', 'btn.emcon_radars'], ['active', 'btn.emcon_active']]
-    .map(([k, l]) => html`<button onClick=${() => { for (const unit of ids) invoke('sim_order', { seq: 0, unit, kind: 'emcon', level: k }).catch(() => {}); }}>${t(l)}</button>`)}</span>`;
+  // Lot P9.5: emission posture kept by the level (applied to its units now, and to units that
+  // join the mission later); 'inherit' removes a mission's or formation's posture.
+  const setEmc = (scope, id, emcon) => invoke('sim_doctrine_emcon', { seq: 0, scope, id, emcon }).catch((e) => report('doctrine', e));
+  const emc = (scope, id, cur) => html`<span class="seg emc"><span class="k">${t('card.emissions')}</span>${[...(scope === 'side' ? [] : [['inherit', 'doc.inherit']]), ['silent', 'btn.emcon_silent'], ['navigation', 'btn.emcon_nav'], ['radars', 'btn.emcon_radars'], ['active', 'btn.emcon_active']]
+    .map(([k, l]) => html`<button class=${(cur || 'emcon.inherit') === `emcon.${k}` ? 'on' : ''} onClick=${() => setEmc(scope, id, k)}>${t(l)}</button>`)}</span>`;
   // Lot P9.5: rules by domain of contact at this level (inherit: the general rules of the line).
   const doms = (scope, id, codes) => html`<div class="ddom">${DOM_ROE.map(([k, l], i) => html`<label class=${codes[i] ? 'own' : ''}><span>${t(l)}</span>
     <select value=${['inherit', 'free', 'tight', 'hold'][codes[i]]} onChange=${(e) => setDom(scope, id, k, e.target.value)}>${[['inherit', 'doc.inherit'], ['free', 'btn.roe_free'], ['tight', 'btn.roe_tight'], ['hold', 'btn.roe_hold']].map(([v, lb]) => html`<option value=${v}>${t(lb)}</option>`)}</select></label>`)}</div>`;
   const row = (scope, r) => html`<div class="drow" key=${`${scope}${r.id}`}><b>${r.name}</b><span class="n">${t('mission.units', r.units)}</span>
     <span class="seg">${DOC_LEVELS.map(([k, l]) => html`<button class=${(r.roe || 'roe.inherit') === (k === 'inherit' ? 'roe.inherit' : `roe.${k}`) ? 'on' : ''} onClick=${() => set(scope, r.id, k)}>${t(l)}</button>`)}</span></div>
-    ${doms(scope, r.id, r.dom)}<div class="ddom">${emc(r.ids)}</div>`;
+    ${doms(scope, r.id, r.dom)}<div class="ddom">${emc(scope, r.id, r.emcon)}</div>`;
   return html`<div class="pane" id="doctrine"><div class="hd"><b>${t('panel.doctrine')}</b><span>${t('doc.own_n', v.own)}</span></div>
     <div class="tools"><label><input type="checkbox" checked=${overwrite} onChange=${(e) => setOverwrite(e.target.checked)} /> ${t('doc.overwrite')}</label></div>
     <div class="note">${t('doc.rule')}</div>
     <div class="lab sect">${t('doc.side')}</div>
     <div class="drow"><b>${t('doc.side_name')}</b><span class="seg">${DOC_LEVELS.slice(1).map(([k, l]) => html`<button class=${v.side === `roe.${k}` ? 'on' : ''} onClick=${() => set('side', 0, k)}>${t(l)}</button>`)}</span></div>
-    ${doms('side', 0, v.side_dom)}<div class="ddom">${emc([...ST.meta.values()].filter((m) => m.side === 0).map((m) => m.id))}</div>
+    ${doms('side', 0, v.side_dom)}<div class="ddom">${emc('side', 0, v.side_emcon)}</div>
     <div class="lab sect">${t('doc.missions')}</div>
     ${v.missions.length ? v.missions.map((r) => row('mission', r)) : html`<div class="empty">${t('mission.none')}</div>`}
     <div class="lab sect">${t('doc.formations')}</div>
@@ -1011,7 +1095,9 @@ async function refreshCard() {
       if (keyOf(CARD.pending.get(id)) === u.emcon) CARD.pending.delete(id);
       const pending = CARD.pending.get(id);
       const note = pending ? `<div class="note">${t('card.order_sent')}</div>` : '';
-      emcon = own ? `<div class="lab">${t('card.emissions')}</div><div class="seg">${LEVELS.map(([k, key, b]) => `<button data-emcon="${k}" class="${pending === k ? 'pending' : !pending && u.emcon === key ? 'on' : ''}">${t(b)}</button>`).join('')}</div>${note}` : '';
+      // Lot P9.3: the posture its levels ask for, and where it comes from.
+      const want = u.emcon_want ? `<span class="from">${esc(t('card.emcon_want', t(u.emcon_want), u.emcon_from || ''))}</span>` : '';
+      emcon = own ? `<div class="lab">${t('card.emissions')}${want}</div><div class="seg">${LEVELS.map(([k, key, b]) => `<button data-emcon="${k}" class="${pending === k ? 'pending' : !pending && u.emcon === key ? 'on' : ''}">${t(b)}</button>`).join('')}</div>${note}` : '';
       if (!emcon) row(t('card.emissions'), t(u.emcon));
       row(t('col.sensors'), `<ul class="sensors">${u.sensors.map((x) => `<li class="${x.on ? (x.emits ? 'emit' : 'on') : 'off'}" title="${esc(t(x.kind))} · ${Math.round(x.range_km)} km">${esc(x.name)} <i>${esc(t(x.kind))}</i></li>`).join('')}</ul>`);
     }
@@ -1030,6 +1116,10 @@ async function refreshCard() {
       }
     }
     if (u.formation) row(t('card.formation'), `${esc(u.formation[1])} <button class="mini" data-selform="${u.formation[0]}">${t('btn.select')}</button>`);
+    // Lot P9.3: the rest of the doctrine in force (mission, reflexes, automatic return).
+    if (u.mission) row(t('card.mission'), esc(u.mission[1]));
+    if (own) row(t('card.reflexes'), t(u.reflexes ? 'card.reflexes_on' : 'card.reflexes_off'));
+    if (own && u.kind === 'air') row(t('card.auto_rtb'), u.auto_rtb ? t('card.auto_rtb_on', n0(u.bingo)) : t('card.auto_rtb_none'));
     if (u.vehicle) vehicleRows(u.vehicle, own, row);
     if (u.comms) {
       const c = u.comms;

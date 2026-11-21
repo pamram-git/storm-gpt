@@ -80,6 +80,20 @@ pub fn emcon_allows(m: &SensorModel, level: Emcon) -> bool {
     }
 }
 
+/// Emission postures set on a side, a mission or a formation (lot P9.5): applied to the units of
+/// the level when set, and to a unit that joins the mission later. The nearest level counts
+/// (formation, then mission, then side); a unit set one by one keeps its own until the next change.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct LevelEmcon {
+    pub sides: BTreeMap<u8, Emcon>,
+    pub missions: BTreeMap<u32, Emcon>,
+    pub formations: BTreeMap<u32, Emcon>,
+}
+
+impl LevelEmcon {
+    pub fn is_empty(&self) -> bool { self.sides.is_empty() && self.missions.is_empty() && self.formations.is_empty() }
+}
+
 /// Emission state that matches what a unit's sensors do now (the highest level reached).
 pub fn emcon_of(fits: &[Fit], models: &[SensorModel]) -> Emcon {
     let on: Vec<&SensorModel> = fits.iter().filter(|f| f.on).filter_map(|f| models.get(f.model as usize)).filter(|m| m.kind.emits()).collect();

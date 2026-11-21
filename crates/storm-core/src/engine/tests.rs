@@ -2482,3 +2482,71 @@ fn rules_by_domain_of_the_contact() {
     assert!(e.domain_roe().units.is_empty());
     assert_eq!(e.roe_against(UnitId(1), SURFACE), Some(RoeLevel::Hold));
 }
+
+#[test]
+fn emission_postures_by_level() {
+    use crate::engine::weapons::Level;
+    use crate::engine::sense::Emcon;
+    let mut e = Engine::new(4);
+    let radar = e.add_sensor_model(test_sensor(SensorKind::Radar, AIR | SURFACE, 100_000.0, 1.0));
+    for i in 1..=3 {
+        e.spawn(mover(i, 0, 55.0 + 0.01 * i as f64, 18.0, 0.0, 0.0, 0.0)).unwrap();
+        e.fit_sensors(UnitId(i), vec![Fit { model: radar, on: true }]).unwrap();
+    }
+    let z = zone(55.0, 18.0, 20.0);
+    e.define_mission(1, 0, "recce", MissionKind::Recon { zone: z }).unwrap();
+    e.submit(Command::AssignMission { unit: UnitId(1), mission: 1 });
+    e.submit(Command::SetLevelEmcon { level: Level::Mission(1), emcon: Some(Emcon::Silent) });
+    e.run_until(Tick(100));
+    assert_eq!(e.emcon(UnitId(1)), Emcon::Silent);
+    assert_eq!(e.emcon(UnitId(2)), Emcon::Radars);
+    assert_eq!(e.emcon_wanted(UnitId(1)), Some((Level::Mission(1), Emcon::Silent)));
+    // A unit that joins the mission later takes its posture.
+    e.submit(Command::AssignMission { unit: UnitId(2), mission: 1 });
+    e.run_until(Tick(200));
+    assert_eq!(e.emcon(UnitId(2)), Emcon::Silent);
+    // The side's posture reaches every unit; the mission's stays the nearer level for its units.
+    e.submit(Command::SetLevelEmcon { level: Level::Side(0), emcon: Some(Emcon::Radars) });
+    e.run_until(Tick(300));
+    assert_eq!(e.emcon(UnitId(3)), Emcon::Radars);
+    assert_eq!(e.emcon_wanted(UnitId(3)), Some((Level::Side(0), Emcon::Radars)));
+    assert_eq!(e.emcon_wanted(UnitId(1)), Some((Level::Mission(1), Emcon::Silent)));
+    // Saved and read back alike; a side cannot drop its posture, a mission can.
+    let back = Engine::from_snapshot(&Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap()).unwrap();
+    assert_eq!(back.fingerprint(), e.fingerprint());
+    assert_eq!(back.level_emcon(), e.level_emcon());
+    let before = e.stats().orders_rejected;
+    e.submit(Command::SetLevelEmcon { level: Level::Side(0), emcon: None });
+    e.submit(Command::SetLevelEmcon { level: Level::Mission(1), emcon: None });
+    e.run_until(Tick(400));
+    assert_eq!(e.stats().orders_rejected, before + 1);
+    assert!(e.level_emcon().missions.is_empty());
+}
+
+#[test]
+fn the_player_defines_and_removes_objectives() {
+    use crate::engine::missions::{ObjectiveKind, PlayerObjective, Objective};
+    let mut e = Engine::new(4);
+    e.spawn(mover(1, 0, 55.0, 18.0, 0.0, 0.0, 0.0)).unwrap();
+    e.add_objective(Objective { id: 7, side: 0, name: "scenario".into(), kind: ObjectiveKind::Endure { until: Tick(1) }, value: 10.0, phase: 0 }).unwrap();
+    let id = e.next_objective_id(0);
+    let z = zone(55.0, 18.0, 5.0);
+    e.submit(Command::DefineObjective { id, side: 0, kind: PlayerObjective::Hold { zone: z }, value: 50.0, phase: 0 });
+    e.submit(Command::DefineObjective { id: id + 1, side: 0, kind: PlayerObjective::Protect { unit: UnitId(1) }, value: 20.0, phase: 0 });
+    // Wrong side range, unit of another side, scenario objective: refused.
+    e.submit(Command::DefineObjective { id: 5, side: 0, kind: PlayerObjective::Take { zone: z }, value: 1.0, phase: 0 });
+    e.run_until(Tick(100));
+    assert_eq!(e.objectives().len(), 3);
+    let o = e.objectives().iter().find(|o| o.id == id).unwrap();
+    assert!(o.name.starts_with("HOLD-") && matches!(o.kind, ObjectiveKind::Hold { .. }));
+    assert_eq!(e.next_objective_id(0), id + 2);
+    let back = Engine::from_snapshot(&Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap()).unwrap();
+    assert_eq!(back.fingerprint(), e.fingerprint());
+    assert_eq!(back.objectives().len(), 3);
+    let before = e.stats().orders_rejected;
+    e.submit(Command::RemoveObjective { id });
+    e.submit(Command::RemoveObjective { id: 7 });
+    e.run_until(Tick(200));
+    assert_eq!(e.stats().orders_rejected, before + 1);
+    assert_eq!(e.objectives().len(), 2);
+}

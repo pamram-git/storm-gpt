@@ -12,7 +12,7 @@ const MENUBAR = (() => {
     ['time', [[ 'time:play', 'act', 'Space' ], [ 'time:faster', 'act', '+' ], [ 'time:slower', 'act', '−' ], '-', [ 'time:until', 'act' ], [ 'time:stops', 'act' ]]],
     ['view', [{ sub: 'menu.view.ui', items: [[ 'view:ui:nuit' ], [ 'view:ui:jour' ]] },
       { sub: 'menu.view.theme', items: [[ 'view:theme:standard' ], [ 'view:theme:modern' ], [ 'view:theme:futurist' ], [ 'view:theme:jour' ], '-', [ 'view:theme:graphite-nuit' ], [ 'view:theme:graphite-jour' ]] },
-      { sub: 'menu.view.symbols', items: [[ 'view:symb:ntds' ], [ 'view:symb:app6' ]] }, [ 'view:3d', C ], '-',
+      { sub: 'menu.view.symbols', items: [[ 'view:symb:ntds' ], [ 'view:symb:app6' ]] }, [ 'view:3d', C ], [ 'view:altstalk', C ], '-',
       [ 'layer:night', C ], [ 'layer:weather', C ], [ 'layer:landcover', C ], [ 'layer:nets', C ], [ 'layer:ai', C ], [ 'layer:ranges', C ], '-',
       [ 'view:ares', C ], [ 'view:banner', C ]]],
     ['windows', [[ 'panel:oob', 'act', 'F6' ], [ 'panel:card', 'act', 'F2' ], [ 'panel:contacts', 'act', 'F3' ], [ 'panel:journal', 'act', 'F4' ], [ 'panel:ai', 'act', 'F5' ], '-',

@@ -406,3 +406,14 @@ body.panel[data-compact="1"] #options .orow{padding:2px 12px}
 #card .domroe{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:4px 0 8px}
 #card .domroe b{font-weight:500;color:var(--t1);min-width:64px}
 #doctrine .emc .k{font-size:12px;color:var(--t4);margin-right:6px}#doctrine .emc button{height:22px;padding:0 8px;font-size:12px}
+#englog .l .times{color:var(--t3);font-weight:600;margin-left:4px;font-size:12px}
+/* Lot P9.4: drag the selection onto a mission; objectives of the player */
+#missions .dragsel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}
+#missions .dragsel .k{color:var(--t4);font-size:12px;margin-right:4px}
+#missions .dragsel .chip{padding:3px 8px;border:1px solid var(--line2,var(--line));background:var(--bg2,transparent);color:var(--t2);font-size:12px;cursor:grab;user-select:none}
+#missions .dragsel .chip.all{color:var(--t1);border-color:var(--acc,#86a6bf)}
+#missions .mission.dropping{outline:2px dashed var(--acc,#86a6bf);outline-offset:-2px}
+#missions .newobj input[type=number]{width:70px;margin:0 10px 0 4px}
+#missions .objective .mini{margin-left:8px}
+#missions .objective b{cursor:pointer}
+.dragghost{position:fixed;z-index:50;pointer-events:none;padding:3px 8px;background:var(--panel,#222);border:1px solid var(--acc,#86a6bf);color:var(--t1,#ddd);font-size:12px}
