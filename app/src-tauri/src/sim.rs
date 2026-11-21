@@ -610,6 +610,8 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
         // Lot P9.3: attack a contact with whatever reaches it, closing in if needed; cancel it.
         "attack" => Command::Attack { unit: id, contact: contact.ok_or("contact")? },
         "cancel_attack" => Command::CancelAttack { unit: id },
+        // Lot P9.5: the unit drops its own rules and inherits them again.
+        "clear_roe" => Command::ClearRoe { unit: id },
         "roads" => Command::SetRoads { unit: id, roads: level.as_deref() != Some("off") },
         // Lot P9.4: join a mission of its side, or leave its mission.
         "assign" => Command::AssignMission { unit: id, mission: mission.ok_or("mission")? },
@@ -782,6 +784,10 @@ pub struct UnitCard {
     snorkel: f64,
     /// Ground vehicle told to keep off the roads.
     off_road: bool,
+    /// Lot P9.5: where its rules of engagement come from, in words ("mission CAP-1").
+    roe_from: String,
+    /// Whether the unit has rules of its own (it can drop them and inherit again).
+    roe_own: bool,
 }
 
 #[derive(serde::Serialize)]
@@ -1023,7 +1029,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         ceiling: match u.motion { Motion::Air(i) => e.air_model(i).map_or(0.0, |m| m.ceiling), _ => 0.0 },
                         max_depth: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.max_depth), _ => 0.0 },
                         snorkel: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.snorkel), _ => 0.0 },
-                        off_road: e.off_road(u.id) })
+                        off_road: e.off_road(u.id), roe_from: roe_from(e, u.id), roe_own: matches!(e.roe_origin(u.id), Some(storm_core::engine::weapons::Level::Unit)) })
     })
 }
 
@@ -1212,6 +1218,51 @@ pub fn sim_ai(sim: tauri::State<'_, Sim>, god: bool) -> Result<AiView, String> {
         } else { Vec::new() };
         AiView { sides, missions, decisions }
     })
+}
+
+// ---- Doctrine by level (lot P9.5) ---------------------------------------------------------------
+
+/// Where a unit's rules come from, in words.
+fn roe_from(e: &Engine, unit: UnitId) -> String {
+    use storm_core::engine::weapons::Level as L;
+    match e.roe_origin(unit) {
+        Some(L::Unit) => t("doc.from_unit", &[]),
+        Some(L::Mission(m)) => t("doc.from_mission", &[&e.missions().get(&m).map(|m| m.name.clone()).unwrap_or_default()]),
+        Some(L::Formation(f)) => t("doc.from_formation", &[&e.formations().get(f as usize).map(|f| f.name.clone()).unwrap_or_default()]),
+        Some(L::Side(_)) | None => t("doc.from_side", &[]),
+    }
+}
+
+#[derive(serde::Serialize)]
+pub struct DoctrineRow { id: u32, name: String, roe: Option<String>, units: usize }
+
+#[derive(serde::Serialize)]
+pub struct DoctrineView { side: String, missions: Vec<DoctrineRow>, formations: Vec<DoctrineRow>, own: usize }
+
+/// Rules of the player's side, of its active missions and of its formations (lot P9.5).
+#[tauri::command]
+pub fn sim_doctrine(sim: tauri::State<'_, Sim>) -> Result<DoctrineView, String> {
+    use storm_core::engine::missions::MissionState;
+    sim.inspect(|e| {
+        let d = e.doctrine();
+        let missions = e.missions().values().filter(|m| m.side == PLAYER_SIDE && m.state == MissionState::Active)
+            .map(|m| DoctrineRow { id: m.id, name: m.name.clone(), roe: d.missions.get(&m.id).map(|r| r.label().into()), units: m.legs.len() }).collect();
+        let formations = e.formations().iter().enumerate()
+            .filter(|(_, f)| f.units.first().and_then(|u| e.unit(*u)).is_some_and(|u| u.side == PLAYER_SIDE))
+            .map(|(i, f)| DoctrineRow { id: i as u32, name: f.name.clone(), roe: d.formations.get(&(i as u32)).map(|r| r.label().into()), units: f.units.len() }).collect();
+        let own = e.units().into_iter().filter(|u| u.side == PLAYER_SIDE && u.alive && matches!(e.roe_origin(u.id), Some(storm_core::engine::weapons::Level::Unit))).count();
+        DoctrineView { side: e.side_roe(PLAYER_SIDE).label().into(), missions, formations, own }
+    })
+}
+
+/// Set the rules of the side, a mission or a formation (`level` None: inherit), overwriting or
+/// not the units' own settings (lot P9.5).
+#[tauri::command]
+pub fn sim_doctrine_set(sim: tauri::State<'_, Sim>, seq: u32, scope: String, id: u32, level: Option<String>, overwrite: bool) -> Result<(), String> {
+    use storm_core::engine::weapons::{Level as L, RoeLevel};
+    let lv = match scope.as_str() { "side" => L::Side(PLAYER_SIDE), "mission" => L::Mission(id), "formation" => L::Formation(id), x => return Err(format!("unknown scope {x}")) };
+    let roe = match level.as_deref() { None | Some("inherit") => None, Some(x) => Some(RoeLevel::parse(x).ok_or("unknown level")?) };
+    sim.send(Ctl::Order(seq, Command::SetLevelRoe { level: lv, roe, overwrite }))
 }
 
 // ---- "Why?" (lot P9.6): what the unit is doing and why it does not fire ------------------------

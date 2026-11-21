@@ -1430,7 +1430,7 @@ function menuKey(e) {
   if (ctrl) return { s: 'game:save', o: 'game:load', k: 'help:palette' }[e.key.toLowerCase()] || null;
   if (e.altKey) return null;
   return { ' ': 'time:play', '+': 'time:faster', '=': 'time:faster', '-': 'time:slower', '_': 'time:slower',
-    F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai', F6: 'panel:oob', F7: 'panel:table', F8: 'panel:todo', F9: 'panel:missions', F10: 'panel:why' }[e.key] || null;
+    F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai', F6: 'panel:oob', F7: 'panel:table', F8: 'panel:todo', F9: 'panel:missions', F10: 'panel:why', F11: 'panel:doctrine' }[e.key] || null;
 }
 
 function startMenu() {
@@ -1451,6 +1451,7 @@ function doMenu(id) {
   if (id === 'time:until') { openUntil(); return; }
   // The missions window also holds the objectives (lot P9.4).
   if (id === 'panel:objectives' || id === 'cmd:mission' || id === 'cmd:objectives') { openPanel('missions'); return; }
+  if (id === 'cmd:doctrine') { openPanel('doctrine'); return; }
   if (id.startsWith('panel:')) { openPanel(id.slice(6)); return; }
   if (id.startsWith('view:theme:') || id.startsWith('view:symb:')) {
     const sel = document.getElementById(id.startsWith('view:theme:') ? 'theme' : 'symbology');
@@ -1610,6 +1611,7 @@ async function orderModel(map, point, lngLat, hit) {
   const ids = ownSelection();
   return { head: `${dm(lngLat.lat, 'N', 'S')} · ${dm(lngLat.lng, 'E', t('dir.w_letter'))}`, sectors: [
     { icon: '➤', label: ids.length ? t('rad.go_n', ids.length) : t('rad.go'), disabled: !ids.length, run: () => SIM.moveSelection(lngLat) },
+    { icon: '⚑', label: t('rad.new_mission'), sub: ['air_patrol', 'sweep', 'strike', 'recon', 'sea_patrol', 'asw_patrol', 'ground_attack', 'ground_defend'].map((k) => ({ label: t(`mk.${k}`), run: () => missionHere(k, lngLat, ids) })) },
     { icon: '≈', label: t('rad.point'), run: () => pointInfo(map, lngLat) },
     { icon: '◎', label: t('rad.centre'), run: () => map.flyTo({ center: [lngLat.lng, lngLat.lat], duration: 500 }) },
   ] };
@@ -1624,6 +1626,16 @@ async function missionItems(ids, rows) {
   if (rows.some((r) => r.mission)) items.push({ label: t('mission.leave'), run: () => each({ kind: 'leave' }) });
   if (!items.length) items.push({ label: t('mission.none_active'), disabled: true, run: () => {} });
   return items;
+}
+
+/** A mission centred on a point (20 km), with the selection assigned (radial menu, lot P9.4). */
+async function missionHere(kind, ll, ids) {
+  try {
+    const id = await tauri.core.invoke('sim_mission_new', { seq: ++SIM.seq, kind, lat: ll.lat, lon: ll.lng, radiusKm: 20, alt: null, domains: null });
+    if (ids.length) setTimeout(() => { const seq = ++SIM.seq; for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, kind: 'assign', mission: id }).catch(() => {}); }, 300);
+    notice(ids.length ? t('mission.created_assigned', ids.length) : t('mission.created'));
+    refreshPlans();
+  } catch (err) { report('mission', err); }
 }
 
 /** Right click on a contact or on one of the player's units: the orders as a list. Returns

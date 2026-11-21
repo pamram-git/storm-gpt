@@ -199,3 +199,4 @@ svg.prof text.thermo-t{fill:var(--un);font-size:10px}
 #stopnote{position:fixed;z-index:9;top:118px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;background:var(--panel);border:1px solid var(--un);color:var(--t0);font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 #stopnote[hidden]{display:none}
 #stopnote button.mini{height:24px;padding:0 10px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);cursor:pointer}
+.seg button{white-space:nowrap}

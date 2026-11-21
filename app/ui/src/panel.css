@@ -186,3 +186,15 @@ ul.why li.warn::before{background:var(--un)}
 #englog .tools .seg button{height:26px;padding:0 10px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);font:inherit;font-size:13px}
 #englog .tools .seg button.on{background:var(--act);color:var(--bg);border-color:var(--act)}
 #englog .pinned{border-bottom:2px solid var(--ho);background:var(--hoBg)}
+
+/* ---- Doctrine by level (lot P9.5) ---- */
+#doctrine .note{padding:8px 14px;color:var(--t3);font-size:13px;line-height:1.4;border-bottom:1px solid var(--line)}
+#doctrine .lab.sect{margin:14px 14px 6px;font-size:15px;font-weight:600;color:var(--t0)}
+#doctrine .drow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 12px 6px;padding:8px 10px;background:var(--panel);border:1px solid var(--line2)}
+#doctrine .drow b{color:var(--t0)}
+#doctrine .drow .n{color:var(--t4);font-size:13px}
+#doctrine .drow .seg{margin-left:auto}
+#doctrine .seg button{height:26px;padding:0 10px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);font:inherit;font-size:13px;white-space:nowrap}
+#doctrine .seg button.on{background:var(--act);color:var(--bg);border-color:var(--act)}
+#card .lab .from{margin-left:8px;font-weight:400;font-size:12px;color:var(--t4)}
+body.panel .seg button,body.panel .tools button,.ctxmenu .ctx-item{white-space:nowrap}

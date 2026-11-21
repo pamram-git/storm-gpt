@@ -108,7 +108,30 @@ pub struct Roe { pub sides: BTreeMap<u8, RoeLevel>, pub units: BTreeMap<UnitId, 
 pub struct Attacks(pub BTreeMap<UnitId, u32>);
 
 impl Roe {
-    pub fn of(&self, u: &Unit) -> RoeLevel { self.units.get(&u.id).or_else(|| self.sides.get(&u.side)).copied().unwrap_or_default() }
+    /// Rules of a unit: its own setting, else its formation's or its mission's (lot P9.5), else
+    /// its side's.
+    pub fn of(&self, u: &Unit, doc: &Doctrine) -> RoeLevel {
+        self.units.get(&u.id).or_else(|| doc.inherited.get(&u.id)).or_else(|| self.sides.get(&u.side)).copied().unwrap_or_default()
+    }
+}
+
+/// Where a unit's rules of engagement come from (lot P9.5): the closest level that sets them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Level { Side(u8), Mission(u32), Formation(u32), Unit }
+
+/// Doctrine by level (lot P9.5): rules of engagement set on a mission or a formation; a unit
+/// takes its own setting first, then its formation's, then its mission's, then its side's.
+/// `inherited` caches, by unit, the formation or mission value that applies to it (rebuilt by
+/// `Engine::refresh_doctrine` whenever a level or a membership changes).
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Doctrine {
+    pub missions: BTreeMap<u32, RoeLevel>,
+    pub formations: BTreeMap<u32, RoeLevel>,
+    pub inherited: BTreeMap<UnitId, RoeLevel>,
+}
+
+impl Doctrine {
+    pub fn is_empty(&self) -> bool { self.missions.is_empty() && self.formations.is_empty() }
 }
 
 /// Torpedo speeds (m/s) and runs (m) at cruise and full speed.
@@ -563,7 +586,7 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
     let Some(m) = world.resource::<WeaponModels>().0.get(l.weapon as usize) else { return false };
     // Rules of engagement: none under hold, identified hostile contacts only under tight;
     // self-defence against munitions always (lot P5.9).
-    let level = world.resource::<Roe>().of(shooter);
+    let level = world.resource::<Roe>().of(shooter, world.resource::<Doctrine>());
     let allowed = match (aim, level) {
         (Aim::Munition(_), _) => true,
         (Aim::Contact(_), RoeLevel::Hold) => false,
@@ -1191,7 +1214,7 @@ fn dispense(t: Tick, units: &BTreeMap<UnitId, &Unit>, models: &WeaponModels, ars
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
                           roe: Res<Roe>, mun: Res<Munitions>, bats: Res<Batteries>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
-                          mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>, attacks: Res<Attacks>) {
+                          mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>, attacks: Res<Attacks>, doc: Res<Doctrine>) {
     use super::comms::{Q_AAW, Q_PICTURE};
     let reach = std::cell::RefCell::new(&mut reach.0);
     if arsenals.0.is_empty() { return; }
@@ -1215,7 +1238,7 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
     for id in ids {
         let Some(u) = units.get(&id).copied() else { continue };
         if !u.alive { continue; }
-        let level = roe.of(u);
+        let level = roe.of(u, &doc);
         let a = arsenals.0.get_mut(&id).expect("key just read");
         // Choose a free launcher covering a point at `dist` (3D) on bearing `brg` in domain `d`.
         // `target_alt`: altitude of what is engaged; `margin`: share of the reach used.

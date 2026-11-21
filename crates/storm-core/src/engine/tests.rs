@@ -2248,6 +2248,44 @@ fn the_player_defines_and_cancels_a_mission_by_orders() {
 }
 
 #[test]
+fn rules_by_level_keep_unit_settings_unless_overwritten() {
+    use crate::engine::weapons::Level;
+    let mut e = world(8, 9);
+    let z = zone(54.6, 14.9, 40.0);
+    let id = e.next_mission_id(1);
+    e.submit(Command::DefineMission { id, side: 1, kind: MissionKind::AirPatrol { zone: z, alt: 6000.0 } });
+    e.run_until(Tick(10));
+    let planes: Vec<UnitId> = e.units().into_iter().filter(|u| u.side == 1 && matches!(u.motion, Motion::Air(_))).map(|u| u.id).collect();
+    let (a, b) = (planes[0], planes[1]);
+    for &p in &planes { e.submit(Command::AssignMission { unit: p, mission: id }); }
+    // One aircraft set one by one.
+    e.submit(Command::SetRoe { unit: b, level: RoeLevel::Hold });
+    e.submit(Command::SetLevelRoe { level: Level::Mission(id), roe: Some(RoeLevel::Free), overwrite: false });
+    e.run_until(Tick(100));
+    assert_eq!((e.roe(a), e.roe_origin(a)), (Some(RoeLevel::Free), Some(Level::Mission(id))));
+    assert_eq!((e.roe(b), e.roe_origin(b)), (Some(RoeLevel::Hold), Some(Level::Unit)), "kept without overwrite");
+    // Overwrite: the unit setting goes, the mission's rules apply.
+    e.submit(Command::SetLevelRoe { level: Level::Mission(id), roe: Some(RoeLevel::Tight), overwrite: true });
+    e.run_until(Tick(200));
+    assert_eq!((e.roe(b), e.roe_origin(b)), (Some(RoeLevel::Tight), Some(Level::Mission(id))));
+    // Kept in a save and replayed alike.
+    let back = Engine::from_snapshot(&crate::engine::save::Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap()).unwrap();
+    assert_eq!(back.roe(b), Some(RoeLevel::Tight));
+    assert_eq!(back.fingerprint(), e.fingerprint());
+    // Leaving the mission: back to the side's rules; a unit's own rules can be dropped.
+    e.submit(Command::LeaveMission { unit: a });
+    e.submit(Command::SetRoe { unit: b, level: RoeLevel::Free });
+    e.submit(Command::ClearRoe { unit: b });
+    e.run_until(Tick(300));
+    assert_eq!(e.roe_origin(a), Some(Level::Side(1)));
+    assert_eq!(e.roe_origin(b), Some(Level::Mission(id)));
+    // Taking the mission level off: its units follow the side again.
+    e.submit(Command::SetLevelRoe { level: Level::Mission(id), roe: None, overwrite: false });
+    e.run_until(Tick(400));
+    assert_eq!(e.roe_origin(b), Some(Level::Side(1)));
+}
+
+#[test]
 fn a_strike_closes_fires_what_it_carries_and_ends() {
     let mut e = Engine::new(4);
     let radar = e.add_sensor_model(test_sensor(SensorKind::Radar, AIR | SURFACE, 100_000.0, 1.0));

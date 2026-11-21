@@ -584,7 +584,7 @@ fn worth(m: &DirectModel, round: Round, r: f64, tv: &Vehicle, rel: f64) -> bool 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::LandData>, memo: Res<super::sense::LosMemo>, models: Res<DirectModels>,
                         roe: Res<super::weapons::Roe>, pics: Res<super::sense::Pictures>, mut vehicles: ResMut<Vehicles>, mut bf: ResMut<Battlefield>,
-                        mut log: ResMut<super::weapons::EngageLog>, comms: Res<super::comms::Comms>, attacks: Res<super::weapons::Attacks>) {
+                        mut log: ResMut<super::weapons::EngageLog>, comms: Res<super::comms::Comms>, attacks: Res<super::weapons::Attacks>, doc: Res<super::weapons::Doctrine>) {
     use super::weapons::{Event, RoeLevel};
     if vehicles.0.is_empty() { return; }
     let t = clock.tick;
@@ -605,7 +605,7 @@ pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::Lan
     for id in ids {
         let Some(&s) = units.get(&id) else { continue };
         if !s.alive { continue; }
-        let level = roe.of(s);
+        let level = roe.of(s, &doc);
         // Lot P9.3: the vehicle the player ordered it to attack, whatever the rules, first.
         let designated = attacks.0.get(&id).and_then(|c| pics.0.get(&s.side)?.tracks.get(c)).map(|tr| tr.src);
         if level == RoeLevel::Hold && designated.is_none() { continue; }

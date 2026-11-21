@@ -198,7 +198,7 @@ function TableView() {
       ${attacking.length ? html`<span class="seg"><button onClick=${() => each((r) => r.attack != null, { kind: 'cancel_attack' })}>${t('btn.cancel_attacks', attacking.length)}</button></span>` : ''}</div>
     <div class="tools">
       <span class="lab">${t('card.ordered_speed')}</span><span class="seg">${[[0.25, '¼'], [0.5, '½'], [0.75, '¾'], [1, t('btn.max')]].map(([k, l]) => html`<button onClick=${() => each(() => true, { kind: 'speed_share', speed: k })}>${l}</button>`)}</span>
-      ${anyAir ? html`<span class="lab">${t('table.air_alt')}</span><span class="seg">${[150, 1000, 3000, 6000, 9000].map((a) => html`<button onClick=${() => each((r) => r.domain === 'Air', { kind: 'altitude', alt: a })}>${n0(a)} m</button>`)}</span>` : ''}
+      ${anyAir ? html`<span class="lab">${t('table.air_alt')}</span><span class="seg">${[150, 1000, 3000, 6000, 9000].map((a) => html`<button onClick=${() => each((r) => r.domain === 'Air', { kind: 'altitude', alt: a })}>${n0(a)}\u00a0m</button>`)}</span>` : ''}
       ${anySub ? html`<span class="lab">${t('table.sub_depth')}</span><span class="seg">${[[0, t('btn.surface')], [20, t('btn.periscope')], [100, '100 m'], [200, '200 m']].map(([d, l]) => html`<button onClick=${() => each((r) => r.domain === 'Subsurface', { kind: 'altitude', alt: -d })}>${l}</button>`)}</span>` : ''}
     </div>` : '';
   return html`<div class="pane gridpane" id="tableview"><div class="hd"><b>${t('panel.table')}</b><span>${list.length}</span></div>${bar}
@@ -270,7 +270,7 @@ function Missions() {
     <div class="newm">
       <div class="lab">${t('mission.new')}</div>
       <div class="kinds">${MISSION_KINDS.map(([k]) => html`<button class=${kind === k ? 'on' : ''} onClick=${() => setKind(k)}>${t(`mk.${k}`)}</button>`)}</div>
-      ${air ? html`<div class="row"><span class="k">${t('card.ordered_alt')}</span><span class="seg">${AIR_ALTS.map((a) => html`<button class=${alt === a ? 'on' : ''} onClick=${() => setAlt(a)}>${n0(a)} m</button>`)}</span></div>` : ''}
+      ${air ? html`<div class="row"><span class="k">${t('card.ordered_alt')}</span><span class="seg">${AIR_ALTS.map((a) => html`<button class=${alt === a ? 'on' : ''} onClick=${() => setAlt(a)}>${n0(a)}\u00a0m</button>`)}</span></div>` : ''}
       ${kind === 'strike' ? html`<div class="row"><span class="k">${t('mission.targets')}</span>
         <label><input type="checkbox" checked=${dom.surface} onChange=${(e) => setDom({ ...dom, surface: e.target.checked })} /> ${t('dom.surface')}</label>
         <label><input type="checkbox" checked=${dom.land} onChange=${(e) => setDom({ ...dom, land: e.target.checked })} /> ${t('dom.ground')}</label></div>` : ''}
@@ -315,6 +315,28 @@ function Why() {
         <ul class="why">${r.w.map((x) => html`<li class=${x.level}>${x.text}</li>`)}</ul></div>`)
       : html`<div class="empty">${t('why.select')}</div>`}
     ${ST.ui.selected.length > 12 ? html`<div class="empty">${t('why.first12')}</div>` : ''}</div>`;
+}
+
+// ---- Doctrine and rules of engagement by level (lot P9.5) -----------------------------------------
+const DOC_LEVELS = [['inherit', 'doc.inherit'], ['free', 'btn.roe_free'], ['tight', 'btn.roe_tight'], ['hold', 'btn.roe_hold']];
+function Doctrine() {
+  useTick(1000);
+  const v = usePoll('sim_doctrine', () => ({}), 1500);
+  const [overwrite, setOverwrite] = useState(false);
+  if (!v) return html`<div class="pane"></div>`;
+  const set = (scope, id, level) => invoke('sim_doctrine_set', { seq: 0, scope, id, level, overwrite }).catch((e) => report('doctrine', e));
+  const row = (scope, r) => html`<div class="drow" key=${`${scope}${r.id}`}><b>${r.name}</b><span class="n">${t('mission.units', r.units)}</span>
+    <span class="seg">${DOC_LEVELS.map(([k, l]) => html`<button class=${(r.roe || 'roe.inherit') === (k === 'inherit' ? 'roe.inherit' : `roe.${k}`) ? 'on' : ''} onClick=${() => set(scope, r.id, k)}>${t(l)}</button>`)}</span></div>`;
+  return html`<div class="pane" id="doctrine"><div class="hd"><b>${t('panel.doctrine')}</b><span>${t('doc.own_n', v.own)}</span></div>
+    <div class="tools"><label><input type="checkbox" checked=${overwrite} onChange=${(e) => setOverwrite(e.target.checked)} /> ${t('doc.overwrite')}</label></div>
+    <div class="note">${t('doc.rule')}</div>
+    <div class="lab sect">${t('doc.side')}</div>
+    <div class="drow"><b>${t('doc.side_name')}</b><span class="seg">${DOC_LEVELS.slice(1).map(([k, l]) => html`<button class=${v.side === `roe.${k}` ? 'on' : ''} onClick=${() => set('side', 0, k)}>${t(l)}</button>`)}</span></div>
+    <div class="lab sect">${t('doc.missions')}</div>
+    ${v.missions.length ? v.missions.map((r) => row('mission', r)) : html`<div class="empty">${t('mission.none')}</div>`}
+    <div class="lab sect">${t('doc.formations')}</div>
+    ${v.formations.length ? v.formations.map((r) => row('formation', r)) : html`<div class="empty">${t('doc.no_formation')}</div>`}
+  </div>`;
 }
 
 // ---- Unit card (moved from the map window; rebuilt with the doctrine panel in P9.3) ---------------
@@ -419,7 +441,9 @@ async function refreshCard() {
     }
     let roe = '';
     if ((u.weapons && u.weapons.length) || (u.vehicle && u.vehicle.guns.length)) {
-      roe = own ? `<div class="lab">${t('card.roe')}</div><div class="seg">${ROE_BUTTONS.map(([k, key, b]) => `<button data-roe="${k}" class="${u.roe === key ? 'on' : ''}">${t(b)}</button>`).join('')}</div>` : '';
+      // Lot P9.5: where the rules come from, and a way back to the inherited rules.
+      roe = own ? `<div class="lab">${t('card.roe')}<span class="from">${esc(u.roe_from || '')}</span></div><div class="seg">${ROE_BUTTONS.map(([k, key, b]) => `<button data-roe="${k}" class="${u.roe === key ? 'on' : ''}">${t(b)}</button>`).join('')}`
+        + `${u.roe_own ? `<button data-clearroe="1" title="${t('doc.inherit_hint')}">${t('doc.inherit')}</button>` : ''}</div>` : '';
       if (!own) row(t('card.roe'), t(u.roe));
     }
     if (u.formation) row(t('card.formation'), `${esc(u.formation[1])} <button class="mini" data-selform="${u.formation[0]}">${t('btn.select')}</button>`);
@@ -479,7 +503,7 @@ function conductBlock(u) {
     const fl = (a) => `FL${String(Math.max(0, Math.round(a / 30.48))).padStart(3, '0')}`;
     h += `<div class="crow"><span class="k">${t('card.ordered_alt')}</span><b>${n0(u.cmd_alt)} m · ${fl(u.cmd_alt)}</b><span class="seg">`
       + `<button data-altd="-300">−300</button><button data-altd="300">+300</button></span></div>`
-      + `<div class="crow more"><span class="seg">${presets.map((a) => `<button data-alt="${a}" class="${Math.abs(u.cmd_alt - a) < 50 ? 'on' : ''}">${n0(a)} m</button>`).join('')}`
+      + `<div class="crow more"><span class="seg">${presets.map((a) => `<button data-alt="${a}" class="${Math.abs(u.cmd_alt - a) < 50 ? 'on' : ''}">${n0(a)}\u00a0m</button>`).join('')}`
       + `<button data-alt="${Math.round(ceil)}">${t('btn.ceiling')}</button></span></div>`;
   }
   if (sub) {
@@ -589,6 +613,7 @@ function startCard() {
     const id = s.selected.length ? s.selected[0] : null;
     if (id == null) return;
     if (b('button[data-smoke]')) { order(id, { kind: 'smoke' }, 'smoke'); return; }
+    if (b('button[data-clearroe]')) { order(id, { kind: 'clear_roe' }, 'roe'); return; }
     const cb = b('button[data-spd],button[data-spdmax],button[data-alt],button[data-altd],button[data-hdg],button[data-cancelatk],button[data-roads]');
     if (cb && CARD.last) { const args = conductOrder(cb, CARD.last); if (args) order(id, args, 'conduct'); return; }
     const rd = b('button[data-radio]'), r = b('button[data-roe]'), j = b('button[data-jam]'), fb = b('button[data-fire]'), em = b('button[data-emcon]');
@@ -624,6 +649,7 @@ async function start() {
     case 'todo': render(html`<${Todo} />`, root); break;
     case 'missions': render(html`<${Missions} />`, root); break;
     case 'why': render(html`<${Why} />`, root); break;
+    case 'doctrine': render(html`<${Doctrine} />`, root); break;
     default: root.textContent = `${t('ui.unknown_panel')} ${PANEL}`;
   }
 }
@@ -636,7 +662,7 @@ window.addEventListener('keydown', (e) => {
   const id = ctrl ? { s: 'game:save', o: 'game:load', k: 'help:palette' }[e.key.toLowerCase()]
     : e.altKey ? null
     : { ' ': 'time:play', '+': 'time:faster', '=': 'time:faster', '-': 'time:slower', '_': 'time:slower',
-      F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai', F6: 'panel:oob', F7: 'panel:table', F8: 'panel:todo', F9: 'panel:missions', F10: 'panel:why' }[e.key];
+      F2: 'panel:card', F3: 'panel:contacts', F4: 'panel:journal', F5: 'panel:ai', F6: 'panel:oob', F7: 'panel:table', F8: 'panel:todo', F9: 'panel:missions', F10: 'panel:why', F11: 'panel:doctrine' }[e.key];
   if (!id) return;
   e.preventDefault();
   tauri.event.emitTo('main', 'menu', id).catch(() => {});

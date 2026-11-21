@@ -180,6 +180,12 @@ pub enum Command {
     CancelAttack { unit: UnitId },
     /// Ground vehicle: take the roads when faster (default), or keep across country (lot P9.3 bis).
     SetRoads { unit: UnitId, roads: bool },
+    /// Rules of engagement of a side, a mission or a formation (lot P9.5); `None` takes the level
+    /// off (its units inherit from the next level). With `overwrite`, the units under it lose
+    /// their own setting and take these rules; without, units set one by one keep theirs.
+    SetLevelRoe { level: weapons::Level, roe: Option<weapons::RoeLevel>, overwrite: bool },
+    /// The unit drops its own rules and inherits them again (lot P9.5).
+    ClearRoe { unit: UnitId },
     /// The player defines a mission of `side` (lot P9.4): `id` from `next_mission_id`, named by
     /// its code and number ("CAP-2"); refused if the id is taken or outside the side's range.
     DefineMission { id: u32, side: u8, kind: missions::MissionKind },
@@ -194,9 +200,9 @@ impl Command {
             | Command::SetAltitude { unit, .. } | Command::Stop { unit } | Command::Patrol { unit, .. }
             | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. }
             | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } | Command::FireAt { unit, .. }
-            | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } | Command::Attack { unit, .. } | Command::CancelAttack { unit } | Command::SetRoads { unit, .. } => unit,
+            | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } | Command::Attack { unit, .. } | Command::CancelAttack { unit } | Command::SetRoads { unit, .. } | Command::ClearRoe { unit } => unit,
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. }
-            | Command::DefineMission { .. } | Command::CancelMission { .. } => UnitId(u32::MAX),
+            | Command::DefineMission { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. } => UnitId(u32::MAX),
         }
     }
 }
@@ -365,6 +371,7 @@ impl Engine {
         world.insert_resource(damage::Hulls::default());
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(weapons::Attacks::default());
+        world.insert_resource(weapons::Doctrine::default());
         world.insert_resource(sense::Threats::default());
         world.insert_resource(weapons::ReachCache::default());
         world.insert_resource(comms::Comms::default());
@@ -626,7 +633,42 @@ impl Engine {
     /// Whether a side's radars see a munition in flight (lot P5.9).
     pub fn threat_seen(&self, side: u8, munition: u32) -> bool { self.world.resource::<sense::Threats>().seen(side, munition, self.tick()) }
     /// Rules of engagement in force for a unit (lot P5.9).
-    pub fn roe(&self, unit: UnitId) -> Option<weapons::RoeLevel> { self.unit(unit).map(|u| self.world.resource::<weapons::Roe>().of(&u)) }
+    pub fn roe(&self, unit: UnitId) -> Option<weapons::RoeLevel> { self.unit(unit).map(|u| self.world.resource::<weapons::Roe>().of(&u, self.world.resource::<weapons::Doctrine>())) }
+
+    /// Level a unit's rules come from (lot P9.5).
+    pub fn roe_origin(&self, unit: UnitId) -> Option<weapons::Level> {
+        let u = self.unit(unit)?;
+        if self.world.resource::<weapons::Roe>().units.contains_key(&unit) { return Some(weapons::Level::Unit); }
+        let doc = self.world.resource::<weapons::Doctrine>();
+        if doc.inherited.contains_key(&unit) {
+            let f = self.world.resource::<Formations>().0.iter().position(|f| f.units.contains(&unit)).map(|i| i as u32);
+            if let Some(f) = f && doc.formations.contains_key(&f) { return Some(weapons::Level::Formation(f)); }
+            if let Some(m) = self.mission_of(unit) && doc.missions.contains_key(&m) { return Some(weapons::Level::Mission(m)); }
+        }
+        Some(weapons::Level::Side(u.side))
+    }
+
+    /// Rules of engagement of a side (lot P9.5).
+    pub fn side_roe(&self, side: u8) -> weapons::RoeLevel { self.world.resource::<weapons::Roe>().sides.get(&side).copied().unwrap_or_default() }
+
+    /// Rules set on a mission or a formation (lot P9.5).
+    pub fn doctrine(&self) -> &weapons::Doctrine { self.world.resource::<weapons::Doctrine>() }
+
+    /// Rebuild the rules each unit inherits from its formation or its mission (lot P9.5).
+    fn refresh_doctrine(&mut self) {
+        if self.world.resource::<weapons::Doctrine>().is_empty() && self.world.resource::<weapons::Doctrine>().inherited.is_empty() { return; }
+        let doc = self.world.resource::<weapons::Doctrine>().clone();
+        let mut inherited = BTreeMap::new();
+        for (i, f) in self.world.resource::<Formations>().0.iter().enumerate() {
+            if let Some(&l) = doc.formations.get(&(i as u32)) { for &u in &f.units { inherited.insert(u, l); } }
+        }
+        for (id, m) in self.world.resource::<missions::Plans>().missions.iter() {
+            if m.state != missions::MissionState::Active { continue; }
+            let Some(&l) = doc.missions.get(id) else { continue };
+            for u in m.legs.keys() { inherited.entry(*u).or_insert(l); }
+        }
+        self.world.resource_mut::<weapons::Doctrine>().inherited = inherited;
+    }
     /// Damage state of a unit (lot P5.8).
     pub fn hull(&self, unit: UnitId) -> Option<&damage::Hull> { self.world.resource::<damage::Hulls>().0.get(&unit) }
     /// Fit noise jammers to a unit (lot P5.6), switched off unless `on`.
@@ -752,6 +794,8 @@ impl Engine {
         self.run_missions(t);
         self.run_reflexes(t);
         self.run_attacks(t);
+        // Missions end and units come and go: the inherited rules follow, once a second.
+        if t.0 % 100 == 75 { self.refresh_doctrine(); }
         self.world.resource_mut::<Clock>().tick = Tick(t.0 + 1);
     }
 
@@ -951,7 +995,9 @@ impl Engine {
         };
         for ((_, seq), c) in due {
             self.end_attacks(&c);
+            let member = matches!(c, Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::CancelMission { .. });
             let ok = self.exec(t, c);
+            if member && ok { self.refresh_doctrine(); }
             let mut st = self.world.resource_mut::<Stats>();
             if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
             self.world.resource_mut::<Orders>().journal.push(JournalEntry { tick: t, seq, command: c });
@@ -971,6 +1017,40 @@ impl Engine {
             Command::AssignMission { unit, mission } => return self.assign(unit, Some(mission)),
             Command::LeaveMission { unit } => { let had = self.mission_of(unit).is_some(); return self.assign(unit, None) && had && { self.release_unit(unit); true }; }
             _ => {}
+        }
+        if let Command::SetLevelRoe { level, roe, overwrite } = c {
+            use weapons::Level as L;
+            let members: Vec<UnitId> = match level {
+                L::Side(s) => self.units().into_iter().filter(|u| u.side == s).map(|u| u.id).collect(),
+                L::Mission(m) => match self.missions().get(&m) { Some(x) => x.legs.keys().copied().collect(), None => return false },
+                L::Formation(f) => match self.world.resource::<Formations>().0.get(f as usize) { Some(x) => x.units.clone(), None => return false },
+                L::Unit => return false,
+            };
+            match (level, roe) {
+                (L::Side(s), Some(r)) => { self.world.resource_mut::<weapons::Roe>().sides.insert(s, r); }
+                (L::Side(_), None) => return false,
+                (L::Mission(m), r) => { let mut d = self.world.resource_mut::<weapons::Doctrine>(); match r { Some(r) => d.missions.insert(m, r), None => d.missions.remove(&m) }; }
+                (L::Formation(f), r) => { let mut d = self.world.resource_mut::<weapons::Doctrine>(); match r { Some(r) => d.formations.insert(f, r), None => d.formations.remove(&f) }; }
+                (L::Unit, _) => return false,
+            }
+            if overwrite {
+                let mut roe = self.world.resource_mut::<weapons::Roe>();
+                for u in &members { roe.units.remove(u); }
+                // Overwriting a side also takes its missions' and formations' levels off.
+                if matches!(level, L::Side(_)) {
+                    let side = match level { L::Side(s) => s, _ => unreachable!() };
+                    let mine: Vec<u32> = self.missions().values().filter(|m| m.side == side).map(|m| m.id).collect();
+                    let forms: Vec<u32> = self.world.resource::<Formations>().0.iter().enumerate().filter(|(_, f)| f.units.first().and_then(|u| self.unit(*u)).is_some_and(|u| u.side == side)).map(|(i, _)| i as u32).collect();
+                    let mut d = self.world.resource_mut::<weapons::Doctrine>();
+                    for m in mine { d.missions.remove(&m); }
+                    for f in forms { d.formations.remove(&f); }
+                }
+            }
+            self.refresh_doctrine();
+            return true;
+        }
+        if let Command::ClearRoe { unit } = c {
+            return self.world.resource_mut::<weapons::Roe>().units.remove(&unit).is_some();
         }
         if let Command::DefineMission { id, side, kind } = c {
             if id >> 24 != u32::from(side) { return false; }
@@ -1188,6 +1268,11 @@ impl Engine {
             }
         }
         for u in &self.world.resource::<OffRoad>().0 { f.add(u64::from(u.0) | 1 << 40); }
+        // Doctrine by level (lot P9.5), only when there is some.
+        { let d = self.world.resource::<weapons::Doctrine>();
+          for (m, l) in &d.missions { f.add(u64::from(*m) | 2 << 40); f.add(*l as u64); }
+          for (fo, l) in &d.formations { f.add(u64::from(*fo) | 3 << 40); f.add(*l as u64); }
+          for (u, l) in &d.inherited { f.add(u64::from(u.0) | 4 << 40); f.add(*l as u64); } }
         // Attack orders (lot P9.3), only when there are some.
         for (u, c) in &self.world.resource::<weapons::Attacks>().0 { f.add(u64::from(u.0)); f.add(u64::from(*c)); }
         // The weather is a fixed input of the run (scenario): its serialised form enters the fingerprint.
@@ -1220,7 +1305,7 @@ fn apply(u: &mut Unit, c: Command) {
         Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
         Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } | Command::SetRoe { .. } | Command::SetSideRoe { .. }
         | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } | Command::PopSmoke { .. } | Command::FireAt { .. }
-        | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::Attack { .. } | Command::CancelAttack { .. } | Command::SetRoads { .. } | Command::DefineMission { .. } | Command::CancelMission { .. } => {} // applied by `exec`
+        | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::Attack { .. } | Command::CancelAttack { .. } | Command::SetRoads { .. } | Command::DefineMission { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. } | Command::ClearRoe { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);
