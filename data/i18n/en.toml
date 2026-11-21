@@ -1188,4 +1188,5 @@
 "opt.keyset_wargame" = "Wargame"
 "opt.keyset_storm" = "Original STORM"
 "opt.keyset_note" = "Wargame: function keys for the card and letters for orders, as in naval and air wargames. Changing sets drops your own changes."
-"view.saved" = "View {0} kept (Alt+{0} to go back to it)"
+"view.saved" = "View {0} kept (keypad {0} to go back to it)"
+"view.none" = "No view kept on key {0} (Ctrl + keypad {0} to keep one)"

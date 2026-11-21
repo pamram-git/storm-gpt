@@ -1684,6 +1684,7 @@ function kbdAction(id) {
 
 function doMenu(id) {
   if (id.startsWith('act:') && kbdAction(id)) return;
+  if (id.startsWith('mapview:')) { const [, op, n] = id.split(':'); mapView(n, op === 'save'); return; }
   if (id === 'help:palette') { openPalette(); return; }
   if (id === 'opt:compact') { setCompact(document.body.dataset.compact !== '1'); return; }
   if (id === 'view:altstalk') {
@@ -2476,25 +2477,33 @@ function selectSimilar(map, id) {
 
 /** Groups: Ctrl + 1–9 keeps the selection, 1–9 takes it back, twice quickly centres on it. */
 const GROUPS = { saved: new Map(), last: { k: null, at: 0 } };
+/** Keep (save) or go back to map view `n` (lot P9.7). */
+function mapView(n, save) {
+  const map = SIM.map;
+  if (!map) return;
+  let views = {};
+  try { views = JSON.parse(localStorage.getItem('storm.views') || '{}'); } catch { views = {}; }
+  if (save) {
+    const c = map.getCenter();
+    views[n] = { lon: c.lng, lat: c.lat, zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
+    try { localStorage.setItem('storm.views', JSON.stringify(views)); } catch { /* storage unavailable */ }
+    notice(t('view.saved', n));
+    return;
+  }
+  const v = views[n];
+  if (v) map.flyTo({ center: [v.lon, v.lat], zoom: v.zoom, pitch: v.pitch, bearing: v.bearing, duration: 600 });
+  else notice(t('view.none', n));
+}
+
 function startGroups(map) {
-  // Lot P9.7: map views (as the quick-jump slots of wargames), Ctrl+Alt+1–9 keeps the view,
-  // Alt+1–9 goes back to it.
-  const VIEWS = (() => { try { return JSON.parse(localStorage.getItem('storm.views') || '{}'); } catch { return {}; } })();
+  // Lot P9.7: map views on the numeric keypad (P, 21/11/2026): Ctrl + keypad 1–9 keeps the view,
+  // keypad 1–9 goes back to it (also typed in another window, which passes it on).
   window.addEventListener('keydown', (e) => {
-    if (!e.altKey || ['SELECT', 'INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
-    const k = /^Digit([1-9])$/.exec(e.code);
-    if (!k) return;
-    e.preventDefault();
-    const n = k[1];
-    if (e.ctrlKey || e.metaKey) {
-      const c = map.getCenter();
-      VIEWS[n] = { lon: c.lng, lat: c.lat, zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
-      try { localStorage.setItem('storm.views', JSON.stringify(VIEWS)); } catch { /* storage unavailable */ }
-      notice(t('view.saved', n));
-      return;
-    }
-    const v = VIEWS[n];
-    if (v) map.flyTo({ center: [v.lon, v.lat], zoom: v.zoom, pitch: v.pitch, bearing: v.bearing, duration: 600 });
+    if (['SELECT', 'INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    const n = padDigit(e);
+    if (!n) return;
+    e.preventDefault(); e.stopPropagation();
+    mapView(n, e.ctrlKey || e.metaKey);
   }, true);
   window.addEventListener('keydown', (e) => {
     if (['SELECT', 'INPUT', 'TEXTAREA'].includes(e.target.tagName) || e.altKey) return;

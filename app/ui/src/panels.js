@@ -1451,6 +1451,9 @@ start();
 // Menu shortcuts typed in a panel window go to the map window, which carries them out.
 window.addEventListener('keydown', (e) => {
   if (!tauri || ['SELECT', 'INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  // Keypad digits: the map views (lot P9.7).
+  const pad = padDigit(e);
+  if (pad) { e.preventDefault(); tauri.event.emitTo('main', 'menu', `mapview:${e.ctrlKey || e.metaKey ? 'save' : 'go'}:${pad}`).catch(() => {}); return; }
   const id = KEYS.action(e);
   if (!id) return;
   e.preventDefault();

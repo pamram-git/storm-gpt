@@ -1188,4 +1188,5 @@
 "opt.keyset_wargame" = "Wargame"
 "opt.keyset_storm" = "STORM d'origine"
 "opt.keyset_note" = "Wargame : touches de fonction pour la fiche et lettres pour les ordres, comme dans les wargames navals et aériens. Changer de jeu efface vos modifications."
-"view.saved" = "Vue {0} retenue (Alt+{0} pour y revenir)"
+"view.saved" = "Vue {0} retenue (touche {0} du pavé numérique pour y revenir)"
+"view.none" = "Aucune vue retenue sur la touche {0} (Ctrl + {0} du pavé numérique pour en retenir une)"

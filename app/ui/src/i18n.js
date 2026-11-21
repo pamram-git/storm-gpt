@@ -107,6 +107,15 @@ const KEYSETS = {
 };
 /** Second keys of the wargame set (Ctrl+Enter also runs the clock, as in those games). */
 const KEY_ALIASES = { wargame: { 'Ctrl+Enter': 'time:play', 'Ctrl+Shift+F9': 'panel:doctrine', 'Ctrl+Shift+m': 'panel:journal' }, storm: {} };
+/** Digit 1–9 of a numeric keypad key, Num Lock on or off, or null (lot P9.7: map views). Web views
+ *  differ: the key's place (code) when they give it, else the keypad location and what it types. */
+function padDigit(e) {
+  const c = /^Numpad([1-9])$/.exec(e.code || '');
+  if (c) return c[1];
+  if (e.location !== 3) return null;
+  if (/^[1-9]$/.test(e.key)) return e.key;
+  return { End: '1', ArrowDown: '2', PageDown: '3', ArrowLeft: '4', Clear: '5', ArrowRight: '6', Home: '7', ArrowUp: '8', PageUp: '9' }[e.key] || null;
+}
 const KEYS = {
   get set_name() { try { return localStorage.getItem('storm.keyset') || 'wargame'; } catch { return 'wargame'; } },
   get defaults() { return KEYSETS[KEYS.set_name] || KEYSETS.wargame; },
@@ -136,6 +145,8 @@ const KEYS = {
   /** The menu id a key press stands for, or null (= and _ stay with + and −). */
   action(e) {
     if (e.altKey) return null;
+    // Keypad digits are the map views (lot P9.7), Num Lock on or off (off, they read as Home, End…).
+    if (padDigit(e)) return null;
     let k = KEYS.of(e);
     if (k === '=') k = '+';
     if (k === '_') k = '-';
