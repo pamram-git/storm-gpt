@@ -41,6 +41,9 @@ function Run($exe, [string[]]$arguments) {
 
 $start = Get-Date
 Set-Location $Root
+# rustc crashed on this PC on the application crate (0xc0000005, 0xc0000409): a larger stack
+# for the compiler threads (64 MiB) avoids running out of it on Tauri's generated code.
+if (-not $env:RUST_MIN_STACK) { $env:RUST_MIN_STACK = '67108864' }
 try {
   if (-not $NoPull) {
     Step 'Mise à jour du code (git pull)'
