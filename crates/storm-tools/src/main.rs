@@ -16,9 +16,11 @@
 //!   storm-tools dbs-report <storm-dbs> [report.md]            coverage report by class P, C, E, I
 //!   storm-tools dbs-compute <storm-dbs>                       derive the class C values with the STORM models (P10.2)
 //!   storm-tools dbs-models                                    list the STORM calculation models
+//!   storm-tools dbs-compile <storm-dbs> <out.bin> [gaps.md]   compile storm-dbs to an engine base (format 10) and list its gaps (P10.3)
 
 mod dbs;
 mod models;
+mod compile;
 mod export;
 mod report;
 
@@ -80,6 +82,13 @@ fn main() {
             print!("{}", dbs::report(&c));
             if c.errors.is_empty() { Ok(()) } else { Err(format!("{} error(s)", c.errors.len())) }
         }
+        Some("dbs-compile") if args.len() == 4 || args.len() == 5 => compile::compile(Path::new(&args[2])).and_then(|(base, report)| {
+            std::fs::write(&args[3], base.to_bytes()).map_err(|e| format!("{}: {e}", args[3]))?;
+            if let Some(r) = args.get(4) { std::fs::write(r, &report).map_err(|e| format!("{r}: {e}"))?; }
+            println!("{}: {} platforms, {} sensors, {} weapons, {} comms, {} formations", args[3],
+                base.platforms.len(), base.sensors.len(), base.weapons.len(), base.comms.len(), base.formations.len());
+            Ok(())
+        }),
         Some("dbs-models") if args.len() == 2 => {
             for m in &models::MODELS { println!("{}\t{}", m.id, m.doc); }
             Ok(())
@@ -93,7 +102,7 @@ fn main() {
             match args.get(3) { Some(out) => std::fs::write(out, &text).map_err(|e| e.to_string()), None => { print!("{text}"); Ok(()) } }
         }
         _ => Err("usage: storm-tools export-json <base.bin> <base.json> | import-json <base.json> <base.bin> | export-sqlite <base.bin> <base.db3> \
-                  | check <base.bin> | report <base.bin> | show <base.bin> <name> | symbols <base.bin> | missing <base.bin> | no-comms <base.bin> | dbs-check <storm-dbs> | dbs-report <storm-dbs> [report.md] | dbs-compute <storm-dbs> | dbs-models".into()),
+                  | check <base.bin> | report <base.bin> | show <base.bin> <name> | symbols <base.bin> | missing <base.bin> | no-comms <base.bin> | dbs-check <storm-dbs> | dbs-report <storm-dbs> [report.md] | dbs-compute <storm-dbs> | dbs-compile <storm-dbs> <out.bin> [gaps.md] | dbs-models".into()),
     };
     if let Err(e) = r { eprintln!("error: {e}"); std::process::exit(1); }
 }

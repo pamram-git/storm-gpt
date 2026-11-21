@@ -29,6 +29,10 @@ pub enum Source {
     ClassTemplate { class: String },
     /// Class default, nothing better known.
     Default,
+    /// Base reconstructed from open sources (storm-dbs, lot P10): `class` P (public source,
+    /// `origin` = source id), C (STORM model, `origin` = model id) or E (analogy, `origin` = key
+    /// of the comparable equipment). Added after the other variants: older bases still decode.
+    Reconstructed { class: char, origin: String },
 }
 
 /// A value with its provenance. Merge priority (E7 §3): Manual > imported > class > default.
@@ -40,6 +44,7 @@ impl<T> Traced<T> {
     /// Rank of the source in the merge rule (higher wins).
     pub fn rank(&self) -> u8 {
         match self.source {
+            Source::Reconstructed { .. } => 6,
             Source::Manual { .. } => 5,
             Source::Imported => 4,
             Source::ClassTemplate { .. } => 2,

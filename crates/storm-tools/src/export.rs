@@ -13,6 +13,7 @@ fn src_text(s: &Source) -> (String, String) {
         Source::Manual { reference } => ("Manual".into(), reference.clone()),
         Source::ClassTemplate { class } => ("ClassTemplate".into(), class.clone()),
         Source::Default => ("Default".into(), String::new()),
+        Source::Reconstructed { class, origin } => (format!("Reconstructed{class}"), origin.clone()),
     }
 }
 

@@ -98,6 +98,7 @@ fn src_fr(s: &Source) -> String {
         Source::Manual { reference } => format!("manuel : {reference}"),
         Source::ClassTemplate { class } => format!("gabarit {class}"),
         Source::Default => "défaut du domaine".into(),
+        Source::Reconstructed { class, origin } => format!("reconstruit, classe {class} : {origin}"),
     }
 }
 
