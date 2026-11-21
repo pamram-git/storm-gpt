@@ -1,0 +1,288 @@
+//! Checks and coverage report of the open-source equipment repository `storm-dbs` (lot P10.1).
+//!
+//! The repository holds one TOML file per object. Every quantity is a table carrying its class:
+//! P (public: value, unit, source), C (computed: value, unit, model, inputs), E (estimate by
+//! analogy: value, unit, like, why) or I (unknown: no value). This module checks the files
+//! (keys, taxonomy, sources, classes, units) and counts the classes; it never reads any other
+//! base.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+use toml::{Table, Value};
+
+/// Object folders and the key namespace of the objects they hold.
+const FOLDERS: [(&str, &str); 12] = [
+    ("platforms/air", "aircraft"), ("platforms/surface", "surface"), ("platforms/subsurface", "subsurface"),
+    ("platforms/ground", "ground"), ("platforms/facility", "facility"), ("engines", "engine"), ("sensors", "sensor"),
+    ("comms", "comm"), ("weapons", "weapon"), ("munitions", "munition"), ("orbats", "orbat"), ("sites", "site"),
+];
+/// Taxonomy domain expected for each platform folder.
+const DOMAINS: [(&str, &str); 5] = [
+    ("platforms/air", "air"), ("platforms/surface", "surface"), ("platforms/subsurface", "subsurface"),
+    ("platforms/ground", "ground"), ("platforms/facility", "facility"),
+];
+/// SI units (and SI-derived compounds) accepted for a quantity.
+const UNITS: [&str; 22] = ["m", "m2", "m3", "kg", "s", "m/s", "m/s2", "rad", "rad/s", "N", "W", "J", "Hz", "K", "Pa",
+    "kg/s", "kg/(N.s)", "dB", "dBsm", "1", "persons", "year"];
+const SOURCE_KINDS: [&str; 5] = ["official", "manufacturer", "publication", "encyclopedia", "press"];
+
+/// Result of a check: errors (the repository is refused) and class counts.
+#[derive(Default)]
+pub struct Check {
+    pub errors: Vec<String>,
+    pub objects: usize,
+    /// Class counts by folder: P, C, E, I.
+    pub classes: BTreeMap<String, [usize; 4]>,
+}
+
+fn is_key(s: &str) -> bool {
+    !s.is_empty() && s.len() <= 48 && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        && !s.starts_with('-') && !s.ends_with('-')
+}
+
+fn read(path: &Path, errors: &mut Vec<String>) -> Option<Table> {
+    match std::fs::read_to_string(path) {
+        Ok(t) => match t.parse::<Table>() {
+            Ok(v) => Some(v),
+            Err(e) => { errors.push(format!("{}: invalid TOML: {e}", path.display())); None }
+        },
+        Err(e) => { errors.push(format!("{}: {e}", path.display())); None }
+    }
+}
+
+/// Taxonomy codes with their domain (the root ancestor).
+fn taxonomy(root: &Path, errors: &mut Vec<String>) -> BTreeMap<String, String> {
+    let mut parent = BTreeMap::new();
+    if let Some(t) = read(&root.join("taxonomy.toml"), errors) {
+        for c in t.get("category").and_then(Value::as_array).into_iter().flatten() {
+            let code = c.get("code").and_then(Value::as_str).unwrap_or_default().to_string();
+            if !is_key(&code) { errors.push(format!("taxonomy: bad code {code:?}")); continue; }
+            for f in ["fr", "en"] {
+                if c.get(f).and_then(Value::as_str).is_none() { errors.push(format!("taxonomy: {code} has no {f} label")); }
+            }
+            let p = c.get("parent").and_then(Value::as_str).map(str::to_string);
+            if parent.insert(code.clone(), p).is_some() { errors.push(format!("taxonomy: duplicate code {code}")); }
+        }
+    }
+    let mut out = BTreeMap::new();
+    for code in parent.keys() {
+        let mut c = code.clone();
+        let mut guard = 0;
+        while let Some(Some(p)) = parent.get(&c) {
+            if !parent.contains_key(p) { errors.push(format!("taxonomy: {c} has unknown parent {p}")); break; }
+            c = p.clone();
+            guard += 1;
+            if guard > 16 { errors.push(format!("taxonomy: cycle at {code}")); break; }
+        }
+        out.insert(code.clone(), c);
+    }
+    out
+}
+
+/// Source identifiers of the register.
+fn sources(root: &Path, errors: &mut Vec<String>) -> BTreeSet<String> {
+    let mut ids = BTreeSet::new();
+    if let Some(t) = read(&root.join("sources/registre.toml"), errors) {
+        for s in t.get("source").and_then(Value::as_array).into_iter().flatten() {
+            let id = s.get("id").and_then(Value::as_str).unwrap_or_default().to_string();
+            if !is_key(&id) { errors.push(format!("sources: bad id {id:?}")); continue; }
+            for f in ["title", "publisher", "url", "consulted"] {
+                if s.get(f).and_then(Value::as_str).is_none() { errors.push(format!("sources: {id} has no {f}")); }
+            }
+            let kind = s.get("kind").and_then(Value::as_str).unwrap_or_default();
+            if !SOURCE_KINDS.contains(&kind) { errors.push(format!("sources: {id} has kind {kind:?}, expected one of {SOURCE_KINDS:?}")); }
+            let date = s.get("consulted").and_then(Value::as_str).unwrap_or_default();
+            let ok = date.len() == 10 && date.as_bytes()[4] == b'-' && date.as_bytes()[7] == b'-'
+                && date.bytes().enumerate().all(|(i, b)| i == 4 || i == 7 || b.is_ascii_digit());
+            if !ok { errors.push(format!("sources: {id} consulted date {date:?} is not YYYY-MM-DD")); }
+            if !ids.insert(id.clone()) { errors.push(format!("sources: duplicate id {id}")); }
+        }
+    }
+    ids
+}
+
+/// Walk a table: every sub-table with a `class` is a traced quantity.
+fn walk(t: &Table, at: &str, ctx: &mut Ctx, counts: &mut [usize; 4]) {
+    for (k, v) in t {
+        let here = format!("{at}.{k}");
+        match v {
+            Value::Table(sub) if sub.contains_key("class") => traced(sub, &here, ctx, counts),
+            Value::Table(sub) => walk(sub, &here, ctx, counts),
+            Value::Array(items) => for (i, x) in items.iter().enumerate() {
+                if let Value::Table(sub) = x {
+                    let h = format!("{here}[{i}]");
+                    if sub.contains_key("class") { traced(sub, &h, ctx, counts) } else { walk(sub, &h, ctx, counts) }
+                }
+            },
+            _ => {}
+        }
+    }
+}
+
+struct Ctx<'a> { sources: &'a BTreeSet<String>, keys: &'a BTreeSet<String>, errors: Vec<String>, likes: Vec<(String, String)> }
+
+fn traced(t: &Table, at: &str, ctx: &mut Ctx, counts: &mut [usize; 4]) {
+    let class = t.get("class").and_then(Value::as_str).unwrap_or_default();
+    let need = |ctx: &mut Ctx, f: &str| if !t.contains_key(f) { ctx.errors.push(format!("{at}: class {class} needs `{f}`")); };
+    let with_value = |ctx: &mut Ctx| {
+        if !matches!(t.get("value"), Some(Value::Float(_) | Value::Integer(_) | Value::String(_) | Value::Array(_))) {
+            ctx.errors.push(format!("{at}: class {class} needs a `value`"));
+        }
+        match t.get("unit").and_then(Value::as_str) {
+            Some(u) if UNITS.contains(&u) => {}
+            Some(u) => ctx.errors.push(format!("{at}: unit {u:?} is not an accepted SI unit")),
+            None if matches!(t.get("value"), Some(Value::String(_))) => {}
+            None => ctx.errors.push(format!("{at}: class {class} needs a `unit`")),
+        }
+    };
+    match class {
+        "P" => {
+            counts[0] += 1;
+            with_value(ctx);
+            match t.get("source").and_then(Value::as_str) {
+                Some(s) if ctx.sources.contains(s) => {}
+                Some(s) => ctx.errors.push(format!("{at}: source {s:?} is not in sources/registre.toml")),
+                None => ctx.errors.push(format!("{at}: class P needs a `source`")),
+            }
+        }
+        "C" => { counts[1] += 1; with_value(ctx); need(ctx, "model"); need(ctx, "inputs"); }
+        "E" => {
+            counts[2] += 1;
+            with_value(ctx);
+            need(ctx, "why");
+            match t.get("like").and_then(Value::as_str) {
+                Some(l) => ctx.likes.push((at.to_string(), l.to_string())),
+                None => ctx.errors.push(format!("{at}: class E needs `like` (key of the comparable object)")),
+            }
+        }
+        "I" => {
+            counts[3] += 1;
+            if t.contains_key("value") { ctx.errors.push(format!("{at}: class I carries no value")); }
+        }
+        other => ctx.errors.push(format!("{at}: class {other:?}, expected P, C, E or I")),
+    }
+    let _ = ctx.keys;
+}
+
+/// Check the repository at `root`.
+pub fn check(root: &Path) -> Check {
+    let mut out = Check::default();
+    let tax = taxonomy(root, &mut out.errors);
+    let srcs = sources(root, &mut out.errors);
+    // First pass: every object file, its key.
+    let mut files: Vec<(String, String, PathBuf, Table)> = Vec::new();
+    let mut keys = BTreeSet::new();
+    for (folder, ns) in FOLDERS {
+        let dir = root.join(folder);
+        let Ok(rd) = std::fs::read_dir(&dir) else { continue };
+        let mut paths: Vec<PathBuf> = rd.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "toml")).collect();
+        paths.sort();
+        for p in paths {
+            let Some(t) = read(&p, &mut out.errors) else { continue };
+            let stem = p.file_stem().and_then(|s| s.to_str()).unwrap_or_default().to_string();
+            match t.get("key").and_then(Value::as_str) {
+                Some(k) if k == stem && is_key(k) => {}
+                Some(k) => out.errors.push(format!("{}: key {k:?} must equal the file name and be short lowercase with dashes", p.display())),
+                None => out.errors.push(format!("{}: no `key`", p.display())),
+            }
+            let full = format!("dbs:{ns}:{stem}");
+            if !keys.insert(full.clone()) { out.errors.push(format!("duplicate key {full}")); }
+            files.push((folder.to_string(), full, p, t));
+        }
+    }
+    // Second pass: fields and traced values.
+    let mut ctx = Ctx { sources: &srcs, keys: &keys, errors: Vec::new(), likes: Vec::new() };
+    for (folder, full, p, t) in &files {
+        out.objects += 1;
+        let at = p.strip_prefix(root).unwrap_or(p).display().to_string();
+        if t.get("name").and_then(Value::as_str).is_none() { ctx.errors.push(format!("{at}: no `name`")); }
+        if let Some((_, dom)) = DOMAINS.iter().find(|(f, _)| f == folder) {
+            match t.get("category").and_then(Value::as_str) {
+                Some(c) => match tax.get(c) {
+                    Some(d) if d == dom => {}
+                    Some(d) => ctx.errors.push(format!("{at}: category {c} belongs to domain {d}, not {dom}")),
+                    None => ctx.errors.push(format!("{at}: category {c:?} is not in taxonomy.toml")),
+                },
+                None => ctx.errors.push(format!("{at}: no `category`")),
+            }
+            for n in t.get("nations").and_then(Value::as_array).into_iter().flatten() {
+                let ok = n.as_str().is_some_and(|s| s.len() == 2 && s.bytes().all(|b| b.is_ascii_uppercase()));
+                if !ok { ctx.errors.push(format!("{at}: nation {n} is not an ISO 3166 alpha-2 code")); }
+            }
+        }
+        let mut counts = [0usize; 4];
+        walk(t, &at, &mut ctx, &mut counts);
+        let e = out.classes.entry(folder.clone()).or_insert([0; 4]);
+        for i in 0..4 { e[i] += counts[i]; }
+        let _ = full;
+    }
+    for (at, like) in std::mem::take(&mut ctx.likes) {
+        if !keys.contains(&like) { ctx.errors.push(format!("{at}: `like` {like:?} is not a known key")); }
+    }
+    out.errors.extend(ctx.errors);
+    out
+}
+
+/// Coverage report in French (Markdown).
+pub fn report(c: &Check) -> String {
+    let mut o = String::from("# Couverture de la base DBS reconstruite\n\nClasses : P public, C calculé, E estimation, I inconnu. Seuil d'acceptation : P + C ≥ 97 %.\n\n");
+    o += &format!("{} objets.\n\n| Dossier | P | C | E | I | P + C |\n|---|---|---|---|---|---|\n", c.objects);
+    let mut tot = [0usize; 4];
+    let pct = |x: &[usize; 4]| { let n: usize = x.iter().sum(); if n == 0 { "—".to_string() } else { format!("{:.1} %", 100.0 * (x[0] + x[1]) as f64 / n as f64) } };
+    for (f, x) in &c.classes {
+        o += &format!("| {f} | {} | {} | {} | {} | {} |\n", x[0], x[1], x[2], x[3], pct(x));
+        for i in 0..4 { tot[i] += x[i]; }
+    }
+    o += &format!("| **Total** | {} | {} | {} | {} | **{}** |\n", tot[0], tot[1], tot[2], tot[3], pct(&tot));
+    if !c.errors.is_empty() { o += &format!("\n{} erreur(s) de contrôle : la base n'est pas valide.\n", c.errors.len()); }
+    o
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn write(root: &Path, rel: &str, text: &str) {
+        let p = root.join(rel);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, text).unwrap();
+    }
+
+    /// A fictional repository: one aircraft with one value of each class.
+    fn fixture(tag: &str) -> PathBuf {
+        let root = std::env::temp_dir().join(format!("storm-dbs-test-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        write(&root, "taxonomy.toml", "[[category]]\ncode = \"air\"\nfr = \"Aéronefs\"\nen = \"Aircraft\"\n\n[[category]]\ncode = \"fighter\"\nparent = \"air\"\nfr = \"Chasseur\"\nen = \"Fighter\"\n");
+        write(&root, "sources/registre.toml", "[[source]]\nid = \"maker-sheet\"\ntitle = \"Fiche\"\npublisher = \"Maker\"\nurl = \"https://example.org\"\nkind = \"manufacturer\"\nconsulted = \"2026-11-21\"\nlang = \"en\"\n");
+        write(&root, "platforms/air/test-jet.toml", "key = \"test-jet\"\nname = \"Test jet\"\ncategory = \"fighter\"\nnations = [\"FR\"]\n\
+            [length]\nvalue = 15.0\nunit = \"m\"\nclass = \"P\"\nsource = \"maker-sheet\"\n\
+            [rcs_front]\nvalue = 2.0\nunit = \"m2\"\nclass = \"C\"\nmodel = \"rcs-shape\"\ninputs = [\"length\"]\n\
+            [ceiling]\nvalue = 15000.0\nunit = \"m\"\nclass = \"E\"\nlike = \"dbs:aircraft:test-jet\"\nwhy = \"same airframe\"\n\
+            [crew]\nclass = \"I\"\n");
+        root
+    }
+
+    #[test]
+    fn a_valid_repository_is_counted() {
+        let root = fixture("ok");
+        let c = check(&root);
+        assert!(c.errors.is_empty(), "{:?}", c.errors);
+        assert_eq!(c.objects, 1);
+        assert_eq!(c.classes["platforms/air"], [1, 1, 1, 1]);
+        assert!(report(&c).contains("| **Total** | 1 | 1 | 1 | 1 | **50.0 %** |"));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn errors_are_reported() {
+        let root = fixture("bad");
+        write(&root, "platforms/air/bad.toml", "key = \"Bad\"\nname = \"x\"\ncategory = \"frigate\"\nnations = [\"fra\"]\n\
+            [length]\nvalue = 3.0\nunit = \"ft\"\nclass = \"P\"\nsource = \"unknown\"\n[mass]\nclass = \"X\"\n[crew]\nclass = \"I\"\nvalue = 2\n");
+        let c = check(&root);
+        let all = c.errors.join("\n");
+        for needle in ["must equal the file name", "not in taxonomy", "ISO 3166", "\"ft\"", "not in sources", "expected P, C, E or I", "class I carries no value"] {
+            assert!(all.contains(needle), "missing {needle:?} in\n{all}");
+        }
+        let _ = std::fs::remove_dir_all(&root);
+    }
+}

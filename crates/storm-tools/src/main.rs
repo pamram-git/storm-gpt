@@ -12,7 +12,10 @@
 //!   storm-tools symbols <base.bin>                            APP-6 / 2525C code of every platform (tab-separated)
 //!   storm-tools missing <base.bin>                            platforms without propulsion or fuel (tab-separated)
 //!   storm-tools no-comms <base.bin>                           platforms without any communication means (tab-separated)
+//!   storm-tools dbs-check <storm-dbs>                         check the open-source repository (keys, taxonomy, sources, classes, units)
+//!   storm-tools dbs-report <storm-dbs> [report.md]            coverage report by class P, C, E, I
 
+mod dbs;
 mod export;
 mod report;
 
@@ -68,8 +71,19 @@ fn main() {
         Some("no-comms") if args.len() == 3 => load(&args[2]).map(|b| for p in b.platforms.iter().filter(|p| p.comms.is_empty()) {
             println!("{}\t{:?}\t{}\t{}\t{}", p.key, p.domain, p.nations.join(","), p.class, p.name);
         }),
+        Some("dbs-check") if args.len() == 3 => {
+            let c = dbs::check(Path::new(&args[2]));
+            for e in &c.errors { eprintln!("{e}"); }
+            print!("{}", dbs::report(&c));
+            if c.errors.is_empty() { Ok(()) } else { Err(format!("{} error(s)", c.errors.len())) }
+        }
+        Some("dbs-report") if args.len() == 3 || args.len() == 4 => {
+            let c = dbs::check(Path::new(&args[2]));
+            let text = dbs::report(&c);
+            match args.get(3) { Some(out) => std::fs::write(out, &text).map_err(|e| e.to_string()), None => { print!("{text}"); Ok(()) } }
+        }
         _ => Err("usage: storm-tools export-json <base.bin> <base.json> | import-json <base.json> <base.bin> | export-sqlite <base.bin> <base.db3> \
-                  | check <base.bin> | report <base.bin> | show <base.bin> <name> | symbols <base.bin> | missing <base.bin> | no-comms <base.bin>".into()),
+                  | check <base.bin> | report <base.bin> | show <base.bin> <name> | symbols <base.bin> | missing <base.bin> | no-comms <base.bin> | dbs-check <storm-dbs> | dbs-report <storm-dbs> [report.md]".into()),
     };
     if let Err(e) = r { eprintln!("error: {e}"); std::process::exit(1); }
 }
