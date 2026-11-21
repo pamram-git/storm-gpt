@@ -45,6 +45,13 @@ Set-Location $Root
 # for the compiler threads (256 MiB) avoids running out of it on Tauri's generated code.
 if (-not $env:RUST_MIN_STACK -or [int64]$env:RUST_MIN_STACK -lt 268435456) { $env:RUST_MIN_STACK = '268435456' }
 try {
+  # On a tag or a given commit (detached HEAD, e.g. to rebuild an archived version) there is
+  # no branch to pull: the local copy is built as it is.
+  $branch = (& git symbolic-ref --quiet --short HEAD 2>$null)
+  if (-not $NoPull -and -not $branch) {
+    Write-Host "`n=== Pas de branche (version $(& git describe --tags --always 2>$null)) : compilation de la copie locale sans git pull" -ForegroundColor Yellow
+    $NoPull = $true
+  }
   if (-not $NoPull) {
     Step 'Mise à jour du code (git pull)'
     Run git @('pull', '--ff-only')
