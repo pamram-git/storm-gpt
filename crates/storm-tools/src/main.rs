@@ -14,8 +14,11 @@
 //!   storm-tools no-comms <base.bin>                           platforms without any communication means (tab-separated)
 //!   storm-tools dbs-check <storm-dbs>                         check the open-source repository (keys, taxonomy, sources, classes, units)
 //!   storm-tools dbs-report <storm-dbs> [report.md]            coverage report by class P, C, E, I
+//!   storm-tools dbs-compute <storm-dbs>                       derive the class C values with the STORM models (P10.2)
+//!   storm-tools dbs-models                                    list the STORM calculation models
 
 mod dbs;
+mod models;
 mod export;
 mod report;
 
@@ -77,13 +80,20 @@ fn main() {
             print!("{}", dbs::report(&c));
             if c.errors.is_empty() { Ok(()) } else { Err(format!("{} error(s)", c.errors.len())) }
         }
+        Some("dbs-models") if args.len() == 2 => {
+            for m in &models::MODELS { println!("{}\t{}", m.id, m.doc); }
+            Ok(())
+        }
+        Some("dbs-compute") if args.len() == 3 => models::apply(Path::new(&args[2])).map(|(files, values)| {
+            println!("{values} computed value(s), {files} file(s) changed");
+        }),
         Some("dbs-report") if args.len() == 3 || args.len() == 4 => {
             let c = dbs::check(Path::new(&args[2]));
             let text = dbs::report(&c);
             match args.get(3) { Some(out) => std::fs::write(out, &text).map_err(|e| e.to_string()), None => { print!("{text}"); Ok(()) } }
         }
         _ => Err("usage: storm-tools export-json <base.bin> <base.json> | import-json <base.json> <base.bin> | export-sqlite <base.bin> <base.db3> \
-                  | check <base.bin> | report <base.bin> | show <base.bin> <name> | symbols <base.bin> | missing <base.bin> | no-comms <base.bin> | dbs-check <storm-dbs> | dbs-report <storm-dbs> [report.md]".into()),
+                  | check <base.bin> | report <base.bin> | show <base.bin> <name> | symbols <base.bin> | missing <base.bin> | no-comms <base.bin> | dbs-check <storm-dbs> | dbs-report <storm-dbs> [report.md] | dbs-compute <storm-dbs> | dbs-models".into()),
     };
     if let Err(e) = r { eprintln!("error: {e}"); std::process::exit(1); }
 }

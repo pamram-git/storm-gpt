@@ -145,7 +145,16 @@ fn traced(t: &Table, at: &str, ctx: &mut Ctx, counts: &mut [usize; 4]) {
                 None => ctx.errors.push(format!("{at}: class P needs a `source`")),
             }
         }
-        "C" => { counts[1] += 1; with_value(ctx); need(ctx, "model"); need(ctx, "inputs"); }
+        "C" => {
+            counts[1] += 1;
+            with_value(ctx);
+            need(ctx, "inputs");
+            match t.get("model").and_then(Value::as_str) {
+                Some(m) if crate::models::known(m) => {}
+                Some(m) => ctx.errors.push(format!("{at}: model {m:?} is not a STORM model")),
+                None => ctx.errors.push(format!("{at}: class C needs `model`")),
+            }
+        }
         "E" => {
             counts[2] += 1;
             with_value(ctx);
@@ -256,7 +265,7 @@ mod tests {
         write(&root, "sources/registre.toml", "[[source]]\nid = \"maker-sheet\"\ntitle = \"Fiche\"\npublisher = \"Maker\"\nurl = \"https://example.org\"\nkind = \"manufacturer\"\nconsulted = \"2026-11-21\"\nlang = \"en\"\n");
         write(&root, "platforms/air/test-jet.toml", "key = \"test-jet\"\nname = \"Test jet\"\ncategory = \"fighter\"\nnations = [\"FR\"]\n\
             [length]\nvalue = 15.0\nunit = \"m\"\nclass = \"P\"\nsource = \"maker-sheet\"\n\
-            [rcs_front]\nvalue = 2.0\nunit = \"m2\"\nclass = \"C\"\nmodel = \"rcs-shape\"\ninputs = [\"length\"]\n\
+            [rcs_front]\nvalue = 2.0\nunit = \"m2\"\nclass = \"C\"\nmodel = \"radar-range-norm-v1\"\ninputs = [\"length\"]\n\
             [ceiling]\nvalue = 15000.0\nunit = \"m\"\nclass = \"E\"\nlike = \"dbs:aircraft:test-jet\"\nwhy = \"same airframe\"\n\
             [crew]\nclass = \"I\"\n");
         root
