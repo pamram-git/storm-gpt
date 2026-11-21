@@ -256,3 +256,5 @@ body[data-theme=jour] #home{background:rgba(200,203,207,.55)}
 #untilat[hidden]{display:none}
 #untilat input{height:26px;padding:0 6px;background:var(--bg);color:var(--t0);border:1px solid var(--edge);font:inherit;font-size:14px;color-scheme:inherit}
 #untilat .mini{height:26px;padding:0 10px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);font:inherit;cursor:pointer}
+#timebar #godflag:not(:empty){cursor:pointer}
+#timebar #godflag:not(:empty):hover{border-color:var(--hoT);color:var(--t0)}

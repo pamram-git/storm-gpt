@@ -833,12 +833,11 @@ async function startSim(map) {
   if (info.scenario) status(t('status.scenario', info.scenario, info.units.length));
   showBanner();
   // God eyes (lot P4.10, decision 4): the truth, for checking and debriefing; off by default.
-  document.getElementById('god').onclick = () => {
-    const on = !(SIM.frame && SIM.frame.god);
-    tauri.core.invoke('sim_god_eyes', { on }).catch((e) => report('god', e));
-    tauri.core.invoke('ui_ares', { on }).catch((e) => report('ares', e));
-    MENUBAR.check('view:ares', on);
-  };
+  document.getElementById('god').onclick = () => setAres(!aresOn());
+  // The ARES badge of the time bar: a click leaves Ares mode (P, 21/11/2026).
+  const flag = document.getElementById('godflag');
+  flag.title = t('tip.ares_off');
+  flag.onclick = () => setAres(false);
   const cpop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 14 });
   map.on('mousemove', 'contacts', (e) => {
     const p = e.features[0].properties, c = SIM.frame && SIM.frame.contacts.find((x) => x.contact === p.contact);
@@ -1510,6 +1509,9 @@ function doMenu(id) {
   if (id === 'game:new' || id === 'game:open') { HOME.show('scenarios'); return; }
   if (id === 'game:briefing') { openPanel('briefing'); return; }
   if (id === 'opt:keys_changed') { MENUBAR.refresh(); return; }
+  if (id === 'view:ares') { setAres(!aresOn()); return; }
+  if (id === 'view:ares_off') { setAres(false); return; }
+  if (id === 'view:ares_on') { setAres(true); return; }
   if (id.startsWith('edit:')) { try { localStorage.setItem('storm.edtab', { 'edit:missions': 'missions', 'edit:formations': 'forces', 'edit:objectives': 'objectives', 'edit:weather': 'general' }[id] || 'general'); } catch { /* storage unavailable */ } openPanel('editor'); return; }
   if (id === 'opt:settings' || id === 'opt:realism' || id === 'opt:display' || id === 'opt:units' || id === 'opt:time' || id === 'opt:keys' || id === 'help:keys') { openPanel('options'); return; }
   // From the briefing window: the clock was started; forget a stale stop banner and take the keyboard.
@@ -2649,4 +2651,16 @@ function drawEditor(map, features) {
         paint: { 'text-color': colour, 'text-halo-color': '#000', 'text-halo-width': 1 } });
     } else map.getSource('editor_ov').setData(data);
   } catch { /* style being replaced */ }
+}
+
+// ---- Ares mode (lot P4.10), switched from the menu, the badge, a shortcut or the AI window ----
+const ARES = { on: false };
+function aresOn() { return ARES.on || !!(SIM.frame && SIM.frame.god); }
+function setAres(on) {
+  ARES.on = on;
+  if (!tauri) return;
+  tauri.core.invoke('sim_god_eyes', { on }).catch((e) => report('god', e));
+  tauri.core.invoke('ui_ares', { on }).catch((e) => report('ares', e));
+  MENUBAR.check('view:ares', on);
+  document.getElementById('godflag').textContent = on ? 'ARES' : '';
 }

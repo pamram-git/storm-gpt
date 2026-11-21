@@ -87,10 +87,11 @@ function AiLog() {
   const v = usePoll('sim_ai', () => ({ god: ST.ui.ares }), 2000);
   if (!v) return html`<div class="pane"></div>`;
   // Off in normal play (the player must not read the enemy's mind); one click switches Ares on (P, 21/11/2026).
-  const ares = () => { invoke('sim_god_eyes', { on: true }).catch((e) => report('ares', e)); invoke('ui_ares', { on: true }).catch((e) => report('ares', e)); };
+  const ares = () => tauri.event.emitTo('main', 'menu', 'view:ares_on').catch(() => {});
+  const leave = () => tauri.event.emitTo('main', 'menu', 'view:ares_off').catch(() => {});
   if (!ST.ui.ares) return html`<div class="pane" id="ailog"><div class="hd"><b>${t('panel.ai')}</b></div><div class="empty">${t('ai.hidden')}</div>
     <div class="tools"><button class="prim" onClick=${ares}>${t('ai.ares_on')}</button></div></div>`;
-  return html`<div class="pane" id="ailog"><div class="hd"><b>${t('panel.ai')}</b><span>${v.decisions.length}</span></div>
+  return html`<div class="pane" id="ailog"><div class="hd"><b>${t('panel.ai')}</b><span>${v.decisions.length}</span><button class="mini leave" onClick=${leave}>${t('ai.ares_off')}</button></div>
     ${v.decisions.length ? v.decisions.slice().reverse().map((d) => html`<div class=${`l ${d.level}`}><span>${fmtClock(d.tick)} ${side(d.side)}</span> ${d.text}</div>`)
       : html`<div class="empty">${t('ai.none')}</div>`}</div>`;
 }
@@ -472,7 +473,7 @@ function Debrief() {
 }
 
 // ---- Options (lot P9.9, screen S-08) -----------------------------------------------------------
-const OPT_KEYS = ['time:play', 'time:faster', 'time:slower', 'game:save', 'game:load', 'help:palette', 'panel:card', 'panel:contacts', 'panel:journal',
+const OPT_KEYS = ['view:ares', 'time:play', 'time:faster', 'time:slower', 'game:save', 'game:load', 'help:palette', 'panel:card', 'panel:contacts', 'panel:journal',
   'panel:ai', 'panel:oob', 'panel:table', 'panel:todo', 'panel:missions', 'panel:why', 'panel:doctrine', 'panel:losses'];
 function Options() {
   const [, bump] = useState(0);

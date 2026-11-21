@@ -90,7 +90,7 @@ function simTime(unixSec) {
 
 /** Keyboard shortcuts (lot P9.9, customisable): menu id → key. `Ctrl+x` for a control key. */
 const KEYS = {
-  defaults: { 'time:play': ' ', 'time:faster': '+', 'time:slower': '-', 'game:save': 'Ctrl+s', 'game:load': 'Ctrl+o', 'help:palette': 'Ctrl+k',
+  defaults: { 'view:ares': '', 'time:play': ' ', 'time:faster': '+', 'time:slower': '-', 'game:save': 'Ctrl+s', 'game:load': 'Ctrl+o', 'help:palette': 'Ctrl+k',
     'panel:card': 'F2', 'panel:contacts': 'F3', 'panel:journal': 'F4', 'panel:ai': 'F5', 'panel:oob': 'F6', 'panel:table': 'F7', 'panel:todo': 'F8',
     'panel:missions': 'F9', 'panel:why': 'F10', 'panel:doctrine': 'F11', 'panel:losses': 'F12' },
   map() {

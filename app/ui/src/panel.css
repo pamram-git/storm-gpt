@@ -380,3 +380,4 @@ body.panel[data-compact="1"] #options .orow{padding:2px 12px}
 #editor .foot{padding:8px 14px;color:var(--t4);font-size:12px;border-top:1px solid var(--line)}
 #editor .found.wide{grid-column:1 / -1}
 #ailog .tools button{height:28px;padding:0 12px;background:var(--prim);border:1px solid var(--primB);color:var(--primT);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+#ailog .hd .leave{margin-left:auto;height:24px;padding:0 10px;background:var(--hoBg);color:var(--hoT);border:1px solid var(--hoB);font:inherit;font-size:12px;cursor:pointer}
