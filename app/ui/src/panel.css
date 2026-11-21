@@ -270,3 +270,48 @@ body.panel[data-compact="1"] .empty{padding:8px 12px}
 #losses .lrow .n{margin-left:auto;color:var(--t1)}
 #losses .foot{padding:8px 14px;color:var(--t4);font-size:12px}
 body.panel[data-compact="1"] #losses .lrow{padding:1px 10px;font-size:12px}
+
+/* ---- Briefing and debriefing (lot P9.8) ---- */
+#briefing,#debrief{display:flex;flex-direction:column;height:100vh}
+#briefing{overflow-y:auto}
+#briefing h2{margin:14px 16px 2px;font-size:22px;font-weight:600;color:var(--t0)}
+#briefing .when{margin:0 16px;color:var(--t3);font-size:13px}
+#briefing .desc{margin:12px 16px 4px;color:var(--t2);font-size:14px;line-height:1.5}
+#briefing p{margin:4px 16px;color:var(--t2);font-size:14px;line-height:1.45}
+#briefing p.small{font-size:13px;color:var(--t3)}
+#briefing .lab.sect,#debrief .lab.sect{margin:16px 16px 6px;color:var(--t4);font-size:13px}
+#briefing .kv{display:grid;grid-template-columns:max-content max-content;gap:3px 18px;margin:0 16px}
+#briefing .kv span{display:block;color:var(--t3)}
+#briefing .kv span::first-letter,#debrief .sum span::first-letter{text-transform:uppercase}
+#briefing .kv b{color:var(--t0);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+#briefing .tools.end{margin-top:auto;justify-content:flex-end;border-top:1px solid var(--line);border-bottom:0;position:sticky;bottom:0}
+#briefing .tools button,#debrief .seg button{height:28px;padding:0 12px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);font:inherit;font-size:13px;cursor:pointer}
+#briefing .tools button.prim{background:var(--prim);border-color:var(--primB);color:var(--primT);font-weight:600}
+#briefing .tools button:hover,#debrief .seg button:hover{border-color:var(--act)}
+#debrief .seg button.on{background:var(--act);color:var(--bg);border-color:var(--act)}
+#debrief .hd span{color:var(--t4);font-size:13px}
+#debrief .debody{flex:1;overflow-y:auto}
+#debrief .sums{display:flex;gap:8px;padding:12px}
+#debrief .sum{flex:1;display:flex;flex-direction:column;gap:2px;padding:8px 10px;background:var(--panel);border:1px solid var(--line2);border-left:3px solid var(--fr)}
+#debrief .sum.foe{border-left-color:var(--ho)}
+#debrief .sum span{display:block;color:var(--t4);font-size:12px}
+#debrief .sum b{font-size:24px;font-weight:600;color:var(--t0);font-variant-numeric:tabular-nums}
+#debrief .sum small{color:var(--t3);font-size:12px}
+#debrief .verdict{margin:2px 14px 4px;color:var(--t1);font-size:14px}
+#briefing .lrow,#debrief .lrow{display:flex;align-items:baseline;gap:10px;padding:4px 16px;border-bottom:1px solid var(--line);font-size:13px}
+#briefing .lrow .nm,#debrief .lrow .nm{color:var(--t0)}
+#briefing .lrow .what,#debrief .lrow .what{color:var(--t4);font-size:12px}
+#briefing .lrow .lv,#debrief .lrow .lv{margin-left:auto;font-size:12px;color:var(--t3)}
+#briefing .lrow .lv.achieved,#debrief .lrow .lv.achieved{color:var(--neT)}
+#briefing .lrow .lv.failed,#debrief .lrow .lv.failed,#debrief .lrow.destroyed .lv{color:var(--hoT)}
+#debrief .lrow.damaged .lv{color:var(--unT)}
+#debrief .lrow .tm,#debrief .lrow .n{color:var(--t4);font-size:12px;font-variant-numeric:tabular-nums}
+#debrief .lrow .n{margin-left:auto;color:var(--t1)}
+#debrief .l{display:flex;gap:12px;align-items:baseline;padding:5px 16px;border-bottom:1px solid var(--line);color:var(--t1);font-size:13px}
+#debrief .l > span{flex-shrink:0;color:var(--t4);font-size:12px;font-variant-numeric:tabular-nums}
+#debrief .l.perte{color:var(--hoT)}
+#debrief .l.theatre{color:var(--t0);font-weight:500}
+#debrief .l.theatre > span{color:var(--unT)}
+#debrief .foot{padding:8px 14px;color:var(--t4);font-size:12px;border-top:1px solid var(--line)}
+body.panel[data-compact="1"] #debrief .lrow,body.panel[data-compact="1"] #debrief .l,body.panel[data-compact="1"] #briefing .lrow{padding:1px 10px;font-size:12px}
+#debrief .lab.sect::first-letter{text-transform:uppercase}

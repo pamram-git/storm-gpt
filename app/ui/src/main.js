@@ -708,12 +708,7 @@ async function startSim(map) {
         panel.style.display = 'none';
         try {
           const info = await tauri.core.invoke('sim_load', { name: sv.name });
-          SIM.meta = new Map(info.units.map((u) => [u.id, u]));
-          setFormations(info);
-          SIM.info = info;
-          SIM.sent.clear(); SIM.latency = null;
-          select(map, null);
-          addImages(map);
+          applyWorld(info);
           flash(t('save.loaded', sv.name));
         } catch (e) { report('load', e); }
       };
@@ -868,6 +863,7 @@ async function startSim(map) {
   startRadial(map);
   startPlans(map);
   refreshDamage();
+  HOME.start();
   // A selection made in a panel window (order of battle, table view, "To do") may ask to centre.
   if (tauri) tauri.event.listen('centre', (e) => centreOn(map, e.payload.ids || []));
 }
@@ -1491,6 +1487,10 @@ function doMenu(id) {
     return;
   }
   if (id === 'help:about') { about(); return; }
+  if (id === 'game:home') { HOME.show('scenarios'); return; }
+  if (id === 'game:new' || id === 'game:open') { HOME.show('scenarios'); return; }
+  if (id === 'game:briefing') { openPanel('briefing'); return; }
+  if (id === 'game:debrief') { openPanel('debrief'); return; }
   if (id.startsWith('view:ui:')) { setUiTheme(id.slice(8)); return; }
   if (id === 'game:quit') { if (tauri) tauri.core.invoke('app_quit'); return; }
   if (id.startsWith('opt:lang:')) { if (tauri) tauri.core.invoke('ui_lang', { lang: id.slice(9) }).catch((e) => report('lang', e)); return; }
@@ -1988,7 +1988,7 @@ async function openPalette() {
   draw();
   input.focus();
 }
-const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---- Automatic stops (lot P9.7, F-03): the time stops by itself on chosen events ----------------
 const STOP_KINDS = ['contact', 'inbound', 'loss', 'severe', 'mission', 'fuel'];
@@ -2417,3 +2417,143 @@ async function engineCheck() {
 
 start();
 engineCheck();
+
+// ---- Game flow (lot P9.8): home, scenario choice, new game; briefing and debriefing are panels --
+/** A new world in the engine (new game or loaded save): the map forgets the old one and the
+ *  panel windows reload. */
+function applyWorld(info) {
+  const map = SIM.map;
+  SIM.meta = new Map(info.units.map((u) => [u.id, u]));
+  setFormations(info);
+  SIM.info = info;
+  SIM.sent.clear(); SIM.latency = null;
+  select(map, null);
+  addImages(map);
+  DAMAGE.status = null;
+  FLASH.list = [];
+  STOPS.contacts = null; STOPS.alive = null; STOPS.inbound = new Set(); STOPS.missions = null; STOPS.fuel = null;
+  UNTIL.tick = null;
+  if (info.scenario) status(t('status.scenario', info.scenario, info.units.length));
+  showBanner();
+  if (tauri) tauri.event.emit('world', {}).catch(() => {});
+}
+
+const SIDE_KEY = ['side.blue', 'side.red'];
+
+/** A scenario's start in words: date and time UTC. */
+function fmtStart(sec) {
+  const d = new Date(sec * 1000);
+  return d.toLocaleString(I18N.lang === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC' }) + ' Z';
+}
+
+const HOME = {
+  el: null, list: null, pick: null, busy: false,
+  start() {
+    if (!tauri) return;
+    let seen = false;
+    try { seen = sessionStorage.getItem('storm.home') === '1'; } catch { /* none */ }
+    if (!seen) this.show('scenarios');
+  },
+  hide() {
+    if (this.el) this.el.hidden = true;
+    try { sessionStorage.setItem('storm.home', '1'); } catch { /* storage unavailable */ }
+  },
+  async show(view) {
+    if (!this.el) {
+      this.el = document.createElement('div');
+      this.el.id = 'home';
+      document.body.appendChild(this.el);
+      this.el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); this.hide(); } });
+    }
+    this.el.hidden = false;
+    if (view === 'scenarios' || !this.list) {
+      this.list = await tauri.core.invoke('sim_scenarios').catch((e) => { report('scenarios', e); return null; });
+    }
+    this.render(view);
+  },
+  render(view) {
+    const cur = SIM.info && SIM.info.scenario;
+    const menu = `<nav class="hm-menu">
+      <div class="hm-mark">STORM</div>
+      <div class="hm-sub">${esc(t('home.subtitle'))}</div>
+      <button data-a="new" class="${view === 'scenarios' ? 'on' : ''}">${esc(t('home.new'))}</button>
+      <button data-a="resume" ${cur ? '' : 'disabled'}>${esc(t('home.resume'))}<small>${esc(cur || '')}</small></button>
+      <button data-a="load">${esc(t('home.load'))}</button>
+      <button data-a="quit">${esc(t('home.quit'))}</button>
+      <div class="hm-ver">${esc(document.getElementById('ver').textContent)}</div>
+    </nav>`;
+    let body = `<section class="hm-intro"><p>${esc(t('home.intro'))}</p></section>`;
+    if (view === 'scenarios' && this.list) {
+      const entries = this.list.entries;
+      if (this.pick == null || !entries.some((e) => e.id === this.pick)) this.pick = (entries.find((e) => e.id === this.list.current) || entries[0] || {}).id;
+      const row = (e) => {
+        const s = e.summary;
+        return `<button class="hm-row ${e.id === this.pick ? 'on' : ''} ${s ? '' : 'bad'}" data-id="${esc(e.id)}">
+          <b>${esc(s ? s.name : e.file)}</b><small>${s ? esc(fmtStart(s.start)) : esc(t('home.unreadable'))}</small></button>`;
+      };
+      const built = entries.filter((e) => e.builtin), files = entries.filter((e) => !e.builtin);
+      const sel = entries.find((e) => e.id === this.pick);
+      body = `<section class="hm-list">
+          <h3>${esc(t('home.builtin'))}</h3>${built.map(row).join('')}
+          <h3>${esc(t('home.files'))}</h3>${files.length ? files.map(row).join('') : `<p class="hm-empty">${esc(t('home.no_files'))}</p>`}
+          <p class="hm-folder">${esc(t('home.folder', this.list.folder))}</p>
+        </section>
+        <section class="hm-detail">${sel ? this.detail(sel) : ''}</section>`;
+    }
+    this.el.innerHTML = `<div class="hm-box">${menu}${body}</div>`;
+    this.el.querySelectorAll('.hm-menu button').forEach((b) => { b.onclick = () => this.act(b.dataset.a); });
+    this.el.querySelectorAll('.hm-row').forEach((b) => { b.onclick = () => { this.pick = b.dataset.id; this.render('scenarios'); }; b.ondblclick = () => this.launch(b.dataset.id); });
+    const go = this.el.querySelector('.hm-go');
+    if (go) go.onclick = () => this.launch(go.dataset.id);
+    (this.el.querySelector('.hm-go') || this.el.querySelector('.hm-menu button')).focus();
+  },
+  detail(e) {
+    const s = e.summary;
+    if (!s) return `<p class="hm-err">${esc(e.error)}</p>`;
+    const ai = s.ai.map(([side, doc, prof, diff]) => t('home.ai_line', t(SIDE_KEY[side] || 'side.red'), doc, prof || '—', diff || '—'));
+    const w = s.weather;
+    const wline = w ? t('home.weather', w[0] != null ? String(Math.round(w[0])).padStart(3, '0') : '—', w[1] != null ? Math.round(w[1]) : '—',
+      w[2] != null ? Math.round(w[2] * 8) : '—', w[3] != null ? fmtNum(w[3]) : '—', w[4] != null ? Math.round(w[4]) : '—') : '';
+    const own = s.objectives.filter((o) => o[0] === 0);
+    return `<h2>${esc(s.name)}</h2>
+      <div class="hm-when">${esc(fmtStart(s.start))}</div>
+      <p class="hm-desc">${esc(s.description)}</p>
+      <dl>
+        <dt>${esc(t('side.blue'))}</dt><dd>${esc(t('home.forces', s.units[0], s.formations[0]))}</dd>
+        <dt>${esc(t('side.red'))}</dt><dd>${esc(ai.length && s.ai.some((a) => a[0] === 1) ? t('home.forces_ai') : t('home.forces_scripted'))}</dd>
+        ${ai.length ? `<dt>${esc(t('home.ai'))}</dt><dd>${ai.map(esc).join('<br>')}</dd>` : ''}
+        ${wline ? `<dt>${esc(t('home.weather_h'))}</dt><dd>${esc(wline)}</dd>` : ''}
+        <dt>${esc(t('home.objectives'))}</dt><dd>${own.length ? own.map((o) => esc(o[1])).join('<br>') : esc(t('home.no_objective'))}</dd>
+      </dl>
+      <button class="hm-go" data-id="${esc(e.id)}" ${this.busy ? 'disabled' : ''}>${esc(t(this.busy ? 'home.starting' : 'home.start'))}</button>
+      <p class="hm-note">${esc(t('home.paused_note'))}</p>`;
+  },
+  act(a) {
+    if (a === 'new') this.show('scenarios');
+    else if (a === 'resume') this.hide();
+    else if (a === 'load') { this.hide(); document.getElementById('load').click(); }
+    else if (a === 'quit') tauri.core.invoke('app_quit');
+  },
+  async launch(id) {
+    const entry = this.list && this.list.entries.find((e) => e.id === id);
+    if (this.busy || !entry || !entry.summary) return;
+    this.busy = true; this.render('scenarios');
+    try {
+      const info = await tauri.core.invoke('sim_new_game', { id });
+      applyWorld(info);
+      this.list.current = id;
+      this.hide();
+      openPanel('briefing');
+      // The view goes to the player's forces once the new world's first picture has come.
+      setTimeout(() => {
+        const own = (SIM.frame ? SIM.frame.units : []).filter((u) => u.alive && SIM.meta.get(u.id) && SIM.meta.get(u.id).side === 0);
+        if (!own.length) return;
+        const lons = own.map((u) => u.lon), lats = own.map((u) => u.lat);
+        SIM.map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: 160, maxZoom: 9, duration: 800 });
+      }, 700);
+      const al = document.getElementById('alert'); al.textContent = t('home.started', info.scenario); setTimeout(() => { al.textContent = ''; }, 5000);
+    } catch (e) { report('new game', e); }
+    this.busy = false;
+    if (!this.el.hidden) this.render('scenarios');
+  },
+};

@@ -394,6 +394,44 @@ pub fn weather(w: &WeatherSpec) -> Result<Weather, String> {
 }
 
 /// Load a scenario text against the compiled base.
+/// What the scenario chooser and the briefing show (lot P9.8), read without building the world.
+#[derive(Clone, Debug, Default, serde::Serialize)]
+pub struct Summary {
+    pub name: String,
+    pub description: String,
+    /// Start of the simulated clock (Unix seconds, UTC).
+    pub start: f64,
+    /// Units (a `count` counts each) and formations for blue, red.
+    pub units: [u32; 2],
+    pub formations: [u32; 2],
+    /// Sides commanded by the AI: (side, doctrine, profile, difficulty).
+    pub ai: Vec<(u8, String, String, String)>,
+    /// Objectives: (side, name, kind, value, phase).
+    pub objectives: Vec<(u8, String, String, f64, u32)>,
+    /// Weather: wind from (deg), wind (kt), cloud cover (0–1), visibility (km), temperature (°C).
+    pub weather: Option<[Option<f64>; 5]>,
+}
+
+/// Reads the scenario's header, forces and objectives (lot P9.8).
+pub fn summary(text: &str) -> Result<Summary, String> {
+    let f: ScenarioFile = toml::from_str(text).map_err(|e| format!("scenario: {e}"))?;
+    let side = |s: &str| side_of(s, "side").unwrap_or(0) as usize;
+    let mut units = [0u32; 2];
+    for u in &f.unit { units[side(&u.side).min(1)] += u.count.max(1); }
+    let mut formations = [0u32; 2];
+    for fm in &f.formation { formations[side(&fm.side).min(1)] += 1; }
+    Ok(Summary {
+        name: f.scenario.name.clone(),
+        description: f.scenario.description.clone(),
+        start: parse_utc(&f.scenario.start)?,
+        units,
+        formations,
+        ai: f.ai.iter().map(|a| (side(&a.side) as u8, a.doctrine.clone(), a.profile.clone().unwrap_or_default(), a.difficulty.clone().unwrap_or_default())).collect(),
+        objectives: f.objective.iter().map(|o| (side(&o.side) as u8, o.name.clone(), o.kind.clone(), o.value, o.phase)).collect(),
+        weather: f.weather.as_ref().map(|w| { let c = &w.default; [c.wind_from, c.wind_kt, c.cloud_cover, c.visibility_km, c.temperature_c] }),
+    })
+}
+
 pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
     let f: ScenarioFile = toml::from_str(text).map_err(|e| format!("scenario: {e}"))?;
     let mut e = Engine::new(f.scenario.seed);
@@ -738,6 +776,17 @@ delay_min = 20
         assert_eq!(e.ai_sides(), vec![1]);
         let bad = format!("{TEXT}[[ai]]\nside = \"red\"\ndoctrine = \"martienne\"\n");
         assert!(load(&bad, &base()).err().unwrap().contains("unknown doctrine"));
+    }
+
+    #[test]
+    fn summary_of_the_ai_scenario() {
+        let s = summary(include_str!("../../../data/scenarios/ia-kaliningrad.toml")).unwrap();
+        assert_eq!(s.name, "L'IA à Kaliningrad");
+        assert_eq!(s.ai.len(), 1);
+        assert_eq!(s.ai[0].0, 1);
+        assert!(s.objectives.iter().filter(|o| o.0 == 1).count() >= 3);
+        assert!(s.start > 1.8e9 && s.weather.is_some() && s.units[1] > 0);
+        assert!(summary("[scenario]\nname = \"x\"\n").is_err());
     }
 
     #[test]

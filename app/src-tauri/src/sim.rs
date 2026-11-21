@@ -164,7 +164,9 @@ pub struct Sim {
     /// Road network of the theatre (lot P6.2), when the geographic folder holds it.
     roads: Option<Arc<storm_core::roads::RoadNet>>,
     /// Call signs of the scenario's units (kept for saves of the same scenario).
-    names: BTreeMap<u32, String>,
+    names: Mutex<BTreeMap<u32, String>>,
+    /// Running scenario (lot P9.8): id and TOML text, for the briefing and the debriefing.
+    current: Mutex<(String, String)>,
     /// Ocean climatology (sound speed, temperature), opened on first use.
     ocean: Mutex<Option<storm_geo::ocean::Ocean>>,
 }
@@ -177,36 +179,38 @@ fn metas(base: &Base, engine: &Engine, names: &BTreeMap<u32, String>) -> Vec<Uni
     }).collect()
 }
 
-/// Engine of the chosen scenario, its title and the units' call signs.
-fn scenario(base: &Base) -> Result<(Engine, String, BTreeMap<u32, String>), String> {
-    match std::env::var("STORM_SCENARIO").ok().as_deref() {
-        Some("reference") => Ok((storm_scenario::build(base, UNITS, SEED)?, format!("{UNITS} units, reference scenario"), BTreeMap::new())),
-        Some("crepuscule") => {
-            let l = storm_scenario::file::load(DUSK, base)?;
-            Ok((l.engine, l.name, l.names))
-        }
-        Some("raid") => {
-            let l = storm_scenario::file::load(RAID, base)?;
-            Ok((l.engine, l.name, l.names))
-        }
-        Some("reseaux") => {
-            let l = storm_scenario::file::load(NETS, base)?;
-            Ok((l.engine, l.name, l.names))
-        }
-        Some("ia") => {
-            let l = storm_scenario::file::load(AI, base)?;
-            Ok((l.engine, l.name, l.names))
-        }
-        Some(path) => {
-            let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
-            let l = storm_scenario::file::load(&text, base)?;
-            Ok((l.engine, l.name, l.names))
-        }
-        None => {
-            let l = storm_scenario::file::load(DEMO, base)?;
-            Ok((l.engine, l.name, l.names))
-        }
+/// Scenarios built into the application (lot P9.8): id, TOML text. The first is the default.
+const BUILTIN: [(&str, &str); 5] = [("suwalki", DEMO), ("ia", AI), ("raid", RAID), ("crepuscule", DUSK), ("reseaux", NETS)];
+
+/// A scenario ready to run: engine, title, call signs, id and TOML text (for the briefing).
+struct Built { engine: Engine, title: String, names: BTreeMap<u32, String>, id: String, text: String }
+
+/// Builds a scenario: a built-in id, "reference", or the path of a TOML file.
+fn build_scenario(base: &Base, id: &str) -> Result<Built, String> {
+    if id == "reference" {
+        let engine = storm_scenario::build(base, UNITS, SEED)?;
+        return Ok(Built { engine, title: format!("{UNITS} units, reference scenario"), names: BTreeMap::new(), id: id.into(), text: String::new() });
     }
+    let text = match BUILTIN.iter().find(|(k, _)| *k == id) {
+        Some((_, t)) => (*t).to_string(),
+        None => std::fs::read_to_string(id).map_err(|e| format!("{id}: {e}"))?,
+    };
+    let l = storm_scenario::file::load(&text, base)?;
+    Ok(Built { engine: l.engine, title: l.name, names: l.names, id: id.into(), text })
+}
+
+/// Scenario at start-up: `STORM_SCENARIO` (a built-in id, "reference" or a path), else the default.
+fn scenario(base: &Base) -> Result<Built, String> {
+    let id = std::env::var("STORM_SCENARIO").unwrap_or_else(|_| BUILTIN[0].0.into());
+    build_scenario(base, &id)
+}
+
+/// Folder of the player's scenario files: `STORM_SCENARIOS`, else `Documents\STORM\scenarios`.
+fn scenarios_dir() -> PathBuf {
+    if let Some(p) = std::env::var_os("STORM_SCENARIOS") {
+        return PathBuf::from(p);
+    }
+    saves_dir().parent().map(|p| p.join("scenarios")).unwrap_or_else(|| PathBuf::from("scenarios"))
 }
 
 /// Save folder: `STORM_SAVES`, else `Documents\STORM\sauvegardes` in the user's profile.
@@ -253,7 +257,8 @@ impl Sim {
             base: None,
             land: None,
             roads: None,
-            names: BTreeMap::new(),
+            names: Mutex::new(BTreeMap::new()),
+            current: Mutex::new((String::new(), String::new())),
             ocean: Mutex::new(None),
         };
         let Some(path) = base_path() else {
@@ -264,7 +269,7 @@ impl Sim {
             Ok(b) => b,
             Err(e) => return fail(format!("equipment base: {e}"), shown),
         };
-        let (mut engine, title, names) = match scenario(&base) {
+        let Built { mut engine, title, names, id, text } = match scenario(&base) {
             Ok(x) => x,
             Err(e) => return fail(format!("scenario: {e}"), shown),
         };
@@ -287,10 +292,14 @@ impl Sim {
             base: Some(Arc::new(base)),
             land,
             roads,
-            names,
+            names: Mutex::new(names),
+            current: Mutex::new((id, text)),
             ocean: Mutex::new(None),
         }
     }
+
+    /// Call signs of the running scenario's units.
+    fn names(&self) -> BTreeMap<u32, String> { self.names.lock().map(|n| n.clone()).unwrap_or_default() }
 
     fn send(&self, c: Ctl) -> Result<(), String> {
         let g = self.tx.lock().map_err(|_| "engine lock poisoned")?;
@@ -533,11 +542,12 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     if engine.units().iter().any(|u| u.platform as usize >= base.platforms.len()) {
         return Err(format!("{name}: made with another equipment base"));
     }
-    let units = metas(base, &engine, &sim.names);
+    let units = metas(base, &engine, &sim.names());
     let start = engine.start();
     let platforms = platform_metas(base, &engine);
     let formations = formation_metas(base, &engine);
     sim.send(Ctl::Replace(Box::new(engine)))?;
+    reset_caches();
     let mut info = sim.info.lock().map_err(|_| "info lock")?;
     info.units = units;
     info.formations = formations;
@@ -545,6 +555,170 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     info.platforms = platforms;
     info.message = format!("loaded {name}");
     Ok(info.clone())
+}
+
+#[derive(serde::Serialize)]
+pub struct ScenarioEntry {
+    /// Built-in id, or the file's full path.
+    id: String,
+    builtin: bool,
+    /// File name for a player's file.
+    file: String,
+    summary: Option<storm_scenario::file::Summary>,
+    /// Why a file cannot be read.
+    error: String,
+}
+
+#[derive(serde::Serialize)]
+pub struct ScenarioList {
+    entries: Vec<ScenarioEntry>,
+    /// Folder where the player puts scenario files.
+    folder: String,
+    /// Id of the running scenario.
+    current: String,
+}
+
+/// Built-in scenarios and the player's TOML files (lot P9.8, screen S-02).
+#[tauri::command(async)]
+pub fn sim_scenarios(sim: tauri::State<'_, Sim>) -> Result<ScenarioList, String> {
+    let mut entries: Vec<ScenarioEntry> = BUILTIN.iter().map(|(id, text)| {
+        let (summary, error) = match storm_scenario::file::summary(text) { Ok(s) => (Some(s), String::new()), Err(e) => (None, e) };
+        ScenarioEntry { id: (*id).into(), builtin: true, file: String::new(), summary, error }
+    }).collect();
+    let dir = scenarios_dir();
+    let mut files: Vec<PathBuf> = std::fs::read_dir(&dir).map(|r| r.filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.extension().is_some_and(|x| x.eq_ignore_ascii_case("toml"))).collect()).unwrap_or_default();
+    files.sort();
+    for p in files {
+        let (summary, error) = match std::fs::read_to_string(&p).map_err(|e| e.to_string()).and_then(|t| storm_scenario::file::summary(&t)) {
+            Ok(s) => (Some(s), String::new()),
+            Err(e) => (None, e),
+        };
+        entries.push(ScenarioEntry { id: p.display().to_string(), builtin: false, file: p.file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default(), summary, error });
+    }
+    let current = sim.current.lock().map(|c| c.0.clone()).unwrap_or_default();
+    Ok(ScenarioList { entries, folder: dir.display().to_string(), current })
+}
+
+/// Starts a new game of a scenario (built-in id or a file of the scenarios folder), paused for
+/// planning (lot P9.8, S-02 → S-03).
+#[tauri::command(async)]
+pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String) -> Result<SimInfo, String> {
+    let base = sim.base.as_ref().ok_or("engine not running")?;
+    if !BUILTIN.iter().any(|(k, _)| *k == id) && id != "reference" {
+        let p = PathBuf::from(&id);
+        if p.parent() != Some(scenarios_dir().as_path()) { return Err("scenario outside the scenarios folder".into()); }
+    }
+    let Built { mut engine, title, names, id, text } = build_scenario(base, &id)?;
+    if let Some(l) = &sim.land { engine.set_land(l.clone() as Arc<dyn storm_core::ground::Land>); engine.settle_ground(); }
+    if let Some(r) = &sim.roads { engine.set_roads(r.clone()); }
+    if let Some(o) = ocean_env() { engine.set_ocean(o); }
+    let units = metas(base, &engine, &names);
+    let (start, seed) = (engine.start(), engine.seed());
+    let platforms = platform_metas(base, &engine);
+    let formations = formation_metas(base, &engine);
+    sim.send(Ctl::Replace(Box::new(engine)))?;
+    reset_caches();
+    *sim.names.lock().map_err(|_| "names lock")? = names;
+    *sim.current.lock().map_err(|_| "scenario lock")? = (id, text);
+    let mut info = sim.info.lock().map_err(|_| "info lock")?;
+    info.units = units;
+    info.formations = formations;
+    info.start = start;
+    info.seed = seed;
+    info.platforms = platforms;
+    info.message = format!("{} units", info.units.len());
+    info.scenario = title;
+    Ok(info.clone())
+}
+
+#[derive(serde::Serialize)]
+pub struct Briefing {
+    id: String,
+    summary: Option<storm_scenario::file::Summary>,
+    /// Own forces now by domain: air, sea (surface), subsurface, land.
+    own: [u32; 4],
+}
+
+/// Briefing of the running scenario (lot P9.8, S-03).
+#[tauri::command(async)]
+pub fn sim_briefing(sim: tauri::State<'_, Sim>) -> Result<Briefing, String> {
+    let (id, text) = sim.current.lock().map(|c| c.clone()).map_err(|_| "scenario lock")?;
+    let summary = if text.is_empty() { None } else { storm_scenario::file::summary(&text).ok() };
+    let own = sim.inspect(|e| {
+        let mut n = [0u32; 4];
+        for u in e.units().iter().filter(|u| u.alive && u.side == PLAYER_SIDE) {
+            let d = storm_core::engine::sense::domain_of(u);
+            use storm_core::engine::sense::{AIR, SURFACE, SUBSURFACE};
+            n[if d & AIR != 0 { 0 } else if d & SURFACE != 0 { 1 } else if d & SUBSURFACE != 0 { 2 } else { 3 }] += 1;
+        }
+        n
+    })?;
+    Ok(Briefing { id, summary, own })
+}
+
+#[derive(serde::Serialize)]
+pub struct DebriefObjective { side: u8, name: String, kind: String, status: String, value: f64, phase: u32 }
+
+#[derive(serde::Serialize)]
+pub struct DebriefDecision { tick: u64, side: u8, level: String, text: String }
+
+#[derive(serde::Serialize)]
+pub struct Debrief {
+    title: String,
+    /// Simulated time elapsed (ticks) and the start (Unix seconds).
+    tick: u64,
+    start: f64,
+    objectives: Vec<DebriefObjective>,
+    /// Score of each side: value of the objectives achieved minus those failed.
+    score: [f64; 2],
+    /// Units at the start and alive now, blue then red (the truth).
+    units: [[u32; 2]; 2],
+    /// Losses and damage: the truth, both sides (tick, text, side of the unit hit).
+    chronology: Vec<storm_scenario::log::Line>,
+    /// Decisions of the AI commanders, oldest first.
+    ai: Vec<DebriefDecision>,
+}
+
+/// Debriefing (lot P9.8, S-05): objectives judged by the referee, losses on both sides, the
+/// chronology of losses and the AI's decisions. Losses, munitions and damage details come from
+/// `sim_losses`.
+#[tauri::command(async)]
+pub fn sim_debrief(sim: tauri::State<'_, Sim>) -> Result<Debrief, String> {
+    use storm_core::engine::missions::{ObjectiveKind as O, Status};
+    let base = sim.base.clone().ok_or("engine not running")?;
+    let names = sim.names();
+    let title = sim.info.lock().map(|i| i.scenario.clone()).unwrap_or_default();
+    sim.inspect(move |e| {
+        let objectives: Vec<DebriefObjective> = e.objectives().iter().map(|o| DebriefObjective {
+            side: o.side, name: o.name.clone(),
+            kind: match o.kind { O::Hold { .. } => "obj.hold", O::Take { .. } => "obj.take", O::Deny { .. } => "obj.deny", O::Destroy { .. } => "obj.destroy", O::Protect { .. } => "obj.protect", O::Endure { .. } => "obj.endure" }.into(),
+            status: match e.objective_status(o) { Status::Pending => "pending", Status::Achieved => "achieved", Status::Failed => "failed" }.into(),
+            value: o.value, phase: o.phase,
+        }).collect();
+        let mut score = [0.0; 2];
+        for o in &objectives {
+            let s = &mut score[usize::from(o.side.min(1))];
+            match o.status.as_str() { "achieved" => *s += o.value, "failed" => *s -= o.value, _ => {} }
+        }
+        let mut units = [[0u32; 2]; 2];
+        for u in e.units() {
+            let s = usize::from(u.side.min(1));
+            units[s][0] += 1;
+            if u.alive { units[s][1] += 1; }
+        }
+        let pname = |p: u32| base.platforms.get(p as usize).map(|p| p.name.clone()).unwrap_or_default();
+        let mut chronology: Vec<storm_scenario::log::Line> = storm_scenario::log::lines(e, &names, &pname, None, 100_000, lang())
+            .into_iter().filter(|l| matches!(l.kind, "perte" | "avarie")).collect();
+        let n = chronology.len();
+        if n > 400 { chronology.drain(..n - 400); }
+        let ai = e.decisions().iter().map(|d| DebriefDecision {
+            tick: d.tick.0, side: d.side,
+            level: match d.level { storm_core::engine::ai::Level::Theatre => "theatre", storm_core::engine::ai::Level::Operational => "operational", storm_core::engine::ai::Level::Tactical => "tactical" }.into(),
+            text: storm_scenario::i18n::msg(lang(), &d.text),
+        }).collect();
+        Debrief { title, tick: e.tick().0, start: e.start(), objectives, score, units, chronology, ai }
+    })
 }
 
 #[tauri::command(async)]
@@ -991,7 +1165,7 @@ fn sensor_name(name: &str) -> String {
 #[tauri::command(async)]
 pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>, String> {
     let base = sim.base.clone().ok_or("engine not running")?;
-    let names = sim.names.clone();
+    let names = sim.names();
     sim.inspect(move |e| {
         let u = e.unit(UnitId(id))?;
         let (kind, fuel_max, battery_max, bingo) = match u.motion {
@@ -1069,7 +1243,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
 #[tauri::command(async)]
 pub fn sim_log(sim: tauri::State<'_, Sim>, god: bool, max: Option<usize>) -> Result<Vec<storm_scenario::log::Line>, String> {
     let base = sim.base.clone().ok_or("engine not running")?;
-    let names = sim.names.clone();
+    let names = sim.names();
     sim.inspect(move |e| {
         let pname = |i: u32| base.platforms.get(i as usize).map(|p| p.name.clone()).unwrap_or_default();
         storm_scenario::log::lines(e, &names, &pname, if god { None } else { Some(PLAYER_SIDE) }, max.unwrap_or(80), lang())
@@ -1128,7 +1302,7 @@ pub struct RosterRow {
 #[tauri::command(async)]
 pub fn sim_roster(sim: tauri::State<'_, Sim>, ids: Option<Vec<u32>>) -> Result<Vec<RosterRow>, String> {
     let base = sim.base.clone().ok_or("engine not running")?;
-    let names = sim.names.clone();
+    let names = sim.names();
     sim.inspect(move |e| {
         use storm_core::engine::damage::SysState;
         use storm_core::engine::weapons::WeaponKind as K;
@@ -1396,6 +1570,12 @@ pub struct LossesView {
 /// Names under which the player knew the contacts it struck (kept once a track is gone).
 static FOE_LABELS: std::sync::Mutex<BTreeMap<u32, String>> = std::sync::Mutex::new(BTreeMap::new());
 
+/// Forgets what was read from the previous world's log (new game or loaded save).
+fn reset_caches() {
+    if let Ok(mut b) = BDA_CACHE.lock() { *b = BdaCache { read: 0, shooter: BTreeMap::new(), seen: BTreeMap::new(), deaths: BTreeMap::new() }; }
+    if let Ok(mut f) = FOE_LABELS.lock() { f.clear(); }
+}
+
 /// Losses received and inflicted, and rounds spent, for the player's side (lot P9.6 bis).
 #[tauri::command(async)]
 pub fn sim_losses(sim: tauri::State<'_, Sim>) -> Result<LossesView, String> {
@@ -1403,7 +1583,7 @@ pub fn sim_losses(sim: tauri::State<'_, Sim>) -> Result<LossesView, String> {
     use storm_core::engine::sense::Class;
     use storm_core::engine::weapons::{Event, Outcome};
     let base = sim.base.clone().ok_or("engine not running")?;
-    let names = sim.names.clone();
+    let names = sim.names();
     sim.inspect(move |e| {
         let side_of = |id: UnitId| e.unit(id).map(|u| u.side);
         let pname = |u: &storm_core::engine::Unit| base.platforms.get(u.platform as usize).map(|p| p.name.clone()).unwrap_or_default();
@@ -1849,7 +2029,7 @@ mod tests {
     #[test]
     fn demo_scenario_loads() {
         let base = Base::load(Path::new(&std::env::var("STORM_BASE").unwrap_or_default()));
-        if let Ok(b) = base { let (e, title, names) = scenario(&b).unwrap(); assert!(e.unit_count() > 20 && !title.is_empty() && !names.is_empty()); }
+        if let Ok(b) = base { let s = scenario(&b).unwrap(); assert!(s.engine.unit_count() > 20 && !s.title.is_empty() && !s.names.is_empty()); }
     }
 
     #[test]

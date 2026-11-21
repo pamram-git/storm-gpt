@@ -367,6 +367,92 @@ function Losses() {
     <div class="foot">${t('loss.note')}</div></div>`;
 }
 
+// ---- Briefing and debriefing (lot P9.8, screens S-03 and S-05) ----------------------------------
+const OBJ_KIND = (k) => t(k);
+function fmtStartP(sec) {
+  return new Date(sec * 1000).toLocaleString(I18N.lang === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC' }) + ' Z';
+}
+function fmtSpan(ticks) {
+  const m = Math.floor(ticks / 6000), h = Math.floor(m / 60);
+  return h ? `${h} h ${String(m % 60).padStart(2, '0')} min` : `${m} min`;
+}
+
+function Briefing() {
+  const [b, setB] = useState(null);
+  const plans = usePoll('sim_plans', () => ({}), 3000);
+  useEffect(() => { invoke('sim_briefing').then(setB).catch((e) => report('briefing', e)); }, []);
+  if (!b) return html`<div class="pane"></div>`;
+  const s = b.summary;
+  const dom = [['dom.air', b.own[0]], ['dom.surface', b.own[1]], ['dom.subsurface', b.own[2]], ['dom.ground', b.own[3]]].filter((x) => x[1] > 0);
+  const w = s && s.weather;
+  const objs = plans ? plans.objectives : [];
+  const run = () => invoke('sim_control', { paused: false }).catch((e) => report('run', e));
+  return html`<div class="pane" id="briefing"><div class="hd"><b>${t('panel.briefing')}</b></div>
+    <h2>${s ? s.name : (ST.info && ST.info.scenario)}</h2>
+    ${s ? html`<div class="when">${fmtStartP(s.start)}</div><p class="desc">${s.description}</p>` : null}
+    <div class="lab sect">${t('brief.forces')}</div>
+    <div class="kv">${dom.map(([k, n]) => html`<span>${t(k)}</span><b>${n}</b>`)}</div>
+    ${s && s.ai.length ? html`<div class="lab sect">${t('brief.enemy')}</div>
+      ${s.ai.map(([sd, doc, prof, diff]) => html`<p>${t('home.ai_line', side(sd), doc, prof || '—', diff || '—')}</p>`)}` : null}
+    ${w ? html`<div class="lab sect">${t('home.weather_h')}</div><p>${t('home.weather', w[0] != null ? String(Math.round(w[0])).padStart(3, '0') : '—', w[1] != null ? Math.round(w[1]) : '—',
+      w[2] != null ? Math.round(w[2] * 8) : '—', w[3] != null ? fmtNum(w[3]) : '—', w[4] != null ? Math.round(w[4]) : '—')}</p>` : null}
+    <div class="lab sect">${t('home.objectives')}</div>
+    ${objs.length ? objs.map((o) => html`<div class="lrow"><span class="nm">${o.name}</span><span class="what">${OBJ_KIND(o.kind)}</span><span class=${`lv ${o.status}`}>${t(OBJ_STATUS[o.status])}</span></div>`)
+      : html`<div class="empty">${t('brief.no_objective')}</div>`}
+    <div class="lab sect">${t('brief.howto')}</div>
+    <p class="small">${t('brief.howto_text')}</p>
+    <div class="tools end"><button onClick=${() => tauri.event.emitTo('main', 'menu', 'panel:missions').catch(() => {})}>${t('brief.missions')}</button>
+      <button class="prim" onClick=${run}>${t('brief.run')}</button></div></div>`;
+}
+
+const DEB_TABS = [['result', 'deb.result'], ['losses', 'deb.losses'], ['chrono', 'deb.chrono'], ['ai', 'deb.ai']];
+function Debrief() {
+  const v = usePoll('sim_debrief', () => ({}), 5000);
+  const l = usePoll('sim_losses', () => ({}), 5000);
+  const [tab, setTab] = useState('result');
+  const [lvl, setLvl] = useState('all');
+  if (!v) return html`<div class="pane"></div>`;
+  const status = { achieved: t('obj.achieved'), failed: t('obj.failed'), pending: t('obj.pending') };
+  const objRows = (sd) => {
+    const list = v.objectives.filter((o) => o.side === sd);
+    return list.length ? list.map((o) => html`<div class="lrow"><span class="nm">${o.name}</span><span class="what">${OBJ_KIND(o.kind)} · ${t('deb.value', fmtNum(o.value))}</span><span class=${`lv ${o.status}`}>${status[o.status]}</span></div>`)
+      : html`<div class="empty">${t('home.no_objective')}</div>`;
+  };
+  let body;
+  if (tab === 'result') {
+    const [b, r] = v.score;
+    const verdict = v.objectives.length ? (b > r ? 'deb.blue_ahead' : b < r ? 'deb.red_ahead' : 'deb.even') : 'deb.no_score';
+    body = html`<div class="sums">
+        <div class="sum own"><span>${side(0)}</span><b>${fmtNum(b)}</b><small>${t('deb.alive', v.units[0][1], v.units[0][0])}</small></div>
+        <div class="sum foe"><span>${side(1)}</span><b>${fmtNum(r)}</b><small>${t('deb.alive', v.units[1][1], v.units[1][0])}</small></div></div>
+      <p class="verdict">${t(verdict)}</p>
+      <div class="lab sect">${t('deb.obj_side', side(0))}</div>${objRows(0)}
+      <div class="lab sect">${t('deb.obj_side', side(1))}</div>${objRows(1)}`;
+  } else if (tab === 'losses') {
+    body = l ? html`<div class="sums">
+        <div class="sum own"><span>${t('loss.received')}</span><b>${l.own_lost}</b><small>${t('loss.destroyed_n', l.own_lost)} · ${t('loss.damaged_n', l.own_damaged)}</small></div>
+        <div class="sum foe"><span>${t('loss.inflicted')}</span><b>${l.foe_destroyed}</b><small>${t('loss.destroyed_n', l.foe_destroyed)} · ${t('loss.damaged_n', l.foe_damaged)}</small></div></div>
+      <div class="lab sect">${t('loss.received')}</div>
+      ${l.received.length ? l.received.map((r) => html`<div class=${`lrow ${r.level}`}><span class="nm">${r.name}</span><span class="what">${r.what}</span><span class="lv">${t('bda.' + r.level)}</span><span class="tm">${r.tick ? fmtClock(r.tick) : ''}</span></div>`) : html`<div class="empty">${t('loss.none_received')}</div>`}
+      <div class="lab sect">${t('loss.inflicted')}</div>
+      ${l.inflicted.length ? l.inflicted.map((r) => html`<div class=${`lrow ${r.level}`}><span class="nm">${r.name}</span><span class="what">${r.what}</span><span class="lv">${t('bda.' + r.level)}</span><span class="tm">${r.tick ? fmtClock(r.tick) : ''}</span></div>`) : html`<div class="empty">${t('loss.none_inflicted')}</div>`}
+      <div class="lab sect">${t('loss.spent')}</div>
+      ${l.spent.length ? l.spent.map((x) => html`<div class="lrow"><span class="nm">${x.name}</span><span class="n">${x.rounds}</span></div>`) : html`<div class="empty">${t('loss.none_spent')}</div>`}` : null;
+  } else if (tab === 'chrono') {
+    body = v.chronology.length ? v.chronology.map((x) => html`<div class=${`l ${x.kind}`}><span>${fmtClock(x.tick)}</span> ${x.text}</div>`)
+      : html`<div class="empty">${t('deb.no_event')}</div>`;
+  } else {
+    const ds = v.ai.filter((d) => lvl === 'all' || d.level === lvl);
+    body = html`<div class="tools"><span class="seg">${[['all', 'deb.lvl_all'], ['theatre', 'deb.lvl_theatre'], ['operational', 'deb.lvl_operational'], ['tactical', 'deb.lvl_tactical']]
+        .map(([k, lab]) => html`<button class=${lvl === k ? 'on' : ''} onClick=${() => setLvl(k)}>${t(lab)}</button>`)}</span></div>
+      ${ds.length ? ds.map((d) => html`<div class=${`l ${d.level}`}><span>${fmtClock(d.tick)} ${side(d.side)}</span> ${d.text}</div>`) : html`<div class="empty">${t('deb.no_ai')}</div>`}`;
+  }
+  return html`<div class="pane" id="debrief"><div class="hd"><b>${t('panel.debrief')}</b><span>${v.title} · ${t('deb.elapsed', fmtSpan(v.tick))}</span></div>
+    <div class="tools"><span class="seg">${DEB_TABS.map(([k, lab]) => html`<button class=${tab === k ? 'on' : ''} onClick=${() => setTab(k)}>${t(lab)}</button>`)}</span></div>
+    <div class="debody">${body}</div>
+    <div class="foot">${t('deb.note')}</div></div>`;
+}
+
 // ---- Unit card (moved from the map window; rebuilt with the doctrine panel in P9.3) ---------------
 const CARD = { timer: null, pending: new Map(), last: null };
 // Rules of engagement: order keyword, key of the level, key of the button.
@@ -737,6 +823,8 @@ async function start() {
   await loadDict().catch((e) => report('lang', e));
   // A change of language redraws the window from scratch.
   tauri.event.listen('lang', () => location.reload());
+  // A new world (new game, loaded save: lot P9.8) redraws the window from scratch.
+  tauri.event.listen('world', () => location.reload());
   try {
     ST.info = await invoke('sim_info');
     for (const u of ST.info.units || []) ST.meta.set(u.id, u);
@@ -757,6 +845,8 @@ async function start() {
     case 'why': render(html`<${Why} />`, root); break;
     case 'doctrine': render(html`<${Doctrine} />`, root); break;
     case 'losses': render(html`<${Losses} />`, root); break;
+    case 'briefing': render(html`<${Briefing} />`, root); break;
+    case 'debrief': render(html`<${Debrief} />`, root); break;
     default: root.textContent = `${t('ui.unknown_panel')} ${PANEL}`;
   }
 }

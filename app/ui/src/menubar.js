@@ -7,8 +7,8 @@ const MENUBAR = (() => {
   // { sub: key, items: [...] } a submenu.
   const L = 'later', C = 'check';
   const TREE = [
-    ['game', [[ 'game:home', L ], [ 'game:new', L ], [ 'game:open', L ], [ 'game:briefing', L ], '-',
-      [ 'game:save', 'act', 'Ctrl+S' ], [ 'game:load', 'act', 'Ctrl+O' ], [ 'game:replay', L ], '-', [ 'game:debrief', L ], '-', [ 'game:quit', 'act', 'Alt+F4' ]]],
+    ['game', [[ 'game:home' ], [ 'game:new' ], [ 'game:open' ], [ 'game:briefing' ], '-',
+      [ 'game:save', 'act', 'Ctrl+S' ], [ 'game:load', 'act', 'Ctrl+O' ], [ 'game:replay', L ], '-', [ 'game:debrief' ], '-', [ 'game:quit', 'act', 'Alt+F4' ]]],
     ['time', [[ 'time:play', 'act', 'Space' ], [ 'time:faster', 'act', '+' ], [ 'time:slower', 'act', '−' ], '-', [ 'time:until', 'act' ], [ 'time:stops', 'act' ]]],
     ['view', [{ sub: 'menu.view.ui', items: [[ 'view:ui:nuit' ], [ 'view:ui:jour' ]] },
       { sub: 'menu.view.theme', items: [[ 'view:theme:standard' ], [ 'view:theme:modern' ], [ 'view:theme:futurist' ], [ 'view:theme:jour' ], '-', [ 'view:theme:graphite-nuit' ], [ 'view:theme:graphite-jour' ]] },
