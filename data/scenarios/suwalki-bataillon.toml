@@ -21,6 +21,13 @@ visibility_km = 25
 temperature_c = 18
 
 # --- Red: battalion group in position --------------------------------------------------------------
+# Home base of the F-16s (lot P9, 21/11/2026): without one they could not return when short of fuel.
+[[base]]
+name = "Malbork"
+lat = 54.027
+lon = 19.134
+elevation_m = 18
+
 [[formation]]
 name = "1re cie de chars"
 formation = "MBT Company /3"
@@ -111,6 +118,7 @@ name = "Jastrząb"
 platform = "db3k:aircraft:841"      # F-16CJ Block 52+
 side = "blue"
 count = 2
+base = "Malbork"
 lat = 52.950
 lon = 21.700
 alt_m = 6000

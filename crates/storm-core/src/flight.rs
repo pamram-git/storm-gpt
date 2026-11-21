@@ -314,8 +314,10 @@ fn step_fixed(m: &AirModel, s: &AirState, c: &AirControl, dt: f64) -> (AirState,
     let t = (d + mass * acc_c + w * vs_c / v).clamp(0.0, t_max);
     let excess = (t - d) * v;
     // Speed first: the climb gets the excess power left once the commanded acceleration is paid;
-    // what a descent gives back goes to speed.
-    let for_speed = (mass * v * acc_c).max(0.0);
+    // what a descent gives back goes to speed. Slowing down gives its power to the climb (P,
+    // 21/11/2026): an F-16 at full military thrust, 300 m/s and 2 300 m after an evasion, told to
+    // slow down and climb, did neither and burnt its fuel at low level until it fell short of home.
+    let for_speed = mass * v * acc_c;
     let mut vs = if vs_c > 0.0 { vs_c.min((excess - for_speed).max(0.0) / w) } else { vs_c };
     if s.fuel <= 0.0 { vs = vs.min(-0.05 * v); } // no thrust: glide
     let mut acc = (excess - w * vs) / (mass * v);

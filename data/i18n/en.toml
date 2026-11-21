@@ -1070,6 +1070,7 @@
 "ed.saved" = "Saved: {0}"
 "ed.test" = "Try it (new simulation)"
 "ed.check_ok" = "The scenario builds: {0} units."
+"ed.homeless" = "Aircraft with no home base, which cannot return when short of fuel: {0}. Give them a base."
 "ed.open" = "Open"
 "ed.new" = "New scenario"
 "ed.open_choose" = "Start from a scenario…"
@@ -1105,3 +1106,5 @@
 "panel.help" = "Help"
 "ed.help" = "Help: creating a scenario"
 "doc.by_domain" = "By domain of contact"
+"opt.altstalk" = "Aircraft altitude stalks"
+"opt.altstalk_note" = "In the tilted 3D view: a faint thread from the ground up to each aircraft's altitude (yours and air contacts)."

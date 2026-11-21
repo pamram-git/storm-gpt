@@ -1070,6 +1070,7 @@
 "ed.saved" = "Enregistré : {0}"
 "ed.test" = "Essayer (nouvelle simulation)"
 "ed.check_ok" = "Le scénario se construit : {0} unités."
+"ed.homeless" = "Aéronefs sans base de rattachement, qui ne pourront pas rentrer faute de carburant : {0}. Donnez-leur une base."
 "ed.open" = "Ouvrir"
 "ed.new" = "Nouveau scénario"
 "ed.open_choose" = "Partir d'un scénario…"
@@ -1105,3 +1106,5 @@
 "panel.help" = "Aide"
 "ed.help" = "Aide : créer un scénario"
 "doc.by_domain" = "Par milieu de contact"
+"opt.altstalk" = "Fil d'altitude des aéronefs"
+"opt.altstalk_note" = "En vue 3D inclinée : un fil léger du sol jusqu'à l'altitude de chaque aéronef (les vôtres et les contacts aériens)."

@@ -201,11 +201,40 @@ fn aircraft_fly_burn_fuel_and_crash_when_dry() {
     e.run_until(Tick(100 * 240));
     let u = e.unit(id).unwrap();
     assert_eq!(e.stats().arrivals, 1, "{u:?}");
-    // Out of fuel, low: it glides down and crashes.
+    // Low on fuel, it goes home on its own whatever it was told (lot P9, 21/11/2026: the bingo
+    // used to watch patrols only) and lands before its tanks run dry.
     e.submit(Command::SetAltitude { unit: id, alt: 0.0 });
     e.run_until(Tick(100 * 3600 * 2));
-    assert!(!e.unit(id).unwrap().alive);
+    let u = e.unit(id).unwrap();
+    assert!(u.alive && e.stats().crashes == 0 && e.stats().arrivals >= 2, "{u:?}");
+    // With no home base it cannot: out of fuel, low, it glides down and crashes.
+    let mut e = world(4, 2);
+    let u0 = e.unit(id).unwrap();
+    let spec = UnitSpec { id: UnitId(2000), side: 0, platform: u0.platform, lat: u0.lat, lon: u0.lon, alt: 500.0, hdg: 0.0, max_speed: 340.0, motion: u0.motion, spd: 240.0, fuel: 300.0, home: None };
+    e.spawn(spec).unwrap();
+    e.submit(Command::SetAltitude { unit: UnitId(2000), alt: 0.0 });
+    e.run_until(Tick(100 * 3600 * 2));
+    assert!(!e.unit(UnitId(2000)).unwrap().alive);
     assert_eq!(e.stats().crashes, 1);
+}
+
+#[test]
+fn bingo_brings_any_aircraft_home() {
+    // A strike aircraft sent far away and left to loiter there (the raid scenario lost its four
+    // Su-30 and Su-34 this way): it turns back at bingo and lands with fuel to spare.
+    let mut e = world(4, 2);
+    let id = UnitId(1003);
+    let u0 = e.unit(id).unwrap();
+    let (lat1, lon1) = motion::destination(u0.lat, u0.lon, 90.0 * DEG, 400_000.0);
+    e.submit(Command::Goto { unit: id, lat: lat1, lon: lon1, speed: 300.0 });
+    let mut seen_rtb = false;
+    for k in 1..=240 {
+        e.run_until(Tick(100 * 60 * k));
+        let u = e.unit(id).unwrap();
+        seen_rtb |= u.task == Task::ReturnToBase;
+        assert!(u.alive, "{u:?}");
+    }
+    assert!(seen_rtb && e.stats().crashes == 0);
 }
 
 #[test]

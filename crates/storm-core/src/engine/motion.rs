@@ -45,11 +45,14 @@ pub struct Event { pub arrived: bool, pub crashed: bool }
 
 /// Fuel (kg) an aircraft needs to fly home from where it is: cruise at its altitude over the
 /// great-circle distance, 15 % for wind, descent and approach, plus a 10 % reserve of its tanks.
+/// The speed is the one the flight model will really fly on the way home: the cruise speed of the
+/// data, kept within the minimum and maximum speeds of the altitude (P, 21/11/2026: an E-3 whose
+/// cruise row lies under its minimum speed at 6 600 m burnt 2.6 times the estimate and fell short).
 pub fn bingo_fuel(m: &AirModel, u: &Unit) -> f64 {
     let Some((hl, hn, _)) = u.home else { return 0.0 };
     let (d, _) = distance_bearing(u.lat, u.lon, hl, hn);
     let at = m.at(u.alt);
-    let v = m.v_cruise(u.alt).max(1.0);
+    let v = m.v_cruise(u.alt).clamp(0.6 * at.v_loiter(), at.v_max().max(0.6 * at.v_loiter())).max(1.0);
     let mass = m.dry_mass + u.fuel.max(0.0);
     let flow = at.flow_thrust(at.drag(v, 1.0, mass));
     flow * d / v * 1.15 + 0.10 * m.fuel_max
@@ -76,8 +79,11 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
         };
         return (n, ev);
     }
-    // Bingo: a patrolling aircraft with a base heads home when its fuel only just covers the way back.
-    if matches!(u.task, Task::Patrol { .. }) && u.home.is_some() && u.fuel <= bingo_fuel(m, u) {
+    // Bingo: an aircraft with a base heads home when its fuel only just covers the way back, whatever
+    // it was doing (patrol, transit, loiter after a strike, order of the player). Lot P9 (P,
+    // 21/11/2026): it was the patrol only, so strike aircraft loitered at their target until they
+    // fell. An evasion is flown to its end first; the check comes again on the next step.
+    if !matches!(u.task, Task::ReturnToBase | Task::Grounded { .. } | Task::Evade { .. }) && u.home.is_some() && u.fuel <= bingo_fuel(m, u) {
         n.task = Task::ReturnToBase;
     }
     let w = env.weather.at(env.tick, u.lat, u.lon).wind_at(u.alt);
@@ -99,9 +105,21 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
         Task::ReturnToBase => if let Some((lat, lon, _)) = u.home {
             speed = m.v_cruise(u.alt);
             target = Some((lat, lon, REACHED));
+            // Far from home, a jet climbs to cruise height, where it burns two to three times less
+            // than near the sea (P, 21/11/2026: a Su-35 coming home at 300 m after its evasions
+            // fell 100 km short).
+            if m.wing == flight::Wing::Fixed && distance_bearing(u.lat, u.lon, lat, lon).0 > 100_000.0 {
+                n.cmd_alt = n.cmd_alt.max((0.8 * m.ceiling).min(9_000.0));
+            }
         },
         Task::Evade { hdg, until } => {
-            if env.tick >= until { n.task = Task::Idle; } else { speed = f64::INFINITY; hdg_c = hdg; }
+            // Evasion over: a standing patrol is taken up again (it went idle and flew straight on).
+            if env.tick >= until {
+                n.task = match u.mission {
+                    Mission::Patrol { route, speed: s, alt } => { n.cmd_alt = alt; n.cmd_spd = s; Task::Patrol { route, leg: 0, speed: s } }
+                    Mission::None => Task::Idle,
+                };
+            } else { speed = f64::INFINITY; hdg_c = hdg; }
         }
         _ => {}
     }

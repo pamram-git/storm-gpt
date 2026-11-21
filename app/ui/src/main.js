@@ -408,13 +408,16 @@ function formationFeatures(f) {
   for (const u of f.units) {
     const fid = SIM.memberOf.get(u.id);
     if (fid == null || !u.alive) continue;
-    const a = acc.get(fid) || { lat: 0, lon: 0, n: 0 };
-    a.lat += u.lat; a.lon += u.lon; a.n += 1; acc.set(fid, a);
+    const a = acc.get(fid) || { lat: 0, lon: 0, n: 0, alt: 0, air: true };
+    const m = SIM.meta.get(u.id);
+    a.lat += u.lat; a.lon += u.lon; a.n += 1; a.alt += u.alt || 0; a.air = a.air && !!m && m.domain === 'Air'; acc.set(fid, a);
   }
   const features = [];
   for (const [fid, a] of acc) {
     const fm = SIM.formations.get(fid);
-    features.push({ type: 'Feature', id: fid, properties: { fid, s: fm.sidc, n: `${fm.name} (${a.n}/${fm.units.length})`, hc: healthColour(a.n / fm.units.length) },
+    // An air group sits at the mean altitude of its aircraft in the 3D view.
+    const lift = liftProps(a.air ? liftPx(a.lon / a.n, a.lat / a.n, a.alt / a.n) : 0, 11);
+    features.push({ type: 'Feature', id: fid, properties: { fid, s: fm.sidc, n: `${fm.name} (${a.n}/${fm.units.length})`, hc: healthColour(a.n / fm.units.length), ...lift },
       geometry: { type: 'Point', coordinates: [a.lon / a.n, a.lat / a.n] } });
   }
   return { type: 'FeatureCollection', features };
@@ -426,11 +429,32 @@ function setFormations(info) {
   for (const x of info.formations || []) for (const u of x.units) SIM.memberOf.set(u, x.id);
 }
 
+/** 3D view (P, 21/11/2026): screen lift, in pixels, of an aircraft flying at `alt` metres over
+ *  (lon, lat) on the tilted map, so that its symbol sits at the top of its altitude stalk. The local
+ *  scale comes from a ground step across the screen; a height shows foreshortened by the pitch. */
+function liftPx(lon, lat, alt) {
+  const map = SIM.map;
+  if (!map || !(alt > 60) || !stalksOn()) return 0;
+  const pitch = map.getPitch();
+  if (pitch <= 5) return 0;
+  const p0 = map.project([lon, lat]), az = (map.getBearing() + 90) * Math.PI / 180, d = 1000;
+  const p1 = map.project([lon + d * Math.sin(az) / (111320 * Math.cos(lat * Math.PI / 180)), lat + d * Math.cos(az) / 111320]);
+  return Math.min(800, alt * Math.hypot(p1.x - p0.x, p1.y - p0.y) / d * Math.sin(pitch * Math.PI / 180));
+}
+/** Symbol scale of the unit and contact layers at the current zoom (same curve as 'icon-size'). */
+function iconScale() {
+  const z = SIM.map ? SIM.map.getZoom() : 7;
+  return z <= 4 ? 0.35 : z <= 7 ? 0.35 + (z - 4) * 0.25 / 3 : z <= 10 ? 0.6 + (z - 7) * 0.4 / 3 : 1;
+}
+/** Lift properties of a feature: icon offset in icon pixels, label offset in ems. */
+function liftProps(px, textSize) { return px > 0 ? { lo: px / iconScale(), lt: px / textSize } : { lo: 0, lt: 0 }; }
+
 function unitFeatures(f) {
   const hide = formationsShown();
   return { type: 'FeatureCollection', features: f.units.filter((u) => u.alive && !(hide && SIM.memberOf.has(u.id))).map((u) => {
     const m = SIM.meta.get(u.id) || { sidc: 'SUGP------', name: `#${u.id}`, domain: 'Ground', side: u.side };
-    return { type: 'Feature', id: u.id, properties: { id: u.id, s: iconOf(m), n: m.name, spd: Math.round(u.spd * 3.6), hdg: u.hdg },
+    const lift = liftProps(m.domain === 'Air' ? liftPx(u.lon, u.lat, u.alt) : 0, 11);
+    return { type: 'Feature', id: u.id, properties: { id: u.id, s: iconOf(m), n: m.name, spd: Math.round(u.spd * 3.6), hdg: u.hdg, ...lift },
       geometry: { type: 'Point', coordinates: [u.lon, u.lat] } };
   }) };
 }
@@ -478,7 +502,8 @@ function contactFeatures(f) {
     }
     const pm = c.platform != null && SIM.info && SIM.info.platforms ? SIM.info.platforms[c.platform] : null;
     const label = `C${c.contact}${pm ? ' ' + pm.name : ''}${c.passive ? ` (${t('contact.bearing_only')})` : ''}${c.age > 30 ? ` (${fmtAge(c.age)})` : ''}`;
-    pts.push({ type: 'Feature', id: c.contact, properties: { contact: c.contact, s: contactIcon(c), n: label, hdg: c.hdg, spd: Math.round(c.spd * 3.6),
+    const lift = liftProps(c.domain === 1 && !c.passive ? liftPx(c.lon, c.lat, c.alt) : 0, 10);
+    pts.push({ type: 'Feature', id: c.contact, properties: { contact: c.contact, s: contactIcon(c), n: label, hdg: c.hdg, spd: Math.round(c.spd * 3.6), ...lift,
       stale: Math.min(1, c.age / 600) + (c.passive ? 0.5 : 0) }, geometry: { type: 'Point', coordinates: [c.lon, c.lat] } });
     if (c.error > 200 && !c.passive) {
       const ring = [], R = 6371000, la = c.lat * Math.PI / 180;
@@ -521,7 +546,7 @@ function addContacts(map, theme) {
     layout: { 'icon-image': ['get', 's'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
       'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.35, 7, 0.6, 10, 1],
       'text-field': ['step', ['zoom'], '', 7, ['get', 'n']], 'text-font': ['Noto Sans Regular'], 'text-size': 10,
-      'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true },
+      'icon-offset': ['interpolate', ['linear'], ['get', 'lo'], 0, ['literal', [0, 0]], 4000, ['literal', [0, -4000]]], 'text-offset': ['interpolate', ['linear'], ['get', 'lt'], 0, ['literal', [0, 1.5]], 400, ['literal', [0, 1.5 - 400]]], 'text-anchor': 'top', 'text-optional': true },
     paint: { 'icon-opacity': ['-', 1, ['*', 0.6, ['get', 'stale']]], 'text-color': theme.contactText || '#ffb3a8', 'text-halo-color': theme.unitHalo, 'text-halo-width': 1.2 } });
 }
 
@@ -566,7 +591,7 @@ function addUnits(map, theme) {
   map.addLayer({ id: 'formations', type: 'symbol', source: 'formations',
     layout: { 'icon-image': ['get', 's'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
       'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.5, 7, 0.8, 10, 1],
-      'text-field': ['step', ['zoom'], '', 6, ['get', 'n']], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.7], 'text-anchor': 'top', 'text-optional': true,
+      'text-field': ['step', ['zoom'], '', 6, ['get', 'n']], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'icon-offset': ['interpolate', ['linear'], ['get', 'lo'], 0, ['literal', [0, 0]], 4000, ['literal', [0, -4000]]], 'text-offset': ['interpolate', ['linear'], ['get', 'lt'], 0, ['literal', [0, 1.7]], 400, ['literal', [0, 1.7 - 400]]], 'text-anchor': 'top', 'text-optional': true,
       'text-transform': theme.unitText.upper ? 'uppercase' : 'none', 'text-letter-spacing': theme.unitText.spacing || 0 },
     paint: { 'text-color': theme.unitText.color, 'text-halo-color': theme.unitHalo, 'text-halo-width': 1.2 } });
   map.addLayer({ id: 'selected', type: 'circle', source: 'units', filter: ['==', ['get', 'id'], SIM.selected ?? -1],
@@ -578,8 +603,8 @@ function addUnits(map, theme) {
   map.addLayer({ id: 'units', type: 'symbol', source: 'units',
     layout: { 'icon-image': ['get', 's'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
       'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.35, 7, 0.6, 10, 1],
-      'text-field': ['step', ['zoom'], '', 8, ['get', 'n']],
-      'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true,
+      'text-field': ['step', ['zoom'], '', 8, ['get', 'n']], 'icon-offset': ['interpolate', ['linear'], ['get', 'lo'], 0, ['literal', [0, 0]], 4000, ['literal', [0, -4000]]],
+      'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': ['interpolate', ['linear'], ['get', 'lt'], 0, ['literal', [0, 1.5]], 400, ['literal', [0, 1.5 - 400]]], 'text-anchor': 'top', 'text-optional': true,
       'text-transform': theme.unitText.upper ? 'uppercase' : 'none', 'text-letter-spacing': theme.unitText.spacing || 0 },
     paint: { 'text-color': theme.unitText.color, 'text-halo-color': theme.unitHalo, 'text-halo-width': 1.2 } });
 }
@@ -650,13 +675,17 @@ async function startSim(map) {
     // Performance (P, 21/11/2026): the map takes a new picture at most every MAP_MS (each new
     // GeoJSON is cut again into tiles by the map's worker); the time this costs shows in the bar.
     const now0 = performance.now();
+    // The camera moved over a tilted map: aircraft symbols follow their stalks at once.
+    let replay = false;
+    if (!SIM.latest && SIM.camMoved && SIM.lastBuf && now0 - (SIM.lastDraw || 0) >= MAP_MS) { SIM.latest = SIM.lastBuf; replay = true; }
     if (SIM.latest && now0 - (SIM.lastDraw || 0) >= MAP_MS) {
+      SIM.camMoved = false;
+      SIM.lastBuf = SIM.latest;
       SIM.lastDraw = now0;
       const f = decode(SIM.latest instanceof ArrayBuffer ? SIM.latest : new Uint8Array(SIM.latest).buffer);
       SIM.latest = null;
       SIM.frame = f;
-      checkStops(f);
-      checkUntil(f);
+      if (!replay) { checkStops(f); checkUntil(f); }
       for (const [seq, t0] of SIM.sent) {
         if (f.lastSeq >= seq) { SIM.latency = performance.now() - t0; SIM.sent.delete(seq); }
       }
@@ -680,12 +709,14 @@ async function startSim(map) {
       const mf = munitionFeatures(f);
       if (map.getSource('munitions')) { map.getSource('munitions').setData(mf.points); map.getSource('mun_tails').setData(mf.tails); }
       drawDamage(map, f);
+      drawStalks(map, f);
       showTime(f);
       const dt = performance.now() - now0;
       SIM.drawMs = SIM.drawMs == null ? dt : 0.9 * SIM.drawMs + 0.1 * dt;
     }
     requestAnimationFrame(tick);
   };
+  map.on('move', () => { if (map.getPitch() > 5 || STALK.key === '') SIM.camMoved = true; });
   requestAnimationFrame(tick);
 
   const control = (args) => tauri.core.invoke('sim_control', args).catch((e) => report('control', e));
@@ -2723,4 +2754,47 @@ function requestAres() {
   el.querySelector('.ag-cancel').onclick = close;
   input.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') ok(); if (e.key === 'Escape') close(); };
   setTimeout(() => input.focus(), 30);
+}
+
+// ---- Altitude stalks in the 3D view (asked by P, 21/11/2026) ------------------------------------
+// MapLibre draws symbols on the ground: in the 3D view each aircraft (own units and air contacts)
+// gets a thin, faint column from the ground up to its altitude, capped by a small block, so that
+// height reads at a glance. Off in the flat view (nothing to see) and by Options > Display.
+const STALK = { key: '' };
+function stalksOn() { return OPTS.read('altstalk', '1') === '1'; }
+function drawStalks(map, f) {
+  const want = stalksOn() && map.getPitch() > 5;
+  let feats = [];
+  if (want) {
+    const lat0 = map.getCenter().lat;
+    const mpp = 156543.03 * Math.cos(lat0 * Math.PI / 180) / 2 ** map.getZoom();
+    // A thread about 1.5 px wide, and a small flat mark on the ground under the aircraft.
+    const half = Math.max(1, 0.75 * mpp), foot = Math.max(3, 2.5 * mpp);
+    const sq = (lon, lat, h) => { const dLat = h / 111320, dLon = h / (111320 * Math.cos(lat * Math.PI / 180));
+      return [[[lon - dLon, lat - dLat], [lon + dLon, lat - dLat], [lon + dLon, lat + dLat], [lon - dLon, lat + dLat], [lon - dLon, lat - dLat]]]; };
+    const add = (lon, lat, alt, side) => {
+      if (!(alt > 60)) return;
+      feats.push({ type: 'Feature', properties: { k: 'pole', b: 0, h: alt, s: side }, geometry: { type: 'Polygon', coordinates: sq(lon, lat, half) } });
+      feats.push({ type: 'Feature', properties: { k: 'cap', b: 0, h: Math.max(2, 0.4 * mpp), s: side }, geometry: { type: 'Polygon', coordinates: sq(lon, lat, foot) } });
+    };
+    for (const u of f.units) {
+      const m = SIM.meta.get(u.id);
+      if (u.alive && m && m.domain === 'Air') add(u.lon, u.lat, u.alt, u.side === 0 ? 0 : 1);
+    }
+    for (const c of f.contacts) if (c.domain === 1 && !c.passive) add(c.lon, c.lat, c.alt, 1);
+  }
+  const key = want ? '' : 'off';
+  if (!want && STALK.key === 'off') return;
+  STALK.key = key;
+  const data = { type: 'FeatureCollection', features: feats };
+  try {
+    if (!map.getSource('stalks')) {
+      map.addSource('stalks', { type: 'geojson', data });
+      const colour = ['match', ['get', 's'], 1, '#ff8a7a', '#9fd0ff'];
+      map.addLayer({ id: 'stalks', type: 'fill-extrusion', source: 'stalks', filter: ['==', ['get', 'k'], 'pole'],
+        paint: { 'fill-extrusion-color': colour, 'fill-extrusion-base': ['get', 'b'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 0.3 } });
+      map.addLayer({ id: 'stalk_caps', type: 'fill-extrusion', source: 'stalks', filter: ['==', ['get', 'k'], 'cap'],
+        paint: { 'fill-extrusion-color': colour, 'fill-extrusion-base': ['get', 'b'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 0.55 } });
+    } else map.getSource('stalks').setData(data);
+  } catch { /* style being replaced: drawn at the next picture */ }
 }

@@ -523,6 +523,7 @@ function Options() {
     ${row('opt.ranges', seg('rangekinds', 'both', [['both', 'opt.ranges_both'], ['weapons', 'opt.ranges_weapons'], ['sensors', 'opt.ranges_sensors']]))}
     ${row('opt.compact', seg('compact', '0', [['1', 'opt.on'], ['0', 'opt.off']], (v) => { document.body.dataset.compact = v === '1' ? '1' : ''; }))}
     ${row('opt.flashes', seg('flashes', '1', [['1', 'opt.on'], ['0', 'opt.off']]))}
+    ${row('opt.altstalk', seg('altstalk', '1', [['1', 'opt.on'], ['0', 'opt.off']]), t('opt.altstalk_note'))}
     ${row('opt.radial', html`<input type="range" min="300" max="1500" step="100" value=${radial} onInput=${(e) => { OPTS.write('radialms', e.target.value); redraw(); }} /><b class="num">${fmtNum(radial / 1000, 1)} s</b>`)}
     <div class="lab sect">${t('opt.units')}</div>
     ${row('opt.units_sys', seg('units', 'mixed', [['mixed', 'opt.units_mixed'], ['metric', 'opt.units_metric'], ['nautical', 'opt.units_nautical'], ['imperial', 'opt.units_imperial']]), sample)}
@@ -759,6 +760,7 @@ function Editor() {
         <button class="prim" onClick=${() => invoke('editor_save', { data: d, file: doc.file }).then((r) => { setDoc((x) => ({ ...x, id: r.id, file: r.file })); setCheck(r.check); setDirty(false); setMsg(t('ed.saved', r.file)); invoke('sim_scenarios').then(setScen).catch(() => {}); }).catch((e) => setMsg(`${t('ui.error')} ${e}`))}>${t('ed.save')}</button>
         <button disabled=${!doc.id || dirty || (check && !check.ok)} onClick=${() => tauri.event.emitTo('main', 'editor_test', doc.id).catch(() => {})}>${t('ed.test')}</button></div>
       ${check ? html`<p class=${check.ok ? 'ok' : 'bad'}>${check.ok ? t('ed.check_ok', check.units) : check.message}</p>` : null}
+      ${check && check.homeless && check.homeless.length ? html`<p class="bad">${t('ed.homeless', check.homeless.join(', '))}</p>` : null}
       <div class="lab sect">${t('ed.open')}</div>
       <div class="tools"><button onClick=${() => load(null)}>${t('ed.new')}</button>
         <select onChange=${(e) => { if (e.target.value) load(e.target.value); e.target.value = ''; }}><option value="">${t('ed.open_choose')}</option>
