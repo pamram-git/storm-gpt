@@ -832,3 +832,7 @@
 "bda.destroyed" = "détruit"
 "time.map" = "carte {0} ms · {1} img/s"
 "menu.opt.compact" = "Fenêtres condensées"
+"sens.eye" = "œil nu"
+"sens.day" = "viseur de jour"
+"sens.thermal" = "caméra thermique gén. {0}"
+"sens.laser" = " (laser)"

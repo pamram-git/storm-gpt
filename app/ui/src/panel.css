@@ -249,3 +249,6 @@ body.panel[data-compact="1"] #missions .lab.sect,body.panel[data-compact="1"] #d
 body.panel[data-compact="1"] #why .whyunit{padding:4px 12px}
 body.panel[data-compact="1"] #ailog .l,body.panel[data-compact="1"] #englog .l{padding:1px 10px;font-size:12px}
 body.panel[data-compact="1"] .empty{padding:8px 12px}
+/* Conduct rows: buttons keep their width, the row wraps instead (P, 21/11/2026) */
+#card .crow .seg{flex:0 1 auto;flex-wrap:wrap}
+#card .crow .seg button{flex:0 0 auto;width:auto;overflow:visible}

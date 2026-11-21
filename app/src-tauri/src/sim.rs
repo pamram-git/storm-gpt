@@ -444,7 +444,7 @@ pub fn encode(engine: &Engine, frame: u32, paused: bool, level: u8, downgraded: 
 
 /// God eyes (lot P4.10): show every unit, or only the player's side and its contacts.
 #[tauri::command]
-pub fn sim_god_eyes(sim: tauri::State<'_, Sim>, on: bool) -> Result<(), String> { sim.send(Ctl::GodEyes(on)) }
+pub async fn sim_god_eyes(sim: tauri::State<'_, Sim>, on: bool) -> Result<(), String> { sim.send(Ctl::GodEyes(on)) }
 
 #[tauri::command]
 pub fn sim_info(sim: tauri::State<'_, Sim>) -> SimInfo {
@@ -462,7 +462,7 @@ pub struct SaveEntry {
 /// Saves the running simulation (format STORMSAV, lot P1.6) in the save folder. File names come
 /// from the simulated clock (`storm-J<day>-<hhmmss>.stormsav`), with a counter if taken.
 #[tauri::command]
-pub fn sim_save(sim: tauri::State<'_, Sim>) -> Result<SaveEntry, String> {
+pub async fn sim_save(sim: tauri::State<'_, Sim>) -> Result<SaveEntry, String> {
     let (tx, rx) = channel();
     sim.send(Ctl::Save(tx))?;
     let (bytes, tick) = rx.recv_timeout(Duration::from_secs(10)).map_err(|_| "engine did not answer")?;
@@ -519,7 +519,7 @@ fn ocean_env() -> Option<Arc<dyn storm_core::acoustic::OceanEnv>> {
 
 /// Loads a save by name: the engine is replaced and paused; returns the new unit list.
 #[tauri::command]
-pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, String> {
+pub async fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, String> {
     if name.contains(['/', '\\']) || !name.ends_with(".stormsav") {
         return Err("invalid save name".into());
     }
@@ -548,13 +548,13 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
 }
 
 #[tauri::command]
-pub fn sim_subscribe(sim: tauri::State<'_, Sim>, channel: Channel<InvokeResponseBody>) -> Result<(), String> {
+pub async fn sim_subscribe(sim: tauri::State<'_, Sim>, channel: Channel<InvokeResponseBody>) -> Result<(), String> {
     sim.send(Ctl::Subscribe(channel))
 }
 
 /// `paused`: pause or run; `level`: index in the compression levels (×1 … max).
 #[tauri::command]
-pub fn sim_control(sim: tauri::State<'_, Sim>, paused: Option<bool>, level: Option<usize>) -> Result<(), String> {
+pub async fn sim_control(sim: tauri::State<'_, Sim>, paused: Option<bool>, level: Option<usize>) -> Result<(), String> {
     if let Some(p) = paused {
         sim.send(Ctl::Pause(p))?;
     }
@@ -568,7 +568,7 @@ pub fn sim_control(sim: tauri::State<'_, Sim>, paused: Option<bool>, level: Opti
 /// maximum) or "stop". `seq` is echoed in the frames once the order has reached the engine.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
-pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, lat: Option<f64>, lon: Option<f64>, speed: Option<f64>,
+pub async fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, lat: Option<f64>, lon: Option<f64>, speed: Option<f64>,
                  level: Option<String>, launcher: Option<u16>, contact: Option<u32>, salvo: Option<u32>, alt: Option<f64>, mission: Option<u32>) -> Result<(), String> {
     use storm_core::engine::weapons::{Aim, RoeLevel};
     let id = UnitId(unit);
@@ -694,7 +694,7 @@ fn precip_name(p: storm_core::weather::Precip) -> String {
 
 /// Simulated date, Sun and Moon, weather at a point (degrees) and the weather zones.
 #[tauri::command]
-pub fn sim_env(sim: tauri::State<'_, Sim>, lat: f64, lon: f64) -> Result<EnvView, String> {
+pub async fn sim_env(sim: tauri::State<'_, Sim>, lat: f64, lon: f64) -> Result<EnvView, String> {
     sim.inspect(move |e| {
         let (t, utc) = (e.tick(), e.utc());
         let (la, lo) = (lat * DEG, lon * DEG);
@@ -861,7 +861,7 @@ pub struct NetView { links: Vec<NetLink>, roots: Vec<[f64; 2]>, isolated: Vec<[f
 
 /// Networks of the player's side (or of both sides in God eyes), recomputed every 5 s by the engine.
 #[tauri::command]
-pub fn sim_networks(sim: tauri::State<'_, Sim>, god: bool) -> Result<NetView, String> {
+pub async fn sim_networks(sim: tauri::State<'_, Sim>, god: bool) -> Result<NetView, String> {
     sim.inspect(move |e| {
         let c = e.comms();
         let pos = |id: UnitId| e.unit(id).filter(|u| u.alive).map(|u| [u.lon / DEG, u.lat / DEG]);
@@ -975,9 +975,21 @@ pub struct PartView { group: &'static str, name: String, state: &'static str }
 #[derive(serde::Serialize)]
 pub struct VehDamageView { immobilised: bool, weapons_out: bool, optics_out: bool, crew_lost: u8, crew: u8, hits: u32 }
 
+/// Name of a sensor in the interface language: the sights of combat vehicles are named by the
+/// scenario loader (lot P6) in French ("œil nu", "viseur de jour (laser)", "caméra thermique
+/// gén. 2 (laser)"); base sensors keep their own names.
+fn sensor_name(name: &str) -> String {
+    let (base, laser) = match name.strip_suffix(" (laser)") { Some(b) => (b, true), None => (name, false) };
+    let tail = if laser { t("sens.laser", &[]) } else { String::new() };
+    if base == "œil nu" { return t("sens.eye", &[]); }
+    if base == "viseur de jour" { return t("sens.day", &[]) + &tail; }
+    if let Some(g) = base.strip_prefix("caméra thermique gén. ") { return t("sens.thermal", &[g]) + &tail; }
+    name.to_string()
+}
+
 /// Unit card: state, stores and task of one unit.
 #[tauri::command]
-pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>, String> {
+pub async fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>, String> {
     let base = sim.base.clone().ok_or("engine not running")?;
     let names = sim.names.clone();
     sim.inspect(move |e| {
@@ -1007,7 +1019,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             let m = e.sensor_model(f.model)?;
             use storm_core::engine::sense::SensorKind as K;
             let kind = match m.kind { K::Radar => "sensor.radar", K::Esm => "sensor.esm", K::Visual => "sensor.visual", K::Infrared => "sensor.ir", K::SonarActive => "sensor.sonar_active", K::SonarPassive => "sensor.sonar_passive" };
-            Some(SensorRow { name: m.name.clone(), kind: kind.into(), on: f.on, emits: m.kind.emits(), range_km: m.range_max / 1000.0, r50_km: m.radar.map(|r| r.r50_5m2 / 1000.0).unwrap_or(0.0) })
+            Some(SensorRow { name: sensor_name(&m.name), kind: kind.into(), on: f.on, emits: m.kind.emits(), range_km: m.range_max / 1000.0, r50_km: m.radar.map(|r| r.r50_5m2 / 1000.0).unwrap_or(0.0) })
         }).collect();
         use storm_core::engine::damage::{SysKind, SysState};
         use storm_core::engine::weapons::WeaponKind as K;
@@ -1055,7 +1067,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
 /// Engagement log in words (lot P5.10): what the player's side knows, or everything in God
 /// eyes; the latest `max` lines, oldest first.
 #[tauri::command]
-pub fn sim_log(sim: tauri::State<'_, Sim>, god: bool, max: Option<usize>) -> Result<Vec<storm_scenario::log::Line>, String> {
+pub async fn sim_log(sim: tauri::State<'_, Sim>, god: bool, max: Option<usize>) -> Result<Vec<storm_scenario::log::Line>, String> {
     let base = sim.base.clone().ok_or("engine not running")?;
     let names = sim.names.clone();
     sim.inspect(move |e| {
@@ -1069,7 +1081,7 @@ pub struct Brief { id: u32, alive: bool, spd: f64 }
 
 /// State of some of the player's units (lot P9.1: the card of a formation or a group).
 #[tauri::command]
-pub fn sim_brief(sim: tauri::State<'_, Sim>, ids: Vec<u32>) -> Result<Vec<Brief>, String> {
+pub async fn sim_brief(sim: tauri::State<'_, Sim>, ids: Vec<u32>) -> Result<Vec<Brief>, String> {
     sim.inspect(move |e| ids.iter().filter_map(|&i| e.unit(UnitId(i))).map(|u| Brief { id: u.id.0, alive: u.alive, spd: u.spd }).collect())
 }
 
@@ -1111,7 +1123,7 @@ pub struct RosterRow {
 
 /// The player's units, or those of `ids` (lot P9.3: order of battle, table view, "To do").
 #[tauri::command]
-pub fn sim_roster(sim: tauri::State<'_, Sim>, ids: Option<Vec<u32>>) -> Result<Vec<RosterRow>, String> {
+pub async fn sim_roster(sim: tauri::State<'_, Sim>, ids: Option<Vec<u32>>) -> Result<Vec<RosterRow>, String> {
     let base = sim.base.clone().ok_or("engine not running")?;
     let names = sim.names.clone();
     sim.inspect(move |e| {
@@ -1189,7 +1201,7 @@ pub struct AttackReport { accepted: Vec<u32>, refused: Vec<u32> }
 /// Attack order to the units `ids`: given to those with a weapon that reaches the contact, the
 /// others are reported (lot P9.3).
 #[tauri::command]
-pub fn sim_attack(sim: tauri::State<'_, Sim>, seq: u32, ids: Vec<u32>, contact: u32) -> Result<AttackReport, String> {
+pub async fn sim_attack(sim: tauri::State<'_, Sim>, seq: u32, ids: Vec<u32>, contact: u32) -> Result<AttackReport, String> {
     let (accepted, refused): (Vec<u32>, Vec<u32>) = sim.inspect(move |e| ids.iter().copied().partition(|&i| e.can_attack(UnitId(i), contact)))?;
     for &u in &accepted { sim.send(Ctl::Order(seq, Command::Attack { unit: UnitId(u), contact }))?; }
     Ok(AttackReport { accepted, refused })
@@ -1200,7 +1212,7 @@ pub struct ContactRow { contact: u32, platform: Option<String>, domain: u8, cls:
 
 /// The player's confirmed contacts (lot P9.1: the contacts window), as in the map frame.
 #[tauri::command]
-pub fn sim_contacts(sim: tauri::State<'_, Sim>) -> Result<Vec<ContactRow>, String> {
+pub async fn sim_contacts(sim: tauri::State<'_, Sim>) -> Result<Vec<ContactRow>, String> {
     let base = sim.base.clone().ok_or("engine not running")?;
     sim.inspect(move |e| {
         use storm_core::engine::sense::Class;
@@ -1226,7 +1238,7 @@ pub struct AiView { sides: Vec<u8>, missions: Vec<MissionView>, decisions: Vec<D
 /// Missions on the map and the AI's decision log (lot P8.8): the player's own missions always;
 /// those of the AI sides and their decisions only in God eyes (decision 7 of lot P8).
 #[tauri::command]
-pub fn sim_ai(sim: tauri::State<'_, Sim>, god: bool) -> Result<AiView, String> {
+pub async fn sim_ai(sim: tauri::State<'_, Sim>, god: bool) -> Result<AiView, String> {
     use storm_core::engine::missions::MissionState;
     sim.inspect(move |e| {
         let sides = e.ai_sides();
@@ -1284,7 +1296,7 @@ static BDA_CACHE: std::sync::Mutex<BdaCache> = std::sync::Mutex::new(BdaCache { 
 /// tracking or had hit), and the battle damage assessment of its contacts, from what its own
 /// fire did (a hit, a damage seen, a kill) — never from what it could not have seen.
 #[tauri::command]
-pub fn sim_status(sim: tauri::State<'_, Sim>) -> Result<StatusView, String> {
+pub async fn sim_status(sim: tauri::State<'_, Sim>) -> Result<StatusView, String> {
     use storm_core::engine::combat::{Effect as VE, HitResult};
     use storm_core::engine::damage::{SysKind, SysState};
     use storm_core::engine::sense::SensorKind;
@@ -1377,7 +1389,7 @@ pub struct DoctrineView { side: String, missions: Vec<DoctrineRow>, formations: 
 
 /// Rules of the player's side, of its active missions and of its formations (lot P9.5).
 #[tauri::command]
-pub fn sim_doctrine(sim: tauri::State<'_, Sim>) -> Result<DoctrineView, String> {
+pub async fn sim_doctrine(sim: tauri::State<'_, Sim>) -> Result<DoctrineView, String> {
     use storm_core::engine::missions::MissionState;
     sim.inspect(|e| {
         let d = e.doctrine();
@@ -1394,7 +1406,7 @@ pub fn sim_doctrine(sim: tauri::State<'_, Sim>) -> Result<DoctrineView, String> 
 /// Set the rules of the side, a mission or a formation (`level` None: inherit), overwriting or
 /// not the units' own settings (lot P9.5).
 #[tauri::command]
-pub fn sim_doctrine_set(sim: tauri::State<'_, Sim>, seq: u32, scope: String, id: u32, level: Option<String>, overwrite: bool) -> Result<(), String> {
+pub async fn sim_doctrine_set(sim: tauri::State<'_, Sim>, seq: u32, scope: String, id: u32, level: Option<String>, overwrite: bool) -> Result<(), String> {
     use storm_core::engine::weapons::{Level as L, RoeLevel};
     let lv = match scope.as_str() { "side" => L::Side(PLAYER_SIDE), "mission" => L::Mission(id), "formation" => L::Formation(id), x => return Err(format!("unknown scope {x}")) };
     let roe = match level.as_deref() { None | Some("inherit") => None, Some(x) => Some(RoeLevel::parse(x).ok_or("unknown level")?) };
@@ -1414,7 +1426,7 @@ pub struct WhyLine {
 /// progress and its range, return on fuel, evasion, rules of engagement against the contacts
 /// within reach, rounds spent, radars off, mission leg (lot P9.6, E9 "Why?").
 #[tauri::command]
-pub fn sim_why(sim: tauri::State<'_, Sim>, id: u32) -> Result<Vec<WhyLine>, String> {
+pub async fn sim_why(sim: tauri::State<'_, Sim>, id: u32) -> Result<Vec<WhyLine>, String> {
     use storm_core::engine::sense::{Class, Emcon};
     use storm_core::engine::weapons::{domain_index, RoeLevel};
     sim.inspect(move |e| {
@@ -1491,7 +1503,7 @@ static LAST_MISSION: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32
 /// `alt` (m) for the air missions, `domains` "surface" and/or "land" for a strike.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
-pub fn sim_mission_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: f64, lon: f64, radius_km: f64, alt: Option<f64>, domains: Option<Vec<String>>) -> Result<u32, String> {
+pub async fn sim_mission_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: f64, lon: f64, radius_km: f64, alt: Option<f64>, domains: Option<Vec<String>>) -> Result<u32, String> {
     use storm_core::engine::missions::{MissionKind as K, Zone};
     use storm_core::engine::sense::{LAND, SURFACE};
     use std::sync::atomic::Ordering;
@@ -1521,7 +1533,7 @@ pub fn sim_mission_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: 
 }
 
 #[tauri::command]
-pub fn sim_mission_cancel(sim: tauri::State<'_, Sim>, seq: u32, id: u32) -> Result<(), String> {
+pub async fn sim_mission_cancel(sim: tauri::State<'_, Sim>, seq: u32, id: u32) -> Result<(), String> {
     sim.send(Ctl::Order(seq, Command::CancelMission { id }))
 }
 
@@ -1556,7 +1568,7 @@ pub struct PlansView { phase: u32, missions: Vec<PlanMission>, objectives: Vec<P
 
 /// The player's missions (newest first) and objectives with their status (lot P9.4).
 #[tauri::command]
-pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
+pub async fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
     use storm_core::engine::missions::{MissionKind as K, MissionState as S, ObjectiveKind as O, Status};
     sim.inspect(|e| {
         let missions = e.missions().values().rev().filter(|m| m.side == PLAYER_SIDE).map(|m| {
@@ -1588,7 +1600,7 @@ pub struct OceanProfile {
 
 /// Sound-speed and temperature profile at a point (degrees) for the simulated month.
 #[tauri::command]
-pub fn ocean_profile(sim: tauri::State<'_, Sim>, lat: f64, lon: f64) -> Result<OceanProfile, String> {
+pub async fn ocean_profile(sim: tauri::State<'_, Sim>, lat: f64, lon: f64) -> Result<OceanProfile, String> {
     let month = month_of(sim.inspect(|e| e.utc())?);
     let mut g = sim.ocean.lock().map_err(|_| "ocean lock")?;
     if g.is_none() {
@@ -1659,7 +1671,7 @@ fn road_name(c: storm_core::roads::RoadClass) -> &'static str {
 
 /// Ground at a point (degrees): elevation, cover, slope, going and nearest road (right click on land).
 #[tauri::command]
-pub fn terrain_info(sim: tauri::State<'_, Sim>, lat: f64, lon: f64) -> Result<TerrainInfo, String> {
+pub async fn terrain_info(sim: tauri::State<'_, Sim>, lat: f64, lon: f64) -> Result<TerrainInfo, String> {
     let broken = if sim.roads.is_some() { sim.inspect(|e| e.broken_bridges().clone()).unwrap_or_default() } else { Default::default() };
     Ok(terrain_at(sim.land.as_deref(), sim.roads.as_deref(), &broken, lat, lon))
 }

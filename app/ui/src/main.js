@@ -664,9 +664,14 @@ async function startSim(map) {
       const cf = contactFeatures(f);
       const cs = map.getSource('contacts'), ce = map.getSource('contact_err');
       if (cs) cs.setData(cf.points);
-      if (ce) ce.setData(cf.rings);
-      const cb = map.getSource('contact_brg');
-      if (cb) cb.setData(cf.lines);
+      // Error areas and bearing lines change slowly and are large to cut into tiles: once a
+      // second at most (performance, P 21/11/2026).
+      if (now0 - (SIM.ringsAt || 0) > 1000) {
+        SIM.ringsAt = now0;
+        if (ce) ce.setData(cf.rings);
+        const cb = map.getSource('contact_brg');
+        if (cb) cb.setData(cf.lines);
+      }
       if (!map.getSource('munitions')) { try { addMunitions(map); } catch { /* style not parsed yet */ } }
       const mf = munitionFeatures(f);
       if (map.getSource('munitions')) { map.getSource('munitions').setData(mf.points); map.getSource('mun_tails').setData(mf.tails); }

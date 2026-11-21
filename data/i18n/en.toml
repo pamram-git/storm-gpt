@@ -832,3 +832,7 @@
 "bda.destroyed" = "destroyed"
 "time.map" = "map {0} ms · {1} fps"
 "menu.opt.compact" = "Compact windows"
+"sens.eye" = "naked eye"
+"sens.day" = "day sight"
+"sens.thermal" = "thermal camera gen. {0}"
+"sens.laser" = " (laser)"
