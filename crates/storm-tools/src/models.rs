@@ -15,12 +15,28 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 1] = [Model {
-    id: "radar-range-norm-v1",
-    doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
-          target of known radar cross-section: R(1 m2) = R(ref) * (1 / RCS(ref))^(1/4) (radar equation, \
-          same radar and same conditions).",
-}];
+pub const MODELS: [Model; 2] = [
+    Model {
+        id: "radar-range-norm-v1",
+        doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
+              target of known radar cross-section: R(1 m2) = R(ref) * (1 / RCS(ref))^(1/4) (radar equation, \
+              same radar and same conditions).",
+    },
+    Model {
+        id: "rcs-ship-skolnik-v1",
+        doc: "Median radar cross-section of a ship at grazing incidence, Skolnik's empirical formula \
+              (NRL Memorandum Report 2548, 1973; IEEE Trans. AES, 1974): RCS = 52 * f^(1/2) * D^(3/2), \
+              RCS in m2, f in MHz, D in kilotons; given at 3 GHz (S band). Fitted on conventional warships \
+              of 2 to 17 kt; not applied to hulls designed for low radar signature.",
+    },
+];
+
+/// Reference frequency of the stored ship cross-sections (S band).
+pub const SHIP_RCS_REF_MHZ: f64 = 3000.0;
+
+/// Platforms whose hull is designed for a low radar signature: the empirical ship formula does
+/// not apply (their cross-section needs a dedicated model, to be decided).
+const LOW_SIGNATURE_HULLS: [&str; 1] = ["visby"];
 
 pub fn known(id: &str) -> bool { MODELS.iter().any(|m| m.id == id) }
 
@@ -65,11 +81,33 @@ fn radar_range_norm(t: &Table) -> Option<Computed> {
     })
 }
 
+/// rcs-ship-skolnik-v1: median cross-section of a ship (surfaced submarine: surfaced displacement).
+fn rcs_ship(t: &Table, field_disp: &'static str) -> Option<Computed> {
+    if LOW_SIGNATURE_HULLS.contains(&t.get("key")?.as_str()?) { return None; }
+    let kt = num(t, field_disp)? / 1.0e6; // kg -> kilotons
+    if kt <= 0.0 { return None; }
+    let v = 52.0 * math::sqrt(SHIP_RCS_REF_MHZ) * math::pow(kt, 1.5);
+    let mut note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence".to_string();
+    if !(2.0..=17.0).contains(&kt) { note.push_str(" ; déplacement hors du domaine d'ajustement (2 à 17 kt)"); }
+    if field_disp == "displacement_surfaced" { note.push_str(" ; sous-marin en surface seulement"); }
+    Some(Computed {
+        field: "rcs_mean",
+        value: (v * 10.0).round() / 10.0,
+        unit: "m2",
+        model: MODELS[1].id,
+        inputs: vec![field_disp],
+        note,
+    })
+}
+
 /// All the values the models derive for one object of a given folder.
 pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
     let mut out = Vec::new();
-    if folder == "sensors" {
-        out.extend(radar_range_norm(t));
+    match folder {
+        "sensors" => out.extend(radar_range_norm(t)),
+        "platforms/surface" => out.extend(rcs_ship(t, "displacement_full")),
+        "platforms/subsurface" => out.extend(rcs_ship(t, "displacement_surfaced")),
+        _ => {}
     }
     out
 }
@@ -129,7 +167,7 @@ pub fn rewrite(text: &str, computed: &[Computed]) -> String {
 pub fn apply(root: &Path) -> Result<(usize, usize), String> {
     let mut changed = 0;
     let mut values = 0;
-    for folder in ["sensors"] {
+    for folder in ["sensors", "platforms/surface", "platforms/subsurface"] {
         let dir = root.join(folder);
         let Ok(rd) = std::fs::read_dir(&dir) else { continue };
         let mut paths: Vec<_> = rd.filter_map(|e| e.ok().map(|e| e.path()))
@@ -176,6 +214,17 @@ mod tests {
         assert_eq!(once, twice);
         assert!(once.find("[range_1m2]").unwrap() < once.find("[[store]]").unwrap());
         assert!(once.parse::<Table>().is_ok());
+    }
+
+    #[test]
+    fn ship_formula_matches_skolnik() {
+        // 9 650 t destroyer at 3 GHz: 52 * sqrt(3000) * 9.65^1.5 = 85 400 m2 (about 49 dBsm)
+        let t: Table = "key = \"ddg\"\n[displacement_full]\nvalue = 9650000.0\nunit = \"kg\"\nclass = \"P\"\nsource = \"x\"\n".parse().unwrap();
+        let c = compute_object("platforms/surface", &t);
+        assert_eq!(c.len(), 1);
+        assert!((c[0].value - 85_418.0).abs() < 50.0, "{}", c[0].value);
+        let v: Table = "key = \"visby\"\n[displacement_full]\nvalue = 650000.0\nunit = \"kg\"\nclass = \"P\"\nsource = \"x\"\n".parse().unwrap();
+        assert!(compute_object("platforms/surface", &v).is_empty());
     }
 
     #[test]
