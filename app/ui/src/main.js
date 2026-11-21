@@ -1438,6 +1438,7 @@ function syncChecks() {
     MENUBAR.check(id, on);
   }
   MENUBAR.check('opt:compact', document.body.dataset.compact === '1');
+  MENUBAR.check('opt:flashes', FLASH.on);
 }
 
 function about() {
@@ -1472,6 +1473,11 @@ function startMenu() {
 function doMenu(id) {
   if (id === 'help:palette') { openPalette(); return; }
   if (id === 'opt:compact') { setCompact(document.body.dataset.compact !== '1'); return; }
+  if (id === 'opt:flashes') {
+    FLASH.on = !FLASH.on;
+    try { localStorage.setItem('storm.flashes', FLASH.on ? '1' : '0'); } catch { /* storage unavailable */ }
+    MENUBAR.check('opt:flashes', FLASH.on); return;
+  }
   if (id === 'time:stops') { openStops(); return; }
   if (id === 'time:until') { openUntil(); return; }
   // The missions window also holds the objectives (lot P9.4).
@@ -1812,10 +1818,34 @@ function wreckImage(map, own) {
   return id;
 }
 
+/** Impact flashes (step 3): a unit newly hurt flashes red, a contact newly struck amber; a unit
+ *  passing half its damage is a "severe damage" automatic stop. */
+const FLASH = { list: [], on: (() => { try { return localStorage.getItem('storm.flashes') !== '0'; } catch { return true; } })() };
+function noteDamage(prev, v) {
+  if (!prev || !SIM.frame) return;
+  const now = performance.now();
+  const before = new Map(prev.hurt.map((h) => [h.id, h.dmg]));
+  const pos = new Map(SIM.frame.units.map((u) => [u.id, u]));
+  for (const h of v.hurt) {
+    const was = before.get(h.id) || 0;
+    if (h.dmg > was + 0.001) {
+      const u = pos.get(h.id);
+      if (u && FLASH.on) FLASH.list.push({ lon: u.lon, lat: u.lat, at: now, foe: false });
+      if (was < 0.5 && h.dmg >= 0.5 && u) { const m = SIM.meta.get(h.id); stopNow({ k: 'severe', text: t('stop.severe', m ? m.name : h.id), at: [u.lon, u.lat] }); }
+    }
+  }
+  const was = new Map(prev.bda.map((b) => [b.contact, b.level]));
+  const rank = { hit: 1, damaged: 2, destroyed: 3 };
+  const cpos = new Map(SIM.frame.contacts.map((c) => [c.contact, c]));
+  for (const b of v.bda) {
+    if ((rank[b.level] || 0) > (rank[was.get(b.contact)] || 0)) { const c = cpos.get(b.contact); if (c && FLASH.on) FLASH.list.push({ lon: c.lon, lat: c.lat, at: now, foe: true }); }
+  }
+}
+
 function refreshDamage() {
   clearTimeout(DAMAGE.timer);
   if (!tauri) return;
-  tauri.core.invoke('sim_status').then((v) => { DAMAGE.status = v; }).catch(() => {})
+  tauri.core.invoke('sim_status').then((v) => { noteDamage(DAMAGE.status, v); DAMAGE.status = v; }).catch(() => {})
     .finally(() => { DAMAGE.timer = setTimeout(refreshDamage, 1000); });
 }
 
@@ -1845,7 +1875,9 @@ function drawDamage(map, f) {
   }
   try {
     if (!map.getSource('dmg_bars')) {
-      for (const id of ['dmg_bars', 'dmg_marks', 'wrecks', 'bda']) map.addSource(id, { type: 'geojson', data: fc([]) });
+      for (const id of ['dmg_bars', 'dmg_marks', 'wrecks', 'bda', 'flashes']) map.addSource(id, { type: 'geojson', data: fc([]) });
+      map.addLayer({ id: 'flashes', type: 'circle', source: 'flashes', paint: { 'circle-radius': ['get', 'r'], 'circle-color': 'rgba(0,0,0,0)',
+        'circle-stroke-color': ['get', 'c'], 'circle-stroke-width': 3, 'circle-stroke-opacity': ['get', 'o'] } });
       const sym = (z) => ['interpolate', ['linear'], ['zoom'], 4, z * 0.7, 8, z];
       map.addLayer({ id: 'wrecks', type: 'symbol', source: 'wrecks', layout: { 'icon-image': ['get', 'i'], 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': sym(1) },
         paint: { 'icon-opacity': ['get', 'op'] } });
@@ -1859,6 +1891,11 @@ function drawDamage(map, f) {
     // Only what changed goes to the map (a new GeoJSON is re-tiled by the map worker).
     const put = (id, a) => { const k = JSON.stringify(a); if (DAMAGE[id] === k) return; DAMAGE[id] = k; map.getSource(id).setData(fc(a)); };
     put('dmg_bars', hurt); put('dmg_marks', marks); put('wrecks', wrecks); put('bda', bda);
+    // Flashes last 1.5 s, growing and fading.
+    const nowf = performance.now();
+    FLASH.list = FLASH.list.filter((x) => nowf - x.at < 1500);
+    const fl = FLASH.list.map((x) => { const k = (nowf - x.at) / 1500; return { type: 'Feature', properties: { r: 6 + 22 * k, o: 0.9 * (1 - k), c: x.foe ? '#e8a24a' : '#e0503f' }, geometry: { type: 'Point', coordinates: [x.lon, x.lat] } }; });
+    if (fl.length || DAMAGE.flashes) { map.getSource('flashes').setData(fc(fl)); DAMAGE.flashes = fl.length > 0; }
   } catch { /* style being replaced: drawn again on the next frame */ }
 }
 
@@ -1954,9 +1991,9 @@ async function openPalette() {
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---- Automatic stops (lot P9.7, F-03): the time stops by itself on chosen events ----------------
-const STOP_KINDS = ['contact', 'inbound', 'loss', 'mission', 'fuel'];
+const STOP_KINDS = ['contact', 'inbound', 'loss', 'severe', 'mission', 'fuel'];
 const STOPS = {
-  on: (() => { try { const v = JSON.parse(localStorage.getItem('storm.stops') || 'null'); if (v) return v; } catch { /* default */ } return { contact: true, inbound: true, loss: true, mission: true, fuel: true }; })(),
+  on: (() => { const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, fuel: true }; try { const v = JSON.parse(localStorage.getItem('storm.stops') || 'null'); if (v) return { ...d, ...v }; } catch { /* default */ } return d; })(),
   contacts: null, alive: null, inbound: new Set(), missions: null, fuel: null, lastCheck: 0, goto: null,
 };
 

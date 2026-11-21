@@ -852,3 +852,6 @@
 "loss.note" = "Losses inflicted are those your sensors and fire observed, not the ground truth."
 "todo.immobile" = "immobilised"
 "todo.radar_out" = "radar out of action"
+"menu.opt.flashes" = "Impact flashes on the map"
+"stop.severe" = "{0} badly damaged"
+"stop.kind.severe" = "severe damage (over half)"

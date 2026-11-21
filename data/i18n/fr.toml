@@ -852,3 +852,6 @@
 "loss.note" = "Les pertes infligées sont celles que vos capteurs et vos tirs ont constatées, pas la vérité du terrain."
 "todo.immobile" = "immobilisée"
 "todo.radar_out" = "radar hors service"
+"menu.opt.flashes" = "Éclairs d'impact sur la carte"
+"stop.severe" = "{0} gravement endommagé"
+"stop.kind.severe" = "dommages graves (plus de la moitié)"
