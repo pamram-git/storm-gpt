@@ -1084,3 +1084,5 @@
 "card.group_conduct" = "Conduite du groupe"
 "card.slowest" = "Vitesse limitée par l'unité la plus lente : {0} ({1})"
 "card.move_off" = "En avant au cap"
+"card.group_air_only" = "Altitude donnée aux {0} aéronefs du groupe seulement."
+"card.group_subs_only" = "Immersion donnée aux {0} sous-marins du groupe seulement."

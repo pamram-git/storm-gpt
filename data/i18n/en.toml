@@ -1084,3 +1084,5 @@
 "card.group_conduct" = "Group conduct"
 "card.slowest" = "Speed held to the slowest unit: {0} ({1})"
 "card.move_off" = "Move off on the heading"
+"card.group_air_only" = "Altitude given to the group's {0} aircraft only."
+"card.group_subs_only" = "Depth given to the group's {0} submarines only."

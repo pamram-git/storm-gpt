@@ -806,7 +806,7 @@ async function formationCard(el) {
 
 /** Conduct of a group or a formation (P, 21/11/2026): speed of the slowest unit, heading,
  *  move off and stop. State kept while the same units stay selected. */
-const GROUP = { key: '', hdg: 0, spd: null, rows: [], formation: null };
+const GROUP = { key: '', hdg: 0, spd: null, alt: null, depth: null, rows: [], formation: null };
 function groupConduct(fm, rows) {
   const movers = rows.filter((r) => !r.immobile && r.max_spd > 0.1);
   if (!movers.length) return '';
@@ -818,6 +818,9 @@ function groupConduct(fm, rows) {
     const ref = movers.filter((r) => r.spd > 0.5).length ? movers.filter((r) => r.spd > 0.5) : movers;
     const sx = ref.reduce((a, r) => a + Math.sin(r.hdg * Math.PI / 180), 0), cy = ref.reduce((a, r) => a + Math.cos(r.hdg * Math.PI / 180), 0);
     GROUP.key = key; GROUP.hdg = Math.round(((Math.atan2(sx, cy) * 180 / Math.PI) + 360) % 360); GROUP.spd = slow.max_spd;
+    const air0 = movers.filter((r) => r.domain === 'Air'), sub0 = movers.filter((r) => r.max_depth < 0);
+    GROUP.alt = air0.length ? Math.round(air0.reduce((a, r) => a + r.cmd_alt, 0) / air0.length / 100) * 100 : null;
+    GROUP.depth = sub0.length ? Math.round(-sub0.reduce((a, r) => a + Math.min(0, r.cmd_alt), 0) / sub0.length / 5) * 5 : null;
   }
   GROUP.spd = Math.min(GROUP.spd, slow.max_spd);
   GROUP.rows = movers; GROUP.formation = fm.group ? null : ST.ui.formation;
@@ -829,7 +832,43 @@ function groupConduct(fm, rows) {
     + `<div class="hint">${t('card.slowest', esc(slow.name), `${n0(slow.max_spd * f)} ${unit}`)}</div>`
     + `<div class="crow"><span class="k">${t('card.heading')}</span><div class="seg">${hdgs.slice(0, 3).map((d) => `<button data-ghdg="${d}">${d}°</button>`).join('')}`
     + `<button class="on" disabled>${String(GROUP.hdg).padStart(3, '0')}°</button>${hdgs.slice(3).map((d) => `<button data-ghdg="${d}">+${d}°</button>`).join('')}</div></div>`
+    + groupLevels(movers)
     + `<div class="seg"><button data-gmove="1">${t('card.move_off')}</button><button data-fstop="1">${t('btn.stop')}</button></div></div>`;
+}
+
+/** Altitude of the group's aircraft (up to the lowest ceiling) and depth of its submarines
+ *  (down to the shallowest deepest depth), as for one unit (P, 21/11/2026). */
+function groupLevels(movers) {
+  let h = '';
+  const air = movers.filter((r) => r.domain === 'Air'), subs = movers.filter((r) => r.max_depth < 0);
+  if (air.length) {
+    const ceil = Math.min(...air.map((r) => (r.ceiling > 0 ? r.ceiling : 15000)));
+    const v = Math.min(GROUP.alt ?? 3000, ceil);
+    const presets = [150, 1000, 3000, 6000, 9000].filter((a) => a < ceil - 200);
+    h += `<div class="crow"><span class="k">${t('card.ordered_alt')}</span><input type="range" data-galt="1" min="30" max="${Math.round(ceil / 100) * 100}" step="100" value="${Math.round(v)}">`
+      + `<b data-gout-alt="1">${n0(v)} m · FL${String(Math.max(0, Math.round(v / 30.48))).padStart(3, '0')}</b></div>`
+      + `<div class="crow more"><span class="seg">${presets.map((a) => `<button data-galtp="${a}" class="${Math.abs(v - a) < 50 ? 'on' : ''}">${n0(a)} m</button>`).join('')}`
+      + `<button data-galtp="${Math.round(ceil)}">${t('btn.ceiling')}</button></span></div>`
+      + (air.length < movers.length ? `<div class="hint">${t('card.group_air_only', air.length)}</div>` : '');
+  }
+  if (subs.length) {
+    const deepest = Math.min(...subs.map((r) => -r.max_depth));
+    const v = Math.min(GROUP.depth ?? 0, deepest);
+    const presets = [[0, t('btn.surface')], [50, '50 m'], [100, '100 m'], [200, '200 m'], [Math.round(deepest), t('btn.deepest')]].filter(([d], i, a) => d <= deepest && a.findIndex((x) => Math.abs(x[0] - d) < 5) === i);
+    h += `<div class="crow"><span class="k">${t('card.ordered_depth')}</span><input type="range" data-gdepth="1" min="0" max="${Math.round(deepest)}" step="5" value="${Math.round(v)}">`
+      + `<b data-gout-depth="1">${n0(v)} m</b></div>`
+      + `<div class="crow more"><span class="seg">${presets.map(([d, l]) => `<button data-gdepthp="${d}" class="${Math.abs(v - d) < 3 ? 'on' : ''}">${l}</button>`).join('')}</span></div>`
+      + (subs.length < movers.length ? `<div class="hint">${t('card.group_subs_only', subs.length)}</div>` : '');
+  }
+  return h;
+}
+function groupAltitude(alt) {
+  GROUP.alt = alt;
+  for (const r of GROUP.rows) if (r.domain === 'Air') invoke('sim_order', { seq: 0, unit: r.id, kind: 'altitude', alt }).catch(() => {});
+}
+function groupDepth(depth) {
+  GROUP.depth = depth;
+  for (const r of GROUP.rows) if (r.max_depth < 0) invoke('sim_order', { seq: 0, unit: r.id, kind: 'altitude', alt: -Math.min(depth, -r.max_depth) }).catch(() => {});
 }
 
 /** The group goes on GROUP.hdg at GROUP.spd: each unit on a parallel track (the shape kept),
@@ -1122,6 +1161,8 @@ function startCard() {
   });
   card.addEventListener('input', (ev) => {
     const r = ev.target;
+    if (r.matches('input[data-galt]')) { CARD.sliding = true; const o = card.querySelector('[data-gout-alt]'); const v = Number(r.value); if (o) o.textContent = `${n0(v)} m · FL${String(Math.round(v / 30.48)).padStart(3, '0')}`; return; }
+    if (r.matches('input[data-gdepth]')) { CARD.sliding = true; const o = card.querySelector('[data-gout-depth]'); if (o) o.textContent = `${n0(Number(r.value))} m`; return; }
     if (!r.matches('input[data-gslider]')) return;
     CARD.sliding = true;
     const out = card.querySelector('[data-gout]');
@@ -1129,6 +1170,8 @@ function startCard() {
   });
   card.addEventListener('change', (ev) => {
     const r = ev.target;
+    if (r.matches('input[data-galt]')) { CARD.sliding = false; groupAltitude(Number(r.value)); return; }
+    if (r.matches('input[data-gdepth]')) { CARD.sliding = false; groupDepth(Number(r.value)); return; }
     if (!r.matches('input[data-gslider]')) return;
     CARD.sliding = false;
     // The whole group at the chosen speed (no faster than its slowest unit).
@@ -1165,6 +1208,9 @@ function startCard() {
     const gh = b('button[data-ghdg]');
     if (gh) { ev.preventDefault(); GROUP.hdg = (GROUP.hdg + Number(gh.dataset.ghdg) + 360) % 360; groupMove(); refreshCard(); return; }
     if (b('button[data-gmove]')) { ev.preventDefault(); groupMove(); return; }
+    const ga = b('button[data-galtp]'), gd = b('button[data-gdepthp]');
+    if (ga) { ev.preventDefault(); groupAltitude(Number(ga.dataset.galtp)); refreshCard(); return; }
+    if (gd) { ev.preventDefault(); groupDepth(Number(gd.dataset.gdepthp)); refreshCard(); return; }
     const sf = b('button[data-selform]');
     if (sf) {
       const fid = Number(sf.dataset.selform), fm = ST.formations.get(fid);

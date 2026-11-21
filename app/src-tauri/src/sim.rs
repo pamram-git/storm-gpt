@@ -1353,9 +1353,13 @@ pub struct RosterRow {
     /// Lot P9.6 bis: cannot move, or a radar out of action.
     immobile: bool,
     radar_out: bool,
-    /// Lot P9.3 bis (groups): top speed (m/s) and heading (degrees).
+    /// Lot P9.3 bis (groups): top speed (m/s), heading (degrees), ordered altitude (m; negative:
+    /// depth), ceiling of an aircraft and deepest depth of a submarine (m, negative; 0: none).
     max_spd: f64,
     hdg: f64,
+    cmd_alt: f64,
+    ceiling: f64,
+    max_depth: f64,
 }
 
 /// The player's units, or those of `ids` (lot P9.3: order of battle, table view, "To do").
@@ -1417,7 +1421,9 @@ pub fn sim_roster(sim: tauri::State<'_, Sim>, ids: Option<Vec<u32>>) -> Result<V
                 mission: e.mission_of(u.id).and_then(|m| e.missions().get(&m)).map(|m| m.name.clone()),
                 task: task.into(),
                 lat: u.lat / DEG, lon: u.lon / DEG, spd: u.spd, alt: u.alt,
-                max_spd: u.max_speed, hdg: (u.hdg / DEG).rem_euclid(360.0),
+                max_spd: u.max_speed, hdg: (u.hdg / DEG).rem_euclid(360.0), cmd_alt: u.cmd_alt,
+                ceiling: match u.motion { Motion::Air(i) => e.air_model(i).map_or(0.0, |m| m.ceiling), _ => 0.0 },
+                max_depth: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.max_depth), _ => 0.0 },
                 fuel: (fuel_max > 0.0).then(|| (u.fuel / fuel_max).clamp(0.0, 1.0)),
                 fuel_low: u.alive && fuel_max > 0.0 && u.fuel <= bingo,
                 ammo: armed.then_some(rounds),
