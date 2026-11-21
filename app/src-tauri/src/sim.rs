@@ -1253,12 +1253,10 @@ pub fn sim_why(sim: tauri::State<'_, Sim>, id: u32) -> Result<Vec<WhyLine>, Stri
         }
         let pic = e.picture(u.side);
         // Attack order (lot P9.3).
-        if let Some(c) = e.attack_of(u.id) {
-            if let Some(tr) = pic.tracks.get(&c) && let Some(d) = domain_index(if tr.domain != 0 { tr.domain } else { tr.sensed }) {
-                let dist = storm_core::engine::motion::distance_bearing(u.lat, u.lon, tr.lat, tr.lon).0;
-                let reach = e.weapon_reach(u.id, d);
-                if dist <= reach { say("ok", "why.attack_in", &[&c.to_string(), &km(dist)]); } else { say("info", "why.attack_out", &[&c.to_string(), &km(dist), &km(reach)]); }
-            }
+        if let Some(c) = e.attack_of(u.id) && let Some(tr) = pic.tracks.get(&c) && let Some(d) = domain_index(if tr.domain != 0 { tr.domain } else { tr.sensed }) {
+            let dist = storm_core::engine::motion::distance_bearing(u.lat, u.lon, tr.lat, tr.lon).0;
+            let reach = e.weapon_reach(u.id, d);
+            if dist <= reach { say("ok", "why.attack_in", &[&c.to_string(), &km(dist)]); } else { say("info", "why.attack_out", &[&c.to_string(), &km(dist), &km(reach)]); }
         }
         // Weapons against the side's contacts.
         let reaches: Vec<f64> = (0..4).map(|d| e.weapon_reach(u.id, d)).collect();
