@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 6] = [
+pub const MODELS: [Model; 7] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -59,6 +59,15 @@ pub const MODELS: [Model; 6] = [
               30 cycles per degree of normal visual acuity (20/20 vision resolves 1 arcmin), with the \
               Johnson criterion of about one cycle across the critical dimension for detection. Version 1: \
               no contrast, atmosphere, background or aspect.",
+    },
+    Model {
+        id: "noise-ross-v1",
+        doc: "Radiated noise spectrum level of a surface ship at 1 kHz and 10 knots, Ross's empirical model \
+              (Mechanics of Underwater Noise, Pergamon, 1976, ch. 8, as restated in Chalmers report 232045): \
+              S(f) = 154 - 20 log10 f + 60 log10(V / 10 kn) + 9 log10 DT, dB re 1 uPa^2/Hz at 1 m, f in Hz, \
+              DT displacement in tonnes. Fitted on cavitating propellers at service speed, above 100 Hz. \
+              Stored at the reference point (1 kHz, 10 kn); the engine scales with speed and frequency. \
+              Not applied to submerged submarines.",
     },
 ];
 
@@ -218,6 +227,21 @@ fn visual_detection(t: &Table) -> Option<Computed> {
     })
 }
 
+/// noise-ross-v1: radiated noise spectrum level of a surface ship at 1 kHz, 10 knots.
+fn noise_ross(t: &Table) -> Option<Computed> {
+    let tonnes = num(t, "displacement_full")? / 1000.0;
+    if tonnes <= 0.0 { return None; }
+    let v = 154.0 - 20.0 * math::log10(1000.0) + 9.0 * math::log10(tonnes);
+    Some(Computed {
+        field: "noise_spectrum_1khz",
+        value: (v * 10.0).round() / 10.0,
+        unit: "dB",
+        model: MODELS[6].id,
+        inputs: vec!["displacement_full"],
+        note: "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante".into(),
+    })
+}
+
 /// All the values the models derive for one object of a given folder.
 pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
     let mut out = Vec::new();
@@ -229,7 +253,10 @@ pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
             out.extend(visual_detection(t));
         }
         "platforms/ground" => out.extend(visual_detection(t)),
-        "platforms/surface" => out.extend(rcs_ship(t, "displacement_full")),
+        "platforms/surface" => {
+            out.extend(rcs_ship(t, "displacement_full"));
+            out.extend(noise_ross(t));
+        }
         "platforms/subsurface" => out.extend(rcs_ship(t, "displacement_surfaced")),
         _ => {}
     }
@@ -345,7 +372,7 @@ mod tests {
         // 9 650 t destroyer at 3 GHz: 52 * sqrt(3000) * 9.65^1.5 = 85 400 m2 (about 49 dBsm)
         let t: Table = "key = \"ddg\"\n[displacement_full]\nvalue = 9650000.0\nunit = \"kg\"\nclass = \"P\"\nsource = \"x\"\n".parse().unwrap();
         let c = compute_object("platforms/surface", &t);
-        assert_eq!(c.len(), 1);
+        assert_eq!(c.len(), 2); // cross-section and radiated noise
         assert_eq!(c[0].value, 85_400.0);
         let v: Table = "key = \"visby\"\n[displacement_full]\nvalue = 650000.0\nunit = \"kg\"\nclass = \"P\"\nsource = \"x\"\n\
                         [low_observable]\nvalue = \"naval-stealth\"\nclass = \"P\"\nsource = \"x\"\n".parse().unwrap();
@@ -378,6 +405,14 @@ mod tests {
         assert_eq!(fuel.value, 0.000985);
         let vis = c.iter().find(|c| c.field == "visual_range").unwrap();
         assert_eq!(vis.value, 8_300.0); // 4.8 m / 2 arcmin = 8.25 km
+    }
+
+    #[test]
+    fn ross_noise_of_a_destroyer() {
+        let t: Table = "key = \"x\"\n[displacement_full]\nvalue = 9650000.0\nunit = \"kg\"\nclass = \"P\"\nsource = \"x\"\n".parse().unwrap();
+        let c = noise_ross(&t).unwrap();
+        // 94 + 9 log10(9650) = 129.86 dB
+        assert_eq!(c.value, 129.9);
     }
 
     #[test]
