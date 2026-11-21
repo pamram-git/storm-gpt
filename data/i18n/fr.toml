@@ -1080,3 +1080,7 @@
 "ed.pick_zone" = "Éditeur : appuyez au centre de la zone et glissez pour le rayon (Échap pour renoncer)."
 "ed.goto" = "Destination"
 "ed.fallback" = "Zone de repli"
+"ai.ares_on" = "Passer en mode Ares"
+"card.group_conduct" = "Conduite du groupe"
+"card.slowest" = "Vitesse limitée par l'unité la plus lente : {0} ({1})"
+"card.move_off" = "En avant au cap"

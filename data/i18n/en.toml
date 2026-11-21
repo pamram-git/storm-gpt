@@ -1080,3 +1080,7 @@
 "ed.pick_zone" = "Editor: press at the centre of the zone and drag for the radius (Escape to give up)."
 "ed.goto" = "Destination"
 "ed.fallback" = "Fallback zone"
+"ai.ares_on" = "Switch to Ares mode"
+"card.group_conduct" = "Group conduct"
+"card.slowest" = "Speed held to the slowest unit: {0} ({1})"
+"card.move_off" = "Move off on the heading"

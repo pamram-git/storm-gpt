@@ -2189,7 +2189,7 @@ function startRadial(map) {
 /** Draw the ring: one sector per action, its icon and short label; hover names it in the centre. */
 function showRadial(mdl, cx, cy, point) {
   closeRadial();
-  const n = mdl.sectors.length, R = 104, r0 = 44, gap = 0.035, size = 2 * R + 8;
+  const n = mdl.sectors.length, R = 122, r0 = 46, gap = 0.035, size = 2 * R + 8;
   const NS = 'http://www.w3.org/2000/svg';
   const el = RADIAL.el = document.createElement('div');
   el.className = 'radial';
@@ -2214,7 +2214,7 @@ function showRadial(mdl, cx, cy, point) {
     g.appendChild(path);
     const am = (a0 + a1) / 2, rm = (r0 + R) / 2;
     const ic = document.createElementNS(NS, 'text');
-    ic.setAttribute('x', (rm * Math.sin(am)).toFixed(1)); ic.setAttribute('y', (-rm * Math.cos(am) + 6).toFixed(1));
+    ic.setAttribute('x', (rm * Math.sin(am)).toFixed(1)); ic.setAttribute('y', (-rm * Math.cos(am)).toFixed(1));
     ic.setAttribute('class', 'ic'); ic.textContent = sct.icon;
     g.appendChild(ic);
     if (sct.sub) {

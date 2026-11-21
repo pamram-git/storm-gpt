@@ -174,7 +174,7 @@ svg.prof text.thermo-t{fill:var(--un);font-size:10px}
 .radial{position:fixed;z-index:20;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 18px rgba(0,0,0,.4))}
 .radial svg{display:block;overflow:visible}
 .radial .sector path:first-child{fill:var(--panel);stroke:var(--line2);stroke-width:1;cursor:pointer;transition:fill .12s}
-.radial .sector .ic{fill:var(--t1);font-size:20px;text-anchor:middle;pointer-events:none}
+.radial .sector .ic{fill:var(--t1);font-size:32px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .radial .sector .more{fill:var(--t4);pointer-events:none}
 .radial .sector:hover path:first-child,.radial .sector:focus path:first-child{fill:var(--raised);stroke:var(--act)}
 .radial .sector:hover .ic,.radial .sector:focus .ic{fill:var(--t0)}

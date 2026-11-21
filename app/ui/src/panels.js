@@ -86,7 +86,10 @@ function Journal() {
 function AiLog() {
   const v = usePoll('sim_ai', () => ({ god: ST.ui.ares }), 2000);
   if (!v) return html`<div class="pane"></div>`;
-  if (!ST.ui.ares) return html`<div class="pane" id="ailog"><div class="hd"><b>${t('panel.ai')}</b></div><div class="empty">${t('ai.hidden')}</div></div>`;
+  // Off in normal play (the player must not read the enemy's mind); one click switches Ares on (P, 21/11/2026).
+  const ares = () => { invoke('sim_god_eyes', { on: true }).catch((e) => report('ares', e)); invoke('ui_ares', { on: true }).catch((e) => report('ares', e)); };
+  if (!ST.ui.ares) return html`<div class="pane" id="ailog"><div class="hd"><b>${t('panel.ai')}</b></div><div class="empty">${t('ai.hidden')}</div>
+    <div class="tools"><button class="prim" onClick=${ares}>${t('ai.ares_on')}</button></div></div>`;
   return html`<div class="pane" id="ailog"><div class="hd"><b>${t('panel.ai')}</b><span>${v.decisions.length}</span></div>
     ${v.decisions.length ? v.decisions.slice().reverse().map((d) => html`<div class=${`l ${d.level}`}><span>${fmtClock(d.tick)} ${side(d.side)}</span> ${d.text}</div>`)
       : html`<div class="empty">${t('ai.none')}</div>`}</div>`;
@@ -796,9 +799,53 @@ async function formationCard(el) {
     + `<div class="seg"><button data-fstop="1">${t('btn.stop')}</button><button data-fsmoke="1">${t('btn.smoke')}</button></div>`
     + (ground.length ? `<div class="lab">${t('card.route')}</div><div class="seg"><button data-froads="on" class="${roadShare(false)}">${t('btn.roads')}</button><button data-froads="off" class="${roadShare(true)}">${t('btn.off_road')}</button></div>` : '') + '</div>'
     + `<div class="hint">${t('card.hint_send')}</div>` : '';
-  el.innerHTML = ident(fm.name, t(fm.echelon), fm.side) + orders
+  el.innerHTML = ident(fm.name, t(fm.echelon), fm.side) + orders + (own ? groupConduct(fm, rows) : '')
     + `<table><tr><th>${t('card.vehicles')}</th><td>${alive} / ${fm.units.length}${moving ? ` · ${t('card.moving', moving)}` : ''}</td></tr>`
     + `<tr><th>${t('card.composition')}</th><td><ul class="sensors">${list}</ul></td></tr></table>`;
+}
+
+/** Conduct of a group or a formation (P, 21/11/2026): speed of the slowest unit, heading,
+ *  move off and stop. State kept while the same units stay selected. */
+const GROUP = { key: '', hdg: 0, spd: null, rows: [], formation: null };
+function groupConduct(fm, rows) {
+  const movers = rows.filter((r) => !r.immobile && r.max_spd > 0.1);
+  if (!movers.length) return '';
+  const key = `${fm.group ? 'g' : 'f'}:${fm.units.join(',')}`;
+  const slow = movers.reduce((a, r) => (r.max_spd < a.max_spd ? r : a));
+  const allGround = movers.every((r) => r.domain === 'Ground');
+  if (GROUP.key !== key) {
+    // Mean heading of the units under way (else of all), and the slowest top speed.
+    const ref = movers.filter((r) => r.spd > 0.5).length ? movers.filter((r) => r.spd > 0.5) : movers;
+    const sx = ref.reduce((a, r) => a + Math.sin(r.hdg * Math.PI / 180), 0), cy = ref.reduce((a, r) => a + Math.cos(r.hdg * Math.PI / 180), 0);
+    GROUP.key = key; GROUP.hdg = Math.round(((Math.atan2(sx, cy) * 180 / Math.PI) + 360) % 360); GROUP.spd = slow.max_spd;
+  }
+  GROUP.spd = Math.min(GROUP.spd, slow.max_spd);
+  GROUP.rows = movers; GROUP.formation = fm.group ? null : ST.ui.formation;
+  const f = allGround ? 3.6 : KT, unit = allGround ? 'km/h' : 'kt';
+  const hdgs = [-90, -30, -10, 10, 30, 90];
+  return `<div class="ctl group"><div class="lab">${t('card.group_conduct')}</div>`
+    + `<div class="crow"><span class="k">${t('card.speed')}</span><input type="range" data-gslider="1" data-f="${f}" min="0" max="${Math.round(slow.max_spd * f)}" step="1" value="${Math.round(GROUP.spd * f)}">`
+    + `<b data-gout="1">${n0(GROUP.spd * f)} ${unit}</b></div>`
+    + `<div class="hint">${t('card.slowest', esc(slow.name), `${n0(slow.max_spd * f)} ${unit}`)}</div>`
+    + `<div class="crow"><span class="k">${t('card.heading')}</span><div class="seg">${hdgs.slice(0, 3).map((d) => `<button data-ghdg="${d}">${d}°</button>`).join('')}`
+    + `<button class="on" disabled>${String(GROUP.hdg).padStart(3, '0')}°</button>${hdgs.slice(3).map((d) => `<button data-ghdg="${d}">+${d}°</button>`).join('')}</div></div>`
+    + `<div class="seg"><button data-gmove="1">${t('card.move_off')}</button><button data-fstop="1">${t('btn.stop')}</button></div></div>`;
+}
+
+/** The group goes on GROUP.hdg at GROUP.spd: each unit on a parallel track (the shape kept),
+ *  or the formation as one, towards a point far enough ahead. */
+function groupMove() {
+  const far = (r) => (r.domain === 'Ground' ? 15 : r.domain === 'Air' ? 300 : 100);
+  if (GROUP.formation != null && GROUP.rows.length) {
+    const lat = GROUP.rows.reduce((a, r) => a + r.lat, 0) / GROUP.rows.length, lon = GROUP.rows.reduce((a, r) => a + r.lon, 0) / GROUP.rows.length;
+    const [la, lo] = destination(lat, lon, GROUP.hdg, far(GROUP.rows[0]));
+    invoke('sim_order', { seq: 0, unit: GROUP.formation, kind: 'formation_goto', lat: la, lon: lo, speed: GROUP.spd }).catch((e) => report('formation', e));
+    return;
+  }
+  for (const r of GROUP.rows) {
+    const [la, lo] = destination(r.lat, r.lon, GROUP.hdg, far(r));
+    invoke('sim_order', { seq: 0, unit: r.id, kind: 'goto', lat: la, lon: lo, speed: GROUP.spd }).catch(() => {});
+  }
 }
 
 /** Header of the card: symbol of the side, name, kind, side (proposal E, corner marks). */
@@ -831,7 +878,7 @@ async function refreshCard() {
   CARD.timer = setTimeout(refreshCard, 500);
   const s = ST.ui;
   try {
-    if (s.formation != null || s.selected.length > 1) { await formationCard(el); return; }
+    if (s.formation != null || s.selected.length > 1) { if (!CARD.sliding) await formationCard(el); return; }
     const id = s.selected.length ? s.selected[0] : null;
     if (id == null) { el.innerHTML = `<div class="empty">${t('card.select_unit')}</div>`; CARD.last = null; return; }
     const u = await invoke('sim_unit', { id });
@@ -1073,6 +1120,21 @@ function startCard() {
     const out = card.querySelector(`[data-out="${r.dataset.slider}"]`);
     if (out) out.textContent = fmtSlider(r);
   });
+  card.addEventListener('input', (ev) => {
+    const r = ev.target;
+    if (!r.matches('input[data-gslider]')) return;
+    CARD.sliding = true;
+    const out = card.querySelector('[data-gout]');
+    if (out) out.textContent = `${n0(Number(r.value))} ${Number(r.dataset.f) === 3.6 ? 'km/h' : 'kt'}`;
+  });
+  card.addEventListener('change', (ev) => {
+    const r = ev.target;
+    if (!r.matches('input[data-gslider]')) return;
+    CARD.sliding = false;
+    // The whole group at the chosen speed (no faster than its slowest unit).
+    GROUP.spd = Number(r.value) / Number(r.dataset.f);
+    for (const u of GROUP.rows) invoke('sim_order', { seq: 0, unit: u.id, kind: 'speed', speed: GROUP.spd }).catch(() => {});
+  });
   card.addEventListener('change', (ev) => {
     const r = ev.target;
     if (!r.matches('input[data-slider]')) return;
@@ -1100,6 +1162,9 @@ function startCard() {
       }
       return;
     }
+    const gh = b('button[data-ghdg]');
+    if (gh) { ev.preventDefault(); GROUP.hdg = (GROUP.hdg + Number(gh.dataset.ghdg) + 360) % 360; groupMove(); refreshCard(); return; }
+    if (b('button[data-gmove]')) { ev.preventDefault(); groupMove(); return; }
     const sf = b('button[data-selform]');
     if (sf) {
       const fid = Number(sf.dataset.selform), fm = ST.formations.get(fid);
