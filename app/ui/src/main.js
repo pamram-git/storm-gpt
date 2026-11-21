@@ -712,6 +712,7 @@ async function startSim(map) {
   STALK.tilted = map.getPitch() > 5;
   map.on('move', () => { const tl = map.getPitch() > 5; if (tl !== STALK.tilted) { STALK.tilted = tl; SIM.camMoved = true; } });
   map.on('render', () => drawStalks(map));
+  stalkPointer(map);
   requestAnimationFrame(tick);
 
   const control = (args) => tauri.core.invoke('sim_control', args).catch((e) => report('control', e));
@@ -2792,7 +2793,7 @@ function requestAres() {
 // to the symbol, and its name. Positions come from MapLibre's own 3D projection, so the thread and
 // the symbol stay on the aircraft whatever the camera. Nothing is cut again into map tiles: the
 // cost is a few lines per frame. Off on the flat map and by Options > Display (or View menu).
-const STALK = { feats: [[], [], []], tilted: false, canvas: null, icons: new Map(), drawn: false };
+const STALK = { feats: [[], [], []], tilted: false, canvas: null, icons: new Map(), drawn: false, hits: [] };
 function stalksOn() { return OPTS.read('altstalk', '1') === '1'; }
 function stalkIcon(key, big) {
   const k = `${key}|${big ? 1 : 0}|${mapTheme().muted ? 1 : 0}`;
@@ -2810,6 +2811,41 @@ function stalkIcon(key, big) {
   STALK.icons.set(k, c);
   return c;
 }
+/** Clicks, right-clicks and hovering on an aircraft drawn in the air are passed on to the foot of
+ *  its thread, where the map has it: selection, menus and pop-ups work as on the flat map. */
+function stalkPointer(map) {
+  const box = map.getCanvasContainer(), mine = new WeakSet();
+  let press = null;   // offset kept from a press on an aircraft in the air until the button is let go
+  const redo = (e, dx, dy) => {
+    e.stopImmediatePropagation(); e.preventDefault();
+    const ev = new MouseEvent(e.type, { bubbles: true, cancelable: true, clientX: e.clientX + dx, clientY: e.clientY + dy, screenX: e.screenX + dx, screenY: e.screenY + dy,
+      button: e.button, buttons: e.buttons, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey, metaKey: e.metaKey, detail: e.detail });
+    mine.add(ev);
+    e.target.dispatchEvent(ev);
+  };
+  const pass = (e) => {
+    if (mine.has(e)) return;
+    if (press && (e.type === 'mousemove' || e.type === 'mouseup' || e.type === 'click' || e.type === 'dblclick')) {
+      const p = press;
+      if (e.type === 'click' || e.type === 'dblclick') press = e.type === 'dblclick' ? null : press;
+      redo(e, p.dx, p.dy);
+      if (e.type === 'click') press = null;
+      return;
+    }
+    if (!STALK.hits.length || (e.type === 'mousemove' && e.buttons)) return;
+    const r = box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    let best = null, bd = Infinity;
+    for (const h of STALK.hits) { const d = Math.hypot(h.x - x, h.y - y); if (d <= h.r && d < bd) { best = h; bd = d; } }
+    if (!best) return;
+    const dx = best.gx - x, dy = best.gy - y;
+    if (e.type === 'mousedown') press = { dx, dy };
+    redo(e, dx, dy);
+  };
+  for (const t of ['mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'mousemove']) box.addEventListener(t, pass, true);
+  // A press that ends outside the map leaves no offset behind.
+  window.addEventListener('mouseup', () => { setTimeout(() => { press = null; }, 0); });
+}
+
 function drawStalks(map) {
   let cv = STALK.canvas;
   if (!cv) {
@@ -2821,10 +2857,11 @@ function drawStalks(map) {
   const mc = map.getCanvas(), w = mc.clientWidth, h = mc.clientHeight, dpr = window.devicePixelRatio || 1;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = `${w}px`; cv.style.height = `${h}px`; }
   const g = cv.getContext('2d');
-  if (!want) { if (STALK.drawn) { g.clearRect(0, 0, cv.width, cv.height); STALK.drawn = false; } return; }
+  if (!want) { STALK.hits = []; if (STALK.drawn) { g.clearRect(0, 0, cv.width, cv.height); STALK.drawn = false; } return; }
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, w, h);
   STALK.drawn = true;
+  STALK.hits = [];
   const tr = map.transform, terr = map.terrain, pm = tr._pixelMatrix3D;
   if (!pm || !tr.coordinatePoint) return;
   const z = map.getZoom(), scale = z <= 4 ? 0.35 : z <= 7 ? 0.35 + (z - 4) * 0.25 / 3 : z <= 10 ? 0.6 + (z - 7) * 0.4 / 3 : 1;
@@ -2849,6 +2886,7 @@ function drawStalks(map) {
       const ic = stalkIcon(p.s, kind === 1), k = kind === 1 ? fscale : scale;
       const iw = ic.w * k, ih = ic.h * k;
       g.drawImage(ic.cv, b.x - iw / 2, b.y - ih / 2, iw, ih);
+      STALK.hits.push({ x: b.x, y: b.y, r: Math.max(iw, ih) / 2 + 4, gx: a.x, gy: a.y });
       const id = kind === 0 ? p.id : null;
       if (id != null && sel.has(id)) { g.strokeStyle = TAC().select; g.lineWidth = 2; g.beginPath(); g.arc(b.x, b.y, Math.max(iw, ih) / 2 + 3, 0, 2 * Math.PI); g.stroke(); }
       if (z >= (kind === 2 ? 7 : kind === 1 ? 6 : 8) && p.n) {
