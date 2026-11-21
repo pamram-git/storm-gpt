@@ -42,8 +42,8 @@ function Run($exe, [string[]]$arguments) {
 $start = Get-Date
 Set-Location $Root
 # rustc crashed on this PC on the application crate (0xc0000005, 0xc0000409): a larger stack
-# for the compiler threads (64 MiB) avoids running out of it on Tauri's generated code.
-if (-not $env:RUST_MIN_STACK) { $env:RUST_MIN_STACK = '67108864' }
+# for the compiler threads (256 MiB) avoids running out of it on Tauri's generated code.
+if (-not $env:RUST_MIN_STACK -or [int64]$env:RUST_MIN_STACK -lt 268435456) { $env:RUST_MIN_STACK = '268435456' }
 try {
   if (-not $NoPull) {
     Step 'Mise à jour du code (git pull)'
@@ -72,7 +72,12 @@ try {
   if (Get-Process -Name 'storm-app' -ErrorAction SilentlyContinue) {
     throw "L'application STORM est ouverte : ferme-la, puis relance .\build.cmd -NoPull (le reste est déjà compilé)."
   }
-  Run cargo @('build', '--release', '-p', 'storm-app')
+  # One more attempt if rustc itself crashes (seen on this PC; the second run usually passes).
+  & cargo build --release -p storm-app
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host 'Nouvel essai de compilation de l''application…' -ForegroundColor Yellow
+    Run cargo @('build', '--release', '-p', 'storm-app', '-j', '1')
+  }
 
   $bin = Join-Path $Root 'target\release'
   $version = (& (Join-Path $bin 'storm.exe') version)
