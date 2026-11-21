@@ -1101,3 +1101,6 @@
 "ares.cancel" = "Cancel"
 "ares.refused" = "CODE REFUSED"
 "ares.granted" = "ACCESS GRANTED"
+"menu.help.scenarios" = "Creating a scenario…"
+"panel.help" = "Help"
+"ed.help" = "Help: creating a scenario"

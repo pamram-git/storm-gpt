@@ -102,3 +102,13 @@ pub struct LogInfo { folder: String, file: String }
 /// Where the log is (Help menu).
 #[tauri::command(async)]
 pub fn log_info() -> LogInfo { LogInfo { folder: folder().display().to_string(), file: path_shown() } }
+
+/// Help pages (lot P9, asked by P): Markdown compiled in; French for now, the English page falls
+/// back on it until it is written.
+#[tauri::command(async)]
+pub fn help_text(topic: String) -> Result<String, String> {
+    match topic.as_str() {
+        "scenarios" => Ok(include_str!("../../../data/help/scenarios-fr.md").to_string()),
+        t => Err(format!("no help page {t:?}")),
+    }
+}

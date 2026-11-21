@@ -1509,6 +1509,7 @@ function doMenu(id) {
   }
   if (id === 'help:about') { about(); return; }
   if (id === 'help:log') { showLogPath(); return; }
+  if (id === 'help:scenarios') { try { localStorage.setItem('storm.helptopic', 'scenarios'); } catch { /* storage unavailable */ } openPanel('help'); return; }
   if (id === 'game:home') { HOME.show('scenarios'); return; }
   if (id === 'game:new' || id === 'game:open') { HOME.show('scenarios'); return; }
   if (id === 'game:briefing') { openPanel('briefing'); return; }

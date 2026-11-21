@@ -758,7 +758,53 @@ function Editor() {
   return html`<div class="pane" id="editor"><div class="hd"><b>${t('panel.editor')}</b><span>${d.scenario.name}${dirty ? ' •' : ''}</span></div>
     <div class="tools"><span class="seg">${ED_TABS.map(([k, l]) => html`<button class=${tab === k ? 'on' : ''} onClick=${() => { setTab(k); setFound({ what: null, list: [] }); }}>${t(l)}</button>`)}</span></div>
     <div class="ebody">${body}</div>
-    <div class="foot">${msg || t('ed.foot')}</div></div>`;
+    <div class="foot">${msg || t('ed.foot')} <button class="mini" onClick=${() => { OPTS.write('helptopic', 'scenarios'); invoke('open_panel', { name: 'help' }).catch(() => {}); }}>${t('ed.help')}</button></div></div>`;
+}
+
+// ---- Help pages (asked by P, 21/11/2026): a small Markdown reader --------------------------------
+function mdInline(s) {
+  return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>');
+}
+function mdToHtml(md) {
+  const out = [], lines = md.replace(/\r/g, '').split('\n');
+  let i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (l.startsWith('```')) {
+      const code = []; i += 1;
+      while (i < lines.length && !lines[i].startsWith('```')) { code.push(lines[i]); i += 1; }
+      out.push(`<pre>${esc(code.join('\n'))}</pre>`); i += 1; continue;
+    }
+    const h = /^(#{1,3}) (.*)$/.exec(l);
+    if (h) { out.push(`<h${h[1].length}>${mdInline(h[2])}</h${h[1].length}>`); i += 1; continue; }
+    if (l.startsWith('|')) {
+      const rows = [];
+      while (i < lines.length && lines[i].startsWith('|')) { rows.push(lines[i]); i += 1; }
+      const cells = (r) => r.split('|').slice(1, -1).map((c) => c.trim());
+      const body = rows.filter((r) => !/^\|[-\s|]+\|$/.test(r));
+      out.push(`<table><tr>${cells(body[0]).map((c) => `<th>${mdInline(c)}</th>`).join('')}</tr>${body.slice(1).map((r) => `<tr>${cells(r).map((c) => `<td>${mdInline(c)}</td>`).join('')}</tr>`).join('')}</table>`);
+      continue;
+    }
+    if (/^\s*(-|\d+\.) /.test(l)) {
+      const ordered = /^\s*\d+\. /.test(l), items = [];
+      while (i < lines.length && /^\s*(-|\d+\.) /.test(lines[i])) {
+        const deep = /^\s{2,}/.test(lines[i]), text = lines[i].replace(/^\s*(-|\d+\.) /, '');
+        items.push(deep ? `<li class="sub">${mdInline(text)}</li>` : `<li>${mdInline(text)}</li>`); i += 1;
+      }
+      out.push(`<${ordered ? 'ol' : 'ul'}>${items.join('')}</${ordered ? 'ol' : 'ul'}>`); continue;
+    }
+    if (!l.trim()) { i += 1; continue; }
+    const para = [];
+    while (i < lines.length && lines[i].trim() && !/^(#|```|\||\s*(-|\d+\.) )/.test(lines[i])) { para.push(lines[i]); i += 1; }
+    out.push(`<p>${mdInline(para.join(' '))}</p>`);
+  }
+  return out.join('\n');
+}
+function Help() {
+  const [text, setText] = useState(null);
+  useEffect(() => { invoke('help_text', { topic: OPTS.read('helptopic', 'scenarios') }).then(setText).catch((e) => setText(`# ${t('ui.error')}\n\n${e}`)); }, []);
+  if (text == null) return html`<div class="pane"></div>`;
+  return html`<div class="pane" id="help"><div class="hbody" dangerouslySetInnerHTML=${{ __html: mdToHtml(text) }}></div></div>`;
 }
 
 // ---- Unit card (moved from the map window; rebuilt with the doctrine panel in P9.3) ---------------
@@ -1267,6 +1313,7 @@ async function start() {
     case 'debrief': render(html`<${Debrief} />`, root); break;
     case 'options': render(html`<${Options} />`, root); break;
     case 'editor': render(html`<${Editor} />`, root); break;
+    case 'help': render(html`<${Help} />`, root); break;
     default: root.textContent = `${t('ui.unknown_panel')} ${PANEL}`;
   }
 }

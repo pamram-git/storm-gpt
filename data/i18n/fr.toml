@@ -1101,3 +1101,6 @@
 "ares.cancel" = "Annuler"
 "ares.refused" = "CODE REFUSÉ"
 "ares.granted" = "ACCÈS AUTORISÉ"
+"menu.help.scenarios" = "Créer un scénario…"
+"panel.help" = "Aide"
+"ed.help" = "Aide : créer un scénario"

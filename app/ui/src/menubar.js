@@ -21,7 +21,7 @@ const MENUBAR = (() => {
     ['editors', [[ 'edit:scenario' ], [ 'edit:missions' ], [ 'edit:formations' ], [ 'edit:objectives' ], [ 'edit:weather' ]]],
     ['options', [[ 'opt:settings' ], '-', [ 'opt:realism' ], [ 'opt:display' ], [ 'opt:units' ], [ 'opt:time' ],
       { sub: 'menu.opt.lang', items: [[ 'opt:lang:fr', C ], [ 'opt:lang:en', C ]] }, [ 'opt:compact', C ], [ 'opt:flashes', C ], [ 'opt:keys' ], [ 'opt:folders', L ]]],
-    ['help', [[ 'help:keys' ], [ 'help:palette', 'act', 'Ctrl+K' ], '-', [ 'help:log' ], [ 'help:about' ]]],
+    ['help', [[ 'help:scenarios' ], [ 'help:keys' ], [ 'help:palette', 'act', 'Ctrl+K' ], '-', [ 'help:log' ], [ 'help:about' ]]],
   ];
   const checks = new Map();
   let bar = null, open = null, onChoose = () => {};

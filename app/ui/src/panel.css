@@ -381,3 +381,20 @@ body.panel[data-compact="1"] #options .orow{padding:2px 12px}
 #editor .found.wide{grid-column:1 / -1}
 #ailog .tools button{height:28px;padding:0 12px;background:var(--prim);border:1px solid var(--primB);color:var(--primT);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 #ailog .hd .leave{margin-left:auto;height:24px;padding:0 10px;background:var(--hoBg);color:var(--hoT);border:1px solid var(--hoB);font:inherit;font-size:12px;cursor:pointer}
+
+/* ---- Help pages ---- */
+#help{height:100vh;overflow-y:auto}
+#help .hbody{max-width:72ch;padding:10px 26px 30px;color:var(--t2);font-size:14px;line-height:1.55}
+#help h1{font-size:24px;color:var(--t0);margin:14px 0 10px}
+#help h2{font-size:18px;color:var(--t0);margin:24px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+#help h3{font-size:15px;color:var(--t1);margin:18px 0 6px}
+#help p{margin:6px 0}
+#help ul,#help ol{margin:6px 0;padding-left:22px}
+#help li{margin:3px 0}
+#help li.sub{margin-left:18px;list-style:circle}
+#help code{font-size:12.5px;color:var(--t0);background:var(--raised);padding:0 4px}
+#help pre{background:var(--bg);border:1px solid var(--line2);padding:10px 12px;font-size:12.5px;line-height:1.45;overflow-x:auto;color:var(--t1)}
+#help table{border-collapse:collapse;margin:8px 0;font-size:13px}
+#help th,#help td{border:1px solid var(--line2);padding:4px 8px;text-align:left;vertical-align:top}
+#help th{color:var(--t0);background:var(--raised)}
+#editor .foot .mini{margin-left:8px;height:22px;padding:0 8px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);font:inherit;font-size:12px;cursor:pointer}
