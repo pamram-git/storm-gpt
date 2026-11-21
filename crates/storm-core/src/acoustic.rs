@@ -73,6 +73,16 @@ pub const SURFACE_LOSS_PER_SS: f64 = 0.5;
 /// `TL_STEP` metres up to `TL_MAX`, in a profile (depth, speed) ending at the sea floor, at a
 /// frequency `f` (Hz) and sea state `ss`.
 pub fn transmission_loss(profile: &[(f64, f64)], zs: f64, zr: f64, f: f64, ss: f64) -> Vec<f32> {
+    let alpha = absorption(f) / 1000.0;
+    let mut t = geometric_loss(profile, zs, zr, ss);
+    for (i, v) in t.iter_mut().enumerate().skip(1) { *v = (f64::from(*v) + alpha * i as f64 * TL_STEP) as f32; }
+    t
+}
+
+/// Transmission loss without absorption (dB): spreading, refraction and boundary losses, which do
+/// not depend on frequency in this model; absorption is added at lookup (decision of P,
+/// 22/11/2026: one table for the four bands).
+pub fn geometric_loss(profile: &[(f64, f64)], zs: f64, zr: f64, ss: f64) -> Vec<f32> {
     let n = (TL_MAX / TL_STEP) as usize + 1;
     let mut out = vec![200.0f32; n];
     if profile.len() < 2 { return out; }
@@ -150,10 +160,8 @@ pub fn transmission_loss(profile: &[(f64, f64)], zs: f64, zr: f64, f: f64, ss: f
             power[i] += math::cos(th0) * dth * g * math::pow(10.0, -loss_at[k][i] / 10.0) / r;
         }
     }
-    let alpha = absorption(f) / 1000.0;
     for i in 1..n {
-        let r = i as f64 * TL_STEP;
-        out[i] = (-10.0 * math::log10(power[i].max(1e-30)) + alpha * r) as f32;
+        out[i] = (-10.0 * math::log10(power[i].max(1e-30))) as f32;
     }
     out[0] = 0.0;
     out
@@ -188,6 +196,33 @@ pub fn tl_at(table: &[f32], r: f64) -> f64 {
     let k = x - i as f64;
     f64::from(table[i]) * (1.0 - k) + f64::from(table[i + 1]) * k
 }
+
+/// Quantisation of the stored tables (decision of P, 22/11/2026): one byte per value, 0.5 dB
+/// steps from 40 dB (the loss at 100 m); 167.5 dB and more is stored as 167.5 (no sonar hears
+/// through that). The value at 0 m is not stored.
+pub const TLQ_BASE: f64 = 40.0;
+pub const TLQ_STEP: f64 = 0.5;
+pub fn quantise(table: &[f32]) -> Vec<u8> {
+    table.iter().skip(1).map(|&v| ((f64::from(v) - TLQ_BASE) / TLQ_STEP).round().clamp(0.0, 255.0) as u8).collect()
+}
+
+/// Loss (dB) at a range (m) in a quantised table, linear between steps.
+pub fn tlq_at(q: &[u8], r: f64) -> f64 {
+    let at = |i: usize| if i == 0 { 0.0 } else { TLQ_BASE + TLQ_STEP * f64::from(q[i - 1]) };
+    let x = r / TL_STEP;
+    let i = x.floor() as usize;
+    let last = q.len();
+    if i >= last { return at(last) + 20.0 * math::log10(r / TL_MAX).max(0.0); }
+    let k = x - i as f64;
+    at(i) * (1.0 - k) + at(i + 1) * k
+}
+
+/// Season of a month and the month whose climatology stands for it (decision of P, 22/11/2026):
+/// winter (December to February, January), spring (April), summer (July), autumn (October).
+pub fn season_of(month: u32) -> u8 { ((month % 12) / 3) as u8 }
+pub const SEASON_MONTH: [u32; 4] = [1, 4, 7, 10];
+/// Sea states of the stored tables; others are interpolated between them, in dB.
+pub const TL_SEA_STATES: [f64; 3] = [0.0, 3.0, 6.0];
 
 /// Month (1–12) of a Unix time (UTC).
 pub fn month_of(unix_s: f64) -> u32 {

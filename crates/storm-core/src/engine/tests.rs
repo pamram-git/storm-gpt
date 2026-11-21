@@ -2566,14 +2566,15 @@ fn precomputed_sonar_tables_match_on_demand() {
     let lazy = Acoustics::new(iso.clone());
     let want: Vec<f64> = (1..30).map(|k| lazy.tl(lat, lon, 7, 40.0, 60.0, 1, 3.0, k as f64 * 1700.0)).collect();
     let build = Acoustics::new(iso.clone());
-    let keys: Vec<_> = (0..4).map(|b| Acoustics::key(lat, lon, 7, 40.0, 60.0, b, 3.0)).collect();
-    assert_eq!(build.precompute(&keys), 4);
+    let keys: Vec<_> = (0..3).map(|level| Acoustics::key(lat, lon, 7, 40.0, 60.0, level)).collect();
+    assert_eq!(build.precompute(&keys), 3);
     assert_eq!(build.precompute(&keys), 0);
     let file = build.export();
     let loaded = Acoustics::new(iso);
-    assert_eq!(loaded.import(&file), Ok(4));
+    assert_eq!(loaded.import(&file), Ok(3));
     let got: Vec<f64> = (1..30).map(|k| loaded.tl(lat, lon, 7, 40.0, 60.0, 1, 3.0, k as f64 * 1700.0)).collect();
     assert_eq!(got, want);
-    assert_eq!(loaded.tables(), 4);
+    // Sea state 3 is a stored level: one table read, none computed.
+    assert_eq!(loaded.tables(), 3);
     assert!(Acoustics::new(std::sync::Arc::new(Other)).import(&file).is_err());
 }

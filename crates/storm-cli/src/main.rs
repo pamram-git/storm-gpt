@@ -18,7 +18,7 @@
 //!                                                    Protomaps basemap (P6.2): extraction, statistics, file
 //!   storm roads <roads.bin> <lat0> <lon0> <lat1> <lon1> [tracked|wheeled] [km/h] [tonnes]   fastest route between two points
 //!   storm formations <base.bin> <text|nation>        imported formations of the base and their vehicles (P6.3)
-//!   storm tl-build <theatre> <month|all> <lat0> <lon0> <lat1> <lon1> [max depth m] [max sea state]
+//!   storm tl-build <theatre> <season 0-3|all> <lat0> <lon0> <lat1> <lon1> [max depth m]
 //!                                                    precomputed sonar transmission-loss tables of an area
 //!                                                    (decision of P, 21/11/2026), merged into ocean/baltic-sound.stl
 //!   storm version
@@ -53,8 +53,8 @@ fn attach_ocean(e: &mut storm_core::engine::Engine, dir: &str) -> Result<bool, S
 }
 
 /// storm tl-build: precomputes the transmission-loss tables of every sea cell of an area, for
-/// the depths in 10 m steps down to the sea floor (or `max depth`), the four bands and the sea
-/// states 0 to `max sea state`; merges them into `ocean/baltic-sound.stl`.
+/// the depths in 10 m steps down to the sea floor (or `max depth`), the seasons (winter, spring,
+/// summer, autumn) and the three stored sea states; merges them into `ocean/baltic-sound.stl`.
 fn tl_build(args: &[String]) -> Result<(), String> {
     use storm_core::engine::sense::{Acoustics, TL_CELL};
     use storm_core::math::DEG;
@@ -64,13 +64,14 @@ fn tl_build(args: &[String]) -> Result<(), String> {
     let ac = Acoustics::new(ocean.clone());
     let out = oc.with_extension("stl");
     if let Ok(b) = std::fs::read(&out) { println!("existing tables: {}", ac.import(&b)?); }
-    let months: Vec<u32> = if args[3] == "all" { (1..=12).collect() } else { vec![args[3].parse().map_err(|_| "month: 1 to 12 or all")?] };
+    let seasons: Vec<u8> = if args[3] == "all" { (0..4).collect() } else { vec![args[3].parse::<u8>().ok().filter(|s| *s < 4).ok_or("season: 0 (winter) to 3 (autumn), or all")?] };
     let (la0, lo0, la1, lo1): (f64, f64, f64, f64) = (arg(args, 4, 54.0), arg(args, 5, 13.0), arg(args, 6, 60.0), arg(args, 7, 24.0));
-    let (zmax, ssmax): (f64, u8) = (arg(args, 8, 300.0), arg(args, 9, 6u8));
+    let zmax: f64 = arg(args, 8, 300.0);
     let cell = |deg: f64| (deg * DEG / TL_CELL).floor() as i32;
     let mut keys = Vec::new();
     let mut cells = 0usize;
-    for &m in &months {
+    for &season in &seasons {
+        let m = storm_core::acoustic::SEASON_MONTH[season as usize];
         for i in cell(la0.min(la1))..=cell(la0.max(la1)) {
             for j in cell(lo0.min(lo1))..=cell(lo0.max(lo1)) {
                 let (clat, clon) = ((f64::from(i) + 0.5) * TL_CELL, (f64::from(j) + 0.5) * TL_CELL);
@@ -78,13 +79,13 @@ fn tl_build(args: &[String]) -> Result<(), String> {
                 let Some(&(floor, _)) = prof.last() else { continue };
                 cells += 1;
                 let nz = (floor.min(zmax) / 10.0).round() as u16;
-                for zs in 0..=nz { for zr in 0..=nz { for band in 0..4u8 { for ss in 0..=ssmax.min(9) {
-                    keys.push((i, j, m, zs, zr, band, ss));
-                } } } }
+                for zs in 0..=nz { for zr in 0..=nz { for level in 0..3u8 {
+                    keys.push((i, j, season, zs, zr, level));
+                } } }
             }
         }
     }
-    println!("{cells} sea cells × months, {} tables wanted", keys.len());
+    println!("{cells} sea cells × seasons, {} tables wanted", keys.len());
     let t0 = now();
     let n = ac.precompute(&keys);
     let bytes = ac.export();
