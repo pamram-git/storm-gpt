@@ -202,19 +202,59 @@ pub fn tl_at(table: &[f32], r: f64) -> f64 {
 /// through that). The value at 0 m is not stored.
 pub const TLQ_BASE: f64 = 40.0;
 pub const TLQ_STEP: f64 = 0.5;
-pub fn quantise(table: &[f32]) -> Vec<u8> {
-    table.iter().skip(1).map(|&v| ((f64::from(v) - TLQ_BASE) / TLQ_STEP).round().clamp(0.0, 255.0) as u8).collect()
+
+/// Ranges kept in a stored table (decision of P, 22/11/2026), as indices into the 250 m table:
+/// every 250 m to 5 km, every 500 m to 20 km, every kilometre to 60 km (90 values).
+pub fn tl_grid() -> &'static [usize] {
+    static GRID: std::sync::OnceLock<Vec<usize>> = std::sync::OnceLock::new();
+    GRID.get_or_init(|| {
+        let n = (TL_MAX / TL_STEP) as usize;
+        let mut g: Vec<usize> = (1..=20).collect();
+        g.extend((22..=80).step_by(2));
+        g.extend((84..=n).step_by(4));
+        g
+    })
 }
 
-/// Loss (dB) at a range (m) in a quantised table, linear between steps.
+/// Stored form of a full table: the values at `tl_grid`, quantised.
+pub fn quantise(table: &[f32]) -> Vec<u8> {
+    tl_grid().iter().map(|&i| ((f64::from(table[i.min(table.len() - 1)]) - TLQ_BASE) / TLQ_STEP).round().clamp(0.0, 255.0) as u8).collect()
+}
+
+/// Loss (dB) at a range (m) in a stored table, linear between the kept ranges (0 dB at 0 m).
 pub fn tlq_at(q: &[u8], r: f64) -> f64 {
-    let at = |i: usize| if i == 0 { 0.0 } else { TLQ_BASE + TLQ_STEP * f64::from(q[i - 1]) };
+    let g = tl_grid();
+    let val = |k: usize| TLQ_BASE + TLQ_STEP * f64::from(q[k]);
     let x = r / TL_STEP;
-    let i = x.floor() as usize;
-    let last = q.len();
-    if i >= last { return at(last) + 20.0 * math::log10(r / TL_MAX).max(0.0); }
-    let k = x - i as f64;
-    at(i) * (1.0 - k) + at(i + 1) * k
+    let last = g.len().min(q.len()) - 1;
+    if x >= g[last] as f64 { return val(last) + 20.0 * math::log10(r / TL_MAX).max(0.0); }
+    // First kept range at or beyond x.
+    let k = g.partition_point(|&i| (i as f64) < x);
+    let (x0, v0) = if k == 0 { (0.0, 0.0) } else { (g[k - 1] as f64, val(k - 1)) };
+    let (x1, v1) = (g[k] as f64, val(k));
+    v0 + (v1 - v0) * (x - x0) / (x1 - x0)
+}
+
+/// Lossless coding of a stored table for the file: first value, then the difference to the
+/// previous one (wrapping); the differences are mostly 0 or 1 and compress well.
+pub fn delta_encode(q: &[u8]) -> Vec<u8> {
+    let mut prev = 0u8;
+    q.iter().map(|&v| { let d = v.wrapping_sub(prev); prev = v; d }).collect()
+}
+pub fn delta_decode(d: &[u8]) -> Vec<u8> {
+    let mut prev = 0u8;
+    d.iter().map(|&x| { prev = prev.wrapping_add(x); prev }).collect()
+}
+
+/// Profile of a cell as used for its tables (decision of P, 22/11/2026): sound speeds rounded to
+/// `PROFILE_DC` so that cells of the same water share one set of tables; its content hash names
+/// those tables.
+pub const PROFILE_DC: f64 = 0.5;
+pub fn canonical_profile(profile: &[(f64, f64)]) -> (u64, Vec<(f64, f64)>) {
+    let p: Vec<(f64, f64)> = profile.iter().map(|&(z, c)| (z, (c / PROFILE_DC).round() * PROFILE_DC)).collect();
+    let mut bytes = Vec::with_capacity(p.len() * 16);
+    for (z, c) in &p { bytes.extend_from_slice(&z.to_le_bytes()); bytes.extend_from_slice(&c.to_le_bytes()); }
+    (fnv1a(&bytes), p)
 }
 
 /// Season of a month and the month whose climatology stands for it (decision of P, 22/11/2026):

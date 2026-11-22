@@ -12,6 +12,7 @@ license = "LicenseRef-Proprietary"
 publish = false
 
 [workspace.dependencies]
+miniz_oxide = "0.8"
 bevy_ecs = "0.19"
 rayon = "1.12"
 libm = "0.2"

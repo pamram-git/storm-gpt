@@ -2566,7 +2566,7 @@ fn precomputed_sonar_tables_match_on_demand() {
     let lazy = Acoustics::new(iso.clone());
     let want: Vec<f64> = (1..30).map(|k| lazy.tl(lat, lon, 7, 40.0, 60.0, 1, 3.0, k as f64 * 1700.0)).collect();
     let build = Acoustics::new(iso.clone());
-    let keys: Vec<_> = (0..3).map(|level| Acoustics::key(lat, lon, 7, 40.0, 60.0, level)).collect();
+    let keys: Vec<_> = (0..3).map(|level| build.key(lat, lon, 7, 40.0, 60.0, level)).collect();
     assert_eq!(build.precompute(&keys), 3);
     assert_eq!(build.precompute(&keys), 0);
     let file = build.export();
@@ -2576,5 +2576,16 @@ fn precomputed_sonar_tables_match_on_demand() {
     assert_eq!(got, want);
     // Sea state 3 is a stored level: one table read, none computed.
     assert_eq!(loaded.tables(), 3);
-    assert!(Acoustics::new(std::sync::Arc::new(Other)).import(&file).is_err());
+    // Tables are named by their profile: other ocean data with the same water reuses them.
+    let other = Acoustics::new(std::sync::Arc::new(Other));
+    assert_eq!(other.import(&file), Ok(3));
+    assert_eq!(other.tl(lat, lon, 7, 40.0, 60.0, 1, 3.0, 5100.0), want[2]);
+    let mut bad = file.clone();
+    bad.truncate(20);
+    assert!(other.import(&bad).is_err());
+    // Delta coding is lossless.
+    let q: Vec<u8> = vec![12, 13, 13, 250, 3, 0, 255];
+    assert_eq!(storm_core_delta_roundtrip(&q), q);
 }
+
+fn storm_core_delta_roundtrip(q: &[u8]) -> Vec<u8> { crate::acoustic::delta_decode(&crate::acoustic::delta_encode(q)) }

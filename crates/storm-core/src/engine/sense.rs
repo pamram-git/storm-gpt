@@ -456,30 +456,65 @@ fn optical(m: &SensorModel, sg: &Signature, s: &Unit, tg: &Unit, r: f64, lux: f6
 /// Ocean data and the memo of transmission-loss tables (not saved: the tables are pure
 /// functions of the ocean data, re-attached like the land data).
 #[derive(Resource, Clone)]
-pub struct Acoustics { pub ocean: std::sync::Arc<dyn crate::acoustic::OceanEnv>, pub memo: std::sync::Arc<std::sync::RwLock<TlTables>> }
+pub struct Acoustics {
+    pub ocean: std::sync::Arc<dyn crate::acoustic::OceanEnv>,
+    pub memo: std::sync::Arc<std::sync::RwLock<TlTables>>,
+    /// Canonical profile of each (cell, season), and the profiles by content hash.
+    cells: Shared<BTreeMap<(i32, i32, u8), u64>>,
+    profiles: Shared<BTreeMap<u64, Profile>>,
+}
+
+/// State shared between the copies of the acoustic resource (memo of pure functions).
+type Shared<T> = std::sync::Arc<std::sync::RwLock<T>>;
+/// A canonical sound-speed profile (depth m, speed m/s).
+type Profile = std::sync::Arc<Vec<(f64, f64)>>;
 
 /// Transmission-loss tables by key (shared, read far more often than written), quantised.
 pub type TlTables = BTreeMap<TlKey, std::sync::Arc<Vec<u8>>>;
 
-/// Key of a transmission-loss table: cell of 0.25° (about 25 km) of the path's midpoint, season,
-/// source and receiver depths in 10 m steps, index of the stored sea state (0, 3 or 6). One table
-/// serves the four bands: absorption is added at lookup.
-pub type TlKey = (i32, i32, u8, u16, u16, u8);
+/// Key of a transmission-loss table: content hash of the canonical sound-speed profile (cells of
+/// the same water share their tables), source and receiver depths in 10 m steps, index of the
+/// stored sea state (0, 3 or 6). One table serves the four bands: absorption is added at lookup.
+pub type TlKey = (u64, u16, u16, u8);
 
 impl Acoustics {
-    pub fn new(ocean: std::sync::Arc<dyn crate::acoustic::OceanEnv>) -> Acoustics { Acoustics { ocean, memo: Default::default() } }
-    /// Number of tables computed so far.
+    pub fn new(ocean: std::sync::Arc<dyn crate::acoustic::OceanEnv>) -> Acoustics {
+        Acoustics { ocean, memo: Default::default(), cells: Default::default(), profiles: Default::default() }
+    }
+    /// Number of tables known so far.
     pub fn tables(&self) -> usize { self.memo.read().map(|m| m.len()).unwrap_or(0) }
+    /// Number of distinct profiles met so far (cells of the same water count once).
+    pub fn profiles(&self) -> usize { self.profiles.read().map(|m| m.len()).unwrap_or(0) }
+    /// Cell of 0.25° of a point (radians).
+    pub fn cell(lat: f64, lon: f64) -> (i32, i32) { ((lat / TL_CELL).floor() as i32, (lon / TL_CELL).floor() as i32) }
+    /// Canonical profile of a cell in a season (hash), and its floor (m); `None` on land.
+    pub fn cell_profile(&self, cell: (i32, i32), season: u8) -> Option<(u64, f64)> {
+        let k = (cell.0, cell.1, season);
+        let known = self.cells.read().ok().and_then(|m| m.get(&k).copied());
+        let h = match known {
+            Some(h) => h,
+            None => {
+                let (clat, clon) = ((f64::from(cell.0) + 0.5) * TL_CELL, (f64::from(cell.1) + 0.5) * TL_CELL);
+                let prof = self.ocean.profile(clat, clon, crate::acoustic::SEASON_MONTH[season as usize % 4]);
+                let (h, p) = crate::acoustic::canonical_profile(&prof);
+                if let Ok(mut m) = self.profiles.write() { m.entry(h).or_insert_with(|| std::sync::Arc::new(p)); }
+                if let Ok(mut m) = self.cells.write() { m.insert(k, h); }
+                h
+            }
+        };
+        let floor = self.profiles.read().ok().and_then(|m| m.get(&h).and_then(|p| p.last().map(|x| x.0)))?;
+        Some((h, floor))
+    }
     /// Key of the table that serves a path whose midpoint is at (lat, lon) radians, for a stored
     /// sea state `level` (index into `TL_SEA_STATES`).
-    pub fn key(lat: f64, lon: f64, month: u32, zs: f64, zr: f64, level: usize) -> TlKey {
-        ((lat / TL_CELL).floor() as i32, (lon / TL_CELL).floor() as i32, crate::acoustic::season_of(month), (zs.max(0.0) / 10.0).round() as u16, (zr.max(0.0) / 10.0).round() as u16, level as u8)
+    pub fn key(&self, lat: f64, lon: f64, month: u32, zs: f64, zr: f64, level: usize) -> TlKey {
+        let h = self.cell_profile(Self::cell(lat, lon), crate::acoustic::season_of(month)).map(|x| x.0).unwrap_or(0);
+        (h, (zs.max(0.0) / 10.0).round() as u16, (zr.max(0.0) / 10.0).round() as u16, level as u8)
     }
-    /// The table of a key, computed from the ocean data (pure function of the key and the data).
+    /// The table of a key, computed from its profile (pure function of the key's profile).
     pub fn compute(&self, key: TlKey) -> Vec<u8> {
-        let (clat, clon) = ((f64::from(key.0) + 0.5) * TL_CELL, (f64::from(key.1) + 0.5) * TL_CELL);
-        let prof = self.ocean.profile(clat, clon, crate::acoustic::SEASON_MONTH[key.2 as usize % 4]);
-        crate::acoustic::quantise(&crate::acoustic::geometric_loss(&prof, f64::from(key.3) * 10.0, f64::from(key.4) * 10.0, crate::acoustic::TL_SEA_STATES[key.5 as usize % 3]))
+        let prof = self.profiles.read().ok().and_then(|m| m.get(&key.0).cloned()).unwrap_or_default();
+        crate::acoustic::quantise(&crate::acoustic::geometric_loss(&prof, f64::from(key.1) * 10.0, f64::from(key.2) * 10.0, crate::acoustic::TL_SEA_STATES[key.3 as usize % 3]))
     }
     fn table(&self, key: TlKey) -> std::sync::Arc<Vec<u8>> {
         if let Some(t) = self.memo.read().ok().and_then(|m| m.get(&key).cloned()) { return t; }
@@ -496,49 +531,71 @@ impl Acoustics {
         let ss = ss.clamp(st[0], st[2]);
         let lo = if ss <= st[1] { 0 } else { 1 };
         let k = (ss - st[lo]) / (st[lo + 1] - st[lo]);
-        let at = |level: usize| crate::acoustic::tlq_at(&self.table(Self::key(lat, lon, month, zs, zr, level)), r);
+        let at = |level: usize| crate::acoustic::tlq_at(&self.table(self.key(lat, lon, month, zs, zr, level)), r);
         let geo = if k <= 0.0 { at(lo) } else if k >= 1.0 { at(lo + 1) } else { at(lo) * (1.0 - k) + at(lo + 1) * k };
         geo + crate::acoustic::absorption(crate::acoustic::BAND_HZ[band.min(3)]) / 1000.0 * r
+    }
+    /// Keys of every table of a sea cell in a season: depths in 10 m steps to the floor (at most
+    /// `zmax`), the three stored sea states. Empty on land.
+    pub fn cell_keys(&self, cell: (i32, i32), season: u8, zmax: f64) -> Vec<TlKey> {
+        let Some((h, floor)) = self.cell_profile(cell, season) else { return Vec::new() };
+        let nz = (floor.min(zmax) / 10.0).round() as u16;
+        let mut out = Vec::new();
+        for zs in 0..=nz { for zr in 0..=nz { for level in 0..3u8 { out.push((h, zs, zr, level)); } } }
+        out
     }
     /// Computes ahead of the run the tables of `keys` not yet known, on all cores (decision of P,
     /// 21/11/2026: no transmission-loss computation during play). Returns the number computed.
     pub fn precompute(&self, keys: &[TlKey]) -> usize {
         use rayon::prelude::*;
-        let missing: Vec<TlKey> = { let m = self.memo.read().map(|m| m.clone()).unwrap_or_default(); keys.iter().copied().filter(|k| !m.contains_key(k)).collect() };
+        let mut missing: Vec<TlKey> = { let m = self.memo.read().map(|m| m.clone()).unwrap_or_default(); keys.iter().copied().filter(|k| !m.contains_key(k)).collect() };
+        missing.sort_unstable();
+        missing.dedup();
         let done: Vec<(TlKey, Vec<u8>)> = missing.par_iter().map(|&k| (k, self.compute(k))).collect();
         let n = done.len();
         if let Ok(mut m) = self.memo.write() { for (k, t) in done { m.insert(k, std::sync::Arc::new(t)); } }
         n
     }
-    /// The tables known so far, as a file: magic, format, identity of the ocean data, then the
-    /// tables (bincode, lz4).
+    /// The tables known so far, as a file: magic, format, model tag, then the tables keyed by
+    /// profile hash (each coded by differences), bincode then deflate. Tables do not depend on the
+    /// ocean file itself, only on the profiles: a cell's profile is found again from the data.
     pub fn export(&self) -> Vec<u8> {
-        let tables: Vec<(TlKey, Vec<u8>)> = self.memo.read().map(|m| m.iter().map(|(k, t)| (*k, t.as_ref().clone())).collect()).unwrap_or_default();
-        let raw = bincode::serialize(&(TL_FILE_FORMAT, self.ocean.identity(), crate::acoustic::TL_STEP, crate::acoustic::TL_MAX, tables)).expect("tables serialisation cannot fail");
+        let tables: Vec<(TlKey, Vec<u8>)> = self.memo.read().map(|m| m.iter().map(|(k, t)| (*k, crate::acoustic::delta_encode(t))).collect()).unwrap_or_default();
+        let raw = bincode::serialize(&(TL_FILE_FORMAT, tl_model_tag(), tables)).expect("tables serialisation cannot fail");
         let mut out = TL_FILE_MAGIC.to_vec();
-        out.extend_from_slice(&lz4_flex::compress_prepend_size(&raw));
+        out.extend_from_slice(&miniz_oxide::deflate::compress_to_vec(&raw, 9));
         out
     }
-    /// Adds the tables of a file made by `export` with the same ocean data. Returns how many.
+    /// Adds the tables of a file made by `export` with the same model. Returns how many.
     pub fn import(&self, bytes: &[u8]) -> Result<usize, String> {
         if bytes.len() < 8 || &bytes[..8] != TL_FILE_MAGIC { return Err("not a STORM transmission-loss file".into()); }
-        let raw = lz4_flex::decompress_size_prepended(&bytes[8..]).map_err(|e| e.to_string())?;
-        type File = (u32, u64, f64, f64, Vec<(TlKey, Vec<u8>)>);
-        let (format, id, step, max, tables): File = bincode::deserialize(&raw).map_err(|e| e.to_string())?;
+        let raw = miniz_oxide::inflate::decompress_to_vec(&bytes[8..]).map_err(|e| format!("{e:?}"))?;
+        type File = (u32, u64, Vec<(TlKey, Vec<u8>)>);
+        let (format, tag, tables): File = bincode::deserialize(&raw).map_err(|e| e.to_string())?;
         if format != TL_FILE_FORMAT { return Err(format!("transmission-loss file format {format} not supported")); }
-        if id != self.ocean.identity() || id == 0 { return Err("transmission-loss file made with other ocean data".into()); }
-        if step != crate::acoustic::TL_STEP || max != crate::acoustic::TL_MAX { return Err("transmission-loss file made with other table steps".into()); }
+        if tag != tl_model_tag() { return Err("transmission-loss file made with another propagation model".into()); }
         let n = tables.len();
-        if let Ok(mut m) = self.memo.write() { for (k, t) in tables { m.insert(k, std::sync::Arc::new(t)); } }
+        if let Ok(mut m) = self.memo.write() { for (k, d) in tables { m.insert(k, std::sync::Arc::new(crate::acoustic::delta_decode(&d))); } }
         Ok(n)
     }
+}
+
+/// Tag of the propagation model and table layout: a file of tables is used only with the same.
+pub fn tl_model_tag() -> u64 {
+    use crate::acoustic as a;
+    let mut b = Vec::new();
+    for x in [a::TL_STEP, a::TL_MAX, a::BOTTOM.0, a::BOTTOM.1, a::BOTTOM.2, a::SURFACE_LOSS_PER_SS, a::TLQ_BASE, a::TLQ_STEP, a::PROFILE_DC] { b.extend_from_slice(&x.to_le_bytes()); }
+    for &i in a::tl_grid() { b.extend_from_slice(&(i as u64).to_le_bytes()); }
+    for x in a::TL_SEA_STATES { b.extend_from_slice(&x.to_le_bytes()); }
+    for m in a::SEASON_MONTH { b.extend_from_slice(&m.to_le_bytes()); }
+    a::fnv1a(&b)
 }
 
 /// Cell of the transmission-loss tables: 0.25° (about 25 km) of the path's midpoint.
 pub const TL_CELL: f64 = 0.25 * math::DEG;
 /// File of precomputed transmission-loss tables.
 pub const TL_FILE_MAGIC: &[u8; 8] = b"STORMTL\0";
-pub const TL_FILE_FORMAT: u32 = 2;
+pub const TL_FILE_FORMAT: u32 = 3;
 
 /// Single-scan probability of a sonar detection (lot P4.6), by the sonar equation:
 /// passive SE = SL − TL − (NL − DI) − RD; active SE = SL − 2·TL + TS − (NL − DI) − RD, both

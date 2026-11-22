@@ -71,21 +71,18 @@ fn tl_build(args: &[String]) -> Result<(), String> {
     let mut keys = Vec::new();
     let mut cells = 0usize;
     for &season in &seasons {
-        let m = storm_core::acoustic::SEASON_MONTH[season as usize];
         for i in cell(la0.min(la1))..=cell(la0.max(la1)) {
             for j in cell(lo0.min(lo1))..=cell(lo0.max(lo1)) {
-                let (clat, clon) = ((f64::from(i) + 0.5) * TL_CELL, (f64::from(j) + 0.5) * TL_CELL);
-                let prof = storm_core::acoustic::OceanEnv::profile(ocean.as_ref(), clat, clon, m);
-                let Some(&(floor, _)) = prof.last() else { continue };
-                cells += 1;
-                let nz = (floor.min(zmax) / 10.0).round() as u16;
-                for zs in 0..=nz { for zr in 0..=nz { for level in 0..3u8 {
-                    keys.push((i, j, season, zs, zr, level));
-                } } }
+                let k = ac.cell_keys((i, j), season, zmax);
+                if !k.is_empty() { cells += 1; }
+                keys.extend(k);
             }
         }
     }
-    println!("{cells} sea cells × seasons, {} tables wanted", keys.len());
+    keys.sort_unstable();
+    keys.dedup();
+    println!("{} distinct profiles for {cells} sea cells × seasons", ac.profiles());
+    println!("{} tables wanted", keys.len());
     let t0 = now();
     let n = ac.precompute(&keys);
     let bytes = ac.export();
