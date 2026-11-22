@@ -443,7 +443,7 @@ fn sensors_of(t: &Table) -> (Vec<Sensor>, Vec<String>) {
 pub const GROUND_KIT_MODEL: &str = "ground-kit-v1";
 
 /// ground-kit-v1: the direct-fire kit of a tank or fighting vehicle (main-battle-tank,
-/// infantry-fighting-vehicle) from its published armour, sights and rounds.
+/// infantry-fighting-vehicle, armoured-personnel-carrier) from its published armour, sights and rounds.
 /// - Armour by face from the platform fields `armour_<face>` (m RHA); a face with no value takes
 ///   the side value (rear), half the side value (top), the hull front (turret front); the front
 ///   faces carry `_ke` and `_ce`.
@@ -460,7 +460,7 @@ fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<Strin
     let mut direct: Vec<String> = Vec::new();
     for t in read_folder(root, "platforms/ground")? {
         let cat = s(&t, "category");
-        if cat != "main-battle-tank" && cat != "infantry-fighting-vehicle" { continue; }
+        if !matches!(cat, "main-battle-tank" | "infantry-fighting-vehicle" | "armoured-personnel-carrier") { continue; }
         let key = format!("dbs:ground:{}", s(&t, "key"));
         let Some(p) = platforms.iter_mut().find(|p| p.key == key) else { continue };
         let v = |f: &str| traced(&t, f);

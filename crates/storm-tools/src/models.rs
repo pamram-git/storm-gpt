@@ -201,7 +201,7 @@ pub const MODELS: [Model; 28] = [
         id: "aluminium-rha-v1",
         doc: "Rolled homogeneous armour equivalent of a published aluminium alloy plate: equal mass \
               efficiency against small and medium calibre armour-piercing rounds, so thickness x density \
-              ratio 2.7 / 7.85 = 0.344; a steel plate in front counts at its thickness.",
+              ratio 2.7 / 7.85 = 0.344; a steel plate in front, or a steel plate alone, counts at its thickness.",
     },
     Model {
         id: "threat-rha-v1",
@@ -890,6 +890,8 @@ fn ground_armour(t: &Table) -> Vec<Computed> {
         let (value, model, inputs, note) = if let Some(a) = num(t, al) {
             let s = num(t, st).unwrap_or(0.0);
             (s + 0.344 * a, MODELS[26].id, vec![st, al], format!("{:.0} mm d'acier et {:.0} mm d'aluminium × 0,344", s * 1e3, a * 1e3))
+        } else if let Some(sv) = num(t, st) {
+            (sv, MODELS[26].id, vec![st], format!("{:.0} mm d'acier", sv * 1e3))
         } else if let Some(p) = num(t, th) {
             let an = num(t, ang).unwrap_or(0.0);
             (p / math::cos(an), MODELS[27].id, if an > 0.0 { vec![th, ang] } else { vec![th] }, format!("pénétration de la menace arrêtée{}", if an > 0.0 { format!(", {:.0} mm à {:.0}°", p * 1e3, an / math::DEG) } else { String::new() }))
