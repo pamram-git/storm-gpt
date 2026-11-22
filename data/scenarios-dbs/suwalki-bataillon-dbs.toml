@@ -1,0 +1,127 @@
+# Version base reconstruite (storm-dbs) de scenarios/suwalki-bataillon.toml, générée par tools/scen_convert.py : mêmes positions et ordres, clés storm-dbs.
+# STORM — demonstration scenario of lot P6 (combat terrestre).
+# June morning north of Suwałki: a Russian battalion group holds the open fields beyond the
+# forest belt (T-72B3 company, BMP-3 company, a Buk-M1-2 battery with its Snow Drift search radar
+# and command post); a Polish armoured group attacks from the edge of the town, through the forest (two Leopard 2PL companies,
+# a Rosomak company). A pair of Polish F-16 crosses the area later, inside the Buk envelope.
+# Both ground forces are weapons free; the F-16 hold their fire.
+
+[scenario]
+name = "Bataillon près de Suwałki"
+description = "Juin 2027, 10 h : un groupement blindé polonais attaque un groupement russe tenu au nord de Suwałki ; batterie Buk en réseau"
+start = "2027-06-15T08:00:00Z"
+seed = 20270615
+
+[weather]
+wind_from = 240
+wind_kt = 8
+cloud_cover = 0.2
+cloud_base_m = 1500
+cloud_top_m = 2500
+visibility_km = 25
+temperature_c = 18
+
+# --- Red: battalion group in position --------------------------------------------------------------
+# Home base of the F-16s (lot P9, 21/11/2026): without one they could not return when short of fuel.
+[[base]]
+name = "Malbork"
+lat = 54.027
+lon = 19.134
+elevation_m = 18
+
+[[formation]]
+name = "1re cie de chars"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 54.205
+lon = 22.920
+heading = 180
+roe = "free"
+
+[[formation]]
+name = "2e cie de BMP"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+lat = 54.212
+lon = 22.945
+heading = 180
+roe = "free"
+
+[[unit]]
+name = "Kupol"
+platform = "dbs:ground:9s18m1"     # Snow Drift [9S18M1]: Buk search radar
+side = "red"
+lat = 54.250
+lon = 22.950
+roe = "free"
+emcon = "radars"
+
+[[unit]]
+name = "Buk"
+platform = "dbs:ground:buk-m1-2"      # SAM Plt SA-17 Grizzly [Buk-M1-2]
+side = "red"
+count = 2
+lat = 54.247
+lon = 22.960
+roe = "free"
+
+[[unit]]
+name = "PC batterie"
+platform = "dbs:ground:bmp-3k"    # BMP-3K command vehicle
+side = "red"
+lat = 54.252
+lon = 22.945
+roe = "hold"
+
+[[battery]]
+name = "Batterie Buk"
+cp = "PC batterie"
+members = ["Kupol", "Buk 1", "Buk 2"]
+
+# --- Blue: armoured group attacking north ----------------------------------------------------------
+[[formation]]
+name = "1 Kompania"
+formation = "dbs:formation:pl-leopard-2pl-company"
+side = "blue"
+lat = 54.132
+lon = 22.915
+heading = 0
+goto = [54.205, 22.920]
+speed_kt = 12
+roe = "free"
+
+[[formation]]
+name = "2 Kompania"
+formation = "dbs:formation:pl-leopard-2pl-company"
+side = "blue"
+lat = 54.132
+lon = 22.955
+heading = 0
+goto = [54.210, 22.945]
+speed_kt = 12
+roe = "free"
+
+[[formation]]
+name = "Kompania Rosomak"
+formation = "dbs:formation:pl-rosomak-company"
+side = "blue"
+lat = 54.128
+lon = 22.935
+heading = 0
+goto = [54.190, 22.935]
+speed_kt = 12
+delay_min = 5
+roe = "free"
+
+[[unit]]
+name = "Jastrząb"
+platform = "dbs:aircraft:f-16c-block-52"      # F-16CJ Block 52+
+side = "blue"
+count = 2
+base = "Malbork"
+lat = 52.950
+lon = 21.700
+alt_m = 6000
+goto = [54.600, 23.400]
+speed_kt = 420
+roe = "hold"

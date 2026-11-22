@@ -369,6 +369,44 @@ fn comm(t: &Table) -> Comm {
     }
 }
 
+/// Model of the crew lookouts.
+pub const LOOKOUT_MODEL: &str = "lookout-v1";
+
+/// lookout-v1: every crew keeps a visual watch (the engine fits the same naked eye to ground
+/// crews, lot P6.10). A crewed aircraft without an optical sensor gets the naked eye (×1); a ship
+/// without one gets the 7×50 binoculars of its watchkeepers (×7, the magnification in the name of
+/// the standard naval binoculars, Wikipedia "Binoculars"). Detection and identification ranges
+/// come from the target's visual signature (visual-johnson-v1) multiplied by √zoom in the engine;
+/// the 30 km ceiling is the engine default of optical sensors. Bearing accuracy 0.2°, range from
+/// the eye 200 m (same as the ground crews).
+fn lookouts(platforms: &mut [Platform], sensors: &mut Vec<Sensor>) -> Vec<String> {
+    let optical: Vec<String> = sensors.iter().filter(|x| x.kind.starts_with("visual") || x.kind.starts_with("infrared") || x.kind.starts_with("electro-optical"))
+        .map(|x| x.key.clone()).collect();
+    let make = |key: &str, name: &str, zoom: f64| Sensor {
+        key: key.into(), name: name.into(), kind: "visual".into(), range_max: None, peak_power: None, frequency: None, reference_range: None,
+        detail: Some(Traced::new(SensorDetail {
+            type_code: 2003, role: 0, generation: 0, range_min: 0.0, altitude_min: 0.0, altitude_max: 0.0, altitude_min_asl: 0.0, altitude_max_asl: 0.0,
+            scan_interval: 2.0, resolution_range: 200.0, resolution_height: 0.0, resolution_angle: 0.4 * storm_core::math::DEG, bearing_accuracy: 0.0,
+            max_contacts: [0; 4], availability: 1.0, frequency_illuminate: None, radar: None, radar_illuminate: None, esm: None, ecm: None, sonar: None,
+            visual_zoom: Some((zoom, zoom)), ir_zoom: None,
+        }, Source::Reconstructed { class: 'C', origin: LOOKOUT_MODEL.into() }, Confidence::Estimated)),
+    };
+    let (eye, glass) = ("dbs:sensor:naked-eye", "dbs:sensor:binoculars-7x50");
+    let mut lines = Vec::new();
+    let (mut used_eye, mut used_glass) = (false, false);
+    for p in platforms.iter_mut() {
+        let crewed = p.crew.as_ref().is_none_or(|c| c.value > 0);
+        if !crewed || p.sensors.iter().any(|k| optical.contains(k)) { continue; }
+        let k = match p.domain { Domain::Air => { used_eye = true; eye } Domain::Surface => { used_glass = true; glass } _ => continue };
+        p.sensors.push(k.into());
+        p.sensors.sort();
+        lines.push(format!("- **{}** : {}.", p.name, if k == eye { "œil nu" } else { "jumelles 7×50" }));
+    }
+    if used_eye { sensors.push(make(eye, "Œil nu (équipage)", 1.0)); }
+    if used_glass { sensors.push(make(glass, "Jumelles 7×50 (veille)", 7.0)); }
+    lines
+}
+
 fn formation(t: &Table) -> Formation {
     let kind = match s(t, "echelon") { "section" => FormationKind::Section, "platoon" => FormationKind::Platoon, _ => FormationKind::Company };
     let mut members = Vec::new();
@@ -475,7 +513,9 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
         let gaps = platform_gaps(p.domain, p);
         report.push_str(&format!("- **{}** (`{}`) : {}.\n", p.name, p.key, gaps.join(" ; ")));
     }
-    let sensors: Vec<Sensor> = read_folder(root, "sensors")?.iter().map(sensor).collect();
+    let mut sensors: Vec<Sensor> = read_folder(root, "sensors")?.iter().map(sensor).collect();
+    // Crew lookouts (lookout-v1) for the crewed aircraft and ships that list no optical sensor.
+    let lookout_lines = lookouts(&mut platforms, &mut sensors);
     let mut weapons: Vec<Weapon> = read_folder(root, "weapons")?.iter().map(|t| weapon("weapon", t)).collect();
     weapons.extend(read_folder(root, "munitions")?.iter().map(|t| weapon("munition", t)));
     let comms: Vec<Comm> = read_folder(root, "comms")?.iter().map(comm).collect();
@@ -500,6 +540,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     report.push_str(&format!("\n## Propulsion des navires et sous-marins ({SEA_MODEL})\n\n{}\n", sea_lines.join("\n")));
     report.push_str(&format!("\n## Performances des avions ({})\n\n{}\n", crate::perf::MODEL, perf_lines.join("\n")));
     report.push_str(&format!("\n## Signature infrarouge des avions ({IR_MODEL})\n\n{}\n", ir_lines.join("\n")));
+    report.push_str(&format!("\n## Veille optique des équipages ({LOOKOUT_MODEL})\n\n{}\n", lookout_lines.join("\n")));
     report.push_str(&format!("\n## Contenu\n\n{} plateformes, {} capteurs, {} armes et munitions, {} moyens de communication, {} formations.\n",
         platforms.len(), sensors.len(), weapons.len(), comms.len(), formations.len()));
     report.push_str("\n## Hypothèses de la version 1 (à revoir)\n\n- SER : une seule valeur reprise pour les quatre aspects (frontale des aéronefs, médiane des navires).\n- Portée de référence des radars (50 % contre 5 m²) = portée contre 1 m² × 5^¼.\n- Armes et munitions : portée publiée rangée comme portée contre la surface faute de domaine de cible dans storm-dbs.\n- Liaisons : qualité « image tactique » et latence « normale » par défaut (classe de valeur absente de storm-dbs).\n");

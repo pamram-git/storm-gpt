@@ -1,0 +1,227 @@
+# Version base reconstruite (storm-dbs) de scenarios/ia-kaliningrad.toml, générée par tools/scen_convert.py : mêmes positions et ordres, clés storm-dbs.
+# STORM — demonstration scenario of lot P8 (adversary AI).
+# Red is commanded by the AI (Russian doctrine, cautious profile, veteran): it must hold two
+# sectors of the Kaliningrad border, west around Mamonovo and east around Pravdinsk, 65 km apart.
+# Each has a garrison and a SNAR-10 ground surveillance radar; two companies wait in reserve near
+# Kaliningrad; Su-35S, Su-34 and Orlan-10
+# drones at Chkalovsk, an A-50U overhead, two corvettes off Baltiysk.
+# Blue (the player) starts with a feint at the west: a tank company drives at Mamonovo at once,
+# the main body (two companies) waits 40 minutes and then drives at Pravdinsk.
+#
+# What to watch (fiche P8 §4): the AI's decision log (STORM_AI_LOG=1 with `storm scenario`, or in
+# God eyes in the application): main effort on the west, the reserve sent there, then, once the
+# main body is seen heading east, the change of effort and the reserve turning east; air patrols
+# and strikes on what the AI sees; fighters beaming the missiles fired at them.
+
+[scenario]
+name = "L'IA à Kaliningrad"
+description = "Septembre 2027 : la Russie (IA) tient la frontière de Kaliningrad ; feinte bleue à l'ouest, effort principal à l'est"
+start = "2027-09-15T05:00:00Z"
+seed = 20270915
+
+[weather]
+wind_from = 250
+wind_kt = 10
+cloud_cover = 0.2
+cloud_base_m = 2000
+cloud_top_m = 3000
+visibility_km = 30
+temperature_c = 13
+
+[[base]]
+name = "Malbork"
+lat = 54.027
+lon = 19.134
+elevation_m = 18
+[[base]]
+name = "Chkalovsk"
+lat = 54.766
+lon = 20.397
+elevation_m = 40
+
+[[route]]
+name = "Orbite AWACS"
+points = [[54.10, 18.90], [54.25, 19.60]]
+[[route]]
+name = "CAP bleue"
+points = [[54.15, 19.80], [54.10, 20.90]]
+[[route]]
+name = "Orbite A-50"
+points = [[54.75, 20.40], [54.90, 21.20]]
+
+[[command]]
+side = "red"
+post = "PC Kaliningrad"
+delays = "simplified"
+
+[[ai]]
+side = "red"
+doctrine = "russie"
+profile = "prudent"
+difficulty = "veteran"
+# What Russian intelligence expects before the first contact: Polish armour south of the border.
+[[ai.intel]]
+lat = 54.25
+lon = 20.10
+domain = "terre"
+count = 6
+error_km = 25
+
+[[objective]]
+side = "red"
+name = "Tenir l'ouest (Mamonovo)"
+kind = "tenir"
+zone = { lat = 54.46, lon = 19.95, radius_km = 6 }
+value = 10
+[[objective]]
+side = "red"
+name = "Tenir l'est (Pravdinsk)"
+kind = "tenir"
+zone = { lat = 54.44, lon = 20.98, radius_km = 6 }
+value = 10
+[[objective]]
+side = "red"
+name = "Interdire la baie de Gdańsk aux navires"
+kind = "interdire"
+zone = { lat = 54.70, lon = 19.60, radius_km = 25 }
+domains = ["surface"]
+value = 4
+
+# --- Red (AI) ---------------------------------------------------------------------------------------
+[[unit]]
+name = "PC Kaliningrad"
+platform = "dbs:ground:bmp-3k"    # BMP-3K command vehicle
+side = "red"
+lat = 54.705
+lon = 20.510
+roe = "hold"
+[[unit]]
+name = "Mainstay"
+platform = "dbs:aircraft:a-50u"     # A-50U
+side = "red"
+base = "Chkalovsk"
+patrol = "Orbite A-50"
+alt_m = 9000
+roe = "hold"
+[[unit]]
+name = "Sokol"
+platform = "dbs:aircraft:su-35s"     # Su-35S
+side = "red"
+count = 4
+base = "Chkalovsk"
+alt_m = 9000
+stores = [{ weapon = "dbs:munition:r-77-1", count = 4 }, { weapon = "dbs:munition:r-73", count = 2 }]
+[[unit]]
+name = "Utka"
+platform = "dbs:aircraft:su-34"     # Su-34
+side = "red"
+count = 4
+base = "Chkalovsk"
+alt_m = 6000
+stores = [{ weapon = "dbs:munition:kh-31a", count = 2 }]
+[[unit]]
+name = "Orlan"
+platform = "dbs:aircraft:orlan-10"     # Orlan-10 reconnaissance drone (camera, infrared)
+side = "red"
+count = 4
+base = "Chkalovsk"
+alt_m = 1500
+[[unit]]
+name = "Steregushchiy"
+platform = "dbs:surface:steregushchiy"         # MPK Steregushchiy [Pr.20380]
+side = "red"
+count = 2
+lat = 54.640
+lon = 19.850
+goto = [54.64, 19.86]
+speed_kt = 4
+[[unit]]
+name = "Big Fred ouest"
+platform = "dbs:ground:snar-10m1"     # SNAR-10 ground surveillance radar
+side = "red"
+lat = 54.490
+lon = 20.020
+emcon = "radars"
+[[unit]]
+name = "Big Fred est"
+platform = "dbs:ground:snar-10m1"
+side = "red"
+lat = 54.480
+lon = 20.930
+emcon = "radars"
+[[formation]]
+name = "Garnison ouest"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 54.460
+lon = 19.960
+heading = 200
+[[formation]]
+name = "Garnison est"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+lat = 54.440
+lon = 20.990
+heading = 180
+[[formation]]
+name = "Réserve chars"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 54.640
+lon = 20.430
+heading = 180
+[[formation]]
+name = "Réserve BMP"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+lat = 54.650
+lon = 20.560
+heading = 180
+
+# --- Blue (player) ------------------------------------------------------------------------------------
+[[unit]]
+name = "Sentry"
+platform = "dbs:aircraft:e-3-sentry"     # E-3C
+side = "blue"
+base = "Malbork"
+patrol = "Orbite AWACS"
+alt_m = 9000
+roe = "hold"
+[[unit]]
+name = "Jastrząb"
+platform = "dbs:aircraft:f-16c-block-52"      # F-16CJ Block 52+
+side = "blue"
+count = 4
+base = "Malbork"
+patrol = "CAP bleue"
+alt_m = 8000
+roe = "libres"
+[[formation]]
+name = "Feinte ouest"
+formation = "dbs:formation:pl-leopard-2pl-company"
+side = "blue"
+lat = 54.300
+lon = 19.900
+heading = 0
+goto = [54.46, 19.95]
+roe = "free"
+[[formation]]
+name = "Effort est 1"
+formation = "dbs:formation:pl-leopard-2pl-company"
+side = "blue"
+lat = 54.280
+lon = 20.700
+heading = 0
+goto = [54.44, 20.96]
+delay_min = 40
+roe = "free"
+[[formation]]
+name = "Effort est 2"
+formation = "dbs:formation:pl-leopard-2pl-company"
+side = "blue"
+lat = 54.270
+lon = 20.760
+heading = 0
+goto = [54.45, 21.00]
+delay_min = 40
+roe = "free"

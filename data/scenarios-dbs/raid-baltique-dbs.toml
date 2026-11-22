@@ -1,0 +1,128 @@
+# Version base reconstruite (storm-dbs) de scenarios/raid-baltique.toml, générée par tools/scen_convert.py : mêmes positions et ordres, clés storm-dbs.
+# STORM — demonstration scenario of lot P5 (jalon J3, combat aéronaval).
+# Mid-morning over the central Baltic: a blue naval group (German F124, Danish Iver Huitfeldt,
+# Swedish Visby) steams east; Russian Su-30SM2 with Kh-31A and Su-34 with Kh-35U come in to strike
+# it; fighters of both sides meet over Gotland; an Improved Kilo waits on the group's track.
+# Red is weapons free; blue ships are weapons tight (they defend themselves against missiles),
+# blue fighters are weapons free.
+
+[scenario]
+name = "Raid sur la Baltique"
+description = "Février 2027, 11 h : raid antinavire contre un groupe naval, combat aérien, sous-marin en embuscade"
+start = "2027-02-15T10:00:00Z"
+seed = 20270216
+
+[weather]
+wind_from = 250
+wind_kt = 15
+cloud_cover = 0.4
+cloud_base_m = 1200
+cloud_top_m = 3000
+visibility_km = 20
+temperature_c = -2
+
+[[base]]
+name = "Chkalovsk"
+lat = 54.766
+lon = 20.397
+elevation_m = 40
+[[base]]
+name = "Donskoye"
+lat = 54.940
+lon = 19.968
+elevation_m = 30
+[[base]]
+name = "Ronneby"
+lat = 56.267
+lon = 15.265
+elevation_m = 59
+
+[[route]]
+name = "CAP Gotland sud"
+points = [[56.30, 17.40], [56.60, 18.20]]
+[[route]]
+name = "Balayage Baltique"
+points = [[55.80, 19.00], [56.30, 18.40]]
+
+# --- Blue naval group ------------------------------------------------------------------------------
+[[unit]]
+name = "Sachsen"
+platform = "dbs:surface:sachsen-f124"         # F 219 Sachsen [F124]: SM-2, ESSM, RAM
+side = "blue"
+lat = 55.550
+lon = 17.300
+goto = [55.55, 19.40]
+speed_kt = 16
+[[unit]]
+name = "Iver Huitfeldt"
+platform = "dbs:surface:iver-huitfeldt"         # F 361 Iver Huitfeldt: SM-2, ESSM
+side = "blue"
+lat = 55.500
+lon = 17.250
+goto = [55.50, 19.35]
+speed_kt = 16
+[[unit]]
+name = "Visby"
+platform = "dbs:surface:visby"          # K 31 Visby
+side = "blue"
+lat = 55.600
+lon = 17.400
+goto = [55.60, 19.50]
+speed_kt = 16
+
+# --- Red strike ----------------------------------------------------------------------------------
+[[unit]]
+name = "Grom"
+platform = "dbs:aircraft:su-30sm2"     # Su-30SM2 with Kh-31A
+side = "red"
+count = 2
+base = "Chkalovsk"
+goto = [55.52, 18.05]
+alt_m = 9000
+stores = [{ weapon = "dbs:munition:kh-31a", count = 2 }]
+roe = "libres"
+[[unit]]
+name = "Volna"
+platform = "dbs:aircraft:su-34"     # Su-34 with Kh-35U
+side = "red"
+count = 2
+base = "Donskoye"
+goto = [55.20, 18.90]
+alt_m = 6000
+stores = [{ weapon = "dbs:munition:kh-35u", count = 2 }]
+roe = "libres"
+delay_min = 5
+
+# --- Fighters over Gotland -------------------------------------------------------------------------
+[[unit]]
+name = "Strizh"
+platform = "dbs:aircraft:su-35s"     # Su-35S
+side = "red"
+count = 2
+base = "Donskoye"
+patrol = "Balayage Baltique"
+alt_m = 10000
+roe = "libres"
+stores = [{ weapon = "dbs:munition:r-77-1", count = 4 }, { weapon = "dbs:munition:r-73", count = 2 }]
+[[unit]]
+name = "Viking"
+platform = "dbs:aircraft:jas-39c"      # JAS 39C Gripen
+side = "blue"
+count = 2
+base = "Ronneby"
+patrol = "CAP Gotland sud"
+alt_m = 10000
+stores = [{ weapon = "dbs:munition:meteor", count = 2 }, { weapon = "dbs:munition:iris-t", count = 2 }]
+roe = "libres"
+
+# --- Submarine on the group's track ----------------------------------------------------------------
+[[unit]]
+name = "Kilo"
+platform = "dbs:subsurface:project-636-3"     # PL-636.3 Improved Kilo II
+side = "red"
+lat = 55.570
+lon = 17.700
+depth_m = 60
+speed_kt = 3
+goto = [55.57, 17.71]
+roe = "libres"

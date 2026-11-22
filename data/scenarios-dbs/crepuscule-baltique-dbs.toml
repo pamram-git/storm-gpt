@@ -1,0 +1,236 @@
+# Version base reconstruite (storm-dbs) de scenarios/crepuscule-baltique.toml, générée par tools/scen_convert.py : mêmes positions et ordres, clés storm-dbs.
+# STORM — demonstration scenario of lot P3 (decision 4 of P, 18/11/2026).
+# Winter dusk over the Baltic: combat air patrols of both sides from real air bases (approximate
+# public coordinates), ships under way, an armoured column towards the Suwałki gap, a snow front
+# crossing from the west. No combat: sensors and weapons come with P4 and P5.
+
+[scenario]
+name = "Crépuscule sur la Baltique"
+description = "Février 2027, 17 h à Kaliningrad : patrouilles aériennes, navires, colonne blindée, front de neige"
+start = "2027-02-15T15:00:00Z"
+seed = 20270215
+
+[weather]
+wind_from = 240
+wind_kt = 12
+cloud_cover = 0.6
+cloud_base_m = 900
+cloud_top_m = 2500
+visibility_km = 12
+temperature_c = -3
+
+# Snow front coming from the west at 30 kt.
+[[weather.zone]]
+name = "Front de neige"
+polygon = [[53.0, 10.5], [61.0, 10.5], [61.0, 14.5], [53.0, 14.5]]
+drift_to = 85
+drift_kt = 30
+[[weather.zone.step]]
+at_min = 0
+wind_from = 255
+wind_kt = 30
+cloud_cover = 1.0
+cloud_base_m = 400
+cloud_top_m = 6500
+precip = "snow"
+precip_mm_h = 2.5
+visibility_km = 2
+temperature_c = -1
+[[weather.zone.step]]
+at_min = 180
+wind_kt = 38
+visibility_km = 1
+
+# --- Air bases -----------------------------------------------------------------------------------
+[[base]]
+name = "Chkalovsk"
+lat = 54.766
+lon = 20.397
+elevation_m = 40
+[[base]]
+name = "Donskoye"
+lat = 54.940
+lon = 19.968
+elevation_m = 30
+[[base]]
+name = "Malbork"
+lat = 54.027
+lon = 19.134
+elevation_m = 5
+[[base]]
+name = "Šiauliai"
+lat = 55.894
+lon = 23.395
+elevation_m = 135
+[[base]]
+name = "Ronneby"
+lat = 56.267
+lon = 15.265
+elevation_m = 59
+[[base]]
+name = "Rostock-Laage"
+lat = 53.918
+lon = 12.279
+elevation_m = 42
+[[base]]
+name = "Pirkkala"
+lat = 61.415
+lon = 23.604
+elevation_m = 119
+
+# --- Combat air patrol stations ------------------------------------------------------------------
+[[route]]
+name = "CAP Kaliningrad nord"
+points = [[55.30, 19.80], [55.55, 20.70]]
+[[route]]
+name = "CAP Kaliningrad est"
+points = [[54.45, 21.20], [54.95, 21.70]]
+[[route]]
+name = "CAP Baltique centrale"
+points = [[55.60, 18.50], [56.20, 19.20]]
+[[route]]
+name = "CAP Gotland"
+points = [[57.20, 17.80], [57.80, 18.60]]
+[[route]]
+name = "CAP Lituanie"
+points = [[55.30, 22.50], [55.90, 23.30]]
+[[route]]
+name = "CAP Pologne nord"
+points = [[54.50, 18.60], [54.60, 19.60]]
+[[route]]
+name = "CAP Rügen"
+points = [[54.60, 13.20], [54.90, 14.20]]
+[[route]]
+name = "CAP golfe de Finlande"
+points = [[59.90, 23.50], [60.10, 25.00]]
+
+# --- Red: Baltic Fleet aviation ------------------------------------------------------------------
+[[unit]]
+name = "Sokol"
+platform = "dbs:aircraft:su-30sm"     # Su-30SM
+side = "red"
+count = 2
+base = "Chkalovsk"
+patrol = "CAP Kaliningrad nord"
+alt_m = 7500
+stores = [{ weapon = "dbs:munition:r-77-1", count = 4 }, { weapon = "dbs:munition:r-73", count = 2 }]
+[[unit]]
+name = "Berkut"
+platform = "dbs:aircraft:su-27sm"      # Su-27SM
+side = "red"
+count = 2
+base = "Chkalovsk"
+patrol = "CAP Kaliningrad est"
+alt_m = 6500
+delay_min = 10
+stores = [{ weapon = "dbs:munition:r-77-1", count = 4 }, { weapon = "dbs:munition:r-73", count = 2 }]
+[[unit]]
+name = "Strizh"
+platform = "dbs:aircraft:su-35s"     # Su-35S
+side = "red"
+count = 2
+base = "Donskoye"
+patrol = "CAP Baltique centrale"
+alt_m = 9000
+delay_min = 20
+emcon = "silence"                    # radar off: unseen by blue ESM until it radiates
+stores = [{ weapon = "dbs:munition:r-77-1", count = 4 }, { weapon = "dbs:munition:r-73", count = 2 }]
+
+# --- Blue ----------------------------------------------------------------------------------------
+[[unit]]
+name = "Viking"
+platform = "dbs:aircraft:jas-39c"      # JAS 39C Gripen
+side = "blue"
+count = 2
+base = "Ronneby"
+patrol = "CAP Gotland"
+alt_m = 8000
+[[unit]]
+name = "Hammer"
+platform = "dbs:aircraft:f-35a"     # F-35A (Denmark, Baltic Air Policing)
+side = "blue"
+count = 2
+base = "Šiauliai"
+patrol = "CAP Lituanie"
+alt_m = 9000
+delay_min = 5
+[[unit]]
+name = "Jastrząb"
+platform = "dbs:aircraft:f-16c-block-52"      # F-16CJ Block 52+
+side = "blue"
+count = 2
+base = "Malbork"
+patrol = "CAP Pologne nord"
+alt_m = 7000
+delay_min = 15
+[[unit]]
+name = "Richthofen"
+platform = "dbs:aircraft:eurofighter-typhoon"      # Eurofighter
+side = "blue"
+count = 2
+base = "Rostock-Laage"
+patrol = "CAP Rügen"
+alt_m = 8500
+delay_min = 25
+[[unit]]
+name = "Ilves"
+platform = "dbs:aircraft:f-a-18c"      # F/A-18C Hornet
+side = "blue"
+count = 2
+base = "Pirkkala"
+patrol = "CAP golfe de Finlande"
+alt_m = 8000
+delay_min = 30
+
+# --- Ships -----------------------------------------------------------------------------------------
+[[unit]]
+name = "Steregushchiy"
+platform = "dbs:surface:steregushchiy"
+side = "red"
+lat = 54.640
+lon = 19.880
+goto = [57.00, 19.50]
+speed_kt = 14
+[[unit]]
+name = "Uragan"
+platform = "dbs:surface:karakurt"         # Karakurt
+side = "red"
+lat = 54.650
+lon = 19.860
+goto = [55.60, 18.50]
+speed_kt = 18
+[[unit]]
+name = "B-261"
+platform = "dbs:subsurface:project-877"     # Kilo
+side = "red"
+lat = 54.700
+lon = 19.700
+goto = [55.50, 19.00]
+speed_kt = 5
+depth_m = 60
+[[unit]]
+name = "Visby"
+platform = "dbs:surface:visby"
+side = "blue"
+lat = 56.080
+lon = 15.650
+goto = [56.60, 17.50]
+speed_kt = 15
+
+# --- Armoured column towards the Suwałki gap -----------------------------------------------------
+[[unit]]
+name = "T-72B3"
+platform = "dbs:ground:t-72b3"
+side = "red"
+count = 4
+lat = 54.590
+lon = 22.190
+goto = [54.120, 22.930]
+[[unit]]
+name = "BMP-3"
+platform = "dbs:ground:bmp-3"
+side = "red"
+count = 4
+lat = 54.600
+lon = 22.170
+goto = [54.120, 22.930]
