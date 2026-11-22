@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 17] = [
+pub const MODELS: [Model; 18] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -134,6 +134,12 @@ pub const MODELS: [Model; 17] = [
               target = geometric mean of the ranges against 1 m2 of the storm-dbs airborne fire-control \
               radars that have one (radar-range-norm-v1 on published figures); band = most frequent \
               published band of those radars. Version 1: no dependence on aperture, power or technology.",
+    },
+    Model {
+        id: "fuel-useful-load-v1",
+        doc: "Internal fuel of a small drone whose tank is not published: maximum take-off mass minus empty \
+              mass, the whole useful load, as in the ferry configuration (no payload) behind a published \
+              ferry range.",
     },
 ];
 
@@ -460,6 +466,15 @@ pub fn explosive_fill(t: &Table, fr: &Fractions) -> Option<Computed> {
     })
 }
 
+/// fuel-useful-load-v1: internal fuel of a small drone.
+fn fuel_useful_load(t: &Table) -> Option<Computed> {
+    if t.get("category").and_then(Value::as_str) != Some("tactical-drone") || !open_field(t, "fuel_internal") { return None; }
+    let f = pub_val(t, "mass_max")? - pub_val(t, "mass_empty")?;
+    if f <= 0.0 { return None; }
+    Some(Computed { text: None, field: "fuel_internal", value: round_sig(f), unit: "kg", model: MODELS[17].id, inputs: vec!["mass_max", "mass_empty"],
+        note: "charge utile entière, configuration de convoyage sans charge".into() })
+}
+
 /// load-factor-category-v1: limit load factor of a transport-category airframe.
 fn load_factor_category(t: &Table) -> Option<Computed> {
     let cat = t.get("category")?.as_str()?;
@@ -625,6 +640,7 @@ pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
             out.extend(fuel_per_distance(t));
             out.extend(visual_detection(t));
             out.extend(load_factor_category(t));
+            out.extend(fuel_useful_load(t));
         }
         "platforms/ground" => out.extend(visual_detection(t)),
         "platforms/surface" => {

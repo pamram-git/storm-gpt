@@ -75,6 +75,22 @@ fn val(t: &Table, f: &str) -> Option<f64> { traced(t, f).map(|x| x.value) }
 /// A jet aircraft fitted by perf-aircraft-v1, before the fuel flows are recalibrated.
 struct Fitted { ekey: String, ename: String, count: u32, inputs: crate::perf::Inputs, range: f64, alt: f64, published: Option<f64>, ferry: Option<f64> }
 
+/// perf-propeller-v1 for an aircraft whose first engine is a piston engine; `None` otherwise.
+fn fit_propeller(t: &Table, engines: &BTreeMap<String, Table>) -> Option<Result<(Engine, String), String>> {
+    let (ekey, count) = engine_links(t).into_iter().next()?;
+    let e = engines.get(&ekey)?;
+    if s(e, "kind") != "piston" { return None; }
+    let need = [("puissance", val(e, "power_max")), ("carburant interne", val(t, "fuel_internal")), ("vitesse maximale", val(t, "speed_max")),
+        ("endurance", val(t, "endurance")), ("distance de convoyage", val(t, "range_ferry")), ("plafond", val(t, "ceiling"))];
+    let missing: Vec<&str> = need.iter().filter(|(_, v)| v.is_none_or(|v| v <= 0.0)).map(|(n, _)| *n).collect();
+    if !missing.is_empty() { return Some(Err(format!("modèle hélice impossible, manque : {}", missing.join(", ")))); }
+    let v = |i: usize| need[i].1.unwrap_or(0.0);
+    let eng = crate::perf::propeller(&ekey, s(e, "name"), count, &crate::perf::PropInputs { power: v(0), fuel: v(1), v_max: v(2), endurance: v(3), ferry: v(4), ceiling: v(5) });
+    let line = format!("modèle hélice ({}) : croisière {:.0} km/h, débits {:.2e} à {:.2e} kg/s, poussée {:.1} N", crate::perf::PROP_MODEL,
+        eng.performance[1].speed * 3.6, eng.performance[0].consumption, eng.performance[2].consumption, eng.thrust_military.unwrap_or(0.0));
+    Some(Ok((eng, line)))
+}
+
 /// Fit perf-aircraft-v1 on an aircraft; `Err` names what is missing.
 fn fit_aircraft(p: &Platform, t: &Table, engines: &BTreeMap<String, Table>) -> Result<Fitted, String> {
     let Some((ekey, count)) = engine_links(t).into_iter().next() else { return Err("pas de moteur".into()) };
@@ -363,7 +379,14 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
             }
             if domain == Domain::Air {
                 p.fuel = traced(&t, "fuel_internal").map(|f| Traced { value: vec![Tank { kind: FuelKind::Aviation, capacity: f.value }], source: f.source, confidence: f.confidence });
-                fits.push((platforms.len(), fit_aircraft(&p, &t, &engines)));
+                match fit_propeller(&t, &engines) {
+                    Some(Ok((e, line))) => {
+                        p.propulsion = Some(Traced::new(vec![e], Source::Reconstructed { class: 'C', origin: crate::perf::PROP_MODEL.into() }, Confidence::Estimated));
+                        perf_lines.push(format!("- **{}** : {line}.", p.name));
+                    }
+                    Some(Err(why)) => perf_lines.push(format!("- **{}** : {why}.", p.name)),
+                    None => fits.push((platforms.len(), fit_aircraft(&p, &t, &engines))),
+                }
             }
             platforms.push(p);
         }
