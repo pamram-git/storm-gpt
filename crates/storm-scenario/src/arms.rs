@@ -143,7 +143,7 @@ pub fn loadout_stores(p: &Platform, ph: Option<&storm_data::PlatformPhysics>, li
     Ok(out)
 }
 
-fn fit_weapons_phys(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32>>, unit: UnitId, fits: &[(String, u32)]) -> Result<(), String> {
+fn fit_weapons_phys(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32>>, unit: UnitId, p: &Platform, fits: &[(String, u32)]) -> Result<(), String> {
     let mut a = Arsenal::default();
     for (weapon, count) in fits.iter().filter(|(_, n)| *n > 0) {
         let ck = format!("wpn:{weapon}");
@@ -164,7 +164,11 @@ fn fit_weapons_phys(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Op
     }
     if a.launchers.is_empty() { return Ok(()); }
     let needs = a.launchers.iter().any(|l| e.weapon_model(l.weapon).is_some_and(|m| m.needs_channel));
-    if needs { a.channels = 2; }
+    // Fire-control channels: illumination channels of the sensors carried (one entry per set
+    // fitted, lot P10.40); two by default when none is published.
+    let published: u32 = p.sensors.iter().filter_map(|k| base.sensors.iter().find(|s| s.key == *k))
+        .filter_map(|s| s.detail.as_ref().map(|d| d.value.max_contacts[3])).sum();
+    if needs { a.channels = if published > 0 { published } else { 2 }; }
     e.fit_weapons(unit, a)
 }
 
@@ -265,7 +269,7 @@ pub fn fit_weapons(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Opt
             }
             None => ph.map(|ph| ph.stores.iter().map(|s| (s.weapon.clone(), s.count.value)).collect()).unwrap_or_default(),
         };
-        return fit_weapons_phys(e, base, cache, unit, &fits);
+        return fit_weapons_phys(e, base, cache, unit, p, &fits);
     };
     if stores.is_some() { return Err(format!("{}: stores are chosen only on the reconstructed base", p.name)); }
     let mut a = Arsenal::default();

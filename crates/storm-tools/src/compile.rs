@@ -268,7 +268,10 @@ fn platform(ns: &str, domain: Domain, t: &Table) -> Platform {
     let key = format!("dbs:{ns}:{}", s(t, "key"));
     let rcs = first(t, &["rcs_front", "rcs_mean"]);
     let year = map(traced(t, "in_service"), |y| (y as u16, 0u16));
-    let mut sensors: Vec<String> = links(t, "sensor").into_iter().map(|(k, _)| k).collect();
+    // One entry per set fitted (`count`, e.g. three illuminators), expanded by sensor_kits.
+    let mut sensors: Vec<String> = t.get("sensor").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_table)
+        .filter_map(|b| Some((b.get("key")?.as_str()?.to_string(), b.get("count").and_then(Value::as_integer).unwrap_or(1).max(1) as usize)))
+        .flat_map(|(k, n)| std::iter::repeat_n(k, n)).collect();
     sensors.sort();
     let mut weapons: Vec<String> = links(t, "weapon").into_iter().chain(links(t, "store")).map(|(k, _)| k).collect();
     weapons.sort();
@@ -323,6 +326,116 @@ fn sensor(t: &Table) -> Sensor {
         detail: None,
         reference_range: reference,
     }
+}
+
+/// Model of the non-radar sensor kits (sonar, ESM, IRST, illuminators).
+pub const SENSOR_KIT_MODEL: &str = "sensor-kit-v1";
+/// sensor-kit-v1 defaults, used only when the sensor file gives no published value:
+/// - hull and bow sonar source level 220 dB re 1 µPa at 1 m (middle of the 210–235 dB span of
+///   hull-mounted medium-frequency sonars, Ainslie, Principles of Sonar Performance Modelling);
+/// - sonar reach 30 km for a hull or bow array, 60 km for a towed array (first convergence zone
+///   about 55 km, Urick), the physics of the engine deciding below that ceiling;
+/// - ESM reach 500 km (the radar horizon limits it first), sensitivity -60 dBm (engine default),
+///   bearing accuracy 1°; a naval ESM identifies the emitter from its threat library;
+/// - IRST: zoom such that a reference fighter (rear signature SEEKER_REF_IR) is seen at the
+///   published rear-aspect range: zoom = (range / SEEKER_REF_IR)².
+pub const SONAR_SL_DEFAULT: f64 = 220.0;
+pub const SONAR_REACH_HULL: f64 = 30_000.0;
+pub const SONAR_REACH_TOWED: f64 = 60_000.0;
+pub const ESM_REACH: f64 = 500_000.0;
+
+fn blank_detail(type_code: u32) -> SensorDetail {
+    SensorDetail {
+        type_code, role: 0, generation: 0, range_min: 0.0, altitude_min: 0.0, altitude_max: 0.0, altitude_min_asl: 0.0, altitude_max_asl: 0.0,
+        scan_interval: 1.0, resolution_range: 0.0, resolution_height: 0.0, resolution_angle: 0.0, bearing_accuracy: 0.0,
+        max_contacts: [0; 4], availability: 1.0, frequency_illuminate: None, radar: None, radar_illuminate: None, esm: None, ecm: None, sonar: None,
+        visual_zoom: None, ir_zoom: None,
+    }
+}
+
+fn kit(d: SensorDetail, from: Option<&Traced<f64>>) -> Traced<SensorDetail> {
+    let src = from.map(|x| x.source.clone()).unwrap_or(Source::Reconstructed { class: 'C', origin: SENSOR_KIT_MODEL.into() });
+    Traced::new(d, src, Confidence::Estimated)
+}
+
+/// Engine sensors of one sensor file: the sensor itself, plus the passive mode of an
+/// active/passive sonar (`<key>-passive`) and the illumination channels of a multifunction radar
+/// (`<key>-illumination`). The second element lists the twins added to every platform carrying
+/// the sensor.
+fn sensors_of(t: &Table) -> (Vec<Sensor>, Vec<String>) {
+    let mut base = sensor(t);
+    let kind = base.kind.clone();
+    let mut extra = Vec::new();
+    let mut twins = Vec::new();
+    let tr = |f: &str| traced(t, f);
+    match kind.as_str() {
+        "sonar-hull" | "sonar-bow" | "sonar-submarine" | "sonar-towed" => {
+            let towed = kind == "sonar-towed";
+            let reach = tr("range_max").map(|r| r.value).unwrap_or(if towed { SONAR_REACH_TOWED } else { SONAR_REACH_HULL });
+            if base.range_max.is_none() {
+                base.range_max = Some(Traced::new(reach, Source::Reconstructed { class: 'C', origin: SENSOR_KIT_MODEL.into() }, Confidence::Estimated));
+            }
+            let sl = tr("source_level");
+            let params = |sl: f64| SonarParams { source_level_db: sl, pulse_length: 0.0, directivity_db: 0.0, recognition_active_db: 0.0, recognition_passive_db: 0.0,
+                machinery_distance: 0.0, tow_length: 0.0, depth_min: 0.0, depth_max: 0.0, convergence_zones: 0 };
+            let passive = |code: u32| { let mut d = blank_detail(code); d.resolution_angle = 2.0 * storm_core::math::DEG; d.sonar = Some(params(0.0)); d };
+            if towed {
+                base.detail = Some(kit(passive(5011), sl.as_ref()));
+            } else {
+                // Active mode under the sensor's own key, passive mode as a twin.
+                let mut d = blank_detail(5003);
+                d.resolution_range = 50.0;
+                d.resolution_angle = 2.0 * storm_core::math::DEG;
+                d.sonar = Some(params(sl.as_ref().map(|x| x.value).unwrap_or(SONAR_SL_DEFAULT)));
+                base.detail = Some(kit(d, sl.as_ref()));
+                let mut p = base.clone();
+                p.key = format!("{}-passive", base.key);
+                p.name = format!("{} (écoute)", base.name);
+                p.detail = Some(kit(passive(5001), None));
+                twins.push(p.key.clone());
+                extra.push(p);
+            }
+        }
+        "esm-naval" | "esm-airborne" => {
+            if base.range_max.is_none() {
+                base.range_max = Some(Traced::new(ESM_REACH, Source::Reconstructed { class: 'C', origin: SENSOR_KIT_MODEL.into() }, Confidence::Estimated));
+            }
+            let mut d = blank_detail(3001);
+            d.bearing_accuracy = storm_core::math::DEG;
+            d.esm = Some(EsmParams { sensitivity_db: -60.0, loss_db: 0.0, channels: 0, precise_id: kind == "esm-naval" });
+            base.detail = Some(kit(d, None));
+        }
+        "irst" => {
+            if let Some(r) = tr("range_rear") {
+                let z = storm_core::math::pow(r.value / storm_core::engine::weapons::SEEKER_REF_IR, 2.0);
+                let mut d = blank_detail(2004);
+                d.resolution_range = 1_000.0;
+                d.resolution_angle = 0.1 * storm_core::math::DEG;
+                d.ir_zoom = Some((z, z));
+                base.detail = Some(kit(d, Some(&r)));
+                if base.range_max.is_none() { base.range_max = Some(r); }
+            }
+        }
+        "illuminator" => {
+            let mut d = blank_detail(0);
+            d.max_contacts[3] = tr("illumination_channels").map(|c| c.value as u32).unwrap_or(1);
+            base.detail = Some(kit(d, tr("illumination_channels").as_ref()));
+        }
+        _ => {
+            // A radar that publishes its illumination channels (APAR) gets an illumination twin.
+            if let Some(c) = tr("illumination_channels") {
+                let mut d = blank_detail(0);
+                d.max_contacts[3] = c.value as u32;
+                let tw = Sensor { key: format!("{}-illumination", base.key), name: format!("{} (illumination)", base.name), kind: "illuminator".into(),
+                    range_max: None, peak_power: None, frequency: None, reference_range: None, detail: Some(kit(d, Some(&c))) };
+                twins.push(tw.key.clone());
+                extra.push(tw);
+            }
+        }
+    }
+    let mut out = vec![base];
+    out.extend(extra);
+    (out, twins)
 }
 
 fn weapon(ns: &str, t: &Table) -> Weapon {
@@ -513,7 +626,18 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
         let gaps = platform_gaps(p.domain, p);
         report.push_str(&format!("- **{}** (`{}`) : {}.\n", p.name, p.key, gaps.join(" ; ")));
     }
-    let mut sensors: Vec<Sensor> = read_folder(root, "sensors")?.iter().map(sensor).collect();
+    let mut sensors: Vec<Sensor> = Vec::new();
+    for t in read_folder(root, "sensors")? {
+        let key = format!("dbs:sensor:{}", s(&t, "key"));
+        let (list, twins) = sensors_of(&t);
+        sensors.extend(list);
+        // Twins (passive mode, illumination channels) go with every set carried.
+        for p in platforms.iter_mut() {
+            let n = p.sensors.iter().filter(|k| **k == key).count();
+            for tw in &twins { for _ in 0..n { p.sensors.push(tw.clone()); } }
+            p.sensors.sort();
+        }
+    }
     // Crew lookouts (lookout-v1) for the crewed aircraft and ships that list no optical sensor.
     let lookout_lines = lookouts(&mut platforms, &mut sensors);
     let mut weapons: Vec<Weapon> = read_folder(root, "weapons")?.iter().map(|t| weapon("weapon", t)).collect();
@@ -656,6 +780,25 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sensor_kits_sonar_twin_irst_zoom_and_illumination() {
+        let t: Table = "key = \"s\"\nname = \"S\"\nkind = \"sonar-bow\"\n[source_level]\nvalue = 235.0\nunit = \"dB\"\nclass = \"P\"\nsource = \"x\"\n".parse().unwrap();
+        let (list, twins) = sensors_of(&t);
+        assert_eq!(twins, vec!["dbs:sensor:s-passive".to_string()]);
+        let d = &list[0].detail.as_ref().unwrap().value;
+        assert_eq!((d.type_code, d.sonar.unwrap().source_level_db), (5003, 235.0));
+        assert_eq!(list[1].detail.as_ref().unwrap().value.type_code, 5001);
+        assert_eq!(list[0].range_max.as_ref().unwrap().value, SONAR_REACH_HULL);
+        let t: Table = "key = \"i\"\nname = \"I\"\nkind = \"irst\"\n[range_rear]\nvalue = 90000.0\nunit = \"m\"\nclass = \"P\"\nsource = \"x\"\n".parse().unwrap();
+        let (list, _) = sensors_of(&t);
+        let z = list[0].detail.as_ref().unwrap().value.ir_zoom.unwrap().0;
+        assert!((z - 20.25).abs() < 1e-9, "{z}");
+        let t: Table = "key = \"r\"\nname = \"R\"\nkind = \"radar-naval-multifunction\"\n[illumination_channels]\nvalue = 16\nunit = \"1\"\nclass = \"P\"\nsource = \"x\"\n".parse().unwrap();
+        let (list, twins) = sensors_of(&t);
+        assert!(list[0].detail.is_none(), "the radar itself keeps its physical model");
+        assert_eq!((twins.len(), list[1].detail.as_ref().unwrap().value.max_contacts[3]), (1, 16));
+    }
 
     #[test]
     fn classes_become_sources_and_class_i_is_left_out() {
