@@ -100,7 +100,7 @@ fn fit_aircraft(p: &Platform, t: &Table, engines: &BTreeMap<String, Table>) -> R
     let mut probe = p.clone();
     probe.propulsion = Some(Traced::new(vec![eng], Source::Reconstructed { class: 'C', origin: crate::perf::MODEL.into() }, Confidence::Estimated));
     probe.fuel = fuel.map(|f| Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: f }], Source::Default, Confidence::Estimated));
-    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), wing_area: None, load_factor: traced(t, "load_factor_max"), stores: Vec::new() };
+    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), wing_area: None, load_factor: traced(t, "load_factor_max"), stores: Vec::new(), staying_power: None };
     let m = storm_scenario::models::air_model_with(&probe, Some(&phys)).ok_or("modèle de vol non ajustable")?;
     let (alt, range, _) = storm_scenario::models::best_range(&m, 0.0);
     Ok(Fitted { ekey, ename, count, inputs, range, alt, published: val(t, "range_internal_altitude").filter(|r| *r > 0.0), ferry: val(t, "range_ferry") })
@@ -163,6 +163,19 @@ fn signatures(t: &Table) -> Option<Signatures> {
     Some(Signatures { visual_detection: vis.map(all), visual_classification: vis.map(|v| all(v / 4.0)), noise, ..Default::default() })
 }
 
+/// staying-power-beall-v1: explosive (kg TNT) that puts a ship out of action, Beall's fit on
+/// historical damage (NPS thesis, 1990, as reproduced by Hatzopoulos, NPS 1990):
+/// SP = 0.070 × D^(1/3) thousand-pound-bomb equivalents (one = 660 lb, 299.4 kg, of TNT), D the
+/// full-load displacement in tonnes (submerged for submarines). The engine sinks a ship at 0, so
+/// this out-of-action figure stands for the loss of the ship (to be refined).
+pub const STAYING_MODEL: &str = "staying-power-beall-v1";
+fn staying_power(t: &Table, domain: Domain) -> Option<Traced<f64>> {
+    if !matches!(domain, Domain::Surface | Domain::Subsurface) { return None; }
+    let d = first(t, &["displacement_full", "displacement_submerged", "displacement_surfaced"])?.value / 1000.0;
+    let kg = 0.070 * storm_core::math::pow(d, 1.0 / 3.0) * 299.4;
+    Some(Traced::new(kg, Source::Reconstructed { class: 'C', origin: STAYING_MODEL.into() }, Confidence::Estimated))
+}
+
 /// What the engine reads for a platform and storm-dbs does not provide yet.
 fn platform_gaps(domain: Domain, p: &Platform) -> Vec<&'static str> {
     let mut g = Vec::new();
@@ -181,7 +194,7 @@ fn platform_gaps(domain: Domain, p: &Platform) -> Vec<&'static str> {
             g.push("surface sonar active (indice de cible)");
             if p.propulsion.is_none() { g.push("propulsion et réserves (endurance)"); }
             g.push("montures et soutes d'armes");
-            g.push("zones de dégâts et cloisonnement (remplace les points de dégâts)");
+            if p.protection.is_none() { g.push("zones de dégâts par compartiment (une résistance globale, Beall, pour l'instant)"); }
         }
         Domain::Ground => {
             g.push("blindage par face (RHA équivalent)");
@@ -331,7 +344,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     for (folder, ns, domain) in FOLDERS {
         for t in read_folder(root, folder)? {
             let mut p = platform(ns, domain, &t);
-            physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max"), stores: Vec::new() });
+            physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max"), stores: Vec::new(), staying_power: staying_power(&t, domain) });
             if let Some(sg) = signatures(&t) { p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin: "visual-johnson-v1, noise-ross-v1".into() }, Confidence::Estimated)); }
             if matches!(domain, Domain::Surface | Domain::Subsurface) {
                 match sea_propulsion(&t, domain == Domain::Subsurface) {

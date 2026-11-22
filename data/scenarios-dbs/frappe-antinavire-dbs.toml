@@ -25,6 +25,7 @@ speed_kt = 16
 name = "Visby"
 platform = "dbs:surface:visby"
 side = "blue"
+roe = "libres"
 lat = 55.600
 lon = 17.400
 goto = [55.60, 19.50]

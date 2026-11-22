@@ -888,6 +888,8 @@ pub struct PlatformPhysics {
     /// Weapons and decoys carried, with their published number (the reconstructed base has no
     /// mounts, magazines or loadout codes: one launcher per weapon type).
     pub stores: Vec<StoreFit>,
+    /// Ships and submarines: TNT-equivalent explosive mass (kg) that puts the ship out of action.
+    pub staying_power: Option<Traced<f64>>,
 }
 
 /// A weapon type carried by a platform, and how many.

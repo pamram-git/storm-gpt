@@ -379,6 +379,8 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
     }
     // Damage points (lot P5.8).
     if let Some(pr) = &p.protection { e.set_damage_points(unit, pr.value.damage_points)?; }
+    // Reconstructed base: the staying power in kg of TNT; warheads are counted in the same unit.
+    else if let Some(sp) = base.physics.get(&p.key).and_then(|x| x.staying_power.as_ref()) { e.set_damage_points(unit, sp.value)?; }
     // Communication means (lot P7.2).
     fit_comms(e, base, cache, unit, p)?;
     // Ground combat kit (lot P6.4): sights and combat vehicle.

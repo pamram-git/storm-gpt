@@ -108,7 +108,8 @@ pub fn weapon_model_phys(name: &str, w: &storm_data::WeaponPhysics) -> Option<We
         cep: [0.0, 0.0], rounds: 1,
         torpedo: (kind == WeaponKind::Torpedo).then_some(TorpedoRun { cruise_speed: speed, cruise_range: range, full_speed: speed, full_range: range }),
         wire: kind == WeaponKind::Torpedo && explosive >= 150.0 * EXPLOSIVE_SHARE,
-        damage: 0.0,
+        // Explosive mass as damage (kg TNT), the unit of the staying power of reconstructed ships.
+        damage: explosive,
         // Radar cross-section of the munition from ahead: its body cross-section (optical region).
         rcs: diameter_area,
     })
