@@ -182,8 +182,9 @@ pub fn spent(p: &Params, s: &State) -> bool {
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Reference { pub h_launch: f64, pub v_launch: f64, pub gamma0: f64, pub h_target: f64, pub v_target: f64 }
 
-/// Maximum flight time considered (s).
-pub const T_MAX: f64 = 4000.0;
+/// Maximum flight time considered (s): three hours, enough for a long-range subsonic cruise
+/// missile (1 600 km at 245 m/s is 6 500 s).
+pub const T_MAX: f64 = 10_800.0;
 
 /// Kinematic launch range at the reference: horizontal distance flown along the profile, until
 /// the missile is spent or reaches a target `total` metres away, plus the distance the head-on
