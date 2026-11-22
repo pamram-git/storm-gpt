@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 29] = [
+pub const MODELS: [Model; 31] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -216,6 +216,20 @@ pub const MODELS: [Model; 29] = [
               the published side protections of the storm-dbs vehicles of the same category (steel plate, \
               aluminium plate x 0.344, or published threat stopped / cos(angle)). Version 1: no size, era or \
               add-on armour.",
+    },
+    Model {
+        id: "admiralty-power-v1",
+        doc: "Propulsion power of a submarine whose power is not published, by the Admiralty coefficient \
+              C = D^(2/3) v^3 / P (D submerged displacement in tonnes, v maximum submerged speed, P power): \
+              P = D^(2/3) v^3 / C, C the geometric mean over the storm-dbs submarines whose three values are \
+              published. Version 1: no hull form or propeller efficiency term.",
+    },
+    Model {
+        id: "snorkel-range-v1",
+        doc: "Snorkelling range of a submarine whose range is not published: submerged displacement times the \
+              geometric mean range per tonne of the storm-dbs submarines whose snorkelling range and submerged \
+              displacement are published (fuel load roughly proportional to displacement); speed the mean of the \
+              published snorkelling speeds. Version 1: a coarse family value, to replace by a published range.",
     },
 ];
 
@@ -663,6 +677,54 @@ fn side_category(t: &Table, ctx: &Context) -> Option<Computed> {
         note: format!("médiane des protections latérales publiées de {n} véhicule(s) de la même catégorie") })
 }
 
+/// Other submarines of the repository with published values for all the given fields.
+fn other_subs<'a>(t: &Table, ctx: &'a Context, fields: &[&str]) -> Vec<&'a Table> {
+    let me = t.get("key").and_then(Value::as_str);
+    ctx.platforms.values().filter(|(f, o)| f == "platforms/subsurface" && o.get("key").and_then(Value::as_str) != me
+        && fields.iter().all(|x| pub_val(o, x).is_some())).map(|(_, o)| o).collect()
+}
+
+/// admiralty-power-v1.
+fn admiralty_power(t: &Table, ctx: &Context) -> Option<Computed> {
+    if !open_field(t, "power") { return None; }
+    let (d, v) = (pub_val(t, "displacement_submerged")? / 1000.0, pub_val(t, "speed_max_submerged")?);
+    let coef = |o: &Table| -> Option<f64> {
+        let (d, v, p) = (pub_val(o, "displacement_submerged")? / 1000.0, pub_val(o, "speed_max_submerged")?, pub_val(o, "power")?);
+        (p > 0.0).then(|| math::pow(d, 2.0 / 3.0) * v * v * v / p)
+    };
+    let refs = other_subs(t, ctx, &["displacement_submerged", "speed_max_submerged", "power"]);
+    let cs: Vec<f64> = refs.iter().filter_map(|o| coef(o)).collect();
+    let c = geo_mean(&cs)?;
+    let names: Vec<&str> = refs.iter().filter_map(|o| o.get("key").and_then(Value::as_str)).collect();
+    Some(Computed { text: None, field: "power", value: round_sig(math::pow(d, 2.0 / 3.0) * v * v * v / c), unit: "W", model: MODELS[29].id,
+        inputs: vec!["displacement_submerged", "speed_max_submerged"],
+        note: format!("coefficient de l'Amirauté, moyenne géométrique des sous-marins {}", names.join(", ")) })
+}
+
+/// snorkel-range-v1.
+fn snorkel_range(t: &Table, ctx: &Context) -> Vec<Computed> {
+    let mut out = Vec::new();
+    if open_field(t, "range_snorkel") && let Some(d) = pub_val(t, "displacement_submerged") {
+        let refs = other_subs(t, ctx, &["range_snorkel", "displacement_submerged"]);
+        let per: Vec<f64> = refs.iter().filter_map(|o| Some(pub_val(o, "range_snorkel")? / pub_val(o, "displacement_submerged")?)).collect();
+        let names: Vec<&str> = refs.iter().filter_map(|o| o.get("key").and_then(Value::as_str)).collect();
+        if let Some(k) = geo_mean(&per) {
+            out.push(Computed { text: None, field: "range_snorkel", value: round_sig(k * d), unit: "m", model: MODELS[30].id, inputs: vec!["displacement_submerged"],
+                note: format!("distance par tonne de déplacement en plongée, moyenne géométrique des sous-marins {}", names.join(", ")) });
+        }
+    }
+    if open_field(t, "range_snorkel_speed") && !t.contains_key("speed_snorkel") {
+        let refs = other_subs(t, ctx, &["range_snorkel_speed"]);
+        let v: Vec<f64> = refs.iter().filter_map(|o| pub_val(o, "range_snorkel_speed")).collect();
+        if !v.is_empty() {
+            let names: Vec<&str> = refs.iter().filter_map(|o| o.get("key").and_then(Value::as_str)).collect();
+            out.push(Computed { text: None, field: "range_snorkel_speed", value: (v.iter().sum::<f64>() / v.len() as f64 * 100.0).round() / 100.0, unit: "m/s",
+                model: MODELS[30].id, inputs: vec![], note: format!("moyenne des vitesses au schnorchel publiées de {}", names.join(", ")) });
+        }
+    }
+    out
+}
+
 /// crew-category-v1.
 fn crew_category(t: &Table, ctx: &Context) -> Option<Computed> {
     if !open_field(t, "crew") { return None; }
@@ -855,6 +917,10 @@ pub fn cross_object(folder: &str, t: &Table, ctx: &Context) -> Vec<Computed> {
             out.extend(same_airframe(t, ctx));
             out.extend(family_speed(t, ctx));
             out.extend(variant_structure(t, ctx, "airframe", &[("mass_empty", "kg"), ("fuel_internal", "kg")]));
+        }
+        "platforms/subsurface" => {
+            out.extend(admiralty_power(t, ctx));
+            out.extend(snorkel_range(t, ctx));
         }
         "platforms/ground" => {
             out.extend(crew_category(t, ctx));
@@ -1193,6 +1259,12 @@ mod tests {
         let c = cross_object("platforms/air", &jet("new", "Flanker-H", "airframe = \"dbs:aircraft:old\""), &ctx);
         assert!(c.iter().any(|c| c.field == "range_internal_altitude" && c.value == 2400000.0));
         assert!(c.iter().any(|c| c.field == "speed_max_sea_level" && c.value == 375.0));
+        let sub = |k: &str, extra: &str| tb(&format!("key = \"{k}\"\ncategory = \"ssk\"\n[displacement_submerged]\nvalue = 1000000.0\nclass = \"P\"\n[speed_max_submerged]\nvalue = 10.0\nclass = \"P\"\n{extra}"));
+        ctx.platforms.insert("dbs:subsurface:s1".into(), ("platforms/subsurface".into(), sub("s1", "[power]\nvalue = 2000000.0\nclass = \"P\"\n[range_snorkel]\nvalue = 8000000.0\nclass = \"P\"\n[range_snorkel_speed]\nvalue = 4.0\nclass = \"P\"\n")));
+        let c = cross_object("platforms/subsurface", &sub("s2", ""), &ctx);
+        assert!(c.iter().any(|c| c.field == "power" && (c.value - 2.0e6).abs() < 1.0));
+        assert!(c.iter().any(|c| c.field == "range_snorkel" && (c.value - 8.0e6).abs() < 1.0));
+        assert!(c.iter().any(|c| c.field == "range_snorkel_speed" && c.value == 4.0));
     }
 
     #[test]
