@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 28] = [
+pub const MODELS: [Model; 29] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -209,6 +209,13 @@ pub const MODELS: [Model; 28] = [
               stops (STANAG 4569 level, a calibre at a range): the penetration of that threat at that range, \
               taken from a published penetration of the round (interpolated linearly between two published \
               ranges).",
+    },
+    Model {
+        id: "side-category-v1",
+        doc: "Hull side armour (RHA equivalent) of a vehicle whose side protection is not published: median of \
+              the published side protections of the storm-dbs vehicles of the same category (steel plate, \
+              aluminium plate x 0.344, or published threat stopped / cos(angle)). Version 1: no size, era or \
+              add-on armour.",
     },
 ];
 
@@ -630,6 +637,32 @@ fn label<'a>(t: &'a Table, field: &str) -> Option<&'a str> {
     match t.get(field)? { Value::String(s) => Some(s), Value::Table(_) => text(t, field), _ => None }
 }
 
+/// Published hull side protection of a vehicle, RHA equivalent (steel, aluminium, or threat stopped).
+fn side_rha(o: &Table) -> Option<f64> {
+    if let Some(p) = pub_val(o, "threat_hull_side") {
+        return Some(p / math::cos(pub_val(o, "threat_angle_hull_side").unwrap_or(0.0)));
+    }
+    let s = pub_val(o, "steel_hull_side");
+    let a = pub_val(o, "aluminium_hull_side");
+    if s.is_none() && a.is_none() { return pub_val(o, "armour_hull_side"); }
+    Some(s.unwrap_or(0.0) + 0.344 * a.unwrap_or(0.0))
+}
+
+/// side-category-v1.
+fn side_category(t: &Table, ctx: &Context) -> Option<Computed> {
+    if !open_field(t, "armour_hull_side") { return None; }
+    if ["steel_hull_side", "aluminium_hull_side", "threat_hull_side"].iter().any(|f| t.contains_key(*f)) { return None; }
+    let cat = t.get("category")?.as_str()?;
+    if !matches!(cat, "main-battle-tank" | "infantry-fighting-vehicle" | "armoured-personnel-carrier") { return None; }
+    let me = t.get("key")?.as_str()?;
+    let sides: Vec<f64> = ctx.platforms.values().filter(|(f, o)| f == "platforms/ground" && o.get("category").and_then(Value::as_str) == Some(cat)
+        && o.get("key").and_then(Value::as_str) != Some(me)).filter_map(|(_, o)| side_rha(o)).collect();
+    let n = sides.len();
+    let v = median(sides)?;
+    Some(Computed { text: None, field: "armour_hull_side", value: (v * 1e4).round() / 1e4, unit: "m", model: MODELS[28].id, inputs: vec!["category"],
+        note: format!("médiane des protections latérales publiées de {n} véhicule(s) de la même catégorie") })
+}
+
 /// crew-category-v1.
 fn crew_category(t: &Table, ctx: &Context) -> Option<Computed> {
     if !open_field(t, "crew") { return None; }
@@ -825,6 +858,7 @@ pub fn cross_object(folder: &str, t: &Table, ctx: &Context) -> Vec<Computed> {
         }
         "platforms/ground" => {
             out.extend(crew_category(t, ctx));
+            out.extend(side_category(t, ctx));
             out.extend(gm_chassis(t, ctx));
             out.extend(variant_structure(t, ctx, "hull", &[("length", "m"), ("width", "m"), ("height", "m"), ("mass_combat", "kg"),
                 ("power", "W"), ("speed_max_road", "m/s"), ("range_road", "m"),
@@ -1147,6 +1181,12 @@ mod tests {
         assert!(c.iter().any(|c| c.field == "crew" && c.value == 4.0));
         assert!(c.iter().any(|c| c.field == "mass_combat" && c.value == 35500.0));
         assert!(c.iter().any(|c| c.field == "speed_max_road" && c.value == 18.0));
+        let tank = |k: &str, side: &str| tb(&format!("key = \"{k}\"\ncategory = \"main-battle-tank\"\n{side}"));
+        ctx.platforms.insert("dbs:ground:t1".into(), ("platforms/ground".into(), tank("t1", "[steel_hull_side]\nvalue = 0.08\nclass = \"P\"\n")));
+        ctx.platforms.insert("dbs:ground:t2".into(), ("platforms/ground".into(), tank("t2", "[threat_hull_side]\nvalue = 0.02\nclass = \"P\"\n")));
+        let c = cross_object("platforms/ground", &tank("t3", ""), &ctx);
+        assert!(c.iter().any(|c| c.field == "armour_hull_side" && (c.value - 0.05).abs() < 1e-9));
+        assert!(!cross_object("platforms/ground", &tank("t4", "[steel_hull_side]\nvalue = 0.03\nclass = \"P\"\n"), &ctx).iter().any(|c| c.field == "armour_hull_side"));
         let jet = |k: &str, nato: &str, extra: &str| tb(&format!("key = \"{k}\"\ncategory = \"fighter\"\nnato = \"{nato}\"\n{extra}\n[[engine]]\nkey = \"dbs:engine:{k}\"\n"));
         ctx.platforms.insert("dbs:aircraft:old".into(), ("platforms/air".into(), jet("old", "Flanker-H", "[range_internal_altitude]\nvalue = 3000000.0\nclass = \"P\"\n[speed_max_sea_level]\nvalue = 375.0\nclass = \"P\"\n")));
         for (k, sfc) in [("old", 2.0e-5), ("new", 2.5e-5)] { ctx.engines.insert(format!("dbs:engine:{k}"), tb(&format!("[sfc_dry]\nvalue = {sfc:e}\nclass = \"P\"\n"))); }
