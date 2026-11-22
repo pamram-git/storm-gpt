@@ -562,7 +562,9 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             }
             if let Some([la, lo]) = u.goto { orders.push(Command::Goto { unit: id, lat: la * DEG, lon: lo * DEG, speed }); }
             if p.domain == Domain::Subsurface { orders.push(Command::SetAltitude { unit: id, alt }); }
-            if p.domain == Domain::Air && u.patrol.is_none() && u.goto.is_none() { orders.push(Command::SetAltitude { unit: id, alt: u.alt_m.unwrap_or(6000.0) }); }
+            // The ordered height also holds for a transit (lot P10.44: an aircraft sent from its base
+            // to a point stayed at 300 m and burnt its fuel there).
+            if p.domain == Domain::Air && u.patrol.is_none() { orders.push(Command::SetAltitude { unit: id, alt: u.alt_m.unwrap_or(6000.0) }); }
             for o in orders { e.schedule(if parked { Tick(0) } else { at }, o); }
         }
     }

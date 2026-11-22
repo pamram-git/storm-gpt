@@ -76,10 +76,15 @@ impl Engine {
                 // A standing patrol is taken up again (lot P10.43: the stop cleared it and the
                 // aircraft flew straight on); otherwise the aircraft holds its heading.
                 if matches!(u.task, Task::Evade { .. }) {
-                    orders.push(match u.mission {
+                    // Short of fuel after the evasion (bingo, lot P10.44): straight home.
+                    let bingo = u.home.is_some() && match u.motion {
+                        Motion::Air(i) => self.world.resource::<super::AirModels>().0.get(i as usize).is_some_and(|am| u.fuel <= super::motion::bingo_fuel(am, &u)),
+                        _ => false,
+                    };
+                    orders.push(if bingo { Command::ReturnToBase { unit: id } } else { match u.mission {
                         super::Mission::Patrol { route, speed, alt: _ } => Command::Patrol { unit: id, route, speed, alt },
                         super::Mission::None => Command::Stop { unit: id },
-                    });
+                    } });
                 }
                 orders.push(Command::SetAltitude { unit: id, alt });
             }

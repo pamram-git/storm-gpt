@@ -119,7 +119,13 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
                     Mission::Patrol { route, speed: s, alt } => { n.cmd_alt = alt; n.cmd_spd = s; Task::Patrol { route, leg: 0, speed: s } }
                     Mission::None => Task::Idle,
                 };
-            } else { speed = f64::INFINITY; hdg_c = hdg; }
+            } else {
+                // Full afterburner, unless the fuel only just covers the way home: then the
+                // evasion is flown at military power (lot P10.44: a MiG-31 coming home burnt its
+                // last 2 t in one evasion and fell 35 km short).
+                speed = if u.home.is_some() && u.fuel <= 1.5 * bingo_fuel(m, u) { m.v_mil(u.alt) } else { f64::INFINITY };
+                hdg_c = hdg;
+            }
         }
         _ => {}
     }
