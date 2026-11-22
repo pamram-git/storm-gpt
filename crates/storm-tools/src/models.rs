@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 11] = [
+pub const MODELS: [Model; 12] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -95,7 +95,17 @@ pub const MODELS: [Model; 11] = [
               calibre, k the geometric mean of fill / d^3 over the guns whose HE fill is published in storm-dbs \
               (geometric similarity of shells: mass and fill grow as the cube of the calibre).",
     },
+    Model {
+        id: "load-factor-category-v1",
+        doc: "Limit manoeuvring load factor of an aircraft built on an airliner or business-jet airframe \
+              (categories aew, electronic-warfare, transport, tanker, maritime-patrol), from the transport \
+              category rule (14 CFR 25.337(b), CS 25.337(b)): n = 2.1 + 24000 / (W + 10000), W the maximum \
+              take-off weight in pounds, not less than 2.5 and not more than 3.8.",
+    },
 ];
+
+/// Platform categories built on transport-category airframes (load-factor-category-v1).
+const TRANSPORT_AIRFRAMES: [&str; 5] = ["aew", "electronic-warfare", "transport", "tanker", "maritime-patrol"];
 
 /// Representative lengths (m) and typical frontal cross-sections (m2) of rcs-air-size-v1.
 const AIR_RCS_TABLE: [(f64, f64); 5] = [(8.3, 1.0), (14.5, 2.0), (19.4, 6.0), (30.5, 40.0), (70.7, 100.0)];
@@ -415,6 +425,22 @@ pub fn explosive_fill(t: &Table, fr: &Fractions) -> Option<Computed> {
     })
 }
 
+/// load-factor-category-v1: limit load factor of a transport-category airframe.
+fn load_factor_category(t: &Table) -> Option<Computed> {
+    let cat = t.get("category")?.as_str()?;
+    if !TRANSPORT_AIRFRAMES.contains(&cat) || !open_field(t, "load_factor_max") { return None; }
+    let w_lb = pub_val(t, "mass_max")? / 0.453_592_37;
+    let n = (2.1 + 24000.0 / (w_lb + 10000.0)).clamp(2.5, 3.8);
+    Some(Computed {
+        field: "load_factor_max",
+        value: (n * 100.0).round() / 100.0,
+        unit: "1",
+        model: MODELS[11].id,
+        inputs: vec!["category", "mass_max"],
+        note: "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires".into(),
+    })
+}
+
 /// All the values the models derive for one object of a given folder.
 pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
     let mut out = Vec::new();
@@ -424,6 +450,7 @@ pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
             out.extend(rcs_air(t));
             out.extend(fuel_per_distance(t));
             out.extend(visual_detection(t));
+            out.extend(load_factor_category(t));
         }
         "platforms/ground" => out.extend(visual_detection(t)),
         "platforms/surface" => {
@@ -592,6 +619,18 @@ mod tests {
         // 350 km * 3^(-1/4) = 265.9 km
         assert_eq!(c[0].value, 265_900.0);
         assert_eq!(c[0].model, "radar-range-norm-v1");
+    }
+
+    #[test]
+    fn load_factor_transport_category() {
+        let heavy = "category = \"aew\"\n[mass_max]\nvalue = 147400.0\nunit = \"kg\"\nclass = \"P\"\n[load_factor_max]\nclass = \"I\"\n";
+        let c = compute_object("platforms/air", &heavy.parse().unwrap());
+        assert!(c.iter().any(|c| c.field == "load_factor_max" && c.value == 2.5));
+        let light = heavy.replace("147400.0", "4535.9");
+        let c = compute_object("platforms/air", &light.parse().unwrap());
+        assert!(c.iter().any(|c| c.field == "load_factor_max" && c.value == 3.3));
+        let fighter = heavy.replace("aew", "fighter");
+        assert!(!compute_object("platforms/air", &fighter.parse().unwrap()).iter().any(|c| c.field == "load_factor_max"));
     }
 
     #[test]
