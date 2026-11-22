@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 18] = [
+pub const MODELS: [Model; 19] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -140,6 +140,13 @@ pub const MODELS: [Model; 18] = [
         doc: "Internal fuel of a small drone whose tank is not published: maximum take-off mass minus empty \
               mass, the whole useful load, as in the ferry configuration (no payload) behind a published \
               ferry range.",
+    },
+    Model {
+        id: "turbofan-family-v1",
+        doc: "Afterburning turbofan whose figure is not published: dry and afterburning specific fuel \
+              consumption = geometric mean of the published values of the storm-dbs afterburning turbofans; \
+              dry thrust = afterburning thrust x geometric mean of the published dry / afterburning thrust \
+              ratios of the same engines. Replaces an analogy with a single engine by the family average.",
     },
 ];
 
@@ -612,11 +619,41 @@ fn radar_family(t: &Table, ctx: &Context) -> Vec<Computed> {
     out
 }
 
+/// True when the field may receive a computed value, an analogy (E) included.
+fn replaceable(t: &Table, f: &str) -> bool {
+    open_field(t, f) || t.get(f).and_then(Value::as_table).and_then(|q| q.get("class")).and_then(Value::as_str) == Some("E")
+}
+
+/// turbofan-family-v1.
+const AB_TURBOFAN: &str = "turbofan-afterburning";
+fn turbofan_family(t: &Table, ctx: &Context) -> Vec<Computed> {
+    let mut out = Vec::new();
+    if t.get("kind").and_then(Value::as_str) != Some(AB_TURBOFAN) { return out; }
+    let peers: Vec<&Table> = ctx.engines.values().filter(|e| e.get("kind").and_then(Value::as_str) == Some(AB_TURBOFAN)).collect();
+    for (field, label) in [("sfc_dry", "à sec"), ("sfc_afterburner", "avec postcombustion")] {
+        if !replaceable(t, field) { continue; }
+        let v: Vec<f64> = peers.iter().filter_map(|e| pub_val(e, field)).collect();
+        if let Some(m) = geo_mean(&v) {
+            out.push(Computed { text: None, field, value: round_sig(m), unit: "kg/(N.s)", model: MODELS[18].id, inputs: vec!["kind"],
+                note: format!("moyenne des consommations spécifiques {label} publiées de {} turbofans à postcombustion", v.len()) });
+        }
+    }
+    if replaceable(t, "thrust_dry") && let Some(ab) = pub_val(t, "thrust_afterburner") {
+        let r: Vec<f64> = peers.iter().filter_map(|e| Some(pub_val(e, "thrust_dry")? / pub_val(e, "thrust_afterburner")?)).collect();
+        if let Some(m) = geo_mean(&r) {
+            out.push(Computed { text: None, field: "thrust_dry", value: round_sig(ab * m), unit: "N", model: MODELS[18].id, inputs: vec!["kind", "thrust_afterburner"],
+                note: format!("poussée avec postcombustion × rapport moyen sec / postcombustion ({m:.3}) de {} turbofans publiés", r.len()) });
+        }
+    }
+    out
+}
+
 /// Values the cross-object models derive for one object.
 pub fn cross_object(folder: &str, t: &Table, ctx: &Context) -> Vec<Computed> {
     let mut out = Vec::new();
     match folder {
         "sensors" => out.extend(radar_family(t, ctx)),
+        "engines" => out.extend(turbofan_family(t, ctx)),
         "platforms/air" => {
             out.extend(same_airframe(t, ctx));
             out.extend(family_speed(t, ctx));
@@ -679,8 +716,8 @@ pub fn rewrite(text: &str, computed: &[Computed]) -> String {
         b.starts_with('[') && !b.starts_with("[[") && b.contains("class = \"C\"")
             && b.lines().any(|l| l.strip_prefix("model = \"").and_then(|m| m.strip_suffix('"')).is_some_and(known))
     };
-    // A computed value replaces the unknown (class I) table of the same field.
-    let replaced = |b: &str| computed.iter().any(|c| b.starts_with(&format!("[{}]\n", c.field)) && b.contains("class = \"I\""));
+    // A computed value replaces the unknown (class I) or analogy (class E) table of the same field.
+    let replaced = |b: &str| computed.iter().any(|c| b.starts_with(&format!("[{}]\n", c.field)) && (b.contains("class = \"I\"") || b.contains("class = \"E\"")));
     let kept: Vec<String> = blocks.into_iter().filter(|b| !generated(b) && !replaced(b)).collect();
     let mut out = String::new();
     let mut inserted = computed.is_empty();
@@ -750,7 +787,7 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
     let mut changed = 0;
     let mut values = 0;
     let ctx = context(root)?;
-    for folder in ["sensors", "platforms/air", "platforms/surface", "platforms/subsurface", "platforms/ground"] {
+    for folder in ["sensors", "engines", "platforms/air", "platforms/surface", "platforms/subsurface", "platforms/ground"] {
         let dir = root.join(folder);
         let Ok(rd) = std::fs::read_dir(&dir) else { continue };
         let mut paths: Vec<_> = rd.filter_map(|e| e.ok().map(|e| e.path()))
