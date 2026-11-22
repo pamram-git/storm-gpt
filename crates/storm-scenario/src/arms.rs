@@ -145,7 +145,9 @@ pub fn loadout_stores(p: &Platform, ph: Option<&storm_data::PlatformPhysics>, li
 
 fn fit_weapons_phys(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32>>, unit: UnitId, p: &Platform, fits: &[(String, u32)]) -> Result<(), String> {
     let mut a = Arsenal::default();
-    for (weapon, count) in fits.iter().filter(|(_, n)| *n > 0) {
+    // The direct-fire weapons of a ground combat vehicle fight through its ground kit (lot P10.42).
+    let direct: Vec<&str> = p.ground.as_ref().map(|g| g.value.ammo.iter().map(|x| x.weapon.as_str()).collect()).unwrap_or_default();
+    for (weapon, count) in fits.iter().filter(|(w, n)| *n > 0 && !direct.contains(&w.as_str())) {
         let ck = format!("wpn:{weapon}");
         let idx = match cache.get(&ck) {
             Some(i) => *i,

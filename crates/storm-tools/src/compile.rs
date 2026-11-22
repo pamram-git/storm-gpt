@@ -439,6 +439,97 @@ fn sensors_of(t: &Table) -> (Vec<Sensor>, Vec<String>) {
     (out, twins)
 }
 
+/// Model of the ground combat kits.
+pub const GROUND_KIT_MODEL: &str = "ground-kit-v1";
+
+/// ground-kit-v1: the direct-fire kit of a tank or fighting vehicle (main-battle-tank,
+/// infantry-fighting-vehicle) from its published armour, sights and rounds.
+/// - Armour by face from the platform fields `armour_<face>` (m RHA); a face with no value takes
+///   the side value (rear), half the side value (top), the hull front (turret front); the front
+///   faces carry `_ke` and `_ce`.
+/// - Sights: thermal generation (`thermal_generation`), laser rangefinder (`rangefinder`),
+///   stabiliser (`stabiliser_axes`); fire control 70/99 with a ballistic computer and laser
+///   rangefinder, 40 otherwise.
+/// - Rounds: the published load of each gun; split by the published `ap_rounds` and
+///   `atgm_rounds` of the weapon, else half armour-piercing (sabot for a gun of 100 mm and more)
+///   and half high explosive.
+/// - Size class (signature until the engine reads real dimensions): length × width × height / 15,
+///   1 to 6.
+fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<String, PlatformPhysics>, guns: &BTreeMap<String, Table>, weapons: &mut [Weapon]) -> Result<Vec<String>, String> {
+    let mut lines = Vec::new();
+    let mut direct: Vec<String> = Vec::new();
+    for t in read_folder(root, "platforms/ground")? {
+        let cat = s(&t, "category");
+        if cat != "main-battle-tank" && cat != "infantry-fighting-vehicle" { continue; }
+        let key = format!("dbs:ground:{}", s(&t, "key"));
+        let Some(p) = platforms.iter_mut().find(|p| p.key == key) else { continue };
+        let v = |f: &str| traced(&t, f);
+        let text = |f: &str| t.get(f).and_then(Value::as_table).and_then(|q| q.get("value")).and_then(Value::as_str).map(String::from);
+        // Armour by face.
+        let side_h = v("armour_hull_side");
+        let side_t = v("armour_turret_side").or_else(|| side_h.clone());
+        let rear = v("armour_rear").or_else(|| side_h.clone());
+        let top = v("armour_top").or_else(|| side_h.as_ref().map(|x| Traced { value: 0.5 * x.value, source: Source::Reconstructed { class: 'C', origin: GROUND_KIT_MODEL.into() }, confidence: Confidence::Estimated }));
+        let mut ke = BTreeMap::new();
+        let mut ce = BTreeMap::new();
+        // A turret front with no value of its own takes the hull front's.
+        let tf_ke = v("armour_turret_front_ke").or_else(|| v("armour_hull_front_ke"));
+        let tf_ce = v("armour_turret_front_ce").or_else(|| v("armour_hull_front_ce"));
+        for (face, k, c) in [(Face::HullFront, v("armour_hull_front_ke"), v("armour_hull_front_ce")), (Face::TurretFront, tf_ke, tf_ce),
+                             (Face::HullSide, side_h.clone(), None), (Face::TurretSide, side_t.clone(), None), (Face::HullRear, rear.clone(), None), (Face::TurretRear, rear.clone(), None), (Face::Top, top.clone(), None)] {
+            if let Some(k) = k { ke.insert(face, k); }
+            if let Some(c) = c { ce.insert(face, c); }
+        }
+        if ke.is_empty() { continue; }
+        p.armour = Armour { kinetic: ke, shaped: ce, era: None };
+        let era_kind = text("era").and_then(|e| EraKind::parse(&e));
+        let mut era = [0u8; 7];
+        if era_kind.is_some() { era[0] = 15; era[3] = 15; }
+        let laser = text("rangefinder").as_deref() == Some("laser");
+        let thermal = v("thermal_generation").map(|g| g.value as u32).unwrap_or(0);
+        let vision = match thermal { 0 => 0, 1 => 42, 2 => 47, _ => 52 };
+        let axes = v("stabiliser_axes").map(|a| a.value as u32).unwrap_or(0);
+        let size = match (p.length.as_ref(), p.width.as_ref(), p.height.as_ref()) {
+            (Some(l), Some(w), Some(h)) => (l.value * w.value * h.value / 15.0).round().clamp(1.0, 6.0) as u8,
+            _ => 3,
+        };
+        let mut ammo = Vec::new();
+        for st in physics.get(&key).map(|ph| ph.stores.as_slice()).unwrap_or_default() {
+            let Some(g) = guns.get(&st.weapon) else { continue };
+            let n = st.count.value;
+            let cal = traced(g, "caliber").map(|c| c.value).unwrap_or(0.0);
+            let atgm = traced(g, "atgm_rounds").map(|x| x.value as u32).unwrap_or(0).min(n);
+            let ap = traced(g, "ap_rounds").map(|x| x.value as u32).unwrap_or((n - atgm).div_ceil(2)).min(n - atgm);
+            let he = n - atgm - ap;
+            let (apr, sabot) = if cal >= 0.1 { (0, ap) } else { (ap, 0) };
+            ammo.push(GroundAmmo { mount: 0, weapon: st.weapon.clone(), he, ap: apr, heat: atgm, sabot });
+            direct.push(st.weapon.clone());
+        }
+        let smoke = v("smoke_salvos").map(|x| x.value as u32).unwrap_or(0);
+        lines.push(format!("- **{}** : blindage avant {:.0} mm (cinétique), flanc {:.0} mm ; {} ; caméra thermique {} ; {} coups.",
+            p.name, 1000.0 * p.armour.kinetic.get(&Face::TurretFront).or(p.armour.kinetic.get(&Face::HullFront)).map_or(0.0, |x| x.value),
+            1000.0 * side_h.as_ref().map_or(0.0, |x| x.value), if laser { "télémètre laser" } else { "sans télémètre laser" },
+            if thermal > 0 { format!("génération {thermal}") } else { "absente".into() }, ammo.iter().map(|a| a.he + a.ap + a.heat + a.sabot).sum::<u32>()));
+        p.ground = Some(Traced::new(GroundKit {
+            era_kind, era, aps: None, smoke, rangefinder: if laser { Rangefinder::Laser } else { Rangefinder::Optical }, vision,
+            fire_control: if laser { 70 } else { 40 }, stabiliser: axes, size, amphibious: false, ammo,
+        }, Source::Reconstructed { class: 'C', origin: GROUND_KIT_MODEL.into() }, Confidence::Estimated));
+    }
+    // Direct-fire properties of the weapons the kits use.
+    for w in weapons.iter_mut().filter(|w| direct.contains(&w.key)) {
+        let Some(g) = guns.get(&w.key) else { continue };
+        let cal = traced(g, "caliber").map(|c| c.value).unwrap_or(0.0);
+        if cal < 0.06 { w.kind = "autocannon_ground".into(); }
+        w.range_land_max = w.range_surface_max.clone();
+        w.penetration_kinetic = traced(g, "penetration_kinetic");
+        w.penetration_shaped = traced(g, "penetration_shaped");
+        let kr = traced(g, "penetration_range").map(|r| r.value).unwrap_or(0.0);
+        w.ground = Some(Traced::new(GroundWeapon { kinetic_range: kr, class: "dbs".into(), warhead: (cal * 1000.0).round() as u32, ..Default::default() },
+            Source::Reconstructed { class: 'C', origin: GROUND_KIT_MODEL.into() }, Confidence::Estimated));
+    }
+    Ok(lines)
+}
+
 fn weapon(ns: &str, t: &Table) -> Weapon {
     let range = traced(t, "range_max");
     let published = range.as_ref().map(|r| Traced {
@@ -748,6 +839,9 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
             if let Some(ph) = physics.get_mut(&key) { ph.stores = stores; ph.store_groups = groups; }
         }
     }
+    // Ground combat kits (ground-kit-v1) of the tanks and fighting vehicles.
+    let kit_lines = ground_kits(root, &mut platforms, &physics, &guns, &mut weapons)?;
+    report.push_str(&format!("\n## Combat terrestre ({GROUND_KIT_MODEL})\n\n{}\n", kit_lines.join("\n")));
     report.push_str(&format!("\n## Armes ({}, {})\n\n{}\n\nDotations manquantes et emplacements partagés :\n\n{}\n", crate::weapons::CALIB_MODEL, crate::weapons::SEEKER_MODEL,
         weapon_lines.join("\n"), store_lines.join("\n")));
     // Functional state of the compiled base: what the engine can actually use (goal: 100 %).

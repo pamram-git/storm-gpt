@@ -69,7 +69,8 @@ fn calibre(name: &str) -> f64 {
 pub fn direct_model(w: &Weapon) -> Option<DirectModel> {
     let g = w.ground.as_ref().map(|g| g.value.clone()).unwrap_or_default();
     let cat = w.kind.strip_prefix("dbs-").unwrap_or(&w.kind);
-    let cal = calibre(&w.name);
+    // Reconstructed base (lot P10.42): the calibre is published (mm, in `warhead`), not in the name.
+    let cal = if g.class == "dbs" { f64::from(g.warhead) } else { calibre(&w.name) };
     let gun_name = w.name.contains("Gun") && !w.name.contains("MG") && cal >= 60.0;
     let kind = if cat.starts_with("atgm") {
         DKind::Atgm { command: !FIRE_AND_FORGET.iter().any(|n| w.name.contains(n)) }
@@ -106,7 +107,7 @@ pub fn direct_model(w: &Weapon) -> Option<DirectModel> {
 
 /// Vehicle class for the effects of a hit, from the base class and the name.
 pub fn vclass(p: &Platform) -> VClass {
-    let c = p.class.to_ascii_lowercase();
+    let c = p.class.to_ascii_lowercase().replace('-', " ");
     if c.contains("mbt") || c.contains("tank") && !c.contains("destroyer") && !c.contains("anti") {
         let carousel = ["T-64", "T-72", "T-80", "T-90"].iter().any(|t| p.name.starts_with(t));
         VClass::Tank { carousel }

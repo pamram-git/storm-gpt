@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 25] = [
+pub const MODELS: [Model; 28] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -190,6 +190,24 @@ pub const MODELS: [Model; 25] = [
               Ships: the smallest standard fit of the Mk 36 SRBOC family (Wikipedia: two launchers on a small \
               combatant, 12 rounds; four launchers, 24 rounds) by full-load displacement, under 2 000 t: 12, \
               otherwise 24. Not applied when the platform lists a decoy store.",
+    },
+    Model {
+        id: "obliquity-v1",
+        doc: "Penetration of an armour-piercing round under normal incidence from a published penetration \
+              at an angle: line-of-sight thickness, P(0°) = P(θ) / cos θ (no ricochet, no slope effect).",
+    },
+    Model {
+        id: "aluminium-rha-v1",
+        doc: "Rolled homogeneous armour equivalent of a published aluminium alloy plate: equal mass \
+              efficiency against small and medium calibre armour-piercing rounds, so thickness x density \
+              ratio 2.7 / 7.85 = 0.344; a steel plate in front counts at its thickness.",
+    },
+    Model {
+        id: "threat-rha-v1",
+        doc: "Rolled homogeneous armour equivalent of a face whose protection is published as the threat it \
+              stops (STANAG 4569 level, a calibre at a range): the penetration of that threat at that range, \
+              taken from a published penetration of the round (interpolated linearly between two published \
+              ranges).",
     },
 ];
 
@@ -830,6 +848,7 @@ pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
         "platforms/ground" => {
             out.extend(visual_detection(t));
             out.extend(rcs_ground(t));
+            out.extend(ground_armour(t));
         }
         "platforms/surface" => {
             out.extend(visual_detection(t));
@@ -841,6 +860,43 @@ pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
             out.extend(sonar_ts(t));
         }
         _ => {}
+    }
+    out
+}
+
+/// obliquity-v1: penetration at normal incidence of a weapon published at an angle.
+fn obliquity(t: &Table) -> Vec<Computed> {
+    let (Some(p), Some(a)) = (num(t, "penetration_oblique"), num(t, "penetration_angle")) else { return vec![] };
+    if !open_field(t, "penetration_kinetic") || a >= 1.5 { return vec![]; }
+    vec![Computed { text: None, field: "penetration_kinetic", value: (p / math::cos(a) * 1e4).round() / 1e4, unit: "m", model: MODELS[25].id,
+        inputs: vec!["penetration_oblique", "penetration_angle"], note: format!("{:.0} mm / cos {:.0}°", p * 1e3, a / math::DEG) }]
+}
+
+/// aluminium-rha-v1 and threat-rha-v1: armour by face of a ground vehicle from published plates
+/// (`steel_<face>`, `aluminium_<face>`) or from the published penetration of the threat the face
+/// stops (`threat_<face>`, with `threat_angle_<face>` when given at an angle).
+fn ground_armour(t: &Table) -> Vec<Computed> {
+    const FACES: [(&str, &str, &str, &str, &str, &str, &str); 4] = [
+        ("hull_front", "steel_hull_front", "aluminium_hull_front", "threat_hull_front", "threat_angle_hull_front", "armour_hull_front_ke", "armour_hull_front_ce"),
+        ("turret_front", "steel_turret_front", "aluminium_turret_front", "threat_turret_front", "threat_angle_turret_front", "armour_turret_front_ke", "armour_turret_front_ce"),
+        ("hull_side", "steel_hull_side", "aluminium_hull_side", "threat_hull_side", "threat_angle_hull_side", "armour_hull_side", ""),
+        ("top", "steel_top", "aluminium_top", "threat_top", "threat_angle_top", "armour_top", ""),
+    ];
+    let mut out = Vec::new();
+    for (_, st, al, th, ang, ke, ce) in FACES {
+        let (value, model, inputs, note) = if let Some(a) = num(t, al) {
+            let s = num(t, st).unwrap_or(0.0);
+            (s + 0.344 * a, MODELS[26].id, vec![st, al], format!("{:.0} mm d'acier et {:.0} mm d'aluminium × 0,344", s * 1e3, a * 1e3))
+        } else if let Some(p) = num(t, th) {
+            let an = num(t, ang).unwrap_or(0.0);
+            (p / math::cos(an), MODELS[27].id, if an > 0.0 { vec![th, ang] } else { vec![th] }, format!("pénétration de la menace arrêtée{}", if an > 0.0 { format!(", {:.0} mm à {:.0}°", p * 1e3, an / math::DEG) } else { String::new() }))
+        } else { continue };
+        let value = (value * 1e4).round() / 1e4;
+        for f in [ke, ce] {
+            if !f.is_empty() && open_field(t, f) {
+                out.push(Computed { text: None, field: f, value, unit: "m", model, inputs: inputs.clone(), note: note.clone() });
+            }
+        }
     }
     out
 }
@@ -1042,6 +1098,7 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
                 t2.insert(c.field.into(), Value::Table(q));
             }
             computed.extend(tnt_factor(&t2, true));
+            computed.extend(obliquity(t));
             values += computed.len();
             let new = rewrite(&text, &computed);
             if new != text {
