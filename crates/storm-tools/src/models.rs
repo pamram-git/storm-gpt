@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 20] = [
+pub const MODELS: [Model; 22] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -154,6 +154,19 @@ pub const MODELS: [Model; 20] = [
               aircraft, `hull` for a vehicle: storm-dbs key of the original, with its source): the \
               structural quantities are those of the original. Aircraft: empty mass, internal fuel. Vehicle: \
               length, width, height, combat mass, engine power, road speed and range.",
+    },
+    Model {
+        id: "sonar-ts-v1",
+        doc: "Active sonar target strength of a submarine: 25 dB, the typical beam-aspect value of a \
+              submarine (Discovery of Sound in the Sea, University of Rhode Island, 'Sonar equation \
+              example: active sonar'). Version 1: one value for every aspect and size.",
+    },
+    Model {
+        id: "rcs-ground-size-v1",
+        doc: "Radar cross-section of a ground vehicle from its length: 100 m2 for an automobile (MIT Lincoln \
+              Laboratory, Introduction to Radar Systems, 'Examples of radar cross sections'), placed at a \
+              representative length of 4.5 m, proportional to the square of the length. Version 1: size \
+              only, no shape, armour slope or band.",
     },
 ];
 
@@ -480,6 +493,24 @@ pub fn explosive_fill(t: &Table, fr: &Fractions) -> Option<Computed> {
     })
 }
 
+/// sonar-ts-v1: target strength of a submarine.
+fn sonar_ts(t: &Table) -> Option<Computed> {
+    if !open_field(t, "target_strength") { return None; }
+    Some(Computed { text: None, field: "target_strength", value: 25.0, unit: "dB", model: MODELS[20].id, inputs: vec!["category"],
+        note: "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)".into() })
+}
+
+/// rcs-ground-size-v1: cross-section of a ground vehicle.
+const CAR_LENGTH: f64 = 4.5;
+const CAR_RCS: f64 = 100.0;
+fn rcs_ground(t: &Table) -> Option<Computed> {
+    if !open_field(t, "rcs_front") { return None; }
+    let l = num(t, "length")?;
+    if l <= 0.0 { return None; }
+    Some(Computed { text: None, field: "rcs_front", value: round_sig(CAR_RCS * (l / CAR_LENGTH) * (l / CAR_LENGTH)), unit: "m2", model: MODELS[21].id,
+        inputs: vec!["length"], note: "SER d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m), version 1 : taille seule".into() })
+}
+
 /// fuel-useful-load-v1: internal fuel of a small drone.
 fn fuel_useful_load(t: &Table) -> Option<Computed> {
     if t.get("category").and_then(Value::as_str) != Some("tactical-drone") || !open_field(t, "fuel_internal") { return None; }
@@ -704,12 +735,18 @@ pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
             out.extend(load_factor_category(t));
             out.extend(fuel_useful_load(t));
         }
-        "platforms/ground" => out.extend(visual_detection(t)),
+        "platforms/ground" => {
+            out.extend(visual_detection(t));
+            out.extend(rcs_ground(t));
+        }
         "platforms/surface" => {
             out.extend(rcs_ship(t, "displacement_full"));
             out.extend(noise_ross(t));
         }
-        "platforms/subsurface" => out.extend(rcs_ship(t, "displacement_surfaced")),
+        "platforms/subsurface" => {
+            out.extend(rcs_ship(t, "displacement_surfaced"));
+            out.extend(sonar_ts(t));
+        }
         _ => {}
     }
     out

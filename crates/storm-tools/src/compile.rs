@@ -175,8 +175,10 @@ fn signatures(t: &Table) -> Option<Signatures> {
         let at = |f: f64| n - 20.0 * storm_core::math::log10(f / 1000.0);
         [all(at(200.0)), all(at(3000.0)), all(at(7500.0)), all(at(20_000.0))]
     });
-    if vis.is_none() && noise.is_none() { return None; }
-    Some(Signatures { visual_detection: vis.map(all), visual_classification: vis.map(|v| all(v / 4.0)), noise, ..Default::default() })
+    // Active sonar: the engine reads an area (m2), 10 log10 of which is the target strength.
+    let sonar = val(t, "target_strength").map(|ts| all(storm_core::math::pow(10.0, ts / 10.0)));
+    if vis.is_none() && noise.is_none() && sonar.is_none() { return None; }
+    Some(Signatures { visual_detection: vis.map(all), visual_classification: vis.map(|v| all(v / 4.0)), noise, sonar_active: sonar, ..Default::default() })
 }
 
 /// staying-power-beall-v1: explosive (kg TNT) that puts a ship out of action, Beall's fit on
@@ -207,7 +209,7 @@ fn platform_gaps(domain: Domain, p: &Platform) -> Vec<&'static str> {
         }
         Domain::Surface | Domain::Subsurface => {
             if p.signatures.as_ref().is_none_or(|s| s.value.noise.is_none()) { g.push("bruit rayonné par bande"); }
-            g.push("surface sonar active (indice de cible)");
+            if p.signatures.as_ref().is_none_or(|s| s.value.sonar_active.is_none()) { g.push("surface sonar active (indice de cible)"); }
             if p.propulsion.is_none() { g.push("propulsion et réserves (endurance)"); }
             g.push("montures et soutes d'armes");
             if p.protection.is_none() { g.push("zones de dégâts par compartiment (une résistance globale, Beall, pour l'instant)"); }
@@ -365,7 +367,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
         for t in read_folder(root, folder)? {
             let mut p = platform(ns, domain, &t);
             physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max"), stores: Vec::new(), staying_power: staying_power(&t, domain), store_groups: Vec::new() });
-            if let Some(sg) = signatures(&t) { p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin: "visual-johnson-v1, noise-ross-v1".into() }, Confidence::Estimated)); }
+            if let Some(sg) = signatures(&t) { p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin: "visual-johnson-v1, noise-ross-v1, sonar-ts-v1".into() }, Confidence::Estimated)); }
             if matches!(domain, Domain::Surface | Domain::Subsurface) {
                 match sea_propulsion(&t, domain == Domain::Subsurface) {
                     Ok((e, tanks, line)) => {
