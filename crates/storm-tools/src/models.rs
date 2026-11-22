@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 35] = [
+pub const MODELS: [Model; 36] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -262,6 +262,13 @@ pub const MODELS: [Model; 35] = [
               upper frequencies, power the geometric mean of the published powers, range from that power by \
               cnr-range-power-v1, data mode when most published radios have one. Version 1: one radio for \
               every army.",
+    },
+    Model {
+        id: "turbojet-family-v1",
+        doc: "Dry specific fuel consumption of a turbojet whose figure is not published: geometric mean of the \
+              published dry consumptions of the storm-dbs turbojets (afterburning or not). The flow is then \
+              recalibrated on the published range by perf-aircraft-v1, so the value sets the shape of the \
+              performance table rather than the range. Version 1: no pressure-ratio term.",
     },
 ];
 
@@ -881,6 +888,16 @@ fn turbofan_family(t: &Table, ctx: &Context) -> Vec<Computed> {
     out
 }
 
+/// turbojet-family-v1.
+fn turbojet_family(t: &Table, ctx: &Context) -> Option<Computed> {
+    let jet = |e: &Table| e.get("kind").and_then(Value::as_str).is_some_and(|k| k.starts_with("turbojet"));
+    if !jet(t) || !replaceable(t, "sfc_dry") { return None; }
+    let v: Vec<f64> = ctx.engines.values().filter(|e| jet(e)).filter_map(|e| pub_val(e, "sfc_dry")).collect();
+    let m = geo_mean(&v)?;
+    Some(Computed { text: None, field: "sfc_dry", value: round_sig(m), unit: "kg/(N.s)", model: MODELS[35].id, inputs: vec!["kind"],
+        note: format!("moyenne des consommations spécifiques à sec publiées de {} turboréacteur(s)", v.len()) })
+}
+
 /// variant-structure-v1.
 fn variant_structure(t: &Table, ctx: &Context, link: &str, fields: &[(&'static str, &'static str)]) -> Vec<Computed> {
     let mut out = Vec::new();
@@ -940,7 +957,7 @@ pub fn cross_object(folder: &str, t: &Table, ctx: &Context) -> Vec<Computed> {
     let mut out = Vec::new();
     match folder {
         "sensors" => out.extend(radar_family(t, ctx)),
-        "engines" => out.extend(turbofan_family(t, ctx)),
+        "engines" => { out.extend(turbofan_family(t, ctx)); out.extend(turbojet_family(t, ctx)); }
         "platforms/surface" => {
             out.extend(height_length(t, ctx, folder));
             out.extend(decoy_load(t, ctx, folder));
