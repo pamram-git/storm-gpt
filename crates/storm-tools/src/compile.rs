@@ -426,7 +426,11 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     for t in read_folder(root, "munitions")? {
         let tr = |f: &str| traced(&t, f);
         let (w, line) = crate::weapons::munition(&t, &tr);
-        weapon_lines.push(format!("- **{}** : {line}.", s(&t, "name")));
+        let fill = match &w.explosive_mass {
+            Some(x) => format!("explosif {} kg", x.value),
+            None => "explosif inconnu : pas de dégâts de souffle".to_string(),
+        };
+        weapon_lines.push(format!("- **{}** : {line} ; {fill}.", s(&t, "name")));
         weapon_physics.insert(format!("dbs:munition:{}", s(&t, "key")), w);
     }
     let guns: BTreeMap<String, Table> = read_folder(root, "weapons")?.into_iter().map(|t| (format!("dbs:weapon:{}", s(&t, "key")), t)).collect();

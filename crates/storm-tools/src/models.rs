@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 7] = [
+pub const MODELS: [Model; 8] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -68,6 +68,14 @@ pub const MODELS: [Model; 7] = [
               DT displacement in tonnes. Fitted on cavitating propellers at service speed, above 100 Hz. \
               Stored at the reference point (1 kHz, 10 kn); the engine scales with speed and frequency. \
               Not applied to submerged submarines.",
+    },
+    Model {
+        id: "explosive-fraction-v1",
+        doc: "Explosive fill of a munition whose fill is not published: warhead mass times the mean ratio \
+              explosive / warhead of the munitions of the same family whose two masses are published (class P) \
+              in storm-dbs. Families: torpedo (bulk charge), anti-air missile (air-to-air and surface-to-air, \
+              fragmentation or rod), strike missile (anti-ship and land-attack, penetrating or blast). \
+              The ratio is recomputed from the repository at each run, so a newly published fill refines it.",
     },
 ];
 
@@ -242,6 +250,63 @@ fn noise_ross(t: &Table) -> Option<Computed> {
     })
 }
 
+/// Family of a munition for explosive-fraction-v1, from its kind.
+fn warhead_family(t: &Table) -> Option<&'static str> {
+    let kind = t.get("kind")?.as_str()?;
+    if kind.contains("torpedo") { return Some("torpedo"); }
+    match kind {
+        "air-to-air-missile" | "surface-to-air-missile" => Some("anti-air"),
+        "anti-ship-missile" | "land-attack-cruise-missile" => Some("strike"),
+        _ => None,
+    }
+}
+
+/// Published fill ratio of a munition (both masses class P).
+fn published_ratio(t: &Table) -> Option<f64> {
+    let pub_num = |f: &str| -> Option<f64> {
+        let q = t.get(f)?.as_table()?;
+        if q.get("class")?.as_str()? != "P" { return None; }
+        match q.get("value")? { Value::Float(x) => Some(*x), Value::Integer(i) => Some(*i as f64), _ => None }
+    };
+    let w = pub_num("warhead_mass")?;
+    let e = pub_num("explosive_mass")?;
+    (w > 0.0).then(|| e / w)
+}
+
+/// Reference ratios by family: (mean ratio, keys of the reference munitions), in key order.
+pub type Fractions = std::collections::BTreeMap<&'static str, (f64, Vec<String>)>;
+
+pub fn explosive_fractions(munitions: &[(String, Table)]) -> Fractions {
+    let mut acc: std::collections::BTreeMap<&'static str, (f64, Vec<String>)> = Default::default();
+    for (key, t) in munitions {
+        if let (Some(f), Some(r)) = (warhead_family(t), published_ratio(t)) {
+            let e = acc.entry(f).or_default();
+            e.0 += r;
+            e.1.push(key.clone());
+        }
+    }
+    acc.into_iter().map(|(f, (sum, keys))| (f, (sum / keys.len() as f64, keys))).collect()
+}
+
+/// explosive-fraction-v1: explosive fill from the warhead mass and the family ratio.
+pub fn explosive_fill(t: &Table, fr: &Fractions) -> Option<Computed> {
+    if let Some(q) = t.get("explosive_mass").and_then(Value::as_table)
+        && q.get("class").and_then(Value::as_str) != Some("C") { return None; }
+    let w = num(t, "warhead_mass")?;
+    let (ratio, refs) = fr.get(warhead_family(t)?)?;
+    if w <= 0.0 { return None; }
+    let pct = (ratio * 1000.0).round() / 10.0;
+    Some(Computed {
+        field: "explosive_mass",
+        value: round_sig(w * ratio),
+        unit: "kg",
+        model: MODELS[7].id,
+        inputs: vec!["warhead_mass"],
+        note: format!("{} % de la charge, moyenne des charges publiées de la même famille : {}",
+                      format!("{pct}").replace('.', ","), refs.join(", ")),
+    })
+}
+
 /// All the values the models derive for one object of a given folder.
 pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
     let mut out = Vec::new();
@@ -336,6 +401,31 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
             }
         }
     }
+    // Munitions: two passes, the family ratios first (from the published fills), then the fills.
+    let dir = root.join("munitions");
+    if let Ok(rd) = std::fs::read_dir(&dir) {
+        let mut paths: Vec<_> = rd.filter_map(|e| e.ok().map(|e| e.path()))
+            .filter(|p| p.extension().is_some_and(|x| x == "toml")).collect();
+        paths.sort();
+        let mut items = Vec::new();
+        for p in &paths {
+            let text = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
+            let t: Table = text.parse().map_err(|e| format!("{}: {e}", p.display()))?;
+            let key = t.get("key").and_then(Value::as_str).unwrap_or_default().to_string();
+            items.push((key, t));
+        }
+        let fr = explosive_fractions(&items);
+        for (p, (_, t)) in paths.iter().zip(&items) {
+            let text = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
+            let computed: Vec<Computed> = explosive_fill(t, &fr).into_iter().collect();
+            values += computed.len();
+            let new = rewrite(&text, &computed);
+            if new != text {
+                std::fs::write(p, &new).map_err(|e| format!("{}: {e}", p.display()))?;
+                changed += 1;
+            }
+        }
+    }
     Ok((changed, values))
 }
 
@@ -413,6 +503,22 @@ mod tests {
         let c = noise_ross(&t).unwrap();
         // 94 + 9 log10(9650) = 129.86 dB
         assert_eq!(c.value, 129.9);
+    }
+
+    #[test]
+    fn explosive_fill_from_family_ratio() {
+        let m = |k: &str, kind: &str, w: f64, e: Option<f64>| -> (String, Table) {
+            let mut src = format!("key = \"{k}\"\nkind = \"{kind}\"\n[warhead_mass]\nvalue = {w:?}\nunit = \"kg\"\nclass = \"P\"\nsource = \"x\"\n");
+            if let Some(e) = e { src += &format!("[explosive_mass]\nvalue = {e:?}\nunit = \"kg\"\nclass = \"P\"\nsource = \"x\"\n"); }
+            (k.to_string(), src.parse().unwrap())
+        };
+        let items = vec![m("a", "anti-ship-missile", 224.0, Some(97.5)), m("b", "anti-ship-missile", 145.0, None),
+                         m("c", "heavyweight-torpedo", 300.0, Some(300.0)), m("d", "surface-to-air-missile", 70.0, None)];
+        let fr = explosive_fractions(&items);
+        let b = explosive_fill(&items[1].1, &fr).unwrap();
+        assert_eq!(b.value, 63.1); // 145 * 97.5 / 224
+        assert!(explosive_fill(&items[0].1, &fr).is_none()); // published fill kept
+        assert!(explosive_fill(&items[3].1, &fr).is_none()); // no anti-air reference
     }
 
     #[test]

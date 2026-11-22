@@ -71,8 +71,8 @@ pub fn weapon_model(w: &Weapon, base: &Base) -> Option<WeaponModel> {
 /// Engine weapon type from the physics of the reconstructed base (format 11, lot P10.3), without
 /// any imported record: family, envelope by target domain, calibrated kinematics, seeker from
 /// the guidance (half field of view 30°, template), lethal radius from the explosive mass.
-/// Until the explosive fill is sourced, half the warhead mass stands for it (to be decided by P).
-pub const EXPLOSIVE_SHARE: f64 = 0.5;
+/// The explosive fill comes from storm-dbs: published (class P) or derived by explosive-fraction-v1
+/// (class C); a munition without one does no blast damage and is listed in the compilation report.
 pub fn weapon_model_phys(name: &str, w: &storm_data::WeaponPhysics) -> Option<WeaponModel> {
     use storm_data::{Guidance, WeaponClass};
     let kind = match w.class? {
@@ -86,7 +86,7 @@ pub fn weapon_model_phys(name: &str, w: &storm_data::WeaponPhysics) -> Option<We
     let range_max = [pick(w.targets[0], range), pick(w.targets[1], range), pick(w.targets[2], range), pick(w.targets[3], range)];
     let range_min = [pick(w.targets[0], rmin), pick(w.targets[1], rmin), pick(w.targets[2], rmin), pick(w.targets[3], rmin)];
     let speed = w.speed.as_ref().map(|v| v.value).unwrap_or(300.0);
-    let explosive = w.explosive_mass.as_ref().map(|x| x.value).or_else(|| w.warhead_mass.as_ref().map(|x| x.value * EXPLOSIVE_SHARE)).unwrap_or(0.0);
+    let explosive = w.explosive_mass.as_ref().map(|x| x.value).unwrap_or(0.0);
     let seeker = w.seeker_range.as_ref().and_then(|r| {
         let k = match w.guidance? {
             Guidance::ActiveRadar => SeekerKind::ActiveRadar, Guidance::SemiActive => SeekerKind::SemiActive, Guidance::Infrared => SeekerKind::Infrared,
@@ -107,7 +107,7 @@ pub fn weapon_model_phys(name: &str, w: &storm_data::WeaponPhysics) -> Option<We
         decoy: match w.class? { WeaponClass::Chaff => Some(DecoyKind::Chaff), WeaponClass::Flare => Some(DecoyKind::Flare), WeaponClass::AcousticDecoy => Some(DecoyKind::Acoustic), _ => None },
         cep: [0.0, 0.0], rounds: 1,
         torpedo: (kind == WeaponKind::Torpedo).then_some(TorpedoRun { cruise_speed: speed, cruise_range: range, full_speed: speed, full_range: range }),
-        wire: kind == WeaponKind::Torpedo && explosive >= 150.0 * EXPLOSIVE_SHARE,
+        wire: kind == WeaponKind::Torpedo && explosive >= 150.0,
         // Explosive mass as damage (kg TNT), the unit of the staying power of reconstructed ships.
         damage: explosive,
         // Radar cross-section of the munition from ahead: its body cross-section (optical region).
