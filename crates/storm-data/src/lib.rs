@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 /// Base format version; bumped on every incompatible change of these types.
 pub mod app6;
 
-pub const BASE_FORMAT: u32 = 12;
+pub const BASE_FORMAT: u32 = 13;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -906,7 +906,10 @@ pub struct StoreFit { pub weapon: String, pub count: Traced<u32>, pub group: Opt
 
 /// Family of a weapon of the reconstructed base (STORM taxonomy).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum WeaponClass { Missile, Gun, Rocket, Bomb, Torpedo, Chaff, Flare, AcousticDecoy }
+pub enum WeaponClass { Missile, Gun, Rocket, Bomb, Torpedo, Chaff, Flare, AcousticDecoy,
+    /// Indirect fire on a ballistic trajectory (format 13, lot P10.64): howitzers, artillery rockets,
+    /// ballistic missiles.
+    Indirect }
 
 /// Terminal guidance of a weapon of the reconstructed base.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -932,6 +935,40 @@ pub struct WeaponPhysics {
     pub kinematics: Option<Traced<Kinematics>>,
     /// Range at which the seeker acquires its target (m).
     pub seeker_range: Option<Traced<f64>>,
+    /// Circular error probable of an indirect-fire weapon at its maximum range (m, format 13):
+    /// constant for a guided round, proportional to the range for an unguided one.
+    pub cep: Option<Traced<f64>>,
+}
+
+/// Weapon physics of format 12 (before the circular error probable), read and converted on load.
+#[derive(Deserialize)]
+struct WeaponPhysicsV12 {
+    warhead_mass: Option<Traced<f64>>,
+    explosive_mass: Option<Traced<f64>>,
+    class: Option<WeaponClass>,
+    guidance: Option<Guidance>,
+    targets: [bool; 4],
+    range_max: Option<Traced<f64>>,
+    range_min: Option<Traced<f64>>,
+    speed: Option<Traced<f64>>,
+    rate_of_fire: Option<Traced<f64>>,
+    kinematics: Option<Traced<Kinematics>>,
+    seeker_range: Option<Traced<f64>>,
+}
+
+/// Base of format 12, read and converted on load.
+#[derive(Deserialize)]
+struct BaseV12 {
+    format: u32,
+    theatre: String,
+    year: u16,
+    platforms: Vec<Platform>,
+    sensors: Vec<Sensor>,
+    weapons: Vec<Weapon>,
+    formations: Vec<Formation>,
+    comms: Vec<Comm>,
+    physics: BTreeMap<String, PlatformPhysics>,
+    weapon_physics: BTreeMap<String, WeaponPhysicsV12>,
 }
 
 /// Base of format 10 (before the physical quantities), read and converted on load.
@@ -973,6 +1010,16 @@ impl Base {
                 let _ = o.format;
                 return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
                     weapons: o.weapons, formations: o.formations, comms: o.comms, physics: BTreeMap::new(), weapon_physics: BTreeMap::new() });
+            }
+            if v == 12 {
+                // Format 12 differs only by the circular error probable of the weapons.
+                let o: BaseV12 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
+                let _ = o.format;
+                let weapon_physics = o.weapon_physics.into_iter().map(|(k, w)| (k, WeaponPhysics { warhead_mass: w.warhead_mass, explosive_mass: w.explosive_mass,
+                    class: w.class, guidance: w.guidance, targets: w.targets, range_max: w.range_max, range_min: w.range_min, speed: w.speed,
+                    rate_of_fire: w.rate_of_fire, kinematics: w.kinematics, seeker_range: w.seeker_range, cep: None })).collect();
+                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
+                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics, weapon_physics });
             }
             if v != BASE_FORMAT { return Err(BaseError::Format(v)); }
         }

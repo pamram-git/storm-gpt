@@ -122,6 +122,15 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                 let w = e.direct_model(*model).map(|m| m.name.clone()).unwrap_or_default();
                 (*at, true, "tir", t("log.direct_shot", &[&unit_name(*shooter), &w, &t(round_key(*round), &[]), &unit_name(*target), &format!("{:.0}", p_hit * 100.0)]))
             }
+            Event::Blast { t: at, munition, target, miss, effect } => {
+                let by = munition_of(*munition);
+                let ours = by.is_some_and(|(s, _)| mine(s));
+                if !ours && !mine(*target) { continue; }
+                if *effect == Effect::None && !mine(*target) { continue; }
+                let w = by.map(|(_, w)| weapon(w)).unwrap_or_default();
+                let eff = match effect { Effect::None => "log.no_effect", Effect::Damaged => "log.damaged", Effect::Killed => "log.killed", Effect::Exploded => "log.cookoff" };
+                (*at, ours, if *effect == Effect::None { "rate" } else { "touche" }, t("log.blast", &[&w, &unit_name(*target), &t(eff, &[]), &format!("{miss:.0}")]))
+            }
             Event::DirectResult { t: at, shot, shooter, target, result } => {
                 let ours = mine(*shooter);
                 if !ours && !mine(*target) { continue; }

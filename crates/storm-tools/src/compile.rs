@@ -771,7 +771,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
         let tr = |f: &str| traced(&t, f);
         let (w, line) = crate::weapons::munition(&t, &tr);
         let fill = match &w.explosive_mass {
-            Some(x) => format!("explosif {} kg", x.value),
+            Some(x) => format!("explosif {} kg", (x.value * 10.0).round() / 10.0),
             None => "explosif inconnu : pas de dégâts de souffle".to_string(),
         };
         weapon_lines.push(format!("- **{}** : {line} ; {fill}.", s(&t, "name")));
@@ -789,7 +789,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     }
     for (k, t) in &guns {
         let tr = |f: &str| traced(t, f);
-        weapon_physics.insert(k.clone(), crate::weapons::gun(&tr, gun_targets.get(k).copied().unwrap_or([false, true, true, false])));
+        weapon_physics.insert(k.clone(), crate::weapons::gun(t.get("kind").and_then(|v| v.as_str()).unwrap_or(""), &tr, gun_targets.get(k).copied().unwrap_or([false, true, true, false])));
     }
     let mut store_lines = Vec::new();
     for (folder, ns, _) in FOLDERS {
@@ -854,7 +854,8 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     for (prefix, label) in [("dbs:munition:", "Munitions actives (portée, cinématique ou vitesse)"), ("dbs:weapon:", "Canons actifs (portée et vitesse initiale)")] {
         let decoy = |w: &WeaponPhysics| matches!(w.class, Some(WeaponClass::Chaff | WeaponClass::Flare | WeaponClass::AcousticDecoy));
         let list: Vec<(&String, &WeaponPhysics)> = weapon_physics.iter().filter(|(k, w)| k.starts_with(prefix) && !decoy(w)).collect();
-        let active = |w: &WeaponPhysics| w.class.is_some() && w.range_max.as_ref().is_some_and(|r| r.value > 0.0) && w.speed.is_some();
+        // Indirect fire flies its lob from the range alone (lot P10.64).
+        let active = |w: &WeaponPhysics| w.class.is_some() && w.range_max.as_ref().is_some_and(|r| r.value > 0.0) && (w.speed.is_some() || w.class == Some(WeaponClass::Indirect));
         let (ok, ko): (Vec<_>, Vec<_>) = list.iter().partition(|(_, w)| active(w));
         fun.push_str(&row(label, ok.iter().map(|(k, _)| k.as_str()).collect(), ko.iter().map(|(k, _)| format!("`{k}`")).collect()));
         let (ok, ko): (Vec<_>, Vec<_>) = list.iter().partition(|(_, w)| w.explosive_mass.as_ref().is_some_and(|x| x.value > 0.0));

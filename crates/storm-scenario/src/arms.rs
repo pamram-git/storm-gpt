@@ -79,6 +79,7 @@ pub fn weapon_model_phys(name: &str, w: &storm_data::WeaponPhysics) -> Option<We
         WeaponClass::Missile => WeaponKind::Missile, WeaponClass::Gun => WeaponKind::Gun, WeaponClass::Rocket => WeaponKind::Rocket,
         WeaponClass::Bomb => WeaponKind::Bomb, WeaponClass::Torpedo => WeaponKind::Torpedo,
         WeaponClass::Chaff | WeaponClass::Flare | WeaponClass::AcousticDecoy => WeaponKind::Decoy,
+        WeaponClass::Indirect => WeaponKind::Indirect,
     };
     let is_decoy = matches!(w.class?, WeaponClass::Chaff | WeaponClass::Flare | WeaponClass::AcousticDecoy);
     // A decoy is released at the dispensing unit: no envelope.
@@ -107,7 +108,13 @@ pub fn weapon_model_phys(name: &str, w: &storm_data::WeaponPhysics) -> Option<We
         kin, profile, stage: None, seeker,
         lethal_radius: storm_core::engine::weapons::lethal_radius(explosive),
         decoy: match w.class? { WeaponClass::Chaff => Some(DecoyKind::Chaff), WeaponClass::Flare => Some(DecoyKind::Flare), WeaponClass::AcousticDecoy => Some(DecoyKind::Acoustic), _ => None },
-        cep: [0.0, 0.0], rounds: 1,
+        // Indirect fire (lot P10.64): the CEP at maximum range, constant for a guided round,
+        // proportional to the range for an unguided one; 0.64 % of the range when none is given.
+        cep: if kind == WeaponKind::Indirect {
+            let at_max = w.cep.as_ref().map(|c| c.value).filter(|c| *c > 0.0);
+            if matches!(w.guidance, Some(Guidance::Unguided) | None) { [0.0, at_max.map(|c| c / range).unwrap_or(0.0064)] } else { [at_max.unwrap_or(10.0), 0.0] }
+        } else { [0.0, 0.0] },
+        rounds: 1,
         torpedo: (kind == WeaponKind::Torpedo).then_some(TorpedoRun { cruise_speed: speed, cruise_range: range, full_speed: speed, full_range: range }),
         wire: kind == WeaponKind::Torpedo && explosive >= 150.0,
         // Explosive mass as damage (kg TNT), the unit of the staying power of reconstructed ships.

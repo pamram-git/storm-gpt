@@ -69,6 +69,7 @@
 "log.pok" = " (PoK source importée {0} %)"
 "log.pass" = " (passage {0} m)"
 "log.effect" = "{0} → {1} : {2}{3}"
+"log.blast" = "{0} → {1} : {2} (éclatement à {3} m)"
 "log.shot_down" = "{0} de {1} abattu en vol"
 "log.lost" = "{0} de {1} : {2}"
 "log.loss.missed" = "manqué"

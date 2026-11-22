@@ -920,7 +920,7 @@ impl Engine {
         if let Some(a) = self.world.resource::<weapons::Arsenals>().0.get(&unit) {
             for l in &a.launchers {
                 let Some(m) = models.get(l.weapon as usize) else { continue };
-                if !matches!(m.kind, weapons::WeaponKind::Missile | weapons::WeaponKind::Gun | weapons::WeaponKind::Rocket | weapons::WeaponKind::Bomb | weapons::WeaponKind::Torpedo) { continue; }
+                if !matches!(m.kind, weapons::WeaponKind::Missile | weapons::WeaponKind::Gun | weapons::WeaponKind::Rocket | weapons::WeaponKind::Bomb | weapons::WeaponKind::Torpedo | weapons::WeaponKind::Indirect) { continue; }
                 let rounds = l.ready + l.reserve + a.stores.iter().filter(|s| s.weapon == l.weapon).map(|s| s.count).sum::<u32>();
                 if rounds > 0 { reach = reach.max(m.range_max[d]); }
             }

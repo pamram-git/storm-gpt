@@ -34,11 +34,24 @@ pub const LOG_MAX: usize = 4096;
 
 /// Family of a weapon.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-pub enum WeaponKind { Missile, Gun, Rocket, Bomb, Torpedo, Decoy, Other }
+pub enum WeaponKind { Missile, Gun, Rocket, Bomb, Torpedo, Decoy, Other,
+    /// Indirect fire on a ballistic trajectory at a point on the ground (lot P10.64): howitzer
+    /// shells, artillery rockets, ballistic missiles. `cep` holds the circular error probable as
+    /// [constant part (m), part per metre of range]: guided rounds use the first, unguided the second.
+    Indirect }
 
 /// Target domain index: air, surface, land, subsurface (the order of the equipment base).
 pub fn domain_index(bits: u8) -> Option<usize> {
     if bits & AIR != 0 { Some(0) } else if bits & SURFACE != 0 { Some(1) } else if bits & LAND != 0 { Some(2) } else if bits & SUBSURFACE != 0 { Some(3) } else { None }
+}
+
+/// Domain index for a weapon: a point on the surface (sea or land) is a land target for a
+/// weapon without a surface envelope (indirect fire at a map point, lot P10.64).
+fn domain_for(bits: u8, m: &WeaponModel) -> Option<usize> {
+    match domain_index(bits) {
+        Some(1) if bits & LAND != 0 && m.range_max[1] <= 0.0 && m.range_max[2] > 0.0 => Some(2),
+        d => d,
+    }
 }
 
 /// A weapon type in play (SI units).
@@ -228,6 +241,36 @@ pub fn bomb_fall(cpa: f64, cep: f64, hit_radius: f64, u1: f64) -> (f64, Outcome)
     (miss, if miss <= hit_radius { Outcome::Impact } else { Outcome::Unharmed })
 }
 
+/// Ballistic lob of an indirect-fire round (lot P10.64): vacuum trajectory with the effective
+/// launch speed sqrt(g Rmax), so that the published maximum range is reached at 45°; the low
+/// angle is taken at shorter ranges. Returns (launch angle rad, time of flight s, apex height m
+/// above the line from the gun to the target). Drag shortens the real flight; it is folded into
+/// the effective speed, so the time of flight at maximum range comes out right to some 20 %
+/// (155 mm at 30 km: 78 s) and the apex high (no quasi-ballistic flattening of missiles, version 1).
+pub fn lob(range: f64, range_max: f64) -> (f64, f64, f64) {
+    let rmax = range_max.max(1.0);
+    let theta = 0.5 * math::asin((range / rmax).clamp(0.0, 1.0));
+    let v = math::sqrt(missile::G * rmax);
+    let s = math::sin(theta);
+    (theta, 2.0 * v * s / missile::G, v * v * s * s / (2.0 * missile::G))
+}
+
+/// Circular error probable (m) of an indirect-fire round fired at `range`.
+pub fn indirect_cep(cep: [f64; 2], range: f64) -> f64 { (cep[0] + cep[1] * range).max(1.0) }
+
+/// Radius (m) within which an indirect-fire burst can harm a ground unit: twice the radius of
+/// half chance against an unarmoured vehicle (`soft_radius`).
+pub fn blast_reach(explosive: f64) -> f64 { 2.0 * soft_radius(explosive) }
+
+/// Radius (m) at which a burst puts an unarmoured vehicle, a launcher or a radar out of action
+/// one time in two: 6 m per cube root of the TNT mass (155 mm shell, ~10 kg: 13 m; GMLRS, 23 kg
+/// of PBX: 20 m; Iskander, 480 kg: 47 m), lot P10.64, template to be sourced.
+pub fn soft_radius(explosive: f64) -> f64 { 6.0 * math::pow(explosive.max(0.1), 1.0 / 3.0) }
+
+/// Rounds a battery or launcher fires in one mission against a ground contact with unguided
+/// indirect fire (lot P10.64, template).
+pub const ARTY_SALVO: u32 = 6;
+
 /// Half-size of a submarine counted as a direct hit (m).
 pub const HIT_RADIUS_SUB: f64 = 6.0;
 
@@ -370,6 +413,9 @@ pub(crate) struct Hit {
     /// Damage points delivered and the weapon's kind (lot P5.8).
     pub damage: f64,
     pub kind: WeaponKind,
+    /// Distance from the burst (m) and munition id, for indirect fire (lot P10.64).
+    pub miss: f64,
+    pub salt: u32,
 }
 
 /// Kind of homing seeker.
@@ -516,6 +562,8 @@ pub enum Event {
     DirectShot { t: Tick, shot: u32, shooter: UnitId, target: UnitId, model: u32, round: super::combat::Round, p_hit: f64 },
     /// What it did on arrival (lot P6.6–P6.7).
     DirectResult { t: Tick, shot: u32, shooter: UnitId, target: UnitId, result: super::combat::HitResult },
+    /// An indirect-fire burst (lot P10.64): what it did to a ground unit at `miss` metres.
+    Blast { t: Tick, munition: u32, target: UnitId, miss: f64, effect: super::combat::Effect },
 }
 
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -637,7 +685,7 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
     if !allowed { world.resource_mut::<EngageLog>().push(Event::Refused { t, unit, aim }); return false; }
     let mpos = mun_positions(world.resource::<Munitions>());
     let Some((la, lo, _, dom)) = aim_point(aim, shooter.side, &map, world.resource::<Pictures>(), t, &mpos, world.resource::<sense::Threats>()) else { return false };
-    let Some(d) = domain_index(dom) else { return false };
+    let Some(d) = domain_for(dom, m) else { return false };
     let (dist, brg) = super::motion::distance_bearing(shooter.lat, shooter.lon, la, lo);
     if m.range_max[d] <= 0.0 || dist > m.range_max[d] || dist < m.range_min[d] || !in_arcs(l.arcs, shooter, brg) { return false; }
     if let Some(l) = world.resource_mut::<Arsenals>().0.get_mut(&unit).and_then(|a| a.launchers.get_mut(launcher as usize)) {
@@ -692,11 +740,26 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             let Some(m) = models.0.get(w as usize) else { a.launchers[li].salvo = None; continue };
             if m.needs_channel && !pools.free(id, a.channels) { continue; }
             let Some((la, lo, al, dom)) = aim_point(sv.aim, u.side, &units, &pics, t, &mpos, &threats) else { a.launchers[li].salvo = None; continue };
-            let Some(d) = domain_index(dom) else { a.launchers[li].salvo = None; continue };
+            let Some(d) = domain_for(dom, m) else { a.launchers[li].salvo = None; continue };
             let (_, brg) = super::motion::distance_bearing(u.lat, u.lon, la, lo);
             let mid = mun.next_id;
             mun.next_id += 1;
             let alt = if m.kind == WeaponKind::Torpedo { u.alt.min(-5.0) } else if m.kin.is_some() { u.alt.max(10.0) } else { u.alt };
+            // Indirect fire (lot P10.64): a lob to the point the aim was at when fired.
+            if m.kind == WeaponKind::Indirect {
+                let (d0, _) = super::motion::distance_bearing(u.lat, u.lon, la, lo);
+                let (theta, tof, _) = lob(d0, m.range_max[d]);
+                mun.live.insert(mid, Munition { id: mid, weapon: w, shooter: id, side: u.side, aim: sv.aim, domain: d as u8,
+                    lat: u.lat, lon: u.lon, alt, hdg: brg, spd: d0 / tof.max(DT), launched: t, range_left: d0,
+                    channel: false, aim_point: (la, lo, al), gamma: theta, t_flight: 0.0, impulse: d0, los: None,
+                    cruise: alt, lock: None, miss: None, decoy: None });
+                log.push(Event::Launch { t, munition: mid, shooter: id, weapon: w, aim: sv.aim });
+                let l = &mut a.launchers[li];
+                l.ready -= 1;
+                l.next = Tick(t.0 + l.cycle.max(1));
+                l.salvo = if sv.left > 1 { Some(Salvo { aim: sv.aim, left: sv.left - 1 }) } else { None };
+                continue;
+            }
             // Missiles leave at the launcher's speed (aircraft) or from rest, climbing out of a
             // surface launcher; the placeholder weapons fly at their constant speed.
             let airborne = sense::domain_of(u) == AIR;
@@ -747,6 +810,28 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
     let mun_decoys = mun.decoys.clone();
     for (&mid, m) in mun.live.iter_mut() {
         let Some(wm) = models.0.get(m.weapon as usize) else { ended.push((mid, Err(Loss::Missed))); continue };
+        // Indirect fire (lot P10.64): along the great circle to the fixed aim point, height on the lob.
+        if wm.kind == WeaponKind::Indirect {
+            let (la, lo, al) = m.aim_point;
+            let step = m.spd * DT;
+            m.t_flight += DT;
+            if m.range_left <= step {
+                (m.lat, m.lon, m.alt) = (la, lo, al);
+                m.range_left = 0.0;
+                ended.push((mid, Ok(())));
+                continue;
+            }
+            let (_, brg) = super::motion::distance_bearing(m.lat, m.lon, la, lo);
+            (m.lat, m.lon) = super::motion::destination(m.lat, m.lon, brg, step);
+            m.hdg = brg;
+            m.range_left -= step;
+            let d0 = m.impulse.max(1.0);
+            let x = (1.0 - m.range_left / d0).clamp(0.0, 1.0);
+            let (_, _, apex) = lob(d0, wm.range_max[m.domain as usize % 4]);
+            m.alt = m.cruise + (al - m.cruise) * x + 4.0 * apex * x * (1.0 - x);
+            m.gamma = math::atan((4.0 * apex * (1.0 - 2.0 * x) + al - m.cruise) / d0);
+            continue;
+        }
         // A torpedo runs to the point it was fired at, unless its wire still links it to its shooter.
         let updated = wm.kind != WeaponKind::Torpedo || (wm.wire && units.get(&m.shooter).is_some_and(|s| s.alive));
         // Lot P7.4: a missile with a command datalink only while its launcher holds the link.
@@ -846,6 +931,25 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
     for (mid, arrived) in ended {
         let Some(m) = mun.live.remove(&mid) else { continue };
         if let Err(why) = arrived { log.push(Event::Lost { t, munition: mid, why }); continue; }
+        // Indirect fire (lot P10.64): the round bursts around its aim point with its dispersion and
+        // harms every ground unit within reach, whatever its side.
+        if let Some(wm) = models.0.get(m.weapon as usize).filter(|w| w.kind == WeaponKind::Indirect) {
+            let draw = |k: u64| crate::rng::uniform(clock.seed, crate::rng::Stream::Kill, mid as u64, 0xFFFE_0000, k);
+            let sigma = indirect_cep(wm.cep, m.impulse) / 1.1774;
+            let r = sigma * math::sqrt(-2.0 * math::ln(draw(0).max(1e-12)));
+            let (blat, blon) = super::motion::destination(m.lat, m.lon, math::TAU * draw(1), r);
+            let reach = blast_reach(wm.explosive);
+            let mut any = false;
+            for u in units.values().filter(|u| u.alive && sense::domain_of(u) & LAND != 0) {
+                let (dh, b) = super::motion::distance_bearing(blat, blon, u.lat, u.lon);
+                if dh > reach { continue; }
+                any = true;
+                pending.0.push(Hit { target: u.id, outcome: Outcome::Impact, explosive: wm.explosive, hits: 1, rel: math::wrap_pi(b + math::PI - u.hdg),
+                    below: false, damage: wm.damage, kind: WeaponKind::Indirect, miss: dh, salt: mid });
+            }
+            if !any { log.push(Event::Lost { t, munition: mid, why: Loss::Missed }); }
+            continue;
+        }
         // Interception of a munition (lot P5.9): missile endgame against a small weaving target,
         // or gun burst on a missile-sized area.
         if let Aim::Munition(tid) = m.aim {
@@ -952,7 +1056,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                 hits, rel: math::wrap_pi(b - u.hdg), below: wm.kind == WeaponKind::Torpedo,
                 // A gun burst's damage points assume some 30 % of its rounds on target.
                 damage: if wm.kind == WeaponKind::Gun { wm.damage * (hits as f64 / (0.3 * wm.rounds.max(1) as f64)).min(1.0) } else { wm.damage },
-                kind: wm.kind });
+                kind: wm.kind, miss: cpa, salt: mid });
         }
     }
     for tid in intercepted {
@@ -1168,7 +1272,7 @@ impl SeekerEnv<'_> {
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn apply_effects(mut q: Query<&mut Unit>, clock: Res<Clock>, mut pending: ResMut<PendingEffects>, mut harms: ResMut<Harms>,
                             mut hulls: ResMut<super::damage::Hulls>, mut fits: ResMut<sense::Fits>, smodels: Res<sense::SensorModels>,
-                            mut arsenals: ResMut<Arsenals>, mut log: ResMut<EngageLog>) {
+                            mut arsenals: ResMut<Arsenals>, mut log: ResMut<EngageLog>, mut vehicles: ResMut<super::combat::Vehicles>) {
     if pending.0.is_empty() { return; }
     let mut list = std::mem::take(&mut pending.0);
     list.sort_by_key(|h| h.target);
@@ -1179,6 +1283,13 @@ pub(crate) fn apply_effects(mut q: Query<&mut Unit>, clock: Res<Clock>, mut pend
         let uid = u.id;
         for (n, hit) in list.iter().filter(|h| h.target == uid).enumerate() {
             if !u.alive { break; }
+            // Indirect fire (lot P10.64): blast and fragments on the vehicle, by distance and armour.
+            if hit.kind == WeaponKind::Indirect {
+                let effect = super::combat::blast(clock.seed, hit.salt, u, vehicles.0.get_mut(&uid), hit.miss, hit.explosive);
+                log.push(Event::Blast { t, munition: hit.salt, target: uid, miss: hit.miss, effect });
+                if effect != super::combat::Effect::None { harms.0.entry(uid).or_default().hits += 1; }
+                continue;
+            }
             let h = harms.0.entry(uid).or_default();
             h.hits += hit.hits.max(1);
             match hit.outcome {
@@ -1293,7 +1404,7 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
             for (li, l) in a.launchers.iter().enumerate() {
                 if l.salvo.is_some() || l.ready == 0 { continue; }
                 let Some(m) = models.0.get(l.weapon as usize) else { continue };
-                if m.decoy.is_some() || !matches!(m.kind, WeaponKind::Missile | WeaponKind::Gun | WeaponKind::Torpedo | WeaponKind::Rocket) { continue; }
+                if m.decoy.is_some() || !matches!(m.kind, WeaponKind::Missile | WeaponKind::Gun | WeaponKind::Torpedo | WeaponKind::Rocket | WeaponKind::Indirect) { continue; }
                 if defence && !matches!(m.kind, WeaponKind::Missile | WeaponKind::Gun) { continue; }
                 if m.range_max[d] <= 0.0 || dist < m.range_min[d] || !in_arcs(l.arcs, u, brg) { continue; }
                 // A missile fires within what it can actually fly from here (launch altitude and
@@ -1319,7 +1430,8 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
             let mut list: Vec<(f64, u32, f64)> = seen.keys().filter(|&&mid| threats.seen(u.side, mid, t)).filter_map(|&mid| {
                 let m = mun.live.get(&mid)?;
                 // Gun shells are not engaged: too many, too short a flight (lot P10.43).
-                let shell = models.0.get(m.weapon as usize).is_some_and(|w| w.kind == WeaponKind::Gun);
+                // Nor unguided indirect fire (no counter-rocket, artillery and mortar defence, lot P10.64).
+                let shell = models.0.get(m.weapon as usize).is_some_and(|w| w.kind == WeaponKind::Gun || (w.kind == WeaponKind::Indirect && w.cep[1] > 0.0));
                 (m.side != u.side && m.domain != 0 && !shell && !matches!(m.aim, Aim::Munition(_))).then(|| {
                     let (dh, brg) = super::motion::distance_bearing(u.lat, u.lon, m.lat, m.lon);
                     (math::sqrt(dh * dh + (m.alt - u.alt) * (m.alt - u.alt)), mid, brg)
@@ -1377,14 +1489,19 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
             // Fire inside the envelope with a margin: 85 % of the reach against an aircraft
             // (which can still turn away), 90 % against a ship or a ground target. A salvo is
             // spread over as many launchers as it takes.
+            // Lot P10.64: unguided indirect fire comes in salvos (ARTY_SALVO rounds per contact).
+            let arty = |w: u32| models.0.get(w as usize).is_some_and(|m| m.kind == WeaponKind::Indirect && m.cep[1] > 0.0);
+            let cap = if d == 2 && a.launchers.iter().any(|l| arty(l.weapon)) { want.max(ARTY_SALVO) } else { want };
             loop {
                 let done = committed.get(&key).copied().unwrap_or(0);
-                if done >= want { break; }
+                if done >= cap { break; }
                 let h = pools.free(id, a.channels) && fire_control;
                 let Some(li) = pick(a, h, d, dh, brg, false, tr.alt, closing, if d == 0 { 0.85 } else { 0.9 }) else { break };
                 let l = a.launchers[li];
+                let goal = if arty(l.weapon) { ARTY_SALVO.max(want) } else { want };
+                if done >= goal { break; }
                 if !tr.solved && !models.0.get(l.weapon as usize).is_some_and(|m| m.kind == WeaponKind::Torpedo && m.seeker.is_some()) { break; }
-                let n = (want - done).min(l.ready + l.reserve).max(1);
+                let n = (goal - done).min(l.ready + l.reserve).max(1);
                 a.launchers[li].salvo = Some(Salvo { aim, left: n });
                 *committed.entry(key).or_default() += n;
             }

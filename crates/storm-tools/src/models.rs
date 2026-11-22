@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 31] = [
+pub const MODELS: [Model; 32] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -74,7 +74,8 @@ pub const MODELS: [Model; 31] = [
         doc: "Explosive fill of a munition whose fill is not published: warhead mass times the mean ratio \
               explosive / warhead of the munitions of the same family whose two masses are published (class P) \
               in storm-dbs. Families: torpedo (bulk charge), anti-air missile (air-to-air and surface-to-air, \
-              fragmentation or rod), strike missile (anti-ship, land-attack and air-to-surface, penetrating or blast). \
+              fragmentation or rod), strike missile (anti-ship, land-attack and air-to-surface, penetrating or blast; \
+              ballistic missiles and artillery rockets since lot P10.64). \
               The ratio is recomputed from the repository at each run, so a newly published fill refines it.",
     },
     Model {
@@ -230,6 +231,13 @@ pub const MODELS: [Model; 31] = [
               geometric mean range per tonne of the storm-dbs submarines whose snorkelling range and submerged \
               displacement are published (fuel load roughly proportional to displacement); speed the mean of the \
               published snorkelling speeds. Version 1: a coarse family value, to replace by a published range.",
+    },
+    Model {
+        id: "artillery-dispersion-v1",
+        doc: "Circular error probable at maximum range of an unguided howitzer: 0.64 % of the range, the \
+              CEP of the 155 mm M107 shell at 15 km (95.9 m, aiming and ballistic errors together, \
+              unadjusted fire) computed by the U.S. Naval Postgraduate School (Lim, 2016, table 13); the \
+              engine keeps it proportional to the range. Version 1: one ratio for every calibre and charge.",
     },
 ];
 
@@ -416,6 +424,8 @@ fn warhead_family(t: &Table) -> Option<&'static str> {
     match kind {
         "air-to-air-missile" | "surface-to-air-missile" => Some("anti-air"),
         "anti-ship-missile" | "land-attack-cruise-missile" | "air-to-surface-missile" => Some("strike"),
+        // Indirect fire (lot P10.64): blast-fragmentation warheads against ground targets.
+        "ballistic-missile" | "guided-rocket" | "artillery-rocket" => Some("strike"),
         _ => None,
     }
 }
@@ -967,6 +977,17 @@ pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
     out
 }
 
+/// Share of the range taken as the circular error probable of an unguided howitzer (artillery-dispersion-v1).
+pub const ARTILLERY_CEP_RATIO: f64 = 0.0064;
+
+/// artillery-dispersion-v1.
+fn artillery_dispersion(t: &Table) -> Option<Computed> {
+    if t.get("kind").and_then(Value::as_str) != Some("howitzer") || !open_field(t, "cep") { return None; }
+    let r = num(t, "range_max")?;
+    Some(Computed { text: None, field: "cep", value: (r * ARTILLERY_CEP_RATIO).round(), unit: "m", model: MODELS[31].id, inputs: vec!["range_max"],
+        note: "0,64 % de la portée maximale (obus de 155 mm M107 : 95,9 m à 15 km, tir non réglé, NPS 2016)".into() })
+}
+
 /// obliquity-v1: penetration at normal incidence of a weapon published at an angle.
 fn obliquity(t: &Table) -> Vec<Computed> {
     let (Some(p), Some(a)) = (num(t, "penetration_oblique"), num(t, "penetration_angle")) else { return vec![] };
@@ -1204,6 +1225,7 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
             }
             computed.extend(tnt_factor(&t2, true));
             computed.extend(obliquity(t));
+            computed.extend(artillery_dispersion(t));
             values += computed.len();
             let new = rewrite(&text, &computed);
             if new != text {

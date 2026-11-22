@@ -2612,3 +2612,82 @@ fn a_patrolling_fighter_takes_up_its_patrol_again_after_an_evasion() {
     let u = e.unit(UnitId(2)).unwrap();
     assert!(evaded && matches!(u.task, Task::Patrol { .. }), "{u:?}");
 }
+
+// ---- Indirect fire (lot P10.64) ----
+
+#[test]
+fn a_lob_reaches_the_published_range_at_45_degrees() {
+    use super::weapons::lob;
+    let (theta, tof, apex) = lob(30_000.0, 30_000.0);
+    assert!((theta - std::f64::consts::FRAC_PI_4).abs() < 1e-9);
+    // v = sqrt(g Rmax) = 542 m/s: 78 s, apex 7.5 km.
+    assert!((tof - 78.2).abs() < 0.5, "{tof}");
+    assert!((apex - 7_500.0).abs() < 10.0, "{apex}");
+    // Half the range: low angle 15°, shorter and flatter.
+    let (t2, f2, a2) = lob(15_000.0, 30_000.0);
+    assert!((t2 - 15.0 * DEG).abs() < 1e-9 && f2 < tof && a2 < apex);
+}
+
+#[test]
+fn a_howitzer_salvo_lands_around_its_aim_and_spares_armour_farther_out() {
+    let mut e = ground_pair(0.5, false);
+    // A battery 20 km south of the pair, firing six unguided 155 mm shells (10 kg TNT, CEP 0.64 % of the range).
+    let w = e.add_weapon_model(WeaponModel { name: "test howitzer".into(), kind: WeaponKind::Indirect, range_min: [0.0; 4],
+        range_max: [0.0, 0.0, 30_000.0, 0.0], speed: 900.0, explosive: 10.0, pok: [0.0; 4], needs_channel: false, kin: None,
+        profile: crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 }, stage: None, seeker: None,
+        lethal_radius: super::weapons::lethal_radius(10.0), decoy: None, cep: [0.0, 0.0064], rounds: 1, torpedo: None, wire: false, damage: 10.0, rcs: 0.02 });
+    let tank = e.unit(UnitId(1)).unwrap().motion;
+    e.spawn(UnitSpec { id: UnitId(3), side: 0, platform: 0, lat: (55.0 - 20.0 / 111.2) * DEG, lon: 20.0 * DEG, alt: 0.0, hdg: 0.0,
+        max_speed: 15.0, motion: tank, spd: 0.0, fuel: 1000.0, home: None }).unwrap();
+    // A soft target (no vehicle record) at the aim point, next to the red tank.
+    e.spawn(UnitSpec { id: UnitId(4), side: 1, platform: 0, lat: (55.0 + 0.5 / 111.2) * DEG, lon: 20.0005 * DEG, alt: 0.0, hdg: 0.0,
+        max_speed: 15.0, motion: tank, spd: 0.0, fuel: 1000.0, home: None }).unwrap();
+    e.fit_weapons(UnitId(3), Arsenal { launchers: vec![launcher(w, 6, 0, 6, 6)], stores: vec![], channels: 0 }).unwrap();
+    let aim = e.unit(UnitId(4)).unwrap();
+    e.submit(Command::Fire { unit: UnitId(3), launcher: 0, aim: Aim::Point { lat: aim.lat, lon: aim.lon, alt: 0.0 }, salvo: 6 });
+    e.run_until(Tick(100 * 140));
+    assert_eq!(launches(&e).len(), 6);
+    assert!(e.munitions().is_empty(), "every shell landed");
+    let blasts: Vec<(UnitId, f64)> = e.engagements().iter().filter_map(|ev| match ev { Event::Blast { target, miss, .. } => Some((*target, *miss)), _ => None }).collect();
+    // CEP at 20 km: 128 m; the soft target is reached by some shells (within 2 × 13 m) or none:
+    // every burst reported is within reach, none farther.
+    assert!(blasts.iter().all(|(_, m)| *m <= super::weapons::blast_reach(10.0) + 1e-6), "{blasts:?}");
+    // The blue observer 500 m away is never touched.
+    assert!(blasts.iter().all(|(t, _)| *t != UnitId(1)), "{blasts:?}");
+    // Same seed, same outcome.
+    let mut f = ground_pair(0.5, false);
+    let w2 = f.add_weapon_model(e.weapon_model(w).unwrap().clone());
+    f.spawn(UnitSpec { id: UnitId(3), side: 0, platform: 0, lat: (55.0 - 20.0 / 111.2) * DEG, lon: 20.0 * DEG, alt: 0.0, hdg: 0.0,
+        max_speed: 15.0, motion: tank, spd: 0.0, fuel: 1000.0, home: None }).unwrap();
+    f.spawn(UnitSpec { id: UnitId(4), side: 1, platform: 0, lat: aim.lat, lon: aim.lon, alt: 0.0, hdg: 0.0, max_speed: 15.0, motion: tank, spd: 0.0, fuel: 1000.0, home: None }).unwrap();
+    f.fit_weapons(UnitId(3), Arsenal { launchers: vec![launcher(w2, 6, 0, 6, 6)], stores: vec![], channels: 0 }).unwrap();
+    f.submit(Command::Fire { unit: UnitId(3), launcher: 0, aim: Aim::Point { lat: aim.lat, lon: aim.lon, alt: 0.0 }, salvo: 6 });
+    f.run_until(Tick(100 * 140));
+    assert_eq!(e.fingerprint(), f.fingerprint());
+    assert_eq!(e.engagements(), f.engagements());
+}
+
+#[test]
+fn a_burst_kills_soft_targets_close_and_needs_a_hit_on_a_tank() {
+    use super::combat::{blast, Effect};
+    let mut e = ground_pair(0.5, false);
+    let mut soft = e.unit(UnitId(2)).unwrap();
+    // 480 kg (ballistic missile) at 5 m: the half-chance radius is 47 m, out of action almost surely.
+    let mut kills = 0;
+    for k in 0..20 { let mut u = soft; if blast(7, k, &mut u, None, 5.0, 480.0) == Effect::Killed { kills += 1; } }
+    assert!(kills >= 18, "{kills}");
+    // A 155 mm shell 60 m away from a truck: far beyond twice the 13 m radius, no chance.
+    assert_eq!(blast(7, 1, &mut soft, None, 60.0, 10.0), Effect::None);
+    // A tank with 50 cm everywhere: a 155 mm burst 6 m away (outside half its length) does
+    // nothing; on its roof a 480 kg warhead (26 cm equivalent) still does not go through.
+    let mut tv = test_vehicle(0);
+    let mut u = e.unit(UnitId(2)).unwrap();
+    assert_eq!(blast(7, 2, &mut u, Some(&mut tv), 6.0, 10.0), Effect::None);
+    let mut thin = test_vehicle(0);
+    thin.ke = [0.02; 7];
+    thin.class = VClass::Carrier;
+    let mut hits = 0;
+    for k in 0..20 { let mut u = e.unit(UnitId(2)).unwrap(); let mut v = thin.clone(); if blast(7, 100 + k, &mut u, Some(&mut v), 1.0, 10.0) != Effect::None { hits += 1; } }
+    assert!(hits >= 15, "a burst on a 2 cm roof goes through: {hits}");
+    let _ = &mut e;
+}

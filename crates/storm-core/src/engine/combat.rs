@@ -503,6 +503,62 @@ fn effect_of(tv: &mut Vehicle, face: usize, margin: f64, e: &dyn Fn(u64) -> f64)
     Effect::Damaged
 }
 
+/// Equivalent penetration (m RHA) of a high-explosive burst against the face it strikes, per
+/// cube root of its TNT mass in kg: calibrated on the rule of the direct-fire high-explosive
+/// rounds (0.4 × calibre, 125 mm HE-FRAG with 3.4 kg: 50 mm), lot P10.64.
+pub const BLAST_PEN: f64 = 0.033;
+
+/// What an indirect-fire burst does to a ground unit at `r` metres (lot P10.64). An armoured
+/// vehicle (tank, carrier) suffers only a burst on it (within half its length: the roof, with the
+/// full equivalent penetration) or close to it (within the lethal radius of the blast: the side,
+/// the penetration falling as 1/r); the effect behind the armour follows the margin, as a direct
+/// hit (decision 7 of lot P6). An unarmoured vehicle, a launcher, a radar or a site is put out of
+/// action with the chance 0.5^((r / r50)²), r50 = `soft_radius`. Draws: stream `Effect`, keyed by
+/// the munition and the unit.
+pub fn blast(seed: u64, munition: u32, u: &mut Unit, tv: Option<&mut Vehicle>, r: f64, explosive: f64) -> Effect {
+    use crate::rng::{uniform, Stream};
+    let key = 0x1_0000_0000 | u64::from(munition);
+    let uid = u64::from(u.id.0);
+    let e = |k: u64| uniform(seed, Stream::Effect, key, uid, k);
+    let pen = BLAST_PEN * math::pow(explosive.max(0.0), 1.0 / 3.0);
+    let effect = match tv {
+        Some(tv) if !matches!(tv.class, VClass::Light) => {
+            let hit_r = 0.5 * tv.length.max(4.0);
+            let ef = if r <= hit_r {
+                tv.damage.hits += 1;
+                let armour = tv.ke[TOP].max(1e-3);
+                effect_of(tv, TOP, pen / armour, &e)
+            } else if r <= super::weapons::lethal_radius(explosive) {
+                tv.damage.hits += 1;
+                let armour = tv.ke[HULL_SIDE].max(1e-3);
+                effect_of(tv, HULL_SIDE, pen * hit_r / r / armour, &e)
+            } else { Effect::None };
+            if tv.damage.immobilised { u.max_speed = 0.0; }
+            ef
+        }
+        tv => {
+            let r50 = super::weapons::soft_radius(explosive);
+            let p = math::pow(0.5, (r / r50) * (r / r50));
+            if e(0) < p {
+                if let Some(tv) = tv { tv.damage.hits += 1; }
+                Effect::Killed
+            } else if e(1) < p {
+                match tv {
+                    Some(tv) => { tv.damage.hits += 1; tv.damage.immobilised = true; u.max_speed = 0.0; }
+                    None => u.max_speed *= 0.5,
+                }
+                Effect::Damaged
+            } else { Effect::None }
+        }
+    };
+    match effect {
+        Effect::Killed | Effect::Exploded => { u.alive = false; u.spd = 0.0; }
+        Effect::Damaged => if u.max_speed <= 0.0 { u.spd = 0.0; u.task = super::Task::Idle; },
+        Effect::None => {}
+    }
+    effect
+}
+
 /// Shots reaching their target, every 0.1 s.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn resolve_shots(mut q: Query<&mut Unit>, clock: Res<Clock>, land: Res<super::LandData>, memo: Res<super::sense::LosMemo>,

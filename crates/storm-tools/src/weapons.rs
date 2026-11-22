@@ -106,12 +106,13 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>) -> (Wea
         "flare" => WeaponClass::Flare,
         "acoustic-decoy" => WeaponClass::AcousticDecoy,
         k if k.contains("torpedo") => WeaponClass::Torpedo,
+        k if INDIRECT_MUNITIONS.contains(&k) => WeaponClass::Indirect,
         _ => WeaponClass::Missile,
     };
     if matches!(class, WeaponClass::Chaff | WeaponClass::Flare | WeaponClass::AcousticDecoy) {
         // Decoys: the engine gives them their bloom, life and strength by kind (lot P5.6).
         let w = WeaponPhysics { warhead_mass: None, explosive_mass: None, class: Some(class), guidance: None, targets: [false; 4],
-            range_max: None, range_min: None, speed: None, rate_of_fire: traced("rate_of_fire"), kinematics: None, seeker_range: None };
+            range_max: None, range_min: None, speed: None, rate_of_fire: traced("rate_of_fire"), kinematics: None, seeker_range: None, cep: None };
         return (w, "leurre (paramètres du moteur par type)".to_string());
     }
     let targets = match kind {
@@ -119,12 +120,17 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>) -> (Wea
         "anti-ship-missile" => [false, true, false, false],
         "land-attack-cruise-missile" | "air-to-surface-missile" => [false, true, true, false],
         k if k.contains("torpedo") => [false, true, false, true],
+        k if INDIRECT_MUNITIONS.contains(&k) => [false, false, true, false],
         _ => [false; 4],
     };
     let range = val(t, "range_max").unwrap_or(0.0);
     let kin = if class == WeaponClass::Missile { kinematics(kind, t) } else { None };
     let c = |m: &str| storm_data::Source::Reconstructed { class: 'C', origin: m.into() };
     let mut line = format!("guidage {:?}{}", g, if published { "" } else { " (gabarit de la famille)" });
+    if class == WeaponClass::Indirect {
+        line.push_str(&format!(", tir indirect balistique, portée {:.0} km, ECP {}", range / 1000.0,
+            traced("cep").map(|c| format!("{:.0} m", c.value)).unwrap_or_else(|| "inconnu (10 m par défaut)".into())));
+    }
     if let Some(k) = &kin { line.push_str(&format!(", portée calée {:.0} km pour {:.0} km publiés", k.achieved / 1000.0, range / 1000.0)); }
     else if class == WeaponClass::Missile { line.push_str(", cinématique impossible (masse, vitesse ou portée manquante)"); }
     let w = WeaponPhysics {
@@ -134,7 +140,8 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>) -> (Wea
         speed: traced("speed_max").or_else(|| traced("speed_cruise")), rate_of_fire: None,
         kinematics: kin.map(|k| Traced::new(k, c(CALIB_MODEL), storm_data::Confidence::Estimated)),
         // A published acquisition range comes first (lot P10.48), the template otherwise.
-        seeker_range: traced("seeker_range").or_else(|| seeker_range(g, kind, range).map(|r| Traced::new(r, c(SEEKER_MODEL), storm_data::Confidence::Estimated))),
+        seeker_range: if class == WeaponClass::Indirect { None } else { traced("seeker_range").or_else(|| seeker_range(g, kind, range).map(|r| Traced::new(r, c(SEEKER_MODEL), storm_data::Confidence::Estimated))) },
+        cep: if class == WeaponClass::Indirect { traced("cep") } else { None },
     };
     (w, line)
 }
@@ -148,11 +155,19 @@ fn tnt(mass: Option<Traced<f64>>, factor: Option<Traced<f64>>) -> Option<Traced<
     }
 }
 
-/// Physics of a gun; `targets` from the domains of its carriers.
-pub fn gun(traced: &dyn Fn(&str) -> Option<Traced<f64>>, targets: [bool; 4]) -> WeaponPhysics {
+/// Munition kinds fired indirectly on a ballistic trajectory at a point on the ground (lot P10.64).
+pub const INDIRECT_MUNITIONS: [&str; 3] = ["ballistic-missile", "guided-rocket", "artillery-rocket"];
+
+/// Physics of a gun; `targets` from the domains of its carriers. A howitzer (kind `howitzer`)
+/// fires indirectly at the ground (lot P10.64), with the dispersion of its unguided shells.
+pub fn gun(kind: &str, traced: &dyn Fn(&str) -> Option<Traced<f64>>, targets: [bool; 4]) -> WeaponPhysics {
+    let indirect = kind == "howitzer";
     WeaponPhysics {
-        warhead_mass: None, explosive_mass: tnt(traced("shell_explosive_mass"), traced("tnt_factor")), class: Some(WeaponClass::Gun), guidance: Some(Guidance::Unguided), targets,
-        range_max: traced("range_max").or_else(|| traced("range_effective")), range_min: None,
+        warhead_mass: None, explosive_mass: tnt(traced("shell_explosive_mass"), traced("tnt_factor")),
+        class: Some(if indirect { WeaponClass::Indirect } else { WeaponClass::Gun }), guidance: Some(Guidance::Unguided),
+        targets: if indirect { [false, false, true, false] } else { targets },
+        range_max: traced("range_max").or_else(|| traced("range_effective")), range_min: traced("range_min").filter(|_| indirect),
         speed: traced("muzzle_velocity"), rate_of_fire: traced("rate_of_fire"), kinematics: None, seeker_range: None,
+        cep: if indirect { traced("cep") } else { None },
     }
 }
