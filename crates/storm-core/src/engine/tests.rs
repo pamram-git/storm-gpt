@@ -1902,7 +1902,7 @@ fn practical_range_of_a_modern_tank_gun_is_below_its_maximum() {
 use super::comms::{CommFit, CommModel, CommRole};
 
 fn comm(role: CommRole, family: u32, range: f64, quality: u8, latency: u8) -> CommModel {
-    CommModel { name: format!("{role:?}"), role, family, range, quality, latency, beyond_los: false, secure: true, jam_resistant: false, lpi: false, band: (3e7, 3e8) }
+    CommModel { name: format!("{role:?}"), role, family, range, quality, latency, beyond_los: false, secure: true, jam_resistant: false, lpi: false, band: (3e7, 3e8), ground_wave: false }
 }
 fn fit(model: u32) -> CommFit { CommFit { model, relay: false } }
 
@@ -1927,6 +1927,21 @@ fn a_radio_link_needs_the_horizon_and_a_satellite_does_not() {
     e.run_until(Tick(e.tick().0 + 100 * super::comms::NET_EVERY_S));
     let c = e.comms();
     assert!(c.reach(0, UnitId(4)).is_some() && c.reach(0, UnitId(3)).is_none(), "{:?}", c.nets);
+}
+
+#[test]
+fn a_ground_wave_radio_reaches_past_the_horizon_within_its_range() {
+    let mut e = Engine::new(71);
+    let cnr = e.add_comm_model(CommModel { ground_wave: true, ..comm(CommRole::Voice, 1, 70_000.0, 2, 2) });
+    // Ships: horizon 32 km between them; the 60 km pair holds only by the ground wave.
+    e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(2, 0, 55.54, 20.0, 0.0, 0.0, 0.0)).unwrap();  // 60 km
+    e.spawn(mover(3, 0, 56.5, 20.0, 0.0, 0.0, 0.0)).unwrap();   // 167 km
+    for id in 1..=3 { e.fit_comms(UnitId(id), vec![fit(cnr)]).unwrap(); }
+    e.run_until(Tick(200));
+    let c = e.comms();
+    assert!(c.reach(0, UnitId(1)).is_some() && c.reach(0, UnitId(2)).is_some(), "{:?}", c.nets);
+    assert!(c.reach(0, UnitId(3)).is_none(), "{:?}", c.nets);
 }
 
 /// Second at which the aircraft first appears as a confirmed contact of blue, observed by unit 2

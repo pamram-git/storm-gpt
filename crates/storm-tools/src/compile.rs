@@ -621,17 +621,42 @@ fn weapon(ns: &str, t: &Table) -> Weapon {
     }
 }
 
+/// Model of the picture a combat net radio carries.
+pub const CNR_QUALITY_MODEL: &str = "cnr-quality-v1";
+
+/// cnr-quality-v1: a combat net radio (kind "combat-net-radio") is a voice net; one whose data mode
+/// is published (a `data_rate` field) passes contact reports with their position (tactical picture:
+/// digital fire requests, battle management messages), one without passes spoken reports only
+/// (general location). Band: VHF and UHF from the published frequencies; frequency hopping makes it
+/// jam resistant. Its published planning range (20 to 40 km) reaches past the geometric horizon of
+/// two vehicle antennas (about 14 km): no line-of-sight field, so the engine keeps it as a ground
+/// wave (range only, no horizon or relief test).
 fn comm(t: &Table) -> Comm {
+    let txt = |f: &str| s(t.get(f).and_then(Value::as_table).unwrap_or(&Table::new()), "value").to_string();
+    let cnr = s(t, "kind") == "combat-net-radio";
+    let role = match s(t, "kind") { "tactical-data-link" => CommRole::TacticalLink, "combat-net-radio" => CommRole::Voice, _ => CommRole::Other };
+    let quality = if cnr {
+        let q = if t.contains_key("data_rate") { CommQuality::TacticalPicture } else { CommQuality::GeneralLocation };
+        Traced::new(q, Source::Reconstructed { class: 'C', origin: CNR_QUALITY_MODEL.into() }, Confidence::Estimated)
+    } else { Traced::new(CommQuality::TacticalPicture, Source::Default, Confidence::Placeholder) };
+    let mut bands = Vec::new();
+    if cnr {
+        let (lo, hi) = (traced(t, "frequency_min").map(|x| x.value), traced(t, "frequency_max").map(|x| x.value));
+        if let (Some(lo), Some(hi)) = (lo, hi) {
+            if lo < 3e8 && hi > 3e7 { bands.push(CommBand::Vhf); }
+            if hi > 3e8 { bands.push(CommBand::Uhf); }
+        }
+    }
     Comm {
         key: format!("dbs:comm:{}", s(t, "key")),
         name: s(t, "name").to_string(),
         type_code: 0,
-        role: if s(t, "kind") == "tactical-data-link" { CommRole::TacticalLink } else { CommRole::Other },
+        role,
         range: traced(t, "range_max"),
         channels: 1,
-        quality: Traced::new(CommQuality::TacticalPicture, Source::Default, Confidence::Placeholder),
+        quality,
         latency: Traced::new(CommLatency::Normal, Source::Default, Confidence::Placeholder),
-        caps: CommCaps { line_of_sight: s(t.get("line_of_sight").and_then(Value::as_table).unwrap_or(&Table::new()), "value") == "oui", ..Default::default() },
+        caps: CommCaps { line_of_sight: txt("line_of_sight") == "oui", jam_resistant: txt("frequency_hopping") == "oui", bands, ..Default::default() },
     }
 }
 

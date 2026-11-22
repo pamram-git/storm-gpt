@@ -6,6 +6,9 @@
 //! - a line-of-sight means (VHF, UHF, SHF, most data links): within the shorter of the two ranges,
 //!   within the radio horizon (4/3 earth, same formula as the radar) and, between two ground
 //!   units, not masked by the relief and the cover;
+//! - a ground-wave means (combat net radio in low VHF whose published planning range already
+//!   reaches past the geometric radio horizon by diffraction, lot P10 lot 66): within the
+//!   shorter of the two ranges, without horizon or relief test, when both ends carry one;
 //! - an HF means (beyond the line of sight) or a satellite terminal: every unit carrying it is
 //!   reached through a hub of the side, without distance limit. A submarine talks only at the
 //!   surface or at periscope depth (above 20 m).
@@ -85,6 +88,10 @@ pub struct CommModel {
     pub lpi: bool,
     /// Carrier band (Hz): for jamming (overlap with the jammer's) and for the ESM that hear it.
     pub band: (f64, f64),
+    /// Ground wave (combat net radio below 300 MHz without the line-of-sight limit): its range is
+    /// a planning range over terrain, kept past the radio horizon and the relief.
+    #[serde(default)]
+    pub ground_wave: bool,
 }
 
 /// Radiated power (W, isotropic) assumed for a means of this kind (the imported source gives none): tactical
@@ -226,11 +233,11 @@ fn can_talk(u: &Unit, dom: u8) -> bool { u.alive && !(dom == SUBSURFACE && u.alt
 
 /// What a unit brings to the line-of-sight links, computed once per recomputation: position
 /// (m, earth-centred), horizon term 4120·√h (m), and its best means by family.
-struct Node { p: [f64; 3], horizon: f64, ground: bool, reach: f64, relay: bool, links: Vec<NodeLink> }
+struct Node { p: [f64; 3], horizon: f64, ground: bool, reach: f64, relay: bool, gw: bool, links: Vec<NodeLink> }
 /// Best means of a family at a node: range (m), quality, hop delay (s), jamming power received
 /// in its band (W/m² up to a constant), transmit power (W), processing gain.
 #[derive(Clone, Copy)]
-struct NodeLink { family: u32, range: f64, q: u8, delay: f64, jam: f64, tx: f64, gain: f64 }
+struct NodeLink { family: u32, range: f64, q: u8, delay: f64, jam: f64, tx: f64, gain: f64, gw: bool }
 
 /// Active jammer: side, position (earth-centred, m), horizon term, ERP, band.
 struct Jam { side: u8, p: [f64; 3], horizon: f64, erp: f64, band: (f64, f64) }
@@ -269,7 +276,7 @@ fn node(u: &Unit, dom: u8, fits: &[CommFit], models: &[CommModel], jams: &[Jam],
         if !m.networks() || m.hub() { continue; }
         let range = if m.range > 0.0 { m.range } else { f64::INFINITY };
         let x = NodeLink { family: m.family, range, q: m.quality, delay: hop_delay(m.latency), jam: jam_at(jams, u.side, &p, horizon, m.band),
-                           tx: tx_power(m), gain: if m.jam_resistant { JAM_RESIST } else { 1.0 } };
+                           tx: tx_power(m), gain: if m.jam_resistant { JAM_RESIST } else { 1.0 }, gw: m.ground_wave };
         match links.iter_mut().find(|l| l.family == m.family) {
             Some(l) => if (x.q, -x.delay, x.range) > (l.q, -l.delay, l.range) { *l = x; },
             None => links.push(x),
@@ -278,7 +285,8 @@ fn node(u: &Unit, dom: u8, fits: &[CommFit], models: &[CommModel], jams: &[Jam],
     links.sort_by_key(|l| l.family);
     let far = horizon + 4120.0 * math::sqrt(PARTNER_MAX_HEIGHT);
     let reach = links.iter().map(|l| l.range.min(far)).fold(0.0, f64::max);
-    Node { p, horizon, ground: dom == LAND, reach, relay: !silent, links }
+    let gw = links.iter().any(|l| l.gw);
+    Node { p, horizon, ground: dom == LAND, reach, relay: !silent, gw, links }
 }
 
 /// Best link between two units, if any: (quality, delay of the hop). Distance by the chord
@@ -286,25 +294,33 @@ fn node(u: &Unit, dom: u8, fits: &[CommFit], models: &[CommModel], jams: &[Jam],
 fn link(a: &Node, b: &Node, ua: &Unit, ub: &Unit, land: &dyn crate::ground::Land, memo: &sense::LosMemo, relief: bool) -> Option<(u8, f64)> {
     let dd = d2(&a.p, &b.p);
     let h = a.horizon + b.horizon;
-    if dd > h * h { return None; }
+    let over = dd > h * h;
+    if over && !(a.gw && b.gw) { return None; }
     let d = math::sqrt(dd);
+    // Line-of-sight links (horizon, then relief) and ground-wave links (range only), kept apart.
     let mut best: Option<(u8, f64)> = None;
+    let mut best_gw: Option<(u8, f64)> = None;
     let (mut i, mut j) = (0, 0);
     while i < a.links.len() && j < b.links.len() {
         let (x, y) = (a.links[i], b.links[j]);
         if x.family < y.family { i += 1; continue; }
         if y.family < x.family { j += 1; continue; }
-        if d <= x.range.min(y.range) {
+        let gw = x.gw && y.gw;
+        if d <= x.range.min(y.range) && (gw || !over) {
             // Jamming at either end (lot P7.5): the weaker transmitter and processing gain count.
             let margin = jam_margin(x.jam.max(y.jam), x.tx.min(y.tx), x.gain.min(y.gain), d);
+            let slot = if gw { &mut best_gw } else { &mut best };
             if let Some(c) = jammed(x.q.min(y.q), x.delay.max(y.delay), margin)
-                && best.is_none_or(|(bq, bd)| (c.0, -c.1) > (bq, -bd)) { best = Some(c); }
+                && slot.is_none_or(|(bq, bd)| (c.0, -c.1) > (bq, -bd)) { *slot = Some(c); }
         }
         i += 1;
         j += 1;
     }
-    if relief && best.is_some() && a.ground && b.ground && sense::ground_masked(land, memo, ua, ub, GROUND_ANTENNA, GROUND_ANTENNA) { return None; }
-    best
+    if relief && best.is_some() && a.ground && b.ground && sense::ground_masked(land, memo, ua, ub, GROUND_ANTENNA, GROUND_ANTENNA) { best = None; }
+    match (best, best_gw) {
+        (Some(x), Some(y)) => Some(if (y.0, -y.1) > (x.0, -x.1) { y } else { x }),
+        (x, y) => x.or(y),
+    }
 }
 
 /// Recompute the networks of every side (every `NET_EVERY_S` seconds, before the detections).

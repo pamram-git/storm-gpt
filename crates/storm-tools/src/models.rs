@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 33] = [
+pub const MODELS: [Model; 34] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -246,6 +246,14 @@ pub const MODELS: [Model; 33] = [
               diameter of the anti-tank missiles of storm-dbs whose two values are published (munitions by \
               diameter, gun-launched missiles by the calibre of their gun). Version 1: no stand-off, liner \
               or tandem term.",
+    },
+    Model {
+        id: "cnr-range-power-v1",
+        doc: "Planning range of a vehicle combat net radio (VHF) whose range is not published: two-ray \
+              (plane earth) propagation, where the received power falls as P h1^2 h2^2 / d^4, so that at a \
+              fixed receiver threshold and similar antennas the range grows as P^(1/4): d = k P^(1/4), k the \
+              geometric mean of d / P^(1/4) over the storm-dbs combat net radios whose power and range are \
+              both published. Version 1: no antenna height, terrain or frequency term.",
     },
 ];
 
@@ -985,6 +993,31 @@ pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
     out
 }
 
+/// cnr-range-power-v1: (k, reference keys) from the published radios.
+fn cnr_constant(items: &[(String, Table)]) -> Option<(f64, Vec<String>)> {
+    let mut v = Vec::new();
+    let mut keys = Vec::new();
+    for (k, t) in items {
+        if t.get("kind").and_then(Value::as_str) != Some("combat-net-radio") { continue; }
+        if let (Some(p), Some(d)) = (pub_val(t, "power"), pub_val(t, "range_max")) && p > 0.0 {
+            v.push(d / math::pow(p, 0.25));
+            keys.push(k.clone());
+        }
+    }
+    Some((geo_mean(&v)?, keys))
+}
+
+/// cnr-range-power-v1.
+fn cnr_range(t: &Table, k: &Option<(f64, Vec<String>)>) -> Option<Computed> {
+    if t.get("kind").and_then(Value::as_str) != Some("combat-net-radio") || !open_field(t, "range_max") { return None; }
+    let p = pub_val(t, "power")?;
+    let (k, keys) = k.as_ref()?;
+    let me = t.get("key").and_then(Value::as_str).unwrap_or_default();
+    let refs: Vec<&str> = keys.iter().map(String::as_str).filter(|x| *x != me).collect();
+    Some(Computed { text: None, field: "range_max", value: round_sig(k * math::pow(p, 0.25)), unit: "m", model: MODELS[33].id, inputs: vec!["power"],
+        note: format!("portée ∝ puissance^1/4 (propagation à deux rayons), coefficient moyen des radios {}", refs.join(", ")) })
+}
+
 /// Geometric mean of penetration / diameter of the published anti-tank missiles (shaped-charge-calibre-v1).
 fn shaped_ratio(root: &std::path::Path, munitions: &[(String, Table)]) -> Option<(f64, Vec<String>)> {
     let mut v = Vec::new();
@@ -1232,6 +1265,31 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
                     computed.push(c);
                 }
             }
+            values += computed.len();
+            let new = rewrite(&text, &computed);
+            if new != text {
+                std::fs::write(p, &new).map_err(|e| format!("{}: {e}", p.display()))?;
+                changed += 1;
+            }
+        }
+    }
+    // Combat net radios: range from the published power (cnr-range-power-v1).
+    let dir = root.join("comms");
+    if let Ok(rd) = std::fs::read_dir(&dir) {
+        let mut paths: Vec<_> = rd.filter_map(|e| e.ok().map(|e| e.path()))
+            .filter(|p| p.extension().is_some_and(|x| x == "toml")).collect();
+        paths.sort();
+        let mut items = Vec::new();
+        for p in &paths {
+            let text = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
+            let t: Table = text.parse().map_err(|e| format!("{}: {e}", p.display()))?;
+            let key = t.get("key").and_then(Value::as_str).unwrap_or_default().to_string();
+            items.push((key, t));
+        }
+        let k = cnr_constant(&items);
+        for (p, (_, t)) in paths.iter().zip(&items) {
+            let text = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
+            let computed: Vec<Computed> = cnr_range(t, &k).into_iter().collect();
             values += computed.len();
             let new = rewrite(&text, &computed);
             if new != text {

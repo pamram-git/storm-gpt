@@ -420,6 +420,10 @@ pub fn comm_model(c: &storm_data::Comm) -> storm_core::engine::comms::CommModel 
         quality: c.quality.value as u8, latency: c.latency.value as u8,
         beyond_los: c.caps.bands.contains(&CommBand::Hf) && !c.caps.line_of_sight,
         secure: c.caps.secure, jam_resistant: c.caps.jam_resistant, lpi: c.caps.lpi, band,
+        // Ground wave: the combat net radios of the reconstructed base only (cnr-quality-v1, lot 66 of
+        // P10); the imported voice radios keep the line-of-sight rule of lot P7.
+        ground_wave: c.role == CommRole::Voice && !c.caps.line_of_sight && !c.caps.bands.contains(&CommBand::Hf) && band.1 <= 3e8
+            && matches!(&c.quality.source, storm_data::Source::Reconstructed { origin, .. } if origin == "cnr-quality-v1"),
     }
 }
 
