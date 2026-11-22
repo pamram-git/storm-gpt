@@ -33,6 +33,8 @@ pub struct Check {
     pub objects: usize,
     /// Class counts by folder: P, C, E, I.
     pub classes: BTreeMap<String, [usize; 4]>,
+    /// Class counts of the platforms by taxonomy category (lot P10.9).
+    pub categories: BTreeMap<String, [usize; 4]>,
 }
 
 fn is_key(s: &str) -> bool {
@@ -224,6 +226,10 @@ pub fn check(root: &Path) -> Check {
         walk(t, &at, &mut ctx, &mut counts);
         let e = out.classes.entry(folder.clone()).or_insert([0; 4]);
         for i in 0..4 { e[i] += counts[i]; }
+        if folder.starts_with("platforms/") && let Some(c) = t.get("category").and_then(Value::as_str) {
+            let e = out.categories.entry(c.to_string()).or_insert([0; 4]);
+            for i in 0..4 { e[i] += counts[i]; }
+        }
         let _ = full;
     }
     for (at, like) in std::mem::take(&mut ctx.likes) {
@@ -278,6 +284,10 @@ pub fn report(c: &Check) -> String {
         for i in 0..4 { tot[i] += x[i]; }
     }
     o += &format!("| **Total** | {} | {} | {} | {} | **{}** |\n", tot[0], tot[1], tot[2], tot[3], pct(&tot));
+    if !c.categories.is_empty() {
+        o += "\n## Plateformes par catégorie\n\n| Catégorie | P | C | E | I | P + C |\n|---|---|---|---|---|---|\n";
+        for (k, x) in &c.categories { o += &format!("| {k} | {} | {} | {} | {} | {} |\n", x[0], x[1], x[2], x[3], pct(x)); }
+    }
     if !c.errors.is_empty() { o += &format!("\n{} erreur(s) de contrôle : la base n'est pas valide.\n", c.errors.len()); }
     o
 }
