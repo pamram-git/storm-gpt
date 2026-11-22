@@ -139,7 +139,13 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
     let step = gs * DT;
     match (n.task, target) {
         (Task::Goto { .. }, Some((lat, lon, _))) if dist <= step => {
-            n.lat = lat; n.lon = lon; n.task = Task::Idle; n.cmd_spd = speed; ev.arrived = true;
+            n.lat = lat; n.lon = lon; n.cmd_spd = speed; ev.arrived = true;
+            // At the end of a transit, a standing patrol is taken up again (lot P10.43: an aircraft
+            // sent after a contact went idle and flew straight on).
+            n.task = match u.mission {
+                Mission::Patrol { route, speed: s, alt } => { n.cmd_alt = alt; n.cmd_spd = s; Task::Patrol { route, leg: 0, speed: s } }
+                Mission::None => Task::Idle,
+            };
         }
         (Task::ReturnToBase, Some((lat, lon, _))) if dist <= REACHED => {
             // Landed: the turnaround starts.

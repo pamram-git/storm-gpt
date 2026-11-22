@@ -73,7 +73,14 @@ impl Engine {
         for (id, alt) in ending {
             self.world.resource_mut::<super::missions::Plans>().reflexes.evading.remove(&id);
             if let Some(u) = self.unit(id).filter(|u| u.alive) {
-                if matches!(u.task, Task::Evade { .. }) { orders.push(Command::Stop { unit: id }); }
+                // A standing patrol is taken up again (lot P10.43: the stop cleared it and the
+                // aircraft flew straight on); otherwise the aircraft holds its heading.
+                if matches!(u.task, Task::Evade { .. }) {
+                    orders.push(match u.mission {
+                        super::Mission::Patrol { route, speed, alt: _ } => Command::Patrol { unit: id, route, speed, alt },
+                        super::Mission::None => Command::Stop { unit: id },
+                    });
+                }
                 orders.push(Command::SetAltitude { unit: id, alt });
             }
         }

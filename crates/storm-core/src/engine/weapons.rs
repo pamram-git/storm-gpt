@@ -1313,12 +1313,14 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
         };
         // Defence against munitions, nearest first: ships and ground units against the
         // munitions striking surface or land targets (anti-air missiles are left to the
-        // aircraft's own countermeasures; interceptors are never engaged).
+        // aircraft's own countermeasures; interceptors and gun shells are never engaged).
         let defends = matches!(sense::domain_of(u), SURFACE | LAND);
         if defends && let Some(seen) = threats.0.get(&u.side) {
             let mut list: Vec<(f64, u32, f64)> = seen.keys().filter(|&&mid| threats.seen(u.side, mid, t)).filter_map(|&mid| {
                 let m = mun.live.get(&mid)?;
-                (m.side != u.side && m.domain != 0 && !matches!(m.aim, Aim::Munition(_))).then(|| {
+                // Gun shells are not engaged: too many, too short a flight (lot P10.43).
+                let shell = models.0.get(m.weapon as usize).is_some_and(|w| w.kind == WeaponKind::Gun);
+                (m.side != u.side && m.domain != 0 && !shell && !matches!(m.aim, Aim::Munition(_))).then(|| {
                     let (dh, brg) = super::motion::distance_bearing(u.lat, u.lon, m.lat, m.lon);
                     (math::sqrt(dh * dh + (m.alt - u.alt) * (m.alt - u.alt)), mid, brg)
                 })
