@@ -130,9 +130,23 @@ pub fn altitude(ra: f64, dec: f64, lat: f64, lon: f64, unix_s: f64) -> f64 {
 /// Altitudes (rad) of the Sun and of the Moon's centre (geocentric), and the Moon's horizontal
 /// parallax (rad).
 pub fn sun_moon_altitudes(lat: f64, lon: f64, unix_s: f64) -> (f64, f64, f64) {
-    let (sra, sdec, _) = sun(unix_s);
-    let (mra, mdec, mr, _) = moon(unix_s);
-    (altitude(sra, sdec, lat, lon, unix_s), altitude(mra, mdec, lat, lon, unix_s), asin(1.0 / mr))
+    Sky::at(unix_s).altitudes(lat, lon)
+}
+
+/// Positions of the Sun and the Moon at one instant, computed once and used for many places
+/// (lot P10.78, performance): the same arithmetic as `sun_moon_altitudes`.
+#[derive(Clone, Copy, Debug)]
+pub struct Sky { t: f64, sra: f64, sdec: f64, mra: f64, mdec: f64, mr: f64 }
+impl Sky {
+    pub fn at(unix_s: f64) -> Sky {
+        let (sra, sdec, _) = sun(unix_s);
+        let (mra, mdec, mr, _) = moon(unix_s);
+        Sky { t: unix_s, sra, sdec, mra, mdec, mr }
+    }
+    /// Sun and Moon altitudes (rad) and the Moon's horizontal parallax at a place.
+    pub fn altitudes(&self, lat: f64, lon: f64) -> (f64, f64, f64) {
+        (altitude(self.sra, self.sdec, lat, lon, self.t), altitude(self.mra, self.mdec, lat, lon, self.t), asin(1.0 / self.mr))
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

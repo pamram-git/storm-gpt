@@ -922,6 +922,39 @@ fn dist(a: &Unit, b: &Unit) -> f64 {
 const CELL: f64 = 0.5 * math::DEG;
 fn cell(u: &Unit) -> (i32, i32) { ((u.lat / CELL).floor() as i32, (u.lon / CELL).floor() as i32) }
 
+/// Grid of the alive units by cell (lot P10.78, performance): a dense table over the cells the
+/// units span, so that the many cell lookups of a long-range sensor are an index, not a tree
+/// search; a sparse map when the units are spread too wide for a table. Same lists, same order.
+pub(crate) enum UnitGrid { Dense { i0: i32, j0: i32, rows: i32, cols: i32, cells: Vec<Vec<usize>> }, Sparse(BTreeMap<(i32, i32), Vec<usize>>) }
+impl UnitGrid {
+    pub(crate) fn build(units: &[&Unit]) -> UnitGrid {
+        let alive: Vec<(usize, (i32, i32))> = units.iter().enumerate().filter(|(_, u)| u.alive).map(|(i, u)| (i, cell(u))).collect();
+        let (mut i0, mut i1, mut j0, mut j1) = (i32::MAX, i32::MIN, i32::MAX, i32::MIN);
+        for (_, (ci, cj)) in &alive { i0 = i0.min(*ci); i1 = i1.max(*ci); j0 = j0.min(*cj); j1 = j1.max(*cj); }
+        let (rows, cols) = (i64::from(i1) - i64::from(i0) + 1, i64::from(j1) - i64::from(j0) + 1);
+        if alive.is_empty() || rows * cols > 1 << 20 {
+            let mut m: BTreeMap<(i32, i32), Vec<usize>> = BTreeMap::new();
+            for (i, c) in alive { m.entry(c).or_default().push(i); }
+            return UnitGrid::Sparse(m);
+        }
+        let (rows, cols) = (rows as i32, cols as i32);
+        let mut cells = vec![Vec::new(); (rows * cols) as usize];
+        for (i, (ci, cj)) in alive { cells[((ci - i0) * cols + (cj - j0)) as usize].push(i); }
+        UnitGrid::Dense { i0, j0, rows, cols, cells }
+    }
+    pub(crate) fn get(&self, c: &(i32, i32)) -> Option<&Vec<usize>> {
+        match self {
+            UnitGrid::Dense { i0, j0, rows, cols, cells } => {
+                let (a, b) = (c.0 - i0, c.1 - j0);
+                if a < 0 || b < 0 || a >= *rows || b >= *cols { return None; }
+                let v = &cells[(a * cols + b) as usize];
+                (!v.is_empty()).then_some(v)
+            }
+            UnitGrid::Sparse(m) => m.get(c),
+        }
+    }
+}
+
 /// What a detection measures: a position (sigma per axis, m), or a bearing from the sensor's
 /// position (rad, sigma in rad) with the reach of that sensor (m).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -960,8 +993,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
     let mut units: Vec<&Unit> = q.iter().collect();
     units.sort_by_key(|u| u.id);
     let doms: Vec<u8> = units.iter().map(|u| domain_of(u)).collect();
-    let mut grid: BTreeMap<(i32, i32), Vec<usize>> = BTreeMap::new();
-    for (i, u) in units.iter().enumerate() { if u.alive { grid.entry(cell(u)).or_default().push(i); } }
+    let grid = UnitGrid::build(&units);
     // Emitters: flying or sailing units with radiating sensors switched on (for ESM).
     let emitting: BTreeMap<UnitId, Vec<Emitter>> = units.iter().zip(&doms).filter(|(_, d)| **d != 0).filter_map(|(u, _)| {
         let v: Vec<Emitter> = fits.0.get(&u.id)?.iter().filter(|f| f.on).filter_map(|f| models.0.get(f.model as usize)?.emitter).collect();
@@ -1016,6 +1048,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
     let moon_fraction = crate::astro::moon_illumination(epoch.unix_start + t.0 as f64 * TICK_S);
     let utc = epoch.unix_start + t.0 as f64 * TICK_S;
     let month = crate::acoustic::month_of(utc);
+    let sky = crate::astro::Sky::at(utc);
     // Each sensing unit is independent: computed in parallel, gathered in id order.
     let per_unit: Vec<Vec<Seen>> = (0..units.len()).into_par_iter().map(|i| {
         let mut seen = Vec::new();
@@ -1024,7 +1057,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
         let Some(list) = fits.0.get(&s.id) else { return seen };
         // Light at the sensor (lux), computed once per unit carrying optics.
         let light = list.iter().any(|f| models.0.get(f.model as usize).is_some_and(|m| m.kind == SensorKind::Visual)).then(|| {
-            let (sun, moon, _) = crate::astro::sun_moon_altitudes(s.lat, s.lon, utc);
+            let (sun, moon, _) = sky.altitudes(s.lat, s.lon);
             crate::astro::illuminance(sun, moon, moon_fraction, weather.0.at(t, s.lat, s.lon).cloud_cover)
         });
         for (slot, f) in list.iter().enumerate() {
