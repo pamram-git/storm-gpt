@@ -74,6 +74,8 @@ pub fn direct_model(w: &Weapon) -> Option<DirectModel> {
     let gun_name = w.name.contains("Gun") && !w.name.contains("MG") && cal >= 60.0;
     let kind = if cat.starts_with("atgm") {
         DKind::Atgm { command: !FIRE_AND_FORGET.iter().any(|n| w.name.contains(n)) }
+    } else if cat.starts_with("rocket") {
+        DKind::Rocket
     } else if cat.starts_with("gun") || gun_name {
         DKind::Gun
     } else if matches!(cat, "autocannon_ground" | "autocannon_aa" | "aaa" | "crew_served") {
@@ -88,18 +90,20 @@ pub fn direct_model(w: &Weapon) -> Option<DirectModel> {
         DKind::Autocannon => 1100.0,
         DKind::MachineGun => 800.0,
         DKind::Atgm { .. } => w.published.as_ref().and_then(|p| p.value.max_speed).map_or(200.0, |v| 0.8 * v),
+        DKind::Rocket => w.published.as_ref().and_then(|p| p.value.max_speed).map_or(600.0, |v| 0.8 * v),
     };
     // Machine guns carry no penetration in the base: armour-piercing ball, about 0.14·calibre² mm
     // (7.62 mm: 8 mm, 12.7 mm: 23 mm, 14.5 mm: 29 mm at short range); 20 mm when the calibre is unknown.
     let pen_ke = w.penetration_kinetic.as_ref().map_or(0.0, |p| p.value);
     let pen_ke = if kind == DKind::MachineGun && pen_ke <= 0.0 { if cal > 0.0 { 0.14e-3 * cal * cal } else { 0.02 } } else { pen_ke };
-    let cycle = match kind { DKind::Gun => 7.0, DKind::Autocannon => 2.0, DKind::MachineGun => 1.0, DKind::Atgm { .. } => 15.0 };
+    // A rocket pod ripples its rockets (one every half second).
+    let cycle = match kind { DKind::Gun => 7.0, DKind::Autocannon => 2.0, DKind::MachineGun => 1.0, DKind::Atgm { .. } => 15.0, DKind::Rocket => 0.5 };
     Some(DirectModel {
         name: w.name.clone(), kind, range,
         pen_ke, ke_range: g.kinetic_range,
         // High explosive against armour: about 0.4·calibre for a gun, 0.35·calibre for a cannon;
         // the ball of a machine gun.
-        pen_he: match kind { DKind::Gun => 0.4e-3 * cal, DKind::Autocannon => 0.35e-3 * cal, DKind::MachineGun => pen_ke, DKind::Atgm { .. } => 0.0 },
+        pen_he: match kind { DKind::Gun => 0.4e-3 * cal, DKind::Autocannon => 0.35e-3 * cal, DKind::MachineGun => pen_ke, DKind::Atgm { .. } => 0.0, DKind::Rocket => 0.4e-3 * cal },
         pen_ce: w.penetration_shaped.as_ref().map_or(0.0, |p| p.value),
         tandem: g.tandem, top_attack: g.top_attack, anti_era: g.anti_era, speed, cycle,
     })

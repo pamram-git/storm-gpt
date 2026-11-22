@@ -160,6 +160,7 @@
 "dw.autocannon" = "autocannon"
 "dw.atgm" = "anti-tank missile"
 "dw.mg" = "machine gun"
+"dw.rocket" = "rockets"
 "era.light" = "light (Kontakt-1)"
 "era.heavy" = "heavy (Kontakt-5)"
 "era.relikt" = "Relikt"

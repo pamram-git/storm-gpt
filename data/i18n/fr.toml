@@ -160,6 +160,7 @@
 "dw.autocannon" = "canon automatique"
 "dw.atgm" = "missile antichar"
 "dw.mg" = "mitrailleuse"
+"dw.rocket" = "roquettes"
 "era.light" = "léger (Kontakt-1)"
 "era.heavy" = "lourd (Kontakt-5)"
 "era.relikt" = "Relikt"

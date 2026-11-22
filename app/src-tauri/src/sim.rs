@@ -1235,7 +1235,7 @@ fn vehicle_view(e: &Engine, id: UnitId) -> Option<VehicleView> {
     let rf = t(match v.rangefinder { 3 => "rf.laser", 2 => "rf.optical", 1 => "rf.simple", _ => "rf.none" }, &[]);
     let guns = v.guns.iter().filter_map(|g| {
         let m = e.direct_model(g.model)?;
-        let kind = match m.kind { DKind::Gun => "dw.gun", DKind::Autocannon => "dw.autocannon", DKind::Atgm { .. } => "dw.atgm", DKind::MachineGun => "dw.mg" };
+        let kind = match m.kind { DKind::Gun => "dw.gun", DKind::Autocannon => "dw.autocannon", DKind::Atgm { .. } => "dw.atgm", DKind::MachineGun => "dw.mg", DKind::Rocket => "dw.rocket" };
         Some(GunRow { name: m.name.clone(), kind: kind.into(), range_km: m.range / 1000.0,
             practical_km: storm_core::engine::combat::practical_range(v, g, m) / 1000.0, he: g.he, ap: g.ap, heat: g.heat, sabot: g.sabot, ready: g.next <= e.tick() })
     }).collect();

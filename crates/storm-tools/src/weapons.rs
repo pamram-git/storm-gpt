@@ -118,7 +118,7 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>) -> (Wea
     let targets = match kind {
         "air-to-air-missile" | "surface-to-air-missile" => [true, false, false, false],
         "anti-ship-missile" => [false, true, false, false],
-        "land-attack-cruise-missile" | "air-to-surface-missile" => [false, true, true, false],
+        "land-attack-cruise-missile" | "air-to-surface-missile" | "aircraft-rocket" => [false, true, true, false],
         k if k.contains("torpedo") => [false, true, false, true],
         k if INDIRECT_MUNITIONS.contains(&k) => [false, false, true, false],
         _ => [false; 4],

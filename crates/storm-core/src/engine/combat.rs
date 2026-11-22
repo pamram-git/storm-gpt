@@ -70,6 +70,8 @@ pub enum DKind {
     Atgm { command: bool },
     /// Machine gun: only against soft vehicles.
     MachineGun,
+    /// Unguided air-to-ground rocket (lot P10.72): wide dispersion, shaped-charge or explosive head.
+    Rocket,
 }
 
 /// A direct-fire weapon type in play.
@@ -250,6 +252,7 @@ impl Round {
             (DKind::Autocannon, _) => 1100.0,
             (DKind::MachineGun, _) => 800.0,
             (DKind::Atgm { .. }, _) => 200.0,
+            (DKind::Rocket, _) => 600.0,
         }
     }
 }
@@ -300,6 +303,9 @@ pub enum Effect { None, Damaged, Killed, Exploded }
 pub const AIM_FIXED: f64 = 0.57;
 pub const DISPERSION: f64 = 0.2e-3;
 pub const AIM_FC: f64 = 0.9e-3;
+/// Angular dispersion (rad, one standard deviation) of an unguided air-to-ground rocket (lot
+/// P10.72): 6 mrad, template to be sourced (fin-stabilised 70–80 mm rockets).
+pub const ROCKET_DISPERSION: f64 = 6.0e-3;
 /// Guidance success of an anti-tank missile, and of one guided by a gunner on the move.
 pub const ATGM_P: f64 = 0.9;
 pub const ATGM_P_MOVING: f64 = 0.5;
@@ -320,7 +326,8 @@ pub fn p_hit(shooter: &Vehicle, m: &DirectModel, round: Round, r: f64, target: &
         return if moving && command { if shooter.stabilised { ATGM_P_MOVING } else { 0.0 } } else { ATGM_P };
     }
     let fc = if shooter.damage.optics_out { 0.0 } else { shooter.fire_control };
-    let mut ang = math::sqrt(DISPERSION * DISPERSION + math::sq(AIM_FC * (1.0 - fc)));
+    let disp = if m.kind == DKind::Rocket { ROCKET_DISPERSION } else { DISPERSION };
+    let mut ang = math::sqrt(disp * disp + math::sq(AIM_FC * (1.0 - fc)));
     if moving { ang += if shooter.stabilised { 0.3e-3 } else { 2.0e-3 }; }
     let v = round.speed(m.kind);
     let tof = r / v;
@@ -620,14 +627,14 @@ pub fn practical_range(v: &Vehicle, g: &Gun, m: &DirectModel) -> f64 {
 }
 
 /// Rank of the kind of weapon in the choice: main gun, cannon, missile, machine gun.
-fn kind_rank(k: DKind) -> u8 { match k { DKind::Gun => 0, DKind::Autocannon => 1, DKind::Atgm { .. } => 2, DKind::MachineGun => 3 } }
+fn kind_rank(k: DKind) -> u8 { match k { DKind::Gun => 0, DKind::Autocannon => 1, DKind::Atgm { .. } | DKind::Rocket => 2, DKind::MachineGun => 3 } }
 
 /// Share of the armour presented that a round must reach to be worth firing: main gun and
 /// missile 0.6 (a hit can still find a weak spot), cannon and machine gun 0.8.
 fn worth(m: &DirectModel, round: Round, r: f64, tv: &Vehicle, rel: f64) -> bool {
     let (f, ob) = face_of(rel, false, round == Round::Missile && m.top_attack);
     let a = if matches!(round, Round::Sabot | Round::Ap | Round::He) { tv.ke[f] } else { tv.ce[f] } / math::cos(ob).max(0.5);
-    let k = if matches!(m.kind, DKind::Gun | DKind::Atgm { .. }) { 0.6 } else { 0.8 };
+    let k = if matches!(m.kind, DKind::Gun | DKind::Atgm { .. } | DKind::Rocket) { 0.6 } else { 0.8 };
     penetration(m, round, r) >= k * a
 }
 
@@ -710,7 +717,7 @@ pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::Lan
             let g = vehicles.0[&id].guns[gi];
             if g.next > t || g.rounds() == 0 { continue; }
             let Some(m) = models.0.get(g.model as usize) else { continue };
-            let is_major = matches!(m.kind, DKind::Gun | DKind::Atgm { .. });
+            let is_major = matches!(m.kind, DKind::Gun | DKind::Atgm { .. } | DKind::Rocket);
             if is_major && major { continue; }
             for &(_, tid, r) in &cands {
                 if r > m.range { continue; }

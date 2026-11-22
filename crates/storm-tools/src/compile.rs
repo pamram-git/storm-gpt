@@ -543,6 +543,7 @@ fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<Strin
     // stabilised sight so that they fire on the move; they are not targets of direct fire.
     let munitions: BTreeMap<String, Table> = read_folder(root, "munitions")?.into_iter().map(|t| (format!("dbs:munition:{}", s(&t, "key")), t)).collect();
     let mut atgms: Vec<String> = Vec::new();
+    let mut rockets: Vec<String> = Vec::new();
     for t in read_folder(root, "platforms/air")? {
         if s(&t, "category") != "attack-helicopter" { continue; }
         let key = format!("dbs:aircraft:{}", s(&t, "key"));
@@ -551,6 +552,13 @@ fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<Strin
         for st in physics.get(&key).map(|ph| ph.stores.as_slice()).unwrap_or_default() {
             let n = st.count.value;
             if let Some(m) = munitions.get(&st.weapon) {
+                // Unguided rockets (lot P10.72): shaped-charge head when its penetration is published, explosive otherwise.
+                if s(m, "kind") == "aircraft-rocket" {
+                    let heat = traced(m, "penetration_shaped").is_some();
+                    ammo.push(GroundAmmo { mount: 0, weapon: st.weapon.clone(), he: if heat { 0 } else { n }, ap: 0, heat: if heat { n } else { 0 }, sabot: 0 });
+                    rockets.push(st.weapon.clone());
+                    continue;
+                }
                 if s(m, "kind") != "air-to-surface-missile" || traced(m, "penetration_shaped").is_none() { continue; }
                 ammo.push(GroundAmmo { mount: 0, weapon: st.weapon.clone(), he: 0, ap: 0, heat: n, sabot: 0 });
                 atgms.push(st.weapon.clone());
@@ -563,9 +571,14 @@ fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<Strin
         if ammo.is_empty() { continue; }
         lines.push(format!("- **{}** (hélicoptère) : viseur stabilisé, {} missiles antichars, {} obus.", p.name,
             ammo.iter().map(|a| a.heat).sum::<u32>(), ammo.iter().map(|a| a.he + a.ap).sum::<u32>()));
+        // Sight of the gunner (lot P10.72): published laser rangefinder and thermal generation, as for
+        // ground vehicles (fire control 70 with a laser rangefinder, 40 otherwise).
+        let laser = t.get("rangefinder").and_then(Value::as_table).and_then(|q| q.get("value")).and_then(Value::as_str) == Some("laser");
+        let thermal = traced(&t, "thermal_generation").map(|g| g.value as u32).unwrap_or(0);
+        let vision = match thermal { 0 => 0, 1 => 42, 2 => 47, _ => 52 };
         p.ground = Some(Traced::new(GroundKit {
-            era_kind: None, era: [0; 7], aps: None, smoke: 0, rangefinder: Rangefinder::Optical, vision: 0,
-            fire_control: 40, stabiliser: 2, size: 3, amphibious: false, ammo,
+            era_kind: None, era: [0; 7], aps: None, smoke: 0, rangefinder: if laser { Rangefinder::Laser } else { Rangefinder::Optical }, vision,
+            fire_control: if laser { 70 } else { 40 }, stabiliser: 2, size: 3, amphibious: false, ammo,
         }, Source::Reconstructed { class: 'C', origin: GROUND_KIT_MODEL.into() }, Confidence::Estimated));
     }
     for w in weapons.iter_mut().filter(|w| atgms.contains(&w.key)) {
@@ -575,6 +588,15 @@ fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<Strin
         w.penetration_shaped = traced(m, "penetration_shaped");
         let tandem = m.get("warhead_type").and_then(Value::as_table).and_then(|q| q.get("value")).and_then(Value::as_str).is_some_and(|x| x.contains("tandem"));
         w.ground = Some(Traced::new(GroundWeapon { kinetic_range: 0.0, tandem, class: "dbs".into(), warhead: 0, ..Default::default() },
+            Source::Reconstructed { class: 'C', origin: GROUND_KIT_MODEL.into() }, Confidence::Estimated));
+    }
+    for w in weapons.iter_mut().filter(|w| rockets.contains(&w.key)) {
+        let Some(m) = munitions.get(&w.key) else { continue };
+        w.kind = "rocket".into();
+        w.range_land_max = w.range_surface_max.clone().or_else(|| traced(m, "range_max"));
+        w.penetration_shaped = traced(m, "penetration_shaped");
+        let d = traced(m, "diameter").map(|x| x.value).unwrap_or(0.0);
+        w.ground = Some(Traced::new(GroundWeapon { kinetic_range: 0.0, class: "dbs".into(), warhead: (d * 1000.0).round() as u32, ..Default::default() },
             Source::Reconstructed { class: 'C', origin: GROUND_KIT_MODEL.into() }, Confidence::Estimated));
     }
     // Direct-fire properties of the weapons the kits use.
