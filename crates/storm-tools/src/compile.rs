@@ -336,7 +336,8 @@ pub const SENSOR_KIT_MODEL: &str = "sensor-kit-v1";
 /// - sonar reach 30 km for a hull or bow array, 60 km for a towed array (first convergence zone
 ///   about 55 km, Urick), the physics of the engine deciding below that ceiling;
 /// - ESM reach 500 km (the radar horizon limits it first), sensitivity -60 dBm (engine default),
-///   bearing accuracy 1°; a naval ESM identifies the emitter from its threat library;
+///   bearing accuracy 1°; a naval or surveillance ESM identifies the emitter from its threat
+///   library, an airborne radar warning receiver only classifies it;
 /// - IRST: zoom such that a reference fighter (rear signature SEEKER_REF_IR) is seen at the
 ///   published rear-aspect range: zoom = (range / SEEKER_REF_IR)².
 pub const SONAR_SL_DEFAULT: f64 = 220.0;
@@ -396,13 +397,13 @@ fn sensors_of(t: &Table) -> (Vec<Sensor>, Vec<String>) {
                 extra.push(p);
             }
         }
-        "esm-naval" | "esm-airborne" => {
+        "esm-naval" | "esm-airborne" | "esm-surveillance" => {
             if base.range_max.is_none() {
                 base.range_max = Some(Traced::new(ESM_REACH, Source::Reconstructed { class: 'C', origin: SENSOR_KIT_MODEL.into() }, Confidence::Estimated));
             }
             let mut d = blank_detail(3001);
             d.bearing_accuracy = storm_core::math::DEG;
-            d.esm = Some(EsmParams { sensitivity_db: -60.0, loss_db: 0.0, channels: 0, precise_id: kind == "esm-naval" });
+            d.esm = Some(EsmParams { sensitivity_db: -60.0, loss_db: 0.0, channels: 0, precise_id: kind != "esm-airborne" });
             base.detail = Some(kit(d, None));
         }
         "irst" => {
