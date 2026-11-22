@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 12] = [
+pub const MODELS: [Model; 17] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -102,6 +102,39 @@ pub const MODELS: [Model; 12] = [
               category rule (14 CFR 25.337(b), CS 25.337(b)): n = 2.1 + 24000 / (W + 10000), W the maximum \
               take-off weight in pounds, not less than 2.5 and not more than 3.8.",
     },
+    Model {
+        id: "crew-category-v1",
+        doc: "Crew of a ground vehicle whose crew is not published: median of the published crews of the \
+              storm-dbs ground vehicles of the same category (same role, same workstations).",
+    },
+    Model {
+        id: "gm-chassis-v1",
+        doc: "Ground vehicle built on a tracked chassis of the GM series (Mytishchi, Buk family): combat mass \
+              = chassis mass + rated payload of the series, 24 000 + 11 500 kg (Wikipedia, GM chassis, GM-569 \
+              data), an upper bound reached by a fully equipped vehicle; road speed = published road speed of \
+              another storm-dbs vehicle on a GM chassis, otherwise the 65 km/h of the series.",
+    },
+    Model {
+        id: "same-airframe-v1",
+        doc: "Variant of an airframe with new engines (field `airframe`: the storm-dbs key of the original): \
+              range on internal fuel at altitude = range of the original x (dry specific fuel consumption of \
+              the original's engine / that of the variant's engine), Breguet range equation with the same \
+              airframe, aerodynamics and internal fuel.",
+    },
+    Model {
+        id: "airframe-family-speed-v1",
+        doc: "Maximum speed at sea level of a fighter whose value is not published: geometric mean of the \
+              published sea-level speeds of the storm-dbs fighters of the same NATO family (part of the \
+              reporting name before the dash, e.g. Flanker). At sea level the speed of a fighter is set by \
+              the dynamic-pressure limit of its structure, shared by an airframe family, not by its thrust.",
+    },
+    Model {
+        id: "radar-family-v1",
+        doc: "Airborne fire-control radar whose range is classified or not published: range against a 1 m2 \
+              target = geometric mean of the ranges against 1 m2 of the storm-dbs airborne fire-control \
+              radars that have one (radar-range-norm-v1 on published figures); band = most frequent \
+              published band of those radars. Version 1: no dependence on aperture, power or technology.",
+    },
 ];
 
 /// Platform categories built on transport-category airframes (load-factor-category-v1).
@@ -136,6 +169,8 @@ pub fn known(id: &str) -> bool { MODELS.iter().any(|m| m.id == id) }
 /// One computed value, ready to be written as a traced table.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Computed {
+    /// Text value (a band, a code) instead of a number; `value` and `unit` are then unused.
+    pub text: Option<String>,
     pub field: &'static str,
     pub value: f64,
     pub unit: &'static str,
@@ -164,7 +199,7 @@ fn radar_range_norm(t: &Table) -> Option<Computed> {
     let rcs = num(t, "range_ref_rcs")?;
     if r <= 0.0 || rcs <= 0.0 { return None; }
     let v = r * math::pow(1.0 / rcs, 0.25);
-    Some(Computed {
+    Some(Computed { text: None,
         field: "range_1m2",
         value: (v / 100.0).round() * 100.0,
         unit: "m",
@@ -189,7 +224,7 @@ fn rcs_ship(t: &Table, field_disp: &'static str) -> Option<Computed> {
         }
         None => (v, MODELS[1].id, vec![field_disp]),
     };
-    Some(Computed { field: "rcs_mean", value: round_sig(v), unit: "m2", model, inputs, note })
+    Some(Computed { text: None, field: "rcs_mean", value: round_sig(v), unit: "m2", model, inputs, note })
 }
 
 /// Round to 3 significant digits (cross-sections span ten orders of magnitude).
@@ -227,7 +262,7 @@ fn rcs_air(t: &Table) -> Option<Computed> {
         }
         None => (v, MODELS[2].id, vec!["length"]),
     };
-    Some(Computed { field: "rcs_front", value: round_sig(v), unit: "m2", model, inputs, note })
+    Some(Computed { text: None, field: "rcs_front", value: round_sig(v), unit: "m2", model, inputs, note })
 }
 
 /// fuel-per-distance-v1: average fuel burn per metre.
@@ -236,7 +271,7 @@ fn fuel_per_distance(t: &Table) -> Option<Computed> {
     let (field, r) = ["range_ferry", "range_internal_altitude", "range_internal_sea_level"]
         .into_iter().find_map(|f| num(t, f).map(|r| (f, r)))?;
     if fuel <= 0.0 || r <= 0.0 { return None; }
-    Some(Computed {
+    Some(Computed { text: None,
         field: "fuel_per_distance",
         value: round_sig(fuel / r),
         unit: "kg/m",
@@ -253,7 +288,7 @@ const EYE_CYCLE_RAD: f64 = 2.0 / 60.0 * std::f64::consts::PI / 180.0;
 fn visual_detection(t: &Table) -> Option<Computed> {
     let h = num(t, "height")?;
     if h <= 0.0 { return None; }
-    Some(Computed {
+    Some(Computed { text: None,
         field: "visual_range",
         value: (h / EYE_CYCLE_RAD / 100.0).round() * 100.0,
         unit: "m",
@@ -268,7 +303,7 @@ fn noise_ross(t: &Table) -> Option<Computed> {
     let tonnes = num(t, "displacement_full")? / 1000.0;
     if tonnes <= 0.0 { return None; }
     let v = 154.0 - 20.0 * math::log10(1000.0) + 9.0 * math::log10(tonnes);
-    Some(Computed {
+    Some(Computed { text: None,
         field: "noise_spectrum_1khz",
         value: (v * 10.0).round() / 10.0,
         unit: "dB",
@@ -348,7 +383,7 @@ pub fn warhead_fill(t: &Table, fr: &Fractions) -> Option<Computed> {
     let (ratio, refs) = fr.get(warhead_family(t)?)?;
     if m <= 0.0 { return None; }
     let pct = (ratio * 1000.0).round() / 10.0;
-    Some(Computed {
+    Some(Computed { text: None,
         field: "warhead_mass", value: round_sig(m * ratio), unit: "kg", model: MODELS[8].id, inputs: vec!["mass"],
         note: format!("{} % de la masse au lancement, moyenne des munitions de la même famille : {}", format!("{pct}").replace('.', ","), refs.join(", ")),
     })
@@ -375,7 +410,7 @@ pub fn torpedo_mass(t: &Table, rho: &Option<(f64, Vec<String>)>) -> Option<Compu
     if warhead_family(t) != Some("torpedo") || !open_field(t, "mass") { return None; }
     let (rho, refs) = rho.as_ref()?;
     let v = cylinder(t, false)?;
-    Some(Computed {
+    Some(Computed { text: None,
         field: "mass", value: round_sig(rho * v), unit: "kg", model: MODELS[9].id, inputs: vec!["diameter", "length"],
         note: format!("masse volumique moyenne {} kg/m³ des torpilles {}", rho.round(), refs.join(", ")),
     })
@@ -400,7 +435,7 @@ pub fn shell_fill(t: &Table, k: &Option<(f64, Vec<String>)>) -> Option<Computed>
     let (k, refs) = k.as_ref()?;
     let d = num(t, "caliber")?;
     if d <= 0.0 { return None; }
-    Some(Computed {
+    Some(Computed { text: None,
         field: "shell_explosive_mass", value: round_sig(k * d * d * d), unit: "kg", model: MODELS[10].id, inputs: vec!["caliber"],
         note: format!("obus explosif : k d³, k = {} kg/m³ tiré des charges publiées de {}", k.round(), refs.join(", ")),
     })
@@ -414,7 +449,7 @@ pub fn explosive_fill(t: &Table, fr: &Fractions) -> Option<Computed> {
     let (ratio, refs) = fr.get(warhead_family(t)?)?;
     if w <= 0.0 { return None; }
     let pct = (ratio * 1000.0).round() / 10.0;
-    Some(Computed {
+    Some(Computed { text: None,
         field: "explosive_mass",
         value: round_sig(w * ratio),
         unit: "kg",
@@ -431,7 +466,7 @@ fn load_factor_category(t: &Table) -> Option<Computed> {
     if !TRANSPORT_AIRFRAMES.contains(&cat) || !open_field(t, "load_factor_max") { return None; }
     let w_lb = pub_val(t, "mass_max")? / 0.453_592_37;
     let n = (2.1 + 24000.0 / (w_lb + 10000.0)).clamp(2.5, 3.8);
-    Some(Computed {
+    Some(Computed { text: None,
         field: "load_factor_max",
         value: (n * 100.0).round() / 100.0,
         unit: "1",
@@ -439,6 +474,145 @@ fn load_factor_category(t: &Table) -> Option<Computed> {
         inputs: vec!["category", "mass_max"],
         note: "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires".into(),
     })
+}
+
+/// What the cross-object models read from the other files of the repository.
+#[derive(Default)]
+pub struct Context {
+    /// Platforms by full key (`dbs:<ns>:<key>`), with their folder.
+    pub platforms: std::collections::BTreeMap<String, (String, Table)>,
+    /// Engines by full key.
+    pub engines: std::collections::BTreeMap<String, Table>,
+    /// Sensors.
+    pub sensors: Vec<Table>,
+}
+
+fn median(mut v: Vec<f64>) -> Option<f64> {
+    if v.is_empty() { return None; }
+    v.sort_by(|a, b| a.total_cmp(b));
+    let n = v.len();
+    Some(if n % 2 == 1 { v[n / 2] } else { (v[n / 2 - 1] + v[n / 2]) / 2.0 })
+}
+
+fn geo_mean(v: &[f64]) -> Option<f64> {
+    if v.is_empty() { return None; }
+    Some(math::exp(v.iter().map(|x| math::ln(*x)).sum::<f64>() / v.len() as f64))
+}
+
+/// Plain or traced text field (a traced one must be published).
+fn label<'a>(t: &'a Table, field: &str) -> Option<&'a str> {
+    match t.get(field)? { Value::String(s) => Some(s), Value::Table(_) => text(t, field), _ => None }
+}
+
+/// crew-category-v1.
+fn crew_category(t: &Table, ctx: &Context) -> Option<Computed> {
+    if !open_field(t, "crew") { return None; }
+    let cat = t.get("category")?.as_str()?;
+    let me = t.get("key")?.as_str()?;
+    let crews: Vec<f64> = ctx.platforms.values().filter(|(f, o)| f == "platforms/ground" && o.get("category").and_then(Value::as_str) == Some(cat)
+        && o.get("key").and_then(Value::as_str) != Some(me)).filter_map(|(_, o)| pub_val(o, "crew")).collect();
+    let n = crews.len();
+    Some(Computed { text: None, field: "crew", value: median(crews)?.round(), unit: "persons", model: MODELS[12].id, inputs: vec!["category"],
+        note: format!("médiane des équipages publiés de {n} véhicule(s) de la même catégorie") })
+}
+
+/// Chassis of the GM series (gm-chassis-v1): mass and road speed.
+const GM_CHASSIS_KG: f64 = 24000.0;
+const GM_PAYLOAD_KG: f64 = 11500.0;
+const GM_SPEED: f64 = 65.0 / 3.6;
+fn gm_chassis(t: &Table, ctx: &Context) -> Vec<Computed> {
+    let mut out = Vec::new();
+    let Some(ch) = label(t, "chassis").filter(|c| c.starts_with("GM-")) else { return out };
+    let me = t.get("key").and_then(Value::as_str).unwrap_or_default();
+    if open_field(t, "mass_combat") {
+        out.push(Computed { text: None, field: "mass_combat", value: GM_CHASSIS_KG + GM_PAYLOAD_KG, unit: "kg", model: MODELS[13].id, inputs: vec!["chassis"],
+            note: format!("châssis {ch} de la série GM : masse du châssis et charge utile nominale, borne haute d'un véhicule entièrement équipé") });
+    }
+    if open_field(t, "speed_max_road") {
+        let same: Vec<f64> = ctx.platforms.values().filter(|(_, o)| o.get("key").and_then(Value::as_str) != Some(me)
+            && label(o, "chassis").is_some_and(|c| c.starts_with("GM-"))).filter_map(|(_, o)| pub_val(o, "speed_max_road")).collect();
+        let (v, note) = match geo_mean(&same) {
+            Some(v) => (v, format!("vitesse sur route publiée de {} autre(s) véhicule(s) sur châssis GM", same.len())),
+            None => (GM_SPEED, "vitesse maximale de la série GM, 65 km/h".to_string()),
+        };
+        out.push(Computed { text: None, field: "speed_max_road", value: (v * 100.0).round() / 100.0, unit: "m/s", model: MODELS[13].id, inputs: vec!["chassis"], note });
+    }
+    out
+}
+
+fn first_engine(t: &Table) -> Option<&str> {
+    t.get("engine")?.as_array()?.first()?.as_table()?.get("key")?.as_str()
+}
+
+/// same-airframe-v1: range of a re-engined variant.
+fn same_airframe(t: &Table, ctx: &Context) -> Option<Computed> {
+    if !open_field(t, "range_internal_altitude") { return None; }
+    let refk = label(t, "airframe")?;
+    let (_, r) = ctx.platforms.get(refk)?;
+    let range = pub_val(r, "range_internal_altitude")?;
+    let sfc_ref = num(ctx.engines.get(first_engine(r)?)?, "sfc_dry")?;
+    let sfc = num(ctx.engines.get(first_engine(t)?)?, "sfc_dry")?;
+    if sfc <= 0.0 { return None; }
+    let v = range * sfc_ref / sfc;
+    Some(Computed { text: None, field: "range_internal_altitude", value: (v / 1000.0).round() * 1000.0, unit: "m", model: MODELS[14].id,
+        inputs: vec!["airframe", "engine"], note: format!("distance publiée de {refk} corrigée du rapport des consommations spécifiques à sec, arrondie au km") })
+}
+
+/// airframe-family-speed-v1.
+fn family_speed(t: &Table, ctx: &Context) -> Option<Computed> {
+    if !open_field(t, "speed_max_sea_level") || t.get("category").and_then(Value::as_str) != Some("fighter") { return None; }
+    let fam = t.get("nato")?.as_str()?.split('-').next()?;
+    let me = t.get("key")?.as_str()?;
+    let v: Vec<f64> = ctx.platforms.values().filter(|(f, o)| f == "platforms/air" && o.get("category").and_then(Value::as_str) == Some("fighter")
+        && o.get("key").and_then(Value::as_str) != Some(me)
+        && o.get("nato").and_then(Value::as_str).and_then(|n| n.split('-').next()) == Some(fam)).filter_map(|(_, o)| pub_val(o, "speed_max_sea_level")).collect();
+    let n = v.len();
+    Some(Computed { text: None, field: "speed_max_sea_level", value: (geo_mean(&v)? * 100.0).round() / 100.0, unit: "m/s", model: MODELS[15].id,
+        inputs: vec!["nato", "category"], note: format!("moyenne des vitesses au niveau de la mer publiées de {n} chasseur(s) de la famille {fam}") })
+}
+
+/// radar-family-v1: range and band of an airborne fire-control radar.
+const FIRE_CONTROL: &str = "radar-airborne-fire-control";
+fn radar_family(t: &Table, ctx: &Context) -> Vec<Computed> {
+    let mut out = Vec::new();
+    if t.get("kind").and_then(Value::as_str) != Some(FIRE_CONTROL) { return out; }
+    let peers: Vec<&Table> = ctx.sensors.iter().filter(|o| o.get("kind").and_then(Value::as_str) == Some(FIRE_CONTROL)).collect();
+    if open_field(t, "range_max") && !t.contains_key("range_ref_rcs") {
+        let r: Vec<f64> = peers.iter().filter_map(|o| num(o, "range_1m2")).collect();
+        if let Some(v) = geo_mean(&r) {
+            let v = (v / 1000.0).round() * 1000.0;
+            let note = format!("moyenne des portées contre 1 m2 de {} radars de conduite de tir aéroportés, arrondie au km", r.len());
+            out.push(Computed { text: None, field: "range_max", value: v, unit: "m", model: MODELS[16].id, inputs: vec!["kind"], note: format!("{note} ; cible de 1 m2") });
+            out.push(Computed { text: None, field: "range_1m2", value: v, unit: "m", model: MODELS[16].id, inputs: vec!["kind"], note });
+        }
+    }
+    if open_field(t, "band") {
+        let mut counts: std::collections::BTreeMap<&str, usize> = Default::default();
+        for b in peers.iter().filter_map(|o| text(o, "band")) { *counts.entry(b).or_default() += 1; }
+        if let Some((b, n)) = counts.iter().max_by_key(|(b, n)| (**n, std::cmp::Reverse(**b))) {
+            out.push(Computed { text: Some(b.to_string()), field: "band", value: 0.0, unit: "", model: MODELS[16].id, inputs: vec!["kind"],
+                note: format!("bande publiée la plus fréquente ({n} sur {}) des radars de conduite de tir aéroportés", counts.values().sum::<usize>()) });
+        }
+    }
+    out
+}
+
+/// Values the cross-object models derive for one object.
+pub fn cross_object(folder: &str, t: &Table, ctx: &Context) -> Vec<Computed> {
+    let mut out = Vec::new();
+    match folder {
+        "sensors" => out.extend(radar_family(t, ctx)),
+        "platforms/air" => {
+            out.extend(same_airframe(t, ctx));
+            out.extend(family_speed(t, ctx));
+        }
+        "platforms/ground" => {
+            out.extend(crew_category(t, ctx));
+            out.extend(gm_chassis(t, ctx));
+        }
+        _ => {}
+    }
+    out
 }
 
 /// All the values the models derive for one object of a given folder.
@@ -469,6 +643,9 @@ fn fmt_value(v: f64) -> String {
 
 fn block(c: &Computed) -> String {
     let inputs: Vec<String> = c.inputs.iter().map(|i| format!("\"{i}\"")).collect();
+    if let Some(t) = &c.text {
+        return format!("[{}]\nvalue = \"{t}\"\nclass = \"C\"\nmodel = \"{}\"\ninputs = [{}]\nnote = \"{}\"\n", c.field, c.model, inputs.join(", "), c.note);
+    }
     format!("[{}]\nvalue = {}\nunit = \"{}\"\nclass = \"C\"\nmodel = \"{}\"\ninputs = [{}]\nnote = \"{}\"\n",
             c.field, fmt_value(c.value), c.unit, c.model, inputs.join(", "), c.note)
 }
@@ -516,10 +693,47 @@ pub fn rewrite(text: &str, computed: &[Computed]) -> String {
     tidy.trim_end_matches('\n').to_string() + "\n"
 }
 
+fn read_dir_tables(root: &Path, folder: &str) -> Result<Vec<Table>, String> {
+    let Ok(rd) = std::fs::read_dir(root.join(folder)) else { return Ok(Vec::new()) };
+    let mut paths: Vec<_> = rd.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "toml")).collect();
+    paths.sort();
+    paths.iter().map(|p| std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))
+        .and_then(|x| x.parse::<Table>().map_err(|e| format!("{}: {e}", p.display())))).collect()
+}
+
+/// The other files the cross-object models read. Values computed in the same run are not seen
+/// (they come from published inputs only, except radar-range-norm-v1, recomputed here).
+fn context(root: &Path) -> Result<Context, String> {
+    let mut ctx = Context::default();
+    for (folder, ns) in [("platforms/air", "aircraft"), ("platforms/surface", "surface"), ("platforms/subsurface", "subsurface"), ("platforms/ground", "ground")] {
+        for t in read_dir_tables(root, folder)? {
+            let k = format!("dbs:{ns}:{}", t.get("key").and_then(Value::as_str).unwrap_or_default());
+            ctx.platforms.insert(k, (folder.to_string(), t));
+        }
+    }
+    for t in read_dir_tables(root, "engines")? {
+        ctx.engines.insert(format!("dbs:engine:{}", t.get("key").and_then(Value::as_str).unwrap_or_default()), t);
+    }
+    // Sensors with their range against 1 m2 freshly derived from published figures.
+    for mut t in read_dir_tables(root, "sensors")? {
+        if let Some(c) = radar_range_norm(&t) {
+            let mut q = Table::new();
+            q.insert("value".into(), Value::Float(c.value));
+            q.insert("class".into(), Value::String("C".into()));
+            t.insert(c.field.into(), Value::Table(q));
+        } else if t.get("range_1m2").and_then(Value::as_table).and_then(|q| q.get("model")).and_then(Value::as_str) == Some(MODELS[16].id) {
+            t.remove("range_1m2");
+        }
+        ctx.sensors.push(t);
+    }
+    Ok(ctx)
+}
+
 /// Apply every model to the repository. Returns (files changed, values written).
 pub fn apply(root: &Path) -> Result<(usize, usize), String> {
     let mut changed = 0;
     let mut values = 0;
+    let ctx = context(root)?;
     for folder in ["sensors", "platforms/air", "platforms/surface", "platforms/subsurface", "platforms/ground"] {
         let dir = root.join(folder);
         let Ok(rd) = std::fs::read_dir(&dir) else { continue };
@@ -529,7 +743,8 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
         for p in paths {
             let text = std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()))?;
             let t: Table = text.parse().map_err(|e| format!("{}: {e}", p.display()))?;
-            let computed = compute_object(folder, &t);
+            let mut computed = compute_object(folder, &t);
+            computed.extend(cross_object(folder, &t, &ctx));
             values += computed.len();
             let new = rewrite(&text, &computed);
             if new != text {
@@ -619,6 +834,30 @@ mod tests {
         // 350 km * 3^(-1/4) = 265.9 km
         assert_eq!(c[0].value, 265_900.0);
         assert_eq!(c[0].model, "radar-range-norm-v1");
+    }
+
+    #[test]
+    fn cross_object_models() {
+        let tb = |x: &str| -> Table { x.parse().unwrap() };
+        let mut ctx = Context::default();
+        let radar = |k: &str, r: Option<f64>| tb(&format!("key = \"{k}\"\nkind = \"radar-airborne-fire-control\"\n[band]\nvalue = \"X\"\nclass = \"P\"\n{}",
+            r.map(|r| format!("[range_1m2]\nvalue = {r:.1}\nclass = \"C\"\n")).unwrap_or_default()));
+        ctx.sensors = vec![radar("a", Some(100000.0)), radar("b", Some(400000.0))];
+        let c = cross_object("sensors", &tb("key = \"c\"\nkind = \"radar-airborne-fire-control\"\n[range_max]\nclass = \"I\"\n[band]\nclass = \"I\"\n"), &ctx);
+        assert!(c.iter().any(|c| c.field == "range_max" && c.value == 200000.0));
+        assert!(c.iter().any(|c| c.field == "band" && c.text.as_deref() == Some("X")));
+        let veh = |k: &str, crew: &str| tb(&format!("key = \"{k}\"\ncategory = \"ground-radar\"\nchassis = \"GM-569\"\n{crew}"));
+        ctx.platforms.insert("dbs:ground:r1".into(), ("platforms/ground".into(), veh("r1", "[crew]\nvalue = 4\nclass = \"P\"\n[speed_max_road]\nvalue = 18.0\nclass = \"P\"\n")));
+        let c = cross_object("platforms/ground", &veh("r2", "[crew]\nclass = \"I\"\n"), &ctx);
+        assert!(c.iter().any(|c| c.field == "crew" && c.value == 4.0));
+        assert!(c.iter().any(|c| c.field == "mass_combat" && c.value == 35500.0));
+        assert!(c.iter().any(|c| c.field == "speed_max_road" && c.value == 18.0));
+        let jet = |k: &str, nato: &str, extra: &str| tb(&format!("key = \"{k}\"\ncategory = \"fighter\"\nnato = \"{nato}\"\n{extra}\n[[engine]]\nkey = \"dbs:engine:{k}\"\n"));
+        ctx.platforms.insert("dbs:aircraft:old".into(), ("platforms/air".into(), jet("old", "Flanker-H", "[range_internal_altitude]\nvalue = 3000000.0\nclass = \"P\"\n[speed_max_sea_level]\nvalue = 375.0\nclass = \"P\"\n")));
+        for (k, sfc) in [("old", 2.0e-5), ("new", 2.5e-5)] { ctx.engines.insert(format!("dbs:engine:{k}"), tb(&format!("[sfc_dry]\nvalue = {sfc:e}\nclass = \"P\"\n"))); }
+        let c = cross_object("platforms/air", &jet("new", "Flanker-H", "airframe = \"dbs:aircraft:old\""), &ctx);
+        assert!(c.iter().any(|c| c.field == "range_internal_altitude" && c.value == 2400000.0));
+        assert!(c.iter().any(|c| c.field == "speed_max_sea_level" && c.value == 375.0));
     }
 
     #[test]
