@@ -810,7 +810,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             let alt = if m.kind == WeaponKind::Torpedo { u.alt.min(-5.0) } else if m.kin.is_some() { u.alt.max(10.0) } else { u.alt };
             // Indirect fire (lot P10.64): a lob to the point the aim was at when fired.
             if m.kind == WeaponKind::Indirect {
-                let (d0, _) = super::motion::distance_bearing(u.lat, u.lon, la, lo);
+                let d0 = super::motion::distance(u.lat, u.lon, la, lo);
                 let (theta, tof, _) = lob(d0, m.range_max[d]);
                 mun.live.insert(mid, Munition { id: mid, weapon: w, shooter: id, side: u.side, aim: sv.aim, domain: d as u8,
                     lat: u.lat, lon: u.lon, alt, hdg: brg, spd: d0 / tof.max(DT), launched: t, range_left: d0,
@@ -832,7 +832,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                 None => (m.speed, 0.0),
             };
             let (spd, run) = match m.torpedo {
-                Some(tr) => { let (dd, _) = super::motion::distance_bearing(u.lat, u.lon, la, lo); tr.choose(dd) }
+                Some(tr) => { let dd = super::motion::distance(u.lat, u.lon, la, lo); tr.choose(dd) }
                 None => (spd, m.range_max[d]),
             };
             mun.live.insert(mid, Munition { id: mid, weapon: w, shooter: id, side: u.side, aim: sv.aim, domain: d as u8,
@@ -924,7 +924,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                     None => { m.lock = None; seeker_events.push(Event::LockLost { t, munition: mid }); }
                 }
             } else if (t.0 + mid as u64).is_multiple_of(5) {
-                let (dist, _) = super::motion::distance_bearing(m.lat, m.lon, la, lo);
+                let dist = super::motion::distance(m.lat, m.lon, la, lo);
                 // A torpedo searches all along its run (it may pass its aim point and run on).
                 if (dist <= SEEKER_START * sk.range * 3.0 || wm.kind == WeaponKind::Torpedo) && let Some(u) = env.search(&sk, m, t, dist) {
                     m.lock = Some(u.id);
@@ -972,9 +972,9 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             (m.lat, m.lon) = (la, lo);
             m.alt = if wm.kind == WeaponKind::Torpedo { al.min(-5.0) } else { al };
             // Miss: distance to the unit homed on (or aimed at) where the round ends.
-            if let Aim::Munition(tid) = m.aim { m.miss = mpos.get(&tid).map(|p| { let (dh, _) = super::motion::distance_bearing(m.lat, m.lon, p.0, p.1); math::sqrt(dh * dh + (p.2 - m.alt) * (p.2 - m.alt)) }); }
+            if let Aim::Munition(tid) = m.aim { m.miss = mpos.get(&tid).map(|p| { let dh = super::motion::distance(m.lat, m.lon, p.0, p.1); math::sqrt(dh * dh + (p.2 - m.alt) * (p.2 - m.alt)) }); }
             else if m.decoy.is_some() { m.miss = Some(0.0); } else if let Some(u) = m.lock.or(match m.aim { Aim::Unit(id) => Some(id), _ => None }).and_then(|id| units.get(&id)) {
-                let (dh, _) = super::motion::distance_bearing(m.lat, m.lon, u.lat, u.lon);
+                let dh = super::motion::distance(m.lat, m.lon, u.lat, u.lon);
                 let dz = u.alt - m.alt;
                 m.miss = Some(math::sqrt(dh * dh + dz * dz));
             }
@@ -1027,7 +1027,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                 }
                 (None, WeaponKind::Gun) => {
                     let sp = units.get(&m.shooter).map(|s| (s.lat, s.lon)).unwrap_or((m.lat, m.lon));
-                    let (sd, _) = super::motion::distance_bearing(sp.0, sp.1, m.lat, m.lon);
+                    let sd = super::motion::distance(sp.0, sp.1, m.lat, m.lon);
                     let tof = t.0.saturating_sub(m.launched.0) as f64 * crate::time::TICK_S;
                     let (_, o) = gun_burst(sd, tof, wm.rounds.max(1), MUNITION_WEAVE, MUNITION_AREA, MUNITION_ROUND_KILL, true, &|k| draw(10 + k));
                     (cpa, o == Outcome::Killed)
@@ -1048,7 +1048,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             (Some(id), Some(_)) if m.decoy.is_some() => {
                 if let Some(d) = m.decoy.and_then(|d| mun.decoys.get(&d)).filter(|d| d.kind == DecoyKind::Towed).map(|d| d.id) { mun.decoys.remove(&d); }
                 let u = units[&id];
-                let (dh, _) = super::motion::distance_bearing(m.lat, m.lon, u.lat, u.lon);
+                let dh = super::motion::distance(m.lat, m.lon, u.lat, u.lon);
                 let dz = u.alt - m.alt;
                 let r = math::sqrt(dh * dh + dz * dz);
                 let reach = models.0.get(m.weapon as usize).map(|w| if sense::domain_of(u) == AIR { 2.5 * w.lethal_radius } else { HIT_RADIUS_SURFACE }).unwrap_or(0.0);
@@ -1059,7 +1059,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                 let bit = [AIR, SURFACE, LAND, SUBSURFACE][m.domain as usize];
                 let mut best: Option<(f64, UnitId)> = None;
                 for u in units.values().filter(|u| u.alive && u.side != m.side && sense::domain_of(u) & bit != 0) {
-                    let (d, _) = super::motion::distance_bearing(m.lat, m.lon, u.lat, u.lon);
+                    let d = super::motion::distance(m.lat, m.lon, u.lat, u.lon);
                     let dz = u.alt - m.alt;
                     let r = math::sqrt(d * d + dz * dz);
                     if r <= ARRIVAL_RADIUS && best.is_none_or(|(b, bid)| r < b || (r == b && u.id < bid)) { best = Some((r, u.id)); }
@@ -1087,7 +1087,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             let hit_r = if dom & LAND != 0 { HIT_RADIUS_LAND } else if dom == SUBSURFACE { HIT_RADIUS_SUB } else { HIT_RADIUS_SURFACE };
             match wm.kind {
                 WeaponKind::Gun => {
-                    let (sd, _) = super::motion::distance_bearing(units.get(&m.shooter).map(|s| s.lat).unwrap_or(m.lat), units.get(&m.shooter).map(|s| s.lon).unwrap_or(m.lon), u.lat, u.lon);
+                    let sd = super::motion::distance(units.get(&m.shooter).map(|s| s.lat).unwrap_or(m.lat), units.get(&m.shooter).map(|s| s.lon).unwrap_or(m.lon), u.lat, u.lon);
                     let tof = (t.0.saturating_sub(m.launched.0)) as f64 * crate::time::TICK_S;
                     let rounds = wm.rounds.max(1);
                     let (k, o) = gun_burst(sd, tof, rounds, n_target, gun_area(dom), wm.explosive / rounds as f64, is_air, &|k| draw(10 + k));
@@ -1390,7 +1390,7 @@ fn dispense(t: Tick, units: &BTreeMap<UnitId, &Unit>, models: &WeaponModels, ars
         let (Some(id), None) = (m.lock, m.decoy) else { continue };
         let Some(sk) = models.0.get(m.weapon as usize).and_then(|w| w.seeker) else { continue };
         let Some(u) = units.get(&id) else { continue };
-        let (dh, _) = super::motion::distance_bearing(m.lat, m.lon, u.lat, u.lon);
+        let dh = super::motion::distance(m.lat, m.lon, u.lat, u.lon);
         let warned = matches!(sk.kind, SeekerKind::ActiveRadar | SeekerKind::SemiActive) || dh <= WARNING_RANGE;
         if !warned { continue; }
         let tgo = dh / m.spd.max(50.0);
@@ -1561,7 +1561,7 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
             if !tr.solved && !committed.contains_key(&key) {
                 // Torpedoes already running towards that estimate count against it.
                 let near = mun.live.values().filter(|m| m.side == u.side && matches!(m.aim, Aim::Point { .. })
-                    && super::motion::distance_bearing(m.aim_point.0, m.aim_point.1, tr.lat, tr.lon).0 < 5_000.0).count() as u32;
+                    && super::motion::distance(m.aim_point.0, m.aim_point.1, tr.lat, tr.lon) < 5_000.0).count() as u32;
                 if near > 0 { committed.insert(key, near); }
             }
             // Fire inside the envelope with a margin: 85 % of the reach against an aircraft

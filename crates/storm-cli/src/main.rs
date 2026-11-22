@@ -342,8 +342,8 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
                 e.run_until(Tick(e.tick().0 + 100));
                 for m in e.munitions().iter().filter(|m| e.weapon_model(m.weapon).is_some_and(|x| x.name.contains(w.as_str()))) {
                     let (la, lo, al) = m.aim_point;
-                    let (d, _) = storm_core::engine::motion::distance_bearing(m.lat, m.lon, la, lo);
-                    let near = e.units().iter().filter(|u| u.alive && u.side != m.side).map(|u| (storm_core::engine::motion::distance_bearing(m.lat, m.lon, u.lat, u.lon).0, u.id.0)).fold((f64::INFINITY, 0), |a, b| if b.0 < a.0 { b } else { a });
+                    let d = storm_core::engine::motion::distance(m.lat, m.lon, la, lo);
+                    let near = e.units().iter().filter(|u| u.alive && u.side != m.side).map(|u| (storm_core::engine::motion::distance(m.lat, m.lon, u.lat, u.lon), u.id.0)).fold((f64::INFINITY, 0), |a, b| if b.0 < a.0 { b } else { a });
                     println!("   mun {} t {:.0} alt {:.0} spd {:.0} hdg {:.0} to aim {:.0} m (aim alt {:.0}) lock {:?} nearest enemy {} at {:.0} m", m.id, m.t_flight, m.alt, m.spd, m.hdg / storm_core::math::DEG, d, al, m.lock, near.1, near.0);
                 }
             }
@@ -585,7 +585,7 @@ fn roads_route(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
             let mut by: std::collections::BTreeMap<String, f64> = std::collections::BTreeMap::new();
             let (mut total, mut time) = (0.0, 0.0);
             for p in w.windows(2) {
-                let d = storm_core::engine::motion::distance_bearing(p[0].lat, p[0].lon, p[1].lat, p[1].lon).0;
+                let d = storm_core::engine::motion::distance(p[0].lat, p[0].lon, p[1].lat, p[1].lon);
                 total += d;
                 let k = p[1].road.map(|c| c.factor(tracked)).unwrap_or(storm_core::roads::OFFROAD_PLAN);
                 time += d / (v * k);
@@ -593,7 +593,7 @@ fn roads_route(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
             }
             println!("route: {} points, {:.1} km, about {:.0} min ({ms:.1} ms to compute)", w.len(), total / 1000.0, time / 60.0);
             for (k, d) in by { println!("  {k}: {:.1} km", d / 1000.0); }
-            let direct = storm_core::engine::motion::distance_bearing(from.0, from.1, to.0, to.1).0;
+            let direct = storm_core::engine::motion::distance(from.0, from.1, to.0, to.1);
             println!("straight line {:.1} km, about {:.0} min across country", direct / 1000.0, direct / (v * storm_core::roads::OFFROAD_PLAN) / 60.0);
         }
     }

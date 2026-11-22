@@ -42,6 +42,17 @@ pub fn thrust_scale(h: f64) -> f64 {
 
 /// ISA atmosphere at geopotential altitude `h` (m): (temperature K, pressure Pa, density kg/m³).
 pub fn isa(h: f64) -> (f64, f64, f64) {
+    // One-entry cache per thread (lot P10.78): an aircraft asks for the same altitude several
+    // times per step. The function is pure, so the cache changes no result.
+    thread_local! { static LAST: std::cell::Cell<(u64, (f64, f64, f64))> = const { std::cell::Cell::new((u64::MAX, (0.0, 0.0, 0.0))) }; }
+    let key = h.to_bits();
+    if let Some(v) = LAST.with(|c| { let (k, v) = c.get(); (k == key).then_some(v) }) { return v; }
+    let v = isa_eval(h);
+    LAST.with(|c| c.set((key, v)));
+    v
+}
+
+fn isa_eval(h: f64) -> (f64, f64, f64) {
     const R: f64 = 287.053;
     let h = h.clamp(-500.0, 20_000.0);
     let (t, p) = if h <= 11_000.0 {

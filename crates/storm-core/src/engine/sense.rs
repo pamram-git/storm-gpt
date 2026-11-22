@@ -994,6 +994,13 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
     units.sort_by_key(|u| u.id);
     let doms: Vec<u8> = units.iter().map(|u| domain_of(u)).collect();
     let grid = UnitGrid::build(&units);
+    // Per unit, once (lot P10.78): cosine of the latitude for a cheap lower bound of the distance,
+    // and the root of the antenna height for the horizon (same arithmetic as `horizon`).
+    let coslat: Vec<f64> = units.iter().map(|u| math::cos(u.lat)).collect();
+    // Packed copy of what the candidate loop tests first (side, domain, position): read without
+    // following the pointer to each unit.
+    let hot: Vec<(_, u8, f64, f64)> = units.iter().zip(&doms).map(|(u, d)| (u.side, *d, u.lat, u.lon)).collect();
+    let root_h: Vec<f64> = units.iter().zip(&doms).map(|(u, d)| math::sqrt(height(u, *d).max(0.0))).collect();
     // Emitters: flying or sailing units with radiating sensors switched on (for ESM).
     let emitting: BTreeMap<UnitId, Vec<Emitter>> = units.iter().zip(&doms).filter(|(_, d)| **d != 0).filter_map(|(u, _)| {
         let v: Vec<Emitter> = fits.0.get(&u.id)?.iter().filter(|f| f.on).filter_map(|f| models.0.get(f.model as usize)?.emitter).collect();
@@ -1056,10 +1063,13 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
         if !s.alive || doms[i] == 0 { return seen; }
         let Some(list) = fits.0.get(&s.id) else { return seen };
         // Light at the sensor (lux), computed once per unit carrying optics.
-        let light = list.iter().any(|f| models.0.get(f.model as usize).is_some_and(|m| m.kind == SensorKind::Visual)).then(|| {
+        // Computed lazily (lot P10.78): only when an optical sensor actually looks at a target.
+        let has_visual = list.iter().any(|f| models.0.get(f.model as usize).is_some_and(|m| m.kind == SensorKind::Visual));
+        let mut light_cache: Option<f64> = None;
+        let mut light = || *light_cache.get_or_insert_with(|| if has_visual {
             let (sun, moon, _) = sky.altitudes(s.lat, s.lon);
             crate::astro::illuminance(sun, moon, moon_fraction, weather.0.at(t, s.lat, s.lon).cloud_cover)
-        });
+        } else { 1.0 });
         for (slot, f) in list.iter().enumerate() {
             let Some(m) = models.0.get(f.model as usize) else { continue };
             // Passive sensors are never "off" for emission control, only active ones.
@@ -1073,10 +1083,17 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                 for dj in -lon_reach..=lon_reach {
                     let Some(cands) = grid.get(&(ci + di, cj + dj)) else { continue };
                     for &j in cands {
+                        let (side_j, dom_j, lat_j, lon_j) = hot[j];
+                        if side_j == s.side || m.domains & dom_j == 0 { continue; }
+                        // Cheapest bound first: the distance is at least R·|Δlat|.
+                        if R_EARTH * (lat_j - s.lat).abs() * (1.0 - 1e-9) > m.range_max { continue; }
                         let tg = units[j];
-                        if tg.side == s.side || m.domains & doms[j] == 0 { continue; }
                         // An ESM hears emitters only: the others are skipped before any geometry.
                         if m.kind == SensorKind::Esm && !emitting.contains_key(&tg.id) && !(comms.esm_bands.contains_key(&f.model) && comm_emitting.contains_key(&tg.id)) { continue; }
+                        // Lower bound of the distance (the cosine of the mean latitude is at least the
+                        // smaller of the two): pairs surely out of reach skip the exact distance.
+                        let lb = R_EARTH * math::sqrt(math::sq(lat_j - s.lat) + math::sq(math::wrap_pi(lon_j - s.lon) * coslat[i].min(coslat[j])));
+                        if lb > m.range_max { continue; }
                         let r = dist(s, tg);
                         if r > m.range_max { continue; }
                         let sonar = matches!(m.kind, SensorKind::SonarPassive | SensorKind::SonarActive);
@@ -1085,7 +1102,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                             if doms[i] & (SURFACE | SUBSURFACE) == 0 { continue; }
                         } else {
                             if doms[j] == SUBSURFACE || doms[i] == SUBSURFACE && m.kind != SensorKind::Esm && s.alt < -20.0 { continue; }
-                            if r > horizon(height(s, doms[i]), height(tg, doms[j])) { continue; }
+                            if r > 4120.0 * (root_h[i] + root_h[j]) { continue; }
                         }
                         let (p, class) = match m.kind {
                             SensorKind::Esm => match (esm(m, s, tg, r), comm_esm(f.model, m, tg, r)) {
@@ -1097,7 +1114,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                                 let Some(&sg) = sigs.of.get(&tg.id) else { continue };
                                 // Ground targets (lot P6.4): moving, firing or hidden under cover.
                                 let k = if doms[j] == LAND { bf.sign_factor(t, tg, land.0.cover(tg.lat, tg.lon)) } else { 1.0 };
-                                optical(m, &sigs.models[sg as usize], s, tg, r, light.unwrap_or(1.0), &env, k,
+                                optical(m, &sigs.models[sg as usize], s, tg, r, light(), &env, k,
                                     if m.kind == SensorKind::Infrared { ir_factor(tg, &air.0, bearing(tg, s) - tg.hdg, on_afterburner(tg, &air.0)) } else { 1.0 })
                             }
                             SensorKind::SonarPassive | SensorKind::SonarActive if m.sonar.is_some() => {

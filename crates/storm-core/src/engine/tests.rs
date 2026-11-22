@@ -108,7 +108,7 @@ fn goto_reaches_target_at_platform_speed() {
     e.submit(Command::Goto { unit: UnitId(1000), lat: lat1, lon: lon1, speed: 1e6 }); // clamped to 5 m/s
     e.run_until(Tick(100 * 150)); // 150 s
     let u = e.unit(UnitId(1000)).unwrap();
-    let (d, _) = motion::distance_bearing(u.lat, u.lon, lat1, lon1);
+    let d = motion::distance(u.lat, u.lon, lat1, lon1);
     assert!(d > 200.0 && d < 300.0, "about 750 m covered in 150 s, {d} m left");
     e.run_until(Tick(100 * 300));
     let u = e.unit(UnitId(1000)).unwrap();
@@ -249,11 +249,11 @@ fn submarine_sails_dives_and_stops_at_its_point() {
     let u = e.unit(id).unwrap();
     assert_eq!(u.task, Task::Idle, "{u:?}");
     // It coasts about one hull length past the point after stopping the engine.
-    assert!(motion::distance_bearing(u.lat, u.lon, lat1, lon1).0 < 100.0 && (u.alt + 150.0).abs() < 1.0 && u.battery < 8000.0, "{u:?}");
+    assert!(motion::distance(u.lat, u.lon, lat1, lon1) < 100.0 && (u.alt + 150.0).abs() < 1.0 && u.battery < 8000.0, "{u:?}");
     // Stopped: it no longer moves.
     e.run_until(Tick(100 * 3900));
     let v = e.unit(id).unwrap();
-    assert!(v.spd < 0.05 && motion::distance_bearing(u.lat, u.lon, v.lat, v.lon).0 < 60.0, "{v:?}");
+    assert!(v.spd < 0.05 && motion::distance(u.lat, u.lon, v.lat, v.lon) < 60.0, "{v:?}");
 }
 
 #[test]
@@ -302,7 +302,7 @@ fn patrol_bingo_return_refuel_and_resume() {
         match u.task {
             Task::Patrol { leg, .. } => { legs.insert(leg); if seen.1 { seen.2 = true; break; } }
             Task::ReturnToBase => seen.0 = true,
-            Task::Grounded { .. } => { seen.1 = true; assert!(motion::distance_bearing(u.lat, u.lon, home.0, home.1).0 < 1.0 && u.spd == 0.0); }
+            Task::Grounded { .. } => { seen.1 = true; assert!(motion::distance(u.lat, u.lon, home.0, home.1) < 1.0 && u.spd == 0.0); }
             _ => {}
         }
         assert!(u.alive, "{u:?}");
@@ -555,7 +555,7 @@ fn a_radar_track_learns_course_and_speed() {
     let t = p.track_of(UnitId(2)).unwrap();
     let u = e.unit(UnitId(2)).unwrap();
     assert!((t.spd - 250.0).abs() < 40.0 && crate::math::wrap_pi(t.hdg - u.hdg).abs() < 10.0 * DEG, "{t:?}");
-    let miss = crate::engine::motion::distance_bearing(t.lat, t.lon, u.lat, u.lon).0;
+    let miss = crate::engine::motion::distance(t.lat, t.lon, u.lat, u.lon);
     assert!(miss < 1.5 * t.error.max(500.0), "{miss} m off, error {}", t.error);
 }
 
@@ -573,7 +573,7 @@ fn bearings_alone_fix_a_ship_only_after_a_manoeuvre() {
         let p = e.picture(0);
         let t = p.track_of(UnitId(2)).cloned().unwrap();
         let u = e.unit(UnitId(2)).unwrap();
-        (t.solved, t.error, crate::engine::motion::distance_bearing(t.lat, t.lon, u.lat, u.lon).0)
+        (t.solved, t.error, crate::engine::motion::distance(t.lat, t.lon, u.lat, u.lon))
     };
     e.run_until(Tick(100 * 600));
     let (solved, err, _) = check(&e);
@@ -1447,7 +1447,7 @@ fn ground_vehicle_takes_the_road_through_the_forest() {
     let mut t = 0;
     while !matches!(e.unit(UnitId(1)).unwrap().task, Task::Idle) && t < 7200 { t += 10; e.run_until(Tick(t * 100)); }
     let u = e.unit(UnitId(1)).unwrap();
-    assert!(motion::distance_bearing(u.lat, u.lon, 54.401 * DEG, 14.001 * DEG).0 < 1.0, "{u:?}");
+    assert!(motion::distance(u.lat, u.lon, 54.401 * DEG, 14.001 * DEG) < 1.0, "{u:?}");
     // 33 km at up to 60 km/h on a secondary road: well under the hour; across the forest at
     // a quarter of road speed it would take far longer.
     assert!(t < 3000, "took {t} s");
@@ -1529,7 +1529,7 @@ fn formation_drives_in_column_and_spreads_in_line() {
     e.submit(Command::FormationGoto { formation: f, lat: 54.30 * DEG, lon: 14.40 * DEG, speed: 10.0 });
     e.run_until(Tick(621 * 100));
     let goals: Vec<(f64, f64)> = [1, 10, 11, 12].iter().map(|&i| match e.unit(UnitId(i)).unwrap().task { Task::Goto { lat, lon, .. } => (lat, lon), t => panic!("{t:?}") }).collect();
-    let d01 = motion::distance_bearing(goals[0].0, goals[0].1, goals[1].0, goals[1].1).0;
+    let d01 = motion::distance(goals[0].0, goals[0].1, goals[1].0, goals[1].1);
     assert!((d01 - 100.0).abs() < 1.0, "{d01}");
 }
 

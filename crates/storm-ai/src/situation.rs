@@ -141,7 +141,7 @@ impl Situation {
     /// the zone grown by its spread, capped at 20 km).
     pub fn forces(&self, z: &Zone) -> (f64, f64) {
         let ours = self.friends.iter().filter(|f| z.contains(f.lat, f.lon)).map(|f| f.power).fold(0.0, |a, b| a + b);
-        let theirs = self.enemies.iter().filter(|(e, _, _)| z.dist(e.lat, e.lon) <= z.radius + self.spread(e).min(20_000.0)).map(|x| x.2).fold(0.0, |a, b| a + b);
+        let theirs = self.enemies.iter().filter(|(e, _, _)| { let lim = z.radius + self.spread(e).min(20_000.0); !z.surely_beyond(e.lat, lim) && z.dist(e.lat, e.lon) <= lim }).map(|x| x.2).fold(0.0, |a, b| a + b);
         (ours, theirs)
     }
 
@@ -154,4 +154,4 @@ impl Situation {
     }
 }
 
-pub fn dist(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 { storm_core::engine::motion::distance_bearing(lat1, lon1, lat2, lon2).0 }
+pub fn dist(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 { storm_core::engine::motion::distance(lat1, lon1, lat2, lon2) }

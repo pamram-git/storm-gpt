@@ -348,7 +348,7 @@ pub fn bearing(a: &Unit, b: &Unit) -> f64 {
 }
 
 /// Range (m) between two units.
-pub fn range(a: &Unit, b: &Unit) -> f64 { super::motion::distance_bearing(a.lat, a.lon, b.lat, b.lon).0 }
+pub fn range(a: &Unit, b: &Unit) -> f64 { super::motion::distance(a.lat, a.lon, b.lat, b.lon) }
 
 /// The round a weapon fires at a vehicle: a missile from a launcher; a gun fires its long rod at
 /// a tank, its shaped charge at other armour when it has one, its explosive round at soft and

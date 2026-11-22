@@ -111,7 +111,7 @@ impl<'a> SideView<'a> {
     /// Unix time (s) of the current tick.
     pub fn utc(&self) -> f64 { self.e.utc() }
     /// Own units alive, in id order.
-    pub fn own(&self) -> Vec<Unit> { self.e.units().into_iter().filter(|u| u.side == self.side && u.alive).collect() }
+    pub fn own(&self) -> Vec<Unit> { self.e.index.values().filter_map(|&e| self.e.world.get::<Unit>(e)).filter(|u| u.side == self.side && u.alive).copied().collect() }
     pub fn unit(&self, id: UnitId) -> Option<Unit> { self.e.unit(id).filter(|u| u.side == self.side) }
     /// Confirmed contacts of the side's picture, in contact order.
     pub fn contacts(&self) -> Vec<ContactView> {
@@ -147,7 +147,8 @@ impl<'a> SideView<'a> {
         let models = &self.e.world.resource::<super::weapons::WeaponModels>().0;
         let ars = &self.e.world.resource::<super::weapons::Arsenals>().0;
         let mut r = [0.0f64; 4];
-        for u in self.e.units().iter().filter(|u| u.platform == platform) {
+        // Walks the index without copying every unit (lot P10.78).
+        for u in self.e.index.values().filter_map(|&e| self.e.world.get::<Unit>(e)).filter(|u| u.platform == platform) {
             let Some(a) = ars.get(&u.id) else { continue };
             for w in a.launchers.iter().map(|l| l.weapon).chain(a.stores.iter().map(|s| s.weapon)) {
                 if let Some(m) = models.get(w as usize) && m.decoy.is_none() { for (x, y) in r.iter_mut().zip(m.range_max) { *x = x.max(y); } }

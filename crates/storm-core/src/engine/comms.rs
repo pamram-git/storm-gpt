@@ -221,7 +221,7 @@ impl Comms {
 }
 
 fn dist3(a: &Unit, b: &Unit) -> f64 {
-    let (d, _) = super::motion::distance_bearing(a.lat, a.lon, b.lat, b.lon);
+    let d = super::motion::distance(a.lat, a.lon, b.lat, b.lon);
     math::sqrt(d * d + (a.alt - b.alt) * (a.alt - b.alt))
 }
 
@@ -557,7 +557,7 @@ pub(crate) fn guided(comms: &Comms, weapon: u32, shooter: Option<&Unit>, mlat: f
     let Some(&range) = comms.weapon_links.get(&weapon) else { return true };
     if range <= 0.0 { return false; }
     let Some(s) = shooter.filter(|s| s.alive) else { return false };
-    let (d, _) = super::motion::distance_bearing(s.lat, s.lon, mlat, mlon);
+    let d = super::motion::distance(s.lat, s.lon, mlat, mlon);
     let d = math::sqrt(d * d + (s.alt - malt) * (s.alt - malt));
     let ds = sense::domain_of(s);
     d <= range && d <= sense::horizon(antenna(s, ds), malt.max(0.0))

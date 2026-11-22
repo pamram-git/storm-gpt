@@ -30,6 +30,15 @@ pub fn distance_bearing(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> (f64, f64
     (d, math::wrap_tau(atan2(y, x)))
 }
 
+/// Great-circle distance (m) alone (lot P10.78): the same arithmetic as `distance(..)`,
+/// bit for bit, without the bearing's trigonometry.
+pub fn distance(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {
+    let dlat = lat2 - lat1;
+    let dlon = lon2 - lon1;
+    let h = sq(sin(dlat / 2.0)) + cos(lat1) * cos(lat2) * sq(sin(dlon / 2.0));
+    2.0 * R_EARTH * asin(sqrt(h.min(1.0)))
+}
+
 /// Point reached from (lat, lon) after `d` metres on bearing `brg`.
 pub fn destination(lat: f64, lon: f64, brg: f64, d: f64) -> (f64, f64) {
     let a = d / R_EARTH;
@@ -50,7 +59,7 @@ pub struct Event { pub arrived: bool, pub crashed: bool }
 /// cruise row lies under its minimum speed at 6 600 m burnt 2.6 times the estimate and fell short).
 pub fn bingo_fuel(m: &AirModel, u: &Unit) -> f64 {
     let Some((hl, hn, _)) = u.home else { return 0.0 };
-    let (d, _) = distance_bearing(u.lat, u.lon, hl, hn);
+    let d = distance(u.lat, u.lon, hl, hn);
     let at = m.at(u.alt);
     let v = m.v_cruise(u.alt).clamp(0.6 * at.v_loiter(), at.v_max().max(0.6 * at.v_loiter())).max(1.0);
     let mass = m.dry_mass + u.fuel.max(0.0);
@@ -95,7 +104,7 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
             if let Some(r) = env.routes.0.get(route as usize).filter(|r| !r.is_empty()) {
                 let (lat, lon) = r[leg as usize % r.len()];
                 speed = s;
-                if distance_bearing(u.lat, u.lon, lat, lon).0 < REACHED {
+                if distance(u.lat, u.lon, lat, lon) < REACHED {
                     n.task = Task::Patrol { route, leg: (leg + 1) % r.len() as u32, speed: s };
                 }
                 let (lat, lon) = r[(if let Task::Patrol { leg, .. } = n.task { leg } else { leg }) as usize % r.len()];
@@ -108,7 +117,7 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
             // Far from home, a jet climbs to cruise height, where it burns two to three times less
             // than near the sea (P, 21/11/2026: a Su-35 coming home at 300 m after its evasions
             // fell 100 km short).
-            if m.wing == flight::Wing::Fixed && distance_bearing(u.lat, u.lon, lat, lon).0 > 100_000.0 {
+            if m.wing == flight::Wing::Fixed && distance(u.lat, u.lon, lat, lon) > 100_000.0 {
                 n.cmd_alt = n.cmd_alt.max((0.8 * m.ceiling).min(9_000.0));
             }
         },

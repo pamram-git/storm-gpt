@@ -24,8 +24,12 @@ use std::collections::BTreeMap;
 pub struct Zone { pub lat: f64, pub lon: f64, pub radius: f64 }
 
 impl Zone {
-    pub fn dist(&self, lat: f64, lon: f64) -> f64 { super::motion::distance_bearing(self.lat, self.lon, lat, lon).0 }
-    pub fn contains(&self, lat: f64, lon: f64) -> bool { self.dist(lat, lon) <= self.radius }
+    pub fn dist(&self, lat: f64, lon: f64) -> f64 { super::motion::distance(self.lat, self.lon, lat, lon) }
+    pub fn contains(&self, lat: f64, lon: f64) -> bool { !self.surely_beyond(lat, self.radius) && self.dist(lat, lon) <= self.radius }
+    /// Whether a point at latitude `lat` is surely farther than `r` (m) from the centre: the
+    /// great-circle distance is at least R·|Δlat| (slack of 1e-9 for rounding). A cheap test that
+    /// spares the exact distance and changes no answer (lot P10.78).
+    pub fn surely_beyond(&self, lat: f64, r: f64) -> bool { crate::math::R_EARTH * (lat - self.lat).abs() * (1.0 - 1e-9) > r }
     /// Point at `d` metres on bearing `brg` from the centre.
     pub fn at(&self, brg: f64, d: f64) -> (f64, f64) { super::motion::move_by(self.lat, self.lon, brg, d) }
 }
@@ -410,7 +414,7 @@ impl Engine {
                 // Racetrack across the zone, north-west to south-east.
                 let (a, b) = (zone.at(math::PI * 1.75, zone.radius * 0.6), zone.at(math::PI * 0.75, zone.radius * 0.6));
                 let (wl, wo) = if leg.wp == 0 { a } else { b };
-                let near = super::motion::distance_bearing(u.lat, u.lon, wl, wo).0 < WP_REACHED;
+                let near = super::motion::distance(u.lat, u.lon, wl, wo) < WP_REACHED;
                 if near { leg.wp = 1 - leg.wp.min(1); }
                 if near || u.task == Task::Idle || !matches!(u.task, Task::Goto { .. }) { let (wl, wo) = if leg.wp == 0 { a } else { b }; go(out, wl, wo, AIR_PATROL.min(u.max_speed)); }
             }
@@ -452,7 +456,7 @@ impl Engine {
                 let spd = if *asw { ASW_SPEED } else { SEA_CRUISE }.min(u.max_speed);
                 let k = f64::from(leg.wp % 4);
                 let (wl, wo) = zone.at(math::PI * 0.5 * k, zone.radius * 0.6);
-                let near = super::motion::distance_bearing(u.lat, u.lon, wl, wo).0 < WP_REACHED.min(zone.radius * 0.3);
+                let near = super::motion::distance(u.lat, u.lon, wl, wo) < WP_REACHED.min(zone.radius * 0.3);
                 if near { leg.wp = (leg.wp + 1) % 4; }
                 if near || leg.stage == 0 || u.task == Task::Idle { let k = f64::from(leg.wp % 4); let (wl, wo) = zone.at(math::PI * 0.5 * k, zone.radius * 0.6); go(out, wl, wo, spd); leg.stage = 1; }
             }
@@ -501,7 +505,7 @@ impl Engine {
                     let side = m.side;
                     let pics = self.world.resource::<super::sense::Pictures>();
                     let close = pics.0.get(&side).is_some_and(|p| p.confirmed().any(|tr| (tr.domain == LAND || tr.sensed == LAND)
-                        && units.iter().any(|u| super::motion::distance_bearing(u.lat, u.lon, tr.lat, tr.lon).0 < 3000.0)));
+                        && units.iter().any(|u| super::motion::distance(u.lat, u.lon, tr.lat, tr.lon) < 3000.0)));
                     if close { send(out, fallback.0, fallback.1); set(legs, 3); }
                 }
             }

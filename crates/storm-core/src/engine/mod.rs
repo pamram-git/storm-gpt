@@ -953,9 +953,9 @@ impl Engine {
             let Some((tr, reach)) = self.attack_target(id, c) else { self.world.resource_mut::<weapons::Attacks>().0.remove(&id); continue };
             let Some(u) = self.unit(id) else { continue };
             if matches!(u.motion, Motion::Kinematic) || matches!(u.task, Task::Grounded { .. } | Task::ReturnToBase | Task::Evade { .. }) { continue; }
-            let dist = motion::distance_bearing(u.lat, u.lon, tr.lat, tr.lon).0;
+            let dist = motion::distance(u.lat, u.lon, tr.lat, tr.lon);
             let goal = match u.task { Task::Goto { lat, lon, .. } | Task::Drive { lat, lon, .. } => Some((lat, lon)), _ => None };
-            let towards = goal.is_some_and(|(la, lo)| motion::distance_bearing(la, lo, tr.lat, tr.lon).0 < (0.1 * dist).max(1_000.0));
+            let towards = goal.is_some_and(|(la, lo)| motion::distance(la, lo, tr.lat, tr.lon) < (0.1 * dist).max(1_000.0));
             let e = self.index[&id];
             if dist > 0.8 * reach {
                 if !towards {
@@ -1027,7 +1027,7 @@ impl Engine {
         match route {
             Some(w) => {
                 let (alat, alon) = (w[0].lat, w[0].lon);
-                let mut order: Vec<(f64, UnitId)> = members.iter().map(|u| (motion::distance_bearing(u.lat, u.lon, alat, alon).0, u.id)).collect();
+                let mut order: Vec<(f64, UnitId)> = members.iter().map(|u| (motion::distance(u.lat, u.lon, alat, alon), u.id)).collect();
                 order.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
                 let gap_ticks = (COLUMN_GAP / v / crate::time::TICK_S).round() as u64;
                 for (k, (_, id)) in order.iter().enumerate() {
