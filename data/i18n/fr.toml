@@ -148,6 +148,7 @@
 "wk.torpedo" = "torpille"
 "wk.decoy" = "leurre"
 "wk.other" = "autre"
+"wk.indirect" = "tir indirect"
 "dmg.immobilised" = "immobilisé"
 "dmg.weapons_out" = "armement hors service"
 "dmg.optics_out" = "optique hors service"

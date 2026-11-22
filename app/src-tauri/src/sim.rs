@@ -1341,7 +1341,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             (storm_core::engine::damage::SysKind::Launcher(j), SysState::Damaged { .. } | SysState::Destroyed) => Some(j), _ => None }).collect()).unwrap_or_default();
         let weapons = e.arsenal(u.id).map(|a| a.launchers.iter().enumerate().filter_map(|(j, l)| {
             let m = e.weapon_model(l.weapon)?;
-            let kind = match m.kind { K::Missile => "wk.missile", K::Gun => "wk.gun", K::Rocket => "wk.rocket", K::Bomb => "wk.bomb", K::Torpedo => "wk.torpedo", K::Decoy => "wk.decoy", K::Other => "wk.other" };
+            let kind = match m.kind { K::Missile => "wk.missile", K::Gun => "wk.gun", K::Rocket => "wk.rocket", K::Bomb => "wk.bomb", K::Torpedo => "wk.torpedo", K::Decoy => "wk.decoy", K::Other => "wk.other", K::Indirect => "wk.indirect" };
             let stores: u32 = a.stores.iter().filter(|s| s.weapon == l.weapon).map(|s| s.count).sum();
             Some(WeaponRow { launcher: j as u16, name: m.name.clone(), kind: kind.into(), ready: l.ready, reserve: l.reserve + stores,
                              range_km: m.range_max.map(|r| r / 1000.0), out: out_launchers.contains(&(j as u16)), busy: l.salvo.is_some() })

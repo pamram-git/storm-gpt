@@ -148,6 +148,7 @@
 "wk.torpedo" = "torpedo"
 "wk.decoy" = "decoy"
 "wk.other" = "other"
+"wk.indirect" = "indirect fire"
 "dmg.immobilised" = "immobilised"
 "dmg.weapons_out" = "weapons out of action"
 "dmg.optics_out" = "optics out of action"
