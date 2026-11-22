@@ -458,6 +458,27 @@ pub fn band_radiance(t: f64) -> f64 {
     sum * step / 3.0
 }
 
+/// Band radiance tabulated every kelvin from 0 to 2 500 K (computed once, pure function of the
+/// temperature: the same on every machine), linear between two kelvins; and the constants of
+/// `ir_factor` derived from it.
+struct IrTable { l: Vec<f64>, l_mil: f64, ab_area: f64, skin_ref: f64 }
+fn ir_table() -> &'static IrTable {
+    static T: std::sync::OnceLock<IrTable> = std::sync::OnceLock::new();
+    T.get_or_init(|| {
+        let l: Vec<f64> = (0..=2500).map(|k| band_radiance(k as f64)).collect();
+        let l_mil = band_radiance(IR_T_MIL);
+        let ab_area = (math::sq(IR_AFTERBURNER) - (1.0 - IR_HOT_REAR)) / IR_HOT_REAR / (band_radiance(IR_T_AB) / l_mil);
+        IrTable { l, l_mil, ab_area, skin_ref: band_radiance(288.15 * (1.0 + 0.164 * 0.64)) }
+    })
+}
+fn band_radiance_fast(t: f64) -> f64 {
+    let tb = &ir_table().l;
+    let x = t.clamp(0.0, 2499.999);
+    let i = x as usize;
+    let f = x - i as f64;
+    tb[i] + (tb[i + 1] - tb[i]) * f
+}
+
 /// Standard-atmosphere temperature (K) at altitude `h` (m).
 fn isa_temp(h: f64) -> f64 { (288.15 - 0.0065 * h.clamp(0.0, 11_000.0)).max(216.65) }
 
@@ -466,18 +487,16 @@ fn isa_temp(h: f64) -> f64 { (288.15 - 0.0065 * h.clamp(0.0, 11_000.0)).max(216.
 pub fn ir_factor(u: &Unit, air: &[crate::flight::AirModel], rel: f64, afterburner: bool) -> f64 {
     let super::Motion::Air(i) = u.motion else { return 1.0 };
     let Some(m) = air.get(i as usize) else { return 1.0 };
-    let l_mil = band_radiance(IR_T_MIL);
+    let tab = ir_table();
     let t_hot = if afterburner { IR_T_AB } else {
         let p = math::sq(u.spd / m.v_mil(u.alt).max(1.0)).clamp(0.0, 1.0);
         IR_T_IDLE + (IR_T_MIL - IR_T_IDLE) * p
     };
-    // Plume area on afterburner, so that the rear range is IR_AFTERBURNER times the dry one.
-    let ab_area = (math::sq(IR_AFTERBURNER) - (1.0 - IR_HOT_REAR)) / IR_HOT_REAR / (band_radiance(IR_T_AB) / l_mil);
-    let hot = band_radiance(t_hot) / l_mil * if afterburner { ab_area } else { 1.0 };
+    // Plume area on afterburner (tab.ab_area): the rear range is IR_AFTERBURNER times the dry one.
+    let hot = band_radiance_fast(t_hot) / tab.l_mil * if afterburner { tab.ab_area } else { 1.0 };
     let ta = isa_temp(u.alt);
     let mach = u.spd / math::sqrt(1.4 * 287.05 * ta);
-    let skin_ref = 288.15 * (1.0 + 0.164 * 0.64);
-    let skin = band_radiance(ta * (1.0 + 0.164 * mach * mach)) / band_radiance(skin_ref);
+    let skin = band_radiance_fast(ta * (1.0 + 0.164 * mach * mach)) / tab.skin_ref;
     let w = IR_HOT_FRONT + (IR_HOT_REAR - IR_HOT_FRONT) * 0.5 * (1.0 - math::cos(rel));
     math::sqrt(w * hot + (1.0 - w) * skin)
 }
