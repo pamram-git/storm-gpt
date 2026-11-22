@@ -132,7 +132,8 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>) -> (Wea
         range_max: traced("range_max"), range_min: traced("range_min"),
         speed: traced("speed_max").or_else(|| traced("speed_cruise")), rate_of_fire: None,
         kinematics: kin.map(|k| Traced::new(k, c(CALIB_MODEL), storm_data::Confidence::Estimated)),
-        seeker_range: seeker_range(g, kind, range).map(|r| Traced::new(r, c(SEEKER_MODEL), storm_data::Confidence::Estimated)),
+        // A published acquisition range comes first (lot P10.48), the template otherwise.
+        seeker_range: traced("seeker_range").or_else(|| seeker_range(g, kind, range).map(|r| Traced::new(r, c(SEEKER_MODEL), storm_data::Confidence::Estimated))),
     };
     (w, line)
 }

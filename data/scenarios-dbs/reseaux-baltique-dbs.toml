@@ -160,7 +160,7 @@ count = 2
 base = "Chkalovsk"
 goto = [54.95, 19.40]
 alt_m = 11000
-stores = [{ weapon = "dbs:munition:r-37m", count = 4 }]
+stores = [{ weapon = "dbs:munition:r-37m", count = 4 }, { weapon = "dbs:munition:r-77-1", count = 2 }]
 roe = "libres"
 delay_min = 10
 [[unit]]

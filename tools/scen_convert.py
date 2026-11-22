@@ -23,7 +23,7 @@ LOADOUTS = {
  'Kh-31A, ASM]': 'stores = [{ weapon = "dbs:munition:kh-31a", count = 2 }]',
  'Kh-35U Star]': 'stores = [{ weapon = "dbs:munition:kh-35u", count = 2 }]',
  'Max Intercept': 'stores = [{ weapon = "dbs:munition:meteor", count = 2 }, { weapon = "dbs:munition:iris-t", count = 2 }]',
- 'R-37M], AA-12': 'stores = [{ weapon = "dbs:munition:r-37m", count = 4 }]',  # R-77-1 not yet a compatible store of the MiG-31BM in storm-dbs
+ 'R-37M], AA-12': 'stores = [{ weapon = "dbs:munition:r-37m", count = 4 }, { weapon = "dbs:munition:r-77-1", count = 2 }]',
 }
 # Loads given by the scenario where storm-dbs publishes no default number (compatible stores only).
 AAM = '[{ weapon = "dbs:munition:r-77-1", count = 4 }, { weapon = "dbs:munition:r-73", count = 2 }]'
