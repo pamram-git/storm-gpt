@@ -2683,6 +2683,34 @@ fn a_howitzer_salvo_lands_around_its_aim_and_spares_armour_farther_out() {
 }
 
 #[test]
+fn a_fire_mission_stops_after_its_rounds_and_waits_for_the_assessment() {
+    // A howitzer 10 km south of the blue observer, weapons free, against a red tank it cannot
+    // destroy (50 cm everywhere): three salvos, then nothing until the first rounds leave the window.
+    let mut e = ground_pair(0.5, false);
+    let w = e.add_weapon_model(WeaponModel { name: "test howitzer".into(), kind: WeaponKind::Indirect, range_min: [0.0; 4],
+        range_max: [0.0, 0.0, 30_000.0, 0.0], speed: 900.0, explosive: 10.0, pok: [0.0; 4], needs_channel: false, kin: None,
+        profile: crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 }, stage: None, seeker: None,
+        lethal_radius: super::weapons::lethal_radius(10.0), decoy: None, cep: [0.0, 0.0064], rounds: 1, torpedo: None, wire: false, damage: 10.0, rcs: 0.02 });
+    let tank = e.unit(UnitId(1)).unwrap().motion;
+    e.spawn(UnitSpec { id: UnitId(3), side: 0, platform: 0, lat: (55.0 - 10.0 / 111.2) * DEG, lon: 20.0 * DEG, alt: 0.0, hdg: 0.0,
+        max_speed: 15.0, motion: tank, spd: 0.0, fuel: 1000.0, home: None }).unwrap();
+    e.fit_weapons(UnitId(3), Arsenal { launchers: vec![launcher(w, 6, 200, 6, 6)], stores: vec![], channels: 0 }).unwrap();
+    e.submit(Command::SetRoe { unit: UnitId(3), level: RoeLevel::Free });
+    let window = 100 * super::weapons::ARTY_MISSION_S;
+    e.run_until(Tick(window));
+    let first = launches(&e).len() as u32;
+    assert!(first > 0, "the howitzer fires");
+    assert!(first <= super::weapons::ARTY_MISSION, "{first} rounds in the first window");
+    e.run_until(Tick(3 * window));
+    let all = launches(&e);
+    // Never more than a mission's worth within any window.
+    for (i, (t0, _)) in all.iter().enumerate() {
+        let n = all[i..].iter().take_while(|(t, _)| *t < t0 + window).count() as u32;
+        assert!(n <= super::weapons::ARTY_MISSION, "{n} rounds from tick {t0}");
+    }
+}
+
+#[test]
 fn a_burst_kills_soft_targets_close_and_needs_a_hit_on_a_tank() {
     use super::combat::{blast, Effect};
     let mut e = ground_pair(0.5, false);

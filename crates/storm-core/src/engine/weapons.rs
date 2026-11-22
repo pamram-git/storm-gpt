@@ -271,6 +271,13 @@ pub fn soft_radius(explosive: f64) -> f64 { 6.0 * math::pow(explosive.max(0.1), 
 /// indirect fire (lot P10.64, template).
 pub const ARTY_SALVO: u32 = 6;
 
+/// Fire mission of unguided indirect fire against one ground contact (lot P10.69, template to be
+/// sourced): at most `ARTY_MISSION` rounds from a side within `ARTY_MISSION_S` seconds (three
+/// salvos), then the guns wait for the damage assessment until the oldest of those rounds leaves the
+/// window; a contact whose unit is destroyed takes no further round (the observer reports it).
+pub const ARTY_MISSION: u32 = 3 * ARTY_SALVO;
+pub const ARTY_MISSION_S: u64 = 300;
+
 /// Half-size of a submarine counted as a direct hit (m).
 pub const HIT_RADIUS_SUB: f64 = 6.0;
 
@@ -1370,7 +1377,8 @@ fn dispense(t: Tick, units: &BTreeMap<UnitId, &Unit>, models: &WeaponModels, ars
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
                           roe: Res<Roe>, mun: Res<Munitions>, bats: Res<Batteries>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
-                          mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>, attacks: Res<Attacks>, doc: Res<Doctrine>, dr: Res<DomainRoe>) {
+                          mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>,
+                          (attacks, doc, dr, log): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>)) {
     use super::comms::{Q_AAW, Q_PICTURE};
     let reach = std::cell::RefCell::new(&mut reach.0);
     if arsenals.0.is_empty() { return; }
@@ -1389,6 +1397,20 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
     for (id, a) in arsenals.0.iter() {
         let Some(u) = units.get(id) else { continue };
         for l in a.launchers.iter() { if let (Some(sv), Some(k)) = (l.salvo, l.salvo.and_then(|s| Aim2::of(s.aim))) { *committed.entry((u.side, group(&pools, u.side, *id, k), k)).or_default() += sv.left; } }
+    }
+    // Lot P10.69: unguided indirect rounds each side fired at each contact within the mission
+    // window (from the engagement log, newest first).
+    let arty_w = |w: u32| models.0.get(w as usize).is_some_and(|m| m.kind == WeaponKind::Indirect && m.cep[1] > 0.0);
+    let mut fired: BTreeMap<(u8, u32), u32> = BTreeMap::new(); // (side, target unit id)
+    if arsenals.0.values().any(|a| a.launchers.iter().any(|l| arty_w(l.weapon))) {
+        let from = t.0.saturating_sub(100 * ARTY_MISSION_S);
+        for e in log.0.iter().rev() {
+            let Event::Launch { t: te, shooter, weapon, aim, .. } = e else { continue };
+            if te.0 < from { break; }
+            // Counted by the unit behind the contact: two tracks of one target share a mission.
+            if let (Aim::Contact(c), Some(su)) = (aim, units.get(shooter)) && arty_w(*weapon)
+                && let Some(tr) = pics.0.get(&su.side).and_then(|p| p.tracks.get(c)) { *fired.entry((su.side, tr.src.0)).or_default() += 1; }
+        }
     }
     let ids: Vec<UnitId> = arsenals.0.keys().copied().collect();
     for id in ids {
@@ -1492,12 +1514,16 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
             // Lot P10.64: unguided indirect fire comes in salvos (ARTY_SALVO rounds per contact).
             let arty = |w: u32| models.0.get(w as usize).is_some_and(|m| m.kind == WeaponKind::Indirect && m.cep[1] > 0.0);
             let cap = if d == 2 && a.launchers.iter().any(|l| arty(l.weapon)) { want.max(ARTY_SALVO) } else { want };
+            // Lot P10.69: end of the fire mission (rounds spent, or target reported destroyed).
+            let mission_over = fired.get(&(u.side, tr.src.0)).copied().unwrap_or(0) >= ARTY_MISSION
+                || units.get(&tr.src).is_some_and(|x| !x.alive);
             loop {
                 let done = committed.get(&key).copied().unwrap_or(0);
                 if done >= cap { break; }
                 let h = pools.free(id, a.channels) && fire_control;
                 let Some(li) = pick(a, h, d, dh, brg, false, tr.alt, closing, if d == 0 { 0.85 } else { 0.9 }) else { break };
                 let l = a.launchers[li];
+                if arty(l.weapon) && mission_over { break; }
                 let goal = if arty(l.weapon) { ARTY_SALVO.max(want) } else { want };
                 if done >= goal { break; }
                 if !tr.solved && !models.0.get(l.weapon as usize).is_some_and(|m| m.kind == WeaponKind::Torpedo && m.seeker.is_some()) { break; }
