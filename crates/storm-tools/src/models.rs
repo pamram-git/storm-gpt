@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 24] = [
+pub const MODELS: [Model; 25] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -182,6 +182,14 @@ pub const MODELS: [Model; 24] = [
         doc: "Height of an aircraft or a ship whose height is not published: length x median of the published \
               height / length ratios of the storm-dbs platforms of the same domain (aircraft: overall height; \
               ships: highest point above the waterline). Version 1: no shape or type.",
+    },
+    Model {
+        id: "decoy-load-v1",
+        doc: "Decoy load of a platform whose load is not published. Crewed aircraft: four dispensers of 30 \
+              cartridges (capacity of one AN/ALE-47 dispenser, Wikipedia), half chaff and half flares, 60 + 60. \
+              Ships: the smallest standard fit of the Mk 36 SRBOC family (Wikipedia: two launchers on a small \
+              combatant, 12 rounds; four launchers, 24 rounds) by full-load displacement, under 2 000 t: 12, \
+              otherwise 24. Not applied when the platform lists a decoy store.",
     },
 ];
 
@@ -582,6 +590,8 @@ pub struct Context {
     pub engines: std::collections::BTreeMap<String, Table>,
     /// Sensors.
     pub sensors: Vec<Table>,
+    /// Full keys of the decoy munitions (kinds chaff, flare, acoustic-decoy).
+    pub decoys: std::collections::BTreeSet<String>,
 }
 
 fn median(mut v: Vec<f64>) -> Option<f64> {
@@ -738,6 +748,34 @@ fn variant_structure(t: &Table, ctx: &Context, link: &str, fields: &[(&'static s
     out
 }
 
+/// decoy-load-v1: chaff and flare loads of an aircraft or a ship without a published decoy store.
+fn decoy_load(t: &Table, ctx: &Context, folder: &str) -> Vec<Computed> {
+    let mut out = Vec::new();
+    let has_decoy = t.get("store").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_table)
+        .filter_map(|b| b.get("key").and_then(Value::as_str))
+        .any(|k| ctx.decoys.contains(k));
+    if has_decoy { return out; }
+    match folder {
+        "platforms/air" => {
+            if t.get("crew").and_then(Value::as_table).and_then(|q| q.get("value")).and_then(Value::as_integer).unwrap_or(1) == 0 { return out; }
+            for f in ["chaff_load", "flare_load"] {
+                if open_field(t, f) {
+                    out.push(Computed { text: None, field: f, value: 60.0, unit: "1", model: MODELS[24].id, inputs: vec!["crew"],
+                        note: "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges".into() });
+                }
+            }
+        }
+        "platforms/surface" => {
+            if !open_field(t, "chaff_load") { return out; }
+            let Some(d) = num(t, "displacement_full") else { return out };
+            let (n, why) = if d < 2.0e6 { (12.0, "navire de moins de 2 000 t : deux lanceurs, 12 munitions") } else { (24.0, "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions") };
+            out.push(Computed { text: None, field: "chaff_load", value: n, unit: "1", model: MODELS[24].id, inputs: vec!["displacement_full"], note: why.into() });
+        }
+        _ => {}
+    }
+    out
+}
+
 /// height-length-v1.
 fn height_length(t: &Table, ctx: &Context, folder: &str) -> Option<Computed> {
     if !open_field(t, "height") { return None; }
@@ -755,9 +793,13 @@ pub fn cross_object(folder: &str, t: &Table, ctx: &Context) -> Vec<Computed> {
     match folder {
         "sensors" => out.extend(radar_family(t, ctx)),
         "engines" => out.extend(turbofan_family(t, ctx)),
-        "platforms/surface" => out.extend(height_length(t, ctx, folder)),
+        "platforms/surface" => {
+            out.extend(height_length(t, ctx, folder));
+            out.extend(decoy_load(t, ctx, folder));
+        }
         "platforms/air" => {
             out.extend(height_length(t, ctx, folder));
+            out.extend(decoy_load(t, ctx, folder));
             out.extend(same_airframe(t, ctx));
             out.extend(family_speed(t, ctx));
             out.extend(variant_structure(t, ctx, "airframe", &[("mass_empty", "kg"), ("fuel_internal", "kg")]));
@@ -875,6 +917,11 @@ fn context(root: &Path) -> Result<Context, String> {
         for t in read_dir_tables(root, folder)? {
             let k = format!("dbs:{ns}:{}", t.get("key").and_then(Value::as_str).unwrap_or_default());
             ctx.platforms.insert(k, (folder.to_string(), t));
+        }
+    }
+    for t in read_dir_tables(root, "munitions")? {
+        if matches!(t.get("kind").and_then(Value::as_str), Some("chaff" | "flare" | "acoustic-decoy")) {
+            ctx.decoys.insert(format!("dbs:munition:{}", t.get("key").and_then(Value::as_str).unwrap_or_default()));
         }
     }
     for t in read_dir_tables(root, "engines")? {
@@ -1054,6 +1101,20 @@ mod tests {
         assert_eq!(tnt_factor(&tb("kind = \"anti-ship-missile\"\n[explosive_type]\nvalue = \"Octol\"\nclass = \"P\"\n"), false).unwrap().value, 1.54);
         assert_eq!(tnt_factor(&tb("[shell_explosive_mass]\nvalue = 3.0\nclass = \"P\"\n"), true).unwrap().value, 1.33);
         assert!(tnt_factor(&tb("kind = \"gun\"\n"), true).is_none());
+    }
+
+    #[test]
+    fn decoy_loads() {
+        let tb = |x: &str| -> Table { x.parse().unwrap() };
+        let mut ctx = Context::default();
+        ctx.decoys.insert("dbs:munition:mk-182-chaff".into());
+        let jet = cross_object("platforms/air", &tb("key = \"j\"\n[crew]\nvalue = 1\nclass = \"P\"\n"), &ctx);
+        assert_eq!(jet.iter().filter(|c| c.value == 60.0).count(), 2);
+        assert!(cross_object("platforms/air", &tb("key = \"d\"\n[crew]\nvalue = 0\nclass = \"P\"\n"), &ctx).iter().all(|c| c.field != "chaff_load"));
+        let small = cross_object("platforms/surface", &tb("key = \"s\"\n[displacement_full]\nvalue = 870000.0\nclass = \"P\"\n"), &ctx);
+        assert!(small.iter().any(|c| c.field == "chaff_load" && c.value == 12.0));
+        let fitted = cross_object("platforms/surface", &tb("key = \"f\"\n[displacement_full]\nvalue = 5.8e6\nclass = \"P\"\n[[store]]\nkey = \"dbs:munition:mk-182-chaff\"\n"), &ctx);
+        assert!(fitted.iter().all(|c| c.field != "chaff_load"));
     }
 
     #[test]

@@ -254,7 +254,15 @@ pub fn fit_weapons(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Opt
     let Some(arms) = p.arms.as_ref().map(|a| &a.value) else {
         let ph = base.physics.get(&p.key);
         let fits = match stores {
-            Some(list) => loadout_stores(p, ph, list)?,
+            Some(list) => {
+                let mut fits = loadout_stores(p, ph, list)?;
+                // Decoys are not part of the loadout: the base load stays unless the list names them.
+                let decoy = |k: &str| base.weapon_physics.get(k).is_some_and(|w| matches!(w.class, Some(storm_data::WeaponClass::Chaff | storm_data::WeaponClass::Flare | storm_data::WeaponClass::AcousticDecoy)));
+                for s in ph.map(|ph| ph.stores.as_slice()).unwrap_or_default() {
+                    if decoy(&s.weapon) && !list.iter().any(|x| x.weapon == s.weapon) { fits.push((s.weapon.clone(), s.count.value)); }
+                }
+                fits
+            }
             None => ph.map(|ph| ph.stores.iter().map(|s| (s.weapon.clone(), s.count.value)).collect()).unwrap_or_default(),
         };
         return fit_weapons_phys(e, base, cache, unit, &fits);

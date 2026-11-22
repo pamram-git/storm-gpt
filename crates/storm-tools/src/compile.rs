@@ -569,6 +569,16 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
                     }
                 }
             }
+            // Decoy loads computed by decoy-load-v1 when no decoy store is listed: generic cartridges.
+            let decoy = |k: &str| weapon_physics.get(k).is_some_and(|w| matches!(w.class, Some(WeaponClass::Chaff | WeaponClass::Flare | WeaponClass::AcousticDecoy)));
+            if !stores.iter().any(|s: &StoreFit| decoy(&s.weapon)) {
+                let air = folder == "platforms/air";
+                for (field, wk) in [("chaff_load", if air { "dbs:munition:chaff-cartridge" } else { "dbs:munition:naval-chaff" }), ("flare_load", "dbs:munition:flare-cartridge")] {
+                    if let Some(c) = traced(&t, field).filter(|c| c.value >= 1.0) && weapon_physics.contains_key(wk) {
+                        stores.push(StoreFit { weapon: wk.to_string(), count: Traced { value: c.value as u32, source: c.source, confidence: c.confidence }, group: None });
+                    }
+                }
+            }
             if let Some(ph) = physics.get_mut(&key) { ph.stores = stores; ph.store_groups = groups; }
         }
     }
@@ -592,8 +602,8 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
                           ok.iter().map(|(k, _)| k.as_str()).collect(), ko.iter().map(|(k, _)| format!("`{k}`")).collect()));
     }
     let decoys: Vec<&String> = weapon_physics.iter().filter(|(_, w)| matches!(w.class, Some(WeaponClass::Chaff | WeaponClass::Flare | WeaponClass::AcousticDecoy))).map(|(k, _)| k).collect();
-    let (ok, ko): (Vec<&Platform>, Vec<&Platform>) = platforms.iter().filter(|p| matches!(p.domain, Domain::Air | Domain::Surface)).partition(|p| physics.get(&p.key).is_some_and(|ph| ph.stores.iter().any(|s| s.count.value > 0 && decoys.contains(&&s.weapon))));
-    fun.push_str(&row("Avions et navires dotés de leurres", ok.iter().map(|p| p.name.as_str()).collect(), ko.iter().map(|p| p.name.clone()).collect()));
+    let (ok, ko): (Vec<&Platform>, Vec<&Platform>) = platforms.iter().filter(|p| matches!(p.domain, Domain::Air | Domain::Surface) && p.crew.as_ref().is_none_or(|c| c.value > 0)).partition(|p| physics.get(&p.key).is_some_and(|ph| ph.stores.iter().any(|s| s.count.value > 0 && decoys.contains(&&s.weapon))));
+    fun.push_str(&row("Avions habités et navires dotés de leurres", ok.iter().map(|p| p.name.as_str()).collect(), ko.iter().map(|p| p.name.clone()).collect()));
     let armed: Vec<&Platform> = platforms.iter().filter(|p| !p.weapons.is_empty()).collect();
     let (ok, ko): (Vec<&&Platform>, Vec<&&Platform>) = armed.iter().partition(|p| physics.get(&p.key).is_some_and(|ph| ph.stores.iter().any(|s| s.count.value > 0)));
     fun.push_str(&row("Plateformes armées par défaut (sans liste d'emports du scénario)", ok.iter().map(|p| p.name.as_str()).collect(), ko.iter().map(|p| p.name.clone()).collect()));
