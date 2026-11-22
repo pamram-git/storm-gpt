@@ -1173,7 +1173,7 @@ impl SeekerEnv<'_> {
                 (sk.range * math::sqrt(math::sqrt(rcs / SEEKER_REF_RCS))).min(cap)
             }
             SeekerKind::Infrared => {
-                let ab = if sense::on_afterburner(u, self.air) { sense::IR_AFTERBURNER } else { 1.0 };
+                let ab = sense::ir_factor(u, self.air, rel, sense::on_afterburner(u, self.air));
                 (sk.range * ab * sig.map(|s| sense::aspect(&s.ir, rel, elev)).unwrap_or(SEEKER_REF_IR) / SEEKER_REF_IR).min(cap)
             }
             SeekerKind::Optical => (sk.range * sig.map(|s| sense::aspect(&s.visual, rel, elev)).unwrap_or(SEEKER_REF_IR) / SEEKER_REF_IR).min(cap),

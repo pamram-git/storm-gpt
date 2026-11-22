@@ -2734,3 +2734,21 @@ fn a_burst_kills_soft_targets_close_and_needs_a_hit_on_a_tank() {
     assert!(hits >= 15, "a burst on a 2 cm roof goes through: {hits}");
     let _ = &mut e;
 }
+
+// ---- Physical infrared model (lot P10.73) ----
+
+#[test]
+fn infrared_intensity_follows_power_speed_and_afterburner() {
+    use super::sense::{band_radiance, IR_AFTERBURNER, IR_HOT_FRONT, IR_HOT_REAR, IR_T_AB, IR_T_IDLE, IR_T_MIL};
+    // Planck in the 3–5 µm band: hotter is brighter, steeply.
+    assert!(band_radiance(IR_T_AB) > 3.0 * band_radiance(IR_T_MIL));
+    assert!(band_radiance(IR_T_MIL) > 4.0 * band_radiance(IR_T_IDLE));
+    // The combination used by ir_factor, at the reference state (military power, Mach 0.8, sea
+    // level) gives 1 from every aspect, and the published afterburner ratio from behind.
+    let l = band_radiance(IR_T_MIL);
+    let ab_area = (IR_AFTERBURNER * IR_AFTERBURNER - (1.0 - IR_HOT_REAR)) / IR_HOT_REAR / (band_radiance(IR_T_AB) / l);
+    let rear_ab = crate::math::sqrt(IR_HOT_REAR * band_radiance(IR_T_AB) / l * ab_area + (1.0 - IR_HOT_REAR));
+    assert!((rear_ab - IR_AFTERBURNER).abs() < 1e-9, "{rear_ab}");
+    let front_ab = crate::math::sqrt(IR_HOT_FRONT * band_radiance(IR_T_AB) / l * ab_area + (1.0 - IR_HOT_FRONT));
+    assert!(front_ab > 1.5 && front_ab < IR_AFTERBURNER, "{front_ab}");
+}

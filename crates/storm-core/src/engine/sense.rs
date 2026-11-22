@@ -423,6 +423,65 @@ fn bearing(a: &Unit, b: &Unit) -> f64 {
 /// times as much in the 3-5 µm band.
 pub const IR_AFTERBURNER: f64 = 2.85;
 
+/// Physical infrared model of an aircraft (lot P10.73, decision 1b of P10.2): the reference ranges
+/// of the base hold at military power and Mach 0.8 at sea level; the engine scales them by the
+/// square root of the radiant intensity in the 3–5 µm band (point source), summed over two parts:
+/// - hot parts and plume, at a temperature that rises with the power setting, from
+///   `IR_T_IDLE` to `IR_T_MIL` at maximum dry power (1 200 K, the cap of Antonakis, Nikolaidis and
+///   Pilidis, Journal of Aircraft 56-6, 2019) and `IR_T_AB` on afterburner, the plume then larger
+///   (area factor calibrated so that the rear range grows by `IR_AFTERBURNER`, the published
+///   OLS-35 figure); the power setting is taken as (speed / top dry speed)², drag growing as the
+///   square of the speed;
+/// - the skin, at the recovery temperature T∞ (1 + 0.164 M²) (same source), T∞ from the
+///   standard atmosphere.
+///
+/// The share of the hot parts in the reference intensity goes from `IR_HOT_FRONT` (seen from
+/// ahead, inlets and skin) to `IR_HOT_REAR` (from behind). Band radiances by Planck's law.
+/// Templates to be sourced: idle temperature, the two shares.
+pub const IR_T_IDLE: f64 = 750.0;
+pub const IR_T_MIL: f64 = 1200.0;
+pub const IR_T_AB: f64 = 1900.0;
+pub const IR_HOT_FRONT: f64 = 0.3;
+pub const IR_HOT_REAR: f64 = 0.9;
+
+/// Radiance of a black body in the 3–5 µm band (W m⁻² sr⁻¹), Planck's law by Simpson's rule.
+pub fn band_radiance(t: f64) -> f64 {
+    const H: f64 = 6.626_070_15e-34;
+    const C: f64 = 2.997_924_58e8;
+    const K: f64 = 1.380_649e-23;
+    if t <= 0.0 { return 0.0; }
+    let (a, b, n) = (3.0e-6, 5.0e-6, 40usize);
+    let f = |l: f64| 2.0 * H * C * C / math::pow(l, 5.0) / (math::exp(H * C / (l * K * t)) - 1.0);
+    let step = (b - a) / n as f64;
+    let mut sum = f(a) + f(b);
+    for i in 1..n { sum += f(a + i as f64 * step) * if i % 2 == 1 { 4.0 } else { 2.0 }; }
+    sum * step / 3.0
+}
+
+/// Standard-atmosphere temperature (K) at altitude `h` (m).
+fn isa_temp(h: f64) -> f64 { (288.15 - 0.0065 * h.clamp(0.0, 11_000.0)).max(216.65) }
+
+/// Factor on the infrared ranges of an aircraft in its present state, seen at angle `rel` from its
+/// nose (0: from ahead). 1 for anything else than an aircraft.
+pub fn ir_factor(u: &Unit, air: &[crate::flight::AirModel], rel: f64, afterburner: bool) -> f64 {
+    let super::Motion::Air(i) = u.motion else { return 1.0 };
+    let Some(m) = air.get(i as usize) else { return 1.0 };
+    let l_mil = band_radiance(IR_T_MIL);
+    let t_hot = if afterburner { IR_T_AB } else {
+        let p = math::sq(u.spd / m.v_mil(u.alt).max(1.0)).clamp(0.0, 1.0);
+        IR_T_IDLE + (IR_T_MIL - IR_T_IDLE) * p
+    };
+    // Plume area on afterburner, so that the rear range is IR_AFTERBURNER times the dry one.
+    let ab_area = (math::sq(IR_AFTERBURNER) - (1.0 - IR_HOT_REAR)) / IR_HOT_REAR / (band_radiance(IR_T_AB) / l_mil);
+    let hot = band_radiance(t_hot) / l_mil * if afterburner { ab_area } else { 1.0 };
+    let ta = isa_temp(u.alt);
+    let mach = u.spd / math::sqrt(1.4 * 287.05 * ta);
+    let skin_ref = 288.15 * (1.0 + 0.164 * 0.64);
+    let skin = band_radiance(ta * (1.0 + 0.164 * mach * mach)) / band_radiance(skin_ref);
+    let w = IR_HOT_FRONT + (IR_HOT_REAR - IR_HOT_FRONT) * 0.5 * (1.0 - math::cos(rel));
+    math::sqrt(w * hot + (1.0 - w) * skin)
+}
+
 /// True when an aircraft flies faster than its top speed without afterburner at its altitude,
 /// which needs afterburner (or emergency) power.
 pub fn on_afterburner(u: &Unit, air: &[crate::flight::AirModel]) -> bool {
@@ -441,13 +500,13 @@ pub fn on_afterburner(u: &Unit, air: &[crate::flight::AirModel]) -> bool {
 ///   again as far in haze, not through rain or snow); a solid cloud layer between sensor and
 ///   target hides it.
 #[allow(clippy::too_many_arguments)]
-fn optical(m: &SensorModel, sg: &Signature, s: &Unit, tg: &Unit, r: f64, lux: f64, env: &Light, k_sig: f64, afterburner: bool) -> (f64, Class) {
+fn optical(m: &SensorModel, sg: &Signature, s: &Unit, tg: &Unit, r: f64, lux: f64, env: &Light, k_sig: f64, ir_k: f64) -> (f64, Class) {
     let ir = m.kind == SensorKind::Infrared;
     let rel = bearing(tg, s) - tg.hdg;
     let elev = math::atan2(s.alt - tg.alt, r.max(1.0));
     let (det, cls) = if ir { (aspect(&sg.ir, rel, elev), aspect(&sg.ir_class, rel, elev)) } else { (aspect(&sg.visual, rel, elev), aspect(&sg.visual_class, rel, elev)) };
     if det <= 0.0 { return (0.0, Class::Detected); }
-    let k_sig = if ir && afterburner { k_sig * IR_AFTERBURNER } else { k_sig };
+    let k_sig = if ir { k_sig * ir_k } else { k_sig };
     let (det, cls) = (det * k_sig, cls * k_sig);
     let (zd, zc) = (math::sqrt(m.zoom.0.max(1.0)), math::sqrt(m.zoom.1.max(1.0)));
     let light: f64 = if ir { 1.0 } else { (0.3 + 0.175 * math::log10(lux.max(1e-6))).clamp(0.05, 1.0) };
@@ -986,7 +1045,8 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                                 let Some(&sg) = sigs.of.get(&tg.id) else { continue };
                                 // Ground targets (lot P6.4): moving, firing or hidden under cover.
                                 let k = if doms[j] == LAND { bf.sign_factor(t, tg, land.0.cover(tg.lat, tg.lon)) } else { 1.0 };
-                                optical(m, &sigs.models[sg as usize], s, tg, r, light.unwrap_or(1.0), &env, k, on_afterburner(tg, &air.0))
+                                optical(m, &sigs.models[sg as usize], s, tg, r, light.unwrap_or(1.0), &env, k,
+                                    if m.kind == SensorKind::Infrared { ir_factor(tg, &air.0, bearing(tg, s) - tg.hdg, on_afterburner(tg, &air.0)) } else { 1.0 })
                             }
                             SensorKind::SonarPassive | SensorKind::SonarActive if m.sonar.is_some() => {
                                 let Some(&sg) = sigs.of.get(&tg.id) else { continue };
