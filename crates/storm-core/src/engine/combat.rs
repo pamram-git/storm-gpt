@@ -655,7 +655,8 @@ pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::Lan
         let cells = targets.entry(*side).or_default();
         for tr in pic.tracks.values() {
             let Some(tg) = units.get(&tr.src) else { continue };
-            if !tg.alive || tg.side == *side || !vehicles.0.contains_key(&tg.id) { continue; }
+            // Ground vehicles only: a helicopter firing through the direct-fire chain is not a target of it (lot P10.65).
+            if !tg.alive || tg.side == *side || !vehicles.0.contains_key(&tg.id) || super::sense::domain_of(tg) & super::sense::LAND == 0 { continue; }
             cells.entry(cell(tg.lat, tg.lon)).or_default().push((tg.id, tr.class == super::sense::Class::Identified));
         }
     }

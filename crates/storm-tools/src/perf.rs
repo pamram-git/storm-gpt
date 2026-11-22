@@ -52,6 +52,77 @@ pub fn propeller(key: &str, name: &str, count: u32, i: &PropInputs) -> Engine {
         performance: rows.iter().map(|&(throttle, speed, consumption)| Performance { alt_min: 0.0, alt_max: ceiling, throttle, speed, consumption }).collect(),
     }
 }
+/// Helicopter (turboshaft) from published power, mass, rotor, speeds and range.
+pub const ROTOR_MODEL: &str = "perf-rotorcraft-v1";
+
+/// perf-rotorcraft-v1. Power required in level flight at sea level by momentum theory:
+/// induced `κ·W·v_i` (κ = 1.15, Glauert's inflow `v_i⁴ + V²·v_i² = v_h⁴`, `v_h = √(W / 2ρA)`;
+/// coaxial rotors: one disc, κ × 1.16 for the interference of the two rotors), profile
+/// `0.3·W·v_h·(1 + 4.65 μ²)` (μ = V / 215 m/s, usual tip speed), parasite `½·ρ·f·V³`. The
+/// equivalent flat plate `f` is fitted so that the published cruise speed is the speed of best
+/// range (minimum power / speed); without a published cruise speed, so that 65 % of the installed
+/// take-off power flies the published top speed. Rows: loiter at the speed of minimum power,
+/// cruise at the published cruise speed, full at the top speed. Fuel flow
+/// proportional to power, scaled so that the cruise flow flies the published range on internal
+/// fuel (else a turboshaft consumption of 0.3 kg/kWh). One band from sea level to the ceiling.
+#[derive(Clone, Copy)]
+pub struct RotorInputs { pub power: f64, pub mass: f64, pub rotor_diameter: f64, pub coaxial: bool, pub fuel: f64, pub v_max: f64, pub v_cruise: Option<f64>, pub range: Option<f64>, pub ceiling: f64 }
+
+/// Power required (W) at speed `v` (m/s), sea level, with the flat plate `f` (m²).
+fn rotor_power(i: &RotorInputs, f: f64, v: f64) -> f64 {
+    let rho = 1.225;
+    let w = i.mass * G;
+    let area = PI * i.rotor_diameter * i.rotor_diameter / 4.0;
+    let kappa = if i.coaxial { 1.15 * 1.16 } else { 1.15 };
+    let vh = sqrt(w / (2.0 * rho * area));
+    let vi = sqrt(0.5 * (-v * v + sqrt(pow(v, 4.0) + 4.0 * pow(vh, 4.0))));
+    let mu = v / 215.0;
+    kappa * w * vi + 0.3 * w * vh * (1.0 + 4.65 * mu * mu) + 0.5 * rho * f * v * v * v
+}
+
+/// Speed of best range (m/s) with the flat plate `f`.
+fn best_range_speed(i: &RotorInputs, f: f64) -> f64 {
+    let mut best = (f64::INFINITY, 10.0);
+    let mut v = 10.0;
+    while v <= 1.5 * i.v_max { let x = rotor_power(i, f, v) / v; if x < best.0 { best = (x, v); } v += 0.25; }
+    best.1
+}
+
+/// Equivalent flat plate area (m²) and the rows (speed, fuel flow) of perf-rotorcraft-v1.
+pub fn rotor_rows(i: &RotorInputs) -> (f64, [(Throttle, f64, f64); 3]) {
+    let f = match i.v_cruise.filter(|c| *c > 10.0 && *c <= i.v_max) {
+        // The best-range speed falls as the flat plate grows: bisection.
+        Some(vc) => {
+            let (mut lo, mut hi) = (0.2, 20.0);
+            for _ in 0..60 { let mid = 0.5 * (lo + hi); if best_range_speed(i, mid) > vc { lo = mid; } else { hi = mid; } }
+            0.5 * (lo + hi)
+        }
+        None => (2.0 * (0.65 * i.power - rotor_power(i, 0.0, i.v_max)) / (1.225 * pow(i.v_max, 3.0))).max(0.2),
+    };
+    let mut vmp = (f64::INFINITY, 10.0);
+    let mut vbr = (f64::INFINITY, 10.0);
+    let mut v = 10.0;
+    while v <= i.v_max {
+        let p = rotor_power(i, f, v);
+        if p < vmp.0 { vmp = (p, v); }
+        if p / v < vbr.0 { vbr = (p / v, v); }
+        v += 0.5;
+    }
+    let vc = i.v_cruise.filter(|c| *c > vmp.1 && *c <= i.v_max).unwrap_or(vbr.1);
+    let pc = rotor_power(i, f, vc);
+    let c = match i.range { Some(r) if r > 0.0 => i.fuel * vc / (r * pc), _ => 0.3 / 3.6e6 };
+    (f, [(Throttle::Loiter, vmp.1, c * vmp.0), (Throttle::Cruise, vc, c * pc), (Throttle::Full, i.v_max, c * rotor_power(i, f, i.v_max))])
+}
+
+pub fn rotorcraft(key: &str, name: &str, count: u32, i: &RotorInputs) -> Engine {
+    let (_, rows) = rotor_rows(i);
+    Engine {
+        key: key.to_string(), name: name.to_string(), kind: EngineKind::Turboshaft, count,
+        thrust_military: None, thrust_afterburner: None, sfc_military: None, sfc_afterburner: None,
+        performance: rows.iter().map(|&(throttle, speed, consumption)| Performance { alt_min: 0.0, alt_max: i.ceiling, throttle, speed, consumption }).collect(),
+    }
+}
+
 const OSWALD: f64 = 0.8;
 const WAVE_FACTOR: f64 = 2.0;
 const PI: f64 = std::f64::consts::PI;
@@ -176,5 +247,25 @@ mod tests {
         let top = b.iter().find(|x| x.0 == 10_500.0).unwrap();
         assert_eq!(top.2.last().unwrap().0, Throttle::Flank);
         assert!((top.2.last().unwrap().1 - 590.0).abs() < 1.0);
+    }
+}
+
+#[cfg(test)]
+mod rotor_tests {
+    use super::*;
+
+    #[test]
+    fn helicopter_power_curve_has_a_bucket() {
+        // A 10 t single-rotor helicopter, 15 m rotor, 2 × 1.6 MW, 80 m/s top speed, 70 m/s cruise.
+        let i = RotorInputs { power: 3.2e6, mass: 10_000.0, rotor_diameter: 15.0, coaxial: false, fuel: 1_500.0, v_max: 80.0, v_cruise: Some(70.0), range: Some(450_000.0), ceiling: 5_000.0 };
+        let (f, rows) = rotor_rows(&i);
+        assert!(f > 0.5 && f < 4.0, "flat plate {f}");
+        // Minimum power between 25 and 50 m/s (50 to 100 kt), below the cruise speed.
+        assert!(rows[0].1 > 25.0 && rows[0].1 <= 50.0, "{rows:?}");
+        assert!(rows[0].2 < rows[1].2 && rows[1].2 < rows[2].2);
+        // The cruise flow flies the published range.
+        assert!((i.fuel * rows[1].1 / rows[1].2 - 450_000.0).abs() < 1.0);
+        let e = rotorcraft("k", "n", 2, &i);
+        assert_eq!(e.kind, EngineKind::Turboshaft);
     }
 }

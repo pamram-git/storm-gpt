@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 32] = [
+pub const MODELS: [Model; 33] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -238,6 +238,14 @@ pub const MODELS: [Model; 32] = [
               CEP of the 155 mm M107 shell at 15 km (95.9 m, aiming and ballistic errors together, \
               unadjusted fire) computed by the U.S. Naval Postgraduate School (Lim, 2016, table 13); the \
               engine keeps it proportional to the range. Version 1: one ratio for every calibre and charge.",
+    },
+    Model {
+        id: "shaped-charge-calibre-v1",
+        doc: "Shaped-charge penetration of an anti-tank missile (air-to-surface missile of 100 kg or less) \
+              whose penetration is not published: its diameter times the geometric mean penetration / \
+              diameter of the anti-tank missiles of storm-dbs whose two values are published (munitions by \
+              diameter, gun-launched missiles by the calibre of their gun). Version 1: no stand-off, liner \
+              or tandem term.",
     },
 ];
 
@@ -977,6 +985,37 @@ pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
     out
 }
 
+/// Geometric mean of penetration / diameter of the published anti-tank missiles (shaped-charge-calibre-v1).
+fn shaped_ratio(root: &std::path::Path, munitions: &[(String, Table)]) -> Option<(f64, Vec<String>)> {
+    let mut v = Vec::new();
+    let mut keys = Vec::new();
+    for (k, t) in munitions {
+        if let (Some(p), Some(d)) = (pub_val(t, "penetration_shaped"), pub_val(t, "diameter")) && d > 0.0 { v.push(p / d); keys.push(k.clone()); }
+    }
+    if let Ok(rd) = std::fs::read_dir(root.join("weapons")) {
+        let mut paths: Vec<_> = rd.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "toml")).collect();
+        paths.sort();
+        for p in paths {
+            let Some(t) = std::fs::read_to_string(&p).ok().and_then(|x| x.parse::<Table>().ok()) else { continue };
+            if let (Some(pe), Some(c)) = (pub_val(&t, "penetration_shaped"), pub_val(&t, "caliber")) && c > 0.0 {
+                v.push(pe / c);
+                keys.push(t.get("key").and_then(Value::as_str).unwrap_or_default().to_string());
+            }
+        }
+    }
+    geo_mean(&v).map(|r| (r, keys))
+}
+
+/// shaped-charge-calibre-v1.
+fn shaped_charge(t: &Table, ratio: &Option<(f64, Vec<String>)>) -> Option<Computed> {
+    if t.get("kind").and_then(Value::as_str) != Some("air-to-surface-missile") || !open_field(t, "penetration_shaped") { return None; }
+    if num(t, "mass").is_none_or(|m| m > 100.0) { return None; }
+    let d = num(t, "diameter")?;
+    let (r, keys) = ratio.as_ref()?;
+    Some(Computed { text: None, field: "penetration_shaped", value: (d * r * 1000.0).round() / 1000.0, unit: "m", model: MODELS[32].id, inputs: vec!["diameter"],
+        note: format!("{} diamètres, moyenne géométrique de {}", format!("{:.2}", r).replace('.', ","), keys.join(", ")) })
+}
+
 /// Share of the range taken as the circular error probable of an unguided howitzer (artillery-dispersion-v1).
 pub const ARTILLERY_CEP_RATIO: f64 = 0.0064;
 
@@ -1174,6 +1213,7 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
         }
         let fr = explosive_fractions(&items);
         let wf = warhead_fractions(&items);
+        let sc = shaped_ratio(root, &items);
         let rho = torpedo_density(&items);
         for (p, (_, t)) in paths.iter().zip(&items) {
             let text = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
@@ -1181,6 +1221,7 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
             let mut t = t.clone();
             let mut computed: Vec<Computed> = Vec::new();
             computed.extend(tnt_factor(&t, false));
+            computed.extend(shaped_charge(&t, &sc));
             for step in [0, 1, 2] {
                 let c = match step { 0 => torpedo_mass(&t, &rho), 1 => warhead_fill(&t, &wf), _ => explosive_fill(&t, &fr) };
                 if let Some(c) = c {

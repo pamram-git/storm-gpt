@@ -91,6 +91,28 @@ fn fit_propeller(t: &Table, engines: &BTreeMap<String, Table>) -> Option<Result<
     Some(Ok((eng, line)))
 }
 
+/// perf-rotorcraft-v1 for a helicopter whose first engine is a turboshaft; `None` otherwise.
+fn fit_rotorcraft(t: &Table, engines: &BTreeMap<String, Table>) -> Option<Result<(Engine, String), String>> {
+    let (ekey, count) = engine_links(t).into_iter().next()?;
+    let e = engines.get(&ekey)?;
+    if s(e, "kind") != "turboshaft" { return None; }
+    let mass = first(t, &["mass_normal", "mass_max"]).map(|x| x.value);
+    let need = [("puissance", val(e, "power_max").map(|p| p * f64::from(count))), ("masse", mass), ("diamètre du rotor", val(t, "rotor_diameter")),
+        ("carburant interne", val(t, "fuel_internal")), ("vitesse maximale", val(t, "speed_max")), ("plafond", val(t, "ceiling"))];
+    let missing: Vec<&str> = need.iter().filter(|(_, v)| v.is_none_or(|v| v <= 0.0)).map(|(n, _)| *n).collect();
+    if !missing.is_empty() { return Some(Err(format!("modèle hélicoptère impossible, manque : {}", missing.join(", ")))); }
+    let v = |i: usize| need[i].1.unwrap_or(0.0);
+    let coaxial = t.get("rotor_layout").and_then(Value::as_str) == Some("coaxial");
+    let i = crate::perf::RotorInputs { power: v(0), mass: v(1), rotor_diameter: v(2), coaxial, fuel: v(3), v_max: v(4),
+        v_cruise: val(t, "speed_cruise"), range: val(t, "range_internal").or(val(t, "range_ferry")), ceiling: v(5) };
+    let (f, _) = crate::perf::rotor_rows(&i);
+    let eng = crate::perf::rotorcraft(&ekey, s(e, "name"), count, &i);
+    let line = format!("modèle hélicoptère ({}) : plaque équivalente {:.1} m², puissance minimale à {:.0} km/h, croisière {:.0} km/h, débits {:.3} à {:.3} kg/s{}",
+        crate::perf::ROTOR_MODEL, f, eng.performance[0].speed * 3.6, eng.performance[1].speed * 3.6, eng.performance[0].consumption, eng.performance[2].consumption,
+        if i.range.is_some() { "" } else { " (pas de distance publiée : 0,3 kg/kWh)" });
+    Some(Ok((eng, line)))
+}
+
 /// Fit perf-aircraft-v1 on an aircraft; `Err` names what is missing.
 fn fit_aircraft(p: &Platform, t: &Table, engines: &BTreeMap<String, Table>) -> Result<Fitted, String> {
     let Some((ekey, count)) = engine_links(t).into_iter().next() else { return Err("pas de moteur".into()) };
@@ -515,6 +537,45 @@ fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<Strin
             fire_control: if laser { 70 } else { 40 }, stabiliser: axes, size, amphibious: false, ammo,
         }, Source::Reconstructed { class: 'C', origin: GROUND_KIT_MODEL.into() }, Confidence::Estimated));
     }
+    // Attack helicopters (lot P10.65): their anti-tank missiles and gun fight through the same
+    // direct-fire chain (aimed shot, penetration against the armour of the face struck), with a
+    // stabilised sight so that they fire on the move; they are not targets of direct fire.
+    let munitions: BTreeMap<String, Table> = read_folder(root, "munitions")?.into_iter().map(|t| (format!("dbs:munition:{}", s(&t, "key")), t)).collect();
+    let mut atgms: Vec<String> = Vec::new();
+    for t in read_folder(root, "platforms/air")? {
+        if s(&t, "category") != "attack-helicopter" { continue; }
+        let key = format!("dbs:aircraft:{}", s(&t, "key"));
+        let Some(p) = platforms.iter_mut().find(|p| p.key == key) else { continue };
+        let mut ammo = Vec::new();
+        for st in physics.get(&key).map(|ph| ph.stores.as_slice()).unwrap_or_default() {
+            let n = st.count.value;
+            if let Some(m) = munitions.get(&st.weapon) {
+                if s(m, "kind") != "air-to-surface-missile" || traced(m, "penetration_shaped").is_none() { continue; }
+                ammo.push(GroundAmmo { mount: 0, weapon: st.weapon.clone(), he: 0, ap: 0, heat: n, sabot: 0 });
+                atgms.push(st.weapon.clone());
+            } else if guns.contains_key(&st.weapon) {
+                let ap = n.div_ceil(2);
+                ammo.push(GroundAmmo { mount: 0, weapon: st.weapon.clone(), he: n - ap, ap, heat: 0, sabot: 0 });
+                direct.push(st.weapon.clone());
+            }
+        }
+        if ammo.is_empty() { continue; }
+        lines.push(format!("- **{}** (hélicoptère) : viseur stabilisé, {} missiles antichars, {} obus.", p.name,
+            ammo.iter().map(|a| a.heat).sum::<u32>(), ammo.iter().map(|a| a.he + a.ap).sum::<u32>()));
+        p.ground = Some(Traced::new(GroundKit {
+            era_kind: None, era: [0; 7], aps: None, smoke: 0, rangefinder: Rangefinder::Optical, vision: 0,
+            fire_control: 40, stabiliser: 2, size: 3, amphibious: false, ammo,
+        }, Source::Reconstructed { class: 'C', origin: GROUND_KIT_MODEL.into() }, Confidence::Estimated));
+    }
+    for w in weapons.iter_mut().filter(|w| atgms.contains(&w.key)) {
+        let Some(m) = munitions.get(&w.key) else { continue };
+        w.kind = "atgm".into();
+        w.range_land_max = w.range_surface_max.clone();
+        w.penetration_shaped = traced(m, "penetration_shaped");
+        let tandem = m.get("warhead_type").and_then(Value::as_table).and_then(|q| q.get("value")).and_then(Value::as_str).is_some_and(|x| x.contains("tandem"));
+        w.ground = Some(Traced::new(GroundWeapon { kinetic_range: 0.0, tandem, class: "dbs".into(), warhead: 0, ..Default::default() },
+            Source::Reconstructed { class: 'C', origin: GROUND_KIT_MODEL.into() }, Confidence::Estimated));
+    }
     // Direct-fire properties of the weapons the kits use.
     for w in weapons.iter_mut().filter(|w| direct.contains(&w.key)) {
         let Some(g) = guns.get(&w.key) else { continue };
@@ -663,9 +724,11 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
             }
             if domain == Domain::Air {
                 p.fuel = traced(&t, "fuel_internal").map(|f| Traced { value: vec![Tank { kind: FuelKind::Aviation, capacity: f.value }], source: f.source, confidence: f.confidence });
-                match fit_propeller(&t, &engines) {
+                let rotor = fit_rotorcraft(&t, &engines);
+                let (fit, origin) = if rotor.is_some() { (rotor, crate::perf::ROTOR_MODEL) } else { (fit_propeller(&t, &engines), crate::perf::PROP_MODEL) };
+                match fit {
                     Some(Ok((e, line))) => {
-                        p.propulsion = Some(Traced::new(vec![e], Source::Reconstructed { class: 'C', origin: crate::perf::PROP_MODEL.into() }, Confidence::Estimated));
+                        p.propulsion = Some(Traced::new(vec![e], Source::Reconstructed { class: 'C', origin: origin.into() }, Confidence::Estimated));
                         perf_lines.push(format!("- **{}** : {line}.", p.name));
                     }
                     Some(Err(why)) => perf_lines.push(format!("- **{}** : {why}.", p.name)),
@@ -781,9 +844,11 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     let mut gun_targets: BTreeMap<String, [bool; 4]> = BTreeMap::new();
     for (folder, _, domain) in FOLDERS {
         for t in read_folder(root, folder)? {
+            // Helicopter guns fire at the ground too (lot P10.65).
+            let rotary = s(&t, "category").contains("helicopter");
             for (k, _) in links(&t, "weapon") {
                 let e = gun_targets.entry(k).or_insert([false; 4]);
-                match domain { Domain::Air => e[0] = true, Domain::Ground => e[2] = true, _ => { e[0] = true; e[1] = true; e[2] = true; } }
+                match domain { Domain::Air if rotary => { e[0] = true; e[2] = true; } Domain::Air => e[0] = true, Domain::Ground => e[2] = true, _ => { e[0] = true; e[1] = true; e[2] = true; } }
             }
         }
     }
