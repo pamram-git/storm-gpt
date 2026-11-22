@@ -1,0 +1,58 @@
+# Essai des emports choisis par scénario (lot P10.3) : un Su-35S armé par la liste `stores`, parmi les emports compatibles de storm-dbs.
+[scenario]
+name = "Essai base reconstruite : frappe mixte"
+description = "Karakurt et Su-35S (Kh-35U, R-77-1, R-73) contre groupe naval, base storm-dbs"
+start = "2027-02-15T10:00:00Z"
+seed = 20270216
+
+[[base]]
+name = "Tchkalovsk"
+lat = 54.766
+lon = 20.397
+elevation_m = 13
+
+[[unit]]
+name = "Sachsen"
+platform = "dbs:surface:sachsen-f124"
+side = "blue"
+lat = 55.550
+lon = 17.300
+goto = [55.55, 19.40]
+speed_kt = 16
+[[unit]]
+name = "Iver Huitfeldt"
+platform = "dbs:surface:iver-huitfeldt"
+side = "blue"
+lat = 55.500
+lon = 17.250
+goto = [55.50, 19.35]
+speed_kt = 16
+[[unit]]
+name = "Visby"
+platform = "dbs:surface:visby"
+side = "blue"
+roe = "libres"
+lat = 55.600
+lon = 17.400
+goto = [55.60, 19.50]
+speed_kt = 16
+[[unit]]
+name = "Karakurt"
+platform = "dbs:surface:karakurt"
+side = "red"
+lat = 55.550
+lon = 17.900
+goto = [55.55, 17.40]
+speed_kt = 20
+roe = "libres"
+
+[[unit]]
+name = "Flanker"
+platform = "dbs:aircraft:su-35s"
+side = "red"
+base = "Tchkalovsk"
+lat = 55.20
+lon = 19.60
+alt_m = 6000
+roe = "libres"
+stores = [{ weapon = "dbs:munition:kh-35u", count = 2 }, { weapon = "dbs:munition:r-77-1", count = 4 }, { weapon = "dbs:munition:r-73", count = 2 }]

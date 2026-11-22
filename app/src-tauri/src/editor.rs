@@ -77,6 +77,25 @@ pub fn editor_search(sim: tauri::State<'_, Sim>, what: String, query: String, do
 }
 
 #[derive(serde::Serialize)]
+pub struct StoreChoice { key: String, name: String, default: u32 }
+
+/// Stores the reconstructed base lists as compatible with a platform, with the base's default
+/// number (0 when not published): the player's loadout is chosen among them (lot P10.3).
+/// Empty for a platform of the old base, whose loadouts are named.
+#[tauri::command(async)]
+pub fn editor_stores(sim: tauri::State<'_, Sim>, platform: String) -> Result<Vec<StoreChoice>, String> {
+    let base = sim.base().ok_or("engine not running")?;
+    let Some(p) = base.platforms.iter().find(|p| p.key == platform) else { return Ok(Vec::new()) };
+    if p.arms.is_some() { return Ok(Vec::new()); }
+    let Some(ph) = base.physics.get(&p.key) else { return Ok(Vec::new()) };
+    Ok(ph.stores.iter().map(|s| StoreChoice {
+        key: s.weapon.clone(),
+        name: base.weapons.iter().find(|w| w.key == s.weapon).map(|w| w.name.clone()).unwrap_or_else(|| s.weapon.clone()),
+        default: s.count.value,
+    }).collect())
+}
+
+#[derive(serde::Serialize)]
 pub struct Checked { ok: bool, message: String, units: u32, summary: Option<storm_scenario::file::Summary>, homeless: Vec<String> }
 
 /// The scenario as TOML, once it reads back and builds a world with this base.

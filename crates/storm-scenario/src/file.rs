@@ -322,8 +322,17 @@ pub struct UnitFileSpec {
     pub loadout: Option<String>,
     /// Rules of engagement: "libres", "restreintes" (default) or "tenues" (lot P5.9).
     pub roe: Option<String>,
+    /// Stores chosen for this unit (reconstructed base): weapon key and number, among the stores
+    /// the base lists as compatible with the platform. Replaces the base's default numbers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stores: Option<Vec<StoreSpec>>,
 }
 fn one() -> u32 { 1 }
+
+/// One store of a unit's loadout (lot P10.3).
+#[derive(Debug, Clone, PartialEq, Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct StoreSpec { pub weapon: String, pub count: u32 }
 
 /// A loaded scenario: the engine and the display names of its units (by id).
 pub struct Loaded {
@@ -469,7 +478,7 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             specs.push(UnitFileSpec { name: format!("{} {:02} {}", fs.name, k + 1, pname), platform: key.clone(), side: fs.side.clone(), count: 1,
                 base: None, patrol: None, alt_m: None, depth_m: None, speed_kt: fs.speed_kt,
                 lat: Some(fs.lat + dn / 111_320.0), lon: Some(fs.lon + de / (111_320.0 * storm_core::math::cos(fs.lat * DEG))),
-                goto: None, delay_min: 0.0, emcon: fs.emcon.clone(), loadout: None, roe: fs.roe.clone() });
+                goto: None, delay_min: 0.0, emcon: fs.emcon.clone(), loadout: None, roe: fs.roe.clone(), stores: None });
         }
         groups.push((first, specs.len(), fs));
     }
@@ -536,7 +545,7 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
                 None => None,
             };
             models::fit_sensors(&mut e, base, &mut sensor_cache, id, p, emcon)?;
-            crate::arms::fit_weapons(&mut e, base, &mut sensor_cache, id, p, u.loadout.as_deref())?;
+            crate::arms::fit_weapons(&mut e, base, &mut sensor_cache, id, p, u.loadout.as_deref(), u.stores.as_deref())?;
             if let Some(r) = &u.roe {
                 let level = storm_core::engine::weapons::RoeLevel::parse(r).ok_or_else(|| format!("unit {}: unknown roe {r:?}", u.name))?;
                 e.schedule(Tick(0), Command::SetRoe { unit: id, level });

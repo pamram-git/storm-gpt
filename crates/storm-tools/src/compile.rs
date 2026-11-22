@@ -458,7 +458,11 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
                     let count = traced(b, "count").or_else(|| guns.get(&wk).and_then(|g| first(g, &["magazine", "ready_rounds"])));
                     match count {
                         Some(c) if c.value >= 1.0 => stores.push(StoreFit { weapon: wk, count: Traced { value: c.value as u32, source: c.source, confidence: c.confidence } }),
-                        _ => store_lines.push(format!("- `{key}` → `{wk}` : nombre non publié, non embarqué.")),
+                        _ => {
+                            // Compatible but number not published: kept with 0, the scenario gives it.
+                            store_lines.push(format!("- `{key}` → `{wk}` : nombre non publié, dotation donnée par le scénario."));
+                            stores.push(StoreFit { weapon: wk, count: Traced { value: 0, source: Source::Reconstructed { class: 'I', origin: String::new() }, confidence: Confidence::Placeholder } });
+                        }
                     }
                 }
             }

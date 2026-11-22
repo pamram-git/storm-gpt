@@ -1063,6 +1063,8 @@
 "ed.default" = "par défaut"
 "ed.emcon" = "Émissions"
 "ed.loadout" = "Emport (avion)"
+"ed.stores" = "Emports"
+"ed.stores_default" = "Dotation de la base"
 "ed.formation" = "Formation de la base"
 "ed.heading" = "Orientation (°)"
 "ed.elevation" = "Altitude du terrain (m)"

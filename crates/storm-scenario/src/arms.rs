@@ -117,23 +117,40 @@ pub fn weapon_model_phys(name: &str, w: &storm_data::WeaponPhysics) -> Option<We
 
 /// Fit the weapons of a platform of the reconstructed base: one launcher per weapon type with
 /// its published number, all ready; missiles every 2 s, guns at their rate of fire (templates).
-fn fit_weapons_phys(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32>>, unit: UnitId, ph: &storm_data::PlatformPhysics) -> Result<(), String> {
+/// Stores of a unit's loadout, checked against the stores the base lists for its platform.
+pub fn loadout_stores(p: &Platform, ph: Option<&storm_data::PlatformPhysics>, list: &[crate::file::StoreSpec]) -> Result<Vec<(String, u32)>, String> {
+    let compatible: Vec<&str> = ph.map(|ph| ph.stores.iter().map(|s| s.weapon.as_str()).collect()).unwrap_or_default();
+    let mut out: Vec<(String, u32)> = Vec::new();
+    for s in list {
+        if !compatible.contains(&s.weapon.as_str()) {
+            return Err(format!("{}: store {:?} not compatible (compatible: {})", p.name, s.weapon,
+                               if compatible.is_empty() { "none".to_string() } else { compatible.join(", ") }));
+        }
+        match out.iter_mut().find(|(w, _)| *w == s.weapon) {
+            Some(x) => x.1 += s.count,
+            None => out.push((s.weapon.clone(), s.count)),
+        }
+    }
+    Ok(out)
+}
+
+fn fit_weapons_phys(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32>>, unit: UnitId, fits: &[(String, u32)]) -> Result<(), String> {
     let mut a = Arsenal::default();
-    for s in &ph.stores {
-        let ck = format!("wpn:{}", s.weapon);
+    for (weapon, count) in fits.iter().filter(|(_, n)| *n > 0) {
+        let ck = format!("wpn:{weapon}");
         let idx = match cache.get(&ck) {
             Some(i) => *i,
             None => {
-                let name = base.weapons.iter().find(|w| w.key == s.weapon).map(|w| w.name.clone()).unwrap_or_else(|| s.weapon.clone());
-                let i = base.weapon_physics.get(&s.weapon).and_then(|w| weapon_model_phys(&name, w)).map(|m| e.add_weapon_model(m));
+                let name = base.weapons.iter().find(|w| w.key == *weapon).map(|w| w.name.clone()).unwrap_or_else(|| weapon.clone());
+                let i = base.weapon_physics.get(weapon).and_then(|w| weapon_model_phys(&name, w)).map(|m| e.add_weapon_model(m));
                 cache.insert(ck, i);
                 i
             }
         };
         let Some(w) = idx else { continue };
-        let rof = base.weapon_physics.get(&s.weapon).and_then(|x| x.rate_of_fire.as_ref()).map(|r| r.value).filter(|r| *r > 0.0);
+        let rof = base.weapon_physics.get(weapon).and_then(|x| x.rate_of_fire.as_ref()).map(|r| r.value).filter(|r| *r > 0.0);
         let cycle = rof.map(|r| 1.0 / r).unwrap_or(2.0);
-        a.launchers.push(Launcher { weapon: w, ready: s.count.value, capacity: s.count.value, reserve: 0, cycle: ticks(cycle).max(1),
+        a.launchers.push(Launcher { weapon: w, ready: *count, capacity: *count, reserve: 0, cycle: ticks(cycle).max(1),
             reload: ticks(cycle).max(1), arcs: u16::MAX, next: Tick(0), loading: None, salvo: None });
     }
     if a.launchers.is_empty() { return Ok(()); }
@@ -223,13 +240,17 @@ fn guided(base: &Base, l: &[Load]) -> u32 {
 }
 
 /// Fit the weapons of a platform to a unit; `loadout` names an aircraft loadout (part of its name).
-pub fn fit_weapons(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32>>, unit: UnitId, p: &Platform, loadout: Option<&str>) -> Result<(), String> {
+pub fn fit_weapons(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32>>, unit: UnitId, p: &Platform, loadout: Option<&str>,
+                   stores: Option<&[crate::file::StoreSpec]>) -> Result<(), String> {
     let Some(arms) = p.arms.as_ref().map(|a| &a.value) else {
-        return match base.physics.get(&p.key).filter(|ph| !ph.stores.is_empty()) {
-            Some(ph) => fit_weapons_phys(e, base, cache, unit, ph),
-            None => Ok(()),
+        let ph = base.physics.get(&p.key);
+        let fits = match stores {
+            Some(list) => loadout_stores(p, ph, list)?,
+            None => ph.map(|ph| ph.stores.iter().map(|s| (s.weapon.clone(), s.count.value)).collect()).unwrap_or_default(),
         };
+        return fit_weapons_phys(e, base, cache, unit, &fits);
     };
+    if stores.is_some() { return Err(format!("{}: stores are chosen only on the reconstructed base", p.name)); }
     let mut a = Arsenal::default();
     let mut directors: Vec<&str> = Vec::new();
     for m in &arms.mounts {

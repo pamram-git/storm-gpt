@@ -670,6 +670,7 @@ function Editor() {
   const [check, setCheck] = useState(null);
   const [dirty, setDirty] = useState(false);
   const [found, setFound] = useState({ what: null, list: [] });
+  const [stores, setStores] = useState({ platform: null, list: [] });
   const [open, setOpen] = useState(null);   // "unit:3", "objective:0"…
   const [scen, setScen] = useState(null);
   const d = doc ? doc.data : null;
@@ -735,7 +736,25 @@ function Editor() {
     </div>`;
   } else if (tab === 'forces') {
     const bases = (d.base || []).map((b) => [b.name, b.name]);
-    const unitRows = (d.unit || []).map((u, i) => {
+    // Loadout (lot P10.3): on the reconstructed base, number of each compatible store, the base's
+  // default until the player changes one; on the old base, the named loadout.
+  const storeRows = (u, i) => {
+    if (u.platform && stores.platform !== u.platform) {
+      setStores({ platform: u.platform, list: [] });
+      invoke('editor_stores', { platform: u.platform }).then((list) => setStores({ platform: u.platform, list })).catch(() => {});
+    }
+    const list = stores.platform === u.platform ? stores.list : [];
+    if (!list.length) return txt('ed.loadout', u.loadout, (v) => change((x) => { x.unit[i].loadout = v || null; }));
+    const countOf = (k) => { const s = (u.stores || []).find((x) => x.weapon === k); return s ? s.count : (u.stores ? 0 : list.find((x) => x.key === k).default); };
+    const setCount = (k, v) => change((x) => {
+      const cur = list.map((s) => ({ weapon: s.key, count: countOf(s.key) }));
+      cur.find((s) => s.weapon === k).count = Math.max(0, v ?? 0);
+      x.unit[i].stores = cur.filter((s) => s.count > 0);
+    });
+    return html`<div class="lab sect wide">${t('ed.stores')}${u.stores ? html`<button class="mini" onClick=${() => change((x) => { delete x.unit[i].stores; })}>${t('ed.stores_default')}</button>` : null}</div>
+      ${list.map((s) => nbr(s.name, countOf(s.key), (v) => setCount(s.key, v)))}`;
+  };
+  const unitRows = (d.unit || []).map((u, i) => {
       const key = `unit:${i}`;
       return html`${head(key, u.name, `${t(sideOf(u.side) ? 'side.red' : 'side.blue')} · ${u.platform}${(u.count || 1) > 1 ? ` ×${u.count}` : ''}`, () => change((x) => { x.unit.splice(i, 1); }))}
         ${open === key ? html`<div class="grid body">
@@ -754,7 +773,7 @@ function Editor() {
           ${nbr('ed.delay', u.delay_min, (v) => change((x) => { x.unit[i].delay_min = v ?? 0; }))}
           ${sel('ed.roe', u.roe || '', [['', t('ed.default')], ['libres', t('btn.roe_free')], ['restreintes', t('btn.roe_tight')], ['tenues', t('btn.roe_hold')]], (v) => change((x) => { x.unit[i].roe = v; }))}
           ${sel('ed.emcon', u.emcon || '', [['', t('ed.default')], ['silence', 'silence'], ['navigation', 'navigation'], ['radars', 'radars'], ['actif', 'actif']], (v) => change((x) => { x.unit[i].emcon = v; }))}
-          ${txt('ed.loadout', u.loadout, (v) => change((x) => { x.unit[i].loadout = v || null; }))}
+          ${storeRows(u, i)}
         </div>` : null}`;
     });
     const formRows = (d.formation || []).map((f, i) => {

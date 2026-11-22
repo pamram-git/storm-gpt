@@ -1063,6 +1063,8 @@
 "ed.default" = "default"
 "ed.emcon" = "Emissions"
 "ed.loadout" = "Loadout (aircraft)"
+"ed.stores" = "Stores"
+"ed.stores_default" = "Base default"
 "ed.formation" = "Formation of the base"
 "ed.heading" = "Facing (°)"
 "ed.elevation" = "Field elevation (m)"
