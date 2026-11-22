@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 34] = [
+pub const MODELS: [Model; 35] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -254,6 +254,14 @@ pub const MODELS: [Model; 34] = [
               fixed receiver threshold and similar antennas the range grows as P^(1/4): d = k P^(1/4), k the \
               geometric mean of d / P^(1/4) over the storm-dbs combat net radios whose power and range are \
               both published. Version 1: no antenna height, terrain or frequency term.",
+    },
+    Model {
+        id: "cnr-average-v1",
+        doc: "Average vehicle combat net radio, fitted to the vehicles whose radio is not published in an \
+              accepted source (decision of P, 22/11/2026): band from the medians of the published lower and \
+              upper frequencies, power the geometric mean of the published powers, range from that power by \
+              cnr-range-power-v1, data mode when most published radios have one. Version 1: one radio for \
+              every army.",
     },
 ];
 
@@ -998,13 +1006,45 @@ fn cnr_constant(items: &[(String, Table)]) -> Option<(f64, Vec<String>)> {
     let mut v = Vec::new();
     let mut keys = Vec::new();
     for (k, t) in items {
-        if t.get("kind").and_then(Value::as_str) != Some("combat-net-radio") { continue; }
+        if t.get("kind").and_then(Value::as_str) != Some("combat-net-radio") || t.contains_key("template") { continue; }
         if let (Some(p), Some(d)) = (pub_val(t, "power"), pub_val(t, "range_max")) && p > 0.0 {
             v.push(d / math::pow(p, 0.25));
             keys.push(k.clone());
         }
     }
     Some((geo_mean(&v)?, keys))
+}
+
+/// cnr-average-v1: the template radio (`template = "average"`).
+fn cnr_average(t: &Table, items: &[(String, Table)], k: &Option<(f64, Vec<String>)>) -> Vec<Computed> {
+    let mut out = Vec::new();
+    if t.get("template").and_then(Value::as_str) != Some("average") { return out; }
+    let pubs: Vec<&(String, Table)> = items.iter().filter(|(_, o)| o.get("kind").and_then(Value::as_str) == Some("combat-net-radio")
+        && o.get("template").is_none()).collect();
+    let names: Vec<&str> = pubs.iter().map(|(k, _)| k.as_str()).collect();
+    let list = names.join(", ");
+    let col = |f: &str| -> Vec<f64> { pubs.iter().filter_map(|(_, o)| pub_val(o, f)).collect() };
+    for (f, v) in [("frequency_min", median(col("frequency_min"))), ("frequency_max", median(col("frequency_max")))] {
+        if let Some(v) = v && open_field(t, f) {
+            out.push(Computed { text: None, field: f, value: v, unit: "Hz", model: MODELS[34].id, inputs: vec![],
+                note: format!("médiane des radios publiées {list}") });
+        }
+    }
+    let power = geo_mean(&col("power"));
+    if let Some(p) = power && open_field(t, "power") {
+        out.push(Computed { text: None, field: "power", value: round_sig(p), unit: "W", model: MODELS[34].id, inputs: vec![],
+            note: format!("moyenne géométrique des puissances publiées de {list}") });
+        if let Some((k, _)) = k && open_field(t, "range_max") {
+            out.push(Computed { text: None, field: "range_max", value: round_sig(k * math::pow(round_sig(p), 0.25)), unit: "m", model: MODELS[34].id,
+                inputs: vec!["power"], note: "portée par cnr-range-power-v1 à partir de la puissance moyenne".into() });
+        }
+    }
+    let data = pubs.iter().filter(|(_, o)| o.contains_key("data_rate")).count();
+    if 2 * data > pubs.len() && open_field(t, "data_rate") {
+        out.push(Computed { text: Some(format!("voix et données ({data} radios publiées sur {} en mode données)", pubs.len())), field: "data_rate",
+            value: 0.0, unit: "", model: MODELS[34].id, inputs: vec![], note: format!("radios publiées : {list}") });
+    }
+    out
 }
 
 /// cnr-range-power-v1.
@@ -1289,7 +1329,8 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
         let k = cnr_constant(&items);
         for (p, (_, t)) in paths.iter().zip(&items) {
             let text = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
-            let computed: Vec<Computed> = cnr_range(t, &k).into_iter().collect();
+            let mut computed: Vec<Computed> = cnr_range(t, &k).into_iter().collect();
+            computed.extend(cnr_average(t, &items, &k));
             values += computed.len();
             let new = rewrite(&text, &computed);
             if new != text {
