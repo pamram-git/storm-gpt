@@ -22,6 +22,7 @@ mod dbs;
 mod models;
 mod compile;
 mod perf;
+mod weapons;
 mod export;
 mod report;
 

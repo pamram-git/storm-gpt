@@ -186,7 +186,7 @@ pub const RADAR_RANGE_FACTOR: f64 = 0.565;
 /// Engine sensor model of a base sensor; `None` for what lot P4 does not simulate yet (jammers,
 /// laser, magnetic detectors, mine countermeasures, sensor groups whose members are fitted).
 pub fn sensor_model(s: &storm_data::Sensor) -> Option<SensorModel> {
-    let d = &s.detail.as_ref()?.value;
+    let Some(d) = s.detail.as_ref().map(|d| &d.value) else { return radar_model_phys(s) };
     let kind = match d.type_code {
         2001 => SensorKind::Radar,
         2003 => SensorKind::Visual,
@@ -241,6 +241,31 @@ pub fn sensor_model(s: &storm_data::Sensor) -> Option<SensorModel> {
     let sonar = matches!(kind, SensorKind::SonarPassive | SensorKind::SonarActive).then(|| sonar_template(d));
     Some(SensorModel { name: s.name.clone(), kind, domains, range_max: range, scan: d.scan_interval.max(1.0), accuracy_range: acc_r, accuracy_angle: acc_a,
                        emitter, esm_dbm, precise_id, zoom, radar, sonar })
+}
+
+/// Radar of the reconstructed base (lot P10.3), without imported record: role from the STORM
+/// category; reference range (50 % per scan against 5 m²) from the published range against a
+/// stated target when there is one, else the published maximum range taken as that reference
+/// (template); scan period, accuracy and peak power by role when not published (templates
+/// radar-template-v1, to be sourced); antenna gain from the published diameter at the band's
+/// frequency (efficiency 0.6).
+pub fn radar_model_phys(s: &storm_data::Sensor) -> Option<SensorModel> {
+    use storm_core::math::{log10, DEG, PI};
+    let k = s.kind.as_str();
+    if !k.starts_with("radar") { return None; }
+    let range = s.range_max.as_ref().map(|r| r.value).filter(|r| *r > 0.0)?;
+    let airborne = k.contains("airborne-fire-control") || k.contains("airborne-multimode");
+    let domains = if k.contains("surface-targeting") { SURFACE } else if k.contains("ground-surveillance") { SURFACE | LAND }
+        else if k.contains("acquisition") { AIR } else { AIR | SURFACE };
+    let scan = if k.contains("multifunction") { 1.0 } else if airborne { 2.0 } else if k.contains("early-warning") { 10.0 }
+        else if k.contains("acquisition") { 6.0 } else { 4.0 };
+    let f = s.frequency.as_ref().map(|f| 0.5 * (f.value.0 + f.value.1)).filter(|f| *f > 1e6).unwrap_or(if airborne { 10e9 } else { 3e9 });
+    let power = s.peak_power.as_ref().map(|p| p.value).unwrap_or(if airborne { 10e3 } else if k.contains("early-warning") { 1e6 } else { 100e3 });
+    let gain = 30.0 + 10.0 * log10(f / 3e9).max(0.0);
+    let emitter = Some(Emitter { peak_power: power, gain_dbi: gain, frequency: f, sector: if airborne { 60.0 * DEG } else { PI } });
+    let radar = Some(RadarPhys { r50_5m2: s.reference_range.as_ref().map(|r| r.value).unwrap_or(range), doppler: airborne || k.contains("early-warning"), frequency: f });
+    Some(SensorModel { name: s.name.clone(), kind: SensorKind::Radar, domains, range_max: range, scan, accuracy_range: 30.0, accuracy_angle: 0.25 * DEG,
+                       emitter, esm_dbm: -60.0, precise_id: false, zoom: (1.0, 1.0), radar, sonar: None })
 }
 
 /// Sonar parameters (lot P4.6). The imported source has no directivity index and no recognition differential

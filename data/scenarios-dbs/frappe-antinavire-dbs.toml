@@ -1,0 +1,40 @@
+# Essai de la base reconstruite (lot P10.3) : clés storm-dbs ; à lancer sur la base compilée par storm-tools dbs-compile.
+[scenario]
+name = "Essai base reconstruite : frappe antinavire"
+description = "Karakurt contre groupe naval, base storm-dbs"
+start = "2027-02-15T10:00:00Z"
+seed = 20270216
+
+[[unit]]
+name = "Sachsen"
+platform = "dbs:surface:sachsen-f124"
+side = "blue"
+lat = 55.550
+lon = 17.300
+goto = [55.55, 19.40]
+speed_kt = 16
+[[unit]]
+name = "Iver Huitfeldt"
+platform = "dbs:surface:iver-huitfeldt"
+side = "blue"
+lat = 55.500
+lon = 17.250
+goto = [55.50, 19.35]
+speed_kt = 16
+[[unit]]
+name = "Visby"
+platform = "dbs:surface:visby"
+side = "blue"
+lat = 55.600
+lon = 17.400
+goto = [55.60, 19.50]
+speed_kt = 16
+[[unit]]
+name = "Karakurt"
+platform = "dbs:surface:karakurt"
+side = "red"
+lat = 55.550
+lon = 17.900
+goto = [55.55, 17.40]
+speed_kt = 20
+roe = "libres"

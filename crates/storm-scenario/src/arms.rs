@@ -68,6 +68,79 @@ pub fn weapon_model(w: &Weapon, base: &Base) -> Option<WeaponModel> {
     })
 }
 
+/// Engine weapon type from the physics of the reconstructed base (format 11, lot P10.3), without
+/// any imported record: family, envelope by target domain, calibrated kinematics, seeker from
+/// the guidance (half field of view 30°, template), lethal radius from the explosive mass.
+/// Until the explosive fill is sourced, half the warhead mass stands for it (to be decided by P).
+pub const EXPLOSIVE_SHARE: f64 = 0.5;
+pub fn weapon_model_phys(name: &str, w: &storm_data::WeaponPhysics) -> Option<WeaponModel> {
+    use storm_data::{Guidance, WeaponClass};
+    let kind = match w.class? {
+        WeaponClass::Missile => WeaponKind::Missile, WeaponClass::Gun => WeaponKind::Gun, WeaponClass::Rocket => WeaponKind::Rocket,
+        WeaponClass::Bomb => WeaponKind::Bomb, WeaponClass::Torpedo => WeaponKind::Torpedo,
+        WeaponClass::Chaff | WeaponClass::Flare | WeaponClass::AcousticDecoy => WeaponKind::Decoy,
+    };
+    let range = w.range_max.as_ref().map(|r| r.value).filter(|r| *r > 0.0)?;
+    let rmin = w.range_min.as_ref().map(|r| r.value).unwrap_or(0.0);
+    let pick = |on: bool, v: f64| if on { v } else { 0.0 };
+    let range_max = [pick(w.targets[0], range), pick(w.targets[1], range), pick(w.targets[2], range), pick(w.targets[3], range)];
+    let range_min = [pick(w.targets[0], rmin), pick(w.targets[1], rmin), pick(w.targets[2], rmin), pick(w.targets[3], rmin)];
+    let speed = w.speed.as_ref().map(|v| v.value).unwrap_or(300.0);
+    let explosive = w.explosive_mass.as_ref().map(|x| x.value).or_else(|| w.warhead_mass.as_ref().map(|x| x.value * EXPLOSIVE_SHARE)).unwrap_or(0.0);
+    let seeker = w.seeker_range.as_ref().and_then(|r| {
+        let k = match w.guidance? {
+            Guidance::ActiveRadar => SeekerKind::ActiveRadar, Guidance::SemiActive => SeekerKind::SemiActive, Guidance::Infrared => SeekerKind::Infrared,
+            Guidance::Optical => SeekerKind::Optical, Guidance::AntiRadiation => SeekerKind::AntiRadiation, Guidance::Acoustic => SeekerKind::Acoustic,
+            _ => return None,
+        };
+        Some(Seeker { kind: k, range: r.value, half_fov: 30.0 * storm_core::math::DEG })
+    });
+    let kin = w.kinematics.as_ref().map(|k| params(&k.value));
+    let profile = w.kinematics.as_ref().map(|k| Profile { cruise_alt: k.value.cruise_alt, terminal_alt: k.value.terminal_alt, terminal_range: k.value.terminal_range })
+        .unwrap_or(Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 });
+    let diameter_area = w.kinematics.as_ref().map(|k| k.value.area).unwrap_or(0.0);
+    Some(WeaponModel {
+        name: name.to_string(), kind, range_min, range_max, speed, explosive, pok: [0.0; 4],
+        needs_channel: matches!(w.guidance, Some(Guidance::SemiActive | Guidance::Command)) && kind == WeaponKind::Missile,
+        kin, profile, stage: None, seeker,
+        lethal_radius: storm_core::engine::weapons::lethal_radius(explosive),
+        decoy: match w.class? { WeaponClass::Chaff => Some(DecoyKind::Chaff), WeaponClass::Flare => Some(DecoyKind::Flare), WeaponClass::AcousticDecoy => Some(DecoyKind::Acoustic), _ => None },
+        cep: [0.0, 0.0], rounds: 1,
+        torpedo: (kind == WeaponKind::Torpedo).then_some(TorpedoRun { cruise_speed: speed, cruise_range: range, full_speed: speed, full_range: range }),
+        wire: kind == WeaponKind::Torpedo && explosive >= 150.0 * EXPLOSIVE_SHARE,
+        damage: 0.0,
+        // Radar cross-section of the munition from ahead: its body cross-section (optical region).
+        rcs: diameter_area,
+    })
+}
+
+/// Fit the weapons of a platform of the reconstructed base: one launcher per weapon type with
+/// its published number, all ready; missiles every 2 s, guns at their rate of fire (templates).
+fn fit_weapons_phys(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32>>, unit: UnitId, ph: &storm_data::PlatformPhysics) -> Result<(), String> {
+    let mut a = Arsenal::default();
+    for s in &ph.stores {
+        let ck = format!("wpn:{}", s.weapon);
+        let idx = match cache.get(&ck) {
+            Some(i) => *i,
+            None => {
+                let name = base.weapons.iter().find(|w| w.key == s.weapon).map(|w| w.name.clone()).unwrap_or_else(|| s.weapon.clone());
+                let i = base.weapon_physics.get(&s.weapon).and_then(|w| weapon_model_phys(&name, w)).map(|m| e.add_weapon_model(m));
+                cache.insert(ck, i);
+                i
+            }
+        };
+        let Some(w) = idx else { continue };
+        let rof = base.weapon_physics.get(&s.weapon).and_then(|x| x.rate_of_fire.as_ref()).map(|r| r.value).filter(|r| *r > 0.0);
+        let cycle = rof.map(|r| 1.0 / r).unwrap_or(2.0);
+        a.launchers.push(Launcher { weapon: w, ready: s.count.value, capacity: s.count.value, reserve: 0, cycle: ticks(cycle).max(1),
+            reload: ticks(cycle).max(1), arcs: u16::MAX, next: Tick(0), loading: None, salvo: None });
+    }
+    if a.launchers.is_empty() { return Ok(()); }
+    let needs = a.launchers.iter().any(|l| e.weapon_model(l.weapon).is_some_and(|m| m.needs_channel));
+    if needs { a.channels = 2; }
+    e.fit_weapons(unit, a)
+}
+
 /// Rounds in an imported gun burst, from its name ("… Burst [30 rnds]"); 1 otherwise.
 pub fn rounds_in(name: &str) -> u32 {
     let n = name.to_lowercase();
@@ -150,7 +223,12 @@ fn guided(base: &Base, l: &[Load]) -> u32 {
 
 /// Fit the weapons of a platform to a unit; `loadout` names an aircraft loadout (part of its name).
 pub fn fit_weapons(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32>>, unit: UnitId, p: &Platform, loadout: Option<&str>) -> Result<(), String> {
-    let Some(arms) = p.arms.as_ref().map(|a| &a.value) else { return Ok(()) };
+    let Some(arms) = p.arms.as_ref().map(|a| &a.value) else {
+        return match base.physics.get(&p.key).filter(|ph| !ph.stores.is_empty()) {
+            Some(ph) => fit_weapons_phys(e, base, cache, unit, ph),
+            None => Ok(()),
+        };
+    };
     let mut a = Arsenal::default();
     let mut directors: Vec<&str> = Vec::new();
     for m in &arms.mounts {

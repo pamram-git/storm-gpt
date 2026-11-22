@@ -885,7 +885,22 @@ pub struct PlatformPhysics {
     pub mass_empty: Option<Traced<f64>>,
     pub wing_area: Option<Traced<f64>>,
     pub load_factor: Option<Traced<f64>>,
+    /// Weapons and decoys carried, with their published number (the reconstructed base has no
+    /// mounts, magazines or loadout codes: one launcher per weapon type).
+    pub stores: Vec<StoreFit>,
 }
+
+/// A weapon type carried by a platform, and how many.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct StoreFit { pub weapon: String, pub count: Traced<u32> }
+
+/// Family of a weapon of the reconstructed base (STORM taxonomy).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum WeaponClass { Missile, Gun, Rocket, Bomb, Torpedo, Chaff, Flare, AcousticDecoy }
+
+/// Terminal guidance of a weapon of the reconstructed base.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Guidance { ActiveRadar, SemiActive, Infrared, Optical, AntiRadiation, Acoustic, Command, Unguided }
 
 /// Physical quantities of a weapon or munition from the reconstructed base (format 11).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
@@ -893,6 +908,20 @@ pub struct WeaponPhysics {
     /// Mass of the warhead and of its explosive fill (kg).
     pub warhead_mass: Option<Traced<f64>>,
     pub explosive_mass: Option<Traced<f64>>,
+    pub class: Option<WeaponClass>,
+    pub guidance: Option<Guidance>,
+    /// Target domains it engages (air, surface, land, subsurface).
+    pub targets: [bool; 4],
+    pub range_max: Option<Traced<f64>>,
+    pub range_min: Option<Traced<f64>>,
+    /// Top (or cruise) speed, muzzle velocity for a gun (m/s).
+    pub speed: Option<Traced<f64>>,
+    /// Rounds per second of a gun.
+    pub rate_of_fire: Option<Traced<f64>>,
+    /// Missile kinematics fitted on the published range and speed.
+    pub kinematics: Option<Traced<Kinematics>>,
+    /// Range at which the seeker acquires its target (m).
+    pub seeker_range: Option<Traced<f64>>,
 }
 
 /// Base of format 10 (before the physical quantities), read and converted on load.

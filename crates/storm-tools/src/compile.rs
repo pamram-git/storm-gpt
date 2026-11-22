@@ -100,7 +100,7 @@ fn fit_aircraft(p: &Platform, t: &Table, engines: &BTreeMap<String, Table>) -> R
     let mut probe = p.clone();
     probe.propulsion = Some(Traced::new(vec![eng], Source::Reconstructed { class: 'C', origin: crate::perf::MODEL.into() }, Confidence::Estimated));
     probe.fuel = fuel.map(|f| Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: f }], Source::Default, Confidence::Estimated));
-    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), wing_area: None, load_factor: traced(t, "load_factor_max") };
+    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), wing_area: None, load_factor: traced(t, "load_factor_max"), stores: Vec::new() };
     let m = storm_scenario::models::air_model_with(&probe, Some(&phys)).ok_or("modèle de vol non ajustable")?;
     let (alt, range, _) = storm_scenario::models::best_range(&m, 0.0);
     Ok(Fitted { ekey, ename, count, inputs, range, alt, published: val(t, "range_internal_altitude").filter(|r| *r > 0.0), ferry: val(t, "range_ferry") })
@@ -245,7 +245,11 @@ fn sensor(t: &Table) -> Sensor {
         kind: s(t, "kind").to_string(),
         range_max: traced(t, "range_max"),
         peak_power: first(t, &["peak_power", "average_power"]),
-        frequency: None,
+        // Band letter (IEEE 521; NATO E band 2–3 GHz) as a frequency span.
+        frequency: t.get("band").and_then(|q| q.get("value")).and_then(Value::as_str).and_then(|b| match b {
+            "L" => Some((1e9, 2e9)), "S" => Some((2e9, 4e9)), "C" => Some((4e9, 8e9)), "X" => Some((8e9, 12e9)), "Ku" => Some((12e9, 18e9)),
+            "E" => Some((2e9, 3e9)), _ => None,
+        }).map(|f| Traced::new(f, Source::Reconstructed { class: 'P', origin: "band".into() }, Confidence::Manufacturer)),
         detail: None,
         reference_range: reference,
     }
@@ -327,7 +331,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     for (folder, ns, domain) in FOLDERS {
         for t in read_folder(root, folder)? {
             let mut p = platform(ns, domain, &t);
-            physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max") });
+            physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max"), stores: Vec::new() });
             if let Some(sg) = signatures(&t) { p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin: "visual-johnson-v1, noise-ross-v1".into() }, Confidence::Estimated)); }
             if matches!(domain, Domain::Surface | Domain::Subsurface) {
                 match sea_propulsion(&t, domain == Domain::Subsurface) {
@@ -403,8 +407,49 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
         report.push_str("\n## Références sans cible dans la base compilée\n\n");
         for d in &dangling { report.push_str(&format!("- {d}\n")); }
     }
-    let weapon_physics = read_folder(root, "munitions")?.iter().map(|t| (format!("dbs:munition:{}", s(t, "key")),
-        WeaponPhysics { warhead_mass: traced(t, "warhead_mass"), explosive_mass: traced(t, "explosive_mass") })).collect();
+    // Weapons: physics of munitions and guns; stores of each platform with their number.
+    let mut weapon_physics: BTreeMap<String, WeaponPhysics> = BTreeMap::new();
+    let mut weapon_lines = Vec::new();
+    for t in read_folder(root, "munitions")? {
+        let tr = |f: &str| traced(&t, f);
+        let (w, line) = crate::weapons::munition(&t, &tr);
+        weapon_lines.push(format!("- **{}** : {line}.", s(&t, "name")));
+        weapon_physics.insert(format!("dbs:munition:{}", s(&t, "key")), w);
+    }
+    let guns: BTreeMap<String, Table> = read_folder(root, "weapons")?.into_iter().map(|t| (format!("dbs:weapon:{}", s(&t, "key")), t)).collect();
+    let mut gun_targets: BTreeMap<String, [bool; 4]> = BTreeMap::new();
+    for (folder, _, domain) in FOLDERS {
+        for t in read_folder(root, folder)? {
+            for (k, _) in links(&t, "weapon") {
+                let e = gun_targets.entry(k).or_insert([false; 4]);
+                match domain { Domain::Air => e[0] = true, Domain::Ground => e[2] = true, _ => { e[0] = true; e[1] = true; e[2] = true; } }
+            }
+        }
+    }
+    for (k, t) in &guns {
+        let tr = |f: &str| traced(t, f);
+        weapon_physics.insert(k.clone(), crate::weapons::gun(&tr, gun_targets.get(k).copied().unwrap_or([false, true, true, false])));
+    }
+    let mut store_lines = Vec::new();
+    for (folder, ns, _) in FOLDERS {
+        for t in read_folder(root, folder)? {
+            let key = format!("dbs:{ns}:{}", s(&t, "key"));
+            let mut stores = Vec::new();
+            for block in ["store", "weapon"] {
+                for b in t.get(block).and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_table) {
+                    let wk = s(b, "key").to_string();
+                    let count = traced(b, "count").or_else(|| guns.get(&wk).and_then(|g| first(g, &["magazine", "ready_rounds"])));
+                    match count {
+                        Some(c) if c.value >= 1.0 => stores.push(StoreFit { weapon: wk, count: Traced { value: c.value as u32, source: c.source, confidence: c.confidence } }),
+                        _ => store_lines.push(format!("- `{key}` → `{wk}` : nombre non publié, non embarqué.")),
+                    }
+                }
+            }
+            if let Some(ph) = physics.get_mut(&key) { ph.stores = stores; }
+        }
+    }
+    report.push_str(&format!("\n## Armes ({}, {})\n\n{}\n\nDotations manquantes :\n\n{}\n", crate::weapons::CALIB_MODEL, crate::weapons::SEEKER_MODEL,
+        weapon_lines.join("\n"), store_lines.join("\n")));
     let base = Base { format: BASE_FORMAT, theatre: "storm-dbs".into(), year: 2026, platforms, sensors, weapons, formations, comms, physics, weapon_physics };
     Ok((base, report))
 }
