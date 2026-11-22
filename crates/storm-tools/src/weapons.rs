@@ -28,6 +28,7 @@ pub fn guidance(kind: &str, text: Option<&str>) -> (Guidance, bool) {
             else if has(t, &["infrared"]) { Guidance::Infrared }
             else if has(t, &["acoustic", "wake"]) { Guidance::Acoustic }
             else if has(t, &["passive radio"]) { Guidance::AntiRadiation }
+            else if has(t, &["laser", "television"]) { Guidance::Optical }
             else { Guidance::Command };
         return (g, true);
     }
@@ -116,7 +117,7 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>) -> (Wea
     let targets = match kind {
         "air-to-air-missile" | "surface-to-air-missile" => [true, false, false, false],
         "anti-ship-missile" => [false, true, false, false],
-        "land-attack-cruise-missile" => [false, true, true, false],
+        "land-attack-cruise-missile" | "air-to-surface-missile" => [false, true, true, false],
         k if k.contains("torpedo") => [false, true, false, true],
         _ => [false; 4],
     };

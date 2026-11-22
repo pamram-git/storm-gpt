@@ -74,7 +74,7 @@ pub const MODELS: [Model; 29] = [
         doc: "Explosive fill of a munition whose fill is not published: warhead mass times the mean ratio \
               explosive / warhead of the munitions of the same family whose two masses are published (class P) \
               in storm-dbs. Families: torpedo (bulk charge), anti-air missile (air-to-air and surface-to-air, \
-              fragmentation or rod), strike missile (anti-ship and land-attack, penetrating or blast). \
+              fragmentation or rod), strike missile (anti-ship, land-attack and air-to-surface, penetrating or blast). \
               The ratio is recomputed from the repository at each run, so a newly published fill refines it.",
     },
     Model {
@@ -401,7 +401,7 @@ fn warhead_family(t: &Table) -> Option<&'static str> {
     if kind.contains("torpedo") { return Some("torpedo"); }
     match kind {
         "air-to-air-missile" | "surface-to-air-missile" => Some("anti-air"),
-        "anti-ship-missile" | "land-attack-cruise-missile" => Some("strike"),
+        "anti-ship-missile" | "land-attack-cruise-missile" | "air-to-surface-missile" => Some("strike"),
         _ => None,
     }
 }
