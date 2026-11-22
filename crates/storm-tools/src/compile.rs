@@ -343,6 +343,7 @@ fn sensor(t: &Table) -> Sensor {
         // Band letter (IEEE 521; NATO E band 2–3 GHz) as a frequency span.
         frequency: t.get("band").and_then(|q| q.get("value")).and_then(Value::as_str).and_then(|b| match b {
             "L" => Some((1e9, 2e9)), "S" => Some((2e9, 4e9)), "C" => Some((4e9, 8e9)), "X" => Some((8e9, 12e9)), "Ku" => Some((12e9, 18e9)),
+            "Ka" => Some((26.5e9, 40e9)),
             "E" => Some((2e9, 3e9)), _ => None,
         }).map(|f| Traced::new(f, Source::Reconstructed { class: 'P', origin: "band".into() }, Confidence::Manufacturer)),
         detail: None,
