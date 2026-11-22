@@ -258,14 +258,70 @@ pub fn lob(range: f64, range_max: f64) -> (f64, f64, f64) {
 /// Circular error probable (m) of an indirect-fire round fired at `range`.
 pub fn indirect_cep(cep: [f64; 2], range: f64) -> f64 { (cep[0] + cep[1] * range).max(1.0) }
 
-/// Radius (m) within which an indirect-fire burst can harm a ground unit: twice the radius of
-/// half chance against an unarmoured vehicle (`soft_radius`).
-pub fn blast_reach(explosive: f64) -> f64 { 2.0 * soft_radius(explosive) }
+/// Physical burst model (lot P10.74, decision 3 of P10.2). A burst of `w` kg TNT:
+/// - **Blast**: peak overpressure (Pa) by the Kinney-Graham fit of the scaled distance
+///   Z = R / W^⅓ (Kinney and Graham, Explosive Shocks in Air, 1985), 101.325 kPa ambient;
+/// - **Fragments**: a steel case of `w / BURST_CHARGE_RATIO` kg broken into fragments of
+///   `FRAG_MASS`, thrown at the Gurney velocity √(2E) / √(M/C + ½) (cylinder; √(2E) of TNT
+///   2 328 m/s, FAS, Introduction to Naval Weapons Engineering), slowed by air drag
+///   (V = V₀ e^(−R/L), L = 2m / (ρ Cd A), cube fragment, Cd 1); a fragment is lethal to an
+///   unarmoured vehicle above `FRAG_V_LETHAL`; expected lethal hits on a presented area
+///   `SOFT_AREA` at range R: N / (4πR²) × A × `FRAG_P_KILL`.
+///
+/// Templates to be sourced: charge ratio, fragment mass, lethal velocity, presented area, kill
+/// share of a perforating hit, blast threshold of an unarmoured vehicle.
+pub const BURST_CHARGE_RATIO: f64 = 0.25;
+pub const FRAG_MASS: f64 = 0.010;
+pub const FRAG_V_LETHAL: f64 = 500.0;
+pub const SOFT_AREA: f64 = 4.0;
+pub const FRAG_P_KILL: f64 = 0.2;
+pub const SOFT_BLAST_PA: f64 = 100_000.0;
+const GURNEY_TNT: f64 = 2328.0;
 
-/// Radius (m) at which a burst puts an unarmoured vehicle, a launcher or a radar out of action
-/// one time in two: 6 m per cube root of the TNT mass (155 mm shell, ~10 kg: 13 m; GMLRS, 23 kg
-/// of PBX: 20 m; Iskander, 480 kg: 47 m), lot P10.64, template to be sourced.
-pub fn soft_radius(explosive: f64) -> f64 { 6.0 * math::pow(explosive.max(0.1), 1.0 / 3.0) }
+/// Peak overpressure (Pa) at `r` m from a burst of `w` kg TNT (Kinney-Graham).
+pub fn overpressure(w: f64, r: f64) -> f64 {
+    let z = r.max(0.05) / math::pow(w.max(1e-3), 1.0 / 3.0);
+    let num = 808.0 * (1.0 + math::sq(z / 4.5));
+    let den = math::sqrt((1.0 + math::sq(z / 0.048)) * (1.0 + math::sq(z / 0.32)) * (1.0 + math::sq(z / 1.35)));
+    101_325.0 * num / den
+}
+
+/// Fragment velocity (m/s) at `r` m from a burst of `w` kg TNT.
+pub fn fragment_speed(r: f64) -> f64 {
+    let v0 = GURNEY_TNT / math::sqrt(1.0 / BURST_CHARGE_RATIO + 0.5);
+    let side = math::pow(FRAG_MASS / 7850.0, 1.0 / 3.0);
+    let l = 2.0 * FRAG_MASS / (1.225 * side * side);
+    v0 * math::exp(-r / l)
+}
+
+/// Expected lethal fragment hits on an unarmoured vehicle at `r` m from a burst of `w` kg TNT.
+pub fn lethal_hits(w: f64, r: f64) -> f64 {
+    if fragment_speed(r) < FRAG_V_LETHAL { return 0.0; }
+    let n = w.max(0.0) / BURST_CHARGE_RATIO / FRAG_MASS;
+    n / (4.0 * math::PI * math::sq(r.max(1.0))) * SOFT_AREA * FRAG_P_KILL
+}
+
+/// Chance that a burst of `w` kg TNT at `r` m puts an unarmoured vehicle out of action.
+pub fn soft_kill(w: f64, r: f64) -> f64 {
+    if overpressure(w, r) >= SOFT_BLAST_PA { return 1.0; }
+    1.0 - math::exp(-lethal_hits(w, r))
+}
+
+/// Radius (m) within which an indirect-fire burst can harm a ground unit: where the chance
+/// against an unarmoured vehicle falls under 1 %, at least the blast lethal radius.
+pub fn blast_reach(explosive: f64) -> f64 {
+    let (mut lo, mut hi) = (0.0, 2000.0);
+    if soft_kill(explosive, hi) >= 0.01 { return hi; }
+    for _ in 0..40 { let mid = 0.5 * (lo + hi); if soft_kill(explosive, mid) >= 0.01 { lo = mid } else { hi = mid } }
+    lo.max(lethal_radius(explosive))
+}
+
+/// Radius (m) of half chance against an unarmoured vehicle (for display and tests).
+pub fn soft_radius(explosive: f64) -> f64 {
+    let (mut lo, mut hi) = (0.0, 2000.0);
+    for _ in 0..40 { let mid = 0.5 * (lo + hi); if soft_kill(explosive, mid) >= 0.5 { lo = mid } else { hi = mid } }
+    lo
+}
 
 /// Rounds a battery or launcher fires in one mission against a ground contact with unguided
 /// indirect fire (lot P10.64, template).

@@ -520,7 +520,8 @@ pub const BLAST_PEN: f64 = 0.033;
 /// full equivalent penetration) or close to it (within the lethal radius of the blast: the side,
 /// the penetration falling as 1/r); the effect behind the armour follows the margin, as a direct
 /// hit (decision 7 of lot P6). An unarmoured vehicle, a launcher, a radar or a site is put out of
-/// action with the chance 0.5^((r / r50)²), r50 = `soft_radius`. Draws: stream `Effect`, keyed by
+/// action with the chance of the physical burst model (`weapons::soft_kill`, lot P10.74: blast
+/// overpressure and fragments). Draws: stream `Effect`, keyed by
 /// the munition and the unit.
 pub fn blast(seed: u64, munition: u32, u: &mut Unit, tv: Option<&mut Vehicle>, r: f64, explosive: f64) -> Effect {
     use crate::rng::{uniform, Stream};
@@ -544,8 +545,7 @@ pub fn blast(seed: u64, munition: u32, u: &mut Unit, tv: Option<&mut Vehicle>, r
             ef
         }
         tv => {
-            let r50 = super::weapons::soft_radius(explosive);
-            let p = math::pow(0.5, (r / r50) * (r / r50));
+            let p = super::weapons::soft_kill(explosive, r);
             if e(0) < p {
                 if let Some(tv) = tv { tv.damage.hits += 1; }
                 Effect::Killed

@@ -2752,3 +2752,22 @@ fn infrared_intensity_follows_power_speed_and_afterburner() {
     let front_ab = crate::math::sqrt(IR_HOT_FRONT * band_radiance(IR_T_AB) / l * ab_area + (1.0 - IR_HOT_FRONT));
     assert!(front_ab > 1.5 && front_ab < IR_AFTERBURNER, "{front_ab}");
 }
+
+// ---- Physical burst model (lot P10.74) ----
+
+#[test]
+fn a_burst_harms_by_blast_close_and_by_fragments_farther() {
+    use super::weapons::{blast_reach, overpressure, soft_kill, soft_radius};
+    // Kinney-Graham: 1 kg TNT gives about 1 bar of overpressure near 3 m, and it falls with range.
+    let p3 = overpressure(1.0, 3.0);
+    assert!(p3 > 50_000.0 && p3 < 200_000.0, "{p3}");
+    assert!(overpressure(10.0, 20.0) < overpressure(10.0, 10.0));
+    // 155 mm shell (about 11 kg TNT): half chance on a truck near 20 m, nothing beyond its reach.
+    let r50 = soft_radius(10.8);
+    assert!(r50 > 12.0 && r50 < 30.0, "{r50}");
+    assert!(soft_kill(10.8, 5.0) > 0.99);
+    let reach = blast_reach(10.8);
+    assert!(soft_kill(10.8, reach + 1.0) < 0.01, "{reach}");
+    // A ballistic missile warhead reaches much farther than a shell.
+    assert!(soft_radius(480.0) > 3.0 * r50);
+}
