@@ -282,7 +282,14 @@ pub fn signature(p: &storm_data::Platform) -> Signature {
         if let Some(x) = &v.visual_classification { s.visual_class = a(x); }
         if let Some(x) = &v.ir_detection { s.ir = a(x); }
         if let Some(x) = &v.ir_classification { s.ir_class = a(x); }
-        if let Some(n) = &v.noise { s.noise = [a(&n[0]), a(&n[1]), a(&n[2]), a(&n[3])]; }
+        if let Some(n) = &v.noise {
+            s.noise = [a(&n[0]), a(&n[1]), a(&n[2]), a(&n[3])];
+            // Reconstructed noise is a true spectrum level: cancel the correction the engine adds
+            // to the imported levels.
+            if matches!(sg.source, storm_data::Source::Reconstructed { .. }) {
+                for band in &mut s.noise { for x in band.iter_mut() { *x -= storm_core::engine::sense::PASSIVE_SL_OFFSET; } }
+            }
+        }
         if let Some(x) = &v.sonar_active { s.sonar_area = a(x); }
     }
     s

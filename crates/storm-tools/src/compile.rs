@@ -106,6 +106,63 @@ fn fit_aircraft(p: &Platform, t: &Table, engines: &BTreeMap<String, Table>) -> R
     Ok(Fitted { ekey, ename, count, inputs, range, alt, published: val(t, "range_internal_altitude").filter(|r| *r > 0.0), ferry: val(t, "range_ferry") })
 }
 
+/// sea-perf-v1: propulsion and stores of a ship or submarine from published values (lot P10.3).
+/// Power follows the cube of speed (admiralty law), anchored on the installed power at top
+/// speed; the store is what the published range at its speed burns. The specific consumption
+/// only sets the scale of the fuel figures: endurance at the published speed does not depend
+/// on it. Submarines: battery plant from the propulsion motor and the submerged range; diesel
+/// plant for the surface and the snorkel (assumed depth 10 m) from the snorkel range.
+pub const SEA_MODEL: &str = "sea-perf-v1";
+const MARINE_SFC: f64 = 0.2 / 3.6e6; // kg/J (0.2 kg/kWh, scale only)
+const SNORKEL_DEPTH: f64 = 10.0;
+
+fn sea_propulsion(t: &Table, submarine: bool) -> Result<(Vec<Engine>, Vec<Tank>, String), String> {
+    let row = |lo: f64, hi: f64, throttle: Throttle, speed: f64, c: f64| Performance { alt_min: lo, alt_max: hi, throttle, speed, consumption: c };
+    let eng = |key: &str, name: &str, kind: EngineKind, rows: Vec<Performance>| Engine { key: key.into(), name: name.into(), kind, count: 1,
+        thrust_military: None, thrust_afterburner: None, sfc_military: None, sfc_afterburner: None, performance: rows };
+    let power = val(t, "power").ok_or("puissance installée")?;
+    if !submarine {
+        let vmax = val(t, "speed_max").ok_or("vitesse maximale")?;
+        let (r, vr) = (val(t, "range_cruise").ok_or("distance franchissable")?, val(t, "range_cruise_speed").ok_or("vitesse de la distance franchissable")?);
+        let p = |v: f64| power * storm_core::math::pow(v / vmax, 3.0);
+        let flow = |v: f64| MARINE_SFC * p(v);
+        let fuel = flow(vr) * r / vr;
+        let rows = vec![row(0.0, 0.0, Throttle::Loiter, 0.5 * vr, flow(0.5 * vr)), row(0.0, 0.0, Throttle::Cruise, vr, flow(vr)),
+            row(0.0, 0.0, Throttle::Full, 0.5 * (vr + vmax), flow(0.5 * (vr + vmax))), row(0.0, 0.0, Throttle::Flank, vmax, flow(vmax))];
+        let line = format!("{:.0} kW à {:.1} nœuds, {:.0} milles à {:.1} nœuds", power / 1000.0, vmax / 0.514_444, r / 1852.0, vr / 0.514_444);
+        return Ok((vec![eng("sea-perf:plant", "propulsion", EngineKind::Diesel, rows)], vec![Tank { kind: FuelKind::Diesel, capacity: fuel }], line));
+    }
+    let vb = val(t, "speed_max_submerged").ok_or("vitesse maximale en plongée")?;
+    let (rs, vs) = (val(t, "range_submerged").ok_or("distance en plongée")?, val(t, "range_submerged_speed").unwrap_or(1.54));
+    let p = |v: f64| power * storm_core::math::pow(v / vb, 3.0);
+    let depth = val(t, "depth_operational").or(val(t, "depth_max")).unwrap_or(240.0);
+    let battery = p(vs) * rs / vs;
+    let brows = vec![row(-depth, 0.0, Throttle::Loiter, vs, p(vs)), row(-depth, 0.0, Throttle::Cruise, 2.0 * vs, p(2.0 * vs)),
+        row(-depth, 0.0, Throttle::Full, 0.5 * (2.0 * vs + vb), p(0.5 * (2.0 * vs + vb))), row(-depth, 0.0, Throttle::Flank, vb, p(vb))];
+    let (rn, vn) = (val(t, "range_snorkel").ok_or("distance au schnorchel")?, first(t, &["range_snorkel_speed", "speed_snorkel"]).map(|x| x.value).ok_or("vitesse au schnorchel")?);
+    let vsurf = val(t, "speed_max_surfaced").unwrap_or(vn);
+    let flow = |v: f64| MARINE_SFC * p(v);
+    let fuel = flow(vn) * rn / vn;
+    let drows = vec![row(-SNORKEL_DEPTH, 0.0, Throttle::Cruise, vn, flow(vn)), row(-SNORKEL_DEPTH, 0.0, Throttle::Full, vsurf.max(vn * 1.01), flow(vsurf.max(vn * 1.01)))];
+    let line = format!("batterie {:.0} MJ ({:.0} milles à {:.1} nœuds), gazole {:.0} kg ({:.0} milles à {:.1} nœuds)", battery / 1e6, rs / 1852.0, vs / 0.514_444, fuel, rn / 1852.0, vn / 0.514_444);
+    Ok((vec![eng("sea-perf:battery", "propulsion électrique", EngineKind::Electric, brows), eng("sea-perf:diesel", "diesels", EngineKind::Diesel, drows)],
+        vec![Tank { kind: FuelKind::Battery, capacity: battery }, Tank { kind: FuelKind::Diesel, capacity: fuel }], line))
+}
+
+/// Signatures of the reconstructed base: visual detection by Johnson's criterion (recognition at
+/// a quarter of that range), radiated noise from Ross's spectrum level at 1 kHz with the −20 log f
+/// slope (VLF 200 Hz, LF 3 kHz, MF 7.5 kHz, HF 20 kHz), same on every aspect.
+fn signatures(t: &Table) -> Option<Signatures> {
+    let all = |v: f64| Aspects { front: v, side: v, rear: v, top: v };
+    let vis = val(t, "visual_range");
+    let noise = val(t, "noise_spectrum_1khz").map(|n| {
+        let at = |f: f64| n - 20.0 * storm_core::math::log10(f / 1000.0);
+        [all(at(200.0)), all(at(3000.0)), all(at(7500.0)), all(at(20_000.0))]
+    });
+    if vis.is_none() && noise.is_none() { return None; }
+    Some(Signatures { visual_detection: vis.map(all), visual_classification: vis.map(|v| all(v / 4.0)), noise, ..Default::default() })
+}
+
 /// What the engine reads for a platform and storm-dbs does not provide yet.
 fn platform_gaps(domain: Domain, p: &Platform) -> Vec<&'static str> {
     let mut g = Vec::new();
@@ -120,9 +177,9 @@ fn platform_gaps(domain: Domain, p: &Platform) -> Vec<&'static str> {
             g.push("emports et configurations (montures, soutes)");
         }
         Domain::Surface | Domain::Subsurface => {
-            g.push("bruit rayonné par bande et par aspect");
+            if p.signatures.as_ref().is_none_or(|s| s.value.noise.is_none()) { g.push("bruit rayonné par bande"); }
             g.push("surface sonar active (indice de cible)");
-            g.push("propulsion et réserves (endurance)");
+            if p.propulsion.is_none() { g.push("propulsion et réserves (endurance)"); }
             g.push("montures et soutes d'armes");
             g.push("zones de dégâts et cloisonnement (remplace les points de dégâts)");
         }
@@ -132,7 +189,8 @@ fn platform_gaps(domain: Domain, p: &Platform) -> Vec<&'static str> {
         }
         Domain::Facility => {}
     }
-    g.push("signatures visuelles et infrarouges par aspect");
+    if p.signatures.as_ref().is_none_or(|s| s.value.visual_detection.is_none()) { g.push("signature visuelle"); }
+    g.push("signature infrarouge (modèle physique du moteur, à venir)");
     g
 }
 
@@ -262,6 +320,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     let mut platforms = Vec::new();
     let mut physics = BTreeMap::new();
     let mut perf_lines = Vec::new();
+    let mut sea_lines: Vec<String> = Vec::new();
     let mut fits: Vec<(usize, Result<Fitted, String>)> = Vec::new();
     let engines: BTreeMap<String, Table> = read_folder(root, "engines")?.into_iter().map(|t| (format!("dbs:engine:{}", s(&t, "key")), t)).collect();
     let mut report = String::from("# Compilation de storm-dbs vers le moteur\n\nGénéré par `storm-tools dbs-compile`. Base au format 10 ; chaque valeur garde sa classe (P, C, E) ; les valeurs I sont absentes.\n\n## Ce que le moteur lit et que storm-dbs ne fournit pas encore\n\nCes parties restent vides dans la base compilée ; le moteur applique alors ses valeurs par défaut, signalées comme telles.\n\n");
@@ -269,6 +328,18 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
         for t in read_folder(root, folder)? {
             let mut p = platform(ns, domain, &t);
             physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max") });
+            if let Some(sg) = signatures(&t) { p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin: "visual-johnson-v1, noise-ross-v1".into() }, Confidence::Estimated)); }
+            if matches!(domain, Domain::Surface | Domain::Subsurface) {
+                match sea_propulsion(&t, domain == Domain::Subsurface) {
+                    Ok((e, tanks, line)) => {
+                        let src = || Source::Reconstructed { class: 'C', origin: SEA_MODEL.into() };
+                        p.propulsion = Some(Traced::new(e, src(), Confidence::Estimated));
+                        p.fuel = Some(Traced::new(tanks, src(), Confidence::Estimated));
+                        sea_lines.push(format!("- **{}** : {line}.", p.name));
+                    }
+                    Err(why) => sea_lines.push(format!("- **{}** : modèle impossible, manque : {why}.", p.name)),
+                }
+            }
             if domain == Domain::Air {
                 p.fuel = traced(&t, "fuel_internal").map(|f| Traced { value: vec![Tank { kind: FuelKind::Aviation, capacity: f.value }], source: f.source, confidence: f.confidence });
                 fits.push((platforms.len(), fit_aircraft(&p, &t, &engines)));
@@ -323,6 +394,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     }
     dangling.sort();
     dangling.dedup();
+    report.push_str(&format!("\n## Propulsion des navires et sous-marins ({SEA_MODEL})\n\n{}\n", sea_lines.join("\n")));
     report.push_str(&format!("\n## Performances des avions ({})\n\n{}\n", crate::perf::MODEL, perf_lines.join("\n")));
     report.push_str(&format!("\n## Contenu\n\n{} plateformes, {} capteurs, {} armes et munitions, {} moyens de communication, {} formations.\n",
         platforms.len(), sensors.len(), weapons.len(), comms.len(), formations.len()));
