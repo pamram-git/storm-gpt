@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 19] = [
+pub const MODELS: [Model; 20] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -147,6 +147,13 @@ pub const MODELS: [Model; 19] = [
               consumption = geometric mean of the published values of the storm-dbs afterburning turbofans; \
               dry thrust = afterburning thrust x geometric mean of the published dry / afterburning thrust \
               ratios of the same engines. Replaces an analogy with a single engine by the family average.",
+    },
+    Model {
+        id: "variant-structure-v1",
+        doc: "Variant of a platform whose structure is published as unchanged (field `airframe` for an \
+              aircraft, `hull` for a vehicle: storm-dbs key of the original, with its source): the \
+              structural quantities are those of the original. Aircraft: empty mass, internal fuel. Vehicle: \
+              length, width, height, combat mass, engine power, road speed and range.",
     },
 ];
 
@@ -648,6 +655,21 @@ fn turbofan_family(t: &Table, ctx: &Context) -> Vec<Computed> {
     out
 }
 
+/// variant-structure-v1.
+fn variant_structure(t: &Table, ctx: &Context, link: &str, fields: &[(&'static str, &'static str)]) -> Vec<Computed> {
+    let mut out = Vec::new();
+    let Some(refk) = label(t, link) else { return out };
+    let Some((_, r)) = ctx.platforms.get(refk) else { return out };
+    for &(field, unit) in fields {
+        if !replaceable(t, field) { continue; }
+        if let Some(v) = pub_val(r, field) {
+            out.push(Computed { text: None, field, value: v, unit, model: MODELS[19].id, inputs: vec![if link == "hull" { "hull" } else { "airframe" }],
+                note: format!("structure inchangée par rapport à {refk} : valeur publiée de l'original") });
+        }
+    }
+    out
+}
+
 /// Values the cross-object models derive for one object.
 pub fn cross_object(folder: &str, t: &Table, ctx: &Context) -> Vec<Computed> {
     let mut out = Vec::new();
@@ -657,10 +679,13 @@ pub fn cross_object(folder: &str, t: &Table, ctx: &Context) -> Vec<Computed> {
         "platforms/air" => {
             out.extend(same_airframe(t, ctx));
             out.extend(family_speed(t, ctx));
+            out.extend(variant_structure(t, ctx, "airframe", &[("mass_empty", "kg"), ("fuel_internal", "kg")]));
         }
         "platforms/ground" => {
             out.extend(crew_category(t, ctx));
             out.extend(gm_chassis(t, ctx));
+            out.extend(variant_structure(t, ctx, "hull", &[("length", "m"), ("width", "m"), ("height", "m"), ("mass_combat", "kg"),
+                ("power", "W"), ("speed_max_road", "m/s"), ("range_road", "m")]));
         }
         _ => {}
     }
