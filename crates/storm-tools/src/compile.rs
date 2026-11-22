@@ -332,6 +332,10 @@ fn formation(t: &Table) -> Formation {
     }
 }
 
+/// Platform categories flown as large airframes (airliner or business-jet derived): their fuel
+/// factor is averaged apart from the combat aircraft.
+const LARGE_AIRFRAMES: [&str; 5] = ["aew", "electronic-warfare", "transport", "tanker", "maritime-patrol"];
+
 /// Compiles the repository; returns the base and the gap report (markdown, French).
 pub fn compile(root: &Path) -> Result<(Base, String), String> {
     let mut platforms = Vec::new();
@@ -365,17 +369,31 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
         }
     }
     // Fuel flows: recalibrated on the published range on internal fuel where there is one; the
-    // others take the geometric mean of those factors (reported).
-    let factors: Vec<f64> = fits.iter().filter_map(|(_, f)| f.as_ref().ok().and_then(|f| f.published.map(|r| f.range / r))).collect();
-    let mean = if factors.is_empty() { 1.0 } else { storm_core::math::exp(factors.iter().map(|f| storm_core::math::ln(*f)).sum::<f64>() / factors.len() as f64) };
+    // others take the geometric mean of those factors within their group (combat aircraft versus
+    // large airframes derived from airliners or business jets), reported.
+    let group = |class: &str| if LARGE_AIRFRAMES.contains(&class) { 1usize } else { 0usize };
+    let mut means = [1.0f64; 2];
+    let mut counts = [0usize; 2];
+    for (g, m) in means.iter_mut().enumerate() {
+        let factors: Vec<f64> = fits.iter().filter(|(i, _)| group(&platforms[*i].class) == g).filter_map(|(_, f)| f.as_ref().ok().and_then(|f| f.published.map(|r| f.range / r))).collect();
+        counts[g] = factors.len();
+        if !factors.is_empty() { *m = storm_core::math::exp(factors.iter().map(|f| storm_core::math::ln(*f)).sum::<f64>() / factors.len() as f64); }
+    }
+    const GROUP_NAMES: [&str; 2] = ["avions de combat", "grands porteurs"];
     for (idx, f) in &fits {
+        let g = group(&platforms[*idx].class);
         let p = &mut platforms[*idx];
         match f {
             Err(why) => perf_lines.push(format!("- **{}** : {why}.", p.name)),
             Ok(f) => {
                 let (factor, how) = match f.published {
                     Some(r) => (f.range / r, format!("publiée {:.0} km (carburant interne)", r / 1000.0)),
-                    None => (mean, format!("pas de distance publiée sur carburant interne{}, facteur moyen", f.ferry.map(|r| format!(" (convoyage publié {:.0} km, réservoirs externes possibles)", r / 1000.0)).unwrap_or_default())),
+                    // The range on internal fuel cannot exceed a published ferry range.
+                    None if f.ferry.is_some_and(|r| f.range / means[g] > r) => {
+                        let r = f.ferry.unwrap_or(1.0);
+                        (f.range / r, format!("pas de distance publiée sur carburant interne ; le facteur moyen des {} dépasserait le convoyage publié {:.0} km, borné à celui-ci", GROUP_NAMES[g], r / 1000.0))
+                    }
+                    None => (means[g], format!("pas de distance publiée sur carburant interne{}, facteur moyen des {}", f.ferry.map(|r| format!(" (convoyage publié {:.0} km, réservoirs externes possibles)", r / 1000.0)).unwrap_or_default(), GROUP_NAMES[g])),
                 };
                 perf_lines.push(format!("- **{}** : distance du modèle {:.0} km à {:.0} m ; {how} : débits × {factor:.2}, soit {:.0} km.", p.name, f.range / 1000.0, f.alt, f.range / factor / 1000.0));
                 let e = crate::perf::engine(&f.ekey, &f.ename, f.count, &f.inputs, factor);
@@ -383,7 +401,9 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
             }
         }
     }
-    perf_lines.push(format!("\nFacteur moyen (moyenne géométrique de {} avions recalés) : {mean:.2}.", factors.len()));
+    for g in 0..2 {
+        perf_lines.push(format!("\nFacteur moyen des {} (moyenne géométrique de {} avions recalés) : {:.2}.", GROUP_NAMES[g], counts[g], means[g]));
+    }
     // Gaps are listed once the propulsion is known.
     for p in &platforms {
         let gaps = platform_gaps(p.domain, p);
