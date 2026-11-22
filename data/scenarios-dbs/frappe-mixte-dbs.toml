@@ -45,6 +45,8 @@ lon = 17.900
 goto = [55.55, 17.40]
 speed_kt = 20
 roe = "libres"
+# Les 8 cellules UKSK sont partagées (groupe d'emport, lot 29) : répartition choisie ici.
+stores = [{ weapon = "dbs:munition:3m-54", count = 4 }, { weapon = "dbs:munition:3m-14", count = 4 }, { weapon = "dbs:munition:57e6", count = 40 }]
 
 [[unit]]
 name = "Flanker"

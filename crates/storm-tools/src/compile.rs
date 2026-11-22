@@ -100,7 +100,7 @@ fn fit_aircraft(p: &Platform, t: &Table, engines: &BTreeMap<String, Table>) -> R
     let mut probe = p.clone();
     probe.propulsion = Some(Traced::new(vec![eng], Source::Reconstructed { class: 'C', origin: crate::perf::MODEL.into() }, Confidence::Estimated));
     probe.fuel = fuel.map(|f| Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: f }], Source::Default, Confidence::Estimated));
-    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), wing_area: None, load_factor: traced(t, "load_factor_max"), stores: Vec::new(), staying_power: None };
+    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), wing_area: None, load_factor: traced(t, "load_factor_max"), stores: Vec::new(), staying_power: None, store_groups: Vec::new() };
     let m = storm_scenario::models::air_model_with(&probe, Some(&phys)).ok_or("modèle de vol non ajustable")?;
     let (alt, range, _) = storm_scenario::models::best_range(&m, 0.0);
     Ok(Fitted { ekey, ename, count, inputs, range, alt, published: val(t, "range_internal_altitude").filter(|r| *r > 0.0), ferry: val(t, "range_ferry") })
@@ -348,7 +348,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     for (folder, ns, domain) in FOLDERS {
         for t in read_folder(root, folder)? {
             let mut p = platform(ns, domain, &t);
-            physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max"), stores: Vec::new(), staying_power: staying_power(&t, domain) });
+            physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max"), stores: Vec::new(), staying_power: staying_power(&t, domain), store_groups: Vec::new() });
             if let Some(sg) = signatures(&t) { p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin: "visual-johnson-v1, noise-ross-v1".into() }, Confidence::Estimated)); }
             if matches!(domain, Domain::Surface | Domain::Subsurface) {
                 match sea_propulsion(&t, domain == Domain::Subsurface) {
@@ -472,24 +472,40 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
         for t in read_folder(root, folder)? {
             let key = format!("dbs:{ns}:{}", s(&t, "key"));
             let mut stores = Vec::new();
+            // Shared launchers or magazines: published capacity, the default member takes it all.
+            let mut groups = Vec::new();
+            for g in t.get("store_group").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_table) {
+                let members: Vec<String> = g.get("members").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).map(String::from).collect();
+                let Some(cap) = traced(g, "capacity") else { continue };
+                let capacity = Traced { value: cap.value.max(0.0) as u32, source: cap.source, confidence: cap.confidence };
+                let default = g.get("default").and_then(Value::as_str).map(String::from).or_else(|| members.first().cloned()).unwrap_or_default();
+                store_lines.push(format!("- `{key}` : groupe « {} », {} emplacements partagés entre {} ; répartition donnée par le scénario, par défaut tout en `{default}`.",
+                    s(g, "name"), capacity.value, members.iter().map(|m| format!("`{m}`")).collect::<Vec<_>>().join(", ")));
+                groups.push(StoreGroup { key: s(g, "key").to_string(), name: s(g, "name").to_string(), capacity, members, default });
+            }
             for block in ["store", "weapon"] {
                 for b in t.get(block).and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_table) {
                     let wk = s(b, "key").to_string();
+                    if let Some(g) = b.get("group").and_then(Value::as_str).and_then(|gk| groups.iter().find(|g| g.key == gk)) {
+                        let count = if g.default == wk { g.capacity.clone() } else { Traced { value: 0, source: g.capacity.source.clone(), confidence: g.capacity.confidence } };
+                        stores.push(StoreFit { weapon: wk, count, group: Some(g.key.clone()) });
+                        continue;
+                    }
                     let count = traced(b, "count").or_else(|| guns.get(&wk).and_then(|g| first(g, &["magazine", "ready_rounds"])));
                     match count {
-                        Some(c) if c.value >= 1.0 => stores.push(StoreFit { weapon: wk, count: Traced { value: c.value as u32, source: c.source, confidence: c.confidence } }),
+                        Some(c) if c.value >= 1.0 => stores.push(StoreFit { weapon: wk, count: Traced { value: c.value as u32, source: c.source, confidence: c.confidence }, group: None }),
                         _ => {
                             // Compatible but number not published: kept with 0, the scenario gives it.
                             store_lines.push(format!("- `{key}` → `{wk}` : nombre non publié, dotation donnée par le scénario."));
-                            stores.push(StoreFit { weapon: wk, count: Traced { value: 0, source: Source::Reconstructed { class: 'I', origin: String::new() }, confidence: Confidence::Placeholder } });
+                            stores.push(StoreFit { weapon: wk, count: Traced { value: 0, source: Source::Reconstructed { class: 'I', origin: String::new() }, confidence: Confidence::Placeholder }, group: None });
                         }
                     }
                 }
             }
-            if let Some(ph) = physics.get_mut(&key) { ph.stores = stores; }
+            if let Some(ph) = physics.get_mut(&key) { ph.stores = stores; ph.store_groups = groups; }
         }
     }
-    report.push_str(&format!("\n## Armes ({}, {})\n\n{}\n\nDotations manquantes :\n\n{}\n", crate::weapons::CALIB_MODEL, crate::weapons::SEEKER_MODEL,
+    report.push_str(&format!("\n## Armes ({}, {})\n\n{}\n\nDotations manquantes et emplacements partagés :\n\n{}\n", crate::weapons::CALIB_MODEL, crate::weapons::SEEKER_MODEL,
         weapon_lines.join("\n"), store_lines.join("\n")));
     // Functional state of the compiled base: what the engine can actually use (goal: 100 %).
     let mut fun = String::from("\n## Fonctionnalité de la base compilée\n\nObjectif : 100 % sur chaque ligne (une ligne incomplète liste ce qui manque).\n\n| Élément | Fonctionnel | Total | Manque |\n|---|---|---|---|\n");

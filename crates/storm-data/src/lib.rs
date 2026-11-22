@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 /// Base format version; bumped on every incompatible change of these types.
 pub mod app6;
 
-pub const BASE_FORMAT: u32 = 11;
+pub const BASE_FORMAT: u32 = 12;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -890,11 +890,19 @@ pub struct PlatformPhysics {
     pub stores: Vec<StoreFit>,
     /// Ships and submarines: TNT-equivalent explosive mass (kg) that puts the ship out of action.
     pub staying_power: Option<Traced<f64>>,
+    /// Launchers or magazines shared by several store types (format 12, lot P10 lot 29): the total
+    /// is published, the split is chosen by the scenario or the player.
+    pub store_groups: Vec<StoreGroup>,
 }
+
+/// Places shared by several store types (vertical-launch cells, torpedo stowage): published
+/// capacity, members, and the member that takes the whole capacity when nothing is chosen.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct StoreGroup { pub key: String, pub name: String, pub capacity: Traced<u32>, pub members: Vec<String>, pub default: String }
 
 /// A weapon type carried by a platform, and how many.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct StoreFit { pub weapon: String, pub count: Traced<u32> }
+pub struct StoreFit { pub weapon: String, pub count: Traced<u32>, pub group: Option<String> }
 
 /// Family of a weapon of the reconstructed base (STORM taxonomy).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

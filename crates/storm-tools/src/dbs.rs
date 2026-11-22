@@ -219,6 +219,7 @@ pub fn check(root: &Path) -> Check {
                 if !ok { ctx.errors.push(format!("{at}: nation {n} is not an ISO 3166 alpha-2 code")); }
             }
         }
+        store_groups(t, &at, &mut ctx.errors);
         let mut counts = [0usize; 4];
         walk(t, &at, &mut ctx, &mut counts);
         let e = out.classes.entry(folder.clone()).or_insert([0; 4]);
@@ -230,6 +231,40 @@ pub fn check(root: &Path) -> Check {
     }
     out.errors.extend(ctx.errors);
     out
+}
+
+/// Shared launchers or magazines (`[[store_group]]`): a key, a published capacity, members that
+/// are stores of the same object pointing back to the group, and a default member. A store of a
+/// group carries no `count` of its own: the split is chosen by the scenario.
+fn store_groups(t: &Table, at: &str, errors: &mut Vec<String>) {
+    let tables = |k: &str| t.get(k).and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_table).collect::<Vec<_>>();
+    let groups = tables("store_group");
+    let stores = tables("store");
+    for g in &groups {
+        let gk = g.get("key").and_then(Value::as_str).unwrap_or_default();
+        if !is_key(gk) { errors.push(format!("{at}: store_group key {gk:?} must be short lowercase with dashes")); }
+        if g.get("name").and_then(Value::as_str).is_none() { errors.push(format!("{at}: store_group {gk}: no `name`")); }
+        if g.get("capacity").and_then(Value::as_table).and_then(|c| c.get("value")).is_none() { errors.push(format!("{at}: store_group {gk}: no published `capacity`")); }
+        let members: Vec<&str> = g.get("members").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).collect();
+        if members.len() < 2 { errors.push(format!("{at}: store_group {gk}: fewer than two members")); }
+        for m in &members {
+            match stores.iter().find(|s| s.get("key").and_then(Value::as_str) == Some(m)) {
+                Some(s) if s.get("group").and_then(Value::as_str) == Some(gk) => {}
+                Some(_) => errors.push(format!("{at}: store {m} is a member of {gk} but has no `group = \"{gk}\"`")),
+                None => errors.push(format!("{at}: store_group {gk}: member {m} is not a store of this object")),
+            }
+        }
+        match g.get("default").and_then(Value::as_str) {
+            Some(d) if members.contains(&d) => {}
+            _ => errors.push(format!("{at}: store_group {gk}: `default` must be one of its members")),
+        }
+    }
+    for s in &stores {
+        let Some(gk) = s.get("group").and_then(Value::as_str) else { continue };
+        let sk = s.get("key").and_then(Value::as_str).unwrap_or_default();
+        if !groups.iter().any(|g| g.get("key").and_then(Value::as_str) == Some(gk)) { errors.push(format!("{at}: store {sk}: unknown group {gk:?}")); }
+        if s.get("count").is_some() { errors.push(format!("{at}: store {sk} belongs to group {gk} and carries no `count`")); }
+    }
 }
 
 /// Coverage report in French (Markdown).
@@ -279,6 +314,24 @@ mod tests {
         assert_eq!(c.objects, 1);
         assert_eq!(c.classes["platforms/air"], [1, 1, 1, 1]);
         assert!(report(&c).contains("| **Total** | 1 | 1 | 1 | 1 | **50.0 %** |"));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn store_groups_are_checked() {
+        let root = fixture("groups");
+        let ship = "key = \"test-ship\"\nname = \"Ship\"\ncategory = \"fighter\"\nnations = [\"FR\"]\n\
+            [[store_group]]\nkey = \"vls\"\nname = \"Cells\"\nmembers = [\"dbs:munition:a\", \"dbs:munition:b\"]\ndefault = \"dbs:munition:a\"\n\
+            [store_group.capacity]\nvalue = 8\nunit = \"1\"\nclass = \"P\"\nsource = \"maker-sheet\"\n\
+            [[store]]\nkey = \"dbs:munition:a\"\ngroup = \"vls\"\n[[store]]\nkey = \"dbs:munition:b\"\ngroup = \"vls\"\n";
+        write(&root, "platforms/air/test-ship.toml", ship);
+        let c = check(&root);
+        assert!(c.errors.is_empty(), "{:?}", c.errors);
+        assert_eq!(c.classes["platforms/air"], [2, 1, 1, 1]);
+        let bad = ship.replace("default = \"dbs:munition:a\"", "default = \"dbs:munition:c\"").replace("[[store]]\nkey = \"dbs:munition:b\"\ngroup = \"vls\"\n", "[[store]]\nkey = \"dbs:munition:b\"\ngroup = \"vls\"\n[store.count]\nclass = \"I\"\n");
+        write(&root, "platforms/air/test-ship.toml", &bad);
+        let all = check(&root).errors.join("\n");
+        assert!(all.contains("`default` must be one of its members") && all.contains("carries no `count`"), "{all}");
         let _ = std::fs::remove_dir_all(&root);
     }
 

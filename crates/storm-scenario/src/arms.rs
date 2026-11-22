@@ -131,6 +131,13 @@ pub fn loadout_stores(p: &Platform, ph: Option<&storm_data::PlatformPhysics>, li
             None => out.push((s.weapon.clone(), s.count)),
         }
     }
+    // Shared launchers or magazines: the chosen split must fit the published capacity.
+    for g in ph.map(|ph| ph.store_groups.as_slice()).unwrap_or_default() {
+        let used: u32 = out.iter().filter(|(w, _)| g.members.contains(w)).map(|(_, n)| n).sum();
+        if used > g.capacity.value {
+            return Err(format!("{}: {used} stores in {:?}, which holds {} ({})", p.name, g.name, g.capacity.value, g.members.join(", ")));
+        }
+    }
     Ok(out)
 }
 

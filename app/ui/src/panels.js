@@ -748,11 +748,14 @@ function Editor() {
     const countOf = (k) => { const s = (u.stores || []).find((x) => x.weapon === k); return s ? s.count : (u.stores ? 0 : list.find((x) => x.key === k).default); };
     const setCount = (k, v) => change((x) => {
       const cur = list.map((s) => ({ weapon: s.key, count: countOf(s.key) }));
-      cur.find((s) => s.weapon === k).count = Math.max(0, v ?? 0);
+      const it = list.find((s) => s.key === k);
+      // Shared launchers or magazines: the members together never exceed the published capacity.
+      const room = it.group ? it.capacity - cur.filter((s) => s.weapon !== k && list.find((x) => x.key === s.weapon).group === it.group).reduce((a, s) => a + s.count, 0) : Infinity;
+      cur.find((s) => s.weapon === k).count = Math.min(Math.max(0, v ?? 0), Math.max(0, room));
       x.unit[i].stores = cur.filter((s) => s.count > 0);
     });
     return html`<div class="lab sect wide">${t('ed.stores')}${u.stores ? html`<button class="mini" onClick=${() => change((x) => { delete x.unit[i].stores; })}>${t('ed.stores_default')}</button>` : null}</div>
-      ${list.map((s) => nbr(s.name, countOf(s.key), (v) => setCount(s.key, v)))}`;
+      ${list.map((s) => nbr(s.group ? `${s.name} · ${s.group} ≤ ${s.capacity}` : s.name, countOf(s.key), (v) => setCount(s.key, v)))}`;
   };
   const unitRows = (d.unit || []).map((u, i) => {
       const key = `unit:${i}`;

@@ -77,7 +77,7 @@ pub fn editor_search(sim: tauri::State<'_, Sim>, what: String, query: String, do
 }
 
 #[derive(serde::Serialize)]
-pub struct StoreChoice { key: String, name: String, default: u32 }
+pub struct StoreChoice { key: String, name: String, default: u32, group: Option<String>, capacity: Option<u32> }
 
 /// Stores the reconstructed base lists as compatible with a platform, with the base's default
 /// number (0 when not published): the player's loadout is chosen among them (lot P10.3).
@@ -92,6 +92,8 @@ pub fn editor_stores(sim: tauri::State<'_, Sim>, platform: String) -> Result<Vec
         key: s.weapon.clone(),
         name: base.weapons.iter().find(|w| w.key == s.weapon).map(|w| w.name.clone()).unwrap_or_else(|| s.weapon.clone()),
         default: s.count.value,
+        group: s.group.as_ref().and_then(|g| ph.store_groups.iter().find(|x| x.key == *g)).map(|g| g.name.clone()),
+        capacity: s.group.as_ref().and_then(|g| ph.store_groups.iter().find(|x| x.key == *g)).map(|g| g.capacity.value),
     }).collect())
 }
 
