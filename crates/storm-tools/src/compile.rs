@@ -62,8 +62,52 @@ fn links(t: &Table, block: &str) -> Vec<(String, String)> {
     }).collect()).unwrap_or_default()
 }
 
+/// Engine links of an aircraft: (engine key, count).
+fn engine_links(t: &Table) -> Vec<(String, u32)> {
+    t.get("engine").and_then(Value::as_array).map(|a| a.iter().filter_map(|b| {
+        let b = b.as_table()?;
+        Some((b.get("key")?.as_str()?.to_string(), b.get("count").and_then(Value::as_integer).unwrap_or(1) as u32))
+    }).collect()).unwrap_or_default()
+}
+
+fn val(t: &Table, f: &str) -> Option<f64> { traced(t, f).map(|x| x.value) }
+
+/// A jet aircraft fitted by perf-aircraft-v1, before the fuel flows are recalibrated.
+struct Fitted { ekey: String, ename: String, count: u32, inputs: crate::perf::Inputs, range: f64, alt: f64, published: Option<f64>, ferry: Option<f64> }
+
+/// Fit perf-aircraft-v1 on an aircraft; `Err` names what is missing.
+fn fit_aircraft(p: &Platform, t: &Table, engines: &BTreeMap<String, Table>) -> Result<Fitted, String> {
+    let Some((ekey, count)) = engine_links(t).into_iter().next() else { return Err("pas de moteur".into()) };
+    let Some(e) = engines.get(&ekey) else { return Err(format!("moteur {ekey} absent")) };
+    let n = f64::from(count);
+    let fuel = val(t, "fuel_internal");
+    let missing: Vec<&str> = [("masse à vide", val(t, "mass_empty")), ("carburant interne", fuel), ("surface alaire", val(t, "wing_area")),
+        ("envergure", val(t, "span")), ("poussée à sec", val(e, "thrust_dry")), ("consommation spécifique à sec", val(e, "sfc_dry")),
+        ("vitesse maximale", first(t, &["speed_max_altitude", "speed_max"]).map(|x| x.value)), ("plafond", val(t, "ceiling"))]
+        .iter().filter(|(_, v)| v.is_none()).map(|(n, _)| *n).collect();
+    if !missing.is_empty() { return Err(format!("modèle de performances impossible, manque : {}", missing.join(", "))); }
+    let inputs = crate::perf::Inputs {
+        mass: val(t, "mass_empty").unwrap_or(0.0) + fuel.unwrap_or(0.0),
+        wing_area: val(t, "wing_area").unwrap_or(0.0), span: val(t, "span").unwrap_or(0.0),
+        thrust_dry: n * val(e, "thrust_dry").unwrap_or(0.0), thrust_ab: val(e, "thrust_afterburner").map(|x| n * x),
+        sfc_dry: val(e, "sfc_dry").unwrap_or(0.0), sfc_ab: val(e, "sfc_afterburner"),
+        v_alt: first(t, &["speed_max_altitude", "speed_max"]).map(|x| x.value).unwrap_or(0.0), v_sl: val(t, "speed_max_sea_level"),
+        ceiling: val(t, "ceiling").unwrap_or(0.0),
+    };
+    let ename = s(e, "name").to_string();
+    let eng = crate::perf::engine(&ekey, &ename, count, &inputs, 1.0);
+    if eng.performance.is_empty() { return Err("modèle de performances : aucune tranche tenable".into()); }
+    let mut probe = p.clone();
+    probe.propulsion = Some(Traced::new(vec![eng], Source::Reconstructed { class: 'C', origin: crate::perf::MODEL.into() }, Confidence::Estimated));
+    probe.fuel = fuel.map(|f| Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: f }], Source::Default, Confidence::Estimated));
+    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), wing_area: None, load_factor: traced(t, "load_factor_max") };
+    let m = storm_scenario::models::air_model_with(&probe, Some(&phys)).ok_or("modèle de vol non ajustable")?;
+    let (alt, range, _) = storm_scenario::models::best_range(&m, 0.0);
+    Ok(Fitted { ekey, ename, count, inputs, range, alt, published: val(t, "range_internal_altitude").filter(|r| *r > 0.0), ferry: val(t, "range_ferry") })
+}
+
 /// What the engine reads for a platform and storm-dbs does not provide yet.
-fn platform_gaps(domain: Domain, p: &Platform, t: &Table) -> Vec<&'static str> {
+fn platform_gaps(domain: Domain, p: &Platform) -> Vec<&'static str> {
     let mut g = Vec::new();
     if p.length.is_none() { g.push("longueur"); }
     if p.mass.is_none() { g.push("masse"); }
@@ -71,8 +115,8 @@ fn platform_gaps(domain: Domain, p: &Platform, t: &Table) -> Vec<&'static str> {
     if p.rcs.is_none() { g.push("SER"); }
     match domain {
         Domain::Air => {
-            g.push("tables de performance des moteurs (vitesse et consommation par tranche d'altitude)");
-            if t.get("fuel_internal").and_then(|q| q.get("value")).is_none() { g.push("carburant interne"); }
+            if p.propulsion.is_none() { g.push("tables de performance des moteurs (vitesse et consommation par tranche d'altitude)"); }
+            if p.fuel.is_none() { g.push("carburant interne"); }
             g.push("emports et configurations (montures, soutes)");
         }
         Domain::Surface | Domain::Subsurface => {
@@ -216,14 +260,46 @@ fn formation(t: &Table) -> Formation {
 /// Compiles the repository; returns the base and the gap report (markdown, French).
 pub fn compile(root: &Path) -> Result<(Base, String), String> {
     let mut platforms = Vec::new();
+    let mut physics = BTreeMap::new();
+    let mut perf_lines = Vec::new();
+    let mut fits: Vec<(usize, Result<Fitted, String>)> = Vec::new();
+    let engines: BTreeMap<String, Table> = read_folder(root, "engines")?.into_iter().map(|t| (format!("dbs:engine:{}", s(&t, "key")), t)).collect();
     let mut report = String::from("# Compilation de storm-dbs vers le moteur\n\nGénéré par `storm-tools dbs-compile`. Base au format 10 ; chaque valeur garde sa classe (P, C, E) ; les valeurs I sont absentes.\n\n## Ce que le moteur lit et que storm-dbs ne fournit pas encore\n\nCes parties restent vides dans la base compilée ; le moteur applique alors ses valeurs par défaut, signalées comme telles.\n\n");
     for (folder, ns, domain) in FOLDERS {
         for t in read_folder(root, folder)? {
-            let p = platform(ns, domain, &t);
-            let gaps = platform_gaps(domain, &p, &t);
-            report.push_str(&format!("- **{}** (`{}`) : {}.\n", p.name, p.key, gaps.join(" ; ")));
+            let mut p = platform(ns, domain, &t);
+            physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max") });
+            if domain == Domain::Air {
+                p.fuel = traced(&t, "fuel_internal").map(|f| Traced { value: vec![Tank { kind: FuelKind::Aviation, capacity: f.value }], source: f.source, confidence: f.confidence });
+                fits.push((platforms.len(), fit_aircraft(&p, &t, &engines)));
+            }
             platforms.push(p);
         }
+    }
+    // Fuel flows: recalibrated on the published range on internal fuel where there is one; the
+    // others take the geometric mean of those factors (reported).
+    let factors: Vec<f64> = fits.iter().filter_map(|(_, f)| f.as_ref().ok().and_then(|f| f.published.map(|r| f.range / r))).collect();
+    let mean = if factors.is_empty() { 1.0 } else { storm_core::math::exp(factors.iter().map(|f| storm_core::math::ln(*f)).sum::<f64>() / factors.len() as f64) };
+    for (idx, f) in &fits {
+        let p = &mut platforms[*idx];
+        match f {
+            Err(why) => perf_lines.push(format!("- **{}** : {why}.", p.name)),
+            Ok(f) => {
+                let (factor, how) = match f.published {
+                    Some(r) => (f.range / r, format!("publiée {:.0} km (carburant interne)", r / 1000.0)),
+                    None => (mean, format!("pas de distance publiée sur carburant interne{}, facteur moyen", f.ferry.map(|r| format!(" (convoyage publié {:.0} km, réservoirs externes possibles)", r / 1000.0)).unwrap_or_default())),
+                };
+                perf_lines.push(format!("- **{}** : distance du modèle {:.0} km à {:.0} m ; {how} : débits × {factor:.2}, soit {:.0} km.", p.name, f.range / 1000.0, f.alt, f.range / factor / 1000.0));
+                let e = crate::perf::engine(&f.ekey, &f.ename, f.count, &f.inputs, factor);
+                p.propulsion = Some(Traced::new(vec![e], Source::Reconstructed { class: 'C', origin: crate::perf::MODEL.into() }, Confidence::Estimated));
+            }
+        }
+    }
+    perf_lines.push(format!("\nFacteur moyen (moyenne géométrique de {} avions recalés) : {mean:.2}.", factors.len()));
+    // Gaps are listed once the propulsion is known.
+    for p in &platforms {
+        let gaps = platform_gaps(p.domain, p);
+        report.push_str(&format!("- **{}** (`{}`) : {}.\n", p.name, p.key, gaps.join(" ; ")));
     }
     let sensors: Vec<Sensor> = read_folder(root, "sensors")?.iter().map(sensor).collect();
     let mut weapons: Vec<Weapon> = read_folder(root, "weapons")?.iter().map(|t| weapon("weapon", t)).collect();
@@ -247,6 +323,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     }
     dangling.sort();
     dangling.dedup();
+    report.push_str(&format!("\n## Performances des avions ({})\n\n{}\n", crate::perf::MODEL, perf_lines.join("\n")));
     report.push_str(&format!("\n## Contenu\n\n{} plateformes, {} capteurs, {} armes et munitions, {} moyens de communication, {} formations.\n",
         platforms.len(), sensors.len(), weapons.len(), comms.len(), formations.len()));
     report.push_str("\n## Hypothèses de la version 1 (à revoir)\n\n- SER : une seule valeur reprise pour les quatre aspects (frontale des aéronefs, médiane des navires).\n- Portée de référence des radars (50 % contre 5 m²) = portée contre 1 m² × 5^¼.\n- Armes et munitions : portée publiée rangée comme portée contre la surface faute de domaine de cible dans storm-dbs.\n- Liaisons : qualité « image tactique » et latence « normale » par défaut (classe de valeur absente de storm-dbs).\n");
@@ -254,7 +331,9 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
         report.push_str("\n## Références sans cible dans la base compilée\n\n");
         for d in &dangling { report.push_str(&format!("- {d}\n")); }
     }
-    let base = Base { format: BASE_FORMAT, theatre: "storm-dbs".into(), year: 2026, platforms, sensors, weapons, formations, comms };
+    let weapon_physics = read_folder(root, "munitions")?.iter().map(|t| (format!("dbs:munition:{}", s(t, "key")),
+        WeaponPhysics { warhead_mass: traced(t, "warhead_mass"), explosive_mass: traced(t, "explosive_mass") })).collect();
+    let base = Base { format: BASE_FORMAT, theatre: "storm-dbs".into(), year: 2026, platforms, sensors, weapons, formations, comms, physics, weapon_physics };
     Ok((base, report))
 }
 
@@ -275,7 +354,7 @@ mod tests {
         assert_eq!(p.rcs.as_ref().unwrap().value.rear, 2.16);
         assert!(p.mass.is_none());
         assert_eq!(p.comms[0].comm, "dbs:comm:link-16");
-        let b = Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![] };
+        let b = Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default() };
         assert_eq!(Base::from_bytes(&b.to_bytes()).unwrap(), b);
     }
 }

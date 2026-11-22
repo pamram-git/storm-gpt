@@ -499,7 +499,7 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             let label = if u.count > 1 { format!("{} {}", u.name, k + 1) } else { u.name.clone() };
             let (motion, alt, spd, fuel, speed) = match p.domain {
                 Domain::Air => {
-                    let k = *air.entry(idx).or_insert_with(|| models::air_model(p).map(|m| e.add_air_model(m)));
+                    let k = *air.entry(idx).or_insert_with(|| models::air_model_with(p, base.physics.get(&p.key)).map(|m| e.add_air_model(m)));
                     let k = k.ok_or_else(|| format!("unit {}: {} has no flight model", u.name, p.name))?;
                     let m = e.air_model(k).expect("just added").clone();
                     let alt = u.alt_m.unwrap_or(6000.0);
@@ -700,7 +700,7 @@ mod tests {
             propulsion: Some(Traced::new(vec![storm_data::Engine { key: "e".into(), name: "e".into(), kind: EngineKind::Turbofan, count: 1,
                 thrust_military: Some(75_000.0), thrust_afterburner: None, sfc_military: None, sfc_afterburner: None, performance: rows }], s.clone(), Confidence::Estimated)),
             fuel: Some(Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: 3200.0 }], s, Confidence::Estimated)) };
-        storm_data::Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![] }
+        storm_data::Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default() }
     }
 
     const TEXT: &str = r#"

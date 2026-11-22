@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 /// Base format version; bumped on every incompatible change of these types.
 pub mod app6;
 
-pub const BASE_FORMAT: u32 = 10;
+pub const BASE_FORMAT: u32 = 11;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -871,6 +871,41 @@ pub struct Base {
     pub formations: Vec<Formation>,
     /// Communication means referenced by the platforms and the weapons (format 9).
     pub comms: Vec<Comm>,
+    /// Physical quantities of the reconstructed base (format 11, lot P10.3), by platform key:
+    /// what replaces the imported scales. Empty in a base converted from format 10.
+    pub physics: BTreeMap<String, PlatformPhysics>,
+    /// Same for weapons and munitions, by weapon key.
+    pub weapon_physics: BTreeMap<String, WeaponPhysics>,
+}
+
+/// Physical quantities of a platform from the reconstructed base (format 11, lot P10.3).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
+pub struct PlatformPhysics {
+    /// Empty mass (kg), wing area (m²), structural load factor limit (g).
+    pub mass_empty: Option<Traced<f64>>,
+    pub wing_area: Option<Traced<f64>>,
+    pub load_factor: Option<Traced<f64>>,
+}
+
+/// Physical quantities of a weapon or munition from the reconstructed base (format 11).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
+pub struct WeaponPhysics {
+    /// Mass of the warhead and of its explosive fill (kg).
+    pub warhead_mass: Option<Traced<f64>>,
+    pub explosive_mass: Option<Traced<f64>>,
+}
+
+/// Base of format 10 (before the physical quantities), read and converted on load.
+#[derive(Deserialize)]
+struct BaseV10 {
+    format: u32,
+    theatre: String,
+    year: u16,
+    platforms: Vec<Platform>,
+    sensors: Vec<Sensor>,
+    weapons: Vec<Weapon>,
+    formations: Vec<Formation>,
+    comms: Vec<Comm>,
 }
 
 #[derive(Debug)]
@@ -893,6 +928,13 @@ impl Base {
         // rather than reported as corrupt.
         if bytes.len() >= 4 {
             let v = u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
+            if v == 10 {
+                // Format 10 differs only by the physical quantities added at the end.
+                let o: BaseV10 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
+                let _ = o.format;
+                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
+                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: BTreeMap::new(), weapon_physics: BTreeMap::new() });
+            }
             if v != BASE_FORMAT { return Err(BaseError::Format(v)); }
         }
         let b: Base = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
@@ -941,7 +983,7 @@ mod tests {
     #[test]
     fn round_trip_and_format_check() {
         assert_eq!(armour_rha(2002), 0.14);
-        let b = Base { format: BASE_FORMAT, theatre: "test".into(), year: 2026, platforms: vec![], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![] };
+        let b = Base { format: BASE_FORMAT, theatre: "test".into(), year: 2026, platforms: vec![], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: BTreeMap::new(), weapon_physics: BTreeMap::new() };
         assert_eq!(Base::from_bytes(&b.to_bytes()).unwrap(), b);
         let mut old = b.clone();
         old.format = 0;

@@ -29,7 +29,13 @@ pub fn load_factor(p: &Platform) -> f64 {
 /// Flight model of an aircraft platform, when its base record holds an aviation engine table.
 /// Mass without fuel: half the maximum take-off mass (fighters: empty + pilot + a light load;
 /// transports: empty + a medium payload), documented estimate until P0.7 recalibration.
-pub fn air_model(p: &Platform) -> Option<AirModel> {
+pub fn air_model(p: &Platform) -> Option<AirModel> { air_model_with(p, None) }
+
+/// Flight model with the physical quantities of the reconstructed base (format 11, lot P10.3):
+/// published empty mass and load factor replace the estimates; tables built from public data
+/// (engine key `dbs:engine:…`) are used as they are, without the correction fitted on the
+/// imported tables.
+pub fn air_model_with(p: &Platform, phys: Option<&storm_data::PlatformPhysics>) -> Option<AirModel> {
     if p.domain != Domain::Air { return None; }
     let engines = &p.propulsion.as_ref()?.value;
     let e = engines.iter().find(|e| e.kind.fuel().is_some_and(|k| k.contains(&FuelKind::Aviation)) && !e.performance.is_empty())?;
@@ -46,10 +52,13 @@ pub fn air_model(p: &Platform) -> Option<AirModel> {
         if r.throttle == Throttle::Flank { b.has_flank = true; }
     }
     let mtow = p.mass.as_ref().map(|t| t.value).unwrap_or(2.0 * fuel);
-    let dry = (0.5 * mtow).min(mtow - fuel).max(0.25 * mtow);
+    let dry = phys.and_then(|x| x.mass_empty.as_ref()).map(|t| t.value)
+        .unwrap_or_else(|| (0.5 * mtow).min(mtow - fuel).max(0.25 * mtow));
+    let n_max = phys.and_then(|x| x.load_factor.as_ref()).map(|t| t.value).unwrap_or_else(|| load_factor(p));
     let jet = matches!(e.kind, EngineKind::Turbofan | EngineKind::Turbojet);
-    AirModel::fit(wing, &bands, e.thrust_military, dry, fuel, load_factor(p))
-        .map(|m| AirModel { flow_factor: if jet { JET_FLOW_FACTOR } else { (1.0, 1.0) }, ..m })
+    let reconstructed = e.key.starts_with("dbs:engine:");
+    AirModel::fit(wing, &bands, e.thrust_military, dry, fuel, n_max)
+        .map(|m| AirModel { flow_factor: if jet && !reconstructed { JET_FLOW_FACTOR } else { (1.0, 1.0) }, ..m })
 }
 
 /// Range (m) and endurance (s) of a ferry flight, no wind: start at 300 m at the loiter speed,

@@ -154,7 +154,7 @@ fn calibrate(args: &[String]) -> Result<(), String> {
     let mut rows = Vec::new();
     for r in &refs.aircraft {
         let p = base.platform(&r.key).ok_or(format!("{}: {} not in the base", r.name, r.key))?;
-        let m = scenario::models::air_model(p).ok_or(format!("{}: no flight model", r.name))?;
+        let m = scenario::models::air_model_with(p, base.physics.get(&p.key)).ok_or(format!("{}: no flight model", r.name))?;
         let raw = storm_core::flight::AirModel { flow_factor: (1.0, 1.0), ..m.clone() };
         // Range scales as 1 / flow factor: the raw ratio is the factor that would fit this aircraft.
         let (_, raw_hi, _) = scenario::models::best_range(&raw, refs.reserve);
@@ -417,7 +417,7 @@ fn range(args: &[String]) -> Result<(), String> {
     let base = load_base(&args[2]);
     let needle = args[3].to_lowercase();
     for p in base.platforms.iter().filter(|p| p.name.to_lowercase().contains(&needle)) {
-        let Some(m) = scenario::models::air_model(p) else { println!("{} [{}]: no flight model", p.name, p.key); continue };
+        let Some(m) = scenario::models::air_model_with(p, base.physics.get(&p.key)) else { println!("{} [{}]: no flight model", p.name, p.key); continue };
         let (lo, tlo) = scenario::models::ferry_range(&m, 300.0, 0.0);
         let (h, d, t) = scenario::models::best_range(&m, 0.0);
         println!("{} [{}] {:?} fuel {:.0} kg dry {:.0} kg n {:.1} flow factor {:?} — no reserve: low level {:.0} km ({:.1} h) — best {:.0} m: {:.0} km ({:.1} h)",

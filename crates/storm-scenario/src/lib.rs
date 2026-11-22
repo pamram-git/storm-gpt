@@ -58,7 +58,7 @@ pub fn build(base: &Base, n: usize, seed: u64) -> Result<Engine, String> {
         let alt = if d == Domain::Air { 3000.0 + r(i, 5) * 9000.0 } else if d == Domain::Subsurface { -100.0 } else { 0.0 };
         let id = UnitId(i as u32 + 1);
         let model = if d == Domain::Air {
-            *air.entry(platform).or_insert_with(|| models::air_model(&base.platforms[platform as usize]).map(|m| {
+            *air.entry(platform).or_insert_with(|| models::air_model_with(&base.platforms[platform as usize], base.physics.get(&base.platforms[platform as usize].key)).map(|m| {
                 let fuel = m.fuel_max;
                 (e.add_air_model(m), fuel)
             }))
