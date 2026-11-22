@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 23] = [
+pub const MODELS: [Model; 24] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -176,6 +176,12 @@ pub const MODELS: [Model; 23] = [
               Tritonal 1.05, PBXN-109 1.17, Torpex / HBX 1.30, Composition A-5 1.60, C-4 1.34); otherwise \
               the usual fill of the family: torpedoes 1.30 (aluminised Torpex / HBX type), missiles 1.17 \
               (RDX and aluminium polymer-bonded, PBXN-109 type), gun shells 1.33 (Composition B).",
+    },
+    Model {
+        id: "height-length-v1",
+        doc: "Height of an aircraft or a ship whose height is not published: length x median of the published \
+              height / length ratios of the storm-dbs platforms of the same domain (aircraft: overall height; \
+              ships: highest point above the waterline). Version 1: no shape or type.",
     },
 ];
 
@@ -732,13 +738,26 @@ fn variant_structure(t: &Table, ctx: &Context, link: &str, fields: &[(&'static s
     out
 }
 
+/// height-length-v1.
+fn height_length(t: &Table, ctx: &Context, folder: &str) -> Option<Computed> {
+    if !open_field(t, "height") { return None; }
+    let l = num(t, "length")?;
+    let r: Vec<f64> = ctx.platforms.values().filter(|(f, _)| f == folder).filter_map(|(_, o)| Some(pub_val(o, "height")? / pub_val(o, "length")?)).collect();
+    let n = r.len();
+    let m = median(r)?;
+    Some(Computed { text: None, field: "height", value: (l * m * 100.0).round() / 100.0, unit: "m", model: MODELS[23].id, inputs: vec!["length"],
+        note: format!("longueur × rapport hauteur / longueur médian ({m:.3}) de {n} plateforme(s) du même milieu") })
+}
+
 /// Values the cross-object models derive for one object.
 pub fn cross_object(folder: &str, t: &Table, ctx: &Context) -> Vec<Computed> {
     let mut out = Vec::new();
     match folder {
         "sensors" => out.extend(radar_family(t, ctx)),
         "engines" => out.extend(turbofan_family(t, ctx)),
+        "platforms/surface" => out.extend(height_length(t, ctx, folder)),
         "platforms/air" => {
+            out.extend(height_length(t, ctx, folder));
             out.extend(same_airframe(t, ctx));
             out.extend(family_speed(t, ctx));
             out.extend(variant_structure(t, ctx, "airframe", &[("mass_empty", "kg"), ("fuel_internal", "kg")]));
@@ -771,6 +790,7 @@ pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
             out.extend(rcs_ground(t));
         }
         "platforms/surface" => {
+            out.extend(visual_detection(t));
             out.extend(rcs_ship(t, "displacement_full"));
             out.extend(noise_ross(t));
         }
@@ -889,8 +909,19 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
         for p in paths {
             let text = std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()))?;
             let t: Table = text.parse().map_err(|e| format!("{}: {e}", p.display()))?;
-            let mut computed = compute_object(folder, &t);
-            computed.extend(cross_object(folder, &t, &ctx));
+            // Cross-object values first: the per-object models may use them (a computed height
+            // feeds the visual range).
+            let cross = cross_object(folder, &t, &ctx);
+            let mut aug = t.clone();
+            for c in &cross {
+                let mut q = Table::new();
+                q.insert("value".into(), Value::Float(c.value));
+                q.insert("class".into(), Value::String("C".into()));
+                if c.text.is_none() { aug.insert(c.field.into(), Value::Table(q)); }
+            }
+            let mut computed = compute_object(folder, &aug);
+            computed.retain(|c| !cross.iter().any(|x| x.field == c.field));
+            computed.extend(cross);
             values += computed.len();
             let new = rewrite(&text, &computed);
             if new != text {

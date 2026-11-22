@@ -100,7 +100,19 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>) -> (Wea
     let kind = t.get("kind").and_then(|v| v.as_str()).unwrap_or("");
     let text = t.get("guidance").and_then(|q| q.get("value")).and_then(|v| v.as_str());
     let (g, published) = guidance(kind, text);
-    let class = if kind.contains("torpedo") { WeaponClass::Torpedo } else { WeaponClass::Missile };
+    let class = match kind {
+        "chaff" => WeaponClass::Chaff,
+        "flare" => WeaponClass::Flare,
+        "acoustic-decoy" => WeaponClass::AcousticDecoy,
+        k if k.contains("torpedo") => WeaponClass::Torpedo,
+        _ => WeaponClass::Missile,
+    };
+    if matches!(class, WeaponClass::Chaff | WeaponClass::Flare | WeaponClass::AcousticDecoy) {
+        // Decoys: the engine gives them their bloom, life and strength by kind (lot P5.6).
+        let w = WeaponPhysics { warhead_mass: None, explosive_mass: None, class: Some(class), guidance: None, targets: [false; 4],
+            range_max: None, range_min: None, speed: None, rate_of_fire: traced("rate_of_fire"), kinematics: None, seeker_range: None };
+        return (w, "leurre (paramètres du moteur par type)".to_string());
+    }
     let targets = match kind {
         "air-to-air-missile" | "surface-to-air-missile" => [true, false, false, false],
         "anti-ship-missile" => [false, true, false, false],

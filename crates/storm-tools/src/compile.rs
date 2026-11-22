@@ -582,7 +582,8 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
         fun.push_str(&row(label, ok.iter().map(|p| p.name.as_str()).collect(), ko.iter().map(|p| p.name.clone()).collect()));
     }
     for (prefix, label) in [("dbs:munition:", "Munitions actives (portée, cinématique ou vitesse)"), ("dbs:weapon:", "Canons actifs (portée et vitesse initiale)")] {
-        let list: Vec<(&String, &WeaponPhysics)> = weapon_physics.iter().filter(|(k, _)| k.starts_with(prefix)).collect();
+        let decoy = |w: &WeaponPhysics| matches!(w.class, Some(WeaponClass::Chaff | WeaponClass::Flare | WeaponClass::AcousticDecoy));
+        let list: Vec<(&String, &WeaponPhysics)> = weapon_physics.iter().filter(|(k, w)| k.starts_with(prefix) && !decoy(w)).collect();
         let active = |w: &WeaponPhysics| w.class.is_some() && w.range_max.as_ref().is_some_and(|r| r.value > 0.0) && w.speed.is_some();
         let (ok, ko): (Vec<_>, Vec<_>) = list.iter().partition(|(_, w)| active(w));
         fun.push_str(&row(label, ok.iter().map(|(k, _)| k.as_str()).collect(), ko.iter().map(|(k, _)| format!("`{k}`")).collect()));
@@ -590,6 +591,9 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
         fun.push_str(&row(&format!("{} avec explosif", if prefix.ends_with("munition:") { "Munitions" } else { "Canons" }),
                           ok.iter().map(|(k, _)| k.as_str()).collect(), ko.iter().map(|(k, _)| format!("`{k}`")).collect()));
     }
+    let decoys: Vec<&String> = weapon_physics.iter().filter(|(_, w)| matches!(w.class, Some(WeaponClass::Chaff | WeaponClass::Flare | WeaponClass::AcousticDecoy))).map(|(k, _)| k).collect();
+    let (ok, ko): (Vec<&Platform>, Vec<&Platform>) = platforms.iter().filter(|p| matches!(p.domain, Domain::Air | Domain::Surface)).partition(|p| physics.get(&p.key).is_some_and(|ph| ph.stores.iter().any(|s| s.count.value > 0 && decoys.contains(&&s.weapon))));
+    fun.push_str(&row("Avions et navires dotés de leurres", ok.iter().map(|p| p.name.as_str()).collect(), ko.iter().map(|p| p.name.clone()).collect()));
     let armed: Vec<&Platform> = platforms.iter().filter(|p| !p.weapons.is_empty()).collect();
     let (ok, ko): (Vec<&&Platform>, Vec<&&Platform>) = armed.iter().partition(|p| physics.get(&p.key).is_some_and(|ph| ph.stores.iter().any(|s| s.count.value > 0)));
     fun.push_str(&row("Plateformes armées par défaut (sans liste d'emports du scénario)", ok.iter().map(|p| p.name.as_str()).collect(), ko.iter().map(|p| p.name.clone()).collect()));

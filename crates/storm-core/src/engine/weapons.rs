@@ -743,7 +743,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
     let mut ended: Vec<(u32, Result<(), Loss>)> = Vec::new();
     let mut seeker_events = Vec::new();
     let month = crate::acoustic::month_of(epoch.unix_start + t.0 as f64 * crate::time::TICK_S);
-    let env = SeekerEnv { units: &units, sigs: &sigs, fits: &fits, smodels: &smodels, seed: clock.seed, acoustics: &acoustics, month };
+    let env = SeekerEnv { units: &units, sigs: &sigs, fits: &fits, smodels: &smodels, seed: clock.seed, acoustics: &acoustics, month, air: &air.0 };
     let mun_decoys = mun.decoys.clone();
     for (&mid, m) in mun.live.iter_mut() {
         let Some(wm) = models.0.get(m.weapon as usize) else { ended.push((mid, Err(Loss::Missed))); continue };
@@ -1043,6 +1043,7 @@ struct SeekerEnv<'a> {
     seed: u64,
     acoustics: &'a sense::Acoustics,
     month: u32,
+    air: &'a [crate::flight::AirModel],
 }
 
 impl SeekerEnv<'_> {
@@ -1060,7 +1061,10 @@ impl SeekerEnv<'_> {
                 let rcs = sig.map(|s| sense::aspect(&s.rcs, rel, elev)).unwrap_or(SEEKER_REF_RCS).max(1e-4);
                 (sk.range * math::sqrt(math::sqrt(rcs / SEEKER_REF_RCS))).min(cap)
             }
-            SeekerKind::Infrared => (sk.range * sig.map(|s| sense::aspect(&s.ir, rel, elev)).unwrap_or(SEEKER_REF_IR) / SEEKER_REF_IR).min(cap),
+            SeekerKind::Infrared => {
+                let ab = if sense::on_afterburner(u, self.air) { sense::IR_AFTERBURNER } else { 1.0 };
+                (sk.range * ab * sig.map(|s| sense::aspect(&s.ir, rel, elev)).unwrap_or(SEEKER_REF_IR) / SEEKER_REF_IR).min(cap)
+            }
             SeekerKind::Optical => (sk.range * sig.map(|s| sense::aspect(&s.visual, rel, elev)).unwrap_or(SEEKER_REF_IR) / SEEKER_REF_IR).min(cap),
             SeekerKind::AntiRadiation => {
                 let emitting = self.fits.0.get(&u.id).is_some_and(|v| v.iter().any(|f| f.on && self.smodels.0.get(f.model as usize).is_some_and(|x| x.emitter.is_some())));

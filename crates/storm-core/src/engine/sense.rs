@@ -417,6 +417,20 @@ fn bearing(a: &Unit, b: &Unit) -> f64 {
     math::atan2(math::wrap_pi(b.lon - a.lon) * math::cos(0.5 * (a.lat + b.lat)), b.lat - a.lat)
 }
 
+/// Infrared detection range of an aircraft on afterburner, relative to military power: about
+/// 2.85 (OLS-35 against an F-16-type target from the rear: 85 to 100 km on afterburner, 30 to
+/// 35 km at maximum dry power, www1.ru, 14/09/2024). The afterburning plume radiates about eight
+/// times as much in the 3-5 µm band.
+pub const IR_AFTERBURNER: f64 = 2.85;
+
+/// True when an aircraft flies faster than its top speed without afterburner at its altitude,
+/// which needs afterburner (or emergency) power.
+pub fn on_afterburner(u: &Unit, air: &[crate::flight::AirModel]) -> bool {
+    let super::Motion::Air(i) = u.motion else { return false };
+    let Some(m) = air.get(i as usize) else { return false };
+    m.v_max(u.alt) > m.v_mil(u.alt) + 1.0 && u.spd > m.v_mil(u.alt) + 1.0
+}
+
 /// Probability of one look of an optical sensor (eye, camera, thermal imager), and the
 /// classification it reaches (decision 3 of lot P4: reference ranges, physical factors).
 /// - The reference ranges are the target's daylight clear-air ranges by aspect (imported), stretched
@@ -427,12 +441,13 @@ fn bearing(a: &Unit, b: &Unit) -> f64 {
 ///   again as far in haze, not through rain or snow); a solid cloud layer between sensor and
 ///   target hides it.
 #[allow(clippy::too_many_arguments)]
-fn optical(m: &SensorModel, sg: &Signature, s: &Unit, tg: &Unit, r: f64, lux: f64, env: &Light, k_sig: f64) -> (f64, Class) {
+fn optical(m: &SensorModel, sg: &Signature, s: &Unit, tg: &Unit, r: f64, lux: f64, env: &Light, k_sig: f64, afterburner: bool) -> (f64, Class) {
     let ir = m.kind == SensorKind::Infrared;
     let rel = bearing(tg, s) - tg.hdg;
     let elev = math::atan2(s.alt - tg.alt, r.max(1.0));
     let (det, cls) = if ir { (aspect(&sg.ir, rel, elev), aspect(&sg.ir_class, rel, elev)) } else { (aspect(&sg.visual, rel, elev), aspect(&sg.visual_class, rel, elev)) };
     if det <= 0.0 { return (0.0, Class::Detected); }
+    let k_sig = if ir && afterburner { k_sig * IR_AFTERBURNER } else { k_sig };
     let (det, cls) = (det * k_sig, cls * k_sig);
     let (zd, zc) = (math::sqrt(m.zoom.0.max(1.0)), math::sqrt(m.zoom.1.max(1.0)));
     let light: f64 = if ir { 1.0 } else { (0.3 + 0.175 * math::log10(lux.max(1e-6))).clamp(0.05, 1.0) };
@@ -859,7 +874,8 @@ type CommEmitters = BTreeMap<UnitId, Vec<(Emitter, (f64, f64))>>;
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModels>, fits: Res<Fits>, sigs: Res<Signatures>,
                      weather: Res<super::WeatherData>, epoch: Res<super::Epoch>, land: Res<super::LandData>, acoustics: Res<Acoustics>, los: Res<LosMemo>,
-                     jammers: Res<Jammers>, bf: Res<super::combat::Battlefield>, mut pics: ResMut<Pictures>, mut comms: ResMut<super::comms::Comms>) {
+                     jammers: Res<Jammers>, bf: Res<super::combat::Battlefield>, mut pics: ResMut<Pictures>, mut comms: ResMut<super::comms::Comms>,
+                     air: Res<super::AirModels>) {
     let t = clock.tick;
     let second = t.0 / 100;
     // Units in id order, with their domain; a grid of the alive ones.
@@ -970,7 +986,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                                 let Some(&sg) = sigs.of.get(&tg.id) else { continue };
                                 // Ground targets (lot P6.4): moving, firing or hidden under cover.
                                 let k = if doms[j] == LAND { bf.sign_factor(t, tg, land.0.cover(tg.lat, tg.lon)) } else { 1.0 };
-                                optical(m, &sigs.models[sg as usize], s, tg, r, light.unwrap_or(1.0), &env, k)
+                                optical(m, &sigs.models[sg as usize], s, tg, r, light.unwrap_or(1.0), &env, k, on_afterburner(tg, &air.0))
                             }
                             SensorKind::SonarPassive | SensorKind::SonarActive if m.sonar.is_some() => {
                                 let Some(&sg) = sigs.of.get(&tg.id) else { continue };
