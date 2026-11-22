@@ -471,6 +471,26 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     }
     report.push_str(&format!("\n## Armes ({}, {})\n\n{}\n\nDotations manquantes :\n\n{}\n", crate::weapons::CALIB_MODEL, crate::weapons::SEEKER_MODEL,
         weapon_lines.join("\n"), store_lines.join("\n")));
+    // Functional state of the compiled base: what the engine can actually use (goal: 100 %).
+    let mut fun = String::from("\n## Fonctionnalité de la base compilée\n\nObjectif : 100 % sur chaque ligne (une ligne incomplète liste ce qui manque).\n\n| Élément | Fonctionnel | Total | Manque |\n|---|---|---|---|\n");
+    let row = |label: &str, ok: Vec<&str>, ko: Vec<String>| format!("| {label} | {} | {} | {} |\n", ok.len(), ok.len() + ko.len(), if ko.is_empty() { "—".into() } else { ko.join(", ") });
+    for (dom, label) in [(Domain::Air, "Aéronefs qui volent (performances)"), (Domain::Surface, "Navires propulsés"), (Domain::Subsurface, "Sous-marins propulsés")] {
+        let (ok, ko): (Vec<&Platform>, Vec<&Platform>) = platforms.iter().filter(|p| p.domain == dom).partition(|p| p.propulsion.is_some());
+        fun.push_str(&row(label, ok.iter().map(|p| p.name.as_str()).collect(), ko.iter().map(|p| p.name.clone()).collect()));
+    }
+    for (prefix, label) in [("dbs:munition:", "Munitions actives (portée, cinématique ou vitesse)"), ("dbs:weapon:", "Canons actifs (portée et vitesse initiale)")] {
+        let list: Vec<(&String, &WeaponPhysics)> = weapon_physics.iter().filter(|(k, _)| k.starts_with(prefix)).collect();
+        let active = |w: &WeaponPhysics| w.class.is_some() && w.range_max.as_ref().is_some_and(|r| r.value > 0.0) && w.speed.is_some();
+        let (ok, ko): (Vec<_>, Vec<_>) = list.iter().partition(|(_, w)| active(w));
+        fun.push_str(&row(label, ok.iter().map(|(k, _)| k.as_str()).collect(), ko.iter().map(|(k, _)| format!("`{k}`")).collect()));
+        let (ok, ko): (Vec<_>, Vec<_>) = list.iter().partition(|(_, w)| w.explosive_mass.as_ref().is_some_and(|x| x.value > 0.0));
+        fun.push_str(&row(&format!("{} avec explosif", if prefix.ends_with("munition:") { "Munitions" } else { "Canons" }),
+                          ok.iter().map(|(k, _)| k.as_str()).collect(), ko.iter().map(|(k, _)| format!("`{k}`")).collect()));
+    }
+    let armed: Vec<&Platform> = platforms.iter().filter(|p| !p.weapons.is_empty()).collect();
+    let (ok, ko): (Vec<&&Platform>, Vec<&&Platform>) = armed.iter().partition(|p| physics.get(&p.key).is_some_and(|ph| ph.stores.iter().any(|s| s.count.value > 0)));
+    fun.push_str(&row("Plateformes armées par défaut (sans liste d'emports du scénario)", ok.iter().map(|p| p.name.as_str()).collect(), ko.iter().map(|p| p.name.clone()).collect()));
+    report.push_str(&fun);
     let base = Base { format: BASE_FORMAT, theatre: "storm-dbs".into(), year: 2026, platforms, sensors, weapons, formations, comms, physics, weapon_physics };
     Ok((base, report))
 }

@@ -128,7 +128,7 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>) -> (Wea
 /// Physics of a gun; `targets` from the domains of its carriers.
 pub fn gun(traced: &dyn Fn(&str) -> Option<Traced<f64>>, targets: [bool; 4]) -> WeaponPhysics {
     WeaponPhysics {
-        warhead_mass: None, explosive_mass: None, class: Some(WeaponClass::Gun), guidance: Some(Guidance::Unguided), targets,
+        warhead_mass: None, explosive_mass: traced("shell_explosive_mass"), class: Some(WeaponClass::Gun), guidance: Some(Guidance::Unguided), targets,
         range_max: traced("range_max").or_else(|| traced("range_effective")), range_min: None,
         speed: traced("muzzle_velocity"), rate_of_fire: traced("rate_of_fire"), kinematics: None, seeker_range: None,
     }

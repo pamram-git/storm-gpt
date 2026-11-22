@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 8] = [
+pub const MODELS: [Model; 11] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -76,6 +76,24 @@ pub const MODELS: [Model; 8] = [
               in storm-dbs. Families: torpedo (bulk charge), anti-air missile (air-to-air and surface-to-air, \
               fragmentation or rod), strike missile (anti-ship and land-attack, penetrating or blast). \
               The ratio is recomputed from the repository at each run, so a newly published fill refines it.",
+    },
+    Model {
+        id: "warhead-fraction-v1",
+        doc: "Warhead mass of a munition whose warhead is not published: launch mass times the mean ratio \
+              warhead / launch mass of the munitions of the same family (as explosive-fraction-v1) whose two \
+              masses are published in storm-dbs; recomputed at each run.",
+    },
+    Model {
+        id: "torpedo-density-v1",
+        doc: "Mass of a torpedo whose mass is not published: mean density of the torpedoes whose mass, \
+              diameter and length are published in storm-dbs, times the volume of the cylinder of the same \
+              diameter and length (a torpedo is a cylinder close to neutral buoyancy, about 1.3 t/m3).",
+    },
+    Model {
+        id: "shell-fill-v1",
+        doc: "Explosive fill of the high-explosive shell of a gun whose fill is not published: k d^3, d the \
+              calibre, k the geometric mean of fill / d^3 over the guns whose HE fill is published in storm-dbs \
+              (geometric similarity of shells: mass and fill grow as the cube of the calibre).",
     },
 ];
 
@@ -288,6 +306,96 @@ pub fn explosive_fractions(munitions: &[(String, Table)]) -> Fractions {
     acc.into_iter().map(|(f, (sum, keys))| (f, (sum / keys.len() as f64, keys))).collect()
 }
 
+/// A value usable as a published reference: class P only.
+fn pub_val(t: &Table, f: &str) -> Option<f64> {
+    let q = t.get(f)?.as_table()?;
+    if q.get("class")?.as_str()? != "P" { return None; }
+    match q.get("value")? { Value::Float(x) => Some(*x), Value::Integer(i) => Some(*i as f64), _ => None }
+}
+
+/// True when the field may receive a computed value: absent, unknown (I) or already computed (C).
+fn open_field(t: &Table, f: &str) -> bool {
+    matches!(t.get(f).and_then(Value::as_table).and_then(|q| q.get("class")).and_then(Value::as_str), None | Some("I") | Some("C"))
+}
+
+/// Mean warhead / launch mass ratio by family, from the published pairs.
+pub fn warhead_fractions(munitions: &[(String, Table)]) -> Fractions {
+    let mut acc: std::collections::BTreeMap<&'static str, (f64, Vec<String>)> = Default::default();
+    for (key, t) in munitions {
+        if let (Some(f), Some(w), Some(m)) = (warhead_family(t), pub_val(t, "warhead_mass"), pub_val(t, "mass")) && m > 0.0 {
+            let e = acc.entry(f).or_default();
+            e.0 += w / m;
+            e.1.push(key.clone());
+        }
+    }
+    acc.into_iter().map(|(f, (sum, keys))| (f, (sum / keys.len() as f64, keys))).collect()
+}
+
+/// warhead-fraction-v1.
+pub fn warhead_fill(t: &Table, fr: &Fractions) -> Option<Computed> {
+    if !open_field(t, "warhead_mass") { return None; }
+    let m = num(t, "mass")?;
+    let (ratio, refs) = fr.get(warhead_family(t)?)?;
+    if m <= 0.0 { return None; }
+    let pct = (ratio * 1000.0).round() / 10.0;
+    Some(Computed {
+        field: "warhead_mass", value: round_sig(m * ratio), unit: "kg", model: MODELS[8].id, inputs: vec!["mass"],
+        note: format!("{} % de la masse au lancement, moyenne des munitions de la même famille : {}", format!("{pct}").replace('.', ","), refs.join(", ")),
+    })
+}
+
+fn cylinder(t: &Table, pubonly: bool) -> Option<f64> {
+    let (d, l) = if pubonly { (pub_val(t, "diameter")?, pub_val(t, "length")?) } else { (num(t, "diameter")?, num(t, "length")?) };
+    (d > 0.0 && l > 0.0).then(|| std::f64::consts::PI * d * d / 4.0 * l)
+}
+
+/// Mean density of the torpedoes with published mass and dimensions.
+pub fn torpedo_density(munitions: &[(String, Table)]) -> Option<(f64, Vec<String>)> {
+    let mut sum = 0.0;
+    let mut keys = Vec::new();
+    for (key, t) in munitions {
+        if warhead_family(t) != Some("torpedo") { continue; }
+        if let (Some(m), Some(v)) = (pub_val(t, "mass"), cylinder(t, true)) { sum += m / v; keys.push(key.clone()); }
+    }
+    (!keys.is_empty()).then(|| (sum / keys.len() as f64, keys))
+}
+
+/// torpedo-density-v1.
+pub fn torpedo_mass(t: &Table, rho: &Option<(f64, Vec<String>)>) -> Option<Computed> {
+    if warhead_family(t) != Some("torpedo") || !open_field(t, "mass") { return None; }
+    let (rho, refs) = rho.as_ref()?;
+    let v = cylinder(t, false)?;
+    Some(Computed {
+        field: "mass", value: round_sig(rho * v), unit: "kg", model: MODELS[9].id, inputs: vec!["diameter", "length"],
+        note: format!("masse volumique moyenne {} kg/m³ des torpilles {}", rho.round(), refs.join(", ")),
+    })
+}
+
+/// Geometric mean of HE fill / calibre^3 over the guns with a published fill.
+pub fn shell_constant(guns: &[(String, Table)]) -> Option<(f64, Vec<String>)> {
+    let mut logs = 0.0;
+    let mut keys = Vec::new();
+    for (key, t) in guns {
+        if let (Some(e), Some(d)) = (pub_val(t, "shell_explosive_mass"), pub_val(t, "caliber")) && e > 0.0 && d > 0.0 {
+            logs += math::log10(e / (d * d * d));
+            keys.push(key.clone());
+        }
+    }
+    (!keys.is_empty()).then(|| (math::pow(10.0, logs / keys.len() as f64), keys))
+}
+
+/// shell-fill-v1.
+pub fn shell_fill(t: &Table, k: &Option<(f64, Vec<String>)>) -> Option<Computed> {
+    if !open_field(t, "shell_explosive_mass") { return None; }
+    let (k, refs) = k.as_ref()?;
+    let d = num(t, "caliber")?;
+    if d <= 0.0 { return None; }
+    Some(Computed {
+        field: "shell_explosive_mass", value: round_sig(k * d * d * d), unit: "kg", model: MODELS[10].id, inputs: vec!["caliber"],
+        note: format!("obus explosif : k d³, k = {} kg/m³ tiré des charges publiées de {}", k.round(), refs.join(", ")),
+    })
+}
+
 /// explosive-fraction-v1: explosive fill from the warhead mass and the family ratio.
 pub fn explosive_fill(t: &Table, fr: &Fractions) -> Option<Computed> {
     if let Some(q) = t.get("explosive_mass").and_then(Value::as_table)
@@ -351,7 +459,9 @@ pub fn rewrite(text: &str, computed: &[Computed]) -> String {
         b.starts_with('[') && !b.starts_with("[[") && b.contains("class = \"C\"")
             && b.lines().any(|l| l.strip_prefix("model = \"").and_then(|m| m.strip_suffix('"')).is_some_and(known))
     };
-    let kept: Vec<String> = blocks.into_iter().filter(|b| !generated(b)).collect();
+    // A computed value replaces the unknown (class I) table of the same field.
+    let replaced = |b: &str| computed.iter().any(|c| b.starts_with(&format!("[{}]\n", c.field)) && b.contains("class = \"I\""));
+    let kept: Vec<String> = blocks.into_iter().filter(|b| !generated(b) && !replaced(b)).collect();
     let mut out = String::new();
     let mut inserted = computed.is_empty();
     for b in kept {
@@ -415,9 +525,48 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
             items.push((key, t));
         }
         let fr = explosive_fractions(&items);
+        let wf = warhead_fractions(&items);
+        let rho = torpedo_density(&items);
         for (p, (_, t)) in paths.iter().zip(&items) {
             let text = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
-            let computed: Vec<Computed> = explosive_fill(t, &fr).into_iter().collect();
+            // Chain: launch mass (torpedoes), then warhead, then fill, each feeding the next.
+            let mut t = t.clone();
+            let mut computed: Vec<Computed> = Vec::new();
+            for step in [0, 1, 2] {
+                let c = match step { 0 => torpedo_mass(&t, &rho), 1 => warhead_fill(&t, &wf), _ => explosive_fill(&t, &fr) };
+                if let Some(c) = c {
+                    let mut q = Table::new();
+                    q.insert("value".into(), Value::Float(c.value));
+                    q.insert("class".into(), Value::String("C".into()));
+                    t.insert(c.field.into(), Value::Table(q));
+                    computed.push(c);
+                }
+            }
+            values += computed.len();
+            let new = rewrite(&text, &computed);
+            if new != text {
+                std::fs::write(p, &new).map_err(|e| format!("{}: {e}", p.display()))?;
+                changed += 1;
+            }
+        }
+    }
+    // Guns: HE shell fill from the published fills.
+    let dir = root.join("weapons");
+    if let Ok(rd) = std::fs::read_dir(&dir) {
+        let mut paths: Vec<_> = rd.filter_map(|e| e.ok().map(|e| e.path()))
+            .filter(|p| p.extension().is_some_and(|x| x == "toml")).collect();
+        paths.sort();
+        let mut items = Vec::new();
+        for p in &paths {
+            let text = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
+            let t: Table = text.parse().map_err(|e| format!("{}: {e}", p.display()))?;
+            let key = t.get("key").and_then(Value::as_str).unwrap_or_default().to_string();
+            items.push((key, t));
+        }
+        let k = shell_constant(&items);
+        for (p, (_, t)) in paths.iter().zip(&items) {
+            let text = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
+            let computed: Vec<Computed> = shell_fill(t, &k).into_iter().collect();
             values += computed.len();
             let new = rewrite(&text, &computed);
             if new != text {
@@ -519,6 +668,24 @@ mod tests {
         assert_eq!(b.value, 63.1); // 145 * 97.5 / 224
         assert!(explosive_fill(&items[0].1, &fr).is_none()); // published fill kept
         assert!(explosive_fill(&items[3].1, &fr).is_none()); // no anti-air reference
+    }
+
+    #[test]
+    fn warhead_torpedo_and_shell_models() {
+        let tb = |src: &str| -> Table { src.parse().unwrap() };
+        let pv = |f: &str, v: f64| format!("[{f}]\nvalue = {v:?}\nunit = \"x\"\nclass = \"P\"\nsource = \"x\"\n");
+        let a = ("a".to_string(), tb(&format!("key = \"a\"\nkind = \"air-to-air-missile\"\n{}{}", pv("mass", 160.0), pv("warhead_mass", 20.0))));
+        let b = ("b".to_string(), tb(&format!("key = \"b\"\nkind = \"air-to-air-missile\"\n{}[warhead_mass]\nclass = \"I\"\n", pv("mass", 190.0))));
+        let w = warhead_fill(&b.1, &warhead_fractions(&[a, b.clone()])).unwrap();
+        assert_eq!(w.value, 23.8); // 190 * 20 / 160
+        assert!(!rewrite("key = \"b\"\n[warhead_mass]\nclass = \"I\"\n", &[w]).contains("class = \"I\""));
+        let t1 = ("t1".to_string(), tb(&format!("key = \"t1\"\nkind = \"heavyweight-torpedo\"\n{}{}{}", pv("mass", 1663.0), pv("diameter", 0.533), pv("length", 5.79))));
+        let t2 = tb(&format!("key = \"t2\"\nkind = \"heavyweight-torpedo\"\n{}{}", pv("diameter", 0.533), pv("length", 7.9)));
+        let m = torpedo_mass(&t2, &torpedo_density(&[t1])).unwrap();
+        assert!((m.value - 2270.0).abs() < 10.0, "{}", m.value);
+        let g = ("g".to_string(), tb(&format!("key = \"g\"\n{}{}", pv("caliber", 0.1), pv("shell_explosive_mass", 1.5))));
+        let h = tb(&format!("key = \"h\"\n{}", pv("caliber", 0.05)));
+        assert_eq!(shell_fill(&h, &shell_constant(&[g])).unwrap().value, 0.187); // 1.5 / 8 = 0.1875, 3 significant digits
     }
 
     #[test]
