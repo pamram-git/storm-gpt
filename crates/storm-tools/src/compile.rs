@@ -181,6 +181,43 @@ fn signatures(t: &Table) -> Option<Signatures> {
     Some(Signatures { visual_detection: vis.map(all), visual_classification: vis.map(|v| all(v / 4.0)), noise, sonar_active: sonar, ..Default::default() })
 }
 
+/// ir-thrust-v1: infrared reference ranges of an aircraft from its total military thrust. The
+/// engine reads, by aspect, the range at which a reference sensor detects the target (an
+/// infrared seeker reaches its published range against a target of SEEKER_REF_IR). Rear: a
+/// typical fighter (geometric mean of the military thrust of the storm-dbs fighters) is set at
+/// SEEKER_REF_IR; the radiant intensity of the hot parts and plume grows as the thrust and the
+/// range of a point source as the square root of the intensity, so R = SEEKER_REF_IR x
+/// sqrt(T / T_ref). Front: 50 / 90 of the rear range, the published front / rear detection ranges
+/// of a subsonic fighter by the PIRATE IRST (Wikipedia, Infrared search and track). Side and top:
+/// the rear value (the plume is seen whole). Classification: 65 % of detection, the share
+/// manufacturers give for identification (same source). Version 1: military power, no
+/// afterburner, no speed or altitude effect.
+pub const IR_MODEL: &str = "ir-thrust-v1";
+const IR_FRONT_SHARE: f64 = 50.0 / 90.0;
+const IR_CLASS_SHARE: f64 = 0.65;
+fn ir_signatures(platforms: &mut [Platform]) -> Vec<String> {
+    let thrust = |p: &Platform| p.propulsion.as_ref().and_then(|e| e.value.first()).and_then(|e| e.thrust_military).filter(|t| *t > 0.0);
+    let fighters: Vec<f64> = platforms.iter().filter(|p| p.domain == Domain::Air && p.class == "fighter").filter_map(thrust).collect();
+    if fighters.is_empty() { return Vec::new(); }
+    let t_ref = storm_core::math::exp(fighters.iter().map(|t| storm_core::math::ln(*t)).sum::<f64>() / fighters.len() as f64);
+    let r0 = storm_core::engine::weapons::SEEKER_REF_IR;
+    let mut lines = vec![format!("Poussée de référence (moyenne géométrique de {} chasseurs) : {:.1} kN, portée arrière {:.0} km.", fighters.len(), t_ref / 1000.0, r0 / 1000.0)];
+    for p in platforms.iter_mut().filter(|p| p.domain == Domain::Air) {
+        let Some(t) = thrust(p) else { continue };
+        let rear = r0 * storm_core::math::sqrt(t / t_ref);
+        let front = rear * IR_FRONT_SHARE;
+        let det = Aspects { front, side: rear, rear, top: rear };
+        let cls = Aspects { front: front * IR_CLASS_SHARE, side: rear * IR_CLASS_SHARE, rear: rear * IR_CLASS_SHARE, top: rear * IR_CLASS_SHARE };
+        let mut sg = p.signatures.as_ref().map(|s| s.value.clone()).unwrap_or_default();
+        sg.ir_detection = Some(det);
+        sg.ir_classification = Some(cls);
+        let origin = p.signatures.as_ref().map(|s| match &s.source { Source::Reconstructed { origin, .. } => format!("{origin}, {IR_MODEL}"), _ => IR_MODEL.to_string() }).unwrap_or_else(|| IR_MODEL.to_string());
+        p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin }, Confidence::Estimated));
+        lines.push(format!("- **{}** : poussée {:.1} kN, détection infrarouge {:.1} km de face, {:.1} km de l'arrière.", p.name, t / 1000.0, front / 1000.0, rear / 1000.0));
+    }
+    lines
+}
+
 /// staying-power-beall-v1: explosive (kg TNT) that puts a ship out of action, Beall's fit on
 /// historical damage (NPS thesis, 1990, as reproduced by Hatzopoulos, NPS 1990):
 /// SP = 0.070 × D^(1/3) thousand-pound-bomb equivalents (one = 660 lb, 299.4 kg, of TNT), D the
@@ -221,7 +258,9 @@ fn platform_gaps(domain: Domain, p: &Platform) -> Vec<&'static str> {
         Domain::Facility => {}
     }
     if p.signatures.as_ref().is_none_or(|s| s.value.visual_detection.is_none()) { g.push("signature visuelle"); }
-    g.push("signature infrarouge (modèle physique du moteur, à venir)");
+    if p.signatures.as_ref().is_none_or(|s| s.value.ir_detection.is_none()) {
+        g.push(if domain == Domain::Air { "signature infrarouge (pas de poussée connue)" } else { "signature infrarouge (valeurs par défaut du moteur ; modèle pour navires et véhicules à venir)" });
+    }
     g
 }
 
@@ -429,6 +468,8 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     for g in 0..2 {
         perf_lines.push(format!("\nFacteur moyen des {} (moyenne géométrique de {} avions recalés) : {:.2}.", GROUP_NAMES[g], counts[g], means[g]));
     }
+    // Infrared signature (ir-thrust-v1), once the thrust of every aircraft is known.
+    let ir_lines = ir_signatures(&mut platforms);
     // Gaps are listed once the propulsion is known.
     for p in &platforms {
         let gaps = platform_gaps(p.domain, p);
@@ -458,6 +499,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     dangling.dedup();
     report.push_str(&format!("\n## Propulsion des navires et sous-marins ({SEA_MODEL})\n\n{}\n", sea_lines.join("\n")));
     report.push_str(&format!("\n## Performances des avions ({})\n\n{}\n", crate::perf::MODEL, perf_lines.join("\n")));
+    report.push_str(&format!("\n## Signature infrarouge des avions ({IR_MODEL})\n\n{}\n", ir_lines.join("\n")));
     report.push_str(&format!("\n## Contenu\n\n{} plateformes, {} capteurs, {} armes et munitions, {} moyens de communication, {} formations.\n",
         platforms.len(), sensors.len(), weapons.len(), comms.len(), formations.len()));
     report.push_str("\n## Hypothèses de la version 1 (à revoir)\n\n- SER : une seule valeur reprise pour les quatre aspects (frontale des aéronefs, médiane des navires).\n- Portée de référence des radars (50 % contre 5 m²) = portée contre 1 m² × 5^¼.\n- Armes et munitions : portée publiée rangée comme portée contre la surface faute de domaine de cible dans storm-dbs.\n- Liaisons : qualité « image tactique » et latence « normale » par défaut (classe de valeur absente de storm-dbs).\n");

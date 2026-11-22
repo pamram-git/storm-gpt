@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 22] = [
+pub const MODELS: [Model; 23] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -167,6 +167,15 @@ pub const MODELS: [Model; 22] = [
               Laboratory, Introduction to Radar Systems, 'Examples of radar cross sections'), placed at a \
               representative length of 4.5 m, proportional to the square of the length. Version 1: size \
               only, no shape, armour slope or band.",
+    },
+    Model {
+        id: "tnt-equivalence-v1",
+        doc: "TNT equivalence factor of an explosive fill (the engine reads explosive masses as TNT): \
+              relative effectiveness of the published fill (field `explosive_type`) from the table of \
+              Wikipedia, TNT equivalent (TNT 1.00, Composition B 1.33, RDX 1.60, HMX 1.70, Octol 1.54, \
+              Tritonal 1.05, PBXN-109 1.17, Torpex / HBX 1.30, Composition A-5 1.60, C-4 1.34); otherwise \
+              the usual fill of the family: torpedoes 1.30 (aluminised Torpex / HBX type), missiles 1.17 \
+              (RDX and aluminium polymer-bonded, PBXN-109 type), gun shells 1.33 (Composition B).",
     },
 ];
 
@@ -491,6 +500,28 @@ pub fn explosive_fill(t: &Table, fr: &Fractions) -> Option<Computed> {
         note: format!("{} % de la charge, moyenne des charges publiées de la même famille : {}",
                       format!("{pct}").replace('.', ","), refs.join(", ")),
     })
+}
+
+/// tnt-equivalence-v1: factor of a munition (`gun` true for a gun's shell).
+const RE_TABLE: [(&str, f64); 10] = [("TNT", 1.00), ("Composition B", 1.33), ("RDX", 1.60), ("HMX", 1.70), ("Octol", 1.54), ("Tritonal", 1.05),
+    ("PBXN-109", 1.17), ("Torpex", 1.30), ("Composition A-5", 1.60), ("C-4", 1.34)];
+pub fn tnt_factor(t: &Table, gun: bool) -> Option<Computed> {
+    if !open_field(t, "tnt_factor") { return None; }
+    if let Some((name, f)) = text(t, "explosive_type").and_then(|e| RE_TABLE.iter().find(|(n, _)| e.eq_ignore_ascii_case(n))) {
+        return Some(Computed { text: None, field: "tnt_factor", value: *f, unit: "1", model: MODELS[22].id, inputs: vec!["explosive_type"],
+            note: format!("efficacité relative publiée de l'explosif ({name})") });
+    }
+    let (f, why) = if gun {
+        num(t, "shell_explosive_mass")?;
+        return Some(Computed { text: None, field: "tnt_factor", value: 1.33, unit: "1", model: MODELS[22].id, inputs: vec!["shell_explosive_mass"],
+            note: "obus explosif : chargement usuel en composition B".into() });
+    } else {
+        match warhead_family(t)? {
+            "torpedo" => (1.30, "torpille : explosif aluminisé usuel (type Torpex, HBX)"),
+            _ => (1.17, "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"),
+        }
+    };
+    Some(Computed { text: None, field: "tnt_factor", value: f, unit: "1", model: MODELS[22].id, inputs: vec!["kind"], note: why.into() })
 }
 
 /// sonar-ts-v1: target strength of a submarine.
@@ -889,6 +920,7 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
             // Chain: launch mass (torpedoes), then warhead, then fill, each feeding the next.
             let mut t = t.clone();
             let mut computed: Vec<Computed> = Vec::new();
+            computed.extend(tnt_factor(&t, false));
             for step in [0, 1, 2] {
                 let c = match step { 0 => torpedo_mass(&t, &rho), 1 => warhead_fill(&t, &wf), _ => explosive_fill(&t, &fr) };
                 if let Some(c) = c {
@@ -923,7 +955,15 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
         let k = shell_constant(&items);
         for (p, (_, t)) in paths.iter().zip(&items) {
             let text = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
-            let computed: Vec<Computed> = shell_fill(t, &k).into_iter().collect();
+            let mut computed: Vec<Computed> = shell_fill(t, &k).into_iter().collect();
+            let mut t2 = t.clone();
+            if let Some(c) = computed.first() {
+                let mut q = Table::new();
+                q.insert("value".into(), Value::Float(c.value));
+                q.insert("class".into(), Value::String("C".into()));
+                t2.insert(c.field.into(), Value::Table(q));
+            }
+            computed.extend(tnt_factor(&t2, true));
             values += computed.len();
             let new = rewrite(&text, &computed);
             if new != text {
@@ -973,6 +1013,16 @@ mod tests {
         let c = cross_object("platforms/air", &jet("new", "Flanker-H", "airframe = \"dbs:aircraft:old\""), &ctx);
         assert!(c.iter().any(|c| c.field == "range_internal_altitude" && c.value == 2400000.0));
         assert!(c.iter().any(|c| c.field == "speed_max_sea_level" && c.value == 375.0));
+    }
+
+    #[test]
+    fn tnt_factors() {
+        let tb = |x: &str| -> Table { x.parse().unwrap() };
+        assert_eq!(tnt_factor(&tb("kind = \"heavyweight-torpedo\"\n"), false).unwrap().value, 1.30);
+        assert_eq!(tnt_factor(&tb("kind = \"anti-ship-missile\"\n"), false).unwrap().value, 1.17);
+        assert_eq!(tnt_factor(&tb("kind = \"anti-ship-missile\"\n[explosive_type]\nvalue = \"Octol\"\nclass = \"P\"\n"), false).unwrap().value, 1.54);
+        assert_eq!(tnt_factor(&tb("[shell_explosive_mass]\nvalue = 3.0\nclass = \"P\"\n"), true).unwrap().value, 1.33);
+        assert!(tnt_factor(&tb("kind = \"gun\"\n"), true).is_none());
     }
 
     #[test]

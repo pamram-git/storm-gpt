@@ -115,7 +115,7 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>) -> (Wea
     if let Some(k) = &kin { line.push_str(&format!(", portée calée {:.0} km pour {:.0} km publiés", k.achieved / 1000.0, range / 1000.0)); }
     else if class == WeaponClass::Missile { line.push_str(", cinématique impossible (masse, vitesse ou portée manquante)"); }
     let w = WeaponPhysics {
-        warhead_mass: traced("warhead_mass"), explosive_mass: traced("explosive_mass"),
+        warhead_mass: traced("warhead_mass"), explosive_mass: tnt(traced("explosive_mass"), traced("tnt_factor")),
         class: Some(class), guidance: Some(g), targets,
         range_max: traced("range_max"), range_min: traced("range_min"),
         speed: traced("speed_max").or_else(|| traced("speed_cruise")), rate_of_fire: None,
@@ -125,10 +125,19 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>) -> (Wea
     (w, line)
 }
 
+/// Explosive mass as TNT equivalent (tnt-equivalence-v1): the engine reads TNT.
+fn tnt(mass: Option<Traced<f64>>, factor: Option<Traced<f64>>) -> Option<Traced<f64>> {
+    let m = mass?;
+    match factor {
+        Some(f) => Some(Traced::new(m.value * f.value, storm_data::Source::Reconstructed { class: 'C', origin: "tnt-equivalence-v1".into() }, storm_data::Confidence::Estimated)),
+        None => Some(m),
+    }
+}
+
 /// Physics of a gun; `targets` from the domains of its carriers.
 pub fn gun(traced: &dyn Fn(&str) -> Option<Traced<f64>>, targets: [bool; 4]) -> WeaponPhysics {
     WeaponPhysics {
-        warhead_mass: None, explosive_mass: traced("shell_explosive_mass"), class: Some(WeaponClass::Gun), guidance: Some(Guidance::Unguided), targets,
+        warhead_mass: None, explosive_mass: tnt(traced("shell_explosive_mass"), traced("tnt_factor")), class: Some(WeaponClass::Gun), guidance: Some(Guidance::Unguided), targets,
         range_max: traced("range_max").or_else(|| traced("range_effective")), range_min: None,
         speed: traced("muzzle_velocity"), rate_of_fire: traced("rate_of_fire"), kinematics: None, seeker_range: None,
     }
