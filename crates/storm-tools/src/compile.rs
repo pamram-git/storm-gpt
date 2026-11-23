@@ -606,13 +606,40 @@ fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<Strin
             fire_control: if laser { 70 } else { 40 }, stabiliser: 2, size: 3, amphibious: false, ammo,
         }, Source::Reconstructed { class: 'C', origin: GROUND_KIT_MODEL.into() }, Confidence::Estimated));
     }
+    // Infantry teams (lot P10.89): anti-tank missiles through the same direct-fire chain, a
+    // portable surface-to-air missile through the missile launches; no armour, no stabiliser,
+    // the smallest size class; sights from the published launcher (laser rangefinder, thermal
+    // generation), as for the vehicles.
+    for t in read_folder(root, "platforms/ground")? {
+        if s(&t, "category") != "infantry-team" { continue; }
+        let key = format!("dbs:ground:{}", s(&t, "key"));
+        let Some(p) = platforms.iter_mut().find(|p| p.key == key) else { continue };
+        let mut ammo = Vec::new();
+        for st in physics.get(&key).map(|ph| ph.stores.as_slice()).unwrap_or_default() {
+            let Some(m) = munitions.get(&st.weapon) else { continue };
+            if s(m, "kind") != "anti-tank-missile" || traced(m, "penetration_shaped").is_none() { continue; }
+            ammo.push(GroundAmmo { mount: 0, weapon: st.weapon.clone(), he: 0, ap: 0, heat: st.count.value, sabot: 0 });
+            atgms.push(st.weapon.clone());
+        }
+        let laser = t.get("rangefinder").and_then(Value::as_table).and_then(|q| q.get("value")).and_then(Value::as_str) == Some("laser");
+        let thermal = traced(&t, "thermal_generation").map(|g| g.value as u32).unwrap_or(0);
+        let vision = match thermal { 0 => 0, 1 => 42, 2 => 47, _ => 52 };
+        lines.push(format!("- **{}** (groupe d'infanterie) : {} missiles antichars, caméra thermique {}.", p.name,
+            ammo.iter().map(|a| a.heat).sum::<u32>(), if thermal > 0 { format!("génération {thermal}") } else { "absente".into() }));
+        p.ground = Some(Traced::new(GroundKit {
+            era_kind: None, era: [0; 7], aps: None, smoke: 0, rangefinder: if laser { Rangefinder::Laser } else { Rangefinder::Optical }, vision,
+            fire_control: if laser { 70 } else { 40 }, stabiliser: 0, size: 1, amphibious: false, ammo,
+        }, Source::Reconstructed { class: 'C', origin: GROUND_KIT_MODEL.into() }, Confidence::Estimated));
+    }
     for w in weapons.iter_mut().filter(|w| atgms.contains(&w.key)) {
         let Some(m) = munitions.get(&w.key) else { continue };
         w.kind = "atgm".into();
         w.range_land_max = w.range_surface_max.clone();
         w.penetration_shaped = traced(m, "penetration_shaped");
         let tandem = m.get("warhead_type").and_then(Value::as_table).and_then(|q| q.get("value")).and_then(Value::as_str).is_some_and(|x| x.contains("tandem"));
-        w.ground = Some(Traced::new(GroundWeapon { kinetic_range: 0.0, tandem, class: "dbs".into(), warhead: 0, ..Default::default() },
+        // Lot P10.89: a published top-attack profile (Javelin, Spike) strikes the roof.
+        let top_attack = m.get("attack_profile").and_then(Value::as_table).and_then(|q| q.get("value")).and_then(Value::as_str).is_some_and(|x| x.contains("top"));
+        w.ground = Some(Traced::new(GroundWeapon { kinetic_range: 0.0, tandem, top_attack, class: "dbs".into(), warhead: 0, ..Default::default() },
             Source::Reconstructed { class: 'C', origin: GROUND_KIT_MODEL.into() }, Confidence::Estimated));
     }
     for w in weapons.iter_mut().filter(|w| rockets.contains(&w.key)) {
