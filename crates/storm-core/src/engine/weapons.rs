@@ -1138,6 +1138,8 @@ enum Flight { Flying, Arrived(f64), Ended(Loss) }
 
 /// Navigation constant of proportional navigation.
 const PN_N: f64 = 4.0;
+/// Impact-point gain of a free-fall bomb (m/s² per metre of overshoot, lot P10.87 bis).
+const FALL_GAIN: f64 = 0.02;
 
 /// One 10 Hz step of a missile on its calibrated kinematics (lot P5.3): proportional navigation
 /// onto the aim point in three dimensions against an air target; against a surface or land
@@ -1170,7 +1172,13 @@ fn fly_missile(m: &mut Munition, p: &missile::Params, prof: &missile::Profile, a
     if m.domain != 0 {
         // Surface or land: the altitude follows the profile until the final dive.
         let dive = dist <= (st.v * 6.0).max(2_000.0);
-        if !dive {
+        if missile::is_faller(p) {
+            // A free-fall bomb (lot P10.87 bis) steers its impact point: ballistic while its aim
+            // lies beyond its arc, pitching down in proportion to the overshoot otherwise (never up:
+            // without wings it cannot stretch its arc).
+            let over = missile::fall_range(p, &st, al) - dist;
+            a_v = missile::fall_command(&st) - (FALL_GAIN * over).clamp(0.0, 3.0 * missile::G);
+        } else if !dive {
             let h_cmd = if dist <= prof.terminal_range { prof.terminal_alt } else { m.cruise };
             // A glide bomb glides at its speed down to its dive (lot P10.87).
             a_v = if missile::is_glider(p) { missile::glide_command(p, &st) } else { missile::hold_altitude(&st, h_cmd.max(al + 2.0)) };

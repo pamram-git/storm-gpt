@@ -878,6 +878,21 @@ fn a_glide_bomb_reaches_its_range_from_high_and_falls_short_from_low() {
     assert!(!shot(&w, jet(3_000.0), ship, 0.5 * 111_000.0).0, "released low, it glides far shorter");
 }
 
+#[test]
+fn a_free_fall_bomb_hits_within_its_arc_and_falls_short_beyond() {
+    // KAB-500 class (lot P10.87 bis): 525 kg, released at 5 000 m and 319 m/s, no wings.
+    let spec = Spec { mass0: 525.0, diameter: 0.4, motor: Motor::Fall, burn: None, table: vec![Band { alt_min: -100.0, alt_max: 30_000.0, speed: 319.4 }],
+        target_range: 0.0, reference: Reference { h_launch: 5_000.0, v_launch: 319.4, gamma0: 0.0, h_target: 0.0, v_target: 0.0 }, profile: NONE };
+    let c = msl::calibrate(&spec);
+    let (w, _) = calibrated("KAB", &Spec { target_range: c.achieved, ..spec }, 1, NONE);
+    let ship = mover(2, 1, 55.0, 18.0, 0.0, 0.0, 0.0);
+    let jet = mover(1, 0, 55.0, 18.0, 5_000.0, 0.0, 319.4);
+    let (ok, ev) = shot(&w, jet, ship, 0.9 * c.achieved);
+    assert!(ok, "near the end of its arc {} {ev:?}", c.achieved);
+    assert!(shot(&w, jet, ship, 0.4 * c.achieved).0, "well inside: it steers down onto the aim");
+    assert!(!shot(&w, jet, ship, 1.15 * c.achieved).0);
+}
+
 // --- Seekers (lot P5.4) -----------------------------------------------------------------------------
 
 use super::weapons::{Seeker, SeekerKind};

@@ -170,6 +170,25 @@ pub fn step(p: &Params, s: &State, a_v: f64, a_h: f64, dt: f64) -> (State, f64) 
 /// Glider (lot P10.87): no thrust, no burn, no sustainer.
 pub fn is_glider(p: &Params) -> bool { p.thrust == 0.0 && p.burn == 0.0 && p.sustain.is_none() }
 
+/// Free-fall bomb (lot P10.87 bis): a glider without wings, marked by `v_min == 0`. It flies a
+/// ballistic arc (no lift) and only steers with its fins once its target is within that arc.
+pub fn is_faller(p: &Params) -> bool { is_glider(p) && p.v_min == 0.0 }
+
+/// Vertical command of a free-fall bomb: no lift, gravity alone bends its path.
+pub fn fall_command(s: &State) -> f64 { -G * math::cos(s.gamma) }
+
+/// Horizontal distance a free-fall bomb still covers from its state down to the altitude `h_ground`.
+pub fn fall_range(p: &Params, s: &State, h_ground: f64) -> f64 {
+    let mut s = *s;
+    let mut x = 0.0;
+    while s.h > h_ground && s.t < T_MAX {
+        let (ns, dx) = step(p, &s, fall_command(&s), 0.0, DT);
+        x += dx;
+        s = ns;
+    }
+    x
+}
+
 /// Minimum speed of a glider as a fraction of its glide speed: below it, it can no longer steer.
 pub const GLIDE_VMIN: f64 = 0.5;
 
@@ -230,7 +249,7 @@ pub fn profile_range(p: &Params, r: &Reference, prof: &Profile, total: f64) -> f
         let to_go = total - x - r.v_target * s.t;
         if to_go <= 0.0 { return total; }
         let h_cmd = if to_go <= prof.terminal_range { prof.terminal_alt } else if prof.cruise_alt > 0.0 { prof.cruise_alt } else { r.h_target };
-        let a_v = if is_glider(p) { glide_command(p, &s) } else { hold_altitude(&s, h_cmd) };
+        let a_v = if is_faller(p) { fall_command(&s) } else if is_glider(p) { glide_command(p, &s) } else { hold_altitude(&s, h_cmd) };
         let (ns, dx) = step(p, &s, a_v, 0.0, DT);
         x += dx;
         s = ns;
@@ -275,6 +294,9 @@ pub enum Motor {
     /// No motor (lot P10.87): a guided bomb with a glide kit, released at altitude and speed, that
     /// trades height for range at its release speed.
     Glide,
+    /// No motor and no wings (lot P10.87 bis): a guided free-fall bomb. Not calibrated: its range
+    /// is the ballistic arc from its release, with the template drag.
+    Fall,
 }
 
 /// What calibration starts from.
@@ -310,18 +332,18 @@ pub fn template(spec: &Spec) -> Params {
     let burn = spec.burn.filter(|b| *b > 0.0).unwrap_or(match spec.motor {
         Motor::Rocket => (3.0 + 3.0 * math::ln(m0 / 60.0)).clamp(2.0, 20.0),
         Motor::AirBreathing => 3.0,
-        Motor::Glide => 0.0,
+        Motor::Glide | Motor::Fall => 0.0,
     });
     let vmax = spec.table.iter().map(|b| b.speed).fold(0.0, f64::max);
     let (mass_bo, sustain) = match spec.motor {
         Motor::Rocket => (m0 * (1.0 - pf), None),
         Motor::AirBreathing => (m0 * 0.9, Some(Sustain { budget: 0.0, table: spec.table.clone() })),
-        Motor::Glide => (m0, None),
+        Motor::Glide | Motor::Fall => (m0, None),
     };
     let r = 0.5 * spec.diameter.max(0.05);
     Params { mass0: m0, mass_bo, burn, thrust: 0.0, area: math::PI * r * r, k_drag: 1.0, k_induced: 0.03,
         cn_max: 15.0, n_max: if m0 < 300.0 { 35.0 } else { 25.0 },
-        v_min: if spec.motor == Motor::Glide { GLIDE_VMIN * vmax.max(100.0) } else if vmax > 450.0 { 300.0 } else { 0.6 * vmax.max(100.0) }, sustain }
+        v_min: if spec.motor == Motor::Fall { 0.0 } else if spec.motor == Motor::Glide { GLIDE_VMIN * vmax.max(100.0) } else if vmax > 450.0 { 300.0 } else { 0.6 * vmax.max(100.0) }, sustain }
 }
 
 /// Bisection on a monotonic function: the x in [lo, hi] where f(x) crosses `target`.
@@ -371,6 +393,7 @@ pub fn calibrate(spec: &Spec) -> Calibration {
             });
             p.k_drag = math::exp(lk);
         }
+        Motor::Fall => {}
         Motor::AirBreathing => {
             fit_thrust(&mut p);
             // Range grows with the impulse budget.
@@ -414,6 +437,23 @@ mod tests {
         assert!((c.achieved - 110_000.0).abs() < 3_000.0, "{}", c.achieved);
         let low = kinematic_range(&c.params, &r(3_000.0));
         assert!(low < 0.4 * c.achieved && low > 10_000.0, "{low}");
+    }
+
+    /// A guided free-fall bomb (lot P10.87 bis), KAB-500 class: its range is its ballistic arc,
+    /// some ten kilometres from 5 000 m at 1 150 km/h, far less from low and slow.
+    #[test]
+    fn a_free_fall_bomb_goes_as_far_as_its_arc() {
+        let r = |h: f64, v: f64| Reference { h_launch: h, v_launch: v, gamma0: 0.0, h_target: 0.0, v_target: 0.0 };
+        let spec = Spec { mass0: 525.0, diameter: 0.4, motor: Motor::Fall, burn: None,
+            table: vec![Band { alt_min: -100.0, alt_max: 30_000.0, speed: 319.4 }], target_range: 0.0,
+            reference: r(5_000.0, 319.4), profile: Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 } };
+        let c = calibrate(&spec);
+        assert!(is_faller(&c.params));
+        // Vacuum arc: 319.4 m/s × √(2 × 5 000 / 9.81) = 10.2 km; drag takes some of it.
+        assert!(c.achieved > 6_000.0 && c.achieved < 10_200.0, "{}", c.achieved);
+        let s = State { v: 319.4, gamma: 0.0, psi: 0.0, h: 5_000.0, t: 0.0, impulse: 0.0 };
+        assert!((fall_range(&c.params, &s, 0.0) - c.achieved).abs() < 50.0);
+        assert!(kinematic_range(&c.params, &r(500.0, 139.0)) < 0.2 * c.achieved);
     }
 
     #[test]
