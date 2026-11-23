@@ -43,13 +43,55 @@ pub fn guidance(kind: &str, text: Option<&str>) -> (Guidance, bool) {
 
 /// Seeker acquisition range (m) by guidance (templates; semi-active, infrared and anti-radiation
 /// seekers are given the whole range: they lock on before launch or follow the illumination).
-pub fn seeker_range(g: Guidance, kind: &str, range: f64) -> Option<f64> {
+pub fn seeker_range(g: Guidance, kind: &str, range: f64, tpl: &Templates) -> Option<f64> {
     match g {
-        Guidance::ActiveRadar if kind == "air-to-air-missile" => Some(15_000.0_f64.min(range)),
-        Guidance::ActiveRadar => Some(20_000.0_f64.min(range)),
+        Guidance::ActiveRadar if kind == "air-to-air-missile" => Some(tpl.seeker_air.min(range)),
+        Guidance::ActiveRadar => Some(tpl.seeker_surface.min(range)),
         Guidance::SemiActive | Guidance::Infrared | Guidance::AntiRadiation | Guidance::Optical => Some(range),
-        Guidance::Acoustic => Some(2_000.0),
+        Guidance::Acoustic => Some(tpl.seeker_acoustic),
         _ => None,
+    }
+}
+
+/// Missile templates read from `templates.toml` at the root of storm-dbs (lot P10.77): the
+/// reference launches of missile-calib-v1, the acquisition ranges of seeker-template-v1 and the
+/// default flight profile.
+#[derive(Clone, Debug)]
+pub struct Templates {
+    pub seeker_air: f64,
+    pub seeker_surface: f64,
+    pub seeker_acoustic: f64,
+    pub air_to_air: Reference,
+    pub surface_to_air: Reference,
+    pub air_launched: Reference,
+    pub surface_launched: Reference,
+    pub cruise_land_attack: f64,
+    pub cruise_sea_skimming: f64,
+    pub terminal_max: f64,
+    pub terminal_range: f64,
+}
+
+impl Templates {
+    /// Read and check the file; every value is required.
+    pub fn load(root: &std::path::Path) -> Result<Templates, String> {
+        let path = root.join("templates.toml");
+        let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let t: Table = toml::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+        let get = |sec: &str, k: &str| -> Result<f64, String> {
+            let mut q = &t;
+            for part in sec.split('.') { q = q.get(part).and_then(toml::Value::as_table).ok_or_else(|| format!("templates.toml: missing [{sec}]"))?; }
+            match q.get(k) { Some(toml::Value::Float(x)) => Ok(*x), Some(toml::Value::Integer(i)) => Ok(*i as f64), _ => Err(format!("templates.toml: missing {sec}.{k}")) }
+        };
+        let r = |sec: &str| -> Result<Reference, String> {
+            let s = format!("reference.{sec}");
+            Ok(Reference { h_launch: get(&s, "h_launch")?, v_launch: get(&s, "v_launch")?, gamma0: get(&s, "gamma0")?, h_target: get(&s, "h_target")?, v_target: get(&s, "v_target")? })
+        };
+        Ok(Templates {
+            seeker_air: get("seeker", "active_radar_air")?, seeker_surface: get("seeker", "active_radar_surface")?, seeker_acoustic: get("seeker", "acoustic")?,
+            air_to_air: r("air-to-air-missile")?, surface_to_air: r("surface-to-air-missile")?, air_launched: r("air-launched")?, surface_launched: r("surface-launched")?,
+            cruise_land_attack: get("profile", "cruise_land_attack")?, cruise_sea_skimming: get("profile", "cruise_sea_skimming")?,
+            terminal_max: get("profile", "terminal_max")?, terminal_range: get("profile", "terminal_range")?,
+        })
     }
 }
 
@@ -60,31 +102,30 @@ fn val(t: &Table, f: &str) -> Option<f64> {
 }
 
 /// Reference launch and profile of the calibration by family.
-fn reference(kind: &str, t: &Table) -> (Reference, Profile) {
+fn reference(kind: &str, t: &Table, tpl: &Templates) -> (Reference, Profile) {
     let flat = Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 };
     match kind {
-        "air-to-air-missile" => (Reference { h_launch: 10_000.0, v_launch: 300.0, gamma0: 0.0, h_target: 10_000.0, v_target: 300.0 }, flat),
-        "surface-to-air-missile" => (Reference { h_launch: 10.0, v_launch: 0.0, gamma0: 1.2, h_target: 5_000.0, v_target: 0.0 }, flat),
+        "air-to-air-missile" => (tpl.air_to_air, flat),
+        "surface-to-air-missile" => (tpl.surface_to_air, flat),
         _ => {
             let air = val(t, "launch_altitude_max").is_some() && val(t, "launch_altitude_min").is_some();
-            let cruise = val(t, "cruise_altitude").or(val(t, "terminal_altitude")).unwrap_or(if kind == "land-attack-cruise-missile" { 50.0 } else { 15.0 });
-            let term = val(t, "terminal_altitude").unwrap_or(cruise.min(10.0));
-            let r = if air { Reference { h_launch: 5_000.0, v_launch: 250.0, gamma0: 0.0, h_target: 0.0, v_target: 0.0 } }
-                else { Reference { h_launch: 10.0, v_launch: 0.0, gamma0: 0.2, h_target: 0.0, v_target: 0.0 } };
-            (r, Profile { cruise_alt: cruise, terminal_alt: term, terminal_range: 10_000.0 })
+            let cruise = val(t, "cruise_altitude").or(val(t, "terminal_altitude")).unwrap_or(if kind == "land-attack-cruise-missile" { tpl.cruise_land_attack } else { tpl.cruise_sea_skimming });
+            let term = val(t, "terminal_altitude").unwrap_or(cruise.min(tpl.terminal_max));
+            let r = if air { tpl.air_launched } else { tpl.surface_launched };
+            (r, Profile { cruise_alt: cruise, terminal_alt: term, terminal_range: tpl.terminal_range })
         }
     }
 }
 
 /// Kinematics of a missile fitted on its published values; `None` when an input is missing.
-pub fn kinematics(kind: &str, t: &Table) -> Option<Kinematics> {
+pub fn kinematics(kind: &str, t: &Table, tpl: &Templates) -> Option<Kinematics> {
     let mass0 = val(t, "mass")?;
     let range = val(t, "range_max")?;
     let speed = val(t, "speed_max").or(val(t, "speed_cruise"))?;
     let diameter = val(t, "diameter").unwrap_or(0.2 * storm_core::math::pow(mass0 / 150.0, 1.0 / 3.0));
     let prop = t.get("propulsion").and_then(|q| q.get("value")).and_then(|v| v.as_str()).unwrap_or("");
     let air_breathing = has(prop, &["ramjet", "turbojet", "turbofan"]) || (val(t, "speed_cruise").is_some() && val(t, "speed_max").is_none());
-    let (r, profile) = reference(kind, t);
+    let (r, profile) = reference(kind, t, tpl);
     let spec = Spec { mass0, diameter, motor: if air_breathing { Motor::AirBreathing } else { Motor::Rocket }, burn: None,
         table: vec![Band { alt_min: -100.0, alt_max: 30_000.0, speed }], target_range: range, reference: r, profile };
     let c = calibrate(&spec);
@@ -97,7 +138,7 @@ pub fn kinematics(kind: &str, t: &Table) -> Option<Kinematics> {
 }
 
 /// Physics of a munition (missile or torpedo) and a line for the report.
-pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>) -> (WeaponPhysics, String) {
+pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>, tpl: &Templates) -> (WeaponPhysics, String) {
     let kind = t.get("kind").and_then(|v| v.as_str()).unwrap_or("");
     let text = t.get("guidance").and_then(|q| q.get("value")).and_then(|v| v.as_str());
     let (g, published) = guidance(kind, text);
@@ -124,7 +165,7 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>) -> (Wea
         _ => [false; 4],
     };
     let range = val(t, "range_max").unwrap_or(0.0);
-    let kin = if class == WeaponClass::Missile { kinematics(kind, t) } else { None };
+    let kin = if class == WeaponClass::Missile { kinematics(kind, t, tpl) } else { None };
     let c = |m: &str| storm_data::Source::Reconstructed { class: 'C', origin: m.into() };
     let mut line = format!("guidage {:?}{}", g, if published { "" } else { " (gabarit de la famille)" });
     if class == WeaponClass::Indirect {
@@ -140,7 +181,7 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>) -> (Wea
         speed: traced("speed_max").or_else(|| traced("speed_cruise")), rate_of_fire: None,
         kinematics: kin.map(|k| Traced::new(k, c(CALIB_MODEL), storm_data::Confidence::Estimated)),
         // A published acquisition range comes first (lot P10.48), the template otherwise.
-        seeker_range: if class == WeaponClass::Indirect { None } else { traced("seeker_range").or_else(|| seeker_range(g, kind, range).map(|r| Traced::new(r, c(SEEKER_MODEL), storm_data::Confidence::Estimated))) },
+        seeker_range: if class == WeaponClass::Indirect { None } else { traced("seeker_range").or_else(|| seeker_range(g, kind, range, tpl).map(|r| Traced::new(r, c(SEEKER_MODEL), storm_data::Confidence::Estimated))) },
         cep: if class == WeaponClass::Indirect { traced("cep") } else { None },
         mass: traced("mass"),
     };

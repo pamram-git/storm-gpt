@@ -878,9 +878,10 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     // Weapons: physics of munitions and guns; stores of each platform with their number.
     let mut weapon_physics: BTreeMap<String, WeaponPhysics> = BTreeMap::new();
     let mut weapon_lines = Vec::new();
+    let templates = crate::weapons::Templates::load(root)?;
     for t in read_folder(root, "munitions")? {
         let tr = |f: &str| traced(&t, f);
-        let (w, line) = crate::weapons::munition(&t, &tr);
+        let (w, line) = crate::weapons::munition(&t, &tr, &templates);
         let fill = match &w.explosive_mass {
             Some(x) => format!("explosif {} kg", (x.value * 10.0).round() / 10.0),
             None => "explosif inconnu : pas de dégâts de souffle".to_string(),
