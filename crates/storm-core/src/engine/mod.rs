@@ -385,6 +385,7 @@ impl Engine {
         world.insert_resource(damage::Hulls::default());
         world.insert_resource(damage::Structures::default());
         world.insert_resource(damage::Closures::default());
+        world.insert_resource(damage::Airbases::default());
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(weapons::Attacks::default());
         world.insert_resource(weapons::Doctrine::default());
@@ -766,6 +767,13 @@ impl Engine {
         self.world.resource_mut::<damage::Structures>().rules.insert(unit, rule);
         Ok(())
     }
+    /// Munition stock of a base (lot P10.95): name, position (rad), rounds by weapon model.
+    pub fn set_base_stock(&mut self, name: &str, lat: f64, lon: f64, items: BTreeMap<u32, u32>) {
+        let mut ab = self.world.resource_mut::<damage::Airbases>();
+        ab.stocks.retain(|s| s.name != name);
+        ab.stocks.push(damage::BaseStock { name: name.into(), lat, lon, items, depots_lost: Default::default() });
+    }
+    pub fn airbases(&self) -> &damage::Airbases { self.world.resource::<damage::Airbases>() }
     pub fn structure(&self, unit: UnitId) -> Option<damage::Rule> { self.world.resource::<damage::Structures>().rules.get(&unit).copied() }
     /// Overall state of a unit (lot P10.92): operational, damaged, out of action (until when, `None`
     /// for a vehicle immobilised or with its weapons out, which is not repaired), destroyed.
@@ -1384,7 +1392,10 @@ impl Engine {
                 .chain(bincode::serialize(self.world.resource::<weapons::Roe>()).expect("roe serialise").chunks(8))
                 .chain(bincode::serialize(self.world.resource::<sense::Threats>()).expect("threats serialise").chunks(8))
                 // Outages (lot P10.92), only when there are some: earlier fingerprints stay comparable.
-                .chain({ let o = &self.world.resource::<damage::Structures>().out; if o.is_empty() { Vec::new() } else { bincode::serialize(o).expect("outages serialise") } }.chunks(8)) {
+                .chain({ let o = &self.world.resource::<damage::Structures>().out; if o.is_empty() { Vec::new() } else { bincode::serialize(o).expect("outages serialise") } }.chunks(8))
+                // Air bases (lot P10.95): stocks, rearming, places, only when there are some.
+                .chain({ let b = self.world.resource::<damage::Airbases>(); if b.stocks.is_empty() && b.rearmed.is_empty() && b.shelter.is_empty() { Vec::new() }
+                         else { bincode::serialize(&(&b.stocks, &b.rearmed, &b.shelter)).expect("air bases serialise") } }.chunks(8)) {
                 let mut w = [0u8; 8];
                 w[..b.len()].copy_from_slice(b);
                 f.add(u64::from_le_bytes(w));

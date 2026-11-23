@@ -17,7 +17,7 @@
 
 use bevy_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::sense::{self, Fits, SensorKind, SensorModels, AIR, LAND, SUBSURFACE};
 use super::weapons::{Arsenals, EngageLog, Event, WeaponKind};
@@ -311,8 +311,14 @@ pub fn structure_damage(damage: f64, miss: f64, radius: f64, explosive: f64) -> 
 /// the damage that put it out of action (the craters are filled, the wreckage stays).
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn repairs(mut q: Query<&mut Unit>, clock: Res<Clock>, mut st: ResMut<Structures>, mut hulls: ResMut<Hulls>, mut fits: ResMut<Fits>,
-                      mut vehicles: ResMut<super::combat::Vehicles>, mut closures: ResMut<Closures>, mut log: ResMut<EngageLog>) {
-    if st.rules.is_empty() { return; }
+                      mut vehicles: ResMut<super::combat::Vehicles>, mut closures: ResMut<Closures>, mut log: ResMut<EngageLog>,
+                      (mut ab, mut arsenals, mut harms): (ResMut<Airbases>, ResMut<Arsenals>, ResMut<super::weapons::Harms>)) {
+    if st.rules.is_empty() && ab.is_empty() { return; }
+    if !ab.is_empty() || st.rules.values().any(|r| matches!(r.function, Function::AircraftShelter | Function::Hangar | Function::Depot)) {
+        let mut units: Vec<Mut<Unit>> = q.iter_mut().collect();
+        units.sort_by_key(|u| u.id);
+        airbases(&mut units, clock.tick, clock.seed, &st, &mut ab, &mut arsenals, &mut harms, &mut log);
+    }
     let t = clock.tick;
     let due: Vec<UnitId> = st.out.iter().filter(|(_, o)| t >= o.until).map(|(id, _)| *id).collect();
     for id in due {
@@ -337,3 +343,135 @@ pub(crate) fn closures_of<'a>(units: impl Iterator<Item = &'a Unit>, st: &Struct
 /// Overall state of a unit (lot P10.92).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Status { Operational, Damaged, OutOfAction { until: Option<Tick> }, Destroyed }
+
+// ---- Air bases (lot P10.95, decisions of P, 23/11/2026) ------------------------------------------
+// - Aircraft on the ground: each takes a hardened shelter of its base, then a hangar place; the
+//   others stand on the open parking. A shelter or hangar destroyed destroys the aircraft inside;
+//   out of action, the aircraft is damaged and kept on the ground until the repair. An aircraft on
+//   the parking is exposed to every burst near it (blast and fragments against a soft target).
+// - Munition stocks by base, given by the scenario: an aircraft on the ground rearms from the
+//   stock of its base (what it fired, launcher by launcher), once per turnaround, as long as one
+//   ammunition depot of the base is in action (any base without a depot rearms freely from its
+//   stock). A depot destroyed takes its share of the stock with it.
+
+/// Aircraft a hangar holds (game template: a 60 m x 50 m hangar, four fighters).
+pub const HANGAR_PLACES: usize = 4;
+/// Time a damaged aircraft on the open parking is kept on the ground for repair (s), game template.
+pub const PARKED_REPAIR_S: f64 = 6.0 * 3600.0;
+
+/// Munition stock of a base (lot P10.95): weapon model index and rounds left.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct BaseStock { pub name: String, pub lat: f64, pub lon: f64, pub items: BTreeMap<u32, u32>, pub depots_lost: BTreeSet<UnitId> }
+
+/// A burst on the ground near which aircraft on the open parking may be harmed.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Burst { pub lat: f64, pub lon: f64, pub explosive: f64, pub miss: f64, pub salt: u64 }
+
+/// Air base state (lot P10.95).
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Airbases {
+    pub stocks: Vec<BaseStock>,
+    /// Turnaround (its end tick) for which each aircraft has rearmed.
+    pub rearmed: BTreeMap<UnitId, Tick>,
+    /// Shelter or hangar of each aircraft on the ground; absent: on the open parking.
+    pub shelter: BTreeMap<UnitId, UnitId>,
+    /// Shelters and hangars hit since the last second: (structure, destroyed, out of action until).
+    pub hit_shelters: Vec<(UnitId, bool, Tick)>,
+    pub bursts: Vec<Burst>,
+}
+
+impl Airbases {
+    pub fn is_empty(&self) -> bool { self.stocks.is_empty() && self.rearmed.is_empty() && self.shelter.is_empty() && self.hit_shelters.is_empty() && self.bursts.is_empty() }
+}
+
+fn near(a: (f64, f64), b: (f64, f64)) -> bool { super::motion::distance(a.0, a.1, b.0, b.1) <= BASE_RADIUS }
+
+/// Shelters, hangars, parking, rearming, once a second (called by `repairs`).
+#[allow(clippy::too_many_arguments)]
+fn airbases(units: &mut [Mut<Unit>], t: Tick, seed: u64, st: &Structures, ab: &mut Airbases, arsenals: &mut Arsenals, harms: &mut super::weapons::Harms, log: &mut EngageLog) {
+    let grounded = |u: &Unit| u.alive && matches!(u.motion, super::Motion::Air(_)) && matches!(u.task, super::Task::Grounded { .. }) && u.home.is_some();
+    let any_ground = units.iter().any(|u| grounded(u));
+    // 1. Places: shelters first, then hangar places, by unit order; the rest on the parking.
+    ab.shelter.clear();
+    if any_ground {
+        let mut places: Vec<(UnitId, u8, (f64, f64), usize)> = units.iter()
+            .filter(|u| u.alive && !st.out.contains_key(&u.id))
+            .filter_map(|u| st.rules.get(&u.id).and_then(|r| match r.function {
+                Function::AircraftShelter => Some((u.id, u.side, (u.lat, u.lon), 1)),
+                Function::Hangar => Some((u.id, u.side, (u.lat, u.lon), HANGAR_PLACES)),
+                _ => None,
+            })).collect();
+        // Shelters before hangars, each in unit order.
+        places.sort_by_key(|p| (p.3, p.0));
+        let mut used: BTreeMap<UnitId, usize> = BTreeMap::new();
+        for u in units.iter().filter(|u| grounded(u)) {
+            let (hl, hn, _) = u.home.expect("grounded aircraft have a home");
+            if let Some(p) = places.iter().find(|p| p.1 == u.side && near(p.2, (hl, hn)) && used.get(&p.0).copied().unwrap_or(0) < p.3) {
+                *used.entry(p.0).or_insert(0) += 1;
+                ab.shelter.insert(u.id, p.0);
+            }
+        }
+    }
+    // 2. Shelters and hangars hit: the aircraft inside share their fate.
+    let hits = std::mem::take(&mut ab.hit_shelters);
+    for (sid, destroyed, until) in hits {
+        let inside: Vec<UnitId> = ab.shelter.iter().filter(|(_, s)| **s == sid).map(|(a, _)| *a).collect();
+        for id in inside {
+            let Some(u) = units.iter_mut().find(|u| u.id == id) else { continue };
+            if destroyed { u.alive = false; u.spd = 0.0; log.push(Event::Sunk { t, unit: id }); continue; }
+            harms.0.entry(id).or_default().hits += 1;
+            if let super::Task::Grounded { until: g } = u.task && g < until { u.task = super::Task::Grounded { until }; }
+        }
+    }
+    // 3. Bursts near the open parking.
+    let bursts = std::mem::take(&mut ab.bursts);
+    for b in bursts {
+        for u in units.iter_mut().filter(|u| grounded(u) && !ab.shelter.contains_key(&u.id)) {
+            let d = super::motion::distance(b.lat, b.lon, u.lat, u.lon);
+            let r = math::sqrt(d * d + b.miss * b.miss);
+            if r > super::weapons::blast_reach(b.explosive) { continue; }
+            let p = super::weapons::soft_kill(b.explosive, r);
+            let x = uniform(seed, Stream::Damage, b.salt, u64::from(u.id.0), 0xA1);
+            if x < p {
+                u.alive = false; u.spd = 0.0; log.push(Event::Sunk { t, unit: u.id });
+            } else if x < (2.0 * p).min(1.0) {
+                harms.0.entry(u.id).or_default().hits += 1;
+                let until = Tick(t.0 + (PARKED_REPAIR_S * 100.0) as u64);
+                if let super::Task::Grounded { until: g } = u.task && g < until { u.task = super::Task::Grounded { until }; }
+            }
+        }
+    }
+    // 4. Depots lost take their share of the stock.
+    for stock in ab.stocks.iter_mut() {
+        let depots: Vec<&Mut<Unit>> = units.iter().filter(|u| st.rules.get(&u.id).is_some_and(|r| r.function == Function::Depot) && near((u.lat, u.lon), (stock.lat, stock.lon))).collect();
+        let standing = depots.iter().filter(|u| u.alive).count();
+        let newly: Vec<UnitId> = depots.iter().filter(|u| !u.alive && !stock.depots_lost.contains(&u.id)).map(|u| u.id).collect();
+        for id in newly {
+            let before = standing + 1;
+            for n in stock.items.values_mut() { *n -= *n / before as u32; }
+            stock.depots_lost.insert(id);
+        }
+    }
+    // 5. Rearming, once per turnaround.
+    if ab.stocks.is_empty() { return; }
+    for u in units.iter().filter(|u| grounded(u)) {
+        let super::Task::Grounded { until } = u.task else { continue };
+        if ab.rearmed.get(&u.id) == Some(&until) { continue; }
+        let (hl, hn, _) = u.home.expect("grounded aircraft have a home");
+        let Some(si) = ab.stocks.iter().position(|s| near((s.lat, s.lon), (hl, hn))) else { continue };
+        // A base with depots rearms only while one of them is in action.
+        let depots: Vec<&Mut<Unit>> = units.iter().filter(|d| d.side == u.side && st.rules.get(&d.id).is_some_and(|r| r.function == Function::Depot) && near((d.lat, d.lon), (hl, hn))).collect();
+        if !depots.is_empty() && !depots.iter().any(|d| d.alive && !st.out.contains_key(&d.id)) { continue; }
+        let Some(a) = arsenals.0.get_mut(&u.id) else { ab.rearmed.insert(u.id, until); continue };
+        let stock = &mut ab.stocks[si];
+        for l in a.launchers.iter_mut() {
+            let want = l.capacity.saturating_sub(l.ready);
+            let have = stock.items.get_mut(&l.weapon);
+            let Some(have) = have else { continue };
+            let n = want.min(*have);
+            *have -= n;
+            l.ready += n;
+        }
+        ab.rearmed.insert(u.id, until);
+    }
+}

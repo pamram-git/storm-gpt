@@ -1403,7 +1403,7 @@ impl SeekerEnv<'_> {
 pub(crate) fn apply_effects(mut q: Query<&mut Unit>, clock: Res<Clock>, mut pending: ResMut<PendingEffects>, mut harms: ResMut<Harms>,
                             mut hulls: ResMut<super::damage::Hulls>, mut fits: ResMut<sense::Fits>, smodels: Res<sense::SensorModels>,
                             mut arsenals: ResMut<Arsenals>, mut log: ResMut<EngageLog>, mut vehicles: ResMut<super::combat::Vehicles>,
-                            mut structs: ResMut<super::damage::Structures>) {
+                            mut structs: ResMut<super::damage::Structures>, mut bases: ResMut<super::damage::Airbases>) {
     if pending.0.is_empty() { return; }
     let mut list = std::mem::take(&mut pending.0);
     list.sort_by_key(|h| h.target);
@@ -1427,8 +1427,16 @@ pub(crate) fn apply_effects(mut q: Query<&mut Unit>, clock: Res<Clock>, mut pend
                 harms.0.entry(uid).or_default().hits += 1;
                 let hull = hulls.0.entry(uid).or_insert_with(|| super::damage::Hull::new(super::damage::default_dp(LAND)));
                 super::damage::hit(u, hull, t, clock.seed, dmg, hit.rel, false, hit.kind, &mut fits, &smodels, &mut arsenals, &mut log, n as u64);
+                let was_out = structs.out.contains_key(&uid);
                 if super::damage::lost(hull) { u.alive = false; u.spd = 0.0; log.push(Event::Sunk { t, unit: uid }); }
                 else { super::damage::check_out(u, hull, t, &mut structs, &mut fits, &mut arsenals, &mut log); }
+                // Lot P10.95: the aircraft in a shelter or hangar share its fate; a burst on a base can
+                // reach the aircraft on its open parking.
+                if matches!(rule.function, super::damage::Function::AircraftShelter | super::damage::Function::Hangar) {
+                    if !u.alive { bases.hit_shelters.push((uid, true, t)); }
+                    else if !was_out && let Some(o) = structs.out.get(&uid) { bases.hit_shelters.push((uid, false, o.until)); }
+                }
+                bases.bursts.push(super::damage::Burst { lat: u.lat, lon: u.lon, explosive: hit.explosive, miss: hit.miss, salt: u64::from(hit.salt) << 8 | n as u64 });
                 continue;
             }
             let vehicle_hit = hit.outcome == Outcome::Impact && vehicles.0.contains_key(&uid) && sense::domain_of(u) & LAND != 0;
@@ -1436,6 +1444,7 @@ pub(crate) fn apply_effects(mut q: Query<&mut Unit>, clock: Res<Clock>, mut pend
                 let speed = u.max_speed;
                 let effect = super::combat::blast(clock.seed, hit.salt, u, vehicles.0.get_mut(&uid), hit.miss, hit.explosive);
                 log.push(Event::Blast { t, munition: hit.salt, target: uid, miss: hit.miss, effect });
+                bases.bursts.push(super::damage::Burst { lat: u.lat, lon: u.lon, explosive: hit.explosive, miss: hit.miss, salt: u64::from(hit.salt) << 8 | n as u64 });
                 if effect != super::combat::Effect::None { harms.0.entry(uid).or_default().hits += 1; }
                 // A soft ground system harmed but not destroyed is out of action (lot P10.92).
                 if effect == super::combat::Effect::Damaged && let Some(rule) = structs.rules.get(&uid).copied() {

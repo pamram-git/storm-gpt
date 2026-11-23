@@ -292,7 +292,14 @@ pub struct StepSpec {
 
 #[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
-pub struct BaseSpec { pub name: String, pub lat: f64, pub lon: f64, #[serde(default)] pub elevation_m: f64 }
+pub struct BaseSpec { pub name: String, pub lat: f64, pub lon: f64, #[serde(default)] pub elevation_m: f64,
+    /// Munition stock of the base (lot P10.95): aircraft based there rearm from it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")] pub stock: Vec<StockSpec> }
+
+/// Rounds of one weapon in a base stock (lot P10.95).
+#[derive(Debug, Clone, Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct StockSpec { pub weapon: String, pub count: u32 }
 
 #[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
@@ -594,11 +601,30 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
         let cp = b.cp.as_deref().map(|n| find(n, &b.name)).transpose()?;
         e.add_battery(storm_core::engine::weapons::Battery { name: b.name.clone(), cp, members })?;
     }
+    // Munition stocks of the bases (lot P10.95).
+    for b in f.base.iter().filter(|b| !b.stock.is_empty()) {
+        let mut items = BTreeMap::new();
+        for st in &b.stock {
+            let w = crate::arms::weapon_index(&mut e, base, &mut sensor_cache, &st.weapon).ok_or_else(|| format!("base {}: unknown weapon {:?}", b.name, st.weapon))?;
+            *items.entry(w).or_insert(0) += st.count;
+        }
+        e.set_base_stock(&b.name, b.lat * DEG, b.lon * DEG, items);
+    }
     // Command posts and order delays (lot P7.6).
     for c in &f.command {
         let side = match c.side.as_str() { "blue" | "bleu" => 0, "red" | "rouge" => 1, s => return Err(format!("command: unknown side {s:?}")) };
         if let Some(p) = &c.post {
             let id = by_name.get(p.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("command: no unit named {p:?}"))?;
+            // A command post without means of its own (lot P10.95: a command bunker) holds every means
+            // fitted in its side, as the headquarters it stands for; it relays.
+            if e.structure(id).is_some_and(|r| r.function == storm_core::engine::damage::Function::Command) && e.comms().fits.get(&id).is_none_or(|v| v.is_empty()) {
+                let mut models: Vec<u32> = e.units().iter().filter(|u| u.side == side).filter_map(|u| e.comms().fits.get(&u.id))
+                    .flat_map(|v| v.iter().map(|f| f.model)).collect();
+                models.sort_unstable();
+                models.dedup();
+                let fits = models.into_iter().map(|model| storm_core::engine::comms::CommFit { model, relay: true }).collect();
+                e.fit_comms(id, fits)?;
+            }
             e.set_command_post(side, id);
         }
         if let Some(r) = c.reflexes { e.set_reflexes(side, r); }

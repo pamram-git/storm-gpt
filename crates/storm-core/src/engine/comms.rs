@@ -329,8 +329,9 @@ fn link(a: &Node, b: &Node, ua: &Unit, ub: &Unit, land: &dyn crate::ground::Land
 }
 
 /// Recompute the networks of every side (every `NET_EVERY_S` seconds, before the detections).
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<super::LandData>, memo: Res<sense::LosMemo>,
-                       bats: Res<super::weapons::Batteries>, realism: Res<Realism>, mut comms: ResMut<Comms>) {
+                       bats: Res<super::weapons::Batteries>, realism: Res<Realism>, mut comms: ResMut<Comms>, structs: Res<super::damage::Structures>) {
     if comms.fits.is_empty() { return; }
     let t = clock.tick;
     // Lot P9.9: no network at all (perfect sharing), or no interception of communications.
@@ -359,7 +360,8 @@ pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<supe
             }
         }
     }
-    let mut units: Vec<&Unit> = q.iter().filter(|u| comms.fits.contains_key(&u.id)).collect();
+    // A unit out of action (lot P10.95: a command bunker hit) is off the network until repaired.
+    let mut units: Vec<&Unit> = q.iter().filter(|u| comms.fits.contains_key(&u.id) && !structs.out.contains_key(&u.id)).collect();
     units.sort_by_key(|u| u.id);
     let sides: BTreeSet<u8> = units.iter().map(|u| u.side).collect();
     let models = comms.models.clone();

@@ -163,21 +163,22 @@ pub fn check_payload(p: &Platform, base: &Base, fits: &[(String, u32)]) -> Resul
     Ok(())
 }
 
+/// Weapon model of a weapon of the reconstructed base, added once (cache key `wpn:<key>`).
+pub fn weapon_index(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32>>, weapon: &str) -> Option<u32> {
+    let ck = format!("wpn:{weapon}");
+    if let Some(i) = cache.get(&ck) { return *i; }
+    let name = base.weapons.iter().find(|w| w.key == weapon).map(|w| w.name.clone()).unwrap_or_else(|| weapon.to_string());
+    let i = base.weapon_physics.get(weapon).and_then(|w| weapon_model_phys(&name, w)).map(|m| e.add_weapon_model(m));
+    cache.insert(ck, i);
+    i
+}
+
 fn fit_weapons_phys(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32>>, unit: UnitId, p: &Platform, fits: &[(String, u32)]) -> Result<(), String> {
     let mut a = Arsenal::default();
     // The direct-fire weapons of a ground combat vehicle fight through its ground kit (lot P10.42).
     let direct: Vec<&str> = p.ground.as_ref().map(|g| g.value.ammo.iter().map(|x| x.weapon.as_str()).collect()).unwrap_or_default();
     for (weapon, count) in fits.iter().filter(|(w, n)| *n > 0 && !direct.contains(&w.as_str())) {
-        let ck = format!("wpn:{weapon}");
-        let idx = match cache.get(&ck) {
-            Some(i) => *i,
-            None => {
-                let name = base.weapons.iter().find(|w| w.key == *weapon).map(|w| w.name.clone()).unwrap_or_else(|| weapon.clone());
-                let i = base.weapon_physics.get(weapon).and_then(|w| weapon_model_phys(&name, w)).map(|m| e.add_weapon_model(m));
-                cache.insert(ck, i);
-                i
-            }
-        };
+        let idx = weapon_index(e, base, cache, weapon);
         let Some(w) = idx else { continue };
         let rof = base.weapon_physics.get(weapon).and_then(|x| x.rate_of_fire.as_ref()).map(|r| r.value).filter(|r| *r > 0.0);
         let cycle = rof.map(|r| 1.0 / r).unwrap_or(2.0);
