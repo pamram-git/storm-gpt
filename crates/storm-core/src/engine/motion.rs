@@ -72,6 +72,10 @@ pub const REACHED: f64 = 2000.0;
 
 /// One step of an aircraft: task (route, patrol, return to base, turnaround), steering with wind
 /// correction, flight model, ground track.
+/// Heading offset (rad) commanded to an idle aircraft: it keeps turning at the navigation load
+/// factor, an orbit a few kilometres across.
+const IDLE_TURN: f64 = 0.5;
+
 pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
     let mut n = *u;
     let mut ev = Event::default();
@@ -129,7 +133,7 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
             if env.tick >= until {
                 n.task = match u.mission {
                     Mission::Patrol { route, speed: s, alt } => { n.cmd_alt = alt; n.cmd_spd = s; Task::Patrol { route, leg: 0, speed: s } }
-                    Mission::None => Task::Idle,
+                    Mission::None => { n.cmd_spd = 0.0; Task::Idle }
                 };
             } else {
                 // Full afterburner, unless the fuel only just covers the way home: then the
@@ -139,6 +143,11 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
                 hdg_c = hdg;
             }
         }
+        // Idle in the air (lot P10.83): a fixed-wing aircraft orbits where it is, at loiter speed.
+        // It flew straight on at its last speed (a MiG-31 left at the end of its transit crossed
+        // 900 km of Europe in an hour).
+        // Spawned with a speed and no order, it still flies on (cmd_spd > 0).
+        Task::Idle if m.wing == flight::Wing::Fixed && u.alt > 0.0 && u.cmd_spd <= 0.0 => { speed = 0.0; hdg_c = u.hdg + IDLE_TURN; }
         _ => {}
     }
     let mut dist = f64::INFINITY;
@@ -159,10 +168,10 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
         (Task::Goto { .. }, Some((lat, lon, _))) if dist <= step => {
             n.lat = lat; n.lon = lon; n.cmd_spd = speed; ev.arrived = true;
             // At the end of a transit, a standing patrol is taken up again (lot P10.43: an aircraft
-            // sent after a contact went idle and flew straight on).
+            // sent after a contact went idle and flew straight on); without one, it orbits there.
             n.task = match u.mission {
                 Mission::Patrol { route, speed: s, alt } => { n.cmd_alt = alt; n.cmd_spd = s; Task::Patrol { route, leg: 0, speed: s } }
-                Mission::None => Task::Idle,
+                Mission::None => { n.cmd_spd = 0.0; Task::Idle }
             };
         }
         (Task::ReturnToBase, Some((lat, lon, _))) if dist <= REACHED => {

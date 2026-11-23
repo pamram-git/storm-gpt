@@ -105,6 +105,10 @@ pub const JAM_RESIST: f64 = 100.0;
 /// it is degraded (one quality grade less, delay doubled).
 pub const JAM_CUT: f64 = 1.0;
 pub const JAM_DEGRADE: f64 = 0.1;
+/// Delay (s) of a report from a group outside the main network, passed on by the higher echelons
+/// (lot P10.83): a voice report relayed once by a headquarters. Template to be sourced.
+pub const BRIDGE_DELAY_S: f64 = 60.0;
+
 /// Distance (m) at which an HF link is reckoned for jamming (HF reaches across the theatre).
 const HF_REFERENCE: f64 = 300_000.0;
 /// Antenna height (m) of a ground jammer (telescopic mast).
@@ -448,14 +452,14 @@ pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<supe
             sizes.push((size, s));
         }
         let mut net = SideNet::default();
-        let Some(&(_, first)) = sizes.iter().max_by(|x, y| x.0.cmp(&y.0).then(y.1.cmp(&x.1))) else { nets.insert(side, net); continue };
-        let main = comp[first];
         // Root: best means, then a relay, then the lowest id.
         let score = |i: usize| {
             let fits = &comms.fits[&members[i].0.id];
             let q = fits.iter().filter_map(|f| models.get(f.model as usize)).filter(|m| m.networks()).map(|m| m.quality).max().unwrap_or(0);
             (q, fits.iter().any(|f| f.relay))
         };
+        let Some(&(_, first)) = sizes.iter().max_by(|x, y| x.0.cmp(&y.0).then(y.1.cmp(&x.1))) else { nets.insert(side, net); continue };
+        let main = comp[first];
         // The side's command post while it lives and talks (lot P7.6); else the best-equipped member
         // of the largest group (radio-silent members last).
         let post = comms.posts.get(&side).and_then(|p| members.iter().position(|(u, _)| u.id == *p)).filter(|&i| nodes[i].relay);
@@ -471,12 +475,30 @@ pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<supe
         best[root] = (5, 0);
         got[root] = Some((5, 0.0, 0, None));
         heap.insert((255 - 5, 0, root));
+        // The other groups of two units or more (lot P10.83): a company on its voice net, a pair of
+        // aircraft on their data link out of reach of the main group. Their reports reach the side
+        // through the higher echelons (not modelled link by link), one bridge hop and
+        // `BRIDGE_DELAY_S` late. Before the radios of the ground vehicles, those groups did not
+        // exist; with them, the largest group could be a tank company and the aircraft and ships
+        // were cut off from the picture.
+        let mut roots = vec![root];
+        for (c, &(size, _)) in sizes.iter().enumerate() {
+            if c == main || size < 2 { continue; }
+            let Some(r) = (0..n).filter(|&i| comp[i] == c)
+                .max_by(|&x, &y| (nodes[x].relay, score(x)).cmp(&(nodes[y].relay, score(y))).then(y.cmp(&x))) else { continue };
+            if !nodes[r].relay { continue; }
+            let d = (BRIDGE_DELAY_S * 1000.0) as u64;
+            best[r] = (5, d);
+            got[r] = Some((5, BRIDGE_DELAY_S, 1, None));
+            heap.insert((255 - 5, d, r));
+            roots.push(r);
+        }
         let mut done = vec![false; total];
         while let Some((_, _, v)) = heap.pop_first() {
             if done[v] { continue; }
             done[v] = true;
             // A radio-silent unit receives but relays nothing (lot P7.7).
-            if v < n && v != root && !nodes[v].relay { continue; }
+            if v < n && !roots.contains(&v) && !nodes[v].relay { continue; }
             let (vq, vd, vh, _) = got[v].expect("labelled");
             for &(w, q, d) in &adj[v] {
                 if done[w] { continue; }
@@ -497,8 +519,8 @@ pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<supe
                 None => net.isolated.push(u.id),
             }
         }
-        // The root reaches itself at the best quality it carries.
-        if let Some(r) = net.reach.get_mut(&members[root].0.id) { r.quality = score(root).0.max(Q_GENERAL); }
+        // Each root reaches itself at the best quality it carries.
+        for &rt in &roots { if let Some(r) = net.reach.get_mut(&members[rt].0.id) { r.quality = score(rt).0.max(Q_GENERAL); } }
         nets.insert(side, net);
     }
     comms.networked = sides;

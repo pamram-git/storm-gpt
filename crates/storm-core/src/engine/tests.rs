@@ -2796,3 +2796,39 @@ fn ship_and_vehicle_infrared_follow_power() {
     assert!(rear < front && front < 1.0, "idle {front} {rear}");
     assert!(at(&mut g, 20.0, std::f64::consts::PI) > at(&mut g, 20.0, 0.0));
 }
+
+// --- Several network groups on one side (lot P10.83) ---------------------------------------------
+
+#[test]
+fn a_second_network_group_reports_through_the_higher_echelons() {
+    let mut e = Engine::new(83);
+    let r = e.add_comm_model(comm(CommRole::Voice, 1, 40_000.0, 2, 2));
+    // Three ships linked together, and a pair 300 km away linked to each other only.
+    for (id, lat) in [(1, 55.0), (2, 55.1), (3, 55.2), (4, 57.9), (5, 58.0)] { e.spawn(mover(id, 0, lat, 20.0, 0.0, 0.0, 0.0)).unwrap(); }
+    e.spawn(mover(6, 0, 60.0, 30.0, 0.0, 0.0, 0.0)).unwrap();
+    for id in 1..=6 { e.fit_comms(UnitId(id), vec![fit(r)]).unwrap(); }
+    e.run_until(Tick(100 * 6));
+    let c = e.comms();
+    let main = c.reach(0, UnitId(2)).copied().expect("main group");
+    let far = c.reach(0, UnitId(5)).copied().expect("second group bridged");
+    assert!(far.delay >= super::comms::BRIDGE_DELAY_S && far.delay > main.delay);
+    // A lone unit with no partner stays outside.
+    assert!(c.reach(0, UnitId(6)).is_none());
+}
+
+#[test]
+fn an_aircraft_orbits_at_the_end_of_its_transit() {
+    let mut e = world(4, 2);
+    let id = UnitId(1003);
+    let u0 = e.unit(id).unwrap();
+    let (lat1, lon1) = motion::destination(u0.lat, u0.lon, 90.0 * DEG, 30_000.0);
+    e.submit(Command::Goto { unit: id, lat: lat1, lon: lon1, speed: 240.0 });
+    e.submit(Command::SetAltitude { unit: id, alt: 6000.0 });
+    e.run_until(Tick(100 * 300));
+    assert_eq!(e.stats().arrivals, 1);
+    // Ten minutes later it still circles near the point instead of flying straight on (lot P10.83).
+    e.run_until(Tick(100 * 900));
+    let u = e.unit(id).unwrap();
+    let d = motion::distance(u.lat, u.lon, lat1, lon1);
+    assert!(u.alive && d < 15_000.0, "{d} m from the point: {u:?}");
+}
