@@ -44,7 +44,7 @@ const TARGETS: &[(&str, Target)] = &[
     ("batterie Iskander", Target::Formation("dbs:formation:ru-iskander-m-battery")),
     ("compagnie de T-72B3", Target::Formation("dbs:formation:ru-t-72b3-company")),
     ("troupes (4 équipes Kornet)", Target::Units("dbs:ground:kornet-team", 4)),
-    ("navire (Karakurt)", Target::Units("dbs:surface:karakurt", 1)),
+    ("navire (Karakurt désarmé)", Target::Units("dbs:surface:karakurt", 1)),
 ];
 
 #[derive(Default, Clone, Copy)]
@@ -59,7 +59,9 @@ fn scenario_text(sh: &Shooter, tg: &Target, dist_m: f64, seed: u64) -> String {
         Target::Formation(k) => t += &format!("[[formation]]\nname = \"Cible\"\nformation = \"{k}\"\nside = \"red\"\nlat = {lat0}\nlon = {lon0}\nroe = \"tenues\"\n\n"),
         Target::Units(k, n) => for i in 0..*n {
             let (dom_sea, la) = (k.contains(":surface:"), lat0 - 0.0005 * f64::from(i));
-            t += &format!("[[unit]]\nname = \"Cible {i}\"\nplatform = \"{k}\"\nside = \"red\"\nlat = {la}\nlon = {lon0}\nroe = \"tenues\"\n{}\n", if dom_sea { "speed_kt = 0\n" } else { "" });
+            // The ship is stripped of its weapons (lot P10.93): its close-in defence shot the bombs
+            // down whatever its rules, and the bench measures the munitions.
+            t += &format!("[[unit]]\nname = \"Cible {i}\"\nplatform = \"{k}\"\nside = \"red\"\nlat = {la}\nlon = {lon0}\nroe = \"tenues\"\n{}\n", if dom_sea { "speed_kt = 0\nstores = []\n" } else { "" });
         },
     }
     t += &format!("[[unit]]\nname = \"Observateur\"\nplatform = \"dbs:aircraft:mq-9a\"\nside = \"blue\"\nlat = {}\nlon = {lon0}\nalt_m = 3000\nspeed_kt = 90\ngoto = [{lat0}, {lon0}]\nroe = \"tenues\"\n\n", lat0 - 0.03);
@@ -67,7 +69,10 @@ fn scenario_text(sh: &Shooter, tg: &Target, dist_m: f64, seed: u64) -> String {
         sh.platform, sh.munition, sh.rounds);
     // The shooter orbits where it starts (lot P10.92): it flew on towards the target while waiting
     // for a contact and released its bombs right overhead.
-    if sh.alt > 0.0 { t += &format!("alt_m = {}\nspeed_kt = {}\ngoto = [{lat_s}, {lon0}]\n", sh.alt, sh.kt); }
+    // A free-fall bomber flies on towards its target: the engine releases the bomb once its arc
+    // reaches it (lot P10.93).
+    let (glat, glon) = if sh.family == "bombe en chute libre" { (lat0, lon0) } else { (lat_s, lon0) };
+    if sh.alt > 0.0 { t += &format!("alt_m = {}\nspeed_kt = {}\ngoto = [{glat}, {glon}]\n", sh.alt, sh.kt); }
     t
 }
 

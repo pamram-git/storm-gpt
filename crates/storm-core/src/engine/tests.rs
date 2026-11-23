@@ -879,7 +879,7 @@ fn a_glide_bomb_reaches_its_range_from_high_and_falls_short_from_low() {
 }
 
 #[test]
-fn a_free_fall_bomb_hits_within_its_arc_and_falls_short_beyond() {
+fn a_free_fall_bomb_hits_within_its_arc_and_waits_for_it_beyond() {
     // KAB-500 class (lot P10.87 bis): 525 kg, released at 5 000 m and 319 m/s, no wings.
     let spec = Spec { mass0: 525.0, diameter: 0.4, motor: Motor::Fall, burn: None, table: vec![Band { alt_min: -100.0, alt_max: 30_000.0, speed: 319.4 }],
         target_range: 0.0, reference: Reference { h_launch: 5_000.0, v_launch: 319.4, gamma0: 0.0, h_target: 0.0, v_target: 0.0 }, profile: NONE };
@@ -890,7 +890,11 @@ fn a_free_fall_bomb_hits_within_its_arc_and_falls_short_beyond() {
     let (ok, ev) = shot(&w, jet, ship, 0.9 * c.achieved);
     assert!(ok, "near the end of its arc {} {ev:?}", c.achieved);
     assert!(shot(&w, jet, ship, 0.4 * c.achieved).0, "well inside: it steers down onto the aim");
-    assert!(!shot(&w, jet, ship, 1.15 * c.achieved).0);
+    // Beyond its arc (lot P10.93): the bomb is not dropped to fall short; the jet, flying on
+    // towards the aim, releases it once the arc reaches, and it hits.
+    let (hit, ev) = shot(&w, jet, ship, 1.15 * c.achieved);
+    let launched = ev.iter().find_map(|x| if let Event::Launch { t, .. } = x { Some(*t) } else { None }).expect("released at last");
+    assert!(launched.0 >= 100 && hit, "held then released in reach: {ev:?}");
 }
 
 // --- Seekers (lot P5.4) -----------------------------------------------------------------------------

@@ -238,6 +238,8 @@ pub fn gun_burst(dist: f64, tof: f64, rounds: u32, n_target: f64, area: f64, exp
 /// behind the contact (lot P10.90, game rule after CMO, where a strike needs a contact located well
 /// enough and then rolls its hit): the size of a company position.
 pub const LAND_STRIKE_RADIUS: f64 = 300.0;
+/// Speed (m/s) under which a ship counts as stopped for a coordinate-seeking munition (lot P10.93).
+pub const STILL_SPEED: f64 = 1.0;
 /// CEP (m) of a guided munition on a land target when none is published (lot P10.90; the same
 /// default as a guided indirect-fire round).
 pub const LAND_STRIKE_CEP: f64 = 10.0;
@@ -818,7 +820,14 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             if m.needs_channel && !pools.free(id, a.channels) { continue; }
             let Some((la, lo, al, dom)) = aim_point(sv.aim, u.side, &units, &pics, t, &mpos, &threats) else { a.launchers[li].salvo = None; continue };
             let Some(d) = domain_for(dom, m) else { a.launchers[li].salvo = None; continue };
-            let (_, brg) = super::motion::distance_bearing(u.lat, u.lon, la, lo);
+            let (dist0, brg) = super::motion::distance_bearing(u.lat, u.lon, la, lo);
+            // Lot P10.93: a free-fall bomb is released only once its arc reaches the aim from the
+            // aircraft's height and speed: the salvo waits (it fell 1.5 km short of a battery when
+            // dropped as soon as ordered).
+            if let Some(p) = &m.kin && missile::is_faller(p) && sense::domain_of(u) == AIR {
+                let st = missile::State { v: u.spd, gamma: 0.0, psi: brg, h: u.alt, t: 0.0, impulse: 0.0 };
+                if missile::fall_range(p, &st, al.max(0.0)) < dist0 { continue; }
+            }
             let mid = mun.next_id;
             mun.next_id += 1;
             let alt = if m.kind == WeaponKind::Torpedo { u.alt.min(-5.0) } else if m.kin.is_some() { u.alt.max(10.0) } else { u.alt };
@@ -1064,10 +1073,16 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         // the munition arrives; the impact is then drawn around it with the weapon's CEP.
         // A contact can stand for a group: when the unit behind it is gone or out of reach, the
         // enemy land unit nearest the arrival point within that radius is struck.
-        let designated = if homed.is_none() && m.domain == 2 && let Aim::Contact(c) = m.aim {
-            let near = |id: &UnitId| units.get(id).is_some_and(|u| u.alive && super::motion::distance(m.lat, m.lon, u.lat, u.lon) <= LAND_STRIKE_RADIUS);
+        // Lot P10.93: so too a munition with no seeker of its own (satellite and inertial guidance)
+        // sent at a ship that is stopped (a coordinate-seeking bomb cannot follow one under way):
+        // it fell 15 to 20 m off the ship, the error of the contact, and every bomb missed.
+        let coordinate = models.0.get(m.weapon as usize).is_some_and(|w| w.seeker.is_none());
+        let designated = if homed.is_none() && (m.domain == 2 || (m.domain == 1 && coordinate)) && let Aim::Contact(c) = m.aim {
+            let bit = if m.domain == 2 { LAND } else { SURFACE };
+            let still = |u: &Unit| m.domain == 2 || u.spd <= STILL_SPEED;
+            let near = |id: &UnitId| units.get(id).is_some_and(|u| u.alive && still(u) && super::motion::distance(m.lat, m.lon, u.lat, u.lon) <= LAND_STRIKE_RADIUS);
             pics.0.get(&m.side).and_then(|p| p.tracks.get(&c)).map(|tr| tr.src).filter(near).or_else(|| {
-                units.values().filter(|u| u.alive && u.side != m.side && sense::domain_of(u) & LAND != 0)
+                units.values().filter(|u| u.alive && u.side != m.side && sense::domain_of(u) & bit != 0 && still(u))
                     .map(|u| (super::motion::distance(m.lat, m.lon, u.lat, u.lon), u.id)).filter(|(d, _)| *d <= LAND_STRIKE_RADIUS)
                     .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1))).map(|(_, id)| id)
             })
@@ -1105,8 +1120,10 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         let is_air = sense::domain_of(u) == AIR;
         let n_target = match u.motion { super::Motion::Air(i) if is_air => air.0.get(i as usize).map(|a| a.n_max).unwrap_or(5.0), _ => 0.0 };
         let (miss, outcome, pok, hits) = if designated == Some(id) {
-            let reach = HIT_RADIUS_LAND.max(wm.lethal_radius).max(footprint(id) + wm.lethal_radius);
-            let cep = if wm.cep[0] > 0.0 { wm.cep[0] } else { LAND_STRIKE_CEP };
+            // Against a ship, the land CEP when no sea one is given (GPS bombs publish one CEP).
+            let (reach, cep) = if m.domain == 1 { (HIT_RADIUS_SURFACE, if wm.cep[1] > 0.0 { wm.cep[1] } else { wm.cep[0] }) }
+                else { (HIT_RADIUS_LAND.max(wm.lethal_radius).max(footprint(id) + wm.lethal_radius), wm.cep[0]) };
+            let cep = if cep > 0.0 { cep } else { LAND_STRIKE_CEP };
             let (miss, o) = bomb_fall(0.0, cep, reach, draw(0));
             (miss, o, None, 1)
         } else if let Some(p) = &wm.kin {
@@ -1243,6 +1260,9 @@ fn fly_missile(m: &mut Munition, p: &missile::Params, prof: &missile::Profile, a
         let miss = math::sqrt(dot(c, c));
         if miss <= ARRIVAL_RADIUS { return Flight::Arrived(miss); }
     }
+    // Lot P10.93: a munition reaching the ground or the sea near its surface or land aim bursts
+    // there (a Geran-2 skimming in at 10 m touched down 100 m short and was lost as crashed).
+    if m.alt < 0.0 && m.domain != 0 && range <= ARRIVAL_RADIUS { return Flight::Arrived(range); }
     if m.alt < 0.0 { return Flight::Ended(Loss::Crashed); }
     if missile::spent(p, &ns) || ns.t > missile::T_MAX { return Flight::Ended(Loss::Spent); }
     Flight::Flying
