@@ -1218,8 +1218,8 @@ function drawNets(v) {
       map.addSource('net_pts', { type: 'geojson', data: fc(pts) });
       const before = map.getLayer('selected') ? 'selected' : undefined;
       // Data links solid, voice-only paths dashed; thin, under the units.
-      map.addLayer({ id: 'nets', type: 'line', source: 'nets', filter: ['==', ['get', 'v'], 0], paint: { 'line-color': ['get', 'c'], 'line-width': 1, 'line-opacity': 0.7 } }, before);
-      map.addLayer({ id: 'nets_voice', type: 'line', source: 'nets', filter: ['==', ['get', 'v'], 1], paint: { 'line-color': ['get', 'c'], 'line-width': 1, 'line-opacity': 0.6, 'line-dasharray': [3, 3] } }, before);
+      map.addLayer({ id: 'nets', type: 'line', source: 'nets', filter: ['==', ['get', 'v'], 0], paint: { 'line-color': ['get', 'c'], 'line-width': 0.5, 'line-opacity': 0.55 } }, before);
+      map.addLayer({ id: 'nets_voice', type: 'line', source: 'nets', filter: ['==', ['get', 'v'], 1], paint: { 'line-color': ['get', 'c'], 'line-width': 0.5, 'line-opacity': 0.45, 'line-dasharray': [3, 3] } }, before);
       map.addLayer({ id: 'net_pts', type: 'circle', source: 'net_pts', paint: {
         'circle-radius': ['match', ['get', 'k'], 'root', 13, 'jam', 18, 9], 'circle-color': 'rgba(0,0,0,0)',
         'circle-stroke-width': ['match', ['get', 'k'], 'root', 2, 1.2],

@@ -49,6 +49,12 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
         Aim::Munition(_) => t("log.incoming_munition", &[]),
     };
     let mut out = Vec::new();
+    // Units whose end the damage model reports itself (`Sunk`): no second loss line for them.
+    let sunk: std::collections::BTreeSet<UnitId> = log.iter().filter_map(|ev| if let Event::Sunk { unit, .. } = ev { Some(*unit) } else { None }).collect();
+    // A unit killed outright by a hit (an aircraft by a missile, a vehicle by a burst or a shell)
+    // gets a loss line too, the player's own pinned at the top of the log (it had none: the
+    // « losses » filter missed the tanks lost in direct fire).
+    let mut lost: Vec<(Tick, UnitId)> = Vec::new();
     for ev in log {
         let (at, own, kind, text): (Tick, bool, &'static str, String) = match ev {
             Event::Launch { t: at, shooter, weapon: w, aim, .. } => {
@@ -67,7 +73,8 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                     Outcome::Unharmed => t("log.no_effect", &[]),
                 };
                 let how = match pok { Some(p) => t("log.pok", &[&format!("{:.0}", p * 100.0)]), None => t("log.pass", &[&format!("{miss:.0}")]) };
-                (*at, ours, if *outcome == Outcome::Unharmed { "rate" } else { "touche" }, t("log.effect", &[&w, &unit_name(*target), &what, &how]))
+                if *outcome == Outcome::Killed { lost.push((*at, *target)); }
+                (*at, ours || mine(*target), if *outcome == Outcome::Unharmed { "rate" } else { "touche" }, t("log.effect", &[&w, &unit_name(*target), &what, &how]))
             }
             Event::Lost { t: at, munition, why } => {
                 let Some((s, w)) = munition_of(*munition) else { continue };
@@ -141,7 +148,8 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                 if *effect == Effect::None && !mine(*target) { continue; }
                 let w = by.map(|(_, w)| weapon(w)).unwrap_or_default();
                 let eff = match effect { Effect::None => "log.no_effect", Effect::Damaged => "log.damaged", Effect::Killed => "log.killed", Effect::Exploded => "log.cookoff" };
-                (*at, ours, if *effect == Effect::None { "rate" } else { "touche" }, t("log.blast", &[&w, &unit_name(*target), &t(eff, &[]), &format!("{miss:.0}")]))
+                if matches!(effect, Effect::Killed | Effect::Exploded) { lost.push((*at, *target)); }
+                (*at, ours || mine(*target), if *effect == Effect::None { "rate" } else { "touche" }, t("log.blast", &[&w, &unit_name(*target), &t(eff, &[]), &format!("{miss:.0}")]))
             }
             Event::DirectResult { t: at, shot, shooter, target, result } => {
                 let ours = mine(*shooter);
@@ -152,17 +160,23 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                     HitResult::Lost => ("rate", t("log.guidance_lost", &[])),
                     HitResult::Intercepted => ("rate", t("log.aps", &[])),
                     HitResult::Hit { face, pen, armour, era, effect } => {
+                        if matches!(effect, Effect::Killed | Effect::Exploded) { lost.push((*at, *target)); }
                         let eff = match effect { Effect::None => "log.no_penetration", Effect::Damaged => "log.damaged", Effect::Killed => "log.killed", Effect::Exploded => "log.cookoff" };
                         let face = t(face_key(*face), &[]);
                         let face = if *era { t("log.with_era", &[&face]) } else { face };
                         ("touche", t("log.penetration", &[&t(eff, &[]), &face, &format!("{:.0}", pen * 1e3), &format!("{:.0}", armour * 1e3)]))
                     }
                 };
-                (*at, ours, kind, t("log.direct_result", &[&w, &unit_name(*shooter), &unit_name(*target), &what]))
+                (*at, ours || mine(*target), kind, t("log.direct_result", &[&w, &unit_name(*shooter), &unit_name(*target), &what]))
             }
             Event::Arrival { .. } | Event::LockLost { .. } => continue,
         };
         out.push(Line { tick: at.0, text, own, kind });
+    }
+    let mut seen = sunk.clone();
+    for (at, unit) in lost {
+        if !seen.insert(unit) { continue; }
+        out.push(Line { tick: at.0, text: t("log.destroyed", &[&unit_name(unit)]), own: mine(unit), kind: "perte" });
     }
     // Lot P10.98: loads, deliveries and losses of the transport aircraft.
     for sh in &e.logistics().journal {

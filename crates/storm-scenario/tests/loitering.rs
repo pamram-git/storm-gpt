@@ -117,3 +117,17 @@ fn only_a_loitering_munition_searches_a_zone() {
     e.run_until(Tick(100 * 10));
     assert!(e.munitions().is_empty(), "a Geran-2 is not sent to a zone");
 }
+
+#[test]
+fn the_log_lists_the_player_s_vehicle_lost() {
+    let l = storm_scenario::file::load(&scenario(true), &base()).expect("scenario");
+    let (mut e, names) = (l.engine, l.names);
+    let launcher = id_of(&names, "Lancet");
+    let (li, _) = lancet(&e, launcher);
+    e.submit(Command::Fire { unit: launcher, launcher: li, aim: zone(2000.0), salvo: 1 });
+    e.run_until(Tick(100 * 1500));
+    // Blue's log: its howitzer, killed by the burst, is a loss of its own (it was only a hit).
+    let lines = storm_scenario::log::lines(&e, &names, &|_| String::new(), Some(0), 400, storm_scenario::i18n::Lang::Fr);
+    let loss = lines.iter().find(|l| l.kind == "perte").unwrap_or_else(|| panic!("{:?}", lines.iter().map(|l| (l.kind, l.text.clone())).collect::<Vec<_>>()));
+    assert!(loss.own && loss.text.contains("Howitzer"), "{}", loss.text);
+}
