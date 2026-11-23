@@ -138,7 +138,7 @@ fn fit_aircraft(p: &Platform, t: &Table, engines: &BTreeMap<String, Table>) -> R
     let mut probe = p.clone();
     probe.propulsion = Some(Traced::new(vec![eng], Source::Reconstructed { class: 'C', origin: crate::perf::MODEL.into() }, Confidence::Estimated));
     probe.fuel = fuel.map(|f| Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: f }], Source::Default, Confidence::Estimated));
-    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), wing_area: None, load_factor: traced(t, "load_factor_max"), stores: Vec::new(), staying_power: None, store_groups: Vec::new() };
+    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), wing_area: None, load_factor: traced(t, "load_factor_max"), stores: Vec::new(), staying_power: None, store_groups: Vec::new(), payload_max: None };
     let m = storm_scenario::models::air_model_with(&probe, Some(&phys)).ok_or("modèle de vol non ajustable")?;
     let (alt, range, _) = storm_scenario::models::best_range(&m, 0.0);
     Ok(Fitted { ekey, ename, count, inputs, range, alt, published: val(t, "range_internal_altitude").filter(|r| *r > 0.0), ferry: val(t, "range_ferry") })
@@ -757,7 +757,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     for (folder, ns, domain) in FOLDERS {
         for t in read_folder(root, folder)? {
             let mut p = platform(ns, domain, &t);
-            physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max"), stores: Vec::new(), staying_power: staying_power(&t, domain), store_groups: Vec::new() });
+            physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max"), stores: Vec::new(), staying_power: staying_power(&t, domain), store_groups: Vec::new(), payload_max: traced(&t, "payload_max") });
             if let Some(sg) = signatures(&t) { p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin: "visual-johnson-v1, noise-ross-v1, sonar-ts-v1".into() }, Confidence::Estimated)); }
             if matches!(domain, Domain::Surface | Domain::Subsurface) {
                 match sea_propulsion(&t, domain == Domain::Subsurface) {
@@ -925,16 +925,18 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
                     let wk = s(b, "key").to_string();
                     if let Some(g) = b.get("group").and_then(Value::as_str).and_then(|gk| groups.iter().find(|g| g.key == gk)) {
                         let count = if g.default == wk { g.capacity.clone() } else { Traced { value: 0, source: g.capacity.source.clone(), confidence: g.capacity.confidence } };
-                        stores.push(StoreFit { weapon: wk, count, group: Some(g.key.clone()) });
+                        stores.push(StoreFit { weapon: wk, count, group: Some(g.key.clone()), arcs: 0 });
                         continue;
                     }
                     let count = traced(b, "count").or_else(|| guns.get(&wk).and_then(|g| first(g, &["magazine", "ready_rounds"])));
+                    // Firing arcs from the mount's place on the hull (mount-arc-v1).
+                    let arcs = b.get("arc").and_then(Value::as_table).and_then(|a| a.get("value")).and_then(Value::as_str).map(mount_arcs).unwrap_or(0);
                     match count {
-                        Some(c) if c.value >= 1.0 => stores.push(StoreFit { weapon: wk, count: Traced { value: c.value as u32, source: c.source, confidence: c.confidence }, group: None }),
+                        Some(c) if c.value >= 1.0 => stores.push(StoreFit { weapon: wk, count: Traced { value: c.value as u32, source: c.source, confidence: c.confidence }, group: None, arcs }),
                         _ => {
                             // Compatible but number not published: kept with 0, the scenario gives it.
                             store_lines.push(format!("- `{key}` → `{wk}` : nombre non publié, dotation donnée par le scénario."));
-                            stores.push(StoreFit { weapon: wk, count: Traced { value: 0, source: Source::Reconstructed { class: 'I', origin: String::new() }, confidence: Confidence::Placeholder }, group: None });
+                            stores.push(StoreFit { weapon: wk, count: Traced { value: 0, source: Source::Reconstructed { class: 'I', origin: String::new() }, confidence: Confidence::Placeholder }, group: None, arcs });
                         }
                     }
                 }
@@ -945,13 +947,24 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
                 let air = folder == "platforms/air";
                 for (field, wk) in [("chaff_load", if air { "dbs:munition:chaff-cartridge" } else { "dbs:munition:naval-chaff" }), ("flare_load", "dbs:munition:flare-cartridge")] {
                     if let Some(c) = traced(&t, field).filter(|c| c.value >= 1.0) && weapon_physics.contains_key(wk) {
-                        stores.push(StoreFit { weapon: wk.to_string(), count: Traced { value: c.value as u32, source: c.source, confidence: c.confidence }, group: None });
+                        stores.push(StoreFit { weapon: wk.to_string(), count: Traced { value: c.value as u32, source: c.source, confidence: c.confidence }, group: None, arcs: 0 });
                     }
                 }
             }
             if let Some(ph) = physics.get_mut(&key) { ph.stores = stores; ph.store_groups = groups; }
         }
     }
+    // Payload (lot P10.76): the published stores of each aircraft, each at its full number, set
+    // against its weapon load; the scenario chooses a loadout that fits.
+    let mut payload_lines = Vec::new();
+    let decoy = |w: &WeaponPhysics| matches!(w.class, Some(WeaponClass::Chaff | WeaponClass::Flare | WeaponClass::AcousticDecoy));
+    for (k, ph) in &physics {
+        let Some(max) = ph.payload_max.as_ref().map(|m| m.value) else { continue };
+        let heaviest = ph.stores.iter().filter_map(|f| weapon_physics.get(&f.weapon).filter(|w| !decoy(w)).and_then(|w| w.mass.as_ref()).map(|m| (m.value, f)))
+            .map(|(m, f)| (m, f.weapon.as_str())).fold((0.0, ""), |a, b| if b.0 > a.0 { b } else { a });
+        payload_lines.push(format!("- `{k}` : charge maximale {max:.0} kg{}", if heaviest.0 > 0.0 { format!(", soit {} × `{}` ({:.0} kg)", (max / heaviest.0).floor(), heaviest.1, heaviest.0) } else { String::new() }));
+    }
+    report.push_str(&format!("\n## Charge des aéronefs (payload-useful-load-v1 en l'absence de valeur publiée)\n\n{}\n", payload_lines.join("\n")));
     // Ground combat kits (ground-kit-v1) of the tanks and fighting vehicles.
     let kit_lines = ground_kits(root, &mut platforms, &physics, &guns, &mut weapons)?;
     report.push_str(&format!("\n## Combat terrestre ({GROUND_KIT_MODEL})\n\n{}\n", kit_lines.join("\n")));
@@ -986,8 +999,32 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     Ok((base, report))
 }
 
+/// Firing arcs of a mount from its place on the hull (mount-arc-v1), as 16 sectors of 22.5°
+/// clockwise from the bow: a mount on the forecastle fires over ±157.5° about the bow (the
+/// superstructure masks the 45° astern), one on the quarterdeck over ±157.5° about the stern; a
+/// mount on the centreline with a clear field (vertical launcher, mast top) all round.
+pub fn mount_arcs(place: &str) -> u16 {
+    match place {
+        "bow" => !((1u16 << 7) | (1 << 8)),
+        "stern" => !(1u16 | (1 << 15)),
+        "port" => (8u16..16).fold(0, |m, i| m | 1 << i),
+        "starboard" => (0u16..8).fold(0, |m, i| m | 1 << i),
+        _ => 0,
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn mount_arcs_mask_the_superstructure() {
+        // Bow mount: blind over the two sectors either side of astern only.
+        assert_eq!(super::mount_arcs("bow").count_ones(), 14);
+        assert!(super::mount_arcs("bow") & 1 != 0 && super::mount_arcs("bow") & (1 << 8) == 0);
+        assert!(super::mount_arcs("stern") & (1 << 8) != 0 && super::mount_arcs("stern") & 1 == 0);
+        assert_eq!(super::mount_arcs("port") | super::mount_arcs("starboard"), u16::MAX);
+        assert_eq!(super::mount_arcs("all"), 0);
+    }
+
     use super::*;
 
     #[test]
@@ -1026,3 +1063,4 @@ mod tests {
         assert_eq!(Base::from_bytes(&b.to_bytes()).unwrap(), b);
     }
 }
+

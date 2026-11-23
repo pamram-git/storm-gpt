@@ -150,6 +150,16 @@ pub fn loadout_stores(p: &Platform, ph: Option<&storm_data::PlatformPhysics>, li
     Ok(out)
 }
 
+/// Mass of a loadout against the aircraft's payload (lot P10.76): an error naming both when the
+/// stores weigh more than the platform can carry. Decoys and stores of unknown mass are not counted.
+pub fn check_payload(p: &Platform, base: &Base, fits: &[(String, u32)]) -> Result<(), String> {
+    let Some(max) = base.physics.get(&p.key).and_then(|ph| ph.payload_max.as_ref()).map(|m| m.value) else { return Ok(()) };
+    let decoy = |w: &storm_data::WeaponPhysics| matches!(w.class, Some(storm_data::WeaponClass::Chaff | storm_data::WeaponClass::Flare | storm_data::WeaponClass::AcousticDecoy));
+    let mass: f64 = fits.iter().filter_map(|(k, n)| base.weapon_physics.get(k).filter(|w| !decoy(w)).and_then(|w| w.mass.as_ref()).map(|m| m.value * f64::from(*n))).sum();
+    if mass > max { return Err(format!("{}: stores of {mass:.0} kg, over the payload of {max:.0} kg", p.name)); }
+    Ok(())
+}
+
 fn fit_weapons_phys(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32>>, unit: UnitId, p: &Platform, fits: &[(String, u32)]) -> Result<(), String> {
     let mut a = Arsenal::default();
     // The direct-fire weapons of a ground combat vehicle fight through its ground kit (lot P10.42).
@@ -168,8 +178,10 @@ fn fit_weapons_phys(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Op
         let Some(w) = idx else { continue };
         let rof = base.weapon_physics.get(weapon).and_then(|x| x.rate_of_fire.as_ref()).map(|r| r.value).filter(|r| *r > 0.0);
         let cycle = rof.map(|r| 1.0 / r).unwrap_or(2.0);
+        // Firing arcs of the mount (lot P10.76), all round when the base gives none.
+        let arcs = base.physics.get(&p.key).and_then(|ph| ph.stores.iter().find(|s| s.weapon == *weapon)).map(|s| s.arcs).filter(|a| *a != 0).unwrap_or(u16::MAX);
         a.launchers.push(Launcher { weapon: w, ready: *count, capacity: *count, reserve: 0, cycle: ticks(cycle).max(1),
-            reload: ticks(cycle).max(1), arcs: u16::MAX, next: Tick(0), loading: None, salvo: None });
+            reload: ticks(cycle).max(1), arcs, next: Tick(0), loading: None, salvo: None });
     }
     if a.launchers.is_empty() { return Ok(()); }
     let needs = a.launchers.iter().any(|l| e.weapon_model(l.weapon).is_some_and(|m| m.needs_channel));
@@ -269,6 +281,7 @@ pub fn fit_weapons(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Opt
         let fits = match stores {
             Some(list) => {
                 let mut fits = loadout_stores(p, ph, list)?;
+                check_payload(p, base, &fits)?;
                 // Decoys are not part of the loadout: the base load stays unless the list names them.
                 let decoy = |k: &str| base.weapon_physics.get(k).is_some_and(|w| matches!(w.class, Some(storm_data::WeaponClass::Chaff | storm_data::WeaponClass::Flare | storm_data::WeaponClass::AcousticDecoy)));
                 for s in ph.map(|ph| ph.stores.as_slice()).unwrap_or_default() {

@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 /// Base format version; bumped on every incompatible change of these types.
 pub mod app6;
 
-pub const BASE_FORMAT: u32 = 13;
+pub const BASE_FORMAT: u32 = 14;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -893,7 +893,29 @@ pub struct PlatformPhysics {
     /// Launchers or magazines shared by several store types (format 12, lot P10 lot 29): the total
     /// is published, the split is chosen by the scenario or the player.
     pub store_groups: Vec<StoreGroup>,
+    /// Aircraft: largest mass of weapons and stores it can carry (kg, format 14, lot P10.76).
+    pub payload_max: Option<Traced<f64>>,
 }
+
+/// Platform physics of format 13 (before the payload and the firing arcs), read and converted on load.
+#[derive(Deserialize)]
+struct PlatformPhysicsV13 {
+    mass_empty: Option<Traced<f64>>,
+    wing_area: Option<Traced<f64>>,
+    load_factor: Option<Traced<f64>>,
+    stores: Vec<StoreFitV13>,
+    staying_power: Option<Traced<f64>>,
+    store_groups: Vec<StoreGroup>,
+}
+impl From<PlatformPhysicsV13> for PlatformPhysics {
+    fn from(o: PlatformPhysicsV13) -> Self {
+        PlatformPhysics { mass_empty: o.mass_empty, wing_area: o.wing_area, load_factor: o.load_factor,
+            stores: o.stores.into_iter().map(|f| StoreFit { weapon: f.weapon, count: f.count, group: f.group, arcs: 0 }).collect(),
+            staying_power: o.staying_power, store_groups: o.store_groups, payload_max: None }
+    }
+}
+#[derive(Deserialize)]
+struct StoreFitV13 { weapon: String, count: Traced<u32>, group: Option<String> }
 
 /// Places shared by several store types (vertical-launch cells, torpedo stowage): published
 /// capacity, members, and the member that takes the whole capacity when nothing is chosen.
@@ -902,7 +924,14 @@ pub struct StoreGroup { pub key: String, pub name: String, pub capacity: Traced<
 
 /// A weapon type carried by a platform, and how many.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct StoreFit { pub weapon: String, pub count: Traced<u32>, pub group: Option<String> }
+pub struct StoreFit {
+    pub weapon: String,
+    pub count: Traced<u32>,
+    pub group: Option<String>,
+    /// Firing arcs of a mount (format 14, lot P10.76): 16 sectors of 22.5° clockwise from the bow,
+    /// bit i for sector i; 0 when not given (all round).
+    pub arcs: u16,
+}
 
 /// Family of a weapon of the reconstructed base (STORM taxonomy).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -938,6 +967,47 @@ pub struct WeaponPhysics {
     /// Circular error probable of an indirect-fire weapon at its maximum range (m, format 13):
     /// constant for a guided round, proportional to the range for an unguided one.
     pub cep: Option<Traced<f64>>,
+    /// Launch (or round) mass (kg, format 14): weighed against the aircraft payload.
+    pub mass: Option<Traced<f64>>,
+}
+
+/// Weapon physics of format 13 (before the launch mass), read and converted on load.
+#[derive(Deserialize)]
+struct WeaponPhysicsV13 {
+    warhead_mass: Option<Traced<f64>>,
+    explosive_mass: Option<Traced<f64>>,
+    class: Option<WeaponClass>,
+    guidance: Option<Guidance>,
+    targets: [bool; 4],
+    range_max: Option<Traced<f64>>,
+    range_min: Option<Traced<f64>>,
+    speed: Option<Traced<f64>>,
+    rate_of_fire: Option<Traced<f64>>,
+    kinematics: Option<Traced<Kinematics>>,
+    seeker_range: Option<Traced<f64>>,
+    cep: Option<Traced<f64>>,
+}
+impl From<WeaponPhysicsV13> for WeaponPhysics {
+    fn from(w: WeaponPhysicsV13) -> Self {
+        WeaponPhysics { warhead_mass: w.warhead_mass, explosive_mass: w.explosive_mass, class: w.class, guidance: w.guidance, targets: w.targets,
+            range_max: w.range_max, range_min: w.range_min, speed: w.speed, rate_of_fire: w.rate_of_fire, kinematics: w.kinematics,
+            seeker_range: w.seeker_range, cep: w.cep, mass: None }
+    }
+}
+
+/// Base of format 13, read and converted on load.
+#[derive(Deserialize)]
+struct BaseV13 {
+    format: u32,
+    theatre: String,
+    year: u16,
+    platforms: Vec<Platform>,
+    sensors: Vec<Sensor>,
+    weapons: Vec<Weapon>,
+    formations: Vec<Formation>,
+    comms: Vec<Comm>,
+    physics: BTreeMap<String, PlatformPhysicsV13>,
+    weapon_physics: BTreeMap<String, WeaponPhysicsV13>,
 }
 
 /// Weapon physics of format 12 (before the circular error probable), read and converted on load.
@@ -967,7 +1037,7 @@ struct BaseV12 {
     weapons: Vec<Weapon>,
     formations: Vec<Formation>,
     comms: Vec<Comm>,
-    physics: BTreeMap<String, PlatformPhysics>,
+    physics: BTreeMap<String, PlatformPhysicsV13>,
     weapon_physics: BTreeMap<String, WeaponPhysicsV12>,
 }
 
@@ -1017,9 +1087,19 @@ impl Base {
                 let _ = o.format;
                 let weapon_physics = o.weapon_physics.into_iter().map(|(k, w)| (k, WeaponPhysics { warhead_mass: w.warhead_mass, explosive_mass: w.explosive_mass,
                     class: w.class, guidance: w.guidance, targets: w.targets, range_max: w.range_max, range_min: w.range_min, speed: w.speed,
-                    rate_of_fire: w.rate_of_fire, kinematics: w.kinematics, seeker_range: w.seeker_range, cep: None })).collect();
+                    rate_of_fire: w.rate_of_fire, kinematics: w.kinematics, seeker_range: w.seeker_range, cep: None, mass: None })).collect();
+                let physics = o.physics.into_iter().map(|(k, p)| (k, p.into())).collect();
                 return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
-                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics, weapon_physics });
+                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics, weapon_physics });
+            }
+            if v == 13 {
+                // Format 13 differs by the payload, the firing arcs and the launch masses.
+                let o: BaseV13 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
+                let _ = o.format;
+                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
+                    weapons: o.weapons, formations: o.formations, comms: o.comms,
+                    physics: o.physics.into_iter().map(|(k, p)| (k, p.into())).collect(),
+                    weapon_physics: o.weapon_physics.into_iter().map(|(k, w)| (k, w.into())).collect() });
             }
             if v != BASE_FORMAT { return Err(BaseError::Format(v)); }
         }

@@ -112,7 +112,7 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>) -> (Wea
     if matches!(class, WeaponClass::Chaff | WeaponClass::Flare | WeaponClass::AcousticDecoy) {
         // Decoys: the engine gives them their bloom, life and strength by kind (lot P5.6).
         let w = WeaponPhysics { warhead_mass: None, explosive_mass: None, class: Some(class), guidance: None, targets: [false; 4],
-            range_max: None, range_min: None, speed: None, rate_of_fire: traced("rate_of_fire"), kinematics: None, seeker_range: None, cep: None };
+            range_max: None, range_min: None, speed: None, rate_of_fire: traced("rate_of_fire"), kinematics: None, seeker_range: None, cep: None, mass: traced("mass") };
         return (w, "leurre (paramètres du moteur par type)".to_string());
     }
     let targets = match kind {
@@ -142,6 +142,7 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>) -> (Wea
         // A published acquisition range comes first (lot P10.48), the template otherwise.
         seeker_range: if class == WeaponClass::Indirect { None } else { traced("seeker_range").or_else(|| seeker_range(g, kind, range).map(|r| Traced::new(r, c(SEEKER_MODEL), storm_data::Confidence::Estimated))) },
         cep: if class == WeaponClass::Indirect { traced("cep") } else { None },
+        mass: traced("mass"),
     };
     (w, line)
 }
@@ -169,5 +170,6 @@ pub fn gun(kind: &str, traced: &dyn Fn(&str) -> Option<Traced<f64>>, targets: [b
         range_max: traced("range_max").or_else(|| traced("range_effective")), range_min: traced("range_min").filter(|_| indirect),
         speed: traced("muzzle_velocity"), rate_of_fire: traced("rate_of_fire"), kinematics: None, seeker_range: None,
         cep: if indirect { traced("cep") } else { None },
+        mass: None,
     }
 }

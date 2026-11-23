@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 36] = [
+pub const MODELS: [Model; 37] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -269,6 +269,13 @@ pub const MODELS: [Model; 36] = [
               published dry consumptions of the storm-dbs turbojets (afterburning or not). The flow is then \
               recalibrated on the published range by perf-aircraft-v1, so the value sets the shape of the \
               performance table rather than the range. Version 1: no pressure-ratio term.",
+    },
+    Model {
+        id: "payload-useful-load-v1",
+        doc: "Maximum weapon load of an armed aircraft whose figure is not published: (maximum take-off mass - \
+              empty mass) x median of the published payload / (maximum take-off mass - empty mass) ratios of \
+              the storm-dbs aircraft. Used as an upper bound of the stores a scenario may hang on the \
+              aircraft. Version 1: one ratio for every type (jets, helicopters, patrol aircraft).",
     },
 ];
 
@@ -952,6 +959,20 @@ fn height_length(t: &Table, ctx: &Context, folder: &str) -> Option<Computed> {
         note: format!("longueur × rapport hauteur / longueur médian ({m:.3}) de {n} plateforme(s) du même milieu") })
 }
 
+/// payload-useful-load-v1.
+fn payload_useful_load(t: &Table, ctx: &Context, folder: &str) -> Option<Computed> {
+    if !open_field(t, "payload_max") { return None; }
+    if t.get("store").and_then(Value::as_array).is_none_or(|a| a.is_empty()) { return None; }
+    let (mm, me) = (num(t, "mass_max")?, num(t, "mass_empty")?);
+    if mm <= me { return None; }
+    let r: Vec<f64> = ctx.platforms.values().filter(|(f, _)| f == folder)
+        .filter_map(|(_, o)| { let (p, a, b) = (pub_val(o, "payload_max")?, num(o, "mass_max")?, num(o, "mass_empty")?); (a > b).then(|| p / (a - b)) }).collect();
+    let n = r.len();
+    let m = median(r)?;
+    Some(Computed { text: None, field: "payload_max", value: ((mm - me) * m).round(), unit: "kg", model: MODELS[36].id, inputs: vec!["mass_max", "mass_empty"],
+        note: format!("(masse maximale − masse à vide) × rapport charge / charge utile médian ({m:.3}) de {n} aéronef(s) publiés ; borne des emports du scénario") })
+}
+
 /// Values the cross-object models derive for one object.
 pub fn cross_object(folder: &str, t: &Table, ctx: &Context) -> Vec<Computed> {
     let mut out = Vec::new();
@@ -966,6 +987,7 @@ pub fn cross_object(folder: &str, t: &Table, ctx: &Context) -> Vec<Computed> {
             out.extend(height_length(t, ctx, folder));
             out.extend(decoy_load(t, ctx, folder));
             out.extend(same_airframe(t, ctx));
+            out.extend(payload_useful_load(t, ctx, folder));
             out.extend(family_speed(t, ctx));
             out.extend(variant_structure(t, ctx, "airframe", &[("mass_empty", "kg"), ("fuel_internal", "kg")]));
         }
