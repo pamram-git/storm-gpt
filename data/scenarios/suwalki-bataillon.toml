@@ -1,3 +1,4 @@
+# Version base reconstruite (storm-dbs) de scenarios/suwalki-bataillon.toml, générée par tools/scen_convert.py : mêmes positions et ordres, clés storm-dbs.
 # STORM — demonstration scenario of lot P6 (combat terrestre).
 # June morning north of Suwałki: a Russian battalion group holds the open fields beyond the
 # forest belt (T-72B3 company, BMP-3 company, a Buk-M1-2 battery with its Snow Drift search radar
@@ -30,8 +31,7 @@ elevation_m = 18
 
 [[formation]]
 name = "1re cie de chars"
-formation = "MBT Company /3"
-nation = "RU"
+formation = "dbs:formation:ru-t-72b3-company"
 side = "red"
 lat = 54.205
 lon = 22.920
@@ -40,7 +40,7 @@ roe = "free"
 
 [[formation]]
 name = "2e cie de BMP"
-formation = "dbs:formation:1004"
+formation = "dbs:formation:ru-bmp-3-company"
 side = "red"
 lat = 54.212
 lon = 22.945
@@ -49,7 +49,7 @@ roe = "free"
 
 [[unit]]
 name = "Kupol"
-platform = "dbs:facility:235"     # Snow Drift [9S18M1]: Buk search radar
+platform = "dbs:ground:9s18m1"     # Snow Drift [9S18M1]: Buk search radar
 side = "red"
 lat = 54.250
 lon = 22.950
@@ -58,7 +58,7 @@ emcon = "radars"
 
 [[unit]]
 name = "Buk"
-platform = "dbs:facility:288"      # SAM Plt SA-17 Grizzly [Buk-M1-2]
+platform = "dbs:ground:buk-m1-2"      # SAM Plt SA-17 Grizzly [Buk-M1-2]
 side = "red"
 count = 2
 lat = 54.247
@@ -67,7 +67,7 @@ roe = "free"
 
 [[unit]]
 name = "PC batterie"
-platform = "dbs:ground:203"    # BMP-3K command vehicle
+platform = "dbs:ground:bmp-3k"    # BMP-3K command vehicle
 side = "red"
 lat = 54.252
 lon = 22.945
@@ -81,7 +81,7 @@ members = ["Kupol", "Buk 1", "Buk 2"]
 # --- Blue: armoured group attacking north ----------------------------------------------------------
 [[formation]]
 name = "1 Kompania"
-formation = "dbs:formation:3"
+formation = "dbs:formation:pl-leopard-2pl-company"
 side = "blue"
 lat = 54.132
 lon = 22.915
@@ -92,7 +92,7 @@ roe = "free"
 
 [[formation]]
 name = "2 Kompania"
-formation = "dbs:formation:3"
+formation = "dbs:formation:pl-leopard-2pl-company"
 side = "blue"
 lat = 54.132
 lon = 22.955
@@ -103,7 +103,7 @@ roe = "free"
 
 [[formation]]
 name = "Kompania Rosomak"
-formation = "dbs:formation:262"
+formation = "dbs:formation:pl-rosomak-company"
 side = "blue"
 lat = 54.128
 lon = 22.935
@@ -115,7 +115,7 @@ roe = "free"
 
 [[unit]]
 name = "Jastrząb"
-platform = "dbs:aircraft:98"      # F-16CJ Block 52+
+platform = "dbs:aircraft:f-16c-block-52"      # F-16CJ Block 52+
 side = "blue"
 count = 2
 base = "Malbork"

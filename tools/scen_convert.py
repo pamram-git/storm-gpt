@@ -1,8 +1,9 @@
-"""Rewrite the old-base scenarios onto the storm-dbs keys (data/scenarios-dbs/*-dbs.toml)."""
+"""Rewrite the old-base scenarios onto the storm-dbs keys (lot P10.39). Historical: since the switch
+of lot P10.8 the rewritten scenarios are data/scenarios/*.toml and the old ones data/scenarios-dbs10/."""
 import re, sys, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC = ROOT / "data/scenarios"
-DST = ROOT / "data/scenarios-dbs"
+SRC = ROOT / "data/scenarios-dbs10"
+DST = ROOT / "data/scenarios-converted"
 KEYS = {
  'aircraft:98':'aircraft:f-16c-block-52','aircraft:268':'aircraft:su-35s','aircraft:962':'aircraft:jas-39c',
  'aircraft:981':'aircraft:su-27sm','aircraft:722':'aircraft:su-30sm2','aircraft:664':'aircraft:orlan-10',

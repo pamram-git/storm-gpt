@@ -1,3 +1,4 @@
+# Version base reconstruite (storm-dbs) de scenarios/reseaux-baltique.toml, générée par tools/scen_convert.py : mêmes positions et ordres, clés storm-dbs.
 # STORM — demonstration scenario of lot P7 (command, data links, electronic warfare).
 # Morning over the southern Baltic and the Kaliningrad border. Blue: an E-3 feeding Polish F-16s
 # and two Aegis destroyers over Link 16 (the destroyers also share fire-control tracks by CEC), an
@@ -64,7 +65,7 @@ post = "PC Kaliningrad"
 # --- Blue ------------------------------------------------------------------------------------------
 [[unit]]
 name = "Sentry"
-platform = "dbs:aircraft:320"     # E-3C: Link 11, Link 16, radios
+platform = "dbs:aircraft:e-3-sentry"     # E-3C: Link 11, Link 16, radios
 side = "blue"
 base = "Malbork"
 patrol = "Orbite AWACS"
@@ -72,7 +73,7 @@ alt_m = 9000
 roe = "hold"
 [[unit]]
 name = "Jastrząb"
-platform = "dbs:aircraft:98"      # F-16CJ Block 52+: Link 16, AIM-120 datalink
+platform = "dbs:aircraft:f-16c-block-52"      # F-16CJ Block 52+: Link 16, AIM-120 datalink
 side = "blue"
 count = 4
 base = "Malbork"
@@ -81,7 +82,7 @@ alt_m = 8000
 roe = "libres"
 [[unit]]
 name = "Compass Call"
-platform = "dbs:aircraft:545"     # EA-37B: VHF/UHF communications jammers (off at the start)
+platform = "dbs:aircraft:ea-37b"     # EA-37B: VHF/UHF communications jammers (off at the start)
 side = "blue"
 base = "Malbork"
 patrol = "Orbite EW"
@@ -89,25 +90,27 @@ alt_m = 7500
 roe = "hold"
 [[unit]]
 name = "Dewey"
-platform = "dbs:ship:391"         # DDG 105 Dewey [Flight IIA]: Aegis, Link 16, CEC
+platform = "dbs:surface:arleigh-burke-iia"         # DDG 105 Dewey [Flight IIA]: Aegis, Link 16, CEC
 side = "blue"
 lat = 54.950
 lon = 18.550
 goto = [54.95, 18.60]
 speed_kt = 5
 roe = "libres"
+stores = [{ weapon = "dbs:munition:sm-2-block-3a", count = 64 }, { weapon = "dbs:munition:essm", count = 32 }, { weapon = "dbs:munition:tomahawk-block-4", count = 24 }]
 [[unit]]
 name = "Pinckney"
-platform = "dbs:ship:604"         # DDG 91 Pinckney [Flight IIA]: Aegis, Link 16, CEC
+platform = "dbs:surface:arleigh-burke-iia"         # DDG 91 Pinckney [Flight IIA]: Aegis, Link 16, CEC
 side = "blue"
 lat = 55.050
 lon = 18.900
 goto = [55.05, 18.95]
 speed_kt = 5
 roe = "libres"
+stores = [{ weapon = "dbs:munition:sm-2-block-3a", count = 64 }, { weapon = "dbs:munition:essm", count = 32 }, { weapon = "dbs:munition:tomahawk-block-4", count = 24 }]
 [[unit]]
 name = "Sachsen"
-platform = "dbs:ship:528"         # F 219 Sachsen [F124]: Link 16, no CEC
+platform = "dbs:surface:sachsen-f124"         # F 219 Sachsen [F124]: Link 16, no CEC
 side = "blue"
 lat = 54.900
 lon = 18.300
@@ -116,7 +119,7 @@ speed_kt = 5
 roe = "libres"
 [[formation]]
 name = "1 Kompania"
-formation = "dbs:formation:3"
+formation = "dbs:formation:pl-leopard-2pl-company"
 side = "blue"
 lat = 54.330
 lon = 19.780
@@ -126,14 +129,14 @@ roe = "free"
 # --- Red -------------------------------------------------------------------------------------------
 [[unit]]
 name = "PC Kaliningrad"
-platform = "dbs:ground:203"    # BMP-3K command vehicle
+platform = "dbs:ground:bmp-3k"    # BMP-3K command vehicle
 side = "red"
 lat = 54.705
 lon = 20.510
 roe = "hold"
 [[unit]]
 name = "Mainstay"
-platform = "dbs:aircraft:371"     # A-50U: TKS-2 with relay (template G2)
+platform = "dbs:aircraft:a-50u"     # A-50U: TKS-2 with relay (template G2)
 side = "red"
 base = "Chkalovsk"
 patrol = "Orbite A-50"
@@ -141,27 +144,28 @@ alt_m = 9000
 roe = "hold"
 [[unit]]
 name = "Sokol"
-platform = "dbs:aircraft:268"     # Su-35S: TKS-2 (template G1)
+platform = "dbs:aircraft:su-35s"     # Su-35S: TKS-2 (template G1)
 side = "red"
 count = 4
 base = "Chkalovsk"
 patrol = "CAP Kaliningrad"
 alt_m = 9000
 roe = "libres"
+stores = [{ weapon = "dbs:munition:r-77-1", count = 4 }, { weapon = "dbs:munition:r-73", count = 2 }]
 [[unit]]
 name = "Foxhound"
-platform = "dbs:aircraft:419"     # MiG-31BM with R-37M
+platform = "dbs:aircraft:mig-31bm"     # MiG-31BM with R-37M
 side = "red"
 count = 2
 base = "Chkalovsk"
 goto = [54.95, 19.40]
 alt_m = 11000
-loadout = "R-37M], AA-12"
+stores = [{ weapon = "dbs:munition:r-37m", count = 4 }, { weapon = "dbs:munition:r-77-1", count = 2 }]
 roe = "libres"
 delay_min = 10
 [[unit]]
 name = "Steregushchiy"
-platform = "dbs:ship:26"         # MPK Steregushchiy [Pr.20380]: naval link (template G3)
+platform = "dbs:surface:steregushchiy"         # MPK Steregushchiy [Pr.20380]: naval link (template G3)
 side = "red"
 count = 2
 lat = 54.950
@@ -171,8 +175,7 @@ speed_kt = 5
 roe = "libres"
 [[formation]]
 name = "1re cie de chars"
-formation = "MBT Company /3"
-nation = "RU"
+formation = "dbs:formation:ru-t-72b3-company"
 side = "red"
 lat = 54.420
 lon = 20.000
@@ -180,7 +183,7 @@ heading = 240
 roe = "free"
 [[formation]]
 name = "2e cie de BMP"
-formation = "dbs:formation:1004"
+formation = "dbs:formation:ru-bmp-3-company"
 side = "red"
 lat = 54.440
 lon = 20.120

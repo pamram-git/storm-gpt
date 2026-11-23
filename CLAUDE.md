@@ -26,6 +26,10 @@ STORM (*Simulation of Theater Operations, Realistic & Multidomains*) : simulatio
 - Parallélisme seulement à l'intérieur d'une étape, sur des listes triées par identifiant stable ; écritures appliquées dans un ordre fixe.
 - Unités SI dans le moteur ; conversions à l'affichage seulement.
 
+## Base de matériels (bascule P10.8)
+- Base par défaut : la base reconstruite `data/base/storm-base-osint.bin`, compilée depuis `pamram-git/storm-dbs` (`storm-tools dbs-compile`) et intégrée à l'exécutable. À recopier dans `data/base/` à chaque lot de données.
+- Scénarios intégrés : `data/scenarios/` (clés `dbs:`). Les anciens scénarios de la base DBS format 10 restent dans `data/scenarios-dbs10/`, pour les empreintes de référence, avec `STORM_BASE` pointant vers l'ancienne base.
+
 ## Commandes
 - `cargo build --release` / `cargo test --release` / `cargo clippy --release --all-targets -- -D warnings`
 - `./target/release/storm bench 2000 600` : banc de référence (compression et empreinte d'état).

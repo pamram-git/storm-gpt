@@ -799,7 +799,8 @@ delay_min = 20
     fn scenario_files_round_trip_through_the_editor_form() {
         for text in [include_str!("../../../data/scenarios/ia-kaliningrad.toml"), include_str!("../../../data/scenarios/raid-baltique.toml"),
                      include_str!("../../../data/scenarios/crepuscule-baltique.toml"), include_str!("../../../data/scenarios/reseaux-baltique.toml"),
-                     include_str!("../../../data/scenarios/suwalki-bataillon.toml")] {
+                     include_str!("../../../data/scenarios/suwalki-bataillon.toml"), include_str!("../../../data/scenarios/frappe-mixte.toml"),
+                     include_str!("../../../data/scenarios/frappe-antinavire.toml")] {
             let once = to_toml(&parse(text).unwrap()).unwrap();
             let twice = to_toml(&parse(&once).unwrap()).unwrap();
             assert_eq!(once, twice);

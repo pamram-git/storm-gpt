@@ -90,6 +90,11 @@ const RAID: &str = include_str!("../../../data/scenarios/raid-baltique.toml");
 const DUSK: &str = include_str!("../../../data/scenarios/crepuscule-baltique.toml");
 const NETS: &str = include_str!("../../../data/scenarios/reseaux-baltique.toml");
 const AI: &str = include_str!("../../../data/scenarios/ia-kaliningrad.toml");
+const STRIKE: &str = include_str!("../../../data/scenarios/frappe-mixte.toml");
+const ANTISHIP: &str = include_str!("../../../data/scenarios/frappe-antinavire.toml");
+/// Equipment base rebuilt from open sources (storm-dbs, lot P10), compiled and built into the
+/// executable since the switch of lot P10.8: the default when no other base is given.
+const BASE_OSINT: &[u8] = include_bytes!("../../../data/base/storm-base-osint.bin");
 
 #[derive(Clone, serde::Serialize)]
 pub struct UnitMeta {
@@ -180,7 +185,7 @@ fn metas(base: &Base, engine: &Engine, names: &BTreeMap<u32, String>) -> Vec<Uni
 }
 
 /// Scenarios built into the application (lot P9.8): id, TOML text. The first is the default.
-pub(crate) const BUILTIN: [(&str, &str); 5] = [("suwalki", DEMO), ("ia", AI), ("raid", RAID), ("crepuscule", DUSK), ("reseaux", NETS)];
+pub(crate) const BUILTIN: [(&str, &str); 7] = [("suwalki", DEMO), ("ia", AI), ("raid", RAID), ("crepuscule", DUSK), ("reseaux", NETS), ("frappe-mixte", STRIKE), ("frappe-antinavire", ANTISHIP)];
 
 /// A scenario ready to run: engine, title, call signs, id and TOML text (for the briefing).
 struct Built { engine: Engine, title: String, names: BTreeMap<u32, String>, id: String, text: String }
@@ -227,8 +232,9 @@ fn road_fr(c: Option<storm_core::roads::RoadClass>) -> String {
     c.map_or_else(|| t("road.none", &[]), |c| t(road_name(c), &[]))
 }
 
-/// Equipment base: `STORM_BASE`, else a `storm-base*.bin` next to the executable, else the P0
-/// base (format 8) in the STORM pCloud folder (read only; nothing is written or compiled there).
+/// Equipment base (lot P10.8): `STORM_BASE` (any base, the old DBS base included, with
+/// scenarios written for it), else a `storm-base-osint*.bin` next to the executable (the most
+/// recent name), else the rebuilt base built into the executable. `None` means the built-in one.
 fn base_path() -> Option<PathBuf> {
     if let Some(p) = std::env::var_os("STORM_BASE") {
         return Some(PathBuf::from(p));
@@ -237,15 +243,14 @@ fn base_path() -> Option<PathBuf> {
         && let Ok(it) = std::fs::read_dir(&dir)
     {
         let mut v: Vec<PathBuf> = it.filter_map(|e| e.ok().map(|e| e.path()))
-            .filter(|p| p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with("storm-base") && n.ends_with(".bin")))
+            .filter(|p| p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with("storm-base-osint") && n.ends_with(".bin")))
             .collect();
         v.sort();
         if let Some(p) = v.pop() {
             return Some(p);
         }
     }
-    let p = PathBuf::from(r"P:\Mes projets\claude\STORM\database\storm-base-dbs-format10.bin");
-    p.is_file().then_some(p)
+    None
 }
 
 impl Sim {
@@ -261,13 +266,10 @@ impl Sim {
             current: Mutex::new((String::new(), String::new())),
             ocean: Mutex::new(None),
         };
-        let Some(path) = base_path() else {
-            crate::diag::log("error", "equipment base not found (set STORM_BASE)");
-            return fail("equipment base not found (set STORM_BASE)".into(), String::new());
-        };
-        crate::diag::log("start", &format!("equipment base {}", path.display()));
-        let shown = path.display().to_string();
-        let base = match Base::load(&path) {
+        let path = base_path();
+        let shown = path.as_ref().map_or_else(|| "base reconstruite intégrée".to_string(), |p| p.display().to_string());
+        crate::diag::log("start", &format!("equipment base {shown}"));
+        let base = match path.as_ref().map_or_else(|| Base::from_bytes(BASE_OSINT), |p| Base::load(p)) {
             Ok(b) => b,
             Err(e) => { crate::diag::log("error", &format!("equipment base: {e}")); return fail(format!("equipment base: {e}"), shown) }
         };
@@ -2324,5 +2326,17 @@ mod tests {
         let u = &b[HEADER_BYTES + UNIT_BYTES..HEADER_BYTES + 2 * UNIT_BYTES];
         assert_eq!(u32::from_le_bytes(u[0..4].try_into().unwrap()), 2);
         assert!((f32::from_le_bytes(u[12..16].try_into().unwrap()) - 22.0).abs() < 1e-5);
+    }
+}
+
+#[cfg(test)]
+mod builtin_tests {
+    /// The base built into the executable loads, and every built-in scenario builds on it (lot P10.8).
+    #[test]
+    fn built_in_base_runs_every_built_in_scenario() {
+        let base = storm_data::Base::from_bytes(super::BASE_OSINT).expect("built-in base");
+        for (id, _) in super::BUILTIN {
+            assert!(super::build_scenario(&base, id).is_ok(), "{id}");
+        }
     }
 }
