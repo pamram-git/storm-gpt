@@ -185,6 +185,9 @@ impl RadarPhys {
 
 /// Radial speed (m/s) below which a pulse-Doppler radar looking down loses a target in the clutter notch.
 pub const NOTCH: f64 = 25.0;
+/// Slowest radial speed a ground moving target mode sees (m/s, lot P10.97): a vehicle at a walking
+/// pace, the domain of the dismount modes, stays hidden in the ground clutter (estimate).
+pub const GMTI_NOTCH: f64 = 2.0;
 
 /// A radiating sensor as an ESM receiver sees it.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -567,7 +570,9 @@ pub fn on_afterburner(u: &Unit, air: &[crate::flight::AirModel]) -> bool {
 fn optical(m: &SensorModel, sg: &Signature, s: &Unit, tg: &Unit, r: f64, lux: f64, env: &Light, k_sig: f64, ir_k: f64) -> (f64, Class) {
     let ir = m.kind == SensorKind::Infrared;
     let rel = bearing(tg, s) - tg.hdg;
-    let elev = math::atan2(s.alt - tg.alt, r.max(1.0));
+    // `r` is the slant range (lot P10.97): the elevation from the distance over the ground.
+    let dz = s.alt.max(0.0) - tg.alt.max(0.0);
+    let elev = math::atan2(dz, math::sqrt((r * r - dz * dz).max(0.0)).max(1.0));
     let (det, cls) = if ir { (aspect(&sg.ir, rel, elev), aspect(&sg.ir_class, rel, elev)) } else { (aspect(&sg.visual, rel, elev), aspect(&sg.visual_class, rel, elev)) };
     if det <= 0.0 { return (0.0, Class::Detected); }
     let k_sig = if ir { k_sig * ir_k } else { k_sig };
@@ -922,7 +927,9 @@ fn radar_pd(rp: RadarPhys, em: Option<&Emitter>, jam: &[JamSource], rcs: &[f64; 
     if rp.doppler {
         if s.alt > tg.alt + 300.0 || dom != AIR {
             let radial = tg.spd * math::cos(rel);
-            if radial.abs() < NOTCH { return 0.0; }
+            // Lot P10.97: a ground moving target mode (the only way a pulse-Doppler radar sees
+            // vehicles) cancels the ground clutter down to a slower radial speed.
+            if radial.abs() < if dom == LAND { GMTI_NOTCH } else { NOTCH } { return 0.0; }
         }
     } else if dom == SURFACE || dom == AIR && low {
         loss_db += 1.5 * crate::naval::sea_state(c.wind_speed);
@@ -1161,7 +1168,10 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                                 let Some(&sg) = sigs.of.get(&tg.id) else { continue };
                                 // Ground targets (lot P6.4): moving, firing or hidden under cover.
                                 let k = if doms[j] == LAND { bf.sign_factor(t, tg, land.0.cover(tg.lat, tg.lon)) } else { 1.0 };
-                                optical(m, &sigs.models[sg as usize], s, tg, r, light(), &env, k,
+                                // Lot P10.97: the slant range (it was the distance over the ground: an
+                                // aircraft at 9 000 m saw a tank 3 km away as from the ground, at night too).
+                                let r3 = math::sqrt(r * r + math::sq(s.alt.max(0.0) - tg.alt.max(0.0)));
+                                optical(m, &sigs.models[sg as usize], s, tg, r3, light(), &env, k,
                                     if m.kind == SensorKind::Infrared { ir_factor(tg, &air.0, bearing(tg, s) - tg.hdg, on_afterburner(tg, &air.0)) } else { 1.0 })
                             }
                             SensorKind::SonarPassive | SensorKind::SonarActive if m.sonar.is_some() => {

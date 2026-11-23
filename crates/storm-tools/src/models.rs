@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 42] = [
+pub const MODELS: [Model; 43] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -282,6 +282,14 @@ pub const MODELS: [Model; 42] = [
         doc: "Internal fuel mass from the published tank volume: volume x usual density of the published fuel \
               type, 0.72 kg/L for gasoline and aviation gasoline, 0.80 kg/L for kerosene (Jet A-1 and JP-8 lie \
               between 0.775 and 0.840 kg/L at 15 degrees C). Lot P10.88.",
+    },
+    Model {
+        id: "pod-zoom-v1",
+        doc: "Zoom of a targeting pod channel (day television, thermal): it tells a target as far as its narrow \
+              field resolves it as finely as the naked eye at its own range (Johnson criteria, same number of \
+              resolved cycles). Range factor = eye acuity (1 arc minute) / (narrow field / pixels across); stored \
+              squared, the engine stretching ranges by the square root of the zoom. Scan every 10 s, looking down \
+              only, 40 km of slant range. Lot P10.97.",
     },
     Model {
         id: "endurance-range-v1",

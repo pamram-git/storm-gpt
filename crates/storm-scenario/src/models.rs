@@ -208,7 +208,8 @@ pub fn sensor_model(s: &storm_data::Sensor) -> Option<SensorModel> {
             _ => AIR | SURFACE,
         },
         SensorKind::Esm => AIR | SURFACE | LAND,
-        SensorKind::Visual | SensorKind::Infrared => AIR | SURFACE | LAND,
+        // A targeting pod (role 2900, lot P10.97) looks down only.
+        SensorKind::Visual | SensorKind::Infrared => if d.role == 2900 { SURFACE | LAND } else { AIR | SURFACE | LAND },
         SensorKind::SonarPassive | SensorKind::SonarActive => SURFACE | SUBSURFACE,
     };
     let range = s.range_max.as_ref().map(|r| r.value).unwrap_or(match kind { SensorKind::Visual | SensorKind::Infrared => 30_000.0, _ => 0.0 });
@@ -258,6 +259,8 @@ pub fn radar_model_phys(s: &storm_data::Sensor) -> Option<SensorModel> {
     let airborne = k.contains("airborne-fire-control") || k.contains("airborne-multimode");
     let domains = if k.contains("surface-targeting") { SURFACE } else if k.contains("ground-surveillance") { SURFACE | LAND }
         else if k.contains("acquisition") { AIR } else { AIR | SURFACE };
+    // Lot P10.97: a published ground moving target mode adds the vehicles that move.
+    let domains = if k.ends_with("-gmti") { domains | LAND } else { domains };
     let scan = if k.contains("multifunction") { 1.0 } else if airborne { 2.0 } else if k.contains("early-warning") { 10.0 }
         else if k.contains("acquisition") { 6.0 } else { 4.0 };
     let f = s.frequency.as_ref().map(|f| 0.5 * (f.value.0 + f.value.1)).filter(|f| *f > 1e6).unwrap_or(if airborne { 10e9 } else { 3e9 });

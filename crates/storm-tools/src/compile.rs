@@ -391,7 +391,9 @@ fn sensor(t: &Table) -> Sensor {
     Sensor {
         key: format!("dbs:sensor:{}", s(t, "key")),
         name: s(t, "name").to_string(),
-        kind: s(t, "kind").to_string(),
+        // Lot P10.97: a radar that publishes a ground moving target mode carries the mark in its
+        // kind (the engine then sees moving vehicles with it).
+        kind: if txt_yes(t, "gmti") { format!("{}-gmti", s(t, "kind")) } else { s(t, "kind").to_string() },
         range_max: traced(t, "range_max"),
         peak_power: first(t, &["peak_power", "average_power"]),
         // Band letter (IEEE 521; NATO E band 2–3 GHz) as a frequency span.
@@ -427,6 +429,32 @@ pub const ESM_REACH: f64 = 500_000.0;
 pub const EO_REACH: f64 = 20_000.0;
 pub const EO_ZOOM_DAY: (f64, f64) = (10.0, 15.0);
 pub const EO_ZOOM_IR: (f64, f64) = (8.0, 12.0);
+
+/// A text field published as "yes" (or true).
+fn txt_yes(t: &Table, f: &str) -> bool {
+    t.get(f).and_then(|q| q.get("value")).is_some_and(|v| v.as_bool() == Some(true) || v.as_str() == Some("yes"))
+}
+
+/// Model of the targeting pods (lot P10.97).
+pub const POD_MODEL: &str = "pod-zoom-v1";
+/// pod-zoom-v1: a targeting pod's channel tells a target as far as its narrow field resolves it as
+/// finely as the naked eye does at its own range (Johnson criteria: the same number of resolved
+/// cycles across the target). Range factor = eye acuity (1 arc minute) / instantaneous field of
+/// view (narrow field / pixels across); the engine stretches the ranges by the square root of the
+/// zoom, so the zoom stored is the square of that factor. The pod searches one patch at a time
+/// with its narrow field: a scan every 10 s, below the aircraft only (ground and sea), out to 40 km
+/// of slant range (clear-air visibility of the engine).
+pub const EYE_ACUITY: f64 = 1.0 / 60.0 * storm_core::math::DEG;
+pub const POD_SCAN: f64 = 10.0;
+pub const POD_REACH: f64 = 40_000.0;
+/// Role code marking a pod channel (looks down only).
+pub const POD_ROLE: u32 = 2900;
+
+fn pod_zoom(t: &Table, ch: &str) -> Option<f64> {
+    let fov = traced(t, &format!("{ch}_fov_narrow"))?.value;
+    let px = traced(t, &format!("{ch}_pixels"))?.value;
+    (fov > 0.0 && px > 0.0).then(|| storm_core::math::sq(EYE_ACUITY / (fov / px)))
+}
 
 fn blank_detail(type_code: u32) -> SensorDetail {
     SensorDetail {
@@ -514,6 +542,31 @@ fn sensors_of(t: &Table) -> (Vec<Sensor>, Vec<String>) {
                 ir.ir_zoom = Some(EO_ZOOM_IR);
                 let tw = Sensor { key: format!("{}-thermal", base.key), name: format!("{} (thermique)", base.name), kind: "infrared".into(),
                     range_max: Some(reach(None)), peak_power: None, frequency: None, reference_range: None, detail: Some(kit(ir, None)) };
+                twins.push(tw.key.clone());
+                extra.push(tw);
+            }
+        }
+        "targeting-pod" => {
+            // Lot P10.97: day television channel, plus a thermal twin (pod-zoom-v1).
+            let c = || Source::Reconstructed { class: 'C', origin: POD_MODEL.into() };
+            let mut d = blank_detail(2003);
+            d.role = POD_ROLE;
+            d.scan_interval = POD_SCAN;
+            d.resolution_range = 50.0;
+            d.resolution_angle = 0.01 * storm_core::math::DEG;
+            d.visual_zoom = pod_zoom(t, "tv").map(|z| (z, z));
+            base.detail = Some(Traced::new(d, c(), Confidence::Estimated));
+            if base.range_max.is_none() { base.range_max = Some(Traced::new(POD_REACH, c(), Confidence::Estimated)); }
+            if txt_yes(t, "thermal") && let Some(z) = pod_zoom(t, "flir") {
+                let mut ir = blank_detail(2004);
+                ir.role = POD_ROLE;
+                ir.scan_interval = POD_SCAN;
+                ir.resolution_range = 50.0;
+                ir.resolution_angle = 0.01 * storm_core::math::DEG;
+                ir.ir_zoom = Some((z, z));
+                let tw = Sensor { key: format!("{}-thermal", base.key), name: format!("{} (thermique)", base.name), kind: "infrared".into(),
+                    range_max: Some(Traced::new(POD_REACH, c(), Confidence::Estimated)), peak_power: None, frequency: None, reference_range: None,
+                    detail: Some(Traced::new(ir, c(), Confidence::Estimated)) };
                 twins.push(tw.key.clone());
                 extra.push(tw);
             }
@@ -799,7 +852,9 @@ pub const LOOKOUT_MODEL: &str = "lookout-v1";
 /// the 30 km ceiling is the engine default of optical sensors. Bearing accuracy 0.2°, range from
 /// the eye 200 m (same as the ground crews).
 fn lookouts(platforms: &mut [Platform], sensors: &mut Vec<Sensor>) -> Vec<String> {
-    let optical: Vec<String> = sensors.iter().filter(|x| x.kind.starts_with("visual") || x.kind.starts_with("infrared") || x.kind.starts_with("electro-optical"))
+    // A targeting pod (lot P10.97) looks down through its narrow field: the crew still keeps watch.
+    let optical: Vec<String> = sensors.iter().filter(|x| x.detail.as_ref().is_none_or(|d| d.value.role != POD_ROLE))
+        .filter(|x| x.kind.starts_with("visual") || x.kind.starts_with("infrared") || x.kind.starts_with("electro-optical"))
         .map(|x| x.key.clone()).collect();
     let make = |key: &str, name: &str, zoom: f64| Sensor {
         key: key.into(), name: name.into(), kind: "visual".into(), range_max: None, peak_power: None, frequency: None, reference_range: None,
