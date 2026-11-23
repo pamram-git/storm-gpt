@@ -40,7 +40,14 @@ fn facility(root: &Path, t: &Table, p: &mut Platform) -> Result<Option<Traced<f6
     let c = |m: &str| Source::Reconstructed { class: 'C', origin: m.into() };
     p.length = Some(Traced::new(l, c(FACILITY_MODEL), Confidence::Estimated));
     p.width = Some(Traced::new(w, c(FACILITY_MODEL), Confidence::Estimated));
-    if let Some(h) = num(f, "height") { p.height = Some(Traced::new(h, c(FACILITY_MODEL), Confidence::Estimated)); }
+    if let Some(h) = num(f, "height") {
+        p.height = Some(Traced::new(h, c(FACILITY_MODEL), Confidence::Estimated));
+        // Seen like any other object of its height (visual-johnson-v1), from the template height.
+        let all = |v: f64| Aspects { front: v, side: v, rear: v, top: v };
+        let vis = (h / crate::models::EYE_CYCLE_RAD / 100.0).round() * 100.0;
+        p.signatures = Some(Traced::new(Signatures { visual_detection: Some(all(vis)), visual_classification: Some(all(vis / 4.0)), ..Default::default() },
+            c("visual-johnson-v1, facility-template-v1"), Confidence::Estimated));
+    }
     Ok(Some(Traced::new(k * l * w, c(FACILITY_DP_MODEL), Confidence::Estimated)))
 }
 

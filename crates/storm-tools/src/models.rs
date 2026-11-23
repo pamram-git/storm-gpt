@@ -452,7 +452,7 @@ fn fuel_per_distance(t: &Table) -> Option<Computed> {
 }
 
 /// Angle of one resolvable cycle for the naked eye (2 arcmin), in radians.
-const EYE_CYCLE_RAD: f64 = 2.0 / 60.0 * std::f64::consts::PI / 180.0;
+pub(crate) const EYE_CYCLE_RAD: f64 = 2.0 / 60.0 * std::f64::consts::PI / 180.0;
 
 /// visual-johnson-v1: visual detection range from the height.
 fn visual_detection(t: &Table) -> Option<Computed> {

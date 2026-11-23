@@ -469,12 +469,15 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
         let vehicles = formation_vehicles(base, fs)?;
         if vehicles.is_empty() { return Err(format!("formation {}: no vehicle of the base in it", fs.name)); }
         let first = specs.len();
+        // A site of fixed installations (lot P10.91) is spread wider: 300 m apart both ways.
+        let site = vehicles.iter().any(|(k, _)| k.starts_with("dbs:facility:"));
+        let (abreast, rows) = if site { (300.0, 300.0) } else { (100.0, 200.0) };
         for (k, (key, pname)) in vehicles.iter().enumerate() {
             // Rows of four, 100 m apart abreast, 200 m between rows, behind the head.
             let (row, col) = ((k / 4) as f64, (k % 4) as f64 - 1.5);
             let h = fs.heading * DEG;
-            let (dn, de) = (-row * 200.0 * storm_core::math::cos(h) + col * 100.0 * storm_core::math::cos(h + 0.5 * storm_core::math::PI),
-                            -row * 200.0 * storm_core::math::sin(h) + col * 100.0 * storm_core::math::sin(h + 0.5 * storm_core::math::PI));
+            let (dn, de) = (-row * rows * storm_core::math::cos(h) + col * abreast * storm_core::math::cos(h + 0.5 * storm_core::math::PI),
+                            -row * rows * storm_core::math::sin(h) + col * abreast * storm_core::math::sin(h + 0.5 * storm_core::math::PI));
             specs.push(UnitFileSpec { name: format!("{} {:02} {}", fs.name, k + 1, pname), platform: key.clone(), side: fs.side.clone(), count: 1,
                 base: None, patrol: None, alt_m: None, depth_m: None, speed_kt: fs.speed_kt,
                 lat: Some(fs.lat + dn / 111_320.0), lon: Some(fs.lon + de / (111_320.0 * storm_core::math::cos(fs.lat * DEG))),

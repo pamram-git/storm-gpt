@@ -1053,9 +1053,15 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         // Lot P10.90, strikes on land contacts (game rule after CMO): a munition sent at a land
         // contact strikes the unit behind it when that unit is within LAND_STRIKE_RADIUS of where
         // the munition arrives; the impact is then drawn around it with the weapon's CEP.
+        // A contact can stand for a group: when the unit behind it is gone or out of reach, the
+        // enemy land unit nearest the arrival point within that radius is struck.
         let designated = if homed.is_none() && m.domain == 2 && let Aim::Contact(c) = m.aim {
-            pics.0.get(&m.side).and_then(|p| p.tracks.get(&c)).map(|tr| tr.src)
-                .filter(|id| units.get(id).is_some_and(|u| u.alive && super::motion::distance(m.lat, m.lon, u.lat, u.lon) <= LAND_STRIKE_RADIUS))
+            let near = |id: &UnitId| units.get(id).is_some_and(|u| u.alive && super::motion::distance(m.lat, m.lon, u.lat, u.lon) <= LAND_STRIKE_RADIUS);
+            pics.0.get(&m.side).and_then(|p| p.tracks.get(&c)).map(|tr| tr.src).filter(near).or_else(|| {
+                units.values().filter(|u| u.alive && u.side != m.side && sense::domain_of(u) & LAND != 0)
+                    .map(|u| (super::motion::distance(m.lat, m.lon, u.lat, u.lon), u.id)).filter(|(d, _)| *d <= LAND_STRIKE_RADIUS)
+                    .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1))).map(|(_, id)| id)
+            })
         } else { None };
         let hit = match (homed, m.miss) {
             // Drawn onto a decoy: the warhead goes off there; the target is hit only if it is
