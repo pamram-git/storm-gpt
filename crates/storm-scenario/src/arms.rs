@@ -113,6 +113,9 @@ pub fn weapon_model_phys(name: &str, w: &storm_data::WeaponPhysics) -> Option<We
         cep: if kind == WeaponKind::Indirect {
             let at_max = w.cep.as_ref().map(|c| c.value).filter(|c| *c > 0.0);
             if matches!(w.guidance, Some(Guidance::Unguided) | None) { [0.0, at_max.map(|c| c / range).unwrap_or(0.0064)] } else { [at_max.unwrap_or(10.0), 0.0] }
+        } else if kind == WeaponKind::Missile {
+            // A guided munition's published CEP on a land target (lot P10.90).
+            [w.cep.as_ref().map(|c| c.value).filter(|c| *c > 0.0).unwrap_or(0.0), 0.0]
         } else { [0.0, 0.0] },
         rounds: 1,
         torpedo: (kind == WeaponKind::Torpedo).then_some(TorpedoRun { cruise_speed: speed, cruise_range: range, full_speed: speed, full_range: range }),

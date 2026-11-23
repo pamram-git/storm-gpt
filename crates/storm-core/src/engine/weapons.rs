@@ -234,6 +234,14 @@ pub fn gun_burst(dist: f64, tof: f64, rounds: u32, n_target: f64, area: f64, exp
 
 /// A bomb or rocket at its target (lot P5.7): circular normal miss of the given CEP around the
 /// geometric miss; direct hit on a ship within `hit_radius`, on land within the lethal radius.
+/// Distance (m) from its arrival within which a munition sent at a land contact strikes the unit
+/// behind the contact (lot P10.90, game rule after CMO, where a strike needs a contact located well
+/// enough and then rolls its hit): the size of a company position.
+pub const LAND_STRIKE_RADIUS: f64 = 300.0;
+/// CEP (m) of a guided munition on a land target when none is published (lot P10.90; the same
+/// default as a guided indirect-fire round).
+pub const LAND_STRIKE_CEP: f64 = 10.0;
+
 pub fn bomb_fall(cpa: f64, cep: f64, hit_radius: f64, u1: f64) -> (f64, Outcome) {
     let sigma = cep.max(1.0) / 1.1774;
     let r = sigma * math::sqrt(-2.0 * math::ln(u1.max(1e-12)));
@@ -1042,6 +1050,13 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         // The unit homed on, at the closest approach; else the nearest unit of another side in the
         // aimed domain within the arrival radius of the arrival point.
         let homed = m.lock.or(match m.aim { Aim::Unit(id) => Some(id), _ => None }).filter(|id| units.get(id).is_some_and(|u| u.alive));
+        // Lot P10.90, strikes on land contacts (game rule after CMO): a munition sent at a land
+        // contact strikes the unit behind it when that unit is within LAND_STRIKE_RADIUS of where
+        // the munition arrives; the impact is then drawn around it with the weapon's CEP.
+        let designated = if homed.is_none() && m.domain == 2 && let Aim::Contact(c) = m.aim {
+            pics.0.get(&m.side).and_then(|p| p.tracks.get(&c)).map(|tr| tr.src)
+                .filter(|id| units.get(id).is_some_and(|u| u.alive && super::motion::distance(m.lat, m.lon, u.lat, u.lon) <= LAND_STRIKE_RADIUS))
+        } else { None };
         let hit = match (homed, m.miss) {
             // Drawn onto a decoy: the warhead goes off there; the target is hit only if it is
             // still close (a towed decoy 100 m behind its aircraft).
@@ -1055,6 +1070,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                 if r <= reach { Some((r, id)) } else { log.push(Event::Lost { t, munition: mid, why: Loss::Decoyed }); continue }
             }
             (Some(id), Some(cpa)) => Some((cpa, id)),
+            _ if designated.is_some() => designated.map(|id| (0.0, id)),
             _ => {
                 let bit = [AIR, SURFACE, LAND, SUBSURFACE][m.domain as usize];
                 let mut best: Option<(f64, UnitId)> = None;
@@ -1073,7 +1089,12 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         let draw = |k: u64| crate::rng::uniform(clock.seed, crate::rng::Stream::Kill, mid as u64, id.0 as u64, k);
         let is_air = sense::domain_of(u) == AIR;
         let n_target = match u.motion { super::Motion::Air(i) if is_air => air.0.get(i as usize).map(|a| a.n_max).unwrap_or(5.0), _ => 0.0 };
-        let (miss, outcome, pok, hits) = if let Some(p) = &wm.kin {
+        let (miss, outcome, pok, hits) = if designated == Some(id) {
+            let reach = HIT_RADIUS_LAND.max(wm.lethal_radius);
+            let cep = if wm.cep[0] > 0.0 { wm.cep[0] } else { LAND_STRIKE_CEP };
+            let (miss, o) = bomb_fall(0.0, cep, reach, draw(0));
+            (miss, o, None, 1)
+        } else if let Some(p) = &wm.kin {
             let (_, rho) = missile::atmosphere(m.alt);
             let n_m = p.n_available(0.5 * rho * m.spd * m.spd, p.mass(m.t_flight));
             let hit_r = if sense::domain_of(u) & LAND != 0 { HIT_RADIUS_LAND } else { HIT_RADIUS_SURFACE };

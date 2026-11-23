@@ -201,7 +201,8 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>, tpl: &T
         kinematics: kin.map(|k| Traced::new(k, c(CALIB_MODEL), storm_data::Confidence::Estimated)),
         // A published acquisition range comes first (lot P10.48), the template otherwise.
         seeker_range: if class == WeaponClass::Indirect { None } else { traced("seeker_range").or_else(|| seeker_range(g, kind, range, tpl).map(|r| Traced::new(r, c(SEEKER_MODEL), storm_data::Confidence::Estimated))) },
-        cep: if class == WeaponClass::Indirect { traced("cep") } else { None },
+        // Lot P10.90: the published CEP of a guided munition too (strikes on land contacts).
+        cep: traced("cep"),
         mass: traced("mass"),
     };
     (w, line)
