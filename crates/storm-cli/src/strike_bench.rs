@@ -3,7 +3,7 @@
 //!
 //! Each case is played `trials` times with a different seed: the shooter starts at 45 % of the
 //! reach of its munition (30 km at most), orbits there and fires its whole load, one round at a time, at the
-//! elements of the target still standing, in a fixed order, at the contacts its side holds on them
+//! first element of the target neither destroyed nor out of action (in a fixed order), at the contacts its side holds on them
 //! (as in play, networks off): an MQ-9A of the same side, holding its fire, circles over the target at 3 000 m.
 //! A target element without an identified contact after ten
 //! minutes (the shooter is under tight rules) is aimed at directly (counted apart). The
@@ -101,15 +101,18 @@ fn sortie(base: &storm_data::Base, sh: &Shooter, tg: &Target, seed: u64) -> Resu
     let targets: Vec<UnitId> = { let mut v: Vec<UnitId> = e.units().into_iter().filter(|u| u.side == 1).map(|u| u.id).collect(); v.sort(); v };
     let mut fired = 0u32;
     let mut blind = 0u32;
-    let mut next = 0usize;
     let speed = e.weapon_model(e.arsenal(shooter).map(|a| a.launchers[li].weapon).unwrap_or(0)).map(|m| m.speed).unwrap_or(100.0).max(20.0);
     let end = (dist / speed * 4.0 + 900.0) / storm_core::time::TICK_S;
     while (e.tick().0 as f64) < end {
         let idle = e.arsenal(shooter).is_some_and(|a| a.launchers[li].salvo.is_none() && a.launchers[li].ready > 0);
         if idle && fired < sh.rounds {
-            let alive: Vec<UnitId> = targets.iter().copied().filter(|id| e.unit(*id).is_some_and(|u| u.alive)).collect();
+            // Lot P10.94: rounds go to the same element until it is destroyed or out of action, then
+            // to the next one (a strike is tasked to neutralise its aim point, not to spread hits).
+            use storm_core::engine::damage::Status;
+            let alive: Vec<UnitId> = targets.iter().copied()
+                .filter(|id| e.status(*id).is_some_and(|s| !matches!(s, Status::Destroyed | Status::OutOfAction { .. }))).collect();
             if alive.is_empty() { break; }
-            let aim = alive[next % alive.len()];
+            let aim = alive[0];
             // The contact nearest the element, within 500 m (a tight group can be one contact).
             let pos = e.unit(aim).map(|u| (u.lat, u.lon)).unwrap_or_default();
             let track = e.picture(0).tracks.values().filter(|tr| tr.solved && tr.class == storm_core::engine::sense::Class::Identified)
@@ -126,7 +129,6 @@ fn sortie(base: &storm_data::Base, sh: &Shooter, tg: &Target, seed: u64) -> Resu
                 if let Some(tr) = tr { eprintln!("fire at contact {c}: error {:.0} m, src {:?}, aim {:?}", storm_core::engine::motion::distance(tr.lat, tr.lon, pos.0, pos.1), tr.src, aim); }
             }
             if track.is_some() || waited {
-                next += 1;
                 let a = match track { Some(c) => Aim::Contact(c), None => { blind += 1; Aim::Unit(aim) } };
                 e.submit(Command::Fire { unit: shooter, launcher: li as u16, aim: a, salvo: 1 });
                 fired += 1;
