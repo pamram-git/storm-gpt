@@ -106,8 +106,9 @@ pub const JAM_RESIST: f64 = 100.0;
 pub const JAM_CUT: f64 = 1.0;
 pub const JAM_DEGRADE: f64 = 0.1;
 /// Delay (s) of a report from a group outside the main network, passed on by the higher echelons
-/// (lot P10.83): a voice report relayed once by a headquarters. Template to be sourced.
-pub const BRIDGE_DELAY_S: f64 = 60.0;
+/// (lot P10.83): a voice report relayed once by a headquarters. 30 s, value set by P (author's
+/// decision, 23/11/2026).
+pub const BRIDGE_DELAY_S: f64 = 30.0;
 
 /// Distance (m) at which an HF link is reckoned for jamming (HF reaches across the theatre).
 const HF_REFERENCE: f64 = 300_000.0;
