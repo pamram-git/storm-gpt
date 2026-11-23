@@ -157,8 +157,10 @@ pub fn step(p: &Params, s: &State, a_v: f64, a_h: f64, dt: f64) -> (State, f64) 
     } else { 0.0 };
     let dv = (thrust - drag) / m - G * sg;
     let nv = (s.v + dv * dt).max(0.0);
-    // Below 50 m/s (leaving the launcher) the missile keeps its launch attitude.
-    let (gamma, psi) = if s.v < 50.0 { (s.gamma, s.psi) } else {
+    // Below 50 m/s (leaving the launcher) the missile keeps its launch attitude; a slow loitering
+    // munition (lot P10.88 bis) steers from its own minimum speed.
+    let steer = if p.v_min > 0.0 { p.v_min.min(50.0) } else { 50.0 };
+    let (gamma, psi) = if s.v < steer { (s.gamma, s.psi) } else {
         ((s.gamma + (lv - G * cg) / v * dt).clamp(-1.55, 1.55), math::wrap_tau(s.psi + lh / (v * cg.max(0.05)) * dt))
     };
     let vm = 0.5 * (s.v + nv);
@@ -233,9 +235,10 @@ pub fn spent(p: &Params, s: &State) -> bool {
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Reference { pub h_launch: f64, pub v_launch: f64, pub gamma0: f64, pub h_target: f64, pub v_target: f64 }
 
-/// Maximum flight time considered (s): three hours, enough for a long-range subsonic cruise
-/// missile (1 600 km at 245 m/s is 6 500 s).
-pub const T_MAX: f64 = 10_800.0;
+/// Maximum flight time considered (s): twenty hours, enough for a long-range one-way attack
+/// drone (2 500 km at 51 m/s is 49 000 s, lot P10.88 bis; three hours before, enough for a
+/// subsonic cruise missile: 1 600 km at 245 m/s is 6 500 s).
+pub const T_MAX: f64 = 72_000.0;
 
 /// Kinematic launch range at the reference: horizontal distance flown along the profile, until
 /// the missile is spent or reaches a target `total` metres away, plus the distance the head-on
@@ -341,9 +344,16 @@ pub fn template(spec: &Spec) -> Params {
         Motor::Glide | Motor::Fall => (m0, None),
     };
     let r = 0.5 * spec.diameter.max(0.05);
-    Params { mass0: m0, mass_bo, burn, thrust: 0.0, area: math::PI * r * r, k_drag: 1.0, k_induced: 0.03,
-        cn_max: 15.0, n_max: if m0 < 300.0 { 35.0 } else { 25.0 },
-        v_min: if spec.motor == Motor::Fall { 0.0 } else if spec.motor == Motor::Glide { GLIDE_VMIN * vmax.max(100.0) } else if vmax > 450.0 { 300.0 } else { 0.6 * vmax.max(100.0) }, sustain }
+    let area = math::PI * r * r;
+    // A slow winged munition (lot P10.88 bis: loitering munition, one-way attack drone) lifts on its
+    // wings, not on its body: the lifting area is scaled up to pull 3 g at its table speed at sea
+    // level, and the induced drag down by the same factor (same lift on a larger area). A missile
+    // already pulls that on its body below Mach 0.5 or so: unchanged.
+    let q_ref = 0.5 * 1.225 * vmax * vmax;
+    let cn_max = if q_ref > 0.0 { 15.0_f64.max(3.0 * m0 * G / (q_ref * area)) } else { 15.0 };
+    Params { mass0: m0, mass_bo, burn, thrust: 0.0, area, k_drag: 1.0, k_induced: 0.03 * 15.0 / cn_max,
+        cn_max, n_max: if m0 < 300.0 { 35.0 } else { 25.0 },
+        v_min: if spec.motor == Motor::Fall { 0.0 } else if spec.motor == Motor::Glide { GLIDE_VMIN * vmax.max(100.0) } else if vmax > 450.0 { 300.0 } else { 0.6 * if vmax < 100.0 { vmax.max(1.0) } else { vmax } }, sustain }
 }
 
 /// Bisection on a monotonic function: the x in [lo, hi] where f(x) crosses `target`.
@@ -454,6 +464,19 @@ mod tests {
         let s = State { v: 319.4, gamma: 0.0, psi: 0.0, h: 5_000.0, t: 0.0, impulse: 0.0 };
         assert!((fall_range(&c.params, &s, 0.0) - c.achieved).abs() < 50.0);
         assert!(kinematic_range(&c.params, &r(500.0, 139.0)) < 0.2 * c.achieved);
+    }
+
+    /// A slow winged loitering munition (lot P10.88 bis), Lancet-3 class: 12 kg, 110 km/h, launched
+    /// from the ground; it lifts on its wings and flies its published 40 km.
+    #[test]
+    fn a_slow_loitering_munition_flies_its_range() {
+        let spec = Spec { mass0: 12.0, diameter: 0.086, motor: Motor::AirBreathing, burn: None,
+            table: vec![Band { alt_min: -100.0, alt_max: 30_000.0, speed: 30.56 }], target_range: 40_000.0,
+            reference: Reference { h_launch: 10.0, v_launch: 0.0, gamma0: 0.2, h_target: 0.0, v_target: 0.0 },
+            profile: Profile { cruise_alt: 50.0, terminal_alt: 10.0, terminal_range: 10_000.0 } };
+        let c = calibrate(&spec);
+        assert!(c.params.cn_max > 15.0 && c.params.v_min < 30.0);
+        assert!((c.achieved - 40_000.0).abs() < 1_000.0, "{}", c.achieved);
     }
 
     #[test]

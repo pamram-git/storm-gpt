@@ -118,7 +118,7 @@ fn reference(kind: &str, t: &Table, tpl: &Templates) -> (Reference, Profile) {
             v_launch: val(t, "launch_speed_max").unwrap_or(tpl.free_fall_bomb.v_launch), ..tpl.free_fall_bomb }, flat),
         _ => {
             let air = val(t, "launch_altitude_max").is_some() && val(t, "launch_altitude_min").is_some();
-            let cruise = val(t, "cruise_altitude").or(val(t, "terminal_altitude")).unwrap_or(if kind == "land-attack-cruise-missile" { tpl.cruise_land_attack } else { tpl.cruise_sea_skimming });
+            let cruise = val(t, "cruise_altitude").or(val(t, "terminal_altitude")).unwrap_or(if matches!(kind, "land-attack-cruise-missile" | "loitering-munition") { tpl.cruise_land_attack } else { tpl.cruise_sea_skimming });
             let term = val(t, "terminal_altitude").unwrap_or(cruise.min(tpl.terminal_max));
             let r = if air { tpl.air_launched } else { tpl.surface_launched };
             (r, Profile { cruise_alt: cruise, terminal_alt: term, terminal_range: tpl.terminal_range })
@@ -136,7 +136,8 @@ pub fn kinematics(kind: &str, t: &Table, tpl: &Templates) -> Option<Kinematics> 
     let speed = if glide || fall { r.v_launch } else { val(t, "speed_max").or(val(t, "speed_cruise"))? };
     let diameter = val(t, "diameter").unwrap_or(0.2 * storm_core::math::pow(mass0 / 150.0, 1.0 / 3.0));
     let prop = t.get("propulsion").and_then(|q| q.get("value")).and_then(|v| v.as_str()).unwrap_or("");
-    let air_breathing = has(prop, &["ramjet", "turbojet", "turbofan"]) || (val(t, "speed_cruise").is_some() && val(t, "speed_max").is_none());
+    // Lot P10.88 bis: the piston engine or electric motor of a loitering munition holds its speed too.
+    let air_breathing = has(prop, &["ramjet", "turbojet", "turbofan", "piston", "electric"]) || (val(t, "speed_cruise").is_some() && val(t, "speed_max").is_none());
     let spec = Spec { mass0, diameter, motor: if fall { Motor::Fall } else if glide { Motor::Glide } else if air_breathing { Motor::AirBreathing } else { Motor::Rocket }, burn: None,
         table: vec![Band { alt_min: -100.0, alt_max: 30_000.0, speed }], target_range: range, reference: r, profile };
     let c = calibrate(&spec);
@@ -170,7 +171,7 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>, tpl: &T
     let targets = match kind {
         "air-to-air-missile" | "surface-to-air-missile" => [true, false, false, false],
         "anti-ship-missile" => [false, true, false, false],
-        "land-attack-cruise-missile" | "air-to-surface-missile" | "aircraft-rocket" | "guided-bomb" | "free-fall-bomb" => [false, true, true, false],
+        "land-attack-cruise-missile" | "air-to-surface-missile" | "aircraft-rocket" | "guided-bomb" | "free-fall-bomb" | "loitering-munition" => [false, true, true, false],
         k if k.contains("torpedo") => [false, true, false, true],
         k if INDIRECT_MUNITIONS.contains(&k) => [false, false, true, false],
         _ => [false; 4],

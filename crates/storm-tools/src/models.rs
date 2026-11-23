@@ -476,7 +476,7 @@ fn warhead_family(t: &Table) -> Option<&'static str> {
     if kind.contains("torpedo") { return Some("torpedo"); }
     match kind {
         "air-to-air-missile" | "surface-to-air-missile" => Some("anti-air"),
-        "anti-ship-missile" | "land-attack-cruise-missile" | "air-to-surface-missile" => Some("strike"),
+        "anti-ship-missile" | "land-attack-cruise-missile" | "air-to-surface-missile" | "loitering-munition" => Some("strike"),
         // Indirect fire (lot P10.64): blast-fragmentation warheads against ground targets.
         "ballistic-missile" | "guided-rocket" | "artillery-rocket" => Some("strike"),
         // Guided bombs (lot P10.88): their own family, bomb bodies being far fuller than warheads.
