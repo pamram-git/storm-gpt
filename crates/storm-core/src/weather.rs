@@ -45,7 +45,9 @@ impl Conditions {
     /// Wind vector (east, north, m/s) at altitude `h` (m): power law above 10 m (exponent 1/7),
     /// growing up to twice the surface wind at 1 000 m and constant above.
     pub fn wind_at(&self, h: f64) -> (f64, f64) {
-        let k = pow((h.clamp(10.0, 1000.0)) / 10.0, 1.0 / 7.0).min(2.0);
+        // Above 1 000 m the factor is constant: computed once, with the same arithmetic (lot P10.78).
+        static HIGH: std::sync::OnceLock<f64> = std::sync::OnceLock::new();
+        let k = if h >= 1000.0 { *HIGH.get_or_init(|| pow(1000.0 / 10.0, 1.0 / 7.0).min(2.0)) } else { pow((h.clamp(10.0, 1000.0)) / 10.0, 1.0 / 7.0).min(2.0) };
         let v = self.wind_speed * k;
         // Blowing *from* `wind_from`: the air moves towards wind_from + π.
         (-v * sin(self.wind_from), -v * cos(self.wind_from))

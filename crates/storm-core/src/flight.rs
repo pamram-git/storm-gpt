@@ -204,6 +204,8 @@ pub struct At<'a> { x: &'a Band, y: &'a Band, w: f64, pub rho: f64, m_ref: f64, 
 
 impl At<'_> {
     fn blend(&self, f: impl Fn(&Band) -> f64) -> f64 { let a = f(self.x); a + self.w * (f(self.y) - a) }
+    /// Cruise speed (m/s), as `AirModel::v_cruise` at the same altitude.
+    pub fn v_cruise(&self) -> f64 { self.blend(|b| b.rows[1.min(b.rows.len() - 1)].speed) }
     /// Drag (N) at speed `v`, load factor `n`, mass `m` (induced drag ∝ (m/m_ref)², the tables
     /// being taken at full internal fuel).
     pub fn drag(&self, v: f64, n: f64, m: f64) -> f64 {

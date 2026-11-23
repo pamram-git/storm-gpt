@@ -61,7 +61,7 @@ pub fn bingo_fuel(m: &AirModel, u: &Unit) -> f64 {
     let Some((hl, hn, _)) = u.home else { return 0.0 };
     let d = distance(u.lat, u.lon, hl, hn);
     let at = m.at(u.alt);
-    let v = m.v_cruise(u.alt).clamp(0.6 * at.v_loiter(), at.v_max().max(0.6 * at.v_loiter())).max(1.0);
+    let v = at.v_cruise().clamp(0.6 * at.v_loiter(), at.v_max().max(0.6 * at.v_loiter())).max(1.0);
     let mass = m.dry_mass + u.fuel.max(0.0);
     let flow = at.flow_thrust(at.drag(v, 1.0, mass));
     flow * d / v * 1.15 + 0.10 * m.fuel_max
@@ -92,7 +92,10 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
     // it was doing (patrol, transit, loiter after a strike, order of the player). Lot P9 (P,
     // 21/11/2026): it was the patrol only, so strike aircraft loitered at their target until they
     // fell. An evasion is flown to its end first; the check comes again on the next step.
-    if !matches!(u.task, Task::ReturnToBase | Task::Grounded { .. } | Task::Evade { .. }) && u.home.is_some() && u.fuel <= bingo_fuel(m, u) {
+    // Fuel to fly home, computed at most once per step (lot P10.78).
+    let mut bingo_cache: Option<f64> = None;
+    let mut bingo = || *bingo_cache.get_or_insert_with(|| bingo_fuel(m, u));
+    if !matches!(u.task, Task::ReturnToBase | Task::Grounded { .. } | Task::Evade { .. }) && u.home.is_some() && u.fuel <= bingo() {
         n.task = Task::ReturnToBase;
     }
     let w = env.weather.at(env.tick, u.lat, u.lon).wind_at(u.alt);
@@ -132,7 +135,7 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
                 // Full afterburner, unless the fuel only just covers the way home: then the
                 // evasion is flown at military power (lot P10.44: a MiG-31 coming home burnt its
                 // last 2 t in one evasion and fell 35 km short).
-                speed = if u.home.is_some() && u.fuel <= 1.5 * bingo_fuel(m, u) { m.v_mil(u.alt) } else { f64::INFINITY };
+                speed = if u.home.is_some() && u.fuel <= 1.5 * bingo() { m.v_mil(u.alt) } else { f64::INFINITY };
                 hdg_c = hdg;
             }
         }
@@ -432,12 +435,14 @@ pub fn move_fast(q: Query<(Entity, &mut Unit)>, stats: ResMut<Stats>, env: EnvRe
 pub fn move_slow(q: Query<(Entity, &mut Unit)>, stats: ResMut<Stats>, env: EnvRes) { move_units(true, q, stats, env); }
 
 fn move_units(slow_rate: bool, mut q: Query<(Entity, &mut Unit)>, mut stats: ResMut<Stats>, r: EnvRes) {
-    let mut before: Vec<(Entity, Unit)> = q.iter().map(|(e, u)| (e, *u)).filter(|(_, u)| slow(u) == slow_rate).collect();
+    // References, not copies (lot P10.78): the units are read in place, then written back.
+    let mut before: Vec<(Entity, &Unit)> = q.iter().filter(|(_, u)| slow(u) == slow_rate).collect();
     before.sort_unstable_by_key(|(_, u)| u.id);
     let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, drives: &r.drives, halts: &r.bf.halts };
     let after: Vec<(Unit, Event)> = before.par_iter().map(|(_, u)| advance(u, &env)).collect();
+    let ents: Vec<Entity> = before.into_iter().map(|(e, _)| e).collect();
     // Each write targets its own entity: the order of the writes cannot change the result.
-    for ((e, _), (n, ev)) in before.iter().zip(after) {
+    for (e, (n, ev)) in ents.iter().zip(after) {
         if ev.arrived { stats.arrivals += 1; }
         if ev.crashed { stats.crashes += 1; }
         if let Ok((_, mut u)) = q.get_mut(*e) { *u = n; }
