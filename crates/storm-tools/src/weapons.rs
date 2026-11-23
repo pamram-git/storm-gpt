@@ -27,7 +27,7 @@ pub fn guidance(kind: &str, text: Option<&str>) -> (Guidance, bool) {
             else if has(t, &["active radar", "active-passive radar"]) { Guidance::ActiveRadar }
             else if has(t, &["infrared"]) { Guidance::Infrared }
             else if has(t, &["acoustic", "wake"]) { Guidance::Acoustic }
-            else if has(t, &["passive radio"]) { Guidance::AntiRadiation }
+            else if has(t, &["passive radio", "passive radar"]) { Guidance::AntiRadiation }
             else if has(t, &["laser", "television"]) { Guidance::Optical }
             else { Guidance::Command };
         return (g, true);
