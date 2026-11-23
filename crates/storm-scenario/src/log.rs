@@ -45,6 +45,7 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
         Aim::Contact(c) => t("log.the_contact", &[&c.to_string()]),
         Aim::Unit(id) => unit_name(*id),
         Aim::Point { .. } => t("log.a_point", &[]),
+        Aim::Area { radius, .. } => t("log.an_area", &[&format!("{:.1}", radius / 1000.0)]),
         Aim::Munition(_) => t("log.incoming_munition", &[]),
     };
     let mut out = Vec::new();

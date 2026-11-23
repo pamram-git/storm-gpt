@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 /// Base format version; bumped on every incompatible change of these types.
 pub mod app6;
 
-pub const BASE_FORMAT: u32 = 15;
+pub const BASE_FORMAT: u32 = 16;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -959,7 +959,7 @@ struct BaseV14 {
     formations: Vec<Formation>,
     comms: Vec<Comm>,
     physics: BTreeMap<String, PlatformPhysicsV14>,
-    weapon_physics: BTreeMap<String, WeaponPhysics>,
+    weapon_physics: BTreeMap<String, WeaponPhysicsV15>,
 }
 
 /// Platform physics of format 13 (before the payload and the firing arcs), read and converted on load.
@@ -1034,6 +1034,49 @@ pub struct WeaponPhysics {
     pub cep: Option<Traced<f64>>,
     /// Launch (or round) mass (kg, format 14): weighed against the aircraft payload.
     pub mass: Option<Traced<f64>>,
+    /// Flight endurance of a loitering munition (s, format 16, lot P10.96): it searches its zone
+    /// that long before it falls.
+    pub endurance: Option<Traced<f64>>,
+}
+
+/// Weapon physics of format 15 (before the endurance), read and converted on load.
+#[derive(Deserialize)]
+struct WeaponPhysicsV15 {
+    warhead_mass: Option<Traced<f64>>,
+    explosive_mass: Option<Traced<f64>>,
+    class: Option<WeaponClass>,
+    guidance: Option<Guidance>,
+    targets: [bool; 4],
+    range_max: Option<Traced<f64>>,
+    range_min: Option<Traced<f64>>,
+    speed: Option<Traced<f64>>,
+    rate_of_fire: Option<Traced<f64>>,
+    kinematics: Option<Traced<Kinematics>>,
+    seeker_range: Option<Traced<f64>>,
+    cep: Option<Traced<f64>>,
+    mass: Option<Traced<f64>>,
+}
+impl From<WeaponPhysicsV15> for WeaponPhysics {
+    fn from(w: WeaponPhysicsV15) -> Self {
+        WeaponPhysics { warhead_mass: w.warhead_mass, explosive_mass: w.explosive_mass, class: w.class, guidance: w.guidance, targets: w.targets,
+            range_max: w.range_max, range_min: w.range_min, speed: w.speed, rate_of_fire: w.rate_of_fire, kinematics: w.kinematics,
+            seeker_range: w.seeker_range, cep: w.cep, mass: w.mass, endurance: None }
+    }
+}
+
+/// Base of format 15, read and converted on load.
+#[derive(Deserialize)]
+struct BaseV15 {
+    format: u32,
+    theatre: String,
+    year: u16,
+    platforms: Vec<Platform>,
+    sensors: Vec<Sensor>,
+    weapons: Vec<Weapon>,
+    formations: Vec<Formation>,
+    comms: Vec<Comm>,
+    physics: BTreeMap<String, PlatformPhysics>,
+    weapon_physics: BTreeMap<String, WeaponPhysicsV15>,
 }
 
 /// Weapon physics of format 13 (before the launch mass), read and converted on load.
@@ -1056,7 +1099,7 @@ impl From<WeaponPhysicsV13> for WeaponPhysics {
     fn from(w: WeaponPhysicsV13) -> Self {
         WeaponPhysics { warhead_mass: w.warhead_mass, explosive_mass: w.explosive_mass, class: w.class, guidance: w.guidance, targets: w.targets,
             range_max: w.range_max, range_min: w.range_min, speed: w.speed, rate_of_fire: w.rate_of_fire, kinematics: w.kinematics,
-            seeker_range: w.seeker_range, cep: w.cep, mass: None }
+            seeker_range: w.seeker_range, cep: w.cep, mass: None, endurance: None }
     }
 }
 
@@ -1152,7 +1195,7 @@ impl Base {
                 let _ = o.format;
                 let weapon_physics = o.weapon_physics.into_iter().map(|(k, w)| (k, WeaponPhysics { warhead_mass: w.warhead_mass, explosive_mass: w.explosive_mass,
                     class: w.class, guidance: w.guidance, targets: w.targets, range_max: w.range_max, range_min: w.range_min, speed: w.speed,
-                    rate_of_fire: w.rate_of_fire, kinematics: w.kinematics, seeker_range: w.seeker_range, cep: None, mass: None })).collect();
+                    rate_of_fire: w.rate_of_fire, kinematics: w.kinematics, seeker_range: w.seeker_range, cep: None, mass: None, endurance: None })).collect();
                 let physics = o.physics.into_iter().map(|(k, p)| (k, p.into())).collect();
                 return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
                     weapons: o.weapons, formations: o.formations, comms: o.comms, physics, weapon_physics });
@@ -1172,7 +1215,16 @@ impl Base {
                 let _ = o.format;
                 return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
                     weapons: o.weapons, formations: o.formations, comms: o.comms,
-                    physics: o.physics.into_iter().map(|(k, p)| (k, p.into())).collect(), weapon_physics: o.weapon_physics });
+                    physics: o.physics.into_iter().map(|(k, p)| (k, p.into())).collect(),
+                    weapon_physics: o.weapon_physics.into_iter().map(|(k, w)| (k, w.into())).collect() });
+            }
+            if v == 15 {
+                // Format 15 differs only by the endurance of the loitering munitions.
+                let o: BaseV15 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
+                let _ = o.format;
+                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
+                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics,
+                    weapon_physics: o.weapon_physics.into_iter().map(|(k, w)| (k, w.into())).collect() });
             }
             if v != BASE_FORMAT { return Err(BaseError::Format(v)); }
         }

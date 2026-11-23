@@ -1163,7 +1163,7 @@ async function refreshCard() {
       const km = (r) => { const m2 = Math.max(...r); return m2 > 0 ? `${Math.round(m2)} km` : ''; };
       const list = u.weapons.filter((w) => w.kind !== 'wk.decoy' || w.ready + w.reserve > 0).map((w) => {
         const canFire = own && !w.out && w.ready > 0 && w.kind !== 'wk.decoy' && Math.max(...w.range_km) > 0;
-        return `<li class="${w.out ? 'off' : w.ready > 0 ? 'on' : 'off'}" title="${esc(t(w.kind))} · ${km(w.range_km)}">${esc(w.name)} <i>${w.ready}${w.reserve ? `+${w.reserve}` : ''}${w.busy ? ` · ${t('card.salvo_busy')}` : ''}${w.out ? ` · ${t('card.out_of_action')}` : ''}</i>${canFire ? `<span class="cut fire"><button data-fire="${w.launcher}">${t('btn.fire')}</button></span>` : ''}</li>`;
+        return `<li class="${w.out ? 'off' : w.ready > 0 ? 'on' : 'off'}" title="${esc(t(w.kind))} · ${km(w.range_km)}">${esc(w.name)} <i>${w.ready}${w.reserve ? `+${w.reserve}` : ''}${w.busy ? ` · ${t('card.salvo_busy')}` : ''}${w.out ? ` · ${t('card.out_of_action')}` : ''}</i>${canFire ? `<span class="cut fire">${w.loiter ? `<button data-loiter="${w.launcher}" title="${esc(t('loiter.hint'))}">${t('btn.loiter')}</button> ` : ''}<button data-fire="${w.launcher}">${t('btn.fire')}</button></span>` : ''}</li>`;
       }).join('');
       row(t('card.weapons'), `<ul class="sensors weapons">${list}</ul>`);
     }
@@ -1422,10 +1422,15 @@ function startCard() {
     if (b('button[data-clearroe]')) { order(id, { kind: 'clear_roe' }, 'roe'); return; }
     const cb = b('button[data-spd],button[data-spdmax],button[data-alt],button[data-altd],button[data-hdg],button[data-cancelatk],button[data-roads]');
     if (cb && CARD.last) { const args = conductOrder(cb, CARD.last); if (args) order(id, args, 'conduct'); return; }
-    const rd = b('button[data-radio]'), r = b('button[data-roe]'), j = b('button[data-jam]'), fb = b('button[data-fire]'), em = b('button[data-emcon]');
+    const rd = b('button[data-radio]'), r = b('button[data-roe]'), j = b('button[data-jam]'), fb = b('button[data-fire]'), em = b('button[data-emcon]'), lb = b('button[data-loiter]');
     if (rd) order(id, { kind: 'radio', level: rd.dataset.radio }, 'radio');
     else if (r) order(id, { kind: 'roe', level: r.dataset.roe }, 'roe');
     else if (j) order(id, { kind: 'jam', level: j.dataset.jam }, 'jam');
+    else if (lb) {
+      // Lot P10.96: the zone is drawn on the map (centre, then radius), then the munition leaves.
+      const w = CARD.last && CARD.last.weapons.find((x) => x.launcher === Number(lb.dataset.loiter));
+      tauri.event.emitTo('main', 'draw_loiter', { unit: id, launcher: Number(lb.dataset.loiter), name: w ? w.name : '', reach_km: w ? Math.max(...w.range_km) : 0 }).catch((e) => report('draw', e));
+    }
     else if (fb) openFirePanel(Number(fb.dataset.fire));
     else if (em) { CARD.pending.set(id, em.dataset.emcon); order(id, { kind: 'emcon', level: em.dataset.emcon }, 'emcon'); }
   });

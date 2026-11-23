@@ -1300,6 +1300,16 @@ function drawPlans(v) {
   const zones = act.map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [ring(m.lon, m.lat, m.radius_km * 1000)] } }));
   const labels = act.map((m) => ({ type: 'Feature', properties: { t: `${m.name} · ${t(m.kind)} (${m.units.length})` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } }));
   const c = SIDE_C()[0] || '#86a6bf';
+  // Lot P10.96: zones searched by the player's loitering munitions, dashed.
+  const lz = v && v.loiter ? v.loiter : [];
+  const lzones = lz.map((z) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring(z.lon, z.lat, z.radius_km * 1000)] } }));
+  for (const z of lz) labels.push({ type: 'Feature', properties: { t: `${z.name} · ${t('loiter.label')}` }, geometry: { type: 'Point', coordinates: [z.lon, z.lat] } });
+  try {
+    if (!map.getSource('loiter_zones')) {
+      map.addSource('loiter_zones', { type: 'geojson', data: fc(lzones) });
+      map.addLayer({ id: 'loiter_zones', type: 'line', source: 'loiter_zones', paint: { 'line-color': c, 'line-width': 1.5, 'line-dasharray': [2, 2], 'line-opacity': 0.9 } }, map.getLayer('selected') ? 'selected' : undefined);
+    } else { map.getSource('loiter_zones').setData(fc(lzones)); map.setPaintProperty('loiter_zones', 'line-color', c); }
+  } catch { /* style being replaced */ }
   try {
     if (!map.getSource('plan_zones')) {
       map.addSource('plan_zones', { type: 'geojson', data: fc(zones) });
@@ -1341,6 +1351,13 @@ function startPlans(map) {
   if (!tauri) return;
   tauri.event.listen('draw_mission', (e) => startDrawMission(map, e.payload));
   tauri.event.listen('draw_objective', (e) => startDrawMission(map, e.payload));
+  // Lot P10.96: the launcher card asks for a search zone for its loitering munition.
+  tauri.event.listen('draw_loiter', (e) => {
+    cancelDraw();
+    PLANS.draw = { loiter: e.payload };
+    map.getCanvas().style.cursor = 'crosshair';
+    notice(t('loiter.draw_hint', e.payload.name));
+  });
   // Scenario editor (lot P9.10): pick a point or draw a zone, show what is being edited, try it.
   tauri.event.listen('editor_pick', (e) => {
     cancelDraw();
@@ -1383,19 +1400,21 @@ function startPlans(map) {
         map.addSource('draw_zone', { type: 'geojson', data });
         map.addLayer({ id: 'draw_zone', type: 'line', source: 'draw_zone', paint: { 'line-color': SIDE_C()[0] || '#86a6bf', 'line-width': 2, 'line-dasharray': [3, 2] } });
       } else map.getSource('draw_zone').setData(data);
-      notice(t('mission.radius', fmtNum(rad / 1000, 0)));
+      notice(lo ? t('loiter.radius', fmtNum(rad / 1000, 1)) : t('mission.radius', fmtNum(rad / 1000, 0)));
     };
-    let rad = 20000;
+    const lo = PLANS.draw.loiter;
+    let rad = lo ? 2000 : 20000;
     show(rad);
-    const move = (m) => { rad = Math.max(2000, radiusAt(m)); show(rad); };
+    const move = (m) => { rad = lo ? Math.min(10000, Math.max(300, radiusAt(m))) : Math.max(2000, radiusAt(m)); show(rad); };
     const up = async (m) => {
       window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up);
       map.dragPan.enable();
       BOX.justDone = true; setTimeout(() => { BOX.justDone = false; }, 300);
-      if (radiusAt(m) < 1500) rad = 20000;
+      if (radiusAt(m) < (lo ? 150 : 1500)) rad = lo ? 2000 : 20000;
       const spec = PLANS.draw;
       cancelDraw();
       if (!spec) return;
+      if (spec.loiter) { loiterHere(spec.loiter.unit, { launcher: spec.loiter.launcher, name: spec.loiter.name, range_km: [spec.loiter.reach_km] }, c, rad); return; }
       if (spec.editor) { tauri.event.emit('editor_picked', { tag: spec.editor, lat: c.lat, lon: c.lng, radius_km: rad / 1000 }).catch(() => {}); notice(t('ed.picked')); return; }
       const zone = { lat: c.lat, lon: c.lng, radiusKm: rad / 1000 };
       // Objective of the player (lot P9.4).
@@ -1875,7 +1894,17 @@ async function orderModel(map, point, lngLat, hit) {
     return { head: ids.length > 1 ? `${m.name} · ${t('card.group', ids.length)}` : m.name, sectors };
   }
   const ids = ownSelection();
+  // Lot P10.96: one selected unit with a loitering munition may send it to search around here.
+  let loiter = [];
+  if (ids.length === 1) {
+    try {
+      const u = await tauri.core.invoke('sim_unit', { id: ids[0] });
+      loiter = (u && u.weapons || []).filter((w) => w.loiter && !w.out && w.ready > 0).flatMap((w) => [1, 2, 3, 5].map((km) => ({
+        label: `${w.name} · ${t('loiter.radius', km)}`, run: () => loiterHere(ids[0], w, lngLat, km * 1000) })));
+    } catch { /* none */ }
+  }
   return { head: `${dm(lngLat.lat, 'N', 'S')} · ${dm(lngLat.lng, 'E', t('dir.w_letter'))}`, sectors: [
+    ...(loiter.length ? [{ icon: '◌', label: t('rad.loiter'), sub: loiter }] : []),
     { icon: '➤', label: ids.length ? t('rad.go_n', ids.length) : t('rad.go'), disabled: !ids.length, run: () => SIM.moveSelection(lngLat) },
     { icon: '⚑', label: t('rad.new_mission'), sub: ['air_patrol', 'sweep', 'strike', 'recon', 'sea_patrol', 'asw_patrol', 'ground_attack', 'ground_defend'].map((k) => ({ label: t(`mk.${k}`), run: () => missionHere(k, lngLat, ids) })) },
     { icon: '≈', label: t('rad.point'), run: () => pointInfo(map, lngLat) },
@@ -1902,6 +1931,15 @@ async function missionHere(kind, ll, ids) {
     notice(ids.length ? t('mission.created_assigned', ids.length) : t('mission.created'));
     refreshPlans();
   } catch (err) { report('mission', err); }
+}
+
+/** Send a loitering munition to search a zone (lot P10.96): refused beyond its reach. */
+function loiterHere(unit, w, ll, radius) {
+  const u = SIM.frame && SIM.frame.units.find((x) => x.id === unit);
+  const reach = Math.max(...w.range_km) * 1000;
+  if (u && reach > 0 && haversineM({ lat: u.lat, lng: u.lon }, ll) > reach) { notice(t('loiter.too_far', fmtNum(reach / 1000, 0))); return; }
+  tauri.core.invoke('sim_order', { seq: ++SIM.seq, unit, kind: 'loiter', launcher: w.launcher, lat: ll.lat, lon: ll.lng, radius, salvo: 1 })
+    .then(() => { notice(t('loiter.sent', w.name, fmtNum(radius / 1000, 1))); setTimeout(refreshPlans, 400); }).catch((err) => report('loiter', err));
 }
 
 /** Right click on a contact or on one of the player's units: the orders as a list. Returns

@@ -873,7 +873,8 @@ pub fn sim_control(sim: tauri::State<'_, Sim>, paused: Option<bool>, level: Opti
 #[tauri::command(async)]
 #[allow(clippy::too_many_arguments)]
 pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, lat: Option<f64>, lon: Option<f64>, speed: Option<f64>,
-                 level: Option<String>, launcher: Option<u16>, contact: Option<u32>, salvo: Option<u32>, alt: Option<f64>, mission: Option<u32>) -> Result<(), String> {
+                 level: Option<String>, launcher: Option<u16>, contact: Option<u32>, salvo: Option<u32>, alt: Option<f64>, mission: Option<u32>,
+                 radius: Option<f64>) -> Result<(), String> {
     use storm_core::engine::weapons::{Aim, RoeLevel};
     let id = UnitId(unit);
     // Lot P6.10: orders to a formation (`unit` is then the formation number).
@@ -931,6 +932,9 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
         "altitude" => Command::SetAltitude { unit: id, alt: alt.ok_or("alt")? },
         // Lot P5.10: fire a salvo at a contact, rules of engagement, jamming.
         "fire" => Command::Fire { unit: id, launcher: launcher.ok_or("launcher")?, aim: Aim::Contact(contact.ok_or("contact")?), salvo: salvo.unwrap_or(1).max(1) },
+        // Lot P10.96: send a loitering munition to search a zone (centre in degrees, radius in m).
+        "loiter" => Command::Fire { unit: id, launcher: launcher.ok_or("launcher")?,
+            aim: Aim::Area { lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG, radius: radius.ok_or("radius")?.clamp(300.0, 10_000.0) }, salvo: salvo.unwrap_or(1).max(1) },
         "roe" => {
             let k = level.ok_or("level")?;
             Command::SetRoe { unit: id, level: RoeLevel::parse(&k).ok_or_else(|| format!("unknown rules of engagement {k}"))? }
@@ -1272,6 +1276,8 @@ pub struct WeaponRow {
     /// Out of action (damage) or busy with a salvo.
     out: bool,
     busy: bool,
+    /// A loitering munition (lot P10.96): it is sent to search a zone.
+    loiter: bool,
 }
 
 #[derive(serde::Serialize)]
@@ -1350,7 +1356,8 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             let kind = match m.kind { K::Missile => "wk.missile", K::Gun => "wk.gun", K::Rocket => "wk.rocket", K::Bomb => "wk.bomb", K::Torpedo => "wk.torpedo", K::Decoy => "wk.decoy", K::Other => "wk.other", K::Indirect => "wk.indirect" };
             let stores: u32 = a.stores.iter().filter(|s| s.weapon == l.weapon).map(|s| s.count).sum();
             Some(WeaponRow { launcher: j as u16, name: m.name.clone(), kind: kind.into(), ready: l.ready, reserve: l.reserve + stores,
-                             range_km: m.range_max.map(|r| r / 1000.0), out: out_launchers.contains(&(j as u16)), busy: l.salvo.is_some() })
+                             range_km: m.range_max.map(|r| r / 1000.0), out: out_launchers.contains(&(j as u16)), busy: l.salvo.is_some(),
+                             loiter: e.loiter_endurance(l.weapon).is_some() })
         }).collect()).unwrap_or_default();
         let damage = hull.map(|h| DamageView {
             lost: (h.dp_lost / h.dp_max).min(1.0), flooding: h.flooding(), fires: h.zones.iter().filter(|z| z.fire > 0.0).count() as u32,
@@ -2144,7 +2151,12 @@ pub struct PlanObjective {
 }
 
 #[derive(serde::Serialize)]
-pub struct PlansView { phase: u32, missions: Vec<PlanMission>, objectives: Vec<PlanObjective> }
+pub struct PlansView { phase: u32, missions: Vec<PlanMission>, objectives: Vec<PlanObjective>, loiter: Vec<LoiterZone> }
+
+/// A zone one of the player's loitering munitions is searching (lot P10.96): centre (degrees),
+/// radius (km), the munition and its weapon's name.
+#[derive(serde::Serialize)]
+pub struct LoiterZone { lat: f64, lon: f64, radius_km: f64, munition: u32, name: String }
 
 /// The player's missions (newest first) and objectives with their status (lot P9.4).
 #[tauri::command(async)]
@@ -2169,7 +2181,12 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
             status: match e.objective_status(o) { Status::Pending => "pending", Status::Achieved => "achieved", Status::Failed => "failed" }.into(),
             value: o.value, phase: o.phase,
         }).collect();
-        PlansView { phase: e.phase(PLAYER_SIDE), missions, objectives }
+        let loiter = e.munitions().into_iter().filter(|m| m.side == PLAYER_SIDE).filter_map(|m| match m.aim {
+            storm_core::engine::weapons::Aim::Area { lat, lon, radius } => Some(LoiterZone { lat: lat / DEG, lon: lon / DEG, radius_km: radius / 1000.0, munition: m.id,
+                name: e.weapon_model(m.weapon).map(|w| w.name.clone()).unwrap_or_default() }),
+            _ => None,
+        }).collect();
+        PlansView { phase: e.phase(PLAYER_SIDE), missions, objectives, loiter }
     })
 }
 

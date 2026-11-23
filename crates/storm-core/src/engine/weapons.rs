@@ -563,7 +563,33 @@ pub enum Aim {
     Point { lat: f64, lon: f64, alt: f64 },
     /// A munition in flight, seen by the side's radars (defence, lot P5.9).
     Munition(u32),
+    /// A search zone for a loitering munition (lot P10.96): centre (rad) and radius (m). It circles
+    /// there and strikes the best target its camera shows.
+    Area { lat: f64, lon: f64, radius: f64 },
 }
+
+/// Loitering munitions (lot P10.96): weapon type → flight endurance (s), from the base.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Loiterers(pub BTreeMap<u32, f64>);
+
+/// Height of the search circuit above the launch point (m): high enough for the camera to cover
+/// the zone, low enough to tell a target (estimate, no published figure).
+pub const LOITER_ALT: f64 = 500.0;
+/// Bank angle in the circuit (rad): a standard 30° turn.
+pub const LOITER_BANK: f64 = 30.0 * math::DEG;
+/// Radius of the circuit, share of the zone's radius: it widens from the inner to the outer share
+/// and back over `LOITER_SWEEP` seconds, so that the camera sweeps the whole zone.
+pub const LOITER_ORBIT: (f64, f64) = (0.2, 0.9);
+pub const LOITER_SWEEP: f64 = 480.0;
+/// Range at which the operator tells a target on the video, share of the detection range (Johnson
+/// criteria: recognition takes four resolved cycles across the target, detection one).
+pub const LOITER_ID: f64 = 0.25;
+/// Time the operator watches the zone once a first target shows before choosing (s, three
+/// minutes: about one circuit); air defence or a radar is struck at once.
+pub const LOITER_SURVEY: f64 = 180.0;
+/// Radius of the zone the automatic engagement sends a loitering munition to search around a
+/// contact (m).
+pub const LOITER_AI_RADIUS: f64 = 1500.0;
 
 /// A munition in flight.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -720,6 +746,7 @@ fn aim_point(aim: Aim, side: u8, units: &BTreeMap<UnitId, &Unit>, pics: &Picture
         Aim::Munition(id) => if threats.seen(side, id, t) { mpos.get(&id).map(|p| (p.0, p.1, p.2, AIR)) } else { None },
         Aim::Unit(id) => units.get(&id).filter(|u| u.alive).map(|u| (u.lat, u.lon, u.alt, sense::domain_of(u))),
         Aim::Point { lat, lon, alt } => Some((lat, lon, alt, if alt < 0.0 { SUBSURFACE } else if alt > 50.0 { AIR } else { SURFACE | LAND })),
+        Aim::Area { lat, lon, .. } => Some((lat, lon, 0.0, SURFACE | LAND)),
         Aim::Contact(c) => {
             let tr = pics.0.get(&side)?.tracks.get(&c)?;
             if !tr.solved { return None; }
@@ -760,6 +787,8 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
         _ => true,
     };
     if !allowed { world.resource_mut::<EngageLog>().push(Event::Refused { t, unit, aim }); return false; }
+    // Lot P10.96: only a loitering munition is sent to search a zone.
+    if matches!(aim, Aim::Area { .. }) && !world.resource::<Loiterers>().0.contains_key(&l.weapon) { return false; }
     let mpos = mun_positions(world.resource::<Munitions>());
     let Some((la, lo, _, dom)) = aim_point(aim, shooter.side, &map, world.resource::<Pictures>(), t, &mpos, world.resource::<sense::Threats>()) else { return false };
     let Some(d) = domain_for(dom, m) else { return false };
@@ -772,10 +801,10 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
 }
 
 /// 10 Hz step: reloads, launches, munition flight and arrivals.
-#[allow(clippy::too_many_arguments)]
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>,
                    sigs: Res<sense::Signatures>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>, air: Res<super::AirModels>,
-                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
+                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs, loiter, vehicles): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>, Res<Loiterers>, Res<super::combat::Vehicles>), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
     let t = clock.tick;
     // Nothing to do (the usual case outside combat): no round in flight, no salvo, nothing to reload.
     let busy = !mun.live.is_empty() || !mun.decoys.is_empty() || arsenals.0.values().any(|a| a.launchers.iter().any(|l| l.salvo.is_some() || l.loading.is_some()
@@ -861,10 +890,14 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                 Some(tr) => { let dd = super::motion::distance(u.lat, u.lon, la, lo); tr.choose(dd) }
                 None => (spd, m.range_max[d]),
             };
+            // Lot P10.96: a loitering munition leaves its catapult at its cruise speed and may fly
+            // its whole endurance (distance flown at that speed).
+            let loiters = loiter.0.get(&w).copied();
+            let (spd, gamma, run) = match loiters { Some(e) => (m.speed.max(spd), 0.0, e * m.speed), None => (spd, gamma, run) };
             mun.live.insert(mid, Munition { id: mid, weapon: w, shooter: id, side: u.side, aim: sv.aim, domain: d as u8,
                 lat: u.lat, lon: u.lon, alt, hdg: brg, spd, launched: t, range_left: run,
                 channel: m.needs_channel, aim_point: (la, lo, al), gamma, t_flight: 0.0, impulse: 0.0, los: None,
-                cruise: if m.profile.cruise_alt > 0.0 { m.profile.cruise_alt } else { alt }, lock: None, miss: None, decoy: None });
+                cruise: if loiters.is_some() { u.alt.max(0.0) + LOITER_ALT } else if m.profile.cruise_alt > 0.0 { m.profile.cruise_alt } else { alt }, lock: None, miss: None, decoy: None });
             if m.needs_channel { pools.take(id); }
             log.push(Event::Launch { t, munition: mid, shooter: id, weapon: w, aim: sv.aim });
             let l = &mut a.launchers[li];
@@ -919,6 +952,16 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             let (_, _, apex) = lob(d0, wm.range_max[m.domain as usize % 4]);
             m.alt = m.cruise + (al - m.cruise) * x + 4.0 * apex * x * (1.0 - x);
             m.gamma = math::atan((4.0 * apex * (1.0 - 2.0 * x) + al - m.cruise) / d0);
+            continue;
+        }
+        // Lot P10.96: a loitering munition sent to a zone circles there, its video watched by its
+        // operator while its launcher holds the link, until it is given a target or falls.
+        if let (true, Aim::Area { lat: clat, lon: clon, radius }) = (loiter.0.contains_key(&m.weapon), m.aim) {
+            match loiter_step(m, wm, (clat, clon, radius), &env, &arsenals, &models, &vehicles, &structs, t) {
+                Some(Ok(target)) => seeker_events.push(Event::Lock { t, munition: mid, target }),
+                Some(Err(why)) => ended.push((mid, Err(why))),
+                None => {}
+            }
             continue;
         }
         // A torpedo runs to the point it was fired at, unless its wire still links it to its shooter.
@@ -1193,6 +1236,80 @@ enum Flight { Flying, Arrived(f64), Ended(Loss) }
 const PN_N: f64 = 4.0;
 /// Impact-point gain of a free-fall bomb (m/s² per metre of overshoot, lot P10.87 bis).
 const FALL_GAIN: f64 = 0.02;
+
+/// One 10 Hz step of a loitering munition over its zone (lot P10.96): it flies to the zone at its
+/// cruise speed, then circles at `LOITER_ALT` with 30° of bank on a circuit that widens and
+/// narrows to sweep the zone. While its launcher lives and is within the link range (its published range), the operator
+/// watches the video: every half second each enemy vehicle in the zone the camera shows close
+/// enough to be told is weighed; once a first one shows, the best seen within `LOITER_SURVEY` is
+/// struck — air defence and radars first (at once), then artillery, tanks, other vehicles (the
+/// nearest within a class). Without the link it circles on
+/// and falls at the end of its endurance. Returns the unit chosen, or why it ended.
+#[allow(clippy::too_many_arguments)]
+fn loiter_step(m: &mut Munition, wm: &WeaponModel, zone: (f64, f64, f64), env: &SeekerEnv, arsenals: &Arsenals, models: &WeaponModels,
+               vehicles: &super::combat::Vehicles, structs: &super::damage::Structures, t: Tick) -> Option<Result<UnitId, Loss>> {
+    let (clat, clon, radius) = zone;
+    let v = wm.speed.max(1.0);
+    let step = v * DT;
+    let (d, brg_c) = super::motion::distance_bearing(m.lat, m.lon, clat, clon);
+    let age = t.0.saturating_sub(m.launched.0) as f64 * crate::time::TICK_S;
+    let x = 0.5 - 0.5 * math::cos(math::TAU * age / LOITER_SWEEP);
+    let ro = ((LOITER_ORBIT.0 + (LOITER_ORBIT.1 - LOITER_ORBIT.0) * x) * radius).max(200.0);
+    // Vector field of a clockwise circuit: towards the centre from afar, along the circle on it,
+    // outwards from inside.
+    let want = if d > radius + ro { brg_c } else { brg_c - math::PI / 2.0 + math::atan(2.0 * (d - ro) / ro) };
+    let omega = missile::G * math::tan(LOITER_BANK) / v;
+    let turn = (math::wrap_tau(want - m.hdg + math::PI) - math::PI).clamp(-omega * DT, omega * DT);
+    m.hdg = math::wrap_tau(m.hdg + turn);
+    (m.lat, m.lon) = super::motion::destination(m.lat, m.lon, m.hdg, step);
+    m.alt += (m.cruise - m.alt).clamp(-5.0 * DT, 5.0 * DT);
+    (m.spd, m.gamma) = (v, 0.0);
+    m.range_left -= step;
+    if m.range_left <= 0.0 { return Some(Err(Loss::Spent)); }
+    let link = env.units.get(&m.shooter).is_some_and(|s| s.alive && super::motion::distance(s.lat, s.lon, m.lat, m.lon) <= wm.range_max[2].max(wm.range_max[1]));
+    let sk = wm.seeker?;
+    if !link || !(t.0 + m.id as u64).is_multiple_of(5) { return None; }
+    // The best target told so far is kept in `lock` and the time since the first one in `t_flight`.
+    if m.lock.is_some() { m.t_flight += 5.0 * DT; }
+    let mut best: Option<((u8, f64), UnitId)> = m.lock.and_then(|id| env.units.get(&id)).filter(|u| u.alive).map(|u| {
+        let (dh, _) = super::motion::distance_bearing(m.lat, m.lon, u.lat, u.lon);
+        ((loiter_class(u.id, arsenals, models, env, vehicles), math::sqrt(dh * dh + (m.alt - u.alt) * (m.alt - u.alt))), u.id)
+    });
+    if best.is_none() { m.lock = None; }
+    let dlat = (radius + 3.0 * sk.range) / math::R_EARTH;
+    for u in env.units.values() {
+        if !u.alive || u.side == m.side || sense::domain_of(u) & (SURFACE | LAND) == 0 || (u.lat - clat).abs() > dlat { continue; }
+        // Buildings and shelters are not loitering-munition targets: what stands in them is.
+        if structs.rules.get(&u.id).is_some_and(|r| r.function != super::damage::Function::GroundSystem) { continue; }
+        if super::motion::distance(u.lat, u.lon, clat, clon) > radius { continue; }
+        let (dh, _) = super::motion::distance_bearing(m.lat, m.lon, u.lat, u.lon);
+        let r = math::sqrt(dh * dh + (m.alt - u.alt) * (m.alt - u.alt)).max(1.0);
+        let told = LOITER_ID * env.acquisition(&sk, m, u);
+        if r > told { continue; }
+        let p = ((told / r - 0.9) / 0.3).clamp(0.0, 1.0);
+        if crate::rng::uniform(env.seed, crate::rng::Stream::Seeker, m.id as u64, t.0, u.id.0 as u64) >= p { continue; }
+        let key = (loiter_class(u.id, arsenals, models, env, vehicles), r);
+        if best.is_none_or(|(b, bid)| key.0 < b.0 || (key.0 == b.0 && (key.1 < b.1 || (key.1 == b.1 && u.id < bid)))) { best = Some((key, u.id)); }
+    }
+    let ((class, _), id) = best?;
+    m.lock = Some(id);
+    if class > 0 && m.t_flight < LOITER_SURVEY { return None; }
+    m.aim = Aim::Unit(id);
+    m.t_flight = 0.0;
+    if let Some(u) = env.units.get(&id) { m.aim_point = (u.lat, u.lon, u.alt); }
+    Some(Ok(id))
+}
+
+/// Order in which a loitering munition's operator picks targets (lot P10.96): 0 air defence and
+/// radars, 1 artillery, 2 tanks (turret and 300 mm of frontal armour or more), 3 other vehicles.
+fn loiter_class(id: UnitId, arsenals: &Arsenals, models: &WeaponModels, env: &SeekerEnv, vehicles: &super::combat::Vehicles) -> u8 {
+    let weapons: Vec<&WeaponModel> = arsenals.0.get(&id).map(|a| a.launchers.iter().filter_map(|l| models.0.get(l.weapon as usize)).collect()).unwrap_or_default();
+    let radar = env.fits.0.get(&id).is_some_and(|fs| fs.iter().any(|f| env.smodels.0.get(f.model as usize).is_some_and(|x| x.kind == sense::SensorKind::Radar)));
+    if radar || weapons.iter().any(|w| w.range_max[0] > 0.0 && w.kind == WeaponKind::Missile) { return 0; }
+    if weapons.iter().any(|w| w.kind == WeaponKind::Indirect) { return 1; }
+    if vehicles.0.get(&id).is_some_and(|v| v.turret_h > 0.0 && v.ke[0] >= 0.3) { return 2; }
+    3
+}
 
 /// One 10 Hz step of a missile on its calibrated kinematics (lot P5.3): proportional navigation
 /// onto the aim point in three dimensions against an air target; against a surface or land
@@ -1532,11 +1649,11 @@ fn dispense(t: Tick, units: &BTreeMap<UnitId, &Unit>, models: &WeaponModels, ars
 /// - weapons free: each confirmed contact of another side within an envelope is engaged
 ///   (two rounds against aircraft, one otherwise), unless the side already has as many in the
 ///   air or in salvo against it.
-#[allow(clippy::too_many_arguments)]
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
                           roe: Res<Roe>, mun: Res<Munitions>, bats: Res<Batteries>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
                           mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>,
-                          (attacks, doc, dr, log): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>)) {
+                          (attacks, doc, dr, log, loiter): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>)) {
     use super::comms::{Q_AAW, Q_PICTURE};
     let reach = std::cell::RefCell::new(&mut reach.0);
     if arsenals.0.is_empty() { return; }
@@ -1666,6 +1783,12 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
                     && super::motion::distance(m.aim_point.0, m.aim_point.1, tr.lat, tr.lon) < 5_000.0).count() as u32;
                 if near > 0 { committed.insert(key, near); }
             }
+            // Lot P10.96: loitering munitions already searching around the contact count against it.
+            if !committed.contains_key(&key) && !loiter.0.is_empty() {
+                let near = mun.live.values().filter(|m| m.side == u.side && loiter.0.contains_key(&m.weapon)
+                    && super::motion::distance(m.aim_point.0, m.aim_point.1, tr.lat, tr.lon) < LOITER_AI_RADIUS).count() as u32;
+                if near > 0 { committed.insert(key, near); }
+            }
             // Fire inside the envelope with a margin: 85 % of the reach against an aircraft
             // (which can still turn away), 90 % against a ship or a ground target. A salvo is
             // spread over as many launchers as it takes.
@@ -1686,6 +1809,13 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
                 if done >= goal { break; }
                 if !tr.solved && !models.0.get(l.weapon as usize).is_some_and(|m| m.kind == WeaponKind::Torpedo && m.seeker.is_some()) { break; }
                 let n = (goal - done).min(l.ready + l.reserve).max(1);
+                // Lot P10.96: a loitering munition is sent to search around where the contact is
+                // believed to be; its operator then picks the best target the video shows.
+                if loiter.0.contains_key(&l.weapon) {
+                    a.launchers[li].salvo = Some(Salvo { aim: Aim::Area { lat: tr.lat, lon: tr.lon, radius: LOITER_AI_RADIUS }, left: 1 });
+                    *committed.entry(key).or_default() += 1;
+                    continue;
+                }
                 a.launchers[li].salvo = Some(Salvo { aim, left: n });
                 *committed.entry(key).or_default() += n;
             }

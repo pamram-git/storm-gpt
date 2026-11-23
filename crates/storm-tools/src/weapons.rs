@@ -165,7 +165,7 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>, tpl: &T
     if matches!(class, WeaponClass::Chaff | WeaponClass::Flare | WeaponClass::AcousticDecoy) {
         // Decoys: the engine gives them their bloom, life and strength by kind (lot P5.6).
         let w = WeaponPhysics { warhead_mass: None, explosive_mass: None, class: Some(class), guidance: None, targets: [false; 4],
-            range_max: None, range_min: None, speed: None, rate_of_fire: traced("rate_of_fire"), kinematics: None, seeker_range: None, cep: None, mass: traced("mass") };
+            range_max: None, range_min: None, speed: None, rate_of_fire: traced("rate_of_fire"), kinematics: None, seeker_range: None, cep: None, mass: traced("mass"), endurance: None };
         return (w, "leurre (paramètres du moteur par type)".to_string());
     }
     let targets = match kind {
@@ -188,6 +188,7 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>, tpl: &T
         line.push_str(&format!(", chute libre : portée {:.1} km largée à {:.0} m et {:.0} m/s ({FALL_MODEL})", k.achieved / 1000.0, k.reference.0, k.reference.1));
     } else if let Some(k) = &kin { line.push_str(&format!(", portée calée {:.0} km pour {:.0} km publiés", k.achieved / 1000.0, range / 1000.0)); }
     else if class == WeaponClass::Missile { line.push_str(", cinématique impossible (masse, vitesse ou portée manquante)"); }
+    if let Some(e) = traced("endurance").filter(|_| kind == "loitering-munition") { line.push_str(&format!(", rôde {:.0} min", e.value / 60.0)); }
     let w = WeaponPhysics {
         warhead_mass: traced("warhead_mass"), explosive_mass: tnt(traced("explosive_mass"), traced("tnt_factor")),
         class: Some(class), guidance: Some(g), targets,
@@ -204,6 +205,8 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>, tpl: &T
         // Lot P10.90: the published CEP of a guided munition too (strikes on land contacts).
         cep: traced("cep"),
         mass: traced("mass"),
+        // Lot P10.96: a loitering munition searches its zone for its published endurance.
+        endurance: traced("endurance").filter(|_| kind == "loitering-munition"),
     };
     (w, line)
 }
@@ -232,5 +235,6 @@ pub fn gun(kind: &str, traced: &dyn Fn(&str) -> Option<Traced<f64>>, targets: [b
         speed: traced("muzzle_velocity"), rate_of_fire: traced("rate_of_fire"), kinematics: None, seeker_range: None,
         cep: if indirect { traced("cep") } else { None },
         mass: None,
+        endurance: None,
     }
 }

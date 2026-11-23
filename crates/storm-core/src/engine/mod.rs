@@ -369,6 +369,7 @@ impl Engine {
         world.insert_resource(combat::Vehicles::default());
         world.insert_resource(combat::DirectModels::default());
         world.insert_resource(weapons::Batteries::default());
+        world.insert_resource(weapons::Loiterers::default());
         world.insert_resource(sense::SensorModels::default());
         world.insert_resource(sense::Fits::default());
         world.insert_resource(sense::Pictures::default());
@@ -653,6 +654,13 @@ impl Engine {
         (v.0.len() - 1) as u32
     }
     pub fn weapon_model(&self, i: u32) -> Option<&weapons::WeaponModel> { self.world.resource::<weapons::WeaponModels>().0.get(i as usize) }
+    /// Make a weapon type a loitering munition with this flight endurance (s), lot P10.96: it may
+    /// then be sent to search a zone (`weapons::Aim::Area`).
+    pub fn set_loiter(&mut self, weapon: u32, endurance: f64) {
+        if endurance > 0.0 { self.world.resource_mut::<weapons::Loiterers>().0.insert(weapon, endurance); }
+    }
+    /// Flight endurance of a loitering munition (s), `None` for any other weapon.
+    pub fn loiter_endurance(&self, weapon: u32) -> Option<f64> { self.world.resource::<weapons::Loiterers>().0.get(&weapon).copied() }
     /// Give a unit its weapons (replaces any previous arsenal).
     /// Damage points of a unit (imported scale), lot P5.8.
     pub fn set_damage_points(&mut self, unit: UnitId, dp: f64) -> Result<(), String> {

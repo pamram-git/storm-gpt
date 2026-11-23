@@ -57,6 +57,7 @@
 "log.the_contact" = "le contact C{0}"
 "log.a_target" = "une cible"
 "log.a_point" = "un point"
+"log.an_area" = "une zone de {0} km de rayon"
 "log.incoming_munition" = "une munition en approche"
 "log.a_munition" = "une munition"
 "log.launch" = "{0} tire {1} sur {2}"
@@ -1199,3 +1200,13 @@
 "opt.keyset_note" = "Wargame : touches de fonction pour la fiche et lettres pour les ordres, comme dans les wargames navals et aériens. Changer de jeu efface vos modifications."
 "view.saved" = "Vue {0} retenue (touche {0} du pavé numérique pour y revenir)"
 "view.none" = "Aucune vue retenue sur la touche {0} (Ctrl + {0} du pavé numérique pour en retenir une)"
+
+# Lot P10.96: loitering munitions.
+"btn.loiter" = "Rôder"
+"rad.loiter" = "Rôder sur zone"
+"loiter.radius" = "rayon {0} km"
+"loiter.hint" = "Tracer la zone de recherche sur la carte : appuyer au centre, tirer le rayon"
+"loiter.draw_hint" = "{0} : appuyez au centre de la zone de recherche et tirez son rayon (Échap : annuler)"
+"loiter.sent" = "{0} envoyé rôder sur une zone de {1} km de rayon"
+"loiter.too_far" = "Zone hors de portée de la liaison ({0} km)"
+"loiter.label" = "rôde"
