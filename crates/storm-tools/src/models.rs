@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 41] = [
+pub const MODELS: [Model; 42] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -301,6 +301,10 @@ pub const MODELS: [Model; 41] = [
         doc: "Staying power of an installation (kg of TNT that puts it out of action, as for ships): \
               footprint x figure of its construction class in [facility-damage] of templates.toml. Game \
               hypothesis, tuned with the strike bench. Lot P10.91.",
+    },
+    Model {
+        id: "out-of-action-v1",
+        doc: "Out-of-action rule of an installation or a soft ground system: put out of action at the share               `threshold` of its staying power lost (function lost, still a target), back into action after a               fixed delay by type `repair_h`, destroyed only when all of it is lost; [out-of-action.<type>] of               templates.toml. Game hypotheses. Lot P10.92.",
     },
 ];
 

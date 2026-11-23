@@ -176,7 +176,9 @@ pub fn fit_ground(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Opti
     let Some(kit) = p.ground.as_ref().map(|g| &g.value) else {
         // Ground units without an imported sheet (imported batteries, radars, sites): soft targets
         // for direct fire, with the crews' eyes (lot P6.10).
-        if p.domain == storm_data::Domain::Ground {
+        // An installation (lot P10.92) is a structure, not a vehicle: it takes its damage on its footprint.
+        let installation = base.physics.get(&p.key).and_then(|x| x.structure.as_ref()).is_some_and(|s| s.value.function != storm_data::StructureFn::GroundSystem);
+        if p.domain == storm_data::Domain::Ground && !installation {
             let eye = optic("œil nu", SensorKind::Visual, (1.0, 1.0), 6e3, 200.0);
             let model = match cache.get("sight:œil nu") { Some(Some(i)) => *i, _ => { let i = e.add_sensor_model(eye); cache.insert("sight:œil nu".into(), Some(i)); i } };
             let mut fits: Vec<Fit> = e.fits(unit).to_vec();

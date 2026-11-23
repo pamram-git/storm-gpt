@@ -82,7 +82,11 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
     // On the ground: wait for the end of the turnaround, then take off with full tanks.
     if let Task::Grounded { until } = u.task {
         if env.tick < until { return (n, ev); }
-        n.fuel = m.fuel_max;
+        // Lot P10.92: no take-off while the base's runways are all out of action; no refuelling
+        // while its fuel tanks are (it then leaves only with half its tanks or more).
+        let (runway, fuel) = u.home.map_or((true, true), |(la, lo, _)| env.closures.at(u.side, (la, lo)));
+        if !runway || (!fuel && u.fuel < 0.5 * m.fuel_max) { return (n, ev); }
+        if fuel { n.fuel = m.fuel_max; }
         n.alt = u.alt + 300.0;
         n.spd = m.v_loiter(n.alt);
         n.vs = 0.0;
@@ -149,6 +153,18 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
         // Spawned with a speed and no order, it still flies on (cmd_spd > 0).
         Task::Idle if m.wing == flight::Wing::Fixed && u.alt > 0.0 && u.cmd_spd <= 0.0 => { speed = 0.0; hdg_c = u.hdg + IDLE_TURN; }
         _ => {}
+    }
+    // Lot P10.92: its base's runways all out of action, an aircraft coming home diverts to the
+    // nearest runway of its side in action (its new base); with none, it holds over its base.
+    if n.task == Task::ReturnToBase && let Some((hl, hn, hh)) = u.home && !env.closures.0.is_empty() && !env.closures.at(u.side, (hl, hn)).0 {
+        if let Some((la, lo)) = env.closures.divert(u.side, (hl, hn), (u.lat, u.lon)) {
+            n.home = Some((la, lo, hh));
+            target = Some((la, lo, REACHED));
+        } else if distance(u.lat, u.lon, hl, hn) < 20_000.0 {
+            target = None;
+            speed = 0.0;
+            hdg_c = u.hdg + IDLE_TURN;
+        }
     }
     let mut dist = f64::INFINITY;
     if let Some((lat, lon, _)) = target {
@@ -374,6 +390,8 @@ pub struct Env<'a> {
     pub drives: &'a Drives,
     /// Vehicles halted to fire (lot P6.9) until the given tick.
     pub halts: &'a std::collections::BTreeMap<super::UnitId, Tick>,
+    /// Runways and fuel tanks in action (lot P10.92).
+    pub closures: &'a super::damage::Closures,
 }
 
 /// New state of one unit after one step; a pure function of the previous state and the environment.
@@ -438,6 +456,7 @@ pub struct EnvRes<'w> {
     weather: Res<'w, WeatherData>,
     drives: Res<'w, Drives>,
     bf: Res<'w, super::combat::Battlefield>,
+    closures: Res<'w, super::damage::Closures>,
 }
 
 pub fn move_fast(q: Query<(Entity, &mut Unit)>, stats: ResMut<Stats>, env: EnvRes) { move_units(false, q, stats, env); }
@@ -447,7 +466,7 @@ fn move_units(slow_rate: bool, mut q: Query<(Entity, &mut Unit)>, mut stats: Res
     // References, not copies (lot P10.78): the units are read in place, then written back.
     let mut before: Vec<(Entity, &Unit)> = q.iter().filter(|(_, u)| slow(u) == slow_rate).collect();
     before.sort_unstable_by_key(|(_, u)| u.id);
-    let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, drives: &r.drives, halts: &r.bf.halts };
+    let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, drives: &r.drives, halts: &r.bf.halts, closures: &r.closures };
     let after: Vec<(Unit, Event)> = before.par_iter().map(|(_, u)| advance(u, &env)).collect();
     let ents: Vec<Entity> = before.into_iter().map(|(e, _)| e).collect();
     // Each write targets its own entity: the order of the writes cannot change the result.

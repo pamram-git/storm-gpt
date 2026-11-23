@@ -1105,6 +1105,10 @@ pub struct UnitCard {
     emcon_from: Option<String>,
     reflexes: bool,
     auto_rtb: bool,
+    /// Lot P10.92: overall state ("ok", "damaged", "out", "destroyed") and, out of action, the
+    /// minutes left before it is back (`None`: not repaired, a vehicle immobilised or disarmed).
+    status: &'static str,
+    out_min: Option<f64>,
 }
 
 #[derive(serde::Serialize)]
@@ -1381,7 +1385,8 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         roe_dom_own: e.domain_roe().units.get(&u.id).copied().unwrap_or_default(),
                         mission: e.mission_of(u.id).and_then(|m| e.missions().get(&m).map(|x| (m, x.name.clone()))),
                         emcon_want: e.emcon_want_label(u.id), emcon_from: e.emcon_wanted(u.id).map(|(l, _)| level_words(e, l)),
-                        reflexes: e.reflexes_on(u.side), auto_rtb: matches!(u.motion, Motion::Air(_)) && u.home.is_some() })
+                        reflexes: e.reflexes_on(u.side), auto_rtb: matches!(u.motion, Motion::Air(_)) && u.home.is_some(),
+                        status: status_word(e.status(u.id)), out_min: out_minutes(e, u.id) })
     })
 }
 
@@ -1602,6 +1607,22 @@ pub struct HurtUnit {
     weapons: bool,
     mobility: bool,
     fire: bool,
+    /// Out of action (lot P10.92): an installation or a system that lost its function.
+    out: bool,
+}
+
+/// Overall state of a unit in a word (lot P10.92).
+fn status_word(s: Option<storm_core::engine::damage::Status>) -> &'static str {
+    use storm_core::engine::damage::Status as S;
+    match s { Some(S::Damaged) => "damaged", Some(S::OutOfAction { .. }) => "out", Some(S::Destroyed) => "destroyed", _ => "ok" }
+}
+
+/// Minutes before a unit out of action is back (lot P10.92).
+fn out_minutes(e: &Engine, id: UnitId) -> Option<f64> {
+    match e.status(id) {
+        Some(storm_core::engine::damage::Status::OutOfAction { until: Some(t) }) => Some(t.0.saturating_sub(e.tick().0) as f64 * storm_core::time::TICK_S / 60.0),
+        _ => None,
+    }
 }
 
 #[derive(serde::Serialize)]
@@ -1663,7 +1684,8 @@ pub fn sim_status(sim: tauri::State<'_, Sim>) -> Result<StatusView, String> {
                 mobility |= v.damage.immobilised;
                 radar |= v.damage.optics_out;
             }
-            if dmg > 0.0 || radar || weapons || mobility || fire { hurt.push(HurtUnit { id: u.id.0, dmg, radar, weapons, mobility, fire }); }
+            let out = matches!(e.status(u.id), Some(storm_core::engine::damage::Status::OutOfAction { .. }));
+            if dmg > 0.0 || radar || weapons || mobility || fire || out { hurt.push(HurtUnit { id: u.id.0, dmg, radar, weapons, mobility, fire, out }); }
         }
         // Battle damage assessment, from the player's own fire. The engagement log only grows:
         // its new events are read once, into a cache (started again when the log is shorter,

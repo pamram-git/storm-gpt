@@ -88,6 +88,8 @@
 "log.seduced" = "{0} de {1} détourné par un leurre"
 "log.system_destroyed" = "{0} : {1} détruit"
 "log.system_down" = "{0} : {1} hors service"
+"log.out_of_action" = "{0} hors service (remise en service dans {1})"
+"log.back_in_action" = "{0} remis en service"
 "log.sunk" = "{0} coule"
 "log.destroyed" = "{0} est détruit"
 "log.refused" = "{0} : tir sur {1} refusé par les règles d'engagement"
@@ -875,6 +877,8 @@
 "card.actual" = "actuelle {0}"
 # Lot P9.6 bis: damage
 "state.title" = "État"
+"state.out" = "hors service"
+"state.out_for" = "hors service, remise en service dans {0} min"
 "state.integrity" = "intégrité {0} %"
 "state.ok" = "en état"
 "state.down" = "hors service"

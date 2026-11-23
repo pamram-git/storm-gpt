@@ -501,7 +501,9 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             (_, _, Some(b)) => (b.lat, b.lon),
             _ => return Err(format!("unit {}: give lat/lon or a base", u.name)),
         };
-        let vmax = p.max_speed.as_ref().map(|t| t.value).unwrap_or(10.0);
+        // An installation (lot P10.92) does not move: no speed, so that it stands on land.
+        let installation = base.physics.get(&p.key).and_then(|x| x.structure.as_ref()).is_some_and(|s| s.value.function != storm_data::StructureFn::GroundSystem);
+        let vmax = if installation { 0.0 } else { p.max_speed.as_ref().map(|t| t.value).unwrap_or(10.0) };
         for k in 0..u.count {
             // Members of a group start 600 m apart, east-west.
             let lon = lon0 + f64::from(k) * 600.0 / (111_320.0 * storm_core::math::cos(lat0 * DEG));
@@ -528,7 +530,12 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
                     (Motion::Sea(k), depth, 0.0, m.fuel_max, u.speed_kt.map(|v| v * KT).unwrap_or(vmax * 0.6))
                 }
                 Domain::Ground => {
-                    let k = *ground.entry(idx).or_insert_with(|| models::ground_model(p).map(|m| {
+                    // Lot P10.92: a ground unit of the reconstructed base with no engine model (installation,
+                    // towed launcher, radar) stands on the ground like a vehicle (land domain, relief) and
+                    // moves at its road speed (none for an installation), with no fuel modelled, as the
+                    // imported groups do; it was a kinematic object taken for a ship.
+                    let fixed = || base.physics.contains_key(&p.key).then(|| storm_core::ground::GroundModel { tracked: false, road_speed: vmax, rows: vec![], fuel_max: 0.0 });
+                    let k = *ground.entry(idx).or_insert_with(|| models::ground_model(p).or_else(fixed).map(|m| {
                         let k = e.add_ground_model(m);
                         if let Some(t) = &p.mass { e.set_ground_mass(k, t.value); }
                         k

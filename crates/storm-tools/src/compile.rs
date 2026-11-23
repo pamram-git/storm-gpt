@@ -51,6 +51,28 @@ fn facility(root: &Path, t: &Table, p: &mut Platform) -> Result<Option<Traced<f6
     Ok(Some(Traced::new(k * l * w, c(FACILITY_DP_MODEL), Confidence::Estimated)))
 }
 
+/// out-of-action-v1 (lot P10.92): an installation or a soft ground system is put out of action
+/// when it has lost the share `threshold` of its damage points, and brought back into action
+/// `repair_h` hours later (fixed delay by type, decision of P, 23/11/2026). `[out-of-action.<name>]`
+/// of templates.toml, `<name>` being the facility template or `ground-system`. Game hypotheses.
+pub const OUT_OF_ACTION_MODEL: &str = "out-of-action-v1";
+fn out_of_action(root: &Path, name: &str) -> Result<Traced<Structure>, String> {
+    let path = root.join("templates.toml");
+    let tpl: Table = toml::from_str(&std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?).map_err(|e| format!("{}: {e}", path.display()))?;
+    let f = tpl.get("out-of-action").and_then(|x| x.get(name)).and_then(Value::as_table).ok_or_else(|| format!("templates.toml: missing [out-of-action.{name}]"))?;
+    let num = |k: &str| f.get(k).and_then(|v| v.as_float().or(v.as_integer().map(|i| i as f64))).ok_or(format!("[out-of-action.{name}].{k}"));
+    let function = match name {
+        "runway" => StructureFn::Runway, "aircraft-shelter" => StructureFn::AircraftShelter, "hangar" => StructureFn::Hangar,
+        "fuel-tank" => StructureFn::FuelTank, "warehouse" => StructureFn::Depot, "industrial-building" => StructureFn::Industrial,
+        "barracks" => StructureFn::Barracks, "command-bunker" => StructureFn::Command, "ground-system" => StructureFn::GroundSystem,
+        x => return Err(format!("out-of-action: unknown type {x}")),
+    };
+    let threshold = num("threshold")?;
+    if !(0.0..=1.0).contains(&threshold) || threshold <= 0.0 { return Err(format!("[out-of-action.{name}].threshold must be in ]0, 1]")); }
+    Ok(Traced::new(Structure { function, threshold, repair: num("repair_h")? * 3600.0 },
+        Source::Reconstructed { class: 'C', origin: OUT_OF_ACTION_MODEL.into() }, Confidence::Estimated))
+}
+
 fn read_folder(root: &Path, folder: &str) -> Result<Vec<Table>, String> {
     let dir = root.join(folder);
     let Ok(rd) = std::fs::read_dir(&dir) else { return Ok(Vec::new()) };
@@ -170,7 +192,7 @@ fn fit_aircraft(p: &Platform, t: &Table, engines: &BTreeMap<String, Table>) -> R
     let mut probe = p.clone();
     probe.propulsion = Some(Traced::new(vec![eng], Source::Reconstructed { class: 'C', origin: crate::perf::MODEL.into() }, Confidence::Estimated));
     probe.fuel = fuel.map(|f| Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: f }], Source::Default, Confidence::Estimated));
-    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), wing_area: None, load_factor: traced(t, "load_factor_max"), stores: Vec::new(), staying_power: None, store_groups: Vec::new(), payload_max: None };
+    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), wing_area: None, load_factor: traced(t, "load_factor_max"), stores: Vec::new(), staying_power: None, store_groups: Vec::new(), payload_max: None, structure: None };
     let m = storm_scenario::models::air_model_with(&probe, Some(&phys)).ok_or("modèle de vol non ajustable")?;
     let (alt, range, _) = storm_scenario::models::best_range(&m, 0.0);
     Ok(Fitted { ekey, ename, count, inputs, range, alt, published: val(t, "range_internal_altitude").filter(|r| *r > 0.0), ferry: val(t, "range_ferry") })
@@ -841,7 +863,8 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
         for t in read_folder(root, folder)? {
             let mut p = platform(ns, domain, &t);
             let staying = if folder == "platforms/facility" { facility(root, &t, &mut p)? } else { staying_power(&t, domain) };
-            physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max"), stores: Vec::new(), staying_power: staying, store_groups: Vec::new(), payload_max: traced(&t, "payload_max") });
+            let structure = match t.get("template").and_then(Value::as_str) { Some(n) if folder == "platforms/facility" => Some(out_of_action(root, n)?), _ => None };
+            physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max"), stores: Vec::new(), staying_power: staying, store_groups: Vec::new(), payload_max: traced(&t, "payload_max"), structure });
             if let Some(sg) = signatures(&t) { p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin: "visual-johnson-v1, noise-ross-v1, sonar-ts-v1".into() }, Confidence::Estimated)); }
             if matches!(domain, Domain::Surface | Domain::Subsurface) {
                 match sea_propulsion(&t, domain == Domain::Subsurface) {
@@ -1052,6 +1075,12 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     report.push_str(&format!("\n## Charge des aéronefs (payload-useful-load-v1 en l'absence de valeur publiée)\n\n{}\n", payload_lines.join("\n")));
     // Ground combat kits (ground-kit-v1) of the tanks and fighting vehicles.
     let kit_lines = ground_kits(root, &mut platforms, &physics, &guns, &mut weapons)?;
+    // Soft ground systems (radars, launchers, trucks: no combat kit), lot P10.92: put out of action
+    // and repaired like the installations.
+    let soft = out_of_action(root, "ground-system")?;
+    for p in platforms.iter().filter(|p| p.domain == Domain::Ground && p.ground.is_none()) {
+        if let Some(ph) = physics.get_mut(&p.key) && ph.structure.is_none() { ph.structure = Some(soft.clone()); }
+    }
     report.push_str(&format!("\n## Combat terrestre ({GROUND_KIT_MODEL})\n\n{}\n", kit_lines.join("\n")));
     report.push_str(&format!("\n## Armes ({}, {})\n\n{}\n\nDotations manquantes et emplacements partagés :\n\n{}\n", crate::weapons::CALIB_MODEL, crate::weapons::SEEKER_MODEL,
         weapon_lines.join("\n"), store_lines.join("\n")));

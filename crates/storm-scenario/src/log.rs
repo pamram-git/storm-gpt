@@ -108,6 +108,17 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                 if !own && viewer.is_some() && pic.as_ref().and_then(|p| p.track_of(*unit)).is_none() { continue; }
                 (*at, own, "perte", t(if naval { "log.sunk" } else { "log.destroyed" }, &[&unit_name(*unit)]))
             }
+            Event::OutOfAction { t: at, unit, until } => {
+                let own = mine(*unit);
+                if !own && viewer.is_some() && pic.as_ref().and_then(|p| p.track_of(*unit)).is_none() { continue; }
+                let mins = (until.0.saturating_sub(at.0) as f64 * storm_core::time::TICK_S / 60.0).round() as u64;
+                let delay = if mins >= 60 && mins.is_multiple_of(60) { format!("{} h", mins / 60) } else { format!("{mins} min") };
+                (*at, own, "avarie", t("log.out_of_action", &[&unit_name(*unit), &delay]))
+            }
+            Event::BackInAction { t: at, unit } => {
+                if !mine(*unit) { continue; }
+                (*at, true, "avarie", t("log.back_in_action", &[&unit_name(*unit)]))
+            }
             Event::Refused { t: at, unit, aim } => {
                 if !mine(*unit) { continue; }
                 (*at, true, "refus", t("log.refused", &[&unit_name(*unit), &aim_text(aim)]))

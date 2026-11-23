@@ -1,10 +1,10 @@
 //! Strike bench (lot P10.91): aircraft, drones and launchers firing their munitions at fixed sites,
 //! troops, a tank company and a ship; hit and destruction statistics by munition family.
 //!
-//! Each case is played `trials` times with a different seed: the shooter starts at 60 % of the
-//! reach of its munition (30 km at most) and fires its whole load, one round at a time, at the
+//! Each case is played `trials` times with a different seed: the shooter starts at 45 % of the
+//! reach of its munition (30 km at most), orbits there and fires its whole load, one round at a time, at the
 //! elements of the target still standing, in a fixed order, at the contacts its side holds on them
-//! (as in play): an MQ-9A of the same side, holding its fire, circles over the target at 3 000 m.
+//! (as in play, networks off): an MQ-9A of the same side, holding its fire, circles over the target at 3 000 m.
 //! A target element without an identified contact after ten
 //! minutes (the shooter is under tight rules) is aimed at directly (counted apart). The
 //! targets hold their fire (the bench measures the munitions, not the defences); the shooter is
@@ -19,8 +19,8 @@ use storm_scenario as scenario;
 struct Shooter { platform: &'static str, munition: &'static str, rounds: u32, alt: f64, kt: f64, family: &'static str }
 
 const SHOOTERS: &[Shooter] = &[
-    Shooter { platform: "dbs:aircraft:f-16c-block-52", munition: "dbs:munition:gbu-31", rounds: 2, alt: 7000.0, kt: 420.0, family: "bombe guidée" },
-    Shooter { platform: "dbs:aircraft:f-16c-block-52", munition: "dbs:munition:gbu-38", rounds: 4, alt: 7000.0, kt: 420.0, family: "bombe guidée" },
+    Shooter { platform: "dbs:aircraft:f-16c-block-52", munition: "dbs:munition:gbu-31", rounds: 2, alt: 10000.0, kt: 420.0, family: "bombe guidée" },
+    Shooter { platform: "dbs:aircraft:f-16c-block-52", munition: "dbs:munition:gbu-38", rounds: 4, alt: 10000.0, kt: 420.0, family: "bombe guidée" },
     Shooter { platform: "dbs:aircraft:f-16c-block-52", munition: "dbs:munition:gbu-39", rounds: 4, alt: 9000.0, kt: 450.0, family: "bombe planante" },
     Shooter { platform: "dbs:aircraft:su-34", munition: "dbs:munition:fab-500-umpk", rounds: 4, alt: 9000.0, kt: 450.0, family: "bombe planante" },
     Shooter { platform: "dbs:aircraft:su-34", munition: "dbs:munition:kab-500s-e", rounds: 4, alt: 5000.0, kt: 590.0, family: "bombe en chute libre" },
@@ -48,7 +48,7 @@ const TARGETS: &[(&str, Target)] = &[
 ];
 
 #[derive(Default, Clone, Copy)]
-struct Tally { sorties: u32, fired: u32, hits: u32, destroyed: u32, elements: u32, blind: u32, damaged: u32 }
+struct Tally { sorties: u32, fired: u32, hits: u32, destroyed: u32, elements: u32, blind: u32, damaged: u32, out: u32 }
 
 /// Scenario text of one case.
 fn scenario_text(sh: &Shooter, tg: &Target, dist_m: f64, seed: u64) -> String {
@@ -65,12 +65,16 @@ fn scenario_text(sh: &Shooter, tg: &Target, dist_m: f64, seed: u64) -> String {
     t += &format!("[[unit]]\nname = \"Observateur\"\nplatform = \"dbs:aircraft:mq-9a\"\nside = \"blue\"\nlat = {}\nlon = {lon0}\nalt_m = 3000\nspeed_kt = 90\ngoto = [{lat0}, {lon0}]\nroe = \"tenues\"\n\n", lat0 - 0.03);
     t += &format!("[[unit]]\nname = \"Tireur\"\nplatform = \"{}\"\nside = \"blue\"\nlat = {lat_s}\nlon = {lon0}\nroe = \"restreintes\"\nstores = [{{ weapon = \"{}\", count = {} }}]\n",
         sh.platform, sh.munition, sh.rounds);
-    if sh.alt > 0.0 { t += &format!("alt_m = {}\nspeed_kt = {}\ngoto = [{lat0}, {lon0}]\n", sh.alt, sh.kt); }
+    // The shooter orbits where it starts (lot P10.92): it flew on towards the target while waiting
+    // for a contact and released its bombs right overhead.
+    if sh.alt > 0.0 { t += &format!("alt_m = {}\nspeed_kt = {}\ngoto = [{lat_s}, {lon0}]\n", sh.alt, sh.kt); }
     t
 }
 
-/// Play one sortie; returns (rounds fired, hits on target elements, elements destroyed, elements).
-fn sortie(base: &storm_data::Base, sh: &Shooter, tg: &Target, seed: u64) -> Result<(u32, u32, u32, u32, u32, u32), String> {
+/// Play one sortie; returns (rounds fired, hits on target elements, elements destroyed, elements, rounds
+/// fired without a contact, elements damaged, elements out of action).
+type Outcome7 = (u32, u32, u32, u32, u32, u32, u32);
+fn sortie(base: &storm_data::Base, sh: &Shooter, tg: &Target, seed: u64) -> Result<Outcome7, String> {
     // Reach of the munition on land (sea for the ship), from a first load.
     let name = base.weapons.iter().find(|w| w.key == sh.munition).map(|w| w.name.clone()).ok_or(format!("{}: not in the base", sh.munition))?;
     let probe = scenario::file::load(&scenario_text(sh, tg, 10_000.0, seed), base)?.engine;
@@ -80,9 +84,14 @@ fn sortie(base: &storm_data::Base, sh: &Shooter, tg: &Target, seed: u64) -> Resu
     let sea = matches!(tg, Target::Units(k, _) if k.contains(":surface:"));
     let reach = probe.weapon_model(a.launchers[li].weapon).map(|m| m.range_max[if sea { 1 } else { 2 }]).unwrap_or(0.0);
     if reach <= 0.0 { return Err(format!("{name}: no reach on this target")); }
-    let dist = (0.6 * reach).min(30_000.0);
+    // Well within reach (lot P10.92): the published reach of a glide bomb is for a release at
+    // 10 000 m, and the shooter orbits a few kilometres across.
+    let dist = (0.45 * reach).min(30_000.0);
     if let Ok(path) = std::env::var("STORM_BENCH_DUMP") { let _ = std::fs::write(path, scenario_text(sh, tg, dist, seed)); }
     let mut e = scenario::file::load(&scenario_text(sh, tg, dist, seed), base)?.engine;
+    // Networks off (lot P10.92): the bench measures the munitions, not the data links; with them on,
+    // the observer, sharing no link with the shooter, kept its contacts to itself.
+    e.set_net_mode(storm_core::engine::comms::NetMode::Off);
     let shooter = e.units().into_iter().filter(|u| u.side == 0).map(|u| u.id).max().ok_or("no shooter")?;
     let targets: Vec<UnitId> = { let mut v: Vec<UnitId> = e.units().into_iter().filter(|u| u.side == 1).map(|u| u.id).collect(); v.sort(); v };
     let mut fired = 0u32;
@@ -107,6 +116,10 @@ fn sortie(base: &storm_data::Base, sh: &Shooter, tg: &Target, seed: u64) -> Resu
                 let dmin = pic.tracks.values().map(|tr| storm_core::engine::motion::distance(tr.lat, tr.lon, pos.0, pos.1)).fold(f64::INFINITY, f64::min);
                 eprintln!("no contact: {} tracks, nearest {dmin:.0} m, units side0 {:?}", pic.tracks.len(), e.units().iter().filter(|u| u.side == 0).map(|u| (u.id.0, u.alt as i64)).collect::<Vec<_>>());
             }
+            if std::env::var("STORM_BENCH_TRACE").is_ok_and(|v| sh.munition.contains(&v)) && let Some(c) = track {
+                let tr = e.picture(0).tracks.values().find(|tr| tr.contact == c).cloned();
+                if let Some(tr) = tr { eprintln!("fire at contact {c}: error {:.0} m, src {:?}, aim {:?}", storm_core::engine::motion::distance(tr.lat, tr.lon, pos.0, pos.1), tr.src, aim); }
+            }
             if track.is_some() || waited {
                 next += 1;
                 let a = match track { Some(c) => Aim::Contact(c), None => { blind += 1; Aim::Unit(aim) } };
@@ -115,6 +128,12 @@ fn sortie(base: &storm_data::Base, sh: &Shooter, tg: &Target, seed: u64) -> Resu
             }
         }
         e.step();
+        if std::env::var("STORM_BENCH_TRACE").is_ok_and(|v| sh.munition.contains(&v)) && e.tick().0 % 100 == 0 {
+            for m in e.munitions() {
+                let d = targets.iter().filter_map(|id| e.unit(*id)).map(|u| storm_core::engine::motion::distance(m.lat, m.lon, u.lat, u.lon)).fold(f64::INFINITY, f64::min);
+                eprintln!("  mun {} t={}s alt {:.0} spd {:.0} nearest target {d:.0} m domain {}", m.id, e.tick().0 / 100, m.alt, m.spd, m.domain);
+            }
+        }
         if std::env::var("STORM_BENCH_TRACE").is_ok_and(|v| sh.munition.contains(&v)) && e.tick().0 % 6000 == 0 {
             eprintln!("t={}s side0 tracks {} side1 tracks {}", e.tick().0 / 100, e.picture(0).tracks.len(), e.picture(1).tracks.len());
         }
@@ -130,24 +149,29 @@ fn sortie(base: &storm_data::Base, sh: &Shooter, tg: &Target, seed: u64) -> Resu
     // Rounds actually launched (an order can be refused, e.g. a contact no longer identified).
     let fired = e.engagements().iter().filter(|ev| matches!(ev, Event::Launch { shooter: s, .. } if *s == shooter)).count() as u32;
     let hits = e.engagements().iter().filter(|ev| matches!(ev, Event::Effect { target, outcome: Outcome::Impact | Outcome::Killed, .. } if targets.contains(target))).count() as u32;
-    let destroyed = targets.iter().filter(|id| e.unit(**id).is_some_and(|u| !u.alive)).count() as u32;
-    // Damaged: still standing, but structure hit (damage points lost) or vehicle harmed by a burst.
-    let harmed = |id: UnitId| e.hull(id).is_some_and(|h| h.dp_lost > 0.0)
-        || e.engagements().iter().any(|ev| matches!(ev, Event::Blast { target, effect, .. } if *target == id && *effect != storm_core::engine::combat::Effect::None));
-    let damaged = targets.iter().filter(|id| e.unit(**id).is_some_and(|u| u.alive) && harmed(**id)).count() as u32;
-    Ok((fired, hits, destroyed, targets.len() as u32, blind, damaged))
+    // State of each element at the end (lot P10.92): destroyed, out of action, damaged.
+    use storm_core::engine::damage::Status;
+    let count = |f: &dyn Fn(Status) -> bool| targets.iter().filter(|id| e.status(**id).is_some_and(f)).count() as u32;
+    let destroyed = count(&|s| s == Status::Destroyed);
+    let out = count(&|s| matches!(s, Status::OutOfAction { .. }));
+    let damaged = count(&|s| s == Status::Damaged);
+    Ok((fired, hits, destroyed, targets.len() as u32, blind, damaged, out))
 }
 
 /// Run the whole matrix and print the markdown report.
 pub fn run(base: &storm_data::Base, trials: u32) {
     let mut rows: BTreeMap<(&str, &str, &str), Tally> = BTreeMap::new();
     let mut skipped: Vec<String> = Vec::new();
+    // STORM_BENCH_ONLY="<munition part>[,<target part>]": play only the matching cases.
+    let only = std::env::var("STORM_BENCH_ONLY").ok();
+    let wanted = |m: &str, l: &str| only.as_deref().is_none_or(|o| { let mut it = o.split(','); it.next().is_none_or(|a| m.contains(a)) && it.next().is_none_or(|b| l.contains(b)) });
     for sh in SHOOTERS {
         for (label, tg) in TARGETS {
+            if !wanted(sh.munition, label) { continue; }
             let mut t = Tally::default();
             for k in 0..trials {
                 match sortie(base, sh, tg, 9100 + u64::from(k)) {
-                    Ok((f, h, d, n, b, g)) => { t.sorties += 1; t.fired += f; t.hits += h; t.destroyed += d; t.elements += n; t.blind += b; t.damaged += g; }
+                    Ok((f, h, d, n, b, g, o)) => { t.sorties += 1; t.fired += f; t.hits += h; t.destroyed += d; t.elements += n; t.blind += b; t.damaged += g; t.out += o; }
                     Err(x) => { skipped.push(format!("{} → {label} : {x}", sh.munition)); break; }
                 }
             }
@@ -155,18 +179,20 @@ pub fn run(base: &storm_data::Base, trials: u32) {
         }
     }
     println!("# Banc des frappes\n\n{trials} sorties par cas, cibles sans riposte, tir sur les contacts tenus par un MQ-9A observateur.\n");
-    println!("| Famille | Munition | Cible | Coups tirés | dont sans contact | Coups au but | Détruits par sortie | Endommagés par sortie | Part de la cible détruite |\n|---|---|---|---|---|---|---|---|---|");
+    println!("État des éléments à la fin de la sortie : détruit, hors service (installation ou système qui a perdu sa fonction, réparable ; véhicule immobilisé ou privé de ses armes), endommagé. Une cible est neutralisée quand ses éléments sont détruits ou hors service.\n");
+    println!("| Famille | Munition | Cible | Coups tirés | dont sans contact | Coups au but | Détruits par sortie | Hors service par sortie | Endommagés par sortie | Part de la cible neutralisée |\n|---|---|---|---|---|---|---|---|---|---|");
+    let pct = |a: u32, b: u32| if b == 0 { 0.0 } else { 100.0 * f64::from(a) / f64::from(b) };
     for ((fam, mun, label), t) in &rows {
-        let pct = |a: u32, b: u32| if b == 0 { 0.0 } else { 100.0 * f64::from(a) / f64::from(b) };
-        println!("| {fam} | {} | {label} | {} | {} | {:.0} % | {:.2} | {:.2} | {:.0} % |", mun.trim_start_matches("dbs:munition:"), t.fired, t.blind,
-            pct(t.hits, t.fired), f64::from(t.destroyed) / f64::from(t.sorties), f64::from(t.damaged) / f64::from(t.sorties), pct(t.destroyed, t.elements));
+        let per = |x: u32| f64::from(x) / f64::from(t.sorties);
+        println!("| {fam} | {} | {label} | {} | {} | {:.0} % | {:.2} | {:.2} | {:.2} | {:.0} % |", mun.trim_start_matches("dbs:munition:"), t.fired, t.blind,
+            pct(t.hits, t.fired), per(t.destroyed), per(t.out), per(t.damaged), pct(t.destroyed + t.out, t.elements));
     }
     let mut fam: BTreeMap<&str, Tally> = BTreeMap::new();
-    for ((f, _, _), t) in &rows { let x = fam.entry(f).or_default(); x.fired += t.fired; x.hits += t.hits; x.destroyed += t.destroyed; x.sorties += t.sorties; x.elements += t.elements; }
-    println!("\n## Par famille\n\n| Famille | Coups tirés | Coups au but | Éléments détruits par coup |\n|---|---|---|---|");
+    for ((f, _, _), t) in &rows { let x = fam.entry(f).or_default(); x.fired += t.fired; x.hits += t.hits; x.destroyed += t.destroyed; x.out += t.out; x.sorties += t.sorties; x.elements += t.elements; }
+    println!("\n## Par famille\n\n| Famille | Coups tirés | Coups au but | Éléments détruits par coup | Éléments neutralisés par coup |\n|---|---|---|---|---|");
     for (f, t) in &fam {
-        println!("| {f} | {} | {:.0} % | {:.2} |", t.fired, if t.fired == 0 { 0.0 } else { 100.0 * f64::from(t.hits) / f64::from(t.fired) },
-            if t.fired == 0 { 0.0 } else { f64::from(t.destroyed) / f64::from(t.fired) });
+        let per = |x: u32| if t.fired == 0 { 0.0 } else { f64::from(x) / f64::from(t.fired) };
+        println!("| {f} | {} | {:.0} % | {:.2} | {:.2} |", t.fired, pct(t.hits, t.fired), per(t.destroyed), per(t.destroyed + t.out));
     }
     if !skipped.is_empty() { println!("\n## Cas non joués\n"); for s in skipped { println!("- {s}"); } }
 }

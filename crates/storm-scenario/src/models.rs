@@ -3,6 +3,7 @@
 //! The engine (`storm-core`) knows nothing of the base: each aircraft type gets an
 //! `AirModel` fitted here on its imported performance tables, stored with the scenario.
 
+use storm_core::engine::damage::{Function, Rule};
 use storm_core::flight::{AirModel, BandInput, Wing};
 use storm_core::naval::{Plant, PlantBand, SeaModel, Store};
 use storm_core::ground::GroundModel;
@@ -381,6 +382,20 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
     if let Some(pr) = &p.protection { e.set_damage_points(unit, pr.value.damage_points)?; }
     // Reconstructed base: the staying power in kg of TNT; warheads are counted in the same unit.
     else if let Some(sp) = base.physics.get(&p.key).and_then(|x| x.staying_power.as_ref()) { e.set_damage_points(unit, sp.value)?; }
+    // Out-of-action rule of an installation or a soft ground system (lot P10.92); an installation is
+    // struck anywhere on its footprint (radius of the circle of the same area).
+    if let Some(st) = base.physics.get(&p.key).and_then(|x| x.structure.as_ref()).map(|x| x.value) {
+        let area = p.length.as_ref().map_or(0.0, |l| l.value) * p.width.as_ref().map_or(0.0, |w| w.value);
+        let radius = if st.function == storm_data::StructureFn::GroundSystem { 0.0 } else { storm_core::math::sqrt(area / storm_core::math::PI) };
+        let function = match st.function {
+            storm_data::StructureFn::Runway => Function::Runway, storm_data::StructureFn::AircraftShelter => Function::AircraftShelter,
+            storm_data::StructureFn::Hangar => Function::Hangar, storm_data::StructureFn::FuelTank => Function::FuelTank,
+            storm_data::StructureFn::Depot => Function::Depot, storm_data::StructureFn::Industrial => Function::Industrial,
+            storm_data::StructureFn::Barracks => Function::Barracks, storm_data::StructureFn::Command => Function::Command,
+            storm_data::StructureFn::GroundSystem => Function::GroundSystem,
+        };
+        e.set_structure(unit, Rule { function, threshold: st.threshold, repair: st.repair, radius })?;
+    }
     // Communication means (lot P7.2).
     fit_comms(e, base, cache, unit, p)?;
     // Ground combat kit (lot P6.4): sights and combat vehicle.

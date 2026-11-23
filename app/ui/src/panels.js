@@ -1250,6 +1250,8 @@ function stateBlock(u) {
   const col = HEALTH_C2[left >= 0.75 ? 3 : left >= 0.5 ? 2 : left >= 0.25 ? 1 : 0];
   const extra = [];
   if (!u.alive) extra.push(t('task.destroyed'));
+  // Lot P10.92: out of action (function lost), with the time left before it is back.
+  if (u.alive && u.status === 'out') extra.push(u.out_min != null ? t('state.out_for', Math.max(1, Math.ceil(u.out_min))) : t('state.out'));
   if (d && d.fires) extra.push(t(d.fires > 1 ? 'card.fires' : 'card.fire', d.fires));
   if (d && d.flooding > 0.005) extra.push(t('card.flooding', Math.round(100 * d.flooding)));
   let h = `<div class="lab">${t('state.title')}<span>${t('state.integrity', Math.round(100 * left))}${extra.length ? ` · ${extra.join(' · ')}` : ''}</span></div>`

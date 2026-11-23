@@ -191,6 +191,9 @@ pub fn fall_range(p: &Params, s: &State, h_ground: f64) -> f64 {
     x
 }
 
+/// Time a glider released below its minimum speed has to dive and gather speed (s), lot P10.92.
+pub const GLIDE_PICKUP_S: f64 = 45.0;
+
 /// Minimum speed of a glider as a fraction of its glide speed: below it, it can no longer steer.
 pub const GLIDE_VMIN: f64 = 0.5;
 
@@ -223,6 +226,9 @@ pub struct Profile { pub cruise_alt: f64, pub terminal_alt: f64, pub terminal_ra
 /// (it does not glide on), or below `v_min`.
 pub fn spent(p: &Params, s: &State) -> bool {
     if s.t <= p.burn + 1.0 { return false; }
+    // A glide bomb released slower than its glide speed (from a slow drone) first dives to gather
+    // speed (lot P10.92): it is lost only once it has had the time to (45 s).
+    if is_glider(p) && s.t <= GLIDE_PICKUP_S { return false; }
     if s.v < p.v_min { return true; }
     match &p.sustain {
         Some(su) => s.impulse >= su.budget * 0.999_999 && s.v < 0.85 * table_speed(&su.table, s.h),

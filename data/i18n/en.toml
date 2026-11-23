@@ -88,6 +88,8 @@
 "log.seduced" = "{0} from {1} seduced by a decoy"
 "log.system_destroyed" = "{0}: {1} destroyed"
 "log.system_down" = "{0}: {1} out of action"
+"log.out_of_action" = "{0} out of action (back in {1})"
+"log.back_in_action" = "{0} back in action"
 "log.sunk" = "{0} sinks"
 "log.destroyed" = "{0} is destroyed"
 "log.refused" = "{0}: fire at {1} refused by the rules of engagement"
@@ -875,6 +877,8 @@
 "card.actual" = "now {0}"
 # Lot P9.6 bis: damage
 "state.title" = "State"
+"state.out" = "out of action"
+"state.out_for" = "out of action, back in {0} min"
 "state.integrity" = "integrity {0} %"
 "state.ok" = "working"
 "state.down" = "out of action"

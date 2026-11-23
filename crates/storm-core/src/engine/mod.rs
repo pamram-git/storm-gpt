@@ -337,7 +337,7 @@ fn schedule(rate: Rate) -> Schedule {
     s.set_executor(SingleThreadedExecutor::new());
     match rate {
         Rate::Hz10 => { s.add_systems((motion::move_fast, weapons::step, weapons::apply_effects, combat::resolve_shots).chain()); }
-        Rate::Hz1 => { s.add_systems((motion::move_slow, motion::drop_finished_drives, combat::clear_smoke, comms::networks, sense::detect, damage::evolve, sense::detect_munitions, weapons::auto_engage, combat::auto_fire).chain()); }
+        Rate::Hz1 => { s.add_systems((motion::move_slow, motion::drop_finished_drives, combat::clear_smoke, comms::networks, sense::detect, damage::evolve, damage::repairs, sense::detect_munitions, weapons::auto_engage, combat::auto_fire).chain()); }
         Rate::Hz100 | Rate::Hz01 => {} // filled by P3 (environment), P4 (sensors), P5 (weapons), P8 (AI)
     }
     s
@@ -383,6 +383,8 @@ impl Engine {
         world.insert_resource(weapons::Harms::default());
         world.insert_resource(sense::Jammers::default());
         world.insert_resource(damage::Hulls::default());
+        world.insert_resource(damage::Structures::default());
+        world.insert_resource(damage::Closures::default());
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(weapons::Attacks::default());
         world.insert_resource(weapons::Doctrine::default());
@@ -758,6 +760,26 @@ impl Engine {
     }
     /// Damage state of a unit (lot P5.8).
     pub fn hull(&self, unit: UnitId) -> Option<&damage::Hull> { self.world.resource::<damage::Hulls>().0.get(&unit) }
+    /// Out-of-action rule of an installation or a soft ground system (lot P10.92).
+    pub fn set_structure(&mut self, unit: UnitId, rule: damage::Rule) -> Result<(), String> {
+        if !self.index.contains_key(&unit) { return Err(format!("unit {} does not exist", unit.0)); }
+        self.world.resource_mut::<damage::Structures>().rules.insert(unit, rule);
+        Ok(())
+    }
+    pub fn structure(&self, unit: UnitId) -> Option<damage::Rule> { self.world.resource::<damage::Structures>().rules.get(&unit).copied() }
+    /// Overall state of a unit (lot P10.92): operational, damaged, out of action (until when, `None`
+    /// for a vehicle immobilised or with its weapons out, which is not repaired), destroyed.
+    pub fn status(&self, unit: UnitId) -> Option<damage::Status> {
+        let u = self.unit(unit)?;
+        if !u.alive { return Some(damage::Status::Destroyed); }
+        if let Some(o) = self.world.resource::<damage::Structures>().out.get(&unit) { return Some(damage::Status::OutOfAction { until: Some(o.until) }); }
+        let v = self.world.resource::<combat::Vehicles>().0.get(&unit);
+        if v.is_some_and(|v| v.damage.immobilised || v.damage.weapons_out) { return Some(damage::Status::OutOfAction { until: None }); }
+        let hurt = self.hull(unit).is_some_and(|h| h.dp_lost > 0.0) || v.is_some_and(|v| v.damage.hits > 0 || v.damage.optics_out || v.damage.crew_lost > 0)
+            || self.world.resource::<weapons::Harms>().0.get(&unit).is_some_and(|h| h.hits > 0)
+            || u.max_speed < self.world.resource::<damage::Hulls>().0.get(&unit).and_then(|h| h.base_speed).unwrap_or(u.max_speed);
+        Some(if hurt { damage::Status::Damaged } else { damage::Status::Operational })
+    }
     /// Fit noise jammers to a unit (lot P5.6), switched off unless `on`.
     pub fn fit_jammers(&mut self, unit: UnitId, j: Vec<sense::Jammer>) -> Result<(), String> {
         if !self.index.contains_key(&unit) { return Err(format!("unit {} does not exist", unit.0)); }
@@ -1360,7 +1382,9 @@ impl Engine {
                 .chain(bincode::serialize(&self.world.resource::<sense::Jammers>().0).expect("jammers serialise").chunks(8))
                 .chain(bincode::serialize(&self.world.resource::<damage::Hulls>().0.iter().filter(|(_, h)| h.dp_lost > 0.0).collect::<Vec<_>>()).expect("hulls serialise").chunks(8))
                 .chain(bincode::serialize(self.world.resource::<weapons::Roe>()).expect("roe serialise").chunks(8))
-                .chain(bincode::serialize(self.world.resource::<sense::Threats>()).expect("threats serialise").chunks(8)) {
+                .chain(bincode::serialize(self.world.resource::<sense::Threats>()).expect("threats serialise").chunks(8))
+                // Outages (lot P10.92), only when there are some: earlier fingerprints stay comparable.
+                .chain({ let o = &self.world.resource::<damage::Structures>().out; if o.is_empty() { Vec::new() } else { bincode::serialize(o).expect("outages serialise") } }.chunks(8)) {
                 let mut w = [0u8; 8];
                 w[..b.len()].copy_from_slice(b);
                 f.add(u64::from_le_bytes(w));

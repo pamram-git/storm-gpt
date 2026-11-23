@@ -635,6 +635,10 @@ pub enum Event {
     DirectResult { t: Tick, shot: u32, shooter: UnitId, target: UnitId, result: super::combat::HitResult },
     /// An indirect-fire burst (lot P10.64): what it did to a ground unit at `miss` metres.
     Blast { t: Tick, munition: u32, target: UnitId, miss: f64, effect: super::combat::Effect },
+    /// An installation or a soft ground system is put out of action until `until`, or brought back
+    /// into action (lot P10.92).
+    OutOfAction { t: Tick, unit: UnitId, until: Tick },
+    BackInAction { t: Tick, unit: UnitId },
 }
 
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -769,13 +773,15 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>,
                    sigs: Res<sense::Signatures>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>, air: Res<super::AirModels>,
-                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
+                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
     let t = clock.tick;
     // Nothing to do (the usual case outside combat): no round in flight, no salvo, nothing to reload.
     let busy = !mun.live.is_empty() || !mun.decoys.is_empty() || arsenals.0.values().any(|a| a.launchers.iter().any(|l| l.salvo.is_some() || l.loading.is_some()
         || (l.ready < l.capacity && (l.reserve > 0 || a.stores.iter().any(|s| s.weapon == l.weapon && s.count > 0)))));
     if !busy { return; }
     let units: BTreeMap<UnitId, &Unit> = q.iter().map(|u| (u.id, u)).collect();
+    // Footprint of an installation (lot P10.92): a munition arriving anywhere on it strikes it.
+    let footprint = |id: UnitId| structs.rules.get(&id).filter(|r| r.function != super::damage::Function::GroundSystem).map_or(0.0, |r| r.radius);
     let mpos = mun_positions(&mun);
     // Channels held by munitions in flight, per shooter or battery.
     let mut pools = Pools::new(&bats, &arsenals, &units, &fits, &smodels, &mun);
@@ -834,7 +840,10 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             // Missiles leave at the launcher's speed (aircraft) or from rest, climbing out of a
             // surface launcher; the placeholder weapons fly at their constant speed.
             let airborne = sense::domain_of(u) == AIR;
-            let (spd, gamma) = match m.kin {
+            let (spd, gamma) = match &m.kin {
+                // A glide bomb dropped slower than it can fly (from a slow drone) falls away nose down
+                // to gather speed (lot P10.92): level, the model held its height and it stalled.
+                Some(p) if airborne && missile::is_glider(p) && !missile::is_faller(p) && u.spd < p.v_min => (u.spd, -0.5),
                 Some(_) if airborne => (u.spd, 0.0),
                 Some(_) => (0.0, if d == 0 { 0.6 } else { 0.3 }),
                 None => (m.speed, 0.0),
@@ -1096,14 +1105,14 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         let is_air = sense::domain_of(u) == AIR;
         let n_target = match u.motion { super::Motion::Air(i) if is_air => air.0.get(i as usize).map(|a| a.n_max).unwrap_or(5.0), _ => 0.0 };
         let (miss, outcome, pok, hits) = if designated == Some(id) {
-            let reach = HIT_RADIUS_LAND.max(wm.lethal_radius);
+            let reach = HIT_RADIUS_LAND.max(wm.lethal_radius).max(footprint(id) + wm.lethal_radius);
             let cep = if wm.cep[0] > 0.0 { wm.cep[0] } else { LAND_STRIKE_CEP };
             let (miss, o) = bomb_fall(0.0, cep, reach, draw(0));
             (miss, o, None, 1)
         } else if let Some(p) = &wm.kin {
             let (_, rho) = missile::atmosphere(m.alt);
             let n_m = p.n_available(0.5 * rho * m.spd * m.spd, p.mass(m.t_flight));
-            let hit_r = if sense::domain_of(u) & LAND != 0 { HIT_RADIUS_LAND } else { HIT_RADIUS_SURFACE };
+            let hit_r = if sense::domain_of(u) & LAND != 0 { HIT_RADIUS_LAND.max(footprint(id)) } else { HIT_RADIUS_SURFACE };
             // Homing on a jammer (HOJ): angles only, twice the noise (lot P5.6).
             let hoj = wm.seeker.is_some_and(|s| matches!(s.kind, SeekerKind::ActiveRadar | SeekerKind::SemiActive))
                 && jammers.0.get(&id).is_some_and(|v| v.iter().any(|j| j.on));
@@ -1122,7 +1131,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                 }
                 WeaponKind::Bomb | WeaponKind::Rocket if !is_air => {
                     let cep = if dom & LAND != 0 { wm.cep[0] } else { wm.cep[1] };
-                    let reach = if dom & LAND != 0 { hit_r.max(wm.lethal_radius) } else { hit_r };
+                    let reach = if dom & LAND != 0 { hit_r.max(wm.lethal_radius).max(footprint(id) + wm.lethal_radius) } else { hit_r };
                     let (miss, o) = bomb_fall(cpa, if cep > 0.0 { cep } else { 50.0 }, reach, draw(0));
                     (miss, o, None, 1)
                 }
@@ -1198,7 +1207,9 @@ fn fly_missile(m: &mut Munition, p: &missile::Params, prof: &missile::Profile, a
     a_h += pursuit * dot(u, e_right);
     if m.domain != 0 {
         // Surface or land: the altitude follows the profile until the final dive.
-        let dive = dist <= (st.v * 6.0).max(2_000.0);
+        // A glide bomb dives as soon as its aim lies 30° below the horizon (lot P10.92): coming in
+        // high, it passed over its target, too steep to turn down in the last 2 km.
+        let dive = dist <= (st.v * 6.0).max(2_000.0) || (missile::is_glider(p) && m.alt - al >= GLIDE_DIVE_SLOPE * dist);
         if missile::is_faller(p) {
             // A free-fall bomb (lot P10.87 bis) steers its impact point: ballistic while its aim
             // lies beyond its arc, pitching down in proportion to the overshoot otherwise (never up:
@@ -1371,7 +1382,8 @@ impl SeekerEnv<'_> {
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn apply_effects(mut q: Query<&mut Unit>, clock: Res<Clock>, mut pending: ResMut<PendingEffects>, mut harms: ResMut<Harms>,
                             mut hulls: ResMut<super::damage::Hulls>, mut fits: ResMut<sense::Fits>, smodels: Res<sense::SensorModels>,
-                            mut arsenals: ResMut<Arsenals>, mut log: ResMut<EngageLog>, mut vehicles: ResMut<super::combat::Vehicles>) {
+                            mut arsenals: ResMut<Arsenals>, mut log: ResMut<EngageLog>, mut vehicles: ResMut<super::combat::Vehicles>,
+                            mut structs: ResMut<super::damage::Structures>) {
     if pending.0.is_empty() { return; }
     let mut list = std::mem::take(&mut pending.0);
     list.sort_by_key(|h| h.target);
@@ -1385,11 +1397,30 @@ pub(crate) fn apply_effects(mut q: Query<&mut Unit>, clock: Res<Clock>, mut pend
             // Indirect fire (lot P10.64): blast and fragments on the vehicle, by distance and armour.
             // Lot P10.91: so too a bomb or missile striking an armoured or combat vehicle, rather
             // than the generic damage points of a structure.
+            // Lot P10.92: an installation takes the damage points of the burst on its footprint
+            // (all of them on it, falling off one lethal radius beyond), whatever the weapon, and is
+            // put out of action past its threshold.
+            if let Some(rule) = structs.rules.get(&uid).copied().filter(|r| r.function != super::damage::Function::GroundSystem)
+                && (hit.outcome == Outcome::Impact) {
+                let dmg = super::damage::structure_damage(hit.damage, hit.miss, rule.radius, hit.explosive);
+                if dmg <= 0.0 { continue; }
+                harms.0.entry(uid).or_default().hits += 1;
+                let hull = hulls.0.entry(uid).or_insert_with(|| super::damage::Hull::new(super::damage::default_dp(LAND)));
+                super::damage::hit(u, hull, t, clock.seed, dmg, hit.rel, false, hit.kind, &mut fits, &smodels, &mut arsenals, &mut log, n as u64);
+                if super::damage::lost(hull) { u.alive = false; u.spd = 0.0; log.push(Event::Sunk { t, unit: uid }); }
+                else { super::damage::check_out(u, hull, t, &mut structs, &mut fits, &mut arsenals, &mut log); }
+                continue;
+            }
             let vehicle_hit = hit.outcome == Outcome::Impact && vehicles.0.contains_key(&uid) && sense::domain_of(u) & LAND != 0;
             if hit.kind == WeaponKind::Indirect || vehicle_hit {
+                let speed = u.max_speed;
                 let effect = super::combat::blast(clock.seed, hit.salt, u, vehicles.0.get_mut(&uid), hit.miss, hit.explosive);
                 log.push(Event::Blast { t, munition: hit.salt, target: uid, miss: hit.miss, effect });
                 if effect != super::combat::Effect::None { harms.0.entry(uid).or_default().hits += 1; }
+                // A soft ground system harmed but not destroyed is out of action (lot P10.92).
+                if effect == super::combat::Effect::Damaged && let Some(rule) = structs.rules.get(&uid).copied() {
+                    super::damage::put_out(u, speed, &rule, t, &mut structs, &mut fits, &mut arsenals, &mut log);
+                }
                 continue;
             }
             let h = harms.0.entry(uid).or_default();
@@ -1412,6 +1443,9 @@ pub(crate) fn apply_effects(mut q: Query<&mut Unit>, clock: Res<Clock>, mut pend
         }
     }
 }
+
+/// Depression of the aim (tan 30°) at which a glide bomb leaves its glide for its dive (lot P10.92).
+const GLIDE_DIVE_SLOPE: f64 = 0.577;
 
 /// Length of the tow line of a towed decoy (m).
 const TOW_LENGTH: f64 = 100.0;

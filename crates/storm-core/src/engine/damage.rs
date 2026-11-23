@@ -8,6 +8,12 @@
 //! control puts them out; leaks fill the zones until shored. The ship sinks when its damage
 //! points are gone or it floods past 60 %. Vehicles and installations only lose damage points
 //! (destroyed when they are gone, slowed past half; armour per face comes in P6).
+//!
+//! Lot P10.92, out of action (after CMO): an installation (runway, shelter, fuel tank…) is put out
+//! of action when it has lost a share of its damage points, a soft ground system (radar, launcher,
+//! truck) when a burst harms it without destroying it. It stays a target but loses its function
+//! (sensors off, launchers blocked; a runway closes its base, a fuel tank stops the refuelling) and
+//! comes back after a fixed repair delay by type. It is destroyed only when all is lost.
 
 use bevy_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -230,3 +236,104 @@ pub(crate) fn evolve(mut q: Query<&mut Unit>, clock: Res<Clock>, mut hulls: ResM
         if lost(&hull) { u.alive = false; u.spd = 0.0; log.push(Event::Sunk { t, unit: u.id }); }
     }
 }
+
+/// What an installation or a soft ground system is for (lot P10.92).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum Function { Runway, AircraftShelter, Hangar, FuelTank, Depot, Industrial, Barracks, Command, GroundSystem }
+
+/// Out-of-action rule of a unit (lot P10.92): share of its damage points that puts it out of action,
+/// repair delay (s), radius of its footprint (m, the circle of the same area), struck anywhere on it.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Rule { pub function: Function, pub threshold: f64, pub repair: f64, pub radius: f64 }
+
+/// A unit out of action: until when, which of its sensors were on, its top speed before (m/s).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Outage { pub until: Tick, pub was_on: Vec<bool>, pub speed: f64 }
+
+/// Rules and outages (lot P10.92).
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Structures { pub rules: BTreeMap<UnitId, Rule>, pub out: BTreeMap<UnitId, Outage> }
+
+/// Distance (m) from an aircraft's home base within which a runway or fuel tank of its side
+/// serves that base.
+pub const BASE_RADIUS: f64 = 3000.0;
+
+/// State of a base for its aircraft (lot P10.92): runways and fuel tanks of each side, and
+/// whether each is in action. Rebuilt every second; empty when there is none.
+#[derive(Resource, Clone, Debug, Default, PartialEq)]
+pub struct Closures(pub Vec<(u8, f64, f64, Function, bool)>);
+
+impl Closures {
+    /// (can take off and land, can refuel) at the base `home` of side `side`: a function is lost when
+    /// the base has some of it within `BASE_RADIUS` and none in action.
+    pub fn at(&self, side: u8, home: (f64, f64)) -> (bool, bool) {
+        if self.0.is_empty() { return (true, true); }
+        let near = |f: Function| self.0.iter().filter(move |c| c.0 == side && c.3 == f && super::motion::distance(c.1, c.2, home.0, home.1) <= BASE_RADIUS);
+        let open = |f: Function| { let mut it = near(f).peekable(); it.peek().is_none() || near(f).any(|c| c.4) };
+        (open(Function::Runway), open(Function::FuelTank))
+    }
+    /// Nearest runway of the side in action, other than within `BASE_RADIUS` of `home` (diversion).
+    pub fn divert(&self, side: u8, home: (f64, f64), from: (f64, f64)) -> Option<(f64, f64)> {
+        self.0.iter().filter(|c| c.0 == side && c.3 == Function::Runway && c.4 && super::motion::distance(c.1, c.2, home.0, home.1) > BASE_RADIUS)
+            .map(|c| (super::motion::distance(c.1, c.2, from.0, from.1), c.1, c.2))
+            .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)).then(a.2.total_cmp(&b.2))).map(|(_, la, lo)| (la, lo))
+    }
+}
+
+/// Put a unit out of action until `t + repair` (nothing if it already is): sensors off, launchers
+/// blocked.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn put_out(u: &Unit, speed: f64, rule: &Rule, t: Tick, st: &mut Structures, fits: &mut Fits, arsenals: &mut Arsenals, log: &mut EngageLog) {
+    if st.out.contains_key(&u.id) || !u.alive { return; }
+    let until = Tick(t.0 + (rule.repair * 100.0) as u64);
+    let was_on = fits.0.get_mut(&u.id).map(|v| v.iter_mut().map(|f| { let on = f.on; f.on = false; on }).collect()).unwrap_or_default();
+    if let Some(a) = arsenals.0.get_mut(&u.id) { for l in a.launchers.iter_mut() { if l.next < until { l.next = until; } l.salvo = None; } }
+    st.out.insert(u.id, Outage { until, was_on, speed });
+    log.push(Event::OutOfAction { t, unit: u.id, until });
+}
+
+/// After a hit on a unit with a rule: out of action once its damage passes the threshold.
+pub(crate) fn check_out(u: &Unit, hull: &Hull, t: Tick, st: &mut Structures, fits: &mut Fits, arsenals: &mut Arsenals, log: &mut EngageLog) {
+    if let Some(rule) = st.rules.get(&u.id).copied() && hull.dp_lost >= rule.threshold * hull.dp_max && !lost(hull) {
+        put_out(u, u.max_speed, &rule, t, st, fits, arsenals, log);
+    }
+}
+
+/// Damage points delivered to an installation by a burst `miss` metres from its centre: all of
+/// them on its footprint, falling off to nothing one lethal radius beyond.
+pub fn structure_damage(damage: f64, miss: f64, radius: f64, explosive: f64) -> f64 {
+    if miss <= radius { return damage; }
+    let lethal = super::weapons::lethal_radius(explosive).max(1.0);
+    damage * (1.0 - (miss - radius) / lethal).max(0.0)
+}
+
+/// Repairs and base closures, once a second (lot P10.92). A repaired installation keeps half of
+/// the damage that put it out of action (the craters are filled, the wreckage stays).
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn repairs(mut q: Query<&mut Unit>, clock: Res<Clock>, mut st: ResMut<Structures>, mut hulls: ResMut<Hulls>, mut fits: ResMut<Fits>,
+                      mut vehicles: ResMut<super::combat::Vehicles>, mut closures: ResMut<Closures>, mut log: ResMut<EngageLog>) {
+    if st.rules.is_empty() { return; }
+    let t = clock.tick;
+    let due: Vec<UnitId> = st.out.iter().filter(|(_, o)| t >= o.until).map(|(id, _)| *id).collect();
+    for id in due {
+        let Some(o) = st.out.remove(&id) else { continue };
+        let Some(mut u) = q.iter_mut().find(|u| u.id == id && u.alive) else { continue };
+        if let Some(v) = fits.0.get_mut(&id) { for (f, on) in v.iter_mut().zip(o.was_on.iter()) { f.on = *on; } }
+        // A soft ground system moves and fires again.
+        if let Some(v) = vehicles.0.get_mut(&id) { v.damage.immobilised = false; v.damage.weapons_out = false; u.max_speed = o.speed; }
+        if let (Some(r), Some(h)) = (st.rules.get(&id), hulls.0.get_mut(&id)) { h.dp_lost = h.dp_lost.min(0.5 * r.threshold * h.dp_max); }
+        log.push(Event::BackInAction { t, unit: id });
+    }
+    *closures = closures_of(q.iter(), &st);
+}
+
+/// Runways and fuel tanks of each side and whether each is in action, in unit order.
+pub(crate) fn closures_of<'a>(units: impl Iterator<Item = &'a Unit>, st: &Structures) -> Closures {
+    let mut v: Vec<&Unit> = units.filter(|u| st.rules.get(&u.id).is_some_and(|r| matches!(r.function, Function::Runway | Function::FuelTank))).collect();
+    v.sort_by_key(|u| u.id);
+    Closures(v.into_iter().map(|u| (u.side, u.lat, u.lon, st.rules[&u.id].function, u.alive && !st.out.contains_key(&u.id))).collect())
+}
+
+/// Overall state of a unit (lot P10.92).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Status { Operational, Damaged, OutOfAction { until: Option<Tick> }, Destroyed }

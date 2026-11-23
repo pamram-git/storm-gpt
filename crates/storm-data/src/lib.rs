@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 /// Base format version; bumped on every incompatible change of these types.
 pub mod app6;
 
-pub const BASE_FORMAT: u32 = 14;
+pub const BASE_FORMAT: u32 = 15;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -895,6 +895,71 @@ pub struct PlatformPhysics {
     pub store_groups: Vec<StoreGroup>,
     /// Aircraft: largest mass of weapons and stores it can carry (kg, format 14, lot P10.76).
     pub payload_max: Option<Traced<f64>>,
+    /// Installations and soft ground systems: what they are for, when they are put out of action
+    /// and how long they take to repair (format 15, lot P10.92).
+    pub structure: Option<Traced<Structure>>,
+}
+
+/// What an installation or a soft ground system is for (format 15, lot P10.92): the function lost
+/// when it is put out of action.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum StructureFn {
+    /// Aircraft of its side based within 3 km can neither take off nor land.
+    Runway,
+    AircraftShelter,
+    Hangar,
+    /// Aircraft of its side based within 3 km are not refuelled.
+    FuelTank,
+    Depot,
+    Industrial,
+    Barracks,
+    Command,
+    /// Radar, launcher, truck without a combat kit: sensors off and weapons blocked.
+    GroundSystem,
+}
+
+/// Out-of-action rule of an installation or a soft ground system (format 15, lot P10.92). Game
+/// hypotheses from templates.toml of storm-dbs, not vulnerability data.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Structure {
+    pub function: StructureFn,
+    /// Share of its damage points lost that puts it out of action (0 to 1).
+    pub threshold: f64,
+    /// Time to bring it back into action (s).
+    pub repair: f64,
+}
+
+/// Platform physics of format 14 (before the structures), read and converted on load.
+#[derive(Deserialize)]
+struct PlatformPhysicsV14 {
+    mass_empty: Option<Traced<f64>>,
+    wing_area: Option<Traced<f64>>,
+    load_factor: Option<Traced<f64>>,
+    stores: Vec<StoreFit>,
+    staying_power: Option<Traced<f64>>,
+    store_groups: Vec<StoreGroup>,
+    payload_max: Option<Traced<f64>>,
+}
+impl From<PlatformPhysicsV14> for PlatformPhysics {
+    fn from(o: PlatformPhysicsV14) -> Self {
+        PlatformPhysics { mass_empty: o.mass_empty, wing_area: o.wing_area, load_factor: o.load_factor, stores: o.stores,
+            staying_power: o.staying_power, store_groups: o.store_groups, payload_max: o.payload_max, structure: None }
+    }
+}
+
+/// Base of format 14, read and converted on load.
+#[derive(Deserialize)]
+struct BaseV14 {
+    format: u32,
+    theatre: String,
+    year: u16,
+    platforms: Vec<Platform>,
+    sensors: Vec<Sensor>,
+    weapons: Vec<Weapon>,
+    formations: Vec<Formation>,
+    comms: Vec<Comm>,
+    physics: BTreeMap<String, PlatformPhysicsV14>,
+    weapon_physics: BTreeMap<String, WeaponPhysics>,
 }
 
 /// Platform physics of format 13 (before the payload and the firing arcs), read and converted on load.
@@ -911,7 +976,7 @@ impl From<PlatformPhysicsV13> for PlatformPhysics {
     fn from(o: PlatformPhysicsV13) -> Self {
         PlatformPhysics { mass_empty: o.mass_empty, wing_area: o.wing_area, load_factor: o.load_factor,
             stores: o.stores.into_iter().map(|f| StoreFit { weapon: f.weapon, count: f.count, group: f.group, arcs: 0 }).collect(),
-            staying_power: o.staying_power, store_groups: o.store_groups, payload_max: None }
+            staying_power: o.staying_power, store_groups: o.store_groups, payload_max: None, structure: None }
     }
 }
 #[derive(Deserialize)]
@@ -1100,6 +1165,14 @@ impl Base {
                     weapons: o.weapons, formations: o.formations, comms: o.comms,
                     physics: o.physics.into_iter().map(|(k, p)| (k, p.into())).collect(),
                     weapon_physics: o.weapon_physics.into_iter().map(|(k, w)| (k, w.into())).collect() });
+            }
+            if v == 14 {
+                // Format 14 differs only by the structures of the installations.
+                let o: BaseV14 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
+                let _ = o.format;
+                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
+                    weapons: o.weapons, formations: o.formations, comms: o.comms,
+                    physics: o.physics.into_iter().map(|(k, p)| (k, p.into())).collect(), weapon_physics: o.weapon_physics });
             }
             if v != BASE_FORMAT { return Err(BaseError::Format(v)); }
         }

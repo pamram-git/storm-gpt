@@ -2021,10 +2021,11 @@ function barImage(map, tenths) {
   });
   return id;
 }
-/** Marks of the capabilities lost, side by side: bits 1 radar, 2 weapons, 4 mobility, 8 fire. */
+/** Marks of the capabilities lost, side by side: bits 1 radar, 2 weapons, 4 mobility, 8 fire,
+ *  16 out of action (lot P10.92: a grey no-entry sign, the unit lost its function). */
 function flagsImage(map, bits) {
   const id = `df${bits}`;
-  const marks = [1, 2, 4, 8].filter((b) => bits & b);
+  const marks = [16, 1, 2, 4, 8].filter((b) => bits & b);
   addImageOnce(map, id, 12 * marks.length, 12, (g) => {
     marks.forEach((b, i) => {
       const x = 12 * i + 6, y = 6;
@@ -2034,9 +2035,10 @@ function flagsImage(map, bits) {
       if (b === 1) { g.beginPath(); g.arc(x - 1, y + 1, 3.2, -Math.PI * 0.85, -Math.PI * 0.15); g.stroke(); g.beginPath(); g.moveTo(x - 1, y + 1); g.lineTo(x + 2.5, y - 2.5); g.stroke(); }
       if (b === 2) { g.beginPath(); g.arc(x, y, 3, 0, 2 * Math.PI); g.stroke(); g.beginPath(); g.moveTo(x, y - 4.2); g.lineTo(x, y + 4.2); g.moveTo(x - 4.2, y); g.lineTo(x + 4.2, y); g.stroke(); }
       if (b === 4) { g.beginPath(); g.arc(x, y, 3.2, 0, 2 * Math.PI); g.stroke(); g.beginPath(); g.arc(x, y, 1, 0, 2 * Math.PI); g.fill(); }
+      if (b === 16) { g.fillStyle = '#8f969c'; g.beginPath(); g.arc(x, y, 5, 0, 2 * Math.PI); g.fill(); g.fillStyle = 'rgba(10,12,14,0.9)'; g.fillRect(x - 3.2, y - 1, 6.4, 2); }
       if (b === 8) { g.fillStyle = '#e4683a'; g.beginPath(); g.moveTo(x, y - 4.5); g.quadraticCurveTo(x + 4, y, x + 2.2, y + 3.5); g.lineTo(x - 2.2, y + 3.5); g.quadraticCurveTo(x - 4, y, x, y - 4.5); g.fill(); }
       // Out of action: a slash over the mark (not over the fire).
-      if (b !== 8) { g.strokeStyle = '#c9483f'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x - 4, y + 4); g.lineTo(x + 4, y - 4); g.stroke(); }
+      if (b !== 8 && b !== 16) { g.strokeStyle = '#c9483f'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x - 4, y + 4); g.lineTo(x + 4, y - 4); g.stroke(); }
       g.restore();
     });
   });
@@ -2095,7 +2097,7 @@ function drawDamage(map, f) {
     if (!u || !u.alive) continue;
     const at = { type: 'Point', coordinates: [u.lon, u.lat] };
     hurt.push({ type: 'Feature', properties: { i: barImage(map, Math.max(0, Math.min(10, Math.round(10 * (1 - h.dmg))))) }, geometry: at });
-    const bits = (h.radar ? 1 : 0) | (h.weapons ? 2 : 0) | (h.mobility ? 4 : 0) | (h.fire ? 8 : 0);
+    const bits = (h.radar ? 1 : 0) | (h.weapons ? 2 : 0) | (h.mobility ? 4 : 0) | (h.fire ? 8 : 0) | (h.out ? 16 : 0);
     if (bits) marks.push({ type: 'Feature', properties: { i: flagsImage(map, bits) }, geometry: at });
   }
   for (const w of v.wrecks) {
