@@ -21,9 +21,11 @@
 //!   storm tl-build <theatre> <season 0-3|all> <lat0> <lon0> <lat1> <lon1> [max depth m]
 //!                                                    precomputed sonar transmission-loss tables of an area
 //!                                                    (decision of P, 21/11/2026), merged into ocean/baltic-sound.stl
+//!   storm strike-bench <base.bin> [trials]          strike bench: munition families against sites, troops, tanks, ship (P10.91)
 //!   storm version
 
 use storm_scenario as scenario;
+mod strike_bench;
 
 use std::path::Path;
 use storm_core::bench::{Bench, BenchConfig};
@@ -731,6 +733,7 @@ fn main() {
             for k in 0..c.len() { println!("{:6.1} m  c {:7.1} m/s  T {:5.2} °C  S {:5.2}", c[k].0, c[k].1, t[k].1, s[k].1); }
         }
         Some("scenario") if args.len() >= 4 => if let Err(e) = scenario_run(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("strike-bench") if args.len() >= 3 => strike_bench::run(&load_base(&args[2]), arg(&args, 3, 10)),
         Some("version") | None => println!("{}", storm_core::version_string()),
         Some(other) => { eprintln!("unknown command: {other}"); std::process::exit(2); }
     }

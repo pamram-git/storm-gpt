@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 39] = [
+pub const MODELS: [Model; 41] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -288,6 +288,19 @@ pub const MODELS: [Model; 39] = [
         doc: "Ferry range of a drone that publishes its endurance and cruise speed but no range (its published \
               range is that of its data link): endurance x cruise speed, the distance flown at that speed until \
               the fuel is gone. Version 1: no allowance for the climb or reserves. Lot P10.88.",
+    },
+    Model {
+        id: "facility-template-v1",
+        doc: "Generic installation of the game (runway, hardened shelter, hangar, fuel tank, warehouse, \
+              industrial building, barracks, command bunker): footprint from [facility.<template>] of \
+              templates.toml; composition of the generic sites (air base, army base, industrial site). \
+              Game templates, not real installations. Lot P10.91.",
+    },
+    Model {
+        id: "facility-dp-v1",
+        doc: "Staying power of an installation (kg of TNT that puts it out of action, as for ships): \
+              footprint x figure of its construction class in [facility-damage] of templates.toml. Game \
+              hypothesis, tuned with the strike bench. Lot P10.91.",
     },
 ];
 
@@ -1286,7 +1299,7 @@ fn read_dir_tables(root: &Path, folder: &str) -> Result<Vec<Table>, String> {
 /// (they come from published inputs only, except radar-range-norm-v1, recomputed here).
 fn context(root: &Path) -> Result<Context, String> {
     let mut ctx = Context::default();
-    for (folder, ns) in [("platforms/air", "aircraft"), ("platforms/surface", "surface"), ("platforms/subsurface", "subsurface"), ("platforms/ground", "ground")] {
+    for (folder, ns) in [("platforms/air", "aircraft"), ("platforms/surface", "surface"), ("platforms/subsurface", "subsurface"), ("platforms/ground", "ground"), ("platforms/facility", "facility")] {
         for t in read_dir_tables(root, folder)? {
             let k = format!("dbs:{ns}:{}", t.get("key").and_then(Value::as_str).unwrap_or_default());
             ctx.platforms.insert(k, (folder.to_string(), t));

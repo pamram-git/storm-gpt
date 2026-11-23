@@ -13,12 +13,36 @@ use storm_data::*;
 use toml::{Table, Value};
 
 /// Namespace of the engine key of each folder.
-const FOLDERS: [(&str, &str, Domain); 4] = [
+const FOLDERS: [(&str, &str, Domain); 5] = [
     ("platforms/air", "aircraft", Domain::Air),
     ("platforms/surface", "surface", Domain::Surface),
     ("platforms/subsurface", "subsurface", Domain::Subsurface),
     ("platforms/ground", "ground", Domain::Ground),
+    // Fixed installations (lot P10.91): ground units that do not move.
+    ("platforms/facility", "facility", Domain::Ground),
 ];
+
+/// facility-template-v1 and facility-dp-v1 (lot P10.91): a generic installation (`template` key of
+/// its file) takes its footprint from `[facility.<template>]` of templates.toml, and its staying
+/// power (kg of TNT that puts it out of action, as for ships) from that footprint times the
+/// figure of its construction class in `[facility-damage]`. Game hypotheses, tunable there.
+pub const FACILITY_MODEL: &str = "facility-template-v1";
+pub const FACILITY_DP_MODEL: &str = "facility-dp-v1";
+fn facility(root: &Path, t: &Table, p: &mut Platform) -> Result<Option<Traced<f64>>, String> {
+    let Some(name) = t.get("template").and_then(Value::as_str) else { return Ok(None) };
+    let path = root.join("templates.toml");
+    let tpl: Table = toml::from_str(&std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?).map_err(|e| format!("{}: {e}", path.display()))?;
+    let f = tpl.get("facility").and_then(|x| x.get(name)).and_then(Value::as_table).ok_or_else(|| format!("templates.toml: missing [facility.{name}]"))?;
+    let num = |q: &Table, k: &str| q.get(k).and_then(|v| v.as_float().or(v.as_integer().map(|i| i as f64)));
+    let (l, w) = (num(f, "length").ok_or(format!("[facility.{name}].length"))?, num(f, "width").ok_or(format!("[facility.{name}].width"))?);
+    let class = f.get("construction").and_then(Value::as_str).ok_or(format!("[facility.{name}].construction"))?;
+    let k = tpl.get("facility-damage").and_then(|x| x.get(class)).and_then(|v| v.as_float()).ok_or(format!("templates.toml: missing facility-damage.{class}"))?;
+    let c = |m: &str| Source::Reconstructed { class: 'C', origin: m.into() };
+    p.length = Some(Traced::new(l, c(FACILITY_MODEL), Confidence::Estimated));
+    p.width = Some(Traced::new(w, c(FACILITY_MODEL), Confidence::Estimated));
+    if let Some(h) = num(f, "height") { p.height = Some(Traced::new(h, c(FACILITY_MODEL), Confidence::Estimated)); }
+    Ok(Some(Traced::new(k * l * w, c(FACILITY_DP_MODEL), Confidence::Estimated)))
+}
 
 fn read_folder(root: &Path, folder: &str) -> Result<Vec<Table>, String> {
     let dir = root.join(folder);
@@ -809,7 +833,8 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     for (folder, ns, domain) in FOLDERS {
         for t in read_folder(root, folder)? {
             let mut p = platform(ns, domain, &t);
-            physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max"), stores: Vec::new(), staying_power: staying_power(&t, domain), store_groups: Vec::new(), payload_max: traced(&t, "payload_max") });
+            let staying = if folder == "platforms/facility" { facility(root, &t, &mut p)? } else { staying_power(&t, domain) };
+            physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max"), stores: Vec::new(), staying_power: staying, store_groups: Vec::new(), payload_max: traced(&t, "payload_max") });
             if let Some(sg) = signatures(&t) { p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin: "visual-johnson-v1, noise-ross-v1, sonar-ts-v1".into() }, Confidence::Estimated)); }
             if matches!(domain, Domain::Surface | Domain::Subsurface) {
                 match sea_propulsion(&t, domain == Domain::Subsurface) {

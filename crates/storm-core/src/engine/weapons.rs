@@ -1140,7 +1140,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                 hits, rel: math::wrap_pi(b - u.hdg), below: wm.kind == WeaponKind::Torpedo,
                 // A gun burst's damage points assume some 30 % of its rounds on target.
                 damage: if wm.kind == WeaponKind::Gun { wm.damage * (hits as f64 / (0.3 * wm.rounds.max(1) as f64)).min(1.0) } else { wm.damage },
-                kind: wm.kind, miss: cpa, salt: mid });
+                kind: wm.kind, miss, salt: mid });
         }
     }
     for tid in intercepted {
@@ -1377,7 +1377,10 @@ pub(crate) fn apply_effects(mut q: Query<&mut Unit>, clock: Res<Clock>, mut pend
         for (n, hit) in list.iter().filter(|h| h.target == uid).enumerate() {
             if !u.alive { break; }
             // Indirect fire (lot P10.64): blast and fragments on the vehicle, by distance and armour.
-            if hit.kind == WeaponKind::Indirect {
+            // Lot P10.91: so too a bomb or missile striking an armoured or combat vehicle, rather
+            // than the generic damage points of a structure.
+            let vehicle_hit = hit.outcome == Outcome::Impact && vehicles.0.contains_key(&uid) && sense::domain_of(u) & LAND != 0;
+            if hit.kind == WeaponKind::Indirect || vehicle_hit {
                 let effect = super::combat::blast(clock.seed, hit.salt, u, vehicles.0.get_mut(&uid), hit.miss, hit.explosive);
                 log.push(Event::Blast { t, munition: hit.salt, target: uid, miss: hit.miss, effect });
                 if effect != super::combat::Effect::None { harms.0.entry(uid).or_default().hits += 1; }
