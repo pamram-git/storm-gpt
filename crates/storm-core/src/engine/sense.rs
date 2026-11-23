@@ -446,6 +446,25 @@ pub const IR_T_AB: f64 = 1900.0;
 pub const IR_HOT_FRONT: f64 = 0.3;
 pub const IR_HOT_REAR: f64 = 0.9;
 
+/// Ships (lot P10.80): exhaust gas at the funnel from 420 K at idle to 650 K at full power (diesel
+/// and gas-turbine exhausts of 150 to 380 °C), power as the cube of the speed fraction (propeller
+/// law). Half of the reference intensity comes from the funnel and its plume, half from the hull
+/// at ambient temperature. The base ranges hold at `IR_SEA_P_REF` of full power (about 60 % of the
+/// top speed, a cruise). A submarine below the surface shows no exhaust.
+pub const IR_SEA_T_IDLE: f64 = 420.0;
+pub const IR_SEA_T_MAX: f64 = 650.0;
+pub const IR_SEA_HOT: f64 = 0.5;
+pub const IR_SEA_P_REF: f64 = 0.2;
+/// Ground vehicles (lot P10.80): engine deck and exhaust from 450 K at idle to 750 K at full load,
+/// load as the speed fraction; share of the hot parts from 0.2 seen from ahead to 0.6 from behind
+/// (engine at the rear on most vehicles). The base ranges (1.3 x the visual ones) hold at half
+/// load, a road march.
+pub const IR_GND_T_IDLE: f64 = 450.0;
+pub const IR_GND_T_MAX: f64 = 750.0;
+pub const IR_GND_HOT_FRONT: f64 = 0.2;
+pub const IR_GND_HOT_REAR: f64 = 0.6;
+pub const IR_GND_P_REF: f64 = 0.5;
+
 /// Radiance of a black body in the 3–5 µm band (W m⁻² sr⁻¹), Planck's law by Simpson's rule.
 pub fn band_radiance(t: f64) -> f64 {
     const H: f64 = 6.626_070_15e-34;
@@ -484,9 +503,14 @@ fn band_radiance_fast(t: f64) -> f64 {
 /// Standard-atmosphere temperature (K) at altitude `h` (m).
 fn isa_temp(h: f64) -> f64 { (288.15 - 0.0065 * h.clamp(0.0, 11_000.0)).max(216.65) }
 
-/// Factor on the infrared ranges of an aircraft in its present state, seen at angle `rel` from its
-/// nose (0: from ahead). 1 for anything else than an aircraft.
+/// Factor on the infrared ranges of an aircraft, a ship or a ground vehicle in its present state,
+/// seen at angle `rel` from its nose (0: from ahead). 1 for anything else.
 pub fn ir_factor(u: &Unit, air: &[crate::flight::AirModel], rel: f64, afterburner: bool) -> f64 {
+    match u.motion {
+        super::Motion::Sea(_) => return ir_factor_sea(u),
+        super::Motion::Ground(_) => return ir_factor_ground(u, rel),
+        _ => {}
+    }
     let super::Motion::Air(i) = u.motion else { return 1.0 };
     let Some(m) = air.get(i as usize) else { return 1.0 };
     let tab = ir_table();
@@ -501,6 +525,25 @@ pub fn ir_factor(u: &Unit, air: &[crate::flight::AirModel], rel: f64, afterburne
     let skin = band_radiance_fast(ta * (1.0 + 0.164 * mach * mach)) / tab.skin_ref;
     let w = IR_HOT_FRONT + (IR_HOT_REAR - IR_HOT_FRONT) * 0.5 * (1.0 - math::cos(rel));
     math::sqrt(w * hot + (1.0 - w) * skin)
+}
+
+/// Infrared factor of a ship (lot P10.80): sqrt(w L(T) / L(T_ref) + 1 - w), T the funnel
+/// temperature at the present power.
+fn ir_factor_sea(u: &Unit) -> f64 {
+    let t = |p: f64| IR_SEA_T_IDLE + (IR_SEA_T_MAX - IR_SEA_T_IDLE) * p;
+    if u.alt < -1.0 { return math::sqrt(1.0 - IR_SEA_HOT); }
+    let p = (u.spd / u.max_speed.max(1.0)).clamp(0.0, 1.0);
+    let hot = band_radiance_fast(t(p * p * p)) / band_radiance_fast(t(IR_SEA_P_REF));
+    math::sqrt(IR_SEA_HOT * hot + 1.0 - IR_SEA_HOT)
+}
+
+/// Infrared factor of a ground vehicle (lot P10.80), seen at angle `rel` from its front.
+fn ir_factor_ground(u: &Unit, rel: f64) -> f64 {
+    let t = |p: f64| IR_GND_T_IDLE + (IR_GND_T_MAX - IR_GND_T_IDLE) * p;
+    let p = (u.spd / u.max_speed.max(1.0)).clamp(0.0, 1.0);
+    let hot = band_radiance_fast(t(p)) / band_radiance_fast(t(IR_GND_P_REF));
+    let w = IR_GND_HOT_FRONT + (IR_GND_HOT_REAR - IR_GND_HOT_FRONT) * 0.5 * (1.0 - math::cos(rel));
+    math::sqrt(w * hot + 1.0 - w)
 }
 
 /// True when an aircraft flies faster than its top speed without afterburner at its altitude,

@@ -2771,3 +2771,28 @@ fn a_burst_harms_by_blast_close_and_by_fragments_farther() {
     // A ballistic missile warhead reaches much farther than a shell.
     assert!(soft_radius(480.0) > 3.0 * r50);
 }
+
+// --- Infrared of ships and ground vehicles (lot P10.80) ------------------------------------------
+
+#[test]
+fn ship_and_vehicle_infrared_follow_power() {
+    use super::sense::{ir_factor, IR_SEA_P_REF};
+    let mut u = e_unit(55.0);
+    u.motion = Motion::Sea(0);
+    u.max_speed = 15.0;
+    let at = |u: &mut Unit, v: f64, rel: f64| { u.spd = v; ir_factor(u, &[], rel, false) };
+    let cruise = at(&mut u, 15.0 * crate::math::pow(IR_SEA_P_REF, 1.0 / 3.0), 0.0);
+    assert!((cruise - 1.0).abs() < 1e-6, "{cruise}");
+    let (rest, full) = (at(&mut u, 0.0, 0.0), at(&mut u, 15.0, 0.0));
+    assert!(rest < 1.0 && full > 1.5, "ship {rest} {full}");
+    u.alt = -50.0;
+    assert!(at(&mut u, 5.0, 0.0) < rest);
+    let mut g = e_unit(55.0);
+    g.motion = Motion::Ground(0);
+    g.max_speed = 20.0;
+    g.alt = 0.0;
+    assert!((at(&mut g, 10.0, 0.0) - 1.0).abs() < 1e-9);
+    let (front, rear) = (at(&mut g, 0.0, 0.0), at(&mut g, 0.0, std::f64::consts::PI));
+    assert!(rear < front && front < 1.0, "idle {front} {rear}");
+    assert!(at(&mut g, 20.0, std::f64::consts::PI) > at(&mut g, 20.0, 0.0));
+}
