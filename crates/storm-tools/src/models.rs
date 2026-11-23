@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 43] = [
+pub const MODELS: [Model; 44] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -147,7 +147,8 @@ pub const MODELS: [Model; 43] = [
         doc: "Afterburning turbofan whose figure is not published: dry and afterburning specific fuel \
               consumption = geometric mean of the published values of the storm-dbs afterburning turbofans; \
               dry thrust = afterburning thrust x geometric mean of the published dry / afterburning thrust \
-              ratios of the same engines. Replaces an analogy with a single engine by the family average.",
+              ratios of the same engines. Replaces an analogy with a single engine by the family average. A turbofan \
+              without afterburner (lot P10.98) takes the geometric mean of the published dry consumptions of its own kind.",
     },
     Model {
         id: "variant-structure-v1",
@@ -313,6 +314,12 @@ pub const MODELS: [Model; 43] = [
     Model {
         id: "out-of-action-v1",
         doc: "Out-of-action rule of an installation or a soft ground system: put out of action at the share               `threshold` of its staying power lost (function lost, still a target), back into action after a               fixed delay by type `repair_h`, destroyed only when all of it is lost; [out-of-action.<type>] of               templates.toml. Game hypotheses. Lot P10.92.",
+    },
+    Model {
+        id: "endurance-from-range-v1",
+        doc: "Endurance of a turboprop transport that publishes its ferry range and cruise speed but no endurance: \
+              ferry range / cruise speed, the time flown at that speed until the fuel is gone (the loiter flow taken \
+              as the cruise flow, a cautious approximation). Inverse of endurance-range-v1. Lot P10.98.",
     },
 ];
 
@@ -707,6 +714,15 @@ fn fuel_volume(t: &Table) -> Option<Computed> {
         note: format!("volume publié × masse volumique usuelle ({name})") })
 }
 
+/// endurance-from-range-v1: endurance of a turboprop transport from its ferry range and cruise
+/// speed (lot P10.98).
+fn endurance_from_range(t: &Table) -> Option<Computed> {
+    if t.get("category")?.as_str()? != "transport" || !open_field(t, "endurance") { return None; }
+    let e = pub_val(t, "range_ferry")? / pub_val(t, "speed_cruise")?;
+    Some(Computed { text: None, field: "endurance", value: round_sig(e), unit: "s", model: "endurance-from-range-v1", inputs: vec!["range_ferry", "speed_cruise"],
+        note: "distance de convoyage / vitesse de croisière (débit d attente pris égal au débit de croisière)".into() })
+}
+
 /// endurance-range-v1: ferry range of a drone from its endurance and cruise speed (lot P10.88).
 fn endurance_range(t: &Table) -> Option<Computed> {
     let cat = t.get("category")?.as_str()?;
@@ -938,6 +954,17 @@ fn replaceable(t: &Table, f: &str) -> bool {
 const AB_TURBOFAN: &str = "turbofan-afterburning";
 fn turbofan_family(t: &Table, ctx: &Context) -> Vec<Computed> {
     let mut out = Vec::new();
+    // Lot P10.98: a turbofan without afterburner takes the dry consumption of its own family.
+    if t.get("kind").and_then(Value::as_str) == Some("turbofan") {
+        if replaceable(t, "sfc_dry") {
+            let peers: Vec<f64> = ctx.engines.values().filter(|e| e.get("kind").and_then(Value::as_str) == Some("turbofan")).filter_map(|e| pub_val(e, "sfc_dry")).collect();
+            if let Some(m) = geo_mean(&peers) {
+                out.push(Computed { text: None, field: "sfc_dry", value: round_sig(m), unit: "kg/(N.s)", model: MODELS[18].id, inputs: vec!["kind"],
+                    note: format!("moyenne géométrique des consommations spécifiques à sec publiées de {} turbofans sans postcombustion", peers.len()) });
+            }
+        }
+        return out;
+    }
     if t.get("kind").and_then(Value::as_str) != Some(AB_TURBOFAN) { return out; }
     let peers: Vec<&Table> = ctx.engines.values().filter(|e| e.get("kind").and_then(Value::as_str) == Some(AB_TURBOFAN)).collect();
     for (field, label) in [("sfc_dry", "à sec"), ("sfc_afterburner", "avec postcombustion")] {
@@ -1085,6 +1112,7 @@ pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
             out.extend(fuel_useful_load(t));
             out.extend(fuel_volume(t));
             out.extend(endurance_range(t));
+            out.extend(endurance_from_range(t));
         }
         "platforms/ground" => {
             out.extend(visual_detection(t));

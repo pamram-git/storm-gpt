@@ -171,6 +171,8 @@ pub fn weapon_index(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Op
     let i = base.weapon_physics.get(weapon).and_then(|w| weapon_model_phys(&name, w)).map(|m| e.add_weapon_model(m));
     // Lot P10.96: a loitering munition searches a zone for its published endurance.
     if let (Some(i), Some(en)) = (i, base.weapon_physics.get(weapon).and_then(|w| w.endurance.as_ref())) { e.set_loiter(i, en.value); }
+    // Lot P10.98: its launch mass, for the cargo of transport aircraft.
+    if let (Some(i), Some(m)) = (i, base.weapon_physics.get(weapon).and_then(|w| w.mass.as_ref())) { e.set_weapon_mass(i, m.value); }
     cache.insert(ck, i);
     i
 }

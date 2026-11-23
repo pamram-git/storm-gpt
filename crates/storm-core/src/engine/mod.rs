@@ -18,6 +18,7 @@ pub mod damage;
 mod fusion;
 pub mod combat;
 pub mod comms;
+pub mod logistics;
 pub mod missions;
 pub mod reflexes;
 pub mod motion;
@@ -189,6 +190,10 @@ pub enum Command {
     /// The player defines a mission of `side` (lot P9.4): `id` from `next_mission_id`, named by
     /// its code and number ("CAP-2"); refused if the id is taken or outside the side's range.
     DefineMission { id: u32, side: u8, kind: missions::MissionKind },
+    /// The player defines a resupply mission (lot P10.98) from base `from` to base `to` (index in
+    /// `logistics::Logistics::bases`), up to four weapons per rotation (weapon, rounds; unused
+    /// entries have rounds 0).
+    DefineResupply { id: u32, side: u8, from: u16, to: u16, items: [(u32, u32); 4], repeat: bool },
     /// Cancel a mission: its units stop (aircraft go home).
     CancelMission { id: u32 },
     /// Rules against one domain of contact (lot P9.5): `domain` a sense bit (AIR…), `roe` None to
@@ -215,7 +220,7 @@ impl Command {
             Command::SetDomainRoe { level: weapons::Level::Unit, unit, .. } => unit,
             Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. } => UnitId(u32::MAX),
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. }
-            | Command::DefineMission { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. } => UnitId(u32::MAX),
+            | Command::DefineMission { .. } | Command::DefineResupply { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. } => UnitId(u32::MAX),
         }
     }
 }
@@ -370,6 +375,7 @@ impl Engine {
         world.insert_resource(combat::DirectModels::default());
         world.insert_resource(weapons::Batteries::default());
         world.insert_resource(weapons::Loiterers::default());
+        world.insert_resource(logistics::Logistics::default());
         world.insert_resource(sense::SensorModels::default());
         world.insert_resource(sense::Fits::default());
         world.insert_resource(sense::Pictures::default());
@@ -779,7 +785,9 @@ impl Engine {
     pub fn set_base_stock(&mut self, name: &str, lat: f64, lon: f64, items: BTreeMap<u32, u32>) {
         let mut ab = self.world.resource_mut::<damage::Airbases>();
         ab.stocks.retain(|s| s.name != name);
-        ab.stocks.push(damage::BaseStock { name: name.into(), lat, lon, items, depots_lost: Default::default() });
+        ab.stocks.push(damage::BaseStock { name: name.into(), lat, lon, items: items.clone(), depots_lost: Default::default() });
+        // Lot P10.98: the stock it starts with, the AI's reference for resupply.
+        self.world.resource_mut::<logistics::Logistics>().initial.entry(name.into()).or_insert(items);
     }
     pub fn airbases(&self) -> &damage::Airbases { self.world.resource::<damage::Airbases>() }
     pub fn structure(&self, unit: UnitId) -> Option<damage::Rule> { self.world.resource::<damage::Structures>().rules.get(&unit).copied() }
@@ -1233,6 +1241,13 @@ impl Engine {
             let name = format!("{}-{}", kind.code(), id & 0x00ff_ffff);
             return self.define_mission(id, side, &name, kind).is_ok();
         }
+        if let Command::DefineResupply { id, side, from, to, items, repeat } = c {
+            if id >> 24 != u32::from(side) || self.missions().contains_key(&id) { return false; }
+            let bases = &self.logistics().bases;
+            let (Some(a), Some(b)) = (bases.get(from as usize).map(|x| x.0.clone()), bases.get(to as usize).map(|x| x.0.clone())) else { return false };
+            let name = format!("LOG-{}", id & 0x00ff_ffff);
+            return self.define_resupply_as(id, side, &name, &a, &b, items.iter().copied().filter(|x| x.1 > 0).collect(), repeat).is_ok();
+        }
         if let Command::CancelMission { id } = c {
             return self.cancel_mission(id);
         }
@@ -1403,7 +1418,10 @@ impl Engine {
                 .chain({ let o = &self.world.resource::<damage::Structures>().out; if o.is_empty() { Vec::new() } else { bincode::serialize(o).expect("outages serialise") } }.chunks(8))
                 // Air bases (lot P10.95): stocks, rearming, places, only when there are some.
                 .chain({ let b = self.world.resource::<damage::Airbases>(); if b.stocks.is_empty() && b.rearmed.is_empty() && b.shelter.is_empty() { Vec::new() }
-                         else { bincode::serialize(&(&b.stocks, &b.rearmed, &b.shelter)).expect("air bases serialise") } }.chunks(8)) {
+                         else { bincode::serialize(&(&b.stocks, &b.rearmed, &b.shelter)).expect("air bases serialise") } }.chunks(8))
+                // Resupply (lot P10.98): manifests, cargo and shipments, only when something moves.
+                .chain({ let l = self.world.resource::<logistics::Logistics>(); if l.quiet() { Vec::new() }
+                         else { bincode::serialize(&(&l.manifests, &l.freight, &l.journal)).expect("logistics serialise") } }.chunks(8)) {
                 let mut w = [0u8; 8];
                 w[..b.len()].copy_from_slice(b);
                 f.add(u64::from_le_bytes(w));
@@ -1514,7 +1532,7 @@ fn apply(u: &mut Unit, c: Command) {
         Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
         Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } | Command::SetRoe { .. } | Command::SetSideRoe { .. }
         | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } | Command::PopSmoke { .. } | Command::FireAt { .. }
-        | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::Attack { .. } | Command::CancelAttack { .. } | Command::SetRoads { .. } | Command::DefineMission { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. } | Command::ClearRoe { .. } | Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. } => {} // applied by `exec`
+        | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::Attack { .. } | Command::CancelAttack { .. } | Command::SetRoads { .. } | Command::DefineMission { .. } | Command::DefineResupply { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. } | Command::ClearRoe { .. } | Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

@@ -265,7 +265,7 @@ function Todo() {
 
 // ---- Missions and objectives of the player (lot P9.4) -------------------------------------------
 const MISSION_KINDS = [['air_patrol', 'air'], ['sweep', 'air'], ['strike', 'air'], ['sead', 'air'], ['escort', 'air'], ['recon', 'any'],
-  ['sea_patrol', 'sea'], ['asw_patrol', 'sea'], ['ground_attack', 'ground'], ['ground_defend', 'ground'], ['ground_delay', 'ground']];
+  ['sea_patrol', 'sea'], ['asw_patrol', 'sea'], ['ground_attack', 'ground'], ['ground_defend', 'ground'], ['ground_delay', 'ground'], ['resupply', 'log']];
 // Lot P9.4: objectives the player defines (zone ones are drawn on the map).
 const PLAYER_OBJ_KINDS = [['hold', true], ['take', true], ['deny', true], ['destroy', true], ['protect', false], ['endure', false]];
 const OBJ_DOMS = [['air', 'dom.air'], ['surface', 'dom.surface'], ['subsurface', 'dom.subsurface'], ['land', 'dom.ground']];
@@ -289,6 +289,11 @@ function Missions() {
   const [odom, setOdom] = useState({ air: true, surface: true, subsurface: true, land: true });
   const [omin, setOmin] = useState(120);
   const [over, setOver] = useState(null);
+  // Lot P10.98: resupply form (bases by index, rounds by weapon, rotations).
+  const [rfrom, setRfrom] = useState(null);
+  const [rto, setRto] = useState(null);
+  const [rload, setRload] = useState({});
+  const [rrep, setRrep] = useState(false);
   if (!v) return html`<div class="pane"></div>`;
   const air = (MISSION_KINDS.find((k) => k[0] === kind) || [])[1] === 'air' && kind !== 'escort';
   const sel = ST.ui.selected.filter((id) => { const m = ST.meta.get(id); return m && m.side === 0; });
@@ -338,6 +343,28 @@ function Missions() {
   const each = (ids, args) => { for (const unit of ids) invoke('sim_order', { seq: 0, unit, ...args }).catch(() => {}); };
   const name = (id) => { const m = ST.meta.get(id); return m ? m.name : `#${id}`; };
   const list = v.missions.filter((m) => showOld || m.state === 'active');
+  function resupplyForm() {
+    const bases = v.bases || [];
+    if (bases.length < 2) return html`<div class="row"><span class="hint">${t('log.need_two_bases')}</span></div>`;
+    const from = rfrom ?? bases[0].index, to = rto ?? (bases.find((b) => b.index !== from) || bases[0]).index;
+    const src = bases.find((b) => b.index === from) || { stock: [] };
+    const items = Object.entries(rload).map(([w, n]) => [Number(w), n]).filter(([w, n]) => n > 0 && src.stock.some((r) => r.weapon === w));
+    const create = async () => {
+      try {
+        const id = await invoke('sim_resupply_new', { seq: 0, from, to, items, repeat: rrep });
+        if (assign && sel.length) setTimeout(() => each(sel, { kind: 'assign', mission: id }), 300);
+        setRload({});
+      } catch (e) { report('resupply', e); }
+    };
+    const pick = (set) => (e) => { set(Number(e.target.value)); setRload({}); };
+    return html`<div class="row"><span class="k">${t('log.from')}</span><select value=${from} onChange=${pick(setRfrom)}>${bases.map((b) => html`<option value=${b.index}>${b.name}</option>`)}</select>
+        <span class="k">${t('log.to')}</span><select value=${to} onChange=${(e) => setRto(Number(e.target.value))}>${bases.filter((b) => b.index !== from).map((b) => html`<option value=${b.index}>${b.name}</option>`)}</select></div>
+      ${src.stock.length ? html`<table class="stock">${src.stock.map((r) => html`<tr><td>${r.name}</td><td class="n">${n0(r.count)}</td>
+          <td><input type="number" min="0" max=${r.count} step="1" value=${rload[r.weapon] || 0} onInput=${(e) => setRload({ ...rload, [r.weapon]: Math.max(0, Math.min(r.count, Number(e.target.value) || 0)) })} /></td></tr>`)}</table>`
+        : html`<div class="row"><span class="hint">${t('log.empty_stock')}</span></div>`}
+      <div class="row"><label><input type="checkbox" checked=${rrep} onChange=${(e) => setRrep(e.target.checked)} /> ${t('log.repeat')}</label></div>
+      <div class="row"><span class="cut"><button disabled=${!items.length || items.length > 4} onClick=${create}>${t('log.create')}</button></span><span class="hint">${t('log.how')}</span></div>`;
+  }
   return html`<div class="pane" id="missions">
     <div class="hd"><b>${t('panel.missions')}</b><span>${t('mission.phase', v.phase)}</span></div>
     <div class="newm">
@@ -348,7 +375,7 @@ function Missions() {
         <label><input type="checkbox" checked=${dom.surface} onChange=${(e) => setDom({ ...dom, surface: e.target.checked })} /> ${t('dom.surface')}</label>
         <label><input type="checkbox" checked=${dom.land} onChange=${(e) => setDom({ ...dom, land: e.target.checked })} /> ${t('dom.ground')}</label></div>` : ''}
       <div class="row"><label><input type="checkbox" checked=${assign} onChange=${(e) => setAssign(e.target.checked)} /> ${t('mission.assign_selection', sel.length)}</label></div>
-      ${kind === 'escort' ? html`<div class="row"><span class="k">${t('mission.escorted')}</span>${leads.length
+      ${kind === 'resupply' ? resupplyForm() : kind === 'escort' ? html`<div class="row"><span class="k">${t('mission.escorted')}</span>${leads.length
           ? html`<select value=${lead ?? leads[0].id} onChange=${(e) => setLead(Number(e.target.value))}>${leads.map((m) => html`<option value=${m.id}>${m.name}</option>`)}</select>`
           : html`<span class="hint">${t('mission.no_lead')}</span>`}</div>
         <div class="row"><span class="cut"><button disabled=${!leads.length} onClick=${escort}>${t('mission.create_escort')}</button></span></div>`
@@ -628,7 +655,7 @@ function Options() {
 // ---- Scenario editor (lot P9.10, screen S-06) ---------------------------------------------------
 const ED_TABS = [['general', 'ed.tab_general'], ['forces', 'ed.tab_forces'], ['objectives', 'ed.tab_objectives'], ['missions', 'ed.tab_missions'], ['command', 'ed.tab_command'], ['file', 'ed.tab_file']];
 const OBJ_KINDS = ['tenir', 'prendre', 'interdire', 'detruire', 'proteger', 'durer'];
-const MIS_KINDS = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression', 'patrouille-navale', 'anti-sous-marine', 'attaque', 'defense', 'freinage', 'reconnaissance'];
+const MIS_KINDS = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression', 'patrouille-navale', 'anti-sous-marine', 'attaque', 'defense', 'freinage', 'reconnaissance', 'ravitaillement'];
 const MIS_AIR = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression'];
 const DOMS = ['air', 'surface', 'sous-marin', 'terre'];
 const r4 = (x) => Math.round(x * 1e4) / 1e4;
@@ -796,11 +823,20 @@ function Editor() {
           ${sel('ed.roe', f.roe || '', [['', t('ed.default')], ['libres', t('btn.roe_free')], ['restreintes', t('btn.roe_tight')], ['tenues', t('btn.roe_hold')]], (v) => change((x) => { x.formation[i].roe = v; }))}
         </div>` : null}`;
     });
+    // Lot P10.98: the munition stock of a base, weapon by weapon (aircraft based there rearm
+    // from it; transport aircraft carry it from base to base).
+    const stockRows = (b, i) => html`<div class="lab sect wide">${t('ed.stock')}</div>
+      ${(b.stock || []).map((st, j) => html`<label class="f"><span>${st.weapon.replace('dbs:munition:', '').replace('dbs:weapon:', '')}</span>
+        <span class="row"><input type="number" min="0" step="1" value=${st.count} onChange=${(e) => change((x) => { x.base[i].stock[j].count = Math.max(0, num(e.target.value) || 0); })} />
+        <button class="del" title=${t('ed.delete')} onClick=${() => change((x) => { x.base[i].stock.splice(j, 1); })}>✕</button></span></label>`)}
+      <label class="f wide"><span>${t('ed.stock_add')}</span><input class="q" placeholder=${t('ed.search')} onInput=${(e) => search('weapon')(e.target.value)} /></label>
+      ${found.what === 'weapon' && found.list.length && open === `base:${i}` ? html`<div class="found wide">${found.list.map((w) => html`<button onClick=${() => { change((x) => { const s2 = (x.base[i].stock ||= []); if (!s2.some((y) => y.weapon === w.key)) s2.push({ weapon: w.key, count: 10 }); }); setFound({ what: null, list: [] }); }}><b>${w.name}</b><small>${w.detail} · ${w.key}</small></button>`)}</div>` : null}`;
     const baseRows = (d.base || []).map((b, i) => {
       const key = `base:${i}`;
       return html`${head(key, b.name, `${fmtNum(b.lat, 3)}° ${fmtNum(b.lon, 3)}°`, () => change((x) => { x.base.splice(i, 1); }))}
         ${open === key ? html`<div class="grid body">${txt('ed.name', b.name, (v) => change((x) => { x.base[i].name = v; }))}${posBtn(`base:${i}:pos`, b.lat, b.lon)}
-          ${nbr('ed.elevation', b.elevation_m, (v) => change((x) => { x.base[i].elevation_m = v ?? 0; }))}</div>` : null}`;
+          ${nbr('ed.elevation', b.elevation_m, (v) => change((x) => { x.base[i].elevation_m = v ?? 0; }))}
+          ${stockRows(b, i)}</div>` : null}`;
     });
     const add = (arr, item) => change((x) => { (x[arr] ||= []).push(item); setOpen(`${arr}:${x[arr].length - 1}`); });
     body = html`<div class="lab sect">${t('ed.units')}<button class="mini" onClick=${() => add('unit', { name: t('ed.new_unit'), platform: '', side: 'blue', count: 1, delay_min: 0 })}>${t('ed.add')}</button></div>${unitRows}
@@ -827,6 +863,20 @@ function Editor() {
     body = html`<div class="lab sect">${t('ed.objectives')}<button class="mini" onClick=${() => change((x) => { (x.objective ||= []).push({ side: 'blue', name: t('ed.new_objective'), kind: 'tenir', zone: null, domains: [], platforms: [], units: [], value: 1, phase: 1 }); setOpen(`objective:${x.objective.length - 1}`); })}>${t('ed.add')}</button></div>
       ${rows.length ? rows : html`<div class="empty">${t('ed.no_objective')}</div>`}`;
   } else if (tab === 'missions') {
+    // Lot P10.98: resupply between two bases of the scenario, with what each rotation carries
+    // (chosen in the stock of the base of departure).
+    const baseNames = (d.base || []).map((b) => [b.name, b.name]);
+    const resupplyRows = (m, i) => {
+      const src = (d.base || []).find((b) => b.name === m.from);
+      const loadOf = (k) => ((m.load || []).find((x) => x.weapon === k) || {}).count || 0;
+      const setLoad = (k, v) => change((x) => { const l = (x.mission[i].load ||= []).filter((y) => y.weapon !== k); if (v > 0) l.push({ weapon: k, count: v }); x.mission[i].load = l; });
+      return html`${sel('ed.from', m.from || '', [['', '—'], ...baseNames], (v) => change((x) => { x.mission[i].from = v; x.mission[i].load = []; }))}
+        ${sel('ed.to', m.to || '', [['', '—'], ...baseNames.filter(([n]) => n !== m.from)], (v) => change((x) => { x.mission[i].to = v; }))}
+        <label class="ck"><input type="checkbox" checked=${!!m.repeat} onChange=${(e) => change((x) => { x.mission[i].repeat = e.target.checked; })} />${t('log.repeat')}</label>
+        <div class="lab sect wide">${t('ed.load')}</div>
+        ${src && (src.stock || []).length ? src.stock.map((st) => nbr(`${st.weapon.replace('dbs:munition:', '')} (≤ ${st.count})`, loadOf(st.weapon), (v) => setLoad(st.weapon, Math.max(0, Math.min(st.count, v || 0)))))
+          : html`<span class="hint wide">${t('log.empty_stock')}</span>`}`;
+    };
     const rows = (d.mission || []).map((m, i) => {
       const key = `mission:${i}`;
       const others = (d.mission || []).filter((_, j) => j !== i).map((x) => [x.name, x.name]);
@@ -835,8 +885,8 @@ function Editor() {
           ${txt('ed.name', m.name, (v) => change((x) => { x.mission[i].name = v; }))}
           ${sideSel(m.side, (v) => change((x) => { x.mission[i].side = v; }))}
           ${sel('ed.kind', m.kind, MIS_KINDS.map((k) => [k, t(`ed.mis_${k}`)]), (v) => change((x) => { x.mission[i].kind = v; }))}
-          ${m.kind !== 'escorte' ? posBtn(`mission:${i}:zone`, m.zone ? m.zone.lat : null, m.zone ? m.zone.lon : null, 'zone') : sel('ed.lead', m.lead || '', [['', '—'], ...others], (v) => change((x) => { x.mission[i].lead = v; }))}
-          ${m.zone && m.kind !== 'escorte' ? nbr('ed.radius', m.zone.radius_km, (v) => change((x) => { x.mission[i].zone.radius_km = v || 1; })) : null}
+          ${m.kind === 'ravitaillement' ? resupplyRows(m, i) : m.kind !== 'escorte' ? posBtn(`mission:${i}:zone`, m.zone ? m.zone.lat : null, m.zone ? m.zone.lon : null, 'zone') : sel('ed.lead', m.lead || '', [['', '—'], ...others], (v) => change((x) => { x.mission[i].lead = v; }))}
+          ${m.zone && m.kind !== 'escorte' && m.kind !== 'ravitaillement' ? nbr('ed.radius', m.zone.radius_km, (v) => change((x) => { x.mission[i].zone.radius_km = v || 1; })) : null}
           ${MIS_AIR.includes(m.kind) ? nbr('ed.alt', m.alt, (v) => change((x) => { x.mission[i].alt = v; }), 100) : null}
           ${m.kind === 'frappe' ? html`<span class="f wide"><span>${t('ed.domains')}</span><span class="row">${['surface', 'terre'].map((k) => html`<label class="ck"><input type="checkbox" checked=${(m.domains || []).includes(k)} onChange=${(e) => change((x) => { const l = new Set(x.mission[i].domains || []); if (e.target.checked) l.add(k); else l.delete(k); x.mission[i].domains = [...l]; })} />${t(`ed.dom_${k}`)}</label>`)}</span></span>` : null}
           ${m.kind === 'freinage' ? posBtn(`mission:${i}:fallback`, m.fallback ? m.fallback.lat : null, m.fallback ? m.fallback.lon : null, 'zone', 'ed.fallback') : null}

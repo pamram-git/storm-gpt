@@ -2075,6 +2075,23 @@ pub fn sim_mission_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: 
     Ok(id)
 }
 
+/// New resupply mission of the player's side (lot P10.98): from base `from` to base `to`
+/// (indexes of `PlansView::bases`), up to four (weapon, rounds) per rotation, in rotations if
+/// `repeat`. Returns the mission number (the selection is then assigned to it).
+#[tauri::command(async)]
+pub fn sim_resupply_new(sim: tauri::State<'_, Sim>, seq: u32, from: u16, to: u16, items: Vec<(u32, u32)>, repeat: bool) -> Result<u32, String> {
+    use std::sync::atomic::Ordering;
+    if from == to { return Err("the two bases are the same".into()); }
+    let mut list = [(0u32, 0u32); 4];
+    for (i, it) in items.into_iter().filter(|x| x.1 > 0).take(4).enumerate() { list[i] = it; }
+    if list.iter().all(|x| x.1 == 0) { return Err("empty manifest".into()); }
+    let free = sim.inspect(|e| e.next_mission_id(PLAYER_SIDE))?;
+    let id = free.max(LAST_MISSION.load(Ordering::Relaxed) + 1);
+    LAST_MISSION.store(id, Ordering::Relaxed);
+    sim.send(Ctl::Order(seq, Command::DefineResupply { id, side: PLAYER_SIDE, from, to, items: list, repeat }))?;
+    Ok(id)
+}
+
 /// New objective of the player's side (lot P9.4): `kind` hold, take, deny, destroy (zone in
 /// degrees and km), protect (`unit`), endure (`minutes` from now); `domains` air, surface,
 /// subsurface, land for « deny ».
@@ -2151,7 +2168,13 @@ pub struct PlanObjective {
 }
 
 #[derive(serde::Serialize)]
-pub struct PlansView { phase: u32, missions: Vec<PlanMission>, objectives: Vec<PlanObjective>, loiter: Vec<LoiterZone> }
+pub struct PlansView { phase: u32, missions: Vec<PlanMission>, objectives: Vec<PlanObjective>, loiter: Vec<LoiterZone>, bases: Vec<BaseView> }
+
+/// An air base for resupply (lot P10.98): its index (orders), name, position (degrees), stock.
+#[derive(serde::Serialize)]
+pub struct BaseView { index: u16, name: String, lat: f64, lon: f64, stock: Vec<StockRow> }
+#[derive(serde::Serialize)]
+pub struct StockRow { weapon: u32, name: String, count: u32 }
 
 /// A zone one of the player's loitering munitions is searching (lot P10.96): centre (degrees),
 /// radius (km), the munition and its weapon's name.
@@ -2186,7 +2209,19 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
                 name: e.weapon_model(m.weapon).map(|w| w.name.clone()).unwrap_or_default() }),
             _ => None,
         }).collect();
-        PlansView { phase: e.phase(PLAYER_SIDE), missions, objectives, loiter }
+        // Lot P10.98: the bases not held by the other side alone (no aircraft of the player's
+        // side there while the other side has some), with their stocks.
+        let units = e.units();
+        let near = |a: (f64, f64), b: (f64, f64)| storm_core::engine::motion::distance(a.0, a.1, b.0, b.1) <= storm_core::engine::damage::BASE_RADIUS;
+        let bases = e.logistics().bases.iter().enumerate().filter(|(_, b)| {
+            let based = |side_is_player: bool| units.iter().any(|u| u.alive && (u.side == PLAYER_SIDE) == side_is_player && u.home.is_some_and(|h| near((h.0, h.1), (b.1, b.2))));
+            based(true) || !based(false)
+        }).map(|(i, b)| {
+            let stock = e.airbases().stocks.iter().find(|s| near((s.lat, s.lon), (b.1, b.2))).map(|s| s.items.iter().filter(|(_, n)| **n > 0)
+                .map(|(w, n)| StockRow { weapon: *w, name: e.weapon_model(*w).map(|m| m.name.clone()).unwrap_or_default(), count: *n }).collect()).unwrap_or_default();
+            BaseView { index: i as u16, name: b.0.clone(), lat: b.1 / DEG, lon: b.2 / DEG, stock }
+        }).collect();
+        PlansView { phase: e.phase(PLAYER_SIDE), missions, objectives, loiter, bases }
     })
 }
 

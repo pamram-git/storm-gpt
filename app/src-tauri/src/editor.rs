@@ -52,12 +52,23 @@ pub fn editor_open(id: Option<String>) -> Result<EditorDoc, String> {
 #[derive(serde::Serialize)]
 pub struct Found { key: String, name: String, domain: String, detail: String }
 
-/// Platforms (by name or class) or formations (by name or nation) of the base, 60 at most.
+/// Platforms (by name or class), formations (by name or nation) or weapons (by name or kind, lot
+/// P10.98) of the base, 60 at most.
 #[tauri::command(async)]
 pub fn editor_search(sim: tauri::State<'_, Sim>, what: String, query: String, domain: Option<String>) -> Result<Vec<Found>, String> {
     let base = sim.base().ok_or("engine not running")?;
     let q = query.trim().to_lowercase();
     let mut out = Vec::new();
+    if what == "weapon" {
+        // Lot P10.98: munitions for the base stocks (reconstructed base: name or kind).
+        for w in &base.weapons {
+            if !q.is_empty() && !w.name.to_lowercase().contains(&q) && !w.kind.to_lowercase().contains(&q) && !w.key.contains(&q) { continue; }
+            let mass = base.weapon_physics.get(&w.key).and_then(|x| x.mass.as_ref()).map(|m| format!(" · {:.0} kg", m.value)).unwrap_or_default();
+            out.push(Found { key: w.key.clone(), name: w.name.clone(), domain: "Weapon".into(), detail: format!("{}{mass}", w.kind) });
+            if out.len() >= 60 { break; }
+        }
+        return Ok(out);
+    }
     if what == "formation" {
         for f in &base.formations {
             if !q.is_empty() && !f.name.to_lowercase().contains(&q) && f.nation.to_lowercase() != q { continue; }

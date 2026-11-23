@@ -156,6 +156,16 @@ pub struct MissionFileSpec {
     pub lead: Option<String>,
     #[serde(default)]
     pub fallback: Option<ZoneFileSpec>,
+    /// Resupply (lot P10.98): base of departure and of arrival (names), manifest per rotation,
+    /// rotations until cancelled.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub to: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub load: Vec<StockSpec>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub repeat: bool,
 }
 
 fn side_of(s: &str, what: &str) -> Result<u8, String> {
@@ -601,6 +611,16 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
         let cp = b.cp.as_deref().map(|n| find(n, &b.name)).transpose()?;
         e.add_battery(storm_core::engine::weapons::Battery { name: b.name.clone(), cp, members })?;
     }
+    // Air bases (lot P10.98): known by name for resupply, whether they hold a stock or not.
+    for b in &f.base { e.add_air_base(&b.name, b.lat * DEG, b.lon * DEG); }
+    // Transport aircraft carry up to their published payload.
+    for id in names.keys() {
+        let uid = UnitId(*id);
+        let Some(u) = e.unit(uid) else { continue };
+        let Some(p) = base.platforms.get(u.platform as usize) else { continue };
+        if p.class != "transport" { continue; }
+        if let Some(m) = base.physics.get(&p.key).and_then(|ph| ph.payload_max.as_ref()) { e.set_cargo_capacity(uid, m.value); }
+    }
     // Munition stocks of the bases (lot P10.95).
     for b in f.base.iter().filter(|b| !b.stock.is_empty()) {
         let mut items = BTreeMap::new();
@@ -660,6 +680,23 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             let side = side_of(&m.side, &what)?;
             let zone = || m.zone.map(|z| z.zone()).ok_or_else(|| format!("{what}: zone needed"));
             let alt = m.alt.unwrap_or(6000.0);
+            // Lot P10.98: resupply by transport aircraft between two bases of the scenario.
+            if matches!(m.kind.as_str(), "ravitaillement" | "resupply") {
+                let from = m.from.as_deref().ok_or_else(|| format!("{what}: from needed"))?;
+                let to = m.to.as_deref().ok_or_else(|| format!("{what}: to needed"))?;
+                let mut items = Vec::new();
+                for st in &m.load {
+                    let w = crate::arms::weapon_index(&mut e, base, &mut sensor_cache, &st.weapon).ok_or_else(|| format!("{what}: unknown weapon {:?}", st.weapon))?;
+                    items.push((w, st.count));
+                }
+                let id = e.define_resupply(side, &m.name, from, to, items, m.repeat).map_err(|x| format!("{what}: {x}"))?;
+                ids.insert(m.name.as_str(), id);
+                for n in &m.units {
+                    let uid = by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("{what}: no unit named {n:?}"))?;
+                    e.submit(storm_core::engine::Command::AssignMission { unit: uid, mission: id });
+                }
+                continue;
+            }
             let kind = match m.kind.as_str() {
                 "patrouille-aerienne" | "cap" => MissionKind::AirPatrol { zone: zone()?, alt },
                 "balayage" | "sweep" => MissionKind::Sweep { zone: zone()?, alt },

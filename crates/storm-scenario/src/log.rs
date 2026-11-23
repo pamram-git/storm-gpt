@@ -164,6 +164,14 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
         };
         out.push(Line { tick: at.0, text, own, kind });
     }
+    // Lot P10.98: loads, deliveries and losses of the transport aircraft.
+    for sh in &e.logistics().journal {
+        if !mine(sh.unit) { continue; }
+        use storm_core::engine::logistics::ShipmentKind as K;
+        let (kind, key) = match sh.what { K::Loaded => ("logistique", "log.cargo_loaded"), K::Delivered => ("logistique", "log.cargo_delivered"), K::Lost => ("perte", "log.cargo_lost") };
+        out.push(Line { tick: sh.tick.0, text: t(key, &[&unit_name(sh.unit), &sh.rounds.to_string(), &sh.base]), own: true, kind });
+    }
+    out.sort_by_key(|l| l.tick);
     let n = out.len();
     if n > max { out.drain(..n - max); }
     out

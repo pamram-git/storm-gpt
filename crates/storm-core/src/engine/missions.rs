@@ -115,6 +115,9 @@ pub enum MissionKind {
     GroundDelay { zone: Zone, fallback: (f64, f64) },
     /// Reconnaissance of the zone: go and look for 10 min, then come back.
     Recon { zone: Zone },
+    /// Resupply by transport aircraft (lot P10.98): from the base at `from` to the base at `to`
+    /// (rad), the manifest in `logistics::Logistics`; `repeat`: rotations until cancelled.
+    Resupply { from: (f64, f64), to: (f64, f64), repeat: bool },
 }
 
 impl MissionKind {
@@ -123,7 +126,7 @@ impl MissionKind {
             MissionKind::AirPatrol { zone, .. } | MissionKind::Sweep { zone, .. } | MissionKind::Strike { zone, .. } | MissionKind::Sead { zone, .. }
             | MissionKind::SeaPatrol { zone, .. } | MissionKind::GroundAttack { zone } | MissionKind::GroundDefend { zone }
             | MissionKind::GroundDelay { zone, .. } | MissionKind::Recon { zone } => Some(*zone),
-            MissionKind::Escort { .. } => None,
+            MissionKind::Escort { .. } | MissionKind::Resupply { .. } => None,
         }
     }
     /// French name, for the logs and the interface.
@@ -134,6 +137,7 @@ impl MissionKind {
             MissionKind::Escort { .. } => "mk.escort", MissionKind::Sead { .. } => "mk.sead", MissionKind::SeaPatrol { asw: false, .. } => "mk.sea_patrol",
             MissionKind::SeaPatrol { asw: true, .. } => "mk.asw_patrol", MissionKind::GroundAttack { .. } => "mk.ground_attack",
             MissionKind::GroundDefend { .. } => "mk.ground_defend", MissionKind::GroundDelay { .. } => "mk.ground_delay", MissionKind::Recon { .. } => "mk.recon",
+            MissionKind::Resupply { .. } => "mk.resupply",
         }
     }
     /// Short code naming the missions the AI creates (the same in every language).
@@ -143,10 +147,11 @@ impl MissionKind {
             MissionKind::Escort { .. } => "ESCORT", MissionKind::Sead { .. } => "SEAD", MissionKind::SeaPatrol { asw: false, .. } => "SUW",
             MissionKind::SeaPatrol { asw: true, .. } => "ASW", MissionKind::GroundAttack { .. } => "ATK",
             MissionKind::GroundDefend { .. } => "DEF", MissionKind::GroundDelay { .. } => "DELAY", MissionKind::Recon { .. } => "RECCE",
+            MissionKind::Resupply { .. } => "LOG",
         }
     }
     /// Missions that end by themselves (the others run until cancelled).
-    fn ends(&self) -> bool { matches!(self, MissionKind::Sweep { .. } | MissionKind::Strike { .. } | MissionKind::Sead { .. } | MissionKind::Recon { .. } | MissionKind::GroundAttack { .. } | MissionKind::Escort { .. }) }
+    fn ends(&self) -> bool { matches!(self, MissionKind::Sweep { .. } | MissionKind::Strike { .. } | MissionKind::Sead { .. } | MissionKind::Recon { .. } | MissionKind::GroundAttack { .. } | MissionKind::Escort { .. } | MissionKind::Resupply { repeat: false, .. }) }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -335,7 +340,14 @@ impl Engine {
 
     /// Once a second (phase 80): phases, then every active mission.
     pub(crate) fn run_missions(&mut self, t: Tick) {
-        if t.0 % 100 != 80 || self.world.resource::<Plans>().is_empty() { return; }
+        if t.0 % 100 != 80 { return; }
+        // Lot P10.98: cargo of aircraft shot down, the AI's resupply of its bases.
+        if !self.world.resource::<super::logistics::Logistics>().freight.is_empty() { self.freight_losses(t); }
+        if t.0 % super::logistics::AI_PERIOD == 80 && !self.commanders.is_empty() {
+            let sides: Vec<u8> = self.commanders.iter().map(|c| c.side()).collect();
+            self.ai_resupply(t, &sides);
+        }
+        if self.world.resource::<Plans>().is_empty() { return; }
         // Phases: a side moves on when every objective of its phase is achieved.
         let objs = self.world.resource::<Plans>().objectives.clone();
         let mut sides: Vec<u8> = objs.iter().map(|o| o.side).collect();
@@ -360,10 +372,15 @@ impl Engine {
         legs.retain(|uid, _| self.unit(*uid).is_some_and(|u| u.alive));
         let mut orders: Vec<Command> = Vec::new();
         let ground: Vec<Unit> = legs.keys().filter_map(|i| self.unit(*i)).filter(|u| matches!(u.motion, Motion::Ground(_))).collect();
-        for (uid, leg) in legs.iter_mut() {
-            let u = self.unit(*uid).expect("alive");
-            if matches!(u.motion, Motion::Ground(_)) { continue; }
-            self.steer(&m, &u, leg, t, &mut orders);
+        if let MissionKind::Resupply { .. } = m.kind {
+            // Lot P10.98: transport aircraft carrying the mission's manifest between two bases.
+            for (uid, leg) in legs.iter_mut() { self.resupply_step(id, m.kind, *uid, leg, t, &mut orders); }
+        } else {
+            for (uid, leg) in legs.iter_mut() {
+                let u = self.unit(*uid).expect("alive");
+                if matches!(u.motion, Motion::Ground(_)) { continue; }
+                self.steer(&m, &u, leg, t, &mut orders);
+            }
         }
         if !ground.is_empty() { self.steer_ground(&m, &ground, &mut legs, t, &mut orders); }
         for c in orders { self.exec(t, c); }
@@ -471,6 +488,7 @@ impl Engine {
                 if leg.wp == 1 && u.task == Task::Idle { let (l, o) = zone.at(u.hdg + 2.0, zone.radius * 0.5); go(out, l, o, u.max_speed * 0.5); }
             }
             MissionKind::GroundAttack { .. } | MissionKind::GroundDefend { .. } | MissionKind::GroundDelay { .. } => leg.stage = 2,
+            MissionKind::Resupply { .. } => {}
         }
     }
 
