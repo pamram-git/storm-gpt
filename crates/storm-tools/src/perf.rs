@@ -41,13 +41,13 @@ pub const PROP_MODEL: &str = "perf-propeller-v1";
 #[derive(Clone, Copy)]
 pub struct PropInputs { pub power: f64, pub fuel: f64, pub v_max: f64, pub endurance: f64, pub ferry: f64, pub ceiling: f64 }
 
-pub fn propeller(key: &str, name: &str, count: u32, i: &PropInputs) -> Engine {
+pub fn propeller(key: &str, name: &str, kind: EngineKind, count: u32, i: &PropInputs) -> Engine {
     let PropInputs { power, fuel, v_max, endurance, ferry, ceiling } = *i;
     let (vl, vc) = (0.45 * v_max, 0.6 * v_max);
     let fc = fuel * vc / ferry;
     let rows = [(Throttle::Loiter, vl, fuel / endurance), (Throttle::Cruise, vc, fc), (Throttle::Full, v_max, fc * pow(v_max / vc, 3.0))];
     Engine {
-        key: key.to_string(), name: name.to_string(), kind: EngineKind::Piston, count,
+        key: key.to_string(), name: name.to_string(), kind, count,
         thrust_military: Some(0.7 * power * f64::from(count) / v_max), thrust_afterburner: None, sfc_military: None, sfc_afterburner: None,
         performance: rows.iter().map(|&(throttle, speed, consumption)| Performance { alt_min: 0.0, alt_max: ceiling, throttle, speed, consumption }).collect(),
     }
@@ -221,7 +221,7 @@ mod tests {
     #[test]
     fn propeller_drone_flies() {
         use storm_data::*;
-        let e = propeller("dbs:engine:p", "P", 1, &PropInputs { power: 710.0, fuel: 4.0, v_max: 41.67, endurance: 57_600.0, ferry: 600_000.0, ceiling: 5000.0 });
+        let e = propeller("dbs:engine:p", "P", EngineKind::Piston, 1, &PropInputs { power: 710.0, fuel: 4.0, v_max: 41.67, endurance: 57_600.0, ferry: 600_000.0, ceiling: 5000.0 });
         let tr = |v| Traced::new(v, Source::Default, Confidence::Estimated);
         let p = Platform { key: "t".into(), name: "drone".into(), domain: Domain::Air, class: "tactical-drone".into(),
             nations: vec![], in_service: None, length: None, width: None, height: None, mass: Some(tr(16.5)), crew: None, max_speed: None, rcs: None,

@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 37] = [
+pub const MODELS: [Model; 39] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -277,7 +277,22 @@ pub const MODELS: [Model; 37] = [
               the storm-dbs aircraft. Used as an upper bound of the stores a scenario may hang on the \
               aircraft. Version 1: one ratio for every type (jets, helicopters, patrol aircraft).",
     },
+    Model {
+        id: "fuel-volume-v1",
+        doc: "Internal fuel mass from the published tank volume: volume x usual density of the published fuel \
+              type, 0.72 kg/L for gasoline and aviation gasoline, 0.80 kg/L for kerosene (Jet A-1 and JP-8 lie \
+              between 0.775 and 0.840 kg/L at 15 degrees C). Lot P10.88.",
+    },
+    Model {
+        id: "endurance-range-v1",
+        doc: "Ferry range of a drone that publishes its endurance and cruise speed but no range (its published \
+              range is that of its data link): endurance x cruise speed, the distance flown at that speed until \
+              the fuel is gone. Version 1: no allowance for the climb or reserves. Lot P10.88.",
+    },
 ];
+
+/// Drone categories of endurance-range-v1 (lot P10.88).
+const DRONE_CATEGORIES: [&str; 2] = ["tactical-drone", "male-drone"];
 
 /// Platform categories built on transport-category airframes (load-factor-category-v1).
 const TRANSPORT_AIRFRAMES: [&str; 5] = ["aew", "electronic-warfare", "transport", "tanker", "maritime-patrol"];
@@ -464,6 +479,8 @@ fn warhead_family(t: &Table) -> Option<&'static str> {
         "anti-ship-missile" | "land-attack-cruise-missile" | "air-to-surface-missile" => Some("strike"),
         // Indirect fire (lot P10.64): blast-fragmentation warheads against ground targets.
         "ballistic-missile" | "guided-rocket" | "artillery-rocket" => Some("strike"),
+        // Guided bombs (lot P10.88): their own family, bomb bodies being far fuller than warheads.
+        "guided-bomb" | "free-fall-bomb" => Some("bomb"),
         _ => None,
     }
 }
@@ -620,6 +637,7 @@ pub fn tnt_factor(t: &Table, gun: bool) -> Option<Computed> {
     } else {
         match warhead_family(t)? {
             "torpedo" => (1.30, "torpille : explosif aluminisé usuel (type Torpex, HBX)"),
+            "bomb" => (1.00, "bombe : charge comptée comme du TNT faute de type d'explosif publié"),
             _ => (1.17, "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"),
         }
     };
@@ -651,6 +669,26 @@ fn fuel_useful_load(t: &Table) -> Option<Computed> {
     if f <= 0.0 { return None; }
     Some(Computed { text: None, field: "fuel_internal", value: round_sig(f), unit: "kg", model: MODELS[17].id, inputs: vec!["mass_max", "mass_empty"],
         note: "charge utile entière, configuration de convoyage sans charge".into() })
+}
+
+/// fuel-volume-v1: internal fuel from the published tank volume and fuel type (lot P10.88).
+fn fuel_volume(t: &Table) -> Option<Computed> {
+    if !open_field(t, "fuel_internal") { return None; }
+    let v = pub_val(t, "fuel_volume")?;
+    let ft = text(t, "fuel_type")?;
+    let (rho, name) = if ft.contains("gasoline") || ft.contains("avgas") { (720.0, "essence, 0,72 kg/L") }
+        else if ft.contains("kerosene") || ft.contains("jet") { (800.0, "kérosène, 0,80 kg/L") } else { return None };
+    Some(Computed { text: None, field: "fuel_internal", value: round_sig(v * rho), unit: "kg", model: "fuel-volume-v1", inputs: vec!["fuel_volume", "fuel_type"],
+        note: format!("volume publié × masse volumique usuelle ({name})") })
+}
+
+/// endurance-range-v1: ferry range of a drone from its endurance and cruise speed (lot P10.88).
+fn endurance_range(t: &Table) -> Option<Computed> {
+    let cat = t.get("category")?.as_str()?;
+    if !DRONE_CATEGORIES.contains(&cat) || !open_field(t, "range_ferry") { return None; }
+    let d = pub_val(t, "endurance")? * pub_val(t, "speed_cruise")?;
+    Some(Computed { text: None, field: "range_ferry", value: round_sig(d), unit: "m", model: "endurance-range-v1", inputs: vec!["endurance", "speed_cruise"],
+        note: "endurance × vitesse de croisière publiées, sans montée ni réserve".into() })
 }
 
 /// load-factor-category-v1: limit load factor of a transport-category airframe.
@@ -1020,6 +1058,8 @@ pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
             out.extend(visual_detection(t));
             out.extend(load_factor_category(t));
             out.extend(fuel_useful_load(t));
+            out.extend(fuel_volume(t));
+            out.extend(endurance_range(t));
         }
         "platforms/ground" => {
             out.extend(visual_detection(t));

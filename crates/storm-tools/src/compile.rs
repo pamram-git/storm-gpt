@@ -75,17 +75,18 @@ fn val(t: &Table, f: &str) -> Option<f64> { traced(t, f).map(|x| x.value) }
 /// A jet aircraft fitted by perf-aircraft-v1, before the fuel flows are recalibrated.
 struct Fitted { ekey: String, ename: String, count: u32, inputs: crate::perf::Inputs, range: f64, alt: f64, published: Option<f64>, ferry: Option<f64> }
 
-/// perf-propeller-v1 for an aircraft whose first engine is a piston engine; `None` otherwise.
+/// perf-propeller-v1 for an aircraft whose first engine is a piston engine or a turboprop
+/// (lot P10.88); `None` otherwise.
 fn fit_propeller(t: &Table, engines: &BTreeMap<String, Table>) -> Option<Result<(Engine, String), String>> {
     let (ekey, count) = engine_links(t).into_iter().next()?;
     let e = engines.get(&ekey)?;
-    if s(e, "kind") != "piston" { return None; }
+    let kind = match s(e, "kind") { "piston" => EngineKind::Piston, "turboprop" => EngineKind::Turboprop, _ => return None };
     let need = [("puissance", val(e, "power_max")), ("carburant interne", val(t, "fuel_internal")), ("vitesse maximale", val(t, "speed_max")),
         ("endurance", val(t, "endurance")), ("distance de convoyage", val(t, "range_ferry")), ("plafond", val(t, "ceiling"))];
     let missing: Vec<&str> = need.iter().filter(|(_, v)| v.is_none_or(|v| v <= 0.0)).map(|(n, _)| *n).collect();
     if !missing.is_empty() { return Some(Err(format!("modèle hélice impossible, manque : {}", missing.join(", ")))); }
     let v = |i: usize| need[i].1.unwrap_or(0.0);
-    let eng = crate::perf::propeller(&ekey, s(e, "name"), count, &crate::perf::PropInputs { power: v(0), fuel: v(1), v_max: v(2), endurance: v(3), ferry: v(4), ceiling: v(5) });
+    let eng = crate::perf::propeller(&ekey, s(e, "name"), kind, count, &crate::perf::PropInputs { power: v(0), fuel: v(1), v_max: v(2), endurance: v(3), ferry: v(4), ceiling: v(5) });
     let line = format!("modèle hélice ({}) : croisière {:.0} km/h, débits {:.2e} à {:.2e} kg/s, poussée {:.1} N", crate::perf::PROP_MODEL,
         eng.performance[1].speed * 3.6, eng.performance[0].consumption, eng.performance[2].consumption, eng.thrust_military.unwrap_or(0.0));
     Some(Ok((eng, line)))
@@ -367,6 +368,12 @@ pub const SONAR_SL_DEFAULT: f64 = 220.0;
 pub const SONAR_REACH_HULL: f64 = 30_000.0;
 pub const SONAR_REACH_TOWED: f64 = 60_000.0;
 pub const ESM_REACH: f64 = 500_000.0;
+/// Electro-optical turret of a drone without published figures (lot P10.88): reach 20 km, the
+/// slant range at which a turret flying at 5 000 m watches a vehicle; zoom (detection,
+/// classification) of the best ground sights of the engine, day camera 10 and 15, thermal 8 and 12.
+pub const EO_REACH: f64 = 20_000.0;
+pub const EO_ZOOM_DAY: (f64, f64) = (10.0, 15.0);
+pub const EO_ZOOM_IR: (f64, f64) = (8.0, 12.0);
 
 fn blank_detail(type_code: u32) -> SensorDetail {
     SensorDetail {
@@ -438,6 +445,24 @@ fn sensors_of(t: &Table) -> (Vec<Sensor>, Vec<String>) {
                 d.ir_zoom = Some((z, z));
                 base.detail = Some(kit(d, Some(&r)));
                 if base.range_max.is_none() { base.range_max = Some(r); }
+            }
+        }
+        "electro-optical" => {
+            // Day camera (visual) with a thermal twin when the turret has one (lot P10.88).
+            let reach = |r: Option<Traced<f64>>| r.unwrap_or_else(|| Traced::new(EO_REACH, Source::Reconstructed { class: 'C', origin: SENSOR_KIT_MODEL.into() }, Confidence::Estimated));
+            let mut d = blank_detail(2003);
+            d.resolution_angle = 0.01 * storm_core::math::DEG;
+            d.visual_zoom = Some(EO_ZOOM_DAY);
+            base.detail = Some(kit(d, None));
+            if base.range_max.is_none() { base.range_max = Some(reach(None)); }
+            if t.get("thermal").and_then(|q| q.get("value")).is_some_and(|v| v.as_bool() == Some(true) || v.as_str() == Some("yes")) {
+                let mut ir = blank_detail(2004);
+                ir.resolution_angle = 0.01 * storm_core::math::DEG;
+                ir.ir_zoom = Some(EO_ZOOM_IR);
+                let tw = Sensor { key: format!("{}-thermal", base.key), name: format!("{} (thermique)", base.name), kind: "infrared".into(),
+                    range_max: Some(reach(None)), peak_power: None, frequency: None, reference_range: None, detail: Some(kit(ir, None)) };
+                twins.push(tw.key.clone());
+                extra.push(tw);
             }
         }
         "illuminator" => {
