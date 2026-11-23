@@ -108,6 +108,15 @@ pub const AIR: u8 = 1;
 pub const SURFACE: u8 = 2;
 pub const SUBSURFACE: u8 = 4;
 pub const LAND: u8 = 8;
+/// Mark in a radar's domains (not a domain of units): it makes synthetic aperture images of the
+/// ground, which show vehicles standing still (lot P10.97 bis).
+pub const SAR: u8 = 16;
+/// A radar makes one SAR image every this many seconds (it maps one patch at a time), ahead of the
+/// aircraft (within `SAR_SECTOR` of its heading), out to `SAR_REACH`; a vehicle in the image is
+/// weighed with the ground clutter loss of a radar without Doppler processing (templates).
+pub const SAR_PERIOD: u64 = 60;
+pub const SAR_SECTOR: f64 = 60.0 * math::DEG;
+pub const SAR_REACH: f64 = 50_000.0;
 
 /// A sensor type in play. Its physical parameters are added by the tasks of lot P4.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -908,7 +917,7 @@ fn masked_path(land: &dyn crate::ground::Land, slat: f64, slon: f64, h1: f64, tl
 /// - Notch: a pulse-Doppler radar looking down does not see a target whose radial speed is
 ///   under 25 m/s (beaming, hovering, ships and vehicles).
 #[allow(clippy::too_many_arguments)]
-fn radar_pd(rp: RadarPhys, em: Option<&Emitter>, jam: &[JamSource], rcs: &[f64; 4], s: &Unit, tg: &Unit, dom: u8, r: f64, env: &Light) -> f64 {
+fn radar_pd(rp: RadarPhys, em: Option<&Emitter>, jam: &[JamSource], rcs: &[f64; 4], s: &Unit, tg: &Unit, dom: u8, r: f64, env: &Light, sar: bool) -> f64 {
     let rel = bearing(tg, s) - tg.hdg;
     let elev = math::atan2(s.alt - tg.alt, r.max(1.0));
     let mut sigma = aspect(rcs, rel, elev);
@@ -929,7 +938,12 @@ fn radar_pd(rp: RadarPhys, em: Option<&Emitter>, jam: &[JamSource], rcs: &[f64; 
             let radial = tg.spd * math::cos(rel);
             // Lot P10.97: a ground moving target mode (the only way a pulse-Doppler radar sees
             // vehicles) cancels the ground clutter down to a slower radial speed.
-            if radial.abs() < if dom == LAND { GMTI_NOTCH } else { NOTCH } { return 0.0; }
+            if radial.abs() < if dom == LAND { GMTI_NOTCH } else { NOTCH } {
+                // Lot P10.97 bis: a SAR image shows what stands still, ahead and within its reach.
+                let ahead = math::wrap_pi(bearing(s, tg) - s.hdg).abs() <= SAR_SECTOR;
+                if !(sar && dom == LAND && ahead && r <= SAR_REACH) { return 0.0; }
+                loss_db += 10.0;
+            }
         }
     } else if dom == SURFACE || dom == AIR && low {
         loss_db += 1.5 * crate::naval::sea_state(c.wind_speed);
@@ -1180,7 +1194,8 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                             }
                             SensorKind::Radar if m.radar.is_some() => {
                                 let rcs = sigs.of.get(&tg.id).map(|&k| sigs.models[k as usize].rcs).unwrap_or([0.0; 4]);
-                                (radar_pd(m.radar.expect("checked"), m.emitter.as_ref(), &jam, &rcs, s, tg, doms[j], r, &env), Class::Detected)
+                                (radar_pd(m.radar.expect("checked"), m.emitter.as_ref(), &jam, &rcs, s, tg, doms[j], r, &env,
+                                    m.domains & SAR != 0 && (second + u64::from(s.id.0) + slot as u64).is_multiple_of(SAR_PERIOD.max(period))), Class::Detected)
                             }
                             _ => (p_detect(m, r), Class::Detected),
                         };
@@ -1261,7 +1276,7 @@ pub(crate) fn detect_munitions(q: Query<&Unit>, clock: Res<Clock>, models: Res<S
                 let r = dist(s, &tg);
                 if r > m.range_max || r > horizon(height(s, dom_s), mu.alt.max(1.0)) { continue; }
                 let sigma = wmodels.0.get(mu.weapon as usize).map(|w| w.rcs).filter(|x| *x > 0.0).unwrap_or(0.1);
-                let p = radar_pd(rp, m.emitter.as_ref(), &jam, &[sigma; 4], s, &tg, AIR, r, &env);
+                let p = radar_pd(rp, m.emitter.as_ref(), &jam, &[sigma; 4], s, &tg, AIR, r, &env, false);
                 if p > 0.0 && uniform(clock.seed, Stream::Detection, t.0 ^ 0x5EED, (u64::from(s.id.0) << 8) | slot as u64, u64::from(mu.id)) < p {
                     threats.0.entry(s.side).or_default().insert(mu.id, t);
                 }

@@ -1,7 +1,7 @@
 //! Lot P10.97: what an aircraft sees of vehicles on the ground. The naked eye works on the slant
 //! range (it saw a tank 3 km away from 9 000 m, at night too); a targeting pod tells vehicles from
 //! high up, its thermal channel at night; a radar with a ground moving target mode sees the
-//! vehicles that move, not those that stand still. Played on the reconstructed base.
+//! vehicles that move; its SAR images (one a minute, ahead, 50 km) show those that stand still. Played on the reconstructed base.
 
 use storm_core::engine::sense::Class;
 use storm_core::time::Tick;
@@ -56,5 +56,15 @@ fn a_ground_moving_target_mode_sees_moving_vehicles_only() {
     let moving = sortie("f-16c-block-52", DAY, 6000.0, 0.54, true, true, 3);
     assert!(!moving.is_empty(), "moving column seen by the radar");
     assert!(moving.iter().all(|c| *c != Class::Identified), "a radar contact is not identified: {moving:?}");
-    assert!(sortie("f-16c-block-52", DAY, 6000.0, 0.54, true, false, 3).is_empty(), "standing vehicles stay hidden");
+    assert!(sortie("f-16c-block-52", DAY, 6000.0, 0.54, true, false, 3).is_empty(), "standing vehicles stay hidden beyond the SAR reach");
+}
+
+#[test]
+fn a_sar_image_shows_vehicles_standing_still_within_its_reach() {
+    // 45 km away: beyond the pod's 40 km, within the 50 km of a SAR image (one a minute, ahead).
+    let standing = sortie("f-16c-block-52", DAY, 6000.0, 0.405, true, false, 6);
+    assert!(!standing.is_empty(), "standing company seen on a SAR image");
+    assert!(standing.iter().all(|c| *c != Class::Identified), "a radar contact is not identified: {standing:?}");
+    // The Su-30SM's radar publishes no ground mode: nothing.
+    assert!(sortie("su-30sm", DAY, 6000.0, 0.405, true, false, 6).is_empty());
 }

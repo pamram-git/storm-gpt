@@ -393,7 +393,8 @@ fn sensor(t: &Table) -> Sensor {
         name: s(t, "name").to_string(),
         // Lot P10.97: a radar that publishes a ground moving target mode carries the mark in its
         // kind (the engine then sees moving vehicles with it).
-        kind: if txt_yes(t, "gmti") { format!("{}-gmti", s(t, "kind")) } else { s(t, "kind").to_string() },
+        // Lot P10.97 bis: likewise a published ground-mapping (SAR) mode.
+        kind: format!("{}{}{}", s(t, "kind"), if txt_yes(t, "gmti") { "-gmti" } else { "" }, if txt_yes(t, "sar") { "-sar" } else { "" }),
         range_max: traced(t, "range_max"),
         peak_power: first(t, &["peak_power", "average_power"]),
         // Band letter (IEEE 521; NATO E band 2–3 GHz) as a frequency span.

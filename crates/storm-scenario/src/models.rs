@@ -260,7 +260,9 @@ pub fn radar_model_phys(s: &storm_data::Sensor) -> Option<SensorModel> {
     let domains = if k.contains("surface-targeting") { SURFACE } else if k.contains("ground-surveillance") { SURFACE | LAND }
         else if k.contains("acquisition") { AIR } else { AIR | SURFACE };
     // Lot P10.97: a published ground moving target mode adds the vehicles that move.
-    let domains = if k.ends_with("-gmti") { domains | LAND } else { domains };
+    let domains = if k.contains("-gmti") { domains | LAND } else { domains };
+    // Lot P10.97 bis: a published ground-mapping (SAR) mode shows vehicles standing still.
+    let domains = if k.contains("-sar") { domains | LAND | storm_core::engine::sense::SAR } else { domains };
     let scan = if k.contains("multifunction") { 1.0 } else if airborne { 2.0 } else if k.contains("early-warning") { 10.0 }
         else if k.contains("acquisition") { 6.0 } else { 4.0 };
     let f = s.frequency.as_ref().map(|f| 0.5 * (f.value.0 + f.value.1)).filter(|f| *f > 1e6).unwrap_or(if airborne { 10e9 } else { 3e9 });
