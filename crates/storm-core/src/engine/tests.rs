@@ -864,6 +864,20 @@ fn a_ramjet_anti_ship_missile_keeps_its_range_high_and_loses_it_low() {
     assert!(!shot(&low, jet(5_000.0), ship, 0.85 * 70_000.0).0, "far shorter in thick air");
 }
 
+#[test]
+fn a_glide_bomb_reaches_its_range_from_high_and_falls_short_from_low() {
+    // GBU-39 class (lot P10.87): 129 kg, 111 km from 10 000 m at 250 m/s, no motor.
+    let spec = Spec { mass0: 129.0, diameter: 0.19, motor: Motor::Glide, burn: None, table: vec![Band { alt_min: -100.0, alt_max: 30_000.0, speed: 250.0 }],
+        target_range: 111_000.0, reference: Reference { h_launch: 10_000.0, v_launch: 250.0, gamma0: 0.0, h_target: 0.0, v_target: 0.0 }, profile: NONE };
+    let (w, achieved) = calibrated("SDB", &spec, 1, NONE);
+    assert!((achieved - 111_000.0).abs() < 3_000.0, "{achieved}");
+    let ship = mover(2, 1, 55.0, 18.0, 0.0, 0.0, 0.0);
+    let jet = |alt| mover(1, 0, 55.0, 18.0, alt, 0.0, 250.0);
+    assert!(shot(&w, jet(10_000.0), ship, 0.85 * 111_000.0).0);
+    assert!(!shot(&w, jet(10_000.0), ship, 1.15 * 111_000.0).0);
+    assert!(!shot(&w, jet(3_000.0), ship, 0.5 * 111_000.0).0, "released low, it glides far shorter");
+}
+
 // --- Seekers (lot P5.4) -----------------------------------------------------------------------------
 
 use super::weapons::{Seeker, SeekerKind};

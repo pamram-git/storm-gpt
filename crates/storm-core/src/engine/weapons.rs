@@ -1172,7 +1172,8 @@ fn fly_missile(m: &mut Munition, p: &missile::Params, prof: &missile::Profile, a
         let dive = dist <= (st.v * 6.0).max(2_000.0);
         if !dive {
             let h_cmd = if dist <= prof.terminal_range { prof.terminal_alt } else { m.cruise };
-            a_v = missile::hold_altitude(&st, h_cmd.max(al + 2.0));
+            // A glide bomb glides at its speed down to its dive (lot P10.87).
+            a_v = if missile::is_glider(p) { missile::glide_command(p, &st) } else { missile::hold_altitude(&st, h_cmd.max(al + 2.0)) };
         }
     } else if dist > (st.v * 15.0).max(10_000.0) {
         // Air target far away: mid-course at the target's altitude (the calibration path), then

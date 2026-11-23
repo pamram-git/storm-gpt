@@ -65,6 +65,7 @@ pub struct Templates {
     pub surface_to_air: Reference,
     pub air_launched: Reference,
     pub surface_launched: Reference,
+    pub guided_bomb: Reference,
     pub cruise_land_attack: f64,
     pub cruise_sea_skimming: f64,
     pub terminal_max: f64,
@@ -88,7 +89,7 @@ impl Templates {
         };
         Ok(Templates {
             seeker_air: get("seeker", "active_radar_air")?, seeker_surface: get("seeker", "active_radar_surface")?, seeker_acoustic: get("seeker", "acoustic")?,
-            air_to_air: r("air-to-air-missile")?, surface_to_air: r("surface-to-air-missile")?, air_launched: r("air-launched")?, surface_launched: r("surface-launched")?,
+            air_to_air: r("air-to-air-missile")?, surface_to_air: r("surface-to-air-missile")?, air_launched: r("air-launched")?, surface_launched: r("surface-launched")?, guided_bomb: r("guided-bomb")?,
             cruise_land_attack: get("profile", "cruise_land_attack")?, cruise_sea_skimming: get("profile", "cruise_sea_skimming")?,
             terminal_max: get("profile", "terminal_max")?, terminal_range: get("profile", "terminal_range")?,
         })
@@ -107,6 +108,8 @@ fn reference(kind: &str, t: &Table, tpl: &Templates) -> (Reference, Profile) {
     match kind {
         "air-to-air-missile" => (tpl.air_to_air, flat),
         "surface-to-air-missile" => (tpl.surface_to_air, flat),
+        // A glide bomb (lot P10.87): released at its published altitude if any, else the template's.
+        "guided-bomb" => (Reference { h_launch: val(t, "launch_altitude_max").unwrap_or(tpl.guided_bomb.h_launch), ..tpl.guided_bomb }, flat),
         _ => {
             let air = val(t, "launch_altitude_max").is_some() && val(t, "launch_altitude_min").is_some();
             let cruise = val(t, "cruise_altitude").or(val(t, "terminal_altitude")).unwrap_or(if kind == "land-attack-cruise-missile" { tpl.cruise_land_attack } else { tpl.cruise_sea_skimming });
@@ -121,12 +124,13 @@ fn reference(kind: &str, t: &Table, tpl: &Templates) -> (Reference, Profile) {
 pub fn kinematics(kind: &str, t: &Table, tpl: &Templates) -> Option<Kinematics> {
     let mass0 = val(t, "mass")?;
     let range = val(t, "range_max")?;
-    let speed = val(t, "speed_max").or(val(t, "speed_cruise"))?;
+    let glide = kind == "guided-bomb";
+    let speed = if glide { tpl.guided_bomb.v_launch } else { val(t, "speed_max").or(val(t, "speed_cruise"))? };
     let diameter = val(t, "diameter").unwrap_or(0.2 * storm_core::math::pow(mass0 / 150.0, 1.0 / 3.0));
     let prop = t.get("propulsion").and_then(|q| q.get("value")).and_then(|v| v.as_str()).unwrap_or("");
     let air_breathing = has(prop, &["ramjet", "turbojet", "turbofan"]) || (val(t, "speed_cruise").is_some() && val(t, "speed_max").is_none());
     let (r, profile) = reference(kind, t, tpl);
-    let spec = Spec { mass0, diameter, motor: if air_breathing { Motor::AirBreathing } else { Motor::Rocket }, burn: None,
+    let spec = Spec { mass0, diameter, motor: if glide { Motor::Glide } else if air_breathing { Motor::AirBreathing } else { Motor::Rocket }, burn: None,
         table: vec![Band { alt_min: -100.0, alt_max: 30_000.0, speed }], target_range: range, reference: r, profile };
     let c = calibrate(&spec);
     let p = c.params;
@@ -159,7 +163,7 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>, tpl: &T
     let targets = match kind {
         "air-to-air-missile" | "surface-to-air-missile" => [true, false, false, false],
         "anti-ship-missile" => [false, true, false, false],
-        "land-attack-cruise-missile" | "air-to-surface-missile" | "aircraft-rocket" => [false, true, true, false],
+        "land-attack-cruise-missile" | "air-to-surface-missile" | "aircraft-rocket" | "guided-bomb" => [false, true, true, false],
         k if k.contains("torpedo") => [false, true, false, true],
         k if INDIRECT_MUNITIONS.contains(&k) => [false, false, true, false],
         _ => [false; 4],
@@ -178,7 +182,10 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>, tpl: &T
         warhead_mass: traced("warhead_mass"), explosive_mass: tnt(traced("explosive_mass"), traced("tnt_factor")),
         class: Some(class), guidance: Some(g), targets,
         range_max: traced("range_max"), range_min: traced("range_min"),
-        speed: traced("speed_max").or_else(|| traced("speed_cruise")), rate_of_fire: None,
+        // A glide bomb has no speed of its own: its release speed (template) stands for it (lot P10.87).
+        speed: traced("speed_max").or_else(|| traced("speed_cruise"))
+            .or_else(|| (kind == "guided-bomb").then(|| Traced::new(tpl.guided_bomb.v_launch, c(CALIB_MODEL), storm_data::Confidence::Estimated))),
+        rate_of_fire: None,
         kinematics: kin.map(|k| Traced::new(k, c(CALIB_MODEL), storm_data::Confidence::Estimated)),
         // A published acquisition range comes first (lot P10.48), the template otherwise.
         seeker_range: if class == WeaponClass::Indirect { None } else { traced("seeker_range").or_else(|| seeker_range(g, kind, range, tpl).map(|r| Traced::new(r, c(SEEKER_MODEL), storm_data::Confidence::Estimated))) },

@@ -167,6 +167,21 @@ pub fn step(p: &Params, s: &State, a_v: f64, a_h: f64, dt: f64) -> (State, f64) 
     (State { v: nv, gamma, psi, h, t: s.t + dt, impulse }, horiz)
 }
 
+/// Glider (lot P10.87): no thrust, no burn, no sustainer.
+pub fn is_glider(p: &Params) -> bool { p.thrust == 0.0 && p.burn == 0.0 && p.sustain.is_none() }
+
+/// Minimum speed of a glider as a fraction of its glide speed: below it, it can no longer steer.
+pub const GLIDE_VMIN: f64 = 0.5;
+
+/// Vertical command of a glider: it holds its glide speed (the release speed of its calibration,
+/// `v_min / GLIDE_VMIN`) by pitching down when slow and up when fast, which settles on the descent
+/// angle where drag balances the weight component, the longest glide for its drag.
+pub fn glide_command(p: &Params, s: &State) -> f64 {
+    let v_glide = p.v_min / GLIDE_VMIN;
+    let gamma_d = (0.01 * (s.v - v_glide)).clamp(-0.6, 0.1);
+    1.5 * s.v.max(50.0) * (gamma_d - s.gamma)
+}
+
 /// Vertical command holding an altitude: a vertical speed proportional to the error, limited to
 /// a 24° climb and a 30° descent, followed with a 1.25 s time constant.
 pub fn hold_altitude(s: &State, h_cmd: f64) -> f64 {
@@ -215,7 +230,8 @@ pub fn profile_range(p: &Params, r: &Reference, prof: &Profile, total: f64) -> f
         let to_go = total - x - r.v_target * s.t;
         if to_go <= 0.0 { return total; }
         let h_cmd = if to_go <= prof.terminal_range { prof.terminal_alt } else if prof.cruise_alt > 0.0 { prof.cruise_alt } else { r.h_target };
-        let (ns, dx) = step(p, &s, hold_altitude(&s, h_cmd), 0.0, DT);
+        let a_v = if is_glider(p) { glide_command(p, &s) } else { hold_altitude(&s, h_cmd) };
+        let (ns, dx) = step(p, &s, a_v, 0.0, DT);
         x += dx;
         s = ns;
         if s.h < 0.0 || spent(p, &s) { break; }
@@ -253,7 +269,13 @@ fn burnout_speed(p: &Params, r: &Reference) -> f64 {
 
 /// Motor family.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Motor { Rocket, AirBreathing }
+pub enum Motor {
+    Rocket,
+    AirBreathing,
+    /// No motor (lot P10.87): a guided bomb with a glide kit, released at altitude and speed, that
+    /// trades height for range at its release speed.
+    Glide,
+}
 
 /// What calibration starts from.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -288,16 +310,18 @@ pub fn template(spec: &Spec) -> Params {
     let burn = spec.burn.filter(|b| *b > 0.0).unwrap_or(match spec.motor {
         Motor::Rocket => (3.0 + 3.0 * math::ln(m0 / 60.0)).clamp(2.0, 20.0),
         Motor::AirBreathing => 3.0,
+        Motor::Glide => 0.0,
     });
     let vmax = spec.table.iter().map(|b| b.speed).fold(0.0, f64::max);
     let (mass_bo, sustain) = match spec.motor {
         Motor::Rocket => (m0 * (1.0 - pf), None),
         Motor::AirBreathing => (m0 * 0.9, Some(Sustain { budget: 0.0, table: spec.table.clone() })),
+        Motor::Glide => (m0, None),
     };
     let r = 0.5 * spec.diameter.max(0.05);
     Params { mass0: m0, mass_bo, burn, thrust: 0.0, area: math::PI * r * r, k_drag: 1.0, k_induced: 0.03,
         cn_max: 15.0, n_max: if m0 < 300.0 { 35.0 } else { 25.0 },
-        v_min: if vmax > 450.0 { 300.0 } else { 0.6 * vmax.max(100.0) }, sustain }
+        v_min: if spec.motor == Motor::Glide { GLIDE_VMIN * vmax.max(100.0) } else if vmax > 450.0 { 300.0 } else { 0.6 * vmax.max(100.0) }, sustain }
 }
 
 /// Bisection on a monotonic function: the x in [lo, hi] where f(x) crosses `target`.
@@ -338,6 +362,15 @@ pub fn calibrate(spec: &Spec) -> Calibration {
             p.k_drag = math::exp(lk);
             fit_thrust(&mut p);
         }
+        Motor::Glide => {
+            // No thrust: the glide range falls as drag grows, bisection on log k_drag.
+            let lk = solve(math::ln(0.02), math::ln(50.0), spec.target_range - 1.0, false, 30, &mut |lk| {
+                let mut q = p.clone();
+                q.k_drag = math::exp(lk);
+                profile_range(&q, &r, &spec.profile, spec.target_range)
+            });
+            p.k_drag = math::exp(lk);
+        }
         Motor::AirBreathing => {
             fit_thrust(&mut p);
             // Range grows with the impulse budget.
@@ -366,6 +399,21 @@ mod tests {
             target_range: 120_000.0,
             reference: Reference { h_launch: 10_000.0, v_launch: 250.0, gamma0: 0.0, h_target: 10_000.0, v_target: 250.0 },
             profile: Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 } }
+    }
+
+    /// A guided bomb with a glide kit (lot P10.87): calibrated on its range from the release
+    /// altitude, it glides less far released lower.
+    #[test]
+    fn a_glide_bomb_trades_height_for_range() {
+        let r = |h: f64| Reference { h_launch: h, v_launch: 250.0, gamma0: 0.0, h_target: 0.0, v_target: 0.0 };
+        let spec = Spec { mass0: 129.0, diameter: 0.19, motor: Motor::Glide, burn: None,
+            table: vec![Band { alt_min: -100.0, alt_max: 30_000.0, speed: 250.0 }], target_range: 110_000.0,
+            reference: r(12_000.0), profile: Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 } };
+        let c = calibrate(&spec);
+        assert!(is_glider(&c.params));
+        assert!((c.achieved - 110_000.0).abs() < 3_000.0, "{}", c.achieved);
+        let low = kinematic_range(&c.params, &r(3_000.0));
+        assert!(low < 0.4 * c.achieved && low > 10_000.0, "{low}");
     }
 
     #[test]
