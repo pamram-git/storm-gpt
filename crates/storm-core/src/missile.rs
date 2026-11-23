@@ -24,8 +24,25 @@ pub const G: f64 = 9.80665;
 /// Integration step (s), the engine's 10 Hz munition schedule.
 pub const DT: f64 = 0.1;
 
-/// Standard atmosphere up to 32 km: (speed of sound m/s, density kg/m³).
+/// Standard atmosphere up to 32 km: (speed of sound m/s, density kg/m³), read in a table every
+/// 10 m with linear interpolation (lot P10.75: the missile step asks for it ten times a second
+/// per munition in flight; relative error under 1e-6 against `atmosphere_exact`).
 pub fn atmosphere(h: f64) -> (f64, f64) {
+    const STEP: f64 = 10.0;
+    const LO: f64 = -500.0;
+    const N: usize = 3251; // (32 000 + 500) / 10 + 1
+    static TABLE: std::sync::OnceLock<Vec<(f64, f64)>> = std::sync::OnceLock::new();
+    let t = TABLE.get_or_init(|| (0..N).map(|i| atmosphere_exact(LO + i as f64 * STEP)).collect());
+    let x = (h.clamp(LO, 32_000.0) - LO) / STEP;
+    let i = (x as usize).min(N - 2);
+    let f = x - i as f64;
+    let (a0, r0) = t[i];
+    let (a1, r1) = t[i + 1];
+    (a0 + f * (a1 - a0), r0 + f * (r1 - r0))
+}
+
+/// Standard atmosphere computed directly (the table's source).
+pub fn atmosphere_exact(h: f64) -> (f64, f64) {
     const R: f64 = 287.053;
     let h = h.clamp(-500.0, 32_000.0);
     let (t, p) = if h <= 11_000.0 {
@@ -211,7 +228,10 @@ pub fn profile_range(p: &Params, r: &Reference, prof: &Profile, total: f64) -> f
 pub fn reach(p: &Params, r: &Reference, prof: &Profile) -> f64 {
     if prof.terminal_range <= 0.0 { return kinematic_range(p, r); }
     let hi = 3.0 * profile_range(p, r, &Profile { terminal_range: 0.0, ..*prof }, f64::INFINITY).max(1.0);
-    solve(0.0, hi, 0.5, true, 40, &mut |range| if profile_range(p, r, prof, range) >= range - 1.0 { 0.0 } else { 1.0 })
+    // Bisection down to 5 m (lot P10.75), not a fixed 40 halvings: the launch decision rounds far
+    // coarser, and each try flies the whole profile.
+    let iters = (math::ln(hi.max(10.0) / 5.0) / math::ln(2.0)).ceil().clamp(1.0, 40.0) as u32;
+    solve(0.0, hi, 0.5, true, iters, &mut |range| if profile_range(p, r, prof, range) >= range - 1.0 { 0.0 } else { 1.0 })
 }
 
 /// Full kinematic range at the reference, holding the target altitude.
@@ -355,6 +375,17 @@ mod tests {
         let (a11, r11) = atmosphere(11_000.0);
         assert!((a11 - 295.1).abs() < 0.5 && (r11 - 0.3639).abs() < 0.002);
         assert!((atmosphere(25_000.0).1 - 0.0395).abs() < 0.002);
+    }
+
+    #[test]
+    fn atmosphere_table_matches_the_direct_computation() {
+        let mut h = -500.0;
+        while h <= 32_000.0 {
+            let (a, r) = atmosphere(h);
+            let (ae, re) = atmosphere_exact(h);
+            assert!((a - ae).abs() / ae < 1e-6 && (r - re).abs() / re < 1e-5, "h = {h}");
+            h += 3.7;
+        }
     }
 
     #[test]

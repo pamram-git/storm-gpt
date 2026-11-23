@@ -171,6 +171,8 @@ pub struct RadarPhys {
 /// Signal-to-noise ratio giving a 50 % chance per scan at a false-alarm probability of 10⁻⁶
 /// (Swerling 1: Pd = Pfa^(1/(1+SNR))).
 const PFA: f64 = 1e-6;
+/// ln(PFA).
+const LN_PFA: f64 = -13.815_510_557_964_274;
 fn snr50() -> f64 { math::ln(PFA) / math::ln(0.5) - 1.0 }
 
 impl RadarPhys {
@@ -406,7 +408,7 @@ pub fn horizon(h1: f64, h2: f64) -> f64 { 4120.0 * (math::sqrt(h1.max(0.0)) + ma
 /// in ten, a fourth-power fall-off between.
 fn p_detect(m: &SensorModel, r: f64) -> f64 {
     let x = r / m.range_max.max(1.0);
-    if x <= 0.5 { 1.0 } else if x >= 1.0 { 0.0 } else { 1.0 / (1.0 + 9.0 * math::pow((x - 0.5) / 0.5, 4.0)) }
+    if x <= 0.5 { 1.0 } else if x >= 1.0 { 0.0 } else { 1.0 / (1.0 + 9.0 * math::sq(math::sq((x - 0.5) / 0.5))) }
 }
 
 /// Weather and time for the optics.
@@ -540,9 +542,10 @@ fn optical(m: &SensorModel, sg: &Signature, s: &Unit, tg: &Unit, r: f64, lux: f6
     // "10 km or more" in the scenario means clear air.
     let vis = if c.visibility >= 10_000.0 { 40_000.0 } else { c.visibility } * if ir && !wet { 1.5 } else { 1.0 };
     // Smooth minimum of the lit range and the visibility (fourth-power norm).
-    let shorten = |r0: f64| { let r0 = (r0 * light).max(1.0); 1.0 / math::sqrt(math::sqrt(math::pow(r0, -4.0) + math::pow(vis, -4.0))) };
+    let vis_m4 = 1.0 / math::sq(math::sq(vis));
+    let shorten = |r0: f64| { let r0 = (r0 * light).max(1.0); 1.0 / math::sqrt(math::sqrt(1.0 / math::sq(math::sq(r0)) + vis_m4)) };
     let (rd, rc) = (shorten(det * zd), shorten(cls * zc));
-    let p = if r <= 0.5 * rd { 1.0 } else if r >= rd { 0.0 } else { 1.0 / (1.0 + 9.0 * math::pow((r / rd - 0.5) / 0.5, 4.0)) };
+    let p = if r <= 0.5 * rd { 1.0 } else if r >= rd { 0.0 } else { 1.0 / (1.0 + 9.0 * math::sq(math::sq((r / rd - 0.5) / 0.5))) };
     (p, if r <= rc { Class::Identified } else { Class::Classified })
 }
 
@@ -883,13 +886,14 @@ fn radar_pd(rp: RadarPhys, em: Option<&Emitter>, jam: &[JamSource], rcs: &[f64; 
     } else if dom == LAND {
         loss_db += 10.0;
     }
-    let mut snr = snr50() * math::pow(rp.r50_5m2 / r.max(1.0), 4.0) * (sigma / 5.0) * math::pow(10.0, -loss_db / 10.0);
+    let mut snr = snr50() * math::sq(math::sq(rp.r50_5m2 / r.max(1.0))) * (sigma / 5.0) * math::pow(10.0, -loss_db / 10.0);
     // Noise jamming (lot P5.6): S/(N+J).
     if let Some(em) = em && !jam.is_empty() {
         let js = jam_to_signal(em, sigma, s, tg, r, jam);
         if js > 0.0 { snr = 1.0 / (1.0 / snr.max(1e-30) + js); }
     }
-    math::pow(PFA, 1.0 / (1.0 + snr))
+    // PFA^(1/(1+SNR)) as an exponential (lot P10.75): one transcendental instead of two.
+    math::exp(LN_PFA / (1.0 + snr))
 }
 
 /// ESM intercept of the strongest emitter of a target (lot P4.4): one-way link budget with the
