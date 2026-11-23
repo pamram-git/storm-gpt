@@ -3050,6 +3050,11 @@ function drawStalks(map) {
       const [lon, lat] = ft.geometry.coordinates;
       const merc = maplibregl.MercatorCoordinate.fromLngLat([lon, lat]);
       const ge = terr ? terr.getElevationForLngLat({ lng: lon, lat }, tr) : 0;
+      // A point behind the camera comes out of the projection mirrored, in front of the view (P,
+      // 23/11/2026: zoomed on tanks, the F-16s far behind showed up in the sky ahead): its
+      // homogeneous w is then negative or nil, and it is not drawn.
+      const ws = tr.worldSize, wOf = (e) => pm[3] * merc.x * ws + pm[7] * merc.y * ws + pm[11] * e + pm[15];
+      if (wOf(ge) <= 0 || wOf(ge + p.alt) <= 0) continue;
       const a = tr.coordinatePoint(merc, ge, pm), b = tr.coordinatePoint(merc, ge + p.alt, pm);
       if (b.x < -50 || b.x > w + 50 || b.y < -50 || b.y > h + 50) continue;
       const c = col(p.side);
