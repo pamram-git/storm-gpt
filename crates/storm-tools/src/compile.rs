@@ -304,11 +304,18 @@ fn ir_signatures(platforms: &mut [Platform]) -> Vec<String> {
 /// full-load displacement in tonnes (submerged for submarines). The engine sinks a ship at 0, so
 /// this out-of-action figure stands for the loss of the ship (to be refined).
 pub const STAYING_MODEL: &str = "staying-power-beall-v1";
+/// staying-power-small-craft-v1 (lot P10.106): under `SMALL_CRAFT_T` tonnes.
+pub const STAYING_SMALL_MODEL: &str = "staying-power-small-craft-v1";
+const SMALL_CRAFT_T: f64 = 100.0;
 fn staying_power(t: &Table, domain: Domain) -> Option<Traced<f64>> {
     if !matches!(domain, Domain::Surface | Domain::Subsurface) { return None; }
     let d = first(t, &["displacement_full", "displacement_submerged", "displacement_surfaced"])?.value / 1000.0;
-    let kg = 0.070 * storm_core::math::pow(d, 1.0 / 3.0) * 299.4;
-    Some(Traced::new(kg, Source::Reconstructed { class: 'C', origin: STAYING_MODEL.into() }, Confidence::Estimated))
+    let beall = |d: f64| 0.070 * storm_core::math::pow(d, 1.0 / 3.0) * 299.4;
+    // Under 100 t, proportional to the displacement (staying-power-small-craft-v1, lot P10.106).
+    if d < SMALL_CRAFT_T {
+        return Some(Traced::new(beall(SMALL_CRAFT_T) * d / SMALL_CRAFT_T, Source::Reconstructed { class: 'C', origin: STAYING_SMALL_MODEL.into() }, Confidence::Estimated));
+    }
+    Some(Traced::new(beall(d), Source::Reconstructed { class: 'C', origin: STAYING_MODEL.into() }, Confidence::Estimated))
 }
 
 /// What the engine reads for a platform and storm-dbs does not provide yet.
@@ -329,7 +336,7 @@ fn platform_gaps(domain: Domain, p: &Platform) -> Vec<&'static str> {
             if p.signatures.as_ref().is_none_or(|s| s.value.sonar_active.is_none()) { g.push("surface sonar active (indice de cible)"); }
             if p.propulsion.is_none() { g.push("propulsion et réserves (endurance)"); }
             g.push("montures et soutes d'armes");
-            if p.protection.is_none() { g.push("zones de dégâts par compartiment (une résistance globale, Beall, pour l'instant)"); }
+            if p.protection.is_none() { g.push("zones de dégâts par compartiment (une résistance globale, Beall ou petite coque, pour l'instant)"); }
         }
         Domain::Ground => {
             g.push("blindage par face (RHA équivalent)");
@@ -1098,7 +1105,11 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
                         stores.push(StoreFit { weapon: wk, count, group: Some(g.key.clone()), arcs: 0 });
                         continue;
                     }
-                    let count = traced(b, "count").or_else(|| guns.get(&wk).and_then(|g| first(g, &["magazine", "ready_rounds"])));
+                    // Lot P10.106: `mounts` counts the gun mounts of a ship; each carries the gun's
+                    // published magazine (or its ready rounds).
+                    let per_mount = || guns.get(&wk).and_then(|g| first(g, &["magazine", "ready_rounds"]));
+                    let mounted = traced(b, "mounts").and_then(|m| per_mount().map(|r| Traced { value: m.value * r.value, source: r.source, confidence: r.confidence }));
+                    let count = traced(b, "count").or(mounted).or_else(per_mount);
                     // Firing arcs from the mount's place on the hull (mount-arc-v1).
                     let arcs = b.get("arc").and_then(Value::as_table).and_then(|a| a.get("value")).and_then(Value::as_str).map(mount_arcs).unwrap_or(0);
                     match count {

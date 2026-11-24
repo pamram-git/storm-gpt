@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 45] = [
+pub const MODELS: [Model; 47] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -330,6 +330,20 @@ pub const MODELS: [Model; 45] = [
               0.5887 (sigma_range + sigma_direction) (Grubbs approximation, good while the two deviations \
               stay within a factor two). Lot P10.103 bis.",
     },
+    Model {
+        id: "small-arms-kinetic-v1",
+        doc: "Damage of a machine-gun bullet (calibre under 20 mm, no explosive fill): its muzzle energy \
+              1/2 m v^2, m the published bullet mass, v the muzzle velocity, counted in kg of TNT \
+              (4.184 MJ/kg), the unit of the staying power. A hypothesis of the engine: a ball round does \
+              its harm by penetration, which the TNT-equivalent damage points stand for. Lot P10.106.",
+    },
+    Model {
+        id: "staying-power-small-craft-v1",
+        doc: "Staying power of a craft under 100 t (kg of TNT): proportional to the displacement, joined to \
+              Beall's fit at 100 t (0.070 x 100^(1/3) x 299.4 kg = 97.3 kg). Beall's cube-root law was fitted \
+              on compartmented warships; a small open or single-compartment hull has no reserve of buoyancy \
+              to share, so its resistance grows with its size like its mass. Lot P10.106.",
+    },
 ];
 
 /// Drone categories of endurance-range-v1 (lot P10.88).
@@ -631,12 +645,28 @@ pub fn shell_constant(guns: &[(String, Table)]) -> Option<(f64, Vec<String>)> {
     (!keys.is_empty()).then(|| (math::pow(10.0, logs / keys.len() as f64), keys))
 }
 
+/// Calibre (m) under which a gun fires ball rounds without explosive (lot P10.106).
+pub const SMALL_ARMS_CALIBER: f64 = 0.020;
+
+/// small-arms-kinetic-v1: muzzle energy of a bullet in kg of TNT.
+pub fn small_arms_energy(t: &Table) -> Option<Computed> {
+    if !open_field(t, "round_energy_tnt") { return None; }
+    let d = num(t, "caliber")?;
+    if d >= SMALL_ARMS_CALIBER { return None; }
+    let (m, v) = (num(t, "bullet_mass")?, num(t, "muzzle_velocity")?);
+    let e = 0.5 * m * v * v;
+    Some(Computed { text: None, field: "round_energy_tnt", value: round_sig(e / 4.184e6), unit: "kg", model: MODELS[45].id,
+        inputs: vec!["bullet_mass", "muzzle_velocity"],
+        note: format!("balle sans charge : énergie à la bouche {} kJ comptée en équivalent TNT (4,184 MJ/kg)", format!("{:.1}", e / 1000.0).replace('.', ",")) })
+}
+
 /// shell-fill-v1.
 pub fn shell_fill(t: &Table, k: &Option<(f64, Vec<String>)>) -> Option<Computed> {
     if !open_field(t, "shell_explosive_mass") { return None; }
     let (k, refs) = k.as_ref()?;
     let d = num(t, "caliber")?;
-    if d <= 0.0 { return None; }
+    // A machine gun fires ball rounds, not shells (lot P10.106): small-arms-kinetic-v1.
+    if d <= 0.0 || d < SMALL_ARMS_CALIBER { return None; }
     Some(Computed { text: None,
         field: "shell_explosive_mass", value: round_sig(k * d * d * d), unit: "kg", model: MODELS[10].id, inputs: vec!["caliber"],
         note: format!("obus explosif : k d³, k = {} kg/m³ tiré des charges publiées de {}", k.round(), refs.join(", ")),
@@ -1520,6 +1550,7 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
                 t2.insert(c.field.into(), Value::Table(q));
             }
             computed.extend(tnt_factor(&t2, true));
+            computed.extend(small_arms_energy(t));
             computed.extend(obliquity(t));
             computed.extend(artillery_dispersion(t));
             values += computed.len();
@@ -1730,5 +1761,18 @@ mod tests {
     fn no_reference_target_no_value() {
         let t: Table = "key = \"x\"\n[range_max]\nvalue = 1.0\nunit = \"m\"\nclass = \"P\"\nsource = \"x\"\n".parse().unwrap();
         assert!(compute_object("sensors", &t).is_empty());
+    }
+
+    #[test]
+    fn a_machine_gun_fires_ball_rounds() {
+        let tb = |s: &str| -> Table { s.parse().unwrap() };
+        let pv = |f: &str, v: f64| format!("[{f}]\nvalue = {v:?}\nunit = \"x\"\nclass = \"P\"\nsource = \"x\"\n");
+        let g = ("g".to_string(), tb(&format!("key = \"g\"\n{}{}", pv("caliber", 0.1), pv("shell_explosive_mass", 1.5))));
+        let kord = tb(&format!("key = \"k\"\n{}{}{}", pv("caliber", 0.0127), pv("bullet_mass", 0.0483), pv("muzzle_velocity", 860.0)));
+        assert!(shell_fill(&kord, &shell_constant(&[g])).is_none(), "no explosive fill under 20 mm");
+        let e = small_arms_energy(&kord).unwrap();
+        assert_eq!(e.value, 0.00427); // 0.5 x 0.0483 x 860^2 = 17.9 kJ / 4.184 MJ
+        let cannon = tb(&format!("key = \"c\"\n{}{}{}", pv("caliber", 0.030), pv("bullet_mass", 0.4), pv("muzzle_velocity", 960.0)));
+        assert!(small_arms_energy(&cannon).is_none());
     }
 }

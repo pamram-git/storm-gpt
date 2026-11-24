@@ -1,6 +1,7 @@
 # STORM — scénario de démonstration du théâtre mer Noire (lot P10.104).
 # Nuit de mars 2027, mer calme. L'Ukraine (bleu, le joueur) lance un raid sur le groupe naval russe
-# mouillé devant Sébastopol : six drones de surface Magura V5 partis de l'ouest en deux groupes,
+# mouillé devant Sébastopol : dix drones de surface Magura V5, deux groupes partis de l'ouest et un
+# groupe de quatre venu du sud 20 minutes plus tard, pour arriver ensemble (lot P10.106),
 # deux Bayraktar TB2 qui tournent au large (tourelle à 20 km, 3 000 m sous le plafond) et relaient
 # leur image par la liaison de leur opérateur, une batterie de Neptune sur la presqu'île de Kinbourn.
 # La Russie (rouge, IA, doctrine russe, profil prudent) défend avec une frégate Admiral Grigorovitch,
@@ -11,9 +12,9 @@
 # le poste de commandement de la flotte, cible planifiée connue du camp bleu dès le départ.
 #
 # À regarder : les Neptune contre le patrouilleur et la défense aérienne de la frégate ; le TB2 du
-# nord abattu par la frégate ; les Ka-29 qui chassent les Magura au canon de nuit ; les navires qui
-# tirent à la mitrailleuse Kord guidée par leur viseur thermique ; les Magura qui passent viennent
-# exploser à la flottaison ; les Storm Shadow contre la défense aérienne de Sébastopol.
+# nord abattu par la frégate ; les Ka-29 qui chassent les Magura au canon de nuit ; l'AK-630, le
+# canon de 100 mm et les mitrailleuses lourdes des navires contre les drones ; les Magura qui passent
+# viennent exploser à la flottaison ; les Storm Shadow contre la défense aérienne de Sébastopol.
 
 [scenario]
 name = "Raid sur Sébastopol"
@@ -236,6 +237,17 @@ lat = 44.700
 lon = 32.500
 goto = [44.68, 33.15]
 speed_kt = 35
+roe = "libres"
+[[unit]]
+name = "Magura est"
+platform = "dbs:surface:magura-v5"
+side = "blue"
+count = 4
+lat = 44.300
+lon = 33.300
+goto = [44.63, 33.31]
+speed_kt = 30
+delay_min = 20
 roe = "libres"
 [[unit]]
 name = "Bayraktar sud"

@@ -17,6 +17,7 @@
 //!   storm-tools dbs-compute <storm-dbs>                       derive the class C values with the STORM models (P10.2)
 //!   storm-tools dbs-models                                    list the STORM calculation models
 //!   storm-tools dbs-compile <storm-dbs> <out.bin> [gaps.md]   compile storm-dbs to an engine base (format 10) and list its gaps (P10.3)
+//!   storm-tools dbs-dashboard <storm-dbs> <out.html>          self-contained dashboard of the base (P10.106)
 
 mod dbs;
 mod models;
@@ -25,6 +26,7 @@ mod perf;
 mod weapons;
 mod export;
 mod report;
+mod dashboard;
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -103,8 +105,13 @@ fn main() {
             let text = dbs::report(&c);
             match args.get(3) { Some(out) => std::fs::write(out, &text).map_err(|e| e.to_string()), None => { print!("{text}"); Ok(()) } }
         }
+        Some("dbs-dashboard") if args.len() == 4 => dashboard::page(Path::new(&args[2])).and_then(|(html, raw, packed)| {
+            std::fs::write(&args[3], &html).map_err(|e| format!("{}: {e}", args[3]))?;
+            println!("{}: {} kB (data {} kB, compressed {} kB)", args[3], html.len() / 1000, raw / 1000, packed / 1000);
+            Ok(())
+        }),
         _ => Err("usage: storm-tools export-json <base.bin> <base.json> | import-json <base.json> <base.bin> | export-sqlite <base.bin> <base.db3> \
-                  | check <base.bin> | report <base.bin> | show <base.bin> <name> | symbols <base.bin> | missing <base.bin> | no-comms <base.bin> | dbs-check <storm-dbs> | dbs-report <storm-dbs> [report.md] | dbs-compute <storm-dbs> | dbs-compile <storm-dbs> <out.bin> [gaps.md] | dbs-models".into()),
+                  | check <base.bin> | report <base.bin> | show <base.bin> <name> | symbols <base.bin> | missing <base.bin> | no-comms <base.bin> | dbs-check <storm-dbs> | dbs-report <storm-dbs> [report.md] | dbs-compute <storm-dbs> | dbs-compile <storm-dbs> <out.bin> [gaps.md] | dbs-dashboard <storm-dbs> <out.html> | dbs-models".into()),
     };
     if let Err(e) = r { eprintln!("error: {e}"); std::process::exit(1); }
 }

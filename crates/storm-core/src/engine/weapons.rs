@@ -226,6 +226,18 @@ const GUN_MANOEUVRE: f64 = 0.3;
 /// Presented area of a target to a gun burst (m²).
 fn gun_area(dom: u8) -> f64 { match dom { AIR => 10.0, SURFACE => 600.0, LAND => 8.0, _ => 0.0 } }
 
+/// Area (m²) a ship presents to a gun burst (lot P10.106), from its staying power: the displacement
+/// D found back through Beall's fit (or the small-craft line under 100 t), area ∝ D^(2/3), 600 m²
+/// (the surface area of `gun_area`) for a 4 000 t frigate and above.
+/// TNT equivalent (kg) under which a round is a ball round with no fill (lot P10.106: the
+/// smallest high-explosive shell, 20 mm, carries about 10 g).
+pub const BALL_ROUND_MAX: f64 = 0.008;
+
+pub fn ship_area(dp_max: f64) -> f64 {
+    let d = if dp_max < SMALL_CRAFT_DP { 100.0 * dp_max / SMALL_CRAFT_DP } else { math::pow(dp_max / (0.070 * 299.4), 3.0) };
+    (600.0 * math::pow(d / 4000.0, 2.0 / 3.0)).clamp(1.0, 600.0)
+}
+
 /// A gun burst at its target (lot P5.7): a common aim error (fire-control error plus the target's
 /// unpredicted manoeuvre over the time of flight `tof`) shared by the burst, then each of the
 /// `rounds` rounds lands around it with the dispersion; the expected hits follow from the
@@ -824,7 +836,7 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>,
                    sigs: Res<sense::Signatures>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>, air: Res<super::AirModels>,
-                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs, loiter, vehicles): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>, Res<Loiterers>, Res<super::combat::Vehicles>), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
+                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs, loiter, vehicles, hulls): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>, Res<Loiterers>, Res<super::combat::Vehicles>, Res<super::damage::Hulls>), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
     let t = clock.tick;
     // Nothing to do (the usual case outside combat): no round in flight, no salvo, nothing to reload.
     let busy = !mun.live.is_empty() || !mun.decoys.is_empty() || arsenals.0.values().any(|a| a.launchers.iter().any(|l| l.salvo.is_some() || l.loading.is_some()
@@ -1206,7 +1218,16 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                     let sd = super::motion::distance(units.get(&m.shooter).map(|s| s.lat).unwrap_or(m.lat), units.get(&m.shooter).map(|s| s.lon).unwrap_or(m.lon), u.lat, u.lon);
                     let tof = (t.0.saturating_sub(m.launched.0)) as f64 * crate::time::TICK_S;
                     let rounds = wm.rounds.max(1);
-                    let (k, o) = gun_burst(sd, tof, rounds, n_target, gun_area(dom), wm.explosive / rounds as f64, is_air, &|k| draw(10 + k));
+                    // Lot P10.106: a ship presents an area that grows with its size (a drone boat is not a frigate).
+                    // An unarmoured small craft is also hit by the fragments of a shell bursting close
+                    // aboard (the lethal radius of its fill; a ball round, under 10 g of TNT equivalent, has none).
+                    let per_round = wm.explosive / rounds as f64;
+                    let area = match hulls.0.get(&id) {
+                        Some(h) if dom == SURFACE => ship_area(h.dp_max)
+                            + if h.dp_max < SMALL_CRAFT_DP && per_round >= BALL_ROUND_MAX { { let r = lethal_radius(per_round); math::PI * r * r } } else { 0.0 },
+                        _ => gun_area(dom),
+                    };
+                    let (k, o) = gun_burst(sd, tof, rounds, n_target, area, wm.explosive / rounds as f64, is_air, &|k| draw(10 + k));
                     (cpa, o, None, k)
                 }
                 WeaponKind::Bomb | WeaponKind::Rocket if !is_air => {
@@ -1606,7 +1627,10 @@ pub(crate) fn apply_effects(mut q: Query<&mut Unit>, clock: Res<Clock>, mut pend
                     // operator, as good as sunk (Beall's staying power, fitted on ships, keeps a
                     // one-tonne boat afloat under dozens of 30 mm hits).
                     let uncrewed = comms.fits.get(&uid).is_some_and(|v| v.iter().any(|f| comms.models.get(f.model as usize).is_some_and(|m| m.family == super::comms::OPERATOR_FAMILY)));
-                    let adrift = uncrewed && dom == SURFACE && hull.state_of(super::damage::SysKind::Command) == Some(super::damage::SysState::Destroyed);
+                    // Lot P10.106: so too with its propulsion destroyed (dead in the water, it can no
+                    // longer reach a target).
+                    let gone = |k| hull.state_of(k) == Some(super::damage::SysState::Destroyed);
+                    let adrift = uncrewed && dom == SURFACE && (gone(super::damage::SysKind::Command) || gone(super::damage::SysKind::Propulsion));
                     if super::damage::lost(hull) || adrift { u.alive = false; u.spd = 0.0; log.push(Event::Sunk { t, unit: uid }); }
                 }
                 Outcome::Unharmed => {}
@@ -1843,6 +1867,9 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
                 if done >= goal { break; }
                 if !tr.solved && !models.0.get(l.weapon as usize).is_some_and(|m| m.kind == WeaponKind::Torpedo && m.seeker.is_some()) { break; }
                 let n = (goal - done).min(l.ready + l.reserve).max(1);
+                // Lot P10.106: against a small craft every gun within reach takes a burst, rather than
+                // the longest-ranged mount firing the whole engagement (the Kord beside the AK-725).
+                let n = if small && models.0.get(l.weapon as usize).is_some_and(|m| m.kind == WeaponKind::Gun) { 1 } else { n };
                 // Lot P10.96: a loitering munition is sent to search around where the contact is
                 // believed to be; its operator then picks the best target the video shows.
                 if loiter.0.contains_key(&l.weapon) {

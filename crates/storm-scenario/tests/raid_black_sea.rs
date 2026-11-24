@@ -121,7 +121,7 @@ fn a_ka29_hunts_a_drone_boat_at_night_with_its_guns() {
     let mut t = 0;
     while t < 100 * 60 * 20 && e.unit(magura).is_some_and(|u| u.alive) { t += 100 * 30; e.run_until(Tick(t)); }
     let fired = launches(&e, helix);
-    assert!(fired.iter().any(|w| w.contains("2A42") || w.contains("GShG")), "the helicopter's guns fire at the boat: {fired:?}");
+    assert!(fired.iter().any(|w| w.contains("2A42") || w.contains("GShG") || w.contains("S-8")), "the helicopter's guns or rockets fire at the boat: {fired:?}");
     assert!(!e.unit(magura).unwrap().alive, "the drone boat is put out of action");
 }
 
@@ -135,4 +135,46 @@ fn ships_have_a_night_sight_of_one_kilometre() {
     let twins: Vec<_> = b.sensors.iter().filter(|s| s.key.starts_with("dbs:sensor:ship-thermal-sight")).collect();
     assert!(twins.len() >= 2, "a visible and a thermal channel");
     for s in twins { assert!(s.range_max.as_ref().is_some_and(|r| (r.value - 1000.0).abs() < 1.0), "{} bounded at 1 km", s.key); }
+}
+
+#[test]
+fn small_craft_and_machine_guns() {
+    // Lot P10.106: a one-tonne drone boat holds about 1 kg of TNT (small-craft line joined to Beall
+    // at 100 t), presents a few square metres to a gun, and a machine gun fires ball rounds.
+    let b = base();
+    let sp = b.physics["dbs:surface:magura-v5"].staying_power.as_ref().unwrap().value;
+    assert!((sp - 0.973).abs() < 0.01, "{sp}");
+    let area = storm_core::engine::weapons::ship_area(sp);
+    assert!(area > 1.0 && area < 5.0, "{area}");
+    assert_eq!(storm_core::engine::weapons::ship_area(500.0), 600.0);
+    let kord = b.weapon_physics["dbs:weapon:kord"].explosive_mass.as_ref().unwrap().value;
+    assert!((kord - 0.00427).abs() < 1e-5 && kord < storm_core::engine::weapons::BALL_ROUND_MAX, "{kord}");
+    // Mounts times the gun's belt or magazine: two Kord of 50 rounds, two twin AK-725 of 2 x 550,
+    // two KPV of 40 on the patrol ship.
+    let fleet = r#"
+[scenario]
+name = "fleet"
+start = "2027-03-10T00:30:00Z"
+seed = 1
+[[unit]]
+name = "R"
+platform = "dbs:surface:ropucha"
+side = "red"
+lat = 44.6
+lon = 33.3
+[[unit]]
+name = "K"
+platform = "dbs:surface:project-22160"
+side = "red"
+lat = 44.6
+lon = 33.0
+"#;
+    let l = storm_scenario::file::load(fleet, &b).unwrap();
+    let ready = |unit: &str, w: &str| {
+        let a = l.engine.arsenal(id_of(&l.names, unit)).unwrap();
+        a.launchers.iter().filter(|x| l.engine.weapon_model(x.weapon).is_some_and(|m| m.name.starts_with(w))).map(|x| x.ready + x.reserve).sum::<u32>()
+    };
+    assert_eq!(ready("R", "Kord"), 100);
+    assert_eq!(ready("R", "AK-725"), 2200);
+    assert_eq!(ready("K", "KPV"), 80);
 }

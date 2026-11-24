@@ -231,7 +231,8 @@ pub const INDIRECT_MUNITIONS: [&str; 3] = ["ballistic-missile", "guided-rocket",
 pub fn gun(kind: &str, traced: &dyn Fn(&str) -> Option<Traced<f64>>, targets: [bool; 4]) -> WeaponPhysics {
     let indirect = kind == "howitzer";
     WeaponPhysics {
-        warhead_mass: None, explosive_mass: tnt(traced("shell_explosive_mass"), traced("tnt_factor")),
+        // A machine gun's ball round counts its muzzle energy (small-arms-kinetic-v1, lot P10.106).
+        warhead_mass: None, explosive_mass: tnt(traced("shell_explosive_mass"), traced("tnt_factor")).or_else(|| traced("round_energy_tnt")),
         class: Some(if indirect { WeaponClass::Indirect } else { WeaponClass::Gun }), guidance: Some(Guidance::Unguided),
         targets: if indirect { [false, false, true, false] } else { targets },
         range_max: traced("range_max").or_else(|| traced("range_effective")), range_min: traced("range_min").filter(|_| indirect),
