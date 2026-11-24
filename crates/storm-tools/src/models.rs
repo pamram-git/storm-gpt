@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 44] = [
+pub const MODELS: [Model; 45] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -320,6 +320,14 @@ pub const MODELS: [Model; 44] = [
         doc: "Endurance of a turboprop transport that publishes its ferry range and cruise speed but no endurance: \
               ferry range / cruise speed, the time flown at that speed until the fuel is gone (the loiter flow taken \
               as the cruise flow, a cautious approximation). Inverse of endurance-range-v1. Lot P10.98.",
+    },
+    Model {
+        id: "rocket-dispersion-v1",
+        doc: "Circular error probable at maximum range of an unguided artillery rocket that publishes its \
+              probable deviations in range and direction as fractions of the range (Soviet practice, 1/n): \
+              each probable deviation E becomes a standard deviation sigma = E / 0.6745, and the CEP is \
+              0.5887 (sigma_range + sigma_direction) (Grubbs approximation, good while the two deviations \
+              stay within a factor two). Lot P10.103 bis.",
     },
 ];
 
@@ -1232,6 +1240,17 @@ fn artillery_dispersion(t: &Table) -> Option<Computed> {
         note: "0,64 % de la portée maximale (obus de 155 mm M107 : 95,9 m à 15 km, tir non réglé, NPS 2016)".into() })
 }
 
+/// rocket-dispersion-v1: CEP at maximum range of an unguided rocket from its probable deviations.
+fn rocket_dispersion(t: &Table) -> Option<Computed> {
+    if t.get("kind").and_then(Value::as_str) != Some("artillery-rocket") || !open_field(t, "cep") { return None; }
+    let (r, er, ed) = (num(t, "range_max")?, num(t, "deviation_range")?, num(t, "deviation_direction")?);
+    let (sr, sd) = (er * r / 0.6745, ed * r / 0.6745);
+    Some(Computed { text: None, field: "cep", value: (0.5887 * (sr + sd)).round(), unit: "m", model: MODELS[44].id,
+        inputs: vec!["range_max", "deviation_range", "deviation_direction"],
+        note: format!("écarts probables {:.0} m en portée et {:.0} m en direction à {:.1} km, écarts types {:.0} m et {:.0} m, ECP = 0,5887 × leur somme",
+            er * r, ed * r, r / 1000.0, sr, sd).replace('.', ",") })
+}
+
 /// obliquity-v1: penetration at normal incidence of a weapon published at an angle.
 fn obliquity(t: &Table) -> Vec<Computed> {
     let (Some(p), Some(a)) = (num(t, "penetration_oblique"), num(t, "penetration_angle")) else { return vec![] };
@@ -1427,6 +1446,7 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
             let mut computed: Vec<Computed> = Vec::new();
             computed.extend(tnt_factor(&t, false));
             computed.extend(shaped_charge(&t, &sc));
+            computed.extend(rocket_dispersion(&t));
             for step in [0, 1, 2] {
                 let c = match step { 0 => torpedo_mass(&t, &rho), 1 => warhead_fill(&t, &wf), _ => explosive_fill(&t, &fr) };
                 if let Some(c) = c {
@@ -1514,6 +1534,17 @@ mod tests {
     use super::*;
 
     const IRBIS: &str = "key = \"irbis-e\"\nname = \"N035 Irbis-E\"\n\n[range_ref_rcs]\nvalue = 3.0\nunit = \"m2\"\nclass = \"P\"\nsource = \"x\"\n\n[range_max]\nvalue = 350000.0\nunit = \"m\"\nclass = \"P\"\nsource = \"x\"\n";
+
+    #[test]
+    fn rocket_dispersion_from_probable_deviations() {
+        let t: Table = "key = \"r\"\nkind = \"artillery-rocket\"\n[range_max]\nvalue = 20000.0\nclass = \"P\"\n[deviation_range]\nvalue = 0.003\nclass = \"P\"\n[deviation_direction]\nvalue = 0.004\nclass = \"P\"\n".parse().unwrap();
+        let c = rocket_dispersion(&t).unwrap();
+        // E = 60 m and 80 m, sigma = 89 m and 118.6 m, CEP = 0.5887 * 207.6 = 122 m
+        assert_eq!(c.value, 122.0);
+        assert_eq!(c.model, "rocket-dispersion-v1");
+        let howitzer: Table = "key = \"h\"\nkind = \"howitzer\"\n[range_max]\nvalue = 20000.0\nclass = \"P\"\n[deviation_range]\nvalue = 0.003\nclass = \"P\"\n[deviation_direction]\nvalue = 0.004\nclass = \"P\"\n".parse().unwrap();
+        assert!(rocket_dispersion(&howitzer).is_none());
+    }
 
     #[test]
     fn range_norm_follows_radar_equation() {
