@@ -202,10 +202,11 @@ if ($Skip -notcontains "ocean") {
     if ($LASTEXITCODE -ne 0) { Log "ERROR: Copernicus Marine login failed"; $errors++ }
   } else { Log "Copernicus Marine: already logged in" }
   for ($y = $FirstYear; $y -le $LastYear; $y++) {
-    foreach ($v in @(@("tem", "thetao"), @("sal", "so"))) {
+    # Dataset ids of the product: "temp" for temperature, "sal" for salinity (files keep tem / sal).
+    foreach ($v in @(@("tem", "thetao", "temp"), @("sal", "so", "sal"))) {
       $file = "blk_$($v[0])_my_P1M_$y.nc"
       if (Test-Path (Join-Path $Src "ocean\$file")) { continue }
-      & $cm subset --dataset-id "cmems_mod_blk_phy-$($v[0])_my_2.5km_P1M-m" --variable $v[1] `
+      & $cm subset --dataset-id "cmems_mod_blk_phy-$($v[2])_my_2.5km_P1M-m" --variable $v[1] `
         --start-datetime "$y-01-01T00:00:00" --end-datetime "$y-12-31T23:59:59" `
         --output-directory (Join-Path $Src "ocean") --output-filename $file --disable-progress-bar 2>&1 |
         ForEach-Object { "$_" } | Select-Object -Last 3 | ForEach-Object { Write-Host "  $_" }
