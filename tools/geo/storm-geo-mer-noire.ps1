@@ -238,14 +238,27 @@ if ($Skip -notcontains "vector") {
     }
     if (-not $build) { Log "ERROR: no Protomaps daily build found in the last 8 days"; $errors++ }
     else {
+      # Written under another name, then renamed: an interrupted extract is never taken as done.
       $dest = Join-Path $Root "sources\vector\mer-noire-z14-$build.pmtiles"
-      $errors += Run "Protomaps $build, theatre extract" { & $exe extract "https://build.protomaps.com/$build.pmtiles" $dest --bbox=26,40,42,49 --maxzoom=14 }
+      $part = "$dest.part"
+      if (Test-Path $part) { Remove-Item -Force $part }
+      $e = Run "Protomaps $build, theatre extract" { & $exe extract "https://build.protomaps.com/$build.pmtiles" $part --bbox=26,40,42,49 --maxzoom=14 }
+      if ($e -eq 0) { Move-Item -Force $part $dest } else { $errors += $e }
     }
   }
 }
 
 # 7. Build: the same Python tools as the Baltic, with the theatre "mer-noire".
 if ($Skip -notcontains "build") {
+  # The Python of the Baltic build (lots P2, P3) must have these modules.
+  $ErrorActionPreference = "Continue"
+  & $Python -c "import rasterio, numpy, h5py, PIL, pmtiles" 2>$null
+  $ok = ($LASTEXITCODE -eq 0)
+  $ErrorActionPreference = "Stop"
+  if (-not $ok) {
+    Log "ERROR: '$Python' lacks rasterio, numpy, h5py, Pillow or pmtiles. Give the Python used for the Baltic with -Python, or install them: $Python -m pip install rasterio numpy h5py pillow pmtiles"
+    exit 1
+  }
   if ($errors) { Log "Downloads had $errors errors: run the script again before the build (nothing is downloaded twice)."; exit 1 }
   $prep = Join-Path $Root "mer-noire"
   $steps = @(
