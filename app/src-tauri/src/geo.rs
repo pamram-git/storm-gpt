@@ -4,8 +4,9 @@
 //!
 //! Data folder: environment variable `STORM_GEO`, else `geo` next to the executable, else
 //! `D:\STORM-geo` (decision of P, 17/11/2026: outside pCloud). Expected layout:
-//! `display/baltique-elevation.pmtiles`, `sources/vector/baltique-z14-<date>.pmtiles` and,
-//! optionally, `sources/vector/europe-z8-<date>.pmtiles` (coarse map beyond the theatre).
+//! `display/<theatre>-elevation.pmtiles`, `sources/vector/<theatre>-z14-<date>.pmtiles` per
+//! theatre (`baltique`, `mer-noire` since lot P10.99) and, optionally,
+//! `sources/vector/europe-z8-<date>.pmtiles` (coarse map beyond the theatre).
 
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
@@ -24,10 +25,22 @@ pub fn root() -> PathBuf {
     PathBuf::from(r"D:\STORM-geo")
 }
 
+#[derive(serde::Serialize, Clone)]
+pub struct Theatre {
+    /// Name used in the file names (`baltique`, `mer-noire`…).
+    name: String,
+    elevation: Option<String>,
+    vector: Option<String>,
+    /// Bounds of the vector extract [west, south, east, north] (degrees), from its header.
+    vector_bounds: Option<[f64; 4]>,
+    landcover: Option<String>,
+}
+
 #[derive(serde::Serialize)]
 pub struct GeoInfo {
     root: String,
-    /// Paths relative to the root, `/`-separated, or null when missing.
+    /// Paths relative to the root, `/`-separated, or null when missing: those of the theatre
+    /// shown first (the Baltic when present).
     elevation: Option<String>,
     vector: Option<String>,
     /// Bounds of the theatre extract [west, south, east, north] (degrees), from its header.
@@ -36,35 +49,61 @@ pub struct GeoInfo {
     overview: Option<String>,
     /// Land-cover display tiles (lot P3.5).
     landcover: Option<String>,
+    /// Every theatre of the data folder (lot P10.99): the map switches to the one where the
+    /// simulation takes place.
+    theatres: Vec<Theatre>,
     /// Map theme forced by the environment variable `STORM_THEME` (tests, screenshots).
     theme: Option<String>,
     /// Symbology forced by `STORM_SYMBOLOGY` (`app6` or `ntds`; tests, screenshots).
     symbology: Option<String>,
 }
 
+/// Theatres of the data folder: a vector extract `sources/vector/<name>-z14-<date>.pmtiles`,
+/// with `display/<name>-elevation.pmtiles` and `display/<name>-landcover.pmtiles` when present.
+/// The Baltic first, then by name.
+pub fn theatres(root: &Path) -> Vec<Theatre> {
+    let names: Vec<String> = std::fs::read_dir(root.join("sources").join("vector")).map(|it| {
+        it.filter_map(|e| e.ok()?.file_name().into_string().ok()).collect()
+    }).unwrap_or_default();
+    let mut found: Vec<String> = names.iter()
+        .filter(|n| n.ends_with(".pmtiles") && !n.starts_with("europe-z") && !n.starts_with("combat-z"))
+        .filter_map(|n| n.split_once("-z1").map(|(t, _)| t.to_string()))
+        .collect();
+    found.sort_by_key(|t| (t != "baltique", t.clone()));
+    found.dedup();
+    found.into_iter().map(|name| {
+        // Most recent extract (file names end with the build date).
+        let prefix = format!("{name}-z14-");
+        let mut v: Vec<&String> = names.iter().filter(|n| n.starts_with(&prefix) && n.ends_with(".pmtiles")).collect();
+        v.sort();
+        let vector = v.pop().map(|n| format!("sources/vector/{n}"));
+        let vector_bounds = vector.as_ref().and_then(|v| pmtiles_bounds(&root.join(v)));
+        let file = |kind: &str| Some(format!("display/{name}-{kind}.pmtiles")).filter(|p| root.join(p).is_file());
+        Theatre { elevation: file("elevation"), landcover: file("landcover"), vector, vector_bounds, name }
+    }).collect()
+}
+
 /// What the map can load from the data folder.
 #[tauri::command]
 pub fn geo_info() -> GeoInfo {
     let root = root();
-    let elevation = Some("display/baltique-elevation.pmtiles".to_string()).filter(|p| root.join(p).is_file());
-    let landcover = Some("display/baltique-landcover.pmtiles".to_string()).filter(|p| root.join(p).is_file());
-    // Most recent Protomaps extracts (file names end with the build date).
-    let latest = |prefix: &str| {
-        std::fs::read_dir(root.join("sources").join("vector")).ok().and_then(|it| {
-            let mut names: Vec<String> = it
-                .filter_map(|e| e.ok()?.file_name().into_string().ok())
-                .filter(|n| n.starts_with(prefix) && n.ends_with(".pmtiles"))
-                .collect();
-            names.sort();
-            names.pop().map(|n| format!("sources/vector/{n}"))
-        })
-    };
-    let vector = latest("baltique-z14-");
-    let overview = latest("europe-z");
-    let vector_bounds = vector.as_ref().and_then(|v| pmtiles_bounds(&root.join(v)));
+    let theatres = theatres(&root);
+    let first = theatres.first().cloned();
+    let overview = std::fs::read_dir(root.join("sources").join("vector")).ok().and_then(|it| {
+        let mut names: Vec<String> = it
+            .filter_map(|e| e.ok()?.file_name().into_string().ok())
+            .filter(|n| n.starts_with("europe-z") && n.ends_with(".pmtiles"))
+            .collect();
+        names.sort();
+        names.pop().map(|n| format!("sources/vector/{n}"))
+    });
     let theme = std::env::var("STORM_THEME").ok();
     let symbology = std::env::var("STORM_SYMBOLOGY").ok();
-    GeoInfo { root: root.display().to_string(), elevation, vector, vector_bounds, overview, landcover, theme, symbology }
+    let (elevation, vector, vector_bounds, landcover) = match first {
+        Some(t) => (t.elevation, t.vector, t.vector_bounds, t.landcover),
+        None => (None, None, None, None),
+    };
+    GeoInfo { root: root.display().to_string(), elevation, vector, vector_bounds, overview, landcover, theatres, theme, symbology }
 }
 
 /// Bounds stored in a PMTiles v3 header: four little-endian i32 at byte 102, in 1e-7 degrees.
@@ -159,5 +198,23 @@ mod tests {
     fn decoding() {
         assert_eq!(percent_decode("sources/vector/a%20b.pmtiles"), "sources/vector/a b.pmtiles");
         assert_eq!(percent_decode("x%2"), "x%2");
+    }
+
+    #[test]
+    fn theatres_found_by_their_vector_extract() {
+        let root = std::env::temp_dir().join(format!("storm-theatres-{}", std::process::id()));
+        std::fs::create_dir_all(root.join("sources").join("vector")).unwrap();
+        std::fs::create_dir_all(root.join("display")).unwrap();
+        for n in ["mer-noire-z14-20261124.pmtiles", "baltique-z14-20261117.pmtiles", "baltique-z14-20261120.pmtiles",
+                  "europe-z8-20261120.pmtiles", "combat-z15-20261117.pmtiles", "notes.txt"] {
+            std::fs::write(root.join("sources").join("vector").join(n), b"x").unwrap();
+        }
+        std::fs::write(root.join("display").join("mer-noire-elevation.pmtiles"), b"x").unwrap();
+        let t = theatres(&root);
+        assert_eq!(t.iter().map(|t| t.name.as_str()).collect::<Vec<_>>(), vec!["baltique", "mer-noire"]);
+        assert_eq!(t[0].vector.as_deref(), Some("sources/vector/baltique-z14-20261120.pmtiles"));
+        assert_eq!(t[0].elevation, None);
+        assert_eq!(t[1].elevation.as_deref(), Some("display/mer-noire-elevation.pmtiles"));
+        std::fs::remove_dir_all(&root).unwrap();
     }
 }

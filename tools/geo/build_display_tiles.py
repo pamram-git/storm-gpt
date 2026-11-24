@@ -22,8 +22,9 @@ from PIL import Image
 from rasterio.transform import from_bounds
 from rasterio.warp import reproject, Resampling
 
-THEATRE = (9.0, 53.0, 31.0, 66.0)
-COMBAT = (17.0, 53.0, 29.0, 60.0)
+# Extents of the theatre and of its 30 m combat zone: read from the prepared grids (main, init).
+THEATRE = [9.0, 53.0, 31.0, 66.0]
+COMBAT = [17.0, 53.0, 29.0, 60.0]
 HALF = 20037508.342789244          # half the Web Mercator world width (m)
 SIZE = 256
 
@@ -64,6 +65,8 @@ def init(prepared):
     SOURCES["450"] = rasterio.open(os.path.join(prepared, "elevation-450m.tif"))
     SOURCES["90"] = rasterio.open(os.path.join(prepared, "elevation-90m.vrt"))
     SOURCES["30"] = rasterio.open(os.path.join(prepared, "elevation-30m.vrt"))
+    b = SOURCES["30"].bounds
+    COMBAT[:] = [b.left, b.bottom, b.right, b.top]
 
 
 def warp(src, z, x, y, resampling):
@@ -95,7 +98,7 @@ def work_path(work, z, x, y):
     return os.path.join(work, str(z), str(x), f"{y}.webp")
 
 
-def pack(work, out, maxzoom):
+def pack(work, out, maxzoom, name="baltique"):
     from pmtiles.tile import zxy_to_tileid, TileType, Compression
     from pmtiles.writer import Writer
     rows = sorted((zxy_to_tileid(z, x, y), work_path(work, z, x, y)) for z, x, y in tiles(maxzoom))
@@ -109,8 +112,8 @@ def pack(work, out, maxzoom):
             {"tile_type": TileType.WEBP, "tile_compression": Compression.NONE,
              "min_zoom": 0, "max_zoom": maxzoom,
              "min_lon_e7": int(w * 1e7), "min_lat_e7": int(s * 1e7), "max_lon_e7": int(e * 1e7), "max_lat_e7": int(n * 1e7),
-             "center_zoom": 6, "center_lon_e7": int(21.0 * 1e7), "center_lat_e7": int(57.0 * 1e7)},
-            {"name": "STORM baltique elevation", "format": "webp", "encoding": "terrarium",
+             "center_zoom": 6, "center_lon_e7": int((w + e) / 2 * 1e7), "center_lat_e7": int((s + n) / 2 * 1e7)},
+            {"name": f"STORM {name} elevation", "format": "webp", "encoding": "terrarium",
              "attribution": "Copernicus DEM (c) DLR, Airbus, ESA/EU; EMODnet Bathymetry",
              "description": "Land + sea elevation, Terrarium encoding, built by tools/geo/build_display_tiles.py"})
     os.replace(out + ".part", out)
@@ -124,6 +127,10 @@ def main():
     ap.add_argument("--budget", type=float, default=1e9)
     ap.add_argument("--pack-to", help="write the archive here first (fast local disk), then copy it to OUT yourself")
     a = ap.parse_args()
+    with rasterio.open(os.path.join(a.prepared, "elevation-450m.tif")) as src:
+        THEATRE[:] = [round(src.bounds.left), round(src.bounds.bottom), round(src.bounds.right), round(src.bounds.top)]
+    # Theatre name from the archive name: display/<theatre>-elevation.pmtiles.
+    name = os.path.basename(a.out).split("-elevation")[0]
     deadline = time.time() + a.budget
     work = a.out + ".work-webp"
     todo = [t for t in tiles(a.maxzoom) if not os.path.exists(work_path(work, *t))]
@@ -147,7 +154,7 @@ def main():
             print(f"out of time: {n} tiles written, {left} left", flush=True)
             return 3
     target = a.pack_to or a.out
-    count = pack(work, target, a.maxzoom)
+    count = pack(work, target, a.maxzoom, name)
     size = os.path.getsize(target)
     print(f"done: {count} tiles, {size / 1e6:.0f} MB -> {target}", flush=True)
     return 0

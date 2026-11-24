@@ -20,7 +20,7 @@
 //!   storm formations <base.bin> <text|nation>        imported formations of the base and their vehicles (P6.3)
 //!   storm tl-build <theatre> <season 0-3|all> <lat0> <lon0> <lat1> <lon1> [max depth m]
 //!                                                    precomputed sonar transmission-loss tables of an area
-//!                                                    (decision of P, 21/11/2026), merged into ocean/baltic-sound.stl
+//!                                                    (decision of P, 21/11/2026), merged into ocean/<sea>-sound.stl
 //!   storm strike-bench <base.bin> [trials]          strike bench: munition families against sites, troops, tanks, ship (P10.91)
 //!   storm version
 
@@ -42,32 +42,42 @@ fn load_base(p: &str) -> storm_data::Base {
 
 fn arg<T: std::str::FromStr>(args: &[String], i: usize, default: T) -> T { args.get(i).and_then(|s| s.parse().ok()).unwrap_or(default) }
 
-/// Ocean climatology of a theatre folder, with its precomputed transmission-loss tables when present.
+/// Ocean climatologies of a data folder (`ocean/*-sound.stoc`: Baltic, Black Sea…), with their
+/// precomputed transmission-loss tables (`ocean/*-sound.stl`) when present.
 fn attach_ocean(e: &mut storm_core::engine::Engine, dir: &str) -> Result<bool, String> {
-    let oc = std::path::Path::new(dir).join("ocean").join("baltic-sound.stoc");
-    if !oc.is_file() { return Ok(false); }
-    e.set_ocean(std::sync::Arc::new(storm_geo::ocean::Ocean::open(&oc)?));
-    let tl = oc.with_extension("stl");
-    if let Ok(b) = std::fs::read(&tl) {
-        match e.acoustics().import(&b) { Ok(n) => println!("sonar tables: {n} precomputed"), Err(x) => eprintln!("{}: {x} (tables computed on demand)", tl.display()) }
+    if storm_geo::ocean::Oceans::files(dir, "stoc").is_empty() { return Ok(false); }
+    let oceans = storm_geo::ocean::Oceans::open_dir(dir)?;
+    println!("seas: {}", oceans.names().join(", "));
+    e.set_ocean(std::sync::Arc::new(oceans));
+    let mut tables = storm_geo::ocean::Oceans::files(dir, "stl");
+    tables.sort();
+    for tl in tables {
+        if let Ok(b) = std::fs::read(&tl) {
+            match e.acoustics().import(&b) { Ok(n) => println!("sonar tables: {n} precomputed ({})", tl.display()), Err(x) => eprintln!("{}: {x} (tables computed on demand)", tl.display()) }
+        }
     }
     Ok(true)
 }
 
 /// storm tl-build: precomputes the transmission-loss tables of every sea cell of an area, for
 /// the depths in 10 m steps down to the sea floor (or `max depth`), the seasons (winter, spring,
-/// summer, autumn) and the three stored sea states; merges them into `ocean/baltic-sound.stl`.
+/// summer, autumn) and the three stored sea states; merges them into the tables of the sea that
+/// covers the centre of the area (`ocean/baltic-sound.stl`, `ocean/black-sea-sound.stl`…).
 fn tl_build(args: &[String]) -> Result<(), String> {
     use storm_core::engine::sense::{Acoustics, TL_CELL};
     use storm_core::math::DEG;
     let dir = &args[2];
-    let oc = std::path::Path::new(dir).join("ocean").join("baltic-sound.stoc");
+    let seasons: Vec<u8> = if args[3] == "all" { (0..4).collect() } else { vec![args[3].parse::<u8>().ok().filter(|s| *s < 4).ok_or("season: 0 (winter) to 3 (autumn), or all")?] };
+    let (la0, lo0, la1, lo1): (f64, f64, f64, f64) = (arg(args, 4, 54.0), arg(args, 5, 13.0), arg(args, 6, 60.0), arg(args, 7, 24.0));
+    // Only the sea that covers the centre of the area: its own file, its own tables.
+    let seas = storm_geo::ocean::Oceans::open_dir(dir)?;
+    let (sea, _) = seas.sea_at((la0 + la1) / 2.0, (lo0 + lo1) / 2.0).ok_or("no sea climatology covers the centre of the area")?;
+    let oc = std::path::Path::new(dir).join("ocean").join(format!("{sea}-sound.stoc"));
+    println!("sea: {sea} ({})", oc.display());
     let ocean = std::sync::Arc::new(storm_geo::ocean::Ocean::open(&oc)?);
     let ac = Acoustics::new(ocean.clone());
     let out = oc.with_extension("stl");
     if let Ok(b) = std::fs::read(&out) { println!("existing tables: {}", ac.import(&b)?); }
-    let seasons: Vec<u8> = if args[3] == "all" { (0..4).collect() } else { vec![args[3].parse::<u8>().ok().filter(|s| *s < 4).ok_or("season: 0 (winter) to 3 (autumn), or all")?] };
-    let (la0, lo0, la1, lo1): (f64, f64, f64, f64) = (arg(args, 4, 54.0), arg(args, 5, 13.0), arg(args, 6, 60.0), arg(args, 7, 24.0));
     let zmax: f64 = arg(args, 8, 300.0);
     let cell = |deg: f64| (deg * DEG / TL_CELL).floor() as i32;
     let mut keys = Vec::new();

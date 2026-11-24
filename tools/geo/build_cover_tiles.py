@@ -80,7 +80,7 @@ def work_path(work, z, x, y):
     return os.path.join(work, str(z), str(x), f"{y}.png")
 
 
-def pack(work, out, box, maxzoom):
+def pack(work, out, box, maxzoom, name="baltique"):
     from pmtiles.tile import zxy_to_tileid, TileType, Compression
     from pmtiles.writer import Writer
     rows = sorted((zxy_to_tileid(z, x, y), work_path(work, z, x, y)) for z, x, y in tiles(box, maxzoom))
@@ -93,8 +93,8 @@ def pack(work, out, box, maxzoom):
         wr.finalize(
             {"tile_type": TileType.PNG, "tile_compression": Compression.NONE, "min_zoom": 5, "max_zoom": maxzoom,
              "min_lon_e7": int(w * 1e7), "min_lat_e7": int(s * 1e7), "max_lon_e7": int(e * 1e7), "max_lat_e7": int(n * 1e7),
-             "center_zoom": 7, "center_lon_e7": int(21.0 * 1e7), "center_lat_e7": int(55.0 * 1e7)},
-            {"name": "STORM baltique land cover", "format": "png",
+             "center_zoom": 7, "center_lon_e7": int((w + e) / 2 * 1e7), "center_lat_e7": int((s + n) / 2 * 1e7)},
+            {"name": f"STORM {name} land cover", "format": "png",
              "attribution": "ESA WorldCover 2021 v200 (CC BY 4.0)",
              "description": "WorldCover classes, built by tools/geo/build_cover_tiles.py"})
     os.replace(out + ".part", out)
@@ -132,7 +132,7 @@ def main():
             print(f"out of time: {n} tiles written, {left} left", flush=True)
             return 3
     target = a.pack_to or a.out
-    count = pack(work, target, box, a.maxzoom)
+    count = pack(work, target, box, a.maxzoom, os.path.basename(a.out).split("-landcover")[0])
     print(f"done: {count} tiles, {os.path.getsize(target) / 1e6:.0f} MB -> {target}", flush=True)
     return 0
 

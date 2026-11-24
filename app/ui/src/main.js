@@ -678,6 +678,12 @@ async function startSim(map) {
       for (const [seq, t0] of SIM.sent) {
         if (f.lastSeq >= seq) { SIM.latency = performance.now() - t0; SIM.sent.delete(seq); }
       }
+      // Lot P10.99: first picture of a new world, the map goes to its theatre (Baltic, Black Sea…).
+      if (SIM.placeTheatre && f.units.length && SIM.theatreAt) {
+        SIM.placeTheatre = false;
+        const live = f.units.filter((u) => u.alive);
+        if (live.length) SIM.theatreAt(live.reduce((a, u) => a + u.lat, 0) / live.length, live.reduce((a, u) => a + u.lon, 0) / live.length);
+      }
       const src = map.getSource('units');
       const uf = unitFeatures(f), ff = formationFeatures(f);
       if (src) src.setData(uf);
@@ -2663,7 +2669,7 @@ async function start() {
   await Promise.all(['dark', 'light'].map(loadSprite));   // both ready before any theme switch
   let sprite = await loadSprite(THEMES[themeKey].base || 'dark');
   const map = SIM.map = new maplibregl.Map({ container: 'map', style, center: [20.5, 56.6], zoom: 5.4, minZoom: 3.5,
-    maxZoom: 16, maxPitch: 75, maxBounds: [[-5, 45], [45, 72]], attributionControl: false });
+    maxZoom: 16, maxPitch: 75, maxBounds: [[-12, 34], [50, 72]], attributionControl: false });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
   map.addControl(new maplibregl.ScaleControl({ unit: 'metric', maxWidth: 140 }), 'bottom-right');
   map.on('styleimagemissing', (e) => {
@@ -2694,7 +2700,7 @@ async function start() {
     const was3d = !!map.getTerrain();
     if (was3d) map.setTerrain(null);
     map.setStyle(theatreStyle(geo, THEMES[themeKey]), { diff: false });
-    if (was3d) map.once('style.load', () => map.setTerrain({ source: 'terrain', exaggeration: 1.5 }));
+    if (was3d && geo.elevation) map.once('style.load', () => map.setTerrain({ source: 'terrain', exaggeration: 1.5 }));
   };
   map.on('error', (e) => report(`map${e.sourceId ? ' [' + e.sourceId + ']' : ''}${e.error && e.error.url ? ' ' + e.error.url : ''}`, e.error || e));
   map.on('idle', () => { document.getElementById('zoom').textContent = `z ${map.getZoom().toFixed(1)}`; });
@@ -2738,6 +2744,18 @@ async function start() {
       btn.textContent = '2D';
     }
   };
+  // Lot P10.99: several theatres in the data folder; the map shows the one where the simulation
+  // takes place (vector extract, relief and land cover of that theatre).
+  SIM.theatreAt = (lat, lon) => {
+    const th = (geo.theatres || []).find((x) => x.vector_bounds && lon >= x.vector_bounds[0] && lon <= x.vector_bounds[2]
+      && lat >= x.vector_bounds[1] && lat <= x.vector_bounds[3]);
+    if (!th || th.vector === geo.vector) return;
+    Object.assign(geo, { elevation: th.elevation, vector: th.vector, vector_bounds: th.vector_bounds, landcover: th.landcover });
+    lc.disabled = !geo.landcover;
+    btn.disabled = !geo.elevation;
+    restyle();
+    status(th.elevation ? t('status.theatre', geo.root) : t('status.geo_missing', geo.root, t('status.no_elevation')));
+  };
   window.stormMap = map;   // for diagnosis from the developer tools
 }
 
@@ -2758,6 +2776,7 @@ function applyWorld(info) {
   SIM.meta = new Map(info.units.map((u) => [u.id, u]));
   setFormations(info);
   SIM.info = info;
+  SIM.placeTheatre = true;
   SIM.sent.clear(); SIM.latency = null;
   select(map, null);
   addImages(map);

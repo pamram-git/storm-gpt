@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """STORM lot P2.2: build the merged land + sea elevation grids of a theatre.
 
-Usage: prepare_theatre.py SOURCES OUT [--only 90|30|450|manifest] [--budget SECONDS]
+Usage: prepare_theatre.py SOURCES OUT [--theatre NAME] [--only 90|30|450|manifest] [--budget SECONDS]
 
 SOURCES is the folder filled by storm-geo-download.ps1 (dem30/, dem90/, bathy/, vector/).
 OUT receives:
@@ -34,8 +34,11 @@ from rasterio.warp import reproject, Resampling
 from rasterio.windows import Window
 
 VERSION = 1
-THEATRE = dict(west=9, south=53, east=31, north=66)        # whole theatre (E8)
-COMBAT = dict(west=17, south=53, east=29, north=60)        # MVP combat zone (decision of P, 17/11/2026)
+import theatres
+
+NAME = "baltique"
+THEATRE = dict(theatres.THEATRES[NAME]["theatre"])   # whole theatre (E8)
+COMBAT = dict(theatres.THEATRES[NAME]["combat"])     # combat zone (decision of P, 17/11/2026)
 GRIDS = {
     "90": dict(box=THEATRE, per_degree=1200, dem="dem90", file="elevation-90m.tif", block=400),
     "30": dict(box=COMBAT, per_degree=3600, dem="dem30", file="elevation-30m.tif", block=400),
@@ -210,7 +213,7 @@ def manifest(src_dir, out_dir, log, deadline):
     outputs["elevation-450m"] = dict(md5=md5(p450), bytes=os.path.getsize(p450), **stats([p450]))
     json.dump(cache, open(cache_path, "w", encoding="utf-8"))
     m = dict(
-        theatre="baltique", format=VERSION,
+        theatre=NAME, format=VERSION,
         created=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         tool=f"tools/geo/prepare_theatre.py v{VERSION}",
         grids=dict(theatre=THEATRE, combat=COMBAT, crs="EPSG:4326", unit="m (int16)",
@@ -234,8 +237,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("sources"); ap.add_argument("out")
     ap.add_argument("--only", choices=["90", "30", "450", "manifest"])
+    ap.add_argument("--theatre", default="baltique", help="theatre name in theatres.py (default baltique)")
     ap.add_argument("--budget", type=float, default=1e9, help="seconds before a clean stop")
     a = ap.parse_args()
+    global NAME
+    NAME = a.theatre
+    t = theatres.get(NAME)
+    THEATRE.clear(); THEATRE.update(t["theatre"])
+    COMBAT.clear(); COMBAT.update(t["combat"])
     deadline = time.time() + a.budget
     os.makedirs(a.out, exist_ok=True)
     logf = open(os.path.join(a.out, "prepare.log"), "a", encoding="utf-8")

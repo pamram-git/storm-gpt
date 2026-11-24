@@ -1,7 +1,9 @@
-//! Monthly ocean climatology of the Baltic (lot P3.8): sound speed, temperature and salinity
-//! profiles on a grid of about 5 km and 25 levels, built by `tools/geo/build_ocean_grid.py` from
-//! the Copernicus Marine Baltic reanalysis (2014–2023 means). File layout: see that script.
+//! Monthly ocean climatology of a sea (lot P3.8): sound speed, temperature and salinity profiles
+//! on a grid of about 5 km and 25 levels, built by `tools/geo/build_ocean_grid.py` from the
+//! Copernicus Marine reanalyses (2014–2023 means): Baltic (`ocean/baltic-sound.stoc`) and, since
+//! lot P10.99, Black Sea (`ocean/black-sea-sound.stoc`). File layout: see that script.
 //! Months decode on first use and stay in memory (about 5 MB per field and month).
+//! [`Oceans`] gathers the seas of a data folder: a point is answered by the sea that covers it.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -72,6 +74,12 @@ impl Ocean {
     /// Depths of the levels (m, positive downwards).
     pub fn depths(&self) -> &[f64] { &self.depths }
 
+    /// Whether a point (degrees) falls on the grid (cell centres plus half a cell).
+    pub fn covers(&self, lat: f64, lon: f64) -> bool {
+        let (y, x) = ((lat - self.lat0) / self.dlat, (lon - self.lon0) / self.dlon);
+        y >= -0.5 && x >= -0.5 && y <= self.nlat as f64 - 0.5 && x <= self.nlon as f64 - 0.5
+    }
+
     fn block(&self, f: Field, month: usize) -> Result<Arc<Vec<i16>>, String> {
         let key = (f, month);
         if let Some(b) = self.cache.read().unwrap_or_else(|p| p.into_inner()).get(&key) { return Ok(b.clone()); }
@@ -130,6 +138,68 @@ impl storm_core::acoustic::OceanEnv for Ocean {
     fn identity(&self) -> u64 { storm_core::acoustic::fnv1a(&self.bytes) }
 }
 
+/// The ocean climatologies of a data folder (`ocean/*-sound.stoc`, by file name): a point is
+/// answered by the first sea whose grid covers it and has water there.
+pub struct Oceans {
+    seas: Vec<(String, Ocean)>,
+}
+
+impl Oceans {
+    /// Opens every `<dir>/ocean/*-sound.stoc`; an error if there is none or one fails to open.
+    pub fn open_dir(dir: impl AsRef<Path>) -> Result<Oceans, String> {
+        let mut paths = Self::files(dir, "stoc");
+        if paths.is_empty() { return Err("no ocean climatology (ocean/*-sound.stoc)".into()); }
+        paths.sort();
+        let mut seas = Vec::with_capacity(paths.len());
+        for p in paths {
+            let name = p.file_name().and_then(|n| n.to_str()).unwrap_or("").trim_end_matches("-sound.stoc").to_string();
+            seas.push((name, Ocean::open(&p)?));
+        }
+        Ok(Oceans { seas })
+    }
+
+    /// `<dir>/ocean/*-sound.<ext>`, unsorted.
+    pub fn files(dir: impl AsRef<Path>, ext: &str) -> Vec<std::path::PathBuf> {
+        let suffix = format!("-sound.{ext}");
+        std::fs::read_dir(dir.as_ref().join("ocean")).map(|it| {
+            it.filter_map(|e| e.ok().map(|e| e.path()))
+                .filter(|p| p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.ends_with(&suffix)))
+                .collect()
+        }).unwrap_or_default()
+    }
+
+    /// Names of the seas (`baltic`, `black-sea`…), in file order.
+    pub fn names(&self) -> Vec<&str> { self.seas.iter().map(|s| s.0.as_str()).collect() }
+
+    /// The sea whose grid covers a point (degrees).
+    pub fn sea_at(&self, lat: f64, lon: f64) -> Option<(&str, &Ocean)> {
+        self.seas.iter().find(|s| s.1.covers(lat, lon)).map(|s| (s.0.as_str(), &s.1))
+    }
+
+    /// Profile of a field at a point (degrees): see [`Ocean::profile`].
+    pub fn profile(&self, f: Field, month: u32, lat: f64, lon: f64) -> Vec<(f64, f64)> {
+        for (_, o) in &self.seas {
+            if o.covers(lat, lon) {
+                let p = o.profile(f, month, lat, lon);
+                if !p.is_empty() { return p; }
+            }
+        }
+        Vec::new()
+    }
+}
+
+impl storm_core::acoustic::OceanEnv for Oceans {
+    fn profile(&self, lat: f64, lon: f64, month: u32) -> Vec<(f64, f64)> {
+        Oceans::profile(self, Field::SoundSpeed, month, lat / storm_core::math::DEG, lon / storm_core::math::DEG)
+    }
+    /// One sea: the identity of its file (so its precomputed tables stay valid); several: a hash
+    /// of their identities in file order.
+    fn identity(&self) -> u64 {
+        if let [(_, o)] = self.seas.as_slice() { return o.identity(); }
+        let ids: Vec<u8> = self.seas.iter().flat_map(|(_, o)| o.identity().to_le_bytes()).collect();
+        storm_core::acoustic::fnv1a(&ids)
+    }
+}
 
 #[cfg(test)]
 mod tests {
@@ -175,4 +245,35 @@ mod tests {
         assert!(o.profile(Field::SoundSpeed, 1, 60.0, 18.0).is_empty());
         std::fs::remove_file(p).unwrap();
     }
+
+    /// Two seas in one folder: each point is answered by the sea that covers it.
+    #[test]
+    fn oceans_answer_from_the_sea_that_covers_the_point() {
+        use storm_core::acoustic::OceanEnv;
+        let dir = std::env::temp_dir().join(format!("storm-oceans-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("ocean")).unwrap();
+        let north = file();
+        // Same grid moved to 43 N, 32 E: patch lat0 and lon0 (after magic and five u32).
+        let mut south = file();
+        south[28..36].copy_from_slice(&43.0f64.to_le_bytes());
+        south[44..52].copy_from_slice(&32.0f64.to_le_bytes());
+        std::fs::write(dir.join("ocean").join("baltic-sound.stoc"), &north).unwrap();
+        std::fs::write(dir.join("ocean").join("black-sea-sound.stoc"), &south).unwrap();
+        std::fs::write(dir.join("ocean").join("notes.txt"), b"x").unwrap();
+        let o = Oceans::open_dir(&dir).unwrap();
+        assert_eq!(o.names(), vec!["baltic", "black-sea"]);
+        assert_eq!(o.sea_at(54.0, 18.0).map(|s| s.0), Some("baltic"));
+        assert_eq!(o.sea_at(43.0, 32.0).map(|s| s.0), Some("black-sea"));
+        assert!(o.sea_at(48.0, 25.0).is_none());
+        assert_eq!(o.profile(Field::SoundSpeed, 1, 43.0, 32.0), vec![(0.5, 1430.0), (50.0, 1435.0), (100.0, 1445.0)]);
+        assert!(o.profile(Field::SoundSpeed, 1, 48.0, 25.0).is_empty());
+        let one = Ocean::open(dir.join("ocean").join("baltic-sound.stoc")).unwrap();
+        assert_ne!(o.identity(), one.identity());
+        std::fs::remove_file(dir.join("ocean").join("black-sea-sound.stoc")).unwrap();
+        let single = Oceans::open_dir(&dir).unwrap();
+        assert_eq!(single.identity(), one.identity());
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert!(Oceans::open_dir(&dir).is_err());
+    }
+
 }

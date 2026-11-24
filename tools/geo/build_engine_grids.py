@@ -76,6 +76,7 @@ def main():
     ap.add_argument("prepared"); ap.add_argument("out")
     ap.add_argument("--budget", type=float, default=1e9)
     ap.add_argument("--checks", type=int, default=300)
+    ap.add_argument("--checkpoints", default="checkpoints.csv", help="name of the check file written in OUT")
     a = ap.parse_args()
     deadline = time.time() + a.budget
     for l in PER_DEGREE:
@@ -137,7 +138,12 @@ def main():
             return float(cell[per - 1 - (j % per), i % per])
         return read
 
-    boxes = {0: (53, 60, 17, 29), 1: (53, 66, 9, 31), 2: (53, 66, 9, 31)}
+    # Check boxes (south, north, west, east): the combat zone (30 m cells) and the theatre.
+    c30 = [os.path.basename(p) for p in glob.glob(os.path.join(a.prepared, "cells30", "N*_E*.tif"))]
+    la, lo = [int(x[1:3]) for x in c30], [int(x[5:8]) for x in c30]
+    south = north - g.shape[0] // n
+    full = (south, north, west, west + g.shape[1] // n)
+    boxes = {0: (min(la), max(la) + 1, min(lo), max(lo) + 1) if c30 else full, 1: full, 2: full}
     for level, (s, nn, w, e) in boxes.items():
         read, done = reader(level), 0
         while done < a.checks // 3:
@@ -152,7 +158,7 @@ def main():
             done += 1
             if len(cache) > 12:
                 cache.clear()
-    with open(os.path.join(a.out, "checkpoints.csv"), "w") as f:
+    with open(os.path.join(a.out, a.checkpoints), "w") as f:
         f.write("\n".join(lines) + "\n")
     print(f"checkpoints: {len(lines) - 1}", flush=True)
     sizes = {l: sum(os.path.getsize(p) for p in glob.glob(os.path.join(a.out, f"L{l}", "*.ster"))) for l in PER_DEGREE}

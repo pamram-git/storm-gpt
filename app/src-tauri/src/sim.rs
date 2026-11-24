@@ -173,7 +173,7 @@ pub struct Sim {
     /// Running scenario (lot P9.8): id and TOML text, for the briefing and the debriefing.
     current: Mutex<(String, String)>,
     /// Ocean climatology (sound speed, temperature), opened on first use.
-    ocean: Mutex<Option<storm_geo::ocean::Ocean>>,
+    ocean: Mutex<Option<storm_geo::ocean::Oceans>>,
 }
 
 fn metas(base: &Base, engine: &Engine, names: &BTreeMap<u32, String>) -> Vec<UnitMeta> {
@@ -577,17 +577,21 @@ fn roads() -> Option<Arc<storm_core::roads::RoadNet>> {
     storm_geo::roads::load(&p).ok().map(|d| Arc::new(storm_core::roads::RoadNet::new(d)))
 }
 
-/// Precomputed sonar transmission-loss tables (`ocean/baltic-sound.stl`, made by `storm tl-build`),
-/// read once and loaded into every engine (decision of P, 21/11/2026).
-fn sonar_tables() -> Option<&'static [u8]> {
-    static TABLES: std::sync::OnceLock<Option<Vec<u8>>> = std::sync::OnceLock::new();
-    TABLES.get_or_init(|| std::fs::read(crate::geo::root().join("ocean").join("baltic-sound.stl")).ok()).as_deref()
+/// Precomputed sonar transmission-loss tables of every sea (`ocean/*-sound.stl`, made by
+/// `storm tl-build`), read once and loaded into every engine (decision of P, 21/11/2026).
+fn sonar_tables() -> &'static [Vec<u8>] {
+    static TABLES: std::sync::OnceLock<Vec<Vec<u8>>> = std::sync::OnceLock::new();
+    TABLES.get_or_init(|| {
+        let mut paths = storm_geo::ocean::Oceans::files(crate::geo::root(), "stl");
+        paths.sort();
+        paths.iter().filter_map(|p| std::fs::read(p).ok()).collect()
+    })
 }
 
 /// Attaches the ocean climatology and its precomputed tables to an engine.
 fn attach_ocean(engine: &mut Engine, ocean: Arc<dyn storm_core::acoustic::OceanEnv>) {
     engine.set_ocean(ocean);
-    if let Some(b) = sonar_tables() {
+    for b in sonar_tables() {
         match engine.acoustics().import(b) {
             Ok(n) => crate::diag::log("ocean", &format!("{n} precomputed sonar tables")),
             Err(e) => crate::diag::log("ocean", &format!("sonar tables not used: {e}")),
@@ -595,10 +599,10 @@ fn attach_ocean(engine: &mut Engine, ocean: Arc<dyn storm_core::acoustic::OceanE
     }
 }
 
-/// Ocean climatology for the sonars (lot P4.6), when the geographic folder holds it.
+/// Ocean climatologies for the sonars (lot P4.6; several seas since lot P10.99), when the
+/// geographic folder holds them.
 fn ocean_env() -> Option<Arc<dyn storm_core::acoustic::OceanEnv>> {
-    let p = crate::geo::root().join("ocean").join("baltic-sound.stoc");
-    storm_geo::ocean::Ocean::open(&p).ok().map(|o| Arc::new(o) as Arc<dyn storm_core::acoustic::OceanEnv>)
+    storm_geo::ocean::Oceans::open_dir(crate::geo::root()).ok().map(|o| Arc::new(o) as Arc<dyn storm_core::acoustic::OceanEnv>)
 }
 
 /// Loads a save by name: the engine is replaced and paused; returns the new unit list.
@@ -2238,8 +2242,7 @@ pub fn ocean_profile(sim: tauri::State<'_, Sim>, lat: f64, lon: f64) -> Result<O
     let month = month_of(sim.inspect(|e| e.utc())?);
     let mut g = sim.ocean.lock().map_err(|_| "ocean lock")?;
     if g.is_none() {
-        let path = crate::geo::root().join("ocean").join("baltic-sound.stoc");
-        *g = Some(storm_geo::ocean::Ocean::open(&path).map_err(|e| format!("{}: {e}", path.display()))?);
+        *g = Some(storm_geo::ocean::Oceans::open_dir(crate::geo::root()).map_err(|e| format!("{}: {e}", crate::geo::root().display()))?);
     }
     let o = g.as_ref().ok_or("ocean")?;
     use storm_geo::ocean::Field;
