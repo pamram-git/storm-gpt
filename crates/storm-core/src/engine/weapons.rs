@@ -48,6 +48,16 @@ pub enum WeaponKind { Missile, Gun, Rocket, Bomb, Torpedo, Decoy, Other,
 /// ship meets its side some ten metres from its centre line.
 pub const RAM_RADIUS: f64 = 15.0;
 
+/// Staying power (kg TNT) below which a surface target is a small craft (lot P10.104, decision of
+/// P, 24/11/2026): Beall's staying power of a 100 t ship, 0.070 × 100^(1/3) × 299.4 kg. Neither
+/// anti-ship missiles (missiles without an air target and with more than `SMALL_CRAFT_HEAVY` of
+/// explosive) nor torpedoes are fired at it on their own: guns, rockets, light missiles (Hellfire,
+/// Vikhr, MAM-L) and helicopters deal with it.
+pub const SMALL_CRAFT_DP: f64 = 97.3;
+/// Explosive (kg TNT) above which a surface-only missile is an anti-ship missile: they carry 100 to
+/// 400 kg, anti-tank and light air-to-surface missiles less than 25 kg.
+pub const SMALL_CRAFT_HEAVY: f64 = 50.0;
+
 /// Target domain index: air, surface, land, subsurface (the order of the equipment base).
 pub fn domain_index(bits: u8) -> Option<usize> {
     if bits & AIR != 0 { Some(0) } else if bits & SURFACE != 0 { Some(1) } else if bits & LAND != 0 { Some(2) } else if bits & SUBSURFACE != 0 { Some(3) } else { None }
@@ -1663,7 +1673,7 @@ fn dispense(t: Tick, units: &BTreeMap<UnitId, &Unit>, models: &WeaponModels, ars
 pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
                           roe: Res<Roe>, mun: Res<Munitions>, bats: Res<Batteries>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
                           mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>,
-                          (attacks, doc, dr, log, loiter): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>)) {
+                          (attacks, doc, dr, log, loiter, hulls): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>)) {
     use super::comms::{Q_AAW, Q_PICTURE};
     let reach = std::cell::RefCell::new(&mut reach.0);
     if arsenals.0.is_empty() { return; }
@@ -1706,13 +1716,15 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
         let a = arsenals.0.get_mut(&id).expect("key just read");
         // Choose a free launcher covering a point at `dist` (3D) on bearing `brg` in domain `d`.
         // `target_alt`: altitude of what is engaged; `margin`: share of the reach used.
-        let pick = |a: &Arsenal, free: bool, d: usize, dist: f64, brg: f64, defence: bool, target_alt: f64, closing: f64, margin: f64| -> Option<usize> {
+        // `small`: a small craft (lot P10.104), left to guns, rockets and light missiles.
+        let pick = |a: &Arsenal, free: bool, d: usize, dist: f64, brg: f64, defence: bool, target_alt: f64, closing: f64, margin: f64, small: bool| -> Option<usize> {
             let mut best: Option<(f64, usize)> = None;
             for (li, l) in a.launchers.iter().enumerate() {
                 if l.salvo.is_some() || l.ready == 0 { continue; }
                 let Some(m) = models.0.get(l.weapon as usize) else { continue };
                 if m.decoy.is_some() || !matches!(m.kind, WeaponKind::Missile | WeaponKind::Gun | WeaponKind::Torpedo | WeaponKind::Rocket | WeaponKind::Indirect) { continue; }
                 if defence && !matches!(m.kind, WeaponKind::Missile | WeaponKind::Gun) { continue; }
+                if small && d == 1 && (m.kind == WeaponKind::Torpedo || (m.kind == WeaponKind::Missile && m.range_max[0] <= 0.0 && m.explosive > SMALL_CRAFT_HEAVY)) { continue; }
                 if m.range_max[d] <= 0.0 || dist < m.range_min[d] || !in_arcs(l.arcs, u, brg) { continue; }
                 // A missile fires within what it can actually fly from here (launch altitude and
                 // speed, target altitude), not the range published at its best launch.
@@ -1750,7 +1762,7 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
                 if committed.get(&key).copied().unwrap_or(0) >= 2 { continue; }
                 let h = pools.free(id, a.channels);
                 let (talt, closing) = mun.live.get(&mid).map(|m| (m.alt, m.spd * math::cos(m.hdg - brg - math::PI))).unwrap_or((0.0, 0.0));
-                let Some(li) = pick(a, h, 0, dist, brg, true, talt, closing, 0.9) else { continue };
+                let Some(li) = pick(a, h, 0, dist, brg, true, talt, closing, 0.9, false) else { continue };
                 a.launchers[li].salvo = Some(Salvo { aim: Aim::Munition(mid), left: 1 });
                 *committed.entry(key).or_default() += 1;
                 if models.0.get(a.launchers[li].weapon as usize).is_some_and(|m| m.needs_channel) { pools.take(id); }
@@ -1768,6 +1780,7 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
             let forced = Some(tr.contact) == ordered;
             let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
             let Some(d) = domain_index(dom) else { continue };
+            let small = d == 1 && hulls.0.get(&tr.src).is_some_and(|h| h.dp_max < SMALL_CRAFT_DP);
             // Lot P7.3: a contact seen by the unit itself, or received over a tactical picture
             // (an attack order carries the contact with it).
             if !forced && !comms.knows(u.side, id, tr.src, Q_PICTURE, t) && !mates.iter().any(|&m| comms.saw(m, tr.src, t)) { continue; }
@@ -1812,7 +1825,7 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
                 let done = committed.get(&key).copied().unwrap_or(0);
                 if done >= cap { break; }
                 let h = pools.free(id, a.channels) && fire_control;
-                let Some(li) = pick(a, h, d, dh, brg, false, tr.alt, closing, if d == 0 { 0.85 } else { 0.9 }) else { break };
+                let Some(li) = pick(a, h, d, dh, brg, false, tr.alt, closing, if d == 0 { 0.85 } else { 0.9 }, small) else { break };
                 let l = a.launchers[li];
                 if arty(l.weapon) && mission_over { break; }
                 let goal = if arty(l.weapon) { ARTY_SALVO.max(want) } else { want };

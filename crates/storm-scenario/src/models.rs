@@ -447,6 +447,10 @@ pub fn comm_model(c: &storm_data::Comm) -> storm_core::engine::comms::CommModel 
     }
 }
 
+/// Classes of the remotely piloted platforms (taxonomy of storm-dbs) that get an operator link
+/// when the base gives them no means (lot P10.104).
+pub const DRONE_CLASSES: [&str; 4] = ["male-drone", "tactical-drone", "unmanned-surface-vessel", "unmanned-underwater-vehicle"];
+
 /// Fit the communication means of a platform to a unit; the models are added once per scenario.
 pub fn fit_comms(e: &mut storm_core::engine::Engine, base: &storm_data::Base, cache: &mut std::collections::BTreeMap<String, Option<u32>>,
                  unit: storm_core::engine::UnitId, p: &storm_data::Platform) -> Result<(), String> {
@@ -462,6 +466,14 @@ pub fn fit_comms(e: &mut storm_core::engine::Engine, base: &storm_data::Base, ca
             }
         };
         if let Some(model) = idx { fits.push(storm_core::engine::comms::CommFit { model, relay: f.relay }); }
+    }
+    // Lot P10.104: a drone without a means of its own talks to its operator.
+    if fits.is_empty() && DRONE_CLASSES.contains(&p.class.as_str()) {
+        let model = match cache.get("comm:operator-link") {
+            Some(Some(i)) => *i,
+            _ => { let i = e.add_comm_model(storm_core::engine::comms::operator_link()); cache.insert("comm:operator-link".into(), Some(i)); i }
+        };
+        fits.push(storm_core::engine::comms::CommFit { model, relay: false });
     }
     if fits.is_empty() { return Ok(()); }
     e.fit_comms(unit, fits)

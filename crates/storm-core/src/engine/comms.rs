@@ -69,6 +69,22 @@ pub const Q_AAW: u8 = 3;
 /// report), fast (Link 11 cycle), near-instant (Link 16, CEC), ballistic-missile defence.
 pub fn hop_delay(latency: u8) -> f64 { [60.0, 300.0, 60.0, 12.0, 4.0, 1.0][latency.min(5) as usize] }
 
+/// Family of the operator link of a drone (lot P10.104, decision of P, 24/11/2026): a drone that
+/// carries no means of its own in the base talks to its operator, whose ground data terminal stands
+/// with the friendly forces. The link joins the drone to any unit of its side carrying a networking
+/// means, in line of sight within `OPERATOR_RANGE`, and to the other drones on the same terms.
+pub const OPERATOR_FAMILY: u32 = u32::MAX;
+/// Range of the operator link (m): line of sight to the ground terminal, "< 300 km" published for
+/// the Bayraktar TB2 (lot P10.104).
+pub const OPERATOR_RANGE: f64 = 300_000.0;
+
+/// The operator link of a drone (lot P10.104): a tactical data link passing the picture and the
+/// video at once (quality 2, near-instant), C band, encrypted.
+pub fn operator_link() -> CommModel {
+    CommModel { name: "Liaison de l'opérateur (drone)".into(), role: CommRole::TacticalLink, family: OPERATOR_FAMILY, range: OPERATOR_RANGE,
+        quality: Q_PICTURE, latency: 4, beyond_los: false, secure: true, jam_resistant: false, lpi: false, band: (4.4e9, 5.85e9), ground_wave: false }
+}
+
 /// One communication means, as the engine uses it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CommModel {
@@ -320,6 +336,17 @@ fn link(a: &Node, b: &Node, ua: &Unit, ub: &Unit, land: &dyn crate::ground::Land
         }
         i += 1;
         j += 1;
+    }
+    // Lot P10.104: a drone's operator link reaches any unit carrying a networking means (its
+    // ground terminal stands with them), in line of sight within the link's range.
+    if best.is_none() && !over {
+        let op = |n: &Node| n.links.iter().find(|l| l.family == OPERATOR_FAMILY).copied();
+        let other = |n: &Node| n.links.iter().any(|l| l.family != OPERATOR_FAMILY);
+        let x = match (op(a), op(b)) { (Some(x), _) if other(b) => Some(x), (_, Some(y)) if other(a) => Some(y), _ => None };
+        if let Some(x) = x && d <= x.range {
+            let margin = jam_margin(a.links.iter().chain(&b.links).map(|l| l.jam).fold(0.0, f64::max), x.tx, x.gain, d);
+            best = jammed(x.q, x.delay, margin);
+        }
     }
     if relief && best.is_some() && a.ground && b.ground && sense::ground_masked(land, memo, ua, ub, GROUND_ANTENNA, GROUND_ANTENNA) { best = None; }
     match (best, best_gw) {

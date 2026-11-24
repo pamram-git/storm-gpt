@@ -1094,7 +1094,11 @@ impl Engine {
                 _ => (tr.lat, tr.lon, tr.spd, tr.hdg),
             };
             let tgo = motion::distance(u.lat, u.lon, la, lo) / u.max_speed.max(1.0);
-            let (al, ao) = motion::destination(la, lo, hd, sp * tgo);
+            let (il, io) = motion::destination(la, lo, hd, sp * tgo);
+            // Aimed 1 km past the meeting point, along the approach: a point of arrival slows the
+            // unit down as it nears it, and the boat would only follow its target.
+            let (_, brg) = motion::distance_bearing(u.lat, u.lon, il, io);
+            let (al, ao) = motion::destination(il, io, brg, 1_000.0);
             let e = self.index[&id];
             apply(&mut self.world.get_mut::<Unit>(e).expect("indexed"), Command::Goto { unit: id, lat: al, lon: ao, speed: f64::INFINITY });
         }

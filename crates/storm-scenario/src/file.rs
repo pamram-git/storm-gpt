@@ -137,7 +137,7 @@ fn unit_value() -> f64 { 1.0 }
 /// A mission set by the scenario: kind "patrouille-aerienne", "balayage", "frappe" (with
 /// `domains`), "escorte" (with `lead`, the name of another mission), "suppression",
 /// "patrouille-navale", "anti-sous-marine", "attaque", "defense", "freinage" (with `fallback`),
-/// "reconnaissance"; `alt` in metres for aircraft.
+/// "reconnaissance"; `alt` in metres for aircraft; `delay_min` before the units get it.
 #[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct MissionFileSpec {
@@ -166,7 +166,12 @@ pub struct MissionFileSpec {
     pub load: Vec<StockSpec>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub repeat: bool,
+    /// Minutes before the units are given the mission (lot P10.104): an aircraft waits at its
+    /// base until then.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub delay_min: f64,
 }
+fn is_zero(x: &f64) -> bool { *x == 0.0 }
 
 fn side_of(s: &str, what: &str) -> Result<u8, String> {
     match s { "blue" | "bleu" => Ok(0), "red" | "rouge" => Ok(1), x => Err(format!("{what}: unknown side {x:?}")) }
@@ -716,7 +721,15 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             ids.insert(m.name.as_str(), id);
             for n in &m.units {
                 let uid = by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("{what}: no unit named {n:?}"))?;
-                e.submit(storm_core::engine::Command::AssignMission { unit: uid, mission: id });
+                let order = storm_core::engine::Command::AssignMission { unit: uid, mission: id };
+                if m.delay_min > 0.0 {
+                    // An aircraft at its base waits there for its mission.
+                    let until = tick_of_min(m.delay_min);
+                    if e.unit(uid).is_some_and(|u| u.home.is_some() && matches!(u.motion, storm_core::engine::Motion::Air(_))) {
+                        e.schedule(Tick(0), storm_core::engine::Command::HoldOnGround { unit: uid, until });
+                    }
+                    e.schedule(until, order);
+                } else { e.submit(order); }
             }
         }
     }

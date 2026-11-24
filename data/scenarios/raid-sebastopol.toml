@@ -1,0 +1,217 @@
+# STORM — scénario de démonstration du théâtre mer Noire (lot P10.104).
+# Nuit de mars 2027, mer calme. L'Ukraine (bleu, le joueur) lance un raid sur le groupe naval russe
+# mouillé devant Sébastopol : six drones de surface Magura V5 partis de l'ouest en deux groupes,
+# deux Bayraktar TB2 qui tournent au large (tourelle à 20 km, 3 000 m sous le plafond) et relaient
+# leur image par la liaison de leur opérateur, une batterie de Neptune sur la presqu'île de Kinbourn.
+# La Russie (rouge, IA, doctrine russe, profil prudent) défend avec une frégate Admiral Grigorovitch,
+# un patrouilleur projet 22160 en écran, deux navires de débarquement Ropoucha, une batterie S-400,
+# un Pantsir-S1, un Bastion-P, des Su-30SM à Saky et des Ka-52 à Belbek.
+#
+# À regarder : les Neptune contre le patrouilleur et la défense aérienne de la frégate ; le TB2 du
+# nord abattu par la frégate ; les Magura qui trouvent leurs cibles avec leur caméra de nuit, prennent
+# le navire le plus proche et viennent exploser à sa flottaison.
+# Limite connue : de nuit, les navires russes, sans caméra thermique dans la base, n'identifient pas
+# les drones et ne tirent pas sur eux.
+
+[scenario]
+name = "Raid sur Sébastopol"
+description = "Mars 2027, de nuit : drones de surface Magura, Neptune et TB2 ukrainiens contre la flotte russe de Sébastopol (IA)"
+start = "2027-03-10T00:30:00Z"
+seed = 20270310
+
+[weather]
+wind_from = 40
+wind_kt = 6
+cloud_cover = 0.3
+cloud_base_m = 3500
+cloud_top_m = 4500
+visibility_km = 15
+temperature_c = 6
+
+[[base]]
+name = "Saky"
+lat = 45.093
+lon = 33.596
+elevation_m = 11
+[[base]]
+name = "Belbek"
+lat = 44.688
+lon = 33.576
+elevation_m = 100
+
+[[route]]
+name = "Orbite TB2 sud"
+points = [[44.50, 32.75], [44.80, 32.75]]
+[[route]]
+name = "Orbite TB2 nord"
+points = [[44.80, 32.95], [44.80, 33.10]]
+[[route]]
+name = "CAP Crimée"
+points = [[45.25, 32.80], [44.85, 32.70]]
+
+[[ai]]
+side = "red"
+doctrine = "russie"
+profile = "prudent"
+difficulty = "veteran"
+# Ce que la flotte attend avant le premier contact : des drones de surface venus de l'ouest.
+[[ai.intel]]
+lat = 44.60
+lon = 32.40
+domain = "surface"
+count = 4
+error_km = 30
+
+[[objective]]
+side = "blue"
+name = "Couler les navires de débarquement"
+kind = "detruire"
+zone = { lat = 44.63, lon = 33.30, radius_km = 25 }
+platforms = ["dbs:surface:ropucha"]
+value = 10
+[[objective]]
+side = "blue"
+name = "Frapper l'escorte"
+kind = "detruire"
+zone = { lat = 44.63, lon = 33.20, radius_km = 30 }
+platforms = ["dbs:surface:admiral-grigorovich", "dbs:surface:project-22160"]
+value = 5
+[[objective]]
+side = "red"
+name = "Protéger les navires de débarquement"
+kind = "proteger"
+units = ["Ropoucha 1", "Ropoucha 2"]
+value = 10
+[[objective]]
+side = "red"
+name = "Interdire le ciel de Sébastopol"
+kind = "interdire"
+zone = { lat = 44.65, lon = 33.45, radius_km = 40 }
+domains = ["air"]
+value = 3
+
+# --- Rouge (IA) ---------------------------------------------------------------------------------------
+[[unit]]
+name = "Admiral Essen"
+platform = "dbs:surface:admiral-grigorovich"
+side = "red"
+lat = 44.660
+lon = 33.200
+goto = [44.66, 33.21]
+speed_kt = 4
+roe = "libres"
+[[unit]]
+name = "Sergueï Kotov"
+platform = "dbs:surface:project-22160"
+side = "red"
+lat = 44.600
+lon = 32.950
+goto = [44.60, 32.96]
+speed_kt = 4
+roe = "libres"
+[[unit]]
+name = "Ropoucha"
+platform = "dbs:surface:ropucha"
+side = "red"
+count = 2
+lat = 44.630
+lon = 33.300
+goto = [44.63, 33.31]
+speed_kt = 3
+roe = "libres"
+[[unit]]
+name = "Triumf"
+platform = "dbs:ground:s-400-tel"
+side = "red"
+lat = 44.660
+lon = 33.560
+roe = "libres"
+[[unit]]
+name = "Grave Stone"
+platform = "dbs:ground:92n6e"
+side = "red"
+lat = 44.665
+lon = 33.570
+emcon = "radars"
+[[battery]]
+name = "Batterie S-400"
+members = ["Grave Stone", "Triumf"]
+[[unit]]
+name = "Pantsir"
+platform = "dbs:ground:pantsir-s1"
+side = "red"
+lat = 44.610
+lon = 33.480
+roe = "libres"
+emcon = "radars"
+[[unit]]
+name = "Bastion"
+platform = "dbs:ground:k-340p"
+side = "red"
+lat = 44.720
+lon = 33.600
+roe = "libres"
+[[unit]]
+name = "Flanker"
+platform = "dbs:aircraft:su-30sm"
+side = "red"
+count = 2
+base = "Saky"
+patrol = "CAP Crimée"
+alt_m = 7000
+roe = "libres"
+[[unit]]
+name = "Alligator"
+platform = "dbs:aircraft:ka-52"
+side = "red"
+count = 2
+base = "Belbek"
+alt_m = 150
+
+# --- Bleu (joueur) --------------------------------------------------------------------------------------
+[[unit]]
+name = "Magura sud"
+platform = "dbs:surface:magura-v5"
+side = "blue"
+count = 3
+lat = 44.560
+lon = 32.450
+goto = [44.60, 32.96]
+speed_kt = 22
+roe = "libres"
+[[unit]]
+name = "Magura nord"
+platform = "dbs:surface:magura-v5"
+side = "blue"
+count = 3
+lat = 44.700
+lon = 32.500
+goto = [44.68, 33.15]
+speed_kt = 35
+roe = "libres"
+[[unit]]
+name = "Bayraktar sud"
+platform = "dbs:aircraft:bayraktar-tb2"
+side = "blue"
+lat = 44.600
+lon = 32.700
+patrol = "Orbite TB2 sud"
+alt_m = 3000
+roe = "hold"
+[[unit]]
+name = "Bayraktar nord"
+platform = "dbs:aircraft:bayraktar-tb2"
+side = "blue"
+lat = 44.800
+lon = 32.000
+patrol = "Orbite TB2 nord"
+alt_m = 3000
+roe = "hold"
+[[unit]]
+name = "Neptune"
+platform = "dbs:ground:uspu-360"
+side = "blue"
+count = 2
+lat = 46.530
+lon = 31.580
+roe = "libres"
