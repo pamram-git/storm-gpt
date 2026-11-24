@@ -2866,7 +2866,7 @@ fn an_aircraft_orbits_at_the_end_of_its_transit() {
     assert!(u.alive && d < 15_000.0, "{d} m from the point: {u:?}");
 }
 
-// --- Explosive drone boats (lot P10.104) ---------------------------------------------------------
+// --- Explosive drone boats (lot P10.103 ter) ---------------------------------------------------------
 
 /// A radar ship (1) and a drone boat with a 200 kg contact charge (3) of side 0, 5 km south of an
 /// enemy ship (2) sailing east at 5 m/s.

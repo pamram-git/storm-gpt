@@ -1004,7 +1004,7 @@ pub enum WeaponClass { Missile, Gun, Rocket, Bomb, Torpedo, Chaff, Flare, Acoust
     /// Indirect fire on a ballistic trajectory (format 13, lot P10.64): howitzers, artillery rockets,
     /// ballistic missiles.
     Indirect,
-    /// Explosive charge of a unit that rams its target and blows up against it (lot P10.104):
+    /// Explosive charge of a unit that rams its target and blows up against it (lot P10.103 ter):
     /// explosive drone boats.
     Contact }
 

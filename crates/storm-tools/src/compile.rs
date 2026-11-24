@@ -212,7 +212,7 @@ fn sea_propulsion(t: &Table, submarine: bool) -> Result<(Vec<Engine>, Vec<Tank>,
     let row = |lo: f64, hi: f64, throttle: Throttle, speed: f64, c: f64| Performance { alt_min: lo, alt_max: hi, throttle, speed, consumption: c };
     let eng = |key: &str, name: &str, kind: EngineKind, rows: Vec<Performance>| Engine { key: key.into(), name: name.into(), kind, count: 1,
         thrust_military: None, thrust_afterburner: None, sfc_military: None, sfc_afterburner: None, performance: rows };
-    // Lot P10.104: an unmanned boat that publishes no power (Magura V5) takes a reference power
+    // Lot P10.103 ter: an unmanned boat that publishes no power (Magura V5) takes a reference power
     // of 1 MW at top speed. The power only scales the fuel figures: speeds and endurance at the
     // published speed do not depend on it.
     let unmanned = t.get("category").and_then(Value::as_str) == Some("unmanned-surface-vessel");
@@ -1155,7 +1155,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
         let decoy = |w: &WeaponPhysics| matches!(w.class, Some(WeaponClass::Chaff | WeaponClass::Flare | WeaponClass::AcousticDecoy));
         let list: Vec<(&String, &WeaponPhysics)> = weapon_physics.iter().filter(|(k, w)| k.starts_with(prefix) && !decoy(w)).collect();
         // Indirect fire flies its lob from the range alone (lot P10.64); a contact charge goes
-        // where its carrier takes it (lot P10.104).
+        // where its carrier takes it (lot P10.103 ter).
         let active = |w: &WeaponPhysics| w.class == Some(WeaponClass::Contact)
             || (w.class.is_some() && w.range_max.as_ref().is_some_and(|r| r.value > 0.0) && (w.speed.is_some() || w.class == Some(WeaponClass::Indirect)));
         let (ok, ko): (Vec<_>, Vec<_>) = list.iter().partition(|(_, w)| active(w));

@@ -39,12 +39,12 @@ pub enum WeaponKind { Missile, Gun, Rocket, Bomb, Torpedo, Decoy, Other,
     /// shells, artillery rockets, ballistic missiles. `cep` holds the circular error probable as
     /// [constant part (m), part per metre of range]: guided rounds use the first, unguided the second.
     Indirect,
-    /// Explosive charge of the unit itself (lot P10.104): the unit closes on its target and blows
+    /// Explosive charge of the unit itself (lot P10.103 ter): the unit closes on its target and blows
     /// up within `RAM_RADIUS` of it (explosive drone boat).
     Contact }
 
 /// Distance between a contact-charge unit and its target at which it touches the hull and blows
-/// up (m, lot P10.104). Game hypothesis: positions are hull centres, and a boat steered on a
+/// up (m, lot P10.103 ter). Game hypothesis: positions are hull centres, and a boat steered on a
 /// ship meets its side some ten metres from its centre line.
 pub const RAM_RADIUS: f64 = 15.0;
 
@@ -675,7 +675,7 @@ pub enum Event {
     /// into action (lot P10.92).
     OutOfAction { t: Tick, unit: UnitId, until: Tick },
     BackInAction { t: Tick, unit: UnitId },
-    /// A contact-charge unit blows up against its target (lot P10.104).
+    /// A contact-charge unit blows up against its target (lot P10.103 ter).
     Rammed { t: Tick, unit: UnitId, target: UnitId },
 }
 

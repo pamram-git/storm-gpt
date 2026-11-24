@@ -1018,7 +1018,7 @@ impl Engine {
         }
     }
 
-    /// Launcher index and weapon of the unit's contact charge still aboard (lot P10.104).
+    /// Launcher index and weapon of the unit's contact charge still aboard (lot P10.103 ter).
     fn ram_charge(&self, unit: UnitId) -> Option<(usize, u32)> {
         let models = &self.world.resource::<weapons::WeaponModels>().0;
         let a = self.world.resource::<weapons::Arsenals>().0.get(&unit)?;
@@ -1026,7 +1026,7 @@ impl Engine {
             .map(|li| (li, a.launchers[li].weapon))
     }
 
-    /// Contact-charge units (lot P10.104, explosive drone boats), every 0.1 s. The target is the
+    /// Contact-charge units (lot P10.103 ter, explosive drone boats), every 0.1 s. The target is the
     /// contact the unit is ordered to attack; without an order, with weapons free against
     /// surface contacts, the nearest confirmed surface contact of its side's picture within
     /// `RAM_ACQUIRE` (chosen once a second, and kept as its attack order). Once a second the unit
