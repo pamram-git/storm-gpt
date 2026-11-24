@@ -278,7 +278,15 @@ if ($Skip -notcontains "build") {
 # 8. Sonar tables of the whole Black Sea, the four seasons, immersions down to 300 m.
 if ($Skip -notcontains "tables" -and -not $errors) {
   if (-not (Test-Path $Storm)) { Log "storm.exe not found ($Storm): sonar tables skipped (they are computed during the simulation instead)" }
-  else { $errors += Run "Sonar tables" { & $Storm tl-build $Root all 40.5 27.3 47.0 42.0 300 } }
+  else {
+    # Several seas need storm.exe 0.0.41 or later (lot P10.99): an older one only knows the Baltic.
+    $v = (& $Storm 2>&1 | Out-String)
+    if ($v -match "v0\.0\.(\d+)" -and [int]$Matches[1] -lt 41) {
+      Log "ERROR: $Storm is too old ($($Matches[0])): rebuild it (cargo build --release), then run the script again with -Skip dem,bathy,worldcover,fabdem,ocean,vector,build"
+      $errors += 1
+    }
+    else { $errors += Run "Sonar tables" { & $Storm tl-build $Root all 40.5 27.3 47.0 42.0 300 } }
+  }
 }
 
 Log ("Done, {0} errors. Tell Claude when finished (copy the end of {1})." -f $errors, $log)
