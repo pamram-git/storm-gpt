@@ -222,6 +222,8 @@ pub fn check(root: &Path) -> Check {
             }
         }
         store_groups(t, &at, &mut ctx.errors);
+        loadouts(t, &at, ctx.sources, &mut ctx.errors);
+        image(root, t, &at, &mut ctx.errors);
         let mut counts = [0usize; 4];
         walk(t, &at, &mut ctx, &mut counts);
         let e = out.classes.entry(folder.clone()).or_insert([0; 4]);
@@ -237,6 +239,44 @@ pub fn check(root: &Path) -> Check {
     }
     out.errors.extend(ctx.errors);
     out
+}
+
+/// Picture of a platform (`[image]`, lot P10.107): a file of the repository, its author, a free
+/// licence (public domain, CC0, CC BY, CC BY-SA; never NC or ND) and the page it comes from.
+fn image(root: &Path, t: &Table, at: &str, errors: &mut Vec<String>) {
+    let Some(i) = t.get("image").and_then(Value::as_table) else { return };
+    let f = |k: &str| i.get(k).and_then(Value::as_str).unwrap_or_default();
+    if f("file").is_empty() || !root.join(f("file")).is_file() { errors.push(format!("{at}: image file {:?} not found", f("file"))); }
+    for k in ["author", "license", "page"] { if f(k).is_empty() { errors.push(format!("{at}: image needs `{k}`")); } }
+    let l = f("license");
+    let free = l.contains("Public domain") || l.starts_with("PD") || l.starts_with("CC0") || l.starts_with("CC BY");
+    if !free || l.contains("NC") || l.contains("ND") { errors.push(format!("{at}: image licence {l:?} is not a free licence (public domain, CC0, CC BY, CC BY-SA)")); }
+}
+
+/// Published configurations (`[[loadout]]`, lot P10.107): a key, a name, items that are stores of
+/// the same object with a positive whole number, and a source of the register.
+fn loadouts(t: &Table, at: &str, sources: &BTreeSet<String>, errors: &mut Vec<String>) {
+    let tables = |k: &str| t.get(k).and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_table).collect::<Vec<_>>();
+    let stores: Vec<&str> = tables("store").iter().filter_map(|s| s.get("key").and_then(Value::as_str)).collect();
+    let mut seen = BTreeSet::new();
+    for l in tables("loadout") {
+        let lk = l.get("key").and_then(Value::as_str).unwrap_or_default();
+        if !is_key(lk) { errors.push(format!("{at}: loadout key {lk:?} must be short lowercase with dashes")); }
+        if !seen.insert(lk.to_string()) { errors.push(format!("{at}: loadout {lk} twice")); }
+        if l.get("name").and_then(Value::as_str).is_none() { errors.push(format!("{at}: loadout {lk}: no `name`")); }
+        match l.get("source").and_then(Value::as_str) {
+            Some(src) if sources.contains(src) => {}
+            Some(src) => errors.push(format!("{at}: loadout {lk}: source {src:?} is not in the register")),
+            None => errors.push(format!("{at}: loadout {lk}: no `source` (a configuration is published or left out)")),
+        }
+        let items: Vec<&Table> = l.get("items").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_table).collect();
+        if items.is_empty() { errors.push(format!("{at}: loadout {lk}: no `items`")); }
+        for i in items {
+            let k = i.get("store").and_then(Value::as_str).unwrap_or_default();
+            if !stores.contains(&k) { errors.push(format!("{at}: loadout {lk}: {k:?} is not a store of this object")); }
+            if !i.get("count").and_then(Value::as_integer).is_some_and(|c| c >= 1) { errors.push(format!("{at}: loadout {lk}: {k}: `count` must be a whole number of 1 or more")); }
+        }
+    }
 }
 
 /// Shared launchers or magazines (`[[store_group]]`): a key, a published capacity, members that

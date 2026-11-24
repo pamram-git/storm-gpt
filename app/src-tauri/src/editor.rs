@@ -109,6 +109,17 @@ pub fn editor_stores(sim: tauri::State<'_, Sim>, platform: String) -> Result<Vec
 }
 
 #[derive(serde::Serialize)]
+pub struct LoadoutChoice { key: String, name: String, items: Vec<(String, u32)>, source: String }
+
+/// Configurations published for a platform (lot P10.107): the scenario names one by its key.
+#[tauri::command(async)]
+pub fn editor_loadouts(sim: tauri::State<'_, Sim>, platform: String) -> Result<Vec<LoadoutChoice>, String> {
+    let base = sim.base().ok_or("engine not running")?;
+    let Some(ph) = base.physics.get(&platform) else { return Ok(Vec::new()) };
+    Ok(ph.loadouts.iter().map(|l| LoadoutChoice { key: l.key.clone(), name: l.name.clone(), items: l.items.clone(), source: l.source.clone() }).collect())
+}
+
+#[derive(serde::Serialize)]
 pub struct Checked { ok: bool, message: String, units: u32, summary: Option<storm_scenario::file::Summary>, homeless: Vec<String> }
 
 /// The scenario as TOML, once it reads back and builds a world with this base.

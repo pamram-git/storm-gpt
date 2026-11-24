@@ -84,6 +84,15 @@ fn read_folder(root: &Path, folder: &str) -> Result<Vec<Table>, String> {
     }).collect()
 }
 
+/// Published configurations of an aircraft (`[[loadout]]`, lot P10.107).
+fn loadouts(t: &Table) -> Vec<LoadoutConfig> {
+    t.get("loadout").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_table).map(|l| LoadoutConfig {
+        key: s(l, "key").to_string(), name: s(l, "name").to_string(), source: s(l, "source").to_string(),
+        items: l.get("items").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_table)
+            .map(|i| (s(i, "store").to_string(), i.get("count").and_then(Value::as_integer).unwrap_or(0).max(0) as u32)).collect(),
+    }).collect()
+}
+
 fn s<'a>(t: &'a Table, k: &str) -> &'a str { t.get(k).and_then(Value::as_str).unwrap_or("") }
 
 /// A traced value of class P, C or E with its provenance; `None` for class I or absent.
@@ -192,7 +201,7 @@ fn fit_aircraft(p: &Platform, t: &Table, engines: &BTreeMap<String, Table>) -> R
     let mut probe = p.clone();
     probe.propulsion = Some(Traced::new(vec![eng], Source::Reconstructed { class: 'C', origin: crate::perf::MODEL.into() }, Confidence::Estimated));
     probe.fuel = fuel.map(|f| Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: f }], Source::Default, Confidence::Estimated));
-    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), wing_area: None, load_factor: traced(t, "load_factor_max"), stores: Vec::new(), staying_power: None, store_groups: Vec::new(), payload_max: None, structure: None };
+    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), wing_area: None, load_factor: traced(t, "load_factor_max"), stores: Vec::new(), staying_power: None, store_groups: Vec::new(), payload_max: None, structure: None, loadouts: Vec::new() };
     let m = storm_scenario::models::air_model_with(&probe, Some(&phys)).ok_or("modèle de vol non ajustable")?;
     let (alt, range, _) = storm_scenario::models::best_range(&m, 0.0);
     Ok(Fitted { ekey, ename, count, inputs, range, alt, published: val(t, "range_internal_altitude").filter(|r| *r > 0.0), ferry: val(t, "range_ferry") })
@@ -932,7 +941,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
             let mut p = platform(ns, domain, &t);
             let staying = if folder == "platforms/facility" { facility(root, &t, &mut p)? } else { staying_power(&t, domain) };
             let structure = match t.get("template").and_then(Value::as_str) { Some(n) if folder == "platforms/facility" => Some(out_of_action(root, n)?), _ => None };
-            physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max"), stores: Vec::new(), staying_power: staying, store_groups: Vec::new(), payload_max: traced(&t, "payload_max"), structure });
+            physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max"), stores: Vec::new(), staying_power: staying, store_groups: Vec::new(), payload_max: traced(&t, "payload_max"), structure, loadouts: loadouts(&t) });
             if let Some(sg) = signatures(&t) { p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin: "visual-johnson-v1, noise-ross-v1, sonar-ts-v1".into() }, Confidence::Estimated)); }
             if matches!(domain, Domain::Surface | Domain::Subsurface) {
                 match sea_propulsion(&t, domain == Domain::Subsurface) {

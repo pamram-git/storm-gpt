@@ -767,12 +767,16 @@ function Editor() {
   // default until the player changes one; on the old base, the named loadout.
   const storeRows = (u, i) => {
     if (u.platform && stores.platform !== u.platform) {
-      setStores({ platform: u.platform, list: [] });
-      invoke('editor_stores', { platform: u.platform }).then((list) => setStores({ platform: u.platform, list })).catch(() => {});
+      setStores({ platform: u.platform, list: [], loadouts: [] });
+      Promise.all([invoke('editor_stores', { platform: u.platform }), invoke('editor_loadouts', { platform: u.platform }).catch(() => [])])
+        .then(([list, loadouts]) => setStores({ platform: u.platform, list, loadouts })).catch(() => {});
     }
     const list = stores.platform === u.platform ? stores.list : [];
+    const pubs = stores.platform === u.platform ? (stores.loadouts || []) : [];
     if (!list.length) return txt('ed.loadout', u.loadout, (v) => change((x) => { x.unit[i].loadout = v || null; }));
-    const countOf = (k) => { const s = (u.stores || []).find((x) => x.weapon === k); return s ? s.count : (u.stores ? 0 : list.find((x) => x.key === k).default); };
+    // Lot P10.107: a published configuration fixes the numbers; changing one number leaves it.
+    const pub = !u.stores && u.loadout ? pubs.find((l) => l.key === u.loadout) : null;
+    const countOf = (k) => { if (pub) { const it = pub.items.find((x) => x[0] === k); return it ? it[1] : 0; } const s = (u.stores || []).find((x) => x.weapon === k); return s ? s.count : (u.stores ? 0 : list.find((x) => x.key === k).default); };
     const setCount = (k, v) => change((x) => {
       const cur = list.map((s) => ({ weapon: s.key, count: countOf(s.key) }));
       const it = list.find((s) => s.key === k);
@@ -780,8 +784,12 @@ function Editor() {
       const room = it.group ? it.capacity - cur.filter((s) => s.weapon !== k && list.find((x) => x.key === s.weapon).group === it.group).reduce((a, s) => a + s.count, 0) : Infinity;
       cur.find((s) => s.weapon === k).count = Math.min(Math.max(0, v ?? 0), Math.max(0, room));
       x.unit[i].stores = cur.filter((s) => s.count > 0);
+      delete x.unit[i].loadout;
     });
-    return html`<div class="lab sect wide">${t('ed.stores')}${u.stores ? html`<button class="mini" onClick=${() => change((x) => { delete x.unit[i].stores; })}>${t('ed.stores_default')}</button>` : null}</div>
+    const pubSel = pubs.length ? sel('ed.loadout_pub', pub ? pub.key : '', [['', t('ed.loadout_none')], ...pubs.map((l) => [l.key, l.name])],
+      (v) => change((x) => { delete x.unit[i].stores; if (v) x.unit[i].loadout = v; else delete x.unit[i].loadout; })) : null;
+    return html`<div class="lab sect wide">${t('ed.stores')}${u.stores || pub ? html`<button class="mini" onClick=${() => change((x) => { delete x.unit[i].stores; delete x.unit[i].loadout; })}>${t('ed.stores_default')}</button>` : null}</div>
+      ${pubSel}
       ${list.map((s) => nbr(s.group ? `${s.name} · ${s.group} ≤ ${s.capacity}` : s.name, countOf(s.key), (v) => setCount(s.key, v)))}`;
   };
   const unitRows = (d.unit || []).map((u, i) => {

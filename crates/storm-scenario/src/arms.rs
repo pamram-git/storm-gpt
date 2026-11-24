@@ -289,6 +289,19 @@ pub fn fit_weapons(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Opt
                    stores: Option<&[crate::file::StoreSpec]>) -> Result<(), String> {
     let Some(arms) = p.arms.as_ref().map(|a| &a.value) else {
         let ph = base.physics.get(&p.key);
+        // Lot P10.107: a published configuration named by its key or part of its name.
+        let from_loadout: Option<Vec<crate::file::StoreSpec>> = match (stores, loadout) {
+            (None, Some(n)) => {
+                let all = ph.map(|ph| ph.loadouts.as_slice()).unwrap_or_default();
+                let low = n.to_lowercase();
+                let l = all.iter().find(|l| l.key == n).or_else(|| all.iter().find(|l| l.name.to_lowercase().contains(&low)))
+                    .ok_or_else(|| format!("{}: no published configuration matching {n:?} ({})", p.name,
+                        if all.is_empty() { "none".to_string() } else { all.iter().map(|l| format!("{} « {} »", l.key, l.name)).collect::<Vec<_>>().join(", ") }))?;
+                Some(l.items.iter().map(|(w, c)| crate::file::StoreSpec { weapon: w.clone(), count: *c }).collect())
+            }
+            _ => None,
+        };
+        let stores = stores.or(from_loadout.as_deref());
         let fits = match stores {
             Some(list) => {
                 let mut fits = loadout_stores(p, ph, list)?;
@@ -302,6 +315,16 @@ pub fn fit_weapons(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Opt
             }
             None => ph.map(|ph| ph.stores.iter().map(|s| (s.weapon.clone(), s.count.value)).collect()).unwrap_or_default(),
         };
+        // Lot P10.107: the direct-fire weapons of an attack helicopter's kit follow the chosen stores.
+        if stores.is_some() && let Some(kit) = p.ground.as_ref().map(|g| &g.value) && e.vehicle(unit).is_some() {
+            let mut kit = kit.clone();
+            for a in &mut kit.ammo {
+                let n = fits.iter().find(|(w, _)| *w == a.weapon).map_or(0, |(_, n)| *n);
+                if a.heat > 0 { a.heat = n; } else if a.he + a.ap > 0 { a.he = n; a.ap = 0; }
+            }
+            let v = crate::ground::vehicle(e, base, cache, p, &kit);
+            e.set_vehicle(unit, v)?;
+        }
         return fit_weapons_phys(e, base, cache, unit, p, &fits);
     };
     if stores.is_some() { return Err(format!("{}: stores are chosen only on the reconstructed base", p.name)); }

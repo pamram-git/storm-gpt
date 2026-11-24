@@ -1075,6 +1075,8 @@
 "ed.loadout" = "Emport (avion)"
 "ed.stores" = "Emports"
 "ed.stores_default" = "Dotation de la base"
+"ed.loadout_pub" = "Configuration publiée"
+"ed.loadout_none" = "— choisir les emports —"
 "ed.formation" = "Formation de la base"
 "ed.heading" = "Orientation (°)"
 "ed.elevation" = "Altitude du terrain (m)"

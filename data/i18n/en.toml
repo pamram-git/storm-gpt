@@ -1075,6 +1075,8 @@
 "ed.loadout" = "Loadout (aircraft)"
 "ed.stores" = "Stores"
 "ed.stores_default" = "Base default"
+"ed.loadout_pub" = "Published configuration"
+"ed.loadout_none" = "— choose the stores —"
 "ed.formation" = "Formation of the base"
 "ed.heading" = "Facing (°)"
 "ed.elevation" = "Field elevation (m)"

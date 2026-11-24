@@ -104,6 +104,9 @@ svg .ax{stroke:var(--axis)} svg .gr{stroke:var(--grid)}
 details summary{cursor:pointer;color:var(--text-2);font-size:12.5px}
 pre.raw{font-family:var(--mono);font-size:11.5px;background:var(--surface-2);padding:8px;border-radius:6px;max-height:420px;overflow:auto}
 .muted{color:var(--text-3)}
+img.hero{width:480px;max-width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-2);display:block}
+img.thumb{width:64px;height:36px;object-fit:cover;border-radius:3px;background:var(--surface-2);display:block}
+.credit{font-size:11px;color:var(--text-3);margin-top:4px;max-width:480px}
 .mono{font-family:var(--mono)}
 </style>
 </head>
@@ -273,6 +276,7 @@ function prepare(raw){
       if (q.class==='C' && q.model){ for (const m of String(q.model).split(/,\s*/)){ const mm=models.get(m); if(mm) mm.uses.push({o,f}); } }
     }
     for (const L of LINKS) for (const e of o.links[L.k]) if (e.source){ const s=sources.get(e.source); if(s) s.uses.push({o, f:{name:L.k, q:{class:'P', value:e.key}, scope:'lien'}}); }
+    for (const l of (Array.isArray(o.d.loadout)?o.d.loadout:[])) if (l.source){ const s=sources.get(l.source); if(s) s.uses.push({o, f:{name:'configuration', q:{class:'P', value:l.name, note:l.note}, scope:'configuration'}}); }
   }
   const tax = new Map(raw.taxonomy.map(t=>[t.code,t]));
   return {raw, meta:raw.meta, objs, byKey, refs, sources, models, tax, compiled:raw.compiled};
@@ -350,7 +354,7 @@ function renderNav(){
   let g='';
   for (const c of CATS){ if (c.group!==g){ g=c.group; h+=`<div class="group">${esc(g)}</div>`; } h+=item('#/l/'+c.id, c.label, inCat(c.id).length, c0==='l'&&c1===c.id || (c0==='o'&&D.byKey.get(c1)&&D.byKey.get(c1).cat.id===c.id)); }
   h+=`<div class="group">Provenance</div>`+item('#/quality','Qualité des valeurs',null,c0==='quality')+item('#/sources','Sources',D.sources.size,c0==='sources'||c0==='source')+item('#/models','Modèles de calcul',D.models.size,c0==='models');
-  h+=`<div class="group">Analyse</div>`+item('#/countries','Par pays',null,c0==='countries')+item('#/ranges','Portées des capteurs',null,c0==='ranges')+item('#/explore','Explorateur',null,c0==='explore')+item('#/tops','Classements',null,c0==='tops')+item('#/compare','Comparer',state.cmp.length||null,c0==='compare');
+  h+=`<div class="group">Analyse</div>`+item('#/countries','Par pays',null,c0==='countries')+item('#/ranges','Portées des capteurs',null,c0==='ranges')+item('#/loadouts','Configurations publiées',D.objs.reduce((a,o)=>a+(Array.isArray(o.d.loadout)?o.d.loadout.length:0),0)||null,c0==='loadouts')+item('#/explore','Explorateur',null,c0==='explore')+item('#/tops','Classements',null,c0==='tops')+item('#/compare','Comparer',state.cmp.length||null,c0==='compare');
   h+=`<div class="foot"><button onclick="toggleTheme()">Thème clair / sombre</button><div style="margin-top:8px">${D.objs.length} fichiers · base compilée au format ${esc(D.compiled.format)}</div><div>storm-tools ${esc(D.meta.tools)}</div></div>`;
   $('#nav').innerHTML=h;
 }
@@ -369,6 +373,7 @@ function render(){
     else if (p0==='quality') html=viewQuality(params);
     else if (p0==='explore') html=viewExplore(params);
     else if (p0==='countries') html=viewCountries(params);
+    else if (p0==='loadouts') html=viewLoadouts();
     else if (p0==='ranges') html=viewRanges(params);
     else if (p0==='tops') html=viewTops(params);
     else if (p0==='compare') html=viewCompare(params);
@@ -441,6 +446,7 @@ function viewList(c, params){
     && (!params.e || o.cnt.E>0) && (!params.i || o.cnt.I>0));
   const fields = LIST_FIELDS[c.id];
   const cols=[
+    ...(c.folder.startsWith('platforms')?[{k:'img', l:'', get:o=>o.d.image?1:0, html:o=>imgTag(o,'thumb',64,36)}]:[]),
     {k:'name', l:'Nom', get:o=>o.name, html:o=>objLink(o.full)+(o.d.nato?` <span class="muted">(${esc(o.d.nato)})</span>`:'')},
     {k:'cat', l:c.folder.startsWith('platforms')?'Catégorie':(c.id==='orbat'?'Échelon':'Type'), get:o=>c.folder.startsWith('platforms')?catLabel(o.d.category):(o.d.kind||o.d.echelon||''), dim:true},
     {k:'nat', l:'Pays', get:o=>o.nat.join(' '), dim:true, html:o=>esc(o.nat.join(' '))+(o.natDerived?' <span class="muted" data-tip="pays des plateformes porteuses">*</span>':'')},
@@ -474,6 +480,17 @@ function exportCSV(){
   const lines=[LAST.cols.map(c=>cell(c.l)).join(';'), ...LAST.rows.map(o=>LAST.cols.map(c=>cell(c.get(o))).join(';'))];
   const blob=new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='storm-dbs-'+LAST.name+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+/* ---------- images (lot P10.107) ---------- */
+/* Fichiers d'images à côté de la page : storm-dbs/images (page dans reports/) ou images/ (copie à côté). */
+function imgTag(o, cls, w, h){
+  const im=o.d.image; if (!im||!im.file) return '';
+  return `<img class="${cls}" loading="lazy" width="${w}" height="${h}" alt="${esc(o.name)}" src="../${esc(im.file)}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${esc(im.file)}';}else{this.style.visibility='hidden';}">`;
+}
+function imgCredit(o){
+  const im=o.d.image; if (!im) return '';
+  return `<div class="credit">${im.illustration?'Illustration du type · ':''}${esc(im.author||'?')} · ${esc(im.license||'')} · <a href="${esc(im.page||'#')}" target="_blank" rel="noopener">Wikimedia Commons</a></div>`;
 }
 
 /* ---------- fiche ---------- */
@@ -522,6 +539,16 @@ function compiledCard(o){
   return `<div class="card full"><h3>Base compilée <span class="hint">ce que le moteur lit</span></h3>${kv.length?`<div class="kv">${kv.join('')}</div>`:''}${extra}${perf}
     <details style="margin-top:10px"><summary>Enregistrement compilé (JSON)</summary><pre class="raw">${esc(JSON.stringify(raw,null,1))}</pre></details></div>`;
 }
+function loadoutTable(list, withPlatform){
+  return `<div class="wrap"><table class="list"><thead><tr>${withPlatform?'<th>Plateforme</th>':''}<th>Configuration</th><th>Emports</th><th>Masse</th><th>Source</th><th>Note</th></tr></thead><tbody>${list.map(({o,l})=>{
+    const mass=l.items.reduce((a,i)=>{ const w=D.compiled.weapon_physics[i.store]; const m=w&&w.mass&&w.mass.value; return m==null||a==null? null : a+m*i.count; },0);
+    return `<tr>${withPlatform?`<td>${objLink(o.full)}</td>`:''}<td><b>${esc(l.name)}</b><div class="muted mono" style="font-size:11px">${esc(l.key)}</div></td><td>${l.items.map(i=>`${i.count} × ${objLink(i.store)}`).join('<br>')}</td>
+      <td class="num">${mass!=null?show('mass',{value:mass,unit:'kg'})[0]:'—'}</td><td>${badge('P')} ${srcLink(l.source)}${l.ref?` <span class="muted">· ${esc(l.ref)}</span>`:''}</td><td class="note">${esc(l.note||'')}</td></tr>`; }).join('')}</tbody></table></div>`;
+}
+function viewLoadouts(){
+  const list=[]; for (const o of D.objs) for (const l of (Array.isArray(o.d.loadout)?o.d.loadout:[])) list.push({o,l});
+  return `<h2 class="title">Configurations publiées</h2><div class="meta">${list.length} configurations d’emport tirées d’une source (constructeur, armée, presse de défense, encyclopédie). L’éditeur de scénario les propose ; sans choix, un aéronef emporte toutes ses armes compatibles dans la limite de sa charge utile. La masse est celle des munitions quand elle est publiée.</div>${loadoutTable(list, true)}`;
+}
 function viewObject(full){
   const o=D.byKey.get(full); if (!o) return `<p>Fiche introuvable : <span class="mono">${esc(full)}</span></p>`;
   const top=o.fields.filter(f=>!f.scope).sort((a,b)=>label(a.name).localeCompare(label(b.name),'fr'));
@@ -537,10 +564,12 @@ function viewObject(full){
   <div class="meta">${esc(o.cat.label)} · ${o.tot} valeurs · P + C ${pcTxt(o.pc)}</div>
   ${heads?`<div class="stat-row">${heads}</div>`:''}
   <div class="grid c2">
+    ${o.d.image?`<div class="card"><h3>Image</h3>${imgTag(o,'hero',480,270)}${imgCredit(o)}</div>`:''}
     <div class="card"><h3>Identité</h3><div class="kv">${meta.map(([k,v])=>`<div class="k">${esc(k)}</div><div class="v" style="font-family:var(--font)">${v}</div>`).join('')}</div></div>
     <div class="card"><h3>Classes des valeurs</h3><div style="display:flex;gap:16px;align-items:center">${donut(o.cnt)}<div>${CLASSES.map(c=>`<div>${badge(c)} ${o.cnt[c]} <span class="muted">${esc(CLASS_LABEL[c])}</span></div>`).join('')}</div></div></div>
     <div class="card full"><h3>Valeurs du fichier <span class="hint">${top.length}</span></h3><div class="wrap"><table class="list"><thead><tr><th>Champ</th><th>Valeur</th><th>Classe</th><th>Provenance</th><th>Note</th></tr></thead><tbody>${valueRows(top)||'<tr><td colspan="5" class="dim">Aucune valeur.</td></tr>'}</tbody></table></div></div>
     ${LINKS.map(L=>linkTable(o,L)).join('')}
+    ${Array.isArray(o.d.loadout)&&o.d.loadout.length?`<div class="card full"><h3>Configurations publiées <span class="hint">${o.d.loadout.length}</span></h3>${loadoutTable(o.d.loadout.map(l=>({o,l})), false)}</div>`:''}
     ${refs.length?`<div class="card full"><h3>Employé par <span class="hint">${refs.length}</span></h3><div class="wrap"><table class="list"><thead><tr><th>Fiche</th><th>Type</th><th>Lien</th><th>Nombre</th></tr></thead><tbody>${refRows}</tbody></table></div></div>`:''}
     ${o.cat.folder.startsWith('platforms')?rangeRings(o):''}
     ${compiledCard(o)}

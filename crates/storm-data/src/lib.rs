@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 /// Base format version; bumped on every incompatible change of these types.
 pub mod app6;
 
-pub const BASE_FORMAT: u32 = 16;
+pub const BASE_FORMAT: u32 = 17;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -898,6 +898,47 @@ pub struct PlatformPhysics {
     /// Installations and soft ground systems: what they are for, when they are put out of action
     /// and how long they take to repair (format 15, lot P10.92).
     pub structure: Option<Traced<Structure>>,
+    /// Aircraft: configurations published by a source (format 17, lot P10.107), offered by the
+    /// scenario editor; none of them is a default.
+    pub loadouts: Vec<LoadoutConfig>,
+}
+
+/// A published configuration of an aircraft (lot P10.107): stores and numbers, with its source.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct LoadoutConfig { pub key: String, pub name: String, pub items: Vec<(String, u32)>, pub source: String }
+
+/// Platform physics of format 16 (before the published configurations), read and converted on load.
+#[derive(Deserialize)]
+struct PlatformPhysicsV16 {
+    mass_empty: Option<Traced<f64>>,
+    wing_area: Option<Traced<f64>>,
+    load_factor: Option<Traced<f64>>,
+    stores: Vec<StoreFit>,
+    staying_power: Option<Traced<f64>>,
+    store_groups: Vec<StoreGroup>,
+    payload_max: Option<Traced<f64>>,
+    structure: Option<Traced<Structure>>,
+}
+impl From<PlatformPhysicsV16> for PlatformPhysics {
+    fn from(o: PlatformPhysicsV16) -> Self {
+        PlatformPhysics { mass_empty: o.mass_empty, wing_area: o.wing_area, load_factor: o.load_factor, stores: o.stores,
+            staying_power: o.staying_power, store_groups: o.store_groups, payload_max: o.payload_max, structure: o.structure, loadouts: Vec::new() }
+    }
+}
+
+/// Base of format 16, read and converted on load.
+#[derive(Deserialize)]
+struct BaseV16 {
+    format: u32,
+    theatre: String,
+    year: u16,
+    platforms: Vec<Platform>,
+    sensors: Vec<Sensor>,
+    weapons: Vec<Weapon>,
+    formations: Vec<Formation>,
+    comms: Vec<Comm>,
+    physics: BTreeMap<String, PlatformPhysicsV16>,
+    weapon_physics: BTreeMap<String, WeaponPhysics>,
 }
 
 /// What an installation or a soft ground system is for (format 15, lot P10.92): the function lost
@@ -943,7 +984,7 @@ struct PlatformPhysicsV14 {
 impl From<PlatformPhysicsV14> for PlatformPhysics {
     fn from(o: PlatformPhysicsV14) -> Self {
         PlatformPhysics { mass_empty: o.mass_empty, wing_area: o.wing_area, load_factor: o.load_factor, stores: o.stores,
-            staying_power: o.staying_power, store_groups: o.store_groups, payload_max: o.payload_max, structure: None }
+            staying_power: o.staying_power, store_groups: o.store_groups, payload_max: o.payload_max, structure: None, loadouts: Vec::new() }
     }
 }
 
@@ -976,7 +1017,7 @@ impl From<PlatformPhysicsV13> for PlatformPhysics {
     fn from(o: PlatformPhysicsV13) -> Self {
         PlatformPhysics { mass_empty: o.mass_empty, wing_area: o.wing_area, load_factor: o.load_factor,
             stores: o.stores.into_iter().map(|f| StoreFit { weapon: f.weapon, count: f.count, group: f.group, arcs: 0 }).collect(),
-            staying_power: o.staying_power, store_groups: o.store_groups, payload_max: None, structure: None }
+            staying_power: o.staying_power, store_groups: o.store_groups, payload_max: None, structure: None, loadouts: Vec::new() }
     }
 }
 #[derive(Deserialize)]
@@ -1078,7 +1119,7 @@ struct BaseV15 {
     weapons: Vec<Weapon>,
     formations: Vec<Formation>,
     comms: Vec<Comm>,
-    physics: BTreeMap<String, PlatformPhysics>,
+    physics: BTreeMap<String, PlatformPhysicsV16>,
     weapon_physics: BTreeMap<String, WeaponPhysicsV15>,
 }
 
@@ -1226,8 +1267,16 @@ impl Base {
                 let o: BaseV15 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
                 let _ = o.format;
                 return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
-                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics,
+                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics.into_iter().map(|(k, p)| (k, p.into())).collect(),
                     weapon_physics: o.weapon_physics.into_iter().map(|(k, w)| (k, w.into())).collect() });
+            }
+            if v == 16 {
+                // Format 16 differs only by the published configurations of the aircraft.
+                let o: BaseV16 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
+                let _ = o.format;
+                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
+                    weapons: o.weapons, formations: o.formations, comms: o.comms,
+                    physics: o.physics.into_iter().map(|(k, p)| (k, p.into())).collect(), weapon_physics: o.weapon_physics });
             }
             if v != BASE_FORMAT { return Err(BaseError::Format(v)); }
         }
