@@ -116,6 +116,11 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                 if !own && viewer.is_some() && pic.as_ref().and_then(|p| p.track_of(*unit)).is_none() { continue; }
                 (*at, own, "perte", t(if naval { "log.sunk" } else { "log.destroyed" }, &[&unit_name(*unit)]))
             }
+            Event::Rammed { t: at, unit, target } => {
+                let own = mine(*unit);
+                if !own && !mine(*target) { continue; }
+                (*at, own, "touche", t("log.rammed", &[&unit_name(*unit), &unit_name(*target)]))
+            }
             Event::OutOfAction { t: at, unit, until } => {
                 let own = mine(*unit);
                 if !own && viewer.is_some() && pic.as_ref().and_then(|p| p.track_of(*unit)).is_none() { continue; }

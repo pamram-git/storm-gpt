@@ -2865,3 +2865,66 @@ fn an_aircraft_orbits_at_the_end_of_its_transit() {
     let d = motion::distance(u.lat, u.lon, lat1, lon1);
     assert!(u.alive && d < 15_000.0, "{d} m from the point: {u:?}");
 }
+
+// --- Explosive drone boats (lot P10.104) ---------------------------------------------------------
+
+/// A radar ship (1) and a drone boat with a 200 kg contact charge (3) of side 0, 5 km south of an
+/// enemy ship (2) sailing east at 5 m/s.
+fn drone_boat(seed: u64) -> Engine {
+    let mut e = Engine::new(seed);
+    let mut m = test_sensor(SensorKind::Radar, AIR | SURFACE, 80_000.0, 1.0);
+    m.radar = Some(RadarPhys { r50_5m2: 60_000.0, doppler: false, frequency: 9.5e9 });
+    let radar = e.add_sensor_model(m);
+    e.spawn(mover(1, 0, 54.8, 18.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(2, 1, 55.045, 18.0, 0.0, 90.0, 5.0)).unwrap();
+    e.spawn(UnitSpec { max_speed: 21.6, ..mover(3, 0, 55.0, 18.0, 0.0, 0.0, 0.0) }).unwrap();
+    e.fit_sensors(UnitId(1), vec![Fit { model: radar, on: true }]).unwrap();
+    let w = e.add_weapon_model(WeaponModel { name: "charge".into(), kind: WeaponKind::Contact, range_min: [0.0; 4],
+        range_max: [0.0, super::weapons::RAM_RADIUS, 0.0, 0.0], speed: 0.0, explosive: 200.0, pok: [0.0; 4], needs_channel: false, kin: None,
+        profile: NONE, stage: None, seeker: None, lethal_radius: 0.0, decoy: None, cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 200.0, rcs: 0.0 });
+    e.fit_weapons(UnitId(3), Arsenal { launchers: vec![launcher(w, 1, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    e
+}
+
+#[test]
+fn a_drone_boat_ordered_to_attack_rams_its_target_and_blows_up() {
+    let mut e = drone_boat(104);
+    e.submit(Command::SetSideRoe { side: 0, level: RoeLevel::Hold });
+    e.run_until(Tick(100 * 20));
+    let c = e.picture(0).track_of(UnitId(2)).map(|t| t.contact).expect("seen");
+    assert!(e.can_attack(UnitId(3), c), "a contact charge reaches a surface contact");
+    e.submit(Command::Attack { unit: UnitId(3), contact: c });
+    e.run_until(Tick(100 * 600));
+    assert!(e.engagements().iter().any(|x| matches!(x, Event::Rammed { unit: UnitId(3), target: UnitId(2), .. })), "{:?}", e.engagements());
+    assert!(!e.unit(UnitId(3)).unwrap().alive, "the boat is lost with its charge");
+    let hull = e.hull(UnitId(2)).expect("struck");
+    assert!(hull.dp_lost >= 200.0 && hull.flooding() > 0.0, "{hull:?}");
+    assert_eq!(e.attack_of(UnitId(3)), None);
+    // No launch: the charge is not a munition.
+    assert_eq!(e.engagements().iter().filter(|x| matches!(x, Event::Launch { .. })).count(), 0);
+}
+
+#[test]
+fn a_drone_boat_with_weapons_free_picks_the_nearest_ship_and_holds_otherwise() {
+    // Weapons tight (the default): no order, no attack.
+    let mut e = drone_boat(105);
+    e.run_until(Tick(100 * 300));
+    assert!(e.unit(UnitId(3)).unwrap().alive);
+    assert_eq!(e.attack_of(UnitId(3)), None);
+    // Weapons free against surface contacts: it takes the ship and rams it.
+    let mut e = drone_boat(106);
+    e.submit(Command::SetRoe { unit: UnitId(3), level: RoeLevel::Free });
+    e.run_until(Tick(100 * 600));
+    assert!(e.engagements().iter().any(|x| matches!(x, Event::Rammed { unit: UnitId(3), target: UnitId(2), .. })), "{:?}", e.engagements());
+}
+
+#[test]
+fn a_drone_boat_run_replays_bit_for_bit() {
+    let run = || {
+        let mut e = drone_boat(107);
+        e.submit(Command::SetRoe { unit: UnitId(3), level: RoeLevel::Free });
+        e.run_until(Tick(100 * 400));
+        e.fingerprint()
+    };
+    assert_eq!(run(), run());
+}

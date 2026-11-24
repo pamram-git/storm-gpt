@@ -184,7 +184,8 @@ pub const MODELS: [Model; 45] = [
         id: "height-length-v1",
         doc: "Height of an aircraft or a ship whose height is not published: length x median of the published \
               height / length ratios of the storm-dbs platforms of the same domain (aircraft: overall height; \
-              ships: highest point above the waterline). Version 1: no shape or type.",
+              ships: highest point above the waterline; unmanned boats apart from crewed ships, lot P10.104). \
+              Version 1: no other shape or type.",
     },
     Model {
         id: "decoy-load-v1",
@@ -1036,7 +1037,8 @@ fn decoy_load(t: &Table, ctx: &Context, folder: &str) -> Vec<Computed> {
             }
         }
         "platforms/surface" => {
-            if !open_field(t, "chaff_load") { return out; }
+            // An unmanned boat carries no decoy launcher (lot P10.104).
+            if !open_field(t, "chaff_load") || t.get("crew").and_then(Value::as_table).and_then(|q| q.get("value")).and_then(Value::as_integer) == Some(0) { return out; }
             let Some(d) = num(t, "displacement_full") else { return out };
             let (n, why) = if d < 2.0e6 { (12.0, "navire de moins de 2 000 t : deux lanceurs, 12 munitions") } else { (24.0, "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions") };
             out.push(Computed { text: None, field: "chaff_load", value: n, unit: "1", model: MODELS[24].id, inputs: vec!["displacement_full"], note: why.into() });
@@ -1050,7 +1052,9 @@ fn decoy_load(t: &Table, ctx: &Context, folder: &str) -> Vec<Computed> {
 fn height_length(t: &Table, ctx: &Context, folder: &str) -> Option<Computed> {
     if !open_field(t, "height") { return None; }
     let l = num(t, "length")?;
-    let r: Vec<f64> = ctx.platforms.values().filter(|(f, _)| f == folder).filter_map(|(_, o)| Some(pub_val(o, "height")? / pub_val(o, "length")?)).collect();
+    // Lot P10.104: an unmanned boat (a low hull with no superstructure) is not a peer of crewed ships.
+    let usv = |o: &Table| o.get("category").and_then(Value::as_str) == Some("unmanned-surface-vessel");
+    let r: Vec<f64> = ctx.platforms.values().filter(|(f, o)| f == folder && usv(o) == usv(t)).filter_map(|(_, o)| Some(pub_val(o, "height")? / pub_val(o, "length")?)).collect();
     let n = r.len();
     let m = median(r)?;
     Some(Computed { text: None, field: "height", value: (l * m * 100.0).round() / 100.0, unit: "m", model: MODELS[23].id, inputs: vec!["length"],

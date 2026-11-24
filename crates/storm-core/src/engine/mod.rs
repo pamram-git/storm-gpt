@@ -927,6 +927,7 @@ impl Engine {
         self.run_missions(t);
         self.run_reflexes(t);
         self.run_attacks(t);
+        self.run_rams(t);
         // Missions end and units come and go: the inherited rules follow, once a second.
         if t.0 % 100 == 75 { self.refresh_doctrine(); }
         self.world.resource_mut::<Clock>().tick = Tick(t.0 + 1);
@@ -966,7 +967,7 @@ impl Engine {
         if let Some(a) = self.world.resource::<weapons::Arsenals>().0.get(&unit) {
             for l in &a.launchers {
                 let Some(m) = models.get(l.weapon as usize) else { continue };
-                if !matches!(m.kind, weapons::WeaponKind::Missile | weapons::WeaponKind::Gun | weapons::WeaponKind::Rocket | weapons::WeaponKind::Bomb | weapons::WeaponKind::Torpedo | weapons::WeaponKind::Indirect) { continue; }
+                if !matches!(m.kind, weapons::WeaponKind::Missile | weapons::WeaponKind::Gun | weapons::WeaponKind::Rocket | weapons::WeaponKind::Bomb | weapons::WeaponKind::Torpedo | weapons::WeaponKind::Indirect | weapons::WeaponKind::Contact) { continue; }
                 let rounds = l.ready + l.reserve + a.stores.iter().filter(|s| s.weapon == l.weapon).map(|s| s.count).sum::<u32>();
                 if rounds > 0 { reach = reach.max(m.range_max[d]); }
             }
@@ -999,6 +1000,8 @@ impl Engine {
             let Some((tr, reach)) = self.attack_target(id, c) else { self.world.resource_mut::<weapons::Attacks>().0.remove(&id); continue };
             let Some(u) = self.unit(id) else { continue };
             if matches!(u.motion, Motion::Kinematic) || matches!(u.task, Task::Grounded { .. } | Task::ReturnToBase | Task::Evade { .. }) { continue; }
+            // A contact-charge unit is steered by `run_rams`.
+            if self.ram_charge(id).is_some() { continue; }
             let dist = motion::distance(u.lat, u.lon, tr.lat, tr.lon);
             let goal = match u.task { Task::Goto { lat, lon, .. } | Task::Drive { lat, lon, .. } => Some((lat, lon)), _ => None };
             let towards = goal.is_some_and(|(la, lo)| motion::distance(la, lo, tr.lat, tr.lon) < (0.1 * dist).max(1_000.0));
@@ -1012,6 +1015,88 @@ impl Engine {
                 apply(&mut self.world.get_mut::<Unit>(e).expect("indexed"), Command::Stop { unit: id });
                 self.world.resource_mut::<Drives>().0.remove(&id);
             }
+        }
+    }
+
+    /// Launcher index and weapon of the unit's contact charge still aboard (lot P10.104).
+    fn ram_charge(&self, unit: UnitId) -> Option<(usize, u32)> {
+        let models = &self.world.resource::<weapons::WeaponModels>().0;
+        let a = self.world.resource::<weapons::Arsenals>().0.get(&unit)?;
+        a.launchers.iter().position(|l| l.ready > 0 && models.get(l.weapon as usize).is_some_and(|m| m.kind == weapons::WeaponKind::Contact))
+            .map(|li| (li, a.launchers[li].weapon))
+    }
+
+    /// Contact-charge units (lot P10.104, explosive drone boats), every 0.1 s. The target is the
+    /// contact the unit is ordered to attack; without an order, with weapons free against
+    /// surface contacts, the nearest confirmed surface contact of its side's picture within
+    /// `RAM_ACQUIRE` (chosen once a second, and kept as its attack order). Once a second the unit
+    /// heads at full speed for where the target will be when it gets there (position and motion
+    /// of the side's track; within `RAM_TERMINAL`, of the target itself, as its operator sees it
+    /// on the boat's video). Within `weapons::RAM_RADIUS` of the target it blows up: its charge
+    /// strikes the target at the waterline (blast damage of a contact detonation, flooding as a
+    /// torpedo's) and the unit is lost.
+    fn run_rams(&mut self, t: Tick) {
+        const RAM_ACQUIRE: f64 = 30_000.0;
+        const RAM_TERMINAL: f64 = 2_000.0;
+        if t.0 % 10 != 5 { return; }
+        let carriers: Vec<UnitId> = {
+            let models = &self.world.resource::<weapons::WeaponModels>().0;
+            if !models.iter().any(|m| m.kind == weapons::WeaponKind::Contact) { return; }
+            self.world.resource::<weapons::Arsenals>().0.iter()
+                .filter(|(_, a)| a.launchers.iter().any(|l| l.ready > 0 && models.get(l.weapon as usize).is_some_and(|m| m.kind == weapons::WeaponKind::Contact)))
+                .map(|(id, _)| *id).collect()
+        };
+        let second = t.0 % 100 == 5;
+        for id in carriers {
+            let Some(u) = self.unit(id).filter(|u| u.alive) else { continue };
+            let Some((li, w)) = self.ram_charge(id) else { continue };
+            let mut contact = self.world.resource::<weapons::Attacks>().0.get(&id).copied();
+            if contact.is_none() && second {
+                let roe = self.world.resource::<weapons::Roe>();
+                let free = roe.of_domain(&u, self.world.resource::<weapons::Doctrine>(), self.world.resource::<weapons::DomainRoe>(), sense::SURFACE) == weapons::RoeLevel::Free;
+                if free && let Some(pic) = self.world.resource::<sense::Pictures>().0.get(&u.side) {
+                    contact = pic.confirmed().filter(|tr| (if tr.domain != 0 { tr.domain } else { tr.sensed }) & sense::SURFACE != 0)
+                        .map(|tr| (motion::distance(u.lat, u.lon, tr.lat, tr.lon), tr.contact))
+                        .filter(|(d, _)| *d <= RAM_ACQUIRE)
+                        .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1))).map(|(_, c)| c);
+                    if let Some(c) = contact { self.world.resource_mut::<weapons::Attacks>().0.insert(id, c); }
+                }
+            }
+            let Some(c) = contact else { continue };
+            let Some(tr) = self.world.resource::<sense::Pictures>().0.get(&u.side).and_then(|p| p.tracks.get(&c)).cloned() else {
+                self.world.resource_mut::<weapons::Attacks>().0.remove(&id);
+                continue;
+            };
+            let target = self.unit(tr.src).filter(|x| x.alive && sense::domain_of(x) & sense::SURFACE != 0);
+            if let Some(x) = target && motion::distance(u.lat, u.lon, x.lat, x.lon) <= weapons::RAM_RADIUS {
+                let wm = self.world.resource::<weapons::WeaponModels>().0[w as usize].clone();
+                let (_, b) = motion::distance_bearing(x.lat, x.lon, u.lat, u.lon);
+                self.world.resource_mut::<weapons::PendingEffects>().0.push(weapons::Hit { target: x.id, outcome: weapons::Outcome::Impact,
+                    explosive: wm.explosive, hits: 1, rel: crate::math::wrap_pi(b - x.hdg), below: true, damage: wm.damage,
+                    kind: weapons::WeaponKind::Contact, miss: 0.0, salt: id.0 });
+                {
+                    let mut log = self.world.resource_mut::<weapons::EngageLog>();
+                    log.0.push(weapons::Event::Rammed { t, unit: id, target: x.id });
+                    log.0.push(weapons::Event::Sunk { t, unit: id });
+                }
+                if let Some(a) = self.world.resource_mut::<weapons::Arsenals>().0.get_mut(&id) { a.launchers[li].ready -= 1; }
+                self.world.resource_mut::<weapons::Attacks>().0.remove(&id);
+                let e = self.index[&id];
+                let mut me = self.world.get_mut::<Unit>(e).expect("indexed");
+                me.alive = false;
+                me.spd = 0.0;
+                me.task = Task::Idle;
+                continue;
+            }
+            if !second || matches!(u.task, Task::Grounded { .. } | Task::ReturnToBase | Task::Evade { .. }) { continue; }
+            let (la, lo, sp, hd) = match target {
+                Some(x) if motion::distance(u.lat, u.lon, x.lat, x.lon) <= RAM_TERMINAL => (x.lat, x.lon, x.spd, x.hdg),
+                _ => (tr.lat, tr.lon, tr.spd, tr.hdg),
+            };
+            let tgo = motion::distance(u.lat, u.lon, la, lo) / u.max_speed.max(1.0);
+            let (al, ao) = motion::destination(la, lo, hd, sp * tgo);
+            let e = self.index[&id];
+            apply(&mut self.world.get_mut::<Unit>(e).expect("indexed"), Command::Goto { unit: id, lat: al, lon: ao, speed: f64::INFINITY });
         }
     }
 

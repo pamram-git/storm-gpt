@@ -158,6 +158,7 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>, tpl: &T
         "chaff" => WeaponClass::Chaff,
         "flare" => WeaponClass::Flare,
         "acoustic-decoy" => WeaponClass::AcousticDecoy,
+        "contact-charge" => WeaponClass::Contact,
         k if k.contains("torpedo") => WeaponClass::Torpedo,
         k if INDIRECT_MUNITIONS.contains(&k) => WeaponClass::Indirect,
         _ => WeaponClass::Missile,
@@ -173,6 +174,7 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>, tpl: &T
         "anti-ship-missile" => [false, true, false, false],
         "land-attack-cruise-missile" | "air-to-surface-missile" | "aircraft-rocket" | "guided-bomb" | "free-fall-bomb" | "loitering-munition" | "anti-tank-missile" => [false, true, true, false],
         k if k.contains("torpedo") => [false, true, false, true],
+        "contact-charge" => [false, true, false, false],
         k if INDIRECT_MUNITIONS.contains(&k) => [false, false, true, false],
         _ => [false; 4],
     };
@@ -188,6 +190,7 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>, tpl: &T
         line.push_str(&format!(", chute libre : portée {:.1} km largée à {:.0} m et {:.0} m/s ({FALL_MODEL})", k.achieved / 1000.0, k.reference.0, k.reference.1));
     } else if let Some(k) = &kin { line.push_str(&format!(", portée calée {:.0} km pour {:.0} km publiés", k.achieved / 1000.0, range / 1000.0)); }
     else if class == WeaponClass::Missile { line.push_str(", cinématique impossible (masse, vitesse ou portée manquante)"); }
+    if class == WeaponClass::Contact { line = "charge de contact : le porteur l'emmène contre sa cible et explose à son contact".to_string(); }
     if let Some(e) = traced("endurance").filter(|_| kind == "loitering-munition") { line.push_str(&format!(", rôde {:.0} min", e.value / 60.0)); }
     let w = WeaponPhysics {
         warhead_mass: traced("warhead_mass"), explosive_mass: tnt(traced("explosive_mass"), traced("tnt_factor")),

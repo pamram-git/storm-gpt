@@ -80,10 +80,13 @@ pub fn weapon_model_phys(name: &str, w: &storm_data::WeaponPhysics) -> Option<We
         WeaponClass::Bomb => WeaponKind::Bomb, WeaponClass::Torpedo => WeaponKind::Torpedo,
         WeaponClass::Chaff | WeaponClass::Flare | WeaponClass::AcousticDecoy => WeaponKind::Decoy,
         WeaponClass::Indirect => WeaponKind::Indirect,
+        WeaponClass::Contact => WeaponKind::Contact,
     };
     let is_decoy = matches!(w.class?, WeaponClass::Chaff | WeaponClass::Flare | WeaponClass::AcousticDecoy);
     // A decoy is released at the dispensing unit: no envelope.
-    let range = if is_decoy { 1.0 } else { w.range_max.as_ref().map(|r| r.value).filter(|r| *r > 0.0)? };
+    // A contact charge reaches what its carrier touches (lot P10.104).
+    let range = if is_decoy { 1.0 } else if kind == WeaponKind::Contact { storm_core::engine::weapons::RAM_RADIUS }
+        else { w.range_max.as_ref().map(|r| r.value).filter(|r| *r > 0.0)? };
     let rmin = w.range_min.as_ref().map(|r| r.value).unwrap_or(0.0);
     let pick = |on: bool, v: f64| if on { v } else { 0.0 };
     let range_max = [pick(w.targets[0], range), pick(w.targets[1], range), pick(w.targets[2], range), pick(w.targets[3], range)];

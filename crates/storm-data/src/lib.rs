@@ -1003,7 +1003,10 @@ pub struct StoreFit {
 pub enum WeaponClass { Missile, Gun, Rocket, Bomb, Torpedo, Chaff, Flare, AcousticDecoy,
     /// Indirect fire on a ballistic trajectory (format 13, lot P10.64): howitzers, artillery rockets,
     /// ballistic missiles.
-    Indirect }
+    Indirect,
+    /// Explosive charge of a unit that rams its target and blows up against it (lot P10.104):
+    /// explosive drone boats.
+    Contact }
 
 /// Terminal guidance of a weapon of the reconstructed base.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
