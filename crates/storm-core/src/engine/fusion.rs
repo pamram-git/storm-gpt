@@ -27,7 +27,7 @@
 //! updates of distinct contacts run in parallel; new contacts are numbered in group order and
 //! each contact applies its groups in their order, so the result does not depend on threads.
 
-use super::sense::{Bearing, Class, Meas, Picture, Pictures, Seen, SensorKind, Track, TRACK_DROP_S};
+use super::sense::{Bearing, Class, Meas, Picture, Pictures, Seen, SensorKind, Track, PLANNED_ERROR, TRACK_DROP_S};
 use rayon::prelude::*;
 use super::UnitId;
 use crate::math::{self, sq, sqrt, R_EARTH};
@@ -135,10 +135,12 @@ fn predict(pic: &mut Picture, t: Tick, alive: &(impl Fn(UnitId) -> bool + Sync))
         let tentative = (TENTATIVE_S / TICK_S) as u64;
         pic.tracks.retain(|_, tr| {
             let age = t.0.saturating_sub(tr.last.0);
-            age < drop && (tr.hits >= 3 || age < tentative) && tr.error < LOST_ERROR && alive(tr.src)
+            (tr.planned() || (age < drop && (tr.hits >= 3 || age < tentative) && tr.error < LOST_ERROR)) && alive(tr.src)
         });
         let coast = (COAST_S / TICK_S) as u64;
         pic.tracks.par_iter_mut().for_each(|(_, tr)| {
+            // A planned target is a fixed site: it neither moves nor loses its position.
+            if tr.planned() { tr.by = 0; tr.vn = 0.0; tr.ve = 0.0; tr.error = tr.error.min(PLANNED_ERROR); return; }
             // A contact nobody sees any more is not dead-reckoned at full speed for ever: its
             // velocity fades (half-life of about half a minute) and its error grows.
             if t.0.saturating_sub(tr.last.0) > coast {

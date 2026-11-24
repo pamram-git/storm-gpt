@@ -365,6 +365,11 @@ pub struct Track {
     pub src: UnitId,
 }
 
+impl Track {
+    /// A planned target (see `PLANNED_HITS`).
+    pub fn planned(&self) -> bool { self.hits >= PLANNED_HITS }
+}
+
 /// One bearing of a passive sensor: when, from where (rad), the bearing (rad, clockwise from
 /// north), its standard deviation (rad), and how many raw bearings it averages.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -392,6 +397,12 @@ pub struct Pictures(pub BTreeMap<u8, Picture>);
 
 /// A track nobody has seen for this long (s) is dropped.
 pub const TRACK_DROP_S: f64 = 30.0 * 60.0;
+/// Hits given to a planned target (lot P10.105): a fixed installation the side's intelligence
+/// located before the start. Such a track never ages out and is known to every unit of the side,
+/// without a link; it is dropped only when the installation is destroyed.
+pub const PLANNED_HITS: u32 = 1 << 31;
+/// Position error of a planned target (m, about 2 sigma): a surveyed fixed site.
+pub const PLANNED_ERROR: f64 = 50.0;
 
 /// Domain of a unit as a target; 0 for an aircraft parked at its base (part of the base, not a
 /// flying target).

@@ -1540,7 +1540,7 @@ impl SeekerEnv<'_> {
 pub(crate) fn apply_effects(mut q: Query<&mut Unit>, clock: Res<Clock>, mut pending: ResMut<PendingEffects>, mut harms: ResMut<Harms>,
                             mut hulls: ResMut<super::damage::Hulls>, mut fits: ResMut<sense::Fits>, smodels: Res<sense::SensorModels>,
                             mut arsenals: ResMut<Arsenals>, mut log: ResMut<EngageLog>, mut vehicles: ResMut<super::combat::Vehicles>,
-                            mut structs: ResMut<super::damage::Structures>, mut bases: ResMut<super::damage::Airbases>) {
+                            mut structs: ResMut<super::damage::Structures>, mut bases: ResMut<super::damage::Airbases>, comms: Res<super::comms::Comms>) {
     if pending.0.is_empty() { return; }
     let mut list = std::mem::take(&mut pending.0);
     list.sort_by_key(|h| h.target);
@@ -1602,7 +1602,12 @@ pub(crate) fn apply_effects(mut q: Query<&mut Unit>, clock: Res<Clock>, mut pend
                     let dom = sense::domain_of(u);
                     let hull = hulls.0.entry(uid).or_insert_with(|| super::damage::Hull::new(super::damage::default_dp(dom)));
                     super::damage::hit(u, hull, t, clock.seed, hit.damage, hit.rel, hit.below, hit.kind, &mut fits, &smodels, &mut arsenals, &mut log, n as u64);
-                    if super::damage::lost(hull) { u.alive = false; u.spd = 0.0; log.push(Event::Sunk { t, unit: uid }); }
+                    // Lot P10.105: a drone boat whose control system is destroyed is lost to its
+                    // operator, as good as sunk (Beall's staying power, fitted on ships, keeps a
+                    // one-tonne boat afloat under dozens of 30 mm hits).
+                    let uncrewed = comms.fits.get(&uid).is_some_and(|v| v.iter().any(|f| comms.models.get(f.model as usize).is_some_and(|m| m.family == super::comms::OPERATOR_FAMILY)));
+                    let adrift = uncrewed && dom == SURFACE && hull.state_of(super::damage::SysKind::Command) == Some(super::damage::SysState::Destroyed);
+                    if super::damage::lost(hull) || adrift { u.alive = false; u.spd = 0.0; log.push(Event::Sunk { t, unit: uid }); }
                 }
                 Outcome::Unharmed => {}
             }
@@ -1688,10 +1693,16 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
     let attacked: std::collections::BTreeSet<(u8, u32)> = attacks.0.iter().filter_map(|(id, c)| units.get(id).map(|u| (u.side, *c))).collect();
     let group = |pools: &Pools, side: u8, s: UnitId, k: Aim2| if matches!(k, Aim2::Contact(c) if attacked.contains(&(side, c))) { SHARED } else { pools.group(s) };
     let mut committed: BTreeMap<(u8, u32, Aim2), u32> = BTreeMap::new();
-    for m in mun.live.values() { if let Some(k) = Aim2::of(m.aim) { *committed.entry((m.side, group(&pools, m.side, m.shooter, k), k)).or_default() += 1; } }
+    // A round laid on a unit by its shooter's own fire control (lot P10.105) counts against the
+    // contact of that unit.
+    let of = |side: u8, a: Aim| Aim2::of(a).or_else(|| match a {
+        Aim::Unit(uid) => pics.0.get(&side).and_then(|p| p.tracks.values().find(|tr| tr.src == uid && tr.hits >= 3)).map(|tr| Aim2::Contact(tr.contact)),
+        _ => None,
+    });
+    for m in mun.live.values() { if let Some(k) = of(m.side, m.aim) { *committed.entry((m.side, group(&pools, m.side, m.shooter, k), k)).or_default() += 1; } }
     for (id, a) in arsenals.0.iter() {
         let Some(u) = units.get(id) else { continue };
-        for l in a.launchers.iter() { if let (Some(sv), Some(k)) = (l.salvo, l.salvo.and_then(|s| Aim2::of(s.aim))) { *committed.entry((u.side, group(&pools, u.side, *id, k), k)).or_default() += sv.left; } }
+        for l in a.launchers.iter() { if let (Some(sv), Some(k)) = (l.salvo, l.salvo.and_then(|s| of(u.side, s.aim))) { *committed.entry((u.side, group(&pools, u.side, *id, k), k)).or_default() += sv.left; } }
     }
     // Lot P10.69: unguided indirect rounds each side fired at each contact within the mission
     // window (from the engagement log, newest first).
@@ -1783,7 +1794,7 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
             let small = d == 1 && hulls.0.get(&tr.src).is_some_and(|h| h.dp_max < SMALL_CRAFT_DP);
             // Lot P7.3: a contact seen by the unit itself, or received over a tactical picture
             // (an attack order carries the contact with it).
-            if !forced && !comms.knows(u.side, id, tr.src, Q_PICTURE, t) && !mates.iter().any(|&m| comms.saw(m, tr.src, t)) { continue; }
+            if !forced && !tr.planned() && !comms.knows(u.side, id, tr.src, Q_PICTURE, t) && !mates.iter().any(|&m| comms.saw(m, tr.src, t)) { continue; }
             // Lot P7.4: a missile needing a fire-control channel on a remote contact needs an
             // off-board air-defence link (CEC), unless its own battery holds the target.
             let fire_control = comms.knows(u.side, id, tr.src, Q_AAW, t) || mates.iter().any(|&m| comms.saw(m, tr.src, t));
@@ -1839,6 +1850,11 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
                     *committed.entry(key).or_default() += 1;
                     continue;
                 }
+                // Lot P10.105: on a networked side the picture lags behind the radio net; a gun or
+                // an unguided rocket fired at a target the shooter sees with its own sensors is laid
+                // by its own fire control, on the target itself.
+                let direct = models.0.get(l.weapon as usize).is_some_and(|m| matches!(m.kind, WeaponKind::Gun | WeaponKind::Rocket));
+                let aim = if direct && tr.solved && comms.networked.contains(&u.side) && comms.saw(id, tr.src, t) { Aim::Unit(tr.src) } else { aim };
                 a.launchers[li].salvo = Some(Salvo { aim, left: n });
                 *committed.entry(key).or_default() += n;
             }

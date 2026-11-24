@@ -457,6 +457,23 @@ impl Engine {
         f.0.push(FormationRec { name: name.to_string(), units });
         (f.0.len() - 1) as u32
     }
+    /// Planned target (lot P10.105): side `side` knows the fixed installation `target` from the
+    /// start, as an identified contact that never ages out. Returns the contact number, or
+    /// `None` if there is no such unit or it already is a planned target of that side.
+    pub fn add_planned_target(&mut self, side: u8, target: UnitId) -> Option<u32> {
+        let t = self.tick();
+        let u = self.unit(target)?;
+        let dom = match sense::domain_of(&u) { 0 => sense::LAND, d => d };
+        let mut pics = self.world.resource_mut::<sense::Pictures>();
+        let pic = pics.0.entry(side).or_default();
+        if pic.tracks.values().any(|tr| tr.planned() && tr.src == target) { return None; }
+        pic.next_contact += 1;
+        let c = pic.next_contact;
+        pic.tracks.insert(c, sense::Track { contact: c, first: t, last: t, lat: u.lat, lon: u.lon, alt: u.alt, hdg: 0.0, spd: 0.0,
+            error: sense::PLANNED_ERROR, class: sense::Class::Identified, domain: dom, by: 0, hits: sense::PLANNED_HITS,
+            vn: 0.0, ve: 0.0, cpv: 0.0, cvv: 0.0, fix: t, solved: true, sensed: dom, bearings: Vec::new(), src: target });
+        Some(c)
+    }
     pub fn formations(&self) -> &[FormationRec] { &self.world.resource::<Formations>().0 }
     /// Register a direct-fire weapon type (lot P6.4); returns its index for `combat::Gun::model`.
     pub fn add_direct_model(&mut self, m: combat::DirectModel) -> u32 {

@@ -379,7 +379,8 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
             }
             for t in e.picture(u.side).confirmed() {
                 let (d, b) = storm_core::engine::motion::distance_bearing(u.lat, u.lon, t.lat, t.lon);
-                println!("      C{} dom {} solved {} class {:?} dist {:.0} brg {:.0}", t.contact, t.domain, t.solved, t.class, d, b / storm_core::math::DEG);
+                let truth = e.unit(t.src).map(|x| storm_core::engine::motion::distance(x.lat, x.lon, t.lat, t.lon)).unwrap_or(-1.0);
+                println!("      C{} dom {} solved {} class {:?} dist {:.0} brg {:.0} error {:.0} spd {:.1} hits {} off {:.0}", t.contact, t.domain, t.solved, t.class, d, b / storm_core::math::DEG, t.error, t.spd, t.hits, truth);
             }
         }
         let (b, r) = (e.picture(0), e.picture(1));

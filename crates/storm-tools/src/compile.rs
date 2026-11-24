@@ -545,8 +545,9 @@ fn sensors_of(t: &Table) -> (Vec<Sensor>, Vec<String>) {
                 let mut ir = blank_detail(2004);
                 ir.resolution_angle = 0.01 * storm_core::math::DEG;
                 ir.ir_zoom = Some(EO_ZOOM_IR);
+                // Lot P10.105: a published range (thermal sight) bounds the thermal channel too.
                 let tw = Sensor { key: format!("{}-thermal", base.key), name: format!("{} (thermique)", base.name), kind: "infrared".into(),
-                    range_max: Some(reach(None)), peak_power: None, frequency: None, reference_range: None, detail: Some(kit(ir, None)) };
+                    range_max: Some(reach(traced(t, "range_max"))), peak_power: None, frequency: None, reference_range: None, detail: Some(kit(ir, None)) };
                 twins.push(tw.key.clone());
                 extra.push(tw);
             }
@@ -1060,11 +1061,12 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     let mut gun_targets: BTreeMap<String, [bool; 4]> = BTreeMap::new();
     for (folder, _, domain) in FOLDERS {
         for t in read_folder(root, folder)? {
-            // Helicopter guns fire at the ground too (lot P10.65).
+            // Helicopter guns fire at the ground too (lot P10.65), and at small craft on the
+            // water (lot P10.105: Ka-29 against surface drones).
             let rotary = s(&t, "category").contains("helicopter");
             for (k, _) in links(&t, "weapon") {
                 let e = gun_targets.entry(k).or_insert([false; 4]);
-                match domain { Domain::Air if rotary => { e[0] = true; e[2] = true; } Domain::Air => e[0] = true, Domain::Ground => e[2] = true, _ => { e[0] = true; e[1] = true; e[2] = true; } }
+                match domain { Domain::Air if rotary => { e[0] = true; e[1] = true; e[2] = true; } Domain::Air => e[0] = true, Domain::Ground => e[2] = true, _ => { e[0] = true; e[1] = true; e[2] = true; } }
             }
         }
     }

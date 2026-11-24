@@ -95,7 +95,17 @@ pub struct ScenarioFile {
     /// Missions set by the scenario (lot P8.2): standing orders for named units.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub mission: Vec<MissionFileSpec>,
+    /// Planned targets (lot P10.105): fixed installations a side knows from the start.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub planned_target: Vec<PlannedFileSpec>,
 }
+
+/// Planned targets of a side (lot P10.105): named units of the scenario, fixed installations
+/// located by intelligence before the start, known to every unit of the side as identified
+/// contacts until destroyed.
+#[derive(Debug, Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct PlannedFileSpec { pub side: String, pub units: Vec<String> }
 
 /// A circular zone: centre in degrees and radius in km.
 #[derive(Debug, Deserialize, serde::Serialize, Clone, Copy)]
@@ -731,6 +741,15 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
                     e.schedule(until, order);
                 } else { e.submit(order); }
             }
+        }
+    }
+    // Planned targets (lot P10.105).
+    for pt in &f.planned_target {
+        let side = match pt.side.as_str() { "blue" | "bleu" => 0, "red" | "rouge" => 1, s => return Err(format!("planned_target: unknown side {s:?}")) };
+        for n in &pt.units {
+            let uid = by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("planned_target: no unit named {n:?}"))?;
+            if e.unit(uid).is_some_and(|u| u.side == side) { return Err(format!("planned_target: {n:?} is of side {}", pt.side)); }
+            e.add_planned_target(side, uid);
         }
     }
     // Sides commanded by the AI (lot P8.1).

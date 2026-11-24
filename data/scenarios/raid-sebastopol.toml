@@ -5,13 +5,15 @@
 # leur image par la liaison de leur opérateur, une batterie de Neptune sur la presqu'île de Kinbourn.
 # La Russie (rouge, IA, doctrine russe, profil prudent) défend avec une frégate Admiral Grigorovitch,
 # un patrouilleur projet 22160 en écran, deux navires de débarquement Ropoucha, une batterie S-400,
-# un Pantsir-S1, un Bastion-P, des Su-30SM à Saky et des Ka-52 à Belbek.
+# un Pantsir-S1, un Bastion-P, des Su-30SM à Saky, des Ka-52 à Belbek, et à Katcha un Ka-27PL et deux
+# Ka-29 en patrouille contre les drones de surface (lot P10.105).
+# À T+30 min, deux Su-24M partis de Koulbakino, escortés par deux MiG-29, tirent des Storm Shadow sur
+# le poste de commandement de la flotte, cible planifiée connue du camp bleu dès le départ.
 #
 # À regarder : les Neptune contre le patrouilleur et la défense aérienne de la frégate ; le TB2 du
-# nord abattu par la frégate ; les Magura qui trouvent leurs cibles avec leur caméra de nuit, prennent
-# le navire le plus proche et viennent exploser à sa flottaison.
-# Limite connue : de nuit, les navires russes, sans caméra thermique dans la base, n'identifient pas
-# les drones et ne tirent pas sur eux.
+# nord abattu par la frégate ; les Ka-29 qui chassent les Magura au canon de nuit ; les navires qui
+# tirent à la mitrailleuse Kord guidée par leur viseur thermique ; les Magura qui passent viennent
+# exploser à la flottaison ; les Storm Shadow contre la défense aérienne de Sébastopol.
 
 [scenario]
 name = "Raid sur Sébastopol"
@@ -34,6 +36,16 @@ lat = 45.093
 lon = 33.596
 elevation_m = 11
 [[base]]
+name = "Katcha"
+lat = 44.785
+lon = 33.555
+elevation_m = 30
+[[base]]
+name = "Koulbakino"
+lat = 46.935
+lon = 32.100
+elevation_m = 50
+[[base]]
 name = "Belbek"
 lat = 44.688
 lon = 33.576
@@ -45,6 +57,12 @@ points = [[44.50, 32.75], [44.80, 32.75]]
 [[route]]
 name = "Orbite TB2 nord"
 points = [[44.80, 32.95], [44.80, 33.10]]
+[[route]]
+name = "Patrouille Ka-29"
+points = [[44.70, 33.00], [44.62, 33.28]]
+[[route]]
+name = "Patrouille Ka-27"
+points = [[44.66, 33.05], [44.58, 32.90]]
 [[route]]
 name = "CAP Crimée"
 points = [[45.25, 32.80], [44.85, 32.70]]
@@ -75,6 +93,13 @@ name = "Frapper l'escorte"
 kind = "detruire"
 zone = { lat = 44.63, lon = 33.20, radius_km = 30 }
 platforms = ["dbs:surface:admiral-grigorovich", "dbs:surface:project-22160"]
+value = 5
+[[objective]]
+side = "blue"
+name = "Frapper le poste de commandement"
+kind = "detruire"
+zone = { lat = 44.616, lon = 33.525, radius_km = 5 }
+platforms = ["dbs:facility:command-bunker"]
 value = 5
 [[objective]]
 side = "red"
@@ -152,6 +177,29 @@ lat = 44.720
 lon = 33.600
 roe = "libres"
 [[unit]]
+name = "PC de la flotte"
+platform = "dbs:facility:command-bunker"
+side = "red"
+lat = 44.616
+lon = 33.525
+[[unit]]
+name = "Helix"
+platform = "dbs:aircraft:ka-29"
+side = "red"
+count = 2
+base = "Katcha"
+patrol = "Patrouille Ka-29"
+alt_m = 150
+roe = "libres"
+[[unit]]
+name = "Helix ASM"
+platform = "dbs:aircraft:ka-27pl"
+side = "red"
+base = "Katcha"
+patrol = "Patrouille Ka-27"
+alt_m = 300
+roe = "libres"
+[[unit]]
 name = "Flanker"
 platform = "dbs:aircraft:su-30sm"
 side = "red"
@@ -215,3 +263,40 @@ count = 2
 lat = 46.530
 lon = 31.580
 roe = "libres"
+[[unit]]
+name = "Fencer"
+platform = "dbs:aircraft:su-24m"
+side = "blue"
+count = 2
+base = "Koulbakino"
+alt_m = 300
+stores = [{ weapon = "dbs:munition:storm-shadow", count = 2 }]
+[[unit]]
+name = "Fulcrum"
+platform = "dbs:aircraft:mig-29"
+side = "blue"
+count = 2
+base = "Koulbakino"
+alt_m = 3000
+
+# Cible planifiée : le poste de commandement, localisé par le renseignement avant le raid.
+[[planned_target]]
+side = "blue"
+units = ["PC de la flotte"]
+
+[[mission]]
+side = "blue"
+name = "Frappe PC"
+kind = "frappe"
+domains = ["terre"]
+zone = { lat = 44.616, lon = 33.525, radius_km = 10 }
+units = ["Fencer 1", "Fencer 2"]
+alt = 300
+delay_min = 30
+[[mission]]
+side = "blue"
+name = "Escorte frappe"
+kind = "escorte"
+lead = "Frappe PC"
+units = ["Fulcrum 1", "Fulcrum 2"]
+delay_min = 30
