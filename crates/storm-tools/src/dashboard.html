@@ -189,6 +189,11 @@ const FIELD = {
   count:'Nombre', mounts:'Affûts', capacity:'Capacité', arc:'Secteur',
 };
 const label = f => FIELD[f] || f.replace(/_/g,' ');
+const COUNTRY = {RU:'Russie',US:'États-Unis',DE:'Allemagne',UA:'Ukraine',PL:'Pologne',FI:'Finlande',NL:'Pays-Bas',GB:'Royaume-Uni',SE:'Suède',EE:'Estonie',IT:'Italie',NO:'Norvège',
+  LT:'Lituanie',TR:'Turquie',DK:'Danemark',AU:'Australie',LV:'Lettonie',FR:'France',ES:'Espagne',RO:'Roumanie',BY:'Biélorussie',BE:'Belgique',GR:'Grèce',CA:'Canada',HU:'Hongrie',
+  TH:'Thaïlande',KR:'Corée du Sud',IL:'Israël',PT:'Portugal',ZA:'Afrique du Sud',JP:'Japon',LU:'Luxembourg',AZ:'Azerbaïdjan',SA:'Arabie saoudite',AT:'Autriche',CH:'Suisse',
+  CZ:'Tchéquie',KZ:'Kazakhstan',AM:'Arménie',CN:'Chine',IR:'Iran',IN:'Inde',XX:'Générique'};
+const country = c => COUNTRY[c] ? COUNTRY[c]+' ('+c+')' : c;
 
 /* ---------- formatage des grandeurs ---------- */
 const nf = (v, d=2) => Number(v).toLocaleString('fr-FR', {maximumFractionDigits:d});
@@ -252,6 +257,12 @@ function prepare(raw){
   }
   const refs = new Map(); // clé cible -> [{from, rel, entry}]
   for (const o of objs) for (const L of LINKS) for (const e of o.links[L.k]) if (e.key){ if(!refs.has(e.key)) refs.set(e.key,[]); refs.get(e.key).push({from:o, rel:L.k, entry:e}); }
+  // Pays : ceux du fichier, sinon ceux des porteurs (un capteur, un moteur ou une arme sans pays
+  // publié prend les pays des plateformes qui l'emportent), sur deux niveaux.
+  for (const o of objs){ o.nat = (o.d.nations||[]).slice(); o.natDerived = false; }
+  for (let pass=0; pass<2; pass++) for (const o of objs) if (!o.nat.length || o.natDerived){
+    const s=new Set(); for (const r of (refs.get(o.full)||[])) for (const n of r.from.nat) s.add(n);
+    if (s.size){ o.nat=[...s].sort(); o.natDerived=true; } }
   const sources = new Map(raw.sources.map(s=>[s.id, {...s, uses:[]}]));
   const models = new Map(raw.models.map(m=>[m.id, {...m, uses:[]}]));
   const like = new Map();
@@ -339,7 +350,7 @@ function renderNav(){
   let g='';
   for (const c of CATS){ if (c.group!==g){ g=c.group; h+=`<div class="group">${esc(g)}</div>`; } h+=item('#/l/'+c.id, c.label, inCat(c.id).length, c0==='l'&&c1===c.id || (c0==='o'&&D.byKey.get(c1)&&D.byKey.get(c1).cat.id===c.id)); }
   h+=`<div class="group">Provenance</div>`+item('#/quality','Qualité des valeurs',null,c0==='quality')+item('#/sources','Sources',D.sources.size,c0==='sources'||c0==='source')+item('#/models','Modèles de calcul',D.models.size,c0==='models');
-  h+=`<div class="group">Analyse</div>`+item('#/explore','Explorateur',null,c0==='explore')+item('#/tops','Classements',null,c0==='tops')+item('#/compare','Comparer',state.cmp.length||null,c0==='compare');
+  h+=`<div class="group">Analyse</div>`+item('#/countries','Par pays',null,c0==='countries')+item('#/ranges','Portées des capteurs',null,c0==='ranges')+item('#/explore','Explorateur',null,c0==='explore')+item('#/tops','Classements',null,c0==='tops')+item('#/compare','Comparer',state.cmp.length||null,c0==='compare');
   h+=`<div class="foot"><button onclick="toggleTheme()">Thème clair / sombre</button><div style="margin-top:8px">${D.objs.length} fichiers · base compilée au format ${esc(D.compiled.format)}</div><div>storm-tools ${esc(D.meta.tools)}</div></div>`;
   $('#nav').innerHTML=h;
 }
@@ -357,6 +368,8 @@ function render(){
     else if (p0==='models') html=viewModels(parts[1]);
     else if (p0==='quality') html=viewQuality(params);
     else if (p0==='explore') html=viewExplore(params);
+    else if (p0==='countries') html=viewCountries(params);
+    else if (p0==='ranges') html=viewRanges(params);
     else if (p0==='tops') html=viewTops(params);
     else if (p0==='compare') html=viewCompare(params);
     else if (p0==='search') html=viewSearch(params);
@@ -422,15 +435,15 @@ function viewList(c, params){
   const all=inCat(c.id);
   const q=(params.q||'').toLowerCase();
   const cats=[...new Set(all.map(o=>o.d.category||o.d.kind||o.d.echelon).filter(Boolean))].sort();
-  const nations=[...new Set(all.flatMap(o=>o.d.nations||[]))].sort();
+  const nations=[...new Set(all.flatMap(o=>o.nat))].sort();
   let rows=all.filter(o=>(!q || [o.name,o.key,o.d.official,o.d.nato,o.d.manufacturer].some(v=>v&&String(v).toLowerCase().includes(q)))
-    && (!params.cat || (o.d.category||o.d.kind||o.d.echelon)===params.cat) && (!params.n || (o.d.nations||[]).includes(params.n))
+    && (!params.cat || (o.d.category||o.d.kind||o.d.echelon)===params.cat) && (!params.n || o.nat.includes(params.n))
     && (!params.e || o.cnt.E>0) && (!params.i || o.cnt.I>0));
   const fields = LIST_FIELDS[c.id];
   const cols=[
     {k:'name', l:'Nom', get:o=>o.name, html:o=>objLink(o.full)+(o.d.nato?` <span class="muted">(${esc(o.d.nato)})</span>`:'')},
     {k:'cat', l:c.folder.startsWith('platforms')?'Catégorie':(c.id==='orbat'?'Échelon':'Type'), get:o=>c.folder.startsWith('platforms')?catLabel(o.d.category):(o.d.kind||o.d.echelon||''), dim:true},
-    {k:'nat', l:'Pays', get:o=>(o.d.nations||[]).join(' '), dim:true},
+    {k:'nat', l:'Pays', get:o=>o.nat.join(' '), dim:true, html:o=>esc(o.nat.join(' '))+(o.natDerived?' <span class="muted" data-tip="pays des plateformes porteuses">*</span>':'')},
     ...fields.map(f=>({k:f, l:label(f), num:true, get:o=>{ const q=o.fmap[f]; return q? (typeof q.value==='number'? q.value : String(q.value)) : null; }, html:o=>{ const q=o.fmap[f]; return q? show(f,q)[0]+' '+badge(q.class) : '—'; }})),
   ];
   if (c.id==='orbat') cols.push({k:'mem', l:'Membres', num:true, get:o=>o.links.member.reduce((a,m)=>a+((m.traced.count||{}).value||1),0)});
@@ -449,7 +462,7 @@ function viewList(c, params){
   return `<h2 class="title">${esc(c.label)}</h2><div class="meta">${all.length} fichiers dans <span class="mono">${esc(c.folder)}/</span></div>
   <div class="toolbar"><input type="search" placeholder="Nom, clé, désignation, constructeur…" value="${esc(params.q||'')}" onchange="setParam('q',this.value.trim())">
     ${cats.length>1?sel('cat', c.folder.startsWith('platforms')?'Toutes catégories':'Tous types', cats.map(k=>({v:k,l:c.folder.startsWith('platforms')?catLabel(k):k})), params.cat):''}
-    ${nations.length>1?sel('n','Tous pays', nations.map(k=>({v:k,l:k})), params.n):''}
+    ${nations.length>1?sel('n','Tous pays', nations.map(k=>({v:k,l:country(k)})).sort((a,b)=>a.l.localeCompare(b.l,'fr')), params.n):''}
     <label class="chk"><input type="checkbox" ${params.e?'checked':''} onchange="setParam('e',this.checked?'1':'')"> avec valeurs E</label>
     <label class="chk"><input type="checkbox" ${params.i?'checked':''} onchange="setParam('i',this.checked?'1':'')"> avec valeurs I</label>
     <button onclick="exportCSV()">CSV</button><span class="count">${rows.length} / ${all.length}</span></div>
@@ -516,7 +529,7 @@ function viewObject(full){
   const refs=(D.refs.get(full)||[]);
   const refRows=refs.map(r=>{ const t=Object.entries(r.entry.traced).map(([k,q])=>`${esc(label(k))} ${show(k,q)[0]} ${badge(q.class)}`).join(' · '); return `<tr><td>${objLink(r.from.full)}</td><td class="dim">${esc(r.from.cat.label)}</td><td class="dim">${esc((LINKS.find(L=>L.k===r.rel)||{}).label||r.rel)}</td><td>${t}</td></tr>`; }).join('');
   const meta=[ ['Clé', `<span class="mono">${esc(full)}</span>`], ['Catégorie', o.cat.folder.startsWith('platforms')?esc(catLabel(o.d.category)):esc(o.d.kind||o.d.echelon||'—')],
-    ['Pays', esc((o.d.nations||[]).join(', ')||'—')], ['Constructeur', esc(o.d.manufacturer||'—')], ['Désignation d’origine', esc(o.d.official||'—')], ['Code OTAN', esc(o.d.nato||'—')],
+    ['Pays', esc(o.nat.map(country).join(', ')||'—')+(o.natDerived?' <span class="muted">(pays des porteurs)</span>':'')], ['Constructeur', esc(o.d.manufacturer||'—')], ['Désignation d’origine', esc(o.d.official||'—')], ['Code OTAN', esc(o.d.nato||'—')],
     ['Fichier', `<span class="mono">${esc(o.file)}</span>`] ].concat(o.d.template?[['Gabarit', esc(o.d.template)]]:[]).concat(o.d.derived_from?[['Dérivé de', objLink(o.d.derived_from)]]:[]);
   const inCmp=state.cmp.includes(full);
   return `<div class="crumbs"><a href="#/">Vue d’ensemble</a> › <a href="#/l/${o.cat.id}">${esc(o.cat.label)}</a></div>
@@ -529,6 +542,7 @@ function viewObject(full){
     <div class="card full"><h3>Valeurs du fichier <span class="hint">${top.length}</span></h3><div class="wrap"><table class="list"><thead><tr><th>Champ</th><th>Valeur</th><th>Classe</th><th>Provenance</th><th>Note</th></tr></thead><tbody>${valueRows(top)||'<tr><td colspan="5" class="dim">Aucune valeur.</td></tr>'}</tbody></table></div></div>
     ${LINKS.map(L=>linkTable(o,L)).join('')}
     ${refs.length?`<div class="card full"><h3>Employé par <span class="hint">${refs.length}</span></h3><div class="wrap"><table class="list"><thead><tr><th>Fiche</th><th>Type</th><th>Lien</th><th>Nombre</th></tr></thead><tbody>${refRows}</tbody></table></div></div>`:''}
+    ${o.cat.folder.startsWith('platforms')?rangeRings(o):''}
     ${compiledCard(o)}
   </div>`;
 }
@@ -631,6 +645,70 @@ function viewSearch(params){
   return `<h2 class="title">Recherche « ${esc(params.q)} »</h2><div class="meta">${hits.length} fiches · ${srcs.length} sources</div>
   <div class="wrap"><table class="list"><thead><tr><th>Fiche</th><th>Type</th><th>Trouvé dans</th><th>P + C</th></tr></thead><tbody>${hits.map(h=>`<tr><td>${objLink(h.o.full)}</td><td class="dim">${esc(h.o.cat.label)}</td><td class="dim">${h.name?'nom ou désignation':'notes'}</td><td class="num">${pcTxt(h.o.pc)}</td></tr>`).join('')}</tbody></table></div>
   ${srcs.length?`<h3 style="font-size:13px;color:var(--text-3);margin-top:16px">Sources</h3><div class="chips">${srcs.map(s=>`<a class="chip" href="#/source/${encodeURIComponent(s.id)}">${esc(s.publisher)} — ${esc(s.title)}</a>`).join('')}</div>`:''}`;
+}
+
+/* ---------- par pays ---------- */
+function viewCountries(params){
+  const nats=new Map();
+  for (const o of D.objs) for (const n of o.nat){ if(!nats.has(n)) nats.set(n,{}); const m=nats.get(n); m[o.cat.id]=(m[o.cat.id]||0)+1; }
+  const plat=['air','surface','subsurface','ground','facility'];
+  const tot=m=>CATS.reduce((a,c)=>a+(m[c.id]||0),0), totP=m=>plat.reduce((a,c)=>a+(m[c]||0),0);
+  let rows=[...nats.entries()];
+  const sk=params.s||'p';
+  rows.sort((a,b)=> sk==='n'? country(a[0]).localeCompare(country(b[0]),'fr') : sk==='t'? tot(b[1])-tot(a[1]) : CAT[sk]? (b[1][sk]||0)-(a[1][sk]||0) : totP(b[1])-totP(a[1]));
+  const th=(k,l)=>`<th class="${sk===k?'sorted':''}" onclick="setParam('s','${k}')">${esc(l)}</th>`;
+  const cell=(n,c,v)=>`<td class="num">${v?`<a href="#/l/${c}?n=${encodeURIComponent(n)}">${v}</a>`:'<span class="muted">·</span>'}</td>`;
+  const top=rows.slice(0,20).map(([n,m])=>({label:country(n), value:totP(m), href:'#/countries', text:totP(m)+' plateformes'}));
+  return `<h2 class="title">Par pays</h2><div class="meta">Nombre de fiches par pays utilisateur. Un capteur, un moteur, une liaison ou une arme sans pays publié compte pour les pays des plateformes qui le portent (marqué * dans les listes). Une fiche peut compter pour plusieurs pays.</div>
+  <div class="grid c2"><div class="card full"><div class="wrap"><table class="list"><thead><tr>${th('n','Pays')}${CATS.map(c=>th(c.id,c.label)).join('')}${th('p','Plateformes')}${th('t','Total')}</tr></thead><tbody>
+  ${rows.map(([n,m])=>`<tr><td>${esc(country(n))}</td>${CATS.map(c=>cell(n,c.id,m[c.id])).join('')}<td class="num"><b>${totP(m)}</b></td><td class="num">${tot(m)}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card full"><h3>Plateformes par pays <span class="hint">vingt premiers</span></h3>${hbars(top,{width:860,lw:200})}</div></div>`;
+}
+
+/* ---------- portées des capteurs ---------- */
+const SFAM = [
+  {id:'radar', label:'Radars', test:k=>/^radar|illuminator/.test(k), color:'var(--s1)'},
+  {id:'sonar', label:'Sonars', test:k=>/^sonar/.test(k), color:'var(--s3)'},
+  {id:'esm', label:'Écoute électronique', test:k=>/^esm/.test(k), color:'var(--s4)'},
+  {id:'eo', label:'Optique et infrarouge', test:k=>/electro-optical|irst|targeting-pod|infrared|visual/.test(k), color:'var(--s2)'},
+];
+const sfam = kind => SFAM.find(f=>f.test(kind||''))||{id:'other',label:'Autres',color:'var(--s7)'};
+function sensorRange(o){ // portée du fichier, sinon celle de la base compilée
+  const q=o.fmap.range_max; if (q&&typeof q.value==='number') return {v:q.value, cls:q.class, from:'fichier'};
+  const c=D.compiled.sensors[o.full], t=c&&tracedC(c.range_max); return t&&t.value>0? {v:t.value, cls:t.class, from:'base compilée'} : null;
+}
+function viewRanges(params){
+  const fam=params.f||'radar';
+  const list=inCat('sensor').filter(o=>fam==='all'||sfam(o.d.kind).id===fam).filter(o=>!params.n||o.nat.includes(params.n)).map(o=>({o, r:sensorRange(o), r1:o.fmap.range_1m2})).filter(x=>x.r);
+  list.sort((a,b)=>b.r.v-a.r.v);
+  const nations=[...new Set(inCat('sensor').flatMap(o=>o.nat))].sort((a,b)=>country(a).localeCompare(country(b),'fr'));
+  const bars=list.map(x=>({label:x.o.name, value:x.r.v/1000, text:show('range_max',{value:x.r.v,unit:'m'})[0]+' ('+x.r.cls+')', href:'#/o/'+encodeURIComponent(x.o.full), color:sfam(x.o.d.kind).color}));
+  const rows=list.map(x=>{ const carriers=(D.refs.get(x.o.full)||[]).map(r=>r.from); return `<tr><td>${objLink(x.o.full)}</td><td class="dim">${esc(x.o.d.kind)}</td><td class="num">${show('range_max',{value:x.r.v,unit:'m'})[0]} ${badge(x.r.cls)}${x.r.from!=='fichier'?' <span class="muted">compilée</span>':''}</td>
+    <td class="num">${x.r1?show('range_1m2',x.r1)[0]+' '+badge(x.r1.class):'—'}</td><td class="num">${x.o.fmap.band?esc(x.o.fmap.band.value):'—'}</td><td>${carriers.slice(0,6).map(c=>objLink(c.full)).join(', ')}${carriers.length>6?' …':''}</td><td class="dim">${esc(x.o.nat.join(' '))}</td></tr>`; }).join('');
+  return `<h2 class="title">Portées des capteurs</h2><div class="meta">Portée maximale publiée (ou calculée) de chaque capteur et, pour les radars qui la publient, sa portée contre une cible de 1 m². La portée réelle en simulation dépend de la cible (SER, signature), de l’horizon et de la météo.</div>
+  <div class="toolbar">${['radar','sonar','esm','eo','all'].map(f=>`<button class="btn ${fam===f?'on':''}" onclick="setParam('f','${f}')">${esc(f==='all'?'Tous':SFAM.find(x=>x.id===f).label)}</button>`).join('')}
+   <select onchange="setParam('n',this.value)"><option value="">Tous pays</option>${nations.map(n=>`<option value="${n}" ${params.n===n?'selected':''}>${esc(country(n))}</option>`).join('')}</select><span class="count">${list.length} capteurs</span></div>
+  <div class="grid c2"><div class="card full"><h3>Portée maximale <span class="hint">km</span></h3>${hbars(bars,{width:860,lw:260})}</div>
+  <div class="card full"><div class="wrap"><table class="list"><thead><tr><th>Capteur</th><th>Type</th><th>Portée max.</th><th>Contre 1 m²</th><th>Bande</th><th>Porté par</th><th>Pays</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
+}
+/* Cercles de portée d'une plateforme : capteurs et armes, échelle logarithmique. */
+function rangeRings(o){
+  const p=D.compiled.platforms[o.full], ph=D.compiled.physics[o.full]; if (!p) return '';
+  const items=[];
+  for (const k of p.sensors||[]){ const s=D.compiled.sensors[k], t=s&&tracedC(s.range_max); if (t&&t.value>0) items.push({label:s.name, v:t.value, color:sfam(s.kind).color, kind:'capteur', cls:t.class}); }
+  const ws=new Set(); for (const st of (ph&&ph.stores)||[]) ws.add(st.weapon);
+  for (const k of ws){ const w=D.compiled.weapon_physics[k], t=w&&tracedC(w.range_max); if (t&&t.value>0) items.push({label:(D.byKey.get(k)||{name:k}).name, v:t.value, color:'var(--s8)', kind:'arme', cls:t.class, dash:true}); }
+  if (!items.length) return '';
+  items.sort((a,b)=>b.v-a.v);
+  const S=440, c=S/2, R=c-24, mx=Math.max(...items.map(i=>i.v)), mn=Math.min(100, ...items.map(i=>i.v));
+  const rad=v=>R*(Math.log10(v)-Math.log10(mn))/(Math.log10(mx)-Math.log10(mn)||1);
+  let svg=`<svg width="100%" viewBox="0 0 ${S} ${S}" style="max-width:${S}px">`;
+  for (const t of logTicks(mn,mx).filter(t=>[1,1e1,1e2,1e3,1e4,1e5,1e6].some(x=>Math.abs(t-x)<1e-9))){ const r=rad(t); if (r<=0) continue; svg+=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" class="gr" stroke="var(--grid)"/><text x="${c+3}" y="${c-r+11}">${t>=1000?nf(t/1000,0)+' km':nf(t,0)+' m'}</text>`; }
+  for (const it of items){ svg+=`<circle cx="${c}" cy="${c}" r="${Math.max(2,rad(it.v))}" fill="none" stroke="${it.color}" stroke-width="2" ${it.dash?'stroke-dasharray="5 4"':''} data-tip="${esc(it.label+' : '+show('range_max',{value:it.v,unit:'m'})[0]+' ('+it.kind+', classe '+it.cls+')')}"/>`; }
+  svg+=`<circle cx="${c}" cy="${c}" r="3" fill="var(--text)"/></svg>`;
+  const tab=items.map(it=>`<tr><td><i style="display:inline-block;width:14px;border-top:2px ${it.dash?'dashed':'solid'} ${it.color};vertical-align:middle;margin-right:6px"></i>${esc(it.label)}</td><td class="dim">${it.kind}</td><td class="num">${show('range_max',{value:it.v,unit:'m'})[0]} ${badge(it.cls)}</td></tr>`).join('');
+  return `<div class="card full"><h3>Portées <span class="hint">capteurs en trait plein, armes en tirets ; échelle logarithmique ; ce que lit le moteur</span></h3>
+   <div style="display:grid;grid-template-columns:minmax(260px,${S}px) 1fr;gap:18px;align-items:start">${svg}<div class="wrap"><table class="list"><thead><tr><th>Élément</th><th>Type</th><th>Portée</th></tr></thead><tbody>${tab}</tbody></table></div></div></div>`;
 }
 
 /* ---------- démarrage ---------- */
