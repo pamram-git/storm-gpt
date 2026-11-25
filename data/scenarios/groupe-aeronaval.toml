@@ -25,10 +25,14 @@ name = "Lutte anti-sous-marine"
 points = [[55.25, 16.75], [55.40, 16.75]]
 
 [[route]]
+name = "Garde Pedro"
+points = [[55.36, 16.90], [55.24, 16.90]]
+
+[[route]]
 name = "CAP Kaliningrad"
 points = [[55.10, 19.40], [55.40, 19.40]]
 
-# Groupe aéronaval : le porte-avions et ses escortes font route à l'est à 16 nœuds.
+# Groupe aéronaval complet : porte-avions, frégate de défense aérienne Horizon, FREDA, FREMM, sous-marin nucléaire et ravitailleur, à l'est à 16 nœuds.
 [[unit]]
 name = "Charles de Gaulle"
 platform = "dbs:surface:charles-de-gaulle"
@@ -58,6 +62,22 @@ side = "blue"
 lat = 55.240
 lon = 16.420
 goto = [55.24, 17.42]
+speed_kt = 16
+[[unit]]
+name = "Forbin"
+platform = "dbs:surface:horizon-forbin"
+side = "blue"
+lat = 55.330
+lon = 16.900
+goto = [55.33, 17.90]
+speed_kt = 16
+[[unit]]
+name = "Jacques Chevallier"
+platform = "dbs:surface:jacques-chevallier"
+side = "blue"
+lat = 55.270
+lon = 16.150
+goto = [55.27, 17.15]
 speed_kt = 16
 [[unit]]
 name = "Suffren"
@@ -111,6 +131,15 @@ ship = "Charles de Gaulle"
 patrol = "Lutte anti-sous-marine"
 alt_m = 150
 speed_kt = 110
+
+[[unit]]
+name = "Pedro"
+platform = "dbs:aircraft:as365-dauphin"
+side = "blue"
+ship = "Charles de Gaulle"
+patrol = "Garde Pedro"
+alt_m = 150
+speed_kt = 90
 
 # Kaliningrad.
 [[unit]]
