@@ -92,6 +92,7 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
         n.vs = 0.0;
         n.task = match u.mission {
             Mission::Patrol { route, speed, alt } => { n.cmd_alt = alt; n.cmd_spd = speed; Task::Patrol { route, leg: 0, speed } }
+            Mission::Transit { lat, lon, speed } => { n.cmd_spd = speed; Task::Goto { lat, lon, speed } }
             Mission::None => Task::Idle,
         };
         return (n, ev);
@@ -101,6 +102,9 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
     // 21/11/2026): it was the patrol only, so strike aircraft loitered at their target until they
     // fell. An evasion is flown to its end first; the check comes again on the next step.
     // Fuel to fly home, computed at most once per step (lot P10.78).
+    // Lot 123 ter: an aircraft of a flight deck lands on it only when recovered (see `decks`).
+    let recovered = env.decks.recovered(u, env.air);
+    let mut diverted = false;
     let mut bingo_cache: Option<f64> = None;
     let mut bingo = || *bingo_cache.get_or_insert_with(|| bingo_fuel(m, u));
     if !matches!(u.task, Task::ReturnToBase | Task::Grounded { .. } | Task::Evade { .. }) && u.home.is_some() && u.fuel <= bingo() {
@@ -125,6 +129,9 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
         Task::ReturnToBase => if let Some((lat, lon, _)) = u.home {
             speed = m.v_cruise(u.alt);
             target = Some((lat, lon, REACHED));
+            // Lot 123 ter: near its ship, an aircraft of a flight deck flies the pattern at loiter
+            // speed until it is recovered.
+            if recovered && distance(u.lat, u.lon, lat, lon) < super::decks::PATTERN { speed = m.at(u.alt).v_loiter(); }
             // Far from home, a jet climbs to cruise height, where it burns two to three times less
             // than near the sea (P, 21/11/2026: a Su-35 coming home at 300 m after its evasions
             // fell 100 km short).
@@ -137,6 +144,7 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
             if env.tick >= until {
                 n.task = match u.mission {
                     Mission::Patrol { route, speed: s, alt } => { n.cmd_alt = alt; n.cmd_spd = s; Task::Patrol { route, leg: 0, speed: s } }
+                    Mission::Transit { lat, lon, speed: s } => { n.cmd_spd = s; Task::Goto { lat, lon, speed: s } }
                     Mission::None => { n.cmd_spd = 0.0; Task::Idle }
                 };
             } else {
@@ -160,6 +168,7 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
         if let Some((la, lo)) = env.closures.divert(u.side, (hl, hn), (u.lat, u.lon)) {
             n.home = Some((la, lo, hh));
             target = Some((la, lo, REACHED));
+            diverted = true;
         } else if distance(u.lat, u.lon, hl, hn) < 20_000.0 {
             target = None;
             speed = 0.0;
@@ -187,10 +196,10 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
             // sent after a contact went idle and flew straight on); without one, it orbits there.
             n.task = match u.mission {
                 Mission::Patrol { route, speed: s, alt } => { n.cmd_alt = alt; n.cmd_spd = s; Task::Patrol { route, leg: 0, speed: s } }
-                Mission::None => { n.cmd_spd = 0.0; Task::Idle }
+                Mission::None | Mission::Transit { .. } => { n.cmd_spd = 0.0; n.mission = Mission::None; Task::Idle }
             };
         }
-        (Task::ReturnToBase, Some((lat, lon, _))) if dist <= REACHED => {
+        (Task::ReturnToBase, Some((lat, lon, _))) if dist <= REACHED && (!recovered || diverted) => {
             // Landed: the turnaround starts.
             let (_, _, h) = u.home.expect("returning units have a home");
             n.lat = lat; n.lon = lon; n.alt = h; n.spd = 0.0; n.vs = 0.0; n.fuel = ns.fuel;
@@ -392,6 +401,8 @@ pub struct Env<'a> {
     pub halts: &'a std::collections::BTreeMap<super::UnitId, Tick>,
     /// Runways and fuel tanks in action (lot P10.92).
     pub closures: &'a super::damage::Closures,
+    /// Flight decks and their aircraft (lot 123 ter).
+    pub decks: &'a super::decks::Decks,
 }
 
 /// New state of one unit after one step; a pure function of the previous state and the environment.
@@ -457,6 +468,7 @@ pub struct EnvRes<'w> {
     drives: Res<'w, Drives>,
     bf: Res<'w, super::combat::Battlefield>,
     closures: Res<'w, super::damage::Closures>,
+    decks: Res<'w, super::decks::Decks>,
 }
 
 pub fn move_fast(q: Query<(Entity, &mut Unit)>, stats: ResMut<Stats>, env: EnvRes) { move_units(false, q, stats, env); }
@@ -466,7 +478,7 @@ fn move_units(slow_rate: bool, mut q: Query<(Entity, &mut Unit)>, mut stats: Res
     // References, not copies (lot P10.78): the units are read in place, then written back.
     let mut before: Vec<(Entity, &Unit)> = q.iter().filter(|(_, u)| slow(u) == slow_rate).collect();
     before.sort_unstable_by_key(|(_, u)| u.id);
-    let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, drives: &r.drives, halts: &r.bf.halts, closures: &r.closures };
+    let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, drives: &r.drives, halts: &r.bf.halts, closures: &r.closures, decks: &r.decks };
     let after: Vec<(Unit, Event)> = before.par_iter().map(|(_, u)| advance(u, &env)).collect();
     let ents: Vec<Entity> = before.into_iter().map(|(e, _)| e).collect();
     // Each write targets its own entity: the order of the writes cannot change the result.

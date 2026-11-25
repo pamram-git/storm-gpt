@@ -2975,3 +2975,129 @@ fn iff_marks_fresh_air_radar_contacts_hostile() {
     assert!(!iff_hostile(&Track { domain: SURFACE, sensed: SURFACE, ..tr.clone() }, t));
     assert!(!iff_hostile(&Track { hits: 2, ..tr }, t));
 }
+
+/// Carrier (kinematic, steaming north at 14 m/s) with a deck of 30 s between launches, and
+/// `n` test fighters embarked on it, waiting for orders.
+fn carrier(n: u32) -> Engine {
+    let mut e = Engine::new(123);
+    let fighter = e.add_air_model(crate::flight::test_fighter());
+    e.spawn(UnitSpec { id: UnitId(1), side: 0, platform: 0, lat: 45.0 * DEG, lon: 5.0 * DEG, alt: 0.0, hdg: 0.0, max_speed: 14.0,
+                       motion: Motion::Kinematic, spd: 14.0, fuel: 0.0, home: None }).unwrap();
+    e.schedule(Tick(0), Command::Goto { unit: UnitId(1), lat: 47.0 * DEG, lon: 5.0 * DEG, speed: 14.0 });
+    e.add_deck(UnitId(1), "CdG", decks::DeckSpec { catapults: 2, launch_interval: 30.0, aircraft_max: 40 }).unwrap();
+    for i in 0..n {
+        let id = UnitId(10 + i);
+        e.spawn(UnitSpec { id, side: 0, platform: 1, lat: 45.0 * DEG, lon: 5.0 * DEG, alt: 0.0, hdg: 0.0, max_speed: 340.0,
+                           motion: Motion::Air(fighter), spd: 0.0, fuel: 3000.0, home: None }).unwrap();
+        e.embark(id, UnitId(1)).unwrap();
+        e.schedule(Tick(0), Command::HoldOnGround { unit: id, until: decks::AWAITING });
+    }
+    e
+}
+
+#[test]
+fn a_carrier_launches_and_recovers_its_aircraft_one_at_a_time() {
+    let mut e = carrier(4);
+    e.run_until(Tick(100));
+    // Kept on the deck until ordered, moving with the ship.
+    let ship = e.unit(UnitId(1)).unwrap();
+    // (The deck follows the ship once a step: at most a step behind.)
+    for i in 0..4 { let u = e.unit(UnitId(10 + i)).unwrap(); assert!(matches!(u.task, Task::Grounded { .. }) && motion::distance(u.lat, u.lon, ship.lat, ship.lon) < 50.0, "{u:?}"); }
+    for i in 0..4 { e.schedule(Tick(100), Command::Goto { unit: UnitId(10 + i), lat: 45.3 * DEG, lon: 5.0 * DEG, speed: 250.0 }); }
+    // Launch times: one every 30 s at the soonest.
+    let mut off: BTreeMap<u32, u64> = BTreeMap::new();
+    while e.tick() < Tick(100 * 300) {
+        e.step();
+        for i in 0..4 { if !matches!(e.unit(UnitId(10 + i)).unwrap().task, Task::Grounded { .. }) { off.entry(i).or_insert(e.tick().0); } }
+    }
+    assert_eq!(off.len(), 4, "all launched: {off:?}");
+    let mut t: Vec<u64> = off.values().copied().collect();
+    t.sort_unstable();
+    for w in t.windows(2) { assert!(w[1] - w[0] >= 100 * 30 - 10, "launches {t:?}"); }
+    assert_eq!(e.decks().decks[&UnitId(1)].launches, 4, "{t:?} {:?}", e.decks().decks[&UnitId(1)]);
+    // Home: they fly the pattern and are recovered one every 45 s, least fuel first.
+    for i in 0..4 { e.schedule(Tick(100 * 301), Command::ReturnToBase { unit: UnitId(10 + i) }); }
+    let mut on: BTreeMap<u32, u64> = BTreeMap::new();
+    while e.tick() < Tick(100 * 1800) {
+        e.step();
+        for i in 0..4 { if matches!(e.unit(UnitId(10 + i)).unwrap().task, Task::Grounded { .. }) { on.entry(i).or_insert(e.tick().0); } }
+    }
+    assert_eq!(on.len(), 4, "all recovered: {on:?}");
+    let mut t: Vec<u64> = on.values().copied().collect();
+    t.sort_unstable();
+    for w in t.windows(2) { assert!(w[1] - w[0] >= 100 * 45 - 10, "recoveries {t:?}"); }
+    let ship = e.unit(UnitId(1)).unwrap();
+    for i in 0..4 { let u = e.unit(UnitId(10 + i)).unwrap(); assert!(u.alive && u.alt == decks::DECK_ALT && motion::distance(u.lat, u.lon, ship.lat, ship.lon) < 50.0, "{u:?}"); }
+    assert_eq!(e.decks().decks[&UnitId(1)].recoveries, 4);
+    // Save and resume give the same future.
+    let s = e.snapshot();
+    let mut r = Engine::from_snapshot(&Snapshot::from_bytes(&s.to_bytes()).unwrap()).unwrap();
+    e.run_until(Tick(100 * 1900));
+    r.run_until(Tick(100 * 1900));
+    assert_eq!(e.fingerprint(), r.fingerprint());
+    // Back from a transit with no mission, they stay on the deck after their turnaround.
+    e.run_until(Tick(100 * (1900 + TURNAROUND_S as u64 + 60)));
+    for i in 0..4 { assert!(matches!(e.unit(UnitId(10 + i)).unwrap().task, Task::Grounded { .. })); }
+    assert_eq!(e.decks().decks[&UnitId(1)].launches, 4);
+}
+
+#[test]
+fn aircraft_on_the_deck_are_lost_with_their_carrier_and_those_aloft_go_elsewhere() {
+    let mut e = carrier(2);
+    e.schedule(Tick(100), Command::Goto { unit: UnitId(10), lat: 45.3 * DEG, lon: 5.0 * DEG, speed: 250.0 });
+    // A runway of the same side 100 km west.
+    e.spawn(UnitSpec { id: UnitId(50), side: 0, platform: 2, lat: 45.0 * DEG, lon: 3.73 * DEG, alt: 0.0, hdg: 0.0, max_speed: 0.0,
+                       motion: Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).unwrap();
+    e.set_structure(UnitId(50), damage::Rule { function: damage::Function::Runway, threshold: 0.5, repair: 3600.0, radius: 500.0 }).unwrap();
+    e.run_until(Tick(100 * 120));
+    assert!(!matches!(e.unit(UnitId(10)).unwrap().task, Task::Grounded { .. }), "launched");
+    // The carrier sinks.
+    let ent = e.index[&UnitId(1)];
+    e.world.get_mut::<Unit>(ent).unwrap().alive = false;
+    e.run_until(Tick(100 * 121));
+    assert!(!e.unit(UnitId(11)).unwrap().alive, "lost with the ship");
+    assert!(e.engagements().iter().any(|x| matches!(x, weapons::Event::Sunk { unit: UnitId(11), .. })));
+    e.schedule(e.tick(), Command::ReturnToBase { unit: UnitId(10) });
+    e.run_until(Tick(100 * 1800));
+    let u = e.unit(UnitId(10)).unwrap();
+    let rw = e.unit(UnitId(50)).unwrap();
+    assert!(u.alive && matches!(u.task, Task::Grounded { .. }) && motion::distance(u.lat, u.lon, rw.lat, rw.lon) < 3000.0, "diverted to the runway: {u:?}");
+    assert!(!e.decks().hosted.contains_key(&UnitId(10)));
+}
+
+#[test]
+fn helicopters_leave_the_deck_without_waiting_for_the_catapults() {
+    let mut e = carrier(0);
+    let mut helo = crate::flight::test_fighter();
+    helo.wing = crate::flight::Wing::Rotary;
+    let h = e.add_air_model(helo);
+    for i in 0..2 {
+        let id = UnitId(20 + i);
+        e.spawn(UnitSpec { id, side: 0, platform: 3, lat: 45.0 * DEG, lon: 5.0 * DEG, alt: 0.0, hdg: 0.0, max_speed: 80.0,
+                           motion: Motion::Air(h), spd: 0.0, fuel: 1500.0, home: None }).unwrap();
+        e.embark(id, UnitId(1)).unwrap();
+        e.schedule(Tick(0), Command::Goto { unit: id, lat: 45.1 * DEG, lon: 5.0 * DEG, speed: 60.0 });
+    }
+    e.run_until(Tick(100 * 2));
+    for i in 0..2 { assert!(!matches!(e.unit(UnitId(20 + i)).unwrap().task, Task::Grounded { .. })); }
+    assert_eq!(e.decks().decks[&UnitId(1)].launches, 0);
+}
+
+#[test]
+fn an_aircraft_rearms_on_the_deck_from_the_magazine_of_its_ship() {
+    let mut e = carrier(1);
+    let w = e.add_weapon_model(sam(15_000.0, false));
+    let mut l = launcher(w, 4, 0, 1, 1);
+    l.ready = 1;
+    e.fit_weapons(UnitId(10), Arsenal { launchers: vec![l], stores: vec![], channels: 0 }).unwrap();
+    e.set_deck_stock(UnitId(1), [(w, 10)].into_iter().collect()).unwrap();
+    e.schedule(Tick(0), Command::Goto { unit: UnitId(10), lat: 45.2 * DEG, lon: 5.0 * DEG, speed: 250.0 });
+    e.schedule(Tick(100 * 300), Command::ReturnToBase { unit: UnitId(10) });
+    e.run_until(Tick(100 * 900));
+    assert!(matches!(e.unit(UnitId(10)).unwrap().task, Task::Grounded { .. }), "recovered");
+    assert_eq!(e.arsenal(UnitId(10)).unwrap().launchers[0].ready, 4, "rearmed");
+    let ship = e.unit(UnitId(1)).unwrap();
+    let s = e.airbases().stocks.iter().find(|s| s.name == "CdG").unwrap();
+    assert_eq!(s.items[&w], 7);
+    assert!(motion::distance(s.lat, s.lon, ship.lat, ship.lon) < 50.0, "the magazine moves with the ship");
+}

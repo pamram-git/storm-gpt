@@ -46,6 +46,7 @@
 //! side = "red"                        # red | blue
 //! count = 2                           # optional: several identical units in a group
 //! base = "Chkalovsk"                  # aircraft: home base; starts there unless lat/lon given
+//! ship = "Charles de Gaulle"          # aircraft: embarked on that carrier (unit named earlier), launched from its deck
 //! patrol = "CAP north"                # aircraft: route flown in a loop
 //! alt_m = 7000
 //! speed_kt = 450
@@ -358,6 +359,13 @@ pub struct UnitFileSpec {
     /// the base lists as compatible with the platform. Replaces the base's default numbers.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stores: Option<Vec<StoreSpec>>,
+    /// Aircraft (lot 123 ter): carrier it is embarked on (name of a unit given earlier in the file);
+    /// it starts on the deck and is launched by the catapults.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ship: Option<String>,
+    /// Carrier (lot 123 ter): munitions of its magazine, from which its aircraft rearm.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub stock: Vec<StockSpec>,
 }
 fn one() -> u32 { 1 }
 
@@ -492,7 +500,7 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
         routes.insert(r.name.as_str(), e.add_route(r.points.iter().map(|p| (p[0] * DEG, p[1] * DEG)).collect()));
     }
     let (mut air, mut sea, mut ground) = (BTreeMap::new(), BTreeMap::new(), BTreeMap::new());
-    let mut names = BTreeMap::new();
+    let mut names: BTreeMap<u32, String> = BTreeMap::new();
     let mut next_id = 1u32;
     // Formations become single units laid out behind their head; their ranges of specs are kept.
     let mut specs: Vec<UnitFileSpec> = f.unit.clone();
@@ -513,7 +521,7 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             specs.push(UnitFileSpec { name: format!("{} {:02} {}", fs.name, k + 1, pname), platform: key.clone(), side: fs.side.clone(), count: 1,
                 base: None, patrol: None, alt_m: None, depth_m: None, speed_kt: fs.speed_kt,
                 lat: Some(fs.lat + dn / 111_320.0), lon: Some(fs.lon + de / (111_320.0 * storm_core::math::cos(fs.lat * DEG))),
-                goto: None, delay_min: 0.0, emcon: fs.emcon.clone(), loadout: None, roe: fs.roe.clone(), stores: None });
+                goto: None, delay_min: 0.0, emcon: fs.emcon.clone(), loadout: None, roe: fs.roe.clone(), stores: None, ship: None, stock: Vec::new() });
         }
         groups.push((first, specs.len(), fs));
     }
@@ -528,9 +536,23 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             Some(b) => { let b = bases.get(b.as_str()).ok_or_else(|| format!("unit {}: no base {b:?}", u.name))?; Some(*b) }
             None => None,
         };
-        let (lat0, lon0) = match (u.lat, u.lon, home) {
-            (Some(a), Some(o), _) => (a, o),
-            (_, _, Some(b)) => (b.lat, b.lon),
+        // Lot 123 ter: an aircraft embarked on a carrier named earlier in the file starts on its deck.
+        let ship = match &u.ship {
+            Some(n) if p.domain == Domain::Air => {
+                if home.is_some() { return Err(format!("unit {}: give a base or a ship, not both", u.name)); }
+                let id = names.iter().find(|(_, l)| l.as_str() == n.as_str()).map(|(id, _)| UnitId(*id))
+                    .ok_or_else(|| format!("unit {}: no ship named {n:?} before it in the file", u.name))?;
+                if !e.decks().decks.contains_key(&id) { return Err(format!("unit {}: {n} has no flight deck", u.name)); }
+                Some(id)
+            }
+            Some(_) => return Err(format!("unit {}: only an aircraft can be embarked on a ship", u.name)),
+            None => None,
+        };
+        let ship_at = ship.and_then(|id| e.unit(id)).map(|s| (s.lat / DEG, s.lon / DEG));
+        let (lat0, lon0) = match (u.lat, u.lon, home, ship_at) {
+            (_, _, _, Some(at)) => at,
+            (Some(a), Some(o), _, _) => (a, o),
+            (_, _, Some(b), _) => (b.lat, b.lon),
             _ => return Err(format!("unit {}: give lat/lon or a base", u.name)),
         };
         // An installation (lot P10.92) does not move: no speed, so that it stands on land.
@@ -586,6 +608,12 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
                 Some(k) => Some(storm_core::engine::sense::Emcon::parse(k).ok_or_else(|| format!("unit {}: unknown emcon {k:?}", u.name))?),
                 None => None,
             };
+            // Lot 123 ter: a carrier gets its flight deck; an embarked aircraft goes onto it.
+            if let Some(fd) = base.physics.get(&p.key).and_then(|x| x.flight_deck.as_ref()) {
+                let spec = storm_core::engine::decks::DeckSpec { catapults: fd.value.catapults, launch_interval: fd.value.launch_interval, aircraft_max: fd.value.aircraft_max };
+                e.add_deck(id, &label, spec)?;
+            }
+            if let Some(sid) = ship { e.embark(id, sid).map_err(|m| format!("unit {}: {m}", u.name))?; }
             models::fit_sensors(&mut e, base, &mut sensor_cache, id, p, emcon)?;
             crate::arms::fit_weapons(&mut e, base, &mut sensor_cache, id, p, u.loadout.as_deref(), u.stores.as_deref())?;
             if let Some(r) = &u.roe {
@@ -600,6 +628,12 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             // fuel for the whole delay (P: the MiG-31BM of reseaux-baltique, 1.4 t in 10 min).
             let parked = p.domain == Domain::Air && home.is_some() && (u.patrol.is_some() || u.goto.is_some()) && u.delay_min > 0.0;
             if parked { e.schedule(Tick(0), Command::HoldOnGround { unit: id, until: at }); }
+            // Lot 123 ter: an embarked aircraft waits on the deck for its order (its mission is set
+            // at once and flown once it is launched); without one, until the player gives one.
+            if ship.is_some() {
+                let until = if u.patrol.is_some() || u.goto.is_some() { at } else { storm_core::engine::decks::AWAITING };
+                e.schedule(Tick(0), Command::HoldOnGround { unit: id, until });
+            }
             // A patrol is set at once and starts at take-off; a transit is ordered one second after
             // the take-off, once the aircraft is in the air (a `Goto` would replace the wait on the ground).
             let transit_at = Tick(at.0 + 100);
@@ -613,6 +647,7 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             // to a point stayed at 300 m and burnt its fuel there).
             if p.domain == Domain::Air && u.patrol.is_none() { orders.push(Command::SetAltitude { unit: id, alt: u.alt_m.unwrap_or(6000.0) }); }
             for o in orders {
+                if ship.is_some() { e.schedule(Tick(0), o); continue; }
                 let when = match o { Command::Patrol { .. } if parked => Tick(0), _ if parked && u.patrol.is_none() => transit_at, _ if parked => Tick(0), _ => at };
                 e.schedule(when, o);
             }
@@ -652,6 +687,16 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             *items.entry(w).or_insert(0) += st.count;
         }
         e.set_base_stock(&b.name, b.lat * DEG, b.lon * DEG, items);
+    }
+    // Magazines of the carriers (lot 123 ter).
+    for u in f.unit.iter().filter(|u| !u.stock.is_empty()) {
+        let id = by_name.get(u.name.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("unit {}: a stock needs a single unit", u.name))?;
+        let mut items = BTreeMap::new();
+        for st in &u.stock {
+            let w = crate::arms::weapon_index(&mut e, base, &mut sensor_cache, &st.weapon).ok_or_else(|| format!("unit {}: unknown weapon {:?}", u.name, st.weapon))?;
+            *items.entry(w).or_insert(0) += st.count;
+        }
+        e.set_deck_stock(id, items).map_err(|m| format!("unit {}: {m}", u.name))?;
     }
     // Command posts and order delays (lot P7.6).
     for c in &f.command {
@@ -913,7 +958,7 @@ delay_min = 20
         for text in [include_str!("../../../data/scenarios/ia-kaliningrad.toml"), include_str!("../../../data/scenarios/raid-baltique.toml"),
                      include_str!("../../../data/scenarios/crepuscule-baltique.toml"), include_str!("../../../data/scenarios/reseaux-baltique.toml"),
                      include_str!("../../../data/scenarios/suwalki-bataillon.toml"), include_str!("../../../data/scenarios/frappe-mixte.toml"),
-                     include_str!("../../../data/scenarios/frappe-antinavire.toml")] {
+                     include_str!("../../../data/scenarios/frappe-antinavire.toml"), include_str!("../../../data/scenarios/groupe-aeronaval.toml")] {
             let once = to_toml(&parse(text).unwrap()).unwrap();
             let twice = to_toml(&parse(&once).unwrap()).unwrap();
             assert_eq!(once, twice);

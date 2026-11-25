@@ -83,6 +83,7 @@ impl Engine {
                     };
                     orders.push(if bingo { Command::ReturnToBase { unit: id } } else { match u.mission {
                         super::Mission::Patrol { route, speed, alt: _ } => Command::Patrol { unit: id, route, speed, alt },
+                        super::Mission::Transit { lat, lon, speed } => Command::Goto { unit: id, lat, lon, speed },
                         super::Mission::None => Command::Stop { unit: id },
                     } });
                 }

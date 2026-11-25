@@ -239,7 +239,9 @@ pub(crate) fn evolve(mut q: Query<&mut Unit>, clock: Res<Clock>, mut hulls: ResM
 
 /// What an installation or a soft ground system is for (lot P10.92).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-pub enum Function { Runway, AircraftShelter, Hangar, FuelTank, Depot, Industrial, Barracks, Command, GroundSystem }
+pub enum Function { Runway, AircraftShelter, Hangar, FuelTank, Depot, Industrial, Barracks, Command, GroundSystem,
+    /// Flight deck of a ship (lot 123 ter): a runway that moves; set by `decks`, never a rule.
+    Deck }
 
 /// Out-of-action rule of a unit (lot P10.92): share of its damage points that puts it out of action,
 /// repair delay (s), radius of its footprint (m, the circle of the same area), struck anywhere on it.
@@ -268,7 +270,9 @@ impl Closures {
     /// the base has some of it within `BASE_RADIUS` and none in action.
     pub fn at(&self, side: u8, home: (f64, f64)) -> (bool, bool) {
         if self.0.is_empty() { return (true, true); }
-        let near = |f: Function| self.0.iter().filter(move |c| c.0 == side && c.3 == f && super::motion::distance(c.1, c.2, home.0, home.1) <= BASE_RADIUS);
+        // A flight deck counts as a runway (lot 123 ter).
+        let is = |c: Function, f: Function| c == f || (f == Function::Runway && c == Function::Deck);
+        let near = |f: Function| self.0.iter().filter(move |c| c.0 == side && is(c.3, f) && super::motion::distance(c.1, c.2, home.0, home.1) <= BASE_RADIUS);
         let open = |f: Function| { let mut it = near(f).peekable(); it.peek().is_none() || near(f).any(|c| c.4) };
         (open(Function::Runway), open(Function::FuelTank))
     }

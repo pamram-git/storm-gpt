@@ -93,6 +93,17 @@ fn loadouts(t: &Table) -> Vec<LoadoutConfig> {
     }).collect()
 }
 
+/// Flight deck of an aircraft carrier (lot 123 ter): catapults, launch interval, capacity and the
+/// published air wing; `None` without a published launch interval.
+fn flight_deck(t: &Table) -> Option<Traced<FlightDeck>> {
+    let interval = traced(t, "launch_interval")?;
+    let n = |k: &str| traced(t, k).map_or(0, |v| v.value.max(0.0).round() as u32);
+    let air_wing = t.get("air_wing").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_table)
+        .map(|w| (s(w, "key").to_string(), traced(w, "count").map_or(0, |c| c.value.max(0.0).round() as u32))).collect();
+    let deck = FlightDeck { catapults: n("catapults"), launch_interval: interval.value, aircraft_max: n("aircraft_max"), air_wing };
+    Some(Traced::new(deck, interval.source, interval.confidence))
+}
+
 fn s<'a>(t: &'a Table, k: &str) -> &'a str { t.get(k).and_then(Value::as_str).unwrap_or("") }
 
 /// A traced value of class P, C or E with its provenance; `None` for class I or absent.
@@ -201,7 +212,7 @@ fn fit_aircraft(p: &Platform, t: &Table, engines: &BTreeMap<String, Table>) -> R
     let mut probe = p.clone();
     probe.propulsion = Some(Traced::new(vec![eng], Source::Reconstructed { class: 'C', origin: crate::perf::MODEL.into() }, Confidence::Estimated));
     probe.fuel = fuel.map(|f| Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: f }], Source::Default, Confidence::Estimated));
-    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), wing_area: None, load_factor: traced(t, "load_factor_max"), stores: Vec::new(), staying_power: None, store_groups: Vec::new(), payload_max: None, structure: None, loadouts: Vec::new() };
+    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), wing_area: None, load_factor: traced(t, "load_factor_max"), stores: Vec::new(), staying_power: None, store_groups: Vec::new(), payload_max: None, structure: None, loadouts: Vec::new(), flight_deck: None };
     let m = storm_scenario::models::air_model_with(&probe, Some(&phys)).ok_or("modèle de vol non ajustable")?;
     let (alt, range, _) = storm_scenario::models::best_range(&m, 0.0);
     Ok(Fitted { ekey, ename, count, inputs, range, alt, published: val(t, "range_internal_altitude").filter(|r| *r > 0.0), ferry: val(t, "range_ferry") })
@@ -446,7 +457,7 @@ fn sensor(t: &Table) -> Sensor {
         frequency: t.get("band").and_then(|q| q.get("value")).and_then(Value::as_str).and_then(|b| match b {
             "L" => Some((1e9, 2e9)), "S" => Some((2e9, 4e9)), "C" => Some((4e9, 8e9)), "X" => Some((8e9, 12e9)), "Ku" => Some((12e9, 18e9)),
             "Ka" => Some((26.5e9, 40e9)),
-            "E" => Some((2e9, 3e9)), _ => None,
+            "E" => Some((2e9, 3e9)), "UHF" => Some((0.3e9, 1e9)), _ => None,
         }).map(|f| Traced::new(f, Source::Reconstructed { class: 'P', origin: "band".into() }, Confidence::Manufacturer)),
         detail: None,
         reference_range: reference,
@@ -967,7 +978,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
             let mut p = platform(ns, domain, &t);
             let staying = if folder == "platforms/facility" { facility(root, &t, &mut p)? } else { staying_power(&t, domain) };
             let structure = match t.get("template").and_then(Value::as_str) { Some(n) if folder == "platforms/facility" => Some(out_of_action(root, n)?), _ => None };
-            physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max"), stores: Vec::new(), staying_power: staying, store_groups: Vec::new(), payload_max: traced(&t, "payload_max"), structure, loadouts: loadouts(&t) });
+            physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max"), stores: Vec::new(), staying_power: staying, store_groups: Vec::new(), payload_max: traced(&t, "payload_max"), structure, loadouts: loadouts(&t), flight_deck: flight_deck(&t) });
             if let Some(sg) = signatures(&t) { p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin: "visual-johnson-v1, noise-ross-v1, sonar-ts-v1".into() }, Confidence::Estimated)); }
             if matches!(domain, Domain::Surface | Domain::Subsurface) {
                 match sea_propulsion(&t, domain == Domain::Subsurface) {

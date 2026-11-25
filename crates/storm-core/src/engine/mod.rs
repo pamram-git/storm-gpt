@@ -15,6 +15,7 @@
 pub mod ai;
 pub mod clock;
 pub mod damage;
+pub mod decks;
 mod fusion;
 pub mod combat;
 pub mod comms;
@@ -63,6 +64,8 @@ pub enum Task {
 pub enum Mission {
     None,
     Patrol { route: u32, speed: f64, alt: f64 },
+    /// Transit ordered to an aircraft waiting on a flight deck (lot 123 ter), flown once launched.
+    Transit { lat: f64, lon: f64, speed: f64 },
 }
 
 /// How a unit moves.
@@ -341,7 +344,7 @@ fn schedule(rate: Rate) -> Schedule {
     let mut s = Schedule::default();
     s.set_executor(SingleThreadedExecutor::new());
     match rate {
-        Rate::Hz10 => { s.add_systems((motion::move_fast, weapons::step, weapons::apply_effects, combat::resolve_shots).chain()); }
+        Rate::Hz10 => { s.add_systems((decks::deck_ops, motion::move_fast, weapons::step, weapons::apply_effects, combat::resolve_shots).chain()); }
         Rate::Hz1 => { s.add_systems((motion::move_slow, motion::drop_finished_drives, combat::clear_smoke, comms::networks, sense::detect, damage::evolve, damage::repairs, sense::detect_munitions, weapons::auto_engage, combat::auto_fire).chain()); }
         Rate::Hz100 | Rate::Hz01 => {} // filled by P3 (environment), P4 (sensors), P5 (weapons), P8 (AI)
     }
@@ -393,6 +396,7 @@ impl Engine {
         world.insert_resource(damage::Structures::default());
         world.insert_resource(damage::Closures::default());
         world.insert_resource(damage::Airbases::default());
+        world.insert_resource(decks::Decks::default());
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(weapons::Attacks::default());
         world.insert_resource(weapons::Doctrine::default());
@@ -1466,10 +1470,24 @@ impl Engine {
             let ok = self.break_bridge(section);
             return ok;
         }
+        // Lot 123 ter: an aircraft waiting on a flight deck keeps its transit for its launch.
+        let on_deck = self.world.resource::<decks::Decks>().hosted.contains_key(&c.unit());
         let ok = match self.index.get(&c.unit()).copied() {
             Some(e) => {
                 let mut u = self.world.get_mut::<Unit>(e).expect("indexed entity has a Unit");
-                if u.alive { apply(&mut u, c); true } else { false }
+                if !u.alive { false }
+                else if let (true, Command::Goto { lat, lon, speed, .. }, Task::Grounded { until }) = (on_deck, c, u.task) {
+                    u.mission = Mission::Transit { lat, lon, speed: speed.max(0.0) };
+                    u.cmd_spd = speed.max(0.0);
+                    // Kept on the deck for an order: it now goes to the catapults.
+                    if until == decks::AWAITING { u.task = Task::Grounded { until: t }; }
+                    true
+                } else {
+                    let awaiting = on_deck && matches!(c, Command::Patrol { .. }) && u.task == (Task::Grounded { until: decks::AWAITING });
+                    apply(&mut u, c);
+                    if awaiting { u.task = Task::Grounded { until: t }; }
+                    true
+                }
             }
             None => false,
         };
@@ -1612,6 +1630,9 @@ impl Engine {
           for (k, e) in &d.formations { f.add(u64::from(*k) | 12 << 40); f.add(*e as u64); } }
         // Attack orders (lot P9.3), only when there are some.
         for (u, c) in &self.world.resource::<weapons::Attacks>().0 { f.add(u64::from(u.0)); f.add(u64::from(*c)); }
+        // Flight decks (lot 123 ter), only when there are some.
+        { let d = self.world.resource::<decks::Decks>();
+          if !d.decks.is_empty() { for b in bincode::serialize(d).expect("decks serialise") { f.add(u64::from(b) | 13 << 40); } } }
         // The weather is a fixed input of the run (scenario): its serialised form enters the fingerprint.
         for b in bincode::serialize(self.weather()).expect("weather serialisation cannot fail") { f.add(b as u64); }
         f.value()

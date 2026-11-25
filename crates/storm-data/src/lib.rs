@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 /// Base format version; bumped on every incompatible change of these types.
 pub mod app6;
 
-pub const BASE_FORMAT: u32 = 18;
+pub const BASE_FORMAT: u32 = 19;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -901,6 +901,42 @@ pub struct PlatformPhysics {
     /// Aircraft: configurations published by a source (format 17, lot P10.107), offered by the
     /// scenario editor; none of them is a default.
     pub loadouts: Vec<LoadoutConfig>,
+    /// Aircraft carriers: flight deck and standard air wing (format 19, lot 123 ter).
+    pub flight_deck: Option<Traced<FlightDeck>>,
+}
+
+/// Flight deck of an aircraft carrier (format 19, lot 123 ter): what the engine needs to launch and
+/// recover its aircraft, and the published air wing offered by the scenario editor.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct FlightDeck {
+    /// Catapults (0 for a ski-jump or a helicopter deck).
+    pub catapults: u32,
+    /// Shortest interval between two launches of the ship (s).
+    pub launch_interval: f64,
+    /// Aircraft the ship can carry (hangar and deck).
+    pub aircraft_max: u32,
+    /// Standard air wing: aircraft keys and numbers.
+    pub air_wing: Vec<(String, u32)>,
+}
+
+/// Platform physics of format 18 (before the flight decks), read and converted on load.
+#[derive(Deserialize)]
+struct PlatformPhysicsV18 {
+    mass_empty: Option<Traced<f64>>,
+    wing_area: Option<Traced<f64>>,
+    load_factor: Option<Traced<f64>>,
+    stores: Vec<StoreFit>,
+    staying_power: Option<Traced<f64>>,
+    store_groups: Vec<StoreGroup>,
+    payload_max: Option<Traced<f64>>,
+    structure: Option<Traced<Structure>>,
+    loadouts: Vec<LoadoutConfig>,
+}
+impl From<PlatformPhysicsV18> for PlatformPhysics {
+    fn from(o: PlatformPhysicsV18) -> Self {
+        PlatformPhysics { mass_empty: o.mass_empty, wing_area: o.wing_area, load_factor: o.load_factor, stores: o.stores,
+            staying_power: o.staying_power, store_groups: o.store_groups, payload_max: o.payload_max, structure: o.structure, loadouts: o.loadouts, flight_deck: None }
+    }
 }
 
 /// A published configuration of an aircraft (lot P10.107): stores and numbers, with its source.
@@ -922,7 +958,7 @@ struct PlatformPhysicsV16 {
 impl From<PlatformPhysicsV16> for PlatformPhysics {
     fn from(o: PlatformPhysicsV16) -> Self {
         PlatformPhysics { mass_empty: o.mass_empty, wing_area: o.wing_area, load_factor: o.load_factor, stores: o.stores,
-            staying_power: o.staying_power, store_groups: o.store_groups, payload_max: o.payload_max, structure: o.structure, loadouts: Vec::new() }
+            staying_power: o.staying_power, store_groups: o.store_groups, payload_max: o.payload_max, structure: o.structure, loadouts: Vec::new(), flight_deck: None }
     }
 }
 
@@ -952,8 +988,23 @@ struct BaseV17 {
     weapons: Vec<Weapon>,
     formations: Vec<Formation>,
     comms: Vec<Comm>,
-    physics: BTreeMap<String, PlatformPhysics>,
+    physics: BTreeMap<String, PlatformPhysicsV18>,
     weapon_physics: BTreeMap<String, WeaponPhysicsV17>,
+}
+
+/// Base of format 18, read and converted on load (lot 123 ter).
+#[derive(Deserialize)]
+struct BaseV18 {
+    format: u32,
+    theatre: String,
+    year: u16,
+    platforms: Vec<Platform>,
+    sensors: Vec<Sensor>,
+    weapons: Vec<Weapon>,
+    formations: Vec<Formation>,
+    comms: Vec<Comm>,
+    physics: BTreeMap<String, PlatformPhysicsV18>,
+    weapon_physics: BTreeMap<String, WeaponPhysics>,
 }
 
 /// What an installation or a soft ground system is for (format 15, lot P10.92): the function lost
@@ -999,7 +1050,7 @@ struct PlatformPhysicsV14 {
 impl From<PlatformPhysicsV14> for PlatformPhysics {
     fn from(o: PlatformPhysicsV14) -> Self {
         PlatformPhysics { mass_empty: o.mass_empty, wing_area: o.wing_area, load_factor: o.load_factor, stores: o.stores,
-            staying_power: o.staying_power, store_groups: o.store_groups, payload_max: o.payload_max, structure: None, loadouts: Vec::new() }
+            staying_power: o.staying_power, store_groups: o.store_groups, payload_max: o.payload_max, structure: None, loadouts: Vec::new(), flight_deck: None }
     }
 }
 
@@ -1032,7 +1083,7 @@ impl From<PlatformPhysicsV13> for PlatformPhysics {
     fn from(o: PlatformPhysicsV13) -> Self {
         PlatformPhysics { mass_empty: o.mass_empty, wing_area: o.wing_area, load_factor: o.load_factor,
             stores: o.stores.into_iter().map(|f| StoreFit { weapon: f.weapon, count: f.count, group: f.group, arcs: 0 }).collect(),
-            staying_power: o.staying_power, store_groups: o.store_groups, payload_max: None, structure: None, loadouts: Vec::new() }
+            staying_power: o.staying_power, store_groups: o.store_groups, payload_max: None, structure: None, loadouts: Vec::new(), flight_deck: None }
     }
 }
 #[derive(Deserialize)]
@@ -1328,8 +1379,16 @@ impl Base {
                 let o: BaseV17 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
                 let _ = o.format;
                 return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
-                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics,
+                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics.into_iter().map(|(k, p)| (k, p.into())).collect(),
                     weapon_physics: o.weapon_physics.into_iter().map(|(k, w)| (k, w.into())).collect() });
+            }
+            if v == 18 {
+                // Format 18 differs only by the flight decks of the aircraft carriers.
+                let o: BaseV18 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
+                let _ = o.format;
+                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
+                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics.into_iter().map(|(k, p)| (k, p.into())).collect(),
+                    weapon_physics: o.weapon_physics });
             }
             if v != BASE_FORMAT { return Err(BaseError::Format(v)); }
         }

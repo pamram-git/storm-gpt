@@ -1,0 +1,215 @@
+//! Aircraft carriers (lot 123 ter, request of P of 25/11/2026): the aircraft of a ship with a flight
+//! deck take off from it and land back on it while it steams.
+//!
+//! - **Moving base**: the home of an embarked aircraft is the ship's current position, at the
+//!   height of the deck; an aircraft on the deck moves with the ship.
+//! - **Launch**: a fixed-wing aircraft with a mission (patrol, transit) leaves the deck only when the catapults are free, one every
+//!   `launch_interval` seconds of the ship (published: 30 s for the Charles de Gaulle). Helicopters
+//!   take off from their spots without waiting for the catapults.
+//! - **Recovery**: a fixed-wing aircraft coming home flies the pattern around the ship and is
+//!   recovered when the deck is free, the one with the least fuel first, one every
+//!   `RECOVERY_S` seconds. Launches and recoveries never overlap: on the Charles de Gaulle the
+//!   catapults run over the angled deck (Wikipedia). Helicopters land on their spots.
+//! - **Deck out of action**: ship sunk, out of action, or half of its damage points lost. Nothing
+//!   takes off; aircraft coming home go to another deck of their side, else divert to the nearest
+//!   runway in action, else hold over the ship until they run dry. Aircraft on the deck of a ship
+//!   that sinks are lost with it.
+//! - **Magazine**: the ship can hold a munition stock (named after it, `set_deck_stock`) that moves
+//!   with it; its aircraft rearm from it on the deck, as on an air base.
+//!
+//! Simulation hypotheses (H, to be sourced): `RECOVERY_S` (the 45 s interval of the US Navy,
+//! Air & Space Magazine, Smithsonian, 2015), `DECK_DAMAGE`, `DECK_ALT`, `LANDING_RADIUS`.
+
+use super::damage::{Airbases, Closures, Function, Hulls, Structures};
+use super::weapons::{EngageLog, Event};
+use super::{AirModels, Clock, Mission, Motion, Task, Unit, UnitId, TURNAROUND_S};
+use crate::time::Tick;
+use bevy_ecs::prelude::*;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+/// Interval between two recoveries (s): the US Navy's "perfect interval" of 45 s (H).
+pub const RECOVERY_S: f64 = 45.0;
+/// Share of its damage points lost that closes a flight deck (H).
+pub const DECK_DAMAGE: f64 = 0.5;
+/// Height of a flight deck above the sea (m, H).
+pub const DECK_ALT: f64 = 20.0;
+/// Distance (m) from the ship within which an aircraft in the pattern can be recovered.
+pub const LANDING_RADIUS: f64 = 3000.0;
+/// Distance (m) from the ship within which an aircraft coming home flies the pattern at loiter speed.
+pub const PATTERN: f64 = 10_000.0;
+
+/// End of the wait of an aircraft kept on the deck until the player gives it an order.
+pub const AWAITING: Tick = Tick(u64::MAX / 2);
+
+/// What the base says of a flight deck.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct DeckSpec { pub catapults: u32, pub launch_interval: f64, pub aircraft_max: u32 }
+
+/// A flight deck and its state.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Deck {
+    pub spec: DeckSpec,
+    /// Name of the ship (and of its munition stock).
+    pub name: String,
+    /// The deck is taken by a launch or a recovery until then.
+    pub busy_until: Tick,
+    /// Last known position, heading and side of the ship; whether the deck is in action, whether the ship is lost.
+    pub lat: f64, pub lon: f64, pub hdg: f64, pub side: u8,
+    pub open: bool, pub sunk: bool,
+    /// Launches and recoveries so far.
+    pub launches: u32, pub recoveries: u32,
+}
+
+/// Flight decks by ship and the deck each embarked aircraft belongs to.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Decks { pub decks: BTreeMap<UnitId, Deck>, pub hosted: BTreeMap<UnitId, UnitId> }
+
+impl Decks {
+    /// Whether the unit is a fixed-wing aircraft of a flight deck (it lands only when recovered).
+    pub fn recovered(&self, u: &Unit, air: &AirModels) -> bool {
+        self.hosted.contains_key(&u.id) && fixed(u, air)
+    }
+    fn aboard(&self, ship: UnitId) -> u32 { self.hosted.values().filter(|s| **s == ship).count() as u32 }
+}
+
+fn fixed(u: &Unit, air: &AirModels) -> bool {
+    matches!(u.motion, Motion::Air(i) if air.0.get(i as usize).is_some_and(|m| m.wing == crate::flight::Wing::Fixed))
+}
+
+/// Flight decks, ten times a second, before the aircraft move.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn deck_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut decks: ResMut<Decks>, hulls: Res<Hulls>, st: Res<Structures>,
+                       mut closures: ResMut<Closures>, air: Res<AirModels>, mut ab: ResMut<Airbases>, mut log: ResMut<EngageLog>) {
+    if decks.decks.is_empty() { return; }
+    let t = clock.tick;
+    let mut units: Vec<Mut<Unit>> = q.iter_mut().collect();
+    units.sort_by_key(|u| u.id);
+    let idx: BTreeMap<UnitId, usize> = units.iter().enumerate().map(|(i, u)| (u.id, i)).collect();
+    let d = &mut *decks;
+    // 1. State of each deck.
+    for (sid, deck) in d.decks.iter_mut() {
+        let Some(&i) = idx.get(sid) else { deck.open = false; deck.sunk = true; continue };
+        let s = &units[i];
+        (deck.lat, deck.lon, deck.hdg, deck.side) = (s.lat, s.lon, s.hdg, s.side);
+        let hull_ok = hulls.0.get(sid).is_none_or(|h| h.dp_lost < DECK_DAMAGE * h.dp_max);
+        deck.sunk = !s.alive;
+        deck.open = s.alive && hull_ok && !st.out.contains_key(sid);
+    }
+    // 2. Embarked aircraft: home on the ship, those on the deck move with it.
+    let list: Vec<(UnitId, UnitId)> = d.hosted.iter().map(|(a, s)| (*a, *s)).collect();
+    for (aid, sid) in list {
+        let Some(&ai) = idx.get(&aid) else { d.hosted.remove(&aid); continue };
+        if !units[ai].alive { d.hosted.remove(&aid); continue; }
+        let grounded = matches!(units[ai].task, Task::Grounded { .. });
+        // Landed elsewhere (diverted to a runway): it now belongs to that base.
+        if grounded && let Some(k) = d.decks.get(&sid) && super::motion::distance(units[ai].lat, units[ai].lon, k.lat, k.lon) > LANDING_RADIUS {
+            d.hosted.remove(&aid);
+            continue;
+        }
+        if d.decks.get(&sid).is_none_or(|k| k.sunk) {
+            if grounded {
+                let u = &mut units[ai];
+                u.alive = false; u.spd = 0.0;
+                log.push(Event::Sunk { t, unit: aid });
+                d.hosted.remove(&aid);
+                continue;
+            }
+            // In the air: the nearest deck of its side in action with room, else none.
+            let (side, lat, lon) = (units[ai].side, units[ai].lat, units[ai].lon);
+            let other = d.decks.iter().filter(|(k, o)| o.open && o.side == side && d.aboard(**k) < o.spec.aircraft_max.max(1))
+                .map(|(k, o)| (super::motion::distance(lat, lon, o.lat, o.lon), *k))
+                .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1))).map(|(_, k)| k);
+            match other { Some(k) => { d.hosted.insert(aid, k); } None => { d.hosted.remove(&aid); continue; } }
+        }
+        let k = &d.decks[&d.hosted[&aid]];
+        let u = &mut units[ai];
+        u.home = Some((k.lat, k.lon, DECK_ALT));
+        if grounded { (u.lat, u.lon, u.alt, u.hdg, u.spd, u.vs) = (k.lat, k.lon, DECK_ALT, k.hdg, 0.0, 0.0); }
+    }
+    // 3. Launches and recoveries, one at a time per deck; recoveries first (fuel).
+    let ships: Vec<UnitId> = d.decks.keys().copied().collect();
+    for sid in ships {
+        let mine: Vec<usize> = d.hosted.iter().filter(|(_, s)| **s == sid).filter_map(|(a, _)| idx.get(a).copied())
+            .filter(|&i| units[i].alive && fixed(&units[i], &air)).collect();
+        let deck = d.decks.get_mut(&sid).expect("listed");
+        let ready = |u: &Unit| matches!(u.task, Task::Grounded { until } if until <= t);
+        let mut chosen: Option<usize> = None;
+        if deck.open && t >= deck.busy_until {
+            let back = mine.iter().copied().filter(|&i| units[i].task == Task::ReturnToBase
+                && super::motion::distance(units[i].lat, units[i].lon, deck.lat, deck.lon) <= LANDING_RADIUS)
+                .min_by(|&a, &b| units[a].fuel.total_cmp(&units[b].fuel).then(units[a].id.cmp(&units[b].id)));
+            if let Some(i) = back {
+                let u = &mut units[i];
+                (u.lat, u.lon, u.alt, u.hdg, u.spd, u.vs) = (deck.lat, deck.lon, DECK_ALT, deck.hdg, 0.0, 0.0);
+                u.task = Task::Grounded { until: Tick(t.0 + (TURNAROUND_S / crate::time::TICK_S) as u64) };
+                deck.busy_until = Tick(t.0 + (RECOVERY_S / crate::time::TICK_S) as u64);
+                deck.recoveries += 1;
+            } else if let Some(i) = mine.iter().copied().filter(|&i| ready(&units[i]) && units[i].mission != Mission::None).min_by_key(|&i| units[i].id) {
+                chosen = Some(i);
+                deck.busy_until = Tick(t.0 + (deck.spec.launch_interval.max(1.0) / crate::time::TICK_S) as u64);
+                deck.launches += 1;
+            }
+        }
+        // The others wait on the deck for the catapults (checked again at the next step); an
+        // aircraft back from a transit, with no mission, stays there until it is given one.
+        for &i in &mine {
+            if Some(i) != chosen && ready(&units[i]) { units[i].task = Task::Grounded { until: Tick(t.0 + 1) }; }
+        }
+        // Helicopters leave their spots at once, if they have a mission.
+        let helos: Vec<usize> = d.hosted.iter().filter(|(_, s)| **s == sid).filter_map(|(a, _)| idx.get(a).copied())
+            .filter(|&i| units[i].alive && !fixed(&units[i], &air)).collect();
+        for i in helos {
+            if ready(&units[i]) && units[i].mission == Mission::None { units[i].task = Task::Grounded { until: Tick(t.0 + 1) }; }
+        }
+    }
+    // 4. The decks as runways of their side (in action or not), for take-offs, landings and diversions.
+    closures.0.retain(|c| c.3 != Function::Deck);
+    for deck in d.decks.values() { closures.0.push((deck.side, deck.lat, deck.lon, Function::Deck, deck.open)); }
+    // 5. The magazine moves with the ship.
+    for deck in d.decks.values() {
+        if let Some(s) = ab.stocks.iter_mut().find(|s| s.name == deck.name) { (s.lat, s.lon) = (deck.lat, deck.lon); }
+    }
+}
+
+impl super::Engine {
+    /// Give a ship a flight deck (its name names its munition stock).
+    pub fn add_deck(&mut self, ship: UnitId, name: &str, spec: DeckSpec) -> Result<(), String> {
+        let s = self.unit(ship).ok_or_else(|| format!("no unit {}", ship.0))?;
+        if !matches!(s.motion, Motion::Sea(_) | Motion::Kinematic) { return Err(format!("unit {} is not a ship", ship.0)); }
+        let deck = Deck { spec, name: name.into(), busy_until: Tick(0), lat: s.lat, lon: s.lon, hdg: s.hdg, side: s.side, open: true, sunk: false, launches: 0, recoveries: 0 };
+        self.world.resource_mut::<Decks>().decks.insert(ship, deck);
+        Ok(())
+    }
+
+    /// Put an aircraft on the deck of a ship: its home becomes the ship, it waits on the deck for an order.
+    pub fn embark(&mut self, aircraft: UnitId, ship: UnitId) -> Result<(), String> {
+        let s = self.unit(ship).ok_or_else(|| format!("no unit {}", ship.0))?;
+        let d = self.world.resource::<Decks>();
+        let deck = d.decks.get(&ship).ok_or_else(|| format!("unit {} has no flight deck", ship.0))?;
+        if deck.spec.aircraft_max > 0 && d.aboard(ship) >= deck.spec.aircraft_max {
+            return Err(format!("{}: no room left on board ({} aircraft at most)", deck.name, deck.spec.aircraft_max));
+        }
+        let &e = self.index.get(&aircraft).ok_or_else(|| format!("no unit {}", aircraft.0))?;
+        let mut u = self.world.get_mut::<Unit>(e).expect("indexed");
+        if !matches!(u.motion, Motion::Air(_)) { return Err(format!("unit {} is not an aircraft", aircraft.0)); }
+        u.home = Some((s.lat, s.lon, DECK_ALT));
+        (u.lat, u.lon, u.alt, u.hdg, u.spd, u.vs) = (s.lat, s.lon, DECK_ALT, s.hdg, 0.0, 0.0);
+        // It waits for an order (a transit or a patrol sends it to the catapults).
+        u.task = Task::Grounded { until: AWAITING };
+        self.world.resource_mut::<Decks>().hosted.insert(aircraft, ship);
+        Ok(())
+    }
+
+    /// Munition stock of a ship's magazine, moving with it (its aircraft rearm from it).
+    pub fn set_deck_stock(&mut self, ship: UnitId, items: BTreeMap<u32, u32>) -> Result<(), String> {
+        let s = self.unit(ship).ok_or_else(|| format!("no unit {}", ship.0))?;
+        let name = self.world.resource::<Decks>().decks.get(&ship).map(|d| d.name.clone()).ok_or_else(|| format!("unit {} has no flight deck", ship.0))?;
+        let mut ab = self.world.resource_mut::<Airbases>();
+        ab.stocks.retain(|x| x.name != name);
+        ab.stocks.push(super::damage::BaseStock { name, lat: s.lat, lon: s.lon, items, depots_lost: Default::default() });
+        Ok(())
+    }
+
+    pub fn decks(&self) -> &Decks { self.world.resource::<Decks>() }
+}

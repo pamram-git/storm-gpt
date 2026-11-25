@@ -1,0 +1,131 @@
+# Groupe aéronaval en Baltique (lot 123 ter) : mise en œuvre des avions depuis le pont du Charles de Gaulle.
+# Clés storm-dbs ; à lancer sur la base compilée par storm-tools dbs-compile.
+[scenario]
+name = "Groupe aéronaval en Baltique"
+description = "Le Charles de Gaulle catapulte sa patrouille, son guet aérien et une frappe antinavire face à Kaliningrad"
+start = "2027-02-15T09:00:00Z"
+seed = 20270215
+
+[[base]]
+name = "Chkalovsk"
+lat = 54.766
+lon = 20.397
+elevation_m = 40
+
+[[route]]
+name = "Guet aérien"
+points = [[55.45, 17.10], [55.15, 17.10]]
+
+[[route]]
+name = "Patrouille du groupe"
+points = [[55.55, 17.60], [55.05, 17.60]]
+
+[[route]]
+name = "Lutte anti-sous-marine"
+points = [[55.25, 16.75], [55.40, 16.75]]
+
+[[route]]
+name = "CAP Kaliningrad"
+points = [[55.10, 19.40], [55.40, 19.40]]
+
+# Groupe aéronaval : le porte-avions et ses escortes font route à l'est à 16 nœuds.
+[[unit]]
+name = "Charles de Gaulle"
+platform = "dbs:surface:charles-de-gaulle"
+side = "blue"
+lat = 55.300
+lon = 16.400
+goto = [55.30, 17.40]
+speed_kt = 16
+stock = [
+  { weapon = "dbs:munition:meteor", count = 24 },
+  { weapon = "dbs:munition:mica-em", count = 48 },
+  { weapon = "dbs:munition:mica-ir", count = 24 },
+  { weapon = "dbs:munition:exocet-am39", count = 8 },
+]
+[[unit]]
+name = "Alsace"
+platform = "dbs:surface:fremm-alsace"
+side = "blue"
+lat = 55.360
+lon = 16.450
+goto = [55.36, 17.45]
+speed_kt = 16
+[[unit]]
+name = "Aquitaine"
+platform = "dbs:surface:fremm-aquitaine"
+side = "blue"
+lat = 55.240
+lon = 16.420
+goto = [55.24, 17.42]
+speed_kt = 16
+[[unit]]
+name = "Suffren"
+platform = "dbs:subsurface:suffren"
+side = "blue"
+lat = 55.300
+lon = 16.700
+goto = [55.30, 17.70]
+speed_kt = 16
+depth_m = 80
+
+# Groupe aérien embarqué : patrouille, guet aérien, frappe, réserve et hélicoptère.
+[[unit]]
+name = "Hawkeye"
+platform = "dbs:aircraft:e-2c-hawkeye"
+side = "blue"
+ship = "Charles de Gaulle"
+patrol = "Guet aérien"
+alt_m = 7500
+[[unit]]
+name = "Rafale CAP"
+platform = "dbs:aircraft:rafale-m"
+side = "blue"
+count = 4
+ship = "Charles de Gaulle"
+patrol = "Patrouille du groupe"
+alt_m = 9000
+stores = [{ weapon = "dbs:munition:meteor", count = 2 }, { weapon = "dbs:munition:mica-em", count = 4 }, { weapon = "dbs:munition:mica-ir", count = 2 }]
+[[unit]]
+name = "Rafale frappe"
+platform = "dbs:aircraft:rafale-m"
+side = "blue"
+count = 2
+ship = "Charles de Gaulle"
+goto = [55.50, 18.90]
+alt_m = 300
+delay_min = 10
+stores = [{ weapon = "dbs:munition:exocet-am39", count = 1 }, { weapon = "dbs:munition:mica-em", count = 2 }]
+[[unit]]
+name = "Rafale alerte"
+platform = "dbs:aircraft:rafale-m"
+side = "blue"
+count = 4
+ship = "Charles de Gaulle"
+stores = [{ weapon = "dbs:munition:meteor", count = 2 }, { weapon = "dbs:munition:mica-em", count = 4 }]
+[[unit]]
+name = "Caïman"
+platform = "dbs:aircraft:nh90-caiman-marine"
+side = "blue"
+ship = "Charles de Gaulle"
+patrol = "Lutte anti-sous-marine"
+alt_m = 150
+speed_kt = 110
+
+# Kaliningrad.
+[[unit]]
+name = "Su-30SM"
+platform = "dbs:aircraft:su-30sm"
+side = "red"
+count = 2
+base = "Chkalovsk"
+patrol = "CAP Kaliningrad"
+alt_m = 8000
+[[unit]]
+name = "Karakurt"
+platform = "dbs:surface:karakurt"
+side = "red"
+lat = 55.550
+lon = 19.100
+goto = [55.55, 18.60]
+speed_kt = 14
