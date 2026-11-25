@@ -1050,6 +1050,8 @@ pub struct SensorRow {
 
 #[derive(serde::Serialize)]
 pub struct UnitCard {
+    /// Engine key of the platform ("dbs:aircraft:ka-29"), for its picture (lot P10.107).
+    platform_key: String,
     /// Kind of platform in the interface language ("char de bataille", "frigate"…) and its nations.
     category: String,
     nations: String,
@@ -1380,7 +1382,8 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             (Some(a), Some(b)) => Some(a || b), (a, b) => a.or(b),
         };
         let (category, nations) = base.platforms.get(u.platform as usize).map(|p| (t(storm_data::app6::category_key(p), &[]), p.nations.join(", "))).unwrap_or_default();
-        Some(UnitCard { category, nations, emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
+        let platform_key = base.platforms.get(u.platform as usize).map(|p| p.key.clone()).unwrap_or_default();
+        Some(UnitCard { platform_key, category, nations, emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
                         kind: kind.into(), fuel: u.fuel, fuel_max, bingo, battery: u.battery, battery_max, task,
                         roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(), weapons, jamming, damage,
                         vehicle: vehicle_view(e, u.id),

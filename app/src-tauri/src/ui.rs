@@ -72,10 +72,14 @@ pub async fn open_panel(app: AppHandle, name: String) -> Result<(), String> {
         let _ = win.set_focus();
         return Ok(());
     }
-    WebviewWindowBuilder::new(&app, &label, WebviewUrl::App(format!("panel.html?p={key}").into()))
+    let mut b = WebviewWindowBuilder::new(&app, &label, WebviewUrl::App(format!("panel.html?p={key}").into()))
         .initialization_script(format!("window.STORM_PANEL = '{key}';"))
-        .title(format!("STORM · {}", t(&format!("panel.{key}"), &[]))).inner_size(w, h).min_inner_size(260.0, 160.0).resizable(true)
-        .build().map(|_| ()).map_err(|e| e.to_string())
+        .title(format!("STORM · {}", t(&format!("panel.{key}"), &[]))).inner_size(w, h).min_inner_size(260.0, 160.0).resizable(true);
+    // Owned by the map window: on Windows an owned window stays above its owner, so going back
+    // to the map from another application brings every panel back with it, and minimising the
+    // map hides them (lot P10.107).
+    if let Some(main) = app.get_webview_window("main") { b = b.parent(&main).map_err(|e| e.to_string())?; }
+    b.build().map(|_| ()).map_err(|e| e.to_string())
 }
 
 /// Panels open now (to reopen them at the next session).

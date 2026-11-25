@@ -18,6 +18,10 @@ body.panel button.mini:hover{border-color:var(--act)}
 #card .ident > div{display:flex;flex-direction:column;min-width:0}
 #card .ident b{font-size:20px;font-weight:600;color:var(--t0);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #card .ident small{font-size:13px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Platform picture (lot P10.107): desaturated so that it keeps the muted look of the interface. */
+#card .photo{margin:0 0 6px;border:1px solid var(--line2);background-color:var(--panel)}
+#card .photo img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;filter:grayscale(.9) contrast(1.08) brightness(.9)}
+#card .photo figcaption{font-size:11px;color:var(--t3);padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #card .sym{flex-shrink:0;width:40px;height:30px;border:2px solid var(--fr);background:var(--frBg)}
 #card .sym.s1{border-color:var(--ho);background:var(--hoBg);width:26px;height:26px;transform:rotate(45deg);margin:0 7px}
 #card .sidelab{margin-left:auto;font-size:13px;font-weight:600;color:var(--frT)}
@@ -230,6 +234,7 @@ body.panel[data-compact="1"] .seg button,body.panel[data-compact="1"] .tools but
 body.panel[data-compact="1"] #card th,body.panel[data-compact="1"] #card td{padding:2px 6px;font-size:13px}
 body.panel[data-compact="1"] #card .lab{margin:7px 6px 3px;font-size:14px}
 body.panel[data-compact="1"] #card .ident{padding:8px 10px}
+body.panel[data-compact="1"] #card .photo{display:none}
 body.panel[data-compact="1"] #card .ident b{font-size:17px}
 body.panel[data-compact="1"] #card .crow{margin-bottom:3px}
 body.panel[data-compact="1"] ul.sensors li,body.panel[data-compact="1"] ul.why li{padding-top:1px;padding-bottom:1px}

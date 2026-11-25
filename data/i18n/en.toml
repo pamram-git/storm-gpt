@@ -481,6 +481,8 @@
 "card.direct_fire" = "Direct fire"
 "card.select_unit" = "Select a unit on the map."
 "card.unknown_unit" = "Unit unknown to your side."
+"card.photo" = "Photo: {0} · {1}"
+"card.photo_illustration" = "Illustration: {0} · {1}"
 "card.order_sent" = "order sent: applied when time resumes if the simulation is paused"
 "card.net_root" = "linked · network root"
 "card.net_linked" = "linked · {0} · {1} s"

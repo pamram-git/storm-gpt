@@ -27,6 +27,7 @@ mod weapons;
 mod export;
 mod report;
 mod dashboard;
+mod images;
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -110,8 +111,11 @@ fn main() {
             println!("{}: {} kB (data {} kB, compressed {} kB)", args[3], html.len() / 1000, raw / 1000, packed / 1000);
             Ok(())
         }),
+        Some("dbs-images") if args.len() == 4 => images::export(Path::new(&args[2]), Path::new(&args[3])).map(|(n, b)| {
+            println!("{}: {n} images, {} kB, index.json", args[3], b / 1000);
+        }),
         _ => Err("usage: storm-tools export-json <base.bin> <base.json> | import-json <base.json> <base.bin> | export-sqlite <base.bin> <base.db3> \
-                  | check <base.bin> | report <base.bin> | show <base.bin> <name> | symbols <base.bin> | missing <base.bin> | no-comms <base.bin> | dbs-check <storm-dbs> | dbs-report <storm-dbs> [report.md] | dbs-compute <storm-dbs> | dbs-compile <storm-dbs> <out.bin> [gaps.md] | dbs-dashboard <storm-dbs> <out.html> | dbs-models".into()),
+                  | check <base.bin> | report <base.bin> | show <base.bin> <name> | symbols <base.bin> | missing <base.bin> | no-comms <base.bin> | dbs-check <storm-dbs> | dbs-report <storm-dbs> [report.md] | dbs-compute <storm-dbs> | dbs-compile <storm-dbs> <out.bin> [gaps.md] | dbs-dashboard <storm-dbs> <out.html> | dbs-images <storm-dbs> <out-dir> | dbs-models".into()),
     };
     if let Err(e) = r { eprintln!("error: {e}"); std::process::exit(1); }
 }

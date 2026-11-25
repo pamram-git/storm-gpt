@@ -990,6 +990,22 @@ function Help() {
 
 // ---- Unit card (moved from the map window; rebuilt with the doctrine panel in P9.3) ---------------
 const CARD = { timer: null, pending: new Map(), last: null, focus: null };
+
+// Platform pictures (lot P10.107): asked once per platform; the folder may be missing.
+const PHOTOS = new Map();
+function photo(key) {
+  if (!key) return '';
+  if (!PHOTOS.has(key)) {
+    PHOTOS.set(key, undefined);
+    invoke('platform_image', { key }).then((p) => { PHOTOS.set(key, p || null); }).catch(() => PHOTOS.set(key, null));
+    return '';
+  }
+  const p = PHOTOS.get(key);
+  if (!p) return '';
+  const src = tauri.core.convertFileSrc(p.file, 'stormimg');
+  const credit = t(p.illustration ? 'card.photo_illustration' : 'card.photo', p.author, p.license);
+  return `<figure class="photo"><img src="${esc(src)}" alt="" draggable="false"><figcaption title="${esc(p.title)} — ${esc(p.page)}">${esc(credit)}</figcaption></figure>`;
+}
 // Rules of engagement: order keyword, key of the level, key of the button.
 const ROE_BUTTONS = [['free', 'roe.free', 'btn.roe_free'], ['tight', 'roe.tight', 'btn.roe_tight'], ['hold', 'roe.hold', 'btn.roe_hold']];
 const order = (unit, args, what) => invoke('sim_order', { seq: 0, unit, ...args }).then(() => refreshCard()).catch((err) => report(what, err));
@@ -1241,7 +1257,7 @@ async function refreshCard() {
     const atk = own && u.attack != null ? `<div class="lab">${t('card.attack')}<span>C${u.attack}</span></div><div class="seg"><button data-cancelatk="1">${t('btn.cancel_attack')}</button></div>` : '';
     // A slider being dragged is not redrawn under the pointer.
     if (CARD.sliding) return;
-    el.innerHTML = ident(m.name, m.platform || '', m.side) + `<table>${rows.join('')}</table>${gauge}${state}<div class="ctl">${why}${atk}${conduct}${roe}${emcon}</div>`;
+    el.innerHTML = ident(m.name, m.platform || '', m.side) + photo(u.platform_key) + `<table>${rows.join('')}</table>${gauge}${state}<div class="ctl">${why}${atk}${conduct}${roe}${emcon}</div>`;
     // Lot P9.7: F5/F8 (weapons), F9 (sensors), F10 (state) open the card on that block.
     if (CARD.focus) {
       const want = CARD.focus; CARD.focus = null;

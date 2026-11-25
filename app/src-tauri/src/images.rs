@@ -1,0 +1,78 @@
+//! Platform pictures (lot P10.107): the folder written by `storm-tools dbs-images` (WebP files
+//! and `index.json` with each picture's credit) is shipped beside the application, out of the
+//! compiled base. The `stormimg://` protocol serves its files to the unit card; without the
+//! folder the card simply shows no picture.
+//!
+//! Folder: environment variable `STORM_IMAGES`, else `images` next to the executable, else
+//! `images` in the geographic data folder.
+
+use std::path::{Path, PathBuf};
+use tauri::http::{header, Request, Response, StatusCode};
+
+pub fn root() -> PathBuf {
+    if let Some(p) = std::env::var_os("STORM_IMAGES") { return PathBuf::from(p); }
+    if let Some(dir) = std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join("images")))
+        && dir.is_dir()
+    {
+        return dir;
+    }
+    crate::geo::root().join("images")
+}
+
+/// Picture of a platform and its credit, as `index.json` gives it, plus the address to load it.
+#[derive(serde::Serialize, serde::Deserialize, Clone)]
+pub struct PlatformImage {
+    file: String,
+    title: String,
+    author: String,
+    license: String,
+    #[serde(default)]
+    license_url: String,
+    page: String,
+    #[serde(default)]
+    illustration: bool,
+}
+
+fn index(root: &Path) -> std::collections::BTreeMap<String, PlatformImage> {
+    std::fs::read_to_string(root.join("index.json")).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default()
+}
+
+/// Picture of the platform `key` ("dbs:aircraft:ka-29"), when the folder has one.
+#[tauri::command]
+pub fn platform_image(key: String) -> Option<PlatformImage> {
+    let root = root();
+    index(&root).remove(&key).filter(|i| safe(&i.file) && root.join(&i.file).is_file())
+}
+
+/// A relative path inside the folder: no parent step, no empty or absolute part.
+fn safe(rel: &str) -> bool {
+    !rel.is_empty() && !rel.contains('\\') && !rel.contains(':') && rel.split('/').all(|c| !c.is_empty() && c != "..")
+}
+
+/// Serves `<root>/<path>` for WebP pictures inside the folder only.
+pub fn serve(root: &Path, req: &Request<Vec<u8>>) -> Response<Vec<u8>> {
+    let rel = crate::geo::percent_decode(req.uri().path().trim_start_matches('/'));
+    let reply = |status: StatusCode, ty: &str, body: Vec<u8>| Response::builder().status(status)
+        .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*").header(header::CONTENT_TYPE, ty)
+        .header(header::CACHE_CONTROL, "max-age=86400").body(body).unwrap();
+    if !rel.ends_with(".webp") || !safe(&rel) { return reply(StatusCode::FORBIDDEN, "text/plain", b"forbidden".to_vec()); }
+    match std::fs::read(rel.split('/').fold(root.to_path_buf(), |p, c| p.join(c))) {
+        Ok(b) => reply(StatusCode::OK, "image/webp", b),
+        Err(_) => reply(StatusCode::NOT_FOUND, "text/plain", b"not found".to_vec()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::safe;
+
+    #[test]
+    fn only_relative_paths_inside_the_folder() {
+        assert!(safe("air/ka-29.webp"));
+        assert!(!safe("../secret.webp"));
+        assert!(!safe("/etc/x.webp"));
+        assert!(!safe("air//x.webp"));
+        assert!(!safe("C:/x.webp"));
+        assert!(!safe("air\\x.webp"));
+    }
+}
