@@ -226,7 +226,7 @@ function decode(buf) {
     for (let i = 0; i < nc; i++, o += size) {
       const pl = v.getUint32(o + 4, true);
       const c = { contact: v.getUint32(o, true), platform: pl === 0xffffffff ? null : pl, domain: v.getUint8(o + 8),
-        cls: v.getUint8(o + 9), by: v.getUint8(o + 10), passive: v.getUint8(o + 11) === 1, lat: v.getFloat32(o + 12, true), lon: v.getFloat32(o + 16, true),
+        cls: v.getUint8(o + 9), by: v.getUint8(o + 10), passive: (v.getUint8(o + 11) & 1) === 1, iff: (v.getUint8(o + 11) & 2) === 2, lat: v.getFloat32(o + 12, true), lon: v.getFloat32(o + 16, true),
         alt: v.getFloat32(o + 20, true), spd: v.getFloat32(o + 24, true), hdg: v.getUint16(o + 28, true) / 100,
         age: v.getUint16(o + 30, true), error: v.getFloat32(o + 32, true) };
       // Version 3: last bearing (observer, bearing, length of the line).
@@ -948,7 +948,7 @@ async function startSim(map) {
     const by = SENSOR_KEYS.filter((_, i) => c.by & (1 << i)).map((k) => t(k)).join(', ') || t('contact.no_sensor');
     const deg = (x) => String(Math.round(x || 0) % 360).padStart(3, '0');
     const err = fmtDist(c.error);
-    cpop.setLngLat(e.lngLat).setHTML(`<b>${t('contact.title', c.contact)}</b> — ${CLASS_KEYS[c.cls] ? t(CLASS_KEYS[c.cls]) : ''}${pm ? ' : ' + pm.name : c.domain ? ' : ' + (DOMAIN_KEYS[c.domain] ? t(DOMAIN_KEYS[c.domain]) : '') : ''}`
+    cpop.setLngLat(e.lngLat).setHTML(`<b>${t('contact.title', c.contact)}</b> — ${CLASS_KEYS[c.cls] ? t(CLASS_KEYS[c.cls]) : ''}${pm ? ' : ' + pm.name : c.domain ? ' : ' + (DOMAIN_KEYS[c.domain] ? t(DOMAIN_KEYS[c.domain]) : '') : ''}${c.iff && c.cls < 2 ? ` · ${t('contact.iff_hostile')}` : ''}`
       + (c.passive ? `<br>${t('contact.passive', deg(c.brg))}` : `<br>${t('contact.track', err, Math.round(c.spd * 1.94384), deg(c.hdg))}`)
       + `<br>${by}${c.age > 0 ? ` · ${t('contact.seen', fmtAge(c.age))}` : ''}`).addTo(map);
   });

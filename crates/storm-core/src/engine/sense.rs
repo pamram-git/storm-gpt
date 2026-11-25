@@ -368,6 +368,11 @@ pub struct Track {
 impl Track {
     /// A planned target (see `PLANNED_HITS`).
     pub fn planned(&self) -> bool { self.hits >= PLANNED_HITS }
+    /// Position fixed within `IFF_FRESH_S` of `t` (iff-v1): an air contact is fixed by a radar, or
+    /// by an eye or a camera that would also see it answer or not.
+    pub fn by_radar_at(&self, t: Tick) -> bool {
+        self.fix.0 > 0 && t.0.saturating_sub(self.fix.0) as f64 * crate::time::TICK_S <= IFF_FRESH_S
+    }
 }
 
 /// One bearing of a passive sensor: when, from where (rad), the bearing (rad, clockwise from
@@ -919,6 +924,44 @@ fn masked_path(land: &dyn crate::ground::Land, slat: f64, slon: f64, h1: f64, tl
     false
 }
 
+/// Half-angle (rad) about the target's nose within which an NCTR radar sees its engine faces
+/// (jet engine modulation), nctr-v1.
+pub const NCTR_ASPECT: f64 = 60.0 * math::DEG;
+/// Share of the radar's detection range against the target (50 % per scan) within which an NCTR
+/// mode identifies it, nctr-v1: about 12 dB more signal than detection needs.
+pub const NCTR_RANGE_SHARE: f64 = 0.5;
+
+/// nctr-v1 (lot P10.109, decision of P, 25/11/2026): a radar with a published non-cooperative
+/// target recognition mode identifies the type of an aircraft it sees within `NCTR_ASPECT` of its
+/// nose (engine faces in view) and within `NCTR_RANGE_SHARE` of its detection range against it.
+/// Both thresholds are hypotheses of the author (orders of magnitude of the open literature on
+/// jet engine modulation: the inlets must be in view and the signal strong), to be sourced.
+fn nctr_class(m: &SensorModel, rcs: &[f64; 4], s: &Unit, tg: &Unit, dom: u8, r: f64) -> Class {
+    let Some(rp) = m.radar else { return Class::Detected };
+    if !m.precise_id || dom != AIR { return Class::Detected; }
+    let rel = math::wrap_pi(bearing(tg, s) - tg.hdg);
+    if rel.abs() > NCTR_ASPECT { return Class::Detected; }
+    let elev = math::atan2(s.alt - tg.alt, r.max(1.0));
+    let sigma = aspect(rcs, rel, elev);
+    let sigma = if sigma > 0.0 { sigma } else { 5.0 };
+    let r_detect = rp.r50_5m2 * math::sqrt(math::sqrt(sigma / 5.0));
+    if r <= NCTR_RANGE_SHARE * r_detect { Class::Identified } else { Class::Detected }
+}
+
+/// Freshness (s) of the radar fix behind an IFF judgement, iff-v1.
+pub const IFF_FRESH_S: f64 = 10.0;
+
+/// iff-v1 (lot P10.109, decision of P, 25/11/2026): the side's radars interrogate the aircraft
+/// they hold (NATO and Russian combat aircraft, fighters and air defence radars carry IFF
+/// interrogators, RTO MP-6, 1998); STORM has neither civil traffic nor neutrals, so an air contact
+/// fixed by radar within `IFF_FRESH_S` that does not answer is hostile. That is enough to fire under
+/// tight rules, without knowing the type. Hypothesis of the author: every radar-carrying unit has an
+/// interrogator of the same reach. Worked out each time from the track (nothing is stored).
+pub fn iff_hostile(tr: &Track, t: Tick) -> bool {
+    let air = (if tr.domain != 0 { tr.domain } else { tr.sensed }) & AIR != 0;
+    air && tr.solved && tr.hits >= 3 && !tr.planned() && tr.by_radar_at(t)
+}
+
 /// Single-scan probability of detection of a radar (lot P4.3).
 /// - Signal: the reference range scales with the fourth root of the target's cross-section seen
 ///   from the radar (aspect and elevation); SNR ∝ (R50/R)⁴, Swerling 1.
@@ -1206,7 +1249,8 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                             SensorKind::Radar if m.radar.is_some() => {
                                 let rcs = sigs.of.get(&tg.id).map(|&k| sigs.models[k as usize].rcs).unwrap_or([0.0; 4]);
                                 (radar_pd(m.radar.expect("checked"), m.emitter.as_ref(), &jam, &rcs, s, tg, doms[j], r, &env,
-                                    m.domains & SAR != 0 && (second + u64::from(s.id.0) + slot as u64).is_multiple_of(SAR_PERIOD.max(period))), Class::Detected)
+                                    m.domains & SAR != 0 && (second + u64::from(s.id.0) + slot as u64).is_multiple_of(SAR_PERIOD.max(period))),
+                                    nctr_class(m, &rcs, s, tg, doms[j], r))
                             }
                             _ => (p_detect(m, r), Class::Detected),
                         };

@@ -534,6 +534,7 @@
 "contact.passive" = "relèvement {0}° seul : position inconnue, l'observateur doit manœuvrer"
 "contact.track" = "erreur ± {0} · {1} kt · cap {2}°"
 "contact.seen" = "vu il y a {0}"
+"contact.iff_hostile" = "hostile (IFF sans réponse)"
 "mun.kind.0" = "missile"
 "mun.kind.1" = "obus"
 "mun.kind.2" = "roquette"

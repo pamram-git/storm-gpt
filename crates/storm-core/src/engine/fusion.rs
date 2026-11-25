@@ -106,7 +106,7 @@ pub(crate) fn update(pics: &mut Pictures, mut seen: Vec<Seen>, t: Tick, alive: i
         }
         let g = groups.last_mut().expect("pushed");
         g.kinds |= x.kind.bit();
-        if matches!(x.kind, SensorKind::Esm | SensorKind::Visual | SensorKind::Infrared) && x.class > g.class { g.class = x.class; }
+        if matches!(x.kind, SensorKind::Esm | SensorKind::Visual | SensorKind::Infrared | SensorKind::Radar) && x.class > g.class { g.class = x.class; }
         match x.meas {
             Meas::Fix { lat, lon, alt, sigma } => fixes.push((lat, lon, alt, sigma)),
             Meas::Bearing { lat, lon, brg, sigma, reach } => {

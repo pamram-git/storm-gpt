@@ -2941,3 +2941,17 @@ fn command_noise_gives_back_the_published_kill_probability() {
     let pk = l * l / (l * l + 2.0 * sigma * sigma);
     assert!((pk - 0.7).abs() < 1e-9, "{pk}");
 }
+
+/// Lot P10.109, iff-v1: an air contact fixed within ten seconds is hostile; an older fix, a
+/// surface contact or a tentative one is not.
+#[test]
+fn iff_marks_fresh_air_radar_contacts_hostile() {
+    use super::sense::{iff_hostile, Class, Track, AIR, SURFACE};
+    let t = Tick(100_000);
+    let tr = Track { contact: 1, first: Tick(0), last: t, lat: 0.95, lon: 0.33, alt: 8000.0, hdg: 0.0, spd: 250.0, error: 500.0, class: Class::Classified,
+        domain: AIR, by: 0, hits: 10, vn: 250.0, ve: 0.0, cpv: 0.0, cvv: 1.0, fix: Tick(t.0 - 500), solved: true, sensed: AIR, bearings: Vec::new(), src: UnitId(9) };
+    assert!(iff_hostile(&tr, t));
+    assert!(!iff_hostile(&Track { fix: Tick(t.0 - 2_000), ..tr.clone() }, t));
+    assert!(!iff_hostile(&Track { domain: SURFACE, sensed: SURFACE, ..tr.clone() }, t));
+    assert!(!iff_hostile(&Track { hits: 2, ..tr }, t));
+}

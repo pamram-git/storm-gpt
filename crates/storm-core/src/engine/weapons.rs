@@ -840,7 +840,9 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
     let allowed = match (aim, level) {
         (Aim::Munition(_), _) => true,
         (Aim::Contact(_), RoeLevel::Hold) => false,
-        (Aim::Contact(c), RoeLevel::Tight) => world.resource::<Pictures>().0.get(&shooter.side).and_then(|p| p.tracks.get(&c)).is_some_and(|tr| tr.class == sense::Class::Identified),
+        // Lot P10.109: or an air contact held by radar that does not answer the IFF (iff-v1).
+        (Aim::Contact(c), RoeLevel::Tight) => world.resource::<Pictures>().0.get(&shooter.side).and_then(|p| p.tracks.get(&c))
+            .is_some_and(|tr| tr.class == sense::Class::Identified || sense::iff_hostile(tr, t)),
         _ => true,
     };
     if !allowed { world.resource_mut::<EngageLog>().push(Event::Refused { t, unit, aim }); return false; }

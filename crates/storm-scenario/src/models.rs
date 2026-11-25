@@ -270,8 +270,10 @@ pub fn radar_model_phys(s: &storm_data::Sensor) -> Option<SensorModel> {
     let gain = 30.0 + 10.0 * log10(f / 3e9).max(0.0);
     let emitter = Some(Emitter { peak_power: power, gain_dbi: gain, frequency: f, sector: if airborne { 60.0 * DEG } else { PI } });
     let radar = Some(RadarPhys { r50_5m2: s.reference_range.as_ref().map(|r| r.value).unwrap_or(range), doppler: airborne || k.contains("early-warning"), frequency: f });
+    // Lot P10.109: `precise_id` of a radar is its published NCTR mode (the engine identifies the
+    // aircraft it sees nose on within half its detection range, nctr-v1).
     Some(SensorModel { name: s.name.clone(), kind: SensorKind::Radar, domains, range_max: range, scan, accuracy_range: 30.0, accuracy_angle: 0.25 * DEG,
-                       emitter, esm_dbm: -60.0, precise_id: false, zoom: (1.0, 1.0), radar, sonar: None })
+                       emitter, esm_dbm: -60.0, precise_id: k.contains("-nctr"), zoom: (1.0, 1.0), radar, sonar: None })
 }
 
 /// Sonar parameters (lot P4.6). The imported source has no directivity index and no recognition differential

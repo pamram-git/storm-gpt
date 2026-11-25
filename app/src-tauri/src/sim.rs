@@ -24,7 +24,7 @@
 //! class u8 (0 detected, 1 classified, 2 identified) | sensors u8 (bits) | 0 u8 | lat f32 | lon f32 |
 //! alt f32 | speed f32 | heading u16 (0.01°) | age u16 (s) | error f32 (m).
 //! Version 3 (lot P4.10): the fourth flag byte is 1 for a contact without a position (bearings
-//! only), and each contact carries 16 more bytes (52 in all): the last bearing's observer lat f32
+//! only; bit 1 since lot P10.109: hostile by IFF), and each contact carries 16 more bytes (52 in all): the last bearing's observer lat f32
 //! and lon f32 (°), the bearing f32 (°) and the length f32 (m) of the line to draw; zeros when
 //! the contact has no bearing.
 //! Version 4 (lot P5.10): then munitions u32, and per munition (24 bytes): id u32 | side u8 |
@@ -492,7 +492,8 @@ pub fn encode(engine: &Engine, frame: u32, paused: bool, level: u8, downgraded: 
         let platform = if t.class == Class::Identified { engine.unit(t.src).map(|u| u.platform).unwrap_or(u32::MAX) } else { u32::MAX };
         b.extend_from_slice(&t.contact.to_le_bytes());
         b.extend_from_slice(&platform.to_le_bytes());
-        b.extend_from_slice(&[t.domain, t.class as u8, t.by, u8::from(!t.solved)]);
+        // Fourth flag byte: bit 0 no position (bearings only), bit 1 hostile by IFF (lot P10.109, iff-v1).
+        b.extend_from_slice(&[t.domain, t.class as u8, t.by, u8::from(!t.solved) | (u8::from(storm_core::engine::sense::iff_hostile(t, engine.tick())) << 1)]);
         for v in [t.lat / DEG, t.lon / DEG, t.alt, t.spd] { b.extend_from_slice(&(v as f32).to_le_bytes()); }
         b.extend_from_slice(&(((t.hdg / DEG).rem_euclid(360.0) * 100.0) as u16).to_le_bytes());
         let age = (now.saturating_sub(t.last.0) as f64 * TICK_S).min(65_535.0) as u16;

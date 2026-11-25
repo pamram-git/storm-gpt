@@ -534,6 +534,7 @@
 "contact.passive" = "bearing {0}° only: position unknown, the observer must manoeuvre"
 "contact.track" = "error ± {0} · {1} kt · heading {2}°"
 "contact.seen" = "seen {0} ago"
+"contact.iff_hostile" = "hostile (no IFF reply)"
 "mun.kind.0" = "missile"
 "mun.kind.1" = "shell"
 "mun.kind.2" = "rocket"
