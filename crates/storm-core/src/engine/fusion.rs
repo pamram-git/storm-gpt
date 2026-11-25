@@ -123,7 +123,63 @@ pub(crate) fn update(pics: &mut Pictures, mut seen: Vec<Seen>, t: Tick, alive: i
     pics.0.par_iter_mut().for_each(|(side, pic)| {
         predict(pic, t, &alive);
         if let Some(gs) = by_side.get(side) { associate_all(pic, gs, t); }
+        merge_duplicates(pic);
     });
+}
+
+/// Two located contacts closer than this many standard deviations of their errors together,
+/// moving alike, are one object seen twice (lot P10.107).
+const MERGE_GATE: f64 = 2.0;
+/// Least difference of velocity (m/s) that keeps two close contacts apart, and its part of
+/// the faster one's speed.
+const MERGE_DV: f64 = 10.0;
+const MERGE_DV_SHARE: f64 = 0.25;
+
+/// Step 6 (lot P10.107): duplicate contacts merged. A fix that falls just outside a contact's
+/// gate opens a second contact on the same object; the wider gate of the newer one then draws
+/// part of the later fixes, and both live on (P, 25/11/2026: the Karakurt shown twice to the
+/// blue side for twenty minutes). Two located contacts of a compatible domain that lie within
+/// `MERGE_GATE` sigmas of each other and move alike become one: the one with more hits stays
+/// (the lower number on a tie) and takes the better identification of the other. As with the
+/// association, nothing tells which object a contact comes from: two ships side by side with
+/// small errors stay apart, a tight formation of aircraft makes one contact.
+fn merge_duplicates(pic: &mut Picture) {
+    let mut grid: BTreeMap<(i32, i32), Vec<u32>> = BTreeMap::new();
+    for (c, tr) in &pic.tracks {
+        if tr.solved && !tr.planned() && tr.error <= GRID_ERROR_MAX { grid.entry(cell(tr.lat, tr.lon)).or_default().push(*c); }
+    }
+    let mut gone: BTreeSet<u32> = BTreeSet::new();
+    let mut into: Vec<(u32, u32)> = Vec::new();
+    for (&c, tr) in &pic.tracks {
+        if gone.contains(&c) || !tr.solved || tr.planned() || tr.error > GRID_ERROR_MAX { continue; }
+        let (a, b) = cell(tr.lat, tr.lon);
+        for da in -1..=1 {
+            for db in -1..=1 {
+                for &o in grid.get(&(a + da, b + db)).into_iter().flatten() {
+                    if o <= c || gone.contains(&o) || gone.contains(&c) { continue; }
+                    let u = &pic.tracks[&o];
+                    if tr.sensed != 0 && u.sensed != 0 && tr.sensed != u.sensed { continue; }
+                    let d = dist(tr.lat, tr.lon, u.lat, u.lon);
+                    if d > MERGE_GATE * sqrt(sq(0.5 * tr.error) + sq(0.5 * u.error)) { continue; }
+                    let dv = sqrt(sq(tr.vn - u.vn) + sq(tr.ve - u.ve));
+                    if dv > MERGE_DV.max(MERGE_DV_SHARE * tr.spd.max(u.spd)) { continue; }
+                    // The one with more hits stays; on a tie the lower number (c < o).
+                    let (keep, drop) = if u.hits > tr.hits { (o, c) } else { (c, o) };
+                    gone.insert(drop);
+                    into.push((keep, drop));
+                }
+            }
+        }
+    }
+    for (keep, drop) in into {
+        let Some(d) = pic.tracks.remove(&drop) else { continue };
+        if let Some(k) = pic.tracks.get_mut(&keep) {
+            if d.class > k.class { k.class = d.class; }
+            k.by |= d.by;
+            if k.domain == 0 { k.domain = d.domain; }
+            if d.first < k.first { k.first = d.first; }
+        }
+    }
 }
 
 /// Step 1: prediction and ageing of the tracks of one side.

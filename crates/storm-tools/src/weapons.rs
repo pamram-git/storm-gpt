@@ -235,7 +235,11 @@ pub fn gun(kind: &str, traced: &dyn Fn(&str) -> Option<Traced<f64>>, targets: [b
         warhead_mass: None, explosive_mass: tnt(traced("shell_explosive_mass"), traced("tnt_factor")).or_else(|| traced("round_energy_tnt")),
         class: Some(if indirect { WeaponClass::Indirect } else { WeaponClass::Gun }), guidance: Some(Guidance::Unguided),
         targets: if indirect { [false, false, true, false] } else { targets },
-        range_max: traced("range_max").or_else(|| traced("range_effective")), range_min: traced("range_min").filter(|_| indirect),
+        // Lot P10.107: a direct-fire gun opens fire at its published effective range when there
+        // is one; beyond it the dispersion wastes the rounds (the Visby's 57 mm drum emptied at
+        // 14 km for 4 hits). A howitzer keeps its maximum range.
+        range_max: if indirect { traced("range_max").or_else(|| traced("range_effective")) } else { traced("range_effective").or_else(|| traced("range_max")) },
+        range_min: traced("range_min").filter(|_| indirect),
         speed: traced("muzzle_velocity"), rate_of_fire: traced("rate_of_fire"), kinematics: None, seeker_range: None,
         cep: if indirect { traced("cep") } else { None },
         mass: None,

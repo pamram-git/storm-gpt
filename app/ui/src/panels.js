@@ -38,13 +38,14 @@ function fmtClock(tick) {
 
 /** Re-render a component every `ms` and when the shared state changes. */
 function useTick(ms) {
-  const [, set] = useState(0);
+  const [n, set] = useState(0);
   useEffect(() => {
     const timer = setInterval(() => set((x) => x + 1), ms);
     const f = () => set((x) => x + 1);
     ST.subs.push(f);
     return () => { clearInterval(timer); ST.subs = ST.subs.filter((g) => g !== f); };
   }, []);
+  return n;
 }
 
 /** Poll a command; `args` is computed at each call. */
@@ -418,15 +419,19 @@ function Missions() {
 
 // ---- "Why?" window (lot P9.6): the reasons of each unit of the selection ----------------------
 function Why() {
-  useTick(1000);
+  const tick = useTick(1000);
   const [data, setData] = useState({ key: '', rows: [] });
   const ids = ST.ui.selected.filter((id) => { const m = ST.meta.get(id); return m && m.side === 0; }).slice(0, 12);
+  const key = ids.join(',');
+  // Asked again each second and when the selection changes. Without this list the request ran
+  // after every redraw and its answer caused the next redraw, without end, until the library's
+  // queue overflowed (P, 25/11/2026: "Invalid array length").
   useEffect(() => {
     let live = true;
     Promise.all(ids.map((id) => invoke('sim_why', { id }).then((w) => ({ id, w })).catch(() => ({ id, w: [] }))))
-      .then((rows) => { if (live) setData({ key: ids.join(','), rows }); });
+      .then((rows) => { if (live) setData({ key, rows }); });
     return () => { live = false; };
-  });
+  }, [key, tick]);
   const name = (id) => { const m = ST.meta.get(id); return m ? m.name : `#${id}`; };
   return html`<div class="pane" id="why"><div class="hd"><b>${t('panel.why')}</b><span>${ids.length}</span></div>
     ${ids.length ? data.rows.map((r) => html`<div class="whyunit" key=${r.id}><b onClick=${() => centre([r.id])}>${name(r.id)}</b>
