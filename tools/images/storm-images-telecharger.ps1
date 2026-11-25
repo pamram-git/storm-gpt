@@ -1,4 +1,4 @@
-# STORM — téléchargement des photos candidates des plateformes (lot P10.107).
+﻿# STORM — téléchargement des photos candidates des plateformes (lot P10.107).
 # Lit candidats-AAAA-MM-JJ.json (à côté du script) et télécharge chaque vignette de Wikimedia
 # Commons (960 px de large au plus) dans le dossier images-candidats, à côté du script.
 # Les fichiers déjà présents sont sautés : le script peut être relancé après une coupure.
