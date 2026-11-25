@@ -226,6 +226,17 @@ fn sea_propulsion(t: &Table, submarine: bool) -> Result<(Vec<Engine>, Vec<Tank>,
     // published speed do not depend on it.
     let unmanned = t.get("category").and_then(Value::as_str) == Some("unmanned-surface-vessel");
     let power = match val(t, "power") { Some(p) => p, None if unmanned && !submarine => 1.0e6, None => return Err("puissance installée".into()) };
+    let nuclear = t.get("category").and_then(Value::as_str) == Some("ssn")
+        || t.get("propulsion").and_then(|q| q.get("value")).and_then(Value::as_str) == Some("nuclear");
+    if !submarine && nuclear {
+        // Lot P10.123 bis: nuclear surface ship (Charles de Gaulle): reactor plant, unlimited store.
+        let vmax = val(t, "speed_max").ok_or("vitesse maximale")?;
+        let p = |v: f64| power * storm_core::math::pow(v / vmax, 3.0);
+        let rows = vec![row(0.0, 0.0, Throttle::Loiter, 0.25 * vmax, p(0.25 * vmax)), row(0.0, 0.0, Throttle::Cruise, 0.6 * vmax, p(0.6 * vmax)),
+            row(0.0, 0.0, Throttle::Full, 0.8 * vmax, p(0.8 * vmax)), row(0.0, 0.0, Throttle::Flank, vmax, p(vmax))];
+        let line = format!("réacteurs nucléaires, {:.0} kW à {:.1} nœuds, endurance illimitée", power / 1000.0, vmax / 0.514_444);
+        return Ok((vec![eng("sea-perf:reactor", "propulsion nucléaire", EngineKind::Nuclear, rows)], vec![], line));
+    }
     if !submarine {
         let vmax = val(t, "speed_max").ok_or("vitesse maximale")?;
         let (r, vr) = (val(t, "range_cruise").ok_or("distance franchissable")?, val(t, "range_cruise_speed").ok_or("vitesse de la distance franchissable")?);
@@ -240,7 +251,7 @@ fn sea_propulsion(t: &Table, submarine: bool) -> Result<(Vec<Engine>, Vec<Tank>,
     let vb = val(t, "speed_max_submerged").ok_or("vitesse maximale en plongée")?;
     // Lot P10.123: a nuclear submarine (category ssn) has one reactor plant with unlimited
     // endurance at every depth; power still follows the cube of speed (scale only).
-    if t.get("category").and_then(Value::as_str) == Some("ssn") {
+    if nuclear {
         let depth = val(t, "depth_operational").or(val(t, "depth_max")).unwrap_or(240.0);
         let p = |v: f64| power * storm_core::math::pow(v / vb, 3.0);
         let vc = 0.5 * vb;
@@ -1249,6 +1260,11 @@ mod tests {
         assert_eq!(engines[0].kind, EngineKind::Nuclear);
         assert!(tanks.is_empty());
         assert!(engines[0].performance.iter().all(|r| r.alt_min == -350.0 && r.alt_max == 0.0));
+        // A nuclear surface ship (propulsion "nuclear") needs no published range either.
+        let c: Table = format!("key = \"c\"\ncategory = \"aircraft-carrier\"\n[propulsion]\nvalue = \"nuclear\"\nclass = \"P\"\nsource = \"x\"\n{}{}", f("power", 6.1e7), f("speed_max", 13.89)).parse().unwrap();
+        let (engines, tanks, _) = sea_propulsion(&c, false).unwrap();
+        assert_eq!(engines[0].kind, EngineKind::Nuclear);
+        assert!(tanks.is_empty() && engines[0].performance.iter().all(|r| r.alt_min == 0.0));
     }
 
     #[test]

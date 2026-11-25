@@ -163,6 +163,13 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>, tpl: &T
         k if INDIRECT_MUNITIONS.contains(&k) => WeaponClass::Indirect,
         _ => WeaponClass::Missile,
     };
+    // Lot P10.123 bis: naval mines are recorded in the base (published fits) but the engine does
+    // not model mine laying or mine fields yet: no class, no target, not fired.
+    if kind == "naval-mine" {
+        let w = WeaponPhysics { warhead_mass: traced("warhead_mass"), explosive_mass: None, class: None, guidance: None, targets: [false; 4],
+            range_max: None, range_min: None, speed: None, rate_of_fire: None, kinematics: None, seeker_range: None, cep: None, mass: traced("mass"), endurance: None, single_shot_pk: None };
+        return (w, "mine (non modélisée par le moteur)".to_string());
+    }
     if matches!(class, WeaponClass::Chaff | WeaponClass::Flare | WeaponClass::AcousticDecoy) {
         // Decoys: the engine gives them their bloom, life and strength by kind (lot P5.6).
         let w = WeaponPhysics { warhead_mass: None, explosive_mass: None, class: Some(class), guidance: None, targets: [false; 4],
