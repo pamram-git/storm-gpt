@@ -238,6 +238,17 @@ fn sea_propulsion(t: &Table, submarine: bool) -> Result<(Vec<Engine>, Vec<Tank>,
         return Ok((vec![eng("sea-perf:plant", "propulsion", EngineKind::Diesel, rows)], vec![Tank { kind: FuelKind::Diesel, capacity: fuel }], line));
     }
     let vb = val(t, "speed_max_submerged").ok_or("vitesse maximale en plongée")?;
+    // Lot P10.123: a nuclear submarine (category ssn) has one reactor plant with unlimited
+    // endurance at every depth; power still follows the cube of speed (scale only).
+    if t.get("category").and_then(Value::as_str) == Some("ssn") {
+        let depth = val(t, "depth_operational").or(val(t, "depth_max")).unwrap_or(240.0);
+        let p = |v: f64| power * storm_core::math::pow(v / vb, 3.0);
+        let vc = 0.5 * vb;
+        let rows = vec![row(-depth, 0.0, Throttle::Loiter, 0.25 * vb, p(0.25 * vb)), row(-depth, 0.0, Throttle::Cruise, vc, p(vc)),
+            row(-depth, 0.0, Throttle::Full, 0.75 * vb, p(0.75 * vb)), row(-depth, 0.0, Throttle::Flank, vb, p(vb))];
+        let line = format!("réacteur nucléaire, {:.0} kW à {:.1} nœuds en plongée, endurance illimitée", power / 1000.0, vb / 0.514_444);
+        return Ok((vec![eng("sea-perf:reactor", "propulsion nucléaire", EngineKind::Nuclear, rows)], vec![], line));
+    }
     let (rs, vs) = (val(t, "range_submerged").ok_or("distance en plongée")?, val(t, "range_submerged_speed").unwrap_or(1.54));
     let p = |v: f64| power * storm_core::math::pow(v / vb, 3.0);
     let depth = val(t, "depth_operational").or(val(t, "depth_max")).unwrap_or(240.0);
@@ -1228,6 +1239,17 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn a_nuclear_submarine_has_one_reactor_plant_and_no_store() {
+        let f = |k: &str, v: f64| format!("[{k}]\nvalue = {v}\nunit = \"x\"\nclass = \"P\"\nsource = \"x\"\n");
+        let t: Table = format!("key = \"n\"\ncategory = \"ssn\"\n{}{}{}", f("power", 2.0e7), f("speed_max_submerged", 12.86), f("depth_operational", 350.0)).parse().unwrap();
+        let (engines, tanks, _) = sea_propulsion(&t, true).unwrap();
+        assert_eq!(engines.len(), 1);
+        assert_eq!(engines[0].kind, EngineKind::Nuclear);
+        assert!(tanks.is_empty());
+        assert!(engines[0].performance.iter().all(|r| r.alt_min == -350.0 && r.alt_max == 0.0));
+    }
 
     #[test]
     fn sensor_kits_sonar_twin_irst_zoom_and_illumination() {
