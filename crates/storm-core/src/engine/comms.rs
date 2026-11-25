@@ -85,6 +85,18 @@ pub fn operator_link() -> CommModel {
         quality: Q_PICTURE, latency: 4, beyond_los: false, secure: true, jam_resistant: false, lpi: false, band: (4.4e9, 5.85e9), ground_wave: false }
 }
 
+/// Family of the satellite operator link of a drone (lot P10.112, decision of P, 25/11/2026): a
+/// drone steered through a satellite constellation (the Magura V5 by Starlink) stays joined to its
+/// side wherever it is, through a hub that its ground control station reaches.
+pub const OPERATOR_SAT_FAMILY: u32 = u32::MAX - 1;
+
+/// The satellite operator link of a drone (lot P10.112): picture and video at once (quality 2),
+/// no distance limit, through the side's ground control station.
+pub fn operator_satellite_link() -> CommModel {
+    CommModel { name: "Liaison satellite de l'opérateur (drone)".into(), role: CommRole::Satcom, family: OPERATOR_SAT_FAMILY, range: 0.0,
+        quality: Q_PICTURE, latency: 4, beyond_los: false, secure: true, jam_resistant: false, lpi: false, band: (1.07e10, 1.27e10), ground_wave: false }
+}
+
 /// One communication means, as the engine uses it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CommModel {
@@ -421,6 +433,16 @@ pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<supe
                 let h = *hubs.entry(m.family).or_insert(next);
                 // Half the hop delay on each side of the hub.
                 add(&mut adj, i, h, q, 0.5 * d);
+            }
+        }
+        // Lot P10.112: the satellite operator hub reaches the drones' ground control station, the
+        // land unit of the side (else any unit) carrying a networking means, lowest id first.
+        if let Some(&h) = hubs.get(&OPERATOR_SAT_FAMILY) {
+            let station = |land: bool| (0..n).filter(|&i| (!land || members[i].1 == LAND)
+                    && nodes[i].links.iter().any(|l| l.family != OPERATOR_FAMILY)).min_by_key(|&i| members[i].0.id);
+            if let Some(s) = station(true).or_else(|| station(false)) {
+                let m = operator_satellite_link();
+                add(&mut adj, s, h, m.quality, 0.5 * hop_delay(m.latency));
             }
         }
         // Line-of-sight links, searched in a grid.

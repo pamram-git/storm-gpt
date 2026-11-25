@@ -469,6 +469,16 @@ pub fn fit_comms(e: &mut storm_core::engine::Engine, base: &storm_data::Base, ca
         };
         if let Some(model) = idx { fits.push(storm_core::engine::comms::CommFit { model, relay: f.relay }); }
     }
+    // Lot P10.112: a drone whose only means are satellite terminals is steered through them by its
+    // operator (Magura V5 by Starlink): one satellite operator link, joined to the ground station.
+    if !fits.is_empty() && DRONE_CLASSES.contains(&p.class.as_str())
+        && fits.iter().all(|f| e.comm_model_role(f.model) == Some(storm_core::engine::comms::CommRole::Satcom)) {
+        let model = match cache.get("comm:operator-satellite-link") {
+            Some(Some(i)) => *i,
+            _ => { let i = e.add_comm_model(storm_core::engine::comms::operator_satellite_link()); cache.insert("comm:operator-satellite-link".into(), Some(i)); i }
+        };
+        fits = vec![storm_core::engine::comms::CommFit { model, relay: false }];
+    }
     // Lot P10.104: a drone without a means of its own talks to its operator.
     if fits.is_empty() && DRONE_CLASSES.contains(&p.class.as_str()) {
         let model = match cache.get("comm:operator-link") {

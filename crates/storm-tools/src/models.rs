@@ -178,7 +178,8 @@ pub const MODELS: [Model; 47] = [
               Wikipedia, TNT equivalent (TNT 1.00, Composition B 1.33, RDX 1.60, HMX 1.70, Octol 1.54, \
               Tritonal 1.05, PBXN-109 1.17, Torpex / HBX 1.30, Composition A-5 1.60, C-4 1.34); otherwise \
               the usual fill of the family: torpedoes 1.30 (aluminised Torpex / HBX type), missiles 1.17 \
-              (RDX and aluminium polymer-bonded, PBXN-109 type), gun shells 1.33 (Composition B).",
+              (RDX and aluminium polymer-bonded, PBXN-109 type), gun shells 1.33 (Composition B), bombs and contact \
+              charges of explosive surface drones 1.00 (counted as TNT, lot P10.112).",
     },
     Model {
         id: "height-length-v1",
@@ -706,6 +707,11 @@ pub fn tnt_factor(t: &Table, gun: bool) -> Option<Computed> {
         return Some(Computed { text: None, field: "tnt_factor", value: 1.33, unit: "1", model: MODELS[22].id, inputs: vec!["shell_explosive_mass"],
             note: "obus explosif : chargement usuel en composition B".into() });
     } else {
+        // Lot P10.112: a contact charge (explosive surface drone) carries an unpublished explosive.
+        if t.get("kind").and_then(Value::as_str) == Some("contact-charge") {
+            return Some(Computed { text: None, field: "tnt_factor", value: 1.0, unit: "1", model: MODELS[22].id, inputs: vec!["kind"],
+                note: "charge de contact : explosif non publié, compté comme du TNT".into() });
+        }
         match warhead_family(t)? {
             "torpedo" => (1.30, "torpille : explosif aluminisé usuel (type Torpex, HBX)"),
             "bomb" => (1.00, "bombe : charge comptée comme du TNT faute de type d'explosif publié"),
@@ -1635,6 +1641,7 @@ mod tests {
         assert_eq!(tnt_factor(&tb("kind = \"anti-ship-missile\"\n[explosive_type]\nvalue = \"Octol\"\nclass = \"P\"\n"), false).unwrap().value, 1.54);
         assert_eq!(tnt_factor(&tb("[shell_explosive_mass]\nvalue = 3.0\nclass = \"P\"\n"), true).unwrap().value, 1.33);
         assert!(tnt_factor(&tb("kind = \"gun\"\n"), true).is_none());
+        assert_eq!(tnt_factor(&tb("kind = \"contact-charge\"\n"), false).unwrap().value, 1.0);
     }
 
     #[test]

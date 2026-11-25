@@ -609,6 +609,10 @@ impl Engine {
         c.models.push(m);
         (c.models.len() - 1) as u32
     }
+    /// Role of a communication model, if it exists.
+    pub fn comm_model_role(&self, model: u32) -> Option<comms::CommRole> {
+        self.world.resource::<comms::Comms>().models.get(model as usize).map(|m| m.role)
+    }
     /// Fit communication means to a unit (replaces any previous fit); none: the unit is left out.
     pub fn fit_comms(&mut self, unit: UnitId, fits: Vec<comms::CommFit>) -> Result<(), String> {
         if !self.index.contains_key(&unit) { return Err(format!("unit {} does not exist", unit.0)); }

@@ -838,7 +838,8 @@ pub const CNR_QUALITY_MODEL: &str = "cnr-quality-v1";
 fn comm(t: &Table) -> Comm {
     let txt = |f: &str| s(t.get(f).and_then(Value::as_table).unwrap_or(&Table::new()), "value").to_string();
     let cnr = s(t, "kind") == "combat-net-radio";
-    let role = match s(t, "kind") { "tactical-data-link" => CommRole::TacticalLink, "combat-net-radio" => CommRole::Voice, _ => CommRole::Other };
+    let role = match s(t, "kind") { "tactical-data-link" => CommRole::TacticalLink, "combat-net-radio" => CommRole::Voice,
+        "satellite-terminal" => CommRole::Satcom, _ => CommRole::Other };
     let quality = if cnr {
         let q = if t.contains_key("data_rate") { CommQuality::TacticalPicture } else { CommQuality::GeneralLocation };
         Traced::new(q, Source::Reconstructed { class: 'C', origin: CNR_QUALITY_MODEL.into() }, Confidence::Estimated)

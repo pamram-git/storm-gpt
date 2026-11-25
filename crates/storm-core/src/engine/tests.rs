@@ -1963,6 +1963,26 @@ fn a_radio_link_needs_the_horizon_and_a_satellite_does_not() {
 }
 
 #[test]
+fn a_satellite_steered_drone_stays_on_its_side_network_beyond_the_horizon() {
+    // Lot P10.112: the Magura V5 by Starlink. Unit 1 (radio only) is the ground station; unit 2,
+    // 167 km away beyond every horizon, carries only the satellite operator link.
+    let mut e = Engine::new(71);
+    let vhf = e.add_comm_model(comm(CommRole::Voice, 1, 185_000.0, 1, 2));
+    let sat = e.add_comm_model(super::comms::operator_satellite_link());
+    e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(2, 0, 56.5, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(3, 0, 57.5, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    e.fit_comms(UnitId(1), vec![fit(vhf)]).unwrap();
+    e.fit_comms(UnitId(2), vec![fit(sat)]).unwrap();
+    e.fit_comms(UnitId(3), vec![fit(vhf)]).unwrap();
+    e.run_until(Tick(200));
+    let c = e.comms();
+    assert!(c.reach(0, UnitId(1)).is_some() && c.reach(0, UnitId(2)).is_some(), "{:?}", c.nets);
+    // The hub joins the station only: a distant radio unit stays out.
+    assert!(c.reach(0, UnitId(3)).is_none(), "{:?}", c.nets);
+}
+
+#[test]
 fn a_ground_wave_radio_reaches_past_the_horizon_within_its_range() {
     let mut e = Engine::new(71);
     let cnr = e.add_comm_model(CommModel { ground_wave: true, ..comm(CommRole::Voice, 1, 70_000.0, 2, 2) });
