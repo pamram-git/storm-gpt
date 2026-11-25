@@ -605,8 +605,7 @@ fn land() -> Option<Arc<storm_geo::land::GeoLand>> {
 
 /// Road network of the theatre (lot P6.2): `roads/roads.bin` in the geographic folder.
 fn roads() -> Option<Arc<storm_core::roads::RoadNet>> {
-    let p = crate::geo::root().join("roads").join("roads.bin");
-    storm_geo::roads::load(&p).ok().map(|d| Arc::new(storm_core::roads::RoadNet::new(d)))
+    storm_geo::roads::load_dir(crate::geo::root()).ok().flatten().map(|d| Arc::new(storm_core::roads::RoadNet::new(d)))
 }
 
 /// Precomputed sonar transmission-loss tables of every sea (`ocean/*-sound.stl`, made by

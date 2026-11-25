@@ -60,6 +60,17 @@ pub struct RoadData {
     pub sections: Vec<Section>,
 }
 
+impl RoadData {
+    /// Appends the network of another theatre (lot P10.114): its junctions, points and sections
+    /// follow those already held, which keep their numbers.
+    pub fn append(&mut self, other: RoadData) {
+        let (n, p) = (self.nodes.len() as u32, self.points.len() as u32);
+        self.nodes.extend(other.nodes);
+        self.points.extend(other.points);
+        self.sections.extend(other.sections.into_iter().map(|s| Section { a: s.a + n, b: s.b + n, pts: (s.pts.0 + p, s.pts.1 + p), ..s }));
+    }
+}
+
 /// One point of a route: position (radians), how the leg that ends there is driven, and the
 /// road section of that leg (`u32::MAX` off road).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]

@@ -273,9 +273,43 @@ pub fn load(path: impl AsRef<Path>) -> Result<RoadData, RoadsError> {
     bincode::deserialize(&raw).map_err(|e| RoadsError::Format(e.to_string()))
 }
 
+/// Road networks of a theatre folder (lot P10.114): `roads/roads.bin` first (the Baltic, whose
+/// sections keep their numbers), then every other `roads/*.bin` in name order (one per theatre,
+/// `mer-noire.bin` for the Black Sea), joined into one network. `None` when there is none.
+pub fn load_dir(root: impl AsRef<Path>) -> Result<Option<RoadData>, RoadsError> {
+    let dir = root.as_ref().join("roads");
+    let Ok(rd) = std::fs::read_dir(&dir) else { return Ok(None) };
+    let mut files: Vec<std::path::PathBuf> = rd.filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.is_file() && p.extension().is_some_and(|x| x == "bin")).collect();
+    files.sort_by_key(|p| (p.file_name().is_none_or(|n| n != "roads.bin"), p.clone()));
+    let mut all: Option<RoadData> = None;
+    for f in &files {
+        let d = load(f)?;
+        match all.as_mut() { Some(a) => a.append(d), None => all = Some(d) }
+    }
+    Ok(all)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn theatre_networks_join_with_the_baltic_first() {
+        let dir = std::env::temp_dir().join(format!("storm-roads-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("roads")).unwrap();
+        let sec = |a, b, pts| storm_core::roads::Section { a, b, class: RoadClass::Primary, bridge: false, pts };
+        let baltic = RoadData { nodes: vec![(55_000_000, 20_000_000), (55_100_000, 20_000_000)], points: vec![(55_050_000, 20_010_000)], sections: vec![sec(0, 1, (0, 1))] };
+        let black = RoadData { nodes: vec![(46_000_000, 30_000_000), (46_100_000, 30_000_000)], points: vec![(46_050_000, 30_010_000)], sections: vec![sec(0, 1, (0, 1))] };
+        save(&black, dir.join("roads").join("mer-noire.bin")).unwrap();
+        save(&baltic, dir.join("roads").join("roads.bin")).unwrap();
+        let all = load_dir(&dir).unwrap().unwrap();
+        std::fs::remove_dir_all(&dir).ok();
+        assert_eq!(all.nodes.len(), 4);
+        assert_eq!(all.sections[0], baltic.sections[0]);
+        assert_eq!(all.sections[1], sec(2, 3, (1, 2)));
+        assert_eq!(all.nodes[2], (46_000_000, 30_000_000));
+    }
 
     #[test]
     fn clipping_splits_at_the_square() {

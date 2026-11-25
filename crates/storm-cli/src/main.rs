@@ -108,13 +108,12 @@ fn tl_build(args: &[String]) -> Result<(), String> {
 /// Run to `end`, returning wall seconds.
 fn timed_run(e: &mut Engine, end: Tick) -> f64 { let t0 = now(); e.run_until(end); t0.elapsed().as_secs_f64() }
 
-/// Road network of the theatre folder (`roads/roads.bin`, lot P6.2), when present.
+/// Road networks of the theatre folder (`roads/*.bin`, lots P6.2 and P10.114), when present.
 fn load_roads(dir: &str) -> Result<Option<std::sync::Arc<storm_core::roads::RoadNet>>, String> {
-    let p = Path::new(dir).join("roads").join("roads.bin");
-    if !p.is_file() { return Ok(None); }
     let t0 = now();
-    let net = storm_core::roads::RoadNet::new(storm_geo::roads::load(&p).map_err(|e| e.to_string())?);
-    println!("roads: {} ({} sections, {:.1} s)", p.display(), net.data.sections.len(), t0.elapsed().as_secs_f64());
+    let Some(d) = storm_geo::roads::load_dir(dir).map_err(|e| e.to_string())? else { return Ok(None) };
+    let net = storm_core::roads::RoadNet::new(d);
+    println!("roads: {}/roads ({} sections, {:.1} s)", dir, net.data.sections.len(), t0.elapsed().as_secs_f64());
     Ok(Some(std::sync::Arc::new(net)))
 }
 
