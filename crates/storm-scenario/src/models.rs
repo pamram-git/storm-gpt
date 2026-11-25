@@ -248,8 +248,8 @@ pub fn sensor_model(s: &storm_data::Sensor) -> Option<SensorModel> {
 /// Radar of the reconstructed base (lot P10.3), without imported record: role from the STORM
 /// category; reference range (50 % per scan against 5 m²) from the published range against a
 /// stated target when there is one, else the published maximum range taken as that reference
-/// (template); scan period, accuracy and peak power by role when not published (templates
-/// radar-template-v1, to be sourced); antenna gain from the published diameter at the band's
+/// (template); scan period from the published rotation rate (lot P10.115), else by role; accuracy
+/// and peak power by role when not published (templates radar-template-v1, to be sourced); antenna gain from the published diameter at the band's
 /// frequency (efficiency 0.6).
 pub fn radar_model_phys(s: &storm_data::Sensor) -> Option<SensorModel> {
     use storm_core::math::{log10, DEG, PI};
@@ -263,8 +263,10 @@ pub fn radar_model_phys(s: &storm_data::Sensor) -> Option<SensorModel> {
     let domains = if k.contains("-gmti") { domains | LAND } else { domains };
     // Lot P10.97 bis: a published ground-mapping (SAR) mode shows vehicles standing still.
     let domains = if k.contains("-sar") { domains | LAND | storm_core::engine::sense::SAR } else { domains };
-    let scan = if k.contains("multifunction") { 1.0 } else if airborne { 2.0 } else if k.contains("early-warning") { 10.0 }
-        else if k.contains("acquisition") { 6.0 } else { 4.0 };
+    // Lot P10.115: the published rotation period ("-scan<s>" suffix) first, the role template otherwise.
+    let published = k.split("-scan").nth(1).and_then(|x| x.split('-').next()).and_then(|x| x.parse::<f64>().ok()).filter(|x| *x > 0.0);
+    let scan = published.unwrap_or(if k.contains("multifunction") { 1.0 } else if airborne { 2.0 } else if k.contains("early-warning") { 10.0 }
+        else if k.contains("acquisition") { 6.0 } else { 4.0 });
     let f = s.frequency.as_ref().map(|f| 0.5 * (f.value.0 + f.value.1)).filter(|f| *f > 1e6).unwrap_or(if airborne { 10e9 } else { 3e9 });
     let power = s.peak_power.as_ref().map(|p| p.value).unwrap_or(if airborne { 10e3 } else if k.contains("early-warning") { 1e6 } else { 100e3 });
     let gain = 30.0 + 10.0 * log10(f / 3e9).max(0.0);

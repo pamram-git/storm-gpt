@@ -201,7 +201,8 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>, tpl: &T
         speed: traced("speed_max").or_else(|| traced("speed_cruise"))
             .or_else(|| (kind == "guided-bomb").then(|| Traced::new(tpl.guided_bomb.v_launch, c(CALIB_MODEL), storm_data::Confidence::Estimated)))
             .or_else(|| kin.as_ref().filter(|_| kind == "free-fall-bomb").map(|k| Traced::new(k.reference.1, c(FALL_MODEL), storm_data::Confidence::Estimated))),
-        rate_of_fire: None,
+        // Lot P10.115: the published interval between two launches of a missile from its launcher.
+        rate_of_fire: traced("launch_interval").filter(|t| t.value > 0.0).map(|t| Traced { value: 1.0 / t.value, ..t }),
         kinematics: kin.map(|k| Traced::new(k, c(CALIB_MODEL), storm_data::Confidence::Estimated)),
         // A published acquisition range comes first (lot P10.48), the template otherwise.
         seeker_range: if class == WeaponClass::Indirect { None } else { traced("seeker_range").or_else(|| seeker_range(g, kind, range, tpl).map(|r| Traced::new(r, c(SEEKER_MODEL), storm_data::Confidence::Estimated))) },

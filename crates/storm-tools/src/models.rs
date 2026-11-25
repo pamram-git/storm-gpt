@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 47] = [
+pub const MODELS: [Model; 50] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -345,6 +345,28 @@ pub const MODELS: [Model; 47] = [
               Beall's fit at 100 t (0.070 x 100^(1/3) x 299.4 kg = 97.3 kg). Beall's cube-root law was fitted \
               on compartmented warships; a small open or single-compartment hull has no reserve of buoyancy \
               to share, so its resistance grows with its size like its mass. Lot P10.106.",
+    },
+    Model {
+        id: "radar-gain-v1",
+        doc: "Range of a radar upgrade from the published range of its baseline and the published gain of the \
+              upgrade (range = baseline range x gain), when the upgrade itself publishes no range. Lot P10.115.",
+    },
+    Model {
+        id: "radar-aperture-v1",
+        doc: "Range against 1 m2 of an active array (AESA) airborne fire-control radar whose range is not published, \
+              from its published number of transmit-receive modules N (radar equation: R^4 ~ P_avg x G x A_e; with \
+              modules of comparable power and a half-wavelength spacing, power and aperture both grow like N, so \
+              R ~ N^(3/4)). R = K x N^(3/4), K = geometric mean of R(1 m2) / N^(3/4) over the AESA radars of the \
+              base that publish both their module count and a range with its reference target. Version 1: module \
+              power and processing taken alike across makers and generations. Lot P10.115.",
+    },
+    Model {
+        id: "seeker-aperture-v1",
+        doc: "Acquisition range of an active radar seeker that publishes none, from its missile's published \
+              diameter d (the antenna fills the body): radar equation with a transmitter of comparable power, \
+              gain and capture area both growing like d^2, so R^4 ~ d^4 and R ~ d. R = K x d, K = geometric mean of \
+              R / d over the missiles of the same target family (air-to-air against aircraft, the others against \
+              ships) that publish both. Capped at the missile's range. Lot P10.115.",
     },
 ];
 
@@ -805,6 +827,8 @@ pub struct Context {
     pub sensors: Vec<Table>,
     /// Full keys of the decoy munitions (kinds chaff, flare, acoustic-decoy).
     pub decoys: std::collections::BTreeSet<String>,
+    /// Munitions (lot P10.115: published seeker ranges).
+    pub munitions: Vec<Table>,
 }
 
 fn median(mut v: Vec<f64>) -> Option<f64> {
@@ -991,6 +1015,60 @@ fn radar_family(t: &Table, ctx: &Context) -> Vec<Computed> {
     out
 }
 
+/// radar-gain-v1: range of an upgrade from its baseline and published gain.
+fn radar_gain(t: &Table) -> Option<Computed> {
+    if !open_field(t, "range_max") { return None; }
+    let (b, g) = (pub_val(t, "range_max_baseline")?, pub_val(t, "range_gain")?);
+    Some(Computed { text: None, field: "range_max", value: (b * g / 100.0).round() * 100.0, unit: "m", model: MODELS[47].id,
+        inputs: vec!["range_max_baseline", "range_gain"], note: format!("portée de la version de base ({:.0} km) × gain publié de la version ({g})", b / 1000.0) })
+}
+
+fn is_aesa(t: &Table) -> bool { text(t, "technology").is_some_and(|x| x.contains("AESA")) }
+
+/// radar-aperture-v1: range of an AESA fire-control radar from its module count.
+fn radar_aperture(t: &Table, ctx: &Context) -> Vec<Computed> {
+    let mut out = Vec::new();
+    if t.get("kind").and_then(Value::as_str) != Some(FIRE_CONTROL) || !is_aesa(t) || !open_field(t, "range_max") || t.contains_key("range_ref_rcs") { return out; }
+    let Some(n) = pub_val(t, "radiating_elements") else { return out };
+    let peers: Vec<(String, f64)> = ctx.sensors.iter().filter(|o| o.get("kind").and_then(Value::as_str) == Some(FIRE_CONTROL) && is_aesa(o)
+            && o.get("range_ref_rcs").is_some() && !open_field(o, "range_max"))
+        .filter_map(|o| Some((o.get("key")?.as_str()?.to_string(), num(o, "range_1m2")? / math::pow(pub_val(o, "radiating_elements")?, 0.75)))).collect();
+    let k: Vec<f64> = peers.iter().map(|p| p.1).collect();
+    let Some(k) = geo_mean(&k) else { return out };
+    let v = (k * math::pow(n, 0.75) / 1000.0).round() * 1000.0;
+    let names: Vec<&str> = peers.iter().map(|p| p.0.as_str()).collect();
+    let note = format!("{n:.0} modules ; K = {:.3} m par module^(3/4), moyenne de {} radar(s) AESA publiés ({}) ; arrondie au km", k, peers.len(), names.join(", "));
+    out.push(Computed { text: None, field: "range_max", value: v, unit: "m", model: MODELS[48].id, inputs: vec!["radiating_elements", "technology"], note: format!("{note} ; cible de 1 m2") });
+    out.push(Computed { text: None, field: "range_1m2", value: v, unit: "m", model: MODELS[48].id, inputs: vec!["radiating_elements", "technology"], note });
+    out
+}
+
+/// Target family of an active radar seeker: aircraft for air-to-air missiles, ships for the others.
+fn seeker_family(t: &Table) -> Option<bool> {
+    let kind = t.get("kind")?.as_str()?;
+    let (g, _) = crate::weapons::guidance(kind, text(t, "guidance"));
+    (g == storm_data::Guidance::ActiveRadar).then_some(kind == "air-to-air-missile")
+}
+
+/// seeker-aperture-v1: acquisition range of an active radar seeker from the missile's diameter.
+fn seeker_aperture(t: &Table, ctx: &Context) -> Option<Computed> {
+    if !open_field(t, "seeker_range") { return None; }
+    let air = seeker_family(t)?;
+    let d = pub_val(t, "diameter")?;
+    let peers: Vec<(String, f64)> = ctx.munitions.iter().filter(|o| seeker_family(o) == Some(air))
+        .filter_map(|o| Some((o.get("key")?.as_str()?.to_string(), pub_val(o, "seeker_range")? / pub_val(o, "diameter")?))).collect();
+    let k: Vec<f64> = peers.iter().map(|p| p.1).collect();
+    let k = geo_mean(&k)?;
+    let mut v = (k * d / 100.0).round() * 100.0;
+    let cap = num(t, "range_max").unwrap_or(f64::INFINITY);
+    let capped = v > cap;
+    if capped { v = cap; }
+    let names: Vec<&str> = peers.iter().map(|p| p.0.as_str()).collect();
+    Some(Computed { text: None, field: "seeker_range", value: v, unit: "m", model: MODELS[49].id, inputs: vec!["diameter", "guidance"],
+        note: format!("diamètre {:.0} mm × {:.1} km par mètre, moyenne des autodirecteurs radar actifs publiés ({}) contre {}{}", d * 1000.0, k / 1000.0,
+            names.join(", "), if air { "un aéronef" } else { "un navire" }, if capped { " ; bornée à la portée du missile" } else { "" }) })
+}
+
 /// True when the field may receive a computed value, an analogy (E) included.
 fn replaceable(t: &Table, f: &str) -> bool {
     open_field(t, f) || t.get(f).and_then(Value::as_table).and_then(|q| q.get("class")).and_then(Value::as_str) == Some("E")
@@ -1116,7 +1194,15 @@ fn payload_useful_load(t: &Table, ctx: &Context, folder: &str) -> Option<Compute
 pub fn cross_object(folder: &str, t: &Table, ctx: &Context) -> Vec<Computed> {
     let mut out = Vec::new();
     match folder {
-        "sensors" => out.extend(radar_family(t, ctx)),
+        "sensors" => {
+            // Lot P10.115: an AESA with a published module count gets the radar equation; the
+            // family mean only fills what is left (band, ranges of the others).
+            let a = radar_aperture(t, ctx);
+            let fam = radar_family(t, ctx);
+            let taken = !a.is_empty();
+            out.extend(a);
+            out.extend(fam.into_iter().filter(|c| !taken || c.field == "band"));
+        }
         "engines" => { out.extend(turbofan_family(t, ctx)); out.extend(turbojet_family(t, ctx)); }
         "platforms/surface" => {
             out.extend(height_length(t, ctx, folder));
@@ -1152,7 +1238,7 @@ pub fn cross_object(folder: &str, t: &Table, ctx: &Context) -> Vec<Computed> {
 pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
     let mut out = Vec::new();
     match folder {
-        "sensors" => out.extend(radar_range_norm(t)),
+        "sensors" => { out.extend(radar_gain(t)); out.extend(radar_range_norm(t)); }
         "platforms/air" => {
             out.extend(rcs_air(t));
             out.extend(fuel_per_distance(t));
@@ -1406,6 +1492,7 @@ fn context(root: &Path) -> Result<Context, String> {
         }
     }
     for t in read_dir_tables(root, "munitions")? {
+        ctx.munitions.push(t.clone());
         if matches!(t.get("kind").and_then(Value::as_str), Some("chaff" | "flare" | "acoustic-decoy")) {
             ctx.decoys.insert(format!("dbs:munition:{}", t.get("key").and_then(Value::as_str).unwrap_or_default()));
         }
@@ -1420,7 +1507,7 @@ fn context(root: &Path) -> Result<Context, String> {
             q.insert("value".into(), Value::Float(c.value));
             q.insert("class".into(), Value::String("C".into()));
             t.insert(c.field.into(), Value::Table(q));
-        } else if t.get("range_1m2").and_then(Value::as_table).and_then(|q| q.get("model")).and_then(Value::as_str) == Some(MODELS[16].id) {
+        } else if matches!(t.get("range_1m2").and_then(Value::as_table).and_then(|q| q.get("model")).and_then(Value::as_str), Some(m) if m == MODELS[16].id || m == MODELS[48].id) {
             t.remove("range_1m2");
         }
         ctx.sensors.push(t);
@@ -1488,6 +1575,7 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
             computed.extend(tnt_factor(&t, false));
             computed.extend(shaped_charge(&t, &sc));
             computed.extend(rocket_dispersion(&t));
+            computed.extend(seeker_aperture(&t, &ctx));
             for step in [0, 1, 2] {
                 let c = match step { 0 => torpedo_mass(&t, &rho), 1 => warhead_fill(&t, &wf), _ => explosive_fill(&t, &fr) };
                 if let Some(c) = c {
@@ -1632,6 +1720,29 @@ mod tests {
         assert!(c.iter().any(|c| c.field == "power" && (c.value - 2.0e6).abs() < 1.0));
         assert!(c.iter().any(|c| c.field == "range_snorkel" && (c.value - 8.0e6).abs() < 1.0));
         assert!(c.iter().any(|c| c.field == "range_snorkel_speed" && c.value == 4.0));
+    }
+
+    #[test]
+    fn radar_upgrade_aesa_and_seeker_models() {
+        let tb = |x: &str| -> Table { x.parse().unwrap() };
+        // radar-gain-v1: 80 km baseline x 1.33.
+        let g = radar_gain(&tb("[range_max_baseline]\nvalue = 80000.0\nclass = \"P\"\n[range_gain]\nvalue = 1.33\nclass = \"P\"\n")).unwrap();
+        assert_eq!(g.value, 106_400.0);
+        // radar-aperture-v1: one reference of 680 modules at 91.2 km against 1 m2.
+        let aesa = |key: &str, extra: &str| tb(&format!("key = \"{key}\"\nkind = \"radar-airborne-fire-control\"\n[technology]\nvalue = \"AESA\"\nclass = \"P\"\n{extra}"));
+        let mut ctx = Context::default();
+        ctx.sensors.push(aesa("ref", "[radiating_elements]\nvalue = 680\nclass = \"P\"\n[range_max]\nvalue = 120000.0\nclass = \"P\"\n[range_ref_rcs]\nvalue = 3.0\nclass = \"P\"\n[range_1m2]\nvalue = 91200.0\nclass = \"C\"\n"));
+        let a = radar_aperture(&aesa("new", "[radiating_elements]\nvalue = 1360\nclass = \"P\"\n"), &ctx);
+        // Twice the modules: 2^(3/4) = 1.68 times the range.
+        assert_eq!(a[0].value, 153_000.0);
+        assert!(radar_aperture(&aesa("pub", "[radiating_elements]\nvalue = 1360\nclass = \"P\"\n[range_max]\nvalue = 1.0\nclass = \"P\"\n"), &ctx).is_empty());
+        // seeker-aperture-v1: 18 km for 0.2 m, so 0.1778 m gives 16 km.
+        let mut ctx = Context::default();
+        let msl = |extra: &str| tb(&format!("key = \"m\"\nkind = \"air-to-air-missile\"\n[guidance]\nvalue = \"active radar homing\"\nclass = \"P\"\n{extra}"));
+        ctx.munitions.push(msl("[diameter]\nvalue = 0.2\nclass = \"P\"\n[seeker_range]\nvalue = 18000.0\nclass = \"P\"\n"));
+        assert_eq!(seeker_aperture(&msl("[diameter]\nvalue = 0.1778\nclass = \"P\"\n"), &ctx).unwrap().value, 16_000.0);
+        // A ship-killer is not measured against the air-to-air seekers.
+        assert!(seeker_aperture(&tb("kind = \"anti-ship-missile\"\n[guidance]\nvalue = \"active radar homing\"\nclass = \"P\"\n[diameter]\nvalue = 0.3\nclass = \"P\"\n"), &ctx).is_none());
     }
 
     #[test]
