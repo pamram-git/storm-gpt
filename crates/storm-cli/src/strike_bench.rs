@@ -28,6 +28,7 @@ const SHOOTERS: &[Shooter] = &[
     Shooter { platform: "dbs:aircraft:mq-9a", munition: "dbs:munition:agm-114r", rounds: 4, alt: 5000.0, kt: 160.0, family: "missile air-sol" },
     Shooter { platform: "dbs:aircraft:bayraktar-tb2", munition: "dbs:munition:mam-l", rounds: 4, alt: 5000.0, kt: 70.0, family: "bombe planante" },
     Shooter { platform: "dbs:aircraft:f-16c-block-52", munition: "dbs:munition:jassm-er", rounds: 2, alt: 9000.0, kt: 450.0, family: "missile de croisière" },
+    Shooter { platform: "dbs:aircraft:tu-95ms", munition: "dbs:munition:kh-101", rounds: 2, alt: 9000.0, kt: 380.0, family: "missile de croisière" },
     Shooter { platform: "dbs:ground:lancet-launcher", munition: "dbs:munition:lancet-3", rounds: 2, alt: 0.0, kt: 0.0, family: "munition rôdeuse" },
     Shooter { platform: "dbs:ground:geran-2-launcher", munition: "dbs:munition:geran-2", rounds: 2, alt: 0.0, kt: 0.0, family: "munition rôdeuse" },
 ];

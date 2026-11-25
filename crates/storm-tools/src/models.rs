@@ -319,9 +319,10 @@ pub const MODELS: [Model; 47] = [
     },
     Model {
         id: "endurance-from-range-v1",
-        doc: "Endurance of a turboprop transport that publishes its ferry range and cruise speed but no endurance: \
+        doc: "Endurance of a turboprop transport (or bomber) that publishes its ferry range and cruise speed but no endurance: \
               ferry range / cruise speed, the time flown at that speed until the fuel is gone (the loiter flow taken \
-              as the cruise flow, a cautious approximation). Inverse of endurance-range-v1. Lot P10.98.",
+              as the cruise flow, a cautious approximation). Inverse of endurance-range-v1. Lot P10.98; turboprop \
+              bombers too (Tu-95MS, lot P10.113), the value being read by the propeller model only.",
     },
     Model {
         id: "rocket-dispersion-v1",
@@ -762,7 +763,7 @@ fn fuel_volume(t: &Table) -> Option<Computed> {
 /// endurance-from-range-v1: endurance of a turboprop transport from its ferry range and cruise
 /// speed (lot P10.98).
 fn endurance_from_range(t: &Table) -> Option<Computed> {
-    if t.get("category")?.as_str()? != "transport" || !open_field(t, "endurance") { return None; }
+    if !matches!(t.get("category")?.as_str()?, "transport" | "bomber") || !open_field(t, "endurance") { return None; }
     let e = pub_val(t, "range_ferry")? / pub_val(t, "speed_cruise")?;
     Some(Computed { text: None, field: "endurance", value: round_sig(e), unit: "s", model: "endurance-from-range-v1", inputs: vec!["range_ferry", "speed_cruise"],
         note: "distance de convoyage / vitesse de croisière (débit d attente pris égal au débit de croisière)".into() })
