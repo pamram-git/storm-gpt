@@ -596,8 +596,13 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             let at = tick_of_min(u.delay_min);
             let mut orders = Vec::new();
             // An aircraft starting at its base with a delay waits on the ground, its mission set.
-            let parked = p.domain == Domain::Air && home.is_some() && u.patrol.is_some() && u.delay_min > 0.0;
+            // Lot P10.109: so does one sent to a point (`goto`); it circled over its base, burning
+            // fuel for the whole delay (P: the MiG-31BM of reseaux-baltique, 1.4 t in 10 min).
+            let parked = p.domain == Domain::Air && home.is_some() && (u.patrol.is_some() || u.goto.is_some()) && u.delay_min > 0.0;
             if parked { e.schedule(Tick(0), Command::HoldOnGround { unit: id, until: at }); }
+            // A patrol is set at once and starts at take-off; a transit is ordered one second after
+            // the take-off, once the aircraft is in the air (a `Goto` would replace the wait on the ground).
+            let transit_at = Tick(at.0 + 100);
             if let Some(r) = &u.patrol {
                 let route = *routes.get(r.as_str()).ok_or_else(|| format!("unit {}: no route {r:?}", u.name))?;
                 orders.push(Command::Patrol { unit: id, route, speed, alt: u.alt_m.unwrap_or(6000.0) });
@@ -607,7 +612,10 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             // The ordered height also holds for a transit (lot P10.44: an aircraft sent from its base
             // to a point stayed at 300 m and burnt its fuel there).
             if p.domain == Domain::Air && u.patrol.is_none() { orders.push(Command::SetAltitude { unit: id, alt: u.alt_m.unwrap_or(6000.0) }); }
-            for o in orders { e.schedule(if parked { Tick(0) } else { at }, o); }
+            for o in orders {
+                let when = match o { Command::Patrol { .. } if parked => Tick(0), _ if parked && u.patrol.is_none() => transit_at, _ if parked => Tick(0), _ => at };
+                e.schedule(when, o);
+            }
         }
     }
     for (a, b, fs) in groups {

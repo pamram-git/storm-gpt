@@ -166,7 +166,7 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>, tpl: &T
     if matches!(class, WeaponClass::Chaff | WeaponClass::Flare | WeaponClass::AcousticDecoy) {
         // Decoys: the engine gives them their bloom, life and strength by kind (lot P5.6).
         let w = WeaponPhysics { warhead_mass: None, explosive_mass: None, class: Some(class), guidance: None, targets: [false; 4],
-            range_max: None, range_min: None, speed: None, rate_of_fire: traced("rate_of_fire"), kinematics: None, seeker_range: None, cep: None, mass: traced("mass"), endurance: None };
+            range_max: None, range_min: None, speed: None, rate_of_fire: traced("rate_of_fire"), kinematics: None, seeker_range: None, cep: None, mass: traced("mass"), endurance: None, single_shot_pk: None };
         return (w, "leurre (paramètres du moteur par type)".to_string());
     }
     let targets = match kind {
@@ -210,6 +210,8 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>, tpl: &T
         mass: traced("mass"),
         // Lot P10.96: a loitering munition searches its zone for its published endurance.
         endurance: traced("endurance").filter(|_| kind == "loitering-munition"),
+        // Lot P10.109: the published single-shot kill probability of a command-guided missile.
+        single_shot_pk: traced("single_shot_pk").filter(|_| g == Guidance::Command),
     };
     (w, line)
 }
@@ -244,5 +246,6 @@ pub fn gun(kind: &str, traced: &dyn Fn(&str) -> Option<Traced<f64>>, targets: [b
         cep: if indirect { traced("cep") } else { None },
         mass: None,
         endurance: None,
+        single_shot_pk: None,
     }
 }

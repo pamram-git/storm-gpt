@@ -463,6 +463,31 @@ fn seeker_noise(k: Option<SeekerKind>) -> f64 {
     }
 }
 
+/// Load factor (g) of the reference target of a published kill probability: an aircraft in
+/// straight flight, 1 g (command-noise-v1).
+const PK_REFERENCE_G: f64 = 1.0;
+
+/// command-noise-v1 (lot P10.109): guidance error (m, one sigma) of a command-guided missile
+/// (no seeker of its own: the launcher's radar and optics track the target and the missile and
+/// steer it by radio) derived from its published single-shot kill probability `pk` against the
+/// reference target. With the endgame below and a closest approach of nil, the kill probability
+/// against a target that does not manoeuvre is L² / (L² + 2σ²) for the Rayleigh miss of sigma σ
+/// and the lethal radius L; σ is solved for the published value, less the share of the target's
+/// own manoeuvre (`PK_REFERENCE_G`). The published 0.7 of the 57E6 (KBP) gives about 2.2 m,
+/// against 8 m for a command guidance without data, which killed one RBS 15 in eight.
+pub fn command_noise(pk: f64, lethal: f64) -> f64 {
+    const TAU: f64 = 0.3;
+    let sigma = lethal.max(0.5) * math::sqrt((1.0 / pk.clamp(0.05, 0.99) - 1.0) / 2.0);
+    (sigma - 1.25 * PK_REFERENCE_G * missile::G * TAU * TAU).max(0.5)
+}
+
+/// Multiplier of the seeker noise of a weapon (1 by default): a command-guided missile with a
+/// published single-shot kill probability takes the error of command-noise-v1 instead of the
+/// default of command guidance (lot P10.109).
+fn noise_mul(wm: &WeaponModel) -> f64 {
+    if wm.seeker.is_none() && wm.kin.is_some() && wm.pok[0] > 0.0 { command_noise(wm.pok[0], wm.lethal_radius) / seeker_noise(None) } else { 1.0 }
+}
+
 /// Endgame of a round (lot P5.5, decision 2): the geometric closest approach `cpa` combined
 /// with a homing error drawn from the seeker noise and the target's manoeuvre (load factor
 /// `n_target`, g) against the load factor the missile still has (`n_missile`); then the effect:
@@ -1123,7 +1148,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                 (Some(p), _) => {
                     let (_, rho) = missile::atmosphere(m.alt);
                     let n_m = p.n_available(0.5 * rho * m.spd * m.spd, p.mass(m.t_flight));
-                    let (miss, o) = endgame(cpa, wm.seeker.map(|s| s.kind), 1.0, MUNITION_WEAVE, n_m, wm.lethal_radius, true, 0.0, draw(0), draw(1));
+                    let (miss, o) = endgame(cpa, wm.seeker.map(|s| s.kind), noise_mul(wm), MUNITION_WEAVE, n_m, wm.lethal_radius, true, 0.0, draw(0), draw(1));
                     (miss, o == Outcome::Killed)
                 }
                 (None, WeaponKind::Gun) => {
@@ -1208,7 +1233,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             // Homing on a jammer (HOJ): angles only, twice the noise (lot P5.6).
             let hoj = wm.seeker.is_some_and(|s| matches!(s.kind, SeekerKind::ActiveRadar | SeekerKind::SemiActive))
                 && jammers.0.get(&id).is_some_and(|v| v.iter().any(|j| j.on));
-            let (miss, o) = endgame(cpa, wm.seeker.map(|s| s.kind), if hoj { 2.0 } else { 1.0 }, n_target, n_m, wm.lethal_radius, is_air, hit_r, draw(0), draw(1));
+            let (miss, o) = endgame(cpa, wm.seeker.map(|s| s.kind), noise_mul(wm) * if hoj { 2.0 } else { 1.0 }, n_target, n_m, wm.lethal_radius, is_air, hit_r, draw(0), draw(1));
             (miss, o, None, 1)
         } else {
             let dom = sense::domain_of(u);

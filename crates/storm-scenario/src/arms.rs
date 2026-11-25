@@ -106,7 +106,9 @@ pub fn weapon_model_phys(name: &str, w: &storm_data::WeaponPhysics) -> Option<We
         .unwrap_or(Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 });
     let diameter_area = w.kinematics.as_ref().map(|k| k.value.area).unwrap_or(0.0);
     Some(WeaponModel {
-        name: name.to_string(), kind, range_min, range_max, speed, explosive, pok: [0.0; 4],
+        // Lot P10.109: the published single-shot kill probability of a command-guided missile sets
+        // its guidance error (command-noise-v1, in the engine's endgame).
+        name: name.to_string(), kind, range_min, range_max, speed, explosive, pok: [w.single_shot_pk.as_ref().map(|p| p.value.clamp(0.0, 0.99)).unwrap_or(0.0), 0.0, 0.0, 0.0],
         needs_channel: matches!(w.guidance, Some(Guidance::SemiActive | Guidance::Command)) && kind == WeaponKind::Missile,
         kin, profile, stage: None, seeker,
         lethal_radius: storm_core::engine::weapons::lethal_radius(explosive),

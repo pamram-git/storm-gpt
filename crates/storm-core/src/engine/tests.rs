@@ -2928,3 +2928,16 @@ fn a_drone_boat_run_replays_bit_for_bit() {
     };
     assert_eq!(run(), run());
 }
+
+/// Lot P10.109, command-noise-v1: the guidance error drawn from a published single-shot kill
+/// probability gives that probability back against the reference target (1 g, closest approach nil).
+#[test]
+fn command_noise_gives_back_the_published_kill_probability() {
+    use super::weapons::{command_noise, lethal_radius};
+    let l = lethal_radius(5.5);
+    let noise = command_noise(0.7, l);
+    assert!((noise - 2.17).abs() < 0.05, "{noise}");
+    let sigma = noise + 1.25 * crate::missile::G * 0.09;
+    let pk = l * l / (l * l + 2.0 * sigma * sigma);
+    assert!((pk - 0.7).abs() < 1e-9, "{pk}");
+}
