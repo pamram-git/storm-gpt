@@ -55,6 +55,23 @@ pub fn platform_image(key: String) -> Option<PlatformImage> {
     found
 }
 
+/// Opens the source page of a picture in the default browser. Only Wikimedia Commons pages are
+/// opened: the address comes from the picture index, but a page could ask for anything.
+#[tauri::command]
+pub fn open_source(url: String) -> Result<(), String> {
+    const PREFIX: &str = "https://commons.wikimedia.org/wiki/";
+    if !url.starts_with(PREFIX) || url.chars().any(|c| c.is_whitespace() || c == '"' || c == '\\' || c.is_control()) {
+        return Err(format!("not a Wikimedia Commons page: {url}"));
+    }
+    #[cfg(windows)]
+    let r = std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", &url]).spawn();
+    #[cfg(target_os = "macos")]
+    let r = std::process::Command::new("open").arg(&url).spawn();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let r = std::process::Command::new("xdg-open").arg(&url).spawn();
+    r.map(|_| ()).map_err(|e| e.to_string())
+}
+
 /// A relative path inside the folder: no parent step, no empty or absolute part.
 fn safe(rel: &str) -> bool {
     !rel.is_empty() && !rel.contains('\\') && !rel.contains(':') && rel.split('/').all(|c| !c.is_empty() && c != "..")

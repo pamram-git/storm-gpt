@@ -103,6 +103,8 @@ pub struct UnitMeta {
     /// Call sign from the scenario, else the platform name.
     name: String,
     platform: String,
+    /// Engine key of the platform, for its picture (lot P10.107).
+    platform_key: String,
     domain: String,
     sidc: String,
 }
@@ -180,7 +182,7 @@ fn metas(base: &Base, engine: &Engine, names: &BTreeMap<u32, String>) -> Vec<Uni
     engine.units().iter().map(|u| {
         let p = &base.platforms[u.platform as usize];
         let name = names.get(&u.id.0).cloned().unwrap_or_else(|| p.name.clone());
-        UnitMeta { id: u.id.0, side: u.side, name, platform: p.name.clone(), domain: format!("{:?}", p.domain), sidc: storm_data::app6::sidc(p, u.side == 1) }
+        UnitMeta { id: u.id.0, side: u.side, name, platform: p.name.clone(), platform_key: p.key.clone(), domain: format!("{:?}", p.domain), sidc: storm_data::app6::sidc(p, u.side == 1) }
     }).collect()
 }
 

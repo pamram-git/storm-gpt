@@ -937,6 +937,12 @@ function showSelection(name, side, hint) {
   document.getElementById('selhint').textContent = hint;
   const sym = document.getElementById('selsym');
   sym.className = name ? `s${side}` : '';
+  // One of our units: the picture of its platform in place of the box (lot P10.107).
+  const m = SIM.group.length || SIM.selFormation != null || SIM.selected == null ? null : SIM.meta.get(SIM.selected);
+  const key = m && m.side === 0 ? m.platform_key : null;
+  const p = key ? PHOTO.get(key, () => { if (SIM.selected === m.id) showSelection(name, side, hint); }) : null;
+  sym.innerHTML = p ? PHOTO.thumb(p, 'selthumb') : '';
+  sym.classList.toggle('photo', !!p);
 }
 
 /** Exercise banner above the map (proposal E), switched in View > Exercise banner. */

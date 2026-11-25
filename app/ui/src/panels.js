@@ -991,24 +991,15 @@ function Help() {
 // ---- Unit card (moved from the map window; rebuilt with the doctrine panel in P9.3) ---------------
 const CARD = { timer: null, pending: new Map(), last: null, focus: null };
 
-// Platform pictures (lot P10.107): asked once per platform; the folder may be missing.
-const PHOTOS = new Map();
+// Platform picture of the card (lot P10.107): thumbnail beside the name, larger below; a click on
+// either opens the enlarged view (photos.js).
 function photo(key) {
-  const none = { thumb: '', figure: '' };
-  if (!key) return none;
-  if (!PHOTOS.has(key)) {
-    PHOTOS.set(key, undefined);
-    invoke('platform_image', { key }).then((p) => { PHOTOS.set(key, p || null); diagLog('info', `photo ${key}: ${p ? p.file : 'none'}`); })
-      .catch((e) => { PHOTOS.set(key, null); diagLog('error', `photo ${key}: ${e}`); });
-    return none;
-  }
-  const p = PHOTOS.get(key);
-  if (!p) return none;
-  const src = esc(tauri.core.convertFileSrc(p.file, 'stormimg'));
+  const p = PHOTO.get(key);
+  if (!p) return { thumb: '', figure: '' };
   const credit = t(p.illustration ? 'card.photo_illustration' : 'card.photo', p.author, p.license);
   return {
-    thumb: `<img class="thumb" src="${src}" alt="" draggable="false">`,
-    figure: `<figure class="photo"><img src="${src}" alt="" draggable="false"><figcaption title="${esc(p.title)} — ${esc(p.page)}">${esc(credit)}</figcaption></figure>`,
+    thumb: PHOTO.thumb(p),
+    figure: `<figure class="photo">${PHOTO.thumb(p, 'big')}<figcaption title="${esc(p.title)} — ${esc(p.page)}">${esc(credit)}</figcaption></figure>`,
   };
 }
 // Rules of engagement: order keyword, key of the level, key of the button.

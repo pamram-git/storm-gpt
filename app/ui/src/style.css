@@ -73,6 +73,8 @@ body.banner #map{top:107px}
 #timebar #sel{display:block;font-size:15px;font-weight:600;color:var(--t0);overflow:hidden;text-overflow:ellipsis}
 #timebar #selsym{flex-shrink:0;width:22px;height:16px;border:2px solid transparent}
 #timebar #selsym.s0{border-color:var(--fr);background:var(--frBg)}
+#timebar #selsym.photo{width:auto;height:auto;border:0;background:none;transform:none}
+#timebar #selsym img.selthumb{display:block;width:64px;height:36px;object-fit:cover;border:1px solid var(--line2);cursor:zoom-in;filter:grayscale(.9) contrast(1.08) brightness(.9)}
 #timebar #selsym.s1{border-color:var(--ho);background:var(--hoBg);transform:rotate(45deg) scale(.8)}
 #timebar .status{display:flex;align-items:center;gap:14px;padding:0 16px;font-size:13px;color:var(--t4)}
 #timebar .status span:empty{display:none}
@@ -288,3 +290,15 @@ body[data-theme=jour] #home{background:rgba(200,203,207,.55)}
 #aresgate .shake{animation:agshake .35s}
 @keyframes agshake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 @media (prefers-reduced-motion:reduce){#aresgate .shake{animation:none}}
+
+/* Enlarged platform picture (lot P10.107), in the map window and in the panels. */
+img.photo-open{cursor:zoom-in}
+#photobox{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72)}
+#photobox[hidden]{display:none}
+#photobox figure{margin:0;max-width:96vw;background:var(--panel, #1b1f24);border:1px solid var(--line2, #3a4048);box-shadow:0 8px 40px rgba(0,0,0,.6)}
+#photobox img{display:block;width:480px;max-width:96vw;height:auto;filter:grayscale(.9) contrast(1.08) brightness(.9)}
+#photobox figcaption{display:flex;align-items:center;gap:10px;padding:8px 10px;font-size:12px;color:var(--t3, #9aa3ad)}
+#photobox figcaption span{display:flex;flex-direction:column;min-width:0;flex:1}
+#photobox figcaption b{color:var(--t0, #e8edf2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#photobox figcaption small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#photobox button{flex-shrink:0}
