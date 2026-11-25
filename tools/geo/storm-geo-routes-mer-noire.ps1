@@ -31,11 +31,17 @@ param(
 $ErrorActionPreference = "Stop"
 if ($Root -match "pCloud|^P:\\") { throw "Choose a folder outside pCloud (lesson R-O4): $Root" }
 $log = Join-Path $Root "routes-mer-noire.log"
+# storm.exe writes its progress on stderr: under "Stop", Windows PowerShell 5 turns each such line
+# into a terminating error. Native calls go through this wrapper, which relaxes it.
+function Native([scriptblock]$cmd) {
+  $old = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+  try { & $cmd 2>&1 | ForEach-Object { Log "  $($_.ToString())" } } finally { $ErrorActionPreference = $old }
+}
 function Log($m) { $line = "{0}  {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $m; Write-Host $line; Add-Content -Path $log -Value $line }
 
 # 1. storm.exe recent enough (several road files are read from 0.0.64 on).
 if (-not (Test-Path $Storm)) { Log "ERROR: storm.exe not found ($Storm). Build it first: cargo build --release"; exit 1 }
-$v = (& $Storm 2>&1 | Out-String)
+$ErrorActionPreference = "Continue"; $v = (& $Storm 2>&1 | Out-String); $ErrorActionPreference = "Stop"
 if ($v -match "v0\.0\.(\d+)" -and [int]$Matches[1] -lt 64) {
   Log "ERROR: $Storm is too old ($($Matches[0])): git pull, then cargo build --release, then run this script again"
   exit 1
@@ -57,7 +63,7 @@ if (Test-Path $dest) { Log "Already there: $dest (delete it to build it again)" 
 else {
   if (Test-Path $part) { Remove-Item -Force $part }
   $t0 = Get-Date
-  & $Storm roads-build $vector $part 28 43 38 48 2>&1 | ForEach-Object { Log "  $_" }
+  Native { & $Storm roads-build $vector $part 28 43 38 48 }
   if ($LASTEXITCODE -ne 0 -or -not (Test-Path $part)) { Log "ERROR: roads-build failed (code $LASTEXITCODE)"; exit 1 }
   Move-Item -Force $part $dest
   Log ("Road network written: {0} ({1} MB, {2:N0} s)" -f $dest, [math]::Round((Get-Item $dest).Length / 1MB, 1), ((Get-Date) - $t0).TotalSeconds)
@@ -65,6 +71,6 @@ else {
 
 # 4. Test route: Odesa (46.48 N, 30.73 E) to Mykolaiv (46.97 N, 32.00 E), wheeled, 80 km/h.
 Log "Test route Odesa -> Mykolaiv:"
-& $Storm roads $dest 46.48 30.73 46.97 32.00 wheeled 80 2>&1 | Select-Object -First 12 | ForEach-Object { Log "  $_" }
+Native { & $Storm roads $dest 46.48 30.73 46.97 32.00 wheeled 80 }
 
 Log "Done. Tell Claude when finished (copy the end of $log)."
