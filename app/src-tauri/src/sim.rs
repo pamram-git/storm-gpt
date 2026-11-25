@@ -31,6 +31,11 @@
 //! kind u8 (0 missile, 1 gun, 2 rocket, 3 bomb, 4 torpedo, 5 decoy, 6 other) | 0 u8 | 0 u8 |
 //! lat f32 | lon f32 | alt f32 | heading u16 (0.01°) | 0 u16. The player sees his own munitions
 //! and those his radars hold; God eyes shows them all.
+//! Version 5 (lot P10.108 bis, hover over a munition): 32 bytes per munition. Bytes 6–7 hold the
+//! weapon model (index in the base + 1; 0 when the player has not identified it: someone else's
+//! munition outside God eyes), bytes 22–23 the speed (m/s), then shooter u32 (unit id,
+//! u32::MAX if not shown) and target u32 (contact number of the player's picture, `AIM_POINT`
+//! for a point or a search zone, 0 otherwise or not shown).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -53,8 +58,10 @@ const FRAME: Duration = Duration::from_millis(16);
 const PUBLISH: Duration = Duration::from_millis(50);
 /// Work budget per frame: beyond it the frame counts as "behind" (TimeControl lowers the level).
 const BUDGET: Duration = Duration::from_millis(12);
-pub const FRAME_VERSION: u32 = 4;
-pub const MUNITION_BYTES: usize = 24;
+pub const FRAME_VERSION: u32 = 5;
+pub const MUNITION_BYTES: usize = 32;
+/// Target of a munition aimed at a point or a search zone (frame version 5).
+pub const AIM_POINT: u32 = u32::MAX - 1;
 pub const CONTACT_BYTES: usize = 52;
 /// Side of the player (blue).
 pub const PLAYER_SIDE: u8 = 0;
@@ -125,6 +132,8 @@ pub struct SimInfo {
     platforms: BTreeMap<u32, PlatformMeta>,
     /// Formations (lot P6.10): drawn as one symbol of the higher unit when zoomed out.
     formations: Vec<FormationMeta>,
+    /// Names of the weapon models by base index (lot P10.108 bis: hover over a munition).
+    weapons: Vec<String>,
 }
 
 #[derive(Clone, serde::Serialize)]
@@ -155,6 +164,11 @@ fn formation_metas(base: &Base, engine: &Engine) -> Vec<FormationMeta> {
 
 #[derive(Clone, serde::Serialize)]
 pub struct PlatformMeta { name: String, domain: String, sidc_hostile: String, sidc_friend: String }
+
+/// Names of the weapon models loaded by the engine, by index.
+fn weapon_names(engine: &Engine) -> Vec<String> {
+    (0u32..).map_while(|i| engine.weapon_model(i).map(|w| w.name.clone())).collect()
+}
 
 fn platform_metas(base: &Base, engine: &Engine) -> BTreeMap<u32, PlatformMeta> {
     engine.units().iter().map(|u| {
@@ -260,7 +274,7 @@ impl Sim {
         storm_ai::install();
         let fail = |message: String, base: String| Sim {
             tx: Mutex::new(None),
-            info: Mutex::new(SimInfo { ok: false, message, base, seed: SEED, levels: vec![], units: vec![], scenario: String::new(), start: 0.0, platforms: BTreeMap::new(), formations: vec![] }),
+            info: Mutex::new(SimInfo { ok: false, message, base, seed: SEED, levels: vec![], units: vec![], scenario: String::new(), start: 0.0, platforms: BTreeMap::new(), formations: vec![], weapons: vec![] }),
             base: None,
             land: None,
             roads: None,
@@ -288,6 +302,7 @@ impl Sim {
         let units = metas(&base, &engine, &names);
         let platforms = platform_metas(&base, &engine);
         let formations = formation_metas(&base, &engine);
+        let weapons = weapon_names(&engine);
         let (start, seed) = (engine.start(), engine.seed());
         crate::diag::log("start", &format!("scenario {id:?} « {title} »: {} units, seed {seed}, land {}, roads {}, ocean {}",
             units.len(), land.is_some(), roads.is_some(), ocean.is_some()));
@@ -296,7 +311,7 @@ impl Sim {
         std::thread::Builder::new().name("storm-engine".into()).spawn(move || run(engine, rx)).expect("engine thread");
         Sim {
             tx: Mutex::new(Some(tx)),
-            info: Mutex::new(SimInfo { ok: true, message: format!("{} units", units.len()), base: shown, seed, levels, units, scenario: title, start, platforms, formations }),
+            info: Mutex::new(SimInfo { ok: true, message: format!("{} units", units.len()), base: shown, seed, levels, units, scenario: title, start, platforms, formations, weapons }),
             base: Some(Arc::new(base)),
             land,
             roads,
@@ -500,11 +515,25 @@ pub fn encode(engine: &Engine, frame: u32, paused: bool, level: u8, downgraded: 
         let kind = match engine.weapon_model(m.weapon).map(|w| w.kind) {
             Some(K::Missile) => 0u8, Some(K::Gun) => 1, Some(K::Rocket) => 2, Some(K::Bomb) => 3, Some(K::Torpedo) => 4, Some(K::Decoy) => 5, _ => 6,
         };
+        // What the player knows of it (version 5): his own munitions in full, others only by kind.
+        let known = god || m.side == PLAYER_SIDE;
+        let weapon = if known { u16::try_from(m.weapon + 1).unwrap_or(0) } else { 0 };
+        let shooter = if known { m.shooter.0 } else { u32::MAX };
+        use storm_core::engine::weapons::Aim;
+        let target = match m.aim {
+            _ if !known => 0,
+            Aim::Contact(c) if m.side == PLAYER_SIDE => c,
+            Aim::Point { .. } | Aim::Area { .. } => AIM_POINT,
+            _ => 0,
+        };
         b.extend_from_slice(&m.id.to_le_bytes());
-        b.extend_from_slice(&[m.side, kind, 0, 0]);
+        b.extend_from_slice(&[m.side, kind]);
+        b.extend_from_slice(&weapon.to_le_bytes());
         for v in [m.lat / DEG, m.lon / DEG, m.alt] { b.extend_from_slice(&(v as f32).to_le_bytes()); }
         b.extend_from_slice(&(((m.hdg / DEG).rem_euclid(360.0) * 100.0) as u16).to_le_bytes());
-        b.extend_from_slice(&0u16.to_le_bytes());
+        b.extend_from_slice(&(m.spd.clamp(0.0, 65_535.0) as u16).to_le_bytes());
+        b.extend_from_slice(&shooter.to_le_bytes());
+        b.extend_from_slice(&target.to_le_bytes());
     }
     b
 }
@@ -628,6 +657,7 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     let start = engine.start();
     let platforms = platform_metas(base, &engine);
     let formations = formation_metas(base, &engine);
+    let weapons = weapon_names(&engine);
     sim.send(Ctl::Replace(Box::new(engine)))?;
     reset_caches();
     let mut info = sim.info.lock().map_err(|_| "info lock")?;
@@ -635,6 +665,7 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     info.formations = formations;
     info.start = start;
     info.platforms = platforms;
+    info.weapons = weapons;
     info.message = format!("loaded {name}");
     Ok(info.clone())
 }
@@ -710,6 +741,7 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
     let (start, seed) = (engine.start(), engine.seed());
     let platforms = platform_metas(base, &engine);
     let formations = formation_metas(base, &engine);
+    let weapons = weapon_names(&engine);
     sim.send(Ctl::Replace(Box::new(engine)))?;
     reset_caches();
     *sim.names.lock().map_err(|_| "names lock")? = names;
@@ -720,6 +752,7 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
     info.start = start;
     info.seed = seed;
     info.platforms = platforms;
+    info.weapons = weapons;
     info.message = format!("{} units", info.units.len());
     info.scenario = title;
     Ok(info.clone())

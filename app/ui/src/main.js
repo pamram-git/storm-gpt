@@ -234,13 +234,20 @@ function decode(buf) {
       f.contacts.push(c);
     }
   }
-  // Version 4 (lot P5.10): munitions in flight, 24 bytes each.
+  // Version 4 (lot P5.10): munitions in flight, 24 bytes each. Version 5 (lot P10.108 bis), 32
+  // bytes: weapon model (+1, 0 when not identified), speed, shooter and target as the player knows them.
   f.munitions = [];
   if (f.version >= 4 && o + 4 <= buf.byteLength) {
     const nm = v.getUint32(o, true); o += 4;
-    for (let i = 0; i < nm; i++, o += 24) {
-      f.munitions.push({ id: v.getUint32(o, true), side: v.getUint8(o + 4), kind: v.getUint8(o + 5),
-        lat: v.getFloat32(o + 8, true), lon: v.getFloat32(o + 12, true), alt: v.getFloat32(o + 16, true), hdg: v.getUint16(o + 20, true) / 100 });
+    const size = f.version >= 5 ? 32 : 24;
+    for (let i = 0; i < nm; i++, o += size) {
+      const m = { id: v.getUint32(o, true), side: v.getUint8(o + 4), kind: v.getUint8(o + 5),
+        lat: v.getFloat32(o + 8, true), lon: v.getFloat32(o + 12, true), alt: v.getFloat32(o + 16, true), hdg: v.getUint16(o + 20, true) / 100 };
+      if (size === 32) {
+        m.weapon = v.getUint16(o + 6, true) - 1; m.spd = v.getUint16(o + 22, true);
+        m.shooter = v.getUint32(o + 24, true); m.target = v.getUint32(o + 28, true);
+      }
+      f.munitions.push(m);
     }
   }
   return f;
@@ -251,7 +258,7 @@ const MUN_KIND = ['missile', 'shell', 'rocket', 'bomb', 'torpedo', 'decoy', 'mun
 function munitionFeatures(f) {
   const pts = [], tails = [];
   for (const m of f.munitions || []) {
-    pts.push({ type: 'Feature', properties: { own: m.side === 0 ? 1 : 0, k: MUN_KIND[m.kind] || '' }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } });
+    pts.push({ type: 'Feature', properties: { id: m.id, own: m.side === 0 ? 1 : 0, k: MUN_KIND[m.kind] || '' }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } });
     // A short tail behind the munition shows where it goes.
     const back = destination(m.lat, m.lon, (m.hdg + 180) % 360, m.kind === 4 ? 600 : 2500);
     tails.push({ type: 'Feature', properties: { own: m.side === 0 ? 1 : 0 }, geometry: { type: 'LineString', coordinates: [back, [m.lon, m.lat]] } });
@@ -268,6 +275,55 @@ function addMunitions(map) {
   map.addLayer({ id: 'mun_tails', type: 'line', source: 'mun_tails', paint: { 'line-color': color, 'line-width': 0.8, 'line-opacity': 0.45 } });
   map.addLayer({ id: 'munitions', type: 'circle', source: 'munitions',
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 1.2, 8, 1.8, 11, 2.6], 'circle-color': color, 'circle-opacity': 0.8 } });
+}
+
+// ---- Hover over a munition in flight (lot P10.108 bis) ---------------------------------
+// The dots are tiny: the search takes a square of a few pixels around the pointer, at most once
+// per displayed frame, and only on the munitions layer (nothing runs while the mouse is still).
+// What is shown is what the player knows: his own munitions in full, the others by kind only
+// (everything in Ares mode). The text follows the munition while the pointer stays on it.
+const MUN_HOVER = { id: null, pop: null, pending: null };
+const MUN_HIT_PX = 6;
+const AIM_POINT = 0xFFFFFFFE;
+function munitionText(m) {
+  const w = m.weapon >= 0 && SIM.info && SIM.info.weapons ? SIM.info.weapons[m.weapon] : null;
+  const kind = t(`mun.kind.${m.kind}`);
+  const head = w ? `<b>${esc(w)}</b> — ${kind}` : `<b>${kind[0].toUpperCase()}${kind.slice(1)}</b> (${t('mun.unidentified')})`;
+  const meta = m.shooter != null && m.shooter !== 0xFFFFFFFF ? SIM.meta.get(m.shooter) : null;
+  const to = m.target === AIM_POINT ? t('mun.to_point') : m.target > 0 ? t('mun.to_contact', m.target) : '';
+  const line2 = [meta ? t('mun.from', esc(meta.name)) : '', to].filter(Boolean).join(' · ');
+  const flight = m.spd != null ? `<br>${t('mun.flight', fmtAlt(m.alt), fmtSpd(m.spd))}` : '';
+  return head + (line2 ? `<br>${line2}` : '') + flight;
+}
+function munitionHover(map, point) {
+  MUN_HOVER.map = map;
+  MUN_HOVER.pending = point;
+  if (MUN_HOVER.raf) return;
+  MUN_HOVER.raf = requestAnimationFrame(() => {
+    MUN_HOVER.raf = 0;
+    const p = MUN_HOVER.pending;
+    if (!p || !map.getLayer('munitions')) return;
+    const hit = map.queryRenderedFeatures([[p.x - MUN_HIT_PX, p.y - MUN_HIT_PX], [p.x + MUN_HIT_PX, p.y + MUN_HIT_PX]], { layers: ['munitions'] });
+    if (!hit.length) { munitionHoverEnd(); return; }
+    MUN_HOVER.id = hit[0].properties.id;
+    munitionHoverRefresh(map);
+  });
+}
+/** Refresh the text and place of the hovered munition (each frame while hovering). */
+function munitionHoverRefresh(map) {
+  if (MUN_HOVER.id == null || !SIM.frame) return;
+  const m = (SIM.frame.munitions || []).find((x) => x.id === MUN_HOVER.id);
+  if (!m) { munitionHoverEnd(); return; }
+  if (!MUN_HOVER.pop) MUN_HOVER.pop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
+  MUN_HOVER.pop.setLngLat([m.lon, m.lat]).setHTML(munitionText(m));
+  if (!MUN_HOVER.pop.isOpen()) MUN_HOVER.pop.addTo(map);
+  map.getCanvas().style.cursor = 'help';
+}
+function munitionHoverEnd() {
+  if (MUN_HOVER.id == null) return;
+  MUN_HOVER.id = null;
+  if (MUN_HOVER.pop) MUN_HOVER.pop.remove();
+  if (MUN_HOVER.map) MUN_HOVER.map.getCanvas().style.cursor = '';
 }
 
 // ---- Symbology: APP-6 (2525C via milsymbol) or NTDS (naval tactical display shapes) --------
@@ -704,6 +760,7 @@ async function startSim(map) {
       if (!map.getSource('munitions')) { try { addMunitions(map); } catch { /* style not parsed yet */ } }
       const mf = munitionFeatures(f);
       if (map.getSource('munitions')) { map.getSource('munitions').setData(mf.points); map.getSource('mun_tails').setData(mf.tails); }
+      if (MUN_HOVER.id != null) munitionHoverRefresh(map);
       drawDamage(map, f);
       STALK.feats = [uf.features, ff.features, cf.points.features];
       // Lot P9.7 (T): the camera follows the selection.
@@ -769,7 +826,8 @@ async function startSim(map) {
   }, true);
 
   // Selection and orders: click a unit to select it, then click the map to send it there.
-  map.on('mousemove', (e) => { KBD.mouse = e.point; if (RULER.on) rulerMove(map, e.lngLat); });
+  map.on('mousemove', (e) => { KBD.mouse = e.point; if (RULER.on) rulerMove(map, e.lngLat); munitionHover(map, e.point); });
+  map.getCanvas().addEventListener('mouseleave', () => { MUN_HOVER.pending = null; munitionHoverEnd(); });
   map.on('dragstart', () => { if (KBD.track) { KBD.track = false; notice(t('kbd.track_off')); } });
   map.on('click', (e) => {
     if (BOX.justDone) { BOX.justDone = false; return; }

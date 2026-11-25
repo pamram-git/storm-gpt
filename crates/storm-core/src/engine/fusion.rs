@@ -123,7 +123,7 @@ pub(crate) fn update(pics: &mut Pictures, mut seen: Vec<Seen>, t: Tick, alive: i
     pics.0.par_iter_mut().for_each(|(side, pic)| {
         predict(pic, t, &alive);
         if let Some(gs) = by_side.get(side) { associate_all(pic, gs, t); }
-        merge_duplicates(pic);
+        merge_duplicates(pic, t);
     });
 }
 
@@ -134,6 +134,10 @@ const MERGE_GATE: f64 = 2.0;
 /// the faster one's speed.
 const MERGE_DV: f64 = 10.0;
 const MERGE_DV_SHARE: f64 = 0.25;
+/// A contact not updated for this long (s) is coasting (`COAST_S`): it is merged within the
+/// association gate (lot P10.108 bis). Shorter gaps are normal (a vehicle masked by the ground, a
+/// radar between two looks) and keep the 2-sigma gate.
+const MERGE_STALE_S: f64 = COAST_S;
 
 /// Step 6 (lot P10.107): duplicate contacts merged. A fix that falls just outside a contact's
 /// gate opens a second contact on the same object; the wider gate of the newer one then draws
@@ -143,7 +147,17 @@ const MERGE_DV_SHARE: f64 = 0.25;
 /// (the lower number on a tie) and takes the better identification of the other. As with the
 /// association, nothing tells which object a contact comes from: two ships side by side with
 /// small errors stay apart, a tight formation of aircraft makes one contact.
-fn merge_duplicates(pic: &mut Picture) {
+///
+/// Lot P10.108 bis (P, 25/11/2026: the Karakurt still shown twice): when the ship turns, the old
+/// contact loses its fixes to a new one and coasts on its last velocity; its error grows more
+/// slowly than its distance to the ship, so it stayed outside the 2-sigma gate for its thirty
+/// minutes of life. A contact not updated for `MERGE_STALE_S` (it coasts) is merged within the association
+/// gate (`GATE`, 4 sigma), where any fix of the same object would have been accepted. The
+/// number with more hits stays, but the position and velocity are those of the contact updated
+/// last.
+fn merge_duplicates(pic: &mut Picture, t: Tick) {
+    let stale = (MERGE_STALE_S / TICK_S) as u64;
+    let is_stale = |tr: &Track| t.0.saturating_sub(tr.last.0) > stale;
     let mut grid: BTreeMap<(i32, i32), Vec<u32>> = BTreeMap::new();
     for (c, tr) in &pic.tracks {
         if tr.solved && !tr.planned() && tr.error <= GRID_ERROR_MAX { grid.entry(cell(tr.lat, tr.lon)).or_default().push(*c); }
@@ -160,7 +174,8 @@ fn merge_duplicates(pic: &mut Picture) {
                     let u = &pic.tracks[&o];
                     if tr.sensed != 0 && u.sensed != 0 && tr.sensed != u.sensed { continue; }
                     let d = dist(tr.lat, tr.lon, u.lat, u.lon);
-                    if d > MERGE_GATE * sqrt(sq(0.5 * tr.error) + sq(0.5 * u.error)) { continue; }
+                    let gate = if is_stale(tr) || is_stale(u) { GATE } else { MERGE_GATE };
+                    if d > gate * sqrt(sq(0.5 * tr.error) + sq(0.5 * u.error)) { continue; }
                     let dv = sqrt(sq(tr.vn - u.vn) + sq(tr.ve - u.ve));
                     if dv > MERGE_DV.max(MERGE_DV_SHARE * tr.spd.max(u.spd)) { continue; }
                     // The one with more hits stays; on a tie the lower number (c < o).
@@ -174,6 +189,17 @@ fn merge_duplicates(pic: &mut Picture) {
     for (keep, drop) in into {
         let Some(d) = pic.tracks.remove(&drop) else { continue };
         if let Some(k) = pic.tracks.get_mut(&keep) {
+            if d.last > k.last {
+                // The dropped contact is the one being fed: its state goes on under the kept number.
+                k.last = d.last;
+                k.fix = d.fix;
+                (k.lat, k.lon, k.alt, k.hdg, k.spd) = (d.lat, d.lon, d.alt, d.hdg, d.spd);
+                (k.vn, k.ve, k.cpv, k.cvv, k.error) = (d.vn, d.ve, d.cpv, d.cvv, d.error);
+                k.solved = d.solved;
+                k.sensed = d.sensed;
+                k.src = d.src;
+                k.bearings = d.bearings;
+            }
             if d.class > k.class { k.class = d.class; }
             k.by |= d.by;
             if k.domain == 0 { k.domain = d.domain; }
@@ -604,4 +630,47 @@ fn invert(m: &[[f64; 4]; 4], n: usize) -> Option<[[f64; 4]; 4]> {
         }
     }
     Some(inv)
+}
+
+#[cfg(test)]
+mod merge_tests {
+    use super::*;
+    use super::super::sense::SURFACE;
+
+    fn track(c: u32, lat: f64, lon: f64, error: f64, last: Tick, hits: u32) -> Track {
+        Track { contact: c, first: Tick(0), last, lat, lon, alt: 0.0, hdg: 0.0, spd: 10.0, error, class: Class::Identified, domain: SURFACE,
+                by: 0, hits, vn: 0.0, ve: -10.0, cpv: 0.0, cvv: 1.0, fix: last, solved: true, sensed: SURFACE, bearings: Vec::new(), src: UnitId(4) }
+    }
+
+    /// Lot P10.108 bis: the old contact of a ship that turned coasts 900 m away with a 610 m
+    /// error; the new one is fed. One contact remains, under the old number, at the new position.
+    #[test]
+    fn a_coasting_duplicate_is_merged_into_the_fed_contact() {
+        let t = Tick(60_000);
+        let lat = 55.55 * math::DEG;
+        let lon = 17.6 * math::DEG;
+        let off = 900.0 / (R_EARTH * math::cos(lat));
+        let mut pic = Picture::default();
+        pic.tracks.insert(2, track(2, lat, lon + off, 610.0, Tick(t.0 - 9_200), 329));
+        pic.tracks.insert(3, track(3, lat, lon, 42.0, t, 91));
+        merge_duplicates(&mut pic, t);
+        assert_eq!(pic.tracks.len(), 1);
+        let k = &pic.tracks[&2];
+        assert_eq!(k.last, t);
+        assert!((k.lon - lon).abs() < 1e-12 && (k.error - 42.0).abs() < 1e-9);
+    }
+
+    /// Two ships fed in the same second, 900 m apart with small errors, stay two contacts.
+    #[test]
+    fn two_fed_ships_close_together_stay_apart() {
+        let t = Tick(60_000);
+        let lat = 55.55 * math::DEG;
+        let lon = 17.6 * math::DEG;
+        let off = 900.0 / (R_EARTH * math::cos(lat));
+        let mut pic = Picture::default();
+        pic.tracks.insert(2, track(2, lat, lon + off, 610.0, t, 329));
+        pic.tracks.insert(3, track(3, lat, lon, 42.0, t, 91));
+        merge_duplicates(&mut pic, t);
+        assert_eq!(pic.tracks.len(), 2);
+    }
 }
