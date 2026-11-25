@@ -994,17 +994,22 @@ const CARD = { timer: null, pending: new Map(), last: null, focus: null };
 // Platform pictures (lot P10.107): asked once per platform; the folder may be missing.
 const PHOTOS = new Map();
 function photo(key) {
-  if (!key) return '';
+  const none = { thumb: '', figure: '' };
+  if (!key) return none;
   if (!PHOTOS.has(key)) {
     PHOTOS.set(key, undefined);
-    invoke('platform_image', { key }).then((p) => { PHOTOS.set(key, p || null); }).catch(() => PHOTOS.set(key, null));
-    return '';
+    invoke('platform_image', { key }).then((p) => { PHOTOS.set(key, p || null); diagLog('info', `photo ${key}: ${p ? p.file : 'none'}`); })
+      .catch((e) => { PHOTOS.set(key, null); diagLog('error', `photo ${key}: ${e}`); });
+    return none;
   }
   const p = PHOTOS.get(key);
-  if (!p) return '';
-  const src = tauri.core.convertFileSrc(p.file, 'stormimg');
+  if (!p) return none;
+  const src = esc(tauri.core.convertFileSrc(p.file, 'stormimg'));
   const credit = t(p.illustration ? 'card.photo_illustration' : 'card.photo', p.author, p.license);
-  return `<figure class="photo"><img src="${esc(src)}" alt="" draggable="false"><figcaption title="${esc(p.title)} — ${esc(p.page)}">${esc(credit)}</figcaption></figure>`;
+  return {
+    thumb: `<img class="thumb" src="${src}" alt="" draggable="false">`,
+    figure: `<figure class="photo"><img src="${src}" alt="" draggable="false"><figcaption title="${esc(p.title)} — ${esc(p.page)}">${esc(credit)}</figcaption></figure>`,
+  };
 }
 // Rules of engagement: order keyword, key of the level, key of the button.
 const ROE_BUTTONS = [['free', 'roe.free', 'btn.roe_free'], ['tight', 'roe.tight', 'btn.roe_tight'], ['hold', 'roe.hold', 'btn.roe_hold']];
@@ -1132,8 +1137,8 @@ function groupMove() {
 }
 
 /** Header of the card: symbol of the side, name, kind, side (proposal E, corner marks). */
-function ident(name, kind, s) {
-  return `<div class="ident corners"><span class="sym s${s}"></span><div><b>${esc(name)}</b><small>${esc(kind)}</small></div><span class="sidelab s${s}">${side(s)}</span></div>`;
+function ident(name, kind, s, thumb = '') {
+  return `<div class="ident corners">${thumb || `<span class="sym s${s}"></span>`}<div><b>${esc(name)}</b><small>${esc(kind)}</small></div><span class="sidelab s${s}">${side(s)}</span></div>`;
 }
 
 function vehicleRows(v, own, row) {
@@ -1257,7 +1262,8 @@ async function refreshCard() {
     const atk = own && u.attack != null ? `<div class="lab">${t('card.attack')}<span>C${u.attack}</span></div><div class="seg"><button data-cancelatk="1">${t('btn.cancel_attack')}</button></div>` : '';
     // A slider being dragged is not redrawn under the pointer.
     if (CARD.sliding) return;
-    el.innerHTML = ident(m.name, m.platform || '', m.side) + photo(u.platform_key) + `<table>${rows.join('')}</table>${gauge}${state}<div class="ctl">${why}${atk}${conduct}${roe}${emcon}</div>`;
+    const ph = photo(u.platform_key);
+    el.innerHTML = ident(m.name, m.platform || '', m.side, ph.thumb) + ph.figure + `<table>${rows.join('')}</table>${gauge}${state}<div class="ctl">${why}${atk}${conduct}${roe}${emcon}</div>`;
     // Lot P9.7: F5/F8 (weapons), F9 (sensors), F10 (state) open the card on that block.
     if (CARD.focus) {
       const want = CARD.focus; CARD.focus = null;

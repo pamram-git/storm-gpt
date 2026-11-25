@@ -1,5 +1,6 @@
 // Assemble ui/dist: our sources + vendored libraries and map assets (offline, no CDN).
-import { cpSync, mkdirSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist/lib', { recursive: true });
 cpSync('src', 'dist', { recursive: true });
@@ -19,4 +20,12 @@ for (const sub of ['latin', 'latin-ext']) for (const w of [400, 500, 600, 700]) 
   const f = `ibm-plex-sans-condensed-${sub}-${w}-normal.woff2`;
   cpSync(`node_modules/@fontsource/ibm-plex-sans-condensed/files/${f}`, `dist/fonts-ui/${f}`);
 }
+// Each script and style sheet is asked for with a hash of its content, so that a webview never
+// keeps an old copy after an update (lot P10.107: a panel window ran a stale script).
+const hash = (f) => createHash('sha256').update(readFileSync(`dist/${f}`)).digest('hex').slice(0, 10);
+const stamp = (text) => text.replace(/(src|href)="([^":?]+\.(?:js|mjs|css))"/g, (_, a, f) => `${a}="${f}?h=${hash(f)}"`);
+for (const page of ['index.html', 'panel.html']) writeFileSync(`dist/${page}`, stamp(readFileSync(`dist/${page}`, 'utf8')));
+const boot = readFileSync('dist/boot.js', 'utf8').replace(/'((?:lib\/)?[\w.-]+\.js)'/g, (_, f) => `'${f}?h=${hash(f)}'`);
+writeFileSync('dist/boot.js', boot);
+writeFileSync('dist/index.html', readFileSync('dist/index.html', 'utf8').replace(/boot\.js\?h=\w+/, `boot.js?h=${hash('boot.js')}`));
 console.log('ui/dist ready');

@@ -20,6 +20,7 @@ body.panel button.mini:hover{border-color:var(--act)}
 #card .ident small{font-size:13px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Platform picture (lot P10.107): desaturated so that it keeps the muted look of the interface. */
 #card .photo{margin:0 0 6px;border:1px solid var(--line2);background-color:var(--panel)}
+#card .ident img.thumb{flex-shrink:0;width:64px;height:36px;object-fit:cover;border:1px solid var(--line2);filter:grayscale(.9) contrast(1.08) brightness(.9)}
 #card .photo img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;filter:grayscale(.9) contrast(1.08) brightness(.9)}
 #card .photo figcaption{font-size:11px;color:var(--t3);padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #card .sym{flex-shrink:0;width:40px;height:30px;border:2px solid var(--fr);background:var(--frBg)}

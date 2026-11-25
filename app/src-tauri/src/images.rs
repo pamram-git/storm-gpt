@@ -37,11 +37,22 @@ fn index(root: &Path) -> std::collections::BTreeMap<String, PlatformImage> {
     std::fs::read_to_string(root.join("index.json")).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default()
 }
 
-/// Picture of the platform `key` ("dbs:aircraft:ka-29"), when the folder has one.
-#[tauri::command]
+/// Picture of the platform `key` ("dbs:aircraft:ka-29"), when the folder has one. What was
+/// found is written once to the log, so that a missing folder can be seen there.
+#[tauri::command(async)]
 pub fn platform_image(key: String) -> Option<PlatformImage> {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    static TOLD: AtomicBool = AtomicBool::new(false);
     let root = root();
-    index(&root).remove(&key).filter(|i| safe(&i.file) && root.join(&i.file).is_file())
+    let mut index = index(&root);
+    if !TOLD.swap(true, Ordering::Relaxed) {
+        let text = if index.is_empty() { format!("no picture folder: {} has no index.json (storm-tools dbs-images)", root.display()) }
+                   else { format!("picture folder {} ({} platforms)", root.display(), index.len()) };
+        crate::diag::log("images", &text);
+    }
+    let found = index.remove(&key).filter(|i| safe(&i.file) && root.join(&i.file).is_file());
+    if found.is_none() { crate::diag::log("images", &format!("no picture for {key}")); }
+    found
 }
 
 /// A relative path inside the folder: no parent step, no empty or absolute part.

@@ -3092,8 +3092,15 @@ function drawStalks(map) {
   g.clearRect(0, 0, w, h);
   STALK.drawn = true;
   STALK.hits = [];
-  const tr = map.transform, terr = map.terrain, pm = tr._pixelMatrix3D;
-  if (!pm || !tr.coordinatePoint) return;
+  // MapLibre 6 keeps the projected camera on map._camera (map.transform is gone): its matrix takes
+  // world pixels at an elevation in metres to screen pixels (homogeneous).
+  const pc = map._camera && map._camera.projectedCamera, terr = map.terrain, pm = pc && pc.pixelMatrix3D;
+  if (!pm || !pc.worldSize) return;
+  const ws = pc.worldSize;
+  const at = (merc, e) => {
+    const x = merc.x * ws, y = merc.y * ws, w = pm[3] * x + pm[7] * y + pm[11] * e + pm[15];
+    return { x: (pm[0] * x + pm[4] * y + pm[8] * e + pm[12]) / w, y: (pm[1] * x + pm[5] * y + pm[9] * e + pm[13]) / w, w };
+  };
   const z = map.getZoom(), scale = z <= 4 ? 0.35 : z <= 7 ? 0.35 + (z - 4) * 0.25 / 3 : z <= 10 ? 0.6 + (z - 7) * 0.4 / 3 : 1;
   const fscale = z <= 4 ? 0.5 : z <= 7 ? 0.5 + (z - 4) * 0.1 : z <= 10 ? 0.8 + (z - 7) * 0.2 / 3 : 1;
   const sel = new Set(selectionIds());
@@ -3106,13 +3113,12 @@ function drawStalks(map) {
       if (p.up !== 1) continue;
       const [lon, lat] = ft.geometry.coordinates;
       const merc = maplibregl.MercatorCoordinate.fromLngLat([lon, lat]);
-      const ge = terr ? terr.getElevationForLngLat({ lng: lon, lat }, tr) : 0;
+      const ge = terr ? terr.getElevationForLngLat(new maplibregl.LngLat(lon, lat), pc.tileZoom) : 0;
       // A point behind the camera comes out of the projection mirrored, in front of the view (P,
       // 23/11/2026: zoomed on tanks, the F-16s far behind showed up in the sky ahead): its
       // homogeneous w is then negative or nil, and it is not drawn.
-      const ws = tr.worldSize, wOf = (e) => pm[3] * merc.x * ws + pm[7] * merc.y * ws + pm[11] * e + pm[15];
-      if (wOf(ge) <= 0 || wOf(ge + p.alt) <= 0) continue;
-      const a = tr.coordinatePoint(merc, ge, pm), b = tr.coordinatePoint(merc, ge + p.alt, pm);
+      const a = at(merc, ge), b = at(merc, ge + p.alt);
+      if (a.w <= 0 || b.w <= 0) continue;
       if (b.x < -50 || b.x > w + 50 || b.y < -50 || b.y > h + 50) continue;
       const c = col(p.side);
       g.strokeStyle = `${c}0.45)`; g.lineWidth = 1;
