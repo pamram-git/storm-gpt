@@ -220,6 +220,9 @@ body[data-theme=jour] #home{background:rgba(200,203,207,.55)}
 #home .hm-box{display:flex;width:min(1080px,94vw);height:min(640px,88vh);background:var(--panel);border:1px solid var(--line2);box-shadow:0 24px 60px rgba(0,0,0,.45)}
 #home .hm-menu{display:flex;flex-direction:column;width:260px;flex:none;padding:34px 0 18px;background:var(--bg);border-right:1px solid var(--line2)}
 #home .hm-mark{padding:0 28px;font-size:54px;line-height:1;font-weight:700;letter-spacing:.14em;color:var(--t0)}
+/* Title logo, worn steel finish (P, 25/11/2026: same as the "Coming soon" page and the roadmap banner). */
+#home .hm-mark img{display:block;width:100%;height:auto;user-select:none}
+body[data-theme=jour] #home .hm-mark img{filter:drop-shadow(0 1px 1px rgba(0,0,0,.55)) brightness(.8)}
 #home .hm-sub{padding:8px 28px 34px;font-size:13px;color:var(--t4)}
 #home .hm-menu button{display:block;text-align:left;padding:11px 28px 11px 25px;border:0;border-left:3px solid transparent;background:none;color:var(--t2);font:inherit;font-size:16px;cursor:pointer}
 #home .hm-menu button small{display:block;font-size:12px;color:var(--t4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

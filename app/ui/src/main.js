@@ -2889,7 +2889,7 @@ const HOME = {
   render(view) {
     const cur = SIM.info && SIM.info.scenario;
     const menu = `<nav class="hm-menu">
-      <div class="hm-mark">STORM</div>
+      <div class="hm-mark"><img src="img/storm-logo-acier-use.svg" alt="STORM" draggable="false"></div>
       <div class="hm-sub">${esc(t('home.subtitle'))}</div>
       <button data-a="new" class="${view === 'scenarios' ? 'on' : ''}">${esc(t('home.new'))}</button>
       <button data-a="resume" ${cur ? '' : 'disabled'}>${esc(t('home.resume'))}<small>${esc(cur || '')}</small></button>
