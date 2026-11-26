@@ -1617,12 +1617,71 @@ function syncChecks() {
   MENUBAR.check('opt:flashes', FLASH.on);
 }
 
+// Third-party data, software and fonts credited in the About box (lot P10.10; register: E13 §5,
+// geographic attributions: E8 §7). Names and licences stay in their original wording.
+const CREDITS = {
+  geo: [
+    ['OpenStreetMap', '© OpenStreetMap contributors', 'ODbL 1.0'],
+    ['Protomaps Basemap', 'Protomaps, from OpenStreetMap data', 'ODbL 1.0 · BSD-3-Clause (assets)'],
+    ['Copernicus DEM GLO-30/GLO-90', 'Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA', 'Copernicus DEM licence'],
+    ['EMODnet Bathymetry', 'EMODnet Bathymetry Consortium', 'Open, attribution'],
+    ['GEBCO', 'GEBCO Compilation Group', 'Public domain, attribution'],
+    ['ESA WorldCover 2021', '© ESA WorldCover project / contains modified Copernicus Sentinel data (2021)', 'CC BY 4.0'],
+    ['Copernicus Marine', 'E.U. Copernicus Marine Service Information', 'Copernicus Marine licence'],
+    ['ERA5', 'Copernicus Climate Change Service (C3S)', 'Copernicus licence'],
+    ['World Ocean Atlas 2023', 'NOAA National Centers for Environmental Information', 'Public domain'],
+    ['Marine Regions', 'Flanders Marine Institute (VLIZ)', 'CC BY 4.0'],
+    ['Natural Earth', 'naturalearthdata.com', 'Public domain'],
+  ],
+  soft: [
+    ['MapLibre GL JS', 'MapLibre contributors', 'BSD-3-Clause'],
+    ['milsymbol', 'Måns Beckman', 'MIT'],
+    ['pmtiles', 'Protomaps', 'BSD-3-Clause'],
+    ['Preact, htm', 'Jason Miller and contributors', 'MIT'],
+    ['Tauri, tauri-plugin-window-state', 'Tauri Programme within the Commons Conservancy', 'MIT / Apache-2.0'],
+    ['Rust, bevy_ecs, rayon, libm, serde, rusqlite, Rhai, miniz_oxide', 'Rust project and crate authors', 'MIT / Apache-2.0'],
+  ],
+  fonts: [
+    ['IBM Plex Sans Condensed', 'IBM Corp.', 'SIL OFL 1.1'],
+    ['Noto Sans', 'Google LLC', 'SIL OFL 1.1'],
+    ['APP-6E, MIL-STD-2525C', 'NATO, US Department of Defense (public standards); NTDS symbols drawn by STORM', '—'],
+  ],
+};
+
 function about() {
   const el = document.getElementById('about');
-  el.innerHTML = `<div class="hd"><b>STORM</b> <button class="mini close">✕</button></div><p>${document.getElementById('ver').textContent}</p>`
-    + `<p>Simulation of Theater Operations, Realistic &amp; Multidomains. ${t('about.personal')}</p><p class="small">${document.getElementById('attrib').innerText.replace(/^.*?©/, '©')}</p>`;
-  el.style.display = 'block';
+  const row = ([name, who, lic]) => `<tr><td><b>${esc(name)}</b><br><span class="small">${esc(who)}</span></td><td class="lic">${esc(lic)}</td></tr>`;
+  const table = (rows) => `<table class="credits">${rows.map(row).join('')}</table>`;
+  const n = SIM.info && SIM.info.base_counts;
+  el.innerHTML = `<div class="hd"><b>STORM</b> <button class="mini close">✕</button></div><div class="body">`
+    + `<p>${document.getElementById('ver').textContent}</p>`
+    + `<p>Simulation of Theater Operations, Realistic &amp; Multidomains. ${esc(t('about.personal'))}</p>`
+    + `<p class="rights"><b>${esc(t('about.rights'))}</b><br><span class="small">${esc(t('about.rights_note'))}</span></p>`
+    + `<h4>${esc(t('about.base_h'))}</h4><p class="small">${esc(t('about.base'))}${n && n[0] ? ' ' + esc(t('about.base_count', n[0], n[1], n[2])) : ''}</p>`
+    + `<h4>${esc(t('about.geo_h'))}</h4>${table(CREDITS.geo)}`
+    + `<h4>${esc(t('about.soft_h'))}</h4>${table(CREDITS.soft)}`
+    + `<h4>${esc(t('about.fonts_h'))}</h4>${table(CREDITS.fonts)}`
+    + `<h4>${esc(t('about.photos_h'))}</h4><div id="aboutphotos" class="small">…</div></div>`;
+  el.style.display = 'flex';
   el.querySelector('.close').onclick = () => { el.style.display = 'none'; };
+  const box = el.querySelector('#aboutphotos');
+  const fill = (list) => {
+    if (!list.length) { box.textContent = t('about.photos_none'); return; }
+    const names = new Map([...SIM.meta.values()].map((u) => [u.platform_key, u.platform]).filter(([k]) => k));
+    const rows = list.map(([key, p]) => `<tr><td><b>${esc(names.get(key) || key.replace(/^dbs:\w+:/, ''))}</b><br>${esc(p.author)}${p.illustration ? ` (${esc(t('about.illustration'))})` : ''}</td>`
+      + `<td class="lic">${esc(p.license)}</td><td><button class="mini" data-source="${esc(p.page)}">${esc(t('photo.source'))}</button></td></tr>`).join('');
+    box.innerHTML = `<p>${esc(t('about.photos_note'))}</p><button class="mini" id="aboutphotostoggle">${esc(t('about.photos_show', list.length))}</button>`
+      + `<table class="credits" hidden>${rows}</table>`;
+    const tbl = box.querySelector('table');
+    const tog = box.querySelector('#aboutphotostoggle');
+    tog.onclick = () => { tbl.hidden = !tbl.hidden; tog.textContent = tbl.hidden ? t('about.photos_show', list.length) : t('about.photos_hide'); };
+    tbl.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-source]');
+      if (b) tauri.core.invoke('open_source', { url: b.dataset.source }).catch((x) => diagLog('error', `source: ${x}`));
+    });
+  };
+  if (window.__TAURI__) tauri.core.invoke('image_credits').then(fill).catch((e) => { box.textContent = String(e); diagLog('error', `image_credits: ${e}`); });
+  else fill([]);
 }
 
 /** The menu id a key press stands for (the same table in panels.js), or null. */

@@ -305,3 +305,12 @@ img.photo-open{cursor:zoom-in}
 #photobox figcaption b{color:var(--t0, #e8edf2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #photobox figcaption small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #photobox button{flex-shrink:0}
+
+/* ---- About box with credits (lot P10.10) ---- */
+#about{max-height:calc(100vh - 140px);display:none;flex-direction:column}
+#about .body{overflow-y:auto;padding-right:6px}
+#about h4{margin:12px 0 4px;color:var(--t1);font-size:13px;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--line2)}
+#about .rights{margin-top:8px}
+#about table.credits{width:100%;border-collapse:collapse;font-size:12px}
+#about table.credits td{padding:3px 4px;vertical-align:top;border-bottom:1px solid var(--edge)}
+#about table.credits td.lic{white-space:nowrap;color:var(--t3);text-align:right}

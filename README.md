@@ -5,3 +5,7 @@
 Projet personnel, sans diffusion. État : lot **L0 — mise en place** (étude E1–E14 validée le 17/11/2026).
 
 Voir `CLAUDE.md` pour l'organisation du code, les règles du moteur et les commandes.
+
+## Licence et crédits
+
+© 2026 Pascal Amram, tous droits réservés (voir `LICENSE`). Données, bibliothèques, polices et photos de tiers : voir `CREDITS.md` et l'écran « À propos de STORM » (menu Aide).

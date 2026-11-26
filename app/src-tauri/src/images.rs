@@ -55,6 +55,14 @@ pub fn platform_image(key: String) -> Option<PlatformImage> {
     found
 }
 
+/// Credits of every picture of the folder (About box, lot P10.10), by platform key. Pictures
+/// whose file is missing are left out, as on the unit card.
+#[tauri::command(async)]
+pub fn image_credits() -> Vec<(String, PlatformImage)> {
+    let root = root();
+    index(&root).into_iter().filter(|(_, i)| safe(&i.file) && root.join(&i.file).is_file()).collect()
+}
+
 /// Opens the source page of a picture in the default browser. Only Wikimedia Commons pages are
 /// opened: the address comes from the picture index, but a page could ask for anything.
 #[tauri::command]

@@ -1,0 +1,50 @@
+# Crédits et attributions de STORM
+
+STORM est © 2026 Pascal Amram, tous droits réservés (voir `LICENSE`). Les composants de tiers ci-dessous restent sous leur propre licence. Les mêmes mentions figurent dans l'écran « À propos de STORM » (menu Aide), et les attributions cartographiques en bas de la carte.
+
+Registre de référence : fiche E13 §5 (licences) et E8 §7 (attributions géographiques). À tenir à jour à chaque nouvelle source ou bibliothèque.
+
+## Base de matériels (DBS)
+
+Base reconstruite à partir de sources ouvertes (dépôt `storm-dbs`, © Pascal Amram, tous droits réservés) : documents officiels et constructeurs, publications spécialisées, encyclopédies, presse de défense. Chaque valeur est publiée (classe P, source citée), calculée par un modèle STORM (C) ou estimée par analogie (E). Les sources sont inscrites au registre `storm-dbs/sources/registre.toml` ; leur récapitulatif et les crédits des photos sont générés dans `storm-dbs/reports/credits.md` (`storm-tools dbs-credits`). Aucune valeur reprise d'une base de jeu.
+
+## Photos des matériels
+
+Photos libres de Wikimedia Commons, chacune sous la licence de son auteur (CC BY, CC BY-SA, domaine public…). L'auteur et la licence s'affichent sur la fiche d'unité, dans la vue agrandie (avec un lien vers la page source) et dans la liste complète de l'écran « À propos ».
+
+## Données géographiques
+
+| Source | Mention | Licence |
+|---|---|---|
+| OpenStreetMap | © OpenStreetMap contributors | ODbL 1.0 |
+| Protomaps Basemap | Protomaps, à partir des données OpenStreetMap | ODbL 1.0 ; icônes BSD-3-Clause |
+| Copernicus DEM GLO-30 / GLO-90 | Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA | Licence Copernicus DEM |
+| EMODnet Bathymetry | EMODnet Bathymetry Consortium | Libre, attribution |
+| GEBCO | GEBCO Compilation Group | Domaine public, attribution |
+| ESA WorldCover 2021 | © ESA WorldCover project / contains modified Copernicus Sentinel data (2021) | CC BY 4.0 |
+| Copernicus Marine | E.U. Copernicus Marine Service Information | Licence Copernicus Marine |
+| ERA5 | Copernicus Climate Change Service (C3S) | Licence Copernicus |
+| World Ocean Atlas 2023 | NOAA National Centers for Environmental Information | Domaine public |
+| Marine Regions | Flanders Marine Institute (VLIZ) | CC BY 4.0 |
+| Natural Earth | naturalearthdata.com | Domaine public |
+
+## Logiciels
+
+| Composant | Auteurs | Licence |
+|---|---|---|
+| MapLibre GL JS | MapLibre contributors | BSD-3-Clause |
+| milsymbol | Måns Beckman | MIT |
+| pmtiles (JS, Python, go-pmtiles), @protomaps/basemaps | Protomaps | BSD-3-Clause |
+| Preact, htm | Jason Miller et contributeurs | MIT |
+| Tauri 2, tauri-plugin-window-state | Tauri Programme within the Commons Conservancy | MIT ou Apache-2.0 |
+| Rust et crates (bevy_ecs, rayon, libm, serde, rusqlite, Rhai, miniz_oxide…) | Projet Rust et auteurs des crates | MIT ou Apache-2.0 |
+| GDAL, rasterio (chaîne de préparation, hors exécutable) | OSGeo, Mapbox | MIT / BSD-3-Clause |
+
+## Polices et symbologie
+
+| Élément | Origine | Licence |
+|---|---|---|
+| IBM Plex Sans Condensed | IBM Corp. | SIL OFL 1.1 |
+| Noto Sans | Google LLC | SIL OFL 1.1 |
+| APP-6E, MIL-STD-2525C (codes lus par milsymbol) | OTAN, département de la Défense des États-Unis | Normes publiques |
+| Symboles NTDS | Dessinés par STORM | © Pascal Amram |

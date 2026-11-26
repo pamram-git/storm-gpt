@@ -122,6 +122,8 @@ pub struct SimInfo {
     ok: bool,
     message: String,
     base: String,
+    /// Platforms, sensors and weapons of the equipment base (About box, lot P10.10).
+    base_counts: [usize; 3],
     seed: u64,
     levels: Vec<String>,
     units: Vec<UnitMeta>,
@@ -275,7 +277,7 @@ impl Sim {
         storm_ai::install();
         let fail = |message: String, base: String| Sim {
             tx: Mutex::new(None),
-            info: Mutex::new(SimInfo { ok: false, message, base, seed: SEED, levels: vec![], units: vec![], scenario: String::new(), start: 0.0, platforms: BTreeMap::new(), formations: vec![], weapons: vec![] }),
+            info: Mutex::new(SimInfo { ok: false, message, base, base_counts: [0; 3], seed: SEED, levels: vec![], units: vec![], scenario: String::new(), start: 0.0, platforms: BTreeMap::new(), formations: vec![], weapons: vec![] }),
             base: None,
             land: None,
             roads: None,
@@ -312,7 +314,7 @@ impl Sim {
         std::thread::Builder::new().name("storm-engine".into()).spawn(move || run(engine, rx)).expect("engine thread");
         Sim {
             tx: Mutex::new(Some(tx)),
-            info: Mutex::new(SimInfo { ok: true, message: format!("{} units", units.len()), base: shown, seed, levels, units, scenario: title, start, platforms, formations, weapons }),
+            info: Mutex::new(SimInfo { ok: true, message: format!("{} units", units.len()), base: shown, base_counts: [base.platforms.len(), base.sensors.len(), base.weapons.len()], seed, levels, units, scenario: title, start, platforms, formations, weapons }),
             base: Some(Arc::new(base)),
             land,
             roads,
