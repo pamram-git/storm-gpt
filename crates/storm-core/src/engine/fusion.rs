@@ -95,7 +95,8 @@ fn cell(lat: f64, lon: f64) -> (i32, i32) { ((lat / CELL).floor() as i32, (lon /
 
 pub(crate) fn update(pics: &mut Pictures, mut seen: Vec<Seen>, t: Tick, alive: impl Fn(UnitId) -> bool + Sync) {
     // 2. Groups: by side and object, sensors in a fixed order.
-    seen.sort_by_key(|x| (x.side, x.target, x.kind as u8));
+    // Stable sort, in parallel (lot R4): the same order as the sequential stable sort.
+    seen.par_sort_by_key(|x| (x.side, x.target, x.kind as u8));
     let mut groups: Vec<Group> = Vec::new();
     let mut fixes: Vec<(f64, f64, f64, f64)> = Vec::new();
     for x in &seen {
@@ -162,15 +163,18 @@ fn merge_duplicates(pic: &mut Picture, t: Tick) {
     for (c, tr) in &pic.tracks {
         if tr.solved && !tr.planned() && tr.error <= GRID_ERROR_MAX { grid.entry(cell(tr.lat, tr.lon)).or_default().push(*c); }
     }
-    let mut gone: BTreeSet<u32> = BTreeSet::new();
-    let mut into: Vec<(u32, u32)> = Vec::new();
-    for (&c, tr) in &pic.tracks {
-        if gone.contains(&c) || !tr.solved || tr.planned() || tr.error > GRID_ERROR_MAX { continue; }
+    // Lot R4 (performance): the pairs that pass the tests are found in parallel (the tests read
+    // the picture only), in the order of the sequential search; then they are taken in that
+    // order, skipping the contacts already merged, as before.
+    let order: Vec<(u32, &Track)> = pic.tracks.iter().map(|(c, tr)| (*c, tr)).collect();
+    let pairs: Vec<Vec<u32>> = order.par_iter().map(|&(c, tr)| {
+        let mut out = Vec::new();
+        if !tr.solved || tr.planned() || tr.error > GRID_ERROR_MAX { return out; }
         let (a, b) = cell(tr.lat, tr.lon);
         for da in -1..=1 {
             for db in -1..=1 {
                 for &o in grid.get(&(a + da, b + db)).into_iter().flatten() {
-                    if o <= c || gone.contains(&o) || gone.contains(&c) { continue; }
+                    if o <= c { continue; }
                     let u = &pic.tracks[&o];
                     if tr.sensed != 0 && u.sensed != 0 && tr.sensed != u.sensed { continue; }
                     let d = dist(tr.lat, tr.lon, u.lat, u.lon);
@@ -178,12 +182,24 @@ fn merge_duplicates(pic: &mut Picture, t: Tick) {
                     if d > gate * sqrt(sq(0.5 * tr.error) + sq(0.5 * u.error)) { continue; }
                     let dv = sqrt(sq(tr.vn - u.vn) + sq(tr.ve - u.ve));
                     if dv > MERGE_DV.max(MERGE_DV_SHARE * tr.spd.max(u.spd)) { continue; }
-                    // The one with more hits stays; on a tie the lower number (c < o).
-                    let (keep, drop) = if u.hits > tr.hits { (o, c) } else { (c, o) };
-                    gone.insert(drop);
-                    into.push((keep, drop));
+                    out.push(o);
                 }
             }
+        }
+        out
+    }).collect();
+    let mut gone: BTreeSet<u32> = BTreeSet::new();
+    let mut into: Vec<(u32, u32)> = Vec::new();
+    for ((c, tr), os) in order.iter().zip(&pairs) {
+        let c = *c;
+        if gone.contains(&c) { continue; }
+        for &o in os {
+            if gone.contains(&o) || gone.contains(&c) { continue; }
+            let u = &pic.tracks[&o];
+            // The one with more hits stays; on a tie the lower number (c < o).
+            let (keep, drop) = if u.hits > tr.hits { (o, c) } else { (c, o) };
+            gone.insert(drop);
+            into.push((keep, drop));
         }
     }
     for (keep, drop) in into {
@@ -415,7 +431,10 @@ fn apply(tr: &mut Track, g: &Group, t: Tick) {
     let mut pushed = false;
     for b in &g.bearings {
         // Kept in time order: only the last few seconds need looking at.
-        let same = tr.bearings.iter_mut().rev().take_while(|k| (t.0 - k.t.0) as f64 * TICK_S < BEARING_EVERY_S).find(|k| dist(k.lat, k.lon, b.lat, b.lon) < 200.0);
+        // Lot R4 (performance): the north-south gap alone already exceeds 200 m for most
+        // observers; the exact distance is computed only for the others (same answer).
+        let same = tr.bearings.iter_mut().rev().take_while(|k| (t.0 - k.t.0) as f64 * TICK_S < BEARING_EVERY_S)
+            .find(|k| R_EARTH * (k.lat - b.lat).abs() * (1.0 - 1e-9) < 200.0 && dist(k.lat, k.lon, b.lat, b.lon) < 200.0);
         match same {
             Some(k) => {
                 let n = f64::from(k.n);

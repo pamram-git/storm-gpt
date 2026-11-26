@@ -831,19 +831,14 @@ fn masked(land: &dyn crate::ground::Land, memo: &LosMemo, s: &Unit, ds: u8, t: &
     const Q: f64 = math::DEG / 240.0;
     let q = |x: f64| (x / Q).round() as i32;
     let key = (q(s.lat), q(s.lon), (h1 / 10.0).round() as i32, q(t.lat), q(t.lon), (h2 / 10.0).round() as i32, ds, dt);
-    let shard = &memo.0[shard_of(&key)];
-    if let Some(v) = shard.lock().ok().and_then(|m| m.get(&key).copied()) { return v; }
+    if let Some(v) = memo.get(&key) { return v; }
     let (slat, slon, tlat, tlon) = (f64::from(key.0) * Q, f64::from(key.1) * Q, f64::from(key.3) * Q, f64::from(key.4) * Q);
     let (h1, h2) = (f64::from(key.2) * 10.0, f64::from(key.5) * 10.0);
     // Everything from the key alone: the memo is shared between threads, so the answer must
     // not depend on which pair computed it first (the true range would).
     let r = R_EARTH * math::sqrt(math::sq(tlat - slat) + math::sq(math::wrap_pi(tlon - slon) * math::cos(0.5 * (slat + tlat))));
     let v = masked_path(land, slat, slon, h1, tlat, tlon, h2, ds != LAND && dt != LAND, r);
-    if let Ok(mut m) = shard.lock() {
-        // Bounded: emptied when full (a memo, the answers do not change).
-        if m.len() > 500_000 / LOS_SHARDS { m.clear(); }
-        m.insert(key, v);
-    }
+    memo.put(key, v);
     v
 }
 
@@ -864,8 +859,7 @@ pub fn ground_masked(land: &dyn crate::ground::Land, memo: &LosMemo, s: &Unit, t
     let q = |x: f64| (x / Q).round() as i32;
     let (h1, h2) = (s.alt.max(0.0) + h_eye, t.alt.max(0.0) + h_target);
     let key = (q(s.lat), q(s.lon), h1.round() as i32, q(t.lat), q(t.lon), h2.round() as i32, 0xF0u8, 0xF0u8);
-    let shard = &memo.0[shard_of(&key)];
-    if let Some(v) = shard.lock().ok().and_then(|m| m.get(&key).copied()) { return v; }
+    if let Some(v) = memo.get(&key) { return v; }
     let (slat, slon, tlat, tlon) = (f64::from(key.0) * Q, f64::from(key.1) * Q, f64::from(key.3) * Q, f64::from(key.4) * Q);
     let (h1, h2) = (f64::from(key.2), f64::from(key.5));
     let r = R_EARTH * math::sqrt(math::sq(tlat - slat) + math::sq(math::wrap_pi(tlon - slon) * math::cos(0.5 * (slat + tlat))));
@@ -880,27 +874,48 @@ pub fn ground_masked(land: &dyn crate::ground::Land, memo: &LosMemo, s: &Unit, t
         let line = h1 + f * (h2 - h1) - d * (r - d) / (2.0 * re);
         if land.elevation(la, lo).max(0.0) + land.cover(la, lo).obstacle_height() > line { v = true; break; }
     }
-    if let Ok(mut m) = shard.lock() {
-        if m.len() > 500_000 / LOS_SHARDS { m.clear(); }
-        m.insert(key, v);
-    }
+    memo.put(key, v);
     v
 }
 
 /// Memo of the masking answers (not saved: pure function of positions and land data).
+///
+/// Lot R4 (performance): a direct-mapped table, one slot per hash of the key, the full key kept
+/// and compared. It replaces sharded trees whose searches and locks cost a tenth of the run.
+/// The answer is a function of the key alone, so a slot taken over by another key (or which
+/// thread wrote it first) never changes a result, only whether it is computed again.
 #[derive(Resource, Clone)]
-pub struct LosMemo(pub std::sync::Arc<[std::sync::Mutex<BTreeMap<LosKey, bool>>; LOS_SHARDS]>);
+pub struct LosMemo(std::sync::Arc<[LosShard; LOS_SHARDS]>);
+type LosShard = std::sync::Mutex<Vec<Option<(LosKey, bool)>>>;
 
 impl Default for LosMemo {
-    fn default() -> LosMemo { LosMemo(std::sync::Arc::new(std::array::from_fn(|_| Default::default()))) }
+    fn default() -> LosMemo { LosMemo(std::sync::Arc::new(std::array::from_fn(|_| std::sync::Mutex::new(vec![None; LOS_SLOTS])))) }
 }
 
-/// The memo is split in shards so that many threads rarely wait on the same lock.
-const LOS_SHARDS: usize = 64;
-fn shard_of(k: &LosKey) -> usize {
-    let h = (k.0 as u32).wrapping_mul(0x9E37_79B1) ^ (k.1 as u32).wrapping_mul(0x85EB_CA77) ^ (k.3 as u32).wrapping_mul(0xC2B2_AE3D) ^ (k.4 as u32).wrapping_mul(0x27D4_EB2F);
-    (h >> 26) as usize % LOS_SHARDS
+impl LosMemo {
+    fn slot(k: &LosKey) -> (usize, usize) {
+        // FNV-1a over the key's fields: a fixed function, the same on every machine.
+        let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+        for x in [k.0, k.1, k.2, k.3, k.4, k.5, i32::from(k.6), i32::from(k.7)] {
+            h = (h ^ u64::from(x as u32)).wrapping_mul(0x0100_0000_01b3);
+        }
+        ((h >> 58) as usize % LOS_SHARDS, (h as usize) % LOS_SLOTS)
+    }
+    pub(crate) fn get(&self, k: &LosKey) -> Option<bool> {
+        let (s, i) = Self::slot(k);
+        let m = self.0[s].lock().ok()?;
+        m[i].filter(|(key, _)| key == k).map(|(_, v)| v)
+    }
+    pub(crate) fn put(&self, k: LosKey, v: bool) {
+        let (s, i) = Self::slot(&k);
+        if let Ok(mut m) = self.0[s].lock() { m[i] = Some((k, v)); }
+    }
 }
+
+/// The memo is split in shards so that many threads rarely wait on the same lock; each shard
+/// holds `LOS_SLOTS` answers (about 500 000 in all, as the trees it replaces).
+const LOS_SHARDS: usize = 64;
+const LOS_SLOTS: usize = 8192;
 
 /// Quantised ends of a path: lat, lon, height of each end, and their domains.
 pub type LosKey = (i32, i32, i32, i32, i32, i32, u8, u8);
@@ -1135,7 +1150,11 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
         let list = jammers.0.get(&j.unit).map(|v| v.iter().filter(|x| x.on).map(|x| Emitter { peak_power: x.power, gain_dbi: x.gain_db, frequency: 9e9, sector: math::PI }).collect::<Vec<_>>()).unwrap_or_default();
         emitting.entry(j.unit).or_default().extend(list);
     }
-    let esm = |m: &SensorModel, s: &Unit, tg: &Unit, r: f64| esm_detect(m, s, tg, r, emitting.get(&tg.id)?);
+    // Per unit index (lot R4, performance): what the candidate loop looked up in trees for every
+    // pair (emitters, signature), read once here. Same values, same order.
+    let emit_idx: Vec<Option<&Vec<Emitter>>> = units.iter().map(|u| emitting.get(&u.id)).collect();
+    let sig_idx: Vec<Option<u32>> = units.iter().map(|u| sigs.of.get(&u.id).copied()).collect();
+    let esm = |m: &SensorModel, s: &Unit, tg: &Unit, j: usize, r: f64| esm_detect(m, s, tg, r, emit_idx[j]?);
     // Radios and data links transmitting (lot P7.7), and communications jammers: heard only by
     // the ESM able to intercept communications (band of the model), each emitter in its band.
     let comm_emitting: CommEmitters = {
@@ -1173,6 +1192,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
         let p = ((best - m.esm_dbm + 3.0) / 6.0).clamp(0.0, 1.0);
         (p > 0.0).then_some((p, Class::Detected))
     };
+    let comm_idx: Vec<bool> = units.iter().map(|u| comm_emitting.contains_key(&u.id)).collect();
     let env = Light { weather: &weather.0, tick: t };
     let moon_fraction = crate::astro::moon_illumination(epoch.unix_start + t.0 as f64 * TICK_S);
     let utc = epoch.unix_start + t.0 as f64 * TICK_S;
@@ -1198,6 +1218,8 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
             if !f.on && m.kind.emits() { continue; }
             let period = (m.scan.round() as u64).max(1);
             if !(second + u64::from(s.id.0) + slot as u64).is_multiple_of(period) { continue; }
+            // An ESM hears radio emitters only when its model has a communications band.
+            let esm_comms = m.kind == SensorKind::Esm && comms.esm_bands.contains_key(&f.model);
             let reach = (m.range_max / (CELL * R_EARTH)).ceil() as i32 + 1;
             let lon_reach = (f64::from(reach) / math::cos(s.lat).max(0.2)).ceil() as i32;
             let (ci, cj) = cell(s);
@@ -1211,7 +1233,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                         if R_EARTH * (lat_j - s.lat).abs() * (1.0 - 1e-9) > m.range_max { continue; }
                         let tg = units[j];
                         // An ESM hears emitters only: the others are skipped before any geometry.
-                        if m.kind == SensorKind::Esm && !emitting.contains_key(&tg.id) && !(comms.esm_bands.contains_key(&f.model) && comm_emitting.contains_key(&tg.id)) { continue; }
+                        if m.kind == SensorKind::Esm && emit_idx[j].is_none() && !(esm_comms && comm_idx[j]) { continue; }
                         // Lower bound of the distance (the cosine of the mean latitude is at least the
                         // smaller of the two): pairs surely out of reach skip the exact distance.
                         let lb = R_EARTH * math::sqrt(math::sq(lat_j - s.lat) + math::sq(math::wrap_pi(lon_j - s.lon) * coslat[i].min(coslat[j])));
@@ -1227,13 +1249,13 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                             if r > 4120.0 * (root_h[i] + root_h[j]) { continue; }
                         }
                         let (p, class) = match m.kind {
-                            SensorKind::Esm => match (esm(m, s, tg, r), comm_esm(f.model, m, tg, r)) {
+                            SensorKind::Esm => match (esm(m, s, tg, j, r), comm_esm(f.model, m, tg, r)) {
                                 (Some(a), Some(b)) => if b.0 > a.0 { (b.0, a.1) } else { a },
                                 (Some(a), None) | (None, Some(a)) => a,
                                 (None, None) => continue,
                             },
                             SensorKind::Visual | SensorKind::Infrared => {
-                                let Some(&sg) = sigs.of.get(&tg.id) else { continue };
+                                let Some(sg) = sig_idx[j] else { continue };
                                 // Ground targets (lot P6.4): moving, firing or hidden under cover.
                                 let k = if doms[j] == LAND { bf.sign_factor(t, tg, land.0.cover(tg.lat, tg.lon)) } else { 1.0 };
                                 // Lot P10.97: the slant range (it was the distance over the ground: an
@@ -1243,11 +1265,11 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                                     if m.kind == SensorKind::Infrared { ir_factor(tg, &air.0, bearing(tg, s) - tg.hdg, on_afterburner(tg, &air.0)) } else { 1.0 })
                             }
                             SensorKind::SonarPassive | SensorKind::SonarActive if m.sonar.is_some() => {
-                                let Some(&sg) = sigs.of.get(&tg.id) else { continue };
+                                let Some(sg) = sig_idx[j] else { continue };
                                 (sonar_pd(m, m.sonar.expect("checked"), &sigs.models[sg as usize], s, tg, r, &env, &acoustics, month), Class::Detected)
                             }
                             SensorKind::Radar if m.radar.is_some() => {
-                                let rcs = sigs.of.get(&tg.id).map(|&k| sigs.models[k as usize].rcs).unwrap_or([0.0; 4]);
+                                let rcs = sig_idx[j].map(|k| sigs.models[k as usize].rcs).unwrap_or([0.0; 4]);
                                 (radar_pd(m.radar.expect("checked"), m.emitter.as_ref(), &jam, &rcs, s, tg, doms[j], r, &env,
                                     m.domains & SAR != 0 && (second + u64::from(s.id.0) + slot as u64).is_multiple_of(SAR_PERIOD.max(period))),
                                     nctr_class(m, &rcs, s, tg, doms[j], r))
@@ -1282,7 +1304,9 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
         }
         seen
     }).collect();
-    let seen: Vec<Seen> = per_unit.into_iter().flatten().collect();
+    // Gathered in one allocation (lot R4: the growing vector was copied over and over).
+    let mut seen: Vec<Seen> = Vec::with_capacity(per_unit.iter().map(Vec::len).sum());
+    for v in per_unit { seen.extend(v); }
     // Lot P7.3: through the networks of the sides (delays, local memories).
     let seen = super::comms::route(&mut comms, seen, t);
     let alive: BTreeMap<UnitId, bool> = units.iter().map(|u| (u.id, u.alive)).collect();
