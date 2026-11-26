@@ -20,7 +20,7 @@ Le scénario enregistré apparaît ensuite dans l'accueil, rubrique *Vos scénar
 - **Date**, **heure (UTC)** : début de l'horloge simulée. La position du soleil et de la lune, la nuit, la température de la mer en découlent.
 - **Graine du hasard** : deux simulations avec la même graine et les mêmes ordres se déroulent exactement de la même façon ; changez-la pour obtenir d'autres tirages.
 - **Météo** : vent (direction d'où il vient, force en nœuds), nébulosité en huitièmes, base des nuages, visibilité, température, précipitations. Elle agit sur les capteurs (radar, infrarouge, vue), le vol et la mer.
-- **Fin du scénario** (facultative) : une heure de fin (« Fixer une heure de fin » propose 12 h après le début), et des fins sur événement :
+- **Fin du scénario** (facultative, v0.0.86) : une heure de fin (« Fixer une heure de fin » propose 12 h après le début), et des fins sur événement :
   - **objectifs tranchés** : tous les objectifs du camp choisi (bleu, rouge, l'un des camps, les deux) sont atteints ou manqués pour de bon ;
   - **écart de score** : un camp mène de tant de points ;
   - **pertes** : un camp a perdu tel pourcentage de ses unités (de toutes, ou d'un milieu) ;
@@ -32,16 +32,16 @@ Le scénario enregistré apparaît ensuite dans l'accueil, rubrique *Vos scénar
 
 **Unités** (avions, hélicoptères, navires, sous-marins, véhicules isolés, sites) :
 
-- **Plateforme** : cherchée dans la base de matériels par son nom ou sa classe. La clé (`dbs:ship:509`) s'inscrit d'elle-même.
+- **Plateforme** : cherchée dans la base de matériels par son nom ou sa classe. La clé (`dbs:surface:visby`) s'inscrit d'elle-même.
 - **Camp** : bleu (le joueur) ou rouge.
 - **Nombre** : 4 chasseurs identiques s'appellent alors « Sokol 1 » à « Sokol 4 ».
 - **Base de départ** (avions) : l'appareil part de cette base aérienne, définie plus bas. Sinon, **position** prise sur la carte : un avion y est déjà en vol.
 - **Altitude** (avions), **immersion** (sous-marins), **vitesse** en nœuds.
 - **Destination** : point vers lequel l'unité se dirige au départ (« Sur la carte »).
 - **Départ après** : délai en minutes avant que l'unité ne se mette en route (une seconde vague, par exemple).
-- **ROE** : libres, restreintes (par défaut), tenues. **Émissions** : silence, navigation, radars, actif. **Emport** : une partie du nom d'un emport de la base, pour choisir l'armement d'un avion (sinon celui qui a le plus d'armes guidées).
+- **ROE** : libres, restreintes (par défaut), tenues. **Émissions** : silence, navigation, radars, actif. **Emports** : le nombre de chaque arme compatible (par défaut, la dotation de la base) ; pour un aéronef qui en a, une **configuration publiée** (v0.0.51) fixe d'un coup les emports d'une configuration tirée d'une source (par exemple « Supériorité aérienne » du Gripen E : 7 Meteor et 2 IRIS-T). Dans le fichier : `loadout = "air-supremacy"` (la clé, ou une partie du nom).
 
-**Formations terrestres** : une compagnie ou un bataillon réel de la base, avec tous ses véhicules. Cherchez-la par son nom ou le code de sa nation (*PL*, *RU*…), placez sa tête sur la carte, donnez son orientation (ses véhicules se rangent derrière), une destination, une vitesse et un départ différé si besoin.
+**Formations terrestres** : une compagnie, une batterie ou un bataillon de la base (`dbs:formation:…`, effectifs tirés d'organisations publiées), avec tous ses véhicules. Cherchez-la par son nom ou le code de sa nation (*PL*, *RU*…), placez sa tête sur la carte, donnez son orientation (ses véhicules se rangent derrière), une destination, une vitesse et un départ différé si besoin.
 
 **Bases aériennes** : nom, position, altitude du terrain. Les avions qui en partent les citent comme base de départ.
 
@@ -64,7 +64,11 @@ La **zone** se trace sur la carte : appuyez au centre, glissez pour le rayon, re
 
 Des ordres permanents donnés dès le départ à des unités nommées, comme le joueur le fait en jeu avec la fenêtre Missions : patrouille aérienne, balayage, frappe (cibles de surface ou terrestres), escorte (d'une autre mission), suppression des défenses, patrouille de surface ou anti-sous-marine, attaque ou défense d'une zone terrestre, freinage (avec une zone de repli), reconnaissance. Tracez la zone, cochez les unités du camp ; l'altitude se règle pour les missions aériennes.
 
+**Ravitaillement** (v0.0.39) : choisissez la base de départ et la base d'arrivée, puis le nombre de munitions de chaque type à emporter par rotation (pris dans le stock de la base de départ), et cochez *Rotations jusqu'à annulation* pour des allers-retours continus. Cochez un ou plusieurs avions de transport (A400M, C-130J, C-130H, C-17A, Il-76MD, Il-76MD-90A) : chacun charge ce qu'il peut porter (sa charge utile publiée), vole jusqu'à la base d'arrivée, y livre sa cargaison, puis revient. Un avion abattu perd sa cargaison.
+
 L'IA crée elle-même ses missions si elle commande un camp : les missions du scénario servent surtout au camp rouge scripté et à préparer le camp bleu.
+
+**Mission différée** (v0.0.48) : dans le fichier, `delay_min = 30` sur une mission ne la donne à ses unités qu'au bout de 30 minutes ; un avion parti de sa base l'attend au sol. Pas encore dans l'éditeur.
 
 ### Commandement
 
@@ -98,7 +102,9 @@ Quelques éléments du format ne se règlent qu'à la main dans le fichier (ils 
 - les **zones météo** qui évoluent pendant la simulation (`[[weather.zone]]`) ;
 - le **renseignement initial** de l'IA (`[[ai.intel]]` : ce qu'elle croit savoir de l'ennemi au départ) ;
 - les **batteries** de défense aérienne (`[[battery]]`) et les **postes de commandement** (`post` dans `[[command]]`) ;
-- le remplacement de véhicules dans une formation (`replace`).
+- (les **stocks de munitions des bases** se règlent désormais dans l'onglet Forces, fiche de chaque base : *Stock de munitions*, recherche d'une munition par son nom) ;
+- le remplacement de véhicules dans une formation (`replace`) ;
+- les **cibles planifiées** (`[[planned_target]]`, v0.0.49, voir plus bas).
 
 Les commentaires écrits à la main dans un fichier (lignes commençant par `#`) ne sont pas repris quand l'éditeur le réenregistre.
 
@@ -132,7 +138,7 @@ elevation_m = 40.0
 
 [[unit]]
 name = "Visby"
-platform = "dbs:ship:509"
+platform = "dbs:surface:visby"
 side = "blue"
 lat = 55.6
 lon = 17.4
@@ -140,7 +146,7 @@ speed_kt = 16.0
 
 [[unit]]
 name = "Sokol"
-platform = "dbs:aircraft:268"
+platform = "dbs:aircraft:su-35s"
 side = "red"
 count = 2
 base = "Chkalovsk"
@@ -161,3 +167,103 @@ value = 10.0
 ```
 
 Les scénarios intégrés (`data/scenarios/` dans le dépôt) sont commentés et montrent toutes les possibilités, y compris celles que l'éditeur ne règle pas encore.
+
+
+## Bases aériennes : abris, stocks de munitions, poste de commandement (v0.0.35)
+
+Les stocks se règlent dans l'éditeur (onglet Forces, fiche de la base) depuis la v0.0.39 ; les installations et le poste de commandement s'écrivent encore dans le fichier.
+
+**Installations d'une base.** Pour qu'une base soit attaquable, on y place des installations, une par une (`platform = "dbs:facility:…"`) ou toutes ensemble avec le site générique `dbs:formation:xx-air-base` (1 piste, 12 abris, 2 hangars, 2 cuves, 2 dépôts, 1 PC). Une installation sert les avions de son camp basés à moins de 3 km :
+
+| Installation | Effet quand elle est hors service ou détruite |
+|---|---|
+| Piste | plus de décollage ; un avion qui rentre se déroute vers une autre piste en service, sinon il attend |
+| Cuve | plus de ravitaillement en carburant |
+| Abri, hangar | chaque avion posé occupe un abri, puis une place de hangar (4 par hangar) ; abri détruit : avion détruit ; hors service : avion endommagé et cloué au sol jusqu'à la réparation. Les avions en surnombre restent sur le parking, exposés aux explosions proches |
+| Dépôt | plus de réarmement tant qu'aucun dépôt n'est en service ; un dépôt détruit emporte sa part du stock |
+| PC enterré | peut être le poste de commandement du camp (voir plus bas) |
+
+**Stock de munitions.** Un avion qui revient à sa base réarme à partir du stock de la base, une fois par rotation au sol. Sans stock, il ne réarme pas.
+
+```toml
+[[base]]
+name = "Chkalovsk"
+lat = 54.766
+lon = 20.397
+elevation_m = 40.0
+stock = [{ weapon = "dbs:munition:kh-31p", count = 24 }, { weapon = "dbs:munition:r-77-1", count = 60 }]
+```
+
+**PC enterré, poste de commandement du camp.** Désigné poste de commandement, il reçoit tous les moyens de communication de son camp et devient la racine de son réseau. Hors service ou détruit, il sort du réseau jusqu'à sa réparation.
+
+```toml
+[[unit]]
+name = "PC Chkalovsk"
+platform = "dbs:facility:command-bunker"
+side = "red"
+lat = 54.770
+lon = 20.400
+
+[[command]]
+side = "red"
+post = "PC Chkalovsk"
+```
+
+## Ravitaillement des bases par avion cargo (v0.0.39)
+
+Une mission de ravitaillement transporte des munitions d'une base à une autre. **Rien ne se crée** : la cargaison sort du stock de la base de départ et entre dans celui de la base d'arrivée.
+
+```toml
+[[unit]]
+name = "Atlas 1"
+platform = "dbs:aircraft:a400m"
+side = "blue"
+base = "Arrière"
+
+[[mission]]
+side = "blue"
+name = "LOG-1"
+kind = "ravitaillement"
+from = "Arrière"
+to = "Avant"
+load = [{ weapon = "dbs:munition:gbu-38", count = 60 }, { weapon = "dbs:munition:aim-120c", count = 20 }]
+repeat = true
+units = ["Atlas 1"]
+```
+
+| Règle | Détail |
+|---|---|
+| Chargement | Au sol à la base de départ, arme par arme dans l'ordre du chargement, dans la limite du stock et de la charge utile publiée de l'avion (masse au lancement de chaque munition ; 100 kg si elle n'est pas publiée) |
+| Vol | Comme un avion qui rentre à sa base : piste fermée, déroutement, attente |
+| Livraison | Au sol à la base d'arrivée ; une base sans stock en reçoit un |
+| Rotations | `repeat = true` : l'avion repart chercher la suite jusqu'à l'annulation de la mission |
+| Perte | Un avion abattu perd sa cargaison (journal : « abattu : n munitions perdues ») |
+| IA | Toutes les 10 min, une base d'un camp de l'IA dont le stock d'une arme est tombé sous la moitié de sa dotation initiale est ravitaillée, jusqu'à cette dotation, par la base qui peut en céder le plus (au-delà de la moitié de sa propre dotation), avec un avion de transport libre |
+
+En simulation, le joueur crée la même mission dans la fenêtre Missions (*Ravitaillement* : bases, munitions, rotations ; jusqu'à 4 armes par rotation), puis lui affecte ses avions de transport.
+
+## Cibles planifiées (v0.0.49)
+
+Une installation fixe que le renseignement d'un camp a localisée avant le début de la simulation : un poste de commandement, un dépôt, une piste. Le camp la connaît dès le départ comme un contact identifié, et toutes ses unités peuvent tirer dessus, même sans liaison, comme si l'objectif leur avait été donné au briefing.
+
+```toml
+[[unit]]
+name = "PC de la flotte"
+platform = "dbs:facility:command-bunker"
+side = "red"
+lat = 44.616
+lon = 33.525
+
+[[planned_target]]
+side = "blue"
+units = ["PC de la flotte"]
+```
+
+| Règle | Détail |
+|---|---|
+| Unités | Des unités du scénario, nommées, de l'autre camp (sinon le fichier est refusé) |
+| Contact | Identifié dès T+0, position à 50 m près ; il ne vieillit pas et ne disparaît qu'avec l'installation détruite |
+| Tir | Toute unité du camp le connaît, sans passer par le réseau ; une mission de frappe sur la zone tire dessus dès que l'arme est à portée (un Storm Shadow part juste après le décollage de Koulbakino) |
+| Usage | Les installations fixes ; une unité qui bouge garde sa position de départ dans l'image du camp |
+
+Exemple complet : le scénario *Raid sur Sébastopol*, où deux Su-24M partis 30 minutes après le début tirent leurs Storm Shadow sur le poste de commandement de la flotte.
