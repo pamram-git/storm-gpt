@@ -66,6 +66,11 @@ function fmtDist(m) {
   if (u === 'imperial') return m < 1609 ? `${fmtNum(Math.round(m / 0.3048 / 10) * 10)} ft` : `${fmtNum(m / 1609.344, m < 16093 ? 1 : 0)} mi`;
   return m < 1000 ? `${Math.round(m)} m` : `${fmtNum(m / 1000, m < 10000 ? 1 : 0)} km`;
 }
+/** A distance for the ruler: in mixed units, nautical miles then kilometres (P, 26/11/2026). */
+function fmtDistBoth(m) {
+  if (OPTS.units !== 'mixed' || m < 926) return fmtDist(m);
+  return `${fmtNum(m / 1852, m < 18520 ? 1 : 0)} NM · ${fmtDist(m)}`;
+}
 /** An altitude or a depth in metres in the chosen units. */
 function fmtAlt(m) {
   return OPTS.units === 'nautical' || OPTS.units === 'imperial' ? `${fmtNum(Math.round(m / 0.3048))} ft` : `${fmtNum(Math.round(m))} m`;

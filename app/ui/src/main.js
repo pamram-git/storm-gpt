@@ -1837,7 +1837,7 @@ function rulerDraw(map) {
     const g = rulerGeo(pts[i - 1], pts[i]);
     total += g.d;
     const mid = [(pts[i - 1][0] + pts[i][0]) / 2, (pts[i - 1][1] + pts[i][1]) / 2];
-    feats.push({ type: 'Feature', properties: { k: 'label', t: `${fmtDist(g.d)} · ${deg(g.brg)} (${t('ruler.back')} ${deg(g.brg + 180)})` }, geometry: { type: 'Point', coordinates: mid } });
+    feats.push({ type: 'Feature', properties: { k: 'label', t: `${fmtDistBoth(g.d)} · ${deg(g.brg)} (${t('ruler.back')} ${deg(g.brg + 180)})` }, geometry: { type: 'Point', coordinates: mid } });
   }
   for (const p of RULER.pts) feats.push({ type: 'Feature', properties: { k: 'pt' }, geometry: { type: 'Point', coordinates: p } });
   if (RULER.pts.length && RULER.cur) {
@@ -1848,7 +1848,7 @@ function rulerDraw(map) {
     const ids = selectionIds();
     const u = ids.length === 1 && SIM.frame ? SIM.frame.units.find((x) => x.id === ids[0]) : null;
     if (u && u.spd > 0.5) { const sec = total / u.spd, h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60); eta = ` · ${t('ruler.eta', h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`)}`; }
-    feats.push({ type: 'Feature', properties: { k: 'total', t: `${pts.length > 2 ? `${t('ruler.total')} ${fmtDist(total)}` : fmtDist(total)}${eta}` }, geometry: { type: 'Point', coordinates: RULER.cur } });
+    feats.push({ type: 'Feature', properties: { k: 'total', t: `${pts.length > 2 ? `${t('ruler.total')} ${fmtDistBoth(total)}` : fmtDistBoth(total)}${eta}` }, geometry: { type: 'Point', coordinates: RULER.cur } });
   }
   const data = { type: 'FeatureCollection', features: feats };
   if (!map.getSource('ruler')) {
