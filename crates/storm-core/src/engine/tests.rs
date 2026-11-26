@@ -2474,6 +2474,35 @@ fn evasion(reflexes: bool) -> (Engine, bool) {
     (e, evaded)
 }
 
+/// Lot M13 (point 3.4): a fighter sent to a point takes its transit up again after an evasion.
+#[test]
+fn a_fighter_sent_to_a_point_resumes_its_transit_after_an_evasion() {
+    let mut e = Engine::new(33);
+    let fighter = e.add_air_model(crate::flight::test_fighter());
+    let wi = e.add_weapon_model(amraam_with(Some(ACTIVE)));
+    e.spawn(mover(1, 0, 55.0, 18.0, 10_000.0, 0.0, 250.0)).unwrap();
+    e.spawn(UnitSpec { id: UnitId(2), side: 1, platform: 0, lat: 55.75 * DEG, lon: 18.0 * DEG, alt: 9000.0, hdg: crate::math::PI, max_speed: 600.0,
+                       motion: Motion::Air(fighter), spd: 250.0, fuel: 3000.0, home: None }).unwrap();
+    // Sent 300 km west.
+    let (glat, glon) = (55.75 * DEG, 13.0 * DEG);
+    e.submit(Command::Goto { unit: UnitId(2), lat: glat, lon: glon, speed: 250.0 });
+    e.set_reflexes(1, true);
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(wi, 1, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Unit(UnitId(2)), salvo: 1 });
+    let mut evaded = false;
+    for _ in 0..(100 * 120) {
+        e.step();
+        if matches!(e.unit(UnitId(2)).unwrap().task, Task::Evade { .. }) { evaded = true; }
+    }
+    assert!(evaded, "the fighter evades");
+    e.run_until(Tick(e.tick().0 + 100 * 60));
+    let u = e.unit(UnitId(2)).unwrap();
+    assert!(matches!(u.task, Task::Goto { .. }), "transit taken up again: {:?}", u.task);
+    // Heading west again, towards the point.
+    let (_, brg) = crate::engine::motion::distance_bearing(u.lat, u.lon, glat, glon);
+    assert!(crate::math::wrap_pi(u.hdg - brg).abs() < 30.0 * DEG, "towards the point: hdg {} brg {}", u.hdg / DEG, brg / DEG);
+}
+
 #[test]
 fn a_fighter_beams_and_dives_away_from_a_radar_missile() {
     let miss = |e: &Engine| e.engagements().iter().find_map(|x| match x { Event::Arrival { miss, .. } => Some(*miss), _ => None });

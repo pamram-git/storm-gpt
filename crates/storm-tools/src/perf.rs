@@ -32,18 +32,23 @@ pub const MODEL: &str = "perf-aircraft-v1";
 pub const PROP_MODEL: &str = "perf-propeller-v1";
 
 /// perf-propeller-v1. Speeds: loiter 0.45, cruise (best range) 0.6 and full power 1.0 times the
-/// published maximum speed, the usual ratios of a propeller aircraft between the speed of
+/// published maximum speed (lot M13, point 2.18: the published cruise speed when there is one,
+/// above the loiter speed and at most 85 % of the top speed; the Tu-95MS cruised at 555 km/h for
+/// 710 published), the usual ratios of a propeller aircraft between the speed of
 /// minimum power, the speed of minimum drag and the top speed. Fuel flows: loiter = fuel /
 /// published endurance; cruise = fuel x cruise speed / published ferry range; full power = cruise
 /// flow x (top / cruise speed)^3 (power grows as the cube of the speed). Thrust at top speed =
 /// 0.7 (propeller efficiency) x shaft power / top speed. One band from sea level to the ceiling.
 /// Published inputs of perf-propeller-v1 (SI units).
 #[derive(Clone, Copy)]
-pub struct PropInputs { pub power: f64, pub fuel: f64, pub v_max: f64, pub endurance: f64, pub ferry: f64, pub ceiling: f64 }
+pub struct PropInputs { pub power: f64, pub fuel: f64, pub v_max: f64, pub endurance: f64, pub ferry: f64, pub ceiling: f64, pub v_cruise: Option<f64> }
 
 pub fn propeller(key: &str, name: &str, kind: EngineKind, count: u32, i: &PropInputs) -> Engine {
-    let PropInputs { power, fuel, v_max, endurance, ferry, ceiling } = *i;
-    let (vl, vc) = (0.45 * v_max, 0.6 * v_max);
+    let PropInputs { power, fuel, v_max, endurance, ferry, ceiling, v_cruise } = *i;
+    let vl = 0.45 * v_max;
+    // A published cruise above 85 % of the top speed is a maximum cruise (transports), not the
+    // speed of best range that the row stands for: the usual 0.6 is kept then.
+    let vc = v_cruise.filter(|c| *c > vl && *c <= 0.85 * v_max).unwrap_or(0.6 * v_max);
     let fc = fuel * vc / ferry;
     let rows = [(Throttle::Loiter, vl, fuel / endurance), (Throttle::Cruise, vc, fc), (Throttle::Full, v_max, fc * pow(v_max / vc, 3.0))];
     Engine {
@@ -221,7 +226,7 @@ mod tests {
     #[test]
     fn propeller_drone_flies() {
         use storm_data::*;
-        let e = propeller("dbs:engine:p", "P", EngineKind::Piston, 1, &PropInputs { power: 710.0, fuel: 4.0, v_max: 41.67, endurance: 57_600.0, ferry: 600_000.0, ceiling: 5000.0 });
+        let e = propeller("dbs:engine:p", "P", EngineKind::Piston, 1, &PropInputs { power: 710.0, fuel: 4.0, v_max: 41.67, endurance: 57_600.0, ferry: 600_000.0, ceiling: 5000.0, v_cruise: None });
         let tr = |v| Traced::new(v, Source::Default, Confidence::Estimated);
         let p = Platform { key: "t".into(), name: "drone".into(), domain: Domain::Air, class: "tactical-drone".into(),
             nations: vec![], in_service: None, length: None, width: None, height: None, mass: Some(tr(16.5)), crew: None, max_speed: None, rcs: None,

@@ -108,6 +108,11 @@ impl Engine {
                     let until = Tick(t.0 + (EVADE_S / crate::time::TICK_S) as u64);
                     self.world.resource_mut::<super::missions::Plans>().reflexes.evading.insert(u.id, (m.id, u.cmd_alt));
                     if let Some(&e) = self.index.get(&u.id) && let Some(mut x) = self.world.get_mut::<Unit>(e) {
+                        // Lot M13 (point 3.4): an aircraft sent to a point takes its transit up again
+                        // after the evasion (it stayed where the evasion ended, orbiting).
+                        if let Task::Goto { lat, lon, speed } = x.task && matches!(x.mission, super::Mission::None) {
+                            x.mission = super::Mission::Transit { lat, lon, speed };
+                        }
                         x.task = Task::Evade { hdg, until };
                         if radar { x.cmd_alt = (u.alt - 2000.0).max(300.0); }
                     }

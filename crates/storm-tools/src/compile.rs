@@ -159,7 +159,7 @@ fn fit_propeller(t: &Table, engines: &BTreeMap<String, Table>) -> Option<Result<
     let missing: Vec<&str> = need.iter().filter(|(_, v)| v.is_none_or(|v| v <= 0.0)).map(|(n, _)| *n).collect();
     if !missing.is_empty() { return Some(Err(format!("modèle hélice impossible, manque : {}", missing.join(", ")))); }
     let v = |i: usize| need[i].1.unwrap_or(0.0);
-    let eng = crate::perf::propeller(&ekey, s(e, "name"), kind, count, &crate::perf::PropInputs { power: v(0), fuel: v(1), v_max: v(2), endurance: v(3), ferry: v(4), ceiling: v(5) });
+    let eng = crate::perf::propeller(&ekey, s(e, "name"), kind, count, &crate::perf::PropInputs { power: v(0), fuel: v(1), v_max: v(2), endurance: v(3), ferry: v(4), ceiling: v(5), v_cruise: val(t, "speed_cruise") });
     let line = format!("modèle hélice ({}) : croisière {:.0} km/h, débits {:.2e} à {:.2e} kg/s, poussée {:.1} N", crate::perf::PROP_MODEL,
         eng.performance[1].speed * 3.6, eng.performance[0].consumption, eng.performance[2].consumption, eng.thrust_military.unwrap_or(0.0));
     Some(Ok((eng, line)))
