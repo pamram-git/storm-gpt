@@ -1511,6 +1511,20 @@ function drawPlans(v) {
   const lz = v && v.loiter ? v.loiter : [];
   const lzones = lz.map((z) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring(z.lon, z.lat, z.radius_km * 1000)] } }));
   for (const z of lz) labels.push({ type: 'Feature', properties: { t: `${z.name} · ${t('loiter.label')}` }, geometry: { type: 'Point', coordinates: [z.lon, z.lat] } });
+  // Lot M11: zones being mined (dashed) and the mines the side knows (dots).
+  for (const z of (v && v.lays) || []) {
+    lzones.push({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring(z.lon, z.lat, z.radius_km * 1000)] } });
+    labels.push({ type: 'Feature', properties: { t: `${z.name} · ${t('mines.label')}` }, geometry: { type: 'Point', coordinates: [z.lon, z.lat] } });
+  }
+  const mpts = ((v && v.mines) || []).map((x) => ({ type: 'Feature', properties: { own: x.own ? 1 : 0 }, geometry: { type: 'Point', coordinates: [x.lon, x.lat] } }));
+  try {
+    const enemy = SIDE_C()[1] || '#b07a5a';
+    if (!map.getSource('mines')) {
+      map.addSource('mines', { type: 'geojson', data: fc(mpts) });
+      map.addLayer({ id: 'mines', type: 'circle', source: 'mines', paint: { 'circle-radius': 3, 'circle-color': ['case', ['==', ['get', 'own'], 1], c, enemy],
+        'circle-stroke-width': 1, 'circle-stroke-color': 'rgba(20,22,24,0.8)', 'circle-opacity': 0.9 } }, map.getLayer('selected') ? 'selected' : undefined);
+    } else { map.getSource('mines').setData(fc(mpts)); map.setPaintProperty('mines', 'circle-color', ['case', ['==', ['get', 'own'], 1], c, enemy]); }
+  } catch { /* style being replaced */ }
   try {
     if (!map.getSource('loiter_zones')) {
       map.addSource('loiter_zones', { type: 'geojson', data: fc(lzones) });
@@ -2170,7 +2184,13 @@ async function orderModel(map, point, lngLat, hit) {
       ...(subs.length ? [[0, t('btn.surface')], [20, t('btn.periscope')], [100, '100 m'], [200, '200 m']].map(([d, l]) => ({ label: `${t('card.ordered_depth')} ${l}`, run: () => each(subs, { kind: 'altitude', alt: -d }) })) : []),
       ...(ground.length ? [{ label: `${t('card.route')} : ${t('btn.roads')}`, run: () => each(ground, { kind: 'roads', level: 'on' }) }, { label: `${t('card.route')} : ${t('btn.off_road')}`, run: () => each(ground, { kind: 'roads', level: 'off' }) }] : []),
     ];
+    // Lot M12: the other selected ships replenish from this one when it carries fuel cargo.
+    let cargo = null;
+    try { const card = await tauri.core.invoke('sim_unit', { id }); cargo = card && card.alive && card.cargo_t > 0 ? card.cargo_t : null; } catch { /* none */ }
+    const receivers = rows.filter((r) => r.alive && r.id !== id && r.domain === 'Surface').map((r) => r.id);
     const sectors = [
+      ...(cargo != null && m.side === 0 ? [{ icon: '⛽', label: t('rad.replenish_n', receivers.length), disabled: !receivers.length,
+        run: () => { each(receivers, { kind: 'replenish', target: id }); notice(t('replenish.sent', receivers.length, m.name)); } }] : []),
       { icon: '▣', label: t('rad.select'), run: () => select(map, id) },
       { icon: '≡', label: t('rad.similar'), run: () => selectSimilar(map, id) },
       { icon: '⋯', label: t('rad.formation'), disabled: !SIM.memberOf.has(id), run: () => selectFormation(map, SIM.memberOf.get(id)) },
@@ -2183,16 +2203,23 @@ async function orderModel(map, point, lngLat, hit) {
   }
   const ids = ownSelection();
   // Lot P10.96: one selected unit with a loitering munition may send it to search around here.
-  let loiter = [];
+  let loiter = [], mines = [], dip = null;
   if (ids.length === 1) {
     try {
       const u = await tauri.core.invoke('sim_unit', { id: ids[0] });
       loiter = (u && u.weapons || []).filter((w) => w.loiter && !w.out && w.ready > 0).flatMap((w) => [1, 2, 3, 5].map((km) => ({
         label: `${w.name} · ${t('loiter.radius', km)}`, run: () => loiterHere(ids[0], w, lngLat, km * 1000) })));
+      // Lot M11: lay the unit's mines around here (all of them, in a zone of 0.5 to 2 km).
+      mines = (u && u.weapons || []).filter((w) => w.mine && !w.out && w.ready + w.reserve > 0).flatMap((w) => [0.5, 1, 2].map((km) => ({
+        label: `${w.name} · ${t('loiter.radius', km)} · ${t('mines.count', w.ready + w.reserve)}`, run: () => layMinesHere(ids[0], w, lngLat, km * 1000, w.ready + w.reserve) })));
+      // Lot M12: a helicopter with a dipping sonar dips it here.
+      if (u && u.dipping != null) dip = { icon: '⤓', label: t('rad.dip'), run: () => dipHere(ids[0], lngLat) };
     } catch { /* none */ }
   }
   return { head: `${dm(lngLat.lat, 'N', 'S')} · ${dm(lngLat.lng, 'E', t('dir.w_letter'))}`, sectors: [
     ...(loiter.length ? [{ icon: '◌', label: t('rad.loiter'), sub: loiter }] : []),
+    ...(mines.length ? [{ icon: '⁘', label: t('rad.mines'), sub: mines }] : []),
+    ...(dip ? [dip] : []),
     { icon: '➤', label: ids.length ? t('rad.go_n', ids.length) : t('rad.go'), disabled: !ids.length, run: () => SIM.moveSelection(lngLat) },
     { icon: '⚑', label: t('rad.new_mission'), sub: ['air_patrol', 'sweep', 'strike', 'recon', 'sea_patrol', 'asw_patrol', 'ground_attack', 'ground_defend'].map((k) => ({ label: t(`mk.${k}`), run: () => missionHere(k, lngLat, ids) })) },
     { icon: '≈', label: t('rad.point'), run: () => pointInfo(map, lngLat) },
@@ -2219,6 +2246,18 @@ async function missionHere(kind, ll, ids) {
     notice(ids.length ? t('mission.created_assigned', ids.length) : t('mission.created'));
     refreshPlans();
   } catch (err) { report('mission', err); }
+}
+
+/** Lay mines in a zone (lot M11). */
+function layMinesHere(unit, w, ll, radius, count) {
+  tauri.core.invoke('sim_order', { seq: ++SIM.seq, unit, kind: 'lay_mines', launcher: w.launcher, lat: ll.lat, lon: ll.lng, radius, salvo: count })
+    .then(() => { notice(t('mines.sent', count, fmtNum(radius / 1000, 1))); setTimeout(refreshPlans, 400); }).catch((err) => report('mines', err));
+}
+
+/** Dip a helicopter's sonar at a point (lot M12). */
+function dipHere(unit, ll) {
+  tauri.core.invoke('sim_order', { seq: ++SIM.seq, unit, kind: 'dip', lat: ll.lat, lon: ll.lng })
+    .then(() => notice(t('dip.sent'))).catch((err) => report('dip', err));
 }
 
 /** Send a loitering munition to search a zone (lot P10.96): refused beyond its reach. */

@@ -477,6 +477,10 @@ pub const SENSOR_KIT_MODEL: &str = "sensor-kit-v1";
 /// - IRST: zoom such that a reference fighter (rear signature SEEKER_REF_IR) is seen at the
 ///   published rear-aspect range: zoom = (range / SEEKER_REF_IR)².
 pub const SONAR_SL_DEFAULT: f64 = 220.0;
+
+/// Type code of a mine-hunting sonar (lot M11), read by the scenario loader.
+pub const MINE_HUNTING_CODE: u32 = 5091;
+
 pub const SONAR_REACH_HULL: f64 = 30_000.0;
 pub const SONAR_REACH_TOWED: f64 = 60_000.0;
 pub const ESM_REACH: f64 = 500_000.0;
@@ -564,6 +568,35 @@ fn sensors_of(t: &Table) -> (Vec<Sensor>, Vec<String>) {
                 twins.push(p.key.clone());
                 extra.push(p);
             }
+        }
+        // Lot M12: a dipping sonar, active with a passive twin, lowered to its published depth
+        // (a helicopter hovering low over the water uses it).
+        "sonar-dipping" => {
+            if base.range_max.is_none() {
+                base.range_max = Some(Traced::new(SONAR_REACH_HULL, Source::Reconstructed { class: 'C', origin: SENSOR_KIT_MODEL.into() }, Confidence::Estimated));
+            }
+            let depth = tr("immersion_max").map(|d| d.value).unwrap_or(0.0);
+            let sl = tr("source_level");
+            let params = |sl: f64| SonarParams { source_level_db: sl, pulse_length: 0.0, directivity_db: 0.0, recognition_active_db: 0.0, recognition_passive_db: 0.0,
+                machinery_distance: 0.0, tow_length: 0.0, depth_min: 0.0, depth_max: depth, convergence_zones: 0 };
+            let mut d = blank_detail(5033);
+            d.resolution_range = 50.0;
+            d.resolution_angle = 2.0 * storm_core::math::DEG;
+            d.sonar = Some(params(sl.as_ref().map(|x| x.value).unwrap_or(SONAR_SL_DEFAULT)));
+            base.detail = Some(kit(d, sl.as_ref()));
+            let mut p = base.clone();
+            p.key = format!("{}-passive", base.key);
+            p.name = format!("{} (écoute)", base.name);
+            let mut pd = blank_detail(5031);
+            pd.resolution_angle = 2.0 * storm_core::math::DEG;
+            pd.sonar = Some(params(0.0));
+            p.detail = Some(kit(pd, None));
+            twins.push(p.key.clone());
+            extra.push(p);
+        }
+        // Lot M11: a mine-hunting sonar; the engine gives it its reach and its search rule.
+        "sonar-mine-hunting" => {
+            base.detail = Some(kit(blank_detail(MINE_HUNTING_CODE), None));
         }
         "esm-naval" | "esm-airborne" | "esm-surveillance" => {
             if base.range_max.is_none() {
@@ -985,6 +1018,9 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
                     Ok((e, tanks, line)) => {
                         let src = || Source::Reconstructed { class: 'C', origin: SEA_MODEL.into() };
                         p.propulsion = Some(Traced::new(e, src(), Confidence::Estimated));
+                        let mut tanks = tanks;
+                        // Lot M12: fuel carried for the other ships (replenishment at sea).
+                        if let Some(cg) = traced(&t, "cargo_fuel").filter(|c| c.value > 0.0) { tanks.push(Tank { kind: FuelKind::Cargo, capacity: cg.value }); }
                         p.fuel = Some(Traced::new(tanks, src(), Confidence::Estimated));
                         sea_lines.push(format!("- **{}** : {line}.", p.name));
                     }

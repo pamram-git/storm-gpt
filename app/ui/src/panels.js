@@ -1252,6 +1252,10 @@ async function refreshCard() {
         + `<small class="${gc}">${Math.round(100 * f)} %${b > 0 ? ` · bingo ${n0(u.bingo)} kg` : ''}</small></div>`;
     }
     if (u.battery_max > 0) row(t('card.battery'), `${Math.round(100 * u.battery / u.battery_max)} %`);
+    // Lots M11-M12: fuel cargo, dipping sonar, minelaying.
+    if (u.cargo_t != null) row(t('card.cargo'), `${n0(u.cargo_t)} t`);
+    if (u.dipping != null) row(t('card.dipping'), t(u.dipping ? 'dip.lowered' : 'dip.raised'));
+    if (u.laying != null) row(t('card.laying'), t('mines.count', u.laying));
     const own = m.side === 0 && u.alive;
     let emcon = '';
     if (u.sensors.length) {

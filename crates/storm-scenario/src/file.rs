@@ -102,7 +102,16 @@ pub struct ScenarioFile {
     /// End of the scenario (lot 131): end time and optional conditions.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub end: Option<EndFileSpec>,
+    /// Minefields laid before the start (lot M11).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub minefield: Vec<MinefieldFileSpec>,
 }
+
+/// A minefield laid before the start (lot M11): side, mine (base key or name), centre in degrees,
+/// radius in km, number of mines; laid where the sea floor suits the mine.
+#[derive(Debug, Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct MinefieldFileSpec { pub side: String, pub weapon: String, pub lat: f64, pub lon: f64, pub radius_km: f64, pub count: u32 }
 
 /// End of the scenario (lot 131), every field optional, the first condition reached ending it:
 /// `at` (UTC end time) or `hours` (after the start); `objectives` = "blue", "red", "any" or
@@ -695,6 +704,10 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             if let Some(sid) = ship { e.embark(id, sid).map_err(|m| format!("unit {}: {m}", u.name))?; }
             models::fit_sensors(&mut e, base, &mut sensor_cache, id, p, emcon)?;
             crate::arms::fit_weapons(&mut e, base, &mut sensor_cache, id, p, u.loadout.as_deref(), u.stores.as_deref())?;
+            // Lot M12: a replenishment ship carries fuel for the others.
+            if let Some(cargo) = p.fuel.as_ref().map(|f| f.value.iter().filter(|t| t.kind == storm_data::FuelKind::Cargo).map(|t| t.capacity).sum::<f64>()).filter(|c| *c > 0.0) {
+                e.set_cargo(id, cargo)?;
+            }
             if let Some(r) = &u.roe {
                 let level = storm_core::engine::weapons::RoeLevel::parse(r).ok_or_else(|| format!("unit {}: unknown roe {r:?}", u.name))?;
                 e.schedule(Tick(0), Command::SetRoe { unit: id, level });
@@ -766,6 +779,12 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             *items.entry(w).or_insert(0) += st.count;
         }
         e.set_base_stock(&b.name, b.lat * DEG, b.lon * DEG, items);
+    }
+    // Minefields laid before the start (lot M11).
+    for m in &f.minefield {
+        let side = match m.side.as_str() { "blue" | "bleu" => 0, "red" | "rouge" => 1, s => return Err(format!("minefield: unknown side {s:?}")) };
+        let w = crate::arms::weapon_index(&mut e, base, &mut sensor_cache, &m.weapon).ok_or_else(|| format!("minefield: unknown weapon {:?}", m.weapon))?;
+        e.add_minefield(side, w, m.lat * DEG, m.lon * DEG, m.radius_km * 1000.0, m.count)?;
     }
     // Magazines of the carriers (lot 123 ter).
     for u in f.unit.iter().filter(|u| !u.stock.is_empty()) {

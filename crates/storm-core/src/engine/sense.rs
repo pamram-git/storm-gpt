@@ -26,7 +26,9 @@ use std::collections::BTreeMap;
 
 /// Kind of sensor, which decides the physics and what the detection tells.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-pub enum SensorKind { Radar, Esm, Visual, Infrared, SonarPassive, SonarActive }
+pub enum SensorKind { Radar, Esm, Visual, Infrared, SonarPassive, SonarActive,
+    /// Mine-hunting sonar (lot M11): it looks for mines only (`navalops`), never for units.
+    MineHunting }
 
 impl SensorKind {
     /// Bit of this kind in `Track::by`.
@@ -1214,6 +1216,9 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
         } else { 1.0 });
         for (slot, f) in list.iter().enumerate() {
             let Some(m) = models.0.get(f.model as usize) else { continue };
+            if m.kind == SensorKind::MineHunting { continue; }
+            // Lot M12: a dipping sonar works only while its helicopter hovers low over the water.
+            if doms[i] == AIR && m.sonar.is_some() && !super::navalops::dipping(s) { continue; }
             // Passive sensors are never "off" for emission control, only active ones.
             if !f.on && m.kind.emits() { continue; }
             let period = (m.scan.round() as u64).max(1);
@@ -1243,7 +1248,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                         let sonar = matches!(m.kind, SensorKind::SonarPassive | SensorKind::SonarActive);
                         // Sonar works in the water; every other sensor needs the line of sight.
                         if sonar {
-                            if doms[i] & (SURFACE | SUBSURFACE) == 0 { continue; }
+                            if doms[i] & (SURFACE | SUBSURFACE) == 0 && doms[i] != AIR { continue; }
                         } else {
                             if doms[j] == SUBSURFACE || doms[i] == SUBSURFACE && m.kind != SensorKind::Esm && s.alt < -20.0 { continue; }
                             if r > 4120.0 * (root_h[i] + root_h[j]) { continue; }

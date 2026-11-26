@@ -170,6 +170,16 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>, tpl: &T
     };
     // Lot P10.123 bis: naval mines are recorded in the base (published fits) but the engine does
     // not model mine laying or mine fields yet: no class, no target, not fired.
+    // Lot M11: a mine with a published charge is laid and fired by the engine.
+    if kind == "naval-mine" && traced("explosive_mass").is_some() {
+        let w = WeaponPhysics { warhead_mass: traced("warhead_mass"), explosive_mass: tnt(traced("explosive_mass"), traced("tnt_factor")), class: Some(WeaponClass::Mine),
+            guidance: Some(g), targets: [false, true, false, true], range_max: traced("depth_max"), range_min: traced("depth_min"), speed: traced("lay_speed_ship"),
+            rate_of_fire: None, kinematics: None, seeker_range: None, cep: traced("lay_speed_submarine"), mass: traced("mass"), endurance: None, single_shot_pk: None };
+        let line = format!("mine de fond à influences, fonds de {} à {} m, charge {} kg TNT",
+            traced("depth_min").map(|d| format!("{:.0}", d.value)).unwrap_or_else(|| "?".into()), traced("depth_max").map(|d| format!("{:.0}", d.value)).unwrap_or_else(|| "?".into()),
+            w.explosive_mass.as_ref().map(|e| format!("{:.0}", e.value)).unwrap_or_else(|| "?".into()));
+        return (w, line);
+    }
     if kind == "naval-mine" {
         let w = WeaponPhysics { warhead_mass: traced("warhead_mass"), explosive_mass: None, class: None, guidance: None, targets: [false; 4],
             range_max: None, range_min: None, speed: None, rate_of_fire: None, kinematics: None, seeker_range: None, cep: None, mass: traced("mass"), endurance: None, single_shot_pk: None };

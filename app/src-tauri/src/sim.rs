@@ -1021,7 +1021,7 @@ pub fn sim_control(sim: tauri::State<'_, Sim>, paused: Option<bool>, level: Opti
 #[allow(clippy::too_many_arguments)]
 pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, lat: Option<f64>, lon: Option<f64>, speed: Option<f64>,
                  level: Option<String>, launcher: Option<u16>, contact: Option<u32>, salvo: Option<u32>, alt: Option<f64>, mission: Option<u32>,
-                 radius: Option<f64>) -> Result<(), String> {
+                 radius: Option<f64>, target: Option<u32>) -> Result<(), String> {
     use storm_core::engine::weapons::{Aim, RoeLevel};
     let id = UnitId(unit);
     // Lot P6.10: orders to a formation (`unit` is then the formation number).
@@ -1091,6 +1091,12 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
         "radio" => Command::SetRadioSilence { unit: id, on: level.as_deref() == Some("on") },
         "goto" => Command::Goto { unit: id, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG, speed: speed.unwrap_or(f64::INFINITY) },
         "stop" => Command::Stop { unit: id },
+        // Lot M11: lay mines of a launcher in a zone (centre in degrees, radius m, number `salvo`).
+        "lay_mines" => Command::LayMines { unit: id, launcher: launcher.ok_or("launcher")?, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG,
+            radius: radius.ok_or("radius")?, count: salvo.unwrap_or(u32::MAX).max(1) },
+        // Lot M12: replenish from a friendly ship carrying fuel; dip the sonar at a point.
+        "replenish" => Command::Replenish { unit: id, tanker: UnitId(target.ok_or("target")?) },
+        "dip" => Command::Dip { unit: id, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG },
         "emcon" => {
             let k = level.ok_or("level")?;
             Command::SetEmcon { unit: id, level: storm_core::engine::sense::Emcon::parse(&k).ok_or_else(|| format!("unknown emission state {k}"))? }
@@ -1262,6 +1268,12 @@ pub struct UnitCard {
     /// minutes left before it is back (`None`: not repaired, a vehicle immobilised or disarmed).
     status: &'static str,
     out_min: Option<f64>,
+    /// Lot M12: fuel cargo left for the other ships (t), when the unit carries some; whether it
+    /// has a dipping sonar and, if so, whether it is lowered (hovering low).
+    cargo_t: Option<f64>,
+    dipping: Option<bool>,
+    /// Lot M11: mines laid so far and left to lay by its laying order.
+    laying: Option<u32>,
 }
 
 #[derive(serde::Serialize)]
@@ -1427,6 +1439,8 @@ pub struct WeaponRow {
     busy: bool,
     /// A loitering munition (lot P10.96): it is sent to search a zone.
     loiter: bool,
+    /// A naval mine (lot M11): it is laid in a zone.
+    mine: bool,
 }
 
 #[derive(serde::Serialize)]
@@ -1492,7 +1506,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
         let sensors = e.fits(u.id).iter().filter_map(|f| {
             let m = e.sensor_model(f.model)?;
             use storm_core::engine::sense::SensorKind as K;
-            let kind = match m.kind { K::Radar => "sensor.radar", K::Esm => "sensor.esm", K::Visual => "sensor.visual", K::Infrared => "sensor.ir", K::SonarActive => "sensor.sonar_active", K::SonarPassive => "sensor.sonar_passive" };
+            let kind = match m.kind { K::Radar => "sensor.radar", K::Esm => "sensor.esm", K::Visual => "sensor.visual", K::Infrared => "sensor.ir", K::SonarActive => "sensor.sonar_active", K::SonarPassive => "sensor.sonar_passive", K::MineHunting => "sensor.mine_hunting" };
             Some(SensorRow { name: sensor_name(&m.name), kind: kind.into(), on: f.on, emits: m.kind.emits(), range_km: m.range_max / 1000.0, r50_km: m.radar.map(|r| r.r50_5m2 / 1000.0).unwrap_or(0.0) })
         }).collect();
         use storm_core::engine::damage::{SysKind, SysState};
@@ -1502,11 +1516,11 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             (storm_core::engine::damage::SysKind::Launcher(j), SysState::Damaged { .. } | SysState::Destroyed) => Some(j), _ => None }).collect()).unwrap_or_default();
         let weapons = e.arsenal(u.id).map(|a| a.launchers.iter().enumerate().filter_map(|(j, l)| {
             let m = e.weapon_model(l.weapon)?;
-            let kind = match m.kind { K::Missile => "wk.missile", K::Gun => "wk.gun", K::Rocket => "wk.rocket", K::Bomb => "wk.bomb", K::Torpedo => "wk.torpedo", K::Decoy => "wk.decoy", K::Other => "wk.other", K::Indirect => "wk.indirect", K::Contact => "wk.contact" };
+            let kind = match m.kind { K::Missile => "wk.missile", K::Gun => "wk.gun", K::Rocket => "wk.rocket", K::Bomb => "wk.bomb", K::Torpedo => "wk.torpedo", K::Decoy => "wk.decoy", K::Other => "wk.other", K::Indirect => "wk.indirect", K::Contact => "wk.contact", K::Mine => "wk.mine" };
             let stores: u32 = a.stores.iter().filter(|s| s.weapon == l.weapon).map(|s| s.count).sum();
             Some(WeaponRow { launcher: j as u16, name: m.name.clone(), kind: kind.into(), ready: l.ready, reserve: l.reserve + stores,
                              range_km: m.range_max.map(|r| r / 1000.0), out: out_launchers.contains(&(j as u16)), busy: l.salvo.is_some(),
-                             loiter: e.loiter_endurance(l.weapon).is_some() })
+                             loiter: e.loiter_endurance(l.weapon).is_some(), mine: m.kind == K::Mine })
         }).collect()).unwrap_or_default();
         let damage = hull.map(|h| DamageView {
             lost: (h.dp_lost / h.dp_max).min(1.0), flooding: h.flooding(), fires: h.zones.iter().filter(|z| z.fire > 0.0).count() as u32,
@@ -1543,7 +1557,11 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         mission: e.mission_of(u.id).and_then(|m| e.missions().get(&m).map(|x| (m, x.name.clone()))),
                         emcon_want: e.emcon_want_label(u.id), emcon_from: e.emcon_wanted(u.id).map(|(l, _)| level_words(e, l)),
                         reflexes: e.reflexes_on(u.side), auto_rtb: matches!(u.motion, Motion::Air(_)) && u.home.is_some(),
-                        status: status_word(e.status(u.id)), out_min: out_minutes(e, u.id) })
+                        status: status_word(e.status(u.id)), out_min: out_minutes(e, u.id),
+                        cargo_t: e.naval_ops().cargo.get(&u.id).map(|c| c / 1000.0),
+                        dipping: e.fits(u.id).iter().any(|f| matches!(u.motion, Motion::Air(_)) && e.sensor_model(f.model).is_some_and(|m| m.sonar.is_some_and(|s| s.depth > 0.0)))
+                            .then(|| storm_core::engine::navalops::dipping(&u)),
+                        laying: e.naval_ops().lays.get(&u.id).map(|l| l.left) })
     })
 }
 
@@ -2318,7 +2336,11 @@ pub struct PlanObjective {
 }
 
 #[derive(serde::Serialize)]
-pub struct PlansView { phase: u32, missions: Vec<PlanMission>, objectives: Vec<PlanObjective>, loiter: Vec<LoiterZone>, bases: Vec<BaseView> }
+pub struct PlansView { phase: u32, missions: Vec<PlanMission>, objectives: Vec<PlanObjective>, loiter: Vec<LoiterZone>, bases: Vec<BaseView>, mines: Vec<MineMark>, lays: Vec<LoiterZone> }
+
+/// A mine the player's side knows (lot M11): position (degrees), whether it is its own.
+#[derive(serde::Serialize)]
+pub struct MineMark { lat: f64, lon: f64, own: bool }
 
 /// An air base for resupply (lot P10.98): its index (orders), name, position (degrees), stock.
 #[derive(serde::Serialize)]
@@ -2335,7 +2357,8 @@ pub struct LoiterZone { lat: f64, lon: f64, radius_km: f64, munition: u32, name:
 #[tauri::command(async)]
 pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
     use storm_core::engine::missions::{MissionKind as K, MissionState as S, ObjectiveKind as O};
-    sim.inspect(|e| {
+    let names = sim.names();
+    sim.inspect(move |e| {
         let missions = e.missions().values().rev().filter(|m| m.side == PLAYER_SIDE).map(|m| {
             let z = m.kind.zone();
             let alt = match m.kind { K::AirPatrol { alt, .. } | K::Sweep { alt, .. } | K::Strike { alt, .. } | K::Sead { alt, .. } => Some(alt), _ => None };
@@ -2371,7 +2394,12 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
                 .map(|(w, n)| StockRow { weapon: *w, name: e.weapon_model(*w).map(|m| m.name.clone()).unwrap_or_default(), count: *n }).collect()).unwrap_or_default();
             BaseView { index: i as u16, name: b.0.clone(), lat: b.1 / DEG, lon: b.2 / DEG, stock }
         }).collect();
-        PlansView { phase: e.phase(PLAYER_SIDE), missions, objectives, loiter, bases }
+        // Lot M11: mines known to the player's side, and the zones its units are mining.
+        let ops = e.naval_ops();
+        let mines = ops.known_to(PLAYER_SIDE).map(|m| MineMark { lat: m.lat / DEG, lon: m.lon / DEG, own: m.side == PLAYER_SIDE }).collect();
+        let lays = ops.lays.iter().filter(|(u, _)| e.unit(**u).is_some_and(|x| x.side == PLAYER_SIDE)).map(|(u, l)| LoiterZone { lat: l.lat / DEG, lon: l.lon / DEG,
+            radius_km: l.radius / 1000.0, munition: u.0, name: names.get(&u.0).cloned().unwrap_or_default() }).collect();
+        PlansView { phase: e.phase(PLAYER_SIDE), missions, objectives, loiter, bases, mines, lays }
     })
 }
 

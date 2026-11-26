@@ -41,7 +41,11 @@ pub enum WeaponKind { Missile, Gun, Rocket, Bomb, Torpedo, Decoy, Other,
     Indirect,
     /// Explosive charge of the unit itself (lot P10.103 ter): the unit closes on its target and blows
     /// up within `RAM_RADIUS` of it (explosive drone boat).
-    Contact }
+    Contact,
+    /// Naval mine (lot M11), laid on the sea floor and fired by a ship's signature (`navalops`).
+    /// It engages nothing by fire: `range_max` is nil; `range_min` holds the laying depths
+    /// (min, max, m), `speed` the top laying speed of a surface ship, `cep[0]` that of a submarine.
+    Mine }
 
 /// Distance between a contact-charge unit and its target at which it touches the hull and blows
 /// up (m, lot P10.103 ter). Game hypothesis: positions are hull centres, and a boat steered on a
@@ -740,6 +744,13 @@ pub enum Event {
     BackInAction { t: Tick, unit: UnitId },
     /// A contact-charge unit blows up against its target (lot P10.103 ter).
     Rammed { t: Tick, unit: UnitId, target: UnitId },
+    /// Lot M11: a mine laid; a mine fires under a unit at `miss` metres (slant); a minehunter
+    /// neutralises a mine.
+    MineLaid { t: Tick, unit: UnitId, mine: u32 },
+    MineFired { t: Tick, mine: u32, target: UnitId, miss: f64 },
+    MineCleared { t: Tick, unit: UnitId, mine: u32 },
+    /// Lot M12: a ship has replenished `kg` of fuel from a tanker.
+    Replenished { t: Tick, unit: UnitId, tanker: UnitId, kg: f64 },
 }
 
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

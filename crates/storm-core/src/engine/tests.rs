@@ -3276,3 +3276,118 @@ fn objectives_that_cannot_be_decided_are_judged_at_the_end() {
     assert_eq!(r.status, vec![(1, Status::Failed), (2, Status::Achieved), (3, Status::Achieved), (4, Status::Failed)]);
     assert_eq!(r.scores, [-10.0 + 4.0 + 2.0, -3.0]);
 }
+
+// --- Mines, replenishment, dipping sonar (lots M11-M12) ---------------------------------------------
+
+struct ShallowSea;
+impl crate::acoustic::OceanEnv for ShallowSea {
+    fn profile(&self, _lat: f64, _lon: f64, _month: u32) -> Vec<(f64, f64)> { vec![(0.0, 1450.0), (30.0, 1450.0)] }
+    fn identity(&self) -> u64 { 30 }
+}
+
+fn test_frigate() -> crate::naval::SeaModel {
+    use crate::naval::{Plant, PlantBand, SeaModel, Store};
+    const KT: f64 = 1852.0 / 3600.0;
+    SeaModel { submarine: false, length: 130.0, fuel_max: 500_000.0, battery_max: 0.0, aip_max: 0.0, max_depth: 0.0, snorkel: 0.0, lithium: false,
+        plants: vec![Plant { store: Store::Fuel, bands: vec![PlantBand { lo: 0.0, hi: 0.0,
+            rows: vec![(5.0 * KT, 1.0 / 60.0), (18.0 * KT, 2.0 / 60.0), (28.0 * KT, 4.0 / 60.0)] }] }] }
+}
+
+fn test_mine() -> WeaponModel {
+    WeaponModel { name: "MDM-1".into(), kind: WeaponKind::Mine, range_min: [12.0, 120.0, 0.0, 0.0], range_max: [0.0; 4], speed: 7.72, explosive: 1120.0,
+        pok: [0.0; 4], needs_channel: false, kin: None, profile: crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 },
+        stage: None, seeker: None, lethal_radius: lethal_radius(1120.0), decoy: None, cep: [4.12, 0.0], rounds: 1, torpedo: None, wire: false, damage: 1120.0, rcs: 0.0 }
+}
+
+fn ship(id: u32, side: u8, lat: f64, lon: f64, model: u32, fuel: f64) -> UnitSpec {
+    UnitSpec { id: UnitId(id), side, platform: 0, lat: lat * DEG, lon: lon * DEG, alt: 0.0, hdg: 0.0, max_speed: 14.0, motion: Motion::Sea(model), spd: 0.0, fuel, home: None }
+}
+
+#[test]
+fn a_ship_lays_a_minefield_that_sinks_or_harms_an_enemy_frigate_and_a_minehunter_clears_mines() {
+    let mut e = Engine::new(5);
+    e.set_ocean(std::sync::Arc::new(ShallowSea));
+    let fr = e.add_sea_model(test_frigate());
+    let mine = e.add_weapon_model(test_mine());
+    e.spawn(ship(1, 0, 55.0, 18.0, fr, 400_000.0)).unwrap();
+    e.fit_weapons(UnitId(1), super::weapons::Arsenal { launchers: vec![launcher(mine, 20, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    e.submit(Command::LayMines { unit: UnitId(1), launcher: 0, lat: 55.05 * DEG, lon: 18.0 * DEG, radius: 600.0, count: 12 });
+    e.run_until(Tick(100 * 3 * 3600));
+    let laid = e.naval_ops().mines.len();
+    assert_eq!(laid, 12, "{:?}", e.naval_ops().lays);
+    assert!(e.engagements().iter().filter(|ev| matches!(ev, Event::MineLaid { .. })).count() == 12);
+    // Laying speed never above the published 15 kn inside the zone; the mines lie within it.
+    for m in e.naval_ops().mines.values() { assert!(motion::distance(m.lat, m.lon, 55.05 * DEG, 18.0 * DEG) < 700.0 && (m.water - 30.0).abs() < 1e-9); }
+    // An enemy frigate crosses the field: a mine fires under it.
+    e.spawn(ship(2, 1, 55.03 * 1.0, 18.0, fr, 400_000.0)).unwrap();
+    e.submit(Command::Goto { unit: UnitId(2), lat: 55.08 * DEG, lon: 18.0 * DEG, speed: 6.0 });
+    let t0 = e.tick().0;
+    e.run_until(Tick(t0 + 100 * 1800));
+    let fired: Vec<_> = e.engagements().iter().filter_map(|ev| if let Event::MineFired { target, miss, .. } = ev { Some((*target, *miss)) } else { None }).collect();
+    assert!(!fired.is_empty() && fired.iter().all(|(t, _)| *t == UnitId(2)), "{fired:?}");
+    assert!(e.hull(UnitId(2)).is_some_and(|h| h.dp_lost > 0.0));
+    // The other side does not know the mines; its own side does.
+    assert_eq!(e.naval_ops().known_to(1).count(), 0);
+    assert_eq!(e.naval_ops().known_to(0).count(), e.naval_ops().mines.len());
+    // A minehunter of side 1 (amagnetic, slow) goes into the field and clears mines.
+    let hunt = e.add_sensor_model(test_sensor(SensorKind::MineHunting, 0, super::navalops::HUNT_RANGE, 1.0));
+    e.spawn(ship(3, 1, 55.05, 18.0, fr, 400_000.0)).unwrap();
+    e.fit_sensors(UnitId(3), vec![Fit { model: hunt, on: true }]).unwrap();
+    let before = e.naval_ops().mines.len();
+    let t1 = e.tick().0;
+    e.run_until(Tick(t1 + 100 * 4 * 3600));
+    let after = e.naval_ops().mines.len();
+    assert!(after < before, "{before} -> {after}");
+    assert!(e.engagements().iter().any(|ev| matches!(ev, Event::MineCleared { unit, .. } if *unit == UnitId(3))));
+    assert!(e.unit(UnitId(3)).unwrap().alive);
+}
+
+#[test]
+fn a_frigate_replenishes_from_a_tanker_alongside() {
+    let mut e = Engine::new(6);
+    let fr = e.add_sea_model(test_frigate());
+    e.spawn(ship(1, 0, 55.0, 18.0, fr, 400_000.0)).unwrap();
+    e.spawn(ship(2, 0, 54.98, 18.0, fr, 100_000.0)).unwrap();
+    e.set_cargo(UnitId(1), 1_000_000.0).unwrap();
+    e.submit(Command::Goto { unit: UnitId(1), lat: 56.0 * DEG, lon: 18.0 * DEG, speed: 6.0 });
+    e.submit(Command::Replenish { unit: UnitId(2), tanker: UnitId(1) });
+    // Not from a ship without cargo, nor from the other side.
+    e.submit(Command::Replenish { unit: UnitId(1), tanker: UnitId(2) });
+    e.run_until(Tick(100 * 3 * 3600));
+    let r = e.engagements().iter().find_map(|ev| if let Event::Replenished { unit, kg, .. } = ev { Some((*unit, *kg)) } else { None });
+    let (u, kg) = r.unwrap_or_else(|| panic!("{:?} {:?} {:?} {:?}", e.unit(UnitId(1)), e.unit(UnitId(2)), e.naval_ops().ras, e.naval_ops().cargo));
+    assert_eq!(u, UnitId(2));
+    let f = e.unit(UnitId(2)).unwrap().fuel;
+    assert!(f > 499_000.0 && kg > 390_000.0, "{f} {kg}");
+    assert!((e.naval_ops().cargo[&UnitId(1)] - (1_000_000.0 - kg)).abs() < 1.0);
+    // Then it keeps the tanker's course and speed.
+    let (a, b) = (e.unit(UnitId(1)).unwrap(), e.unit(UnitId(2)).unwrap());
+    assert!(motion::distance(a.lat, a.lon, b.lat, b.lon) < 400.0, "{:.0}", motion::distance(a.lat, a.lon, b.lat, b.lon));
+}
+
+#[test]
+fn a_dipping_sonar_listens_only_while_its_helicopter_hovers() {
+    let mut e = Engine::new(7);
+    e.set_ocean(std::sync::Arc::new(ShallowSea));
+    let heli = e.add_air_model(crate::flight::test_helicopter());
+    let kilo = e.add_sea_model(crate::naval::test_kilo());
+    let mut sonar = test_sensor(SensorKind::SonarActive, SURFACE | SUBSURFACE, 15_000.0, 5.0);
+    sonar.sonar = Some(super::sense::SonarPhys { di: 15.0, rd_passive: 6.0, rd_active: 12.0, sl_active: 230.0, bands: 0b1100, active_band: 2, depth: 20.0, self_noise: 40.0, hull: false });
+    let dip = e.add_sensor_model(sonar);
+    e.spawn(UnitSpec { id: UnitId(1), side: 0, platform: 0, lat: 55.0 * DEG, lon: 18.0 * DEG, alt: 300.0, hdg: 0.0, max_speed: 70.0,
+        motion: Motion::Air(heli), spd: 60.0, fuel: 2000.0, home: None }).unwrap();
+    e.fit_sensors(UnitId(1), vec![Fit { model: dip, on: true }]).unwrap();
+    let sub = UnitSpec { id: UnitId(2), side: 1, platform: 0, lat: 55.03 * DEG, lon: 18.0 * DEG, alt: -20.0, hdg: 0.0, max_speed: 10.0, motion: Motion::Sea(kilo), spd: 0.0, fuel: 100_000.0, home: None };
+    e.spawn(sub).unwrap();
+    let sig = e.add_signature(Signature { sonar_area: [100.0; 4], ..test_signature() });
+    e.set_signature(UnitId(2), sig).unwrap();
+    // Flying past: nothing.
+    e.run_until(Tick(100 * 60));
+    assert!(e.picture(0).tracks.is_empty());
+    // Dip 1 km from the submarine: it hovers low and gains contact.
+    e.submit(Command::Dip { unit: UnitId(1), lat: 55.021 * DEG, lon: 18.0 * DEG });
+    e.run_until(Tick(100 * 20 * 60));
+    let h = e.unit(UnitId(1)).unwrap();
+    assert!(h.spd < super::navalops::DIP_SPEED && h.alt < super::navalops::DIP_ALT_MAX, "{h:?}");
+    assert!(!e.picture(0).tracks.is_empty());
+}

@@ -174,6 +174,24 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                 };
                 (*at, ours || mine(*target), kind, t("log.direct_result", &[&w, &unit_name(*shooter), &unit_name(*target), &what]))
             }
+            // Lot M11-M12: mines and replenishment.
+            Event::MineLaid { t: at, unit, .. } => {
+                if !mine(*unit) { continue; }
+                (*at, true, "mines", t("log.mine_laid", &[&unit_name(*unit)]))
+            }
+            Event::MineFired { t: at, target, miss, .. } => {
+                let own = mine(*target);
+                if !own && viewer.is_some() && pic.as_ref().and_then(|p| p.track_of(*target)).is_none() { continue; }
+                (*at, own, "touche", t("log.mine_fired", &[&unit_name(*target), &format!("{miss:.0}")]))
+            }
+            Event::MineCleared { t: at, unit, .. } => {
+                if !mine(*unit) { continue; }
+                (*at, true, "mines", t("log.mine_cleared", &[&unit_name(*unit)]))
+            }
+            Event::Replenished { t: at, unit, tanker, kg } => {
+                if !mine(*unit) { continue; }
+                (*at, true, "logistique", t("log.replenished", &[&unit_name(*unit), &format!("{:.0}", kg / 1000.0), &unit_name(*tanker)]))
+            }
             Event::Arrival { .. } | Event::LockLost { .. } => continue,
         };
         out.push(Line { tick: at.0, text, own, kind });

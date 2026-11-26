@@ -22,6 +22,7 @@ pub mod combat;
 pub mod comms;
 pub mod logistics;
 pub mod missions;
+pub mod navalops;
 pub mod reflexes;
 pub mod motion;
 pub mod save;
@@ -211,6 +212,12 @@ pub enum Command {
     DefineObjective { id: u32, side: u8, kind: missions::PlayerObjective, value: f64, phase: u32 },
     /// The player removes one of the objectives he defined.
     RemoveObjective { id: u32 },
+    /// Lay `count` mines of launcher `launcher` in a zone (centre in radians, radius m), lot M11.
+    LayMines { unit: UnitId, launcher: u16, lat: f64, lon: f64, radius: f64, count: u32 },
+    /// Replenish fuel from a friendly ship carrying fuel cargo (lot M12).
+    Replenish { unit: UnitId, tanker: UnitId },
+    /// A helicopter goes to a point, hovers low and lowers its dipping sonar (lot M12).
+    Dip { unit: UnitId, lat: f64, lon: f64 },
 }
 
 impl Command {
@@ -220,7 +227,8 @@ impl Command {
             | Command::SetAltitude { unit, .. } | Command::Stop { unit } | Command::Patrol { unit, .. }
             | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. }
             | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } | Command::FireAt { unit, .. }
-            | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } | Command::Attack { unit, .. } | Command::CancelAttack { unit } | Command::SetRoads { unit, .. } | Command::ClearRoe { unit } => unit,
+            | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } | Command::Attack { unit, .. } | Command::CancelAttack { unit } | Command::SetRoads { unit, .. } | Command::ClearRoe { unit }
+            | Command::LayMines { unit, .. } | Command::Replenish { unit, .. } | Command::Dip { unit, .. } => unit,
             Command::SetDomainRoe { level: weapons::Level::Unit, unit, .. } => unit,
             Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. } => UnitId(u32::MAX),
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. }
@@ -346,7 +354,7 @@ fn schedule(rate: Rate) -> Schedule {
     s.set_executor(SingleThreadedExecutor::new());
     match rate {
         Rate::Hz10 => { s.add_systems((decks::deck_ops, motion::move_fast, weapons::step, weapons::apply_effects, combat::resolve_shots).chain()); }
-        Rate::Hz1 => { s.add_systems((motion::move_slow, motion::drop_finished_drives, combat::clear_smoke, comms::networks, sense::detect, damage::evolve, damage::repairs, sense::detect_munitions, weapons::auto_engage, combat::auto_fire).chain()); }
+        Rate::Hz1 => { s.add_systems((motion::move_slow, motion::drop_finished_drives, combat::clear_smoke, comms::networks, sense::detect, damage::evolve, damage::repairs, sense::detect_munitions, weapons::auto_engage, combat::auto_fire, navalops::naval_ops).chain()); }
         Rate::Hz100 | Rate::Hz01 => {} // filled by P3 (environment), P4 (sensors), P5 (weapons), P8 (AI)
     }
     s
@@ -398,6 +406,7 @@ impl Engine {
         world.insert_resource(damage::Closures::default());
         world.insert_resource(damage::Airbases::default());
         world.insert_resource(decks::Decks::default());
+        world.insert_resource(navalops::NavalOps::default());
         world.insert_resource(ends::Ends::default());
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(weapons::Attacks::default());
@@ -1397,6 +1406,54 @@ impl Engine {
             }
             return ok;
         }
+        // Lot M11-M12: laying mines, replenishing, dipping.
+        if let Command::LayMines { unit, launcher, lat, lon, radius, count } = c {
+            let ok = self.unit(unit).is_some_and(|u| u.alive) && count > 0 && radius > 0.0
+                && self.world.resource::<weapons::Arsenals>().0.get(&unit).and_then(|a| a.launchers.get(launcher as usize)).is_some_and(|l|
+                    self.world.resource::<weapons::WeaponModels>().0.get(l.weapon as usize).is_some_and(|m| m.kind == weapons::WeaponKind::Mine));
+            if ok {
+                let mut ops = self.world.resource_mut::<navalops::NavalOps>();
+                ops.ras.remove(&unit); ops.dips.remove(&unit);
+                ops.lays.insert(unit, navalops::Lay { launcher, lat, lon, radius: radius.clamp(200.0, 50_000.0), left: count, last: None, legs: 0 });
+                if let Some(&e) = self.index.get(&unit) {
+                    let mut u = self.world.get_mut::<Unit>(e).expect("indexed");
+                    u.task = Task::Goto { lat, lon, speed: u.max_speed }; u.cmd_spd = u.max_speed; u.mission = Mission::None;
+                }
+                self.world.resource_mut::<Drives>().0.remove(&unit);
+            }
+            return ok;
+        }
+        if let Command::Replenish { unit, tanker } = c {
+            let side = self.unit(unit).filter(|u| u.alive && matches!(u.motion, Motion::Sea(_))).map(|u| u.side);
+            let ok = side.is_some() && unit != tanker && self.unit(tanker).is_some_and(|k| k.alive && Some(k.side) == side)
+                && self.world.resource::<navalops::NavalOps>().cargo.get(&tanker).is_some_and(|c| *c > 0.0);
+            if ok {
+                let mut ops = self.world.resource_mut::<navalops::NavalOps>();
+                ops.lays.remove(&unit); ops.dips.remove(&unit);
+                ops.ras.insert(unit, navalops::Ras { tanker, received: 0.0, alongside: false });
+            }
+            return ok;
+        }
+        if let Command::Dip { unit, lat, lon } = c {
+            let dipping = self.world.resource::<sense::Fits>().0.get(&unit).is_some_and(|v| v.iter().any(|f|
+                self.world.resource::<sense::SensorModels>().0.get(f.model as usize).is_some_and(|m| m.sonar.is_some_and(|s| s.depth > 0.0))));
+            let ok = dipping && self.unit(unit).is_some_and(|u| u.alive && matches!(u.motion, Motion::Air(_)));
+            if ok {
+                let mut ops = self.world.resource_mut::<navalops::NavalOps>();
+                ops.lays.remove(&unit); ops.ras.remove(&unit);
+                ops.dips.insert(unit, (lat, lon));
+                if let Some(&e) = self.index.get(&unit) {
+                    let mut u = self.world.get_mut::<Unit>(e).expect("indexed");
+                    u.task = Task::Goto { lat, lon, speed: u.max_speed }; u.cmd_spd = u.max_speed; u.mission = Mission::None;
+                }
+            }
+            return ok;
+        }
+        // A new route takes the unit off its laying, replenishment or dip.
+        if matches!(c, Command::Goto { .. } | Command::Stop { .. } | Command::Patrol { .. } | Command::ReturnToBase { .. }) {
+            let mut ops = self.world.resource_mut::<navalops::NavalOps>();
+            if !ops.quiet() { let u = c.unit(); ops.lays.remove(&u); ops.ras.remove(&u); ops.dips.remove(&u); }
+        }
         if let Command::CancelAttack { unit } = c {
             return self.world.resource_mut::<weapons::Attacks>().0.remove(&unit).is_some();
         }
@@ -1550,6 +1607,8 @@ impl Engine {
                 // Air bases (lot P10.95): stocks, rearming, places, only when there are some.
                 .chain({ let b = self.world.resource::<damage::Airbases>(); if b.stocks.is_empty() && b.rearmed.is_empty() && b.shelter.is_empty() { Vec::new() }
                          else { bincode::serialize(&(&b.stocks, &b.rearmed, &b.shelter)).expect("air bases serialise") } }.chunks(8))
+                // Naval operations (lots M11-M12): mines, laying, cargo, replenishment, dips, only when there are some.
+                .chain({ let n = self.world.resource::<navalops::NavalOps>(); if n.quiet() && n.cargo.is_empty() { Vec::new() } else { bincode::serialize(n).expect("naval serialise") } }.chunks(8))
                 // Resupply (lot P10.98): manifests, cargo and shipments, only when something moves.
                 .chain({ let l = self.world.resource::<logistics::Logistics>(); if l.quiet() { Vec::new() }
                          else { bincode::serialize(&(&l.manifests, &l.freight, &l.journal)).expect("logistics serialise") } }.chunks(8)) {
@@ -1666,7 +1725,8 @@ fn apply(u: &mut Unit, c: Command) {
         Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
         Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } | Command::SetRoe { .. } | Command::SetSideRoe { .. }
         | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } | Command::PopSmoke { .. } | Command::FireAt { .. }
-        | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::Attack { .. } | Command::CancelAttack { .. } | Command::SetRoads { .. } | Command::DefineMission { .. } | Command::DefineResupply { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. } | Command::ClearRoe { .. } | Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. } => {} // applied by `exec`
+        | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::Attack { .. } | Command::CancelAttack { .. } | Command::SetRoads { .. } | Command::DefineMission { .. } | Command::DefineResupply { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. } | Command::ClearRoe { .. } | Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. }
+        | Command::LayMines { .. } | Command::Replenish { .. } | Command::Dip { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

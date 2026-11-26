@@ -86,6 +86,8 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
         // while its fuel tanks are (it then leaves only with half its tanks or more).
         let (runway, fuel) = u.home.map_or((true, true), |(la, lo, _)| env.closures.at(u.side, (la, lo)));
         if !runway || (!fuel && u.fuel < 0.5 * m.fuel_max) { return (n, ev); }
+        // Lot M12: no take-off from a flight deck in too heavy a sea.
+        if !env.decks.sea_allows(u, env.air, env.weather, env.tick) { return (n, ev); }
         if fuel { n.fuel = m.fuel_max; }
         n.alt = u.alt + 300.0;
         n.spd = m.v_loiter(n.alt);
@@ -199,7 +201,7 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
                 Mission::None | Mission::Transit { .. } => { n.cmd_spd = 0.0; n.mission = Mission::None; Task::Idle }
             };
         }
-        (Task::ReturnToBase, Some((lat, lon, _))) if dist <= REACHED && (!recovered || diverted) => {
+        (Task::ReturnToBase, Some((lat, lon, _))) if dist <= REACHED && (!recovered || diverted) && (diverted || env.decks.sea_allows(u, env.air, env.weather, env.tick)) => {
             // Landed: the turnaround starts.
             let (_, _, h) = u.home.expect("returning units have a home");
             n.lat = lat; n.lon = lon; n.alt = h; n.spd = 0.0; n.vs = 0.0; n.fuel = ns.fuel;

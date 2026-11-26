@@ -1,0 +1,442 @@
+//! Naval operations of lots M11 and M12 (decisions of P, 26/11/2026): mine warfare, replenishment
+//! at sea and dipping sonars.
+//!
+//! **Mines (M11, version 1, without sweeping).**
+//! - *Laying*: a ship, submarine or aircraft carrying mines is sent to lay them in a zone (centre,
+//!   radius, number). It goes to the zone, then crosses it on legs drawn inside it, at most at the
+//!   published laying speed of the mine (surface ship or submarine), and drops one mine every
+//!   `MINE_SPACING` metres where the sea floor lies within the mine's published depths. A mine is
+//!   armed `ARM_DELAY_S` after it is laid. A scenario may also lay minefields before the start.
+//! - *Firing*: a bottom influence mine fires under a ship or submarine of another side when the
+//!   target's signature reaches it: the slant distance from the mine to the keel falls under its
+//!   actuation radius. The mine is set to fire at the keel shock factor `KSF_DESIGN` against a
+//!   reference hull of `REF_LENGTH` metres; the actuation radius grows with the hull's length
+//!   (magnetic moment), with its speed (radiated noise), and shrinks for a minehunter (amagnetic
+//!   hull, `MCM_SIGNATURE`). The damage follows the keel shock factor KSF = √W / R at the burst
+//!   (W kg TNT, R m): nothing under `KSF_MIN`, the whole charge from `KSF_FULL`, linear between.
+//! - *Hunting*: a ship with a mine-hunting sonar finds the mines within `HUNT_RANGE` while it goes
+//!   no faster than `HUNT_SPEED` (a chance `HUNT_P` a second each); a mine found is known to its
+//!   side. A minehunter stopped or slow neutralises the known mines within `NEUTRALISE_RANGE`, one
+//!   at a time, in `NEUTRALISE_S` each (underwater vehicle and charge).
+//! - A side knows its own mines; the others see a mine only once found, or when it fires.
+//!
+//! **Replenishment at sea (M12).** A ship ordered to replenish from a friendly ship carrying fuel
+//! cargo takes station abeam of it and matches its course and speed; once within `RAS_DISTANCE`
+//! with the tanker no faster than `RAS_SPEED_MAX`, fuel flows at `RAS_RATE` until the receiver is
+//! full or the cargo empty, then the receiver keeps the tanker's course and speed.
+//!
+//! **Dipping sonar (M12).** A helicopter's dipping sonar works only while it hovers (slower than
+//! `DIP_SPEED`) low over the water (below `DIP_ALT_MAX`); a dip order sends the helicopter to a
+//! point where it stops and comes down to `DIP_ALT`.
+//!
+//! Simulation hypotheses (H), to be sourced: every constant below.
+
+use bevy_ecs::prelude::*;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+use super::sense::{self, Acoustics, Fits, SensorKind, SensorModels, AIR, SUBSURFACE, SURFACE};
+use super::weapons::{Arsenals, EngageLog, Event, Hit, Outcome, PendingEffects, WeaponKind, WeaponModels};
+use super::{Clock, Epoch, Motion, SeaModels, Task, Unit, UnitId};
+use crate::math;
+use crate::rng::{uniform, Stream};
+use crate::time::{Tick, TICK_S};
+
+/// Distance between two mines of a line (m).
+pub const MINE_SPACING: f64 = 150.0;
+/// Delay before a mine laid is armed (s): the layer leaves the field.
+pub const ARM_DELAY_S: f64 = 600.0;
+/// Keel shock factor at which a mine is set to fire against the reference hull.
+pub const KSF_DESIGN: f64 = 0.6;
+/// Keel shock factors of no damage and of the whole charge.
+pub const KSF_MIN: f64 = 0.1;
+pub const KSF_FULL: f64 = 1.0;
+/// Length of the reference hull (m): a frigate.
+pub const REF_LENGTH: f64 = 130.0;
+/// Speed of the reference hull (m/s, 10 kn): its radiated noise.
+pub const REF_SPEED: f64 = 5.14;
+/// Signature of a minehunter against the others (amagnetic hull, quiet propulsion).
+pub const MCM_SIGNATURE: f64 = 0.3;
+/// Draught of a surface ship as a share of its length (frigate 130 m: 5.9 m).
+pub const DRAUGHT_RATIO: f64 = 0.045;
+/// Reach of a mine-hunting sonar (m), top speed while hunting (m/s, 6 kn), chance a second to
+/// find a mine within reach.
+pub const HUNT_RANGE: f64 = 500.0;
+pub const HUNT_SPEED: f64 = 3.1;
+pub const HUNT_P: f64 = 0.02;
+/// Distance (m) at which a minehunter neutralises a known mine, time per mine (s).
+pub const NEUTRALISE_RANGE: f64 = 1000.0;
+pub const NEUTRALISE_S: f64 = 900.0;
+/// Replenishment: distance alongside (m), top speed of the tanker (m/s, 15 kn), fuel flow (kg/s:
+/// about 300 m³/h of diesel through one rig), station abeam (m).
+pub const RAS_DISTANCE: f64 = 120.0;
+pub const RAS_SPEED_MAX: f64 = 7.72;
+pub const RAS_RATE: f64 = 70.0;
+pub const RAS_ABEAM: f64 = 60.0;
+/// Dipping sonar: hover (m/s), top height of the hover (m), height of a dip order (m), distance at
+/// which a dip order stops the helicopter (m).
+pub const DIP_SPEED: f64 = 2.5;
+pub const DIP_ALT_MAX: f64 = 150.0;
+pub const DIP_ALT: f64 = 30.0;
+pub const DIP_ARRIVE: f64 = 300.0;
+
+/// A mine on the sea floor.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Mine {
+    pub id: u32,
+    pub side: u8,
+    /// Index in `WeaponModels`.
+    pub weapon: u32,
+    pub lat: f64,
+    pub lon: f64,
+    /// Depth of the sea floor where it lies (m, positive).
+    pub water: f64,
+    pub armed: Tick,
+    /// Sides that know it (bit per side).
+    pub known: u32,
+    pub laid_by: UnitId,
+}
+
+/// A laying order in progress.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Lay {
+    pub launcher: u16,
+    pub lat: f64,
+    pub lon: f64,
+    pub radius: f64,
+    /// Mines still to lay; position of the last one laid.
+    pub left: u32,
+    pub last: Option<(f64, f64)>,
+    /// Legs drawn so far (for the next point).
+    pub legs: u32,
+}
+
+/// A replenishment in progress: the tanker, and fuel received so far (kg).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Ras { pub tanker: UnitId, pub received: f64, pub alongside: bool }
+
+/// State of the naval operations (save format 22).
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct NavalOps {
+    pub mines: BTreeMap<u32, Mine>,
+    pub next_mine: u32,
+    pub lays: BTreeMap<UnitId, Lay>,
+    /// Mine being neutralised by each minehunter, and when it is done.
+    pub hunts: BTreeMap<UnitId, (u32, Tick)>,
+    /// Fuel cargo of replenishment ships (kg left).
+    pub cargo: BTreeMap<UnitId, f64>,
+    pub ras: BTreeMap<UnitId, Ras>,
+    /// Dip point of each helicopter sent to dip (radians).
+    pub dips: BTreeMap<UnitId, (f64, f64)>,
+    /// Minefields of the scenario still to lay (at the first second, once the ocean data is there).
+    pub fields: Vec<Field>,
+}
+
+/// A minefield of the scenario: side, weapon model, centre (radians), radius (m), number of mines.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Field { pub side: u8, pub weapon: u32, pub lat: f64, pub lon: f64, pub radius: f64, pub count: u32 }
+
+impl NavalOps {
+    /// Nothing to do this second.
+    pub fn quiet(&self) -> bool { self.mines.is_empty() && self.lays.is_empty() && self.ras.is_empty() && self.dips.is_empty() && self.fields.is_empty() }
+    /// Mines a side knows (its own and those found).
+    pub fn known_to(&self, side: u8) -> impl Iterator<Item = &Mine> { self.mines.values().filter(move |m| m.side == side || m.known & (1 << side) != 0) }
+    /// Add a mine (scenario minefields and laying).
+    #[allow(clippy::too_many_arguments)]
+    pub fn add_mine(&mut self, side: u8, weapon: u32, lat: f64, lon: f64, water: f64, armed: Tick, by: UnitId) -> u32 {
+        let id = self.next_mine;
+        self.next_mine += 1;
+        self.mines.insert(id, Mine { id, side, weapon, lat, lon, water, armed, known: 1 << side, laid_by: by });
+        id
+    }
+}
+
+/// Depth of the sea floor at a point (m), from the ocean data; `None` on land or off the grid.
+pub fn water_depth(ac: &Acoustics, epoch: &Epoch, t: Tick, lat: f64, lon: f64) -> Option<f64> {
+    let month = crate::acoustic::month_of(epoch.unix_start + t.0 as f64 * TICK_S);
+    let season = crate::acoustic::season_of(month);
+    ac.cell_profile(Acoustics::cell(lat, lon), season).map(|(_, floor)| floor).filter(|f| *f > 0.0)
+}
+
+/// Actuation radius of a mine of `explosive` kg TNT against a hull of `length` metres at `speed`
+/// (m/s); `mcm` for a minehunter.
+pub fn actuation_radius(explosive: f64, length: f64, speed: f64, mcm: bool) -> f64 {
+    let design = math::sqrt(explosive.max(0.0)) / KSF_DESIGN;
+    let size = (length / REF_LENGTH).clamp(0.1, 3.0);
+    let noise = (0.6 + 0.4 * (speed / REF_SPEED)).clamp(0.6, 1.4);
+    design * size * noise * if mcm { MCM_SIGNATURE } else { 1.0 }
+}
+
+/// Share of the charge's damage delivered at a slant distance `r` (m): keel shock factor.
+pub fn keel_damage_share(explosive: f64, r: f64) -> f64 {
+    let ksf = math::sqrt(explosive.max(0.0)) / r.max(1.0);
+    ((ksf - KSF_MIN) / (KSF_FULL - KSF_MIN)).clamp(0.0, 1.0)
+}
+
+/// Whether a unit carries a mine-hunting sonar.
+fn hunter(fits: &Fits, smodels: &SensorModels, id: UnitId) -> bool {
+    fits.0.get(&id).is_some_and(|v| v.iter().any(|f| smodels.0.get(f.model as usize).is_some_and(|m| m.kind == SensorKind::MineHunting)))
+}
+
+/// Whether a helicopter hovers low enough for its dipping sonar.
+pub fn dipping(u: &Unit) -> bool { u.alt > 0.0 && u.alt <= DIP_ALT_MAX && u.spd < DIP_SPEED }
+
+/// Mines, replenishment and dips, once a second, after the units moved.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: ResMut<NavalOps>, mut arsenals: ResMut<Arsenals>, models: Res<WeaponModels>,
+                        sea: Res<SeaModels>, (fits, smodels): (Res<Fits>, Res<SensorModels>), ac: Res<Acoustics>, epoch: Res<Epoch>,
+                        mut pending: ResMut<PendingEffects>, mut log: ResMut<EngageLog>) {
+    if ops.quiet() { return; }
+    let t = clock.tick;
+    let seed = clock.seed;
+    let mut units: Vec<Mut<Unit>> = q.iter_mut().collect();
+    units.sort_by_key(|u| u.id);
+    let idx: BTreeMap<UnitId, usize> = units.iter().enumerate().map(|(i, u)| (u.id, i)).collect();
+    let o = &mut *ops;
+    let draw = |a: u64, b: u64, k: u64| uniform(seed, Stream::Damage, t.0 ^ 0x4D49_4E45, (a << 20) ^ b, k);
+    let length_of = |u: &Unit| match u.motion { Motion::Sea(i) => sea.0.get(i as usize).map(|m| m.length).unwrap_or(50.0), _ => 0.0 };
+
+    // 0. Minefields of the scenario.
+    for f in std::mem::take(&mut o.fields) {
+        let band = models.0.get(f.weapon as usize).map(|m| (m.range_min[0], m.range_min[1].max(m.range_min[0]))).unwrap_or((0.0, f64::INFINITY));
+        lay_field(o, &ac, &epoch, seed, t, f, band);
+    }
+
+    // 1. Laying.
+    let lays: Vec<(UnitId, Lay)> = o.lays.iter().map(|(k, v)| (*k, *v)).collect();
+    for (uid, mut lay) in lays {
+        let Some(&i) = idx.get(&uid) else { o.lays.remove(&uid); continue };
+        if !units[i].alive { o.lays.remove(&uid); continue; }
+        let Some(l) = arsenals.0.get(&uid).and_then(|a| a.launchers.get(lay.launcher as usize)).copied() else { o.lays.remove(&uid); continue };
+        let Some(m) = models.0.get(l.weapon as usize).filter(|m| m.kind == WeaponKind::Mine) else { o.lays.remove(&uid); continue };
+        let stock = l.ready + l.reserve + arsenals.0.get(&uid).map(|a| a.stores.iter().filter(|s| s.weapon == l.weapon).map(|s| s.count).sum::<u32>()).unwrap_or(0);
+        let u = &mut units[i];
+        if lay.left == 0 || stock == 0 {
+            o.lays.remove(&uid);
+            u.task = Task::Idle;
+            continue;
+        }
+        let sub = sense::domain_of(u) == SUBSURFACE;
+        let limit = match u.motion { Motion::Air(_) => f64::INFINITY, _ if sub => m.cep[0].max(0.5), _ => m.speed.max(0.5) };
+        let d = super::motion::distance(u.lat, u.lon, lay.lat, lay.lon);
+        if d <= lay.radius {
+            // Drop a mine every MINE_SPACING metres where the floor suits it.
+            let far = lay.last.is_none_or(|(a, b)| super::motion::distance(u.lat, u.lon, a, b) >= MINE_SPACING);
+            if far && let Some(water) = water_depth(&ac, &epoch, t, u.lat, u.lon) && water >= m.range_min[0] && water <= m.range_min[1].max(m.range_min[0]) {
+                let armed = Tick(t.0 + (ARM_DELAY_S / TICK_S) as u64);
+                let mid = o.add_mine(u.side, l.weapon, u.lat, u.lon, water, armed, uid);
+                if let Some(a) = arsenals.0.get_mut(&uid) {
+                    let ln = &mut a.launchers[lay.launcher as usize];
+                    if ln.ready > 0 { ln.ready -= 1; } else if ln.reserve > 0 { ln.reserve -= 1; }
+                    else if let Some(s) = a.stores.iter_mut().find(|s| s.weapon == l.weapon && s.count > 0) { s.count -= 1; }
+                }
+                lay.left -= 1;
+                lay.last = Some((u.lat, u.lon));
+                log.push(Event::MineLaid { t, unit: uid, mine: mid });
+            }
+            // Next leg inside the zone when the current one is done.
+            let arrived = match u.task { Task::Goto { lat, lon, .. } => super::motion::distance(u.lat, u.lon, lat, lon) < 2.0 * MINE_SPACING, _ => true };
+            if arrived {
+                lay.legs += 1;
+                let a = 2.0 * math::PI * draw(u64::from(uid.0), u64::from(lay.legs), 1);
+                let r = lay.radius * 0.85 * math::sqrt(draw(u64::from(uid.0), u64::from(lay.legs), 2));
+                let (la, lo) = super::motion::destination(lay.lat, lay.lon, a, r);
+                u.task = Task::Goto { lat: la, lon: lo, speed: limit.min(u.max_speed) };
+                u.cmd_spd = limit.min(u.max_speed);
+            }
+        } else if !matches!(u.task, Task::Goto { lat, lon, .. } if lat == lay.lat && lon == lay.lon) {
+            u.task = Task::Goto { lat: lay.lat, lon: lay.lon, speed: u.max_speed };
+            u.cmd_spd = u.max_speed;
+        }
+        if let Task::Goto { speed, .. } = &mut u.task && d <= lay.radius * 1.2 { *speed = speed.min(limit); }
+        if let Some(x) = o.lays.get_mut(&uid) { *x = lay; }
+    }
+
+    // 2. Mines fire under the ships and submarines of other sides.
+    if !o.mines.is_empty() {
+        let mut fired: Vec<u32> = Vec::new();
+        for (mid, mine) in &o.mines {
+            if t < mine.armed { continue; }
+            let Some(m) = models.0.get(mine.weapon as usize) else { continue };
+            let reach = actuation_radius(m.explosive, 3.0 * REF_LENGTH, 1.4 * REF_SPEED, false);
+            let mut best: Option<(f64, usize)> = None;
+            for (j, u) in units.iter().enumerate() {
+                if !u.alive || u.side == mine.side { continue; }
+                let dom = sense::domain_of(u);
+                if dom & (SURFACE | SUBSURFACE) == 0 { continue; }
+                let dh = super::motion::distance(u.lat, u.lon, mine.lat, mine.lon);
+                if dh > reach { continue; }
+                let len = length_of(u);
+                let keel = if dom == SUBSURFACE { (-u.alt).max(0.0) + 0.05 * len } else { DRAUGHT_RATIO * len };
+                let dz = (mine.water - keel).max(0.0);
+                let r = math::sqrt(dh * dh + dz * dz);
+                let act = actuation_radius(m.explosive, len, u.spd, hunter(&fits, &smodels, u.id));
+                if r <= act && best.is_none_or(|(b, _)| r < b) { best = Some((r, j)); }
+            }
+            if let Some((r, j)) = best {
+                let u = &units[j];
+                let share = keel_damage_share(m.explosive, r);
+                fired.push(*mid);
+                log.push(Event::MineFired { t, mine: *mid, target: u.id, miss: r });
+                if share > 0.0 {
+                    pending.0.push(Hit { target: u.id, outcome: Outcome::Impact, explosive: m.explosive * share, hits: 1, rel: 0.5 * math::PI,
+                        below: true, damage: m.damage * share, kind: WeaponKind::Mine, miss: r, salt: *mid });
+                }
+            }
+        }
+        for mid in fired { o.mines.remove(&mid); }
+    }
+
+    // 3. Minehunters find and neutralise mines.
+    if !o.mines.is_empty() {
+        let hunters: Vec<usize> = (0..units.len()).filter(|&j| units[j].alive && hunter(&fits, &smodels, units[j].id)).collect();
+        for j in hunters {
+            let u = &units[j];
+            let (uid, side) = (u.id, u.side);
+            if u.spd <= HUNT_SPEED {
+                let near: Vec<u32> = o.mines.values().filter(|m| m.side != side && m.known & (1 << side) == 0
+                    && super::motion::distance(u.lat, u.lon, m.lat, m.lon) <= HUNT_RANGE).map(|m| m.id).collect();
+                for mid in near {
+                    if draw(u64::from(uid.0), u64::from(mid), 3) < HUNT_P && let Some(m) = o.mines.get_mut(&mid) { m.known |= 1 << side; }
+                }
+            }
+            match o.hunts.get(&uid).copied() {
+                Some((mid, until)) => {
+                    let still = o.mines.get(&mid).is_some_and(|m| super::motion::distance(u.lat, u.lon, m.lat, m.lon) <= NEUTRALISE_RANGE) && u.spd <= HUNT_SPEED;
+                    if !still { o.hunts.remove(&uid); }
+                    else if t >= until {
+                        o.mines.remove(&mid);
+                        o.hunts.remove(&uid);
+                        log.push(Event::MineCleared { t, unit: uid, mine: mid });
+                    }
+                }
+                None if u.spd <= HUNT_SPEED => {
+                    let taken: Vec<u32> = o.hunts.values().map(|h| h.0).collect();
+                    let next = o.mines.values().filter(|m| m.side != side && m.known & (1 << side) != 0 && !taken.contains(&m.id))
+                        .map(|m| (super::motion::distance(u.lat, u.lon, m.lat, m.lon), m.id)).filter(|(d, _)| *d <= NEUTRALISE_RANGE)
+                        .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+                    if let Some((_, mid)) = next { o.hunts.insert(uid, (mid, Tick(t.0 + (NEUTRALISE_S / TICK_S) as u64))); }
+                }
+                None => {}
+            }
+        }
+    }
+
+    // 4. Replenishment at sea.
+    let ras: Vec<(UnitId, Ras)> = o.ras.iter().map(|(k, v)| (*k, *v)).collect();
+    for (uid, mut r) in ras {
+        let (Some(&i), Some(&k)) = (idx.get(&uid), idx.get(&r.tanker)) else { o.ras.remove(&uid); continue };
+        if !units[i].alive || !units[k].alive || o.cargo.get(&r.tanker).is_none_or(|c| *c <= 0.0) { o.ras.remove(&uid); continue; }
+        let (tl, tn, th, ts) = (units[k].lat, units[k].lon, units[k].hdg, units[k].spd);
+        let fuel_max = match units[i].motion { Motion::Sea(m) => sea.0.get(m as usize).map(|s| s.fuel_max).unwrap_or(0.0), _ => 0.0 };
+        let u = &mut units[i];
+        // Station abeam to starboard; steer on a point of the station line well ahead, and close
+        // the along-track gap by speed.
+        let (sl, sn) = super::motion::destination(tl, tn, th + 0.5 * math::PI, RAS_ABEAM);
+        let d = super::motion::distance(u.lat, u.lon, tl, tn);
+        let (gap, brg) = super::motion::distance_bearing(u.lat, u.lon, sl, sn);
+        let along = gap * math::cos(brg - th);
+        let speed = if gap > 1500.0 { u.max_speed } else { (ts + along / 30.0).clamp(0.0, u.max_speed) };
+        let (gl, gn) = if gap > 1500.0 { (sl, sn) } else { super::motion::destination(sl, sn, th, 3000.0) };
+        u.task = Task::Goto { lat: gl, lon: gn, speed };
+        u.cmd_spd = speed;
+        r.alongside = d <= RAS_DISTANCE && ts <= RAS_SPEED_MAX;
+        if r.alongside {
+            let cargo = o.cargo.get_mut(&r.tanker).expect("checked");
+            let take = RAS_RATE.min(*cargo).min((fuel_max - u.fuel).max(0.0));
+            u.fuel += take;
+            *cargo -= take;
+            r.received += take;
+            if take <= 0.0 || u.fuel >= fuel_max - 1.0 {
+                log.push(Event::Replenished { t, unit: uid, tanker: r.tanker, kg: r.received });
+                o.ras.remove(&uid);
+                // Keeps the tanker's course and speed.
+                let (gl, gn) = super::motion::destination(u.lat, u.lon, th, 50_000.0);
+                u.task = Task::Goto { lat: gl, lon: gn, speed: ts };
+                u.cmd_spd = ts;
+                continue;
+            }
+        }
+        if let Some(x) = o.ras.get_mut(&uid) { *x = r; }
+    }
+
+    // 5. Dips: stop and come down over the point.
+    let dips: Vec<(UnitId, (f64, f64))> = o.dips.iter().map(|(k, v)| (*k, *v)).collect();
+    for (uid, (la, lo)) in dips {
+        let Some(&i) = idx.get(&uid) else { o.dips.remove(&uid); continue };
+        let u = &mut units[i];
+        if !u.alive || sense::domain_of(u) != AIR { o.dips.remove(&uid); continue; }
+        match u.task {
+            Task::Goto { lat, lon, .. } if lat == la && lon == lo => {
+                if super::motion::distance(u.lat, u.lon, la, lo) <= DIP_ARRIVE {
+                    u.task = Task::Idle;
+                    u.cmd_spd = 0.0;
+                    u.cmd_alt = DIP_ALT;
+                }
+            }
+            Task::Idle => { u.cmd_spd = 0.0; u.cmd_alt = DIP_ALT; }
+            // Another order took the helicopter elsewhere.
+            _ => { o.dips.remove(&uid); }
+        }
+    }
+}
+
+impl super::Engine {
+    /// Naval operations state (mines, laying, cargo, replenishments, dips).
+    pub fn naval_ops(&self) -> &NavalOps { self.world.resource::<NavalOps>() }
+    /// Give a ship a fuel cargo for the others (kg), from the base (lot M12).
+    pub fn set_cargo(&mut self, ship: UnitId, kg: f64) -> Result<(), String> {
+        if self.unit(ship).is_none() { return Err(format!("unit {} unknown", ship.0)); }
+        if kg > 0.0 { self.world.resource_mut::<NavalOps>().cargo.insert(ship, kg); }
+        Ok(())
+    }
+    /// Lay a minefield before the start (scenario, lot M11): `count` mines of weapon model `weapon`
+    /// of side `side`, drawn in a circle (centre in radians, radius m) where the sea floor suits the
+    /// mine, already armed. They are laid at the first second, once the ocean data is attached.
+    pub fn add_minefield(&mut self, side: u8, weapon: u32, lat: f64, lon: f64, radius: f64, count: u32) -> Result<(), String> {
+        let m = self.world.resource::<WeaponModels>().0.get(weapon as usize).cloned().ok_or("unknown weapon")?;
+        if m.kind != WeaponKind::Mine { return Err(format!("{} is not a mine", m.name)); }
+        self.world.resource_mut::<NavalOps>().fields.push(Field { side, weapon, lat, lon, radius: radius.max(100.0), count });
+        Ok(())
+    }
+}
+
+/// Lay a minefield of the scenario: mines drawn in the circle where the floor suits the mine.
+fn lay_field(o: &mut NavalOps, ac: &Acoustics, epoch: &Epoch, seed: u64, t: Tick, f: Field, band: (f64, f64)) {
+    let mut placed = 0u32;
+    let mut k = 0u64;
+    while placed < f.count && k < u64::from(f.count) * 20 {
+        let salt = u64::from(f.weapon) << 32 | u64::from(f.side) << 24 | k;
+        let a = 2.0 * math::PI * uniform(seed, Stream::Damage, 0x4D46, salt, 1);
+        let r = f.radius * math::sqrt(uniform(seed, Stream::Damage, 0x4D46, salt, 2));
+        k += 1;
+        let (la, lo) = super::motion::destination(f.lat, f.lon, a, r);
+        let Some(w) = water_depth(ac, epoch, t, la, lo) else { continue };
+        if w < band.0 || w > band.1 { continue; }
+        o.add_mine(f.side, f.weapon, la, lo, w, t, UnitId(u32::MAX));
+        placed += 1;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_large_bottom_mine_fires_under_a_frigate_and_spares_a_minehunter() {
+        // MDM-1: 1 120 kg TNT. Frigate 130 m at 10 kn: about 56 m.
+        let frigate = actuation_radius(1120.0, 130.0, REF_SPEED, false);
+        assert!((frigate - 55.8).abs() < 0.5, "{frigate}");
+        // In 30 m of water under a 5.9 m draught, the frigate fires it within ~50 m horizontally.
+        let dz: f64 = 30.0 - DRAUGHT_RATIO * 130.0;
+        assert!(dz < frigate);
+        // Keel shock factor at the actuation: about 0.6, two thirds of the charge's damage.
+        let share = keel_damage_share(1120.0, frigate);
+        assert!(share > 0.5 && share < 0.65, "{share}");
+        // A 58 m minehunter at 4 kn: under 10 m, the mine at 30 m depth stays silent.
+        let mcm = actuation_radius(1120.0, 58.5, 2.06, true);
+        assert!(mcm < 10.0, "{mcm}");
+        // Far: nothing.
+        assert_eq!(keel_damage_share(1120.0, 400.0), 0.0);
+    }
+}

@@ -27,7 +27,7 @@ def main():
         key, n = arg.rsplit('=', 1)
         c = next(i for i in items if i['key'] == key and i['n'] == int(n))
         lic = c['license'] or ''
-        if 'NC' in lic or 'ND' in lic or not re.search(r'public domain|^PD|CC0|CC BY', lic, re.I):
+        if 'NC' in lic or 'ND' in lic or not re.search(r'public domain|^PD|CC0|CC BY|^Attribution', lic, re.I):
             sys.exit(f'{key}: licence {lic!r} refusée')
         _, dom, name = key.split(':')
         folder = FOLDER[dom]

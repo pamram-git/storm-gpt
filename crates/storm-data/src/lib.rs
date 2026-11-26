@@ -451,7 +451,10 @@ impl EngineKind {
 
 /// Kind of store (imported fuel type code).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-pub enum FuelKind { Aviation, Diesel, Oil, Gas, Gasoline, Battery, AirIndependent, LithiumIon, Other(u32) }
+pub enum FuelKind { Aviation, Diesel, Oil, Gas, Gasoline, Battery, AirIndependent, LithiumIon, Other(u32),
+    /// Fuel carried as cargo by a replenishment ship for the others (lot M12): not burnt by the
+    /// ship itself; appended so that bases of format 19 still read.
+    Cargo }
 
 impl FuelKind {
     pub fn from_code(code: u32) -> FuelKind {
@@ -462,7 +465,7 @@ impl FuelKind {
         }
     }
     /// True for stores measured in kilograms of fuel; batteries and AIP use imported energy units.
-    pub fn is_mass(self) -> bool { !matches!(self, FuelKind::Battery | FuelKind::AirIndependent | FuelKind::LithiumIon) }
+    pub fn is_mass(self) -> bool { !matches!(self, FuelKind::Battery | FuelKind::AirIndependent | FuelKind::LithiumIon | FuelKind::Cargo) }
 }
 
 /// Throttle setting of a performance row (imported 1–4).
@@ -1113,7 +1116,11 @@ pub enum WeaponClass { Missile, Gun, Rocket, Bomb, Torpedo, Chaff, Flare, Acoust
     Indirect,
     /// Explosive charge of a unit that rams its target and blows up against it (lot P10.103 ter):
     /// explosive drone boats.
-    Contact }
+    Contact,
+    /// Naval mine laid on the sea floor (lot M11): appended so that bases of format 19 still read.
+    /// For a mine, `range_min` / `range_max` hold the published laying depths (m), `speed` the top
+    /// laying speed of a surface ship and `cep` that of a submarine (m/s).
+    Mine }
 
 /// Terminal guidance of a weapon of the reconstructed base.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

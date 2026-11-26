@@ -362,6 +362,13 @@ fn step_rotary(m: &AirModel, s: &AirState, c: &AirControl, dt: f64) -> (AirState
 
 /// A generic single-engine fighter (invented figures, not taken from any base), for tests.
 #[cfg(test)]
+pub(crate) fn test_helicopter() -> AirModel {
+    const KT: f64 = 1852.0 / 3600.0;
+    AirModel::fit(Wing::Rotary, &[BandInput { lo: 0.0, hi: 3600.0, has_flank: false,
+        rows: vec![(60.0 * KT, 6.5 / 60.0), (110.0 * KT, 8.0 / 60.0), (135.0 * KT, 10.5 / 60.0)] }], None, 8000.0, 2000.0, 3.0).unwrap()
+}
+
+#[cfg(test)]
 pub(crate) fn test_fighter() -> AirModel {
     const KT: f64 = 1852.0 / 3600.0;
     let band = |lo: f64, hi: f64, s: [f64; 4], f: [f64; 4]| BandInput { lo, hi, has_flank: true,

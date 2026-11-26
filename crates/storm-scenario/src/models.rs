@@ -195,6 +195,8 @@ pub fn sensor_model(s: &storm_data::Sensor) -> Option<SensorModel> {
         3001 => SensorKind::Esm,
         5001 | 5002 | 5004 | 5011 | 5012 | 5021 | 5022 | 5031 | 5032 | 5041 => SensorKind::SonarPassive,
         5003 | 5013 | 5023 | 5033 => SensorKind::SonarActive,
+        // Lot M11: mine-hunting sonar (code of storm-tools), reach set by the engine.
+        5091 => SensorKind::MineHunting,
         _ => return None,
     };
     // Targets by sensor role code; radars without a clear role see air and surface.
@@ -211,8 +213,10 @@ pub fn sensor_model(s: &storm_data::Sensor) -> Option<SensorModel> {
         // A targeting pod (role 2900, lot P10.97) looks down only.
         SensorKind::Visual | SensorKind::Infrared => if d.role == 2900 { SURFACE | LAND } else { AIR | SURFACE | LAND },
         SensorKind::SonarPassive | SensorKind::SonarActive => SURFACE | SUBSURFACE,
+        SensorKind::MineHunting => 0,
     };
-    let range = s.range_max.as_ref().map(|r| r.value).unwrap_or(match kind { SensorKind::Visual | SensorKind::Infrared => 30_000.0, _ => 0.0 });
+    let range = s.range_max.as_ref().map(|r| r.value).unwrap_or(match kind { SensorKind::Visual | SensorKind::Infrared => 30_000.0,
+        SensorKind::MineHunting => storm_core::engine::navalops::HUNT_RANGE, _ => 0.0 });
     if range <= 0.0 { return None; }
     let (acc_r, acc_a) = match kind {
         // A passive sensor measures a bearing only (standard deviation); the range comes from the

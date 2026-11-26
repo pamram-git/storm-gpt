@@ -17,7 +17,11 @@
 //! - **Magazine**: the ship can hold a munition stock (named after it, `set_deck_stock`) that moves
 //!   with it; its aircraft rearm from it on the deck, as on an air base.
 //!
-//! Simulation hypotheses (H, to be sourced): `RECOVERY_S` (the 45 s interval of the US Navy,
+//! - **Sea state** (lot M12, decision of P of 26/11/2026): no launch nor recovery of fixed-wing
+//!   aircraft above `SEA_MAX_FIXED`, of helicopters above `SEA_MAX_ROTARY` (Douglas, at the ship);
+//!   aircraft coming home hold over the ship until the sea calms down or they divert.
+//!
+//! Simulation hypotheses (H, to be sourced): `SEA_MAX_FIXED`, `SEA_MAX_ROTARY`, `RECOVERY_S` (the 45 s interval of the US Navy,
 //! Air & Space Magazine, Smithsonian, 2015), `DECK_DAMAGE`, `DECK_ALT`, `LANDING_RADIUS`.
 
 use super::damage::{Airbases, Closures, Function, Hulls, Structures};
@@ -38,6 +42,10 @@ pub const DECK_ALT: f64 = 20.0;
 pub const LANDING_RADIUS: f64 = 3000.0;
 /// Distance (m) from the ship within which an aircraft coming home flies the pattern at loiter speed.
 pub const PATTERN: f64 = 10_000.0;
+
+/// Highest sea state (Douglas) for deck operations of fixed-wing aircraft and of helicopters (H).
+pub const SEA_MAX_FIXED: f64 = 6.0;
+pub const SEA_MAX_ROTARY: f64 = 5.0;
 
 /// End of the wait of an aircraft kept on the deck until the player gives it an order.
 pub const AWAITING: Tick = Tick(u64::MAX / 2);
@@ -73,6 +81,18 @@ impl Decks {
     fn aboard(&self, ship: UnitId) -> u32 { self.hosted.values().filter(|s| **s == ship).count() as u32 }
 }
 
+/// Sea state (Douglas) at a point and time.
+fn sea_at(weather: &crate::weather::Weather, t: Tick, lat: f64, lon: f64) -> f64 { crate::naval::sea_state(weather.at(t, lat, lon).wind_speed) }
+
+impl Decks {
+    /// Whether the sea lets an aircraft of a flight deck take off from it or land on it (lot M12):
+    /// always true for an aircraft that belongs to no deck.
+    pub fn sea_allows(&self, u: &Unit, air: &AirModels, weather: &crate::weather::Weather, t: Tick) -> bool {
+        let Some(k) = self.hosted.get(&u.id).and_then(|s| self.decks.get(s)) else { return true };
+        sea_at(weather, t, k.lat, k.lon) <= if fixed(u, air) { SEA_MAX_FIXED } else { SEA_MAX_ROTARY }
+    }
+}
+
 fn fixed(u: &Unit, air: &AirModels) -> bool {
     matches!(u.motion, Motion::Air(i) if air.0.get(i as usize).is_some_and(|m| m.wing == crate::flight::Wing::Fixed))
 }
@@ -80,7 +100,7 @@ fn fixed(u: &Unit, air: &AirModels) -> bool {
 /// Flight decks, ten times a second, before the aircraft move.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn deck_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut decks: ResMut<Decks>, hulls: Res<Hulls>, st: Res<Structures>,
-                       mut closures: ResMut<Closures>, air: Res<AirModels>, mut ab: ResMut<Airbases>, mut log: ResMut<EngageLog>) {
+                       mut closures: ResMut<Closures>, air: Res<AirModels>, mut ab: ResMut<Airbases>, mut log: ResMut<EngageLog>, weather: Res<super::WeatherData>) {
     if decks.decks.is_empty() { return; }
     let t = clock.tick;
     let mut units: Vec<Mut<Unit>> = q.iter_mut().collect();
@@ -135,7 +155,7 @@ pub(crate) fn deck_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut decks: Re
         let deck = d.decks.get_mut(&sid).expect("listed");
         let ready = |u: &Unit| matches!(u.task, Task::Grounded { until } if until <= t);
         let mut chosen: Option<usize> = None;
-        if deck.open && t >= deck.busy_until {
+        if deck.open && t >= deck.busy_until && sea_at(&weather.0, t, deck.lat, deck.lon) <= SEA_MAX_FIXED {
             let back = mine.iter().copied().filter(|&i| units[i].task == Task::ReturnToBase
                 && super::motion::distance(units[i].lat, units[i].lon, deck.lat, deck.lon) <= LANDING_RADIUS)
                 .min_by(|&a, &b| units[a].fuel.total_cmp(&units[b].fuel).then(units[a].id.cmp(&units[b].id)));
