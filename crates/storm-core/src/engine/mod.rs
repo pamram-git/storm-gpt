@@ -16,6 +16,7 @@ pub mod ai;
 pub mod clock;
 pub mod damage;
 pub mod decks;
+pub mod ends;
 mod fusion;
 pub mod combat;
 pub mod comms;
@@ -397,6 +398,7 @@ impl Engine {
         world.insert_resource(damage::Closures::default());
         world.insert_resource(damage::Airbases::default());
         world.insert_resource(decks::Decks::default());
+        world.insert_resource(ends::Ends::default());
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(weapons::Attacks::default());
         world.insert_resource(weapons::Doctrine::default());
@@ -950,6 +952,7 @@ impl Engine {
         }
         self.think(t);
         self.run_missions(t);
+        self.run_ends(t);
         self.run_reflexes(t);
         self.run_attacks(t);
         self.run_rams(t);

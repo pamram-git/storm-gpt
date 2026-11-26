@@ -19,6 +19,10 @@ description = "Septembre 2027 : la Russie (IA) tient la frontière de Kaliningra
 start = "2027-09-15T05:00:00Z"
 seed = 20270915
 
+# Fin du scénario (lot 131) : première fin atteinte.
+[end]
+hours = 6
+
 [weather]
 wind_from = 250
 wind_kt = 10

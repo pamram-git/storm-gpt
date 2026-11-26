@@ -3121,3 +3121,114 @@ fn an_aircraft_rearms_on_the_deck_from_the_magazine_of_its_ship() {
     assert_eq!(s.items[&w], 7);
     assert!(motion::distance(s.lat, s.lon, ship.lat, ship.lon) < 50.0, "the magazine moves with the ship");
 }
+
+// ---- End of the simulation (lot 131) ---------------------------------------------------------
+
+/// A ship that can sink a lone enemy ship (as in the strike test), blue objective: sink it.
+fn end_world(spec: super::ends::EndSpec) -> Engine {
+    let mut e = Engine::new(4);
+    let radar = e.add_sensor_model(test_sensor(SensorKind::Radar, AIR | SURFACE, 100_000.0, 1.0));
+    let w = e.add_weapon_model(WeaponModel { name: "ssm".into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max: [0.0, 30_000.0, 0.0, 0.0], speed: 300.0,
+        explosive: 100.0, pok: [0.0; 4], needs_channel: false, kin: Some(ssm_kin()), profile: SKIM, stage: None, seeker: Some(Seeker { kind: SeekerKind::ActiveRadar, range: 20_000.0, half_fov: 45.0 * DEG }), lethal_radius: 10.0, decoy: None,
+        cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 500.0, rcs: 0.1 });
+    e.spawn(mover(1, 0, 55.0, 18.0, 0.0, 0.0, 12.0)).unwrap();
+    e.spawn(mover(2, 1, 55.45, 18.0, 0.0, 90.0, 3.0)).unwrap();
+    e.set_damage_points(UnitId(2), 300.0).unwrap();
+    e.fit_sensors(UnitId(1), vec![Fit { model: radar, on: true }]).unwrap();
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 2, 0, 5, 5)], stores: vec![], channels: 0 }).unwrap();
+    e.add_objective(Objective { id: 1, side: 0, name: "couler le navire".into(), kind: ObjectiveKind::Destroy { zone: zone(55.45, 18.0, 20.0), platforms: vec![] }, value: 10.0, phase: 0 }).unwrap();
+    e.define_mission(5, 0, "Frappe", MissionKind::Strike { zone: zone(55.45, 18.0, 15.0), domains: SURFACE, alt: 0.0 }).unwrap();
+    e.submit(Command::AssignMission { unit: UnitId(1), mission: 5 });
+    e.set_end(spec);
+    e
+}
+
+#[test]
+fn a_scenario_ends_at_its_time_or_at_the_safety_limit() {
+    use super::ends::{EndReason, EndSpec};
+    // No end set: the safety limit (here 1 h) applies, and does not replace an end set.
+    let mut a = world(8, 1);
+    a.default_end(1.0);
+    assert!(a.end_spec().safety);
+    a.run_until(Tick(100 * 3000));
+    assert!(a.ended().is_none());
+    a.run_until(Tick(100 * 3700));
+    let r = a.ended().expect("ended").clone();
+    assert_eq!(r.reason, EndReason::Safety);
+    assert_eq!(r.tick, Tick(100 * 3600 + 85));
+    assert_eq!(a.verdict().winner, None, "no objective, no loss: a draw");
+    // The simulation goes on after the end, which does not fire again.
+    a.run_until(Tick(100 * 4000));
+    assert_eq!(a.ended().unwrap().tick, r.tick);
+    let mut b = world(8, 1);
+    b.set_end(EndSpec { at: Some(Tick(100 * 1800)), ..Default::default() });
+    b.default_end(1.0);
+    assert!(!b.end_spec().safety);
+    b.run_until(Tick(100 * 2000));
+    assert_eq!(b.ended().unwrap().reason, EndReason::Time);
+    // The end is saved: resuming gives the same record and the same future.
+    let snap = Snapshot::from_bytes(&b.snapshot().to_bytes()).unwrap();
+    let mut c = Engine::from_snapshot(&snap).unwrap();
+    assert_eq!(c.ended(), b.ended());
+    c.set_land(test_land());
+    b.run_until(Tick(100 * 2400));
+    c.run_until(Tick(100 * 2400));
+    assert_eq!(c.fingerprint(), b.fingerprint());
+}
+
+#[test]
+fn conditions_end_on_objectives_score_losses_or_quiet() {
+    use super::ends::{EndReason, EndSpec, Sides};
+    // A: blue's only objective decided once the ship is sunk.
+    let mut a = end_world(EndSpec { decided: Some(Sides::Blue), ..Default::default() });
+    assert_eq!(a.scores(), [0.0, 0.0]);
+    a.run_until(Tick(100 * 3600));
+    let r = a.ended().expect("ended").clone();
+    assert_eq!(r.reason, EndReason::Decided { side: 0 });
+    assert_eq!(r.scores, [10.0, 0.0]);
+    assert_eq!(r.status, vec![(1, Status::Achieved)]);
+    assert_eq!(r.losses, [(0, 1), (1, 1)]);
+    let v = a.verdict();
+    assert_eq!((v.winner, v.decisive), (Some(0), true));
+    // Red has nothing to decide: "red" never ends, "either" ends like "blue".
+    let mut b = end_world(EndSpec { decided: Some(Sides::Red), ..Default::default() });
+    b.run_until(Tick(100 * 3600));
+    assert!(b.ended().is_none());
+    // B: the same moment, by the score; C: red has lost all its units (checked first).
+    let mut c = end_world(EndSpec { margin: Some(5.0), ..Default::default() });
+    c.run_until(Tick(100 * 3600));
+    assert_eq!(c.ended().unwrap().reason, EndReason::Margin { side: 0 });
+    assert_eq!(c.ended().unwrap().tick, r.tick);
+    let mut d = end_world(EndSpec { margin: Some(5.0), attrition: Some((0.5, 0)), ..Default::default() });
+    d.run_until(Tick(100 * 3600));
+    assert_eq!(d.ended().unwrap().reason, EndReason::Attrition { side: 1 });
+    // C limited to aircraft: no aircraft, no end.
+    let mut f = end_world(EndSpec { attrition: Some((0.5, AIR)), ..Default::default() });
+    f.run_until(Tick(100 * 3600));
+    assert!(f.ended().is_none());
+    // D: 20 min without a shot after the last missile (the approach, longer, does not count).
+    let mut g = end_world(EndSpec { quiet: Some(Tick(100 * 1200)), ..Default::default() });
+    g.run_until(Tick(100 * 7200));
+    let last = g.engagements().iter().rev().find_map(|ev| match ev { super::weapons::Event::Launch { t, .. } => Some(*t), _ => None }).expect("fired");
+    let q = g.ended().expect("quiet end");
+    assert_eq!(q.reason, EndReason::Quiet);
+    assert!(q.tick.0 >= last.0 + 100 * 1200 && q.tick.0 < last.0 + 100 * 1201);
+}
+
+#[test]
+fn objectives_that_cannot_be_decided_are_judged_at_the_end() {
+    use super::ends::EndSpec;
+    let mut e = end_world(EndSpec { at: Some(Tick(100 * 60)), ..Default::default() });
+    // Blue must also hold a zone and keep its ship; red must deny the sea to blue.
+    e.add_objective(Objective { id: 2, side: 0, name: "tenir".into(), kind: ObjectiveKind::Hold { zone: zone(55.0, 18.0, 5.0) }, value: 4.0, phase: 0 }).unwrap();
+    e.add_objective(Objective { id: 3, side: 0, name: "protéger".into(), kind: ObjectiveKind::Protect { units: vec![UnitId(1)] }, value: 2.0, phase: 0 }).unwrap();
+    e.add_objective(Objective { id: 4, side: 1, name: "interdire".into(), kind: ObjectiveKind::Deny { zone: zone(55.0, 18.0, 5.0), domains: SURFACE }, value: 3.0, phase: 0 }).unwrap();
+    // Before the end, holding, protecting and denying count for nothing yet.
+    assert_eq!(e.scores(), [0.0, 0.0]);
+    e.run_until(Tick(100 * 70));
+    let r = e.ended().expect("ended");
+    // At the end (1 min): the ship is not sunk yet (failed), the zone is held and the ship
+    // alive (achieved); red has a blue ship in its zone (failed).
+    assert_eq!(r.status, vec![(1, Status::Failed), (2, Status::Achieved), (3, Status::Achieved), (4, Status::Failed)]);
+    assert_eq!(r.scores, [-10.0 + 4.0 + 2.0, -3.0]);
+}

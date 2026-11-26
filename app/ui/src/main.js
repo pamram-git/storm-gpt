@@ -738,7 +738,7 @@ async function startSim(map) {
       const f = decode(SIM.latest instanceof ArrayBuffer ? SIM.latest : new Uint8Array(SIM.latest).buffer);
       SIM.latest = null;
       SIM.frame = f;
-      if (!replay) { checkStops(f); checkUntil(f); }
+      if (!replay) { checkStops(f); checkUntil(f); checkEnd(); }
       for (const [seq, t0] of SIM.sent) {
         if (f.lastSeq >= seq) { SIM.latency = performance.now() - t0; SIM.sent.delete(seq); }
       }
@@ -2473,6 +2473,43 @@ function stopNow(h) {
   return true;
 }
 
+// ---- End of the simulation (lot 131) ------------------------------------------------------------
+// The engine records the end (time, objectives, score, losses, quiet, safety limit); the map
+// pauses the clock once, says why and opens the debriefing. "Continue anyway" resumes: the end
+// is recorded and does not fire again. A world loaded already ended does not stop again.
+const ENDS = { seen: 'init', last: 0, busy: false };
+function checkEnd() {
+  const now = performance.now();
+  if (ENDS.busy || now - ENDS.last < 2000 || !tauri) return;
+  ENDS.last = now; ENDS.busy = true;
+  tauri.core.invoke('sim_end').then((v) => {
+    if (ENDS.seen === 'init') { ENDS.seen = v.ended; return; }
+    if (v.ended == null || v.ended === ENDS.seen) return;
+    ENDS.seen = v.ended;
+    UNTIL.tick = null;
+    tauri.core.invoke('sim_control', { paused: true }).catch(() => {});
+    showEnd(v);
+    openPanel('debrief');
+  }).catch(() => {}).finally(() => { ENDS.busy = false; });
+}
+/** Words for the end and the verdict (shared with the debriefing through the dictionary). */
+function endWords(v) {
+  const sideName = (s) => t(s === 0 ? 'end.side.blue' : 'end.side.red');
+  const why = v.side != null ? t(v.reason, sideName(v.side)) : t(v.reason);
+  const verdict = v.winner == null ? t('end.verdict.draw') : t(v.decisive ? 'end.verdict.decisive' : 'end.verdict.win', sideName(v.winner));
+  return { why, verdict };
+}
+function showEnd(v) {
+  const el = document.getElementById('stopnote');
+  if (!el) return;
+  clearTimeout(STOPS.hide);
+  const w = endWords(v);
+  el.innerHTML = `<span><b>${esc(t('end.title'))}</b> · ${esc(w.why)} · ${esc(w.verdict)}</span><button class="mini" data-d="1">${esc(t('end.debrief'))}</button><button class="mini" data-c="1">${esc(t('end.continue'))}</button>`;
+  el.hidden = false;
+  el.querySelector('[data-d]').onclick = () => openPanel('debrief');
+  el.querySelector('[data-c]').onclick = () => { el.hidden = true; tauri.core.invoke('sim_control', { paused: false }).catch(() => {}); notice(t('end.continued')); };
+}
+
 /** Time > Run until: the time runs at the fastest pace the machine holds and pauses at the
  *  chosen moment (the automatic stops still apply on the way). */
 const UNTIL = { tick: null, level: null };
@@ -2932,6 +2969,8 @@ function applyWorld(info) {
   FLASH.list = [];
   STOPS.contacts = null; STOPS.alive = null; STOPS.inbound = new Set(); STOPS.missions = null; STOPS.fuel = null;
   UNTIL.tick = null;
+  ENDS.seen = 'init';
+  { const n = document.getElementById('stopnote'); if (n) n.hidden = true; }
   if (info.scenario) status(t('status.scenario', info.scenario, info.units.length));
   showBanner();
   if (tauri) tauri.event.emit('world', {}).catch(() => {});
@@ -3047,7 +3086,7 @@ const HOME = {
       // Realism chosen in the options (lot P9.9), fixed for the whole simulation.
       const delays = OPTS.read('realism.delays', 'scenario');
       const info = await tauri.core.invoke('sim_new_game', { id, nets: OPTS.read('realism.nets', 'full'), delays: delays === 'scenario' ? null : delays,
-        reflexes: OPTS.read('realism.reflexes', 'on') === 'on' });
+        reflexes: OPTS.read('realism.reflexes', 'on') === 'on', maxHours: Number(OPTS.read('maxhours', '96')) || 0 });
       applyWorld(info);
       this.list.current = id;
       this.hide();

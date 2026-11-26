@@ -12,6 +12,10 @@ description = "Février 2027, 11 h : raid antinavire contre un groupe naval, com
 start = "2027-02-15T10:00:00Z"
 seed = 20270216
 
+# Fin du scénario (lot 131) : première fin atteinte.
+[end]
+hours = 3
+
 [weather]
 wind_from = 250
 wind_kt = 15

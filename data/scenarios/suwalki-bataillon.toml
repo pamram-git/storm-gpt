@@ -12,6 +12,12 @@ description = "Juin 2027, 10 h : un groupement blindé polonais attaque un group
 start = "2027-06-15T08:00:00Z"
 seed = 20270615
 
+# Fin du scénario (lot 131) : première fin atteinte.
+[end]
+hours = 2
+attrition_pct = 70
+attrition_domains = ["terre"]
+
 [weather]
 wind_from = 240
 wind_kt = 8

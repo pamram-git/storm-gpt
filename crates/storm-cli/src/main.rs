@@ -331,6 +331,8 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
         if let Some(r) = load_roads(&dir)? { e.set_roads(r); }
     }
     let minutes: f64 = arg(args, 4, 240.0);
+    // Lot 131: safety end when the scenario sets none (STORM_MAX_HOURS, 96 by default, 0: none).
+    e.default_end(std::env::var("STORM_MAX_HOURS").ok().and_then(|v| v.parse().ok()).unwrap_or(96.0));
     println!("{} — {} units, start {}", l.name, e.unit_count(), e.start());
     for u in e.units() {
         let Some(a) = e.arsenal(u.id) else { continue };
@@ -345,7 +347,7 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
     let end = Tick((minutes * 60.0 / TICK_S) as u64);
     let wall = now();
     let trace_mun = std::env::var("STORM_MUN").ok();
-    while e.tick() < end {
+    while e.tick() < end && e.ended().is_none() {
         if let Some(w) = &trace_mun {
             // Trace the munitions of one weapon model every second (debugging aid).
             let stop = Tick((e.tick().0 + step.0).min(end.0));
@@ -360,7 +362,9 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
             }
             continue;
         }
-        e.run_until(Tick((e.tick().0 + step.0).min(end.0)));
+        // Second by second, so that the run stops at the end of the scenario (lot 131).
+        let stop = Tick((e.tick().0 + step.0).min(end.0));
+        while e.tick() < stop && e.ended().is_none() { e.run_until(Tick((e.tick().0 + 100).min(stop.0))); }
         let units = e.units();
         let count = |f: &dyn Fn(&storm_core::engine::Unit) -> bool| units.iter().filter(|u| f(u)).count();
         let t = e.utc();
@@ -395,7 +399,15 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
             units.iter().filter(|u| matches!(u.motion, storm_core::engine::Motion::Air(_))).map(|u| u.fuel).fold(f64::INFINITY, f64::min));
     }
     let secs = wall.elapsed().as_secs_f64();
+    let minutes = e.tick().0 as f64 * TICK_S / 60.0;
     println!("simulated {minutes:.0} min in {secs:.1} s: {:.1}x real time (fingerprint {:016x})", minutes * 60.0 / secs.max(1e-9), e.fingerprint());
+    if let Some(r) = e.ended() {
+        let v = e.verdict();
+        let side = |s: u8| if s == 0 { "blue" } else { "red" };
+        println!("end at T+{:.0} min: {:?}; score blue {} red {}; losses blue {}/{} red {}/{}; verdict: {}", r.tick.0 as f64 * TICK_S / 60.0, r.reason,
+            r.scores[0], r.scores[1], r.losses[0].0, r.losses[0].1, r.losses[1].0, r.losses[1].1,
+            match v.winner { None => "draw".to_string(), Some(w) => format!("{} victory{}", side(w), if v.decisive { " (decisive)" } else { "" }) });
+    }
     for u in e.units() {
         let n = l.names.get(&u.id.0).cloned().unwrap_or_default();
         println!("{:>3} {:<16} {:>8.4} {:>8.4} alt {:>6.0} spd {:>5.1} fuel {:>7.0} {:?}", u.id.0, n, u.lat / storm_core::math::DEG, u.lon / storm_core::math::DEG, u.alt, u.spd, u.fuel, u.task);

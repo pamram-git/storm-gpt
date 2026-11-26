@@ -570,11 +570,19 @@ function Debrief() {
   let body;
   if (tab === 'result') {
     const [b, r] = v.score;
-    const verdict = v.objectives.length ? (b > r ? 'deb.blue_ahead' : b < r ? 'deb.red_ahead' : 'deb.even') : 'deb.no_score';
-    body = html`<div class="sums">
+    // Lot 131: the end reached (reason, time, verdict), or the end planned and its conditions.
+    const e = v.end, sideName = (x) => t(x === 0 ? 'end.side.blue' : 'end.side.red');
+    const verdictText = e.winner == null ? t('end.verdict.draw') : t(e.decisive ? 'end.verdict.decisive' : 'end.verdict.win', sideName(e.winner));
+    const planned = e.at != null ? t(e.safety ? 'end.planned_safety' : 'end.planned', fmtClock(e.at), fmtSpan(e.at)) : t('end.planned_none');
+    const rules = e.rules.map(([k, val]) => t(k, k === 'end.rule.objectives' ? t(`end.rule.side_${val}`) : fmtNum(Number(val), Number(val) % 1 ? 1 : 0)));
+    const verdict = e.ended != null ? null : (v.objectives.length ? (b > r ? 'deb.blue_ahead' : b < r ? 'deb.red_ahead' : 'deb.even') : 'deb.no_score');
+    body = html`${e.ended != null
+        ? html`<div class="endbox"><b>${t('end.title')}</b> · ${fmtClock(e.ended)} · ${e.side != null ? t(e.reason, sideName(e.side)) : t(e.reason)}<div class="vd">${verdictText}</div></div>`
+        : html`<p class="small">${planned}${rules.length ? ` · ${t('end.rules')} ${rules.join(' ; ')}` : ''}</p>`}
+      <div class="sums">
         <div class="sum own"><span>${side(0)}</span><b>${fmtNum(b)}</b><small>${t('deb.alive', v.units[0][1], v.units[0][0])}</small></div>
         <div class="sum foe"><span>${side(1)}</span><b>${fmtNum(r)}</b><small>${t('deb.alive', v.units[1][1], v.units[1][0])}</small></div></div>
-      <p class="verdict">${t(verdict)}</p>
+      ${verdict ? html`<p class="verdict">${t(verdict)}</p>` : null}
       <div class="lab sect">${t('deb.obj_side', side(0))}</div>${objRows(0)}
       <div class="lab sect">${t('deb.obj_side', side(1))}</div>${objRows(1)}`;
   } else if (tab === 'losses') {
@@ -660,6 +668,8 @@ function Options() {
       return ['contact', 'inbound', 'loss', 'severe', 'mission', 'fuel'].map((k) => html`<div class=${`orow${off ? ' dim' : ''}`}><span class="ol sub">${t(`stop.kind.${k}`)}</span><span class="oc"><span class="seg">
         <button class=${on[k] ? 'on' : ''} disabled=${off} onClick=${() => set(k, true)}>${t('opt.on')}</button><button class=${on[k] ? '' : 'on'} disabled=${off} onClick=${() => set(k, false)}>${t('opt.off')}</button></span></span></div>`);
     })()}
+    <div class="lab sect">${t('opt.end')}</div>
+    ${row('opt.maxhours', html`<input type="number" min="0" max="2000" step="12" value=${OPTS.read('maxhours', '96')} onChange=${(e) => { const n = Math.max(0, Math.round(Number(e.target.value) || 0)); OPTS.write('maxhours', String(n)); redraw(); }} /><b class="num">h</b>`, t('opt.maxhours_note'))}
     <div class="lab sect">${t('opt.units')}</div>
     ${row('opt.units_sys', seg('units', 'mixed', [['mixed', 'opt.units_mixed'], ['metric', 'opt.units_metric'], ['nautical', 'opt.units_nautical'], ['imperial', 'opt.units_imperial']]), sample)}
     ${row('opt.time', seg('time', 'zulu', [['zulu', 'opt.time_zulu'], ['local', 'opt.time_local']]), t('opt.time_note'))}
@@ -708,6 +718,43 @@ function ringDeg(lon, lat, r) {
   const out = [];
   for (let k = 0; k <= 64; k++) { const p = destination(lat, lon, k * 360 / 64, r / 1000); out.push([p[1], p[0]]); }
   return out;
+}
+
+/** End of the scenario in the editor (lot 131): end time, then the optional conditions; an
+ *  empty [end] is removed from the file (the safety limit of the Options applies). */
+function endFields(d, change, nbr, sel) {
+  const e = d.end || {};
+  const setEnd = (fn) => change((x) => {
+    const c = x.end || {};
+    fn(c);
+    for (const k of Object.keys(c)) if (c[k] == null || c[k] === '' || (Array.isArray(c[k]) && !c[k].length)) delete c[k];
+    if (Object.keys(c).length) x.end = c; else delete x.end;
+  });
+  const start = d.scenario.start || '2027-06-15T06:00:00Z';
+  // An end given in hours is shown as its date and time, and saved as such once touched.
+  const at = e.at || (e.hours ? new Date(Date.parse(start) + e.hours * 3600e3).toISOString().replace(/\.\d{3}Z$/, 'Z') : null);
+  const [day, time] = at ? at.replace('Z', '').split('T') : ['', ''];
+  const hours = at ? (Date.parse(at) - Date.parse(start)) / 3600e3 : null;
+  const setAt = (dd, tt) => setEnd((c) => { delete c.hours; c.at = dd ? `${dd}T${(tt || '00:00').slice(0, 5)}:00Z` : null; });
+  const none = !at && !e.objectives && e.score_margin == null && e.attrition_pct == null && e.quiet_hours == null;
+  const dom = (e.attrition_domains || [])[0] || '';
+  return html`<div class="lab sect">${t('ed.end')}</div>
+    <div class="grid">${at ? html`
+      <label class="f"><span>${t('ed.end_date')}</span><input type="date" value=${day} onChange=${(ev) => setAt(ev.target.value, time)} /></label>
+      <label class="f"><span>${t('ed.time_utc')}</span><input type="time" step="60" value=${time.slice(0, 5)} onChange=${(ev) => setAt(day, ev.target.value)} /></label>
+      <span class="f"><span>${t('ed.end_span')}</span><small>${hours > 0 ? t('ed.end_hours', fmtNum(hours, hours % 1 ? 1 : 0)) : t('ed.end_before')}</small>
+        <button onClick=${() => setAt(null)}>${t('ed.end_clear')}</button></span>` : html`
+      <span class="f"><span>${t('ed.end_date')}</span><small>${t('ed.end_no_time')}</small>
+        <button onClick=${() => { const x = new Date(Date.parse(start) + 12 * 3600e3).toISOString(); setAt(x.slice(0, 10), x.slice(11, 16)); }}>${t('ed.end_set')}</button></span>`}
+    </div>
+    <div class="grid">
+      ${sel('ed.end_objectives', e.objectives || '', [['', t('ed.end_off')], ['blue', t('end.rule.side_blue')], ['red', t('end.rule.side_red')], ['any', t('end.rule.side_any')], ['both', t('end.rule.side_both')]], (v) => setEnd((c) => { c.objectives = v; }))}
+      ${nbr('ed.end_margin', e.score_margin, (v) => setEnd((c) => { c.score_margin = v != null && v > 0 ? v : null; }))}
+      ${nbr('ed.end_attrition', e.attrition_pct, (v) => setEnd((c) => { c.attrition_pct = v != null && v > 0 ? Math.min(100, v) : null; }))}
+      ${sel('ed.end_attrition_dom', dom, [['', t('ed.end_all_units')], ...DOMS.map((x) => [x, t(`ed.dom_${x}`)])], (v) => setEnd((c) => { c.attrition_domains = v ? [v] : null; }))}
+      ${nbr('ed.end_quiet', e.quiet_hours, (v) => setEnd((c) => { c.quiet_hours = v != null && v > 0 ? v : null; }), 0.5)}
+    </div>
+    <p class="note">${none ? t('ed.end_none_note', OPTS.read('maxhours', '96')) : t('ed.end_note')}</p>`;
 }
 
 function Editor() {
@@ -780,7 +827,8 @@ function Editor() {
       ${nbr('ed.visibility', w.visibility_km, (v) => change((x) => { (x.weather ||= {}).visibility_km = v; }))}
       ${nbr('ed.temperature', w.temperature_c, (v) => change((x) => { (x.weather ||= {}).temperature_c = v; }))}
       ${sel('ed.precip', w.precip || '', [['', t('ed.precip_none')], ['rain', t('ed.precip_rain')], ['snow', t('ed.precip_snow')]], (v) => change((x) => { (x.weather ||= {}).precip = v; }))}
-    </div>`;
+    </div>
+    ${endFields(d, change, nbr, sel)}`;
   } else if (tab === 'forces') {
     const bases = (d.base || []).map((b) => [b.name, b.name]);
     // Loadout (lot P10.3): on the reconstructed base, number of each compatible store, the base's

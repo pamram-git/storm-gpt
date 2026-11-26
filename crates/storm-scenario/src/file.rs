@@ -99,6 +99,67 @@ pub struct ScenarioFile {
     /// Planned targets (lot P10.105): fixed installations a side knows from the start.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub planned_target: Vec<PlannedFileSpec>,
+    /// End of the scenario (lot 131): end time and optional conditions.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub end: Option<EndFileSpec>,
+}
+
+/// End of the scenario (lot 131), every field optional, the first condition reached ending it:
+/// `at` (UTC end time) or `hours` (after the start); `objectives` = "blue", "red", "any" or
+/// "both" (every objective of that side decided); `score_margin` (a side leads by that many
+/// points); `attrition_pct` (a side has lost that share of its units, of `attrition_domains`
+/// only if given); `quiet_hours` (no shot fired for that long). With none of them, the
+/// application sets a safety end (96 h by default, Options).
+#[derive(Debug, Default, Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct EndFileSpec {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hours: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub objectives: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub score_margin: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attrition_pct: Option<f64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub attrition_domains: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quiet_hours: Option<f64>,
+}
+
+/// The end conditions of the file, against the start of the scenario (Unix seconds).
+pub fn end_spec(f: &EndFileSpec, start: f64) -> Result<storm_core::engine::ends::EndSpec, String> {
+    use storm_core::engine::ends::{EndSpec, Sides};
+    let ticks = |h: f64| storm_core::time::Tick((h * 3600.0 / storm_core::time::TICK_S).round().max(0.0) as u64);
+    let at = match (&f.at, f.hours) {
+        (Some(_), Some(_)) => return Err("end: give at or hours, not both".into()),
+        (Some(a), None) => {
+            let h = (parse_utc(a)? - start) / 3600.0;
+            if h <= 0.0 { return Err(format!("end: {a} is not after the start")); }
+            Some(ticks(h))
+        }
+        (None, Some(h)) if h > 0.0 => Some(ticks(h)),
+        (None, Some(_)) => return Err("end: hours must be positive".into()),
+        (None, None) => None,
+    };
+    let decided = match f.objectives.as_deref() {
+        None => None,
+        Some("blue" | "bleu") => Some(Sides::Blue),
+        Some("red" | "rouge") => Some(Sides::Red),
+        Some("any" | "un" | "either") => Some(Sides::Either),
+        Some("both" | "les-deux") => Some(Sides::Both),
+        Some(x) => return Err(format!("end: objectives {x:?} (blue, red, any, both)")),
+    };
+    if f.score_margin.is_some_and(|m| m <= 0.0) { return Err("end: score_margin must be positive".into()); }
+    let attrition = match f.attrition_pct {
+        None => None,
+        Some(p) if p > 0.0 && p <= 100.0 => Some((p / 100.0, domain_bits(&f.attrition_domains, "end attrition_domains")?)),
+        Some(p) => return Err(format!("end: attrition_pct {p} (0 to 100)")),
+    };
+    let quiet = match f.quiet_hours { None => None, Some(h) if h > 0.0 => Some(ticks(h)), Some(_) => return Err("end: quiet_hours must be positive".into()) };
+    Ok(EndSpec { at, safety: false, decided, margin: f.score_margin, attrition, quiet })
 }
 
 /// Planned targets of a side (lot P10.105): named units of the scenario, fixed installations
@@ -465,6 +526,10 @@ pub struct Summary {
     pub objectives: Vec<(u8, String, String, f64, u32)>,
     /// Weather: wind from (deg), wind (kt), cloud cover (0–1), visibility (km), temperature (°C).
     pub weather: Option<[Option<f64>; 5]>,
+    /// End time (Unix seconds) if the scenario sets one (lot 131).
+    pub end_at: Option<f64>,
+    /// Other end conditions, as keys for the dictionary with their value (lot 131).
+    pub end_rules: Vec<(String, String)>,
 }
 
 /// Reads the scenario's header, forces and objectives (lot P9.8).
@@ -484,6 +549,19 @@ pub fn summary(text: &str) -> Result<Summary, String> {
         ai: f.ai.iter().map(|a| (side(&a.side) as u8, a.doctrine.clone(), a.profile.clone().unwrap_or_default(), a.difficulty.clone().unwrap_or_default())).collect(),
         objectives: f.objective.iter().map(|o| (side(&o.side) as u8, o.name.clone(), o.kind.clone(), o.value, o.phase)).collect(),
         weather: f.weather.as_ref().map(|w| { let c = &w.default; [c.wind_from, c.wind_kt, c.cloud_cover, c.visibility_km, c.temperature_c] }),
+        end_at: match &f.end {
+            Some(EndFileSpec { at: Some(a), .. }) => Some(parse_utc(a)?),
+            Some(EndFileSpec { hours: Some(h), .. }) => Some(parse_utc(&f.scenario.start)? + h * 3600.0),
+            _ => None,
+        },
+        end_rules: f.end.as_ref().map(|e| {
+            let mut r = Vec::new();
+            if let Some(o) = &e.objectives { r.push(("end.rule.objectives".to_string(), o.clone())); }
+            if let Some(m) = e.score_margin { r.push(("end.rule.margin".to_string(), format!("{m}"))); }
+            if let Some(p) = e.attrition_pct { r.push(("end.rule.attrition".to_string(), format!("{p}"))); }
+            if let Some(q) = e.quiet_hours { r.push(("end.rule.quiet".to_string(), format!("{q}"))); }
+            r
+        }).unwrap_or_default(),
     })
 }
 
@@ -492,6 +570,7 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
     let mut e = Engine::new(f.scenario.seed);
     let mut sensor_cache = BTreeMap::new();
     e.set_start(parse_utc(&f.scenario.start)?);
+    if let Some(end) = &f.end { e.set_end(end_spec(end, e.start())?); }
     if let Some(w) = &f.weather { e.set_weather(weather(w)?); }
     let bases: BTreeMap<&str, &BaseSpec> = f.base.iter().map(|b| (b.name.as_str(), b)).collect();
     let mut routes = BTreeMap::new();
@@ -942,6 +1021,29 @@ delay_min = 20
         assert_eq!(e.comms().posts.get(&1), Some(&UnitId(3)));
         let bad = format!("{TEXT}[[command]]\nside = \"red\"\ndelays = \"slow\"\n");
         assert!(load(&bad, &base()).err().unwrap().contains("unknown delays"));
+    }
+
+    #[test]
+    fn end_conditions() {
+        use storm_core::engine::ends::{EndSpec, Sides};
+        use storm_core::time::Tick;
+        let text = format!("{TEXT}[end]\nat = \"2027-02-16T03:30:00Z\"\nobjectives = \"any\"\nscore_margin = 15\nattrition_pct = 60\nattrition_domains = [\"terre\"]\nquiet_hours = 3\n");
+        let e = load(&text, &base()).unwrap().engine;
+        assert_eq!(*e.end_spec(), EndSpec { at: Some(Tick(100 * 12 * 3600)), safety: false, decided: Some(Sides::Either), margin: Some(15.0),
+            attrition: Some((0.6, storm_core::engine::sense::LAND)), quiet: Some(Tick(100 * 3 * 3600)) });
+        let s = summary(&text).unwrap();
+        assert_eq!(s.end_at, Some(e.start() + 12.0 * 3600.0));
+        assert_eq!(s.end_rules.len(), 4);
+        // Written back by the editor unchanged.
+        let again = to_toml(&parse(&text).unwrap()).unwrap();
+        assert_eq!(*load(&again, &base()).unwrap().engine.end_spec(), *e.end_spec());
+        let hours = format!("{TEXT}[end]\nhours = 6\n");
+        assert_eq!(load(&hours, &base()).unwrap().engine.end_spec().at, Some(Tick(100 * 6 * 3600)));
+        for bad in ["at = \"2027-02-15T10:00:00Z\"", "hours = 6\nat = \"2027-02-16T03:30:00Z\"", "objectives = \"vert\"", "attrition_pct = 120", "quiet_hours = 0"] {
+            assert!(load(&format!("{TEXT}[end]\n{bad}\n"), &base()).is_err(), "{bad}");
+        }
+        // No [end]: nothing set (the application adds its safety end).
+        assert!(load(TEXT, &base()).unwrap().engine.end_spec().is_empty());
     }
 
     #[test]

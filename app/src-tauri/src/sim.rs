@@ -296,6 +296,9 @@ impl Sim {
             Ok(x) => x,
             Err(e) => { crate::diag::log("error", &format!("scenario: {e}")); return fail(format!("scenario: {e}"), shown) }
         };
+        // Lot 131: safety end when the scenario sets none (STORM_MAX_HOURS, else 96 h; the
+        // options' value applies from the next new simulation).
+        engine.default_end(std::env::var("STORM_MAX_HOURS").ok().and_then(|v| v.parse().ok()).unwrap_or(DEFAULT_MAX_HOURS));
         let land = land();
         if let Some(l) = &land { engine.set_land(l.clone() as Arc<dyn storm_core::ground::Land>); engine.settle_ground(); }
         let roads = roads();
@@ -389,9 +392,18 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
         let n = tc.ticks_for_frame(dt, u64::MAX);
         let t0 = wall();
         let mut done = 0u64;
+        // Lot 131: the clock stops by itself on the tick the scenario ends (the map then says why
+        // and opens the debriefing); once ended, "continue anyway" runs on without stopping again.
+        let was_ended = engine.ended().is_some();
         while done < n && t0.elapsed() < BUDGET {
             engine.step();
             done += 1;
+            if !was_ended && engine.ended().is_some() {
+                tc.paused = true;
+                crate::diag::log("time", &format!("end of the simulation at tick {}: {:?}", engine.tick().0, engine.ended().map(|r| r.reason)));
+                published_seq = u32::MAX;
+                break;
+            }
         }
         step_ms = 0.9 * step_ms + 0.1 * (t0.elapsed().as_secs_f32() * 1000.0);
         if !tc.paused && tc.level() != Level::Max {
@@ -719,7 +731,7 @@ pub fn sim_scenarios(sim: tauri::State<'_, Sim>) -> Result<ScenarioList, String>
 /// Starts a new game of a scenario (built-in id or a file of the scenarios folder), paused for
 /// planning (lot P9.8, S-02 → S-03).
 #[tauri::command(async)]
-pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>, delays: Option<String>, reflexes: Option<bool>) -> Result<SimInfo, String> {
+pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>, delays: Option<String>, reflexes: Option<bool>, max_hours: Option<f64>) -> Result<SimInfo, String> {
     let base = sim.base.as_ref().ok_or("engine not running")?;
     if !BUILTIN.iter().any(|(k, _)| *k == id) && id != "reference" {
         let p = PathBuf::from(&id);
@@ -737,6 +749,8 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
         _ => {}
     }
     if let Some(r) = reflexes { engine.set_reflexes(PLAYER_SIDE, r); }
+    // Lot 131: safety end (Options, 96 h by default; 0: none) when the scenario sets no end.
+    engine.default_end(max_hours.unwrap_or(DEFAULT_MAX_HOURS));
     if let Some(l) = &sim.land { engine.set_land(l.clone() as Arc<dyn storm_core::ground::Land>); engine.settle_ground(); }
     if let Some(r) = &sim.roads { engine.set_roads(r.clone()); }
     if let Some(o) = ocean_env() { attach_ocean(&mut engine, o); }
@@ -821,6 +835,8 @@ pub struct Debrief {
     chronology: Vec<storm_scenario::log::Line>,
     /// Decisions of the AI commanders, oldest first.
     ai: Vec<DebriefDecision>,
+    /// End of the simulation and verdict (lot 131).
+    end: EndView,
 }
 
 /// Debriefing (lot P9.8, S-05): objectives judged by the referee, losses on both sides, the
@@ -828,7 +844,7 @@ pub struct Debrief {
 /// `sim_losses`.
 #[tauri::command(async)]
 pub fn sim_debrief(sim: tauri::State<'_, Sim>) -> Result<Debrief, String> {
-    use storm_core::engine::missions::{ObjectiveKind as O, Status};
+    use storm_core::engine::missions::{ObjectiveKind as O};
     let base = sim.base.clone().ok_or("engine not running")?;
     let names = sim.names();
     let title = sim.info.lock().map(|i| i.scenario.clone()).unwrap_or_default();
@@ -836,14 +852,10 @@ pub fn sim_debrief(sim: tauri::State<'_, Sim>) -> Result<Debrief, String> {
         let objectives: Vec<DebriefObjective> = e.objectives().iter().map(|o| DebriefObjective {
             side: o.side, name: o.name.clone(),
             kind: match o.kind { O::Hold { .. } => "obj.hold", O::Take { .. } => "obj.take", O::Deny { .. } => "obj.deny", O::Destroy { .. } => "obj.destroy", O::Protect { .. } => "obj.protect", O::Endure { .. } => "obj.endure" }.into(),
-            status: match e.objective_status(o) { Status::Pending => "pending", Status::Achieved => "achieved", Status::Failed => "failed" }.into(),
+            status: status_key(e, o).into(),
             value: o.value, phase: o.phase,
         }).collect();
-        let mut score = [0.0; 2];
-        for o in &objectives {
-            let s = &mut score[usize::from(o.side.min(1))];
-            match o.status.as_str() { "achieved" => *s += o.value, "failed" => *s -= o.value, _ => {} }
-        }
+        let score = e.scores();
         let mut units = [[0u32; 2]; 2];
         for u in e.units() {
             let s = usize::from(u.side.min(1));
@@ -876,9 +888,63 @@ pub fn sim_debrief(sim: tauri::State<'_, Sim>) -> Result<Debrief, String> {
             level: match d.level { storm_core::engine::ai::Level::Theatre => "theatre", storm_core::engine::ai::Level::Operational => "operational", storm_core::engine::ai::Level::Tactical => "tactical" }.into(),
             text: storm_scenario::i18n::msg(lang(), &d.text),
         }).collect();
-        Debrief { title, tick: e.tick().0, start: e.start(), objectives, score, units, chronology, ai }
+        Debrief { title, tick: e.tick().0, start: e.start(), objectives, score, units, chronology, ai, end: end_view(e) }
     })
 }
+
+/// Safety end (lot 131, decision of P): when a scenario sets no end, 96 simulated hours.
+pub const DEFAULT_MAX_HOURS: f64 = 96.0;
+
+/// An objective as the referee counts it (lot 131): its final judgement once the simulation has
+/// ended; before, only what is decided for good ("tenir", "interdire", "protéger" stay pending).
+fn status_key(e: &Engine, o: &storm_core::engine::missions::Objective) -> &'static str {
+    use storm_core::engine::missions::Status;
+    let s = match e.ended() {
+        Some(r) => r.status.iter().find(|(id, _)| *id == o.id).map(|(_, s)| *s).unwrap_or_else(|| e.objective_verdict(o, false)),
+        None => e.objective_verdict(o, false),
+    };
+    match s { Status::Pending => "pending", Status::Achieved => "achieved", Status::Failed => "failed" }
+}
+
+#[derive(serde::Serialize, Clone)]
+pub struct EndView {
+    /// End planned (tick) and whether it is the safety limit.
+    at: Option<u64>,
+    safety: bool,
+    /// Conditions set by the scenario: (dictionary key, value).
+    rules: Vec<(String, String)>,
+    /// Once reached: tick, reason (dictionary key), side concerned.
+    ended: Option<u64>,
+    reason: String,
+    side: Option<u8>,
+    /// Verdict, now or at the end: winner (none: draw) and decisive.
+    winner: Option<u8>,
+    decisive: bool,
+}
+
+fn end_view(e: &Engine) -> EndView {
+    use storm_core::engine::ends::{EndReason as R, Sides};
+    let s = e.end_spec();
+    let mut rules = Vec::new();
+    if let Some(d) = s.decided { rules.push(("end.rule.objectives".into(), match d { Sides::Blue => "blue", Sides::Red => "red", Sides::Either => "any", Sides::Both => "both" }.into())); }
+    if let Some(m) = s.margin { rules.push(("end.rule.margin".into(), format!("{m}"))); }
+    if let Some((p, d)) = s.attrition { rules.push((if d == 0 { "end.rule.attrition" } else { "end.rule.attrition_dom" }.into(), format!("{}", (p * 100.0).round()))); }
+    if let Some(q) = s.quiet { rules.push(("end.rule.quiet".into(), format!("{}", q.0 as f64 * storm_core::time::TICK_S / 3600.0))); }
+    let (ended, reason, side) = match e.ended() {
+        Some(r) => {
+            let (k, side) = match r.reason { R::Time => ("end.why.time", None), R::Safety => ("end.why.safety", None), R::Decided { side } => ("end.why.decided", Some(side)),
+                R::Margin { side } => ("end.why.margin", Some(side)), R::Attrition { side } => ("end.why.attrition", Some(side)), R::Quiet => ("end.why.quiet", None) };
+            (Some(r.tick.0), k.to_string(), side)
+        }
+        None => (None, String::new(), None),
+    };
+    let v = e.verdict();
+    EndView { at: s.at.map(|t| t.0), safety: s.safety, rules, ended, reason, side, winner: v.winner, decisive: v.decisive }
+}
+
+/// End of the simulation (lot 131): what is planned, and whether it is reached (polled by the map).
+#[tauri::command(async)]
+pub fn sim_end(sim: tauri::State<'_, Sim>) -> Result<EndView, String> { sim.inspect(end_view) }
 
 #[tauri::command(async)]
 pub fn sim_subscribe(sim: tauri::State<'_, Sim>, channel: Channel<InvokeResponseBody>) -> Result<(), String> {
@@ -2229,7 +2295,7 @@ pub struct LoiterZone { lat: f64, lon: f64, radius_km: f64, munition: u32, name:
 /// The player's missions (newest first) and objectives with their status (lot P9.4).
 #[tauri::command(async)]
 pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
-    use storm_core::engine::missions::{MissionKind as K, MissionState as S, ObjectiveKind as O, Status};
+    use storm_core::engine::missions::{MissionKind as K, MissionState as S, ObjectiveKind as O};
     sim.inspect(|e| {
         let missions = e.missions().values().rev().filter(|m| m.side == PLAYER_SIDE).map(|m| {
             let z = m.kind.zone();
@@ -2246,7 +2312,7 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
             zone: match &o.kind { O::Hold { zone } | O::Take { zone } | O::Deny { zone, .. } | O::Destroy { zone, .. } => Some((zone.lat / DEG, zone.lon / DEG, zone.radius / 1000.0)), _ => None },
             name: o.name.clone(),
             kind: match o.kind { O::Hold { .. } => "obj.hold", O::Take { .. } => "obj.take", O::Deny { .. } => "obj.deny", O::Destroy { .. } => "obj.destroy", O::Protect { .. } => "obj.protect", O::Endure { .. } => "obj.endure" }.into(),
-            status: match e.objective_status(o) { Status::Pending => "pending", Status::Achieved => "achieved", Status::Failed => "failed" }.into(),
+            status: status_key(e, o).into(),
             value: o.value, phase: o.phase,
         }).collect();
         let loiter = e.munitions().into_iter().filter(|m| m.side == PLAYER_SIDE).filter_map(|m| match m.aim {

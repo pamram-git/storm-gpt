@@ -18,6 +18,10 @@ description = "Septembre 2027, 9 h : AWACS et Link 16, CEC, brouillage des radio
 start = "2027-09-14T07:00:00Z"
 seed = 20270914
 
+# Fin du scénario (lot 131) : première fin atteinte.
+[end]
+hours = 3
+
 [weather]
 wind_from = 270
 wind_kt = 12

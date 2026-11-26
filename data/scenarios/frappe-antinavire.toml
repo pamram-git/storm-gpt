@@ -5,6 +5,10 @@ description = "Karakurt contre groupe naval, base storm-dbs"
 start = "2027-02-15T10:00:00Z"
 seed = 20270216
 
+# Fin du scénario (lot 131) : première fin atteinte.
+[end]
+hours = 1
+
 [[unit]]
 name = "Sachsen"
 platform = "dbs:surface:sachsen-f124"

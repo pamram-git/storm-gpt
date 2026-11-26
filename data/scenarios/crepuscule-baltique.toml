@@ -10,6 +10,10 @@ description = "Février 2027, 17 h à Kaliningrad : patrouilles aériennes, navi
 start = "2027-02-15T15:00:00Z"
 seed = 20270215
 
+# Fin du scénario (lot 131) : première fin atteinte.
+[end]
+hours = 4
+
 [weather]
 wind_from = 240
 wind_kt = 12

@@ -10,6 +10,11 @@ description = "Test de charge : environ 500 unités, Russie (IA) contre OTAN (IA
 start = "2027-06-20T03:30:00Z"
 seed = 20270620
 
+# Fin du scénario (lot 131) : première fin atteinte.
+[end]
+hours = 12
+score_margin = 20
+
 [weather]
 wind_from = 250
 wind_kt = 9

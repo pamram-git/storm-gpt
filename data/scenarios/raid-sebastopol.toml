@@ -22,6 +22,10 @@ description = "Mars 2027, de nuit : drones de surface Magura, Neptune et TB2 ukr
 start = "2027-03-10T00:30:00Z"
 seed = 20270310
 
+# Fin du scénario (lot 131) : première fin atteinte.
+[end]
+hours = 3
+
 [weather]
 wind_from = 40
 wind_kt = 6

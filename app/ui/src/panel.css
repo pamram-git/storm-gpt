@@ -305,6 +305,9 @@ body.panel[data-compact="1"] #losses .lrow{padding:1px 10px;font-size:12px}
 #debrief .sum b{font-size:24px;font-weight:600;color:var(--t0);font-variant-numeric:tabular-nums}
 #debrief .sum small{color:var(--t3);font-size:12px}
 #debrief .verdict{margin:2px 14px 4px;color:var(--t1);font-size:14px}
+#debrief .endbox{margin:10px 12px 0;padding:8px 12px;border:1px solid var(--un);background:var(--raised);color:var(--t1);font-size:13px}
+#debrief .endbox .vd{margin-top:4px;font-size:15px;color:var(--t0);font-weight:600}
+#debrief p.small{margin:10px 14px 0;color:var(--t3);font-size:12px}
 #briefing .lrow,#debrief .lrow{display:flex;align-items:baseline;gap:10px;padding:4px 16px;border-bottom:1px solid var(--line);font-size:13px}
 #briefing .lrow .nm,#debrief .lrow .nm{color:var(--t0)}
 #briefing .lrow .what,#debrief .lrow .what{color:var(--t4);font-size:12px}

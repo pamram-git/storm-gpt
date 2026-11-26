@@ -20,6 +20,13 @@ Le scénario enregistré apparaît ensuite dans l'accueil, rubrique *Vos scénar
 - **Date**, **heure (UTC)** : début de l'horloge simulée. La position du soleil et de la lune, la nuit, la température de la mer en découlent.
 - **Graine du hasard** : deux simulations avec la même graine et les mêmes ordres se déroulent exactement de la même façon ; changez-la pour obtenir d'autres tirages.
 - **Météo** : vent (direction d'où il vient, force en nœuds), nébulosité en huitièmes, base des nuages, visibilité, température, précipitations. Elle agit sur les capteurs (radar, infrarouge, vue), le vol et la mer.
+- **Fin du scénario** (facultative) : une heure de fin (« Fixer une heure de fin » propose 12 h après le début), et des fins sur événement :
+  - **objectifs tranchés** : tous les objectifs du camp choisi (bleu, rouge, l'un des camps, les deux) sont atteints ou manqués pour de bon ;
+  - **écart de score** : un camp mène de tant de points ;
+  - **pertes** : un camp a perdu tel pourcentage de ses unités (de toutes, ou d'un milieu) ;
+  - **sans tir** : aucun tir depuis tant d'heures, décompté à partir du premier tir.
+
+  La première fin atteinte arrête le temps, affiche un bandeau et ouvre le débriefing avec le verdict (victoire décisive, victoire, match nul). « Continuer quand même » laisse la simulation repartir ; le verdict reste celui de la fin. « Tenir », « interdire » et « protéger » ne se tranchent qu'à la fin : jusque-là ils restent « en cours ». Sans aucune fin, la simulation s'arrête après la durée maximale des Options (96 h par défaut).
 
 ### Forces
 
@@ -105,6 +112,10 @@ name = "Patrouille au large de Gotland"
 description = "Une corvette suédoise face à deux chasseurs russes"
 start = "2027-06-15T06:00:00Z"
 seed = 1
+
+[end]
+hours = 6            # ou at = "2027-06-15T12:00:00Z"
+score_margin = 10    # facultatif ; aussi objectives, attrition_pct, attrition_domains, quiet_hours
 
 [weather]
 wind_from = 270.0

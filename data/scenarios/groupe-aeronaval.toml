@@ -6,6 +6,10 @@ description = "Le Charles de Gaulle catapulte sa patrouille, son guet aérien et
 start = "2027-02-15T09:00:00Z"
 seed = 20270215
 
+# Fin du scénario (lot 131) : première fin atteinte.
+[end]
+hours = 4
+
 [[base]]
 name = "Chkalovsk"
 lat = 54.766
