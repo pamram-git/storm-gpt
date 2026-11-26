@@ -97,6 +97,7 @@ pub fn weapon_model_phys(name: &str, w: &storm_data::WeaponPhysics) -> Option<We
         let k = match w.guidance? {
             Guidance::ActiveRadar => SeekerKind::ActiveRadar, Guidance::SemiActive => SeekerKind::SemiActive, Guidance::Infrared => SeekerKind::Infrared,
             Guidance::Optical => SeekerKind::Optical, Guidance::AntiRadiation => SeekerKind::AntiRadiation, Guidance::Acoustic => SeekerKind::Acoustic,
+            Guidance::HitToKill => SeekerKind::HitToKill,
             _ => return None,
         };
         Some(Seeker { kind: k, range: r.value, half_fov: 30.0 * storm_core::math::DEG })
@@ -111,7 +112,8 @@ pub fn weapon_model_phys(name: &str, w: &storm_data::WeaponPhysics) -> Option<We
         name: name.to_string(), kind, range_min, range_max, speed, explosive, pok: [w.single_shot_pk.as_ref().map(|p| p.value.clamp(0.0, 0.99)).unwrap_or(0.0), 0.0, 0.0, 0.0],
         needs_channel: matches!(w.guidance, Some(Guidance::SemiActive | Guidance::Command)) && kind == WeaponKind::Missile,
         kin, profile, stage: None, seeker,
-        lethal_radius: storm_core::engine::weapons::lethal_radius(explosive),
+        // Lot M11: a hit-to-kill interceptor kills by striking the target body.
+        lethal_radius: if w.guidance == Some(Guidance::HitToKill) { storm_core::engine::weapons::HTK_LETHAL } else { storm_core::engine::weapons::lethal_radius(explosive) },
         decoy: match w.class? { WeaponClass::Chaff => Some(DecoyKind::Chaff), WeaponClass::Flare => Some(DecoyKind::Flare), WeaponClass::AcousticDecoy => Some(DecoyKind::Acoustic), _ => None },
         // Indirect fire (lot P10.64): the CEP at maximum range, constant for a guided round,
         // proportional to the range for an unguided one; 0.64 % of the range when none is given.

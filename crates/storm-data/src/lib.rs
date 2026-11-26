@@ -1117,7 +1117,10 @@ pub enum WeaponClass { Missile, Gun, Rocket, Bomb, Torpedo, Chaff, Flare, Acoust
 
 /// Terminal guidance of a weapon of the reconstructed base.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Guidance { ActiveRadar, SemiActive, Infrared, Optical, AntiRadiation, Acoustic, Command, Unguided }
+pub enum Guidance { ActiveRadar, SemiActive, Infrared, Optical, AntiRadiation, Acoustic, Command, Unguided,
+    /// Active radar seeker steering the interceptor into its target (lot M11, PAC-3): appended so
+    /// that bases of format 19 still read.
+    HitToKill }
 
 /// Physical quantities of a weapon or munition from the reconstructed base (format 11).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]

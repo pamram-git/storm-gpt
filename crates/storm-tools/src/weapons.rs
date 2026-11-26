@@ -25,7 +25,8 @@ fn has(text: &str, keys: &[&str]) -> bool { let t = text.to_lowercase(); keys.it
 /// Guidance from the published description, else the family's usual one.
 pub fn guidance(kind: &str, text: Option<&str>) -> (Guidance, bool) {
     if let Some(t) = text {
-        let g = if has(t, &["semi-active"]) { Guidance::SemiActive }
+        let g = if has(t, &["hit-to-kill"]) { Guidance::HitToKill }
+            else if has(t, &["semi-active"]) { Guidance::SemiActive }
             else if has(t, &["active radar", "active-passive radar"]) { Guidance::ActiveRadar }
             else if has(t, &["infrared"]) { Guidance::Infrared }
             else if has(t, &["acoustic", "wake"]) { Guidance::Acoustic }
@@ -48,6 +49,8 @@ pub fn guidance(kind: &str, text: Option<&str>) -> (Guidance, bool) {
 pub fn seeker_range(g: Guidance, kind: &str, range: f64, tpl: &Templates) -> Option<f64> {
     match g {
         Guidance::ActiveRadar if kind == "air-to-air-missile" => Some(tpl.seeker_air.min(range)),
+        // Lot M11: the Ka-band seeker of a hit-to-kill interceptor, the air template.
+        Guidance::HitToKill => Some(tpl.seeker_air.min(range)),
         Guidance::ActiveRadar => Some(tpl.seeker_surface.min(range)),
         Guidance::SemiActive | Guidance::Infrared | Guidance::AntiRadiation | Guidance::Optical => Some(range),
         Guidance::Acoustic => Some(tpl.seeker_acoustic),

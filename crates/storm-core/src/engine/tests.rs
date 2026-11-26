@@ -997,6 +997,21 @@ fn kill_rate(cpa: f64, seeker: Option<SeekerKind>, n_t: f64, n_m: f64, lethal: f
 }
 
 #[test]
+fn a_hit_to_kill_interceptor_beats_a_large_blast_warhead() {
+    // Lot M11: PAC-3 MSE (hit-to-kill) against GEM-T (26 kg of explosive, semi-active).
+    use super::weapons::HTK_LETHAL;
+    let gem = lethal_radius(26.3);
+    let htk_easy = kill_rate(0.0, Some(SeekerKind::HitToKill), 1.0, 40.0, HTK_LETHAL);
+    let gem_easy = kill_rate(0.0, Some(SeekerKind::SemiActive), 1.0, 40.0, gem);
+    let htk_hard = kill_rate(0.0, Some(SeekerKind::HitToKill), 9.0, 40.0, HTK_LETHAL);
+    let gem_hard = kill_rate(0.0, Some(SeekerKind::SemiActive), 9.0, 40.0, gem);
+    assert!(htk_easy > 0.75 && htk_easy > gem_easy, "{htk_easy} {gem_easy}");
+    assert!(htk_hard > gem_hard && htk_hard < htk_easy - 0.3, "{htk_hard} {gem_hard}");
+    // A geometric miss of 10 m is a miss for a body strike.
+    assert!(kill_rate(10.0, Some(SeekerKind::HitToKill), 1.0, 40.0, HTK_LETHAL) < 0.01);
+}
+
+#[test]
 fn the_endgame_kills_a_straight_flying_aircraft_and_struggles_against_a_hard_turning_one() {
     let r = lethal_radius(23.0);
     assert!((r - 11.4).abs() < 0.2, "{r}");

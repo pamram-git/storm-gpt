@@ -414,7 +414,7 @@ pub struct Decoy {
 impl DecoyKind {
     /// Decoys that work against a seeker.
     fn counters(self, k: SeekerKind) -> bool {
-        matches!((self, k), (DecoyKind::Chaff | DecoyKind::Towed, SeekerKind::ActiveRadar | SeekerKind::SemiActive)
+        matches!((self, k), (DecoyKind::Chaff | DecoyKind::Towed, SeekerKind::ActiveRadar | SeekerKind::SemiActive | SeekerKind::HitToKill)
             | (DecoyKind::Flare, SeekerKind::Infrared) | (DecoyKind::Acoustic, SeekerKind::Acoustic))
     }
 }
@@ -423,7 +423,7 @@ impl DecoyKind {
 /// target to win half the time (Doppler and kinematic rejection of radar seekers, two-colour
 /// and imaging infrared rejection of flares are not modelled one by one).
 fn discrimination(k: SeekerKind) -> f64 {
-    match k { SeekerKind::ActiveRadar => 3.0, SeekerKind::SemiActive => 2.0, SeekerKind::Infrared => 2.0, _ => 2.0 }
+    match k { SeekerKind::ActiveRadar | SeekerKind::HitToKill => 3.0, SeekerKind::SemiActive => 2.0, SeekerKind::Infrared => 2.0, _ => 2.0 }
 }
 
 impl Decoy {
@@ -453,11 +453,21 @@ pub enum Outcome {
     Impact,
 }
 
+/// Lot M11 (PAC-3 MSE), hit-to-kill: homing error of the Ka-band seeker (m, one sigma per axis) and
+/// lethal radius (m): the interceptor must strike the target's body, whose half-size with the small
+/// fragment ring of the lethality enhancer is taken at 3 m; its attitude control motors (180 small
+/// thrusters on the PAC-3) answer the target's last manoeuvres twice as fast (time constant halved,
+/// a quarter of the manoeuvre error). Simulation hypotheses (H), to be sourced.
+pub const HTK_NOISE: f64 = 0.7;
+pub const HTK_LETHAL: f64 = 3.0;
+pub const HTK_DIVERT: f64 = 0.25;
+
 /// Homing noise of the seeker (m, one sigma per axis).
 fn seeker_noise(k: Option<SeekerKind>) -> f64 {
     match k {
         Some(SeekerKind::Infrared | SeekerKind::Optical) => 2.0,
         Some(SeekerKind::ActiveRadar) => 4.0,
+        Some(SeekerKind::HitToKill) => HTK_NOISE,
         Some(SeekerKind::Acoustic) => 3.0,
         Some(SeekerKind::SemiActive) => 6.0,
         Some(SeekerKind::AntiRadiation) => 10.0,
@@ -501,7 +511,8 @@ fn noise_mul(wm: &WeaponModel) -> f64 {
 pub fn endgame(cpa: f64, seeker: Option<SeekerKind>, noise_mul: f64, n_target: f64, n_missile: f64, lethal: f64, air: bool, hit_radius: f64, u1: f64, u2: f64) -> (f64, Outcome) {
     const TAU: f64 = 0.3;
     let agility = if n_missile > 0.0 { (3.0 * n_target / n_missile).max(1.0) } else { 10.0 };
-    let sigma = seeker_noise(seeker) * noise_mul + 1.25 * n_target * missile::G * TAU * TAU * agility * agility;
+    let divert = if seeker == Some(SeekerKind::HitToKill) { HTK_DIVERT } else { 1.0 };
+    let sigma = seeker_noise(seeker) * noise_mul + 1.25 * n_target * missile::G * TAU * TAU * agility * agility * divert;
     let r = sigma * math::sqrt(-2.0 * math::ln(u1.max(1e-12)));
     let miss = math::sqrt(cpa * cpa + r * r);
     let out = if air {
@@ -550,7 +561,10 @@ pub(crate) struct Hit {
 
 /// Kind of homing seeker.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum SeekerKind { ActiveRadar, SemiActive, Infrared, Optical, AntiRadiation, Acoustic }
+pub enum SeekerKind { ActiveRadar, SemiActive, Infrared, Optical, AntiRadiation, Acoustic,
+    /// Active radar (Ka band) of a hit-to-kill interceptor (lot M11, PAC-3 MSE): a radar seeker for
+    /// the decoys and the warnings, homing precise enough to strike the target body.
+    HitToKill }
 
 /// A homing seeker: acquisition range against the reference target, half field of view.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -1235,7 +1249,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             let n_m = p.n_available(0.5 * rho * m.spd * m.spd, p.mass(m.t_flight));
             let hit_r = if sense::domain_of(u) & LAND != 0 { HIT_RADIUS_LAND.max(footprint(id)) } else { HIT_RADIUS_SURFACE };
             // Homing on a jammer (HOJ): angles only, twice the noise (lot P5.6).
-            let hoj = wm.seeker.is_some_and(|s| matches!(s.kind, SeekerKind::ActiveRadar | SeekerKind::SemiActive))
+            let hoj = wm.seeker.is_some_and(|s| matches!(s.kind, SeekerKind::ActiveRadar | SeekerKind::SemiActive | SeekerKind::HitToKill))
                 && jammers.0.get(&id).is_some_and(|v| v.iter().any(|j| j.on));
             let (miss, o) = endgame(cpa, wm.seeker.map(|s| s.kind), noise_mul(wm) * if hoj { 2.0 } else { 1.0 }, n_target, n_m, wm.lethal_radius, is_air, hit_r, draw(0), draw(1));
             (miss, o, None, 1)
@@ -1477,7 +1491,7 @@ impl SeekerEnv<'_> {
         let elev = math::atan2(m.alt - u.alt, d.max(1.0));
         let cap = 3.0 * sk.range;
         match sk.kind {
-            SeekerKind::ActiveRadar | SeekerKind::SemiActive => {
+            SeekerKind::ActiveRadar | SeekerKind::SemiActive | SeekerKind::HitToKill => {
                 let rcs = sig.map(|s| sense::aspect(&s.rcs, rel, elev)).unwrap_or(SEEKER_REF_RCS).max(1e-4);
                 (sk.range * math::sqrt(math::sqrt(rcs / SEEKER_REF_RCS))).min(cap)
             }
@@ -1529,7 +1543,7 @@ impl SeekerEnv<'_> {
     /// munition and decoy, so a decoy that grows stronger may win later.
     fn seduction<'d>(&self, sk: &Seeker, m: &Munition, u: &Unit, decoys: &'d BTreeMap<u32, Decoy>, t: Tick) -> Option<&'d Decoy> {
         let s_t = match sk.kind {
-            SeekerKind::ActiveRadar | SeekerKind::SemiActive => {
+            SeekerKind::ActiveRadar | SeekerKind::SemiActive | SeekerKind::HitToKill => {
                 let sig = self.sigs.of.get(&u.id).and_then(|i| self.sigs.models.get(*i as usize));
                 let (d, b) = super::motion::distance_bearing(u.lat, u.lon, m.lat, m.lon);
                 sig.map(|s| sense::aspect(&s.rcs, b - u.hdg, math::atan2(m.alt - u.alt, d.max(1.0)))).filter(|x| *x > 0.0).unwrap_or(SEEKER_REF_RCS)
@@ -1687,7 +1701,7 @@ fn dispense(t: Tick, units: &BTreeMap<UnitId, &Unit>, models: &WeaponModels, ars
         let Some(sk) = models.0.get(m.weapon as usize).and_then(|w| w.seeker) else { continue };
         let Some(u) = units.get(&id) else { continue };
         let dh = super::motion::distance(m.lat, m.lon, u.lat, u.lon);
-        let warned = matches!(sk.kind, SeekerKind::ActiveRadar | SeekerKind::SemiActive) || dh <= WARNING_RANGE;
+        let warned = matches!(sk.kind, SeekerKind::ActiveRadar | SeekerKind::SemiActive | SeekerKind::HitToKill) || dh <= WARNING_RANGE;
         if !warned { continue; }
         let tgo = dh / m.spd.max(50.0);
         let window = if sense::domain_of(u) == AIR { 6.0 } else { 30.0 };

@@ -97,7 +97,7 @@ impl Engine {
             let (d, brg) = super::motion::distance_bearing(u.lat, u.lon, m.lat, m.lon);
             match u.motion {
                 Motion::Air(_) if !matches!(u.task, Task::Grounded { .. }) && m.domain == 0 => {
-                    let radar = matches!(w.seeker.map(|s| s.kind), Some(SeekerKind::ActiveRadar | SeekerKind::SemiActive) | None);
+                    let radar = matches!(w.seeker.map(|s| s.kind), Some(SeekerKind::ActiveRadar | SeekerKind::SemiActive | SeekerKind::HitToKill) | None);
                     let warn = if radar { 25_000.0 } else { 8_000.0 };
                     if d > warn || self.world.resource::<super::missions::Plans>().reflexes.evading.contains_key(&u.id) { continue; }
                     // Beam the missile, on the side nearer the present heading.

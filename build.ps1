@@ -38,10 +38,10 @@ $BenchHash = '212722c3450212c3'
 $DemoHash = '52350e2224aeb215'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 $ScenarioHashes = [ordered]@{
-  'crepuscule-baltique' = '74a3f24045a28e0d'; 'frappe-antinavire' = '9d388c41a58fa8c6'; 'frappe-mixte' = '6e58940d926703e7'
-  'groupe-aeronaval' = '72dc80fdb8ec1d94'; 'ia-kaliningrad' = '61b0c83509f1f1c8'; 'raid-baltique' = 'aa9f5cd6e8e54872'
-  'raid-sebastopol' = '8a61623c6d199a2a'; 'reseaux-baltique' = '35b794ecc86d0542'; 'suwalki-bataillon' = '4a8781a903387428'
-  'test-ia-contre-ia' = '9ce97497c9ed6eec'
+  'crepuscule-baltique' = 'ce36d66c40467fd4'; 'frappe-antinavire' = '9d388c41a58fa8c6'; 'frappe-mixte' = '6e58940d926703e7'
+  'groupe-aeronaval' = '72dc80fdb8ec1d94'; 'ia-kaliningrad' = '9a5b5488e266dc72'; 'raid-baltique' = 'aa9f5cd6e8e54872'
+  'raid-sebastopol' = '5538171bd4249c43'; 'reseaux-baltique' = '1e8b0ea051668903'; 'suwalki-bataillon' = '87f314f46480b278'
+  'test-ia-contre-ia' = '3b4ceb0668a37572'
 }
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
