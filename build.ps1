@@ -8,7 +8,8 @@
     2. cargo build --release                 (storm.exe, storm-tools.exe)
     3. npm install (when dependencies change), npm run build   (interface)
     4. cargo build --release -p storm-app    (storm-app.exe, with the fresh interface)
-    5. storm-tools dbs-images                (photos and credits, when storm-dbs is cloned beside)
+    5. storm-dbs cloned beside storm (first time) or updated, then storm-tools dbs-images
+                                             (photos and credits next to the executables)
     6. prints the version of what was built
   Options:
     -Check    : also runs the reference bench, the demo and the nine built-in scenarios (5 min),
@@ -99,11 +100,21 @@ try {
   # Platform photos and their credits (unit card, About box): exported from storm-dbs, cloned
   # beside this repository, into an `images` folder next to the executables.
   $dbs = Join-Path (Split-Path $Root -Parent) 'storm-dbs'
+  Step 'Photos des plateformes (dépôt storm-dbs, storm-tools dbs-images)'
+  if (-not (Test-Path $dbs)) {
+    # First build on this PC: the repository is cloned beside storm.
+    Push-Location (Split-Path $Root -Parent)
+    try { Run git @('clone', 'https://github.com/pamram-git/storm-dbs.git') } finally { Pop-Location }
+  } elseif (-not $NoPull -and (Test-Path (Join-Path $dbs '.git'))) {
+    Push-Location $dbs
+    try { Run git @('pull', '--ff-only') } finally { Pop-Location }
+  }
   if (Test-Path (Join-Path $dbs 'images')) {
-    Step 'Photos des plateformes (storm-tools dbs-images)'
-    if (-not $NoPull -and (Test-Path (Join-Path $dbs '.git'))) { Push-Location $dbs; try { Run git @('pull', '--ff-only') } finally { Pop-Location } }
-    Run (Join-Path $bin 'storm-tools.exe') @('dbs-images', $dbs, (Join-Path $bin 'images'))
-  } else { Write-Host "`nDépôt storm-dbs absent ($dbs) : photos non exportées (git clone https://github.com/pamram-git/storm-dbs.git à côté de storm)" -ForegroundColor Yellow }
+    $img = Join-Path $bin 'images'
+    # Exported again from scratch, so that a photo replaced or removed in storm-dbs does not linger.
+    if (Test-Path $img) { Remove-Item $img -Recurse -Force }
+    Run (Join-Path $bin 'storm-tools.exe') @('dbs-images', $dbs, $img)
+  } else { Write-Host "Pas de dossier images dans $dbs : photos non exportées" -ForegroundColor Yellow }
 
   $version = (& (Join-Path $bin 'storm.exe') version)
   Step "Version construite : $version"
