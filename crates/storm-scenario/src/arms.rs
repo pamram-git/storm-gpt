@@ -43,7 +43,7 @@ pub fn weapon_model(w: &Weapon, base: &Base) -> Option<WeaponModel> {
     Some(WeaponModel {
         name: w.name.clone(), kind,
         range_min: [x.range[0].min, x.range[1].min, x.range[2].min, x.range[3].min], range_max, speed,
-        explosive: x.warheads.iter().map(|h| h.explosive_mass * h.count as f64).sum(), pok: x.pok,
+        explosive: x.warheads.iter().map(|h| h.explosive_mass * h.count as f64).sum(), pok: [0.0; 4],
         needs_channel: x.codes.iter().any(|c| matches!(c, 1001 | 1002)),
         kin: x.kinematics.as_ref().map(params),
         profile: x.kinematics.as_ref().map(|k| Profile { cruise_alt: k.cruise_alt, terminal_alt: k.terminal_alt, terminal_range: k.terminal_range })

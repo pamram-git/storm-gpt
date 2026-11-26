@@ -251,8 +251,7 @@ fn road_fr(c: Option<storm_core::roads::RoadClass>) -> String {
     c.map_or_else(|| t("road.none", &[]), |c| t(road_name(c), &[]))
 }
 
-/// Equipment base (lot P10.8): `STORM_BASE` (any base, the old DBS base included, with
-/// scenarios written for it), else a `storm-base-osint*.bin` next to the executable (the most
+/// Equipment base (lot P10.8): `STORM_BASE` (a base of format 12 or later), else a `storm-base-osint*.bin` next to the executable (the most
 /// recent name), else the rebuilt base built into the executable. `None` means the built-in one.
 fn base_path() -> Option<PathBuf> {
     if let Some(p) = std::env::var_os("STORM_BASE") {

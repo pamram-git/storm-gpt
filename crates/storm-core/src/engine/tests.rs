@@ -805,6 +805,23 @@ fn calibrated(name: &str, spec: &Spec, domain: usize, profile: msl::Profile) -> 
         pok: [0.9; 4], needs_channel: false, kin: Some(c.params), profile, stage: None, seeker: None, lethal_radius: 10.0, decoy: None, cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 10.0, rcs: 0.1 }, c.achieved)
 }
 
+/// Kinematics of a subsonic sea-skimming anti-ship missile (Harpoon class: 690 kg, 0.343 m,
+/// 124 km), for the tests that need a missile hitting a ship by the physical endgame.
+fn ssm_kin() -> msl::Params {
+    let spec = Spec { mass0: 690.0, diameter: 0.343, motor: Motor::AirBreathing, burn: None, table: bands([460.0, 460.0, 460.0, 460.0]),
+        target_range: 124_000.0, reference: Reference { h_launch: 10.0, v_launch: 0.0, gamma0: 0.0, h_target: 0.0, v_target: 0.0 }, profile: SKIM };
+    msl::calibrate(&spec).params
+}
+
+/// Kinematics of a ship's surface-to-air missile (ESSM class, 50 km).
+fn sam_kin() -> msl::Params {
+    let spec = Spec { mass0: 280.0, diameter: 0.254, motor: Motor::Rocket, burn: None, table: bands([1460.0, 1590.0, 1960.0, 2250.0]),
+        target_range: 50_000.0, reference: Reference { h_launch: 10.0, v_launch: 0.0, gamma0: 0.6, h_target: 8_000.0, v_target: 250.0 }, profile: NONE };
+    msl::calibrate(&spec).params
+}
+
+const SKIM: msl::Profile = msl::Profile { cruise_alt: 15.0, terminal_alt: 5.0, terminal_range: 10_000.0 };
+
 /// Fire one round at a unit placed `range` m north and say whether it arrives.
 fn shot(w: &WeaponModel, shooter: UnitSpec, mut target: UnitSpec, range: f64) -> (bool, Vec<Event>) {
     let mut e = Engine::new(21);
@@ -1020,7 +1037,9 @@ fn a_kill_removes_the_aircraft_and_is_logged() {
 }
 
 #[test]
-fn a_weapon_without_a_physical_model_falls_back_on_its_kill_probability() {
+fn a_weapon_without_a_physical_model_has_no_effect() {
+    // Lot P10.10: the imported kill probability is gone; a weapon with neither kinematics,
+    // gun, bomb nor torpedo model does nothing at the target.
     let mut e = Engine::new(42);
     let w = WeaponModel { name: "gun".into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max: [0.0, 20_000.0, 0.0, 0.0], speed: 600.0, explosive: 5.0,
         pok: [0.0, 1.0, 0.0, 0.0], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 5.0, decoy: None, cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 10.0, rcs: 0.1 };
@@ -1030,9 +1049,9 @@ fn a_weapon_without_a_physical_model_falls_back_on_its_kill_probability() {
     e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(wi, 1, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
     e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Unit(UnitId(2)), salvo: 1 });
     e.run_until(Tick(100 * 60));
-    assert!(e.engagements().iter().any(|x| matches!(x, Event::Effect { outcome: Outcome::Impact, pok: Some(p), .. } if *p == 1.0)), "{:?}", e.engagements());
-    assert!(e.unit(UnitId(2)).unwrap().alive, "a ship hit is left to the damage model");
-    assert_eq!(e.harm(UnitId(2)).unwrap().hits, 1);
+    assert!(e.engagements().iter().any(|x| matches!(x, Event::Effect { outcome: Outcome::Unharmed, pok: None, .. })), "{:?}", e.engagements());
+    assert!(e.unit(UnitId(2)).unwrap().alive);
+    assert!(e.harm(UnitId(2)).is_none_or(|h| h.hits == 0));
 }
 
 // --- Countermeasures and jamming (lot P5.6) ---------------------------------------------------------
@@ -1203,11 +1222,11 @@ use super::sense::{Fits, SensorModels};
 use super::weapons::{Arsenals, EngageLog};
 
 /// A ship with one radar and one launcher, `dp` damage points, struck by `n` rounds of a
-/// weapon of `damage` points (imported PoK 1, no physical model) from dead ahead.
+/// weapon of `damage` points (sea-skimming missile with an active radar seeker) from dead ahead.
 fn strike(dp: f64, damage: f64, kind: WeaponKind, n: u32, run_s: u64) -> Engine {
     let mut e = Engine::new(81);
     let w = e.add_weapon_model(WeaponModel { name: "hit".into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max: [0.0, 30_000.0, 0.0, 0.0], speed: 300.0,
-        explosive: 100.0, pok: [0.0, 1.0, 0.0, 0.0], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 10.0, decoy: None,
+        explosive: 100.0, pok: [0.0; 4], needs_channel: false, kin: Some(ssm_kin()), profile: SKIM, stage: None, seeker: Some(Seeker { kind: SeekerKind::ActiveRadar, range: 20_000.0, half_fov: 45.0 * DEG }), lethal_radius: 10.0, decoy: None,
         cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage, rcs: 0.1 });
     let _ = kind;
     let radar = e.add_sensor_model(test_sensor(SensorKind::Radar, AIR | SURFACE, 100_000.0, 1.0));
@@ -1410,10 +1429,11 @@ fn layered_with(n: u32, seed: u64, ripple: bool) -> Engine {
     m.radar = Some(RadarPhys { r50_5m2: 80_000.0, doppler: false, frequency: 9.5e9 });
     let radar = e.add_sensor_model(m);
     let skimmer = e.add_weapon_model(WeaponModel { name: "skimmer".into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max: [0.0, 60_000.0, 0.0, 0.0], speed: 280.0,
-        explosive: 150.0, pok: [0.0, 1.0, 0.0, 0.0], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 20.0, decoy: None,
+        explosive: 150.0, pok: [0.0; 4], needs_channel: false, kin: Some(ssm_kin()), profile: SKIM, stage: None, seeker: Some(Seeker { kind: SeekerKind::ActiveRadar, range: 20_000.0, half_fov: 45.0 * DEG }), lethal_radius: 20.0, decoy: None,
         cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 150.0, rcs: 0.1 });
-    let long = e.add_weapon_model(WeaponModel { range_min: [2_000.0, 0.0, 0.0, 0.0], range_max: [30_000.0, 0.0, 0.0, 0.0], speed: 900.0, pok: [0.7, 0.0, 0.0, 0.0], ..sam(30_000.0, ripple) });
-    let short = e.add_weapon_model(WeaponModel { range_min: [500.0, 0.0, 0.0, 0.0], range_max: [9_000.0, 0.0, 0.0, 0.0], speed: 700.0, pok: [0.6, 0.0, 0.0, 0.0], ..sam(9_000.0, ripple) });
+    let semi = Some(Seeker { kind: SeekerKind::SemiActive, range: 30_000.0, half_fov: 45.0 * DEG });
+    let long = e.add_weapon_model(WeaponModel { range_min: [2_000.0, 0.0, 0.0, 0.0], range_max: [30_000.0, 0.0, 0.0, 0.0], speed: 900.0, pok: [0.0; 4], kin: Some(sam_kin()), seeker: semi, ..sam(30_000.0, ripple) });
+    let short = e.add_weapon_model(WeaponModel { range_min: [500.0, 0.0, 0.0, 0.0], range_max: [9_000.0, 0.0, 0.0, 0.0], speed: 700.0, pok: [0.0; 4], kin: Some(sam_kin()), seeker: semi, ..sam(9_000.0, ripple) });
     let gun = e.add_weapon_model(WeaponModel { name: "CIWS".into(), kind: WeaponKind::Gun, range_min: [0.0; 4], range_max: [2_000.0, 0.0, 0.0, 0.0], speed: 1_000.0,
         explosive: 1.0, pok: [0.0; 4], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 0.0, decoy: None,
         cep: [0.0; 2], rounds: 75, torpedo: None, wire: false, damage: 1.0, rcs: 0.0 });
@@ -2387,7 +2407,7 @@ fn a_strike_closes_fires_what_it_carries_and_ends() {
     let mut e = Engine::new(4);
     let radar = e.add_sensor_model(test_sensor(SensorKind::Radar, AIR | SURFACE, 100_000.0, 1.0));
     let w = e.add_weapon_model(WeaponModel { name: "ssm".into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max: [0.0, 30_000.0, 0.0, 0.0], speed: 300.0,
-        explosive: 100.0, pok: [0.0, 1.0, 0.0, 0.0], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 10.0, decoy: None,
+        explosive: 100.0, pok: [0.0; 4], needs_channel: false, kin: Some(ssm_kin()), profile: SKIM, stage: None, seeker: Some(Seeker { kind: SeekerKind::ActiveRadar, range: 20_000.0, half_fov: 45.0 * DEG }), lethal_radius: 10.0, decoy: None,
         cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 500.0, rcs: 0.1 });
     e.spawn(mover(1, 0, 55.0, 18.0, 0.0, 0.0, 12.0)).unwrap();
     e.spawn(mover(2, 1, 55.45, 18.0, 0.0, 90.0, 3.0)).unwrap();
@@ -2517,7 +2537,7 @@ fn rules_by_domain_of_the_contact() {
         let mut e = Engine::new(4);
         let radar = e.add_sensor_model(test_sensor(SensorKind::Radar, AIR | SURFACE, 100_000.0, 1.0));
         let w = e.add_weapon_model(WeaponModel { name: "ssm".into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max: [0.0, 30_000.0, 0.0, 0.0], speed: 300.0,
-            explosive: 100.0, pok: [0.0, 1.0, 0.0, 0.0], needs_channel: false, kin: None, profile: NONE, stage: None, seeker: None, lethal_radius: 10.0, decoy: None,
+            explosive: 100.0, pok: [0.0; 4], needs_channel: false, kin: Some(ssm_kin()), profile: SKIM, stage: None, seeker: Some(Seeker { kind: SeekerKind::ActiveRadar, range: 20_000.0, half_fov: 45.0 * DEG }), lethal_radius: 10.0, decoy: None,
             cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 500.0, rcs: 0.1 });
         e.spawn(mover(1, 0, 55.0, 18.0, 0.0, 0.0, 0.0)).unwrap();
         e.spawn(mover(2, 1, 55.2, 18.0, 0.0, 90.0, 0.0)).unwrap();

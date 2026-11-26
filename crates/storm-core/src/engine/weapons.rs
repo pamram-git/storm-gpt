@@ -83,7 +83,9 @@ pub struct WeaponModel {
     pub range_max: [f64; 4],
     /// Mean flight speed (m/s), placeholder kinematics until P5.3.
     pub speed: f64,
-    /// Explosive mass (kg) and imported kill probability by domain (fallback of decision 2).
+    /// Explosive mass (kg) and published single-shot kill probability, `pok[0]`: it sets the
+    /// guidance error of a command-guided missile (command-noise-v1, lot P10.109). The other
+    /// entries are unused since lot P10.10 (no imported kill probability).
     pub explosive: f64,
     pub pok: [f64; 4],
     /// Needs a fire-control channel (illumination or command guidance) while in flight.
@@ -698,8 +700,8 @@ pub enum Event {
     /// The seeker locks on a unit, or loses its lock (lot P5.4).
     Lock { t: Tick, munition: u32, target: UnitId },
     LockLost { t: Tick, munition: u32 },
-    /// Effect at the target (lot P5.5): `pok` is set when the imported kill probability decided it
-    /// (weapons without a physical model, decision 2).
+    /// Effect at the target (lot P5.5): `pok` was set when an imported kill probability decided it;
+    /// always `None` since lot P10.10, kept so that older saves still read.
     Effect { t: Tick, munition: u32, target: UnitId, miss: f64, outcome: Outcome, pok: Option<f64>, hits: u32 },
     /// A unit releases a decoy; a seeker is drawn onto one (lot P5.6).
     Decoy { t: Tick, unit: UnitId, decoy: u32, kind: DecoyKind },
@@ -1160,8 +1162,8 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                     let (_, o) = gun_burst(sd, tof, wm.rounds.max(1), MUNITION_WEAVE, MUNITION_AREA, MUNITION_ROUND_KILL, true, &|k| draw(10 + k));
                     (cpa, o == Outcome::Killed)
                 }
-                // No physical model: the imported kill probability against air targets, inside 50 m.
-                _ => (cpa, cpa <= 50.0 && draw(1) < wm.pok[0]),
+                // No physical model: no kill (the imported kill probability is gone, lot P10.10).
+                _ => (cpa, false),
             };
             log.push(Event::Intercept { t, munition: mid, target: tid, miss, kill });
             if kill { intercepted.push(tid); }
@@ -1268,12 +1270,8 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                     let (miss, o) = endgame(cpa, wm.seeker.map(|s| s.kind), 1.0, 0.0, 0.0, wm.lethal_radius, false, hit_r.max(0.6 * wm.lethal_radius), draw(0), draw(1));
                     (miss, o, None, 1)
                 }
-                _ => {
-                    // No physical model: imported kill probability (decision 2, last resort).
-                    let pk = wm.pok[m.domain as usize % 4];
-                    let o = if draw(1) < pk { if is_air { Outcome::Killed } else { Outcome::Impact } } else { Outcome::Unharmed };
-                    (cpa, o, Some(pk), 1)
-                }
+                // No physical model: no effect (the imported kill probability is gone, lot P10.10).
+                _ => (cpa, Outcome::Unharmed, None, 1),
             }
         };
         log.push(Event::Effect { t, munition: mid, target: id, miss, outcome, pok, hits });

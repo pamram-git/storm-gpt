@@ -872,7 +872,7 @@ pub struct Base {
     /// Communication means referenced by the platforms and the weapons (format 9).
     pub comms: Vec<Comm>,
     /// Physical quantities of the reconstructed base (format 11, lot P10.3), by platform key:
-    /// what replaces the imported scales. Empty in a base converted from format 10.
+    /// what replaces the imported scales.
     pub physics: BTreeMap<String, PlatformPhysics>,
     /// Same for weapons and munitions, by weapon key.
     pub weapon_physics: BTreeMap<String, WeaponPhysics>,
@@ -1288,19 +1288,6 @@ struct BaseV12 {
     weapon_physics: BTreeMap<String, WeaponPhysicsV12>,
 }
 
-/// Base of format 10 (before the physical quantities), read and converted on load.
-#[derive(Deserialize)]
-struct BaseV10 {
-    format: u32,
-    theatre: String,
-    year: u16,
-    platforms: Vec<Platform>,
-    sensors: Vec<Sensor>,
-    weapons: Vec<Weapon>,
-    formations: Vec<Formation>,
-    comms: Vec<Comm>,
-}
-
 #[derive(Debug)]
 pub enum BaseError { Io(std::io::Error), Decode(String), Format(u32) }
 impl std::fmt::Display for BaseError {
@@ -1321,13 +1308,6 @@ impl Base {
         // rather than reported as corrupt.
         if bytes.len() >= 4 {
             let v = u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
-            if v == 10 {
-                // Format 10 differs only by the physical quantities added at the end.
-                let o: BaseV10 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
-                let _ = o.format;
-                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
-                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: BTreeMap::new(), weapon_physics: BTreeMap::new() });
-            }
             if v == 12 {
                 // Format 12 differs only by the circular error probable of the weapons.
                 let o: BaseV12 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
