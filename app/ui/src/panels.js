@@ -525,8 +525,12 @@ function Briefing() {
     setMsg(t('brief.starting'));
     invoke('sim_control', { paused: false })
       .then(() => tauri.event.emitTo('main', 'menu', 'time:run').catch(() => {}))
+      // Once the engine confirms the clock runs, the briefing closes itself and the map takes
+      // the keyboard (P, 26/11/2026); if it did not start, the window stays open and says why.
+      .then(() => new Promise((ok) => setTimeout(ok, 300)))
+      .then(() => invoke('sim_clock'))
+      .then((c) => (c.paused ? setMsg(t('brief.still_paused')) : invoke('close_panel', { name: 'briefing' })))
       .catch((e) => setMsg(`${t('ui.error')} ${e}`));
-    setTimeout(() => invoke('sim_clock').then((c) => setMsg(c.paused ? t('brief.still_paused') : '')).catch(() => {}), 1500);
   };
   const missions = () => invoke('open_panel', { name: 'missions' }).catch((e) => setMsg(`${t('ui.error')} ${e}`));
   const running = clock && !clock.paused;

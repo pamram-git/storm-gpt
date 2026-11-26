@@ -82,6 +82,17 @@ pub async fn open_panel(app: AppHandle, name: String) -> Result<(), String> {
     b.build().map(|_| ()).map_err(|e| e.to_string())
 }
 
+/// Close a panel window, if it is open, and give the keyboard back to the map
+/// (the briefing closes itself once the clock runs: P, 26/11/2026).
+/// Async for the same reason as `open_panel`: it may be called from the window it closes.
+#[tauri::command]
+pub async fn close_panel(app: AppHandle, name: String) -> Result<(), String> {
+    let (key, _, _) = *PANELS.iter().find(|p| p.0 == name).ok_or_else(|| format!("unknown panel {name}"))?;
+    if let Some(main) = app.get_webview_window("main") { let _ = main.set_focus(); }
+    if let Some(win) = app.get_webview_window(&format!("panel-{key}")) { win.close().map_err(|e| e.to_string())?; }
+    Ok(())
+}
+
 /// Panels open now (to reopen them at the next session).
 #[tauri::command]
 pub fn open_panels(app: AppHandle) -> Vec<String> {
