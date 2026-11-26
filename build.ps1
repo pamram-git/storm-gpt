@@ -12,7 +12,7 @@
                                              (photos and credits next to the executables)
     6. prints the version of what was built
   Options:
-    -Check    : also runs the reference bench, the demo and the nine built-in scenarios (5 min),
+    -Check    : also runs the reference bench, the demo and the ten built-in scenarios (5 min),
                 and compares their fingerprints with the container's
     -Archive  : copies the three executables to STORM\versions\v<version>\ on pCloud
     -NoPull   : builds the local copy as it is
@@ -41,6 +41,7 @@ $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = '74a3f24045a28e0d'; 'frappe-antinavire' = '9d388c41a58fa8c6'; 'frappe-mixte' = '6e58940d926703e7'
   'groupe-aeronaval' = '64994f2cb1cb4a98'; 'ia-kaliningrad' = '566a43b345967b07'; 'raid-baltique' = 'aa9f5cd6e8e54872'
   'raid-sebastopol' = '12b58ad16befc4a9'; 'reseaux-baltique' = '35b794ecc86d0542'; 'suwalki-bataillon' = '4a8781a903387428'
+  'test-ia-contre-ia' = '061ae38ee22b3128'
 }
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
