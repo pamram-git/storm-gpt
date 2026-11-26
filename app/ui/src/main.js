@@ -184,8 +184,8 @@ function theatreStyle(geo, theme) {
       { id: 'graticule', type: 'line', source: 'graticule', paint: { 'line-color': g.line, 'line-width': g.width } },
       { id: 'graticule_label', type: 'symbol', source: 'graticule', minzoom: 5,
         layout: { 'symbol-placement': 'line', 'symbol-spacing': 400, 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Regular'],
-          'text-size': 10, 'text-letter-spacing': 0.1 },
-        paint: { 'text-color': g.text, 'text-halo-color': theme.unitHalo, 'text-halo-width': 1.2 } });
+          'text-size': g.size || 10, 'text-letter-spacing': 0.1 },
+        paint: { 'text-color': g.text, ...HALO(theme) } });
   }
   // Place names more discreet whatever the theme (P's review, 18/11/2026): partly transparent;
   // towns and villages 20 % more so on the dark themes (P's review, 20/11/2026).
@@ -340,6 +340,14 @@ const TAC_BRIGHT = { own: '#7fd3ff', foe: '#ff4a4a', err: '#ff6b5a', errLine: '#
 const TAC_MUTED = { own: '#9cc0dc', foe: '#e0806e', err: '#c9705f', errLine: '#d8957f', bearing: '#c7a458', select: '#dfe1e4',
   netRoot: '#dfe1e4', netJam: '#c7a458', netCut: '#c9705f', side: ['#86a6bf', '#c9705f'] };
 const TAC = () => (mapTheme().muted ? { ...TAC_MUTED, select: mapTheme().select || TAC_MUTED.select } : TAC_BRIGHT);
+// Halo of the map texts: the theme's (light maps), else the unit halo at 1.2 px as before.
+function HALO(theme = mapTheme()) {
+  return theme.halo
+    ? { 'text-halo-color': theme.halo.color, 'text-halo-width': theme.halo.width, 'text-halo-blur': theme.halo.blur || 0 }
+    : { 'text-halo-color': theme.unitHalo, 'text-halo-width': 1.2 };
+}
+// Halo of the coloured overlay labels (ranges, missions): black on dark maps, the theme's on light ones.
+function OVERLAY_HALO(w = 1, c = 'rgba(0,0,0,0.7)') { return mapTheme().halo ? HALO() : { 'text-halo-color': c, 'text-halo-width': w }; }
 const app6Opts = (size) => (mapTheme().muted ? { size, colorMode: APP6_COLORS } : { size });
 // The palette in use: the theme may replace it (day theme).
 let NTDS_LINE = NTDS_LINE_DARK, NTDS_FILL = NTDS_FILL_DARK;
@@ -591,7 +599,7 @@ function addContacts(map, theme) {
       'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.35, 7, 0.6, 10, 1],
       'text-field': ['step', ['zoom'], '', 7, ['get', 'n']], 'text-font': ['Noto Sans Regular'], 'text-size': 10,
       'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true },
-    paint: { 'icon-opacity': ['case', ['==', ['get', 'up'], 1], 0, ['-', 1, ['*', 0.6, ['get', 'stale']]]], 'text-opacity': ['case', ['==', ['get', 'up'], 1], 0, 1], 'text-color': theme.contactText || '#ffb3a8', 'text-halo-color': theme.unitHalo, 'text-halo-width': 1.2 } });
+    paint: { 'icon-opacity': ['case', ['==', ['get', 'up'], 1], 0, ['-', 1, ['*', 0.6, ['get', 'stale']]]], 'text-opacity': ['case', ['==', ['get', 'up'], 1], 0, 1], 'text-color': theme.contactText || '#ffb3a8', ...HALO(theme) } });
 }
 
 function addImages(map) {
@@ -638,7 +646,7 @@ function addUnits(map, theme) {
       'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.5, 7, 0.8, 10, 1],
       'text-field': ['step', ['zoom'], '', 6, ['get', 'n']], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.7], 'text-anchor': 'top', 'text-optional': true,
       'text-transform': theme.unitText.upper ? 'uppercase' : 'none', 'text-letter-spacing': theme.unitText.spacing || 0 },
-    paint: { 'icon-opacity': ['case', ['==', ['get', 'up'], 1], 0, 1], 'text-opacity': ['case', ['==', ['get', 'up'], 1], 0, 1], 'text-color': theme.unitText.color, 'text-halo-color': theme.unitHalo, 'text-halo-width': 1.2 } });
+    paint: { 'icon-opacity': ['case', ['==', ['get', 'up'], 1], 0, 1], 'text-opacity': ['case', ['==', ['get', 'up'], 1], 0, 1], 'text-color': theme.unitText.color, ...HALO(theme) } });
   map.addLayer({ id: 'selected', type: 'circle', source: 'units', filter: ['==', ['get', 'id'], SIM.selected ?? -1],
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 7, 7, 11, 10, 17], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': TAC().select, 'circle-stroke-width': 2, 'circle-stroke-opacity': ['case', ['==', ['get', 'up'], 1], 0, 1] } });
   map.addLayer({ id: 'leaders', type: 'symbol', source: 'units', filter: ['all', ['>', ['get', 'spd'], 1], ['!=', ['get', 'up'], 1]],
@@ -651,7 +659,7 @@ function addUnits(map, theme) {
       'text-field': ['step', ['zoom'], '', 8, ['get', 'n']], 
       'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true,
       'text-transform': theme.unitText.upper ? 'uppercase' : 'none', 'text-letter-spacing': theme.unitText.spacing || 0 },
-    paint: { 'icon-opacity': ['case', ['==', ['get', 'up'], 1], 0, 1], 'text-opacity': ['case', ['==', ['get', 'up'], 1], 0, 1], 'text-color': theme.unitText.color, 'text-halo-color': theme.unitHalo, 'text-halo-width': 1.2 } });
+    paint: { 'icon-opacity': ['case', ['==', ['get', 'up'], 1], 0, 1], 'text-opacity': ['case', ['==', ['get', 'up'], 1], 0, 1], 'text-color': theme.unitText.color, ...HALO(theme) } });
 }
 
 function fmtClock(tick) {
@@ -1105,7 +1113,7 @@ function addEnvLayers(map) {
     paint: { 'line-color': WX().line || '#cfe3ff', 'line-width': 1.2, 'line-dasharray': [4, 3], 'line-opacity': 0.8 } }, before);
   map.addLayer({ id: 'wx_label', type: 'symbol', source: 'wx', filter: ['==', '$type', 'Point'], layout: { visibility: vis, 'text-field': ['get', 'label'],
     'text-font': ['Noto Sans Regular'], 'text-size': 11, 'symbol-placement': 'point', 'text-max-width': 30 },
-    paint: { 'text-color': WX().text || '#e6f1ff', 'text-halo-color': WX().halo || '#0b1420', 'text-halo-width': 1.4 } }, before);
+    paint: { 'text-color': WX().text || '#e6f1ff', 'text-halo-color': WX().halo || '#0b1420', 'text-halo-width': WX().haloWidth || 1.4 } }, before);
 }
 
 function showEnv(env) {
@@ -1168,8 +1176,12 @@ const WEAPON_COLOR = { 'dw.gun': '#ff5252', 'dw.atgm': '#ff5fd2', 'dw.autocannon
   'wk.missile': '#ff4040', 'wk.rocket': '#ff8a65', 'wk.bomb': '#ff8a65', 'wk.torpedo': '#ff6e9a', 'wk.gun': '#ff5252' };
 const WEAPON_COLOR_MUTED = { 'dw.gun': '#c9705f', 'dw.atgm': '#c47a9a', 'dw.autocannon': '#d8957f', 'dw.mg': '#b8938a',
   'wk.missile': '#c9705f', 'wk.rocket': '#d08a6a', 'wk.bomb': '#d08a6a', 'wk.torpedo': '#c47a9a', 'wk.gun': '#c9705f' };
-const rangeColor = (k) => (mapTheme().muted ? RANGE_COLOR_MUTED : RANGE_COLOR)[k] || '#cccccc';
-const weaponColor = (k) => (mapTheme().muted ? WEAPON_COLOR_MUTED : WEAPON_COLOR)[k] || '#ff8080';
+// Light maps (graphite day): the same hues, darkened to stay readable on a mid-grey sea.
+const RANGE_COLOR_LIGHT = { 'sensor.radar': '#6b4e0c', 'sensor.esm': '#4f3f7a', 'sensor.visual': '#335c22', 'sensor.ir': '#7a4116', 'sensor.sonar_active': '#1d5279', 'sensor.sonar_passive': '#1f5a60' };
+const WEAPON_COLOR_LIGHT = { 'dw.gun': '#8f2418', 'dw.atgm': '#82275a', 'dw.autocannon': '#9a3c28', 'dw.mg': '#6f4038',
+  'wk.missile': '#8f2418', 'wk.rocket': '#93421f', 'wk.bomb': '#93421f', 'wk.torpedo': '#82275a', 'wk.gun': '#8f2418' };
+const rangeColor = (k) => (mapTheme().light ? RANGE_COLOR_LIGHT : mapTheme().muted ? RANGE_COLOR_MUTED : RANGE_COLOR)[k] || '#cccccc';
+const weaponColor = (k) => (mapTheme().light ? WEAPON_COLOR_LIGHT : mapTheme().muted ? WEAPON_COLOR_MUTED : WEAPON_COLOR)[k] || '#ff8080';
 const DOMAINS = ['dom.air', 'dom.surface', 'dom.ground', 'dom.subsurface'];
 const fmtKm = (r) => fmtDist(r * 1000);
 
@@ -1222,7 +1234,7 @@ function drawRangeLegend(legend) {
   if (!el) { el = document.createElement('div'); el.id = 'rangelegend'; document.body.appendChild(el); }
   if (!legend.length) { el.style.display = 'none'; return; }
   const dash = { s: '4 3', w: '', p: '1 2' };
-  el.innerHTML = legend.slice().reverse().map((g) => `<div><svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="${g.c}" stroke-width="1.2" stroke-dasharray="${dash[g.k]}"/></svg> <span style="color:${g.c}">${escHtml(g.t)}</span></div>`).join('');
+  el.innerHTML = legend.slice().reverse().map((g) => `<div><svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="${g.c}" stroke-width="1.2" stroke-dasharray="${dash[g.k]}"/></svg> <span style="color:${mapTheme().light ? 'var(--t2)' : g.c}">${escHtml(g.t)}</span></div>`).join('');
   el.style.display = 'block';
   // Always just above the distance scale, whatever the height of the controls below it.
   const sc = document.querySelector('.maplibregl-ctrl-bottom-right');
@@ -1247,7 +1259,7 @@ function drawRanges(u) {
       line('ranges_p', 'p', [1, 2]);
       map.addLayer({ id: 'range_labels', type: 'symbol', source: 'range_labels',
         layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Regular'], 'text-size': 10.5, 'text-anchor': 'bottom', 'text-allow-overlap': true },
-        paint: { 'text-color': ['get', 'c'], 'text-halo-color': '#000000', 'text-halo-width': 1 } });
+        paint: { 'text-color': ['get', 'c'], ...OVERLAY_HALO(1, '#000000') } });
     } else {
       map.getSource('ranges').setData(fc(rf.circles));
       map.getSource('range_labels').setData(fc(rf.labels));
@@ -1350,7 +1362,7 @@ function drawAi(v) {
       const before = map.getLayer('selected') ? 'selected' : undefined;
       map.addLayer({ id: 'ai_zones', type: 'line', source: 'ai_zones', paint: { 'line-color': ['get', 'c'], 'line-width': 1, 'line-opacity': 0.75, 'line-dasharray': [2, 2] } }, before);
       map.addLayer({ id: 'ai_labels', type: 'symbol', source: 'ai_labels', layout: { 'text-field': ['get', 't'], 'text-size': 11, 'text-font': ['Noto Sans Regular'], 'text-allow-overlap': false },
-        paint: { 'text-color': ['get', 'c'], 'text-halo-color': 'rgba(0,0,0,0.7)', 'text-halo-width': 1 } }, before);
+        paint: { 'text-color': ['get', 'c'], ...OVERLAY_HALO(1) } }, before);
     } else {
       map.getSource('ai_zones').setData(fc(zones));
       map.getSource('ai_labels').setData(fc(labels));
@@ -1387,7 +1399,7 @@ function drawPlans(v) {
       const before = map.getLayer('selected') ? 'selected' : undefined;
       map.addLayer({ id: 'plan_zones', type: 'line', source: 'plan_zones', paint: { 'line-color': c, 'line-width': 1.5, 'line-opacity': ['case', ['>', ['get', 'units'], 0], 0.9, 0.5] } }, before);
       map.addLayer({ id: 'plan_labels', type: 'symbol', source: 'plan_labels', layout: { 'text-field': ['get', 't'], 'text-size': 12, 'text-font': ['Noto Sans Regular'], 'text-offset': [0, -1] },
-        paint: { 'text-color': c, 'text-halo-color': 'rgba(0,0,0,0.7)', 'text-halo-width': 1 } }, before);
+        paint: { 'text-color': c, ...OVERLAY_HALO(1) } }, before);
     } else {
       map.getSource('plan_zones').setData(fc(zones));
       map.getSource('plan_labels').setData(fc(labels));

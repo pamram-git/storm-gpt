@@ -195,15 +195,19 @@ const THEMES = {
       -700, '#566878', -300, '#647687', -100, '#738596', -40, '#8293a2', -10, '#8f9fad', -4, '#9aa8b4', -3, 'rgba(154, 168, 180, 0)'],
     hill: { 'hillshade-exaggeration': 0.55, 'hillshade-shadow-color': '#3a3e43', 'hillshade-highlight-color': '#dcdee1' },
     coast: [{ color: '#4d5663', width: 0.8, opacity: 0.9 }],
-    graticule: { step: 0.5, line: '#9ba1a7', width: 0.6, text: '#3a3e43' },
+    graticule: { step: 0.5, line: '#9ba1a7', width: 0.6, text: '#24272b', size: 11 },
     military: '#8a6a1a',
     unitHalo: '#f7f7f8',
+    // Light map: dark text with a barely visible halo (P, 26/11/2026: the 1.2 px white
+    // halo swallowed the small letters, and the black halo of the range labels smudged them).
+    light: true,
+    halo: { color: 'rgba(225, 227, 230, 0.35)', width: 0.4, blur: 0 },
     select: '#1f2226',
     contactText: '#9c3424',
     unitText: { color: '#1f2226' },
     landcoverOpacity: 0.18,
     ntds: { line: ['#2f5f86', '#b0432f', '#8a6a1a'], fill: ['#5f88ad', '#c9705f', '#c7a458'] },
-    weather: { text: '#1f2226', halo: '#f7f7f8', line: '#596067', fill: '#7a8594' },
+    weather: { text: '#1f2226', halo: 'rgba(225, 227, 230, 0.35)', haloWidth: 0.4, line: '#596067', fill: '#7a8594' },
   },
 };
 /** Map theme shown when none is stored (the one of the earlier versions). */
