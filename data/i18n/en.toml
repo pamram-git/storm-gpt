@@ -1266,3 +1266,11 @@
 "ed.from" = "Base of departure"
 "ed.to" = "Base of arrival"
 "ed.load" = "Load per rotation"
+# Automatic stops: master switch (26/11/2026)
+"opt.stops" = "Automatic stops"
+"opt.stops_all" = "Stop the clock on events"
+"opt.stops_note" = "Off: the clock no longer stops by itself, whatever the event (the settings per kind are kept). Also in Time → Automatic stops."
+"stop.all" = "Automatic stops on"
+"stop.all_on" = "Automatic stops on"
+"stop.all_off" = "Automatic stops off: the clock no longer stops by itself"
+"stop.all_off_short" = "inactive"

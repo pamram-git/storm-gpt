@@ -2408,8 +2408,12 @@ const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 
 // ---- Automatic stops (lot P9.7, F-03): the time stops by itself on chosen events ----------------
 const STOP_KINDS = ['contact', 'inbound', 'loss', 'severe', 'mission', 'fuel'];
+const readStopKinds = () => { const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, fuel: true }; try { const v = JSON.parse(localStorage.getItem('storm.stops') || 'null'); if (v) return { ...d, ...v }; } catch { /* default */ } return d; };
 const STOPS = {
-  on: (() => { const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, fuel: true }; try { const v = JSON.parse(localStorage.getItem('storm.stops') || 'null'); if (v) return { ...d, ...v }; } catch { /* default */ } return d; })(),
+  on: readStopKinds(),
+  // Master switch (Options and Time menu, P 26/11/2026): off, no event stops the time; the events
+  // are still followed, so switching it back on does not stop on what happened meanwhile.
+  all: (() => { try { return localStorage.getItem('storm.autostop') !== '0'; } catch { return true; } })(),
   contacts: null, alive: null, inbound: new Set(), missions: null, fuel: null, lastCheck: 0, goto: null,
 };
 
@@ -2455,7 +2459,7 @@ function checkStops(f) {
 
 /** Pause and say why, with a button that centres the map on it. */
 function stopNow(h) {
-  if (!STOPS.on[h.k] || !SIM.frame || SIM.frame.paused) return false;
+  if (!STOPS.all || !STOPS.on[h.k] || !SIM.frame || SIM.frame.paused) return false;
   tauri.core.invoke('sim_control', { paused: true }).catch(() => {});
   const el = document.getElementById('stopnote');
   if (!el) return true;
@@ -2528,10 +2532,19 @@ function checkUntil(f) {
   }
 }
 
-/** Time > Automatic stops: one switch per kind of event. */
+/** Master switch of the automatic stops, kept for the next sessions. */
+function setAutoStop(on) {
+  STOPS.all = on;
+  try { localStorage.setItem('storm.autostop', on ? '1' : '0'); } catch { /* storage unavailable */ }
+  notice(t(on ? 'stop.all_on' : 'stop.all_off'));
+}
+
+/** Time > Automatic stops: the master switch, then one switch per kind of event. */
 function openStops() {
   closeContext();
-  const items = [{ head: t('menu.time.stops') }, ...STOP_KINDS.map((k) => ({ label: `${STOPS.on[k] ? '☑' : '☐'}  ${t(`stop.kind.${k}`)}`, run: () => {
+  const items = [{ head: t('menu.time.stops') },
+    { label: `${STOPS.all ? '☑' : '☐'}  ${t('stop.all')}`, run: () => { setAutoStop(!STOPS.all); openStops(); } },
+    ...STOP_KINDS.map((k) => ({ label: `${STOPS.on[k] ? '☑' : '☐'}  ${t(`stop.kind.${k}`)}${STOPS.all ? '' : ` (${t('stop.all_off_short')})`}`, run: () => {
     STOPS.on[k] = !STOPS.on[k];
     try { localStorage.setItem('storm.stops', JSON.stringify(STOPS.on)); } catch { /* storage unavailable */ }
     notice(t(STOPS.on[k] ? 'stop.enabled' : 'stop.disabled', t(`stop.kind.${k}`)));
@@ -3066,6 +3079,8 @@ window.addEventListener('storage', (e) => {
   if (e.key === 'storm.compact') setCompact(e.newValue === '1');
   if (e.key === 'storm.altstalk') { SIM.camMoved = true; if (SIM.map) SIM.map.triggerRepaint(); MENUBAR.check('view:altstalk', stalksOn()); }
   if (e.key === 'storm.flashes') { FLASH.on = e.newValue !== '0'; MENUBAR.check('opt:flashes', FLASH.on); }
+  if (e.key === 'storm.autostop') STOPS.all = e.newValue !== '0';
+  if (e.key === 'storm.stops') STOPS.on = readStopKinds();
 });
 
 /** What the scenario editor holds, on the map: bases, units, formations, zones (lot P9.10). */

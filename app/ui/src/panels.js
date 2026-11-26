@@ -649,6 +649,17 @@ function Options() {
     ${row('opt.flashes', seg('flashes', '1', [['1', 'opt.on'], ['0', 'opt.off']]))}
     ${row('opt.altstalk', seg('altstalk', '1', [['1', 'opt.on'], ['0', 'opt.off']]), t('opt.altstalk_note'))}
     ${row('opt.radial', html`<input type="range" min="300" max="1500" step="100" value=${radial} onInput=${(e) => { OPTS.write('radialms', e.target.value); redraw(); }} /><b class="num">${fmtNum(radial / 1000, 1)} s</b>`)}
+    <div class="lab sect">${t('opt.stops')}</div>
+    ${row('opt.stops_all', seg('autostop', '1', [['1', 'opt.on'], ['0', 'opt.off']]), t('opt.stops_note'))}
+    ${(() => {
+      // Kinds of event, stored together as in the Time menu (storm.stops).
+      const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, fuel: true };
+      let on = d; try { on = { ...d, ...(JSON.parse(OPTS.read('stops', 'null')) || {}) }; } catch { /* default */ }
+      const off = OPTS.read('autostop', '1') === '0';
+      const set = (k, v) => { OPTS.write('stops', JSON.stringify({ ...on, [k]: v })); redraw(); };
+      return ['contact', 'inbound', 'loss', 'severe', 'mission', 'fuel'].map((k) => html`<div class=${`orow${off ? ' dim' : ''}`}><span class="ol sub">${t(`stop.kind.${k}`)}</span><span class="oc"><span class="seg">
+        <button class=${on[k] ? 'on' : ''} disabled=${off} onClick=${() => set(k, true)}>${t('opt.on')}</button><button class=${on[k] ? '' : 'on'} disabled=${off} onClick=${() => set(k, false)}>${t('opt.off')}</button></span></span></div>`);
+    })()}
     <div class="lab sect">${t('opt.units')}</div>
     ${row('opt.units_sys', seg('units', 'mixed', [['mixed', 'opt.units_mixed'], ['metric', 'opt.units_metric'], ['nautical', 'opt.units_nautical'], ['imperial', 'opt.units_imperial']]), sample)}
     ${row('opt.time', seg('time', 'zulu', [['zulu', 'opt.time_zulu'], ['local', 'opt.time_local']]), t('opt.time_note'))}

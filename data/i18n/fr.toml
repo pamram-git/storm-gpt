@@ -1266,3 +1266,11 @@
 "ed.from" = "Base de départ"
 "ed.to" = "Base d'arrivée"
 "ed.load" = "Chargement par rotation"
+# Automatic stops: master switch (26/11/2026)
+"opt.stops" = "Arrêts automatiques"
+"opt.stops_all" = "Arrêt automatique sur événement"
+"opt.stops_note" = "Désactivé : le temps ne s'arrête plus de lui-même, quel que soit l'événement (réglages par type conservés). Aussi dans Temps → Arrêts automatiques."
+"stop.all" = "Arrêts automatiques activés"
+"stop.all_on" = "Arrêts automatiques activés"
+"stop.all_off" = "Arrêts automatiques désactivés : le temps ne s'arrête plus de lui-même"
+"stop.all_off_short" = "inactif"
