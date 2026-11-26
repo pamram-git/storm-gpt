@@ -29,11 +29,20 @@ fn engine_check() -> EngineCheck {
 fn main() {
     diag::start();
     let root = geo::root();
-    let sim = sim::Sim::start();
     tauri::Builder::default()
         // Position and size of every window kept between sessions (lot P9.1).
         .plugin(tauri_plugin_window_state::Builder::default().build())
-        .manage(sim)
+        // The engine loads on its own thread once the window is up (loading screen, 26/11/2026):
+        // the map window shows the steps (`load_progress`) and asks for the engine once ready.
+        .setup(|app| {
+            let h = app.handle().clone();
+            std::thread::Builder::new().name("storm-load".into()).spawn(move || {
+                let sim = sim::Sim::start();
+                h.manage(sim);
+                sim::load_step("load.ready", 1.0);
+            })?;
+            Ok(())
+        })
         .manage(ui::Ui::default())
         // Closing the map ends the game: the panel windows close with it.
         .on_window_event(|w, ev| {
@@ -48,7 +57,7 @@ fn main() {
         .register_asynchronous_uri_scheme_protocol("stormimg", move |_ctx, request, responder| {
             std::thread::spawn(move || responder.respond(images::serve(&images::root(), &request)));
         })
-        .invoke_handler(tauri::generate_handler![engine_check, geo::geo_info, sim::sim_info, sim::sim_subscribe, sim::sim_control, sim::sim_order, sim::sim_save, sim::sim_saves, sim::sim_load, sim::sim_scenarios, sim::sim_new_game, sim::sim_briefing, sim::sim_clock, diag::ui_log, diag::log_info, diag::help_text, editor::editor_open, editor::editor_search, editor::editor_stores, editor::editor_loadouts, editor::editor_check, editor::editor_save, sim::sim_realism, sim::sim_debrief, sim::sim_end, sim::sim_env, sim::sim_unit, sim::ocean_profile, sim::terrain_info, sim::sim_god_eyes, sim::sim_log, sim::sim_networks, sim::sim_ai, sim::sim_contacts, sim::sim_brief, sim::sim_roster, sim::sim_attack, sim::sim_mission_new, sim::sim_resupply_new, sim::sim_mission_cancel, sim::sim_objective_new, sim::sim_objective_remove, sim::sim_plans, sim::sim_why, sim::sim_doctrine, sim::sim_status, sim::sim_losses, sim::sim_doctrine_set, sim::sim_doctrine_domain, sim::sim_doctrine_emcon, ui::ui_get, ui::ui_select, ui::ui_ares, ui::open_panel, ui::close_panel, ui::open_panels, ui::ui_dict, ui::ui_lang, ui::app_quit, ui::ui_focus_main, images::platform_image, images::image_credits, images::open_source])
+        .invoke_handler(tauri::generate_handler![engine_check, geo::geo_info, sim::sim_info, sim::load_progress, sim::sim_subscribe, sim::sim_control, sim::sim_order, sim::sim_save, sim::sim_saves, sim::sim_load, sim::sim_scenarios, sim::sim_new_game, sim::sim_briefing, sim::sim_clock, diag::ui_log, diag::log_info, diag::help_text, editor::editor_open, editor::editor_search, editor::editor_stores, editor::editor_loadouts, editor::editor_check, editor::editor_save, sim::sim_realism, sim::sim_debrief, sim::sim_end, sim::sim_env, sim::sim_unit, sim::ocean_profile, sim::terrain_info, sim::sim_god_eyes, sim::sim_log, sim::sim_networks, sim::sim_ai, sim::sim_contacts, sim::sim_brief, sim::sim_roster, sim::sim_attack, sim::sim_mission_new, sim::sim_resupply_new, sim::sim_mission_cancel, sim::sim_objective_new, sim::sim_objective_remove, sim::sim_plans, sim::sim_why, sim::sim_doctrine, sim::sim_status, sim::sim_losses, sim::sim_doctrine_set, sim::sim_doctrine_domain, sim::sim_doctrine_emcon, ui::ui_get, ui::ui_select, ui::ui_ares, ui::open_panel, ui::close_panel, ui::open_panels, ui::ui_dict, ui::ui_lang, ui::app_quit, ui::ui_focus_main, images::platform_image, images::image_credits, images::open_source])
         .run(tauri::generate_context!())
         .expect("error while running STORM");
 }

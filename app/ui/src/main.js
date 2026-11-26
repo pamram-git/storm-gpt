@@ -707,12 +707,115 @@ function showTime(f) {
 /** Shortest interval between two map pictures (ms): 10 per second. */
 const MAP_MS = (() => { try { return Number(localStorage.getItem('storm.mapms')) || 100; } catch { return 100; } })();
 
+// ---- Loading screen (26/11/2026): the STORM picture with live elements --------------------------
+// Shown from the first paint (index.html) while the engine loads on its own thread, and again
+// while a new simulation builds its world. Steps come from the engine (`load_progress`); inside a
+// long step (the precomputed sonar tables) the bar creeps on towards the next one.
+const LOAD_STEPS = ['load.base', 'load.scenario', 'load.land', 'load.roads', 'load.ocean', 'load.units', 'load.ready'];
+const LOAD_AT = { 'load.base': 0.02, 'load.scenario': 0.08, 'load.land': 0.15, 'load.roads': 0.25, 'load.ocean': 0.35, 'load.units': 0.95, 'load.ready': 1 };
+const LOADER = {
+  el: document.getElementById('loading'), timer: null, clock: null, shown: 0, step: '', since: 0, last: null, scenario: '',
+  tr(k, fallback, ...a) { const v = typeof t === 'function' ? t(k, ...a) : k; return v === k ? fallback : v; },
+  begin(scenario) {
+    const el = this.el;
+    if (!el) return;
+    clearTimeout(this.hideT);
+    el.hidden = false; el.classList.remove('out', 'err');
+    this.shown = 0; this.step = ''; this.since = performance.now(); this.scenario = scenario || ''; this.last = null;
+    // A new simulation: the state of the previous load (ready) is ignored until the engine starts.
+    this.stale = !!scenario;
+    const bar = document.getElementById('ld-bar');
+    if (!bar.children.length) for (let i = 0; i < 24; i++) bar.appendChild(document.createElement('i'));
+    this.texts();
+    this.draw();
+    clearInterval(this.timer); clearInterval(this.clock);
+    this.timer = setInterval(() => this.poll(), 150);
+    this.clock = setInterval(() => this.dtg(), 1000);
+    this.dtg();
+  },
+  /** Words in the language of the interface (French until the dictionary is there). */
+  texts() {
+    const set = (id, v) => { const n = document.getElementById(id); if (n) n.textContent = v; };
+    set('ld-ex', this.scenario ? this.tr('load.exercise', `EXERCICE · ${this.scenario.toUpperCase()} · SIMULATION`, this.scenario.toUpperCase()) : this.tr('load.exercise_none', 'EXERCICE · SIMULATION'));
+    set('ld-cls', this.tr('load.class', 'NON CLASSIFIÉ // ENTRAÎNEMENT'));
+    set('ld-dtg-l', this.tr('load.dtg', 'GROUPE DATE-HEURE'));
+    set('ld-l', this.tr('load.loading', 'CHARGEMENT'));
+    set('ld-f', this.tr('load.friendly', 'Ami')); set('ld-h', this.tr('load.hostile', 'Hostile')); set('ld-u', this.tr('load.unknown', 'Inconnu'));
+  },
+  /** Centre of the theatre and its name, from the map data folder. */
+  theatre(geo) {
+    const b = geo && geo.vector_bounds, name = geo && geo.theatres && geo.theatres[0] && geo.theatres[0].name;
+    const [lon, lat] = b ? [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2] : [20.5, 54.7];
+    const dm = (v, w, p, n) => { const a = Math.abs(v), d = Math.floor(a), m = Math.round((a - d) * 60); return `${String(d).padStart(w, '0')}°${String(m).padStart(2, '0')}′${v >= 0 ? p : n}`; };
+    document.getElementById('ld-pos').textContent = `${dm(lat, 2, 'N', 'S')} ${dm(lon, 3, 'E', 'W')}`;
+    const th = name ? name.charAt(0).toUpperCase() + name.slice(1) : 'Baltique';
+    document.getElementById('ld-th').textContent = this.tr('load.theatre', `THÉÂTRE ${th.toUpperCase()}`, th.toUpperCase());
+  },
+  dtg() {
+    const d = new Date(), p = (x) => String(x).padStart(2, '0');
+    const mon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d.getUTCMonth()];
+    const n = document.getElementById('ld-dtg');
+    if (n) n.textContent = `${p(d.getUTCDate())}${p(d.getUTCHours())}${p(d.getUTCMinutes())}Z ${mon} ${p(d.getUTCFullYear() % 100)}`;
+  },
+  async poll() {
+    if (!tauri || this.busy) return;
+    this.busy = true;
+    try {
+      const v = await tauri.core.invoke('load_progress');
+      if (this.stale && v.step === 'load.ready') return;
+      this.stale = false;
+      if (v.scenario && v.scenario !== this.scenario) { this.scenario = v.scenario; this.texts(); }
+      if (v.step && v.step !== this.step) { this.step = v.step; this.since = performance.now(); }
+      this.last = v;
+      if (v.error) { this.el.classList.add('err'); }
+      this.draw();
+    } catch { /* not yet */ } finally { this.busy = false; }
+  },
+  draw() {
+    const v = this.last, step = this.step || 'load.base';
+    const at = LOAD_AT[step] ?? 0, next = LOAD_AT[LOAD_STEPS[LOAD_STEPS.indexOf(step) + 1]] ?? 1;
+    // Inside a step, the bar moves on towards the next one (time constant 2.5 s), never past it.
+    const creep = at + (next - at) * 0.95 * (1 - Math.exp(-(performance.now() - this.since) / 2500));
+    this.shown = Math.max(this.shown, v && v.ready ? 1 : creep);
+    const pct = Math.min(100, Math.round(this.shown * 100));
+    document.getElementById('ld-pct').textContent = `${pct} %`;
+    const label = v && v.error ? v.error : this.tr(step, 'Démarrage');
+    document.getElementById('ld-step').textContent = this.scenario && !(v && v.error) ? `${label} — ${this.scenario}` : label;
+    const cells = document.getElementById('ld-bar').children, lit = Math.round(this.shown * cells.length);
+    for (let i = 0; i < cells.length; i++) { cells[i].className = i < lit - 1 || (pct === 100 && i < lit) ? 'on' : i === lit - 1 ? 'edge' : ''; }
+  },
+  /** Resolves once the engine has finished loading. */
+  ready() {
+    return new Promise((ok) => {
+      const look = () => { if (this.last && this.last.ready && this.step === 'load.ready' || (this.last && this.last.error)) ok(this.last); else setTimeout(look, 120); };
+      look();
+    });
+  },
+  /** Runs `fn` once the picture has gone (panel windows and the home screen come after it). */
+  after(fn) { if (!this.el || this.el.hidden) fn(); else (this.queue ||= []).push(fn); },
+  /** The picture fades out (once the map has something to show). */
+  finish(delay = 300) {
+    if (!this.el || this.el.hidden) return;
+    this.shown = 1; this.last = { ...(this.last || {}), ready: true }; this.draw();
+    clearTimeout(this.hideT);
+    this.hideT = setTimeout(() => {
+      this.el.classList.add('out');
+      clearInterval(this.timer); clearInterval(this.clock);
+      this.hideT = setTimeout(() => { this.el.hidden = true; const q = this.queue || []; this.queue = []; for (const f of q) { try { f(); } catch (e) { report('loading', e); } } }, 800);
+    }, delay);
+  },
+};
+LOADER.begin('');
+
 async function startSim(map) {
   // Frames the map actually draws per second (all causes: pictures, panning, zoom).
   let renders = 0;
   map.on('render', () => { renders += 1; });
   setInterval(() => { SIM.fps = renders; renders = 0; }, 1000);
+  // The engine loads on its own thread (loading screen): wait until it is there.
+  const lv = await LOADER.ready();
   const info = await tauri.core.invoke('sim_info');
+  if (lv && lv.error) setTimeout(() => LOADER.finish(0), 4000);
   SIM.info = info;
   SIM.levels = info.levels;
   if (!info.ok) { report('engine', info.message); return; }
@@ -721,6 +824,8 @@ async function startSim(map) {
   const ch = new tauri.core.Channel();
   ch.onmessage = (buf) => { SIM.latest = buf; };
   await tauri.core.invoke('sim_subscribe', { channel: ch });
+  // The picture goes once the first image of the world is on the map (6 s at most).
+  { const t0 = performance.now(); const gone = () => { if (SIM.frame || performance.now() - t0 > 6000) LOADER.finish(); else setTimeout(gone, 150); }; gone(); }
   const tick = () => {
     // The units layer appears whenever both the style and the engine metadata are ready
     // (whichever comes last), and again after a theme change.
@@ -965,7 +1070,7 @@ async function startSim(map) {
   startCard();
   startLog();
   startContactList();
-  startPanels();
+  LOADER.after(startPanels);
   startMenu();
   startRanges();
   startNets();
@@ -975,7 +1080,7 @@ async function startSim(map) {
   startRadial(map);
   startPlans(map);
   refreshDamage();
-  HOME.start();
+  LOADER.after(() => HOME.start());
   // A selection made in a panel window (order of battle, table view, "To do") may ask to centre.
   if (tauri) tauri.event.listen('centre', (e) => centreOn(map, e.payload.ids || []));
 }
@@ -2853,10 +2958,12 @@ async function initLang() {
 
 async function start() {
   await initLang().catch((e) => report('lang', e));
+  LOADER.texts();
   let geo = { root: '', elevation: null, vector: null, landcover: null };
   if (tauri) {
     try { geo = await tauri.core.invoke('geo_info'); } catch (e) { report('geo_info', e); }
   }
+  LOADER.theatre(geo);
   const { THEMES } = STORM_THEMES;
   // Map theme (storm.maptheme) and interface theme (storm.uitheme) are chosen apart (P, 20/11/2026).
   // The map choice of earlier versions was kept in storm.theme; "nuit" there meant graphite night.
@@ -3105,24 +3212,28 @@ const HOME = {
     try {
       // Realism chosen in the options (lot P9.9), fixed for the whole simulation.
       const delays = OPTS.read('realism.delays', 'scenario');
+      LOADER.begin(entry.summary.name);
+      this.hide();
       const info = await tauri.core.invoke('sim_new_game', { id, nets: OPTS.read('realism.nets', 'full'), delays: delays === 'scenario' ? null : delays,
         reflexes: OPTS.read('realism.reflexes', 'on') === 'on', maxHours: Number(OPTS.read('maxhours', '96')) || 0 });
       applyWorld(info);
       this.list.current = id;
       this.hide();
-      openPanel('briefing');
-      // The view goes to the player's forces once a picture of the new world has come.
+      // The view goes to the player's forces once a picture of the new world has come; then the
+      // loading picture fades and the briefing opens.
       const before = SIM.frame, t0 = performance.now();
+      const done = () => { LOADER.finish(); setTimeout(() => openPanel('briefing'), 900); };
       const fit = () => {
         const f = SIM.frame;
         const own = f && f !== before ? f.units.filter((u) => u.alive && SIM.meta.get(u.id) && SIM.meta.get(u.id).side === 0) : [];
-        if (!own.length) { if (performance.now() - t0 < 6000) setTimeout(fit, 250); return; }
+        if (!own.length) { if (performance.now() - t0 < 6000) setTimeout(fit, 250); else done(); return; }
+        done();
         const lons = own.map((u) => u.lon), lats = own.map((u) => u.lat);
         SIM.map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: 160, maxZoom: 9, duration: 800 });
       };
       setTimeout(fit, 300);
       const al = document.getElementById('alert'); al.textContent = t('home.started', info.scenario); setTimeout(() => { al.textContent = ''; }, 5000);
-    } catch (e) { report('new simulation', e); }
+    } catch (e) { report('new simulation', e); LOADER.finish(0); this.busy = false; this.show('scenarios'); return; }
     this.busy = false;
     if (!this.el.hidden) this.render('scenarios');
   },

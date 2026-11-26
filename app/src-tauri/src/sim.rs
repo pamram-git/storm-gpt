@@ -272,6 +272,30 @@ fn base_path() -> Option<PathBuf> {
     None
 }
 
+// ---- Loading screen (26/11/2026): what the engine is loading, for the map window ---------------
+/// Step being loaded (dictionary key), its share of the whole (0–1), and the scenario's name.
+#[derive(serde::Serialize, Clone, Default)]
+pub struct LoadView { step: String, done: f32, ready: bool, scenario: String, error: String }
+
+static LOAD: Mutex<Option<LoadView>> = Mutex::new(None);
+
+/// A loading step begins: `done` is the share of the work done when it starts.
+pub(crate) fn load_step(step: &str, done: f32) {
+    if let Ok(mut l) = LOAD.lock() {
+        let v = l.get_or_insert_with(LoadView::default);
+        v.step = step.into();
+        v.done = done;
+        v.ready = done >= 1.0;
+    }
+    crate::diag::log("load", &format!("{step} ({:.0} %)", done * 100.0));
+}
+pub(crate) fn load_scenario(name: &str) { if let Ok(mut l) = LOAD.lock() { l.get_or_insert_with(LoadView::default).scenario = name.into(); } }
+pub(crate) fn load_error(e: &str) { if let Ok(mut l) = LOAD.lock() { let v = l.get_or_insert_with(LoadView::default); v.error = e.into(); v.ready = true; } }
+
+/// Loading progress (the map window polls it while the engine starts or builds a new world).
+#[tauri::command]
+pub fn load_progress() -> LoadView { LOAD.lock().ok().and_then(|l| l.clone()).unwrap_or_default() }
+
 impl Sim {
     pub fn start() -> Sim {
         storm_ai::install();
@@ -285,26 +309,33 @@ impl Sim {
             current: Mutex::new((String::new(), String::new())),
             ocean: Mutex::new(None),
         };
+        load_step("load.base", 0.02);
         let path = base_path();
         let shown = path.as_ref().map_or_else(|| "base reconstruite intégrée".to_string(), |p| p.display().to_string());
         crate::diag::log("start", &format!("equipment base {shown}"));
         let base = match path.as_ref().map_or_else(|| Base::from_bytes(BASE_OSINT), |p| Base::load(p)) {
             Ok(b) => b,
-            Err(e) => { crate::diag::log("error", &format!("equipment base: {e}")); return fail(format!("equipment base: {e}"), shown) }
+            Err(e) => { crate::diag::log("error", &format!("equipment base: {e}")); load_error(&format!("equipment base: {e}")); return fail(format!("equipment base: {e}"), shown) }
         };
+        load_step("load.scenario", 0.08);
         let Built { mut engine, title, names, id, text } = match scenario(&base) {
             Ok(x) => x,
-            Err(e) => { crate::diag::log("error", &format!("scenario: {e}")); return fail(format!("scenario: {e}"), shown) }
+            Err(e) => { crate::diag::log("error", &format!("scenario: {e}")); load_error(&format!("scenario: {e}")); return fail(format!("scenario: {e}"), shown) }
         };
+        load_scenario(&title);
         // Lot 131: safety end when the scenario sets none (STORM_MAX_HOURS, else 96 h; the
         // options' value applies from the next new simulation).
         engine.default_end(std::env::var("STORM_MAX_HOURS").ok().and_then(|v| v.parse().ok()).unwrap_or(DEFAULT_MAX_HOURS));
+        load_step("load.land", 0.15);
         let land = land();
         if let Some(l) = &land { engine.set_land(l.clone() as Arc<dyn storm_core::ground::Land>); engine.settle_ground(); }
+        load_step("load.roads", 0.25);
         let roads = roads();
         if let Some(r) = &roads { engine.set_roads(r.clone()); }
+        load_step("load.ocean", 0.35);
         let ocean = ocean_env();
         if let Some(o) = &ocean { attach_ocean(&mut engine, o.clone()); }
+        load_step("load.units", 0.95);
         let units = metas(&base, &engine, &names);
         let platforms = platform_metas(&base, &engine);
         let formations = formation_metas(&base, &engine);
@@ -737,7 +768,10 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
         let p = PathBuf::from(&id);
         if p.parent() != Some(scenarios_dir().as_path()) { return Err("scenario outside the scenarios folder".into()); }
     }
-    let Built { mut engine, title, names, id, text } = build_scenario(base, &id).inspect_err(|e| crate::diag::log("error", &format!("new simulation {id}: {e}")))?;
+    load_step("load.scenario", 0.05);
+    let Built { mut engine, title, names, id, text } = build_scenario(base, &id)
+        .inspect_err(|e| { crate::diag::log("error", &format!("new simulation {id}: {e}")); load_error(e); })?;
+    load_scenario(&title);
     crate::diag::log("world", &format!("new simulation {id:?} « {title} », networks {nets:?}, delays {delays:?}, reflexes {reflexes:?}"));
     // Realism chosen in the options (lot P9.9), fixed for the whole simulation.
     use storm_core::engine::comms::{NetMode, OrderDelays};
@@ -751,9 +785,13 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
     if let Some(r) = reflexes { engine.set_reflexes(PLAYER_SIDE, r); }
     // Lot 131: safety end (Options, 96 h by default; 0: none) when the scenario sets no end.
     engine.default_end(max_hours.unwrap_or(DEFAULT_MAX_HOURS));
+    load_step("load.land", 0.15);
     if let Some(l) = &sim.land { engine.set_land(l.clone() as Arc<dyn storm_core::ground::Land>); engine.settle_ground(); }
+    load_step("load.roads", 0.25);
     if let Some(r) = &sim.roads { engine.set_roads(r.clone()); }
+    load_step("load.ocean", 0.35);
     if let Some(o) = ocean_env() { attach_ocean(&mut engine, o); }
+    load_step("load.units", 0.95);
     let units = metas(base, &engine, &names);
     let (start, seed) = (engine.start(), engine.seed());
     let platforms = platform_metas(base, &engine);
@@ -772,6 +810,7 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
     info.weapons = weapons;
     info.message = format!("{} units", info.units.len());
     info.scenario = title;
+    load_step("load.ready", 1.0);
     Ok(info.clone())
 }
 
