@@ -1324,3 +1324,10 @@
 "opt.maxhours_note" = "For scenarios that set no end: stop after so many simulated hours (96 by default, 0: never). Applies to the next simulation."
 "ed.end_no_time" = "no end time"
 "ed.end_set" = "Set an end time"
+# Themes in a loop, Ctrl + arrows (26/11/2026)
+"menu.view.map_theme_next" = "Next map theme"
+"menu.view.map_theme_prev" = "Previous map theme"
+"menu.view.ui_theme_next" = "Next interface theme"
+"menu.view.ui_theme_prev" = "Previous interface theme"
+"theme.map_now" = "Map: {0}"
+"theme.ui_now" = "Interface: {0}"

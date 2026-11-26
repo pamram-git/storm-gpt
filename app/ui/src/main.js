@@ -1887,6 +1887,26 @@ function doMenu(id) {
   if (id === 'time:run') { const n = document.getElementById('stopnote'); if (n) n.hidden = true; UNTIL.tick = null; window.focus(); return; }
   if (id === 'game:debrief') { openPanel('debrief'); return; }
   if (id.startsWith('view:ui:')) { setUiTheme(id.slice(8)); return; }
+  // Ctrl + arrows (P, 26/11/2026): next or previous theme, in a loop.
+  if (id === 'view:map_theme_next' || id === 'view:map_theme_prev') {
+    // In the order of the View > Map theme menu.
+    const order = ['standard', 'modern', 'futurist', 'jour', 'graphite-nuit', 'graphite-jour'].filter((k) => STORM_THEMES.THEMES[k]);
+    const sel = document.getElementById('theme');
+    if (!sel || !order.length) return;
+    const n = order.length, cur = Math.max(0, order.indexOf(SIM.mapTheme));
+    const k = order[(cur + (id.endsWith('next') ? 1 : n - 1)) % n];
+    sel.value = k;
+    sel.dispatchEvent(new Event('change'));
+    notice(t('theme.map_now', t(`menu.view.theme.${k}`)));
+    return;
+  }
+  if (id === 'view:ui_theme_next' || id === 'view:ui_theme_prev') {
+    const list = ['nuit', 'jour'], cur = list.indexOf(document.body.dataset.theme === 'jour' ? 'jour' : 'nuit');
+    const k = list[(cur + (id.endsWith('next') ? 1 : list.length - 1)) % list.length];
+    setUiTheme(k);
+    notice(t('theme.ui_now', t(`menu.view.ui.${k}`)));
+    return;
+  }
   if (id === 'game:quit') { if (tauri) tauri.core.invoke('app_quit'); return; }
   if (id.startsWith('opt:lang:')) { if (tauri) tauri.core.invoke('ui_lang', { lang: id.slice(9) }).catch((e) => report('lang', e)); return; }
   if (id === 'view:banner') {

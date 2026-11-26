@@ -1324,3 +1324,10 @@
 "opt.maxhours_note" = "Pour les scénarios qui ne fixent aucune fin : arrêt après tant d'heures simulées (96 par défaut, 0 : jamais). S'applique à la prochaine simulation."
 "ed.end_no_time" = "aucune heure de fin"
 "ed.end_set" = "Fixer une heure de fin"
+# Themes in a loop, Ctrl + arrows (26/11/2026)
+"menu.view.map_theme_next" = "Thème de carte suivant"
+"menu.view.map_theme_prev" = "Thème de carte précédent"
+"menu.view.ui_theme_next" = "Thème d'interface suivant"
+"menu.view.ui_theme_prev" = "Thème d'interface précédent"
+"theme.map_now" = "Carte : {0}"
+"theme.ui_now" = "Interface : {0}"

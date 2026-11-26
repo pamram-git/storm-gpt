@@ -616,7 +616,8 @@ const OPT_KEYS = ['view:ares', 'time:play', 'time:faster', 'time:slower', 'game:
   // Lot P9.7: orders and map actions.
   'act:attack', 'act:attack_with', 'act:card_weapons', 'act:card_mounts', 'act:card_sensors', 'act:card_state', 'act:oob_contacts',
   'act:roe_hold', 'act:roe_hold_all', 'act:cancel_attack', 'act:cancel_attack_all', 'act:stop', 'act:stop_all', 'act:leave_mission',
-  'act:goto', 'act:track', 'act:next_unit', 'act:prev_unit', 'act:labels', 'act:zoom_in', 'act:zoom_out', 'act:ruler'];
+  'act:goto', 'act:track', 'act:next_unit', 'act:prev_unit', 'act:labels', 'act:zoom_in', 'act:zoom_out', 'act:ruler',
+  'view:map_theme_next', 'view:map_theme_prev', 'view:ui_theme_next', 'view:ui_theme_prev'];
 function Options() {
   const [, bump] = useState(0);
   const redraw = () => bump((x) => x + 1);
