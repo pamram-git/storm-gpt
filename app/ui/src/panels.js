@@ -417,7 +417,7 @@ function Missions() {
   </div>`;
 }
 
-// ---- "Why?" window (lot P9.6): the reasons of each unit of the selection ----------------------
+// ---- "Unit reasoning" window, formerly "Why?" (lot P9.6): the reasons of each unit of the selection ----------------------
 function Why() {
   const tick = useTick(1000);
   const [data, setData] = useState({ key: '', rows: [] });
