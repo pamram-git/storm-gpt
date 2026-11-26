@@ -9,5 +9,5 @@
     "windows": [ { "label": "main", "title": "STORM", "width": 1600, "height": 900, "resizable": true } ],
     "security": { "csp": null }
   },
-  "bundle": { "active": false, "icon": ["icons/icon.ico", "icons/icon.png"], "copyright": "© 2026 Pascal Amram. Tous droits réservés.", "publisher": "Pascal Amram" }
+  "bundle": { "active": false, "icon": ["icons/icon.ico", "icons/icon.png"], "copyright": "© 2026 StormEngine. Tous droits réservés.", "publisher": "StormEngine" }
 }

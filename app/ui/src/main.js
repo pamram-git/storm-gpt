@@ -1795,7 +1795,7 @@ function about() {
     + `<div class="facts">${fact('about.version', document.getElementById('ver').textContent)}${fact('about.scenario', document.getElementById('status').textContent)}`
     + `${fact('about.zoom', document.getElementById('zoom').textContent)}${fact('about.attrib', '© OpenStreetMap contributors · Protomaps · Copernicus DEM © DLR e.V., © Airbus Defence and Space · EMODnet Bathymetry · Natural Earth · MapLibre GL JS · milsymbol')}</div>`
     + `<p>Simulation of Theater Operations, Realistic &amp; Multidomains. ${esc(t('about.personal'))}</p>`
-    + `<p class="rights"><b>${esc(t('about.rights'))}</b><br><span class="small">${esc(t('about.rights_note'))}</span></p>`
+    + `<p class="rights"><b>${esc(t('about.rights'))}</b><br>${esc(t('about.author'))}<br>${esc(t('about.copyright'))}<br><span class="small">${esc(t('about.rights_note'))}</span></p>`
     + `<h4>${esc(t('about.base_h'))}</h4><p class="small">${esc(t('about.base'))}${n && n[0] ? ' ' + esc(t('about.base_count', n[0], n[1], n[2])) : ''}</p>`
     + `<h4>${esc(t('about.geo_h'))}</h4>${table(CREDITS.geo)}`
     + `<h4>${esc(t('about.soft_h'))}</h4>${table(CREDITS.soft)}`

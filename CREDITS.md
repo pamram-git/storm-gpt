@@ -1,12 +1,12 @@
 # Crédits et attributions de STORM
 
-STORM est © 2026 Pascal Amram, tous droits réservés (voir `LICENSE`). Les composants de tiers ci-dessous restent sous leur propre licence. Les mêmes mentions figurent dans l'écran « À propos de STORM » (menu Aide), et les attributions cartographiques en bas de la carte.
+STORM : Developed and Published by StormEngine ; auteur : totobimbo. © 2026 StormEngine, tous droits réservés (voir `LICENSE`). Les composants de tiers ci-dessous restent sous leur propre licence. Les mêmes mentions figurent dans l'écran « À propos de STORM » (menu Aide), attributions cartographiques comprises.
 
 Registre de référence : fiche E13 §5 (licences) et E8 §7 (attributions géographiques). À tenir à jour à chaque nouvelle source ou bibliothèque.
 
 ## Base de matériels (DBS)
 
-Base reconstruite à partir de sources ouvertes (dépôt `storm-dbs`, © Pascal Amram, tous droits réservés) : documents officiels et constructeurs, publications spécialisées, encyclopédies, presse de défense. Chaque valeur est publiée (classe P, source citée), calculée par un modèle STORM (C) ou estimée par analogie (E). Les sources sont inscrites au registre `storm-dbs/sources/registre.toml` ; leur récapitulatif et les crédits des photos sont générés dans `storm-dbs/reports/credits.md` (`storm-tools dbs-credits`). Aucune valeur reprise d'une base de jeu.
+Base reconstruite à partir de sources ouvertes (dépôt `storm-dbs`, © 2026 StormEngine, tous droits réservés) : documents officiels et constructeurs, publications spécialisées, encyclopédies, presse de défense. Chaque valeur est publiée (classe P, source citée), calculée par un modèle STORM (C) ou estimée par analogie (E). Les sources sont inscrites au registre `storm-dbs/sources/registre.toml` ; leur récapitulatif et les crédits des photos sont générés dans `storm-dbs/reports/credits.md` (`storm-tools dbs-credits`). Aucune valeur reprise d'une base de jeu.
 
 ## Photos des matériels
 
@@ -47,4 +47,4 @@ Photos libres de Wikimedia Commons, chacune sous la licence de son auteur (CC BY
 | IBM Plex Sans Condensed | IBM Corp. | SIL OFL 1.1 |
 | Noto Sans | Google LLC | SIL OFL 1.1 |
 | APP-6E, MIL-STD-2525C (codes lus par milsymbol) | OTAN, département de la Défense des États-Unis | Normes publiques |
-| Symboles NTDS | Dessinés par STORM | © Pascal Amram |
+| Symboles NTDS | Dessinés par STORM | © StormEngine |

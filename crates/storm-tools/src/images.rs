@@ -93,7 +93,7 @@ pub fn credits(dbs: &Path) -> Result<String, String> {
         *publishers.entry(f("publisher")).or_default() += 1;
     }
     let mut out = String::from("# Crédits de la base DBS\n\nPage générée par `storm-tools dbs-credits` ; ne pas modifier à la main.\n\n");
-    out += "La base est © 2026 Pascal Amram, tous droits réservés (voir `LICENSE`). Les photos restent sous la licence de leur auteur, indiquée ci-dessous ; les faits publics sont cités de leurs sources (registre `sources/registre.toml`).\n\n";
+    out += "La base est développée et publiée par StormEngine (auteur : totobimbo), © 2026 StormEngine, tous droits réservés (voir `LICENSE`). Les photos restent sous la licence de leur auteur, indiquée ci-dessous ; les faits publics sont cités de leurs sources (registre `sources/registre.toml`).\n\n";
     out += &format!("## Sources ouvertes ({} au registre)\n\n| Nature | Sources |\n|---|---:|\n", sources.len());
     for (k, n) in &kinds { out += &format!("| {k} | {n} |\n"); }
     out += "\n| Éditeur | Sources |\n|---|---:|\n";

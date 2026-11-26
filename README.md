@@ -8,4 +8,4 @@ Voir `CLAUDE.md` pour l'organisation du code, les règles du moteur et les comma
 
 ## Licence et crédits
 
-© 2026 Pascal Amram, tous droits réservés (voir `LICENSE`). Données, bibliothèques, polices et photos de tiers : voir `CREDITS.md` et l'écran « À propos de STORM » (menu Aide).
+Developed and Published by StormEngine ; auteur : totobimbo. © 2026 StormEngine, tous droits réservés (voir `LICENSE`). Données, bibliothèques, polices et photos de tiers : voir `CREDITS.md` et l'écran « À propos de STORM » (menu Aide).
