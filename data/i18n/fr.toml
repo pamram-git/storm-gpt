@@ -125,6 +125,7 @@
 "sys.launcher_of" = "lanceur {0}"
 "sys.propulsion" = "propulsion"
 "sys.command" = "commandement"
+"sys.power" = "production électrique"
 "sys.destroyed" = "{0} détruit"
 "sys.down" = "{0} hors service"
 
@@ -1256,6 +1257,15 @@
 
 # Lot P10.96: loitering munitions.
 "btn.loiter" = "Rôder"
+"hull.title" = "Compartiments"
+"hull.fore" = "avant"
+"hull.centre" = "centre"
+"hull.machinery" = "machines"
+"hull.aft" = "arrière"
+"hull.hit" = "touché"
+"hull.wrecked" = "détruit"
+"hull.keel" = "poutre brisée"
+"hull.out_of_combat" = "hors de combat"
 "rad.mines" = "Mouiller des mines ici"
 "mines.count" = "{0} mines"
 "mines.sent" = "{0} mines à mouiller dans un rayon de {1} km"

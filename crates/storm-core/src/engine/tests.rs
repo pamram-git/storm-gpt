@@ -1280,33 +1280,40 @@ fn bare_ship(dp: f64) -> (Unit, Hull, Fits, SensorModels, Arsenals, EngageLog) {
 
 #[test]
 fn torpedoes_flood_the_hull_until_it_sinks_and_hits_knock_out_systems() {
+    // Lot M10: a light torpedo under the bow floods the fore slice, the bulkheads hold: she floats.
     let (mut u, mut h, mut f, sm, mut a, mut log) = bare_ship(1000.0);
-    // A torpedo under the bow: the forward lower zone floods.
-    damage::hit(&mut u, &mut h, Tick(0), 1, 270.0, 0.0, true, WeaponKind::Torpedo, &mut f, &sm, &mut a, &mut log, 0);
-    assert!(h.zones[1].leak > 0.5, "{h:?}");
-    for z in h.zones.iter_mut() { z.flood = (z.flood + 4.0 * z.leak).min(1.0); }
-    assert!(!damage::lost(&h) && h.flooding() > 0.25);
-    // A second one aft, a third amidships (from abeam): past 60 % flooded, she sinks.
-    damage::hit(&mut u, &mut h, Tick(1), 1, 270.0, crate::math::PI, true, WeaponKind::Torpedo, &mut f, &sm, &mut a, &mut log, 1);
-    for z in h.zones.iter_mut() { z.flood = (z.flood + 4.0 * z.leak).min(1.0); }
-    assert!(!damage::lost(&h), "{}", h.flooding());
-    let mut k = 2;
-    while h.zones[3].leak == 0.0 && k < 50 {
-        damage::hit(&mut u, &mut h, Tick(k), 1, 50.0, 0.5 * crate::math::PI, true, WeaponKind::Torpedo, &mut f, &sm, &mut a, &mut log, k);
-        k += 1;
-    }
-    for z in h.zones.iter_mut() { z.flood = (z.flood + 4.0 * z.leak).min(1.0); }
-    assert!(damage::lost(&h), "{}", h.flooding());
-    // Propulsion is aft and below: a heavy aft hit stops the ship.
+    damage::hit(&mut u, &mut h, Tick(0), 1, 120.0, 0.0, true, WeaponKind::Torpedo, &mut f, &sm, &mut a, &mut log, 0);
+    assert!(h.zones[1].leak > 0.3 && !h.keel, "{h:?}");
+    for s in 0..3600 { assert!(!damage::evolve_one(&mut u, &mut h, 1, Tick(s * 100), &mut f, &sm, &mut a, &mut log)); }
+    assert!(h.zones[1].flood > 0.5 && h.flooding() < 0.3, "{h:?}");
+    // A heavyweight torpedo under the keel amidships breaks the girder: the slices around flood and
+    // she sinks within the hour.
+    let (mut u, mut h, mut f, sm, mut a, mut log) = bare_ship(1000.0);
+    damage::hit(&mut u, &mut h, Tick(0), 1, 300.0, 0.5 * crate::math::PI, true, WeaponKind::Torpedo, &mut f, &sm, &mut a, &mut log, 0);
+    assert!(h.keel, "{h:?}");
+    let sunk = (0..3600).any(|s| damage::evolve_one(&mut u, &mut h, 1, Tick(s * 100), &mut f, &sm, &mut a, &mut log));
+    assert!(sunk && !u.alive, "{}", h.flooding());
+    assert!(log.0.iter().any(|x| matches!(x, Event::Sunk { .. })));
+    // Water passes a breached bulkhead into the next slice.
+    let (mut u, mut h, mut f, sm, mut a, mut log) = bare_ship(1000.0);
+    h.zones[3].leak = 2.0;
+    h.bulkheads[1] = true;
+    for s in 0..1200 { damage::evolve_one(&mut u, &mut h, 1, Tick(s * 100), &mut f, &sm, &mut a, &mut log); }
+    assert!(h.zones[5].flood > 0.1 && h.zones[7].flood == 0.0 && h.zones[1].flood == 0.0, "{h:?}");
+    // Propulsion is in the machinery slice, below: hits there stop the ship.
     let (mut u, mut h, mut f, sm, mut a, mut log) = bare_ship(1000.0);
     let mut k = 0;
     while h.state_of(SysKind::Propulsion) != Some(SysState::Destroyed) && k < 40 {
-        damage::hit(&mut u, &mut h, Tick(k), 2, 120.0, crate::math::PI, true, WeaponKind::Torpedo, &mut f, &sm, &mut a, &mut log, k);
+        damage::hit(&mut u, &mut h, Tick(k), 2, 60.0, 0.5 * crate::math::PI, true, WeaponKind::Missile, &mut f, &sm, &mut a, &mut log, k);
         k += 1;
     }
     assert_eq!(h.state_of(SysKind::Propulsion), Some(SysState::Destroyed));
     assert_eq!(u.max_speed, 0.0);
+    assert!(h.out_of_combat());
     assert!(log.0.iter().any(|x| matches!(x, Event::SystemHit { system: SysKind::Propulsion, destroyed: true, .. })));
+    // The display: wrecked, hit and intact zones.
+    let st = h.zone_states();
+    assert!(st.contains(&2) || st.contains(&1));
 }
 
 // --- Rules of engagement and layered defence (lot P5.9) ---------------------------------------------
@@ -3390,4 +3397,66 @@ fn a_dipping_sonar_listens_only_while_its_helicopter_hovers() {
     let h = e.unit(UnitId(1)).unwrap();
     assert!(h.spd < super::navalops::DIP_SPEED && h.alt < super::navalops::DIP_ALT_MAX, "{h:?}");
     assert!(!e.picture(0).tracks.is_empty());
+}
+
+// --- Damage by compartment, calibration on documented cases (lot M10) ------------------------------
+
+/// Beall's staying power (kg TNT) of a ship of `t` tonnes (staying-power-beall-v1).
+fn beall(t: f64) -> f64 { 0.070 * crate::math::pow(t, 1.0 / 3.0) * 299.4 }
+
+/// A warship's systems for the layout: two radars, a bow sonar, launchers fore, amidships and aft.
+fn warship(seed: u64, dp: f64) -> (Unit, Hull, Fits, SensorModels, Arsenals) {
+    let mut e = Engine::new(seed);
+    e.spawn(mover(1, 0, 55.0, 18.0, 0.0, 0.0, 10.0)).unwrap();
+    let mut sm = SensorModels::default();
+    sm.0.push(test_sensor(SensorKind::Radar, AIR | SURFACE, 100_000.0, 2.0));
+    sm.0.push(test_sensor(SensorKind::Radar, AIR | SURFACE, 40_000.0, 1.0));
+    sm.0.push(test_sensor(SensorKind::SonarActive, SURFACE | SUBSURFACE, 20_000.0, 5.0));
+    let mut f = Fits::default();
+    f.0.insert(UnitId(1), vec![Fit { model: 0, on: true }, Fit { model: 1, on: true }, Fit { model: 2, on: true }]);
+    let mut a = Arsenals::default();
+    let l = |arcs: u16| Launcher { arcs, ..launcher(0, 8, 0, 2, 2) };
+    a.0.insert(UnitId(1), super::weapons::Arsenal { launchers: vec![l(0xF00F), l(u16::MAX), l(0x0FF0)], stores: vec![], channels: 2 });
+    (e.unit(UnitId(1)).unwrap(), Hull::new(dp), f, sm, a)
+}
+
+/// `n` anti-ship missile hits (TNT kg each) 30 s apart at random aspects, then `hours` of damage
+/// control: (sunk, out of combat at the end, out of combat one hour after the first hit).
+fn salvo(seed: u64, dp: f64, tnt: f64, n: u32, hours: f64) -> (bool, bool, bool) {
+    let (mut u, mut h, mut f, sm, mut a) = warship(seed, dp);
+    let mut log = EngageLog::default();
+    let mut out_1h = false;
+    let total = (hours * 3600.0) as u64;
+    for s in 0..total {
+        let t = Tick(s * 100);
+        if s % 30 == 0 && (s / 30) < u64::from(n) {
+            let rel = crate::math::wrap_pi(2.0 * crate::math::PI * crate::rng::uniform(seed, crate::rng::Stream::Kill, s, 77, 1));
+            damage::hit(&mut u, &mut h, t, seed, tnt, rel, false, WeaponKind::Missile, &mut f, &sm, &mut a, &mut log, s);
+        }
+        if damage::evolve_one(&mut u, &mut h, seed, t, &mut f, &sm, &mut a, &mut log) { return (true, true, true); }
+        if s == 3600 { out_1h = h.out_of_combat(); }
+    }
+    (false, h.out_of_combat(), out_1h)
+}
+
+/// Mean number of hits needed (1..=6) for `goal` over `trials` seeds.
+fn hits_needed(dp: f64, tnt: f64, hours: f64, trials: u64, goal: impl Fn((bool, bool, bool)) -> bool) -> f64 {
+    let mut sum = 0.0;
+    for seed in 0..trials {
+        let n = (1..=6).find(|&n| goal(salvo(1000 + seed, dp, tnt, n, hours))).unwrap_or(7);
+        sum += f64::from(n);
+    }
+    sum / trials as f64
+}
+
+#[test]
+fn compartment_damage_matches_the_sheffield_and_the_moskva_within_15_percent() {
+    // HMS Sheffield (Type 42, 4 820 t): one Exocet AM39 (56.8 kg × 1.17 TNT) put her out of combat
+    // (fire, no power, no fire main), lost six days later.
+    let sheffield = hits_needed(beall(4820.0), 56.8 * 1.17, 1.5, 80, |r| r.2);
+    // Moskva (Slava, 12 490 t): two Neptune (51.6 kg × 1.17 TNT) sank her within the day.
+    let moskva = hits_needed(beall(12_490.0), 51.6 * 1.17, 24.0, 80, |r| r.0);
+    eprintln!("Sheffield: {sheffield:.2} Exocet to put her out of combat; Moskva: {moskva:.2} Neptune to sink her");
+    assert!((sheffield - 1.0).abs() <= 0.15, "Sheffield {sheffield}");
+    assert!((moskva - 2.0).abs() <= 0.30, "Moskva {moskva}");
 }

@@ -378,7 +378,6 @@ fn platform_gaps(domain: Domain, p: &Platform) -> Vec<&'static str> {
             if p.signatures.as_ref().is_none_or(|s| s.value.sonar_active.is_none()) { g.push("surface sonar active (indice de cible)"); }
             if p.propulsion.is_none() { g.push("propulsion et réserves (endurance)"); }
             g.push("montures et soutes d'armes");
-            if p.protection.is_none() { g.push("zones de dégâts par compartiment (une résistance globale, Beall ou petite coque, pour l'instant)"); }
         }
         Domain::Ground => {
             g.push("blindage par face (RHA équivalent)");

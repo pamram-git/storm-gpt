@@ -232,5 +232,6 @@ pub fn system_name(e: &Engine, unit: UnitId, s: SysKind, lang: Lang) -> String {
             .map(|m| tr(lang, "sys.launcher_of", &[&m.name])).unwrap_or_else(|| tr(lang, "sys.launcher", &[])),
         SysKind::Propulsion => tr(lang, "sys.propulsion", &[]),
         SysKind::Command => tr(lang, "sys.command", &[]),
+        SysKind::Power => tr(lang, "sys.power", &[]),
     }
 }

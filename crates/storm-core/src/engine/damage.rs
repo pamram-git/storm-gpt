@@ -1,13 +1,35 @@
-//! System-by-system damage (lot P5.8, decision 3).
+//! System-by-system damage (lot P5.8, decision 3), by compartment since lot M10.
 //!
-//! A ship is cut into six zones: fore, middle and aft, each above and below the waterline.
-//! Its sensors, launchers, propulsion and command are placed in zones by kind and arcs. A hit
-//! costs damage points (imported scale, the same as the platform's) and may destroy or put out of
-//! action the systems of its zone (and, less likely, of the neighbouring ones); it may start a
-//! fire above the waterline or a leak below it. Fires grow and spread unless the damage
-//! control puts them out; leaks fill the zones until shored. The ship sinks when its damage
-//! points are gone or it floods past 60 %. Vehicles and installations only lose damage points
-//! (destroyed when they are gone, slowed past half; armour per face comes in P6).
+//! **Ships (lot M10, decisions of P of 26/11/2026).** A ship is cut into four slices along its
+//! length — fore, centre, machinery, aft — each above and below the waterline (eight zones). The
+//! machinery slice holds the propulsion and the power plant. Its systems stand in their slice:
+//! launchers by the place of their mount (the arcs given by the published place, as for the guns),
+//! the others by a rule per kind (bow sonar fore and low, towed array aft and low, first radar and
+//! command centre and high, other radars fore and aft in turn). The staying power of the ship
+//! (Beall's law, the hypothesis of version 1) is shared between the slices by their volume.
+//! - A hit costs damage points to the ship and to its slice, and may destroy or put out of action
+//!   the systems of its zone (and, less likely, of the zones around), the severity reckoned against
+//!   the slice's share; it may start a fire above the waterline or a leak below it, and breach the
+//!   watertight bulkheads of its slice. A slice that has lost all its share is wrecked: its systems
+//!   are destroyed and it floods.
+//! - A torpedo or a mine bursting under the keel with enough charge breaks the hull girder: the
+//!   slices around the burst flood fast.
+//! - Water fills a zone at its leak rate until the damage control shores it; it passes into the next
+//!   slice's lower zone once a bulkhead between them is breached, and into the upper zone of a full
+//!   lower one. Fires grow, spread and burn unless the damage control puts them out; without power
+//!   (power plant out of action) the pumps and fire mains are lost and the damage control does
+//!   half as well, and the radars and active sonars fall silent.
+//! - The ship sinks by loss of buoyancy (the volume flooded, lower zones first, past `RESERVE`, less
+//!   with a broken keel) or when all its damage points are gone; capsizing is not modelled (P).
+//!   It is out of combat (`Hull::out_of_combat`) once it cannot move, or has lost its power, or
+//!   half of its damage points.
+//!
+//! Simulation hypotheses (H), to be sourced: the slice volumes, the coefficients of systems, fires,
+//! leaks, bulkheads, the keel and the buoyancy reserve; calibrated on the HMS Sheffield (one
+//! Exocet: out of combat) and the Moskva (two Neptune: sunk), ±15 %.
+//!
+//! Vehicles and installations only lose damage points (destroyed when they are gone, slowed past
+//! half; armour per face comes in P6).
 //!
 //! Lot P10.92, out of action (after CMO): an installation (runway, shelter, fuel tank…) is put out
 //! of action when it has lost a share of its damage points, a soft ground system (radar, launcher,
@@ -28,7 +50,10 @@ use crate::time::Tick;
 
 /// What a system is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-pub enum SysKind { Sensor(u16), Launcher(u16), Propulsion, Command }
+pub enum SysKind { Sensor(u16), Launcher(u16), Propulsion, Command,
+    /// Power plant (lot M10), in the machinery slice: without it, radars and active sonars stop and
+    /// the damage control loses its pumps.
+    Power }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub enum SysState {
@@ -38,10 +63,26 @@ pub enum SysState {
     Destroyed,
 }
 
+/// Slices of a ship (lot M10): fore, centre, machinery, aft.
+pub const SLICES: usize = 4;
+pub const ZONES: usize = 2 * SLICES;
+/// Share of the hull volume and of the staying power in each slice (H).
+pub const VOLUME: [f64; SLICES] = [0.20, 0.30, 0.30, 0.20];
+/// Share of the hull's volume flooded (lower zones 80 %, upper 20 %) at which it sinks; with a
+/// broken keel (H).
+pub const RESERVE: f64 = 0.5;
+pub const RESERVE_KEEL: f64 = 0.3;
+/// Share of the staying power that a burst under the keel must reach to break the girder (H).
+pub const KEEL_BREAK: f64 = 0.25;
+/// Damage control without power: share of its effect (H).
+pub const NO_POWER_DC: f64 = 0.5;
+/// Damage points a fire burns, per second, as a share of the staying power per unit of intensity (H).
+pub const BURN: f64 = 0.0005;
+
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct System {
     pub kind: SysKind,
-    /// Zone: 2 × (0 fore, 1 middle, 2 aft) + (0 above, 1 below the waterline).
+    /// Zone: 2 × slice (0 fore, 1 centre, 2 machinery, 3 aft) + (0 above, 1 below the waterline).
     pub zone: u8,
     pub state: SysState,
     /// Emission state of a sensor before it was hit (restored on repair).
@@ -62,28 +103,85 @@ pub struct Zone {
 pub struct Hull {
     pub dp_max: f64,
     pub dp_lost: f64,
-    pub zones: [Zone; 6],
+    pub zones: [Zone; ZONES],
     pub systems: Vec<System>,
     /// Maximum speed before any damage (m/s); `None` until first hit.
     pub base_speed: Option<f64>,
+    /// Damage points lost in each slice; watertight bulkheads breached (between slices i and i+1);
+    /// hull girder broken (lot M10).
+    pub slice_lost: [f64; SLICES],
+    pub bulkheads: [bool; SLICES - 1],
+    pub keel: bool,
 }
 
 impl Hull {
-    pub fn new(dp_max: f64) -> Hull { Hull { dp_max: dp_max.max(1.0), dp_lost: 0.0, zones: [Zone::default(); 6], systems: Vec::new(), base_speed: None } }
+    pub fn new(dp_max: f64) -> Hull {
+        Hull { dp_max: dp_max.max(1.0), dp_lost: 0.0, zones: [Zone::default(); ZONES], systems: Vec::new(), base_speed: None,
+               slice_lost: [0.0; SLICES], bulkheads: [false; SLICES - 1], keel: false }
+    }
     /// Crew and structure left for damage control (1 intact, 0 wrecked).
     pub fn integrity(&self) -> f64 { (1.0 - self.dp_lost / self.dp_max).clamp(0.0, 1.0) }
-    /// Share of the hull flooded (the zones below the waterline weigh most).
+    /// Share of the hull's volume flooded (lower zones weigh 80 %, upper 20 %).
     pub fn flooding(&self) -> f64 {
-        let lower: f64 = (0..3).map(|i| self.zones[2 * i + 1].flood).sum::<f64>() / 3.0;
-        let upper: f64 = (0..3).map(|i| self.zones[2 * i].flood).sum::<f64>() / 3.0;
-        (0.8 * lower + 0.2 * upper).min(1.0)
+        (0..SLICES).map(|s| VOLUME[s] * (0.8 * self.zones[2 * s + 1].flood + 0.2 * self.zones[2 * s].flood)).sum::<f64>().min(1.0)
     }
+    /// Share of the buoyancy reserve used (1: she sinks).
+    pub fn buoyancy_used(&self) -> f64 { self.flooding() / if self.keel { RESERVE_KEEL } else { RESERVE } }
     pub fn burning(&self) -> bool { self.zones.iter().any(|z| z.fire > 0.0) }
     pub fn state_of(&self, k: SysKind) -> Option<SysState> { self.systems.iter().find(|s| s.kind == k).map(|s| s.state) }
+    /// Whether the power plant works (a hull without one, or not laid out yet, has power).
+    pub fn powered(&self) -> bool { self.state_of(SysKind::Power).is_none_or(|s| s == SysState::Ok) }
+    /// Damage points a slice can take before it is wrecked.
+    pub fn slice_share(&self, s: usize) -> f64 { VOLUME[s % SLICES] * self.dp_max }
+    /// State of each zone for the display: 0 intact, 1 hit (damage, fire, water, a system out),
+    /// 2 wrecked (its slice wrecked, or flooded).
+    pub fn zone_states(&self) -> [u8; ZONES] {
+        let mut out = [0u8; ZONES];
+        for (z, o) in out.iter_mut().enumerate() {
+            let s = z / 2;
+            let zone = &self.zones[z];
+            let wrecked = self.slice_lost[s] >= self.slice_share(s) || zone.flood >= 0.95;
+            let hit = self.slice_lost[s] > 0.0 && (z % 2 == 0 || zone.flood > 0.02 || zone.leak > 0.0)
+                || zone.fire > 0.0 || zone.flood > 0.02 || self.systems.iter().any(|x| x.zone as usize == z && x.state != SysState::Ok);
+            *o = if wrecked { 2 } else if hit { 1 } else { 0 };
+        }
+        out
+    }
+    /// Out of combat (lot M10): cannot move, or no power (radars, weapons, pumps), or half its
+    /// damage points lost, or sinking.
+    pub fn out_of_combat(&self) -> bool {
+        self.state_of(SysKind::Propulsion) == Some(SysState::Destroyed) || !self.powered()
+            || self.dp_lost >= 0.5 * self.dp_max || self.buoyancy_used() >= 0.8
+    }
 }
 
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Hulls(pub BTreeMap<UnitId, Hull>);
+
+/// Damage state of a unit in saves of format 22 and before (six zones), converted on loading.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+pub struct HullV22 { pub dp_max: f64, pub dp_lost: f64, pub zones: [Zone; 6], pub systems: Vec<System>, pub base_speed: Option<f64> }
+
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct HullsV22(pub BTreeMap<UnitId, HullV22>);
+
+impl From<HullsV22> for Hulls {
+    /// Old zones (fore, middle, aft × above, below) into the new slices: fore, centre, aft; the
+    /// machinery slice takes the old aft lower zone's propulsion.
+    fn from(o: HullsV22) -> Hulls {
+        let map_zone = |z: u8| { let (st, lv) = (z / 2, z % 2); 2 * [0u8, 1, 3][st.min(2) as usize] + lv };
+        Hulls(o.0.into_iter().map(|(id, h)| {
+            let mut n = Hull::new(h.dp_max);
+            n.dp_lost = h.dp_lost;
+            n.base_speed = h.base_speed;
+            for (z, zone) in h.zones.iter().enumerate() { n.zones[map_zone(z as u8) as usize] = *zone; }
+            n.systems = h.systems.iter().map(|s| System { zone: if s.kind == SysKind::Propulsion { 5 } else { map_zone(s.zone) }, ..*s }).collect();
+            let share = h.dp_lost / h.dp_max.max(1.0);
+            for (k, v) in n.slice_lost.iter_mut().enumerate() { *v = share * VOLUME[k] * h.dp_max; }
+            (id, n)
+        }).collect())
+    }
+}
 
 /// Default damage points when the base gives none.
 pub fn default_dp(domain: u8) -> f64 { match domain { LAND => 30.0, SUBSURFACE => 400.0, _ => 500.0 } }
@@ -91,23 +189,30 @@ pub fn default_dp(domain: u8) -> f64 { match domain { LAND => 30.0, SUBSURFACE =
 /// Time to repair a damaged system (s).
 const REPAIR: f64 = 600.0;
 
-/// Longitudinal position (0 fore, 1 middle, 2 aft) of a launcher from its arcs: the half it
-/// covers most (bits are 22.5° sectors clockwise from the bow).
+/// Slice (0 fore, 1 centre, 3 aft) of a launcher from its arcs: the half it covers most (bits are
+/// 22.5° sectors clockwise from the bow); all round: centre.
 fn station_of_arcs(arcs: u16) -> u8 {
     if arcs == u16::MAX || arcs == 0 { return 1; }
     let fwd = (arcs & 0xF00F).count_ones();
     let aft = (arcs & 0x0FF0).count_ones();
-    if fwd > aft { 0 } else if aft > fwd { 2 } else { 1 }
+    if fwd > aft { 0 } else if aft > fwd { 3 } else { 1 }
 }
 
-/// Place the systems of a ship in its zones (first hit).
+/// Place the systems of a ship in its zones (first hit), lot M10.
 fn layout(id: UnitId, fits: &Fits, smodels: &SensorModels, arsenals: &Arsenals) -> Vec<System> {
     let mut v = Vec::new();
     if let Some(list) = fits.0.get(&id) {
-        let mut above = 0u8;
+        let mut radars = 0u8;
         for (i, f) in list.iter().enumerate() {
-            let sonar = smodels.0.get(f.model as usize).is_some_and(|m| matches!(m.kind, SensorKind::SonarActive | SensorKind::SonarPassive));
-            let zone = if sonar { 1 } else { let st = [1, 0, 2][(above % 3) as usize]; above += 1; 2 * st };
+            let m = smodels.0.get(f.model as usize);
+            let zone = match m.map(|m| (m.kind, m.sonar.is_some_and(|s| s.depth > 0.0))) {
+                // Towed or variable-depth array: aft and low; hull or bow sonar: fore and low.
+                Some((SensorKind::SonarActive | SensorKind::SonarPassive | SensorKind::MineHunting, true)) => 7,
+                Some((SensorKind::SonarActive | SensorKind::SonarPassive | SensorKind::MineHunting, false)) => 1,
+                // First radar on the main mast amidships, the others fore and aft in turn.
+                Some((SensorKind::Radar, _)) => { let z = [2u8, 0, 6][(radars % 3) as usize]; radars += 1; z }
+                _ => 2,
+            };
             v.push(System { kind: SysKind::Sensor(i as u16), zone, state: SysState::Ok, was_on: f.on });
         }
     }
@@ -115,14 +220,26 @@ fn layout(id: UnitId, fits: &Fits, smodels: &SensorModels, arsenals: &Arsenals) 
         for (j, l) in a.launchers.iter().enumerate() { v.push(System { kind: SysKind::Launcher(j as u16), zone: 2 * station_of_arcs(l.arcs), state: SysState::Ok, was_on: false }); }
     }
     v.push(System { kind: SysKind::Propulsion, zone: 5, state: SysState::Ok, was_on: false });
+    v.push(System { kind: SysKind::Power, zone: 5, state: SysState::Ok, was_on: false });
     v.push(System { kind: SysKind::Command, zone: 2, state: SysState::Ok, was_on: false });
     v
 }
 
-/// Zones next to `z` (same station other level, same level neighbouring stations).
-fn adjacent(a: u8, b: u8) -> bool {
+/// Weight of a hit in zone `b` on the systems of zone `a`: 1 in the zone, 0.4 next to it (same
+/// slice other level, same level next slice), 0.2 on the diagonal.
+fn weight(a: u8, b: u8) -> f64 {
     let (sa, la, sb, lb) = (a / 2, a % 2, b / 2, b % 2);
-    (sa == sb && la != lb) || (la == lb && sa.abs_diff(sb) == 1)
+    if a == b { 1.0 } else if (sa == sb && la != lb) || (la == lb && sa.abs_diff(sb) == 1) { 0.4 } else if sa.abs_diff(sb) == 1 { 0.2 } else { 0.0 }
+}
+
+fn adjacent(a: u8, b: u8) -> bool { weight(a, b) == 0.4 }
+
+/// Zones a system spans: the power plant feeds the ship through mains running along the centre and
+/// machinery slices (HMS Sheffield lost power and fire main to one hit amidships), the others
+/// stand in their zone.
+fn spans(s: &System) -> &'static [u8] {
+    const ZS: [[u8; 1]; ZONES] = [[0], [1], [2], [3], [4], [5], [6], [7]];
+    if s.kind == SysKind::Power { &[2, 3, 4, 5] } else { &ZS[(s.zone as usize).min(ZONES - 1)] }
 }
 
 /// A hit on a ship, submarine, vehicle or installation (called by the weapon effects).
@@ -136,33 +253,62 @@ pub(crate) fn hit(u: &mut Unit, hull: &mut Hull, t: Tick, seed: u64, damage: f64
     if hull.systems.is_empty() { hull.systems = layout(u.id, fits, smodels, arsenals); }
     let d = |k: u64| uniform(seed, Stream::Damage, (u64::from(u.id.0) << 24) ^ t.0, salt, k);
     let a = rel.abs();
-    let station = if a < 35.0 * math::DEG { 0 } else if a > 145.0 * math::DEG { 2 } else { let x = d(0); if x < 0.3 { 0 } else if x < 0.7 { 1 } else { 2 } };
+    let slice: u8 = if a < 35.0 * math::DEG { 0 } else if a > 145.0 * math::DEG { 3 }
+        else { let x = d(0); if x < 0.15 { 0 } else if x < 0.5 { 1 } else if x < 0.85 { 2 } else { 3 } };
     let level = if below || dom == SUBSURFACE || (kind == WeaponKind::Missile && d(1) < 0.3) { 1 } else { 0 };
-    let zone = 2 * station + level;
-    let sev = damage / hull.dp_max;
-    for (i, s) in hull.systems.iter_mut().enumerate() {
-        let w = if s.zone == zone { 1.0 } else if adjacent(s.zone, zone) { 0.4 } else { continue };
-        if s.state == SysState::Destroyed { continue; }
+    let zone = 2 * slice + level;
+    let s = slice as usize;
+    hull.slice_lost[s] += damage;
+    // Severity against the slice's share of the staying power.
+    let sev = damage / hull.slice_share(s).max(1.0);
+    for (i, sy) in hull.systems.iter_mut().enumerate() {
+        let w = spans(sy).iter().map(|&z| weight(z, zone)).fold(0.0, f64::max);
+        if w == 0.0 || sy.state == SysState::Destroyed { continue; }
         let x = d(10 + i as u64);
-        let (pd, pk) = ((8.0 * sev * w).min(1.0), (3.0 * sev * w).min(1.0));
+        let (pd, pk) = ((2.5 * sev * w).min(1.0), (1.0 * sev * w).min(1.0));
         let new = if x < pk { SysState::Destroyed } else if x < pd { SysState::Damaged { until: Tick(t.0 + (REPAIR * 100.0) as u64) } } else { continue };
-        s.state = new;
-        log.push(Event::SystemHit { t, unit: u.id, system: s.kind, destroyed: new == SysState::Destroyed });
+        sy.state = new;
+        log.push(Event::SystemHit { t, unit: u.id, system: sy.kind, destroyed: new == SysState::Destroyed });
     }
     let z = &mut hull.zones[zone as usize];
     if level == 0 {
-        if d(2) < (0.2 + 4.0 * sev).min(0.9) { z.fire = z.fire.max((0.2 + sev).min(1.0)); }
+        if d(2) < (0.2 + 1.2 * sev).min(0.95) { z.fire = z.fire.max((0.2 + sev).min(1.0)); }
     } else {
-        z.leak += sev * if below { 2.0 } else { 0.5 };
+        z.leak += sev * if below { 0.6 } else { 0.15 };
     }
-    effects(u, hull, fits, arsenals, t);
+    // Watertight bulkheads of the slice (lot M10).
+    if sev > 0.3 {
+        if s > 0 && d(3) < sev { hull.bulkheads[s - 1] = true; }
+        if s + 1 < SLICES && d(4) < sev { hull.bulkheads[s] = true; }
+    }
+    // Hull girder broken by a burst under the keel.
+    if below && matches!(kind, WeaponKind::Torpedo | WeaponKind::Mine) && damage >= KEEL_BREAK * hull.dp_max && !hull.keel {
+        hull.keel = true;
+        for k in s.saturating_sub(1)..=(s + 1).min(SLICES - 1) { hull.zones[2 * k + 1].leak += 1.5; }
+        if s > 0 { hull.bulkheads[s - 1] = true; }
+        if s + 1 < SLICES { hull.bulkheads[s] = true; }
+    }
+    // A slice that has lost all its share is wrecked.
+    if hull.slice_lost[s] >= hull.slice_share(s) {
+        for sy in hull.systems.iter_mut().filter(|x| x.zone as usize / 2 == s && x.state != SysState::Destroyed) {
+            sy.state = SysState::Destroyed;
+            log.push(Event::SystemHit { t, unit: u.id, system: sy.kind, destroyed: true });
+        }
+        hull.zones[2 * s + 1].leak = hull.zones[2 * s + 1].leak.max(1.0);
+    }
+    effects(u, hull, fits, smodels, arsenals, t);
 }
 
-/// Bring the unit in line with its damage: sensors and launchers out of action, speed.
-fn effects(u: &mut Unit, hull: &Hull, fits: &mut Fits, arsenals: &mut Arsenals, t: Tick) {
+/// Bring the unit in line with its damage: sensors and launchers out of action, speed; without
+/// power, the radars and active sonars stop (lot M10).
+fn effects(u: &mut Unit, hull: &Hull, fits: &mut Fits, smodels: &SensorModels, arsenals: &mut Arsenals, t: Tick) {
+    let powered = hull.powered();
     for s in &hull.systems {
         match (s.kind, s.state) {
-            (SysKind::Sensor(i), SysState::Ok) => if s.was_on && let Some(f) = fits.0.get_mut(&u.id).and_then(|v| v.get_mut(i as usize)) { f.on = true; },
+            (SysKind::Sensor(i), SysState::Ok) => if let Some(f) = fits.0.get_mut(&u.id).and_then(|v| v.get_mut(i as usize)) {
+                let emits = smodels.0.get(f.model as usize).is_some_and(|m| m.kind.emits());
+                if s.was_on && (powered || !emits) { f.on = true; } else if !powered && emits { f.on = false; }
+            },
             (SysKind::Sensor(i), _) => if let Some(f) = fits.0.get_mut(&u.id).and_then(|v| v.get_mut(i as usize)) { f.on = false; },
             (SysKind::Launcher(j), SysState::Destroyed) => if let Some(l) = arsenals.0.get_mut(&u.id).and_then(|a| a.launchers.get_mut(j as usize)) {
                 l.ready = 0; l.reserve = 0; l.capacity = 0; l.loading = None; l.salvo = None;
@@ -176,18 +322,18 @@ fn effects(u: &mut Unit, hull: &Hull, fits: &mut Fits, arsenals: &mut Arsenals, 
     let base = hull.base_speed.unwrap_or(u.max_speed);
     let prop = match hull.state_of(SysKind::Propulsion) { Some(SysState::Destroyed) => 0.0, Some(SysState::Damaged { .. }) => 0.5, _ => 1.0 };
     let land_factor = if hull.systems.is_empty() && hull.dp_lost >= 0.5 * hull.dp_max { 0.5 } else { 1.0 };
-    u.max_speed = base * prop * land_factor * (1.0 - hull.flooding()).max(0.0);
+    u.max_speed = base * prop * land_factor * (1.0 - hull.buoyancy_used()).max(0.0);
     if u.spd > u.max_speed { u.spd = u.max_speed; }
     if u.cmd_spd > u.max_speed { u.cmd_spd = u.max_speed; }
     let _ = t;
 }
 
-/// Destroyed or sunk.
-pub fn lost(h: &Hull) -> bool { h.dp_lost >= h.dp_max || h.flooding() >= 0.6 }
+/// Destroyed or sunk (lot M10: loss of buoyancy).
+pub fn lost(h: &Hull) -> bool { h.dp_lost >= h.dp_max || h.buoyancy_used() >= 1.0 }
 
-/// Fires, flooding, damage control and repairs, once a second (lot P5.8).
+/// Fires, flooding, damage control and repairs, once a second (lot P5.8, compartments lot M10).
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn evolve(mut q: Query<&mut Unit>, clock: Res<Clock>, mut hulls: ResMut<Hulls>, mut fits: ResMut<Fits>, mut arsenals: ResMut<Arsenals>, mut log: ResMut<EngageLog>) {
+pub(crate) fn evolve(mut q: Query<&mut Unit>, clock: Res<Clock>, mut hulls: ResMut<Hulls>, mut fits: ResMut<Fits>, smodels: Res<SensorModels>, mut arsenals: ResMut<Arsenals>, mut log: ResMut<EngageLog>) {
     if hulls.0.is_empty() { return; }
     let t = clock.tick;
     let mut units: Vec<Mut<Unit>> = q.iter_mut().filter(|u| hulls.0.contains_key(&u.id)).collect();
@@ -195,46 +341,74 @@ pub(crate) fn evolve(mut q: Query<&mut Unit>, clock: Res<Clock>, mut hulls: ResM
     for u in units.iter_mut() {
         if !u.alive { continue; }
         let h = hulls.0.get_mut(&u.id).expect("filtered");
-        if h.systems.is_empty() && !h.burning() && h.zones.iter().all(|z| z.leak <= 0.0) {
-            if lost(h) { u.alive = false; u.spd = 0.0; log.push(Event::Sunk { t, unit: u.id }); }
-            continue;
-        }
-        let crew = h.integrity();
-        let fires = h.zones.iter().filter(|z| z.fire > 0.0).count().max(1) as f64;
-        let d = |k: u64| uniform(clock.seed, Stream::Damage, (u64::from(u.id.0) << 24) ^ t.0, 0xF1, k);
-        let mut ignite = [false; 6];
-        for (i, z) in h.zones.iter_mut().enumerate() {
-            if z.fire > 0.0 {
-                // Growth 0.2 %/s of itself, damage control 0.6 %/s shared between the fires.
-                z.fire = (z.fire * 1.002 + 0.0005 - 0.006 * crew / fires).min(1.0);
-                if z.fire <= 0.0 { z.fire = 0.0; }
-                if z.fire > 0.5 && d(i as u64) < 0.003 * z.fire { ignite[i] = true; }
-            }
-            if z.leak > 0.0 {
-                z.flood = (z.flood + z.leak / 60.0).min(1.0);
-                z.leak = (z.leak - 0.0005 * crew).max(0.0);
-            }
-        }
-        let burn: f64 = h.zones.iter().map(|z| z.fire).sum();
-        h.dp_lost += burn * h.dp_max * 0.0005;
-        for i in 0..6u8 {
-            if !ignite[i as usize] { continue; }
-            for j in 0..6u8 { if adjacent(i, j) && h.zones[j as usize].fire == 0.0 && j % 2 == 0 { h.zones[j as usize].fire = 0.2; break; } }
-        }
-        // Systems in a burning zone may fail; damaged ones come back after their repair time.
-        let zones = h.zones;
-        for (k, s) in h.systems.iter_mut().enumerate() {
-            let f = zones[s.zone as usize].fire;
-            if s.state == SysState::Ok && f > 0.0 && d(100 + k as u64) < 0.001 * f {
-                s.state = SysState::Damaged { until: Tick(t.0 + (REPAIR * 100.0) as u64) };
-                log.push(Event::SystemHit { t, unit: u.id, system: s.kind, destroyed: false });
-            }
-            if let SysState::Damaged { until } = s.state && t >= until && crew > 0.3 && f == 0.0 { s.state = SysState::Ok; }
-        }
-        let hull = h.clone();
-        effects(u, &hull, &mut fits, &mut arsenals, t);
-        if lost(&hull) { u.alive = false; u.spd = 0.0; log.push(Event::Sunk { t, unit: u.id }); }
+        evolve_one(u, h, clock.seed, t, &mut fits, &smodels, &mut arsenals, &mut log);
     }
+}
+
+/// One second of a damaged unit: fires, water, damage control, repairs; true when it is lost.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn evolve_one(u: &mut Unit, h: &mut Hull, seed: u64, t: Tick, fits: &mut Fits, smodels: &SensorModels, arsenals: &mut Arsenals, log: &mut EngageLog) -> bool {
+    if h.systems.is_empty() && !h.burning() && h.zones.iter().all(|z| z.leak <= 0.0) {
+        if lost(h) { u.alive = false; u.spd = 0.0; log.push(Event::Sunk { t, unit: u.id }); return true; }
+        return false;
+    }
+    let crew = h.integrity() * if h.powered() { 1.0 } else { NO_POWER_DC };
+    let fires = h.zones.iter().filter(|z| z.fire > 0.0).count().max(1) as f64;
+    let d = |k: u64| uniform(seed, Stream::Damage, (u64::from(u.id.0) << 24) ^ t.0, 0xF1, k);
+    let mut ignite = [false; ZONES];
+    for (i, z) in h.zones.iter_mut().enumerate() {
+        if z.fire > 0.0 {
+            // Growth 0.2 %/s of itself, damage control 0.6 %/s shared between the fires.
+            z.fire = (z.fire * 1.002 + 0.0005 - 0.006 * crew / fires).min(1.0);
+            if z.fire <= 0.0 { z.fire = 0.0; }
+            if z.fire > 0.5 && d(i as u64) < 0.003 * z.fire { ignite[i] = true; }
+        }
+        if z.leak > 0.0 {
+            z.flood = (z.flood + z.leak / 60.0).min(1.0);
+            z.leak = (z.leak - 0.0005 * crew).max(0.0);
+        }
+    }
+    // Progressive flooding (lot M10): through a breached bulkhead into the next lower zone, and
+    // from a full lower zone into the upper one.
+    for b in 0..SLICES - 1 {
+        if !h.bulkheads[b] { continue; }
+        let (i, j) = (2 * b + 1, 2 * b + 3);
+        let flow = 0.002 * (h.zones[i].flood - h.zones[j].flood);
+        if flow.abs() > 1e-6 && h.zones[i].flood.max(h.zones[j].flood) > 0.3 {
+            h.zones[i].flood = (h.zones[i].flood - flow).clamp(0.0, 1.0);
+            h.zones[j].flood = (h.zones[j].flood + flow).clamp(0.0, 1.0);
+        }
+    }
+    let deep = h.keel || h.flooding() > 0.25;
+    for s in 0..SLICES {
+        if h.zones[2 * s + 1].flood >= 0.95 && deep { h.zones[2 * s].flood = (h.zones[2 * s].flood + 0.0005).min(1.0); }
+    }
+    let burn: f64 = h.zones.iter().map(|z| z.fire).sum();
+    h.dp_lost += burn * h.dp_max * BURN;
+    for i in 0..ZONES as u8 {
+        if !ignite[i as usize] { continue; }
+        for j in 0..ZONES as u8 { if adjacent(i, j) && h.zones[j as usize].fire == 0.0 && j % 2 == 0 { h.zones[j as usize].fire = 0.2; break; } }
+    }
+    // Systems in a burning zone may fail, those of a flooded zone drown; damaged ones come back
+    // after their repair time.
+    let zones = h.zones;
+    let can_repair = h.integrity() > 0.3;
+    for (k, s) in h.systems.iter_mut().enumerate() {
+        let f = spans(s).iter().map(|&z| zones[z as usize].fire).fold(0.0, f64::max);
+        if s.state == SysState::Ok && f > 0.0 && d(100 + k as u64) < 0.001 * f {
+            s.state = SysState::Damaged { until: Tick(t.0 + (REPAIR * 100.0) as u64) };
+            log.push(Event::SystemHit { t, unit: u.id, system: s.kind, destroyed: false });
+        }
+        if s.state != SysState::Destroyed && zones[s.zone as usize].flood >= 0.95 {
+            s.state = SysState::Destroyed;
+            log.push(Event::SystemHit { t, unit: u.id, system: s.kind, destroyed: true });
+        }
+        if let SysState::Damaged { until } = s.state && t >= until && can_repair && f == 0.0 { s.state = SysState::Ok; }
+    }
+    let hull = h.clone();
+    effects(u, &hull, fits, smodels, arsenals, t);
+    if lost(&hull) { u.alive = false; u.spd = 0.0; log.push(Event::Sunk { t, unit: u.id }); return true; }
+    false
 }
 
 /// What an installation or a soft ground system is for (lot P10.92).

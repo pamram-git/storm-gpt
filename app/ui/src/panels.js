@@ -1401,6 +1401,7 @@ function stateBlock(u) {
   let h = `<div class="lab">${t('state.title')}<span>${t('state.integrity', Math.round(100 * left))}${extra.length ? ` · ${extra.join(' · ')}` : ''}</span></div>`
     + `<div class="hbar"><i style="width:${Math.round(100 * left)}%;background:${col}"></i></div>`;
   const st = { ok: t('state.ok'), down: t('state.down'), destroyed: t('state.destroyed') };
+  if (d && d.sections && d.sections.length === 8) h += hullDiagram(d);
   if (d && d.parts.length) {
     const groups = ['propulsion', 'sensor', 'weapon', 'command'];
     h += '<div class="parts">' + groups.map((g) => {
@@ -1415,6 +1416,46 @@ function stateBlock(u) {
       + `<li class="${v.crew_lost ? 'down' : 'ok'}">${t('state.crew', v.crew - v.crew_lost, v.crew)}</li><li class="ok">${t('state.hits', v.hits)}</li></ul></div></div>`;
   }
   return h;
+}
+
+/** Side view of a ship's compartments (lot M10): four slices (aft, machinery, centre, fore, bow
+ *  to the right) above and below the waterline; wrecked zones in muted red, hit zones in muted
+ *  orange, water as a level, fire as a mark; breached bulkheads dashed. Graphite charter: muted
+ *  tones, the theme's lines and surfaces. */
+const HULL_C = { wrecked: '#93514a', hit: '#a7804f', water: 'rgba(96,128,150,0.55)', fire: '#c79a5c' };
+function hullDiagram(d) {
+  const W = 300, H = 74, x0 = 6, top = 14, wl = 38, bot = 62, vol = [0.20, 0.30, 0.30, 0.20];
+  // Columns left to right: aft (3), machinery (2), centre (1), fore (0).
+  const order = [3, 2, 1, 0], span = W - x0 - 26;
+  let x = x0; const cols = {};
+  for (const s of order) { cols[s] = [x, span * vol[s]]; x += span * vol[s]; }
+  const bowX = x0 + span;
+  const fill = (v) => v === 2 ? HULL_C.wrecked : v === 1 ? HULL_C.hit : 'var(--raised)';
+  let g = '';
+  for (const s of order) {
+    const [cx, cw] = cols[s];
+    for (const lv of [0, 1]) {
+      const z = 2 * s + lv, y = lv ? wl : top, hh = lv ? bot - wl : wl - top;
+      g += `<rect x="${cx.toFixed(1)}" y="${y}" width="${cw.toFixed(1)}" height="${hh}" fill="${fill(d.sections[z])}" />`;
+      const f = Math.max(0, Math.min(1, d.flood[z] || 0));
+      if (f > 0.02) g += `<rect x="${cx.toFixed(1)}" y="${(y + hh * (1 - f)).toFixed(1)}" width="${cw.toFixed(1)}" height="${(hh * f).toFixed(1)}" fill="${HULL_C.water}" />`;
+      if (d.fire[z]) g += `<path d="M${(cx + cw / 2).toFixed(1)} ${y + 3} l4 9 h-8 z" fill="${HULL_C.fire}" />`;
+    }
+  }
+  // Bulkheads between slices (dashed when breached), outline with the bow, waterline.
+  const xs = order.slice(1).map((s) => cols[s][0]);
+  const breach = [d.bulkheads[2], d.bulkheads[1], d.bulkheads[0]];
+  xs.forEach((bx, i) => { g += `<line x1="${bx.toFixed(1)}" y1="${top}" x2="${bx.toFixed(1)}" y2="${bot}" stroke="var(--line2)" stroke-width="1.5" ${breach[i] ? 'stroke-dasharray="3 2"' : ''} />`; });
+  g += `<path d="M${x0} ${top} H${bowX.toFixed(1)} L${(bowX + 18).toFixed(1)} ${top - 3} L${(bowX + 9).toFixed(1)} ${wl} L${(bowX + 3).toFixed(1)} ${bot} H${x0 + 6} L${x0} ${wl + 6} Z" fill="none" stroke="var(--t4)" stroke-width="1.2" />`;
+  g += `<path d="M${bowX.toFixed(1)} ${top} L${(bowX + 18).toFixed(1)} ${top - 3} L${(bowX + 9).toFixed(1)} ${wl} L${(bowX + 3).toFixed(1)} ${bot} H${bowX.toFixed(1)} Z" fill="var(--raised)" fill-opacity="0.5" />`;
+  g += `<line x1="${x0 - 2}" y1="${wl}" x2="${(bowX + 12).toFixed(1)}" y2="${wl}" stroke="var(--t4)" stroke-width="0.8" stroke-dasharray="4 3" />`;
+  if (d.keel) g += `<path d="M${(cols[2][0] + cols[2][1] - 6).toFixed(1)} ${bot - 2} l6 -10 l6 10" fill="none" stroke="${HULL_C.wrecked}" stroke-width="2" />`;
+  const lab = [[3, 'hull.aft'], [2, 'hull.machinery'], [1, 'hull.centre'], [0, 'hull.fore']].map(([s, k]) =>
+    `<text x="${(cols[s][0] + cols[s][1] / 2).toFixed(1)}" y="${H - 1}" text-anchor="middle" font-size="9" fill="var(--t4)">${esc(t(k))}</text>`).join('');
+  const legend = [['hit', 'hull.hit'], ['wrecked', 'hull.wrecked']].map(([c, k]) => `<i style="display:inline-block;width:9px;height:9px;margin:0 4px 0 10px;background:${HULL_C[c]}"></i>${esc(t(k))}`).join('');
+  return `<div class="lab">${t('hull.title')}<span>${d.out_of_combat ? esc(t('hull.out_of_combat')) : ''}${d.keel ? ` · ${esc(t('hull.keel'))}` : ''}</span></div>`
+    + `<svg class="hulldiag" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:0 6px 2px" role="img" aria-label="${esc(t('hull.title'))}">${g}${lab}</svg>`
+    + `<div style="margin:0 6px 6px;font-size:12px;color:var(--t4)">${legend}</div>`;
 }
 
 /** Point `km` away on bearing `deg` from (lat, lon), degrees. */

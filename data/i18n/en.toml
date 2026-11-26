@@ -125,6 +125,7 @@
 "sys.launcher_of" = "{0} launcher"
 "sys.propulsion" = "propulsion"
 "sys.command" = "command"
+"sys.power" = "power plant"
 "sys.destroyed" = "{0} destroyed"
 "sys.down" = "{0} out of action"
 
@@ -1256,6 +1257,15 @@
 
 # Lot P10.96: loitering munitions.
 "btn.loiter" = "Loiter"
+"hull.title" = "Compartments"
+"hull.fore" = "fore"
+"hull.centre" = "centre"
+"hull.machinery" = "machinery"
+"hull.aft" = "aft"
+"hull.hit" = "hit"
+"hull.wrecked" = "wrecked"
+"hull.keel" = "keel broken"
+"hull.out_of_combat" = "out of combat"
 "rad.mines" = "Lay mines here"
 "mines.count" = "{0} mines"
 "mines.sent" = "{0} mines to lay within {1} km"

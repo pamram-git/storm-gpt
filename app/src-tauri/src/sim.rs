@@ -1454,6 +1454,15 @@ pub struct DamageView {
     /// Lot P9.6 bis: every system with its state ("ok", "down", "destroyed"), grouped
     /// ("sensor", "weapon", "propulsion", "command").
     parts: Vec<PartView>,
+    /// Lot M10: the eight zones of a ship (2 × slice + level; slices fore, centre, machinery,
+    /// aft; level 0 above the waterline), each 0 intact, 1 hit, 2 wrecked; fire and water in each;
+    /// breached bulkheads, broken keel, out of combat. Empty for a vehicle or an installation.
+    sections: Vec<u8>,
+    fire: Vec<bool>,
+    flood: Vec<f32>,
+    bulkheads: Vec<bool>,
+    keel: bool,
+    out_of_combat: bool,
 }
 
 #[derive(serde::Serialize)]
@@ -1522,12 +1531,18 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                              range_km: m.range_max.map(|r| r / 1000.0), out: out_launchers.contains(&(j as u16)), busy: l.salvo.is_some(),
                              loiter: e.loiter_endurance(l.weapon).is_some(), mine: m.kind == K::Mine })
         }).collect()).unwrap_or_default();
+        let naval = matches!(u.motion, Motion::Sea(_));
         let damage = hull.map(|h| DamageView {
+            sections: if naval { h.zone_states().to_vec() } else { Vec::new() },
+            fire: if naval { h.zones.iter().map(|z| z.fire > 0.0).collect() } else { Vec::new() },
+            flood: if naval { h.zones.iter().map(|z| z.flood as f32).collect() } else { Vec::new() },
+            bulkheads: if naval { h.bulkheads.to_vec() } else { Vec::new() },
+            keel: h.keel, out_of_combat: naval && h.out_of_combat(),
             lost: (h.dp_lost / h.dp_max).min(1.0), flooding: h.flooding(), fires: h.zones.iter().filter(|z| z.fire > 0.0).count() as u32,
             systems: h.systems.iter().filter(|s| s.state != SysState::Ok).map(|s| t(if s.state == SysState::Destroyed { "sys.destroyed" } else { "sys.down" },
                 &[&storm_scenario::log::system_name(e, u.id, s.kind, lang())])).collect(),
             parts: h.systems.iter().map(|s| PartView {
-                group: match s.kind { SysKind::Sensor(_) => "sensor", SysKind::Launcher(_) => "weapon", SysKind::Propulsion => "propulsion", SysKind::Command => "command" },
+                group: match s.kind { SysKind::Sensor(_) => "sensor", SysKind::Launcher(_) => "weapon", SysKind::Propulsion | SysKind::Power => "propulsion", SysKind::Command => "command" },
                 name: storm_scenario::log::system_name(e, u.id, s.kind, lang()),
                 state: match s.state { SysState::Ok => "ok", SysState::Damaged { .. } => "down", SysState::Destroyed => "destroyed" },
             }).collect(),
@@ -1849,6 +1864,7 @@ pub fn sim_status(sim: tauri::State<'_, Sim>) -> Result<StatusView, String> {
                         SysKind::Launcher(_) => weapons = true,
                         SysKind::Propulsion => mobility = true,
                         SysKind::Command => {}
+                        SysKind::Power => radar = true,
                     }
                 }
             }

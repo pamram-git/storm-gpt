@@ -35,7 +35,7 @@ $Base = Join-Path $Root 'data\base\storm-base-osint.bin'
 $Versions = 'P:\Mes projets\claude\STORM\versions'
 # Expected fingerprints (see the lot fiches); update when a lot changes them on purpose.
 $BenchHash = '212722c3450212c3'
-$DemoHash = '52350e2224aeb215'
+$DemoHash = 'a96077ef4f82a90c'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = '07f24c6941f8e689'; 'frappe-antinavire' = 'dc4cfbb95d1e2e92'; 'frappe-mixte' = '0a1eb076e83330da'
