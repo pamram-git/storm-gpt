@@ -8,9 +8,11 @@
     2. cargo build --release                 (storm.exe, storm-tools.exe)
     3. npm install (when dependencies change), npm run build   (interface)
     4. cargo build --release -p storm-app    (storm-app.exe, with the fresh interface)
-    5. prints the version of what was built
+    5. storm-tools dbs-images                (photos and credits, when storm-dbs is cloned beside)
+    6. prints the version of what was built
   Options:
-    -Check    : also runs the reference bench and the demo, and compares their fingerprints
+    -Check    : also runs the reference bench, the demo and the nine built-in scenarios (5 min),
+                and compares their fingerprints with the container's
     -Archive  : copies the three executables to STORM\versions\v<version>\ on pCloud
     -NoPull   : builds the local copy as it is
 
@@ -27,11 +29,18 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $Root = $PSScriptRoot
-$Base = 'P:\Mes projets\claude\STORM\database\storm-base-dbs-format10.bin'
+# Rebuilt base (lot P10.8); the old format 10 base is no longer read since lot 130.
+$Base = Join-Path $Root 'data\base\storm-base-osint.bin'
 $Versions = 'P:\Mes projets\claude\STORM\versions'
 # Expected fingerprints (see the lot fiches); update when a lot changes them on purpose.
 $BenchHash = '212722c3450212c3'
-$DemoHash = '43c29a775aa87fe6'
+$DemoHash = '1ff8d67533e7bb17'
+# Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
+$ScenarioHashes = [ordered]@{
+  'crepuscule-baltique' = '74a3f24045a28e0d'; 'frappe-antinavire' = '9d388c41a58fa8c6'; 'frappe-mixte' = '6e58940d926703e7'
+  'groupe-aeronaval' = '64994f2cb1cb4a98'; 'ia-kaliningrad' = '566a43b345967b07'; 'raid-baltique' = 'aa9f5cd6e8e54872'
+  'raid-sebastopol' = '12b58ad16befc4a9'; 'reseaux-baltique' = '35b794ecc86d0542'; 'suwalki-bataillon' = '4a8781a903387428'
+}
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 function Run($exe, [string[]]$arguments) {
@@ -87,6 +96,15 @@ try {
   }
 
   $bin = Join-Path $Root 'target\release'
+  # Platform photos and their credits (unit card, About box): exported from storm-dbs, cloned
+  # beside this repository, into an `images` folder next to the executables.
+  $dbs = Join-Path (Split-Path $Root -Parent) 'storm-dbs'
+  if (Test-Path (Join-Path $dbs 'images')) {
+    Step 'Photos des plateformes (storm-tools dbs-images)'
+    if (-not $NoPull -and (Test-Path (Join-Path $dbs '.git'))) { Push-Location $dbs; try { Run git @('pull', '--ff-only') } finally { Pop-Location } }
+    Run (Join-Path $bin 'storm-tools.exe') @('dbs-images', $dbs, (Join-Path $bin 'images'))
+  } else { Write-Host "`nDépôt storm-dbs absent ($dbs) : photos non exportées (git clone https://github.com/pamram-git/storm-dbs.git à côté de storm)" -ForegroundColor Yellow }
+
   $version = (& (Join-Path $bin 'storm.exe') version)
   Step "Version construite : $version"
 
@@ -98,8 +116,20 @@ try {
     if (($out -join "`n") -match "hash=$BenchHash") { Write-Host "Banc : empreinte attendue ($BenchHash)" -ForegroundColor Green }
     else { Write-Host "Banc : EMPREINTE DIFFÉRENTE (attendue $BenchHash)" -ForegroundColor Red; $ok = $false }
 
+    Step 'Scénarios intégrés (5 min chacun)'
+    foreach ($name in $ScenarioHashes.Keys) {
+      $file = Join-Path $Root "data\scenarios\$name.toml"
+      $text = (& (Join-Path $bin 'storm.exe') scenario $Base $file 5) -join "`n"
+      $want = $ScenarioHashes[$name]
+      if ($text -match "fingerprint $want") { Write-Host ("  {0,-22} {1}  ok" -f $name, $want) -ForegroundColor Green }
+      else {
+        $got = if ($text -match 'fingerprint ([0-9a-f]+)') { $Matches[1] } else { '?' }
+        Write-Host ("  {0,-22} {1}  ÉCART (attendue {2})" -f $name, $got, $want) -ForegroundColor Red; $ok = $false
+      }
+    }
+
     if (Test-Path $Base) {
-      Step 'Démonstration (storm demo, 2000 unités, 30 min)'
+      Step 'Démonstration (storm demo, 2000 unités, 30 min, environ 5 min de calcul)'
       $out = & (Join-Path $bin 'storm.exe') demo $Base 2000 30
       $out | Write-Host
       $text = $out -join "`n"
@@ -121,6 +151,7 @@ try {
       Copy-Item (Join-Path $bin $exe) $dest -Force
       Write-Host "  $exe"
     }
+    if (Test-Path (Join-Path $bin 'images')) { Copy-Item (Join-Path $bin 'images') $dest -Recurse -Force; Write-Host '  images\' }
   }
 
   $min = [math]::Round(((Get-Date) - $start).TotalMinutes, 1)
