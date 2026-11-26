@@ -1261,7 +1261,10 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                 }
                 WeaponKind::Bomb | WeaponKind::Rocket if !is_air => {
                     let cep = if dom & LAND != 0 { wm.cep[0] } else { wm.cep[1] };
-                    let reach = if dom & LAND != 0 { hit_r.max(wm.lethal_radius).max(footprint(id) + wm.lethal_radius) } else { hit_r };
+                    // Lot M11 (point 2.1): a depth charge (RBU-6000) harms a submarine within 60 %
+                    // of its lethal radius, as the burst of a torpedo under the keel.
+                    let reach = if dom & LAND != 0 { hit_r.max(wm.lethal_radius).max(footprint(id) + wm.lethal_radius) }
+                        else if dom == SUBSURFACE { hit_r.max(0.6 * wm.lethal_radius) } else { hit_r };
                     let (miss, o) = bomb_fall(cpa, if cep > 0.0 { cep } else { 50.0 }, reach, draw(0));
                     (miss, o, None, 1)
                 }

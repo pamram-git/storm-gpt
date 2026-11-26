@@ -159,6 +159,8 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>, tpl: &T
         "flare" => WeaponClass::Flare,
         "acoustic-decoy" => WeaponClass::AcousticDecoy,
         "contact-charge" => WeaponClass::Contact,
+        // Lot M11 (point 2.1): rocket-thrown depth charges (RBU-6000).
+        "anti-submarine-rocket" => WeaponClass::Rocket,
         k if k.contains("torpedo") => WeaponClass::Torpedo,
         k if INDIRECT_MUNITIONS.contains(&k) => WeaponClass::Indirect,
         _ => WeaponClass::Missile,
@@ -182,6 +184,7 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>, tpl: &T
         "land-attack-cruise-missile" | "air-to-surface-missile" | "aircraft-rocket" | "guided-bomb" | "free-fall-bomb" | "loitering-munition" | "anti-tank-missile" => [false, true, true, false],
         k if k.contains("torpedo") => [false, true, false, true],
         "contact-charge" => [false, true, false, false],
+        "anti-submarine-rocket" => [false, false, false, true],
         k if INDIRECT_MUNITIONS.contains(&k) => [false, false, true, false],
         _ => [false; 4],
     };
@@ -197,6 +200,8 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>, tpl: &T
         line.push_str(&format!(", chute libre : portée {:.1} km largée à {:.0} m et {:.0} m/s ({FALL_MODEL})", k.achieved / 1000.0, k.reference.0, k.reference.1));
     } else if let Some(k) = &kin { line.push_str(&format!(", portée calée {:.0} km pour {:.0} km publiés", k.achieved / 1000.0, range / 1000.0)); }
     else if class == WeaponClass::Missile { line.push_str(", cinématique impossible (masse, vitesse ou portée manquante)"); }
+    if kind == "anti-submarine-rocket" { line = format!("grenade anti-sous-marine non guidée, portée {:.1} km, profondeur {}", range / 1000.0,
+        traced("depth_max").map(|d| format!("jusqu'à {:.0} m", d.value)).unwrap_or_else(|| "non publiée".into())); }
     if class == WeaponClass::Contact { line = "charge de contact : le porteur l'emmène contre sa cible et explose à son contact".to_string(); }
     if let Some(e) = traced("endurance").filter(|_| kind == "loitering-munition") { line.push_str(&format!(", rôde {:.0} min", e.value / 60.0)); }
     let w = WeaponPhysics {
