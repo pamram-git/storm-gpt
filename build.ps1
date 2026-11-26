@@ -41,7 +41,7 @@ $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = '74a3f24045a28e0d'; 'frappe-antinavire' = '9d388c41a58fa8c6'; 'frappe-mixte' = '6e58940d926703e7'
   'groupe-aeronaval' = '64994f2cb1cb4a98'; 'ia-kaliningrad' = '566a43b345967b07'; 'raid-baltique' = 'aa9f5cd6e8e54872'
   'raid-sebastopol' = '12b58ad16befc4a9'; 'reseaux-baltique' = '35b794ecc86d0542'; 'suwalki-bataillon' = '4a8781a903387428'
-  'test-ia-contre-ia' = '061ae38ee22b3128'
+  'test-ia-contre-ia' = 'ef01eb75eef890f5'
 }
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }

@@ -665,8 +665,8 @@ lat = 55.050
 lon = 18.600
 
 [[unit]]
-name = "Brandenburg"
-platform = "dbs:surface:brandenburg-f123"
+name = "Baden-Württemberg"
+platform = "dbs:surface:baden-wuerttemberg-f125"
 side = "blue"
 lat = 55.150
 lon = 18.800
