@@ -47,7 +47,7 @@ button,select,input{font:inherit}
 #timebar{position:absolute;top:0;left:0;right:0;height:56px;display:flex;align-items:stretch;background:var(--panel);border-bottom:1px solid var(--line2);z-index:2;white-space:nowrap;overflow:hidden}
 #timebar{top:30px}
 body.banner #timebar{top:50px}
-#map{position:absolute;top:87px;bottom:24px;left:0;right:0}
+#map{position:absolute;top:87px;bottom:0;left:0;right:0}
 body.banner #map{top:107px}
 #timebar small{display:block;font-size:12px;color:var(--t4);font-weight:400}
 #timebar .dtg{display:flex;flex-direction:column;justify-content:center;padding:0 18px;border-right:1px solid var(--line2);min-width:190px}
@@ -84,9 +84,6 @@ body.banner #map{top:107px}
 /* The legacy toggles stay in the page for the menu bar, hidden (lot P9.1 bis). */
 #timebar .rgt{display:none}
 
-#attrib{position:absolute;bottom:0;left:0;right:0;height:24px;line-height:24px;padding:0 12px;font-size:12px;color:var(--t4);background:var(--bg);border-top:1px solid var(--line);white-space:nowrap;overflow:hidden}
-#attrib #foot{float:right;position:relative;z-index:1;margin-left:12px;padding-left:12px;background:var(--bg)}
-#attrib #foot span{margin:0}
 
 /* ---- Menu bar drawn by the page (replaces the native one) ---- */
 #menubar{position:absolute;top:0;left:0;right:0;height:30px;display:flex;align-items:stretch;padding:0 6px;background:var(--bg);border-bottom:1px solid var(--line);z-index:6;user-select:none}
@@ -120,12 +117,12 @@ body.banner #env{top:116px}
 .maplibregl-ctrl-group{background:var(--glass) !important;border:1px solid var(--line2);border-radius:2px !important;box-shadow:none !important}
 .maplibregl-ctrl-group button + button{border-top:1px solid var(--line2) !important}
 body:not([data-theme=jour]) .maplibregl-ctrl-group button span{filter:invert(.85)}
-.maplibregl-ctrl-bottom-right{bottom:26px}
+.maplibregl-ctrl-bottom-right{bottom:6px}
 /* Distance scale as a graduated rule (from proposal D). */
 .maplibregl-ctrl-scale{background:transparent !important;border:0 !important;border-bottom:1px solid var(--t3) !important;color:var(--t3) !important;font:12px 'Plex Condensed',sans-serif !important;padding:0 4px 2px !important;
   background-image:linear-gradient(var(--t3),var(--t3)),linear-gradient(var(--t3),var(--t3)),linear-gradient(var(--t3),var(--t3)) !important;
   background-repeat:no-repeat !important;background-size:1px 9px,1px 5px,1px 9px !important;background-position:0 100%,50% 100%,100% 100% !important;text-align:right}
-#rangelegend{position:absolute;right:14px;bottom:62px;z-index:5;background-color:var(--glass);border:1px solid var(--line2);padding:8px 12px;font-size:12px;display:none;pointer-events:none}
+#rangelegend{position:absolute;right:14px;bottom:40px;z-index:5;background-color:var(--glass);border:1px solid var(--line2);padding:8px 12px;font-size:12px;display:none;pointer-events:none}
 #rangelegend div{white-space:nowrap;line-height:17px}
 #rangelegend svg{vertical-align:middle}
 .ocean .maplibregl-popup-content{font-size:13px;line-height:1.5}
@@ -151,7 +148,12 @@ svg.prof text.thermo-t{fill:var(--un);font-size:10px}
 #saves button.row:hover{background:var(--raised)}
 #saves .row .name{color:var(--t0);font-weight:600;overflow:hidden;text-overflow:ellipsis}
 #saves .row .num{text-align:right}
-#about{display:none;position:absolute;left:50%;top:90px;transform:translateX(-50%);z-index:5;width:540px;background-color:var(--panel);border:1px solid var(--line2);padding:14px 18px;color:var(--t2)}
+#about{display:none;position:absolute;left:50%;top:90px;transform:translateX(-50%);z-index:5;width:600px;background-color:var(--panel);border:1px solid var(--line2);padding:0 18px 14px;color:var(--t2);box-shadow:0 12px 36px rgba(0,0,0,.5)}
+#about .banner{position:relative;margin:0 -18px 10px;height:180px;background:#0d0e10 url(img/about-banner.webp) center/cover no-repeat;border-bottom:1px solid var(--line2)}
+#about .banner .close{position:absolute;top:8px;right:8px;float:none;background:rgba(0,0,0,.55);color:#e6e6e6;border:1px solid rgba(255,255,255,.35)}
+#about .facts{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:13px;margin:4px 0 8px}
+#about .facts span{color:var(--t4)}
+#about .facts b{color:var(--t1);font-weight:500;overflow-wrap:anywhere}
 #about .hd b{color:var(--t0);font-size:17px}
 #about .close{float:right;background:var(--raised);color:var(--t1);border:1px solid var(--edge);border-radius:2px;cursor:pointer}
 #about .small{font-size:12px;color:var(--t4)}

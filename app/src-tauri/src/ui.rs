@@ -120,6 +120,17 @@ pub fn set_lang(app: &AppHandle, l: Lang) {
     let _ = app.emit("lang", l.code());
 }
 
+/// Title of the map window: "STORM : <exercise>" (the scenario of the exercise banner), or
+/// "STORM" with no scenario (P, 26/11/2026).
+#[tauri::command]
+pub fn ui_title(app: AppHandle, exercise: Option<String>) {
+    let title = match exercise.as_deref().map(str::trim) {
+        Some(x) if !x.is_empty() => format!("STORM : {x}"),
+        _ => "STORM".to_string(),
+    };
+    if let Some(w) = app.get_webview_window("main") { let _ = w.set_title(&title); }
+}
+
 /// Bring the map window to the front (the Ares access window opens there).
 #[tauri::command]
 pub fn ui_focus_main(app: AppHandle) {

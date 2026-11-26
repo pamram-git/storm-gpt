@@ -1139,6 +1139,8 @@ const BANNER = { on: (() => { try { return localStorage.getItem('storm.banner') 
 function showBanner() {
   const el = document.getElementById('banner');
   el.textContent = t('banner.exercise', ((SIM.info && SIM.info.scenario) || 'STORM').toUpperCase());
+  // The map window is titled after the exercise, banner shown or not.
+  if (tauri) tauri.core.invoke('ui_title', { exercise: (SIM.info && SIM.info.scenario) || null }).catch(() => {});
   el.hidden = !BANNER.on;
   document.body.classList.toggle('banner', BANNER.on);
   if (SIM.map) SIM.map.resize();
@@ -1788,8 +1790,10 @@ function about() {
   const row = ([name, who, lic]) => `<tr><td><b>${esc(name)}</b><br><span class="small">${esc(who)}</span></td><td class="lic">${esc(lic)}</td></tr>`;
   const table = (rows) => `<table class="credits">${rows.map(row).join('')}</table>`;
   const n = SIM.info && SIM.info.base_counts;
-  el.innerHTML = `<div class="hd"><b>STORM</b> <button class="mini close">✕</button></div><div class="body">`
-    + `<p>${document.getElementById('ver').textContent}</p>`
+  const fact = (k, v) => (v ? `<span>${esc(t(k))}</span><b>${esc(v)}</b>` : '');
+  el.innerHTML = `<div class="banner" role="img" aria-label="STORM"><button class="mini close" title="${esc(t('save.close'))}">✕</button></div><div class="body">`
+    + `<div class="facts">${fact('about.version', document.getElementById('ver').textContent)}${fact('about.scenario', document.getElementById('status').textContent)}`
+    + `${fact('about.zoom', document.getElementById('zoom').textContent)}${fact('about.attrib', '© OpenStreetMap contributors · Protomaps · Copernicus DEM © DLR e.V., © Airbus Defence and Space · EMODnet Bathymetry · Natural Earth · MapLibre GL JS · milsymbol')}</div>`
     + `<p>Simulation of Theater Operations, Realistic &amp; Multidomains. ${esc(t('about.personal'))}</p>`
     + `<p class="rights"><b>${esc(t('about.rights'))}</b><br><span class="small">${esc(t('about.rights_note'))}</span></p>`
     + `<h4>${esc(t('about.base_h'))}</h4><p class="small">${esc(t('about.base'))}${n && n[0] ? ' ' + esc(t('about.base_count', n[0], n[1], n[2])) : ''}</p>`

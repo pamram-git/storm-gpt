@@ -407,6 +407,10 @@
 "menu.help.about" = "About STORM"
 
 # --- Pages (map, windows)
+"about.version" = "Version"
+"about.scenario" = "Simulation"
+"about.zoom" = "Map zoom"
+"about.attrib" = "Attributions"
 "about.personal" = "Personal project, not distributed."
 "about.rights" = "© 2026 Pascal Amram — all rights reserved."
 "about.rights_note" = "The engine, the interface, the scenarios and the equipment base belong to their author. The third-party data and software below remain under their own licence."
