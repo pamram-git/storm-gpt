@@ -361,7 +361,7 @@
 "menu.panel.missions" = "Missions"
 "menu.panel.objectives" = "Objectifs et phases"
 "menu.panel.doctrine" = "Doctrine et ROE"
-"menu.panel.table" = "Vue tableau"
+"menu.panel.table" = "Vue formation"
 "menu.panel.todo" = "À traiter"
 "menu.panel.why" = "Pourquoi ?"
 "menu.cmd.mission" = "Nouvelle mission…"
@@ -683,7 +683,7 @@
 "card.vehicles_n" = "{0} véhicules"
 # Lot P9.3: order of battle, table view, To do, orders menu, groups
 "panel.oob" = "Ordre de bataille"
-"panel.table" = "Vue tableau"
+"panel.table" = "Vue formation"
 "panel.todo" = "À traiter"
 "col.unit" = "Unité"
 "col.platform" = "Plateforme"
