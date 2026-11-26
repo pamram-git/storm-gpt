@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 50] = [
+pub const MODELS: [Model; 51] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -368,6 +368,13 @@ pub const MODELS: [Model; 50] = [
               R / d over the missiles of the same target family (air-to-air against aircraft, the others against \
               ships) that publish both. Capped at the missile's range. Lot P10.115.",
     },
+    Model {
+        id: "main-gun-bow-v1",
+        doc: "Mounting arc of the single main gun of a warship when its place is not published: on the \
+              forecastle, firing over the bow sectors (rule of STORM, validated by P on 23/11/2026 and \
+              reclassified as a model on 26/11/2026: the usual layout of frigates, destroyers and corvettes, \
+              as the published Mk 45 of the Arleigh Burke). Version 1: no superstructure masking.",
+    },
 ];
 
 /// Drone categories of endurance-range-v1 (lot P10.88).
@@ -401,6 +408,10 @@ pub const SHIP_RCS_REF_MHZ: f64 = 3000.0;
 
 
 pub fn known(id: &str) -> bool { MODELS.iter().any(|m| m.id == id) }
+
+/// Models that are rules of STORM applied in the object files by declaration, not derived by
+/// `dbs-compute` from other values: their class C tables are kept as written (lot 128 bis).
+pub const RULES: [&str; 1] = ["main-gun-bow-v1"];
 
 /// One computed value, ready to be written as a traced table.
 #[derive(Debug, Clone, PartialEq)]
@@ -1441,7 +1452,7 @@ pub fn rewrite(text: &str, computed: &[Computed]) -> String {
     }
     let generated = |b: &str| {
         b.starts_with('[') && !b.starts_with("[[") && b.contains("class = \"C\"")
-            && b.lines().any(|l| l.strip_prefix("model = \"").and_then(|m| m.strip_suffix('"')).is_some_and(known))
+            && b.lines().any(|l| l.strip_prefix("model = \"").and_then(|m| m.strip_suffix('"')).is_some_and(|m| known(m) && !RULES.contains(&m)))
     };
     // A computed value replaces the unknown (class I) or analogy (class E) table of the same field.
     let replaced = |b: &str| computed.iter().any(|c| b.starts_with(&format!("[{}]\n", c.field)) && (b.contains("class = \"I\"") || b.contains("class = \"E\"")));
