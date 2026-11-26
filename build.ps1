@@ -65,7 +65,18 @@ try {
   }
   if (-not $NoPull) {
     Step 'Mise à jour du code (git pull)'
+    $before = (Get-FileHash $PSCommandPath).Hash
     Run git @('pull', '--ff-only')
+    # PowerShell runs the copy of this script it read at the start: if the pull changed it
+    # (new expected fingerprints, new steps), the new version is run instead (26/11/2026).
+    if ((Get-FileHash $PSCommandPath).Hash -ne $before) {
+      Write-Host 'build.ps1 a changé avec la mise à jour : relance avec la nouvelle version' -ForegroundColor Yellow
+      $again = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath, '-NoPull')
+      if ($Check) { $again += '-Check' }
+      if ($Archive) { $again += '-Archive' }
+      & powershell @again
+      exit $LASTEXITCODE
+    }
   }
 
   Step 'Moteur et ligne de commande (cargo build --release)'
