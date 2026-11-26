@@ -904,18 +904,32 @@ async function startSim(map) {
     try { const r = await tauri.core.invoke('sim_save'); flash(t('save.saved', r.name, Math.round(r.bytes / 1024))); }
     catch (e) { report('save', e); }
   };
+  // Load window (R1, 26/11/2026): a titled dialog with one line per save (name, date, size),
+  // closed by its button, by Escape or by a click outside.
   const panel = document.getElementById('saves');
+  const closeSaves = () => { panel.style.display = 'none'; };
+  const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
   document.getElementById('load').onclick = async () => {
-    if (panel.style.display === 'block') { panel.style.display = 'none'; return; }
+    if (panel.style.display === 'block') { closeSaves(); return; }
     const list = await tauri.core.invoke('sim_saves').catch((e) => { report('saves', e); return []; });
     panel.replaceChildren();
-    if (!list.length) panel.textContent = t('save.none');
+    const hd = el('div', 'hd');
+    hd.append(el('b', null, t('save.load_title')));
+    const x = el('button', 'close', '✕'); x.title = t('save.close'); x.onclick = closeSaves;
+    hd.append(x);
+    panel.append(hd, el('div', 'sub', t('save.load_hint')));
+    if (!list.length) panel.append(el('div', 'empty', t('save.none')));
+    else {
+      const head = el('div', 'row head');
+      head.append(el('span', null, t('save.col_name')), el('span', null, t('save.col_date')), el('span', 'num', t('save.col_size')));
+      panel.append(head);
+    }
     for (const sv of list) {
-      const b = document.createElement('button');
+      const b = el('button', 'row');
       const when = new Date(sv.modified * 1000).toLocaleString(I18N.lang === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' });
-      b.textContent = t('save.entry', sv.name.replace('.stormsav', ''), when, Math.round(sv.bytes / 1024));
+      b.append(el('span', 'name', sv.name.replace('.stormsav', '')), el('span', null, when), el('span', 'num', t('save.size', Math.round(sv.bytes / 1024))));
       b.onclick = async () => {
-        panel.style.display = 'none';
+        closeSaves();
         try {
           const info = await tauri.core.invoke('sim_load', { name: sv.name });
           applyWorld(info);
@@ -926,6 +940,10 @@ async function startSim(map) {
     }
     panel.style.display = 'block';
   };
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel.style.display === 'block') { e.stopPropagation(); closeSaves(); } }, true);
+  window.addEventListener('mousedown', (e) => {
+    if (panel.style.display === 'block' && !panel.contains(e.target) && e.target.id !== 'load' && !e.target.closest('#load')) closeSaves();
+  }, true);
 
   // Captured before MapLibre, which otherwise zooms on + and -.
   // Menu shortcuts are handled here, not by the native menu (see ui.rs).

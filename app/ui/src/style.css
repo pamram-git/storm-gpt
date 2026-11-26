@@ -139,9 +139,18 @@ svg.prof text.thermo-t{fill:var(--un);font-size:10px}
 .selbox{position:absolute;border:1px dashed var(--act);background:rgba(185,192,200,.08);pointer-events:none;z-index:4}
 
 /* Save list and about box */
-#saves{display:none;position:absolute;top:94px;left:200px;z-index:4;min-width:360px;max-height:60vh;overflow:auto;background-color:var(--panel);border:1px solid var(--line2);padding:6px;color:var(--t3);font-size:13px}
-#saves button{display:block;width:100%;text-align:left;background:transparent;color:var(--t1);border:0;padding:6px 8px;cursor:pointer}
-#saves button:hover{background:var(--raised)}
+#saves{box-sizing:border-box;display:none;position:absolute;top:84px;left:50%;transform:translateX(-50%);z-index:6;width:520px;max-height:60vh;overflow:auto;background-color:var(--panel);border:1px solid var(--line2);box-shadow:0 8px 28px rgba(0,0,0,.55);padding:12px 14px 10px;color:var(--t3);font-size:13px}
+#saves .hd{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line2);padding-bottom:6px;margin-bottom:6px}
+#saves .hd b{color:var(--t0);font-size:15px;letter-spacing:.04em}
+#saves .hd .close{background:var(--raised);color:var(--t1);border:1px solid var(--edge);border-radius:2px;cursor:pointer;padding:0 7px}
+#saves .sub{font-size:12px;color:var(--t4);margin-bottom:8px}
+#saves .empty{padding:8px;color:var(--t3)}
+#saves .row{box-sizing:border-box;display:grid;grid-template-columns:1fr 150px 70px;gap:10px;width:100%;text-align:left;padding:6px 8px;font:inherit}
+#saves .row.head{color:var(--t4);font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding-top:2px;padding-bottom:4px}
+#saves button.row{background:transparent;color:var(--t1);border:0;border-bottom:1px solid var(--line);cursor:pointer}
+#saves button.row:hover{background:var(--raised)}
+#saves .row .name{color:var(--t0);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+#saves .row .num{text-align:right}
 #about{display:none;position:absolute;left:50%;top:90px;transform:translateX(-50%);z-index:5;width:540px;background-color:var(--panel);border:1px solid var(--line2);padding:14px 18px;color:var(--t2)}
 #about .hd b{color:var(--t0);font-size:17px}
 #about .close{float:right;background:var(--raised);color:var(--t1);border:1px solid var(--edge);border-radius:2px;cursor:pointer}
