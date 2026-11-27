@@ -6,6 +6,7 @@
   Reads the [tle] block of every satellite file of storm-dbs (platforms\space\*.toml):
     group = "gps-ops"                 a CelesTrak group (the whole constellation)
     names = ["CSO-1", "COSMOS 2503"]  object names (CelesTrak name search, one request each)
+    catnr = [43866, 47305]            NORAD catalogue numbers (one request each)
   and asks CelesTrak's public GP service (https://celestrak.org) for the elements in the
   three-line TLE format. Rocket bodies and debris (R/B, DEB) are left out.
   A satellite without public elements (KH-11) has an empty [tle] block: its orbit is built later
@@ -48,14 +49,15 @@ function Log($t) { $l = "$(Get-Date -Format 'HH:mm:ss') $t"; Write-Host $l; Add-
 
 # [tle] block of a satellite file: group, names (simple line parser, enough for these files).
 function Read-Tle($path) {
-  $in = $false; $group = $null; $names = @()
+  $in = $false; $group = $null; $names = @(); $catnr = @()
   foreach ($line in Get-Content -Path $path -Encoding UTF8) {
     if ($line -match '^\s*\[(.+)\]\s*$') { $in = ($Matches[1] -eq 'tle'); continue }
     if (-not $in) { continue }
     if ($line -match '^\s*group\s*=\s*"([^"]+)"') { $group = $Matches[1] }
     if ($line -match '^\s*names\s*=\s*\[(.*)\]') { $names = [regex]::Matches($Matches[1], '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value } }
+    if ($line -match '^\s*catnr\s*=\s*\[(.*)\]') { $catnr = [regex]::Matches($Matches[1], '\d+') | ForEach-Object { $_.Value } }
   }
-  return @{ group = $group; names = @($names) }
+  return @{ group = $group; names = @($names); catnr = @($catnr) }
 }
 
 # One CelesTrak request; returns a list of objects (Name, L1, L2). A list, never a bare array:
@@ -101,6 +103,13 @@ foreach ($f in Get-ChildItem -Path $dir -Filter "*.toml" | Sort-Object Name) {
       $got = Get-Gp ("NAME=" + [uri]::EscapeDataString($n))
       foreach ($g in $got) { $sets.Add($g) }
       $manifest += "$key;NAME=$n;$($got.Count)"
+    }
+  } elseif ($t.catnr.Count -gt 0) {
+    foreach ($n in $t.catnr) {
+      Log "$key : NORAD $n"
+      $got = Get-Gp ("CATNR=" + $n)
+      foreach ($g in $got) { $sets.Add($g) }
+      $manifest += "$key;CATNR=$n;$($got.Count)"
     }
   } else {
     Log "$key : no public elements (orbit built from its perigee, apogee and inclination)"
