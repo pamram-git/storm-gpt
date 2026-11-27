@@ -8,7 +8,12 @@ auteur, licence, page d'origine) du fichier de la plateforme.
 
 Usage : storm-images-convertir.py <storm-dbs> <candidats.json> <dossier images-candidats> dbs:aircraft:ka-29=1 ...
 """
-import json, os, re, sys, tomllib
+import json, os, re, sys
+# tomllib (Python 3.11+) only checks the rewritten file; older Pythons (3.9 of Visual Studio) skip it.
+try:
+    import tomllib
+except ModuleNotFoundError:
+    tomllib = None
 from PIL import Image
 
 FOLDER = {'aircraft': 'air', 'surface': 'surface', 'subsurface': 'subsurface', 'ground': 'ground', 'facility': 'facility'}
@@ -45,7 +50,7 @@ def main():
         fp = os.path.join(dbs, 'platforms', folder, name + '.toml')
         s = open(fp, encoding='utf-8').read()
         s = re.sub(r'\n\[image\]\n(?:(?!\n\[)[\s\S])*?(?=\n\[|\Z)', '', s).rstrip('\n') + '\n\n' + block
-        tomllib.loads(s)
+        if tomllib: tomllib.loads(s)
         open(fp, 'w', encoding='utf-8').write(s)
         print(key, os.path.getsize(os.path.join(dbs, rel)), 'octets', lic)
 
