@@ -191,6 +191,7 @@ const FIELD = {
   rotor_diameter:'Diamètre du rotor', control_span:'Envergure des gouvernes', propulsion:'Propulsion', helicopters:'Hélicoptères', arrays:'Antennes', low_observable:'Furtivité', technology:'Technologie',
   ap_rounds:'Obus perforants', atgm_rounds:'Missiles antichars', radius_max:'Rayon maximal', rotodome_diameter:'Diamètre du radôme', radiating_elements:'Éléments rayonnants', range_gain:'Gain de portée',
   count:'Nombre', mounts:'Affûts', capacity:'Capacité', arc:'Secteur',
+  perigee:'Périgée', apogee:'Apogée', inclination:'Inclinaison', period:'Période orbitale', planes:'Plans orbitaux',
 };
 const label = f => FIELD[f] || f.replace(/_/g,' ');
 const COUNTRY = {RU:'Russie',US:'États-Unis',DE:'Allemagne',UA:'Ukraine',PL:'Pologne',FI:'Finlande',NL:'Pays-Bas',GB:'Royaume-Uni',SE:'Suède',EE:'Estonie',IT:'Italie',NO:'Norvège',
@@ -428,6 +429,7 @@ const LIST_FIELDS = {
   subsurface:['in_service','displacement_submerged','speed_max_submerged','depth_max','crew'],
   ground:['in_service','mass_combat','speed_max_road','range_road','crew'],
   facility:[],
+  space:['count','perigee','apogee','inclination','period'],
   sensor:['band','range_max','frequency_min','peak_power'],
   munition:['mass','range_max','speed_max','explosive_mass','guidance'],
   weapon:['caliber','rate_of_fire','muzzle_velocity','range_max'],
@@ -445,7 +447,7 @@ function viewList(c, params){
   let rows=all.filter(o=>(!q || [o.name,o.key,o.d.official,o.d.nato,o.d.manufacturer].some(v=>v&&String(v).toLowerCase().includes(q)))
     && (!params.cat || (o.d.category||o.d.kind||o.d.echelon)===params.cat) && (!params.n || o.nat.includes(params.n))
     && (!params.e || o.cnt.E>0) && (!params.i || o.cnt.I>0));
-  const fields = LIST_FIELDS[c.id];
+  const fields = LIST_FIELDS[c.id] || [];
   const cols=[
     ...(c.folder.startsWith('platforms')?[{k:'img', l:'', get:o=>o.d.image?1:0, html:o=>imgTag(o,'thumb',64,36)}]:[]),
     {k:'name', l:'Nom', get:o=>o.name, html:o=>objLink(o.full)+(o.d.nato?` <span class="muted">(${esc(o.d.nato)})</span>`:'')},
