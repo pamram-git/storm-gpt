@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 54] = [
+pub const MODELS: [Model; 55] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -396,6 +396,15 @@ pub const MODELS: [Model; 54] = [
               radio. Version 1: one radio of each kind for every country.",
     },
     Model {
+        id: "mg-average-v1",
+        doc: "Average machine gun of a calibre (lot B5 quater, decision of P, 27/11/2026), fitted to the \
+              vehicles whose source gives the calibre of a machine gun but not its model (\"7.62 mm \
+              coaxial machine gun\"): rate of fire, muzzle velocity, effective range, bullet mass and \
+              mass are the medians of the published machine guns of the same calibre (within 0.6 mm) in \
+              storm-dbs. The template file gives its calibre (`template_caliber`). Version 1: one \
+              average per calibre, whatever the cartridge.",
+    },
+    Model {
         id: "main-gun-bow-v1",
         doc: "Mounting arc of the single main gun of a warship when its place is not published: on the \
               forecastle, firing over the bow sectors (rule of STORM, validated by P on 23/11/2026 and \
@@ -722,6 +731,30 @@ pub fn small_arms_energy(t: &Table) -> Option<Computed> {
         note: format!("balle sans charge : énergie à la bouche {} kJ comptée en équivalent TNT (4,184 MJ/kg)", format!("{:.1}", e / 1000.0).replace('.', ",")) })
 }
 
+/// mg-average-v1: the template machine gun of a calibre (`template = "average"`, `template_caliber`).
+pub fn mg_average(t: &Table, items: &[(String, Table)]) -> Vec<Computed> {
+    let mut out = Vec::new();
+    if t.get("template").and_then(Value::as_str) != Some("average") { return out; }
+    let Some(cal) = t.get("template_caliber").and_then(Value::as_float) else { return out };
+    let id = MODELS.iter().find(|m| m.id == "mg-average-v1").map(|m| m.id).unwrap_or("mg-average-v1");
+    let pubs: Vec<&(String, Table)> = items.iter().filter(|(_, o)| o.get("template").is_none()
+        && pub_val(o, "caliber").is_some_and(|c| (c - cal).abs() < 0.0006)).collect();
+    if pubs.is_empty() { return out; }
+    let list = pubs.iter().map(|(k, _)| k.as_str()).collect::<Vec<_>>().join(", ");
+    if open_field(t, "caliber") {
+        out.push(Computed { text: None, field: "caliber", value: cal, unit: "m", model: id, inputs: vec![], note: "calibre du gabarit".into() });
+    }
+    for (f, unit) in [("rate_of_fire", "Hz"), ("muzzle_velocity", "m/s"), ("range_max", "m"), ("bullet_mass", "kg"), ("mass", "kg"), ("ready_rounds", "1")] {
+        let col: Vec<f64> = pubs.iter().filter_map(|(_, o)| pub_val(o, f)).collect();
+        let n = col.len();
+        if let Some(v) = median(col) && open_field(t, f) {
+            let v = if f == "ready_rounds" { v.round() } else { round_sig(v) };
+            out.push(Computed { text: None, field: f, value: v, unit, model: id, inputs: vec![], note: format!("médiane de {n} mitrailleuse(s) publiée(s) du calibre : {list}") });
+        }
+    }
+    out
+}
+
 /// shell-fill-v1.
 pub fn shell_fill(t: &Table, k: &Option<(f64, Vec<String>)>) -> Option<Computed> {
     if !open_field(t, "shell_explosive_mass") { return None; }
@@ -902,7 +935,7 @@ fn side_category(t: &Table, ctx: &Context) -> Option<Computed> {
     if !open_field(t, "armour_hull_side") { return None; }
     if ["steel_hull_side", "aluminium_hull_side", "threat_hull_side"].iter().any(|f| t.contains_key(*f)) { return None; }
     let cat = t.get("category")?.as_str()?;
-    if !matches!(cat, "main-battle-tank" | "infantry-fighting-vehicle" | "armoured-personnel-carrier") { return None; }
+    if !matches!(cat, "main-battle-tank" | "infantry-fighting-vehicle" | "armoured-personnel-carrier" | "self-propelled-artillery") { return None; }
     let me = t.get("key")?.as_str()?;
     let sides: Vec<f64> = ctx.platforms.values().filter(|(f, o)| f == "platforms/ground" && o.get("category").and_then(Value::as_str) == Some(cat)
         && o.get("key").and_then(Value::as_str) != Some(me)).filter_map(|(_, o)| side_rha(o)).collect();
@@ -1747,6 +1780,7 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
                 t2.insert(c.field.into(), Value::Table(q));
             }
             computed.extend(tnt_factor(&t2, true));
+            computed.extend(mg_average(t, &items));
             computed.extend(small_arms_energy(t));
             computed.extend(obliquity(t));
             computed.extend(artillery_dispersion(t));

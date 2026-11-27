@@ -35,13 +35,13 @@ $Base = Join-Path $Root 'data\base\storm-base-osint.bin'
 $Versions = 'P:\Mes projets\claude\STORM\versions'
 # Expected fingerprints (see the lot fiches); update when a lot changes them on purpose.
 $BenchHash = '212722c3450212c3'
-$DemoHash = '1c7fbdf9640e2626'
+$DemoHash = '4b8fad27a6b0e024'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = '52c7173e00120075'; 'frappe-antinavire' = '00d394e697cc3629'; 'frappe-mixte' = 'c69a8b614e268226'
-  'groupe-aeronaval' = 'e976015721ada2c3'; 'ia-kaliningrad' = 'd1dd2e4bee9b70fc'; 'raid-baltique' = '3c251fbcfee1c948'
+  'groupe-aeronaval' = 'd2c84acc6abada71'; 'ia-kaliningrad' = 'd1dd2e4bee9b70fc'; 'raid-baltique' = '3c251fbcfee1c948'
   'raid-sebastopol' = '9f3fcade80ae0bb1'; 'reseaux-baltique' = '7010f0af20c6022d'; 'suwalki-bataillon' = '0fb7acdf832a315f'
-  'test-ia-contre-ia' = '2725ba7adf01a526'
+  'test-ia-contre-ia' = '214e379d12c0c5c9'
 }
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }

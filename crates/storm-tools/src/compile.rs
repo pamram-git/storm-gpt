@@ -706,9 +706,13 @@ fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<Strin
     let munitions: BTreeMap<String, Table> = read_folder(root, "munitions")?.into_iter().map(|t| (format!("dbs:munition:{}", s(&t, "key")), t)).collect();
     let mut atgms: Vec<String> = Vec::new();
     let is_atgm = |k: &str| munitions.get(k).is_some_and(|m| s(m, "kind") == "anti-tank-missile" && traced(m, "penetration_shaped").is_some());
+    let mg_loads = MgLoads::collect(root, physics, guns)?;
     for t in read_folder(root, "platforms/ground")? {
         let cat = s(&t, "category");
-        if !matches!(cat, "main-battle-tank" | "infantry-fighting-vehicle" | "armoured-personnel-carrier" | "tank-destroyer" | "reconnaissance-vehicle") { continue; }
+        // Lot B5 quater: self-propelled artillery fights its machine guns through the same chain
+        // (its howitzer stays an indirect-fire launcher).
+        let artillery = cat == "self-propelled-artillery";
+        if !artillery && !matches!(cat, "main-battle-tank" | "infantry-fighting-vehicle" | "armoured-personnel-carrier" | "tank-destroyer" | "reconnaissance-vehicle") { continue; }
         let key = format!("dbs:ground:{}", s(&t, "key"));
         let Some(p) = platforms.iter_mut().find(|p| p.key == key) else { continue };
         let v = |f: &str| traced(&t, f);
@@ -721,9 +725,11 @@ fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<Strin
         let mut ke = BTreeMap::new();
         let mut ce = BTreeMap::new();
         // A turret front with no value of its own takes the hull front's.
-        let tf_ke = v("armour_turret_front_ke").or_else(|| v("armour_hull_front_ke"));
+        // Lot B5 quater: a hull front with no value of its own takes the side's (light armour).
+        let hf_ke = v("armour_hull_front_ke").or_else(|| side_h.clone());
+        let tf_ke = v("armour_turret_front_ke").or_else(|| hf_ke.clone());
         let tf_ce = v("armour_turret_front_ce").or_else(|| v("armour_hull_front_ce"));
-        for (face, k, c) in [(Face::HullFront, v("armour_hull_front_ke"), v("armour_hull_front_ce")), (Face::TurretFront, tf_ke, tf_ce),
+        for (face, k, c) in [(Face::HullFront, hf_ke, v("armour_hull_front_ce")), (Face::TurretFront, tf_ke, tf_ce),
                              (Face::HullSide, side_h.clone(), None), (Face::TurretSide, side_t.clone(), None), (Face::HullRear, rear.clone(), None), (Face::TurretRear, rear.clone(), None), (Face::Top, top.clone(), None)] {
             if let Some(k) = k { ke.insert(face, k); }
             if let Some(c) = c { ce.insert(face, c); }
@@ -756,14 +762,17 @@ fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<Strin
             let cal = traced(g, "caliber").map(|c| c.value).unwrap_or(0.0);
             // Lot B5 ter (mg-burst-v1): a machine gun (under 20 mm) fires bursts, MG_BURST rounds
             // each; its published load becomes a number of bursts, half explosive (ball), half
-            // armour-piercing.
+            // armour-piercing. Lot B5 quater (mg-load-v1): a load not published takes the median of
+            // the published machine-gun loads of the vehicles of the same category and calibre class.
             if cal > 0.0 && cal < 0.02 {
-                let n = st.count.value.div_ceil(MG_BURST);
+                let rounds = if st.count.value > 0 { st.count.value } else { mg_loads.median(cat, cal).unwrap_or(0) };
+                let n = rounds.div_ceil(MG_BURST);
                 let ap = n.div_ceil(2);
                 ammo.push(GroundAmmo { mount: 0, weapon: st.weapon.clone(), he: n - ap, ap, heat: 0, sabot: 0 });
                 direct.push(st.weapon.clone());
                 continue;
             }
+            if artillery { continue; }
             let atgm = traced(g, "atgm_rounds").map(|x| x.value as u32).unwrap_or(0).min(st.count.value);
             let (n, atgm) = if launched { (st.count.value - atgm, 0) } else { (st.count.value, atgm) };
             let ap = traced(g, "ap_rounds").map(|x| x.value as u32).unwrap_or((n - atgm).div_ceil(2)).min(n - atgm);
@@ -953,6 +962,34 @@ fn comm(t: &Table) -> Comm {
         quality,
         latency: Traced::new(CommLatency::Normal, Source::Default, Confidence::Placeholder),
         caps: CommCaps { line_of_sight: txt("line_of_sight") == "oui", jam_resistant: txt("frequency_hopping") == "oui", bands, ..Default::default() },
+    }
+}
+
+/// Published machine-gun loads of the ground vehicles (mg-load-v1, lot B5 quater): rounds by
+/// (category, heavy) where heavy is a calibre of 10 mm or more.
+struct MgLoads(BTreeMap<(String, bool), Vec<u32>>);
+
+impl MgLoads {
+    fn collect(root: &Path, physics: &BTreeMap<String, PlatformPhysics>, guns: &BTreeMap<String, Table>) -> Result<MgLoads, String> {
+        let mut m: BTreeMap<(String, bool), Vec<u32>> = BTreeMap::new();
+        for t in read_folder(root, "platforms/ground")? {
+            let key = format!("dbs:ground:{}", s(&t, "key"));
+            for st in physics.get(&key).map(|ph| ph.stores.as_slice()).unwrap_or_default() {
+                let Some(cal) = guns.get(&st.weapon).and_then(|g| traced(g, "caliber")).map(|c| c.value) else { continue };
+                if cal <= 0.0 || cal >= 0.02 || st.count.value == 0 { continue; }
+                // Published loads only (not an analogy).
+                if !matches!(st.count.source, Source::Reconstructed { class: 'P', .. }) { continue; }
+                m.entry((s(&t, "category").to_string(), cal >= 0.01)).or_default().push(st.count.value);
+            }
+        }
+        Ok(MgLoads(m))
+    }
+    /// Median published load of the category and calibre class, else of the calibre class.
+    fn median(&self, cat: &str, cal: f64) -> Option<u32> {
+        let heavy = cal >= 0.01;
+        let med = |v: &mut Vec<u32>| -> Option<u32> { if v.is_empty() { return None; } v.sort_unstable(); Some(v[v.len() / 2]) };
+        med(&mut self.0.get(&(cat.to_string(), heavy)).cloned().unwrap_or_default())
+            .or_else(|| med(&mut self.0.iter().filter(|((_, h), _)| *h == heavy).flat_map(|(_, v)| v.iter().copied()).collect()))
     }
 }
 
@@ -1218,14 +1255,18 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
                     // published magazine (or its ready rounds).
                     let per_mount = || guns.get(&wk).and_then(|g| first(g, &["magazine", "ready_rounds"]));
                     let mounted = traced(b, "mounts").and_then(|m| per_mount().map(|r| Traced { value: m.value * r.value, source: r.source, confidence: r.confidence }));
-                    let count = traced(b, "count").or(mounted).or_else(per_mount);
+                    // A ground machine gun without a published load takes the median published
+                    // load of its category (mg-load-v1, ground_kits), not one belt.
+                    let ground_mg = folder == "platforms/ground" && guns.get(&wk).and_then(|g| traced(g, "caliber")).is_some_and(|c| c.value > 0.0 && c.value < 0.02);
+                    let count = traced(b, "count").or(mounted).or_else(|| if ground_mg { None } else { per_mount() });
                     // Firing arcs from the mount's place on the hull (mount-arc-v1).
                     let arcs = b.get("arc").and_then(Value::as_table).and_then(|a| a.get("value")).and_then(Value::as_str).map(mount_arcs).unwrap_or(0);
                     match count {
                         Some(c) if c.value >= 1.0 => stores.push(StoreFit { weapon: wk, count: Traced { value: c.value as u32, source: c.source, confidence: c.confidence }, group: None, arcs }),
                         _ => {
                             // Compatible but number not published: kept with 0, the scenario gives it.
-                            store_lines.push(format!("- `{key}` → `{wk}` : nombre non publié, dotation donnée par le scénario."));
+                            store_lines.push(if ground_mg { format!("- `{key}` → `{wk}` : dotation non publiée, médiane des dotations publiées de la catégorie (mg-load-v1).") }
+                                else { format!("- `{key}` → `{wk}` : nombre non publié, dotation donnée par le scénario.") });
                             stores.push(StoreFit { weapon: wk, count: Traced { value: 0, source: Source::Reconstructed { class: 'I', origin: String::new() }, confidence: Confidence::Placeholder }, group: None, arcs });
                         }
                     }

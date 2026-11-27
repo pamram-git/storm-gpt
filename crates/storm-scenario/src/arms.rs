@@ -208,13 +208,13 @@ fn fit_weapons_phys(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Op
     // targets (helicopters, drones) through the launchers, with an air-only model; its rounds serve
     // both its ground fire (kit) and this anti-aircraft fire (hypothesis H of version 1: the load
     // is not shared out between the two).
-    for (weapon, count) in fits.iter().filter(|(w, n)| *n > 0 && direct.contains(&w.as_str())) {
+    let kit_ammo: Vec<(String, u32)> = p.ground.as_ref().map(|g| g.value.ammo.iter().map(|a| (a.weapon.clone(), a.he + a.ap)).collect()).unwrap_or_default();
+    for (weapon, bursts) in kit_ammo.iter().filter(|(_, n)| *n > 0) {
         if heavy_mg_calibre(base, weapon).is_none() { continue; }
         let Some(w) = aa_mg_index(e, base, cache, weapon) else { continue };
-        // A burst about every second.
+        // A burst about every second; the bursts of its ground fire (mg-burst-v1).
         let cycle = 1.0;
-        // Bursts of 10 rounds, as for its ground fire (mg-burst-v1).
-        let bursts = count.div_ceil(10);
+        let bursts = *bursts;
         a.launchers.push(Launcher { weapon: w, ready: bursts, capacity: bursts, reserve: 0, cycle: ticks(cycle).max(1),
             reload: ticks(cycle).max(1), arcs: u16::MAX, next: Tick(0), loading: None, salvo: None });
     }
