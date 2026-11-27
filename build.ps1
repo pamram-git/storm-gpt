@@ -12,7 +12,7 @@
                                              (photos and credits next to the executables)
     6. prints the version of what was built
   Options:
-    -Check    : also runs the reference bench, the demo and the ten built-in scenarios (5 min), one with space on,
+    -Check    : also runs the reference bench, the demo and the eleven built-in scenarios (5 min), one with space on,
                 and compares their fingerprints with the container's
     -Archive  : copies the three executables to STORM\versions\v<version>\ on pCloud
     -NoPull   : builds the local copy as it is
@@ -41,7 +41,7 @@ $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = '52c7173e00120075'; 'frappe-antinavire' = '00d394e697cc3629'; 'frappe-mixte' = 'c69a8b614e268226'
   'groupe-aeronaval' = 'd2c84acc6abada71'; 'ia-kaliningrad' = 'd1dd2e4bee9b70fc'; 'raid-baltique' = '3c251fbcfee1c948'
   'raid-sebastopol' = '9f3fcade80ae0bb1'; 'reseaux-baltique' = '7010f0af20c6022d'; 'suwalki-bataillon' = '2a1114dd291edca8'
-  'test-ia-contre-ia' = '62a1514fa7cc1005'
+  'test-ia-contre-ia' = '62a1514fa7cc1005'; 'tempete-baltique' = '286b73d061d85d34'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
 $SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '47244c1a3444ffa9' }

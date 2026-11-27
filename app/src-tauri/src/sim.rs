@@ -101,6 +101,8 @@ const STRIKE: &str = include_str!("../../../data/scenarios/frappe-mixte.toml");
 const ANTISHIP: &str = include_str!("../../../data/scenarios/frappe-antinavire.toml");
 const CARRIER: &str = include_str!("../../../data/scenarios/groupe-aeronaval.toml");
 const AI_VS_AI: &str = include_str!("../../../data/scenarios/test-ia-contre-ia.toml");
+/// Large all-domain AI-versus-AI test, about 1,000 units per side (requested by P on 27/11/2026).
+const BALTIC_STORM: &str = include_str!("../../../data/scenarios/tempete-baltique.toml");
 /// Equipment base rebuilt from open sources (storm-dbs, lot P10), compiled and built into the
 /// executable since the switch of lot P10.8: the default when no other base is given.
 const BASE_OSINT: &[u8] = include_bytes!("../../../data/base/storm-base-osint.bin");
@@ -205,7 +207,7 @@ fn metas(base: &Base, engine: &Engine, names: &BTreeMap<u32, String>) -> Vec<Uni
 }
 
 /// Scenarios built into the application (lot P9.8): id, TOML text. The first is the default.
-pub(crate) const BUILTIN: [(&str, &str); 9] = [("suwalki", DEMO), ("ia", AI), ("raid", RAID), ("crepuscule", DUSK), ("reseaux", NETS), ("frappe-mixte", STRIKE), ("frappe-antinavire", ANTISHIP), ("groupe-aeronaval", CARRIER), ("test-ia-contre-ia", AI_VS_AI)];
+pub(crate) const BUILTIN: [(&str, &str); 10] = [("suwalki", DEMO), ("ia", AI), ("raid", RAID), ("crepuscule", DUSK), ("reseaux", NETS), ("frappe-mixte", STRIKE), ("frappe-antinavire", ANTISHIP), ("groupe-aeronaval", CARRIER), ("test-ia-contre-ia", AI_VS_AI), ("tempete-baltique", BALTIC_STORM)];
 
 /// A scenario ready to run: engine, title, call signs, id and TOML text (for the briefing).
 struct Built { engine: Engine, title: String, names: BTreeMap<u32, String>, id: String, text: String }

@@ -1,0 +1,3973 @@
+# STORM — « Tempête sur la Baltique » : scénario dynamique IA contre IA, environ 1 000 unités par camp,
+# sur les quatre milieux (air, terre, surface, sous-marin) et l espace. Demandé par P le 27/11/2026 pour
+# voir et tester le plus grand nombre possible de cas de figure : combat aérien, suppression des défenses,
+# frappes planifiées, missiles de croisière et balistiques, défense aérienne en couches, combat blindé,
+# artillerie et contre-batterie, infanterie antichar et sol-air, drones (reconnaissance, rôdeurs, à usage
+# unique), lutte antinavire et anti-sous-marine, sous-marins, mines et chasse aux mines, missiles côtiers,
+# porte-aéronefs, ravitaillement des bases par avion, bases attaquables, postes de commandement, réseaux,
+# guerre électronique, front météo, nuit puis jour, satellites (P11).
+# Les deux camps sont commandés par l IA. À suivre en mode Ares (Ctrl+Maj+A), à cadence élevée.
+# Fichier produit par un générateur (positions contrôlées terre/mer sur le trait de côte de l application) ;
+# les commentaires sont perdus si l éditeur le réenregistre.
+
+[scenario]
+name = "Tempête sur la Baltique — IA contre IA, 2 × 1 000 unités"
+description = "Test dynamique sur tous les milieux : la Russie (IA, agressive) attaque depuis Kaliningrad et la Biélorussie pour fermer le couloir de Suwałki et interdire la Baltique ; l OTAN (IA, méthodique) tient le couloir, frappe les défenses de Kaliningrad et dispute la mer. Environ 1 000 unités par camp, nuit puis jour, front météo, satellites."
+start = "2027-10-14T02:30:00Z"
+seed = 20271014
+
+# Fin : première condition atteinte.
+[end]
+hours = 24
+score_margin = 60
+attrition_pct = 60
+
+[weather]
+wind_from = 230
+wind_kt = 12
+cloud_cover = 0.5
+cloud_base_m = 1500
+cloud_top_m = 4000
+visibility_km = 20
+temperature_c = 9
+
+# Front pluvieux venant de l ouest à 20 nœuds : il atteint la côte polonaise vers T+5 h, puis la zone des combats.
+[[weather.zone]]
+name = "Front de pluie"
+polygon = [[53.0, 13.0], [60.0, 13.0], [60.0, 15.5], [53.0, 15.5]]
+drift_to = 75
+drift_kt = 20
+[[weather.zone.step]]
+at_min = 0
+wind_from = 240
+wind_kt = 25
+cloud_cover = 1.0
+cloud_base_m = 500
+cloud_top_m = 7000
+precip = "rain"
+precip_mm_h = 4
+visibility_km = 4
+temperature_c = 8
+[[weather.zone.step]]
+at_min = 600
+wind_kt = 30
+visibility_km = 3
+
+# Espace (P11) : satellites des deux camps (OTAN et UE ; Russie et Biélorussie), passages calculés autour du théâtre.
+[space]
+area = [54.8, 21.5]
+
+# --- Bases aériennes (stocks : réarmement et ravitaillement par avion) ---
+
+[[base]]
+name = "Chkalovsk"
+lat = 54.766
+lon = 20.397
+elevation_m = 40
+stock = [{ weapon = "dbs:munition:r-77-1", count = 120 }, { weapon = "dbs:munition:r-73", count = 80 }, { weapon = "dbs:munition:kh-31p", count = 40 }, { weapon = "dbs:munition:kh-31a", count = 30 }, { weapon = "dbs:munition:kh-29l", count = 40 }, { weapon = "dbs:munition:kab-500l", count = 60 }]
+
+[[base]]
+name = "Donskoye"
+lat = 54.94
+lon = 19.968
+elevation_m = 30
+stock = [{ weapon = "dbs:munition:r-77-1", count = 40 }, { weapon = "dbs:munition:kh-35u", count = 24 }, { weapon = "dbs:munition:kh-31a", count = 16 }]
+
+[[base]]
+name = "Tcherniakhovsk"
+lat = 54.601
+lon = 21.789
+elevation_m = 53
+stock = [{ weapon = "dbs:munition:r-77-1", count = 60 }, { weapon = "dbs:munition:r-73", count = 40 }, { weapon = "dbs:munition:kh-29l", count = 30 }, { weapon = "dbs:munition:s-8kom", count = 400 }, { weapon = "dbs:munition:9m120-ataka", count = 64 }]
+
+[[base]]
+name = "Lida"
+lat = 53.877
+lon = 25.374
+elevation_m = 140
+stock = [{ weapon = "dbs:munition:r-77-1", count = 100 }, { weapon = "dbs:munition:r-73", count = 60 }, { weapon = "dbs:munition:kh-31p", count = 30 }, { weapon = "dbs:munition:kab-500l", count = 60 }, { weapon = "dbs:munition:fab-500-umpk", count = 80 }]
+
+[[base]]
+name = "Baranovichi"
+lat = 53.1
+lon = 26.03
+elevation_m = 190
+stock = [{ weapon = "dbs:munition:r-77-1", count = 60 }, { weapon = "dbs:munition:r-37m", count = 24 }, { weapon = "dbs:munition:kh-59mk2", count = 16 }, { weapon = "dbs:munition:fab-500-umpk", count = 60 }]
+
+[[base]]
+name = "Pskov"
+lat = 57.784
+lon = 28.395
+elevation_m = 50
+stock = [{ weapon = "dbs:munition:kh-22", count = 24 }, { weapon = "dbs:munition:kh-101", count = 24 }, { weapon = "dbs:munition:r-77-1", count = 40 }]
+
+[[base]]
+name = "Malbork"
+lat = 54.027
+lon = 19.134
+elevation_m = 18
+stock = [{ weapon = "dbs:munition:aim-120c", count = 120 }, { weapon = "dbs:munition:aim-9m", count = 60 }, { weapon = "dbs:munition:agm-88-harm", count = 40 }, { weapon = "dbs:munition:gbu-38", count = 80 }, { weapon = "dbs:munition:gbu-31", count = 40 }]
+
+[[base]]
+name = "Łask"
+lat = 51.552
+lon = 19.179
+elevation_m = 190
+stock = [{ weapon = "dbs:munition:aim-120c", count = 200 }, { weapon = "dbs:munition:aim-9m", count = 80 }, { weapon = "dbs:munition:jassm-er", count = 40 }, { weapon = "dbs:munition:gbu-38", count = 120 }, { weapon = "dbs:munition:gbu-39", count = 80 }, { weapon = "dbs:munition:agm-88-harm", count = 40 }]
+
+[[base]]
+name = "Mińsk Mazowiecki"
+lat = 52.195
+lon = 21.656
+elevation_m = 185
+stock = [{ weapon = "dbs:munition:aim-120c", count = 60 }, { weapon = "dbs:munition:aim-9m", count = 40 }, { weapon = "dbs:munition:agm-114r", count = 120 }]
+
+[[base]]
+name = "Šiauliai"
+lat = 55.894
+lon = 23.395
+elevation_m = 135
+stock = [{ weapon = "dbs:munition:aim-120c", count = 100 }, { weapon = "dbs:munition:meteor", count = 40 }, { weapon = "dbs:munition:iris-t", count = 40 }, { weapon = "dbs:munition:gbu-39", count = 60 }, { weapon = "dbs:munition:storm-shadow", count = 16 }]
+
+[[base]]
+name = "Lielvārde"
+lat = 56.776
+lon = 24.854
+elevation_m = 30
+stock = [{ weapon = "dbs:munition:aim-120c", count = 40 }, { weapon = "dbs:munition:agm-114r", count = 80 }, { weapon = "dbs:munition:hydra-70-m151", count = 400 }]
+
+[[base]]
+name = "Ämari"
+lat = 59.26
+lon = 24.208
+elevation_m = 20
+stock = [{ weapon = "dbs:munition:aim-120c", count = 60 }, { weapon = "dbs:munition:meteor", count = 30 }, { weapon = "dbs:munition:iris-t", count = 30 }]
+
+[[base]]
+name = "Ronneby"
+lat = 56.266
+lon = 15.265
+elevation_m = 58
+stock = [{ weapon = "dbs:munition:aim-120c", count = 60 }, { weapon = "dbs:munition:meteor", count = 30 }, { weapon = "dbs:munition:iris-t", count = 30 }, { weapon = "dbs:munition:rbs-15-mk3", count = 16 }, { weapon = "dbs:munition:gbu-39", count = 40 }]
+
+# --- Routes de patrouille ---
+
+[[route]]
+name = "Orbite A-50"
+points = [[54.85, 20.5], [55.0, 21.4]]
+
+[[route]]
+name = "Orbite A-50 Biélorussie"
+points = [[53.6, 26.0], [53.9, 26.8]]
+
+[[route]]
+name = "Orbite AWACS sud"
+points = [[53.9, 19.4], [54.0, 20.6]]
+
+[[route]]
+name = "Orbite AWACS nord"
+points = [[56.2, 22.5], [56.4, 23.8]]
+
+[[route]]
+name = "Orbite P-8"
+points = [[55.9, 18.2], [56.4, 19.4]]
+
+[[route]]
+name = "Orbite Il-38"
+points = [[55.4, 18.9], [55.7, 19.9]]
+
+[[route]]
+name = "Barrière Gotland"
+points = [[56.6, 19.6], [57.2, 20.2]]
+
+[[route]]
+name = "Patrouille Kaliningrad"
+points = [[54.4, 20.0], [54.4, 22.2]]
+
+# ================================ ROUGE : Russie et Biélorussie (IA) ================================
+
+# Postes de commandement, installations des bases (attaquables, cibles planifiées du bleu)
+
+[[unit]]
+name = "PC Flotte de la Baltique"
+platform = "dbs:facility:command-bunker"
+side = "red"
+lat = 54.705
+lon = 20.505
+
+[[unit]]
+name = "PC Grodno"
+platform = "dbs:facility:command-bunker"
+side = "red"
+lat = 53.69
+lon = 23.86
+
+[[unit]]
+name = "Piste Chkalovsk"
+platform = "dbs:facility:runway"
+side = "red"
+lat = 54.766
+lon = 20.397
+
+[[unit]]
+name = "Abris Chkalovsk"
+platform = "dbs:facility:aircraft-shelter"
+side = "red"
+count = 8
+lat = 54.772
+lon = 20.407
+
+[[unit]]
+name = "Cuve Chkalovsk"
+platform = "dbs:facility:fuel-tank"
+side = "red"
+count = 2
+lat = 54.761
+lon = 20.409
+
+[[unit]]
+name = "Dépôt Chkalovsk"
+platform = "dbs:facility:warehouse"
+side = "red"
+count = 2
+lat = 54.76
+lon = 20.387
+
+[[unit]]
+name = "Piste Tcherniakhovsk"
+platform = "dbs:facility:runway"
+side = "red"
+lat = 54.601
+lon = 21.789
+
+[[unit]]
+name = "Abris Tcherniakhovsk"
+platform = "dbs:facility:aircraft-shelter"
+side = "red"
+count = 8
+lat = 54.607
+lon = 21.799
+
+[[unit]]
+name = "Cuve Tcherniakhovsk"
+platform = "dbs:facility:fuel-tank"
+side = "red"
+count = 2
+lat = 54.596
+lon = 21.801
+
+[[unit]]
+name = "Dépôt Tcherniakhovsk"
+platform = "dbs:facility:warehouse"
+side = "red"
+count = 2
+lat = 54.595
+lon = 21.779
+
+[[unit]]
+name = "Piste Lida"
+platform = "dbs:facility:runway"
+side = "red"
+lat = 53.877
+lon = 25.374
+
+[[unit]]
+name = "Abris Lida"
+platform = "dbs:facility:aircraft-shelter"
+side = "red"
+count = 8
+lat = 53.883
+lon = 25.384
+
+[[unit]]
+name = "Cuve Lida"
+platform = "dbs:facility:fuel-tank"
+side = "red"
+count = 2
+lat = 53.872
+lon = 25.386
+
+[[unit]]
+name = "Dépôt Lida"
+platform = "dbs:facility:warehouse"
+side = "red"
+count = 2
+lat = 53.871
+lon = 25.364
+
+[[unit]]
+name = "Hangars Chkalovsk"
+platform = "dbs:facility:hangar"
+side = "red"
+count = 2
+lat = 54.771
+lon = 20.41
+
+[[unit]]
+name = "Casernes Goussev"
+platform = "dbs:facility:barracks"
+side = "red"
+count = 3
+lat = 54.59
+lon = 22.2
+
+[[unit]]
+name = "Usine Kaliningrad"
+platform = "dbs:facility:industrial-building"
+side = "red"
+count = 2
+lat = 54.69
+lon = 20.55
+
+# Groupe Est (Kaliningrad) : percée vers le couloir de Suwałki
+
+[[formation]]
+name = "1re cie T-90M"
+formation = "dbs:formation:ru-t-90m-company"
+side = "red"
+lat = 54.62
+lon = 22.05
+heading = 140
+
+[[formation]]
+name = "2e cie T-90M"
+formation = "dbs:formation:ru-t-90m-company"
+side = "red"
+lat = 54.5867
+lon = 22.2167
+heading = 140
+
+[[formation]]
+name = "3e cie T-90M"
+formation = "dbs:formation:ru-t-90m-company"
+side = "red"
+lat = 54.5533
+lon = 22.3833
+heading = 140
+
+[[formation]]
+name = "4e cie T-90M"
+formation = "dbs:formation:ru-t-90m-company"
+side = "red"
+lat = 54.52
+lon = 22.55
+heading = 140
+
+[[formation]]
+name = "1re cie T-72B3"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 54.66
+lon = 21.8
+heading = 140
+
+[[formation]]
+name = "2e cie T-72B3"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 54.62
+lon = 21.9375
+heading = 140
+
+[[formation]]
+name = "3e cie T-72B3"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 54.58
+lon = 22.075
+heading = 140
+
+[[formation]]
+name = "4e cie T-72B3"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 54.54
+lon = 22.2125
+heading = 140
+
+[[formation]]
+name = "5e cie T-72B3"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 54.5
+lon = 22.35
+heading = 140
+
+[[formation]]
+name = "1re cie T-80BVM"
+formation = "dbs:formation:ru-t-80bvm-company"
+side = "red"
+lat = 54.7
+lon = 21.95
+heading = 140
+
+[[formation]]
+name = "2e cie T-80BVM"
+formation = "dbs:formation:ru-t-80bvm-company"
+side = "red"
+lat = 54.66
+lon = 22.2
+heading = 140
+
+[[formation]]
+name = "3e cie T-80BVM"
+formation = "dbs:formation:ru-t-80bvm-company"
+side = "red"
+lat = 54.62
+lon = 22.45
+heading = 140
+
+[[formation]]
+name = "1re cie BMP-3"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+lat = 54.58
+lon = 21.85
+heading = 140
+
+[[formation]]
+name = "2e cie BMP-3"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+lat = 54.555
+lon = 21.9875
+heading = 140
+
+[[formation]]
+name = "3e cie BMP-3"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+lat = 54.53
+lon = 22.125
+heading = 140
+
+[[formation]]
+name = "4e cie BMP-3"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+lat = 54.505
+lon = 22.2625
+heading = 140
+
+[[formation]]
+name = "5e cie BMP-3"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+lat = 54.48
+lon = 22.4
+heading = 140
+
+[[formation]]
+name = "1re cie BMP-2"
+formation = "dbs:formation:ru-bmp-2-company"
+side = "red"
+lat = 54.72
+lon = 21.7
+heading = 140
+
+[[formation]]
+name = "2e cie BMP-2"
+formation = "dbs:formation:ru-bmp-2-company"
+side = "red"
+lat = 54.7067
+lon = 21.8833
+heading = 140
+
+[[formation]]
+name = "3e cie BMP-2"
+formation = "dbs:formation:ru-bmp-2-company"
+side = "red"
+lat = 54.6933
+lon = 22.0667
+heading = 140
+
+[[formation]]
+name = "4e cie BMP-2"
+formation = "dbs:formation:ru-bmp-2-company"
+side = "red"
+lat = 54.68
+lon = 22.25
+heading = 140
+
+[[formation]]
+name = "1re cie BTR-82A"
+formation = "dbs:formation:ru-btr-82a-company"
+side = "red"
+lat = 54.54
+lon = 21.6
+heading = 140
+
+[[formation]]
+name = "2e cie BTR-82A"
+formation = "dbs:formation:ru-btr-82a-company"
+side = "red"
+lat = 54.52
+lon = 21.7667
+heading = 140
+
+[[formation]]
+name = "3e cie BTR-82A"
+formation = "dbs:formation:ru-btr-82a-company"
+side = "red"
+lat = 54.5
+lon = 21.9333
+heading = 140
+
+[[formation]]
+name = "4e cie BTR-82A"
+formation = "dbs:formation:ru-btr-82a-company"
+side = "red"
+lat = 54.48
+lon = 22.1
+heading = 140
+
+# Groupe Sud (Kaliningrad) : fixation face à la Pologne (Olsztyn, Elbląg)
+
+[[formation]]
+name = "6e cie T-72B3 Sud"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 54.48
+lon = 20.4
+heading = 180
+
+[[formation]]
+name = "7e cie T-72B3 Sud"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 54.47
+lon = 20.8
+heading = 180
+
+[[formation]]
+name = "8e cie T-72B3 Sud"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 54.46
+lon = 21.2
+heading = 180
+
+[[formation]]
+name = "5e cie BMP-2 Sud"
+formation = "dbs:formation:ru-bmp-2-company"
+side = "red"
+lat = 54.52
+lon = 20.3
+heading = 180
+
+[[formation]]
+name = "6e cie BMP-2 Sud"
+formation = "dbs:formation:ru-bmp-2-company"
+side = "red"
+lat = 54.51
+lon = 20.7
+heading = 180
+
+[[formation]]
+name = "7e cie BMP-2 Sud"
+formation = "dbs:formation:ru-bmp-2-company"
+side = "red"
+lat = 54.5
+lon = 21.1
+heading = 180
+
+[[formation]]
+name = "5e cie BTR-82A Sud"
+formation = "dbs:formation:ru-btr-82a-company"
+side = "red"
+lat = 54.55
+lon = 20.6
+heading = 180
+
+[[formation]]
+name = "6e cie BTR-82A Sud"
+formation = "dbs:formation:ru-btr-82a-company"
+side = "red"
+lat = 54.55
+lon = 21.3
+heading = 180
+
+# Groupe Biélorussie (Grodno) : attaque du couloir par le sud-est
+
+[[formation]]
+name = "9e cie T-72B3 Grodno"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 53.8
+lon = 23.95
+heading = 300
+
+[[formation]]
+name = "10e cie T-72B3 Grodno"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 53.7333
+lon = 24.0
+heading = 300
+
+[[formation]]
+name = "11e cie T-72B3 Grodno"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 53.6667
+lon = 24.05
+heading = 300
+
+[[formation]]
+name = "12e cie T-72B3 Grodno"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 53.6
+lon = 24.1
+heading = 300
+
+[[formation]]
+name = "4e cie T-80BVM Grodno"
+formation = "dbs:formation:ru-t-80bvm-company"
+side = "red"
+lat = 53.75
+lon = 24.2
+heading = 300
+
+[[formation]]
+name = "5e cie T-80BVM Grodno"
+formation = "dbs:formation:ru-t-80bvm-company"
+side = "red"
+lat = 53.65
+lon = 24.3
+heading = 300
+
+[[formation]]
+name = "6e cie BMP-3 Grodno"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+lat = 53.85
+lon = 24.1
+heading = 300
+
+[[formation]]
+name = "7e cie BMP-3 Grodno"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+lat = 53.775
+lon = 24.175
+heading = 300
+
+[[formation]]
+name = "8e cie BMP-3 Grodno"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+lat = 53.7
+lon = 24.25
+heading = 300
+
+[[formation]]
+name = "8e cie BMP-2 Grodno"
+formation = "dbs:formation:ru-bmp-2-company"
+side = "red"
+lat = 53.62
+lon = 23.95
+heading = 300
+
+[[formation]]
+name = "9e cie BMP-2 Grodno"
+formation = "dbs:formation:ru-bmp-2-company"
+side = "red"
+lat = 53.585
+lon = 24.075
+heading = 300
+
+[[formation]]
+name = "10e cie BMP-2 Grodno"
+formation = "dbs:formation:ru-bmp-2-company"
+side = "red"
+lat = 53.55
+lon = 24.2
+heading = 300
+
+[[formation]]
+name = "7e cie BTR-82A Grodno"
+formation = "dbs:formation:ru-btr-82a-company"
+side = "red"
+lat = 53.9
+lon = 24.0
+heading = 300
+
+[[formation]]
+name = "8e cie BTR-82A Grodno"
+formation = "dbs:formation:ru-btr-82a-company"
+side = "red"
+lat = 53.89
+lon = 24.2
+heading = 300
+
+[[formation]]
+name = "9e cie BTR-82A Grodno"
+formation = "dbs:formation:ru-btr-82a-company"
+side = "red"
+lat = 53.88
+lon = 24.4
+heading = 300
+
+# Deuxième échelon (Biélorussie, départ à T+3 h)
+
+[[formation]]
+name = "5e cie T-90M 2e échelon"
+formation = "dbs:formation:ru-t-90m-company"
+side = "red"
+lat = 53.95
+lon = 24.9
+heading = 290
+delay_min = 180
+goto = [54.05, 23.6]
+
+[[formation]]
+name = "6e cie T-90M 2e échelon"
+formation = "dbs:formation:ru-t-90m-company"
+side = "red"
+lat = 53.85
+lon = 25.0
+heading = 290
+delay_min = 180
+goto = [54.05, 23.6]
+
+[[formation]]
+name = "9e cie BMP-3 2e échelon"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+lat = 53.9
+lon = 25.05
+heading = 290
+delay_min = 180
+goto = [54.0, 23.7]
+
+[[formation]]
+name = "10e cie BMP-3 2e échelon"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+lat = 53.8
+lon = 25.15
+heading = 290
+delay_min = 180
+goto = [54.0, 23.7]
+
+# Artillerie, frappes à longue portée, contre-batterie
+
+[[formation]]
+name = "1re bie 2S19M2"
+formation = "dbs:formation:ru-2s19m2-battery"
+side = "red"
+lat = 54.66
+lon = 21.55
+heading = 140
+
+[[formation]]
+name = "2e bie 2S19M2"
+formation = "dbs:formation:ru-2s19m2-battery"
+side = "red"
+lat = 54.64
+lon = 21.6833
+heading = 140
+
+[[formation]]
+name = "3e bie 2S19M2"
+formation = "dbs:formation:ru-2s19m2-battery"
+side = "red"
+lat = 54.62
+lon = 21.8167
+heading = 140
+
+[[formation]]
+name = "4e bie 2S19M2"
+formation = "dbs:formation:ru-2s19m2-battery"
+side = "red"
+lat = 54.6
+lon = 21.95
+heading = 140
+
+[[formation]]
+name = "5e bie 2S19M2 Grodno"
+formation = "dbs:formation:ru-2s19m2-battery"
+side = "red"
+lat = 53.78
+lon = 24.35
+heading = 300
+
+[[formation]]
+name = "6e bie 2S19M2 Grodno"
+formation = "dbs:formation:ru-2s19m2-battery"
+side = "red"
+lat = 53.7
+lon = 24.45
+heading = 300
+
+[[formation]]
+name = "Groupe Iskander Kaliningrad"
+formation = "dbs:formation:ru-iskander-m-battery"
+side = "red"
+lat = 54.7
+lon = 20.9
+heading = 200
+
+[[formation]]
+name = "Groupe Iskander Biélorussie"
+formation = "dbs:formation:ru-iskander-m-battery"
+side = "red"
+lat = 53.95
+lon = 25.6
+heading = 270
+
+[[unit]]
+name = "Zoopark SNAR"
+platform = "dbs:ground:snar-10m1"
+side = "red"
+count = 2
+lat = 54.63
+lon = 21.7
+emcon = "radars"
+
+[[unit]]
+name = "SNAR Grodno"
+platform = "dbs:ground:snar-10m1"
+side = "red"
+count = 2
+lat = 53.74
+lon = 24.3
+emcon = "radars"
+
+[[unit]]
+name = "Lancet A"
+platform = "dbs:ground:lancet-launcher"
+side = "red"
+count = 2
+lat = 54.573
+lon = 21.8533
+
+[[unit]]
+name = "Lancet B"
+platform = "dbs:ground:lancet-launcher"
+side = "red"
+count = 2
+lat = 54.573
+lon = 21.9467
+
+[[unit]]
+name = "Lancet C"
+platform = "dbs:ground:lancet-launcher"
+side = "red"
+count = 2
+lat = 54.627
+lon = 21.8533
+
+[[unit]]
+name = "Geran A"
+platform = "dbs:ground:geran-2-launcher"
+side = "red"
+count = 2
+lat = 53.873
+lon = 25.3541
+
+[[unit]]
+name = "Geran B"
+platform = "dbs:ground:geran-2-launcher"
+side = "red"
+count = 2
+lat = 53.873
+lon = 25.4459
+
+# Défense aérienne en couches
+
+[[formation]]
+name = "Division S-400 Kaliningrad"
+formation = "dbs:formation:ru-s-400-battalion"
+side = "red"
+lat = 54.72
+lon = 20.6
+heading = 220
+
+[[formation]]
+name = "Division S-400 Biélorussie"
+formation = "dbs:formation:ru-s-400-battalion"
+side = "red"
+lat = 53.7
+lon = 25.1
+heading = 270
+
+[[unit]]
+name = "S-300PS"
+platform = "dbs:ground:s-300ps-tel"
+side = "red"
+count = 4
+lat = 54.86
+lon = 21.1
+
+[[unit]]
+name = "Tin Shield"
+platform = "dbs:ground:36d6"
+side = "red"
+lat = 54.865
+lon = 21.13
+
+[[unit]]
+name = "Flap Lid"
+platform = "dbs:ground:5n63s"
+side = "red"
+lat = 54.858
+lon = 21.12
+
+[[unit]]
+name = "Clam Shell"
+platform = "dbs:ground:76n6"
+side = "red"
+lat = 54.862
+lon = 21.14
+
+[[unit]]
+name = "Kupol 1"
+platform = "dbs:ground:9s18m1"
+side = "red"
+lat = 54.58
+lon = 21.98
+
+[[unit]]
+name = "Kupol 2"
+platform = "dbs:ground:9s18m1"
+side = "red"
+lat = 53.76
+lon = 24.05
+
+[[unit]]
+name = "Buk 1"
+platform = "dbs:ground:buk-m1-2"
+side = "red"
+lat = 54.59
+lon = 21.98
+
+[[unit]]
+name = "Buk 2"
+platform = "dbs:ground:buk-m1-2"
+side = "red"
+lat = 54.6
+lon = 22.01
+
+[[unit]]
+name = "Buk 3"
+platform = "dbs:ground:buk-m1-2"
+side = "red"
+lat = 54.58
+lon = 22.04
+
+[[unit]]
+name = "Buk 4"
+platform = "dbs:ground:buk-m1-2"
+side = "red"
+lat = 54.59
+lon = 21.99
+
+[[unit]]
+name = "Buk 5"
+platform = "dbs:ground:buk-m1-2"
+side = "red"
+lat = 54.6
+lon = 22.02
+
+[[unit]]
+name = "Buk 6"
+platform = "dbs:ground:buk-m1-2"
+side = "red"
+lat = 54.58
+lon = 22.05
+
+[[unit]]
+name = "Buk 7"
+platform = "dbs:ground:buk-m1-2"
+side = "red"
+lat = 53.76
+lon = 24.03
+
+[[unit]]
+name = "Buk 8"
+platform = "dbs:ground:buk-m1-2"
+side = "red"
+lat = 53.75
+lon = 24.06
+
+[[unit]]
+name = "Buk 9"
+platform = "dbs:ground:buk-m1-2"
+side = "red"
+lat = 53.76
+lon = 24.09
+
+[[unit]]
+name = "Buk 10"
+platform = "dbs:ground:buk-m1-2"
+side = "red"
+lat = 53.75
+lon = 24.12
+
+[[unit]]
+name = "Tor A"
+platform = "dbs:ground:tor-m2"
+side = "red"
+count = 2
+lat = 54.4719
+lon = 21.9135
+
+[[unit]]
+name = "Tor B"
+platform = "dbs:ground:tor-m2"
+side = "red"
+count = 2
+lat = 54.4719
+lon = 22.1
+
+[[unit]]
+name = "Tor C"
+platform = "dbs:ground:tor-m2"
+side = "red"
+count = 2
+lat = 54.4719
+lon = 22.2865
+
+[[unit]]
+name = "Tor D"
+platform = "dbs:ground:tor-m2"
+side = "red"
+count = 2
+lat = 54.58
+lon = 21.9135
+
+[[unit]]
+name = "Tor E"
+platform = "dbs:ground:tor-m2"
+side = "red"
+count = 2
+lat = 54.58
+lon = 22.1
+
+[[unit]]
+name = "Tor F"
+platform = "dbs:ground:tor-m2"
+side = "red"
+count = 2
+lat = 54.58
+lon = 22.2865
+
+[[unit]]
+name = "Tor G"
+platform = "dbs:ground:tor-m2"
+side = "red"
+count = 2
+lat = 54.6881
+lon = 21.9135
+
+[[unit]]
+name = "Tor H"
+platform = "dbs:ground:tor-m2"
+side = "red"
+count = 2
+lat = 54.6881
+lon = 22.1
+
+[[unit]]
+name = "Tor Grodno A"
+platform = "dbs:ground:tor-m2"
+side = "red"
+count = 2
+lat = 53.675
+lon = 24.0739
+
+[[unit]]
+name = "Tor Grodno B"
+platform = "dbs:ground:tor-m2"
+side = "red"
+count = 2
+lat = 53.675
+lon = 24.2261
+
+[[unit]]
+name = "Tor Grodno C"
+platform = "dbs:ground:tor-m2"
+side = "red"
+count = 2
+lat = 53.765
+lon = 24.0739
+
+[[unit]]
+name = "Pantsir A"
+platform = "dbs:ground:pantsir-s1"
+side = "red"
+count = 2
+lat = 54.5739
+lon = 20.4817
+
+[[unit]]
+name = "Pantsir B"
+platform = "dbs:ground:pantsir-s1"
+side = "red"
+count = 2
+lat = 54.5739
+lon = 20.7
+
+[[unit]]
+name = "Pantsir C"
+platform = "dbs:ground:pantsir-s1"
+side = "red"
+count = 2
+lat = 54.5739
+lon = 20.9183
+
+[[unit]]
+name = "Pantsir D"
+platform = "dbs:ground:pantsir-s1"
+side = "red"
+count = 2
+lat = 54.7
+lon = 20.4817
+
+[[unit]]
+name = "Pantsir E"
+platform = "dbs:ground:pantsir-s1"
+side = "red"
+count = 2
+lat = 54.7
+lon = 20.7
+
+[[unit]]
+name = "Pantsir F"
+platform = "dbs:ground:pantsir-s1"
+side = "red"
+count = 2
+lat = 54.7
+lon = 20.9183
+
+[[unit]]
+name = "Pantsir Biélorussie A"
+platform = "dbs:ground:pantsir-s1"
+side = "red"
+count = 2
+lat = 53.7459
+lon = 25.1085
+
+[[unit]]
+name = "Pantsir Biélorussie B"
+platform = "dbs:ground:pantsir-s1"
+side = "red"
+count = 2
+lat = 53.7459
+lon = 25.2915
+
+[[unit]]
+name = "Pantsir Biélorussie C"
+platform = "dbs:ground:pantsir-s1"
+side = "red"
+count = 2
+lat = 53.8541
+lon = 25.1085
+
+[[unit]]
+name = "Igla-S A"
+platform = "dbs:ground:igla-s-team"
+side = "red"
+count = 4
+lat = 54.4699
+lon = 22.0446
+
+[[unit]]
+name = "Igla-S B"
+platform = "dbs:ground:igla-s-team"
+side = "red"
+count = 4
+lat = 54.4699
+lon = 22.2
+
+[[unit]]
+name = "Igla-S C"
+platform = "dbs:ground:igla-s-team"
+side = "red"
+count = 4
+lat = 54.4699
+lon = 22.3554
+
+[[unit]]
+name = "Igla-S D"
+platform = "dbs:ground:igla-s-team"
+side = "red"
+count = 4
+lat = 54.56
+lon = 22.0446
+
+[[unit]]
+name = "Igla-S E"
+platform = "dbs:ground:igla-s-team"
+side = "red"
+count = 4
+lat = 54.56
+lon = 22.2
+
+[[unit]]
+name = "Verba A"
+platform = "dbs:ground:verba-team"
+side = "red"
+count = 4
+lat = 53.675
+lon = 24.0239
+
+[[unit]]
+name = "Verba B"
+platform = "dbs:ground:verba-team"
+side = "red"
+count = 4
+lat = 53.675
+lon = 24.1761
+
+[[unit]]
+name = "Verba C"
+platform = "dbs:ground:verba-team"
+side = "red"
+count = 4
+lat = 53.765
+lon = 24.0239
+
+[[unit]]
+name = "Verba D"
+platform = "dbs:ground:verba-team"
+side = "red"
+count = 4
+lat = 53.765
+lon = 24.1761
+
+[[unit]]
+name = "Kornet A"
+platform = "dbs:ground:kornet-team"
+side = "red"
+count = 4
+lat = 54.4119
+lon = 22.1137
+
+[[unit]]
+name = "Kornet B"
+platform = "dbs:ground:kornet-team"
+side = "red"
+count = 4
+lat = 54.4119
+lon = 22.3
+
+[[unit]]
+name = "Kornet C"
+platform = "dbs:ground:kornet-team"
+side = "red"
+count = 4
+lat = 54.4119
+lon = 22.4863
+
+[[unit]]
+name = "Kornet D"
+platform = "dbs:ground:kornet-team"
+side = "red"
+count = 4
+lat = 54.52
+lon = 22.1137
+
+[[unit]]
+name = "Kornet E"
+platform = "dbs:ground:kornet-team"
+side = "red"
+count = 4
+lat = 54.52
+lon = 22.3
+
+[[unit]]
+name = "Kornet F"
+platform = "dbs:ground:kornet-team"
+side = "red"
+count = 4
+lat = 54.52
+lon = 22.4863
+
+[[unit]]
+name = "Kornet G"
+platform = "dbs:ground:kornet-team"
+side = "red"
+count = 4
+lat = 54.6281
+lon = 22.1137
+
+[[unit]]
+name = "Kornet H"
+platform = "dbs:ground:kornet-team"
+side = "red"
+count = 4
+lat = 54.6281
+lon = 22.3
+
+[[unit]]
+name = "Kornet Grodno A"
+platform = "dbs:ground:kornet-team"
+side = "red"
+count = 4
+lat = 53.635
+lon = 23.9739
+
+[[unit]]
+name = "Kornet Grodno B"
+platform = "dbs:ground:kornet-team"
+side = "red"
+count = 4
+lat = 53.635
+lon = 24.1261
+
+[[unit]]
+name = "Kornet Grodno C"
+platform = "dbs:ground:kornet-team"
+side = "red"
+count = 4
+lat = 53.725
+lon = 23.9739
+
+[[unit]]
+name = "Kornet Grodno D"
+platform = "dbs:ground:kornet-team"
+side = "red"
+count = 4
+lat = 53.725
+lon = 24.1261
+
+# Défense côtière
+
+[[unit]]
+name = "Bastion"
+platform = "dbs:ground:k-340p"
+side = "red"
+count = 4
+lat = 54.9
+lon = 20.25
+
+[[unit]]
+name = "Bal"
+platform = "dbs:ground:bal-launcher"
+side = "red"
+count = 4
+lat = 54.88
+lon = 20.05
+
+# Aviation
+
+[[unit]]
+name = "Mainstay"
+platform = "dbs:aircraft:a-50u"
+side = "red"
+base = "Chkalovsk"
+alt_m = 9000
+patrol = "Orbite A-50"
+roe = "tenues"
+
+[[unit]]
+name = "Mainstay Bie"
+platform = "dbs:aircraft:a-50u"
+side = "red"
+base = "Baranovichi"
+alt_m = 9000
+patrol = "Orbite A-50 Biélorussie"
+roe = "tenues"
+
+[[unit]]
+name = "Sokol"
+platform = "dbs:aircraft:su-35s"
+side = "red"
+count = 12
+base = "Chkalovsk"
+alt_m = 9000
+
+[[unit]]
+name = "Sokol Lida"
+platform = "dbs:aircraft:su-35s"
+side = "red"
+count = 12
+base = "Lida"
+alt_m = 9000
+
+[[unit]]
+name = "Flanker"
+platform = "dbs:aircraft:su-30sm"
+side = "red"
+count = 10
+base = "Tcherniakhovsk"
+alt_m = 8000
+
+[[unit]]
+name = "Flanker-H"
+platform = "dbs:aircraft:su-30sm2"
+side = "red"
+count = 8
+base = "Donskoye"
+alt_m = 8000
+
+[[unit]]
+name = "Flanker Bie"
+platform = "dbs:aircraft:su-30sm"
+side = "red"
+count = 8
+base = "Baranovichi"
+alt_m = 8000
+
+[[unit]]
+name = "Su-27SM"
+platform = "dbs:aircraft:su-27sm"
+side = "red"
+count = 8
+base = "Lida"
+alt_m = 9000
+
+[[unit]]
+name = "Foxhound"
+platform = "dbs:aircraft:mig-31bm"
+side = "red"
+count = 6
+base = "Baranovichi"
+alt_m = 12000
+
+[[unit]]
+name = "Fulcrum"
+platform = "dbs:aircraft:mig-29"
+side = "red"
+count = 6
+base = "Baranovichi"
+alt_m = 8000
+
+[[unit]]
+name = "Utka"
+platform = "dbs:aircraft:su-34"
+side = "red"
+count = 16
+base = "Lida"
+alt_m = 6000
+
+[[unit]]
+name = "Utka Kaliningrad"
+platform = "dbs:aircraft:su-34"
+side = "red"
+count = 6
+base = "Chkalovsk"
+alt_m = 6000
+
+[[unit]]
+name = "Fencer"
+platform = "dbs:aircraft:su-24m"
+side = "red"
+count = 8
+base = "Chkalovsk"
+alt_m = 5000
+
+[[unit]]
+name = "Grach"
+platform = "dbs:aircraft:su-25sm3"
+side = "red"
+count = 12
+base = "Lida"
+alt_m = 3000
+
+[[unit]]
+name = "Backfire"
+platform = "dbs:aircraft:tu-22m3"
+side = "red"
+count = 6
+base = "Pskov"
+alt_m = 10000
+
+[[unit]]
+name = "Bear"
+platform = "dbs:aircraft:tu-95ms"
+side = "red"
+count = 4
+base = "Pskov"
+alt_m = 10000
+
+[[unit]]
+name = "Blackjack"
+platform = "dbs:aircraft:tu-160"
+side = "red"
+count = 2
+base = "Pskov"
+alt_m = 11000
+
+[[unit]]
+name = "May"
+platform = "dbs:aircraft:il-38n"
+side = "red"
+count = 2
+base = "Donskoye"
+alt_m = 3000
+patrol = "Orbite Il-38"
+
+[[unit]]
+name = "Candid"
+platform = "dbs:aircraft:il-76md"
+side = "red"
+count = 4
+base = "Lida"
+alt_m = 7000
+
+[[unit]]
+name = "Alligator"
+platform = "dbs:aircraft:ka-52"
+side = "red"
+count = 12
+base = "Tcherniakhovsk"
+alt_m = 150
+
+[[unit]]
+name = "Havoc"
+platform = "dbs:aircraft:mi-28n"
+side = "red"
+count = 8
+base = "Lida"
+alt_m = 150
+
+[[unit]]
+name = "Helix ASM"
+platform = "dbs:aircraft:ka-27pl"
+side = "red"
+count = 4
+base = "Donskoye"
+alt_m = 200
+
+[[unit]]
+name = "Helix B"
+platform = "dbs:aircraft:ka-29"
+side = "red"
+count = 4
+base = "Donskoye"
+alt_m = 200
+
+[[unit]]
+name = "Orlan"
+platform = "dbs:aircraft:orlan-10"
+side = "red"
+count = 12
+base = "Tcherniakhovsk"
+alt_m = 1500
+
+[[unit]]
+name = "Forpost"
+platform = "dbs:aircraft:forpost-r"
+side = "red"
+count = 4
+base = "Lida"
+alt_m = 4000
+
+# Flotte de la Baltique (sortie de Baltiysk) et flottille du golfe de Finlande
+
+[[unit]]
+name = "Admiral Essen"
+platform = "dbs:surface:admiral-grigorovich"
+side = "red"
+lat = 55.2
+lon = 19.4
+speed_kt = 16
+
+[[unit]]
+name = "Admiral Makarov"
+platform = "dbs:surface:admiral-grigorovich"
+side = "red"
+lat = 55.25
+lon = 19.55
+speed_kt = 16
+
+[[unit]]
+name = "Neustrashimy"
+platform = "dbs:surface:neustrashimy"
+side = "red"
+lat = 55.1
+lon = 19.3
+speed_kt = 14
+
+[[unit]]
+name = "Yaroslav Mudry"
+platform = "dbs:surface:neustrashimy"
+side = "red"
+lat = 55.15
+lon = 19.7
+speed_kt = 14
+
+[[unit]]
+name = "Steregushchiy 1"
+platform = "dbs:surface:steregushchiy"
+side = "red"
+lat = 54.95
+lon = 19.45
+speed_kt = 18
+
+[[unit]]
+name = "Steregushchiy 2"
+platform = "dbs:surface:steregushchiy"
+side = "red"
+lat = 55.0
+lon = 19.65
+speed_kt = 18
+
+[[unit]]
+name = "Steregushchiy 3"
+platform = "dbs:surface:steregushchiy"
+side = "red"
+lat = 55.05
+lon = 19.2
+speed_kt = 18
+
+[[unit]]
+name = "Steregushchiy 4"
+platform = "dbs:surface:steregushchiy"
+side = "red"
+lat = 55.3
+lon = 19.8
+speed_kt = 18
+
+[[unit]]
+name = "Buyan-M 1"
+platform = "dbs:surface:buyan-m"
+side = "red"
+lat = 54.85
+lon = 19.55
+
+[[unit]]
+name = "Buyan-M 2"
+platform = "dbs:surface:buyan-m"
+side = "red"
+lat = 54.9
+lon = 19.7
+
+[[unit]]
+name = "Buyan-M 3"
+platform = "dbs:surface:buyan-m"
+side = "red"
+lat = 59.95
+lon = 27.2
+
+[[unit]]
+name = "Buyan-M 4"
+platform = "dbs:surface:buyan-m"
+side = "red"
+lat = 59.9
+lon = 26.9
+
+[[unit]]
+name = "Karakurt 1"
+platform = "dbs:surface:karakurt"
+side = "red"
+lat = 54.88
+lon = 19.4
+
+[[unit]]
+name = "Karakurt 2"
+platform = "dbs:surface:karakurt"
+side = "red"
+lat = 55.4
+lon = 19.9
+
+[[unit]]
+name = "Karakurt 3"
+platform = "dbs:surface:karakurt"
+side = "red"
+lat = 59.92
+lon = 27.5
+
+[[unit]]
+name = "Karakurt 4"
+platform = "dbs:surface:karakurt"
+side = "red"
+lat = 60.0
+lon = 26.6
+
+[[unit]]
+name = "Patrouilleur 22160 1"
+platform = "dbs:surface:project-22160"
+side = "red"
+lat = 55.45
+lon = 19.2
+
+[[unit]]
+name = "Patrouilleur 22160 2"
+platform = "dbs:surface:project-22160"
+side = "red"
+lat = 59.85
+lon = 26.3
+
+[[unit]]
+name = "Ropoucha 1"
+platform = "dbs:surface:ropucha"
+side = "red"
+lat = 54.8
+lon = 19.5
+
+[[unit]]
+name = "Ropoucha 2"
+platform = "dbs:surface:ropucha"
+side = "red"
+lat = 54.82
+lon = 19.62
+
+[[unit]]
+name = "Ropoucha 3"
+platform = "dbs:surface:ropucha"
+side = "red"
+lat = 54.84
+lon = 19.74
+
+[[unit]]
+name = "Alexandrit 1"
+platform = "dbs:surface:alexandrit"
+side = "red"
+lat = 54.78
+lon = 19.35
+
+[[unit]]
+name = "Alexandrit 2"
+platform = "dbs:surface:alexandrit"
+side = "red"
+lat = 54.76
+lon = 19.45
+
+[[unit]]
+name = "Alexandrit 3"
+platform = "dbs:surface:alexandrit"
+side = "red"
+lat = 55.0
+lon = 19.0
+
+[[unit]]
+name = "Varchavianka 1"
+platform = "dbs:subsurface:project-636-3"
+side = "red"
+lat = 55.7
+lon = 18.9
+depth_m = 60
+speed_kt = 5
+
+[[unit]]
+name = "Varchavianka 2"
+platform = "dbs:subsurface:project-636-3"
+side = "red"
+lat = 55.9
+lon = 19.6
+depth_m = 60
+speed_kt = 5
+
+[[unit]]
+name = "Varchavianka 3"
+platform = "dbs:subsurface:project-636-3"
+side = "red"
+lat = 56.1
+lon = 18.7
+depth_m = 60
+speed_kt = 5
+
+[[unit]]
+name = "Varchavianka 4"
+platform = "dbs:subsurface:project-636-3"
+side = "red"
+lat = 55.5
+lon = 18.4
+depth_m = 60
+speed_kt = 5
+
+[[unit]]
+name = "Kilo 1"
+platform = "dbs:subsurface:project-877"
+side = "red"
+lat = 55.3
+lon = 18.6
+depth_m = 50
+speed_kt = 4
+
+[[unit]]
+name = "Kilo 2"
+platform = "dbs:subsurface:project-877"
+side = "red"
+lat = 59.7
+lon = 25.8
+depth_m = 50
+speed_kt = 4
+
+# ================================ BLEU : OTAN (IA) ================================
+
+# Postes de commandement, installations des bases (attaquables, cibles planifiées du rouge)
+
+[[unit]]
+name = "PC Corps multinational Nord-Est"
+platform = "dbs:facility:command-bunker"
+side = "blue"
+lat = 53.95
+lon = 21.9
+
+[[unit]]
+name = "PC Division lituanienne"
+platform = "dbs:facility:command-bunker"
+side = "blue"
+lat = 54.9
+lon = 23.9
+
+[[unit]]
+name = "Piste Malbork"
+platform = "dbs:facility:runway"
+side = "blue"
+lat = 54.027
+lon = 19.134
+
+[[unit]]
+name = "Abris Malbork"
+platform = "dbs:facility:aircraft-shelter"
+side = "blue"
+count = 8
+lat = 54.033
+lon = 19.144
+
+[[unit]]
+name = "Cuve Malbork"
+platform = "dbs:facility:fuel-tank"
+side = "blue"
+count = 2
+lat = 54.022
+lon = 19.146
+
+[[unit]]
+name = "Dépôt Malbork"
+platform = "dbs:facility:warehouse"
+side = "blue"
+count = 2
+lat = 54.021
+lon = 19.124
+
+[[unit]]
+name = "Piste Šiauliai"
+platform = "dbs:facility:runway"
+side = "blue"
+lat = 55.894
+lon = 23.395
+
+[[unit]]
+name = "Abris Šiauliai"
+platform = "dbs:facility:aircraft-shelter"
+side = "blue"
+count = 8
+lat = 55.9
+lon = 23.405
+
+[[unit]]
+name = "Cuve Šiauliai"
+platform = "dbs:facility:fuel-tank"
+side = "blue"
+count = 2
+lat = 55.889
+lon = 23.407
+
+[[unit]]
+name = "Dépôt Šiauliai"
+platform = "dbs:facility:warehouse"
+side = "blue"
+count = 2
+lat = 55.888
+lon = 23.385
+
+[[unit]]
+name = "Piste Łask"
+platform = "dbs:facility:runway"
+side = "blue"
+lat = 51.552
+lon = 19.179
+
+[[unit]]
+name = "Abris Łask"
+platform = "dbs:facility:aircraft-shelter"
+side = "blue"
+count = 8
+lat = 51.558
+lon = 19.189
+
+[[unit]]
+name = "Cuve Łask"
+platform = "dbs:facility:fuel-tank"
+side = "blue"
+count = 2
+lat = 51.547
+lon = 19.191
+
+[[unit]]
+name = "Dépôt Łask"
+platform = "dbs:facility:warehouse"
+side = "blue"
+count = 2
+lat = 51.546
+lon = 19.169
+
+[[unit]]
+name = "Hangars Malbork"
+platform = "dbs:facility:hangar"
+side = "blue"
+count = 2
+lat = 54.032
+lon = 19.15
+
+[[unit]]
+name = "Casernes Orzysz"
+platform = "dbs:facility:barracks"
+side = "blue"
+count = 3
+lat = 53.81
+lon = 21.95
+
+# Couloir de Suwałki (Pologne, États-Unis, Allemagne)
+
+[[formation]]
+name = "1re Kompania Leopard 2PL"
+formation = "dbs:formation:pl-leopard-2pl-company"
+side = "blue"
+lat = 54.2
+lon = 22.55
+heading = 330
+
+[[formation]]
+name = "2e Kompania Leopard 2PL"
+formation = "dbs:formation:pl-leopard-2pl-company"
+side = "blue"
+lat = 54.15
+lon = 22.7333
+heading = 330
+
+[[formation]]
+name = "3e Kompania Leopard 2PL"
+formation = "dbs:formation:pl-leopard-2pl-company"
+side = "blue"
+lat = 54.1
+lon = 22.9167
+heading = 330
+
+[[formation]]
+name = "4e Kompania Leopard 2PL"
+formation = "dbs:formation:pl-leopard-2pl-company"
+side = "blue"
+lat = 54.05
+lon = 23.1
+heading = 330
+
+[[formation]]
+name = "1re Kompania Borsuk"
+formation = "dbs:formation:pl-borsuk-company"
+side = "blue"
+lat = 54.15
+lon = 22.45
+heading = 330
+
+[[formation]]
+name = "2e Kompania Borsuk"
+formation = "dbs:formation:pl-borsuk-company"
+side = "blue"
+lat = 54.0933
+lon = 22.6333
+heading = 330
+
+[[formation]]
+name = "3e Kompania Borsuk"
+formation = "dbs:formation:pl-borsuk-company"
+side = "blue"
+lat = 54.0367
+lon = 22.8167
+heading = 330
+
+[[formation]]
+name = "4e Kompania Borsuk"
+formation = "dbs:formation:pl-borsuk-company"
+side = "blue"
+lat = 53.98
+lon = 23.0
+heading = 330
+
+[[formation]]
+name = "1re Kompania Rosomak"
+formation = "dbs:formation:pl-rosomak-company"
+side = "blue"
+lat = 54.05
+lon = 22.6
+heading = 330
+
+[[formation]]
+name = "2e Kompania Rosomak"
+formation = "dbs:formation:pl-rosomak-company"
+side = "blue"
+lat = 54.0167
+lon = 22.8167
+heading = 330
+
+[[formation]]
+name = "3e Kompania Rosomak"
+formation = "dbs:formation:pl-rosomak-company"
+side = "blue"
+lat = 53.9833
+lon = 23.0333
+heading = 330
+
+[[formation]]
+name = "4e Kompania Rosomak"
+formation = "dbs:formation:pl-rosomak-company"
+side = "blue"
+lat = 53.95
+lon = 23.25
+heading = 330
+
+[[formation]]
+name = "1re Co M1A2"
+formation = "dbs:formation:us-m1a2-sepv3-company"
+side = "blue"
+lat = 54.1
+lon = 22.7
+heading = 120
+
+[[formation]]
+name = "2e Co M1A2"
+formation = "dbs:formation:us-m1a2-sepv3-company"
+side = "blue"
+lat = 54.05
+lon = 22.9
+heading = 120
+
+[[formation]]
+name = "3e Co M1A2"
+formation = "dbs:formation:us-m1a2-sepv3-company"
+side = "blue"
+lat = 54.0
+lon = 23.1
+heading = 120
+
+[[formation]]
+name = "4e Co M1A2"
+formation = "dbs:formation:us-m1a2-sepv3-company"
+side = "blue"
+lat = 53.95
+lon = 23.3
+heading = 120
+
+[[formation]]
+name = "1re Panzerkompanie 2A6"
+formation = "dbs:formation:de-leopard-2a6-company"
+side = "blue"
+lat = 54.3
+lon = 22.95
+heading = 330
+
+[[formation]]
+name = "2e Panzerkompanie 2A6"
+formation = "dbs:formation:de-leopard-2a6-company"
+side = "blue"
+lat = 54.275
+lon = 23.125
+heading = 330
+
+[[formation]]
+name = "3e Panzerkompanie 2A6"
+formation = "dbs:formation:de-leopard-2a6-company"
+side = "blue"
+lat = 54.25
+lon = 23.3
+heading = 330
+
+[[unit]]
+name = "K2 A"
+platform = "dbs:ground:k2"
+side = "blue"
+count = 4
+lat = 53.8779
+lon = 22.2775
+
+[[unit]]
+name = "K2 B"
+platform = "dbs:ground:k2"
+side = "blue"
+count = 4
+lat = 53.8779
+lon = 22.4
+
+[[unit]]
+name = "K2 C"
+platform = "dbs:ground:k2"
+side = "blue"
+count = 4
+lat = 53.8779
+lon = 22.5225
+
+[[unit]]
+name = "K2 D"
+platform = "dbs:ground:k2"
+side = "blue"
+count = 4
+lat = 53.95
+lon = 22.2775
+
+[[unit]]
+name = "K2 E"
+platform = "dbs:ground:k2"
+side = "blue"
+count = 4
+lat = 53.95
+lon = 22.4
+
+[[unit]]
+name = "K2 F"
+platform = "dbs:ground:k2"
+side = "blue"
+count = 4
+lat = 53.95
+lon = 22.5225
+
+[[unit]]
+name = "Stryker A"
+platform = "dbs:ground:stryker-m1126"
+side = "blue"
+count = 4
+lat = 53.9279
+lon = 22.7774
+
+[[unit]]
+name = "Stryker B"
+platform = "dbs:ground:stryker-m1126"
+side = "blue"
+count = 4
+lat = 53.9279
+lon = 22.9
+
+[[unit]]
+name = "Stryker C"
+platform = "dbs:ground:stryker-m1126"
+side = "blue"
+count = 4
+lat = 53.9279
+lon = 23.0226
+
+[[unit]]
+name = "Stryker D"
+platform = "dbs:ground:stryker-m1126"
+side = "blue"
+count = 4
+lat = 54.0
+lon = 22.7774
+
+[[unit]]
+name = "Stryker E"
+platform = "dbs:ground:stryker-m1126"
+side = "blue"
+count = 4
+lat = 54.0
+lon = 22.9
+
+[[unit]]
+name = "Stryker F"
+platform = "dbs:ground:stryker-m1126"
+side = "blue"
+count = 4
+lat = 54.0
+lon = 23.0226
+
+[[unit]]
+name = "Bradley A"
+platform = "dbs:ground:m2a3-bradley"
+side = "blue"
+count = 4
+lat = 53.864
+lon = 23.0388
+
+[[unit]]
+name = "Bradley B"
+platform = "dbs:ground:m2a3-bradley"
+side = "blue"
+count = 4
+lat = 53.864
+lon = 23.1612
+
+[[unit]]
+name = "Bradley C"
+platform = "dbs:ground:m2a3-bradley"
+side = "blue"
+count = 4
+lat = 53.936
+lon = 23.0388
+
+[[unit]]
+name = "Bradley D"
+platform = "dbs:ground:m2a3-bradley"
+side = "blue"
+count = 4
+lat = 53.936
+lon = 23.1612
+
+[[unit]]
+name = "Puma A"
+platform = "dbs:ground:puma"
+side = "blue"
+count = 4
+lat = 54.253
+lon = 23.0537
+
+[[unit]]
+name = "Puma B"
+platform = "dbs:ground:puma"
+side = "blue"
+count = 4
+lat = 54.253
+lon = 23.1463
+
+[[unit]]
+name = "Puma C"
+platform = "dbs:ground:puma"
+side = "blue"
+count = 4
+lat = 54.307
+lon = 23.0537
+
+# Lituanie (brigade allemande, groupement OTAN, Lituaniens)
+
+[[formation]]
+name = "5e Kompania Leopard 2PL Lit"
+formation = "dbs:formation:pl-leopard-2pl-company"
+side = "blue"
+lat = 54.6
+lon = 23.5
+heading = 260
+
+[[formation]]
+name = "6e Kompania Leopard 2PL Lit"
+formation = "dbs:formation:pl-leopard-2pl-company"
+side = "blue"
+lat = 54.55
+lon = 23.8
+heading = 260
+
+[[unit]]
+name = "Vilkas A"
+platform = "dbs:ground:vilkas"
+side = "blue"
+count = 4
+lat = 54.5479
+lon = 23.4755
+
+[[unit]]
+name = "Vilkas B"
+platform = "dbs:ground:vilkas"
+side = "blue"
+count = 4
+lat = 54.5479
+lon = 23.6
+
+[[unit]]
+name = "Vilkas C"
+platform = "dbs:ground:vilkas"
+side = "blue"
+count = 4
+lat = 54.5479
+lon = 23.7245
+
+[[unit]]
+name = "Vilkas D"
+platform = "dbs:ground:vilkas"
+side = "blue"
+count = 4
+lat = 54.62
+lon = 23.4755
+
+[[unit]]
+name = "Vilkas E"
+platform = "dbs:ground:vilkas"
+side = "blue"
+count = 4
+lat = 54.62
+lon = 23.6
+
+[[unit]]
+name = "Vilkas F"
+platform = "dbs:ground:vilkas"
+side = "blue"
+count = 4
+lat = 54.62
+lon = 23.7245
+
+[[unit]]
+name = "CV9035NL A"
+platform = "dbs:ground:cv9035nl"
+side = "blue"
+count = 4
+lat = 54.773
+lon = 23.6531
+
+[[unit]]
+name = "CV9035NL B"
+platform = "dbs:ground:cv9035nl"
+side = "blue"
+count = 4
+lat = 54.773
+lon = 23.7469
+
+[[unit]]
+name = "CV9035NL C"
+platform = "dbs:ground:cv9035nl"
+side = "blue"
+count = 4
+lat = 54.827
+lon = 23.6531
+
+[[unit]]
+name = "Strv 122 A"
+platform = "dbs:ground:strv-122"
+side = "blue"
+count = 4
+lat = 54.723
+lon = 23.3532
+
+[[unit]]
+name = "Strv 122 B"
+platform = "dbs:ground:strv-122"
+side = "blue"
+count = 4
+lat = 54.723
+lon = 23.4468
+
+[[unit]]
+name = "Strv 122 C"
+platform = "dbs:ground:strv-122"
+side = "blue"
+count = 4
+lat = 54.777
+lon = 23.3532
+
+[[unit]]
+name = "CV9040C A"
+platform = "dbs:ground:cv9040c"
+side = "blue"
+count = 4
+lat = 54.673
+lon = 23.2532
+
+[[unit]]
+name = "CV9040C B"
+platform = "dbs:ground:cv9040c"
+side = "blue"
+count = 4
+lat = 54.673
+lon = 23.3468
+
+[[unit]]
+name = "CV9040C C"
+platform = "dbs:ground:cv9040c"
+side = "blue"
+count = 4
+lat = 54.727
+lon = 23.2532
+
+[[unit]]
+name = "Leopard 2A6 Lit A"
+platform = "dbs:ground:leopard-2a6"
+side = "blue"
+count = 4
+lat = 54.473
+lon = 24.1535
+
+[[unit]]
+name = "Leopard 2A6 Lit B"
+platform = "dbs:ground:leopard-2a6"
+side = "blue"
+count = 4
+lat = 54.473
+lon = 24.2465
+
+[[unit]]
+name = "Leopard 2A6 Lit C"
+platform = "dbs:ground:leopard-2a6"
+side = "blue"
+count = 4
+lat = 54.527
+lon = 24.1535
+
+[[unit]]
+name = "Boxer A"
+platform = "dbs:ground:boxer-gtk"
+side = "blue"
+count = 4
+lat = 54.523
+lon = 24.3534
+
+[[unit]]
+name = "Boxer B"
+platform = "dbs:ground:boxer-gtk"
+side = "blue"
+count = 4
+lat = 54.523
+lon = 24.4466
+
+[[unit]]
+name = "Boxer C"
+platform = "dbs:ground:boxer-gtk"
+side = "blue"
+count = 4
+lat = 54.577
+lon = 24.3534
+
+[[unit]]
+name = "Boxer D"
+platform = "dbs:ground:boxer-gtk"
+side = "blue"
+count = 4
+lat = 54.577
+lon = 24.4466
+
+[[unit]]
+name = "Fennek A"
+platform = "dbs:ground:fennek"
+side = "blue"
+count = 4
+lat = 54.373
+lon = 23.7536
+
+[[unit]]
+name = "Fennek B"
+platform = "dbs:ground:fennek"
+side = "blue"
+count = 4
+lat = 54.373
+lon = 23.8464
+
+# Nord de la Pologne face à Kaliningrad (Olsztyn, Elbląg)
+
+[[formation]]
+name = "5e Kompania Rosomak Nord"
+formation = "dbs:formation:pl-rosomak-company"
+side = "blue"
+lat = 54.25
+lon = 20.2
+heading = 0
+
+[[formation]]
+name = "6e Kompania Rosomak Nord"
+formation = "dbs:formation:pl-rosomak-company"
+side = "blue"
+lat = 54.225
+lon = 20.7
+heading = 0
+
+[[formation]]
+name = "7e Kompania Rosomak Nord"
+formation = "dbs:formation:pl-rosomak-company"
+side = "blue"
+lat = 54.2
+lon = 21.2
+heading = 0
+
+[[formation]]
+name = "5e Kompania Borsuk Nord"
+formation = "dbs:formation:pl-borsuk-company"
+side = "blue"
+lat = 54.18
+lon = 20.6
+heading = 0
+
+[[formation]]
+name = "6e Kompania Borsuk Nord"
+formation = "dbs:formation:pl-borsuk-company"
+side = "blue"
+lat = 54.15
+lon = 21.4
+heading = 0
+
+[[unit]]
+name = "Challenger 2 A"
+platform = "dbs:ground:challenger-2"
+side = "blue"
+count = 4
+lat = 54.073
+lon = 19.8539
+
+[[unit]]
+name = "Challenger 2 B"
+platform = "dbs:ground:challenger-2"
+side = "blue"
+count = 4
+lat = 54.073
+lon = 19.9461
+
+[[unit]]
+name = "Challenger 2 C"
+platform = "dbs:ground:challenger-2"
+side = "blue"
+count = 4
+lat = 54.127
+lon = 19.8539
+
+[[unit]]
+name = "Warrior A"
+platform = "dbs:ground:warrior"
+side = "blue"
+count = 4
+lat = 54.023
+lon = 20.054
+
+[[unit]]
+name = "Warrior B"
+platform = "dbs:ground:warrior"
+side = "blue"
+count = 4
+lat = 54.023
+lon = 20.146
+
+[[unit]]
+name = "Warrior C"
+platform = "dbs:ground:warrior"
+side = "blue"
+count = 4
+lat = 54.077
+lon = 20.054
+
+[[unit]]
+name = "Leclerc A"
+platform = "dbs:ground:leclerc"
+side = "blue"
+count = 4
+lat = 53.973
+lon = 20.454
+
+[[unit]]
+name = "Leclerc B"
+platform = "dbs:ground:leclerc"
+side = "blue"
+count = 4
+lat = 53.973
+lon = 20.546
+
+[[unit]]
+name = "VBCI A"
+platform = "dbs:ground:vbci"
+side = "blue"
+count = 4
+lat = 53.923
+lon = 20.6541
+
+[[unit]]
+name = "VBCI B"
+platform = "dbs:ground:vbci"
+side = "blue"
+count = 4
+lat = 53.923
+lon = 20.7459
+
+[[unit]]
+name = "VBCI C"
+platform = "dbs:ground:vbci"
+side = "blue"
+count = 4
+lat = 53.977
+lon = 20.6541
+
+# Réserve (départ à T+4 h)
+
+[[formation]]
+name = "5e Co M1A2 réserve"
+formation = "dbs:formation:us-m1a2-sepv3-company"
+side = "blue"
+lat = 53.55
+lon = 22.2
+heading = 30
+delay_min = 240
+goto = [54.0, 22.8]
+
+[[formation]]
+name = "6e Co M1A2 réserve"
+formation = "dbs:formation:us-m1a2-sepv3-company"
+side = "blue"
+lat = 53.5
+lon = 22.5
+heading = 30
+delay_min = 240
+goto = [54.0, 22.8]
+
+[[unit]]
+name = "Bradley réserve A"
+platform = "dbs:ground:m2a3-bradley"
+side = "blue"
+count = 4
+lat = 53.493
+lon = 22.7545
+delay_min = 240
+goto = [53.95, 23.0]
+
+[[unit]]
+name = "Bradley réserve B"
+platform = "dbs:ground:m2a3-bradley"
+side = "blue"
+count = 4
+lat = 53.493
+lon = 22.8455
+delay_min = 240
+goto = [53.95, 23.0]
+
+[[unit]]
+name = "Bradley réserve C"
+platform = "dbs:ground:m2a3-bradley"
+side = "blue"
+count = 4
+lat = 53.547
+lon = 22.7545
+delay_min = 240
+goto = [53.95, 23.0]
+
+# Infanterie antichar et sol-air
+
+[[unit]]
+name = "Javelin A"
+platform = "dbs:ground:javelin-team"
+side = "blue"
+count = 4
+lat = 53.9719
+lon = 22.6657
+
+[[unit]]
+name = "Javelin B"
+platform = "dbs:ground:javelin-team"
+side = "blue"
+count = 4
+lat = 53.9719
+lon = 22.85
+
+[[unit]]
+name = "Javelin C"
+platform = "dbs:ground:javelin-team"
+side = "blue"
+count = 4
+lat = 53.9719
+lon = 23.0343
+
+[[unit]]
+name = "Javelin D"
+platform = "dbs:ground:javelin-team"
+side = "blue"
+count = 4
+lat = 54.08
+lon = 22.6657
+
+[[unit]]
+name = "Javelin E"
+platform = "dbs:ground:javelin-team"
+side = "blue"
+count = 4
+lat = 54.08
+lon = 22.85
+
+[[unit]]
+name = "Javelin F"
+platform = "dbs:ground:javelin-team"
+side = "blue"
+count = 4
+lat = 54.08
+lon = 23.0343
+
+[[unit]]
+name = "Javelin G"
+platform = "dbs:ground:javelin-team"
+side = "blue"
+count = 4
+lat = 54.1881
+lon = 22.6657
+
+[[unit]]
+name = "Javelin H"
+platform = "dbs:ground:javelin-team"
+side = "blue"
+count = 4
+lat = 54.1881
+lon = 22.85
+
+[[unit]]
+name = "Spike A"
+platform = "dbs:ground:spike-lr-team"
+side = "blue"
+count = 4
+lat = 54.5099
+lon = 23.3945
+
+[[unit]]
+name = "Spike B"
+platform = "dbs:ground:spike-lr-team"
+side = "blue"
+count = 4
+lat = 54.5099
+lon = 23.55
+
+[[unit]]
+name = "Spike C"
+platform = "dbs:ground:spike-lr-team"
+side = "blue"
+count = 4
+lat = 54.5099
+lon = 23.7055
+
+[[unit]]
+name = "Spike D"
+platform = "dbs:ground:spike-lr-team"
+side = "blue"
+count = 4
+lat = 54.6
+lon = 23.3945
+
+[[unit]]
+name = "Spike E"
+platform = "dbs:ground:spike-lr-team"
+side = "blue"
+count = 4
+lat = 54.6
+lon = 23.55
+
+[[unit]]
+name = "Spike F"
+platform = "dbs:ground:spike-lr-team"
+side = "blue"
+count = 4
+lat = 54.6
+lon = 23.7055
+
+[[unit]]
+name = "Stinger A"
+platform = "dbs:ground:stinger-team"
+side = "blue"
+count = 4
+lat = 53.9419
+lon = 22.5659
+
+[[unit]]
+name = "Stinger B"
+platform = "dbs:ground:stinger-team"
+side = "blue"
+count = 4
+lat = 53.9419
+lon = 22.75
+
+[[unit]]
+name = "Stinger C"
+platform = "dbs:ground:stinger-team"
+side = "blue"
+count = 4
+lat = 53.9419
+lon = 22.9341
+
+[[unit]]
+name = "Stinger D"
+platform = "dbs:ground:stinger-team"
+side = "blue"
+count = 4
+lat = 54.05
+lon = 22.5659
+
+[[unit]]
+name = "Stinger E"
+platform = "dbs:ground:stinger-team"
+side = "blue"
+count = 4
+lat = 54.05
+lon = 22.75
+
+[[unit]]
+name = "Stinger F"
+platform = "dbs:ground:stinger-team"
+side = "blue"
+count = 4
+lat = 54.05
+lon = 22.9341
+
+# Artillerie et lance-roquettes
+
+[[formation]]
+name = "1re Bateria Krab"
+formation = "dbs:formation:pl-krab-battery"
+side = "blue"
+lat = 53.9
+lon = 22.3
+heading = 330
+
+[[formation]]
+name = "2e Bateria Krab"
+formation = "dbs:formation:pl-krab-battery"
+side = "blue"
+lat = 53.875
+lon = 22.55
+heading = 330
+
+[[formation]]
+name = "3e Bateria Krab"
+formation = "dbs:formation:pl-krab-battery"
+side = "blue"
+lat = 53.85
+lon = 22.8
+heading = 330
+
+[[formation]]
+name = "1re Batterie PzH 2000"
+formation = "dbs:formation:de-pzh-2000-battery"
+side = "blue"
+lat = 54.4
+lon = 23.5
+heading = 300
+
+[[formation]]
+name = "2e Batterie PzH 2000"
+formation = "dbs:formation:de-pzh-2000-battery"
+side = "blue"
+lat = 54.35
+lon = 23.75
+heading = 300
+
+[[formation]]
+name = "1re Btry HIMARS"
+formation = "dbs:formation:us-himars-battery"
+side = "blue"
+lat = 53.85
+lon = 21.9
+heading = 330
+
+[[formation]]
+name = "2e Btry HIMARS"
+formation = "dbs:formation:us-himars-battery"
+side = "blue"
+lat = 53.8
+lon = 22.2
+heading = 330
+
+[[unit]]
+name = "K9 A"
+platform = "dbs:ground:k9"
+side = "blue"
+count = 6
+lat = 53.773
+lon = 22.5542
+
+[[unit]]
+name = "K9 B"
+platform = "dbs:ground:k9"
+side = "blue"
+count = 6
+lat = 53.773
+lon = 22.6458
+
+[[unit]]
+name = "Chunmoo A"
+platform = "dbs:ground:k239-chunmoo"
+side = "blue"
+count = 3
+lat = 53.673
+lon = 22.2543
+
+[[unit]]
+name = "Chunmoo B"
+platform = "dbs:ground:k239-chunmoo"
+side = "blue"
+count = 3
+lat = 53.673
+lon = 22.3457
+
+[[unit]]
+name = "Caesar"
+platform = "dbs:ground:caesar"
+side = "blue"
+count = 6
+lat = 54.1
+lon = 20.8
+
+[[unit]]
+name = "Archer"
+platform = "dbs:ground:archer"
+side = "blue"
+count = 6
+lat = 54.6
+lon = 23.9
+
+[[unit]]
+name = "AS-90"
+platform = "dbs:ground:as-90"
+side = "blue"
+count = 6
+lat = 54.12
+lon = 20.3
+
+# Défense aérienne en couches
+
+[[formation]]
+name = "1re Bateria Wisła"
+formation = "dbs:formation:pl-wisla-battery"
+side = "blue"
+lat = 53.95
+lon = 22.1
+heading = 0
+
+[[formation]]
+name = "2e Bateria Wisła"
+formation = "dbs:formation:pl-wisla-battery"
+side = "blue"
+lat = 54.7
+lon = 23.95
+heading = 0
+
+[[formation]]
+name = "Patriot US"
+formation = "dbs:formation:us-patriot-battery"
+side = "blue"
+lat = 54.85
+lon = 24.1
+heading = 270
+
+[[formation]]
+name = "Batterie SAMP/T"
+formation = "dbs:formation:fr-samp-t-battery"
+side = "blue"
+lat = 54.15
+lon = 19.6
+heading = 0
+
+[[unit]]
+name = "Sentinel"
+platform = "dbs:ground:an-mpq-64f1"
+side = "blue"
+count = 2
+lat = 54.1
+lon = 22.7
+
+[[unit]]
+name = "NASAMS A"
+platform = "dbs:ground:nasams-launcher"
+side = "blue"
+count = 4
+lat = 54.073
+lon = 22.7039
+
+[[unit]]
+name = "NASAMS B"
+platform = "dbs:ground:nasams-launcher"
+side = "blue"
+count = 4
+lat = 54.073
+lon = 22.7961
+
+[[unit]]
+name = "TRML-4D"
+platform = "dbs:ground:trml-4d"
+side = "blue"
+lat = 54.55
+lon = 24.0
+
+[[unit]]
+name = "IRIS-T SLM A"
+platform = "dbs:ground:iris-t-slm-launcher"
+side = "blue"
+count = 3
+lat = 54.523
+lon = 23.9534
+
+[[unit]]
+name = "IRIS-T SLM B"
+platform = "dbs:ground:iris-t-slm-launcher"
+side = "blue"
+count = 3
+lat = 54.523
+lon = 24.0466
+
+[[unit]]
+name = "Soła"
+platform = "dbs:ground:sola"
+side = "blue"
+lat = 54.1
+lon = 20.4
+
+[[unit]]
+name = "Narew A"
+platform = "dbs:ground:narew-launcher"
+side = "blue"
+count = 3
+lat = 54.073
+lon = 20.3539
+
+[[unit]]
+name = "Narew B"
+platform = "dbs:ground:narew-launcher"
+side = "blue"
+count = 3
+lat = 54.073
+lon = 20.4461
+
+# Défense côtière polonaise
+
+[[unit]]
+name = "TRS-15C"
+platform = "dbs:ground:trs-15c"
+side = "blue"
+lat = 54.78
+lon = 18.2
+
+[[unit]]
+name = "NSM côtier"
+platform = "dbs:ground:nsm-launcher"
+side = "blue"
+count = 4
+lat = 54.76
+lon = 18.1
+
+# Aviation
+
+[[unit]]
+name = "Sentry"
+platform = "dbs:aircraft:e-3-sentry"
+side = "blue"
+base = "Malbork"
+alt_m = 9000
+patrol = "Orbite AWACS sud"
+roe = "tenues"
+
+[[unit]]
+name = "Sentry Nord"
+platform = "dbs:aircraft:e-3-sentry"
+side = "blue"
+base = "Šiauliai"
+alt_m = 9000
+patrol = "Orbite AWACS nord"
+roe = "tenues"
+
+[[unit]]
+name = "Poseidon"
+platform = "dbs:aircraft:p-8a"
+side = "blue"
+count = 4
+base = "Ronneby"
+alt_m = 3000
+patrol = "Orbite P-8"
+
+[[unit]]
+name = "Compass Call"
+platform = "dbs:aircraft:ea-37b"
+side = "blue"
+count = 2
+base = "Łask"
+alt_m = 9000
+
+[[unit]]
+name = "Lightning"
+platform = "dbs:aircraft:f-35a"
+side = "blue"
+count = 16
+base = "Łask"
+alt_m = 10000
+
+[[unit]]
+name = "Lightning Nord"
+platform = "dbs:aircraft:f-35a"
+side = "blue"
+count = 8
+base = "Šiauliai"
+alt_m = 10000
+
+[[unit]]
+name = "Jastrząb"
+platform = "dbs:aircraft:f-16c-block-52"
+side = "blue"
+count = 16
+base = "Malbork"
+alt_m = 8000
+
+[[unit]]
+name = "Viper"
+platform = "dbs:aircraft:f-16c-block-52"
+side = "blue"
+count = 8
+base = "Łask"
+alt_m = 8000
+
+[[unit]]
+name = "Typhoon"
+platform = "dbs:aircraft:eurofighter-typhoon"
+side = "blue"
+count = 12
+base = "Ämari"
+alt_m = 9000
+
+[[unit]]
+name = "Typhoon Šiauliai"
+platform = "dbs:aircraft:eurofighter-typhoon"
+side = "blue"
+count = 4
+base = "Šiauliai"
+alt_m = 9000
+
+[[unit]]
+name = "Gripen C"
+platform = "dbs:aircraft:jas-39c"
+side = "blue"
+count = 8
+base = "Ronneby"
+alt_m = 8000
+
+[[unit]]
+name = "Gripen E"
+platform = "dbs:aircraft:jas-39e"
+side = "blue"
+count = 8
+base = "Ronneby"
+alt_m = 8000
+
+[[unit]]
+name = "Rafale"
+platform = "dbs:aircraft:rafale-c"
+side = "blue"
+count = 8
+base = "Šiauliai"
+alt_m = 9000
+
+[[unit]]
+name = "Hornet"
+platform = "dbs:aircraft:f-a-18c"
+side = "blue"
+count = 12
+base = "Ämari"
+alt_m = 8000
+
+[[unit]]
+name = "Reaper"
+platform = "dbs:aircraft:mq-9a"
+side = "blue"
+count = 6
+base = "Lielvārde"
+alt_m = 7000
+
+[[unit]]
+name = "Bayraktar"
+platform = "dbs:aircraft:bayraktar-tb2"
+side = "blue"
+count = 6
+base = "Mińsk Mazowiecki"
+alt_m = 5000
+
+[[unit]]
+name = "Apache"
+platform = "dbs:aircraft:ah-64e"
+side = "blue"
+count = 16
+base = "Mińsk Mazowiecki"
+alt_m = 150
+
+[[unit]]
+name = "Apache Nord"
+platform = "dbs:aircraft:ah-64e"
+side = "blue"
+count = 8
+base = "Lielvārde"
+alt_m = 150
+
+[[unit]]
+name = "Hercules"
+platform = "dbs:aircraft:c-130j"
+side = "blue"
+count = 4
+base = "Łask"
+alt_m = 7000
+
+[[unit]]
+name = "Atlas"
+platform = "dbs:aircraft:a400m"
+side = "blue"
+count = 2
+base = "Łask"
+alt_m = 7000
+
+[[unit]]
+name = "NH90"
+platform = "dbs:aircraft:nh90-tth"
+side = "blue"
+count = 4
+base = "Šiauliai"
+alt_m = 200
+
+# Marines alliées : groupe du Queen Elizabeth au sud-est de la Suède, groupes de surface, sous-marins
+
+[[unit]]
+name = "Queen Elizabeth"
+platform = "dbs:surface:queen-elizabeth"
+side = "blue"
+lat = 55.55
+lon = 16.4
+speed_kt = 14
+stock = [{ weapon = "dbs:munition:aim-120c", count = 48 }, { weapon = "dbs:munition:gbu-38", count = 60 }, { weapon = "dbs:munition:sting-ray", count = 24 }]
+
+[[unit]]
+name = "Lightning B"
+platform = "dbs:aircraft:f-35b"
+side = "blue"
+count = 12
+ship = "Queen Elizabeth"
+alt_m = 9000
+
+[[unit]]
+name = "Merlin"
+platform = "dbs:aircraft:merlin-hm2"
+side = "blue"
+count = 4
+ship = "Queen Elizabeth"
+alt_m = 200
+
+[[unit]]
+name = "Duncan"
+platform = "dbs:surface:type-45-daring"
+side = "blue"
+lat = 55.45
+lon = 16.7
+speed_kt = 14
+
+[[unit]]
+name = "Iron Duke"
+platform = "dbs:surface:type-23-duke"
+side = "blue"
+lat = 55.7
+lon = 16.7
+speed_kt = 14
+
+[[unit]]
+name = "Kent"
+platform = "dbs:surface:type-23-duke"
+side = "blue"
+lat = 55.4
+lon = 16.2
+speed_kt = 14
+
+[[unit]]
+name = "Sachsen"
+platform = "dbs:surface:sachsen-f124"
+side = "blue"
+lat = 55.8
+lon = 17.8
+speed_kt = 14
+
+[[unit]]
+name = "Baden-Württemberg"
+platform = "dbs:surface:baden-wuerttemberg-f125"
+side = "blue"
+lat = 55.6
+lon = 17.5
+speed_kt = 14
+
+[[unit]]
+name = "Brandenburg"
+platform = "dbs:surface:brandenburg-f123"
+side = "blue"
+lat = 55.95
+lon = 18.1
+speed_kt = 14
+
+[[unit]]
+name = "De Zeven Provinciën"
+platform = "dbs:surface:de-zeven-provincien"
+side = "blue"
+lat = 56.1
+lon = 17.6
+speed_kt = 14
+
+[[unit]]
+name = "Iver Huitfeldt"
+platform = "dbs:surface:iver-huitfeldt"
+side = "blue"
+lat = 56.0
+lon = 18.4
+speed_kt = 14
+
+[[unit]]
+name = "Niels Juel"
+platform = "dbs:surface:iver-huitfeldt"
+side = "blue"
+lat = 55.3
+lon = 17.2
+speed_kt = 14
+
+[[unit]]
+name = "Absalon"
+platform = "dbs:surface:absalon"
+side = "blue"
+lat = 55.2
+lon = 17.8
+speed_kt = 14
+
+[[unit]]
+name = "Esbern Snare"
+platform = "dbs:surface:absalon"
+side = "blue"
+lat = 56.4
+lon = 18.3
+speed_kt = 14
+
+[[unit]]
+name = "Roosevelt"
+platform = "dbs:surface:arleigh-burke-iia"
+side = "blue"
+lat = 56.2
+lon = 18.9
+speed_kt = 14
+
+[[unit]]
+name = "Paul Ignatius"
+platform = "dbs:surface:arleigh-burke-iia"
+side = "blue"
+lat = 55.9
+lon = 19.3
+speed_kt = 14
+
+[[unit]]
+name = "Aquitaine"
+platform = "dbs:surface:fremm-aquitaine"
+side = "blue"
+lat = 55.6
+lon = 18.6
+speed_kt = 14
+
+[[unit]]
+name = "Fridtjof Nansen"
+platform = "dbs:surface:fridtjof-nansen"
+side = "blue"
+lat = 56.6
+lon = 19.2
+speed_kt = 14
+
+[[unit]]
+name = "Thor Heyerdahl"
+platform = "dbs:surface:fridtjof-nansen"
+side = "blue"
+lat = 56.8
+lon = 19.7
+speed_kt = 14
+
+[[unit]]
+name = "Braunschweig 1"
+platform = "dbs:surface:braunschweig-k130"
+side = "blue"
+lat = 54.7
+lon = 18.8
+
+[[unit]]
+name = "Braunschweig 2"
+platform = "dbs:surface:braunschweig-k130"
+side = "blue"
+lat = 54.85
+lon = 18.95
+
+[[unit]]
+name = "Braunschweig 3"
+platform = "dbs:surface:braunschweig-k130"
+side = "blue"
+lat = 55.0
+lon = 18.4
+
+[[unit]]
+name = "Visby 1"
+platform = "dbs:surface:visby"
+side = "blue"
+lat = 57.0
+lon = 19.4
+
+[[unit]]
+name = "Visby 2"
+platform = "dbs:surface:visby"
+side = "blue"
+lat = 57.3
+lon = 19.8
+
+[[unit]]
+name = "Visby 3"
+platform = "dbs:surface:visby"
+side = "blue"
+lat = 56.9
+lon = 20.1
+
+[[unit]]
+name = "Hamina 1"
+platform = "dbs:surface:hamina"
+side = "blue"
+lat = 59.7
+lon = 24.4
+
+[[unit]]
+name = "Hamina 2"
+platform = "dbs:surface:hamina"
+side = "blue"
+lat = 59.65
+lon = 24.9
+
+[[unit]]
+name = "Hamina 3"
+platform = "dbs:surface:hamina"
+side = "blue"
+lat = 59.75
+lon = 23.9
+
+[[unit]]
+name = "Kormoran 1"
+platform = "dbs:surface:kormoran-ii"
+side = "blue"
+lat = 54.75
+lon = 18.7
+speed_kt = 6
+
+[[unit]]
+name = "Kormoran 2"
+platform = "dbs:surface:kormoran-ii"
+side = "blue"
+lat = 54.68
+lon = 18.95
+speed_kt = 6
+
+[[unit]]
+name = "Orkan 1"
+platform = "dbs:surface:orkan"
+side = "blue"
+lat = 54.8
+lon = 18.55
+
+[[unit]]
+name = "Orkan 2"
+platform = "dbs:surface:orkan"
+side = "blue"
+lat = 54.95
+lon = 18.8
+
+[[unit]]
+name = "Gotland"
+platform = "dbs:subsurface:gotland"
+side = "blue"
+lat = 56.3
+lon = 19.6
+depth_m = 60
+speed_kt = 5
+
+[[unit]]
+name = "Uppland"
+platform = "dbs:subsurface:gotland"
+side = "blue"
+lat = 55.8
+lon = 18.7
+depth_m = 60
+speed_kt = 5
+
+[[unit]]
+name = "U-33"
+platform = "dbs:subsurface:type-212a"
+side = "blue"
+lat = 55.5
+lon = 18.3
+depth_m = 60
+speed_kt = 5
+
+[[unit]]
+name = "U-34"
+platform = "dbs:subsurface:type-212a"
+side = "blue"
+lat = 55.3
+lon = 17.7
+depth_m = 60
+speed_kt = 5
+
+[[unit]]
+name = "U-35"
+platform = "dbs:subsurface:type-212a"
+side = "blue"
+lat = 56.0
+lon = 17.3
+depth_m = 60
+speed_kt = 5
+
+[[unit]]
+name = "Astute"
+platform = "dbs:subsurface:astute"
+side = "blue"
+lat = 55.7
+lon = 17.0
+depth_m = 60
+speed_kt = 5
+
+[[unit]]
+name = "Walrus"
+platform = "dbs:subsurface:walrus"
+side = "blue"
+lat = 56.5
+lon = 18.6
+depth_m = 60
+speed_kt = 5
+
+# ================================ Commandement, IA, objectifs, missions ================================
+
+[[command]]
+side = "red"
+post = "PC Flotte de la Baltique"
+delays = "simplified"
+
+[[command]]
+side = "blue"
+post = "PC Corps multinational Nord-Est"
+
+[[battery]]
+name = "Batterie Buk Kaliningrad"
+cp = "Kupol 1"
+members = ["Buk 1", "Buk 2", "Buk 3", "Buk 4", "Buk 5", "Buk 6"]
+
+[[battery]]
+name = "Batterie Buk Grodno"
+cp = "Kupol 2"
+members = ["Buk 7", "Buk 8", "Buk 9", "Buk 10"]
+
+[[ai]]
+side = "red"
+doctrine = "russie"
+profile = "agressif"
+difficulty = "expert"
+[[ai.intel]]
+lat = 54.1
+lon = 22.8
+domain = "terre"
+count = 30
+error_km = 25
+[[ai.intel]]
+lat = 54.65
+lon = 23.7
+domain = "terre"
+count = 20
+error_km = 30
+[[ai.intel]]
+lat = 54.1
+lon = 20.4
+domain = "terre"
+count = 15
+error_km = 30
+[[ai.intel]]
+lat = 55.8
+lon = 17.8
+domain = "surface"
+count = 12
+error_km = 60
+[[ai.intel]]
+lat = 54.03
+lon = 19.13
+domain = "air"
+count = 24
+error_km = 20
+
+[[ai]]
+side = "blue"
+doctrine = "otan"
+profile = "methodique"
+difficulty = "expert"
+[[ai.intel]]
+lat = 54.6
+lon = 22.0
+domain = "terre"
+count = 40
+error_km = 25
+[[ai.intel]]
+lat = 53.75
+lon = 24.1
+domain = "terre"
+count = 25
+error_km = 30
+[[ai.intel]]
+lat = 54.72
+lon = 20.6
+domain = "terre"
+count = 10
+error_km = 10
+[[ai.intel]]
+lat = 55.1
+lon = 19.5
+domain = "surface"
+count = 10
+error_km = 40
+[[ai.intel]]
+lat = 54.77
+lon = 20.4
+domain = "air"
+count = 30
+error_km = 15
+
+[[objective]]
+side = "red"
+name = "Prendre le couloir de Suwałki"
+kind = "prendre"
+value = 25
+zone = { lat = 54.15, lon = 23.05, radius_km = 15 }
+
+[[objective]]
+side = "red"
+name = "Prendre Marijampolė"
+kind = "prendre"
+value = 10
+zone = { lat = 54.56, lon = 23.35, radius_km = 8 }
+
+[[objective]]
+side = "red"
+name = "Tenir Kaliningrad"
+kind = "tenir"
+value = 15
+zone = { lat = 54.7, lon = 20.5, radius_km = 30 }
+
+[[objective]]
+side = "red"
+name = "Interdire la baie de Gdańsk"
+kind = "interdire"
+value = 8
+zone = { lat = 54.75, lon = 19.2, radius_km = 35 }
+domains = ["surface", "sous-marin"]
+
+[[objective]]
+side = "red"
+name = "Détruire les Patriot du couloir"
+kind = "detruire"
+value = 8
+zone = { lat = 53.95, lon = 22.1, radius_km = 10 }
+platforms = ["dbs:ground:patriot-m903-mse"]
+
+[[objective]]
+side = "red"
+name = "Protéger le Mainstay"
+kind = "proteger"
+value = 5
+units = ["Mainstay"]
+
+[[objective]]
+side = "blue"
+name = "Tenir le couloir de Suwałki"
+kind = "tenir"
+value = 25
+zone = { lat = 54.15, lon = 23.05, radius_km = 15 }
+
+[[objective]]
+side = "blue"
+name = "Tenir Vilnius"
+kind = "tenir"
+value = 10
+zone = { lat = 54.68, lon = 25.28, radius_km = 12 }
+
+[[objective]]
+side = "blue"
+name = "Détruire le S-400 de Kaliningrad"
+kind = "detruire"
+value = 10
+zone = { lat = 54.72, lon = 20.6, radius_km = 8 }
+platforms = ["dbs:ground:s-400-tel", "dbs:ground:92n6e"]
+
+[[objective]]
+side = "blue"
+name = "Interdire le ciel du couloir"
+kind = "interdire"
+value = 6
+zone = { lat = 54.15, lon = 23.05, radius_km = 40 }
+domains = ["air"]
+
+[[objective]]
+side = "blue"
+name = "Interdire la Baltique centrale"
+kind = "interdire"
+value = 8
+zone = { lat = 55.8, lon = 18.5, radius_km = 70 }
+domains = ["surface", "sous-marin"]
+
+[[objective]]
+side = "blue"
+name = "Protéger le Queen Elizabeth"
+kind = "proteger"
+value = 8
+units = ["Queen Elizabeth"]
+
+[[objective]]
+side = "blue"
+name = "Durer 24 heures"
+kind = "durer"
+value = 5
+until_min = 1440
+
+# Missions de départ (l IA garde la main ensuite et crée les siennes)
+
+[[mission]]
+side = "red"
+name = "CAP Kaliningrad"
+kind = "patrouille-aerienne"
+units = ["Sokol 1", "Sokol 2", "Sokol 3", "Sokol 4", "Sokol 5", "Sokol 6"]
+zone = { lat = 54.7, lon = 21.0, radius_km = 40 }
+alt = 9000
+
+[[mission]]
+side = "red"
+name = "Balayage du couloir"
+kind = "balayage"
+units = ["Flanker 1", "Flanker 2", "Flanker 3", "Flanker 4", "Flanker 5", "Flanker 6"]
+zone = { lat = 54.2, lon = 22.9, radius_km = 40 }
+alt = 8000
+delay_min = 20
+
+[[mission]]
+side = "red"
+name = "SEAD couloir"
+kind = "suppression"
+units = ["Utka 1", "Utka 2", "Utka 3", "Utka 4"]
+zone = { lat = 54.05, lon = 22.7, radius_km = 30 }
+alt = 6000
+delay_min = 40
+
+[[mission]]
+side = "red"
+name = "Frappe couloir"
+kind = "frappe"
+units = ["Utka 5", "Utka 6", "Utka 7", "Utka 8", "Utka 9", "Utka 10", "Utka 11", "Utka 12"]
+zone = { lat = 54.1, lon = 22.9, radius_km = 25 }
+alt = 6000
+delay_min = 50
+domains = ["terre"]
+
+[[mission]]
+side = "red"
+name = "Escorte frappe"
+kind = "escorte"
+units = ["Sokol Lida 1", "Sokol Lida 2", "Sokol Lida 3", "Sokol Lida 4"]
+lead = "Frappe couloir"
+delay_min = 50
+
+[[mission]]
+side = "red"
+name = "Appui rapproché"
+kind = "frappe"
+units = ["Grach 1", "Grach 2", "Grach 3", "Grach 4", "Grach 5", "Grach 6", "Grach 7", "Grach 8"]
+zone = { lat = 54.3, lon = 22.7, radius_km = 20 }
+alt = 3000
+delay_min = 60
+domains = ["terre"]
+
+[[mission]]
+side = "red"
+name = "Frappe antinavire"
+kind = "frappe"
+units = ["Backfire 1", "Backfire 2", "Backfire 3", "Backfire 4", "Backfire 5", "Backfire 6"]
+zone = { lat = 55.8, lon = 17.8, radius_km = 60 }
+alt = 10000
+delay_min = 90
+domains = ["surface"]
+
+[[mission]]
+side = "red"
+name = "Frappe Kh-101"
+kind = "frappe"
+units = ["Bear 1", "Bear 2", "Bear 3", "Bear 4"]
+zone = { lat = 53.95, lon = 21.9, radius_km = 30 }
+alt = 10000
+delay_min = 30
+
+[[mission]]
+side = "red"
+name = "Lutte ASM Baltique"
+kind = "anti-sous-marine"
+units = ["May 1", "May 2", "Helix ASM 1", "Helix ASM 2", "Helix ASM 3", "Helix ASM 4"]
+zone = { lat = 55.5, lon = 19.0, radius_km = 50 }
+
+[[mission]]
+side = "red"
+name = "Patrouille de surface"
+kind = "patrouille-navale"
+units = ["Admiral Essen", "Admiral Makarov", "Steregushchiy 1", "Steregushchiy 2"]
+zone = { lat = 55.4, lon = 19.3, radius_km = 50 }
+
+[[mission]]
+side = "red"
+name = "Barrage sous-marin"
+kind = "anti-sous-marine"
+units = ["Varchavianka 1", "Varchavianka 2", "Varchavianka 3", "Varchavianka 4"]
+zone = { lat = 55.9, lon = 18.8, radius_km = 50 }
+
+[[mission]]
+side = "red"
+name = "Reconnaissance couloir"
+kind = "reconnaissance"
+units = ["Orlan 1", "Orlan 2", "Orlan 3", "Orlan 4", "Orlan 5", "Orlan 6"]
+zone = { lat = 54.2, lon = 23.0, radius_km = 30 }
+
+[[mission]]
+side = "red"
+name = "Reconnaissance Lituanie"
+kind = "reconnaissance"
+units = ["Forpost 1", "Forpost 2"]
+zone = { lat = 54.7, lon = 23.8, radius_km = 30 }
+
+[[mission]]
+side = "red"
+name = "Attaque hélicoptères"
+kind = "attaque"
+units = ["Alligator 1", "Alligator 2", "Alligator 3", "Alligator 4", "Alligator 5", "Alligator 6", "Alligator 7", "Alligator 8"]
+zone = { lat = 54.25, lon = 22.7, radius_km = 20 }
+delay_min = 30
+
+[[mission]]
+side = "red"
+name = "Ravitaillement Chkalovsk"
+kind = "ravitaillement"
+units = ["Candid 1", "Candid 2"]
+from = "Lida"
+to = "Chkalovsk"
+load = [{ weapon = "dbs:munition:r-77-1", count = 30 }, { weapon = "dbs:munition:kh-31p", count = 12 }]
+repeat = true
+
+[[mission]]
+side = "blue"
+name = "CAP couloir"
+kind = "patrouille-aerienne"
+units = ["Jastrząb 1", "Jastrząb 2", "Jastrząb 3", "Jastrząb 4", "Jastrząb 5", "Jastrząb 6", "Jastrząb 7", "Jastrząb 8"]
+zone = { lat = 54.15, lon = 22.8, radius_km = 40 }
+alt = 8000
+
+[[mission]]
+side = "blue"
+name = "CAP Lituanie"
+kind = "patrouille-aerienne"
+units = ["Typhoon Šiauliai 1", "Typhoon Šiauliai 2", "Typhoon Šiauliai 3", "Typhoon Šiauliai 4", "Rafale 1", "Rafale 2", "Rafale 3", "Rafale 4"]
+zone = { lat = 54.9, lon = 23.6, radius_km = 40 }
+alt = 9000
+
+[[mission]]
+side = "blue"
+name = "Balayage Kaliningrad"
+kind = "balayage"
+units = ["Lightning 1", "Lightning 2", "Lightning 3", "Lightning 4", "Lightning 5", "Lightning 6", "Lightning 7", "Lightning 8"]
+zone = { lat = 54.7, lon = 21.2, radius_km = 50 }
+alt = 10000
+delay_min = 30
+
+[[mission]]
+side = "blue"
+name = "SEAD Kaliningrad"
+kind = "suppression"
+units = ["Viper 1", "Viper 2", "Viper 3", "Viper 4", "Viper 5", "Viper 6", "Viper 7", "Viper 8", "Compass Call 1", "Compass Call 2"]
+zone = { lat = 54.7, lon = 20.8, radius_km = 40 }
+alt = 8000
+delay_min = 40
+
+[[mission]]
+side = "blue"
+name = "Frappe S-400"
+kind = "frappe"
+units = ["Lightning 9", "Lightning 10", "Lightning 11", "Lightning 12", "Lightning 13", "Lightning 14", "Lightning 15", "Lightning 16"]
+zone = { lat = 54.72, lon = 20.6, radius_km = 15 }
+alt = 10000
+delay_min = 60
+domains = ["terre"]
+
+[[mission]]
+side = "blue"
+name = "Escorte frappe S-400"
+kind = "escorte"
+units = ["Lightning Nord 1", "Lightning Nord 2", "Lightning Nord 3", "Lightning Nord 4"]
+lead = "Frappe S-400"
+delay_min = 60
+
+[[mission]]
+side = "blue"
+name = "Frappe Storm Shadow"
+kind = "frappe"
+units = ["Rafale 5", "Rafale 6", "Rafale 7", "Rafale 8"]
+zone = { lat = 54.7, lon = 20.5, radius_km = 10 }
+alt = 9000
+delay_min = 45
+
+[[mission]]
+side = "blue"
+name = "Frappe antinavire Gripen"
+kind = "frappe"
+units = ["Gripen E 1", "Gripen E 2", "Gripen E 3", "Gripen E 4"]
+zone = { lat = 55.2, lon = 19.5, radius_km = 40 }
+alt = 8000
+delay_min = 60
+domains = ["surface"]
+
+[[mission]]
+side = "blue"
+name = "Lutte ASM"
+kind = "anti-sous-marine"
+units = ["Poseidon 1", "Poseidon 2", "Poseidon 3", "Poseidon 4", "Merlin 1", "Merlin 2", "Merlin 3", "Merlin 4"]
+zone = { lat = 55.7, lon = 18.2, radius_km = 60 }
+
+[[mission]]
+side = "blue"
+name = "Chasse aux mines Gdańsk"
+kind = "patrouille-navale"
+units = ["Kormoran 1", "Kormoran 2"]
+zone = { lat = 54.75, lon = 19.0, radius_km = 15 }
+
+[[mission]]
+side = "blue"
+name = "Groupe de surface"
+kind = "patrouille-navale"
+units = ["Sachsen", "Baden-Württemberg", "Iver Huitfeldt", "Roosevelt"]
+zone = { lat = 55.7, lon = 18.8, radius_km = 50 }
+
+[[mission]]
+side = "blue"
+name = "Barrière sous-marine"
+kind = "anti-sous-marine"
+units = ["Gotland", "Uppland", "U-33", "U-34"]
+zone = { lat = 55.6, lon = 18.8, radius_km = 40 }
+
+[[mission]]
+side = "blue"
+name = "Reconnaissance Kaliningrad"
+kind = "reconnaissance"
+units = ["Reaper 1", "Reaper 2", "Reaper 3", "Reaper 4"]
+zone = { lat = 54.6, lon = 21.5, radius_km = 40 }
+
+[[mission]]
+side = "blue"
+name = "Attaque Apache"
+kind = "attaque"
+units = ["Apache 1", "Apache 2", "Apache 3", "Apache 4", "Apache 5", "Apache 6", "Apache 7", "Apache 8"]
+zone = { lat = 54.4, lon = 22.5, radius_km = 20 }
+delay_min = 40
+
+[[mission]]
+side = "blue"
+name = "Défense du couloir"
+kind = "defense"
+units = ["Bayraktar 1", "Bayraktar 2", "Bayraktar 3", "Bayraktar 4", "Bayraktar 5", "Bayraktar 6"]
+zone = { lat = 54.15, lon = 23.0, radius_km = 20 }
+
+[[mission]]
+side = "blue"
+name = "Ravitaillement Malbork"
+kind = "ravitaillement"
+units = ["Hercules 1", "Hercules 2"]
+from = "Łask"
+to = "Malbork"
+load = [{ weapon = "dbs:munition:aim-120c", count = 40 }, { weapon = "dbs:munition:gbu-38", count = 30 }]
+repeat = true
+
+# Cibles planifiées (installations connues dès le départ)
+
+[[planned_target]]
+side = "blue"
+units = ["PC Flotte de la Baltique", "PC Grodno", "Piste Chkalovsk", "Piste Tcherniakhovsk", "Usine Kaliningrad 1"]
+
+[[planned_target]]
+side = "red"
+units = ["PC Corps multinational Nord-Est", "PC Division lituanienne", "Piste Malbork", "Piste Šiauliai", "Piste Łask"]
+
+# Champs de mines posés avant le début
+
+[[minefield]]
+side = "red"
+weapon = "dbs:munition:mdm-1"
+lat = 54.72
+lon = 19.15
+radius_km = 6
+count = 24
+
+[[minefield]]
+side = "red"
+weapon = "dbs:munition:mdm-1"
+lat = 55.05
+lon = 19.9
+radius_km = 5
+count = 16
+
