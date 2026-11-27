@@ -1,0 +1,90 @@
+[
+ {
+  "title": "File:EGLF - TAI T-129 Atak - P2 (28723994207).jpg",
+  "license": "CC BY 2.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/2.0",
+  "author": "Steve Lynes",
+  "page": "https://commons.wikimedia.org/wiki/File:EGLF_-_TAI_T-129_Atak_-_P2_(28723994207).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/EGLF_-_TAI_T-129_Atak_-_P2_%2828723994207%29.jpg",
+  "key": "dbs:aircraft:t129",
+  "file": "air_t129-0.jpg",
+  "n": 0
+ },
+ {
+  "title": "File:T129 ATAK 25.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "New York-air",
+  "page": "https://commons.wikimedia.org/wiki/File:T129_ATAK_25.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/T129_ATAK_25.jpg",
+  "key": "dbs:aircraft:t129",
+  "file": "air_t129-1.jpg",
+  "n": 1
+ },
+ {
+  "title": "File:Lithuanian Armed Forces M113A2.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Mike.Bravo88",
+  "page": "https://commons.wikimedia.org/wiki/File:Lithuanian_Armed_Forces_M113A2.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Lithuanian_Armed_Forces_M113A2.jpg",
+  "key": "dbs:ground:m113a2",
+  "file": "ground_m113a2-0.jpg",
+  "n": 0
+ },
+ {
+  "title": "File:Saurer 4K 4FA driving.jpg",
+  "license": "CC0",
+  "licenseurl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "author": "Satunnainen2020",
+  "page": "https://commons.wikimedia.org/wiki/File:Saurer_4K_4FA_driving.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Saurer_4K_4FA_driving.jpg",
+  "key": "dbs:ground:leonidas-2",
+  "file": "ground_leonidas-2-0.jpg",
+  "n": 0
+ },
+ {
+  "title": "File:Heeresgeschichtliches Museum - Saurer 4K 4FA.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Pudelek",
+  "page": "https://commons.wikimedia.org/wiki/File:Heeresgeschichtliches_Museum_-_Saurer_4K_4FA.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Heeresgeschichtliches_Museum_-_Saurer_4K_4FA.jpg",
+  "key": "dbs:ground:leonidas-2",
+  "file": "ground_leonidas-2-1.jpg",
+  "n": 1
+ },
+ {
+  "title": "File:Fennek-highres.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Ministerie van Defensie/Hennie Keeris",
+  "page": "https://commons.wikimedia.org/wiki/File:Fennek-highres.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Fennek-highres.jpg",
+  "key": "dbs:ground:fennek",
+  "file": "ground_fennek-0.jpg",
+  "n": 0
+ },
+ {
+  "title": "File:Fennek Dragon Supremacy 2018.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Ministerie van Defensie",
+  "page": "https://commons.wikimedia.org/wiki/File:Fennek_Dragon_Supremacy_2018.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Fennek_Dragon_Supremacy_2018.jpg",
+  "key": "dbs:ground:fennek",
+  "file": "ground_fennek-1.jpg",
+  "n": 1
+ },
+ {
+  "title": "File:Fennek Zweden.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Ministerie van Defensie",
+  "page": "https://commons.wikimedia.org/wiki/File:Fennek_Zweden.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/30/Fennek_Zweden.jpg",
+  "key": "dbs:ground:fennek-mrat",
+  "file": "ground_fennek-mrat-0.jpg",
+  "n": 0
+ }
+]
