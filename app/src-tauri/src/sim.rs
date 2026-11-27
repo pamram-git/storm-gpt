@@ -1357,6 +1357,13 @@ pub fn sim_space(sim: tauri::State<'_, Sim>, god: bool, families: Vec<String>, t
     sim.inspect(move |e| storm_scenario::space_view::view(e, &base, if god { None } else { Some(PLAYER_SIDE) }, &families, tracks, selected))
 }
 
+/// Information card of a satellite (lot P11.3 bis), none if the player does not know it.
+#[tauri::command(async)]
+pub fn sim_sat_card(sim: tauri::State<'_, Sim>, god: bool, sat: u32) -> Result<Option<storm_scenario::space_view::SatCard>, String> {
+    let base = sim.base.clone().ok_or("engine not running")?;
+    sim.inspect(move |e| storm_scenario::space_view::card(e, &base, if god { None } else { Some(PLAYER_SIDE) }, sat))
+}
+
 /// Networks of the player's side (or of both sides in God eyes), recomputed every 5 s by the engine.
 #[tauri::command(async)]
 pub fn sim_networks(sim: tauri::State<'_, Sim>, god: bool) -> Result<NetView, String> {

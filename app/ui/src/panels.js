@@ -512,14 +512,30 @@ function SpacePanel() {
   const [fams, setFams] = useState(spFams());
   const [sideF, setSideF] = useState('all');
   const [open, setOpen] = useState(false);
+  const [onMap, setOnMap] = useState(() => { try { return localStorage.getItem('storm.space_onmap') !== '0'; } catch { return true; } });
   if (!v) return html`<div class="pane"></div>`;
+  const setMapOnly = (x) => { setOnMap(x); try { localStorage.setItem('storm.space_onmap', x ? '1' : '0'); } catch { /* storage unavailable */ } };
+  const help = () => { OPTS.write('helptopic', 'espace'); invoke('open_panel', { name: 'help' }).catch(() => {}); };
   if (!v.enabled) return html`<div class="pane" id="space"><div class="hd"><b>${t('panel.space')}</b></div><div class="empty">${t('space.off')}</div></div>`;
   const toggle = (f) => {
     const next = fams.includes(f) ? fams.filter((x) => x !== f) : [...fams, f];
     setFams(next);
     try { localStorage.setItem('storm.space_fams', JSON.stringify(next)); } catch { /* storage unavailable */ }
   };
-  const sats = v.sats.filter((s) => fams.includes(s.family) && (sideF === 'all' || String(s.side) === sideF));
+  // "On the map only" (P, 27/11/2026): the satellites whose ground seen above 10° meets the
+  // map in view (published by the map window), and the selected one.
+  let bounds = null;
+  try { bounds = JSON.parse(localStorage.getItem('storm.map_bounds') || 'null'); } catch { /* none */ }
+  const covers = (s) => {
+    if (!onMap || !bounds) return true;
+    const [w, so, e, n] = bounds;
+    if (e - w >= 300) return true;
+    let x = s.lon; while (x < w - 180) x += 360; while (x > e + 180) x -= 360;
+    const cx = Math.min(Math.max(x, w), e), cy = Math.min(Math.max(s.lat, so), n), r = Math.PI / 180;
+    const d = 6371 * Math.acos(Math.min(1, Math.sin(s.lat * r) * Math.sin(cy * r) + Math.cos(s.lat * r) * Math.cos(cy * r) * Math.cos((cx - x) * r)));
+    return d <= s.reach_km;
+  };
+  const sats = v.sats.filter((s) => fams.includes(s.family) && (sideF === 'all' || String(s.side) === sideF) && covers(s));
   const ids = new Set(sats.map((s) => s.i));
   const passes = v.passes.filter((p) => ids.has(p.sat));
   const next = new Map();
@@ -537,7 +553,9 @@ function SpacePanel() {
   const up = v.upcoming.length;
   return html`<div class="pane" id="space"><div class="hd"><b>${t('panel.space')}</b><span>${t('space.count', sats.length, v.sats.length)}</span>${ST.ui.ares ? html`<span>· ${t('ui.ares_mode')}</span>` : ''}</div>
     <div class="tools"><span class="seg">${SP_FAMS.map((f) => html`<button class=${fams.includes(f) ? 'on' : ''} onClick=${() => toggle(f)}>${t(`space.fam.${f}`)}</button>`)}</span>
-      <span class="seg">${[['all', 'space.side_all'], ['0', 'side.blue'], ['1', 'side.red']].map(([k, l]) => html`<button class=${sideF === k ? 'on' : ''} onClick=${() => setSideF(k)}>${t(l)}</button>`)}</span></div>
+      <span class="seg">${[['all', 'space.side_all'], ['0', 'side.blue'], ['1', 'side.red']].map(([k, l]) => html`<button class=${sideF === k ? 'on' : ''} onClick=${() => setSideF(k)}>${t(l)}</button>`)}</span>
+      <label title=${t('space.onmap_tip')}><input type="checkbox" checked=${onMap} onChange=${(e) => setMapOnly(e.target.checked)} /> ${t('space.onmap')}</label>
+      <button class="mini" onClick=${help}>?</button></div>
     ${up ? html`<div class="warn">${t('space.upcoming', up)}</div>` : ''}
     <div class="lab">${t('space.timeline')}</div>
     <svg class="frise" width=${LW + W + 6} height=${H}>
@@ -1111,7 +1129,14 @@ function mdToHtml(md) {
 }
 function Help() {
   const [text, setText] = useState(null);
-  useEffect(() => { invoke('help_text', { topic: OPTS.read('helptopic', 'scenarios') }).then(setText).catch((e) => setText(`# ${t('ui.error')}\n\n${e}`)); }, []);
+  useEffect(() => {
+    const load = () => invoke('help_text', { topic: OPTS.read('helptopic', 'scenarios') }).then(setText).catch((e) => setText(`# ${t('ui.error')}\n\n${e}`));
+    load();
+    // Another help page asked from the menus while the window is open (lot P11.3 bis).
+    const f = (e) => { if (e.key === 'storm.helptopic') load(); };
+    window.addEventListener('storage', f);
+    return () => window.removeEventListener('storage', f);
+  }, []);
   if (text == null) return html`<div class="pane"></div>`;
   return html`<div class="pane" id="help"><div class="hbody" dangerouslySetInnerHTML=${{ __html: mdToHtml(text) }}></div></div>`;
 }
@@ -1279,6 +1304,31 @@ function vehicleRows(v, own, row) {
   }
 }
 
+/** Information card of a satellite (lot P11.3 bis). */
+async function satCard(el, i) {
+  const c = await invoke('sim_sat_card', { god: !!ST.ui.ares, sat: i });
+  CARD.last = null;
+  if (!c) { el.innerHTML = `<div class="empty">${t('sat.unknown')}</div>`; return; }
+  const rows = [];
+  const row = (k, v) => rows.push(`<tr><th>${k}</th><td>${v}</td></tr>`);
+  const hm = (u) => { const d = new Date(u * 1000), p2 = (x) => String(x).padStart(2, '0'); return `${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`; };
+  const km = (m) => `${n0(m / 1000)} km`;
+  row(t('col.type'), `${esc(t(`space.cat.${c.category}`))}${c.nations.length ? ` · ${esc(c.nations.join(' '))}` : ''}`);
+  row(t('sat.system'), `${esc(c.system_name)} · ${t('sat.count', c.count, c.published)}${c.planes > 1 ? ` · ${t('sat.planes', c.planes)}` : ''}`);
+  row(t('card.position'), `${fmtNum(c.lat, 2)}° ${fmtNum(c.lon, 2)}° · ${km(c.alt)}`);
+  row(t('sat.orbit'), `${t('sat.period', fmtNum(c.period / 60, 1))} · ${t('sat.incl', fmtNum(c.inclination, 1))}${c.eccentricity > 0.01 ? ` · e ${fmtNum(c.eccentricity, 3)}` : ''}`);
+  row(t('sat.reference'), `${km(c.perigee)} × ${km(c.apogee)}`);
+  row(t('sat.reach'), `${n0(c.reach_km)} km`);
+  if (c.resolution != null) row(t('sat.resolution'), `${fmtNum(c.resolution, c.resolution < 1 ? 2 : 1)} m`);
+  if (c.swath != null) row(t('sat.swath'), `${n0(c.swath / 1000)} km`);
+  row(t('sat.elements'), c.public ? t('sat.public', c.elements_date) : t('sat.classified'));
+  const passes = c.passes.map((p) => `<li class="on">${hm(p.aos)} → ${p.open ? t('space.always') : hm(p.los)} <i>${Math.round(p.max_elev)}°</i></li>`).join('');
+  const ph = photo(c.system);
+  el.innerHTML = ident(c.name, c.system_name, c.side === 1 ? 1 : 0, ph.thumb) + ph.figure + `<table>${rows.join('')}</table>`
+    + `<div class="lab">${t(c.above ? 'sat.above' : 'sat.next')}</div>${passes ? `<ul class="sensors">${passes}</ul>` : `<div class="empty">${t('sat.no_pass')}</div>`}`
+    + `<div class="note">${t('sat.note')}</div>`;
+}
+
 async function refreshCard() {
   const el = document.getElementById('card');
   clearTimeout(CARD.timer);
@@ -1286,6 +1336,8 @@ async function refreshCard() {
   const s = ST.ui;
   try {
     if (s.formation != null || s.selected.length > 1) { if (!CARD.sliding) await formationCard(el); return; }
+    // Lot P11.3 bis: a satellite chosen on the map or in the Space window.
+    if (s.sat != null && !s.selected.length) { await satCard(el, s.sat); return; }
     const id = s.selected.length ? s.selected[0] : null;
     if (id == null) { el.innerHTML = `<div class="empty">${t('card.select_unit')}</div>`; CARD.last = null; return; }
     const u = await invoke('sim_unit', { id });

@@ -1479,7 +1479,8 @@ function drawSpace(v) {
   if (!map || !map.getSource) return;
   const fc = (a) => ({ type: 'FeatureCollection', features: a });
   const fams = spaceFamilies();
-  const shown = v && v.enabled ? v.sats.filter((s) => fams.includes(s.family)) : [];
+  const onMap = spaceOnMapOnly();
+  const shown = v && v.enabled ? v.sats.filter((s) => fams.includes(s.family) && (!onMap || s.i === SPACE.sel || coversMap(s))) : [];
   const tracks = [];
   for (const s of shown) for (const seg of s.track) tracks.push({ type: 'Feature', properties: { c: spaceColour(s.side), sel: s.i === SPACE.sel ? 1 : 0 }, geometry: { type: 'LineString', coordinates: seg } });
   const pts = shown.map((s) => ({ type: 'Feature', properties: { i: s.i, c: spaceColour(s.side), n: s.name, up: s.above ? 1 : 0, sel: s.i === SPACE.sel ? 1 : 0 }, geometry: { type: 'Point', coordinates: [s.lon, s.lat] } }));
@@ -1517,14 +1518,64 @@ function refreshSpace() {
     .finally(() => { SPACE.timer = setTimeout(refreshSpace, 2000); });
 }
 
-/** Select a satellite (map click or the Space panel): footprints drawn, map centred on request. */
+/** Select a satellite (map click or the Space panel): footprints drawn, its card shown in the
+ *  card window (lot P11.3 bis), map centred on request. */
 function selectSat(i, centre) {
-  SPACE.sel = SPACE.sel === i && !centre ? null : i;
+  SPACE.sel = i;
   try { localStorage.setItem('storm.space_sel', SPACE.sel == null ? '' : String(SPACE.sel)); } catch { /* storage unavailable */ }
-  if (!SPACE.on) { SPACE.on = true; document.getElementById('space').classList.add('on'); MENUBAR.check('layer:space', true); try { localStorage.setItem('storm.space_map', '1'); } catch { /* storage unavailable */ } }
-  if (centre && SPACE.last) { const s = SPACE.last.sats.find((x) => x.i === i); if (s) SIM.map.flyTo({ center: [s.lon, s.lat], zoom: Math.min(SIM.map.getZoom(), 4), duration: 600 }); }
+  if (!SPACE.on) {
+    SPACE.on = true; document.getElementById('space').classList.add('on'); MENUBAR.check('layer:space', true);
+    try { localStorage.setItem('storm.space_map', '1'); } catch { /* storage unavailable */ }
+    applyGlobe(true);
+  }
+  if (i != null && tauri) { tauri.core.invoke('ui_select_sat', { sat: i }).catch((e) => report('select', e)); openPanel('card'); }
+  if (centre && SPACE.last) { const s = SPACE.last.sats.find((x) => x.i === i); if (s) SIM.map.flyTo({ center: [s.lon, s.lat], zoom: Math.min(SIM.map.getZoom(), 3), duration: 800 }); }
   refreshSpace();
 }
+
+// Globe in space mode (P, 27/11/2026): the space layer releases the theatre bounds and shows the
+// Earth as a globe, with a coarse land outline of the world (Natural Earth 1:110 m, public
+// domain) under the theatre's own map; off, back to the flat theatre map and its bounds.
+const THEATRE_VIEW = { bounds: [[-12, 34], [50, 72]], minZoom: 3.5 };
+function applyGlobe(on) {
+  const map = SIM.map;
+  if (!map || !map.getStyle) return;
+  try {
+    if (on) {
+      map.setMaxBounds(null);
+      map.setMinZoom(0);
+      if (!map.getSource('world')) map.addSource('world', { type: 'geojson', data: 'world.json' });
+      const layers = map.getStyle().layers;
+      const first = layers.find((l) => l.type !== 'background');
+      const land = map.getLayer('ne_land') ? map.getPaintProperty('ne_land', 'fill-color') : '#2c3036';
+      if (!map.getLayer('world_land')) map.addLayer({ id: 'world_land', type: 'fill', source: 'world', paint: { 'fill-color': land || '#2c3036' } }, first && first.id);
+      if (!map.getLayer('world_coast')) map.addLayer({ id: 'world_coast', type: 'line', source: 'world', paint: { 'line-color': '#7fa3c0', 'line-width': 0.6, 'line-opacity': 0.5 } }, first && first.id);
+      map.setProjection({ type: 'globe' });
+    } else {
+      map.setProjection({ type: 'mercator' });
+      for (const id of ['world_coast', 'world_land']) if (map.getLayer(id)) map.removeLayer(id);
+      map.setMinZoom(THEATRE_VIEW.minZoom);
+      map.setMaxBounds(THEATRE_VIEW.bounds);
+    }
+  } catch (e) { report('globe', e); }
+}
+
+/** Whether a satellite covers the map in view (its ground seen above 10° meets the view) or
+ *  crosses it (a point of its track inside): the "on the map only" option (P, 27/11/2026). */
+function coversMap(s) {
+  const b = SIM.map.getBounds();
+  const w = b.getWest(), e = b.getEast(), so = b.getSouth(), n = b.getNorth();
+  if (e - w >= 300) return true;
+  const norm = (lon) => { let x = lon; while (x < w - 180) x += 360; while (x > e + 180) x -= 360; return x; };
+  const inBox = (lon, lat) => { const x = norm(lon); return x >= w && x <= e && lat >= so && lat <= n; };
+  if (inBox(s.lon, s.lat)) return true;
+  const x = norm(s.lon), cx = Math.min(Math.max(x, w), e), cy = Math.min(Math.max(s.lat, so), n);
+  const r = Math.PI / 180, dl = (cx - x) * r, a = s.lat * r, c = cy * r;
+  const d = 6371 * Math.acos(Math.min(1, Math.sin(a) * Math.sin(c) + Math.cos(a) * Math.cos(c) * Math.cos(dl)));
+  if (d <= s.reach_km) return true;
+  return s.track.some((seg) => seg.some((p) => inBox(p[0], p[1])));
+}
+const spaceOnMapOnly = () => { try { return localStorage.getItem('storm.space_onmap') !== '0'; } catch { return true; } };
 
 function startSpace() {
   const btn = document.getElementById('space');
@@ -1533,10 +1584,18 @@ function startSpace() {
     SPACE.on = !SPACE.on;
     btn.classList.toggle('on', SPACE.on);
     try { localStorage.setItem('storm.space_map', SPACE.on ? '1' : '0'); } catch { /* storage unavailable */ }
+    applyGlobe(SPACE.on);
     refreshSpace();
   };
-  // The Space panel changes the families or the selection.
-  window.addEventListener('storage', (e) => { if (e.key === 'storm.space_fams' && SPACE.on) refreshSpace(); });
+  // The Space panel changes the families or the "on the map only" option.
+  window.addEventListener('storage', (e) => { if ((e.key === 'storm.space_fams' || e.key === 'storm.space_onmap') && SPACE.on) refreshSpace(); });
+  const map = SIM.map;
+  // A new map style comes back flat: the globe is set again; the view is shared with the panel.
+  map.on('style.load', () => { if (SPACE.on) applyGlobe(true); });
+  const publish = () => { try { const b = map.getBounds(); localStorage.setItem('storm.map_bounds', JSON.stringify([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()])); } catch { /* storage unavailable */ } };
+  map.on('moveend', () => { publish(); if (SPACE.on && SPACE.last) drawSpace(SPACE.last); });
+  publish();
+  if (SPACE.on) applyGlobe(true);
   refreshSpace();
 }
 
@@ -2099,7 +2158,11 @@ function doMenu(id) {
   }
   if (id === 'help:about') { about(); return; }
   if (id === 'help:log') { showLogPath(); return; }
-  if (id === 'help:scenarios') { try { localStorage.setItem('storm.helptopic', 'scenarios'); } catch { /* storage unavailable */ } openPanel('help'); return; }
+  if (id === 'help:scenarios' || id === 'help:space' || id === 'help:windows') {
+    const topic = { 'help:scenarios': 'scenarios', 'help:space': 'espace', 'help:windows': 'fenetres' }[id];
+    try { localStorage.setItem('storm.helptopic', topic); } catch { /* storage unavailable */ }
+    openPanel('help'); return;
+  }
   if (id === 'game:home') { HOME.show('scenarios'); return; }
   if (id === 'game:new' || id === 'game:open') { HOME.show('scenarios'); return; }
   if (id === 'game:briefing') { openPanel('briefing'); return; }

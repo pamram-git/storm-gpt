@@ -332,6 +332,9 @@ impl Engine {
         (0..=n).map(|k| ecef(r, from + k as f64 * step).map(geodetic)).collect()
     }
 
+    /// Mean inclination (rad) and eccentricity of a satellite's elements.
+    pub fn satellite_elements(&self, sat: usize) -> Option<(f64, f64)> { self.world.resource::<SpaceCache>().0.get(sat).map(|r| (r.inclo, r.ecco)) }
+
     /// Orbital period of a satellite (s).
     pub fn satellite_period(&self, sat: usize) -> Option<f64> { self.world.resource::<SpaceCache>().0.get(sat).map(Satrec::period_s) }
 

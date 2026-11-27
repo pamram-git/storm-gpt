@@ -32,6 +32,8 @@ pub struct UiState {
     pub formation: Option<u32>,
     /// Ares mode: the truth, every unit.
     pub ares: bool,
+    /// Selected satellite (lot P11.3 bis): its card replaces the unit card.
+    pub sat: Option<u32>,
 }
 
 #[derive(Default)]
@@ -44,7 +46,14 @@ pub fn ui_get(ui: tauri::State<'_, Ui>) -> UiState { ui.0.lock().map(|s| s.clone
 
 #[tauri::command]
 pub fn ui_select(app: AppHandle, ui: tauri::State<'_, Ui>, ids: Vec<u32>, formation: Option<u32>) {
-    let s = { let mut s = ui.0.lock().expect("ui lock"); s.selected = ids; s.formation = formation; s.clone() };
+    let s = { let mut s = ui.0.lock().expect("ui lock"); s.selected = ids; s.formation = formation; s.sat = None; s.clone() };
+    broadcast(&app, &s);
+}
+
+/// Selects a satellite (lot P11.3 bis): the card window shows it instead of a unit.
+#[tauri::command]
+pub fn ui_select_sat(app: AppHandle, ui: tauri::State<'_, Ui>, sat: Option<u32>) {
+    let s = { let mut s = ui.0.lock().expect("ui lock"); s.sat = sat; if sat.is_some() { s.selected.clear(); s.formation = None; } s.clone() };
     broadcast(&app, &s);
 }
 

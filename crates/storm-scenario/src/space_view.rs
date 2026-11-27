@@ -30,6 +30,8 @@ pub struct SatView {
     pub above: bool,
     /// Period (s).
     pub period: f64,
+    /// Ground radius it sees above 10° of elevation (km): « covers the map » test.
+    pub reach_km: f64,
     /// Ground track, past ten minutes then ahead, in segments split at the antimeridian.
     pub track: Vec<Vec<[f64; 2]>>,
 }
@@ -120,7 +122,7 @@ pub fn view(e: &Engine, base: &Base, viewer: Option<u8>, families: &[String], tr
         let sys = base.satellites.iter().find(|b| b.key == s.system);
         v.sats.push(SatView { i: i as u32, name: s.name.clone(), system: s.system.clone(), system_name: sys.map(|b| b.name.clone()).unwrap_or_default(),
             side: s.side.map_or(-1, |x| x as i8), family: fam, category: s.category.clone(), public: s.public,
-            lon: wrap180(p.lon / DEG), lat: p.lat / DEG, alt: p.alt, above: above.contains(&(i as u32)), period, track });
+            lon: wrap180(p.lon / DEG), lat: p.lat / DEG, alt: p.alt, above: above.contains(&(i as u32)), period, reach_km: horizon_angle(p.alt) * R / 1000.0, track });
         if selected == Some(i as u32) {
             v.horizon = cap(p.lat, p.lon, horizon_angle(p.alt));
             if let Some(w) = sys.and_then(|b| b.swath).filter(|w| *w > 0.0) {
@@ -159,6 +161,68 @@ pub fn view(e: &Engine, base: &Base, viewer: Option<u8>, families: &[String], tr
             && p.aos - crate::log::SPACE_LEAD_S <= now && p.los >= now
     }).map(|p| PassView { sat: p.sat, aos: p.aos, los: p.los, max_elev: p.max_elev / DEG, open: p.open }).collect();
     v
+}
+
+/// Information card of a satellite (lot P11.3 bis): what the base and the engine know of it.
+#[derive(Clone, Debug, Serialize)]
+pub struct SatCard {
+    pub i: u32,
+    pub name: String,
+    pub system: String,
+    pub system_name: String,
+    pub category: String,
+    pub family: &'static str,
+    pub mission: String,
+    pub nations: Vec<String>,
+    pub side: i8,
+    pub public: bool,
+    pub elements_date: String,
+    /// Satellites of the system in service, with public elements, orbital planes.
+    pub count: u32,
+    pub published: u32,
+    pub planes: u32,
+    /// Now: sub-satellite point (degrees), height (m), above the theatre.
+    pub lon: f64,
+    pub lat: f64,
+    pub alt: f64,
+    pub above: bool,
+    /// Orbit: period (s), inclination (degrees), eccentricity; reference perigee and apogee (m).
+    pub period: f64,
+    pub inclination: f64,
+    pub eccentricity: f64,
+    pub perigee: f64,
+    pub apogee: f64,
+    pub reach_km: f64,
+    /// Ground resolution and swath (m), when the base gives them.
+    pub resolution: Option<f64>,
+    pub swath: Option<f64>,
+    /// Next passes over the theatre known to the viewer (at most six).
+    pub passes: Vec<PassView>,
+}
+
+/// The card of satellite `i` for a viewer, none if the viewer does not know it.
+pub fn card(e: &Engine, base: &Base, viewer: Option<u8>, i: u32) -> Option<SatCard> {
+    let sp = e.space();
+    let s = sp.sats.get(i as usize)?;
+    if !sp.enabled || !s.known_to(viewer) { return None; }
+    let now = e.now_unix();
+    let sys = base.satellites.iter().find(|b| b.key == s.system);
+    let p = e.satellite_positions().get(i as usize).copied().flatten();
+    let (incl, ecc) = e.satellite_elements(i as usize).unwrap_or((0.0, 0.0));
+    let passes: Vec<PassView> = e.known_passes(viewer).into_iter().filter(|q| q.sat == i && q.los >= now).take(6)
+        .map(|q| PassView { sat: q.sat, aos: q.aos, los: q.los, max_elev: q.max_elev / DEG, open: q.open }).collect();
+    let above = passes.iter().any(|q| q.aos <= now);
+    Some(SatCard {
+        i, name: s.name.clone(), system: s.system.clone(), system_name: sys.map(|b| b.name.clone()).unwrap_or_default(),
+        category: s.category.clone(), family: s.family(), mission: sys.map(|b| b.mission.clone()).unwrap_or_default(),
+        nations: sys.map(|b| b.nations.clone()).unwrap_or_default(), side: s.side.map_or(-1, |x| x as i8), public: s.public,
+        elements_date: sp.elements_date.clone(), count: sys.map_or(0, |b| b.count), published: sys.map_or(0, |b| b.elements.len() as u32),
+        planes: sys.map_or(1, |b| b.planes),
+        lon: p.map_or(0.0, |p| wrap180(p.lon / DEG)), lat: p.map_or(0.0, |p| p.lat / DEG), alt: p.map_or(0.0, |p| p.alt), above,
+        period: e.satellite_period(i as usize).unwrap_or(0.0), inclination: incl / DEG, eccentricity: ecc,
+        perigee: sys.map_or(0.0, |b| b.perigee), apogee: sys.map_or(0.0, |b| b.apogee), reach_km: p.map_or(0.0, |p| horizon_angle(p.alt) * R / 1000.0),
+        resolution: sys.and_then(|b| b.resolution), swath: sys.and_then(|b| b.swath), passes,
+    })
 }
 
 #[cfg(test)]

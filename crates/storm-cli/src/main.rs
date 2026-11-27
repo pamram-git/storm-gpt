@@ -340,6 +340,11 @@ fn passes(args: &[String]) -> Result<(), String> {
         let fams: Vec<String> = vec!["isr".into(), "warning".into()];
         let key = args.get(8).map(String::as_str).unwrap_or("dbs:satellite:cso");
         let sel = e.space().sats.iter().position(|s| s.system == key).map(|i| i as u32);
+        if args.get(9).is_some_and(|a| a == "card") {
+            let c = sel.and_then(|i| storm_scenario::space_view::card(&e, &base, viewer, i));
+            println!("{}", serde_json::to_string(&c).map_err(|x| x.to_string())?);
+            return Ok(());
+        }
         let v = storm_scenario::space_view::view(&e, &base, viewer, &fams, true, sel);
         println!("{}", serde_json::to_string(&v).map_err(|x| x.to_string())?);
         return Ok(());
