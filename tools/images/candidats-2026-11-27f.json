@@ -1,0 +1,62 @@
+[
+ {
+  "title": "File:Vega launch VV20.jpg",
+  "license": "Public domain",
+  "licenseurl": "",
+  "author": "Chris Gunn",
+  "page": "https://commons.wikimedia.org/wiki/File:Vega_launch_VV20.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Vega_launch_VV20.jpg",
+  "key": "dbs:satellite:ceres",
+  "file": "space_ceres-0.jpg",
+  "n": 0,
+  "note": "photo du lancement des trois satellites (Vega VV20, 16/11/2021), à titre d'illustration"
+ },
+ {
+  "title": "File:Plececk 11.jpg",
+  "license": "CC BY 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "Минобороны России",
+  "page": "https://commons.wikimedia.org/wiki/File:Plececk_11.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Plececk_11.jpg",
+  "key": "dbs:satellite:sar-lupe",
+  "file": "space_sar-lupe-0.jpg",
+  "n": 0,
+  "note": "photo du lancement du premier SAR-Lupe (Kosmos-3M, Plesetsk, 19/12/2006), à titre d'illustration"
+ },
+ {
+  "title": "File:Plesetsk Cosmodrome (2016-03-24) 01.jpg",
+  "license": "CC BY 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "Министерство обороны Российской Федерации",
+  "page": "https://commons.wikimedia.org/wiki/File:Plesetsk_Cosmodrome_(2016-03-24)_01.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Plesetsk_Cosmodrome_%282016-03-24%29_01.jpg",
+  "key": "dbs:satellite:bars-m",
+  "file": "space_bars-m-0.jpg",
+  "n": 0,
+  "note": "photo du lancement du deuxième Bars-M (Soyouz-2, Plesetsk, 24/03/2016), à titre d'illustration"
+ },
+ {
+  "title": "File:PlesetskRocketLaunch2018-01.jpg",
+  "license": "CC BY 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "Ministry of Defence of the Russian Federation",
+  "page": "https://commons.wikimedia.org/wiki/File:PlesetskRocketLaunch2018-01.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/PlesetskRocketLaunch2018-01.jpg",
+  "key": "dbs:satellite:lotos-s1",
+  "file": "space_lotos-s1-0.jpg",
+  "n": 0,
+  "note": "photo du lancement du troisième Lotos-S1 (Soyouz-2.1b, Plesetsk, 25/10/2018), à titre d'illustration"
+ },
+ {
+  "title": "File:Пуск ракеты-носителя «Союз-2.1б» на космодроме Плесецк (26.09.2019).webm",
+  "license": "CC BY 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "Ministry of Defence of the Russian Federation",
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%9F%D1%83%D1%81%D0%BA_%D1%80%D0%B0%D0%BA%D0%B5%D1%82%D1%8B-%D0%BD%D0%BE%D1%81%D0%B8%D1%82%D0%B5%D0%BB%D1%8F_%C2%AB%D0%A1%D0%BE%D1%8E%D0%B7-2.1%D0%B1%C2%BB_%D0%BD%D0%B0_%D0%BA%D0%BE%D1%81%D0%BC%D0%BE%D0%B4%D1%80%D0%BE%D0%BC%D0%B5_%D0%9F%D0%BB%D0%B5%D1%81%D0%B5%D1%86%D0%BA_%2826.09.2019%29.webm",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/%D0%9F%D1%83%D1%81%D0%BA_%D1%80%D0%B0%D0%BA%D0%B5%D1%82%D1%8B-%D0%BD%D0%BE%D1%81%D0%B8%D1%82%D0%B5%D0%BB%D1%8F_%C2%AB%D0%A1%D0%BE%D1%8E%D0%B7-2.1%D0%B1%C2%BB_%D0%BD%D0%B0_%D0%BA%D0%BE%D1%81%D0%BC%D0%BE%D0%B4%D1%80%D0%BE%D0%BC%D0%B5_%D0%9F%D0%BB%D0%B5%D1%81%D0%B5%D1%86%D0%BA_%2826.09.2019%29.webm/1280px--%D0%9F%D1%83%D1%81%D0%BA_%D1%80%D0%B0%D0%BA%D0%B5%D1%82%D1%8B-%D0%BD%D0%BE%D1%81%D0%B8%D1%82%D0%B5%D0%BB%D1%8F_%C2%AB%D0%A1%D0%BE%D1%8E%D0%B7-2.1%D0%B1%C2%BB_%D0%BD%D0%B0_%D0%BA%D0%BE%D1%81%D0%BC%D0%BE%D0%B4%D1%80%D0%BE%D0%BC%D0%B5_%D0%9F%D0%BB%D0%B5%D1%81%D0%B5%D1%86%D0%BA_%2826.09.2019%29.webm.jpg",
+  "key": "dbs:satellite:eks-tundra",
+  "file": "space_eks-tundra-0.jpg",
+  "n": 0,
+  "note": "image de la vidéo du lancement du troisième satellite EKS (Soyouz-2.1b, Plesetsk, 26/09/2019), à titre d'illustration"
+ }
+]
