@@ -12,7 +12,7 @@
                                              (photos and credits next to the executables)
     6. prints the version of what was built
   Options:
-    -Check    : also runs the reference bench, the demo and the ten built-in scenarios (5 min),
+    -Check    : also runs the reference bench, the demo and the ten built-in scenarios (5 min), one with space on,
                 and compares their fingerprints with the container's
     -Archive  : copies the three executables to STORM\versions\v<version>\ on pCloud
     -NoPull   : builds the local copy as it is
@@ -43,6 +43,8 @@ $ScenarioHashes = [ordered]@{
   'raid-sebastopol' = '9f3fcade80ae0bb1'; 'reseaux-baltique' = '7010f0af20c6022d'; 'suwalki-bataillon' = '2a1114dd291edca8'
   'test-ia-contre-ia' = '62a1514fa7cc1005'
 }
+# Same check with space switched on (lot P11.2, STORM_SPACE=1).
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '47244c1a3444ffa9' }
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 function Run($exe, [string[]]$arguments) {
@@ -150,6 +152,21 @@ try {
         Write-Host ("  {0,-22} {1}  ÉCART (attendue {2})" -f $name, $got, $want) -ForegroundColor Red; $ok = $false
       }
     }
+
+    Step 'Espace activé (5 min, STORM_SPACE=1)'
+    $env:STORM_SPACE = '1'
+    try {
+      foreach ($name in $SpaceHashes.Keys) {
+        $file = Join-Path $Root "data\scenarios\$name.toml"
+        $text = (& (Join-Path $bin 'storm.exe') scenario $Base $file 5) -join "`n"
+        $want = $SpaceHashes[$name]
+        if ($text -match "fingerprint $want") { Write-Host ("  {0,-22} {1}  ok" -f $name, $want) -ForegroundColor Green }
+        else {
+          $got = if ($text -match 'fingerprint ([0-9a-f]+)') { $Matches[1] } else { '?' }
+          Write-Host ("  {0,-22} {1}  ÉCART (attendue {2})" -f $name, $got, $want) -ForegroundColor Red; $ok = $false
+        }
+      }
+    } finally { Remove-Item Env:STORM_SPACE -ErrorAction SilentlyContinue }
 
     if (Test-Path $Base) {
       Step 'Démonstration (storm demo, 2000 unités, 30 min, environ 5 min de calcul)'

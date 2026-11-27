@@ -59,7 +59,7 @@
 
 use crate::models;
 use serde::Deserialize;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use storm_core::astro;
 use storm_core::engine::{Command, Engine, Motion, UnitId, UnitSpec};
 use storm_core::math::DEG;
@@ -105,6 +105,140 @@ pub struct ScenarioFile {
     /// Minefields laid before the start (lot M11).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub minefield: Vec<MinefieldFileSpec>,
+    /// Space (lot P11.2): switch, reference point, satellites added to or removed from a side.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub space: Option<SpaceFileSpec>,
+}
+
+/// Space settings of a scenario (lot P11.2), every field optional. By default, with space on in
+/// Options, each side gets the satellites of its nations and of its alliance (NATO and the EU;
+/// Russia and Belarus); `side` blocks add or remove whole systems (base keys). `area` = [lat, lon]
+/// of the reference point for the passes (default: centre of the units).
+#[derive(Debug, Default, Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct SpaceFileSpec {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub enabled: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub area: Option<[f64; 2]>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub side: Vec<SpaceSideSpec>,
+}
+
+/// Satellite systems added to or removed from a side (lot P11.2).
+#[derive(Debug, Default, Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct SpaceSideSpec {
+    pub side: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub add: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub remove: Vec<String>,
+}
+
+/// Options of the application that change how a scenario loads.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct LoadOptions {
+    /// Space domain (Options, lot P11.2).
+    pub space: bool,
+}
+
+/// NATO members and the EU (bloc 0), Russia and Belarus (bloc 1), for the satellites (lot P11.2).
+fn bloc(nation: &str) -> Option<u8> {
+    const WEST: [&str; 34] = ["AL", "BE", "BG", "CA", "HR", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IS", "IT", "LV", "LT", "LU",
+        "ME", "NL", "MK", "NO", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "TR", "GB", "US", "EU", "UK"];
+    if WEST.contains(&nation) { Some(0) } else if ["RU", "BY"].contains(&nation) { Some(1) } else { None }
+}
+
+/// Satellites of a scenario (lot P11.2): public elements of the base, reference orbits for the
+/// rest of each system, sides by nation and alliance, then the scenario's additions and removals.
+/// Satellites, reference point (rad), date of the elements, notes.
+type SpaceSetup = (Vec<storm_core::engine::space::SpaceSat>, f64, f64, String, Vec<String>);
+
+fn space_satellites(f: &ScenarioFile, base: &Base, e: &Engine) -> Result<SpaceSetup, String> {
+    use storm_core::engine::space::{reference_orbit, Orbit, SpaceSat, DRAG_MAX_AGE_S};
+    let start = e.start();
+    let spec = f.space.clone().unwrap_or_default();
+    // Nations of each side and its bloc, from its units: each unit votes for the blocs of its
+    // platform's nations (shares of one vote), the side takes the bloc with the most votes (a
+    // MiG-29 also flown by Poland does not make the red side Western).
+    let mut nations: [BTreeMap<String, f64>; 2] = [BTreeMap::new(), BTreeMap::new()];
+    let mut votes = [[0.0f64; 2]; 2];
+    let (mut x, mut y, mut z, mut n) = (0.0, 0.0, 0.0, 0usize);
+    for u in e.units() {
+        if let Some(p) = base.platforms.get(u.platform as usize) && u.side < 2 && !p.nations.is_empty() {
+            let w = 1.0 / p.nations.len() as f64;
+            for na in &p.nations {
+                *nations[u.side as usize].entry(na.clone()).or_default() += w;
+                if let Some(b) = bloc(na) { votes[u.side as usize][b as usize] += w; }
+            }
+        }
+        x += storm_core::math::cos(u.lat) * storm_core::math::cos(u.lon);
+        y += storm_core::math::cos(u.lat) * storm_core::math::sin(u.lon);
+        z += storm_core::math::sin(u.lat);
+        n += 1;
+    }
+    let (lat, lon) = match spec.area {
+        Some([la, lo]) => (la * DEG, lo * DEG),
+        None if n > 0 => (storm_core::math::atan2(z, storm_core::math::sqrt(x * x + y * y)), storm_core::math::atan2(y, x)),
+        None => return Err("space: no unit and no [space] area".into()),
+    };
+    let side_bloc = |s: usize| -> Option<u8> {
+        let v = votes[s];
+        if v[0] == 0.0 && v[1] == 0.0 { None } else if v[0] >= v[1] { Some(0) } else { Some(1) }
+    };
+    let blocs = [side_bloc(0), side_bloc(1)];
+    let side_of = |sys: &storm_data::SatelliteSystem| -> Option<u8> {
+        // By alliance when the two sides are in different blocs, else by nation (the side whose
+        // units count most of the system's nations).
+        let sb: BTreeSet<u8> = sys.nations.iter().filter_map(|n| bloc(n)).collect();
+        if blocs[0] != blocs[1] {
+            let hits: Vec<u8> = (0..2u8).filter(|s| blocs[*s as usize].is_some_and(|b| sb.contains(&b))).collect();
+            if hits.len() == 1 { return Some(hits[0]); }
+        }
+        let w = |s: usize| sys.nations.iter().map(|na| nations[s].get(na).copied().unwrap_or(0.0)).sum::<f64>();
+        let (w0, w1) = (w(0), w(1));
+        if w0 > w1 { Some(0) } else if w1 > w0 { Some(1) } else { None }
+    };
+    let mut side_by_system: BTreeMap<String, Option<u8>> = base.satellites.iter().map(|s| (s.key.clone(), side_of(s))).collect();
+    for sd in &spec.side {
+        let side = match sd.side.as_str() { "blue" | "bleu" => 0u8, "red" | "rouge" => 1, s => return Err(format!("space: unknown side {s:?}")) };
+        for k in &sd.add {
+            let slot = side_by_system.get_mut(k).ok_or_else(|| format!("space: no satellite system {k:?} in the base"))?;
+            *slot = Some(side);
+        }
+        for k in &sd.remove {
+            let slot = side_by_system.get_mut(k).ok_or_else(|| format!("space: no satellite system {k:?} in the base"))?;
+            if *slot == Some(side) { *slot = None; }
+        }
+    }
+    let mut sats = Vec::new();
+    let mut notes = Vec::new();
+    let mut date = String::new();
+    let mut old = 0usize;
+    for (i, sys) in base.satellites.iter().enumerate() {
+        let side = side_by_system[&sys.key];
+        if !sys.elements_date.is_empty() { date = sys.elements_date.clone(); }
+        for t in &sys.elements {
+            let rec = storm_core::sgp4::Satrec::from_tle(&t.line1, &t.line2).map_err(|e| format!("{}: {}", t.name, e.0))?;
+            let epoch_unix = (rec.epoch_jd - 2_440_587.5 + rec.epoch_fr) * 86_400.0;
+            let no_drag = (start - epoch_unix).abs() > DRAG_MAX_AGE_S;
+            if no_drag { old += 1; }
+            sats.push(SpaceSat { system: sys.key.clone(), name: t.name.clone(), side, orbit: Orbit::Tle { line1: t.line1.clone(), line2: t.line2.clone(), no_drag } });
+        }
+        let missing = sys.count.saturating_sub(sys.elements.len() as u32);
+        if missing > 0 {
+            // Pattern turned by a draw of the scenario's seed, one stream per system.
+            let phase = storm_core::rng::uniform(f.scenario.seed, storm_core::rng::Stream::Space, i as u64, 0, 0);
+            for k in 0..missing {
+                let r = reference_orbit(start, sys.perigee, sys.apogee, sys.inclination, sys.planes, missing, k, phase);
+                sats.push(SpaceSat { system: sys.key.clone(), name: format!("{} ({}/{})", sys.name, k + 1, missing), side, orbit: Orbit::Reference(r) });
+            }
+            notes.push(format!("{} : {missing} satellite(s) sans élément public, sur l'orbite de référence de la base", sys.name));
+        }
+    }
+    if old > 0 { notes.push(format!("{old} élément(s) orbitaux à plus de 30 jours de la date du scénario : vol sans traînée, passages approximatifs")); }
+    Ok((sats, lat, lon, date, notes))
 }
 
 /// A minefield laid before the start (lot M11): side, mine (base key or name), centre in degrees,
@@ -578,7 +712,10 @@ pub fn summary(text: &str) -> Result<Summary, String> {
     })
 }
 
-pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
+pub fn load(text: &str, base: &Base) -> Result<Loaded, String> { load_with(text, base, LoadOptions::default()) }
+
+/// Loads a scenario with the application's options (space on or off, lot P11.2).
+pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, String> {
     let f: ScenarioFile = toml::from_str(text).map_err(|e| format!("scenario: {e}"))?;
     let mut e = Engine::new(f.scenario.seed);
     let mut sensor_cache = BTreeMap::new();
@@ -924,6 +1061,11 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             .collect::<Result<Vec<_>, String>>()?;
         storm_ai::attach_with(&mut e, side, cfg, &intel);
     }
+    // Space (lot P11.2): on in Options and not switched off by the scenario.
+    if opts.space && f.space.as_ref().and_then(|s| s.enabled) != Some(false) && !base.satellites.is_empty() {
+        let (sats, lat, lon, date, notes) = space_satellites(&f, base, &e)?;
+        e.init_space(sats, lat, lon, &date, notes)?;
+    }
     Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names })
 }
 
@@ -979,7 +1121,7 @@ mod tests {
             propulsion: Some(Traced::new(vec![storm_data::Engine { key: "e".into(), name: "e".into(), kind: EngineKind::Turbofan, count: 1,
                 thrust_military: Some(75_000.0), thrust_afterburner: None, sfc_military: None, sfc_afterburner: None, performance: rows }], s.clone(), Confidence::Estimated)),
             fuel: Some(Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: 3200.0 }], s, Confidence::Estimated)) };
-        storm_data::Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default() }
+        storm_data::Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![] }
     }
 
     const TEXT: &str = r#"

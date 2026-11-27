@@ -1,0 +1,88 @@
+//! Space domain (lot P11.2): switch, sides, passes, save and resume.
+
+use storm_core::engine::{save::Snapshot, Engine};
+use storm_scenario::file::{load, load_with, LoadOptions};
+
+fn base() -> storm_data::Base {
+    storm_data::Base::load(std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/base/storm-base-osint.bin"))).expect("base")
+}
+
+const DUSK: &str = include_str!("../../../data/scenarios/crepuscule-baltique.toml");
+
+fn run(e: &mut Engine, ticks: u64) { for _ in 0..ticks { e.step(); } }
+
+#[test]
+fn space_off_changes_nothing() {
+    let b = base();
+    let mut a = load(DUSK, &b).unwrap().engine;
+    let mut c = load_with(DUSK, &b, LoadOptions { space: false }).unwrap().engine;
+    assert!(!a.space_enabled());
+    run(&mut a, 3000);
+    run(&mut c, 3000);
+    assert_eq!(a.fingerprint(), c.fingerprint());
+}
+
+#[test]
+fn space_on_gives_sides_and_passes() {
+    let b = base();
+    let e = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
+    assert!(e.space_enabled());
+    let sp = e.space();
+    // GPS to the blue side, GLONASS to the red one.
+    let side_of = |sys: &str| sp.sats.iter().find(|s| s.system == sys).and_then(|s| s.side);
+    assert_eq!(side_of("dbs:satellite:gps"), Some(0));
+    assert_eq!(side_of("dbs:satellite:cso"), Some(0));
+    assert_eq!(side_of("dbs:satellite:glonass"), Some(1));
+    assert_eq!(side_of("dbs:satellite:bars-m"), Some(1));
+    // Five KH-11 on reference orbits, every pass over 10°.
+    assert_eq!(sp.sats.iter().filter(|s| s.system == "dbs:satellite:kh-11").count(), 5);
+    assert!(sp.passes.len() > 200, "{}", sp.passes.len());
+    assert!(sp.passes.iter().all(|p| p.los >= p.aos && p.max_elev >= storm_core::engine::space::MIN_ELEVATION - 1e-9));
+    assert!(!e.passes_ahead(Some(1)).is_empty());
+    assert_eq!(e.satellite_positions().len(), sp.sats.len());
+}
+
+#[test]
+fn scenario_can_switch_space_off_and_move_systems() {
+    let b = base();
+    let off = DUSK.replacen("[weather]", "[space]\nenabled = false\n\n[weather]", 1);
+    assert!(!load_with(&off, &b, LoadOptions { space: true }).unwrap().engine.space_enabled());
+    let moved = DUSK.replacen("[weather]", "[space]\narea = [54.7, 20.5]\n[[space.side]]\nside = \"red\"\nadd = [\"dbs:satellite:galileo\"]\n\n[weather]", 1);
+    let e = load_with(&moved, &b, LoadOptions { space: true }).unwrap().engine;
+    assert!(e.space().sats.iter().filter(|s| s.system == "dbs:satellite:galileo").all(|s| s.side == Some(1)));
+    assert!((e.space().lat / storm_core::math::DEG - 54.7).abs() < 1e-9);
+}
+
+#[test]
+fn passes_are_extended_and_resume_is_bit_for_bit() {
+    let b = base();
+    let mut e = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
+    let to0 = e.space().computed_to;
+    // Two simulated hours: the window moves by the hour.
+    run(&mut e, 2 * 3600 * 100 / 10);
+    let snap = e.snapshot();
+    let bytes = snap.to_bytes();
+    let mut r = Engine::from_snapshot(&Snapshot::from_bytes(&bytes).unwrap()).unwrap();
+    run(&mut e, 2 * 3600 * 100);
+    run(&mut r, 2 * 3600 * 100);
+    assert!(e.space().computed_to >= to0 + 3600.0, "{} {}", e.space().computed_to, to0);
+    assert_eq!(e.fingerprint(), r.fingerprint());
+    assert_eq!(e.space(), r.space());
+}
+
+#[test]
+fn hourly_extension_matches_a_single_computation() {
+    let b = base();
+    let mut a = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
+    let mut c = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
+    let t0 = a.start();
+    for h in 25..=36 { a.space_extend_to(t0 + h as f64 * 3600.0); }
+    c.space_extend_to(t0 + 36.0 * 3600.0);
+    let (pa, pc) = (&a.space().passes, &c.space().passes);
+    assert_eq!(pa.len(), pc.len());
+    for (x, y) in pa.iter().zip(pc) {
+        assert_eq!(x.sat, y.sat);
+        assert!((x.aos - y.aos).abs() < 0.1 && (x.los - y.los).abs() < 0.1, "{x:?} {y:?}");
+        assert_eq!(x.open, y.open);
+    }
+}

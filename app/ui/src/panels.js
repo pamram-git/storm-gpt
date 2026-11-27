@@ -642,7 +642,7 @@ function Options() {
     return html`<span class="seg">${opts.map(([val, lab]) => html`<button class=${v === val ? 'on' : ''} onClick=${() => { OPTS.write(k, val); if (after) after(val); redraw(); }}>${t(lab)}</button>`)}</span>`;
   };
   const row = (label, ctl, note) => html`<div class="orow"><span class="ol">${t(label)}</span><span class="oc">${ctl}${note ? html`<small>${note}</small>` : null}</span></div>`;
-  const realism = cur ? t('opt.current', t(`opt.nets_${cur.nets}`), t(`opt.delays_${cur.delays}`), t(cur.reflexes ? 'opt.on' : 'opt.off')) : '';
+  const realism = cur ? t('opt.current', t(`opt.nets_${cur.nets}`), t(`opt.delays_${cur.delays}`), t(cur.reflexes ? 'opt.on' : 'opt.off'), t(cur.space ? 'opt.on' : 'opt.off')) : '';
   const radial = Number(OPTS.read('radialms', '600')) || 600;
   const keys = KEYS.map();
   const sample = `${fmtDist(37000)} · ${fmtAlt(6000)} · ${fmtSpd(250, false)} · ${fmtSpd(12, true)}`;
@@ -651,6 +651,7 @@ function Options() {
     ${row('opt.nets', seg('realism.nets', 'full', [['full', 'opt.nets_full'], ['simplified', 'opt.nets_simplified'], ['off', 'opt.nets_off']]), t('opt.nets_note'))}
     ${row('opt.delays', seg('realism.delays', 'scenario', [['scenario', 'opt.delays_scenario'], ['none', 'opt.delays_none'], ['simplified', 'opt.delays_simplified'], ['realistic', 'opt.delays_realistic']]))}
     ${row('opt.reflexes', seg('realism.reflexes', 'on', [['on', 'opt.on'], ['off', 'opt.off']]), t('opt.reflexes_note'))}
+    ${row('opt.space', seg('realism.space', 'on', [['on', 'opt.on'], ['off', 'opt.off']]), t('opt.space_note'))}
     <p class="note">${t('opt.realism_note')} ${realism}</p>
     <div class="lab sect">${t('opt.display')}</div>
     ${row('opt.ranges', seg('rangekinds', 'both', [['both', 'opt.ranges_both'], ['weapons', 'opt.ranges_weapons'], ['sensors', 'opt.ranges_sensors']]))}

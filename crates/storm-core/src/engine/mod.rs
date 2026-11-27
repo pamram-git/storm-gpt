@@ -27,6 +27,7 @@ pub mod reflexes;
 pub mod motion;
 pub mod save;
 pub mod sense;
+pub mod space;
 pub mod weapons;
 
 use crate::rng::Fingerprint;
@@ -374,6 +375,8 @@ impl Engine {
         world.insert_resource(LandData(std::sync::Arc::new(crate::ground::Flat)));
         world.insert_resource(WeatherData::default());
         world.insert_resource(Epoch::default());
+        world.insert_resource(space::Space::default());
+        world.insert_resource(space::SpaceCache::default());
         world.insert_resource(Routes::default());
         world.insert_resource(RoadsData::default());
         world.insert_resource(Drives::default());
@@ -965,6 +968,7 @@ impl Engine {
         self.run_reflexes(t);
         self.run_attacks(t);
         self.run_rams(t);
+        self.run_space(t);
         // Missions end and units come and go: the inherited rules follow, once a second.
         if t.0 % 100 == 75 { self.refresh_doctrine(); }
         self.world.resource_mut::<Clock>().tick = Tick(t.0 + 1);
@@ -1575,6 +1579,15 @@ impl Engine {
         }
         for (t, seq) in self.world.resource::<Orders>().pending.keys() { f.add(t.0); f.add(*seq); }
         f.add(self.start().to_bits());
+        // Space (lot P11.2), only when it is on: with space off, the fingerprint is the one of before.
+        let sp = self.world.resource::<space::Space>();
+        if sp.enabled {
+            for b in bincode::serialize(sp).expect("space serialises").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
         // Sensors fitted and the pictures of every side (lot P4).
         for b in bincode::serialize(&self.world.resource::<sense::Fits>().0).expect("fits serialise").chunks(8) {
             let mut w = [0u8; 8];

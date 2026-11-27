@@ -22,6 +22,7 @@
 //!                                                    precomputed sonar transmission-loss tables of an area
 //!                                                    (decision of P, 21/11/2026), merged into ocean/<sea>-sound.stl
 //!   storm strike-bench <base.bin> [trials]          strike bench: munition families against sites, troops, tanks, ship (P10.91)
+//!   storm passes <base.bin> <scenario.toml> [hours] [csv|orbits]   satellites of the scenario and their passes over the theatre (P11.2)
 //!   storm version
 
 use storm_scenario as scenario;
@@ -311,12 +312,74 @@ fn loadouts(base: &storm_data::Base, which: &str) {
     }
 }
 
+/// Satellites of a scenario and their passes over the theatre (lot P11.2), as a table or CSV
+/// (`csv`: satellite;system;side;aos;los;max elevation, Unix seconds), with the time taken.
+fn passes(args: &[String]) -> Result<(), String> {
+    let base = load_base(&args[2]);
+    let text = std::fs::read_to_string(&args[3]).map_err(|e| format!("{}: {e}", args[3]))?;
+    let hours: f64 = arg(args, 4, 24.0);
+    let csv = args.get(5).is_some_and(|a| a == "csv");
+    let orbits = args.get(5).is_some_and(|a| a == "orbits");
+    let t0 = now();
+    let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true })?;
+    let load_s = t0.elapsed().as_secs_f64();
+    let mut e = l.engine;
+    if !e.space_enabled() { return Err("space is off in this scenario".into()); }
+    let t1 = now();
+    let to = e.start() + hours * 3600.0;
+    e.space_extend_to(to);
+    let ext_s = t1.elapsed().as_secs_f64();
+    let sp = e.space();
+    let side = |s: Option<u8>| match s { Some(0) => "blue", Some(1) => "red", _ => "-" };
+    if orbits {
+        // Orbits as flown, for an independent check (tools/space/storm-passages-reference.py).
+        use storm_core::engine::space::Orbit;
+        println!("#point;{:.12};{:.12};{:.3};{:.3}", sp.lat, sp.lon, e.start(), to);
+        for s in &sp.sats {
+            match &s.orbit {
+                Orbit::Tle { line1, line2, no_drag } => {
+                    let mut l1 = line1.clone();
+                    if *no_drag && l1.len() >= 61 { l1.replace_range(53..61, " 00000-0"); }
+                    println!("{};TLE;{};{}", s.name, l1, line2);
+                }
+                Orbit::Reference(r) => println!("{};REF;{:.6};{:.17e};{:.17e};{:.17e};{:.17e};{:.17e};{:.17e}", s.name, r.epoch_unix, r.ecc, r.incl, r.raan, r.argp, r.mean_anomaly, r.mean_motion),
+            }
+        }
+        return Ok(());
+    }
+    if csv {
+        println!("satellite;system;side;aos;los;max_elev_deg");
+        for p in &sp.passes { let s = &sp.sats[p.sat as usize]; println!("{};{};{};{:.3};{:.3};{:.2}", s.name, s.system, side(s.side), p.aos, p.los, p.max_elev / storm_core::math::DEG); }
+        return Ok(());
+    }
+    println!("{} — {} satellites (elements of {}), point {:.3}° {:.3}°, start {}", l.name, sp.sats.len(), sp.elements_date,
+        sp.lat / storm_core::math::DEG, sp.lon / storm_core::math::DEG, e.start());
+    for n in &sp.notes { println!("  {n}"); }
+    let (mut blue, mut red) = (0, 0);
+    for s in &sp.sats { match s.side { Some(0) => blue += 1, Some(1) => red += 1, _ => {} } }
+    println!("  blue {blue}, red {red}, others {}", sp.sats.len() - blue - red);
+    println!("{} passes; load with the first 24 h {load_s:.3} s, then {ext_s:.3} s", sp.passes.len());
+    for p in sp.passes.iter().take(60) {
+        let s = &sp.sats[p.sat as usize];
+        println!("  T{:+8.1} min → T{:+8.1} min  max {:>5.1}°  {:<5} {}", (p.aos - e.start()) / 60.0, (p.los - e.start()) / 60.0, p.max_elev / storm_core::math::DEG, side(s.side), s.name);
+    }
+    Ok(())
+}
+
 fn scenario_run(args: &[String]) -> Result<(), String> {
     use storm_core::engine::Task;
     let base = load_base(&args[2]);
     let text = std::fs::read_to_string(&args[3]).map_err(|e| format!("{}: {e}", args[3]))?;
-    let l = scenario::file::load(&text, &base)?;
+    // Space (lot P11.2): STORM_SPACE=1 switches it on, as the Options of the application.
+    let space = std::env::var("STORM_SPACE").is_ok_and(|v| v == "1");
+    let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space })?;
     let mut e = l.engine;
+    if e.space_enabled() {
+        let sp = e.space();
+        println!("space: {} satellites (elements of {}), {} passes in 24 h over {:.2}° {:.2}°", sp.sats.len(), sp.elements_date, sp.passes.len(),
+            sp.lat / storm_core::math::DEG, sp.lon / storm_core::math::DEG);
+        for n in &sp.notes { println!("  {n}"); }
+    }
     // Realism of the networks (lot P9.9): STORM_NETS = full (default), simplified or off.
     match std::env::var("STORM_NETS").ok().as_deref() {
         Some("simplified") => e.set_net_mode(storm_core::engine::comms::NetMode::Simplified),
@@ -757,6 +820,7 @@ fn main() {
             for k in 0..c.len() { println!("{:6.1} m  c {:7.1} m/s  T {:5.2} °C  S {:5.2}", c[k].0, c[k].1, t[k].1, s[k].1); }
         }
         Some("scenario") if args.len() >= 4 => if let Err(e) = scenario_run(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("passes") if args.len() >= 4 => if let Err(e) = passes(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("strike-bench") if args.len() >= 3 => strike_bench::run(&load_base(&args[2]), arg(&args, 3, 10)),
         Some("version") | None => println!("{}", storm_core::version_string()),
         Some(other) => { eprintln!("unknown command: {other}"); std::process::exit(2); }

@@ -1069,7 +1069,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     let mut sea_lines: Vec<String> = Vec::new();
     let mut fits: Vec<(usize, Result<Fitted, String>)> = Vec::new();
     let engines: BTreeMap<String, Table> = read_folder(root, "engines")?.into_iter().map(|t| (format!("dbs:engine:{}", s(&t, "key")), t)).collect();
-    let mut report = String::from("# Compilation de storm-dbs vers le moteur\n\nGénéré par `storm-tools dbs-compile`. Base au format 10 ; chaque valeur garde sa classe (P, C, E) ; les valeurs I sont absentes.\n\n## Ce que le moteur lit et que storm-dbs ne fournit pas encore\n\nCes parties restent vides dans la base compilée ; le moteur applique alors ses valeurs par défaut, signalées comme telles.\n\n");
+    let mut report = String::from("# Compilation de storm-dbs vers le moteur\n\nGénéré par `storm-tools dbs-compile`. Base au format 20 ; chaque valeur garde sa classe (P, C, E) ; les valeurs I sont absentes.\n\n## Ce que le moteur lit et que storm-dbs ne fournit pas encore\n\nCes parties restent vides dans la base compilée ; le moteur applique alors ses valeurs par défaut, signalées comme telles.\n\n");
     for (folder, ns, domain) in FOLDERS {
         for t in read_folder(root, folder)? {
             let mut p = platform(ns, domain, &t);
@@ -1334,8 +1334,55 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     let (ok, ko): (Vec<&&Platform>, Vec<&&Platform>) = armed.iter().partition(|p| physics.get(&p.key).is_some_and(|ph| ph.stores.iter().any(|s| s.count.value > 0)));
     fun.push_str(&row("Plateformes armées par défaut (sans liste d'emports du scénario)", ok.iter().map(|p| p.name.as_str()).collect(), ko.iter().map(|p| p.name.clone()).collect()));
     report.push_str(&fun);
-    let base = Base { format: BASE_FORMAT, theatre: "storm-dbs".into(), year: 2026, platforms, sensors, weapons, formations, comms, physics, weapon_physics };
+    let (satellites, sat_lines) = satellites(root)?;
+    report.push_str(&format!("\n## Satellites (lot P11.2, hors règle des 97 %)\n\n{}\n", sat_lines.join("\n")));
+    let base = Base { format: BASE_FORMAT, theatre: "storm-dbs".into(), year: 2026, platforms, sensors, weapons, formations, comms, physics, weapon_physics, satellites };
     Ok((base, report))
+}
+
+/// Satellite systems (lot P11.2): `platforms/space/*.toml` with the public elements of the most
+/// recent `orbits/AAAA-MM-JJ/<key>.tle` download.
+fn satellites(root: &Path) -> Result<(Vec<SatelliteSystem>, Vec<String>), String> {
+    let mut dates: Vec<String> = std::fs::read_dir(root.join("orbits")).map(|rd| rd.filter_map(|e| e.ok())
+        .filter(|e| e.path().is_dir()).map(|e| e.file_name().to_string_lossy().into_owned()).collect()).unwrap_or_default();
+    dates.sort();
+    let date = dates.last().cloned().unwrap_or_default();
+    let mut out = Vec::new();
+    let mut lines = Vec::new();
+    for t in read_folder(root, "platforms/space")? {
+        let key = s(&t, "key").to_string();
+        let full = format!("dbs:satellite:{key}");
+        let num = |f: &str| val(&t, f);
+        let text = |f: &str| t.get(f).and_then(|v| v.get("value").and_then(Value::as_str).or_else(|| v.as_str())).unwrap_or("").to_string();
+        let mut elements = Vec::new();
+        if !date.is_empty() {
+            let path = root.join("orbits").join(&date).join(format!("{key}.tle"));
+            if let Ok(txt) = std::fs::read_to_string(&path) {
+                let ls: Vec<&str> = txt.lines().map(str::trim_end).filter(|l| !l.is_empty()).collect();
+                if !ls.len().is_multiple_of(3) { return Err(format!("{}: {} lignes, pas un multiple de 3", path.display(), ls.len())); }
+                for c in ls.chunks(3) {
+                    if !c[1].starts_with("1 ") || !c[2].starts_with("2 ") { return Err(format!("{}: TLE illisible ({})", path.display(), c[0])); }
+                    storm_core::sgp4::Satrec::from_tle(c[1], c[2]).map_err(|e| format!("{}: {} : {}", path.display(), c[0], e.0))?;
+                    elements.push(Tle { name: c[0].trim().to_string(), line1: c[1].to_string(), line2: c[2].to_string() });
+                }
+            }
+        }
+        let sys = SatelliteSystem {
+            key: full.clone(), name: s(&t, "name").to_string(), category: s(&t, "category").to_string(), mission: text("mission"),
+            nations: t.get("nations").and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect()).unwrap_or_default(),
+            count: num("count").unwrap_or(elements.len().max(1) as f64).round() as u32,
+            planes: num("planes").unwrap_or(1.0).round().max(1.0) as u32,
+            perigee: num("perigee").unwrap_or(0.0), apogee: num("apogee").or(num("perigee")).unwrap_or(0.0), inclination: num("inclination").unwrap_or(0.0),
+            resolution: num("resolution"), swath: num("swath"), elements, elements_date: date.clone(),
+        };
+        if sys.perigee <= 0.0 && sys.elements.is_empty() { return Err(format!("{full} : ni éléments publics ni périgée")); }
+        let reference = sys.count.saturating_sub(sys.elements.len() as u32);
+        lines.push(format!("- `{full}` : {} élément(s) public(s) ({}){}", sys.elements.len(), if sys.elements.is_empty() { "—".into() } else { date.clone() },
+            if reference > 0 { format!(", {reference} sur orbite de référence") } else { String::new() }));
+        out.push(sys);
+    }
+    out.sort_by(|a, b| a.key.cmp(&b.key));
+    Ok((out, lines))
 }
 
 /// Firing arcs of a mount from its place on the hull (mount-arc-v1), as 16 sectors of 22.5°
@@ -1414,7 +1461,7 @@ mod tests {
         assert_eq!(p.rcs.as_ref().unwrap().value.rear, 2.16);
         assert!(p.mass.is_none());
         assert_eq!(p.comms[0].comm, "dbs:comm:link-16");
-        let b = Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default() };
+        let b = Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![] };
         assert_eq!(Base::from_bytes(&b.to_bytes()).unwrap(), b);
     }
 }

@@ -35,6 +35,8 @@ pub enum Stream {
     Direct = 7,
     /// What a hit does: face, reactive armour, active protection, damage (lot P6.6–P6.7).
     Effect = 8,
+    /// Space: phase of the reference orbits of satellites without public elements (lot P11.2).
+    Space = 9,
 }
 
 /// Order-independent hash accumulator for state fingerprints.

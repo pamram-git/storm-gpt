@@ -27,6 +27,7 @@ Photos libres de Wikimedia Commons, chacune sous la licence de son auteur (CC BY
 | World Ocean Atlas 2023 | NOAA National Centers for Environmental Information | Domaine public |
 | Marine Regions | Flanders Marine Institute (VLIZ) | CC BY 4.0 |
 | Natural Earth | naturalearthdata.com | Domaine public |
+| CelesTrak, éléments orbitaux GP (lot P11.2) | CelesTrak (T. S. Kelso), d'après le catalogue de la 18th/19th Space Defense Squadron (space-track.org) | Données publiques, attribution ; redistribution à revoir avant toute diffusion |
 
 ## Logiciels
 
@@ -38,6 +39,7 @@ Photos libres de Wikimedia Commons, chacune sous la licence de son auteur (CC BY
 | Preact, htm | Jason Miller et contributeurs | MIT |
 | Tauri 2, tauri-plugin-window-state | Tauri Programme within the Commons Conservancy | MIT ou Apache-2.0 |
 | Rust et crates (bevy_ecs, rayon, libm, serde, rusqlite, Rhai, miniz_oxide…) | Projet Rust et auteurs des crates | MIT ou Apache-2.0 |
+| SGP4/SDP4 (propagation des orbites, `storm-core/src/sgp4.rs`) | D. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, « Revisiting Spacetrack Report #3 » (AIAA 2006-6753) ; portage d'après python-sgp4 de Brandon Rhodes ; jeu de vérification `SGP4-VER.TLE` / `tcppver.out` | Code de référence public ; python-sgp4 sous MIT |
 | GDAL, rasterio (chaîne de préparation, hors exécutable) | OSGeo, Mapbox | MIT / BSD-3-Clause |
 
 ## Polices et symbologie

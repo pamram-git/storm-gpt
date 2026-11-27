@@ -211,7 +211,7 @@ pub(crate) const BUILTIN: [(&str, &str); 9] = [("suwalki", DEMO), ("ia", AI), ("
 struct Built { engine: Engine, title: String, names: BTreeMap<u32, String>, id: String, text: String }
 
 /// Builds a scenario: a built-in id, "reference", or the path of a TOML file.
-fn build_scenario(base: &Base, id: &str) -> Result<Built, String> {
+fn build_scenario(base: &Base, id: &str, space: bool) -> Result<Built, String> {
     if id == "reference" {
         let engine = storm_scenario::build(base, UNITS, SEED)?;
         return Ok(Built { engine, title: format!("{UNITS} units, reference scenario"), names: BTreeMap::new(), id: id.into(), text: String::new() });
@@ -220,14 +220,14 @@ fn build_scenario(base: &Base, id: &str) -> Result<Built, String> {
         Some((_, t)) => (*t).to_string(),
         None => std::fs::read_to_string(id).map_err(|e| format!("{id}: {e}"))?,
     };
-    let l = storm_scenario::file::load(&text, base)?;
+    let l = storm_scenario::file::load_with(&text, base, storm_scenario::file::LoadOptions { space })?;
     Ok(Built { engine: l.engine, title: l.name, names: l.names, id: id.into(), text })
 }
 
 /// Scenario at start-up: `STORM_SCENARIO` (a built-in id, "reference" or a path), else the default.
 fn scenario(base: &Base) -> Result<Built, String> {
     let id = std::env::var("STORM_SCENARIO").unwrap_or_else(|_| BUILTIN[0].0.into());
-    build_scenario(base, &id)
+    build_scenario(base, &id, false)
 }
 
 /// Folder of the player's scenario files: `STORM_SCENARIOS`, else `Documents\STORM\scenarios`.
@@ -762,17 +762,18 @@ pub fn sim_scenarios(sim: tauri::State<'_, Sim>) -> Result<ScenarioList, String>
 /// Starts a new game of a scenario (built-in id or a file of the scenarios folder), paused for
 /// planning (lot P9.8, S-02 → S-03).
 #[tauri::command(async)]
-pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>, delays: Option<String>, reflexes: Option<bool>, max_hours: Option<f64>) -> Result<SimInfo, String> {
+#[allow(clippy::too_many_arguments)]
+pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>, delays: Option<String>, reflexes: Option<bool>, max_hours: Option<f64>, space: Option<bool>) -> Result<SimInfo, String> {
     let base = sim.base.as_ref().ok_or("engine not running")?;
     if !BUILTIN.iter().any(|(k, _)| *k == id) && id != "reference" {
         let p = PathBuf::from(&id);
         if p.parent() != Some(scenarios_dir().as_path()) { return Err("scenario outside the scenarios folder".into()); }
     }
     load_step("load.scenario", 0.05);
-    let Built { mut engine, title, names, id, text } = build_scenario(base, &id)
+    let Built { mut engine, title, names, id, text } = build_scenario(base, &id, space.unwrap_or(true))
         .inspect_err(|e| { crate::diag::log("error", &format!("new simulation {id}: {e}")); load_error(e); })?;
     load_scenario(&title);
-    crate::diag::log("world", &format!("new simulation {id:?} « {title} », networks {nets:?}, delays {delays:?}, reflexes {reflexes:?}"));
+    crate::diag::log("world", &format!("new simulation {id:?} « {title} », networks {nets:?}, delays {delays:?}, reflexes {reflexes:?}, space {space:?}"));
     // Realism chosen in the options (lot P9.9), fixed for the whole simulation.
     use storm_core::engine::comms::{NetMode, OrderDelays};
     match nets.as_deref() { Some("simplified") => engine.set_net_mode(NetMode::Simplified), Some("off") => engine.set_net_mode(NetMode::Off), _ => {} }
@@ -815,7 +816,7 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
 }
 
 #[derive(serde::Serialize)]
-pub struct RealismView { nets: &'static str, delays: &'static str, reflexes: bool }
+pub struct RealismView { nets: &'static str, delays: &'static str, reflexes: bool, space: bool }
 
 /// Realism of the running simulation (lot P9.9).
 #[tauri::command(async)]
@@ -825,6 +826,7 @@ pub fn sim_realism(sim: tauri::State<'_, Sim>) -> Result<RealismView, String> {
         nets: match e.net_mode() { NetMode::Full => "full", NetMode::Simplified => "simplified", NetMode::Off => "off" },
         delays: match e.comms().delays { OrderDelays::None => "none", OrderDelays::Simplified => "simplified", OrderDelays::Realistic => "realistic" },
         reflexes: e.reflexes_on(PLAYER_SIDE),
+        space: e.space_enabled(),
     })
 }
 
@@ -2609,7 +2611,7 @@ mod builtin_tests {
     fn built_in_base_runs_every_built_in_scenario() {
         let base = storm_data::Base::from_bytes(super::BASE_OSINT).expect("built-in base");
         for (id, _) in super::BUILTIN {
-            assert!(super::build_scenario(&base, id).is_ok(), "{id}");
+            assert!(super::build_scenario(&base, id, true).is_ok(), "{id}");
         }
     }
 }

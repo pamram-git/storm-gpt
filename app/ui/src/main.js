@@ -1783,6 +1783,7 @@ const CREDITS = {
     ['World Ocean Atlas 2023', 'NOAA National Centers for Environmental Information', 'Public domain'],
     ['Marine Regions', 'Flanders Marine Institute (VLIZ)', 'CC BY 4.0'],
     ['Natural Earth', 'naturalearthdata.com', 'Public domain'],
+    ['CelesTrak GP element sets (orbits, lot P11.2)', 'CelesTrak (T. S. Kelso), from the 18th/19th Space Defense Squadron catalogue (space-track.org)', 'Public data, attribution'],
   ],
   soft: [
     ['MapLibre GL JS', 'MapLibre contributors', 'BSD-3-Clause'],
@@ -1791,6 +1792,7 @@ const CREDITS = {
     ['Preact, htm', 'Jason Miller and contributors', 'MIT'],
     ['Tauri, tauri-plugin-window-state', 'Tauri Programme within the Commons Conservancy', 'MIT / Apache-2.0'],
     ['Rust, bevy_ecs, rayon, libm, serde, rusqlite, Rhai, miniz_oxide', 'Rust project and crate authors', 'MIT / Apache-2.0'],
+    ['SGP4 (orbit propagation)', 'D. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, "Revisiting Spacetrack Report #3" (AIAA 2006-6753); port after python-sgp4 by Brandon Rhodes', 'Public reference code · MIT (python-sgp4)'],
   ],
   fonts: [
     ['IBM Plex Sans Condensed', 'IBM Corp.', 'SIL OFL 1.1'],
@@ -3276,7 +3278,8 @@ const HOME = {
       LOADER.begin(entry.summary.name);
       this.hide();
       const info = await tauri.core.invoke('sim_new_game', { id, nets: OPTS.read('realism.nets', 'full'), delays: delays === 'scenario' ? null : delays,
-        reflexes: OPTS.read('realism.reflexes', 'on') === 'on', maxHours: Number(OPTS.read('maxhours', '96')) || 0 });
+        reflexes: OPTS.read('realism.reflexes', 'on') === 'on', maxHours: Number(OPTS.read('maxhours', '96')) || 0,
+        space: OPTS.read('realism.space', 'on') === 'on' });
       applyWorld(info);
       this.list.current = id;
       this.hide();
