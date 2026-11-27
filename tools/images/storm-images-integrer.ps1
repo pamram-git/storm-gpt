@@ -10,7 +10,8 @@
 #   .\tools\images\storm-images-integrer.ps1 dbs:surface:kormoran-ii=0
 #   .\tools\images\storm-images-integrer.ps1 -Liste .\tools\images\candidats-2026-11-27.json dbs:surface:kormoran-ii=0 -NoPush
 param(
-    [Parameter(ValueFromRemainingArguments = $true)][string[]]$Choix,
+    # Position 0 : sans elle, PowerShell donnait le premier choix à -Liste (paramètre positionnel).
+    [Parameter(Position = 0, ValueFromRemainingArguments = $true)][string[]]$Choix,
     [string]$Liste = "",
     [switch]$NoPush
 )
