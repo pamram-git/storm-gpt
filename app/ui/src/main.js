@@ -1521,7 +1521,7 @@ function refreshSpace() {
 function selectSat(i, centre) {
   SPACE.sel = SPACE.sel === i && !centre ? null : i;
   try { localStorage.setItem('storm.space_sel', SPACE.sel == null ? '' : String(SPACE.sel)); } catch { /* storage unavailable */ }
-  if (!SPACE.on) { SPACE.on = true; document.getElementById('space').classList.add('on'); try { localStorage.setItem('storm.space_map', '1'); } catch { /* storage unavailable */ } }
+  if (!SPACE.on) { SPACE.on = true; document.getElementById('space').classList.add('on'); MENUBAR.check('layer:space', true); try { localStorage.setItem('storm.space_map', '1'); } catch { /* storage unavailable */ } }
   if (centre && SPACE.last) { const s = SPACE.last.sats.find((x) => x.i === i); if (s) SIM.map.flyTo({ center: [s.lon, s.lat], zoom: Math.min(SIM.map.getZoom(), 4), duration: 600 }); }
   refreshSpace();
 }
@@ -1833,10 +1833,10 @@ function startLog() {
 }
 
 /** Menu ids that do what a (now hidden) button of the time bar does. */
-const MENU_BTN = { 'layer:night': 'night', 'layer:weather': 'weather', 'layer:landcover': 'landcover', 'layer:nets': 'nets', 'layer:ai': 'aiv',
+const MENU_BTN = { 'layer:night': 'night', 'layer:weather': 'weather', 'layer:landcover': 'landcover', 'layer:nets': 'nets', 'layer:space': 'space', 'layer:ai': 'aiv',
   'layer:ranges': 'ranges', 'view:3d': 'view3d', 'view:ares': 'god', 'time:play': 'play', 'time:faster': 'faster', 'time:slower': 'slower',
   'game:save': 'save', 'game:load': 'load' };
-const MENU_CHECKS = ['layer:night', 'layer:weather', 'layer:landcover', 'layer:nets', 'layer:ai', 'layer:ranges', 'view:3d', 'view:ares', 'view:banner', 'view:altstalk'];
+const MENU_CHECKS = ['layer:night', 'layer:weather', 'layer:landcover', 'layer:nets', 'layer:space', 'layer:ai', 'layer:ranges', 'view:3d', 'view:ares', 'view:banner', 'view:altstalk'];
 
 /** Tick the menu's check items as the layers stand. */
 function syncChecks() {

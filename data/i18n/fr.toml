@@ -357,6 +357,7 @@
 "menu.layer.weather" = "Zones météo"
 "menu.layer.landcover" = "Occupation du sol"
 "menu.layer.nets" = "Réseaux de communication"
+"menu.layer.space" = "Espace (satellites)"
 "menu.layer.ai" = "Missions"
 "menu.layer.ranges" = "Portées de l'unité sélectionnée"
 "menu.view.theme" = "Thème de la carte"
