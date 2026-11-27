@@ -58,22 +58,28 @@ function Read-Tle($path) {
   return @{ group = $group; names = @($names) }
 }
 
+# One CelesTrak request; returns a list of objects (Name, L1, L2). A list, never a bare array:
+# PowerShell would otherwise unroll the three lines of a set into separate strings.
 function Get-Gp($query) {
+  $out = New-Object System.Collections.Generic.List[object]
   $url = "https://celestrak.org/NORAD/elements/gp.php?$query&FORMAT=tle"
   Start-Sleep -Milliseconds 1100
   try {
     $r = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 60 -UserAgent "STORM-tle/1.0 (personal simulation project)"
     $text = [string]$r.Content
-  } catch { Log "  ERROR $url : $($_.Exception.Message)"; return @() }
-  if ($text -match 'No GP data found' -or -not $text.Trim()) { Log "  nothing for $query"; return @() }
-  $lines = $text -split "`r?`n" | Where-Object { $_.Trim() }
-  $out = @()
+  } catch {
+    $code = $null; try { $code = [int]$_.Exception.Response.StatusCode } catch {}
+    if ($code -eq 404) { Log "  nothing for $query (404)" } else { Log "  ERROR $url : $($_.Exception.Message)" }
+    return ,$out
+  }
+  if ($text -match 'No GP data found' -or -not $text.Trim()) { Log "  nothing for $query"; return ,$out }
+  $lines = @($text -split "`r?`n" | Where-Object { $_.Trim() })
   for ($i = 0; $i + 2 -le $lines.Count - 1; $i += 3) {
     $name = $lines[$i].Trim()
     if ($name -match 'R/B|DEB') { continue }
-    $out += ,@($name, $lines[$i + 1].Trim(), $lines[$i + 2].Trim())
+    $out.Add([pscustomobject]@{ Name = $name; L1 = $lines[$i + 1].Trim(); L2 = $lines[$i + 2].Trim() })
   }
-  return $out
+  return ,$out
 }
 
 Log "storm-dbs: $Dbs"
@@ -83,16 +89,17 @@ $manifest = @("key;request;objects")
 foreach ($f in Get-ChildItem -Path $dir -Filter "*.toml" | Sort-Object Name) {
   $key = $f.BaseName
   $t = Read-Tle $f.FullName
-  $sets = @()
+  $sets = New-Object System.Collections.Generic.List[object]
   if ($t.group) {
     Log "$key : group $($t.group)"
-    $sets += Get-Gp ("GROUP=" + [uri]::EscapeDataString($t.group))
-    $manifest += "$key;GROUP=$($t.group);$($sets.Count)"
+    $got = Get-Gp ("GROUP=" + [uri]::EscapeDataString($t.group))
+    foreach ($g in $got) { $sets.Add($g) }
+    $manifest += "$key;GROUP=$($t.group);$($got.Count)"
   } elseif ($t.names.Count -gt 0) {
     foreach ($n in $t.names) {
       Log "$key : name $n"
       $got = Get-Gp ("NAME=" + [uri]::EscapeDataString($n))
-      $sets += $got
+      foreach ($g in $got) { $sets.Add($g) }
       $manifest += "$key;NAME=$n;$($got.Count)"
     }
   } else {
@@ -100,12 +107,16 @@ foreach ($f in Get-ChildItem -Path $dir -Filter "*.toml" | Sort-Object Name) {
     $manifest += "$key;-;0"
     continue
   }
-  $body = @()
-  foreach ($s in $sets) { $body += $s; $all[$s[1].Substring(2, 5)] = $s }
+  $body = New-Object System.Collections.Generic.List[string]
+  foreach ($s in $sets) {
+    $body.Add($s.Name); $body.Add($s.L1); $body.Add($s.L2)
+    $all[$s.L1.Substring(2, 5)] = $s
+  }
   Set-Content -Path (Join-Path $dest "$key.tle") -Value $body -Encoding ASCII
   Log "  $($sets.Count) object(s)"
 }
-$allBody = @(); foreach ($s in $all.Values) { $allBody += $s }
+$allBody = New-Object System.Collections.Generic.List[string]
+foreach ($s in $all.Values) { $allBody.Add($s.Name); $allBody.Add($s.L1); $allBody.Add($s.L2) }
 Set-Content -Path (Join-Path $dest "all.tle") -Value $allBody -Encoding ASCII
 Set-Content -Path (Join-Path $dest "manifest.csv") -Value $manifest -Encoding UTF8
 Log "done: $($all.Count) distinct objects in $dest\all.tle"
