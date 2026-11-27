@@ -11,16 +11,19 @@ use std::path::{Path, PathBuf};
 use toml::{Table, Value};
 
 /// Object folders and the key namespace of the objects they hold.
-const FOLDERS: [(&str, &str); 12] = [
+const FOLDERS: [(&str, &str); 13] = [
     ("platforms/air", "aircraft"), ("platforms/surface", "surface"), ("platforms/subsurface", "subsurface"),
-    ("platforms/ground", "ground"), ("platforms/facility", "facility"), ("engines", "engine"), ("sensors", "sensor"),
+    ("platforms/ground", "ground"), ("platforms/facility", "facility"), ("platforms/space", "satellite"), ("engines", "engine"), ("sensors", "sensor"),
     ("comms", "comm"), ("weapons", "weapon"), ("munitions", "munition"), ("orbats", "orbat"), ("sites", "site"),
 ];
 /// Taxonomy domain expected for each platform folder.
-const DOMAINS: [(&str, &str); 5] = [
+const DOMAINS: [(&str, &str); 6] = [
     ("platforms/air", "air"), ("platforms/surface", "surface"), ("platforms/subsurface", "subsurface"),
-    ("platforms/ground", "ground"), ("platforms/facility", "facility"),
+    ("platforms/ground", "ground"), ("platforms/facility", "facility"), ("platforms/space", "space"),
 ];
+/// Folders outside the P + C >= 97 % rule (decision of P, 27/11/2026: space, lot P11): counted
+/// apart in the coverage report.
+pub const OUTSIDE_RULE: [&str; 1] = ["platforms/space"];
 /// SI units (and SI-derived compounds) accepted for a quantity.
 const UNITS: [&str; 23] = ["m", "m2", "m3", "kg", "s", "m/s", "m/s2", "rad", "rad/s", "N", "W", "J", "Hz", "K", "Pa",
     "kg/s", "kg/m", "kg/(N.s)", "dB", "dBsm", "1", "persons", "year"];
@@ -322,11 +325,14 @@ pub fn report(c: &Check) -> String {
     o += &format!("{} objets.\n\n| Dossier | P | C | E | I | P + C |\n|---|---|---|---|---|---|\n", c.objects);
     let mut tot = [0usize; 4];
     let pct = |x: &[usize; 4]| { let n: usize = x.iter().sum(); if n == 0 { "—".to_string() } else { format!("{:.1} %", 100.0 * (x[0] + x[1]) as f64 / n as f64) } };
-    for (f, x) in &c.classes {
+    for (f, x) in c.classes.iter().filter(|(f, _)| !OUTSIDE_RULE.contains(&f.as_str())) {
         o += &format!("| {f} | {} | {} | {} | {} | {} |\n", x[0], x[1], x[2], x[3], pct(x));
         for i in 0..4 { tot[i] += x[i]; }
     }
     o += &format!("| **Total** | {} | {} | {} | {} | **{}** |\n", tot[0], tot[1], tot[2], tot[3], pct(&tot));
+    for (f, x) in c.classes.iter().filter(|(f, _)| OUTSIDE_RULE.contains(&f.as_str())) {
+        o += &format!("| {f} (hors règle des 97 %) | {} | {} | {} | {} | {} |\n", x[0], x[1], x[2], x[3], pct(x));
+    }
     if !c.categories.is_empty() {
         o += "\n## Plateformes par catégorie\n\n| Catégorie | P | C | E | I | P + C |\n|---|---|---|---|---|---|\n";
         for (k, x) in &c.categories { o += &format!("| {k} | {} | {} | {} | {} | {} |\n", x[0], x[1], x[2], x[3], pct(x)); }

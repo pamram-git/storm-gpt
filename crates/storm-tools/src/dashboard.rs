@@ -14,9 +14,9 @@ use toml::Table;
 const TEMPLATE: &str = include_str!("dashboard.html");
 
 /// Folders of storm-dbs shown, in order: (folder, kind of object).
-pub const FOLDERS: [(&str, &str); 11] = [
+pub const FOLDERS: [(&str, &str); 12] = [
     ("platforms/air", "platform"), ("platforms/surface", "platform"), ("platforms/subsurface", "platform"),
-    ("platforms/ground", "platform"), ("platforms/facility", "platform"),
+    ("platforms/ground", "platform"), ("platforms/facility", "platform"), ("platforms/space", "platform"),
     ("sensors", "sensor"), ("munitions", "munition"), ("weapons", "weapon"), ("engines", "engine"), ("comms", "comm"), ("orbats", "orbat"),
 ];
 

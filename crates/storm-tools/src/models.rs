@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 55] = [
+pub const MODELS: [Model; 56] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -411,6 +411,13 @@ pub const MODELS: [Model; 55] = [
               reclassified as a model on 26/11/2026: the usual layout of frigates, destroyers and corvettes, \
               as the published Mk 45 of the Arleigh Burke). Version 1: no superstructure masking.",
     },
+    Model {
+        id: "orbit-period-kepler-v1",
+        doc: "Orbital period of a satellite that publishes its perigee and apogee altitudes but not its \
+              period (lot P11.1): third law of Kepler, T = 2 pi sqrt(a^3 / mu), semi-major axis \
+              a = R + (perigee + apogee) / 2, with the WGS84 equatorial radius R = 6 378 137 m and \
+              mu = 3.986004418e14 m3/s2 (IERS). Rounded to the second. Version 1: no J2 or drag.",
+    },
 ];
 
 /// Drone categories of endurance-range-v1 (lot P10.88).
@@ -578,6 +585,23 @@ fn visual_detection(t: &Table) -> Option<Computed> {
         model: MODELS[5].id,
         inputs: vec!["height"],
         note: "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m".into(),
+    })
+}
+
+/// orbit-period-kepler-v1 (lot P11.1): period from the perigee and apogee altitudes.
+fn orbit_period(t: &Table) -> Option<Computed> {
+    if t.get("period").and_then(Value::as_table).and_then(|q| q.get("class")).and_then(Value::as_str).is_some_and(|c| c == "P" || c == "E") { return None; }
+    let (hp, ha) = (num(t, "perigee")?, num(t, "apogee")?);
+    let a = 6_378_137.0 + (hp + ha) / 2.0;
+    if a <= 6_378_137.0 { return None; }
+    let period = 2.0 * std::f64::consts::PI * math::sqrt(a * a * a / 3.986_004_418e14);
+    Some(Computed { text: None,
+        field: "period",
+        value: period.round(),
+        unit: "s",
+        model: "orbit-period-kepler-v1",
+        inputs: vec!["perigee", "apogee"],
+        note: "troisième loi de Kepler, sans J2 ni freinage".into(),
     })
 }
 
@@ -1391,6 +1415,7 @@ pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
             out.extend(rcs_ship(t, "displacement_surfaced"));
             out.extend(sonar_ts(t));
         }
+        "platforms/space" => out.extend(orbit_period(t)),
         _ => {}
     }
     out
@@ -1655,7 +1680,7 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
     let mut changed = 0;
     let mut values = 0;
     let ctx = context(root)?;
-    for folder in ["sensors", "engines", "platforms/air", "platforms/surface", "platforms/subsurface", "platforms/ground"] {
+    for folder in ["sensors", "engines", "platforms/air", "platforms/surface", "platforms/subsurface", "platforms/ground", "platforms/space"] {
         let dir = root.join(folder);
         let Ok(rd) = std::fs::read_dir(&dir) else { continue };
         let mut paths: Vec<_> = rd.filter_map(|e| e.ok().map(|e| e.path()))
@@ -1820,6 +1845,17 @@ mod tests {
         // 350 km * 3^(-1/4) = 265.9 km
         assert_eq!(c[0].value, 265_900.0);
         assert_eq!(c[0].model, "radar-range-norm-v1");
+    }
+
+    #[test]
+    fn orbit_period_from_altitudes() {
+        // GPS (20 180 km): half a sidereal day, 11 h 58 min (43 082 s).
+        let t: Table = "[perigee]\nvalue = 20180000.0\nunit = \"m\"\nclass = \"P\"\n[apogee]\nvalue = 20180000.0\nunit = \"m\"\nclass = \"P\"\n".parse().unwrap();
+        let c = orbit_period(&t).unwrap();
+        assert!((c.value - 43_082.0).abs() < 30.0, "{}", c.value);
+        // A published period is kept.
+        let p: Table = "[perigee]\nvalue = 500000.0\nunit = \"m\"\nclass = \"P\"\n[apogee]\nvalue = 500000.0\nunit = \"m\"\nclass = \"P\"\n[period]\nvalue = 5677.0\nunit = \"s\"\nclass = \"P\"\nsource = \"x\"\n".parse().unwrap();
+        assert!(orbit_period(&p).is_none());
     }
 
     #[test]

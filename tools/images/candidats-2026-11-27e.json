@@ -1,0 +1,103 @@
+[
+ {
+  "title": "File:GPS Block IIIA.jpg",
+  "license": "Public domain",
+  "licenseurl": "",
+  "author": "U.S. Air Force",
+  "page": "https://commons.wikimedia.org/wiki/File:GPS_Block_IIIA.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/49/GPS_Block_IIIA.jpg",
+  "key": "dbs:satellite:gps",
+  "file": "space_gps-0.jpg",
+  "n": 0
+ },
+ {
+  "title": "File:Glonass-K - MAKS2015part8-12.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Vitaly V. Kuzmin",
+  "page": "https://commons.wikimedia.org/wiki/File:Glonass-K_-_MAKS2015part8-12.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Glonass-K_-_MAKS2015part8-12.jpg",
+  "key": "dbs:satellite:glonass",
+  "file": "space_glonass-0.jpg",
+  "n": 0
+ },
+ {
+  "title": "File:GalileoSatModel.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "Pouyana",
+  "page": "https://commons.wikimedia.org/wiki/File:GalileoSatModel.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/GalileoSatModel.jpg",
+  "key": "dbs:satellite:galileo",
+  "file": "space_galileo-0.jpg",
+  "n": 0
+ },
+ {
+  "title": "File:SBIRS GEO-3.jpg",
+  "license": "Public domain",
+  "licenseurl": "",
+  "author": "United States Space Force",
+  "page": "https://commons.wikimedia.org/wiki/File:SBIRS_GEO-3.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/c/cc/SBIRS_GEO-3.jpg",
+  "key": "dbs:satellite:sbirs-geo",
+  "file": "space_sbirs-geo-0.jpg",
+  "n": 0
+ },
+ {
+  "title": "File:Maquette Composante Spatiale Optique.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Ryse93",
+  "page": "https://commons.wikimedia.org/wiki/File:Maquette_Composante_Spatiale_Optique.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Maquette_Composante_Spatiale_Optique.jpg",
+  "key": "dbs:satellite:cso",
+  "file": "space_cso-0.jpg",
+  "n": 0
+ },
+ {
+  "title": "File:Vandenberg launches D-II, COSMO-SkyMed satellite (070607-F-3452P-025).jpg",
+  "license": "Public domain",
+  "licenseurl": "",
+  "author": "U.S. Air Force/Matthew Plew",
+  "page": "https://commons.wikimedia.org/wiki/File:Vandenberg_launches_D-II,_COSMO-SkyMed_satellite_(070607-F-3452P-025).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Vandenberg_launches_D-II%2C_COSMO-SkyMed_satellite_%28070607-F-3452P-025%29.jpg",
+  "key": "dbs:satellite:cosmo-skymed",
+  "file": "space_cosmo-skymed-0.jpg",
+  "n": 0,
+  "note": "photo du lancement du satellite, à titre d'illustration (pas de photo libre du satellite)"
+ },
+ {
+  "title": "File:Space Launch Delta 45 Supports Successful Falcon 9 COSMO-SkyMed Launch (220131-F-KD758-251).jpg",
+  "license": "Public domain",
+  "licenseurl": "",
+  "author": "U.S. Space Force photo by Joshua Conti",
+  "page": "https://commons.wikimedia.org/wiki/File:Space_Launch_Delta_45_Supports_Successful_Falcon_9_COSMO-SkyMed_Launch_(220131-F-KD758-251).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Space_Launch_Delta_45_Supports_Successful_Falcon_9_COSMO-SkyMed_Launch_%28220131-F-KD758-251%29.jpg",
+  "key": "dbs:satellite:cosmo-skymed-sg",
+  "file": "space_cosmo-skymed-sg-0.jpg",
+  "n": 0,
+  "note": "photo du lancement du satellite, à titre d'illustration (pas de photo libre du satellite)"
+ },
+ {
+  "title": "File:Syracuse 4 models at Paris Air Show 2017.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Tiraden",
+  "page": "https://commons.wikimedia.org/wiki/File:Syracuse_4_models_at_Paris_Air_Show_2017.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Syracuse_4_models_at_Paris_Air_Show_2017.jpg",
+  "key": "dbs:satellite:syracuse-4",
+  "file": "space_syracuse-4-0.jpg",
+  "n": 0
+ },
+ {
+  "title": "File:KH-11 KENNEN 01.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "Giuseppe De Chiara 1968",
+  "page": "https://commons.wikimedia.org/wiki/File:KH-11_KENNEN_01.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/KH-11_KENNEN_01.jpg",
+  "key": "dbs:satellite:kh-11",
+  "file": "space_kh-11-0.jpg",
+  "n": 0
+ }
+]

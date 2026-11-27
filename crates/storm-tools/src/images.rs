@@ -8,12 +8,13 @@ use std::path::Path;
 use toml::{Table, Value};
 
 /// Folder of the platform files and namespace of their engine key, as in the compiler.
-const FOLDERS: [(&str, &str); 5] = [
+const FOLDERS: [(&str, &str); 6] = [
     ("platforms/air", "aircraft"),
     ("platforms/surface", "surface"),
     ("platforms/subsurface", "subsurface"),
     ("platforms/ground", "ground"),
     ("platforms/facility", "facility"),
+    ("platforms/space", "satellite"),
 ];
 
 #[derive(serde::Serialize)]

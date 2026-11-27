@@ -16,7 +16,7 @@ except ModuleNotFoundError:
     tomllib = None
 from PIL import Image
 
-FOLDER = {'aircraft': 'air', 'surface': 'surface', 'subsurface': 'subsurface', 'ground': 'ground', 'facility': 'facility'}
+FOLDER = {'aircraft': 'air', 'surface': 'surface', 'subsurface': 'subsurface', 'ground': 'ground', 'facility': 'facility', 'satellite': 'space'}
 
 def q(s):
     return '"' + str(s).replace('\\', '\\\\').replace('"', '\\"') + '"'
@@ -47,6 +47,8 @@ def main():
                  f'license = {q(lic)}\n' + (f'license_url = {q(c["licenseurl"])}\n' if c.get('licenseurl') else '') + f'page = {q(c["page"])}\n')
         if folder == 'facility':
             block += 'illustration = true\nnote = "photo d\'un exemple réel du type, à titre d\'illustration"\n'
+        elif c.get('note'):
+            block += f'illustration = true\nnote = {q(c["note"])}\n'
         fp = os.path.join(dbs, 'platforms', folder, name + '.toml')
         s = open(fp, encoding='utf-8').read()
         s = re.sub(r'\n\[image\]\n(?:(?!\n\[)[\s\S])*?(?=\n\[|\Z)', '', s).rstrip('\n') + '\n\n' + block

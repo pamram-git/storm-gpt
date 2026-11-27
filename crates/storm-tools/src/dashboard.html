@@ -137,6 +137,7 @@ const CATS = [
   {id:'subsurface', folder:'platforms/subsurface', prefix:'subsurface', label:'Sous-marins', group:'Plateformes'},
   {id:'ground', folder:'platforms/ground', prefix:'ground', label:'Terrestre', group:'Plateformes'},
   {id:'facility', folder:'platforms/facility', prefix:'facility', label:'Installations', group:'Plateformes'},
+  {id:'space', folder:'platforms/space', prefix:'satellite', label:'Satellites (hors règle des 97 %)', group:'Plateformes', outside:true},
   {id:'sensor', folder:'sensors', prefix:'sensor', label:'Capteurs', group:'Composants'},
   {id:'munition', folder:'munitions', prefix:'munition', label:'Munitions', group:'Composants'},
   {id:'weapon', folder:'weapons', prefix:'weapon', label:'Armes à tube', group:'Composants'},
@@ -390,7 +391,7 @@ document.addEventListener('mousemove', e=>{ const tip=$('#tip'); const t=e.targe
 /* ---------- vue d'ensemble ---------- */
 function sumCnt(list){ const c={P:0,C:0,E:0,I:0}; for (const o of list) for (const k of CLASSES) c[k]+=o.cnt[k]; return c; }
 function viewHome(){
-  const all=sumCnt(D.objs), tot=CLASSES.reduce((a,c)=>a+all[c],0), pc=(all.P+all.C)/tot;
+  const all=sumCnt(D.objs.filter(o=>!o.cat.outside)), tot=CLASSES.reduce((a,c)=>a+all[c],0), pc=(all.P+all.C)/tot;
   const cards=CATS.map(c=>{ const l=inCat(c.id), s=sumCnt(l), t=CLASSES.reduce((a,k)=>a+s[k],0)||1; const n=CLASSES.reduce((a,k)=>a+s[k],0); return `<a href="#/l/${c.id}"><div class="l">${esc(c.label)}</div><div class="big">${l.length}</div><div class="pc">${n?'P + C '+nf(100*(s.P+s.C)/t,1)+' %':'gabarits'}</div></a>`; }).join('');
   const rows=CATS.map(c=>{ const s=sumCnt(inCat(c.id)), t=CLASSES.reduce((a,k)=>a+s[k],0); return `<tr><td><a href="#/l/${c.id}">${esc(c.label)}</a></td>${CLASSES.map(k=>`<td class="num">${s[k]}</td>`).join('')}<td>${classBar(s,180)}</td><td class="num">${t?pcTxt((s.P+s.C)/t):'—'}</td></tr>`; }).join('');
   const byCat=new Map(); for (const o of D.objs) if (o.cat.folder.startsWith('platforms')){ const k=o.d.category||'—'; byCat.set(k,(byCat.get(k)||0)+1); }
