@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 53] = [
+pub const MODELS: [Model; 54] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -381,6 +381,19 @@ pub const MODELS: [Model; 53] = [
               family (same key prefix, e.g. ka-27pl for ka-29, whose analogy is kept): maximum take-off mass \
               times the median fuel / maximum mass ratio of the storm-dbs helicopters that publish both, \
               rounded to 10 kg. Lot B3.",
+    },
+    Model {
+        id: "radio-average-v1",
+        doc: "Average radio of a kind other than the vehicle combat net radio (lot B5, 27/11/2026): the \
+              airborne and naval V/UHF radio (kind vuhf-radio, line of sight) and the HF radio (kind \
+              hf-radio, beyond the line of sight), fitted to the aircraft, ships and submarines whose radio \
+              is not published in an accepted source. Band from the medians of the published lower and upper \
+              frequencies of the same kind, power the geometric mean of the published powers, data mode when \
+              most published radios of the kind have one. No range: a V/UHF radio is limited by the radio \
+              horizon, an HF radio reaches the side through a hub (engine, lot P7.2). Fit rule: every crewed \
+              aircraft and every ship carries the V/UHF radio; ships, submarines and long-range aircraft \
+              (transport, maritime patrol, airborne early warning, electronic warfare, bombers) also the HF \
+              radio. Version 1: one radio of each kind for every country.",
     },
     Model {
         id: "main-gun-bow-v1",
@@ -1364,34 +1377,41 @@ fn cnr_constant(items: &[(String, Table)]) -> Option<(f64, Vec<String>)> {
     Some((geo_mean(&v)?, keys))
 }
 
-/// cnr-average-v1: the template radio (`template = "average"`).
+/// Model of the average airborne and naval radios.
+const RADIO_AVERAGE: &str = "radio-average-v1";
+
+/// cnr-average-v1 (vehicle combat net radio) and radio-average-v1 (V/UHF and HF radios): the
+/// template radio (`template = "average"`) of its kind.
 fn cnr_average(t: &Table, items: &[(String, Table)], k: &Option<(f64, Vec<String>)>) -> Vec<Computed> {
     let mut out = Vec::new();
     if t.get("template").and_then(Value::as_str) != Some("average") { return out; }
-    let pubs: Vec<&(String, Table)> = items.iter().filter(|(_, o)| o.get("kind").and_then(Value::as_str) == Some("combat-net-radio")
+    let kind = t.get("kind").and_then(Value::as_str).unwrap_or("combat-net-radio");
+    let cnr = kind == "combat-net-radio";
+    let model = if cnr { MODELS[34].id } else { RADIO_AVERAGE };
+    let pubs: Vec<&(String, Table)> = items.iter().filter(|(_, o)| o.get("kind").and_then(Value::as_str) == Some(kind)
         && o.get("template").is_none()).collect();
     let names: Vec<&str> = pubs.iter().map(|(k, _)| k.as_str()).collect();
     let list = names.join(", ");
     let col = |f: &str| -> Vec<f64> { pubs.iter().filter_map(|(_, o)| pub_val(o, f)).collect() };
     for (f, v) in [("frequency_min", median(col("frequency_min"))), ("frequency_max", median(col("frequency_max")))] {
         if let Some(v) = v && open_field(t, f) {
-            out.push(Computed { text: None, field: f, value: v, unit: "Hz", model: MODELS[34].id, inputs: vec![],
+            out.push(Computed { text: None, field: f, value: v, unit: "Hz", model, inputs: vec![],
                 note: format!("médiane des radios publiées {list}") });
         }
     }
     let power = geo_mean(&col("power"));
     if let Some(p) = power && open_field(t, "power") {
-        out.push(Computed { text: None, field: "power", value: round_sig(p), unit: "W", model: MODELS[34].id, inputs: vec![],
+        out.push(Computed { text: None, field: "power", value: round_sig(p), unit: "W", model, inputs: vec![],
             note: format!("moyenne géométrique des puissances publiées de {list}") });
-        if let Some((k, _)) = k && open_field(t, "range_max") {
-            out.push(Computed { text: None, field: "range_max", value: round_sig(k * math::pow(round_sig(p), 0.25)), unit: "m", model: MODELS[34].id,
+        if cnr && let Some((k, _)) = k && open_field(t, "range_max") {
+            out.push(Computed { text: None, field: "range_max", value: round_sig(k * math::pow(round_sig(p), 0.25)), unit: "m", model,
                 inputs: vec!["power"], note: "portée par cnr-range-power-v1 à partir de la puissance moyenne".into() });
         }
     }
     let data = pubs.iter().filter(|(_, o)| o.contains_key("data_rate")).count();
     if 2 * data > pubs.len() && open_field(t, "data_rate") {
         out.push(Computed { text: Some(format!("voix et données ({data} radios publiées sur {} en mode données)", pubs.len())), field: "data_rate",
-            value: 0.0, unit: "", model: MODELS[34].id, inputs: vec![], note: format!("radios publiées : {list}") });
+            value: 0.0, unit: "", model, inputs: vec![], note: format!("radios publiées : {list}") });
     }
     out
 }

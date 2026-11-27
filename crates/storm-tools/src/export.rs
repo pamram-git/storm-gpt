@@ -109,6 +109,8 @@ fn bounds(d: Domain, field: &str) -> Option<(f64, f64)> {
         (Facility, "length") => (0.5, 6000.0),   (Facility, "width") => (0.1, 6000.0),
         (_, "width") => (0.1, 120.0),
         (_, "crew") => (0.0, 5000.0),
+        // Lot B5: an aircraft carrier or a large amphibious ship reaches 2·10^6 m2 by Skolnik's law.
+        (Surface, "rcs") => (0.0, 5e6),
         (_, "rcs") => (0.0, 1e5),
         (Ground, "armour") => (0.0, 2.5),
         _ => return None,
@@ -131,8 +133,11 @@ pub fn range_bounds(d: Domain) -> Option<(f64, f64)> {
 pub fn checks(b: &Base) -> (usize, String) {
     let mut out = Vec::new();
     for p in &b.platforms {
+        // Lot B5: an installation of the reconstructed base (dbs:facility:…) is compiled as a ground
+        // unit; it keeps the bounds of the installations (a runway is 2 500 m long).
+        let dom = if p.key.starts_with("dbs:facility:") { Domain::Facility } else { p.domain };
         let mut chk = |field: &str, v: f64, s: &Source| {
-            if let Some((lo, hi)) = bounds(p.domain, field).filter(|(lo, hi)| !(*lo..=*hi).contains(&v)) {
+            if let Some((lo, hi)) = bounds(dom, field).filter(|(lo, hi)| !(*lo..=*hi).contains(&v)) {
                 let (src, r) = src_text(s);
                 out.push(format!("| {} | {} | {field} | {v} | {lo} – {hi} | {src} {r} |", p.name, p.key));
             }
@@ -150,10 +155,14 @@ pub fn checks(b: &Base) -> (usize, String) {
         }
         if let Some(t) = &p.propulsion {
             for e in &t.value {
+                // Lot B5: a battery or reactor plant gives its consumption as a power (W), not a fuel
+                // flow; an afterburning bomber burns up to about 80 kg/s (Tu-160, 4 x NK-32).
+                if matches!(e.kind, EngineKind::Electric | EngineKind::Nuclear) { continue; }
+                let flow_max = if p.domain == Domain::Air { 6000.0 } else { 2000.0 };
                 for r in &e.performance {
-                    if r.speed > 1100.0 || r.consumption * 60.0 > 2000.0 {
+                    if r.speed > 1100.0 || r.consumption * 60.0 > flow_max {
                         let (src, rf) = src_text(&t.source);
-                        out.push(format!("| {} | {} | performance {:?} | {:.1} m/s, {:.2} kg/min | ≤ 1100 m/s, ≤ 2000 kg/min | {src} {rf} |", p.name, p.key, r.throttle, r.speed, r.consumption * 60.0));
+                        out.push(format!("| {} | {} | performance {:?} | {:.1} m/s, {:.2} kg/min | ≤ 1100 m/s, ≤ {flow_max} kg/min | {src} {rf} |", p.name, p.key, r.throttle, r.speed, r.consumption * 60.0));
                     }
                 }
             }

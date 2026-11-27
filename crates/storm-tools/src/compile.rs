@@ -703,6 +703,9 @@ pub const GROUND_KIT_MODEL: &str = "ground-kit-v1";
 fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<String, PlatformPhysics>, guns: &BTreeMap<String, Table>, weapons: &mut [Weapon]) -> Result<Vec<String>, String> {
     let mut lines = Vec::new();
     let mut direct: Vec<String> = Vec::new();
+    let munitions: BTreeMap<String, Table> = read_folder(root, "munitions")?.into_iter().map(|t| (format!("dbs:munition:{}", s(&t, "key")), t)).collect();
+    let mut atgms: Vec<String> = Vec::new();
+    let is_atgm = |k: &str| munitions.get(k).is_some_and(|m| s(m, "kind") == "anti-tank-missile" && traced(m, "penetration_shaped").is_some());
     for t in read_folder(root, "platforms/ground")? {
         let cat = s(&t, "category");
         if !matches!(cat, "main-battle-tank" | "infantry-fighting-vehicle" | "armoured-personnel-carrier" | "tank-destroyer" | "reconnaissance-vehicle") { continue; }
@@ -739,11 +742,20 @@ fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<Strin
             _ => 3,
         };
         let mut ammo = Vec::new();
-        for st in physics.get(&key).map(|ph| ph.stores.as_slice()).unwrap_or_default() {
+        let stores = physics.get(&key).map(|ph| ph.stores.as_slice()).unwrap_or_default();
+        // Lot B5: a gun-launched missile listed as a store of the vehicle (9M119M of the T-72B3)
+        // flies as a missile, to its own range; it then leaves the gun's load, which keeps its shells.
+        let launched = stores.iter().any(|st| is_atgm(&st.weapon));
+        for st in stores {
+            if is_atgm(&st.weapon) {
+                ammo.push(GroundAmmo { mount: 0, weapon: st.weapon.clone(), he: 0, ap: 0, heat: st.count.value, sabot: 0 });
+                atgms.push(st.weapon.clone());
+                continue;
+            }
             let Some(g) = guns.get(&st.weapon) else { continue };
-            let n = st.count.value;
+            let atgm = traced(g, "atgm_rounds").map(|x| x.value as u32).unwrap_or(0).min(st.count.value);
+            let (n, atgm) = if launched { (st.count.value - atgm, 0) } else { (st.count.value, atgm) };
             let cal = traced(g, "caliber").map(|c| c.value).unwrap_or(0.0);
-            let atgm = traced(g, "atgm_rounds").map(|x| x.value as u32).unwrap_or(0).min(n);
             let ap = traced(g, "ap_rounds").map(|x| x.value as u32).unwrap_or((n - atgm).div_ceil(2)).min(n - atgm);
             let he = n - atgm - ap;
             let (apr, sabot) = if cal >= 0.1 { (0, ap) } else { (ap, 0) };
@@ -763,8 +775,6 @@ fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<Strin
     // Attack helicopters (lot P10.65): their anti-tank missiles and gun fight through the same
     // direct-fire chain (aimed shot, penetration against the armour of the face struck), with a
     // stabilised sight so that they fire on the move; they are not targets of direct fire.
-    let munitions: BTreeMap<String, Table> = read_folder(root, "munitions")?.into_iter().map(|t| (format!("dbs:munition:{}", s(&t, "key")), t)).collect();
-    let mut atgms: Vec<String> = Vec::new();
     let mut rockets: Vec<String> = Vec::new();
     for t in read_folder(root, "platforms/air")? {
         if s(&t, "category") != "attack-helicopter" { continue; }
@@ -896,17 +906,19 @@ fn weapon(ns: &str, t: &Table) -> Weapon {
 /// Model of the picture a combat net radio carries.
 pub const CNR_QUALITY_MODEL: &str = "cnr-quality-v1";
 
-/// cnr-quality-v1: a combat net radio (kind "combat-net-radio") is a voice net; one whose data mode
+/// cnr-quality-v1: a combat net radio (kind "combat-net-radio"), and since lot B5 an airborne or naval
+/// V/UHF radio ("vuhf-radio") or an HF radio ("hf-radio"), is a voice net; one whose data mode
 /// is published (a `data_rate` field) passes contact reports with their position (tactical picture:
 /// digital fire requests, battle management messages), one without passes spoken reports only
-/// (general location). Band: VHF and UHF from the published frequencies; frequency hopping makes it
+/// (general location). Band: HF, VHF and UHF from the published frequencies (an HF radio without the
+/// line-of-sight field is a beyond-line-of-sight means, reached through a hub); frequency hopping makes it
 /// jam resistant. Its published planning range (20 to 40 km) reaches past the geometric horizon of
 /// two vehicle antennas (about 14 km): no line-of-sight field, so the engine keeps it as a ground
 /// wave (range only, no horizon or relief test).
 fn comm(t: &Table) -> Comm {
     let txt = |f: &str| s(t.get(f).and_then(Value::as_table).unwrap_or(&Table::new()), "value").to_string();
-    let cnr = s(t, "kind") == "combat-net-radio";
-    let role = match s(t, "kind") { "tactical-data-link" => CommRole::TacticalLink, "combat-net-radio" => CommRole::Voice,
+    let cnr = matches!(s(t, "kind"), "combat-net-radio" | "vuhf-radio" | "hf-radio");
+    let role = match s(t, "kind") { "tactical-data-link" => CommRole::TacticalLink, "combat-net-radio" | "vuhf-radio" | "hf-radio" => CommRole::Voice,
         "satellite-terminal" => CommRole::Satcom, _ => CommRole::Other };
     let quality = if cnr {
         let q = if t.contains_key("data_rate") { CommQuality::TacticalPicture } else { CommQuality::GeneralLocation };
@@ -916,6 +928,7 @@ fn comm(t: &Table) -> Comm {
     if cnr {
         let (lo, hi) = (traced(t, "frequency_min").map(|x| x.value), traced(t, "frequency_max").map(|x| x.value));
         if let (Some(lo), Some(hi)) = (lo, hi) {
+            if lo < 3e7 { bands.push(CommBand::Hf); }
             if lo < 3e8 && hi > 3e7 { bands.push(CommBand::Vhf); }
             if hi > 3e8 { bands.push(CommBand::Uhf); }
         }

@@ -436,6 +436,10 @@ pub struct UnitFileSpec {
     /// Carrier (lot 123 ter): munitions of its magazine, from which its aircraft rearm.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub stock: Vec<StockSpec>,
+    /// Direction the unit faces at the start (degrees; lot B5): a member of a formation faces the
+    /// formation's heading; else toward its first destination, else north.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub heading: Option<f64>,
 }
 fn one() -> u32 { 1 }
 
@@ -609,7 +613,8 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
             specs.push(UnitFileSpec { name: format!("{} {:02} {}", fs.name, k + 1, pname), platform: key.clone(), side: fs.side.clone(), count: 1,
                 base: None, patrol: None, alt_m: None, depth_m: None, speed_kt: fs.speed_kt,
                 lat: Some(fs.lat + dn / 111_320.0), lon: Some(fs.lon + de / (111_320.0 * storm_core::math::cos(fs.lat * DEG))),
-                goto: None, delay_min: 0.0, emcon: fs.emcon.clone(), loadout: None, roe: fs.roe.clone(), stores: None, ship: None, stock: Vec::new() });
+                goto: None, delay_min: 0.0, emcon: fs.emcon.clone(), loadout: None, roe: fs.roe.clone(), stores: None, ship: None, stock: Vec::new(),
+                heading: Some(fs.heading) });
         }
         groups.push((first, specs.len(), fs));
     }
@@ -646,6 +651,13 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
         // An installation (lot P10.92) does not move: no speed, so that it stands on land.
         let installation = base.physics.get(&p.key).and_then(|x| x.structure.as_ref()).is_some_and(|s| s.value.function != storm_data::StructureFn::GroundSystem);
         let vmax = if installation { 0.0 } else { p.max_speed.as_ref().map(|t| t.value).unwrap_or(10.0) };
+        // Lot B5: the unit faces its formation's heading, else its first destination, else north
+        // (all units faced north before: a tank company laid out facing south showed its rear).
+        let hdg = match (u.heading, u.goto) {
+            (Some(h), _) => storm_core::math::wrap_tau(h * DEG),
+            (None, Some([la, lo])) => storm_core::engine::motion::distance_bearing(lat0 * DEG, lon0 * DEG, la * DEG, lo * DEG).1,
+            _ => 0.0,
+        };
         for k in 0..u.count {
             // Members of a group start 600 m apart, east-west.
             let lon = lon0 + f64::from(k) * 600.0 / (111_320.0 * storm_core::math::cos(lat0 * DEG));
@@ -690,7 +702,7 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> {
                 Domain::Facility => (Motion::Kinematic, 0.0, 0.0, 0.0, 0.0),
             };
             let home_spec = if p.domain == Domain::Air { home.map(|b| (b.lat * DEG, b.lon * DEG, b.elevation_m)) } else { None };
-            e.spawn(UnitSpec { id, side, platform: idx as u32, lat: lat0 * DEG, lon: lon * DEG, alt, hdg: 0.0, max_speed: vmax.max(speed),
+            e.spawn(UnitSpec { id, side, platform: idx as u32, lat: lat0 * DEG, lon: lon * DEG, alt, hdg, max_speed: vmax.max(speed),
                                motion, spd, fuel, home: home_spec })?;
             let emcon = match &u.emcon {
                 Some(k) => Some(storm_core::engine::sense::Emcon::parse(k).ok_or_else(|| format!("unit {}: unknown emcon {k:?}", u.name))?),
@@ -1029,6 +1041,19 @@ delay_min = 20
         e.run_until(Tick(100 * 1800));
         let late = e.unit(UnitId(3)).unwrap();
         assert!(matches!(late.task, storm_core::engine::Task::Patrol { .. }) && late.alt > 300.0, "{late:?}");
+    }
+
+    #[test]
+    fn units_face_their_heading_then_their_destination() {
+        // Lot B5: every unit used to start facing north, so a company laid out facing south
+        // showed its rear to an enemy coming from the south.
+        let text = format!("{TEXT}[[unit]]\nname = \"South\"\nplatform = \"dbs:aircraft:1\"\nside = \"blue\"\nlat = 55.0\nlon = 18.0\nheading = 180\n\
+            [[unit]]\nname = \"East\"\nplatform = \"dbs:aircraft:1\"\nside = \"blue\"\nlat = 55.0\nlon = 18.0\ngoto = [55.0, 19.0]\n");
+        let l = load(&text, &base()).unwrap();
+        let hdg = |name: &str| { let id = l.names.iter().find(|(_, n)| n.as_str() == name).map(|(i, _)| UnitId(*i)).unwrap(); l.engine.unit(id).unwrap().hdg };
+        assert!((hdg("South") - storm_core::math::PI).abs() < 1e-9);
+        assert!((hdg("East") - 0.5 * storm_core::math::PI).abs() < 0.02, "{}", hdg("East"));
+        assert_eq!(hdg("Late"), 0.0);
     }
 
     #[test]
