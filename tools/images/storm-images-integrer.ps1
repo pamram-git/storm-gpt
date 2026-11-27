@@ -57,6 +57,15 @@ $dossier = Join-Path $ici "images-candidats"
 if ($LASTEXITCODE -ne 0) { throw "Conversion en échec" }
 
 $tools = Join-Path $storm "target\release\storm-tools.exe"
+# storm-tools à jour avec le dépôt (ses contrôles évoluent avec les règles de P).
+if (Get-Command cargo -ErrorAction SilentlyContinue) {
+    Etape "Compilation de storm-tools"
+    Push-Location $storm
+    cargo build --release -p storm-tools
+    $code = $LASTEXITCODE
+    Pop-Location
+    if ($code -ne 0) { throw "Compilation de storm-tools en échec" }
+}
 if (Test-Path $tools) {
     Etape "Contrôle et rapports de storm-dbs"
     & $tools dbs-check $dbs | Out-Null
