@@ -1349,6 +1349,14 @@ pub struct NetLink { a: [f64; 2], b: [f64; 2], q: u8, side: u8 }
 #[derive(serde::Serialize)]
 pub struct NetView { links: Vec<NetLink>, roots: Vec<[f64; 2]>, isolated: Vec<[f64; 2]>, jammers: Vec<[f64; 2]> }
 
+/// Space (lot P11.3): satellites known to the player (or all in Ares), their positions, the
+/// tracks of the chosen families, the footprints of the selected one, the passes over the theatre.
+#[tauri::command(async)]
+pub fn sim_space(sim: tauri::State<'_, Sim>, god: bool, families: Vec<String>, tracks: bool, selected: Option<u32>) -> Result<storm_scenario::space_view::SpaceView, String> {
+    let base = sim.base.clone().ok_or("engine not running")?;
+    sim.inspect(move |e| storm_scenario::space_view::view(e, &base, if god { None } else { Some(PLAYER_SIDE) }, &families, tracks, selected))
+}
+
 /// Networks of the player's side (or of both sides in God eyes), recomputed every 5 s by the engine.
 #[tauri::command(async)]
 pub fn sim_networks(sim: tauri::State<'_, Sim>, god: bool) -> Result<NetView, String> {

@@ -22,7 +22,7 @@
 //!                                                    precomputed sonar transmission-loss tables of an area
 //!                                                    (decision of P, 21/11/2026), merged into ocean/<sea>-sound.stl
 //!   storm strike-bench <base.bin> [trials]          strike bench: munition families against sites, troops, tanks, ship (P10.91)
-//!   storm passes <base.bin> <scenario.toml> [hours] [csv|orbits]   satellites of the scenario and their passes over the theatre (P11.2)
+//!   storm passes <base.bin> <scenario.toml> [hours] [csv|orbits|json [god|blue|red] [minutes]]   satellites of the scenario and their passes over the theatre (P11.2)
 //!   storm version
 
 use storm_scenario as scenario;
@@ -320,6 +320,8 @@ fn passes(args: &[String]) -> Result<(), String> {
     let hours: f64 = arg(args, 4, 24.0);
     let csv = args.get(5).is_some_and(|a| a == "csv");
     let orbits = args.get(5).is_some_and(|a| a == "orbits");
+    // `json [god|blue|red] [minutes]`: the Space view of the application (lot P11.3), after a run.
+    let json = args.get(5).is_some_and(|a| a == "json");
     let t0 = now();
     let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true })?;
     let load_s = t0.elapsed().as_secs_f64();
@@ -331,6 +333,17 @@ fn passes(args: &[String]) -> Result<(), String> {
     let ext_s = t1.elapsed().as_secs_f64();
     let sp = e.space();
     let side = |s: Option<u8>| match s { Some(0) => "blue", Some(1) => "red", _ => "-" };
+    if json {
+        let viewer = match args.get(6).map(String::as_str) { Some("blue") => Some(0), Some("red") => Some(1), _ => None };
+        let minutes: f64 = arg(args, 7, 0.0);
+        for _ in 0..(minutes * 60.0 / TICK_S) as u64 { e.step(); }
+        let fams: Vec<String> = vec!["isr".into(), "warning".into()];
+        let key = args.get(8).map(String::as_str).unwrap_or("dbs:satellite:cso");
+        let sel = e.space().sats.iter().position(|s| s.system == key).map(|i| i as u32);
+        let v = storm_scenario::space_view::view(&e, &base, viewer, &fams, true, sel);
+        println!("{}", serde_json::to_string(&v).map_err(|x| x.to_string())?);
+        return Ok(());
+    }
     if orbits {
         // Orbits as flown, for an independent check (tools/space/storm-passages-reference.py).
         use storm_core::engine::space::Orbit;

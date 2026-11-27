@@ -1,0 +1,181 @@
+//! What the player sees of space (lot P11.3): satellites known to the viewer, their positions and
+//! ground tracks, the footprint of the selected one, the passes over the theatre and the adverse
+//! intelligence passes about to start. Built from the engine for the map and the Space panel.
+
+use serde::Serialize;
+use storm_core::engine::space::{SatPosition, MIN_ELEVATION};
+use storm_core::engine::Engine;
+use storm_core::math::{acos, cos, sin, asin, atan2, DEG, PI, TAU};
+use storm_data::Base;
+
+/// Earth radius for the footprints (m).
+const R: f64 = 6_371_000.0;
+
+#[derive(Clone, Debug, Serialize)]
+pub struct SatView {
+    pub i: u32,
+    pub name: String,
+    pub system: String,
+    pub system_name: String,
+    /// 0 blue, 1 red, −1 none.
+    pub side: i8,
+    pub family: &'static str,
+    pub category: String,
+    pub public: bool,
+    /// Sub-satellite point (degrees) and height (m); none once decayed.
+    pub lon: f64,
+    pub lat: f64,
+    pub alt: f64,
+    /// Above the theatre now (elevation ≥ 10° from the reference point).
+    pub above: bool,
+    /// Period (s).
+    pub period: f64,
+    /// Ground track, past ten minutes then ahead, in segments split at the antimeridian.
+    pub track: Vec<Vec<[f64; 2]>>,
+}
+
+#[derive(Clone, Copy, Debug, Serialize)]
+/// A pass; `open` while it lasts beyond the computed window (geostationary satellites).
+pub struct PassView { pub sat: u32, pub aos: f64, pub los: f64, pub max_elev: f64, pub open: bool }
+
+#[derive(Clone, Debug, Serialize)]
+pub struct SpaceView {
+    pub enabled: bool,
+    pub now: f64,
+    pub start: f64,
+    /// Reference point of the theatre (degrees: lon, lat).
+    pub point: [f64; 2],
+    pub elements_date: String,
+    pub notes: Vec<String>,
+    pub sats: Vec<SatView>,
+    /// Passes known to the viewer, from an hour ago to 24 h ahead.
+    pub passes: Vec<PassView>,
+    /// Adverse intelligence passes starting within the warning lead (or under way).
+    pub upcoming: Vec<PassView>,
+    /// Footprints of the selected satellite: horizon circle (elevation 10°) and swath strip along
+    /// its track for the next ten minutes, when the base gives a swath.
+    pub horizon: Vec<[f64; 2]>,
+    pub swath: Vec<[f64; 2]>,
+}
+
+/// Ring of points at an angular radius `ang` (rad) around (lat, lon) (rad), as [lon, lat] degrees.
+fn cap(lat: f64, lon: f64, ang: f64) -> Vec<[f64; 2]> {
+    (0..=72).map(|k| {
+        let b = TAU * k as f64 / 72.0;
+        let la = asin(sin(lat) * cos(ang) + cos(lat) * sin(ang) * cos(b));
+        let lo = lon + atan2(sin(b) * sin(ang) * cos(lat), cos(ang) - sin(lat) * sin(la));
+        [wrap180(lo / DEG), la / DEG]
+    }).collect()
+}
+
+fn wrap180(x: f64) -> f64 { let mut y = (x + 180.0).rem_euclid(360.0) - 180.0; if y == -180.0 { y = 180.0; } y }
+
+/// Positions as line segments, split where the track crosses the antimeridian.
+fn segments(pts: &[Option<SatPosition>]) -> Vec<Vec<[f64; 2]>> {
+    let mut out: Vec<Vec<[f64; 2]>> = Vec::new();
+    let mut cur: Vec<[f64; 2]> = Vec::new();
+    for p in pts {
+        let Some(p) = p else { if cur.len() > 1 { out.push(std::mem::take(&mut cur)); } cur.clear(); continue };
+        let q = [wrap180(p.lon / DEG), p.lat / DEG];
+        if let Some(last) = cur.last() && (q[0] - last[0]).abs() > 180.0 {
+            if cur.len() > 1 { out.push(std::mem::take(&mut cur)); }
+            cur.clear();
+        }
+        cur.push(q);
+    }
+    if cur.len() > 1 { out.push(cur); }
+    out
+}
+
+/// Angular radius (rad) of the ground seen above `MIN_ELEVATION` from height `h` (m).
+pub fn horizon_angle(h: f64) -> f64 {
+    let e = MIN_ELEVATION;
+    (acos((R / (R + h.max(0.0)) * cos(e)).clamp(-1.0, 1.0)) - e).max(0.0)
+}
+
+/// The space view of a viewer (a side, or the arbiter with `None`): satellites of the given
+/// families (`isr`, `warning`, `nav`, `comms`, `other`; the panel lists all, the map draws these),
+/// tracks when `tracks`, footprints of `selected`.
+pub fn view(e: &Engine, base: &Base, viewer: Option<u8>, families: &[String], tracks: bool, selected: Option<u32>) -> SpaceView {
+    let sp = e.space();
+    let (now, start) = (e.now_unix(), e.start());
+    let mut v = SpaceView { enabled: sp.enabled, now, start, point: [sp.lon / DEG, sp.lat / DEG], elements_date: sp.elements_date.clone(),
+        notes: sp.notes.clone(), sats: Vec::new(), passes: Vec::new(), upcoming: Vec::new(), horizon: Vec::new(), swath: Vec::new() };
+    if !sp.enabled { return v; }
+    let pos = e.satellite_positions();
+    let above: std::collections::BTreeSet<u32> = sp.passes.iter().filter(|p| p.aos <= now && p.los >= now).map(|p| p.sat).collect();
+    for (i, s) in sp.sats.iter().enumerate() {
+        if !s.known_to(viewer) { continue; }
+        let Some(p) = pos.get(i).copied().flatten() else { continue };
+        let period = e.satellite_period(i).unwrap_or(0.0);
+        let fam = s.family();
+        let track = if tracks && families.iter().any(|f| f == fam) && period > 0.0 && period < 20_000.0 {
+            // Low orbits: ten minutes back, one revolution ahead (at most 100 min), every 30 s.
+            let ahead = period.min(6000.0);
+            segments(&e.satellite_track(i, now - 600.0, now + ahead, 30.0))
+        } else if tracks && families.iter().any(|f| f == fam) && (20_000.0..80_000.0).contains(&period) {
+            // Medium and highly elliptical orbits: two hours back and four ahead, every 5 min.
+            segments(&e.satellite_track(i, now - 7200.0, now + 14_400.0, 300.0))
+        } else { Vec::new() };
+        let sys = base.satellites.iter().find(|b| b.key == s.system);
+        v.sats.push(SatView { i: i as u32, name: s.name.clone(), system: s.system.clone(), system_name: sys.map(|b| b.name.clone()).unwrap_or_default(),
+            side: s.side.map_or(-1, |x| x as i8), family: fam, category: s.category.clone(), public: s.public,
+            lon: wrap180(p.lon / DEG), lat: p.lat / DEG, alt: p.alt, above: above.contains(&(i as u32)), period, track });
+        if selected == Some(i as u32) {
+            v.horizon = cap(p.lat, p.lon, horizon_angle(p.alt));
+            if let Some(w) = sys.and_then(|b| b.swath).filter(|w| *w > 0.0) {
+                // Strip of half-width w/2 along the next ten minutes of the track.
+                let pts: Vec<SatPosition> = e.satellite_track(i, now, now + 600.0, 20.0).into_iter().flatten().collect();
+                let half = w / 2.0 / R;
+                let mut left = Vec::new();
+                let mut right = Vec::new();
+                for k in 0..pts.len() {
+                    let (a, b) = if k + 1 < pts.len() { (pts[k], pts[k + 1]) } else if k > 0 { (pts[k - 1], pts[k]) } else { break };
+                    // Bearing of the track, then the two points abeam at the half-swath.
+                    let brg = atan2(sin(b.lon - a.lon) * cos(b.lat), cos(a.lat) * sin(b.lat) - sin(a.lat) * cos(b.lat) * cos(b.lon - a.lon));
+                    let q = pts[k];
+                    for (side_brg, list) in [(brg + PI / 2.0, &mut right), (brg - PI / 2.0, &mut left)] {
+                        let la = asin(sin(q.lat) * cos(half) + cos(q.lat) * sin(half) * cos(side_brg));
+                        let lo = q.lon + atan2(sin(side_brg) * sin(half) * cos(q.lat), cos(half) - sin(q.lat) * sin(la));
+                        list.push([wrap180(lo / DEG), la / DEG]);
+                    }
+                }
+                if left.len() > 1 && left.iter().chain(right.iter()).all(|p| p[0].abs() < 179.0) {
+                    left.reverse();
+                    let mut ring = right;
+                    ring.extend(left);
+                    ring.push(ring[0]);
+                    v.swath = ring;
+                }
+            }
+        }
+    }
+    let known = e.known_passes(viewer);
+    v.passes = known.iter().filter(|p| p.los >= now - 3600.0 && p.aos <= now + 86_400.0)
+        .map(|p| PassView { sat: p.sat, aos: p.aos, los: p.los, max_elev: p.max_elev / DEG, open: p.open }).collect();
+    v.upcoming = known.iter().filter(|p| {
+        let s = &sp.sats[p.sat as usize];
+        s.family() == "isr" && s.side.is_some() && s.side != viewer && viewer.is_some()
+            && p.aos - crate::log::SPACE_LEAD_S <= now && p.los >= now
+    }).map(|p| PassView { sat: p.sat, aos: p.aos, los: p.los, max_elev: p.max_elev / DEG, open: p.open }).collect();
+    v
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn horizon_of_a_low_satellite() {
+        // 500 km, 10° above the horizon: about 1 700 km of ground radius.
+        let r = horizon_angle(500e3) * R / 1000.0;
+        assert!((1500.0..1900.0).contains(&r), "{r}");
+    }
+
+    #[test]
+    fn tracks_split_at_the_antimeridian() {
+        let p = |lon: f64| Some(SatPosition { lat: 0.0, lon: lon * DEG, alt: 5e5 });
+        let s = segments(&[p(170.0), p(178.0), p(-176.0), p(-170.0)]);
+        assert_eq!(s.len(), 2);
+    }
+}

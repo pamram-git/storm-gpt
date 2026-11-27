@@ -86,3 +86,38 @@ fn hourly_extension_matches_a_single_computation() {
         assert_eq!(x.open, y.open);
     }
 }
+
+#[test]
+fn view_hides_classified_satellites_from_the_enemy() {
+    let b = base();
+    let e = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
+    let fams: Vec<String> = vec!["isr".into(), "warning".into()];
+    let god = storm_scenario::space_view::view(&e, &b, None, &fams, true, None);
+    let red = storm_scenario::space_view::view(&e, &b, Some(1), &fams, true, None);
+    let blue = storm_scenario::space_view::view(&e, &b, Some(0), &fams, true, Some(god.sats.iter().find(|s| s.system == "dbs:satellite:cso").unwrap().i));
+    let has = |v: &storm_scenario::space_view::SpaceView, k: &str| v.sats.iter().any(|s| s.system == k);
+    assert!(has(&god, "dbs:satellite:kh-11") && has(&blue, "dbs:satellite:kh-11") && !has(&red, "dbs:satellite:kh-11"));
+    assert!(has(&red, "dbs:satellite:gps") && has(&red, "dbs:satellite:bars-m"));
+    assert_eq!(god.sats.len(), 140);
+    assert!(red.passes.len() < god.passes.len());
+    // Tracks for the chosen families only; CSO footprints (horizon and 20 km swath when given).
+    assert!(blue.sats.iter().filter(|s| s.family == "isr").all(|s| !s.track.is_empty()));
+    assert!(blue.sats.iter().filter(|s| s.family == "nav").all(|s| s.track.is_empty()));
+    assert!(blue.horizon.len() > 60);
+}
+
+#[test]
+fn journal_warns_of_enemy_intelligence_passes() {
+    let b = base();
+    let mut e = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
+    // Three simulated hours.
+    for _ in 0..(3 * 3600 * 100) { e.step(); }
+    let names = std::collections::BTreeMap::new();
+    let lines = storm_scenario::log::lines(&e, &names, &|_| String::new(), Some(0), 400, storm_scenario::i18n::Lang::Fr);
+    let space: Vec<_> = lines.iter().filter(|l| l.kind == "espace").collect();
+    assert!(!space.is_empty());
+    assert!(space.iter().all(|l| l.text.starts_with("Satellite adverse")), "{:?}", space.first());
+    // No blue satellite announced to the blue player, no classified one at all for red.
+    let red = storm_scenario::log::lines(&e, &names, &|_| String::new(), Some(1), 400, storm_scenario::i18n::Lang::Fr);
+    assert!(red.iter().filter(|l| l.kind == "espace").all(|l| !l.text.contains("KH-11") && !l.text.contains("CSO")));
+}

@@ -434,3 +434,22 @@ body.panel[data-compact="1"] #options .orow{padding:2px 12px}
 #card .hulllegend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:2px 6px 8px;font-size:12px;color:var(--t3)}
 #card .hulllegend span{display:inline-flex;align-items:center;gap:6px}
 #card .hulllegend i{display:inline-block;width:12px;height:9px}
+
+/* Space (lot P11.3) */
+#space{overflow:auto}
+#space .lab{padding:6px 12px 2px;color:var(--t4);font-size:12px}
+#space .warn{margin:4px 12px;padding:4px 8px;border-left:3px solid var(--ho);color:var(--t0);background:var(--panel)}
+#space svg.frise{display:block;margin:0 8px;font-size:9px}
+#space svg.frise .grid{stroke:var(--line2);stroke-width:1}
+#space svg.frise .now{stroke:var(--t0);stroke-width:1.2}
+#space svg.frise .hr{fill:var(--t4)}
+#space svg.frise .row{cursor:pointer}
+#space svg.frise .nm{font-size:9px}
+#space table.tbl{width:calc(100% - 16px);margin:0 8px;border-collapse:collapse;font-size:12px}
+#space table.tbl th{text-align:left;color:var(--t4);font-weight:500;padding:3px 4px;border-bottom:1px solid var(--line2)}
+#space table.tbl td{padding:3px 4px;border-bottom:1px solid var(--line2);vertical-align:top}
+#space table.tbl td.num{text-align:right;font-variant-numeric:tabular-nums}
+#space table.tbl tr{cursor:pointer}
+#space table.tbl tr.up td{background:var(--panel)}
+#space table.tbl small{color:var(--t4)}
+#space .foot a{cursor:pointer;text-decoration:underline}

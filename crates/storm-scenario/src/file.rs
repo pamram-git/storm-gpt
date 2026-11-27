@@ -224,7 +224,7 @@ fn space_satellites(f: &ScenarioFile, base: &Base, e: &Engine) -> Result<SpaceSe
             let epoch_unix = (rec.epoch_jd - 2_440_587.5 + rec.epoch_fr) * 86_400.0;
             let no_drag = (start - epoch_unix).abs() > DRAG_MAX_AGE_S;
             if no_drag { old += 1; }
-            sats.push(SpaceSat { system: sys.key.clone(), name: t.name.clone(), side, orbit: Orbit::Tle { line1: t.line1.clone(), line2: t.line2.clone(), no_drag } });
+            sats.push(SpaceSat { system: sys.key.clone(), name: t.name.clone(), side, orbit: Orbit::Tle { line1: t.line1.clone(), line2: t.line2.clone(), no_drag }, category: sys.category.clone(), public: true });
         }
         let missing = sys.count.saturating_sub(sys.elements.len() as u32);
         if missing > 0 {
@@ -232,7 +232,7 @@ fn space_satellites(f: &ScenarioFile, base: &Base, e: &Engine) -> Result<SpaceSe
             let phase = storm_core::rng::uniform(f.scenario.seed, storm_core::rng::Stream::Space, i as u64, 0, 0);
             for k in 0..missing {
                 let r = reference_orbit(start, sys.perigee, sys.apogee, sys.inclination, sys.planes, missing, k, phase);
-                sats.push(SpaceSat { system: sys.key.clone(), name: format!("{} ({}/{})", sys.name, k + 1, missing), side, orbit: Orbit::Reference(r) });
+                sats.push(SpaceSat { system: sys.key.clone(), name: format!("{} ({}/{})", sys.name, k + 1, missing), side, orbit: Orbit::Reference(r), category: sys.category.clone(), public: false });
             }
             notes.push(format!("{} : {missing} satellite(s) sans élément public, sur l'orbite de référence de la base", sys.name));
         }

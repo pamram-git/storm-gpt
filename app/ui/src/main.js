@@ -978,6 +978,9 @@ async function startSim(map) {
     }
     if (hit) { select(map, hit.properties.id); return; }
     if (fh) { selectFormation(map, fh.properties.fid); return; }
+    // Lot P11.3: a click on a satellite selects it (footprints), not a move order.
+    const sh = map.getLayer('sat_pts') && map.queryRenderedFeatures(e.point, { layers: ['sat_pts'] })[0];
+    if (sh) { selectSat(sh.properties.i, false); return; }
     moveSelection(e.lngLat);
   });
   /** Send the selection to a point: a group keeps its shape, a formation takes its route. */
@@ -1092,6 +1095,7 @@ async function startSim(map) {
   startMenu();
   startRanges();
   startNets();
+  startSpace();
   startAi();
   startOcean(map);
   startGroups(map);
@@ -1456,6 +1460,84 @@ function startNets() {
     refreshNets();
   };
   refreshNets();
+}
+
+// ---- Space on the map (lot P11.3) ---------------------------------------------------------------
+// Satellites known to the player (all of them in Ares), ground tracks of the chosen families
+// (intelligence and early warning by default, decision of P 27/11/2026), footprints of the
+// selected one: horizon at 10° and swath along the next ten minutes.
+const SPACE = { on: (() => { try { return localStorage.getItem('storm.space_map') === '1'; } catch { return false; } })(), timer: null, sel: null, last: null };
+const SPACE_FAMS = ['isr', 'warning', 'nav', 'comms', 'other'];
+function spaceFamilies() {
+  try { const v = JSON.parse(localStorage.getItem('storm.space_fams') || 'null'); if (Array.isArray(v)) return v; } catch { /* default */ }
+  return ['isr', 'warning'];
+}
+const spaceColour = (s) => (s === 0 || s === 1 ? TAC().side[s] : '#a7adb5');
+
+function drawSpace(v) {
+  const map = SIM.map;
+  if (!map || !map.getSource) return;
+  const fc = (a) => ({ type: 'FeatureCollection', features: a });
+  const fams = spaceFamilies();
+  const shown = v && v.enabled ? v.sats.filter((s) => fams.includes(s.family)) : [];
+  const tracks = [];
+  for (const s of shown) for (const seg of s.track) tracks.push({ type: 'Feature', properties: { c: spaceColour(s.side), sel: s.i === SPACE.sel ? 1 : 0 }, geometry: { type: 'LineString', coordinates: seg } });
+  const pts = shown.map((s) => ({ type: 'Feature', properties: { i: s.i, c: spaceColour(s.side), n: s.name, up: s.above ? 1 : 0, sel: s.i === SPACE.sel ? 1 : 0 }, geometry: { type: 'Point', coordinates: [s.lon, s.lat] } }));
+  const foot = [];
+  if (v && v.horizon && v.horizon.length > 3) foot.push({ type: 'Feature', properties: { k: 'h' }, geometry: { type: 'Polygon', coordinates: [v.horizon] } });
+  if (v && v.swath && v.swath.length > 3) foot.push({ type: 'Feature', properties: { k: 's' }, geometry: { type: 'Polygon', coordinates: [v.swath] } });
+  try {
+    if (!map.getSource('sat_tracks')) {
+      map.addSource('sat_tracks', { type: 'geojson', data: fc(tracks) });
+      map.addSource('sat_foot', { type: 'geojson', data: fc(foot) });
+      map.addSource('sat_pts', { type: 'geojson', data: fc(pts) });
+      const before = map.getLayer('selected') ? 'selected' : undefined;
+      map.addLayer({ id: 'sat_foot', type: 'fill', source: 'sat_foot', paint: { 'fill-color': ['match', ['get', 'k'], 's', '#ffd23f', '#a7adb5'], 'fill-opacity': ['match', ['get', 'k'], 's', 0.16, 0.05] } }, before);
+      map.addLayer({ id: 'sat_foot_line', type: 'line', source: 'sat_foot', paint: { 'line-color': ['match', ['get', 'k'], 's', '#ffd23f', '#a7adb5'], 'line-width': 0.8, 'line-opacity': 0.7, 'line-dasharray': [3, 2] } }, before);
+      map.addLayer({ id: 'sat_tracks', type: 'line', source: 'sat_tracks', paint: { 'line-color': ['get', 'c'], 'line-width': ['case', ['==', ['get', 'sel'], 1], 1.6, 0.7], 'line-opacity': ['case', ['==', ['get', 'sel'], 1], 0.9, 0.45], 'line-dasharray': [4, 3] } }, before);
+      map.addLayer({ id: 'sat_pts', type: 'circle', source: 'sat_pts', paint: {
+        'circle-radius': ['case', ['==', ['get', 'sel'], 1], 6, 4], 'circle-color': ['get', 'c'], 'circle-opacity': ['case', ['==', ['get', 'up'], 1], 1, 0.55],
+        'circle-stroke-width': ['case', ['==', ['get', 'sel'], 1], 2, 1], 'circle-stroke-color': '#ffffff', 'circle-stroke-opacity': 0.8 } });
+      map.addLayer({ id: 'sat_labels', type: 'symbol', source: 'sat_pts', layout: { 'text-field': ['get', 'n'], 'text-size': 10, 'text-font': ['Noto Sans Regular'], 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-allow-overlap': false },
+        paint: { 'text-color': ['get', 'c'], 'text-halo-color': 'rgba(0,0,0,0.75)', 'text-halo-width': 1.2 } });
+    } else {
+      map.getSource('sat_tracks').setData(fc(tracks));
+      map.getSource('sat_foot').setData(fc(foot));
+      map.getSource('sat_pts').setData(fc(pts));
+    }
+  } catch { /* style being replaced: redrawn at the next refresh */ }
+}
+
+function refreshSpace() {
+  clearTimeout(SPACE.timer);
+  if (!SPACE.on || !tauri) { drawSpace(null); return; }
+  tauri.core.invoke('sim_space', { god: !!(SIM.frame && SIM.frame.god), families: spaceFamilies(), tracks: true, selected: SPACE.sel })
+    .then((v) => { SPACE.last = v; if (!v.enabled && !SPACE.warned) { SPACE.warned = true; notice(t('space.off')); } drawSpace(v); })
+    .catch((e) => report('space', e))
+    .finally(() => { SPACE.timer = setTimeout(refreshSpace, 2000); });
+}
+
+/** Select a satellite (map click or the Space panel): footprints drawn, map centred on request. */
+function selectSat(i, centre) {
+  SPACE.sel = SPACE.sel === i && !centre ? null : i;
+  try { localStorage.setItem('storm.space_sel', SPACE.sel == null ? '' : String(SPACE.sel)); } catch { /* storage unavailable */ }
+  if (!SPACE.on) { SPACE.on = true; document.getElementById('space').classList.add('on'); try { localStorage.setItem('storm.space_map', '1'); } catch { /* storage unavailable */ } }
+  if (centre && SPACE.last) { const s = SPACE.last.sats.find((x) => x.i === i); if (s) SIM.map.flyTo({ center: [s.lon, s.lat], zoom: Math.min(SIM.map.getZoom(), 4), duration: 600 }); }
+  refreshSpace();
+}
+
+function startSpace() {
+  const btn = document.getElementById('space');
+  btn.classList.toggle('on', SPACE.on);
+  btn.onclick = () => {
+    SPACE.on = !SPACE.on;
+    btn.classList.toggle('on', SPACE.on);
+    try { localStorage.setItem('storm.space_map', SPACE.on ? '1' : '0'); } catch { /* storage unavailable */ }
+    refreshSpace();
+  };
+  // The Space panel changes the families or the selection.
+  window.addEventListener('storage', (e) => { if (e.key === 'storm.space_fams' && SPACE.on) refreshSpace(); });
+  refreshSpace();
 }
 
 // ---- Missions and AI decisions (lot P8.8) ----------------------------------------------------
@@ -2001,6 +2083,7 @@ function doMenu(id) {
     MENUBAR.check('opt:flashes', FLASH.on); return;
   }
   if (id === 'time:stops') { openStops(); return; }
+  if (id.startsWith('space:sel:')) { selectSat(Number(id.slice(10)), true); return; }
   if (id === 'time:until') { openUntil(); return; }
   // The missions window also holds the objectives (lot P9.4).
   if (id === 'panel:objectives' || id === 'cmd:mission' || id === 'cmd:objectives') { openPanel('missions'); return; }
@@ -2595,14 +2678,15 @@ async function openPalette() {
 const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---- Automatic stops (lot P9.7, F-03): the time stops by itself on chosen events ----------------
-const STOP_KINDS = ['contact', 'inbound', 'loss', 'severe', 'mission', 'fuel'];
-const readStopKinds = () => { const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, fuel: true }; try { const v = JSON.parse(localStorage.getItem('storm.stops') || 'null'); if (v) return { ...d, ...v }; } catch { /* default */ } return d; };
+const STOP_KINDS = ['contact', 'inbound', 'loss', 'severe', 'mission', 'fuel', 'satellite'];
+// Lot P11.3: the stop on an enemy satellite pass is off by default (decision of P, 27/11/2026).
+const readStopKinds = () => { const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, fuel: true, satellite: false }; try { const v = JSON.parse(localStorage.getItem('storm.stops') || 'null'); if (v) return { ...d, ...v }; } catch { /* default */ } return d; };
 const STOPS = {
   on: readStopKinds(),
   // Master switch (Options and Time menu, P 26/11/2026): off, no event stops the time; the events
   // are still followed, so switching it back on does not stop on what happened meanwhile.
   all: (() => { try { return localStorage.getItem('storm.autostop') !== '0'; } catch { return true; } })(),
-  contacts: null, alive: null, inbound: new Set(), missions: null, fuel: null, lastCheck: 0, goto: null,
+  contacts: null, alive: null, inbound: new Set(), missions: null, fuel: null, lastCheck: 0, goto: null, sats: null, satCheck: 0,
 };
 
 /** Called on every frame: compares with the previous one and stops the time on a chosen event. */
@@ -2640,6 +2724,22 @@ function checkStops(f) {
       const low = new Set(rows.filter((r) => r.fuel_low).map((r) => r.id));
       if (STOPS.fuel) for (const r of rows) if (low.has(r.id) && !STOPS.fuel.has(r.id)) { stopNow({ k: 'fuel', text: t('stop.fuel', r.name), at: [r.lon, r.lat] }); break; }
       STOPS.fuel = low;
+    }).catch(() => {});
+  }
+  // Lot P11.3: an enemy intelligence satellite about to pass over the theatre (10 min ahead).
+  if (now - STOPS.satCheck > 3000 && !f.paused && tauri && STOPS.on.satellite && STOPS.all) {
+    STOPS.satCheck = now;
+    tauri.core.invoke('sim_space', { god: false, families: [], tracks: false, selected: null }).then((v) => {
+      if (!v.enabled) return;
+      const keys = new Set(v.upcoming.map((p) => `${p.sat}:${Math.round(p.aos)}`));
+      if (STOPS.sats) for (const p of v.upcoming) {
+        if (STOPS.sats.has(`${p.sat}:${Math.round(p.aos)}`)) continue;
+        const s = v.sats.find((x) => x.i === p.sat);
+        const mins = Math.max(0, Math.round((p.aos - v.now) / 60));
+        stopNow({ k: 'satellite', text: t('stop.satellite', s ? s.name : '?', String(mins)), at: v.point });
+        break;
+      }
+      STOPS.sats = keys;
     }).catch(() => {});
   }
   if (!f.paused) for (const h of hit) { if (stopNow(h)) break; }

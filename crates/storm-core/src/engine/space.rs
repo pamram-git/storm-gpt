@@ -22,6 +22,8 @@ pub const MIN_ELEVATION: f64 = 10.0 * DEG;
 /// Passes kept ahead of the simulated time (s): 24 h, extended by the hour.
 pub const HORIZON_S: f64 = 24.0 * 3600.0;
 const EXTEND_S: f64 = 3600.0;
+/// Past passes kept (s): 48 h.
+const PAST_S: f64 = 48.0 * 3600.0;
 /// Tick phase of the hourly check (every 10 s of simulated time).
 const SPACE_PHASE: u64 = 250;
 /// Element sets older (or newer) than this are flown without drag (s): operational satellites
@@ -60,6 +62,48 @@ pub struct SpaceSat {
     /// Side it serves (0 blue, 1 red), none for the others (catalogue only).
     pub side: Option<u8>,
     pub orbit: Orbit,
+    /// Taxonomy category of the system (`imint-radar-satellite`…, format 25).
+    pub category: String,
+    /// Published elements (public catalogue): known to both sides; otherwise only to its own
+    /// side (decision of P, 27/11/2026, lot P11.3).
+    pub public: bool,
+}
+
+impl SpaceSat {
+    /// Family for the display and the alerts: `isr` (optical, radar, electronic intelligence),
+    /// `warning`, `nav`, `comms`, `other`.
+    pub fn family(&self) -> &'static str { family(&self.category) }
+    /// Whether a viewer (a side, or the arbiter) knows this satellite and its passes.
+    pub fn known_to(&self, viewer: Option<u8>) -> bool { viewer.is_none() || self.public || self.side == viewer }
+}
+
+/// Family of a satellite category (lot P11.3).
+pub fn family(category: &str) -> &'static str {
+    match category {
+        "imint-optical-satellite" | "imint-radar-satellite" | "sigint-satellite" | "ocean-surveillance-satellite" => "isr",
+        "early-warning-satellite" => "warning",
+        "navigation-constellation" => "nav",
+        "milsatcom-satellite" | "commercial-constellation" => "comms",
+        _ => "other",
+    }
+}
+
+/// Format 24 satellite (lot P11.2): no category, public by its orbit.
+#[derive(Clone, Debug, Deserialize)]
+pub struct SpaceSatV24 { pub system: String, pub name: String, pub side: Option<u8>, pub orbit: Orbit }
+
+/// Format 24 space domain.
+#[derive(Clone, Debug, Deserialize)]
+pub struct SpaceV24 {
+    pub enabled: bool, pub sats: Vec<SpaceSatV24>, pub lat: f64, pub lon: f64, pub passes: Vec<Pass>,
+    pub computed_to: f64, pub elements_date: String, pub notes: Vec<String>,
+}
+impl From<SpaceV24> for Space {
+    fn from(o: SpaceV24) -> Space {
+        let sats = o.sats.into_iter().map(|s| { let public = matches!(s.orbit, Orbit::Tle { .. });
+            SpaceSat { system: s.system, name: s.name, side: s.side, orbit: s.orbit, category: String::new(), public } }).collect();
+        Space { enabled: o.enabled, sats, lat: o.lat, lon: o.lon, passes: o.passes, computed_to: o.computed_to, elements_date: o.elements_date, notes: o.notes }
+    }
 }
 
 /// A pass over the theatre: entry and exit above `MIN_ELEVATION` (Unix seconds), highest
@@ -281,6 +325,23 @@ impl Engine {
         self.world.resource::<SpaceCache>().0.iter().map(|r| ecef(r, t).map(geodetic)).collect()
     }
 
+    /// Positions of a satellite from `from` to `to` (Unix s) every `step` seconds (ground track).
+    pub fn satellite_track(&self, sat: usize, from: f64, to: f64, step: f64) -> Vec<Option<SatPosition>> {
+        let Some(r) = self.world.resource::<SpaceCache>().0.get(sat) else { return Vec::new() };
+        let n = (((to - from) / step.max(1.0)).floor() as usize).min(10_000);
+        (0..=n).map(|k| ecef(r, from + k as f64 * step).map(geodetic)).collect()
+    }
+
+    /// Orbital period of a satellite (s).
+    pub fn satellite_period(&self, sat: usize) -> Option<f64> { self.world.resource::<SpaceCache>().0.get(sat).map(Satrec::period_s) }
+
+    /// Passes known to a viewer (a side, or the arbiter with `None`): the public catalogue and
+    /// its own side's satellites (lot P11.3).
+    pub fn known_passes(&self, viewer: Option<u8>) -> Vec<Pass> {
+        let sp = self.world.resource::<Space>();
+        sp.passes.iter().filter(|p| sp.sats[p.sat as usize].known_to(viewer)).copied().collect()
+    }
+
     /// Passes of the satellites serving a side (or all, `None`) still to end, from now.
     pub fn passes_ahead(&self, side: Option<u8>) -> Vec<Pass> {
         let now = self.now_unix();
@@ -311,8 +372,8 @@ impl Engine {
                 sp.passes.push(p);
             }
         }
-        // Passes ended more than an hour ago are dropped.
-        sp.passes.retain(|p| p.open || p.los >= now - 3600.0);
+        // Passes ended more than 48 hours ago are dropped (the journal shows the recent ones).
+        sp.passes.retain(|p| p.open || p.los >= now - PAST_S);
         sp.passes.sort_by(|a, b| a.aos.total_cmp(&b.aos).then(a.sat.cmp(&b.sat)));
         sp.computed_to = to;
     }

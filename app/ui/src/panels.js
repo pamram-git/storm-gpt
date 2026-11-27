@@ -65,7 +65,7 @@ function usePoll(cmd, args, ms) {
 
 // ---- Engagement journal ---------------------------------------------------------------------
 // Lot P9.6: the journal filtered by what happened, the player's losses pinned at the top.
-const LOG_FILTERS = { all: null, losses: ['perte'], hits: ['touche', 'avarie', 'perte'], fire: ['tir', 'guidage', 'leurre', 'rate', 'refus', 'perdu'] };
+const LOG_FILTERS = { all: null, losses: ['perte'], hits: ['touche', 'avarie', 'perte'], fire: ['tir', 'guidage', 'leurre', 'rate', 'refus', 'perdu'], space: ['espace'] };
 /** Lot P9.6: repeated messages folded into one line (same kind and wording, the miss distance
  *  and hit chance aside, less than two minutes apart): "×4" and the first and last times. */
 function foldLines(lines) {
@@ -497,6 +497,64 @@ function Losses() {
     <div class="foot">${t('loss.note')}</div></div>`;
 }
 
+// ---- Space (lot P11.3) ---------------------------------------------------------------------------
+// Satellites known to the player (all in Ares), the 24-hour timeline of their passes over the
+// theatre and the families drawn on the map (shared with the map window through localStorage).
+const SP_FAMS = ['isr', 'warning', 'nav', 'comms', 'other'];
+const spFams = () => { try { const v = JSON.parse(localStorage.getItem('storm.space_fams') || 'null'); if (Array.isArray(v)) return v; } catch { /* default */ } return ['isr', 'warning']; };
+const SP_C = ['#4fb3ff', '#ff5a4a'];
+function spHm(unix) { const d = new Date(unix * 1000), p2 = (n) => String(n).padStart(2, '0'); return `${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`; }
+function spIn(sec) { const m = Math.round(sec / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; }
+
+function SpacePanel() {
+  useTick(2000);
+  const v = usePoll('sim_space', () => ({ god: ST.ui.ares, families: [], tracks: false, selected: null }), 2000);
+  const [fams, setFams] = useState(spFams());
+  const [sideF, setSideF] = useState('all');
+  const [open, setOpen] = useState(false);
+  if (!v) return html`<div class="pane"></div>`;
+  if (!v.enabled) return html`<div class="pane" id="space"><div class="hd"><b>${t('panel.space')}</b></div><div class="empty">${t('space.off')}</div></div>`;
+  const toggle = (f) => {
+    const next = fams.includes(f) ? fams.filter((x) => x !== f) : [...fams, f];
+    setFams(next);
+    try { localStorage.setItem('storm.space_fams', JSON.stringify(next)); } catch { /* storage unavailable */ }
+  };
+  const sats = v.sats.filter((s) => fams.includes(s.family) && (sideF === 'all' || String(s.side) === sideF));
+  const ids = new Set(sats.map((s) => s.i));
+  const passes = v.passes.filter((p) => ids.has(p.sat));
+  const next = new Map();
+  for (const p of passes) { if (p.los >= v.now && (!next.has(p.sat) || p.aos < next.get(p.sat).aos)) next.set(p.sat, p); }
+  const rows = sats.slice().sort((a, b) => (next.get(a.i)?.aos ?? 1e15) - (next.get(b.i)?.aos ?? 1e15));
+  // Timeline: one hour back, 24 hours ahead.
+  const t0 = v.now - 3600, t1 = v.now + 86400, W = 520, LW = 150, RH = 12;
+  const x = (u) => LW + ((Math.min(Math.max(u, t0), t1) - t0) / (t1 - t0)) * W;
+  const lineRows = rows.filter((s) => passes.some((p) => p.sat === s.i)).slice(0, 80);
+  const hours = [];
+  for (let h = Math.ceil(t0 / 3600) * 3600; h <= t1; h += 3 * 3600) hours.push(h);
+  const H = lineRows.length * RH + 18;
+  const pick = (s) => tauri.event.emitTo('main', 'menu', `space:sel:${s.i}`).catch(() => {});
+  const col = (s) => (s.side === 0 || s.side === 1 ? SP_C[s.side] : '#a7adb5');
+  const up = v.upcoming.length;
+  return html`<div class="pane" id="space"><div class="hd"><b>${t('panel.space')}</b><span>${t('space.count', sats.length, v.sats.length)}</span>${ST.ui.ares ? html`<span>· ${t('ui.ares_mode')}</span>` : ''}</div>
+    <div class="tools"><span class="seg">${SP_FAMS.map((f) => html`<button class=${fams.includes(f) ? 'on' : ''} onClick=${() => toggle(f)}>${t(`space.fam.${f}`)}</button>`)}</span>
+      <span class="seg">${[['all', 'space.side_all'], ['0', 'side.blue'], ['1', 'side.red']].map(([k, l]) => html`<button class=${sideF === k ? 'on' : ''} onClick=${() => setSideF(k)}>${t(l)}</button>`)}</span></div>
+    ${up ? html`<div class="warn">${t('space.upcoming', up)}</div>` : ''}
+    <div class="lab">${t('space.timeline')}</div>
+    <svg class="frise" width=${LW + W + 6} height=${H}>
+      ${hours.map((h) => html`<line x1=${x(h)} x2=${x(h)} y1="0" y2=${H - 12} class="grid" /><text x=${x(h)} y=${H - 2} class="hr" text-anchor="middle">${spHm(h)}</text>`)}
+      ${lineRows.map((s, k) => html`<g onClick=${() => pick(s)} class="row"><text x="2" y=${k * RH + 9} class="nm" fill=${col(s)}>${s.name.length > 24 ? `${s.name.slice(0, 23)}…` : s.name}</text>
+        ${passes.filter((p) => p.sat === s.i).map((p) => html`<rect x=${x(p.aos)} y=${k * RH + 2} width=${Math.max(2, x(p.los) - x(p.aos))} height=${RH - 4} fill=${col(s)} opacity=${p.los < v.now ? 0.35 : 0.85}><title>${s.name} · ${spHm(p.aos)}–${spHm(p.los)} UTC · ${Math.round(p.max_elev)}°</title></rect>`)}</g>`)}
+      <line x1=${x(v.now)} x2=${x(v.now)} y1="0" y2=${H - 12} class="now" />
+    </svg>
+    <div class="lab">${t('space.list')}</div>
+    <table class="tbl"><thead><tr><th>${t('space.col.name')}</th><th>${t('space.col.system')}</th><th>${t('space.col.side')}</th><th>${t('space.col.alt')}</th><th>${t('space.col.next')}</th><th>${t('space.col.elev')}</th></tr></thead>
+      <tbody>${rows.map((s) => { const p = next.get(s.i); return html`<tr class=${s.above ? 'up' : ''} onClick=${() => pick(s)}>
+        <td style=${`color:${col(s)}`}>${s.name}${s.public ? '' : html` <small title=${t('space.classified_tip')}>◆</small>`}</td><td>${s.system_name}<br/><small>${t(`space.cat.${s.category}`)}</small></td>
+        <td>${s.side === 0 || s.side === 1 ? side(s.side) : '—'}</td><td class="num">${n0(s.alt / 1000)} km</td>
+        <td>${p ? (p.aos <= v.now ? (p.open ? t('space.always') : t('space.now_until', spHm(p.los))) : `${spHm(p.aos)} (${spIn(p.aos - v.now)})`) : '—'}</td><td class="num">${p ? `${Math.round(p.max_elev)}°` : ''}</td></tr>`; })}</tbody></table>
+    <div class="foot"><a onClick=${() => setOpen(!open)}>${t('space.notes', v.elements_date)}</a>${open ? html`<ul>${v.notes.map((n) => html`<li>${n}</li>`)}</ul>` : ''}</div></div>`;
+}
+
 // ---- Briefing and debriefing (lot P9.8, screens S-03 and S-05) ----------------------------------
 const OBJ_KIND = (k) => t(k);
 function fmtStartP(sec) {
@@ -663,11 +721,11 @@ function Options() {
     ${row('opt.stops_all', seg('autostop', '1', [['1', 'opt.on'], ['0', 'opt.off']]), t('opt.stops_note'))}
     ${(() => {
       // Kinds of event, stored together as in the Time menu (storm.stops).
-      const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, fuel: true };
+      const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, fuel: true, satellite: false };
       let on = d; try { on = { ...d, ...(JSON.parse(OPTS.read('stops', 'null')) || {}) }; } catch { /* default */ }
       const off = OPTS.read('autostop', '1') === '0';
       const set = (k, v) => { OPTS.write('stops', JSON.stringify({ ...on, [k]: v })); redraw(); };
-      return ['contact', 'inbound', 'loss', 'severe', 'mission', 'fuel'].map((k) => html`<div class=${`orow${off ? ' dim' : ''}`}><span class="ol sub">${t(`stop.kind.${k}`)}</span><span class="oc"><span class="seg">
+      return ['contact', 'inbound', 'loss', 'severe', 'mission', 'fuel', 'satellite'].map((k) => html`<div class=${`orow${off ? ' dim' : ''}`}><span class="ol sub">${t(`stop.kind.${k}`)}</span><span class="oc"><span class="seg">
         <button class=${on[k] ? 'on' : ''} disabled=${off} onClick=${() => set(k, true)}>${t('opt.on')}</button><button class=${on[k] ? '' : 'on'} disabled=${off} onClick=${() => set(k, false)}>${t('opt.off')}</button></span></span></div>`);
     })()}
     <div class="lab sect">${t('opt.end')}</div>
@@ -1763,6 +1821,7 @@ async function start() {
     case 'why': render(html`<${Why} />`, root); break;
     case 'doctrine': render(html`<${Doctrine} />`, root); break;
     case 'losses': render(html`<${Losses} />`, root); break;
+    case 'space': render(html`<${SpacePanel} />`, root); break;
     case 'briefing': render(html`<${Briefing} />`, root); break;
     case 'debrief': render(html`<${Debrief} />`, root); break;
     case 'options': render(html`<${Options} />`, root); break;

@@ -44,7 +44,7 @@ $ScenarioHashes = [ordered]@{
   'test-ia-contre-ia' = '62a1514fa7cc1005'; 'tempete-baltique' = '286b73d061d85d34'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '47244c1a3444ffa9' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '428401e4890e11b5' }
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 function Run($exe, [string[]]$arguments) {

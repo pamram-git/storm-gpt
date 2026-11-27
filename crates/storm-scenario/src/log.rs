@@ -13,6 +13,9 @@ use storm_core::time::Tick;
 
 use crate::i18n::{tr, Lang};
 
+/// Warning ahead of an adverse satellite pass (s), lot P11.3.
+pub const SPACE_LEAD_S: f64 = 600.0;
+
 /// One line of the log.
 #[derive(Clone, Debug, serde::Serialize)]
 pub struct Line { pub tick: u64, pub text: String, pub own: bool, pub kind: &'static str }
@@ -207,6 +210,24 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
         use storm_core::engine::logistics::ShipmentKind as K;
         let (kind, key) = match sh.what { K::Loaded => ("logistique", "log.cargo_loaded"), K::Delivered => ("logistique", "log.cargo_delivered"), K::Lost => ("perte", "log.cargo_lost") };
         out.push(Line { tick: sh.tick.0, text: t(key, &[&unit_name(sh.unit), &sh.rounds.to_string(), &sh.base]), own: true, kind });
+    }
+    // Lot P11.3: adverse intelligence satellites over the theatre, ten minutes ahead of each
+    // pass the viewer can foresee (the public catalogue and nothing else); the arbiter sees both.
+    if e.space_enabled() {
+        let sp = e.space();
+        let (start, now) = (e.start(), e.now_unix());
+        let hm = |u: f64| { let s = u.rem_euclid(86_400.0); format!("{:02}:{:02}", (s / 3600.0) as u32, ((s % 3600.0) / 60.0) as u32) };
+        for p in e.known_passes(viewer) {
+            let sat = &sp.sats[p.sat as usize];
+            let Some(side) = sat.side else { continue };
+            if sat.family() != "isr" || viewer == Some(side) { continue; }
+            let at = (p.aos - SPACE_LEAD_S).max(start);
+            if at > now { continue; }
+            let tick = ((at - start) / storm_core::time::TICK_S).round() as u64;
+            let cat = t(&format!("space.cat.{}", sat.category), &[]);
+            let key = if viewer.is_none() { if side == 0 { "log.space_pass_blue" } else { "log.space_pass_red" } } else { "log.space_pass" };
+            out.push(Line { tick, text: t(key, &[&sat.name, &cat, &hm(p.aos), &hm(p.los), &format!("{:.0}", p.max_elev / storm_core::math::DEG)]), own: true, kind: "espace" });
+        }
     }
     out.sort_by_key(|l| l.tick);
     let n = out.len();

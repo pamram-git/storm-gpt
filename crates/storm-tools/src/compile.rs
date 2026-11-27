@@ -1376,6 +1376,9 @@ fn satellites(root: &Path) -> Result<(Vec<SatelliteSystem>, Vec<String>), String
             resolution: num("resolution"), swath: num("swath"), elements, elements_date: date.clone(),
         };
         if sys.perigee <= 0.0 && sys.elements.is_empty() { return Err(format!("{full} : ni éléments publics ni périgée")); }
+        if sys.count > sys.elements.len() as u32 && sys.inclination <= 0.0 && !sys.category.contains("early-warning") && !sys.category.contains("milsatcom") {
+            return Err(format!("{full} : orbite de référence sans inclinaison (satellites sans élément public)"));
+        }
         let reference = sys.count.saturating_sub(sys.elements.len() as u32);
         lines.push(format!("- `{full}` : {} élément(s) public(s) ({}){}", sys.elements.len(), if sys.elements.is_empty() { "—".into() } else { date.clone() },
             if reference > 0 { format!(", {reference} sur orbite de référence") } else { String::new() }));
