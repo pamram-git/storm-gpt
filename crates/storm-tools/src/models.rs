@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 51] = [
+pub const MODELS: [Model; 53] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -367,6 +367,20 @@ pub const MODELS: [Model; 51] = [
               gain and capture area both growing like d^2, so R^4 ~ d^4 and R ~ d. R = K x d, K = geometric mean of \
               R / d over the missiles of the same target family (air-to-air against aircraft, the others against \
               ships) that publish both. Capped at the missile's range. Lot P10.115.",
+    },
+    Model {
+        id: "thermal-era-v1",
+        doc: "Generation (1 to 3) of a thermal imager published without its generation: median of the \
+              published generations of the storm-dbs platforms (ground and air) that entered service in the \
+              same decade, a half rounded down (the older generation). Only platforms whose thermal channel is \
+              published are counted (a published 0, no thermal imager, is not a generation). Lot B3.",
+    },
+    Model {
+        id: "fuel-fraction-rotorcraft-v1",
+        doc: "Internal fuel of a helicopter that publishes none and has no published sibling of the same \
+              family (same key prefix, e.g. ka-27pl for ka-29, whose analogy is kept): maximum take-off mass \
+              times the median fuel / maximum mass ratio of the storm-dbs helicopters that publish both, \
+              rounded to 10 kg. Lot B3.",
     },
     Model {
         id: "main-gun-bow-v1",
@@ -1201,6 +1215,60 @@ fn payload_useful_load(t: &Table, ctx: &Context, folder: &str) -> Option<Compute
         note: format!("(masse maximale − masse à vide) × rapport charge / charge utile médian ({m:.3}) de {n} aéronef(s) publiés ; borne des emports du scénario") })
 }
 
+/// The field holds an analogy (class E) or a value of the given model that replaced one (class C).
+fn estimated(t: &Table, f: &str, model: &str) -> bool {
+    let q = t.get(f).and_then(Value::as_table);
+    match q.and_then(|q| q.get("class")).and_then(Value::as_str) {
+        Some("E") => true,
+        Some("C") => q.and_then(|q| q.get("model")).and_then(Value::as_str) == Some(model),
+        _ => false,
+    }
+}
+
+/// thermal-era-v1.
+fn thermal_era(t: &Table, ctx: &Context) -> Option<Computed> {
+    // Only a thermal channel published without its generation (an analogy, class E, or a value of
+    // this model): a platform with no thermal field has no thermal imager.
+    if !estimated(t, "thermal_generation", MODELS[50].id) { return None; }
+    let year = num(t, "in_service")?;
+    let decade = (year / 10.0).floor();
+    let me = t.get("key")?.as_str()?;
+    let mut v: Vec<f64> = Vec::new();
+    for (f, o) in ctx.platforms.values() {
+        if !(f == "platforms/ground" || f == "platforms/air") || o.get("key").and_then(Value::as_str) == Some(me) { continue; }
+        let (Some(g), Some(y)) = (pub_val(o, "thermal_generation"), pub_val(o, "in_service")) else { continue };
+        if g > 0.0 && (y / 10.0).floor() == decade { v.push(g); }
+    }
+    let n = v.len();
+    let g = median(v)?.floor();
+    Some(Computed { text: None, field: "thermal_generation", value: g, unit: "1", model: MODELS[50].id, inputs: vec!["in_service"],
+        note: format!("médiane des générations publiées de {n} plateforme(s) entrée(s) en service dans les années {}", decade * 10.0) })
+}
+
+/// fuel-fraction-rotorcraft-v1.
+fn fuel_fraction_rotorcraft(t: &Table, ctx: &Context) -> Option<Computed> {
+    if !estimated(t, "fuel_internal", MODELS[51].id) { return None; }
+    let heli = |o: &Table| o.get("category").and_then(Value::as_str).is_some_and(|c| c.ends_with("-helicopter"));
+    if !heli(t) { return None; }
+    let mm = num(t, "mass_max")?;
+    let me = t.get("key")?.as_str()?;
+    let prefix = |k: &str| k.split('-').next().unwrap_or(k).to_string();
+    let mine = prefix(me);
+    let mut r: Vec<f64> = Vec::new();
+    for (f, o) in ctx.platforms.values() {
+        if f != "platforms/air" || !heli(o) { continue; }
+        let k = o.get("key").and_then(Value::as_str).unwrap_or_default();
+        if k == me { continue; }
+        let (Some(fu), Some(m)) = (pub_val(o, "fuel_internal"), pub_val(o, "mass_max")) else { continue };
+        if prefix(k) == mine { return None; }
+        if m > 0.0 { r.push(fu / m); }
+    }
+    let n = r.len();
+    let k = median(r)?;
+    Some(Computed { text: None, field: "fuel_internal", value: (mm * k / 10.0).round() * 10.0, unit: "kg", model: MODELS[51].id, inputs: vec!["mass_max"],
+        note: format!("masse maximale × rapport carburant / masse maximale médian ({k:.3}) de {n} hélicoptère(s) publiés") })
+}
+
 /// Values the cross-object models derive for one object.
 pub fn cross_object(folder: &str, t: &Table, ctx: &Context) -> Vec<Computed> {
     let mut out = Vec::new();
@@ -1226,6 +1294,8 @@ pub fn cross_object(folder: &str, t: &Table, ctx: &Context) -> Vec<Computed> {
             out.extend(payload_useful_load(t, ctx, folder));
             out.extend(family_speed(t, ctx));
             out.extend(variant_structure(t, ctx, "airframe", &[("mass_empty", "kg"), ("fuel_internal", "kg")]));
+            out.extend(thermal_era(t, ctx));
+            if !out.iter().any(|c| c.field == "fuel_internal") { out.extend(fuel_fraction_rotorcraft(t, ctx)); }
         }
         "platforms/subsurface" => {
             out.extend(admiralty_power(t, ctx));
@@ -1233,6 +1303,7 @@ pub fn cross_object(folder: &str, t: &Table, ctx: &Context) -> Vec<Computed> {
         }
         "platforms/ground" => {
             out.extend(crew_category(t, ctx));
+            out.extend(thermal_era(t, ctx));
             out.extend(side_category(t, ctx));
             out.extend(gm_chassis(t, ctx));
             out.extend(variant_structure(t, ctx, "hull", &[("length", "m"), ("width", "m"), ("height", "m"), ("mass_combat", "kg"),

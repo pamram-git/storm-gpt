@@ -35,13 +35,13 @@ $Base = Join-Path $Root 'data\base\storm-base-osint.bin'
 $Versions = 'P:\Mes projets\claude\STORM\versions'
 # Expected fingerprints (see the lot fiches); update when a lot changes them on purpose.
 $BenchHash = '212722c3450212c3'
-$DemoHash = '273013e286347180'
+$DemoHash = '6f065ed3b2d4a4fc'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 $ScenarioHashes = [ordered]@{
-  'crepuscule-baltique' = '1076c3457bc35b82'; 'frappe-antinavire' = '00afde70944d90a1'; 'frappe-mixte' = '431c5f1c0765631b'
-  'groupe-aeronaval' = '74e148c385d8c9ac'; 'ia-kaliningrad' = 'e656f464f85f7629'; 'raid-baltique' = 'db40192d905b4f34'
-  'raid-sebastopol' = 'a74ad4096f3949d6'; 'reseaux-baltique' = '0d3cb42db6116b56'; 'suwalki-bataillon' = 'c4c103eb30d9d0b9'
-  'test-ia-contre-ia' = 'fa275615444ba180'
+  'crepuscule-baltique' = '4bfb4ba9eb54e51e'; 'frappe-antinavire' = '00afde70944d90a1'; 'frappe-mixte' = '431c5f1c0765631b'
+  'groupe-aeronaval' = '769da6b4f6b3d4d6'; 'ia-kaliningrad' = '1b8056755fababa0'; 'raid-baltique' = 'db40192d905b4f34'
+  'raid-sebastopol' = 'a74ad4096f3949d6'; 'reseaux-baltique' = 'ce8936b66959456b'; 'suwalki-bataillon' = '99208448fd8639de'
+  'test-ia-contre-ia' = 'bfd752a1ac1e8ba6'
 }
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
