@@ -207,5 +207,181 @@
   "key": "dbs:ground:t-155",
   "file": "ground_t-155-1.jpg",
   "n": 1
+ },
+ {
+  "title": "File:HSM-37 MH-60R approaches INS Visakhapatnam (D66).jpg",
+  "license": "Public domain",
+  "licenseurl": null,
+  "author": "Lt. j.g. Alexandra Morris (U.S. Navy)",
+  "page": "https://commons.wikimedia.org/wiki/File:HSM-37_MH-60R_approaches_INS_Visakhapatnam_(D66).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/HSM-37_MH-60R_approaches_INS_Visakhapatnam_%28D66%29.jpg",
+  "key": "dbs:aircraft:mh-60r",
+  "file": "aircraft_mh-60r-0.jpg",
+  "n": 0
+ },
+ {
+  "title": "File:MH-60R Seahawk of HSM-40 (Florida).jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Olga Ernst",
+  "page": "https://commons.wikimedia.org/wiki/File:MH-60R_Seahawk_of_HSM-40_(Florida).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/MH-60R_Seahawk_of_HSM-40_%28Florida%29.jpg",
+  "key": "dbs:aircraft:mh-60r",
+  "file": "aircraft_mh-60r-1.jpg",
+  "n": 1
+ },
+ {
+  "title": "File:AgustaWestland EH101 Merlin HM2 ZH828 (16964904676).jpg",
+  "license": "CC BY 2.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/2.0",
+  "author": "Ronnie Macdonald",
+  "page": "https://commons.wikimedia.org/wiki/File:AgustaWestland_EH101_Merlin_HM2_ZH828_(16964904676).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/AgustaWestland_EH101_Merlin_HM2_ZH828_%2816964904676%29.jpg",
+  "key": "dbs:aircraft:merlin-hm2",
+  "file": "aircraft_merlin-hm2-0.jpg",
+  "n": 0
+ },
+ {
+  "title": "File:AgustaWestland EH101 Merlin HM2 ZH828 (16783467327).jpg",
+  "license": "CC BY 2.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/2.0",
+  "author": "Ronnie Macdonald",
+  "page": "https://commons.wikimedia.org/wiki/File:AgustaWestland_EH101_Merlin_HM2_ZH828_(16783467327).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/f/fc/AgustaWestland_EH101_Merlin_HM2_ZH828_%2816783467327%29.jpg",
+  "key": "dbs:aircraft:merlin-hm2",
+  "file": "aircraft_merlin-hm2-1.jpg",
+  "n": 1
+ },
+ {
+  "title": "File:UK RN Black Cats AgustaWestland AW159 Wildcat HMA2 ZZ515 ILA Berlin 2016 06.jpg",
+  "license": "CC BY 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "Julian Herzog",
+  "page": "https://commons.wikimedia.org/wiki/File:UK_RN_Black_Cats_AgustaWestland_AW159_Wildcat_HMA2_ZZ515_ILA_Berlin_2016_06.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/UK_RN_Black_Cats_AgustaWestland_AW159_Wildcat_HMA2_ZZ515_ILA_Berlin_2016_06.jpg",
+  "key": "dbs:aircraft:wildcat-hma2",
+  "file": "aircraft_wildcat-hma2-0.jpg",
+  "n": 0
+ },
+ {
+  "title": "File:AugustaWestland AW159 Wildcat HMA2 (cn 536, sn ZZ529) 2018-04-28 Andre Gerwing Collection ID 017318.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "André Gerwing",
+  "page": "https://commons.wikimedia.org/wiki/File:AugustaWestland_AW159_Wildcat_HMA2_(cn_536%2C_sn_ZZ529)_2018-04-28_Andre_Gerwing_Collection_ID_017318.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/65/AugustaWestland_AW159_Wildcat_HMA2_%28cn_536%2C_sn_ZZ529%29_2018-04-28_Andre_Gerwing_Collection_ID_017318.jpg",
+  "key": "dbs:aircraft:wildcat-hma2",
+  "file": "aircraft_wildcat-hma2-1.jpg",
+  "n": 1
+ },
+ {
+  "title": "File:Spanish ship Juan Carlos I entering Ferrol.jpg",
+  "license": "Public domain",
+  "licenseurl": null,
+  "author": "Pietje96 (English Wikipedia)",
+  "page": "https://commons.wikimedia.org/wiki/File:Spanish_ship_Juan_Carlos_I_entering_Ferrol.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Spanish_ship_Juan_Carlos_I_entering_Ferrol.jpg",
+  "key": "dbs:surface:juan-carlos-i",
+  "file": "surface_juan-carlos-i-0.jpg",
+  "n": 0
+ },
+ {
+  "title": "File:Juan Carlos I L-61.JPG",
+  "license": "CC BY-SA 3.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "Outisnn",
+  "page": "https://commons.wikimedia.org/wiki/File:Juan_Carlos_I_L-61.JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Juan_Carlos_I_L-61.JPG",
+  "key": "dbs:surface:juan-carlos-i",
+  "file": "surface_juan-carlos-i-1.jpg",
+  "n": 1
+ },
+ {
+  "title": "File:TCG Anadolu in İzmir 02.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "BSRF",
+  "page": "https://commons.wikimedia.org/wiki/File:TCG_Anadolu_in_%C4%B0zmir_02.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/TCG_Anadolu_in_%C4%B0zmir_02.jpg",
+  "key": "dbs:surface:anadolu",
+  "file": "surface_anadolu-0.jpg",
+  "n": 0
+ },
+ {
+  "title": "File:TCG Anadolu in İzmir 01.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "BSRF",
+  "page": "https://commons.wikimedia.org/wiki/File:TCG_Anadolu_in_%C4%B0zmir_01.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/9/97/TCG_Anadolu_in_%C4%B0zmir_01.jpg",
+  "key": "dbs:surface:anadolu",
+  "file": "surface_anadolu-1.jpg",
+  "n": 1
+ },
+ {
+  "title": "File:ROKS Yun Bonggil (SS 077) 190605-N-SS370-0143.jpg",
+  "license": "Public domain",
+  "licenseurl": null,
+  "author": "Seaman Chase Stephens (U.S. Navy)",
+  "page": "https://commons.wikimedia.org/wiki/File:ROKS_Yun_Bonggil_(SS_077)_190605-N-SS370-0143.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/89/ROKS_Yun_Bonggil_%28SS_077%29_190605-N-SS370-0143.jpg",
+  "key": "dbs:subsurface:type-214",
+  "file": "subsurface_type-214-0.jpg",
+  "n": 0
+ },
+ {
+  "title": "File:ROKS Yun Bonggil (SS 077) 190605-N-SS370-0028.jpg",
+  "license": "Public domain",
+  "licenseurl": null,
+  "author": "Seaman Chase Stephens (U.S. Navy)",
+  "page": "https://commons.wikimedia.org/wiki/File:ROKS_Yun_Bonggil_(SS_077)_190605-N-SS370-0028.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/49/ROKS_Yun_Bonggil_%28SS_077%29_190605-N-SS370-0028.jpg",
+  "key": "dbs:subsurface:type-214",
+  "file": "subsurface_type-214-1.jpg",
+  "n": 1
+ },
+ {
+  "title": "File:20231229 - Isaac Peral en el puerto de Cartagena (cropped).jpg",
+  "license": "CC BY 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "Ismael Olea",
+  "page": "https://commons.wikimedia.org/wiki/File:20231229_-_Isaac_Peral_en_el_puerto_de_Cartagena_(cropped).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/20231229_-_Isaac_Peral_en_el_puerto_de_Cartagena_%28cropped%29.jpg",
+  "key": "dbs:subsurface:s-80-plus",
+  "file": "subsurface_s-80-plus-0.jpg",
+  "n": 0
+ },
+ {
+  "title": "File:PXL 20231229 - Isaac Peral en el puerto de Cartagena.jpg",
+  "license": "CC BY 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "Ismael Olea",
+  "page": "https://commons.wikimedia.org/wiki/File:PXL_20231229_-_Isaac_Peral_en_el_puerto_de_Cartagena.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/PXL_20231229_-_Isaac_Peral_en_el_puerto_de_Cartagena.jpg",
+  "key": "dbs:subsurface:s-80-plus",
+  "file": "subsurface_s-80-plus-1.jpg",
+  "n": 1
+ },
+ {
+  "title": "File:Dutch submarine HNLMS Walrus (SSK S802).jpg",
+  "license": "Public domain",
+  "licenseurl": null,
+  "author": "Xander Gamble (U.S. Navy)",
+  "page": "https://commons.wikimedia.org/wiki/File:Dutch_submarine_HNLMS_Walrus_(SSK_S802).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Dutch_submarine_HNLMS_Walrus_%28SSK_S802%29.jpg",
+  "key": "dbs:subsurface:walrus",
+  "file": "subsurface_walrus-0.jpg",
+  "n": 0
+ },
+ {
+  "title": "File:HNLMS Walrus (S802) in 2008.jpg",
+  "license": "CC BY-SA 2.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "author": "Aubrey Dale",
+  "page": "https://commons.wikimedia.org/wiki/File:HNLMS_Walrus_(S802)_in_2008.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/HNLMS_Walrus_%28S802%29_in_2008.jpg",
+  "key": "dbs:subsurface:walrus",
+  "file": "subsurface_walrus-1.jpg",
+  "n": 1
  }
 ]
