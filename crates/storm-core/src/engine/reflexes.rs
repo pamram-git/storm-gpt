@@ -10,6 +10,10 @@
 //! - **Winchester**: an aircraft on a patrol, sweep or escort with no air-to-air round left goes home.
 //! - **Torpedo**: a ship warned of a torpedo within 6 km turns away from it at full speed.
 //! - **Smoke**: a vehicle a guided missile is flying at, within 3 km, lays its smoke.
+//! - **Face the threat** (lot B5, request of P, 27/11/2026): a vehicle stopped with no order turns
+//!   its hull towards the nearest enemy ground track of its side within 6 km, so that its thickest
+//!   armour (the front) faces it; a tracked vehicle pivots at 20°/s, a wheeled one at 10°/s
+//!   (hypotheses H). An installation (no road speed) does not turn.
 //!
 //! Group coordination (rounds shared between shooters, no two on one target) is the automatic
 //! engagement of lot P5.9.
@@ -129,6 +133,8 @@ impl Engine {
                 _ => {}
             }
         }
+        // Face the threat, once a second.
+        if t.0 % 100 == 85 { self.face_threats(&off); }
         // Winchester, once a second.
         if t.0 % 100 == 85 {
             let units: Vec<Unit> = self.units().into_iter().filter(|u| u.alive && matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !off.contains(&u.side)
@@ -146,6 +152,41 @@ impl Engine {
             self.world.resource_mut::<super::missions::Plans>().reflexes.handled.retain(|id| ids.contains(id));
         }
         for c in orders { self.exec(t, c); }
+    }
+}
+
+/// Range within which a stopped vehicle turns to face an enemy ground track (m): beyond the
+/// practical range of tank guns and of most anti-tank missiles.
+const FACE_RANGE: f64 = 6000.0;
+/// Hull turn rate of a stopped vehicle (rad/s): tracked (pivot turn), wheeled.
+const FACE_RATE_TRACKED: f64 = 20.0 * math::DEG;
+const FACE_RATE_WHEELED: f64 = 10.0 * math::DEG;
+
+impl Engine {
+    /// Lot B5: each stopped vehicle with no order turns towards the nearest enemy ground track of
+    /// its side's picture within FACE_RANGE, by at most one second of hull turn. Units in id
+    /// order, headings written after all are computed.
+    fn face_threats(&mut self, off: &BTreeSet<u8>) {
+        let models = self.world.resource::<super::GroundModels>().0.clone();
+        let units: Vec<Unit> = self.units().into_iter().filter(|u| u.alive && u.task == Task::Idle && u.spd < 0.1 && !off.contains(&u.side)).collect();
+        let mut pictures: BTreeMap<u8, Vec<(f64, f64)>> = BTreeMap::new();
+        let mut turns: Vec<(UnitId, f64)> = Vec::new();
+        for u in &units {
+            let Motion::Ground(i) = u.motion else { continue };
+            let Some(m) = models.get(i as usize).filter(|m| m.road_speed > 0.0) else { continue };
+            let tracks = pictures.entry(u.side).or_insert_with(|| self.picture(u.side).tracks.values()
+                .filter(|t| t.solved && t.domain == super::sense::LAND).map(|t| (t.lat, t.lon)).collect());
+            let near = tracks.iter().map(|&(la, lo)| super::motion::distance_bearing(u.lat, u.lon, la, lo))
+                .filter(|(d, _)| *d <= FACE_RANGE).min_by(|a, b| a.0.total_cmp(&b.0));
+            let Some((_, brg)) = near else { continue };
+            let off_by = ang(brg - u.hdg);
+            if off_by.abs() < 1e-3 { continue; }
+            let rate = if m.tracked { FACE_RATE_TRACKED } else { FACE_RATE_WHEELED };
+            turns.push((u.id, (u.hdg + off_by.clamp(-rate, rate)).rem_euclid(2.0 * math::PI)));
+        }
+        for (id, hdg) in turns {
+            if let Some(&e) = self.index.get(&id) && let Some(mut x) = self.world.get_mut::<Unit>(e) { x.hdg = hdg; }
+        }
     }
 }
 
