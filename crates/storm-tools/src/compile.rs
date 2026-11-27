@@ -753,9 +753,19 @@ fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<Strin
                 continue;
             }
             let Some(g) = guns.get(&st.weapon) else { continue };
+            let cal = traced(g, "caliber").map(|c| c.value).unwrap_or(0.0);
+            // Lot B5 ter (mg-burst-v1): a machine gun (under 20 mm) fires bursts, MG_BURST rounds
+            // each; its published load becomes a number of bursts, half explosive (ball), half
+            // armour-piercing.
+            if cal > 0.0 && cal < 0.02 {
+                let n = st.count.value.div_ceil(MG_BURST);
+                let ap = n.div_ceil(2);
+                ammo.push(GroundAmmo { mount: 0, weapon: st.weapon.clone(), he: n - ap, ap, heat: 0, sabot: 0 });
+                direct.push(st.weapon.clone());
+                continue;
+            }
             let atgm = traced(g, "atgm_rounds").map(|x| x.value as u32).unwrap_or(0).min(st.count.value);
             let (n, atgm) = if launched { (st.count.value - atgm, 0) } else { (st.count.value, atgm) };
-            let cal = traced(g, "caliber").map(|c| c.value).unwrap_or(0.0);
             let ap = traced(g, "ap_rounds").map(|x| x.value as u32).unwrap_or((n - atgm).div_ceil(2)).min(n - atgm);
             let he = n - atgm - ap;
             let (apr, sabot) = if cal >= 0.1 { (0, ap) } else { (ap, 0) };
@@ -945,6 +955,10 @@ fn comm(t: &Table) -> Comm {
         caps: CommCaps { line_of_sight: txt("line_of_sight") == "oui", jam_resistant: txt("frequency_hopping") == "oui", bands, ..Default::default() },
     }
 }
+
+/// Rounds in a machine-gun burst (mg-burst-v1, lot B5 ter, hypothesis H): a short burst of
+/// about one second at the 600 to 1 200 rounds a minute of the guns of the base.
+pub const MG_BURST: u32 = 10;
 
 /// Model of the crew lookouts.
 pub const LOOKOUT_MODEL: &str = "lookout-v1";

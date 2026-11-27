@@ -204,6 +204,20 @@ fn fit_weapons_phys(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Op
         a.launchers.push(Launcher { weapon: w, ready: *count, capacity: *count, reserve: 0, cycle: ticks(cycle).max(1),
             reload: ticks(cycle).max(1), arcs, next: Tick(0), loading: None, salvo: None });
     }
+    // Lot B5 ter: the heavy machine gun of a ground vehicle (12 to 15 mm) also fires at low air
+    // targets (helicopters, drones) through the launchers, with an air-only model; its rounds serve
+    // both its ground fire (kit) and this anti-aircraft fire (hypothesis H of version 1: the load
+    // is not shared out between the two).
+    for (weapon, count) in fits.iter().filter(|(w, n)| *n > 0 && direct.contains(&w.as_str())) {
+        if heavy_mg_calibre(base, weapon).is_none() { continue; }
+        let Some(w) = aa_mg_index(e, base, cache, weapon) else { continue };
+        // A burst about every second.
+        let cycle = 1.0;
+        // Bursts of 10 rounds, as for its ground fire (mg-burst-v1).
+        let bursts = count.div_ceil(10);
+        a.launchers.push(Launcher { weapon: w, ready: bursts, capacity: bursts, reserve: 0, cycle: ticks(cycle).max(1),
+            reload: ticks(cycle).max(1), arcs: u16::MAX, next: Tick(0), loading: None, salvo: None });
+    }
     if a.launchers.is_empty() { return Ok(()); }
     let needs = a.launchers.iter().any(|l| e.weapon_model(l.weapon).is_some_and(|m| m.needs_channel));
     // Fire-control channels: illumination channels of the sensors carried (one entry per set
@@ -212,6 +226,30 @@ fn fit_weapons_phys(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Op
         .filter_map(|s| s.detail.as_ref().map(|d| d.value.max_contacts[3])).sum();
     if needs { a.channels = if published > 0 { published } else { 2 }; }
     e.fit_weapons(unit, a)
+}
+
+/// Calibre (mm) of a heavy machine gun of the reconstructed base (12 to 15 mm, a gun), else None.
+pub fn heavy_mg_calibre(base: &Base, weapon: &str) -> Option<f64> {
+    let w = base.weapons.iter().find(|w| w.key == weapon)?;
+    let cal = f64::from(w.ground.as_ref()?.value.warhead);
+    let gun = base.weapon_physics.get(weapon).is_some_and(|p| p.class == Some(storm_data::WeaponClass::Gun));
+    (gun && (12.0..=15.0).contains(&cal)).then_some(cal)
+}
+
+/// Air-only weapon model of a vehicle's heavy machine gun (lot B5 ter), added once (cache key `aa:<key>`).
+pub fn aa_mg_index(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32>>, weapon: &str) -> Option<u32> {
+    let ck = format!("aa:{weapon}");
+    if let Some(i) = cache.get(&ck) { return *i; }
+    let name = base.weapons.iter().find(|w| w.key == weapon).map(|w| w.name.clone()).unwrap_or_else(|| weapon.to_string());
+    let i = base.weapon_physics.get(weapon).and_then(|w| {
+        let mut p = w.clone();
+        p.targets = [true, false, false, false];
+        // One shot is a burst of 10 rounds (mg-burst-v1): ten times the energy of a ball round.
+        if let Some(x) = p.explosive_mass.as_mut() { x.value *= 10.0; }
+        weapon_model_phys(&name, &p).map(|mut m| { m.rounds = 10; m })
+    }).map(|m| e.add_weapon_model(m));
+    cache.insert(ck, i);
+    i
 }
 
 /// Rounds in an imported gun burst, from its name ("… Burst [30 rnds]"); 1 otherwise.
