@@ -45,4 +45,8 @@ STORM (*Simulation of Theater Operations, Realistic & Multidomains*) : simulatio
 - **Début** : relire la feuille de route, la fiche du lot en cours, le journal des décisions ; vérifier l'état du dépôt et de l'intégration continue ; résumer en trois lignes.
 - **Fin** : commit clair ; fiche du lot et feuille de route à jour ; synchronisation pCloud avec noms de fichiers uniques et contrôle d'empreinte ; compte rendu court pour P.
 - **Fin de lot** : démonstration, revue des risques (E13), `git bundle` + exécutable dans `STORM\versions\`.
+- **Systématique, à chaque étape terminée et en fin de session** (règle de P du 27/11/2026) :
+  - mettre à jour la feuille de route sur pCloud (`STORM\feuille-de-route.html`) avec une copie datée à côté (`feuille-de-route-AAAA-MM-JJx.html`), et sa copie dans le projet claude.ai ;
+  - écrire un fichier de reprise pour une autre conversation : `STORM\contexte\reprise-session-AAAA-MM-JJx.md` sur pCloud et `claude/contexte/` dans le projet (état des dépôts et commits, lot et tâche en cours, décisions prises, ce qui reste à faire, commandes que P doit lancer), et tenir à jour `STORM\contexte\memoire-storm.md` ;
+  - contrôler les empreintes des copies pCloud.
 - Ne jamais compiler dans un dossier pCloud.
