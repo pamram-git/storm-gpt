@@ -9,7 +9,7 @@ Depuis le lot P11, les satellites existent dans STORM : on voit passer ceux de s
 
 ## Sur la carte
 
-- **Affichage › Espace (satellites)** allume la couche. La carte passe alors en **globe** : dézoomez pour voir la Terre entière et les orbites. Éteinte, la carte redevient plate, limitée au théâtre.
+- **Affichage › Espace (satellites)** allume la couche. La carte passe alors en **globe** : dézoomez pour voir la Terre entière et les orbites. Les noms des pays et des villes y sont estompés pour laisser lire les satellites. Éteinte, la carte redevient plate, limitée au théâtre.
 - Chaque satellite est un point à la couleur de son camp (gris : sans camp). Plein : il est au-dessus du théâtre en ce moment.
 - Les **traces au sol** (pointillés) montrent les 10 dernières minutes et la révolution à venir.
 - **Clic sur un satellite** : sa fiche s'ouvre dans la fenêtre « Fiche d'unité », et la carte montre

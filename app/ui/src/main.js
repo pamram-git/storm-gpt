@@ -1537,6 +1537,27 @@ function selectSat(i, centre) {
 // Earth as a globe, with a coarse land outline of the world (Natural Earth 1:110 m, public
 // domain) under the theatre's own map; off, back to the flat theatre map and its bounds.
 const THEATRE_VIEW = { bounds: [[-12, 34], [50, 72]], minZoom: 3.5 };
+// On the globe, the basemap names (countries, capitals, cities) are faded so that they do not
+// hide the satellites and their names (P, 27/11/2026); their own opacity comes back off the globe.
+const GLOBE_LABEL_OPACITY = { 'text-opacity': 0.3, 'icon-opacity': 0.2 };
+const BASE_LABEL_SOURCES = new Set(['protomaps', 'overview']);
+let labelsSaved = null;
+function fadeBaseLabels(map, on) {
+  const ids = map.getStyle().layers.filter((l) => l.type === 'symbol' && BASE_LABEL_SOURCES.has(l.source)).map((l) => l.id);
+  if (on) {
+    if (!labelsSaved) labelsSaved = new Map();
+    for (const id of ids) {
+      if (!labelsSaved.has(id)) labelsSaved.set(id, Object.fromEntries(Object.keys(GLOBE_LABEL_OPACITY).map((k) => [k, map.getPaintProperty(id, k)])));
+      for (const [k, v] of Object.entries(GLOBE_LABEL_OPACITY)) map.setPaintProperty(id, k, v);
+    }
+  } else if (labelsSaved) {
+    for (const id of ids) {
+      const old = labelsSaved.get(id);
+      if (old) for (const [k, v] of Object.entries(old)) map.setPaintProperty(id, k, v);
+    }
+    labelsSaved = null;
+  }
+}
 function applyGlobe(on) {
   const map = SIM.map;
   if (!map || !map.getStyle) return;
@@ -1551,8 +1572,10 @@ function applyGlobe(on) {
       if (!map.getLayer('world_land')) map.addLayer({ id: 'world_land', type: 'fill', source: 'world', paint: { 'fill-color': land || '#2c3036' } }, first && first.id);
       if (!map.getLayer('world_coast')) map.addLayer({ id: 'world_coast', type: 'line', source: 'world', paint: { 'line-color': '#7fa3c0', 'line-width': 0.6, 'line-opacity': 0.5 } }, first && first.id);
       map.setProjection({ type: 'globe' });
+      fadeBaseLabels(map, true);
     } else {
       map.setProjection({ type: 'mercator' });
+      fadeBaseLabels(map, false);
       for (const id of ['world_coast', 'world_land']) if (map.getLayer(id)) map.removeLayer(id);
       map.setMinZoom(THEATRE_VIEW.minZoom);
       map.setMaxBounds(THEATRE_VIEW.bounds);
@@ -1591,7 +1614,7 @@ function startSpace() {
   window.addEventListener('storage', (e) => { if ((e.key === 'storm.space_fams' || e.key === 'storm.space_onmap') && SPACE.on) refreshSpace(); });
   const map = SIM.map;
   // A new map style comes back flat: the globe is set again; the view is shared with the panel.
-  map.on('style.load', () => { if (SPACE.on) applyGlobe(true); });
+  map.on('style.load', () => { labelsSaved = null; if (SPACE.on) applyGlobe(true); });
   const publish = () => { try { const b = map.getBounds(); localStorage.setItem('storm.map_bounds', JSON.stringify([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()])); } catch { /* storage unavailable */ } };
   map.on('moveend', () => { publish(); if (SPACE.on && SPACE.last) drawSpace(SPACE.last); });
   publish();
