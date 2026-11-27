@@ -15,7 +15,9 @@ param(
     [string]$Liste = "",
     [switch]$NoPush
 )
-$ErrorActionPreference = "Stop"
+# "Continue" : sous Windows PowerShell 5.1, avec "Stop", tout message d'un programme sur sa sortie
+# d'erreur (Python, pip, git) arrêtait le script ; chaque étape vérifie $LASTEXITCODE à la place.
+$ErrorActionPreference = "Continue"
 $ici = Split-Path -Parent $MyInvocation.MyCommand.Path
 $storm = (Resolve-Path (Join-Path $ici "..\..")).Path
 $dbs = Join-Path (Split-Path -Parent $storm) "storm-dbs"
@@ -42,7 +44,7 @@ $py = $null
 foreach ($c in @("py", "python", "python3")) { if (Get-Command $c -ErrorAction SilentlyContinue) { $py = $c; break } }
 if (-not $py) { throw "Python introuvable (installer Python 3 depuis python.org, case « Add to PATH »)" }
 $pyArgs = @(); if ($py -eq "py") { $pyArgs = @("-3") }
-& $py @pyArgs -c "import PIL" 2>$null
+& $py @pyArgs -c "import PIL" 2>&1 | Out-Null
 if ($LASTEXITCODE -ne 0) {
     Write-Host "Installation de Pillow…"
     & $py @pyArgs -m pip install --user pillow
