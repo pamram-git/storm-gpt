@@ -31,5 +31,27 @@
   "key": "dbs:surface:alexandrit",
   "file": "surface_alexandrit-1.jpg",
   "n": 1
+ },
+ {
+  "title": "Український морський дрон Magura (ArmyInform, 17/03/2025)",
+  "license": "CC BY 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "Oleksandr Shulman / ArmyInform",
+  "page": "https://armyinform.com.ua/2025/03/17/magura-v5-ukrayinskyj-morskyj-dron-shho-perepysuye-istoriyu-vijny-na-mori/",
+  "url": "https://armyinform.com.ua/wp-content/uploads/2025/03/magura-1-1.jpg",
+  "key": "dbs:surface:magura-v5",
+  "file": "surface_magura-v5-0.jpg",
+  "n": 0
+ },
+ {
+  "title": "File:Warszawa – defilada „Silni w sojuszach” (4).JPG",
+  "license": "CC BY 2.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/2.0",
+  "author": "Kancelaria Sejmu / Rafał Zambrzycki",
+  "page": "https://commons.wikimedia.org/wiki/File:Warszawa_%E2%80%93_defilada_%E2%80%9ESilni_w_sojuszach%E2%80%9D_(4).JPG",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Warszawa_%E2%80%93_defilada_%E2%80%9ESilni_w_sojuszach%E2%80%9D_%284%29.JPG",
+  "key": "dbs:ground:sola",
+  "file": "ground_sola-0.jpg",
+  "n": 0
  }
 ]
