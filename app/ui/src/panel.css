@@ -430,3 +430,7 @@ body.panel[data-compact="1"] #options .orow{padding:2px 12px}
 #missions .objective b{cursor:pointer}
 .dragghost{position:fixed;z-index:50;pointer-events:none;padding:3px 8px;background:var(--panel,#222);border:1px solid var(--acc,#86a6bf);color:var(--t1,#ddd);font-size:12px}
 #card tr.focus th,#card tr.focus td,#card .parts.focus{background:rgba(134,166,191,.18);transition:background .3s}
+/* Lot M14: legend of the compartment view (only the states shown). */
+#card .hulllegend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:2px 6px 8px;font-size:12px;color:var(--t3)}
+#card .hulllegend span{display:inline-flex;align-items:center;gap:6px}
+#card .hulllegend i{display:inline-block;width:12px;height:9px}

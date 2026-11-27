@@ -1401,7 +1401,7 @@ function stateBlock(u) {
   let h = `<div class="lab">${t('state.title')}<span>${t('state.integrity', Math.round(100 * left))}${extra.length ? ` · ${extra.join(' · ')}` : ''}</span></div>`
     + `<div class="hbar"><i style="width:${Math.round(100 * left)}%;background:${col}"></i></div>`;
   const st = { ok: t('state.ok'), down: t('state.down'), destroyed: t('state.destroyed') };
-  if (d && d.sections && d.sections.length === 8) h += hullDiagram(d);
+  if (d && d.sections && d.sections.length === 8) h += hullDiagram(d, u.hull_kind);
   if (d && d.parts.length) {
     const groups = ['propulsion', 'sensor', 'weapon', 'command'];
     h += '<div class="parts">' + groups.map((g) => {
@@ -1418,44 +1418,154 @@ function stateBlock(u) {
   return h;
 }
 
-/** Side view of a ship's compartments (lot M10): four slices (aft, machinery, centre, fore, bow
- *  to the right) above and below the waterline; wrecked zones in muted red, hit zones in muted
- *  orange, water as a level, fire as a mark; breached bulkheads dashed. Graphite charter: muted
- *  tones, the theme's lines and surfaces. */
-const HULL_C = { wrecked: '#93514a', hit: '#a7804f', water: 'rgba(96,128,150,0.55)', fire: '#c79a5c' };
-function hullDiagram(d) {
-  const W = 300, H = 74, x0 = 6, top = 14, wl = 38, bot = 62, vol = [0.20, 0.30, 0.30, 0.20];
-  // Columns left to right: aft (3), machinery (2), centre (1), fore (0).
-  const order = [3, 2, 1, 0], span = W - x0 - 26;
-  let x = x0; const cols = {};
-  for (const s of order) { cols[s] = [x, span * vol[s]]; x += span * vol[s]; }
-  const bowX = x0 + span;
-  const fill = (v) => v === 2 ? HULL_C.wrecked : v === 1 ? HULL_C.hit : 'var(--raised)';
-  let g = '';
-  for (const s of order) {
-    const [cx, cw] = cols[s];
+/** Side view of a ship's compartments (lot M10; drawing of lot M14, 27/11/2026: "compact tactical
+ *  silhouette" chosen by P). The silhouette of the ship's family (corvette, frigate, patrol boat,
+ *  carrier, amphibious ship with a flight deck, tanker or support ship, merchant ship, submarine)
+ *  is cut into the eight tiles of the damage model: four slices (aft, machinery, centre, fore, bow
+ *  to the right) above and below the waterline, the part under the waterline drawn 25 % deeper
+ *  than true. Hit zones muted orange, fire muted red, water as a level, wrecked zones hatched,
+ *  breached bulkheads dashed, broken keel as a crack. Texts and the legend come from the
+ *  dictionary, and the legend lists only the states shown. Theme colours (graphite night and day). */
+const HULL_C = { hit: 'var(--un)', fire: 'var(--ho)', water: 'var(--fr)', wreck: 'var(--ho)' };
+const HULL_SHIPS = {
+  corvette: { fb: [17, 19, 30], dr: 12, rake: 24, bulb: 0, sup: [[0.44, 0.72, 24], [0.52, 0.66, 38]], mast: [[0.59, 64]], gun: [0.88], vls: [[0.76, 0.81]] },
+  frigate: { fb: [21, 23, 34], dr: 15, rake: 28, bulb: 0, sup: [[0.17, 0.40, 22], [0.40, 0.70, 28], [0.48, 0.64, 42]], mast: [[0.45, 58], [0.60, 70]], gun: [0.90], vls: [[0.78, 0.84]], funnel: [[0.37, 0.42, 36]] },
+  patrol: { fb: [13, 14, 22], dr: 10, rake: 16, bulb: 0, sup: [[0.48, 0.76, 22], [0.55, 0.70, 32]], mast: [[0.63, 50]], gun: [0.86] },
+  cargo: { fb: [25, 25, 32], dr: 22, rake: 14, bulb: 1, sup: [[0.10, 0.21, 50]], mast: [[0.16, 62]], funnel: [[0.05, 0.10, 54]], cont: [0.24, 0.93, 24, 9] },
+  tanker: { fb: [15, 15, 21], dr: 30, rake: 12, bulb: 1, sup: [[0.07, 0.18, 46]], mast: [[0.13, 58], [0.93, 30]], funnel: [[0.03, 0.07, 50]], pipes: [0.22, 0.90] },
+  submarine: { sub: true, top: 11, bot: 24, sail: [0.54, 0.67, 28] },
+  carrier: { fb: [24, 24, 27], dr: 13, rake: 18, bulb: 1, mast: [[0.645, 30]], flat: [-0.045, 1.035], island: [0.58, 0.71, 26], planes: [0.12, 0.24, 0.36, 0.84, 0.92] },
+  lhd: { fb: [23, 23, 26], dr: 10, rake: 14, bulb: 1, mast: [[0.615, 26]], flat: [-0.01, 1.01], island: [0.55, 0.67, 22], helos: [0.18, 0.34, 0.80] },
+};
+let HULL_UID = 0;
+function hullDiagram(d, kind) {
+  const s = HULL_SHIPS[kind] || HULL_SHIPS.corvette;
+  const W = 560, H = 150, X0 = 34, L = 492, WL = 100, SB = 1.25, CUTS = [0, 0.2, 0.5, 0.8, 1];
+  const x = (f) => X0 + f * L, n = (v) => (Math.round(v * 10) / 10).toString();
+  const uid = `hd${++HULL_UID}`;
+  const deckY = (f) => {
+    if (s.sub) return WL - s.top;
+    const [fs, fm, fb] = s.fb;
+    return WL - ((1 - f) ** 2 * fs + 2 * (1 - f) * f * (fm - 2) + f * f * fb);
+  };
+  // Hull outline, its top and its bottom.
+  let hp, top, bot;
+  if (s.sub) {
+    const tt = WL - s.top, b = WL + s.bot * SB, m = (tt + b) / 2;
+    hp = `M${n(x(0))},${n(m)} C${n(x(0))},${n(tt + 2)} ${n(x(0.1))},${n(tt)} ${n(x(0.2))},${n(tt)} L${n(x(0.86))},${n(tt)} C${n(x(0.97))},${n(tt)} ${n(x(1))},${n(m - 4)} ${n(x(1))},${n(m)} `
+      + `C${n(x(1))},${n(m + 6)} ${n(x(0.96))},${n(b)} ${n(x(0.86))},${n(b)} L${n(x(0.2))},${n(b)} C${n(x(0.08))},${n(b)} ${n(x(0.02))},${n(m + 4)} ${n(x(0))},${n(m)} Z`;
+    top = tt; bot = b;
+  } else {
+    const [fs, fm, fb] = s.fb, dr = s.dr * SB, keel = WL + dr, foot = x(1) - s.rake;
+    hp = `M${n(x(0) - 4)},${n(WL - fs)} Q${n(x(0.5))},${n(WL - fm + 2)} ${n(x(1))},${n(WL - fb)} `;
+    hp += s.bulb ? `L${n(foot + 6)},${n(WL + dr * 0.45)} Q${n(foot + 14)},${n(keel - 3)} ${n(foot)},${n(keel)} `
+      : `Q${n(foot + s.rake * 0.35)},${n(WL + dr * 0.5)} ${n(foot)},${n(keel)} `;
+    hp += `L${n(x(0.08))},${n(keel)} Q${n(x(0.01))},${n(keel)} ${n(x(0) + 2)},${n(WL + 3)} L${n(x(0) - 4)},${n(WL - fs)} Z`;
+    top = Math.min(WL - fs, WL - fm, WL - fb); bot = keel;
+  }
+  const hiTop = top - 4, loBot = bot + 2;
+  let g = `<defs><clipPath id="${uid}c"><path d="${hp}"/></clipPath>`
+    + `<pattern id="${uid}x" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--bg)"/><line x1="0" y1="0" x2="0" y2="6" stroke="${HULL_C.wreck}" stroke-width="2"/></pattern></defs>`;
+  // The eight tiles; the engine numbers the slices from the bow (0 fore … 3 aft), level 0 above.
+  const used = new Set();
+  let tiles = '';
+  for (let i = 0; i < 4; i++) {
+    const sl = 3 - i;
+    const xa = x(CUTS[i]) - (i === 0 ? 10 : 0) + 1, xb = x(CUTS[i + 1]) + (i === 3 ? 10 : 0) - 1;
     for (const lv of [0, 1]) {
-      const z = 2 * s + lv, y = lv ? wl : top, hh = lv ? bot - wl : wl - top;
-      g += `<rect x="${cx.toFixed(1)}" y="${y}" width="${cw.toFixed(1)}" height="${hh}" fill="${fill(d.sections[z])}" />`;
+      const z = 2 * sl + lv, y0 = lv ? WL + 1 : hiTop, y1 = lv ? loBot : WL - 1, w = xb - xa, h = y1 - y0;
+      tiles += `<rect x="${n(xa)}" y="${n(y0)}" width="${n(w)}" height="${n(h)}" fill="var(--edge)" fill-opacity="${lv ? 0.45 : 0.7}"/>`;
+      const st = d.sections[z] || 0;
+      if (st === 1) { tiles += `<rect x="${n(xa)}" y="${n(y0)}" width="${n(w)}" height="${n(h)}" fill="${HULL_C.hit}" fill-opacity="0.6"/>`; used.add('hit'); }
+      if (d.fire[z]) { tiles += `<rect x="${n(xa)}" y="${n(y0)}" width="${n(w)}" height="${n(h)}" fill="${HULL_C.fire}" fill-opacity="0.85"/>`; used.add('fire'); }
       const f = Math.max(0, Math.min(1, d.flood[z] || 0));
-      if (f > 0.02) g += `<rect x="${cx.toFixed(1)}" y="${(y + hh * (1 - f)).toFixed(1)}" width="${cw.toFixed(1)}" height="${(hh * f).toFixed(1)}" fill="${HULL_C.water}" />`;
-      if (d.fire[z]) g += `<path d="M${(cx + cw / 2).toFixed(1)} ${y + 3} l4 9 h-8 z" fill="${HULL_C.fire}" />`;
+      if (f > 0.02) {
+        const fy = y1 - h * f;
+        tiles += `<rect x="${n(xa)}" y="${n(fy)}" width="${n(w)}" height="${n(y1 - fy)}" fill="${HULL_C.water}" fill-opacity="0.8"/>`
+          + `<line x1="${n(xa)}" y1="${n(fy)}" x2="${n(xb)}" y2="${n(fy)}" stroke="var(--frT)" stroke-width="1" opacity="0.9"/>`;
+        used.add('water');
+      }
+      if (st === 2) { tiles += `<rect x="${n(xa)}" y="${n(y0)}" width="${n(w)}" height="${n(h)}" fill="url(#${uid}x)"/>`; used.add('wrecked'); }
     }
   }
-  // Bulkheads between slices (dashed when breached), outline with the bow, waterline.
-  const xs = order.slice(1).map((s) => cols[s][0]);
-  const breach = [d.bulkheads[2], d.bulkheads[1], d.bulkheads[0]];
-  xs.forEach((bx, i) => { g += `<line x1="${bx.toFixed(1)}" y1="${top}" x2="${bx.toFixed(1)}" y2="${bot}" stroke="var(--line2)" stroke-width="1.5" ${breach[i] ? 'stroke-dasharray="3 2"' : ''} />`; });
-  g += `<path d="M${x0} ${top} H${bowX.toFixed(1)} L${(bowX + 18).toFixed(1)} ${top - 3} L${(bowX + 9).toFixed(1)} ${wl} L${(bowX + 3).toFixed(1)} ${bot} H${x0 + 6} L${x0} ${wl + 6} Z" fill="none" stroke="var(--t4)" stroke-width="1.2" />`;
-  g += `<path d="M${bowX.toFixed(1)} ${top} L${(bowX + 18).toFixed(1)} ${top - 3} L${(bowX + 9).toFixed(1)} ${wl} L${(bowX + 3).toFixed(1)} ${bot} H${bowX.toFixed(1)} Z" fill="var(--raised)" fill-opacity="0.5" />`;
-  g += `<line x1="${x0 - 2}" y1="${wl}" x2="${(bowX + 12).toFixed(1)}" y2="${wl}" stroke="var(--t4)" stroke-width="0.8" stroke-dasharray="4 3" />`;
-  if (d.keel) g += `<path d="M${(cols[2][0] + cols[2][1] - 6).toFixed(1)} ${bot - 2} l6 -10 l6 10" fill="none" stroke="${HULL_C.wrecked}" stroke-width="2" />`;
-  const lab = [[3, 'hull.aft'], [2, 'hull.machinery'], [1, 'hull.centre'], [0, 'hull.fore']].map(([s, k]) =>
-    `<text x="${(cols[s][0] + cols[s][1] / 2).toFixed(1)}" y="${H - 1}" text-anchor="middle" font-size="9" fill="var(--t4)">${esc(t(k))}</text>`).join('');
-  const legend = [['hit', 'hull.hit'], ['wrecked', 'hull.wrecked']].map(([c, k]) => `<i style="display:inline-block;width:9px;height:9px;margin:0 4px 0 10px;background:${HULL_C[c]}"></i>${esc(t(k))}`).join('');
-  return `<div class="lab">${t('hull.title')}<span>${d.out_of_combat ? esc(t('hull.out_of_combat')) : ''}${d.keel ? ` · ${esc(t('hull.keel'))}` : ''}</span></div>`
-    + `<svg class="hulldiag" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:0 6px 2px" role="img" aria-label="${esc(t('hull.title'))}">${g}${lab}</svg>`
-    + `<div style="margin:0 6px 6px;font-size:12px;color:var(--t4)">${legend}</div>`;
+  // Bulkheads between slices: the joints, dashed when breached (engine order: fore|centre,
+  // centre|machinery, machinery|aft).
+  for (let i = 1; i < 4; i++) {
+    const bx = x(CUTS[i]), breached = d.bulkheads[3 - i];
+    if (breached) {
+      tiles += `<line x1="${n(bx)}" y1="${n(hiTop)}" x2="${n(bx)}" y2="${n(loBot)}" stroke="var(--t2)" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+      used.add('breach');
+    }
+  }
+  if (d.keel) {
+    const bx = x(0.5);
+    tiles += `<path d="M${n(bx - 3)},${n(hiTop)} L${n(bx + 4)},${n((hiTop + WL) / 2)} L${n(bx - 4)},${n(WL + 4)} L${n(bx + 5)},${n(loBot)}" fill="none" stroke="${HULL_C.wreck}" stroke-width="2.6"/>`;
+    used.add('keel');
+  }
+  g += `<g clip-path="url(#${uid}c)">${tiles}</g>`;
+  g += `<path d="${hp}" fill="none" stroke="var(--t4)" stroke-width="1"/>`;
+  // Superstructure, in the theme's faint tone.
+  const sf = 'var(--raised)', sk = 'var(--t4)';
+  let up = '';
+  const block = (a, b, hgt, y, ia = 3, ib = 4) => `<path d="M${n(x(a))},${n(y)} L${n(x(a) + ia)},${n(y - hgt)} L${n(x(b) - ib)},${n(y - hgt)} L${n(x(b))},${n(y)} Z" fill="${sf}" stroke="${sk}" stroke-width="1"/>`;
+  (s.sup || []).forEach(([a, b, hgt]) => { up += block(a, b, hgt, deckY((a + b) / 2)); });
+  (s.funnel || []).forEach(([a, b, hgt]) => { up += block(a, b, hgt, deckY((a + b) / 2), 2, -1); });
+  let flatY = null;
+  if (s.flat) {
+    const [a, b] = s.flat;
+    flatY = Math.min(deckY(0), deckY(1), deckY(0.5)) - 1;
+    up += `<path d="M${n(x(a))},${n(flatY - 3)} L${n(x(b))},${n(flatY - 3)} L${n(x(b) - 6)},${n(flatY + 2)} L${n(x(a) + 4)},${n(flatY + 2)} Z" fill="${sf}" stroke="${sk}" stroke-width="1"/>`;
+    const [ia, ib, ih] = s.island;
+    up += block(ia, ib, ih, flatY - 3, 3, 2);
+    (s.planes || []).forEach((f) => { const p = x(f), y = flatY - 3; up += `<path d="M${n(p - 8)},${n(y)} L${n(p - 6)},${n(y - 4)} L${n(p + 1)},${n(y - 3)} L${n(p + 7)},${n(y - 2)} L${n(p + 8)},${n(y)} Z" fill="${sk}" opacity="0.9"/>`; });
+    (s.helos || []).forEach((f) => { const p = x(f), y = flatY - 3; up += `<path d="M${n(p - 6)},${n(y)} Q${n(p - 6)},${n(y - 5)} ${n(p)},${n(y - 5)} Q${n(p + 6)},${n(y - 5)} ${n(p + 7)},${n(y - 2)} L${n(p + 13)},${n(y - 3)} L${n(p + 13)},${n(y)} Z" fill="${sk}" opacity="0.9"/><line x1="${n(p - 9)}" y1="${n(y - 7)}" x2="${n(p + 9)}" y2="${n(y - 7)}" stroke="${sk}" stroke-width="1"/>`; });
+  }
+  (s.mast || []).forEach(([f, hgt]) => {
+    const y = s.island ? flatY - 3 - s.island[2] + 10 : deckY(f);
+    up += `<line x1="${n(x(f))}" y1="${n(y - 10)}" x2="${n(x(f))}" y2="${n(y - hgt)}" stroke="${sk}" stroke-width="1.4"/><line x1="${n(x(f) - 7)}" y1="${n(y - hgt + 10)}" x2="${n(x(f) + 7)}" y2="${n(y - hgt + 10)}" stroke="${sk}" stroke-width="1"/>`;
+  });
+  (s.gun || []).forEach((f) => {
+    const y = deckY(f);
+    up += `<path d="M${n(x(f) - 6)},${n(y)} L${n(x(f) - 5)},${n(y - 6)} L${n(x(f) + 4)},${n(y - 6)} L${n(x(f) + 6)},${n(y)} Z" fill="${sf}" stroke="${sk}" stroke-width="1"/><line x1="${n(x(f) + 4)}" y1="${n(y - 4)}" x2="${n(x(f) + 16)}" y2="${n(y - 6)}" stroke="${sk}" stroke-width="1.4"/>`;
+  });
+  (s.vls || []).forEach(([a, b]) => { const y = deckY((a + b) / 2); up += `<rect x="${n(x(a))}" y="${n(y - 3)}" width="${n(x(b) - x(a))}" height="3" fill="none" stroke="${sk}" stroke-width="1"/>`; });
+  if (s.cont) {
+    const [a, b, hgt, k] = s.cont, step = (b - a) / k;
+    for (let i = 0; i < k; i++) {
+      const f0 = a + i * step, y = deckY(f0 + step / 2);
+      up += `<rect x="${n(x(f0) + 1)}" y="${n(y - hgt)}" width="${n(x(f0 + step) - x(f0) - 3)}" height="${hgt}" fill="${sf}" stroke="${sk}" stroke-width="1"/>`;
+    }
+  }
+  if (s.pipes) {
+    const [a, b] = s.pipes, y = deckY(0.5);
+    up += `<line x1="${n(x(a))}" y1="${n(y - 4)}" x2="${n(x(b))}" y2="${n(y - 4)}" stroke="${sk}" stroke-width="1"/>`;
+    [0.4, 0.55, 0.7].forEach((f) => { up += `<line x1="${n(x(f))}" y1="${n(y)}" x2="${n(x(f))}" y2="${n(y - 9)}" stroke="${sk}" stroke-width="1"/>`; });
+  }
+  if (s.sail) {
+    const [a, b, hgt] = s.sail, y = WL - s.top, h2 = hgt * 1.15;
+    up += block(a, b, h2, y, 4, 2) + `<path d="M${n(x(0) + 8)},${n(y + 3)} L${n(x(0) - 2)},${n(y - 8)} L${n(x(0) + 14)},${n(y + 1)}" fill="none" stroke="${sk}" stroke-width="1"/>`;
+  }
+  g += up;
+  g += `<line x1="${n(X0 - 14)}" y1="${WL}" x2="${n(L + X0 + 14)}" y2="${WL}" stroke="var(--fr)" stroke-width="1.6"/>`;
+  // Slice names, under the hull.
+  const names = ['hull.aft', 'hull.machinery', 'hull.centre', 'hull.fore'];
+  const ly = Math.max(loBot + 14, 128);
+  names.forEach((k, i) => { g += `<text x="${n((x(CUTS[i]) + x(CUTS[i + 1])) / 2)}" y="${n(ly)}" text-anchor="middle" font-size="13" letter-spacing="0.5" fill="var(--t3)">${esc(t(k))}</text>`; });
+  // Legend: only the states shown, in the interface language.
+  const sw = {
+    hit: `<i style="background:${HULL_C.hit};opacity:.8"></i>`,
+    fire: `<i style="background:${HULL_C.fire}"></i>`,
+    water: `<i style="background:${HULL_C.water}"></i>`,
+    wrecked: `<i style="background:repeating-linear-gradient(45deg,${HULL_C.wreck} 0 2px,var(--bg) 2px 5px)"></i>`,
+    breach: '<i style="background:none;border-left:2px dashed var(--t2);width:6px"></i>',
+    keel: `<i style="background:none;border-left:2px solid ${HULL_C.wreck};transform:skewX(-20deg);width:6px"></i>`,
+  };
+  const keys = { hit: 'hull.hit', fire: 'hull.fire', water: 'hull.water', wrecked: 'hull.wrecked', breach: 'hull.breach', keel: 'hull.keel' };
+  const legend = ['hit', 'fire', 'water', 'wrecked', 'breach', 'keel'].filter((k) => used.has(k))
+    .map((k) => `<span>${sw[k]}${esc(t(keys[k]))}</span>`).join('');
+  return `<div class="lab">${t('hull.title')}<span>${d.out_of_combat ? esc(t('hull.out_of_combat')) : ''}${d.keel ? `${d.out_of_combat ? ' · ' : ''}${esc(t('hull.keel'))}` : ''}</span></div>`
+    + `<svg class="hulldiag" viewBox="0 0 ${W} ${n(Math.max(H, ly + 6))}" width="100%" style="max-width:400px;display:block;margin:0 6px 2px" role="img" aria-label="${esc(t('hull.title'))}">${g}</svg>`
+    + (legend ? `<div class="hulllegend">${legend}</div>` : '');
 }
 
 /** Point `km` away on bearing `deg` from (lat, lon), degrees. */

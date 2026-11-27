@@ -1204,6 +1204,8 @@ pub struct UnitCard {
     /// Kind of platform in the interface language ("char de bataille", "frigate"…) and its nations.
     category: String,
     nations: String,
+    /// Lot M14: family of hull drawn in the compartment view ("frigate", "carrier"…; empty off the sea).
+    hull_kind: String,
     /// Emission state as a dictionary key ("emcon.silent"…) and sensors (lot P4.8).
     emcon: String,
     sensors: Vec<SensorRow>,
@@ -1555,7 +1557,11 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
         };
         let (category, nations) = base.platforms.get(u.platform as usize).map(|p| (t(storm_data::app6::category_key(p), &[]), p.nations.join(", "))).unwrap_or_default();
         let platform_key = base.platforms.get(u.platform as usize).map(|p| p.key.clone()).unwrap_or_default();
-        Some(UnitCard { platform_key, category, nations, emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
+        let hull_kind = base.platforms.get(u.platform as usize).map(|p| {
+            let deck = base.physics.get(&p.key).and_then(|x| x.flight_deck.as_ref()).map(|d| &d.value);
+            storm_data::app6::hull_kind(p, deck).to_string()
+        }).unwrap_or_default();
+        Some(UnitCard { platform_key, category, nations, hull_kind, emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
                         kind: kind.into(), fuel: u.fuel, fuel_max, bingo, battery: u.battery, battery_max, task,
                         roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(), weapons, jamming, damage,
                         vehicle: vehicle_view(e, u.id),

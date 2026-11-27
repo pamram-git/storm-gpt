@@ -209,6 +209,45 @@ fn ground(class: &str) -> &'static str {
     }
 }
 
+/// Family of hull drawn in the compartment view of a ship's card (lot M14): "carrier", "lhd"
+/// (amphibious ship with a flight deck), "frigate" (frigates, destroyers, cruisers, battleships,
+/// other amphibious ships), "corvette", "patrol" (patrol vessels, mine warfare, surface drones),
+/// "tanker" (auxiliaries and support ships), "cargo" (merchant and civilian ships), "submarine";
+/// empty off the sea. From the base's class of the platform, then its flight deck (catapults or at
+/// least 25 aircraft: a carrier), its APP-6 category and its length.
+pub fn hull_kind(p: &Platform, deck: Option<&crate::FlightDeck>) -> &'static str {
+    let len = p.length.as_ref().map_or(0.0, |l| l.value);
+    match p.domain {
+        Domain::Subsurface => return "submarine",
+        Domain::Surface => {}
+        _ => return "",
+    }
+    let by_class = match p.class.as_str() {
+        "aircraft-carrier" => Some("carrier"),
+        "amphibious" if deck.is_some() || len > 150.0 => Some("lhd"),
+        "amphibious" | "frigate" | "destroyer" | "cruiser" | "battleship" => Some("frigate"),
+        "corvette" => Some("corvette"),
+        "patrol-vessel" | "mine-warfare" | "unmanned-surface-vessel" => Some("patrol"),
+        "auxiliary" | "replenishment" | "tanker" => Some("tanker"),
+        "merchant" | "civilian" | "cargo" => Some("cargo"),
+        _ => None,
+    };
+    if let Some(k) = by_class { return k; }
+    if let Some(d) = deck { return if d.catapults > 0 || d.aircraft_max >= 25 { "carrier" } else { "lhd" }; }
+    match category_key(p) {
+        "cat.carrier" => "carrier",
+        "cat.amphibious" if len > 150.0 => "lhd",
+        "cat.amphibious" | "cat.destroyer" | "cat.cruiser" | "cat.frigate" | "cat.battleship" => "frigate",
+        "cat.corvette" => "corvette",
+        "cat.patrol_boat" | "cat.mine_warfare" => "patrol",
+        "cat.support_ship" => "tanker",
+        "cat.civilian_ship" => "cargo",
+        _ if len > 0.0 && len < 65.0 => "patrol",
+        _ if len >= 115.0 => "frigate",
+        _ => "corvette",
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -235,5 +274,15 @@ mod tests {
         assert_eq!(category_key(&p(Domain::Ground, "MBT", None)), "cat.mbt");
         assert_eq!(category_key(&p(Domain::Surface, "dbs-category-2002", Some(3303))), "cat.frigate");
         assert_eq!(category_key(&p(Domain::Air, "dbs-category-2001", Some(2002))), "cat.fighter");
+        assert_eq!(hull_kind(&p(Domain::Surface, "dbs-category-2002", Some(3303)), None), "frigate");
+        assert_eq!(hull_kind(&p(Domain::Surface, "dbs-category-2002", Some(2001)), None), "carrier");
+        assert_eq!(hull_kind(&p(Domain::Subsurface, "dbs-category-2001", Some(2008)), None), "submarine");
+        assert_eq!(hull_kind(&p(Domain::Ground, "MBT", None), None), "");
+        let deck = |catapults, aircraft_max| crate::FlightDeck { catapults, launch_interval: 30.0, aircraft_max, air_wing: vec![] };
+        assert_eq!(hull_kind(&p(Domain::Surface, "dbs-category-2002", None), Some(&deck(2, 40))), "carrier");
+        assert_eq!(hull_kind(&p(Domain::Surface, "dbs-category-2002", None), Some(&deck(0, 16))), "lhd");
+        assert_eq!(hull_kind(&p(Domain::Surface, "aircraft-carrier", None), None), "carrier");
+        assert_eq!(hull_kind(&p(Domain::Surface, "mine-warfare", None), None), "patrol");
+        assert_eq!(hull_kind(&p(Domain::Surface, "auxiliary", None), None), "tanker");
     }
 }
