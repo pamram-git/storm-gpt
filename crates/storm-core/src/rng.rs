@@ -37,6 +37,8 @@ pub enum Stream {
     Effect = 8,
     /// Space: phase of the reference orbits of satellites without public elements (lot P11.2).
     Space = 9,
+    /// GNSS: drift direction of inertial navigation, spoofing (lot P11.5).
+    Gnss = 10,
 }
 
 /// Order-independent hash accumulator for state fingerprints.

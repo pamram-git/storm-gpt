@@ -391,6 +391,7 @@ impl Engine {
         // Lot P11.5.a: background GNSS quality, every minute; P11.5.c: active jamming sources.
         self.run_gnss();
         self.run_gnss_jam();
+        self.run_gnss_drift();
         // Lot P11.4: shots, products, electronic intelligence.
         self.run_space_intel();
     }

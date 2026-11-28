@@ -302,3 +302,112 @@ fn gnss_jammers_and_zones() {
     run(&mut off, 1000);
     assert_eq!(off.gnss_jamming(54.71 * DEG, 20.51 * DEG, false), 0.0);
 }
+
+/// Mean miss (m) of GBU-31 dropped by an F-16 on a bunker at 54.5 N 21.0 E, over several seeds,
+/// with or without the background jamming of Kaliningrad (lot P11.5.e).
+fn gbu_mean_miss(kaliningrad: bool) -> (f64, usize) {
+    use storm_core::engine::{weapons::{Aim, Event}, Command, UnitId};
+    use storm_core::time::Tick;
+    let b = base();
+    let (mut total, mut n) = (0.0, 0usize);
+    for seed in 1..=8u64 {
+        let space = if kaliningrad { "[space]\ngnss_kaliningrad = true\n" } else { "" };
+        let t = format!("[scenario]\nname = \"gnss strike\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = {seed}\n{space}\
+            [[unit]]\nname = \"Bunker\"\nplatform = \"dbs:facility:command-bunker\"\nside = \"red\"\nlat = 54.5\nlon = 21.0\n\
+            [[unit]]\nname = \"Striker\"\nplatform = \"dbs:aircraft:f-16c-block-52\"\nside = \"blue\"\nlat = 54.61\nlon = 21.0\nalt_m = 7000\nspeed_kt = 420\nroe = \"restreintes\"\n\
+            stores = [{{ weapon = \"dbs:munition:gbu-31\", count = 2 }}]\n");
+        let l = load_with(&t, &b, LoadOptions { space: true }).unwrap();
+        let id = |n: &str| UnitId(*l.names.iter().find(|(_, v)| v.as_str() == n).unwrap().0);
+        let (target, striker) = (id("Bunker"), id("Striker"));
+        let mut e = l.engine;
+        let li = e.arsenal(striker).unwrap().launchers.iter().position(|x| e.weapon_model(x.weapon).is_some_and(|m| m.name.contains("GBU-31"))).unwrap();
+        e.submit(Command::Fire { unit: striker, launcher: li as u16, aim: Aim::Unit(target), salvo: 2 });
+        e.run_until(Tick(100 * 200));
+        for ev in e.engagements() { if let Event::Effect { miss, .. } = ev { total += miss; n += 1; } }
+    }
+    (total / n.max(1) as f64, n)
+}
+
+#[test]
+fn gnss_jamming_degrades_satellite_guided_bombs() {
+    let (clear, n1) = gbu_mean_miss(false);
+    let (jammed, n2) = gbu_mean_miss(true);
+    eprintln!("GBU-31 mean miss: {clear:.1} m clear ({n1}), {jammed:.1} m under Kaliningrad jamming ({n2})");
+    assert!(n1 >= 8 && n2 >= 8);
+    assert!(clear < 10.0, "{clear}");
+    assert!(jammed > 2.0 * clear, "{jammed} vs {clear}");
+}
+
+
+#[test]
+fn gnss_lost_drone_drifts_on_inertial() {
+    use storm_core::engine::UnitId;
+    use storm_core::time::Tick;
+    let b = base();
+    let run_drone = |kaliningrad: bool| {
+        let space = if kaliningrad { "[space]\ngnss_kaliningrad = true\n" } else { "" };
+        let t = format!("[scenario]\nname = \"drone\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = 5\n{space}\
+            [[unit]]\nname = \"Drone\"\nplatform = \"dbs:aircraft:mq-9a\"\nside = \"blue\"\nlat = 54.7\nlon = 20.0\nalt_m = 3000\nspeed_kt = 150\n");
+        let l = load_with(&t, &b, LoadOptions { space: true }).unwrap();
+        let d = UnitId(*l.names.iter().find(|(_, v)| v.as_str() == "Drone").unwrap().0);
+        let mut e = l.engine;
+        e.run_until(Tick(100 * 600));
+        let u = e.unit(d).unwrap();
+        (u.lat, u.lon, e.gnss_lost(d), e.gnss_jam().drones.contains(&d))
+    };
+    let (la0, lo0, lost0, drone0) = run_drone(false);
+    let (la1, lo1, lost1, _) = run_drone(true);
+    assert!(drone0 && !lost0 && lost1);
+    // Ten minutes at about 77 m/s under full jamming: 1 % of some 46 km, about 460 m off.
+    let off = storm_core::engine::motion::distance(la0, lo0, la1, lo1);
+    eprintln!("drone drift after 10 min: {off:.0} m");
+    assert!((200.0..=700.0).contains(&off), "{off}");
+}
+
+#[test]
+fn gnss_spoofing_leads_astray_until_noticed() {
+    use storm_core::engine::{gnss::GnssEventKind, Command, UnitId};
+    use storm_core::time::Tick;
+    let b = base();
+    // A blue drone flying past a red Pole-21 switched on (25 km ground, 80 km air, 5 km offset).
+    let t = "[scenario]\nname = \"spoof\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = 9\n\
+        [[unit]]\nname = \"Pole\"\nplatform = \"dbs:ground:pole-21\"\nside = \"red\"\nlat = 54.5\nlon = 21.0\n\
+        [[unit]]\nname = \"Drone\"\nplatform = \"dbs:aircraft:mq-9a\"\nside = \"blue\"\nlat = 54.6\nlon = 20.9\nalt_m = 3000\nspeed_kt = 150\n";
+    let l = load_with(t, &b, LoadOptions { space: true }).unwrap();
+    let id = |n: &str| UnitId(*l.names.iter().find(|(_, v)| v.as_str() == n).unwrap().0);
+    let (pole, drone) = (id("Pole"), id("Drone"));
+    let mut e = l.engine;
+    e.submit(Command::SetJamming { unit: pole, on: true });
+    let mut taken_max = 0.0f64;
+    for k in 1..=60 {
+        e.run_until(Tick(100 * 10 * k));
+        if let Some(s) = e.gnss_spoofed(drone) { taken_max = taken_max.max(s.taken); }
+    }
+    let ev: Vec<_> = e.gnss_jam().events.iter().filter(|x| x.unit == drone).map(|x| x.kind).collect();
+    eprintln!("spoofed offset taken {taken_max:.0} m; events {ev:?}");
+    assert!(taken_max > 0.0);
+    // At 20 % a minute, ten minutes go by without noticing in about one case in ten only.
+    assert!(ev.contains(&GnssEventKind::SpoofNoticed), "{ev:?}");
+    assert!(ev.contains(&GnssEventKind::Lost));
+}
+
+#[test]
+fn gnss_jammer_switched_on_is_heard_from_space() {
+    use storm_core::engine::{intel::Sensor, Command, UnitId};
+    let b = base();
+    // A red R-330Zh far east of the Baltic scenario: the blue listening satellites hear it only when on.
+    let heard = |on: bool| {
+        let text = format!("{DUSK}\n[[unit]]\nname = \"Zhitel\"\nplatform = \"dbs:ground:r-330zh\"\nside = \"red\"\nlat = 55.5\nlon = 26.0\n");
+        let l = load_with(&text, &b, LoadOptions { space: true }).unwrap();
+        let z = UnitId(*l.names.iter().find(|(_, v)| v.as_str() == "Zhitel").unwrap().0);
+        let mut e = l.engine;
+        if on { e.submit(Command::SetJamming { unit: z, on: true }); }
+        run(&mut e, 12 * 3600 * 100);
+        e.space_intel().products.iter().filter(|p| p.side == 0 && p.sensor == Sensor::Sigint)
+            .flat_map(|p| p.objects.iter()).filter(|o| o.src == z).count()
+    };
+    let (off, on) = (heard(false), heard(true));
+    eprintln!("R-330Zh heard from space: off {off}, on {on}");
+    assert_eq!(off, 0);
+    assert!(on > 0);
+}

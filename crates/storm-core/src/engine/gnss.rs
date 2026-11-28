@@ -111,6 +111,18 @@ pub struct GnssJammer {
     pub range_air: f64,
     pub spoof_offset: f64,
     pub on: bool,
+    /// Radiated power (W) and centre of the jammed band (Hz): heard by ESM and listening
+    /// satellites while on (lot P11.5.h).
+    pub power: f64,
+    pub frequency: f64,
+}
+
+/// Emitters of the GNSS jammers switched on of a unit (lot P11.5.h), with their band.
+pub fn emitters_of(g: &GnssJam, unit: UnitId) -> Vec<(super::sense::Emitter, (f64, f64))> {
+    g.jammers.get(&unit).map(|v| v.iter().filter(|j| j.on && j.power > 0.0).map(|j| {
+        let band = (j.frequency * 0.9, j.frequency * 1.1);
+        (super::sense::Emitter { peak_power: j.power, gain_dbi: 0.0, frequency: j.frequency, sector: crate::math::PI }, band)
+    }).collect()).unwrap_or_default()
 }
 
 /// A jamming zone of the scenario (lot P11.5.c): drawn circle or background jamming, centre (rad).
@@ -142,10 +154,106 @@ pub struct GnssJam {
     pub zones: Vec<GnssZone>,
     /// Sources taken at the last check (every 10 s), in unit order then zone order.
     pub active: Vec<JamSource>,
+    /// Weapon models guided by satellite navigation (lot P11.5.e), with their resistance (0-3).
+    pub guided: BTreeMap<u32, u8>,
+    /// Uncrewed aircraft (lot P11.5.f): they drift on inertial navigation without a fix.
+    pub drones: std::collections::BTreeSet<UnitId>,
+    /// Drones and ships navigating without satellites at the last check (lot P11.5.f/g).
+    pub lost: std::collections::BTreeSet<UnitId>,
+    /// Drones and ships led astray by spoofing (lot P11.5.d): offset already taken (m) and
+    /// whether the crew or the operator has noticed it ("position douteuse").
+    pub spoofed: BTreeMap<UnitId, Spoofed>,
+    /// GNSS events for the journal of the application (lot P11.5.g), the last 200.
+    pub events: Vec<GnssEvent>,
+}
+
+/// A drone or a ship under spoofing (lot P11.5.d).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Spoofed {
+    pub taken: f64,
+    pub noticed: bool,
+}
+
+/// What happened to the navigation of a drone or a ship (lot P11.5.g).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum GnssEventKind { Lost, Regained, SpoofNoticed }
+
+/// A GNSS event: tick, unit, side of the unit, kind.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct GnssEvent {
+    pub tick: super::Tick,
+    pub unit: UnitId,
+    pub side: u8,
+    pub kind: GnssEventKind,
 }
 
 impl GnssJam {
     pub fn is_empty(&self) -> bool { self.jammers.is_empty() && self.zones.is_empty() }
+}
+
+/// Jamming intensity (0 to 1) at a point for a ground or an airborne receiver: the strongest of
+/// the active sources.
+pub fn jamming_at(g: &GnssJam, lat: f64, lon: f64, airborne: bool) -> f64 {
+    g.active.iter().map(|s| {
+        let r = if airborne { s.range_air } else { s.range_ground };
+        jam_intensity(super::motion::distance(s.lat, s.lon, lat, lon), r)
+    }).fold(0.0, f64::max)
+}
+
+/// Background quality of a side at a point from a grid (good before the first computation).
+pub fn quality_at(g: &GnssGrid, side: u8, lat: f64, lon: f64) -> GnssQuality {
+    if g.minute.is_none() { return GnssQuality::Good; }
+    GnssQuality::of(g.sats.get(&side).map_or(0, |row| row[g.cell(lat, lon)]))
+}
+
+/// Circular error (m) of an inertial guidance without satellites, by time of flight (s): 30 m
+/// for 100 s of flight (USAF JDAM fact sheet: 5 m with GPS, 30 m on inertial alone for flights
+/// under 100 s), growing in proportion, never better than the satellite CEP.
+pub const INS_CEP_PER_100S: f64 = 30.0;
+/// CEP (m) of a satellite-guided weapon that publishes none: 5 m (JDAM with GPS, same sheet).
+pub const GNSS_CEP_DEFAULT: f64 = 5.0;
+
+/// Degradation (0 to 1) of a satellite-guided weapon (rule gnss-guided-v1, lot P11.5.e): the
+/// jamming intensity on its target for an airborne receiver, at least 1 without a fix and 0.25
+/// with a moderate background quality, reduced by a quarter per point of resistance.
+pub fn degradation(jam: f64, quality: GnssQuality, resist: u8) -> f64 {
+    let q = match quality { GnssQuality::Poor => 1.0, GnssQuality::Moderate => 0.25, GnssQuality::Good => 0.0 };
+    jam.max(q).clamp(0.0, 1.0) * (1.0 - 0.25 * f64::from(resist.min(3)))
+}
+
+/// Spoofing at a point (lot P11.5.d): offset (m) and direction (rad) of the strongest spoofing
+/// source whose intensity reaches the lost threshold. The direction is drawn once per source
+/// (its unit, or its zone).
+pub fn spoof_at(g: &GnssJam, seed: u64, lat: f64, lon: f64, airborne: bool) -> Option<(f64, f64)> {
+    let mut best: Option<(f64, f64, u64)> = None;
+    for (i, s) in g.active.iter().enumerate().filter(|(_, s)| s.spoof_offset > 0.0) {
+        let r = if airborne { s.range_air } else { s.range_ground };
+        let k = jam_intensity(super::motion::distance(s.lat, s.lon, lat, lon), r);
+        if k < LOST_THRESHOLD || best.is_some_and(|(bk, _, _)| bk >= k) { continue; }
+        let tag = s.unit.map_or(0x5000_0000 + i as u64, |u| u.0 as u64);
+        best = Some((k, s.spoof_offset, tag));
+    }
+    best.map(|(_, off, tag)| (off, crate::math::TAU * crate::rng::uniform(seed, crate::rng::Stream::Gnss, tag, 1, 0)))
+}
+
+/// Chance per minute that a spoofed crew or operator notices it (validated by P, 28/11/2026):
+/// 20 %, 50 % with a second source of position (a ship's navigation radar).
+pub const NOTICE_PER_MIN: f64 = 0.2;
+pub const NOTICE_PER_MIN_SECOND_SOURCE: f64 = 0.5;
+/// Pace at which a spoofed unit is led astray: 10 % of its speed, up to the offset.
+pub const SPOOF_PACE: f64 = 0.1;
+
+/// Drift of inertial navigation (rule gnss-drift-v1, validated by P, 28/11/2026): 1 % of the
+/// distance travelled without satellites, generic for every drone and ship in v1.
+pub const DRIFT_SHARE: f64 = 0.01;
+/// Degradation from which a drone or a ship navigates on inertial alone.
+pub const LOST_THRESHOLD: f64 = 0.5;
+
+/// CEP (m) of a satellite-guided weapon degraded by `k` (0 to 1) after `tof` seconds of flight:
+/// from its published CEP towards that of its inertial guidance.
+pub fn degraded_cep(cep: f64, k: f64, tof: f64) -> f64 {
+    let ins = cep.max(INS_CEP_PER_100S * tof.max(0.0) / 100.0);
+    cep + (ins - cep) * k.clamp(0.0, 1.0)
 }
 
 /// Intensity (0 to 1) of a jammer of maximum radius `range` at distance `d` (rule gnss-jam-v1).
@@ -176,10 +284,85 @@ impl Engine {
     /// strongest of the active sources. Nothing when space is off.
     pub fn gnss_jamming(&self, lat: f64, lon: f64, airborne: bool) -> f64 {
         if !self.space_enabled() { return 0.0; }
-        self.world.resource::<GnssJam>().active.iter().map(|s| {
-            let r = if airborne { s.range_air } else { s.range_ground };
-            jam_intensity(super::motion::distance(s.lat, s.lon, lat, lon), r)
-        }).fold(0.0, f64::max)
+        jamming_at(self.world.resource::<GnssJam>(), lat, lon, airborne)
+    }
+
+    /// Marks a weapon model as guided by satellite navigation (lot P11.5.e), resistance 0 to 3.
+    pub fn set_gnss_guided(&mut self, weapon: u32, resist: u8) { self.world.resource_mut::<GnssJam>().guided.insert(weapon, resist.min(3)); }
+
+    /// Marks an uncrewed aircraft (lot P11.5.f).
+    pub fn set_gnss_drone(&mut self, unit: UnitId) { self.world.resource_mut::<GnssJam>().drones.insert(unit); }
+
+    /// Spoofing state of a drone or a ship (lot P11.5.d).
+    pub fn gnss_spoofed(&self, unit: UnitId) -> Option<Spoofed> { self.world.resource::<GnssJam>().spoofed.get(&unit).copied() }
+
+    /// Whether a drone or a ship navigates without satellites (at the last 10 s check).
+    pub fn gnss_lost(&self, unit: UnitId) -> bool { self.world.resource::<GnssJam>().lost.contains(&unit) }
+
+    /// Inertial drift of drones and surface ships without a fix (every 10 s, lot P11.5.f): each
+    /// is moved by 1 % of the distance it covered in the interval, always in the same direction
+    /// (drawn once per unit), weighted by the degradation. Back under satellites, it steers back
+    /// onto its route by itself.
+    pub(crate) fn run_gnss_drift(&mut self) {
+        if !self.space_enabled() { return; }
+        const DT: f64 = 10.0;
+        let seed = self.seed();
+        let (drones, active_empty, mut spoofed, prev_lost) = { let g = self.world.resource::<GnssJam>(); (g.drones.clone(), g.active.is_empty(), g.spoofed.clone(), g.lost.clone()) };
+        let mut events: Vec<GnssEvent> = Vec::new();
+        let mut moves: Vec<(UnitId, f64, f64)> = Vec::new();
+        let mut lost = std::collections::BTreeSet::new();
+        for u in self.units().into_iter().filter(|u| u.alive) {
+            let dom = super::sense::domain_of(&u);
+            let drone = drones.contains(&u.id) && dom == super::sense::AIR;
+            let ship = matches!(u.motion, super::Motion::Sea(_)) && dom == super::sense::SURFACE;
+            if !drone && !ship { continue; }
+            let jam = if active_empty { 0.0 } else { jamming_at(self.world.resource::<GnssJam>(), u.lat, u.lon, drone) };
+            let k = degradation(jam, quality_at(self.world.resource::<GnssGrid>(), u.side, u.lat, u.lon), 0);
+            if k < LOST_THRESHOLD { continue; }
+            // Lot P11.5.d: spoofing leads the unit astray until its crew or operator notices it,
+            // then it navigates on inertial like a jammed one.
+            let spoof = if active_empty { None } else { spoof_at(self.world.resource::<GnssJam>(), seed, u.lat, u.lon, drone) };
+            if let Some((off, brg)) = spoof {
+                let st = spoofed.get(&u.id).copied().unwrap_or(Spoofed { taken: 0.0, noticed: false });
+                if !st.noticed {
+                    let p_min = if ship { NOTICE_PER_MIN_SECOND_SOURCE } else { NOTICE_PER_MIN };
+                    let p = 1.0 - crate::math::pow(1.0 - p_min, DT / 60.0);
+                    let draw = crate::rng::uniform(seed, crate::rng::Stream::Gnss, u.id.0 as u64, 2, self.tick().0);
+                    if draw < p {
+                        spoofed.insert(u.id, Spoofed { noticed: true, ..st });
+                        events.push(GnssEvent { tick: self.tick(), unit: u.id, side: u.side, kind: GnssEventKind::SpoofNoticed });
+                    } else {
+                        let step = (SPOOF_PACE * u.spd.max(0.0) * DT).min((off - st.taken).max(0.0));
+                        spoofed.insert(u.id, Spoofed { taken: st.taken + step, noticed: false });
+                        if step > 0.0 { let (la, lo) = super::motion::destination(u.lat, u.lon, brg, step); moves.push((u.id, la, lo)); }
+                        continue;
+                    }
+                }
+            }
+            lost.insert(u.id);
+            let d = DRIFT_SHARE * u.spd.max(0.0) * DT * k;
+            if d <= 0.0 { continue; }
+            let brg = crate::math::TAU * crate::rng::uniform(seed, crate::rng::Stream::Gnss, u.id.0 as u64, 0, 0);
+            let (la, lo) = super::motion::destination(u.lat, u.lon, brg, d);
+            moves.push((u.id, la, lo));
+        }
+        for (id, la, lo) in moves {
+            if let Some(&e) = self.index.get(&id) && let Some(mut x) = self.world.get_mut::<super::Unit>(e) { x.lat = la; x.lon = lo; }
+        }
+        // Journal: navigation lost and regained (lot P11.5.g); spoofing forgotten out of its zone.
+        let t = self.tick();
+        let side = |e: &Engine, id: UnitId| e.unit(id).map_or(0, |u| u.side);
+        for id in lost.difference(&prev_lost) { events.push(GnssEvent { tick: t, unit: *id, side: side(self, *id), kind: GnssEventKind::Lost }); }
+        for id in prev_lost.difference(&lost) { events.push(GnssEvent { tick: t, unit: *id, side: side(self, *id), kind: GnssEventKind::Regained }); }
+        events.sort_by_key(|e| (e.unit, e.kind as u8));
+        let still: std::collections::BTreeSet<UnitId> = lost.iter().copied().chain(spoofed.iter().filter(|(_, s)| !s.noticed).map(|(u, _)| *u)).collect();
+        spoofed.retain(|u, _| still.contains(u));
+        let mut g = self.world.resource_mut::<GnssJam>();
+        g.lost = lost;
+        g.spoofed = spoofed;
+        g.events.extend(events);
+        let n = g.events.len();
+        if n > 200 { g.events.drain(..n - 200); }
     }
 
     /// Takes the active jamming sources (every 10 s, with the space checks): jammers switched on
@@ -220,9 +403,7 @@ impl Engine {
     /// (the engine of before: guided weapons as precise as published).
     pub fn gnss_quality(&self, side: u8, lat: f64, lon: f64) -> GnssQuality {
         if !self.space_enabled() { return GnssQuality::Good; }
-        let g = self.world.resource::<GnssGrid>();
-        if g.minute.is_none() { return GnssQuality::Good; }
-        GnssQuality::of(g.sats.get(&side).map_or(0, |row| row[g.cell(lat, lon)]))
+        quality_at(self.world.resource::<GnssGrid>(), side, lat, lon)
     }
 
     /// Satellites in view for a side at a point (rad), from the current grid.
@@ -258,6 +439,20 @@ mod tests {
         assert_eq!(jam_intensity(30_000.0, 30_000.0), 0.0);
         assert_eq!(jam_intensity(40_000.0, 30_000.0), 0.0);
         assert_eq!(jam_intensity(5.0, 0.0), 0.0);
+    }
+
+    #[test]
+    fn guided_cep_moves_towards_inertial() {
+        // JDAM: 5 m with GPS; jammed after 60 s of flight: 18 m inertial; half jammed: 11.5 m.
+        assert_eq!(degraded_cep(5.0, 0.0, 60.0), 5.0);
+        assert!((degraded_cep(5.0, 1.0, 60.0) - 18.0).abs() < 1e-9);
+        assert!((degraded_cep(5.0, 0.5, 60.0) - 11.5).abs() < 1e-9);
+        // A short flight never makes the weapon better than its published CEP.
+        assert_eq!(degraded_cep(5.0, 1.0, 5.0), 5.0);
+        assert_eq!(degradation(0.0, GnssQuality::Good, 0), 0.0);
+        assert_eq!(degradation(0.0, GnssQuality::Poor, 0), 1.0);
+        assert_eq!(degradation(0.1, GnssQuality::Moderate, 0), 0.25);
+        assert_eq!(degradation(1.0, GnssQuality::Good, 2), 0.5);
     }
 
     #[test]

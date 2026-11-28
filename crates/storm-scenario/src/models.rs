@@ -388,6 +388,8 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
     let gj: Vec<storm_core::engine::gnss::GnssJammer> = p.sensors.iter().filter_map(|k| base.sensors.iter().find(|s| &s.key == k))
         .filter_map(gnss_jammer).collect();
     e.fit_gnss_jammers(unit, gj)?;
+    // Uncrewed aircraft (lot P11.5.f): inertial drift without satellites.
+    if p.crew.as_ref().is_some_and(|c| c.value == 0) && e.unit(unit).is_some_and(|u| matches!(u.motion, storm_core::engine::Motion::Air(_))) { e.set_gnss_drone(unit); }
     // ESM able to intercept communications (lot P7.7): a band reaching down to 500 MHz or below
     // (ship ESM, communications monitors, direction finders), not the radar warning receivers.
     for k in &p.sensors {
@@ -424,7 +426,9 @@ pub fn gnss_jammer(s: &storm_data::Sensor) -> Option<storm_core::engine::gnss::G
     let rest = s.kind.strip_prefix("gnss-jammer")?;
     let num = |tag: &str| rest.split('-').find_map(|p| p.strip_prefix(tag)).and_then(|v| v.parse::<f64>().ok());
     let ground = s.range_max.as_ref().map_or(0.0, |r| r.value);
-    Some(storm_core::engine::gnss::GnssJammer { range_ground: ground, range_air: num("air").unwrap_or(ground), spoof_offset: num("spoof").unwrap_or(0.0), on: false })
+    let frequency = s.frequency.as_ref().map_or(1.4e9, |f| 0.5 * (f.value.0 + f.value.1));
+    Some(storm_core::engine::gnss::GnssJammer { range_ground: ground, range_air: num("air").unwrap_or(ground), spoof_offset: num("spoof").unwrap_or(0.0), on: false,
+        power: s.peak_power.as_ref().map_or(0.0, |p| p.value), frequency })
 }
 
 /// An ECM set that jams communications rather than radars (lot P7.5): named so in the imported source, or

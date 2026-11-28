@@ -1125,7 +1125,7 @@ type CommEmitters = BTreeMap<UnitId, Vec<(Emitter, (f64, f64))>>;
 pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModels>, fits: Res<Fits>, sigs: Res<Signatures>,
                      weather: Res<super::WeatherData>, epoch: Res<super::Epoch>, land: Res<super::LandData>, acoustics: Res<Acoustics>, los: Res<LosMemo>,
                      jammers: Res<Jammers>, bf: Res<super::combat::Battlefield>, mut pics: ResMut<Pictures>, mut comms: ResMut<super::comms::Comms>,
-                     air: Res<super::AirModels>) {
+                     air: Res<super::AirModels>, gjam: Res<super::gnss::GnssJam>) {
     let t = clock.tick;
     let second = t.0 / 100;
     // Units in id order, with their domain; a grid of the alive ones.
@@ -1177,6 +1177,10 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                     let band = if j.band == (0.0, 0.0) { (3e7, 3e9) } else { j.band };
                     out.entry(*id).or_default().push((Emitter { peak_power: j.erp, gain_dbi: 0.0, frequency: 0.5 * (band.0 + band.1), sector: math::PI }, band));
                 }
+            }
+            // GNSS jammers switched on (lot P11.5.h), in their band, units of living units only.
+            for id in gjam.jammers.keys().filter(|id| units.iter().any(|u| u.id == **id && u.alive)) {
+                for e in super::gnss::emitters_of(&gjam, *id) { out.entry(*id).or_default().push(e); }
             }
         }
         out

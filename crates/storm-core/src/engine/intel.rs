@@ -493,6 +493,8 @@ impl Engine {
                         v.push((sense::Emitter { peak_power: j.erp, gain_dbi: 0.0, frequency: 0.5 * (band.0 + band.1), sector: math::PI }, false));
                     }
                 }
+                // GNSS jammers switched on (lot P11.5.h).
+                for (e, _) in super::gnss::emitters_of(self.world.resource::<super::gnss::GnssJam>(), u.id) { v.push((e, false)); }
                 if !v.is_empty() { emitters.insert(u.id, v); }
             }
         }

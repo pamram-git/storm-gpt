@@ -453,7 +453,7 @@ fn sensor(t: &Table) -> Sensor {
         return Sensor {
             key: format!("dbs:sensor:{}", s(t, "key")), name: s(t, "name").to_string(),
             kind: format!("gnss-jammer-air{:.0}-spoof{:.0}", air, v("spoof_offset")),
-            range_max: traced(t, "range_max"), peak_power: None, frequency: band, detail: None, reference_range: None,
+            range_max: traced(t, "range_max"), peak_power: traced(t, "peak_power"), frequency: band, detail: None, reference_range: None,
         };
     }
     Sensor {
@@ -921,10 +921,18 @@ fn weapon(ns: &str, t: &Table) -> Weapon {
         source: r.source.clone(),
         confidence: r.confidence,
     });
+    // Lot P11.5.e: a weapon guided by satellite navigation carries "-gnss<r>" in its kind, with
+    // r its resistance to jamming (0 to 3, playful rule gnss-guided-v1): 2 when the published
+    // guidance adds a navigation independent of satellites (terrain matching, scene matching,
+    // radar altimeter) or a controlled-pattern antenna (Kometa), 0 otherwise.
+    let gtxt = t.get("guidance").and_then(|q| q.get("value")).and_then(Value::as_str).unwrap_or("").to_lowercase();
+    let gnss = ["gps", "gnss", "glonass", "satellite"].iter().any(|k| gtxt.contains(k));
+    let resist = if ["terrain", "terprom", "tercom", "dsmac", "kometa", "altimeter"].iter().any(|k| gtxt.contains(k)) { 2 } else { 0 };
+    let kind = if gnss { format!("{}-gnss{resist}", s(t, "kind")) } else { s(t, "kind").to_string() };
     Weapon {
         key: format!("dbs:{ns}:{}", s(t, "key")),
         name: s(t, "name").to_string(),
-        kind: s(t, "kind").to_string(),
+        kind,
         range_air_max: None,
         range_surface_max: range,
         range_land_max: None,

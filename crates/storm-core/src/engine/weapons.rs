@@ -890,7 +890,7 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>,
                    sigs: Res<sense::Signatures>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>, air: Res<super::AirModels>,
-                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs, loiter, vehicles, hulls): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>, Res<Loiterers>, Res<super::combat::Vehicles>, Res<super::damage::Hulls>), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
+                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs, loiter, vehicles, hulls, (gjam, ggrid, gspace)): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>, Res<Loiterers>, Res<super::combat::Vehicles>, Res<super::damage::Hulls>, (Res<super::gnss::GnssJam>, Res<super::gnss::GnssGrid>, Res<super::space::Space>)), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
     let t = clock.tick;
     // Nothing to do (the usual case outside combat): no round in flight, no salvo, nothing to reload.
     let busy = !mun.live.is_empty() || !mun.decoys.is_empty() || arsenals.0.values().any(|a| a.launchers.iter().any(|l| l.salvo.is_some() || l.loading.is_some()
@@ -1146,6 +1146,17 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
     }
     for e in seeker_events { log.push(e); }
     let mut intercepted: Vec<u32> = Vec::new();
+    // Lot P11.5.e: a satellite-guided weapon under jamming, or without a fix, falls back on its
+    // inertial guidance (only with space on; nothing changes otherwise).
+    let gnss_cep = |m: &Munition, cep: f64, lat: f64, lon: f64| -> f64 {
+        match gjam.guided.get(&m.weapon) {
+            Some(&resist) if gspace.enabled => {
+                let k = super::gnss::degradation(super::gnss::jamming_at(&gjam, lat, lon, true), super::gnss::quality_at(&ggrid, m.side, lat, lon), resist);
+                super::gnss::degraded_cep(cep, k, t.0.saturating_sub(m.launched.0) as f64 * crate::time::TICK_S)
+            }
+            _ => cep,
+        }
+    };
     for (mid, arrived) in ended {
         let Some(m) = mun.live.remove(&mid) else { continue };
         if let Err(why) = arrived { log.push(Event::Lost { t, munition: mid, why }); continue; }
@@ -1153,7 +1164,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         // harms every ground unit within reach, whatever its side.
         if let Some(wm) = models.0.get(m.weapon as usize).filter(|w| w.kind == WeaponKind::Indirect) {
             let draw = |k: u64| crate::rng::uniform(clock.seed, crate::rng::Stream::Kill, mid as u64, 0xFFFE_0000, k);
-            let sigma = indirect_cep(wm.cep, m.impulse) / 1.1774;
+            let sigma = gnss_cep(&m, indirect_cep(wm.cep, m.impulse), m.lat, m.lon) / 1.1774;
             let r = sigma * math::sqrt(-2.0 * math::ln(draw(0).max(1e-12)));
             let (blat, blon) = super::motion::destination(m.lat, m.lon, math::TAU * draw(1), r);
             let reach = blast_reach(wm.explosive);
@@ -1253,7 +1264,23 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             let (reach, cep) = if m.domain == 1 { (HIT_RADIUS_SURFACE, if wm.cep[1] > 0.0 { wm.cep[1] } else { wm.cep[0] }) }
                 else { (HIT_RADIUS_LAND.max(wm.lethal_radius).max(footprint(id) + wm.lethal_radius), wm.cep[0]) };
             let cep = if cep > 0.0 { cep } else { LAND_STRIKE_CEP };
+            let cep = gnss_cep(&m, cep, u.lat, u.lon);
             let (miss, o) = bomb_fall(0.0, cep, reach, draw(0));
+            (miss, o, None, 1)
+        } else if let Some(k) = (!is_air && gspace.enabled).then(|| gjam.guided.get(&m.weapon).map(|&r|
+                super::gnss::degradation(super::gnss::jamming_at(&gjam, u.lat, u.lon, true), super::gnss::quality_at(&ggrid, m.side, u.lat, u.lon), r))).flatten().filter(|k| *k > 0.0) {
+            // Lot P11.5.e: a satellite-guided missile or bomb flown to a surface or ground target
+            // under jamming (or without a fix): its impact is drawn around the target with its
+            // published CEP moved towards that of its inertial guidance.
+            let dom = sense::domain_of(u);
+            let reach = if dom & LAND != 0 { HIT_RADIUS_LAND.max(wm.lethal_radius).max(footprint(id) + wm.lethal_radius) } else { HIT_RADIUS_SURFACE };
+            let cep = if wm.cep[0] > 0.0 { wm.cep[0] } else { super::gnss::GNSS_CEP_DEFAULT };
+            let cep = super::gnss::degraded_cep(cep, k, t.0.saturating_sub(m.launched.0) as f64 * crate::time::TICK_S);
+            // Lot P11.5.d: under spoofing, the weapon flies to a false point, off by the offset
+            // reduced by a quarter per point of resistance.
+            let resist = gjam.guided.get(&m.weapon).copied().unwrap_or(0);
+            let bias = super::gnss::spoof_at(&gjam, clock.seed, u.lat, u.lon, true).map_or(0.0, |(off, _)| off * (1.0 - 0.25 * f64::from(resist.min(3))));
+            let (miss, o) = bomb_fall(bias, cep, reach, draw(0));
             (miss, o, None, 1)
         } else if let Some(p) = &wm.kin {
             let (_, rho) = missile::atmosphere(m.alt);
@@ -1290,7 +1317,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                     // of its lethal radius, as the burst of a torpedo under the keel.
                     let reach = if dom & LAND != 0 { hit_r.max(wm.lethal_radius).max(footprint(id) + wm.lethal_radius) }
                         else if dom == SUBSURFACE { hit_r.max(0.6 * wm.lethal_radius) } else { hit_r };
-                    let (miss, o) = bomb_fall(cpa, if cep > 0.0 { cep } else { 50.0 }, reach, draw(0));
+                    let (miss, o) = bomb_fall(cpa, gnss_cep(&m, if cep > 0.0 { cep } else { 50.0 }, u.lat, u.lon), reach, draw(0));
                     (miss, o, None, 1)
                 }
                 WeaponKind::Torpedo if !is_air => {

@@ -149,12 +149,13 @@ pub struct GnssZoneSpec {
 /// Background GNSS jamming of Kaliningrad (lot P11.5.c, playful values, class E from public
 /// reports): centre of the oblast; 150 km against ground receivers (disturbances reported in
 /// Klaipeda, 50 km beyond the border, Reuters May 2026); 400 km against aircraft (Lithuanian
-/// regulator, LRT March 2026: "can affect aircraft at distances exceeding 400 kilometres");
-/// spoofing reported since 2025 (Defense News, July 2025), offset 5 km (validated range 1-10 km).
+/// regulator, LRT March 2026: "can affect aircraft at distances exceeding 400 kilometres").
+/// Jamming only: the spoofing reported since 2025 (Defense News, July 2025) targets civil
+/// receivers; military weapons and drones are left to the jammers that spoof (Pole-21).
 pub fn kaliningrad_zone() -> storm_core::engine::gnss::GnssZone {
     use storm_core::math::DEG;
     storm_core::engine::gnss::GnssZone { name: "Kaliningrad".into(), lat: 54.71 * DEG, lon: 20.51 * DEG,
-        range_ground: 150_000.0, range_air: 400_000.0, spoof_offset: 5_000.0 }
+        range_ground: 150_000.0, range_air: 400_000.0, spoof_offset: 0.0 }
 }
 
 /// Satellite systems added to or removed from a side (lot P11.2).
