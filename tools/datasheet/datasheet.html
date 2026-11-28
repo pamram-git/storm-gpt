@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STORM technical data sheet</title>
+<meta name="description" content="STORM, Simulation of Theater Operations, Realistic & Multidomains: technical data sheet, version {{version}}.">
+<script>try{var t=localStorage.getItem('storm.sheet.theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<style>
+/* VOICE   a manufacturer's data sheet: precise and sober, every figure checkable, limits stated
+   IDEA    the spec sheet of a weapon system in the STORM graphite charter, with the product itself on show
+   PICTURE real screens of the application, then one drawing per mechanism, computed where possible
+   COLOR   graphite ground, steel blue for friendly, ochre for links and proofs, brick for hostile
+   TYPE    Michroma for section titles (the logo's echo), IBM Plex Sans Condensed for everything else
+   LAYOUT  hero with the live map; why; one engagement end to end; playing; ten domains; data; validation; scope; specs; FAQ */
+/*FONTS*/
+:root{--bg:#16181b;--surface:#1e2125;--raise:#24282d;--ink:#dfe1e4;--muted:#a6abb1;--line:#363b41;--accent:#86a6bf;--accent-soft:#232d36;--amber:#c7a458;--ok:#93ae84;--track:#2c3035;--mark:#b9c0c8;--hostile:#c9705f;--head:#eceef0;color-scheme:dark;
+--f-body:"STORM Plex","IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;--f-title:"STORM Michroma","Michroma","Eurostile",sans-serif}
+:root[data-theme=light]{--bg:#e4e6e8;--surface:#f3f4f5;--raise:#ffffff;--ink:#16181b;--muted:#4b5360;--line:#c3c7cc;--accent:#41607a;--accent-soft:#dbe4ec;--amber:#7f6326;--ok:#4f6b44;--track:#d3d6da;--mark:#4d5663;--hostile:#9b4a3c;--head:#101214;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body);font-variant-numeric:tabular-nums;overflow-x:clip}
+a{color:var(--accent)}
+.band{padding:clamp(30px,4.2vw,60px) max(5vw,16px)}
+.band.alt{background:var(--surface);border-block:1px solid var(--line)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{color:var(--head);margin:0}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.06;letter-spacing:-.015em;font-weight:600;text-wrap:balance}
+h2{font-family:var(--f-title);font-weight:400;font-size:clamp(16px,1.6vw,19px);letter-spacing:.12em;text-transform:uppercase;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:18px}
+h3{font-size:17px;font-weight:600;margin:0 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+.kicker{font-family:var(--f-title);font-size:12px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
+.lede{font-size:18px;color:var(--head);max-width:66ch}
+.muted{color:var(--muted)}
+.note{font-size:13px;color:var(--muted)}
+/* navigation */
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+nav .bar{display:flex;align-items:center;gap:8px;padding:6px max(5vw,16px)}
+nav .links{display:flex;gap:2px;overflow-x:auto;white-space:nowrap;flex:1;scrollbar-width:thin}
+nav a{flex:none;color:var(--muted);text-decoration:none;padding:8px 10px;font-size:14px;min-height:40px;display:flex;align-items:center}
+nav a:hover,nav a:focus-visible{color:var(--head);outline:1px solid var(--line)}
+nav a.on{color:var(--head);box-shadow:inset 0 -2px var(--accent)}
+button{font:inherit;color:inherit}
+.theme{flex:none;display:flex;border:1px solid var(--line)}
+.theme button{background:none;border:0;padding:8px 12px;min-height:40px;cursor:pointer;color:var(--muted);font-size:14px}
+.theme button[aria-pressed=true]{background:var(--accent-soft);color:var(--head)}
+.theme button:focus-visible,.seg button:focus-visible,.steps button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* corner marks of the charter */
+.corner{position:relative}
+.corner::before,.corner::after{content:"";position:absolute;width:12px;height:12px;pointer-events:none;z-index:1}
+.corner::before{top:-1px;left:-1px;border-top:2px solid var(--mark);border-left:2px solid var(--mark)}
+.corner::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--mark);border-right:2px solid var(--mark)}
+/* hero */
+.logo{width:min(300px,64%);height:auto;display:block;color:var(--head);margin-bottom:22px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(22px,3vw,48px);align-items:center}
+.hero .lede{margin:14px 0 20px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.figs div{background:var(--surface);padding:12px 14px}
+.figs b{display:block;font-size:clamp(22px,2.3vw,30px);line-height:1.1;color:var(--head);font-weight:600;white-space:nowrap}
+.figs span{font-size:13px;color:var(--muted);display:block;margin-top:4px}
+.shot{border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.shot img{display:block;width:100%;height:auto}
+:root[data-theme=light] .th-dark,:root:not([data-theme=light]) .th-light{display:none!important}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px;max-width:80ch}
+/* grids and cards */
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.grid-wide{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,40px);align-items:start}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--raise);border:1px solid var(--line);padding:16px 18px}
+.card p{font-size:15px;margin:0 0 8px}
+.card p:last-child{margin-bottom:0}
+.proof{font-size:14px;color:var(--ink);border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+.proof b{color:var(--amber);font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:12px;margin-right:6px}
+.big{font-size:30px;font-weight:600;color:var(--head);line-height:1;margin:2px 0 8px;display:block}
+.aud{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.aud .card h3{display:flex;justify-content:space-between;gap:8px}
+.aud .card h3 span{font-weight:400;color:var(--muted);font-size:14px}
+ul.ticks{margin:0;padding:0;list-style:none}
+ul.ticks li{padding:4px 0 4px 18px;position:relative;font-size:15px}
+ul.ticks li::before{content:"";position:absolute;left:2px;top:12px;width:8px;height:2px;background:var(--accent)}
+/* spec lists */
+ul.spec{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+ul.spec li{display:grid;grid-template-columns:minmax(8.5em,11em) minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+ul.spec li>b{color:var(--head);font-weight:600}
+details.more{margin-top:14px;border:1px solid var(--line);background:var(--surface)}
+.band.alt details.more{background:var(--bg)}
+details.more>summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--head);list-style:none;display:flex;justify-content:space-between;gap:10px;min-height:44px;align-items:center}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"+";font-family:var(--f-title);color:var(--accent)}
+details.more[open]>summary::after{content:"–"}
+details.more>summary span{font-weight:400;color:var(--muted);font-size:14px;margin-left:auto}
+details.more>ul.spec{margin:0 14px 12px}
+summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* domain index */
+.dix{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:8px}
+.dix a{background:var(--raise);padding:12px 14px;text-decoration:none;color:var(--ink);display:block;min-height:44px}
+.dix a b{display:block;color:var(--head);font-weight:600}
+.dix a span{font-size:13px;color:var(--muted)}
+.dix a:hover,.dix a:focus-visible{background:var(--accent-soft);outline:none}
+.dom{padding-top:clamp(26px,3.4vw,44px);margin-top:clamp(26px,3.4vw,44px);border-top:1px solid var(--line)}
+.dom h3.t{font-family:var(--f-title);font-weight:400;font-size:15px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+.dom .lede{font-size:17px;margin-bottom:14px}
+/* diagrams */
+.dg{overflow-x:auto;border:1px solid var(--line);background:var(--raise);padding:12px}
+.dg svg{display:block;width:100%;min-width:540px;height:auto;color:var(--ink)}
+.dg text,.tank text{font-family:var(--f-body);font-size:14px;fill:currentColor}
+.dg .t-head{font-weight:600;fill:var(--head)}
+.dg .t-mut{fill:var(--muted);font-size:13px}
+.box{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+.box-a{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.ln{stroke:currentColor;stroke-width:1.5;fill:none}
+.ln-a{stroke:var(--amber);stroke-width:2;fill:none}
+.fig{position:relative;border:1px solid var(--line);background:var(--raise)}
+.fig svg{display:block;width:100%;height:auto}
+.fig text{font-family:var(--f-body);font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--raise);stroke-width:4px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}
+.ctl label{color:var(--muted)}
+.ctl input[type=range]{flex:1;min-width:160px;accent-color:var(--amber);min-height:32px}
+.ctl output{color:var(--head);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line)}
+.seg button{background:none;border:0;padding:8px 12px;min-height:40px;cursor:pointer;color:var(--muted);font-size:14px}
+.seg button[aria-pressed=true]{background:var(--accent-soft);color:var(--head)}
+/* kill chain */
+.steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.steps button{background:var(--raise);border:0;padding:12px 10px;text-align:left;cursor:pointer;min-height:64px;position:relative}
+.steps button b{display:block;font-family:var(--f-title);font-weight:400;font-size:11px;letter-spacing:.14em;color:var(--muted)}
+.steps button span{display:block;font-weight:600;color:var(--head);font-size:15px;margin-top:2px}
+.steps button[aria-selected=true]{background:var(--accent-soft)}
+.steps button[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--accent)}
+.stage{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(18px,2.6vw,36px);border:1px solid var(--line);border-top:0;background:var(--raise);padding:18px 20px}
+.stage h3{font-size:20px}
+.stage .where{font-size:13px;color:var(--muted);margin-bottom:10px}
+.stage dl{margin:0;display:grid;gap:12px}
+.stage dt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.stage dt.fail{color:var(--amber)}
+.stage dd{margin:2px 0 0;font-size:15px;max-width:62ch}
+.stage .side img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.stage .side .ill{border:1px solid var(--line);background:var(--surface)}
+.stage .nav{display:flex;gap:8px;margin-top:14px}
+.stage .nav button{background:none;border:1px solid var(--line);padding:8px 14px;min-height:40px;cursor:pointer}
+.stage .nav button:hover{border-color:var(--accent)}
+/* rows and bars */
+.rows{border:1px solid var(--line);background:var(--raise);padding:14px 16px}
+.row{display:grid;grid-template-columns:minmax(7em,10em) minmax(0,1fr) 5.4em;gap:10px;align-items:center;padding:4px 0;font-size:14px}
+.row .v{text-align:right;white-space:nowrap;color:var(--head)}
+.track{position:relative;height:16px;background:var(--track)}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+.track .pen{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--amber)}
+.rows h3{font-size:15px;margin:10px 0 4px}
+.rows h3:first-child{margin-top:0}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--muted);margin-top:10px}
+.key i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px}
+.cls{display:inline-block;font-size:11px;font-weight:600;border:1px solid var(--line);padding:0 4px;margin-left:6px;color:var(--muted);vertical-align:1px}
+.cov .bar{display:flex;height:16px;background:var(--track)}
+.cov .bar i{display:block;height:100%}
+.tl{border:1px solid var(--line);background:var(--raise);padding:14px 16px}
+.tl .r{display:grid;grid-template-columns:minmax(9em,13em) minmax(0,1fr);gap:10px;align-items:center;padding:3px 0;font-size:14px}
+.tl .bar{position:relative;height:14px;background:var(--track)}
+.tl .bar i{position:absolute;top:0;bottom:0;background:var(--accent);min-width:2px}
+.tl .bar i.red{background:var(--hostile)}
+.tl .ax{display:grid;grid-template-columns:minmax(9em,13em) minmax(0,1fr);gap:10px;font-size:12px;color:var(--muted);margin-top:4px}
+.tl .ax div{display:flex;justify-content:space-between}
+/* armor */
+.armor{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:center;padding:14px 16px}
+.tank svg{display:block;width:100%;height:auto;max-width:340px;margin:0 auto}
+.tank .face{stroke:var(--bg);stroke-width:3}
+.tank .lbl{font-size:13px;fill:var(--head);paint-order:stroke;stroke:var(--raise);stroke-width:3px}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--head);font-weight:600;border-bottom:2px solid var(--line)}
+td:first-child{color:var(--head);font-weight:600}
+td.num{white-space:nowrap;text-align:right}
+th.num{text-align:right}
+.scroll{overflow-x:auto}
+.gap-ok{color:var(--ok);font-weight:600}
+/* scope */
+.lim{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.lim li{list-style:none;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lim li b{color:var(--head)}
+.lim{margin:0;padding:0;border-top:1px solid var(--line)}
+/* FAQ */
+.faq details{border-bottom:1px solid var(--line)}
+.faq details:first-child{border-top:1px solid var(--line)}
+.faq summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--head);min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--f-title);color:var(--accent)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{font-size:15px;margin:0 0 12px}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer p{max-width:none}
+@media(max-width:1000px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))}.dix{grid-template-columns:repeat(3,minmax(0,1fr))}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.hero,.grid2,.grid-wide,.stage,.aud{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.lim{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid3,.grid4{grid-template-columns:minmax(0,1fr)}.dix{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}ul.spec li{grid-template-columns:minmax(0,1fr);gap:2px}.row{grid-template-columns:minmax(0,1fr) 5em}.row .track{grid-column:1/-1;grid-row:2}.tl .r,.tl .ax{grid-template-columns:minmax(0,1fr)}.tl .ax>span{display:none}.armor{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;text-align:left}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);font-weight:400}nav .theme button{padding:8px 9px}}
+@media print{
+:root{--bg:#fff;--surface:#f4f5f6;--raise:#fff;--ink:#111;--muted:#444;--line:#bbb;--accent:#41607a;--accent-soft:#e3eaf0;--amber:#7f6326;--ok:#4f6b44;--track:#ddd;--mark:#555;--hostile:#9b4a3c;--head:#000;color-scheme:light}
+nav,.stage .nav,.ctl{display:none!important}
+.band{padding:18px 0}
+.th-light{display:block!important}.th-dark{display:none!important}
+section,figure,.card,tr{break-inside:avoid}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="in hero">
+<div>
+<svg class="logo" viewBox="-40 -40 2009 312" role="img" aria-label="STORM"><path d="__LOGO__" fill="currentColor" fill-rule="evenodd"/></svg>
+<div class="kicker">Technical data sheet · version {{version}}</div>
+<h1>Theater warfare, computed from physics and published data</h1>
+<p class="lede">STORM (Simulation of Theater Operations, Realistic &amp; Multidomains) runs a joint campaign in space, in the air, on land, at sea and under the sea on a single clock. Detection, flight, penetration and damage come from physical models fed by a sourced equipment database, and every run replays bit for bit.</p>
+<div class="figs">
+<div><b>2 × 1,000</b><span>units in one theater, AI against AI, in a built-in scenario</span></div>
+<div><b>{{bench_speed}}× real time</b><span>{{bench_units}} units on a 32-thread desktop</span></div>
+<div><b>{{pc_pct}} %</b><span>of {{values}} equipment values published or computed</span></div>
+<div><b>Bit for bit</b><span>same run on Windows and Linux, on 1 to 32 threads</span></div>
+</div>
+</div>
+<figure>
+<div class="shot corner">
+<img class="th-dark" src="__IMG_tactical_night__" width="1400" height="788" alt="STORM main window at night over the Baltic: missions drawn as circles, contacts with their labels, missiles in flight, a bearing-only contact">
+<img class="th-light" src="__IMG_carrier_day__" width="1400" height="788" alt="STORM main window by day over the Baltic: a carrier group with its escorts, fighters on combat air patrol and an airborne early warning aircraft">
+</div>
+<figcaption class="th-dark">The application at night, Baltic, in a 2 × 1,000-unit AI-against-AI scenario. What the map shows is what one side measured: contacts with their labels, a bearing-only track (C12), missiles in flight, missions.</figcaption>
+<figcaption class="th-light">The application by day, Baltic: a carrier group has launched its combat air patrol and its early warning aircraft, catapult by catapult; deck cycles and sea-state limits are modeled.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav aria-label="Sections"><div class="bar">
+<div class="links">
+<a href="#why">Why STORM</a><a href="#chain">One engagement</a><a href="#play">Playing</a><a href="#domains">Domains</a><a href="#data">Data</a><a href="#validation">Validation</a><a href="#fidelity">Fidelity</a><a href="#scope">Scope</a><a href="#specs">Specifications</a><a href="#faq">FAQ</a>
+</div>
+<div class="theme" role="group" aria-label="Theme"><button type="button" data-t="dark" aria-pressed="true">Night</button><button type="button" data-t="light" aria-pressed="false">Day</button></div>
+</div></nav>
+
+<main>
+
+<section class="band" id="why"><div class="in">
+<h2>Why STORM</h2>
+<div class="grid4">
+<div class="card corner"><h3>Physics you can check</h3><p>A probability of detection or kill is the result of a geometry and a signature, never a number typed in. The damage model was calibrated on documented losses.</p><p class="proof"><b>Proof</b>1.11 Exocet hits to put HMS Sheffield out of action (actual: 1); 2.14 Neptune hits to sink the Moskva (actual: 2).</p></div>
+<div class="card corner"><h3>Data with a pedigree</h3><p>Every equipment value carries a class and a source: published, computed by a named model, estimated by analogy, or unknown. No value comes from a game database.</p><p class="proof"><b>Proof</b>{{p}} published, {{c}} computed by {{models}} models, {{e}} estimated; {{sources}} sources in one register.</p></div>
+<div class="card corner"><h3>Fog of war by construction</h3><p>A side sees tracks built from noisy measurements and delivered over its own networks, late. Close formations merge, contacts swap, bearings need a maneuver to give a position.</p><p class="proof"><b>Proof</b>an automated test shows that an enemy out of reach changes nothing in a side's picture, bit for bit.</p></div>
+<div class="card corner"><h3>Reproducible to the bit</h3><p>The same scenario, seed and orders give the same run on any machine and any number of cores. Every save resumes identically; every engagement can be audited.</p><p class="proof"><b>Proof</b>each version must reproduce the reference fingerprints on Windows and on Linux before it is accepted.</p></div>
+</div>
+<div class="aud">
+<div class="card"><h3>For analysts and wargame designers <span>professional use</span></h3>
+<ul class="ticks"><li>assumptions you can trace to a source or a model, value by value</li><li>deterministic runs: a result can be replayed, checked and compared</li><li>an AI that sees only what its side knows and logs the reason for each decision</li><li>a headless command line for batch runs, benches and checks</li></ul></div>
+<div class="card"><h3>For wargamers <span>the game</span></h3>
+<ul class="ticks"><li>a living theater: two AIs, day and night, weather fronts, satellites overhead</li><li>real platforms, each with its photograph, sensors, weapons and armor</li><li>uncertainty that comes from the sensors, not from hidden dice</li><li>missions to plan, orders that take time, ships that burn and flood</li></ul></div>
+</div>
+</div></section>
+
+<section class="band alt" id="chain"><div class="in">
+<h2>One engagement, end to end</h2>
+<p class="lede">Every link of the chain is a model of its own, and every link can break. Follow an illustrative anti-ship strike over the Baltic, from the satellite pass to the debriefing.</p>
+<div class="steps" role="tablist" aria-label="Stations of the engagement" id="steps"></div>
+<div class="stage" role="tabpanel" id="stage" aria-live="polite"></div>
+</div></section>
+
+<section class="band" id="play"><div class="in grid-wide">
+<div>
+<h2>Playing STORM</h2>
+<p class="lede">You command one side of a theater. You set missions for groups and give orders to units; the engine flies, sails and drives them with the orders a player would give, through the side's networks and with their delays.</p>
+<ul class="spec">
+<li><b>Time</b><span>pause; compression ×1, ×2, ×5, ×15, ×30, ×60 and as fast as the machine allows; run until a given time; automatic stops on events of your choice (new contact, missile launch, enemy satellite overhead…)</span></li>
+<li><b>Orders</b><span>go to, attack, attack with a chosen weapon, hold fire, leave a mission; speed and heading by the unit card; rules of engagement per side, per domain and per unit; emission control from silent to all active</span></li>
+<li><b>Missions</b><span>combat air patrol, sweep, strike, escort, suppression of air defenses, reconnaissance, air resupply; surface and anti-submarine patrol, mine laying, replenishment at sea; land attack, defense, delaying action; delayed departures for second waves</span></li>
+<li><b>Windows</b><span>unit card, order of battle, contacts, engagement log, missions, objectives and phases, doctrine and rules of engagement, unit reasoning, formation view, losses, space; command palette (Ctrl+K) for every action</span></li>
+<li><b>Map</b><span>offline MapLibre map with relief, 3D view and globe; APP-6 or NTDS symbols; graphite night and day themes; English or French</span></li>
+<li><b>Editors</b><span>scenario, missions, formations, objectives, weather; forces from the database, air bases with stocks, AI settings, ends</span></li>
+<li><b>Debriefing</b><span>verdict, objectives, losses, engagement log, and the AI's intentions revealed</span></li>
+</ul>
+</div>
+<figure>
+<div class="shot corner"><img class="th-dark" src="__IMG_orkan__" width="470" height="560" alt="Unit card of the Polish ship Orkan: photograph with its credit, type, task, position, speed, sensors, reflexes, network, order delays, communications and weapons"><img class="th-light" src="__IMG_cdg__" width="470" height="560" alt="Unit card of the carrier Charles de Gaulle in the day theme: photograph with its credit, sensors, network root, Link 16, weapons"></div>
+<figcaption>The unit card: photograph (freely licensed, credited), sensors and their state, the unit's place in the network and its order delays, weapons with rounds left.</figcaption>
+</figure>
+</div></section>
+
+<section class="band alt" id="domains"><div class="in">
+<h2>Domains</h2>
+<p>Each domain in brief, then its technical detail on request.</p>
+<div class="dix">
+<a href="#d-sensors"><b>Sensors</b><span>radar, ESM, optics, sonar, picture</span></a>
+<a href="#d-weapons"><b>Weapons</b><span>flight, guidance, end game</span></a>
+<a href="#d-land"><b>Land</b><span>armor, fire, terrain, roads</span></a>
+<a href="#d-naval"><b>Naval</b><span>compartments, mines, carriers</span></a>
+<a href="#d-air"><b>Air</b><span>energy model, fuel, bases</span></a>
+<a href="#d-space"><b>Space</b><span>orbits, passes, imaging</span></a>
+<a href="#d-c2"><b>Command</b><span>networks, delays, formations</span></a>
+<a href="#d-ew"><b>Electronic warfare</b><span>jamming, emissions, listening</span></a>
+<a href="#d-log"><b>Logistics</b><span>fuel, stocks, resupply</span></a>
+<a href="#d-ai"><b>AI</b><span>three levels, honest</span></a>
+</div>
+
+<div class="dom grid2" id="d-sensors">
+<div>
+<h3 class="t">Sensors and the tactical picture</h3>
+<p class="lede">A detection is a noisy measurement, a position or a bearing alone, never the target itself. Each sensor kind has its own physics and is drawn once per scan.</p>
+<ul class="spec">
+<li><b>Radar</b><span>fluctuating target, horizon, terrain masking, clutter, Doppler notch, rain, jamming</span></li>
+<li><b>Passive ESM</b><span>hears a radar far beyond the radar's own range; bearing only</span></li>
+<li><b>Optics and infrared</b><span>real illumination by sun and moon, visibility, cloud; thermal channels need no light</span></li>
+<li><b>Sonar</b><span>sound bent by the real sea's layers, shadow zones, ambient noise</span></li>
+<li><b>Picture</b><span>tracks built from measurements, with merged contacts, swaps and ageing</span></li>
+</ul>
+<details class="more"><summary>Technical detail <span>models and parameters</span></summary>
+<ul class="spec">
+<li><b>Radar</b><span>Swerling 1 target, false-alarm probability 10⁻⁶; reference range against 5 m² from published ranges normalized by the radar equation; cross-section by aspect and elevation; 4/3-earth horizon, terrain and cover masking, rain attenuation, sea and ground clutter, Doppler notch; noise jamming through main lobe and side lobes</span></li>
+<li><b>ESM</b><span>one-way link budget from the target's strongest emitter</span></li>
+<li><b>Optics</b><span>illumination in lux, meteorological visibility, cloud layers, magnification; Johnson criteria for detection and recognition ranges</span></li>
+<li><b>Sonar</b><span>ray tracing (121 rays) through monthly sound-speed profiles, surface and bottom losses, Thorp absorption, wind and traffic noise, own-ship noise; passive and active sonar equations; hull, towed, dipping and fixed arrays</span></li>
+<li><b>Association</b><span>measurements to tracks inside 4-sigma gates without knowing their source; alpha-beta filter; target motion analysis of bearings, which converges only when the observer maneuvers or several sensors cross-fix</span></li>
+<li><b>Ageing</b><span>error grows without measurement, speed is damped, tracks are dropped; the picture is shared through the networks with their delay and precision</span></li>
+</ul></details>
+</div>
+<figure>
+<div class="fig corner"><div id="radar"></div>
+<div class="ctl"><label for="rcs">Target cross-section</label><input type="range" id="rcs" min="-3" max="2" step="0.05" value="0"><output id="rcs-o" for="rcs"></output></div></div>
+<figcaption>Single-scan probability of detection against range, as a fraction of the radar's reference range against 5 m². Range scales with the fourth root of the cross-section. Move the slider: the ochre curve follows.</figcaption>
+</figure>
+</div>
+
+<div class="dom grid2" id="d-weapons">
+<div>
+<h3 class="t">Weapons and engagement</h3>
+<p class="lede">Missiles fly on their energy, guided by the side's own track; their range is what physics leaves them at launch, not a fixed number.</p>
+<ul class="spec">
+<li><b>Missiles</b><span>boost and coast, drag, energy lost in turns; sea-skimming and terminal profiles</span></li>
+<li><b>Guidance</b><span>mid-course on the side's track, data-link updates, radar, infrared, optical, anti-radiation and acoustic seekers</span></li>
+<li><b>End game</b><span>miss distance against lethal radius; chaff, flares and decoys by relative signature</span></li>
+<li><b>Ship defense</b><span>layered and automatic, fire-control channels that saturate</span></li>
+<li><b>Guns, bombs, rockets, torpedoes</b><span>dispersion, circular error, wire guidance, acoustic homing</span></li>
+</ul>
+<details class="more"><summary>Technical detail <span>models and parameters</span></summary>
+<ul class="spec">
+<li><b>Flight</b><span>point-mass energy model: boost with falling mass, then coast; air-breathers hold cruise speed on an impulse budget; drag by Mach and load factor; calibrated so that the kinematic range matches the published range</span></li>
+<li><b>Guidance</b><span>proportional navigation; updates while the shooter lives and the link holds; a missile on a wrong track flies to where the target is not</span></li>
+<li><b>End game</b><span>miss distance from geometry, seeker noise and target maneuver against the missile's remaining load factor; lethal radius from the explosive mass</span></li>
+<li><b>Ship defense</b><span>longest reach first, two interceptors at most per threat, channels limited by the fire-control radars</span></li>
+<li><b>Guns</b><span>common aiming error plus per-round dispersion; fragment velocity decay against soft targets</span></li>
+<li><b>Torpedoes</b><span>wire guidance for heavyweights, homing range set by sound propagation, burst under the keel</span></li>
+<li><b>Reach</b><span>automatic engagement only within the real kinematic reach from the launch conditions</span></li>
+</ul></details>
+</div>
+<figure>
+<div class="shot corner"><img src="__IMG_visby__" width="470" height="640" alt="Unit card of the corvette Visby after a gun duel: integrity 97 percent, fire in two zones, compartment drawing with hit and burning slices, Sea Giraffe radar out of action, unit reasoning, conduct, rules and emission control"></div>
+<figcaption>After a gun duel with a Karakurt, the corvette Visby burns in two zones; her Sea Giraffe radar is out of action. The card says why she fires and what she sees with her radars off.</figcaption>
+</figure>
+</div>
+
+<div class="dom grid2" id="d-land">
+<div>
+<h3 class="t">Land combat and armor</h3>
+<p class="lede">Armor is held face by face, separately against kinetic rounds and shaped charges. Whether a round goes through depends on the face it meets, at the angle it meets it.</p>
+<ul class="spec">
+<li><b>Protection</b><span>seven faces, reactive armor consumed brick by brick, hard and soft active protection</span></li>
+<li><b>Direct fire</b><span>hit probability from dispersion, fire control, range error, lead, stabilization and silhouette</span></li>
+<li><b>Effects</b><span>destroyed, immobilized, weapons or optics out, crew lost, from the margin of penetration</span></li>
+<li><b>Movement</b><span>speed by land cover and slope; routes on the real road network, bridges with load classes</span></li>
+<li><b>Reflex</b><span>a stopped vehicle turns its front to the nearest threat</span></li>
+</ul>
+<details class="more"><summary>Technical detail <span>models and parameters</span></summary>
+<ul class="spec">
+<li><b>Faces</b><span>hull front, side, rear; turret front, side, rear; top; in millimeters of rolled homogeneous armor; obliquity from the shot geometry</span></li>
+<li><b>Penetration</b><span>kinetic penetration falls with range beyond its published distance; shaped charges keep theirs; top attack hits the roof; tandem charges defeat reactive armor</span></li>
+<li><b>Fire</b><span>time of flight; hull-down shows the turret only; command-guided missiles lose the target with the line of sight</span></li>
+<li><b>Detection</b><span>thermal and day sights by generation; signature by size, movement and firing; cover; smoke drifting with the wind</span></li>
+<li><b>Roads</b><span>OpenStreetMap network, fastest route by A*; formations drive in column on roads, in line across country; a destroyed bridge forces a new route</span></li>
+<li><b>Turning</b><span>20°/s tracked, 10°/s wheeled (simulation hypotheses)</span></li>
+</ul></details>
+</div>
+<figure>
+<div class="fig corner">
+<div class="ctl" style="border-top:0;border-bottom:1px solid var(--line)"><span class="muted">Target</span><div class="seg" role="group" aria-label="Target tank" id="tanksel"></div></div>
+<div class="armor"><div class="tank" id="tank"></div><div id="armor"></div></div>
+</div>
+<figcaption>Kinetic protection by face against the opposing tank's dart at 2 km (published penetration, ochre line). Brick: the face is pierced; green: it holds. Class of each value: P published, C computed by a model, R derived by the engine's rules from the published faces.</figcaption>
+</figure>
+</div>
+
+<div class="dom grid2" id="d-naval">
+<div>
+<h3 class="t">Naval warfare and damage</h3>
+<p class="lede">A ship is cut into compartments that hold its systems, burn, flood and fail one by one. A carrier launches and recovers while it steams.</p>
+<ul class="spec">
+<li><b>Compartments</b><span>four slices along the hull, above and below the waterline; each system in its zone</span></li>
+<li><b>Damage</b><span>fires that spread, flooding through breached bulkheads, broken girder, loss of power</span></li>
+<li><b>Mines</b><span>laid by ships, submarines and aircraft; fired by keel shock factor; hunted and neutralized</span></li>
+<li><b>Operations</b><span>carriers, replenishment at sea, dipping sonars, sea-state limits</span></li>
+<li><b>Submarines</b><span>diesel, air-independent, battery or nuclear by depth; battery by Peukert's law</span></li>
+</ul>
+<details class="more"><summary>Technical detail <span>models and parameters</span></summary>
+<ul class="spec">
+<li><b>Staying power</b><span>Beall's law, shared between slices by volume; calibrated on HMS Sheffield and the Moskva (see Validation)</span></li>
+<li><b>Damage</b><span>systems destroyed or out of action; a burst under the keel breaks the girder; without power, pumps and fire mains stop and radars fall silent; no capsizing in this version</span></li>
+<li><b>Mines</b><span>bottom influence mines, actuation radius growing with hull length and speed, reduced for amagnetic hunters; damage by keel shock factor √W / R between two thresholds; no sweeping in this version</span></li>
+<li><b>Carriers</b><span>catapult interval from published figures (30 s for the Charles de Gaulle), recovery by fuel state, launches and recoveries never overlap, diversion when the deck is out of action</span></li>
+<li><b>Replenishment</b><span>station abeam, matched course and speed, transfer rate</span></li>
+</ul></details>
+</div>
+<figure>
+<div class="shot corner"><img class="th-dark" src="__IMG_carrier_crop__" width="1000" height="420" alt="Carrier group by day with fighters on combat air patrol"><img class="th-light" src="__IMG_cdg2__" width="470" height="380" alt="Compartment drawing of the Charles de Gaulle, unit reasoning, conduct and rules in the day theme"></div>
+<figcaption class="th-dark">Carrier group by day: Rafale on combat air patrol, Hawkeye on station, helicopters on plane guard, launched catapult by catapult.</figcaption>
+<figcaption class="th-light">Compartments of the Charles de Gaulle drawn on her silhouette, with the reasoning of the unit and its rules of engagement.</figcaption>
+</figure>
+</div>
+
+<div class="dom grid2" id="d-air">
+<div>
+<h3 class="t">Air operations</h3>
+<p class="lede">Aircraft fly an energy model calibrated on their published performance, burn the fuel their thrust costs, and come home to bases that can be struck and closed.</p>
+<ul class="spec">
+<li><b>Flight</b><span>climb, acceleration and turn from excess power and structural limits</span></li>
+<li><b>Fuel</b><span>a sprint or a climb costs what it costs; bingo recomputed from the distance home</span></li>
+<li><b>Bases</b><span>runways, shelters, hangars, fuel and depots as targets; closed runways divert</span></li>
+<li><b>Reflexes</b><span>beam against Doppler radars, hard turn, dive, decoys, home when out of weapons</span></li>
+<li><b>Loads</b><span>published configurations, selectable in the scenario</span></li>
+</ul>
+<details class="more"><summary>Technical detail <span>models and parameters</span></summary>
+<ul class="spec">
+<li><b>Drag</b><span>parasitic plus induced, fitted per altitude band on the source tables, so steady flight reproduces them exactly; thrust falling with air density</span></li>
+<li><b>Limits</b><span>turn rate limited by the structural load factor and by lift; turning raises induced drag</span></li>
+<li><b>Helicopters</b><span>a simpler model: speed and climb rates, fuel interpolated on speed</span></li>
+<li><b>Evasion</b><span>radar missile within 25 km, infrared within 8 km: turn to the beam at full speed, dive 2,000 m (not below 300 m), climb back after 60 s</span></li>
+</ul></details>
+</div>
+<div class="card corner">
+<h3>What a sortie involves</h3>
+<ul class="ticks">
+<li>loading from the base's stock, within the published payload</li>
+<li>take-off, or catapult launch from a deck in a sea state it allows</li>
+<li>transit on the energy model, with wind</li>
+<li>mission: patrol, sweep, strike, escort, suppression, reconnaissance</li>
+<li>reflexes when a missile comes</li>
+<li>bingo, return, diversion if the runway is closed</li>
+<li>rearming from the base's stock, resupplied by transport aircraft</li>
+</ul>
+</div>
+</div>
+
+<div class="dom" id="d-space">
+<h3 class="t">Space</h3>
+<div class="grid2">
+<div>
+<p class="lede">Satellites fly their real orbits, computed identically on every machine. Their passes decide when a side can see, listen and warn.</p>
+<ul class="spec">
+<li><b>Orbits</b><span>SGP4/SDP4 from public element sets, ported to pure Rust</span></li>
+<li><b>Passes</b><span>above 10° over the theater, for the next 24 hours, with overflight warnings</span></li>
+<li><b>Imaging</b><span>requests over an area at three priorities; quotas per satellite and per pass; clouds stop optics</span></li>
+<li><b>Listening</b><span>electronic intelligence collected automatically on every pass</span></li>
+<li><b>Switch</b><span>space can be turned off in the options; it costs a fraction of a second at load</span></li>
+</ul>
+<details class="more"><summary>Technical detail <span>models and parameters</span></summary>
+<ul class="spec">
+<li><b>Accuracy</b><span>SGP4/SDP4 against the published verification set: 666 points, largest gap 0.12 mm; 1,075 passes over 72 hours against an independent implementation, largest gap 1.0 s, none missed</span></li>
+<li><b>Delivery</b><span>15 min, 1 h or 4 h after the shot (urgent, priority, routine), 1 h for electronic intelligence, or at the shot if the realism option says so; 3 optical or 2 radar views per satellite and per pass</span></li>
+<li><b>Product</b><span>contacts, report and an image composed from land cover, relief and OpenStreetMap; objects detected, recognized or identified by NIIRS level from the resolution</span></li>
+<li><b>Night</b><span>optical satellites see at night only through an infrared channel, at degraded resolution; cloud cover of 50 % or more spoils any optical view</span></li>
+<li><b>Sides</b><span>satellites assigned by country and alliance; those without published elements are hidden from the enemy</span></li>
+</ul></details>
+</div>
+<figure>
+<div class="shot corner"><img src="__IMG_globe__" width="900" height="670" alt="Globe view of STORM: Europe at night with the ground tracks and positions of imaging and early-warning satellites of both sides"></div>
+<figcaption>Globe view: the imaging and early-warning satellites of both sides at one instant of the Baltic scenario, with their ground tracks.</figcaption>
+</figure>
+</div>
+<div class="grid2" style="margin-top:22px">
+<figure>
+<div class="shot corner"><img src="__IMG_space_passes__" width="900" height="620" alt="Space window of STORM: 24-hour timeline of the passes of 49 satellites over the theater"></div>
+<figcaption>The Space window in the application: passes over the theater for the next 24 hours.</figcaption>
+</figure>
+<figure>
+<div class="tl corner" id="passes"></div>
+<figcaption>The same computation drawn here from the engine's output: {{passes}} passes of {{pass_systems}} imaging and listening systems in the first 24 hours. Blue: NATO and EU; brick: Russia.</figcaption>
+</figure>
+</div>
+</div>
+
+<div class="dom grid2" id="d-c2">
+<div>
+<h3 class="t">Command, networks and formations</h3>
+<p class="lede">Who can talk to whom, how fast and how precisely decides what each unit knows and how fast it obeys.</p>
+<ul class="spec">
+<li><b>Networks</b><span>voice, data links and satellite, recomputed every 5 s with horizon and relief</span></li>
+<li><b>Picture</b><span>each detection reaches the side after the delay of its path, its error grown</span></li>
+<li><b>Orders</b><span>no delay, transmission delays, or realistic delays with each echelon's reaction time</span></li>
+<li><b>Formations</b><span>real orders of battle from the database; missions given to groups; a formation view and editor</span></li>
+<li><b>Objectives</b><span>hold, take, deny, destroy, protect, last, in phases, judged by a referee</span></li>
+</ul>
+<details class="more"><summary>Technical detail <span>models and parameters</span></summary>
+<ul class="spec">
+<li><b>Links</b><span>line-of-sight means within range and radio horizon, ground-wave radios by published planning range, HF and satellite beyond the horizon through a hub; submarines only near the surface (above 20 m)</span></li>
+<li><b>Roots</b><span>the living command post, else the best-equipped unit of the largest group; airborne early warning, ships and posts relay</span></li>
+<li><b>Precision</b><span>a link keeps the lower quality and the longer latency of its two ends; voice degrades a position to a general area; an isolated unit knows only what it sees</span></li>
+<li><b>Batteries</b><span>radars, launchers and post of an air-defense battery linked within 40 km</span></li>
+<li><b>Ends</b><span>at a set time, when objectives are decided, on a score margin, on losses, or after a quiet period; the simulation can continue after the end</span></li>
+</ul></details>
+</div>
+<div class="dg corner">
+<svg viewBox="0 0 680 360" role="img" aria-label="A detection travels from the sensor through relays to the command post and on to the shooter; each hop adds latency and error">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker></defs>
+<rect class="box" x="10" y="40" width="150" height="70"/><text class="t-head" x="24" y="68">Sensor</text><text class="t-mut" x="24" y="90">detection, error σ</text>
+<rect class="box" x="190" y="40" width="150" height="70"/><text class="t-head" x="204" y="68">Relay (AEW)</text><text class="t-mut" x="204" y="90">data link</text>
+<rect class="box-a" x="370" y="40" width="150" height="70"/><text class="t-head" x="384" y="68">Command post</text><text class="t-mut" x="384" y="90">network root</text>
+<rect class="box" x="530" y="160" width="140" height="70"/><text class="t-head" x="544" y="188">Shooter</text><text class="t-mut" x="544" y="210">acts on the track</text>
+<path class="ln" d="M160 75 L186 75" marker-end="url(#ar)"/><path class="ln" d="M340 75 L366 75" marker-end="url(#ar)"/><path class="ln" d="M520 90 L580 156" marker-end="url(#ar)"/>
+<text x="20" y="150" fill="var(--amber)">+ latency of each hop</text><text x="20" y="174" fill="var(--amber)">+ error grown by target speed × delay</text><text x="20" y="198" fill="var(--amber)">voice: position degraded to an area</text>
+<rect class="box" x="10" y="250" width="320" height="90"/><text class="t-head" x="24" y="276">Order back down</text><text x="24" y="300">transmission delay of the path</text><text x="24" y="322">+ reaction time of each echelon</text>
+<rect class="box" x="350" y="250" width="320" height="90"/><text class="t-head" x="364" y="276">Out of reach</text><text x="364" y="300">the unit keeps its last picture;</text><text x="364" y="322">the order waits</text>
+</svg>
+</div>
+</div>
+
+<div class="dom grid2" id="d-ew">
+<div>
+<h3 class="t">Electronic warfare</h3>
+<p class="lede">Every emission is a risk: what radiates can be heard, located and jammed.</p>
+<ul class="spec">
+<li><b>Emission control</b><span>silent, navigation, radars or all active, per unit; a radar switched off vanishes at once from enemy listening sensors</span></li>
+<li><b>Listening</b><span>ESM on ships, aircraft and ground units; electronic intelligence from satellites; bearings fused into positions by motion analysis</span></li>
+<li><b>Radar jamming</b><span>noise jamming by link budget, through main lobe and side lobes</span></li>
+<li><b>Communications jamming</b><span>by link budget, with resistance of frequency-hopping radios; radio silence on order</span></li>
+<li><b>Decoys</b><span>chaff, flares, towed and acoustic decoys by relative signature</span></li>
+</ul>
+</div>
+<div class="card corner">
+<h3>A radar is a beacon</h3>
+<p>One-way propagation favors the listener: an emitter is heard well beyond the range at which its own radar detects. A ship that keeps its radars on is placed by the enemy's listening sensors long before it sees them; with its radars off, it relies on passive sensors and on the side's link, as the Visby card above shows.</p>
+</div>
+</div>
+
+<div class="dom grid2" id="d-log">
+<div>
+<h3 class="t">Logistics and sustainment</h3>
+<p class="lede">Nothing is created from nothing: fuel is burned, rounds are counted, stocks are moved.</p>
+<ul class="spec">
+<li><b>Fuel</b><span>by unit, burned by the motion models; bingo for aircraft; endurance for ships</span></li>
+<li><b>Munitions</b><span>ready rounds, mount reserve and magazines per launcher; reload times</span></li>
+<li><b>Stocks</b><span>per air base and per carrier; aircraft rearm on the ground or on the deck</span></li>
+<li><b>Air resupply</b><span>transport aircraft carry munitions between bases within their payload, once or in rotations; a shot-down aircraft loses its cargo; the AI resupplies its own bases</span></li>
+<li><b>At sea</b><span>replenishment alongside a tanker</span></li>
+</ul>
+</div>
+<div class="card corner">
+<h3>The AI's quartermaster</h3>
+<p>Every 10 minutes, for each side it commands, the AI checks its bases: a base whose stock of a weapon has fallen below half of its initial count is resupplied, up to that count, from the base that can best spare it, by a free transport aircraft of the side.</p>
+</div>
+</div>
+
+<div class="dom grid2" id="d-ai">
+<div>
+<h3 class="t">Artificial intelligence</h3>
+<p class="lede">A commander per side, on three levels. It plays by the player's rules: it reads only its side's view and gives its orders through the same networks.</p>
+<ul class="spec">
+<li><b>Honesty</b><span>an automated test proves that an enemy never seen changes none of its decisions</span></li>
+<li><b>Theater level</b><span>sectors, main and secondary effort, reserve, replanning on surprise</span></li>
+<li><b>Operational level</b><span>doctrine methods turn the plan into missions, and repair failed ones</span></li>
+<li><b>Tactical level</b><span>crew reflexes, the same for the player's units</span></li>
+<li><b>Settings</b><span>NATO and Russian doctrines, four profiles, three levels of difficulty</span></li>
+</ul>
+<details class="more"><summary>Technical detail <span>models and parameters</span></summary>
+<ul class="spec">
+<li><b>Situation map</b><span>threat by domain, estimated forces, objectives' value, sensor cover; enemies seen and lost are remembered where they were, with how far they may have gone</span></li>
+<li><b>Plans</b><span>sectors scored on value, estimated forces and threat; a plan is kept unless a new one scores clearly better (the profile's inertia)</span></li>
+<li><b>Methods</b><span>hold a zone: defense, delaying action, reserve; take a zone: attack when the force ratio allows, strikes with suppression and escort first; deny a sea zone: surface or anti-submarine patrol</span></li>
+<li><b>Difficulty</b><span>changes only the quality of decisions: how many plans are compared, how often it replans, how well it estimates the enemy; never what it has or sees</span></li>
+<li><b>Doctrines</b><span>written as data; profiles cautious, aggressive, methodical, opportunistic</span></li>
+<li><b>Determinism</b><span>same seed, same decisions; saved with the world; every decision logged with its reason</span></li>
+</ul></details>
+</div>
+<div class="dg corner">
+<svg viewBox="0 0 680 420" role="img" aria-label="Three-level AI: the situation map built from the side's view feeds the theater level, then the operational level, which assigns missions; tactical reflexes act in the engine; orders go through the network with delays">
+<rect class="box" x="10" y="20" width="180" height="300"/>
+<text class="t-head" x="24" y="48">Situation map</text>
+<text x="24" y="76">side view only</text><text x="24" y="100">enemies seen and lost,</text><text x="24" y="122">with how far they</text><text x="24" y="144">may have gone</text><text x="24" y="176">threat by domain</text><text x="24" y="198">estimated forces</text><text x="24" y="220">objectives' value</text><text x="24" y="242">sensor cover</text>
+<rect class="box-a" x="230" y="20" width="440" height="80"/><text class="t-head" x="246" y="48">Theater</text><text x="246" y="74">sectors, main and secondary effort, reserve, replanning</text>
+<rect class="box-a" x="230" y="130" width="440" height="80"/><text class="t-head" x="246" y="158">Operational</text><text x="246" y="184">doctrine methods → missions, repair of failed missions</text>
+<rect class="box" x="230" y="240" width="440" height="80"/><text class="t-head" x="246" y="268">Tactical (in the engine)</text><text x="246" y="294">evasion, decoys, smoke: same for player and AI</text>
+<path class="ln" d="M190 60 L226 60" marker-end="url(#ar)"/><path class="ln" d="M190 170 L226 170" marker-end="url(#ar)"/>
+<path class="ln" d="M450 100 L450 126" marker-end="url(#ar)"/><path class="ln" d="M450 210 L450 236" marker-end="url(#ar)"/>
+<path class="ln-a" d="M450 320 L450 362 L100 362 L100 324" marker-end="url(#ar)"/>
+<text x="140" y="390" fill="var(--amber)">orders through the side's network, with transmission and echelon delays</text>
+</svg>
+</div>
+</div>
+
+<div class="dom" id="d-env">
+<h3 class="t">Environment and geography</h3>
+<div class="grid3">
+<div class="card corner"><h3>Relief and cover</h3><p>Copernicus elevation at 30 m over the combat zone and 90 m beyond; bare-earth model for ground lines of sight; ESA WorldCover land cover at 10 m with obstacle heights for forest and buildings.</p></div>
+<div class="card corner"><h3>Roads and bridges</h3><p>Road network from OpenStreetMap through the Protomaps basemap, with bridges and their load classes.</p></div>
+<div class="card corner"><h3>Weather</h3><p>Zones that drift across the theater on a timeline: wind, cloud base and cover, precipitation, visibility, temperature; they act on sensors, flight and the sea.</p></div>
+<div class="card corner"><h3>Sun and moon</h3><p>Rise and set within a minute, moon phases, ground illumination in lux, the three twilights: night really falls on the optics.</p></div>
+<div class="card corner"><h3>Sea state</h3><p>From the wind with a fetch-limited spectrum, on the Douglas scale; it slows small hulls and closes flight decks.</p></div>
+<div class="card corner"><h3>Ocean</h3><p>Monthly sound-speed, temperature and salinity profiles from Copernicus reanalyses for the Baltic and the Black Sea.</p></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="data"><div class="in grid2">
+<div>
+<h2>Equipment database</h2>
+<p class="lede">Rebuilt from open sources only, entered blind, in SI units. What is not published is computed by a named model whose inputs are cited.</p>
+<ul class="spec">
+<li><b>Content</b><span>{{platforms}} platforms ({{plat_detail}}), {{weapons}} weapons, {{munitions}} munitions, {{sensors}} sensors, {{comms}} communication means, {{engines}} engines, {{orbats}} formations</span></li>
+<li><b>Classes</b><span>P published with its source; C computed by a model, model and inputs cited; E estimated by analogy with a comparable system, justified; I unknown</span></li>
+<li><b>Rule</b><span>P + C must stay at 97 % or more; estimates are listed and replaced as sources appear</span></li>
+<li><b>Sources</b><span>{{sources}} sources in one register: official and manufacturer documents, specialized publications, encyclopedias, defense press; game databases, forums and restricted data excluded</span></li>
+<li><b>Models</b><span>{{models}} named models, from radar range normalization and ship radar cross-section to Beall's staying power and orbital periods</span></li>
+<li><b>Pictures</b><span>every platform has a freely licensed photograph, credited in the application</span></li>
+</ul>
+</div>
+<div class="rows corner cov" id="coverage"></div>
+</div></section>
+
+<section class="band alt" id="validation"><div class="in">
+<h2>Validation</h2>
+<p class="lede">Where a reference exists, the engine is measured against it. Where a model is calibrated, the figure it was calibrated on is stated.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Check</th><th>Against</th><th>Measured</th><th class="num">Result</th></tr></thead>
+<tbody>
+<tr><td data-l="Check">HMS Sheffield, 1982</td><td data-l="Against">Exocet hits needed to put the ship out of action</td><td data-l="Measured">1.11 hits, against 1 actual</td><td class="num gap-ok" data-l="Result">+11 %</td></tr>
+<tr><td data-l="Check">Moskva, 2022</td><td data-l="Against">Neptune hits needed to sink the ship</td><td data-l="Measured">2.14 hits, against 2 actual</td><td class="num gap-ok" data-l="Result">+7 %</td></tr>
+<tr><td data-l="Check">Orbits (SGP4/SDP4)</td><td data-l="Against">published verification set, 666 points</td><td data-l="Measured">largest position gap</td><td class="num gap-ok" data-l="Result">0.12 mm</td></tr>
+<tr><td data-l="Check">Satellite passes</td><td data-l="Against">independent implementation, 1,075 passes over 72 h</td><td data-l="Measured">none missed; largest timing gap</td><td class="num gap-ok" data-l="Result">1.0 s</td></tr>
+<tr><td data-l="Check">Sonar propagation</td><td data-l="Against">normal-mode model, same sea, up to 20 km</td><td data-l="Measured">largest transmission-loss gap</td><td class="num gap-ok" data-l="Result">3.4 dB</td></tr>
+<tr><td data-l="Check">Determinism</td><td data-l="Against">reference fingerprints, Windows and Linux, 1 to 32 threads</td><td data-l="Measured">bits that differ</td><td class="num gap-ok" data-l="Result">0</td></tr>
+</tbody>
+</table>
+</div>
+<div class="grid3" style="margin-top:18px">
+<div class="card"><h3>Calibrated by construction</h3><p>Aircraft steady flight reproduces the source tables of speed and fuel flow exactly; missile energy models are fitted so that the kinematic range matches the published range.</p></div>
+<div class="card"><h3>Tested on every build</h3><p>Clippy-clean code, the test suites of every crate, a reference bench and a fingerprint for each built-in scenario, compared between the Linux container and the Windows build.</p></div>
+<div class="card"><h3>Hypotheses named</h3><p>Engine parameters still waiting for a source (damage-control rates, deck cycle limits, turning rates of vehicles) are flagged as simulation hypotheses in the code and in the project's register.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="fidelity"><div class="in">
+<h2>Fidelity choices</h2>
+<p>What STORM models, against the simplification commonly made. No other product is meant.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Aspect</th><th>Modeled in STORM</th><th>Common simplification</th></tr></thead>
+<tbody id="fid"></tbody>
+</table>
+</div>
+</div></section>
+
+<section class="band alt" id="scope"><div class="in">
+<h2>Scope and limits of this version</h2>
+<p class="lede">What STORM does not do yet, stated plainly.</p>
+<ul class="lim">
+<li><b>Single player.</b> No multiplayer or networked play; AI against AI for analysis.</li>
+<li><b>Windows application.</b> Linux is used for verification; macOS is planned.</li>
+<li><b>Two theaters.</b> Full geographic data for the Baltic and the Black Sea.</li>
+<li><b>European and Russian equipment.</b> {{platforms}} platforms; the base grows by sourced lots.</li>
+<li><b>Equipment names in their source language.</b> Translated names and descriptions come with the multilingual release.</li>
+<li><b>Replay viewer.</b> Replay is verified in the engine; the viewer in the application is still to come.</li>
+<li><b>Space, version 1.</b> No debris, no co-orbital anti-satellite weapons, no launches; satellites tasked through a national authority.</li>
+<li><b>Naval.</b> No capsizing; mine hunting but no sweeping.</li>
+<li><b>Flight.</b> Point-mass energy model, not six degrees of freedom; helicopters on a simpler model.</li>
+<li><b>Ground movement.</b> Routes follow the roads; off road, vehicles drive straight and stop at what they cannot cross.</li>
+<li><b>Weather.</b> Defined by the scenario; replay of historical weather is not yet available.</li>
+<li><b>Estimates.</b> {{e}} values ({{e_pct}} %) estimated by analogy, each listed and justified.</li>
+</ul>
+</div></section>
+
+<section class="band" id="specs"><div class="in grid2">
+<div>
+<h2>Specifications</h2>
+<ul class="spec">
+<li><b>Level</b><span>theater-level joint operations, from the theater commander down to the single platform</span></li>
+<li><b>Domains</b><span>space, air, land, sea surface, subsurface; electronic warfare across all</span></li>
+<li><b>Scale</b><span>2 × 1,000 units AI against AI in a built-in scenario; bench of {{bench_units}} units at {{bench_speed}}× real time</span></li>
+<li><b>Reference machine</b><span>Intel Core i9-14900KF (32 threads), 64 GB, Windows</span></li>
+<li><b>Time</b><span>integer ticks of 10 ms; platforms 10 Hz, sensors 1 Hz, munitions 0.1 s; compression ×1 to ×60 and maximum</span></li>
+<li><b>Scenarios</b><span>{{scenarios}} built in, Baltic and Black Sea; TOML scenario files and an in-application editor</span></li>
+<li><b>Interface</b><span>English and French; APP-6 and NTDS symbols; graphite night and day themes; offline map</span></li>
+</ul>
+</div>
+<ul class="spec">
+<li><b>Engine</b><span>Rust, entity-component system, multicore within each step, deterministic maths</span></li>
+<li><b>Application</b><span>Tauri 2 desktop shell, MapLibre GL map, milsymbol symbols; all libraries and data local</span></li>
+<li><b>Data</b><span>text source repository (TOML) compiled into a binary base (format {{base_format}}, {{objects}} objects)</span></li>
+<li><b>Saves</b><span>versioned compressed binary with the journal of orders</span></li>
+<li><b>Geography</b><span>OpenStreetMap through Protomaps; Copernicus DEM 30 and 90 m; ESA WorldCover 10 m; Copernicus Marine ocean reanalyses</span></li>
+<li><b>Orbits</b><span>public element sets from CelesTrak</span></li>
+<li><b>Tools</b><span>headless command line: benches, scenarios without display, missile kinematics, routes, satellite passes, intelligence runs</span></li>
+</ul>
+</div></section>
+
+<section class="band alt" id="faq"><div class="in grid2">
+<div>
+<h2>Questions</h2>
+<p class="lede">What people ask first.</p>
+</div>
+<div class="faq">
+<details><summary>Where do the numbers come from?</summary><p>From open sources only, each one in the register with its publisher, address and date of consultation. When a figure is not published (a radar cross-section, a probability, a damage value), it is computed by one of {{models}} named models whose inputs are cited. Nothing is taken from a game database.</p></details>
+<details><summary>Does the AI cheat?</summary><p>No. It reads only what its side's sensors and networks deliver, and its orders take the same delays as the player's. Difficulty changes the quality of its decisions, never what it has or sees. An automated test checks this on every build.</p></details>
+<details><summary>Is the outcome random?</summary><p>Draws exist, because sensors and weapons are uncertain, but they come from a counter-based generator: the same seed and the same orders give the same run, on any machine. Change the seed and you explore the spread of outcomes.</p></details>
+<details><summary>Can I build my own scenarios?</summary><p>Yes: in the editor of the application, or as a TOML text file. Forces come from the database; you set objectives, phases, missions, weather, AI settings and ends.</p></details>
+<details><summary>How realistic is "realistic"?</summary><p>As realistic as open sources allow, and no more. Where the physics is known, it is modeled; where a parameter is not published, a model computes it and says so; the Validation section lists the checks against real events and reference implementations.</p></details>
+<details><summary>What hardware does it need?</summary><p>The reference machine is a 32-thread desktop, on which 2,000 units run at {{bench_speed}}× real time. Smaller scenarios run on far less; minimum requirements have not been measured yet.</p></details>
+</div>
+</div></section>
+
+
+</main>
+
+<footer class="band"><div class="in">
+<p>STORM version {{version}}, {{date}}. Developed and published by StormEngine. All rights reserved. Figures on this sheet are generated from the engine's tests, benches and database reports at this version; screens are taken from the application. Map data © OpenStreetMap contributors; elevation and land cover © Copernicus and ESA; ocean data Copernicus Marine; orbital elements from CelesTrak. Platform photographs: Wikimedia Commons, credited in the application.</p>
+</div></footer>
+
+<script>
+{
+const PASSES=__PASSES__;
+const COVERAGE=__COVERAGE__;
+const NS='http://www.w3.org/2000/svg';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const root=document.documentElement;
+
+/* theme */
+const tb=[...document.querySelectorAll('.theme button')];
+const setTheme=t=>{if(t==='light')root.dataset.theme='light';else delete root.dataset.theme;tb.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===(t==='light'?'light':'dark'))));try{localStorage.setItem('storm.sheet.theme',t);}catch(e){}window.dispatchEvent(new Event('themechange'));};
+tb.forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.t)));
+setTheme(root.dataset.theme==='light'?'light':'dark');
+
+/* nav highlight */
+const links=[...document.querySelectorAll('nav .links a')];
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-45% 0px -50% 0px'});links.forEach(a=>{const s=document.querySelector(a.getAttribute('href'));if(s)io.observe(s);});}
+
+/* engagement chain */
+const ST=[
+['Find','Space','A radar imaging satellite passes over the Gulf of Gdańsk','The side had requested the area at priority level: delivery one hour after the shot, two radar views at most on this pass. Radar sees through the cloud deck that would blind an optical satellite.','The picture is an hour old when it arrives: the ships have moved on. A satellite whose orbit is not published may not be where the enemy expects.','SGP4 orbit from public elements; swath and resolution from published figures; NIIRS grading.','globe'],
+['Fix','Picture','A maritime patrol aircraft turns the report into a track','Its radar and its listening sensors refine the position. Each measurement is associated with a track inside a 4-sigma gate and filtered.','Two ships sailing close together become one contact; a bearing-only track stays a line until the observer maneuvers.','Swerling 1 radar, ESM link budget, alpha-beta filter, target motion analysis.',null],
+['Share','Network','The track travels over the data link to the shooter','It reaches the strike aircraft after the latency of its path through the early warning aircraft; its error grows with the target speed meanwhile.','Jammed, or below the radio horizon, the shooter keeps a stale track.','Networks recomputed every 5 s; radio horizon, relays, jamming by link budget.',null],
+['Decide','Command','The player, or the AI, assigns a strike mission','Rules of engagement are set to weapons free; the engine takes the aircraft to a launch point within the missile reach computed for the launch conditions.','The order arrives late: transmission delay, plus the reaction time of each echelon in the realistic setting.','Missions shared by player and AI; three order-delay settings.',null],
+['Fly','Missile','The missiles fly low over the sea','Boost and coast on the energy model, drag by Mach and load, sea-skimming; mid-course on the side\'s track, updated by data link while the shooter lives.','If the track was wrong, the missile flies to where the target is not; a hard turn costs energy and range.','Point-mass energy model calibrated on the published range; proportional navigation.',null],
+['Defend','Ship','The target sees the sea-skimmers late','Below its radar horizon until the last kilometers; point defense engages, longest reach first, two interceptors at most per threat; chaff tries to seduce the seeker.','Fire-control channels saturate under a salvo; a decoy works only if its signature beats the ship\'s.','Layered automatic defense; decoys by relative signature.',null],
+['Hit','Damage','A missile strikes amidships','Miss distance against lethal radius; the warhead lands in one of eight zones. Systems there are destroyed or put out of action; fire spreads, water floods through breached bulkheads, power fails.','The ship may survive a hit and keep fighting with what remains: a burning corvette still fires its gun.','Beall\'s staying power by slice, calibrated on HMS Sheffield and the Moskva.','visby'],
+['Learn','Debriefing','The engagement is logged and can be replayed','The engagement log, the losses and the objectives make the verdict; the AI\'s intentions are revealed. The same seed and order journal give the same run, bit for bit.','Change the seed and play again to see the spread of outcomes.','Deterministic engine; fingerprints identical on every platform.',null]];
+const IMG={globe:document.querySelector('#d-space img')?.getAttribute('src'),visby:document.querySelector('#d-weapons img')?.getAttribute('src')};
+const steps=document.getElementById('steps'),stage=document.getElementById('stage');
+let cur=0;
+const showStep=(i,focus)=>{cur=(i+ST.length)%ST.length;[...steps.children].forEach((b,k)=>{b.setAttribute('aria-selected',String(k===cur));b.tabIndex=k===cur?0:-1;});if(focus)steps.children[cur].focus();const s=ST[cur];
+const side=s[6]&&IMG[s[6]]?`<img src="${IMG[s[6]]}" alt="">`:`<div class="ill">${ill(cur)}</div>`;
+stage.innerHTML=`<div><div class="where">Station ${cur+1} of ${ST.length} · ${esc(s[1])}</div><h3>${esc(s[2])}</h3><dl><div><dt>What is modeled</dt><dd>${esc(s[3])}</dd></div><div><dt class="fail">What can go wrong</dt><dd>${esc(s[4])}</dd></div><div><dt>Under the hood</dt><dd>${esc(s[5])}</dd></div></dl><div class="nav"><button type="button" data-d="-1">← Previous</button><button type="button" data-d="1">Next →</button></div></div><div class="side">${side}</div>`;
+stage.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showStep(cur+Number(b.dataset.d)));};
+const ill=i=>{const W=420,H=260;const n=[['sensor',40],['picture',140],['network',240],['shooter',340]];
+const blocks=['Pass','Track','Link','Mission','Missile','Defense','Hit','Log'];
+let h=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Position of this station in the chain">`;
+blocks.forEach((b,k)=>{const x=20+(k%4)*100,y=k<4?40:150;const on=k===i;h+=`<rect x="${x}" y="${y}" width="84" height="64" fill="${on?'var(--accent-soft)':'var(--bg)'}" stroke="${on?'var(--accent)':'var(--line)'}" stroke-width="${on?2:1.5}"/><text x="${x+10}" y="${y+26}" style="font:600 14px var(--f-body);fill:var(--head)">${k+1}</text><text x="${x+10}" y="${y+48}" style="font:14px var(--f-body);fill:var(--ink)">${b}</text>`;if(k%4<3)h+=`<path d="M${x+86} ${y+32} L${x+98} ${y+32}" stroke="var(--muted)" stroke-width="1.5"/>`;});
+h+=`<path d="M380 104 L380 127 L62 127 L62 148" fill="none" stroke="var(--muted)" stroke-width="1.5"/><text x="20" y="245" style="font:13px var(--f-body);fill:var(--amber)">each station can fail on its own</text></svg>`;return h;};
+ST.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.innerHTML=`<b>${String(i+1).padStart(2,'0')}</b><span>${esc(s[0])}</span>`;b.onclick=()=>showStep(i);steps.appendChild(b);});
+steps.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){showStep(cur+1,true);e.preventDefault();}if(e.key==='ArrowLeft'){showStep(cur-1,true);e.preventDefault();}});
+showStep(0);
+
+/* radar chart with slider */
+const rd=document.getElementById('radar'),rs=document.getElementById('rcs'),ro=document.getElementById('rcs-o');
+if(rd){const s=document.createElementNS(NS,'svg');s.setAttribute('role','img');s.setAttribute('aria-label','Probability of detection against range for several radar cross-sections');rd.appendChild(s);
+const PFA=1e-6,S50=Math.log(PFA)/Math.log(.5)-1;
+const pd=(x,sig)=>{const snr=S50*Math.pow(1/Math.max(x,1e-3),4)*(sig/5);return Math.pow(PFA,1/(1+snr));};
+const SER=[[5,'5 m² reference','var(--head)'],[1,'1 m² fighter, front','var(--accent)'],[0.1,'0.1 m²','var(--ok)'],[0.001,'0.001 m² stealthy','var(--hostile)']];
+const fmt=v=>v>=1?v.toFixed(v<10?1:0):v>=.01?v.toFixed(2):v.toFixed(3);
+const draw=()=>{const W=Math.max(rd.clientWidth,300),nw=W<520,H=nw?330:350,m={l:46,r:16,t:nw?62:16,b:44};s.setAttribute('viewBox',`0 0 ${W} ${H}`);const iw=W-m.l-m.r,ih=H-m.t-m.b;const XM=2,X=x=>m.l+x/XM*iw,Y=y=>m.t+(1-y)*ih;let h='';
+for(let y=0;y<=1.001;y+=.25)h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(y)+5}" text-anchor="end">${Math.round(y*100)}%</text>`;
+[0,.5,1,1.5,2].forEach(x=>h+=`<text x="${X(x)}" y="${H-m.b+20}" text-anchor="middle">${x}</text>`);
+h+=`<text x="${m.l+iw/2}" y="${H-6}" text-anchor="middle" style="fill:var(--muted)">range / reference range against 5 m²</text>`;
+const curve=(sig,col,w,dash)=>{let p='';for(let i=0;i<=240;i++){const x=XM*i/240;p+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(pd(x,sig)).toFixed(1);}return `<path d="${p}" fill="none" stroke="${col}" stroke-width="${w}"${dash?' stroke-dasharray="6 4"':''}/>`;};
+SER.forEach((r,k)=>h+=curve(r[0],r[2],k?1.8:2.2,false));
+const sig=Math.pow(10,Number(rs.value));const r50=Math.pow(sig/5,.25);h+=curve(sig,'var(--amber)',3,false);
+if(r50<XM)h+=`<line x1="${X(r50)}" x2="${X(r50)}" y1="${Y(.5)}" y2="${Y(0)}" stroke="var(--amber)" stroke-dasharray="3 4"/><circle cx="${X(r50)}" cy="${Y(.5)}" r="4" fill="var(--amber)"/>`;
+SER.concat([[sig,fmt(sig)+' m² (slider)','var(--amber)']]).forEach((r,k)=>{const lx=nw?10+(k%2)*((W-20)/2):X(1.42),ly=nw?14+Math.floor(k/2)*20:m.t+8+k*22;h+=`<line x1="${lx}" x2="${lx+18}" y1="${ly}" y2="${ly}" stroke="${r[2]}" stroke-width="3"/><text x="${lx+24}" y="${ly+5}">${esc(r[1])}</text>`;});
+s.innerHTML=h;ro.textContent=`${fmt(sig)} m² · half-chance range ${r50.toFixed(2)} × reference`;};
+rs.addEventListener('input',draw);new ResizeObserver(draw).observe(rd);}
+
+/* armor */
+const TANKS=[
+{n:'Leopard 2A6',vs:'125 mm 3BM59 dart, 600 mm at 2 km',pen:600,f:[['Hull front',620,'P'],['Hull side',44,'C'],['Hull rear',44,'R'],['Turret front',930,'P'],['Turret side',44,'R'],['Turret rear',44,'R'],['Top',22,'R']],side:'b'},
+{n:'T-90M',vs:'120 mm DM53 dart from the L/55, 750 mm at 2 km',pen:750,f:[['Hull front',1150,'P'],['Hull side',80,'C'],['Hull rear',80,'R'],['Turret front',1150,'P'],['Turret side',80,'R'],['Turret rear',80,'R'],['Top',40,'R']],side:'r'}];
+let tk=0;const tsel=document.getElementById('tanksel'),tkEl=document.getElementById('tank'),arEl=document.getElementById('armor');
+const drawTank=()=>{const T=TANKS[tk];const col=v=>v>=T.pen?'var(--ok)':'var(--hostile)';const F=T.f;
+tkEl.innerHTML=`<svg viewBox="0 0 330 300" role="img" aria-label="Top view of the ${esc(T.n)} with each face colored by whether it stops the dart">
+<rect class="face" x="46" y="60" width="128" height="185" fill="${col(F[6][1])}" opacity=".5"/>
+<path class="face" d="M40 30 L180 30 L170 60 L50 60 Z" fill="${col(F[0][1])}"/>
+<rect class="face" x="20" y="30" width="26" height="240" fill="${col(F[1][1])}"/><rect class="face" x="174" y="30" width="26" height="240" fill="${col(F[1][1])}"/>
+<rect class="face" x="46" y="245" width="128" height="25" fill="${col(F[2][1])}"/>
+<path class="face" d="M66 95 L154 95 L166 125 L54 125 Z" fill="${col(F[3][1])}"/>
+<rect class="face" x="54" y="125" width="18" height="55" fill="${col(F[4][1])}"/><rect class="face" x="148" y="125" width="18" height="55" fill="${col(F[4][1])}"/>
+<rect class="face" x="72" y="125" width="76" height="55" fill="${col(F[6][1])}" opacity=".5"/>
+<rect class="face" x="54" y="180" width="112" height="20" fill="${col(F[5][1])}"/>
+<rect x="107" y="2" width="6" height="93" fill="var(--muted)"/>
+${[['hull front',165,45,45],['hull side',187,85,80],['turret front',156,110,112],['turret side',157,150,148],['turret rear',160,190,186],['top',160,225,222],['hull rear',165,258,258]].map(l=>`<line x1="${l[1]}" y1="${l[2]}" x2="214" y2="${l[3]}" stroke="var(--muted)"/><text class="lbl" x="218" y="${l[3]+4}">${l[0]}</text>`).join('')}
+</svg>`;
+let h=`<div class="rows" style="border:0;padding:0;background:none"><h3>${esc(T.n)} against the ${esc(T.vs)}</h3>`;
+F.forEach(f=>{h+=`<div class="row"><span>${f[0]}<span class="cls" title="${f[2]==='P'?'published':f[2]==='C'?'computed by a model':'derived by the engine'}">${f[2]}</span></span><div class="track"><i style="width:${Math.min(f[1]/1200,1)*100}%;background:${col(f[1])}"></i><span class="pen" style="left:${T.pen/1200*100}%"></span></div><span class="v">${f[1]} mm</span></div>`;});
+h+=`<div class="key"><span><i style="background:var(--ok)"></i>holds</span><span><i style="background:var(--hostile)"></i>pierced</span><span><i style="background:var(--amber)"></i>dart at 2 km</span><span>scale 0 to 1,200 mm</span></div></div>`;arEl.innerHTML=h;
+[...tsel.children].forEach((b,k)=>b.setAttribute('aria-pressed',String(k===tk)));};
+TANKS.forEach((T,k)=>{const b=document.createElement('button');b.type='button';b.textContent=T.n;b.onclick=()=>{tk=k;drawTank();};tsel.appendChild(b);});drawTank();
+
+/* passes */
+const ps=document.getElementById('passes');
+if(ps){let h='';PASSES.forEach(r=>{h+=`<div class="r"><span>${esc(r[0])}</span><div class="bar">${r[2].map(p=>`<i class="${r[1]=='red'?'red':''}" style="left:${(p[0]/24*100).toFixed(2)}%;width:${(Math.min(p[1],24)-p[0])/24*100}%"></i>`).join('')}</div></div>`;});
+h+=`<div class="ax"><span></span><div><span>T+0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div></div>`;ps.innerHTML=h;}
+
+/* coverage */
+const cv=document.getElementById('coverage');
+if(cv){const D=COVERAGE.rows;let h='<h3>Values by class, folder by folder</h3>';D.forEach(d=>{const t=d[1]+d[2]+d[3];h+=`<div class="row"><span>${esc(d[0])}</span><div class="bar"><i style="width:${d[1]/t*100}%;background:var(--accent)"></i><i style="width:${d[2]/t*100}%;background:var(--ok)"></i><i style="width:${d[3]/t*100}%;background:var(--amber)"></i></div><span class="v">${((d[1]+d[2])/t*100).toFixed(1)} %</span></div>`;});
+h+=`<div class="key"><span><i style="background:var(--accent)"></i>published (${COVERAGE.p.toLocaleString('en-US')})</span><span><i style="background:var(--ok)"></i>computed (${COVERAGE.c.toLocaleString('en-US')})</span><span><i style="background:var(--amber)"></i>estimated (${COVERAGE.e.toLocaleString('en-US')})</span><span>right: published + computed</span></div>`;cv.innerHTML=h;}
+
+/* fidelity table */
+const FD=[['Radar detection','signal-to-noise per scan with a fluctuating target, cross-section by aspect, horizon, terrain, clutter, rain, jamming','fixed detection ranges'],['Passive detection','link budget from the emitter, bearing only, position by motion analysis','instant position of every emitter'],['Sonar','ray tracing through the real monthly sound-speed profile, layers and shadow zones','range circles'],['Tactical picture','tracks built from measurements, merged and swapped contacts, delayed by networks','perfect shared knowledge'],['Missiles','energy model calibrated on the published range, guidance on the side\'s track','constant speed and a range budget'],['Kill','miss distance against lethal radius, decoys by relative signature','a fixed probability of kill'],['Armor','seven faces, kinetic and shaped charge apart, obliquity, reactive and active protection','hit points'],['Ship damage','eight zones, systems, fires, flooding, bulkheads, girder, power','a damage bar'],['Space','SGP4 orbits from public elements, passes, tasked imaging with quotas and delays','permanent overhead coverage'],['Command','networks with relays, delays, jamming, echelon reaction times','instant orders'],['AI','three levels reading only its side\'s view, decisions logged with reasons','a scripted or omniscient opponent'],['Reproducibility','bit-identical runs on every platform and core count','runs that drift between machines']];
+const fb=document.getElementById('fid');if(fb)fb.innerHTML=FD.map(r=>`<tr><td data-l="Aspect">${esc(r[0])}</td><td data-l="Modeled in STORM">${esc(r[1])}</td><td data-l="Common simplification">${esc(r[2])}</td></tr>`).join('');
+
+/* print: open the technical details */
+window.addEventListener('beforeprint',()=>document.querySelectorAll('details').forEach(d=>{d.dataset.was=d.open?'1':'';d.open=true;}));
+window.addEventListener('afterprint',()=>document.querySelectorAll('details').forEach(d=>{d.open=d.dataset.was==='1';}));
+}
+</script>
+</body>
+</html>

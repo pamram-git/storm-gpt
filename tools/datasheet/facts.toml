@@ -1,0 +1,11 @@
+# Figures of the technical data sheet that the repository cannot compute by itself.
+# Update them by hand when they change (bench on the reference machine, built-in scale).
+
+# `storm.exe demo` / `storm.exe bench 2000 600` on the reference machine (Intel Core i9-14900KF,
+# 32 threads, Windows): compression achieved with 2,000 units (v0.0.95).
+bench_units = "2,000"
+bench_speed = "107"
+
+# Scenario whose satellite passes are drawn on the sheet, and how long.
+passes_scenario = "data/scenarios/crepuscule-baltique.toml"
+passes_hours = 24
