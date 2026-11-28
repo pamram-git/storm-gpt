@@ -1267,23 +1267,6 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             let cep = gnss_cep(&m, cep, u.lat, u.lon);
             let (miss, o) = bomb_fall(0.0, cep, reach, draw(0));
             (miss, o, None, 1)
-        } else if let Some(k) = (!is_air && gspace.enabled).then(|| gjam.guided.get(&m.weapon).map(|&r|
-                super::gnss::degradation(super::gnss::jamming_at(&gjam, u.lat, u.lon, true), super::gnss::quality_at(&ggrid, m.side, u.lat, u.lon), r))).flatten().filter(|k| *k > 0.0) {
-            // Lot P11.5.e: a satellite-guided missile or bomb flown to a surface or ground target
-            // under jamming (or without a fix): its impact is drawn around the target with its
-            // published CEP moved towards that of its inertial guidance.
-            let dom = sense::domain_of(u);
-            let reach = if dom & LAND != 0 { HIT_RADIUS_LAND.max(wm.lethal_radius).max(footprint(id) + wm.lethal_radius) } else { HIT_RADIUS_SURFACE };
-            let cep = if wm.cep[0] > 0.0 { wm.cep[0] } else { super::gnss::GNSS_CEP_DEFAULT };
-            let cep = super::gnss::degraded_cep(cep, k, t.0.saturating_sub(m.launched.0) as f64 * crate::time::TICK_S);
-            // Lot P11.5.d: under spoofing, the weapon flies to a false point, off by the offset
-            // reduced by a quarter per point of resistance, times a random share (0 to 1, drawn
-            // per munition: decision of P, 28/11/2026, the spoofing may take hold late or not at all).
-            let resist = gjam.guided.get(&m.weapon).copied().unwrap_or(0);
-            let bias = super::gnss::spoof_at(&gjam, clock.seed, u.lat, u.lon, true)
-                .map_or(0.0, |(off, _)| off * (1.0 - 0.25 * f64::from(resist.min(3))) * draw(2));
-            let (miss, o) = bomb_fall(bias, cep, reach, draw(0));
-            (miss, o, None, 1)
         } else if let Some(p) = &wm.kin {
             let (_, rho) = missile::atmosphere(m.alt);
             let n_m = p.n_available(0.5 * rho * m.spd * m.spd, p.mass(m.t_flight));
@@ -1291,7 +1274,29 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             // Homing on a jammer (HOJ): angles only, twice the noise (lot P5.6).
             let hoj = wm.seeker.is_some_and(|s| matches!(s.kind, SeekerKind::ActiveRadar | SeekerKind::SemiActive | SeekerKind::HitToKill))
                 && jammers.0.get(&id).is_some_and(|v| v.iter().any(|j| j.on));
-            let (miss, o) = endgame(cpa, wm.seeker.map(|s| s.kind), noise_mul(wm) * if hoj { 2.0 } else { 1.0 }, n_target, n_m, wm.lethal_radius, is_air, hit_r, draw(0), draw(1));
+            // Lot P11.5.e: a satellite-guided missile or bomb flown to a surface or ground target
+            // under jamming (or without a fix): its guidance noise grows as its CEP moves towards
+            // that of its inertial guidance; under spoofing (P11.5.d) it flies to a false point,
+            // off by the offset reduced by a quarter per point of resistance, times a random share
+            // drawn per munition (decision of P, 28/11/2026). Unchanged when nothing degrades it.
+            let (gf, bias) = match gjam.guided.get(&m.weapon) {
+                Some(&resist) if gspace.enabled && !is_air => {
+                    let k = super::gnss::degradation(super::gnss::jamming_at(&gjam, u.lat, u.lon, true), super::gnss::quality_at(&ggrid, m.side, u.lat, u.lon), resist);
+                    if k > 0.0 {
+                        let c0 = if wm.cep[0] > 0.0 { wm.cep[0] } else { super::gnss::GNSS_CEP_DEFAULT };
+                        let c1 = super::gnss::degraded_cep(c0, k, t.0.saturating_sub(m.launched.0) as f64 * crate::time::TICK_S);
+                        let bias = super::gnss::spoof_at(&gjam, clock.seed, u.lat, u.lon, true)
+                            .map_or(0.0, |(off, _)| off * (1.0 - 0.25 * f64::from(resist.min(3))) * draw(2));
+                        (c1 / c0, bias)
+                    } else { (1.0, 0.0) }
+                }
+                _ => (1.0, 0.0),
+            };
+            let (miss, o) = if gf == 1.0 && bias == 0.0 {
+                endgame(cpa, wm.seeker.map(|s| s.kind), noise_mul(wm) * if hoj { 2.0 } else { 1.0 }, n_target, n_m, wm.lethal_radius, is_air, hit_r, draw(0), draw(1))
+            } else {
+                endgame(cpa + bias, wm.seeker.map(|s| s.kind), noise_mul(wm) * if hoj { 2.0 } else { 1.0 } * gf, n_target, n_m, wm.lethal_radius, is_air, hit_r, draw(0), draw(1))
+            };
             (miss, o, None, 1)
         } else {
             let dom = sense::domain_of(u);

@@ -47,6 +47,8 @@ $ScenarioHashes = [ordered]@{
 $SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '417368afb57e9976' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
 $IntelHash = '47f06782448e992d'
+# GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).
+$GnssHash = '7912e8e58b5bde1b'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 function Run($exe, [string[]]$arguments) {
@@ -176,6 +178,14 @@ try {
     else {
       $got = if ($text -match 'fingerprint ([0-9a-f]+)') { $Matches[1] } else { '?' }
       Write-Host ("  {0,-22} {1}  ÉCART (attendue {2})" -f 'suwalki-bataillon', $got, $IntelHash) -ForegroundColor Red; $ok = $false
+    }
+
+    Step 'Brouillage GNSS (storm gnss-demo, 8 tirages)'
+    $text = (& (Join-Path $bin 'storm.exe') gnss-demo $Base 8) -join "`n"
+    if ($text -match "fingerprint $GnssHash") { Write-Host ("  {0,-22} {1}  ok" -f 'gnss-demo', $GnssHash) -ForegroundColor Green }
+    else {
+      $got = if ($text -match 'fingerprint ([0-9a-f]+)') { $Matches[1] } else { '?' }
+      Write-Host ("  {0,-22} {1}  ÉCART (attendue {2})" -f 'gnss-demo', $got, $GnssHash) -ForegroundColor Red; $ok = $false
     }
 
     if (Test-Path $Base) {

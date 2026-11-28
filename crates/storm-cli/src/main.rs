@@ -404,6 +404,58 @@ fn gnss(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// `storm gnss-demo <base> [seeds]` (lot P11.5.j): GBU-31 dropped by an F-16 and GMLRS fired
+/// by a HIMARS at a bunker, inside the background jamming of Kaliningrad and far outside it
+/// (Tallinn area), over several seeds; prints the mean miss and the share of hits (for GMLRS,
+/// fired from 70 km, the share of salvos that harm the bunker), and a fingerprint of the run.
+fn gnss_demo(args: &[String]) -> Result<(), String> {
+    use storm_core::engine::{weapons::{Aim, Event, Outcome}, Command, UnitId};
+    let base = load_base(&args[2]);
+    let seeds: u64 = arg(args, 3, 8);
+    let t0 = now();
+    let mut fp = storm_core::rng::Fingerprint::default();
+    println!("{:<8} {:<12} {:>6} {:>10} {:>8}", "weapon", "area", "rounds", "mean miss", "hits");
+    for (wkey, wname) in [("gbu-31", "GBU-31"), ("m31-gmlrs", "GMLRS")] {
+        for (area, la, lo, jam) in [("Kaliningrad", 54.71, 20.51, true), ("Tallinn", 59.30, 24.80, true), ("(no jam)", 54.71, 20.51, false)] {
+            let (mut total, mut n, mut hits) = (0.0, 0u32, 0u32);
+            for seed in 1..=seeds {
+                let space = if jam { "[space]\ngnss_kaliningrad = true\n" } else { "" };
+                let shooter = if wkey == "gbu-31" {
+                    format!("[[unit]]\nname = \"Shooter\"\nplatform = \"dbs:aircraft:f-16c-block-52\"\nside = \"blue\"\nlat = {}\nlon = {lo}\nalt_m = 7000\nspeed_kt = 420\nroe = \"restreintes\"\nstores = [{{ weapon = \"dbs:munition:gbu-31\", count = 2 }}]\n", la + 0.11)
+                } else {
+                    format!("[[unit]]\nname = \"Shooter\"\nplatform = \"dbs:ground:m142-himars\"\nside = \"blue\"\nlat = {}\nlon = {lo}\nroe = \"restreintes\"\n", la - 0.63)
+                };
+                let text = format!("[scenario]\nname = \"gnss demo\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = {seed}\n{space}\
+                    [[unit]]\nname = \"Bunker\"\nplatform = \"dbs:facility:command-bunker\"\nside = \"red\"\nlat = {la}\nlon = {lo}\n{shooter}");
+                let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true })?;
+                let id = |n: &str| l.names.iter().find(|(_, v)| v.as_str() == n).map(|(k, _)| UnitId(*k));
+                let (Some(target), Some(sh)) = (id("Bunker"), id("Shooter")) else { return Err("units missing".into()) };
+                let mut e = l.engine;
+                let li = e.arsenal(sh).and_then(|a| a.launchers.iter().position(|x| e.weapon_model(x.weapon).is_some_and(|m| m.name.to_lowercase().contains(&wname.to_lowercase()))))
+                    .ok_or(format!("{wname}: no launcher"))?;
+                let aim = if wkey == "gbu-31" { Aim::Unit(target) } else { Aim::Point { lat: la * storm_core::math::DEG, lon: lo * storm_core::math::DEG, alt: 0.0 } };
+                e.submit(Command::Fire { unit: sh, launcher: li as u16, aim, salvo: 2 });
+                e.run_until(Tick((300.0 / TICK_S) as u64));
+                for ev in e.engagements() {
+                    if let Event::Effect { miss, outcome, .. } = ev { total += miss; n += 1; if *outcome != Outcome::Unharmed { hits += 1; } }
+                }
+                // Indirect fire bursts at its point: count the launches and the bunker's state.
+                if wkey != "gbu-31" {
+                    let fired = e.engagements().iter().filter(|ev| matches!(ev, Event::Launch { .. })).count() as u32;
+                    let hurt = e.status(target).is_some_and(|s| s != storm_core::engine::damage::Status::Operational) || e.unit(target).is_some_and(|u| !u.alive);
+                    n += fired; if hurt { hits += fired; }
+                }
+                fp.add(e.fingerprint());
+            }
+            // Indirect fire: no miss per round in the log; "hits" is the share of salvos that harm the bunker.
+            let miss = if wkey == "gbu-31" { format!("{:>8.1} m", total / n.max(1) as f64) } else { format!("{:>10}", "-") };
+            println!("{:<8} {:<12} {:>6} {} {:>7.0} %", wname, area, n, miss, 100.0 * hits as f64 / n.max(1) as f64);
+        }
+    }
+    println!("fingerprint {:016x}; {:.1} s", fp.value(), t0.elapsed().as_secs_f64());
+    Ok(())
+}
+
 fn passes(args: &[String]) -> Result<(), String> {
     let base = load_base(&args[2]);
     let text = std::fs::read_to_string(&args[3]).map_err(|e| format!("{}: {e}", args[3]))?;
@@ -929,6 +981,7 @@ fn main() {
         }
         Some("scenario") if args.len() >= 4 => if let Err(e) = scenario_run(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("passes") if args.len() >= 4 => if let Err(e) = passes(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("gnss-demo") if args.len() >= 3 => if let Err(e) = gnss_demo(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("gnss") if args.len() >= 4 => if let Err(e) = gnss(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("intel") if args.len() >= 4 => if let Err(e) = intel(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("strike-bench") if args.len() >= 3 => strike_bench::run(&load_base(&args[2]), arg(&args, 3, 10)),
