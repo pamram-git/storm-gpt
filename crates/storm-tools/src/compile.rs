@@ -1069,7 +1069,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     let mut sea_lines: Vec<String> = Vec::new();
     let mut fits: Vec<(usize, Result<Fitted, String>)> = Vec::new();
     let engines: BTreeMap<String, Table> = read_folder(root, "engines")?.into_iter().map(|t| (format!("dbs:engine:{}", s(&t, "key")), t)).collect();
-    let mut report = String::from("# Compilation de storm-dbs vers le moteur\n\nGénéré par `storm-tools dbs-compile`. Base au format 20 ; chaque valeur garde sa classe (P, C, E) ; les valeurs I sont absentes.\n\n## Ce que le moteur lit et que storm-dbs ne fournit pas encore\n\nCes parties restent vides dans la base compilée ; le moteur applique alors ses valeurs par défaut, signalées comme telles.\n\n");
+    let mut report = String::from("# Compilation de storm-dbs vers le moteur\n\nGénéré par `storm-tools dbs-compile`. Base au format 21 ; chaque valeur garde sa classe (P, C, E) ; les valeurs I sont absentes.\n\n## Ce que le moteur lit et que storm-dbs ne fournit pas encore\n\nCes parties restent vides dans la base compilée ; le moteur applique alors ses valeurs par défaut, signalées comme telles.\n\n");
     for (folder, ns, domain) in FOLDERS {
         for t in read_folder(root, folder)? {
             let mut p = platform(ns, domain, &t);
@@ -1373,7 +1373,7 @@ fn satellites(root: &Path) -> Result<(Vec<SatelliteSystem>, Vec<String>), String
             count: num("count").unwrap_or(elements.len().max(1) as f64).round() as u32,
             planes: num("planes").unwrap_or(1.0).round().max(1.0) as u32,
             perigee: num("perigee").unwrap_or(0.0), apogee: num("apogee").or(num("perigee")).unwrap_or(0.0), inclination: num("inclination").unwrap_or(0.0),
-            resolution: num("resolution"), swath: num("swath"), elements, elements_date: date.clone(),
+            resolution: num("resolution"), swath: num("swath"), night_resolution: num("night_resolution"), elements, elements_date: date.clone(),
         };
         if sys.perigee <= 0.0 && sys.elements.is_empty() { return Err(format!("{full} : ni éléments publics ni périgée")); }
         if sys.count > sys.elements.len() as u32 && sys.inclination <= 0.0 && !sys.category.contains("early-warning") && !sys.category.contains("milsatcom") {

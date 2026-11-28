@@ -192,6 +192,7 @@ const FIELD = {
   ap_rounds:'Obus perforants', atgm_rounds:'Missiles antichars', radius_max:'Rayon maximal', rotodome_diameter:'Diamètre du radôme', radiating_elements:'Éléments rayonnants', range_gain:'Gain de portée',
   count:'Nombre', mounts:'Affûts', capacity:'Capacité', arc:'Secteur',
   perigee:'Périgée', apogee:'Apogée', inclination:'Inclinaison', period:'Période orbitale', planes:'Plans orbitaux',
+  resolution:'Résolution', swath:'Fauchée', night_imaging:'Prise de vue de nuit', night_resolution:'Résolution de nuit', first_launch:'Premier lancement',
 };
 const label = f => FIELD[f] || f.replace(/_/g,' ');
 const COUNTRY = {RU:'Russie',US:'États-Unis',DE:'Allemagne',UA:'Ukraine',PL:'Pologne',FI:'Finlande',NL:'Pays-Bas',GB:'Royaume-Uni',SE:'Suède',EE:'Estonie',IT:'Italie',NO:'Norvège',
@@ -429,7 +430,7 @@ const LIST_FIELDS = {
   subsurface:['in_service','displacement_submerged','speed_max_submerged','depth_max','crew'],
   ground:['in_service','mass_combat','speed_max_road','range_road','crew'],
   facility:[],
-  space:['count','perigee','apogee','inclination','period'],
+  space:['count','perigee','apogee','inclination','resolution','swath'],
   sensor:['band','range_max','frequency_min','peak_power'],
   munition:['mass','range_max','speed_max','explosive_mass','guidance'],
   weapon:['caliber','rate_of_fire','muzzle_velocity','range_max'],

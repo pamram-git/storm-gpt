@@ -28,6 +28,7 @@ pub mod motion;
 pub mod save;
 pub mod sense;
 pub mod space;
+pub mod intel;
 pub mod weapons;
 
 use crate::rng::Fingerprint;
@@ -219,6 +220,11 @@ pub enum Command {
     Replenish { unit: UnitId, tanker: UnitId },
     /// A helicopter goes to a point, hovers low and lowers its dipping sonar (lot M12).
     Dip { unit: UnitId, lat: f64, lon: f64 },
+    /// A side asks its imaging satellites for a picture of a circle (centre in radians, radius
+    /// m), priority 0 urgent, 1 priority, 2 routine (lot P11.4); `id` from `next_space_request_id`.
+    SpaceRequest { id: u32, side: u8, lat: f64, lon: f64, radius: f64, priority: u8 },
+    /// Cancel a request still waiting (lot P11.4).
+    SpaceCancel { id: u32 },
 }
 
 impl Command {
@@ -233,7 +239,8 @@ impl Command {
             Command::SetDomainRoe { level: weapons::Level::Unit, unit, .. } => unit,
             Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. } => UnitId(u32::MAX),
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. }
-            | Command::DefineMission { .. } | Command::DefineResupply { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. } => UnitId(u32::MAX),
+            | Command::DefineMission { .. } | Command::DefineResupply { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. }
+            | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } => UnitId(u32::MAX),
         }
     }
 }
@@ -377,6 +384,7 @@ impl Engine {
         world.insert_resource(Epoch::default());
         world.insert_resource(space::Space::default());
         world.insert_resource(space::SpaceCache::default());
+        world.insert_resource(intel::SpaceIntel::default());
         world.insert_resource(Routes::default());
         world.insert_resource(RoadsData::default());
         world.insert_resource(Drives::default());
@@ -1381,6 +1389,12 @@ impl Engine {
         if let Command::CancelMission { id } = c {
             return self.cancel_mission(id);
         }
+        if let Command::SpaceRequest { id, side, lat, lon, radius, priority } = c {
+            return self.space_request(id, side, lat, lon, radius, priority);
+        }
+        if let Command::SpaceCancel { id } = c {
+            return self.space_cancel(id);
+        }
         if let Command::DefineObjective { id, side, kind, value, phase } = c {
             if id >> 24 != u32::from(side) || id & missions::PLAYER_OBJECTIVE == 0 || !value.is_finite() { return false; }
             if let missions::PlayerObjective::Protect { unit } = kind && !self.unit(unit).is_some_and(|u| u.side == side) { return false; }
@@ -1587,6 +1601,15 @@ impl Engine {
                 w[..b.len()].copy_from_slice(b);
                 f.add(u64::from_le_bytes(w));
             }
+            // Space intelligence (lot P11.4), once there is a request or a product.
+            let si = self.world.resource::<intel::SpaceIntel>();
+            if !si.requests.is_empty() || !si.products.is_empty() {
+                for b in bincode::serialize(&(&si.requests, &si.products)).expect("intel serialises").chunks(8) {
+                    let mut w = [0u8; 8];
+                    w[..b.len()].copy_from_slice(b);
+                    f.add(u64::from_le_bytes(w));
+                }
+            }
         }
         // Sensors fitted and the pictures of every side (lot P4).
         for b in bincode::serialize(&self.world.resource::<sense::Fits>().0).expect("fits serialise").chunks(8) {
@@ -1739,7 +1762,8 @@ fn apply(u: &mut Unit, c: Command) {
         Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } | Command::SetRoe { .. } | Command::SetSideRoe { .. }
         | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } | Command::PopSmoke { .. } | Command::FireAt { .. }
         | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::Attack { .. } | Command::CancelAttack { .. } | Command::SetRoads { .. } | Command::DefineMission { .. } | Command::DefineResupply { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. } | Command::ClearRoe { .. } | Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. }
-        | Command::LayMines { .. } | Command::Replenish { .. } | Command::Dip { .. } => {} // applied by `exec`
+        | Command::LayMines { .. } | Command::Replenish { .. } | Command::Dip { .. }
+        | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

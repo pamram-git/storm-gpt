@@ -45,6 +45,8 @@ $ScenarioHashes = [ordered]@{
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
 $SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '428401e4890e11b5' }
+# Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
+$IntelHash = 'f0920e6d089e3e76'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 function Run($exe, [string[]]$arguments) {
@@ -167,6 +169,14 @@ try {
         }
       }
     } finally { Remove-Item Env:STORM_SPACE -ErrorAction SilentlyContinue }
+
+    Step 'Renseignement spatial (storm intel, Suwałki, 12 h)'
+    $text = (& (Join-Path $bin 'storm.exe') intel $Base (Join-Path $Root 'data\scenarios\suwalki-bataillon.toml') 12 0) -join "`n"
+    if ($text -match "fingerprint $IntelHash") { Write-Host ("  {0,-22} {1}  ok" -f 'suwalki-bataillon', $IntelHash) -ForegroundColor Green }
+    else {
+      $got = if ($text -match 'fingerprint ([0-9a-f]+)') { $Matches[1] } else { '?' }
+      Write-Host ("  {0,-22} {1}  ÉCART (attendue {2})" -f 'suwalki-bataillon', $got, $IntelHash) -ForegroundColor Red; $ok = $false
+    }
 
     if (Test-Path $Base) {
       Step 'Démonstration (storm demo, 2000 unités, 30 min, environ 5 min de calcul)'

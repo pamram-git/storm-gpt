@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 56] = [
+pub const MODELS: [Model; 58] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -418,6 +418,22 @@ pub const MODELS: [Model; 56] = [
               a = R + (perigee + apogee) / 2, with the WGS84 equatorial radius R = 6 378 137 m and \
               mu = 3.986004418e14 m3/s2 (IERS). Rounded to the second. Version 1: no J2 or drag.",
     },
+    Model {
+        id: "optical-swath-detector-v1",
+        doc: "Scene width of an optical imaging satellite that publishes its resolution but not its \
+              swath (lot P11.4): a push-broom camera images about 45 000 pixels across, so the swath \
+              is 45 000 times the ground resolution, rounded to the 100 m. Calibrated on published \
+              very-high-resolution cameras: Pleiades Neo 0.30 m and 14 km (46 700 pixels), WorldView-3 \
+              0.31 m and 13.1 km (42 300 pixels). Version 1: nadir; the swath widens off-nadir.",
+    },
+    Model {
+        id: "ir-night-resolution-v1",
+        doc: "Ground resolution at night of an optical satellite with an infrared channel (lot P11.4): \
+              the same telescope is limited by diffraction, which scales with the wavelength, so the \
+              daylight resolution (panchromatic, 0.65 um) is multiplied by 4.0 / 0.65 for a \
+              mid-wave infrared channel (3 to 5 um, centre 4 um), rounded to the 0.1 m. Version 1: \
+              the infrared detector pitch is taken as matched to the optics.",
+    },
 ];
 
 /// Drone categories of endurance-range-v1 (lot P10.88).
@@ -603,6 +619,34 @@ fn orbit_period(t: &Table) -> Option<Computed> {
         inputs: vec!["perigee", "apogee"],
         note: "troisième loi de Kepler, sans J2 ni freinage".into(),
     })
+}
+
+/// Class of a traced field, if any.
+fn class_of<'a>(t: &'a Table, field: &str) -> Option<&'a str> { t.get(field)?.as_table()?.get("class")?.as_str() }
+
+/// optical-swath-detector-v1 (lot P11.4): swath of an optical satellite from its resolution.
+fn optical_swath(t: &Table) -> Option<Computed> {
+    if class_of(t, "swath").is_some_and(|c| c != "C") { return None; }
+    let mission = t.get("mission")?.as_table()?.get("value")?.as_str()?;
+    if mission != "optical" { return None; }
+    let r = num(t, "resolution")?;
+    if r <= 0.0 { return None; }
+    Some(Computed { text: None, field: "swath", value: (45_000.0 * r / 100.0).round() * 100.0, unit: "m",
+        model: "optical-swath-detector-v1", inputs: vec!["resolution"],
+        note: "45 000 pixels en travers de la fauchée (Pléiades Neo, WorldView-3), au nadir".into() })
+}
+
+/// ir-night-resolution-v1 (lot P11.4): night resolution of an optical satellite with an infrared
+/// channel (`night_imaging` = "infrared").
+fn ir_night_resolution(t: &Table) -> Option<Computed> {
+    if class_of(t, "night_resolution").is_some_and(|c| c != "C") { return None; }
+    let night = t.get("night_imaging")?.as_table()?;
+    if !matches!(night.get("class")?.as_str()?, "P" | "E") || night.get("value")?.as_str()? != "infrared" { return None; }
+    let r = num(t, "resolution")?;
+    if r <= 0.0 { return None; }
+    Some(Computed { text: None, field: "night_resolution", value: (r * 4.0 / 0.65 * 10.0).round() / 10.0, unit: "m",
+        model: "ir-night-resolution-v1", inputs: vec!["resolution", "night_imaging"],
+        note: "diffraction : résolution de jour × 4,0 µm / 0,65 µm (infrarouge moyen)".into() })
 }
 
 /// noise-ross-v1: radiated noise spectrum level of a surface ship at 1 kHz, 10 knots.
@@ -1415,7 +1459,7 @@ pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
             out.extend(rcs_ship(t, "displacement_surfaced"));
             out.extend(sonar_ts(t));
         }
-        "platforms/space" => out.extend(orbit_period(t)),
+        "platforms/space" => { out.extend(orbit_period(t)); out.extend(optical_swath(t)); out.extend(ir_night_resolution(t)); }
         _ => {}
     }
     out

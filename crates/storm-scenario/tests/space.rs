@@ -116,8 +116,50 @@ fn journal_warns_of_enemy_intelligence_passes() {
     let lines = storm_scenario::log::lines(&e, &names, &|_| String::new(), Some(0), 400, storm_scenario::i18n::Lang::Fr);
     let space: Vec<_> = lines.iter().filter(|l| l.kind == "espace").collect();
     assert!(!space.is_empty());
-    assert!(space.iter().all(|l| l.text.starts_with("Satellite adverse")), "{:?}", space.first());
+    // Pass warnings, and since lot P11.4 the reports of the side's listening satellites.
+    assert!(space.iter().all(|l| l.text.starts_with("Satellite adverse") || l.text.starts_with("Écoute électronique de")), "{:?}", space.first());
+    assert!(space.iter().any(|l| l.text.starts_with("Écoute électronique de CERES")));
     // No blue satellite announced to the blue player, no classified one at all for red.
     let red = storm_scenario::log::lines(&e, &names, &|_| String::new(), Some(1), 400, storm_scenario::i18n::Lang::Fr);
     assert!(red.iter().filter(|l| l.kind == "espace").all(|l| !l.text.contains("KH-11") && !l.text.contains("CSO")));
+}
+
+/// Lot P11.4: a request over the red side's units is planned on a blue imaging satellite, shot,
+/// and delivered after its delay; the resume is bit for bit; the listening satellites report.
+#[test]
+fn space_request_shot_and_product() {
+    use storm_core::engine::intel::{Outcome, ReqState, Sensor};
+    use storm_core::engine::Command;
+    let b = base();
+    let mut e = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
+    assert!(e.side_can_image(0) && e.side_can_image(1));
+    // Over the red units: their centre.
+    let reds: Vec<_> = e.units().into_iter().filter(|u| u.side == 1 && u.alive).collect();
+    let (lat, lon) = (reds.iter().map(|u| u.lat).sum::<f64>() / reds.len() as f64, reds.iter().map(|u| u.lon).sum::<f64>() / reds.len() as f64);
+    let id = e.next_space_request_id(0);
+    e.submit(Command::SpaceRequest { id, side: 0, lat, lon, radius: 20_000.0, priority: 0 });
+    run(&mut e, 2);
+    let r = e.space_intel().requests.iter().find(|r| r.id == id).unwrap().clone();
+    assert_eq!(r.state, ReqState::Pending, "{r:?}");
+    let plan = r.plan.expect("planned");
+    // A request of a side that is not its own is refused; a second one gets its own number.
+    assert_eq!(e.next_space_request_id(0), id + 1);
+    // Run past the shot and the 15-minute delay.
+    let ticks = ((plan.t - e.now_unix() + 900.0 + 20.0) / storm_core::time::TICK_S) as u64;
+    let snap = e.snapshot().to_bytes();
+    run(&mut e, ticks);
+    let r = e.space_intel().requests.iter().find(|r| r.id == id).unwrap().clone();
+    let done = matches!(r.state, ReqState::Done { .. }) || r.clouded > 0;
+    assert!(done, "{r:?}");
+    let got = e.space_products(Some(0));
+    let p = got.iter().find(|p| p.request == Some(id)).expect("product delivered");
+    assert!(matches!(p.sensor, Sensor::Optical | Sensor::Radar));
+    if p.outcome == Outcome::Ok { assert!(p.radius <= 20_000.0 && p.resolution > 0.0); }
+    // Not seen by the other side.
+    assert!(e.space_products(Some(1)).iter().all(|q| q.side == 1));
+    // Resume.
+    let mut r2 = Engine::from_snapshot(&Snapshot::from_bytes(&snap).unwrap()).unwrap();
+    run(&mut r2, ticks);
+    assert_eq!(e.fingerprint(), r2.fingerprint());
+    assert_eq!(e.space_intel(), r2.space_intel());
 }

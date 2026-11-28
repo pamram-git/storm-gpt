@@ -1364,6 +1364,32 @@ pub fn sim_sat_card(sim: tauri::State<'_, Sim>, god: bool, sat: u32) -> Result<O
     sim.inspect(move |e| storm_scenario::space_view::card(e, &base, if god { None } else { Some(PLAYER_SIDE) }, sat))
 }
 
+/// Space intelligence of the player's side (lot P11.4): requests and products received.
+#[tauri::command(async)]
+pub fn sim_intel(sim: tauri::State<'_, Sim>, god: bool) -> Result<storm_scenario::intel_view::IntelView, String> {
+    let base = sim.base.clone().ok_or("engine not running")?;
+    sim.inspect(move |e| storm_scenario::intel_view::view(e, &base, if god { None } else { Some(PLAYER_SIDE) }, 60, lang()))
+}
+
+/// A request of the player's side for a picture of a circle (centre in degrees, radius km),
+/// priority 0 urgent, 1 priority, 2 routine (lot P11.4); returns its number.
+#[tauri::command(async)]
+pub fn sim_space_request(sim: tauri::State<'_, Sim>, seq: u32, lat: f64, lon: f64, radius_km: f64, priority: u8) -> Result<u32, String> {
+    let (free, ok) = sim.inspect(|e| (e.next_space_request_id(PLAYER_SIDE), e.side_can_image(PLAYER_SIDE)))?;
+    if !ok { return Err("no imaging satellite".into()); }
+    let id = free.max(LAST_SPACE_REQUEST.load(std::sync::atomic::Ordering::Relaxed) + 1);
+    LAST_SPACE_REQUEST.store(id, std::sync::atomic::Ordering::Relaxed);
+    sim.send(Ctl::Order(seq, Command::SpaceRequest { id, side: PLAYER_SIDE, lat: lat * DEG, lon: lon * DEG, radius: radius_km * 1000.0, priority }))?;
+    Ok(id & 0x00ff_ffff)
+}
+static LAST_SPACE_REQUEST: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
+/// Cancel a request still waiting (lot P11.4); `id` as returned by `sim_intel` (full id).
+#[tauri::command(async)]
+pub fn sim_space_cancel(sim: tauri::State<'_, Sim>, seq: u32, id: u32) -> Result<(), String> {
+    sim.send(Ctl::Order(seq, Command::SpaceCancel { id }))
+}
+
 /// Networks of the player's side (or of both sides in God eyes), recomputed every 5 s by the engine.
 #[tauri::command(async)]
 pub fn sim_networks(sim: tauri::State<'_, Sim>, god: bool) -> Result<NetView, String> {
@@ -1969,6 +1995,7 @@ static FOE_LABELS: std::sync::Mutex<BTreeMap<u32, String>> = std::sync::Mutex::n
 fn reset_caches() {
     if let Ok(mut b) = BDA_CACHE.lock() { *b = BdaCache { read: 0, shooter: BTreeMap::new(), seen: BTreeMap::new(), deaths: BTreeMap::new() }; }
     if let Ok(mut f) = FOE_LABELS.lock() { f.clear(); }
+    LAST_SPACE_REQUEST.store(0, std::sync::atomic::Ordering::Relaxed);
 }
 
 /// Losses received and inflicted, and rounds spent, for the player's side (lot P9.6 bis).

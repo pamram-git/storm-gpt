@@ -507,16 +507,99 @@ function spHm(unix) { const d = new Date(unix * 1000), p2 = (n) => String(n).pad
 function spIn(sec) { const m = Math.round(sec / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; }
 
 function SpacePanel() {
+  const [tab, setTab] = useState(() => OPTS.read('space_tab', 'sats'));
+  const pick = (k) => { setTab(k); OPTS.write('space_tab', k); };
+  const tabs = html`<div class="tabs">${[['sats', 'space.tab.sats'], ['intel', 'space.tab.intel']].map(([k, l]) => html`<button class=${tab === k ? 'on' : ''} onClick=${() => pick(k)}>${t(l)}</button>`)}</div>`;
+  return html`<div class="pane" id="space">${tabs}${tab === 'intel' ? html`<${IntelTab} />` : html`<${SatsTab} />`}</div>`;
+}
+
+// ---- Space intelligence (lot P11.4) ----------------------------------------------------------
+const INTEL_PRI = ['intel.pri.0', 'intel.pri.1', 'intel.pri.2'];
+function openProduct(id) { OPTS.write('intel_product', String(id)); invoke('open_panel', { name: 'product' }).catch(() => {}); }
+function IntelTab() {
+  useTick(2000);
+  const v = usePoll('sim_intel', () => ({ god: ST.ui.ares }), 2000);
+  const [pri, setPri] = useState(() => Number(OPTS.read('intel_pri', '1')));
+  const [allSig, setAllSig] = useState(false);
+  if (!v) return html`<div></div>`;
+  if (!v.enabled) return html`<div class="empty">${t('space.off')}</div>`;
+  const draw = () => { OPTS.write('intel_pri', String(pri)); tauri.event.emitTo('main', 'draw_intel', { priority: pri }).catch((e) => report('draw', e)); };
+  const cancel = (r) => invoke('sim_space_cancel', { seq: 0, id: r.id }).catch((e) => report('cancel', e));
+  // Electronic intelligence comes at every pass: the latest two, unless all are asked.
+  let sig = 0;
+  const prods = v.products.filter((p) => p.sensor !== 'sigint' || allSig || sig++ < 2);
+  const reqState = (r) => {
+    if (r.state === 'pending') return r.sat ? t('intel.planned', r.sat, spHm(r.at), r.night ? t('intel.night') : '') : t('intel.waiting');
+    return t(`intel.state.${r.state}`, r.product ?? '');
+  };
+  return html`<div class="intel">
+    <div class="tools">${v.can_request ? html`<span class="seg">${INTEL_PRI.map((k, i) => html`<button class=${pri === i ? 'on' : ''} title=${t('intel.delay', Math.round(v.delays[i] / 60))} onClick=${() => setPri(i)}>${t(k)}</button>`)}</span>
+      <button onClick=${draw}>${t('intel.new')}</button>` : html`<span class="empty">${t('intel.none')}</span>`}</div>
+    <div class="hint">${t('intel.hint')}</div>
+    <div class="lab">${t('intel.requests')}</div>
+    ${v.requests.length ? html`<table class="tbl"><thead><tr><th>${t('intel.col.num')}</th><th>${t('intel.col.zone')}</th><th>${t('intel.col.pri')}</th><th>${t('intel.col.state')}</th><th></th></tr></thead>
+      <tbody>${v.requests.map((r) => html`<tr onClick=${() => (r.product != null ? openProduct(r.product) : null)}><td class="num">${r.num}${ST.ui.ares ? html` <small>${side(r.side)}</small>` : ''}</td>
+        <td>${fmtNum(r.lat, 3)}° ${fmtNum(r.lon, 3)}° · ${fmtNum(r.radius_km, 1)} km</td><td>${t(INTEL_PRI[r.priority])}</td>
+        <td>${reqState(r)}${r.clouded ? html`<br/><small>${t('intel.clouded', r.clouded)}</small>` : ''}</td>
+        <td>${r.state === 'pending' ? html`<button class="mini" onClick=${(e) => { e.stopPropagation(); cancel(r); }}>${t('intel.cancel')}</button>` : ''}</td></tr>`)}</tbody></table>` : html`<div class="empty">${t('intel.no_request')}</div>`}
+    <div class="lab">${t('intel.products')} <label class="sub"><input type="checkbox" checked=${allSig} onChange=${(e) => setAllSig(e.target.checked)} /> ${t('intel.all_sigint')}</label></div>
+    ${prods.length ? html`<table class="tbl"><thead><tr><th>${t('intel.col.num')}</th><th>${t('intel.col.sat')}</th><th>${t('intel.col.shot')}</th><th>${t('intel.col.objects')}</th></tr></thead>
+      <tbody>${prods.map((p) => html`<tr onClick=${() => openProduct(p.id)}><td class="num">${p.id}</td><td>${p.sat}<br/><small>${t(`intel.sensor.${p.sensor}`)}${p.night ? ` · ${t('intel.ir')}` : ''}</small></td>
+        <td>${spHm(p.shot)}<br/><small>${t('intel.received', spHm(p.ready))}</small></td>
+        <td>${p.outcome === 'clouds' ? t('intel.clouds') : p.sensor === 'sigint' ? t('intel.emitters', p.objects.length) : t('intel.counts', p.counts[0], p.counts[1], p.counts[2])}</td></tr>`)}</tbody></table>` : html`<div class="empty">${t('intel.no_product')}</div>`}
+  </div>`;
+}
+
+/** Window of one space product (lot P11.4): report, objects, composed image of the scene. */
+function ProductPanel() {
+  useTick(3000);
+  const [id, setId] = useState(() => Number(OPTS.read('intel_product', '-1')));
+  useEffect(() => {
+    const f = (e) => { if (e.key === 'storm.intel_product') setId(Number(e.newValue)); };
+    window.addEventListener('storage', f);
+    return () => window.removeEventListener('storage', f);
+  }, []);
+  const v = usePoll('sim_intel', () => ({ god: ST.ui.ares }), 3000);
+  const p = v && v.products.find((x) => x.id === id);
+  if (!p) return html`<div class="pane" id="product"><div class="empty">${t('intel.pick_product')}</div></div>`;
+  const centre = () => tauri.event.emitTo('main', 'menu', `intel:goto:${p.lon}:${p.lat}:${p.radius_km}`).catch(() => {});
+  return html`<div class="pane" id="product"><div class="hd"><b>${t('intel.product', p.id)}</b><span>${p.sat} · ${p.system}</span></div>
+    <div class="rep"><table class="kv">
+      <tr><th>${t('intel.k.sensor')}</th><td>${t(`intel.sensor.${p.sensor}`)}${p.night ? ` · ${t('intel.ir')}` : ''}</td></tr>
+      <tr><th>${t('intel.k.shot')}</th><td>${spHm(p.shot)} UTC · ${t('intel.received', spHm(p.ready))}${p.request != null ? ` · ${t('intel.k.request', p.request)}` : ''}</td></tr>
+      <tr><th>${t('intel.k.scene')}</th><td>${fmtNum(p.lat, 3)}° ${fmtNum(p.lon, 3)}° · ${p.sensor === 'sigint' ? t('intel.reach', n0(p.radius_km)) : t('intel.radius', fmtNum(p.radius_km, 1), fmtNum(p.asked_km, 1))}</td></tr>
+      ${p.sensor !== 'sigint' ? html`<tr><th>${t('intel.k.res')}</th><td>${fmtNum(p.resolution, 2)} m · ${t('intel.elev', Math.round(p.elev))} · ${t('intel.cloud', Math.round(p.cloud * 100))}</td></tr>` : html`<tr><th>${t('intel.k.res')}</th><td>${t('intel.sigint_error', n0(p.resolution / 1000))}</td></tr>`}
+      <tr><th>${t('intel.k.result')}</th><td>${p.outcome === 'clouds' ? t('intel.clouds_long') : p.sensor === 'sigint' ? t('intel.emitters', p.objects.length) : t('intel.counts', p.counts[0], p.counts[1], p.counts[2])}</td></tr>
+    </table><button class="mini" onClick=${centre}>${t('intel.centre')}</button></div>
+    ${p.sensor !== 'sigint' ? html`<${Imagery} p=${p} />` : ''}
+    ${p.objects.length ? html`<table class="tbl"><thead><tr><th>${t('intel.col.what')}</th><th>${t('intel.col.class')}</th><th>${t('intel.col.pos')}</th><th>${t('intel.col.err')}</th></tr></thead>
+      <tbody>${p.objects.map((o) => html`<tr><td>${o.label}${o.moving ? html` <small>${t('intel.moving')}</small>` : ''}</td><td>${t(`intel.cls.${o.class}`)}</td><td>${fmtNum(o.lat, 4)}° ${fmtNum(o.lon, 4)}°</td><td class="num">${n0(o.error_m)} m</td></tr>`)}</tbody></table>` : ''}
+  </div>`;
+}
+
+/** Composed image of a scene (lot P11.4): the map of the theatre drawn like a satellite picture
+ *  (land use, water, relief, roads, buildings), the objects of the product as shapes, blurred to
+ *  the resolution of the shot; grey and grainy for a radar, white-hot for infrared. Drawn by the
+ *  interface outside the engine (method of the prototype: land cover, relief, OpenStreetMap). */
+function Imagery({ p }) {
+  const [el, setEl] = useState(null);
+  const [notes, setNotes] = useState(true);
+  useEffect(() => { if (el) return STORM_IMAGERY.mount(el, p, notes); return undefined; }, [el, p.id, notes]);
+  return html`<div class="imagery"><div class="img-tools"><label><input type="checkbox" checked=${notes} onChange=${(e) => setNotes(e.target.checked)} /> ${t('intel.notes')}</label>
+    <small>${t('intel.img_note')}</small></div><div class=${`img ${p.sensor} ${p.night ? 'night' : ''} ${p.outcome}`} ref=${setEl}></div></div>`;
+}
+
+function SatsTab() {
   useTick(2000);
   const v = usePoll('sim_space', () => ({ god: ST.ui.ares, families: [], tracks: false, selected: null }), 2000);
   const [fams, setFams] = useState(spFams());
   const [sideF, setSideF] = useState('all');
   const [open, setOpen] = useState(false);
   const [onMap, setOnMap] = useState(() => { try { return localStorage.getItem('storm.space_onmap') !== '0'; } catch { return true; } });
-  if (!v) return html`<div class="pane"></div>`;
+  if (!v) return html`<div></div>`;
   const setMapOnly = (x) => { setOnMap(x); try { localStorage.setItem('storm.space_onmap', x ? '1' : '0'); } catch { /* storage unavailable */ } };
   const help = () => { OPTS.write('helptopic', 'espace'); invoke('open_panel', { name: 'help' }).catch(() => {}); };
-  if (!v.enabled) return html`<div class="pane" id="space"><div class="hd"><b>${t('panel.space')}</b></div><div class="empty">${t('space.off')}</div></div>`;
+  if (!v.enabled) return html`<div><div class="hd"><b>${t('panel.space')}</b></div><div class="empty">${t('space.off')}</div></div>`;
   const toggle = (f) => {
     const next = fams.includes(f) ? fams.filter((x) => x !== f) : [...fams, f];
     setFams(next);
@@ -551,7 +634,7 @@ function SpacePanel() {
   const pick = (s) => tauri.event.emitTo('main', 'menu', `space:sel:${s.i}`).catch(() => {});
   const col = (s) => (s.side === 0 || s.side === 1 ? SP_C[s.side] : '#a7adb5');
   const up = v.upcoming.length;
-  return html`<div class="pane" id="space"><div class="hd"><b>${t('panel.space')}</b><span>${t('space.count', sats.length, v.sats.length)}</span>${ST.ui.ares ? html`<span>· ${t('ui.ares_mode')}</span>` : ''}</div>
+  return html`<div><div class="hd"><b>${t('panel.space')}</b><span>${t('space.count', sats.length, v.sats.length)}</span>${ST.ui.ares ? html`<span>· ${t('ui.ares_mode')}</span>` : ''}</div>
     <div class="tools"><span class="seg">${SP_FAMS.map((f) => html`<button class=${fams.includes(f) ? 'on' : ''} onClick=${() => toggle(f)}>${t(`space.fam.${f}`)}</button>`)}</span>
       <span class="seg">${[['all', 'space.side_all'], ['0', 'side.blue'], ['1', 'side.red']].map(([k, l]) => html`<button class=${sideF === k ? 'on' : ''} onClick=${() => setSideF(k)}>${t(l)}</button>`)}</span>
       <label title=${t('space.onmap_tip')}><input type="checkbox" checked=${onMap} onChange=${(e) => setMapOnly(e.target.checked)} /> ${t('space.onmap')}</label>
@@ -1874,6 +1957,7 @@ async function start() {
     case 'doctrine': render(html`<${Doctrine} />`, root); break;
     case 'losses': render(html`<${Losses} />`, root); break;
     case 'space': render(html`<${SpacePanel} />`, root); break;
+    case 'product': render(html`<${ProductPanel} />`, root); break;
     case 'briefing': render(html`<${Briefing} />`, root); break;
     case 'debrief': render(html`<${Debrief} />`, root); break;
     case 'options': render(html`<${Options} />`, root); break;

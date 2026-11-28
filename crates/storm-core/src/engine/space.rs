@@ -388,6 +388,8 @@ impl Engine {
         if self.world.resource::<Space>().computed_to - now < HORIZON_S - EXTEND_S {
             self.extend_passes(now + HORIZON_S);
         }
+        // Lot P11.4: shots, products, electronic intelligence.
+        self.run_space_intel();
     }
 }
 

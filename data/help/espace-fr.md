@@ -1,6 +1,6 @@
 # Espace et satellites
 
-Depuis le lot P11, les satellites existent dans STORM : on voit passer ceux de son camp et, s'ils sont publics, ceux de l'adversaire. Pour l'instant (P11.3), on **observe** : orbites, passages au-dessus du théâtre, alertes. Le renseignement spatial (prises de vue, écoute), le brouillage GPS, les communications et l'alerte avancée viendront avec les lots suivants.
+Depuis le lot P11, les satellites existent dans STORM : on voit passer ceux de son camp et, s'ils sont publics, ceux de l'adversaire. On peut **observer** les orbites et les passages, recevoir des alertes, et **demander des prises de vue** à ses satellites d'imagerie (P11.4). Le brouillage GPS, les communications et l'alerte avancée viendront avec les lots suivants.
 
 ## Activer l'espace
 
@@ -20,12 +20,39 @@ Depuis le lot P11, les satellites existent dans STORM : on voit passer ceux de s
 
 Menu **Fenêtres › Espace (satellites)**.
 
+La fenêtre a deux onglets : **Satellites** (ci-dessous) et **Renseignement** (section suivante).
+
 - **Familles** : Renseignement (optique, radar, écoute), Alerte avancée, Navigation, Télécoms. Par défaut, renseignement et alerte seulement ; le choix vaut aussi pour la carte.
 - **Camp** : tous, bleu ou rouge.
 - **Seulement sur la carte** (coché par défaut) : ne garder que les satellites qui voient la partie de la Terre affichée sur la carte, ou dont la trace la traverse. Décochez pour tout voir.
 - **Frise** : une ligne par satellite, une barre par passage au-dessus du théâtre (plus de 10° d'élévation), d'une heure en arrière à 24 h devant ; le trait blanc est l'heure actuelle. Survolez une barre pour ses heures.
 - **Liste** : système, camp, altitude, prochain passage. « en permanence » : un satellite géostationnaire toujours visible. ◆ : satellite sans élément public, inconnu de l'adversaire.
 - Un clic sur une ligne sélectionne le satellite, ouvre sa fiche et centre la carte dessus.
+
+## Le renseignement spatial
+
+Onglet **Renseignement** de la fenêtre Espace.
+
+1. Choisissez la **priorité** : *Urgent* (produit 15 min après la prise de vue), *Prioritaire* (1 h) ou *Routine* (4 h). Les demandes urgentes passent avant les autres quand les satellites sont pris.
+2. **Désigner une zone sur la carte…** : cliquez au centre de la zone et tirez pour son rayon (un clic seul : 5 km, de 0,5 à 25 km). Échap annule.
+3. STORM choisit le premier satellite de votre camp qui passera assez haut au-dessus de la zone (45° pour l'optique, 35° pour le radar) et qui a encore une vue libre sur ce passage (**3 vues optiques ou 2 vues radar par satellite et par passage**). La demande affiche le satellite et l'heure prévus. Aucun satellite sous 24 h : la demande est refusée.
+
+Ce que voit le satellite :
+
+- **Optique** : de jour. **La nuit, seuls les satellites à voie infrarouge** (CSO, KH-11) prennent la vue, avec une résolution plus grossière (2,2 m pour CSO au lieu de 0,35 m). **Les nuages** (plus de la moitié du ciel couvert) gâchent toute vue optique : le journal le signale et la demande repart au passage suivant.
+- **Radar** : de jour comme de nuit, à travers les nuages ; un véhicule en mouvement n'y est que repéré.
+- La scène couvre au plus la fauchée du satellite : une zone demandée plus grande n'est vue qu'en son centre.
+- Un objet est **repéré**, **reconnu** (char, camion, navire…) ou **identifié** (son type exact) selon la résolution ; sous les arbres, l'optique le rate le plus souvent. Sa position est donnée avec une erreur de quelques mètres à quelques dizaines de mètres.
+
+Le produit arrive après son délai :
+
+- le journal l'annonce (filtre « Espace ») ;
+- sur la carte, la scène est un cercle jaune et les objets des points (gris repéré, orange reconnu, rouge identifié) ; les demandes en attente sont des cercles en pointillés ;
+- un clic sur un objet, ou sur la ligne du produit, ouvre la fenêtre **Produit spatial** : le compte rendu, la liste des objets et une **image composée** de la scène, floutée à la résolution de la prise de vue (grise et granuleuse pour un radar, objets « chauds » en blanc pour l'infrarouge de nuit). Zoomez dans l'image pour voir les objets.
+
+Les **satellites d'écoute électronique** (CERES, Lotos, Pion) n'ont pas besoin de demande : à chaque passage, ils localisent à 5 km près les radars et brouilleurs adverses en émission (produit au bout d'une heure). Couper ses radars avant leur passage, c'est leur échapper.
+
+Les produits ne sont pas des contacts tactiques : ils restent sur la carte comme une photo à un instant donné, qui vieillit.
 
 ## Les alertes
 

@@ -1064,7 +1064,14 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
     // Space (lot P11.2): on in Options and not switched off by the scenario.
     if opts.space && f.space.as_ref().and_then(|s| s.enabled) != Some(false) && !base.satellites.is_empty() {
         let (sats, lat, lon, date, notes) = space_satellites(&f, base, &e)?;
+        // Sensors of the imaging and listening satellites (lot P11.4), from their system.
+        let sensors = sats.iter().map(|s| {
+            let sys = base.satellites.iter().find(|b| b.key == s.system);
+            storm_core::engine::intel::SatSensor { sensor: storm_core::engine::intel::sensor_of(&s.category),
+                resolution: sys.and_then(|b| b.resolution), night_resolution: sys.and_then(|b| b.night_resolution), swath: sys.and_then(|b| b.swath) }
+        }).collect();
         e.init_space(sats, lat, lon, &date, notes)?;
+        e.init_space_intel(sensors);
     }
     Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names })
 }

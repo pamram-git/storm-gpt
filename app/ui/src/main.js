@@ -981,6 +981,9 @@ async function startSim(map) {
     // Lot P11.3: a click on a satellite selects it (footprints), not a move order.
     const sh = map.getLayer('sat_pts') && map.queryRenderedFeatures(e.point, { layers: ['sat_pts'] })[0];
     if (sh) { selectSat(sh.properties.i, false); return; }
+    // Lot P11.4: a click on an object of a space product opens the product.
+    const ih = map.getLayer('intel_obj') && map.queryRenderedFeatures(e.point, { layers: ['intel_obj'] })[0];
+    if (ih) { openProduct(ih.properties.p); return; }
     moveSelection(e.lngLat);
   });
   /** Send the selection to a point: a group keeps its shape, a formation takes its route. */
@@ -1518,6 +1521,67 @@ function refreshSpace() {
     .finally(() => { SPACE.timer = setTimeout(refreshSpace, 2000); });
 }
 
+// ---- Space intelligence on the map (lot P11.4) -----------------------------------------------
+// The player's waiting requests (dashed circles), the scenes of the products of the last 12 hours
+// and their objects (by class: grey detected, amber classified, red identified); the emitters of
+// the latest electronic intelligence product as error circles.
+const INTEL = { timer: null, last: null };
+const INTEL_C = { detected: '#a7adb5', classified: '#e0a43a', identified: '#e05a4f' };
+function openProduct(id) { try { localStorage.setItem('storm.intel_product', String(id)); } catch { /* storage unavailable */ } openPanel('product'); }
+function drawIntel(v) {
+  const map = SIM.map;
+  if (!map || !map.isStyleLoaded()) return;
+  const req = [], scenes = [], objs = [], errs = [];
+  if (v && v.enabled) {
+    for (const r of v.requests.filter((x) => x.state === 'pending')) {
+      req.push({ type: 'Feature', properties: { t: `${t('intel.req_label', r.num)}${r.sat ? ` · ${r.sat} ${spaceHm(r.at)}` : ''}` }, geometry: { type: 'Polygon', coordinates: [ring(r.lon, r.lat, r.radius_km * 1000)] } });
+    }
+    const recent = v.products.filter((p) => p.ready >= v.now - 12 * 3600);
+    let sigint = false;
+    for (const p of recent) {
+      if (p.sensor === 'sigint') {
+        if (sigint) continue;
+        sigint = true;
+        for (const o of p.objects) errs.push({ type: 'Feature', properties: { p: p.id }, geometry: { type: 'Polygon', coordinates: [ring(o.lon, o.lat, o.error_m)] } });
+        continue;
+      }
+      scenes.push({ type: 'Feature', properties: { t: t('intel.scene_label', p.id, spaceHm(p.shot)) }, geometry: { type: 'Polygon', coordinates: [ring(p.lon, p.lat, p.radius_km * 1000)] } });
+      for (const o of p.objects) objs.push({ type: 'Feature', properties: { p: p.id, c: INTEL_C[o.class], t: o.class === 'detected' ? '' : o.label }, geometry: { type: 'Point', coordinates: [o.lon, o.lat] } });
+    }
+  }
+  const fc = (f) => ({ type: 'FeatureCollection', features: f });
+  try {
+    if (!map.getSource('intel_req')) {
+      map.addSource('intel_req', { type: 'geojson', data: fc(req) });
+      map.addSource('intel_scene', { type: 'geojson', data: fc(scenes) });
+      map.addSource('intel_err', { type: 'geojson', data: fc(errs) });
+      map.addSource('intel_obj', { type: 'geojson', data: fc(objs) });
+      const c = '#c9b458';
+      map.addLayer({ id: 'intel_err', type: 'fill', source: 'intel_err', paint: { 'fill-color': '#e0a43a', 'fill-opacity': 0.08, 'fill-outline-color': 'rgba(224,164,58,0.5)' } });
+      map.addLayer({ id: 'intel_req', type: 'line', source: 'intel_req', paint: { 'line-color': c, 'line-width': 1.5, 'line-dasharray': [2, 2] } });
+      map.addLayer({ id: 'intel_req_label', type: 'symbol', source: 'intel_req', layout: { 'text-field': ['get', 't'], 'text-size': 11, 'text-font': ['Noto Sans Regular'], 'symbol-placement': 'point' }, paint: { 'text-color': c, ...OVERLAY_HALO(1) } });
+      map.addLayer({ id: 'intel_scene', type: 'line', source: 'intel_scene', paint: { 'line-color': c, 'line-width': 1, 'line-opacity': 0.7 } });
+      map.addLayer({ id: 'intel_scene_label', type: 'symbol', source: 'intel_scene', layout: { 'text-field': ['get', 't'], 'text-size': 10, 'text-font': ['Noto Sans Regular'] }, paint: { 'text-color': c, 'text-opacity': 0.8, ...OVERLAY_HALO(1) } });
+      map.addLayer({ id: 'intel_obj', type: 'circle', source: 'intel_obj', paint: { 'circle-radius': 4, 'circle-color': ['get', 'c'], 'circle-stroke-color': '#000', 'circle-stroke-width': 1 } });
+      map.addLayer({ id: 'intel_obj_label', type: 'symbol', source: 'intel_obj', minzoom: 9, layout: { 'text-field': ['get', 't'], 'text-size': 10, 'text-font': ['Noto Sans Regular'], 'text-offset': [0.8, 0], 'text-anchor': 'left' }, paint: { 'text-color': ['get', 'c'], ...OVERLAY_HALO(1) } });
+    } else {
+      map.getSource('intel_req').setData(fc(req));
+      map.getSource('intel_scene').setData(fc(scenes));
+      map.getSource('intel_err').setData(fc(errs));
+      map.getSource('intel_obj').setData(fc(objs));
+    }
+  } catch { /* style being replaced: redrawn at the next refresh */ }
+}
+function spaceHm(unix) { const d = new Date(unix * 1000), p2 = (n) => String(n).padStart(2, '0'); return `${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`; }
+function refreshIntel() {
+  clearTimeout(INTEL.timer);
+  if (!tauri) return;
+  tauri.core.invoke('sim_intel', { god: !!(SIM.frame && SIM.frame.god) })
+    .then((v) => { INTEL.last = v; drawIntel(v); })
+    .catch(() => {})
+    .finally(() => { INTEL.timer = setTimeout(refreshIntel, 3000); });
+}
+
 /** Select a satellite (map click or the Space panel): footprints drawn, its card shown in the
  *  card window (lot P11.3 bis), map centred on request. */
 function selectSat(i, centre) {
@@ -1620,6 +1684,7 @@ function startSpace() {
   publish();
   if (SPACE.on) applyGlobe(true);
   refreshSpace();
+  refreshIntel();
 }
 
 // ---- Missions and AI decisions (lot P8.8) ----------------------------------------------------
@@ -1750,6 +1815,13 @@ function startPlans(map) {
     map.getCanvas().style.cursor = 'crosshair';
     notice(t(e.payload.mode === 'point' ? 'ed.pick_point' : 'ed.pick_zone'));
   });
+  // Lot P11.4: the Space window asks for a picture of a zone drawn on the map.
+  tauri.event.listen('draw_intel', (e) => {
+    cancelDraw();
+    PLANS.draw = { intel: e.payload };
+    map.getCanvas().style.cursor = 'crosshair';
+    notice(t('intel.draw_hint'));
+  });
   tauri.event.listen('editor_overlay', (e) => drawEditor(map, e.payload));
   tauri.event.listen('editor_test', (e) => { HOME.start_id(e.payload); });
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && PLANS.draw) { cancelDraw(); notice(t('mission.draw_cancelled')); } });
@@ -1785,20 +1857,25 @@ function startPlans(map) {
         map.addSource('draw_zone', { type: 'geojson', data });
         map.addLayer({ id: 'draw_zone', type: 'line', source: 'draw_zone', paint: { 'line-color': SIDE_C()[0] || '#86a6bf', 'line-width': 2, 'line-dasharray': [3, 2] } });
       } else map.getSource('draw_zone').setData(data);
-      notice(lo ? t('loiter.radius', fmtNum(rad / 1000, 1)) : t('mission.radius', fmtNum(rad / 1000, 0)));
+      notice(it ? t('intel.radius_draw', fmtNum(rad / 1000, 1)) : lo ? t('loiter.radius', fmtNum(rad / 1000, 1)) : t('mission.radius', fmtNum(rad / 1000, 0)));
     };
-    const lo = PLANS.draw.loiter;
-    let rad = lo ? 2000 : 20000;
+    const lo = PLANS.draw.loiter, it = PLANS.draw.intel;
+    let rad = it ? 5000 : lo ? 2000 : 20000;
     show(rad);
-    const move = (m) => { rad = lo ? Math.min(10000, Math.max(300, radiusAt(m))) : Math.max(2000, radiusAt(m)); show(rad); };
+    const move = (m) => { rad = it ? Math.min(25000, Math.max(500, radiusAt(m))) : lo ? Math.min(10000, Math.max(300, radiusAt(m))) : Math.max(2000, radiusAt(m)); show(rad); };
     const up = async (m) => {
       window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up);
       map.dragPan.enable();
       BOX.justDone = true; setTimeout(() => { BOX.justDone = false; }, 300);
-      if (radiusAt(m) < (lo ? 150 : 1500)) rad = lo ? 2000 : 20000;
+      if (radiusAt(m) < (it ? 150 : lo ? 150 : 1500)) rad = it ? 5000 : lo ? 2000 : 20000;
       const spec = PLANS.draw;
       cancelDraw();
       if (!spec) return;
+      if (spec.intel) {
+        tauri.core.invoke('sim_space_request', { seq: ++SIM.seq, lat: c.lat, lon: c.lng, radiusKm: rad / 1000, priority: spec.intel.priority })
+          .then((n) => { notice(t('intel.sent', n)); setTimeout(refreshIntel, 400); }).catch((err) => { notice(t('intel.refused_now')); report('intel', err); });
+        return;
+      }
       if (spec.loiter) { loiterHere(spec.loiter.unit, { launcher: spec.loiter.launcher, name: spec.loiter.name, range_km: [spec.loiter.reach_km] }, c, rad); return; }
       if (spec.editor) { tauri.event.emit('editor_picked', { tag: spec.editor, lat: c.lat, lon: c.lng, radius_km: rad / 1000 }).catch(() => {}); notice(t('ed.picked')); return; }
       const zone = { lat: c.lat, lon: c.lng, radiusKm: rad / 1000 };
@@ -2166,6 +2243,12 @@ function doMenu(id) {
   }
   if (id === 'time:stops') { openStops(); return; }
   if (id.startsWith('space:sel:')) { selectSat(Number(id.slice(10)), true); return; }
+  if (id.startsWith('intel:goto:')) {
+    const [lon, lat, km] = id.slice(11).split(':').map(Number);
+    const d = (km * 1.4) / 111.32;
+    SIM.map.fitBounds([[lon - d / Math.cos(lat * Math.PI / 180), lat - d], [lon + d / Math.cos(lat * Math.PI / 180), lat + d]], { duration: 600 });
+    return;
+  }
   if (id === 'time:until') { openUntil(); return; }
   // The missions window also holds the objectives (lot P9.4).
   if (id === 'panel:objectives' || id === 'cmd:mission' || id === 'cmd:objectives') { openPanel('missions'); return; }

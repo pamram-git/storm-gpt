@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 /// Base format version; bumped on every incompatible change of these types.
 pub mod app6;
 
-pub const BASE_FORMAT: u32 = 20;
+pub const BASE_FORMAT: u32 = 21;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -904,8 +904,41 @@ pub struct SatelliteSystem {
     /// Ground resolution and swath (m), when known.
     pub resolution: Option<f64>,
     pub swath: Option<f64>,
+    /// Optical satellites with an infrared channel: ground resolution at night (m, format 21,
+    /// lot P11.4); none for a daylight-only camera.
+    pub night_resolution: Option<f64>,
     pub elements: Vec<Tle>,
     pub elements_date: String,
+}
+
+/// Satellite system of format 20 (before the night resolution), read and converted on load.
+#[derive(Deserialize)]
+struct SatelliteSystemV20 {
+    key: String, name: String, category: String, mission: String, nations: Vec<String>, count: u32, planes: u32,
+    perigee: f64, apogee: f64, inclination: f64, resolution: Option<f64>, swath: Option<f64>, elements: Vec<Tle>, elements_date: String,
+}
+impl From<SatelliteSystemV20> for SatelliteSystem {
+    fn from(o: SatelliteSystemV20) -> Self {
+        SatelliteSystem { key: o.key, name: o.name, category: o.category, mission: o.mission, nations: o.nations, count: o.count, planes: o.planes,
+            perigee: o.perigee, apogee: o.apogee, inclination: o.inclination, resolution: o.resolution, swath: o.swath, night_resolution: None,
+            elements: o.elements, elements_date: o.elements_date }
+    }
+}
+
+/// Format 20 base: satellites without a night resolution.
+#[derive(Deserialize)]
+struct BaseV20 {
+    format: u32,
+    theatre: String,
+    year: u16,
+    platforms: Vec<Platform>,
+    sensors: Vec<Sensor>,
+    weapons: Vec<Weapon>,
+    formations: Vec<Formation>,
+    comms: Vec<Comm>,
+    physics: BTreeMap<String, PlatformPhysics>,
+    weapon_physics: BTreeMap<String, WeaponPhysics>,
+    satellites: Vec<SatelliteSystemV20>,
 }
 
 /// A two-line element set with the name of its satellite.
@@ -1431,6 +1464,13 @@ impl Base {
                 let _ = o.format;
                 return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
                     weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics, weapon_physics: o.weapon_physics, satellites: Vec::new() });
+            }
+            if v == 20 {
+                let o: BaseV20 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
+                let _ = o.format;
+                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
+                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics, weapon_physics: o.weapon_physics,
+                    satellites: o.satellites.into_iter().map(Into::into).collect() });
             }
             if v != BASE_FORMAT { return Err(BaseError::Format(v)); }
         }

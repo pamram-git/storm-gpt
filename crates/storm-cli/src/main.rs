@@ -22,6 +22,7 @@
 //!                                                    precomputed sonar transmission-loss tables of an area
 //!                                                    (decision of P, 21/11/2026), merged into ocean/<sea>-sound.stl
 //!   storm strike-bench <base.bin> [trials]          strike bench: munition families against sites, troops, tanks, ship (P10.91)
+//!   storm intel <base.bin> <scenario.toml> [hours] [priority] [json blue|red]   imaging requests of both sides over the other's units, products (P11.4)
 //!   storm passes <base.bin> <scenario.toml> [hours] [csv|orbits|json [god|blue|red] [minutes]]   satellites of the scenario and their passes over the theatre (P11.2)
 //!   storm version
 
@@ -314,6 +315,64 @@ fn loadouts(base: &storm_data::Base, which: &str) {
 
 /// Satellites of a scenario and their passes over the theatre (lot P11.2), as a table or CSV
 /// (`csv`: satellite;system;side;aos;los;max elevation, Unix seconds), with the time taken.
+/// Lot P11.4: each side asks for a picture of the centre of the other side's units (radius
+/// 15 km), the simulation runs, and the requests, shots and products are listed.
+fn intel(args: &[String]) -> Result<(), String> {
+    use storm_core::engine::intel::{ReqState, Sensor};
+    use storm_core::engine::Command;
+    use storm_core::math::DEG;
+    let base = load_base(&args[2]);
+    let text = std::fs::read_to_string(&args[3]).map_err(|e| format!("{}: {e}", args[3]))?;
+    let hours: f64 = arg(args, 4, 6.0);
+    let priority: u8 = arg(args, 5, 1);
+    let mut e = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true })?.engine;
+    if !e.space_enabled() { return Err("space is off in this scenario".into()); }
+    let hm = |u: f64| { let s = u.rem_euclid(86_400.0); format!("{:02}:{:02}:{:02}", (s / 3600.0) as u32, ((s % 3600.0) / 60.0) as u32, (s % 60.0) as u32) };
+    for side in 0..2u8 {
+        let other: Vec<_> = e.units().into_iter().filter(|u| u.side != side && u.alive).collect();
+        if other.is_empty() || !e.side_can_image(side) { println!("side {side}: no target or no imaging satellite"); continue; }
+        // The unit of the other side with the most others within 10 km: a cluster to look at.
+        let near = |a: &storm_core::engine::Unit| other.iter().filter(|b| storm_core::engine::motion::distance(a.lat, a.lon, b.lat, b.lon) < 10_000.0).count();
+        let c = other.iter().max_by_key(|u| (near(u), std::cmp::Reverse(u.id))).expect("units");
+        let (lat, lon) = (c.lat, c.lon);
+        let id = e.next_space_request_id(side);
+        if std::env::var("STORM_LOOKS").is_ok() {
+            let t0 = e.now_unix();
+            for (k, s) in e.space().sats.iter().enumerate().filter(|(_, s)| s.side == Some(side) && s.family() == "isr") {
+                let rec = storm_core::engine::space::satrec(&s.orbit)?;
+                let l = storm_core::engine::intel::looks(&rec, lat, lon, t0, t0 + 86_400.0, 30.0 * DEG);
+                println!("  {k} {} : {}", s.name, l.iter().map(|(t, el)| format!("{} {:.0}°", hm(*t), el / DEG)).collect::<Vec<_>>().join(", "));
+            }
+        }
+        e.submit(Command::SpaceRequest { id, side, lat, lon, radius: 15_000.0, priority });
+    }
+    let t0 = now();
+    for _ in 0..(hours * 3600.0 / TICK_S) as u64 { e.step(); }
+    let run_s = t0.elapsed().as_secs_f64();
+    let sp = e.space();
+    for r in &e.space_intel().requests {
+        let plan = r.plan.map(|p| format!("{} at {} elev {:.0}°{}", sp.sats[p.sat as usize].name, hm(p.t), p.elev / DEG, if p.night { " (night)" } else { "" })).unwrap_or_default();
+        println!("request {} side {} priority {} : {:?} {plan} clouded {}", r.id & 0x00ff_ffff, r.side, r.priority, r.state, r.clouded);
+        let _ = ReqState::Pending;
+    }
+    for p in &e.space_intel().products {
+        let mut by = [0usize; 3];
+        for o in &p.objects { by[o.class as usize] += 1; }
+        println!("product {} side {} {} {:?} shot {} ready {} res {:.2} m radius {:.1} km cloud {:.2} {:?} : {} objects (detected {}, classified {}, identified {})",
+            p.id, p.side, sp.sats[p.sat as usize].name, p.sensor, hm(p.shot), hm(p.ready), p.resolution, p.radius / 1000.0, p.cloud, p.outcome,
+            p.objects.len(), by[0], by[1], by[2]);
+        let _ = Sensor::Sigint;
+    }
+    println!("{hours} h simulated in {run_s:.1} s; fingerprint {:016x}", e.fingerprint());
+    // `json blue|red`: the view of the application for that side (lot P11.4).
+    if args.get(6).is_some_and(|a| a == "json") {
+        let viewer = if args.get(7).is_some_and(|a| a == "red") { Some(1) } else { Some(0) };
+        let v = storm_scenario::intel_view::view(&e, &base, viewer, 60, storm_scenario::i18n::Lang::Fr);
+        println!("{}", serde_json::to_string(&v).map_err(|x| x.to_string())?);
+    }
+    Ok(())
+}
+
 fn passes(args: &[String]) -> Result<(), String> {
     let base = load_base(&args[2]);
     let text = std::fs::read_to_string(&args[3]).map_err(|e| format!("{}: {e}", args[3]))?;
@@ -839,6 +898,7 @@ fn main() {
         }
         Some("scenario") if args.len() >= 4 => if let Err(e) = scenario_run(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("passes") if args.len() >= 4 => if let Err(e) = passes(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("intel") if args.len() >= 4 => if let Err(e) = intel(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("strike-bench") if args.len() >= 3 => strike_bench::run(&load_base(&args[2]), arg(&args, 3, 10)),
         Some("version") | None => println!("{}", storm_core::version_string()),
         Some(other) => { eprintln!("unknown command: {other}"); std::process::exit(2); }

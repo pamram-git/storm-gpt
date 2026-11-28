@@ -228,6 +228,28 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
             let key = if viewer.is_none() { if side == 0 { "log.space_pass_blue" } else { "log.space_pass_red" } } else { "log.space_pass" };
             out.push(Line { tick, text: t(key, &[&sat.name, &cat, &hm(p.aos), &hm(p.los), &format!("{:.0}", p.max_elev / storm_core::math::DEG)]), own: true, kind: "espace" });
         }
+        // Lot P11.4: products received, shots lost to the clouds, requests refused or run out.
+        use storm_core::engine::intel::{Outcome as Io, ReqState, Sensor, REQUEST_LIFE_S};
+        let tick_of = |u: f64| ((u - start).max(0.0) / storm_core::time::TICK_S).round() as u64;
+        for p in e.space_products(viewer) {
+            if p.ready > now { continue; }
+            let sat = &sp.sats[p.sat as usize].name;
+            let n = p.objects.len().to_string();
+            let text = match (p.sensor, p.outcome) {
+                (Sensor::Sigint, _) => t("log.intel_sigint", &[sat, &n]),
+                (_, Io::Clouds) => t("log.intel_clouds", &[sat, &(p.request.unwrap_or(0) & 0x00ff_ffff).to_string()]),
+                _ => t("log.intel_ready", &[&p.id.to_string(), sat, &n]),
+            };
+            out.push(Line { tick: tick_of(p.ready), text, own: true, kind: "espace" });
+        }
+        for r in e.space_intel().requests.iter().filter(|r| viewer.is_none_or(|v| r.side == v)) {
+            let num = (r.id & 0x00ff_ffff).to_string();
+            match r.state {
+                ReqState::Refused => out.push(Line { tick: tick_of(r.created), text: t("log.intel_refused", &[&num]), own: true, kind: "espace" }),
+                ReqState::Expired => out.push(Line { tick: tick_of(r.created + REQUEST_LIFE_S), text: t("log.intel_expired", &[&num]), own: true, kind: "espace" }),
+                _ => {}
+            }
+        }
     }
     out.sort_by_key(|l| l.tick);
     let n = out.len();
