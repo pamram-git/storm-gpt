@@ -539,3 +539,51 @@ fn ai_silences_its_jammer_while_its_drones_fly() {
     assert!(run(false), "ground contact within reach: jammer on");
     assert!(!run(true), "own drone flying near: jammer held off");
 }
+
+#[test]
+fn satcom_coverage_by_side() {
+    use storm_core::time::Tick;
+    let b = base();
+    let space_of = |extra: &str| DUSK.replacen("[weather]", &format!("[space]\n{extra}\n[weather]"), 1);
+    // Both sides covered over the Baltic (geostationary satellites), all the time.
+    let mut e = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
+    let (la, lo) = (e.space().lat, e.space().lon);
+    assert!(e.satcom_systems(0) && e.satcom_systems(1));
+    for k in 1..=8u64 {
+        e.run_until(Tick(k * 100 * 1800));
+        assert!(e.satcom_covered(0, la, lo) && e.satcom_covered(1, la, lo), "hour {}", k as f64 / 2.0);
+        assert!(e.satcom_sats_in_view(0, la, lo) >= 4);
+    }
+    // Red without Blagovest: the four Meridian satellites relay one another on their Molniya
+    // orbits (continuous coverage at 55° N), their number in view changes.
+    let t = space_of("[[space.side]]\nside = \"red\"\nremove = [\"dbs:satellite:blagovest\"]");
+    let mut e = load_with(&t, &b, LoadOptions { space: true }).unwrap().engine;
+    let (mut lo_n, mut hi_n) = (u8::MAX, 0u8);
+    for k in 1..=48u64 {
+        e.run_until(Tick(k * 100 * 900));
+        assert!(e.satcom_covered(1, la, lo), "quarter {k}");
+        let n = e.satcom_sats_in_view(1, la, lo);
+        lo_n = lo_n.min(n); hi_n = hi_n.max(n);
+    }
+    assert!(lo_n >= 1 && hi_n > lo_n, "Meridian in view: {lo_n} to {hi_n}");
+    // Over the Arctic (grid centred at 80° N), geostationary satellites are below the horizon:
+    // blue (geostationary only) is not covered, red is by Meridian part of the time.
+    let t = DUSK.replacen("[weather]", "[space]\narea = [80.0, 20.0]\n[weather]", 1);
+    let mut e = load_with(&t, &b, LoadOptions { space: true }).unwrap().engine;
+    let (al, ao) = (80.0 * storm_core::math::DEG, 20.0 * storm_core::math::DEG);
+    let mut red_on = 0;
+    for k in 1..=48u64 {
+        e.run_until(Tick(k * 100 * 900));
+        assert!(!e.satcom_covered(0, al, ao), "blue covered over the Arctic, quarter {k}");
+        if e.satcom_covered(1, al, ao) { red_on += 1; }
+    }
+    assert!(red_on > 0, "Meridian never over the Arctic");
+    // Red without any communications satellite: means not entered, covered everywhere.
+    let t = space_of("[[space.side]]\nside = \"red\"\nremove = [\"dbs:satellite:blagovest\", \"dbs:satellite:meridian\"]");
+    let mut e = load_with(&t, &b, LoadOptions { space: true }).unwrap().engine;
+    e.run_until(Tick(100 * 600));
+    assert!(!e.satcom_systems(1) && e.satcom_covered(1, la, lo) && e.satcom_sats_in_view(1, la, lo) == 0);
+    // Space off: covered everywhere, as before.
+    let e = load_with(DUSK, &b, LoadOptions { space: false }).unwrap().engine;
+    assert!(e.satcom_covered(0, la, lo) && e.satcom_covered(1, la, lo));
+}

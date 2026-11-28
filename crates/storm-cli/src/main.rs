@@ -396,7 +396,12 @@ fn gnss(args: &[String]) -> Result<(), String> {
             let (mn, mx) = (row.iter().copied().min().unwrap_or(0), row.iter().copied().max().unwrap_or(0));
             worst[side as usize] = worst[side as usize].min(mn);
             best[side as usize] = best[side as usize].max(mx);
-            line += &format!("  {} {:>2} ({}) grid {:>2}-{:<2}", if side == 0 { "blue" } else { "red " }, e.gnss_sats_in_view(side, la, lo), e.gnss_quality(side, la, lo).label(), mn, mx);
+            // Communications satellites in view at the reference point and the share of the grid
+            // covered (lot P11.6.b).
+            let crow = g.comms.get(&side).cloned().unwrap_or_default();
+            let cov = if crow.is_empty() { 0.0 } else { crow.iter().filter(|&&n| n > 0).count() as f64 * 100.0 / crow.len() as f64 };
+            line += &format!("  {} {:>2} ({}) grid {:>2}-{:<2} satcom {:>2} {:>3.0}%", if side == 0 { "blue" } else { "red " }, e.gnss_sats_in_view(side, la, lo),
+                e.gnss_quality(side, la, lo).label(), mn, mx, e.satcom_sats_in_view(side, la, lo), cov);
         }
         println!("{line}");
     }

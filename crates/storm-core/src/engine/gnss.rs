@@ -68,6 +68,8 @@ pub struct GnssGrid {
     pub lon0: f64,
     /// Satellites in view per side, row by row from the south-west cell.
     pub sats: BTreeMap<u8, Vec<u8>>,
+    /// Military communications satellites in view per side, same cells (lot P11.6.b).
+    pub comms: BTreeMap<u8, Vec<u8>>,
 }
 
 const ROWS: i32 = 2 * HALF_LAT + 1;
@@ -88,14 +90,19 @@ impl GnssGrid {
 
 /// Counts the navigation satellites of each side above 10° on every cell at Unix time `t`.
 fn compute(space: &Space, cache: &SpaceCache, t: f64) -> GnssGrid {
-    let mut g = GnssGrid { minute: Some((t / PERIOD_S).floor() as i64), lat0: space.lat, lon0: space.lon, sats: BTreeMap::new() };
+    let mut g = GnssGrid { minute: Some((t / PERIOD_S).floor() as i64), lat0: space.lat, lon0: space.lon, sats: BTreeMap::new(), comms: BTreeMap::new() };
     let centres = g.centres();
     let sites: Vec<_> = centres.iter().map(|&(la, lo)| site(la, lo)).collect();
     for (i, s) in space.sats.iter().enumerate() {
-        let (Some(side), "nav") = (s.side, s.family()) else { continue };
+        // Navigation constellations (lot P11.5.a) and military communications satellites (lot
+        // P11.6.b; the commercial constellations get a statistical coverage, P11.6.d).
+        let Some(side) = s.side else { continue };
+        let comms = s.category == "milsatcom-satellite";
+        if s.family() != "nav" && !comms { continue; }
         let Some(rec) = cache.0.get(i) else { continue };
         let Some(p) = ecef(rec, t) else { continue };
-        let row = g.sats.entry(side).or_insert_with(|| vec![0; centres.len()]);
+        let grid = if comms { &mut g.comms } else { &mut g.sats };
+        let row = grid.entry(side).or_insert_with(|| vec![0; centres.len()]);
         for (k, &(la, lo)) in centres.iter().enumerate() {
             if elevation(sites[k], la, lo, Some(p)) >= MIN_ELEVATION { row[k] = row[k].saturating_add(1); }
         }
@@ -412,6 +419,27 @@ impl Engine {
         g.sats.get(&side).map_or(0, |row| row[g.cell(lat, lon)])
     }
 
+    /// Whether a side has military communications satellites in the scenario (lot P11.6.b).
+    pub fn satcom_systems(&self, side: u8) -> bool {
+        self.world.resource::<Space>().sats.iter().any(|s| s.side == Some(side) && s.category == "milsatcom-satellite")
+    }
+
+    /// Military communications satellites of a side above 10° at a point (rad), from the current
+    /// grid (lot P11.6.b).
+    pub fn satcom_sats_in_view(&self, side: u8, lat: f64, lon: f64) -> u8 {
+        let g = self.world.resource::<GnssGrid>();
+        g.comms.get(&side).map_or(0, |row| row[g.cell(lat, lon)])
+    }
+
+    /// Whether a satellite terminal of a side is covered at a point (rad) (lot P11.6.b; decisions
+    /// of P, 28/11/2026): any communications satellite of the side above 10° (allies pool their
+    /// satellites). Covered everywhere when space is off, before the first computation, or when
+    /// the side has no communications satellite in the scenario (means not entered).
+    pub fn satcom_covered(&self, side: u8, lat: f64, lon: f64) -> bool {
+        if !self.space_enabled() || self.world.resource::<GnssGrid>().minute.is_none() || !self.satcom_systems(side) { return true; }
+        self.satcom_sats_in_view(side, lat, lon) > 0
+    }
+
     /// The current grid (cell centres and satellites in view per side), for the map and tools.
     pub fn gnss_grid(&self) -> &GnssGrid { self.world.resource::<GnssGrid>() }
 }
@@ -457,7 +485,7 @@ mod tests {
 
     #[test]
     fn cells_clamp_to_the_edge() {
-        let g = GnssGrid { minute: Some(0), lat0: 55.0 * DEG, lon0: 20.0 * DEG, sats: BTreeMap::new() };
+        let g = GnssGrid { minute: Some(0), lat0: 55.0 * DEG, lon0: 20.0 * DEG, sats: BTreeMap::new(), comms: BTreeMap::new() };
         assert_eq!(g.cell(55.0 * DEG, 20.0 * DEG), (HALF_LAT * COLS + HALF_LON) as usize);
         assert_eq!(g.cell(-80.0 * DEG, -170.0 * DEG), 0);
         assert_eq!(g.cell(89.0 * DEG, 179.0 * DEG), (ROWS * COLS - 1) as usize);
