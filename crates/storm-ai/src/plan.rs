@@ -235,8 +235,9 @@ impl Staff {
         }
 
         // ---- Air.
-        let pick = |pool: &BTreeSet<UnitId>, r: Role, z: &Zone, n: usize, taken: &BTreeSet<UnitId>| -> Vec<UnitId> {
-            let mut c: Vec<(f64, UnitId)> = pool.iter().filter(|id| !taken.contains(id)).filter_map(|id| {
+        // A drone that would lose its satellites over the zone is kept out of the mission (lot P11.5, end).
+        let pick = |pool: &BTreeSet<UnitId>, r: Role, z: &Zone, n: usize, taken: &BTreeSet<UnitId>, no_drones: bool| -> Vec<UnitId> {
+            let mut c: Vec<(f64, UnitId)> = pool.iter().filter(|id| !taken.contains(id) && !(no_drones && view.gnss_drone(**id))).filter_map(|id| {
                 let f = friends.get(id)?;
                 (role(f, own[id].motion, view.sees_ground(*id)) == r && !matches!(own[id].task, Task::ReturnToBase)).then(|| (z.dist(f.lat, f.lon), *id))
             }).collect();
@@ -308,15 +309,24 @@ impl Staff {
                 th.decisions.push((Level::Operational, msg(how, &[&old.name])));
             }
             let zone = kind.zone().unwrap_or(Zone { lat: 0.0, lon: 0.0, radius: 0.0 });
+            let mut gnss_note: Option<&str> = None;
             let chosen: Vec<UnitId> = if !units.is_empty() {
                 units.into_iter().filter(|u| free.contains(u) && !taken.contains(u)).collect()
             } else {
                 let r = match kind { MissionKind::AirPatrol { .. } | MissionKind::Escort { .. } => Role::Fighter, MissionKind::SeaPatrol { .. } => Role::Ship,
                                      MissionKind::Recon { .. } => Role::Recon, _ => Role::Striker };
                 let z = if let MissionKind::Escort { .. } = kind { main.map_or(zone, |m| m.zone) } else { zone };
-                let mut c = pick(&free, r, &z, size, &taken);
+                // GNSS jamming known over the zone (lot P11.5, end): drones stay out; a strike gets
+                // half as many aircraft again, its satellite-guided weapons being less precise there.
+                let jammed = view.gnss_known(z.lat, z.lon, true) >= storm_core::engine::gnss::LOST_THRESHOLD;
+                let size = if jammed && matches!(kind, MissionKind::Strike { .. } | MissionKind::Sead { .. }) { size + size.div_ceil(2) } else { size };
+                let mut c = pick(&free, r, &z, size, &taken, jammed);
                 // Fighters without a patrol to fly can sweep or escort; strikers can patrol only if no fighter is left.
-                if c.len() < size && r == Role::Fighter && matches!(kind, MissionKind::AirPatrol { .. }) { c.extend(pick(&free, Role::Striker, &z, size - c.len(), &taken)); }
+                if c.len() < size && r == Role::Fighter && matches!(kind, MissionKind::AirPatrol { .. }) { c.extend(pick(&free, Role::Striker, &z, size - c.len(), &taken, jammed)); }
+                if jammed {
+                    gnss_note = Some(if matches!(kind, MissionKind::Strike { .. } | MissionKind::Sead { .. }) { "ai.gnss_strike" }
+                        else if pick(&free, r, &z, size, &taken, false).iter().any(|u| view.gnss_drone(*u)) { "ai.gnss_no_drone" } else { "" });
+                }
                 c
             };
             if chosen.is_empty() { self.tasks.remove(&key); continue; }
@@ -336,6 +346,7 @@ impl Staff {
                     Some(s) => msg("ai.mission_new_for", &[&name, &n, &s.name]),
                     None => msg("ai.mission_new", &[&name, &n]),
                 }));
+                if let Some(k) = gnss_note.filter(|k| !k.is_empty()) { th.decisions.push((Level::Operational, msg(k, &[&name]))); }
             }
             th.missions.push((id, name, kind));
             for u in &chosen {

@@ -174,6 +174,24 @@ impl<'a> SideView<'a> {
         let v = self.e.gnss_jammers(id)?;
         Some((v.iter().any(|j| j.on), v.iter().map(|j| j.range_air).fold(0.0, f64::max)))
     }
+    /// GNSS jamming (0 to 1) the side knows of at a point (rad), for an airborne or a ground
+    /// receiver (lot P11.5, end): zones of the scenario, its own jammers switched on, and the
+    /// enemy jammers switched on that it holds as contacts (a jammer radiates). Nothing when
+    /// space is off. Same knowledge as the player's map (honest AI, F-121).
+    pub fn gnss_known(&self, lat: f64, lon: f64, airborne: bool) -> f64 {
+        if !self.e.space_enabled() { return 0.0; }
+        let pics = self.e.world.resource::<super::sense::Pictures>();
+        let pic = pics.0.get(&self.side);
+        let g = self.e.gnss_jam();
+        let at = |la: f64, lo: f64, ground: f64, air: f64| super::gnss::jam_intensity(super::motion::distance(la, lo, lat, lon), if airborne { air } else { ground });
+        // Zones of the scenario are fixed: known from the start, before the first check.
+        let zones = g.zones.iter().map(|z| at(z.lat, z.lon, z.range_ground, z.range_air));
+        let jammers = g.active.iter().filter(|s| s.unit.is_some_and(|u| self.e.unit(u).is_some_and(|x| x.side == self.side)
+            || pic.is_some_and(|p| p.track_of(u).is_some_and(|t| t.hits >= 3)))).map(|s| at(s.lat, s.lon, s.range_ground, s.range_air));
+        zones.chain(jammers).fold(0.0, f64::max)
+    }
+    /// Whether an own aircraft is an uncrewed drone that depends on satellite navigation (lot P11.5.f).
+    pub fn gnss_drone(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.gnss_jam().drones.contains(&id) }
     /// Whether an order to this own unit can reach it now (always true without networks).
     pub fn reachable(&self, id: UnitId) -> bool {
         let cm = self.e.world.resource::<super::comms::Comms>();

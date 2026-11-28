@@ -977,6 +977,7 @@ function Editor() {
   if (tab === 'general') {
     const sc = d.scenario, [day, time] = (sc.start || '2027-06-15T06:00:00Z').replace('Z', '').split('T');
     const w = d.weather || (d.weather = {});
+    const sp = d.space || {};
     body = html`<div class="grid">
       ${txt('ed.name', sc.name, (v) => change((x) => { x.scenario.name = v; }), true)}
       <label class="f wide"><span>${t('ed.description')}</span><textarea rows="3" value=${sc.description || ''} onChange=${(e) => change((x) => { x.scenario.description = e.target.value; })}></textarea></label>
@@ -994,6 +995,14 @@ function Editor() {
       ${nbr('ed.temperature', w.temperature_c, (v) => change((x) => { (x.weather ||= {}).temperature_c = v; }))}
       ${sel('ed.precip', w.precip || '', [['', t('ed.precip_none')], ['rain', t('ed.precip_rain')], ['snow', t('ed.precip_snow')]], (v) => change((x) => { (x.weather ||= {}).precip = v; }))}
     </div>
+    <div class="lab sect">${t('ed.space_h')}</div>
+    <div class="grid">
+      ${sel('ed.space_enabled', sp.enabled == null ? '' : sp.enabled ? 'on' : 'off', [['', t('ed.space_default')], ['on', t('ed.space_on')], ['off', t('ed.space_off')]],
+        (v) => change((x) => { (x.space ||= {}).enabled = v === '' ? null : v === 'on'; }))}
+      ${sel('ed.gnss_kaliningrad', sp.gnss_kaliningrad ? 'on' : '', [['', t('ed.gnss_kalin_off')], ['on', t('ed.gnss_kalin_on')]],
+        (v) => change((x) => { (x.space ||= {}).gnss_kaliningrad = v === 'on' ? true : null; }))}
+    </div>
+    <p class="note">${t('ed.space_note', (sp.gnss_zone || []).length)}</p>
     ${endFields(d, change, nbr, sel)}`;
   } else if (tab === 'forces') {
     const bases = (d.base || []).map((b) => [b.name, b.name]);

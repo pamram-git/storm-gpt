@@ -84,3 +84,11 @@ STORM traite le brouillage GNSS comme une **approximation de jeu**, pas comme un
 - un anneau orange autour de vos drones et navires sans position satellite, rouge en cas de position douteuse.
 
 La fiche d'unité indique l'état **GNSS** des drones, des navires et des unités sous brouillage.
+
+**L'IA** ne connaît que ce que vous verriez à sa place : les zones du scénario, ses propres brouilleurs et les brouilleurs ennemis qu'elle a repérés. Elle :
+- allume ses brouilleurs quand un contact ennemi approche, et les éteint dès qu'il s'éloigne ;
+- les laisse éteints tant que ses propres drones volent ou que ses frappes se déroulent à portée, sauf menace aérienne ;
+- n'envoie pas de drone en mission au-dessus d'une zone brouillée connue (un avion piloté le remplace, ou la mission attend) ;
+- renforce de moitié une frappe dans une zone brouillée (ses armes guidées par satellite y sont moins précises).
+
+**Éditeur de scénario** : onglet Général, section « Espace et brouillage GNSS » (espace selon les Options, activé ou désactivé ; brouillage de fond de Kaliningrad). Les zones dessinées se saisissent dans le fichier (bloc `[[space.gnss_zone]]`). Le scénario intégré « Tempête sur la Baltique » utilise le fond de Kaliningrad.

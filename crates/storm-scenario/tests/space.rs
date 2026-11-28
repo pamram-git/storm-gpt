@@ -467,3 +467,75 @@ fn ai_switches_its_gnss_jammer_on_threat_only() {
     assert!(e.decisions().iter().any(|d| d.text.starts_with("@ai.gnss_on")));
     assert!(e.gnss_jammers(pole).unwrap().iter().any(|j| j.on), "drone seen within reach: jammer on");
 }
+
+#[test]
+fn ai_knows_the_jamming_zones_it_can_see() {
+    use storm_core::engine::ai::SideView;
+    use storm_core::math::DEG;
+    use storm_core::time::Tick;
+    let b = base();
+    // Kaliningrad background (scenario zone, known to both) and a red Pole-21 switched on, far
+    // from any blue sensor: blue does not know the Pole-21, red does.
+    let t = "[scenario]\nname = \"known\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = 4\n[space]\ngnss_kaliningrad = true\n\
+        [[unit]]\nname = \"Pole\"\nplatform = \"dbs:ground:pole-21\"\nside = \"red\"\nlat = 57.0\nlon = 30.0\n\
+        [[unit]]\nname = \"Scout\"\nplatform = \"dbs:ground:fennek\"\nside = \"blue\"\nlat = 52.5\nlon = 15.0\n";
+    let l = load_with(t, &b, LoadOptions { space: true }).unwrap();
+    let mut e = l.engine;
+    let pole = storm_core::engine::UnitId(*l.names.iter().find(|(_, v)| v.as_str() == "Pole").unwrap().0);
+    e.submit(storm_core::engine::Command::SetJamming { unit: pole, on: true });
+    e.run_until(Tick(100 * 120));
+    let (kl, ko) = (54.71 * DEG, 20.51 * DEG);
+    assert_eq!(SideView::new(&e, 0).gnss_known(kl, ko, true), 1.0);
+    assert_eq!(SideView::new(&e, 1).gnss_known(kl, ko, false), 1.0);
+    assert_eq!(SideView::new(&e, 0).gnss_known(57.0 * DEG, 30.0 * DEG, true), 0.0, "enemy jammer not seen");
+    assert_eq!(SideView::new(&e, 1).gnss_known(57.0 * DEG, 30.0 * DEG, true), 1.0, "own jammer");
+    // Without space, nothing is known.
+    let off = load_with(t, &b, LoadOptions { space: false }).unwrap();
+    assert_eq!(SideView::new(&off.engine, 0).gnss_known(kl, ko, true), 0.0);
+}
+
+#[test]
+fn ai_keeps_its_drones_out_of_jammed_zones() {
+    use storm_core::time::Tick;
+    let b = base();
+    // A red AI holds Pravdinsk (inside the Kaliningrad background) with a reconnaissance drone only.
+    let run = |kaliningrad: bool| {
+        let space = if kaliningrad { "[space]\ngnss_kaliningrad = true\n" } else { "" };
+        let t = format!("[scenario]\nname = \"drone\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = 6\n{space}\
+            [[ai]]\nside = \"red\"\ndoctrine = \"russie\"\nprofile = \"prudent\"\ndifficulty = \"veteran\"\n\
+            [[objective]]\nside = \"red\"\nname = \"Pravdinsk\"\nkind = \"tenir\"\nzone = {{ lat = 54.44, lon = 20.98, radius_km = 6 }}\nvalue = 10\n\
+            [[unit]]\nname = \"Orlan\"\nplatform = \"dbs:aircraft:forpost-r\"\nside = \"red\"\nlat = 54.6\nlon = 21.3\nalt_m = 3000\nspeed_kt = 90\n\
+            [[unit]]\nname = \"Scout\"\nplatform = \"dbs:ground:fennek\"\nside = \"blue\"\nlat = 52.5\nlon = 15.0\n");
+        let l = load_with(&t, &b, LoadOptions { space: true }).unwrap();
+        let orlan = storm_core::engine::UnitId(*l.names.iter().find(|(_, v)| v.as_str() == "Orlan").unwrap().0);
+        let mut e = l.engine;
+        e.run_until(Tick(100 * 600));
+        e.mission_of(orlan)
+    };
+    assert!(run(false).is_some(), "no jamming: the drone flies the reconnaissance");
+    assert!(run(true).is_none(), "jammed zone: the drone stays out");
+}
+
+#[test]
+fn ai_silences_its_jammer_while_its_drones_fly() {
+    use storm_core::engine::UnitId;
+    use storm_core::time::Tick;
+    let b = base();
+    // A red Pole-21 under a red AI, a blue scout seen on the ground within reach (no airborne
+    // threat). With a red drone flying near the jammer, the jammer stays off.
+    let run = |drone: bool| {
+        let d = if drone { "[[unit]]\nname = \"Orlan\"\nplatform = \"dbs:aircraft:orlan-10\"\nside = \"red\"\nlat = 54.6\nlon = 21.1\nalt_m = 1000\nspeed_kt = 60\n" } else { "" };
+        let t = format!("[scenario]\nname = \"hold\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = 3\n\
+            [[ai]]\nside = \"red\"\ndoctrine = \"russie\"\nprofile = \"prudent\"\ndifficulty = \"veteran\"\n\
+            [[unit]]\nname = \"Pole\"\nplatform = \"dbs:ground:pole-21\"\nside = \"red\"\nlat = 54.5\nlon = 21.0\n\
+            [[unit]]\nname = \"Eyes\"\nplatform = \"dbs:ground:fennek\"\nside = \"red\"\nlat = 54.52\nlon = 21.0\n\
+            [[unit]]\nname = \"Scout\"\nplatform = \"dbs:ground:fennek\"\nside = \"blue\"\nlat = 54.535\nlon = 21.02\n{d}");
+        let l = load_with(&t, &b, LoadOptions { space: true }).unwrap();
+        let pole = UnitId(*l.names.iter().find(|(_, v)| v.as_str() == "Pole").unwrap().0);
+        let mut e = l.engine;
+        e.run_until(Tick(100 * 300));
+        e.gnss_jammers(pole).unwrap().iter().any(|j| j.on)
+    };
+    assert!(run(false), "ground contact within reach: jammer on");
+    assert!(!run(true), "own drone flying near: jammer held off");
+}

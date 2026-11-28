@@ -121,18 +121,31 @@ impl Commander for Brain {
 /// GNSS jammers (lot P11.5.i): a jammer jams its own side too, so the AI switches it on only
 /// while an enemy contact is known within 1.5 times its airborne radius (aircraft, drones,
 /// munitions, or forces that could call guided fire on it), and off once none is left.
+/// End of P11.5: while its own drones fly or its own strikes run within the airborne radius, it
+/// stays silent, unless the threat is in the air (an airborne contact within reach).
 fn gnss_jammers(view: &SideView, th: &mut Thought) {
-    use storm_core::engine::Command;
+    use storm_core::engine::motion::distance;
+    use storm_core::engine::missions::{MissionKind, MissionState};
+    use storm_core::engine::{Command, Motion};
     let contacts = view.contacts();
-    for u in view.own() {
+    let own = view.own();
+    let missions = view.missions();
+    for u in &own {
         let Some((on, air)) = view.gnss_jammer(u.id) else { continue };
         if air <= 0.0 || !view.reachable(u.id) { continue; }
         let reach = 1.5 * air;
-        let threat = contacts.iter().any(|c| storm_core::engine::motion::distance(u.lat, u.lon, c.lat, c.lon) <= reach);
-        if threat != on {
-            th.orders.push(Command::SetJamming { unit: u.id, on: threat });
+        let near: Vec<_> = contacts.iter().filter(|c| distance(u.lat, u.lon, c.lat, c.lon) <= reach).collect();
+        let air_threat = near.iter().any(|c| c.domain == storm_core::engine::sense::AIR);
+        let drones = own.iter().any(|d| matches!(d.motion, Motion::Air(_)) && view.domain(d) != 0 && view.gnss_drone(d.id) && distance(u.lat, u.lon, d.lat, d.lon) <= air);
+        let strikes = missions.iter().any(|m| m.state == MissionState::Active && matches!(m.kind, MissionKind::Strike { .. } | MissionKind::Sead { .. })
+            && m.kind.zone().is_some_and(|z| distance(u.lat, u.lon, z.lat, z.lon) <= air));
+        let hold = (drones || strikes) && !air_threat;
+        let want = !near.is_empty() && !hold;
+        if want != on {
+            th.orders.push(Command::SetJamming { unit: u.id, on: want });
             let km = format!("{:.0}", reach / 1000.0);
-            th.decisions.push((Level::Tactical, msg(if threat { "ai.gnss_on" } else { "ai.gnss_off" }, &[&km])));
+            let key = if want { "ai.gnss_on" } else if hold { "ai.gnss_hold" } else { "ai.gnss_off" };
+            th.decisions.push((Level::Tactical, msg(key, &[&km])));
         }
     }
 }
