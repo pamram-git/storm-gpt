@@ -1526,7 +1526,7 @@ function refreshSpace() {
 // and their objects (by class: grey detected, amber classified, red identified); the emitters of
 // the latest electronic intelligence product as error circles.
 const INTEL = { timer: null, last: null };
-const INTEL_C = { detected: '#a7adb5', classified: '#e0a43a', identified: '#e05a4f' };
+const INTEL_C = { detected: '#38d9ff', classified: '#ffb000', identified: '#ff3b30' };
 function openProduct(id) { try { localStorage.setItem('storm.intel_product', String(id)); } catch { /* storage unavailable */ } openPanel('product'); }
 function drawIntel(v) {
   const map = SIM.map;
@@ -1566,7 +1566,7 @@ function drawIntel(v) {
       map.addLayer({ id: 'intel_req_label', type: 'symbol', source: 'intel_req', layout: { 'text-field': ['get', 't'], 'text-size': 11, 'text-font': ['Noto Sans Regular'], 'symbol-placement': 'point' }, paint: { 'text-color': c, ...OVERLAY_HALO(1) } });
       map.addLayer({ id: 'intel_scene', type: 'line', source: 'intel_scene', paint: { 'line-color': c, 'line-width': 1, 'line-opacity': 0.7 } });
       map.addLayer({ id: 'intel_scene_label', type: 'symbol', source: 'intel_scene', layout: { 'text-field': ['get', 't'], 'text-size': 10, 'text-font': ['Noto Sans Regular'] }, paint: { 'text-color': c, 'text-opacity': 0.8, ...OVERLAY_HALO(1) } });
-      map.addLayer({ id: 'intel_obj', type: 'circle', source: 'intel_obj', paint: { 'circle-radius': 4, 'circle-color': ['get', 'c'], 'circle-stroke-color': '#000', 'circle-stroke-width': 1 } });
+      map.addLayer({ id: 'intel_obj', type: 'circle', source: 'intel_obj', paint: { 'circle-radius': 5, 'circle-color': ['get', 'c'], 'circle-stroke-color': '#000', 'circle-stroke-width': 1.5 } });
       map.addLayer({ id: 'intel_obj_label', type: 'symbol', source: 'intel_obj', minzoom: 9, layout: { 'text-field': ['get', 't'], 'text-size': 10, 'text-font': ['Noto Sans Regular'], 'text-offset': [0.8, 0], 'text-anchor': 'left' }, paint: { 'text-color': ['get', 'c'], ...OVERLAY_HALO(1) } });
     } else {
       map.getSource('intel_req').setData(fc(req));

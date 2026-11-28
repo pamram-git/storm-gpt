@@ -145,9 +145,11 @@
         });
         map.addSource('obj', { type: 'geojson', data: { type: 'FeatureCollection', features: shapes } });
         map.addLayer({ id: 'obj', type: 'fill', source: 'obj', paint: { 'fill-color': bright ? '#ffffff' : '#262a20', 'fill-outline-color': bright ? '#ffffff' : '#d8d4c4' } });
-        // Outside the scene: black.
-        const world = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
-        map.addSource('mask', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [world, ring(p.lon, p.lat, R).reverse()] } } });
+        // Outside the scene: black. A square three scenes wide around it, not the whole world:
+        // a world-wide polygon with a small hole broke into black slivers at close zoom (P, 28/11/2026).
+        const kx = 111320 * Math.cos(p.lat * Math.PI / 180), D = 3 * R;
+        const square = [[p.lon - D / kx, p.lat - D / 110540], [p.lon + D / kx, p.lat - D / 110540], [p.lon + D / kx, p.lat + D / 110540], [p.lon - D / kx, p.lat + D / 110540], [p.lon - D / kx, p.lat - D / 110540]];
+        map.addSource('mask', { type: 'geojson', tolerance: 0, data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [square, ring(p.lon, p.lat, R, 180).reverse()] } } });
         map.addLayer({ id: 'mask', type: 'fill', source: 'mask', paint: { 'fill-color': '#000', 'fill-opacity': 0.88 } });
         filter();
       });
