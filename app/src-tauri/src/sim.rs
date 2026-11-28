@@ -765,7 +765,7 @@ pub fn sim_scenarios(sim: tauri::State<'_, Sim>) -> Result<ScenarioList, String>
 /// planning (lot P9.8, S-02 → S-03).
 #[tauri::command(async)]
 #[allow(clippy::too_many_arguments)]
-pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>, delays: Option<String>, reflexes: Option<bool>, max_hours: Option<f64>, space: Option<bool>) -> Result<SimInfo, String> {
+pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>, delays: Option<String>, reflexes: Option<bool>, max_hours: Option<f64>, space: Option<bool>, intel_delay: Option<String>) -> Result<SimInfo, String> {
     let base = sim.base.as_ref().ok_or("engine not running")?;
     if !BUILTIN.iter().any(|(k, _)| *k == id) && id != "reference" {
         let p = PathBuf::from(&id);
@@ -775,7 +775,7 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
     let Built { mut engine, title, names, id, text } = build_scenario(base, &id, space.unwrap_or(true))
         .inspect_err(|e| { crate::diag::log("error", &format!("new simulation {id}: {e}")); load_error(e); })?;
     load_scenario(&title);
-    crate::diag::log("world", &format!("new simulation {id:?} « {title} », networks {nets:?}, delays {delays:?}, reflexes {reflexes:?}, space {space:?}"));
+    crate::diag::log("world", &format!("new simulation {id:?} « {title} », networks {nets:?}, delays {delays:?}, reflexes {reflexes:?}, space {space:?}, intel delay {intel_delay:?}"));
     // Realism chosen in the options (lot P9.9), fixed for the whole simulation.
     use storm_core::engine::comms::{NetMode, OrderDelays};
     match nets.as_deref() { Some("simplified") => engine.set_net_mode(NetMode::Simplified), Some("off") => engine.set_net_mode(NetMode::Off), _ => {} }
@@ -786,6 +786,8 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
         _ => {}
     }
     if let Some(r) = reflexes { engine.set_reflexes(PLAYER_SIDE, r); }
+    // Lot P11.4: space products at the shot ("none") or after the delay of their priority.
+    if intel_delay.as_deref() == Some("none") { engine.set_intel_no_delay(true); }
     // Lot 131: safety end (Options, 96 h by default; 0: none) when the scenario sets no end.
     engine.default_end(max_hours.unwrap_or(DEFAULT_MAX_HOURS));
     load_step("load.land", 0.15);
@@ -818,7 +820,7 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
 }
 
 #[derive(serde::Serialize)]
-pub struct RealismView { nets: &'static str, delays: &'static str, reflexes: bool, space: bool }
+pub struct RealismView { nets: &'static str, delays: &'static str, reflexes: bool, space: bool, intel_delay: &'static str }
 
 /// Realism of the running simulation (lot P9.9).
 #[tauri::command(async)]
@@ -829,6 +831,7 @@ pub fn sim_realism(sim: tauri::State<'_, Sim>) -> Result<RealismView, String> {
         delays: match e.comms().delays { OrderDelays::None => "none", OrderDelays::Simplified => "simplified", OrderDelays::Realistic => "realistic" },
         reflexes: e.reflexes_on(PLAYER_SIDE),
         space: e.space_enabled(),
+        intel_delay: if e.space_intel().no_delay { "none" } else { "priority" },
     })
 }
 

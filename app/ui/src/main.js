@@ -3548,7 +3548,7 @@ const HOME = {
       this.hide();
       const info = await tauri.core.invoke('sim_new_game', { id, nets: OPTS.read('realism.nets', 'full'), delays: delays === 'scenario' ? null : delays,
         reflexes: OPTS.read('realism.reflexes', 'on') === 'on', maxHours: Number(OPTS.read('maxhours', '96')) || 0,
-        space: OPTS.read('realism.space', 'on') === 'on' });
+        space: OPTS.read('realism.space', 'on') === 'on', intelDelay: OPTS.read('realism.intel_delay', 'priority') });
       applyWorld(info);
       this.list.current = id;
       this.hide();

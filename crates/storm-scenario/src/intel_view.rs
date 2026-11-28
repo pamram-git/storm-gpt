@@ -3,7 +3,7 @@
 //! them out.
 
 use serde::Serialize;
-use storm_core::engine::intel::{Outcome, ReqState, Sensor, DELAYS};
+use storm_core::engine::intel::{Outcome, ReqState, Sensor};
 use storm_core::engine::sense::{self, Class};
 use storm_core::engine::Engine;
 use storm_core::math::DEG;
@@ -31,6 +31,8 @@ pub struct ReqView {
     pub night: bool,
     pub clouded: u32,
     pub product: Option<u32>,
+    /// Shot taken, product still being processed: when it will be received (Unix s).
+    pub ready: Option<f64>,
     pub created: f64,
 }
 
@@ -97,7 +99,7 @@ fn domain_key(d: u8) -> &'static str { if d == sense::SURFACE { "surface" } else
 /// products, the objects of product `detail` only (all of them when `None` and `all_objects`).
 pub fn view(e: &Engine, base: &Base, viewer: Option<u8>, max: usize, lang: Lang) -> IntelView {
     let now = e.now_unix();
-    let mut v = IntelView { enabled: e.space_enabled(), can_request: false, now, delays: DELAYS, requests: Vec::new(), products: Vec::new() };
+    let mut v = IntelView { enabled: e.space_enabled(), can_request: false, now, delays: [e.intel_delay(0), e.intel_delay(1), e.intel_delay(2)], requests: Vec::new(), products: Vec::new() };
     if !v.enabled { return v; }
     let sp = e.space();
     v.can_request = viewer.is_some_and(|s| e.side_can_image(s)) || (viewer.is_none() && (e.side_can_image(0) || e.side_can_image(1)));
@@ -112,7 +114,8 @@ pub fn view(e: &Engine, base: &Base, viewer: Option<u8>, max: usize, lang: Lang)
         };
         v.requests.push(ReqView { id: r.id, num: r.id & 0x00ff_ffff, side: r.side, lat: r.lat / DEG, lon: r.lon / DEG, radius_km: r.radius / 1000.0,
             priority: r.priority, state, sat: r.plan.map(|p| sp.sats[p.sat as usize].name.clone()), at: r.plan.map(|p| p.t),
-            night: r.plan.is_some_and(|p| p.night), clouded: r.clouded, product, created: r.created });
+            night: r.plan.is_some_and(|p| p.night), clouded: r.clouded, product,
+            ready: product.and_then(|id| si.products.iter().find(|p| p.id == id)).map(|p| p.ready), created: r.created });
     }
     v.requests.reverse();
     let mut list = e.space_products(viewer);

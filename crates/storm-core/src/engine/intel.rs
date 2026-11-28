@@ -173,6 +173,17 @@ pub struct SpaceIntel {
     pub next_product: u32,
     /// Passes of the listening satellites are collected up to this time (Unix s).
     pub sigint_to: f64,
+    /// Products delivered at the shot, whatever the priority (option "no delay", format 27).
+    pub no_delay: bool,
+}
+
+/// Space intelligence of format 26 (before the "no delay" option), read and converted on load.
+#[derive(Clone, Debug, Deserialize)]
+pub struct SpaceIntelV26 { pub sensors: Vec<SatSensor>, pub requests: Vec<Request>, pub products: Vec<Product>, pub next_product: u32, pub sigint_to: f64 }
+impl From<SpaceIntelV26> for SpaceIntel {
+    fn from(o: SpaceIntelV26) -> Self {
+        SpaceIntel { sensors: o.sensors, requests: o.requests, products: o.products, next_product: o.next_product, sigint_to: o.sigint_to, no_delay: false }
+    }
 }
 
 /// Distance on the ground (m).
@@ -227,6 +238,14 @@ impl Engine {
 
     /// The space intelligence (requests and products of every side).
     pub fn space_intel(&self) -> &SpaceIntel { self.world.resource::<SpaceIntel>() }
+
+    /// Option "no delay" (Options, réalisme): every product is delivered at its shot.
+    pub fn set_intel_no_delay(&mut self, on: bool) { self.world.resource_mut::<SpaceIntel>().no_delay = on; }
+
+    /// Delay from the shot to the product (s) for a priority, under the option.
+    pub fn intel_delay(&self, priority: u8) -> f64 {
+        if self.world.resource::<SpaceIntel>().no_delay { 0.0 } else { DELAYS[priority.min(2) as usize] }
+    }
 
     /// Next free request number of a side (side in the top byte).
     pub fn next_space_request_id(&self, side: u8) -> u32 {
@@ -352,8 +371,9 @@ impl Engine {
         let res = if p.night { c.night_resolution.unwrap_or(f64::MAX) } else { c.resolution.unwrap_or(f64::MAX) };
         let radius = r.radius.min(0.5 * c.swath.unwrap_or(2.0 * r.radius));
         let id = self.world.resource::<SpaceIntel>().next_product;
+        let delay = self.intel_delay(r.priority);
         let objects = if clouded { Vec::new() } else { self.look_at(r.side, sensor, r.lat, r.lon, radius, res, p.night, id) };
-        let product = Product { id, side: r.side, request: Some(r.id), sat: p.sat, sensor, shot: p.t, ready: p.t + DELAYS[r.priority.min(2) as usize],
+        let product = Product { id, side: r.side, request: Some(r.id), sat: p.sat, sensor, shot: p.t, ready: p.t + delay,
             lat: r.lat, lon: r.lon, radius, asked: r.radius, resolution: res, night: p.night, cloud, elev: p.elev,
             outcome: if clouded { Outcome::Clouds } else { Outcome::Ok }, objects };
         let mut si = self.world.resource_mut::<SpaceIntel>();
@@ -433,6 +453,7 @@ impl Engine {
         let tick = self.tick();
         let mut products = Vec::new();
         let mut next = self.world.resource::<SpaceIntel>().next_product;
+        let delay = self.intel_delay(SIGINT_PRIORITY);
         for (sat, side, mid) in todo {
             let Some(pos) = ecef(&self.world.resource::<SpaceCache>().0[sat as usize], mid).map(super::space::geodetic) else { continue };
             let radius = reach(pos.alt, SIGINT_ELEV);
@@ -446,7 +467,7 @@ impl Engine {
                 objects.push(SeenObject { lat: u.lat + g1 * s / 6_371_000.0, lon: u.lon + g2 * s / (6_371_000.0 * math::cos(u.lat).max(0.05)),
                     error: SIGINT_ERROR, class: Class::Detected, domain: if dom == 0 { sense::LAND } else { dom }, platform: u.platform, moving: u.spd > MOVING, src: u.id });
             }
-            products.push(Product { id: next, side, request: None, sat, sensor: Sensor::Sigint, shot: mid, ready: mid + DELAYS[SIGINT_PRIORITY as usize],
+            products.push(Product { id: next, side, request: None, sat, sensor: Sensor::Sigint, shot: mid, ready: mid + delay,
                 lat: pos.lat, lon: pos.lon, radius, asked: radius, resolution: SIGINT_ERROR, night: false, cloud: 0.0, elev: 90.0 * DEG,
                 outcome: Outcome::Ok, objects });
             next += 1;

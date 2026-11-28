@@ -242,6 +242,11 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
             };
             out.push(Line { tick: tick_of(p.ready), text, own: true, kind: "espace" });
         }
+        // The shot itself, as soon as it is taken: the product follows after its delay.
+        for p in e.space_intel().products.iter().filter(|p| p.request.is_some() && p.outcome == Io::Ok && p.shot <= now && p.ready > p.shot && viewer.is_none_or(|v| p.side == v)) {
+            let sat = &sp.sats[p.sat as usize].name;
+            out.push(Line { tick: tick_of(p.shot), text: t("log.intel_shot", &[sat, &(p.request.unwrap_or(0) & 0x00ff_ffff).to_string(), &p.id.to_string(), &hm(p.ready)]), own: true, kind: "espace" });
+        }
         for r in e.space_intel().requests.iter().filter(|r| viewer.is_none_or(|v| r.side == v)) {
             let num = (r.id & 0x00ff_ffff).to_string();
             match r.state {

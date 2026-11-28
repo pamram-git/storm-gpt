@@ -33,7 +33,7 @@ La fenêtre a deux onglets : **Satellites** (ci-dessous) et **Renseignement** (s
 
 Onglet **Renseignement** de la fenêtre Espace.
 
-1. Choisissez la **priorité** : *Urgent* (produit 15 min après la prise de vue), *Prioritaire* (1 h) ou *Routine* (4 h). Les demandes urgentes passent avant les autres quand les satellites sont pris.
+1. Choisissez la **priorité** : *Urgent* (produit 15 min après la prise de vue), *Prioritaire* (1 h) ou *Routine* (4 h). Les demandes urgentes passent avant les autres quand les satellites sont pris. Avec **Options › Réalisme › Délai des produits spatiaux : aucun**, le produit arrive dès la prise de vue, quelle que soit la priorité (réglage pris à la prochaine simulation).
 2. **Désigner une zone sur la carte…** : cliquez au centre de la zone et tirez pour son rayon (un clic seul : 5 km, de 0,5 à 25 km). Échap annule.
 3. STORM choisit le premier satellite de votre camp qui passera assez haut au-dessus de la zone (45° pour l'optique, 35° pour le radar) et qui a encore une vue libre sur ce passage (**3 vues optiques ou 2 vues radar par satellite et par passage**). La demande affiche le satellite et l'heure prévus. Aucun satellite sous 24 h : la demande est refusée.
 

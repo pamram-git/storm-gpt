@@ -327,6 +327,8 @@ fn intel(args: &[String]) -> Result<(), String> {
     let priority: u8 = arg(args, 5, 1);
     let mut e = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true })?.engine;
     if !e.space_enabled() { return Err("space is off in this scenario".into()); }
+    // Option "no delay" (STORM_INTEL_NODELAY=1): products at the shot.
+    if std::env::var("STORM_INTEL_NODELAY").is_ok_and(|v| v == "1") { e.set_intel_no_delay(true); }
     let hm = |u: f64| { let s = u.rem_euclid(86_400.0); format!("{:02}:{:02}:{:02}", (s / 3600.0) as u32, ((s % 3600.0) / 60.0) as u32, (s % 60.0) as u32) };
     for side in 0..2u8 {
         let other: Vec<_> = e.units().into_iter().filter(|u| u.side != side && u.alive).collect();

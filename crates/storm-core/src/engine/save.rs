@@ -35,7 +35,7 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// Format 22 (lots M11-M12): mines, minelaying, fuel cargo, replenishments, dips; format 21 is read with none.
 /// Format 23 (lot M10): ship damage by compartment (eight zones, slices, bulkheads, keel); the six
 /// zones of formats 22 and before are converted.
-pub const SAVE_FORMAT: u32 = 26;
+pub const SAVE_FORMAT: u32 = 27;
 /// Key frame period: 15 simulated minutes.
 pub const KEYFRAME_TICKS: u64 = 15 * 60 * 100;
 
@@ -111,8 +111,25 @@ pub struct Snapshot {
     pub naval: super::navalops::NavalOps,
     /// Space: satellites, passes over the theatre (format 24, lot P11.2; categories, format 25).
     pub space: super::space::Space,
-    /// Space intelligence: requests, products (format 26, lot P11.4).
+    /// Space intelligence: requests, products (format 26, lot P11.4; option "no delay", format 27).
     pub intel: super::intel::SpaceIntel,
+}
+
+/// Format 26 image (lot P11.4): space intelligence without the "no delay" option.
+#[derive(Deserialize)]
+struct SnapshotV26 {
+    seed: u64, tick: Tick, units: Vec<Unit>, next_seq: u64, pending: Vec<((Tick, u64), super::Command)>, journal: Vec<JournalEntry>,
+    stats: Stats, air_models: AirModels, weather: WeatherData, sea_models: SeaModels, ground_models: GroundModels, epoch: Epoch, routes: Routes,
+    sensor_models: super::sense::SensorModels, fits: super::sense::Fits, pictures: super::sense::Pictures, signatures: super::sense::Signatures,
+    weapon_models: super::weapons::WeaponModels, arsenals: super::weapons::Arsenals, munitions: super::weapons::Munitions,
+    engagements: super::weapons::EngageLog, harms: super::weapons::Harms, jammers: super::sense::Jammers, hulls: super::damage::Hulls,
+    roe: super::weapons::Roe, threats: super::sense::Threats,
+    drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
+    battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    doctrine: super::weapons::Doctrine, realism: super::comms::Realism, domain_roe: super::weapons::DomainRoe, level_emcon: super::sense::LevelEmcon,
+    structures: super::damage::Structures, airbases: super::damage::Airbases, loiter: super::weapons::Loiterers, logistics: super::logistics::Logistics,
+    decks: super::decks::Decks, ends: super::ends::Ends, naval: super::navalops::NavalOps, space: super::space::Space, intel: super::intel::SpaceIntelV26,
 }
 
 /// Format 25 image (lot P11.3): no space intelligence.
@@ -710,6 +727,18 @@ impl Snapshot {
                 batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
                 decks: o.decks, ends: o.ends, naval: o.naval, space: Default::default(), intel: Default::default() });
+        }
+        if v == 26 {
+            let o: SnapshotV26 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
+            return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
+                stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
+                epoch: o.epoch, routes: o.routes, sensor_models: o.sensor_models, fits: o.fits, pictures: o.pictures, signatures: o.signatures,
+                weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
+                jammers: o.jammers, hulls: o.hulls, roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
+                ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
+                domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
+                decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: o.intel.into() });
         }
         if v == 25 {
             let o: SnapshotV25 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;

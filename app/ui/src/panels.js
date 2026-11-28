@@ -530,6 +530,7 @@ function IntelTab() {
   const prods = v.products.filter((p) => p.sensor !== 'sigint' || allSig || sig++ < 2);
   const reqState = (r) => {
     if (r.state === 'pending') return r.sat ? t('intel.planned', r.sat, spHm(r.at), r.night ? t('intel.night') : '') : t('intel.waiting');
+    if (r.state === 'done' && r.ready != null && r.ready > v.now) return t('intel.state.processing', r.product, spHm(r.ready));
     return t(`intel.state.${r.state}`, r.product ?? '');
   };
   return html`<div class="intel">
@@ -561,6 +562,9 @@ function ProductPanel() {
   }, []);
   const v = usePoll('sim_intel', () => ({ god: ST.ui.ares }), 3000);
   const p = v && v.products.find((x) => x.id === id);
+  // Shot taken, product not yet received: say when it comes (P, 28/11/2026).
+  const wait = !p && v && v.requests.find((r) => r.product === id && r.ready != null);
+  if (wait) return html`<div class="pane" id="product"><div class="hd"><b>${t('intel.product', id)}</b><span>${wait.sat || ''}</span></div><div class="empty">${t('intel.processing', id, spHm(wait.at), wait.sat || '', spHm(wait.ready))}</div></div>`;
   if (!p) return html`<div class="pane" id="product"><div class="empty">${t('intel.pick_product')}</div></div>`;
   const centre = () => tauri.event.emitTo('main', 'menu', `intel:goto:${p.lon}:${p.lat}:${p.radius_km}`).catch(() => {});
   return html`<div class="pane" id="product"><div class="hd"><b>${t('intel.product', p.id)}</b><span>${p.sat} · ${p.system}</span></div>
@@ -801,7 +805,7 @@ function Options() {
     return html`<span class="seg">${opts.map(([val, lab]) => html`<button class=${v === val ? 'on' : ''} onClick=${() => { OPTS.write(k, val); if (after) after(val); redraw(); }}>${t(lab)}</button>`)}</span>`;
   };
   const row = (label, ctl, note) => html`<div class="orow"><span class="ol">${t(label)}</span><span class="oc">${ctl}${note ? html`<small>${note}</small>` : null}</span></div>`;
-  const realism = cur ? t('opt.current', t(`opt.nets_${cur.nets}`), t(`opt.delays_${cur.delays}`), t(cur.reflexes ? 'opt.on' : 'opt.off'), t(cur.space ? 'opt.on' : 'opt.off')) : '';
+  const realism = cur ? t('opt.current', t(`opt.nets_${cur.nets}`), t(`opt.delays_${cur.delays}`), t(cur.reflexes ? 'opt.on' : 'opt.off'), t(cur.space ? 'opt.on' : 'opt.off'), t(cur.intel_delay === 'none' ? 'opt.intel_delay_none' : 'opt.intel_delay_priority')) : '';
   const radial = Number(OPTS.read('radialms', '600')) || 600;
   const keys = KEYS.map();
   const sample = `${fmtDist(37000)} · ${fmtAlt(6000)} · ${fmtSpd(250, false)} · ${fmtSpd(12, true)}`;
@@ -811,6 +815,7 @@ function Options() {
     ${row('opt.delays', seg('realism.delays', 'scenario', [['scenario', 'opt.delays_scenario'], ['none', 'opt.delays_none'], ['simplified', 'opt.delays_simplified'], ['realistic', 'opt.delays_realistic']]))}
     ${row('opt.reflexes', seg('realism.reflexes', 'on', [['on', 'opt.on'], ['off', 'opt.off']]), t('opt.reflexes_note'))}
     ${row('opt.space', seg('realism.space', 'on', [['on', 'opt.on'], ['off', 'opt.off']]), t('opt.space_note'))}
+    ${row('opt.intel_delay', seg('realism.intel_delay', 'priority', [['priority', 'opt.intel_delay_priority'], ['none', 'opt.intel_delay_none']]), t('opt.intel_delay_note'))}
     <p class="note">${t('opt.realism_note')} ${realism}</p>
     <div class="lab sect">${t('opt.display')}</div>
     ${row('opt.ranges', seg('rangekinds', 'both', [['both', 'opt.ranges_both'], ['weapons', 'opt.ranges_weapons'], ['sensors', 'opt.ranges_sensors']]))}

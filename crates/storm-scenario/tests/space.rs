@@ -163,3 +163,26 @@ fn space_request_shot_and_product() {
     assert_eq!(e.fingerprint(), r2.fingerprint());
     assert_eq!(e.space_intel(), r2.space_intel());
 }
+
+/// Lot P11.4, option "no delay" (P, 28/11/2026): the product is delivered at its shot, and the
+/// option survives a save.
+#[test]
+fn space_products_without_delay() {
+    use storm_core::engine::Command;
+    let b = base();
+    let mut e = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
+    e.set_intel_no_delay(true);
+    assert_eq!(e.intel_delay(2), 0.0);
+    let r = Engine::from_snapshot(&Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap()).unwrap();
+    assert!(r.space_intel().no_delay);
+    let reds: Vec<_> = e.units().into_iter().filter(|u| u.side == 1 && u.alive).collect();
+    let id = e.next_space_request_id(0);
+    e.submit(Command::SpaceRequest { id, side: 0, lat: reds[0].lat, lon: reds[0].lon, radius: 5_000.0, priority: 2 });
+    run(&mut e, 2);
+    let plan = e.space_intel().requests[0].plan.expect("planned");
+    let ticks = ((plan.t - e.now_unix() + 20.0) / storm_core::time::TICK_S) as u64;
+    run(&mut e, ticks);
+    let p = e.space_intel().products.iter().find(|p| p.request == Some(id)).expect("shot");
+    assert_eq!(p.ready, p.shot);
+    assert!(e.space_products(Some(0)).iter().any(|q| q.request == Some(id)));
+}
