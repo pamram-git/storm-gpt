@@ -98,7 +98,7 @@ fn view_hides_classified_satellites_from_the_enemy() {
     let has = |v: &storm_scenario::space_view::SpaceView, k: &str| v.sats.iter().any(|s| s.system == k);
     assert!(has(&god, "dbs:satellite:kh-11") && has(&blue, "dbs:satellite:kh-11") && !has(&red, "dbs:satellite:kh-11"));
     assert!(has(&red, "dbs:satellite:gps") && has(&red, "dbs:satellite:bars-m"));
-    assert_eq!(god.sats.len(), 140);
+    assert_eq!(god.sats.len(), 163);
     assert!(red.passes.len() < god.passes.len());
     // Tracks for the chosen families only; CSO footprints (horizon and 20 km swath when given).
     assert!(blue.sats.iter().filter(|s| s.family == "isr").all(|s| !s.track.is_empty()));

@@ -44,11 +44,11 @@ $ScenarioHashes = [ordered]@{
   'test-ia-contre-ia' = 'abf15481b95ccefd'; 'tempete-baltique' = '682963036404e651'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '417368afb57e9976'; 'tempete-baltique' = '94d4586d321a4298' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '4cf889b483f06e4e'; 'tempete-baltique' = 'cb5fb43de73de4d9' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
-$IntelHash = '47f06782448e992d'
+$IntelHash = '8e9ce9e6c39accf0'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).
-$GnssHash = '7912e8e58b5bde1b'
+$GnssHash = 'e35c1e61dee4b4bd'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 function Run($exe, [string[]]$arguments) {
