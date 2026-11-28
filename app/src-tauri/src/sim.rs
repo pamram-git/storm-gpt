@@ -1246,6 +1246,8 @@ pub struct UnitCard {
     comms: Option<CommsView>,
     /// Lot P9.3: contact it is ordered to attack.
     attack: Option<u32>,
+    /// Lot P11.5.g: GNSS state as a dictionary key, for drones, ships and units under jamming.
+    gnss: Option<String>,
     /// Lot P9.3 bis: ordered speed and altitude, top speed, ceiling (aircraft), deepest and
     /// snorkel depths (submarines), all SI.
     cmd_spd: f64,
@@ -1358,6 +1360,14 @@ pub struct NetView { links: Vec<NetLink>, roots: Vec<[f64; 2]>, isolated: Vec<[f
 pub fn sim_space(sim: tauri::State<'_, Sim>, god: bool, families: Vec<String>, tracks: bool, selected: Option<u32>) -> Result<storm_scenario::space_view::SpaceView, String> {
     let base = sim.base.clone().ok_or("engine not running")?;
     sim.inspect(move |e| storm_scenario::space_view::view(e, &base, if god { None } else { Some(PLAYER_SIDE) }, &families, tracks, selected))
+}
+
+/// GNSS on the map (lot P11.5.g): jamming zones known to the player (all in Ares), cells of
+/// degraded background quality, the player's drones and ships without a satellite fix.
+#[tauri::command(async)]
+pub fn sim_gnss(sim: tauri::State<'_, Sim>, god: bool) -> Result<storm_scenario::gnss_view::GnssView, String> {
+    let names = sim.names();
+    sim.inspect(move |e| storm_scenario::gnss_view::view(e, if god { None } else { Some(PLAYER_SIDE) }, &names))
 }
 
 /// Information card of a satellite (lot P11.3 bis), none if the player does not know it.
@@ -1603,6 +1613,10 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
         let jamming = match (e.jammers(u.id).map(|v| v.iter().any(|j| j.on)), e.comms().jammers.get(&u.id).map(|v| v.iter().any(|j| j.on))) {
             (Some(a), Some(b)) => Some(a || b), (a, b) => a.or(b),
         };
+        // Lot P11.5.g: GNSS jammers switched by the same button.
+        let jamming = match (jamming, e.gnss_jammers(u.id).map(|v| v.iter().any(|j| j.on))) {
+            (Some(a), Some(b)) => Some(a || b), (a, b) => a.or(b),
+        };
         let (category, nations) = base.platforms.get(u.platform as usize).map(|p| (t(storm_data::app6::category_key(p), &[]), p.nations.join(", "))).unwrap_or_default();
         let platform_key = base.platforms.get(u.platform as usize).map(|p| p.key.clone()).unwrap_or_default();
         let hull_kind = base.platforms.get(u.platform as usize).map(|p| {
@@ -1615,6 +1629,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         vehicle: vehicle_view(e, u.id),
                         formation: e.formations().iter().enumerate().find(|(_, f)| f.units.contains(&u.id)).map(|(i, f)| (i as u32, f.name.clone())),
                         comms: comms_view(e, &u, &names), attack: e.attack_of(u.id),
+                        gnss: storm_scenario::gnss_view::unit_state(e, u.id, u.side == PLAYER_SIDE).map(|k| t(k, &[])),
                         cmd_spd: if u.cmd_spd.is_finite() { u.cmd_spd } else { u.max_speed }, cmd_alt: u.cmd_alt, max_spd: u.max_speed,
                         ceiling: match u.motion { Motion::Air(i) => e.air_model(i).map_or(0.0, |m| m.ceiling), _ => 0.0 },
                         max_depth: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.max_depth), _ => 0.0 },

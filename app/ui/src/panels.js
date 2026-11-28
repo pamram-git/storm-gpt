@@ -1499,6 +1499,8 @@ async function refreshCard() {
       const means = c.means.filter((x) => x.role !== 'means.weapon_link').map((x) => `<li class="on" title="${esc(t(x.role))} · ${km(x.range_km)} · ${esc(x.quality)} · ${t('card.per_relay', Math.round(x.delay_s))}${x.jam_resistant ? ` · ${t('card.jam_resistant')}` : ''}${x.relay ? ` · ${t('card.relay')}` : ''}">${esc(x.name)} <i>${esc(t(x.role))}${x.relay ? ` · ${t('card.relay')}` : ''}</i></li>`).join('');
       if (means) row(t('card.comms'), `<ul class="sensors">${means}</ul>`);
     }
+    // Lot P11.5.g: satellite navigation (drones, ships, units under jamming).
+    if (u.gnss) row(t('card.gnss'), esc(u.gnss));
     if (u.jamming != null) row(t('card.jamming'), own ? `<button class="mini" data-jam="${u.jamming ? 'off' : 'on'}">${t(u.jamming ? 'btn.jam_stop' : 'btn.jam_start')}</button>` : t(u.jamming ? 'card.jam_on' : 'card.jam_off'));
     // Lot P9.6 bis: the damage state is a block of its own (below).
     if (u.weapons && u.weapons.length) {

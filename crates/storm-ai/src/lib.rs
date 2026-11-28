@@ -111,10 +111,30 @@ impl Commander for Brain {
         mem.enemies.retain(|_, e| e.live || (t.0.saturating_sub(e.seen.0)) as f64 * storm_core::time::TICK_S <= tu.memory_s);
         let sit = situation::Situation::build(view, &mem);
         self.staff.think(view, &sit, &tu, &mut th);
+        gnss_jammers(view, &mut th);
         th
     }
 
     fn save(&self) -> Vec<u8> { bincode::serialize(self).expect("brain serialisation cannot fail") }
+}
+
+/// GNSS jammers (lot P11.5.i): a jammer jams its own side too, so the AI switches it on only
+/// while an enemy contact is known within 1.5 times its airborne radius (aircraft, drones,
+/// munitions, or forces that could call guided fire on it), and off once none is left.
+fn gnss_jammers(view: &SideView, th: &mut Thought) {
+    use storm_core::engine::Command;
+    let contacts = view.contacts();
+    for u in view.own() {
+        let Some((on, air)) = view.gnss_jammer(u.id) else { continue };
+        if air <= 0.0 || !view.reachable(u.id) { continue; }
+        let reach = 1.5 * air;
+        let threat = contacts.iter().any(|c| storm_core::engine::motion::distance(u.lat, u.lon, c.lat, c.lon) <= reach);
+        if threat != on {
+            th.orders.push(Command::SetJamming { unit: u.id, on: threat });
+            let km = format!("{:.0}", reach / 1000.0);
+            th.decisions.push((Level::Tactical, msg(if threat { "ai.gnss_on" } else { "ai.gnss_off" }, &[&km])));
+        }
+    }
 }
 
 fn rebuild(side: u8, state: &[u8]) -> Result<Box<dyn Commander>, String> {

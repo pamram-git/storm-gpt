@@ -411,3 +411,59 @@ fn gnss_jammer_switched_on_is_heard_from_space() {
     assert_eq!(off, 0);
     assert!(on > 0);
 }
+
+#[test]
+fn gnss_view_follows_the_fog_of_war() {
+    use storm_core::engine::{Command, UnitId};
+    use storm_core::time::Tick;
+    let b = base();
+    let t = "[scenario]\nname = \"gnss view\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = 9\n[space]\ngnss_kaliningrad = true\n\
+        [[unit]]\nname = \"Pole\"\nplatform = \"dbs:ground:pole-21\"\nside = \"red\"\nlat = 54.5\nlon = 22.5\n\
+        [[unit]]\nname = \"Drone\"\nplatform = \"dbs:aircraft:mq-9a\"\nside = \"blue\"\nlat = 54.7\nlon = 20.0\nalt_m = 3000\nspeed_kt = 150\n";
+    let l = load_with(t, &b, LoadOptions { space: true }).unwrap();
+    let names = l.names.clone();
+    let id = |n: &str| UnitId(*names.iter().find(|(_, v)| v.as_str() == n).unwrap().0);
+    let (pole, drone) = (id("Pole"), id("Drone"));
+    let mut e = l.engine;
+    e.submit(Command::SetJamming { unit: pole, on: true });
+    e.run_until(Tick(100 * 120));
+    let god = storm_scenario::gnss_view::view(&e, None, &names);
+    let blue = storm_scenario::gnss_view::view(&e, Some(0), &names);
+    let red = storm_scenario::gnss_view::view(&e, Some(1), &names);
+    // The arbiter and red see the Pole-21 and the Kaliningrad zone; blue only the zone (no contact).
+    assert_eq!(god.zones.len(), 2);
+    assert!(red.zones.iter().any(|z| z.kind == 0 && z.name == "Pole" && (z.full_km - 25.0 / 3.0).abs() < 1e-9 && z.air_km == 80.0));
+    assert!(blue.zones.iter().all(|z| z.kind == 2) && blue.zones[0].name == "Kaliningrad");
+    // The blue drone under the Kaliningrad jamming: lost, on blue's map and card, journal line.
+    assert!(blue.units.iter().any(|u| u.id == drone.0 && !u.doubtful));
+    assert!(red.units.is_empty());
+    assert_eq!(storm_scenario::gnss_view::unit_state(&e, drone, true), Some("gnss.lost"));
+    let lines = storm_scenario::log::lines(&e, &names, &|_| String::new(), Some(0), 200, storm_scenario::i18n::Lang::Fr);
+    assert!(lines.iter().any(|l| l.text.contains("navigation inertielle")), "{:?}", lines.iter().map(|l| &l.text).collect::<Vec<_>>());
+    // Space off: nothing.
+    let off = load_with(t, &b, LoadOptions { space: false }).unwrap().engine;
+    assert!(!storm_scenario::gnss_view::view(&off, Some(0), &names).enabled);
+}
+
+#[test]
+fn ai_switches_its_gnss_jammer_on_threat_only() {
+    use storm_core::engine::UnitId;
+    use storm_core::time::Tick;
+    let b = base();
+    // A red Pole-21 under a red AI; blue units come within its 120 km reach and are seen.
+    let t = "[scenario]\nname = \"ai jam\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = 3\n\
+        [[ai]]\nside = \"red\"\ndoctrine = \"russie\"\nprofile = \"prudent\"\ndifficulty = \"veteran\"\n\
+        [[unit]]\nname = \"Pole\"\nplatform = \"dbs:ground:pole-21\"\nside = \"red\"\nlat = 54.5\nlon = 21.0\n\
+        [[unit]]\nname = \"Radar\"\nplatform = \"dbs:ground:36d6\"\nside = \"red\"\nlat = 54.52\nlon = 21.02\nemcon = \"radars\"\n";
+    let quiet = load_with(t, &b, LoadOptions { space: true }).unwrap();
+    let pole = UnitId(*quiet.names.iter().find(|(_, v)| v.as_str() == "Pole").unwrap().0);
+    let mut e = quiet.engine;
+    e.run_until(Tick(100 * 300));
+    assert!(e.gnss_jammers(pole).unwrap().iter().all(|j| !j.on), "no threat: jammer off");
+    let threat = format!("{t}[[unit]]\nname = \"Drone\"\nplatform = \"dbs:aircraft:mq-9a\"\nside = \"blue\"\nlat = 54.9\nlon = 21.0\nalt_m = 3000\nspeed_kt = 150\n[[unit]]\nname = \"Scout\"\nplatform = \"dbs:ground:fennek\"\nside = \"blue\"\nlat = 54.535\nlon = 21.02\n");
+    let l = load_with(&threat, &b, LoadOptions { space: true }).unwrap();
+    let mut e = l.engine;
+    e.run_until(Tick(100 * 300));
+    assert!(e.decisions().iter().any(|d| d.text.starts_with("@ai.gnss_on")));
+    assert!(e.gnss_jammers(pole).unwrap().iter().any(|j| j.on), "drone seen within reach: jammer on");
+}

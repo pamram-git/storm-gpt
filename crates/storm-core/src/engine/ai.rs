@@ -167,6 +167,13 @@ impl<'a> SideView<'a> {
     /// Domain of an own unit (air, surface, subsurface, land; 0 for an aircraft on the ground).
     pub fn domain(&self, u: &Unit) -> u8 { super::sense::domain_of(u) }
     pub fn is_ground(&self, u: &Unit) -> bool { matches!(u.motion, Motion::Ground(_)) }
+    /// GNSS jammers of an own unit (lot P11.5.i): whether one is on, and the longest airborne
+    /// radius (m). Its own equipment: the side knows it.
+    pub fn gnss_jammer(&self, id: UnitId) -> Option<(bool, f64)> {
+        self.unit(id)?;
+        let v = self.e.gnss_jammers(id)?;
+        Some((v.iter().any(|j| j.on), v.iter().map(|j| j.range_air).fold(0.0, f64::max)))
+    }
     /// Whether an order to this own unit can reach it now (always true without networks).
     pub fn reachable(&self, id: UnitId) -> bool {
         let cm = self.e.world.resource::<super::comms::Comms>();

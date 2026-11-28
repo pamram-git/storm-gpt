@@ -248,6 +248,14 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
             let sat = &sp.sats[p.sat as usize].name;
             out.push(Line { tick: tick_of(p.shot), text: t("log.intel_shot", &[sat, &(p.request.unwrap_or(0) & 0x00ff_ffff).to_string(), &p.id.to_string(), &hm(p.ready)]), own: true, kind: "espace" });
         }
+        // Lot P11.5.g: navigation of the viewer's drones and ships (lost, regained, doubtful).
+        {
+            use storm_core::engine::gnss::GnssEventKind as G;
+            for ev in e.gnss_jam().events.iter().filter(|ev| viewer.is_none_or(|v| ev.side == v)) {
+                let key = match ev.kind { G::Lost => "log.gnss_lost", G::Regained => "log.gnss_regained", G::SpoofNoticed => "log.gnss_doubtful" };
+                out.push(Line { tick: ev.tick.0, text: t(key, &[&unit_name(ev.unit)]), own: true, kind: "espace" });
+            }
+        }
         for r in e.space_intel().requests.iter().filter(|r| viewer.is_none_or(|v| r.side == v)) {
             let num = (r.id & 0x00ff_ffff).to_string();
             match r.state {

@@ -1098,6 +1098,7 @@ async function startSim(map) {
   startMenu();
   startRanges();
   startNets();
+  startGnss();
   startSpace();
   startAi();
   startOcean(map);
@@ -1463,6 +1464,86 @@ function startNets() {
     refreshNets();
   };
   refreshNets();
+}
+
+// ---- GNSS jamming on the map (lot P11.5.g) -------------------------------------------------------
+// Known jamming zones (full effect dark, ground radius light, airborne radius dashed), cells of
+// degraded background quality for the player's side (moderate orange, poor red), and rings on
+// the player's drones and ships without a satellite fix (doubtful position in red).
+const GNSS = { on: (() => { try { return localStorage.getItem('storm.gnss') === '1'; } catch { return false; } })(), timer: null };
+const GNSS_COL = ['#4fb3ff', '#ff5a4f', '#c58bff'];
+
+/** Ring of `km` around a point (degrees), 72 points. */
+function gnssRing(lat, lon, km) {
+  const pts = [], R = 6371, d = km / R, la = lat * Math.PI / 180, lo = lon * Math.PI / 180;
+  for (let i = 0; i <= 72; i++) {
+    const b = (i / 72) * 2 * Math.PI;
+    const la2 = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(b));
+    const lo2 = lo + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(la2));
+    pts.push([lo2 * 180 / Math.PI, la2 * 180 / Math.PI]);
+  }
+  return pts;
+}
+
+function drawGnss(v) {
+  const map = SIM.map;
+  if (!map || !map.getSource) return;
+  const fc = (a) => ({ type: 'FeatureCollection', features: a });
+  const zones = [], lines = [], cells = [], units = [];
+  if (v && v.enabled) {
+    for (const z of v.zones) {
+      const c = GNSS_COL[z.kind] || GNSS_COL[1];
+      zones.push({ type: 'Feature', properties: { c, o: 0.10 }, geometry: { type: 'Polygon', coordinates: [gnssRing(z.lat, z.lon, z.ground_km)] } });
+      zones.push({ type: 'Feature', properties: { c, o: 0.22 }, geometry: { type: 'Polygon', coordinates: [gnssRing(z.lat, z.lon, z.full_km)] } });
+      if (z.air_km > z.ground_km) lines.push({ type: 'Feature', properties: { c }, geometry: { type: 'LineString', coordinates: gnssRing(z.lat, z.lon, z.air_km) } });
+    }
+    for (const q of v.cells) {
+      const [a, b, s] = [q.lat, q.lon, q.size];
+      cells.push({ type: 'Feature', properties: { c: q.level === 2 ? '#ff5a4f' : '#ffb347' }, geometry: { type: 'Polygon', coordinates: [[[b, a], [b + s, a], [b + s, a + s], [b, a + s], [b, a]]] } });
+    }
+    for (const u of v.units) units.push({ type: 'Feature', properties: { d: u.doubtful ? 1 : 0 }, geometry: { type: 'Point', coordinates: [u.lon, u.lat] } });
+  }
+  try {
+    if (!map.getSource('gnss_zones')) {
+      map.addSource('gnss_cells', { type: 'geojson', data: fc(cells) });
+      map.addSource('gnss_zones', { type: 'geojson', data: fc(zones) });
+      map.addSource('gnss_air', { type: 'geojson', data: fc(lines) });
+      map.addSource('gnss_units', { type: 'geojson', data: fc(units) });
+      const before = map.getLayer('selected') ? 'selected' : undefined;
+      map.addLayer({ id: 'gnss_cells', type: 'fill', source: 'gnss_cells', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': 0.12 } }, before);
+      map.addLayer({ id: 'gnss_zones', type: 'fill', source: 'gnss_zones', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': ['get', 'o'] } }, before);
+      map.addLayer({ id: 'gnss_air', type: 'line', source: 'gnss_air', paint: { 'line-color': ['get', 'c'], 'line-width': 1, 'line-opacity': 0.7, 'line-dasharray': [4, 3] } }, before);
+      map.addLayer({ id: 'gnss_units', type: 'circle', source: 'gnss_units', paint: {
+        'circle-radius': 14, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-width': 1.5,
+        'circle-stroke-color': ['match', ['get', 'd'], 1, '#ff5a4f', '#ffb347'], 'circle-stroke-opacity': 0.9 } }, before);
+    } else {
+      map.getSource('gnss_cells').setData(fc(cells));
+      map.getSource('gnss_zones').setData(fc(zones));
+      map.getSource('gnss_air').setData(fc(lines));
+      map.getSource('gnss_units').setData(fc(units));
+    }
+  } catch { /* style being replaced: redrawn at the next refresh */ }
+}
+
+function refreshGnss() {
+  clearTimeout(GNSS.timer);
+  if (!GNSS.on || !tauri) { drawGnss(null); return; }
+  tauri.core.invoke('sim_gnss', { god: !!(SIM.frame && SIM.frame.god) }).then(drawGnss).catch((e) => report('gnss', e))
+    .finally(() => { GNSS.timer = setTimeout(refreshGnss, 5000); });
+}
+
+function startGnss() {
+  const btn = document.getElementById('gnss');
+  if (!btn) return;
+  btn.classList.toggle('on', GNSS.on);
+  btn.onclick = () => {
+    GNSS.on = !GNSS.on;
+    btn.classList.toggle('on', GNSS.on);
+    try { localStorage.setItem('storm.gnss', GNSS.on ? '1' : '0'); } catch { /* storage unavailable */ }
+    if (GNSS.on) notice(t('gnss.legend'));
+    refreshGnss();
+  };
+  refreshGnss();
 }
 
 // ---- Space on the map (lot P11.3) ---------------------------------------------------------------
@@ -1996,10 +2077,10 @@ function startLog() {
 }
 
 /** Menu ids that do what a (now hidden) button of the time bar does. */
-const MENU_BTN = { 'layer:night': 'night', 'layer:weather': 'weather', 'layer:landcover': 'landcover', 'layer:nets': 'nets', 'layer:space': 'space', 'layer:ai': 'aiv',
+const MENU_BTN = { 'layer:night': 'night', 'layer:weather': 'weather', 'layer:landcover': 'landcover', 'layer:nets': 'nets', 'layer:gnss': 'gnss', 'layer:space': 'space', 'layer:ai': 'aiv',
   'layer:ranges': 'ranges', 'view:3d': 'view3d', 'view:ares': 'god', 'time:play': 'play', 'time:faster': 'faster', 'time:slower': 'slower',
   'game:save': 'save', 'game:load': 'load' };
-const MENU_CHECKS = ['layer:night', 'layer:weather', 'layer:landcover', 'layer:nets', 'layer:space', 'layer:ai', 'layer:ranges', 'view:3d', 'view:ares', 'view:banner', 'view:altstalk'];
+const MENU_CHECKS = ['layer:night', 'layer:weather', 'layer:landcover', 'layer:nets', 'layer:gnss', 'layer:space', 'layer:ai', 'layer:ranges', 'view:3d', 'view:ares', 'view:banner', 'view:altstalk'];
 
 /** Tick the menu's check items as the layers stand. */
 function syncChecks() {

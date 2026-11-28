@@ -66,3 +66,21 @@ Les produits ne sont pas des contacts tactiques : ils restent sur la carte comme
 - Le catalogue public est connu des deux camps : l'adversaire prévoit les passages de vos satellites publics, comme vous les siens.
 - Un satellite sans élément public n'est connu que de son camp. L'IA adverse ne le voit pas non plus.
 - En **mode Ares**, on voit tout, des deux côtés.
+
+## Navigation par satellite et brouillage (GNSS)
+
+STORM traite le brouillage GNSS comme une **approximation de jeu**, pas comme une simulation radioélectrique.
+
+- **Qualité de fond** : chaque camp utilise ses propres constellations (GPS et Galileo pour le camp bleu, GLONASS pour le camp rouge dans les scénarios baltes). Selon le nombre de satellites vus, la qualité est **bonne**, **moyenne** (précision réduite) ou **mauvaise** (pas de position : navigation inertielle). Elle est recalculée chaque minute.
+- **Brouilleurs** (R-330Zh, Pole-21) : le bouton **Brouillage** de la fiche d'unité les allume. Effet plein jusqu'au tiers du rayon, puis décroissant jusqu'au rayon maximal ; le rayon est plus grand contre les récepteurs en vol (aéronefs, munitions) que contre ceux au sol. **Un brouilleur gêne tous les camps**, le sien compris. Un brouilleur allumé émet : l'écoute électronique adverse, au sol et depuis l'espace, peut le repérer.
+- **Zones du scénario** : le brouillage de fond de Kaliningrad (option du scénario, sans leurrage) et des zones dessinées par l'auteur du scénario.
+- **Armes guidées par satellite** (JDAM, GMLRS, Excalibur…) : sous brouillage, ou sans position, leur précision glisse vers celle de leur centrale inertielle, d'autant plus que le vol est long (30 m pour 100 s de vol). Les armes qui ont un recalage sur le terrain résistent mieux.
+- **Drones et navires** : sans position satellite, ils continuent en navigation inertielle et dérivent (1 % de la distance parcourue) ; ils reprennent leur route d'eux-mêmes au retour du signal. Le journal l'annonce (filtre « Espace »).
+- **Leurrage** (Pole-21) : un drone ou un navire leurré est entraîné hors de sa route sans le savoir. Son équipage ou son opérateur finit par s'en apercevoir (environ une chance sur cinq par minute, une sur deux pour un navire) : le journal annonce alors une **position douteuse** et l'unité passe en navigation inertielle. Une arme leurrée vise un faux point, à une distance tirée au hasard.
+
+**Sur la carte**, le bouton **GNSS** (menu Affichage › Brouillage GNSS) montre :
+- les zones de brouillage connues : plein effet (foncé), rayon au sol (clair), rayon en vol (tirets) ; bleu pour vos brouilleurs, rouge pour les brouilleurs ennemis repérés, violet pour les zones du scénario ;
+- les cases de qualité dégradée de votre camp (orange : moyenne, rouge : mauvaise) ;
+- un anneau orange autour de vos drones et navires sans position satellite, rouge en cas de position douteuse.
+
+La fiche d'unité indique l'état **GNSS** des drones, des navires et des unités sous brouillage.

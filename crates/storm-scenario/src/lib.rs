@@ -13,6 +13,7 @@ pub mod log;
 pub mod models;
 pub mod space_view;
 pub mod intel_view;
+pub mod gnss_view;
 
 use storm_core::engine::{Command, Engine, Motion, UnitId, UnitSpec};
 use storm_core::math::DEG;
