@@ -1277,9 +1277,11 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             let cep = if wm.cep[0] > 0.0 { wm.cep[0] } else { super::gnss::GNSS_CEP_DEFAULT };
             let cep = super::gnss::degraded_cep(cep, k, t.0.saturating_sub(m.launched.0) as f64 * crate::time::TICK_S);
             // Lot P11.5.d: under spoofing, the weapon flies to a false point, off by the offset
-            // reduced by a quarter per point of resistance.
+            // reduced by a quarter per point of resistance, times a random share (0 to 1, drawn
+            // per munition: decision of P, 28/11/2026, the spoofing may take hold late or not at all).
             let resist = gjam.guided.get(&m.weapon).copied().unwrap_or(0);
-            let bias = super::gnss::spoof_at(&gjam, clock.seed, u.lat, u.lon, true).map_or(0.0, |(off, _)| off * (1.0 - 0.25 * f64::from(resist.min(3))));
+            let bias = super::gnss::spoof_at(&gjam, clock.seed, u.lat, u.lon, true)
+                .map_or(0.0, |(off, _)| off * (1.0 - 0.25 * f64::from(resist.min(3))) * draw(2));
             let (miss, o) = bomb_fall(bias, cep, reach, draw(0));
             (miss, o, None, 1)
         } else if let Some(p) = &wm.kin {
