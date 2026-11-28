@@ -110,6 +110,13 @@ fn compute(space: &Space, cache: &SpaceCache, t: f64) -> GnssGrid {
     g
 }
 
+/// Coverage of a military satellite terminal of a side at a point (rad) (lot P11.6.b): see
+/// `Engine::satcom_covered`.
+pub fn satcom_cover(space: &Space, grid: &GnssGrid, side: u8, lat: f64, lon: f64) -> bool {
+    if !space.enabled || grid.minute.is_none() || !space.sats.iter().any(|s| s.side == Some(side) && s.category == "milsatcom-satellite") { return true; }
+    grid.comms.get(&side).is_some_and(|row| row[grid.cell(lat, lon)] > 0)
+}
+
 /// A GNSS jammer fitted to a unit (lot P11.5.b): maximum radii (m) against ground and airborne
 /// receivers, position offset of its spoofing (m, 0 for a plain jammer). Off at the start.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -436,8 +443,19 @@ impl Engine {
     /// satellites). Covered everywhere when space is off, before the first computation, or when
     /// the side has no communications satellite in the scenario (means not entered).
     pub fn satcom_covered(&self, side: u8, lat: f64, lon: f64) -> bool {
-        if !self.space_enabled() || self.world.resource::<GnssGrid>().minute.is_none() || !self.satcom_systems(side) { return true; }
-        self.satcom_sats_in_view(side, lat, lon) > 0
+        satcom_cover(self.world.resource::<Space>(), self.world.resource::<GnssGrid>(), side, lat, lon)
+    }
+
+    /// Whether a unit carries a military satellite terminal (lot P11.6.c).
+    pub fn has_milsatcom(&self, unit: UnitId) -> bool {
+        let c = self.world.resource::<super::comms::Comms>();
+        c.fits.get(&unit).is_some_and(|v| v.iter().any(|f| c.models.get(f.model as usize).is_some_and(|m| m.family == super::comms::MILSATCOM_FAMILY)))
+    }
+
+    /// Whether a unit's military satellite terminal is out of coverage now (lot P11.6.c): its
+    /// satellite link to the side is cut, its other means remain.
+    pub fn satcom_out(&self, unit: UnitId) -> bool {
+        self.has_milsatcom(unit) && self.unit(unit).is_some_and(|u| !self.satcom_covered(u.side, u.lat, u.lon))
     }
 
     /// The current grid (cell centres and satellites in view per side), for the map and tools.

@@ -85,6 +85,11 @@ pub fn operator_link() -> CommModel {
         quality: Q_PICTURE, latency: 4, beyond_los: false, secure: true, jam_resistant: false, lpi: false, band: (4.4e9, 5.85e9), ground_wave: false }
 }
 
+/// Family of the military satellite terminals (lot P11.6.c): they reach the side's hub only
+/// under the coverage of a communications satellite of the side (lot P11.6.b). The commercial
+/// terminals (Starlink, family 2) keep their link (statistical coverage in P11.6.d).
+pub const MILSATCOM_FAMILY: u32 = 3;
+
 /// Family of the satellite operator link of a drone (lot P10.112, decision of P, 25/11/2026): a
 /// drone steered through a satellite constellation (the Magura V5 by Starlink) stays joined to its
 /// side wherever it is, through a hub that its ground control station reaches.
@@ -370,7 +375,8 @@ fn link(a: &Node, b: &Node, ua: &Unit, ub: &Unit, land: &dyn crate::ground::Land
 /// Recompute the networks of every side (every `NET_EVERY_S` seconds, before the detections).
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<super::LandData>, memo: Res<sense::LosMemo>,
-                       bats: Res<super::weapons::Batteries>, realism: Res<Realism>, mut comms: ResMut<Comms>, structs: Res<super::damage::Structures>) {
+                       bats: Res<super::weapons::Batteries>, realism: Res<Realism>, mut comms: ResMut<Comms>, structs: Res<super::damage::Structures>,
+                       space: Res<super::space::Space>, grid: Res<super::gnss::GnssGrid>) {
     if comms.fits.is_empty() { return; }
     let t = clock.tick;
     // Lot P9.9: no network at all (perfect sharing), or no interception of communications.
@@ -422,6 +428,9 @@ pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<supe
             for f in &comms.fits[&u.id] {
                 let Some(m) = models.get(f.model as usize) else { continue };
                 if !m.networks() || !m.hub() { continue; }
+                // A military satellite terminal needs a communications satellite of its side in view
+                // (lot P11.6.c); out of coverage, the unit keeps its other means.
+                if m.family == MILSATCOM_FAMILY && !super::gnss::satcom_cover(&space, &grid, u.side, u.lat, u.lon) { continue; }
                 // HF is jammed like any radio (reckoned at 300 km); satellite links are not (lot P7.5).
                 let (q, d) = if m.role == CommRole::Satcom { (m.quality.max(Q_GENERAL), hop_delay(m.latency)) } else {
                     let jam = jam_at(&jams, u.side, &nodes[i].p, nodes[i].horizon.max(4120.0 * math::sqrt(PARTNER_MAX_HEIGHT)), m.band);

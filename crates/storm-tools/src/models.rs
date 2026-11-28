@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 58] = [
+pub const MODELS: [Model; 59] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -394,6 +394,15 @@ pub const MODELS: [Model; 58] = [
               aircraft and every ship carries the V/UHF radio; ships, submarines and long-range aircraft \
               (transport, maritime patrol, airborne early warning, electronic warfare, bombers) also the HF \
               radio. Version 1: one radio of each kind for every country.",
+    },
+    Model {
+        id: "milsatcom-fit-v1",
+        doc: "Fit rule of the generic military satellite terminal (lot P11.6.c, decision of P, 28/11/2026): \
+              every aircraft carrier, amphibious ship, destroyer and frigate, every command post and every \
+              medium-altitude long-endurance drone carries one X-band military satellite terminal (SHF), \
+              whose terminal model is rarely published. Corvettes, patrol vessels, submarines, land \
+              vehicles and tactical drones carry none in version 1. The terminal reaches its side only \
+              under the coverage of a communications satellite of the side (engine, lot P11.6.b).",
     },
     Model {
         id: "mg-average-v1",

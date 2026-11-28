@@ -449,6 +449,9 @@ pub fn comm_model(c: &storm_data::Comm) -> storm_core::engine::comms::CommModel 
     // (imported type; a template without one by its key).
     let family = match c.role {
         CommRole::Voice => 1,
+        // Commercial terminals (Starlink) together; military terminals in their own family
+        // (type code 3 from the compiler, lot P11.6.c).
+        CommRole::Satcom if c.type_code > 0 => c.type_code,
         CommRole::Satcom => 2,
         _ if c.type_code > 0 => c.type_code,
         _ => 1_000_000 + c.key.bytes().fold(0u32, |h, b| h.wrapping_mul(31).wrapping_add(u32::from(b))) % 1_000_000,

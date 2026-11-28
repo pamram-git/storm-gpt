@@ -35,20 +35,20 @@ $Base = Join-Path $Root 'data\base\storm-base-osint.bin'
 $Versions = 'P:\Mes projets\claude\STORM\versions'
 # Expected fingerprints (see the lot fiches); update when a lot changes them on purpose.
 $BenchHash = '212722c3450212c3'
-$DemoHash = 'a838f0cc07369c2c'
+$DemoHash = '13769a257ab89240'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 $ScenarioHashes = [ordered]@{
-  'crepuscule-baltique' = 'b7c1f67e6f5b008f'; 'frappe-antinavire' = '00d394e697cc3629'; 'frappe-mixte' = 'c69a8b614e268226'
-  'groupe-aeronaval' = 'd2c84acc6abada71'; 'ia-kaliningrad' = 'a8161eddf84be169'; 'raid-baltique' = '3c251fbcfee1c948'
-  'raid-sebastopol' = 'ff6b080d1eb552df'; 'reseaux-baltique' = '5fb66625ef6c146d'; 'suwalki-bataillon' = '5d325f09902ddb34'
-  'test-ia-contre-ia' = 'abf15481b95ccefd'; 'tempete-baltique' = '682963036404e651'
+  'crepuscule-baltique' = 'b7c1f67e6f5b008f'; 'frappe-antinavire' = '9f2a819dbf71d24a'; 'frappe-mixte' = 'a8a2858da1fe8483'
+  'groupe-aeronaval' = '9b16557bae9a0685'; 'ia-kaliningrad' = 'a8161eddf84be169'; 'raid-baltique' = 'ac2a0ae017bab70f'
+  'raid-sebastopol' = 'bed4f38d6cd76240'; 'reseaux-baltique' = '406001aa49fc49d8'; 'suwalki-bataillon' = '5d325f09902ddb34'
+  'test-ia-contre-ia' = '1cb2d25b411aec15'; 'tempete-baltique' = '20a7e303d878d62b'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '4cf889b483f06e4e'; 'tempete-baltique' = 'cb5fb43de73de4d9' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '4cf889b483f06e4e'; 'tempete-baltique' = 'c2c0a9cfddb06eb8' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
 $IntelHash = '8e9ce9e6c39accf0'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).
-$GnssHash = 'e35c1e61dee4b4bd'
+$GnssHash = '763bc4b1f20ea799'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 function Run($exe, [string[]]$arguments) {

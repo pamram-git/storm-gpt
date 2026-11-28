@@ -962,7 +962,7 @@ fn comm(t: &Table) -> Comm {
     let txt = |f: &str| s(t.get(f).and_then(Value::as_table).unwrap_or(&Table::new()), "value").to_string();
     let cnr = matches!(s(t, "kind"), "combat-net-radio" | "vuhf-radio" | "hf-radio");
     let role = match s(t, "kind") { "tactical-data-link" => CommRole::TacticalLink, "combat-net-radio" | "vuhf-radio" | "hf-radio" => CommRole::Voice,
-        "satellite-terminal" => CommRole::Satcom, _ => CommRole::Other };
+        "satellite-terminal" | "military-satellite-terminal" => CommRole::Satcom, _ => CommRole::Other };
     let quality = if cnr {
         let q = if t.contains_key("data_rate") { CommQuality::TacticalPicture } else { CommQuality::GeneralLocation };
         Traced::new(q, Source::Reconstructed { class: 'C', origin: CNR_QUALITY_MODEL.into() }, Confidence::Estimated)
@@ -976,10 +976,12 @@ fn comm(t: &Table) -> Comm {
             if hi > 3e8 { bands.push(CommBand::Uhf); }
         }
     }
+    if s(t, "kind") == "military-satellite-terminal" { bands.push(CommBand::Shf); }
     Comm {
         key: format!("dbs:comm:{}", s(t, "key")),
         name: s(t, "name").to_string(),
-        type_code: 0,
+        // Military satellite terminals: their own family in the engine (MILSATCOM_FAMILY, lot P11.6.c).
+        type_code: if s(t, "kind") == "military-satellite-terminal" { 3 } else { 0 },
         role,
         range: traced(t, "range_max"),
         channels: 1,

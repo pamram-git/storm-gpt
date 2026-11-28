@@ -587,3 +587,26 @@ fn satcom_coverage_by_side() {
     let e = load_with(DUSK, &b, LoadOptions { space: false }).unwrap().engine;
     assert!(e.satcom_covered(0, la, lo) && e.satcom_covered(1, la, lo));
 }
+
+#[test]
+fn military_satellite_terminals_need_coverage() {
+    use storm_core::engine::UnitId;
+    use storm_core::time::Tick;
+    let b = base();
+    // Two blue frigates over the Baltic, and the same pair in the Barents Sea (78° N), where the
+    // geostationary satellites of the blue side are below the horizon.
+    let run = |la: f64, area: &str| {
+        let t = format!("[scenario]\nname = \"satcom\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = 2\n{area}\
+            [[unit]]\nname = \"F1\"\nplatform = \"dbs:surface:fremm-aquitaine\"\nside = \"blue\"\nlat = {la}\nlon = 15.0\n\
+            [[unit]]\nname = \"F2\"\nplatform = \"dbs:surface:fremm-aquitaine\"\nside = \"blue\"\nlat = {la}\nlon = 25.0\n\
+            [[unit]]\nname = \"R\"\nplatform = \"dbs:surface:admiral-grigorovich\"\nside = \"red\"\nlat = {}\nlon = 40.0\n", la - 2.0);
+        let l = load_with(&t, &b, LoadOptions { space: true }).unwrap();
+        let f1 = UnitId(*l.names.iter().find(|(_, v)| v.as_str() == "F1").unwrap().0);
+        let mut e = l.engine;
+        e.run_until(Tick(100 * 120));
+        assert!(e.has_milsatcom(f1), "a frigate carries the generic military terminal");
+        e.satcom_out(f1)
+    };
+    assert!(!run(55.0, ""), "Baltic: covered");
+    assert!(run(78.0, "[space]\narea = [78.0, 25.0]\n"), "Barents Sea: blue geostationary satellites below the horizon");
+}
