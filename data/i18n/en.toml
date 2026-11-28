@@ -1579,5 +1579,5 @@
 "ai.gnss_on" = "GNSS jammer switched on: enemy contact within {0} km."
 "ai.gnss_off" = "GNSS jammer switched off: no enemy contact within {0} km left (it would also hamper our forces)."
 "ai.gnss_hold" = "GNSS jammer switched off: our drones or strikes operate within {0} km, with no airborne threat."
-"ai.gnss_strike" = "Mission {0}: jammed zone, reinforced (satellite-guided weapons less precise)."
+"ai.gnss_strike" = "Mission {0}: full jamming zone, one more aircraft (satellite-guided weapons less precise)."
 "ai.gnss_no_drone" = "Mission {0}: jammed zone, drones kept out."

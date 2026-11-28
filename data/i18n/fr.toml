@@ -1579,5 +1579,5 @@
 "ai.gnss_on" = "Brouilleur GNSS allumé : contact ennemi à moins de {0} km."
 "ai.gnss_off" = "Brouilleur GNSS éteint : plus de contact ennemi à moins de {0} km (il gênerait aussi nos forces)."
 "ai.gnss_hold" = "Brouilleur GNSS éteint : nos drones ou nos frappes opèrent à moins de {0} km, sans menace aérienne."
-"ai.gnss_strike" = "Mission {0} : zone brouillée, renforcée (armes guidées par satellite moins précises)."
+"ai.gnss_strike" = "Mission {0} : zone de plein brouillage, un avion de plus (armes guidées par satellite moins précises)."
 "ai.gnss_no_drone" = "Mission {0} : zone brouillée, drones écartés."

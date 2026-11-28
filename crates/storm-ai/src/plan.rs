@@ -316,17 +316,19 @@ impl Staff {
                 let r = match kind { MissionKind::AirPatrol { .. } | MissionKind::Escort { .. } => Role::Fighter, MissionKind::SeaPatrol { .. } => Role::Ship,
                                      MissionKind::Recon { .. } => Role::Recon, _ => Role::Striker };
                 let z = if let MissionKind::Escort { .. } = kind { main.map_or(zone, |m| m.zone) } else { zone };
-                // GNSS jamming known over the zone (lot P11.5, end): drones stay out; a strike gets
-                // half as many aircraft again, its satellite-guided weapons being less precise there.
-                let jammed = view.gnss_known(z.lat, z.lon, true) >= storm_core::engine::gnss::LOST_THRESHOLD;
-                let size = if jammed && matches!(kind, MissionKind::Strike { .. } | MissionKind::Sead { .. }) { size + size.div_ceil(2) } else { size };
+                // GNSS jamming known over the zone (lot P11.5, end): drones stay out; a strike in the
+                // zone of full effect gets one aircraft more, its satellite-guided weapons being less
+                // precise there (decision of P, 28/11/2026: options b and c).
+                let jam = view.gnss_known(z.lat, z.lon, true);
+                let jammed = jam >= storm_core::engine::gnss::LOST_THRESHOLD;
+                let strike = matches!(kind, MissionKind::Strike { .. } | MissionKind::Sead { .. });
+                let reinforced = strike && jam >= 1.0;
+                let size = if reinforced { size + 1 } else { size };
                 let mut c = pick(&free, r, &z, size, &taken, jammed);
                 // Fighters without a patrol to fly can sweep or escort; strikers can patrol only if no fighter is left.
                 if c.len() < size && r == Role::Fighter && matches!(kind, MissionKind::AirPatrol { .. }) { c.extend(pick(&free, Role::Striker, &z, size - c.len(), &taken, jammed)); }
-                if jammed {
-                    gnss_note = Some(if matches!(kind, MissionKind::Strike { .. } | MissionKind::Sead { .. }) { "ai.gnss_strike" }
-                        else if pick(&free, r, &z, size, &taken, false).iter().any(|u| view.gnss_drone(*u)) { "ai.gnss_no_drone" } else { "" });
-                }
+                if reinforced { gnss_note = Some("ai.gnss_strike"); }
+                else if jammed && pick(&free, r, &z, size, &taken, false).iter().any(|u| view.gnss_drone(*u)) { gnss_note = Some("ai.gnss_no_drone"); }
                 c
             };
             if chosen.is_empty() { self.tasks.remove(&key); continue; }
