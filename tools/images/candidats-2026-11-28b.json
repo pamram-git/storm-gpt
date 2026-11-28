@@ -1,0 +1,50 @@
+[
+ {
+  "title": "File:Wideband Global SATCOM.png",
+  "license": "Public domain",
+  "licenseurl": "",
+  "author": "U.S Strategic Command",
+  "page": "https://commons.wikimedia.org/wiki/File:Wideband_Global_SATCOM.png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/1/16/Wideband_Global_SATCOM.png",
+  "key": "dbs:satellite:wgs",
+  "file": "space_wgs-0.png",
+  "n": 0,
+  "note": "vue d'artiste d'un satellite WGS"
+ },
+ {
+  "title": "File:WGS-10 Satellite Transport (5134457).jpeg",
+  "license": "Public domain",
+  "licenseurl": "",
+  "author": "U.S. Space Force image by Van Ha",
+  "page": "https://commons.wikimedia.org/wiki/File:WGS-10_Satellite_Transport_(5134457).jpeg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/WGS-10_Satellite_Transport_%285134457%29.jpeg",
+  "key": "dbs:satellite:wgs",
+  "file": "space_wgs-1.jpeg",
+  "n": 1,
+  "note": "transport du satellite WGS-10 avant son lancement"
+ },
+ {
+  "title": "File:Skynet-5 satellite.jpg",
+  "license": "Public domain",
+  "licenseurl": "",
+  "author": "United States Navy",
+  "page": "https://commons.wikimedia.org/wiki/File:Skynet-5_satellite.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Skynet-5_satellite.jpg",
+  "key": "dbs:satellite:skynet-5",
+  "file": "space_skynet-5-0.jpg",
+  "n": 0,
+  "note": "vue d'artiste d'un satellite Skynet 5"
+ },
+ {
+  "title": "File:\"Blagovest\" communication satellite scale model during the \"Armiya 2021\" exhibition.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Kirill Borisenko",
+  "page": "https://commons.wikimedia.org/wiki/File:%22Blagovest%22_communication_satellite_scale_model_during_the_%22Armiya_2021%22_exhibition.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/65/%22Blagovest%22_communication_satellite_scale_model_during_the_%22Armiya_2021%22_exhibition.jpg",
+  "key": "dbs:satellite:blagovest",
+  "file": "space_blagovest-0.jpg",
+  "n": 0,
+  "note": "maquette à l'échelle, salon Armiya 2021"
+ }
+]

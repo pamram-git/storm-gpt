@@ -6,7 +6,8 @@ Same look as the A26 Blekinge placeholder: dark background, thin frame, grey sil
 and the [image] block (author STORM, CC0) of the platform file.
 
 Usage: storm-images-silhouette.py <storm-dbs> <shape> dbs:<domain>:<key> "<reason>"
-Shapes: mast (fixed antenna mast with panel antennas and equipment shelter).
+Shapes: mast (fixed antenna mast with panel antennas and equipment shelter), satcom
+(communications satellite: body, solar wings, two dish antennas).
 """
 import os, re, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -43,7 +44,21 @@ def mast(d, s):
         l(x, 158, x, 140, 1)
     l(150, 142, 210, 142, 1)
 
-SHAPES = {'mast': mast}
+def satcom(d, s):
+    def r(x0, y0, x1, y1): d.rectangle([x0 * s, y0 * s, x1 * s, y1 * s], fill=SHAPE)
+    def l(x0, y0, x1, y1, w): d.line([x0 * s, y0 * s, x1 * s, y1 * s], fill=SHAPE, width=w * s)
+    # Body, solar wings of 4 panels on each side, dish antennas on both faces.
+    r(216, 78, 264, 142)
+    l(196, 110, 216, 110, 2); l(264, 110, 284, 110, 2)
+    for i in range(4):
+        r(100 + 24 * i, 96, 120 + 24 * i, 124); r(286 + 24 * i, 96, 306 + 24 * i, 124)
+    d.chord([196 * s, 50 * s, 236 * s, 90 * s], 200, 340, fill=SHAPE)
+    d.chord([244 * s, 50 * s, 284 * s, 90 * s], 200, 340, fill=SHAPE)
+    l(216, 72, 222, 80, 2); l(264, 72, 258, 80, 2)
+    r(236, 142, 244, 152); r(226, 152, 254, 158)
+
+SHAPES = {'mast': mast, 'satcom': satcom}
+GROUND = {'mast'}
 
 def main():
     dbs, shape, key, reason = sys.argv[1:5]
@@ -53,7 +68,7 @@ def main():
     im = Image.new('RGB', (W, H), BG)
     d = ImageDraw.Draw(im)
     d.rectangle([6 * SS, 6 * SS, W - 7 * SS, H - 7 * SS], outline=FRAME, width=SS)
-    d.line([30 * SS, 158 * SS, 450 * SS, 158 * SS], fill=HORIZON, width=SS)
+    if shape in GROUND: d.line([30 * SS, 158 * SS, 450 * SS, 158 * SS], fill=HORIZON, width=SS)
     SHAPES[shape](d, SS)
     bold = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
     ft = ImageFont.truetype(bold, 19 * SS); fn = ImageFont.truetype(bold, 10 * SS)
