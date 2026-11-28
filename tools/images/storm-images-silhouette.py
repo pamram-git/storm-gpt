@@ -7,7 +7,8 @@ and the [image] block (author STORM, CC0) of the platform file.
 
 Usage: storm-images-silhouette.py <storm-dbs> <shape> dbs:<domain>:<key> "<reason>"
 Shapes: mast (fixed antenna mast with panel antennas and equipment shelter), satcom
-(communications satellite: body, solar wings, two dish antennas).
+(communications satellite: body, solar wings, two dish antennas), truck (electronic warfare
+truck with a shelter and a dish antenna).
 """
 import os, re, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -57,8 +58,21 @@ def satcom(d, s):
     l(216, 72, 222, 80, 2); l(264, 72, 258, 80, 2)
     r(236, 142, 244, 152); r(226, 152, 254, 158)
 
-SHAPES = {'mast': mast, 'satcom': satcom}
-GROUND = {'mast'}
+def truck(d, s):
+    def r(x0, y0, x1, y1): d.rectangle([x0 * s, y0 * s, x1 * s, y1 * s], fill=SHAPE)
+    def l(x0, y0, x1, y1, w): d.line([x0 * s, y0 * s, x1 * s, y1 * s], fill=SHAPE, width=w * s)
+    # Cab, shelter, three axles, dish antenna on a short mast pointing at the sky.
+    r(140, 112, 178, 146); r(178, 120, 186, 146)
+    r(190, 96, 330, 146)
+    r(136, 146, 334, 150)
+    for x in (160, 268, 306):
+        d.ellipse([(x - 12) * s, 146 * s, (x + 12) * s, 170 * s], fill=SHAPE)
+    l(262, 96, 262, 70, 3)
+    d.chord([228 * s, 34 * s, 300 * s, 106 * s], 160, 340, fill=SHAPE)
+    l(262, 70, 282, 54, 2)
+
+SHAPES = {'mast': mast, 'satcom': satcom, 'truck': truck}
+GROUND = {'mast', 'truck'}
 
 def main():
     dbs, shape, key, reason = sys.argv[1:5]
@@ -68,7 +82,7 @@ def main():
     im = Image.new('RGB', (W, H), BG)
     d = ImageDraw.Draw(im)
     d.rectangle([6 * SS, 6 * SS, W - 7 * SS, H - 7 * SS], outline=FRAME, width=SS)
-    if shape in GROUND: d.line([30 * SS, 158 * SS, 450 * SS, 158 * SS], fill=HORIZON, width=SS)
+    if shape in GROUND: d.line([30 * SS, (170 if shape == 'truck' else 158) * SS, 450 * SS, (170 if shape == 'truck' else 158) * SS], fill=HORIZON, width=SS)
     SHAPES[shape](d, SS)
     bold = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
     ft = ImageFont.truetype(bold, 19 * SS); fn = ImageFont.truetype(bold, 10 * SS)

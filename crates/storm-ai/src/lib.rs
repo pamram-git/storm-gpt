@@ -112,6 +112,7 @@ impl Commander for Brain {
         let sit = situation::Situation::build(view, &mem);
         self.staff.think(view, &sit, &tu, &mut th);
         gnss_jammers(view, &mut th);
+        satcom_jammers(view, &mut th);
         th
     }
 
@@ -145,6 +146,35 @@ fn gnss_jammers(view: &SideView, th: &mut Thought) {
             th.orders.push(Command::SetJamming { unit: u.id, on: want });
             let km = format!("{:.0}", reach / 1000.0);
             let key = if want { "ai.gnss_on" } else if hold { "ai.gnss_hold" } else { "ai.gnss_off" };
+            th.decisions.push((Level::Tactical, msg(key, &[&km])));
+        }
+    }
+}
+
+/// Satellite communications jammers (lot P11.6.h): like the GNSS jammers, on while an enemy
+/// contact is known within 1.5 times the radius, off once none is left; silent while the side's
+/// own drones steered by satellite operate within the radius (the jammer cuts every terminal
+/// near it), unless the threat is in the air.
+fn satcom_jammers(view: &SideView, th: &mut Thought) {
+    use storm_core::engine::motion::distance;
+    use storm_core::engine::Command;
+    let contacts = view.contacts();
+    let own = view.own();
+    for u in &own {
+        let Some((on, range)) = view.satcom_jammer(u.id) else { continue };
+        if range <= 0.0 || !view.reachable(u.id) { continue; }
+        let reach = 1.5 * range;
+        let near: Vec<_> = contacts.iter().filter(|c| distance(u.lat, u.lon, c.lat, c.lon) <= reach).collect();
+        let air_threat = near.iter().any(|c| c.domain == storm_core::engine::sense::AIR);
+        let drones = own.iter().any(|d| view.sat_drone(d.id) && distance(u.lat, u.lon, d.lat, d.lon) <= range);
+        let hold = drones && !air_threat;
+        let want = !near.is_empty() && !hold;
+        // A unit carrying both kinds of jammers is driven by its GNSS rule (one switch).
+        if view.gnss_jammer(u.id).is_some() { continue; }
+        if want != on {
+            th.orders.push(Command::SetJamming { unit: u.id, on: want });
+            let km = format!("{:.0}", reach / 1000.0);
+            let key = if want { "ai.satcom_on" } else if hold { "ai.satcom_hold" } else { "ai.satcom_off" };
             th.decisions.push((Level::Tactical, msg(key, &[&km])));
         }
     }

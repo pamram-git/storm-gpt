@@ -132,6 +132,19 @@ pub struct SpaceFileSpec {
     /// GNSS jamming zones drawn in the scenario (lot P11.5.c).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub gnss_zone: Vec<GnssZoneSpec>,
+    /// Satellite communications jamming zones drawn in the scenario (lot P11.6.e).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub satcom_zone: Vec<SatcomZoneSpec>,
+}
+
+/// A satellite communications jamming zone of the scenario (lot P11.6.e): centre [lat, lon]
+/// (degrees) and radius on the terminals (km).
+#[derive(Debug, Default, Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct SatcomZoneSpec {
+    pub name: String,
+    pub center: [f64; 2],
+    pub radius_km: f64,
 }
 
 /// A GNSS jamming zone of the scenario (lot P11.5.c): centre [lat, lon] (degrees), maximum radius
@@ -1116,6 +1129,13 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         // GNSS jamming zones (lot P11.5.c).
         if let Some(sp) = &f.space {
             if sp.gnss_kaliningrad == Some(true) { e.add_gnss_zone(kaliningrad_zone()); }
+            // Lot P11.6.d/e: Starlink option (its terminals can be jammed), satellite communications zones.
+            if sp.starlink == Some(true) { e.set_starlink(true); }
+            for z in &sp.satcom_zone {
+                use storm_core::math::DEG;
+                if z.radius_km <= 0.0 { return Err(format!("space: satcom zone {}: radius_km must be positive", z.name)); }
+                e.add_satcom_zone(storm_core::engine::satcom::SatcomZone { name: z.name.clone(), lat: z.center[0] * DEG, lon: z.center[1] * DEG, range: z.radius_km * 1000.0 });
+            }
             for z in &sp.gnss_zone {
                 use storm_core::math::DEG;
                 if z.radius_ground_km <= 0.0 { return Err(format!("space: gnss zone {}: radius_ground_km must be positive", z.name)); }

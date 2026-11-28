@@ -635,3 +635,98 @@ fn starlink_option_keeps_only_blue_terminals() {
     // With the option: blue keeps Starlink, red falls back on the radio operator link.
     assert_eq!(run("[space]\nstarlink = true\n", true), (vec![OPERATOR_SAT_FAMILY], vec![OPERATOR_FAMILY]));
 }
+
+/// A red Tirada-2 near Sevastopol, a blue Magura V5 (Starlink) and a blue MQ-9A (military
+/// satellite) 8 km away, a blue frigate far out; `starlink`: the scenario option.
+fn satcom_world(starlink: bool) -> (storm_scenario::file::Loaded, [storm_core::engine::UnitId; 4]) {
+    let opt = if starlink { "[space]\nstarlink = true\n" } else { "" };
+    let t = format!("[scenario]\nname = \"satcom jam\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = 8\n{opt}\
+        [[unit]]\nname = \"T\"\nplatform = \"dbs:ground:tirada-2\"\nside = \"red\"\nlat = 44.60\nlon = 33.50\n\
+        [[unit]]\nname = \"M\"\nplatform = \"dbs:surface:magura-v5\"\nside = \"blue\"\nlat = 44.55\nlon = 33.42\n\
+        [[unit]]\nname = \"Q\"\nplatform = \"dbs:aircraft:mq-9a\"\nside = \"blue\"\nlat = 44.56\nlon = 33.45\nalt_m = 6000\nspeed_kt = 150\n\
+        [[unit]]\nname = \"F\"\nplatform = \"dbs:surface:fremm-aquitaine\"\nside = \"blue\"\nlat = 43.00\nlon = 31.00\n");
+    let l = load_with(&t, &base(), LoadOptions { space: true }).unwrap();
+    let id = |n: &str| storm_core::engine::UnitId(*l.names.iter().find(|(_, v)| v.as_str() == n).unwrap().0);
+    let ids = [id("T"), id("M"), id("Q"), id("F")];
+    (l, ids)
+}
+
+#[test]
+fn satcom_jammer_cuts_terminals_and_one_satellite() {
+    use storm_core::engine::Command;
+    use storm_core::time::Tick;
+    let (l, [t, m, q, f]) = satcom_world(true);
+    let mut e = l.engine;
+    e.run_until(Tick(100 * 60));
+    assert!(!e.sat_link_cut(m) && !e.sat_link_cut(q) && !e.sat_link_cut(f), "jammer off");
+    assert!(e.satcom_jam().drones.contains_key(&m) && e.satcom_jam().drones.contains_key(&q));
+    assert!(!e.satcom_jam().drones[&m].military && e.satcom_jam().drones[&q].military);
+    e.submit(Command::SetJamming { unit: t, on: true });
+    e.run_until(Tick(100 * 90));
+    // Near the jammer: the Starlink drone and the military drone are cut; one blue satellite is
+    // neutralised, the far frigate keeps the others.
+    assert!(e.sat_link_cut(m) && e.sat_link_cut(q), "within the radius");
+    assert!(!e.sat_link_cut(f), "far out, other satellites in view");
+    assert_eq!(e.satcom_jam().jammed.len(), 1);
+    // Without the Starlink option the Starlink drone is never jammed.
+    let (l, [t, m, q, _]) = satcom_world(false);
+    let mut e = l.engine;
+    e.submit(Command::SetJamming { unit: t, on: true });
+    e.run_until(Tick(100 * 90));
+    assert!(!e.sat_link_cut(m) && e.sat_link_cut(q));
+}
+
+#[test]
+fn drone_cut_off_returns_then_resumes() {
+    use storm_core::engine::{satcom::SatEventKind, Command, Task};
+    use storm_core::time::Tick;
+    let (l, [t, m, _, _]) = satcom_world(true);
+    let mut e = l.engine;
+    let start = e.unit(m).unwrap();
+    e.submit(Command::Goto { unit: m, lat: 44.9 * storm_core::math::DEG, lon: 33.6 * storm_core::math::DEG, speed: 15.0 });
+    e.submit(Command::SetJamming { unit: t, on: true });
+    e.run_until(Tick(100 * 60));
+    assert!(e.satcom_jam().cut.contains_key(&m) && !e.satcom_jam().returning.contains_key(&m), "cut, not yet returning");
+    e.run_until(Tick(100 * 200));
+    assert!(e.satcom_jam().returning.contains_key(&m), "returning after two minutes");
+    match e.unit(m).unwrap().task {
+        Task::Goto { lat, lon, .. } => assert!((lat - start.lat).abs() < 1e-9 && (lon - start.lon).abs() < 1e-9, "back to its starting point"),
+        x => panic!("task {x:?}"),
+    }
+    // Save and resume while returning: the same future.
+    let snap = storm_core::engine::save::Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap();
+    let mut r = storm_core::engine::Engine::from_snapshot(&snap).unwrap();
+    e.run_until(Tick(100 * 300));
+    r.run_until(Tick(100 * 300));
+    assert_eq!(e.fingerprint(), r.fingerprint());
+    // The jammer off: the link comes back; two minutes later the drone resumes its route.
+    e.submit(Command::SetJamming { unit: t, on: false });
+    e.run_until(Tick(100 * 400));
+    assert!(e.satcom_jam().returning.contains_key(&m), "still returning before two minutes of link");
+    e.run_until(Tick(100 * 470));
+    assert!(!e.satcom_jam().cut.contains_key(&m) && !e.satcom_jam().returning.contains_key(&m));
+    assert!(matches!(e.unit(m).unwrap().task, Task::Goto { lat, .. } if (lat - 44.9 * storm_core::math::DEG).abs() < 1e-9), "route resumed");
+    let kinds: Vec<_> = e.satcom_jam().events.iter().filter(|x| x.unit == m).map(|x| x.kind).collect();
+    assert_eq!(kinds, vec![SatEventKind::Lost, SatEventKind::Returning, SatEventKind::Regained]);
+}
+
+#[test]
+fn ai_switches_its_satcom_jammer_on_threat_only() {
+    use storm_core::engine::UnitId;
+    use storm_core::time::Tick;
+    let b = base();
+    let run = |threat: bool| {
+        let blue = if threat { "[[unit]]\nname = \"Scout\"\nplatform = \"dbs:ground:fennek\"\nside = \"blue\"\nlat = 54.535\nlon = 21.02\n" } else { "" };
+        let t = format!("[scenario]\nname = \"ai satcom\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = 3\n\
+            [[ai]]\nside = \"red\"\ndoctrine = \"russie\"\nprofile = \"prudent\"\ndifficulty = \"veteran\"\n\
+            [[unit]]\nname = \"Tirada\"\nplatform = \"dbs:ground:tirada-2\"\nside = \"red\"\nlat = 54.5\nlon = 21.0\n\
+            [[unit]]\nname = \"Eyes\"\nplatform = \"dbs:ground:fennek\"\nside = \"red\"\nlat = 54.52\nlon = 21.0\n{blue}");
+        let l = load_with(&t, &b, LoadOptions { space: true }).unwrap();
+        let ti = UnitId(*l.names.iter().find(|(_, v)| v.as_str() == "Tirada").unwrap().0);
+        let mut e = l.engine;
+        e.run_until(Tick(100 * 300));
+        (e.satcom_jammers(ti).unwrap().iter().any(|j| j.on), e.decisions().iter().any(|d| d.text.starts_with("@ai.satcom_on")))
+    };
+    assert_eq!(run(false), (false, false), "no threat: jammer off");
+    assert_eq!(run(true), (true, true), "enemy seen within reach: jammer on");
+}

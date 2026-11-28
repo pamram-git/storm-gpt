@@ -30,6 +30,7 @@ pub mod sense;
 pub mod space;
 pub mod intel;
 pub mod gnss;
+pub mod satcom;
 pub mod weapons;
 
 use crate::rng::Fingerprint;
@@ -387,6 +388,7 @@ impl Engine {
         world.insert_resource(space::SpaceCache::default());
         world.insert_resource(gnss::GnssGrid::default());
         world.insert_resource(gnss::GnssJam::default());
+        world.insert_resource(satcom::SatcomJam::default());
         world.insert_resource(intel::SpaceIntel::default());
         world.insert_resource(Routes::default());
         world.insert_resource(RoadsData::default());
@@ -1507,7 +1509,10 @@ impl Engine {
             let radar = self.world.resource::<sense::Jammers>().0.contains_key(&unit);
             let comm = self.world.resource::<comms::Comms>().jammers.contains_key(&unit);
             let gnss = self.world.resource::<gnss::GnssJam>().jammers.contains_key(&unit);
-            let ok = self.unit(unit).is_some_and(|u| u.alive) && (radar || comm || gnss);
+            let sat = self.world.resource::<satcom::SatcomJam>().jammers.contains_key(&unit);
+            let ok = self.unit(unit).is_some_and(|u| u.alive) && (radar || comm || gnss || sat);
+            // Satellite communications jammers (lot P11.6.e): taken at the next 10 s check.
+            if ok && sat { for j in self.world.resource_mut::<satcom::SatcomJam>().jammers.get_mut(&unit).expect("checked").iter_mut() { j.on = on; } }
             // GNSS jammers (lot P11.5.c): taken into the active sources at the next 10 s check.
             if ok && gnss { for j in self.world.resource_mut::<gnss::GnssJam>().jammers.get_mut(&unit).expect("checked").iter_mut() { j.on = on; } }
             if ok && radar { for j in self.world.resource_mut::<sense::Jammers>().0.get_mut(&unit).expect("checked").iter_mut() { j.on = on; } }
@@ -1614,6 +1619,16 @@ impl Engine {
             let gj = self.world.resource::<gnss::GnssJam>();
             if !gj.is_empty() {
                 for b in bincode::serialize(gj).expect("gnss serialises").chunks(8) {
+                    let mut w = [0u8; 8];
+                    w[..b.len()].copy_from_slice(b);
+                    f.add(u64::from_le_bytes(w));
+                }
+            }
+            // Satellite communications jamming (lot P11.6.e/f), once there is a jammer, a zone or a
+            // drone steered by satellite.
+            let sj = self.world.resource::<satcom::SatcomJam>();
+            if !sj.is_empty() {
+                for b in bincode::serialize(sj).expect("satcom serialises").chunks(8) {
                     let mut w = [0u8; 8];
                     w[..b.len()].copy_from_slice(b);
                     f.add(u64::from_le_bytes(w));

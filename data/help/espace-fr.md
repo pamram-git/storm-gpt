@@ -1,6 +1,6 @@
 # Espace et satellites
 
-Depuis le lot P11, les satellites existent dans STORM : on voit passer ceux de son camp et, s'ils sont publics, ceux de l'adversaire. On peut **observer** les orbites et les passages, recevoir des alertes, et **demander des prises de vue** à ses satellites d'imagerie (P11.4). Le brouillage GPS, les communications et l'alerte avancée viendront avec les lots suivants.
+Depuis le lot P11, les satellites existent dans STORM : on voit passer ceux de son camp et, s'ils sont publics, ceux de l'adversaire. On peut **observer** les orbites et les passages, recevoir des alertes, et **demander des prises de vue** à ses satellites d'imagerie (P11.4). Le brouillage GNSS et les communications par satellite sont décrits plus bas ; l’alerte avancée viendra avec un lot suivant.
 
 ## Activer l'espace
 
@@ -99,3 +99,13 @@ La fiche d'unité indique l'état **GNSS** des drones, des navires et des unité
 - **Terminal satellite militaire** (grands navires, postes de commandement, drones MALE) : il relie son unité au réseau du camp seulement si un satellite de télécommunications de son camp est à plus de 10° au-dessus de l'horizon. Hors couverture, l'unité garde ses autres moyens (radio). Au-dessus de la Baltique, la couverture est permanente ; elle manque près du pôle pour les satellites géostationnaires.
 - Un camp sans satellite de télécommunications dans le scénario garde une couverture permanente.
 - **Starlink** (option du scénario) : désactivée, tous les terminaux Starlink fonctionnent comme avant ; activée, seuls ceux du camp bleu fonctionnent, partout. Un drone rouge privé de Starlink repasse sur la liaison radio de son opérateur.
+
+### Brouillage des communications par satellite
+
+- **Brouilleurs** : certaines plateformes de la base en portent un (Tirada-2 russe, portée 25 km). Bouton **Brouillage** de la fiche d'unité pour l'allumer ou l'éteindre (il commande aussi le brouilleur GNSS de l'unité). Le scénario peut aussi poser des **zones** de brouillage satellitaire.
+- Dans le rayon d'un brouilleur ou d'une zone, les **terminaux satellites militaires** et, avec l'option Starlink, les **terminaux Starlink** perdent leur liaison.
+- Chaque brouilleur d'unité neutralise en plus **un satellite** : le satellite de télécommunications militaire adverse le plus haut dans son ciel. Les terminaux qui n'ont plus d'autre satellite de leur camp en vue perdent la liaison, même loin du brouilleur.
+- **Drones guidés par satellite** (MQ-9, Magura…) : liaison coupée **plus de 2 minutes**, le drone quitte sa mission et rentre à sa base, ou à son point de départ s'il n'en a pas. La liaison revenue **depuis 2 minutes**, il reprend sa mission. Coupé une **deuxième fois**, il abandonne et continue de rentrer. Le journal l'annonce (filtre « Espace »).
+- **Carte** : la couche **Affichage › Brouillage** montre aussi les zones de brouillage satellitaire (contour violet) et un anneau violet autour de vos drones sans liaison satellite. La fiche d'unité indique l'état de la **liaison satellite**.
+- **L'IA** allume son brouilleur satellitaire quand un contact ennemi approche (1,5 fois la portée), le laisse éteint tant que ses propres drones guidés par satellite sont à portée (sauf menace aérienne) et n'envoie pas en mission un drone privé de liaison.
+- **Éditeur** : onglet Général, choix de l'option Starlink. Les zones se saisissent dans le fichier (bloc `[[space.satcom_zone]]` : `name`, `center = [lat, lon]`, `radius_km`).

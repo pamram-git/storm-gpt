@@ -102,6 +102,17 @@ pub fn operator_satellite_link() -> CommModel {
         quality: Q_PICTURE, latency: 4, beyond_los: false, secure: true, jam_resistant: false, lpi: false, band: (1.07e10, 1.27e10), ground_wave: false }
 }
 
+/// Family of the military satellite operator link of a drone (lot P11.6.f): a drone whose only
+/// means are military satellite terminals (MQ-9A, Akinci) is steered through them, under the
+/// coverage of its side's communications satellites.
+pub const OPERATOR_MILSAT_FAMILY: u32 = u32::MAX - 2;
+
+/// The military satellite operator link of a drone (lot P11.6.f): as the Starlink one, X band.
+pub fn operator_milsat_link() -> CommModel {
+    CommModel { name: "Liaison satellite militaire de l'opérateur (drone)".into(), role: CommRole::Satcom, family: OPERATOR_MILSAT_FAMILY, range: 0.0,
+        quality: Q_PICTURE, latency: 4, beyond_los: false, secure: true, jam_resistant: false, lpi: false, band: (7.25e9, 8.4e9), ground_wave: false }
+}
+
 /// One communication means, as the engine uses it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CommModel {
@@ -376,7 +387,8 @@ fn link(a: &Node, b: &Node, ua: &Unit, ub: &Unit, land: &dyn crate::ground::Land
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<super::LandData>, memo: Res<sense::LosMemo>,
                        bats: Res<super::weapons::Batteries>, realism: Res<Realism>, mut comms: ResMut<Comms>, structs: Res<super::damage::Structures>,
-                       space: Res<super::space::Space>, grid: Res<super::gnss::GnssGrid>) {
+                       space: Res<super::space::Space>, grid: Res<super::gnss::GnssGrid>,
+                       satj: Res<super::satcom::SatcomJam>) {
     if comms.fits.is_empty() { return; }
     let t = clock.tick;
     // Lot P9.9: no network at all (perfect sharing), or no interception of communications.
@@ -430,7 +442,10 @@ pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<supe
                 if !m.networks() || !m.hub() { continue; }
                 // A military satellite terminal needs a communications satellite of its side in view
                 // (lot P11.6.c); out of coverage, the unit keeps its other means.
-                if m.family == MILSATCOM_FAMILY && !super::gnss::satcom_cover(&space, &grid, u.side, u.lat, u.lon) { continue; }
+                // Lot P11.6.e/f: neutralised satellites, jammers near the terminal, military drones.
+                if (m.family == MILSATCOM_FAMILY || m.family == OPERATOR_MILSAT_FAMILY) && !super::satcom::milsat_link(&space, &grid, &satj, u.side, u.lat, u.lon) { continue; }
+                // Starlink terminals and drones: jammed only with the scenario's Starlink option.
+                if (m.family == 2 || m.family == OPERATOR_SAT_FAMILY) && !super::satcom::starlink_link(&satj, u.lat, u.lon) { continue; }
                 // HF is jammed like any radio (reckoned at 300 km); satellite links are not (lot P7.5).
                 let (q, d) = if m.role == CommRole::Satcom { (m.quality.max(Q_GENERAL), hop_delay(m.latency)) } else {
                     let jam = jam_at(&jams, u.side, &nodes[i].p, nodes[i].horizon.max(4120.0 * math::sqrt(PARTNER_MAX_HEIGHT)), m.band);
@@ -446,11 +461,12 @@ pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<supe
         }
         // Lot P10.112: the satellite operator hub reaches the drones' ground control station, the
         // land unit of the side (else any unit) carrying a networking means, lowest id first.
-        if let Some(&h) = hubs.get(&OPERATOR_SAT_FAMILY) {
+        // Lot P11.6.f: the same for the military satellite operator hub.
+        for (fam, m) in [(OPERATOR_SAT_FAMILY, operator_satellite_link()), (OPERATOR_MILSAT_FAMILY, operator_milsat_link())] {
+            let Some(&h) = hubs.get(&fam) else { continue };
             let station = |land: bool| (0..n).filter(|&i| (!land || members[i].1 == LAND)
                     && nodes[i].links.iter().any(|l| l.family != OPERATOR_FAMILY)).min_by_key(|&i| members[i].0.id);
             if let Some(s) = station(true).or_else(|| station(false)) {
-                let m = operator_satellite_link();
                 add(&mut adj, s, h, m.quality, 0.5 * hop_delay(m.latency));
             }
         }

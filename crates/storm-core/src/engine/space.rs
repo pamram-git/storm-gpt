@@ -392,6 +392,8 @@ impl Engine {
         self.run_gnss();
         self.run_gnss_jam();
         self.run_gnss_drift();
+        // Lot P11.6.e/f: satellite communications jamming, drones steered by satellite.
+        self.run_satcom();
         // Lot P11.4: shots, products, electronic intelligence.
         self.run_space_intel();
     }

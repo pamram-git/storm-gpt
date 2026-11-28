@@ -190,6 +190,19 @@ impl<'a> SideView<'a> {
             || pic.is_some_and(|p| p.track_of(u).is_some_and(|t| t.hits >= 3)))).map(|s| at(s.lat, s.lon, s.range_ground, s.range_air));
         zones.chain(jammers).fold(0.0, f64::max)
     }
+    /// Satellite communications jammers of an own unit (lot P11.6.h): whether one is on, and the
+    /// longest radius (m).
+    pub fn satcom_jammer(&self, id: UnitId) -> Option<(bool, f64)> {
+        self.unit(id)?;
+        let v = self.e.satcom_jammers(id)?;
+        Some((v.iter().any(|j| j.on), v.iter().map(|j| j.range).fold(0.0, f64::max)))
+    }
+    /// Whether an own drone is steered by satellite (lot P11.6.h).
+    pub fn sat_drone(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.satcom_jam().drones.contains_key(&id) }
+    /// Whether an own unit's satellite link is cut, or the drone is returning for want of it.
+    pub fn sat_cut(&self, id: UnitId) -> bool {
+        self.unit(id).is_some() && (self.e.satcom_jam().cut.contains_key(&id) || self.e.satcom_jam().returning.contains_key(&id))
+    }
     /// Whether an own aircraft is an uncrewed drone that depends on satellite navigation (lot P11.5.f).
     pub fn gnss_drone(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.gnss_jam().drones.contains(&id) }
     /// Whether an order to this own unit can reach it now (always true without networks).

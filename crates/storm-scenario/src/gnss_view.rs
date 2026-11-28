@@ -22,6 +22,8 @@ pub struct ZoneView {
     /// 0 own jammer, 1 enemy jammer, 2 zone of the scenario.
     pub kind: u8,
     pub name: String,
+    /// Jamming of the communications by satellite (lot P11.6.g), not of the navigation.
+    pub sat: bool,
 }
 
 /// A grid cell (south-west corner and size, degrees) of moderate (1) or poor (2) quality.
@@ -42,6 +44,8 @@ pub struct UnitGnss {
     pub lat: f64,
     pub lon: f64,
     pub doubtful: bool,
+    /// Satellite link cut (lot P11.6.g), not navigation lost.
+    pub sat: bool,
 }
 
 #[derive(Clone, Debug, Default, serde::Serialize)]
@@ -69,11 +73,27 @@ pub fn view(e: &Engine, viewer: Option<u8>, names: &std::collections::BTreeMap<u
             }
         };
         zones.push(ZoneView { lat: s.lat / DEG, lon: s.lon / DEG, full_km: s.range_ground / 3000.0, ground_km: s.range_ground / 1000.0,
-            air_km: s.range_air / 1000.0, spoof_km: s.spoof_offset / 1000.0, kind, name });
+            air_km: s.range_air / 1000.0, spoof_km: s.spoof_offset / 1000.0, kind, name, sat: false });
     }
     // Zone names of the scenario, in order after the jammers.
     let mut zn = g.zones.iter().map(|z| z.name.clone());
     for z in zones.iter_mut().filter(|z| z.kind == 2) { z.name = zn.next().unwrap_or_default(); }
+    // Lot P11.6.g: satellite communications jammers and zones, with the same fog of war.
+    let sj = e.satcom_jam();
+    let mut szn = sj.zones.iter().map(|z| z.name.clone());
+    for s in &sj.active {
+        let (kind, name) = match s.unit {
+            None => (2u8, szn.next().unwrap_or_default()),
+            Some(u) => {
+                let side = e.unit(u).map_or(255, |x| x.side);
+                let own = viewer.is_none_or(|v| v == side);
+                if !own && pic.as_ref().is_none_or(|p| p.track_of(u).is_none()) { continue; }
+                (if viewer.is_none() { side.min(1) } else if own { 0 } else { 1 }, names.get(&u.0).cloned().unwrap_or_default())
+            }
+        };
+        zones.push(ZoneView { lat: s.lat / DEG, lon: s.lon / DEG, full_km: s.range / 3000.0, ground_km: s.range / 1000.0, air_km: s.range / 1000.0,
+            spoof_km: 0.0, kind, name, sat: true });
+    }
     let side = viewer.unwrap_or(0);
     let grid = e.gnss_grid();
     let cells = grid.centres().into_iter().filter_map(|(la, lo)| {
@@ -83,14 +103,33 @@ pub fn view(e: &Engine, viewer: Option<u8>, names: &std::collections::BTreeMap<u
     }).collect();
     let mine = |id: UnitId| e.unit(id).is_some_and(|u| u.alive && viewer.is_none_or(|v| u.side == v));
     let mut units: Vec<UnitGnss> = g.lost.iter().filter(|u| mine(**u)).filter_map(|u| e.unit(*u)).map(|u| UnitGnss {
-        id: u.id.0, lat: u.lat / DEG, lon: u.lon / DEG, doubtful: g.spoofed.get(&u.id).is_some_and(|s| s.noticed) }).collect();
+        id: u.id.0, lat: u.lat / DEG, lon: u.lon / DEG, doubtful: g.spoofed.get(&u.id).is_some_and(|s| s.noticed), sat: false }).collect();
     // The arbiter also sees the units led astray before anyone notices.
     if viewer.is_none() {
         for (id, _) in g.spoofed.iter().filter(|(id, s)| !s.noticed && !g.lost.contains(id)) {
-            if let Some(u) = e.unit(*id).filter(|u| u.alive) { units.push(UnitGnss { id: u.id.0, lat: u.lat / DEG, lon: u.lon / DEG, doubtful: true }); }
+            if let Some(u) = e.unit(*id).filter(|u| u.alive) { units.push(UnitGnss { id: u.id.0, lat: u.lat / DEG, lon: u.lon / DEG, doubtful: true, sat: false }); }
         }
     }
+    // Lot P11.6.g: the viewer's drones whose satellite link is cut.
+    for id in sj.cut.keys().filter(|u| mine(**u)) {
+        if let Some(u) = e.unit(*id) { units.push(UnitGnss { id: u.id.0, lat: u.lat / DEG, lon: u.lon / DEG, doubtful: false, sat: true }); }
+    }
     GnssView { enabled: true, zones, cells, units }
+}
+
+/// Satellite link state of a unit for its card (lot P11.6.g): a dictionary key, none for a unit
+/// without satellite means or with space off — "sat.ok", "sat.out" (out of coverage or jammed),
+/// "sat.returning" (a drone returning for want of a link).
+pub fn sat_state(e: &Engine, unit: UnitId) -> Option<&'static str> {
+    if !e.space_enabled() { return None; }
+    let sj = e.satcom_jam();
+    let c = e.comms();
+    use storm_core::engine::comms::{MILSATCOM_FAMILY, OPERATOR_MILSAT_FAMILY, OPERATOR_SAT_FAMILY};
+    let has = c.fits.get(&unit).is_some_and(|v| v.iter().any(|f| c.models.get(f.model as usize)
+        .is_some_and(|m| matches!(m.family, 2 | MILSATCOM_FAMILY | OPERATOR_SAT_FAMILY | OPERATOR_MILSAT_FAMILY))));
+    if !has { return None; }
+    if sj.returning.contains_key(&unit) { return Some("sat.returning"); }
+    Some(if e.sat_link_cut(unit) { "sat.out" } else { "sat.ok" })
 }
 
 /// GNSS state of a unit for its card (lot P11.5.g): a dictionary key, none when it does not

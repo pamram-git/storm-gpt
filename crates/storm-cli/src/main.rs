@@ -399,13 +399,60 @@ fn gnss(args: &[String]) -> Result<(), String> {
             // Communications satellites in view at the reference point and the share of the grid
             // covered (lot P11.6.b).
             let crow = g.comms.get(&side).cloned().unwrap_or_default();
-            let cov = if crow.is_empty() { 0.0 } else { crow.iter().filter(|&&n| n > 0).count() as f64 * 100.0 / crow.len() as f64 };
+            let cov = if crow.is_empty() { 0.0 } else { crow.iter().filter(|c| !c.is_empty()).count() as f64 * 100.0 / crow.len() as f64 };
             line += &format!("  {} {:>2} ({}) grid {:>2}-{:<2} satcom {:>2} {:>3.0}%", if side == 0 { "blue" } else { "red " }, e.gnss_sats_in_view(side, la, lo),
                 e.gnss_quality(side, la, lo).label(), mn, mx, e.satcom_sats_in_view(side, la, lo), cov);
         }
         println!("{line}");
     }
     println!("range over {hours} h: blue {}-{}, red {}-{} satellites in view; {:.2} s", worst[0], best[0], worst[1], best[1], t0.elapsed().as_secs_f64());
+    Ok(())
+}
+
+/// `storm satcom-demo <base>` (lot P11.6.i): three blue Magura V5 (Starlink, option on) and a
+/// blue MQ-9A (military satellite) head for Sevastopol, where a red Tirada-2 stands; jammer off,
+/// then on. Prints the satellite link events, the drones turned back, the satellite neutralised
+/// and a fingerprint of the runs.
+fn satcom_demo(args: &[String]) -> Result<(), String> {
+    use storm_core::engine::{satcom::SatEventKind, Command, UnitId};
+    use storm_core::math::DEG;
+    let base = load_base(&args[2]);
+    let t0 = now();
+    let mut fp = storm_core::rng::Fingerprint::default();
+    for jam in [false, true] {
+        let mut text = String::from("[scenario]\nname = \"satcom demo\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = 4\n[space]\nstarlink = true\n\
+            [[unit]]\nname = \"Tirada\"\nplatform = \"dbs:ground:tirada-2\"\nside = \"red\"\nlat = 44.60\nlon = 33.52\n\
+            [[unit]]\nname = \"MQ-9A\"\nplatform = \"dbs:aircraft:mq-9a\"\nside = \"blue\"\nlat = 44.20\nlon = 32.90\nalt_m = 6000\nspeed_kt = 170\n\
+            [[unit]]\nname = \"Frégate\"\nplatform = \"dbs:surface:fremm-aquitaine\"\nside = \"blue\"\nlat = 43.80\nlon = 32.20\n");
+        for k in 0..3 { text += &format!("[[unit]]\nname = \"Magura {}\"\nplatform = \"dbs:surface:magura-v5\"\nside = \"blue\"\nlat = {:.2}\nlon = 33.30\n", k + 1, 44.10 - 0.05 * f64::from(k)); }
+        let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true })?;
+        let id = |n: &str| l.names.iter().find(|(_, v)| v.as_str() == n).map(|(k, _)| UnitId(*k)).ok_or(format!("{n} missing"));
+        let names = l.names.clone();
+        let tirada = id("Tirada")?;
+        let mut e = l.engine;
+        for n in ["MQ-9A", "Magura 1", "Magura 2", "Magura 3"] {
+            let u = id(n)?;
+            let speed = e.unit(u).map_or(10.0, |x| x.max_speed);
+            e.submit(Command::Goto { unit: u, lat: 44.62 * DEG, lon: 33.50 * DEG, speed });
+        }
+        if jam { e.submit(Command::SetJamming { unit: tirada, on: true }); }
+        e.run_until(Tick((3600.0 / TICK_S) as u64));
+        println!("Tirada-2 {}", if jam { "on" } else { "off" });
+        let sj = e.satcom_jam();
+        for ev in &sj.events {
+            let what = match ev.kind { SatEventKind::Lost => "link cut", SatEventKind::Returning => "returning", SatEventKind::Regained => "link back", SatEventKind::Abandoned => "gives up" };
+            println!("  {:>5.1} min  {:<10} {}", ev.tick.0 as f64 * TICK_S / 60.0, names.get(&ev.unit.0).cloned().unwrap_or_default(), what);
+        }
+        let back = sj.returning.len();
+        println!("  drones returning: {back}; satellites neutralised: {}; events: {}", sj.jammed.len(), sj.events.len());
+        for n in ["MQ-9A", "Magura 1", "Magura 2", "Magura 3"] {
+            let u = e.unit(id(n)?).ok_or("unit")?;
+            let d = storm_core::engine::motion::distance(u.lat, u.lon, 44.62 * DEG, 33.50 * DEG) / 1000.0;
+            println!("  {:<10} {:>6.1} km from Sevastopol", n, d);
+        }
+        fp.add(e.fingerprint());
+    }
+    println!("fingerprint {:016x}; {:.1} s", fp.value(), t0.elapsed().as_secs_f64());
     Ok(())
 }
 
@@ -987,6 +1034,7 @@ fn main() {
         Some("scenario") if args.len() >= 4 => if let Err(e) = scenario_run(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("passes") if args.len() >= 4 => if let Err(e) = passes(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("gnss-demo") if args.len() >= 3 => if let Err(e) = gnss_demo(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("satcom-demo") if args.len() >= 3 => if let Err(e) = satcom_demo(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("gnss") if args.len() >= 4 => if let Err(e) = gnss(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("intel") if args.len() >= 4 => if let Err(e) = intel(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("strike-bench") if args.len() >= 3 => strike_bench::run(&load_base(&args[2]), arg(&args, 3, 10)),

@@ -255,6 +255,12 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                 let key = match ev.kind { G::Lost => "log.gnss_lost", G::Regained => "log.gnss_regained", G::SpoofNoticed => "log.gnss_doubtful" };
                 out.push(Line { tick: ev.tick.0, text: t(key, &[&unit_name(ev.unit)]), own: true, kind: "espace" });
             }
+            // Lot P11.6.g: satellite links of the viewer's drones (lost, returning, regained).
+            use storm_core::engine::satcom::SatEventKind as S;
+            for ev in e.satcom_jam().events.iter().filter(|ev| viewer.is_none_or(|v| ev.side == v)) {
+                let key = match ev.kind { S::Lost => "log.sat_lost", S::Returning => "log.sat_returning", S::Regained => "log.sat_regained", S::Abandoned => "log.sat_abandoned" };
+                out.push(Line { tick: ev.tick.0, text: t(key, &[&unit_name(ev.unit)]), own: true, kind: "espace" });
+            }
         }
         for r in e.space_intel().requests.iter().filter(|r| viewer.is_none_or(|v| r.side == v)) {
             let num = (r.id & 0x00ff_ffff).to_string();

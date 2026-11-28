@@ -1496,12 +1496,14 @@ function drawGnss(v) {
       zones.push({ type: 'Feature', properties: { c, o: 0.10 }, geometry: { type: 'Polygon', coordinates: [gnssRing(z.lat, z.lon, z.ground_km)] } });
       zones.push({ type: 'Feature', properties: { c, o: 0.22 }, geometry: { type: 'Polygon', coordinates: [gnssRing(z.lat, z.lon, z.full_km)] } });
       if (z.air_km > z.ground_km) lines.push({ type: 'Feature', properties: { c }, geometry: { type: 'LineString', coordinates: gnssRing(z.lat, z.lon, z.air_km) } });
+      // Lot P11.6.g: satellite communications jamming, outlined in violet dots.
+      if (z.sat) lines.push({ type: 'Feature', properties: { c: '#c084fc' }, geometry: { type: 'LineString', coordinates: gnssRing(z.lat, z.lon, z.ground_km) } });
     }
     for (const q of v.cells) {
       const [a, b, s] = [q.lat, q.lon, q.size];
       cells.push({ type: 'Feature', properties: { c: q.level === 2 ? '#ff5a4f' : '#ffb347' }, geometry: { type: 'Polygon', coordinates: [[[b, a], [b + s, a], [b + s, a + s], [b, a + s], [b, a]]] } });
     }
-    for (const u of v.units) units.push({ type: 'Feature', properties: { d: u.doubtful ? 1 : 0 }, geometry: { type: 'Point', coordinates: [u.lon, u.lat] } });
+    for (const u of v.units) units.push({ type: 'Feature', properties: { d: u.sat ? 2 : u.doubtful ? 1 : 0 }, geometry: { type: 'Point', coordinates: [u.lon, u.lat] } });
   }
   try {
     if (!map.getSource('gnss_zones')) {
@@ -1515,7 +1517,7 @@ function drawGnss(v) {
       map.addLayer({ id: 'gnss_air', type: 'line', source: 'gnss_air', paint: { 'line-color': ['get', 'c'], 'line-width': 1, 'line-opacity': 0.7, 'line-dasharray': [4, 3] } }, before);
       map.addLayer({ id: 'gnss_units', type: 'circle', source: 'gnss_units', paint: {
         'circle-radius': 14, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-width': 1.5,
-        'circle-stroke-color': ['match', ['get', 'd'], 1, '#ff5a4f', '#ffb347'], 'circle-stroke-opacity': 0.9 } }, before);
+        'circle-stroke-color': ['match', ['get', 'd'], 1, '#ff5a4f', 2, '#c084fc', '#ffb347'], 'circle-stroke-opacity': 0.9 } }, before);
     } else {
       map.getSource('gnss_cells').setData(fc(cells));
       map.getSource('gnss_zones').setData(fc(zones));

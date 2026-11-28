@@ -237,7 +237,8 @@ impl Staff {
         // ---- Air.
         // A drone that would lose its satellites over the zone is kept out of the mission (lot P11.5, end).
         let pick = |pool: &BTreeSet<UnitId>, r: Role, z: &Zone, n: usize, taken: &BTreeSet<UnitId>, no_drones: bool| -> Vec<UnitId> {
-            let mut c: Vec<(f64, UnitId)> = pool.iter().filter(|id| !taken.contains(id) && !(no_drones && view.gnss_drone(**id))).filter_map(|id| {
+            // Lot P11.6.h: a drone whose satellite link is cut gets no mission.
+            let mut c: Vec<(f64, UnitId)> = pool.iter().filter(|id| !taken.contains(id) && !(no_drones && view.gnss_drone(**id)) && !view.sat_cut(**id)).filter_map(|id| {
                 let f = friends.get(id)?;
                 (role(f, own[id].motion, view.sees_ground(*id)) == r && !matches!(own[id].task, Task::ReturnToBase)).then(|| (z.dist(f.lat, f.lon), *id))
             }).collect();

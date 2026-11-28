@@ -456,6 +456,13 @@ fn sensor(t: &Table) -> Sensor {
             range_max: traced(t, "range_max"), peak_power: traced(t, "peak_power"), frequency: band, detail: None, reference_range: None,
         };
     }
+    // Lot P11.6.e: a satellite communications jammer, its radius on the terminals in range_max.
+    if s(t, "kind") == "satcom-jammer" {
+        return Sensor {
+            key: format!("dbs:sensor:{}", s(t, "key")), name: s(t, "name").to_string(), kind: "satcom-jammer".into(),
+            range_max: traced(t, "range_max"), peak_power: traced(t, "peak_power"), frequency: None, detail: None, reference_range: None,
+        };
+    }
     Sensor {
         key: format!("dbs:sensor:{}", s(t, "key")),
         name: s(t, "name").to_string(),

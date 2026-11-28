@@ -68,14 +68,20 @@ pub struct GnssGrid {
     pub lon0: f64,
     /// Satellites in view per side, row by row from the south-west cell.
     pub sats: BTreeMap<u8, Vec<u8>>,
-    /// Military communications satellites in view per side, same cells (lot P11.6.b).
-    pub comms: BTreeMap<u8, Vec<u8>>,
+    /// Military communications satellites in view per side and cell (indices in `Space.sats`,
+    /// same cells, lot P11.6.b): a jammer can neutralise one of them (lot P11.6.e).
+    pub comms: BTreeMap<u8, Vec<Vec<u16>>>,
 }
 
 const ROWS: i32 = 2 * HALF_LAT + 1;
 const COLS: i32 = 2 * HALF_LON + 1;
 
 impl GnssGrid {
+    /// Military communications satellites of a side in view at a point (rad), indices in
+    /// `Space.sats` (lot P11.6.b).
+    pub fn comms_in_view(&self, side: u8, lat: f64, lon: f64) -> &[u16] {
+        self.comms.get(&side).map_or(&[], |row| row[self.cell(lat, lon)].as_slice())
+    }
     fn cell(&self, lat: f64, lon: f64) -> usize {
         let r = (((lat - self.lat0) / CELL).round() as i32).clamp(-HALF_LAT, HALF_LAT) + HALF_LAT;
         let c = (((lon - self.lon0) / CELL).round() as i32).clamp(-HALF_LON, HALF_LON) + HALF_LON;
@@ -101,8 +107,14 @@ fn compute(space: &Space, cache: &SpaceCache, t: f64) -> GnssGrid {
         if s.family() != "nav" && !comms { continue; }
         let Some(rec) = cache.0.get(i) else { continue };
         let Some(p) = ecef(rec, t) else { continue };
-        let grid = if comms { &mut g.comms } else { &mut g.sats };
-        let row = grid.entry(side).or_insert_with(|| vec![0; centres.len()]);
+        if comms {
+            let row = g.comms.entry(side).or_insert_with(|| vec![Vec::new(); centres.len()]);
+            for (k, &(la, lo)) in centres.iter().enumerate() {
+                if elevation(sites[k], la, lo, Some(p)) >= MIN_ELEVATION { row[k].push(i as u16); }
+            }
+            continue;
+        }
+        let row = g.sats.entry(side).or_insert_with(|| vec![0; centres.len()]);
         for (k, &(la, lo)) in centres.iter().enumerate() {
             if elevation(sites[k], la, lo, Some(p)) >= MIN_ELEVATION { row[k] = row[k].saturating_add(1); }
         }
@@ -114,7 +126,7 @@ fn compute(space: &Space, cache: &SpaceCache, t: f64) -> GnssGrid {
 /// `Engine::satcom_covered`.
 pub fn satcom_cover(space: &Space, grid: &GnssGrid, side: u8, lat: f64, lon: f64) -> bool {
     if !space.enabled || grid.minute.is_none() || !space.sats.iter().any(|s| s.side == Some(side) && s.category == "milsatcom-satellite") { return true; }
-    grid.comms.get(&side).is_some_and(|row| row[grid.cell(lat, lon)] > 0)
+    !grid.comms_in_view(side, lat, lon).is_empty()
 }
 
 /// A GNSS jammer fitted to a unit (lot P11.5.b): maximum radii (m) against ground and airborne
@@ -434,8 +446,7 @@ impl Engine {
     /// Military communications satellites of a side above 10° at a point (rad), from the current
     /// grid (lot P11.6.b).
     pub fn satcom_sats_in_view(&self, side: u8, lat: f64, lon: f64) -> u8 {
-        let g = self.world.resource::<GnssGrid>();
-        g.comms.get(&side).map_or(0, |row| row[g.cell(lat, lon)])
+        self.world.resource::<GnssGrid>().comms_in_view(side, lat, lon).len() as u8
     }
 
     /// Whether a satellite terminal of a side is covered at a point (rad) (lot P11.6.b; decisions

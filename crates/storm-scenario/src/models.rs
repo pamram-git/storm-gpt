@@ -388,6 +388,10 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
     let gj: Vec<storm_core::engine::gnss::GnssJammer> = p.sensors.iter().filter_map(|k| base.sensors.iter().find(|s| &s.key == k))
         .filter_map(gnss_jammer).collect();
     e.fit_gnss_jammers(unit, gj)?;
+    // Satellite communications jammers (lot P11.6.e), switched off.
+    let sj: Vec<storm_core::engine::satcom::SatcomJammer> = p.sensors.iter().filter_map(|k| base.sensors.iter().find(|s| &s.key == k))
+        .filter(|s| s.kind == "satcom-jammer").map(|s| storm_core::engine::satcom::SatcomJammer { range: s.range_max.as_ref().map_or(0.0, |r| r.value), on: false }).collect();
+    e.fit_satcom_jammers(unit, sj)?;
     // Uncrewed aircraft (lot P11.5.f): inertial drift without satellites.
     if p.crew.as_ref().is_some_and(|c| c.value == 0) && e.unit(unit).is_some_and(|u| matches!(u.motion, storm_core::engine::Motion::Air(_))) { e.set_gnss_drone(unit); }
     // ESM able to intercept communications (lot P7.7): a band reaching down to 500 MHz or below
@@ -507,9 +511,14 @@ pub fn fit_comms(e: &mut storm_core::engine::Engine, base: &storm_data::Base, ca
     // operator (Magura V5 by Starlink): one satellite operator link, joined to the ground station.
     if !fits.is_empty() && DRONE_CLASSES.contains(&p.class.as_str())
         && fits.iter().all(|f| e.comm_model_role(f.model) == Some(storm_core::engine::comms::CommRole::Satcom)) {
-        let model = match cache.get("comm:operator-satellite-link") {
+        // Lot P11.6.f: a military terminal gives the military satellite operator link (MQ-9A,
+        // Akinci), Starlink the commercial one; both are followed for coverage and jamming.
+        let military = fits.iter().any(|f| e.comm_model_family(f.model) == Some(storm_core::engine::comms::MILSATCOM_FAMILY));
+        let (key, link) = if military { ("comm:operator-milsat-link", storm_core::engine::comms::operator_milsat_link()) }
+            else { ("comm:operator-satellite-link", storm_core::engine::comms::operator_satellite_link()) };
+        let model = match cache.get(key) {
             Some(Some(i)) => *i,
-            _ => { let i = e.add_comm_model(storm_core::engine::comms::operator_satellite_link()); cache.insert("comm:operator-satellite-link".into(), Some(i)); i }
+            _ => { let i = e.add_comm_model(link); cache.insert(key.into(), Some(i)); i }
         };
         fits = vec![storm_core::engine::comms::CommFit { model, relay: false }];
     }
@@ -522,6 +531,14 @@ pub fn fit_comms(e: &mut storm_core::engine::Engine, base: &storm_data::Base, ca
         fits.push(storm_core::engine::comms::CommFit { model, relay: false });
     }
     if fits.is_empty() { return Ok(()); }
+    // Lot P11.6.f: a drone carrying a satellite terminal (or steered through one) is followed for
+    // its satellite link: cut for two minutes, it returns.
+    if DRONE_CLASSES.contains(&p.class.as_str()) {
+        use storm_core::engine::comms::{MILSATCOM_FAMILY, OPERATOR_MILSAT_FAMILY, OPERATOR_SAT_FAMILY};
+        let fams: Vec<u32> = fits.iter().filter_map(|f| e.comm_model_family(f.model)).collect();
+        let military = fams.iter().any(|f| *f == MILSATCOM_FAMILY || *f == OPERATOR_MILSAT_FAMILY);
+        if military || fams.iter().any(|f| *f == 2 || *f == OPERATOR_SAT_FAMILY) { e.set_sat_drone(unit, military); }
+    }
     e.fit_comms(unit, fits)
 }
 
