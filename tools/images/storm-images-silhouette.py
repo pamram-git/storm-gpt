@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""STORM — neutral "NOT AVAILABLE" silhouette for a platform without a free photo.
+
+Same look as the A26 Blekinge placeholder: dark background, thin frame, grey silhouette,
+"NOT AVAILABLE" and the platform name. Writes images/<folder>/<key>.webp (480 x 270, WebP q72)
+and the [image] block (author STORM, CC0) of the platform file.
+
+Usage: storm-images-silhouette.py <storm-dbs> <shape> dbs:<domain>:<key> "<reason>"
+Shapes: mast (fixed antenna mast with panel antennas and equipment shelter).
+"""
+import os, re, sys
+from PIL import Image, ImageDraw, ImageFont
+
+BG = (29, 33, 37); FRAME = (53, 57, 60); HORIZON = (40, 44, 48)
+SHAPE = (74, 80, 87); TITLE = (169, 173, 176); NAME = (110, 113, 119)
+FOLDER = {'aircraft': 'air', 'surface': 'surface', 'subsurface': 'subsurface', 'ground': 'ground', 'facility': 'facility', 'satellite': 'space'}
+SS = 4  # supersampling for smooth edges
+
+def mast(d, s):
+    def r(x0, y0, x1, y1): d.rectangle([x0 * s, y0 * s, x1 * s, y1 * s], fill=SHAPE)
+    def l(x0, y0, x1, y1, w): d.line([x0 * s, y0 * s, x1 * s, y1 * s], fill=SHAPE, width=w * s)
+    ground = 158
+    # lattice tower, tapering from base to top
+    l(222, ground, 234, 40, 3); l(258, ground, 246, 40, 3)
+    y = ground
+    while y > 48:
+        t = (ground - y) / (ground - 40); t2 = (ground - y + 18) / (ground - 40)
+        xa, xb = 222 + 12 * t, 258 - 12 * t
+        xc, xd = 222 + 12 * min(t2, 1), 258 - 12 * min(t2, 1)
+        l(xa, y, xd, y - 18, 1); l(xb, y, xc, y - 18, 1); l(xa, y, xb, y, 1)
+        y -= 18
+    r(232, 30, 248, 40)
+    l(240, 30, 240, 14, 2)
+    # panel antennas around the top (jammer modules)
+    for x in (214, 252):
+        r(x, 44, x + 14, 80)
+    r(236, 46, 244, 78)
+    l(228, 62, 252, 62, 2)
+    # equipment shelter and fence posts at the foot
+    r(276, 130, 324, 158); r(272, 126, 328, 131)
+    r(150, 152, 210, 158)
+    for x in range(152, 212, 12):
+        l(x, 158, x, 140, 1)
+    l(150, 142, 210, 142, 1)
+
+SHAPES = {'mast': mast}
+
+def main():
+    dbs, shape, key, reason = sys.argv[1:5]
+    _, dom, name = key.split(':')
+    folder = FOLDER[dom]
+    W, H = 480 * SS, 270 * SS
+    im = Image.new('RGB', (W, H), BG)
+    d = ImageDraw.Draw(im)
+    d.rectangle([6 * SS, 6 * SS, W - 7 * SS, H - 7 * SS], outline=FRAME, width=SS)
+    d.line([30 * SS, 158 * SS, 450 * SS, 158 * SS], fill=HORIZON, width=SS)
+    SHAPES[shape](d, SS)
+    bold = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+    ft = ImageFont.truetype(bold, 19 * SS); fn = ImageFont.truetype(bold, 10 * SS)
+    for text, font, y, col in (('NOT AVAILABLE', ft, 214, TITLE), (name.upper().replace('-', '-'), fn, 242, NAME)):
+        w = d.textlength(text, font=font)
+        d.text(((W - w) / 2, y * SS), text, font=font, fill=col, anchor='lm')
+    im = im.resize((480, 270), Image.LANCZOS)
+    rel = f'images/{folder}/{name}.webp'
+    os.makedirs(os.path.join(dbs, 'images', folder), exist_ok=True)
+    im.save(os.path.join(dbs, rel), 'WEBP', quality=72, method=6)
+    block = (f'[image]\nfile = "{rel}"\ntitle = "Silhouette neutre STORM ({reason})"\nauthor = "STORM"\n'
+             'license = "CC0"\npage = "https://github.com/pamram-git/storm-dbs"\n')
+    fp = os.path.join(dbs, 'platforms', folder, name + '.toml')
+    s = open(fp, encoding='utf-8').read()
+    s = re.sub(r'\n\[image\]\n(?:(?!\n\[)[\s\S])*?(?=\n\[|\Z)', '', s).rstrip('\n') + '\n\n' + block
+    open(fp, 'w', encoding='utf-8').write(s)
+    print(key, os.path.getsize(os.path.join(dbs, rel)), 'octets')
+
+if __name__ == '__main__':
+    main()
