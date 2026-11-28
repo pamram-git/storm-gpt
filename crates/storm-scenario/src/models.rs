@@ -478,6 +478,10 @@ pub fn comm_model(c: &storm_data::Comm) -> storm_core::engine::comms::CommModel 
 /// when the base gives them no means (lot P10.104).
 pub const DRONE_CLASSES: [&str; 4] = ["male-drone", "tactical-drone", "unmanned-surface-vessel", "unmanned-underwater-vehicle"];
 
+/// Key of the scenario cache that holds the Starlink option (lot P11.6.d): the side whose
+/// Starlink terminals work (the blue side, decision of P); absent, every terminal works.
+pub const STARLINK_OPTION: &str = "opt:starlink";
+
 /// Fit the communication means of a platform to a unit; the models are added once per scenario.
 pub fn fit_comms(e: &mut storm_core::engine::Engine, base: &storm_data::Base, cache: &mut std::collections::BTreeMap<String, Option<u32>>,
                  unit: storm_core::engine::UnitId, p: &storm_data::Platform) -> Result<(), String> {
@@ -493,6 +497,11 @@ pub fn fit_comms(e: &mut storm_core::engine::Engine, base: &storm_data::Base, ca
             }
         };
         if let Some(model) = idx { fits.push(storm_core::engine::comms::CommFit { model, relay: f.relay }); }
+    }
+    // Starlink option (lot P11.6.d): the terminals of the other sides do not work; a drone left
+    // without means then talks to its operator by radio (rule of lot P10.104 below).
+    if let Some(Some(allowed)) = cache.get(STARLINK_OPTION).copied() && e.unit(unit).is_some_and(|u| u.side != allowed as u8) {
+        fits.retain(|f| !(e.comm_model_role(f.model) == Some(storm_core::engine::comms::CommRole::Satcom) && e.comm_model_family(f.model) == Some(2)));
     }
     // Lot P10.112: a drone whose only means are satellite terminals is steered through them by its
     // operator (Magura V5 by Starlink): one satellite operator link, joined to the ground station.

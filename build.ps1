@@ -44,7 +44,7 @@ $ScenarioHashes = [ordered]@{
   'test-ia-contre-ia' = '1cb2d25b411aec15'; 'tempete-baltique' = '20a7e303d878d62b'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '4cf889b483f06e4e'; 'tempete-baltique' = 'c2c0a9cfddb06eb8' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '4cf889b483f06e4e'; 'tempete-baltique' = 'c2c0a9cfddb06eb8'; 'raid-sebastopol' = 'cabfc243e7148c73' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
 $IntelHash = '8e9ce9e6c39accf0'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).

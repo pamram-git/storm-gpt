@@ -92,3 +92,10 @@ La fiche d'unité indique l'état **GNSS** des drones, des navires et des unité
 - ajoute un avion à une frappe dans la zone de plein effet d'un brouillage (ses armes guidées par satellite y sont moins précises).
 
 **Éditeur de scénario** : onglet Général, section « Espace et brouillage GNSS » (espace selon les Options, activé ou désactivé ; brouillage de fond de Kaliningrad). Les zones dessinées se saisissent dans le fichier (bloc `[[space.gnss_zone]]`). Le scénario intégré « Tempête sur la Baltique » utilise le fond de Kaliningrad.
+
+## Communications par satellite
+
+- **Satellites de télécommunications** : WGS, Skynet 5, Sicral 2 et Syracuse 4 pour le camp bleu ; Blagovest et Meridian pour le camp rouge. Les alliés mettent leurs satellites en commun.
+- **Terminal satellite militaire** (grands navires, postes de commandement, drones MALE) : il relie son unité au réseau du camp seulement si un satellite de télécommunications de son camp est à plus de 10° au-dessus de l'horizon. Hors couverture, l'unité garde ses autres moyens (radio). Au-dessus de la Baltique, la couverture est permanente ; elle manque près du pôle pour les satellites géostationnaires.
+- Un camp sans satellite de télécommunications dans le scénario garde une couverture permanente.
+- **Starlink** (option du scénario) : désactivée, tous les terminaux Starlink fonctionnent comme avant ; activée, seuls ceux du camp bleu fonctionnent, partout. Un drone rouge privé de Starlink repasse sur la liaison radio de son opérateur.

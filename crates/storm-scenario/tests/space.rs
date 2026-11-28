@@ -610,3 +610,28 @@ fn military_satellite_terminals_need_coverage() {
     assert!(!run(55.0, ""), "Baltic: covered");
     assert!(run(78.0, "[space]\narea = [78.0, 25.0]\n"), "Barents Sea: blue geostationary satellites below the horizon");
 }
+
+#[test]
+fn starlink_option_keeps_only_blue_terminals() {
+    use storm_core::engine::comms::{OPERATOR_FAMILY, OPERATOR_SAT_FAMILY};
+    use storm_core::engine::UnitId;
+    let b = base();
+    // A blue and a red Magura V5 (Starlink-steered sea drones) in the Black Sea.
+    let run = |extra: &str, space: bool| {
+        let t = format!("[scenario]\nname = \"starlink\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = 5\n{extra}\
+            [[unit]]\nname = \"MB\"\nplatform = \"dbs:surface:magura-v5\"\nside = \"blue\"\nlat = 44.0\nlon = 32.0\n\
+            [[unit]]\nname = \"MR\"\nplatform = \"dbs:surface:magura-v5\"\nside = \"red\"\nlat = 44.5\nlon = 33.0\n");
+        let l = load_with(&t, &b, LoadOptions { space }).unwrap();
+        let fam = |n: &str| {
+            let id = UnitId(*l.names.iter().find(|(_, v)| v.as_str() == n).unwrap().0);
+            let c = l.engine.comms();
+            c.fits[&id].iter().map(|f| c.models[f.model as usize].family).collect::<Vec<_>>()
+        };
+        (fam("MB"), fam("MR"))
+    };
+    // Without the option (or without space): every Starlink terminal works, as before.
+    assert_eq!(run("", true), (vec![OPERATOR_SAT_FAMILY], vec![OPERATOR_SAT_FAMILY]));
+    assert_eq!(run("[space]\nstarlink = true\n", false), (vec![OPERATOR_SAT_FAMILY], vec![OPERATOR_SAT_FAMILY]));
+    // With the option: blue keeps Starlink, red falls back on the radio operator link.
+    assert_eq!(run("[space]\nstarlink = true\n", true), (vec![OPERATOR_SAT_FAMILY], vec![OPERATOR_FAMILY]));
+}

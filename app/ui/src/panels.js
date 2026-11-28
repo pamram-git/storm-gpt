@@ -1001,6 +1001,8 @@ function Editor() {
         (v) => change((x) => { (x.space ||= {}).enabled = v === '' ? null : v === 'on'; }))}
       ${sel('ed.gnss_kaliningrad', sp.gnss_kaliningrad ? 'on' : '', [['', t('ed.gnss_kalin_off')], ['on', t('ed.gnss_kalin_on')]],
         (v) => change((x) => { (x.space ||= {}).gnss_kaliningrad = v === 'on' ? true : null; }))}
+      ${sel('ed.starlink', sp.starlink ? 'on' : '', [['', t('ed.starlink_off')], ['on', t('ed.starlink_on')]],
+        (v) => change((x) => { (x.space ||= {}).starlink = v === 'on' ? true : null; }))}
     </div>
     <p class="note">${t('ed.space_note', (sp.gnss_zone || []).length)}</p>
     ${endFields(d, change, nbr, sel)}`;

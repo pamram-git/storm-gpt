@@ -639,6 +639,9 @@ impl Engine {
         (c.models.len() - 1) as u32
     }
     /// Role of a communication model, if it exists.
+    pub fn comm_model_family(&self, model: u32) -> Option<u32> {
+        self.world.resource::<comms::Comms>().models.get(model as usize).map(|m| m.family)
+    }
     pub fn comm_model_role(&self, model: u32) -> Option<comms::CommRole> {
         self.world.resource::<comms::Comms>().models.get(model as usize).map(|m| m.role)
     }

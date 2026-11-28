@@ -126,6 +126,9 @@ pub struct SpaceFileSpec {
     /// Background GNSS jamming of Kaliningrad (lot P11.5.c), off by default.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub gnss_kaliningrad: Option<bool>,
+    /// Starlink (lot P11.6.d), off by default: only the blue side's Starlink terminals work.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub starlink: Option<bool>,
     /// GNSS jamming zones drawn in the scenario (lot P11.5.c).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub gnss_zone: Vec<GnssZoneSpec>,
@@ -752,6 +755,11 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
     let f: ScenarioFile = toml::from_str(text).map_err(|e| format!("scenario: {e}"))?;
     let mut e = Engine::new(f.scenario.seed);
     let mut sensor_cache = BTreeMap::new();
+    // Starlink option (lot P11.6.d, decisions of P, 28/11/2026): with space on, only the blue
+    // side's Starlink terminals work (covered everywhere: 53°, 70° and polar shells); without
+    // the option every Starlink terminal keeps its link, as before. Read by models::fit_comms.
+    let space_on = opts.space && f.space.as_ref().and_then(|s| s.enabled) != Some(false) && !base.satellites.is_empty();
+    if space_on && f.space.as_ref().and_then(|s| s.starlink) == Some(true) { sensor_cache.insert(crate::models::STARLINK_OPTION.to_string(), Some(0)); }
     e.set_start(parse_utc(&f.scenario.start)?);
     if let Some(end) = &f.end { e.set_end(end_spec(end, e.start())?); }
     if let Some(w) = &f.weather { e.set_weather(weather(w)?); }

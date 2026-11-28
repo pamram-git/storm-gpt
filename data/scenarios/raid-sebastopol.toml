@@ -26,6 +26,10 @@ seed = 20270310
 [end]
 hours = 3
 
+# Espace (P11.6.d) : Starlink pour le camp bleu (drones Magura), couvert partout, brouillable.
+[space]
+starlink = true
+
 [weather]
 wind_from = 40
 wind_kt = 6
