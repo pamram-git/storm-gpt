@@ -25,7 +25,7 @@ const EXTEND_S: f64 = 3600.0;
 /// Past passes kept (s): 48 h.
 const PAST_S: f64 = 48.0 * 3600.0;
 /// Tick phase of the hourly check (every 10 s of simulated time).
-const SPACE_PHASE: u64 = 250;
+pub(crate) const SPACE_PHASE: u64 = 250;
 /// Element sets older (or newer) than this are flown without drag (s): operational satellites
 /// keep their orbit, a 30-day-old drag term would only make them decay.
 pub const DRAG_MAX_AGE_S: f64 = 30.0 * 86_400.0;
@@ -388,6 +388,8 @@ impl Engine {
         if self.world.resource::<Space>().computed_to - now < HORIZON_S - EXTEND_S {
             self.extend_passes(now + HORIZON_S);
         }
+        // Lot P11.5.a: background GNSS quality, every minute.
+        self.run_gnss();
         // Lot P11.4: shots, products, electronic intelligence.
         self.run_space_intel();
     }

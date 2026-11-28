@@ -29,6 +29,7 @@ pub mod save;
 pub mod sense;
 pub mod space;
 pub mod intel;
+pub mod gnss;
 pub mod weapons;
 
 use crate::rng::Fingerprint;
@@ -384,6 +385,7 @@ impl Engine {
         world.insert_resource(Epoch::default());
         world.insert_resource(space::Space::default());
         world.insert_resource(space::SpaceCache::default());
+        world.insert_resource(gnss::GnssGrid::default());
         world.insert_resource(intel::SpaceIntel::default());
         world.insert_resource(Routes::default());
         world.insert_resource(RoadsData::default());

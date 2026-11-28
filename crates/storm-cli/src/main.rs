@@ -375,6 +375,35 @@ fn intel(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// `storm gnss <base> <scenario> [hours]` (lot P11.5.a): navigation satellites in view per side at
+/// the reference point every 15 minutes, and the range over the grid, with the quality levels.
+fn gnss(args: &[String]) -> Result<(), String> {
+    let base = load_base(&args[2]);
+    let text = std::fs::read_to_string(&args[3]).map_err(|e| format!("{}: {e}", args[3]))?;
+    let hours: f64 = arg(args, 4, 24.0);
+    let mut e = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true })?.engine;
+    if !e.space_enabled() { return Err("space is off in this scenario".into()); }
+    let (la, lo) = (e.space().lat, e.space().lon);
+    let t0 = now();
+    let steps = (hours * 4.0).round() as u64;
+    let (mut worst, mut best) = ([u8::MAX; 2], [0u8; 2]);
+    for k in 1..=steps {
+        for _ in 0..(900.0 / TICK_S) as u64 { e.step(); }
+        let g = e.gnss_grid();
+        let mut line = format!("{:>6.2} h", k as f64 / 4.0);
+        for side in 0..2u8 {
+            let row = g.sats.get(&side).cloned().unwrap_or_default();
+            let (mn, mx) = (row.iter().copied().min().unwrap_or(0), row.iter().copied().max().unwrap_or(0));
+            worst[side as usize] = worst[side as usize].min(mn);
+            best[side as usize] = best[side as usize].max(mx);
+            line += &format!("  {} {:>2} ({}) grid {:>2}-{:<2}", if side == 0 { "blue" } else { "red " }, e.gnss_sats_in_view(side, la, lo), e.gnss_quality(side, la, lo).label(), mn, mx);
+        }
+        println!("{line}");
+    }
+    println!("range over {hours} h: blue {}-{}, red {}-{} satellites in view; {:.2} s", worst[0], best[0], worst[1], best[1], t0.elapsed().as_secs_f64());
+    Ok(())
+}
+
 fn passes(args: &[String]) -> Result<(), String> {
     let base = load_base(&args[2]);
     let text = std::fs::read_to_string(&args[3]).map_err(|e| format!("{}: {e}", args[3]))?;
@@ -900,6 +929,7 @@ fn main() {
         }
         Some("scenario") if args.len() >= 4 => if let Err(e) = scenario_run(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("passes") if args.len() >= 4 => if let Err(e) = passes(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("gnss") if args.len() >= 4 => if let Err(e) = gnss(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("intel") if args.len() >= 4 => if let Err(e) = intel(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("strike-bench") if args.len() >= 3 => strike_bench::run(&load_base(&args[2]), arg(&args, 3, 10)),
         Some("version") | None => println!("{}", storm_core::version_string()),

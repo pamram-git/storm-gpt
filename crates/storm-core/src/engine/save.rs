@@ -893,6 +893,8 @@ impl Engine {
         let c = super::damage::closures_of(s.units.iter(), &s.structures);
         *e.world.resource_mut::<super::damage::Closures>() = c;
         e.world.resource_mut::<Clock>().tick = s.tick;
+        // Lot P11.5.a: the GNSS grid is not saved, only recomputed for the restored minute.
+        e.run_gnss();
         *e.world.resource_mut::<Stats>() = s.stats;
         let mut o = e.world.resource_mut::<Orders>();
         o.next_seq = s.next_seq;

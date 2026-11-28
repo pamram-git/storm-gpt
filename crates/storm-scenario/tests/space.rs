@@ -214,3 +214,38 @@ fn sigint_hears_only_emitters() {
     assert!(loud > 0, "{loud}");
     assert_eq!(quiet, 0);
 }
+
+#[test]
+fn gnss_background_quality() {
+    use storm_core::engine::gnss::GnssQuality;
+    let b = base();
+    let mut e = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
+    let (la, lo) = (e.space().lat, e.space().lon);
+    // Before the first space check: no grid yet, good by default.
+    assert_eq!(e.gnss_quality(0, la, lo), GnssQuality::Good);
+    // Over an hour, minute by minute: GPS and Galileo (blue) and GLONASS (red) always give a fix.
+    let mut minutes = std::collections::BTreeSet::new();
+    for _ in 0..60 {
+        run(&mut e, 6000);
+        minutes.insert(e.gnss_grid().minute);
+        let (blue, red) = (e.gnss_sats_in_view(0, la, lo), e.gnss_sats_in_view(1, la, lo));
+        assert!((10..=30).contains(&blue), "blue {blue}");
+        assert!((5..=14).contains(&red), "red {red}");
+        assert_ne!(e.gnss_quality(1, la, lo), GnssQuality::Poor);
+        assert_eq!(e.gnss_quality(0, la, lo), GnssQuality::Good);
+    }
+    assert_eq!(minutes.len(), 60);
+    // A side without navigation satellites has no fix.
+    assert_eq!(e.gnss_quality(7, la, lo), GnssQuality::Poor);
+    // The grid is not saved: a reload recomputes the same values, mid-minute included.
+    run(&mut e, 2_350);
+    let mut r = Engine::from_snapshot(&Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap()).unwrap();
+    assert_eq!(e.gnss_grid().minute, r.gnss_grid().minute);
+    assert_eq!(e.gnss_grid().sats, r.gnss_grid().sats);
+    run(&mut e, 9_000);
+    run(&mut r, 9_000);
+    assert_eq!(e.gnss_grid().sats, r.gnss_grid().sats);
+    // Space off: good everywhere, as before.
+    let off = load_with(DUSK, &b, LoadOptions { space: false }).unwrap().engine;
+    assert_eq!(off.gnss_quality(1, la, lo), GnssQuality::Good);
+}
