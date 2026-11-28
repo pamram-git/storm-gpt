@@ -1,0 +1,38 @@
+[
+ {
+  "title": "File:R-330Zh Zhitel jammer.jpg",
+  "license": "CC BY 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "Денис Абрамов (Denis Abramov), Минобороны России",
+  "page": "https://commons.wikimedia.org/wiki/File:R-330Zh_Zhitel_jammer.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/R-330Zh_Zhitel_jammer.jpg",
+  "key": "dbs:ground:r-330zh",
+  "file": "ground_r-330zh-0.jpg",
+  "n": 0,
+  "note": "station déployée en exercice, 19/07/2018 (ministère russe de la Défense)"
+ },
+ {
+  "title": "File:ParkPatriot2015part9-60.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "Vitaly V. Kuzmin",
+  "page": "https://commons.wikimedia.org/wiki/File:ParkPatriot2015part9-60.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/af/ParkPatriot2015part9-60.jpg",
+  "key": "dbs:ground:r-330zh",
+  "file": "ground_r-330zh-1.jpg",
+  "n": 1,
+  "note": "camion Ural de la station, parc Patriot 2015"
+ },
+ {
+  "title": "File:TB2015ExhibitionP2-51.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Vitaly V. Kuzmin",
+  "page": "https://commons.wikimedia.org/wiki/File:TB2015ExhibitionP2-51.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/25/TB2015ExhibitionP2-51.jpg",
+  "key": "dbs:ground:r-330zh",
+  "file": "ground_r-330zh-2.jpg",
+  "n": 2,
+  "note": "exposition Technologies in Machine Building 2015"
+ }
+]
