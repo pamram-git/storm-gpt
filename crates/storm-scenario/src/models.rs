@@ -384,6 +384,10 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
             band: s.frequency.as_ref().map(|f| f.value).unwrap_or((0.0, 0.0)), on: false })
     }).collect();
     e.fit_comm_jammers(unit, cj)?;
+    // GNSS jammers (lot P11.5.b), switched off.
+    let gj: Vec<storm_core::engine::gnss::GnssJammer> = p.sensors.iter().filter_map(|k| base.sensors.iter().find(|s| &s.key == k))
+        .filter_map(gnss_jammer).collect();
+    e.fit_gnss_jammers(unit, gj)?;
     // ESM able to intercept communications (lot P7.7): a band reaching down to 500 MHz or below
     // (ship ESM, communications monitors, direction finders), not the radar warning receivers.
     for k in &p.sensors {
@@ -413,6 +417,14 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
     fit_comms(e, base, cache, unit, p)?;
     // Ground combat kit (lot P6.4): sights and combat vehicle.
     crate::ground::fit_ground(e, base, cache, unit, p)
+}
+
+/// Engine GNSS jammer of a base sensor of kind `gnss-jammer-air<m>-spoof<m>` (lot P11.5.b).
+pub fn gnss_jammer(s: &storm_data::Sensor) -> Option<storm_core::engine::gnss::GnssJammer> {
+    let rest = s.kind.strip_prefix("gnss-jammer")?;
+    let num = |tag: &str| rest.split('-').find_map(|p| p.strip_prefix(tag)).and_then(|v| v.parse::<f64>().ok());
+    let ground = s.range_max.as_ref().map_or(0.0, |r| r.value);
+    Some(storm_core::engine::gnss::GnssJammer { range_ground: ground, range_air: num("air").unwrap_or(ground), spoof_offset: num("spoof").unwrap_or(0.0), on: false })
 }
 
 /// An ECM set that jams communications rather than radars (lot P7.5): named so in the imported source, or

@@ -8,11 +8,20 @@
 //!
 //! The grid is a pure function of the minute (and of the satellites in service): it is not saved,
 //! only recomputed, so a save and its reload give the same values bit for bit.
+//!
+//! P11.5.b/c — jamming. A GNSS jammer (base sensor of kind `gnss-jammer`) has a maximum radius
+//! against ground receivers and another against airborne ones; the scenario can add zones (drawn
+//! circles, the background jamming of Kaliningrad). Intensity, 0 to 1, by rule `gnss-jam-v1`
+//! (validated by P, 28/11/2026): full up to a third of the maximum radius, then falling linearly
+//! to zero at the maximum radius. A jammer hits every receiver in its zone, of any side: the
+//! sources stress that Pole-21 and the Kaliningrad jamming disturb Russian users too. The active
+//! sources (jammers switched on, zones) are taken every 10 s of simulated time and saved.
 
 use super::space::{ecef, elevation, site, Space, SpaceCache, MIN_ELEVATION};
-use super::Engine;
+use super::{Engine, UnitId};
 use crate::math::DEG;
 use bevy_ecs::prelude::Resource;
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 /// Size of a grid cell (rad): 2°.
@@ -94,7 +103,102 @@ fn compute(space: &Space, cache: &SpaceCache, t: f64) -> GnssGrid {
     g
 }
 
+/// A GNSS jammer fitted to a unit (lot P11.5.b): maximum radii (m) against ground and airborne
+/// receivers, position offset of its spoofing (m, 0 for a plain jammer). Off at the start.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct GnssJammer {
+    pub range_ground: f64,
+    pub range_air: f64,
+    pub spoof_offset: f64,
+    pub on: bool,
+}
+
+/// A jamming zone of the scenario (lot P11.5.c): drawn circle or background jamming, centre (rad).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct GnssZone {
+    pub name: String,
+    pub lat: f64,
+    pub lon: f64,
+    pub range_ground: f64,
+    pub range_air: f64,
+    pub spoof_offset: f64,
+}
+
+/// A jamming source active at the last check: a jammer switched on (with its unit) or a zone.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct JamSource {
+    pub unit: Option<UnitId>,
+    pub lat: f64,
+    pub lon: f64,
+    pub range_ground: f64,
+    pub range_air: f64,
+    pub spoof_offset: f64,
+}
+
+/// GNSS jamming state (saved, format 28).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, Resource)]
+pub struct GnssJam {
+    pub jammers: BTreeMap<UnitId, Vec<GnssJammer>>,
+    pub zones: Vec<GnssZone>,
+    /// Sources taken at the last check (every 10 s), in unit order then zone order.
+    pub active: Vec<JamSource>,
+}
+
+impl GnssJam {
+    pub fn is_empty(&self) -> bool { self.jammers.is_empty() && self.zones.is_empty() }
+}
+
+/// Intensity (0 to 1) of a jammer of maximum radius `range` at distance `d` (rule gnss-jam-v1).
+pub fn jam_intensity(d: f64, range: f64) -> f64 {
+    if range <= 0.0 || d >= range { return 0.0; }
+    let full = range / 3.0;
+    if d <= full { 1.0 } else { (range - d) / (range - full) }
+}
+
 impl Engine {
+    /// Fits GNSS jammers to a unit (lot P11.5.b), switched off.
+    pub fn fit_gnss_jammers(&mut self, unit: UnitId, j: Vec<GnssJammer>) -> Result<(), String> {
+        if !self.index.contains_key(&unit) { return Err(format!("unknown unit {}", unit.0)); }
+        if !j.is_empty() { self.world.resource_mut::<GnssJam>().jammers.insert(unit, j); }
+        Ok(())
+    }
+
+    /// Adds a jamming zone of the scenario (lot P11.5.c), active from the next check.
+    pub fn add_gnss_zone(&mut self, z: GnssZone) { self.world.resource_mut::<GnssJam>().zones.push(z); }
+
+    /// GNSS jammers of a unit.
+    pub fn gnss_jammers(&self, unit: UnitId) -> Option<&Vec<GnssJammer>> { self.world.resource::<GnssJam>().jammers.get(&unit) }
+
+    /// The jamming state (jammers, zones, active sources).
+    pub fn gnss_jam(&self) -> &GnssJam { self.world.resource::<GnssJam>() }
+
+    /// Jamming intensity (0 to 1) at a point (rad) for a ground or an airborne receiver: the
+    /// strongest of the active sources. Nothing when space is off.
+    pub fn gnss_jamming(&self, lat: f64, lon: f64, airborne: bool) -> f64 {
+        if !self.space_enabled() { return 0.0; }
+        self.world.resource::<GnssJam>().active.iter().map(|s| {
+            let r = if airborne { s.range_air } else { s.range_ground };
+            jam_intensity(super::motion::distance(s.lat, s.lon, lat, lon), r)
+        }).fold(0.0, f64::max)
+    }
+
+    /// Takes the active jamming sources (every 10 s, with the space checks): jammers switched on
+    /// of living units, at their position now, then the zones.
+    pub(crate) fn run_gnss_jam(&mut self) {
+        if !self.space_enabled() || self.world.resource::<GnssJam>().is_empty() { return; }
+        let list: Vec<(UnitId, Vec<GnssJammer>)> = self.world.resource::<GnssJam>().jammers.iter().map(|(u, v)| (*u, v.clone())).collect();
+        let mut active = Vec::new();
+        for (u, v) in list {
+            let Some(unit) = self.unit(u).filter(|x| x.alive) else { continue };
+            for j in v.iter().filter(|j| j.on) {
+                active.push(JamSource { unit: Some(u), lat: unit.lat, lon: unit.lon, range_ground: j.range_ground, range_air: j.range_air, spoof_offset: j.spoof_offset });
+            }
+        }
+        let mut g = self.world.resource_mut::<GnssJam>();
+        for z in &g.zones { active.push(JamSource { unit: None, lat: z.lat, lon: z.lon, range_ground: z.range_ground, range_air: z.range_air, spoof_offset: z.spoof_offset }); }
+        g.active = active;
+    }
+
     /// Recomputes the GNSS grid when the minute has changed (called with the space checks, every
     /// 10 s of simulated time). The grid is computed at the start of the minute, so the value
     /// does not depend on when the check runs.
@@ -144,6 +248,16 @@ mod tests {
         assert_eq!(GnssQuality::of(3), GnssQuality::Poor);
         assert_eq!(GnssQuality::Poor.error_m(), None);
         assert!(GnssQuality::Good.error_m() < GnssQuality::Moderate.error_m());
+    }
+
+    #[test]
+    fn intensity_is_full_to_a_third_then_linear() {
+        assert_eq!(jam_intensity(0.0, 30_000.0), 1.0);
+        assert_eq!(jam_intensity(10_000.0, 30_000.0), 1.0);
+        assert!((jam_intensity(20_000.0, 30_000.0) - 0.5).abs() < 1e-12);
+        assert_eq!(jam_intensity(30_000.0, 30_000.0), 0.0);
+        assert_eq!(jam_intensity(40_000.0, 30_000.0), 0.0);
+        assert_eq!(jam_intensity(5.0, 0.0), 0.0);
     }
 
     #[test]

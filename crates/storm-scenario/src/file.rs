@@ -123,6 +123,38 @@ pub struct SpaceFileSpec {
     pub area: Option<[f64; 2]>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub side: Vec<SpaceSideSpec>,
+    /// Background GNSS jamming of Kaliningrad (lot P11.5.c), off by default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gnss_kaliningrad: Option<bool>,
+    /// GNSS jamming zones drawn in the scenario (lot P11.5.c).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub gnss_zone: Vec<GnssZoneSpec>,
+}
+
+/// A GNSS jamming zone of the scenario (lot P11.5.c): centre [lat, lon] (degrees), maximum radius
+/// against ground receivers (km), against airborne ones (km, default the ground radius), and the
+/// position offset of its spoofing (km, default none).
+#[derive(Debug, Default, Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct GnssZoneSpec {
+    pub name: String,
+    pub center: [f64; 2],
+    pub radius_ground_km: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub radius_air_km: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spoof_km: Option<f64>,
+}
+
+/// Background GNSS jamming of Kaliningrad (lot P11.5.c, playful values, class E from public
+/// reports): centre of the oblast; 150 km against ground receivers (disturbances reported in
+/// Klaipeda, 50 km beyond the border, Reuters May 2026); 400 km against aircraft (Lithuanian
+/// regulator, LRT March 2026: "can affect aircraft at distances exceeding 400 kilometres");
+/// spoofing reported since 2025 (Defense News, July 2025), offset 5 km (validated range 1-10 km).
+pub fn kaliningrad_zone() -> storm_core::engine::gnss::GnssZone {
+    use storm_core::math::DEG;
+    storm_core::engine::gnss::GnssZone { name: "Kaliningrad".into(), lat: 54.71 * DEG, lon: 20.51 * DEG,
+        range_ground: 150_000.0, range_air: 400_000.0, spoof_offset: 5_000.0 }
 }
 
 /// Satellite systems added to or removed from a side (lot P11.2).
@@ -1072,6 +1104,17 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         }).collect();
         e.init_space(sats, lat, lon, &date, notes)?;
         e.init_space_intel(sensors);
+        // GNSS jamming zones (lot P11.5.c).
+        if let Some(sp) = &f.space {
+            if sp.gnss_kaliningrad == Some(true) { e.add_gnss_zone(kaliningrad_zone()); }
+            for z in &sp.gnss_zone {
+                use storm_core::math::DEG;
+                if z.radius_ground_km <= 0.0 { return Err(format!("space: gnss zone {}: radius_ground_km must be positive", z.name)); }
+                e.add_gnss_zone(storm_core::engine::gnss::GnssZone { name: z.name.clone(), lat: z.center[0] * DEG, lon: z.center[1] * DEG,
+                    range_ground: z.radius_ground_km * 1000.0, range_air: z.radius_air_km.unwrap_or(z.radius_ground_km) * 1000.0,
+                    spoof_offset: z.spoof_km.unwrap_or(0.0) * 1000.0 });
+            }
+        }
     }
     Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names })
 }

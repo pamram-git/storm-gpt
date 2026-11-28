@@ -249,3 +249,56 @@ fn gnss_background_quality() {
     let off = load_with(DUSK, &b, LoadOptions { space: false }).unwrap().engine;
     assert_eq!(off.gnss_quality(1, la, lo), GnssQuality::Good);
 }
+
+#[test]
+fn gnss_jammers_and_zones() {
+    use storm_core::engine::{Command, gnss::jam_intensity};
+    use storm_core::math::DEG;
+    let b = base();
+    let units = "\n[[unit]]\nname = \"Zhitel\"\nplatform = \"dbs:ground:r-330zh\"\nside = \"red\"\nlat = 54.60\nlon = 21.50\n\n[[unit]]\nname = \"Pole\"\nplatform = \"dbs:ground:pole-21\"\nside = \"red\"\nlat = 54.40\nlon = 21.00\n";
+    let text = format!("{DUSK}{units}");
+    let l = load_with(&text, &b, LoadOptions { space: true }).unwrap();
+    let id = |n: &str| storm_core::engine::UnitId(*l.names.iter().find(|(_, v)| v.as_str() == n).unwrap().0);
+    let mut e = l.engine;
+    let (zh, pole) = (id("Zhitel"), id("Pole"));
+    // Base values: R-330Zh 25 km ground, 50 km air, no spoofing; Pole-21 25 / 80 km, 5 km offset.
+    let j = e.gnss_jammers(zh).unwrap()[0];
+    assert_eq!((j.range_ground, j.range_air, j.spoof_offset, j.on), (25_000.0, 50_000.0, 0.0, false));
+    let p = e.gnss_jammers(pole).unwrap()[0];
+    assert_eq!((p.range_ground, p.range_air, p.spoof_offset), (25_000.0, 80_000.0, 5_000.0));
+    // Off: no jamming. On: taken at the next 10 s check.
+    let (la, lo) = (54.60 * DEG, 21.50 * DEG);
+    run(&mut e, 1000);
+    assert_eq!(e.gnss_jamming(la, lo, false), 0.0);
+    e.submit(Command::SetJamming { unit: zh, on: true });
+    run(&mut e, 1000);
+    assert_eq!(e.gnss_jamming(la, lo, false), 1.0);
+    // 15 km north: between a third of the radius (8.3 km) and the radius, ground and air differ.
+    let north = la + 15_000.0 / 6_371_000.0;
+    let g = e.gnss_jamming(north, lo, false);
+    assert!((g - jam_intensity(15_000.0, 25_000.0)).abs() < 0.02, "{g}");
+    assert_eq!(e.gnss_jamming(north, lo, true), 1.0);
+    assert_eq!(e.gnss_jamming(la + 60_000.0 / 6_371_000.0, lo, true), 0.0);
+    // Save and reload: same jamming, same fingerprint later.
+    let mut r = Engine::from_snapshot(&Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap()).unwrap();
+    assert_eq!(r.gnss_jam(), e.gnss_jam());
+    run(&mut e, 3000);
+    run(&mut r, 3000);
+    assert_eq!(e.fingerprint(), r.fingerprint());
+    // Switched off: gone at the next check.
+    e.submit(Command::SetJamming { unit: zh, on: false });
+    run(&mut e, 1000);
+    assert_eq!(e.gnss_jamming(la, lo, false), 0.0);
+    // Background jamming of Kaliningrad and a drawn zone.
+    let zones = DUSK.replacen("[weather]", "[space]\ngnss_kaliningrad = true\n[[space.gnss_zone]]\nname = \"Test\"\ncenter = [57.0, 24.0]\nradius_ground_km = 30\n\n[weather]", 1);
+    let mut z = load_with(&zones, &b, LoadOptions { space: true }).unwrap().engine;
+    run(&mut z, 1000);
+    assert_eq!(z.gnss_jamming(54.71 * DEG, 20.51 * DEG, false), 1.0);
+    assert!(z.gnss_jamming(56.0 * DEG, 21.0 * DEG, true) > 0.0);
+    assert_eq!(z.gnss_jamming(57.0 * DEG, 24.0 * DEG, true), 1.0);
+    assert_eq!(z.gnss_jam().active.len(), 2);
+    // Space off: no jamming at all.
+    let mut off = load_with(&zones, &b, LoadOptions { space: false }).unwrap().engine;
+    run(&mut off, 1000);
+    assert_eq!(off.gnss_jamming(54.71 * DEG, 20.51 * DEG, false), 0.0);
+}

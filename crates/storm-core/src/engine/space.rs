@@ -388,8 +388,9 @@ impl Engine {
         if self.world.resource::<Space>().computed_to - now < HORIZON_S - EXTEND_S {
             self.extend_passes(now + HORIZON_S);
         }
-        // Lot P11.5.a: background GNSS quality, every minute.
+        // Lot P11.5.a: background GNSS quality, every minute; P11.5.c: active jamming sources.
         self.run_gnss();
+        self.run_gnss_jam();
         // Lot P11.4: shots, products, electronic intelligence.
         self.run_space_intel();
     }

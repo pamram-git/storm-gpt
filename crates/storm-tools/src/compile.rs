@@ -440,6 +440,22 @@ fn platform(ns: &str, domain: Domain, t: &Table) -> Platform {
 fn sensor(t: &Table) -> Sensor {
     // Reference range of the engine: 50 % per scan against 5 m2, from the range against 1 m2.
     let reference = map(traced(t, "range_1m2"), |r| r * storm_core::math::pow(5.0, 0.25));
+    // Lot P11.5.b: a GNSS jammer carries its airborne radius and its spoofing offset (m) in its
+    // kind ("gnss-jammer-air<m>-spoof<m>"), like the scan period of lot P10.115 (base format kept).
+    if s(t, "kind") == "gnss-jammer" {
+        let v = |k: &str| traced(t, k).map_or(0.0, |x| x.value);
+        let ground = v("range_max");
+        let air = traced(t, "range_air").map_or(ground, |x| x.value);
+        let band = match (traced(t, "frequency_min"), traced(t, "frequency_max")) {
+            (Some(a), Some(b)) => Some(Traced::new((a.value, b.value), a.source.clone(), Confidence::Manufacturer)),
+            _ => None,
+        };
+        return Sensor {
+            key: format!("dbs:sensor:{}", s(t, "key")), name: s(t, "name").to_string(),
+            kind: format!("gnss-jammer-air{:.0}-spoof{:.0}", air, v("spoof_offset")),
+            range_max: traced(t, "range_max"), peak_power: None, frequency: band, detail: None, reference_range: None,
+        };
+    }
     Sensor {
         key: format!("dbs:sensor:{}", s(t, "key")),
         name: s(t, "name").to_string(),
