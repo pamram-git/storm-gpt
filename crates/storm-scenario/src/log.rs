@@ -237,6 +237,7 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
             let n = p.objects.len().to_string();
             let text = match (p.sensor, p.outcome) {
                 (Sensor::Sigint, _) => t("log.intel_sigint", &[sat, &n]),
+                (Sensor::Ocean, _) => t("log.intel_ocean", &[sat, &n]),
                 (_, Io::Clouds) => t("log.intel_clouds", &[sat, &(p.request.unwrap_or(0) & 0x00ff_ffff).to_string()]),
                 _ => t("log.intel_ready", &[&p.id.to_string(), sat, &n]),
             };

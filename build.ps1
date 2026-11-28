@@ -44,9 +44,9 @@ $ScenarioHashes = [ordered]@{
   'test-ia-contre-ia' = '62a1514fa7cc1005'; 'tempete-baltique' = '286b73d061d85d34'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '428401e4890e11b5' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '9bbf73be42b610f0' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
-$IntelHash = 'f0920e6d089e3e76'
+$IntelHash = '7ae78daf3884ae54'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 function Run($exe, [string[]]$arguments) {

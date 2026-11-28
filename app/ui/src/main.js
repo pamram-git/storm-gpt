@@ -1537,12 +1537,16 @@ function drawIntel(v) {
       req.push({ type: 'Feature', properties: { t: `${t('intel.req_label', r.num)}${r.sat ? ` · ${r.sat} ${spaceHm(r.at)}` : ''}` }, geometry: { type: 'Polygon', coordinates: [ring(r.lon, r.lat, r.radius_km * 1000)] } });
     }
     const recent = v.products.filter((p) => p.ready >= v.now - 12 * 3600);
-    let sigint = false;
+    const latest = {};
     for (const p of recent) {
-      if (p.sensor === 'sigint') {
-        if (sigint) continue;
-        sigint = true;
-        for (const o of p.objects) errs.push({ type: 'Feature', properties: { p: p.id }, geometry: { type: 'Polygon', coordinates: [ring(o.lon, o.lat, o.error_m)] } });
+      // Electronic intelligence and ocean surveillance: the latest product of each, error circles.
+      if (p.sensor === 'sigint' || p.sensor === 'ocean') {
+        if (latest[p.sensor]) continue;
+        latest[p.sensor] = true;
+        for (const o of p.objects) {
+          errs.push({ type: 'Feature', properties: { p: p.id }, geometry: { type: 'Polygon', coordinates: [ring(o.lon, o.lat, o.error_m)] } });
+          objs.push({ type: 'Feature', properties: { p: p.id, c: INTEL_C[o.class], t: o.label }, geometry: { type: 'Point', coordinates: [o.lon, o.lat] } });
+        }
         continue;
       }
       scenes.push({ type: 'Feature', properties: { t: t('intel.scene_label', p.id, spaceHm(p.shot)) }, geometry: { type: 'Polygon', coordinates: [ring(p.lon, p.lat, p.radius_km * 1000)] } });

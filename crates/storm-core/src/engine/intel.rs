@@ -36,11 +36,27 @@ pub const REQUEST_LIFE_S: f64 = 24.0 * 3600.0;
 const LEAD_S: f64 = 120.0;
 /// Cloud cover above which an optical shot fails.
 pub const CLOUD_LIMIT: f64 = 0.5;
-/// Electronic intelligence: products at the "priority" delay; position error (m, about 2 sigma).
+/// Electronic intelligence and ocean surveillance: products at the "priority" delay.
 pub const SIGINT_PRIORITY: u8 = 1;
-pub const SIGINT_ERROR: f64 = 5000.0;
-/// Smallest elevation from which a listening satellite hears an emitter (rad).
-const SIGINT_ELEV: f64 = 10.0 * DEG;
+/// Listening satellites (sigint-sat-v1, a rule of STORM: their receivers are not published):
+/// receiver gain 20 dBi from 500 MHz up (radars), 6 dBi below (radios); sensitivity -100 dBm;
+/// heard above 5° of elevation. A radar points its main lobe up to 30° above the horizon, a
+/// satellite higher up hears only its sidelobes, 25 dB lower; outside the sector it scans, 30 dB.
+const SIGINT_ELEV: f64 = 5.0 * DEG;
+const SIGINT_GAIN_HIGH: f64 = 20.0;
+const SIGINT_GAIN_LOW: f64 = 6.0;
+const SIGINT_SENS_DBM: f64 = -100.0;
+const RADAR_COVER: f64 = 30.0 * DEG;
+const RADAR_SIDELOBE_DB: f64 = 25.0;
+/// Location error (m, about 2 sigma) of an emitter: 10 km at the threshold, shrinking with the
+/// square root of the signal-to-threshold ratio, 1 km at best.
+const SIGINT_ERR_MAX: f64 = 10_000.0;
+const SIGINT_ERR_MIN: f64 = 1_000.0;
+/// Ocean surveillance radar (ocean-radar-v1, a rule of STORM): ships within 250 km of the ground
+/// track of the pass (a swath 500 km wide), found with a chance that grows with their radar cross-section (none
+/// under 1 m², one in two at 10 m², all from 100 m²), located to 1 km.
+const OCEAN_RADIUS: f64 = 250_000.0;
+const OCEAN_ERROR: f64 = 1_000.0;
 /// Pixels across the critical dimension of an object (sat-imaging-niirs-v1, a rule of STORM):
 /// detection, recognition of its kind, identification of its type. Anchored on the civil NIIRS
 /// scale for a vehicle (3.5 m): detected from about 3.5 m of resolution (levels 3-4), tank told
@@ -54,7 +70,7 @@ const MOVING: f64 = 1.0;
 
 /// The sensor behind a shot or a product.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Sensor { Optical, Radar, Sigint }
+pub enum Sensor { Optical, Radar, Sigint, Ocean }
 
 /// What an imaging or listening satellite carries (from the base, at the start).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -77,7 +93,8 @@ pub fn sensor_of(category: &str) -> Option<Sensor> {
     match category {
         "imint-optical-satellite" => Some(Sensor::Optical),
         "imint-radar-satellite" => Some(Sensor::Radar),
-        "sigint-satellite" | "ocean-surveillance-satellite" => Some(Sensor::Sigint),
+        "sigint-satellite" => Some(Sensor::Sigint),
+        "ocean-surveillance-satellite" => Some(Sensor::Ocean),
         _ => None,
     }
 }
@@ -423,53 +440,133 @@ impl Engine {
         out
     }
 
-    /// Electronic intelligence (lot P11.4): at the middle of every pass of a listening satellite
-    /// that served a side, the emitters of the other sides within its reach, located to 5 km.
+    /// Electronic intelligence and ocean surveillance (lots P11.4 and P11.4 bis): at the middle of
+    /// every pass of a listening satellite that serves a side, the emitters of the other sides it
+    /// hears by the link budget (radars, jammers, radios and data links transmitting), located
+    /// to 1 to 10 km by the strength of the signal; an ocean surveillance satellite also finds the
+    /// ships under it with its radar.
     fn collect_sigint(&mut self, now: f64) {
         let from = self.world.resource::<SpaceIntel>().sigint_to;
         if now <= from { return; }
-        let todo: Vec<(u32, u8, f64)> = {
+        let todo: Vec<(u32, u8, f64, Sensor, f64, f64)> = {
             let sp = self.world.resource::<Space>();
             let si = self.world.resource::<SpaceIntel>();
             sp.passes.iter().filter_map(|p| {
                 let mid = 0.5 * (p.aos + p.los);
-                let s = &sp.sats[p.sat as usize];
-                let side = s.side?;
-                (mid > from && mid <= now && !p.open && si.sensors.get(p.sat as usize).is_some_and(|c| c.sensor == Some(Sensor::Sigint))).then_some((p.sat, side, mid))
+                let side = sp.sats[p.sat as usize].side?;
+                let sensor = si.sensors.get(p.sat as usize).and_then(|c| c.sensor).filter(|x| matches!(x, Sensor::Sigint | Sensor::Ocean))?;
+                (mid > from && mid <= now && !p.open).then_some((p.sat, side, mid, sensor, p.aos, p.los))
             }).collect()
         };
         self.world.resource_mut::<SpaceIntel>().sigint_to = now;
         if todo.is_empty() { return; }
-        // Emitters on: radiating sensors switched on, and jammers.
         let mut units: Vec<Unit> = self.units();
         units.sort_by_key(|u| u.id);
-        let fits = self.world.resource::<sense::Fits>();
-        let models = self.world.resource::<sense::SensorModels>();
-        let jammers = self.world.resource::<sense::Jammers>();
-        let emitting: Vec<&Unit> = units.iter().filter(|u| u.alive && (
-            fits.0.get(&u.id).is_some_and(|v| v.iter().any(|f| f.on && models.0.get(f.model as usize).is_some_and(|m| m.emitter.is_some())))
-            || jammers.0.get(&u.id).is_some_and(|v| v.iter().any(|j| j.on)))).collect();
+        // Emitters on, by unit: (emitter, is a radar).
+        let mut emitters: std::collections::BTreeMap<super::UnitId, Vec<(sense::Emitter, bool)>> = std::collections::BTreeMap::new();
+        {
+            let fits = self.world.resource::<sense::Fits>();
+            let models = self.world.resource::<sense::SensorModels>();
+            let jammers = self.world.resource::<sense::Jammers>();
+            let cm = self.world.resource::<super::comms::Comms>();
+            for u in units.iter().filter(|u| u.alive) {
+                let mut v = Vec::new();
+                if let Some(list) = fits.0.get(&u.id) {
+                    for f in list.iter().filter(|f| f.on) {
+                        if let Some(e) = models.0.get(f.model as usize).and_then(|m| m.emitter) { v.push((e, true)); }
+                    }
+                }
+                if let Some(list) = jammers.0.get(&u.id) {
+                    for j in list.iter().filter(|j| j.on) { v.push((sense::Emitter { peak_power: j.power, gain_dbi: j.gain_db, frequency: 9e9, sector: math::PI }, true)); }
+                }
+                if cm.talking.contains_key(&u.id) && !cm.silent.contains(&u.id) && let Some(list) = cm.fits.get(&u.id) {
+                    for f in list {
+                        let Some(m) = cm.models.get(f.model as usize) else { continue };
+                        if !matches!(m.role, super::comms::CommRole::Voice | super::comms::CommRole::TacticalLink) { continue; }
+                        let p = super::comms::tx_power(m) * if m.lpi { math::pow(10.0, -super::comms::LPI_DB / 10.0) } else { 1.0 };
+                        v.push((sense::Emitter { peak_power: p, gain_dbi: 0.0, frequency: 0.5 * (m.band.0 + m.band.1), sector: math::PI }, false));
+                    }
+                }
+                if let Some(list) = cm.jammers.get(&u.id) {
+                    for j in list.iter().filter(|j| j.on) {
+                        let band = if j.band == (0.0, 0.0) { (3e7, 3e9) } else { j.band };
+                        v.push((sense::Emitter { peak_power: j.erp, gain_dbi: 0.0, frequency: 0.5 * (band.0 + band.1), sector: math::PI }, false));
+                    }
+                }
+                if !v.is_empty() { emitters.insert(u.id, v); }
+            }
+        }
+        let sigs = self.world.resource::<sense::Signatures>().clone();
         let seed = self.seed();
         let tick = self.tick();
         let mut products = Vec::new();
         let mut next = self.world.resource::<SpaceIntel>().next_product;
         let delay = self.intel_delay(SIGINT_PRIORITY);
-        for (sat, side, mid) in todo {
-            let Some(pos) = ecef(&self.world.resource::<SpaceCache>().0[sat as usize], mid).map(super::space::geodetic) else { continue };
-            let radius = reach(pos.alt, SIGINT_ELEV);
+        for (sat, side, mid, sensor, aos, los) in todo {
+            let Some(p_ecef) = ecef(&self.world.resource::<SpaceCache>().0[sat as usize], mid) else { continue };
+            let pos = super::space::geodetic(p_ecef);
+            // Electronic intelligence.
             let mut objects = Vec::new();
-            for u in emitting.iter().filter(|u| u.side != side) {
-                if dist(pos.lat, pos.lon, u.lat, u.lon) > radius { continue; }
+            for u in units.iter().filter(|u| u.alive && u.side != side) {
+                let Some(list) = emitters.get(&u.id) else { continue };
+                let st = site(u.lat, u.lon);
+                let elev = elevation(st, u.lat, u.lon, Some(p_ecef));
+                if elev < SIGINT_ELEV { continue; }
+                let d = [p_ecef[0] - st[0], p_ecef[1] - st[1], p_ecef[2] - st[2]];
+                let range = math::sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]) * 1000.0;
+                let (_, brg) = super::motion::distance_bearing(u.lat, u.lon, pos.lat, pos.lon);
+                let off = math::wrap_pi(brg - u.hdg).abs();
+                let (mut best, mut radar) = (f64::NEG_INFINITY, false);
+                for (e, is_radar) in list {
+                    let mut g = e.gain_dbi;
+                    if *is_radar {
+                        if elev > RADAR_COVER { g -= RADAR_SIDELOBE_DB; }
+                        if off > e.sector { g -= 30.0; }
+                    }
+                    let gr = if e.frequency >= 5e8 { SIGINT_GAIN_HIGH } else { SIGINT_GAIN_LOW };
+                    let lambda = 299_792_458.0 / e.frequency.max(1e6);
+                    let p_dbm = 10.0 * math::log10(e.peak_power.max(1e-3) * 1000.0) + g + gr + 20.0 * math::log10(lambda / (4.0 * math::PI * range.max(1.0)));
+                    if p_dbm > best { best = p_dbm; radar = *is_radar; }
+                }
+                let margin = best - SIGINT_SENS_DBM;
+                let p = ((margin + 3.0) / 6.0).clamp(0.0, 1.0);
                 let key = u64::from(next) << 32 | u64::from(u.id.0);
+                if p <= 0.0 || uniform(seed, Stream::Space, tick.0, key, 4) >= p { continue; }
+                let error = (SIGINT_ERR_MAX / math::sqrt(math::pow(10.0, margin.max(0.0) / 10.0))).clamp(SIGINT_ERR_MIN, SIGINT_ERR_MAX);
                 let (g1, g2) = gauss(seed, tick.0, key);
-                let s = 0.5 * SIGINT_ERROR;
+                let s = 0.5 * error;
                 let dom = sense::domain_of(u);
                 objects.push(SeenObject { lat: u.lat + g1 * s / 6_371_000.0, lon: u.lon + g2 * s / (6_371_000.0 * math::cos(u.lat).max(0.05)),
-                    error: SIGINT_ERROR, class: Class::Detected, domain: if dom == 0 { sense::LAND } else { dom }, platform: u.platform, moving: u.spd > MOVING, src: u.id });
+                    error, class: if radar { Class::Classified } else { Class::Detected }, domain: if dom == 0 { sense::LAND } else { dom },
+                    platform: u.platform, moving: u.spd > MOVING, src: u.id });
             }
+            let radius = reach(pos.alt, SIGINT_ELEV);
             products.push(Product { id: next, side, request: None, sat, sensor: Sensor::Sigint, shot: mid, ready: mid + delay,
-                lat: pos.lat, lon: pos.lon, radius, asked: radius, resolution: SIGINT_ERROR, night: false, cloud: 0.0, elev: 90.0 * DEG,
+                lat: pos.lat, lon: pos.lon, radius, asked: radius, resolution: SIGINT_ERR_MAX, night: false, cloud: 0.0, elev: 90.0 * DEG,
                 outcome: Outcome::Ok, objects });
+            next += 1;
+            if sensor != Sensor::Ocean { continue; }
+            // Ocean surveillance radar: ships at sea along the ground track of the pass (every 20 s).
+            let rec = &self.world.resource::<SpaceCache>().0[sat as usize];
+            let n = (((los - aos) / 20.0).ceil() as usize).clamp(1, 500);
+            let track: Vec<(f64, f64)> = (0..=n).filter_map(|k| ecef(rec, aos + (los - aos) * k as f64 / n as f64).map(super::space::geodetic)).map(|g| (g.lat, g.lon)).collect();
+            let mut ships = Vec::new();
+            for u in units.iter().filter(|u| u.alive && u.side != side && sense::domain_of(u) == sense::SURFACE && matches!(u.motion, Motion::Sea(_))) {
+                if !track.iter().any(|&(la, lo)| dist(la, lo, u.lat, u.lon) <= OCEAN_RADIUS) { continue; }
+                let rcs = sigs.of.get(&u.id).and_then(|k| sigs.models.get(*k as usize)).map_or(10.0, |m| m.rcs.iter().sum::<f64>() / 4.0);
+                let p = (math::log10(rcs.max(1e-3)) / 2.0).clamp(0.0, 1.0);
+                let key = u64::from(next) << 32 | u64::from(u.id.0);
+                if p <= 0.0 || uniform(seed, Stream::Space, tick.0, key, 5) >= p { continue; }
+                let (g1, g2) = gauss(seed, tick.0, key);
+                let s = 0.5 * OCEAN_ERROR;
+                ships.push(SeenObject { lat: u.lat + g1 * s / 6_371_000.0, lon: u.lon + g2 * s / (6_371_000.0 * math::cos(u.lat).max(0.05)),
+                    error: OCEAN_ERROR, class: Class::Detected, domain: sense::SURFACE, platform: u.platform, moving: u.spd > MOVING, src: u.id });
+            }
+            // Nothing at sea under the track: no product (the journal stays readable).
+            if ships.is_empty() { continue; }
+            products.push(Product { id: next, side, request: None, sat, sensor: Sensor::Ocean, shot: mid, ready: mid + delay,
+                lat: pos.lat, lon: pos.lon, radius: OCEAN_RADIUS, asked: OCEAN_RADIUS, resolution: OCEAN_ERROR, night: false, cloud: 0.0, elev: 90.0 * DEG,
+                outcome: Outcome::Ok, objects: ships });
             next += 1;
         }
         let mut si = self.world.resource_mut::<SpaceIntel>();

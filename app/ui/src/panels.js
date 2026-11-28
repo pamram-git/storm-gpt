@@ -526,8 +526,8 @@ function IntelTab() {
   const draw = () => { OPTS.write('intel_pri', String(pri)); tauri.event.emitTo('main', 'draw_intel', { priority: pri }).catch((e) => report('draw', e)); };
   const cancel = (r) => invoke('sim_space_cancel', { seq: 0, id: r.id }).catch((e) => report('cancel', e));
   // Electronic intelligence comes at every pass: the latest two, unless all are asked.
-  let sig = 0;
-  const prods = v.products.filter((p) => p.sensor !== 'sigint' || allSig || sig++ < 2);
+  const auto = { sigint: 0, ocean: 0 };
+  const prods = v.products.filter((p) => !(p.sensor in auto) || allSig || auto[p.sensor]++ < 2);
   const reqState = (r) => {
     if (r.state === 'pending') return r.sat ? t('intel.planned', r.sat, spHm(r.at), r.night ? t('intel.night') : '') : t('intel.waiting');
     if (r.state === 'done' && r.ready != null && r.ready > v.now) return t('intel.state.processing', r.product, spHm(r.ready));
@@ -547,7 +547,7 @@ function IntelTab() {
     ${prods.length ? html`<table class="tbl"><thead><tr><th>${t('intel.col.num')}</th><th>${t('intel.col.sat')}</th><th>${t('intel.col.shot')}</th><th>${t('intel.col.objects')}</th></tr></thead>
       <tbody>${prods.map((p) => html`<tr onClick=${() => openProduct(p.id)}><td class="num">${p.id}</td><td>${p.sat}<br/><small>${t(`intel.sensor.${p.sensor}`)}${p.night ? ` · ${t('intel.ir')}` : ''}</small></td>
         <td>${spHm(p.shot)}<br/><small>${t('intel.received', spHm(p.ready))}</small></td>
-        <td>${p.outcome === 'clouds' ? t('intel.clouds') : p.sensor === 'sigint' ? t('intel.emitters', p.objects.length) : t('intel.counts', p.counts[0], p.counts[1], p.counts[2])}</td></tr>`)}</tbody></table>` : html`<div class="empty">${t('intel.no_product')}</div>`}
+        <td>${p.outcome === 'clouds' ? t('intel.clouds') : p.sensor === 'sigint' ? t('intel.emitters', p.objects.length) : p.sensor === 'ocean' ? t('intel.ships', p.objects.length) : t('intel.counts', p.counts[0], p.counts[1], p.counts[2])}</td></tr>`)}</tbody></table>` : html`<div class="empty">${t('intel.no_product')}</div>`}
   </div>`;
 }
 
@@ -571,11 +571,11 @@ function ProductPanel() {
     <div class="rep"><table class="kv">
       <tr><th>${t('intel.k.sensor')}</th><td>${t(`intel.sensor.${p.sensor}`)}${p.night ? ` · ${t('intel.ir')}` : ''}</td></tr>
       <tr><th>${t('intel.k.shot')}</th><td>${spHm(p.shot)} UTC · ${t('intel.received', spHm(p.ready))}${p.request != null ? ` · ${t('intel.k.request', p.request)}` : ''}</td></tr>
-      <tr><th>${t('intel.k.scene')}</th><td>${fmtNum(p.lat, 3)}° ${fmtNum(p.lon, 3)}° · ${p.sensor === 'sigint' ? t('intel.reach', n0(p.radius_km)) : t('intel.radius', fmtNum(p.radius_km, 1), fmtNum(p.asked_km, 1))}</td></tr>
-      ${p.sensor !== 'sigint' ? html`<tr><th>${t('intel.k.res')}</th><td>${fmtNum(p.resolution, 2)} m · ${t('intel.elev', Math.round(p.elev))} · ${t('intel.cloud', Math.round(p.cloud * 100))}</td></tr>` : html`<tr><th>${t('intel.k.res')}</th><td>${t('intel.sigint_error', n0(p.resolution / 1000))}</td></tr>`}
-      <tr><th>${t('intel.k.result')}</th><td>${p.outcome === 'clouds' ? t('intel.clouds_long') : p.sensor === 'sigint' ? t('intel.emitters', p.objects.length) : t('intel.counts', p.counts[0], p.counts[1], p.counts[2])}</td></tr>
+      <tr><th>${t('intel.k.scene')}</th><td>${fmtNum(p.lat, 3)}° ${fmtNum(p.lon, 3)}° · ${p.sensor === 'sigint' ? t('intel.reach', n0(p.radius_km)) : p.sensor === 'ocean' ? t('intel.ocean_swath', n0(2 * p.radius_km)) : t('intel.radius', fmtNum(p.radius_km, 1), fmtNum(p.asked_km, 1))}</td></tr>
+      ${p.sensor === 'sigint' ? html`<tr><th>${t('intel.k.res')}</th><td>${t('intel.sigint_error', n0(p.resolution / 1000))}</td></tr>` : p.sensor === 'ocean' ? html`<tr><th>${t('intel.k.res')}</th><td>${t('intel.ocean_error', n0(p.resolution))}</td></tr>` : html`<tr><th>${t('intel.k.res')}</th><td>${fmtNum(p.resolution, 2)} m · ${t('intel.elev', Math.round(p.elev))} · ${t('intel.cloud', Math.round(p.cloud * 100))}</td></tr>`}
+      <tr><th>${t('intel.k.result')}</th><td>${p.outcome === 'clouds' ? t('intel.clouds_long') : p.sensor === 'sigint' ? t('intel.emitters', p.objects.length) : p.sensor === 'ocean' ? t('intel.ships', p.objects.length) : t('intel.counts', p.counts[0], p.counts[1], p.counts[2])}</td></tr>
     </table><button class="mini" onClick=${centre}>${t('intel.centre')}</button></div>
-    ${p.sensor !== 'sigint' ? html`<${Imagery} p=${p} />` : ''}
+    ${p.sensor === 'optical' || p.sensor === 'radar' ? html`<${Imagery} p=${p} />` : ''}
     ${p.objects.length ? html`<table class="tbl"><thead><tr><th>${t('intel.col.what')}</th><th>${t('intel.col.class')}</th><th>${t('intel.col.pos')}</th><th>${t('intel.col.err')}</th></tr></thead>
       <tbody>${p.objects.map((o) => html`<tr><td>${o.label}${o.moving ? html` <small>${t('intel.moving')}</small>` : ''}</td><td>${t(`intel.cls.${o.class}`)}</td><td>${fmtNum(o.lat, 4)}° ${fmtNum(o.lon, 4)}°</td><td class="num">${n0(o.error_m)} m</td></tr>`)}</tbody></table>` : ''}
   </div>`;

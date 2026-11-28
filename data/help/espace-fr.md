@@ -48,9 +48,11 @@ Le produit arrive après son délai :
 
 - le journal l'annonce (filtre « Espace ») ;
 - sur la carte, la scène est un cercle jaune et les objets des points (gris repéré, orange reconnu, rouge identifié) ; les demandes en attente sont des cercles en pointillés ;
-- un clic sur un objet, ou sur la ligne du produit, ouvre la fenêtre **Produit spatial** : le compte rendu, la liste des objets et une **image composée** de la scène, floutée à la résolution de la prise de vue (grise et granuleuse pour un radar, objets « chauds » en blanc pour l'infrarouge de nuit). Zoomez dans l'image pour voir les objets.
+- un clic sur un objet, ou sur la ligne du produit, ouvre la fenêtre **Produit spatial** : le compte rendu, la liste des objets et une **image composée** de la scène, floutée à la résolution de la prise de vue (grise et granuleuse pour un radar, objets « chauds » en blanc pour l'infrarouge de nuit). Zoomez dans l'image pour voir les objets. L'image suit la **saison** et la **neige** au moment de la prise de vue (champs labourés en automne, nus en hiver, sol blanc par temps de neige) et reprend l'occupation du sol WorldCover installée avec les données du théâtre.
 
-Les **satellites d'écoute électronique** (CERES, Lotos, Pion) n'ont pas besoin de demande : à chaque passage, ils localisent à 5 km près les radars et brouilleurs adverses en émission (produit au bout d'une heure). Couper ses radars avant leur passage, c'est leur échapper.
+Les **satellites d'écoute électronique** (CERES, Lotos-S1) n'ont pas besoin de demande : à chaque passage, ils entendent les **radars, brouilleurs, radios et liaisons de données en émission** des autres camps, selon un bilan de liaison (puissance, antenne et fréquence de l'émetteur, distance au satellite ; un radar n'envoie vers un satellite haut dans le ciel que ses lobes secondaires). Un radar est reconnu par son signal (le genre de plateforme qui le porte s'affiche), une radio seulement repérée. La position est donnée à 1 à 10 km près selon la force du signal ; produit au bout d'une heure. **Couper ses radars et passer en silence radio avant leur passage, c'est leur échapper.**
+
+Le **satellite de surveillance océanique** russe Pion-NKS écoute de la même façon et cherche en plus les **navires au radar**, de jour comme de nuit et par tout temps, dans une bande de 500 km le long de sa trace : plus le navire est gros, plus il est sûrement repéré ; position à 1 km près. Il ne fait un produit que s'il a trouvé des navires.
 
 Les produits ne sont pas des contacts tactiques : ils restent sur la carte comme une photo à un instant donné, qui vieillit.
 

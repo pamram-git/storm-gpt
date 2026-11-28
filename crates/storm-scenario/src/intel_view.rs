@@ -59,7 +59,7 @@ pub struct ProductView {
     pub request: Option<u32>,
     pub sat: String,
     pub system: String,
-    /// `optical`, `radar`, `sigint`.
+    /// `optical`, `radar`, `sigint`, `ocean`.
     pub sensor: &'static str,
     pub shot: f64,
     pub ready: f64,
@@ -73,6 +73,10 @@ pub struct ProductView {
     pub elev: f64,
     /// `ok`, `clouds`.
     pub outcome: &'static str,
+    /// Season at the scene when the shot was taken (`winter`, `spring`, `summer`, `autumn`) and
+    /// snow on the ground (temperature at or below 0 °C, or snowfall), for the composed image.
+    pub season: &'static str,
+    pub snow: bool,
     /// Objects by class: detected, classified, identified.
     pub counts: [usize; 3],
     pub objects: Vec<ObjView>,
@@ -92,7 +96,7 @@ pub struct IntelView {
     pub products: Vec<ProductView>,
 }
 
-fn sensor_key(s: Sensor) -> &'static str { match s { Sensor::Optical => "optical", Sensor::Radar => "radar", Sensor::Sigint => "sigint" } }
+fn sensor_key(s: Sensor) -> &'static str { match s { Sensor::Optical => "optical", Sensor::Radar => "radar", Sensor::Sigint => "sigint", Sensor::Ocean => "ocean" } }
 fn domain_key(d: u8) -> &'static str { if d == sense::SURFACE { "surface" } else if d == sense::AIR { "air" } else { "land" } }
 
 /// The space intelligence seen by `viewer` (a side, or the arbiter with `None`), at most `max`
@@ -127,7 +131,9 @@ pub fn view(e: &Engine, base: &Base, viewer: Option<u8>, max: usize, lang: Lang)
             counts[o.class as usize] += 1;
             let pl = base.platforms.get(o.platform as usize);
             let label = match (p.sensor, o.class) {
-                (Sensor::Sigint, _) => tr(lang, "intel.emitter", &[]),
+                (Sensor::Sigint, Class::Detected) => tr(lang, "intel.emitter_radio", &[]),
+                (Sensor::Sigint, _) => tr(lang, "intel.emitter_radar", &[&pl.map(|x| tr(lang, storm_data::app6::category_key(x), &[])).unwrap_or_default()]),
+                (Sensor::Ocean, _) => tr(lang, "intel.dom.surface", &[]),
                 (_, Class::Identified) => pl.map(|x| x.name.clone()).unwrap_or_default(),
                 (_, Class::Classified) => pl.map(|x| tr(lang, storm_data::app6::category_key(x), &[])).unwrap_or_default(),
                 (_, Class::Detected) => tr(lang, &format!("intel.dom.{}", domain_key(o.domain)), &[]),
@@ -136,10 +142,31 @@ pub fn view(e: &Engine, base: &Base, viewer: Option<u8>, max: usize, lang: Lang)
             ObjView { lat: o.lat / DEG, lon: o.lon / DEG, error_m: o.error, class, domain: domain_key(o.domain), label, moving: o.moving }
         }).collect();
         let system = base.satellites.iter().find(|b| b.key == sat.system).map(|b| b.name.clone()).unwrap_or_default();
+        let (season, snow) = season_at(e, p.shot, p.lat, p.lon);
         v.products.push(ProductView { id: p.id, side: p.side, request: p.request.map(|r| r & 0x00ff_ffff), sat: sat.name.clone(), system,
             sensor: sensor_key(p.sensor), shot: p.shot, ready: p.ready, lat: p.lat / DEG, lon: p.lon / DEG, radius_km: p.radius / 1000.0,
             asked_km: p.asked / 1000.0, resolution: p.resolution, night: p.night, cloud: p.cloud, elev: p.elev / DEG,
-            outcome: if p.outcome == Outcome::Clouds { "clouds" } else { "ok" }, counts, objects });
+            outcome: if p.outcome == Outcome::Clouds { "clouds" } else { "ok" }, season, snow, counts, objects });
     }
     v
+}
+
+/// Season and snow at a place (rad) and time (Unix s): meteorological seasons by month (northern
+/// hemisphere; shifted by six months in the southern one), snow when the scenario weather there
+/// is at or below 0 °C or snowing.
+pub fn season_at(e: &Engine, unix: f64, lat: f64, lon: f64) -> (&'static str, bool) {
+    let days = (unix / 86_400.0).floor() as i64;
+    // Civil month from the day count (Howard Hinnant's algorithm).
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let m = if lat < 0.0 { (month + 5) % 12 + 1 } else { month };
+    let season = match m { 12 | 1 | 2 => "winter", 3..=5 => "spring", 6..=8 => "summer", _ => "autumn" };
+    let tick = ((unix - e.start()).max(0.0) / storm_core::time::TICK_S).round() as u64;
+    let c = e.weather().at(storm_core::time::Tick(tick), lat, lon);
+    (season, c.temperature <= 0.0 || c.precip == storm_core::weather::Precip::Snow)
 }

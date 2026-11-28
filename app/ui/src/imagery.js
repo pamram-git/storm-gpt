@@ -35,11 +35,18 @@
     }
     return { width: size, height: size, data: im.data };
   }
-  const TEX = {
-    tex_grass: [[104, 122, 68], 26, 1], tex_field: [[150, 146, 92], 22, 2], tex_field2: [[118, 132, 70], 20, 3],
-    tex_forest: [[46, 66, 40], 30, 4], tex_built: [[128, 122, 116], 40, 5], tex_water: [[30, 52, 62], 8, 6], tex_bare: [[160, 150, 128], 24, 7],
-    tex_wet: [[70, 88, 66], 24, 8],
+  // Textures by season (lot P11.4 bis): colour, grain, seed. Snow covers fields, grass and roofs;
+  // the woods stay dark with white patches; in autumn the fields are ploughed, in winter bare.
+  const BASE_TEX = { tex_built: [[128, 122, 116], 40, 5], tex_water: [[30, 52, 62], 8, 6], tex_bare: [[160, 150, 128], 24, 7], tex_wet: [[70, 88, 66], 24, 8] };
+  const SEASON_TEX = {
+    summer: { tex_grass: [[104, 122, 68], 26, 1], tex_field: [[150, 146, 92], 22, 2], tex_field2: [[118, 132, 70], 20, 3], tex_forest: [[46, 66, 40], 30, 4] },
+    spring: { tex_grass: [[108, 136, 70], 26, 1], tex_field: [[124, 116, 84], 24, 2], tex_field2: [[112, 140, 74], 22, 3], tex_forest: [[52, 78, 46], 30, 4] },
+    autumn: { tex_grass: [[128, 126, 82], 26, 1], tex_field: [[128, 104, 78], 26, 2], tex_field2: [[134, 122, 80], 22, 3], tex_forest: [[72, 70, 42], 34, 4] },
+    winter: { tex_grass: [[112, 112, 90], 22, 1], tex_field: [[116, 102, 86], 24, 2], tex_field2: [[122, 116, 94], 20, 3], tex_forest: [[40, 52, 40], 30, 4] },
+    snow: { tex_grass: [[226, 228, 232], 10, 1], tex_field: [[232, 233, 236], 8, 2], tex_field2: [[222, 225, 229], 10, 3], tex_forest: [[78, 88, 82], 60, 4],
+      tex_built: [[196, 196, 200], 30, 5], tex_bare: [[226, 228, 231], 10, 7], tex_wet: [[200, 205, 208], 18, 8], tex_water: [[44, 58, 68], 10, 6] },
   };
+  const textures = (p) => ({ ...BASE_TEX, ...SEASON_TEX.summer, ...SEASON_TEX[p.season || 'summer'], ...(p.snow ? SEASON_TEX.snow : {}) });
   const LANDUSE = [
     ['tex_forest', ['forest', 'wood', 'nature_reserve']],
     ['tex_field', ['farmland', 'farmyard', 'allotments']],
@@ -68,17 +75,28 @@
   }
   const SIZE = { land: [7, 3.4], surface: [70, 11], air: [17, 14] };
 
-  function style(geo) {
+  function style(geo, p) {
     const st = { version: 8, glyphs: new URL('fonts/{fontstack}/{range}.pbf', location.href).href, sources: {}, layers: [
       { id: 'bg', type: 'background', paint: { 'background-pattern': 'tex_water' } }] };
     if (geo.vector) {
       st.sources.pm = { type: 'vector', url: local(geo.vector) };
       st.layers.push({ id: 'earth', type: 'fill', source: 'pm', 'source-layer': 'earth', paint: { 'fill-pattern': 'tex_grass' } });
+    }
+    // ESA WorldCover land cover (tiles of the theatre, 10 m classes): the fields, woods and towns
+    // the vector data does not draw, blended over the base texture; greyed and lightened by the
+    // season and the snow.
+    if (geo.landcover) {
+      st.sources.lc = { type: 'raster', url: local(geo.landcover), tileSize: 256 };
+      const snow = p && p.snow, bare = p && (p.season === 'winter' || p.season === 'autumn');
+      st.layers.push({ id: 'landcover', type: 'raster', source: 'lc', paint: { 'raster-opacity': snow ? 0.35 : 0.6, 'raster-resampling': 'linear',
+        'raster-saturation': snow ? -1 : bare ? -0.45 : -0.1, 'raster-brightness-min': snow ? 0.75 : 0, 'raster-contrast': 0.1 } });
+    }
+    if (geo.vector) {
       for (const [tex, kinds] of LANDUSE) {
         st.layers.push({ id: `lc_${tex}`, type: 'fill', source: 'pm', 'source-layer': 'landcover', filter: ['in', ['get', 'kind'], ['literal', kinds]], paint: { 'fill-pattern': tex } });
       }
       for (const [tex, kinds] of LANDUSE) {
-        st.layers.push({ id: `lu_${tex}`, type: 'fill', source: 'pm', 'source-layer': 'landuse', filter: ['in', ['get', 'kind'], ['literal', kinds]], paint: { 'fill-pattern': tex } });
+        st.layers.push({ id: `lu_${tex}`, type: 'fill', source: 'pm', 'source-layer': 'landuse', filter: ['in', ['get', 'kind'], ['literal', kinds]], paint: { 'fill-pattern': tex, 'fill-opacity': 0.85 } });
       }
       st.layers.push({ id: 'water', type: 'fill', source: 'pm', 'source-layer': 'water', paint: { 'fill-pattern': 'tex_water' } });
     }
@@ -114,8 +132,8 @@
         maxZoom: zmax, attributionControl: false, dragRotate: false, pitchWithRotate: false, preserveDrawingBuffer: false });
       window.STORM_IMAGERY.map = map;
       map.on('load', () => {
-        for (const [k, [rgb, amp, seed, rows]] of Object.entries(TEX)) if (!map.hasImage(k)) map.addImage(k, texture(rgb, amp, seed, 64, rows || 0));
-        const s = style(geo);
+        for (const [k, [rgb, amp, seed, rows]] of Object.entries(textures(p))) if (!map.hasImage(k)) map.addImage(k, texture(rgb, amp, seed, 64, rows || 0));
+        const s = style(geo, p);
         for (const [k, src] of Object.entries(s.sources)) map.addSource(k, src);
         for (const l of s.layers) map.addLayer(l);
         // Objects as shapes: dark by day, bright on a radar or infrared picture.

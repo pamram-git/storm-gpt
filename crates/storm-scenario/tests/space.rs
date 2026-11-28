@@ -186,3 +186,31 @@ fn space_products_without_delay() {
     assert_eq!(p.ready, p.shot);
     assert!(e.space_products(Some(0)).iter().any(|q| q.request == Some(id)));
 }
+
+/// Lot P11.4 bis: the listening satellites hear only what transmits (link budget): with every
+/// radar off and radio silence on the blue side, the red products find nothing.
+#[test]
+fn sigint_hears_only_emitters() {
+    use storm_core::engine::intel::Sensor;
+    use storm_core::engine::Command;
+    let b = base();
+    let count = |quiet: bool| {
+        let mut e = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
+        if quiet {
+            for u in e.units().into_iter().filter(|u| u.side == 0) {
+                e.submit(Command::SetEmission { unit: u.id, on: false });
+                e.submit(Command::SetRadioSilence { unit: u.id, on: true });
+                e.submit(Command::SetJamming { unit: u.id, on: false });
+            }
+        }
+        run(&mut e, 6 * 3600 * 100);
+        let n: usize = e.space_intel().products.iter().filter(|p| p.side == 1 && p.sensor == Sensor::Sigint).map(|p| p.objects.len()).sum();
+        let k = e.space_intel().products.iter().filter(|p| p.side == 1 && p.sensor == Sensor::Sigint).count();
+        (n, k)
+    };
+    let (loud, passes) = count(false);
+    let (quiet, passes_q) = count(true);
+    assert!(passes > 0 && passes == passes_q);
+    assert!(loud > 0, "{loud}");
+    assert_eq!(quiet, 0);
+}
