@@ -454,14 +454,16 @@ section,figure,.card,tr{break-inside:avoid}
 <li><b>Orbits</b><span>SGP4/SDP4 from public element sets, ported to pure Rust</span></li>
 <li><b>Passes</b><span>above 10° over the theater, for the next 24 hours, with overflight warnings</span></li>
 <li><b>Imaging</b><span>requests over an area at three priorities; quotas per satellite and per pass; clouds stop optics</span></li>
-<li><b>Listening</b><span>electronic intelligence collected automatically on every pass</span></li>
+<li><b>Listening</b><span>electronic intelligence by link budget on every pass; ocean surveillance by radar along the ground track</span></li>
 <li><b>Switch</b><span>space can be turned off in the options; it costs a fraction of a second at load</span></li>
 </ul>
 <details class="more"><summary>Technical detail <span>models and parameters</span></summary>
 <ul class="spec">
 <li><b>Accuracy</b><span>SGP4/SDP4 against the published verification set: 666 points, largest gap 0.12 mm; 1,075 passes over 72 hours against an independent implementation, largest gap 1.0 s, none missed</span></li>
 <li><b>Delivery</b><span>15 min, 1 h or 4 h after the shot (urgent, priority, routine), 1 h for electronic intelligence, or at the shot if the realism option says so; 3 optical or 2 radar views per satellite and per pass</span></li>
-<li><b>Product</b><span>contacts, report and an image composed from land cover, relief and OpenStreetMap; objects detected, recognized or identified by NIIRS level from the resolution</span></li>
+<li><b>Product</b><span>contacts, report and an image composed from land cover, relief and OpenStreetMap, with seasons and snow; objects detected, recognized or identified by NIIRS level from the resolution</span></li>
+<li><b>ELINT</b><span>radars, jammers, radios and data links heard from 5° of elevation by link budget; a radar sends only its side lobes to a satellite overhead; location error from 10 km at the threshold down to 1 km; radars off and radio silence escape it</span></li>
+<li><b>Ocean surveillance</b><span>radar search for ships in a 500 km swath along the ground track, chance from the radar cross-section</span></li>
 <li><b>Night</b><span>optical satellites see at night only through an infrared channel, at degraded resolution; cloud cover of 50 % or more spoils any optical view</span></li>
 <li><b>Sides</b><span>satellites assigned by country and alliance; those without published elements are hidden from the enemy</span></li>
 </ul></details>
@@ -524,7 +526,7 @@ section,figure,.card,tr{break-inside:avoid}
 <p class="lede">Every emission is a risk: what radiates can be heard, located and jammed.</p>
 <ul class="spec">
 <li><b>Emission control</b><span>silent, navigation, radars or all active, per unit; a radar switched off vanishes at once from enemy listening sensors</span></li>
-<li><b>Listening</b><span>ESM on ships, aircraft and ground units; electronic intelligence from satellites; bearings fused into positions by motion analysis</span></li>
+<li><b>Listening</b><span>ESM on ships, aircraft and ground units; electronic intelligence from satellites by link budget, radars and radios alike; bearings fused into positions by motion analysis</span></li>
 <li><b>Radar jamming</b><span>noise jamming by link budget, through main lobe and side lobes</span></li>
 <li><b>Communications jamming</b><span>by link budget, with resistance of frequency-hopping radios; radio silence on order</span></li>
 <li><b>Decoys</b><span>chaff, flares, towed and acoustic decoys by relative signature</span></li>
