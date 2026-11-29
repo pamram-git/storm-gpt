@@ -611,6 +611,7 @@
 "card.select_unit" = "Select a unit on the map."
 "card.unknown_unit" = "Unit unknown to your side."
 "card.photo" = "Photo: {0} · {1}"
+"card.general_info" = "General information"
 "card.photo_illustration" = "Illustration: {0} · {1}"
 "photo.enlarge" = "Enlarge the picture"
 "photo.source" = "See the source on Wikimedia Commons"

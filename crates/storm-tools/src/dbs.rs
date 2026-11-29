@@ -38,6 +38,8 @@ pub struct Check {
     pub classes: BTreeMap<String, [usize; 4]>,
     /// Class counts of the platforms by taxonomy category (lot P10.9).
     pub categories: BTreeMap<String, [usize; 4]>,
+    /// Platforms with a general information text, and all platforms, by folder (lot ML2).
+    pub described: BTreeMap<String, [usize; 2]>,
 }
 
 fn is_key(s: &str) -> bool {
@@ -227,6 +229,11 @@ pub fn check(root: &Path) -> Check {
         store_groups(t, &at, &mut ctx.errors);
         loadouts(t, &at, ctx.sources, &mut ctx.errors);
         image(root, t, &at, &mut ctx.errors);
+        if folder.starts_with("platforms/") {
+            let e = out.described.entry(folder.clone()).or_insert([0; 2]);
+            e[1] += 1;
+            if description(t, &at, ctx.sources, ctx.keys, &mut ctx.errors) { e[0] += 1; }
+        }
         let mut counts = [0usize; 4];
         walk(t, &at, &mut ctx, &mut counts);
         let e = out.classes.entry(folder.clone()).or_insert([0; 4]);
@@ -257,6 +264,41 @@ fn image(root: &Path, t: &Table, at: &str, errors: &mut Vec<String>) {
     // NC and ND as licence clauses ("CC BY-NC", "CC BY-ND"), not inside a name ("…National Defence").
     let restricted = ["-NC", "-ND", " NC", " ND"].iter().any(|c| l.split(['(', ')']).next().unwrap_or("").contains(c));
     if !free || restricted { errors.push(format!("{at}: image licence {l:?} is not a free licence (public domain, CC0, CC BY, CC BY-SA, Attribution)")); }
+}
+
+/// Longest general information text, in characters, per language (decision of P, 27/11/2026).
+pub const DESCRIPTION_MAX: usize = 2000;
+
+/// General information of a platform (`[description]`, lot ML2): sources of the register, date
+/// of the text, an English and a French text of at most 2,000 characters each; internal links
+/// `[[dbs:<space>:<key>]]` or `[[dbs:<space>:<key>|label]]` must name an object of the base.
+/// Returns whether the platform has one.
+fn description(t: &Table, at: &str, sources: &BTreeSet<String>, keys: &BTreeSet<String>, errors: &mut Vec<String>) -> bool {
+    let Some(d) = t.get("description").and_then(Value::as_table) else { return false };
+    let srcs: Vec<&str> = d.get("sources").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).collect();
+    if srcs.is_empty() { errors.push(format!("{at}: description needs `sources`")); }
+    for s in srcs { if !sources.contains(s) { errors.push(format!("{at}: description source {s:?} is not in the register")); } }
+    let date = d.get("updated").and_then(Value::as_str).unwrap_or_default();
+    let ok_date = date.len() == 10 && date.bytes().enumerate().all(|(i, b)| if i == 4 || i == 7 { b == b'-' } else { b.is_ascii_digit() });
+    if !ok_date { errors.push(format!("{at}: description needs `updated` (YYYY-MM-DD)")); }
+    for lang in ["en", "fr"] {
+        match d.get(lang).and_then(Value::as_str).map(str::trim) {
+            None | Some("") => errors.push(format!("{at}: description has no `{lang}` text")),
+            Some(text) => {
+                let n = text.chars().count();
+                if n > DESCRIPTION_MAX { errors.push(format!("{at}: description `{lang}` has {n} characters (at most {DESCRIPTION_MAX})")); }
+                let mut rest = text;
+                while let Some(i) = rest.find("[[") {
+                    let Some(j) = rest[i..].find("]]") else { errors.push(format!("{at}: description `{lang}` has an unclosed link")); break };
+                    let link = &rest[i + 2..i + j];
+                    let key = link.split('|').next().unwrap_or_default();
+                    if !keys.contains(key) { errors.push(format!("{at}: description `{lang}` links to {key:?}, not in the base")); }
+                    rest = &rest[i + j + 2..];
+                }
+            }
+        }
+    }
+    true
 }
 
 /// Published configurations (`[[loadout]]`, lot P10.107): a key, a name, items that are stores of
@@ -337,6 +379,13 @@ pub fn report(c: &Check) -> String {
         o += "\n## Plateformes par catégorie\n\n| Catégorie | P | C | E | I | P + C |\n|---|---|---|---|---|---|\n";
         for (k, x) in &c.categories { o += &format!("| {k} | {} | {} | {} | {} | {} |\n", x[0], x[1], x[2], x[3], pct(x)); }
     }
+    if !c.described.is_empty() {
+        // Two numbers per row only: the coverage table above is read by other tools.
+        o += "\n## Informations générales (descriptions, lot ML2)\n\n| Dossier | Décrites / plateformes |\n|---|---|\n";
+        let (mut d, mut n) = (0, 0);
+        for (f, x) in &c.described { o += &format!("| {f} | {} / {} |\n", x[0], x[1]); d += x[0]; n += x[1]; }
+        o += &format!("| **Total** | **{d} / {n}** |\n");
+    }
     if !c.errors.is_empty() { o += &format!("\n{} erreur(s) de contrôle : la base n'est pas valide.\n", c.errors.len()); }
     o
 }
@@ -391,6 +440,24 @@ mod tests {
         write(&root, "platforms/air/test-ship.toml", &bad);
         let all = check(&root).errors.join("\n");
         assert!(all.contains("`default` must be one of its members") && all.contains("carries no `count`"), "{all}");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn descriptions_are_checked() {
+        let root = fixture("desc");
+        let jet = std::fs::read_to_string(root.join("platforms/air/test-jet.toml")).unwrap();
+        let good = format!("{jet}\n[description]\nsources = [\"maker-sheet\"]\nupdated = \"2026-11-30\"\nen = \"A jet, like [[dbs:aircraft:test-jet|itself]].\"\nfr = \"Un avion.\"\n");
+        write(&root, "platforms/air/test-jet.toml", &good);
+        let c = check(&root);
+        assert!(c.errors.is_empty(), "{:?}", c.errors);
+        assert_eq!(c.described["platforms/air"], [1, 1]);
+        assert!(report(&c).contains("| **Total** | **1 / 1** |"));
+        let long = "x".repeat(DESCRIPTION_MAX + 1);
+        let bad = format!("{jet}\n[description]\nsources = [\"nowhere\"]\nupdated = \"30/11/2026\"\nen = \"{long}\"\nfr = \"Voir [[dbs:aircraft:missing]].\"\n");
+        write(&root, "platforms/air/test-jet.toml", &bad);
+        let all = check(&root).errors.join("\n");
+        for needle in ["not in the register", "YYYY-MM-DD", "at most 2000", "not in the base"] { assert!(all.contains(needle), "missing {needle:?} in\n{all}"); }
         let _ = std::fs::remove_dir_all(&root);
     }
 

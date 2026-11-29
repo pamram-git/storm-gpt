@@ -1530,7 +1530,8 @@ function drawGnss(v) {
 
 // ---- Territories (lot P12.6): blue, red and neutral land of the geopolitics, hidden by default ----
 const TERR = { on: (() => { try { return localStorage.getItem('storm.territories') === '1'; } catch { return false; } })(), data: null, at: 0, timer: null };
-const TERR_COL = ['#4a7fd4', '#d4524a', '#9a9a9a'];
+// Charter colours (P, 29/11/2026): friendly steel blue, hostile brick, neutral grey.
+const TERR_COL = ['#86a6bf', '#c9705f', '#8b9097'];
 
 function drawTerritories() {
   const map = SIM.map;

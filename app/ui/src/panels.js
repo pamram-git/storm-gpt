@@ -1351,8 +1351,21 @@ function photo(key) {
   const credit = t(p.illustration ? 'card.photo_illustration' : 'card.photo', p.author, p.license);
   return {
     thumb: PHOTO.thumb(p),
-    figure: `<figure class="photo">${PHOTO.thumb(p, 'big')}<figcaption title="${esc(p.title)} — ${esc(p.page)}">${esc(credit)}</figcaption></figure>`,
+    figure: platformInfo(p) + `<figure class="photo">${PHOTO.thumb(p, 'big')}<figcaption title="${esc(p.title)} — ${esc(p.page)}">${esc(credit)}</figcaption></figure>`,
   };
+}
+
+// General information of the platform (lot ML2, decision of P of 27/11/2026): a text of 2,000
+// characters at most just above the picture, in the language of the interface (English, then
+// French, as fallback), folded or unfolded as the player left it. Internal links
+// [[dbs:…|label]] show their label; [[dbs:…]] alone shows the last part of the key.
+function platformInfo(p) {
+  const d = p.description || {};
+  const text = d[I18N.lang] || d.en || d.fr;
+  if (!text) return '';
+  const open = OPTS.read('pinfo', '1') === '1';
+  const html = text.split(/\n\s*\n/).map((par) => `<p>${esc(par.trim()).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, k, l) => `<b>${l || k.split(':').pop()}</b>`)}</p>`).join('');
+  return `<details class="pinfo" ${open ? 'open' : ''} ontoggle="OPTS.write('pinfo', this.open ? '1' : '0')"><summary>${esc(t('card.general_info'))}</summary><div class="ptext">${html}</div></details>`;
 }
 // Rules of engagement: order keyword, key of the level, key of the button.
 const ROE_BUTTONS = [['free', 'roe.free', 'btn.roe_free'], ['tight', 'roe.tight', 'btn.roe_tight'], ['hold', 'roe.hold', 'btn.roe_hold']];

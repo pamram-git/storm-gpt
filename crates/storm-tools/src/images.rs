@@ -1,6 +1,7 @@
 //! Image folder shipped beside the application (lot P10.107): the platform pictures of
 //! storm-dbs (`images/<domain>/<key>.webp`) and an `index.json` that gives, for each engine key,
-//! the file and its credit (title, author, licence, source page). The pictures stay out of the
+//! the file and its credit (title, author, licence, source page), and the general information of
+//! the platform by language (lot ML2). The pictures stay out of the
 //! compiled base: the application shows one when the folder is there and nothing otherwise.
 
 use std::collections::BTreeMap;
@@ -28,6 +29,9 @@ struct Entry {
     page: String,
     /// A representative picture of a generic installation, not the object itself.
     illustration: bool,
+    /// General information of the platform (`[description]`, lot ML2), by language ("en", "fr").
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    description: BTreeMap<String, String>,
 }
 
 /// Copies the pictures of `dbs` into `out` and writes `out/index.json`; returns the number of
@@ -54,12 +58,19 @@ pub fn export(dbs: &Path, out: &Path) -> Result<(usize, u64), String> {
             index.insert(format!("dbs:{ns}:{key}"), Entry {
                 file: rel, title: s("title"), author: s("author"), license: s("license"), license_url: s("license_url"), page: s("page"),
                 illustration: i.get("illustration").and_then(Value::as_bool).unwrap_or(false),
+                description: descriptions(&t),
             });
         }
     }
     let json = serde_json::to_string_pretty(&index).map_err(|e| e.to_string())?;
     std::fs::write(out.join("index.json"), json).map_err(|e| format!("index.json: {e}"))?;
     Ok((index.len(), bytes))
+}
+
+/// The texts of `[description]` (lot ML2): one per language code of two letters.
+fn descriptions(t: &Table) -> BTreeMap<String, String> {
+    let Some(d) = t.get("description").and_then(Value::as_table) else { return BTreeMap::new() };
+    d.iter().filter(|(k, _)| k.len() == 2).filter_map(|(k, v)| v.as_str().map(|s| (k.clone(), s.trim().to_string()))).collect()
 }
 
 /// Credits page of storm-dbs (`reports/credits.md`, lot P10.10): one line per platform picture

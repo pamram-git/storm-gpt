@@ -31,6 +31,9 @@ pub struct PlatformImage {
     page: String,
     #[serde(default)]
     illustration: bool,
+    /// General information of the platform by language (lot ML2), when written.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    description: std::collections::BTreeMap<String, String>,
 }
 
 fn index(root: &Path) -> std::collections::BTreeMap<String, PlatformImage> {

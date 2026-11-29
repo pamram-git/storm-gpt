@@ -3847,7 +3847,7 @@ checksum = "ff7589a1859b09232522bb9edf076ca7fcf14ded96685d3fa629db73023ffbb7"
 
 [[package]]
 name = "storm-ai"
-version = "0.0.149"
+version = "0.0.150"
 dependencies = [
  "bincode",
  "serde",
@@ -3857,7 +3857,7 @@ dependencies = [
 
 [[package]]
 name = "storm-app"
-version = "0.0.149"
+version = "0.0.150"
 dependencies = [
  "serde",
  "serde_json",
@@ -3874,7 +3874,7 @@ dependencies = [
 
 [[package]]
 name = "storm-cli"
-version = "0.0.149"
+version = "0.0.150"
 dependencies = [
  "rayon",
  "serde",
@@ -3889,7 +3889,7 @@ dependencies = [
 
 [[package]]
 name = "storm-core"
-version = "0.0.149"
+version = "0.0.150"
 dependencies = [
  "bevy_ecs",
  "bincode",
@@ -3902,7 +3902,7 @@ dependencies = [
 
 [[package]]
 name = "storm-data"
-version = "0.0.149"
+version = "0.0.150"
 dependencies = [
  "bincode",
  "serde",
@@ -3910,7 +3910,7 @@ dependencies = [
 
 [[package]]
 name = "storm-geo"
-version = "0.0.149"
+version = "0.0.150"
 dependencies = [
  "bincode",
  "lz4_flex",
@@ -3920,7 +3920,7 @@ dependencies = [
 
 [[package]]
 name = "storm-scenario"
-version = "0.0.149"
+version = "0.0.150"
 dependencies = [
  "miniz_oxide 0.8.9",
  "serde",
@@ -3932,7 +3932,7 @@ dependencies = [
 
 [[package]]
 name = "storm-tools"
-version = "0.0.149"
+version = "0.0.150"
 dependencies = [
  "miniz_oxide 0.8.9",
  "rusqlite",
