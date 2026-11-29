@@ -239,6 +239,10 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                 (Sensor::Sigint, _) => t("log.intel_sigint", &[sat, &n]),
                 (Sensor::Ocean, _) => t("log.intel_ocean", &[sat, &n]),
                 (_, Io::Clouds) => t("log.intel_clouds", &[sat, &(p.request.unwrap_or(0) & 0x00ff_ffff).to_string()]),
+                // Lot P11.8: a pass lost to a laser or to jamming, a product without ground station.
+                (_, Io::Dazzled) => t("log.intel_dazzled", &[sat, &(p.request.unwrap_or(0) & 0x00ff_ffff).to_string()]),
+                (_, Io::Jammed) => t("log.intel_jammed", &[sat, &(p.request.unwrap_or(0) & 0x00ff_ffff).to_string()]),
+                (_, Io::NoStation) => t("log.intel_nostation", &[sat, &(p.request.unwrap_or(0) & 0x00ff_ffff).to_string()]),
                 _ => t("log.intel_ready", &[&p.id.to_string(), sat, &n]),
             };
             out.push(Line { tick: tick_of(p.ready), text, own: true, kind: "espace" });
@@ -260,6 +264,21 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
             for ev in e.satcom_jam().events.iter().filter(|ev| viewer.is_none_or(|v| ev.side == v)) {
                 let key = match ev.kind { S::Lost => "log.sat_lost", S::Returning => "log.sat_returning", S::Regained => "log.sat_regained", S::Abandoned => "log.sat_abandoned" };
                 out.push(Line { tick: ev.tick.0, text: t(key, &[&unit_name(ev.unit)]), own: true, kind: "espace" });
+            }
+            // Lot P11.8: counter-space, seen by the shooter's side (and the arbiter); a destroyed
+            // satellite is known to everyone.
+            use storm_core::engine::counterspace::CsKind;
+            for ev in e.counter_space().events.iter() {
+                let sat = sp.sats.get(ev.sat as usize).map(|s| s.name.clone()).unwrap_or_default();
+                let mine = viewer.is_none_or(|v| v == ev.side);
+                let (key, show) = match ev.kind {
+                    CsKind::Fired => ("log.cs_fired", mine),
+                    CsKind::Destroyed => ("log.cs_destroyed", true),
+                    CsKind::Missed => ("log.cs_missed", mine),
+                    CsKind::Dazzled => ("log.cs_dazzled", mine),
+                    CsKind::Jammed => ("log.cs_jammed", mine),
+                };
+                if show { out.push(Line { tick: ev.tick.0, text: t(key, &[&sat, &unit_name(ev.unit)]), own: mine, kind: "espace" }); }
             }
             // Lot P11.7: early warnings of ballistic missile launches given to the viewer's side.
             for w in e.early_warning().warnings.iter().filter(|w| viewer.is_none_or(|v| w.side == v)) {

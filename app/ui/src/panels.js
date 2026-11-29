@@ -547,7 +547,7 @@ function IntelTab() {
     ${prods.length ? html`<table class="tbl"><thead><tr><th>${t('intel.col.num')}</th><th>${t('intel.col.sat')}</th><th>${t('intel.col.shot')}</th><th>${t('intel.col.objects')}</th></tr></thead>
       <tbody>${prods.map((p) => html`<tr onClick=${() => openProduct(p.id)}><td class="num">${p.id}</td><td>${p.sat}<br/><small>${t(`intel.sensor.${p.sensor}`)}${p.night ? ` · ${t('intel.ir')}` : ''}</small></td>
         <td>${spHm(p.shot)}<br/><small>${t('intel.received', spHm(p.ready))}</small></td>
-        <td>${p.outcome === 'clouds' ? t('intel.clouds') : p.sensor === 'sigint' ? t('intel.emitters', p.objects.length) : p.sensor === 'ocean' ? t('intel.ships', p.objects.length) : t('intel.counts', p.counts[0], p.counts[1], p.counts[2])}</td></tr>`)}</tbody></table>` : html`<div class="empty">${t('intel.no_product')}</div>`}
+        <td>${p.outcome !== 'ok' ? t('intel.' + p.outcome) : p.sensor === 'sigint' ? t('intel.emitters', p.objects.length) : p.sensor === 'ocean' ? t('intel.ships', p.objects.length) : t('intel.counts', p.counts[0], p.counts[1], p.counts[2])}</td></tr>`)}</tbody></table>` : html`<div class="empty">${t('intel.no_product')}</div>`}
   </div>`;
 }
 
@@ -573,7 +573,7 @@ function ProductPanel() {
       <tr><th>${t('intel.k.shot')}</th><td>${spHm(p.shot)} UTC · ${t('intel.received', spHm(p.ready))}${p.request != null ? ` · ${t('intel.k.request', p.request)}` : ''}</td></tr>
       <tr><th>${t('intel.k.scene')}</th><td>${fmtNum(p.lat, 3)}° ${fmtNum(p.lon, 3)}° · ${p.sensor === 'sigint' ? t('intel.reach', n0(p.radius_km)) : p.sensor === 'ocean' ? t('intel.ocean_swath', n0(2 * p.radius_km)) : t('intel.radius', fmtNum(p.radius_km, 1), fmtNum(p.asked_km, 1))}</td></tr>
       ${p.sensor === 'sigint' ? html`<tr><th>${t('intel.k.res')}</th><td>${t('intel.sigint_error', n0(p.resolution / 1000))}</td></tr>` : p.sensor === 'ocean' ? html`<tr><th>${t('intel.k.res')}</th><td>${t('intel.ocean_error', n0(p.resolution))}</td></tr>` : html`<tr><th>${t('intel.k.res')}</th><td>${fmtNum(p.resolution, 2)} m · ${t('intel.elev', Math.round(p.elev))} · ${t('intel.cloud', Math.round(p.cloud * 100))}</td></tr>`}
-      <tr><th>${t('intel.k.result')}</th><td>${p.outcome === 'clouds' ? t('intel.clouds_long') : p.sensor === 'sigint' ? t('intel.emitters', p.objects.length) : p.sensor === 'ocean' ? t('intel.ships', p.objects.length) : t('intel.counts', p.counts[0], p.counts[1], p.counts[2])}</td></tr>
+      <tr><th>${t('intel.k.result')}</th><td>${p.outcome !== 'ok' ? t('intel.' + p.outcome + '_long') : p.sensor === 'sigint' ? t('intel.emitters', p.objects.length) : p.sensor === 'ocean' ? t('intel.ships', p.objects.length) : t('intel.counts', p.counts[0], p.counts[1], p.counts[2])}</td></tr>
     </table><button class="mini" onClick=${centre}>${t('intel.centre')}</button></div>
     ${p.sensor === 'optical' || p.sensor === 'radar' ? html`<${Imagery} p=${p} />` : ''}
     ${p.objects.length ? html`<table class="tbl"><thead><tr><th>${t('intel.col.what')}</th><th>${t('intel.col.class')}</th><th>${t('intel.col.pos')}</th><th>${t('intel.col.err')}</th></tr></thead>
@@ -591,6 +591,24 @@ function Imagery({ p }) {
   useEffect(() => { if (el) return STORM_IMAGERY.mount(el, p, notes); return undefined; }, [el, p.id, notes]);
   return html`<div class="imagery"><div class="img-tools"><label><input type="checkbox" checked=${notes} onChange=${(e) => setNotes(e.target.checked)} /> ${t('intel.notes')}</label>
     <small>${t('intel.img_note')}</small></div><div class=${`img ${p.sensor} ${p.night ? 'night' : ''} ${p.outcome}`} ref=${setEl}></div></div>`;
+}
+
+// Lot P11.8: counter-space of the player's side: rule "space weapons", anti-satellite launchers.
+function CounterSpace({ v }) {
+  const [aim, setAim] = useState({});
+  const setRoe = (level) => invoke('sim_space_roe', { seq: 0, level }).catch((e) => report('roe', e));
+  const targets = v.sats.filter((s) => s.side >= 0 && s.side !== v.viewer).sort((a, b) => a.name.localeCompare(b.name));
+  const fire = (a) => { const sat = Number(aim[a.unit] ?? (targets[0] && targets[0].i)); if (Number.isFinite(sat)) invoke('sim_asat_target', { seq: 0, unit: a.unit, sat }).catch((e) => report('asat', e)); };
+  const cancel = (o) => invoke('sim_asat_cancel', { seq: 0, id: o.id }).catch((e) => report('asat', e));
+  return html`<div class="cs"><div class="lab">${t('cs.title')}</div>
+    <div class="tools"><span title=${t('cs.roe_tip')}>${t('cs.roe')}</span>
+      <span class="seg">${['cs.roe0', 'cs.roe1', 'cs.roe2'].map((k, i) => html`<button class=${v.roe === i ? 'on' : ''} onClick=${() => setRoe(i)}>${t(k)}</button>`)}</span></div>
+    ${v.asats.map((a) => html`<div class="tools"><b>${a.name}</b><small>${t('cs.rounds', a.rounds)}</small>
+      ${a.rounds > 0 ? html`<select value=${aim[a.unit] ?? ''} onChange=${(e) => setAim({ ...aim, [a.unit]: e.target.value })}>${targets.map((s) => html`<option value=${s.i}>${s.name} (${n0(s.alt / 1000)} km)</option>`)}</select>
+        <button class="mini" title=${t('cs.fire_tip')} onClick=${() => fire(a)}>${t('cs.fire')}</button>` : ''}</div>`)}
+    ${v.orders.map((o) => html`<div class="tools"><small>${t('cs.order', o.id, o.sat_name)} : ${t(`cs.state.${o.state}`)}${o.state === 'flying' ? ` (${spHm(o.hit_at)})` : ''}</small>
+      ${o.state === 'waiting' ? html`<button class="mini" onClick=${() => cancel(o)}>${t('cs.cancel')}</button>` : ''}</div>`)}
+    ${v.destroyed.length ? html`<div class="warn">${t('cs.destroyed', v.destroyed.join(', '))}</div>` : ''}</div>`;
 }
 
 function SatsTab() {
@@ -644,6 +662,7 @@ function SatsTab() {
       <label title=${t('space.onmap_tip')}><input type="checkbox" checked=${onMap} onChange=${(e) => setMapOnly(e.target.checked)} /> ${t('space.onmap')}</label>
       <button class="mini" onClick=${help}>?</button></div>
     ${up ? html`<div class="warn">${t('space.upcoming', up)}</div>` : ''}
+    <${CounterSpace} v=${v} />
     <div class="lab">${t('space.timeline')}</div>
     <svg class="frise" width=${LW + W + 6} height=${H}>
       ${hours.map((h) => html`<line x1=${x(h)} x2=${x(h)} y1="0" y2=${H - 12} class="grid" /><text x=${x(h)} y=${H - 2} class="hr" text-anchor="middle">${spHm(h)}</text>`)}

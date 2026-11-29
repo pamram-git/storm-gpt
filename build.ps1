@@ -35,24 +35,26 @@ $Base = Join-Path $Root 'data\base\storm-base-osint.bin'
 $Versions = 'P:\Mes projets\claude\STORM\versions'
 # Expected fingerprints (see the lot fiches); update when a lot changes them on purpose.
 $BenchHash = '212722c3450212c3'
-$DemoHash = '55dfa0b786630cf4'
+$DemoHash = 'aa74c4612c2092a3'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 $ScenarioHashes = [ordered]@{
-  'crepuscule-baltique' = 'b7c1f67e6f5b008f'; 'frappe-antinavire' = '9f2a819dbf71d24a'; 'frappe-mixte' = 'a8a2858da1fe8483'
-  'groupe-aeronaval' = '9b16557bae9a0685'; 'ia-kaliningrad' = 'a8161eddf84be169'; 'raid-baltique' = 'ac2a0ae017bab70f'
-  'raid-sebastopol' = 'ec0570b65a58daf1'; 'reseaux-baltique' = '406001aa49fc49d8'; 'suwalki-bataillon' = '5d325f09902ddb34'
-  'test-ia-contre-ia' = '417b26e161f7a2dc'; 'tempete-baltique' = '02fd7d9235bd9824'
+  'crepuscule-baltique' = 'fe917e3fab6870d9'; 'frappe-antinavire' = '9f2a819dbf71d24a'; 'frappe-mixte' = 'a8a2858da1fe8483'
+  'groupe-aeronaval' = '9b16557bae9a0685'; 'ia-kaliningrad' = '88d50ae88307b78a'; 'raid-baltique' = 'ac2a0ae017bab70f'
+  'raid-sebastopol' = 'beea47255e14f7f4'; 'reseaux-baltique' = '41fe6aec3083e303'; 'suwalki-bataillon' = '4bf4ea380ba995d7'
+  'test-ia-contre-ia' = '0d943618b482bf92'; 'tempete-baltique' = '38e8965b3a7a237f'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '4cf889b483f06e4e'; 'tempete-baltique' = 'ccdb8886287078c0'; 'raid-sebastopol' = '312d183963d791fc' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '5e9d495ebeaf1413'; 'tempete-baltique' = '940d48ef03d4908f'; 'raid-sebastopol' = 'c104b41f243aad6c' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
-$IntelHash = '8e9ce9e6c39accf0'
+$IntelHash = '99666f46ea3baa2a'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).
-$GnssHash = 'c2dc31e9b639d0d2'
+$GnssHash = '4c0a2308ebdf8d80'
 # Satellite communications jamming (lot P11.6.i): MQ-9A and three Magura against a Tirada-2 (storm satcom-demo).
-$SatcomHash = '834439133b5b09f2'
+$SatcomHash = 'c7d2346e163a6cf4'
 # Early warning of ballistic launches (lot P11.7): Iskander against a Patriot battery, 4 seeds (storm warning-demo).
-$WarningHash = '4075dbc8b58b0a2a'
+$WarningHash = '8254546bf2302397'
+# Counter-space (lot P11.8): Nudol, Peresvet and Tirada-2S against blue imaging requests, three rules (storm counterspace-demo).
+$CounterHash = 'e2358b70d0a172b1'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 function Run($exe, [string[]]$arguments) {
@@ -206,6 +208,14 @@ try {
     else {
       $got = if ($text -match 'fingerprint ([0-9a-f]+)') { $Matches[1] } else { '?' }
       Write-Host ("  {0,-22} {1}  ÉCART (attendue {2})" -f 'warning-demo', $got, $WarningHash) -ForegroundColor Red; $ok = $false
+    }
+
+    Step 'Contre-espace (storm counterspace-demo)'
+    $text = (& (Join-Path $bin 'storm.exe') counterspace-demo $Base) -join "`n"
+    if ($text -match "fingerprint $CounterHash") { Write-Host ("  {0,-22} {1}  ok" -f 'counterspace-demo', $CounterHash) -ForegroundColor Green }
+    else {
+      $got = if ($text -match 'fingerprint ([0-9a-f]+)') { $Matches[1] } else { '?' }
+      Write-Host ("  {0,-22} {1}  ÉCART (attendue {2})" -f 'counterspace-demo', $got, $CounterHash) -ForegroundColor Red; $ok = $false
     }
 
     if (Test-Path $Base) {

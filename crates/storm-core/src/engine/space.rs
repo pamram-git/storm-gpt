@@ -307,6 +307,8 @@ impl Engine {
     pub(crate) fn rebuild_space(&mut self) -> Result<(), String> {
         let recs = self.world.resource::<Space>().sats.iter().map(|s| satrec(&s.orbit)).collect::<Result<Vec<_>, _>>()?;
         self.world.resource_mut::<SpaceCache>().0 = recs;
+        // Lot P11.8: the satellites destroyed stay lost.
+        self.reapply_destroyed();
         Ok(())
     }
 
@@ -394,6 +396,8 @@ impl Engine {
         self.run_gnss_drift();
         // Lot P11.6.e/f: satellite communications jamming, drones steered by satellite.
         self.run_satcom();
+        // Lot P11.8: anti-satellite orders.
+        self.run_counterspace();
         // Lot P11.4: shots, products, electronic intelligence.
         self.run_space_intel();
     }

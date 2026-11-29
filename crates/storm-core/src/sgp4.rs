@@ -53,6 +53,8 @@ pub struct TleError(pub String);
 #[derive(Clone, Debug, Default)]
 pub struct Satrec {
     pub satnum: u32,
+    /// Destroyed in the scenario (lot P11.8): no position any more.
+    pub lost: bool,
     /// Epoch as a Julian date, split for precision (whole days + fraction).
     pub epoch_jd: f64,
     pub epoch_fr: f64,
@@ -269,6 +271,7 @@ impl Satrec {
 
     /// Position (km) and velocity (km/s) in the TEME frame, `tsince` minutes after the epoch.
     pub fn propagate(&self, tsince: f64) -> Result<([f64; 3], [f64; 3]), Sgp4Error> {
+        if self.lost { return Err(Sgp4Error::Decayed); }
         let xke = xke();
         let temp4 = 1.5e-12;
         let vkmpersec = RADIUS_EARTH_KM * xke / 60.0;

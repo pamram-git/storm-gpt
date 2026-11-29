@@ -64,6 +64,8 @@ fn out_of_action(root: &Path, name: &str) -> Result<Traced<Structure>, String> {
     let function = match name {
         "runway" => StructureFn::Runway, "aircraft-shelter" => StructureFn::AircraftShelter, "hangar" => StructureFn::Hangar,
         "fuel-tank" => StructureFn::FuelTank, "warehouse" => StructureFn::Depot, "industrial-building" => StructureFn::Industrial,
+        // Lot P11.8: a satellite ground station (its loss delays the products of its side).
+        "satellite-ground-station" => StructureFn::Industrial,
         "barracks" => StructureFn::Barracks, "command-bunker" => StructureFn::Command, "ground-system" => StructureFn::GroundSystem,
         x => return Err(format!("out-of-action: unknown type {x}")),
     };
@@ -457,9 +459,10 @@ fn sensor(t: &Table) -> Sensor {
         };
     }
     // Lot P11.6.e: a satellite communications jammer, its radius on the terminals in range_max.
-    if s(t, "kind") == "satcom-jammer" {
+    // Lot P11.8: counter-space, their ceiling (m) in range_max.
+    if matches!(s(t, "kind"), "satcom-jammer" | "asat-missile" | "laser-dazzler") {
         return Sensor {
-            key: format!("dbs:sensor:{}", s(t, "key")), name: s(t, "name").to_string(), kind: "satcom-jammer".into(),
+            key: format!("dbs:sensor:{}", s(t, "key")), name: s(t, "name").to_string(), kind: s(t, "kind").into(),
             range_max: traced(t, "range_max"), peak_power: traced(t, "peak_power"), frequency: None, detail: None, reference_range: None,
         };
     }

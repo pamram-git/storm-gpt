@@ -1,6 +1,6 @@
 # Espace et satellites
 
-Depuis le lot P11, les satellites existent dans STORM : on voit passer ceux de son camp et, s'ils sont publics, ceux de l'adversaire. On peut **observer** les orbites et les passages, recevoir des alertes, et **demander des prises de vue** à ses satellites d'imagerie (P11.4). Le brouillage GNSS, les communications par satellite et l’alerte avancée sont décrits plus bas.
+Depuis le lot P11, les satellites existent dans STORM : on voit passer ceux de son camp et, s'ils sont publics, ceux de l'adversaire. On peut **observer** les orbites et les passages, recevoir des alertes, et **demander des prises de vue** à ses satellites d'imagerie (P11.4). Le brouillage GNSS, les communications par satellite, l’alerte avancée et le contre-espace sont décrits plus bas.
 
 ## Activer l'espace
 
@@ -118,3 +118,12 @@ La fiche d'unité indique l'état **GNSS** des drones, des navires et des unité
 - **Point de lancement** : localisé à **2 km près** environ ; il devient un contact terrestre de votre camp, que vous pouvez frapper (ordre d'attaque : contre-batterie). Le journal l'annonce (filtre « Espace »).
 - **Temps › Arrêts automatiques › Tir balistique détecté** met la simulation en pause à chaque alerte (activé par défaut).
 - **L'IA** répond à une alerte par une contre-batterie : l'unité terrestre la plus proche qui peut atteindre le point de lancement (artillerie, roquettes, missiles) reçoit l'ordre de le frapper, si elle est joignable par le réseau.
+
+## Contre-espace
+
+- **Règle d'engagement « armes spatiales »** (panneau Espace, section Contre-espace ; dans le scénario : `[space]` puis `roe = { red = "tout" }`) : **interdites** (par défaut), **réversibles seulement** (laser d'éblouissement, brouillage des satellites d'observation), **tout** (missile antisatellite en plus).
+- **Missile antisatellite** (Nudol, camp rouge seulement) : choisissez le satellite et cliquez **Viser**. Le lanceur tire de lui-même au prochain passage à portée (satellite sous 480 km d'altitude et à plus de 10° au-dessus du lanceur à l'arrivée du missile, 5 min après le tir). Touché (8 chances sur 10), le satellite est **détruit** pour les deux camps : plus de passages, plus d'images, plus de couverture. Un missile par lanceur. Pas de débris dans cette version.
+- **Laser d'éblouissement** (Peresvet) : un satellite optique (200 à 1 100 km d'altitude) qui prend une image à moins de **90 km** du laser ne rapporte rien ; ce passage est perdu, la demande est replanifiée. Le bouton **Brouillage** de la fiche l'allume ou l'éteint.
+- **Brouillage des satellites d'observation** : un brouilleur de communications par satellite allumé (Tirada-2S) dans la scène d'une prise de vue (rayon de la scène plus sa portée) fait perdre ce passage, radar comme optique.
+- **Stations sol** (installation « Station sol de satellites » placée par le scénario) : si une partie des stations d'un camp est détruite ou hors service, ses produits arrivent **2 h** plus tard ; si toutes le sont, il n'en reçoit plus. Un camp sans station dans le scénario n'est pas concerné.
+- Le journal (filtre « Espace ») annonce les tirs, les satellites détruits et les prises de vue perdues.

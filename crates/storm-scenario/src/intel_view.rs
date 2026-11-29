@@ -146,7 +146,7 @@ pub fn view(e: &Engine, base: &Base, viewer: Option<u8>, max: usize, lang: Lang)
         v.products.push(ProductView { id: p.id, side: p.side, request: p.request.map(|r| r & 0x00ff_ffff), sat: sat.name.clone(), system,
             sensor: sensor_key(p.sensor), shot: p.shot, ready: p.ready, lat: p.lat / DEG, lon: p.lon / DEG, radius_km: p.radius / 1000.0,
             asked_km: p.asked / 1000.0, resolution: p.resolution, night: p.night, cloud: p.cloud, elev: p.elev / DEG,
-            outcome: if p.outcome == Outcome::Clouds { "clouds" } else { "ok" }, season, snow, counts, objects });
+            outcome: match p.outcome { Outcome::Clouds => "clouds", Outcome::Dazzled => "dazzled", Outcome::Jammed => "jammed", Outcome::NoStation => "nostation", Outcome::Ok => "ok" }, season, snow, counts, objects });
     }
     v
 }

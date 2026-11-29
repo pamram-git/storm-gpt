@@ -120,7 +120,7 @@
     let map = null, dead = false;
     const markers = [];
     el.textContent = '';
-    if (p.outcome === 'clouds') { el.innerHTML = `<div class="fog">${t('intel.clouds_long')}</div>`; return () => { el.textContent = ''; }; }
+    if (p.outcome !== 'ok') { el.innerHTML = `<div class="fog">${t('intel.' + p.outcome + '_long')}</div>`; return () => { el.textContent = ''; }; }
     load().then(({ ml, geo }) => {
       if (dead) return;
       const R = Math.max(500, p.radius_km * 1000);

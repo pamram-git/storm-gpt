@@ -153,7 +153,16 @@ pub struct SeenObject {
 
 /// Why a shot gave nothing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Outcome { Ok, Clouds }
+pub enum Outcome {
+    Ok,
+    Clouds,
+    /// Lot P11.8: an optical satellite dazzled by a laser.
+    Dazzled,
+    /// Lot P11.8: the satellite's links jammed over the scene.
+    Jammed,
+    /// Lot P11.8: no ground station of the side left to receive it.
+    NoStation,
+}
 
 /// A product: the shot, its conditions and what it holds. Visible to its side from `ready`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -389,16 +398,26 @@ impl Engine {
         let radius = r.radius.min(0.5 * c.swath.unwrap_or(2.0 * r.radius));
         let id = self.world.resource::<SpaceIntel>().next_product;
         let delay = self.intel_delay(r.priority);
-        let objects = if clouded { Vec::new() } else { self.look_at(r.side, sensor, r.lat, r.lon, radius, res, p.night, id) };
-        let product = Product { id, side: r.side, request: Some(r.id), sat: p.sat, sensor, shot: p.t, ready: p.t + delay,
-            lat: r.lat, lon: r.lon, radius, asked: r.radius, resolution: res, night: p.night, cloud, elev: p.elev,
-            outcome: if clouded { Outcome::Clouds } else { Outcome::Ok }, objects };
+        // Lot P11.8: counter-space (laser, jamming) and the side's ground stations.
+        let countered = if clouded { None } else { self.shot_countered(r.side, p.sat, sensor == Sensor::Optical, r.lat, r.lon, radius, p.t) };
+        let station = self.station_delay(r.side);
+        let outcome = if clouded { Outcome::Clouds } else { match (countered, station) {
+            (Some(super::counterspace::CsKind::Dazzled), _) => Outcome::Dazzled,
+            (Some(_), _) => Outcome::Jammed,
+            (None, None) => Outcome::NoStation,
+            (None, Some(_)) => Outcome::Ok,
+        } };
+        let objects = if outcome == Outcome::Ok { self.look_at(r.side, sensor, r.lat, r.lon, radius, res, p.night, id) } else { Vec::new() };
+        let product = Product { id, side: r.side, request: Some(r.id), sat: p.sat, sensor, shot: p.t, ready: p.t + delay + station.unwrap_or(0.0),
+            lat: r.lat, lon: r.lon, radius, asked: r.radius, resolution: res, night: p.night, cloud, elev: p.elev, outcome, objects };
+        // A lost pass (clouds, laser, jamming) is planned again; a product without station is lost.
+        let lost = matches!(outcome, Outcome::Clouds | Outcome::Dazzled | Outcome::Jammed);
         let mut si = self.world.resource_mut::<SpaceIntel>();
         si.next_product += 1;
         si.products.push(product);
         let q = &mut si.requests[i];
-        if clouded { q.clouded += 1; q.plan = None; } else { q.state = ReqState::Done { product: id }; }
-        (r.side, !clouded)
+        if lost { if clouded { q.clouded += 1; } q.plan = None; } else { q.state = ReqState::Done { product: id }; }
+        (r.side, !lost)
     }
 
     /// One look at the scene: every unit of the other sides inside, made out by the pixels across
@@ -505,6 +524,9 @@ impl Engine {
         let mut next = self.world.resource::<SpaceIntel>().next_product;
         let delay = self.intel_delay(SIGINT_PRIORITY);
         for (sat, side, mid, sensor, aos, los) in todo {
+            // Lot P11.8: no ground station of the side left, no product; some lost, later.
+            let Some(late) = self.station_delay(side) else { continue };
+            let delay = delay + late;
             let Some(p_ecef) = ecef(&self.world.resource::<SpaceCache>().0[sat as usize], mid) else { continue };
             let pos = super::space::geodetic(p_ecef);
             // Electronic intelligence.

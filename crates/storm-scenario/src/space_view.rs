@@ -58,7 +58,24 @@ pub struct SpaceView {
     /// its track for the next ten minutes, when the base gives a swath.
     pub horizon: Vec<[f64; 2]>,
     pub swath: Vec<[f64; 2]>,
+    /// Lot P11.8: rule "space weapons" of the viewer's side (0 forbidden, 1 reversible, 2 all),
+    /// its anti-satellite launchers and orders, the satellites destroyed.
+    pub roe: u8,
+    /// Side of the viewer (−1 for the arbiter).
+    pub viewer: i8,
+    pub asats: Vec<AsatView>,
+    pub orders: Vec<AsatOrderView>,
+    pub destroyed: Vec<String>,
 }
+
+/// An anti-satellite launcher of the viewer's side (lot P11.8).
+#[derive(Clone, Debug, Serialize)]
+pub struct AsatView { pub unit: u32, pub name: String, pub rounds: u8 }
+
+/// An anti-satellite order of the viewer's side: state `waiting`, `flying`, `hit`, `missed`,
+/// `cancelled`, `void`.
+#[derive(Clone, Debug, Serialize)]
+pub struct AsatOrderView { pub id: u32, pub unit: u32, pub sat: u32, pub sat_name: String, pub state: &'static str, pub hit_at: f64 }
 
 /// Ring of points at an angular radius `ang` (rad) around (lat, lon) (rad), as [lon, lat] degrees.
 fn cap(lat: f64, lon: f64, ang: f64) -> Vec<[f64; 2]> {
@@ -102,8 +119,28 @@ pub fn view(e: &Engine, base: &Base, viewer: Option<u8>, families: &[String], tr
     let sp = e.space();
     let (now, start) = (e.now_unix(), e.start());
     let mut v = SpaceView { enabled: sp.enabled, now, start, point: [sp.lon / DEG, sp.lat / DEG], elements_date: sp.elements_date.clone(),
-        notes: sp.notes.clone(), sats: Vec::new(), passes: Vec::new(), upcoming: Vec::new(), horizon: Vec::new(), swath: Vec::new() };
+        notes: sp.notes.clone(), sats: Vec::new(), passes: Vec::new(), upcoming: Vec::new(), horizon: Vec::new(), swath: Vec::new(),
+        roe: 0, viewer: viewer.map_or(-1, |x| x as i8), asats: Vec::new(), orders: Vec::new(), destroyed: Vec::new() };
     if !sp.enabled { return v; }
+    // Lot P11.8: counter-space of the viewer (the arbiter sees the red side's, which alone has it).
+    {
+        use storm_core::engine::counterspace::AsatState;
+        let cs = e.counter_space();
+        let side = viewer.unwrap_or(1);
+        v.roe = cs.roe_of(side) as u8;
+        let name = |id: storm_core::engine::UnitId| e.unit(id).and_then(|u| base.platforms.get(u.platform as usize)).map(|p| p.name.clone()).unwrap_or_default();
+        for (id, a) in &cs.asats {
+            if e.unit(*id).is_some_and(|u| u.alive && u.side == side) { v.asats.push(AsatView { unit: id.0, name: name(*id), rounds: a.rounds }); }
+        }
+        for o in cs.orders.iter().filter(|o| o.side == side) {
+            let (state, hit_at) = match o.state {
+                AsatState::Waiting => ("waiting", 0.0), AsatState::Flying { hit_at } => ("flying", hit_at), AsatState::Hit => ("hit", 0.0),
+                AsatState::Missed => ("missed", 0.0), AsatState::Cancelled => ("cancelled", 0.0), AsatState::Void => ("void", 0.0),
+            };
+            v.orders.push(AsatOrderView { id: o.id, unit: o.unit.0, sat: o.sat, sat_name: sp.sats.get(o.sat as usize).map(|s| s.name.clone()).unwrap_or_default(), state, hit_at });
+        }
+        v.destroyed = cs.destroyed.iter().filter_map(|i| sp.sats.get(*i as usize)).map(|s| s.name.clone()).collect();
+    }
     let pos = e.satellite_positions();
     let above: std::collections::BTreeSet<u32> = sp.passes.iter().filter(|p| p.aos <= now && p.los >= now).map(|p| p.sat).collect();
     for (i, s) in sp.sats.iter().enumerate() {

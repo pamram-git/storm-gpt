@@ -796,3 +796,108 @@ fn ai_answers_an_early_warning_with_counter_battery() {
     assert_eq!(e.attack_of(h), Some(w.contact), "the HIMARS strikes the launch point");
     assert!(e.decisions().iter().any(|d| d.text.contains("counter_battery")));
 }
+
+/// Lot P11.8: a Nudol and a Peresvet (red) in Kaliningrad, a blue ground station, the rules of
+/// engagement given.
+fn counter_world(roe: &str, stations: usize) -> (storm_scenario::file::Loaded, storm_core::engine::UnitId, storm_core::engine::UnitId) {
+    let mut st = String::new();
+    for k in 0..stations { st += &format!("[[unit]]\nname = \"Station {k}\"\nplatform = \"dbs:facility:satellite-ground-station\"\nside = \"blue\"\nlat = {}\nlon = 17.0\n", 54.0 + k as f64); }
+    let t = format!("[scenario]\nname = \"counter-space\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = 3\n\
+        [space]\nroe = {{ red = \"{roe}\" }}\n\
+        [[unit]]\nname = \"Nudol\"\nplatform = \"dbs:ground:nudol\"\nside = \"red\"\nlat = 54.70\nlon = 20.50\n\
+        [[unit]]\nname = \"Peresvet\"\nplatform = \"dbs:ground:peresvet\"\nside = \"red\"\nlat = 54.75\nlon = 20.60\n\
+        [[unit]]\nname = \"Leopard\"\nplatform = \"dbs:ground:leopard-2a6\"\nside = \"blue\"\nlat = 54.2\nlon = 22.6\n{st}");
+    let l = load_with(&t, &base(), LoadOptions { space: true }).unwrap();
+    let id = |n: &str| storm_core::engine::UnitId(*l.names.iter().find(|(_, v)| v.as_str() == n).unwrap().0);
+    let (n, p) = (id("Nudol"), id("Peresvet"));
+    (l, n, p)
+}
+
+/// A blue satellite that comes below `ceiling` within a day, by index.
+fn low_blue_sat(e: &Engine, ceiling: f64) -> Option<u32> {
+    let t0 = e.now_unix();
+    e.space().sats.iter().enumerate().filter(|(_, s)| s.side == Some(0) && s.family() == "isr")
+        .find(|(i, _)| e.satellite_track(*i, t0, t0 + 6.0 * 3600.0, 600.0).iter().flatten().any(|p| p.alt < ceiling)).map(|(i, _)| i as u32)
+}
+
+#[test]
+fn asat_waits_for_its_rule_then_fires_at_the_next_pass_in_reach() {
+    use storm_core::engine::{counterspace::{AsatState, CsKind}, Command};
+    use storm_core::time::Tick;
+    let (l, n, _) = counter_world("reversibles", 0);
+    let mut e = l.engine;
+    let sat = low_blue_sat(&e, 470_000.0).expect("a blue satellite below 470 km");
+    e.submit(Command::AsatTarget { unit: n, sat });
+    e.run_until(Tick(100 * 3600 * 3));
+    let o = e.counter_space().orders[0];
+    assert_eq!(o.state, AsatState::Waiting, "not under 'reversible only'");
+    e.submit(Command::SetSpaceRoe { side: 1, level: 2 });
+    e.run_until(Tick(100 * 3600 * 27));
+    let o = e.counter_space().orders[0];
+    assert!(matches!(o.state, AsatState::Hit | AsatState::Missed), "{:?}", o.state);
+    assert!(e.counter_space().events.iter().any(|ev| ev.kind == CsKind::Fired));
+    if o.state == AsatState::Hit {
+        assert!(e.satellite_destroyed(sat));
+        assert!(e.satellite_positions()[sat as usize].is_none(), "no position any more");
+        assert!(!e.space().passes.iter().any(|p| p.sat == sat && p.aos > e.now_unix()), "no future pass");
+        let snap = Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap();
+        let r = Engine::from_snapshot(&snap).unwrap();
+        assert!(r.satellite_positions()[sat as usize].is_none(), "still lost after a save");
+    }
+    // Only one missile per launcher: a new order is refused.
+    let before = e.counter_space().orders.len();
+    if let Some(other) = low_blue_sat(&e, 470_000.0) { e.submit(Command::AsatTarget { unit: n, sat: other }); }
+    e.run_until(Tick(e.tick().0 + 200));
+    assert_eq!(e.counter_space().orders.len(), before);
+}
+
+#[test]
+fn laser_dazzles_optical_shots_near_it_only_when_allowed() {
+    use storm_core::engine::counterspace::CsKind;
+    for (roe, expect) in [("interdites", None), ("reversibles", Some(CsKind::Dazzled))] {
+        let (l, _, p) = counter_world(roe, 0);
+        let mut e = l.engine;
+        let optical = e.space().sats.iter().position(|s| s.side == Some(0) && s.category == "imint-optical-satellite").expect("a blue optical satellite") as u32;
+        let u = e.unit(p).unwrap();
+        let now = e.now_unix();
+        // A shot 50 km from the laser, another 150 km away (outside its 90 km).
+        assert_eq!(e.shot_countered(0, optical, true, u.lat + 0.45 * storm_core::math::DEG, u.lon, 5_000.0, now), expect, "{roe}");
+        assert_eq!(e.shot_countered(0, optical, true, u.lat + 1.35 * storm_core::math::DEG, u.lon, 5_000.0, now), None, "{roe}: far");
+        assert_eq!(e.shot_countered(0, optical, false, u.lat, u.lon, 5_000.0, now), None, "{roe}: not optical, no jammer");
+    }
+}
+
+#[test]
+fn satcom_jammer_spoils_the_shots_over_it_when_allowed() {
+    use storm_core::engine::{counterspace::CsKind, Command};
+    use storm_core::time::Tick;
+    let (l, [i, _, _, _]) = satcom_world(false);
+    let mut e = l.engine;
+    e.submit(Command::SetJamming { unit: i, on: true });
+    e.run_until(Tick(e.tick().0 + 2));
+    let radar = e.space().sats.iter().position(|s| s.side == Some(0) && s.category == "imint-radar-satellite").expect("a blue radar satellite") as u32;
+    let u = e.unit(i).unwrap();
+    let now = e.now_unix();
+    assert_eq!(e.shot_countered(0, radar, false, u.lat, u.lon, 5_000.0, now), None, "forbidden by default");
+    e.set_space_roe(1, storm_core::engine::counterspace::SpaceRoe::Reversible);
+    assert_eq!(e.shot_countered(0, radar, false, u.lat, u.lon, 5_000.0, now), Some(CsKind::Jammed));
+}
+
+#[test]
+fn ground_stations_delay_then_stop_the_products() {
+    let (l, _, _) = counter_world("interdites", 2);
+    let e = l.engine;
+    let st: Vec<storm_core::engine::UnitId> = e.counter_space().stations.keys().copied().collect();
+    assert_eq!(st.len(), 2);
+    assert_eq!(e.station_delay(0), Some(0.0));
+    assert_eq!(e.station_delay(1), Some(0.0), "a side without station is not affected");
+    let kill = |e: &Engine, ids: &[storm_core::engine::UnitId]| {
+        let mut snap = e.snapshot();
+        for u in snap.units.iter_mut().filter(|u| ids.contains(&u.id)) { u.alive = false; }
+        Engine::from_snapshot(&snap).unwrap()
+    };
+    let e1 = kill(&e, &st[..1]);
+    assert_eq!(e1.station_delay(0), Some(storm_core::engine::counterspace::STATION_DELAY_S));
+    let e2 = kill(&e, &st);
+    assert_eq!(e2.station_delay(0), None);
+}

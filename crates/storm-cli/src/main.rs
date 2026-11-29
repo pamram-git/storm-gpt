@@ -575,6 +575,55 @@ fn warning_demo(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// `storm counterspace-demo <base>` (lot P11.8): a Nudol, a Peresvet and a Tirada-2S (red) in
+/// Kaliningrad, blue imaging requests over them for a day, with the rule "space weapons" at
+/// forbidden, reversible only and everything (the Nudol then aims the lowest blue imaging
+/// satellite). Prints the outcome of the shots and of the anti-satellite order.
+fn counterspace_demo(args: &[String]) -> Result<(), String> {
+    use storm_core::engine::{counterspace::AsatState, intel::Outcome, Command, UnitId};
+    use storm_core::math::DEG;
+    let base = load_base(&args[2]);
+    let t0 = now();
+    let mut fp = storm_core::rng::Fingerprint::default();
+    let points = [(54.71, 20.51), (54.62, 20.98), (54.90, 20.30), (54.58, 21.05), (54.95, 21.00), (54.40, 20.60), (54.80, 20.70), (54.66, 20.90)];
+    for roe in ["interdites", "reversibles", "tout"] {
+        let text = format!("[scenario]\nname = \"counter-space demo\"\nstart = \"2027-06-15T06:00:00Z\"\nseed = 5\n[space]\nroe = {{ red = \"{roe}\" }}\n\
+            [[unit]]\nname = \"Nudol\"\nplatform = \"dbs:ground:nudol\"\nside = \"red\"\nlat = 54.70\nlon = 20.50\n\
+            [[unit]]\nname = \"Peresvet\"\nplatform = \"dbs:ground:peresvet\"\nside = \"red\"\nlat = 54.75\nlon = 20.60\n\
+            [[unit]]\nname = \"Tirada\"\nplatform = \"dbs:ground:tirada-2\"\nside = \"red\"\nlat = 54.60\nlon = 21.00\n\
+            [[unit]]\nname = \"Station\"\nplatform = \"dbs:facility:satellite-ground-station\"\nside = \"blue\"\nlat = 52.40\nlon = 16.90\n\
+            [[unit]]\nname = \"Leopard\"\nplatform = \"dbs:ground:leopard-2a6\"\nside = \"blue\"\nlat = 54.20\nlon = 22.60\n");
+        let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true })?;
+        let id = |n: &str| l.names.iter().find(|(_, v)| v.as_str() == n).map(|(k, _)| UnitId(*k));
+        let (Some(nudol), Some(tirada)) = (id("Nudol"), id("Tirada")) else { return Err("units missing".into()) };
+        let mut e = l.engine;
+        e.submit(Command::SetJamming { unit: tirada, on: true });
+        for (lat, lon) in points {
+            let rid = e.next_space_request_id(0);
+            e.submit(Command::SpaceRequest { id: rid, side: 0, lat: lat * DEG, lon: lon * DEG, radius: 5_000.0, priority: 0 });
+            e.run_until(Tick(e.tick().0 + 2));
+        }
+        // The lowest blue imaging satellite, for the Nudol.
+        let t = e.now_unix();
+        let target = e.space().sats.iter().enumerate().filter(|(_, s)| s.side == Some(0) && s.family() == "isr")
+            .filter_map(|(i, _)| e.satellite_track(i, t, t + 6.0 * 3600.0, 600.0).iter().flatten().map(|p| p.alt).reduce(f64::min).map(|a| (i, a)))
+            .min_by(|a, b| a.1.total_cmp(&b.1));
+        if let Some((sat, _)) = target { e.submit(Command::AsatTarget { unit: nudol, sat: sat as u32 }); }
+        e.run_until(Tick((24.0 * 3600.0 / TICK_S) as u64));
+        let si = e.space_intel();
+        let count = |o: Outcome| si.products.iter().filter(|p| p.side == 0 && p.request.is_some() && p.outcome == o).count();
+        let order = e.counter_space().orders.first().copied();
+        let sat_name = order.map(|o| e.space().sats[o.sat as usize].name.clone()).unwrap_or_default();
+        let fired = e.counter_space().events.iter().find(|ev| ev.kind == storm_core::engine::counterspace::CsKind::Fired).map(|ev| ev.tick.0 as f64 * TICK_S / 3600.0);
+        println!("{roe:<12} shots ok {} clouds {} dazzled {} jammed {} | ASAT on {sat_name}: {} {}", count(Outcome::Ok), count(Outcome::Clouds), count(Outcome::Dazzled), count(Outcome::Jammed),
+            match order.map(|o| o.state) { Some(AsatState::Waiting) => "waiting".to_string(), Some(AsatState::Hit) => "destroyed".into(), Some(AsatState::Missed) => "missed".into(), Some(x) => format!("{x:?}"), None => "-".into() },
+            fired.map(|h| format!("(fired at {h:.1} h)")).unwrap_or_default());
+        fp.add(e.fingerprint());
+    }
+    println!("fingerprint {:016x}; {:.1} s", fp.value(), t0.elapsed().as_secs_f64());
+    Ok(())
+}
+
 fn passes(args: &[String]) -> Result<(), String> {
     let base = load_base(&args[2]);
     let text = std::fs::read_to_string(&args[3]).map_err(|e| format!("{}: {e}", args[3]))?;
@@ -1101,6 +1150,7 @@ fn main() {
         Some("scenario") if args.len() >= 4 => if let Err(e) = scenario_run(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("passes") if args.len() >= 4 => if let Err(e) = passes(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("gnss-demo") if args.len() >= 3 => if let Err(e) = gnss_demo(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("counterspace-demo") if args.len() >= 3 => if let Err(e) = counterspace_demo(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("warning-demo") if args.len() >= 3 => if let Err(e) = warning_demo(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("satcom-demo") if args.len() >= 3 => if let Err(e) = satcom_demo(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("gnss") if args.len() >= 4 => if let Err(e) = gnss(&args) { eprintln!("{e}"); std::process::exit(1); },

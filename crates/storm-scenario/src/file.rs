@@ -135,6 +135,10 @@ pub struct SpaceFileSpec {
     /// Satellite communications jamming zones drawn in the scenario (lot P11.6.e).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub satcom_zone: Vec<SatcomZoneSpec>,
+    /// Rule of engagement "space weapons" per side (lot P11.8): `interdites` (default),
+    /// `reversibles`, `tout`; e.g. `roe = { red = "tout" }`.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub roe: BTreeMap<String, String>,
 }
 
 /// A satellite communications jamming zone of the scenario (lot P11.6.e): centre [lat, lon]
@@ -1131,6 +1135,12 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             if sp.gnss_kaliningrad == Some(true) { e.add_gnss_zone(kaliningrad_zone()); }
             // Lot P11.6.d/e: Starlink option (its terminals can be jammed), satellite communications zones.
             if sp.starlink == Some(true) { e.set_starlink(true); }
+            // Lot P11.8: rule of engagement "space weapons".
+            for (k, v) in &sp.roe {
+                let side = match k.as_str() { "blue" => 0u8, "red" => 1u8, o => return Err(format!("space: roe: side {o:?} (red or blue)")) };
+                let r = storm_core::engine::counterspace::SpaceRoe::parse(v).ok_or_else(|| format!("space: roe {k}: {v:?} (interdites, reversibles or tout)"))?;
+                e.set_space_roe(side, r);
+            }
             for z in &sp.satcom_zone {
                 use storm_core::math::DEG;
                 if z.radius_km <= 0.0 { return Err(format!("space: satcom zone {}: radius_km must be positive", z.name)); }

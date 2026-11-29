@@ -32,6 +32,7 @@ pub mod intel;
 pub mod gnss;
 pub mod satcom;
 pub mod early_warning;
+pub mod counterspace;
 pub mod weapons;
 
 use crate::rng::Fingerprint;
@@ -228,6 +229,14 @@ pub enum Command {
     SpaceRequest { id: u32, side: u8, lat: f64, lon: f64, radius: f64, priority: u8 },
     /// Cancel a request still waiting (lot P11.4).
     SpaceCancel { id: u32 },
+    /// Rule of engagement "space weapons" of a side: 0 forbidden, 1 reversible only, 2 everything
+    /// (lot P11.8).
+    SetSpaceRoe { side: u8, level: u8 },
+    /// Aim an anti-satellite launcher at a satellite (index in the space domain): it fires by
+    /// itself at the next pass in reach (lot P11.8).
+    AsatTarget { unit: UnitId, sat: u32 },
+    /// Cancel an anti-satellite order still waiting (lot P11.8).
+    AsatCancel { id: u32 },
 }
 
 impl Command {
@@ -238,12 +247,12 @@ impl Command {
             | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. }
             | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } | Command::FireAt { unit, .. }
             | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } | Command::Attack { unit, .. } | Command::CancelAttack { unit } | Command::SetRoads { unit, .. } | Command::ClearRoe { unit }
-            | Command::LayMines { unit, .. } | Command::Replenish { unit, .. } | Command::Dip { unit, .. } => unit,
+            | Command::LayMines { unit, .. } | Command::Replenish { unit, .. } | Command::Dip { unit, .. } | Command::AsatTarget { unit, .. } => unit,
             Command::SetDomainRoe { level: weapons::Level::Unit, unit, .. } => unit,
             Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. } => UnitId(u32::MAX),
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. }
             | Command::DefineMission { .. } | Command::DefineResupply { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. }
-            | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } => UnitId(u32::MAX),
+            | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatCancel { .. } => UnitId(u32::MAX),
         }
     }
 }
@@ -391,6 +400,7 @@ impl Engine {
         world.insert_resource(gnss::GnssJam::default());
         world.insert_resource(satcom::SatcomJam::default());
         world.insert_resource(early_warning::EarlyWarning::default());
+        world.insert_resource(counterspace::CounterSpace::default());
         world.insert_resource(intel::SpaceIntel::default());
         world.insert_resource(Routes::default());
         world.insert_resource(RoadsData::default());
@@ -1407,6 +1417,15 @@ impl Engine {
         if let Command::SpaceCancel { id } = c {
             return self.space_cancel(id);
         }
+        if let Command::SetSpaceRoe { side, level } = c {
+            return counterspace::SpaceRoe::from_u8(level).map(|r| self.set_space_roe(side, r)).is_some();
+        }
+        if let Command::AsatTarget { unit, sat } = c {
+            return self.asat_target(unit, sat);
+        }
+        if let Command::AsatCancel { id } = c {
+            return self.asat_cancel(id);
+        }
         if let Command::DefineObjective { id, side, kind, value, phase } = c {
             if id >> 24 != u32::from(side) || id & missions::PLAYER_OBJECTIVE == 0 || !value.is_finite() { return false; }
             if let missions::PlayerObjective::Protect { unit } = kind && !self.unit(unit).is_some_and(|u| u.side == side) { return false; }
@@ -1514,7 +1533,10 @@ impl Engine {
             let comm = self.world.resource::<comms::Comms>().jammers.contains_key(&unit);
             let gnss = self.world.resource::<gnss::GnssJam>().jammers.contains_key(&unit);
             let sat = self.world.resource::<satcom::SatcomJam>().jammers.contains_key(&unit);
-            let ok = self.unit(unit).is_some_and(|u| u.alive) && (radar || comm || gnss || sat);
+            let laser = self.world.resource::<counterspace::CounterSpace>().lasers.contains_key(&unit);
+            let ok = self.unit(unit).is_some_and(|u| u.alive) && (radar || comm || gnss || sat || laser);
+            // Dazzling lasers (lot P11.8), switched with the jammers.
+            if ok && laser && let Some(l) = self.world.resource_mut::<counterspace::CounterSpace>().lasers.get_mut(&unit) { l.on = on; }
             // Satellite communications jammers (lot P11.6.e): taken at the next 10 s check.
             if ok && sat { for j in self.world.resource_mut::<satcom::SatcomJam>().jammers.get_mut(&unit).expect("checked").iter_mut() { j.on = on; } }
             // GNSS jammers (lot P11.5.c): taken into the active sources at the next 10 s check.
@@ -1633,6 +1655,15 @@ impl Engine {
             let sj = self.world.resource::<satcom::SatcomJam>();
             if !sj.is_empty() {
                 for b in bincode::serialize(sj).expect("satcom serialises").chunks(8) {
+                    let mut w = [0u8; 8];
+                    w[..b.len()].copy_from_slice(b);
+                    f.add(u64::from_le_bytes(w));
+                }
+            }
+            // Counter-space (lot P11.8), once there is a launcher, a laser, a station or a rule.
+            let cs = self.world.resource::<counterspace::CounterSpace>();
+            if !cs.is_empty() {
+                for b in bincode::serialize(cs).expect("counter-space serialises").chunks(8) {
                     let mut w = [0u8; 8];
                     w[..b.len()].copy_from_slice(b);
                     f.add(u64::from_le_bytes(w));
@@ -1809,7 +1840,7 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } | Command::PopSmoke { .. } | Command::FireAt { .. }
         | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::Attack { .. } | Command::CancelAttack { .. } | Command::SetRoads { .. } | Command::DefineMission { .. } | Command::DefineResupply { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. } | Command::ClearRoe { .. } | Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. }
         | Command::LayMines { .. } | Command::Replenish { .. } | Command::Dip { .. }
-        | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } => {} // applied by `exec`
+        | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatTarget { .. } | Command::AsatCancel { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

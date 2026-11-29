@@ -1414,6 +1414,25 @@ pub fn sim_space_cancel(sim: tauri::State<'_, Sim>, seq: u32, id: u32) -> Result
     sim.send(Ctl::Order(seq, Command::SpaceCancel { id }))
 }
 
+/// Rule of engagement "space weapons" of the player's side (lot P11.8): 0 forbidden,
+/// 1 reversible only, 2 everything.
+#[tauri::command(async)]
+pub fn sim_space_roe(sim: tauri::State<'_, Sim>, seq: u32, level: u8) -> Result<(), String> {
+    sim.send(Ctl::Order(seq, Command::SetSpaceRoe { side: PLAYER_SIDE, level }))
+}
+
+/// Aim an anti-satellite launcher of the player at a satellite (lot P11.8).
+#[tauri::command(async)]
+pub fn sim_asat_target(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, sat: u32) -> Result<(), String> {
+    sim.send(Ctl::Order(seq, Command::AsatTarget { unit: UnitId(unit), sat }))
+}
+
+/// Cancel an anti-satellite order still waiting (lot P11.8).
+#[tauri::command(async)]
+pub fn sim_asat_cancel(sim: tauri::State<'_, Sim>, seq: u32, id: u32) -> Result<(), String> {
+    sim.send(Ctl::Order(seq, Command::AsatCancel { id }))
+}
+
 /// Networks of the player's side (or of both sides in God eyes), recomputed every 5 s by the engine.
 #[tauri::command(async)]
 pub fn sim_networks(sim: tauri::State<'_, Sim>, god: bool) -> Result<NetView, String> {
@@ -1630,6 +1649,10 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
         };
         // Lot P11.6.g: satellite communications jammers too.
         let jamming = match (jamming, e.satcom_jammers(u.id).map(|v| v.iter().any(|j| j.on))) {
+            (Some(a), Some(b)) => Some(a || b), (a, b) => a.or(b),
+        };
+        // Lot P11.8: a dazzling laser, switched by the same button.
+        let jamming = match (jamming, e.counter_space().lasers.get(&u.id).map(|l| l.on)) {
             (Some(a), Some(b)) => Some(a || b), (a, b) => a.or(b),
         };
         let (category, nations) = base.platforms.get(u.platform as usize).map(|p| (t(storm_data::app6::category_key(p), &[]), p.nations.join(", "))).unwrap_or_default();
