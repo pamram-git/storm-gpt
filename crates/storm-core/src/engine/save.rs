@@ -1056,6 +1056,7 @@ impl Engine {
         *e.world.resource_mut::<super::early_warning::EarlyWarning>() = s.early_warning.clone();
         *e.world.resource_mut::<super::counterspace::CounterSpace>() = s.counter_space.clone();
         *e.world.resource_mut::<super::geopol::Geopolitics>() = s.geopolitics.clone();
+        e.build_geo_grid();
         e.rebuild_space()?;
         e.restore_commanders()?;
         for u in &s.units {

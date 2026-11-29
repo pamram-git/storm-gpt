@@ -1645,3 +1645,6 @@
 "log.geo_granted" = "Move to level “{0}” granted"
 "log.geo_refused" = "Move to level “{0}” refused: international legitimacy too low"
 "log.geo_deescalated" = "De-escalation: back to level “{0}”"
+"log.geo_overstep" = "Overstep: an act of level “{0}”, above the allowed level"
+"log.geo_neutral" = "Strike on a neutral country"
+"log.geo_reciprocal" = "The adversary crossed level “{0}”: you may go up to it at once"

@@ -409,6 +409,7 @@ impl Engine {
         world.insert_resource(early_warning::EarlyWarning::default());
         world.insert_resource(counterspace::CounterSpace::default());
         world.insert_resource(geopol::Geopolitics::default());
+        world.insert_resource(geopol::GeoGrid::default());
         world.insert_resource(intel::SpaceIntel::default());
         world.insert_resource(Routes::default());
         world.insert_resource(RoadsData::default());
@@ -1009,6 +1010,8 @@ impl Engine {
         self.run_early_warning(t);
         // Lot P12.1: answers of the escalation requests, every 10 s.
         self.run_geopolitics(t);
+        // Lot P12.2: acts of the last second against the allowed levels.
+        self.run_geo_acts(t);
         // Missions end and units come and go: the inherited rules follow, once a second.
         if t.0 % 100 == 75 { self.refresh_doctrine(); }
         self.world.resource_mut::<Clock>().tick = Tick(t.0 + 1);

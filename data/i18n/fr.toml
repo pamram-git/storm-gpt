@@ -1645,3 +1645,6 @@
 "log.geo_granted" = "Passage au niveau « {0} » accordé"
 "log.geo_refused" = "Passage au niveau « {0} » refusé : légitimité internationale insuffisante"
 "log.geo_deescalated" = "Désescalade : retour au niveau « {0} »"
+"log.geo_overstep" = "Dépassement : acte de niveau « {0} », au-delà du niveau autorisé"
+"log.geo_neutral" = "Frappe sur un pays neutre"
+"log.geo_reciprocal" = "L'adversaire a franchi le niveau « {0} » : vous pouvez y monter sans délai"

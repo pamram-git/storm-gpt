@@ -1293,7 +1293,16 @@ fn setup_geopolitics(g: &GeopoliticsFileSpec, base: &Base, e: &mut Engine) -> Re
         }
         for p in &extra[s] { territory[s].parts.push(vec![to_ring(p.clone())]); }
     }
-    e.set_geopolitics(config, levels, territory);
+    // Countries of neither side (lot P12.2: a strike there is an overstep at every level).
+    let mut neutral = Territory::default();
+    for (c, rings) in crate::borders::countries() {
+        if countries[0].contains(c) || countries[1].contains(c) { continue; }
+        let parts: Vec<Ring> = rings.iter().map(|r| crate::borders::clip(r, area)).filter(|r| !r.is_empty()).map(to_ring).collect();
+        if parts.is_empty() { continue; }
+        neutral.countries.push(c.clone());
+        neutral.parts.push(parts);
+    }
+    e.set_geopolitics(config, levels, territory, neutral, [area[0] * DEG, area[1] * DEG, area[2] * DEG, area[3] * DEG]);
     Ok(())
 }
 

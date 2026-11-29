@@ -1792,7 +1792,8 @@ pub const BALLISTIC_MARGIN: f64 = 0.4;
 pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
                           roe: Res<Roe>, mun: Res<Munitions>, bats: Res<Batteries>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
                           mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>,
-                          (attacks, doc, dr, log, loiter, hulls, ew): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>, Res<super::early_warning::EarlyWarning>)) {
+                          (attacks, doc, dr, log, loiter, hulls, ew, (geo, grid, plans, st)): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>, Res<super::early_warning::EarlyWarning>,
+                              (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>))) {
     use super::comms::{Q_AAW, Q_PICTURE};
     let reach = std::cell::RefCell::new(&mut reach.0);
     if arsenals.0.is_empty() { return; }
@@ -1904,7 +1905,10 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
         let Some(pic) = pics.0.get(&u.side) else { continue };
         let mates: Vec<UnitId> = bats.0.iter().filter(|b| b.members.contains(&id) || b.cp == Some(id)).flat_map(|b| b.members.iter().chain(b.cp.iter()).copied()).collect();
         let first = ordered.and_then(|c| pic.tracks.get(&c));
-        let rest = pic.confirmed().filter(|tr| free_somewhere && Some(tr.contact) != ordered && roe.of_domain(u, &doc, &dr, tr.domain) == RoeLevel::Free);
+        // Lot P12.2: automatic fire stays under the side's allowed escalation level.
+        let caps = super::geopol::Caps { g: &geo, grid: grid.0.as_deref(), plans: &plans, st: &st };
+        let rest = pic.confirmed().filter(|tr| free_somewhere && Some(tr.contact) != ordered && roe.of_domain(u, &doc, &dr, tr.domain) == RoeLevel::Free
+            && caps.auto_ok(u, units.get(&tr.src).copied(), tr.lat, tr.lon, t));
         for tr in first.into_iter().chain(rest) {
             let forced = Some(tr.contact) == ordered;
             let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };

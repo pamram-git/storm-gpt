@@ -648,9 +648,11 @@ fn worth(m: &DirectModel, round: Round, r: f64, tv: &Vehicle, rel: f64) -> bool 
 pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::LandData>, memo: Res<super::sense::LosMemo>, models: Res<DirectModels>,
                         roe: Res<super::weapons::Roe>, pics: Res<super::sense::Pictures>, mut vehicles: ResMut<Vehicles>, mut bf: ResMut<Battlefield>,
                         mut log: ResMut<super::weapons::EngageLog>, comms: Res<super::comms::Comms>, attacks: Res<super::weapons::Attacks>, doc: Res<super::weapons::Doctrine>,
-                        dr: Res<super::weapons::DomainRoe>) {
+                        dr: Res<super::weapons::DomainRoe>,
+                        (geo, grid, plans, st): (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>)) {
     use super::weapons::{Event, RoeLevel};
     if vehicles.0.is_empty() { return; }
+    let caps = super::geopol::Caps { g: &geo, grid: grid.0.as_deref(), plans: &plans, st: &st };
     let t = clock.tick;
     let units: BTreeMap<UnitId, &Unit> = q.iter().map(|u| (u.id, u)).collect();
     let ids: Vec<UnitId> = vehicles.0.iter().filter(|(_, v)| !v.guns.is_empty() && !v.damage.weapons_out).map(|(id, _)| *id).collect();
@@ -693,6 +695,8 @@ pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::Lan
                     // Lot P7.3: a contact the vehicle saw itself, or received over a tactical picture.
                     if !forced && !comms.knows(s.side, id, tid, super::comms::Q_PICTURE, t) { continue; }
                     let (Some(tg), Some(tv)) = (units.get(&tid), vehicles.0.get(&tid)) else { continue };
+                    // Lot P12.2: automatic fire stays under the side's allowed escalation level.
+                    if !forced && !caps.auto_ok(s, Some(tg), tg.lat, tg.lon, t) { continue; }
                     let r = range(s, tg);
                     if r > reach { continue; }
                     let w = match tv.class { VClass::Tank { .. } => 3.0, VClass::Carrier => 2.0, VClass::Light => 1.0 };

@@ -10,13 +10,23 @@
 //! - **Territory** of each side: the land of its countries (Natural Earth 1:10m, de facto view),
 //!   clipped to the theatre, plus polygons of the scenario. A point in no side's territory is
 //!   neutral or at sea.
+//! - **Caps** (lot P12.2, decisions of P, 29/11/2026): the level an act needs: fire at a munition
+//!   0 (always allowed); return fire at a unit that fired on the side in the last 10 min 1; fire
+//!   at the adversary's forces outside its territory (sea, air, our soil) 2; inside its territory
+//!   3; at a fixed installation there 4; reversible space weapons 2, anti-satellite 4. A strike
+//!   on a neutral country is an overstep at every level. Automatic fire stays under the allowed
+//!   level; only an explicit order (fire, attack, offensive mission) can overstep. An overstep is
+//!   carried out, counted and journaled, and lets the adversary go up to the level reached at
+//!   once, without a request (its rules of engagement do not change by themselves).
 //! - The module is optional (Options and scenario section `[geopolitics]`); off, nothing changes
 //!   and the fingerprints stay those of before. Saved (format 32); checked every 10 s.
 
-use super::Engine;
+use super::{Engine, Unit, UnitId};
 use crate::time::Tick;
 use bevy_ecs::prelude::Resource;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use std::sync::Arc;
 
 /// Lowest and highest levels of the ladder.
 pub const LEVEL_MIN: u8 = 1;
@@ -29,6 +39,17 @@ pub const LEGITIMACY_START: f64 = 60.0;
 pub const LEGITIMACY_MIN: f64 = 40.0;
 /// Phase of the 10 s check (ticks of 10 ms, modulo 1,000).
 pub(crate) const GEO_PHASE: u64 = 650;
+/// Phase of the check of the acts, every second (ticks, modulo 100).
+pub(crate) const ACTS_PHASE: u64 = 65;
+/// Level a strike on a neutral country "needs": above every level.
+pub const NEUTRAL: u8 = 5;
+/// How long a unit that fired on a side may be fired back at in self-defence (s).
+pub const SELF_DEFENCE_S: f64 = 600.0;
+/// Interval between two journal lines on oversteps of a side at the same level (s).
+pub const REPORT_S: f64 = 600.0;
+/// Grid of the territories: finest cell (rad, 0.01°) and most cells.
+const GRID_STEP: f64 = 0.01 * crate::math::DEG;
+const GRID_CELLS: f64 = 8.0e6;
 
 /// Dictionary key of a level's name.
 pub fn level_key(level: u8) -> &'static str {
@@ -60,10 +81,15 @@ pub struct SideGeo {
     pub request: Option<Request>,
     /// International legitimacy, 0 to 100.
     pub legitimacy: f64,
+    /// Shots above the allowed level, and on neutral countries (lot P12.2).
+    pub oversteps: u32,
+    pub neutral_strikes: u32,
+    /// Last journal line on an overstep (and its level), to space them out.
+    pub reported: Option<(Tick, u8)>,
 }
 
 impl Default for SideGeo {
-    fn default() -> Self { SideGeo { allowed: LEVEL_MIN, reached: LEVEL_MIN, request: None, legitimacy: LEGITIMACY_START } }
+    fn default() -> Self { SideGeo { allowed: LEVEL_MIN, reached: LEVEL_MIN, request: None, legitimacy: LEGITIMACY_START, oversteps: 0, neutral_strikes: 0, reported: None } }
 }
 
 /// Settings of the scenario.
@@ -135,6 +161,12 @@ pub enum GeoKind {
     Refused,
     /// The side went down (new level).
     Deescalated,
+    /// The side acted above its allowed level (level of the act), lot P12.2.
+    Overstep,
+    /// The side struck a neutral country (lot P12.2).
+    Neutral,
+    /// The adversary overstepped: the side may go up to this level at once (lot P12.2).
+    Reciprocal,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -147,7 +179,16 @@ pub struct Geopolitics {
     pub sides: [SideGeo; 2],
     pub config: GeoConfig,
     pub territory: [Territory; 2],
+    /// Land of the countries of neither side (lot P12.2).
+    pub neutral: Territory,
+    /// Box the territories are clipped to: west, south, east, north (rad).
+    pub area: [f64; 4],
     pub events: Vec<GeoEvent>,
+    /// Units that fired on each side, and when (lot P12.2: self-defence).
+    pub aggressors: [BTreeMap<UnitId, Tick>; 2],
+    /// Engagement-log and counter-space events already checked.
+    pub log_seen: u32,
+    pub cs_seen: u32,
 }
 
 impl Geopolitics {
@@ -155,22 +196,257 @@ impl Geopolitics {
     pub fn owner(&self, lat: f64, lon: f64) -> Option<u8> {
         (0..2u8).find(|s| self.territory[*s as usize].contains(lat, lon))
     }
+
+    /// Whether `unit` fired on `side` less than `SELF_DEFENCE_S` ago.
+    pub fn aggressor(&self, side: u8, unit: UnitId, t: Tick) -> bool {
+        self.aggressors.get(side as usize).and_then(|m| m.get(&unit)).is_some_and(|f| (t.0.saturating_sub(f.0)) as f64 * crate::time::TICK_S <= SELF_DEFENCE_S)
+    }
+}
+
+/// Territories on a grid (not saved: built from the saved territories): 0 sea or outside the
+/// box, 1 blue, 2 red, 3 neutral land. One cell is at most 0.01° (about 1 km).
+#[derive(Clone, Debug, Default, Resource)]
+pub struct GeoGrid(pub Option<Arc<Grid>>);
+
+#[derive(Clone, Debug)]
+pub struct Grid { pub area: [f64; 4], pub step: f64, pub w: usize, pub h: usize, pub cells: Vec<u8> }
+
+impl Grid {
+    /// Builds the grid by scanlines: on each row, the crossings of the rings of each part fill
+    /// the cells between pairs (even-odd).
+    pub fn build(g: &Geopolitics) -> Grid {
+        let a = g.area;
+        let (wd, ht) = ((a[2] - a[0]).max(0.0), (a[3] - a[1]).max(0.0));
+        let step = GRID_STEP.max(crate::math::sqrt(wd * ht / GRID_CELLS));
+        let (w, h) = (((wd / step).ceil() as usize).max(1), ((ht / step).ceil() as usize).max(1));
+        let mut cells = vec![0u8; w * h];
+        for (code, terr) in [(3u8, &g.neutral), (1, &g.territory[0]), (2, &g.territory[1])] {
+            for part in &terr.parts {
+                let (s, n) = part.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(s, n), r| (s.min(r.bbox[1]), n.max(r.bbox[3])));
+                if !s.is_finite() { continue; }
+                let j0 = (((s - a[1]) / step).floor().max(0.0)) as usize;
+                let j1 = ((((n - a[1]) / step).ceil()) as usize).min(h);
+                let mut xs: Vec<f64> = Vec::new();
+                for j in j0..j1 {
+                    let y = a[1] + (j as f64 + 0.5) * step;
+                    xs.clear();
+                    for r in part {
+                        if y < r.bbox[1] || y > r.bbox[3] { continue; }
+                        let pts = &r.points;
+                        let mut k = pts.len() - 1;
+                        for i in 0..pts.len() {
+                            let ([x1, y1], [x2, y2]) = (pts[i], pts[k]);
+                            if (y1 > y) != (y2 > y) { xs.push(x1 + (y - y1) * (x2 - x1) / (y2 - y1)); }
+                            k = i;
+                        }
+                    }
+                    xs.sort_by(f64::total_cmp);
+                    for pair in xs.chunks_exact(2) {
+                        // Cells whose centre lies in [x0, x1).
+                        let i0 = (((pair[0] - a[0]) / step - 0.5).ceil().max(0.0)) as usize;
+                        let i1 = ((((pair[1] - a[0]) / step - 0.5).ceil()).max(0.0) as usize).min(w);
+                        for c in &mut cells[j * w + i0.min(w)..j * w + i1.max(i0.min(w))] { *c = code; }
+                    }
+                }
+            }
+        }
+        Grid { area: a, step, w, h, cells }
+    }
+
+    /// 0 sea or outside, 1 blue, 2 red, 3 neutral land (rad).
+    pub fn at(&self, lat: f64, lon: f64) -> u8 {
+        let (x, y) = ((lon - self.area[0]) / self.step, (lat - self.area[1]) / self.step);
+        if x < 0.0 || y < 0.0 { return 0; }
+        let (i, j) = (x as usize, y as usize);
+        if i >= self.w || j >= self.h { 0 } else { self.cells[j * self.w + i] }
+    }
+}
+
+/// Whether a mission makes its units' fire an explicit order (lot P12.2): sweep, strike,
+/// suppression of air defences, ground attack.
+pub fn offensive(k: &super::missions::MissionKind) -> bool {
+    use super::missions::MissionKind as M;
+    matches!(k, M::Sweep { .. } | M::Strike { .. } | M::Sead { .. } | M::GroundAttack { .. })
+}
+
+/// Whether a unit is a fixed installation (lot P12.2): an out-of-action rule other than a soft
+/// ground system or a flight deck.
+pub fn installation(st: &super::damage::Structures, unit: UnitId) -> bool {
+    st.rules.get(&unit).is_some_and(|r| !matches!(r.function, super::damage::Function::GroundSystem | super::damage::Function::Deck))
+}
+
+/// A shot: side, shooter, target unit, position (rad), side of the target.
+type Act = (u8, UnitId, Option<UnitId>, f64, f64, Option<u8>);
+/// An act checked: side, level needed, (shooter, side fired on).
+type Need = (u8, u8, Option<(UnitId, u8)>);
+
+/// What the caps of lot P12.2 need from the world, for the engagement systems.
+pub(crate) struct Caps<'a> {
+    pub g: &'a Geopolitics,
+    pub grid: Option<&'a Grid>,
+    pub plans: &'a super::missions::Plans,
+    pub st: &'a super::damage::Structures,
+}
+
+impl Caps<'_> {
+    /// Level an act of `side` at a target (unit if known, position in rad) needs.
+    pub fn need(&self, side: u8, target: Option<UnitId>, lat: f64, lon: f64, t: Tick) -> u8 {
+        let zone = self.grid.map_or(0, |gr| gr.at(lat, lon));
+        if zone == 3 { return NEUTRAL; }
+        if target.is_some_and(|u| self.g.aggressor(side, u, t)) { return 1; }
+        let adverse = zone != 0 && zone != side + 1;
+        if !adverse { return 2; }
+        let fixed = match target {
+            Some(u) => installation(self.st, u),
+            None => false,
+        };
+        if fixed { 4 } else { 3 }
+    }
+
+    /// Whether the shooter's fire is an explicit order: attack order (`ordered`) or offensive mission.
+    pub fn explicit(&self, shooter: UnitId) -> bool {
+        self.plans.assigned.get(&shooter).and_then(|m| self.plans.missions.get(m)).is_some_and(|m| offensive(&m.kind))
+    }
+
+    /// Whether automatic fire of `shooter` at `target` stays under its side's allowed level
+    /// (always true with the module off, or for an explicit order).
+    pub fn auto_ok(&self, shooter: &Unit, target: Option<&Unit>, lat: f64, lon: f64, t: Tick) -> bool {
+        if !self.g.enabled || shooter.side > 1 || self.explicit(shooter.id) { return true; }
+        let (tid, la, lo) = target.map_or((None, lat, lon), |u| (Some(u.id), u.lat, u.lon));
+        self.need(shooter.side, tid, la, lo, t) <= self.g.sides[shooter.side as usize].allowed
+    }
 }
 
 impl Engine {
     pub fn geopolitics(&self) -> &Geopolitics { self.world.resource::<Geopolitics>() }
     pub fn geopolitics_enabled(&self) -> bool { self.geopolitics().enabled }
 
-    /// Turns the module on with its settings, starting levels and territories (scenario loader).
-    pub fn set_geopolitics(&mut self, config: GeoConfig, levels: [u8; 2], territory: [Territory; 2]) {
+    /// Turns the module on with its settings, starting levels, territories (blue, red, neutral)
+    /// and the box they are clipped to (rad), scenario loader.
+    pub fn set_geopolitics(&mut self, config: GeoConfig, levels: [u8; 2], territory: [Territory; 2], neutral: Territory, area: [f64; 4]) {
         let mut g = self.world.resource_mut::<Geopolitics>();
         g.enabled = true;
         g.config = config;
+        g.neutral = neutral;
+        g.area = area;
         for (sg, l) in g.sides.iter_mut().zip(levels) {
             let l = l.clamp(LEVEL_MIN, LEVEL_MAX);
             *sg = SideGeo { allowed: l, reached: l, ..SideGeo::default() };
         }
         g.territory = territory;
+        self.build_geo_grid();
+    }
+
+    /// Builds the territory grid from the saved territories (load and restore).
+    pub(crate) fn build_geo_grid(&mut self) {
+        let g = self.world.resource::<Geopolitics>();
+        let grid = g.enabled.then(|| Arc::new(Grid::build(g)));
+        self.world.insert_resource(GeoGrid(grid));
+    }
+
+    /// Zone of a point on the territory grid: 0 sea or outside, 1 blue, 2 red, 3 neutral land.
+    pub fn geo_zone(&self, lat: f64, lon: f64) -> u8 { self.world.resource::<GeoGrid>().0.as_ref().map_or(0, |g| g.at(lat, lon)) }
+
+    /// Level an act of `side` at the target would need (lot P12.2), for the interface and the AI.
+    pub fn geo_need(&self, side: u8, target: Option<UnitId>, lat: f64, lon: f64) -> u8 {
+        let grid = self.world.resource::<GeoGrid>().0.clone();
+        let caps = Caps { g: self.geopolitics(), grid: grid.as_deref(), plans: self.world.resource::<super::missions::Plans>(), st: self.world.resource::<super::damage::Structures>() };
+        caps.need(side, target, lat, lon, self.tick())
+    }
+
+    /// Acts of the last second (lot P12.2): shots and counter-space events, checked against the
+    /// allowed levels; oversteps counted and journaled, the adversary allowed up at once.
+    pub(crate) fn run_geo_acts(&mut self, t: Tick) {
+        use super::weapons::{Aim, EngageLog, Event};
+        if t.0 % 100 != ACTS_PHASE || !self.world.resource::<Geopolitics>().enabled { return; }
+        // Shots: (side, shooter, target unit, lat, lon), in log order.
+        let mut acts: Vec<Act> = Vec::new();
+        let (from, to) = {
+            let n = self.world.resource::<EngageLog>().0.len() as u32;
+            (self.world.resource::<Geopolitics>().log_seen.min(n), n)
+        };
+        for i in from..to {
+            let ev = self.world.resource::<EngageLog>().0[i as usize];
+            let (shooter, target, point) = match ev {
+                Event::Launch { shooter, aim, .. } => match aim {
+                    Aim::Munition(_) => continue,
+                    Aim::Contact(c) => {
+                        let Some(side) = self.unit(shooter).map(|u| u.side) else { continue };
+                        let tr = self.world.resource::<super::sense::Pictures>().0.get(&side).and_then(|p| p.tracks.get(&c)).map(|tr| (tr.src, tr.lat, tr.lon));
+                        let Some((src, la, lo)) = tr else { continue };
+                        (shooter, Some(src), (la, lo))
+                    }
+                    Aim::Unit(u) => (shooter, Some(u), (0.0, 0.0)),
+                    Aim::Point { lat, lon, .. } | Aim::Area { lat, lon, .. } => (shooter, None, (lat, lon)),
+                },
+                Event::DirectShot { shooter, target, .. } => (shooter, Some(target), (0.0, 0.0)),
+                _ => continue,
+            };
+            let Some(s) = self.unit(shooter) else { continue };
+            if s.side > 1 { continue; }
+            // The target as it truly is, when known.
+            let tu = target.and_then(|id| self.unit(id));
+            let (la, lo) = tu.map_or(point, |u| (u.lat, u.lon));
+            if tu.is_some_and(|u| u.side == s.side) { continue; }
+            acts.push((s.side, shooter, target, la, lo, tu.map(|u| u.side)));
+        }
+        // Counter-space: anti-satellite shots need 4, dazzling and jamming 2.
+        let cs_acts: Vec<(u8, u8)> = {
+            use super::counterspace::{CounterSpace, CsKind};
+            let cs = self.world.resource::<CounterSpace>();
+            let seen = self.world.resource::<Geopolitics>().cs_seen.min(cs.events.len() as u32);
+            cs.events[seen as usize..].iter().filter_map(|ev| match ev.kind {
+                CsKind::Fired => Some((ev.side, 4)),
+                CsKind::Dazzled | CsKind::Jammed => Some((ev.side, 2)),
+                _ => None,
+            }).collect()
+        };
+        let n_cs = self.world.resource::<super::counterspace::CounterSpace>().events.len() as u32;
+        let grid = self.world.resource::<GeoGrid>().0.clone();
+        let needs: Vec<Need> = {
+            let plans = self.world.resource::<super::missions::Plans>();
+            let st = self.world.resource::<super::damage::Structures>();
+            let mut g = self.world.resource::<Geopolitics>().clone();
+            let mut out = Vec::new();
+            for (side, shooter, target, la, lo, tside) in acts {
+                let caps = Caps { g: &g, grid: grid.as_deref(), plans, st };
+                let need = caps.need(side, target, la, lo, t);
+                // The shooter becomes an aggressor of the side it fired on.
+                if let Some(ts) = tside.filter(|x| *x < 2) { g.aggressors[ts as usize].insert(shooter, t); }
+                out.push((side, need, tside.map(|ts| (shooter, ts))));
+            }
+            out.extend(cs_acts.into_iter().map(|(s, n)| (s, n, None)));
+            out
+        };
+        let mut g = self.world.resource_mut::<Geopolitics>();
+        g.log_seen = to;
+        g.cs_seen = n_cs;
+        for (side, need, aggr) in needs {
+            if let Some((shooter, ts)) = aggr && ts < 2 { g.aggressors[ts as usize].insert(shooter, t); }
+            if side > 1 { continue; }
+            let s = side as usize;
+            let report = |sg: &SideGeo, level: u8| sg.reported.is_none_or(|(rt, rl)| level > rl || (t.0.saturating_sub(rt.0)) as f64 * crate::time::TICK_S >= REPORT_S);
+            if need == NEUTRAL {
+                g.sides[s].neutral_strikes += 1;
+                if report(&g.sides[s], NEUTRAL) { g.sides[s].reported = Some((t, NEUTRAL)); let level = g.sides[s].allowed; g.events.push(GeoEvent { tick: t, side, kind: GeoKind::Neutral, level }); }
+                continue;
+            }
+            if need > g.sides[s].allowed {
+                g.sides[s].oversteps += 1;
+                if report(&g.sides[s], need) { g.sides[s].reported = Some((t, need)); g.events.push(GeoEvent { tick: t, side, kind: GeoKind::Overstep, level: need }); }
+                // The adversary may go up to the level reached, at once.
+                let o = 1 - s;
+                if g.sides[o].allowed < need {
+                    g.sides[o].allowed = need;
+                    if g.sides[o].request.is_some_and(|r| r.to <= need) { g.sides[o].request = None; }
+                    g.events.push(GeoEvent { tick: t, side: o as u8, kind: GeoKind::Reciprocal, level: need });
+                }
+            }
+            g.sides[s].reached = g.sides[s].reached.max(need);
+        }
+        // Old aggressors are forgotten.
+        let keep = |f: &Tick| (t.0.saturating_sub(f.0)) as f64 * crate::time::TICK_S <= SELF_DEFENCE_S;
+        for m in &mut g.aggressors { m.retain(|_, f| keep(f)); }
     }
 
     /// Command `RequestEscalation`: one level up, answered after the political delay; refused

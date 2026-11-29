@@ -299,7 +299,8 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
     if e.geopolitics_enabled() {
         use storm_core::engine::geopol::{level_key, GeoKind};
         for ev in e.geopolitics().events.iter().filter(|ev| viewer.is_none_or(|v| ev.side == v)) {
-            let key = match ev.kind { GeoKind::Requested => "log.geo_requested", GeoKind::Granted => "log.geo_granted", GeoKind::Refused => "log.geo_refused", GeoKind::Deescalated => "log.geo_deescalated" };
+            let key = match ev.kind { GeoKind::Requested => "log.geo_requested", GeoKind::Granted => "log.geo_granted", GeoKind::Refused => "log.geo_refused", GeoKind::Deescalated => "log.geo_deescalated",
+                GeoKind::Overstep => "log.geo_overstep", GeoKind::Neutral => "log.geo_neutral", GeoKind::Reciprocal => "log.geo_reciprocal" };
             out.push(Line { tick: ev.tick.0, text: t(key, &[&t(level_key(ev.level), &[])]), own: true, kind: "geopolitique" });
         }
     }

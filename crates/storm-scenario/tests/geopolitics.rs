@@ -100,3 +100,93 @@ fn geopolitics_survives_save_and_replay() {
     assert_eq!(a.geopolitics().sides[1].allowed, 2);
     assert_eq!(a.fingerprint(), c.fingerprint());
 }
+
+// --- Lot P12.2: caps on fire ---------------------------------------------------------------
+
+const SUW: &str = include_str!("../../../data/scenarios/suwalki-bataillon.toml");
+
+fn suwalki(levels: (u8, u8)) -> Engine {
+    let text = format!("{SUW}\n[geopolitics]\n[[geopolitics.side]]\nside = \"blue\"\nlevel = {}\n[[geopolitics.side]]\nside = \"red\"\nlevel = {}\n", levels.0, levels.1);
+    load_with(&text, &base(), ON).unwrap().engine
+}
+
+/// Shots at units or points (not at munitions).
+fn shots(e: &Engine) -> Vec<storm_core::engine::UnitId> {
+    use storm_core::engine::weapons::{Aim, Event};
+    e.engagements().iter().filter_map(|ev| match ev {
+        Event::Launch { shooter, aim, .. } if !matches!(aim, Aim::Munition(_)) => Some(*shooter),
+        Event::DirectShot { shooter, .. } => Some(*shooter),
+        _ => None,
+    }).collect()
+}
+
+#[test]
+fn in_crisis_automatic_fire_holds() {
+    let mut e = suwalki((1, 1));
+    assert_eq!(e.geo_zone(54.2 * DEG, 22.9 * DEG), 1, "north of Suwałki is Polish");
+    run(&mut e, 10 * 60 * 100);
+    assert!(shots(&e).is_empty(), "{} shots", shots(&e).len());
+    assert!(e.geopolitics().events.is_empty());
+}
+
+#[test]
+fn at_the_top_level_fire_is_as_without_geopolitics() {
+    let b = base();
+    let mut free = load(SUW, &b).unwrap().engine;
+    let mut top = suwalki((4, 4));
+    run(&mut free, 10 * 60 * 100);
+    run(&mut top, 10 * 60 * 100);
+    assert!(!shots(&free).is_empty());
+    assert_eq!(free.engagements(), top.engagements());
+    assert_eq!(top.geopolitics().sides[0].oversteps + top.geopolitics().sides[1].oversteps, 0);
+}
+
+#[test]
+fn red_on_polish_soil_holds_at_limited_conflict_but_blue_fires() {
+    let mut e = suwalki((2, 2));
+    run(&mut e, 25 * 60 * 100);
+    let side = |id: storm_core::engine::UnitId| e.unit(id).map(|u| u.side);
+    let s = shots(&e);
+    assert!(s.iter().any(|&id| side(id) == Some(0)), "blue fires on red forces on its soil");
+    // Red only returns fire at the units that fired on it (self-defence), never first.
+    let first_red = e.engagements().iter().position(|ev| matches!(ev, storm_core::engine::weapons::Event::DirectShot { shooter, .. } if side(*shooter) == Some(1)));
+    let first_blue = e.engagements().iter().position(|ev| matches!(ev, storm_core::engine::weapons::Event::DirectShot { shooter, .. } if side(*shooter) == Some(0)));
+    if let (Some(r), Some(b)) = (first_red, first_blue) { assert!(b < r, "red fired first"); }
+    assert_eq!(e.geopolitics().sides[1].oversteps, 0);
+}
+
+#[test]
+fn an_explicit_attack_oversteps_and_frees_the_adversary() {
+    use storm_core::engine::geopol::GeoKind;
+    let mut e = suwalki((1, 1));
+    run(&mut e, 3 * 60 * 100);
+    // A blue vehicle ordered to attack a red contact.
+    let pic = e.picture(0);
+    let tr = pic.tracks.values().find(|tr| e.unit(tr.src).is_some_and(|u| u.side == 1 && u.alive)).expect("a red contact").clone();
+    let d = |u: &storm_core::engine::Unit| storm_core::engine::motion::distance(u.lat, u.lon, tr.lat, tr.lon);
+    let mut blue: Vec<_> = e.units().into_iter().filter(|u| u.side == 0 && u.alive && u.alt < 100.0 && e.can_attack(u.id, tr.contact)).collect();
+    blue.sort_by(|a, b| d(a).total_cmp(&d(b)));
+    let shooter = blue.first().map(|u| u.id).expect("a blue shooter");
+    e.submit(Command::Attack { unit: shooter, contact: tr.contact });
+    run(&mut e, 12 * 60 * 100);
+    let g = e.geopolitics();
+    assert!(g.sides[0].oversteps > 0);
+    assert!(g.events.iter().any(|ev| ev.side == 0 && ev.kind == GeoKind::Overstep && ev.level == 2));
+    assert!(g.events.iter().any(|ev| ev.side == 1 && ev.kind == GeoKind::Reciprocal && ev.level == 2));
+    assert_eq!(g.sides[1].allowed, 2);
+    assert_eq!(g.sides[0].allowed, 1, "the shooter's own level does not change");
+}
+
+
+#[test]
+fn caps_resume_bit_for_bit() {
+    let mut a = suwalki((2, 1));
+    run(&mut a, 12 * 60 * 100);
+    let snap = Snapshot::from_bytes(&a.snapshot().to_bytes()).unwrap();
+    let mut c = Engine::from_snapshot(&snap).unwrap();
+    c.set_land(a.land());
+    run(&mut a, 10 * 60 * 100);
+    run(&mut c, 10 * 60 * 100);
+    assert_eq!(a.fingerprint(), c.fingerprint());
+    assert_eq!(a.engagements(), c.engagements());
+}
