@@ -136,19 +136,26 @@ impl Engine {
         (mil && !milsat_link(space, grid, sj, u.side, u.lat, u.lon)) || (star && !starlink_link(sj, u.lat, u.lon))
     }
 
+    /// The satellite communications jamming sources as they are now: jammers switched on of living
+    /// units, then the zones (also read by the display before the first check, defect D3).
+    pub fn satcom_sources(&self) -> Vec<SatSource> {
+        let st = self.world.resource::<SatcomJam>();
+        let mut active = Vec::new();
+        for (u, v) in &st.jammers {
+            let Some(unit) = self.unit(*u).filter(|x| x.alive) else { continue };
+            for j in v.iter().filter(|j| j.on) {
+                active.push(SatSource { unit: Some(*u), side: Some(unit.side), lat: unit.lat, lon: unit.lon, range: j.range });
+            }
+        }
+        for z in &st.zones { active.push(SatSource { unit: None, side: None, lat: z.lat, lon: z.lon, range: z.range }); }
+        active
+    }
+
     /// Takes the active sources and the neutralised satellites (every 10 s with the space checks),
     /// then follows the links of the drones steered by satellite.
     pub(crate) fn run_satcom(&mut self) {
         if !self.space_enabled() || self.world.resource::<SatcomJam>().is_empty() { return; }
-        let list: Vec<(UnitId, Vec<SatcomJammer>)> = self.world.resource::<SatcomJam>().jammers.iter().map(|(u, v)| (*u, v.clone())).collect();
-        let mut active = Vec::new();
-        for (u, v) in list {
-            let Some(unit) = self.unit(u).filter(|x| x.alive) else { continue };
-            for j in v.iter().filter(|j| j.on) {
-                active.push(SatSource { unit: Some(u), side: Some(unit.side), lat: unit.lat, lon: unit.lon, range: j.range });
-            }
-        }
-        for z in &self.world.resource::<SatcomJam>().zones { active.push(SatSource { unit: None, side: None, lat: z.lat, lon: z.lon, range: z.range }); }
+        let active = self.satcom_sources();
         // One satellite per jammer: the military communications satellite of another side highest
         // in its sky (decision of P).
         let mut jammed = BTreeSet::new();

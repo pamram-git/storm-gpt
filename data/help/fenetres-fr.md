@@ -8,25 +8,28 @@ STORM se joue sur **une carte** et des **fenêtres d'information** que l'on ouvr
 2. **Journal des engagements** (F4) : ce qui se passe (tirs, coups au but, pertes, passages de satellites adverses), le plus récent en haut.
 3. **Contacts** (F3) : ce que votre camp détecte de l'adversaire.
 
-Les autres servent quand on en a besoin. Le menu **Fenêtres** les liste toutes ; la touche entre parenthèses ouvre la fenêtre directement.
+Les autres servent quand on en a besoin. Le menu **Fenêtres** les liste toutes avec leur touche. Les touches ci-dessous sont celles du jeu de touches par défaut, « Wargame » ; **Options › Touches** permet de passer au jeu « STORM » (une touche de fonction par fenêtre) ou de changer chaque touche.
 
 ## Toutes les fenêtres
 
-| Fenêtre | Touche | À quoi elle sert |
+| Fenêtre | Touche (jeu Wargame) | À quoi elle sert |
 |---|---|---|
 | Ordre de bataille | F6 | Toutes vos unités, rangées par formation ; un clic sélectionne l'unité sur la carte |
-| Fiche d'unité | F2 | L'unité, la formation ou le satellite sélectionné, avec ses ordres |
+| Fiche d'unité | F2 | L'unité, la formation ou le satellite sélectionné, avec ses ordres ; F5 (armes), F8 (montures), F9 (capteurs), F10 (état) ouvrent ses onglets |
 | Contacts | F3 | Les pistes de votre camp : identification, distance, origine de la détection |
-| Journal des engagements | F4 | Les événements ; filtres « Pertes », « Coups », « Tirs », « Espace » ; « Mes unités » pour ne garder que les vôtres |
-| Décisions de l'IA | F5 | Ce que pense l'IA adverse, en mode Ares seulement (sinon ce serait tricher) |
+| Journal des engagements | F4 | Les événements ; filtres « Pertes », « Coups », « Tirs », « Espace », « Géopolitique » ; « Mes unités » pour ne garder que les vôtres |
+| Décisions de l'IA | Maj + F5 | Ce que pense l'IA adverse, en mode Ares seulement (sinon ce serait tricher) |
 | Vue formation | F7 | Les unités sélectionnées (Maj + glisser, Ctrl + clic) en tableau, avec leurs ordres communs |
-| À traiter | F8 | Ce qui demande votre attention : avaries, carburant, munitions, unités inactives, missions sans moyens |
+| À traiter | Maj + F8 | Ce qui demande votre attention : avaries, carburant, munitions, unités inactives, missions sans moyens |
 | Bilan des pertes | F12 | Pertes subies et infligées, munitions dépensées |
 | Espace (satellites) | — | Les satellites, la frise de leurs passages au-dessus du théâtre (voir l'aide « Espace et satellites ») |
-| Missions | F9 | Créer une mission en dessinant sa zone sur la carte, suivre les missions en cours |
+| Géopolitique et cyber | Maj + F12 | Échelle d'escalade, jauges, décisions, opérations cyber (voir l'aide « Géopolitique et cyber ») |
+| Missions | F11 | Créer une mission en dessinant sa zone sur la carte (Ctrl + F11), suivre les missions en cours |
 | Objectifs et phases | — | Les objectifs du scénario et leur état |
-| Doctrine et ROE | F11 | Règles d'engagement et émissions, par camp, mission, formation |
-| Raisonnement de l'unité | F10 | Pourquoi l'unité sélectionnée fait ce qu'elle fait (« Pourquoi ? ») |
+| Doctrine et ROE | Ctrl + F9 | Règles d'engagement et émissions, par camp, mission, formation |
+| Raisonnement de l'unité | Maj + F10 | Pourquoi l'unité sélectionnée fait ce qu'elle fait (« Pourquoi ? ») |
+
+Ordres au clavier (jeu Wargame) : F1 attaquer, Maj + F1 attaquer avec une arme choisie, A armes tenues, E annuler l'attaque, L s'arrêter, U quitter la mission, T suivre l'unité, R règle de mesure ; Ctrl avec la même lettre pour toute la sélection.
 
 ## La carte
 
@@ -44,5 +47,5 @@ Les autres servent quand on en a besoin. Le menu **Fenêtres** les liste toutes 
 ## Astuces
 
 - **Ctrl + K** : palette de commandes ; tapez quelques lettres du nom d'une commande ou d'une fenêtre.
-- **Options › Options…** : unités de mesure, fuseau horaire, langue, réalisme des réseaux et des délais, espace, arrêts.
+- **Options › Options…** : unités de mesure, fuseau horaire, langue, réalisme des réseaux et des délais, espace, géopolitique, arrêts, touches.
 - Les fenêtres compactes (Options) prennent moins de place sur un petit écran.

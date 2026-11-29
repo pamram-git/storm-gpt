@@ -1947,7 +1947,8 @@ function startPlans(map) {
     notice(t('intel.draw_hint'));
   });
   tauri.event.listen('editor_overlay', (e) => drawEditor(map, e.payload));
-  tauri.event.listen('editor_test', (e) => { HOME.start_id(e.payload); });
+  // Defect D8 of the manual: the points of the editor leave the map when the scenario is tried.
+  tauri.event.listen('editor_test', (e) => { drawEditor(map, []); HOME.start_id(e.payload); });
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && PLANS.draw) { cancelDraw(); notice(t('mission.draw_cancelled')); } });
   const canvas = map.getCanvasContainer();
   canvas.addEventListener('mousedown', (ev) => {
@@ -2389,6 +2390,20 @@ function doMenu(id) {
     return;
   }
   if (id === 'help:about') { about(); return; }
+  // Lot P13.3: update of the installed application (signed; only in the installer build).
+  if (id === 'help:update') {
+    if (!tauri) return;
+    notice(t('upd.checking'));
+    tauri.core.invoke('app_update', { install: false }).then((v) => {
+      if (!v) { notice(t('upd.none')); return; }
+      const box = document.getElementById('map').getBoundingClientRect();
+      showMenu({ x: box.width / 2 - 120, y: 80 }, [{ head: t('upd.found', v) }, { label: t('upd.install'), run: () => {
+        notice(t('upd.installing'));
+        tauri.core.invoke('app_update', { install: true }).catch((e) => notice(t('upd.error', String(e))));
+      } }, { label: t('upd.later'), run: () => {} }]);
+    }).catch((e) => notice(String(e) === 'updater-off' ? t('upd.off') : t('upd.error', String(e))));
+    return;
+  }
   if (id === 'help:log') { showLogPath(); return; }
   if (id === 'help:scenarios' || id === 'help:space' || id === 'help:windows' || id === 'help:geo') {
     const topic = { 'help:scenarios': 'scenarios', 'help:space': 'espace', 'help:windows': 'fenetres', 'help:geo': 'geopolitique' }[id];
@@ -2692,7 +2707,7 @@ function showMenu(point, items) {
     const b = document.createElement('button');
     b.className = 'ctx-item';
     b.disabled = !!it.disabled;
-    b.textContent = it.label + (it.more ? ' …' : '');
+    b.textContent = it.label + (it.more && !/…$/.test(it.label) ? ' …' : '');
     b.onclick = (ev) => { ev.stopPropagation(); closeContext(); it.run(); };
     el.appendChild(b);
   }

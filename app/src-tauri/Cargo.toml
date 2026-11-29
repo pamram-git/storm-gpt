@@ -16,6 +16,8 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 tauri-plugin-window-state = "2"
+# Signed updates (lot P13.3): built only with the feature `updater` (build.cmd -Installer).
+tauri-plugin-updater = { version = "2", optional = true }
 storm-core.workspace = true
 storm-data.workspace = true
 storm-scenario.workspace = true
@@ -23,6 +25,10 @@ storm-ai.workspace = true
 storm-geo.workspace = true
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+[features]
+# Signed updates of the installed application (lot P13.3); needs the public key in the configuration.
+updater = ["dep:tauri-plugin-updater"]
 
 [lints]
 workspace = true

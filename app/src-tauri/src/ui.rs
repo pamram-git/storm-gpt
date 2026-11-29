@@ -149,3 +149,28 @@ pub fn ui_focus_main(app: AppHandle) {
 /// Quit STORM (menu Partie > Quitter).
 #[tauri::command]
 pub fn app_quit(app: AppHandle) { app.exit(0); }
+
+/// Update of the installed application (lot P13.3, menu Help > Check for updates): `install`
+/// false only asks whether a newer version is published (its number, or none); true downloads,
+/// checks its signature, installs it and restarts. Without the feature `updater` (builds by
+/// build.cmd without -Installer), the answer says so.
+#[tauri::command(async)]
+pub async fn app_update(app: AppHandle, install: bool) -> Result<Option<String>, String> {
+    #[cfg(feature = "updater")]
+    {
+        use tauri_plugin_updater::UpdaterExt;
+        let update = app.updater().map_err(|e| e.to_string())?.check().await.map_err(|e| e.to_string())?;
+        let Some(update) = update else { return Ok(None) };
+        let version = update.version.clone();
+        if install {
+            update.download_and_install(|_, _| {}, || {}).await.map_err(|e| e.to_string())?;
+            app.restart();
+        }
+        Ok(Some(version))
+    }
+    #[cfg(not(feature = "updater"))]
+    {
+        let _ = (app, install);
+        Err("updater-off".into())
+    }
+}

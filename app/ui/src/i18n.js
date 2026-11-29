@@ -101,7 +101,7 @@ const KEYSETS = {
   wargame: { 'time:play': ' ', 'time:faster': '+', 'time:slower': '-', 'game:save': 'Ctrl+s', 'game:load': 'Ctrl+o', 'help:palette': 'Ctrl+k',
     'act:attack': 'F1', 'act:attack_with': 'Shift+F1', 'panel:card': 'F2', 'panel:contacts': 'F3', 'panel:journal': 'F4', 'act:card_weapons': 'F5',
     'panel:oob': 'F6', 'panel:table': 'F7', 'act:card_mounts': 'F8', 'panel:todo': 'Shift+F8', 'act:card_sensors': 'F9', 'panel:doctrine': 'Ctrl+F9',
-    'act:card_state': 'F10', 'panel:why': 'Shift+F10', 'panel:missions': 'F11', 'cmd:mission': 'Ctrl+F11', 'panel:losses': 'F12', 'panel:ai': '',
+    'act:card_state': 'F10', 'panel:why': 'Shift+F10', 'panel:missions': 'F11', 'cmd:mission': 'Ctrl+F11', 'panel:losses': 'F12', 'panel:ai': 'Shift+F5', 'panel:geo': 'Shift+F12',
     'view:ares': 'Ctrl+Shift+a', 'act:oob_contacts': 'o', 'act:roe_hold': 'a', 'act:roe_hold_all': 'Ctrl+a', 'act:cancel_attack': 'e', 'act:cancel_attack_all': 'Ctrl+e',
     'act:stop': 'l', 'act:stop_all': 'Ctrl+l', 'act:leave_mission': 'u', 'act:track': 't', 'act:next_unit': 'Home', 'act:prev_unit': 'End', 'act:labels': '*',
     'act:zoom_in': 'PageUp', 'act:zoom_out': 'PageDown', 'act:goto': 'Insert', 'act:ruler': 'r',
@@ -109,7 +109,7 @@ const KEYSETS = {
     'view:map_theme_next': 'Ctrl+ArrowRight', 'view:map_theme_prev': 'Ctrl+ArrowLeft', 'view:ui_theme_next': 'Ctrl+ArrowUp', 'view:ui_theme_prev': 'Ctrl+ArrowDown', },
   storm: { 'view:ares': '', 'time:play': ' ', 'time:faster': '+', 'time:slower': '-', 'game:save': 'Ctrl+s', 'game:load': 'Ctrl+o', 'help:palette': 'Ctrl+k',
     'panel:card': 'F2', 'panel:contacts': 'F3', 'panel:journal': 'F4', 'panel:ai': 'F5', 'panel:oob': 'F6', 'panel:table': 'F7', 'panel:todo': 'F8',
-    'panel:missions': 'F9', 'panel:why': 'F10', 'panel:doctrine': 'F11', 'panel:losses': 'F12',
+    'panel:missions': 'F9', 'panel:why': 'F10', 'panel:doctrine': 'F11', 'panel:losses': 'F12', 'panel:geo': '',
     'act:zoom_in': 'PageUp', 'act:zoom_out': 'PageDown', 'act:next_unit': 'Home', 'act:prev_unit': 'End', 'act:track': 't', 'act:labels': '*', 'act:goto': 'Insert', 'act:ruler': 'r',
     'view:map_theme_next': 'Ctrl+ArrowRight', 'view:map_theme_prev': 'Ctrl+ArrowLeft', 'view:ui_theme_next': 'Ctrl+ArrowUp', 'view:ui_theme_prev': 'Ctrl+ArrowDown', },
 };

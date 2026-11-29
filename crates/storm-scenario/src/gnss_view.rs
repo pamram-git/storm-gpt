@@ -62,7 +62,9 @@ pub fn view(e: &Engine, viewer: Option<u8>, names: &std::collections::BTreeMap<u
     let g = e.gnss_jam();
     let pic = viewer.map(|v| e.picture(v));
     let mut zones = Vec::new();
-    for s in &g.active {
+    // Before the first check (every 10 s), the sources as they are now (defect D3 of the manual).
+    let gsrc = if g.active.is_empty() { e.gnss_sources() } else { g.active.clone() };
+    for s in &gsrc {
         let (kind, name) = match s.unit {
             None => (2u8, String::new()),
             Some(u) => {
@@ -81,7 +83,8 @@ pub fn view(e: &Engine, viewer: Option<u8>, names: &std::collections::BTreeMap<u
     // Lot P11.6.g: satellite communications jammers and zones, with the same fog of war.
     let sj = e.satcom_jam();
     let mut szn = sj.zones.iter().map(|z| z.name.clone());
-    for s in &sj.active {
+    let ssrc = if sj.active.is_empty() { e.satcom_sources() } else { sj.active.clone() };
+    for s in &ssrc {
         let (kind, name) = match s.unit {
             None => (2u8, szn.next().unwrap_or_default()),
             Some(u) => {

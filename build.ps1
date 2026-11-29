@@ -15,16 +15,24 @@
     -Check    : also runs the reference bench, the demo and the thirteen built-in scenarios (5 min), one with space on,
                 and compares their fingerprints with the container's
     -Archive  : copies the three executables to STORM\versions\v<version>\ on pCloud
+                (and the installer, when built with -Installer)
+    -Installer: also builds the Windows installer (NSIS, per user, lot P13.3) with signed updates:
+                Tauri's command line is installed once (cargo install tauri-cli); the update key
+                is created once in %USERPROFILE%\.storm\ and never leaves this PC; the address
+                where updates will be published is read from %USERPROFILE%\.storm\update-url.txt
+                (a placeholder until there is one)
     -NoPull   : builds the local copy as it is
 
 .EXAMPLE
   .\build.cmd
   .\build.cmd -Check
   .\build.cmd -Check -Archive
+  .\build.cmd -Check -Installer -Archive
 #>
 param(
   [switch]$Check,
   [switch]$Archive,
+  [switch]$Installer,
   [switch]$NoPull
 )
 
@@ -90,6 +98,7 @@ try {
       $again = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath, '-NoPull')
       if ($Check) { $again += '-Check' }
       if ($Archive) { $again += '-Archive' }
+      if ($Installer) { $again += '-Installer' }
       & powershell @again
       exit $LASTEXITCODE
     }
@@ -146,6 +155,45 @@ try {
 
   $version = (& (Join-Path $bin 'storm.exe') version)
   Step "Version construite : $version"
+
+  # Lot P13.3: Windows installer (NSIS, per user) with signed updates.
+  $setup = $null
+  if ($Installer) {
+    Step 'Installeur Windows (cargo tauri build, NSIS)'
+    & cargo tauri --version 2>$null | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+      Write-Host "Première fois : installation de la ligne de commande Tauri (quelques minutes)" -ForegroundColor Yellow
+      Run cargo @('install', 'tauri-cli', '--version', '^2', '--locked')
+    }
+    # Update key: created once on this PC, never copied elsewhere (the public half goes into the
+    # installer build, the private half signs each installer).
+    $keyDir = Join-Path $env:USERPROFILE '.storm'
+    $key = Join-Path $keyDir 'updater.key'
+    if (-not (Test-Path $key)) {
+      New-Item -ItemType Directory -Force -Path $keyDir | Out-Null
+      # --ci: no prompt, empty password (an empty argument would be dropped by Windows PowerShell).
+      Run cargo @('tauri', 'signer', 'generate', '--ci', '--write-keys', $key)
+      Write-Host "Clé de mise à jour créée : $key (à sauvegarder, ne jamais la partager)" -ForegroundColor Yellow
+    }
+    $urlFile = Join-Path $keyDir 'update-url.txt'
+    $url = if (Test-Path $urlFile) { (Get-Content $urlFile -Raw).Trim() } else { 'https://updates.invalid/storm/latest.json' }
+    $installerConf = Get-Content (Join-Path $Root 'app\src-tauri\tauri.installer.json') -Raw | ConvertFrom-Json
+    $installerConf.bundle | Add-Member -NotePropertyName createUpdaterArtifacts -NotePropertyValue $true -Force
+    $installerConf | Add-Member -NotePropertyName plugins -NotePropertyValue ([pscustomobject]@{
+      updater = [pscustomobject]@{ pubkey = (Get-Content "$key.pub" -Raw).Trim(); endpoints = @($url) } }) -Force
+    $conf = Join-Path $Root 'target\tauri.installer.generated.json'
+    $installerConf | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 $conf
+    $env:TAURI_SIGNING_PRIVATE_KEY = (Get-Content $key -Raw).Trim()
+    $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = ''
+    Push-Location (Join-Path $Root 'app\src-tauri')
+    try { Run cargo @('tauri', 'build', '--features', 'updater', '--config', $conf) } finally {
+      Pop-Location
+      Remove-Item Env:TAURI_SIGNING_PRIVATE_KEY -ErrorAction SilentlyContinue
+    }
+    $setup = Get-ChildItem (Join-Path $Root 'target\release\bundle\nsis') -Filter '*-setup.exe' | Sort-Object LastWriteTime | Select-Object -Last 1
+    if ($setup) { Write-Host "  $($setup.FullName)" } else { throw "Installeur introuvable dans target\release\bundle\nsis" }
+    if ($url -like '*updates.invalid*') { Write-Host "  Pas encore d'adresse de diffusion des mises à jour ($urlFile) : l'application installée dira « mise à jour impossible »." -ForegroundColor Yellow }
+  }
 
   $ok = $true
   if ($Check) {
@@ -262,6 +310,11 @@ try {
       Write-Host "  $exe"
     }
     if (Test-Path (Join-Path $bin 'images')) { Copy-Item (Join-Path $bin 'images') $dest -Recurse -Force; Write-Host '  images\' }
+    if ($setup) {
+      Copy-Item $setup.FullName $dest -Force; Write-Host "  $($setup.Name)"
+      $sig = "$($setup.FullName).sig"
+      if (Test-Path $sig) { Copy-Item $sig $dest -Force; Write-Host "  $($setup.Name).sig" }
+    }
   }
 
   $min = [math]::Round(((Get-Date) - $start).TotalMinutes, 1)

@@ -395,17 +395,24 @@ impl Engine {
     /// of living units, at their position now, then the zones.
     pub(crate) fn run_gnss_jam(&mut self) {
         if !self.space_enabled() || self.world.resource::<GnssJam>().is_empty() { return; }
-        let list: Vec<(UnitId, Vec<GnssJammer>)> = self.world.resource::<GnssJam>().jammers.iter().map(|(u, v)| (*u, v.clone())).collect();
+        let active = self.gnss_sources();
+        self.world.resource_mut::<GnssJam>().active = active;
+    }
+
+    /// The jamming sources as they are now: jammers switched on of living units, at their
+    /// position, then the zones (what the check every 10 s takes; also read by the display
+    /// before the first check, defect D3 of the manual).
+    pub fn gnss_sources(&self) -> Vec<JamSource> {
+        let g = self.world.resource::<GnssJam>();
         let mut active = Vec::new();
-        for (u, v) in list {
-            let Some(unit) = self.unit(u).filter(|x| x.alive) else { continue };
+        for (u, v) in &g.jammers {
+            let Some(unit) = self.unit(*u).filter(|x| x.alive) else { continue };
             for j in v.iter().filter(|j| j.on) {
-                active.push(JamSource { unit: Some(u), lat: unit.lat, lon: unit.lon, range_ground: j.range_ground, range_air: j.range_air, spoof_offset: j.spoof_offset });
+                active.push(JamSource { unit: Some(*u), lat: unit.lat, lon: unit.lon, range_ground: j.range_ground, range_air: j.range_air, spoof_offset: j.spoof_offset });
             }
         }
-        let mut g = self.world.resource_mut::<GnssJam>();
         for z in &g.zones { active.push(JamSource { unit: None, lat: z.lat, lon: z.lon, range_ground: z.range_ground, range_air: z.range_air, spoof_offset: z.spoof_offset }); }
-        g.active = active;
+        active
     }
 
     /// Recomputes the GNSS grid when the minute has changed (called with the space checks, every

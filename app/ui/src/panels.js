@@ -789,7 +789,7 @@ function Briefing() {
       ${s.ai.map(([sd, doc, prof, diff]) => html`<p>${t('home.ai_line', side(sd), doc, prof || '—', diff || '—')}</p>`)}` : null}
     ${w ? html`<div class="lab sect">${t('home.weather_h')}</div><p>${t('home.weather', w[0] != null ? String(Math.round(w[0])).padStart(3, '0') : '—', w[1] != null ? Math.round(w[1]) : '—',
       w[2] != null ? Math.round(w[2] * 8) : '—', w[3] != null ? fmtNum(w[3]) : '—', w[4] != null ? Math.round(w[4]) : '—')}</p>` : null}
-    ${real ? html`<div class="lab sect">${t('brief.realism')}</div><p>${t('opt.current', t(`opt.nets_${real.nets}`), t(`opt.delays_${real.delays}`), t(real.reflexes ? 'opt.on' : 'opt.off')).replace(/^[^:]*:\s*/, '')}</p>` : null}
+    ${real ? html`<div class="lab sect">${t('brief.realism')}</div><p>${t('opt.current', t(`opt.nets_${real.nets}`), t(`opt.delays_${real.delays}`), t(real.reflexes ? 'opt.on' : 'opt.off'), t(real.space ? 'opt.on' : 'opt.off'), t(real.intel_delay === 'none' ? 'opt.intel_delay_none' : 'opt.intel_delay_priority'), t(real.geopolitics ? 'opt.on' : 'opt.off')).replace(/^[^:]*:\s*/, '')}</p>` : null}
     <div class="lab sect">${t('home.objectives')}</div>
     ${objs.length ? objs.map((o) => html`<div class="lrow"><span class="nm">${o.name}</span><span class="what">${OBJ_KIND(o.kind)}</span><span class=${`lv ${o.status}`}>${t(OBJ_STATUS[o.status])}</span></div>`)
       : html`<div class="empty">${t('brief.no_objective')}</div>`}
@@ -889,7 +889,7 @@ function Options() {
     return html`<span class="seg">${opts.map(([val, lab]) => html`<button class=${v === val ? 'on' : ''} onClick=${() => { OPTS.write(k, val); if (after) after(val); redraw(); }}>${t(lab)}</button>`)}</span>`;
   };
   const row = (label, ctl, note) => html`<div class="orow"><span class="ol">${t(label)}</span><span class="oc">${ctl}${note ? html`<small>${note}</small>` : null}</span></div>`;
-  const realism = cur ? t('opt.current', t(`opt.nets_${cur.nets}`), t(`opt.delays_${cur.delays}`), t(cur.reflexes ? 'opt.on' : 'opt.off'), t(cur.space ? 'opt.on' : 'opt.off'), t(cur.intel_delay === 'none' ? 'opt.intel_delay_none' : 'opt.intel_delay_priority')) : '';
+  const realism = cur ? t('opt.current', t(`opt.nets_${cur.nets}`), t(`opt.delays_${cur.delays}`), t(cur.reflexes ? 'opt.on' : 'opt.off'), t(cur.space ? 'opt.on' : 'opt.off'), t(cur.intel_delay === 'none' ? 'opt.intel_delay_none' : 'opt.intel_delay_priority'), t(cur.geopolitics ? 'opt.on' : 'opt.off')) : '';
   const radial = Number(OPTS.read('radialms', '600')) || 600;
   const keys = KEYS.map();
   const sample = `${fmtDist(37000)} · ${fmtAlt(6000)} · ${fmtSpd(250, false)} · ${fmtSpd(12, true)}`;
@@ -1064,6 +1064,9 @@ function Editor() {
   const nbr = (label, v, set, step = 1) => html`<label class="f"><span>${t(label)}</span><input type="number" step=${step} value=${v ?? ''} onChange=${(e) => set(num(e.target.value))} /></label>`;
   const sel = (label, v, opts, set) => html`<label class="f"><span>${t(label)}</span><select value=${v ?? ''} onChange=${(e) => set(e.target.value || null)}>${opts.map(([k, l]) => html`<option value=${k}>${l}</option>`)}</select></label>`;
   const sideSel = (v, set) => sel('ed.side', sideOf(v) ? 'red' : 'blue', [['blue', t('side.blue')], ['red', t('side.red')]], set);
+  // Defect D9 of the manual: the radius field keeps its place before the zone is drawn (greyed out).
+  const radius = (zone, set) => (zone ? nbr('ed.radius', zone.radius_km, set)
+    : html`<label class="f"><span>${t('ed.radius')}</span><input type="number" disabled value="" placeholder="—" /></label>`);
   const posBtn = (tag, lat, lon, mode = 'point', label) => html`<span class="f pos"><span>${t(label || (mode === 'point' ? 'ed.position' : 'ed.zone'))}</span>
     <button onClick=${() => pick(tag, mode)}>${t('ed.pick')}</button><small>${lat != null ? `${fmtNum(lat, 3)}° ${fmtNum(lon, 3)}°` : t('ed.none')}</small></span>`;
   const head = (key, title, sub, onDel) => html`<div class=${`it ${open === key ? 'open' : ''}`}><button class="ith" onClick=${() => setOpen(open === key ? null : key)}><b>${title || t('ed.unnamed')}</b><small>${sub}</small></button>
@@ -1202,7 +1205,7 @@ function Editor() {
           ${sideSel(o.side, (v) => change((x) => { x.objective[i].side = v; }))}
           ${sel('ed.kind', o.kind, OBJ_KINDS.map((k) => [k, t(`ed.obj_${k}`)]), (v) => change((x) => { x.objective[i].kind = v; }))}
           ${zoneKind ? posBtn(`objective:${i}:zone`, o.zone ? o.zone.lat : null, o.zone ? o.zone.lon : null, 'zone') : null}
-          ${o.zone && zoneKind ? nbr('ed.radius', o.zone.radius_km, (v) => change((x) => { x.objective[i].zone.radius_km = v || 1; })) : null}
+          ${zoneKind ? radius(o.zone, (v) => change((x) => { x.objective[i].zone.radius_km = v || 1; })) : null}
           ${o.kind === 'interdire' ? html`<span class="f wide"><span>${t('ed.domains')}</span><span class="row">${DOMS.map((k) => html`<label class="ck"><input type="checkbox" checked=${(o.domains || []).includes(k)} onChange=${(e) => change((x) => { const l = new Set(x.objective[i].domains || []); if (e.target.checked) l.add(k); else l.delete(k); x.objective[i].domains = [...l]; })} />${t(`ed.dom_${k}`)}</label>`)}</span></span>` : null}
           ${o.kind === 'proteger' ? html`<span class="f wide"><span>${t('ed.units')}</span><span class="row wrap">${unitLabels(d, sideOf(o.side)).map((n) => html`<label class="ck"><input type="checkbox" checked=${(o.units || []).includes(n)} onChange=${(e) => change((x) => { const l = new Set(x.objective[i].units || []); if (e.target.checked) l.add(n); else l.delete(n); x.objective[i].units = [...l]; })} />${n}</label>`)}</span></span>` : null}
           ${o.kind === 'durer' ? nbr('ed.until_min', o.until_min, (v) => change((x) => { x.objective[i].until_min = v; })) : null}
@@ -1236,7 +1239,7 @@ function Editor() {
           ${sideSel(m.side, (v) => change((x) => { x.mission[i].side = v; }))}
           ${sel('ed.kind', m.kind, MIS_KINDS.map((k) => [k, t(`ed.mis_${k}`)]), (v) => change((x) => { x.mission[i].kind = v; }))}
           ${m.kind === 'ravitaillement' ? resupplyRows(m, i) : m.kind !== 'escorte' ? posBtn(`mission:${i}:zone`, m.zone ? m.zone.lat : null, m.zone ? m.zone.lon : null, 'zone') : sel('ed.lead', m.lead || '', [['', '—'], ...others], (v) => change((x) => { x.mission[i].lead = v; }))}
-          ${m.zone && m.kind !== 'escorte' && m.kind !== 'ravitaillement' ? nbr('ed.radius', m.zone.radius_km, (v) => change((x) => { x.mission[i].zone.radius_km = v || 1; })) : null}
+          ${m.kind !== 'escorte' && m.kind !== 'ravitaillement' ? radius(m.zone, (v) => change((x) => { x.mission[i].zone.radius_km = v || 1; })) : null}
           ${MIS_AIR.includes(m.kind) ? nbr('ed.alt', m.alt, (v) => change((x) => { x.mission[i].alt = v; }), 100) : null}
           ${m.kind === 'frappe' ? html`<span class="f wide"><span>${t('ed.domains')}</span><span class="row">${['surface', 'terre'].map((k) => html`<label class="ck"><input type="checkbox" checked=${(m.domains || []).includes(k)} onChange=${(e) => change((x) => { const l = new Set(x.mission[i].domains || []); if (e.target.checked) l.add(k); else l.delete(k); x.mission[i].domains = [...l]; })} />${t(`ed.dom_${k}`)}</label>`)}</span></span>` : null}
           ${m.kind === 'freinage' ? posBtn(`mission:${i}:fallback`, m.fallback ? m.fallback.lat : null, m.fallback ? m.fallback.lon : null, 'zone', 'ed.fallback') : null}

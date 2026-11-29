@@ -1,7 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "STORM",
-  "version": "0.0.31",
   "identifier": "fr.amram.storm",
   "build": { "frontendDist": "../ui/dist" },
   "app": {
