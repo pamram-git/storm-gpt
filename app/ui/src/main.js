@@ -1099,6 +1099,7 @@ async function startSim(map) {
   startRanges();
   startNets();
   startGnss();
+  refreshTerritories();
   startSpace();
   startAi();
   startOcean(map);
@@ -1525,6 +1526,42 @@ function drawGnss(v) {
       map.getSource('gnss_units').setData(fc(units));
     }
   } catch { /* style being replaced: redrawn at the next refresh */ }
+}
+
+// ---- Territories (lot P12.6): blue, red and neutral land of the geopolitics, hidden by default ----
+const TERR = { on: (() => { try { return localStorage.getItem('storm.territories') === '1'; } catch { return false; } })(), data: null, at: 0, timer: null };
+const TERR_COL = ['#4a7fd4', '#d4524a', '#9a9a9a'];
+
+function drawTerritories() {
+  const map = SIM.map;
+  if (!map || !map.getSource) return;
+  const feats = TERR.on && TERR.data ? TERR.data.flatMap((p) => p.rings.map((r) => ({ type: 'Feature', properties: { c: TERR_COL[p.side] || TERR_COL[2] }, geometry: { type: 'Polygon', coordinates: [r] } }))) : [];
+  const fc = { type: 'FeatureCollection', features: feats };
+  try {
+    if (!map.getSource('territories')) {
+      map.addSource('territories', { type: 'geojson', data: fc });
+      const before = map.getLayer('gnss_cells') ? 'gnss_cells' : map.getLayer('selected') ? 'selected' : undefined;
+      map.addLayer({ id: 'territories_fill', type: 'fill', source: 'territories', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': 0.10 } }, before);
+      map.addLayer({ id: 'territories_line', type: 'line', source: 'territories', paint: { 'line-color': ['get', 'c'], 'line-width': 1, 'line-opacity': 0.6 } }, before);
+    } else map.getSource('territories').setData(fc);
+  } catch { /* style being replaced: redrawn at the next refresh */ }
+}
+
+/** Territories fetched once a minute (a neutral country may join a side), drawn every 10 s. */
+function refreshTerritories() {
+  clearTimeout(TERR.timer);
+  if (!TERR.on || !tauri) { drawTerritories(); return; }
+  const now = performance.now();
+  const fetch = !TERR.data || now - TERR.at > 60000 ? tauri.core.invoke('sim_geo_territories').then((d) => { TERR.data = d; TERR.at = now; }) : Promise.resolve();
+  fetch.then(drawTerritories).catch((e) => report('territories', e)).finally(() => { TERR.timer = setTimeout(refreshTerritories, 10000); });
+}
+
+function setTerritories(on) {
+  TERR.on = on;
+  try { localStorage.setItem('storm.territories', on ? '1' : '0'); } catch { /* storage unavailable */ }
+  MENUBAR.check('layer:territories', on);
+  TERR.data = null;
+  refreshTerritories();
 }
 
 function refreshGnss() {
@@ -2093,6 +2130,7 @@ function syncChecks() {
     MENUBAR.check(id, on);
   }
   MENUBAR.check('opt:compact', document.body.dataset.compact === '1');
+  MENUBAR.check('layer:territories', TERR.on);
   MENUBAR.check('opt:flashes', FLASH.on);
 }
 
@@ -2329,6 +2367,7 @@ function doMenu(id) {
     MENUBAR.check('opt:flashes', FLASH.on); return;
   }
   if (id === 'time:stops') { openStops(); return; }
+  if (id === 'layer:territories') { setTerritories(!TERR.on); return; }
   if (id.startsWith('space:sel:')) { selectSat(Number(id.slice(10)), true); return; }
   if (id.startsWith('intel:goto:')) {
     const [lon, lat, km] = id.slice(11).split(':').map(Number);
@@ -2351,8 +2390,8 @@ function doMenu(id) {
   }
   if (id === 'help:about') { about(); return; }
   if (id === 'help:log') { showLogPath(); return; }
-  if (id === 'help:scenarios' || id === 'help:space' || id === 'help:windows') {
-    const topic = { 'help:scenarios': 'scenarios', 'help:space': 'espace', 'help:windows': 'fenetres' }[id];
+  if (id === 'help:scenarios' || id === 'help:space' || id === 'help:windows' || id === 'help:geo') {
+    const topic = { 'help:scenarios': 'scenarios', 'help:space': 'espace', 'help:windows': 'fenetres', 'help:geo': 'geopolitique' }[id];
     try { localStorage.setItem('storm.helptopic', topic); } catch { /* storage unavailable */ }
     openPanel('help'); return;
   }
@@ -2496,6 +2535,8 @@ function hitAt(map, point) {
   return uh ? { unit: uh.properties.id } : {};
 }
 
+const CYBER_KEYS = ['cyber.recon', 'cyber.network', 'cyber.command', 'cyber.radar', 'cyber.base', 'cyber.station'];
+
 /** The player's living units of the selection. */
 const ownSelection = () => selectionIds().filter((id) => { const m = SIM.meta.get(id); return m && m.side === 0; });
 
@@ -2510,6 +2551,10 @@ async function orderModel(map, point, lngLat, hit) {
       { icon: '◎', label: t('rad.centre'), run: () => map.flyTo({ center: [c.lon, c.lat], duration: 500 }) },
     ];
     if (ids.length === 1) sectors.splice(1, 0, { icon: '⊕', label: t('rad.attack_with'), sub: await attackWithItems(c, ids[0]) });
+    // Lot P12.6: cyber operations against the unit behind the contact, when the geopolitics is on.
+    if (GEO.on) sectors.push({ icon: '⌁', label: t('rad.cyber'), sub: [0, 1, 2, 3, 4, 5].map((kind) => ({ label: t(CYBER_KEYS[kind]), run: () => {
+      tauri.core.invoke('sim_cyber_start', { seq: ++SIM.seq, kind, contact: c.contact }).then(() => notice(t('cyber.sent', t(CYBER_KEYS[kind]), c.contact))).catch((e) => report('cyber', e));
+    } })) });
     return { head: t('ctx.contact', c.contact), sectors };
   }
   if (hit.unit != null) {
@@ -2934,9 +2979,9 @@ async function openPalette() {
 const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---- Automatic stops (lot P9.7, F-03): the time stops by itself on chosen events ----------------
-const STOP_KINDS = ['contact', 'inbound', 'loss', 'severe', 'mission', 'fuel', 'satellite', 'ballistic'];
+const STOP_KINDS = ['contact', 'inbound', 'loss', 'severe', 'mission', 'fuel', 'satellite', 'ballistic', 'escalation', 'intrusion', 'gauge', 'geo_event'];
 // Lot P11.3: the stop on an enemy satellite pass is off by default (decision of P, 27/11/2026).
-const readStopKinds = () => { const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, fuel: true, satellite: false, ballistic: true }; try { const v = JSON.parse(localStorage.getItem('storm.stops') || 'null'); if (v) return { ...d, ...v }; } catch { /* default */ } return d; };
+const readStopKinds = () => { const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, fuel: true, satellite: false, ballistic: true, escalation: true, intrusion: true, gauge: true, geo_event: true }; try { const v = JSON.parse(localStorage.getItem('storm.stops') || 'null'); if (v) return { ...d, ...v }; } catch { /* default */ } return d; };
 const STOPS = {
   on: readStopKinds(),
   // Master switch (Options and Time menu, P 26/11/2026): off, no event stops the time; the events
@@ -3007,8 +3052,20 @@ function checkStops(f) {
       STOPS.sats = keys;
     }).catch(() => {});
   }
+  // Lot P12.6: geopolitics and cyber: adverse overstep, detected intrusion, critical gauge, scenario event.
+  if (now - GEO.check > 2000 && tauri) {
+    GEO.check = now;
+    tauri.core.invoke('sim_geo', { god: false }).then((v) => {
+      GEO.on = v.enabled;
+      if (!v.enabled) return;
+      const keys = new Set(v.alerts.map((a) => a.key));
+      if (GEO.alerts && !f.paused) for (const a of v.alerts) if (!GEO.alerts.has(a.key)) { stopNow({ k: a.kind, text: a.text, at: a.at }); break; }
+      GEO.alerts = keys;
+    }).catch(() => {});
+  }
   if (!f.paused) for (const h of hit) { if (stopNow(h)) break; }
 }
+const GEO = { on: false, alerts: null, check: 0 };
 
 /** Pause and say why, with a button that centres the map on it. */
 function stopNow(h) {
@@ -3644,7 +3701,9 @@ const HOME = {
       this.hide();
       const info = await tauri.core.invoke('sim_new_game', { id, nets: OPTS.read('realism.nets', 'full'), delays: delays === 'scenario' ? null : delays,
         reflexes: OPTS.read('realism.reflexes', 'on') === 'on', maxHours: Number(OPTS.read('maxhours', '96')) || 0,
-        space: OPTS.read('realism.space', 'on') === 'on', intelDelay: OPTS.read('realism.intel_delay', 'priority') });
+        space: OPTS.read('realism.space', 'on') === 'on', intelDelay: OPTS.read('realism.intel_delay', 'priority'),
+        geopolitics: OPTS.read('realism.geopolitics', 'on') === 'on' });
+      TERR.data = null; GEO.alerts = null;
       applyWorld(info);
       this.list.current = id;
       this.hide();

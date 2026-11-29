@@ -65,7 +65,7 @@ function usePoll(cmd, args, ms) {
 
 // ---- Engagement journal ---------------------------------------------------------------------
 // Lot P9.6: the journal filtered by what happened, the player's losses pinned at the top.
-const LOG_FILTERS = { all: null, losses: ['perte'], hits: ['touche', 'avarie', 'perte'], fire: ['tir', 'guidage', 'leurre', 'rate', 'refus', 'perdu'], space: ['espace'] };
+const LOG_FILTERS = { all: null, losses: ['perte'], hits: ['touche', 'avarie', 'perte'], fire: ['tir', 'guidage', 'leurre', 'rate', 'refus', 'perdu'], space: ['espace'], geo: ['geopolitique', 'cyber'] };
 /** Lot P9.6: repeated messages folded into one line (same kind and wording, the miss distance
  *  and hit chance aside, less than two minutes apart): "×4" and the first and last times. */
 function foldLines(lines) {
@@ -593,6 +593,70 @@ function Imagery({ p }) {
     <small>${t('intel.img_note')}</small></div><div class=${`img ${p.sensor} ${p.night ? 'night' : ''} ${p.outcome}`} ref=${setEl}></div></div>`;
 }
 
+// ---- Geopolitics and cyber (lot P12.6) -------------------------------------------------------
+/** A duration in seconds, as "1 h 20" or "15 min". */
+const geoDur = (s) => { const m = Math.round(s / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
+const GEO_GAUGES = ['geo.g.legitimacy', 'geo.g.opinion', 'geo.g.cohesion'];
+
+/** Window "Geopolitics": escalation and gauges, cyber operations (two tabs, as the Space window). */
+function GeoPanel() {
+  const [tab, setTab] = useState(() => OPTS.read('geo_tab', 'escalation'));
+  const pick = (k) => { setTab(k); OPTS.write('geo_tab', k); };
+  const v = usePoll('sim_geo', () => ({ god: ST.ui.ares }), 1500);
+  if (!v) return html`<div class="empty">…</div>`;
+  if (!v.enabled) return html`<div class="pane" id="geo"><div class="hd"><b>${t('panel.geo')}</b></div><div class="empty">${t('geo.off')}</div></div>`;
+  const tabs = html`<div class="tabs">${[['escalation', 'geo.tab.escalation'], ['cyber', 'geo.tab.cyber']].map(([k, l]) => html`<button class=${tab === k ? 'on' : ''} onClick=${() => pick(k)}>${t(l)}</button>`)}</div>`;
+  return html`<div class="pane" id="geo">${tabs}${tab === 'cyber' ? html`<${CyberTab} v=${v} />` : html`<${EscalationTab} v=${v} />`}</div>`;
+}
+
+function EscalationTab({ v }) {
+  const own = v.allowed[v.side], foe = v.allowed[1 - v.side];
+  const ask = (up) => invoke('sim_geo_escalate', { seq: 0, up }).catch((e) => report('geo', e));
+  const decide = (kind) => invoke('sim_geo_decision', { seq: 0, kind }).catch((e) => report('geo', e));
+  const ladder = v.level_names.map((n, i) => {
+    const l = i + 1;
+    return html`<div class=${`geo-rung${l <= own ? ' on' : ''}${l === own ? ' cur' : ''}`}><span class="num">${l}</span><span>${n}</span>
+      ${l === foe ? html`<small class="foe">${t('geo.foe_here')}</small>` : ''}${v.request && v.request[0] === l ? html`<small class="ask">${t('geo.asked', geoDur(v.request[1]))}</small>` : ''}</div>`;
+  });
+  const gauge = (i) => {
+    const x = v.gauges[i], low = i === 0 ? v.legitimacy_min : i === 1 ? 15 : 30;
+    return html`<div class="geo-gauge" title=${t(`${GEO_GAUGES[i]}_tip`)}><span>${t(GEO_GAUGES[i])}</span>
+      <div class="bar"><div class=${`fill${x < low ? ' bad' : x < low + 10 ? ' warn' : ''}`} style=${`width:${Math.max(0, Math.min(100, x))}%`}></div><div class="mark" style=${`left:${low}%`}></div></div>
+      <b class="num">${n0(x)}</b><small>${x > v.start[i] + 0.5 ? '▲' : x < v.start[i] - 0.5 ? '▼' : ''}</small></div>`;
+  };
+  return html`<div>
+    <div class="hd"><b>${t('geo.ladder')}</b><span>${t('geo.allowed', v.level_names[own - 1])}</span>${ST.ui.ares ? html`<span>· ${t('ui.ares_mode')}</span>` : ''}</div>
+    <div class="geo-ladder">${ladder.slice().reverse()}</div>
+    <div class="tools"><button disabled=${!!v.request || own >= 4} title=${t('geo.up_tip')} onClick=${() => ask(true)}>${t('geo.up')}</button>
+      <button disabled=${!v.request && own <= 1} title=${t('geo.down_tip')} onClick=${() => ask(false)}>${v.request ? t('geo.withdraw') : t('geo.down')}</button>
+      ${v.oversteps ? html`<small class="warn">${t('geo.oversteps', v.oversteps)}</small>` : ''}${v.neutral_strikes ? html`<small class="warn">${t('geo.neutrals', v.neutral_strikes)}</small>` : ''}</div>
+    <div class="lab sect">${t('geo.gauges')}</div>
+    ${[0, 1, 2].map(gauge)}
+    ${v.scores ? html`<p class="small">${t('geo.scores', n0(v.scores[0]), n0(v.scores[1]))}</p>` : ''}
+    <div class="lab sect">${t('geo.decisions')}</div>
+    <table class="tbl"><tbody>${v.decisions.map((d) => html`<tr><td>${d.name}</td><td><small>${d.effect.map((x, i) => (x ? `${t(GEO_GAUGES[i])} +${x}` : '')).filter(Boolean).join(', ')}${d.delay_h ? ` · ${t('geo.after', d.delay_h)}` : ''}</small></td>
+      <td>${d.ready_in_s > 0 ? html`<small>${t('geo.reload', geoDur(d.ready_in_s))}</small>` : html`<button class="mini" onClick=${() => decide(d.kind)}>${t('geo.take')}</button>`}</td></tr>`)}</tbody></table>
+    <div class="foot"><small>${t('geo.territory', v.countries[0].join(' '), v.countries[1].join(' '))}</small></div></div>`;
+}
+
+function CyberTab({ v }) {
+  const posture = (level) => invoke('sim_cyber_posture', { seq: 0, level }).catch((e) => report('cyber', e));
+  const cancel = (id) => invoke('sim_cyber_cancel', { seq: 0, id }).catch((e) => report('cyber', e));
+  return html`<div>
+    <div class="hd"><b>${t('geo.tab.cyber')}</b><span>${t('cyber.teams', v.teams - v.busy, v.teams)}</span></div>
+    <div class="tools"><span title=${t('cyber.posture_tip')}>${t('cyber.posture')}</span>
+      <span class="seg">${['cyber.p0', 'cyber.p1', 'cyber.p2'].map((k, i) => html`<button class=${v.posture === i ? 'on' : ''} onClick=${() => posture(i)}>${t(k)}</button>`)}</span></div>
+    <p class="small">${t('cyber.how')}</p>
+    <div class="lab sect">${t('cyber.ops')}</div>
+    ${v.ops.length ? html`<table class="tbl"><thead><tr><th>${t('cyber.col.op')}</th><th>${t('cyber.col.target')}</th><th>${t('cyber.col.state')}</th><th></th></tr></thead><tbody>
+      ${v.ops.map((o) => html`<tr><td>${o.name}<br/><small>${t('cyber.chance', n0(o.chance * 100))}</small></td><td>${o.target}</td>
+        <td>${t(`cyber.state.${o.state}`)}${o.left_s > 0 ? html` <small>(${geoDur(o.left_s)})</small>` : ''}${o.detected ? html`<br/><small class="warn">${o.attributed ? t('cyber.attributed') : t('cyber.detected')}</small>` : ''}</td>
+        <td>${o.state === 'preparing' ? html`<button class="mini" onClick=${() => cancel(o.id)}>${t('cyber.cancel')}</button>` : ''}</td></tr>`)}</tbody></table>` : html`<div class="empty">${t('cyber.none')}</div>`}
+    <div class="lab sect">${t('cyber.intrusions')}</div>
+    ${v.intrusions.length ? v.intrusions.map((x) => html`<div class="tools"><small>${fmtClock(x.at_s * 100)} · ${x.name} · ${x.target}${x.attributed ? ` · ${t('cyber.attributed_foe')}` : ''}</small></div>`) : html`<div class="empty">${t('cyber.no_intrusion')}</div>`}
+  </div>`;
+}
+
 // Lot P11.8: counter-space of the player's side: rule "space weapons", anti-satellite launchers.
 function CounterSpace({ v }) {
   const [aim, setAim] = useState({});
@@ -765,6 +829,7 @@ function Debrief() {
         <div class="sum own"><span>${side(0)}</span><b>${fmtNum(b)}</b><small>${t('deb.alive', v.units[0][1], v.units[0][0])}</small></div>
         <div class="sum foe"><span>${side(1)}</span><b>${fmtNum(r)}</b><small>${t('deb.alive', v.units[1][1], v.units[1][0])}</small></div></div>
       ${verdict ? html`<p class="verdict">${t(verdict)}</p>` : null}
+      ${e.political ? html`<p class="small">${t('deb.political', n0(e.political[0]), n0(e.political[1]))}</p>` : null}
       <div class="lab sect">${t('deb.obj_side', side(0))}</div>${objRows(0)}
       <div class="lab sect">${t('deb.obj_side', side(1))}</div>${objRows(1)}`;
   } else if (tab === 'losses') {
@@ -834,6 +899,7 @@ function Options() {
     ${row('opt.delays', seg('realism.delays', 'scenario', [['scenario', 'opt.delays_scenario'], ['none', 'opt.delays_none'], ['simplified', 'opt.delays_simplified'], ['realistic', 'opt.delays_realistic']]))}
     ${row('opt.reflexes', seg('realism.reflexes', 'on', [['on', 'opt.on'], ['off', 'opt.off']]), t('opt.reflexes_note'))}
     ${row('opt.space', seg('realism.space', 'on', [['on', 'opt.on'], ['off', 'opt.off']]), t('opt.space_note'))}
+    ${row('opt.geopolitics', seg('realism.geopolitics', 'on', [['on', 'opt.on'], ['off', 'opt.off']]), t('opt.geopolitics_note'))}
     ${row('opt.intel_delay', seg('realism.intel_delay', 'priority', [['priority', 'opt.intel_delay_priority'], ['none', 'opt.intel_delay_none']]), t('opt.intel_delay_note'))}
     <p class="note">${t('opt.realism_note')} ${realism}</p>
     <div class="lab sect">${t('opt.display')}</div>
@@ -846,11 +912,11 @@ function Options() {
     ${row('opt.stops_all', seg('autostop', '1', [['1', 'opt.on'], ['0', 'opt.off']]), t('opt.stops_note'))}
     ${(() => {
       // Kinds of event, stored together as in the Time menu (storm.stops).
-      const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, fuel: true, satellite: false };
+      const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, fuel: true, satellite: false, escalation: true, intrusion: true, gauge: true, geo_event: true };
       let on = d; try { on = { ...d, ...(JSON.parse(OPTS.read('stops', 'null')) || {}) }; } catch { /* default */ }
       const off = OPTS.read('autostop', '1') === '0';
       const set = (k, v) => { OPTS.write('stops', JSON.stringify({ ...on, [k]: v })); redraw(); };
-      return ['contact', 'inbound', 'loss', 'severe', 'mission', 'fuel', 'satellite'].map((k) => html`<div class=${`orow${off ? ' dim' : ''}`}><span class="ol sub">${t(`stop.kind.${k}`)}</span><span class="oc"><span class="seg">
+      return ['contact', 'inbound', 'loss', 'severe', 'mission', 'fuel', 'satellite', 'escalation', 'intrusion', 'gauge', 'geo_event'].map((k) => html`<div class=${`orow${off ? ' dim' : ''}`}><span class="ol sub">${t(`stop.kind.${k}`)}</span><span class="oc"><span class="seg">
         <button class=${on[k] ? 'on' : ''} disabled=${off} onClick=${() => set(k, true)}>${t('opt.on')}</button><button class=${on[k] ? '' : 'on'} disabled=${off} onClick=${() => set(k, false)}>${t('opt.off')}</button></span></span></div>`);
     })()}
     <div class="lab sect">${t('opt.end')}</div>
@@ -1995,6 +2061,7 @@ async function start() {
     case 'doctrine': render(html`<${Doctrine} />`, root); break;
     case 'losses': render(html`<${Losses} />`, root); break;
     case 'space': render(html`<${SpacePanel} />`, root); break;
+    case 'geo': render(html`<${GeoPanel} />`, root); break;
     case 'product': render(html`<${ProductPanel} />`, root); break;
     case 'briefing': render(html`<${Briefing} />`, root); break;
     case 'debrief': render(html`<${Debrief} />`, root); break;

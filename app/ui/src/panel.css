@@ -460,6 +460,33 @@ body.panel[data-compact="1"] #options .orow{padding:2px 12px}
 #space .intel .tools{display:flex;gap:8px;align-items:center;padding:8px 12px 2px}
 #space .intel .hint{padding:2px 12px 4px;color:var(--t4);font-size:11px}
 #space .intel .empty{padding:4px 12px;color:var(--t4)}
+/* Geopolitics and cyber (lot P12.6) */
+#geo{overflow:auto}
+#geo .tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line2)}
+#geo .tabs button{background:none;border:1px solid transparent;border-bottom:none;color:var(--t4);padding:4px 12px;cursor:pointer;font:inherit}
+#geo .tabs button.on{color:var(--t0);background:var(--panel);border-color:var(--line2)}
+#geo .lab{padding:6px 12px 2px;color:var(--t4);font-size:12px}
+#geo .tools{display:flex;gap:8px;align-items:center;padding:6px 12px 2px;flex-wrap:wrap}
+#geo .small,#geo .foot{padding:2px 12px;color:var(--t4);font-size:11px}
+#geo .empty{padding:4px 12px;color:var(--t4)}
+#geo .warn{color:var(--ho)}
+#geo .geo-ladder{display:flex;flex-direction:column;gap:2px;padding:4px 12px}
+#geo .geo-rung{display:flex;gap:8px;align-items:center;padding:4px 8px;border:1px solid var(--line2);color:var(--t4)}
+#geo .geo-rung.on{color:var(--t1);background:var(--panel)}
+#geo .geo-rung.cur{border-color:var(--accent,#86a6bf);color:var(--t0)}
+#geo .geo-rung .num{width:16px;font-variant-numeric:tabular-nums}
+#geo .geo-rung small{margin-left:auto;color:var(--t4)}
+#geo .geo-rung small.foe{color:var(--ho)}
+#geo .geo-gauge{display:grid;grid-template-columns:150px 1fr 36px 14px;gap:8px;align-items:center;padding:3px 12px;font-size:12px}
+#geo .geo-gauge .bar{position:relative;height:8px;background:var(--line2)}
+#geo .geo-gauge .fill{height:100%;background:var(--ok,#93ae84)}
+#geo .geo-gauge .fill.warn{background:var(--amber,#c7a458)}
+#geo .geo-gauge .fill.bad{background:var(--ho)}
+#geo .geo-gauge .mark{position:absolute;top:-2px;width:1px;height:12px;background:var(--t0)}
+#geo table.tbl{width:calc(100% - 16px);margin:0 8px;border-collapse:collapse;font-size:12px}
+#geo table.tbl th{text-align:left;color:var(--t4);font-weight:500;padding:3px 4px;border-bottom:1px solid var(--line2)}
+#geo table.tbl td{padding:3px 4px;border-bottom:1px solid var(--line2);vertical-align:top}
+#geo table.tbl small{color:var(--t4)}
 #product{overflow:auto}
 #product .rep{display:flex;gap:8px;align-items:flex-start;padding:6px 12px}
 #product table.kv{border-collapse:collapse;font-size:12px;flex:1}

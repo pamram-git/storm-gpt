@@ -110,6 +110,7 @@ pub fn help_text(topic: String) -> Result<String, String> {
     match topic.as_str() {
         "scenarios" => Ok(include_str!("../../../data/help/scenarios-fr.md").to_string()),
         "espace" => Ok(include_str!("../../../data/help/espace-fr.md").to_string()),
+        "geopolitique" => Ok(include_str!("../../../data/help/geopolitique-fr.md").to_string()),
         "fenetres" => Ok(include_str!("../../../data/help/fenetres-fr.md").to_string()),
         t => Err(format!("no help page {t:?}")),
     }

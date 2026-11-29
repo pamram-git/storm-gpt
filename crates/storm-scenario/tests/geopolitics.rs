@@ -453,3 +453,29 @@ fn cyber_survives_save() {
     assert_eq!(a.cyber(), c.cyber());
     assert_eq!(a.fingerprint(), c.fingerprint());
 }
+
+// --- Lot P12.6: what the interface shows ----------------------------------------------------
+
+#[test]
+fn the_view_shows_levels_gauges_decisions_alerts_and_territories() {
+    use storm_scenario::geo_view::{territories, view};
+    use storm_scenario::i18n::Lang;
+    let b = base();
+    let extra = "[[geopolitics.side]]\nside = \"blue\"\nopinion = 22\n\n[[geopolitics.event]]\nname = \"Ultimatum\"\nat_h = 0.05\nmessage = \"Ultimatum\"\n";
+    let mut e = load_with(&with_geo(extra), &b, ON).unwrap().engine;
+    let names = std::collections::BTreeMap::new();
+    let pname = |_: u32| String::from("?");
+    let v = view(&e, &names, &pname, Some(0), Lang::Fr);
+    assert!(v.enabled && v.decisions.len() == 3 && v.allowed == [1, 1] && v.teams == 2);
+    assert_eq!(v.level_names[0], "crise");
+    assert!(v.alerts.iter().any(|a| a.key == "gauge:opinion"), "{:?}", v.alerts);
+    e.submit(Command::GeoDecision { side: 0, kind: 2 });
+    run(&mut e, 4 * 60 * 100);
+    let v = view(&e, &names, &pname, Some(0), Lang::En);
+    assert!(v.decisions[2].ready_in_s > 11.0 * 3600.0);
+    assert!(v.alerts.iter().any(|a| a.kind == "geo_event" && a.text == "Ultimatum"));
+    assert!(v.scores.is_none() && view(&e, &names, &pname, None, Lang::En).scores.is_some());
+    let parts = territories(&e);
+    assert!(parts.iter().any(|p| p.side == 0) && parts.iter().any(|p| p.side == 1) && parts.iter().any(|p| p.side == 2));
+    assert!(parts.iter().flat_map(|p| &p.rings).all(|r| r.len() >= 4 && r[0] == r[r.len() - 1]));
+}

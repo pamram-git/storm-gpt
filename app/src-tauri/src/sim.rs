@@ -213,7 +213,7 @@ pub(crate) const BUILTIN: [(&str, &str); 10] = [("suwalki", DEMO), ("ia", AI), (
 struct Built { engine: Engine, title: String, names: BTreeMap<u32, String>, id: String, text: String }
 
 /// Builds a scenario: a built-in id, "reference", or the path of a TOML file.
-fn build_scenario(base: &Base, id: &str, space: bool) -> Result<Built, String> {
+fn build_scenario(base: &Base, id: &str, space: bool, geopolitics: bool) -> Result<Built, String> {
     if id == "reference" {
         let engine = storm_scenario::build(base, UNITS, SEED)?;
         return Ok(Built { engine, title: format!("{UNITS} units, reference scenario"), names: BTreeMap::new(), id: id.into(), text: String::new() });
@@ -222,14 +222,14 @@ fn build_scenario(base: &Base, id: &str, space: bool) -> Result<Built, String> {
         Some((_, t)) => (*t).to_string(),
         None => std::fs::read_to_string(id).map_err(|e| format!("{id}: {e}"))?,
     };
-    let l = storm_scenario::file::load_with(&text, base, storm_scenario::file::LoadOptions { space, geopolitics: true })?;
+    let l = storm_scenario::file::load_with(&text, base, storm_scenario::file::LoadOptions { space, geopolitics })?;
     Ok(Built { engine: l.engine, title: l.name, names: l.names, id: id.into(), text })
 }
 
 /// Scenario at start-up: `STORM_SCENARIO` (a built-in id, "reference" or a path), else the default.
 fn scenario(base: &Base) -> Result<Built, String> {
     let id = std::env::var("STORM_SCENARIO").unwrap_or_else(|_| BUILTIN[0].0.into());
-    build_scenario(base, &id, false)
+    build_scenario(base, &id, false, true)
 }
 
 /// Folder of the player's scenario files: `STORM_SCENARIOS`, else `Documents\STORM\scenarios`.
@@ -765,14 +765,14 @@ pub fn sim_scenarios(sim: tauri::State<'_, Sim>) -> Result<ScenarioList, String>
 /// planning (lot P9.8, S-02 → S-03).
 #[tauri::command(async)]
 #[allow(clippy::too_many_arguments)]
-pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>, delays: Option<String>, reflexes: Option<bool>, max_hours: Option<f64>, space: Option<bool>, intel_delay: Option<String>) -> Result<SimInfo, String> {
+pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>, delays: Option<String>, reflexes: Option<bool>, max_hours: Option<f64>, space: Option<bool>, intel_delay: Option<String>, geopolitics: Option<bool>) -> Result<SimInfo, String> {
     let base = sim.base.as_ref().ok_or("engine not running")?;
     if !BUILTIN.iter().any(|(k, _)| *k == id) && id != "reference" {
         let p = PathBuf::from(&id);
         if p.parent() != Some(scenarios_dir().as_path()) { return Err("scenario outside the scenarios folder".into()); }
     }
     load_step("load.scenario", 0.05);
-    let Built { mut engine, title, names, id, text } = build_scenario(base, &id, space.unwrap_or(true))
+    let Built { mut engine, title, names, id, text } = build_scenario(base, &id, space.unwrap_or(true), geopolitics.unwrap_or(true))
         .inspect_err(|e| { crate::diag::log("error", &format!("new simulation {id}: {e}")); load_error(e); })?;
     load_scenario(&title);
     crate::diag::log("world", &format!("new simulation {id:?} « {title} », networks {nets:?}, delays {delays:?}, reflexes {reflexes:?}, space {space:?}, intel delay {intel_delay:?}"));
@@ -820,7 +820,7 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
 }
 
 #[derive(serde::Serialize)]
-pub struct RealismView { nets: &'static str, delays: &'static str, reflexes: bool, space: bool, intel_delay: &'static str }
+pub struct RealismView { nets: &'static str, delays: &'static str, reflexes: bool, space: bool, intel_delay: &'static str, geopolitics: bool }
 
 /// Realism of the running simulation (lot P9.9).
 #[tauri::command(async)]
@@ -832,6 +832,7 @@ pub fn sim_realism(sim: tauri::State<'_, Sim>) -> Result<RealismView, String> {
         reflexes: e.reflexes_on(PLAYER_SIDE),
         space: e.space_enabled(),
         intel_delay: if e.space_intel().no_delay { "none" } else { "priority" },
+        geopolitics: e.geopolitics_enabled(),
     })
 }
 
@@ -966,6 +967,8 @@ pub struct EndView {
     /// Verdict, now or at the end: winner (none: draw) and decisive.
     winner: Option<u8>,
     decisive: bool,
+    /// Political scores of blue and red, with the geopolitics on (lot P12.6).
+    political: Option<[f64; 2]>,
 }
 
 fn end_view(e: &Engine) -> EndView {
@@ -986,7 +989,7 @@ fn end_view(e: &Engine) -> EndView {
         None => (None, String::new(), None),
     };
     let v = e.verdict();
-    EndView { at: s.at.map(|t| t.0), safety: s.safety, rules, ended, reason, side, winner: v.winner, decisive: v.decisive }
+    EndView { at: s.at.map(|t| t.0), safety: s.safety, rules, ended, reason, side, winner: v.winner, decisive: v.decisive, political: e.political_scores() }
 }
 
 /// End of the simulation (lot 131): what is planned, and whether it is reached (polled by the map).
@@ -1420,6 +1423,53 @@ pub fn sim_space_cancel(sim: tauri::State<'_, Sim>, seq: u32, id: u32) -> Result
 #[tauri::command(async)]
 pub fn sim_space_roe(sim: tauri::State<'_, Sim>, seq: u32, level: u8) -> Result<(), String> {
     sim.send(Ctl::Order(seq, Command::SetSpaceRoe { side: PLAYER_SIDE, level }))
+}
+
+/// Geopolitics and cyber of the player's side (lot P12.6), or of blue in God eyes.
+#[tauri::command(async)]
+pub fn sim_geo(sim: tauri::State<'_, Sim>, god: bool) -> Result<storm_scenario::geo_view::GeoView, String> {
+    let base = sim.base.clone().ok_or("engine not running")?;
+    let names = sim.names();
+    sim.inspect(move |e| {
+        let pname = |i: u32| base.platforms.get(i as usize).map(|p| p.name.clone()).unwrap_or_default();
+        storm_scenario::geo_view::view(e, &names, &pname, if god { None } else { Some(PLAYER_SIDE) }, lang())
+    })
+}
+
+/// Territories of the sides and of the neutral countries, for the map layer (lot P12.6).
+#[tauri::command(async)]
+pub fn sim_geo_territories(sim: tauri::State<'_, Sim>) -> Result<Vec<storm_scenario::geo_view::TerritoryPart>, String> {
+    sim.inspect(storm_scenario::geo_view::territories)
+}
+
+/// Escalation request of the player's side (`up`), or de-escalation (lot P12.6).
+#[tauri::command(async)]
+pub fn sim_geo_escalate(sim: tauri::State<'_, Sim>, seq: u32, up: bool) -> Result<(), String> {
+    sim.send(Ctl::Order(seq, if up { Command::RequestEscalation { side: PLAYER_SIDE } } else { Command::RequestDeescalation { side: PLAYER_SIDE } }))
+}
+
+/// A decision of the menu: 0 statement, 1 diplomatic step, 2 civil measure (lot P12.6).
+#[tauri::command(async)]
+pub fn sim_geo_decision(sim: tauri::State<'_, Sim>, seq: u32, kind: u8) -> Result<(), String> {
+    sim.send(Ctl::Order(seq, Command::GeoDecision { side: PLAYER_SIDE, kind }))
+}
+
+/// A cyber operation of the player against a contact (lot P12.6).
+#[tauri::command(async)]
+pub fn sim_cyber_start(sim: tauri::State<'_, Sim>, seq: u32, kind: u8, contact: u32) -> Result<(), String> {
+    sim.send(Ctl::Order(seq, Command::CyberStart { side: PLAYER_SIDE, kind, contact }))
+}
+
+/// Cancel a cyber operation still in preparation (lot P12.6).
+#[tauri::command(async)]
+pub fn sim_cyber_cancel(sim: tauri::State<'_, Sim>, seq: u32, id: u32) -> Result<(), String> {
+    sim.send(Ctl::Order(seq, Command::CyberCancel { id }))
+}
+
+/// Defensive cyber posture of the player's side: 0 normal, 1 reinforced, 2 maximum (lot P12.6).
+#[tauri::command(async)]
+pub fn sim_cyber_posture(sim: tauri::State<'_, Sim>, seq: u32, level: u8) -> Result<(), String> {
+    sim.send(Ctl::Order(seq, Command::SetCyberPosture { side: PLAYER_SIDE, level }))
 }
 
 /// Aim an anti-satellite launcher of the player at a satellite (lot P11.8).
@@ -2713,7 +2763,7 @@ mod builtin_tests {
     fn built_in_base_runs_every_built_in_scenario() {
         let base = storm_data::Base::from_bytes(super::BASE_OSINT).expect("built-in base");
         for (id, _) in super::BUILTIN {
-            assert!(super::build_scenario(&base, id, true).is_ok(), "{id}");
+            assert!(super::build_scenario(&base, id, true, true).is_ok(), "{id}");
         }
     }
 }
