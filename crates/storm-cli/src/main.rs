@@ -745,8 +745,8 @@ fn space_demo(args: &[String]) -> Result<(), String> {
     let orders: Vec<String> = cs.orders.iter().map(|o| format!("{} {}", e.space().sats[o.sat as usize].name, match o.state { AsatState::Hit => "détruit".to_string(), AsatState::Missed => "manqué".into(), AsatState::Waiting => "en attente".into(), x => format!("{x:?}") })).collect();
     let fired: Vec<String> = cs.events.iter().filter(|x| x.kind == storm_core::engine::counterspace::CsKind::Fired).map(|x| tk(x.tick)).collect();
     let gone = target.map(|s| !e.space().passes.iter().any(|p| p.sat == s && p.aos > e.now_unix()));
-    println!("5. Antisatellite : {} ; tirs à {} ; passages futurs supprimés : {} ; laser : demande près du Peresvet : {}",
-        orders.join(" ; "), fired.join(", "), gone.map_or("-", |g| if g { "oui" } else { "non" }), format!("{} demandes près du Peresvet : {}", laser_reqs.len(), tally(&laser_reqs)));
+    println!("5. Antisatellite : {} ; tirs à {} ; passages futurs supprimés : {} ; laser : {} demandes près du Peresvet : {}",
+        orders.join(" ; "), fired.join(", "), gone.map_or("-", |g| if g { "oui" } else { "non" }), laser_reqs.len(), tally(&laser_reqs));
     // 6. Satellite communications.
     let sev: Vec<String> = e.satcom_jam().events.iter().filter(|x| x.unit == reaper).map(|x| format!("{} {}", tk(x.tick), match x.kind { SatEventKind::Lost => "coupé", SatEventKind::Returning => "rentre", SatEventKind::Regained => "liaison revenue", SatEventKind::Abandoned => "abandonne" })).collect();
     println!("6. SATCOM : MQ-9A : {}", if sev.is_empty() { "aucune coupure".into() } else { sev.join(", ") });
