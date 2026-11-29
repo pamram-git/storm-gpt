@@ -1364,6 +1364,15 @@ pub fn sim_space(sim: tauri::State<'_, Sim>, god: bool, families: Vec<String>, t
     sim.inspect(move |e| storm_scenario::space_view::view(e, &base, if god { None } else { Some(PLAYER_SIDE) }, &families, tracks, selected))
 }
 
+/// Early warnings given to the player's side (lot P11.7), the last 200: munition, contact of the
+/// launch point, estimated point (degrees), error radius (km). For the automatic stop.
+type WarningRow = (u32, u32, f64, f64, f64);
+#[tauri::command(async)]
+pub fn sim_warnings(sim: tauri::State<'_, Sim>) -> Result<Vec<WarningRow>, String> {
+    sim.inspect(|e| e.early_warning().warnings.iter().filter(|w| w.side == PLAYER_SIDE)
+        .map(|w| (w.munition, w.contact, w.lat / DEG, w.lon / DEG, w.error / 1000.0)).collect())
+}
+
 /// GNSS on the map (lot P11.5.g): jamming zones known to the player (all in Ares), cells of
 /// degraded background quality, the player's drones and ships without a satellite fix.
 #[tauri::command(async)]

@@ -261,6 +261,11 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                 let key = match ev.kind { S::Lost => "log.sat_lost", S::Returning => "log.sat_returning", S::Regained => "log.sat_regained", S::Abandoned => "log.sat_abandoned" };
                 out.push(Line { tick: ev.tick.0, text: t(key, &[&unit_name(ev.unit)]), own: true, kind: "espace" });
             }
+            // Lot P11.7: early warnings of ballistic missile launches given to the viewer's side.
+            for w in e.early_warning().warnings.iter().filter(|w| viewer.is_none_or(|v| w.side == v)) {
+                let wpn = e.weapon_model(w.weapon).map(|m| m.name.clone()).unwrap_or_default();
+                out.push(Line { tick: w.tick.0, text: t("log.ew_launch", &[&wpn, &format!("{:.0}", w.error / 1000.0), &w.contact.to_string()]), own: true, kind: "espace" });
+            }
         }
         for r in e.space_intel().requests.iter().filter(|r| viewer.is_none_or(|v| r.side == v)) {
             let num = (r.id & 0x00ff_ffff).to_string();

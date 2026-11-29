@@ -1777,6 +1777,9 @@ fn dispense(t: Tick, units: &BTreeMap<UnitId, &Unit>, models: &WeaponModels, ars
     }
 }
 
+/// Share of an interceptor's reach used against a ballistic missile (lot P11.7, playful value).
+pub const BALLISTIC_MARGIN: f64 = 0.4;
+
 /// Automatic engagement, once a second (lot P5.9, decisions 6 and 7):
 /// - self-defence and area defence, whatever the rules: each munition of another side seen by
 ///   the side's radars is engaged by the unit's longest-reaching weapon that covers it (two
@@ -1789,7 +1792,7 @@ fn dispense(t: Tick, units: &BTreeMap<UnitId, &Unit>, models: &WeaponModels, ars
 pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
                           roe: Res<Roe>, mun: Res<Munitions>, bats: Res<Batteries>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
                           mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>,
-                          (attacks, doc, dr, log, loiter, hulls): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>)) {
+                          (attacks, doc, dr, log, loiter, hulls, ew): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>, Res<super::early_warning::EarlyWarning>)) {
     use super::comms::{Q_AAW, Q_PICTURE};
     let reach = std::cell::RefCell::new(&mut reach.0);
     if arsenals.0.is_empty() { return; }
@@ -1851,7 +1854,8 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
                 // A missile fires within what it can actually fly from here (launch altitude and
                 // speed, target altitude), not the range published at its best launch.
                 let limit = match &m.kin {
-                    Some(p) => m.range_max[d].min(margin * reach_from(&mut reach.borrow_mut(), l.weapon, m, p, u, d, target_alt, closing)),
+                    // Against a ballistic missile (lot P11.7) the published range is cut too.
+                    Some(p) => (if margin <= BALLISTIC_MARGIN { margin * m.range_max[d] } else { m.range_max[d] }).min(margin * reach_from(&mut reach.borrow_mut(), l.weapon, m, p, u, d, target_alt, closing)),
                     // A torpedo without a wire runs to where the target was: fired close, at a
                     // third of its run, so that its seeker finds the target there.
                     None if m.kind == WeaponKind::Torpedo && !m.wire => m.range_max[d] * margin.min(TORPEDO_FREE_SHOT),
@@ -1884,7 +1888,10 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
                 if committed.get(&key).copied().unwrap_or(0) >= 2 { continue; }
                 let h = pools.free(id, a.channels);
                 let (talt, closing) = mun.live.get(&mid).map(|m| (m.alt, m.spd * math::cos(m.hdg - brg - math::PI))).unwrap_or((0.0, 0.0));
-                let Some(li) = pick(a, h, 0, dist, brg, true, talt, closing, 0.9, false) else { continue };
+                // Lot P11.7: against a ballistic missile the shot waits for half the reach (a long
+                // shot at a target falling at several kilometres a second misses).
+                let ballistic = mun.live.get(&mid).is_some_and(|m| ew.ballistic.contains(&m.weapon));
+                let Some(li) = pick(a, h, 0, dist, brg, true, talt, closing, if ballistic { BALLISTIC_MARGIN } else { 0.9 }, false) else { continue };
                 a.launchers[li].salvo = Some(Salvo { aim: Aim::Munition(mid), left: 1 });
                 *committed.entry(key).or_default() += 1;
                 if models.0.get(a.launchers[li].weapon as usize).is_some_and(|m| m.needs_channel) { pools.take(id); }

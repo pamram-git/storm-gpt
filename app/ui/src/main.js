@@ -2934,15 +2934,15 @@ async function openPalette() {
 const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---- Automatic stops (lot P9.7, F-03): the time stops by itself on chosen events ----------------
-const STOP_KINDS = ['contact', 'inbound', 'loss', 'severe', 'mission', 'fuel', 'satellite'];
+const STOP_KINDS = ['contact', 'inbound', 'loss', 'severe', 'mission', 'fuel', 'satellite', 'ballistic'];
 // Lot P11.3: the stop on an enemy satellite pass is off by default (decision of P, 27/11/2026).
-const readStopKinds = () => { const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, fuel: true, satellite: false }; try { const v = JSON.parse(localStorage.getItem('storm.stops') || 'null'); if (v) return { ...d, ...v }; } catch { /* default */ } return d; };
+const readStopKinds = () => { const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, fuel: true, satellite: false, ballistic: true }; try { const v = JSON.parse(localStorage.getItem('storm.stops') || 'null'); if (v) return { ...d, ...v }; } catch { /* default */ } return d; };
 const STOPS = {
   on: readStopKinds(),
   // Master switch (Options and Time menu, P 26/11/2026): off, no event stops the time; the events
   // are still followed, so switching it back on does not stop on what happened meanwhile.
   all: (() => { try { return localStorage.getItem('storm.autostop') !== '0'; } catch { return true; } })(),
-  contacts: null, alive: null, inbound: new Set(), missions: null, fuel: null, lastCheck: 0, goto: null, sats: null, satCheck: 0,
+  contacts: null, alive: null, inbound: new Set(), missions: null, fuel: null, lastCheck: 0, goto: null, sats: null, satCheck: 0, warned: null, warnCheck: 0,
 };
 
 /** Called on every frame: compares with the previous one and stops the time on a chosen event. */
@@ -2980,6 +2980,15 @@ function checkStops(f) {
       const low = new Set(rows.filter((r) => r.fuel_low).map((r) => r.id));
       if (STOPS.fuel) for (const r of rows) if (low.has(r.id) && !STOPS.fuel.has(r.id)) { stopNow({ k: 'fuel', text: t('stop.fuel', r.name), at: [r.lon, r.lat] }); break; }
       STOPS.fuel = low;
+    }).catch(() => {});
+  }
+  // Lot P11.7: an enemy ballistic missile launch seen by the side's early-warning satellites.
+  if (now - STOPS.warnCheck > 2000 && !f.paused && tauri && STOPS.on.ballistic && STOPS.all) {
+    STOPS.warnCheck = now;
+    tauri.core.invoke('sim_warnings', {}).then((ws) => {
+      const keys = new Set(ws.map((w) => w[0]));
+      if (STOPS.warned) for (const w of ws) if (!STOPS.warned.has(w[0])) { stopNow({ k: 'ballistic', text: t('stop.ballistic', String(w[1])), at: [w[3], w[2]] }); break; }
+      STOPS.warned = keys;
     }).catch(() => {});
   }
   // Lot P11.3: an enemy intelligence satellite about to pass over the theatre (10 min ahead).

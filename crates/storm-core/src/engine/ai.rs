@@ -203,6 +203,16 @@ impl<'a> SideView<'a> {
     pub fn sat_cut(&self, id: UnitId) -> bool {
         self.unit(id).is_some() && (self.e.satcom_jam().cut.contains_key(&id) || self.e.satcom_jam().returning.contains_key(&id))
     }
+    /// Early warnings given to the side in the last second (lot P11.7): each is seen by one
+    /// thought only (the commanders think every second, after the warnings).
+    pub fn fresh_warnings(&self) -> Vec<super::early_warning::Warning> {
+        let t = self.tick().0;
+        self.e.early_warning().warnings.iter().filter(|w| w.side == self.side && w.tick.0 + 100 > t && w.tick.0 <= t).copied().collect()
+    }
+    /// Whether an own unit could be ordered to attack a contact of the side (lot P11.7).
+    pub fn can_attack(&self, id: UnitId, contact: u32) -> bool { self.unit(id).is_some() && self.e.can_attack(id, contact) }
+    /// Whether an own unit has an attack order.
+    pub fn attacking(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.attack_of(id).is_some() }
     /// Whether an own aircraft is an uncrewed drone that depends on satellite navigation (lot P11.5.f).
     pub fn gnss_drone(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.gnss_jam().drones.contains(&id) }
     /// Whether an order to this own unit can reach it now (always true without networks).

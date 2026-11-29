@@ -31,6 +31,7 @@ pub mod space;
 pub mod intel;
 pub mod gnss;
 pub mod satcom;
+pub mod early_warning;
 pub mod weapons;
 
 use crate::rng::Fingerprint;
@@ -389,6 +390,7 @@ impl Engine {
         world.insert_resource(gnss::GnssGrid::default());
         world.insert_resource(gnss::GnssJam::default());
         world.insert_resource(satcom::SatcomJam::default());
+        world.insert_resource(early_warning::EarlyWarning::default());
         world.insert_resource(intel::SpaceIntel::default());
         world.insert_resource(Routes::default());
         world.insert_resource(RoadsData::default());
@@ -985,6 +987,8 @@ impl Engine {
         self.run_attacks(t);
         self.run_rams(t);
         self.run_space(t);
+        // Lot P11.7: early warning of ballistic missile launches, every second.
+        self.run_early_warning(t);
         // Missions end and units come and go: the inherited rules follow, once a second.
         if t.0 % 100 == 75 { self.refresh_doctrine(); }
         self.world.resource_mut::<Clock>().tick = Tick(t.0 + 1);
@@ -1629,6 +1633,15 @@ impl Engine {
             let sj = self.world.resource::<satcom::SatcomJam>();
             if !sj.is_empty() {
                 for b in bincode::serialize(sj).expect("satcom serialises").chunks(8) {
+                    let mut w = [0u8; 8];
+                    w[..b.len()].copy_from_slice(b);
+                    f.add(u64::from_le_bytes(w));
+                }
+            }
+            // Early warning (lot P11.7), once a ballistic missile has been fired.
+            let ew = self.world.resource::<early_warning::EarlyWarning>();
+            if !ew.is_empty() {
+                for b in bincode::serialize(ew).expect("early warning serialises").chunks(8) {
                     let mut w = [0u8; 8];
                     w[..b.len()].copy_from_slice(b);
                     f.add(u64::from_le_bytes(w));

@@ -508,6 +508,73 @@ fn gnss_demo(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// `storm warning-demo <base> [seeds]` (lot P11.7): early warning of ballistic missile launches.
+/// Two Iskander-M (red, Chernyakhovsk) fire at a Patriot battery near Białystok, and a HIMARS
+/// (blue, Suwałki) fires an ATACMS at Chernyakhovsk, space on and off. Prints the warnings, the
+/// error on the launch point, the first interceptor and the outcome (space on; off; on with the
+/// battery's radar silent), then the coverage of the early-warning satellites over 24 h.
+fn warning_demo(args: &[String]) -> Result<(), String> {
+    use storm_core::engine::{weapons::{Aim, Event, Loss}, Command, UnitId};
+    use storm_core::math::DEG;
+    let base = load_base(&args[2]);
+    let seeds: u64 = arg(args, 3, 4);
+    let t0 = now();
+    let mut fp = storm_core::rng::Fingerprint::default();
+    let (rlat, rlon, plat, plon, hlat, hlon) = (54.63, 21.81, 53.13, 23.16, 54.10, 22.93);
+    println!("{:<6} {:<5} {:>4} {:>9} {:>9} {:>10} {:>11} {:>12}", "space", "seed", "BM", "warned", "error km", "1st interc.", "intercepted", "ATACMS warn");
+    for (mode, space, emcon) in [("on", true, ""), ("off", false, ""), ("quiet", true, "emcon = \"silence\"\n")] {
+        for seed in 1..=seeds {
+            let text = format!("[scenario]\nname = \"warning demo\"\nstart = \"2027-06-15T{:02}:00:00Z\"\nseed = {seed}\n\
+                [[unit]]\nname = \"Iskander 1\"\nplatform = \"dbs:ground:9p78-1\"\nside = \"red\"\nlat = {rlat}\nlon = {rlon}\nroe = \"restreintes\"\n\
+                [[unit]]\nname = \"Iskander 2\"\nplatform = \"dbs:ground:9p78-1\"\nside = \"red\"\nlat = {}\nlon = {}\nroe = \"restreintes\"\n\
+                [[unit]]\nname = \"HIMARS\"\nplatform = \"dbs:ground:m142-himars\"\nside = \"blue\"\nlat = {hlat}\nlon = {hlon}\nroe = \"restreintes\"\n\
+                [[formation]]\nname = \"Patriot\"\nformation = \"dbs:formation:us-patriot-battery\"\nside = \"blue\"\nlat = {plat}\nlon = {plon}\nheading = 0\n{emcon}",
+                (seed * 5) % 24, rlat + 0.02, rlon + 0.03);
+            let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space })?;
+            let id = |n: &str| l.names.iter().find(|(_, v)| v.as_str() == n).map(|(k, _)| UnitId(*k));
+            let (Some(i1), Some(i2), Some(hm)) = (id("Iskander 1"), id("Iskander 2"), id("HIMARS")) else { return Err("units missing".into()) };
+            let mut e = l.engine;
+            let launcher = |e: &storm_core::engine::Engine, u: UnitId, w: &str| e.arsenal(u).and_then(|a| a.launchers.iter().position(|x| e.weapon_model(x.weapon).is_some_and(|m| m.name.contains(w))));
+            for (k, u) in [i1, i2].into_iter().enumerate() {
+                let li = launcher(&e, u, "9M723").ok_or("no Iskander launcher")?;
+                e.submit(Command::Fire { unit: u, launcher: li as u16, aim: Aim::Point { lat: (plat + 0.01 * k as f64) * DEG, lon: plon * DEG, alt: 0.0 }, salvo: 1 });
+            }
+            let li = launcher(&e, hm, "M57").or_else(|| launcher(&e, hm, "ATACMS")).ok_or("no ATACMS launcher")?;
+            e.submit(Command::Fire { unit: hm, launcher: li as u16, aim: Aim::Point { lat: rlat * DEG, lon: rlon * DEG, alt: 0.0 }, salvo: 1 });
+            e.run_until(Tick((600.0 / TICK_S) as u64));
+            let ev = e.engagements();
+            let bms: Vec<(u32, Tick)> = ev.iter().filter_map(|x| match x { Event::Launch { t, munition, shooter, .. } if *shooter == i1 || *shooter == i2 => Some((*munition, *t)), _ => None }).collect();
+            let ew = e.early_warning();
+            let warned: Vec<_> = ew.warnings.iter().filter(|w| w.side == 0).collect();
+            let err = warned.iter().filter_map(|w| {
+                let src = if bms.iter().any(|(m, _)| *m == w.munition) { e.unit(i1).filter(|_| true) } else { None }?;
+                let s = if ev.iter().any(|x| matches!(x, Event::Launch { munition, shooter, .. } if *munition == w.munition && *shooter == i2)) { e.unit(i2)? } else { src };
+                Some(storm_core::engine::motion::distance(w.lat, w.lon, s.lat, s.lon) / 1000.0)
+            }).fold(0.0f64, f64::max);
+            let first_bm = bms.iter().map(|(_, t)| t.0).min().unwrap_or(0);
+            let interceptor = ev.iter().filter_map(|x| match x { Event::Launch { t, aim: Aim::Munition(m), .. } if bms.iter().any(|(b, _)| b == m) => Some(t.0), _ => None }).min();
+            let killed = ev.iter().filter(|x| matches!(x, Event::Lost { munition, why: Loss::Intercepted, .. } if bms.iter().any(|(b, _)| b == munition))).count();
+            let atacms_warned = ew.warnings.iter().any(|w| w.side == 1);
+            println!("{:<6} {:<5} {:>4} {:>9} {:>9.1} {:>10} {:>11} {:>12}", mode, seed, bms.len(), warned.len(), err,
+                interceptor.map(|t| format!("{:.0} s", (t - first_bm) as f64 * TICK_S)).unwrap_or_else(|| "-".into()), format!("{killed}/{}", bms.len()), if atacms_warned { "yes" } else { "no" });
+            fp.add(e.fingerprint());
+        }
+    }
+    // Coverage over 24 h: share of minutes with an early-warning satellite above 10°.
+    let text = format!("[scenario]\nname = \"warning cover\"\nstart = \"2027-06-15T00:00:00Z\"\nseed = 1\n[[unit]]\nname = \"A\"\nplatform = \"dbs:ground:9p78-1\"\nside = \"red\"\nlat = {rlat}\nlon = {rlon}\n[[unit]]\nname = \"B\"\nplatform = \"dbs:ground:m142-himars\"\nside = \"blue\"\nlat = {hlat}\nlon = {hlon}\n");
+    let mut e = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true })?.engine;
+    let (mut blue, mut red, mut n) = (0u32, 0u32, 0u32);
+    for _ in 0..(24 * 60) {
+        if !e.warning_sats_in_view(0, rlat * DEG, rlon * DEG).is_empty() { blue += 1; }
+        if !e.warning_sats_in_view(1, hlat * DEG, hlon * DEG).is_empty() { red += 1; }
+        n += 1;
+        e.run_until(Tick(e.tick().0 + (60.0 / TICK_S) as u64));
+    }
+    println!("coverage 24 h: blue (SBIRS) over Chernyakhovsk {:.0} %, red (EKS) over Suwałki {:.0} %", 100.0 * f64::from(blue) / f64::from(n), 100.0 * f64::from(red) / f64::from(n));
+    println!("fingerprint {:016x}; {:.1} s", fp.value(), t0.elapsed().as_secs_f64());
+    Ok(())
+}
+
 fn passes(args: &[String]) -> Result<(), String> {
     let base = load_base(&args[2]);
     let text = std::fs::read_to_string(&args[3]).map_err(|e| format!("{}: {e}", args[3]))?;
@@ -1034,6 +1101,7 @@ fn main() {
         Some("scenario") if args.len() >= 4 => if let Err(e) = scenario_run(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("passes") if args.len() >= 4 => if let Err(e) = passes(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("gnss-demo") if args.len() >= 3 => if let Err(e) = gnss_demo(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("warning-demo") if args.len() >= 3 => if let Err(e) = warning_demo(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("satcom-demo") if args.len() >= 3 => if let Err(e) = satcom_demo(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("gnss") if args.len() >= 4 => if let Err(e) = gnss(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("intel") if args.len() >= 4 => if let Err(e) = intel(&args) { eprintln!("{e}"); std::process::exit(1); },

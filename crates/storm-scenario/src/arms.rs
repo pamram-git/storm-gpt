@@ -188,6 +188,8 @@ pub fn weapon_index(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Op
     if let Some(i) = i
         && let Some(r) = base.weapons.iter().find(|w| w.key == weapon).and_then(|w| w.kind.rsplit("-gnss").next().filter(|_| w.kind.contains("-gnss")))
             .and_then(|r| r.parse::<u8>().ok()) { e.set_gnss_guided(i, r); }
+    // Lot P11.7: a ballistic missile is seen by the early-warning satellites.
+    if let Some(i) = i && base.weapons.iter().any(|w| w.key == weapon && w.kind.starts_with("ballistic-missile")) { e.set_ballistic(i); }
     // Lot P10.98: its launch mass, for the cargo of transport aircraft.
     if let (Some(i), Some(m)) = (i, base.weapon_physics.get(weapon).and_then(|w| w.mass.as_ref())) { e.set_weapon_mass(i, m.value); }
     cache.insert(ck, i);

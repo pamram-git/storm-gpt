@@ -113,6 +113,7 @@ impl Commander for Brain {
         self.staff.think(view, &sit, &tu, &mut th);
         gnss_jammers(view, &mut th);
         satcom_jammers(view, &mut th);
+        counter_battery(view, &mut th);
         th
     }
 
@@ -176,6 +177,28 @@ fn satcom_jammers(view: &SideView, th: &mut Thought) {
             let km = format!("{:.0}", reach / 1000.0);
             let key = if want { "ai.satcom_on" } else if hold { "ai.satcom_hold" } else { "ai.satcom_off" };
             th.decisions.push((Level::Tactical, msg(key, &[&km])));
+        }
+    }
+}
+
+/// Counter-battery on an early warning (lot P11.7, decision of P, 29/11/2026): the launch point of
+/// a ballistic missile located by the side's satellites is struck by the nearest own ground unit
+/// that can reach it (artillery, rockets, missiles) and has no attack order yet.
+fn counter_battery(view: &SideView, th: &mut Thought) {
+    use storm_core::engine::motion::distance;
+    use storm_core::engine::Command;
+    let warnings = view.fresh_warnings();
+    if warnings.is_empty() { return; }
+    let own = view.own();
+    let mut busy: Vec<storm_core::engine::UnitId> = Vec::new();
+    for w in warnings {
+        let pick = own.iter().filter(|u| view.is_ground(u) && view.reachable(u.id) && !view.attacking(u.id) && !busy.contains(&u.id) && view.can_attack(u.id, w.contact))
+            .min_by(|a, b| distance(a.lat, a.lon, w.lat, w.lon).total_cmp(&distance(b.lat, b.lon, w.lat, w.lon)).then(a.id.cmp(&b.id)));
+        if let Some(u) = pick {
+            th.orders.push(Command::Attack { unit: u.id, contact: w.contact });
+            busy.push(u.id);
+            let km = format!("{:.0}", distance(u.lat, u.lon, w.lat, w.lon) / 1000.0);
+            th.decisions.push((Level::Tactical, msg("ai.counter_battery", &[&w.contact, &km])));
         }
     }
 }

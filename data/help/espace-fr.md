@@ -1,6 +1,6 @@
 # Espace et satellites
 
-Depuis le lot P11, les satellites existent dans STORM : on voit passer ceux de son camp et, s'ils sont publics, ceux de l'adversaire. On peut **observer** les orbites et les passages, recevoir des alertes, et **demander des prises de vue** à ses satellites d'imagerie (P11.4). Le brouillage GNSS et les communications par satellite sont décrits plus bas ; l’alerte avancée viendra avec un lot suivant.
+Depuis le lot P11, les satellites existent dans STORM : on voit passer ceux de son camp et, s'ils sont publics, ceux de l'adversaire. On peut **observer** les orbites et les passages, recevoir des alertes, et **demander des prises de vue** à ses satellites d'imagerie (P11.4). Le brouillage GNSS, les communications par satellite et l’alerte avancée sont décrits plus bas.
 
 ## Activer l'espace
 
@@ -109,3 +109,12 @@ La fiche d'unité indique l'état **GNSS** des drones, des navires et des unité
 - **Carte** : la couche **Affichage › Brouillage** montre aussi les zones de brouillage satellitaire (contour violet) et un anneau violet autour de vos drones sans liaison satellite. La fiche d'unité indique l'état de la **liaison satellite**.
 - **L'IA** allume son brouilleur satellitaire quand un contact ennemi approche (1,5 fois la portée), le laisse éteint tant que ses propres drones guidés par satellite sont à portée (sauf menace aérienne) et n'envoie pas en mission un drone privé de liaison.
 - **Éditeur** : onglet Général, choix de l'option Starlink. Les zones se saisissent dans le fichier (bloc `[[space.satcom_zone]]` : `name`, `center = [lat, lon]`, `radius_km`).
+
+## Alerte avancée des tirs balistiques
+
+- **Satellites d'alerte** : SBIRS (camp bleu, géostationnaires) et EKS Kupol (camp rouge, orbites Tundra). Ils ne voient que les **missiles balistiques** (Iskander, ATACMS…) : ni les roquettes, ni l'artillerie, ni les missiles sol-air.
+- **Détection** : 30 s après le départ du missile, chaque camp qui a un satellite d'alerte à plus de 10° au-dessus du point de lancement est prévenu. La couverture est réelle, avec ses trous éventuels (au-dessus de la Baltique, les deux camps sont couverts en permanence).
+- **Préavis à la défense antimissile** : le missile devient une piste du camp jusqu'à son impact. Un Patriot, un SAMP/T ou un S-400 peut tirer avant que son propre radar le voie, même radar éteint pour les missiles à autodirecteur. Contre un missile balistique, la défense tire dans les **40 % de la portée** de son intercepteur (un tir trop lointain manque).
+- **Point de lancement** : localisé à **2 km près** environ ; il devient un contact terrestre de votre camp, que vous pouvez frapper (ordre d'attaque : contre-batterie). Le journal l'annonce (filtre « Espace »).
+- **Temps › Arrêts automatiques › Tir balistique détecté** met la simulation en pause à chaque alerte (activé par défaut).
+- **L'IA** répond à une alerte par une contre-batterie : l'unité terrestre la plus proche qui peut atteindre le point de lancement (artillerie, roquettes, missiles) reçoit l'ordre de le frapper, si elle est joignable par le réseau.

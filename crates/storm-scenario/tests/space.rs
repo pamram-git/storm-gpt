@@ -730,3 +730,69 @@ fn ai_switches_its_satcom_jammer_on_threat_only() {
     assert_eq!(run(false), (false, false), "no threat: jammer off");
     assert_eq!(run(true), (true, true), "enemy seen within reach: jammer on");
 }
+
+/// Lot P11.7: two Iskander-M in Kaliningrad, a HIMARS near Suwałki, a Patriot battery.
+fn warning_world(space: bool, ai_blue: bool) -> (storm_scenario::file::Loaded, storm_core::engine::UnitId, storm_core::engine::UnitId) {
+    let ai = if ai_blue { "[[ai]]\nside = \"blue\"\ndoctrine = \"otan\"\nprofile = \"methodique\"\ndifficulty = \"veteran\"\n" } else { "" };
+    let t = format!("[scenario]\nname = \"early warning\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = 2\n{ai}\
+        [[unit]]\nname = \"Iskander\"\nplatform = \"dbs:ground:9p78-1\"\nside = \"red\"\nlat = 54.63\nlon = 21.81\nroe = \"restreintes\"\n\
+        [[unit]]\nname = \"HIMARS\"\nplatform = \"dbs:ground:m142-himars\"\nside = \"blue\"\nlat = 53.15\nlon = 23.10\n\
+        [[formation]]\nname = \"Patriot\"\nformation = \"dbs:formation:us-patriot-battery\"\nside = \"blue\"\nlat = 53.13\nlon = 23.16\nheading = 0\n");
+    let l = load_with(&t, &base(), LoadOptions { space }).unwrap();
+    let id = |n: &str| storm_core::engine::UnitId(*l.names.iter().find(|(_, v)| v.as_str() == n).unwrap().0);
+    let (i, h) = (id("Iskander"), id("HIMARS"));
+    (l, i, h)
+}
+
+fn fire_iskander(e: &mut Engine, i: storm_core::engine::UnitId) {
+    use storm_core::engine::{weapons::Aim, Command};
+    let li = e.arsenal(i).unwrap().launchers.iter().position(|x| e.weapon_model(x.weapon).is_some_and(|m| m.name.contains("9M723"))).unwrap();
+    e.submit(Command::Fire { unit: i, launcher: li as u16, aim: Aim::Point { lat: 53.13 * storm_core::math::DEG, lon: 23.16 * storm_core::math::DEG, alt: 0.0 }, salvo: 1 });
+}
+
+#[test]
+fn early_warning_hands_the_missile_and_the_launch_point() {
+    use storm_core::time::Tick;
+    let (l, i, _) = warning_world(true, false);
+    let mut e = l.engine;
+    fire_iskander(&mut e, i);
+    e.run_until(Tick(100 * 20));
+    assert!(e.early_warning().warnings.is_empty(), "nothing before 30 s");
+    let mid = *e.early_warning().launches.keys().next().expect("launch recorded");
+    e.run_until(Tick(100 * 32));
+    let w = *e.early_warning().warnings.iter().find(|w| w.side == 0).expect("blue warned by SBIRS");
+    assert_eq!((w.by, w.munition), (1, mid));
+    assert!(e.threat_seen(0, mid), "the missile is handed to the defence");
+    let tr = e.picture(0).tracks.get(&w.contact).cloned().expect("launch point contact");
+    assert_eq!(tr.src, i);
+    let u = e.unit(i).unwrap();
+    assert!(storm_core::engine::motion::distance(tr.lat, tr.lon, u.lat, u.lon) < 6_000.0 && (2_000.0..3_000.0).contains(&tr.error));
+    // Save and resume in flight: the same future.
+    let snap = Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap();
+    let mut r = Engine::from_snapshot(&snap).unwrap();
+    e.run_until(Tick(100 * 120));
+    r.run_until(Tick(100 * 120));
+    assert_eq!(e.fingerprint(), r.fingerprint());
+}
+
+#[test]
+fn no_early_warning_without_space() {
+    use storm_core::time::Tick;
+    let (l, i, _) = warning_world(false, false);
+    let mut e = l.engine;
+    fire_iskander(&mut e, i);
+    e.run_until(Tick(100 * 60));
+    assert!(e.early_warning().warnings.is_empty());
+}
+
+#[test]
+fn ai_answers_an_early_warning_with_counter_battery() {
+    use storm_core::time::Tick;
+    let (l, i, h) = warning_world(true, true);
+    let mut e = l.engine;
+    fire_iskander(&mut e, i);
+    e.run_until(Tick(100 * 40));
+    let w = *e.early_warning().warnings.iter().find(|w| w.side == 0).expect("warned");
+    assert_eq!(e.attack_of(h), Some(w.contact), "the HIMARS strikes the launch point");
+    assert!(e.decisions().iter().any(|d| d.text.contains("counter_battery")));
+}
