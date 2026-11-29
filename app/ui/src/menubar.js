@@ -7,7 +7,7 @@ const MENUBAR = (() => {
   // { sub: key, items: [...] } a submenu.
   const L = 'later', C = 'check';
   const TREE = [
-    ['game', [[ 'game:home' ], [ 'game:new' ], [ 'game:open' ], [ 'game:briefing' ], '-',
+    ['game', [[ 'game:home' ], [ 'game:new' ], [ 'game:create' ], [ 'game:open' ], [ 'game:briefing' ], '-',
       [ 'game:save', 'act', 'Ctrl+S' ], [ 'game:load', 'act', 'Ctrl+O' ], [ 'game:replay', L ], '-', [ 'game:debrief' ], '-', [ 'game:quit', 'act', 'Alt+F4' ]]],
     ['time', [[ 'time:play', 'act', 'Space' ], [ 'time:faster', 'act', '+' ], [ 'time:slower', 'act', '−' ], '-', [ 'time:until', 'act' ], [ 'time:stops', 'act' ]]],
     ['view', [{ sub: 'menu.view.ui', items: [[ 'view:ui:nuit' ], [ 'view:ui:jour' ], '-', [ 'view:ui_theme_next' ], [ 'view:ui_theme_prev' ]] },

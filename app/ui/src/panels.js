@@ -1020,7 +1020,19 @@ function Editor() {
   const [scen, setScen] = useState(null);
   const d = doc ? doc.data : null;
   const load = (id) => invoke('editor_open', { id: id || null }).then((x) => { setDoc(x); setDirty(false); setCheck(null); setOpen(null); setMsg(''); }).catch((e) => setMsg(`${t('ui.error')} ${e}`));
-  useEffect(() => { load(null); invoke('sim_scenarios').then(setScen).catch(() => {}); }, []);
+  // Asked from the home window or the STORM menu (P, 29/11/2026): 'new', a built-in id or a file.
+  const asked = () => { const v = OPTS.read('edopen', ''); if (!v) return undefined; try { localStorage.removeItem('storm.edopen'); } catch { /* none */ } const k = v.split('|')[0]; return k === 'new' ? null : k; };
+  useEffect(() => { const k = asked(); load(k === undefined ? null : k); invoke('sim_scenarios').then(setScen).catch(() => {}); }, []);
+  useEffect(() => {
+    const f = (e) => {
+      if (e.key !== 'storm.edopen' || !e.newValue) return;
+      const k = asked();
+      if (k === undefined) return;
+      setDirty((dt) => { if (dt) setMsg(t('ed.unsaved_open')); else load(k); return dt; });
+      invoke('sim_scenarios').then(setScen).catch(() => {});
+    };
+    window.addEventListener('storage', f); return () => window.removeEventListener('storage', f);
+  }, []);
   // Editors menu: the window opens (or comes to the front) on the tab asked for.
   useEffect(() => { const f = (e) => { if (e.key === 'storm.edtab' && e.newValue) setTab(e.newValue); }; window.addEventListener('storage', f); return () => window.removeEventListener('storage', f); }, []);
   // The map window shows the scenario being edited; points and zones come back from it.

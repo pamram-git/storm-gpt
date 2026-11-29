@@ -260,9 +260,16 @@ body[data-theme=jour] #home .hm-mark img{filter:drop-shadow(0 1px 1px rgba(0,0,0
 #home dt{color:var(--t4)}
 #home dt::first-letter{text-transform:uppercase}
 #home dd{margin:0;color:var(--t1);line-height:1.45}
-#home .hm-go{align-self:flex-start;margin-top:auto;padding:10px 22px;border:1px solid var(--primB);background:var(--prim);color:var(--primT);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+#home .hm-go{padding:10px 22px;border:1px solid var(--primB);background:var(--prim);color:var(--primT);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 #home .hm-go:hover:not(:disabled),#home .hm-go:focus-visible{background:var(--primB);outline:none}
 #home .hm-go:disabled{opacity:.6;cursor:wait}
+/* Start and edit, and the close button (P, 29/11/2026). */
+#home .hm-box{position:relative}
+#home .hm-acts{display:flex;gap:10px;align-items:center;margin-top:auto}
+#home .hm-edit{padding:10px 18px;border:1px solid var(--line2);background:none;color:var(--t1);font:inherit;font-size:15px;cursor:pointer}
+#home .hm-edit:hover,#home .hm-edit:focus-visible{background:var(--raised);color:var(--t0);outline:none}
+#home .hm-close{position:absolute;top:8px;right:10px;width:30px;height:30px;border:0;background:none;color:var(--t3);font-size:16px;cursor:pointer}
+#home .hm-close:hover,#home .hm-close:focus-visible{background:var(--raised);color:var(--t0);outline:none}
 #home .hm-note{margin:8px 0 0;font-size:12px;color:var(--t4)}
 #home .hm-err{color:var(--hoT);white-space:pre-wrap;font-size:13px}
 @media (prefers-reduced-motion:no-preference){#home .hm-box{animation:hm-in .18s ease-out}}

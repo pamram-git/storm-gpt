@@ -2397,6 +2397,7 @@ function doMenu(id) {
   }
   if (id === 'game:home') { HOME.show('scenarios'); return; }
   if (id === 'game:new' || id === 'game:open') { HOME.show('scenarios'); return; }
+  if (id === 'game:create') { HOME.edit('new'); return; }
   if (id === 'game:briefing') { openPanel('briefing'); return; }
   if (id === 'opt:keys_changed') { MENUBAR.refresh(); return; }
   if (id === 'view:ares') { if (aresOn()) setAres(false); else requestAres(); return; }
@@ -3613,7 +3614,8 @@ const HOME = {
       this.el = document.createElement('div');
       this.el.id = 'home';
       document.body.appendChild(this.el);
-      this.el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); this.hide(); } });
+      // Escape closes the window wherever the focus is (P, 29/11/2026).
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.el && !this.el.hidden && !this.busy) { e.stopPropagation(); e.preventDefault(); this.hide(); } }, true);
     }
     this.el.hidden = false;
     if (view === 'scenarios' || !this.list) {
@@ -3627,6 +3629,7 @@ const HOME = {
       <div class="hm-mark"><img src="img/storm-logo-acier-use.svg" alt="STORM" draggable="false"></div>
       <div class="hm-sub">${esc(t('home.subtitle'))}</div>
       <button data-a="new" class="${view === 'scenarios' ? 'on' : ''}">${esc(t('home.new'))}</button>
+      <button data-a="create">${esc(t('home.create'))}</button>
       <button data-a="resume" ${cur ? '' : 'disabled'}>${esc(t('home.resume'))}<small>${esc(cur || '')}</small></button>
       <button data-a="load">${esc(t('home.load'))}</button>
       <button data-a="quit">${esc(t('home.quit'))}</button>
@@ -3650,7 +3653,10 @@ const HOME = {
         </section>
         <section class="hm-detail">${sel ? this.detail(sel) : ''}</section>`;
     }
-    this.el.innerHTML = `<div class="hm-box">${menu}${body}</div>`;
+    this.el.innerHTML = `<div class="hm-box"><button class="hm-close" data-a="close" title="${esc(t('home.close'))}">✕</button>${menu}${body}</div>`;
+    this.el.querySelector('.hm-close').onclick = () => this.hide();
+    const ed = this.el.querySelector('.hm-edit');
+    if (ed) ed.onclick = () => this.edit(ed.dataset.id);
     this.el.querySelectorAll('.hm-menu button').forEach((b) => { b.onclick = () => this.act(b.dataset.a); });
     this.el.querySelectorAll('.hm-row').forEach((b) => { b.onclick = () => { this.pick = b.dataset.id; this.render('scenarios'); }; b.ondblclick = () => this.launch(b.dataset.id); });
     const go = this.el.querySelector('.hm-go');
@@ -3675,14 +3681,22 @@ const HOME = {
         ${wline ? `<dt>${esc(t('home.weather_h'))}</dt><dd>${esc(wline)}</dd>` : ''}
         <dt>${esc(t('home.objectives'))}</dt><dd>${own.length ? own.map((o) => esc(o[1])).join('<br>') : esc(t('home.no_objective'))}</dd>
       </dl>
-      <button class="hm-go" data-id="${esc(e.id)}" ${this.busy ? 'disabled' : ''}>${esc(t(this.busy ? 'home.starting' : 'home.start'))}</button>
+      <div class="hm-acts"><button class="hm-go" data-id="${esc(e.id)}" ${this.busy ? 'disabled' : ''}>${esc(t(this.busy ? 'home.starting' : 'home.start'))}</button>
+        <button class="hm-edit" data-id="${esc(e.id)}">${esc(t(e.builtin ? 'home.edit_copy' : 'home.edit'))}</button></div>
       <p class="hm-note">${esc(t('home.paused_note'))}</p>`;
   },
   act(a) {
     if (a === 'new') this.show('scenarios');
+    else if (a === 'create') this.edit('new');
     else if (a === 'resume') this.hide();
     else if (a === 'load') { this.hide(); document.getElementById('load').click(); }
     else if (a === 'quit') tauri.core.invoke('app_quit');
+  },
+  /** Opens the scenario editor on an empty scenario ('new'), a copy of a built-in one or a file. */
+  edit(id) {
+    this.hide();
+    try { localStorage.setItem('storm.edtab', 'general'); localStorage.setItem('storm.edopen', `${id}|${Date.now()}`); } catch { /* storage unavailable */ }
+    openPanel('editor');
   },
   /** A scenario saved by the editor: started at once (lot P9.10). */
   async start_id(id) {
