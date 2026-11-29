@@ -290,3 +290,129 @@ fn reserve_and_events_survive_save() {
     assert_eq!(a.units().len(), c.units().len());
     assert_eq!(a.fingerprint(), c.fingerprint());
 }
+
+// --- Lot P12.4: cyber operations -----------------------------------------------------------
+
+fn suwalki_cyber(levels: (u8, u8), extra: &str) -> Engine {
+    let text = format!("{SUW}\n[geopolitics]\ncyber = {{ blue = 6 }}\n{extra}[[geopolitics.side]]\nside = \"blue\"\nlevel = {}\n[[geopolitics.side]]\nside = \"red\"\nlevel = {}\n", levels.0, levels.1);
+    load_with(&text, &base(), ON).unwrap().engine
+}
+
+/// Red contacts of the blue picture, by unit.
+fn red_contacts(e: &Engine) -> Vec<(u32, storm_core::engine::UnitId)> {
+    let mut v: Vec<_> = e.picture(0).tracks.values().filter(|tr| e.unit(tr.src).is_some_and(|u| u.side == 1 && u.alive)).map(|tr| (tr.contact, tr.src)).collect();
+    v.sort();
+    v
+}
+
+/// Whether operation `id` succeeds (the same draw as the engine).
+fn succeeds(e: &Engine, id: u32, chance: f64) -> bool {
+    storm_core::rng::uniform(e.seed(), storm_core::rng::Stream::Cyber, u64::from(id), 0, 0) < chance
+}
+
+#[test]
+fn cyber_operations_prepare_draw_and_act() {
+    use storm_core::engine::cyber::{CyberKind, OpState};
+    // In crisis nobody fires: the targets live.
+    let mut e = suwalki_cyber((1, 1), "");
+    run(&mut e, 3 * 60 * 100);
+    let reds = red_contacts(&e);
+    assert!(reds.len() >= 3);
+    // One of each kind that the targets allow: reconnaissance, network cut, radar.
+    // Distinct targets (an earlier operation on the same target lowers the chance).
+    for kind in [1u8, 3, 0] {
+        for &(c, src) in &reds {
+            if e.cyber().ops.iter().any(|o| o.target == src) { continue; }
+            let n = e.cyber().ops.len();
+            e.submit(Command::CyberStart { side: 0, kind, contact: c });
+            run(&mut e, 2);
+            if e.cyber().ops.len() > n { break; }
+        }
+    }
+    let ops = e.cyber().ops.clone();
+    assert!(ops.iter().any(|o| o.kind == CyberKind::Recon));
+    assert!(ops.iter().any(|o| o.kind == CyberKind::NetworkCut), "a red unit with a network");
+    assert!(ops.iter().all(|o| o.state == OpState::Preparing && (o.chance - 0.6).abs() < 1e-9));
+    // An unknown kind or contact is refused.
+    e.submit(Command::CyberStart { side: 0, kind: 9, contact: reds[0].0 });
+    e.submit(Command::CyberStart { side: 0, kind: 0, contact: 999_999 });
+    run(&mut e, 2);
+    assert_eq!(e.cyber().ops.len(), ops.len());
+    // Reconnaissance and network cut: ready after 1 h and 2 h; check while the effects run.
+    run(&mut e, 2 * 3600 * 100 + 200);
+    for o in e.cyber().ops.clone() {
+        let ok = succeeds(&e, o.id, o.chance);
+        match o.kind {
+            CyberKind::Recon => {
+                assert_eq!(matches!(o.state, OpState::Active { .. }), ok, "recon {o:?}");
+                if ok { assert!(e.picture(0).tracks.values().any(|tr| tr.src == o.target && e.tick().0 - tr.last.0 < 200)); }
+            }
+            CyberKind::NetworkCut => {
+                assert_eq!(matches!(o.state, OpState::Active { .. }), ok, "cut {o:?}");
+                assert_eq!(e.cyber().cut_families(1).contains(&o.family), ok);
+            }
+            CyberKind::Radar => assert_eq!(o.state, OpState::Preparing),
+            _ => {}
+        }
+    }
+    // Radar: ready after 3 h; its sensors are off while it lasts.
+    run(&mut e, 3600 * 100);
+    for o in e.cyber().ops.clone().into_iter().filter(|o| o.kind == CyberKind::Radar) {
+        let ok = succeeds(&e, o.id, o.chance);
+        assert_eq!(matches!(o.state, OpState::Active { .. }), ok);
+        if ok { assert!(e.fits(o.target).iter().all(|f| !f.on)); }
+    }
+}
+
+#[test]
+fn repeated_operations_lose_chance_and_teams_limit() {
+    let mut e = suwalki_cyber((2, 2), "");
+    run(&mut e, 3 * 60 * 100);
+    let c = red_contacts(&e)[0].0;
+    for _ in 0..3 { e.submit(Command::CyberStart { side: 0, kind: 0, contact: c }); }
+    run(&mut e, 2);
+    let ch: Vec<f64> = e.cyber().ops.iter().map(|o| o.chance).collect();
+    assert_eq!(ch.len(), 3);
+    assert!((ch[1] - 0.4).abs() < 1e-9 && (ch[2] - 0.2).abs() < 1e-9, "{ch:?}");
+    // Red has the default 2 teams: a third preparation is refused.
+    run(&mut e, 60 * 100);
+    let pic = e.picture(1);
+    let blue: Vec<u32> = pic.tracks.values().filter(|tr| e.unit(tr.src).is_some_and(|u| u.side == 0)).map(|tr| tr.contact).collect();
+    if blue.len() >= 3 {
+        for &b in &blue[..3] { e.submit(Command::CyberStart { side: 1, kind: 0, contact: b }); }
+        run(&mut e, 2);
+        assert_eq!(e.cyber().ops.iter().filter(|o| o.side == 1).count(), 2);
+    }
+    // Cancelling a preparation frees the team.
+    let id = e.cyber().ops[0].id;
+    e.submit(Command::CyberCancel { id });
+    run(&mut e, 2);
+    assert_eq!(e.cyber().ops[0].state, storm_core::engine::cyber::OpState::Cancelled);
+}
+
+#[test]
+fn a_successful_operation_above_the_level_oversteps() {
+    use storm_core::engine::geopol::GeoKind;
+    let mut e = suwalki_cyber((1, 1), "");
+    run(&mut e, 3 * 60 * 100);
+    for &(c, _) in &red_contacts(&e) { e.submit(Command::CyberStart { side: 0, kind: 1, contact: c }); }
+    run(&mut e, 2 * 3600 * 100 + 300);
+    let any_ok = e.cyber().ops.iter().any(|o| succeeds(&e, o.id, o.chance));
+    let overstep = e.geopolitics().events.iter().any(|ev| ev.side == 0 && ev.kind == GeoKind::Overstep && ev.level == 2);
+    assert_eq!(any_ok, overstep);
+}
+
+#[test]
+fn cyber_survives_save() {
+    let mut a = suwalki_cyber((2, 2), "");
+    run(&mut a, 3 * 60 * 100);
+    for &(c, _) in red_contacts(&a).iter().take(3) { a.submit(Command::CyberStart { side: 0, kind: 1, contact: c }); }
+    run(&mut a, 60 * 100);
+    let snap = Snapshot::from_bytes(&a.snapshot().to_bytes()).unwrap();
+    let mut c = Engine::from_snapshot(&snap).unwrap();
+    c.set_land(a.land());
+    run(&mut a, 2 * 3600 * 100);
+    run(&mut c, 2 * 3600 * 100);
+    assert_eq!(a.cyber(), c.cyber());
+    assert_eq!(a.fingerprint(), c.fingerprint());
+}

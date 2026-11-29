@@ -388,7 +388,7 @@ fn link(a: &Node, b: &Node, ua: &Unit, ub: &Unit, land: &dyn crate::ground::Land
 pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<super::LandData>, memo: Res<sense::LosMemo>,
                        bats: Res<super::weapons::Batteries>, realism: Res<Realism>, mut comms: ResMut<Comms>, structs: Res<super::damage::Structures>,
                        space: Res<super::space::Space>, grid: Res<super::gnss::GnssGrid>,
-                       satj: Res<super::satcom::SatcomJam>) {
+                       satj: Res<super::satcom::SatcomJam>, cyber: Res<super::cyber::Cyber>) {
     if comms.fits.is_empty() { return; }
     let t = clock.tick;
     // Lot P9.9: no network at all (perfect sharing), or no interception of communications.
@@ -435,9 +435,14 @@ pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<supe
             adj[i].push((j, q, d));
             adj[j].push((i, q, d));
         };
-        let nodes: Vec<Node> = members.iter().map(|(u, d)| node(u, *d, &comms.fits[&u.id], &models, &jams, comms.silent.contains(&u.id))).collect();
+        // Lot P12.4: network families of the side cut by a cyber operation.
+        let cut = cyber.cut_families(side);
+        let fits_of = |id: UnitId| -> Vec<CommFit> {
+            comms.fits[&id].iter().filter(|f| cut.is_empty() || models.get(f.model as usize).is_none_or(|m| !cut.contains(&m.family))).copied().collect()
+        };
+        let nodes: Vec<Node> = members.iter().map(|(u, d)| node(u, *d, &fits_of(u.id), &models, &jams, comms.silent.contains(&u.id))).collect();
         for (i, (u, _)) in members.iter().enumerate() {
-            for f in &comms.fits[&u.id] {
+            for f in &fits_of(u.id) {
                 let Some(m) = models.get(f.model as usize) else { continue };
                 if !m.networks() || !m.hub() { continue; }
                 // A military satellite terminal needs a communications satellite of its side in view

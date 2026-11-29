@@ -257,8 +257,9 @@ impl Engine {
         let cs = self.world.resource::<CounterSpace>();
         let st = self.world.resource::<super::damage::Structures>();
         let mine: Vec<UnitId> = cs.stations.iter().filter(|(_, s)| **s == side).map(|(k, _)| *k).collect();
-        if mine.is_empty() { return Some(0.0); }
+        if mine.is_empty() { return Some(self.world.resource::<super::cyber::Cyber>().station_delay(side)); }
         let working = mine.iter().filter(|id| self.unit(**id).is_some_and(|u| u.alive) && !st.out.contains_key(id)).count();
-        if working == 0 { None } else if working < mine.len() { Some(STATION_DELAY_S) } else { Some(0.0) }
+        let cyber = self.world.resource::<super::cyber::Cyber>().station_delay(side);
+        if working == 0 { None } else if working < mine.len() { Some(STATION_DELAY_S + cyber) } else { Some(cyber) }
     }
 }

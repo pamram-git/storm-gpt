@@ -34,6 +34,7 @@ pub mod satcom;
 pub mod early_warning;
 pub mod counterspace;
 pub mod geopol;
+pub mod cyber;
 pub mod weapons;
 
 use crate::rng::Fingerprint;
@@ -245,6 +246,12 @@ pub enum Command {
     RequestDeescalation { side: u8 },
     /// A decision of the menu: 0 statement, 1 diplomatic step, 2 civil measure (lot P12.3).
     GeoDecision { side: u8, kind: u8 },
+    /// A free cyber team of a side prepares an operation (0 reconnaissance, 1 network cut, 2
+    /// command jamming, 3 radar, 4 base, 5 satellite products) against the unit behind a contact
+    /// of its picture (lot P12.4).
+    CyberStart { side: u8, kind: u8, contact: u32 },
+    /// Cancel a cyber operation still in preparation (lot P12.4).
+    CyberCancel { id: u32 },
 }
 
 impl Command {
@@ -261,7 +268,8 @@ impl Command {
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. }
             | Command::DefineMission { .. } | Command::DefineResupply { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. }
             | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatCancel { .. }
-            | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. } => UnitId(u32::MAX),
+            | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
+            | Command::CyberStart { .. } | Command::CyberCancel { .. } => UnitId(u32::MAX),
         }
     }
 }
@@ -412,6 +420,7 @@ impl Engine {
         world.insert_resource(counterspace::CounterSpace::default());
         world.insert_resource(geopol::Geopolitics::default());
         world.insert_resource(geopol::GeoGrid::default());
+        world.insert_resource(cyber::Cyber::default());
         world.insert_resource(intel::SpaceIntel::default());
         world.insert_resource(Routes::default());
         world.insert_resource(RoadsData::default());
@@ -965,7 +974,9 @@ impl Engine {
         let extra = if cm.delays == comms::OrderDelays::Realistic {
             if size > 20 { 900.0 } else if size > 5 { 300.0 } else if size > 0 { 120.0 } else if matches!(u.motion, Motion::Ground(_)) { 60.0 } else { 0.0 }
         } else { 0.0 };
-        Some(Some(r.delay + extra))
+        // Lot P12.4: a command jammed by a cyber operation.
+        let cyber = self.world.resource::<cyber::Cyber>().command_delay(u.side);
+        Some(Some(r.delay + extra + cyber))
     }
 
     /// Submit an order to be applied at tick `at` (at the next tick at the earliest): scenario
@@ -1014,6 +1025,8 @@ impl Engine {
         self.run_geopolitics(t);
         // Lot P12.2: acts of the last second against the allowed levels.
         self.run_geo_acts(t);
+        // Lot P12.4: cyber operations, every second.
+        self.run_cyber(t);
         // Missions end and units come and go: the inherited rules follow, once a second.
         if t.0 % 100 == 75 { self.refresh_doctrine(); }
         self.world.resource_mut::<Clock>().tick = Tick(t.0 + 1);
@@ -1450,6 +1463,12 @@ impl Engine {
         if let Command::GeoDecision { side, kind } = c {
             return self.geo_decision(side, kind);
         }
+        if let Command::CyberStart { side, kind, contact } = c {
+            return self.cyber_start(side, kind, contact);
+        }
+        if let Command::CyberCancel { id } = c {
+            return self.cyber_cancel(id);
+        }
         if let Command::DefineObjective { id, side, kind, value, phase } = c {
             if id >> 24 != u32::from(side) || id & missions::PLAYER_OBJECTIVE == 0 || !value.is_finite() { return false; }
             if let missions::PlayerObjective::Protect { unit } = kind && !self.unit(unit).is_some_and(|u| u.side == side) { return false; }
@@ -1721,6 +1740,15 @@ impl Engine {
                 f.add(u64::from_le_bytes(w));
             }
         }
+        // Cyber operations (lot P12.4), once there is a team or an operation.
+        let cy = self.world.resource::<cyber::Cyber>();
+        if !cy.is_empty() {
+            for b in bincode::serialize(cy).expect("cyber serialises").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
         // Sensors fitted and the pictures of every side (lot P4).
         for b in bincode::serialize(&self.world.resource::<sense::Fits>().0).expect("fits serialise").chunks(8) {
             let mut w = [0u8; 8];
@@ -1874,7 +1902,8 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::Attack { .. } | Command::CancelAttack { .. } | Command::SetRoads { .. } | Command::DefineMission { .. } | Command::DefineResupply { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. } | Command::ClearRoe { .. } | Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. }
         | Command::LayMines { .. } | Command::Replenish { .. } | Command::Dip { .. }
         | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatTarget { .. } | Command::AsatCancel { .. }
-        | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. } => {} // applied by `exec`
+        | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
+        | Command::CyberStart { .. } | Command::CyberCancel { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

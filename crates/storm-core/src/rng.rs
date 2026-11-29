@@ -39,6 +39,8 @@ pub enum Stream {
     Space = 9,
     /// GNSS: drift direction of inertial navigation, spoofing (lot P11.5).
     Gnss = 10,
+    /// Cyber operations: success (lot P12.4).
+    Cyber = 11,
 }
 
 /// Order-independent hash accumulator for state fingerprints.

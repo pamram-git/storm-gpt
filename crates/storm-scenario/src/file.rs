@@ -134,6 +134,9 @@ pub struct GeopoliticsFileSpec {
     /// Scenario events (lot P12.3).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub event: Vec<GeoEventSpec>,
+    /// Cyber teams by side (lot P12.4; 2 each by default, 0: none), e.g. `{ blue = 2, red = 3 }`.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub cyber: BTreeMap<String, u8>,
 }
 
 /// A scenario event (lot P12.3). Triggers (every one given must hold): `at_h` (hours after the
@@ -1434,6 +1437,10 @@ fn setup_geopolitics(g: &GeopoliticsFileSpec, base: &Base, e: &mut Engine, named
             fired: None });
     }
     for id in held { e.hold_in_reserve(id)?; }
+    // Lot P12.4: cyber teams.
+    let mut teams = [storm_core::engine::cyber::TEAMS; 2];
+    for (k, v) in &g.cyber { teams[side_index(k, "cyber")? as usize] = *v; }
+    e.set_cyber_teams(teams);
     Ok(())
 }
 

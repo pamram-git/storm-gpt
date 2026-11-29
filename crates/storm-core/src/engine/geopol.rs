@@ -418,6 +418,43 @@ impl Caps<'_> {
     }
 }
 
+/// Checks one act of `side` needing `need` against its allowed level (lots P12.2-P12.3).
+fn apply_act(g: &mut Geopolitics, side: u8, need: u8, t: Tick) {
+    if side > 1 { return; }
+    let s = side as usize;
+    let report = |sg: &SideGeo, level: u8| sg.reported.is_none_or(|(rt, rl)| level > rl || (t.0.saturating_sub(rt.0)) as f64 * crate::time::TICK_S >= REPORT_S);
+    if need == NEUTRAL {
+        g.sides[s].neutral_strikes += 1;
+        if report(&g.sides[s], NEUTRAL) {
+            g.sides[s].reported = Some((t, NEUTRAL));
+            let level = g.sides[s].allowed;
+            g.events.push(GeoEvent { tick: t, side, kind: GeoKind::Neutral, level });
+            // Lot P12.3: the cost of a strike on a neutral country.
+            g.sides[s].add(NEUTRAL_COST);
+        }
+        return;
+    }
+    if need > g.sides[s].allowed {
+        g.sides[s].oversteps += 1;
+        if report(&g.sides[s], need) {
+            g.sides[s].reported = Some((t, need));
+            g.events.push(GeoEvent { tick: t, side, kind: GeoKind::Overstep, level: need });
+            // Lot P12.3: the cost by level overstepped; the victim gains sympathy.
+            let k = f64::from(need - g.sides[s].allowed);
+            g.sides[s].add(OVERSTEP_COST.map(|x| x * k));
+            g.sides[1 - s].add(VICTIM_GAIN);
+        }
+        // The adversary may go up to the level reached, at once.
+        let o = 1 - s;
+        if g.sides[o].allowed < need {
+            g.sides[o].allowed = need;
+            if g.sides[o].request.is_some_and(|r| r.to <= need) { g.sides[o].request = None; }
+            g.events.push(GeoEvent { tick: t, side: o as u8, kind: GeoKind::Reciprocal, level: need });
+        }
+    }
+    g.sides[s].reached = g.sides[s].reached.max(need);
+}
+
 impl Engine {
     pub fn geopolitics(&self) -> &Geopolitics { self.world.resource::<Geopolitics>() }
     pub fn geopolitics_enabled(&self) -> bool { self.geopolitics().enabled }
@@ -528,44 +565,21 @@ impl Engine {
         g.cs_seen = n_cs;
         for (side, need, aggr) in needs {
             if let Some((shooter, ts)) = aggr && ts < 2 { g.aggressors[ts as usize].insert(shooter, t); }
-            if side > 1 { continue; }
-            let s = side as usize;
-            let report = |sg: &SideGeo, level: u8| sg.reported.is_none_or(|(rt, rl)| level > rl || (t.0.saturating_sub(rt.0)) as f64 * crate::time::TICK_S >= REPORT_S);
-            if need == NEUTRAL {
-                g.sides[s].neutral_strikes += 1;
-                if report(&g.sides[s], NEUTRAL) {
-                    g.sides[s].reported = Some((t, NEUTRAL));
-                    let level = g.sides[s].allowed;
-                    g.events.push(GeoEvent { tick: t, side, kind: GeoKind::Neutral, level });
-                    // Lot P12.3: the cost of a strike on a neutral country.
-                    g.sides[s].add(NEUTRAL_COST);
-                }
-                continue;
-            }
-            if need > g.sides[s].allowed {
-                g.sides[s].oversteps += 1;
-                if report(&g.sides[s], need) {
-                    g.sides[s].reported = Some((t, need));
-                    g.events.push(GeoEvent { tick: t, side, kind: GeoKind::Overstep, level: need });
-                    // Lot P12.3: the cost by level overstepped; the victim gains sympathy.
-                    let k = f64::from(need - g.sides[s].allowed);
-                    g.sides[s].add(OVERSTEP_COST.map(|x| x * k));
-                    g.sides[1 - s].add(VICTIM_GAIN);
-                }
-                // The adversary may go up to the level reached, at once.
-                let o = 1 - s;
-                if g.sides[o].allowed < need {
-                    g.sides[o].allowed = need;
-                    if g.sides[o].request.is_some_and(|r| r.to <= need) { g.sides[o].request = None; }
-                    g.events.push(GeoEvent { tick: t, side: o as u8, kind: GeoKind::Reciprocal, level: need });
-                }
-            }
-            g.sides[s].reached = g.sides[s].reached.max(need);
+            apply_act(&mut g, side, need, t);
         }
         // Old aggressors are forgotten.
         let keep = |f: &Tick| (t.0.saturating_sub(f.0)) as f64 * crate::time::TICK_S <= SELF_DEFENCE_S;
         for m in &mut g.aggressors { m.retain(|_, f| keep(f)); }
     }
+
+    /// An act of `side` needing `level` (lot P12.4: a cyber operation that succeeds), checked
+    /// as fire is; nothing with the module off.
+    pub(crate) fn geo_act(&mut self, side: u8, level: u8, _victim: Option<u8>, t: Tick) {
+        if !self.world.resource::<Geopolitics>().enabled { return; }
+        let mut g = self.world.resource_mut::<Geopolitics>();
+        apply_act(&mut g, side, level, t);
+    }
+
 
     /// Command `RequestEscalation`: one level up, answered after the political delay; refused
     /// when the module is off, the side is at the top or a request is already waiting.
