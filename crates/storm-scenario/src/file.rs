@@ -1387,6 +1387,9 @@ fn setup_geopolitics(g: &GeopoliticsFileSpec, base: &Base, e: &mut Engine, named
         neutral.parts.push(parts);
     }
     e.set_geopolitics(config, levels, territory, neutral, [area[0] * DEG, area[1] * DEG, area[2] * DEG, area[3] * DEG]);
+    // Lot P12.7: the sides of the AI never overstep.
+    let ai = [e.has_commander(0), e.has_commander(1)];
+    e.set_geo_ai(ai);
     // Lot P12.3: gauges at the start, allies, scenario events and their reinforcements.
     for sd in &g.side {
         let s = side_index(&sd.side, "side")?;

@@ -257,6 +257,8 @@ pub struct Geopolitics {
     /// Scenario events, and the units held until an event brings them in.
     pub scenario_events: Vec<ScenarioEvent>,
     pub reserve: Vec<Unit>,
+    /// Sides commanded by the AI (lot P12.7): their fire never oversteps, explicit or not.
+    pub ai: [bool; 2],
 }
 
 /// What triggers a scenario event: every condition given must hold.
@@ -404,15 +406,19 @@ impl Caps<'_> {
         if fixed { 4 } else { 3 }
     }
 
-    /// Whether the shooter's fire is an explicit order: attack order (`ordered`) or offensive mission.
-    pub fn explicit(&self, shooter: UnitId) -> bool {
-        self.plans.assigned.get(&shooter).and_then(|m| self.plans.missions.get(m)).is_some_and(|m| offensive(&m.kind))
+    /// Whether the shooter's fire is an explicit order of the player: offensive mission (attack
+    /// orders are handled by the engagement systems). Never for a side of the AI (lot P12.7).
+    pub fn explicit(&self, shooter: &Unit) -> bool {
+        !self.ai_side(shooter.side) && self.plans.assigned.get(&shooter.id).and_then(|m| self.plans.missions.get(m)).is_some_and(|m| offensive(&m.kind))
     }
+
+    /// Whether `side` is commanded by the AI, with the module on (lot P12.7).
+    pub fn ai_side(&self, side: u8) -> bool { self.g.enabled && self.g.ai.get(side as usize).copied().unwrap_or(false) }
 
     /// Whether automatic fire of `shooter` at `target` stays under its side's allowed level
     /// (always true with the module off, or for an explicit order).
     pub fn auto_ok(&self, shooter: &Unit, target: Option<&Unit>, lat: f64, lon: f64, t: Tick) -> bool {
-        if !self.g.enabled || shooter.side > 1 || self.explicit(shooter.id) { return true; }
+        if !self.g.enabled || shooter.side > 1 || self.explicit(shooter) { return true; }
         let (tid, la, lo) = target.map_or((None, lat, lon), |u| (Some(u.id), u.lat, u.lon));
         self.need(shooter.side, tid, la, lo, t) <= self.g.sides[shooter.side as usize].allowed
     }
@@ -617,6 +623,9 @@ impl Engine {
         let mut g = self.world.resource_mut::<Geopolitics>();
         if let Some(sg) = g.sides.get_mut(side as usize) { let v = gauges.map(|x| x.clamp(0.0, 100.0)); sg.gauges = v; sg.start = v; }
     }
+
+    /// Sides commanded by the AI (scenario loader, lot P12.7).
+    pub fn set_geo_ai(&mut self, ai: [bool; 2]) { self.world.resource_mut::<Geopolitics>().ai = ai; }
 
     /// Units of a side from other nations than its main one (scenario loader).
     pub fn set_geo_allies(&mut self, side: u8, units: Vec<UnitId>) {

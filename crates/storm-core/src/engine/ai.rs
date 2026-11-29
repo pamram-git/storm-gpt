@@ -259,6 +259,39 @@ impl<'a> SideView<'a> {
     /// Rule "space weapons" of the side, its anti-satellite launchers (unit, missiles left) and
     /// whether a launcher has an order under way.
     pub fn space_roe(&self) -> super::counterspace::SpaceRoe { self.e.space_roe(self.side) }
+
+    // ---- Geopolitics and cyber of the side (lot P12.7) ----
+    pub fn geo_on(&self) -> bool { self.e.geopolitics_enabled() }
+    /// Allowed level of the side and of the adversary.
+    pub fn geo_allowed(&self) -> u8 { self.e.geopolitics().sides.get(self.side as usize).map_or(4, |s| s.allowed) }
+    pub fn geo_foe_allowed(&self) -> u8 { self.e.geopolitics().sides.get(1 - self.side.min(1) as usize).map_or(4, |s| s.allowed) }
+    pub fn geo_request_pending(&self) -> bool { self.e.geopolitics().sides.get(self.side as usize).is_some_and(|s| s.request.is_some()) }
+    /// Gauges (legitimacy, opinion, cohesion), their start, the legitimacy threshold.
+    pub fn geo_gauges(&self) -> [f64; 3] { self.e.geopolitics().sides.get(self.side as usize).map_or([100.0; 3], |s| s.gauges) }
+    pub fn geo_start(&self) -> [f64; 3] { self.e.geopolitics().sides.get(self.side as usize).map_or([100.0; 3], |s| s.start) }
+    pub fn geo_legitimacy_min(&self) -> f64 { self.e.geopolitics().config.legitimacy_min }
+    pub fn geo_decision_ready(&self, kind: u8) -> bool {
+        self.e.geopolitics().sides.get(self.side as usize).and_then(|s| s.ready.get(kind as usize)).is_some_and(|r| *r <= self.e.tick())
+    }
+    /// Free cyber teams of the side, operations it is preparing, its posture.
+    pub fn cyber_free(&self) -> u8 { let c = self.e.cyber(); c.teams[self.side as usize].saturating_sub(c.busy(self.side)) }
+    pub fn cyber_preparing(&self) -> u8 { self.e.cyber().ops.iter().filter(|o| o.side == self.side && o.state == super::cyber::OpState::Preparing).count() as u8 }
+    pub fn cyber_posture(&self) -> u8 { self.e.cyber().posture[self.side as usize] }
+    /// Enemy operations against the side detected within the last `window_s` seconds.
+    pub fn cyber_intrusions(&self, window_s: f64) -> usize {
+        let c = self.e.cyber();
+        let from = self.e.tick().0.saturating_sub((window_s / crate::time::TICK_S) as u64);
+        c.events.iter().filter(|ev| ev.kind == super::cyber::CyberEventKind::Detected && ev.tick.0 >= from
+            && c.ops.iter().any(|o| o.id == ev.op && o.target_side == self.side)).count()
+    }
+    /// Whether operation `kind` suits the unit behind `contact` (the target the operation needs).
+    pub fn cyber_suits(&self, kind: u8, contact: u32) -> bool { self.e.cyber_target(self.side, kind, contact).is_some() }
+    /// Whether the side ran an operation against the unit behind `contact` within 24 h.
+    pub fn cyber_tried(&self, contact: u32) -> bool {
+        let Some(src) = self.e.world.resource::<super::sense::Pictures>().0.get(&self.side).and_then(|p| p.tracks.get(&contact)).map(|t| t.src) else { return false };
+        let from = self.e.tick().0.saturating_sub((super::cyber::REPEAT_WINDOW_S / crate::time::TICK_S) as u64);
+        self.e.cyber().ops.iter().any(|o| o.side == self.side && o.target == src && o.made.0 >= from)
+    }
     pub fn asat_launchers(&self) -> Vec<(UnitId, u8, f64)> {
         self.e.counter_space().asats.iter().filter(|(k, _)| self.unit(**k).is_some_and(|u| u.alive)).map(|(k, a)| (*k, a.rounds, a.ceiling)).collect()
     }
@@ -295,6 +328,9 @@ impl<'a> SideView<'a> {
 
 impl Engine {
     /// Give a side to an AI commander (replaces the side's previous commander).
+    /// Whether a commander of the AI plays `side` (lot P12.7).
+    pub fn has_commander(&self, side: u8) -> bool { self.commanders.iter().any(|c| c.side() == side) }
+
     pub fn attach_commander(&mut self, c: Box<dyn Commander>) {
         let side = c.side();
         self.commanders.retain(|x| x.side() != side);
@@ -363,6 +399,9 @@ impl Engine {
             Command::SetSideRoe { side: s, .. } => s == side,
             // Lot P11.9: the side's own picture requests.
             Command::SpaceRequest { side: s, .. } => s == side,
+            // Lot P12.7: the side's own escalation, decisions and cyber.
+            Command::RequestEscalation { side: s } | Command::RequestDeescalation { side: s } | Command::GeoDecision { side: s, .. }
+            | Command::CyberStart { side: s, .. } | Command::SetCyberPosture { side: s, .. } => s == side,
             Command::BreakBridge { .. } => false,
             _ => self.unit(c.unit()).is_some_and(|u| u.side == side),
         };

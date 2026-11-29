@@ -157,6 +157,8 @@ impl SpaceAi {
 /// missile and no order aims the enemy imaging satellite passing most often over the theatre.
 fn asat(view: &SideView, th: &mut Thought) {
     if view.space_roe() < storm_core::engine::counterspace::SpaceRoe::All { return; }
+    // Lot P12.7: an anti-satellite shot is an act of level 4: never above the allowed level.
+    if view.geo_on() && view.geo_allowed() < 4 { return; }
     for (id, rounds, ceiling) in view.asat_launchers() {
         if rounds == 0 || view.asat_busy(id) || !view.reachable(id) { continue; }
         let Some(sat) = view.asat_target(ceiling) else { continue };

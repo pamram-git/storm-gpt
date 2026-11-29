@@ -132,6 +132,9 @@ pub enum CyberEventKind { Started, Succeeded, Failed, Ended, Cancelled, Void,
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CyberEvent { pub tick: Tick, pub side: u8, pub op: u32, pub kind: CyberEventKind }
 
+/// The target of an operation: operation, unit, its side, network family, base position (rad).
+pub(crate) type Target = (CyberKind, UnitId, u8, u32, (f64, f64));
+
 /// Saved cyber state.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, Resource)]
 pub struct Cyber {
@@ -174,12 +177,31 @@ impl Engine {
     /// behind `contact` of its picture; refused when the module is off, no team is free, the
     /// contact is unknown or the target does not suit the operation.
     pub(crate) fn cyber_start(&mut self, side: u8, kind: u8, contact: u32) -> bool {
-        let Some(kind) = CyberKind::from_u8(kind) else { return false };
         if !self.geopolitics_enabled() || side > 1 { return false; }
         let cy = self.world.resource::<Cyber>();
         if cy.busy(side) >= cy.teams[side as usize] { return false; }
-        let Some(src) = self.world.resource::<super::sense::Pictures>().0.get(&side).and_then(|p| p.tracks.get(&contact)).map(|tr| tr.src) else { return false };
-        let Some(u) = self.unit(src).filter(|u| u.alive && u.side != side && u.side < 2) else { return false };
+        let Some((kind, src, target_side, family, base)) = self.cyber_target(side, kind, contact) else { return false };
+        let t = self.tick();
+        let window = (REPEAT_WINDOW_S / TICK_S) as u64;
+        let mut cy = self.world.resource_mut::<Cyber>();
+        let earlier = cy.ops.iter().filter(|o| o.side == side && o.target == src && !matches!(o.state, OpState::Cancelled | OpState::Void)
+            && t.0.saturating_sub(o.made.0) <= window).count();
+        let chance = (SUCCESS - REPEAT_PENALTY * earlier as f64).max(0.0);
+        let (prep, _, _) = kind.params();
+        let id = cy.next_id;
+        cy.next_id += 1;
+        cy.ops.push(CyberOp { id, side, kind, target: src, target_side, family, base, made: t, ready: Tick(t.0 + (prep / TICK_S).round() as u64),
+            chance, state: OpState::Preparing, was_on: Vec::new(), slowed: BTreeSet::new(), detected: false, attribution_due: None, attributed: None });
+        cy.events.push(CyberEvent { tick: t, side, op: id, kind: CyberEventKind::Started });
+        true
+    }
+
+    /// The target of operation `kind` of `side` behind `contact`, when it suits: (operation,
+    /// unit, its side, network family, base position).
+    pub(crate) fn cyber_target(&self, side: u8, kind: u8, contact: u32) -> Option<Target> {
+        let kind = CyberKind::from_u8(kind)?;
+        let src = self.world.resource::<super::sense::Pictures>().0.get(&side).and_then(|p| p.tracks.get(&contact)).map(|tr| tr.src)?;
+        let u = self.unit(src).filter(|u| u.alive && u.side != side && u.side < 2)?;
         // What the target must be.
         let comms = self.world.resource::<super::comms::Comms>();
         let mut family = 0u32;
@@ -206,20 +228,7 @@ impl Engine {
             }
             CyberKind::Station => self.counter_space().stations.get(&src) == Some(&u.side),
         };
-        if !ok { return false; }
-        let t = self.tick();
-        let window = (REPEAT_WINDOW_S / TICK_S) as u64;
-        let mut cy = self.world.resource_mut::<Cyber>();
-        let earlier = cy.ops.iter().filter(|o| o.side == side && o.target == src && !matches!(o.state, OpState::Cancelled | OpState::Void)
-            && t.0.saturating_sub(o.made.0) <= window).count();
-        let chance = (SUCCESS - REPEAT_PENALTY * earlier as f64).max(0.0);
-        let (prep, _, _) = kind.params();
-        let id = cy.next_id;
-        cy.next_id += 1;
-        cy.ops.push(CyberOp { id, side, kind, target: src, target_side: u.side, family, base, made: t, ready: Tick(t.0 + (prep / TICK_S).round() as u64),
-            chance, state: OpState::Preparing, was_on: Vec::new(), slowed: BTreeSet::new(), detected: false, attribution_due: None, attributed: None });
-        cy.events.push(CyberEvent { tick: t, side, op: id, kind: CyberEventKind::Started });
-        true
+        ok.then_some((kind, src, u.side, family, base))
     }
 
     /// Command `SetCyberPosture`: defensive posture of a side, 0 normal, 1 reinforced, 2 maximum.

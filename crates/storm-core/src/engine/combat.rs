@@ -696,7 +696,7 @@ pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::Lan
                     if !forced && !comms.knows(s.side, id, tid, super::comms::Q_PICTURE, t) { continue; }
                     let (Some(tg), Some(tv)) = (units.get(&tid), vehicles.0.get(&tid)) else { continue };
                     // Lot P12.2: automatic fire stays under the side's allowed escalation level.
-                    if !forced && !caps.auto_ok(s, Some(tg), tg.lat, tg.lon, t) { continue; }
+                    if (!forced || caps.ai_side(s.side)) && !caps.auto_ok(s, Some(tg), tg.lat, tg.lon, t) { continue; }
                     let r = range(s, tg);
                     if r > reach { continue; }
                     let w = match tv.class { VClass::Tank { .. } => 3.0, VClass::Carrier => 2.0, VClass::Light => 1.0 };

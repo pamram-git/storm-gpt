@@ -1904,9 +1904,10 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
         if !free_somewhere && ordered.is_none() { continue; }
         let Some(pic) = pics.0.get(&u.side) else { continue };
         let mates: Vec<UnitId> = bats.0.iter().filter(|b| b.members.contains(&id) || b.cp == Some(id)).flat_map(|b| b.members.iter().chain(b.cp.iter()).copied()).collect();
-        let first = ordered.and_then(|c| pic.tracks.get(&c));
-        // Lot P12.2: automatic fire stays under the side's allowed escalation level.
+        // Lot P12.2: automatic fire stays under the side's allowed escalation level (lot P12.7:
+        // the AI's attack orders as well).
         let caps = super::geopol::Caps { g: &geo, grid: grid.0.as_deref(), plans: &plans, st: &st };
+        let first = ordered.and_then(|c| pic.tracks.get(&c)).filter(|tr| !caps.ai_side(u.side) || caps.auto_ok(u, units.get(&tr.src).copied(), tr.lat, tr.lon, t));
         let rest = pic.confirmed().filter(|tr| free_somewhere && Some(tr.contact) != ordered && roe.of_domain(u, &doc, &dr, tr.domain) == RoeLevel::Free
             && caps.auto_ok(u, units.get(&tr.src).copied(), tr.lat, tr.lon, t));
         for tr in first.into_iter().chain(rest) {

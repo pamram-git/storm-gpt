@@ -479,3 +479,43 @@ fn the_view_shows_levels_gauges_decisions_alerts_and_territories() {
     assert!(parts.iter().any(|p| p.side == 0) && parts.iter().any(|p| p.side == 1) && parts.iter().any(|p| p.side == 2));
     assert!(parts.iter().flat_map(|p| &p.rings).all(|r| r.len() >= 4 && r[0] == r[r.len() - 1]));
 }
+
+// --- Lot P12.7: the AI ------------------------------------------------------------------------
+
+const AIAI: &str = include_str!("../../../data/scenarios/test-ia-contre-ia.toml");
+
+fn ai_vs_ai() -> Engine {
+    let text = AIAI.replacen("difficulty = \"veteran\"", "difficulty = \"expert\"", 1);
+    let text = format!("{text}\n[geopolitics]\ndelay_h = 0.25\n");
+    load_with(&text, &base(), ON).unwrap().engine
+}
+
+#[test]
+fn the_ai_never_oversteps_asks_by_profile_and_uses_cyber() {
+    use storm_core::engine::geopol::GeoKind;
+    let mut e = ai_vs_ai();
+    assert_eq!(e.geopolitics().ai, [true, true]);
+    run(&mut e, 3 * 3600 * 100);
+    let g = e.geopolitics();
+    // Shots and cyber of the AI stay under the allowed level: no overstep at all.
+    assert_eq!(g.sides[0].oversteps + g.sides[1].oversteps + g.sides[0].neutral_strikes + g.sides[1].neutral_strikes, 0, "{:?}", g.events);
+    // The cautious blue commander never asks; the aggressive red one does once engaged.
+    assert!(!g.events.iter().any(|ev| ev.side == 0 && ev.kind == GeoKind::Requested));
+    let red_asked = g.events.iter().any(|ev| ev.side == 1 && ev.kind == GeoKind::Requested);
+    let red_ops = e.cyber().ops.iter().filter(|o| o.side == 1).count();
+    println!("red asked {red_asked}, red cyber operations {red_ops}, levels {:?}", [g.sides[0].allowed, g.sides[1].allowed]);
+    assert!(red_asked, "{:?}", g.events);
+    assert!(red_ops > 0, "the expert red AI uses its cyber teams");
+}
+
+#[test]
+fn the_ai_with_geopolitics_resumes_bit_for_bit() {
+    let mut a = ai_vs_ai();
+    run(&mut a, 3600 * 100);
+    let snap = Snapshot::from_bytes(&a.snapshot().to_bytes()).unwrap();
+    let mut c = Engine::from_snapshot(&snap).unwrap();
+    c.set_land(a.land());
+    run(&mut a, 3600 * 100);
+    run(&mut c, 3600 * 100);
+    assert_eq!(a.fingerprint(), c.fingerprint());
+}

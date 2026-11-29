@@ -1746,3 +1746,10 @@
 "stop.gauge_opinion" = "Opinion nationale critique ({0})"
 "stop.gauge_cohesion" = "Cohésion des alliances critique ({0})"
 "menu.help.geo" = "Géopolitique et cyber…"
+# Lot P12.7 : IA géopolitique
+"ai.geo_request" = "Demande à l'autorité politique de passer au niveau {0}"
+"ai.geo_statement" = "Communiqué pour soutenir l'opinion"
+"ai.geo_diplomacy" = "Démarche diplomatique pour la légitimité et la cohésion"
+"ai.geo_civil" = "Mesure civile pour l'opinion"
+"ai.cyber_op" = "Opération cyber « {0} » contre le contact {1}"
+"ai.cyber_posture" = "Posture cyber : {0}"
