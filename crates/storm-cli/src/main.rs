@@ -624,6 +624,148 @@ fn counterspace_demo(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// `storm space-demo <base> [scenario]` (lot P11.10): the seven points of the end-of-lot
+/// demonstration (fiche P11 §4) on `data/scenarios/espace-baltique.toml`, then the same run with
+/// space off (cost of the space functions). Prints each point and a fingerprint.
+fn space_demo(args: &[String]) -> Result<(), String> {
+    use storm_core::engine::{counterspace::AsatState, intel::{Outcome, ReqState, Sensor}, satcom::SatEventKind, weapons::{Aim, Event, Loss}, Command, UnitId};
+    use storm_core::math::DEG;
+    let base = load_base(&args[2]);
+    let path = args.get(3).cloned().unwrap_or_else(|| "data/scenarios/espace-baltique.toml".into());
+    let text = std::fs::read_to_string(&path).map_err(|e| format!("{path}: {e}"))?;
+    let hours = 24.0;
+    let end = Tick((hours * 3600.0 / TICK_S) as u64);
+    let mut fp = storm_core::rng::Fingerprint::default();
+    let hm = |e: &storm_core::engine::Engine, t: f64| { let s = (t - e.start()).max(0.0) as u64; format!("H+{}:{:02}", s / 3600, (s % 3600) / 60) };
+    let tk = |t: Tick| { let s = (t.0 as f64 * TICK_S) as u64; format!("H+{}:{:02}", s / 3600, (s % 3600) / 60) };
+
+    // ---- Space on ----
+    let t0 = now();
+    let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true })?;
+    let id = |n: &str| l.names.iter().find(|(_, v)| v.as_str() == n).map(|(k, _)| UnitId(*k));
+    let need = |n: &str| id(n).ok_or_else(|| format!("unit {n} missing"));
+    let (n1, n2, isk, himars, reaper, tirada, peresvet) = (need("Nudol 1")?, need("Nudol 2")?, need("Iskander")?, need("HIMARS")?, need("Reaper")?, need("Tirada")?, need("Peresvet")?);
+    let column = need("Colonne T-72B3 1")?;
+    let mut e = l.engine;
+    // Blue picture requests: over the column (under the clouds), near the laser (clear sky, four
+    // points within its 90 km) and over the jammer.
+    let mut reqs = Vec::new();
+    for (lat, lon) in [(54.62, 21.80), (54.78, 20.62), (54.95, 20.40), (54.50, 20.30), (54.90, 20.75)] {
+        let rid = e.next_space_request_id(0);
+        e.submit(Command::SpaceRequest { id: rid, side: 0, lat: lat * DEG, lon: lon * DEG, radius: 15_000.0, priority: 0 });
+        e.run_until(Tick(e.tick().0 + 2));
+        reqs.push(rid);
+    }
+    let mut column_reqs = vec![reqs[0]];
+    let mut laser_reqs: Vec<u32> = reqs[1..5].to_vec();
+    let mut last_optical: Option<u32> = None;
+    // Both Nudol on the lowest blue radar satellite (decision of P: two launchers, 96 %).
+    let t = e.now_unix();
+    let target = e.space().sats.iter().enumerate().filter(|(_, s)| s.side == Some(0) && s.category == "imint-radar-satellite")
+        .filter_map(|(i, _)| e.satellite_track(i, t, t + 6.0 * 3600.0, 300.0).iter().flatten().map(|p| p.alt).reduce(f64::min).map(|a| (i as u32, a)))
+        .filter(|(_, a)| *a < 480_000.0).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(i, _)| i);
+    if let Some(sat) = target { for u in [n1, n2] { e.submit(Command::AsatTarget { unit: u, sat }); } }
+    e.submit(Command::SetJamming { unit: tirada, on: true });
+    e.submit(Command::SetJamming { unit: peresvet, on: true });
+    // The Iskander fires at the Patriot battery at H+0:10; blue answers the warning with the HIMARS.
+    e.run_until(Tick((600.0 / TICK_S) as u64));
+    let li = e.arsenal(isk).and_then(|a| a.launchers.iter().position(|x| e.weapon_model(x.weapon).is_some_and(|m| m.name.contains("9M723")))).ok_or("no Iskander launcher")?;
+    e.submit(Command::Fire { unit: isk, launcher: li as u16, aim: Aim::Point { lat: 53.13 * DEG, lon: 23.16 * DEG, alt: 0.0 }, salvo: 1 });
+    let mut cb = None;
+    while e.tick() < end {
+        let next = Tick((e.tick().0 + 100 * 60).min(end.0));
+        e.run_until(next);
+        // Requests timed on the passes (lot P11.10): when the next blue imaging pass is an optical
+        // one, a request over the column (clouds) and one near the laser (dazzling), three each.
+        let now_u = e.now_unix();
+        let next_pass = e.known_passes(Some(0)).into_iter()
+            .filter(|p| p.aos > now_u && e.space().sats.get(p.sat as usize).is_some_and(|x| x.side == Some(0) && matches!(x.category.as_str(), "imint-optical-satellite" | "imint-radar-satellite")))
+            .min_by(|a, b| a.aos.total_cmp(&b.aos));
+        if let Some(p) = next_pass && p.aos - now_u < 600.0 && e.space().sats[p.sat as usize].category == "imint-optical-satellite" && last_optical != Some(p.sat) {
+            last_optical = Some(p.sat);
+            let pending = |e: &storm_core::engine::Engine, rs: &[u32]| e.space_intel().requests.iter().any(|q| rs.contains(&q.id) && q.state == ReqState::Pending);
+            if column_reqs.len() < 4 && !pending(&e, &column_reqs) {
+                let (lat, lon) = e.unit(column).map_or((54.62 * DEG, 21.80 * DEG), |u| (u.lat, u.lon));
+                let rid = e.next_space_request_id(0);
+                e.submit(Command::SpaceRequest { id: rid, side: 0, lat, lon, radius: 15_000.0, priority: 0 });
+                column_reqs.push(rid);
+                e.run_until(Tick(e.tick().0 + 2));
+            }
+            if laser_reqs.len() < 7 && !pending(&e, &laser_reqs) {
+                let rid = e.next_space_request_id(0);
+                e.submit(Command::SpaceRequest { id: rid, side: 0, lat: 54.80 * DEG, lon: 20.70 * DEG, radius: 15_000.0, priority: 0 });
+                laser_reqs.push(rid);
+            }
+        }
+        if cb.is_none() && let Some(w) = e.early_warning().warnings.iter().find(|w| w.side == 0).copied() {
+            e.submit(Command::Attack { unit: himars, contact: w.contact });
+            cb = Some((e.tick(), w.contact));
+        }
+    }
+    let wall_on = t0.elapsed().as_secs_f64();
+    fp.add(e.fingerprint());
+
+    println!("Espace sur la Baltique, {hours} h simulées, espace activé ({wall_on:.1} s)");
+    // 1. Passes and discretion.
+    let sp = e.space();
+    let start = e.start();
+    let first_blue = e.known_passes(Some(1)).into_iter().filter(|p| sp.sats.get(p.sat as usize).is_some_and(|s| s.family() == "isr" && s.side == Some(0)) && p.aos > start)
+        .min_by(|a, b| a.aos.total_cmp(&b.aos));
+    let hides: Vec<_> = e.decisions().iter().filter(|d| d.side == 1 && d.text.contains("ai.space_hide")).collect();
+    println!("1. Passage : premier passage bleu {} ({}) ; l'IA rouge a caché ses unités {} fois, la première à {} ; colonne {}",
+        first_blue.map(|p| hm(&e, p.aos)).unwrap_or_default(), first_blue.map(|p| sp.sats[p.sat as usize].name.clone()).unwrap_or_default(),
+        hides.len(), hides.first().map(|d| tk(d.tick)).unwrap_or_else(|| "-".into()), e.unit(column).map_or("détruite".into(), |u| format!("{:?}", u.task).split(' ').next().unwrap_or("").to_string()));
+    // 2. Clouds: the request over the column.
+    let si = e.space_intel();
+    let _outs = |r: u32| si.products.iter().filter(|p| p.request == Some(r)).map(|p| format!("{} {:?} ({})", match p.sensor { Sensor::Optical => "optique", Sensor::Radar => "radar", _ => "autre" }, p.outcome, p.objects.len())).collect::<Vec<_>>().join(", ");
+    let state = |r: u32| si.requests.iter().find(|q| q.id == r).map(|q| match q.state { ReqState::Done { .. } => "servie", ReqState::Pending => "en attente", _ => "close" }).unwrap_or("-");
+    let tally = |rs: &[u32]| {
+        let mut m: std::collections::BTreeMap<String, usize> = std::collections::BTreeMap::new();
+        for p in si.products.iter().filter(|p| p.request.is_some_and(|r| rs.contains(&r))) {
+            *m.entry(format!("{} {:?}", match p.sensor { Sensor::Optical => "optique", Sensor::Radar => "radar", _ => "autre" }, p.outcome)).or_default() += 1;
+        }
+        m.iter().map(|(k, v)| format!("{k} ×{v}")).collect::<Vec<_>>().join(", ")
+    };
+    let _ = state;
+    println!("2. Nuages : {} demandes sur la colonne : {}", column_reqs.len(), tally(&column_reqs));
+    // 3. GNSS: see `storm gnss-demo` (GMLRS and JDAM inside and outside the Kaliningrad zone).
+    // 4. Early warning.
+    let w = e.early_warning().warnings.iter().find(|w| w.side == 0).copied();
+    let ev = e.engagements();
+    let bm: Vec<u32> = ev.iter().filter_map(|x| match x { Event::Launch { munition, shooter, .. } if *shooter == isk => Some(*munition), _ => None }).collect();
+    let killed = ev.iter().filter(|x| matches!(x, Event::Lost { munition, why: Loss::Intercepted, .. } if bm.contains(munition))).count();
+    let hm_shots = ev.iter().filter(|x| matches!(x, Event::Launch { shooter, .. } if *shooter == himars)).count();
+    let err = w.and_then(|w| e.unit(isk).map(|u| storm_core::engine::motion::distance(w.lat, w.lon, u.lat, u.lon) / 1000.0));
+    println!("4. Alerte avancée : {} ; missiles interceptés {killed}/{} ; point de lancement à {} km ; contre-batterie du HIMARS {} ; Iskander {}",
+        w.map(|w| format!("préavis à {}", tk(w.tick))).unwrap_or_else(|| "aucun préavis".into()), bm.len(),
+        err.map(|x| format!("{x:.1}")).unwrap_or_else(|| "?".into()), cb.map(|(t, _)| format!("ordonnée à {} ({hm_shots} tirs)", tk(t))).unwrap_or_else(|| "non".into()),
+        if e.unit(isk).is_some_and(|u| u.alive) { "intact" } else { "détruit" });
+    // 5. Anti-satellite and laser.
+    let cs = e.counter_space();
+    let orders: Vec<String> = cs.orders.iter().map(|o| format!("{} {}", e.space().sats[o.sat as usize].name, match o.state { AsatState::Hit => "détruit".to_string(), AsatState::Missed => "manqué".into(), AsatState::Waiting => "en attente".into(), x => format!("{x:?}") })).collect();
+    let fired: Vec<String> = cs.events.iter().filter(|x| x.kind == storm_core::engine::counterspace::CsKind::Fired).map(|x| tk(x.tick)).collect();
+    let gone = target.map(|s| !e.space().passes.iter().any(|p| p.sat == s && p.aos > e.now_unix()));
+    println!("5. Antisatellite : {} ; tirs à {} ; passages futurs supprimés : {} ; laser : demande près du Peresvet : {}",
+        orders.join(" ; "), fired.join(", "), gone.map_or("-", |g| if g { "oui" } else { "non" }), format!("{} demandes près du Peresvet : {}", laser_reqs.len(), tally(&laser_reqs)));
+    // 6. Satellite communications.
+    let sev: Vec<String> = e.satcom_jam().events.iter().filter(|x| x.unit == reaper).map(|x| format!("{} {}", tk(x.tick), match x.kind { SatEventKind::Lost => "coupé", SatEventKind::Returning => "rentre", SatEventKind::Regained => "liaison revenue", SatEventKind::Abandoned => "abandonne" })).collect();
+    println!("6. SATCOM : MQ-9A : {}", if sev.is_empty() { "aucune coupure".into() } else { sev.join(", ") });
+    let lost = si.products.iter().filter(|p| p.side == 0 && matches!(p.outcome, Outcome::Jammed)).count();
+    println!("   prises de vue bleues perdues par brouillage : {lost} (le Tirada n'est allumé par l'IA rouge que face à une menace)");
+
+    // ---- 7. Space off: the switch, and the cost of the space functions ----
+    let t1 = now();
+    let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: false })?;
+    let mut off = l.engine;
+    off.run_until(end);
+    let wall_off = t1.elapsed().as_secs_f64();
+    fp.add(off.fingerprint());
+    println!("7. Interrupteur : espace désactivé, {} satellites, aucun évènement spatial ({wall_off:.1} s) ; coût de l'espace sur ce scénario : {:+.0} % (empreinte de storm demo : contrôlée par build.ps1)",
+        off.space().sats.len(), 100.0 * (wall_on - wall_off) / wall_off.max(1e-6));
+    println!("fingerprint {:016x}", fp.value());
+    Ok(())
+}
+
 fn passes(args: &[String]) -> Result<(), String> {
     let base = load_base(&args[2]);
     let text = std::fs::read_to_string(&args[3]).map_err(|e| format!("{}: {e}", args[3]))?;
@@ -1150,6 +1292,7 @@ fn main() {
         Some("scenario") if args.len() >= 4 => if let Err(e) = scenario_run(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("passes") if args.len() >= 4 => if let Err(e) = passes(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("gnss-demo") if args.len() >= 3 => if let Err(e) = gnss_demo(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("space-demo") if args.len() >= 3 => if let Err(e) = space_demo(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("counterspace-demo") if args.len() >= 3 => if let Err(e) = counterspace_demo(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("warning-demo") if args.len() >= 3 => if let Err(e) = warning_demo(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("satcom-demo") if args.len() >= 3 => if let Err(e) = satcom_demo(&args) { eprintln!("{e}"); std::process::exit(1); },

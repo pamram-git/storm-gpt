@@ -1,6 +1,8 @@
 # Espace et satellites
 
-Depuis le lot P11, les satellites existent dans STORM : on voit passer ceux de son camp et, s'ils sont publics, ceux de l'adversaire. On peut **observer** les orbites et les passages, recevoir des alertes, et **demander des prises de vue** à ses satellites d'imagerie (P11.4). Le brouillage GNSS, les communications par satellite, l’alerte avancée et le contre-espace sont décrits plus bas.
+Les satellites existent dans STORM : on voit passer ceux de son camp et, s'ils sont publics, ceux de l'adversaire. On peut **observer** les orbites et les passages, recevoir des alertes et **demander des prises de vue** à ses satellites d'imagerie. Plus bas : la navigation par satellite et son brouillage, les communications par satellite, l'alerte avancée des tirs balistiques, le contre-espace et ce que fait l'IA.
+
+Le scénario intégré **« Espace sur la Baltique »** réunit tout cela autour de Kaliningrad : passages et discrétion de la colonne rouge, nuages, brouillage GNSS, tir d'Iskander, antisatellite, laser et drone coupé par brouillage.
 
 ## Activer l'espace
 
@@ -39,7 +41,7 @@ Onglet **Renseignement** de la fenêtre Espace.
 
 Ce que voit le satellite :
 
-- **Optique** : de jour. **La nuit, seuls les satellites à voie infrarouge** (CSO, KH-11) prennent la vue, avec une résolution plus grossière (2,2 m pour CSO au lieu de 0,35 m). **Les nuages** (plus de la moitié du ciel couvert) gâchent toute vue optique : le journal le signale et la demande repart au passage suivant.
+- **Optique** : de jour. **La nuit, seuls les satellites à voie infrarouge** (CSO, KH-11) prennent la vue, avec une résolution plus grossière (2,2 m pour CSO au lieu de 0,35 m). **Les nuages** (plus de la moitié du ciel couvert) gâchent toute vue optique : le journal le signale et la demande repart au passage suivant. Un laser ou un brouilleur adverse peut aussi faire perdre une prise de vue (voir « Contre-espace ») : le produit indique alors **Ébloui** ou **Brouillé** ; **Pas de station** si le camp n'a plus de station sol pour recevoir les images.
 - **Radar** : de jour comme de nuit, à travers les nuages ; un véhicule en mouvement n'y est que repéré.
 - La scène couvre au plus la fauchée du satellite : une zone demandée plus grande n'est vue qu'en son centre.
 - Un objet est **repéré**, **reconnu** (char, camion, navire…) ou **identifié** (son type exact) selon la résolution ; sous les arbres, l'optique le rate le plus souvent. Sa position est donnée avec une erreur de quelques mètres à quelques dizaines de mètres.
@@ -78,7 +80,7 @@ STORM traite le brouillage GNSS comme une **approximation de jeu**, pas comme un
 - **Drones et navires** : sans position satellite, ils continuent en navigation inertielle et dérivent (1 % de la distance parcourue) ; ils reprennent leur route d'eux-mêmes au retour du signal. Le journal l'annonce (filtre « Espace »).
 - **Leurrage** (Pole-21) : un drone ou un navire leurré est entraîné hors de sa route sans le savoir. Son équipage ou son opérateur finit par s'en apercevoir (environ une chance sur cinq par minute, une sur deux pour un navire) : le journal annonce alors une **position douteuse** et l'unité passe en navigation inertielle. Une arme leurrée vise un faux point, à une distance tirée au hasard.
 
-**Sur la carte**, le bouton **GNSS** (menu Affichage › Brouillage GNSS) montre :
+**Sur la carte**, la couche **Affichage › Brouillage (GNSS et satellites)** montre :
 - les zones de brouillage connues : plein effet (foncé), rayon au sol (clair), rayon en vol (tirets) ; bleu pour vos brouilleurs, rouge pour les brouilleurs ennemis repérés, violet pour les zones du scénario ;
 - les cases de qualité dégradée de votre camp (orange : moyenne, rouge : mauvaise) ;
 - un anneau orange autour de vos drones et navires sans position satellite, rouge en cas de position douteuse.
@@ -89,9 +91,9 @@ La fiche d'unité indique l'état **GNSS** des drones, des navires et des unité
 - allume ses brouilleurs quand un contact ennemi approche, et les éteint dès qu'il s'éloigne ;
 - les laisse éteints tant que ses propres drones volent ou que ses frappes se déroulent à portée, sauf menace aérienne ;
 - n'envoie pas de drone en mission au-dessus d'une zone brouillée connue (un avion piloté le remplace, ou la mission attend) ;
-- ajoute un avion à une frappe dans la zone de plein effet d'un brouillage (ses armes guidées par satellite y sont moins précises).
+- ajoute un avion à une frappe dans la zone de plein effet d'un brouillage, si ses avions emportent des armes guidées par satellite (elles y sont moins précises).
 
-**Éditeur de scénario** : onglet Général, section « Espace et brouillage GNSS » (espace selon les Options, activé ou désactivé ; brouillage de fond de Kaliningrad). Les zones dessinées se saisissent dans le fichier (bloc `[[space.gnss_zone]]`). Le scénario intégré « Tempête sur la Baltique » utilise le fond de Kaliningrad.
+**Éditeur de scénario** : onglet Général, section « Espace et brouillage GNSS » (espace selon les Options, activé ou désactivé ; brouillage de fond de Kaliningrad). Les zones dessinées se saisissent dans le fichier (bloc `[[space.gnss_zone]]`). Les scénarios intégrés « Tempête sur la Baltique » et « Espace sur la Baltique » utilisent le fond de Kaliningrad.
 
 ## Communications par satellite
 
@@ -102,11 +104,11 @@ La fiche d'unité indique l'état **GNSS** des drones, des navires et des unité
 
 ### Brouillage des communications par satellite
 
-- **Brouilleurs** : certaines plateformes de la base en portent un (Tirada-2 russe, portée 25 km). Bouton **Brouillage** de la fiche d'unité pour l'allumer ou l'éteindre (il commande aussi le brouilleur GNSS de l'unité). Le scénario peut aussi poser des **zones** de brouillage satellitaire.
+- **Brouilleurs** : certaines plateformes de la base en portent un (Tirada-2S russe, portée 25 km). Bouton **Brouillage** de la fiche d'unité pour l'allumer ou l'éteindre (il commande aussi le brouilleur GNSS de l'unité). Le scénario peut aussi poser des **zones** de brouillage satellitaire.
 - Dans le rayon d'un brouilleur ou d'une zone, les **terminaux satellites militaires** et, avec l'option Starlink, les **terminaux Starlink** perdent leur liaison.
 - Chaque brouilleur d'unité neutralise en plus **un satellite** : le satellite de télécommunications militaire adverse le plus haut dans son ciel. Les terminaux qui n'ont plus d'autre satellite de leur camp en vue perdent la liaison, même loin du brouilleur.
 - **Drones guidés par satellite** (MQ-9, Magura…) : liaison coupée **plus de 2 minutes**, le drone quitte sa mission et rentre à sa base, ou à son point de départ s'il n'en a pas. La liaison revenue **depuis 2 minutes**, il reprend sa mission. Coupé une **deuxième fois**, il abandonne et continue de rentrer. Le journal l'annonce (filtre « Espace »).
-- **Carte** : la couche **Affichage › Brouillage** montre aussi les zones de brouillage satellitaire (contour violet) et un anneau violet autour de vos drones sans liaison satellite. La fiche d'unité indique l'état de la **liaison satellite**.
+- **Carte** : la couche **Affichage › Brouillage (GNSS et satellites)** montre aussi les zones de brouillage satellitaire (contour violet) et un anneau violet autour de vos drones sans liaison satellite. La fiche d'unité indique l'état de la **liaison satellite**.
 - **L'IA** allume son brouilleur satellitaire quand un contact ennemi approche (1,5 fois la portée), le laisse éteint tant que ses propres drones guidés par satellite sont à portée (sauf menace aérienne) et n'envoie pas en mission un drone privé de liaison.
 - **Éditeur** : onglet Général, choix de l'option Starlink. Les zones se saisissent dans le fichier (bloc `[[space.satcom_zone]]` : `name`, `center = [lat, lon]`, `radius_km`).
 
@@ -125,7 +127,7 @@ La fiche d'unité indique l'état **GNSS** des drones, des navires et des unité
 - **Missile antisatellite** (Nudol, camp rouge seulement) : choisissez le satellite et cliquez **Viser**. Le lanceur tire de lui-même au prochain passage à portée (satellite sous 480 km d'altitude et à plus de 10° au-dessus du lanceur à l'arrivée du missile, 5 min après le tir). Touché (8 chances sur 10), le satellite est **détruit** pour les deux camps : plus de passages, plus d'images, plus de couverture. Un missile par lanceur. Pas de débris dans cette version.
 - **Laser d'éblouissement** (Peresvet) : un satellite optique (200 à 1 100 km d'altitude) qui prend une image à moins de **90 km** du laser ne rapporte rien ; ce passage est perdu, la demande est replanifiée. Le bouton **Brouillage** de la fiche l'allume ou l'éteint.
 - **Brouillage des satellites d'observation** : un brouilleur de communications par satellite allumé (Tirada-2S) dans la scène d'une prise de vue (rayon de la scène plus sa portée) fait perdre ce passage, radar comme optique.
-- **Stations sol** (installation « Station sol de satellites » placée par le scénario) : si une partie des stations d'un camp est détruite ou hors service, ses produits arrivent **2 h** plus tard ; si toutes le sont, il n'en reçoit plus. Un camp sans station dans le scénario n'est pas concerné.
+- **Stations sol** (installation « Station sol de satellites » placée par le scénario) : si une partie des stations d'un camp est détruite ou hors service, ses produits (images, écoute, surveillance océanique) arrivent **2 h** plus tard ; si toutes le sont, il n'en reçoit plus. Un camp sans station dans le scénario n'est pas concerné.
 - Le journal (filtre « Espace ») annonce les tirs, les satellites détruits et les prises de vue perdues.
 
 ## L'IA et l'espace

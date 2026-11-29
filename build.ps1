@@ -12,7 +12,7 @@
                                              (photos and credits next to the executables)
     6. prints the version of what was built
   Options:
-    -Check    : also runs the reference bench, the demo and the eleven built-in scenarios (5 min), one with space on,
+    -Check    : also runs the reference bench, the demo and the twelve built-in scenarios (5 min), one with space on,
                 and compares their fingerprints with the container's
     -Archive  : copies the three executables to STORM\versions\v<version>\ on pCloud
     -NoPull   : builds the local copy as it is
@@ -38,13 +38,13 @@ $BenchHash = '212722c3450212c3'
 $DemoHash = 'aa74c4612c2092a3'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 $ScenarioHashes = [ordered]@{
-  'crepuscule-baltique' = 'fe917e3fab6870d9'; 'frappe-antinavire' = '9f2a819dbf71d24a'; 'frappe-mixte' = 'a8a2858da1fe8483'
+  'crepuscule-baltique' = 'fe917e3fab6870d9'; 'espace-baltique' = 'af5be6ba87c2cf33'; 'frappe-antinavire' = '9f2a819dbf71d24a'; 'frappe-mixte' = 'a8a2858da1fe8483'
   'groupe-aeronaval' = '9b16557bae9a0685'; 'ia-kaliningrad' = 'cc926a56d432bb31'; 'raid-baltique' = 'ac2a0ae017bab70f'
   'raid-sebastopol' = 'a82d76e99aae013b'; 'reseaux-baltique' = '41fe6aec3083e303'; 'suwalki-bataillon' = '4bf4ea380ba995d7'
   'test-ia-contre-ia' = '55f1208c9fe1cb61'; 'tempete-baltique' = '9e59fe605920e9ea'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '5e9d495ebeaf1413'; 'tempete-baltique' = '8961bf679184088f'; 'raid-sebastopol' = '41b8876f8ebe7b30' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '5e9d495ebeaf1413'; 'espace-baltique' = '06c2c79e20eb5405'; 'tempete-baltique' = '8961bf679184088f'; 'raid-sebastopol' = '41b8876f8ebe7b30' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
 $IntelHash = '99666f46ea3baa2a'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).
@@ -55,6 +55,8 @@ $SatcomHash = 'c7d2346e163a6cf4'
 $WarningHash = '8254546bf2302397'
 # Counter-space (lot P11.8): Nudol, Peresvet and Tirada-2S against blue imaging requests, three rules (storm counterspace-demo).
 $CounterHash = 'e2358b70d0a172b1'
+# End-of-lot demonstration of P11 (lot P11.10): scenario espace-baltique, space on and off (storm space-demo).
+$SpaceDemoHash = '0c6b7d47a5c763ab'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 function Run($exe, [string[]]$arguments) {
@@ -216,6 +218,14 @@ try {
     else {
       $got = if ($text -match 'fingerprint ([0-9a-f]+)') { $Matches[1] } else { '?' }
       Write-Host ("  {0,-22} {1}  ÉCART (attendue {2})" -f 'counterspace-demo', $got, $CounterHash) -ForegroundColor Red; $ok = $false
+    }
+
+    Step 'Démonstration espace (storm space-demo)'
+    $text = (& (Join-Path $bin 'storm.exe') space-demo $Base (Join-Path $Root 'data\scenarios\espace-baltique.toml')) -join "`n"
+    if ($text -match "fingerprint $SpaceDemoHash") { Write-Host ("  {0,-22} {1}  ok" -f 'space-demo', $SpaceDemoHash) -ForegroundColor Green }
+    else {
+      $got = if ($text -match 'fingerprint ([0-9a-f]+)') { $Matches[1] } else { '?' }
+      Write-Host ("  {0,-22} {1}  ÉCART (attendue {2})" -f 'space-demo', $got, $SpaceDemoHash) -ForegroundColor Red; $ok = $false
     }
 
     if (Test-Path $Base) {

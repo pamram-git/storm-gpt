@@ -1,0 +1,172 @@
+# STORM — scénario de démonstration du lot P11 (espace), joué aussi par `storm space-demo`.
+# Juin 2027, Kaliningrad. Le camp rouge (IA, doctrine russe, Expert) fait remonter une colonne
+# blindée sous les nuages vers l'ouest, garde deux lanceurs antisatellites Nudol, un laser
+# Peresvet, un brouilleur Tirada-2S couvert par un Pantsir-S1 et un Iskander-M ; le brouillage GNSS de fond de Kaliningrad
+# est actif. Le camp bleu (joueur) dispose de ses satellites d'observation, d'une batterie Patriot
+# près de Białystok, d'un HIMARS, d'un MQ-9A et d'une station sol en Pologne.
+#
+# À observer (fiche P11 §4) : frise des passages et discrétion de la colonne rouge pendant les
+# passages bleus ; demandes d'images bleues (nuages sur la colonne : l'optique échoue, le radar
+# remplit) ; tir d'Iskander détecté par SBIRS, préavis au Patriot, point de lancement localisé ;
+# antisatellite (règle « tout » pour le rouge) ; laser et brouillage des prises de vue ; MQ-9A
+# coupé par le Tirada-2S près de Kaliningrad.
+
+[scenario]
+name = "Espace sur la Baltique"
+description = "Juin 2027 : satellites, brouillage GNSS, alerte avancée et contre-espace autour de Kaliningrad (démonstration du lot P11)"
+start = "2027-06-15T06:00:00Z"
+seed = 20270615
+
+[end]
+hours = 24
+
+[weather]
+wind_from = 250
+wind_kt = 8
+cloud_cover = 0.1
+cloud_base_m = 2500
+cloud_top_m = 3500
+visibility_km = 30
+temperature_c = 17
+
+# Couverture nuageuse épaisse à l'est de Kaliningrad, sur la route de la colonne (le Peresvet reste sous ciel clair).
+[[weather.zone]]
+name = "Nuages à l'est"
+polygon = [[54.45, 20.80], [54.85, 20.80], [54.85, 22.10], [54.45, 22.10]]
+[[weather.zone.step]]
+at_min = 0
+cloud_cover = 0.95
+cloud_base_m = 600
+cloud_top_m = 4000
+
+[space]
+gnss_kaliningrad = true
+roe = { red = "tout" }
+
+[[command]]
+side = "red"
+post = "PC Kaliningrad"
+delays = "simplified"
+
+[[ai]]
+side = "red"
+doctrine = "russie"
+profile = "methodique"
+difficulty = "expert"
+[[ai.intel]]
+lat = 53.13
+lon = 23.16
+domain = "land"
+count = 4
+error_km = 5
+
+# ---- Camp rouge ----------------------------------------------------------------------------
+[[unit]]
+name = "PC Kaliningrad"
+platform = "dbs:ground:bmp-3k"
+side = "red"
+lat = 54.705
+lon = 20.510
+roe = "hold"
+
+[[unit]]
+name = "Colonne T-72B3"
+platform = "dbs:ground:t-72b3"
+side = "red"
+count = 3
+lat = 54.62
+lon = 21.90
+goto = [54.66, 20.90]
+
+[[unit]]
+name = "Colonne BTR-82A"
+platform = "dbs:ground:btr-82a"
+side = "red"
+count = 2
+lat = 54.61
+lon = 21.95
+goto = [54.65, 20.95]
+
+[[unit]]
+name = "Nudol 1"
+platform = "dbs:ground:nudol"
+side = "red"
+lat = 54.72
+lon = 20.55
+
+[[unit]]
+name = "Nudol 2"
+platform = "dbs:ground:nudol"
+side = "red"
+lat = 54.69
+lon = 20.62
+
+[[unit]]
+name = "Peresvet"
+platform = "dbs:ground:peresvet"
+side = "red"
+lat = 54.75
+lon = 20.60
+
+[[unit]]
+name = "Tirada"
+platform = "dbs:ground:tirada-2"
+side = "red"
+lat = 54.60
+lon = 21.00
+
+[[unit]]
+name = "Pantsir"
+platform = "dbs:ground:pantsir-s1"
+side = "red"
+lat = 54.61
+lon = 21.03
+
+[[unit]]
+name = "Iskander"
+platform = "dbs:ground:9p78-1"
+side = "red"
+lat = 54.63
+lon = 21.81
+roe = "restreintes"
+
+# ---- Camp bleu -----------------------------------------------------------------------------
+[[unit]]
+name = "Station sol"
+platform = "dbs:facility:satellite-ground-station"
+side = "blue"
+lat = 52.40
+lon = 16.90
+
+[[formation]]
+name = "Patriot"
+formation = "dbs:formation:us-patriot-battery"
+side = "blue"
+lat = 53.13
+lon = 23.16
+heading = 0
+
+[[unit]]
+name = "HIMARS"
+platform = "dbs:ground:m142-himars"
+side = "blue"
+lat = 53.15
+lon = 23.10
+
+[[unit]]
+name = "Leopard"
+platform = "dbs:ground:leopard-2a6"
+side = "blue"
+count = 4
+lat = 54.10
+lon = 22.70
+
+[[unit]]
+name = "Reaper"
+platform = "dbs:aircraft:mq-9a"
+side = "blue"
+lat = 54.15
+lon = 22.40
+alt_m = 6000
+speed_kt = 170
+goto = [54.62, 20.95]
