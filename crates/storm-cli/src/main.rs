@@ -325,7 +325,7 @@ fn intel(args: &[String]) -> Result<(), String> {
     let text = std::fs::read_to_string(&args[3]).map_err(|e| format!("{}: {e}", args[3]))?;
     let hours: f64 = arg(args, 4, 6.0);
     let priority: u8 = arg(args, 5, 1);
-    let mut e = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true })?.engine;
+    let mut e = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true, geopolitics: true })?.engine;
     if !e.space_enabled() { return Err("space is off in this scenario".into()); }
     // Option "no delay" (STORM_INTEL_NODELAY=1): products at the shot.
     if std::env::var("STORM_INTEL_NODELAY").is_ok_and(|v| v == "1") { e.set_intel_no_delay(true); }
@@ -381,7 +381,7 @@ fn gnss(args: &[String]) -> Result<(), String> {
     let base = load_base(&args[2]);
     let text = std::fs::read_to_string(&args[3]).map_err(|e| format!("{}: {e}", args[3]))?;
     let hours: f64 = arg(args, 4, 24.0);
-    let mut e = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true })?.engine;
+    let mut e = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true, geopolitics: true })?.engine;
     if !e.space_enabled() { return Err("space is off in this scenario".into()); }
     let (la, lo) = (e.space().lat, e.space().lon);
     let t0 = now();
@@ -425,7 +425,7 @@ fn satcom_demo(args: &[String]) -> Result<(), String> {
             [[unit]]\nname = \"MQ-9A\"\nplatform = \"dbs:aircraft:mq-9a\"\nside = \"blue\"\nlat = 44.20\nlon = 32.90\nalt_m = 6000\nspeed_kt = 170\n\
             [[unit]]\nname = \"Frégate\"\nplatform = \"dbs:surface:fremm-aquitaine\"\nside = \"blue\"\nlat = 43.80\nlon = 32.20\n");
         for k in 0..3 { text += &format!("[[unit]]\nname = \"Magura {}\"\nplatform = \"dbs:surface:magura-v5\"\nside = \"blue\"\nlat = {:.2}\nlon = 33.30\n", k + 1, 44.10 - 0.05 * f64::from(k)); }
-        let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true })?;
+        let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true, geopolitics: true })?;
         let id = |n: &str| l.names.iter().find(|(_, v)| v.as_str() == n).map(|(k, _)| UnitId(*k)).ok_or(format!("{n} missing"));
         let names = l.names.clone();
         let tirada = id("Tirada")?;
@@ -479,7 +479,7 @@ fn gnss_demo(args: &[String]) -> Result<(), String> {
                 };
                 let text = format!("[scenario]\nname = \"gnss demo\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = {seed}\n{space}\
                     [[unit]]\nname = \"Bunker\"\nplatform = \"dbs:facility:command-bunker\"\nside = \"red\"\nlat = {la}\nlon = {lo}\n{shooter}");
-                let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true })?;
+                let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true, geopolitics: true })?;
                 let id = |n: &str| l.names.iter().find(|(_, v)| v.as_str() == n).map(|(k, _)| UnitId(*k));
                 let (Some(target), Some(sh)) = (id("Bunker"), id("Shooter")) else { return Err("units missing".into()) };
                 let mut e = l.engine;
@@ -530,7 +530,7 @@ fn warning_demo(args: &[String]) -> Result<(), String> {
                 [[unit]]\nname = \"HIMARS\"\nplatform = \"dbs:ground:m142-himars\"\nside = \"blue\"\nlat = {hlat}\nlon = {hlon}\nroe = \"restreintes\"\n\
                 [[formation]]\nname = \"Patriot\"\nformation = \"dbs:formation:us-patriot-battery\"\nside = \"blue\"\nlat = {plat}\nlon = {plon}\nheading = 0\n{emcon}",
                 (seed * 5) % 24, rlat + 0.02, rlon + 0.03);
-            let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space })?;
+            let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space, geopolitics: true })?;
             let id = |n: &str| l.names.iter().find(|(_, v)| v.as_str() == n).map(|(k, _)| UnitId(*k));
             let (Some(i1), Some(i2), Some(hm)) = (id("Iskander 1"), id("Iskander 2"), id("HIMARS")) else { return Err("units missing".into()) };
             let mut e = l.engine;
@@ -562,7 +562,7 @@ fn warning_demo(args: &[String]) -> Result<(), String> {
     }
     // Coverage over 24 h: share of minutes with an early-warning satellite above 10°.
     let text = format!("[scenario]\nname = \"warning cover\"\nstart = \"2027-06-15T00:00:00Z\"\nseed = 1\n[[unit]]\nname = \"A\"\nplatform = \"dbs:ground:9p78-1\"\nside = \"red\"\nlat = {rlat}\nlon = {rlon}\n[[unit]]\nname = \"B\"\nplatform = \"dbs:ground:m142-himars\"\nside = \"blue\"\nlat = {hlat}\nlon = {hlon}\n");
-    let mut e = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true })?.engine;
+    let mut e = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true, geopolitics: true })?.engine;
     let (mut blue, mut red, mut n) = (0u32, 0u32, 0u32);
     for _ in 0..(24 * 60) {
         if !e.warning_sats_in_view(0, rlat * DEG, rlon * DEG).is_empty() { blue += 1; }
@@ -593,7 +593,7 @@ fn counterspace_demo(args: &[String]) -> Result<(), String> {
             [[unit]]\nname = \"Tirada\"\nplatform = \"dbs:ground:tirada-2\"\nside = \"red\"\nlat = 54.60\nlon = 21.00\n\
             [[unit]]\nname = \"Station\"\nplatform = \"dbs:facility:satellite-ground-station\"\nside = \"blue\"\nlat = 52.40\nlon = 16.90\n\
             [[unit]]\nname = \"Leopard\"\nplatform = \"dbs:ground:leopard-2a6\"\nside = \"blue\"\nlat = 54.20\nlon = 22.60\n");
-        let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true })?;
+        let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true, geopolitics: true })?;
         let id = |n: &str| l.names.iter().find(|(_, v)| v.as_str() == n).map(|(k, _)| UnitId(*k));
         let (Some(nudol), Some(tirada)) = (id("Nudol"), id("Tirada")) else { return Err("units missing".into()) };
         let mut e = l.engine;
@@ -641,7 +641,7 @@ fn space_demo(args: &[String]) -> Result<(), String> {
 
     // ---- Space on ----
     let t0 = now();
-    let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true })?;
+    let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true, geopolitics: true })?;
     let id = |n: &str| l.names.iter().find(|(_, v)| v.as_str() == n).map(|(k, _)| UnitId(*k));
     let need = |n: &str| id(n).ok_or_else(|| format!("unit {n} missing"));
     let (n1, n2, isk, himars, reaper, tirada, peresvet) = (need("Nudol 1")?, need("Nudol 2")?, need("Iskander")?, need("HIMARS")?, need("Reaper")?, need("Tirada")?, need("Peresvet")?);
@@ -755,7 +755,7 @@ fn space_demo(args: &[String]) -> Result<(), String> {
 
     // ---- 7. Space off: the switch, and the cost of the space functions ----
     let t1 = now();
-    let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: false })?;
+    let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: false, geopolitics: true })?;
     let mut off = l.engine;
     off.run_until(end);
     let wall_off = t1.elapsed().as_secs_f64();
@@ -775,7 +775,7 @@ fn passes(args: &[String]) -> Result<(), String> {
     // `json [god|blue|red] [minutes]`: the Space view of the application (lot P11.3), after a run.
     let json = args.get(5).is_some_and(|a| a == "json");
     let t0 = now();
-    let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true })?;
+    let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: true, geopolitics: true })?;
     let load_s = t0.elapsed().as_secs_f64();
     let mut e = l.engine;
     if !e.space_enabled() { return Err("space is off in this scenario".into()); }
@@ -842,7 +842,7 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
     let text = std::fs::read_to_string(&args[3]).map_err(|e| format!("{}: {e}", args[3]))?;
     // Space (lot P11.2): STORM_SPACE=1 switches it on, as the Options of the application.
     let space = std::env::var("STORM_SPACE").is_ok_and(|v| v == "1");
-    let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space })?;
+    let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space, geopolitics: true })?;
     let mut e = l.engine;
     if e.space_enabled() {
         let sp = e.space();

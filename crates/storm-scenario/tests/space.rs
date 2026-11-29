@@ -15,7 +15,7 @@ fn run(e: &mut Engine, ticks: u64) { for _ in 0..ticks { e.step(); } }
 fn space_off_changes_nothing() {
     let b = base();
     let mut a = load(DUSK, &b).unwrap().engine;
-    let mut c = load_with(DUSK, &b, LoadOptions { space: false }).unwrap().engine;
+    let mut c = load_with(DUSK, &b, LoadOptions { space: false, geopolitics: true }).unwrap().engine;
     assert!(!a.space_enabled());
     run(&mut a, 3000);
     run(&mut c, 3000);
@@ -25,7 +25,7 @@ fn space_off_changes_nothing() {
 #[test]
 fn space_on_gives_sides_and_passes() {
     let b = base();
-    let e = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
+    let e = load_with(DUSK, &b, LoadOptions { space: true, geopolitics: true }).unwrap().engine;
     assert!(e.space_enabled());
     let sp = e.space();
     // GPS to the blue side, GLONASS to the red one.
@@ -46,9 +46,9 @@ fn space_on_gives_sides_and_passes() {
 fn scenario_can_switch_space_off_and_move_systems() {
     let b = base();
     let off = DUSK.replacen("[weather]", "[space]\nenabled = false\n\n[weather]", 1);
-    assert!(!load_with(&off, &b, LoadOptions { space: true }).unwrap().engine.space_enabled());
+    assert!(!load_with(&off, &b, LoadOptions { space: true, geopolitics: true }).unwrap().engine.space_enabled());
     let moved = DUSK.replacen("[weather]", "[space]\narea = [54.7, 20.5]\n[[space.side]]\nside = \"red\"\nadd = [\"dbs:satellite:galileo\"]\n\n[weather]", 1);
-    let e = load_with(&moved, &b, LoadOptions { space: true }).unwrap().engine;
+    let e = load_with(&moved, &b, LoadOptions { space: true, geopolitics: true }).unwrap().engine;
     assert!(e.space().sats.iter().filter(|s| s.system == "dbs:satellite:galileo").all(|s| s.side == Some(1)));
     assert!((e.space().lat / storm_core::math::DEG - 54.7).abs() < 1e-9);
 }
@@ -56,7 +56,7 @@ fn scenario_can_switch_space_off_and_move_systems() {
 #[test]
 fn passes_are_extended_and_resume_is_bit_for_bit() {
     let b = base();
-    let mut e = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
+    let mut e = load_with(DUSK, &b, LoadOptions { space: true, geopolitics: true }).unwrap().engine;
     let to0 = e.space().computed_to;
     // Two simulated hours: the window moves by the hour.
     run(&mut e, 2 * 3600 * 100 / 10);
@@ -73,8 +73,8 @@ fn passes_are_extended_and_resume_is_bit_for_bit() {
 #[test]
 fn hourly_extension_matches_a_single_computation() {
     let b = base();
-    let mut a = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
-    let mut c = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
+    let mut a = load_with(DUSK, &b, LoadOptions { space: true, geopolitics: true }).unwrap().engine;
+    let mut c = load_with(DUSK, &b, LoadOptions { space: true, geopolitics: true }).unwrap().engine;
     let t0 = a.start();
     for h in 25..=36 { a.space_extend_to(t0 + h as f64 * 3600.0); }
     c.space_extend_to(t0 + 36.0 * 3600.0);
@@ -90,7 +90,7 @@ fn hourly_extension_matches_a_single_computation() {
 #[test]
 fn view_hides_classified_satellites_from_the_enemy() {
     let b = base();
-    let e = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
+    let e = load_with(DUSK, &b, LoadOptions { space: true, geopolitics: true }).unwrap().engine;
     let fams: Vec<String> = vec!["isr".into(), "warning".into()];
     let god = storm_scenario::space_view::view(&e, &b, None, &fams, true, None);
     let red = storm_scenario::space_view::view(&e, &b, Some(1), &fams, true, None);
@@ -109,7 +109,7 @@ fn view_hides_classified_satellites_from_the_enemy() {
 #[test]
 fn journal_warns_of_enemy_intelligence_passes() {
     let b = base();
-    let mut e = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
+    let mut e = load_with(DUSK, &b, LoadOptions { space: true, geopolitics: true }).unwrap().engine;
     // Three simulated hours.
     for _ in 0..(3 * 3600 * 100) { e.step(); }
     let names = std::collections::BTreeMap::new();
@@ -131,7 +131,7 @@ fn space_request_shot_and_product() {
     use storm_core::engine::intel::{Outcome, ReqState, Sensor};
     use storm_core::engine::Command;
     let b = base();
-    let mut e = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
+    let mut e = load_with(DUSK, &b, LoadOptions { space: true, geopolitics: true }).unwrap().engine;
     assert!(e.side_can_image(0) && e.side_can_image(1));
     // Over the red units: their centre.
     let reds: Vec<_> = e.units().into_iter().filter(|u| u.side == 1 && u.alive).collect();
@@ -170,7 +170,7 @@ fn space_request_shot_and_product() {
 fn space_products_without_delay() {
     use storm_core::engine::Command;
     let b = base();
-    let mut e = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
+    let mut e = load_with(DUSK, &b, LoadOptions { space: true, geopolitics: true }).unwrap().engine;
     e.set_intel_no_delay(true);
     assert_eq!(e.intel_delay(2), 0.0);
     let r = Engine::from_snapshot(&Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap()).unwrap();
@@ -195,7 +195,7 @@ fn sigint_hears_only_emitters() {
     use storm_core::engine::Command;
     let b = base();
     let count = |quiet: bool| {
-        let mut e = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
+        let mut e = load_with(DUSK, &b, LoadOptions { space: true, geopolitics: true }).unwrap().engine;
         if quiet {
             for u in e.units().into_iter().filter(|u| u.side == 0) {
                 e.submit(Command::SetEmission { unit: u.id, on: false });
@@ -219,7 +219,7 @@ fn sigint_hears_only_emitters() {
 fn gnss_background_quality() {
     use storm_core::engine::gnss::GnssQuality;
     let b = base();
-    let mut e = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
+    let mut e = load_with(DUSK, &b, LoadOptions { space: true, geopolitics: true }).unwrap().engine;
     let (la, lo) = (e.space().lat, e.space().lon);
     // Before the first space check: no grid yet, good by default.
     assert_eq!(e.gnss_quality(0, la, lo), GnssQuality::Good);
@@ -246,7 +246,7 @@ fn gnss_background_quality() {
     run(&mut r, 9_000);
     assert_eq!(e.gnss_grid().sats, r.gnss_grid().sats);
     // Space off: good everywhere, as before.
-    let off = load_with(DUSK, &b, LoadOptions { space: false }).unwrap().engine;
+    let off = load_with(DUSK, &b, LoadOptions { space: false, geopolitics: true }).unwrap().engine;
     assert_eq!(off.gnss_quality(1, la, lo), GnssQuality::Good);
 }
 
@@ -257,7 +257,7 @@ fn gnss_jammers_and_zones() {
     let b = base();
     let units = "\n[[unit]]\nname = \"Zhitel\"\nplatform = \"dbs:ground:r-330zh\"\nside = \"red\"\nlat = 54.60\nlon = 21.50\n\n[[unit]]\nname = \"Pole\"\nplatform = \"dbs:ground:pole-21\"\nside = \"red\"\nlat = 54.40\nlon = 21.00\n";
     let text = format!("{DUSK}{units}");
-    let l = load_with(&text, &b, LoadOptions { space: true }).unwrap();
+    let l = load_with(&text, &b, LoadOptions { space: true, geopolitics: true }).unwrap();
     let id = |n: &str| storm_core::engine::UnitId(*l.names.iter().find(|(_, v)| v.as_str() == n).unwrap().0);
     let mut e = l.engine;
     let (zh, pole) = (id("Zhitel"), id("Pole"));
@@ -291,14 +291,14 @@ fn gnss_jammers_and_zones() {
     assert_eq!(e.gnss_jamming(la, lo, false), 0.0);
     // Background jamming of Kaliningrad and a drawn zone.
     let zones = DUSK.replacen("[weather]", "[space]\ngnss_kaliningrad = true\n[[space.gnss_zone]]\nname = \"Test\"\ncenter = [57.0, 24.0]\nradius_ground_km = 30\n\n[weather]", 1);
-    let mut z = load_with(&zones, &b, LoadOptions { space: true }).unwrap().engine;
+    let mut z = load_with(&zones, &b, LoadOptions { space: true, geopolitics: true }).unwrap().engine;
     run(&mut z, 1000);
     assert_eq!(z.gnss_jamming(54.71 * DEG, 20.51 * DEG, false), 1.0);
     assert!(z.gnss_jamming(56.0 * DEG, 21.0 * DEG, true) > 0.0);
     assert_eq!(z.gnss_jamming(57.0 * DEG, 24.0 * DEG, true), 1.0);
     assert_eq!(z.gnss_jam().active.len(), 2);
     // Space off: no jamming at all.
-    let mut off = load_with(&zones, &b, LoadOptions { space: false }).unwrap().engine;
+    let mut off = load_with(&zones, &b, LoadOptions { space: false, geopolitics: true }).unwrap().engine;
     run(&mut off, 1000);
     assert_eq!(off.gnss_jamming(54.71 * DEG, 20.51 * DEG, false), 0.0);
 }
@@ -316,7 +316,7 @@ fn gbu_mean_miss(kaliningrad: bool) -> (f64, usize) {
             [[unit]]\nname = \"Bunker\"\nplatform = \"dbs:facility:command-bunker\"\nside = \"red\"\nlat = 54.5\nlon = 21.0\n\
             [[unit]]\nname = \"Striker\"\nplatform = \"dbs:aircraft:f-16c-block-52\"\nside = \"blue\"\nlat = 54.61\nlon = 21.0\nalt_m = 7000\nspeed_kt = 420\nroe = \"restreintes\"\n\
             stores = [{{ weapon = \"dbs:munition:gbu-31\", count = 2 }}]\n");
-        let l = load_with(&t, &b, LoadOptions { space: true }).unwrap();
+        let l = load_with(&t, &b, LoadOptions { space: true, geopolitics: true }).unwrap();
         let id = |n: &str| UnitId(*l.names.iter().find(|(_, v)| v.as_str() == n).unwrap().0);
         let (target, striker) = (id("Bunker"), id("Striker"));
         let mut e = l.engine;
@@ -348,7 +348,7 @@ fn gnss_lost_drone_drifts_on_inertial() {
         let space = if kaliningrad { "[space]\ngnss_kaliningrad = true\n" } else { "" };
         let t = format!("[scenario]\nname = \"drone\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = 5\n{space}\
             [[unit]]\nname = \"Drone\"\nplatform = \"dbs:aircraft:mq-9a\"\nside = \"blue\"\nlat = 54.7\nlon = 20.0\nalt_m = 3000\nspeed_kt = 150\n");
-        let l = load_with(&t, &b, LoadOptions { space: true }).unwrap();
+        let l = load_with(&t, &b, LoadOptions { space: true, geopolitics: true }).unwrap();
         let d = UnitId(*l.names.iter().find(|(_, v)| v.as_str() == "Drone").unwrap().0);
         let mut e = l.engine;
         e.run_until(Tick(100 * 600));
@@ -373,7 +373,7 @@ fn gnss_spoofing_leads_astray_until_noticed() {
     let t = "[scenario]\nname = \"spoof\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = 9\n\
         [[unit]]\nname = \"Pole\"\nplatform = \"dbs:ground:pole-21\"\nside = \"red\"\nlat = 54.5\nlon = 21.0\n\
         [[unit]]\nname = \"Drone\"\nplatform = \"dbs:aircraft:mq-9a\"\nside = \"blue\"\nlat = 54.6\nlon = 20.9\nalt_m = 3000\nspeed_kt = 150\n";
-    let l = load_with(t, &b, LoadOptions { space: true }).unwrap();
+    let l = load_with(t, &b, LoadOptions { space: true, geopolitics: true }).unwrap();
     let id = |n: &str| UnitId(*l.names.iter().find(|(_, v)| v.as_str() == n).unwrap().0);
     let (pole, drone) = (id("Pole"), id("Drone"));
     let mut e = l.engine;
@@ -398,7 +398,7 @@ fn gnss_jammer_switched_on_is_heard_from_space() {
     // A red R-330Zh far east of the Baltic scenario: the blue listening satellites hear it only when on.
     let heard = |on: bool| {
         let text = format!("{DUSK}\n[[unit]]\nname = \"Zhitel\"\nplatform = \"dbs:ground:r-330zh\"\nside = \"red\"\nlat = 55.5\nlon = 26.0\n");
-        let l = load_with(&text, &b, LoadOptions { space: true }).unwrap();
+        let l = load_with(&text, &b, LoadOptions { space: true, geopolitics: true }).unwrap();
         let z = UnitId(*l.names.iter().find(|(_, v)| v.as_str() == "Zhitel").unwrap().0);
         let mut e = l.engine;
         if on { e.submit(Command::SetJamming { unit: z, on: true }); }
@@ -420,7 +420,7 @@ fn gnss_view_follows_the_fog_of_war() {
     let t = "[scenario]\nname = \"gnss view\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = 9\n[space]\ngnss_kaliningrad = true\n\
         [[unit]]\nname = \"Pole\"\nplatform = \"dbs:ground:pole-21\"\nside = \"red\"\nlat = 54.5\nlon = 22.5\n\
         [[unit]]\nname = \"Drone\"\nplatform = \"dbs:aircraft:mq-9a\"\nside = \"blue\"\nlat = 54.7\nlon = 20.0\nalt_m = 3000\nspeed_kt = 150\n";
-    let l = load_with(t, &b, LoadOptions { space: true }).unwrap();
+    let l = load_with(t, &b, LoadOptions { space: true, geopolitics: true }).unwrap();
     let names = l.names.clone();
     let id = |n: &str| UnitId(*names.iter().find(|(_, v)| v.as_str() == n).unwrap().0);
     let (pole, drone) = (id("Pole"), id("Drone"));
@@ -441,7 +441,7 @@ fn gnss_view_follows_the_fog_of_war() {
     let lines = storm_scenario::log::lines(&e, &names, &|_| String::new(), Some(0), 200, storm_scenario::i18n::Lang::Fr);
     assert!(lines.iter().any(|l| l.text.contains("navigation inertielle")), "{:?}", lines.iter().map(|l| &l.text).collect::<Vec<_>>());
     // Space off: nothing.
-    let off = load_with(t, &b, LoadOptions { space: false }).unwrap().engine;
+    let off = load_with(t, &b, LoadOptions { space: false, geopolitics: true }).unwrap().engine;
     assert!(!storm_scenario::gnss_view::view(&off, Some(0), &names).enabled);
 }
 
@@ -455,13 +455,13 @@ fn ai_switches_its_gnss_jammer_on_threat_only() {
         [[ai]]\nside = \"red\"\ndoctrine = \"russie\"\nprofile = \"prudent\"\ndifficulty = \"veteran\"\n\
         [[unit]]\nname = \"Pole\"\nplatform = \"dbs:ground:pole-21\"\nside = \"red\"\nlat = 54.5\nlon = 21.0\n\
         [[unit]]\nname = \"Radar\"\nplatform = \"dbs:ground:36d6\"\nside = \"red\"\nlat = 54.52\nlon = 21.02\nemcon = \"radars\"\n";
-    let quiet = load_with(t, &b, LoadOptions { space: true }).unwrap();
+    let quiet = load_with(t, &b, LoadOptions { space: true, geopolitics: true }).unwrap();
     let pole = UnitId(*quiet.names.iter().find(|(_, v)| v.as_str() == "Pole").unwrap().0);
     let mut e = quiet.engine;
     e.run_until(Tick(100 * 300));
     assert!(e.gnss_jammers(pole).unwrap().iter().all(|j| !j.on), "no threat: jammer off");
     let threat = format!("{t}[[unit]]\nname = \"Drone\"\nplatform = \"dbs:aircraft:mq-9a\"\nside = \"blue\"\nlat = 54.9\nlon = 21.0\nalt_m = 3000\nspeed_kt = 150\n[[unit]]\nname = \"Scout\"\nplatform = \"dbs:ground:fennek\"\nside = \"blue\"\nlat = 54.535\nlon = 21.02\n");
-    let l = load_with(&threat, &b, LoadOptions { space: true }).unwrap();
+    let l = load_with(&threat, &b, LoadOptions { space: true, geopolitics: true }).unwrap();
     let mut e = l.engine;
     e.run_until(Tick(100 * 300));
     assert!(e.decisions().iter().any(|d| d.text.starts_with("@ai.gnss_on")));
@@ -479,7 +479,7 @@ fn ai_knows_the_jamming_zones_it_can_see() {
     let t = "[scenario]\nname = \"known\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = 4\n[space]\ngnss_kaliningrad = true\n\
         [[unit]]\nname = \"Pole\"\nplatform = \"dbs:ground:pole-21\"\nside = \"red\"\nlat = 57.0\nlon = 30.0\n\
         [[unit]]\nname = \"Scout\"\nplatform = \"dbs:ground:fennek\"\nside = \"blue\"\nlat = 52.5\nlon = 15.0\n";
-    let l = load_with(t, &b, LoadOptions { space: true }).unwrap();
+    let l = load_with(t, &b, LoadOptions { space: true, geopolitics: true }).unwrap();
     let mut e = l.engine;
     let pole = storm_core::engine::UnitId(*l.names.iter().find(|(_, v)| v.as_str() == "Pole").unwrap().0);
     e.submit(storm_core::engine::Command::SetJamming { unit: pole, on: true });
@@ -490,7 +490,7 @@ fn ai_knows_the_jamming_zones_it_can_see() {
     assert_eq!(SideView::new(&e, 0).gnss_known(57.0 * DEG, 30.0 * DEG, true), 0.0, "enemy jammer not seen");
     assert_eq!(SideView::new(&e, 1).gnss_known(57.0 * DEG, 30.0 * DEG, true), 1.0, "own jammer");
     // Without space, nothing is known.
-    let off = load_with(t, &b, LoadOptions { space: false }).unwrap();
+    let off = load_with(t, &b, LoadOptions { space: false, geopolitics: true }).unwrap();
     assert_eq!(SideView::new(&off.engine, 0).gnss_known(kl, ko, true), 0.0);
 }
 
@@ -506,7 +506,7 @@ fn ai_keeps_its_drones_out_of_jammed_zones() {
             [[objective]]\nside = \"red\"\nname = \"Pravdinsk\"\nkind = \"tenir\"\nzone = {{ lat = 54.44, lon = 20.98, radius_km = 6 }}\nvalue = 10\n\
             [[unit]]\nname = \"Orlan\"\nplatform = \"dbs:aircraft:forpost-r\"\nside = \"red\"\nlat = 54.6\nlon = 21.3\nalt_m = 3000\nspeed_kt = 90\n\
             [[unit]]\nname = \"Scout\"\nplatform = \"dbs:ground:fennek\"\nside = \"blue\"\nlat = 52.5\nlon = 15.0\n");
-        let l = load_with(&t, &b, LoadOptions { space: true }).unwrap();
+        let l = load_with(&t, &b, LoadOptions { space: true, geopolitics: true }).unwrap();
         let orlan = storm_core::engine::UnitId(*l.names.iter().find(|(_, v)| v.as_str() == "Orlan").unwrap().0);
         let mut e = l.engine;
         e.run_until(Tick(100 * 600));
@@ -530,7 +530,7 @@ fn ai_silences_its_jammer_while_its_drones_fly() {
             [[unit]]\nname = \"Pole\"\nplatform = \"dbs:ground:pole-21\"\nside = \"red\"\nlat = 54.5\nlon = 21.0\n\
             [[unit]]\nname = \"Eyes\"\nplatform = \"dbs:ground:fennek\"\nside = \"red\"\nlat = 54.52\nlon = 21.0\n\
             [[unit]]\nname = \"Scout\"\nplatform = \"dbs:ground:fennek\"\nside = \"blue\"\nlat = 54.535\nlon = 21.02\n{d}");
-        let l = load_with(&t, &b, LoadOptions { space: true }).unwrap();
+        let l = load_with(&t, &b, LoadOptions { space: true, geopolitics: true }).unwrap();
         let pole = UnitId(*l.names.iter().find(|(_, v)| v.as_str() == "Pole").unwrap().0);
         let mut e = l.engine;
         e.run_until(Tick(100 * 300));
@@ -546,7 +546,7 @@ fn satcom_coverage_by_side() {
     let b = base();
     let space_of = |extra: &str| DUSK.replacen("[weather]", &format!("[space]\n{extra}\n[weather]"), 1);
     // Both sides covered over the Baltic (geostationary satellites), all the time.
-    let mut e = load_with(DUSK, &b, LoadOptions { space: true }).unwrap().engine;
+    let mut e = load_with(DUSK, &b, LoadOptions { space: true, geopolitics: true }).unwrap().engine;
     let (la, lo) = (e.space().lat, e.space().lon);
     assert!(e.satcom_systems(0) && e.satcom_systems(1));
     for k in 1..=8u64 {
@@ -557,7 +557,7 @@ fn satcom_coverage_by_side() {
     // Red without Blagovest: the four Meridian satellites relay one another on their Molniya
     // orbits (continuous coverage at 55° N), their number in view changes.
     let t = space_of("[[space.side]]\nside = \"red\"\nremove = [\"dbs:satellite:blagovest\"]");
-    let mut e = load_with(&t, &b, LoadOptions { space: true }).unwrap().engine;
+    let mut e = load_with(&t, &b, LoadOptions { space: true, geopolitics: true }).unwrap().engine;
     let (mut lo_n, mut hi_n) = (u8::MAX, 0u8);
     for k in 1..=48u64 {
         e.run_until(Tick(k * 100 * 900));
@@ -569,7 +569,7 @@ fn satcom_coverage_by_side() {
     // Over the Arctic (grid centred at 80° N), geostationary satellites are below the horizon:
     // blue (geostationary only) is not covered, red is by Meridian part of the time.
     let t = DUSK.replacen("[weather]", "[space]\narea = [80.0, 20.0]\n[weather]", 1);
-    let mut e = load_with(&t, &b, LoadOptions { space: true }).unwrap().engine;
+    let mut e = load_with(&t, &b, LoadOptions { space: true, geopolitics: true }).unwrap().engine;
     let (al, ao) = (80.0 * storm_core::math::DEG, 20.0 * storm_core::math::DEG);
     let mut red_on = 0;
     for k in 1..=48u64 {
@@ -580,11 +580,11 @@ fn satcom_coverage_by_side() {
     assert!(red_on > 0, "Meridian never over the Arctic");
     // Red without any communications satellite: means not entered, covered everywhere.
     let t = space_of("[[space.side]]\nside = \"red\"\nremove = [\"dbs:satellite:blagovest\", \"dbs:satellite:meridian\"]");
-    let mut e = load_with(&t, &b, LoadOptions { space: true }).unwrap().engine;
+    let mut e = load_with(&t, &b, LoadOptions { space: true, geopolitics: true }).unwrap().engine;
     e.run_until(Tick(100 * 600));
     assert!(!e.satcom_systems(1) && e.satcom_covered(1, la, lo) && e.satcom_sats_in_view(1, la, lo) == 0);
     // Space off: covered everywhere, as before.
-    let e = load_with(DUSK, &b, LoadOptions { space: false }).unwrap().engine;
+    let e = load_with(DUSK, &b, LoadOptions { space: false, geopolitics: true }).unwrap().engine;
     assert!(e.satcom_covered(0, la, lo) && e.satcom_covered(1, la, lo));
 }
 
@@ -600,7 +600,7 @@ fn military_satellite_terminals_need_coverage() {
             [[unit]]\nname = \"F1\"\nplatform = \"dbs:surface:fremm-aquitaine\"\nside = \"blue\"\nlat = {la}\nlon = 15.0\n\
             [[unit]]\nname = \"F2\"\nplatform = \"dbs:surface:fremm-aquitaine\"\nside = \"blue\"\nlat = {la}\nlon = 25.0\n\
             [[unit]]\nname = \"R\"\nplatform = \"dbs:surface:admiral-grigorovich\"\nside = \"red\"\nlat = {}\nlon = 40.0\n", la - 2.0);
-        let l = load_with(&t, &b, LoadOptions { space: true }).unwrap();
+        let l = load_with(&t, &b, LoadOptions { space: true, geopolitics: true }).unwrap();
         let f1 = UnitId(*l.names.iter().find(|(_, v)| v.as_str() == "F1").unwrap().0);
         let mut e = l.engine;
         e.run_until(Tick(100 * 120));
@@ -621,7 +621,7 @@ fn starlink_option_keeps_only_blue_terminals() {
         let t = format!("[scenario]\nname = \"starlink\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = 5\n{extra}\
             [[unit]]\nname = \"MB\"\nplatform = \"dbs:surface:magura-v5\"\nside = \"blue\"\nlat = 44.0\nlon = 32.0\n\
             [[unit]]\nname = \"MR\"\nplatform = \"dbs:surface:magura-v5\"\nside = \"red\"\nlat = 44.5\nlon = 33.0\n");
-        let l = load_with(&t, &b, LoadOptions { space }).unwrap();
+        let l = load_with(&t, &b, LoadOptions { space, geopolitics: true }).unwrap();
         let fam = |n: &str| {
             let id = UnitId(*l.names.iter().find(|(_, v)| v.as_str() == n).unwrap().0);
             let c = l.engine.comms();
@@ -645,7 +645,7 @@ fn satcom_world(starlink: bool) -> (storm_scenario::file::Loaded, [storm_core::e
         [[unit]]\nname = \"M\"\nplatform = \"dbs:surface:magura-v5\"\nside = \"blue\"\nlat = 44.55\nlon = 33.42\n\
         [[unit]]\nname = \"Q\"\nplatform = \"dbs:aircraft:mq-9a\"\nside = \"blue\"\nlat = 44.56\nlon = 33.45\nalt_m = 6000\nspeed_kt = 150\n\
         [[unit]]\nname = \"F\"\nplatform = \"dbs:surface:fremm-aquitaine\"\nside = \"blue\"\nlat = 43.00\nlon = 31.00\n");
-    let l = load_with(&t, &base(), LoadOptions { space: true }).unwrap();
+    let l = load_with(&t, &base(), LoadOptions { space: true, geopolitics: true }).unwrap();
     let id = |n: &str| storm_core::engine::UnitId(*l.names.iter().find(|(_, v)| v.as_str() == n).unwrap().0);
     let ids = [id("T"), id("M"), id("Q"), id("F")];
     (l, ids)
@@ -721,7 +721,7 @@ fn ai_switches_its_satcom_jammer_on_threat_only() {
             [[ai]]\nside = \"red\"\ndoctrine = \"russie\"\nprofile = \"prudent\"\ndifficulty = \"veteran\"\n\
             [[unit]]\nname = \"Tirada\"\nplatform = \"dbs:ground:tirada-2\"\nside = \"red\"\nlat = 54.5\nlon = 21.0\n\
             [[unit]]\nname = \"Eyes\"\nplatform = \"dbs:ground:fennek\"\nside = \"red\"\nlat = 54.52\nlon = 21.0\n{blue}");
-        let l = load_with(&t, &b, LoadOptions { space: true }).unwrap();
+        let l = load_with(&t, &b, LoadOptions { space: true, geopolitics: true }).unwrap();
         let ti = UnitId(*l.names.iter().find(|(_, v)| v.as_str() == "Tirada").unwrap().0);
         let mut e = l.engine;
         e.run_until(Tick(100 * 300));
@@ -738,7 +738,7 @@ fn warning_world(space: bool, ai_blue: bool) -> (storm_scenario::file::Loaded, s
         [[unit]]\nname = \"Iskander\"\nplatform = \"dbs:ground:9p78-1\"\nside = \"red\"\nlat = 54.63\nlon = 21.81\nroe = \"restreintes\"\n\
         [[unit]]\nname = \"HIMARS\"\nplatform = \"dbs:ground:m142-himars\"\nside = \"blue\"\nlat = 53.15\nlon = 23.10\n\
         [[formation]]\nname = \"Patriot\"\nformation = \"dbs:formation:us-patriot-battery\"\nside = \"blue\"\nlat = 53.13\nlon = 23.16\nheading = 0\n");
-    let l = load_with(&t, &base(), LoadOptions { space }).unwrap();
+    let l = load_with(&t, &base(), LoadOptions { space, geopolitics: true }).unwrap();
     let id = |n: &str| storm_core::engine::UnitId(*l.names.iter().find(|(_, v)| v.as_str() == n).unwrap().0);
     let (i, h) = (id("Iskander"), id("HIMARS"));
     (l, i, h)
@@ -807,7 +807,7 @@ fn counter_world(roe: &str, stations: usize) -> (storm_scenario::file::Loaded, s
         [[unit]]\nname = \"Nudol\"\nplatform = \"dbs:ground:nudol\"\nside = \"red\"\nlat = 54.70\nlon = 20.50\n\
         [[unit]]\nname = \"Peresvet\"\nplatform = \"dbs:ground:peresvet\"\nside = \"red\"\nlat = 54.75\nlon = 20.60\n\
         [[unit]]\nname = \"Leopard\"\nplatform = \"dbs:ground:leopard-2a6\"\nside = \"blue\"\nlat = 54.2\nlon = 22.6\n{st}");
-    let l = load_with(&t, &base(), LoadOptions { space: true }).unwrap();
+    let l = load_with(&t, &base(), LoadOptions { space: true, geopolitics: true }).unwrap();
     let id = |n: &str| storm_core::engine::UnitId(*l.names.iter().find(|(_, v)| v.as_str() == n).unwrap().0);
     let (n, p) = (id("Nudol"), id("Peresvet"));
     (l, n, p)
@@ -912,7 +912,7 @@ fn ai_space_world(difficulty: &str, roe: &str) -> (storm_scenario::file::Loaded,
         [[unit]]\nname = \"Truck\"\nplatform = \"dbs:ground:9p78-1\"\nside = \"red\"\nlat = 54.70\nlon = 20.50\n\
         [[unit]]\nname = \"Nudol\"\nplatform = \"dbs:ground:nudol\"\nside = \"red\"\nlat = 54.72\nlon = 20.55\n\
         [[unit]]\nname = \"Leopard\"\nplatform = \"dbs:ground:leopard-2a6\"\nside = \"blue\"\nlat = 53.0\nlon = 23.0\n");
-    let l = load_with(&t, &base(), LoadOptions { space: true }).unwrap();
+    let l = load_with(&t, &base(), LoadOptions { space: true, geopolitics: true }).unwrap();
     let id = |n: &str| storm_core::engine::UnitId(*l.names.iter().find(|(_, v)| v.as_str() == n).unwrap().0);
     let (a, b) = (id("Truck"), id("Nudol"));
     (l, a, b)
@@ -976,7 +976,7 @@ fn ai_counts_only_satellite_guided_weapons_for_a_jammed_strike() {
         stores = [{ weapon = \"dbs:munition:gbu-31\", count = 2 }]\n\
         [[unit]]\nname = \"B\"\nplatform = \"dbs:aircraft:f-16c-block-52\"\nside = \"blue\"\nlat = 52.0\nlon = 18.1\nalt_m = 6000\nspeed_kt = 400\n\
         stores = [{ weapon = \"dbs:munition:aim-120c\", count = 4 }]\n";
-    let l = load_with(t, &base(), LoadOptions { space: true }).unwrap();
+    let l = load_with(t, &base(), LoadOptions { space: true, geopolitics: true }).unwrap();
     let id = |n: &str| storm_core::engine::UnitId(*l.names.iter().find(|(_, v)| v.as_str() == n).unwrap().0);
     let v = storm_core::engine::ai::SideView::new(&l.engine, 0);
     assert!(v.gnss_armed(id("A")));

@@ -1635,3 +1635,13 @@
 "ai.gnss_hold" = "GNSS jammer switched off: our drones or strikes operate within {0} km, with no airborne threat."
 "ai.gnss_strike" = "Mission {0}: full jamming zone, one more aircraft (satellite-guided weapons less precise)."
 "ai.gnss_no_drone" = "Mission {0}: jammed zone, drones kept out."
+
+# Lot P12.1 : géopolitique (échelle d'escalade, journal)
+"geo.crisis" = "crisis"
+"geo.limited" = "limited conflict"
+"geo.open" = "open conflict"
+"geo.deep" = "deep strikes"
+"log.geo_requested" = "Move to level “{0}” requested from the political authority"
+"log.geo_granted" = "Move to level “{0}” granted"
+"log.geo_refused" = "Move to level “{0}” refused: international legitimacy too low"
+"log.geo_deescalated" = "De-escalation: back to level “{0}”"

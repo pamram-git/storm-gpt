@@ -26,7 +26,7 @@ Photos libres de Wikimedia Commons, chacune sous la licence de son auteur (CC BY
 | ERA5 | Copernicus Climate Change Service (C3S) | Licence Copernicus |
 | World Ocean Atlas 2023 | NOAA National Centers for Environmental Information | Domaine public |
 | Marine Regions | Flanders Marine Institute (VLIZ) | CC BY 4.0 |
-| Natural Earth | naturalearthdata.com | Domaine public |
+| Natural Earth (dont frontières Admin 0 au 1/10 M, vue de facto, lot P12.1) | naturalearthdata.com | Domaine public |
 | CelesTrak, éléments orbitaux GP (lot P11.2) | CelesTrak (T. S. Kelso), d'après le catalogue de la 18th/19th Space Defense Squadron (space-track.org) | Données publiques, attribution ; redistribution à revoir avant toute diffusion |
 
 ## Logiciels

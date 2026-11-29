@@ -1635,3 +1635,13 @@
 "ai.gnss_hold" = "Brouilleur GNSS éteint : nos drones ou nos frappes opèrent à moins de {0} km, sans menace aérienne."
 "ai.gnss_strike" = "Mission {0} : zone de plein brouillage, un avion de plus (armes guidées par satellite moins précises)."
 "ai.gnss_no_drone" = "Mission {0} : zone brouillée, drones écartés."
+
+# Lot P12.1 : géopolitique (échelle d'escalade, journal)
+"geo.crisis" = "crise"
+"geo.limited" = "conflit limité"
+"geo.open" = "conflit ouvert"
+"geo.deep" = "frappes en profondeur"
+"log.geo_requested" = "Passage au niveau « {0} » demandé à l'autorité politique"
+"log.geo_granted" = "Passage au niveau « {0} » accordé"
+"log.geo_refused" = "Passage au niveau « {0} » refusé : légitimité internationale insuffisante"
+"log.geo_deescalated" = "Désescalade : retour au niveau « {0} »"

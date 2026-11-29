@@ -12,6 +12,7 @@ storm-data.workspace = true
 storm-ai.workspace = true
 serde.workspace = true
 toml.workspace = true
+miniz_oxide.workspace = true
 
 [lints]
 workspace = true

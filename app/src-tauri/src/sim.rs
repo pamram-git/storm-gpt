@@ -222,7 +222,7 @@ fn build_scenario(base: &Base, id: &str, space: bool) -> Result<Built, String> {
         Some((_, t)) => (*t).to_string(),
         None => std::fs::read_to_string(id).map_err(|e| format!("{id}: {e}"))?,
     };
-    let l = storm_scenario::file::load_with(&text, base, storm_scenario::file::LoadOptions { space })?;
+    let l = storm_scenario::file::load_with(&text, base, storm_scenario::file::LoadOptions { space, geopolitics: true })?;
     Ok(Built { engine: l.engine, title: l.name, names: l.names, id: id.into(), text })
 }
 

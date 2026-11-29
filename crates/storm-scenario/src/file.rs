@@ -108,6 +108,47 @@ pub struct ScenarioFile {
     /// Space (lot P11.2): switch, reference point, satellites added to or removed from a side.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub space: Option<SpaceFileSpec>,
+    /// Geopolitics (lot P12.1): escalation ladder, political delay, territories.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub geopolitics: Option<GeopoliticsFileSpec>,
+}
+
+/// Geopolitics of a scenario (lot P12.1). The section turns the module on (with Geopolitics on
+/// in Options); every field is optional. `delay_h`: political delay of an escalation request
+/// (default 2 h); `legitimacy_min`: legitimacy (0 to 100) below which a request is refused
+/// (default 40); `area` = [west, south, east, north] in degrees, the box the territories are
+/// clipped to (default: the units' box widened by 8° of latitude and 15° of longitude).
+#[derive(Debug, Default, Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct GeopoliticsFileSpec {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub enabled: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub delay_h: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub legitimacy_min: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub area: Option<[f64; 4]>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub side: Vec<GeoSideSpec>,
+}
+
+/// A side in the geopolitics (lot P12.1): starting level (`crise`, `conflit limité`, `conflit
+/// ouvert`, `frappes en profondeur`, or 1 to 4; default `crise`); countries added to or removed
+/// from its territory (ISO 3166-1 alpha-2 codes; by default the countries of its units, in its
+/// alliance); polygons added to it ([longitude, latitude] in degrees, e.g. occupied areas).
+#[derive(Debug, Default, Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct GeoSideSpec {
+    pub side: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub level: Option<GeoLevelSpec>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub add: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub remove: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub polygon: Vec<Vec<[f64; 2]>>,
 }
 
 /// Space settings of a scenario (lot P11.2), every field optional. By default, with space on in
@@ -194,6 +235,8 @@ pub struct SpaceSideSpec {
 pub struct LoadOptions {
     /// Space domain (Options, lot P11.2).
     pub space: bool,
+    /// Geopolitics (Options, lot P12.1): used by the scenarios that have a `[geopolitics]` section.
+    pub geopolitics: bool,
 }
 
 /// NATO members and the EU (bloc 0), Russia and Belarus (bloc 1), for the satellites (lot P11.2).
@@ -1155,7 +1198,103 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             }
         }
     }
+    // Geopolitics (lot P12.1): on in Options and present in the scenario.
+    if opts.geopolitics && let Some(g) = f.geopolitics.as_ref().filter(|g| g.enabled != Some(false)) {
+        setup_geopolitics(g, base, &mut e)?;
+    }
     Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names })
+}
+
+/// Countries of each side by default (lot P12.1): the nations of its units that are in its
+/// alliance, or with no alliance, flown mostly by this side. "UK" is read as "GB".
+fn side_countries(base: &Base, e: &Engine) -> [BTreeSet<String>; 2] {
+    let norm = |n: &str| if n == "UK" { "GB".to_string() } else { n.to_string() };
+    let mut weight: [BTreeMap<String, f64>; 2] = [BTreeMap::new(), BTreeMap::new()];
+    let mut votes = [[0.0f64; 2]; 2];
+    for u in e.units() {
+        if let Some(p) = base.platforms.get(u.platform as usize) && u.side < 2 && !p.nations.is_empty() {
+            let w = 1.0 / p.nations.len() as f64;
+            for na in &p.nations {
+                *weight[u.side as usize].entry(norm(na)).or_default() += w;
+                if let Some(b) = bloc(na) { votes[u.side as usize][b as usize] += w; }
+            }
+        }
+    }
+    let side_bloc = |s: usize| { let v = votes[s]; if v[0] == 0.0 && v[1] == 0.0 { None } else if v[0] >= v[1] { Some(0u8) } else { Some(1) } };
+    let blocs = [side_bloc(0), side_bloc(1)];
+    let mut out = [BTreeSet::new(), BTreeSet::new()];
+    for s in 0..2 {
+        for (na, w) in &weight[s] {
+            if na == "EU" { continue; }
+            let keep = match (bloc(na), blocs[s]) {
+                (Some(b), Some(sb)) => b == sb && blocs[1 - s] != Some(b),
+                _ => *w > weight[1 - s].get(na).copied().unwrap_or(0.0),
+            };
+            if keep { out[s].insert(na.clone()); }
+        }
+    }
+    out
+}
+
+/// A level of the ladder in the file: its number or its name.
+#[derive(Debug, Deserialize, serde::Serialize, Clone)]
+#[serde(untagged)]
+pub enum GeoLevelSpec { Number(u8), Name(String) }
+
+fn setup_geopolitics(g: &GeopoliticsFileSpec, base: &Base, e: &mut Engine) -> Result<(), String> {
+    use storm_core::engine::geopol::{parse_level, GeoConfig, Ring, Territory, DELAY_S, LEGITIMACY_MIN};
+    let config = GeoConfig {
+        delay_s: g.delay_h.map_or(DELAY_S, |h| h.max(0.0) * 3600.0),
+        legitimacy_min: g.legitimacy_min.unwrap_or(LEGITIMACY_MIN).clamp(0.0, 100.0),
+    };
+    // Box the territories are clipped to (degrees).
+    let area = match g.area {
+        Some(a) => a,
+        None => {
+            let mut b = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
+            for u in e.units() {
+                let (la, lo) = (u.lat / DEG, u.lon / DEG);
+                b = [b[0].min(lo), b[1].min(la), b[2].max(lo), b[3].max(la)];
+            }
+            if !b[0].is_finite() { return Err("geopolitics: no unit and no area".into()); }
+            [(b[0] - 15.0).max(-180.0), (b[1] - 8.0).max(-90.0), (b[2] + 15.0).min(180.0), (b[3] + 8.0).min(90.0)]
+        }
+    };
+    if !(area[0] < area[2] && area[1] < area[3]) { return Err(format!("geopolitics: area {area:?}: [west, south, east, north]")); }
+    let mut countries = side_countries(base, e);
+    let mut levels = [1u8; 2];
+    let mut extra: [Vec<Vec<[f64; 2]>>; 2] = [Vec::new(), Vec::new()];
+    for sd in &g.side {
+        let s = match sd.side.as_str() { "blue" | "bleu" => 0usize, "red" | "rouge" => 1, o => return Err(format!("geopolitics: unknown side {o:?}")) };
+        if let Some(l) = &sd.level {
+            let v = match l { GeoLevelSpec::Number(n) => (1..=4).contains(n).then_some(*n), GeoLevelSpec::Name(s) => parse_level(s) };
+            levels[s] = v.ok_or_else(|| format!("geopolitics: {}: level {l:?} (1 to 4, crise, conflit limité, conflit ouvert, frappes en profondeur)", sd.side))?;
+        }
+        for c in &sd.add {
+            if !crate::borders::countries().contains_key(c) { return Err(format!("geopolitics: {}: no country {c:?} (ISO code, e.g. PL)", sd.side)); }
+            countries[1 - s].remove(c);
+            countries[s].insert(c.clone());
+        }
+        for c in &sd.remove { countries[s].remove(c); }
+        for p in &sd.polygon {
+            if p.len() < 3 { return Err(format!("geopolitics: {}: a polygon needs at least three points", sd.side)); }
+            extra[s].push(p.clone());
+        }
+    }
+    let to_ring = |pts: Vec<[f64; 2]>| Ring::new(pts.into_iter().map(|[lo, la]| [lo * DEG, la * DEG]).collect());
+    let mut territory = [Territory::default(), Territory::default()];
+    for s in 0..2 {
+        for c in &countries[s] {
+            let Some(rings) = crate::borders::countries().get(c) else { continue };
+            let parts: Vec<Ring> = rings.iter().map(|r| crate::borders::clip(r, area)).filter(|r| !r.is_empty()).map(to_ring).collect();
+            if parts.is_empty() { continue; }
+            territory[s].countries.push(c.clone());
+            territory[s].parts.push(parts);
+        }
+        for p in &extra[s] { territory[s].parts.push(vec![to_ring(p.clone())]); }
+    }
+    e.set_geopolitics(config, levels, territory);
+    Ok(())
 }
 
 /// Vehicles of a base formation, sub-formations expanded in order: (platform key, name).

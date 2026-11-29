@@ -33,6 +33,7 @@ pub mod gnss;
 pub mod satcom;
 pub mod early_warning;
 pub mod counterspace;
+pub mod geopol;
 pub mod weapons;
 
 use crate::rng::Fingerprint;
@@ -237,6 +238,11 @@ pub enum Command {
     AsatTarget { unit: UnitId, sat: u32 },
     /// Cancel an anti-satellite order still waiting (lot P11.8).
     AsatCancel { id: u32 },
+    /// A side asks to go one level up the escalation ladder, answered after the political delay
+    /// (lot P12.1).
+    RequestEscalation { side: u8 },
+    /// A side withdraws its waiting request, or with none goes one level down at once (lot P12.1).
+    RequestDeescalation { side: u8 },
 }
 
 impl Command {
@@ -252,7 +258,8 @@ impl Command {
             Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. } => UnitId(u32::MAX),
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. }
             | Command::DefineMission { .. } | Command::DefineResupply { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. }
-            | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatCancel { .. } => UnitId(u32::MAX),
+            | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatCancel { .. }
+            | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } => UnitId(u32::MAX),
         }
     }
 }
@@ -401,6 +408,7 @@ impl Engine {
         world.insert_resource(satcom::SatcomJam::default());
         world.insert_resource(early_warning::EarlyWarning::default());
         world.insert_resource(counterspace::CounterSpace::default());
+        world.insert_resource(geopol::Geopolitics::default());
         world.insert_resource(intel::SpaceIntel::default());
         world.insert_resource(Routes::default());
         world.insert_resource(RoadsData::default());
@@ -999,6 +1007,8 @@ impl Engine {
         self.run_space(t);
         // Lot P11.7: early warning of ballistic missile launches, every second.
         self.run_early_warning(t);
+        // Lot P12.1: answers of the escalation requests, every 10 s.
+        self.run_geopolitics(t);
         // Missions end and units come and go: the inherited rules follow, once a second.
         if t.0 % 100 == 75 { self.refresh_doctrine(); }
         self.world.resource_mut::<Clock>().tick = Tick(t.0 + 1);
@@ -1426,6 +1436,12 @@ impl Engine {
         if let Command::AsatCancel { id } = c {
             return self.asat_cancel(id);
         }
+        if let Command::RequestEscalation { side } = c {
+            return self.request_escalation(side);
+        }
+        if let Command::RequestDeescalation { side } = c {
+            return self.request_deescalation(side);
+        }
         if let Command::DefineObjective { id, side, kind, value, phase } = c {
             if id >> 24 != u32::from(side) || id & missions::PLAYER_OBJECTIVE == 0 || !value.is_finite() { return false; }
             if let missions::PlayerObjective::Protect { unit } = kind && !self.unit(unit).is_some_and(|u| u.side == side) { return false; }
@@ -1688,6 +1704,15 @@ impl Engine {
                 }
             }
         }
+        // Geopolitics (lot P12.1), only when it is on.
+        let gp = self.world.resource::<geopol::Geopolitics>();
+        if gp.enabled {
+            for b in bincode::serialize(gp).expect("geopolitics serialises").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
         // Sensors fitted and the pictures of every side (lot P4).
         for b in bincode::serialize(&self.world.resource::<sense::Fits>().0).expect("fits serialise").chunks(8) {
             let mut w = [0u8; 8];
@@ -1840,7 +1865,8 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } | Command::PopSmoke { .. } | Command::FireAt { .. }
         | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::Attack { .. } | Command::CancelAttack { .. } | Command::SetRoads { .. } | Command::DefineMission { .. } | Command::DefineResupply { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. } | Command::ClearRoe { .. } | Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. }
         | Command::LayMines { .. } | Command::Replenish { .. } | Command::Dip { .. }
-        | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatTarget { .. } | Command::AsatCancel { .. } => {} // applied by `exec`
+        | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatTarget { .. } | Command::AsatCancel { .. }
+        | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

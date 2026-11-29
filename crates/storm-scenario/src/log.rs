@@ -295,6 +295,14 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
             }
         }
     }
+    // Lot P12.1: escalation requests and answers of the viewer's side.
+    if e.geopolitics_enabled() {
+        use storm_core::engine::geopol::{level_key, GeoKind};
+        for ev in e.geopolitics().events.iter().filter(|ev| viewer.is_none_or(|v| ev.side == v)) {
+            let key = match ev.kind { GeoKind::Requested => "log.geo_requested", GeoKind::Granted => "log.geo_granted", GeoKind::Refused => "log.geo_refused", GeoKind::Deescalated => "log.geo_deescalated" };
+            out.push(Line { tick: ev.tick.0, text: t(key, &[&t(level_key(ev.level), &[])]), own: true, kind: "geopolitique" });
+        }
+    }
     out.sort_by_key(|l| l.tick);
     let n = out.len();
     if n > max { out.drain(..n - max); }

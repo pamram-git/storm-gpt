@@ -6,6 +6,7 @@
 //! Deterministic: platform choice and positions come from counter-based draws.
 
 pub mod arms;
+pub mod borders;
 pub mod file;
 pub mod ground;
 pub mod i18n;
