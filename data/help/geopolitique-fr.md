@@ -5,6 +5,8 @@ Avec la géopolitique, chaque camp agit sous une **autorité politique** : une �
 ## Activer la géopolitique
 
 - La géopolitique ne concerne que les scénarios qui ont une section `[geopolitics]` (voir le guide de création de scénario).
+- Scénario intégré pour la découvrir : **« Crise sur la Baltique »** (les deux camps en crise, IA rouge opportuniste, ultimatum, renfort, entrée de la Suède au niveau 3, médiation).
+- L'IA ne dépasse jamais son niveau autorisé ; elle demande la montée selon son profil et, en Vétéran et Expert, prend les décisions du menu et mène des opérations cyber.
 - **Options › Options… › Réalisme › Géopolitique et cyber** : activée par défaut. Le réglage s'applique à la **prochaine** simulation. Désactivée, le scénario se joue comme avant.
 
 ## L'échelle d'escalade
