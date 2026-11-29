@@ -1648,3 +1648,12 @@
 "log.geo_overstep" = "Dépassement : acte de niveau « {0} », au-delà du niveau autorisé"
 "log.geo_neutral" = "Frappe sur un pays neutre"
 "log.geo_reciprocal" = "L'adversaire a franchi le niveau « {0} » : vous pouvez y monter sans délai"
+# Lot P12.3 : jauges, décisions, fins politiques
+"geo.statement" = "communiqué"
+"geo.diplomacy" = "démarche diplomatique"
+"geo.civil" = "mesure civile"
+"log.geo_decision" = "Décision prise : {0}"
+"log.geo_defection" = "Cohésion de l'alliance trop basse : les unités alliées passent en armes tenues"
+"log.geo_political_defeat" = "L'opinion nationale s'est effondrée : défaite politique"
+"end.why.political" = "le camp {0} a perdu le soutien de son opinion nationale"
+"end.why.event" = "un événement du scénario y a mis fin"

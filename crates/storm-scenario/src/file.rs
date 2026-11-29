@@ -131,6 +131,45 @@ pub struct GeopoliticsFileSpec {
     pub area: Option<[f64; 4]>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub side: Vec<GeoSideSpec>,
+    /// Scenario events (lot P12.3).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub event: Vec<GeoEventSpec>,
+}
+
+/// A scenario event (lot P12.3). Triggers (every one given must hold): `at_h` (hours after the
+/// start), `gauge` (`legitimite`, `opinion` or `cohesion`) with `below` or `above`, `level_at_least`,
+/// for `side`. Effects: `message` (journal, for everyone), `change` of the gauges of `side`
+/// (e.g. `{ opinion = -10 }`), `set_level` of `side`, `reinforce` (names of units or formations held
+/// out of the world until then), `join` (ISO code of a neutral country that joins `side`), `end`
+/// (`blue`, `red` or `draw`).
+#[derive(Debug, Default, Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct GeoEventSpec {
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub at_h: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub side: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gauge: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub below: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub above: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub level_at_least: Option<GeoLevelSpec>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub message: Option<String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub change: BTreeMap<String, f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub set_level: Option<GeoLevelSpec>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub reinforce: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub join: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub end: Option<String>,
 }
 
 /// A side in the geopolitics (lot P12.1): starting level (`crise`, `conflit limité`, `conflit
@@ -149,6 +188,13 @@ pub struct GeoSideSpec {
     pub remove: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub polygon: Vec<Vec<[f64; 2]>>,
+    /// Gauges at the start (lot P12.3; default 60, 60, 70).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub legitimacy: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub opinion: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cohesion: Option<f64>,
 }
 
 /// Space settings of a scenario (lot P11.2), every field optional. By default, with space on in
@@ -995,7 +1041,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             }
         }
     }
-    for (a, b, fs) in groups {
+    for &(a, b, fs) in &groups {
         let ids: Vec<UnitId> = spec_ids[a..b].iter().flatten().copied().collect();
         let k = e.add_formation(&fs.name, ids);
         if let Some([la, lo]) = fs.goto {
@@ -1200,7 +1246,11 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
     }
     // Geopolitics (lot P12.1): on in Options and present in the scenario.
     if opts.geopolitics && let Some(g) = f.geopolitics.as_ref().filter(|g| g.enabled != Some(false)) {
-        setup_geopolitics(g, base, &mut e)?;
+        // Units by the name of their line or formation (lot P12.3: reinforcements).
+        let mut named: BTreeMap<String, Vec<UnitId>> = BTreeMap::new();
+        for (si, s) in specs.iter().enumerate() { named.entry(s.name.clone()).or_default().extend(spec_ids[si].iter().copied()); }
+        for (a, b, fs) in &groups { named.entry(fs.name.clone()).or_default().extend(spec_ids[*a..*b].iter().flatten().copied()); }
+        setup_geopolitics(g, base, &mut e, &named)?;
     }
     Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names })
 }
@@ -1241,8 +1291,42 @@ fn side_countries(base: &Base, e: &Engine) -> [BTreeSet<String>; 2] {
 #[serde(untagged)]
 pub enum GeoLevelSpec { Number(u8), Name(String) }
 
-fn setup_geopolitics(g: &GeopoliticsFileSpec, base: &Base, e: &mut Engine) -> Result<(), String> {
-    use storm_core::engine::geopol::{parse_level, GeoConfig, Ring, Territory, DELAY_S, LEGITIMACY_MIN};
+fn side_index(s: &str, what: &str) -> Result<u8, String> {
+    match s { "blue" | "bleu" => Ok(0), "red" | "rouge" => Ok(1), o => Err(format!("geopolitics: {what}: unknown side {o:?}")) }
+}
+
+fn level_of(l: &GeoLevelSpec, what: &str) -> Result<u8, String> {
+    let v = match l { GeoLevelSpec::Number(n) => (1..=4).contains(n).then_some(*n), GeoLevelSpec::Name(s) => storm_core::engine::geopol::parse_level(s) };
+    v.ok_or_else(|| format!("geopolitics: {what}: level {l:?} (1 to 4, crise, conflit limité, conflit ouvert, frappes en profondeur)"))
+}
+
+fn gauge_of(k: &str, what: &str) -> Result<usize, String> {
+    use storm_core::engine::geopol::{COHESION, LEGITIMACY, OPINION};
+    match k { "legitimite" | "légitimité" | "legitimacy" => Ok(LEGITIMACY), "opinion" => Ok(OPINION), "cohesion" | "cohésion" => Ok(COHESION),
+        o => Err(format!("geopolitics: {what}: unknown gauge {o:?} (legitimite, opinion, cohesion)")) }
+}
+
+/// Units of each side from other nations than its main one (lot P12.3).
+fn side_allies(base: &Base, e: &Engine) -> [Vec<UnitId>; 2] {
+    let norm = |n: &str| if n == "UK" { "GB".to_string() } else { n.to_string() };
+    let mut weight: [BTreeMap<String, f64>; 2] = [BTreeMap::new(), BTreeMap::new()];
+    for u in e.units() {
+        if let Some(p) = base.platforms.get(u.platform as usize) && u.side < 2 && !p.nations.is_empty() {
+            for na in &p.nations { if na != "EU" { *weight[u.side as usize].entry(norm(na)).or_default() += 1.0 / p.nations.len() as f64; } }
+        }
+    }
+    let main: [Option<String>; 2] = [0, 1].map(|s| weight[s].iter().max_by(|a, b| a.1.total_cmp(b.1).then(b.0.cmp(a.0))).map(|(k, _)| k.clone()));
+    let mut out = [Vec::new(), Vec::new()];
+    for u in e.units() {
+        let Some(p) = base.platforms.get(u.platform as usize) else { continue };
+        if u.side > 1 || p.nations.is_empty() { continue; }
+        if let Some(m) = &main[u.side as usize] && !p.nations.iter().any(|n| &norm(n) == m) { out[u.side as usize].push(u.id); }
+    }
+    out
+}
+
+fn setup_geopolitics(g: &GeopoliticsFileSpec, base: &Base, e: &mut Engine, named: &BTreeMap<String, Vec<UnitId>>) -> Result<(), String> {
+    use storm_core::engine::geopol::{GeoConfig, Ring, Territory, DELAY_S, GAUGES_START, LEGITIMACY_MIN};
     let config = GeoConfig {
         delay_s: g.delay_h.map_or(DELAY_S, |h| h.max(0.0) * 3600.0),
         legitimacy_min: g.legitimacy_min.unwrap_or(LEGITIMACY_MIN).clamp(0.0, 100.0),
@@ -1265,11 +1349,8 @@ fn setup_geopolitics(g: &GeopoliticsFileSpec, base: &Base, e: &mut Engine) -> Re
     let mut levels = [1u8; 2];
     let mut extra: [Vec<Vec<[f64; 2]>>; 2] = [Vec::new(), Vec::new()];
     for sd in &g.side {
-        let s = match sd.side.as_str() { "blue" | "bleu" => 0usize, "red" | "rouge" => 1, o => return Err(format!("geopolitics: unknown side {o:?}")) };
-        if let Some(l) = &sd.level {
-            let v = match l { GeoLevelSpec::Number(n) => (1..=4).contains(n).then_some(*n), GeoLevelSpec::Name(s) => parse_level(s) };
-            levels[s] = v.ok_or_else(|| format!("geopolitics: {}: level {l:?} (1 to 4, crise, conflit limité, conflit ouvert, frappes en profondeur)", sd.side))?;
-        }
+        let s = side_index(&sd.side, "side")? as usize;
+        if let Some(l) = &sd.level { levels[s] = level_of(l, &sd.side)?; }
         for c in &sd.add {
             if !crate::borders::countries().contains_key(c) { return Err(format!("geopolitics: {}: no country {c:?} (ISO code, e.g. PL)", sd.side)); }
             countries[1 - s].remove(c);
@@ -1303,6 +1384,56 @@ fn setup_geopolitics(g: &GeopoliticsFileSpec, base: &Base, e: &mut Engine) -> Re
         neutral.parts.push(parts);
     }
     e.set_geopolitics(config, levels, territory, neutral, [area[0] * DEG, area[1] * DEG, area[2] * DEG, area[3] * DEG]);
+    // Lot P12.3: gauges at the start, allies, scenario events and their reinforcements.
+    for sd in &g.side {
+        let s = side_index(&sd.side, "side")?;
+        let start = [sd.legitimacy.unwrap_or(GAUGES_START[0]), sd.opinion.unwrap_or(GAUGES_START[1]), sd.cohesion.unwrap_or(GAUGES_START[2])];
+        e.set_geo_gauges(s, start);
+    }
+    let [ab, ar] = side_allies(base, e);
+    e.set_geo_allies(0, ab);
+    e.set_geo_allies(1, ar);
+    let mut held: BTreeSet<UnitId> = BTreeSet::new();
+    for ev in &g.event {
+        use storm_core::engine::geopol::{Effect, EventEnd, ScenarioEvent, Trigger};
+        let what = format!("event {}", ev.name);
+        let side = ev.side.as_deref().map(|s| side_index(s, &what)).transpose()?;
+        let gauge = match (&ev.gauge, ev.below, ev.above) {
+            (Some(k), Some(v), None) => Some((gauge_of(k, &what)?, true, v)),
+            (Some(k), None, Some(v)) => Some((gauge_of(k, &what)?, false, v)),
+            (None, None, None) => None,
+            _ => return Err(format!("geopolitics: {what}: a gauge needs exactly one of below or above")),
+        };
+        let level = ev.level_at_least.as_ref().map(|l| level_of(l, &what)).transpose()?;
+        if (gauge.is_some() || level.is_some() || !ev.change.is_empty() || ev.set_level.is_some() || ev.join.is_some()) && side.is_none() {
+            return Err(format!("geopolitics: {what}: give the side"));
+        }
+        let at = ev.at_h.map(|h| Tick((h.max(0.0) * 3600.0 / TICK_S).round() as u64));
+        if at.is_none() && gauge.is_none() && level.is_none() { return Err(format!("geopolitics: {what}: needs at_h, a gauge or level_at_least")); }
+        let mut gauges = [0.0; 3];
+        for (k, v) in &ev.change { gauges[gauge_of(k, &what)?] += v; }
+        let mut reinforce = Vec::new();
+        for n in &ev.reinforce {
+            let ids = named.get(n).ok_or_else(|| format!("geopolitics: {what}: no unit or formation named {n:?}"))?;
+            for id in ids { if held.insert(*id) { reinforce.push(*id); } }
+        }
+        let join = match &ev.join {
+            Some(c) if crate::borders::countries().contains_key(c) => Some((c.clone(), side.expect("checked"))),
+            Some(c) => return Err(format!("geopolitics: {what}: no country {c:?}")),
+            None => None,
+        };
+        let end = match ev.end.as_deref() {
+            None => None,
+            Some("blue" | "bleu") => Some(EventEnd::Winner(0)),
+            Some("red" | "rouge") => Some(EventEnd::Winner(1)),
+            Some("draw" | "nul") => Some(EventEnd::Draw),
+            Some(o) => return Err(format!("geopolitics: {what}: end {o:?} (blue, red or draw)")),
+        };
+        e.add_geo_event(ScenarioEvent { name: ev.name.clone(), trigger: Trigger { at, side, gauge, level },
+            effect: Effect { message: ev.message.clone().unwrap_or_default(), side, gauges, set_level: ev.set_level.as_ref().map(|l| level_of(l, &what)).transpose()?, reinforce, join, end },
+            fired: None });
+    }
+    for id in held { e.hold_in_reserve(id)?; }
     Ok(())
 }
 

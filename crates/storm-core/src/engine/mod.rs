@@ -243,6 +243,8 @@ pub enum Command {
     RequestEscalation { side: u8 },
     /// A side withdraws its waiting request, or with none goes one level down at once (lot P12.1).
     RequestDeescalation { side: u8 },
+    /// A decision of the menu: 0 statement, 1 diplomatic step, 2 civil measure (lot P12.3).
+    GeoDecision { side: u8, kind: u8 },
 }
 
 impl Command {
@@ -259,7 +261,7 @@ impl Command {
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. }
             | Command::DefineMission { .. } | Command::DefineResupply { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. }
             | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatCancel { .. }
-            | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } => UnitId(u32::MAX),
+            | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. } => UnitId(u32::MAX),
         }
     }
 }
@@ -1445,6 +1447,9 @@ impl Engine {
         if let Command::RequestDeescalation { side } = c {
             return self.request_deescalation(side);
         }
+        if let Command::GeoDecision { side, kind } = c {
+            return self.geo_decision(side, kind);
+        }
         if let Command::DefineObjective { id, side, kind, value, phase } = c {
             if id >> 24 != u32::from(side) || id & missions::PLAYER_OBJECTIVE == 0 || !value.is_finite() { return false; }
             if let missions::PlayerObjective::Protect { unit } = kind && !self.unit(unit).is_some_and(|u| u.side == side) { return false; }
@@ -1869,7 +1874,7 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::Attack { .. } | Command::CancelAttack { .. } | Command::SetRoads { .. } | Command::DefineMission { .. } | Command::DefineResupply { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. } | Command::ClearRoe { .. } | Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. }
         | Command::LayMines { .. } | Command::Replenish { .. } | Command::Dip { .. }
         | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatTarget { .. } | Command::AsatCancel { .. }
-        | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } => {} // applied by `exec`
+        | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

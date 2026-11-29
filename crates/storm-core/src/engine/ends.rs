@@ -62,6 +62,10 @@ pub enum EndReason {
     Margin { side: u8 },
     Attrition { side: u8 },
     Quiet,
+    /// The side's national opinion fell below 15: political defeat (lot P12.3).
+    Political { side: u8 },
+    /// A scenario event ended it: the winner, or a draw (lot P12.3).
+    Event { winner: Option<u8> },
 }
 
 /// What the referee says once the simulation has ended.
@@ -151,6 +155,12 @@ impl Engine {
     /// 10 % of their total value, decisive from half of it); without objectives, by the share
     /// of units lost (a draw within 10 points, decisive from 40 points).
     pub fn verdict(&self) -> Verdict {
+        // Lot P12.3: a political defeat or a scenario event decides by itself.
+        match self.ended().map(|r| r.reason) {
+            Some(EndReason::Political { side }) => return Verdict { winner: Some(1 - side.min(1)), decisive: true },
+            Some(EndReason::Event { winner }) => return Verdict { winner, decisive: false },
+            _ => {}
+        }
         let total: f64 = self.objectives().iter().map(|o| o.value.abs()).sum();
         if total > 0.0 {
             let s = self.scores();
@@ -187,6 +197,15 @@ impl Engine {
             let losses = self.losses_by_side(0);
             self.world.resource_mut::<Ends>().rec = Some(EndRec { tick: t, reason, status, scores, losses });
         }
+    }
+
+    /// Records an end now, for a reason found outside the end conditions (lot P12.3).
+    pub(crate) fn force_end(&mut self, t: Tick, reason: EndReason) {
+        if self.world.resource::<Ends>().rec.is_some() { return; }
+        let status: Vec<(u32, Status)> = self.objectives().iter().map(|o| (o.id, self.objective_verdict(o, true))).collect();
+        let scores = self.scores_now(true);
+        let losses = self.losses_by_side(0);
+        self.world.resource_mut::<Ends>().rec = Some(EndRec { tick: t, reason, status, scores, losses });
     }
 
     fn end_reason(&self, spec: &EndSpec, t: Tick, last_fire: Option<Tick>) -> Option<EndReason> {

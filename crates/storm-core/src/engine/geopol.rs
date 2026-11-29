@@ -18,6 +18,17 @@
 //!   level; only an explicit order (fire, attack, offensive mission) can overstep. An overstep is
 //!   carried out, counted and journaled, and lets the adversary go up to the level reached at
 //!   once, without a request (its rules of engagement do not change by themselves).
+//! - **Gauges** (lot P12.3, decisions of P, 29/11/2026): international legitimacy, national
+//!   opinion, alliance cohesion, 0 to 100 (60, 60, 70 at the start), back towards their start by
+//!   1 point an hour. They move with oversteps, strikes on neutral countries, being the victim of
+//!   an overstep, losses, objectives and the decisions of the menu (statement, diplomatic step,
+//!   civil measure, each with its reload time). Opinion below 15 ends the scenario (political
+//!   defeat); cohesion below 30 puts the allied units (other nations than the side's main one)
+//!   weapons hold; legitimacy below the threshold refuses the requests. The political score is
+//!   the mean of the three gauges.
+//! - **Scenario events**: triggered by a time, a gauge below or above a value, a level reached;
+//!   a message, gauge changes, a level imposed, reinforcements (units held until then), a neutral
+//!   country joining a side, an end.
 //! - The module is optional (Options and scenario section `[geopolitics]`); off, nothing changes
 //!   and the fingerprints stay those of before. Saved (format 32); checked every 10 s.
 
@@ -33,10 +44,35 @@ pub const LEVEL_MIN: u8 = 1;
 pub const LEVEL_MAX: u8 = 4;
 /// Political delay of an escalation request by default (s).
 pub const DELAY_S: f64 = 7200.0;
-/// International legitimacy at the start, and the lowest that still lets a request through,
-/// by default (0 to 100; the gauges move from lot P12.3).
-pub const LEGITIMACY_START: f64 = 60.0;
+/// Gauges: legitimacy, opinion, cohesion (indices), their values at the start by default, and
+/// the lowest legitimacy that still lets a request through by default (0 to 100).
+pub const LEGITIMACY: usize = 0;
+pub const OPINION: usize = 1;
+pub const COHESION: usize = 2;
+pub const GAUGES_START: [f64; 3] = [60.0, 60.0, 70.0];
+pub const LEGITIMACY_START: f64 = GAUGES_START[LEGITIMACY];
 pub const LEGITIMACY_MIN: f64 = 40.0;
+/// Return of the gauges towards their start (points an hour).
+pub const RECOVERY_PER_H: f64 = 1.0;
+/// Costs and gains (legitimacy, opinion, cohesion), lot P12.3 (decisions of P, 29/11/2026).
+pub const OVERSTEP_COST: [f64; 3] = [-10.0, 0.0, -5.0];
+pub const NEUTRAL_COST: [f64; 3] = [-15.0, -3.0, -10.0];
+pub const VICTIM_GAIN: [f64; 3] = [5.0, 5.0, 5.0];
+pub const LOSS_HEAVY: f64 = -2.0;
+pub const LOSS_LIGHT: f64 = -0.5;
+pub const OBJECTIVE_GAIN: [f64; 3] = [0.0, 5.0, 2.0];
+/// Opinion below which the side loses politically; cohesion below which its allies hold fire.
+pub const OPINION_DEFEAT: f64 = 15.0;
+pub const COHESION_DEFECTION: f64 = 30.0;
+/// Decisions of the menu: effect, delay before it (s), reload time (s).
+pub const DECISIONS: [([f64; 3], f64, f64); 3] = [
+    ([0.0, 5.0, 0.0], 0.0, 6.0 * 3600.0),
+    ([5.0, 0.0, 5.0], 4.0 * 3600.0, 12.0 * 3600.0),
+    ([3.0, 3.0, 0.0], 0.0, 12.0 * 3600.0),
+];
+
+/// Dictionary key of a decision's name: 0 statement, 1 diplomatic step, 2 civil measure.
+pub fn decision_key(k: u8) -> &'static str { match k { 0 => "geo.statement", 1 => "geo.diplomacy", _ => "geo.civil" } }
 /// Phase of the 10 s check (ticks of 10 ms, modulo 1,000).
 pub(crate) const GEO_PHASE: u64 = 650;
 /// Phase of the check of the acts, every second (ticks, modulo 100).
@@ -72,15 +108,21 @@ pub fn parse_level(s: &str) -> Option<u8> {
 pub struct Request { pub to: u8, pub made: Tick, pub due: Tick }
 
 /// Where a side stands.
-#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SideGeo {
     /// Level the side is allowed to act at.
     pub allowed: u8,
     /// Highest level the side has acted at (lot P12.2).
     pub reached: u8,
     pub request: Option<Request>,
-    /// International legitimacy, 0 to 100.
-    pub legitimacy: f64,
+    /// Legitimacy, opinion, cohesion (0 to 100), and their values at the start (lot P12.3).
+    pub gauges: [f64; 3],
+    pub start: [f64; 3],
+    /// When each decision of the menu is ready again, and effects still to come (lot P12.3).
+    pub ready: [Tick; 3],
+    pub coming: Vec<(Tick, [f64; 3])>,
+    /// The allies were put weapons hold (cohesion below 30).
+    pub defected: bool,
     /// Shots above the allowed level, and on neutral countries (lot P12.2).
     pub oversteps: u32,
     pub neutral_strikes: u32,
@@ -88,8 +130,17 @@ pub struct SideGeo {
     pub reported: Option<(Tick, u8)>,
 }
 
+impl SideGeo {
+    pub fn legitimacy(&self) -> f64 { self.gauges[LEGITIMACY] }
+    /// Adds to the gauges, kept within 0 to 100.
+    pub fn add(&mut self, d: [f64; 3]) { for (g, x) in self.gauges.iter_mut().zip(d) { *g = (*g + x).clamp(0.0, 100.0); } }
+    /// Political score: mean of the gauges.
+    pub fn score(&self) -> f64 { self.gauges.iter().sum::<f64>() / 3.0 }
+}
+
 impl Default for SideGeo {
-    fn default() -> Self { SideGeo { allowed: LEVEL_MIN, reached: LEVEL_MIN, request: None, legitimacy: LEGITIMACY_START, oversteps: 0, neutral_strikes: 0, reported: None } }
+    fn default() -> Self { SideGeo { allowed: LEVEL_MIN, reached: LEVEL_MIN, request: None, gauges: GAUGES_START, start: GAUGES_START, ready: [Tick(0); 3], coming: Vec::new(),
+        defected: false, oversteps: 0, neutral_strikes: 0, reported: None } }
 }
 
 /// Settings of the scenario.
@@ -167,6 +218,15 @@ pub enum GeoKind {
     Neutral,
     /// The adversary overstepped: the side may go up to this level at once (lot P12.2).
     Reciprocal,
+    /// A decision of the menu taken (`level` = decision 0 statement, 1 diplomatic step, 2 civil
+    /// measure), lot P12.3.
+    Decision,
+    /// Cohesion fell below 30: the allies hold fire.
+    Defection,
+    /// Opinion fell below 15: political defeat.
+    PoliticalDefeat,
+    /// A scenario event fired (`level` = its index in `Geopolitics::scenario_events`).
+    Scenario,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -189,7 +249,48 @@ pub struct Geopolitics {
     /// Engagement-log and counter-space events already checked.
     pub log_seen: u32,
     pub cs_seen: u32,
+    /// Units lost already counted in the gauges, judgements of the objectives seen (lot P12.3).
+    pub dead_seen: std::collections::BTreeSet<UnitId>,
+    pub objectives_seen: BTreeMap<u32, super::missions::Status>,
+    /// Units of each side from other nations than its main one (lot P12.3).
+    pub allies: [Vec<UnitId>; 2],
+    /// Scenario events, and the units held until an event brings them in.
+    pub scenario_events: Vec<ScenarioEvent>,
+    pub reserve: Vec<Unit>,
 }
+
+/// What triggers a scenario event: every condition given must hold.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Trigger {
+    pub at: Option<Tick>,
+    /// Side the gauge and level conditions look at.
+    pub side: Option<u8>,
+    /// Gauge (index), below (true) or above, value.
+    pub gauge: Option<(usize, bool, f64)>,
+    /// Allowed level at least.
+    pub level: Option<u8>,
+}
+
+/// How a scenario event ends the scenario: the winner, or a draw.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum EventEnd { Winner(u8), Draw }
+
+/// What a scenario event does.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Effect {
+    pub message: String,
+    /// Side the gauge changes and the level apply to.
+    pub side: Option<u8>,
+    pub gauges: [f64; 3],
+    pub set_level: Option<u8>,
+    pub reinforce: Vec<UnitId>,
+    /// A neutral country joins a side.
+    pub join: Option<(String, u8)>,
+    pub end: Option<EventEnd>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct ScenarioEvent { pub name: String, pub trigger: Trigger, pub effect: Effect, pub fired: Option<Tick> }
 
 impl Geopolitics {
     /// Side whose territory holds the point, if any (rad).
@@ -333,6 +434,10 @@ impl Engine {
             let l = l.clamp(LEVEL_MIN, LEVEL_MAX);
             *sg = SideGeo { allowed: l, reached: l, ..SideGeo::default() };
         }
+        // Units already lost do not count (lot P12.3).
+        let dead: Vec<UnitId> = self.units().iter().filter(|u| !u.alive).map(|u| u.id).collect();
+        let mut g = self.world.resource_mut::<Geopolitics>();
+        g.dead_seen = dead.into_iter().collect();
         g.territory = territory;
         self.build_geo_grid();
     }
@@ -428,12 +533,25 @@ impl Engine {
             let report = |sg: &SideGeo, level: u8| sg.reported.is_none_or(|(rt, rl)| level > rl || (t.0.saturating_sub(rt.0)) as f64 * crate::time::TICK_S >= REPORT_S);
             if need == NEUTRAL {
                 g.sides[s].neutral_strikes += 1;
-                if report(&g.sides[s], NEUTRAL) { g.sides[s].reported = Some((t, NEUTRAL)); let level = g.sides[s].allowed; g.events.push(GeoEvent { tick: t, side, kind: GeoKind::Neutral, level }); }
+                if report(&g.sides[s], NEUTRAL) {
+                    g.sides[s].reported = Some((t, NEUTRAL));
+                    let level = g.sides[s].allowed;
+                    g.events.push(GeoEvent { tick: t, side, kind: GeoKind::Neutral, level });
+                    // Lot P12.3: the cost of a strike on a neutral country.
+                    g.sides[s].add(NEUTRAL_COST);
+                }
                 continue;
             }
             if need > g.sides[s].allowed {
                 g.sides[s].oversteps += 1;
-                if report(&g.sides[s], need) { g.sides[s].reported = Some((t, need)); g.events.push(GeoEvent { tick: t, side, kind: GeoKind::Overstep, level: need }); }
+                if report(&g.sides[s], need) {
+                    g.sides[s].reported = Some((t, need));
+                    g.events.push(GeoEvent { tick: t, side, kind: GeoKind::Overstep, level: need });
+                    // Lot P12.3: the cost by level overstepped; the victim gains sympathy.
+                    let k = f64::from(need - g.sides[s].allowed);
+                    g.sides[s].add(OVERSTEP_COST.map(|x| x * k));
+                    g.sides[1 - s].add(VICTIM_GAIN);
+                }
                 // The adversary may go up to the level reached, at once.
                 let o = 1 - s;
                 if g.sides[o].allowed < need {
@@ -480,16 +598,180 @@ impl Engine {
         true
     }
 
-    /// Answers of the requests that are due, every 10 s.
+    /// Starting gauges of a side (scenario loader).
+    pub fn set_geo_gauges(&mut self, side: u8, gauges: [f64; 3]) {
+        let mut g = self.world.resource_mut::<Geopolitics>();
+        if let Some(sg) = g.sides.get_mut(side as usize) { let v = gauges.map(|x| x.clamp(0.0, 100.0)); sg.gauges = v; sg.start = v; }
+    }
+
+    /// Units of a side from other nations than its main one (scenario loader).
+    pub fn set_geo_allies(&mut self, side: u8, units: Vec<UnitId>) {
+        if let Some(a) = self.world.resource_mut::<Geopolitics>().allies.get_mut(side as usize) { *a = units; }
+    }
+
+    /// A scenario event (scenario loader).
+    pub fn add_geo_event(&mut self, ev: ScenarioEvent) { self.world.resource_mut::<Geopolitics>().scenario_events.push(ev); }
+
+    /// Holds a unit out of the world until a scenario event brings it in (scenario loader, after
+    /// its setup): it neither moves, nor sees, nor is seen.
+    pub fn hold_in_reserve(&mut self, id: UnitId) -> Result<(), String> {
+        let Some(u) = self.unit(id) else { return Err(format!("unit {} unknown", id.0)) };
+        let e = self.index.remove(&id).expect("indexed");
+        self.world.despawn(e);
+        self.world.resource_mut::<Geopolitics>().reserve.push(u);
+        Ok(())
+    }
+
+    /// Political score (mean of the gauges) of blue and red; none with the module off.
+    pub fn political_scores(&self) -> Option<[f64; 2]> {
+        let g = self.geopolitics();
+        g.enabled.then(|| [g.sides[0].score(), g.sides[1].score()])
+    }
+
+    /// Command `GeoDecision`: a decision of the menu, when it is ready (lot P12.3).
+    pub(crate) fn geo_decision(&mut self, side: u8, kind: u8) -> bool {
+        let t = self.tick();
+        let mut g = self.world.resource_mut::<Geopolitics>();
+        if !g.enabled || side > 1 || kind > 2 { return false; }
+        let (effect, delay, reload) = DECISIONS[kind as usize];
+        let sg = &mut g.sides[side as usize];
+        if sg.ready[kind as usize] > t { return false; }
+        sg.ready[kind as usize] = Tick(t.0 + (reload / crate::time::TICK_S).round() as u64);
+        if delay > 0.0 { sg.coming.push((Tick(t.0 + (delay / crate::time::TICK_S).round() as u64), effect)); } else { sg.add(effect); }
+        g.events.push(GeoEvent { tick: t, side, kind: GeoKind::Decision, level: kind });
+        true
+    }
+
+    /// Gauges every 10 s (lot P12.3): effects coming due, return towards the start, losses,
+    /// objectives; then the thresholds (political defeat, defection) and the scenario events.
+    fn run_gauges(&mut self, t: Tick) {
+        use super::missions::Status;
+        // Losses of the last 10 s and judgements of the objectives (read before writing).
+        let dead: Vec<(UnitId, u8, bool)> = {
+            let g = self.world.resource::<Geopolitics>();
+            self.units().iter().filter(|u| !u.alive && u.side < 2 && !g.dead_seen.contains(&u.id))
+                .map(|u| (u.id, u.side, super::sense::domain_of(u) & (super::sense::AIR | super::sense::SURFACE | super::sense::SUBSURFACE) != 0)).collect()
+        };
+        let verdicts: Vec<(u32, u8, Status)> = self.objectives().iter().map(|o| (o.id, o.side, self.objective_verdict(o, false))).collect();
+        let step = RECOVERY_PER_H * 10.0 / 3600.0;
+        let mut g = self.world.resource_mut::<Geopolitics>();
+        for sg in &mut g.sides {
+            let due: Vec<[f64; 3]> = sg.coming.iter().filter(|(at, _)| *at <= t).map(|(_, d)| *d).collect();
+            sg.coming.retain(|(at, _)| *at > t);
+            for d in due { sg.add(d); }
+            for (v, s) in sg.gauges.iter_mut().zip(sg.start) { *v = if *v < s { (*v + step).min(s) } else { (*v - step).max(s) }; }
+        }
+        for (id, side, heavy) in dead {
+            g.dead_seen.insert(id);
+            let d = if heavy { LOSS_HEAVY } else { LOSS_LIGHT };
+            g.sides[side as usize].add([0.0, d, 0.0]);
+        }
+        for (id, side, v) in verdicts {
+            if v == Status::Pending || side > 1 || g.objectives_seen.get(&id) == Some(&v) { continue; }
+            g.objectives_seen.insert(id, v);
+            let sign = if v == Status::Achieved { 1.0 } else { -1.0 };
+            g.sides[side as usize].add(OBJECTIVE_GAIN.map(|x| x * sign));
+        }
+    }
+
+    /// Thresholds of the gauges (lot P12.3).
+    fn run_thresholds(&mut self, t: Tick) {
+        for side in 0..2u8 {
+            let (opinion, cohesion, defected) = { let sg = &self.geopolitics().sides[side as usize]; (sg.gauges[OPINION], sg.gauges[COHESION], sg.defected) };
+            if opinion < OPINION_DEFEAT && self.ended().is_none() {
+                self.world.resource_mut::<Geopolitics>().events.push(GeoEvent { tick: t, side, kind: GeoKind::PoliticalDefeat, level: 0 });
+                self.force_end(t, super::ends::EndReason::Political { side });
+            }
+            if cohesion < COHESION_DEFECTION && !defected {
+                let allies = {
+                    let mut g = self.world.resource_mut::<Geopolitics>();
+                    g.sides[side as usize].defected = true;
+                    g.events.push(GeoEvent { tick: t, side, kind: GeoKind::Defection, level: 0 });
+                    g.allies[side as usize].clone()
+                };
+                let mut roe = self.world.resource_mut::<super::weapons::Roe>();
+                for id in allies { roe.units.insert(id, super::weapons::RoeLevel::Hold); }
+            }
+        }
+    }
+
+    /// Scenario events whose conditions hold (lot P12.3), each once.
+    fn run_scenario_events(&mut self, t: Tick) {
+        let due: Vec<usize> = {
+            let g = self.geopolitics();
+            g.scenario_events.iter().enumerate().filter(|(_, ev)| ev.fired.is_none() && {
+                let tr = &ev.trigger;
+                let sg = tr.side.and_then(|s| g.sides.get(s as usize));
+                tr.at.is_none_or(|at| t >= at)
+                    && tr.gauge.is_none_or(|(k, below, v)| sg.is_some_and(|sg| if below { sg.gauges[k] < v } else { sg.gauges[k] > v }))
+                    && tr.level.is_none_or(|l| sg.is_some_and(|sg| sg.allowed >= l))
+            }).map(|(i, _)| i).collect()
+        };
+        for i in due {
+            let eff = {
+                let mut g = self.world.resource_mut::<Geopolitics>();
+                g.scenario_events[i].fired = Some(t);
+                let side = g.scenario_events[i].effect.side.unwrap_or(0);
+                g.events.push(GeoEvent { tick: t, side, kind: GeoKind::Scenario, level: i.min(255) as u8 });
+                let eff = g.scenario_events[i].effect.clone();
+                if let Some(s) = eff.side.filter(|s| *s < 2) {
+                    let sg = &mut g.sides[s as usize];
+                    sg.add(eff.gauges);
+                    if let Some(l) = eff.set_level { sg.allowed = l.clamp(LEVEL_MIN, LEVEL_MAX); sg.request = None; }
+                }
+                eff
+            };
+            // Reinforcements come into the world where the scenario placed them.
+            for id in &eff.reinforce {
+                let u = {
+                    let mut g = self.world.resource_mut::<Geopolitics>();
+                    let k = g.reserve.iter().position(|u| u.id == *id);
+                    k.map(|k| g.reserve.remove(k))
+                };
+                if let Some(u) = u { self.insert(u); }
+            }
+            // A neutral country joins a side: its land moves over.
+            if let Some((c, s)) = &eff.join {
+                let moved = {
+                    let mut g = self.world.resource_mut::<Geopolitics>();
+                    match g.neutral.countries.iter().position(|x| x == c) {
+                        Some(k) if *s < 2 => {
+                            let part = g.neutral.parts.remove(k);
+                            g.neutral.countries.remove(k);
+                            let terr = &mut g.territory[*s as usize];
+                            terr.countries.push(c.clone());
+                            terr.parts.push(part);
+                            true
+                        }
+                        _ => false,
+                    }
+                };
+                if moved { self.build_geo_grid(); }
+            }
+            if let Some(end) = eff.end && self.ended().is_none() {
+                let winner = match end { EventEnd::Winner(s) => Some(s), EventEnd::Draw => None };
+                self.force_end(t, super::ends::EndReason::Event { winner });
+            }
+        }
+    }
+
+    /// Answers of the requests that are due, every 10 s; then the gauges (lot P12.3).
     pub(crate) fn run_geopolitics(&mut self, t: Tick) {
         if t.0 % 1000 != GEO_PHASE || !self.world.resource::<Geopolitics>().enabled { return; }
+        self.run_requests(t);
+        self.run_gauges(t);
+        self.run_thresholds(t);
+        self.run_scenario_events(t);
+    }
+
+    fn run_requests(&mut self, t: Tick) {
         let mut g = self.world.resource_mut::<Geopolitics>();
         let min = g.config.legitimacy_min;
         for side in 0..2u8 {
             let sg = &mut g.sides[side as usize];
             let Some(r) = sg.request.filter(|r| r.due <= t) else { continue };
             sg.request = None;
-            let kind = if sg.legitimacy >= min { sg.allowed = sg.allowed.max(r.to); GeoKind::Granted } else { GeoKind::Refused };
+            let kind = if sg.legitimacy() >= min { sg.allowed = sg.allowed.max(r.to); GeoKind::Granted } else { GeoKind::Refused };
             g.events.push(GeoEvent { tick: t, side, kind, level: r.to });
         }
     }

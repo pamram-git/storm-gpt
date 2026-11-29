@@ -295,13 +295,34 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
             }
         }
     }
-    // Lot P12.1: escalation requests and answers of the viewer's side.
+    // Lot P12.1-P12.3: escalation, oversteps, decisions and gauges of the viewer's side; scenario
+    // events for everyone.
     if e.geopolitics_enabled() {
-        use storm_core::engine::geopol::{level_key, GeoKind};
-        for ev in e.geopolitics().events.iter().filter(|ev| viewer.is_none_or(|v| ev.side == v)) {
-            let key = match ev.kind { GeoKind::Requested => "log.geo_requested", GeoKind::Granted => "log.geo_granted", GeoKind::Refused => "log.geo_refused", GeoKind::Deescalated => "log.geo_deescalated",
-                GeoKind::Overstep => "log.geo_overstep", GeoKind::Neutral => "log.geo_neutral", GeoKind::Reciprocal => "log.geo_reciprocal" };
-            out.push(Line { tick: ev.tick.0, text: t(key, &[&t(level_key(ev.level), &[])]), own: true, kind: "geopolitique" });
+        use storm_core::engine::geopol::{decision_key, level_key, GeoKind};
+        let g = e.geopolitics();
+        for ev in g.events.iter() {
+            if ev.kind == GeoKind::Scenario {
+                if let Some(se) = g.scenario_events.get(ev.level as usize) && !se.effect.message.is_empty() {
+                    out.push(Line { tick: ev.tick.0, text: se.effect.message.clone(), own: true, kind: "geopolitique" });
+                }
+                continue;
+            }
+            if viewer.is_some_and(|v| ev.side != v) { continue; }
+            let lv = t(level_key(ev.level), &[]);
+            let text = match ev.kind {
+                GeoKind::Requested => t("log.geo_requested", &[&lv]),
+                GeoKind::Granted => t("log.geo_granted", &[&lv]),
+                GeoKind::Refused => t("log.geo_refused", &[&lv]),
+                GeoKind::Deescalated => t("log.geo_deescalated", &[&lv]),
+                GeoKind::Overstep => t("log.geo_overstep", &[&lv]),
+                GeoKind::Neutral => t("log.geo_neutral", &[]),
+                GeoKind::Reciprocal => t("log.geo_reciprocal", &[&lv]),
+                GeoKind::Decision => t("log.geo_decision", &[&t(decision_key(ev.level), &[])]),
+                GeoKind::Defection => t("log.geo_defection", &[]),
+                GeoKind::PoliticalDefeat => t("log.geo_political_defeat", &[]),
+                GeoKind::Scenario => continue,
+            };
+            out.push(Line { tick: ev.tick.0, text, own: true, kind: "geopolitique" });
         }
     }
     out.sort_by_key(|l| l.tick);

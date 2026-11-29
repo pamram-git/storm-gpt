@@ -979,7 +979,8 @@ fn end_view(e: &Engine) -> EndView {
     let (ended, reason, side) = match e.ended() {
         Some(r) => {
             let (k, side) = match r.reason { R::Time => ("end.why.time", None), R::Safety => ("end.why.safety", None), R::Decided { side } => ("end.why.decided", Some(side)),
-                R::Margin { side } => ("end.why.margin", Some(side)), R::Attrition { side } => ("end.why.attrition", Some(side)), R::Quiet => ("end.why.quiet", None) };
+                R::Margin { side } => ("end.why.margin", Some(side)), R::Attrition { side } => ("end.why.attrition", Some(side)), R::Quiet => ("end.why.quiet", None),
+                R::Political { side } => ("end.why.political", Some(side)), R::Event { winner } => ("end.why.event", winner) };
             (Some(r.tick.0), k.to_string(), side)
         }
         None => (None, String::new(), None),

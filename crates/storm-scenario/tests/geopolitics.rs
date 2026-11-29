@@ -190,3 +190,103 @@ fn caps_resume_bit_for_bit() {
     assert_eq!(a.fingerprint(), c.fingerprint());
     assert_eq!(a.engagements(), c.engagements());
 }
+
+// --- Lot P12.3: gauges, decisions, scenario events -----------------------------------------
+
+#[test]
+fn decisions_move_the_gauges_and_reload() {
+    use storm_core::engine::geopol::{LEGITIMACY, OPINION};
+    let b = base();
+    let mut e = load_with(&with_geo(""), &b, ON).unwrap().engine;
+    e.submit(Command::GeoDecision { side: 0, kind: 0 });
+    run(&mut e, 1100);
+    assert!((e.geopolitics().sides[0].gauges[OPINION] - 65.0).abs() < 0.1, "{:?}", e.geopolitics().sides[0].gauges);
+    // Reloading: a second statement is refused.
+    e.submit(Command::GeoDecision { side: 0, kind: 0 });
+    run(&mut e, 1100);
+    assert!(e.geopolitics().sides[0].gauges[OPINION] < 65.1);
+    // The diplomatic step comes 4 h later.
+    e.submit(Command::GeoDecision { side: 1, kind: 1 });
+    run(&mut e, 3 * 3600 * 100);
+    assert!(e.geopolitics().sides[1].gauges[LEGITIMACY] < 60.1);
+    run(&mut e, 3600 * 100 + 1100);
+    assert!(e.geopolitics().sides[1].gauges[LEGITIMACY] > 63.0, "{:?}", e.geopolitics().sides[1].gauges);
+    assert!(e.political_scores().is_some());
+}
+
+#[test]
+fn an_overstep_costs_and_the_victim_gains() {
+    use storm_core::engine::geopol::{COHESION, LEGITIMACY};
+    let mut e = suwalki((1, 1));
+    run(&mut e, 3 * 60 * 100);
+    let pic = e.picture(0);
+    let tr = pic.tracks.values().find(|tr| e.unit(tr.src).is_some_and(|u| u.side == 1 && u.alive)).expect("a red contact").clone();
+    let d = |u: &storm_core::engine::Unit| storm_core::engine::motion::distance(u.lat, u.lon, tr.lat, tr.lon);
+    let mut blue: Vec<_> = e.units().into_iter().filter(|u| u.side == 0 && u.alive && u.alt < 100.0 && e.can_attack(u.id, tr.contact)).collect();
+    blue.sort_by(|a, b| d(a).total_cmp(&d(b)));
+    e.submit(Command::Attack { unit: blue[0].id, contact: tr.contact });
+    run(&mut e, 12 * 60 * 100);
+    let g = e.geopolitics();
+    assert!(g.sides[0].gauges[LEGITIMACY] < 52.0 && g.sides[0].gauges[COHESION] < 67.0, "blue {:?}", g.sides[0].gauges);
+    assert!(g.sides[1].gauges[LEGITIMACY] > 63.0, "red {:?}", g.sides[1].gauges);
+}
+
+#[test]
+fn scenario_events_message_reinforce_join_and_end() {
+    let b = base();
+    let extra = "[[geopolitics.event]]\nname = \"Renfort\"\nat_h = 0.5\nmessage = \"Le Sentry arrive\"\nreinforce = [\"Sentry\"]\n\n\
+                 [[geopolitics.event]]\nname = \"Suède\"\nat_h = 1.0\nside = \"blue\"\njoin = \"SE\"\n\n\
+                 [[geopolitics.event]]\nname = \"Médiation\"\nside = \"blue\"\nlevel_at_least = 2\nend = \"draw\"\n";
+    let mut e = load_with(&with_geo(extra), &b, ON).unwrap().engine;
+    let n0 = e.units().len();
+    assert_eq!(e.geopolitics().reserve.len(), 1);
+    assert_eq!(e.geo_zone(57.5 * DEG, 18.5 * DEG), 3, "Gotland neutral");
+    run(&mut e, 29 * 60 * 100);
+    assert_eq!(e.units().len(), n0);
+    run(&mut e, 2 * 60 * 100);
+    assert_eq!(e.units().len(), n0 + 1, "the Sentry came in");
+    assert!(e.geopolitics().reserve.is_empty());
+    run(&mut e, 31 * 60 * 100);
+    assert_eq!(e.geo_zone(57.5 * DEG, 18.5 * DEG), 1, "Sweden joined blue");
+    // Blue reaches level 2: the mediation ends the scenario in a draw.
+    assert!(e.ended().is_none());
+    e.submit(Command::RequestEscalation { side: 0 });
+    run(&mut e, 61 * 60 * 100);
+    let end = e.ended().expect("ended");
+    assert_eq!(end.reason, storm_core::engine::ends::EndReason::Event { winner: None });
+    assert!(load_with(&with_geo("[[geopolitics.event]]\nname = \"x\"\nat_h = 1\nreinforce = [\"Personne\"]\n"), &b, ON).is_err());
+}
+
+#[test]
+fn low_gauges_defect_the_allies_and_defeat_politically() {
+    use storm_core::engine::weapons::RoeLevel;
+    let b = base();
+    let extra = "[[geopolitics.side]]\nside = \"blue\"\ncohesion = 32\nopinion = 20\n\n\
+                 [[geopolitics.event]]\nname = \"Doutes\"\nat_h = 0.1\nside = \"blue\"\nchange = { cohesion = -5 }\n\n\
+                 [[geopolitics.event]]\nname = \"Scandale\"\nat_h = 0.2\nside = \"blue\"\nchange = { opinion = -10 }\n";
+    let mut e = load_with(&with_geo(extra), &b, ON).unwrap().engine;
+    let allies = e.geopolitics().allies[0].clone();
+    assert!(!allies.is_empty(), "blue has allies");
+    run(&mut e, 7 * 60 * 100);
+    assert!(e.geopolitics().sides[0].defected);
+    assert!(allies.iter().all(|id| e.roe(*id) == Some(RoeLevel::Hold) || e.unit(*id).is_none()));
+    run(&mut e, 7 * 60 * 100);
+    let end = e.ended().expect("political defeat");
+    assert_eq!(end.reason, storm_core::engine::ends::EndReason::Political { side: 0 });
+    assert_eq!(e.verdict().winner, Some(1));
+}
+
+#[test]
+fn reserve_and_events_survive_save() {
+    let b = base();
+    let extra = "[[geopolitics.event]]\nname = \"Renfort\"\nat_h = 0.5\nreinforce = [\"Sentry\"]\n";
+    let mut a = load_with(&with_geo(extra), &b, ON).unwrap().engine;
+    run(&mut a, 10 * 60 * 100);
+    let snap = Snapshot::from_bytes(&a.snapshot().to_bytes()).unwrap();
+    let mut c = Engine::from_snapshot(&snap).unwrap();
+    c.set_land(a.land());
+    run(&mut a, 30 * 60 * 100);
+    run(&mut c, 30 * 60 * 100);
+    assert_eq!(a.units().len(), c.units().len());
+    assert_eq!(a.fingerprint(), c.fingerprint());
+}
