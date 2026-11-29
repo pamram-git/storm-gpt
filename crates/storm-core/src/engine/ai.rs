@@ -103,6 +103,10 @@ pub struct ContactView {
     pub solved: bool,
 }
 
+/// An object of a space product for the AI (lot P11.9): product, lat, lon (rad), error (m),
+/// domain bit, platform when identified, delivery time (Unix s).
+pub type SeenBySpace = (u32, f64, f64, f64, u8, Option<u32>, f64);
+
 impl<'a> SideView<'a> {
     pub fn new(e: &'a Engine, side: u8) -> SideView<'a> { SideView { e, side } }
     pub fn side(&self) -> u8 { self.side }
@@ -215,6 +219,73 @@ impl<'a> SideView<'a> {
     pub fn attacking(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.attack_of(id).is_some() }
     /// Whether an own aircraft is an uncrewed drone that depends on satellite navigation (lot P11.5.f).
     pub fn gnss_drone(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.gnss_jam().drones.contains(&id) }
+    // ---- Lot P11.9: space ------------------------------------------------------------------
+    /// Whether space is on in this scenario.
+    pub fn space_on(&self) -> bool { self.e.space_enabled() }
+    /// Unix time now (s).
+    pub fn now_unix(&self) -> f64 { self.e.now_unix() }
+    /// A pass of an enemy imaging or listening satellite known to the side, under way or starting
+    /// within `lead` seconds: (satellite, start, end) in Unix time.
+    pub fn enemy_isr_pass(&self, lead: f64) -> Option<(u32, f64, f64)> {
+        let now = self.e.now_unix();
+        let sp = self.e.space();
+        self.e.known_passes(Some(self.side)).into_iter()
+            .filter(|p| sp.sats.get(p.sat as usize).is_some_and(|s| s.family() == "isr" && s.side.is_some_and(|x| x != self.side)))
+            .find(|p| p.aos - lead <= now && p.los >= now).map(|p| (p.sat, p.aos, p.los))
+    }
+    /// Emission control and radio silence of an own unit.
+    pub fn emcon(&self, id: UnitId) -> Option<super::sense::Emcon> { self.unit(id).map(|_| self.e.emcon(id)) }
+    pub fn radio_silent(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.world.resource::<super::comms::Comms>().silent.contains(&id) }
+    /// Whether the side can ask for pictures, and the next free request number.
+    pub fn can_image(&self) -> bool { self.e.side_can_image(self.side) }
+    pub fn next_space_request(&self) -> u32 { self.e.next_space_request_id(self.side) }
+    /// The side's requests still waiting: centre (rad).
+    pub fn pending_requests(&self) -> Vec<(f64, f64)> {
+        self.e.space_intel().requests.iter().filter(|r| r.side == self.side && r.state == super::intel::ReqState::Pending).map(|r| (r.lat, r.lon)).collect()
+    }
+    /// Objects of the side's products delivered since `since` (Unix s): (product, lat, lon,
+    /// error, domain, platform when identified, delivery time).
+    pub fn products_since(&self, since: f64) -> Vec<SeenBySpace> {
+        let now = self.e.now_unix();
+        let mut out = Vec::new();
+        for p in self.e.space_products(Some(self.side)).into_iter().filter(|p| p.ready > since && p.ready <= now) {
+            for o in &p.objects {
+                let platform = (o.class == super::sense::Class::Identified).then_some(o.platform);
+                out.push((p.id, o.lat, o.lon, o.error, o.domain, platform, p.ready));
+            }
+        }
+        out
+    }
+    /// Rule "space weapons" of the side, its anti-satellite launchers (unit, missiles left) and
+    /// whether a launcher has an order under way.
+    pub fn space_roe(&self) -> super::counterspace::SpaceRoe { self.e.space_roe(self.side) }
+    pub fn asat_launchers(&self) -> Vec<(UnitId, u8, f64)> {
+        self.e.counter_space().asats.iter().filter(|(k, _)| self.unit(**k).is_some_and(|u| u.alive)).map(|(k, a)| (*k, a.rounds, a.ceiling)).collect()
+    }
+    pub fn asat_busy(&self, id: UnitId) -> bool {
+        self.e.counter_space().orders.iter().any(|o| o.unit == id && matches!(o.state, super::counterspace::AsatState::Waiting | super::counterspace::AsatState::Flying { .. }))
+    }
+    /// The enemy imaging satellite passing most often over the theatre in the coming day among
+    /// those that come below `ceiling` (m) within six hours (anti-satellite target).
+    pub fn asat_target(&self, ceiling: f64) -> Option<u32> {
+        let now = self.e.now_unix();
+        let sp = self.e.space();
+        let passes = self.e.known_passes(Some(self.side));
+        sp.sats.iter().enumerate()
+            .filter(|(i, s)| s.family() == "isr" && s.side.is_some_and(|x| x != self.side) && s.known_to(Some(self.side)) && !self.e.satellite_destroyed(*i as u32))
+            .filter(|(i, _)| self.e.satellite_track(*i, now, now + 6.0 * 3600.0, 600.0).iter().flatten().any(|p| p.alt < ceiling))
+            .map(|(i, _)| (i as u32, passes.iter().filter(|p| p.sat == i as u32 && p.aos >= now && p.aos <= now + 86_400.0).count()))
+            .max_by(|a, b| a.1.cmp(&b.1).then(b.0.cmp(&a.0))).map(|(i, _)| i)
+    }
+    /// Name of a satellite known to the side.
+    pub fn sat_name(&self, i: u32) -> String { self.e.space().sats.get(i as usize).filter(|s| s.known_to(Some(self.side))).map(|s| s.name.clone()).unwrap_or_default() }
+    /// Whether an own unit carries satellite-guided weapons with rounds left (lot P11.9, point 8.9).
+    pub fn gnss_armed(&self, id: UnitId) -> bool {
+        if self.unit(id).is_none() { return false; }
+        let guided = &self.e.world.resource::<super::gnss::GnssJam>().guided;
+        self.e.arsenal(id).is_some_and(|a| a.launchers.iter().any(|l| guided.contains_key(&l.weapon) && (l.ready > 0 || l.reserve > 0)))
+    }
+
     /// Whether an order to this own unit can reach it now (always true without networks).
     pub fn reachable(&self, id: UnitId) -> bool {
         let cm = self.e.world.resource::<super::comms::Comms>();
@@ -290,6 +361,8 @@ impl Engine {
             Command::FormationGoto { formation, .. } | Command::FormationStop { formation } => self.world.resource::<super::Formations>().0
                 .get(formation as usize).and_then(|f| f.units.first()).and_then(|id| self.unit(*id)).is_some_and(|u| u.side == side),
             Command::SetSideRoe { side: s, .. } => s == side,
+            // Lot P11.9: the side's own picture requests.
+            Command::SpaceRequest { side: s, .. } => s == side,
             Command::BreakBridge { .. } => false,
             _ => self.unit(c.unit()).is_some_and(|u| u.side == side),
         };

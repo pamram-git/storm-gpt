@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 pub mod doctrine;
 pub mod plan;
 pub mod situation;
+pub mod space;
 use storm_core::engine::ai::{Commander, Level, SideView, Thought};
 
 /// National doctrine (E10 §5.1): how a task is carried out.
@@ -62,10 +63,16 @@ pub struct Brain {
     pub memory: situation::Memory,
     /// Theatre plan and missions (P8.5, P8.6).
     pub staff: plan::Staff,
+    /// Space: discretion, pictures, anti-satellite (lot P11.9).
+    pub space: space::SpaceAi,
 }
 
+/// Commander saved before lot P11.9 (no space state), read and converted.
+#[derive(Deserialize)]
+struct BrainV1 { side: u8, cfg: Config, calls: u64, memory: situation::Memory, staff: plan::Staff }
+
 impl Brain {
-    pub fn new(side: u8, cfg: Config) -> Brain { Brain { side, cfg, calls: 0, memory: situation::Memory::default(), staff: plan::Staff::default() } }
+    pub fn new(side: u8, cfg: Config) -> Brain { Brain { side, cfg, calls: 0, memory: situation::Memory::default(), staff: plan::Staff::default(), space: space::SpaceAi::default() } }
 
     /// Initial intelligence of the scenario: estimated enemy groups, remembered as if seen at
     /// the start, `count` units each at the centre, with `error` (m) of uncertainty.
@@ -114,6 +121,7 @@ impl Commander for Brain {
         gnss_jammers(view, &mut th);
         satcom_jammers(view, &mut th);
         counter_battery(view, &mut th);
+        self.space.think(view, self.cfg.difficulty, &mut self.memory, &mut th);
         th
     }
 
@@ -204,7 +212,13 @@ fn counter_battery(view: &SideView, th: &mut Thought) {
 }
 
 fn rebuild(side: u8, state: &[u8]) -> Result<Box<dyn Commander>, String> {
-    let b: Brain = bincode::deserialize(state).map_err(|e| format!("AI state of side {side}: {e}"))?;
+    let b: Brain = match bincode::deserialize::<Brain>(state) {
+        Ok(b) => b,
+        Err(e) => {
+            let o: BrainV1 = bincode::deserialize(state).map_err(|_| format!("AI state of side {side}: {e}"))?;
+            Brain { side: o.side, cfg: o.cfg, calls: o.calls, memory: o.memory, staff: o.staff, space: space::SpaceAi::default() }
+        }
+    };
     if b.side != side { return Err(format!("AI state of side {side} belongs to side {}", b.side)); }
     Ok(Box::new(b))
 }

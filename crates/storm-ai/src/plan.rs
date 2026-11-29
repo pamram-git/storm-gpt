@@ -323,9 +323,11 @@ impl Staff {
                 let jam = view.gnss_known(z.lat, z.lon, true);
                 let jammed = jam >= storm_core::engine::gnss::LOST_THRESHOLD;
                 let strike = matches!(kind, MissionKind::Strike { .. } | MissionKind::Sead { .. });
-                let reinforced = strike && jam >= 1.0;
+                // Lot P11.9 (point 8.9): only if the strike carries satellite-guided weapons.
+                let first = pick(&free, r, &z, size, &taken, jammed);
+                let reinforced = strike && jam >= 1.0 && first.iter().any(|u| view.gnss_armed(*u));
                 let size = if reinforced { size + 1 } else { size };
-                let mut c = pick(&free, r, &z, size, &taken, jammed);
+                let mut c = if reinforced { pick(&free, r, &z, size, &taken, jammed) } else { first };
                 // Fighters without a patrol to fly can sweep or escort; strikers can patrol only if no fighter is left.
                 if c.len() < size && r == Role::Fighter && matches!(kind, MissionKind::AirPatrol { .. }) { c.extend(pick(&free, Role::Striker, &z, size - c.len(), &taken, jammed)); }
                 if reinforced { gnss_note = Some("ai.gnss_strike"); }

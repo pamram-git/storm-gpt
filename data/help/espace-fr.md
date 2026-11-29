@@ -127,3 +127,11 @@ La fiche d'unité indique l'état **GNSS** des drones, des navires et des unité
 - **Brouillage des satellites d'observation** : un brouilleur de communications par satellite allumé (Tirada-2S) dans la scène d'une prise de vue (rayon de la scène plus sa portée) fait perdre ce passage, radar comme optique.
 - **Stations sol** (installation « Station sol de satellites » placée par le scénario) : si une partie des stations d'un camp est détruite ou hors service, ses produits arrivent **2 h** plus tard ; si toutes le sont, il n'en reçoit plus. Un camp sans station dans le scénario n'est pas concerné.
 - Le journal (filtre « Espace ») annonce les tirs, les satellites détruits et les prises de vue perdues.
+
+## L'IA et l'espace
+
+- **Discrétion** : pendant le passage d'un satellite d'observation ou d'écoute adverse qu'elle connaît, l'IA arrête ses unités terrestres sans mission ni contact et coupe leurs radars et leur radio, puis leur rend leur route et leurs émissions. En difficulté Expert à chaque passage, Vétéran un passage sur deux, Recrue jamais.
+- **Prises de vue** : l'IA demande des images de ses objectifs au début, puis des groupes ennemis qu'elle n'a pas revus depuis environ 6 h (4 demandes en attente au plus). Elle lit les produits comme le joueur.
+- **Brouilleurs** : elle allume ses brouilleurs GNSS et de communications par satellite face à une menace, et les éteint pour ses propres drones.
+- **Frappe en zone brouillée** : elle ajoute un avion à une frappe dans une zone de plein brouillage GNSS seulement si ses avions emportent des armes guidées par satellite.
+- **Antisatellite** : seulement en difficulté Expert et si le scénario autorise « tout » pour son camp ; elle vise le satellite d'observation adverse qui passe le plus souvent au-dessus du théâtre.

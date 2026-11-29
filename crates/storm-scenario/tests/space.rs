@@ -901,3 +901,84 @@ fn ground_stations_delay_then_stop_the_products() {
     let e2 = kill(&e, &st);
     assert_eq!(e2.station_delay(0), None);
 }
+
+/// Lot P11.9: a red AI commander (difficulty given) with a column on the move and a Nudol,
+/// blue imaging satellites passing; rule "space weapons" given.
+fn ai_space_world(difficulty: &str, roe: &str) -> (storm_scenario::file::Loaded, storm_core::engine::UnitId, storm_core::engine::UnitId) {
+    let t = format!("[scenario]\nname = \"ai space\"\nstart = \"2027-06-15T06:00:00Z\"\nseed = 4\n\
+        [space]\nroe = {{ red = \"{roe}\" }}\n\
+        [[ai]]\nside = \"red\"\ndoctrine = \"russie\"\nprofile = \"methodique\"\ndifficulty = \"{difficulty}\"\n\
+        [[ai.intel]]\nlat = 53.0\nlon = 23.0\ndomain = \"land\"\n\
+        [[unit]]\nname = \"Truck\"\nplatform = \"dbs:ground:9p78-1\"\nside = \"red\"\nlat = 54.70\nlon = 20.50\n\
+        [[unit]]\nname = \"Nudol\"\nplatform = \"dbs:ground:nudol\"\nside = \"red\"\nlat = 54.72\nlon = 20.55\n\
+        [[unit]]\nname = \"Leopard\"\nplatform = \"dbs:ground:leopard-2a6\"\nside = \"blue\"\nlat = 53.0\nlon = 23.0\n");
+    let l = load_with(&t, &base(), LoadOptions { space: true }).unwrap();
+    let id = |n: &str| storm_core::engine::UnitId(*l.names.iter().find(|(_, v)| v.as_str() == n).unwrap().0);
+    let (a, b) = (id("Truck"), id("Nudol"));
+    (l, a, b)
+}
+
+#[test]
+fn ai_hides_its_ground_units_during_enemy_passes() {
+    use storm_core::engine::{Command, Task};
+    use storm_core::time::Tick;
+    let (l, truck, _) = ai_space_world("expert", "interdites");
+    let mut e = l.engine;
+    e.submit(Command::Goto { unit: truck, lat: 54.20 * storm_core::math::DEG, lon: 21.80 * storm_core::math::DEG, speed: 15.0 });
+    // The first pass of a blue imaging satellite known to red.
+    let now = e.now_unix();
+    let p = e.known_passes(Some(1)).into_iter().filter(|p| e.space().sats[p.sat as usize].family() == "isr" && e.space().sats[p.sat as usize].side == Some(0) && p.aos > now + 120.0)
+        .min_by(|a, b| a.aos.total_cmp(&b.aos)).expect("a blue pass");
+    let at = |u: f64| Tick(((u - now) / storm_core::time::TICK_S) as u64 + e.tick().0);
+    let (mid, after) = (at(0.5 * (p.aos + p.los)), at(p.los + 120.0));
+    e.run_until(mid);
+    let u = e.unit(truck).unwrap();
+    assert!(matches!(u.task, Task::Idle), "stopped during the pass: {:?}", u.task);
+    assert!(e.decisions().iter().any(|d| d.text.contains("ai.space_hide")));
+    e.run_until(after);
+    let u = e.unit(truck).unwrap();
+    assert!(matches!(u.task, Task::Goto { .. } | Task::Drive { .. }), "on its way again: {:?}", u.task);
+}
+
+#[test]
+fn ai_fires_its_anti_satellite_only_at_expert_with_the_rule_everything() {
+    use storm_core::time::Tick;
+    for (diff, roe, expect) in [("expert", "tout", true), ("veteran", "tout", false), ("expert", "reversibles", false)] {
+        let (l, _, nudol) = ai_space_world(diff, roe);
+        let mut e = l.engine;
+        e.run_until(Tick(100 * 120));
+        let ordered = e.counter_space().orders.iter().any(|o| o.unit == nudol);
+        assert_eq!(ordered, expect, "{diff} {roe}");
+    }
+}
+
+#[test]
+fn ai_asks_its_satellites_for_pictures_of_stale_enemies() {
+    use storm_core::time::Tick;
+    let (l, _, _) = ai_space_world("veteran", "interdites");
+    let mut e = l.engine;
+    assert!(e.side_can_image(1), "red has imaging satellites");
+    // The scenario intelligence on blue is fresh at the start: no request before 6 h.
+    e.run_until(Tick(100 * 3600 * 5));
+    assert_eq!(e.space_intel().requests.iter().filter(|r| r.side == 1).count(), 0);
+    e.run_until(Tick(100 * 3600 * 7));
+    let reqs: Vec<_> = e.space_intel().requests.iter().filter(|r| r.side == 1).collect();
+    assert!(!reqs.is_empty() && reqs.len() <= 4, "{}", reqs.len());
+    assert!(reqs.iter().any(|r| storm_core::engine::motion::distance(r.lat, r.lon, 53.0 * storm_core::math::DEG, 23.0 * storm_core::math::DEG) < 1000.0));
+    assert!(e.decisions().iter().any(|d| d.text.contains("ai.space_request")));
+}
+
+#[test]
+fn ai_counts_only_satellite_guided_weapons_for_a_jammed_strike() {
+    // Lot P11.9, point 8.9: an F-16 with GBU-31 is "satellite-armed", one with AIM-120 only is not.
+    let t = "[scenario]\nname = \"gnss armed\"\nstart = \"2027-06-15T10:00:00Z\"\nseed = 1\n\
+        [[unit]]\nname = \"A\"\nplatform = \"dbs:aircraft:f-16c-block-52\"\nside = \"blue\"\nlat = 52.0\nlon = 18.0\nalt_m = 6000\nspeed_kt = 400\n\
+        stores = [{ weapon = \"dbs:munition:gbu-31\", count = 2 }]\n\
+        [[unit]]\nname = \"B\"\nplatform = \"dbs:aircraft:f-16c-block-52\"\nside = \"blue\"\nlat = 52.0\nlon = 18.1\nalt_m = 6000\nspeed_kt = 400\n\
+        stores = [{ weapon = \"dbs:munition:aim-120c\", count = 4 }]\n";
+    let l = load_with(t, &base(), LoadOptions { space: true }).unwrap();
+    let id = |n: &str| storm_core::engine::UnitId(*l.names.iter().find(|(_, v)| v.as_str() == n).unwrap().0);
+    let v = storm_core::engine::ai::SideView::new(&l.engine, 0);
+    assert!(v.gnss_armed(id("A")));
+    assert!(!v.gnss_armed(id("B")));
+}
