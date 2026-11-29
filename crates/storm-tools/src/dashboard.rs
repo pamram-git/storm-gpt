@@ -5,6 +5,7 @@
 //! The data travel inside the page as JSON compressed with raw DEFLATE and encoded in base64; the
 //! page inflates them with the browser's `DecompressionStream`. Nothing is fetched: the page works
 //! offline, opened from the disk. No clock is read: the same files give the same page.
+//! Style: the STORM graphite charter (graphite night, graphite day), with its fonts and logo embedded.
 
 use serde_json::{json, Map, Value as Json};
 use std::path::Path;
@@ -12,6 +13,11 @@ use toml::Table;
 
 /// The page, with `__DB_BLOB__` where the data go.
 const TEMPLATE: &str = include_str!("dashboard.html");
+/// Fonts and logo of the STORM graphite charter, shared with the technical data sheet.
+const FONT_PLEX_400: &[u8] = include_bytes!("../../../tools/datasheet/assets/fonts/IBMPlexSansCondensed-Regular.woff2");
+const FONT_PLEX_600: &[u8] = include_bytes!("../../../tools/datasheet/assets/fonts/IBMPlexSansCondensed-SemiBold.woff2");
+const FONT_MICHROMA: &[u8] = include_bytes!("../../../tools/datasheet/assets/fonts/michroma-400.woff2");
+const LOGO_PATH: &str = include_str!("../../../tools/datasheet/assets/logo-path.txt");
 
 /// Folders of storm-dbs shown, in order: (folder, kind of object).
 pub const FOLDERS: [(&str, &str); 12] = [
@@ -103,7 +109,12 @@ pub fn base64(bytes: &[u8]) -> String {
 pub fn page(root: &Path) -> Result<(String, usize, usize), String> {
     let raw = serde_json::to_vec(&data(root)?).map_err(|e| e.to_string())?;
     let packed = miniz_oxide::deflate::compress_to_vec(&raw, 9);
-    let html = TEMPLATE.replacen("__DB_BLOB__", &base64(&packed), 1);
+    let html = TEMPLATE
+        .replacen("__FONT_PLEX_400__", &base64(FONT_PLEX_400), 1)
+        .replacen("__FONT_PLEX_600__", &base64(FONT_PLEX_600), 1)
+        .replacen("__FONT_MICHROMA__", &base64(FONT_MICHROMA), 1)
+        .replacen("__LOGO__", LOGO_PATH.trim(), 1)
+        .replacen("__DB_BLOB__", &base64(&packed), 1);
     Ok((html, raw.len(), packed.len()))
 }
 
@@ -124,5 +135,6 @@ mod tests {
         let packed = miniz_oxide::deflate::compress_to_vec(raw, 9);
         assert_eq!(miniz_oxide::inflate::decompress_to_vec(&packed).unwrap(), raw);
         assert!(TEMPLATE.contains("__DB_BLOB__") && TEMPLATE.contains("deflate-raw"));
+        for k in ["__FONT_PLEX_400__", "__FONT_PLEX_600__", "__FONT_MICHROMA__", "__LOGO__"] { assert_eq!(TEMPLATE.matches(k).count(), 1, "{k}"); }
     }
 }
