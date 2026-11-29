@@ -12,7 +12,7 @@
                                              (photos and credits next to the executables)
     6. prints the version of what was built
   Options:
-    -Check    : also runs the reference bench, the demo and the twelve built-in scenarios (5 min), one with space on,
+    -Check    : also runs the reference bench, the demo and the thirteen built-in scenarios (5 min), one with space on,
                 and compares their fingerprints with the container's
     -Archive  : copies the three executables to STORM\versions\v<version>\ on pCloud
     -NoPull   : builds the local copy as it is
@@ -41,7 +41,7 @@ $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = 'fe917e3fab6870d9'; 'espace-baltique' = '6c5df88a57a909a5'; 'frappe-antinavire' = '9f2a819dbf71d24a'; 'frappe-mixte' = 'a8a2858da1fe8483'
   'groupe-aeronaval' = '9b16557bae9a0685'; 'ia-kaliningrad' = 'ffff5b2513b7bafc'; 'raid-baltique' = 'ac2a0ae017bab70f'
   'raid-sebastopol' = 'c1216e6187e322fa'; 'reseaux-baltique' = '41fe6aec3083e303'; 'suwalki-bataillon' = '4bf4ea380ba995d7'
-  'test-ia-contre-ia' = '1a697b8845fcc2dd'; 'tempete-baltique' = 'a624a34ac3618e31'
+  'test-ia-contre-ia' = '1a697b8845fcc2dd'; 'tempete-baltique' = 'a624a34ac3618e31'; 'crise-baltique' = 'cb199a540c49f264'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
 $SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '5e9d495ebeaf1413'; 'espace-baltique' = 'a4213a0c500b0596'; 'tempete-baltique' = '57d5f559a713369a'; 'raid-sebastopol' = 'e8782250f3c6e0ab' }
@@ -57,6 +57,8 @@ $WarningHash = '8254546bf2302397'
 $CounterHash = 'e2358b70d0a172b1'
 # End-of-lot demonstration of P11 (lot P11.10): scenario espace-baltique, space on and off (storm space-demo).
 $SpaceDemoHash = 'ce2596247e7f3252'
+# End-of-lot demonstration of P12 (lot P12.8): scenario crise-baltique, 8 h, scripted blue against the AI (storm geo-demo).
+$GeoDemoHash = 'fd2edd87bdb4b60a'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 function Run($exe, [string[]]$arguments) {
@@ -226,6 +228,14 @@ try {
     else {
       $got = if ($text -match 'fingerprint ([0-9a-f]+)') { $Matches[1] } else { '?' }
       Write-Host ("  {0,-22} {1}  ÉCART (attendue {2})" -f 'space-demo', $got, $SpaceDemoHash) -ForegroundColor Red; $ok = $false
+    }
+
+    Step 'Démonstration géopolitique (storm geo-demo)'
+    $text = (& (Join-Path $bin 'storm.exe') geo-demo $Base (Join-Path $Root 'data\scenarios\crise-baltique.toml')) -join "`n"
+    if ($text -match "fingerprint $GeoDemoHash") { Write-Host ("  {0,-22} {1}  ok" -f 'geo-demo', $GeoDemoHash) -ForegroundColor Green }
+    else {
+      $got = if ($text -match 'fingerprint ([0-9a-f]+)') { $Matches[1] } else { '?' }
+      Write-Host ("  {0,-22} {1}  ÉCART (attendue {2})" -f 'geo-demo', $got, $GeoDemoHash) -ForegroundColor Red; $ok = $false
     }
 
     if (Test-Path $Base) {

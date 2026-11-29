@@ -627,6 +627,70 @@ fn counterspace_demo(args: &[String]) -> Result<(), String> {
 /// `storm space-demo <base> [scenario]` (lot P11.10): the seven points of the end-of-lot
 /// demonstration (fiche P11 §4) on `data/scenarios/espace-baltique.toml`, then the same run with
 /// space off (cost of the space functions). Prints each point and a fingerprint.
+/// End-of-lot demonstration of P12 (lot P12.8): « Crise sur la Baltique », 8 h. Blue (scripted
+/// player) launches a cyber reconnaissance and a network cut, orders one attack in crisis (an
+/// overstep) and asks to escalate twice; red is the opportunist expert AI. Prints the levels, gauges,
+/// cyber operations, scenario events and the end, then a fingerprint.
+fn geo_demo(args: &[String]) -> Result<(), String> {
+    use storm_core::engine::geopol::GeoKind;
+    use storm_core::engine::cyber::OpState;
+    use storm_core::engine::Command;
+    let base = load_base(&args[2]);
+    let path = args.get(3).cloned().unwrap_or_else(|| "data/scenarios/crise-baltique.toml".into());
+    let text = std::fs::read_to_string(&path).map_err(|e| format!("{path}: {e}"))?;
+    let t0 = now();
+    let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space: false, geopolitics: true })?;
+    let mut e = l.engine;
+    let tk = |t: Tick| { let s = (t.0 as f64 * TICK_S) as u64; format!("H+{}:{:02}", s / 3600, (s % 3600) / 60) };
+    let at = |h: f64| Tick((h * 3600.0 / TICK_S) as u64);
+    let reds = |e: &storm_core::engine::Engine| { let mut v: Vec<(u32, storm_core::engine::UnitId)> = e.picture(0).tracks.values().filter(|tr| e.unit(tr.src).is_some_and(|u| u.side == 1 && u.alive)).map(|tr| (tr.contact, tr.src)).collect(); v.sort(); v };
+    // H+0:15: cyber reconnaissance and network cut on the first red contacts.
+    e.run_until(at(0.25));
+    let r = reds(&e);
+    for (kind, c) in [(0u8, r.first()), (1u8, r.get(1))] { if let Some((c, _)) = c { e.submit(Command::CyberStart { side: 0, kind, contact: *c }); } }
+    // H+0:20: an attack ordered in crisis (above the allowed level 1): an overstep.
+    e.run_until(at(1.0 / 3.0));
+    let mut attack = String::from("no red contact to attack");
+    let r = reds(&e);
+    'pick: for (c, _) in r.iter().rev() {
+        let d = |u: &storm_core::engine::Unit| e.picture(0).tracks.get(c).map_or(f64::MAX, |tr| storm_core::engine::motion::distance(u.lat, u.lon, tr.lat, tr.lon));
+        let mut own: Vec<_> = e.units().into_iter().filter(|u| u.side == 0 && u.alive && u.alt < 100.0 && e.can_attack(u.id, *c)).collect();
+        own.sort_by(|a, b| d(a).total_cmp(&d(b)).then(a.id.cmp(&b.id)));
+        if let Some(s) = own.first() { e.submit(Command::Attack { unit: s.id, contact: *c }); attack = format!("attack ordered in crisis on contact {c}"); break 'pick; }
+    }
+    // H+0:30 and H+2:00: escalation requests (each answered 1 h later).
+    e.run_until(at(0.5));
+    e.submit(Command::RequestEscalation { side: 0 });
+    e.run_until(at(2.0));
+    e.submit(Command::RequestEscalation { side: 0 });
+    e.run_until(at(8.0));
+    let g = e.geopolitics().clone();
+    println!("Crise sur la Baltique, 8 h simulated, geopolitics on ({:.1} s)", t0.elapsed().as_secs_f64());
+    let line = |side: u8| -> String {
+        g.events.iter().filter(|ev| ev.side == side && matches!(ev.kind, GeoKind::Requested | GeoKind::Granted | GeoKind::Refused | GeoKind::Overstep | GeoKind::Reciprocal | GeoKind::Neutral))
+            .map(|ev| format!("{} {:?} {}", tk(ev.tick), ev.kind, ev.level)).collect::<Vec<_>>().join(", ")
+    };
+    println!("1. Escalation, blue: {}", line(0));
+    println!("   red (AI): {}", line(1));
+    println!("   {attack}; levels now blue {} red {}; oversteps blue {} red {}", g.sides[0].allowed, g.sides[1].allowed, g.sides[0].oversteps, g.sides[1].oversteps);
+    for (s, name) in [(0usize, "blue"), (1, "red")] {
+        let v = g.sides[s].gauges;
+        println!("2. Gauges {name}: legitimacy {:.1}, opinion {:.1}, cohesion {:.1} (political score {:.1})", v[0], v[1], v[2], g.sides[s].score());
+    }
+    let cy = e.cyber();
+    for (s, name) in [(0u8, "blue"), (1, "red")] {
+        let ops: Vec<String> = cy.ops.iter().filter(|o| o.side == s).map(|o| format!("{:?} {}{}{}", o.kind, match o.state { OpState::Active { .. } => "active", OpState::Failed => "failed", OpState::Ended => "ended", OpState::Preparing => "preparing", OpState::Cancelled => "cancelled", OpState::Void => "void" },
+            if o.detected { " detected" } else { "" }, if o.attributed == Some(true) { " attributed" } else { "" })).collect();
+        println!("3. Cyber {name} (posture {}): {}", cy.posture[s as usize], if ops.is_empty() { "none".into() } else { ops.join(", ") });
+    }
+    let fired: Vec<String> = g.scenario_events.iter().map(|ev| format!("{} {}", ev.name, ev.fired.map_or("—".to_string(), tk))).collect();
+    println!("4. Scenario events: {}", fired.join(" ; "));
+    println!("   Sweden {}", if g.territory[0].countries.iter().any(|c| c == "SE") { "joined blue" } else { "neutral" });
+    println!("5. End: {}", e.ended().map_or("not reached".to_string(), |r| format!("{:?} at {}", r.reason, tk(r.tick))));
+    println!("fingerprint {:016x}", e.fingerprint());
+    Ok(())
+}
+
 fn space_demo(args: &[String]) -> Result<(), String> {
     use storm_core::engine::{counterspace::AsatState, intel::{Outcome, ReqState, Sensor}, satcom::SatEventKind, weapons::{Aim, Event, Loss}, Command, UnitId};
     use storm_core::math::DEG;
@@ -1292,6 +1356,7 @@ fn main() {
         Some("scenario") if args.len() >= 4 => if let Err(e) = scenario_run(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("passes") if args.len() >= 4 => if let Err(e) = passes(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("gnss-demo") if args.len() >= 3 => if let Err(e) = gnss_demo(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("geo-demo") if args.len() >= 3 => if let Err(e) = geo_demo(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("space-demo") if args.len() >= 3 => if let Err(e) = space_demo(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("counterspace-demo") if args.len() >= 3 => if let Err(e) = counterspace_demo(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("warning-demo") if args.len() >= 3 => if let Err(e) = warning_demo(&args) { eprintln!("{e}"); std::process::exit(1); },

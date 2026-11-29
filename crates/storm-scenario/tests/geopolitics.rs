@@ -519,3 +519,19 @@ fn the_ai_with_geopolitics_resumes_bit_for_bit() {
     run(&mut c, 3600 * 100);
     assert_eq!(a.fingerprint(), c.fingerprint());
 }
+
+#[test]
+fn the_crisis_scenario_loads_with_its_events_and_fires_the_ultimatum() {
+    let b = base();
+    let src = include_str!("../../../data/scenarios/crise-baltique.toml");
+    let mut e = load_with(src, &b, ON).unwrap().engine;
+    let g = e.geopolitics();
+    assert!(g.enabled);
+    assert_eq!([g.sides[0].allowed, g.sides[1].allowed], [1, 1]);
+    let names: Vec<&str> = g.scenario_events.iter().map(|s| s.name.as_str()).collect();
+    assert_eq!(names, ["Ultimatum", "Seconde compagnie", "La Suède s'engage", "Médiation"]);
+    run(&mut e, 95 * 60 * 100);
+    let g = e.geopolitics();
+    assert!(g.scenario_events[0].fired.is_some(), "the ultimatum fires at H+1:30");
+    assert!(g.scenario_events[1].fired.is_none());
+}
