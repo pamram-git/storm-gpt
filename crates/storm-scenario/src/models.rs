@@ -261,7 +261,9 @@ pub fn radar_model_phys(s: &storm_data::Sensor) -> Option<SensorModel> {
     if !k.starts_with("radar") { return None; }
     let range = s.range_max.as_ref().map(|r| r.value).filter(|r| *r > 0.0)?;
     let airborne = k.contains("airborne-fire-control") || k.contains("airborne-multimode");
-    let domains = if k.contains("surface-targeting") { SURFACE } else if k.contains("ground-surveillance") { SURFACE | LAND }
+    // A ground air-search radar (air defence: Patriot, S-400, SAMP/T…) sees aircraft and
+    // munitions; a ground surveillance radar (battlefield) sees vehicles and boats.
+    let domains = if k.contains("surface-targeting") { SURFACE } else if k.contains("ground-air-search") { AIR } else if k.contains("ground-surveillance") { SURFACE | LAND }
         else if k.contains("acquisition") { AIR } else { AIR | SURFACE };
     // Lot P10.97: a published ground moving target mode adds the vehicles that move.
     let domains = if k.contains("-gmti") { domains | LAND } else { domains };
