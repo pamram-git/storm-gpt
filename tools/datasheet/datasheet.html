@@ -94,7 +94,7 @@ details.more>summary span{font-weight:400;color:var(--muted);font-size:14px;marg
 details.more>ul.spec{margin:0 14px 12px}
 summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 /* domain index */
-.dix{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:8px}
+.dix{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:8px}
 .dix a{background:var(--raise);padding:12px 14px;text-decoration:none;color:var(--ink);display:block;min-height:44px}
 .dix a b{display:block;color:var(--head);font-weight:600}
 .dix a span{font-size:13px;color:var(--muted)}
@@ -212,7 +212,7 @@ section,figure,.card,tr{break-inside:avoid}
 <svg class="logo" viewBox="-40 -40 2009 312" role="img" aria-label="STORM"><path d="__LOGO__" fill="currentColor" fill-rule="evenodd"/></svg>
 <div class="kicker">Technical data sheet · version {{version}}</div>
 <h1>Theater warfare, computed from physics and published data</h1>
-<p class="lede">STORM (Simulation of Theater Operations, Realistic &amp; Multidomains) runs a joint campaign in space, in the air, on land, at sea and under the sea on a single clock. Detection, flight, penetration and damage come from physical models fed by a sourced equipment database, and every run replays bit for bit.</p>
+<p class="lede">STORM (Simulation of Theater Operations, Realistic &amp; Multidomains) runs a joint campaign in space, in the air, on land, at sea and under the sea on a single clock, under political constraints. Detection, flight, penetration and damage come from physical models fed by a sourced equipment database, and every run replays bit for bit.</p>
 <div class="figs">
 <div><b>2 × 1,000</b><span>units in one theater, AI against AI, in a built-in scenario</span></div>
 <div><b>{{bench_speed}}× real time</b><span>{{bench_units}} units on a 32-thread desktop</span></div>
@@ -252,7 +252,7 @@ section,figure,.card,tr{break-inside:avoid}
 <div class="card"><h3>For analysts and wargame designers <span>professional use</span></h3>
 <ul class="ticks"><li>assumptions you can trace to a source or a model, value by value</li><li>deterministic runs: a result can be replayed, checked and compared</li><li>an AI that sees only what its side knows and logs the reason for each decision</li><li>a headless command line for batch runs, benches and checks</li></ul></div>
 <div class="card"><h3>For wargamers <span>the game</span></h3>
-<ul class="ticks"><li>a living theater: two AIs, day and night, weather fronts, satellites overhead</li><li>real platforms, each with its photograph, sensors, weapons and armor</li><li>uncertainty that comes from the sensors, not from hidden dice</li><li>missions to plan, orders that take time, ships that burn and flood</li></ul></div>
+<ul class="ticks"><li>a living theater: two AIs, day and night, weather fronts, satellites overhead, a crisis that can escalate</li><li>real platforms, each with its photograph, sensors, weapons and armor</li><li>uncertainty that comes from the sensors, not from hidden dice</li><li>missions to plan, orders that take time, ships that burn and flood</li></ul></div>
 </div>
 </div></section>
 
@@ -271,10 +271,10 @@ section,figure,.card,tr{break-inside:avoid}
 <li><b>Time</b><span>pause; compression ×1, ×2, ×5, ×15, ×30, ×60 and as fast as the machine allows; run until a given time; automatic stops on events of your choice (new contact, missile launch, enemy satellite overhead…)</span></li>
 <li><b>Orders</b><span>go to, attack, attack with a chosen weapon, hold fire, leave a mission; speed and heading by the unit card; rules of engagement per side, per domain and per unit; emission control from silent to all active</span></li>
 <li><b>Missions</b><span>combat air patrol, sweep, strike, escort, suppression of air defenses, reconnaissance, air resupply; surface and anti-submarine patrol, mine laying, replenishment at sea; land attack, defense, delaying action; delayed departures for second waves</span></li>
-<li><b>Windows</b><span>unit card, order of battle, contacts, engagement log, missions, objectives and phases, doctrine and rules of engagement, unit reasoning, formation view, losses, space; command palette (Ctrl+K) for every action</span></li>
+<li><b>Windows</b><span>unit card, order of battle, contacts, engagement log, missions, objectives and phases, doctrine and rules of engagement, unit reasoning, formation view, losses, space, geopolitics and cyber; command palette (Ctrl+K) for every action</span></li>
 <li><b>Map</b><span>offline MapLibre map with relief, 3D view and globe; APP-6 or NTDS symbols; graphite night and day themes; English or French</span></li>
 <li><b>Editors</b><span>scenario, missions, formations, objectives, weather; forces from the database, air bases with stocks, AI settings, ends</span></li>
-<li><b>Debriefing</b><span>verdict, objectives, losses, engagement log, and the AI's intentions revealed</span></li>
+<li><b>Debriefing</b><span>verdict, military and political scores, objectives, losses, engagement log, and the AI's intentions revealed</span></li>
 </ul>
 </div>
 <figure>
@@ -292,11 +292,13 @@ section,figure,.card,tr{break-inside:avoid}
 <a href="#d-land"><b>Land</b><span>armor, fire, terrain, roads</span></a>
 <a href="#d-naval"><b>Naval</b><span>compartments, mines, carriers</span></a>
 <a href="#d-air"><b>Air</b><span>energy model, fuel, bases</span></a>
-<a href="#d-space"><b>Space</b><span>orbits, passes, imaging</span></a>
+<a href="#d-space"><b>Space</b><span>orbits, imaging, GNSS, warning</span></a>
 <a href="#d-c2"><b>Command</b><span>networks, delays, formations</span></a>
 <a href="#d-ew"><b>Electronic warfare</b><span>jamming, emissions, listening</span></a>
 <a href="#d-log"><b>Logistics</b><span>fuel, stocks, resupply</span></a>
 <a href="#d-ai"><b>AI</b><span>three levels, honest</span></a>
+<a href="#d-geo"><b>Geopolitics</b><span>escalation, gauges, cyber</span></a>
+<a href="#d-env"><b>Environment</b><span>relief, weather, sea, sky</span></a>
 </div>
 
 <div class="dom grid2" id="d-sensors">
@@ -455,7 +457,11 @@ section,figure,.card,tr{break-inside:avoid}
 <li><b>Passes</b><span>above 10° over the theater, for the next 24 hours, with overflight warnings</span></li>
 <li><b>Imaging</b><span>requests over an area at three priorities; quotas per satellite and per pass; clouds stop optics</span></li>
 <li><b>Listening</b><span>electronic intelligence by link budget on every pass; ocean surveillance by radar along the ground track</span></li>
-<li><b>Switch</b><span>space can be turned off in the options; it costs a fraction of a second at load</span></li>
+<li><b>Navigation</b><span>GPS and GLONASS quality over the theater; jammers and spoofers degrade satellite-guided weapons, drones and ships, which fall back on inertial drift</span></li>
+<li><b>Satellite communications</b><span>coverage per side; terminals cut by jammers; a drone that loses its link returns to base</span></li>
+<li><b>Early warning</b><span>ballistic launches seen from geostationary orbit: warning to missile defense, launch point located for counter-battery fire</span></li>
+<li><b>Counter-space</b><span>direct-ascent anti-satellite missile, dazzling laser, jamming of observation satellites, ground stations that can be struck; all under a space rule of engagement</span></li>
+<li><b>Switch</b><span>space can be turned off in the options; it costs about 4 % of computing time on the largest built-in scenario</span></li>
 </ul>
 <details class="more"><summary>Technical detail <span>models and parameters</span></summary>
 <ul class="spec">
@@ -593,6 +599,34 @@ section,figure,.card,tr{break-inside:avoid}
 </div>
 </div>
 
+<div class="dom grid2" id="d-geo">
+<div>
+<h3 class="t">Geopolitics and cyber</h3>
+<p class="lede">A theater campaign starts as a crisis. Each side climbs an escalation ladder on political authority, and what it does before it is allowed costs it legitimacy, opinion and allies.</p>
+<ul class="spec">
+<li><b>Ladder</b><span>four levels per side: crisis, limited conflict, open conflict, deep strikes; each level caps rules of engagement, strikes on enemy territory, space weapons and cyber effects; nuclear use is out of scope</span></li>
+<li><b>Authority</b><span>a step up is requested and granted after a political delay set by the scenario, refused when legitimacy is too low; a step down is immediate</span></li>
+<li><b>Overstepping</b><span>automatic fire stays within the allowed level; only an explicit order can go beyond it. It is executed, logged and paid for, and it frees the adversary to the level reached at once</span></li>
+<li><b>Gauges</b><span>international legitimacy, national opinion, cohesion of alliances; moved by losses, objectives, oversteps, strikes on neutral countries, attributed cyber operations and a menu of non-military decisions</span></li>
+<li><b>Consequences</b><span>political defeat, allies holding fire, reinforcements, a neutral country joining a side, scripted ultimatums and mediation; a political score beside the military one</span></li>
+<li><b>Cyber</b><span>abstract operations at rule level, never real methods: reconnaissance, network cut, command jamming, radar neutralisation, air-base paralysis, delay of space products; preparation, chance of success, detection, attribution, defensive posture</span></li>
+</ul>
+<details class="more"><summary>Technical detail <span>models and parameters</span></summary>
+<ul class="spec">
+<li><b>Territories</b><span>Natural Earth 1:10 million borders (de facto view) clipped to the theater, countries assigned to the sides from their units and alliances, a 0.01° grid to judge where each shot lands</span></li>
+<li><b>Acts</b><span>every engagement is given the level it requires: munitions always, return fire in a crisis, forces outside their territory at 2, on their territory at 3, fixed installations and anti-satellite weapons at 4; a neutral country is always an overstep</span></li>
+<li><b>Cyber draws</b><span>success 60 % less 20 points per repeat on the same target within 24 h; detection 50 % of successes and 70 % of failures; attribution 60 % four hours later; only an attributed operation counts for escalation</span></li>
+<li><b>AI</b><span>the same tools; it asks to escalate according to its profile, never oversteps, takes decisions of the menu and runs cyber operations at the higher difficulties</span></li>
+<li><b>Cost</b><span>computed every 10 s on its own random stream; about 4 % of computing time on the largest built-in scenario; off, nothing changes, bit for bit</span></li>
+</ul></details>
+</div>
+<div class="card corner">
+<h3>Crossing the line</h3>
+<p>In the built-in crisis scenario, a player who orders an attack while still in crisis sees it carried out, then pays: legitimacy falls, the adversary is cleared at once to the level just reached, and a neutral country weighs which side to join. Waiting for authority is slower, and politically far cheaper.</p>
+<p class="proof"><b>Proof</b>in the reference run of the crisis scenario, the AI side never oversteps; the player's single overstep leaves its legitimacy at 43 against 60 for the adversary after 8 hours.</p>
+</div>
+</div>
+
 <div class="dom" id="d-env">
 <h3 class="t">Environment and geography</h3>
 <div class="grid3">
@@ -666,6 +700,7 @@ section,figure,.card,tr{break-inside:avoid}
 <li><b>European and Russian equipment.</b> {{platforms}} platforms; the base grows by sourced lots.</li>
 <li><b>Equipment names in their source language.</b> Translated names and descriptions come with the multilingual release.</li>
 <li><b>Replay viewer.</b> Replay is verified in the engine; the viewer in the application is still to come.</li>
+<li><b>Geopolitics and cyber at rule level.</b> Cyber operations are abstract game rules, never real methods; no negotiated cease-fire; nuclear use out of scope.</li>
 <li><b>Space, version 1.</b> No debris, no co-orbital anti-satellite weapons, no launches; satellites tasked through a national authority.</li>
 <li><b>Naval.</b> No capsizing; mine hunting but no sweeping.</li>
 <li><b>Flight.</b> Point-mass energy model, not six degrees of freedom; helicopters on a simpler model.</li>
@@ -680,7 +715,7 @@ section,figure,.card,tr{break-inside:avoid}
 <h2>Specifications</h2>
 <ul class="spec">
 <li><b>Level</b><span>theater-level joint operations, from the theater commander down to the single platform</span></li>
-<li><b>Domains</b><span>space, air, land, sea surface, subsurface; electronic warfare across all</span></li>
+<li><b>Domains</b><span>space, air, land, sea surface, subsurface; electronic warfare across all; geopolitics and cyber on top</span></li>
 <li><b>Scale</b><span>2 × 1,000 units AI against AI in a built-in scenario; bench of {{bench_units}} units at {{bench_speed}}× real time</span></li>
 <li><b>Reference machine</b><span>Intel Core i9-14900KF (32 threads), 64 GB, Windows</span></li>
 <li><b>Time</b><span>integer ticks of 10 ms; platforms 10 Hz, sensors 1 Hz, munitions 0.1 s; compression ×1 to ×60 and maximum</span></li>
@@ -695,7 +730,7 @@ section,figure,.card,tr{break-inside:avoid}
 <li><b>Saves</b><span>versioned compressed binary with the journal of orders</span></li>
 <li><b>Geography</b><span>OpenStreetMap through Protomaps; Copernicus DEM 30 and 90 m; ESA WorldCover 10 m; Copernicus Marine ocean reanalyses</span></li>
 <li><b>Orbits</b><span>public element sets from CelesTrak</span></li>
-<li><b>Tools</b><span>headless command line: benches, scenarios without display, missile kinematics, routes, satellite passes, intelligence runs</span></li>
+<li><b>Tools</b><span>headless command line: benches, scenarios without display, missile kinematics, routes, satellite passes, intelligence, space and geopolitics demonstrations</span></li>
 </ul>
 </div></section>
 
@@ -718,7 +753,7 @@ section,figure,.card,tr{break-inside:avoid}
 </main>
 
 <footer class="band"><div class="in">
-<p>STORM version {{version}}, {{date}}. Developed and published by StormEngine. All rights reserved. Figures on this sheet are generated from the engine's tests, benches and database reports at this version; screens are taken from the application. Map data © OpenStreetMap contributors; elevation and land cover © Copernicus and ESA; ocean data Copernicus Marine; orbital elements from CelesTrak. Platform photographs: Wikimedia Commons, credited in the application.</p>
+<p>STORM version {{version}}, {{date}}. Developed and published by StormEngine. All rights reserved. Figures on this sheet are generated from the engine's tests, benches and database reports at this version; screens are taken from the application. Map data © OpenStreetMap contributors; elevation and land cover © Copernicus and ESA; ocean data Copernicus Marine; orbital elements from CelesTrak; borders from Natural Earth. Platform photographs: Wikimedia Commons, credited in the application.</p>
 </div></footer>
 
 <script>
