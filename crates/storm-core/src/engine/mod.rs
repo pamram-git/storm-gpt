@@ -252,6 +252,8 @@ pub enum Command {
     CyberStart { side: u8, kind: u8, contact: u32 },
     /// Cancel a cyber operation still in preparation (lot P12.4).
     CyberCancel { id: u32 },
+    /// Defensive cyber posture of a side: 0 normal, 1 reinforced, 2 maximum (lot P12.5).
+    SetCyberPosture { side: u8, level: u8 },
 }
 
 impl Command {
@@ -269,7 +271,7 @@ impl Command {
             | Command::DefineMission { .. } | Command::DefineResupply { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. }
             | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatCancel { .. }
             | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
-            | Command::CyberStart { .. } | Command::CyberCancel { .. } => UnitId(u32::MAX),
+            | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } => UnitId(u32::MAX),
         }
     }
 }
@@ -1469,6 +1471,9 @@ impl Engine {
         if let Command::CyberCancel { id } = c {
             return self.cyber_cancel(id);
         }
+        if let Command::SetCyberPosture { side, level } = c {
+            return self.set_cyber_posture(side, level);
+        }
         if let Command::DefineObjective { id, side, kind, value, phase } = c {
             if id >> 24 != u32::from(side) || id & missions::PLAYER_OBJECTIVE == 0 || !value.is_finite() { return false; }
             if let missions::PlayerObjective::Protect { unit } = kind && !self.unit(unit).is_some_and(|u| u.side == side) { return false; }
@@ -1903,7 +1908,7 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::LayMines { .. } | Command::Replenish { .. } | Command::Dip { .. }
         | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatTarget { .. } | Command::AsatCancel { .. }
         | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
-        | Command::CyberStart { .. } | Command::CyberCancel { .. } => {} // applied by `exec`
+        | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

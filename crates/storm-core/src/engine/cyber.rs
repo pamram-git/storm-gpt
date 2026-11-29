@@ -11,6 +11,13 @@
 //! - Success 60 % (model cyber-v1, class C), less 20 points for each earlier operation of the
 //!   side on the same target within 24 h (the adversary patches). A failure frees the team, with
 //!   no effect. An operation above the allowed escalation level is an overstep, as fire is.
+//! - **Detection and attribution** (lot P12.5, decisions of P, 29/11/2026): the victim detects
+//!   an operation that succeeds in 50 % of cases, one that fails in 70 %; a detected operation is
+//!   attributed 4 h later in 60 % of cases. Only an attributed operation counts for the
+//!   escalation (overstep, reciprocity) and costs its author 5 points of legitimacy by level and
+//!   3 of cohesion, the victim gaining 3 of legitimacy. An undetected effect is unexplained.
+//! - **Defensive posture** per side: normal, reinforced (enemy success −15 points, detection +15,
+//!   own orders +1 min), maximum (−30, +30, orders +3 min, one cyber team taken).
 //! - Part of the geopolitics: only with the module on. Saved (format 33); checked every second.
 
 use super::{Engine, UnitId};
@@ -36,6 +43,20 @@ pub const BASE_RADIUS: f64 = 3000.0;
 pub const BASE_SLOW: f64 = 2.0;
 /// Phase of the check (ticks, modulo 100).
 const PHASE: u64 = 45;
+/// Detection of an operation that succeeds, of one that fails; attribution of a detected one and
+/// its delay (s), lot P12.5.
+pub const DETECT_SUCCESS: f64 = 0.5;
+pub const DETECT_FAILURE: f64 = 0.7;
+pub const ATTRIBUTION: f64 = 0.6;
+pub const ATTRIBUTION_DELAY_S: f64 = 4.0 * 3600.0;
+/// Costs of an attribution: author's legitimacy by level, author's cohesion; victim's legitimacy.
+pub const ATTRIB_LEGITIMACY_BY_LEVEL: f64 = -5.0;
+pub const ATTRIB_COHESION: f64 = -3.0;
+pub const VICTIM_LEGITIMACY: f64 = 3.0;
+/// Defensive posture (0 normal, 1 reinforced, 2 maximum): enemy success and detection by step,
+/// own order delay (s) by posture.
+pub const POSTURE_STEP: f64 = 0.15;
+pub const POSTURE_DELAY_S: [f64; 3] = [0.0, 60.0, 180.0];
 
 /// The six operations.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -96,11 +117,17 @@ pub struct CyberOp {
     /// Radar: which sensors were on when it began. Base: aircraft already slowed.
     pub was_on: Vec<bool>,
     pub slowed: BTreeSet<UnitId>,
+    /// Detected by the victim (lot P12.5), and when the attribution is decided; attributed.
+    pub detected: bool,
+    pub attribution_due: Option<Tick>,
+    pub attributed: Option<bool>,
 }
 
 /// What happened, for the journal.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum CyberEventKind { Started, Succeeded, Failed, Ended, Cancelled, Void }
+pub enum CyberEventKind { Started, Succeeded, Failed, Ended, Cancelled, Void,
+    /// Lot P12.5: the victim detected it; it was attributed to its author.
+    Detected, Attributed }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CyberEvent { pub tick: Tick, pub side: u8, pub op: u32, pub kind: CyberEventKind }
@@ -109,6 +136,8 @@ pub struct CyberEvent { pub tick: Tick, pub side: u8, pub op: u32, pub kind: Cyb
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, Resource)]
 pub struct Cyber {
     pub teams: [u8; 2],
+    /// Defensive posture of each side: 0 normal, 1 reinforced, 2 maximum (lot P12.5).
+    pub posture: [u8; 2],
     pub ops: Vec<CyberOp>,
     pub next_id: u32,
     pub events: Vec<CyberEvent>,
@@ -121,12 +150,18 @@ impl Cyber {
     }
     /// Network families of `side` cut now.
     pub fn cut_families(&self, side: u8) -> BTreeSet<u32> { self.active(CyberKind::NetworkCut, side).map(|o| o.family).collect() }
-    /// Extra delay of the orders of `side` (s).
-    pub fn command_delay(&self, side: u8) -> f64 { if self.active(CyberKind::CommandJam, side).next().is_some() { COMMAND_DELAY_S } else { 0.0 } }
+    /// Extra delay of the orders of `side` (s): its command jammed, its own defensive posture.
+    pub fn command_delay(&self, side: u8) -> f64 {
+        let jam = if self.active(CyberKind::CommandJam, side).next().is_some() { COMMAND_DELAY_S } else { 0.0 };
+        jam + self.posture.get(side as usize).map_or(0.0, |&p| POSTURE_DELAY_S[p.min(2) as usize])
+    }
     /// Extra delay of the satellite products of `side` (s).
     pub fn station_delay(&self, side: u8) -> f64 { if self.active(CyberKind::Station, side).next().is_some() { STATION_DELAY_S } else { 0.0 } }
-    /// Teams of `side` busy preparing.
-    pub fn busy(&self, side: u8) -> u8 { self.ops.iter().filter(|o| o.side == side && o.state == OpState::Preparing).count() as u8 }
+    /// Teams of `side` busy: preparing, or taken by the maximum posture.
+    pub fn busy(&self, side: u8) -> u8 {
+        let posture = u8::from(self.posture.get(side as usize) == Some(&2));
+        self.ops.iter().filter(|o| o.side == side && o.state == OpState::Preparing).count() as u8 + posture
+    }
 }
 
 impl Engine {
@@ -182,8 +217,15 @@ impl Engine {
         let id = cy.next_id;
         cy.next_id += 1;
         cy.ops.push(CyberOp { id, side, kind, target: src, target_side: u.side, family, base, made: t, ready: Tick(t.0 + (prep / TICK_S).round() as u64),
-            chance, state: OpState::Preparing, was_on: Vec::new(), slowed: BTreeSet::new() });
+            chance, state: OpState::Preparing, was_on: Vec::new(), slowed: BTreeSet::new(), detected: false, attribution_due: None, attributed: None });
         cy.events.push(CyberEvent { tick: t, side, op: id, kind: CyberEventKind::Started });
+        true
+    }
+
+    /// Command `SetCyberPosture`: defensive posture of a side, 0 normal, 1 reinforced, 2 maximum.
+    pub(crate) fn set_cyber_posture(&mut self, side: u8, level: u8) -> bool {
+        if !self.geopolitics_enabled() || side > 1 || level > 2 { return false; }
+        self.world.resource_mut::<Cyber>().posture[side as usize] = level;
         true
     }
 
@@ -206,22 +248,36 @@ impl Engine {
         let n = self.world.resource::<Cyber>().ops.len();
         for i in 0..n {
             let op = self.world.resource::<Cyber>().ops[i].clone();
+            // Lot P12.5: attribution of a detected operation, once its delay is over.
+            if op.attributed.is_none() && op.attribution_due.is_some_and(|d| t >= d) {
+                self.cyber_attribute(i, &op, seed, t);
+            }
             match op.state {
                 OpState::Preparing if t >= op.ready => {
                     if !self.unit(op.target).is_some_and(|u| u.alive) {
                         self.cyber_set(i, OpState::Void, CyberEventKind::Void, t);
                         continue;
                     }
+                    // Lot P12.5: the victim's posture lowers the chance and raises the detection.
+                    let posture = f64::from(self.world.resource::<Cyber>().posture[op.target_side as usize]) * POSTURE_STEP;
                     let draw = uniform(seed, Stream::Cyber, u64::from(op.id), 0, 0);
-                    if draw >= op.chance {
+                    let ok = draw < op.chance - posture;
+                    if ok {
+                        let (_, dur, _) = op.kind.params();
+                        self.cyber_set(i, OpState::Active { until: Tick(t.0 + (dur / TICK_S).round() as u64) }, CyberEventKind::Succeeded, t);
+                        if op.kind == CyberKind::Radar { self.cyber_radar(i, true); }
+                    } else {
                         self.cyber_set(i, OpState::Failed, CyberEventKind::Failed, t);
-                        continue;
                     }
-                    let (_, dur, level) = op.kind.params();
-                    self.cyber_set(i, OpState::Active { until: Tick(t.0 + (dur / TICK_S).round() as u64) }, CyberEventKind::Succeeded, t);
-                    // As fire: an act of its level against the target's side (lot P12.2).
-                    self.geo_act(op.side, level, Some(op.target_side), t);
-                    if op.kind == CyberKind::Radar { self.cyber_radar(i, true); }
+                    let detect = (if ok { DETECT_SUCCESS } else { DETECT_FAILURE }) + posture;
+                    if uniform(seed, Stream::Cyber, u64::from(op.id), 1, 0) < detect {
+                        let due = Tick(t.0 + (ATTRIBUTION_DELAY_S / TICK_S).round() as u64);
+                        let mut cy = self.world.resource_mut::<Cyber>();
+                        cy.ops[i].detected = true;
+                        cy.ops[i].attribution_due = Some(due);
+                        cy.events.push(CyberEvent { tick: t, side: op.side, op: op.id, kind: CyberEventKind::Detected });
+                    }
+                    continue;
                 }
                 OpState::Active { until } if t >= until => {
                     if op.kind == CyberKind::Radar { self.cyber_radar(i, false); }
@@ -236,6 +292,25 @@ impl Engine {
                 _ => {}
             }
         }
+    }
+
+    /// Attribution (lot P12.5): drawn once; attributed, it costs its author, helps its victim and
+    /// counts for the escalation as an act of its level.
+    fn cyber_attribute(&mut self, i: usize, op: &CyberOp, seed: u64, t: Tick) {
+        let yes = uniform(seed, Stream::Cyber, u64::from(op.id), 2, 0) < ATTRIBUTION;
+        {
+            let mut cy = self.world.resource_mut::<Cyber>();
+            cy.ops[i].attributed = Some(yes);
+            if yes { cy.events.push(CyberEvent { tick: t, side: op.side, op: op.id, kind: CyberEventKind::Attributed }); }
+        }
+        if !yes || !self.geopolitics_enabled() { return; }
+        let (_, _, level) = op.kind.params();
+        {
+            let mut g = self.world.resource_mut::<super::geopol::Geopolitics>();
+            if op.side < 2 { g.sides[op.side as usize].add([ATTRIB_LEGITIMACY_BY_LEVEL * f64::from(level), 0.0, ATTRIB_COHESION]); }
+            if op.target_side < 2 { g.sides[op.target_side as usize].add([VICTIM_LEGITIMACY, 0.0, 0.0]); }
+        }
+        self.geo_act(op.side, level, Some(op.target_side), t);
     }
 
     fn cyber_set(&mut self, i: usize, state: OpState, kind: CyberEventKind, t: Tick) {

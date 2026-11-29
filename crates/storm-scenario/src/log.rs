@@ -324,14 +324,23 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
             };
             out.push(Line { tick: ev.tick.0, text, own: true, kind: "geopolitique" });
         }
-        // Lot P12.4: cyber operations of the viewer's side.
+        // Lot P12.4-P12.5: cyber operations of the viewer's side; intrusions it detected.
         use storm_core::engine::cyber::CyberEventKind as C;
         let cy = e.cyber();
-        for ev in cy.events.iter().filter(|ev| viewer.is_none_or(|v| ev.side == v)) {
+        for ev in cy.events.iter() {
             let Some(op) = cy.ops.iter().find(|o| o.id == ev.op) else { continue };
-            let key = match ev.kind { C::Started => "log.cyber_started", C::Succeeded => "log.cyber_succeeded", C::Failed => "log.cyber_failed",
-                C::Ended => "log.cyber_ended", C::Cancelled => "log.cyber_cancelled", C::Void => "log.cyber_void" };
-            out.push(Line { tick: ev.tick.0, text: t(key, &[&t(op.kind.key(), &[]), &unit_name(op.target)]), own: true, kind: "cyber" });
+            let what = [t(op.kind.key(), &[]), unit_name(op.target)];
+            let args = [what[0].as_str(), what[1].as_str()];
+            if viewer.is_none_or(|v| ev.side == v) {
+                let key = match ev.kind { C::Started => "log.cyber_started", C::Succeeded => "log.cyber_succeeded", C::Failed => "log.cyber_failed",
+                    C::Ended => "log.cyber_ended", C::Cancelled => "log.cyber_cancelled", C::Void => "log.cyber_void",
+                    C::Detected => "log.cyber_detected_own", C::Attributed => "log.cyber_attributed_own" };
+                out.push(Line { tick: ev.tick.0, text: t(key, &args), own: true, kind: "cyber" });
+            }
+            if viewer.is_some_and(|v| v == op.target_side) && ev.side != op.target_side {
+                let key = match ev.kind { C::Detected => "log.cyber_intrusion", C::Attributed => "log.cyber_attributed", _ => continue };
+                out.push(Line { tick: ev.tick.0, text: t(key, &args), own: true, kind: "cyber" });
+            }
         }
     }
     out.sort_by_key(|l| l.tick);

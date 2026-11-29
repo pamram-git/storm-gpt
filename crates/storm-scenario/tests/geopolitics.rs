@@ -391,15 +391,52 @@ fn repeated_operations_lose_chance_and_teams_limit() {
 }
 
 #[test]
-fn a_successful_operation_above_the_level_oversteps() {
-    use storm_core::engine::geopol::GeoKind;
+fn only_an_attributed_operation_oversteps_and_costs() {
+    use storm_core::engine::geopol::{GeoKind, LEGITIMACY};
     let mut e = suwalki_cyber((1, 1), "");
     run(&mut e, 3 * 60 * 100);
     for &(c, _) in &red_contacts(&e) { e.submit(Command::CyberStart { side: 0, kind: 1, contact: c }); }
     run(&mut e, 2 * 3600 * 100 + 300);
-    let any_ok = e.cyber().ops.iter().any(|o| succeeds(&e, o.id, o.chance));
+    let detected = |e: &Engine| e.cyber().ops.iter().filter(|o| o.detected).count();
+    let attributed_now = e.cyber().ops.iter().any(|o| o.attributed == Some(true));
+    assert!(!attributed_now, "not before 4 h");
+    // Nothing counts for the escalation before an attribution.
+    assert!(!e.geopolitics().events.iter().any(|ev| ev.kind == GeoKind::Overstep));
+    let ops = e.cyber().ops.clone();
+    for o in &ops {
+        let ok = succeeds(&e, o.id, o.chance);
+        let p = if ok { 0.5 } else { 0.7 };
+        assert_eq!(o.detected, storm_core::rng::uniform(e.seed(), storm_core::rng::Stream::Cyber, u64::from(o.id), 1, 0) < p);
+    }
+    run(&mut e, 4 * 3600 * 100 + 300);
+    let attributed: Vec<_> = e.cyber().ops.iter().filter(|o| o.attributed == Some(true)).cloned().collect();
+    for o in e.cyber().ops.iter().filter(|o| o.detected) {
+        assert_eq!(o.attributed == Some(true), storm_core::rng::uniform(e.seed(), storm_core::rng::Stream::Cyber, u64::from(o.id), 2, 0) < 0.6);
+    }
     let overstep = e.geopolitics().events.iter().any(|ev| ev.side == 0 && ev.kind == GeoKind::Overstep && ev.level == 2);
-    assert_eq!(any_ok, overstep);
+    assert_eq!(!attributed.is_empty(), overstep, "{} detected, {} attributed", detected(&e), attributed.len());
+    if !attributed.is_empty() { assert!(e.geopolitics().sides[0].gauges[LEGITIMACY] < 50.0, "{:?}", e.geopolitics().sides[0].gauges); }
+}
+
+#[test]
+fn defensive_posture_takes_a_team_and_slows_own_orders() {
+    let mut e = suwalki_cyber((1, 1), "");
+    e.submit(Command::SetCyberPosture { side: 1, level: 2 });
+    run(&mut e, 3 * 60 * 100);
+    assert_eq!(e.cyber().posture[1], 2);
+    assert_eq!(e.cyber().busy(1), 1);
+    assert!((e.cyber().command_delay(1) - 180.0).abs() < 1e-9);
+    // Red keeps one free team of its two.
+    let pic = e.picture(1);
+    let blue: Vec<u32> = pic.tracks.values().filter(|tr| e.unit(tr.src).is_some_and(|u| u.side == 0)).map(|tr| tr.contact).collect();
+    if blue.len() >= 2 {
+        for &b in &blue[..2] { e.submit(Command::CyberStart { side: 1, kind: 0, contact: b }); }
+        run(&mut e, 2);
+        assert_eq!(e.cyber().ops.iter().filter(|o| o.side == 1).count(), 1);
+    }
+    e.submit(Command::SetCyberPosture { side: 1, level: 3 });
+    run(&mut e, 2);
+    assert_eq!(e.cyber().posture[1], 2, "an unknown posture is refused");
 }
 
 #[test]

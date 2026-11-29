@@ -1670,3 +1670,8 @@
 "log.cyber_ended" = "Opération cyber « {0} » contre {1} : fin de l'effet"
 "log.cyber_cancelled" = "Opération cyber « {0} » contre {1} annulée"
 "log.cyber_void" = "Opération cyber « {0} » : cible {1} perdue"
+# Lot P12.5 : détection, attribution
+"log.cyber_detected_own" = "Notre opération cyber « {0} » contre {1} a été détectée"
+"log.cyber_attributed_own" = "Notre opération cyber « {0} » contre {1} nous a été attribuée"
+"log.cyber_intrusion" = "Intrusion détectée : « {0} » sur {1}"
+"log.cyber_attributed" = "Intrusion « {0} » sur {1} attribuée à l'adversaire"
