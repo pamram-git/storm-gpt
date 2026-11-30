@@ -163,3 +163,31 @@ pub fn editor_save(sim: tauri::State<'_, Sim>, data: serde_json::Value, file: St
     std::fs::write(&path, format!("{head}{text}")).map_err(|e| format!("{}: {e}", path.display()))?;
     Ok(Saved { id: path.display().to_string(), file: name, check })
 }
+
+#[cfg(test)]
+mod weather_tests {
+    /// Lot P15.3b: a front and an area made by the editor go through the file and into the engine.
+    #[test]
+    fn editor_fronts_and_areas_round_trip() {
+        let data = serde_json::json!({
+            "scenario": { "name": "test", "start": "2027-06-15T06:00:00Z", "seed": 1 },
+            "weather": {
+                "wind_kt": 8,
+                "front": [{ "name": "Front", "kind": "cold", "line": [[54.0, 14.0], [57.0, 15.0]], "drift_to": 75, "drift_kt": 20,
+                            "edge_km": 40, "showers": 0.6, "behind_km": null,
+                            "step": [{ "at_min": 0, "precip": "rain", "precip_mm_h": 5, "wind_kt": 25, "visibility_km": 4, "temperature_c": null }] }],
+                "zone": [{ "name": "Brouillard", "polygon": [[55.0, 18.0], [55.5, 18.0], [55.5, 19.0]], "edge_km": 20, "showers": 0,
+                           "step": [{ "at_min": 0, "precip": "none", "precip_mm_h": 0, "visibility_km": 0.4, "cloud_cover": 1 }] }]
+            }
+        });
+        let f: storm_scenario::file::ScenarioFile = serde_json::from_value(data).unwrap();
+        let text = storm_scenario::file::to_toml(&f).unwrap();
+        assert!(text.contains("[[weather.front]]") && text.contains("[[weather.zone]]"), "{text}");
+        let back = storm_scenario::file::parse(&text).unwrap();
+        let w = storm_scenario::file::weather(back.weather.as_ref().unwrap()).unwrap();
+        assert_eq!(w.zones.len(), 2);
+        assert!(w.zones.iter().any(|z| z.shape.front.is_some()));
+        let fog = w.zones.iter().find(|z| z.name == "Brouillard").unwrap();
+        assert_eq!(fog.shape.edge, 20_000.0);
+    }
+}

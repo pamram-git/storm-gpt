@@ -954,6 +954,83 @@ function unitLabels(d, side) {
 }
 
 /** What the editor shows on the map (sent to the map window). */
+/** Weather presets of the editor (lot P15.3b, P 30/11/2026): values proposed by kind, then
+ *  touched up. Conditions are those of the first step; later steps stay in the file. */
+const WX_FRONT_PRESETS = {
+  cold: { drift_to: 75, drift_kt: 20, edge_km: 40, showers: 0.6, c: { precip: 'rain', precip_mm_h: 5, wind_from: 250, wind_kt: 25, cloud_cover: 1, cloud_base_m: 500, cloud_top_m: 7000, visibility_km: 4 } },
+  warm: { drift_to: 60, drift_kt: 15, edge_km: 60, showers: 0.2, c: { precip: 'rain', precip_mm_h: 2, wind_from: 200, wind_kt: 18, cloud_cover: 1, cloud_base_m: 300, cloud_top_m: 5000, visibility_km: 5 } },
+  occluded: { drift_to: 70, drift_kt: 15, edge_km: 50, showers: 0.4, c: { precip: 'rain', precip_mm_h: 3, wind_from: 230, wind_kt: 22, cloud_cover: 1, cloud_base_m: 400, cloud_top_m: 6000, visibility_km: 4 } },
+  stationary: { drift_to: null, drift_kt: null, edge_km: 50, showers: 0.3, c: { precip: 'rain', precip_mm_h: 1.5, wind_from: 220, wind_kt: 12, cloud_cover: 0.875, cloud_base_m: 600, cloud_top_m: 4500, visibility_km: 6 } },
+};
+const WX_ZONE_PRESETS = {
+  showers: { edge_km: 30, showers: 0.8, c: { precip: 'rain', precip_mm_h: 4, cloud_cover: 0.75, cloud_base_m: 800, cloud_top_m: 8000, visibility_km: 6, wind_kt: 18 } },
+  snow: { edge_km: 40, showers: 0.4, c: { precip: 'snow', precip_mm_h: 2, cloud_cover: 1, cloud_base_m: 400, cloud_top_m: 5000, visibility_km: 2, temperature_c: -2 } },
+  fog: { edge_km: 20, showers: 0, c: { precip: 'none', precip_mm_h: 0, cloud_cover: 1, cloud_base_m: 100, cloud_top_m: 400, visibility_km: 0.4, wind_kt: 3 } },
+  overcast: { edge_km: 40, showers: 0, c: { precip: 'none', precip_mm_h: 0, cloud_cover: 1, cloud_base_m: 600, cloud_top_m: 3000, visibility_km: 12 } },
+};
+function applyWxPreset(z, p) {
+  for (const k of ['drift_to', 'drift_kt', 'edge_km', 'showers']) if (k in p) z[k] = p[k];
+  const rest = (z.step || []).slice(1);
+  z.step = [{ at_min: 0, ...p.c }, ...rest];
+}
+
+/** Weather fronts and zones of the editor (lot P15.3b): drawn on the map, preset, touched up. */
+function weatherFields(d, ctx) {
+  const { change, nbr, sel, txt, pick, head, open, setOpen } = ctx;
+  const w = d.weather || {};
+  const kinds = ['cold', 'warm', 'occluded', 'stationary'];
+  const setZ = (arr, i, fn) => change((x) => { fn(x.weather[arr][i]); });
+  const setC = (arr, i, k, v) => change((x) => { const z = x.weather[arr][i]; z.step = z.step && z.step.length ? z.step : [{ at_min: 0 }]; z.step[0][k] = v; });
+  const conds = (arr, i, z) => {
+    const c = (z.step && z.step[0]) || {};
+    return html`
+      ${sel('ed.precip', c.precip || '', [['', t('ed.precip_none')], ['rain', t('ed.precip_rain')], ['snow', t('ed.precip_snow')]], (v) => setC(arr, i, 'precip', v || 'none'))}
+      ${nbr('ed.wx_rate', c.precip_mm_h, (v) => setC(arr, i, 'precip_mm_h', v), 0.5)}
+      ${nbr('ed.visibility', c.visibility_km, (v) => setC(arr, i, 'visibility_km', v), 0.1)}
+      ${nbr('ed.cloud', c.cloud_cover != null ? Math.round(c.cloud_cover * 8) : null, (v) => setC(arr, i, 'cloud_cover', v == null ? null : Math.min(8, Math.max(0, v)) / 8))}
+      ${nbr('ed.cloud_base', c.cloud_base_m, (v) => setC(arr, i, 'cloud_base_m', v), 100)}
+      ${nbr('ed.wind_from', c.wind_from, (v) => setC(arr, i, 'wind_from', v))}
+      ${nbr('ed.wind_kt', c.wind_kt, (v) => setC(arr, i, 'wind_kt', v))}
+      ${nbr('ed.temperature', c.temperature_c, (v) => setC(arr, i, 'temperature_c', v))}
+      ${(z.step || []).length > 1 ? html`<p class="note wide">${t('ed.wx_more_steps', z.step.length - 1)}</p>` : null}`;
+  };
+  const shape = (arr, i, z) => html`
+    ${nbr('ed.wx_drift_to', z.drift_to, (v) => setZ(arr, i, (q) => { q.drift_to = v; }))}
+    ${nbr('ed.wx_drift_kt', z.drift_kt, (v) => setZ(arr, i, (q) => { q.drift_kt = v; }))}
+    ${nbr('ed.wx_edge', z.edge_km, (v) => setZ(arr, i, (q) => { q.edge_km = v; }), 5)}
+    ${nbr('ed.wx_showers', z.showers, (v) => setZ(arr, i, (q) => { q.showers = v == null ? null : Math.min(1, Math.max(0, v)); }), 0.1)}`;
+  const del = (arr, i) => () => change((x) => { x.weather[arr].splice(i, 1); if (!x.weather[arr].length) delete x.weather[arr]; });
+  const fronts = (w.front || []).map((z, i) => {
+    const key = `front:${i}`, n = (z.line || []).length;
+    return html`${head(key, z.name, `${t(`wx.front.${z.kind}`)} · ${n ? t('ed.wx_points', n) : t('ed.none')}`, del('front', i))}
+      ${open === key ? html`<div class="grid">
+        ${txt('ed.name', z.name, (v) => setZ('front', i, (q) => { q.name = v; }))}
+        ${sel('ed.wx_kind', z.kind, kinds.map((k) => [k, t(`wx.front.${k}`)]), (v) => setZ('front', i, (q) => { q.kind = v; applyWxPreset(q, WX_FRONT_PRESETS[v]); delete q.behind_km; delete q.ahead_km; }))}
+        <span class="f pos"><span>${t('ed.wx_line')}</span><button onClick=${() => pick(`weather.front:${i}:line`, 'line')}>${t('ed.pick')}</button><small>${n ? t('ed.wx_points', n) : t('ed.none')}</small></span>
+        ${nbr('ed.wx_behind', z.behind_km, (v) => setZ('front', i, (q) => { q.behind_km = v; }), 10)}
+        ${nbr('ed.wx_ahead', z.ahead_km, (v) => setZ('front', i, (q) => { q.ahead_km = v; }), 10)}
+        ${shape('front', i, z)}
+        ${conds('front', i, z)}
+      </div>` : null}`;
+  });
+  const zones = (w.zone || []).map((z, i) => {
+    const key = `wzone:${i}`, n = (z.polygon || []).length;
+    return html`${head(key, z.name, n ? t('ed.wx_points', n) : t('ed.none'), del('zone', i))}
+      ${open === key ? html`<div class="grid">
+        ${txt('ed.name', z.name, (v) => setZ('zone', i, (q) => { q.name = v; }))}
+        ${sel('ed.wx_preset', '', [['', t('ed.wx_preset_keep')], ...Object.keys(WX_ZONE_PRESETS).map((k) => [k, t(`ed.wx_zone_${k}`)])], (v) => { if (v) setZ('zone', i, (q) => applyWxPreset(q, WX_ZONE_PRESETS[v])); })}
+        <span class="f pos"><span>${t('ed.wx_polygon')}</span><button onClick=${() => pick(`weather.zone:${i}:polygon`, 'polygon')}>${t('ed.pick')}</button><small>${n ? t('ed.wx_points', n) : t('ed.none')}</small></span>
+        ${shape('zone', i, z)}
+        ${conds('zone', i, z)}
+      </div>` : null}`;
+  });
+  const addFront = () => change((x) => { const q = { name: t('ed.wx_new_front'), kind: 'cold', line: [] }; applyWxPreset(q, WX_FRONT_PRESETS.cold); ((x.weather ||= {}).front ||= []).push(q); setOpen(`front:${x.weather.front.length - 1}`); });
+  const addZone = () => change((x) => { const q = { name: t('ed.wx_new_zone'), polygon: [] }; applyWxPreset(q, WX_ZONE_PRESETS.showers); ((x.weather ||= {}).zone ||= []).push(q); setOpen(`wzone:${x.weather.zone.length - 1}`); });
+  return html`<div class="lab sect">${t('ed.wx_fronts')}<button class="mini" onClick=${addFront}>${t('ed.add')}</button></div>${fronts}
+    <div class="lab sect">${t('ed.wx_zones')}<button class="mini" onClick=${addZone}>${t('ed.add')}</button></div>${zones}
+    <p class="note">${t('ed.wx_note')}</p>`;
+}
+
 function editorOverlay(d) {
   const f = [];
   const pt = (lon, lat, props) => f.push({ type: 'Feature', properties: props, geometry: { type: 'Point', coordinates: [lon, lat] } });
@@ -963,6 +1040,10 @@ function editorOverlay(d) {
   for (const x of d.formation || []) pt(x.lon, x.lat, { k: 'formation', t: x.name, s: sideOf(x.side) });
   for (const o of d.objective || []) zone(o.zone, { k: 'objective', t: o.name, s: sideOf(o.side) });
   for (const m of d.mission || []) zone(m.zone, { k: 'mission', t: m.name, s: sideOf(m.side) });
+  // Weather (lot P15.3b): fronts as lines, zones as outlines, at their place at the start.
+  const w = d.weather || {};
+  for (const z of w.zone || []) if ((z.polygon || []).length >= 3) f.push({ type: 'Feature', properties: { k: 'weather', t: z.name, s: 3 }, geometry: { type: 'Polygon', coordinates: [[...z.polygon, z.polygon[0]].map(([la, lo]) => [lo, la])] } });
+  for (const z of w.front || []) if ((z.line || []).length >= 2) f.push({ type: 'Feature', properties: { k: 'front', t: `${z.name} (${t(`wx.front.${z.kind}`)})`, s: 3 }, geometry: { type: 'LineString', coordinates: z.line.map(([la, lo]) => [lo, la]) } });
   return f;
 }
 function ringDeg(lon, lat, r) {
@@ -1041,8 +1122,12 @@ function Editor() {
     const un = tauri.event.listen('editor_picked', (e) => {
       const p = e.payload, [arr, i, field] = p.tag.split(':');
       setDoc((x) => {
-        const c = structuredClone(x), it = (c.data[arr] || [])[Number(i)];
+        const c = structuredClone(x);
+        // Weather fronts and zones (lot P15.3b) live under [weather].
+        const list = arr.startsWith('weather.') ? ((c.data.weather || {})[arr.slice(8)] || []) : (c.data[arr] || []);
+        const it = list[Number(i)];
         if (!it) return x;
+        if (p.points) { it[field] = p.points.map(([la, lo]) => [r4(la), r4(lo)]); return c; }
         if (field === 'pos') { it.lat = r4(p.lat); it.lon = r4(p.lon); }
         else if (field === 'goto') it.goto = [r4(p.lat), r4(p.lon)];
         else if (field === 'zone' || field === 'fallback') it[field] = { lat: r4(p.lat), lon: r4(p.lon), radius_km: Math.round((p.radius_km || 20) * 10) / 10 };
@@ -1095,6 +1180,7 @@ function Editor() {
       ${nbr('ed.temperature', w.temperature_c, (v) => change((x) => { (x.weather ||= {}).temperature_c = v; }))}
       ${sel('ed.precip', w.precip || '', [['', t('ed.precip_none')], ['rain', t('ed.precip_rain')], ['snow', t('ed.precip_snow')]], (v) => change((x) => { (x.weather ||= {}).precip = v; }))}
     </div>
+    ${weatherFields(d, { change, nbr, sel, txt, pick, head, open, setOpen })}
     <div class="lab sect">${t('ed.space_h')}</div>
     <div class="grid">
       ${sel('ed.space_enabled', sp.enabled == null ? '' : sp.enabled ? 'on' : 'off', [['', t('ed.space_default')], ['on', t('ed.space_on')], ['off', t('ed.space_off')]],

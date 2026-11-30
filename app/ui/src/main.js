@@ -1904,8 +1904,42 @@ function startDrawMission(map, spec) {
 }
 function cancelDraw() {
   if (!PLANS.draw) return;
+  const path = !!PLANS.draw.path;
   PLANS.draw = null;
-  if (SIM.map) { SIM.map.getCanvas().style.cursor = ''; const src = SIM.map.getSource('draw_zone'); if (src) src.setData({ type: 'FeatureCollection', features: [] }); }
+  if (SIM.map) {
+    SIM.map.getCanvas().style.cursor = ''; const src = SIM.map.getSource('draw_zone'); if (src) src.setData({ type: 'FeatureCollection', features: [] });
+    if (path) setTimeout(() => SIM.map.doubleClickZoom.enable(), 300);
+  }
+}
+
+/** Front or zone being drawn (lot P15.3b): the points so far, and the segment to the pointer. */
+function showPath(map, cursor) {
+  const d = PLANS.draw;
+  if (!d || !d.path) return;
+  const pts = d.path.map(([la, lo]) => [lo, la]);
+  if (cursor) pts.push([cursor.lng, cursor.lat]);
+  if (d.closed && pts.length >= 3) pts.push(pts[0]);
+  const features = [];
+  if (pts.length >= 2) features.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: pts } });
+  for (const [la, lo] of d.path) features.push({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [lo, la] } });
+  const data = { type: 'FeatureCollection', features };
+  if (!map.getSource('draw_zone')) {
+    map.addSource('draw_zone', { type: 'geojson', data });
+    map.addLayer({ id: 'draw_zone', type: 'line', source: 'draw_zone', paint: { 'line-color': SIDE_C()[0] || '#86a6bf', 'line-width': 2, 'line-dasharray': [3, 2] } });
+  } else map.getSource('draw_zone').setData(data);
+  if (!map.getLayer('draw_pts')) map.addLayer({ id: 'draw_pts', type: 'circle', source: 'draw_zone', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 3.5, 'circle-color': '#dfe1e4', 'circle-stroke-color': '#16181b', 'circle-stroke-width': 1 } });
+  notice(t(d.closed ? 'ed.pick_polygon_n' : 'ed.pick_line_n', d.path.length));
+}
+
+/** Ends the front (2 points at least) or the zone (3 at least) and gives it to the editor. */
+function finishPath(map) {
+  const d = PLANS.draw;
+  if (!d || !d.path) return;
+  if (d.path.length < (d.closed ? 3 : 2)) { notice(t(d.closed ? 'ed.pick_polygon_few' : 'ed.pick_line_few')); return; }
+  const { editor: tag, path } = d;
+  cancelDraw();
+  tauri.event.emit('editor_picked', { tag, points: path.map(([la, lo]) => [Math.round(la * 1e4) / 1e4, Math.round(lo * 1e4) / 1e4]) }).catch(() => {});
+  notice(t('ed.picked'));
 }
 function startPlans(map) {
   refreshPlans();
@@ -1922,9 +1956,18 @@ function startPlans(map) {
   // Scenario editor (lot P9.10): pick a point or draw a zone, show what is being edited, try it.
   tauri.event.listen('editor_pick', (e) => {
     cancelDraw();
-    PLANS.draw = { editor: e.payload.tag, point: e.payload.mode === 'point' };
+    const mode = e.payload.mode;
+    // Lot P15.3b: weather fronts (line) and zones (polygon) are drawn point by point.
+    if (mode === 'line' || mode === 'polygon') {
+      PLANS.draw = { editor: e.payload.tag, path: [], closed: mode === 'polygon' };
+      map.doubleClickZoom.disable();
+      map.getCanvas().style.cursor = 'crosshair';
+      notice(t(mode === 'line' ? 'ed.pick_line' : 'ed.pick_polygon'));
+      return;
+    }
+    PLANS.draw = { editor: e.payload.tag, point: mode === 'point' };
     map.getCanvas().style.cursor = 'crosshair';
-    notice(t(e.payload.mode === 'point' ? 'ed.pick_point' : 'ed.pick_zone'));
+    notice(t(mode === 'point' ? 'ed.pick_point' : 'ed.pick_zone'));
   });
   // Lot P11.4: the Space window asks for a picture of a zone drawn on the map.
   tauri.event.listen('draw_intel', (e) => {
@@ -1936,14 +1979,39 @@ function startPlans(map) {
   tauri.event.listen('editor_overlay', (e) => drawEditor(map, e.payload));
   // Defect D8 of the manual: the points of the editor leave the map when the scenario is tried.
   tauri.event.listen('editor_test', (e) => { drawEditor(map, []); HOME.start_id(e.payload); });
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && PLANS.draw) { cancelDraw(); notice(t('mission.draw_cancelled')); } });
+  window.addEventListener('keydown', (e) => {
+    if (!PLANS.draw) return;
+    if (e.key === 'Escape') { cancelDraw(); notice(t('mission.draw_cancelled')); return; }
+    if (PLANS.draw.path) {
+      if (e.key === 'Enter') { e.preventDefault(); finishPath(map); }
+      if (e.key === 'Backspace') { e.preventDefault(); PLANS.draw.path.pop(); showPath(map, null); }
+    }
+  });
   const canvas = map.getCanvasContainer();
+  // Lot P15.3b: the rubber band follows the pointer while a front or a zone is drawn.
+  canvas.addEventListener('mousemove', (ev) => {
+    if (!PLANS.draw || !PLANS.draw.path || !PLANS.draw.path.length) return;
+    const r = canvas.getBoundingClientRect();
+    showPath(map, map.unproject([ev.clientX - r.left, ev.clientY - r.top]));
+  });
+  canvas.addEventListener('dblclick', (ev) => {
+    if (!PLANS.draw || !PLANS.draw.path) return;
+    ev.preventDefault(); ev.stopPropagation();
+    finishPath(map);
+  });
   canvas.addEventListener('mousedown', (ev) => {
     if (!PLANS.draw || ev.button !== 0) return;
     ev.preventDefault(); ev.stopPropagation();
     clearTimeout(RADIAL.timer);
     const r = canvas.getBoundingClientRect();
     const c = map.unproject([ev.clientX - r.left, ev.clientY - r.top]);
+    // Lot P15.3b: one click, one point (the second click of a double click ends the line).
+    if (PLANS.draw.path) {
+      const last = PLANS.draw.path[PLANS.draw.path.length - 1];
+      if (!last || Math.abs(last[0] - c.lat) + Math.abs(last[1] - c.lng) > 1e-6) PLANS.draw.path.push([c.lat, c.lng]);
+      showPath(map, null);
+      return;
+    }
     // Scenario editor (lot P9.10): a point is one click.
     if (PLANS.draw.editor && PLANS.draw.point) {
       const tag = PLANS.draw.editor;
@@ -3769,11 +3837,12 @@ window.addEventListener('storage', (e) => {
 /** What the scenario editor holds, on the map: bases, units, formations, zones (lot P9.10). */
 function drawEditor(map, features) {
   const data = { type: 'FeatureCollection', features: features || [] };
-  const colour = ['match', ['get', 's'], 1, '#e0705f', 2, '#c7a458', '#7fb0d8'];
+  const colour = ['match', ['get', 's'], 1, '#e0705f', 2, '#c7a458', 3, '#a6b4c4', '#7fb0d8'];
   try {
     if (!map.getSource('editor_ov')) {
       map.addSource('editor_ov', { type: 'geojson', data });
       map.addLayer({ id: 'editor_zone', type: 'line', source: 'editor_ov', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'line-color': colour, 'line-width': 1.6, 'line-dasharray': [4, 2] } });
+      map.addLayer({ id: 'editor_line', type: 'line', source: 'editor_ov', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': colour, 'line-width': 2.2 } });
       map.addLayer({ id: 'editor_pt', type: 'circle', source: 'editor_ov', filter: ['==', ['geometry-type'], 'Point'],
         paint: { 'circle-radius': ['match', ['get', 'k'], 'base', 5, 'formation', 7, 6], 'circle-color': colour, 'circle-stroke-color': '#000', 'circle-stroke-width': 1, 'circle-opacity': 0.85 } });
       map.addLayer({ id: 'editor_lbl', type: 'symbol', source: 'editor_ov',
