@@ -1,0 +1,111 @@
+{
+  "_comment": "STORM geographic packs (lot P13.3, P's decision of 30/11/2026: one conflict, one pack). Boxes are [west, east, south, north] in degrees; a terrain cell belongs to a pack when its south-west corner is inside one of its zone boxes or inside the extent of one of its theatres (a cell may then be in two packs: packs unzip into the same geo folder, identical files). Used by storm-geo-pack.ps1.",
+  "packs": [
+    {
+      "id": "socle",
+      "name": "Socle commun",
+      "name_en": "Common base",
+      "zones": [],
+      "theatres": [],
+      "always": true,
+      "files": ["sources/vector/europe-z*.pmtiles"]
+    },
+    {
+      "id": "europe-nord",
+      "name": "Europe du Nord – flanc nord de l'OTAN",
+      "name_en": "Northern Europe – NATO northern flank",
+      "zones": [
+        {
+          "name": "Baltique",
+          "boxes": [[9, 31, 53, 66]]
+        },
+        {
+          "name": "Grand Nord",
+          "boxes": [[5, 56, 66, 72]]
+        },
+        {
+          "name": "Russie occidentale (Moscou)",
+          "boxes": [[31, 56, 53, 66]]
+        },
+        {
+          "name": "Europe centrale",
+          "boxes": [[9, 22, 48, 53]]
+        },
+        {
+          "name": "Mer du Nord – îles Britanniques",
+          "boxes": [[-12, 9, 49, 62]]
+        },
+        {
+          "name": "Atlantique Nord (GIUK)",
+          "boxes": [[-40, -12, 50, 72]]
+        }
+      ],
+      "theatres": [
+        {
+          "name": "baltique",
+          "extent": [9, 31, 51, 66],
+          "roads": ["roads.bin"],
+          "seas": ["baltic"]
+        }
+      ]
+    },
+    {
+      "id": "ukraine-mer-noire",
+      "name": "Ukraine – mer Noire – Caucase",
+      "name_en": "Ukraine – Black Sea – Caucasus",
+      "zones": [
+        {
+          "name": "Ukraine",
+          "boxes": [
+            [22, 26, 44, 53],
+            [26, 41, 48, 53]
+          ]
+        },
+        {
+          "name": "Mer Noire",
+          "boxes": [[26, 42, 40, 48]]
+        },
+        {
+          "name": "Russie du Sud – Volga",
+          "boxes": [[41, 56, 44, 53]]
+        },
+        {
+          "name": "Caucase – Caspienne",
+          "boxes": [[38, 56, 36, 44]]
+        }
+      ],
+      "theatres": [
+        {
+          "name": "mer-noire",
+          "extent": [26, 42, 40, 48],
+          "roads": ["mer-noire.bin"],
+          "seas": ["black-sea"]
+        }
+      ]
+    },
+    {
+      "id": "mediterranee",
+      "name": "Méditerranée – Balkans – Levant",
+      "name_en": "Mediterranean – Balkans – Levant",
+      "zones": [
+        {
+          "name": "Europe danubienne",
+          "boxes": [[9, 22, 44, 48]]
+        },
+        {
+          "name": "Balkans – Méditerranée centrale",
+          "boxes": [[9, 26, 35, 44]]
+        },
+        {
+          "name": "France – Ibérie",
+          "boxes": [[-12, 9, 35, 49]]
+        },
+        {
+          "name": "Méditerranée orientale – Levant – Égypte",
+          "boxes": [[26, 38, 22, 40]]
+        }
+      ],
+      "theatres": []
+    }
+  ]
+}
