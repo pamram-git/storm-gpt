@@ -41,6 +41,8 @@ pub enum Stream {
     Gnss = 10,
     /// Cyber operations: success (lot P12.4).
     Cyber = 11,
+    /// Weather: shower cells (lot P15).
+    Weather = 12,
 }
 
 /// Order-independent hash accumulator for state fingerprints.

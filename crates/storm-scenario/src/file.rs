@@ -25,10 +25,24 @@
 //! polygon = [[54.0, 14.0], [58.0, 14.0], [58.0, 16.0], [54.0, 16.0]]   # [lat, lon]
 //! drift_to = 90                       # degrees
 //! drift_kt = 20
+//! edge_km = 40                       # soft edge (lot P15), optional
+//! showers = 0.5                       # shower cells 0…1 (lot P15), optional; cell_km = 25
 //! [[weather.zone.step]]
 //! at_min = 0
 //! wind_from = 250
 //! wind_kt = 35
+//!
+//! [[weather.front]]                   # a front (lot P15): line moving with its band of weather
+//! name = "cold front"
+//! kind = "cold"                       # cold | warm | occluded | stationary
+//! line = [[53.0, 14.0], [57.0, 15.0], [60.5, 15.5]]   # [lat, lon]
+//! drift_to = 90
+//! drift_kt = 20
+//! behind_km = 150                     # optional, by kind; ahead_km, edge_km (40), showers (0.6)
+//! [[weather.front.step]]
+//! at_min = 0
+//! precip = "rain"
+//! precip_mm_h = 5
 //!
 //! [[base]]
 //! name = "Chkalovsk"
@@ -64,7 +78,7 @@ use storm_core::astro;
 use storm_core::engine::{Command, Engine, Motion, UnitId, UnitSpec};
 use storm_core::math::DEG;
 use storm_core::time::{Tick, TICK_S};
-use storm_core::weather::{Conditions, Precip, Timeline, Weather, Zone};
+use storm_core::weather::{Conditions, Front, FrontKind, Precip, Shape, Timeline, Weather, Zone};
 use storm_data::{Base, Domain};
 
 const KT: f64 = 1852.0 / 3600.0;
@@ -645,6 +659,9 @@ pub struct WeatherSpec {
     pub default: CondSpec,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub zone: Vec<ZoneSpec>,
+    /// Fronts (lot P15): a line moving with its band of weather.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub front: Vec<FrontSpec>,
 }
 
 #[derive(Debug, Deserialize, serde::Serialize)]
@@ -654,6 +671,39 @@ pub struct ZoneSpec {
     pub polygon: Vec<[f64; 2]>,
     pub drift_to: Option<f64>,
     pub drift_kt: Option<f64>,
+    /// Soft edge (lot P15): width (km) over which the zone fades out across its outline.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub edge_km: Option<f64>,
+    /// Shower cells (lot P15): 0 uniform … 1 strongly cellular; size of the cells (km, 25 by default).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub showers: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cell_km: Option<f64>,
+    pub step: Vec<StepSpec>,
+}
+
+/// A front (lot P15): line, kind, band of weather behind and ahead of it.
+#[derive(Debug, Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct FrontSpec {
+    pub name: String,
+    /// cold | warm | occluded | stationary
+    pub kind: String,
+    /// [lat, lon] points, at the start of the scenario.
+    pub line: Vec<[f64; 2]>,
+    pub drift_to: Option<f64>,
+    pub drift_kt: Option<f64>,
+    /// Width of the band behind and ahead of the line (km); by kind when absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub behind_km: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ahead_km: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub edge_km: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub showers: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cell_km: Option<f64>,
     pub step: Vec<StepSpec>,
 }
 
@@ -775,21 +825,51 @@ fn tick_of_min(m: f64) -> Tick { Tick((m.max(0.0) * 60.0 / TICK_S).round() as u6
 /// from their previous step.
 pub fn weather(w: &WeatherSpec) -> Result<Weather, String> {
     let default = conditions(&Conditions::default(), &w.default)?;
-    let mut zones = Vec::new();
-    for z in &w.zone {
-        if z.polygon.len() < 3 { return Err(format!("weather zone {}: at least 3 points", z.name)); }
+    let timeline = |steps_in: &[StepSpec]| -> Result<Timeline, String> {
         let mut prev = default;
         let mut steps = Vec::new();
-        for s in &z.step {
+        for s in steps_in {
             prev = conditions(&prev, &s.cond)?;
             steps.push((tick_of_min(s.at_min), prev));
         }
         steps.sort_by_key(|(t, _)| *t);
+        Ok(Timeline(steps))
+    };
+    let drift = |to: Option<f64>, kt: Option<f64>| match (to, kt) { (Some(d), Some(v)) => Some((d * DEG, v * KT)), _ => None };
+    let km = |v: Option<f64>| v.unwrap_or(0.0).max(0.0) * 1000.0;
+    let mut zones = Vec::new();
+    for z in &w.zone {
+        if z.polygon.len() < 3 { return Err(format!("weather zone {}: at least 3 points", z.name)); }
         zones.push(Zone {
             name: z.name.clone(),
             polygon: z.polygon.iter().map(|p| (p[0] * DEG, p[1] * DEG)).collect(),
-            timeline: Timeline(steps),
-            drift: match (z.drift_to, z.drift_kt) { (Some(d), Some(v)) => Some((d * DEG, v * KT)), _ => None },
+            timeline: timeline(&z.step)?,
+            drift: drift(z.drift_to, z.drift_kt),
+            shape: Shape { edge: km(z.edge_km), showers: z.showers.unwrap_or(0.0).clamp(0.0, 1.0), cell: km(z.cell_km), front: None },
+        });
+    }
+    for f in &w.front {
+        if f.line.len() < 2 { return Err(format!("weather front {}: at least 2 points", f.name)); }
+        // Band by kind (km behind, ahead): rain behind a cold front, ahead of a warm one.
+        let (kind, behind, ahead) = match f.kind.as_str() {
+            "cold" => (FrontKind::Cold, 150.0, 30.0),
+            "warm" => (FrontKind::Warm, 50.0, 250.0),
+            "occluded" => (FrontKind::Occluded, 150.0, 150.0),
+            "stationary" => (FrontKind::Stationary, 100.0, 100.0),
+            o => return Err(format!("weather front {}: kind {o:?} (cold, warm, occluded or stationary)", f.name)),
+        };
+        zones.push(Zone {
+            name: f.name.clone(),
+            polygon: Vec::new(),
+            timeline: timeline(&f.step)?,
+            drift: drift(f.drift_to, f.drift_kt),
+            shape: Shape {
+                edge: f.edge_km.map(|v| v.max(0.0) * 1000.0).unwrap_or(40_000.0),
+                showers: f.showers.unwrap_or(0.6).clamp(0.0, 1.0),
+                cell: km(f.cell_km),
+                front: Some(Front { kind, line: f.line.iter().map(|p| (p[0] * DEG, p[1] * DEG)).collect(),
+                                    behind: f.behind_km.unwrap_or(behind).max(0.0) * 1000.0, ahead: f.ahead_km.unwrap_or(ahead).max(0.0) * 1000.0 }),
+            },
         });
     }
     Ok(Weather { default: Timeline(vec![(Tick(0), default)]), zones })
@@ -1542,6 +1622,42 @@ base = "Home"
 patrol = "CAP"
 delay_min = 20
 "#;
+
+    #[test]
+    fn soft_zones_and_fronts_are_read() {
+        let w: WeatherSpec = toml::from_str(r#"
+wind_kt = 5
+[[zone]]
+name = "averses"
+polygon = [[54.0, 14.0], [58.0, 14.0], [58.0, 16.0], [54.0, 16.0]]
+edge_km = 40
+showers = 0.5
+[[zone.step]]
+at_min = 0
+precip = "rain"
+precip_mm_h = 3
+[[front]]
+name = "froid"
+kind = "cold"
+line = [[53.0, 18.0], [57.0, 19.0], [60.0, 19.5]]
+drift_to = 90
+drift_kt = 20
+[[front.step]]
+at_min = 0
+precip = "rain"
+precip_mm_h = 6
+"#).unwrap();
+        let w = weather(&w).unwrap();
+        assert_eq!(w.zones.len(), 2);
+        assert_eq!(w.zones[0].shape.edge, 40_000.0);
+        let f = w.zones[1].shape.front.as_ref().unwrap();
+        assert_eq!((f.kind, f.behind, f.ahead), (FrontKind::Cold, 150_000.0, 30_000.0));
+        // Rain just behind the cold front, none well ahead of it.
+        assert_eq!(w.at(Tick(0), 55.0 * DEG, 18.3 * DEG).precip, Precip::Rain);
+        assert_eq!(w.at(Tick(0), 55.0 * DEG, 21.0 * DEG).precip, Precip::None);
+        let bad: WeatherSpec = toml::from_str("[[front]]\nname = \"x\"\nkind = \"hot\"\nline = [[1.0, 1.0], [2.0, 2.0]]\nstep = []\n").unwrap();
+        assert!(weather(&bad).unwrap_err().contains("kind"));
+    }
 
     #[test]
     fn loads_and_flies() {

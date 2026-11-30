@@ -1216,19 +1216,6 @@ function drawNight(env) {
   g.putImageData(img, 0, 0);
 }
 
-function weatherFeatures(env) {
-  const out = [];
-  env.zones.forEach((z, i) => {
-    const label = `${z.name}\n${[z.precip, t('env.vis', fmtNum(z.visibility / 1000, z.visibility < 2000 ? 1 : 0)), t('env.clouds', Math.round(z.cloud_cover * 8))].filter(Boolean).join(' · ')}`;
-    const snow = z.precip === t('precip.snow') ? 1 : 0, pts = z.ring.slice(0, -1);
-    out.push({ type: 'Feature', id: 2 * i, properties: { snow }, geometry: { type: 'Polygon', coordinates: [z.ring] } });
-    // One label per zone, at the centre of its outline (a polygon label repeats on every tile).
-    const c = pts.reduce((a, p) => [a[0] + p[0] / pts.length, a[1] + p[1] / pts.length], [0, 0]);
-    out.push({ type: 'Feature', id: 2 * i + 1, properties: { label }, geometry: { type: 'Point', coordinates: c } });
-  });
-  return { type: 'FeatureCollection', features: out };
-}
-
 /** Weather-layer colours of the current theme. */
 const WX = () => (mapTheme() || {}).weather || {};
 
@@ -1237,19 +1224,12 @@ function addEnvLayers(map) {
   const [lo0, la0, lo1, la1] = NIGHT_BOUNDS;
   map.addSource('night', { type: 'image', url: nightCanvas.toDataURL(),
     coordinates: [[lo0, la1], [lo1, la1], [lo1, la0], [lo0, la0]] });
-  map.addSource('wx', { type: 'geojson', data: ENV.last ? weatherFeatures(ENV.last) : { type: 'FeatureCollection', features: [] } });
   // Below the units: night first, then the weather zones.
   const before = map.getLayer('selected') ? 'selected' : undefined;
   map.addLayer({ id: 'night', type: 'raster', source: 'night', layout: { visibility: ENV.night ? 'visible' : 'none' },
     paint: { 'raster-opacity': 1, 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, before);
-  const vis = ENV.weather ? 'visible' : 'none';
-  map.addLayer({ id: 'wx_fill', type: 'fill', source: 'wx', filter: ['==', '$type', 'Polygon'], layout: { visibility: vis },
-    paint: { 'fill-color': ['case', ['==', ['get', 'snow'], 1], WX().fill || '#dfefff', '#8fb3d9'], 'fill-opacity': 0.14 } }, before);
-  map.addLayer({ id: 'wx_line', type: 'line', source: 'wx', filter: ['==', '$type', 'Polygon'], layout: { visibility: vis },
-    paint: { 'line-color': WX().line || '#cfe3ff', 'line-width': 1.2, 'line-dasharray': [4, 3], 'line-opacity': 0.8 } }, before);
-  map.addLayer({ id: 'wx_label', type: 'symbol', source: 'wx', filter: ['==', '$type', 'Point'], layout: { visibility: vis, 'text-field': ['get', 'label'],
-    'text-font': ['Noto Sans Regular'], 'text-size': 11, 'symbol-placement': 'point', 'text-max-width': 30 },
-    paint: { 'text-color': WX().text || '#e6f1ff', 'text-halo-color': WX().halo || '#0b1420', 'text-halo-width': WX().haloWidth || 1.4 } }, before);
+  // Weather field, wind and fronts (lot P15).
+  WXF.add(map, before);
 }
 
 function showEnv(env) {
@@ -1271,19 +1251,22 @@ function startEnvironment(map) {
       // Not gated on isStyleLoaded(): it stays false while tiles stream in; adding only needs the style itself.
       if (!map.getSource('night')) { try { addEnvLayers(map); } catch { /* style not parsed yet: next poll */ } }
       if (changed || !ENV.drawn) {
-        const wx = map.getSource('wx');
-        if (wx) wx.setData(weatherFeatures(env));
         drawNight(env); ENV.drawn = true;
         const src = map.getSource('night');
         if (src) src.updateImage({ url: nightCanvas.toDataURL(), coordinates: src.coordinates });
       }
       showEnv(env);
+      WXF.refresh(map, env.tick);
     } catch (e) { report('env', e); }
     setTimeout(poll, 1000);
   };
   map.on('style.load', () => { ENV.drawn = false; });
+  map.on('moveend', () => { WXF.wantAt = Date.now(); WXF.refresh(map, WXF.lastTick); });
+  map.on('mousemove', (e) => WXF.hover(map, e));
+  map.on('mouseout', () => WXF.hover(map, null));
+  map.on('movestart', () => WXF.hover(map, null));
   poll();
-  const toggle = (id, key, layers) => {
+  const toggle = (id, key, layers, after) => {
     const b = document.getElementById(id);
     b.classList.toggle('on', ENV[key]);
     b.onclick = () => {
@@ -1291,10 +1274,11 @@ function startEnvironment(map) {
       b.classList.toggle('on', ENV[key]);
       try { localStorage.setItem(`storm.${key}`, ENV[key] ? '1' : '0'); } catch { /* storage unavailable */ }
       for (const l of layers) if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', ENV[key] ? 'visible' : 'none');
+      if (after) after();
     };
   };
   toggle('night', 'night', ['night']);
-  toggle('weather', 'weather', ['wx_fill', 'wx_line', 'wx_label']);
+  toggle('weather', 'weather', [], () => WXF.apply(map));
 }
 
 // ---- Contact list (lot P4.10, panel P-05) -----------------------------------------------------
@@ -2137,6 +2121,7 @@ function syncChecks() {
   MENUBAR.check('layer:territories', TERR.on);
   MENUBAR.check('opt:flashes', FLASH.on);
   if (typeof LEGEND !== 'undefined') MENUBAR.check('view:legend', LEGEND.on);
+  for (const k of WXF.SUBS) MENUBAR.check(`wx:${k}`, WXF.sub[k]);
 }
 
 // Third-party data, software and fonts credited in the About box (lot P10.10; register: E13 §5,
@@ -2358,6 +2343,7 @@ function kbdAction(id) {
 
 function doMenu(id) {
   if (id === 'view:legend') { LEGEND.toggle(); setTimeout(syncChecks, 100); return; }
+  if (id.startsWith('wx:')) { if (SIM.map) WXF.toggleSub(SIM.map, id.slice(3)); setTimeout(syncChecks, 100); return; }
   if (id === 'opt:geo') { PACKS.open(); return; }
   if (id.startsWith('act:') && kbdAction(id)) return;
   if (id.startsWith('mapview:')) { const [, op, n] = id.split(':'); mapView(n, op === 'save'); return; }

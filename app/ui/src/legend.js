@@ -20,7 +20,6 @@ const LEGEND = {
     ['lg.sat_foot', 'sat_foot', 'fill', null],
     ['lg.intel_req', 'intel_req', 'dash', '#c9b458'],
     ['lg.intel_scene', 'intel_scene', 'line', '#c9b458'],
-    ['lg.weather', 'wx_fill', 'fill', null],
     ['lg.territory', 'territories_fill', 'fill', null],
     ['lg.military', 'military_line', 'dash', null],
     ['lg.mines', 'mines', 'dot', null],
@@ -88,6 +87,7 @@ const LEGEND = {
       const cs = this.colours(map, layer, fixed);
       rows.push(`<div>${cs.map((c) => this.swatch(kind, c)).join('')} ${escHtml(t(key))}</div>`);
     }
+    if (typeof WXF !== 'undefined') rows.push(...WXF.legendRows(this.swatch.bind(this)));
     if (typeof RANGES !== 'undefined' && RANGES.on) rows.push(`<div class="lg-note">${escHtml(t('lg.ranges'))}</div>`);
     const html = `<div class="lg-head">${escHtml(t('lg.title'))}<span>${this.open ? '▾' : '▸'}</span></div>${this.open ? rows.join('') : ''}`;
     if (!force && html === this.last && !this.el.hidden) return;

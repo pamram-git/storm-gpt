@@ -1876,6 +1876,11 @@ impl Engine {
           if !d.decks.is_empty() { for b in bincode::serialize(d).expect("decks serialise") { f.add(u64::from(b) | 13 << 40); } } }
         // The weather is a fixed input of the run (scenario): its serialised form enters the fingerprint.
         for b in bincode::serialize(self.weather()).expect("weather serialisation cannot fail") { f.add(b as u64); }
+        // Shapes of the weather zones (lot P15), only when one is not plain.
+        let w = self.weather();
+        if w.zones.iter().any(|z| !z.shape.is_plain()) {
+            for b in bincode::serialize(&w.shapes()).expect("weather shapes serialise") { f.add(u64::from(b) | 14 << 40); }
+        }
         f.value()
     }
 }

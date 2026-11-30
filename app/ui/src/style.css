@@ -433,6 +433,9 @@ body[data-theme=jour] #packs{background:rgba(200,203,207,.55)}
 /* ---- Map legend (P, 30/11/2026): bottom left, shown by default, menu View › Legend ---- */
 #maplegend{position:absolute;left:14px;bottom:40px;z-index:5;max-width:330px;background-color:var(--glass);border:1px solid var(--line2);padding:6px 12px 8px;font-size:12px;color:var(--t2)}
 #maplegend[hidden]{display:none}
+#wxtip{position:fixed;z-index:20;pointer-events:none;background-color:var(--glass);border:1px solid var(--line2);padding:4px 8px;font-size:12px;color:var(--t2);max-width:340px}
+#wxtip[hidden]{display:none}
+#wxtip b{font-weight:500;color:var(--t1)}
 #maplegend .lg-head{display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:500;color:var(--t1);cursor:pointer;user-select:none;padding:2px 0 4px;letter-spacing:.04em;text-transform:uppercase}
 #maplegend div{line-height:18px;white-space:nowrap}
 #maplegend svg{vertical-align:middle;margin-right:2px}

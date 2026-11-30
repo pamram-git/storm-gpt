@@ -24,6 +24,7 @@
 //!   storm strike-bench <base.bin> [trials]          strike bench: munition families against sites, troops, tanks, ship (P10.91)
 //!   storm intel <base.bin> <scenario.toml> [hours] [priority] [json blue|red]   imaging requests of both sides over the other's units, products (P11.4)
 //!   storm passes <base.bin> <scenario.toml> [hours] [csv|orbits|json [god|blue|red] [minutes]]   satellites of the scenario and their passes over the theatre (P11.2)
+//!   storm weather <scenario.toml> <minutes> <lon0> <lat0> <lon1> <lat1> [nx ny bx by]   weather field of the scenario as JSON (P15)
 //!   storm version
 
 use storm_scenario as scenario;
@@ -1354,6 +1355,7 @@ fn main() {
             for k in 0..c.len() { println!("{:6.1} m  c {:7.1} m/s  T {:5.2} °C  S {:5.2}", c[k].0, c[k].1, t[k].1, s[k].1); }
         }
         Some("scenario") if args.len() >= 4 => if let Err(e) = scenario_run(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("weather") if args.len() >= 8 => if let Err(e) = weather_cmd(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("passes") if args.len() >= 4 => if let Err(e) = passes(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("gnss-demo") if args.len() >= 3 => if let Err(e) = gnss_demo(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("geo-demo") if args.len() >= 3 => if let Err(e) = geo_demo(&args) { eprintln!("{e}"); std::process::exit(1); },
@@ -1367,4 +1369,17 @@ fn main() {
         Some("version") | None => println!("{}", storm_core::version_string()),
         Some(other) => { eprintln!("unknown command: {other}"); std::process::exit(2); }
     }
+}
+
+/// Weather field of a scenario at a time, over a box, as JSON (lot P15): the same data the map draws.
+fn weather_cmd(args: &[String]) -> Result<(), String> {
+    let text = std::fs::read_to_string(&args[2]).map_err(|e| format!("{}: {e}", args[2]))?;
+    let f: scenario::file::ScenarioFile = toml::from_str(&text).map_err(|e| e.to_string())?;
+    let w = f.weather.as_ref().map(scenario::file::weather).transpose()?.unwrap_or_default();
+    let n = |i: usize, d: f64| -> Result<f64, String> { args.get(i).map(|v| v.parse::<f64>().map_err(|_| format!("bad number {v:?}"))).unwrap_or(Ok(d)) };
+    let t = storm_core::time::Tick((n(3, 0.0)?.max(0.0) * 60.0 / storm_core::time::TICK_S).round() as u64);
+    let v = scenario::weather_view::field(&w, t, [n(4, 0.0)?, n(5, 0.0)?, n(6, 0.0)?, n(7, 0.0)?],
+                                          (n(8, 160.0)? as usize, n(9, 100.0)? as usize), (n(10, 12.0)? as usize, n(11, 8.0)? as usize));
+    println!("{}", serde_json::to_string(&v).map_err(|e| e.to_string())?);
+    Ok(())
 }

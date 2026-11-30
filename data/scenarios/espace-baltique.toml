@@ -33,6 +33,7 @@ temperature_c = 17
 [[weather.zone]]
 name = "Nuages à l'est"
 polygon = [[54.45, 20.80], [54.85, 20.80], [54.85, 22.10], [54.45, 22.10]]
+edge_km = 15
 [[weather.zone.step]]
 at_min = 0
 cloud_cover = 0.95

@@ -23,13 +23,18 @@ cloud_top_m = 2500
 visibility_km = 12
 temperature_c = -3
 
-# Snow front coming from the west at 30 kt.
-[[weather.zone]]
+# Front froid neigeux venant de l ouest à 30 nœuds, bande de neige de 250 km derrière la ligne (lot P15).
+[[weather.front]]
 name = "Front de neige"
-polygon = [[53.0, 10.5], [61.0, 10.5], [61.0, 14.5], [53.0, 14.5]]
+kind = "cold"
+line = [[53.0, 14.2], [56.0, 14.6], [58.5, 14.5], [61.0, 15.0]]
 drift_to = 85
 drift_kt = 30
-[[weather.zone.step]]
+behind_km = 250
+ahead_km = 30
+edge_km = 50
+showers = 0.4
+[[weather.front.step]]
 at_min = 0
 wind_from = 255
 wind_kt = 30
@@ -40,7 +45,7 @@ precip = "snow"
 precip_mm_h = 2.5
 visibility_km = 2
 temperature_c = -1
-[[weather.zone.step]]
+[[weather.front.step]]
 at_min = 180
 wind_kt = 38
 visibility_km = 1

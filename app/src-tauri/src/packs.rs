@@ -116,12 +116,10 @@ fn installed() -> BTreeMap<String, Manifest> {
 #[tauri::command]
 pub fn geo_packs(folder: Option<String>) -> PacksView {
     let mut extra = extra_dirs();
-    if let Some(f) = folder.filter(|f| Path::new(f).is_dir()) {
-        if !extra.contains(&f) {
-            extra.push(f.clone());
-            let _ = std::fs::create_dir_all(target_dir().parent().unwrap_or(Path::new(".")));
-            let _ = std::fs::write(target_dir().with_file_name("packs-folders.txt"), extra.join("\n"));
-        }
+    if let Some(f) = folder.filter(|f| Path::new(f).is_dir() && !extra.contains(f)) {
+        extra.push(f.clone());
+        let _ = std::fs::create_dir_all(target_dir().parent().unwrap_or(Path::new(".")));
+        let _ = std::fs::write(target_dir().with_file_name("packs-folders.txt"), extra.join("\n"));
     }
     let dirs = search_dirs(&extra);
     let mut available: Vec<Archive> = Vec::new();

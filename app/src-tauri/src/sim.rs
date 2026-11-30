@@ -1133,16 +1133,6 @@ pub fn month_of(unix_s: f64) -> u32 {
 }
 
 #[derive(serde::Serialize)]
-pub struct ZoneView {
-    name: String,
-    /// Outline at the current time, [lon, lat] in degrees (closed ring).
-    ring: Vec<[f64; 2]>,
-    precip: String,
-    visibility: f64,
-    cloud_cover: f64,
-}
-
-#[derive(serde::Serialize)]
 pub struct EnvView {
     tick: u64,
     utc: f64,
@@ -1153,21 +1143,23 @@ pub struct EnvView {
     sun_alt: f64,
     moon_alt: f64,
     moon_illum: f64,
-    /// Weather at the queried point (wind from, degrees; m/s; m; °C).
+    /// Weather at the queried point (wind from, degrees; m/s; m; °C; mm/h).
     wind_from: f64,
     wind_speed: f64,
     visibility: f64,
     cloud_cover: f64,
     precip: String,
+    precip_rate: f64,
     temperature: f64,
-    zones: Vec<ZoneView>,
+    /// Weather zones and fronts over the point (lot P15).
+    here: Vec<String>,
 }
 
 fn precip_name(p: storm_core::weather::Precip) -> String {
     match p { storm_core::weather::Precip::None => String::new(), storm_core::weather::Precip::Rain => t("precip.rain", &[]), storm_core::weather::Precip::Snow => t("precip.snow", &[]) }
 }
 
-/// Simulated date, Sun and Moon, weather at a point (degrees) and the weather zones.
+/// Simulated date, Sun and Moon, weather at a point (degrees) and the zones over it.
 #[tauri::command(async)]
 pub fn sim_env(sim: tauri::State<'_, Sim>, lat: f64, lon: f64) -> Result<EnvView, String> {
     sim.inspect(move |e| {
@@ -1177,25 +1169,21 @@ pub fn sim_env(sim: tauri::State<'_, Sim>, lat: f64, lon: f64) -> Result<EnvView
         let (slat, slon) = storm_core::astro::subsolar(utc);
         let w = e.weather();
         let c = w.at(t, la, lo);
-        let zones = w.zones.iter().map(|z| {
-            // Drift moves the outline forwards (the engine moves the point backwards).
-            let (dn, de) = match z.drift {
-                Some((brg, v)) => { let d = v * TICK_S * t.0 as f64; (d * storm_core::math::cos(brg), d * storm_core::math::sin(brg)) }
-                None => (0.0, 0.0),
-            };
-            let r = storm_core::math::R_EARTH;
-            let mut ring: Vec<[f64; 2]> = z.polygon.iter().map(|&(a, b)| {
-                let a2 = a + dn / r;
-                [(b + de / (r * storm_core::math::cos(a)).max(1.0)) / DEG, a2 / DEG]
-            }).collect();
-            if let Some(&p) = ring.first() { ring.push(p); }
-            let zc = z.timeline.at(t);
-            ZoneView { name: z.name.clone(), ring, precip: precip_name(zc.precip), visibility: zc.visibility, cloud_cover: zc.cloud_cover }
-        }).collect();
+        let here = w.zones.iter().filter(|z| z.weight(t, la, lo).0 >= 0.2).map(|z| z.name.clone()).collect();
         EnvView { tick: t.0, utc, sun_lat: slat / DEG, sun_lon: slon / DEG, sun_alt: sun_alt / DEG, moon_alt: moon_alt / DEG,
                   moon_illum: storm_core::astro::moon_illumination(utc), wind_from: c.wind_from / DEG, wind_speed: c.wind_speed,
-                  visibility: c.visibility, cloud_cover: c.cloud_cover, precip: precip_name(c.precip), temperature: c.temperature, zones }
+                  visibility: c.visibility, cloud_cover: c.cloud_cover, precip: precip_name(c.precip), precip_rate: c.precip_rate,
+                  temperature: c.temperature, here }
     })
+}
+
+/// Weather field over a box (degrees), `nx` × `ny` cells, and a grid of `bx` × `by` wind barbs (lot P15).
+#[tauri::command(async)]
+#[allow(clippy::too_many_arguments)]
+pub fn sim_weather(sim: tauri::State<'_, Sim>, lon0: f64, lat0: f64, lon1: f64, lat1: f64, nx: usize, ny: usize, bx: usize, by: usize) -> Result<storm_scenario::weather_view::WeatherField, String> {
+    // The weather is copied out of the engine thread and sampled here, not to slow the run.
+    let (tick, w) = sim.inspect(|e| (e.tick(), e.weather().clone()))?;
+    Ok(storm_scenario::weather_view::field(&w, tick, [lon0, lat0, lon1, lat1], (nx, ny), (bx, by)))
 }
 
 #[derive(serde::Serialize)]

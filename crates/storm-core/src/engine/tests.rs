@@ -3460,3 +3460,27 @@ fn compartment_damage_matches_the_sheffield_and_the_moskva_within_15_percent() {
     assert!((sheffield - 1.0).abs() <= 0.15, "Sheffield {sheffield}");
     assert!((moskva - 2.0).abs() <= 0.30, "Moskva {moskva}");
 }
+
+#[test]
+fn weather_shapes_survive_a_save_and_format_33_is_read() {
+    use crate::time::Tick;
+    use crate::weather::{Conditions, Front, FrontKind, Precip, Shape, Timeline, Weather, Zone};
+    let rain = Conditions { precip: Precip::Rain, precip_rate: 5.0, ..Conditions::default() };
+    let shape = Shape { edge: 30_000.0, showers: 0.7, cell: 20_000.0,
+                        front: Some(Front { kind: FrontKind::Cold, line: vec![(54.0 * DEG, 14.0 * DEG), (58.0 * DEG, 15.0 * DEG)], behind: 100_000.0, ahead: 20_000.0 }) };
+    let mut e = world(3, 1);
+    e.set_weather(Weather { default: Timeline(vec![(Tick(0), Conditions::default())]),
+                            zones: vec![Zone { name: "front".into(), polygon: vec![], timeline: Timeline(vec![(Tick(0), rain)]), drift: Some((1.5, 8.0)), shape: shape.clone() }] });
+    let b = Engine::from_snapshot(&Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap()).unwrap();
+    assert_eq!(b.weather().zones[0].shape, shape);
+    assert_eq!(b.fingerprint(), e.fingerprint());
+    // A format 33 save is the same image without the trailing list of shapes.
+    let plain = world(3, 1);
+    let raw = bincode::serialize(&plain.snapshot()).unwrap();
+    let mut old = b"STORMSAV".to_vec();
+    old.extend_from_slice(&33u32.to_le_bytes());
+    old.extend_from_slice(&lz4_flex::compress_prepend_size(&raw[..raw.len() - 8]));
+    let s = Snapshot::from_bytes(&old).unwrap();
+    assert!(s.weather_shapes.is_empty());
+    assert_eq!(Engine::from_snapshot(&s).unwrap().fingerprint(), plain.fingerprint());
+}

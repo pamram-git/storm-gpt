@@ -31,13 +31,19 @@ cloud_top_m = 4000
 visibility_km = 20
 temperature_c = 9
 
-# Front pluvieux venant de l ouest à 20 nœuds : il atteint la côte polonaise vers T+5 h, puis la zone des combats.
-[[weather.zone]]
+# Front froid venant de l ouest à 20 nœuds : il atteint la côte polonaise vers T+5 h, puis la zone des combats.
+# Bande de pluie de 170 km derrière la ligne, plus forte près du front, en averses (lot P15).
+[[weather.front]]
 name = "Front de pluie"
-polygon = [[53.0, 13.0], [60.0, 13.0], [60.0, 15.5], [53.0, 15.5]]
+kind = "cold"
+line = [[53.0, 15.0], [55.0, 15.6], [57.5, 15.9], [60.0, 16.4]]
 drift_to = 75
 drift_kt = 20
-[[weather.zone.step]]
+behind_km = 170
+ahead_km = 25
+edge_km = 40
+showers = 0.6
+[[weather.front.step]]
 at_min = 0
 wind_from = 240
 wind_kt = 25
@@ -48,7 +54,7 @@ precip = "rain"
 precip_mm_h = 4
 visibility_km = 4
 temperature_c = 8
-[[weather.zone.step]]
+[[weather.front.step]]
 at_min = 600
 wind_kt = 30
 visibility_km = 3
