@@ -25,6 +25,12 @@
   Working geographic folder (default D:\STORM-geo).
 .PARAMETER Out
   Output folder (default C:\STORM-build\geo-pack); the pack goes into <Out>\geo.
+.PARAMETER MaxZoom
+  Highest zoom kept in the theatre maps (default 12, decision of P of 30/11/2026: STORM does not
+  play at street level; the application enlarges the last level beyond it). 14 keeps the maps as
+  they are. The file keeps its name (the application finds the theatres by "-z14-" in the name and
+  reads the real highest zoom from the file header). Reduced maps are made with pmtiles.exe into
+  <Out>\work and reused while the source map does not change.
 .PARAMETER Zip
   Also writes <Out>\storm-geo-<date>.zip (store only: the files are already compressed).
 
@@ -35,6 +41,7 @@
 param(
   [string]$Source = "D:\STORM-geo",
   [string]$Out = "C:\STORM-build\geo-pack",
+  [ValidateRange(8, 14)][int]$MaxZoom = 12,
   [switch]$Zip
 )
 
@@ -45,11 +52,34 @@ $dest = Join-Path $Out "geo"
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
 $dest = (Resolve-Path $dest).Path   # absolute: the clean-up below compares full paths
 
-$files = New-Object System.Collections.Generic.List[System.IO.FileInfo]
+# Each entry: the file to copy and its path inside the pack.
+$files = New-Object System.Collections.Generic.List[object]
+$srcFull = (Resolve-Path $Source).Path.TrimEnd('\')
+function Add-One([System.IO.FileInfo]$f, [string]$rel = $null) {
+  if (-not $rel) { $rel = $f.FullName.Substring($srcFull.Length + 1) }
+  $files.Add([pscustomobject]@{ File = $f; Rel = $rel })
+}
 function Add-Files($rel, $filter, [scriptblock]$keep = { $true }) {
   $dir = Join-Path $Source $rel
   if (-not (Test-Path $dir)) { Write-Host "  (absent : $rel)" -ForegroundColor DarkGray; return }
-  Get-ChildItem -Path $dir -Filter $filter -File | Where-Object $keep | ForEach-Object { $files.Add($_) }
+  Get-ChildItem -Path $dir -Filter $filter -File | Where-Object $keep | ForEach-Object { Add-One $_ }
+}
+# Theatre map, reduced to MaxZoom when asked (pmtiles extract keeps the bounds and metadata).
+function Add-Map([System.IO.FileInfo]$f) {
+  $rel = $f.FullName.Substring($srcFull.Length + 1)
+  if ($MaxZoom -ge 14) { Add-One $f; return }
+  $exe = Join-Path $Source "sources\tools\pmtiles.exe"
+  if (-not (Test-Path $exe)) { throw "pmtiles.exe introuvable : $exe" }
+  $red = Join-Path $Out "work\z$MaxZoom\$rel"
+  $r = Get-Item $red -ErrorAction SilentlyContinue
+  if (-not $r -or $r.LastWriteTimeUtc -lt $f.LastWriteTimeUtc) {
+    New-Item -ItemType Directory -Force -Path (Split-Path $red) | Out-Null
+    Write-Host "Carte $($f.Name) : réduction au zoom $MaxZoom..." -ForegroundColor Cyan
+    & $exe extract $f.FullName $red "--maxzoom=$MaxZoom"
+    if ($LASTEXITCODE) { throw "pmtiles extract a échoué ($LASTEXITCODE) pour $($f.Name)" }
+    $r = Get-Item $red
+  }
+  Add-One $r $rel
 }
 # Latest file of a family (names end with -<yyyymmdd>.pmtiles).
 function Latest($list) { $list | Sort-Object Name -Descending | Select-Object -First 1 }
@@ -71,23 +101,22 @@ $theatres = @()
 if (Test-Path $vec) {
   $all = Get-ChildItem -Path $vec -Filter "*.pmtiles" -File
   $theatres = $all | Where-Object { $_.Name -match '^.+-z14-\d+\.pmtiles$' } | ForEach-Object { $_.Name -replace '-z14-\d+\.pmtiles$', '' } | Sort-Object -Unique
-  foreach ($t in $theatres) { $files.Add((Latest ($all | Where-Object { $_.Name -like "$t-z14-*.pmtiles" }))) }
+  foreach ($t in $theatres) { Add-Map (Latest ($all | Where-Object { $_.Name -like "$t-z14-*.pmtiles" })) }
   $eu = Latest ($all | Where-Object { $_.Name -like "europe-z*.pmtiles" })
-  if ($eu) { $files.Add($eu) }
+  if ($eu) { Add-One $eu }
 }
 foreach ($t in $theatres) {
   foreach ($kind in @("elevation", "landcover")) {
     $p = Join-Path $Source "display\$t-$kind.pmtiles"
-    if (Test-Path $p) { $files.Add((Get-Item $p)) }
+    if (Test-Path $p) { Add-One (Get-Item $p) }
   }
 }
 
 # Copy (only what changed since a previous pack: same size and date are skipped).
-$srcFull = (Resolve-Path $Source).Path.TrimEnd('\')
 $copied = 0
-foreach ($f in $files) {
-  $rel = $f.FullName.Substring($srcFull.Length + 1)
-  $target = Join-Path $dest $rel
+foreach ($e in $files) {
+  $f = $e.File
+  $target = Join-Path $dest $e.Rel
   $t = Get-Item $target -ErrorAction SilentlyContinue
   if ($t -and $t.Length -eq $f.Length -and $t.LastWriteTimeUtc -eq $f.LastWriteTimeUtc) { continue }
   New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
@@ -96,20 +125,20 @@ foreach ($f in $files) {
 }
 # Remove from the pack what is no longer selected (e.g. an older dated map).
 $wanted = @{}
-foreach ($f in $files) { $wanted[(Join-Path $dest $f.FullName.Substring($srcFull.Length + 1)).ToLowerInvariant()] = $true }
+foreach ($e in $files) { $wanted[(Join-Path $dest $e.Rel).ToLowerInvariant()] = $true }
 Get-ChildItem -Path $dest -Recurse -File | Where-Object { -not $wanted[$_.FullName.ToLowerInvariant()] } | Remove-Item -Force
 
 # Summary by part.
 $srcSize = (Get-ChildItem -Path $Source -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum
-$packSize = ($files | Measure-Object Length -Sum).Sum
+$packSize = ($files | ForEach-Object { $_.File.Length } | Measure-Object -Sum).Sum
 $lines = @()
 $lines += "STORM geographic pack - $(Get-Date -Format 'yyyy-MM-dd HH:mm')"
 $lines += "Source : $Source  ({0:N2} Go)" -f ($srcSize / 1GB)
 $lines += "Pack   : $dest  ({0:N2} Go, {1} fichiers, {2} copiés)" -f ($packSize / 1GB), $files.Count, $copied
-$lines += "Théâtres : $($theatres -join ', ')"
+$lines += "Théâtres : $($theatres -join ', ')  (cartes jusqu'au zoom $MaxZoom)"
 $lines += ""
-$files | Group-Object { $_.FullName.Substring($srcFull.Length + 1).Split('\')[0] } | Sort-Object Name | ForEach-Object {
-  $lines += "  {0,-12} {1,9:N1} Mo  {2,6} fichiers" -f $_.Name, (($_.Group | Measure-Object Length -Sum).Sum / 1MB), $_.Count
+$files | Group-Object { $_.Rel.Split('\')[0] } | Sort-Object Name | ForEach-Object {
+  $lines += "  {0,-12} {1,9:N1} Mo  {2,6} fichiers" -f $_.Name, (($_.Group | ForEach-Object { $_.File.Length } | Measure-Object -Sum).Sum / 1MB), $_.Count
 }
 $lines | ForEach-Object { Write-Host $_ }
 $lines | Set-Content -Encoding UTF8 (Join-Path $Out "geo-pack.txt")
