@@ -160,8 +160,9 @@ try {
   $setup = $null
   if ($Installer) {
     Step 'Installeur Windows (cargo tauri build, NSIS)'
-    & cargo tauri --version 2>$null | Out-Null
-    if ($LASTEXITCODE -ne 0) {
+    # Detected by its executable: under Windows PowerShell 5.1 with ErrorActionPreference Stop,
+    # redirecting the error output of a missing cargo subcommand would stop the script.
+    if (-not (Get-Command 'cargo-tauri' -ErrorAction SilentlyContinue)) {
       Write-Host "Première fois : installation de la ligne de commande Tauri (quelques minutes)" -ForegroundColor Yellow
       Run cargo @('install', 'tauri-cli', '--version', '^2', '--locked')
     }
