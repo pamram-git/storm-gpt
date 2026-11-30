@@ -42,17 +42,18 @@ $Root = $PSScriptRoot
 $Base = Join-Path $Root 'data\base\storm-base-osint.bin'
 $Versions = 'P:\Mes projets\claude\STORM\versions'
 # Expected fingerprints (see the lot fiches); update when a lot changes them on purpose.
+# Lot P15 (30/11/2026): weather fronts in crepuscule, tempete and espace changed theirs and the space demo's.
 $BenchHash = '212722c3450212c3'
 $DemoHash = 'aa74c4612c2092a3'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 $ScenarioHashes = [ordered]@{
-  'crepuscule-baltique' = 'fe917e3fab6870d9'; 'espace-baltique' = '6c5df88a57a909a5'; 'frappe-antinavire' = '9f2a819dbf71d24a'; 'frappe-mixte' = 'a8a2858da1fe8483'
+  'crepuscule-baltique' = '080bd5f2b714e8c9'; 'espace-baltique' = '1402ee72df7dd3e7'; 'frappe-antinavire' = '9f2a819dbf71d24a'; 'frappe-mixte' = 'a8a2858da1fe8483'
   'groupe-aeronaval' = '9b16557bae9a0685'; 'ia-kaliningrad' = 'ffff5b2513b7bafc'; 'raid-baltique' = 'ac2a0ae017bab70f'
   'raid-sebastopol' = 'c1216e6187e322fa'; 'reseaux-baltique' = '41fe6aec3083e303'; 'suwalki-bataillon' = '4bf4ea380ba995d7'
-  'test-ia-contre-ia' = '1a697b8845fcc2dd'; 'tempete-baltique' = 'a624a34ac3618e31'; 'crise-baltique' = 'cb199a540c49f264'
+  'test-ia-contre-ia' = '1a697b8845fcc2dd'; 'tempete-baltique' = '68dbccb82d25d8d1'; 'crise-baltique' = 'cb199a540c49f264'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '5e9d495ebeaf1413'; 'espace-baltique' = 'a4213a0c500b0596'; 'tempete-baltique' = '57d5f559a713369a'; 'raid-sebastopol' = 'e8782250f3c6e0ab' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '327525f123bc1d89'; 'espace-baltique' = '3cd421f0c87af0f0'; 'tempete-baltique' = 'f9bc88fde51ab47d'; 'raid-sebastopol' = 'e8782250f3c6e0ab' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
 $IntelHash = '99666f46ea3baa2a'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).
@@ -64,7 +65,7 @@ $WarningHash = '8254546bf2302397'
 # Counter-space (lot P11.8): Nudol, Peresvet and Tirada-2S against blue imaging requests, three rules (storm counterspace-demo).
 $CounterHash = 'e2358b70d0a172b1'
 # End-of-lot demonstration of P11 (lot P11.10): scenario espace-baltique, space on and off (storm space-demo).
-$SpaceDemoHash = 'ce2596247e7f3252'
+$SpaceDemoHash = '9a92910f4ab3a08a'
 # End-of-lot demonstration of P12 (lot P12.8): scenario crise-baltique, 8 h, scripted blue against the AI (storm geo-demo).
 $GeoDemoHash = 'fd2edd87bdb4b60a'
 
