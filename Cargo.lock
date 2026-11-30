@@ -3870,6 +3870,7 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-updater",
  "tauri-plugin-window-state",
+ "zip",
 ]
 
 [[package]]
