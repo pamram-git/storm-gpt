@@ -2354,6 +2354,7 @@ function kbdAction(id) {
 }
 
 function doMenu(id) {
+  if (id === 'opt:geo') { PACKS.open(); return; }
   if (id.startsWith('act:') && kbdAction(id)) return;
   if (id.startsWith('mapview:')) { const [, op, n] = id.split(':'); mapView(n, op === 'save'); return; }
   if (id === 'help:palette') { openPalette(); return; }
@@ -3466,6 +3467,8 @@ async function start() {
     try { geo = await tauri.core.invoke('geo_info'); } catch (e) { report('geo_info', e); }
   }
   LOADER.theatre(geo);
+  // No theatre installed yet: the geographic packs window opens by itself (lot P13.3).
+  if (typeof PACKS !== 'undefined') PACKS.startCheck(geo);
   const { THEMES } = STORM_THEMES;
   // Map theme (storm.maptheme) and interface theme (storm.uitheme) are chosen apart (P, 20/11/2026).
   // The map choice of earlier versions was kept in storm.theme; "nuit" there meant graphite night.
@@ -3648,6 +3651,7 @@ const HOME = {
       <button data-a="create">${esc(t('home.create'))}</button>
       <button data-a="resume" ${cur ? '' : 'disabled'}>${esc(t('home.resume'))}<small>${esc(cur || '')}</small></button>
       <button data-a="load">${esc(t('home.load'))}</button>
+      <button data-a="geo">${esc(t('home.geo'))}</button>
       <button data-a="quit">${esc(t('home.quit'))}</button>
       <div class="hm-ver">${esc(document.getElementById('ver').textContent)}</div>
     </nav>`;
@@ -3706,6 +3710,7 @@ const HOME = {
     else if (a === 'create') this.edit('new');
     else if (a === 'resume') this.hide();
     else if (a === 'load') { this.hide(); document.getElementById('load').click(); }
+    else if (a === 'geo') { this.hide(); PACKS.open(); }
     else if (a === 'quit') tauri.core.invoke('app_quit');
   },
   /** Opens the scenario editor on an empty scenario ('new'), a copy of a built-in one or a file. */

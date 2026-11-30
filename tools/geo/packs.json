@@ -1,5 +1,5 @@
 {
-  "_comment": "STORM geographic packs (lot P13.3, P's decision of 30/11/2026: one conflict, one pack). Boxes are [west, east, south, north] in degrees; a terrain cell belongs to a pack when its south-west corner is inside one of its zone boxes or inside the extent of one of its theatres (a cell may then be in two packs: packs unzip into the same geo folder, identical files). Used by storm-geo-pack.ps1.",
+  "_comment": "STORM geographic packs (lot P13.3, P's decision of 30/11/2026: one conflict, one pack). Boxes are [west, east, south, north] in degrees; a terrain cell belongs to a pack when its south-west corner is inside one of its zone boxes or inside the extent of one of its theatres (a cell may then be in two packs: packs unzip into the same geo folder, identical files). Used by storm-geo-pack.ps1. estimate_gb: size estimated on 30/11/2026 (maps at zoom 12), shown while no archive of the pack is found.",
   "packs": [
     {
       "id": "socle",
@@ -8,7 +8,8 @@
       "zones": [],
       "theatres": [],
       "always": true,
-      "files": ["sources/vector/europe-z*.pmtiles"]
+      "files": ["sources/vector/europe-z*.pmtiles"],
+      "estimate_gb": 0.2
     },
     {
       "id": "europe-nord",
@@ -47,7 +48,8 @@
           "roads": ["roads.bin"],
           "seas": ["baltic"]
         }
-      ]
+      ],
+      "estimate_gb": 9.1
     },
     {
       "id": "ukraine-mer-noire",
@@ -81,7 +83,8 @@
           "roads": ["mer-noire.bin"],
           "seas": ["black-sea"]
         }
-      ]
+      ],
+      "estimate_gb": 5.1
     },
     {
       "id": "mediterranee",
@@ -105,7 +108,8 @@
           "boxes": [[26, 38, 22, 40]]
         }
       ],
-      "theatres": []
+      "theatres": [],
+      "estimate_gb": 8.2
     }
   ]
 }

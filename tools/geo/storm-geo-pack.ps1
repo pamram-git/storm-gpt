@@ -160,10 +160,22 @@ if ($orphans.Count -and $Packs.Count -eq 0) {
 
 # Copy into a geo folder (only what changed: same size and date are skipped), then remove from it
 # what is no longer selected.
-function Fill-Geo([string]$dest, $entries) {
+function Fill-Geo([string]$dest, $entries, [string[]]$ids) {
   New-Item -ItemType Directory -Force -Path $dest | Out-Null
   $dest = (Resolve-Path $dest).Path
   $wanted = @{}; $copied = 0
+  # Manifest of each pack (geo\packs\<id>.json): read by the application to list, install and
+  # remove packs. UTF-8 without BOM (the JSON reader of the application refuses a BOM).
+  New-Item -ItemType Directory -Force -Path (Join-Path $dest 'packs') | Out-Null
+  foreach ($id in $ids) {
+    $p = $def.packs | Where-Object { $_.id -eq $id }
+    $e = $content[$id]
+    $man = [ordered]@{ id = $id; name = $p.name; name_en = $p.name_en; date = $stamp; max_zoom = $MaxZoom
+      bytes = [int64](Size $e); files = @($e | ForEach-Object { $_.Rel.Replace('\', '/') } | Sort-Object -Unique) }
+    $mf = Join-Path $dest "packs\$id.json"
+    [IO.File]::WriteAllText($mf, ($man | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding $false))
+    $wanted[$mf.ToLowerInvariant()] = $true
+  }
   foreach ($e in $entries) {
     $target = Join-Path $dest $e.Rel
     $key = $target.ToLowerInvariant()
@@ -202,14 +214,14 @@ foreach ($id in $content.Keys) {
 if ($Split) {
   foreach ($id in $content.Keys) {
     $folder = Join-Path $Out "packs\$id"
-    $n = Fill-Geo (Join-Path $folder 'geo') $content[$id]
+    $n = Fill-Geo (Join-Path $folder 'geo') $content[$id] @($id)
     $lines += "Pack $id : $folder\geo ($n copiés)"
     if ($Zip) { Zip-Geo $folder (Join-Path $Out "storm-geo-$id-$stamp.zip") }
   }
 } else {
   $all = New-Object System.Collections.Generic.List[object]
   foreach ($id in $content.Keys) { foreach ($x in $content[$id]) { $all.Add($x) } }
-  $n = Fill-Geo (Join-Path $Out 'geo') $all
+  $n = Fill-Geo (Join-Path $Out 'geo') $all @($content.Keys)
   $lines += ""; $lines += "Dossier fusionné : $Out\geo ($n copiés)"
   if ($Zip) { Zip-Geo $Out (Join-Path $Out "storm-geo-$stamp.zip") }
 }

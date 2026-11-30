@@ -44,7 +44,7 @@ if ($env:STORM_GEO) {
 
 # Where storm-app.exe lives.
 $apps = @((Join-Path $env:LOCALAPPDATA 'STORM'), 'C:\STORM-build\storm\target\release') |
-  Where-Object { Test-Path (Join-Path $_ 'storm-app.exe') }
+  Where-Object { (Test-Path (Join-Path $_ 'storm-app.exe')) -or (Test-Path (Join-Path $_ 'STORM.exe')) }
 if (-not $apps) { throw "storm-app.exe introuvable dans $env:LOCALAPPDATA\STORM ni dans C:\STORM-build\storm\target\release." }
 
 function Remove-GeoLink($dir) {

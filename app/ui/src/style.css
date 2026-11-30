@@ -380,3 +380,52 @@ img.photo-open{cursor:zoom-in}
 #loading .ld-keys i.f{background:#86a6bf}#loading .ld-keys i.h{background:#c9705f}#loading .ld-keys i.u{background:#c7a458}
 #loading .ld-scale{display:flex;justify-content:space-between;margin-top:.9vh;font-size:max(11px,1.3vh);color:#aeb8c2;font-variant-numeric:tabular-nums}
 #loading .ld-rule{height:.9vh;margin-top:.3vh;border:1px solid rgba(200,214,228,.6);border-top:0;background:repeating-linear-gradient(90deg,rgba(200,214,228,.6) 0 1px,transparent 1px 10%)}
+
+/* ---- Geographic data packs (lot P13.3): world map and list of packs ---- */
+#packs{position:absolute;inset:0;z-index:22;display:flex;align-items:center;justify-content:center;background:rgba(10,11,13,.55);backdrop-filter:blur(6px) saturate(.6)}
+#packs[hidden]{display:none}
+body[data-theme=jour] #packs{background:rgba(200,203,207,.55)}
+#packs .pk-box{position:relative;display:flex;width:min(1380px,96vw);height:min(760px,92vh);background:var(--panel);border:1px solid var(--line2);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+#packs .pk-close{position:absolute;top:8px;right:10px;border:0;background:none;color:var(--t3);font-size:18px;cursor:pointer}
+#packs .pk-main{flex:1;min-width:0;display:flex;flex-direction:column;padding:22px 26px}
+#packs h2{margin:0;font-size:22px;font-weight:600;color:var(--t0)}
+#packs .pk-intro{margin:6px 0 12px;font-size:14px;color:var(--t3);max-width:90ch}
+#packs .pk-map{flex:1;min-height:0;width:100%;background:var(--bg);border:1px solid var(--line)}
+#packs .pk-land path{fill:var(--raised);stroke:var(--line2);stroke-width:.4}
+#packs .pk-zone rect{fill:var(--t4);fill-opacity:.10;stroke:var(--t4);stroke-opacity:.5;stroke-width:.6;cursor:pointer}
+#packs .pk-zone.available rect{fill:var(--un);fill-opacity:.22;stroke:var(--un);stroke-opacity:.8}
+#packs .pk-zone.installed rect{fill:var(--ne);fill-opacity:.28;stroke:var(--ne);stroke-opacity:.9}
+#packs .pk-zone.on rect{fill:var(--fr);fill-opacity:.40;stroke:var(--fr);stroke-width:1.2;stroke-opacity:1}
+#packs .pk-zone:hover rect{fill-opacity:.45}
+#packs .pk-th rect{fill:none;stroke:var(--t0);stroke-width:1;stroke-dasharray:3 2;cursor:pointer}
+#packs .pk-th text{font-size:11px;fill:var(--t1);text-anchor:middle;font-weight:400;pointer-events:none}
+/* Names and sizes on the map in a light weight (P, 30/11/2026: not in bold). */
+#packs .pk-label{font-size:13.5px;font-weight:400;fill:var(--t0);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:2.5px;stroke-linejoin:round;cursor:pointer}
+#packs .pk-label tspan+tspan{fill:var(--t2);font-size:12px}
+#packs .pk-legend{display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--t3)}
+#packs .pk-legend i{display:inline-block;width:14px;height:10px;margin-right:-10px;border:1px solid}
+#packs .pk-legend i.installed{background:color-mix(in srgb,var(--ne) 35%,transparent);border-color:var(--ne)}
+#packs .pk-legend i.available{background:color-mix(in srgb,var(--un) 30%,transparent);border-color:var(--un)}
+#packs .pk-legend i.missing{background:color-mix(in srgb,var(--t4) 15%,transparent);border-color:var(--t4)}
+#packs .pk-legend i.th{border:1px dashed var(--t0)}
+#packs .pk-side{width:360px;flex:none;overflow-y:auto;padding:22px 18px 16px;border-left:1px solid var(--line2);background:var(--bg);display:flex;flex-direction:column;gap:6px}
+#packs .pk-row{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-left:3px solid transparent;background:var(--panel)}
+#packs .pk-row.on{border-left-color:var(--fr)}
+#packs .pk-row.installed{border-left-color:var(--ne)}
+#packs .pk-row label{flex:1;display:flex;gap:8px;cursor:pointer}
+#packs .pk-row input{margin-top:3px}
+#packs .pk-row b{display:block;font-weight:500;font-size:14px;color:var(--t0)}
+#packs .pk-row small{display:block;font-size:12px;color:var(--t4)}
+#packs .pk-row.missing b{color:var(--t3)}
+#packs button{font:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--line2);background:var(--raised);color:var(--t1);cursor:pointer}
+#packs button.prim{background:var(--prim);border-color:var(--primB);color:var(--primT);padding:8px 14px;font-size:14px}
+#packs button:disabled{opacity:.5;cursor:default}
+#packs .pk-socle{margin:4px 2px;font-size:12px;color:var(--t4)}
+#packs .pk-actions{margin-top:8px}
+#packs .pk-bar{height:6px;margin:10px 0 4px;background:var(--line)}
+#packs .pk-bar i{display:block;height:100%;background:var(--fr)}
+#packs .pk-msg{font-size:13px;color:var(--t2);overflow-wrap:anywhere}
+#packs .pk-folder{margin-top:auto;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--t4)}
+#packs .pk-dirs{overflow-wrap:anywhere}
+#packs .pk-other{display:flex;gap:6px}
+#packs .pk-other input{flex:1;min-width:0;font:inherit;font-size:12px;padding:4px 6px;background:var(--panel);border:1px solid var(--line2);color:var(--t1)}

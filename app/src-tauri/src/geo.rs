@@ -56,6 +56,8 @@ pub struct GeoInfo {
     theme: Option<String>,
     /// Symbology forced by `STORM_SYMBOLOGY` (`app6` or `ntds`; tests, screenshots).
     symbology: Option<String>,
+    /// Started with `--packs` (by the installer): only the packs window, then quit.
+    packs_mode: bool,
 }
 
 /// Theatres of the data folder: a vector extract `sources/vector/<name>-z14-<date>.pmtiles`,
@@ -103,7 +105,9 @@ pub fn geo_info() -> GeoInfo {
         Some(t) => (t.elevation, t.vector, t.vector_bounds, t.landcover),
         None => (None, None, None, None),
     };
-    GeoInfo { root: root.display().to_string(), elevation, vector, vector_bounds, overview, landcover, theatres, theme, symbology }
+    // `--packs`: started by the installer only to choose the geographic packs (lot P13.3).
+    let packs_mode = std::env::args().any(|a| a == "--packs");
+    GeoInfo { root: root.display().to_string(), elevation, vector, vector_bounds, overview, landcover, theatres, theme, symbology, packs_mode }
 }
 
 /// Bounds stored in a PMTiles v3 header: four little-endian i32 at byte 102, in 1e-7 degrees.

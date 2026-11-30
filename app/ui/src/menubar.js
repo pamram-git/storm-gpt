@@ -19,7 +19,7 @@ const MENUBAR = (() => {
       [ 'panel:table', 'act', 'F7' ], [ 'panel:todo', 'act', 'F8' ], [ 'panel:losses', 'act', 'F12' ], [ 'panel:space', 'act' ], [ 'panel:geo', 'act' ], '-', [ 'panel:missions', 'act', 'F9' ], [ 'panel:objectives', 'act' ], [ 'panel:doctrine', 'act', 'F11' ], [ 'panel:why', 'act', 'F10' ]]],
     ['command', [[ 'cmd:mission', 'act' ], [ 'cmd:objectives', 'act' ], [ 'cmd:doctrine', 'act' ], [ 'cmd:posts', L ], [ 'cmd:emcon', L ], '-', [ 'act:goto', 'act' ], [ 'act:attack', 'act' ], [ 'act:attack_with', 'act' ], [ 'act:cancel_attack', 'act' ], [ 'act:stop', 'act' ], [ 'act:roe_hold', 'act' ], [ 'act:leave_mission', 'act' ], [ 'act:next_unit', 'act' ], [ 'act:prev_unit', 'act' ]]],
     ['editors', [[ 'edit:scenario' ], [ 'edit:missions' ], [ 'edit:formations' ], [ 'edit:objectives' ], [ 'edit:weather' ]]],
-    ['options', [[ 'opt:settings' ], '-', [ 'opt:realism' ], [ 'opt:display' ], [ 'opt:units' ], [ 'opt:time' ],
+    ['options', [[ 'opt:settings' ], [ 'opt:geo' ], '-', [ 'opt:realism' ], [ 'opt:display' ], [ 'opt:units' ], [ 'opt:time' ],
       { sub: 'menu.opt.lang', items: [[ 'opt:lang:fr', C ], [ 'opt:lang:en', C ]] }, [ 'opt:compact', C ], [ 'opt:flashes', C ], [ 'opt:keys' ], [ 'opt:folders', L ]]],
     ['help', [[ 'help:windows' ], [ 'help:space' ], [ 'help:geo' ], [ 'help:scenarios' ], [ 'help:keys' ], [ 'help:palette', 'act', 'Ctrl+K' ], '-', [ 'help:update' ], [ 'help:log' ], [ 'help:about' ]]],
   ];
