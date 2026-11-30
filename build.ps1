@@ -178,7 +178,8 @@ try {
     }
     $urlFile = Join-Path $keyDir 'update-url.txt'
     $url = if (Test-Path $urlFile) { (Get-Content $urlFile -Raw).Trim() } else { 'https://updates.invalid/storm/latest.json' }
-    $installerConf = Get-Content (Join-Path $Root 'app\src-tauri\tauri.installer.json') -Raw | ConvertFrom-Json
+    # -Encoding UTF8: Windows PowerShell 5.1 would read the file as ANSI and garble the dash.
+    $installerConf = Get-Content (Join-Path $Root 'app\src-tauri\tauri.installer.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     $installerConf.bundle | Add-Member -NotePropertyName createUpdaterArtifacts -NotePropertyValue $true -Force
     $installerConf | Add-Member -NotePropertyName plugins -NotePropertyValue ([pscustomobject]@{
       updater = [pscustomobject]@{ pubkey = (Get-Content "$key.pub" -Raw).Trim(); endpoints = @($url) } }) -Force
