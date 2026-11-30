@@ -170,11 +170,21 @@ try {
     # installer build, the private half signs each installer).
     $keyDir = Join-Path $env:USERPROFILE '.storm'
     $key = Join-Path $keyDir 'updater.key'
+    # The key has a password kept beside it (updater.pwd): Windows PowerShell cannot set an empty
+    # environment variable (it deletes it), so an empty password made the signing step ask for one.
+    # A key made earlier without password file is set aside (updater.key.sans-mdp) and replaced.
+    $pwdFile = Join-Path $keyDir 'updater.pwd'
+    if ((Test-Path $key) -and -not (Test-Path $pwdFile)) {
+      Move-Item -Force $key "$key.sans-mdp"
+      if (Test-Path "$key.pub") { Move-Item -Force "$key.pub" "$key.pub.sans-mdp" }
+      Write-Host "Ancienne clé de mise à jour sans mot de passe mise de côté (updater.key.sans-mdp)." -ForegroundColor Yellow
+    }
     if (-not (Test-Path $key)) {
       New-Item -ItemType Directory -Force -Path $keyDir | Out-Null
-      # --ci: no prompt, empty password (an empty argument would be dropped by Windows PowerShell).
-      Run cargo @('tauri', 'signer', 'generate', '--ci', '--write-keys', $key)
-      Write-Host "Clé de mise à jour créée : $key (à sauvegarder, ne jamais la partager)" -ForegroundColor Yellow
+      $newPwd = [guid]::NewGuid().ToString('N')
+      [IO.File]::WriteAllText($pwdFile, $newPwd)
+      Run cargo @('tauri', 'signer', 'generate', '--ci', '--password', $newPwd, '--write-keys', $key)
+      Write-Host "Clé de mise à jour créée : $key et son mot de passe $pwdFile (à sauvegarder ensemble, ne jamais les partager)" -ForegroundColor Yellow
     }
     $urlFile = Join-Path $keyDir 'update-url.txt'
     $url = if (Test-Path $urlFile) { (Get-Content $urlFile -Raw).Trim() } else { 'https://updates.invalid/storm/latest.json' }
@@ -186,7 +196,7 @@ try {
     $conf = Join-Path $Root 'target\tauri.installer.generated.json'
     $installerConf | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 $conf
     $env:TAURI_SIGNING_PRIVATE_KEY = (Get-Content $key -Raw).Trim()
-    $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = ''
+    $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = (Get-Content $pwdFile -Raw).Trim()
     Push-Location (Join-Path $Root 'app\src-tauri')
     try { Run cargo @('tauri', 'build', '--features', 'updater', '--config', $conf) } finally {
       Pop-Location
