@@ -1108,6 +1108,8 @@ async function startSim(map) {
   startPlans(map);
   refreshDamage();
   LOADER.after(() => HOME.start());
+  // Map legend, shown by default (P, 30/11/2026).
+  LOADER.after(() => { if (typeof LEGEND !== 'undefined') LEGEND.start(); });
   // A selection made in a panel window (order of battle, table view, "To do") may ask to centre.
   if (tauri) tauri.event.listen('centre', (e) => centreOn(map, e.payload.ids || []));
 }
@@ -2134,6 +2136,7 @@ function syncChecks() {
   MENUBAR.check('opt:compact', document.body.dataset.compact === '1');
   MENUBAR.check('layer:territories', TERR.on);
   MENUBAR.check('opt:flashes', FLASH.on);
+  if (typeof LEGEND !== 'undefined') MENUBAR.check('view:legend', LEGEND.on);
 }
 
 // Third-party data, software and fonts credited in the About box (lot P10.10; register: E13 §5,
@@ -2354,6 +2357,7 @@ function kbdAction(id) {
 }
 
 function doMenu(id) {
+  if (id === 'view:legend') { LEGEND.toggle(); setTimeout(syncChecks, 100); return; }
   if (id === 'opt:geo') { PACKS.open(); return; }
   if (id.startsWith('act:') && kbdAction(id)) return;
   if (id.startsWith('mapview:')) { const [, op, n] = id.split(':'); mapView(n, op === 'save'); return; }
