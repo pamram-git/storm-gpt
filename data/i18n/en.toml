@@ -1838,6 +1838,7 @@
 "menu.wx.wind" = "Wind (barbs)"
 "menu.wx.fronts" = "Fronts"
 "wx.moving" = "towards {0}° at {1} kt"
+"wx.next" = "position in {0} h"
 "wx.front.cold" = "cold front"
 "wx.front.warm" = "warm front"
 "wx.front.occluded" = "occluded front"
@@ -1851,6 +1852,7 @@
 "lg.wx_front_warm" = "Warm front"
 "lg.wx_front_occluded" = "Occluded front"
 "lg.wx_front_stationary" = "Stationary front"
+"lg.wx_front_next" = "Front in 3 h (forecast)"
 
 # Weather in the scenario editor (lot P15.3b)
 "ed.wx_fronts" = "Weather fronts"

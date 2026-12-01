@@ -8,7 +8,7 @@
 // the simulated clock, so weather systems glide instead of jumping at each update.
 const WXF = {
   SUBS: ['precip', 'cloud', 'wind', 'fronts'],
-  LAYERS: { precip: ['wx_field'], cloud: ['wx_field'], wind: ['wx_barbs'], fronts: ['wx_front_line', 'wx_front_dash', 'wx_front_sym', 'wx_front_label'] },
+  LAYERS: { precip: ['wx_field'], cloud: ['wx_field'], wind: ['wx_barbs'], fronts: ['wx_front_next', 'wx_front_next_label', 'wx_front_line', 'wx_front_dash', 'wx_front_sym', 'wx_front_label'] },
   sub: {}, data: null, bbox: null, busy: false, wantAt: 0, lastTick: -1, canvases: [], fieldIds: ['wx_field'], before: null,
   clk: { tick: 0, wall: 0, rate: 0 }, anim: 0, frontAt: 0,
   tip: null, tipTimer: null,
@@ -47,14 +47,22 @@ const WXF = {
     map.addLayer({ id: 'wx_barbs', type: 'symbol', source: 'wx_barbs', layout: { visibility: v('wind'), 'icon-image': ['get', 'icon'],
       'icon-rotate': ['get', 'from'], 'icon-rotation-alignment': 'map', 'icon-anchor': 'bottom', 'icon-allow-overlap': true, 'icon-ignore-placement': true },
       paint: { 'icon-opacity': 0.7 } }, before);
-    map.addLayer({ id: 'wx_front_line', type: 'line', source: 'wx_fronts', layout: { visibility: v('fronts'), 'line-join': 'round', 'line-cap': 'round' },
+    // Forecast position of each moving front (+3 h, thin dashes), as on a prognostic chart: the
+    // motion stays readable at theatre scale, where 20 kt is a few pixels a minute (P, 01/12/2026).
+    const now = ['!=', ['get', 'next'], true];
+    map.addLayer({ id: 'wx_front_next', type: 'line', source: 'wx_fronts', filter: ['==', ['get', 'next'], true], layout: { visibility: v('fronts'), 'line-join': 'round' },
+      paint: { 'line-color': ['get', 'c'], 'line-width': 1.2, 'line-opacity': 0.6, 'line-dasharray': [2, 3] } }, before);
+    map.addLayer({ id: 'wx_front_next_label', type: 'symbol', source: 'wx_fronts', filter: ['==', ['get', 'next'], true], layout: { visibility: v('fronts'),
+      'symbol-placement': 'line-center', 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Regular'], 'text-size': 10, 'text-keep-upright': true },
+      paint: { 'text-color': p.text, 'text-halo-color': p.halo, 'text-halo-width': 1.2, 'text-opacity': 0.7 } }, before);
+    map.addLayer({ id: 'wx_front_line', type: 'line', source: 'wx_fronts', filter: now, layout: { visibility: v('fronts'), 'line-join': 'round', 'line-cap': 'round' },
       paint: { 'line-color': ['get', 'c'], 'line-width': 2 } }, before);
-    map.addLayer({ id: 'wx_front_dash', type: 'line', source: 'wx_fronts', filter: ['==', ['get', 'kind'], 'stationary'], layout: { visibility: v('fronts') },
+    map.addLayer({ id: 'wx_front_dash', type: 'line', source: 'wx_fronts', filter: ['all', now, ['==', ['get', 'kind'], 'stationary']], layout: { visibility: v('fronts') },
       paint: { 'line-color': p.warm, 'line-width': 2, 'line-dasharray': [3, 3] } }, before);
-    map.addLayer({ id: 'wx_front_sym', type: 'symbol', source: 'wx_fronts', layout: { visibility: v('fronts'), 'symbol-placement': 'line',
+    map.addLayer({ id: 'wx_front_sym', type: 'symbol', source: 'wx_fronts', filter: now, layout: { visibility: v('fronts'), 'symbol-placement': 'line',
       'symbol-spacing': 70, 'icon-image': ['concat', 'wxf-', ['get', 'kind']], 'icon-rotation-alignment': 'map', 'icon-keep-upright': false,
       'icon-allow-overlap': true, 'icon-ignore-placement': true } }, before);
-    map.addLayer({ id: 'wx_front_label', type: 'symbol', source: 'wx_fronts', layout: { visibility: v('fronts'), 'symbol-placement': 'line-center',
+    map.addLayer({ id: 'wx_front_label', type: 'symbol', source: 'wx_fronts', filter: now, layout: { visibility: v('fronts'), 'symbol-placement': 'line-center',
       'text-field': ['get', 'label'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.3], 'text-keep-upright': true },
       paint: { 'text-color': p.text, 'text-halo-color': p.halo, 'text-halo-width': 1.2 } }, before);
     this.draw(map);
@@ -181,10 +189,15 @@ const WXF = {
 
   frontFeatures(dt = 0) {
     const f = (this.data && this.data.fronts) || [], p = this.pal();
-    return { type: 'FeatureCollection', features: f.map((x) => {
+    const NEXT_S = 3 * 3600;
+    return { type: 'FeatureCollection', features: f.flatMap((x) => {
       const move = x.to != null ? ` · ${t('wx.moving', String(Math.round(x.to) % 360).padStart(3, '0'), Math.round(x.kt))}` : '';
-      return { type: 'Feature', properties: { kind: x.kind, c: x.kind === 'stationary' ? p.cold : p[x.kind], label: `${x.name} (${t(`wx.front.${x.kind}`)})${move}` },
-        geometry: { type: 'LineString', coordinates: dt && (x.east || x.north) ? x.line.map((q) => this.slide(q, x.east, x.north, dt)) : x.line } };
+      const c = x.kind === 'stationary' ? p.cold : p[x.kind], moving = x.east || x.north;
+      const out = [{ type: 'Feature', properties: { kind: x.kind, c, label: `${x.name} (${t(`wx.front.${x.kind}`)})${move}` },
+        geometry: { type: 'LineString', coordinates: dt && moving ? x.line.map((q) => this.slide(q, x.east, x.north, dt)) : x.line } }];
+      if (moving) out.push({ type: 'Feature', properties: { kind: x.kind, c, next: true, label: t('wx.next', '3') },
+        geometry: { type: 'LineString', coordinates: x.line.map((q) => this.slide(q, x.east, x.north, dt + NEXT_S)) } });
+      return out;
     }) };
   },
 
@@ -322,6 +335,7 @@ const WXF = {
     if (this.visible('fronts')) {
       const kinds = [...new Set(d.fronts.map((f) => f.kind))];
       for (const k of kinds) rows.push(`<div>${swatch('line', k === 'stationary' ? p.cold : p[k])} ${escHtml(t(`lg.wx_front_${k}`))}</div>`);
+      if (d.fronts.some((f) => f.east || f.north)) rows.push(`<div><svg width="22" height="12"><line x1="1" y1="6" x2="21" y2="6" stroke="${p.text}" stroke-opacity="0.6" stroke-width="1.2" stroke-dasharray="2.4 3.6"/></svg> ${escHtml(t('lg.wx_front_next'))}</div>`);
     }
     return rows;
   },
