@@ -148,8 +148,8 @@ svg.prof text.thermo-t{fill:var(--un);font-size:10px}
 #saves button.row:hover{background:var(--raised)}
 #saves .row .name{color:var(--t0);font-weight:600;overflow:hidden;text-overflow:ellipsis}
 #saves .row .num{text-align:right}
-#about{display:none;position:absolute;left:50%;top:90px;transform:translateX(-50%);z-index:5;width:600px;background-color:var(--panel);border:1px solid var(--line2);padding:0 18px 14px;color:var(--t2);box-shadow:0 12px 36px rgba(0,0,0,.5)}
-#about .banner{position:relative;margin:0 -18px 10px;height:180px;background:#0d0e10 url(img/about-banner.webp) center/cover no-repeat;border-bottom:1px solid var(--line2)}
+#about{display:none;position:absolute;left:50%;top:118px;transform:translateX(-50%);z-index:5;width:600px;background-color:var(--panel);border:1px solid var(--line2);padding:0 18px 14px;color:var(--t2);box-shadow:0 12px 36px rgba(0,0,0,.5)}
+#about .banner{position:relative;margin:0 -18px 10px;height:180px;flex-shrink:0;background:#0d0e10 url(img/about-banner.webp) center/cover no-repeat;border-bottom:1px solid var(--line2)}
 #about .banner .close{position:absolute;top:8px;right:8px;float:none;background:rgba(0,0,0,.55);color:#e6e6e6;border:1px solid rgba(255,255,255,.35)}
 #about .facts{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:13px;margin:4px 0 8px}
 #about .facts span{color:var(--t4)}
