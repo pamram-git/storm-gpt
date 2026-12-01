@@ -74,12 +74,17 @@ pub fn open_source(url: String) -> Result<(), String> {
     if !url.starts_with(PREFIX) || url.chars().any(|c| c.is_whitespace() || c == '"' || c == '\\' || c.is_control()) {
         return Err(format!("not a Wikimedia Commons page: {url}"));
     }
+    launch(&url)
+}
+
+/// Opens an address in the default browser (the caller checks it).
+pub(crate) fn launch(url: &str) -> Result<(), String> {
     #[cfg(windows)]
-    let r = std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", &url]).spawn();
+    let r = std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", url]).spawn();
     #[cfg(target_os = "macos")]
-    let r = std::process::Command::new("open").arg(&url).spawn();
+    let r = std::process::Command::new("open").arg(url).spawn();
     #[cfg(all(unix, not(target_os = "macos")))]
-    let r = std::process::Command::new("xdg-open").arg(&url).spawn();
+    let r = std::process::Command::new("xdg-open").arg(url).spawn();
     r.map(|_| ()).map_err(|e| e.to_string())
 }
 

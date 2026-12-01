@@ -1,0 +1,10 @@
+# English texts of suwalki-bataillon.toml (lot ML1.5): reference text (French) = English text.
+# Texts absent from this file are shown as they are (call signs, place names).
+
+[en]
+"Bataillon près de Suwałki" = "Battalion near Suwałki"
+"Juin 2027, 10 h : un groupement blindé polonais attaque un groupement russe tenu au nord de Suwałki ; batterie Buk en réseau" = "June 2027, 10:00: a Polish armoured battlegroup attacks a Russian battlegroup holding north of Suwałki; networked Buk battery"
+"1re cie de chars" = "1st tank Coy"
+"2e cie de BMP" = "2nd BMP Coy"
+"PC batterie" = "Battery HQ"
+"Batterie Buk" = "Buk battery"

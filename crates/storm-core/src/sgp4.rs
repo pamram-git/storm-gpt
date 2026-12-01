@@ -131,7 +131,7 @@ impl Satrec {
         let l2 = line2.trim_end();
         if !l1.starts_with("1 ") || l1.len() < 64 { return Err(TleError(format!("ligne 1 invalide : {l1}"))); }
         if !l2.starts_with("2 ") || l2.len() < 63 { return Err(TleError(format!("ligne 2 invalide : {l2}"))); }
-        let satnum: u32 = field(l1, 2, 7)?.trim().parse().map_err(|_| TleError(format!("numéro illisible : {l1}")))?;
+        let satnum: u32 = field(l1, 2, 7)?.trim().parse().map_err(|_| TleError(format!("unreadable satellite number: {l1}")))?;
         let yy = num(field(l1, 18, 20)?)? as i32;
         let epochdays = num(field(l1, 20, 32)?)?;
         let bstar = implied(field(l1, 53, 61)?)?;

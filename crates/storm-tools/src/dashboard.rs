@@ -78,8 +78,11 @@ pub fn data(root: &Path) -> Result<Json, String> {
         "formations": by_key(base.formations.iter().map(|f| (f.key.clone(), ser(f))).collect()),
         "theatre": base.theatre, "year": base.year, "format": base.format,
     });
+    let tr = crate::i18n::objects(root).map(|o| crate::i18n::check(root, &o)).unwrap_or_default();
+    let translations = json!({ "names_needed": tr.names_needed, "names_en": tr.names_done.get("en").copied().unwrap_or(0),
+        "notes_total": tr.notes_total, "notes_en": tr.notes_done.get("en").copied().unwrap_or(0), "stale": tr.stale.len() });
     Ok(json!({
-        "meta": { "tools": env!("CARGO_PKG_VERSION"), "commit": commit(root), "objects": objects.len() },
+        "meta": { "tools": env!("CARGO_PKG_VERSION"), "commit": commit(root), "objects": objects.len(), "translations": translations },
         "objects": objects,
         "sources": to_json(&reg)?.get("source").cloned().unwrap_or(Json::Array(Vec::new())),
         "taxonomy": to_json(&taxonomy)?.get("category").cloned().unwrap_or(Json::Array(Vec::new())),

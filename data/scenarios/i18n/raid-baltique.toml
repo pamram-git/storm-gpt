@@ -1,0 +1,8 @@
+# English texts of raid-baltique.toml (lot ML1.5): reference text (French) = English text.
+# Texts absent from this file are shown as they are (call signs, place names).
+
+[en]
+"Raid sur la Baltique" = "Raid over the Baltic"
+"Février 2027, 11 h : raid antinavire contre un groupe naval, combat aérien, sous-marin en embuscade" = "February 2027, 11:00: anti-ship raid on a naval group, air combat, a submarine in ambush"
+"CAP Gotland sud" = "CAP Gotland south"
+"Balayage Baltique" = "Baltic sweep"

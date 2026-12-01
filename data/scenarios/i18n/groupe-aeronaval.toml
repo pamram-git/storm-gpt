@@ -1,0 +1,12 @@
+# English texts of groupe-aeronaval.toml (lot ML1.5): reference text (French) = English text.
+# Texts absent from this file are shown as they are (call signs, place names).
+
+[en]
+"Groupe aéronaval en Baltique" = "Carrier group in the Baltic"
+"Le Charles de Gaulle catapulte sa patrouille, son guet aérien et une frappe antinavire face à Kaliningrad" = "The Charles de Gaulle launches its combat air patrol, its airborne early warning and an anti-ship strike off Kaliningrad"
+"Guet aérien" = "Airborne early warning"
+"Patrouille du groupe" = "Group combat air patrol"
+"Lutte anti-sous-marine" = "Anti-submarine warfare"
+"Garde Pedro" = "Pedro guard"
+"Rafale frappe" = "Rafale strike"
+"Rafale alerte" = "Rafale alert"

@@ -108,7 +108,7 @@ const SPACE_BALTIC: &str = include_str!("../../../data/scenarios/espace-baltique
 const CRISIS_BALTIC: &str = include_str!("../../../data/scenarios/crise-baltique.toml");
 /// Equipment base rebuilt from open sources (storm-dbs, lot P10), compiled and built into the
 /// executable since the switch of lot P10.8: the default when no other base is given.
-const BASE_OSINT: &[u8] = include_bytes!("../../../data/base/storm-base-osint.bin");
+pub const BASE_OSINT: &[u8] = include_bytes!("../../../data/base/storm-base-osint.bin");
 
 #[derive(Clone, serde::Serialize)]
 pub struct UnitMeta {
@@ -212,6 +212,45 @@ fn metas(base: &Base, engine: &Engine, names: &BTreeMap<u32, String>) -> Vec<Uni
 /// Scenarios built into the application (lot P9.8): id, TOML text. The first is the default.
 pub(crate) const BUILTIN: [(&str, &str); 12] = [("suwalki", DEMO), ("ia", AI), ("raid", RAID), ("crepuscule", DUSK), ("reseaux", NETS), ("frappe-mixte", STRIKE), ("frappe-antinavire", ANTISHIP), ("groupe-aeronaval", CARRIER), ("test-ia-contre-ia", AI_VS_AI), ("tempete-baltique", BALTIC_STORM), ("espace-baltique", SPACE_BALTIC), ("crise-baltique", CRISIS_BALTIC)];
 
+/// English texts of the built-in scenarios (lot ML1.5), by id: `data/scenarios/i18n/<file>`.
+pub(crate) const BUILTIN_TEXTS: [(&str, &str); 12] = [
+    ("suwalki", include_str!("../../../data/scenarios/i18n/suwalki-bataillon.toml")),
+    ("ia", include_str!("../../../data/scenarios/i18n/ia-kaliningrad.toml")),
+    ("raid", include_str!("../../../data/scenarios/i18n/raid-baltique.toml")),
+    ("crepuscule", include_str!("../../../data/scenarios/i18n/crepuscule-baltique.toml")),
+    ("reseaux", include_str!("../../../data/scenarios/i18n/reseaux-baltique.toml")),
+    ("frappe-mixte", include_str!("../../../data/scenarios/i18n/frappe-mixte.toml")),
+    ("frappe-antinavire", include_str!("../../../data/scenarios/i18n/frappe-antinavire.toml")),
+    ("groupe-aeronaval", include_str!("../../../data/scenarios/i18n/groupe-aeronaval.toml")),
+    ("test-ia-contre-ia", include_str!("../../../data/scenarios/i18n/test-ia-contre-ia.toml")),
+    ("tempete-baltique", include_str!("../../../data/scenarios/i18n/tempete-baltique.toml")),
+    ("espace-baltique", include_str!("../../../data/scenarios/i18n/espace-baltique.toml")),
+    ("crise-baltique", include_str!("../../../data/scenarios/i18n/crise-baltique.toml")),
+];
+
+/// Translations of a scenario's texts (lot ML1.5): built in, or `i18n/<file>` beside a scenario
+/// file of the player's folder. None when there is no such file or it cannot be read.
+fn scenario_texts(id: &str) -> Option<BTreeMap<String, BTreeMap<String, String>>> {
+    let text = match BUILTIN_TEXTS.iter().find(|(k, _)| *k == id) {
+        Some((_, t)) => (*t).to_string(),
+        None => {
+            let p = PathBuf::from(id);
+            std::fs::read_to_string(p.parent()?.join("i18n").join(p.file_name()?)).ok()?
+        }
+    };
+    crate::names::parse_scenario_texts(&text).inspect_err(|e| crate::diag::log("error", &format!("scenario texts {id}: {e}"))).ok()
+}
+
+/// A scenario's summary in the language of the interface (scenario list, briefing).
+fn localized_summary(mut s: storm_scenario::file::Summary, texts: Option<&BTreeMap<String, BTreeMap<String, String>>>) -> storm_scenario::file::Summary {
+    let lang = crate::ui::lang().code();
+    let tr = |x: &str| texts.and_then(|t| t.get(x)).and_then(|m| m.get(lang)).cloned().unwrap_or_else(|| x.to_string());
+    s.name = tr(&s.name);
+    s.description = tr(&s.description);
+    for o in &mut s.objectives { o.1 = tr(&o.1); }
+    s
+}
+
 /// A scenario ready to run: engine, title, call signs, id and TOML text (for the briefing).
 struct Built { engine: Engine, title: String, names: BTreeMap<u32, String>, id: String, text: String }
 
@@ -226,6 +265,7 @@ fn build_scenario(base: &Base, id: &str, space: bool, geopolitics: bool) -> Resu
         None => std::fs::read_to_string(id).map_err(|e| format!("{id}: {e}"))?,
     };
     let l = storm_scenario::file::load_with(&text, base, storm_scenario::file::LoadOptions { space, geopolitics })?;
+    crate::names::install_scenario(scenario_texts(id));
     Ok(Built { engine: l.engine, title: l.name, names: l.names, id: id.into(), text })
 }
 
@@ -316,18 +356,19 @@ impl Sim {
         };
         load_step("load.base", 0.02);
         let path = base_path();
-        let shown = path.as_ref().map_or_else(|| "base reconstruite intégrée".to_string(), |p| p.display().to_string());
+        let shown = path.as_ref().map_or_else(|| "built-in reconstructed base".to_string(), |p| p.display().to_string());
         crate::diag::log("start", &format!("equipment base {shown}"));
         let base = match path.as_ref().map_or_else(|| Base::from_bytes(BASE_OSINT), |p| Base::load(p)) {
             Ok(b) => b,
             Err(e) => { crate::diag::log("error", &format!("equipment base: {e}")); load_error(&format!("equipment base: {e}")); return fail(format!("equipment base: {e}"), shown) }
         };
+        crate::names::install_base(&base);
         load_step("load.scenario", 0.08);
         let Built { mut engine, title, names, id, text } = match scenario(&base) {
             Ok(x) => x,
             Err(e) => { crate::diag::log("error", &format!("scenario: {e}")); load_error(&format!("scenario: {e}")); return fail(format!("scenario: {e}"), shown) }
         };
-        load_scenario(&title);
+        load_scenario(&crate::names::tx(&title));
         // Lot 131: safety end when the scenario sets none (STORM_MAX_HOURS, else 96 h; the
         // options' value applies from the next new simulation).
         engine.default_end(std::env::var("STORM_MAX_HOURS").ok().and_then(|v| v.parse().ok()).unwrap_or(DEFAULT_MAX_HOURS));
@@ -367,7 +408,8 @@ impl Sim {
     pub(crate) fn base(&self) -> Option<Arc<Base>> { self.base.clone() }
 
     /// Call signs of the running scenario's units.
-    fn names(&self) -> BTreeMap<u32, String> { self.names.lock().map(|n| n.clone()).unwrap_or_default() }
+    /// Call signs in the language of the interface (lot ML1.5): every view that shows them reads them here.
+    fn names(&self) -> BTreeMap<u32, String> { self.names.lock().map(|n| n.iter().map(|(k, v)| (*k, crate::names::tx(v))).collect()).unwrap_or_default() }
 
     fn send(&self, c: Ctl) -> Result<(), String> {
         let g = self.tx.lock().map_err(|_| "engine lock poisoned")?;
@@ -596,7 +638,19 @@ pub fn sim_god_eyes(sim: tauri::State<'_, Sim>, on: bool) -> Result<(), String> 
 
 #[tauri::command]
 pub fn sim_info(sim: tauri::State<'_, Sim>) -> SimInfo {
-    sim.info.lock().map(|i| i.clone()).unwrap_or_else(|p| p.into_inner().clone())
+    localized(sim.info.lock().map(|i| i.clone()).unwrap_or_else(|p| p.into_inner().clone()))
+}
+
+/// Names in the language of the interface (lot ML1.3), translated when served so that a change of
+/// language applies at once; the stored information keeps the reference names.
+fn localized(mut i: SimInfo) -> SimInfo {
+    use crate::names::tx;
+    i.scenario = tx(&i.scenario);
+    for u in &mut i.units { u.name = tx(&u.name); u.platform = tx(&u.platform); }
+    for p in i.platforms.values_mut() { p.name = tx(&p.name); }
+    for f in &mut i.formations { f.name = tx(&f.name); }
+    for w in &mut i.weapons { *w = tx(w); }
+    i
 }
 
 #[derive(serde::Serialize)]
@@ -718,7 +772,7 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     info.platforms = platforms;
     info.weapons = weapons;
     info.message = format!("loaded {name}");
-    Ok(info.clone())
+    Ok(localized(info.clone()))
 }
 
 #[derive(serde::Serialize)]
@@ -746,7 +800,7 @@ pub struct ScenarioList {
 #[tauri::command(async)]
 pub fn sim_scenarios(sim: tauri::State<'_, Sim>) -> Result<ScenarioList, String> {
     let mut entries: Vec<ScenarioEntry> = BUILTIN.iter().map(|(id, text)| {
-        let (summary, error) = match storm_scenario::file::summary(text) { Ok(s) => (Some(s), String::new()), Err(e) => (None, e) };
+        let (summary, error) = match storm_scenario::file::summary(text) { Ok(s) => (Some(localized_summary(s, scenario_texts(id).as_ref())), String::new()), Err(e) => (None, e) };
         ScenarioEntry { id: (*id).into(), builtin: true, file: String::new(), summary, error }
     }).collect();
     let dir = scenarios_dir();
@@ -755,7 +809,7 @@ pub fn sim_scenarios(sim: tauri::State<'_, Sim>) -> Result<ScenarioList, String>
     files.sort();
     for p in files {
         let (summary, error) = match std::fs::read_to_string(&p).map_err(|e| e.to_string()).and_then(|t| storm_scenario::file::summary(&t)) {
-            Ok(s) => (Some(s), String::new()),
+            Ok(s) => (Some(localized_summary(s, scenario_texts(&p.display().to_string()).as_ref())), String::new()),
             Err(e) => (None, e),
         };
         entries.push(ScenarioEntry { id: p.display().to_string(), builtin: false, file: p.file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default(), summary, error });
@@ -777,7 +831,7 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
     load_step("load.scenario", 0.05);
     let Built { mut engine, title, names, id, text } = build_scenario(base, &id, space.unwrap_or(true), geopolitics.unwrap_or(true))
         .inspect_err(|e| { crate::diag::log("error", &format!("new simulation {id}: {e}")); load_error(e); })?;
-    load_scenario(&title);
+    load_scenario(&crate::names::tx(&title));
     crate::diag::log("world", &format!("new simulation {id:?} « {title} », networks {nets:?}, delays {delays:?}, reflexes {reflexes:?}, space {space:?}, intel delay {intel_delay:?}"));
     // Realism chosen in the options (lot P9.9), fixed for the whole simulation.
     use storm_core::engine::comms::{NetMode, OrderDelays};
@@ -819,7 +873,7 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
     info.message = format!("{} units", info.units.len());
     info.scenario = title;
     load_step("load.ready", 1.0);
-    Ok(info.clone())
+    Ok(localized(info.clone()))
 }
 
 #[derive(serde::Serialize)]
@@ -851,7 +905,7 @@ pub struct Briefing {
 #[tauri::command(async)]
 pub fn sim_briefing(sim: tauri::State<'_, Sim>) -> Result<Briefing, String> {
     let (id, text) = sim.current.lock().map(|c| c.clone()).map_err(|_| "scenario lock")?;
-    let summary = if text.is_empty() { None } else { storm_scenario::file::summary(&text).ok() };
+    let summary = if text.is_empty() { None } else { storm_scenario::file::summary(&text).ok().map(|s| localized_summary(s, scenario_texts(&id).as_ref())) };
     let own = sim.inspect(|e| {
         let mut n = [0u32; 4];
         for u in e.units().iter().filter(|u| u.alive && u.side == PLAYER_SIDE) {
@@ -897,10 +951,10 @@ pub fn sim_debrief(sim: tauri::State<'_, Sim>) -> Result<Debrief, String> {
     use storm_core::engine::missions::{ObjectiveKind as O};
     let base = sim.base.clone().ok_or("engine not running")?;
     let names = sim.names();
-    let title = sim.info.lock().map(|i| i.scenario.clone()).unwrap_or_default();
+    let title = sim.info.lock().map(|i| crate::names::tx(&i.scenario)).unwrap_or_default();
     sim.inspect(move |e| {
         let objectives: Vec<DebriefObjective> = e.objectives().iter().map(|o| DebriefObjective {
-            side: o.side, name: o.name.clone(),
+            side: o.side, name: crate::names::tx(&o.name),
             kind: match o.kind { O::Hold { .. } => "obj.hold", O::Take { .. } => "obj.take", O::Deny { .. } => "obj.deny", O::Destroy { .. } => "obj.destroy", O::Protect { .. } => "obj.protect", O::Endure { .. } => "obj.endure" }.into(),
             status: status_key(e, o).into(),
             value: o.value, phase: o.phase,
@@ -912,7 +966,7 @@ pub fn sim_debrief(sim: tauri::State<'_, Sim>) -> Result<Debrief, String> {
             units[s][0] += 1;
             if u.alive { units[s][1] += 1; }
         }
-        let pname = |p: u32| base.platforms.get(p as usize).map(|p| p.name.clone()).unwrap_or_default();
+        let pname = |p: u32| base.platforms.get(p as usize).map(|p| crate::names::tx(&p.name)).unwrap_or_default();
         let mut chronology: Vec<storm_scenario::log::Line> = storm_scenario::log::lines(e, &names, &pname, None, 100_000, lang())
             .into_iter().filter(|l| matches!(l.kind, "perte" | "avarie" | "touche")).collect();
         let n = chronology.len();
@@ -930,7 +984,7 @@ pub fn sim_debrief(sim: tauri::State<'_, Sim>) -> Result<Debrief, String> {
             }
         }
         for u in e.units().into_iter().filter(|u| !u.alive && !killed.contains(&u.id)) {
-            let name = names.get(&u.id.0).cloned().unwrap_or_else(|| pname(u.platform));
+            let name = names.get(&u.id.0).map(|n| crate::names::tx(n)).unwrap_or_else(|| pname(u.platform));
             chronology.push(storm_scenario::log::Line { tick: u64::MAX, text: t("deb.lost_other", &[&name]), own: u.side == PLAYER_SIDE, kind: "perte" });
         }
         let ai = e.decisions().iter().map(|d| DebriefDecision {
@@ -1169,7 +1223,7 @@ pub fn sim_env(sim: tauri::State<'_, Sim>, lat: f64, lon: f64) -> Result<EnvView
         let (slat, slon) = storm_core::astro::subsolar(utc);
         let w = e.weather();
         let c = w.at(t, la, lo);
-        let here = w.zones.iter().filter(|z| z.weight(t, la, lo).0 >= 0.2).map(|z| z.name.clone()).collect();
+        let here = w.zones.iter().filter(|z| z.weight(t, la, lo).0 >= 0.2).map(|z| crate::names::tx(&z.name)).collect();
         EnvView { tick: t.0, utc, sun_lat: slat / DEG, sun_lon: slon / DEG, sun_alt: sun_alt / DEG, moon_alt: moon_alt / DEG,
                   moon_illum: storm_core::astro::moon_illumination(utc), wind_from: c.wind_from / DEG, wind_speed: c.wind_speed,
                   visibility: c.visibility, cloud_cover: c.cloud_cover, precip: precip_name(c.precip), precip_rate: c.precip_rate,
@@ -1327,7 +1381,7 @@ fn comms_view(e: &Engine, u: &storm_core::engine::Unit, names: &BTreeMap<u32, St
     let means = fits.iter().filter_map(|f| {
         let m = c.models.get(f.model as usize)?;
         let role = match m.role { R::Voice => "means.voice", R::TacticalLink => "means.datalink", R::Satcom => "means.satcom", R::WeaponLink => "means.weapon_link", R::Sonobuoy => "means.sonobuoy", R::Other => "means.other" }.to_string();
-        Some(CommRow { name: m.name.clone(), role, range_km: m.range / 1000.0, quality: t(quality_fr(m.quality), &[]), delay_s: hop_delay(m.latency),
+        Some(CommRow { name: crate::names::tx(&m.name), role, range_km: m.range / 1000.0, quality: t(quality_fr(m.quality), &[]), delay_s: hop_delay(m.latency),
                        jam_resistant: m.jam_resistant, relay: f.relay })
     }).collect();
     let silent = c.silent.contains(&u.id);
@@ -1422,8 +1476,11 @@ pub fn sim_geo(sim: tauri::State<'_, Sim>, god: bool) -> Result<storm_scenario::
     let base = sim.base.clone().ok_or("engine not running")?;
     let names = sim.names();
     sim.inspect(move |e| {
-        let pname = |i: u32| base.platforms.get(i as usize).map(|p| p.name.clone()).unwrap_or_default();
-        storm_scenario::geo_view::view(e, &names, &pname, if god { None } else { Some(PLAYER_SIDE) }, lang())
+        let pname = |i: u32| base.platforms.get(i as usize).map(|p| crate::names::tx(&p.name)).unwrap_or_default();
+        let mut v = storm_scenario::geo_view::view(e, &names, &pname, if god { None } else { Some(PLAYER_SIDE) }, lang());
+        // Event messages of the scenario in the language of the interface (lot ML1.5).
+        for a in &mut v.alerts { a.text = crate::names::tx(&a.text); }
+        v
     })
 }
 
@@ -1539,7 +1596,7 @@ fn vehicle_view(e: &Engine, id: UnitId) -> Option<VehicleView> {
     let guns = v.guns.iter().filter_map(|g| {
         let m = e.direct_model(g.model)?;
         let kind = match m.kind { DKind::Gun => "dw.gun", DKind::Autocannon => "dw.autocannon", DKind::Atgm { .. } => "dw.atgm", DKind::MachineGun => "dw.mg", DKind::Rocket => "dw.rocket" };
-        Some(GunRow { name: m.name.clone(), kind: kind.into(), range_km: m.range / 1000.0,
+        Some(GunRow { name: crate::names::tx(&m.name), kind: kind.into(), range_km: m.range / 1000.0,
             practical_km: storm_core::engine::combat::practical_range(v, g, m) / 1000.0, he: g.he, ap: g.ap, heat: g.heat, sabot: g.sabot, ready: g.next <= e.tick() })
     }).collect();
     Some(VehicleView {
@@ -1613,7 +1670,7 @@ fn sensor_name(name: &str) -> String {
     if base == "œil nu" { return t("sens.eye", &[]); }
     if base == "viseur de jour" { return t("sens.day", &[]) + &tail; }
     if let Some(g) = base.strip_prefix("caméra thermique gén. ") { return t("sens.thermal", &[g]) + &tail; }
-    name.to_string()
+    crate::names::tx(name)
 }
 
 /// Unit card: state, stores and task of one unit.
@@ -1659,7 +1716,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             let m = e.weapon_model(l.weapon)?;
             let kind = match m.kind { K::Missile => "wk.missile", K::Gun => "wk.gun", K::Rocket => "wk.rocket", K::Bomb => "wk.bomb", K::Torpedo => "wk.torpedo", K::Decoy => "wk.decoy", K::Other => "wk.other", K::Indirect => "wk.indirect", K::Contact => "wk.contact", K::Mine => "wk.mine" };
             let stores: u32 = a.stores.iter().filter(|s| s.weapon == l.weapon).map(|s| s.count).sum();
-            Some(WeaponRow { launcher: j as u16, name: m.name.clone(), kind: kind.into(), ready: l.ready, reserve: l.reserve + stores,
+            Some(WeaponRow { launcher: j as u16, name: crate::names::tx(&m.name), kind: kind.into(), ready: l.ready, reserve: l.reserve + stores,
                              range_km: m.range_max.map(|r| r / 1000.0), out: out_launchers.contains(&(j as u16)), busy: l.salvo.is_some(),
                              loiter: e.loiter_endurance(l.weapon).is_some(), mine: m.kind == K::Mine })
         }).collect()).unwrap_or_default();
@@ -1707,7 +1764,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         kind: kind.into(), fuel: u.fuel, fuel_max, bingo, battery: u.battery, battery_max, task,
                         roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(), weapons, jamming, damage,
                         vehicle: vehicle_view(e, u.id),
-                        formation: e.formations().iter().enumerate().find(|(_, f)| f.units.contains(&u.id)).map(|(i, f)| (i as u32, f.name.clone())),
+                        formation: e.formations().iter().enumerate().find(|(_, f)| f.units.contains(&u.id)).map(|(i, f)| (i as u32, crate::names::tx(&f.name))),
                         comms: comms_view(e, &u, &names), attack: e.attack_of(u.id),
                         gnss: storm_scenario::gnss_view::unit_state(e, u.id, u.side == PLAYER_SIDE).map(|k| t(k, &[])),
                         satlink: storm_scenario::gnss_view::sat_state(e, u.id).map(|k| t(k, &[])),
@@ -1719,7 +1776,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         roe_dom: [storm_core::engine::sense::AIR, storm_core::engine::sense::SURFACE, storm_core::engine::sense::SUBSURFACE, storm_core::engine::sense::LAND]
                             .map(|d| e.roe_against(u.id, d).map(|r| r.label()).unwrap_or_default().to_string()),
                         roe_dom_own: e.domain_roe().units.get(&u.id).copied().unwrap_or_default(),
-                        mission: e.mission_of(u.id).and_then(|m| e.missions().get(&m).map(|x| (m, x.name.clone()))),
+                        mission: e.mission_of(u.id).and_then(|m| e.missions().get(&m).map(|x| (m, crate::names::tx(&x.name)))),
                         emcon_want: e.emcon_want_label(u.id), emcon_from: e.emcon_wanted(u.id).map(|(l, _)| level_words(e, l)),
                         reflexes: e.reflexes_on(u.side), auto_rtb: matches!(u.motion, Motion::Air(_)) && u.home.is_some(),
                         status: status_word(e.status(u.id)), out_min: out_minutes(e, u.id),
@@ -1737,7 +1794,7 @@ pub fn sim_log(sim: tauri::State<'_, Sim>, god: bool, max: Option<usize>) -> Res
     let base = sim.base.clone().ok_or("engine not running")?;
     let names = sim.names();
     sim.inspect(move |e| {
-        let pname = |i: u32| base.platforms.get(i as usize).map(|p| p.name.clone()).unwrap_or_default();
+        let pname = |i: u32| base.platforms.get(i as usize).map(|p| crate::names::tx(&p.name)).unwrap_or_default();
         storm_scenario::log::lines(e, &names, &pname, if god { None } else { Some(PLAYER_SIDE) }, max.unwrap_or(80), lang())
     })
 }
@@ -1848,12 +1905,12 @@ pub fn sim_roster(sim: tauri::State<'_, Sim>, ids: Option<Vec<u32>>) -> Result<V
                 || veh.is_some_and(|v| v.damage.immobilised || v.damage.weapons_out || v.damage.optics_out);
             RosterRow {
                 id: u.id.0,
-                name: names.get(&u.id.0).cloned().unwrap_or_else(|| p.map(|p| p.name.clone()).unwrap_or_default()),
-                platform: p.map(|p| p.name.clone()).unwrap_or_default(),
+                name: names.get(&u.id.0).map(|n| crate::names::tx(n)).unwrap_or_else(|| p.map(|p| crate::names::tx(&p.name)).unwrap_or_default()),
+                platform: p.map(|p| crate::names::tx(&p.name)).unwrap_or_default(),
                 domain: p.map(|p| format!("{:?}", p.domain)).unwrap_or_default(),
                 alive: u.alive,
                 formation: member.get(&u.id).copied(),
-                mission: e.mission_of(u.id).and_then(|m| e.missions().get(&m)).map(|m| m.name.clone()),
+                mission: e.mission_of(u.id).and_then(|m| e.missions().get(&m)).map(|m| crate::names::tx(&m.name)),
                 task: task.into(),
                 lat: u.lat / DEG, lon: u.lon / DEG, spd: u.spd, alt: u.alt,
                 max_spd: u.max_speed, hdg: (u.hdg / DEG).rem_euclid(360.0), cmd_alt: u.cmd_alt,
@@ -1901,7 +1958,7 @@ pub fn sim_contacts(sim: tauri::State<'_, Sim>) -> Result<Vec<ContactRow>, Strin
         let now = e.tick().0;
         e.picture(PLAYER_SIDE).confirmed().map(|t| ContactRow {
             contact: t.contact,
-            platform: if t.class == Class::Identified { e.unit(t.src).and_then(|u| base.platforms.get(u.platform as usize)).map(|p| p.name.clone()) } else { None },
+            platform: if t.class == Class::Identified { e.unit(t.src).and_then(|u| base.platforms.get(u.platform as usize)).map(|p| crate::names::tx(&p.name)) } else { None },
             domain: t.domain, cls: t.class as u8, by: t.by, passive: !t.solved, lat: t.lat / DEG, lon: t.lon / DEG, alt: t.alt, spd: t.spd,
             hdg: (t.hdg / DEG).rem_euclid(360.0), age: now.saturating_sub(t.last.0) as f64 * TICK_S, error: t.error,
         }).collect()
@@ -1927,7 +1984,7 @@ pub fn sim_ai(sim: tauri::State<'_, Sim>, god: bool) -> Result<AiView, String> {
         let shown = |side: u8| god || (side == PLAYER_SIDE && !sides.contains(&side));
         let missions = e.missions().values().filter(|m| m.state == MissionState::Active && shown(m.side)).filter_map(|m| {
             let z = m.kind.zone().or_else(|| m.legs.keys().filter_map(|id| e.unit(*id)).next().map(|u| storm_core::engine::missions::Zone { lat: u.lat, lon: u.lon, radius: 5_000.0 }))?;
-            Some(MissionView { side: m.side, name: m.name.clone(), label: t(m.kind.label(), &[]), state: "active".into(), lon: z.lon / DEG, lat: z.lat / DEG, radius: z.radius, units: m.legs.len() })
+            Some(MissionView { side: m.side, name: crate::names::tx(&m.name), label: t(m.kind.label(), &[]), state: "active".into(), lon: z.lon / DEG, lat: z.lat / DEG, radius: z.radius, units: m.legs.len() })
         }).collect();
         let decisions = if god {
             e.decisions().iter().rev().take(80).rev().map(|d| DecisionView { tick: d.tick.0, side: d.side, level: format!("{:?}", d.level), text: storm_scenario::i18n::msg(lang(), &d.text) }).collect()
@@ -2107,7 +2164,7 @@ pub fn sim_losses(sim: tauri::State<'_, Sim>) -> Result<LossesView, String> {
     let names = sim.names();
     sim.inspect(move |e| {
         let side_of = |id: UnitId| e.unit(id).map(|u| u.side);
-        let pname = |u: &storm_core::engine::Unit| base.platforms.get(u.platform as usize).map(|p| p.name.clone()).unwrap_or_default();
+        let pname = |u: &storm_core::engine::Unit| base.platforms.get(u.platform as usize).map(|p| crate::names::tx(&p.name)).unwrap_or_default();
         let pic = e.picture(PLAYER_SIDE);
         let mut shooter: BTreeMap<u32, UnitId> = BTreeMap::new();
         let mut struck: BTreeMap<UnitId, (u8, u64)> = BTreeMap::new();
@@ -2118,10 +2175,10 @@ pub fn sim_losses(sim: tauri::State<'_, Sim>) -> Result<LossesView, String> {
             match ev {
                 Event::Launch { munition, shooter: s, weapon, .. } => {
                     shooter.insert(*munition, *s);
-                    if side_of(*s) == Some(PLAYER_SIDE) { *spent.entry(e.weapon_model(*weapon).map(|m| m.name.clone()).unwrap_or_default()).or_default() += 1; }
+                    if side_of(*s) == Some(PLAYER_SIDE) { *spent.entry(e.weapon_model(*weapon).map(|m| crate::names::tx(&m.name)).unwrap_or_default()).or_default() += 1; }
                 }
                 Event::DirectShot { shooter: s, model, .. } => {
-                    if side_of(*s) == Some(PLAYER_SIDE) { *spent.entry(e.direct_model(*model).map(|m| m.name.clone()).unwrap_or_default()).or_default() += 1; }
+                    if side_of(*s) == Some(PLAYER_SIDE) { *spent.entry(e.direct_model(*model).map(|m| crate::names::tx(&m.name)).unwrap_or_default()).or_default() += 1; }
                 }
                 Event::Effect { t, munition, target, outcome, .. } => {
                     if *outcome == Outcome::Killed { dead.insert(*target, t.0); }
@@ -2139,7 +2196,7 @@ pub fn sim_losses(sim: tauri::State<'_, Sim>) -> Result<LossesView, String> {
         }
         let mut received = Vec::new();
         for u in e.units().into_iter().filter(|u| u.side == PLAYER_SIDE) {
-            let name = names.get(&u.id.0).cloned().unwrap_or_else(|| pname(&u));
+            let name = names.get(&u.id.0).map(|n| crate::names::tx(n)).unwrap_or_else(|| pname(&u));
             if !u.alive {
                 received.push(LossRow { id: Some(u.id.0), name, what: pname(&u), level: "destroyed", tick: dead.get(&u.id).copied().unwrap_or(0), lat: u.lat / DEG, lon: u.lon / DEG });
                 continue;
@@ -2180,8 +2237,8 @@ fn level_words(e: &Engine, l: storm_core::engine::weapons::Level) -> String {
     use storm_core::engine::weapons::Level as L;
     match l {
         L::Unit => t("doc.from_unit", &[]),
-        L::Mission(m) => t("doc.from_mission", &[&e.missions().get(&m).map(|m| m.name.clone()).unwrap_or_default()]),
-        L::Formation(f) => t("doc.from_formation", &[&e.formations().get(f as usize).map(|f| f.name.clone()).unwrap_or_default()]),
+        L::Mission(m) => t("doc.from_mission", &[&e.missions().get(&m).map(|m| crate::names::tx(&m.name)).unwrap_or_default()]),
+        L::Formation(f) => t("doc.from_formation", &[&e.formations().get(f as usize).map(|f| crate::names::tx(&f.name)).unwrap_or_default()]),
         L::Side(_) => t("doc.from_side", &[]),
     }
 }
@@ -2190,8 +2247,8 @@ fn roe_from(e: &Engine, unit: UnitId) -> String {
     use storm_core::engine::weapons::Level as L;
     match e.roe_origin(unit) {
         Some(L::Unit) => t("doc.from_unit", &[]),
-        Some(L::Mission(m)) => t("doc.from_mission", &[&e.missions().get(&m).map(|m| m.name.clone()).unwrap_or_default()]),
-        Some(L::Formation(f)) => t("doc.from_formation", &[&e.formations().get(f as usize).map(|f| f.name.clone()).unwrap_or_default()]),
+        Some(L::Mission(m)) => t("doc.from_mission", &[&e.missions().get(&m).map(|m| crate::names::tx(&m.name)).unwrap_or_default()]),
+        Some(L::Formation(f)) => t("doc.from_formation", &[&e.formations().get(f as usize).map(|f| crate::names::tx(&f.name)).unwrap_or_default()]),
         Some(L::Side(_)) | None => t("doc.from_side", &[]),
     }
 }
@@ -2211,10 +2268,10 @@ pub fn sim_doctrine(sim: tauri::State<'_, Sim>) -> Result<DoctrineView, String> 
         let dr = e.domain_roe();
         let le = e.level_emcon();
         let missions = e.missions().values().filter(|m| m.side == PLAYER_SIDE && m.state == MissionState::Active)
-            .map(|m| DoctrineRow { id: m.id, name: m.name.clone(), roe: d.missions.get(&m.id).map(|r| r.label().into()), units: m.legs.len(), dom: dr.missions.get(&m.id).copied().unwrap_or_default(), ids: m.legs.keys().map(|u| u.0).collect(), emcon: le.missions.get(&m.id).map(|x| x.label().into()) }).collect();
+            .map(|m| DoctrineRow { id: m.id, name: crate::names::tx(&m.name), roe: d.missions.get(&m.id).map(|r| r.label().into()), units: m.legs.len(), dom: dr.missions.get(&m.id).copied().unwrap_or_default(), ids: m.legs.keys().map(|u| u.0).collect(), emcon: le.missions.get(&m.id).map(|x| x.label().into()) }).collect();
         let formations = e.formations().iter().enumerate()
             .filter(|(_, f)| f.units.first().and_then(|u| e.unit(*u)).is_some_and(|u| u.side == PLAYER_SIDE))
-            .map(|(i, f)| DoctrineRow { id: i as u32, name: f.name.clone(), roe: d.formations.get(&(i as u32)).map(|r| r.label().into()), units: f.units.len(), dom: dr.formations.get(&(i as u32)).copied().unwrap_or_default(), ids: f.units.iter().map(|u| u.0).collect(), emcon: le.formations.get(&(i as u32)).map(|x| x.label().into()) }).collect();
+            .map(|(i, f)| DoctrineRow { id: i as u32, name: crate::names::tx(&f.name), roe: d.formations.get(&(i as u32)).map(|r| r.label().into()), units: f.units.len(), dom: dr.formations.get(&(i as u32)).copied().unwrap_or_default(), ids: f.units.iter().map(|u| u.0).collect(), emcon: le.formations.get(&(i as u32)).map(|x| x.label().into()) }).collect();
         let own = e.units().into_iter().filter(|u| u.side == PLAYER_SIDE && u.alive && matches!(e.roe_origin(u.id), Some(storm_core::engine::weapons::Level::Unit))).count();
         DoctrineView { side: e.side_roe(PLAYER_SIDE).label().into(), side_dom: dr.sides.get(&PLAYER_SIDE).copied().unwrap_or_default(), side_emcon: le.sides.get(&PLAYER_SIDE).map(|x| x.label().into()), missions, formations, own }
     })
@@ -2339,7 +2396,7 @@ pub fn sim_why(sim: tauri::State<'_, Sim>, id: u32) -> Result<Vec<WhyLine>, Stri
             use storm_core::engine::weapons::{Aim, Event as Ev};
             let now = e.tick().0;
             let last = e.engagements().iter().rev().take_while(|x| now.saturating_sub(ev_tick(x)) <= 12_000).find_map(|x| match *x {
-                Ev::Launch { t, shooter, weapon, aim, .. } if shooter == u.id => Some((t, e.weapon_model(weapon).map(|m| m.name.clone()).unwrap_or_default(), match aim { Aim::Contact(c) => Some(c), _ => None })),
+                Ev::Launch { t, shooter, weapon, aim, .. } if shooter == u.id => Some((t, e.weapon_model(weapon).map(|m| crate::names::tx(&m.name)).unwrap_or_default(), match aim { Aim::Contact(c) => Some(c), _ => None })),
                 _ => None,
             });
             if let Some((tt, w, c)) = last {
@@ -2530,7 +2587,7 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
             let z = m.kind.zone();
             let alt = match m.kind { K::AirPatrol { alt, .. } | K::Sweep { alt, .. } | K::Strike { alt, .. } | K::Sead { alt, .. } => Some(alt), _ => None };
             PlanMission {
-                id: m.id, name: m.name.clone(), kind: m.kind.label().into(),
+                id: m.id, name: crate::names::tx(&m.name), kind: m.kind.label().into(),
                 state: match m.state { S::Active => "active", S::Done => "done", S::Failed => "failed", S::Cancelled => "cancelled" }.into(),
                 lat: z.map_or(0.0, |z| z.lat / DEG), lon: z.map_or(0.0, |z| z.lon / DEG), radius_km: z.map_or(0.0, |z| z.radius / 1000.0), alt, lead: match m.kind { K::Escort { lead } => Some(lead), _ => None },
                 units: m.legs.keys().map(|u| u.0).collect(), had: m.had,
@@ -2539,14 +2596,14 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
         let objectives = e.objectives().iter().filter(|o| o.side == PLAYER_SIDE).map(|o| PlanObjective {
             id: o.id, own: o.id & storm_core::engine::missions::PLAYER_OBJECTIVE != 0,
             zone: match &o.kind { O::Hold { zone } | O::Take { zone } | O::Deny { zone, .. } | O::Destroy { zone, .. } => Some((zone.lat / DEG, zone.lon / DEG, zone.radius / 1000.0)), _ => None },
-            name: o.name.clone(),
+            name: crate::names::tx(&o.name),
             kind: match o.kind { O::Hold { .. } => "obj.hold", O::Take { .. } => "obj.take", O::Deny { .. } => "obj.deny", O::Destroy { .. } => "obj.destroy", O::Protect { .. } => "obj.protect", O::Endure { .. } => "obj.endure" }.into(),
             status: status_key(e, o).into(),
             value: o.value, phase: o.phase,
         }).collect();
         let loiter = e.munitions().into_iter().filter(|m| m.side == PLAYER_SIDE).filter_map(|m| match m.aim {
             storm_core::engine::weapons::Aim::Area { lat, lon, radius } => Some(LoiterZone { lat: lat / DEG, lon: lon / DEG, radius_km: radius / 1000.0, munition: m.id,
-                name: e.weapon_model(m.weapon).map(|w| w.name.clone()).unwrap_or_default() }),
+                name: e.weapon_model(m.weapon).map(|w| crate::names::tx(&w.name)).unwrap_or_default() }),
             _ => None,
         }).collect();
         // Lot P10.98: the bases not held by the other side alone (no aircraft of the player's
@@ -2558,7 +2615,7 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
             based(true) || !based(false)
         }).map(|(i, b)| {
             let stock = e.airbases().stocks.iter().find(|s| near((s.lat, s.lon), (b.1, b.2))).map(|s| s.items.iter().filter(|(_, n)| **n > 0)
-                .map(|(w, n)| StockRow { weapon: *w, name: e.weapon_model(*w).map(|m| m.name.clone()).unwrap_or_default(), count: *n }).collect()).unwrap_or_default();
+                .map(|(w, n)| StockRow { weapon: *w, name: e.weapon_model(*w).map(|m| crate::names::tx(&m.name)).unwrap_or_default(), count: *n }).collect()).unwrap_or_default();
             BaseView { index: i as u16, name: b.0.clone(), lat: b.1 / DEG, lon: b.2 / DEG, stock }
         }).collect();
         // Lot M11: mines known to the player's side, and the zones its units are mining.

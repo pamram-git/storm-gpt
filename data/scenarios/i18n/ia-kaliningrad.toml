@@ -1,0 +1,22 @@
+# English texts of ia-kaliningrad.toml (lot ML1.5): reference text (French) = English text.
+# Texts absent from this file are shown as they are (call signs, place names).
+
+[en]
+"L'IA à Kaliningrad" = "The AI in Kaliningrad"
+"Septembre 2027 : la Russie (IA) tient la frontière de Kaliningrad ; feinte bleue à l'ouest, effort principal à l'est" = "September 2027: Russia (AI) holds the Kaliningrad border; blue feint in the west, main effort in the east"
+"Orbite AWACS" = "AWACS orbit"
+"CAP bleue" = "Blue CAP"
+"Orbite A-50" = "A-50 orbit"
+"PC Kaliningrad" = "HQ Kaliningrad"
+"Tenir l'ouest (Mamonovo)" = "Hold the west (Mamonovo)"
+"Tenir l'est (Pravdinsk)" = "Hold the east (Pravdinsk)"
+"Interdire la baie de Gdańsk aux navires" = "Deny the Bay of Gdańsk to ships"
+"Big Fred ouest" = "Big Fred west"
+"Big Fred est" = "Big Fred east"
+"Garnison ouest" = "Garrison west"
+"Garnison est" = "Garrison east"
+"Réserve chars" = "Tank reserve"
+"Réserve BMP" = "BMP reserve"
+"Feinte ouest" = "Feint west"
+"Effort est 1" = "East effort 1"
+"Effort est 2" = "East effort 2"

@@ -228,7 +228,7 @@ pub fn geo_pack_install(app: AppHandle, paths: Vec<String>) -> Result<(), String
 #[tauri::command]
 pub fn geo_pack_remove(id: String) -> Result<u64, String> {
     let all = installed();
-    let man = all.get(&id).ok_or_else(|| format!("pack non installé : {id}"))?;
+    let man = all.get(&id).ok_or_else(|| format!("pack not installed: {id}"))?;
     let keep: BTreeSet<&String> = all.iter().filter(|(k, _)| **k != id).flat_map(|(_, m)| m.files.iter()).collect();
     let target = target_dir();
     let mut removed = 0u64;

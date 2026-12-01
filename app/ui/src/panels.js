@@ -1433,13 +1433,44 @@ const CARD = { timer: null, pending: new Map(), last: null, focus: null };
 // either opens the enlarged view (photos.js).
 function photo(key) {
   const p = PHOTO.get(key);
-  if (!p) return { thumb: '', figure: '' };
+  if (!p) return { thumb: '', figure: sourcesBlock(key) };
   const credit = t(p.illustration ? 'card.photo_illustration' : 'card.photo', p.author, p.license);
   return {
     thumb: PHOTO.thumb(p),
-    figure: platformInfo(p) + `<figure class="photo">${PHOTO.thumb(p, 'big')}<figcaption title="${esc(p.title)} — ${esc(p.page)}">${esc(credit)}</figcaption></figure>`,
+    figure: platformInfo(p) + `<figure class="photo">${PHOTO.thumb(p, 'big')}<figcaption title="${esc(p.title)} — ${esc(p.page)}">${esc(credit)}</figcaption></figure>` + sourcesBlock(key),
   };
 }
+
+// Sources and justification of the platform values (lot ML1.3): class, value, source or model or
+// comparable equipment, note; read from the engine when the block is first opened.
+function sourcesBlock(key) {
+  if (!key) return '';
+  return `<details class="pinfo psrc" data-key="${esc(key)}" ontoggle="loadSources(this)"><summary>${esc(t('card.sources'))}</summary><div class="ptext srcs"></div></details>`;
+}
+async function loadSources(d) {
+  if (!d.open || d._done) return;
+  d._done = true;
+  const box = d.querySelector('.srcs');
+  box.textContent = '…';
+  try {
+    const rows = await invoke('platform_sources', { key: d.dataset.key });
+    d.querySelector('summary').textContent = `${t('card.sources')} · ${t('card.sources_count', rows.length)}`;
+    box.innerHTML = rows.length ? `<table class="srct">${rows.map(sourceRow).join('')}</table>` : `<p>${esc(t('card.sources_none'))}</p>`;
+  } catch (e) { box.textContent = String(e); d._done = false; }
+}
+function sourceRow(r) {
+  let from = '';
+  if (r.class === 'P' && r.source) {
+    const what = r.title ? (r.publisher ? `${r.publisher} — ${r.title}` : r.title) : r.source;
+    from = `<a href="#" data-src="${esc(r.source)}" onclick="openReference(this);return false">${esc(what)}</a>${r.reference ? ` · ${esc(r.reference)}` : ''}`;
+  } else if (r.class === 'C' && r.model) from = `${esc(t('src.model'))} ${esc(r.model)}`;
+  else if (r.class === 'E' && r.like) from = `${esc(t('src.like'))} ${esc(r.like)}`;
+  const text = [r.why, r.note].filter(Boolean).map(esc).join(' — ');
+  return `<tr><td class="k">${esc(r.label)}</td><td><span class="cls c${r.class}" title="${esc(t(`src.class_${r.class}`))}">${r.class}</span></td>`
+    + `<td class="v">${esc(r.value)}</td></tr>`
+    + (from || text ? `<tr class="sub"><td colspan="3">${from}${from && text ? '<br>' : ''}${text ? `<i${r.french ? ` title="${esc(t('src.french'))}"` : ''}>${text}</i>` : ''}</td></tr>` : '');
+}
+function openReference(a) { invoke('open_reference', { id: a.dataset.src }).catch((e) => report('source', e)); }
 
 // The card is rebuilt at each refresh of its unit (about once a second). Its picture and general
 // information block is kept as it is while it does not change, so that the text can be scrolled

@@ -413,6 +413,7 @@ function viewHome(){
   <div class="stat-row">
     <div class="stat"><div class="l">P + C</div><div class="v">${pcTxt(pc)}</div><div class="s">seuil 97 %</div></div>
     ${CLASSES.map(c=>`<div class="stat"><div class="l">${badge(c)} ${esc(CLASS_LABEL[c].split(' ')[0])}</div><div class="v">${all[c]}</div><div class="s">${nf(100*all[c]/tot,1)} %</div></div>`).join('')}
+    ${(()=>{ const t=D.meta.translations||{}; const n=t.names_needed||0, m=t.notes_total||0, a=(t.names_en||0)+(t.notes_en||0); return `<div class="stat"><div class="l">Traduction anglaise</div><div class="v">${pcTxt(n+m?100*a/(n+m):100)}</div><div class="s">noms ${t.names_en||0} / ${n} · notes ${t.notes_en||0} / ${m}${t.stale?` · ${t.stale} périmée(s)`:''}</div></div>`; })()}
     <div class="stat"><div class="l">Base compilée</div><div class="v">${Object.keys(D.compiled.platforms).length}</div><div class="s">plateformes · format ${esc(D.compiled.format)}</div></div>
   </div>
   <div class="home-cards">${cards}</div>

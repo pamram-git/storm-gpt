@@ -1105,7 +1105,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     let mut sea_lines: Vec<String> = Vec::new();
     let mut fits: Vec<(usize, Result<Fitted, String>)> = Vec::new();
     let engines: BTreeMap<String, Table> = read_folder(root, "engines")?.into_iter().map(|t| (format!("dbs:engine:{}", s(&t, "key")), t)).collect();
-    let mut report = String::from("# Compilation de storm-dbs vers le moteur\n\nGénéré par `storm-tools dbs-compile`. Base au format 21 ; chaque valeur garde sa classe (P, C, E) ; les valeurs I sont absentes.\n\n## Ce que le moteur lit et que storm-dbs ne fournit pas encore\n\nCes parties restent vides dans la base compilée ; le moteur applique alors ses valeurs par défaut, signalées comme telles.\n\n");
+    let mut report = String::from("# Compilation de storm-dbs vers le moteur\n\nGénéré par `storm-tools dbs-compile`. Base au format 22 ; chaque valeur garde sa classe (P, C, E) ; les valeurs I sont absentes.\n\n## Ce que le moteur lit et que storm-dbs ne fournit pas encore\n\nCes parties restent vides dans la base compilée ; le moteur applique alors ses valeurs par défaut, signalées comme telles.\n\n");
     for (folder, ns, domain) in FOLDERS {
         for t in read_folder(root, folder)? {
             let mut p = platform(ns, domain, &t);
@@ -1372,7 +1372,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     report.push_str(&fun);
     let (satellites, sat_lines) = satellites(root)?;
     report.push_str(&format!("\n## Satellites (lot P11.2, hors règle des 97 %)\n\n{}\n", sat_lines.join("\n")));
-    let base = Base { format: BASE_FORMAT, theatre: "storm-dbs".into(), year: 2026, platforms, sensors, weapons, formations, comms, physics, weapon_physics, satellites };
+    let base = Base { format: BASE_FORMAT, theatre: "storm-dbs".into(), year: 2026, platforms, sensors, weapons, formations, comms, physics, weapon_physics, satellites, texts: crate::i18n::texts(root)? };
     Ok((base, report))
 }
 
@@ -1500,7 +1500,7 @@ mod tests {
         assert_eq!(p.rcs.as_ref().unwrap().value.rear, 2.16);
         assert!(p.mass.is_none());
         assert_eq!(p.comms[0].comm, "dbs:comm:link-16");
-        let b = Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![] };
+        let b = Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![], texts: Default::default() };
         assert_eq!(Base::from_bytes(&b.to_bytes()).unwrap(), b);
     }
 }

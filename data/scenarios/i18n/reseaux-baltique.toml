@@ -1,0 +1,12 @@
+# English texts of reseaux-baltique.toml (lot ML1.5): reference text (French) = English text.
+# Texts absent from this file are shown as they are (call signs, place names).
+
+[en]
+"Réseaux sur la Baltique" = "Networks over the Baltic"
+"Septembre 2027, 9 h : AWACS et Link 16, CEC, brouillage des radios russes, délais d'ordres réalistes" = "September 2027, 09:00: AWACS and Link 16, CEC, jamming of Russian radios, realistic order delays"
+"Orbite AWACS" = "AWACS orbit"
+"Orbite EW" = "EW orbit"
+"Orbite A-50" = "A-50 orbit"
+"PC Kaliningrad" = "HQ Kaliningrad"
+"1re cie de chars" = "1st tank Coy"
+"2e cie de BMP" = "2nd BMP Coy"

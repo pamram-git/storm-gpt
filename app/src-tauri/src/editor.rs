@@ -2,6 +2,7 @@
 //! window, searches in the equipment base, checks and saves as TOML in the scenarios folder.
 //! The engine is not touched: a saved scenario is played with « New simulation ».
 
+use crate::names::tx;
 use crate::sim::{scenarios_dir, Sim, BUILTIN};
 use std::path::PathBuf;
 
@@ -34,7 +35,7 @@ pub struct EditorDoc {
 #[tauri::command(async)]
 pub fn editor_open(id: Option<String>) -> Result<EditorDoc, String> {
     let (id, file, text) = match id.as_deref() {
-        None | Some("") => (String::new(), "nouveau-scenario.toml".to_string(), BLANK.to_string()),
+        None | Some("") => (String::new(), "nouveau-scenario.toml".to_string(), BLANK.replace("Nouveau scénario", &crate::ui::t("ed.new", &[]).replace('"', "'"))),
         Some(k) => match BUILTIN.iter().find(|(b, _)| b == &k) {
             Some((b, t)) => (String::new(), format!("{b}-copie.toml"), (*t).to_string()),
             None => {
@@ -62,25 +63,25 @@ pub fn editor_search(sim: tauri::State<'_, Sim>, what: String, query: String, do
     if what == "weapon" {
         // Lot P10.98: munitions for the base stocks (reconstructed base: name or kind).
         for w in &base.weapons {
-            if !q.is_empty() && !w.name.to_lowercase().contains(&q) && !w.kind.to_lowercase().contains(&q) && !w.key.contains(&q) { continue; }
+            if !q.is_empty() && !w.name.to_lowercase().contains(&q) && !tx(&w.name).to_lowercase().contains(&q) && !w.kind.to_lowercase().contains(&q) && !w.key.contains(&q) { continue; }
             let mass = base.weapon_physics.get(&w.key).and_then(|x| x.mass.as_ref()).map(|m| format!(" · {:.0} kg", m.value)).unwrap_or_default();
-            out.push(Found { key: w.key.clone(), name: w.name.clone(), domain: "Weapon".into(), detail: format!("{}{mass}", w.kind) });
+            out.push(Found { key: w.key.clone(), name: tx(&w.name), domain: "Weapon".into(), detail: format!("{}{mass}", w.kind) });
             if out.len() >= 60 { break; }
         }
         return Ok(out);
     }
     if what == "formation" {
         for f in &base.formations {
-            if !q.is_empty() && !f.name.to_lowercase().contains(&q) && f.nation.to_lowercase() != q { continue; }
-            out.push(Found { key: f.key.clone(), name: f.name.clone(), domain: "Ground".into(), detail: format!("{} · {} véh.", f.nation, f.members.len()) });
+            if !q.is_empty() && !f.name.to_lowercase().contains(&q) && !tx(&f.name).to_lowercase().contains(&q) && f.nation.to_lowercase() != q { continue; }
+            out.push(Found { key: f.key.clone(), name: tx(&f.name), domain: "Ground".into(), detail: format!("{} · {}", f.nation, crate::ui::t("ed.vehicles", &[&f.members.len().to_string()])) });
             if out.len() >= 60 { break; }
         }
     } else {
         for p in &base.platforms {
             let dom = format!("{:?}", p.domain);
             if domain.as_deref().is_some_and(|d| d != dom) { continue; }
-            if !q.is_empty() && !p.name.to_lowercase().contains(&q) && !p.class.to_lowercase().contains(&q) { continue; }
-            out.push(Found { key: p.key.clone(), name: p.name.clone(), domain: dom, detail: format!("{} · {}", p.class, p.nations.join(" ")) });
+            if !q.is_empty() && !p.name.to_lowercase().contains(&q) && !tx(&p.name).to_lowercase().contains(&q) && !p.class.to_lowercase().contains(&q) { continue; }
+            out.push(Found { key: p.key.clone(), name: tx(&p.name), domain: dom, detail: format!("{} · {}", p.class, p.nations.join(" ")) });
             if out.len() >= 60 { break; }
         }
     }
@@ -101,9 +102,9 @@ pub fn editor_stores(sim: tauri::State<'_, Sim>, platform: String) -> Result<Vec
     let Some(ph) = base.physics.get(&p.key) else { return Ok(Vec::new()) };
     Ok(ph.stores.iter().map(|s| StoreChoice {
         key: s.weapon.clone(),
-        name: base.weapons.iter().find(|w| w.key == s.weapon).map(|w| w.name.clone()).unwrap_or_else(|| s.weapon.clone()),
+        name: base.weapons.iter().find(|w| w.key == s.weapon).map(|w| tx(&w.name)).unwrap_or_else(|| s.weapon.clone()),
         default: s.count.value,
-        group: s.group.as_ref().and_then(|g| ph.store_groups.iter().find(|x| x.key == *g)).map(|g| g.name.clone()),
+        group: s.group.as_ref().and_then(|g| ph.store_groups.iter().find(|x| x.key == *g)).map(|g| tx(&g.name)),
         capacity: s.group.as_ref().and_then(|g| ph.store_groups.iter().find(|x| x.key == *g)).map(|g| g.capacity.value),
     }).collect())
 }
@@ -116,7 +117,7 @@ pub struct LoadoutChoice { key: String, name: String, items: Vec<(String, u32)>,
 pub fn editor_loadouts(sim: tauri::State<'_, Sim>, platform: String) -> Result<Vec<LoadoutChoice>, String> {
     let base = sim.base().ok_or("engine not running")?;
     let Some(ph) = base.physics.get(&platform) else { return Ok(Vec::new()) };
-    Ok(ph.loadouts.iter().map(|l| LoadoutChoice { key: l.key.clone(), name: l.name.clone(), items: l.items.clone(), source: l.source.clone() }).collect())
+    Ok(ph.loadouts.iter().map(|l| LoadoutChoice { key: l.key.clone(), name: tx(&l.name), items: l.items.clone(), source: l.source.clone() }).collect())
 }
 
 #[derive(serde::Serialize)]
@@ -159,7 +160,7 @@ pub fn editor_save(sim: tauri::State<'_, Sim>, data: serde_json::Value, file: St
     let dir = scenarios_dir();
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let path = dir.join(&name);
-    let head = "# STORM — scénario enregistré par l'éditeur (lot P9.10).\n\n";
+    let head = "# STORM scenario saved by the editor (lot P9.10).\n\n";
     std::fs::write(&path, format!("{head}{text}")).map_err(|e| format!("{}: {e}", path.display()))?;
     Ok(Saved { id: path.display().to_string(), file: name, check })
 }

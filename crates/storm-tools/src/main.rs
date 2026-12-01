@@ -16,7 +16,7 @@
 //!   storm-tools dbs-report <storm-dbs> [report.md]            coverage report by class P, C, E, I
 //!   storm-tools dbs-compute <storm-dbs>                       derive the class C values with the STORM models (P10.2)
 //!   storm-tools dbs-models                                    list the STORM calculation models
-//!   storm-tools dbs-compile <storm-dbs> <out.bin> [gaps.md]   compile storm-dbs to an engine base (format 21) and list its gaps (P10.3)
+//!   storm-tools dbs-compile <storm-dbs> <out.bin> [gaps.md]   compile storm-dbs to an engine base (format 22) and list its gaps (P10.3)
 //!   storm-tools dbs-dashboard <storm-dbs> <out.html>          self-contained dashboard of the base (P10.106)
 
 mod dbs;
@@ -28,6 +28,7 @@ mod export;
 mod report;
 mod dashboard;
 mod images;
+mod i18n;
 
 use std::collections::BTreeSet;
 use std::path::Path;

@@ -40,6 +40,8 @@ pub struct Check {
     pub categories: BTreeMap<String, [usize; 4]>,
     /// Platforms with a general information text, and all platforms, by folder (lot ML2).
     pub described: BTreeMap<String, [usize; 2]>,
+    /// Translations of `i18n/` (lot ML1.2).
+    pub translations: crate::i18n::Report,
 }
 
 fn is_key(s: &str) -> bool {
@@ -248,6 +250,13 @@ pub fn check(root: &Path) -> Check {
         if !keys.contains(&like) { ctx.errors.push(format!("{at}: `like` {like:?} is not a known key")); }
     }
     out.errors.extend(ctx.errors);
+    match crate::i18n::objects(root) {
+        Ok(objs) => {
+            out.translations = crate::i18n::check(root, &objs);
+            out.errors.extend(out.translations.errors.iter().cloned());
+        }
+        Err(e) => out.errors.push(e),
+    }
     out
 }
 
@@ -385,6 +394,17 @@ pub fn report(c: &Check) -> String {
         let (mut d, mut n) = (0, 0);
         for (f, x) in &c.described { o += &format!("| {f} | {} / {} |\n", x[0], x[1]); d += x[0]; n += x[1]; }
         o += &format!("| **Total** | **{d} / {n}** |\n");
+    }
+    let t = &c.translations;
+    if t.names_needed > 0 || t.notes_total > 0 {
+        o += "\n## Traductions (lot ML1)\n\n| Langue | Noms français traduits | Notes et justifications traduites |\n|---|---|---|\n";
+        for l in crate::i18n::LANGS.iter().filter(|l| **l != "fr") {
+            let (n, m) = (t.names_done.get(*l).copied().unwrap_or(0), t.notes_done.get(*l).copied().unwrap_or(0));
+            if n + m == 0 && *l != "en" { continue }
+            o += &format!("| {l} | {n} / {} | {m} / {} |\n", t.names_needed, t.notes_total);
+        }
+        if !t.stale.is_empty() { o += &format!("\n{} traduction(s) de note périmée(s) (texte français modifié depuis) :\n\n{}\n", t.stale.len(), t.stale.iter().map(|s| format!("- {s}")).collect::<Vec<_>>().join("\n")); }
+        if !t.untranslated.is_empty() { o += &format!("\n{} nom(s) d'allure française sans traduction anglaise :\n\n{}\n", t.untranslated.len(), t.untranslated.iter().map(|s| format!("- {s}")).collect::<Vec<_>>().join("\n")); }
     }
     if !c.errors.is_empty() { o += &format!("\n{} erreur(s) de contrôle : la base n'est pas valide.\n", c.errors.len()); }
     o

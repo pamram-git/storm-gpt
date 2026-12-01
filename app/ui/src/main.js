@@ -779,7 +779,7 @@ const LOADER = {
     this.shown = Math.max(this.shown, v && v.ready ? 1 : creep);
     const pct = Math.min(100, Math.round(this.shown * 100));
     document.getElementById('ld-pct').textContent = `${pct} %`;
-    const label = v && v.error ? v.error : this.tr(step, 'Démarrage');
+    const label = v && v.error ? v.error : this.tr(step, '…');
     document.getElementById('ld-step').textContent = this.scenario && !(v && v.error) ? `${label} — ${this.scenario}` : label;
     const cells = document.getElementById('ld-bar').children, lit = Math.round(this.shown * cells.length);
     for (let i = 0; i < cells.length; i++) { cells[i].className = i < lit - 1 || (pct === 100 && i < lit) ? 'on' : i === lit - 1 ? 'edge' : ''; }
@@ -3594,6 +3594,12 @@ async function start() {
     if (ENV.last) showEnv(ENV.last);
     showBanner();
     if (SIM.info && SIM.info.scenario) status(t('status.scenario', SIM.info.scenario, SIM.info.units.length));
+    // Names of units, platforms and formations in the new language (lot ML1.3).
+    if (tauri && SIM.info && SIM.info.ok) tauri.core.invoke('sim_info').then((i) => {
+      if (!i.ok) return;
+      for (const u of i.units) { const m = SIM.meta.get(u.id); if (m) { m.name = u.name; m.platform = u.platform; } else SIM.meta.set(u.id, u); }
+      setFormations(i); SIM.info = i;
+    }).catch((e) => report('lang', e));
     setTimeout(syncChecks, 300);
   });
 
