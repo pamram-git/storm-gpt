@@ -308,6 +308,28 @@ source = "s"
     }
 
     #[test]
+    fn note_translations_follow_their_french_text() {
+        let root = std::env::temp_dir().join(format!("storm-i18n-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("weapons")).unwrap();
+        std::fs::create_dir_all(root.join("i18n/en")).unwrap();
+        std::fs::write(root.join("weapons/x.toml"), "key = \"x\"\nname = \"Canon de 30 mm\"\n[rate]\nvalue = 10.0\nunit = \"1\"\nclass = \"P\"\nsource = \"s\"\nnote = \"cadence élevée\"\n").unwrap();
+        let notes = |fp: &str| format!("[\"dbs:weapon:x\"]\nrate = {{ note = \"high rate\", note_fr = \"{fp}\" }}\n");
+        std::fs::write(root.join("i18n/en/notes.toml"), notes(&fingerprint("cadence élevée"))).unwrap();
+        let o = objects(&root).unwrap();
+        let r = check(&root, &o);
+        assert!(r.errors.is_empty(), "{:?}", r.errors);
+        assert_eq!((r.notes_total, r.notes_done.get("en").copied(), r.stale.len()), (1, Some(1), 0));
+        assert_eq!(texts(&root).unwrap().fields["dbs:weapon:x"][0].note["en"], "high rate");
+        // The French note changed since: the translation is stale and left out of the base.
+        std::fs::write(root.join("i18n/en/notes.toml"), notes("0000000000000000")).unwrap();
+        let r = check(&root, &o);
+        assert_eq!((r.notes_done.get("en").copied(), r.stale.len()), (None, 1));
+        assert!(!texts(&root).unwrap().fields["dbs:weapon:x"][0].note.contains_key("en"));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
     fn french_names_are_spotted() {
         assert!(looks_french("Mitrailleuse moyenne de 7,62 mm (modèle non publié)"));
         assert!(looks_french("Compagnie de chars T-72B3"));

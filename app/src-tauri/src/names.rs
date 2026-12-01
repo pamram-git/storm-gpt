@@ -197,5 +197,9 @@ mod tests {
         assert_eq!(lookup(&BASE_NAMES, fr, "en").as_deref(), Some("Average 7.62 mm machine gun (model not published)"));
         assert_eq!(lookup(&BASE_NAMES, fr, "fr").as_deref(), Some(fr));
         assert_eq!(lookup(&BASE_NAMES, "T-90M Proryv", "en"), None);
+        // Notes and justifications in both languages (lot ML1.6).
+        let f = base.texts.fields["dbs:ground:2s19m2"].iter().find(|f| f.field == "in_service").unwrap();
+        assert_eq!(f.note["fr"], "2S19 en 1989 ; 2S19M2 produit depuis 2013");
+        assert_eq!(f.note["en"], "2S19 in 1989; 2S19M2 produced since 2013");
     }
 }
