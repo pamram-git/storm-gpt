@@ -1256,6 +1256,7 @@ function startEnvironment(map) {
         if (src) src.updateImage({ url: nightCanvas.toDataURL(), coordinates: src.coordinates });
       }
       showEnv(env);
+      WXF.clock(env.tick);
       WXF.refresh(map, env.tick);
     } catch (e) { report('env', e); }
     setTimeout(poll, 1000);

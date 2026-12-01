@@ -3,10 +3,14 @@
 // wind barbs and fronts with their symbols, instead of the uniform rectangles of P3.6. Each of the
 // four layers can be switched off (View › Weather); the Weather button switches them all. Hovering
 // the map shows the conditions under the pointer.
+// P15.4 (smooth motion): the field comes in layers, a still one and one per drift velocity; between
+// two fields the moving layers and the fronts slide at their velocity at the frame rate, following
+// the simulated clock, so weather systems glide instead of jumping at each update.
 const WXF = {
   SUBS: ['precip', 'cloud', 'wind', 'fronts'],
   LAYERS: { precip: ['wx_field'], cloud: ['wx_field'], wind: ['wx_barbs'], fronts: ['wx_front_line', 'wx_front_dash', 'wx_front_sym', 'wx_front_label'] },
-  sub: {}, data: null, bbox: null, busy: false, wantAt: 0, lastTick: -1, canvas: document.createElement('canvas'),
+  sub: {}, data: null, bbox: null, busy: false, wantAt: 0, lastTick: -1, canvases: [], fieldIds: ['wx_field'], before: null,
+  clk: { tick: 0, wall: 0, rate: 0 }, anim: 0, frontAt: 0,
   tip: null, tipTimer: null,
 
   init() {
@@ -34,14 +38,12 @@ const WXF = {
   add(map, before) {
     if (map.getSource('wx_field')) return;
     this.icons(map);
-    const c = this.bbox || [10, 53, 30, 61];
-    map.addSource('wx_field', { type: 'image', url: this.canvas.width ? this.canvas.toDataURL() : 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
-      coordinates: [[c[0], c[3]], [c[2], c[3]], [c[2], c[1]], [c[0], c[1]]] });
+    this.before = before;
+    this.fieldIds = ['wx_field'];
+    this.addField(map, 'wx_field', before);
     map.addSource('wx_barbs', { type: 'geojson', data: this.barbFeatures() });
     map.addSource('wx_fronts', { type: 'geojson', data: this.frontFeatures() });
     const v = (k) => (this.visible(k) ? 'visible' : 'none'), p = this.pal();
-    map.addLayer({ id: 'wx_field', type: 'raster', source: 'wx_field', layout: { visibility: (this.visible('precip') || this.visible('cloud')) ? 'visible' : 'none' },
-      paint: { 'raster-opacity': 1, 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, before);
     map.addLayer({ id: 'wx_barbs', type: 'symbol', source: 'wx_barbs', layout: { visibility: v('wind'), 'icon-image': ['get', 'icon'],
       'icon-rotate': ['get', 'from'], 'icon-rotation-alignment': 'map', 'icon-anchor': 'bottom', 'icon-allow-overlap': true, 'icon-ignore-placement': true },
       paint: { 'icon-opacity': 0.7 } }, before);
@@ -56,6 +58,78 @@ const WXF = {
       'text-field': ['get', 'label'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.3], 'text-keep-upright': true },
       paint: { 'text-color': p.text, 'text-halo-color': p.halo, 'text-halo-width': 1.2 } }, before);
     this.draw(map);
+  },
+
+  /** One raster layer of the field (the still one, or one per moving group). */
+  addField(map, id, before) {
+    const c = this.bbox || [10, 53, 30, 61];
+    map.addSource(id, { type: 'image', url: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+      coordinates: [[c[0], c[3]], [c[2], c[3]], [c[2], c[1]], [c[0], c[1]]] });
+    map.addLayer({ id, type: 'raster', source: id, layout: { visibility: (this.visible('precip') || this.visible('cloud')) ? 'visible' : 'none' },
+      paint: { 'raster-opacity': 1, 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, before);
+  },
+
+  /** As many raster layers as the field has, the moving ones above the still one. */
+  fitFields(map) {
+    const n = (this.data && this.data.layers.length) || 1;
+    while (this.fieldIds.length < n) {
+      const id = `wx_field_${this.fieldIds.length}`;
+      if (!map.getSource(id)) this.addField(map, id, map.getLayer('wx_barbs') ? 'wx_barbs' : this.before);
+      this.fieldIds.push(id);
+    }
+    // Layers beyond the field's count are emptied rather than removed (no flicker if they return).
+    for (let i = n; i < this.fieldIds.length; i++) if (map.getLayer(this.fieldIds[i])) map.setLayoutProperty(this.fieldIds[i], 'visibility', 'none');
+  },
+
+  /** Simulated clock seen by the map: tick and rate (ticks per ms) from the environment polls. */
+  clock(tick) {
+    const now = performance.now(), c = this.clk;
+    if (c.wall && now > c.wall) {
+      const r = Math.max(0, (tick - c.tick) / (now - c.wall));
+      c.rate = tick === c.tick ? 0 : (c.rate ? 0.5 * c.rate + 0.5 * r : r);
+    }
+    c.tick = tick; c.wall = now;
+  },
+
+  /** Estimated simulated tick now, never more than 2 s of wall time beyond the last poll. */
+  tickNow() {
+    const c = this.clk;
+    return c.tick + c.rate * Math.min(2000, performance.now() - c.wall);
+  },
+
+  /** A [lon, lat] point slid by a velocity (m/s east, north) for dt seconds, as the engine does. */
+  slide(p, east, north, dt) {
+    const R = 6371008.8, la = p[1] + north * dt / R * 180 / Math.PI;
+    return [p[0] + east * dt / (R * Math.cos(la * Math.PI / 180)) * 180 / Math.PI, la];
+  },
+
+  /** Frame loop: slides the moving layers and fronts while some weather moves. */
+  animate(map) {
+    if (this.anim) return;
+    let last = 0;
+    const step = (now) => {
+      this.anim = 0;
+      const d = this.data;
+      const moving = d && ENV.weather && (d.layers.some((l) => l.east || l.north) || d.fronts.some((f) => f.east || f.north));
+      if (!moving) return;
+      this.anim = requestAnimationFrame(step);
+      if (now - last < 33) return;            // about 30 frames per second
+      last = now;
+      const dt = Math.max(0, (this.tickNow() - d.tick) * 0.01);
+      const c = this.bbox, corners = [[c[0], c[3]], [c[2], c[3]], [c[2], c[1]], [c[0], c[1]]];
+      d.layers.forEach((l, i) => {
+        if (!(l.east || l.north) || i >= this.fieldIds.length) return;
+        const src = map.getSource(this.fieldIds[i]);
+        if (src && src.setCoordinates) src.setCoordinates(corners.map((p) => this.slide(p, l.east, l.north, dt)));
+      });
+      // Fronts: their GeoJSON is rebuilt less often (about 10 times a second).
+      if (now - this.frontAt > 100 && d.fronts.some((f) => f.east || f.north)) {
+        this.frontAt = now;
+        const src = map.getSource('wx_fronts');
+        if (src) src.setData(this.frontFeatures(dt));
+      }
+    };
+    this.anim = requestAnimationFrame(step);
   },
 
   /** Wind barbs (5 kt steps up to 100 kt) and front symbols, drawn on canvases. */
@@ -105,29 +179,30 @@ const WXF = {
       properties: { icon: `wxb-${kt < 2.5 ? 0 : Math.min(20, Math.max(1, Math.round(kt / 5)))}`, from }, geometry: { type: 'Point', coordinates: [lon, lat] } })) };
   },
 
-  frontFeatures() {
+  frontFeatures(dt = 0) {
     const f = (this.data && this.data.fronts) || [], p = this.pal();
     return { type: 'FeatureCollection', features: f.map((x) => {
       const move = x.to != null ? ` · ${t('wx.moving', String(Math.round(x.to) % 360).padStart(3, '0'), Math.round(x.kt))}` : '';
       return { type: 'Feature', properties: { kind: x.kind, c: x.kind === 'stationary' ? p.cold : p[x.kind], label: `${x.name} (${t(`wx.front.${x.kind}`)})${move}` },
-        geometry: { type: 'LineString', coordinates: x.line } };
+        geometry: { type: 'LineString', coordinates: dt && (x.east || x.north) ? x.line.map((q) => this.slide(q, x.east, x.north, dt)) : x.line } };
     }) };
   },
 
-  /** Field image: cloud veil, then fog, then precipitation by intensity (radar colours). */
-  paint() {
-    const d = this.data;
-    if (!d) return;
-    const c = this.canvas;
-    c.width = d.nx; c.height = d.ny;
-    const g = c.getContext('2d'), img = g.createImageData(d.nx, d.ny), p = this.pal();
+  /** Image of one layer: cloud veil, then fog, then precipitation by intensity (radar colours). */
+  paint(i) {
+    const d0 = this.data;
+    if (!d0) return null;
+    const d = d0.layers[i];
+    const c = this.canvases[i] || (this.canvases[i] = document.createElement('canvas'));
+    c.width = d0.nx; c.height = d0.ny;
+    const g = c.getContext('2d'), img = g.createImageData(d0.nx, d0.ny), p = this.pal();
     const rgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
     const ramp = (cols, x) => {
       const s = x * (cols.length - 1), i = Math.min(cols.length - 2, Math.floor(s)), k = s - i, a = rgb(cols[i]), b = rgb(cols[i + 1]);
       return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
     };
     const cl = rgb(p.cloud), fg = rgb(p.fog), showP = this.visible('precip'), showC = this.visible('cloud');
-    for (let k = 0; k < d.nx * d.ny; k++) {
+    for (let k = 0; k < d0.nx * d0.ny; k++) {
       let r = 0, gg = 0, b = 0, a = 0;
       const over = (col, al) => { const na = al + a * (1 - al); if (na <= 0) return; r = (col[0] * al + r * a * (1 - al)) / na; gg = (col[1] * al + gg * a * (1 - al)) / na; b = (col[2] * al + b * a * (1 - al)) / na; a = na; };
       if (showC) {
@@ -147,17 +222,24 @@ const WXF = {
       img.data[4 * k] = r; img.data[4 * k + 1] = gg; img.data[4 * k + 2] = b; img.data[4 * k + 3] = Math.round(a * 255);
     }
     g.putImageData(img, 0, 0);
+    return c;
   },
 
   draw(map) {
-    const src = map.getSource('wx_field');
-    if (!src || !this.data || !this.bbox) return;
-    this.paint();
-    const c = this.bbox;
-    src.updateImage({ url: this.canvas.toDataURL(), coordinates: [[c[0], c[3]], [c[2], c[3]], [c[2], c[1]], [c[0], c[1]]] });
+    if (!map.getSource('wx_field') || !this.data || !this.bbox) return;
+    this.fitFields(map);
+    const d = this.data, c = this.bbox, corners = [[c[0], c[3]], [c[2], c[3]], [c[2], c[1]], [c[0], c[1]]];
+    const dt = Math.max(0, (this.tickNow() - d.tick) * 0.01), on = this.visible('precip') || this.visible('cloud');
+    d.layers.forEach((l, i) => {
+      const src = map.getSource(this.fieldIds[i]);
+      if (!src) return;
+      src.updateImage({ url: this.paint(i).toDataURL(), coordinates: (l.east || l.north) ? corners.map((p) => this.slide(p, l.east, l.north, dt)) : corners });
+      if (map.getLayer(this.fieldIds[i])) map.setLayoutProperty(this.fieldIds[i], 'visibility', on ? 'visible' : 'none');
+    });
     const b = map.getSource('wx_barbs'), f = map.getSource('wx_fronts');
     if (b) b.setData(this.barbFeatures());
-    if (f) f.setData(this.frontFeatures());
+    if (f) f.setData(this.frontFeatures(dt));
+    this.animate(map);
   },
 
   /** Ask the engine for the field over the view (a little wider), at most every 1.5 s. */
@@ -184,11 +266,9 @@ const WXF = {
 
   /** Show or hide every weather layer (Weather button). */
   apply(map) {
-    for (const k of this.SUBS) for (const l of this.LAYERS[k]) {
-      if (!map.getLayer(l)) continue;
-      const on = l === 'wx_field' ? (this.visible('precip') || this.visible('cloud')) : this.visible(k);
-      map.setLayoutProperty(l, 'visibility', on ? 'visible' : 'none');
-    }
+    for (const k of ['wind', 'fronts']) for (const l of this.LAYERS[k]) if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', this.visible(k) ? 'visible' : 'none');
+    const n = (this.data && this.data.layers.length) || 1, on = this.visible('precip') || this.visible('cloud');
+    this.fieldIds.forEach((l, i) => { if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', on && i < n ? 'visible' : 'none'); });
     if (ENV.weather) { this.wantAt = Date.now(); this.draw(map); this.refresh(map, this.lastTick); }
   },
 
@@ -228,11 +308,11 @@ const WXF = {
     if (!d || !ENV.weather) return rows;
     const p = this.pal(), grad = (cols, op) => `<svg width="44" height="12"><defs><linearGradient id="g${cols[0].slice(1)}">${cols.map((c, i) => `<stop offset="${i / (cols.length - 1)}" stop-color="${c}"/>`).join('')}</linearGradient></defs><rect x="1" y="1" width="42" height="10" fill="url(#g${cols[0].slice(1)})" fill-opacity="${op}"/></svg>`;
     let rain = false, snow = false, cloud = false, fog = false;
-    for (let k = 0; k < d.precip.length; k++) {
-      const pr = d.precip[k];
+    for (const l of d.layers) for (let k = 0; k < l.precip.length; k++) {
+      const pr = l.precip[k];
       if (pr & 127) { if (pr >= 128) snow = true; else rain = true; }
-      if (d.cloud[k] > 128) cloud = true;
-      if (d.fog[k] > 90) fog = true;
+      if (l.cloud[k] > 128) cloud = true;
+      if (l.fog[k] > 90) fog = true;
     }
     if (this.visible('precip') && rain) rows.push(`<div>${grad(p.rain, 0.8)} ${escHtml(t('lg.wx_rain'))}</div>`);
     if (this.visible('precip') && snow) rows.push(`<div>${grad(p.snow, 0.8)} ${escHtml(t('lg.wx_snow'))}</div>`);
