@@ -32,6 +32,17 @@ Le scénario enregistré apparaît ensuite dans l'accueil, rubrique *Vos scénar
 
 **Catalogue** (v0.0.159) : tout le matériel de la base, avec sa photo, filtré par domaine (air, surface, sous-marins, terre, installations) et par pays, et cherché par nom, classe, nom de bâtiment ou numéro de coque. Une classe de navires ou de sous-marins déplie ses bâtiments nommés (Le Triomphant, Le Téméraire, Le Vigilant, Le Terrible…). Choisissez le **camp**, cliquez « **Poser** », puis cliquez sur la carte : l'unité est créée à cet endroit et sa fiche s'ouvre. **Poser en série** place plusieurs unités de suite (« Rafale M », « Rafale M 2 »…) ; Échap sur la carte ou « Arrêter de poser » y met fin. Sur la carte, **glissez** une unité, une formation ou une base pour la déplacer, et **cliquez-la** pour ouvrir sa fiche ; la route vers sa destination est tracée en pointillé.
 
+**Ordre de bataille** (v0.0.160) : les unités sont rangées par camp, puis par domaine (aérien, surface, sous-marin, terrestre, installations), avec le nombre d'unités et d'engins ; chaque groupe se replie (▾/▸). Cochez des unités, un groupe entier, ou faites **Maj + clic** (ou Ctrl + clic) sur la carte pour en sélectionner plusieurs. La barre de sélection permet alors de :
+
+- **Déplacer…** : un clic sur la carte y amène le centre du groupe ; on peut aussi faire glisser une des unités sélectionnées sur la carte, les autres suivent (destinations comprises) ;
+- **Dupliquer** (Ctrl+D) : copies à côté, avec des noms numérotés ;
+- **Copier** (Ctrl+C) puis **Coller** (Ctrl+V et un clic sur la carte), dans ce scénario ou un autre ;
+- changer d'un coup le **camp**, le **délai**, les **règles d'engagement** et les **émissions** ;
+- **Enregistrer comme modèle** : le groupe (un groupe aéronaval, une batterie…) rejoint les **modèles de groupes**, disponibles dans tous les scénarios ; « Poser » le place dans le camp choisi pour le catalogue, d'un clic sur la carte ;
+- **Supprimer** (touche Suppr) : les unités disparaissent aussi des missions et des objectifs qui les citaient.
+
+**Annuler et rétablir** : ↶ et ↷ en haut de l'éditeur, ou Ctrl+Z et Ctrl+Y, pour toute modification depuis l'ouverture du scénario. Ctrl+A sélectionne toutes les unités, Échap vide la sélection.
+
 **Unités** (avions, hélicoptères, navires, sous-marins, véhicules isolés, sites) ; la fiche ne montre que ce qui s'applique au type (altitude et base de départ pour un aéronef, immersion pour un sous-marin, ni vitesse ni destination pour une installation), avec la photo du matériel :
 
 - **Plateforme** : cherchée dans la base de matériels par son nom ou sa classe. La clé (`dbs:surface:visby`) s'inscrit d'elle-même.

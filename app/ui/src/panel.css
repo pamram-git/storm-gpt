@@ -564,3 +564,25 @@ body.panel[data-compact="1"] #options .orow{padding:2px 12px}
 #editor .cat-anchor{color:var(--t4)}
 #editor .ed-ph{align-items:flex-start}
 #editor .ed-photo{width:240px;max-width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--line2);cursor:zoom-in}
+/* ---- Scenario editor order of battle (lot ED2) ---- */
+#editor .hd .ed-hist{margin-left:auto;display:flex;gap:4px}
+#editor .oob-tools{display:inline-flex;gap:4px;margin-left:auto}
+#editor .oob-side{margin:4px 14px 8px;border:1px solid var(--line2);background:var(--panel)}
+#editor .oob-sh{padding:5px 8px;font-weight:600;font-size:13px;border-left:3px solid #7fb0d8;color:var(--t0)}
+#editor .oob-side.red .oob-sh{border-left-color:#e0705f}
+#editor .oob-sh small,#editor .oob-fold small{font-weight:400;color:var(--t4);font-size:12px;margin-left:6px}
+#editor .oob-g{border-top:1px solid var(--line)}
+#editor .oob-gh{display:flex;align-items:center;gap:6px;padding:3px 8px;background:var(--bg)}
+#editor .oob-fold{flex:1;text-align:left;border:0;background:none;color:var(--t2);font:inherit;font-size:13px;padding:2px 0;cursor:pointer}
+#editor .oob-u{position:relative;border-top:1px solid var(--line)}
+#editor .oob-u > .oob-ck{position:absolute;left:8px;top:9px;z-index:1;margin:0}
+#editor .oob-u > .it{padding-left:24px}
+#editor .oob-u.sel > .it{background:var(--raised);box-shadow:inset 2px 0 0 var(--act)}
+#editor .oob-bar{margin:4px 14px 8px;padding:6px 8px;border:1px solid var(--act);background:var(--panel)}
+#editor .oob-bh{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t0)}
+#editor .oob-bh .mini{margin-left:auto}
+#editor .tools.wrap{flex-wrap:wrap}
+#editor button.danger{color:#e0705f}
+#editor .ed-tpl{display:flex;align-items:center;gap:8px;margin:0 14px;padding:4px 8px;border:1px solid var(--line2);border-top:0;background:var(--panel);font-size:13px;color:var(--t1)}
+#editor .ed-tpl:first-of-type{border-top:1px solid var(--line2)}
+#editor .ed-tpl small{color:var(--t4);font-size:12px;flex:1}

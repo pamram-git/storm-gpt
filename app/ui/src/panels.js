@@ -1031,7 +1031,7 @@ function weatherFields(d, ctx) {
     <p class="note">${t('ed.wx_note')}</p>`;
 }
 
-function editorOverlay(d) {
+function editorOverlay(d, sel) {
   const f = [];
   const pt = (lon, lat, props) => f.push({ type: 'Feature', properties: props, geometry: { type: 'Point', coordinates: [lon, lat] } });
   const zone = (z, props) => { if (z) f.push({ type: 'Feature', properties: props, geometry: { type: 'Polygon', coordinates: [ringDeg(z.lon, z.lat, z.radius_km * 1000)] } }); };
@@ -1039,7 +1039,7 @@ function editorOverlay(d) {
   // and a unit or formation with a destination draws its route.
   const route = (from, to, s) => { if (to) f.push({ type: 'Feature', properties: { k: 'route', t: '', s }, geometry: { type: 'LineString', coordinates: [[from.lon, from.lat], [to[1], to[0]]] } }); };
   (d.base || []).forEach((b, i) => pt(b.lon, b.lat, { k: 'base', t: b.name, s: 2, a: 'base', i }));
-  (d.unit || []).forEach((u, i) => { if (u.lat != null && u.lon != null) { route(u, u.goto, sideOf(u.side)); pt(u.lon, u.lat, { k: 'unit', t: u.name, s: sideOf(u.side), a: 'unit', i }); } });
+  (d.unit || []).forEach((u, i) => { if (u.lat != null && u.lon != null) { route(u, u.goto, sideOf(u.side)); pt(u.lon, u.lat, { k: 'unit', t: u.name, s: sideOf(u.side), a: 'unit', i, on: sel && sel.has(i) ? 1 : 0 }); } });
   (d.formation || []).forEach((x, i) => { route(x, x.goto, sideOf(x.side)); pt(x.lon, x.lat, { k: 'formation', t: x.name, s: sideOf(x.side), a: 'formation', i }); });
   for (const o of d.objective || []) zone(o.zone, { k: 'objective', t: o.name, s: sideOf(o.side) });
   for (const m of d.mission || []) zone(m.zone, { k: 'mission', t: m.name, s: sideOf(m.side) });
@@ -1107,8 +1107,19 @@ function Editor() {
   const [series, setSeries] = useState(false);
   const [placing, setPlacing] = useState(null);
   const [, redrawPh] = useState(0);
+  // Lot ED2: units selected together (indices), folded groups of the order of battle, history.
+  const [chosen, setSelS] = useState(() => new Set());
+  const setSel = (s) => { EDSEL.set = s; setSelS(s); };
+  const [fold, setFold] = useState({});
+  const [tplName, setTplName] = useState(null);
+  const [, bumpTpl] = useState(0);
+  const [, histTick] = useState(0);
   const d = doc ? doc.data : null;
-  const load = (id) => invoke('editor_open', { id: id || null }).then((x) => { setDoc(x); setDirty(false); setCheck(null); setOpen(null); setMsg(''); }).catch((e) => setMsg(`${t('ui.error')} ${e}`));
+  const load = (id) => invoke('editor_open', { id: id || null }).then((x) => { setDoc(x); setDirty(false); setCheck(null); setOpen(null); setMsg(''); edHistReset(); setSel(new Set()); histTick((n) => n + 1); }).catch((e) => setMsg(`${t('ui.error')} ${e}`));
+  // Every change of the data is kept for undo (lot ED2).
+  const edit = (fn) => setDoc((x) => { const c = structuredClone(x); if (fn(c.data, x.data) === false) return x; edHistPush(x.data); return c; });
+  const undo = () => { setDoc((x) => { if (!x || !EDHIST.past.length) return x; EDHIST.future.push(x.data); return { ...x, data: EDHIST.past.pop() }; }); setSel(new Set()); setOpen(null); setDirty(true); setCheck(null); histTick((n) => n + 1); };
+  const redo = () => { setDoc((x) => { if (!x || !EDHIST.future.length) return x; EDHIST.past.push(x.data); return { ...x, data: EDHIST.future.pop() }; }); setSel(new Set()); setOpen(null); setDirty(true); setCheck(null); histTick((n) => n + 1); };
   // Asked from the home window or the STORM menu (P, 29/11/2026): 'new', a built-in id or a file.
   const asked = () => { const v = OPTS.read('edopen', ''); if (!v) return undefined; try { localStorage.removeItem('storm.edopen'); } catch { /* none */ } const k = v.split('|')[0]; return k === 'new' ? null : k; };
   useEffect(() => { const k = asked(); load(k === undefined ? null : k); invoke('sim_scenarios').then(setScen).catch(() => {}); }, []);
@@ -1125,7 +1136,7 @@ function Editor() {
   // Editors menu: the window opens (or comes to the front) on the tab asked for.
   useEffect(() => { const f = (e) => { if (e.key === 'storm.edtab' && e.newValue) setTab(e.newValue); }; window.addEventListener('storage', f); return () => window.removeEventListener('storage', f); }, []);
   // The map window shows the scenario being edited; points and zones come back from it.
-  useEffect(() => { if (d) tauri.event.emitTo('main', 'editor_overlay', editorOverlay(d)).catch(() => {}); }, [doc]);
+  useEffect(() => { if (d) tauri.event.emitTo('main', 'editor_overlay', editorOverlay(d, chosen)).catch(() => {}); }, [doc, chosen]);
   useEffect(() => {
     const un = tauri.event.listen('editor_picked', (e) => {
       const p = e.payload, [arr, i, field] = p.tag.split(':');
@@ -1135,6 +1146,7 @@ function Editor() {
         if (!it) return;
         const last = !(it.series && !it.hull);
         setDoc((x) => {
+          edHistPush(x.data);
           const c = structuredClone(x), units = (c.data.unit ||= []);
           const names = new Set(units.map((u) => u.name));
           let name = it.name;
@@ -1149,32 +1161,98 @@ function Editor() {
         EDPLACE.item = null; setPlacing(null);
         return;
       }
+      // Lot ED2: the clipboard or a template comes where the map was clicked; the selection
+      // moves there.
+      if (arr === 'clip' || arr === 'tpl' || arr === 'sel') {
+        const what = EDPASTE.what;
+        EDPASTE.what = null; setPlacing(null);
+        let made = null;
+        setDoc((x) => {
+          const c = structuredClone(x);
+          if (arr === 'sel') edMoveTo(c.data, [...EDSEL.set], p.lat, p.lon);
+          else if (what && what.units && what.units.length) made = edUnpack(c.data, what.units, p.lat, p.lon, what.side);
+          else return x;
+          edHistPush(x.data);
+          return c;
+        });
+        if (made) setSel(new Set(made));
+        setDirty(true); setCheck(null); histTick((n) => n + 1);
+        return;
+      }
       setDoc((x) => {
+        edHistPush(x.data);
         const c = structuredClone(x);
         // Weather fronts and zones (lot P15.3b) live under [weather].
         const list = arr.startsWith('weather.') ? ((c.data.weather || {})[arr.slice(8)] || []) : (c.data[arr] || []);
         const it = list[Number(i)];
         if (!it) return x;
         if (p.points) { it[field] = p.points.map(([la, lo]) => [r4(la), r4(lo)]); return c; }
-        if (field === 'pos') { it.lat = r4(p.lat); it.lon = r4(p.lon); }
+        if (field === 'pos') {
+          // Lot ED2: dragging one of the selected units on the map moves the whole selection.
+          if (arr === 'unit' && EDSEL.set.has(Number(i)) && EDSEL.set.size > 1 && it.lat != null) {
+            edShift([...EDSEL.set].map((k) => list[k]).filter((u) => u && u !== it), r4(p.lat) - it.lat, r4(p.lon) - it.lon);
+          }
+          it.lat = r4(p.lat); it.lon = r4(p.lon);
+        }
         else if (field === 'goto') it.goto = [r4(p.lat), r4(p.lon)];
         else if (field === 'zone' || field === 'fallback') it[field] = { lat: r4(p.lat), lon: r4(p.lon), radius_km: Math.round((p.radius_km || 20) * 10) / 10 };
         return c;
       });
-      setDirty(true);
+      setDirty(true); histTick((n) => n + 1);
     });
     // Lot ED1: a click on a unit, formation or base of the map opens it here; Escape on the map
-    // ends a placement.
-    const sel2 = tauri.event.listen('editor_select', (e) => { setTab('forces'); setOpen(`${e.payload.arr}:${e.payload.i}`); });
-    const stop = tauri.event.listen('editor_pick_cancelled', () => { EDPLACE.item = null; setPlacing(null); });
+    // ends a placement. Lot ED2: a click with Shift adds the unit to the selection or takes it out.
+    const sel2 = tauri.event.listen('editor_select', (e) => {
+      const { arr, i, add } = e.payload;
+      setTab('forces');
+      if (arr === 'unit') {
+        const s = add ? new Set(EDSEL.set) : new Set([i]);
+        if (add && EDSEL.set.has(i)) s.delete(i); else s.add(i);
+        setSel(s);
+        if (add) return;
+      }
+      setOpen(`${arr}:${i}`);
+    });
+    const stop = tauri.event.listen('editor_pick_cancelled', () => { EDPLACE.item = null; EDPASTE.what = null; setPlacing(null); });
     const clear = () => tauri.event.emitTo('main', 'editor_overlay', []).catch(() => {});
     window.addEventListener('beforeunload', clear);
     return () => { un.then((f) => f()); sel2.then((f) => f()); stop.then((f) => f()); window.removeEventListener('beforeunload', clear); clear(); };
   }, []);
+  // Lot ED2: keyboard shortcuts of the editor (not while typing in a field).
+  useEffect(() => {
+    const f = (e) => {
+      const tg = e.target, typing = tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT' || tg.isContentEditable);
+      if (!typing && EDKEYS.fn) EDKEYS.fn(e);
+    };
+    window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f);
+  }, []);
   if (!d) return html`<div class="pane" id="editor"><div class="empty">${msg}</div></div>`;
 
-  const change = (fn) => { setDoc((x) => { const c = structuredClone(x); fn(c.data); return c; }); setDirty(true); setCheck(null); };
+  const change = (fn) => { edit((c) => { fn(c); }); setDirty(true); setCheck(null); histTick((n) => n + 1); };
   const pick = (tag, mode) => tauri.event.emitTo('main', 'editor_pick', { tag, mode }).catch(() => {});
+  // Lot ED2: actions on the selected units.
+  const selIdx = [...chosen].filter((i) => i < (d.unit || []).length).sort((a, b) => a - b);
+  const clip = edClipGet();
+  const act = {
+    del: () => { if (!selIdx.length) return; change((x) => edDelete(x, selIdx)); setSel(new Set()); setOpen(null); },
+    dup: () => { if (!selIdx.length) return; let made = []; edit((c) => { made = edDuplicate(c, selIdx); }); setDirty(true); setCheck(null); setSel(new Set(made)); setOpen(null); histTick((n) => n + 1); },
+    copy: () => { if (!selIdx.length) return; edClipSet(edPack(selIdx.map((i) => d.unit[i]))); setMsg(t('ed.copied', selIdx.length)); },
+    paste: (units, side) => { const u = units || edClipGet(); if (!u || !u.length) return; EDPASTE.what = { units: u, side }; EDPLACE.item = null; setPlacing({ name: t('ed.paste_n', u.length), paste: true }); pick('clip:0:pos', 'point'); },
+    move: () => { if (!selIdx.length) return; EDPLACE.item = null; setPlacing({ name: t('ed.move_n', selIdx.length), paste: true }); pick('sel:0:pos', 'point'); },
+    all: () => setSel(new Set((d.unit || []).map((_, i) => i))),
+    none: () => setSel(new Set()),
+  };
+  EDKEYS.fn = (e) => {
+    const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+    if (mod && k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+    else if (mod && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); redo(); }
+    else if (mod && k === 'c') { e.preventDefault(); act.copy(); }
+    else if (mod && k === 'v') { e.preventDefault(); act.paste(); }
+    else if (mod && k === 'd') { e.preventDefault(); act.dup(); }
+    else if (mod && k === 'a' && tab === 'forces') { e.preventDefault(); act.all(); }
+    else if (k === 'delete' && selIdx.length) { e.preventDefault(); act.del(); }
+    else if (k === 'escape' && selIdx.length) act.none();
+  };
   const num = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? null : Number(v));
   // Small field makers, writing into `obj` through `set`.
   const txt = (label, v, set, wide) => html`<label class=${wide ? 'f wide' : 'f'}><span>${t(label)}</span><input value=${v ?? ''} onChange=${(e) => set(e.target.value)} /></label>`;
@@ -1291,9 +1369,10 @@ function Editor() {
     setPlacing(item);
     tauri.event.emitTo('main', 'editor_pick', { tag: 'new:0:pos', mode: 'point' }).catch(() => {});
   };
-  const unitRows = (d.unit || []).map((u, i) => {
+  const unitRow = (u, i) => {
       const key = `unit:${i}`;
-      return html`${head(key, u.name, `${t(sideOf(u.side) ? 'side.red' : 'side.blue')} · ${u.platform}${(u.count || 1) > 1 ? ` ×${u.count}` : ''}`, () => change((x) => { x.unit.splice(i, 1); }))}
+      const ck = html`<input type="checkbox" class="oob-ck" title=${t('ed.select')} checked=${chosen.has(i)} onChange=${(e) => { const s2 = new Set(chosen); if (e.target.checked) s2.add(i); else s2.delete(i); setSel(s2); }} />`;
+      return html`<div class=${`oob-u ${chosen.has(i) ? 'sel' : ''}`}>${ck}${head(key, u.name, `${t(sideOf(u.side) ? 'side.red' : 'side.blue')} · ${u.platform}${(u.count || 1) > 1 ? ` ×${u.count}` : ''}`, () => { change((x) => edDelete(x, [i])); setSel(new Set()); })}
         ${open === key ? html`<div class="grid body">
           ${txt('ed.name', u.name, (v) => change((x) => { x.unit[i].name = v; }))}
           ${sideSel(u.side, (v) => change((x) => { x.unit[i].side = v; }))}
@@ -1302,8 +1381,53 @@ function Editor() {
           ${found.what === 'platform' && found.list.length ? html`<div class="found wide">${found.list.map((p) => html`<button onClick=${() => { change((x) => { x.unit[i].platform = p.key; if (p.hull) { x.unit[i].name = p.hull; x.unit[i].count = 1; } else if (!x.unit[i].name || x.unit[i].name === t('ed.new_unit')) x.unit[i].name = p.name; }); setFound({ what: null, list: [] }); }}><b>${p.hull ? `${p.name} ⚓` : p.name}</b><small>${t(DOM_KEY[p.domain] || p.domain)} · ${p.detail} · ${p.key}</small></button>`)}</div>` : null}
           ${hullSel(u, i)}
           ${unitFields(u, i)}
-        </div>` : null}`;
+        </div>` : null}</div>`;
+    };
+    // Lot ED2: the order of battle, side by side then domain by domain, each group folded or not
+    // and selected as a whole.
+    const units = d.unit || [];
+    const oob = [['blue', 0], ['red', 1]].map(([sk, sv]) => {
+      const mine = units.map((u, i) => [u, i]).filter(([u]) => sideOf(u.side) === sv);
+      const groups = EDOOB_GROUPS.map(([g, label]) => [g, label, mine.filter(([u]) => edGroupOf(u) === g)]).filter((x) => x[2].length);
+      const count = (l) => l.reduce((a, [u]) => a + (u.count || 1), 0);
+      const fk = (g) => `${sk}:${g}`;
+      return html`<div class=${`oob-side ${sk}`}><div class="oob-sh">${t(`side.${sk}`)} <small>${t('ed.oob_count', mine.length, count(mine))}</small></div>
+        ${groups.length ? groups.map(([g, label, list]) => {
+          const all = list.every(([, i]) => chosen.has(i));
+          return html`<div class="oob-g">
+            <div class="oob-gh"><input type="checkbox" class="oob-ck" title=${t('ed.select_group')} checked=${all} onChange=${(e) => { const s2 = new Set(chosen); for (const [, i] of list) { if (e.target.checked) s2.add(i); else s2.delete(i); } setSel(s2); }} />
+              <button class="oob-fold" onClick=${() => setFold({ ...fold, [fk(g)]: !fold[fk(g)] })}>${fold[fk(g)] ? '▸' : '▾'} ${t(label)} <small>${t('ed.oob_count', list.length, count(list))}</small></button></div>
+            ${fold[fk(g)] ? null : list.map(([u, i]) => unitRow(u, i))}</div>`;
+        }) : html`<p class="note">${t('ed.oob_empty')}</p>`}</div>`;
     });
+    // The selection bar: what applies to all the selected units at once.
+    const sameOf = (f) => { const v = selIdx.map((i) => units[i][f] ?? ''); return v.every((x) => x === v[0]) ? v[0] : '*'; };
+    const setAll = (f, v) => change((x) => { for (const i of selIdx) { if (v == null || v === '') delete x.unit[i][f]; else x.unit[i][f] = v; } });
+    const selBar = selIdx.length ? html`<div class="oob-bar">
+      <div class="oob-bh"><b>${t('ed.selected_n', selIdx.length)}</b><button class="mini" onClick=${act.none}>${t('ed.select_none')}</button></div>
+      <div class="tools wrap">
+        <button onClick=${act.move} title=${t('ed.move_tip')}>${t('ed.move')}</button>
+        <button onClick=${act.dup} title="Ctrl+D">${t('ed.duplicate')}</button>
+        <button onClick=${act.copy} title="Ctrl+C">${t('ed.copy')}</button>
+        <button onClick=${() => setTplName(tplName == null ? '' : null)}>${t('ed.tpl_save')}</button>
+        <button class="danger" onClick=${act.del} title=${t('ed.delete_key')}>${t('ed.delete_n', selIdx.length)}</button>
+      </div>
+      ${tplName != null ? html`<div class="tools"><input class="q" placeholder=${t('ed.tpl_name')} value=${tplName} onInput=${(e) => setTplName(e.target.value)} />
+        <button class="prim" disabled=${!tplName.trim()} onClick=${() => { const l = edTemplates().filter((x) => x.name !== tplName.trim()); l.push({ name: tplName.trim(), units: edPack(selIdx.map((i) => units[i])) }); l.sort((a, b) => a.name.localeCompare(b.name)); edTemplatesSet(l); setTplName(null); bumpTpl((n) => n + 1); setMsg(t('ed.tpl_saved', tplName.trim())); }}>${t('ed.save')}</button></div>` : null}
+      <div class="grid">
+        ${sel('ed.side', sameOf('side') === '*' ? '' : (sideOf(sameOf('side')) ? 'red' : 'blue'), [...(sameOf('side') === '*' ? [['', t('ed.mixed')]] : []), ['blue', t('side.blue')], ['red', t('side.red')]], (v) => { if (v) setAll('side', v); })}
+        ${nbr('ed.delay', sameOf('delay_min') === '*' ? null : sameOf('delay_min'), (v) => setAll('delay_min', v ?? 0))}
+        ${sel('ed.roe', sameOf('roe') === '*' ? '*' : sameOf('roe'), [...(sameOf('roe') === '*' ? [['*', t('ed.mixed')]] : []), ['', t('ed.default')], ['libres', t('btn.roe_free')], ['restreintes', t('btn.roe_tight')], ['tenues', t('btn.roe_hold')]], (v) => { if (v !== '*') setAll('roe', v); })}
+        ${sel('ed.emcon', sameOf('emcon') === '*' ? '*' : sameOf('emcon'), [...(sameOf('emcon') === '*' ? [['*', t('ed.mixed')]] : []), ['', t('ed.default')], ['silence', 'silence'], ['navigation', 'navigation'], ['radars', 'radars'], ['actif', 'actif']], (v) => { if (v !== '*') setAll('emcon', v); })}
+      </div></div>` : null;
+    // Templates of groups (kept in the application, for every scenario) and the clipboard.
+    const tpls = edTemplates();
+    const tplBox = html`<div class="lab sect">${t('ed.templates')}</div>
+      ${tpls.length ? tpls.map((x, k) => html`<div class="ed-tpl"><b>${x.name}</b><small>${t('ed.units_n', x.units.length)}</small>
+        <button class="mini" onClick=${() => act.paste(x.units, placeSide)} title=${t('ed.tpl_place_tip')}>${t('ed.place')}</button>
+        <button class="del" title=${t('ed.delete')} onClick=${() => { edTemplatesSet(tpls.filter((_, j) => j !== k)); bumpTpl((n) => n + 1); }}>✕</button></div>`)
+        : html`<p class="note">${t('ed.tpl_none')}</p>`}
+      ${clip && clip.length ? html`<div class="tools"><button onClick=${() => act.paste()} title="Ctrl+V">${t('ed.paste_n', clip.length)}</button></div>` : null}`;
     const formRows = (d.formation || []).map((f, i) => {
       const key = `formation:${i}`;
       return html`${head(key, f.name, `${t(sideOf(f.side) ? 'side.red' : 'side.blue')} · ${f.formation}`, () => change((x) => { x.formation.splice(i, 1); }))}
@@ -1339,8 +1463,10 @@ function Editor() {
     const add = (arr, item) => change((x) => { (x[arr] ||= []).push(item); setOpen(`${arr}:${x[arr].length - 1}`); });
     const setSer = (v) => { setSeries(v); if (EDPLACE.item) EDPLACE.item.series = v; };
     body = html`<${EdCatalogue} onPlace=${onPlace} placeSide=${placeSide} setPlaceSide=${setPlaceSide} series=${series} setSeries=${setSer} placing=${placing} />
-      ${placing ? html`<div class="cat-stop"><button class="mini" onClick=${() => { EDPLACE.item = null; setPlacing(null); tauri.event.emitTo('main', 'editor_cancel', {}).catch(() => {}); }}>${t('ed.place_stop')}</button></div>` : null}
-      <div class="lab sect">${t('ed.units')}<button class="mini" onClick=${() => add('unit', { name: t('ed.new_unit'), platform: '', side: 'blue', count: 1, delay_min: 0 })}>${t('ed.add')}</button></div>${unitRows}
+      ${placing ? html`<div class="cat-stop"><button class="mini" onClick=${() => { EDPLACE.item = null; EDPASTE.what = null; setPlacing(null); tauri.event.emitTo('main', 'editor_cancel', {}).catch(() => {}); }}>${t('ed.place_stop')}</button></div>` : null}
+      ${tplBox}
+      <div class="lab sect">${t('ed.oob')}<span class="oob-tools"><button class="mini" onClick=${act.all} title="Ctrl+A">${t('ed.select_all')}</button><button class="mini" onClick=${() => add('unit', { name: t('ed.new_unit'), platform: '', side: placeSide, count: 1, delay_min: 0 })}>${t('ed.add')}</button></span></div>
+      ${selBar}${oob}
       <div class="lab sect">${t('ed.formations')}<button class="mini" onClick=${() => add('formation', { name: t('ed.new_formation'), formation: '', side: 'blue', lat: 54.5, lon: 19.5, heading: 0, delay_min: 0, replace: [] })}>${t('ed.add')}</button></div>${formRows}
       <div class="lab sect">${t('ed.bases')}<button class="mini" onClick=${() => add('base', { name: t('ed.new_base'), lat: 54.5, lon: 19.5, elevation_m: 0 })}>${t('ed.add')}</button></div>${baseRows}`;
   } else if (tab === 'objectives') {
@@ -1429,7 +1555,8 @@ function Editor() {
           ${scen ? scen.entries.filter((e) => e.builtin).map((e) => html`<option value=${e.id}>${t('ed.copy_of', e.summary ? e.summary.name : e.id)}</option>`) : null}
           ${files.map((e) => html`<option value=${e.id}>${e.file}</option>`)}</select></div>`;
   }
-  return html`<div class="pane" id="editor"><div class="hd"><b>${t('panel.editor')}</b><span>${d.scenario.name}${dirty ? ' •' : ''}</span></div>
+  return html`<div class="pane" id="editor"><div class="hd"><b>${t('panel.editor')}</b><span>${d.scenario.name}${dirty ? ' •' : ''}</span>
+      <span class="ed-hist"><button class="mini" disabled=${!EDHIST.past.length} title=${t('ed.undo_tip')} onClick=${undo}>↶</button><button class="mini" disabled=${!EDHIST.future.length} title=${t('ed.redo_tip')} onClick=${redo}>↷</button></span></div>
     <div class="tools"><span class="seg">${ED_TABS.map(([k, l]) => html`<button class=${tab === k ? 'on' : ''} onClick=${() => { setTab(k); setFound({ what: null, list: [] }); }}>${t(l)}</button>`)}</span></div>
     <div class="ebody">${body}</div>
     <div class="foot">${msg || t('ed.foot')} <button class="mini" onClick=${() => { OPTS.write('helptopic', 'scenarios'); invoke('open_panel', { name: 'help' }).catch(() => {}); }}>${t('ed.help')}</button></div></div>`;
@@ -2298,6 +2425,8 @@ start();
 // Menu shortcuts typed in a panel window go to the map window, which carries them out.
 window.addEventListener('keydown', (e) => {
   if (!tauri || ['SELECT', 'INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  // Lot ED2: the editor keeps its own shortcuts (undo, copy, paste, duplicate, select all, delete).
+  if (PANEL === 'editor' && (((e.ctrlKey || e.metaKey) && /^[zycvda]$/i.test(e.key)) || e.key === 'Delete')) return;
   // Keypad digits: the map views (lot P9.7).
   const pad = padDigit(e);
   if (pad) { e.preventDefault(); tauri.event.emitTo('main', 'menu', `mapview:${e.ctrlKey || e.metaKey ? 'save' : 'go'}:${pad}`).catch(() => {}); return; }

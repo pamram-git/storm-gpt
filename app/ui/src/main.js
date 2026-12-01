@@ -1994,9 +1994,14 @@ function startPlans(map) {
     const { a, i } = f.properties, start = e.point;
     let moved = false, at = e.lngLat;
     const feat = EDOV.features.find((x) => x.properties.a === a && x.properties.i === i);
+    // Lot ED2: a selected unit drags the other selected units along (the editor moves them too).
+    const group = feat && feat.properties.on ? EDOV.features.filter((x) => x.properties.a === 'unit' && x.properties.on) : (feat ? [feat] : []);
+    const orig = group.map((x) => [...x.geometry.coordinates]);
+    const f0 = e.lngLat;
     const move = (m) => {
       if (!moved && Math.hypot(m.point.x - start.x, m.point.y - start.y) < 4) return;
       moved = true; at = m.lngLat;
+      group.forEach((x, k) => { x.geometry.coordinates = [orig[k][0] + at.lng - f0.lng, orig[k][1] + at.lat - f0.lat]; });
       if (feat) { feat.geometry.coordinates = [at.lng, at.lat]; const s = map.getSource('editor_ov'); if (s) s.setData({ type: 'FeatureCollection', features: EDOV.features }); }
     };
     map.on('mousemove', move);
@@ -2005,7 +2010,8 @@ function startPlans(map) {
       map.dragPan.enable();
       BOX.justDone = true; setTimeout(() => { BOX.justDone = false; }, 300);
       if (moved) tauri.event.emit('editor_picked', { tag: `${a}:${i}:pos`, lat: at.lat, lon: at.lng }).catch(() => {});
-      tauri.event.emit('editor_select', { arr: a, i }).catch(() => {});
+      // A click with Shift adds to the selection; a drag keeps the selection as it is.
+      else tauri.event.emit('editor_select', { arr: a, i, add: !!(e.originalEvent.shiftKey || e.originalEvent.ctrlKey) }).catch(() => {});
     });
   });
   // Defect D8 of the manual: the points of the editor leave the map when the scenario is tried.
@@ -3890,7 +3896,7 @@ function drawEditor(map, features) {
       // Lot ED1: the route of a unit to its destination, thin and dashed.
       map.addLayer({ id: 'editor_route', type: 'line', source: 'editor_ov', filter: ['==', ['get', 'k'], 'route'], paint: { 'line-color': colour, 'line-width': 1.2, 'line-dasharray': [2, 2], 'line-opacity': 0.8 } });
       map.addLayer({ id: 'editor_pt', type: 'circle', source: 'editor_ov', filter: ['==', ['geometry-type'], 'Point'],
-        paint: { 'circle-radius': ['match', ['get', 'k'], 'base', 5, 'formation', 7, 6], 'circle-color': colour, 'circle-stroke-color': '#000', 'circle-stroke-width': 1, 'circle-opacity': 0.85 } });
+        paint: { 'circle-radius': ['match', ['get', 'k'], 'base', 5, 'formation', 7, 6], 'circle-color': colour, 'circle-stroke-color': ['case', ['==', ['get', 'on'], 1], '#ffffff', '#000'], 'circle-stroke-width': ['case', ['==', ['get', 'on'], 1], 2.5, 1], 'circle-opacity': 0.85 } });
       map.addLayer({ id: 'editor_lbl', type: 'symbol', source: 'editor_ov',
         layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-allow-overlap': false },
         paint: { 'text-color': colour, 'text-halo-color': '#000', 'text-halo-width': 1 } });
