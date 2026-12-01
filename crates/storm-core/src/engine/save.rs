@@ -40,7 +40,8 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// Format 33 (lot P12.4): cyber operations; format 32 is read with none.
 /// Format 34 (lot P15): shapes of the weather zones (soft edges, shower cells, fronts); format 33
 /// is read with plain zones.
-pub const SAVE_FORMAT: u32 = 34;
+/// Format 35 (lot ED3 bis): polygon zones and itineraries; format 34 is read with none.
+pub const SAVE_FORMAT: u32 = 35;
 /// Key frame period: 15 simulated minutes.
 pub const KEYFRAME_TICKS: u64 = 15 * 60 * 100;
 
@@ -132,6 +133,8 @@ pub struct Snapshot {
     pub cyber: super::cyber::Cyber,
     /// Shapes of the weather zones, in zone order (format 34, lot P15).
     pub weather_shapes: Vec<crate::weather::Shape>,
+    /// Polygon zones of objectives and missions, itineraries of units (format 35, lot ED3 bis).
+    pub shapes: super::shapes::Shapes,
 }
 
 /// Format 32 image (lots P12.1-P12.3): no cyber.
@@ -639,12 +642,14 @@ impl Snapshot {
         let mut raw = lz4_flex::decompress_size_prepended(&b[12..]).map_err(|e| SaveError::Corrupt(e.to_string()))?;
         // Format 33 is format 34 without the trailing weather shapes: append an empty list.
         if v == 33 { raw.extend_from_slice(&bincode::serialize(&Vec::<crate::weather::Shape>::new()).expect("empty list")); }
+        // Formats 33 and 34 are format 35 without the trailing shapes (lot ED3 bis).
+        if v == 33 || v == 34 { raw.extend_from_slice(&bincode::serialize(&super::shapes::Shapes::default()).expect("empty shapes")); }
         if v == 2 {
             let o: SnapshotV2 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
             return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
                 stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
                 epoch: o.epoch, routes: o.routes, sensor_models: Default::default(), fits: Default::default(), pictures: Default::default(), signatures: Default::default(),
-                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default(), jammers: Default::default(), hulls: Default::default(), roe: Default::default(), threats: Default::default(), drives: Default::default(), broken_bridges: Default::default(), ground_masses: Default::default(), formations: Default::default(), battlefield: Default::default(), vehicles: Default::default(), direct_models: Default::default(), batteries: Default::default(), comms: Default::default(), ai: Default::default(), plans: Default::default(), attacks: Default::default(), off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default(), jammers: Default::default(), hulls: Default::default(), roe: Default::default(), threats: Default::default(), drives: Default::default(), broken_bridges: Default::default(), ground_masses: Default::default(), formations: Default::default(), battlefield: Default::default(), vehicles: Default::default(), direct_models: Default::default(), batteries: Default::default(), comms: Default::default(), ai: Default::default(), plans: Default::default(), attacks: Default::default(), off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 3 {
             let o: SnapshotV3 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -660,14 +665,14 @@ impl Snapshot {
             return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
                 stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
                 epoch: o.epoch, routes: o.routes, sensor_models: o.sensor_models, fits: o.fits, pictures, signatures: o.signatures,
-                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default(), jammers: Default::default(), hulls: Default::default(), roe: Default::default(), threats: Default::default(), drives: Default::default(), broken_bridges: Default::default(), ground_masses: Default::default(), formations: Default::default(), battlefield: Default::default(), vehicles: Default::default(), direct_models: Default::default(), batteries: Default::default(), comms: Default::default(), ai: Default::default(), plans: Default::default(), attacks: Default::default(), off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default(), jammers: Default::default(), hulls: Default::default(), roe: Default::default(), threats: Default::default(), drives: Default::default(), broken_bridges: Default::default(), ground_masses: Default::default(), formations: Default::default(), battlefield: Default::default(), vehicles: Default::default(), direct_models: Default::default(), batteries: Default::default(), comms: Default::default(), ai: Default::default(), plans: Default::default(), attacks: Default::default(), off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 4 {
             let o: SnapshotV4 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
             return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
                 stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
                 epoch: o.epoch, routes: o.routes, sensor_models: o.sensor_models, fits: o.fits, pictures: o.pictures, signatures: o.signatures,
-                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default(), jammers: Default::default(), hulls: Default::default(), roe: Default::default(), threats: Default::default(), drives: Default::default(), broken_bridges: Default::default(), ground_masses: Default::default(), formations: Default::default(), battlefield: Default::default(), vehicles: Default::default(), direct_models: Default::default(), batteries: Default::default(), comms: Default::default(), ai: Default::default(), plans: Default::default(), attacks: Default::default(), off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                weapon_models: Default::default(), arsenals: Default::default(), munitions: Default::default(), engagements: Default::default(), harms: Default::default(), jammers: Default::default(), hulls: Default::default(), roe: Default::default(), threats: Default::default(), drives: Default::default(), broken_bridges: Default::default(), ground_masses: Default::default(), formations: Default::default(), battlefield: Default::default(), vehicles: Default::default(), direct_models: Default::default(), batteries: Default::default(), comms: Default::default(), ai: Default::default(), plans: Default::default(), attacks: Default::default(), off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 5 {
             let o: SnapshotV5 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -675,7 +680,7 @@ impl Snapshot {
                 stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models,
                 epoch: o.epoch, routes: o.routes, sensor_models: o.sensor_models, fits: o.fits, pictures: o.pictures, signatures: o.signatures,
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
-                jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: Default::default(), broken_bridges: Default::default(), ground_masses: Default::default(), formations: Default::default(), battlefield: Default::default(), vehicles: Default::default(), direct_models: Default::default(), batteries: Default::default(), comms: Default::default(), ai: Default::default(), plans: Default::default(), attacks: Default::default(), off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: Default::default(), broken_bridges: Default::default(), ground_masses: Default::default(), formations: Default::default(), battlefield: Default::default(), vehicles: Default::default(), direct_models: Default::default(), batteries: Default::default(), comms: Default::default(), ai: Default::default(), plans: Default::default(), attacks: Default::default(), off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 6 {
             let o: SnapshotV6 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -684,7 +689,7 @@ impl Snapshot {
                 epoch: o.epoch, routes: o.routes, sensor_models: o.sensor_models, fits: o.fits, pictures: o.pictures, signatures: o.signatures,
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
-                ground_masses: o.ground_masses, formations: o.formations, battlefield: Default::default(), vehicles: Default::default(), direct_models: Default::default(), batteries: Default::default(), comms: Default::default(), ai: Default::default(), plans: Default::default(), attacks: Default::default(), off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                ground_masses: o.ground_masses, formations: o.formations, battlefield: Default::default(), vehicles: Default::default(), direct_models: Default::default(), batteries: Default::default(), comms: Default::default(), ai: Default::default(), plans: Default::default(), attacks: Default::default(), off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 7 {
             let o: SnapshotV7 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -694,7 +699,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: Default::default(), ai: Default::default(), plans: Default::default(), attacks: Default::default(), off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                batteries: o.batteries, comms: Default::default(), ai: Default::default(), plans: Default::default(), attacks: Default::default(), off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 8 {
             let o: SnapshotV8 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -704,7 +709,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: Default::default(), plans: Default::default(), attacks: Default::default(), off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                batteries: o.batteries, comms: o.comms, ai: Default::default(), plans: Default::default(), attacks: Default::default(), off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 9 {
             let o: SnapshotV9 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -714,7 +719,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: Default::default(), off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: Default::default(), off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 10 {
             let o: SnapshotV10 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -724,7 +729,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 11 {
             let o: SnapshotV11 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -734,7 +739,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 12 {
             let o: SnapshotV12 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -744,7 +749,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 13 {
             let o: SnapshotV13 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -754,7 +759,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism, domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism, domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 14 {
             let o: SnapshotV14 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -764,7 +769,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism, domain_roe: o.domain_roe, level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism, domain_roe: o.domain_roe, level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 15 {
             let o: SnapshotV15 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -775,7 +780,7 @@ impl Snapshot {
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
                 batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
-                domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 16 {
             let o: SnapshotV16 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -786,7 +791,7 @@ impl Snapshot {
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
                 batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
-                domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 17 {
             let o: SnapshotV17 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -797,7 +802,7 @@ impl Snapshot {
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
                 batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
-                domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 18 {
             let o: SnapshotV18 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -808,7 +813,7 @@ impl Snapshot {
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
                 batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
-                domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 19 {
             let o: SnapshotV19 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -820,7 +825,7 @@ impl Snapshot {
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
                 batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
-                decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 20 {
             let o: SnapshotV20 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -832,7 +837,7 @@ impl Snapshot {
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
                 batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
-                decks: o.decks, ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                decks: o.decks, ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 21 {
             let o: SnapshotV21 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -844,7 +849,7 @@ impl Snapshot {
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
                 batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
-                decks: o.decks, ends: o.ends, naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                decks: o.decks, ends: o.ends, naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 22 {
             let o: SnapshotV22 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -856,7 +861,7 @@ impl Snapshot {
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
                 batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
-                decks: o.decks, ends: o.ends, naval: o.naval, space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                decks: o.decks, ends: o.ends, naval: o.naval, space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 32 {
             let o: SnapshotV32 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -869,7 +874,7 @@ impl Snapshot {
                 batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
                 decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: o.intel, gnss: o.gnss, satcom: o.satcom, early_warning: o.early_warning,
-                counter_space: o.counter_space, geopolitics: o.geopolitics, cyber: Default::default(), weather_shapes: Default::default() });
+                counter_space: o.counter_space, geopolitics: o.geopolitics, cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 31 {
             let o: SnapshotV31 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -882,7 +887,7 @@ impl Snapshot {
                 batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
                 decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: o.intel, gnss: o.gnss, satcom: o.satcom, early_warning: o.early_warning,
-                counter_space: o.counter_space, geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                counter_space: o.counter_space, geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 30 {
             let o: SnapshotV30 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -894,7 +899,7 @@ impl Snapshot {
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
                 batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
-                decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: o.intel, gnss: o.gnss, satcom: o.satcom, early_warning: o.early_warning, counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: o.intel, gnss: o.gnss, satcom: o.satcom, early_warning: o.early_warning, counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 29 {
             let o: SnapshotV29 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -906,7 +911,7 @@ impl Snapshot {
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
                 batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
-                decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: o.intel, gnss: o.gnss, satcom: o.satcom, early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: o.intel, gnss: o.gnss, satcom: o.satcom, early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 28 {
             let o: SnapshotV28 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -918,7 +923,7 @@ impl Snapshot {
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
                 batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
-                decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: o.intel, gnss: o.gnss, satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: o.intel, gnss: o.gnss, satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 27 {
             let o: SnapshotV27 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -930,7 +935,7 @@ impl Snapshot {
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
                 batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
-                decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: o.intel, gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: o.intel, gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 26 {
             let o: SnapshotV26 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -942,7 +947,7 @@ impl Snapshot {
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
                 batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
-                decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: o.intel.into(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: o.intel.into(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 25 {
             let o: SnapshotV25 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -954,7 +959,7 @@ impl Snapshot {
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
                 batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
-                decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 24 {
             let o: SnapshotV24 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -966,7 +971,7 @@ impl Snapshot {
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
                 batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
-                decks: o.decks, ends: o.ends, naval: o.naval, space: o.space.into(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                decks: o.decks, ends: o.ends, naval: o.naval, space: o.space.into(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         if v == 23 {
             let o: SnapshotV23 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -978,7 +983,7 @@ impl Snapshot {
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
                 batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
-                decks: o.decks, ends: o.ends, naval: o.naval, space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default() });
+                decks: o.decks, ends: o.ends, naval: o.naval, space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default() });
         }
         bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))
     }
@@ -1042,6 +1047,7 @@ impl Engine {
             geopolitics: self.world.resource::<super::geopol::Geopolitics>().clone(),
             cyber: self.world.resource::<super::cyber::Cyber>().clone(),
             weather_shapes: self.weather().shapes(),
+            shapes: self.world.resource::<super::shapes::Shapes>().clone(),
         }
     }
 
@@ -1054,6 +1060,7 @@ impl Engine {
         w.set_shapes(&s.weather_shapes);
         e.set_weather(w);
         *e.world.resource_mut::<SeaModels>() = s.sea_models.clone();
+        *e.world.resource_mut::<super::shapes::Shapes>() = s.shapes.clone();
         *e.world.resource_mut::<GroundModels>() = s.ground_models.clone();
         e.set_start(s.epoch.unix_start);
         *e.world.resource_mut::<Routes>() = s.routes.clone();

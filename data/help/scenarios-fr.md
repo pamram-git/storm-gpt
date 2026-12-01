@@ -14,6 +14,14 @@ Le scénario enregistré apparaît ensuite dans l'accueil, rubrique *Vos scénar
 
 ## Les onglets de l'éditeur
 
+### Assistant et modèles (v0.0.162)
+
+**Nouveau avec l'assistant…** (onglet Fichier, ou « Nouveau scénario » depuis l'accueil) crée un scénario en quatre étapes : **théâtre** (Baltique, Suwałki, golfe de Finlande, mer Noire, mer du Nord, Atlantique Nord, Barents, Méditerranée orientale : la carte s'y place, avec une météo de saison), date et heure ; **camps** (joueur ou IA, profil et difficulté de l'IA) ; **forces** (modèles de groupes posés à l'ouest du centre pour le bleu, à l'est pour le rouge) ; **objectifs et fin** (zone centrale de 30 km à tenir, prendre, interdire…, durée, fin quand les objectifs d'un camp sont tranchés). Tout se retouche ensuite dans les onglets. La première étape propose aussi de **partir d'un scénario existant** : un scénario intégré est copié, l'original ne change pas.
+
+### Chronologie (v0.0.162)
+
+L'onglet **Chronologie** montre sur une frise ce qui est daté : unités et formations à délai, missions, objectifs « durer », étapes de la météo, fin du scénario. Faites **glisser** un repère (pas de 5 min) pour changer son heure ; Ctrl+Z annule ; un clic sur un nom ouvre l'élément.
+
 ### Général
 
 - **Nom**, **description** : affichés dans l'accueil, le briefing et le bandeau d'exercice.
@@ -69,12 +77,14 @@ Le scénario enregistré apparaît ensuite dans l'accueil, rubrique *Vos scénar
 
 Ce qui se dessine sur la carte en plus des unités (v0.0.161) ; « Sur la carte », puis un clic (ou un tracé, ou un clic tiré pour le rayon) :
 
-- **Itinéraires de patrouille** : une ligne de points, double-clic pour finir. Dans la fiche d'un aéronef (onglet Forces), « Patrouille » lui fait suivre l'itinéraire en boucle.
+- **Itinéraires** (patrouilles et couloirs) : une ligne de points, double-clic pour finir. Dans la fiche de n'importe quelle unité (aéronef, navire, sous-marin, véhicule ; onglet Forces), « Patrouille (en boucle) » lui fait parcourir l'itinéraire sans fin, « Itinéraire (une fois) » le lui fait suivre point après point jusqu'au dernier, où elle s'arrête (v0.0.162). Un ordre donné à l'unité en cours de partie (destination, arrêt, mission) met fin à l'itinéraire.
 - **Champs de mines** : camp, mine (recherche dans la base), nombre, centre et rayon ; les mines sont posées avant le début, là où la profondeur convient.
 - **Zones de brouillage GNSS** : centre, rayon contre le sol, rayon contre les aéronefs, leurrage éventuel (décalage en km).
 - **Zones de brouillage des communications par satellite** : centre et rayon.
 
 Le brouillage ne joue que si l'espace est activé.
+
+**Zones en polygone** (v0.0.162) : la zone d'un objectif ou d'une mission se trace en **cercle** (clic, puis tirer pour le rayon) ou en **polygone** (points, double-clic pour fermer). L'arbitre juge l'objectif sur le polygone ; une patrouille navale passe d'un coin à l'autre, à 60 % du chemin depuis le milieu ; l'IA planifie avec le cercle qui contient le polygone.
 
 ### Objectifs
 
@@ -129,7 +139,7 @@ L'IA crée elle-même ses missions si elle commande un camp : les missions du sc
 
 Quelques éléments du format ne se règlent qu'à la main dans le fichier (ils sont conservés quand on ouvre et réenregistre un scénario) :
 
-- les **routes** de patrouille nommées (`[[route]]`, citées par `patrol` dans une unité) ;
+- les **itinéraires** nommés (`[[route]]`), suivis en boucle par une unité (`patrol`) ou une seule fois (`route`, un couloir de transit), quel que soit le matériel ;
 - les **zones météo** qui évoluent pendant la simulation (`[[weather.zone]]`) ;
 - le **renseignement initial** de l'IA (`[[ai.intel]]` : ce qu'elle croit savoir de l'ennemi au départ) ;
 - les **batteries** de défense aérienne (`[[battery]]`) et les **postes de commandement** (`post` dans `[[command]]`) ;

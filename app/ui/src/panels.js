@@ -934,7 +934,7 @@ function Options() {
 }
 
 // ---- Scenario editor (lot P9.10, screen S-06) ---------------------------------------------------
-const ED_TABS = [['general', 'ed.tab_general'], ['forces', 'ed.tab_forces'], ['map', 'ed.tab_map'], ['objectives', 'ed.tab_objectives'], ['missions', 'ed.tab_missions'], ['command', 'ed.tab_command'], ['file', 'ed.tab_file']];
+const ED_TABS = [['general', 'ed.tab_general'], ['forces', 'ed.tab_forces'], ['map', 'ed.tab_map'], ['objectives', 'ed.tab_objectives'], ['missions', 'ed.tab_missions'], ['timeline', 'ed.tab_timeline'], ['command', 'ed.tab_command'], ['file', 'ed.tab_file']];
 const OBJ_KINDS = ['tenir', 'prendre', 'interdire', 'detruire', 'proteger', 'durer'];
 const MIS_KINDS = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression', 'patrouille-navale', 'anti-sous-marine', 'attaque', 'defense', 'freinage', 'reconnaissance', 'ravitaillement'];
 const MIS_AIR = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression'];
@@ -1034,7 +1034,12 @@ function weatherFields(d, ctx) {
 function editorOverlay(d, sel) {
   const f = [];
   const pt = (lon, lat, props) => f.push({ type: 'Feature', properties: props, geometry: { type: 'Point', coordinates: [lon, lat] } });
-  const zone = (z, props) => { if (z) f.push({ type: 'Feature', properties: props, geometry: { type: 'Polygon', coordinates: [ringDeg(z.lon, z.lat, z.radius_km * 1000)] } }); };
+  const zone = (z, props) => {
+    if (!z) return;
+    // Lot ED3 bis: a polygon zone is drawn as drawn.
+    if ((z.polygon || []).length >= 3) { f.push({ type: 'Feature', properties: props, geometry: { type: 'Polygon', coordinates: [[...z.polygon, z.polygon[0]].map(([la, lo]) => [lo, la])] } }); return; }
+    f.push({ type: 'Feature', properties: props, geometry: { type: 'Polygon', coordinates: [ringDeg(z.lon, z.lat, z.radius_km * 1000)] } });
+  };
   // Lot ED1: each point names what it is (`a`, `i`) so that the map can select it and move it,
   // and a unit or formation with a destination draws its route.
   const route = (from, to, s) => { if (to) f.push({ type: 'Feature', properties: { k: 'route', t: '', s }, geometry: { type: 'LineString', coordinates: [[from.lon, from.lat], [to[1], to[0]]] } }); };
@@ -1128,6 +1133,8 @@ function Editor() {
   const [trial, setTrial] = useState(null);
   const [trialBusy, setTrialBusy] = useState(false);
   const [showTrial, setShowTrial] = useState(true);
+  // Lot ED4: the assistant of a new scenario.
+  const [wizard, setWizard] = useState(false);
   const d = doc ? doc.data : null;
   const load = (id) => invoke('editor_open', { id: id || null }).then((x) => { setDoc(x); setDirty(false); setCheck(null); setOpen(null); setMsg(''); edHistReset(); setSel(new Set()); histTick((n) => n + 1); }).catch((e) => setMsg(`${t('ui.error')} ${e}`));
   // Every change of the data is kept for undo (lot ED2).
@@ -1136,7 +1143,7 @@ function Editor() {
   const redo = () => { setDoc((x) => { if (!x || !EDHIST.future.length) return x; EDHIST.past.push(x.data); return { ...x, data: EDHIST.future.pop() }; }); setSel(new Set()); setOpen(null); setDirty(true); setCheck(null); histTick((n) => n + 1); };
   // Asked from the home window or the STORM menu (P, 29/11/2026): 'new', a built-in id or a file.
   const asked = () => { const v = OPTS.read('edopen', ''); if (!v) return undefined; try { localStorage.removeItem('storm.edopen'); } catch { /* none */ } const k = v.split('|')[0]; return k === 'new' ? null : k; };
-  useEffect(() => { const k = asked(); load(k === undefined ? null : k); invoke('sim_scenarios').then(setScen).catch(() => {}); }, []);
+  useEffect(() => { const isNew = OPTS.read('edopen', '').split('|')[0] === 'new'; const k = asked(); load(k === undefined ? null : k); if (isNew) setWizard(true); invoke('sim_scenarios').then(setScen).catch(() => {}); }, []);
   // Lot ED3: the group templates live in a file (Documents/STORM/modeles-groupes.toml); those of
   // the application's storage (lot ED2) move into it the first time.
   useEffect(() => {
@@ -1151,9 +1158,10 @@ function Editor() {
   useEffect(() => {
     const f = (e) => {
       if (e.key !== 'storm.edopen' || !e.newValue) return;
+      const isNew = e.newValue.split('|')[0] === 'new';
       const k = asked();
       if (k === undefined) return;
-      setDirty((dt) => { if (dt) setMsg(t('ed.unsaved_open')); else load(k); return dt; });
+      setDirty((dt) => { if (dt) setMsg(t('ed.unsaved_open')); else { load(k); if (isNew) setWizard(true); } return dt; });
       invoke('sim_scenarios').then(setScen).catch(() => {});
     };
     window.addEventListener('storage', f); return () => window.removeEventListener('storage', f);
@@ -1225,6 +1233,15 @@ function Editor() {
         const list = a1 ? ((c.data[a0] || {})[a1] || []) : (c.data[arr] || []);
         const it = list[Number(i)];
         if (!it) return x;
+        if (p.points && field === 'zpoly') {
+          // Lot ED3 bis: a polygon zone; its centre and radius (enclosing circle) are kept for display.
+          const pts = p.points.map(([la, lo]) => [r4(la), r4(lo)]);
+          if (pts.length < 3) return x;
+          const la = pts.reduce((a, q) => a + q[0], 0) / pts.length, lo = pts.reduce((a, q) => a + q[1], 0) / pts.length;
+          const rad = Math.max(...pts.map((q) => distKm(la, lo, q[0], q[1])));
+          it.zone = { lat: r4(la), lon: r4(lo), radius_km: Math.round(rad * 10) / 10, polygon: pts };
+          return c;
+        }
         if (p.points) { it[field] = p.points.map(([la, lo]) => [r4(la), r4(lo)]); return c; }
         if (field === 'pos') {
           // Lot ED2: dragging one of the selected units on the map moves the whole selection.
@@ -1309,12 +1326,33 @@ function Editor() {
     : html`<label class="f"><span>${t('ed.radius')}</span><input type="number" disabled value="" placeholder="—" /></label>`);
   const posBtn = (tag, lat, lon, mode = 'point', label) => html`<span class="f pos"><span>${t(label || (mode === 'point' ? 'ed.position' : 'ed.zone'))}</span>
     <button onClick=${() => pick(tag, mode)}>${t('ed.pick')}</button><small>${lat != null ? `${fmtNum(lat, 3)}° ${fmtNum(lon, 3)}°` : t('ed.none')}</small></span>`;
+  // Lot ED3 bis: a zone drawn as a circle (click, drag for the radius) or as a polygon (points,
+  // double-click to close).
+  const zoneBtns = (tag, z) => {
+    const poly = z && (z.polygon || []).length >= 3;
+    return html`<span class="f pos wide"><span>${t('ed.zone')}</span>
+      <button onClick=${() => pick(tag, 'zone')}>${t('ed.zone_circle')}</button><button onClick=${() => pick(tag.replace(/:zone$/, ':zpoly'), 'polygon')}>${t('ed.zone_polygon')}</button>
+      <small>${!z ? t('ed.none') : poly ? t('ed.zone_poly_n', z.polygon.length) : `${fmtNum(z.lat, 3)}° ${fmtNum(z.lon, 3)}° · ${fmtNum(z.radius_km, 1)} km`}</small></span>`;
+  };
+  const circleOf = (z) => (z && !(z.polygon || []).length ? z : null);
   const head = (key, title, sub, onDel) => html`<div class=${`it ${open === key ? 'open' : ''}`}><button class="ith" onClick=${() => setOpen(open === key ? null : key)}><b>${title || t('ed.unnamed')}</b><small>${sub}</small></button>
     <button class="del" title=${t('ed.delete')} onClick=${onDel}>✕</button></div>`;
   const search = (what, domain) => (q) => invoke('editor_search', { what, query: q, domain: domain || null }).then((list) => setFound({ what, list })).catch(() => {});
 
   let body;
-  if (tab === 'general') {
+  // Lot ED4: the assistant (a new scenario in four steps, or a model to start from).
+  const models = scen ? scen.entries.filter((e) => e.summary).map((e) => ({ id: e.id, name: e.summary.name, detail: e.builtin ? t('wiz.builtin', e.summary.units[0] + e.summary.units[1]) : e.file })) : [];
+  const wizDone = ({ data, view }) => {
+    const slug = (data.scenario.name || 'scenario').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'scenario';
+    setDoc({ id: '', file: `${slug}.toml`, data }); edHistReset(); setSel(new Set()); setOpen(null); setDirty(true); setCheck(null); setTrial(null);
+    setWizard(false); setTab('forces'); histTick((n) => n + 1);
+    tauri.event.emitTo('main', 'editor_view', view).catch(() => {});
+  };
+  if (wizard) {
+    body = html`<${EdWizard} onDone=${wizDone} onCancel=${() => setWizard(false)} onModel=${(id) => { setWizard(false); load(id); }} models=${models} />`;
+  } else if (tab === 'timeline') {
+    body = html`<${EdTimeline} d=${d} change=${change} go=${(tb, key) => { setTab(tb); setOpen(key); }} />`;
+  } else if (tab === 'general') {
     const sc = d.scenario, [day, time] = (sc.start || '2027-06-15T06:00:00Z').replace('Z', '').split('T');
     const w = d.weather || (d.weather = {});
     const sp = d.space || {};
@@ -1399,7 +1437,8 @@ function Editor() {
     return html`${ph ? html`<div class="f wide ed-ph"><img class="ed-photo photo-open" data-photo=${u.platform} src=${PHOTO.src(ph)} alt="" draggable="false" /></div>` : null}
       ${nbr('ed.count', u.count ?? 1, (v) => change((x) => { x.unit[i].count = Math.max(1, v || 1); }))}
       ${air ? sel('ed.base', u.base || '', [['', t('ed.no_base')], ...bases], (v) => change((x) => { x.unit[i].base = v; })) : null}
-      ${air && (d.route || []).length ? sel('ed.patrol', u.patrol || '', [['', t('ed.no_patrol')], ...(d.route || []).map((r) => [r.name, r.name])], (v) => change((x) => { if (v) x.unit[i].patrol = v; else delete x.unit[i].patrol; })) : null}
+      ${!fixed && (d.route || []).length ? sel('ed.patrol', u.patrol || '', [['', t('ed.no_patrol')], ...(d.route || []).map((r) => [r.name, r.name])], (v) => change((x) => { if (v) { x.unit[i].patrol = v; delete x.unit[i].route; delete x.unit[i].goto; } else delete x.unit[i].patrol; })) : null}
+      ${!fixed && (d.route || []).length ? sel('ed.follow', u.route || '', [['', t('ed.no_patrol')], ...(d.route || []).map((r) => [r.name, r.name])], (v) => change((x) => { if (v) { x.unit[i].route = v; delete x.unit[i].patrol; delete x.unit[i].goto; } else delete x.unit[i].route; })) : null}
       ${posBtn(`unit:${i}:pos`, u.lat, u.lon)}
       ${air ? nbr('ed.alt', u.alt_m, (v) => change((x) => { x.unit[i].alt_m = v; }), 100) : null}
       ${sub ? nbr('ed.depth', u.depth_m, (v) => change((x) => { x.unit[i].depth_m = v; }), 10) : null}
@@ -1524,10 +1563,10 @@ function Editor() {
     const ptsOf = (n) => (n ? t('ed.wx_points', n) : t('ed.none'));
     const disc = (tag, c, r) => html`<span class="f pos"><span>${t('ed.zone')}</span><button onClick=${() => pick(tag, 'zone')}>${t('ed.pick')}</button><small>${c ? `${fmtNum(c[0], 3)}° ${fmtNum(c[1], 3)}° · ${fmtNum(r || 0, 1)} km` : t('ed.none')}</small></span>`;
     const routes = (d.route || []).map((r, i) => {
-      const key = `route:${i}`, used = (d.unit || []).filter((u) => u.patrol === r.name).length;
-      return html`${head(key, r.name, `${ptsOf((r.points || []).length)} · ${t('ed.route_used', used)}`, () => change((x) => { const n = x.route[i].name; x.route.splice(i, 1); for (const u of x.unit || []) if (u.patrol === n) delete u.patrol; }))}
+      const key = `route:${i}`, used = (d.unit || []).filter((u) => u.patrol === r.name || u.route === r.name).length;
+      return html`${head(key, r.name, `${ptsOf((r.points || []).length)} · ${t('ed.route_used', used)}`, () => change((x) => { const n = x.route[i].name; x.route.splice(i, 1); for (const u of x.unit || []) { if (u.patrol === n) delete u.patrol; if (u.route === n) delete u.route; } }))}
         ${open === key ? html`<div class="grid body">
-          ${txt('ed.name', r.name, (v) => change((x) => { const old = x.route[i].name; x.route[i].name = v; for (const u of x.unit || []) if (u.patrol === old) u.patrol = v; }))}
+          ${txt('ed.name', r.name, (v) => change((x) => { const old = x.route[i].name; x.route[i].name = v; for (const u of x.unit || []) { if (u.patrol === old) u.patrol = v; if (u.route === old) u.route = v; } }))}
           <span class="f pos"><span>${t('ed.route_line')}</span><button onClick=${() => pick(`route:${i}:points`, 'line')}>${t('ed.pick')}</button><small>${ptsOf((r.points || []).length)}</small></span>
           <p class="note wide">${t('ed.route_note')}</p>
         </div>` : null}`;
@@ -1578,8 +1617,8 @@ function Editor() {
           ${txt('ed.name', o.name, (v) => change((x) => { x.objective[i].name = v; }))}
           ${sideSel(o.side, (v) => change((x) => { x.objective[i].side = v; }))}
           ${sel('ed.kind', o.kind, OBJ_KINDS.map((k) => [k, t(`ed.obj_${k}`)]), (v) => change((x) => { x.objective[i].kind = v; }))}
-          ${zoneKind ? posBtn(`objective:${i}:zone`, o.zone ? o.zone.lat : null, o.zone ? o.zone.lon : null, 'zone') : null}
-          ${zoneKind ? radius(o.zone, (v) => change((x) => { x.objective[i].zone.radius_km = v || 1; })) : null}
+          ${zoneKind ? zoneBtns(`objective:${i}:zone`, o.zone) : null}
+          ${zoneKind ? radius(circleOf(o.zone), (v) => change((x) => { x.objective[i].zone.radius_km = v || 1; })) : null}
           ${o.kind === 'interdire' ? html`<span class="f wide"><span>${t('ed.domains')}</span><span class="row">${DOMS.map((k) => html`<label class="ck"><input type="checkbox" checked=${(o.domains || []).includes(k)} onChange=${(e) => change((x) => { const l = new Set(x.objective[i].domains || []); if (e.target.checked) l.add(k); else l.delete(k); x.objective[i].domains = [...l]; })} />${t(`ed.dom_${k}`)}</label>`)}</span></span>` : null}
           ${o.kind === 'proteger' ? html`<span class="f wide"><span>${t('ed.units')}</span><span class="row wrap">${unitLabels(d, sideOf(o.side)).map((n) => html`<label class="ck"><input type="checkbox" checked=${(o.units || []).includes(n)} onChange=${(e) => change((x) => { const l = new Set(x.objective[i].units || []); if (e.target.checked) l.add(n); else l.delete(n); x.objective[i].units = [...l]; })} />${n}</label>`)}</span></span>` : null}
           ${o.kind === 'durer' ? nbr('ed.until_min', o.until_min, (v) => change((x) => { x.objective[i].until_min = v; })) : null}
@@ -1612,8 +1651,8 @@ function Editor() {
           ${txt('ed.name', m.name, (v) => change((x) => { x.mission[i].name = v; }))}
           ${sideSel(m.side, (v) => change((x) => { x.mission[i].side = v; }))}
           ${sel('ed.kind', m.kind, MIS_KINDS.map((k) => [k, t(`ed.mis_${k}`)]), (v) => change((x) => { x.mission[i].kind = v; }))}
-          ${m.kind === 'ravitaillement' ? resupplyRows(m, i) : m.kind !== 'escorte' ? posBtn(`mission:${i}:zone`, m.zone ? m.zone.lat : null, m.zone ? m.zone.lon : null, 'zone') : sel('ed.lead', m.lead || '', [['', '—'], ...others], (v) => change((x) => { x.mission[i].lead = v; }))}
-          ${m.kind !== 'escorte' && m.kind !== 'ravitaillement' ? radius(m.zone, (v) => change((x) => { x.mission[i].zone.radius_km = v || 1; })) : null}
+          ${m.kind === 'ravitaillement' ? resupplyRows(m, i) : m.kind !== 'escorte' ? zoneBtns(`mission:${i}:zone`, m.zone) : sel('ed.lead', m.lead || '', [['', '—'], ...others], (v) => change((x) => { x.mission[i].lead = v; }))}
+          ${m.kind !== 'escorte' && m.kind !== 'ravitaillement' ? radius(circleOf(m.zone), (v) => change((x) => { x.mission[i].zone.radius_km = v || 1; })) : null}
           ${MIS_AIR.includes(m.kind) ? nbr('ed.alt', m.alt, (v) => change((x) => { x.mission[i].alt = v; }), 100) : null}
           ${m.kind === 'frappe' ? html`<span class="f wide"><span>${t('ed.domains')}</span><span class="row">${['surface', 'terre'].map((k) => html`<label class="ck"><input type="checkbox" checked=${(m.domains || []).includes(k)} onChange=${(e) => change((x) => { const l = new Set(x.mission[i].domains || []); if (e.target.checked) l.add(k); else l.delete(k); x.mission[i].domains = [...l]; })} />${t(`ed.dom_${k}`)}</label>`)}</span></span>` : null}
           ${m.kind === 'freinage' ? posBtn(`mission:${i}:fallback`, m.fallback ? m.fallback.lat : null, m.fallback ? m.fallback.lon : null, 'zone', 'ed.fallback') : null}
@@ -1650,7 +1689,7 @@ function Editor() {
       ${check ? html`<p class=${check.ok ? 'ok' : 'bad'}>${check.ok ? t('ed.check_ok', check.units) : check.message}</p>` : null}
       ${check && check.homeless && check.homeless.length ? html`<p class="bad">${t('ed.homeless', check.homeless.join(', '))}</p>` : null}
       <div class="lab sect">${t('ed.open')}</div>
-      <div class="tools"><button onClick=${() => load(null)}>${t('ed.new')}</button>
+      <div class="tools"><button onClick=${() => { load(null); setWizard(true); }}>${t('wiz.open')}</button><button onClick=${() => load(null)}>${t('ed.new_blank')}</button>
         <select onChange=${(e) => { if (e.target.value) load(e.target.value); e.target.value = ''; }}><option value="">${t('ed.open_choose')}</option>
           ${scen ? scen.entries.filter((e) => e.builtin).map((e) => html`<option value=${e.id}>${t('ed.copy_of', e.summary ? e.summary.name : e.id)}</option>`) : null}
           ${files.map((e) => html`<option value=${e.id}>${e.file}</option>`)}</select></div>`;
@@ -2343,6 +2382,12 @@ function hullDiagram(d, kind) {
   return `<div class="lab">${t('hull.title')}<span>${d.out_of_combat ? esc(t('hull.out_of_combat')) : ''}${d.keel ? `${d.out_of_combat ? ' · ' : ''}${esc(t('hull.keel'))}` : ''}</span></div>`
     + `<svg class="hulldiag" viewBox="0 0 ${W} ${n(Math.max(H, ly + 6))}" width="100%" style="max-width:400px;display:block;margin:0 6px 2px" role="img" aria-label="${esc(t('hull.title'))}">${g}</svg>`
     + (legend ? `<div class="hulllegend">${legend}</div>` : '');
+}
+
+/** Great-circle distance (km) between two points in degrees. */
+function distKm(la1, lo1, la2, lo2) {
+  const R = Math.PI / 180, a = Math.sin((la2 - la1) * R / 2) ** 2 + Math.cos(la1 * R) * Math.cos(la2 * R) * Math.sin((lo2 - lo1) * R / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
 /** Point `km` away on bearing `deg` from (lat, lon), degrees. */

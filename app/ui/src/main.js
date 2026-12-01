@@ -1980,6 +1980,8 @@ function startPlans(map) {
     notice(t('intel.draw_hint'));
   });
   tauri.event.listen('editor_overlay', (e) => drawEditor(map, e.payload));
+  // Lot ED4: the assistant shows the theatre of the new scenario.
+  tauri.event.listen('editor_view', (e) => { const v = e.payload || {}; if (v.lat != null) map.flyTo({ center: [v.lon, v.lat], zoom: v.zoom || 6 }); });
   // Lot ED1: the editor stops a placement; Escape on the map tells the editor (below).
   tauri.event.listen('editor_cancel', () => { if (PLANS.draw && PLANS.draw.editor) cancelDraw(); });
   // Lot ED1: a unit, formation or base of the editor is selected by a click and moved by dragging.

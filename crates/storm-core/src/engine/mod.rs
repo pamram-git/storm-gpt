@@ -27,6 +27,7 @@ pub mod reflexes;
 pub mod motion;
 pub mod save;
 pub mod sense;
+pub mod shapes;
 pub mod space;
 pub mod intel;
 pub mod gnss;
@@ -425,6 +426,7 @@ impl Engine {
         world.insert_resource(cyber::Cyber::default());
         world.insert_resource(intel::SpaceIntel::default());
         world.insert_resource(Routes::default());
+        world.insert_resource(shapes::Shapes::default());
         world.insert_resource(RoadsData::default());
         world.insert_resource(Drives::default());
         world.insert_resource(OffRoad::default());
@@ -1016,6 +1018,7 @@ impl Engine {
         }
         self.think(t);
         self.run_missions(t);
+        self.run_itineraries(t);
         self.run_ends(t);
         self.run_reflexes(t);
         self.run_attacks(t);
@@ -1548,6 +1551,8 @@ impl Engine {
         }
         // A new route takes the unit off its laying, replenishment or dip.
         if matches!(c, Command::Goto { .. } | Command::Stop { .. } | Command::Patrol { .. } | Command::ReturnToBase { .. }) {
+            // Lot ED3 bis: an order of route ends the unit's itinerary.
+            self.drop_itinerary(c.unit());
             let mut ops = self.world.resource_mut::<navalops::NavalOps>();
             if !ops.quiet() { let u = c.unit(); ops.lays.remove(&u); ops.ras.remove(&u); ops.dips.remove(&u); }
         }
@@ -1680,6 +1685,15 @@ impl Engine {
             f.add(u64::from_le_bytes(w));
         }
         for (t, seq) in self.world.resource::<Orders>().pending.keys() { f.add(t.0); f.add(*seq); }
+        // Lot ED3 bis: polygon zones and itineraries, once there is one (unchanged fingerprint before).
+        let sh = self.world.resource::<shapes::Shapes>();
+        if !sh.is_empty() {
+            for b in bincode::serialize(sh).expect("shapes serialise").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
         f.add(self.start().to_bits());
         // Space (lot P11.2), only when it is on: with space off, the fingerprint is the one of before.
         let sp = self.world.resource::<space::Space>();

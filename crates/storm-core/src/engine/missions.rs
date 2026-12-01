@@ -315,20 +315,23 @@ impl Engine {
     pub fn objective_status(&self, o: &Objective) -> Status {
         let units = self.units();
         let enemy = |u: &&Unit| u.alive && u.side != o.side;
+        // Lot ED3 bis: a zone drawn as a polygon is tested on the polygon (its circle encloses it).
+        let poly = self.world.resource::<super::shapes::Shapes>().objectives.get(&o.id);
+        let zin = |zone: &Zone, lat: f64, lon: f64| self.in_zone(poly, zone, lat, lon);
         match &o.kind {
             ObjectiveKind::Hold { zone } => {
-                if units.iter().filter(enemy).any(|u| matches!(u.motion, Motion::Ground(_)) && zone.contains(u.lat, u.lon)) { Status::Failed } else { Status::Achieved }
+                if units.iter().filter(enemy).any(|u| matches!(u.motion, Motion::Ground(_)) && zin(zone, u.lat, u.lon)) { Status::Failed } else { Status::Achieved }
             }
             ObjectiveKind::Take { zone } => {
-                let theirs = units.iter().filter(enemy).any(|u| matches!(u.motion, Motion::Ground(_)) && zone.contains(u.lat, u.lon));
-                let ours = units.iter().any(|u| u.alive && u.side == o.side && matches!(u.motion, Motion::Ground(_)) && zone.contains(u.lat, u.lon));
+                let theirs = units.iter().filter(enemy).any(|u| matches!(u.motion, Motion::Ground(_)) && zin(zone, u.lat, u.lon));
+                let ours = units.iter().any(|u| u.alive && u.side == o.side && matches!(u.motion, Motion::Ground(_)) && zin(zone, u.lat, u.lon));
                 if ours && !theirs { Status::Achieved } else { Status::Pending }
             }
             ObjectiveKind::Deny { zone, domains } => {
-                if units.iter().filter(enemy).any(|u| super::sense::domain_of(u) & domains != 0 && zone.contains(u.lat, u.lon)) { Status::Pending } else { Status::Achieved }
+                if units.iter().filter(enemy).any(|u| super::sense::domain_of(u) & domains != 0 && zin(zone, u.lat, u.lon)) { Status::Pending } else { Status::Achieved }
             }
             ObjectiveKind::Destroy { zone, platforms } => {
-                let left = units.iter().filter(enemy).any(|u| (platforms.is_empty() || platforms.contains(&u.platform)) && zone.contains(u.lat, u.lon));
+                let left = units.iter().filter(enemy).any(|u| (platforms.is_empty() || platforms.contains(&u.platform)) && zin(zone, u.lat, u.lon));
                 if left { Status::Pending } else { Status::Achieved }
             }
             ObjectiveKind::Protect { units: list } => {
@@ -450,7 +453,7 @@ impl Engine {
                     return;
                 }
                 if left < leg.rounds { leg.rounds = left; leg.since = t; }
-                let over = zone.contains(u.lat, u.lon);
+                let over = self.in_zone(self.world.resource::<super::shapes::Shapes>().missions.get(&m.id), zone, u.lat, u.lon);
                 // Spent, or nothing fired for 5 min within the zone: home.
                 if left == 0 || (over && t.0.saturating_sub(leg.since.0) >= 5 * 60 * 100) {
                     if air && u.home.is_some() { out.push(Command::ReturnToBase { unit: u.id }); } else { out.push(Command::Stop { unit: u.id }); }
@@ -471,15 +474,22 @@ impl Engine {
             }
             MissionKind::SeaPatrol { zone, asw } => {
                 let spd = if *asw { ASW_SPEED } else { SEA_CRUISE }.min(u.max_speed);
-                let k = f64::from(leg.wp % 4);
-                let (wl, wo) = zone.at(math::PI * 0.5 * k, zone.radius * 0.6);
+                // Lot ED3 bis: in a polygon, the patrol goes from one corner to the next, at 60 % of
+                // the way from the middle (inside the polygon when it is convex).
+                let poly = self.world.resource::<super::shapes::Shapes>().missions.get(&m.id);
+                let n = poly.map_or(4u8, |p| p.len().clamp(1, 255) as u8);
+                let point = |w: u8| match poly {
+                    Some(p) => { let (cl, co, _) = super::shapes::enclosing(p); let (vl, vo) = p[(w % n) as usize]; (cl + 0.6 * (vl - cl), co + 0.6 * (vo - co)) }
+                    None => zone.at(math::PI * 0.5 * f64::from(w % 4), zone.radius * 0.6),
+                };
+                let (wl, wo) = point(leg.wp);
                 let near = super::motion::distance(u.lat, u.lon, wl, wo) < WP_REACHED.min(zone.radius * 0.3);
-                if near { leg.wp = (leg.wp + 1) % 4; }
-                if near || leg.stage == 0 || u.task == Task::Idle { let k = f64::from(leg.wp % 4); let (wl, wo) = zone.at(math::PI * 0.5 * k, zone.radius * 0.6); go(out, wl, wo, spd); leg.stage = 1; }
+                if near { leg.wp = (leg.wp + 1) % n; }
+                if near || leg.stage == 0 || u.task == Task::Idle { let (wl, wo) = point(leg.wp); go(out, wl, wo, spd); leg.stage = 1; }
             }
             MissionKind::Recon { zone } => {
                 if leg.stage == 0 { go(out, zone.lat, zone.lon, if air { AIR_TRANSIT } else { u.max_speed * 0.8 }); leg.stage = 1; leg.since = t; leg.wp = 0; return; }
-                if leg.wp == 0 && zone.contains(u.lat, u.lon) { leg.wp = 1; leg.since = t; }
+                if leg.wp == 0 && self.in_zone(self.world.resource::<super::shapes::Shapes>().missions.get(&m.id), zone, u.lat, u.lon) { leg.wp = 1; leg.since = t; }
                 if leg.wp == 1 && t.0.saturating_sub(leg.since.0) >= 10 * 60 * 100 {
                     if air && u.home.is_some() { out.push(Command::ReturnToBase { unit: u.id }); } else { out.push(Command::Stop { unit: u.id }); }
                     leg.stage = 2;

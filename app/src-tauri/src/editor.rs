@@ -434,6 +434,28 @@ mod trial_tests {
 
     fn base() -> storm_data::Base { storm_data::Base::from_bytes(crate::sim::BASE_OSINT).expect("built-in base") }
 
+    /// Lot ED4: what the assistant makes builds a world; lot ED3 bis: a polygon zone and a route
+    /// followed by a ship go through the file.
+    #[test]
+    fn assistant_and_shapes_build() {
+        let data = serde_json::json!({"scenario":{"name":"Assistant","description":"","start":"2027-12-01T06:00:00Z","seed":5892},
+            "weather":{"wind_from":250,"wind_kt":12,"cloud_cover":0.5,"visibility_km":20,"temperature_c":12},
+            "ai":[{"side":"red","doctrine":"russie","profile":"prudent","difficulty":"veteran","intel":[]}],
+            "route":[{"name":"Couloir","points":[[55.0,17.3],[55.1,17.45]]}],
+            "unit":[{"name":"F","platform":"dbs:surface:fremm-aquitaine","side":"blue","count":1,"lat":54.95,"lon":17.2,"delay_min":0,"route":"Couloir"}],
+            "objective":[{"side":"blue","name":"Tenir","kind":"tenir","zone":{"lat":55.5,"lon":19.5,"radius_km":30,"polygon":[[55.4,19.4],[55.6,19.4],[55.5,19.7]]},"domains":[],"platforms":[],"units":[],"value":1,"phase":1},
+                         {"side":"red","name":"Prendre","kind":"prendre","zone":{"lat":55.5,"lon":19.5,"radius_km":30},"domains":[],"platforms":[],"units":[],"value":1,"phase":1}],
+            "end":{"hours":12,"objectives":"any"}});
+        let f: storm_scenario::file::ScenarioFile = serde_json::from_value(data.clone()).unwrap();
+        let text = storm_scenario::file::to_toml(&f).unwrap();
+        assert!(text.contains("polygon") && text.contains("route = \"Couloir\""), "{text}");
+        let l = storm_scenario::file::load(&text, &base()).unwrap();
+        assert_eq!(l.engine.shapes().objectives.len(), 1);
+        assert_eq!(l.engine.shapes().itineraries.len(), 1);
+        let t = super::trial(&base(), data, Some(10.0), |_| {}).unwrap();
+        assert!(t.tracks[0].pts.len() > 3, "{:?}", t.tracks[0].pts);
+    }
+
     /// Lot ED3: a frigate's reach comes from its sensors and weapons.
     #[test]
     fn reach_of_a_frigate() {

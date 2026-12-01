@@ -61,7 +61,8 @@
 //! count = 2                           # optional: several identical units in a group
 //! base = "Chkalovsk"                  # aircraft: home base; starts there unless lat/lon given
 //! ship = "Charles de Gaulle"          # aircraft: embarked on that carrier (unit named earlier), launched from its deck
-//! patrol = "CAP north"                # aircraft: route flown in a loop
+//! patrol = "CAP north"                # route flown in a loop (any unit since lot ED3 bis)
+//! route = "CAP north"                 # or: route followed once, a transit corridor (lot ED3 bis)
 //! alt_m = 7000
 //! speed_kt = 450
 //! lat = 54.65                         # optional start position (otherwise the base)
@@ -471,14 +472,33 @@ pub fn end_spec(f: &EndFileSpec, start: f64) -> Result<storm_core::engine::ends:
 #[serde(deny_unknown_fields)]
 pub struct PlannedFileSpec { pub side: String, pub units: Vec<String> }
 
-/// A circular zone: centre in degrees and radius in km.
-#[derive(Debug, Deserialize, serde::Serialize, Clone, Copy)]
+/// A zone: a circle (centre in degrees, radius in km) or, lot ED3 bis, a polygon of at least three
+/// [lat, lon] points (degrees), whose enclosing circle then stands for the centre and radius.
+#[derive(Debug, Deserialize, serde::Serialize, Clone, Default)]
 #[serde(deny_unknown_fields)]
-pub struct ZoneFileSpec { pub lat: f64, pub lon: f64, pub radius_km: f64 }
+pub struct ZoneFileSpec {
+    #[serde(default)]
+    pub lat: f64,
+    #[serde(default)]
+    pub lon: f64,
+    #[serde(default)]
+    pub radius_km: f64,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub polygon: Vec<[f64; 2]>,
+}
 
 impl ZoneFileSpec {
     fn zone(&self) -> storm_core::engine::missions::Zone {
-        storm_core::engine::missions::Zone { lat: self.lat * storm_core::math::DEG, lon: self.lon * storm_core::math::DEG, radius: self.radius_km * 1000.0 }
+        use storm_core::math::DEG;
+        if let Some(p) = self.poly() {
+            let (lat, lon, r) = storm_core::engine::shapes::enclosing(&p);
+            return storm_core::engine::missions::Zone { lat, lon, radius: r.max(500.0) };
+        }
+        storm_core::engine::missions::Zone { lat: self.lat * DEG, lon: self.lon * DEG, radius: self.radius_km * 1000.0 }
+    }
+    /// The polygon in radians, when there is one (three points or more).
+    fn poly(&self) -> Option<Vec<(f64, f64)>> {
+        (self.polygon.len() >= 3).then(|| self.polygon.iter().map(|p| (p[0] * storm_core::math::DEG, p[1] * storm_core::math::DEG)).collect())
     }
 }
 
@@ -739,7 +759,12 @@ pub struct UnitFileSpec {
     #[serde(default = "one")]
     pub count: u32,
     pub base: Option<String>,
+    /// Route flown in a loop by an aircraft; lot ED3 bis: by any unit (ship, submarine, vehicle).
     pub patrol: Option<String>,
+    /// Lot ED3 bis: route followed once, point after point, by any unit (a transit corridor);
+    /// the unit stops at its last point.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub route: Option<String>,
     pub alt_m: Option<f64>,
     pub depth_m: Option<f64>,
     pub speed_kt: Option<f64>,
@@ -978,7 +1003,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             let (dn, de) = (-row * rows * storm_core::math::cos(h) + col * abreast * storm_core::math::cos(h + 0.5 * storm_core::math::PI),
                             -row * rows * storm_core::math::sin(h) + col * abreast * storm_core::math::sin(h + 0.5 * storm_core::math::PI));
             specs.push(UnitFileSpec { name: format!("{} {:02} {}", fs.name, k + 1, pname), platform: key.clone(), side: fs.side.clone(), count: 1,
-                base: None, patrol: None, alt_m: None, depth_m: None, speed_kt: fs.speed_kt,
+                base: None, patrol: None, route: None, alt_m: None, depth_m: None, speed_kt: fs.speed_kt,
                 lat: Some(fs.lat + dn / 111_320.0), lon: Some(fs.lon + de / (111_320.0 * storm_core::math::cos(fs.lat * DEG))),
                 goto: None, delay_min: 0.0, emcon: fs.emcon.clone(), loadout: None, roe: fs.roe.clone(), stores: None, ship: None, stock: Vec::new(),
                 heading: Some(fs.heading) });
@@ -1097,12 +1122,12 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             // An aircraft starting at its base with a delay waits on the ground, its mission set.
             // Lot P10.109: so does one sent to a point (`goto`); it circled over its base, burning
             // fuel for the whole delay (P: the MiG-31BM of reseaux-baltique, 1.4 t in 10 min).
-            let parked = p.domain == Domain::Air && home.is_some() && (u.patrol.is_some() || u.goto.is_some()) && u.delay_min > 0.0;
+            let parked = p.domain == Domain::Air && home.is_some() && (u.patrol.is_some() || u.goto.is_some() || u.route.is_some()) && u.delay_min > 0.0;
             if parked { e.schedule(Tick(0), Command::HoldOnGround { unit: id, until: at }); }
             // Lot 123 ter: an embarked aircraft waits on the deck for its order (its mission is set
             // at once and flown once it is launched); without one, until the player gives one.
             if ship.is_some() {
-                let until = if u.patrol.is_some() || u.goto.is_some() { at } else { storm_core::engine::decks::AWAITING };
+                let until = if u.patrol.is_some() || u.goto.is_some() || u.route.is_some() { at } else { storm_core::engine::decks::AWAITING };
                 e.schedule(Tick(0), Command::HoldOnGround { unit: id, until });
             }
             // A patrol is set at once and starts at take-off; a transit is ordered one second after
@@ -1110,7 +1135,15 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             let transit_at = Tick(at.0 + 100);
             if let Some(r) = &u.patrol {
                 let route = *routes.get(r.as_str()).ok_or_else(|| format!("unit {}: no route {r:?}", u.name))?;
-                orders.push(Command::Patrol { unit: id, route, speed, alt: u.alt_m.unwrap_or(6000.0) });
+                // Lot ED3 bis: a ship, a submarine or a vehicle patrols its route as an itinerary.
+                if p.domain == Domain::Air { orders.push(Command::Patrol { unit: id, route, speed, alt: u.alt_m.unwrap_or(6000.0) }); }
+                else { e.set_itinerary(id, route, true, speed, at); }
+            }
+            if let Some(r) = &u.route {
+                if u.patrol.is_some() || u.goto.is_some() { return Err(format!("unit {}: route with patrol or goto", u.name)); }
+                let route = *routes.get(r.as_str()).ok_or_else(|| format!("unit {}: no route {r:?}", u.name))?;
+                // An aircraft parked at its base takes the route once in the air.
+                e.set_itinerary(id, route, false, speed, if parked { transit_at } else { at });
             }
             if let Some([la, lo]) = u.goto { orders.push(Command::Goto { unit: id, lat: la * DEG, lon: lo * DEG, speed }); }
             if p.domain == Domain::Subsurface { orders.push(Command::SetAltitude { unit: id, alt }); }
@@ -1205,7 +1238,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         for (i, o) in f.objective.iter().enumerate() {
             let what = format!("objective {}", o.name);
             let side = side_of(&o.side, &what)?;
-            let zone = || o.zone.map(|z| z.zone()).ok_or_else(|| format!("{what}: zone needed"));
+            let zone = || o.zone.as_ref().map(|z| z.zone()).ok_or_else(|| format!("{what}: zone needed"));
             let kind = match o.kind.as_str() {
                 "tenir" | "hold" => ObjectiveKind::Hold { zone: zone()? },
                 "prendre" | "take" => ObjectiveKind::Take { zone: zone()? },
@@ -1218,12 +1251,13 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
                 x => return Err(format!("{what}: unknown kind {x:?} (tenir, prendre, interdire, detruire, proteger, durer)")),
             };
             e.add_objective(Objective { id: i as u32 + 1, side, name: o.name.clone(), kind, value: o.value, phase: o.phase })?;
+            if let Some(p) = o.zone.as_ref().and_then(|z| z.poly()) { e.set_objective_polygon(i as u32 + 1, p); }
         }
         let mut ids: BTreeMap<&str, u32> = BTreeMap::new();
         for m in &f.mission {
             let what = format!("mission {}", m.name);
             let side = side_of(&m.side, &what)?;
-            let zone = || m.zone.map(|z| z.zone()).ok_or_else(|| format!("{what}: zone needed"));
+            let zone = || m.zone.as_ref().map(|z| z.zone()).ok_or_else(|| format!("{what}: zone needed"));
             let alt = m.alt.unwrap_or(6000.0);
             // Lot P10.98: resupply by transport aircraft between two bases of the scenario.
             if matches!(m.kind.as_str(), "ravitaillement" | "resupply") {
@@ -1252,12 +1286,13 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
                 "anti-sous-marine" | "asw" => MissionKind::SeaPatrol { zone: zone()?, asw: true },
                 "attaque" | "attack" => MissionKind::GroundAttack { zone: zone()? },
                 "defense" | "défense" | "defend" => MissionKind::GroundDefend { zone: zone()? },
-                "freinage" | "delay" => { let fb = m.fallback.ok_or_else(|| format!("{what}: fallback needed"))?.zone(); MissionKind::GroundDelay { zone: zone()?, fallback: (fb.lat, fb.lon) } }
+                "freinage" | "delay" => { let fb = m.fallback.as_ref().ok_or_else(|| format!("{what}: fallback needed"))?.zone(); MissionKind::GroundDelay { zone: zone()?, fallback: (fb.lat, fb.lon) } }
                 "reconnaissance" | "recon" => MissionKind::Recon { zone: zone()? },
                 x => return Err(format!("{what}: unknown kind {x:?}")),
             };
             let id = e.next_mission_id(side);
             e.define_mission(id, side, &m.name, kind)?;
+            if let Some(p) = m.zone.as_ref().and_then(|z| z.poly()) { e.set_mission_polygon(id, p); }
             ids.insert(m.name.as_str(), id);
             for n in &m.units {
                 let uid = by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("{what}: no unit named {n:?}"))?;

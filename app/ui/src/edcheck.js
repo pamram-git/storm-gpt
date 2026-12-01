@@ -24,6 +24,8 @@ function edLint(d) {
     if (air && u.base && !bases.has(u.base)) add('err', 'forces', key, t('ck.bad_base', name, u.base));
     if (air && !u.base && !u.ship) add('warn', 'forces', key, t('ck.homeless', name));
     if (u.patrol && !(d.route || []).some((r) => r.name === u.patrol)) add('err', 'forces', key, t('ck.bad_route', name, u.patrol));
+    if (u.route && !(d.route || []).some((r) => r.name === u.route)) add('err', 'forces', key, t('ck.bad_route', name, u.route));
+    if ([u.patrol, u.route, u.goto].filter(Boolean).length > 1) add('err', 'forces', key, t('ck.two_moves', name));
     if (seen.has(u.name)) add('warn', 'forces', key, t('ck.same_name', name));
     seen.set(u.name, i);
   });
