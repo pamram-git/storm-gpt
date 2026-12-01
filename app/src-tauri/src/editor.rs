@@ -214,6 +214,181 @@ pub fn editor_save(sim: tauri::State<'_, Sim>, data: serde_json::Value, file: St
     Ok(Saved { id: path.display().to_string(), file: name, check })
 }
 
+/// Lot ED3: detection and weapon reach of a platform, for the range circles of the editor (km):
+/// the farthest sensor that locates (radar, sonar, sight, infrared; not the ESM, which only gives
+/// a bearing) and the farthest weapon (launchers, stores, direct fire; not the decoys).
+#[derive(serde::Serialize, Default)]
+pub struct Reach { sensor_km: f64, weapon_km: f64 }
+
+#[tauri::command(async)]
+pub fn editor_ranges(sim: tauri::State<'_, Sim>, platform: String) -> Result<Reach, String> {
+    let base = sim.base().ok_or("engine not running")?;
+    reach(&base, &platform)
+}
+
+fn reach(base: &storm_data::Base, platform: &str) -> Result<Reach, String> {
+    let key = platform.replace('"', "");
+    let text = format!("[scenario]\nname = \"reach\"\nstart = \"2027-06-15T12:00:00Z\"\nseed = 1\n\n[[unit]]\nname = \"U\"\nplatform = \"{key}\"\nside = \"blue\"\nlat = 55.0\nlon = 18.0\nalt_m = 6000\ndepth_m = 50\n");
+    let l = storm_scenario::file::load(&text, base)?;
+    let e = &l.engine;
+    let mut r = Reach::default();
+    for u in e.units() {
+        use storm_core::engine::sense::SensorKind as S;
+        for f in e.fits(u.id) {
+            if let Some(m) = e.sensor_model(f.model) && !matches!(m.kind, S::Esm | S::MineHunting) { r.sensor_km = r.sensor_km.max(m.range_max / 1000.0); }
+        }
+        if let Some(a) = e.arsenal(u.id) {
+            let ids = a.launchers.iter().map(|x| x.weapon).chain(a.stores.iter().map(|x| x.weapon));
+            for w in ids {
+                if let Some(m) = e.weapon_model(w) && m.kind != storm_core::engine::weapons::WeaponKind::Decoy { r.weapon_km = r.weapon_km.max(m.range_max.iter().copied().fold(0.0, f64::max) / 1000.0); }
+            }
+        }
+        if let Some(v) = e.vehicle(u.id) {
+            for g in &v.guns { if let Some(m) = e.direct_model(g.model) { r.weapon_km = r.weapon_km.max(m.range / 1000.0); } }
+        }
+    }
+    Ok(r)
+}
+
+/// What ten minutes (or `minutes`) of the scenario showed (lot ED3): losses, shots, aircraft lost
+/// without a shot, units given a destination that did not move, and the tracks of every unit.
+#[derive(serde::Serialize, Default)]
+pub struct Trial {
+    minutes: f64,
+    wall_s: f64,
+    units: [u32; 2],
+    alive: [u32; 2],
+    launches: [u32; 2],
+    refused: u32,
+    crashes: u64,
+    lost: Vec<TrialLoss>,
+    stuck: Vec<String>,
+    ended: Option<String>,
+    tracks: Vec<TrialTrack>,
+}
+#[derive(serde::Serialize)]
+pub struct TrialLoss { name: String, side: u8, minute: f64 }
+#[derive(serde::Serialize)]
+pub struct TrialTrack { name: String, side: u8, alive: bool, pts: Vec<[f64; 2]> }
+
+#[tauri::command(async)]
+pub fn editor_trial(sim: tauri::State<'_, Sim>, data: serde_json::Value, minutes: Option<f64>) -> Result<Trial, String> {
+    let base = sim.base().ok_or("engine not running")?;
+    let wall = crate::sim::wall();
+    let mut out = trial(&base, data, minutes, |e| sim.dress(e))?;
+    out.wall_s = wall.elapsed().as_secs_f64();
+    Ok(out)
+}
+
+fn trial(base: &storm_data::Base, data: serde_json::Value, minutes: Option<f64>, dress: impl FnOnce(&mut storm_core::engine::Engine)) -> Result<Trial, String> {
+    use storm_core::engine::{weapons::Event, Motion, Task};
+    use storm_core::math::DEG;
+    use storm_core::time::{Tick, TICK_S};
+    let space = data.get("space").and_then(|x| x.get("enabled")).and_then(|x| x.as_bool()).unwrap_or(false);
+    let f: storm_scenario::file::ScenarioFile = serde_json::from_value(data).map_err(|e| format!("scenario: {e}"))?;
+    let text = storm_scenario::file::to_toml(&f)?;
+    let l = storm_scenario::file::load_with(&text, base, storm_scenario::file::LoadOptions { space, geopolitics: true })?;
+    let mut e = l.engine;
+    e.default_end(96.0);
+    dress(&mut e);
+    let minutes = minutes.unwrap_or(10.0).clamp(1.0, 60.0);
+    let name = |id: u32| l.names.get(&id).cloned().unwrap_or_else(|| format!("#{id}"));
+    let start = e.units();
+    let mut out = Trial::default();
+    for u in &start { out.units[u.side.min(1) as usize] += 1; }
+    // Units sent somewhere at the start, to tell later which of them did not move.
+    let moving: std::collections::BTreeSet<u32> = start.iter().filter(|u| matches!(u.task, Task::Goto { .. } | Task::Drive { .. }) && !matches!(u.motion, Motion::Air(_))).map(|u| u.id.0).collect();
+    let mut tracks: std::collections::BTreeMap<u32, TrialTrack> = start.iter().map(|u| (u.id.0, TrialTrack { name: name(u.id.0), side: u.side, alive: u.alive, pts: vec![[u.lat / DEG, u.lon / DEG]] })).collect();
+    let step = (60.0 / TICK_S) as u64;
+    let end = Tick((minutes * 60.0 / TICK_S) as u64);
+    // One sample a minute: tracks, and the minute a unit was lost.
+    while e.tick() < end && e.ended().is_none() {
+        let stop = Tick((e.tick().0 + step).min(end.0));
+        while e.tick() < stop && e.ended().is_none() { e.run_until(Tick((e.tick().0 + 100).min(stop.0))); }
+        let m = e.tick().0 as f64 * TICK_S / 60.0;
+        for u in e.units() {
+            let Some(t) = tracks.get_mut(&u.id.0) else { continue };
+            if t.alive && !u.alive { out.lost.push(TrialLoss { name: t.name.clone(), side: u.side, minute: m.round() }); }
+            t.alive = u.alive;
+            let p = [u.lat / DEG, u.lon / DEG];
+            if t.pts.last().is_none_or(|q| (q[0] - p[0]).abs() > 1e-5 || (q[1] - p[1]).abs() > 1e-5) { t.pts.push(p); }
+        }
+    }
+    out.minutes = e.tick().0 as f64 * TICK_S / 60.0;
+    for u in e.units() { if u.alive { out.alive[u.side.min(1) as usize] += 1; } }
+    for ev in e.engagements() {
+        match ev {
+            Event::Launch { shooter, .. } | Event::DirectShot { shooter, .. } => { if let Some(u) = e.unit(*shooter) { out.launches[u.side.min(1) as usize] += 1; } }
+            Event::Refused { .. } => out.refused += 1,
+            _ => {}
+        }
+    }
+    out.crashes = e.stats().crashes;
+    for id in &moving {
+        if let (Some(u), Some(t)) = (e.unit(storm_core::engine::UnitId(*id)), tracks.get(id)) {
+            let p0 = t.pts[0];
+            if u.alive && storm_core::engine::motion::distance(p0[0] * DEG, p0[1] * DEG, u.lat, u.lon) < 100.0 { out.stuck.push(t.name.clone()); }
+        }
+    }
+    out.ended = e.ended().map(|r| format!("{:?}", r.reason));
+    out.tracks = tracks.into_values().collect();
+    Ok(out)
+}
+
+/// Lot ED3: group templates of the editor, in a file the player can save, copy or carry to
+/// another computer (Windows to Mac, P 01/12/2026): `Documents/STORM/modeles-groupes.toml`, next
+/// to the scenarios folder (`STORM_TEMPLATES` overrides it).
+pub(crate) fn templates_path() -> PathBuf {
+    if let Some(p) = std::env::var_os("STORM_TEMPLATES") { return PathBuf::from(p); }
+    let s = scenarios_dir();
+    s.parent().map(|p| p.join("modeles-groupes.toml")).unwrap_or_else(|| PathBuf::from("modeles-groupes.toml"))
+}
+
+/// Removes the nulls (TOML has none) and empty objects left by them.
+fn no_nulls(v: serde_json::Value) -> Option<serde_json::Value> {
+    use serde_json::Value as V;
+    match v {
+        V::Null => None,
+        V::Array(a) => Some(V::Array(a.into_iter().filter_map(no_nulls).collect())),
+        V::Object(o) => Some(V::Object(o.into_iter().filter_map(|(k, x)| no_nulls(x).map(|x| (k, x))).collect())),
+        x => Some(x),
+    }
+}
+
+#[derive(serde::Serialize, serde::Deserialize, Default)]
+struct TemplatesFile { #[serde(default)] template: Vec<serde_json::Value> }
+
+fn templates_from(text: &str) -> Result<Vec<serde_json::Value>, String> {
+    let f: TemplatesFile = toml::from_str(text).map_err(|e| format!("{}: {e}", templates_path().display()))?;
+    Ok(f.template)
+}
+
+fn templates_text(list: Vec<serde_json::Value>) -> Result<String, String> {
+    let f = TemplatesFile { template: list.into_iter().filter_map(no_nulls).collect() };
+    let body = toml::to_string(&f).map_err(|e| e.to_string())?;
+    Ok(format!("# STORM — group templates of the scenario editor (lot ED3). Each [[template]] has a name\n# and its units ([[template.units]]); dlat and dlon place a unit from the group's centre (degrees).\n\n{body}"))
+}
+
+/// The templates of the file (an empty list when there is none yet).
+#[tauri::command(async)]
+pub fn editor_templates() -> Result<Vec<serde_json::Value>, String> {
+    let p = templates_path();
+    match std::fs::read_to_string(&p) {
+        Ok(t) => templates_from(&t),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
+        Err(e) => Err(format!("{}: {e}", p.display())),
+    }
+}
+
+/// Writes the templates to the file; returns its path.
+#[tauri::command(async)]
+pub fn editor_templates_save(list: Vec<serde_json::Value>) -> Result<String, String> {
+    let p = templates_path();
+    if let Some(d) = p.parent() { std::fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?; }
+    std::fs::write(&p, templates_text(list)?).map_err(|e| format!("{}: {e}", p.display()))?;
+    Ok(p.display().to_string())
+}
+
 #[cfg(test)]
 mod weather_tests {
     /// Lot P15.3b: a front and an area made by the editor go through the file and into the engine.
@@ -239,5 +414,49 @@ mod weather_tests {
         assert!(w.zones.iter().any(|z| z.shape.front.is_some()));
         let fog = w.zones.iter().find(|z| z.name == "Brouillard").unwrap();
         assert_eq!(fog.shape.edge, 20_000.0);
+    }
+}
+
+#[cfg(test)]
+mod trial_tests {
+    /// Lot ED3: templates go through their TOML file, nulls dropped.
+    #[test]
+    fn templates_round_trip() {
+        let list = vec![serde_json::json!({ "name": "Groupe", "units": [
+            { "name": "Rafale M", "platform": "dbs:aircraft:rafale-m", "side": "blue", "count": 2, "dlat": 0.1, "dlon": -0.2, "loadout": null },
+            { "name": "Le Terrible", "platform": "dbs:subsurface:triomphant", "side": "blue", "count": 1, "dlat": 0.0, "dlon": 0.0 } ] })];
+        let text = super::templates_text(list).unwrap();
+        assert!(text.contains("[[template]]") && !text.contains("loadout"), "{text}");
+        let back = super::templates_from(&text).unwrap();
+        assert_eq!(back[0]["units"][1]["name"], "Le Terrible");
+        assert_eq!(back[0]["units"][0]["count"], 2);
+    }
+
+    fn base() -> storm_data::Base { storm_data::Base::from_bytes(crate::sim::BASE_OSINT).expect("built-in base") }
+
+    /// Lot ED3: a frigate's reach comes from its sensors and weapons.
+    #[test]
+    fn reach_of_a_frigate() {
+        let r = super::reach(&base(), "dbs:surface:fremm-aquitaine").unwrap();
+        assert!(r.sensor_km > 50.0 && r.weapon_km > 50.0, "{} {}", r.sensor_km, r.weapon_km);
+    }
+
+    /// Lot ED3: ten minutes of a small scenario: tracks, the unit sent away moves, the counts add up.
+    #[test]
+    fn ten_minutes() {
+        let data = serde_json::json!({
+            "scenario": { "name": "trial", "start": "2027-06-15T12:00:00Z", "seed": 3 },
+            "unit": [
+                { "name": "Frégate", "platform": "dbs:surface:fremm-aquitaine", "side": "blue", "count": 1, "lat": 55.0, "lon": 18.0, "goto": [55.2, 18.3], "speed_kt": 18, "delay_min": 0 },
+                { "name": "Corvette", "platform": "dbs:surface:fremm-aquitaine", "side": "red", "count": 1, "lat": 55.6, "lon": 19.5, "delay_min": 0 }
+            ]
+        });
+        let t = super::trial(&base(), data, Some(10.0), |_| {}).unwrap();
+        assert_eq!(t.units, [1, 1]);
+        assert!((t.minutes - 10.0).abs() < 1e-6, "{}", t.minutes);
+        assert_eq!(t.tracks.len(), 2);
+        let f = t.tracks.iter().find(|x| x.name == "Frégate").unwrap();
+        assert!(f.pts.len() > 5, "{:?}", f.pts);
+        assert!(t.stuck.is_empty(), "{:?}", t.stuck);
     }
 }

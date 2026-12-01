@@ -3892,11 +3892,15 @@ function drawEditor(map, features) {
     if (!map.getSource('editor_ov')) {
       map.addSource('editor_ov', { type: 'geojson', data });
       map.addLayer({ id: 'editor_zone', type: 'line', source: 'editor_ov', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'line-color': colour, 'line-width': 1.6, 'line-dasharray': [4, 2] } });
-      map.addLayer({ id: 'editor_line', type: 'line', source: 'editor_ov', filter: ['all', ['==', ['geometry-type'], 'LineString'], ['!=', ['get', 'k'], 'route']], paint: { 'line-color': colour, 'line-width': 2.2 } });
+      map.addLayer({ id: 'editor_line', type: 'line', source: 'editor_ov', filter: ['all', ['==', ['geometry-type'], 'LineString'], ['!', ['in', ['get', 'k'], ['literal', ['route', 'range', 'trial']]]]], paint: { 'line-color': colour, 'line-width': 2.2 } });
+      // Lot ED3: range circles (detection thin, weapons dashed) and the tracks of the trial.
+      map.addLayer({ id: 'editor_range', type: 'line', source: 'editor_ov', filter: ['all', ['==', ['get', 'k'], 'range'], ['==', ['get', 'r'], 'sensor']], paint: { 'line-color': colour, 'line-width': 0.8, 'line-opacity': 0.55 } });
+      map.addLayer({ id: 'editor_range_w', type: 'line', source: 'editor_ov', filter: ['all', ['==', ['get', 'k'], 'range'], ['==', ['get', 'r'], 'weapon']], paint: { 'line-color': colour, 'line-width': 1.4, 'line-opacity': 0.7, 'line-dasharray': [3, 2] } });
+      map.addLayer({ id: 'editor_trial', type: 'line', source: 'editor_ov', filter: ['==', ['get', 'k'], 'trial'], paint: { 'line-color': colour, 'line-width': 1.6, 'line-opacity': 0.75 } });
       // Lot ED1: the route of a unit to its destination, thin and dashed.
       map.addLayer({ id: 'editor_route', type: 'line', source: 'editor_ov', filter: ['==', ['get', 'k'], 'route'], paint: { 'line-color': colour, 'line-width': 1.2, 'line-dasharray': [2, 2], 'line-opacity': 0.8 } });
       map.addLayer({ id: 'editor_pt', type: 'circle', source: 'editor_ov', filter: ['==', ['geometry-type'], 'Point'],
-        paint: { 'circle-radius': ['match', ['get', 'k'], 'base', 5, 'formation', 7, 6], 'circle-color': colour, 'circle-stroke-color': ['case', ['==', ['get', 'on'], 1], '#ffffff', '#000'], 'circle-stroke-width': ['case', ['==', ['get', 'on'], 1], 2.5, 1], 'circle-opacity': 0.85 } });
+        paint: { 'circle-radius': ['match', ['get', 'k'], 'base', 5, 'formation', 7, 'trial_end', 3, 6], 'circle-color': colour, 'circle-stroke-color': ['case', ['==', ['get', 'on'], 1], '#ffffff', '#000'], 'circle-stroke-width': ['case', ['==', ['get', 'on'], 1], 2.5, 1], 'circle-opacity': ['case', ['==', ['get', 'dead'], 1], 0.35, 0.85] } });
       map.addLayer({ id: 'editor_lbl', type: 'symbol', source: 'editor_ov',
         layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-allow-overlap': false },
         paint: { 'text-color': colour, 'text-halo-color': '#000', 'text-halo-width': 1 } });

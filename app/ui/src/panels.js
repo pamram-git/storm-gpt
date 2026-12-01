@@ -934,7 +934,7 @@ function Options() {
 }
 
 // ---- Scenario editor (lot P9.10, screen S-06) ---------------------------------------------------
-const ED_TABS = [['general', 'ed.tab_general'], ['forces', 'ed.tab_forces'], ['objectives', 'ed.tab_objectives'], ['missions', 'ed.tab_missions'], ['command', 'ed.tab_command'], ['file', 'ed.tab_file']];
+const ED_TABS = [['general', 'ed.tab_general'], ['forces', 'ed.tab_forces'], ['map', 'ed.tab_map'], ['objectives', 'ed.tab_objectives'], ['missions', 'ed.tab_missions'], ['command', 'ed.tab_command'], ['file', 'ed.tab_file']];
 const OBJ_KINDS = ['tenir', 'prendre', 'interdire', 'detruire', 'proteger', 'durer'];
 const MIS_KINDS = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression', 'patrouille-navale', 'anti-sous-marine', 'attaque', 'defense', 'freinage', 'reconnaissance', 'ravitaillement'];
 const MIS_AIR = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression'];
@@ -1042,6 +1042,12 @@ function editorOverlay(d, sel) {
   (d.unit || []).forEach((u, i) => { if (u.lat != null && u.lon != null) { route(u, u.goto, sideOf(u.side)); pt(u.lon, u.lat, { k: 'unit', t: u.name, s: sideOf(u.side), a: 'unit', i, on: sel && sel.has(i) ? 1 : 0 }); } });
   (d.formation || []).forEach((x, i) => { route(x, x.goto, sideOf(x.side)); pt(x.lon, x.lat, { k: 'formation', t: x.name, s: sideOf(x.side), a: 'formation', i }); });
   for (const o of d.objective || []) zone(o.zone, { k: 'objective', t: o.name, s: sideOf(o.side) });
+  // Lot ED3: routes, minefields and jamming zones drawn in the editor.
+  for (const r of d.route || []) if ((r.points || []).length >= 2) f.push({ type: 'Feature', properties: { k: 'path', t: r.name, s: 3 }, geometry: { type: 'LineString', coordinates: r.points.map(([la, lo]) => [lo, la]) } });
+  for (const m of d.minefield || []) if (m.lat != null && m.radius_km > 0) zone(m, { k: 'mine', t: `⚠ ${t('ed.minefield')} (${m.count || 0})`, s: sideOf(m.side) });
+  const sp = d.space || {};
+  for (const z of sp.gnss_zone || []) if (z.center) zone({ lat: z.center[0], lon: z.center[1], radius_km: z.radius_ground_km || 1 }, { k: 'jam', t: `GNSS · ${z.name}`, s: 2 });
+  for (const z of sp.satcom_zone || []) if (z.center) zone({ lat: z.center[0], lon: z.center[1], radius_km: z.radius_km || 1 }, { k: 'jam', t: `SATCOM · ${z.name}`, s: 2 });
   for (const m of d.mission || []) zone(m.zone, { k: 'mission', t: m.name, s: sideOf(m.side) });
   // Weather (lot P15.3b): fronts as lines, zones as outlines, at their place at the start.
   const w = d.weather || {};
@@ -1114,6 +1120,14 @@ function Editor() {
   const [tplName, setTplName] = useState(null);
   const [, bumpTpl] = useState(0);
   const [, histTick] = useState(0);
+  // Lot ED3: live check (engine), range circles, ten-minute trial.
+  const [live, setLive] = useState(null);
+  const [ckOpen, setCkOpen] = useState(false);
+  const [showRange, setShowRange] = useState(() => OPTS.read('ed_ranges', '0') === '1');
+  const [reachTick, setReachTick] = useState(0);
+  const [trial, setTrial] = useState(null);
+  const [trialBusy, setTrialBusy] = useState(false);
+  const [showTrial, setShowTrial] = useState(true);
   const d = doc ? doc.data : null;
   const load = (id) => invoke('editor_open', { id: id || null }).then((x) => { setDoc(x); setDirty(false); setCheck(null); setOpen(null); setMsg(''); edHistReset(); setSel(new Set()); histTick((n) => n + 1); }).catch((e) => setMsg(`${t('ui.error')} ${e}`));
   // Every change of the data is kept for undo (lot ED2).
@@ -1123,6 +1137,17 @@ function Editor() {
   // Asked from the home window or the STORM menu (P, 29/11/2026): 'new', a built-in id or a file.
   const asked = () => { const v = OPTS.read('edopen', ''); if (!v) return undefined; try { localStorage.removeItem('storm.edopen'); } catch { /* none */ } const k = v.split('|')[0]; return k === 'new' ? null : k; };
   useEffect(() => { const k = asked(); load(k === undefined ? null : k); invoke('sim_scenarios').then(setScen).catch(() => {}); }, []);
+  // Lot ED3: the group templates live in a file (Documents/STORM/modeles-groupes.toml); those of
+  // the application's storage (lot ED2) move into it the first time.
+  useEffect(() => {
+    EDTPL.save = (list) => invoke('editor_templates_save', { list }).then((path) => setMsg(t('ed.tpl_file', path))).catch((e) => setMsg(`${t('ui.error')} ${e}`));
+    invoke('editor_templates').then((list) => {
+      const old = edStore.get('edtpl', []);
+      if (!list.length && old.length) { edTemplatesSet(old); try { localStorage.removeItem('storm.edtpl'); } catch { /* none */ } }
+      else EDTPL.list = list;
+      bumpTpl((n) => n + 1);
+    }).catch((e) => setMsg(`${t('ui.error')} ${e}`));
+  }, []);
   useEffect(() => {
     const f = (e) => {
       if (e.key !== 'storm.edopen' || !e.newValue) return;
@@ -1136,7 +1161,19 @@ function Editor() {
   // Editors menu: the window opens (or comes to the front) on the tab asked for.
   useEffect(() => { const f = (e) => { if (e.key === 'storm.edtab' && e.newValue) setTab(e.newValue); }; window.addEventListener('storage', f); return () => window.removeEventListener('storage', f); }, []);
   // The map window shows the scenario being edited; points and zones come back from it.
-  useEffect(() => { if (d) tauri.event.emitTo('main', 'editor_overlay', editorOverlay(d, chosen)).catch(() => {}); }, [doc, chosen]);
+  useEffect(() => {
+    if (!d) return;
+    // Range circles of the selected units, or of every placed unit when none is selected.
+    const idx = chosen.size ? [...chosen] : (d.unit || []).map((_, i) => i);
+    const extra = [...(showRange ? edRangeFeatures(d, idx, invoke, () => setReachTick((n) => n + 1)) : []), ...(trial && showTrial ? edTrialFeatures(trial) : [])];
+    tauri.event.emitTo('main', 'editor_overlay', [...extra, ...editorOverlay(d, chosen)]).catch(() => {});
+  }, [doc, chosen, showRange, reachTick, trial, showTrial]);
+  // Lot ED3: the engine checks the scenario half a second after the last change.
+  useEffect(() => {
+    if (!d) return undefined;
+    const h = setTimeout(() => invoke('editor_check', { data: d }).then(setLive).catch((e) => setLive({ ok: false, message: String(e), homeless: [] })), 600);
+    return () => clearTimeout(h);
+  }, [doc]);
   useEffect(() => {
     const un = tauri.event.listen('editor_picked', (e) => {
       const p = e.payload, [arr, i, field] = p.tag.split(':');
@@ -1182,8 +1219,10 @@ function Editor() {
       setDoc((x) => {
         edHistPush(x.data);
         const c = structuredClone(x);
-        // Weather fronts and zones (lot P15.3b) live under [weather].
-        const list = arr.startsWith('weather.') ? ((c.data.weather || {})[arr.slice(8)] || []) : (c.data[arr] || []);
+        // Weather fronts and zones (lot P15.3b) live under [weather], jamming zones (lot ED3)
+        // under [space].
+        const [a0, a1] = arr.split('.');
+        const list = a1 ? ((c.data[a0] || {})[a1] || []) : (c.data[arr] || []);
         const it = list[Number(i)];
         if (!it) return x;
         if (p.points) { it[field] = p.points.map(([la, lo]) => [r4(la), r4(lo)]); return c; }
@@ -1196,6 +1235,12 @@ function Editor() {
         }
         else if (field === 'goto') it.goto = [r4(p.lat), r4(p.lon)];
         else if (field === 'zone' || field === 'fallback') it[field] = { lat: r4(p.lat), lon: r4(p.lon), radius_km: Math.round((p.radius_km || 20) * 10) / 10 };
+        else if (field === 'disc') {
+          // Lot ED3: a minefield (centre and radius in the item) or a jamming zone ([lat, lon] centre).
+          const rad = Math.round((p.radius_km || 20) * 10) / 10;
+          if (a1) { it.center = [r4(p.lat), r4(p.lon)]; if ('radius_ground_km' in it) it.radius_ground_km = rad; else it.radius_km = rad; }
+          else { it.lat = r4(p.lat); it.lon = r4(p.lon); it.radius_km = rad; }
+        }
         return c;
       });
       setDirty(true); histTick((n) => n + 1);
@@ -1354,6 +1399,7 @@ function Editor() {
     return html`${ph ? html`<div class="f wide ed-ph"><img class="ed-photo photo-open" data-photo=${u.platform} src=${PHOTO.src(ph)} alt="" draggable="false" /></div>` : null}
       ${nbr('ed.count', u.count ?? 1, (v) => change((x) => { x.unit[i].count = Math.max(1, v || 1); }))}
       ${air ? sel('ed.base', u.base || '', [['', t('ed.no_base')], ...bases], (v) => change((x) => { x.unit[i].base = v; })) : null}
+      ${air && (d.route || []).length ? sel('ed.patrol', u.patrol || '', [['', t('ed.no_patrol')], ...(d.route || []).map((r) => [r.name, r.name])], (v) => change((x) => { if (v) x.unit[i].patrol = v; else delete x.unit[i].patrol; })) : null}
       ${posBtn(`unit:${i}:pos`, u.lat, u.lon)}
       ${air ? nbr('ed.alt', u.alt_m, (v) => change((x) => { x.unit[i].alt_m = v; }), 100) : null}
       ${sub ? nbr('ed.depth', u.depth_m, (v) => change((x) => { x.unit[i].depth_m = v; }), 10) : null}
@@ -1427,6 +1473,7 @@ function Editor() {
         <button class="mini" onClick=${() => act.paste(x.units, placeSide)} title=${t('ed.tpl_place_tip')}>${t('ed.place')}</button>
         <button class="del" title=${t('ed.delete')} onClick=${() => { edTemplatesSet(tpls.filter((_, j) => j !== k)); bumpTpl((n) => n + 1); }}>✕</button></div>`)
         : html`<p class="note">${t('ed.tpl_none')}</p>`}
+      <p class="note">${t('ed.tpl_where')}</p>
       ${clip && clip.length ? html`<div class="tools"><button onClick=${() => act.paste()} title="Ctrl+V">${t('ed.paste_n', clip.length)}</button></div>` : null}`;
     const formRows = (d.formation || []).map((f, i) => {
       const key = `formation:${i}`;
@@ -1465,10 +1512,63 @@ function Editor() {
     body = html`<${EdCatalogue} onPlace=${onPlace} placeSide=${placeSide} setPlaceSide=${setPlaceSide} series=${series} setSeries=${setSer} placing=${placing} />
       ${placing ? html`<div class="cat-stop"><button class="mini" onClick=${() => { EDPLACE.item = null; EDPASTE.what = null; setPlacing(null); tauri.event.emitTo('main', 'editor_cancel', {}).catch(() => {}); }}>${t('ed.place_stop')}</button></div>` : null}
       ${tplBox}
-      <div class="lab sect">${t('ed.oob')}<span class="oob-tools"><button class="mini" onClick=${act.all} title="Ctrl+A">${t('ed.select_all')}</button><button class="mini" onClick=${() => add('unit', { name: t('ed.new_unit'), platform: '', side: placeSide, count: 1, delay_min: 0 })}>${t('ed.add')}</button></span></div>
+      <div class="lab sect">${t('ed.oob')}<span class="oob-tools"><label class="ck" title=${t('ed.ranges_tip')}><input type="checkbox" checked=${showRange} onChange=${(e) => { setShowRange(e.target.checked); OPTS.write('ed_ranges', e.target.checked ? '1' : '0'); }} />${t('ed.ranges')}</label>
+        <button class="mini" title=${t('ed.ruler_tip')} onClick=${() => tauri.event.emitTo('main', 'menu', 'act:ruler').catch(() => {})}>${t('ed.ruler')}</button><button class="mini" onClick=${act.all} title="Ctrl+A">${t('ed.select_all')}</button><button class="mini" onClick=${() => add('unit', { name: t('ed.new_unit'), platform: '', side: placeSide, count: 1, delay_min: 0 })}>${t('ed.add')}</button></span></div>
       ${selBar}${oob}
       <div class="lab sect">${t('ed.formations')}<button class="mini" onClick=${() => add('formation', { name: t('ed.new_formation'), formation: '', side: 'blue', lat: 54.5, lon: 19.5, heading: 0, delay_min: 0, replace: [] })}>${t('ed.add')}</button></div>${formRows}
       <div class="lab sect">${t('ed.bases')}<button class="mini" onClick=${() => add('base', { name: t('ed.new_base'), lat: 54.5, lon: 19.5, elevation_m: 0 })}>${t('ed.add')}</button></div>${baseRows}`;
+  } else if (tab === 'map') {
+    // Lot ED3: what is drawn on the map besides units: routes flown by the patrols, minefields,
+    // GNSS and satellite-communications jamming zones. Each is drawn with the mouse.
+    const sp = d.space || {};
+    const ptsOf = (n) => (n ? t('ed.wx_points', n) : t('ed.none'));
+    const disc = (tag, c, r) => html`<span class="f pos"><span>${t('ed.zone')}</span><button onClick=${() => pick(tag, 'zone')}>${t('ed.pick')}</button><small>${c ? `${fmtNum(c[0], 3)}° ${fmtNum(c[1], 3)}° · ${fmtNum(r || 0, 1)} km` : t('ed.none')}</small></span>`;
+    const routes = (d.route || []).map((r, i) => {
+      const key = `route:${i}`, used = (d.unit || []).filter((u) => u.patrol === r.name).length;
+      return html`${head(key, r.name, `${ptsOf((r.points || []).length)} · ${t('ed.route_used', used)}`, () => change((x) => { const n = x.route[i].name; x.route.splice(i, 1); for (const u of x.unit || []) if (u.patrol === n) delete u.patrol; }))}
+        ${open === key ? html`<div class="grid body">
+          ${txt('ed.name', r.name, (v) => change((x) => { const old = x.route[i].name; x.route[i].name = v; for (const u of x.unit || []) if (u.patrol === old) u.patrol = v; }))}
+          <span class="f pos"><span>${t('ed.route_line')}</span><button onClick=${() => pick(`route:${i}:points`, 'line')}>${t('ed.pick')}</button><small>${ptsOf((r.points || []).length)}</small></span>
+          <p class="note wide">${t('ed.route_note')}</p>
+        </div>` : null}`;
+    });
+    const mines = (d.minefield || []).map((m, i) => {
+      const key = `minefield:${i}`;
+      return html`${head(key, `${t('ed.minefield')} ${i + 1}`, `${t(sideOf(m.side) ? 'side.red' : 'side.blue')} · ${m.weapon ? m.weapon.replace('dbs:munition:', '') : '—'} × ${m.count || 0}`, () => change((x) => { x.minefield.splice(i, 1); }))}
+        ${open === key ? html`<div class="grid body">
+          ${sideSel(m.side, (v) => change((x) => { x.minefield[i].side = v; }))}
+          ${nbr('ed.mine_count', m.count, (v) => change((x) => { x.minefield[i].count = Math.max(1, v || 1); }))}
+          ${disc(`minefield:${i}:disc`, m.lat != null ? [m.lat, m.lon] : null, m.radius_km)}
+          ${radius(m.lat != null ? m : null, (v) => change((x) => { x.minefield[i].radius_km = v || 1; }))}
+          <label class="f wide"><span>${t('ed.mine_weapon')}</span><span class="row"><input value=${m.weapon || ''} onChange=${(e) => change((x) => { x.minefield[i].weapon = e.target.value; })} />
+            <input class="q" placeholder=${t('ed.search')} onInput=${(e) => search('weapon')(e.target.value)} /></span></label>
+          ${found.what === 'weapon' && found.list.length ? html`<div class="found wide">${found.list.map((w) => html`<button onClick=${() => { change((x) => { x.minefield[i].weapon = w.key; }); setFound({ what: null, list: [] }); }}><b>${w.name}</b><small>${w.detail} · ${w.key}</small></button>`)}</div>` : null}
+          <p class="note wide">${t('ed.mine_note')}</p>
+        </div>` : null}`;
+    });
+    const jams = (arr, list, gnss) => list.map((z, i) => {
+      const key = `space.${arr}:${i}`, r = gnss ? z.radius_ground_km : z.radius_km;
+      const setJ = (fn) => change((x) => { fn(x.space[arr][i]); });
+      return html`${head(key, z.name, z.center ? `${fmtNum(r || 0, 0)} km` : t('ed.none'), () => change((x) => { x.space[arr].splice(i, 1); }))}
+        ${open === key ? html`<div class="grid body">
+          ${txt('ed.name', z.name, (v) => setJ((q) => { q.name = v; }))}
+          ${disc(`space.${arr}:${i}:disc`, z.center, r)}
+          ${gnss ? nbr('ed.jam_ground', z.radius_ground_km, (v) => setJ((q) => { q.radius_ground_km = v || 1; })) : nbr('ed.radius', z.radius_km, (v) => setJ((q) => { q.radius_km = v || 1; }))}
+          ${gnss ? nbr('ed.jam_air', z.radius_air_km, (v) => setJ((q) => { if (v) q.radius_air_km = v; else delete q.radius_air_km; })) : null}
+          ${gnss ? nbr('ed.jam_spoof', z.spoof_km, (v) => setJ((q) => { if (v) q.spoof_km = v; else delete q.spoof_km; }), 0.1) : null}
+        </div>` : null}`;
+    });
+    const addTo = (fn, key) => change((x) => { const k = fn(x); setOpen(`${key}:${k}`); });
+    body = html`<p class="note">${t('ed.map_note')}</p>
+      <div class="lab sect">${t('ed.routes')}<button class="mini" onClick=${() => addTo((x) => { (x.route ||= []).push({ name: `${t('ed.route')} ${x.route.length + 1}`, points: [] }); return x.route.length - 1; }, 'route')}>${t('ed.add')}</button></div>
+      ${routes.length ? routes : html`<div class="empty">${t('ed.no_route')}</div>`}
+      <div class="lab sect">${t('ed.minefields')}<button class="mini" onClick=${() => addTo((x) => { (x.minefield ||= []).push({ side: placeSide, weapon: '', lat: null, lon: null, radius_km: 3, count: 20 }); return x.minefield.length - 1; }, 'minefield')}>${t('ed.add')}</button></div>
+      ${mines.length ? mines : html`<div class="empty">${t('ed.no_minefield')}</div>`}
+      <div class="lab sect">${t('ed.gnss_zones')}<button class="mini" onClick=${() => addTo((x) => { const q = ((x.space ||= {}).gnss_zone ||= []); q.push({ name: `GNSS ${q.length + 1}`, center: null, radius_ground_km: 50 }); return q.length - 1; }, 'space.gnss_zone')}>${t('ed.add')}</button></div>
+      ${jams('gnss_zone', sp.gnss_zone || [], true)}
+      <div class="lab sect">${t('ed.satcom_zones')}<button class="mini" onClick=${() => addTo((x) => { const q = ((x.space ||= {}).satcom_zone ||= []); q.push({ name: `SATCOM ${q.length + 1}`, center: null, radius_km: 50 }); return q.length - 1; }, 'space.satcom_zone')}>${t('ed.add')}</button></div>
+      ${jams('satcom_zone', sp.satcom_zone || [], false)}
+      <p class="note">${t('ed.jam_note')}</p>`;
   } else if (tab === 'objectives') {
     const rows = (d.objective || []).map((o, i) => {
       const key = `objective:${i}`;
@@ -1555,9 +1655,39 @@ function Editor() {
           ${scen ? scen.entries.filter((e) => e.builtin).map((e) => html`<option value=${e.id}>${t('ed.copy_of', e.summary ? e.summary.name : e.id)}</option>`) : null}
           ${files.map((e) => html`<option value=${e.id}>${e.file}</option>`)}</select></div>`;
   }
+  // Lot ED3: live checks (the editor's own, then the engine's), a badge per tab, the list on demand.
+  const issues = edLint(d);
+  if (live && !live.ok) issues.unshift({ sev: 'err', tab: 'file', key: null, msg: t('ck.engine', live.message) });
+  const nErr = issues.filter((x) => x.sev === 'err').length, nWarn = issues.length - nErr;
+  const badge = (k) => { const l = issues.filter((x) => x.tab === k); if (!l.length) return null; const e = l.some((x) => x.sev === 'err'); return html`<i class=${`ed-badge ${e ? 'err' : 'warn'}`}>${l.length}</i>`; };
+  const goIssue = (x) => { setTab(x.tab); if (x.key) setOpen(x.key); setFound({ what: null, list: [] }); };
+  const runTrial = () => {
+    if (trialBusy) return;
+    setTrialBusy(true); setMsg(t('ed.trial_running'));
+    invoke('editor_trial', { data: d, minutes: 10 }).then((r) => { setTrial(r); setShowTrial(true); setMsg(''); })
+      .catch((e) => setMsg(`${t('ui.error')} ${e}`)).finally(() => setTrialBusy(false));
+  };
+  const sideTxt = (k) => t(k ? 'side.red' : 'side.blue');
+  const trialBox = trial ? html`<div class="ed-trial">
+      <div class="oob-bh"><b>${t('ed.trial_title', fmtNum(trial.minutes, 0))}</b><small>${t('ed.trial_wall', fmtNum(trial.wall_s, 1))}</small>
+        <label class="ck"><input type="checkbox" checked=${showTrial} onChange=${(e) => setShowTrial(e.target.checked)} />${t('ed.trial_tracks')}</label>
+        <button class="mini" onClick=${() => setTrial(null)}>✕</button></div>
+      <table class="ed-trial-t"><tr><th></th><th>${t('side.blue')}</th><th>${t('side.red')}</th></tr>
+        <tr><td>${t('ed.trial_units')}</td><td>${trial.alive[0]} / ${trial.units[0]}</td><td>${trial.alive[1]} / ${trial.units[1]}</td></tr>
+        <tr><td>${t('ed.trial_shots')}</td><td>${trial.launches[0]}</td><td>${trial.launches[1]}</td></tr></table>
+      ${trial.lost.length ? html`<p class="bad">${t('ed.trial_lost')} ${trial.lost.slice(0, 12).map((x) => `${x.name} (${sideTxt(x.side)}, T+${x.minute} min)`).join(' · ')}${trial.lost.length > 12 ? ' …' : ''}</p>` : html`<p class="note">${t('ed.trial_no_loss')}</p>`}
+      ${trial.stuck.length ? html`<p class="bad">${t('ed.trial_stuck', trial.stuck.length)} ${trial.stuck.slice(0, 12).join(' · ')}${trial.stuck.length > 12 ? ' …' : ''}</p>` : null}
+      ${trial.crashes ? html`<p class="bad">${t('ed.trial_crashes', trial.crashes)}</p>` : null}
+      ${trial.refused ? html`<p class="note">${t('ed.trial_refused', trial.refused)}</p>` : null}
+      ${trial.ended ? html`<p class="note">${t('ed.trial_ended', trial.ended)}</p>` : null}
+      <p class="note">${t('ed.trial_note')}</p></div>` : null;
+  const ckBox = ckOpen ? html`<div class="ed-ck">${issues.length ? issues.map((x) => html`<button class=${`ed-ck-i ${x.sev}`} onClick=${() => goIssue(x)}><i>${x.sev === 'err' ? '✕' : '!'}</i>${x.msg}</button>`) : html`<p class="ok">${t('ck.all_good', live && live.ok ? live.units : '…')}</p>`}</div>` : null;
   return html`<div class="pane" id="editor"><div class="hd"><b>${t('panel.editor')}</b><span>${d.scenario.name}${dirty ? ' •' : ''}</span>
+      <button class=${`ed-pill ${nErr ? 'err' : nWarn ? 'warn' : 'ok'}`} title=${t('ck.tip')} onClick=${() => setCkOpen(!ckOpen)}>${nErr ? `✕ ${nErr}` : nWarn ? `! ${nWarn}` : '✓'}${nErr && nWarn ? html` <small>! ${nWarn}</small>` : null}</button>
+      <button class="mini" disabled=${trialBusy || (live && !live.ok)} title=${t('ed.trial_tip')} onClick=${runTrial}>${trialBusy ? t('ed.trial_busy') : t('ed.trial')}</button>
       <span class="ed-hist"><button class="mini" disabled=${!EDHIST.past.length} title=${t('ed.undo_tip')} onClick=${undo}>↶</button><button class="mini" disabled=${!EDHIST.future.length} title=${t('ed.redo_tip')} onClick=${redo}>↷</button></span></div>
-    <div class="tools"><span class="seg">${ED_TABS.map(([k, l]) => html`<button class=${tab === k ? 'on' : ''} onClick=${() => { setTab(k); setFound({ what: null, list: [] }); }}>${t(l)}</button>`)}</span></div>
+    <div class="tools"><span class="seg">${ED_TABS.map(([k, l]) => html`<button class=${tab === k ? 'on' : ''} onClick=${() => { setTab(k); setFound({ what: null, list: [] }); }}>${t(l)}${badge(k)}</button>`)}</span></div>
+    ${ckBox}${trialBox}
     <div class="ebody">${body}</div>
     <div class="foot">${msg || t('ed.foot')} <button class="mini" onClick=${() => { OPTS.write('helptopic', 'scenarios'); invoke('open_panel', { name: 'help' }).catch(() => {}); }}>${t('ed.help')}</button></div></div>`;
 }

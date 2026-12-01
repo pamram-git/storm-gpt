@@ -586,3 +586,26 @@ body.panel[data-compact="1"] #options .orow{padding:2px 12px}
 #editor .ed-tpl{display:flex;align-items:center;gap:8px;margin:0 14px;padding:4px 8px;border:1px solid var(--line2);border-top:0;background:var(--panel);font-size:13px;color:var(--t1)}
 #editor .ed-tpl:first-of-type{border-top:1px solid var(--line2)}
 #editor .ed-tpl small{color:var(--t4);font-size:12px;flex:1}
+/* ---- Scenario editor live checks and trial (lot ED3) ---- */
+#editor .hd .ed-pill{margin-left:10px;height:22px;padding:0 8px;border:1px solid var(--line2);background:var(--panel);font:inherit;font-size:12px;font-weight:600;cursor:pointer;border-radius:11px}
+#editor .ed-pill.ok{color:#6fbf73;border-color:#6fbf73}
+#editor .ed-pill.warn{color:#d9a441;border-color:#d9a441}
+#editor .ed-pill.err{color:#e0705f;border-color:#e0705f}
+#editor .ed-pill small{color:#d9a441;font-weight:400}
+#editor .ed-badge{display:inline-block;min-width:15px;margin-left:5px;padding:0 4px;border-radius:8px;font-style:normal;font-size:11px;line-height:15px;color:#000;text-align:center}
+#editor .ed-badge.err{background:#e0705f}
+#editor .ed-badge.warn{background:#d9a441}
+#editor .ed-ck,#editor .ed-trial{margin:4px 14px 6px;padding:6px 8px;border:1px solid var(--line2);background:var(--panel);max-height:220px;overflow-y:auto}
+#editor .ed-ck-i{display:flex;gap:8px;width:100%;text-align:left;border:0;background:none;color:var(--t1);font:inherit;font-size:12px;padding:3px 2px;cursor:pointer}
+#editor .ed-ck-i:hover{background:var(--raised)}
+#editor .ed-ck-i i{font-style:normal;width:12px;flex:none;font-weight:700}
+#editor .ed-ck-i.err i{color:#e0705f}
+#editor .ed-ck-i.warn i{color:#d9a441}
+#editor .ed-trial{max-height:300px;border-color:var(--act)}
+#editor .ed-trial .oob-bh small{color:var(--t4)}
+#editor .ed-trial .oob-bh .ck{margin-left:auto}
+#editor .ed-trial .oob-bh .mini{margin-left:4px}
+#editor .ed-trial-t{border-collapse:collapse;font-size:12px;margin:4px 0}
+#editor .ed-trial-t th,#editor .ed-trial-t td{padding:2px 10px 2px 0;text-align:left;color:var(--t1)}
+#editor .ed-trial p{font-size:12px;margin:3px 0}
+#editor .oob-tools .ck{font-size:12px;color:var(--t3);display:inline-flex;align-items:center;gap:3px}

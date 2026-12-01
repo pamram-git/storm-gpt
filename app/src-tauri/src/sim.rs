@@ -70,7 +70,7 @@ pub const HEADER_BYTES: usize = 40;
 
 /// Wall clock of the shell (pacing only; the engine never sees it).
 #[allow(clippy::disallowed_methods)]
-fn wall() -> Instant {
+pub(crate) fn wall() -> Instant {
     Instant::now()
 }
 
@@ -406,6 +406,13 @@ impl Sim {
 
     /// Equipment base (lot P9.10: the editor searches it).
     pub(crate) fn base(&self) -> Option<Arc<Base>> { self.base.clone() }
+    /// Lot ED3: the theatre (land, roads, ocean) given to an engine built outside the running
+    /// simulation, as for a new game (the editor's ten-minute trial).
+    pub(crate) fn dress(&self, engine: &mut Engine) {
+        if let Some(l) = &self.land { engine.set_land(l.clone() as Arc<dyn storm_core::ground::Land>); engine.settle_ground(); }
+        if let Some(r) = &self.roads { engine.set_roads(r.clone()); }
+        if let Some(o) = ocean_env() { attach_ocean(engine, o); }
+    }
 
     /// Call signs of the running scenario's units.
     /// Call signs in the language of the interface (lot ML1.5): every view that shows them reads them here.

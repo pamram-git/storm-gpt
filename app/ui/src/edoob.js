@@ -113,8 +113,15 @@ const edStore = {
 };
 function edClipGet() { return edStore.get('edclip', null); }
 function edClipSet(packed) { edStore.set('edclip', packed); }
-function edTemplates() { return edStore.get('edtpl', []); }
-function edTemplatesSet(list) { edStore.set('edtpl', list); }
+/** Group templates (lot ED3): kept in a file of the player's documents, read once by the editor
+ *  (`EDTPL.list`) and written back through `EDTPL.save`; before that, the application's storage
+ *  of lot ED2. */
+const EDTPL = { list: null, save: null };
+function edTemplates() { return EDTPL.list || edStore.get('edtpl', []); }
+function edTemplatesSet(list) {
+  EDTPL.list = list;
+  if (EDTPL.save) EDTPL.save(list); else edStore.set('edtpl', list);
+}
 
 /** Keyboard shortcuts of the editor, set at each render (the listener is registered once). */
 const EDKEYS = { fn: null };

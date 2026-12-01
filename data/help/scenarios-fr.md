@@ -38,10 +38,16 @@ Le scénario enregistré apparaît ensuite dans l'accueil, rubrique *Vos scénar
 - **Dupliquer** (Ctrl+D) : copies à côté, avec des noms numérotés ;
 - **Copier** (Ctrl+C) puis **Coller** (Ctrl+V et un clic sur la carte), dans ce scénario ou un autre ;
 - changer d'un coup le **camp**, le **délai**, les **règles d'engagement** et les **émissions** ;
-- **Enregistrer comme modèle** : le groupe (un groupe aéronaval, une batterie…) rejoint les **modèles de groupes**, disponibles dans tous les scénarios ; « Poser » le place dans le camp choisi pour le catalogue, d'un clic sur la carte ;
+- **Enregistrer comme modèle** : le groupe (un groupe aéronaval, une batterie…) rejoint les **modèles de groupes**, disponibles dans tous les scénarios ; « Poser » le place dans le camp choisi pour le catalogue, d'un clic sur la carte. Depuis la v0.0.161, les modèles sont écrits dans le fichier `Documents\STORM\modeles-groupes.toml` : copiez-le pour les sauvegarder ou les emporter sur un autre ordinateur (Windows ou Mac) ;
 - **Supprimer** (touche Suppr) : les unités disparaissent aussi des missions et des objectifs qui les citaient.
 
 **Annuler et rétablir** : ↶ et ↷ en haut de l'éditeur, ou Ctrl+Z et Ctrl+Y, pour toute modification depuis l'ouverture du scénario. Ctrl+A sélectionne toutes les unités, Échap vide la sélection.
+
+**Portées et règle** (v0.0.161) : la case « Portées » de l'ordre de bataille trace sur la carte, autour des unités sélectionnées (ou de toutes si aucune ne l'est), le cercle de détection (trait fin : le capteur qui porte le plus loin, radar, sonar, vue ou infrarouge) et celui des armes (tirets : l'arme qui porte le plus loin). « Règle » mesure une distance et un cap sur la carte.
+
+**Contrôles en direct** (v0.0.161) : la pastille en haut de l'éditeur est verte (✓), orange (avertissements) ou rouge (erreurs) ; chaque onglet porte le nombre de points à voir. Un clic sur la pastille ouvre la liste ; un clic sur un point ouvre l'onglet et l'élément concernés. L'éditeur relève une plateforme absente, une unité sans position, un aéronef sans base, une base ou un itinéraire inexistant, un nom en double, une mission sans unité ou sans zone, un objectif sans zone… et le moteur vérifie en plus, une demi-seconde après chaque modification, que le scénario se construit.
+
+**Tester 10 min** (v0.0.161) : joue à part les dix premières minutes du scénario tel qu'il est (la partie en cours n'est pas touchée), puis affiche les unités en état et au départ, les tirs, les pertes avec leur minute, les unités envoyées vers une destination qui n'ont pas bougé et les aéronefs écrasés ; les trajets s'affichent sur la carte (croix grisée pour une unité perdue). C'est un seul tirage, avec la graine du scénario.
 
 **Unités** (avions, hélicoptères, navires, sous-marins, véhicules isolés, sites) ; la fiche ne montre que ce qui s'applique au type (altitude et base de départ pour un aéronef, immersion pour un sous-marin, ni vitesse ni destination pour une installation), avec la photo du matériel :
 
@@ -57,6 +63,18 @@ Le scénario enregistré apparaît ensuite dans l'accueil, rubrique *Vos scénar
 **Formations terrestres** : une compagnie, une batterie ou un bataillon de la base (`dbs:formation:…`, effectifs tirés d'organisations publiées), avec tous ses véhicules. Cherchez-la par son nom ou le code de sa nation (*PL*, *RU*…), placez sa tête sur la carte, donnez son orientation (ses véhicules se rangent derrière), une destination, une vitesse et un départ différé si besoin.
 
 **Bases aériennes** : nom, position, altitude du terrain. Les avions qui en partent les citent comme base de départ.
+
+
+### Carte
+
+Ce qui se dessine sur la carte en plus des unités (v0.0.161) ; « Sur la carte », puis un clic (ou un tracé, ou un clic tiré pour le rayon) :
+
+- **Itinéraires de patrouille** : une ligne de points, double-clic pour finir. Dans la fiche d'un aéronef (onglet Forces), « Patrouille » lui fait suivre l'itinéraire en boucle.
+- **Champs de mines** : camp, mine (recherche dans la base), nombre, centre et rayon ; les mines sont posées avant le début, là où la profondeur convient.
+- **Zones de brouillage GNSS** : centre, rayon contre le sol, rayon contre les aéronefs, leurrage éventuel (décalage en km).
+- **Zones de brouillage des communications par satellite** : centre et rayon.
+
+Le brouillage ne joue que si l'espace est activé.
 
 ### Objectifs
 
