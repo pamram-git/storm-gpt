@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 /// Base format version; bumped on every incompatible change of these types.
 pub mod app6;
 
-pub const BASE_FORMAT: u32 = 22;
+pub const BASE_FORMAT: u32 = 23;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -883,7 +883,7 @@ pub struct Base {
     /// lot P11.2).
     pub satellites: Vec<SatelliteSystem>,
     /// Display texts (format 22, lot ML1): translated names and the provenance of every traced
-    /// value. Display only: the engine never reads them.
+    /// value; named hulls of the ship classes (format 23). Display only: the engine never reads them.
     pub texts: Texts,
 }
 
@@ -898,6 +898,48 @@ pub struct Texts {
     pub fields: BTreeMap<String, Vec<FieldText>>,
     /// Registry entries cited by those values: identifier, then title, publisher and address.
     pub sources: BTreeMap<String, (String, String, String)>,
+    /// Named ships and submarines of a class (format 23, lot P16.7), by full platform key, in
+    /// file order: the scenario editor offers them as unit names.
+    pub hulls: BTreeMap<String, Vec<Hull>>,
+}
+
+/// One ship or submarine of a class (format 23, lot P16.7): name, pennant number, year of
+/// commissioning (0 when not given) and state in the base year (`active`, `refit`, `reserve`,
+/// `trials`), from the `[[ship]]` tables of storm-dbs. Display only.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
+pub struct Hull {
+    pub name: String,
+    pub pennant: String,
+    pub commissioned: u16,
+    pub status: String,
+}
+
+/// Display texts of format 22 (before the named hulls), read and converted on load.
+#[derive(Deserialize)]
+struct TextsV22 {
+    names: BTreeMap<String, BTreeMap<String, (String, String)>>,
+    fields: BTreeMap<String, Vec<FieldText>>,
+    sources: BTreeMap<String, (String, String, String)>,
+}
+impl From<TextsV22> for Texts {
+    fn from(o: TextsV22) -> Self { Texts { names: o.names, fields: o.fields, sources: o.sources, hulls: BTreeMap::new() } }
+}
+
+/// Format 22 base: display texts without the named hulls.
+#[derive(Deserialize)]
+struct BaseV22 {
+    format: u32,
+    theatre: String,
+    year: u16,
+    platforms: Vec<Platform>,
+    sensors: Vec<Sensor>,
+    weapons: Vec<Weapon>,
+    formations: Vec<Formation>,
+    comms: Vec<Comm>,
+    physics: BTreeMap<String, PlatformPhysics>,
+    weapon_physics: BTreeMap<String, WeaponPhysics>,
+    satellites: Vec<SatelliteSystem>,
+    texts: TextsV22,
 }
 
 /// Provenance of one traced value: its path in the file (`length`, `signature.rcs_front`,
@@ -1539,6 +1581,13 @@ impl Base {
                 return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
                     weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics, weapon_physics: o.weapon_physics,
                     satellites: o.satellites, texts: Texts::default() });
+            }
+            if v == 22 {
+                let o: BaseV22 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
+                let _ = o.format;
+                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
+                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics, weapon_physics: o.weapon_physics,
+                    satellites: o.satellites, texts: o.texts.into() });
             }
             if v != BASE_FORMAT { return Err(BaseError::Format(v)); }
         }

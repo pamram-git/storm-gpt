@@ -88,6 +88,14 @@ pub fn editor_search(sim: tauri::State<'_, Sim>, what: String, query: String, do
     Ok(out)
 }
 
+/// Named ships and submarines of a class (lot P16.7): the editor offers them as unit names, to
+/// place a given ship. Empty for a platform without named hulls.
+#[tauri::command(async)]
+pub fn editor_hulls(sim: tauri::State<'_, Sim>, platform: String) -> Result<Vec<storm_data::Hull>, String> {
+    let base = sim.base().ok_or("engine not running")?;
+    Ok(base.texts.hulls.get(&platform).cloned().unwrap_or_default())
+}
+
 #[derive(serde::Serialize)]
 pub struct StoreChoice { key: String, name: String, default: u32, group: Option<String>, capacity: Option<u32> }
 

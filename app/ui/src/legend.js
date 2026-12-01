@@ -21,7 +21,7 @@ const LEGEND = {
     ['lg.intel_req', 'intel_req', 'dash', '#c9b458'],
     ['lg.intel_scene', 'intel_scene', 'line', '#c9b458'],
     ['lg.territory', 'territories_fill', 'fill', null],
-    ['lg.military', 'military_line', 'dash', null],
+    ['lg.military', 'military_line', 'dotted', null],
     ['lg.mines', 'mines', 'dot', null],
     ['lg.munitions', 'munitions', 'dot', null],
   ],
@@ -56,7 +56,7 @@ const LEGEND = {
     const col = escHtml(String(c));
     if (kind === 'fill') return `<svg width="22" height="12"><rect x="1" y="1" width="20" height="10" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="1"/></svg>`;
     if (kind === 'dot') return `<svg width="22" height="12"><circle cx="11" cy="6" r="3.5" fill="${col}" stroke="rgba(0,0,0,.6)"/></svg>`;
-    return `<svg width="22" height="12"><line x1="1" y1="6" x2="21" y2="6" stroke="${col}" stroke-width="1.6"${kind === 'dash' ? ' stroke-dasharray="4 3"' : ''}/></svg>`;
+    return `<svg width="22" height="12"><line x1="1" y1="6" x2="21" y2="6" stroke="${col}" stroke-width="1.6"${kind === 'dash' ? ' stroke-dasharray="4 3"' : kind === 'dotted' ? ' stroke-dasharray="0.3 3" stroke-linecap="round"' : ''}/></svg>`;
   },
   update(force) {
     const map = SIM.map;

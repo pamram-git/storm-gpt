@@ -231,6 +231,7 @@ pub fn check(root: &Path) -> Check {
         store_groups(t, &at, &mut ctx.errors);
         loadouts(t, &at, ctx.sources, &mut ctx.errors);
         image(root, t, &at, &mut ctx.errors);
+        hulls(t, &at, folder, ctx.sources, &mut ctx.errors);
         if folder.starts_with("platforms/") {
             let e = out.described.entry(folder.clone()).or_insert([0; 2]);
             e[1] += 1;
@@ -273,6 +274,43 @@ fn image(root: &Path, t: &Table, at: &str, errors: &mut Vec<String>) {
     // NC and ND as licence clauses ("CC BY-NC", "CC BY-ND"), not inside a name ("…National Defence").
     let restricted = ["-NC", "-ND", " NC", " ND"].iter().any(|c| l.split(['(', ')']).next().unwrap_or("").contains(c));
     if !free || restricted { errors.push(format!("{at}: image licence {l:?} is not a free licence (public domain, CC0, CC BY, CC BY-SA, Attribution)")); }
+}
+
+/// States a named hull can have in the base year (lot P16.7).
+pub const HULL_STATUS: [&str; 4] = ["active", "refit", "reserve", "trials"];
+
+/// Named ships and submarines of a class (`[[ship]]`, lot P16.7, request of P of 01/12/2026: to
+/// place a given SSBN): ships and submarines only; each with a `name` (unique in the class),
+/// a `pennant` (may be empty), a year of commissioning when published, a `status` and a `source`
+/// of the register; an optional `note` in French.
+fn hulls(t: &Table, at: &str, folder: &str, sources: &BTreeSet<String>, errors: &mut Vec<String>) {
+    let Some(list) = t.get("ship") else { return };
+    if folder != "platforms/surface" && folder != "platforms/subsurface" { errors.push(format!("{at}: `ship` is for ships and submarines only")); return; }
+    let Some(list) = list.as_array() else { errors.push(format!("{at}: `ship` must be an array of tables ([[ship]])")); return; };
+    let mut names = BTreeSet::new();
+    for h in list {
+        let Some(h) = h.as_table() else { errors.push(format!("{at}: `ship` must be an array of tables ([[ship]])")); continue };
+        let name = h.get("name").and_then(Value::as_str).unwrap_or_default();
+        if name.trim().is_empty() { errors.push(format!("{at}: ship needs a `name`")); continue; }
+        let at = format!("{at}: ship {name:?}");
+        if !names.insert(name.to_string()) { errors.push(format!("{at} is listed twice")); }
+        for k in h.keys() {
+            if !["name", "pennant", "commissioned", "status", "source", "note"].contains(&k.as_str()) { errors.push(format!("{at}: unknown field `{k}`")); }
+        }
+        if h.get("pennant").is_some_and(|v| v.as_str().is_none()) { errors.push(format!("{at}: `pennant` must be a string")); }
+        match h.get("commissioned") {
+            None => {}
+            Some(v) if v.as_integer().is_some_and(|y| (1900..=2100).contains(&y)) => {}
+            Some(_) => errors.push(format!("{at}: `commissioned` must be a year")),
+        }
+        let s = h.get("status").and_then(Value::as_str).unwrap_or_default();
+        if !HULL_STATUS.contains(&s) { errors.push(format!("{at}: status {s:?} is not one of {HULL_STATUS:?}")); }
+        match h.get("source").and_then(Value::as_str) {
+            Some(src) if sources.contains(src) => {}
+            Some(src) => errors.push(format!("{at}: source {src:?} is not in the register")),
+            None => errors.push(format!("{at}: ship needs a `source`")),
+        }
+    }
 }
 
 /// Longest general information text, in characters, per language (decision of P, 27/11/2026).
@@ -478,6 +516,29 @@ mod tests {
         write(&root, "platforms/air/test-jet.toml", &bad);
         let all = check(&root).errors.join("\n");
         for needle in ["not in the register", "YYYY-MM-DD", "at most 2000", "not in the base"] { assert!(all.contains(needle), "missing {needle:?} in\n{all}"); }
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn ships_are_checked() {
+        let root = fixture("ships");
+        let jet = std::fs::read_to_string(root.join("platforms/air/test-jet.toml")).unwrap();
+        // Lot P16.7: named hulls are for ships and submarines only.
+        write(&root, "platforms/air/test-jet.toml", &format!("{jet}\n[[ship]]\nname = \"X\"\nstatus = \"active\"\nsource = \"maker-sheet\"\n"));
+        assert!(check(&root).errors.join("\n").contains("ships and submarines only"));
+        write(&root, "platforms/air/test-jet.toml", &jet);
+        let tax = std::fs::read_to_string(root.join("taxonomy.toml")).unwrap();
+        write(&root, "taxonomy.toml", &format!("{tax}\n[[category]]\ncode = \"surface\"\nfr = \"Navires\"\nen = \"Ships\"\n\n[[category]]\ncode = \"frigate\"\nparent = \"surface\"\nfr = \"Frégate\"\nen = \"Frigate\"\n"));
+        let ok = "key = \"test-ship\"\nname = \"Test ship\"\ncategory = \"frigate\"\n\
+            [[ship]]\nname = \"Le Terrible\"\npennant = \"S619\"\ncommissioned = 2010\nstatus = \"active\"\nsource = \"maker-sheet\"\n\
+            [[ship]]\nname = \"Céphée\"\npennant = \"M651\"\nstatus = \"refit\"\nsource = \"maker-sheet\"\nnote = \"année non publiée\"\n";
+        write(&root, "platforms/surface/test-ship.toml", ok);
+        let c = check(&root);
+        assert!(c.errors.is_empty(), "{:?}", c.errors);
+        let bad = format!("{ok}[[ship]]\nname = \"Le Terrible\"\ncommissioned = 210\nstatus = \"sunk\"\nsource = \"nowhere\"\ncolour = \"grey\"\n");
+        write(&root, "platforms/surface/test-ship.toml", &bad);
+        let all = check(&root).errors.join("\n");
+        for needle in ["listed twice", "must be a year", "is not one of", "not in the register", "unknown field `colour`"] { assert!(all.contains(needle), "missing {needle:?} in\n{all}"); }
         let _ = std::fs::remove_dir_all(&root);
     }
 

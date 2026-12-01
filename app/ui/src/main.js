@@ -160,7 +160,8 @@ function theatreStyle(geo, theme) {
   }
   if (geo.vector) {
     // Military areas (bases, ranges and their danger areas at sea): taken out of the grey "park"
-    // fill of the basemap and drawn above the water as a dashed amber outline.
+    // fill of the basemap and drawn above the water as a dotted mauve outline (P, 01/12/2026: the
+    // dashed amber outline was too close to the weather and range lines).
     const park = layers.find((l) => l.id === 'landuse_park');
     if (park) park.filter = park.filter.filter((k) => !MILITARY.includes(k));
     const after = layers.findIndex((l) => l.id === (geo.elevation ? 'hillshade' : 'water')) + 1;
@@ -169,7 +170,8 @@ function theatreStyle(geo, theme) {
       { id: 'military_fill', type: 'fill', source: 'protomaps', 'source-layer': 'landuse', minzoom: 6, filter: military,
         paint: { 'fill-color': theme.military, 'fill-opacity': 0.06 } },
       { id: 'military_line', type: 'line', source: 'protomaps', 'source-layer': 'landuse', minzoom: 6, filter: military,
-        paint: { 'line-color': theme.military, 'line-opacity': 0.75, 'line-width': 1, 'line-dasharray': [3, 2] } });
+        layout: { 'line-cap': 'round' },
+        paint: { 'line-color': theme.military, 'line-opacity': 0.85, 'line-width': 1.4, 'line-dasharray': [0.2, 2.2] } });
     // Coastline (outline of the water polygons): one line, or a glow plus a sharp line.
     const coastAt = layers.findIndex((l) => l.id === 'military_line') + 1;
     layers.splice(coastAt, 0, ...theme.coast.map((c, i) => ({ id: `coast_${i}`, type: 'line', source: 'protomaps',

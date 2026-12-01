@@ -236,6 +236,17 @@ pub fn texts(root: &Path) -> Result<Texts, String> {
     let mut out = Texts { names: r.names.clone(), ..Texts::default() };
     let mut cited = BTreeSet::new();
     for o in &objects {
+        // Lot P16.7: named hulls of the ship classes, in file order.
+        let hulls: Vec<storm_data::Hull> = o.table.get("ship").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_table).map(|h| storm_data::Hull {
+            name: str_of(h, "name").to_string(), pennant: str_of(h, "pennant").to_string(),
+            commissioned: h.get("commissioned").and_then(Value::as_integer).and_then(|y| u16::try_from(y).ok()).unwrap_or(0),
+            status: str_of(h, "status").to_string(),
+        }).collect();
+        for h in o.table.get("ship").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_table) {
+            let s = str_of(h, "source");
+            if !s.is_empty() { cited.insert(s.to_string()); }
+        }
+        if !hulls.is_empty() { out.hulls.insert(o.key.clone(), hulls); }
         let mut tr = Vec::new();
         traced(&o.table, "", &mut tr);
         let tl = r.notes.get(&o.key);

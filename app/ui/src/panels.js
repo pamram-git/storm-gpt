@@ -1198,9 +1198,10 @@ function Editor() {
   // default until the player changes one; on the old base, the named loadout.
   const storeRows = (u, i) => {
     if (u.platform && stores.platform !== u.platform) {
-      setStores({ platform: u.platform, list: [], loadouts: [] });
-      Promise.all([invoke('editor_stores', { platform: u.platform }), invoke('editor_loadouts', { platform: u.platform }).catch(() => [])])
-        .then(([list, loadouts]) => setStores({ platform: u.platform, list, loadouts })).catch(() => {});
+      setStores({ platform: u.platform, list: [], loadouts: [], hulls: [] });
+      Promise.all([invoke('editor_stores', { platform: u.platform }), invoke('editor_loadouts', { platform: u.platform }).catch(() => []),
+        invoke('editor_hulls', { platform: u.platform }).catch(() => [])])
+        .then(([list, loadouts, hulls]) => setStores({ platform: u.platform, list, loadouts, hulls })).catch(() => {});
     }
     const list = stores.platform === u.platform ? stores.list : [];
     const pubs = stores.platform === u.platform ? (stores.loadouts || []) : [];
@@ -1223,6 +1224,16 @@ function Editor() {
       ${pubSel}
       ${list.map((s) => nbr(s.group ? `${s.name} · ${s.group} ≤ ${s.capacity}` : s.name, countOf(s.key), (v) => setCount(s.key, v)))}`;
   };
+  // Lot P16.7: a named ship or submarine of the class (Le Terrible of the Triomphant class) gives
+  // the unit its name, one ship at a time; the published state is shown beside its name.
+  const hullSel = (u, i) => {
+    const hulls = stores.platform === u.platform ? (stores.hulls || []) : [];
+    if (!hulls.length) return null;
+    const cur = hulls.some((h) => h.name === u.name) ? u.name : '';
+    const label = (h) => [h.name, h.pennant, h.commissioned || '', h.status && h.status !== 'active' ? t(`ed.hull_${h.status}`) : ''].filter((s) => s !== '' && s != null).join(' · ');
+    return sel('ed.hull', cur, [['', t('ed.hull_none')], ...hulls.map((h) => [h.name, label(h)])],
+      (v) => change((x) => { if (v) { x.unit[i].name = v; x.unit[i].count = 1; } }));
+  };
   const unitRows = (d.unit || []).map((u, i) => {
       const key = `unit:${i}`;
       return html`${head(key, u.name, `${t(sideOf(u.side) ? 'side.red' : 'side.blue')} · ${u.platform}${(u.count || 1) > 1 ? ` ×${u.count}` : ''}`, () => change((x) => { x.unit.splice(i, 1); }))}
@@ -1232,6 +1243,7 @@ function Editor() {
           <label class="f wide"><span>${t('ed.platform')}</span><span class="row"><input value=${u.platform} onChange=${(e) => change((x) => { x.unit[i].platform = e.target.value; })} />
             <input class="q" placeholder=${t('ed.search')} onInput=${(e) => search('platform')(e.target.value)} /></span></label>
           ${found.what === 'platform' && found.list.length ? html`<div class="found wide">${found.list.map((p) => html`<button onClick=${() => { change((x) => { x.unit[i].platform = p.key; if (!x.unit[i].name || x.unit[i].name === t('ed.new_unit')) x.unit[i].name = p.name; }); setFound({ what: null, list: [] }); }}><b>${p.name}</b><small>${t(DOM_KEY[p.domain] || p.domain)} · ${p.detail} · ${p.key}</small></button>`)}</div>` : null}
+          ${hullSel(u, i)}
           ${nbr('ed.count', u.count ?? 1, (v) => change((x) => { x.unit[i].count = Math.max(1, v || 1); }))}
           ${sel('ed.base', u.base || '', [['', t('ed.no_base')], ...bases], (v) => change((x) => { x.unit[i].base = v; }))}
           ${posBtn(`unit:${i}:pos`, u.lat, u.lon)}
