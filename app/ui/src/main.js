@@ -1980,11 +1980,44 @@ function startPlans(map) {
     notice(t('intel.draw_hint'));
   });
   tauri.event.listen('editor_overlay', (e) => drawEditor(map, e.payload));
+  // Lot ED1: the editor stops a placement; Escape on the map tells the editor (below).
+  tauri.event.listen('editor_cancel', () => { if (PLANS.draw && PLANS.draw.editor) cancelDraw(); });
+  // Lot ED1: a unit, formation or base of the editor is selected by a click and moved by dragging.
+  map.on('mouseenter', 'editor_pt', () => { if (!PLANS.draw) map.getCanvas().style.cursor = 'move'; });
+  map.on('mouseleave', 'editor_pt', () => { if (!PLANS.draw) map.getCanvas().style.cursor = ''; });
+  map.on('mousedown', 'editor_pt', (e) => {
+    if (PLANS.draw || e.originalEvent.button !== 0) return;
+    const f = e.features && e.features[0];
+    if (!f || !f.properties.a) return;
+    e.preventDefault();
+    map.dragPan.disable();
+    const { a, i } = f.properties, start = e.point;
+    let moved = false, at = e.lngLat;
+    const feat = EDOV.features.find((x) => x.properties.a === a && x.properties.i === i);
+    const move = (m) => {
+      if (!moved && Math.hypot(m.point.x - start.x, m.point.y - start.y) < 4) return;
+      moved = true; at = m.lngLat;
+      if (feat) { feat.geometry.coordinates = [at.lng, at.lat]; const s = map.getSource('editor_ov'); if (s) s.setData({ type: 'FeatureCollection', features: EDOV.features }); }
+    };
+    map.on('mousemove', move);
+    map.once('mouseup', () => {
+      map.off('mousemove', move);
+      map.dragPan.enable();
+      BOX.justDone = true; setTimeout(() => { BOX.justDone = false; }, 300);
+      if (moved) tauri.event.emit('editor_picked', { tag: `${a}:${i}:pos`, lat: at.lat, lon: at.lng }).catch(() => {});
+      tauri.event.emit('editor_select', { arr: a, i }).catch(() => {});
+    });
+  });
   // Defect D8 of the manual: the points of the editor leave the map when the scenario is tried.
   tauri.event.listen('editor_test', (e) => { drawEditor(map, []); HOME.start_id(e.payload); });
   window.addEventListener('keydown', (e) => {
     if (!PLANS.draw) return;
-    if (e.key === 'Escape') { cancelDraw(); notice(t('mission.draw_cancelled')); return; }
+    if (e.key === 'Escape') {
+      const ed = PLANS.draw.editor;
+      cancelDraw(); notice(t('mission.draw_cancelled'));
+      if (ed) tauri.event.emit('editor_pick_cancelled', { tag: ed }).catch(() => {});
+      return;
+    }
     if (PLANS.draw.path) {
       if (e.key === 'Enter') { e.preventDefault(); finishPath(map); }
       if (e.key === 'Backspace') { e.preventDefault(); PLANS.draw.path.pop(); showPath(map, null); }
@@ -3844,14 +3877,18 @@ window.addEventListener('storage', (e) => {
 });
 
 /** What the scenario editor holds, on the map: bases, units, formations, zones (lot P9.10). */
+const EDOV = { features: [] };
 function drawEditor(map, features) {
-  const data = { type: 'FeatureCollection', features: features || [] };
+  EDOV.features = features || [];
+  const data = { type: 'FeatureCollection', features: EDOV.features };
   const colour = ['match', ['get', 's'], 1, '#e0705f', 2, '#c7a458', 3, '#a6b4c4', '#7fb0d8'];
   try {
     if (!map.getSource('editor_ov')) {
       map.addSource('editor_ov', { type: 'geojson', data });
       map.addLayer({ id: 'editor_zone', type: 'line', source: 'editor_ov', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'line-color': colour, 'line-width': 1.6, 'line-dasharray': [4, 2] } });
-      map.addLayer({ id: 'editor_line', type: 'line', source: 'editor_ov', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': colour, 'line-width': 2.2 } });
+      map.addLayer({ id: 'editor_line', type: 'line', source: 'editor_ov', filter: ['all', ['==', ['geometry-type'], 'LineString'], ['!=', ['get', 'k'], 'route']], paint: { 'line-color': colour, 'line-width': 2.2 } });
+      // Lot ED1: the route of a unit to its destination, thin and dashed.
+      map.addLayer({ id: 'editor_route', type: 'line', source: 'editor_ov', filter: ['==', ['get', 'k'], 'route'], paint: { 'line-color': colour, 'line-width': 1.2, 'line-dasharray': [2, 2], 'line-opacity': 0.8 } });
       map.addLayer({ id: 'editor_pt', type: 'circle', source: 'editor_ov', filter: ['==', ['geometry-type'], 'Point'],
         paint: { 'circle-radius': ['match', ['get', 'k'], 'base', 5, 'formation', 7, 6], 'circle-color': colour, 'circle-stroke-color': '#000', 'circle-stroke-width': 1, 'circle-opacity': 0.85 } });
       map.addLayer({ id: 'editor_lbl', type: 'symbol', source: 'editor_ov',

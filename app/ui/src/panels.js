@@ -1035,9 +1035,12 @@ function editorOverlay(d) {
   const f = [];
   const pt = (lon, lat, props) => f.push({ type: 'Feature', properties: props, geometry: { type: 'Point', coordinates: [lon, lat] } });
   const zone = (z, props) => { if (z) f.push({ type: 'Feature', properties: props, geometry: { type: 'Polygon', coordinates: [ringDeg(z.lon, z.lat, z.radius_km * 1000)] } }); };
-  for (const b of d.base || []) pt(b.lon, b.lat, { k: 'base', t: b.name, s: 2 });
-  for (const u of d.unit || []) if (u.lat != null && u.lon != null) pt(u.lon, u.lat, { k: 'unit', t: u.name, s: sideOf(u.side) });
-  for (const x of d.formation || []) pt(x.lon, x.lat, { k: 'formation', t: x.name, s: sideOf(x.side) });
+  // Lot ED1: each point names what it is (`a`, `i`) so that the map can select it and move it,
+  // and a unit or formation with a destination draws its route.
+  const route = (from, to, s) => { if (to) f.push({ type: 'Feature', properties: { k: 'route', t: '', s }, geometry: { type: 'LineString', coordinates: [[from.lon, from.lat], [to[1], to[0]]] } }); };
+  (d.base || []).forEach((b, i) => pt(b.lon, b.lat, { k: 'base', t: b.name, s: 2, a: 'base', i }));
+  (d.unit || []).forEach((u, i) => { if (u.lat != null && u.lon != null) { route(u, u.goto, sideOf(u.side)); pt(u.lon, u.lat, { k: 'unit', t: u.name, s: sideOf(u.side), a: 'unit', i }); } });
+  (d.formation || []).forEach((x, i) => { route(x, x.goto, sideOf(x.side)); pt(x.lon, x.lat, { k: 'formation', t: x.name, s: sideOf(x.side), a: 'formation', i }); });
   for (const o of d.objective || []) zone(o.zone, { k: 'objective', t: o.name, s: sideOf(o.side) });
   for (const m of d.mission || []) zone(m.zone, { k: 'mission', t: m.name, s: sideOf(m.side) });
   // Weather (lot P15.3b): fronts as lines, zones as outlines, at their place at the start.
@@ -1099,6 +1102,11 @@ function Editor() {
   const [stores, setStores] = useState({ platform: null, list: [] });
   const [open, setOpen] = useState(null);   // "unit:3", "objective:0"…
   const [scen, setScen] = useState(null);
+  // Lot ED1: the catalogue places units on the map (side of the next units, one or several).
+  const [placeSide, setPlaceSide] = useState('blue');
+  const [series, setSeries] = useState(false);
+  const [placing, setPlacing] = useState(null);
+  const [, redrawPh] = useState(0);
   const d = doc ? doc.data : null;
   const load = (id) => invoke('editor_open', { id: id || null }).then((x) => { setDoc(x); setDirty(false); setCheck(null); setOpen(null); setMsg(''); }).catch((e) => setMsg(`${t('ui.error')} ${e}`));
   // Asked from the home window or the STORM menu (P, 29/11/2026): 'new', a built-in id or a file.
@@ -1121,6 +1129,26 @@ function Editor() {
   useEffect(() => {
     const un = tauri.event.listen('editor_picked', (e) => {
       const p = e.payload, [arr, i, field] = p.tag.split(':');
+      // Lot ED1: a click on the map places the platform or ship chosen in the catalogue.
+      if (arr === 'new') {
+        const it = EDPLACE.item;
+        if (!it) return;
+        const last = !(it.series && !it.hull);
+        setDoc((x) => {
+          const c = structuredClone(x), units = (c.data.unit ||= []);
+          const names = new Set(units.map((u) => u.name));
+          let name = it.name;
+          if (!it.hull && names.has(name)) { let n = 2; while (names.has(`${it.name} ${n}`)) n += 1; name = `${it.name} ${n}`; }
+          units.push({ name, platform: it.platform, side: it.side, count: 1, delay_min: 0, lat: r4(p.lat), lon: r4(p.lon) });
+          // The card of the last unit placed opens (after this update).
+          if (last) { const k = `unit:${units.length - 1}`; setTimeout(() => { setTab('forces'); setOpen(k); }, 0); }
+          return c;
+        });
+        setDirty(true); setCheck(null);
+        if (it.series && !it.hull) { tauri.event.emitTo('main', 'editor_pick', { tag: 'new:0:pos', mode: 'point' }).catch(() => {}); return; }
+        EDPLACE.item = null; setPlacing(null);
+        return;
+      }
       setDoc((x) => {
         const c = structuredClone(x);
         // Weather fronts and zones (lot P15.3b) live under [weather].
@@ -1135,9 +1163,13 @@ function Editor() {
       });
       setDirty(true);
     });
+    // Lot ED1: a click on a unit, formation or base of the map opens it here; Escape on the map
+    // ends a placement.
+    const sel2 = tauri.event.listen('editor_select', (e) => { setTab('forces'); setOpen(`${e.payload.arr}:${e.payload.i}`); });
+    const stop = tauri.event.listen('editor_pick_cancelled', () => { EDPLACE.item = null; setPlacing(null); });
     const clear = () => tauri.event.emitTo('main', 'editor_overlay', []).catch(() => {});
     window.addEventListener('beforeunload', clear);
-    return () => { un.then((f) => f()); window.removeEventListener('beforeunload', clear); clear(); };
+    return () => { un.then((f) => f()); sel2.then((f) => f()); stop.then((f) => f()); window.removeEventListener('beforeunload', clear); clear(); };
   }, []);
   if (!d) return html`<div class="pane" id="editor"><div class="empty">${msg}</div></div>`;
 
@@ -1205,7 +1237,7 @@ function Editor() {
     }
     const list = stores.platform === u.platform ? stores.list : [];
     const pubs = stores.platform === u.platform ? (stores.loadouts || []) : [];
-    if (!list.length) return txt('ed.loadout', u.loadout, (v) => change((x) => { x.unit[i].loadout = v || null; }));
+    if (!list.length) return edDomain(u.platform) === 'aircraft' ? txt('ed.loadout', u.loadout, (v) => change((x) => { x.unit[i].loadout = v || null; })) : null;
     // Lot P10.107: a published configuration fixes the numbers; changing one number leaves it.
     const pub = !u.stores && u.loadout ? pubs.find((l) => l.key === u.loadout) : null;
     const countOf = (k) => { if (pub) { const it = pub.items.find((x) => x[0] === k); return it ? it[1] : 0; } const s = (u.stores || []).find((x) => x.weapon === k); return s ? s.count : (u.stores ? 0 : list.find((x) => x.key === k).default); };
@@ -1234,6 +1266,31 @@ function Editor() {
     return sel('ed.hull', cur, [['', t('ed.hull_none')], ...hulls.map((h) => [h.name, label(h)])],
       (v) => change((x) => { if (v) { x.unit[i].name = v; x.unit[i].count = 1; } }));
   };
+  // Lot ED1: the unit card shows only what applies to its domain (altitude and home base for an
+  // aircraft, depth for a submarine, no movement for an installation), with its picture.
+  const unitFields = (u, i) => {
+    const dk = edDomain(u.platform);
+    if (!u.platform) return html`<p class="note wide">${t('ed.choose_platform')}</p>`;
+    const air = dk === 'aircraft', sub = dk === 'subsurface', fixed = dk === 'facility';
+    const ph = PHOTO.get(u.platform, () => redrawPh((n) => n + 1));
+    return html`${ph ? html`<div class="f wide ed-ph"><img class="ed-photo photo-open" data-photo=${u.platform} src=${PHOTO.src(ph)} alt="" draggable="false" /></div>` : null}
+      ${nbr('ed.count', u.count ?? 1, (v) => change((x) => { x.unit[i].count = Math.max(1, v || 1); }))}
+      ${air ? sel('ed.base', u.base || '', [['', t('ed.no_base')], ...bases], (v) => change((x) => { x.unit[i].base = v; })) : null}
+      ${posBtn(`unit:${i}:pos`, u.lat, u.lon)}
+      ${air ? nbr('ed.alt', u.alt_m, (v) => change((x) => { x.unit[i].alt_m = v; }), 100) : null}
+      ${sub ? nbr('ed.depth', u.depth_m, (v) => change((x) => { x.unit[i].depth_m = v; }), 10) : null}
+      ${fixed ? null : nbr('ed.speed_kt', u.speed_kt, (v) => change((x) => { x.unit[i].speed_kt = v; }))}
+      ${fixed ? null : posBtn(`unit:${i}:goto`, u.goto ? u.goto[0] : null, u.goto ? u.goto[1] : null, 'point', 'ed.goto')}
+      ${nbr('ed.delay', u.delay_min, (v) => change((x) => { x.unit[i].delay_min = v ?? 0; }))}
+      ${sel('ed.roe', u.roe || '', [['', t('ed.default')], ['libres', t('btn.roe_free')], ['restreintes', t('btn.roe_tight')], ['tenues', t('btn.roe_hold')]], (v) => change((x) => { x.unit[i].roe = v; }))}
+      ${sel('ed.emcon', u.emcon || '', [['', t('ed.default')], ['silence', 'silence'], ['navigation', 'navigation'], ['radars', 'radars'], ['actif', 'actif']], (v) => change((x) => { x.unit[i].emcon = v; }))}
+      ${storeRows(u, i)}`;
+  };
+  const onPlace = (item) => {
+    EDPLACE.item = { ...item, side: placeSide, series };
+    setPlacing(item);
+    tauri.event.emitTo('main', 'editor_pick', { tag: 'new:0:pos', mode: 'point' }).catch(() => {});
+  };
   const unitRows = (d.unit || []).map((u, i) => {
       const key = `unit:${i}`;
       return html`${head(key, u.name, `${t(sideOf(u.side) ? 'side.red' : 'side.blue')} · ${u.platform}${(u.count || 1) > 1 ? ` ×${u.count}` : ''}`, () => change((x) => { x.unit.splice(i, 1); }))}
@@ -1244,17 +1301,7 @@ function Editor() {
             <input class="q" placeholder=${t('ed.search')} onInput=${(e) => search('platform')(e.target.value)} /></span></label>
           ${found.what === 'platform' && found.list.length ? html`<div class="found wide">${found.list.map((p) => html`<button onClick=${() => { change((x) => { x.unit[i].platform = p.key; if (p.hull) { x.unit[i].name = p.hull; x.unit[i].count = 1; } else if (!x.unit[i].name || x.unit[i].name === t('ed.new_unit')) x.unit[i].name = p.name; }); setFound({ what: null, list: [] }); }}><b>${p.hull ? `${p.name} ⚓` : p.name}</b><small>${t(DOM_KEY[p.domain] || p.domain)} · ${p.detail} · ${p.key}</small></button>`)}</div>` : null}
           ${hullSel(u, i)}
-          ${nbr('ed.count', u.count ?? 1, (v) => change((x) => { x.unit[i].count = Math.max(1, v || 1); }))}
-          ${sel('ed.base', u.base || '', [['', t('ed.no_base')], ...bases], (v) => change((x) => { x.unit[i].base = v; }))}
-          ${posBtn(`unit:${i}:pos`, u.lat, u.lon)}
-          ${nbr('ed.alt', u.alt_m, (v) => change((x) => { x.unit[i].alt_m = v; }), 100)}
-          ${nbr('ed.depth', u.depth_m, (v) => change((x) => { x.unit[i].depth_m = v; }), 10)}
-          ${nbr('ed.speed_kt', u.speed_kt, (v) => change((x) => { x.unit[i].speed_kt = v; }))}
-          ${posBtn(`unit:${i}:goto`, u.goto ? u.goto[0] : null, u.goto ? u.goto[1] : null, 'point', 'ed.goto')}
-          ${nbr('ed.delay', u.delay_min, (v) => change((x) => { x.unit[i].delay_min = v ?? 0; }))}
-          ${sel('ed.roe', u.roe || '', [['', t('ed.default')], ['libres', t('btn.roe_free')], ['restreintes', t('btn.roe_tight')], ['tenues', t('btn.roe_hold')]], (v) => change((x) => { x.unit[i].roe = v; }))}
-          ${sel('ed.emcon', u.emcon || '', [['', t('ed.default')], ['silence', 'silence'], ['navigation', 'navigation'], ['radars', 'radars'], ['actif', 'actif']], (v) => change((x) => { x.unit[i].emcon = v; }))}
-          ${storeRows(u, i)}
+          ${unitFields(u, i)}
         </div>` : null}`;
     });
     const formRows = (d.formation || []).map((f, i) => {
@@ -1290,7 +1337,10 @@ function Editor() {
           ${stockRows(b, i)}</div>` : null}`;
     });
     const add = (arr, item) => change((x) => { (x[arr] ||= []).push(item); setOpen(`${arr}:${x[arr].length - 1}`); });
-    body = html`<div class="lab sect">${t('ed.units')}<button class="mini" onClick=${() => add('unit', { name: t('ed.new_unit'), platform: '', side: 'blue', count: 1, delay_min: 0 })}>${t('ed.add')}</button></div>${unitRows}
+    const setSer = (v) => { setSeries(v); if (EDPLACE.item) EDPLACE.item.series = v; };
+    body = html`<${EdCatalogue} onPlace=${onPlace} placeSide=${placeSide} setPlaceSide=${setPlaceSide} series=${series} setSeries=${setSer} placing=${placing} />
+      ${placing ? html`<div class="cat-stop"><button class="mini" onClick=${() => { EDPLACE.item = null; setPlacing(null); tauri.event.emitTo('main', 'editor_cancel', {}).catch(() => {}); }}>${t('ed.place_stop')}</button></div>` : null}
+      <div class="lab sect">${t('ed.units')}<button class="mini" onClick=${() => add('unit', { name: t('ed.new_unit'), platform: '', side: 'blue', count: 1, delay_min: 0 })}>${t('ed.add')}</button></div>${unitRows}
       <div class="lab sect">${t('ed.formations')}<button class="mini" onClick=${() => add('formation', { name: t('ed.new_formation'), formation: '', side: 'blue', lat: 54.5, lon: 19.5, heading: 0, delay_min: 0, replace: [] })}>${t('ed.add')}</button></div>${formRows}
       <div class="lab sect">${t('ed.bases')}<button class="mini" onClick=${() => add('base', { name: t('ed.new_base'), lat: 54.5, lon: 19.5, elevation_m: 0 })}>${t('ed.add')}</button></div>${baseRows}`;
   } else if (tab === 'objectives') {

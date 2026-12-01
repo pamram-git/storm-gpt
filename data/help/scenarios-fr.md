@@ -6,7 +6,7 @@ Un scénario STORM est un fichier texte (TOML) qui décrit le théâtre au momen
 
 1. **Éditeurs → Éditeur de scénario.** La fenêtre s'ouvre sur un scénario vierge. Pour partir d'un exemple, onglet *Fichier* → « Partir d'un scénario… » → une copie d'un scénario intégré.
 2. **Général** : donnez un nom, une courte description (elle apparaît dans l'accueil et le briefing), la date et l'heure UTC de départ, puis la météo.
-3. **Forces** : « Ajouter » une unité, tapez quelques lettres dans « chercher dans la base… » (par exemple *F-16*, *Visby*, *Leopard*), choisissez la plateforme, réglez le camp, puis « Sur la carte » et cliquez sa position sur la carte. Recommencez pour le camp rouge.
+3. **Forces** : dans le **catalogue**, choisissez le camp, cherchez un matériel (par exemple *F-16*, *Visby*, *Terrible*), cliquez « Poser », puis cliquez sa position sur la carte. Recommencez pour le camp rouge.
 4. **Commandement** : mettez le camp rouge sous les ordres de l'IA (doctrine, profil, niveau), sinon il se contente d'exécuter ce que le scénario lui fait faire.
 5. **Fichier** : « Vérifier » (le scénario se construit-il ? combien d'unités ?), « Enregistrer », puis « Essayer » : une nouvelle simulation démarre sur votre scénario, en pause, avec son briefing.
 
@@ -30,7 +30,9 @@ Le scénario enregistré apparaît ensuite dans l'accueil, rubrique *Vos scénar
 
 ### Forces
 
-**Unités** (avions, hélicoptères, navires, sous-marins, véhicules isolés, sites) :
+**Catalogue** (v0.0.159) : tout le matériel de la base, avec sa photo, filtré par domaine (air, surface, sous-marins, terre, installations) et par pays, et cherché par nom, classe, nom de bâtiment ou numéro de coque. Une classe de navires ou de sous-marins déplie ses bâtiments nommés (Le Triomphant, Le Téméraire, Le Vigilant, Le Terrible…). Choisissez le **camp**, cliquez « **Poser** », puis cliquez sur la carte : l'unité est créée à cet endroit et sa fiche s'ouvre. **Poser en série** place plusieurs unités de suite (« Rafale M », « Rafale M 2 »…) ; Échap sur la carte ou « Arrêter de poser » y met fin. Sur la carte, **glissez** une unité, une formation ou une base pour la déplacer, et **cliquez-la** pour ouvrir sa fiche ; la route vers sa destination est tracée en pointillé.
+
+**Unités** (avions, hélicoptères, navires, sous-marins, véhicules isolés, sites) ; la fiche ne montre que ce qui s'applique au type (altitude et base de départ pour un aéronef, immersion pour un sous-marin, ni vitesse ni destination pour une installation), avec la photo du matériel :
 
 - **Plateforme** : cherchée dans la base de matériels par son nom ou sa classe. La clé (`dbs:surface:visby`) s'inscrit d'elle-même.
 - **Camp** : bleu (le joueur) ou rouge.

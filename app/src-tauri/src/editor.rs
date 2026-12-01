@@ -59,12 +59,17 @@ pub struct Found {
     /// Lot P16.7: a named ship of the class matched by the search (the unit takes its name).
     #[serde(skip_serializing_if = "Option::is_none")]
     hull: Option<String>,
+    /// Lot ED1: operating nations of a platform (ISO codes), for the catalogue's filter.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    nations: Vec<String>,
 }
 
 /// Platforms (by name or class), formations (by name or nation) or weapons (by name or kind, lot
-/// P10.98) of the base, 60 at most.
+/// P10.98) of the base, 60 at most (`limit`, up to 400, for the catalogue of lot ED1); platforms
+/// of a `nation` only when one is given.
 #[tauri::command(async)]
-pub fn editor_search(sim: tauri::State<'_, Sim>, what: String, query: String, domain: Option<String>) -> Result<Vec<Found>, String> {
+pub fn editor_search(sim: tauri::State<'_, Sim>, what: String, query: String, domain: Option<String>, nation: Option<String>, limit: Option<usize>) -> Result<Vec<Found>, String> {
+    let cap = limit.unwrap_or(60).clamp(1, 400);
     let base = sim.base().ok_or("engine not running")?;
     let q = query.trim().to_lowercase();
     let mut out = Vec::new();
@@ -73,25 +78,26 @@ pub fn editor_search(sim: tauri::State<'_, Sim>, what: String, query: String, do
         for w in &base.weapons {
             if !q.is_empty() && !w.name.to_lowercase().contains(&q) && !tx(&w.name).to_lowercase().contains(&q) && !w.kind.to_lowercase().contains(&q) && !w.key.contains(&q) { continue; }
             let mass = base.weapon_physics.get(&w.key).and_then(|x| x.mass.as_ref()).map(|m| format!(" · {:.0} kg", m.value)).unwrap_or_default();
-            out.push(Found { key: w.key.clone(), name: tx(&w.name), domain: "Weapon".into(), detail: format!("{}{mass}", w.kind), hull: None });
-            if out.len() >= 60 { break; }
+            out.push(Found { key: w.key.clone(), name: tx(&w.name), domain: "Weapon".into(), detail: format!("{}{mass}", w.kind), hull: None, nations: Vec::new() });
+            if out.len() >= cap { break; }
         }
         return Ok(out);
     }
     if what == "formation" {
         for f in &base.formations {
             if !q.is_empty() && !f.name.to_lowercase().contains(&q) && !tx(&f.name).to_lowercase().contains(&q) && f.nation.to_lowercase() != q { continue; }
-            out.push(Found { key: f.key.clone(), name: tx(&f.name), domain: "Ground".into(), detail: format!("{} · {}", f.nation, crate::ui::t("ed.vehicles", &[&f.members.len().to_string()])), hull: None });
-            if out.len() >= 60 { break; }
+            out.push(Found { key: f.key.clone(), name: tx(&f.name), domain: "Ground".into(), detail: format!("{} · {}", f.nation, crate::ui::t("ed.vehicles", &[&f.members.len().to_string()])), hull: None, nations: Vec::new() });
+            if out.len() >= cap { break; }
         }
     } else {
         for p in &base.platforms {
             let dom = format!("{:?}", p.domain);
             if domain.as_deref().is_some_and(|d| d != dom) { continue; }
+            if nation.as_deref().is_some_and(|n| !p.nations.iter().any(|x| x == n)) { continue; }
             let hulls = base.texts.hulls.get(&p.key).map(Vec::as_slice).unwrap_or_default();
             let class_hit = q.is_empty() || p.name.to_lowercase().contains(&q) || tx(&p.name).to_lowercase().contains(&q) || p.class.to_lowercase().contains(&q);
             if class_hit {
-                out.push(Found { key: p.key.clone(), name: tx(&p.name), domain: dom.clone(), detail: format!("{} · {}", p.class, p.nations.join(" ")), hull: None });
+                out.push(Found { key: p.key.clone(), name: tx(&p.name), domain: dom.clone(), detail: format!("{} · {}", p.class, p.nations.join(" ")), hull: None, nations: p.nations.clone() });
             }
             // Lot P16.7: the named ships of the class, by their name or pennant (searching
             // "Terrible" finds Le Terrible of the Triomphant class); all of them when the class
@@ -101,14 +107,26 @@ pub fn editor_search(sim: tauri::State<'_, Sim>, what: String, query: String, do
                     if !class_hit && !h.name.to_lowercase().contains(&q) && !h.pennant.to_lowercase().contains(&q) { continue; }
                     let mut detail = format!("{} · {}", tx(&p.name), p.nations.join(" "));
                     if !h.pennant.is_empty() { detail = format!("{} · {detail}", h.pennant); }
-                    out.push(Found { key: p.key.clone(), name: h.name.clone(), domain: dom.clone(), detail, hull: Some(h.name.clone()) });
-                    if out.len() >= 60 { break; }
+                    out.push(Found { key: p.key.clone(), name: h.name.clone(), domain: dom.clone(), detail, hull: Some(h.name.clone()), nations: p.nations.clone() });
+                    if out.len() >= cap { break; }
                 }
             }
-            if out.len() >= 60 { break; }
+            if out.len() >= cap { break; }
         }
     }
     Ok(out)
+}
+
+/// Nations of the base's platforms with their number of platforms, most first (lot ED1: the
+/// catalogue's nation filter).
+#[tauri::command(async)]
+pub fn editor_nations(sim: tauri::State<'_, Sim>) -> Result<Vec<(String, usize)>, String> {
+    let base = sim.base().ok_or("engine not running")?;
+    let mut n: std::collections::BTreeMap<String, usize> = std::collections::BTreeMap::new();
+    for p in &base.platforms { for c in &p.nations { *n.entry(c.clone()).or_default() += 1; } }
+    let mut v: Vec<(String, usize)> = n.into_iter().collect();
+    v.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+    Ok(v)
 }
 
 /// Named ships and submarines of a class (lot P16.7): the editor offers them as unit names, to

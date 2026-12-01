@@ -536,3 +536,31 @@ body.panel[data-compact="1"] #options .orow{padding:2px 12px}
 #product .obj-note.detected span{display:none}
 #product .img.far .obj-note span{display:none}
 #space .intel .lab .sub{margin-left:12px;color:var(--t4);font-size:11px}
+
+/* ---- Scenario editor catalogue (lot ED1) ---- */
+#editor .cat{border-bottom:1px solid var(--line);padding-bottom:6px}
+#editor .cat-bar{display:flex;gap:8px;padding:4px 14px}
+#editor .cat-bar input,#editor .cat-bar select{height:30px;padding:0 8px;background:var(--panel);color:var(--t0);border:1px solid var(--line2);font:inherit;font-size:13px;min-width:0}
+#editor .cat-q{flex:1}
+#editor .cat-bar select{flex:0 0 34%}
+#editor .cat-doms{display:flex;flex-wrap:wrap;gap:4px;padding:4px 14px}
+#editor .cat-doms button,#editor .cat-place .seg button{height:26px;padding:0 10px;background:none;color:var(--t3);border:1px solid var(--line2);font:inherit;font-size:12px;cursor:pointer}
+#editor .cat-doms button.on,#editor .cat-place .seg button.on{background:var(--raised);color:var(--t0);border-color:var(--act)}
+#editor .cat-place{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:4px 14px;font-size:12px;color:var(--t4)}
+#editor .cat-place .seg{display:flex;gap:0}
+#editor .cat-hint{margin:2px 14px 4px;color:var(--t4);font-size:12px}
+#editor .cat-hint.on{color:var(--act);font-weight:600}
+#editor .cat-stop{padding:0 14px 6px}
+#editor .cat-list{max-height:320px;overflow-y:auto;margin:0 14px;border:1px solid var(--line2);background:var(--panel)}
+#editor .cat-card{border-bottom:1px solid var(--line)}
+#editor .cat-card.on,#editor .cat-ship.on{background:var(--raised)}
+#editor .cat-row{display:flex;align-items:center;gap:10px;padding:6px 8px}
+#editor .cat-ph{width:72px;height:41px;object-fit:cover;flex:none;border:1px solid var(--line2);background:var(--bg)}
+#editor .cat-txt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13px;color:var(--t1)}
+#editor .cat-txt small{color:var(--t4);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#editor .cat-fold{align-self:flex-start;border:0;background:none;color:var(--t3);font:inherit;font-size:12px;padding:0;cursor:pointer}
+#editor .cat-ship{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 34px;border-top:1px solid var(--line);font-size:13px;color:var(--t1)}
+#editor .cat-ship small{color:var(--t4);font-size:12px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#editor .cat-anchor{color:var(--t4)}
+#editor .ed-ph{align-items:flex-start}
+#editor .ed-photo{width:240px;max-width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--line2);cursor:zoom-in}
