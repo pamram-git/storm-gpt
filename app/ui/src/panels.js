@@ -1242,7 +1242,7 @@ function Editor() {
           ${sideSel(u.side, (v) => change((x) => { x.unit[i].side = v; }))}
           <label class="f wide"><span>${t('ed.platform')}</span><span class="row"><input value=${u.platform} onChange=${(e) => change((x) => { x.unit[i].platform = e.target.value; })} />
             <input class="q" placeholder=${t('ed.search')} onInput=${(e) => search('platform')(e.target.value)} /></span></label>
-          ${found.what === 'platform' && found.list.length ? html`<div class="found wide">${found.list.map((p) => html`<button onClick=${() => { change((x) => { x.unit[i].platform = p.key; if (!x.unit[i].name || x.unit[i].name === t('ed.new_unit')) x.unit[i].name = p.name; }); setFound({ what: null, list: [] }); }}><b>${p.name}</b><small>${t(DOM_KEY[p.domain] || p.domain)} · ${p.detail} · ${p.key}</small></button>`)}</div>` : null}
+          ${found.what === 'platform' && found.list.length ? html`<div class="found wide">${found.list.map((p) => html`<button onClick=${() => { change((x) => { x.unit[i].platform = p.key; if (p.hull) { x.unit[i].name = p.hull; x.unit[i].count = 1; } else if (!x.unit[i].name || x.unit[i].name === t('ed.new_unit')) x.unit[i].name = p.name; }); setFound({ what: null, list: [] }); }}><b>${p.hull ? `${p.name} ⚓` : p.name}</b><small>${t(DOM_KEY[p.domain] || p.domain)} · ${p.detail} · ${p.key}</small></button>`)}</div>` : null}
           ${hullSel(u, i)}
           ${nbr('ed.count', u.count ?? 1, (v) => change((x) => { x.unit[i].count = Math.max(1, v || 1); }))}
           ${sel('ed.base', u.base || '', [['', t('ed.no_base')], ...bases], (v) => change((x) => { x.unit[i].base = v; }))}

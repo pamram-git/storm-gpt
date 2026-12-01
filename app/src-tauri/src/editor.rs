@@ -51,7 +51,15 @@ pub fn editor_open(id: Option<String>) -> Result<EditorDoc, String> {
 }
 
 #[derive(serde::Serialize)]
-pub struct Found { key: String, name: String, domain: String, detail: String }
+pub struct Found {
+    key: String,
+    name: String,
+    domain: String,
+    detail: String,
+    /// Lot P16.7: a named ship of the class matched by the search (the unit takes its name).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    hull: Option<String>,
+}
 
 /// Platforms (by name or class), formations (by name or nation) or weapons (by name or kind, lot
 /// P10.98) of the base, 60 at most.
@@ -65,7 +73,7 @@ pub fn editor_search(sim: tauri::State<'_, Sim>, what: String, query: String, do
         for w in &base.weapons {
             if !q.is_empty() && !w.name.to_lowercase().contains(&q) && !tx(&w.name).to_lowercase().contains(&q) && !w.kind.to_lowercase().contains(&q) && !w.key.contains(&q) { continue; }
             let mass = base.weapon_physics.get(&w.key).and_then(|x| x.mass.as_ref()).map(|m| format!(" · {:.0} kg", m.value)).unwrap_or_default();
-            out.push(Found { key: w.key.clone(), name: tx(&w.name), domain: "Weapon".into(), detail: format!("{}{mass}", w.kind) });
+            out.push(Found { key: w.key.clone(), name: tx(&w.name), domain: "Weapon".into(), detail: format!("{}{mass}", w.kind), hull: None });
             if out.len() >= 60 { break; }
         }
         return Ok(out);
@@ -73,15 +81,30 @@ pub fn editor_search(sim: tauri::State<'_, Sim>, what: String, query: String, do
     if what == "formation" {
         for f in &base.formations {
             if !q.is_empty() && !f.name.to_lowercase().contains(&q) && !tx(&f.name).to_lowercase().contains(&q) && f.nation.to_lowercase() != q { continue; }
-            out.push(Found { key: f.key.clone(), name: tx(&f.name), domain: "Ground".into(), detail: format!("{} · {}", f.nation, crate::ui::t("ed.vehicles", &[&f.members.len().to_string()])) });
+            out.push(Found { key: f.key.clone(), name: tx(&f.name), domain: "Ground".into(), detail: format!("{} · {}", f.nation, crate::ui::t("ed.vehicles", &[&f.members.len().to_string()])), hull: None });
             if out.len() >= 60 { break; }
         }
     } else {
         for p in &base.platforms {
             let dom = format!("{:?}", p.domain);
             if domain.as_deref().is_some_and(|d| d != dom) { continue; }
-            if !q.is_empty() && !p.name.to_lowercase().contains(&q) && !tx(&p.name).to_lowercase().contains(&q) && !p.class.to_lowercase().contains(&q) { continue; }
-            out.push(Found { key: p.key.clone(), name: tx(&p.name), domain: dom, detail: format!("{} · {}", p.class, p.nations.join(" ")) });
+            let hulls = base.texts.hulls.get(&p.key).map(Vec::as_slice).unwrap_or_default();
+            let class_hit = q.is_empty() || p.name.to_lowercase().contains(&q) || tx(&p.name).to_lowercase().contains(&q) || p.class.to_lowercase().contains(&q);
+            if class_hit {
+                out.push(Found { key: p.key.clone(), name: tx(&p.name), domain: dom.clone(), detail: format!("{} · {}", p.class, p.nations.join(" ")), hull: None });
+            }
+            // Lot P16.7: the named ships of the class, by their name or pennant (searching
+            // "Terrible" finds Le Terrible of the Triomphant class); all of them when the class
+            // itself matches.
+            if !q.is_empty() {
+                for h in hulls {
+                    if !class_hit && !h.name.to_lowercase().contains(&q) && !h.pennant.to_lowercase().contains(&q) { continue; }
+                    let mut detail = format!("{} · {}", tx(&p.name), p.nations.join(" "));
+                    if !h.pennant.is_empty() { detail = format!("{} · {detail}", h.pennant); }
+                    out.push(Found { key: p.key.clone(), name: h.name.clone(), domain: dom.clone(), detail, hull: Some(h.name.clone()) });
+                    if out.len() >= 60 { break; }
+                }
+            }
             if out.len() >= 60 { break; }
         }
     }
