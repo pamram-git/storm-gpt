@@ -1441,6 +1441,21 @@ function photo(key) {
   };
 }
 
+// The card is rebuilt at each refresh of its unit (about once a second). Its picture and general
+// information block is kept as it is while it does not change, so that the text can be scrolled
+// and read (P, 01/12/2026: the scroll bar jumped back to the top at each refresh).
+function setCard(el, head, fig, rest) {
+  let h = el.querySelector(':scope > .c-head'), f = el.querySelector(':scope > .c-fig'), r = el.querySelector(':scope > .c-rest');
+  if (!h || !f || !r) {
+    el.innerHTML = '<div class="c-head"></div><div class="c-fig"></div><div class="c-rest"></div>';
+    [h, f, r] = el.children;
+    f._html = null;
+  }
+  h.innerHTML = head;
+  if (f._html !== fig) { f.innerHTML = fig; f._html = fig; }
+  r.innerHTML = rest;
+}
+
 // General information of the platform (lot ML2, decision of P of 27/11/2026): a text of 2,000
 // characters at most just above the picture, in the language of the interface (English, then
 // French, as fallback), folded or unfolded as the player left it. Internal links
@@ -1622,9 +1637,9 @@ async function satCard(el, i) {
   row(t('sat.elements'), c.public ? t('sat.public', c.elements_date) : t('sat.classified'));
   const passes = c.passes.map((p) => `<li class="on">${hm(p.aos)} → ${p.open ? t('space.always') : hm(p.los)} <i>${Math.round(p.max_elev)}°</i></li>`).join('');
   const ph = photo(c.system);
-  el.innerHTML = ident(c.name, c.system_name, c.side === 1 ? 1 : 0, ph.thumb) + ph.figure + `<table>${rows.join('')}</table>`
+  setCard(el, ident(c.name, c.system_name, c.side === 1 ? 1 : 0, ph.thumb), ph.figure, `<table>${rows.join('')}</table>`
     + `<div class="lab">${t(c.above ? 'sat.above' : 'sat.next')}</div>${passes ? `<ul class="sensors">${passes}</ul>` : `<div class="empty">${t('sat.no_pass')}</div>`}`
-    + `<div class="note">${t('sat.note')}</div>`;
+    + `<div class="note">${t('sat.note')}</div>`);
 }
 
 async function refreshCard() {
@@ -1739,7 +1754,7 @@ async function refreshCard() {
     // A slider being dragged is not redrawn under the pointer.
     if (CARD.sliding) return;
     const ph = photo(u.platform_key);
-    el.innerHTML = ident(m.name, m.platform || '', m.side, ph.thumb) + ph.figure + `<table>${rows.join('')}</table>${gauge}${state}<div class="ctl">${why}${atk}${conduct}${roe}${emcon}</div>`;
+    setCard(el, ident(m.name, m.platform || '', m.side, ph.thumb), ph.figure, `<table>${rows.join('')}</table>${gauge}${state}<div class="ctl">${why}${atk}${conduct}${roe}${emcon}</div>`);
     // Lot P9.7: F5/F8 (weapons), F9 (sensors), F10 (state) open the card on that block.
     if (CARD.focus) {
       const want = CARD.focus; CARD.focus = null;
