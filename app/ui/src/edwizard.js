@@ -148,7 +148,7 @@ function EdTimeline({ d, change, go }) {
   const units0 = (d.unit || []).filter((u) => !(u.delay_min > 0)).length;
   const last = Math.max(60, endMin || 0, ...rows.map((r) => r.min));
   const span = Math.ceil((last * 1.1) / 60) * 60;
-  const W = 600, L = 150, R = 12, RH = 22, H = 30 + (rows.length + 1) * RH + 10;
+  const W = 600, L = 150, R = 26, RH = 22, H = 30 + (rows.length + 1) * RH + 10;
   const x = (m) => L + (m / span) * (W - L - R);
   const minOf = (px) => Math.max(0, Math.min(span, Math.round(((px - L) / (W - L - R)) * span / 5) * 5));
   const start = Date.parse(d.scenario.start);

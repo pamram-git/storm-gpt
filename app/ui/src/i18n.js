@@ -11,6 +11,12 @@ function t(key, ...args) {
   return s;
 }
 
+/** The AI's doctrine, profile and level of a scenario summary in words (raw keys otherwise). */
+function aiWords(doc, prof, diff) {
+  const w = (k, v) => (v ? (I18N.dict[k] != null ? t(k) : v) : '—');
+  return [w(doc === 'russie' ? 'ed.russia' : 'ai.doctrine.nato', doc), w(`ed.prof_${prof}`, prof), w(`ed.diff_${diff}`, diff)];
+}
+
 /** An engine message (`@key|arg|~key…`) in words; other text unchanged. */
 function tm(s) {
   if (typeof s !== 'string' || s[0] !== '@') return s;

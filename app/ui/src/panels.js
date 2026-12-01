@@ -786,7 +786,7 @@ function Briefing() {
     <div class="lab sect">${t('brief.forces')}</div>
     <div class="kv">${dom.map(([k, n]) => html`<span>${t(k)}</span><b>${n}</b>`)}</div>
     ${s && s.ai.length ? html`<div class="lab sect">${t('brief.enemy')}</div>
-      ${s.ai.map(([sd, doc, prof, diff]) => html`<p>${t('home.ai_line', side(sd), doc, prof || '—', diff || '—')}</p>`)}` : null}
+      ${s.ai.map(([sd, doc, prof, diff]) => html`<p>${t('home.ai_line', side(sd), ...aiWords(doc, prof, diff))}</p>`)}` : null}
     ${w ? html`<div class="lab sect">${t('home.weather_h')}</div><p>${t('home.weather', w[0] != null ? String(Math.round(w[0])).padStart(3, '0') : '—', w[1] != null ? Math.round(w[1]) : '—',
       w[2] != null ? Math.round(w[2] * 8) : '—', w[3] != null ? fmtNum(w[3]) : '—', w[4] != null ? Math.round(w[4]) : '—')}</p>` : null}
     ${real ? html`<div class="lab sect">${t('brief.realism')}</div><p>${t('opt.current', t(`opt.nets_${real.nets}`), t(`opt.delays_${real.delays}`), t(real.reflexes ? 'opt.on' : 'opt.off'), t(real.space ? 'opt.on' : 'opt.off'), t(real.intel_delay === 'none' ? 'opt.intel_delay_none' : 'opt.intel_delay_priority'), t(real.geopolitics ? 'opt.on' : 'opt.off')).replace(/^[^:]*:\s*/, '')}</p>` : null}
@@ -1331,7 +1331,7 @@ function Editor() {
   const zoneBtns = (tag, z) => {
     const poly = z && (z.polygon || []).length >= 3;
     return html`<span class="f pos wide"><span>${t('ed.zone')}</span>
-      <button onClick=${() => pick(tag, 'zone')}>${t('ed.zone_circle')}</button><button onClick=${() => pick(tag.replace(/:zone$/, ':zpoly'), 'polygon')}>${t('ed.zone_polygon')}</button>
+      <span class="row zbtns"><button onClick=${() => pick(tag, 'zone')}>${t('ed.zone_circle')}</button><button onClick=${() => pick(tag.replace(/:zone$/, ':zpoly'), 'polygon')}>${t('ed.zone_polygon')}</button></span>
       <small>${!z ? t('ed.none') : poly ? t('ed.zone_poly_n', z.polygon.length) : `${fmtNum(z.lat, 3)}° ${fmtNum(z.lon, 3)}° · ${fmtNum(z.radius_km, 1)} km`}</small></span>`;
   };
   const circleOf = (z) => (z && !(z.polygon || []).length ? z : null);
@@ -1549,13 +1549,13 @@ function Editor() {
     const add = (arr, item) => change((x) => { (x[arr] ||= []).push(item); setOpen(`${arr}:${x[arr].length - 1}`); });
     const setSer = (v) => { setSeries(v); if (EDPLACE.item) EDPLACE.item.series = v; };
     body = html`<${EdCatalogue} onPlace=${onPlace} placeSide=${placeSide} setPlaceSide=${setPlaceSide} series=${series} setSeries=${setSer} placing=${placing} />
-      ${placing ? html`<div class="cat-stop"><button class="mini" onClick=${() => { EDPLACE.item = null; EDPASTE.what = null; setPlacing(null); tauri.event.emitTo('main', 'editor_cancel', {}).catch(() => {}); }}>${t('ed.place_stop')}</button></div>` : null}
-      ${tplBox}
-      <div class="lab sect">${t('ed.oob')}<span class="oob-tools"><label class="ck" title=${t('ed.ranges_tip')}><input type="checkbox" checked=${showRange} onChange=${(e) => { setShowRange(e.target.checked); OPTS.write('ed_ranges', e.target.checked ? '1' : '0'); }} />${t('ed.ranges')}</label>
+      <div>${placing ? html`<div class="cat-stop"><button class="mini" onClick=${() => { EDPLACE.item = null; EDPASTE.what = null; setPlacing(null); tauri.event.emitTo('main', 'editor_cancel', {}).catch(() => {}); }}>${t('ed.place_stop')}</button></div>` : null}</div>
+      <div class="ed-sec">${tplBox}</div>
+      <div class="ed-sec"><div class="lab sect">${t('ed.oob')}<span class="oob-tools"><label class="ck" title=${t('ed.ranges_tip')}><input type="checkbox" checked=${showRange} onChange=${(e) => { setShowRange(e.target.checked); OPTS.write('ed_ranges', e.target.checked ? '1' : '0'); }} />${t('ed.ranges')}</label>
         <button class="mini" title=${t('ed.ruler_tip')} onClick=${() => tauri.event.emitTo('main', 'menu', 'act:ruler').catch(() => {})}>${t('ed.ruler')}</button><button class="mini" onClick=${act.all} title="Ctrl+A">${t('ed.select_all')}</button><button class="mini" onClick=${() => add('unit', { name: t('ed.new_unit'), platform: '', side: placeSide, count: 1, delay_min: 0 })}>${t('ed.add')}</button></span></div>
-      ${selBar}${oob}
-      <div class="lab sect">${t('ed.formations')}<button class="mini" onClick=${() => add('formation', { name: t('ed.new_formation'), formation: '', side: 'blue', lat: 54.5, lon: 19.5, heading: 0, delay_min: 0, replace: [] })}>${t('ed.add')}</button></div>${formRows}
-      <div class="lab sect">${t('ed.bases')}<button class="mini" onClick=${() => add('base', { name: t('ed.new_base'), lat: 54.5, lon: 19.5, elevation_m: 0 })}>${t('ed.add')}</button></div>${baseRows}`;
+      ${selBar}${oob}</div>
+      <div class="ed-sec"><div class="lab sect">${t('ed.formations')}<button class="mini" onClick=${() => add('formation', { name: t('ed.new_formation'), formation: '', side: 'blue', lat: 54.5, lon: 19.5, heading: 0, delay_min: 0, replace: [] })}>${t('ed.add')}</button></div>${formRows}</div>
+      <div class="ed-sec"><div class="lab sect">${t('ed.bases')}<button class="mini" onClick=${() => add('base', { name: t('ed.new_base'), lat: 54.5, lon: 19.5, elevation_m: 0 })}>${t('ed.add')}</button></div>${baseRows}</div>`;
   } else if (tab === 'map') {
     // Lot ED3: what is drawn on the map besides units: routes flown by the patrols, minefields,
     // GNSS and satellite-communications jamming zones. Each is drawn with the mouse.

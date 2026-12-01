@@ -1332,6 +1332,7 @@
 "wiz.obj_deny_air" = "Bleu interdit l'espace aérien de la zone"
 "wiz.obj_destroy_sea" = "Bleu détruit les forces ennemies de la zone"
 "wiz.obj_endure" = "Bleu tient jusqu'à la fin"
+"wiz.obj_endure_blue" = "Bleu tient jusqu'à la fin"
 "wiz.hours" = "Durée (heures)"
 "wiz.end_objectives" = "Finir quand les objectifs d'un camp sont tranchés"
 "wiz.goals_note" = "Zone de 30 km au centre du théâtre, à redessiner (cercle ou polygone) dans l'onglet Objectifs."

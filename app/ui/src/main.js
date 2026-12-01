@@ -1815,13 +1815,19 @@ function ring(lon, lat, r) {
   return pts;
 }
 
+/** A mission's outline: its polygon when the scenario drew one (lot ED3 bis), its circle otherwise. */
+function zoneRing(m, radius) {
+  if (m.poly && m.poly.length > 2) { const r = m.poly.map(([la, lo]) => [lo, la]); r.push(r[0]); return r; }
+  return ring(m.lon, m.lat, radius);
+}
+
 function drawAi(v) {
   const map = SIM.map;
   if (!map || !map.getSource) return;
   const fc = (a) => ({ type: 'FeatureCollection', features: a });
   // The player's own missions have their layer (lot P9.4).
   if (v) v = { ...v, missions: v.missions.filter((m) => m.side !== 0) };
-  const zones = v ? v.missions.map((m) => ({ type: 'Feature', properties: { c: SIDE_C()[m.side] || '#ccc', t: `${m.label} · ${m.units}` }, geometry: { type: 'Polygon', coordinates: [ring(m.lon, m.lat, m.radius)] } })) : [];
+  const zones = v ? v.missions.map((m) => ({ type: 'Feature', properties: { c: SIDE_C()[m.side] || '#ccc', t: `${m.label} · ${m.units}` }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius)] } })) : [];
   const labels = v ? v.missions.map((m) => ({ type: 'Feature', properties: { c: SIDE_C()[m.side] || '#ccc', t: `${m.name} (${m.units})` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } })) : [];
   try {
     if (!map.getSource('ai_zones')) {
@@ -1847,7 +1853,7 @@ function drawPlans(v) {
   if (!map || !map.getSource) return;
   const fc = (a) => ({ type: 'FeatureCollection', features: a });
   const act = v ? v.missions.filter((m) => m.state === 'active' && m.radius_km > 0) : [];
-  const zones = act.map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [ring(m.lon, m.lat, m.radius_km * 1000)] } }));
+  const zones = act.map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
   const labels = act.map((m) => ({ type: 'Feature', properties: { t: `${m.name} · ${t(m.kind)} (${m.units.length})` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } }));
   const c = SIDE_C()[0] || '#86a6bf';
   // Lot P10.96: zones searched by the player's loitering munitions, dashed.
@@ -3794,7 +3800,7 @@ const HOME = {
   detail(e) {
     const s = e.summary;
     if (!s) return `<p class="hm-err">${esc(e.error)}</p>`;
-    const ai = s.ai.map(([side, doc, prof, diff]) => t('home.ai_line', t(SIDE_KEY[side] || 'side.red'), doc, prof || '—', diff || '—'));
+    const ai = s.ai.map(([side, doc, prof, diff]) => t('home.ai_line', t(SIDE_KEY[side] || 'side.red'), ...aiWords(doc, prof, diff)));
     const w = s.weather;
     const wline = w ? t('home.weather', w[0] != null ? String(Math.round(w[0])).padStart(3, '0') : '—', w[1] != null ? Math.round(w[1]) : '—',
       w[2] != null ? Math.round(w[2] * 8) : '—', w[3] != null ? fmtNum(w[3]) : '—', w[4] != null ? Math.round(w[4]) : '—') : '';

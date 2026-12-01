@@ -640,3 +640,14 @@ body.panel[data-compact="1"] #options .orow{padding:2px 12px}
 #editor .tl-end line{stroke:#e0705f;stroke-width:1.5;stroke-dasharray:4 3}
 #editor .tl-end rect{fill:#e0705f;cursor:ew-resize}
 #editor .tl-end text{fill:#e0705f;font-size:10px}
+/* Header of the editor (found on screen, 01/12/2026): buttons at their own height, centred. */
+body.panel #editor > .hd{align-items:center}
+#editor > .hd button{line-height:normal}
+#editor > .hd .ed-pill{height:22px;padding:0 9px}
+#editor > .hd .ed-hist{display:flex;align-items:center}
+#editor > .hd .ed-pill{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font:inherit;font-size:12px;font-weight:600;line-height:1}
+#editor .oob-bar .tools input.q{flex:1;min-width:220px;height:28px;padding:0 8px;background:var(--panel);color:var(--t0);border:1px solid var(--line2);font:inherit;font-size:13px}
+#editor .zbtns{display:flex;gap:6px}
+#editor .grid > .note.wide{grid-column:1/-1}
+#editor .grid > .lab.sect.wide{grid-column:1/-1}
+#editor .ed-trial-t th{font:inherit;font-size:12px;font-weight:600;text-align:left}

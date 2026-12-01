@@ -109,7 +109,7 @@ Des ordres permanents donnés dès le départ à des unités nommées, comme le 
 
 L'IA crée elle-même ses missions si elle commande un camp : les missions du scénario servent surtout au camp rouge scripté et à préparer le camp bleu.
 
-**Mission différée** (v0.0.48) : dans le fichier, `delay_min = 30` sur une mission ne la donne à ses unités qu'au bout de 30 minutes ; un avion parti de sa base l'attend au sol. Pas encore dans l'éditeur.
+**Mission différée** (v0.0.48) : `delay_min = 30` sur une mission ne la donne à ses unités qu'au bout de 30 minutes ; un avion parti de sa base l'attend au sol. Dans l'éditeur, on règle ce délai en glissant le repère de la mission dans l'onglet Chronologie (v0.0.162).
 
 ### Commandement
 
@@ -139,13 +139,13 @@ L'IA crée elle-même ses missions si elle commande un camp : les missions du sc
 
 Quelques éléments du format ne se règlent qu'à la main dans le fichier (ils sont conservés quand on ouvre et réenregistre un scénario) :
 
-- les **itinéraires** nommés (`[[route]]`), suivis en boucle par une unité (`patrol`) ou une seule fois (`route`, un couloir de transit), quel que soit le matériel ;
-- les **zones météo** qui évoluent pendant la simulation (`[[weather.zone]]`) ;
 - le **renseignement initial** de l'IA (`[[ai.intel]]` : ce qu'elle croit savoir de l'ennemi au départ) ;
 - les **batteries** de défense aérienne (`[[battery]]`) et les **postes de commandement** (`post` dans `[[command]]`) ;
-- (les **stocks de munitions des bases** se règlent désormais dans l'onglet Forces, fiche de chaque base : *Stock de munitions*, recherche d'une munition par son nom) ;
 - le remplacement de véhicules dans une formation (`replace`) ;
-- les **cibles planifiées** (`[[planned_target]]`, v0.0.49, voir plus bas).
+- les **cibles planifiées** (`[[planned_target]]`, v0.0.49, voir plus bas) ;
+- les étapes de la météo au-delà de la première, la règle des armes spatiales (`[space] roe`) et la géopolitique (`[geopolitics]`).
+
+Depuis les v0.0.161 et v0.0.162, les itinéraires, les zones météo et les fronts, les champs de mines, les zones de brouillage, les zones en polygone et le délai d'une mission (onglet Chronologie) se règlent dans l'éditeur.
 
 Les commentaires écrits à la main dans un fichier (lignes commençant par `#`) ne sont pas repris quand l'éditeur le réenregistre.
 

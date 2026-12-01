@@ -1973,7 +1973,7 @@ pub fn sim_contacts(sim: tauri::State<'_, Sim>) -> Result<Vec<ContactRow>, Strin
 }
 
 #[derive(serde::Serialize)]
-pub struct MissionView { side: u8, name: String, label: String, state: String, lon: f64, lat: f64, radius: f64, units: usize }
+pub struct MissionView { side: u8, name: String, label: String, state: String, lon: f64, lat: f64, radius: f64, units: usize, poly: Option<Vec<[f64; 2]>> }
 
 #[derive(serde::Serialize)]
 pub struct DecisionView { tick: u64, side: u8, level: String, text: String }
@@ -1991,7 +1991,7 @@ pub fn sim_ai(sim: tauri::State<'_, Sim>, god: bool) -> Result<AiView, String> {
         let shown = |side: u8| god || (side == PLAYER_SIDE && !sides.contains(&side));
         let missions = e.missions().values().filter(|m| m.state == MissionState::Active && shown(m.side)).filter_map(|m| {
             let z = m.kind.zone().or_else(|| m.legs.keys().filter_map(|id| e.unit(*id)).next().map(|u| storm_core::engine::missions::Zone { lat: u.lat, lon: u.lon, radius: 5_000.0 }))?;
-            Some(MissionView { side: m.side, name: crate::names::tx(&m.name), label: t(m.kind.label(), &[]), state: "active".into(), lon: z.lon / DEG, lat: z.lat / DEG, radius: z.radius, units: m.legs.len() })
+            Some(MissionView { side: m.side, name: crate::names::tx(&m.name), label: t(m.kind.label(), &[]), state: "active".into(), lon: z.lon / DEG, lat: z.lat / DEG, radius: z.radius, units: m.legs.len(), poly: mission_poly(e, m.id) })
         }).collect();
         let decisions = if god {
             e.decisions().iter().rev().take(80).rev().map(|d| DecisionView { tick: d.tick.0, side: d.side, level: format!("{:?}", d.level), text: storm_scenario::i18n::msg(lang(), &d.text) }).collect()
@@ -2534,6 +2534,11 @@ pub fn sim_mission_cancel(sim: tauri::State<'_, Sim>, seq: u32, id: u32) -> Resu
     sim.send(Ctl::Order(seq, Command::CancelMission { id }))
 }
 
+/// A mission's polygon in degrees (lat, lon), if the scenario drew one (lot ED3 bis).
+fn mission_poly(e: &storm_core::engine::Engine, id: u32) -> Option<Vec<[f64; 2]>> {
+    e.shapes().missions.get(&id).map(|p| p.iter().map(|&(la, lo)| [la / DEG, lo / DEG]).collect())
+}
+
 #[derive(serde::Serialize)]
 pub struct PlanMission {
     id: u32,
@@ -2544,6 +2549,8 @@ pub struct PlanMission {
     lat: f64,
     lon: f64,
     radius_km: f64,
+    /// Outline (degrees, lat lon) when the scenario gave the zone as a polygon (lot ED3 bis).
+    poly: Option<Vec<[f64; 2]>>,
     alt: Option<f64>,
     /// Escort: the mission it escorts.
     lead: Option<u32>,
@@ -2596,7 +2603,7 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
             PlanMission {
                 id: m.id, name: crate::names::tx(&m.name), kind: m.kind.label().into(),
                 state: match m.state { S::Active => "active", S::Done => "done", S::Failed => "failed", S::Cancelled => "cancelled" }.into(),
-                lat: z.map_or(0.0, |z| z.lat / DEG), lon: z.map_or(0.0, |z| z.lon / DEG), radius_km: z.map_or(0.0, |z| z.radius / 1000.0), alt, lead: match m.kind { K::Escort { lead } => Some(lead), _ => None },
+                lat: z.map_or(0.0, |z| z.lat / DEG), lon: z.map_or(0.0, |z| z.lon / DEG), radius_km: z.map_or(0.0, |z| z.radius / 1000.0), poly: mission_poly(e, m.id), alt, lead: match m.kind { K::Escort { lead } => Some(lead), _ => None },
                 units: m.legs.keys().map(|u| u.0).collect(), had: m.had,
             }
         }).collect();

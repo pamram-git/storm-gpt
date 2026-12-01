@@ -1332,6 +1332,7 @@
 "wiz.obj_deny_air" = "Blue denies the zone's airspace"
 "wiz.obj_destroy_sea" = "Blue destroys the enemy forces in the zone"
 "wiz.obj_endure" = "Blue holds out until the end"
+"wiz.obj_endure_blue" = "Blue holds out until the end"
 "wiz.hours" = "Duration (hours)"
 "wiz.end_objectives" = "End when the objectives of a side are decided"
 "wiz.goals_note" = "30 km zone at the centre of the theatre, to redraw (circle or polygon) in the Objectives tab."
