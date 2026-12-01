@@ -358,7 +358,7 @@ function toggleTheme(){ state.theme = document.documentElement.getAttribute('dat
 function renderNav(){
   const cur=route().parts; const c0=cur[0]||'', c1=cur[1]||'';
   const item=(href,lab,n,active)=>`<a class="item ${active?'active':''}" href="${href}">${esc(lab)}<span class="n">${n!=null?n:''}</span></a>`;
-  let h=`<h1><svg viewBox="-40 -40 2009 312" role="img" aria-label="STORM"><path d="__LOGO__" fill="currentColor" fill-rule="evenodd"/></svg><span>Base DBS</span></h1><div class="sub">storm-dbs ${esc(D.meta.commit||'')} · storm-tools ${esc(D.meta.tools)}</div>`;
+  let h=`<h1><svg viewBox="-40 -140 2009 412" role="img" aria-label="STORM ENGINE"><path d="__LOGO__" fill="currentColor" fill-rule="evenodd"/></svg><span>Base DBS</span></h1><div class="sub">storm-dbs ${esc(D.meta.commit||'')} · storm-tools ${esc(D.meta.tools)}</div>`;
   h+=`<form onsubmit="go(['search'],{q:this.q.value.trim()});return false" style="margin:0 0 10px"><input name="q" placeholder="Chercher partout…" value="${esc(c0==='search'?(route().params.q||''):'')}"></form>`;
   h+=item('#/','Vue d’ensemble',null,!c0);
   let g='';
