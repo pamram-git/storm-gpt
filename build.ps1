@@ -48,30 +48,30 @@ $Versions = 'P:\Mes projets\claude\STORM\versions'
 # Lot P16.2 (01/12/2026): 38 French platforms added to the base renumber the platform indices serialised in every
 # fingerprint (outputs identical line for line), and the rotorcraft fuel fraction moves the Dauphin's fuel in groupe-aeronaval.
 $BenchHash = '212722c3450212c3'
-$DemoHash = 'f9b977d5a36bfbfd'
+$DemoHash = '2d03f1b390345754'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 $ScenarioHashes = [ordered]@{
-  'crepuscule-baltique' = '23393ceedda01a57'; 'espace-baltique' = 'fb896d1a6958590f'; 'frappe-antinavire' = '261e7e8f677c84b1'; 'frappe-mixte' = 'f2047be060505b2c'
-  'groupe-aeronaval' = 'eec689d86603f24f'; 'ia-kaliningrad' = '1402cddc6c6782cc'; 'raid-baltique' = '83b9b6d0470d69bf'
-  'raid-sebastopol' = 'dcca477ca7947ab1'; 'reseaux-baltique' = '86573133bd1efdfe'; 'suwalki-bataillon' = '38b98b9e6f07c014'
-  'test-ia-contre-ia' = 'fc3943f93981765a'; 'tempete-baltique' = '2adb4ce1963a63d3'; 'crise-baltique' = '64b4810cc1847749'
+  'crepuscule-baltique' = 'ccb56d36f25d3d0e'; 'espace-baltique' = '1b74940244d20d1d'; 'frappe-antinavire' = 'dd88f7a66756df0d'; 'frappe-mixte' = '1ce9f27c5c05db30'
+  'groupe-aeronaval' = '3011c370b22dce74'; 'ia-kaliningrad' = '76d1d7db050fc61a'; 'raid-baltique' = 'afaf0c44825dbe77'
+  'raid-sebastopol' = '4042adb053e3d6ab'; 'reseaux-baltique' = 'bc0267428e8674a3'; 'suwalki-bataillon' = '3435e90c2577c1ea'
+  'test-ia-contre-ia' = 'a8e68eafda881142'; 'tempete-baltique' = '7c68fd17cd8e2cbe'; 'crise-baltique' = '5745ccacc42645cd'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = 'e1753a92cdb30372'; 'espace-baltique' = '8b6a957dfe8bbe6c'; 'tempete-baltique' = '7cd5eafeec83f843'; 'raid-sebastopol' = '6b22c1f461d90a0c' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '8f3270fe6a1831bf'; 'espace-baltique' = '2b9cc1235f0e9a26'; 'tempete-baltique' = '2b66f7bb4153f046'; 'raid-sebastopol' = '9bb03d636e1e9c28' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
-$IntelHash = '70c6cec81614c40c'
+$IntelHash = 'd851a6fa1258c1ba'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).
-$GnssHash = '6521731296fac79d'
+$GnssHash = 'fd37b044cdaed5d0'
 # Satellite communications jamming (lot P11.6.i): MQ-9A and three Magura against a Tirada-2 (storm satcom-demo).
-$SatcomHash = '67558ebb64d31788'
+$SatcomHash = '077a310238246c70'
 # Early warning of ballistic launches (lot P11.7): Iskander against a Patriot battery, 4 seeds (storm warning-demo).
-$WarningHash = '091faf155dacf5c8'
+$WarningHash = 'e304ec9b8ed6b221'
 # Counter-space (lot P11.8): Nudol, Peresvet and Tirada-2S against blue imaging requests, three rules (storm counterspace-demo).
-$CounterHash = 'd7172efdef216bb5'
+$CounterHash = 'd53a25dfd817e405'
 # End-of-lot demonstration of P11 (lot P11.10): scenario espace-baltique, space on and off (storm space-demo).
-$SpaceDemoHash = 'ad2a12653dc056c0'
+$SpaceDemoHash = '07a621e7b6d7ce19'
 # End-of-lot demonstration of P12 (lot P12.8): scenario crise-baltique, 8 h, scripted blue against the AI (storm geo-demo).
-$GeoDemoHash = 'dddeda124743709b'
+$GeoDemoHash = '28b27ec884ed1b95'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 function Run($exe, [string[]]$arguments) {
