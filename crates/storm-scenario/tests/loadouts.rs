@@ -28,7 +28,10 @@ fn every_published_configuration_loads() {
     for p in &b.platforms {
         let Some(ph) = b.physics.get(&p.key) else { continue };
         for l in &ph.loadouts {
-            let got = ready(&one(&p.key, &l.key), &b);
+            // Lot P16.8: a configuration used by some nations only is loaded by a unit of one of them.
+            let mut text = one(&p.key, &l.key);
+            if let Some(n) = b.nation_limits.get(&p.key).and_then(|m| m.loadouts.get(&l.key)).and_then(|n| n.first()) { text.push_str(&format!("nation = \"{n}\"\n")); }
+            let got = ready(&text, &b);
             for (w, c) in &l.items {
                 let name = &b.weapons.iter().find(|x| x.key == *w).unwrap().name;
                 assert!(got.iter().any(|(g, k)| g == name && k == c), "{} « {} »: {name} ×{c} in {got:?}", p.name, l.name);
@@ -37,6 +40,20 @@ fn every_published_configuration_loads() {
         }
     }
     assert!(n >= 10, "{n} configurations");
+}
+
+#[test]
+fn stores_follow_the_unit_nation() {
+    // Lot P16.8: a British Typhoon carries ASRAAM and no IRIS-T, a German one the reverse.
+    let b = base();
+    let text = |n: &str| format!("[scenario]\nname = \"n\"\nstart = \"2027-03-10T10:00:00Z\"\nseed = 1\n[[unit]]\nname = \"A\"\nplatform = \"dbs:aircraft:eurofighter-typhoon\"\nside = \"blue\"\nlat = 55.0\nlon = 18.0\nalt_m = 6000\nnation = \"{n}\"\n");
+    let gb = ready(&text("GB"), &b);
+    let de = ready(&text("DE"), &b);
+    assert!(gb.iter().any(|(g, _)| g.contains("ASRAAM")) && !gb.iter().any(|(g, _)| g.contains("IRIS-T")), "{gb:?}");
+    assert!(de.iter().any(|(g, _)| g.contains("IRIS-T")) && !de.iter().any(|(g, _)| g.contains("ASRAAM")), "{de:?}");
+    assert!(storm_scenario::file::load(&text("FR"), &b).is_err());
+    let cas = format!("{}loadout = \"cas-raf\"\n", text("DE"));
+    assert!(storm_scenario::file::load(&cas, &b).is_err());
 }
 
 #[test]

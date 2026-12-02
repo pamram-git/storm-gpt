@@ -70,6 +70,9 @@
 //! goto = [55.5, 18.0]                 # optional destination [lat, lon]
 //! depth_m = 80                        # submarines
 //! delay_min = 0                       # optional: order given after this delay
+//! nation = "GB"                       # optional (lot P16.8): one of the platform's nations; chooses
+//!                                     # the stores used by some nations only (default: the
+//!                                     # formation's nation, else the one most present on the side)
 //! ```
 
 use crate::models;
@@ -794,6 +797,11 @@ pub struct UnitFileSpec {
     /// formation's heading; else toward its first destination, else north.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub heading: Option<f64>,
+    /// Nation of the unit (ISO code, lot P16.8), among the platform's nations: it chooses the
+    /// stores used by some nations only (a British Typhoon carries ASRAAM). By default the nation
+    /// of its formation, else the platform's nation most present on its side.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nation: Option<String>,
 }
 fn one() -> u32 { 1 }
 
@@ -1006,11 +1014,12 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
                 base: None, patrol: None, route: None, alt_m: None, depth_m: None, speed_kt: fs.speed_kt,
                 lat: Some(fs.lat + dn / 111_320.0), lon: Some(fs.lon + de / (111_320.0 * storm_core::math::cos(fs.lat * DEG))),
                 goto: None, delay_min: 0.0, emcon: fs.emcon.clone(), loadout: None, roe: fs.roe.clone(), stores: None, ship: None, stock: Vec::new(),
-                heading: Some(fs.heading) });
+                heading: Some(fs.heading), nation: formation_nation(base, fs) });
         }
         groups.push((first, specs.len(), fs));
     }
     let mut spec_ids: Vec<Vec<UnitId>> = vec![Vec::new(); specs.len()];
+    let side_weights = nation_weights(base, &specs);
     for (si, u) in specs.iter().enumerate() {
         let idx = base.platforms.iter().position(|p| p.key == u.platform)
             .or_else(|| base.platforms.iter().position(|p| p.name == u.platform))
@@ -1107,7 +1116,8 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             }
             if let Some(sid) = ship { e.embark(id, sid).map_err(|m| format!("unit {}: {m}", u.name))?; }
             models::fit_sensors(&mut e, base, &mut sensor_cache, id, p, emcon)?;
-            crate::arms::fit_weapons(&mut e, base, &mut sensor_cache, id, p, u.loadout.as_deref(), u.stores.as_deref())?;
+            let nation = unit_nation(p, u, side, &side_weights).map_err(|m| format!("unit {}: {m}", u.name))?;
+            crate::arms::fit_weapons(&mut e, base, &mut sensor_cache, id, p, u.loadout.as_deref(), u.stores.as_deref(), nation.as_deref())?;
             // Lot M12: a replenishment ship carries fuel for the others.
             if let Some(cargo) = p.fuel.as_ref().map(|f| f.value.iter().filter(|t| t.kind == storm_data::FuelKind::Cargo).map(|t| t.capacity).sum::<f64>()).filter(|c| *c > 0.0) {
                 e.set_cargo(id, cargo)?;
@@ -1373,6 +1383,50 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
     Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names })
 }
 
+/// Nation of a base formation named in the file (lot P16.8), given to its vehicles.
+fn formation_nation(base: &Base, fs: &FormationFileSpec) -> Option<String> {
+    base.formations.iter().find(|f| f.key == fs.formation)
+        .or_else(|| base.formations.iter().find(|f| f.name == fs.formation && fs.nation.as_deref().is_none_or(|n| f.nation == n)))
+        .map(|f| f.nation.clone()).filter(|n| !n.is_empty())
+}
+
+/// Weight of each nation on each side (lot P16.8): every unit counts its platform's nations, one
+/// share each, the unit's own nation when the file gives it.
+fn nation_weights(base: &Base, specs: &[UnitFileSpec]) -> [BTreeMap<String, f64>; 2] {
+    let mut w: [BTreeMap<String, f64>; 2] = [BTreeMap::new(), BTreeMap::new()];
+    for u in specs {
+        let side = match u.side.as_str() { "blue" | "bleu" => 0, "red" | "rouge" => 1, _ => continue };
+        let Some(p) = base.platform(&u.platform) else { continue };
+        let n = f64::from(u.count.max(1));
+        match &u.nation {
+            Some(na) => *w[side].entry(na.clone()).or_default() += n,
+            None if !p.nations.is_empty() => {
+                let share = n / p.nations.len() as f64;
+                for na in &p.nations { *w[side].entry(na.clone()).or_default() += share; }
+            }
+            None => {}
+        }
+    }
+    w
+}
+
+/// Nation of a unit (lot P16.8): the one the file gives, which must be one of the platform's;
+/// else, among the platform's nations, the one weighing most on its side (the first listed on a
+/// tie); none for a platform without nations.
+fn unit_nation(p: &storm_data::Platform, u: &UnitFileSpec, side: u8, weights: &[BTreeMap<String, f64>; 2]) -> Result<Option<String>, String> {
+    if let Some(n) = &u.nation {
+        if !p.nations.is_empty() && !p.nations.contains(n) { return Err(format!("nation {n:?} does not use {} ({})", p.name, p.nations.join(", "))); }
+        return Ok(Some(n.clone()));
+    }
+    let w = &weights[usize::from(side.min(1))];
+    let mut best: Option<(&String, f64)> = None;
+    for na in &p.nations {
+        let v = w.get(na).copied().unwrap_or(0.0);
+        if best.is_none_or(|(_, b)| v > b) { best = Some((na, v)); }
+    }
+    Ok(best.map(|(n, _)| n.clone()))
+}
+
 /// Countries of each side by default (lot P12.1): the nations of its units that are in its
 /// alliance, or with no alliance, flown mostly by this side. "UK" is read as "GB".
 fn side_countries(base: &Base, e: &Engine) -> [BTreeSet<String>; 2] {
@@ -1614,7 +1668,7 @@ mod tests {
             propulsion: Some(Traced::new(vec![storm_data::Engine { key: "e".into(), name: "e".into(), kind: EngineKind::Turbofan, count: 1,
                 thrust_military: Some(75_000.0), thrust_afterburner: None, sfc_military: None, sfc_afterburner: None, performance: rows }], s.clone(), Confidence::Estimated)),
             fuel: Some(Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: 3200.0 }], s, Confidence::Estimated)) };
-        storm_data::Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![], texts: Default::default() }
+        storm_data::Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![], texts: Default::default(), nation_limits: Default::default() }
     }
 
     const TEXT: &str = r#"
@@ -1657,6 +1711,29 @@ base = "Home"
 patrol = "CAP"
 delay_min = 20
 "#;
+
+    #[test]
+    fn unit_nation_by_file_formation_or_side() {
+        // Lot P16.8: the file's nation, else the platform's nation weighing most on the side.
+        let mut b = base();
+        b.platforms[0].nations = vec!["DE".into(), "GB".into()];
+        let spec = |side: &str, nation: Option<&str>, count: u32| UnitFileSpec { name: "u".into(), platform: "dbs:aircraft:1".into(), side: side.into(), count,
+            base: None, patrol: None, route: None, alt_m: None, depth_m: None, speed_kt: None, lat: Some(55.0), lon: Some(18.0), goto: None, delay_min: 0.0,
+            emcon: None, loadout: None, roe: None, stores: None, ship: None, stock: Vec::new(), heading: None, nation: nation.map(String::from) };
+        let specs = vec![spec("blue", Some("GB"), 3), spec("blue", None, 1), spec("red", None, 1)];
+        let w = nation_weights(&b, &specs);
+        let p = &b.platforms[0];
+        assert_eq!(unit_nation(p, &specs[1], 0, &w).unwrap().as_deref(), Some("GB"));
+        // Red: one unit, both nations at one half: the first listed.
+        assert_eq!(unit_nation(p, &specs[2], 1, &w).unwrap().as_deref(), Some("DE"));
+        assert!(unit_nation(p, &spec("blue", Some("FR"), 1), 0, &w).is_err());
+        // Stores limited to a nation.
+        b.nation_limits.insert("dbs:aircraft:1".into(), storm_data::NationLimits { stores: [("dbs:munition:asraam".to_string(), vec!["GB".to_string()])].into(), loadouts: Default::default() });
+        assert!(b.store_allowed("dbs:aircraft:1", "dbs:munition:asraam", Some("GB")));
+        assert!(!b.store_allowed("dbs:aircraft:1", "dbs:munition:asraam", Some("DE")));
+        assert!(b.store_allowed("dbs:aircraft:1", "dbs:munition:asraam", None));
+        assert!(b.store_allowed("dbs:aircraft:1", "dbs:munition:meteor", Some("DE")));
+    }
 
     #[test]
     fn soft_zones_and_fronts_are_read() {

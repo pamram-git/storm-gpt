@@ -230,6 +230,7 @@ pub fn check(root: &Path) -> Check {
         }
         store_groups(t, &at, &mut ctx.errors);
         loadouts(t, &at, ctx.sources, &mut ctx.errors);
+        nation_limits(t, &at, &mut ctx.errors);
         image(root, t, &at, &mut ctx.errors);
         hulls(t, &at, folder, ctx.sources, &mut ctx.errors);
         if folder.starts_with("platforms/") {
@@ -370,6 +371,36 @@ fn loadouts(t: &Table, at: &str, sources: &BTreeSet<String>, errors: &mut Vec<St
             let k = i.get("store").and_then(Value::as_str).unwrap_or_default();
             if !stores.contains(&k) { errors.push(format!("{at}: loadout {lk}: {k:?} is not a store of this object")); }
             if !i.get("count").and_then(Value::as_integer).is_some_and(|c| c >= 1) { errors.push(format!("{at}: loadout {lk}: {k}: `count` must be a whole number of 1 or more")); }
+        }
+    }
+}
+
+/// Stores and configurations used by some nations only (`nations = ["GB"]` on a `[[store]]`, a
+/// `[[weapon]]` or a `[[loadout]]`, lot P16.8): codes among the platform's nations; a
+/// configuration limited to some nations only holds stores those nations use.
+fn nation_limits(t: &Table, at: &str, errors: &mut Vec<String>) {
+    let tables = |k: &str| t.get(k).and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_table).collect::<Vec<_>>();
+    let own: Vec<&str> = t.get("nations").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).collect();
+    let mut limited: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for block in ["store", "weapon", "loadout"] {
+        for b in tables(block) {
+            let Some(v) = b.get("nations") else { continue };
+            let k = b.get("key").and_then(Value::as_str).unwrap_or_default();
+            let list: Vec<&str> = v.as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+            if list.is_empty() || v.as_array().is_none_or(|a| a.len() != list.len()) { errors.push(format!("{at}: {block} {k}: `nations` must be a non-empty list of codes")); continue; }
+            for n in &list { if !own.contains(n) { errors.push(format!("{at}: {block} {k}: nation {n:?} is not a nation of the platform")); } }
+            if block != "loadout" { limited.insert(k.to_string(), list.iter().map(|n| n.to_string()).collect()); }
+        }
+    }
+    for l in tables("loadout") {
+        let lk = l.get("key").and_then(Value::as_str).unwrap_or_default();
+        let ln: Vec<&str> = l.get("nations").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).collect();
+        let users: Vec<&str> = if ln.is_empty() { own.clone() } else { ln };
+        for i in l.get("items").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_table) {
+            let k = i.get("store").and_then(Value::as_str).unwrap_or_default();
+            if let Some(ok) = limited.get(k) && let Some(n) = users.iter().find(|n| !ok.iter().any(|o| o == *n)) {
+                errors.push(format!("{at}: loadout {lk}: {k} is not used by {n} (give the loadout `nations`)"));
+            }
         }
     }
 }

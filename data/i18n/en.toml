@@ -1253,6 +1253,8 @@
 "ed.stores_default" = "Base default"
 "ed.loadout_pub" = "Published configuration"
 "ed.loadout_none" = "— choose the stores —"
+"ed.nation" = "Nation"
+"ed.nation_auto" = "— from the side —"
 "ed.hull" = "Ship"
 "ed.hull_none" = "— class (no ship name) —"
 "ed.hull_active" = "in service"

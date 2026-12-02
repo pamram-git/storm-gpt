@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 /// Base format version; bumped on every incompatible change of these types.
 pub mod app6;
 
-pub const BASE_FORMAT: u32 = 23;
+pub const BASE_FORMAT: u32 = 24;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -885,6 +885,35 @@ pub struct Base {
     /// Display texts (format 22, lot ML1): translated names and the provenance of every traced
     /// value; named hulls of the ship classes (format 23). Display only: the engine never reads them.
     pub texts: Texts,
+    /// Stores and published configurations limited to some of the platform's nations (format 24,
+    /// lot P16.8), by platform key: a British Typhoon carries ASRAAM, a German one IRIS-T.
+    pub nation_limits: BTreeMap<String, NationLimits>,
+}
+
+/// Nations allowed for some stores and configurations of a platform (format 24, lot P16.8): weapon
+/// key or configuration key, then the ISO codes of the nations that use it. A store or a
+/// configuration not listed is used by all the nations of the platform.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
+pub struct NationLimits {
+    pub stores: BTreeMap<String, Vec<String>>,
+    pub loadouts: BTreeMap<String, Vec<String>>,
+}
+
+/// Format 23 base: no nation limits on the stores.
+#[derive(Deserialize)]
+struct BaseV23 {
+    format: u32,
+    theatre: String,
+    year: u16,
+    platforms: Vec<Platform>,
+    sensors: Vec<Sensor>,
+    weapons: Vec<Weapon>,
+    formations: Vec<Formation>,
+    comms: Vec<Comm>,
+    physics: BTreeMap<String, PlatformPhysics>,
+    weapon_physics: BTreeMap<String, WeaponPhysics>,
+    satellites: Vec<SatelliteSystem>,
+    texts: Texts,
 }
 
 /// Display texts of the base (format 22, lot ML1.2), compiled from the `i18n/` folder of
@@ -1509,7 +1538,7 @@ impl Base {
                     rate_of_fire: w.rate_of_fire, kinematics: w.kinematics, seeker_range: w.seeker_range, cep: None, mass: None, endurance: None, single_shot_pk: None })).collect();
                 let physics = o.physics.into_iter().map(|(k, p)| (k, p.into())).collect();
                 return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
-                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics, weapon_physics, satellites: Vec::new(), texts: Texts::default() });
+                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics, weapon_physics, satellites: Vec::new(), texts: Texts::default() , nation_limits: BTreeMap::new() });
             }
             if v == 13 {
                 // Format 13 differs by the payload, the firing arcs and the launch masses.
@@ -1518,7 +1547,7 @@ impl Base {
                 return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
                     weapons: o.weapons, formations: o.formations, comms: o.comms,
                     physics: o.physics.into_iter().map(|(k, p)| (k, p.into())).collect(),
-                    weapon_physics: o.weapon_physics.into_iter().map(|(k, w)| (k, w.into())).collect(), satellites: Vec::new(), texts: Texts::default() });
+                    weapon_physics: o.weapon_physics.into_iter().map(|(k, w)| (k, w.into())).collect(), satellites: Vec::new(), texts: Texts::default() , nation_limits: BTreeMap::new() });
             }
             if v == 14 {
                 // Format 14 differs only by the structures of the installations.
@@ -1527,7 +1556,7 @@ impl Base {
                 return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
                     weapons: o.weapons, formations: o.formations, comms: o.comms,
                     physics: o.physics.into_iter().map(|(k, p)| (k, p.into())).collect(),
-                    weapon_physics: o.weapon_physics.into_iter().map(|(k, w)| (k, w.into())).collect(), satellites: Vec::new(), texts: Texts::default() });
+                    weapon_physics: o.weapon_physics.into_iter().map(|(k, w)| (k, w.into())).collect(), satellites: Vec::new(), texts: Texts::default() , nation_limits: BTreeMap::new() });
             }
             if v == 15 {
                 // Format 15 differs only by the endurance of the loitering munitions.
@@ -1535,7 +1564,7 @@ impl Base {
                 let _ = o.format;
                 return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
                     weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics.into_iter().map(|(k, p)| (k, p.into())).collect(),
-                    weapon_physics: o.weapon_physics.into_iter().map(|(k, w)| (k, w.into())).collect(), satellites: Vec::new(), texts: Texts::default() });
+                    weapon_physics: o.weapon_physics.into_iter().map(|(k, w)| (k, w.into())).collect(), satellites: Vec::new(), texts: Texts::default() , nation_limits: BTreeMap::new() });
             }
             if v == 16 {
                 // Format 16 differs only by the published configurations of the aircraft.
@@ -1544,7 +1573,7 @@ impl Base {
                 return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
                     weapons: o.weapons, formations: o.formations, comms: o.comms,
                     physics: o.physics.into_iter().map(|(k, p)| (k, p.into())).collect(),
-                    weapon_physics: o.weapon_physics.into_iter().map(|(k, w)| (k, w.into())).collect(), satellites: Vec::new(), texts: Texts::default() });
+                    weapon_physics: o.weapon_physics.into_iter().map(|(k, w)| (k, w.into())).collect(), satellites: Vec::new(), texts: Texts::default() , nation_limits: BTreeMap::new() });
             }
             if v == 17 {
                 // Format 17 differs only by the single-shot kill probability of the weapons.
@@ -1552,7 +1581,7 @@ impl Base {
                 let _ = o.format;
                 return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
                     weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics.into_iter().map(|(k, p)| (k, p.into())).collect(),
-                    weapon_physics: o.weapon_physics.into_iter().map(|(k, w)| (k, w.into())).collect(), satellites: Vec::new(), texts: Texts::default() });
+                    weapon_physics: o.weapon_physics.into_iter().map(|(k, w)| (k, w.into())).collect(), satellites: Vec::new(), texts: Texts::default() , nation_limits: BTreeMap::new() });
             }
             if v == 18 {
                 // Format 18 differs only by the flight decks of the aircraft carriers.
@@ -1560,34 +1589,41 @@ impl Base {
                 let _ = o.format;
                 return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
                     weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics.into_iter().map(|(k, p)| (k, p.into())).collect(),
-                    weapon_physics: o.weapon_physics, satellites: Vec::new(), texts: Texts::default() });
+                    weapon_physics: o.weapon_physics, satellites: Vec::new(), texts: Texts::default() , nation_limits: BTreeMap::new() });
             }
             if v == 19 {
                 let o: BaseV19 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
                 let _ = o.format;
                 return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
-                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics, weapon_physics: o.weapon_physics, satellites: Vec::new(), texts: Texts::default() });
+                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics, weapon_physics: o.weapon_physics, satellites: Vec::new(), texts: Texts::default() , nation_limits: BTreeMap::new() });
             }
             if v == 20 {
                 let o: BaseV20 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
                 let _ = o.format;
                 return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
                     weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics, weapon_physics: o.weapon_physics,
-                    satellites: o.satellites.into_iter().map(Into::into).collect(), texts: Texts::default() });
+                    satellites: o.satellites.into_iter().map(Into::into).collect(), texts: Texts::default() , nation_limits: BTreeMap::new() });
             }
             if v == 21 {
                 let o: BaseV21 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
                 let _ = o.format;
                 return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
                     weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics, weapon_physics: o.weapon_physics,
-                    satellites: o.satellites, texts: Texts::default() });
+                    satellites: o.satellites, texts: Texts::default() , nation_limits: BTreeMap::new() });
             }
             if v == 22 {
                 let o: BaseV22 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
                 let _ = o.format;
                 return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
                     weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics, weapon_physics: o.weapon_physics,
-                    satellites: o.satellites, texts: o.texts.into() });
+                    satellites: o.satellites, texts: o.texts.into() , nation_limits: BTreeMap::new() });
+            }
+            if v == 23 {
+                let o: BaseV23 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
+                let _ = o.format;
+                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
+                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics, weapon_physics: o.weapon_physics,
+                    satellites: o.satellites, texts: o.texts, nation_limits: BTreeMap::new() });
             }
             if v != BASE_FORMAT { return Err(BaseError::Format(v)); }
         }
@@ -1600,6 +1636,19 @@ impl Base {
     }
     pub fn platform(&self, key: &str) -> Option<&Platform> { self.platforms.iter().find(|p| p.key == key) }
     pub fn comm(&self, key: &str) -> Option<&Comm> { self.comms.iter().find(|c| c.key == key) }
+    /// Whether a unit of this nation carries this store of the platform (lot P16.8): always when
+    /// the nation is not known or the store is not limited.
+    pub fn store_allowed(&self, platform: &str, weapon: &str, nation: Option<&str>) -> bool {
+        allowed(self.nation_limits.get(platform).and_then(|l| l.stores.get(weapon)), nation)
+    }
+    /// Same for a published configuration of the platform.
+    pub fn loadout_allowed(&self, platform: &str, loadout: &str, nation: Option<&str>) -> bool {
+        allowed(self.nation_limits.get(platform).and_then(|l| l.loadouts.get(loadout)), nation)
+    }
+}
+
+fn allowed(list: Option<&Vec<String>>, nation: Option<&str>) -> bool {
+    match (list, nation) { (Some(l), Some(n)) => l.iter().any(|x| x == n), _ => true }
 }
 
 #[cfg(test)]
@@ -1637,7 +1686,7 @@ mod tests {
     #[test]
     fn round_trip_and_format_check() {
         assert_eq!(armour_rha(2002), 0.14);
-        let b = Base { format: BASE_FORMAT, theatre: "test".into(), year: 2026, platforms: vec![], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: BTreeMap::new(), weapon_physics: BTreeMap::new(), satellites: vec![], texts: Texts::default() };
+        let b = Base { format: BASE_FORMAT, theatre: "test".into(), year: 2026, platforms: vec![], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: BTreeMap::new(), weapon_physics: BTreeMap::new(), satellites: vec![], texts: Texts::default(), nation_limits: BTreeMap::new() };
         assert_eq!(Base::from_bytes(&b.to_bytes()).unwrap(), b);
         let mut old = b.clone();
         old.format = 0;

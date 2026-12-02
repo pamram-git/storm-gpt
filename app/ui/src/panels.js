@@ -1391,14 +1391,21 @@ function Editor() {
   // default until the player changes one; on the old base, the named loadout.
   const storeRows = (u, i) => {
     if (u.platform && stores.platform !== u.platform) {
-      setStores({ platform: u.platform, list: [], loadouts: [], hulls: [] });
+      setStores({ platform: u.platform, list: [], loadouts: [], hulls: [], nations: [] });
       Promise.all([invoke('editor_stores', { platform: u.platform }), invoke('editor_loadouts', { platform: u.platform }).catch(() => []),
-        invoke('editor_hulls', { platform: u.platform }).catch(() => [])])
-        .then(([list, loadouts, hulls]) => setStores({ platform: u.platform, list, loadouts, hulls })).catch(() => {});
+        invoke('editor_hulls', { platform: u.platform }).catch(() => []), invoke('editor_platform_nations', { platform: u.platform }).catch(() => [])])
+        .then(([list, loadouts, hulls, nations]) => setStores({ platform: u.platform, list, loadouts, hulls, nations })).catch(() => {});
     }
-    const list = stores.platform === u.platform ? stores.list : [];
-    const pubs = stores.platform === u.platform ? (stores.loadouts || []) : [];
-    if (!list.length) return edDomain(u.platform) === 'aircraft' ? txt('ed.loadout', u.loadout, (v) => change((x) => { x.unit[i].loadout = v || null; })) : null;
+    // Lot P16.8: stores and configurations used by some nations only follow the unit's nation;
+    // without one (chosen by the side), they are all offered, marked with their nations.
+    const natOk = (x) => !u.nation || !(x.nations || []).length || x.nations.includes(u.nation);
+    const natTag = (x) => (!u.nation && (x.nations || []).length ? ` (${x.nations.join(', ')})` : '');
+    const list = (stores.platform === u.platform ? stores.list : []).filter(natOk).map((x) => ({ ...x, name: x.name + natTag(x) }));
+    const pubs = (stores.platform === u.platform ? (stores.loadouts || []) : []).filter(natOk).map((x) => ({ ...x, name: x.name + natTag(x) }));
+    const nats = stores.platform === u.platform ? (stores.nations || []) : [];
+    const natSel = nats.length > 1 ? sel('ed.nation', u.nation || '', [['', t('ed.nation_auto')], ...nats.map((c) => [c, c])],
+      (v) => change((x) => { if (v) x.unit[i].nation = v; else delete x.unit[i].nation; delete x.unit[i].stores; delete x.unit[i].loadout; })) : null;
+    if (!list.length) return html`${natSel}${edDomain(u.platform) === 'aircraft' ? txt('ed.loadout', u.loadout, (v) => change((x) => { x.unit[i].loadout = v || null; })) : null}`;
     // Lot P10.107: a published configuration fixes the numbers; changing one number leaves it.
     const pub = !u.stores && u.loadout ? pubs.find((l) => l.key === u.loadout) : null;
     const countOf = (k) => { if (pub) { const it = pub.items.find((x) => x[0] === k); return it ? it[1] : 0; } const s = (u.stores || []).find((x) => x.weapon === k); return s ? s.count : (u.stores ? 0 : list.find((x) => x.key === k).default); };
@@ -1413,7 +1420,7 @@ function Editor() {
     });
     const pubSel = pubs.length ? sel('ed.loadout_pub', pub ? pub.key : '', [['', t('ed.loadout_none')], ...pubs.map((l) => [l.key, l.name])],
       (v) => change((x) => { delete x.unit[i].stores; if (v) x.unit[i].loadout = v; else delete x.unit[i].loadout; })) : null;
-    return html`<div class="lab sect wide">${t('ed.stores')}${u.stores || pub ? html`<button class="mini" onClick=${() => change((x) => { delete x.unit[i].stores; delete x.unit[i].loadout; })}>${t('ed.stores_default')}</button>` : null}</div>
+    return html`${natSel}<div class="lab sect wide">${t('ed.stores')}${u.stores || pub ? html`<button class="mini" onClick=${() => change((x) => { delete x.unit[i].stores; delete x.unit[i].loadout; })}>${t('ed.stores_default')}</button>` : null}</div>
       ${pubSel}
       ${list.map((s) => nbr(s.group ? `${s.name} · ${s.group} ≤ ${s.capacity}` : s.name, countOf(s.key), (v) => setCount(s.key, v)))}`;
   };

@@ -144,9 +144,18 @@ pub fn weapon_model_phys(name: &str, w: &storm_data::WeaponPhysics) -> Option<We
 /// its published number, all ready; missiles every 2 s, guns at their rate of fire (templates).
 /// Stores of a unit's loadout, checked against the stores the base lists for its platform.
 pub fn loadout_stores(p: &Platform, ph: Option<&storm_data::PlatformPhysics>, list: &[crate::file::StoreSpec]) -> Result<Vec<(String, u32)>, String> {
+    loadout_stores_of(p, ph, list, |_| true, None)
+}
+
+/// Same, the stores limited to other nations being refused (lot P16.8).
+pub fn loadout_stores_of(p: &Platform, ph: Option<&storm_data::PlatformPhysics>, list: &[crate::file::StoreSpec], allowed: impl Fn(&str) -> bool,
+                         nation: Option<&str>) -> Result<Vec<(String, u32)>, String> {
     let compatible: Vec<&str> = ph.map(|ph| ph.stores.iter().map(|s| s.weapon.as_str()).collect()).unwrap_or_default();
     let mut out: Vec<(String, u32)> = Vec::new();
     for s in list {
+        if compatible.contains(&s.weapon.as_str()) && !allowed(&s.weapon) {
+            return Err(format!("{}: store {:?} not used by {}", p.name, s.weapon, nation.unwrap_or("this nation")));
+        }
         if !compatible.contains(&s.weapon.as_str()) {
             return Err(format!("{}: store {:?} not compatible (compatible: {})", p.name, s.weapon,
                                if compatible.is_empty() { "none".to_string() } else { compatible.join(", ") }));
@@ -339,14 +348,17 @@ fn guided(base: &Base, l: &[Load]) -> u32 {
 }
 
 /// Fit the weapons of a platform to a unit; `loadout` names an aircraft loadout (part of its name).
+#[allow(clippy::too_many_arguments)]
 pub fn fit_weapons(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32>>, unit: UnitId, p: &Platform, loadout: Option<&str>,
-                   stores: Option<&[crate::file::StoreSpec]>) -> Result<(), String> {
+                   stores: Option<&[crate::file::StoreSpec]>, nation: Option<&str>) -> Result<(), String> {
     let Some(arms) = p.arms.as_ref().map(|a| &a.value) else {
         let ph = base.physics.get(&p.key);
+        // Lot P16.8: stores and configurations used by other nations are left out.
+        let ok_store = |w: &str| base.store_allowed(&p.key, w, nation);
         // Lot P10.107: a published configuration named by its key or part of its name.
         let from_loadout: Option<Vec<crate::file::StoreSpec>> = match (stores, loadout) {
             (None, Some(n)) => {
-                let all = ph.map(|ph| ph.loadouts.as_slice()).unwrap_or_default();
+                let all: Vec<&storm_data::LoadoutConfig> = ph.map(|ph| ph.loadouts.iter().filter(|l| base.loadout_allowed(&p.key, &l.key, nation)).collect()).unwrap_or_default();
                 let low = n.to_lowercase();
                 let l = all.iter().find(|l| l.key == n).or_else(|| all.iter().find(|l| l.name.to_lowercase().contains(&low)))
                     .ok_or_else(|| format!("{}: no published configuration matching {n:?} ({})", p.name,
@@ -358,16 +370,16 @@ pub fn fit_weapons(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Opt
         let stores = stores.or(from_loadout.as_deref());
         let fits = match stores {
             Some(list) => {
-                let mut fits = loadout_stores(p, ph, list)?;
+                let mut fits = loadout_stores_of(p, ph, list, ok_store, nation)?;
                 check_payload(p, base, &fits)?;
                 // Decoys are not part of the loadout: the base load stays unless the list names them.
                 let decoy = |k: &str| base.weapon_physics.get(k).is_some_and(|w| matches!(w.class, Some(storm_data::WeaponClass::Chaff | storm_data::WeaponClass::Flare | storm_data::WeaponClass::AcousticDecoy)));
                 for s in ph.map(|ph| ph.stores.as_slice()).unwrap_or_default() {
-                    if decoy(&s.weapon) && !list.iter().any(|x| x.weapon == s.weapon) { fits.push((s.weapon.clone(), s.count.value)); }
+                    if decoy(&s.weapon) && ok_store(&s.weapon) && !list.iter().any(|x| x.weapon == s.weapon) { fits.push((s.weapon.clone(), s.count.value)); }
                 }
                 fits
             }
-            None => ph.map(|ph| ph.stores.iter().map(|s| (s.weapon.clone(), s.count.value)).collect()).unwrap_or_default(),
+            None => ph.map(|ph| ph.stores.iter().filter(|s| ok_store(&s.weapon)).map(|s| (s.weapon.clone(), s.count.value)).collect()).unwrap_or_default(),
         };
         // Lot P10.107: the direct-fire weapons of an attack helicopter's kit follow the chosen stores.
         if stores.is_some() && let Some(kit) = p.ground.as_ref().map(|g| &g.value) && e.vehicle(unit).is_some() {

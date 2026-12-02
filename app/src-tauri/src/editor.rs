@@ -138,7 +138,7 @@ pub fn editor_hulls(sim: tauri::State<'_, Sim>, platform: String) -> Result<Vec<
 }
 
 #[derive(serde::Serialize)]
-pub struct StoreChoice { key: String, name: String, default: u32, group: Option<String>, capacity: Option<u32> }
+pub struct StoreChoice { key: String, name: String, default: u32, group: Option<String>, capacity: Option<u32>, nations: Vec<String> }
 
 /// Stores the reconstructed base lists as compatible with a platform, with the base's default
 /// number (0 when not published): the player's loadout is chosen among them (lot P10.3).
@@ -155,18 +155,28 @@ pub fn editor_stores(sim: tauri::State<'_, Sim>, platform: String) -> Result<Vec
         default: s.count.value,
         group: s.group.as_ref().and_then(|g| ph.store_groups.iter().find(|x| x.key == *g)).map(|g| tx(&g.name)),
         capacity: s.group.as_ref().and_then(|g| ph.store_groups.iter().find(|x| x.key == *g)).map(|g| g.capacity.value),
+        nations: base.nation_limits.get(&p.key).and_then(|l| l.stores.get(&s.weapon)).cloned().unwrap_or_default(),
     }).collect())
 }
 
 #[derive(serde::Serialize)]
-pub struct LoadoutChoice { key: String, name: String, items: Vec<(String, u32)>, source: String }
+pub struct LoadoutChoice { key: String, name: String, items: Vec<(String, u32)>, source: String, nations: Vec<String> }
 
 /// Configurations published for a platform (lot P10.107): the scenario names one by its key.
 #[tauri::command(async)]
 pub fn editor_loadouts(sim: tauri::State<'_, Sim>, platform: String) -> Result<Vec<LoadoutChoice>, String> {
     let base = sim.base().ok_or("engine not running")?;
     let Some(ph) = base.physics.get(&platform) else { return Ok(Vec::new()) };
-    Ok(ph.loadouts.iter().map(|l| LoadoutChoice { key: l.key.clone(), name: tx(&l.name), items: l.items.clone(), source: l.source.clone() }).collect())
+    let lim = base.nation_limits.get(&platform);
+    Ok(ph.loadouts.iter().map(|l| LoadoutChoice { key: l.key.clone(), name: tx(&l.name), items: l.items.clone(), source: l.source.clone(),
+        nations: lim.and_then(|m| m.loadouts.get(&l.key)).cloned().unwrap_or_default() }).collect())
+}
+
+/// Nations operating a platform (lot P16.8): the scenario editor offers them as the unit's nation.
+#[tauri::command(async)]
+pub fn editor_platform_nations(sim: tauri::State<'_, Sim>, platform: String) -> Result<Vec<String>, String> {
+    let base = sim.base().ok_or("engine not running")?;
+    Ok(base.platforms.iter().find(|p| p.key == platform).map(|p| p.nations.clone()).unwrap_or_default())
 }
 
 #[derive(serde::Serialize)]

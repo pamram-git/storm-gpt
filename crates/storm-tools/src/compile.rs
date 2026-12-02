@@ -1264,6 +1264,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
         weapon_physics.insert(k.clone(), crate::weapons::gun(t.get("kind").and_then(|v| v.as_str()).unwrap_or(""), &tr, gun_targets.get(k).copied().unwrap_or([false, true, true, false])));
     }
     let mut store_lines = Vec::new();
+    let mut nation_limits: BTreeMap<String, storm_data::NationLimits> = BTreeMap::new();
     for (folder, ns, _) in FOLDERS {
         for t in read_folder(root, folder)? {
             let key = format!("dbs:{ns}:{}", s(&t, "key"));
@@ -1319,6 +1320,22 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
                 }
             }
             if let Some(ph) = physics.get_mut(&key) { ph.stores = stores; ph.store_groups = groups; }
+            // Lot P16.8: stores and configurations used by some of the platform's nations only.
+            let nations_of = |b: &Table| b.get("nations").and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).map(String::from).collect::<Vec<_>>());
+            let mut limits = storm_data::NationLimits::default();
+            for block in ["store", "weapon"] {
+                for b in t.get(block).and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_table) {
+                    if let Some(n) = nations_of(b) { limits.stores.insert(s(b, "key").to_string(), n); }
+                }
+            }
+            for b in t.get("loadout").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_table) {
+                if let Some(n) = nations_of(b) { limits.loadouts.insert(s(b, "key").to_string(), n); }
+            }
+            if !limits.stores.is_empty() || !limits.loadouts.is_empty() {
+                store_lines.push(format!("- `{key}` : emports limités à certains pays : {}.", limits.stores.iter().chain(limits.loadouts.iter())
+                    .map(|(k, n)| format!("`{k}` ({})", n.join(", "))).collect::<Vec<_>>().join(", ")));
+                nation_limits.insert(key.clone(), limits);
+            }
         }
     }
     // Payload (lot P10.76): the published stores of each aircraft, each at its full number, set
@@ -1372,7 +1389,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     report.push_str(&fun);
     let (satellites, sat_lines) = satellites(root)?;
     report.push_str(&format!("\n## Satellites (lot P11.2, hors règle des 97 %)\n\n{}\n", sat_lines.join("\n")));
-    let base = Base { format: BASE_FORMAT, theatre: "storm-dbs".into(), year: 2026, platforms, sensors, weapons, formations, comms, physics, weapon_physics, satellites, texts: crate::i18n::texts(root)? };
+    let base = Base { format: BASE_FORMAT, theatre: "storm-dbs".into(), year: 2026, platforms, sensors, weapons, formations, comms, physics, weapon_physics, satellites, texts: crate::i18n::texts(root)?, nation_limits };
     Ok((base, report))
 }
 
@@ -1500,7 +1517,7 @@ mod tests {
         assert_eq!(p.rcs.as_ref().unwrap().value.rear, 2.16);
         assert!(p.mass.is_none());
         assert_eq!(p.comms[0].comm, "dbs:comm:link-16");
-        let b = Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![], texts: Default::default() };
+        let b = Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![], texts: Default::default(), nation_limits: Default::default() };
         assert_eq!(Base::from_bytes(&b.to_bytes()).unwrap(), b);
     }
 }

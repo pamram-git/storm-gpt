@@ -48,16 +48,16 @@ $Versions = 'P:\Mes projets\claude\STORM\versions'
 # Lot P16.2 (01/12/2026): 38 French platforms added to the base renumber the platform indices serialised in every
 # fingerprint (outputs identical line for line), and the rotorcraft fuel fraction moves the Dauphin's fuel in groupe-aeronaval.
 $BenchHash = '212722c3450212c3'
-$DemoHash = '2d03f1b390345754'
+$DemoHash = '9a547e97c7834d79'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = 'ccb56d36f25d3d0e'; 'espace-baltique' = '1b74940244d20d1d'; 'frappe-antinavire' = 'dd88f7a66756df0d'; 'frappe-mixte' = '1ce9f27c5c05db30'
   'groupe-aeronaval' = '3011c370b22dce74'; 'ia-kaliningrad' = '76d1d7db050fc61a'; 'raid-baltique' = 'afaf0c44825dbe77'
   'raid-sebastopol' = '4042adb053e3d6ab'; 'reseaux-baltique' = 'bc0267428e8674a3'; 'suwalki-bataillon' = '3435e90c2577c1ea'
-  'test-ia-contre-ia' = 'a8e68eafda881142'; 'tempete-baltique' = '7c68fd17cd8e2cbe'; 'crise-baltique' = '5745ccacc42645cd'
+  'test-ia-contre-ia' = '64366d86772675d9'; 'tempete-baltique' = 'ec8ca5af30224d53'; 'crise-baltique' = '5745ccacc42645cd'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '8f3270fe6a1831bf'; 'espace-baltique' = '2b9cc1235f0e9a26'; 'tempete-baltique' = '2b66f7bb4153f046'; 'raid-sebastopol' = '9bb03d636e1e9c28' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '8f3270fe6a1831bf'; 'espace-baltique' = '2b9cc1235f0e9a26'; 'tempete-baltique' = '6e135596d21c96d6'; 'raid-sebastopol' = '9bb03d636e1e9c28' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
 $IntelHash = 'd851a6fa1258c1ba'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).
