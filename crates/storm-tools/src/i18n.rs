@@ -192,10 +192,12 @@ pub fn check(root: &Path, objects: &[Object]) -> Report {
         let f = fields.entry(o.key.clone()).or_default();
         for (p, t) in tr {
             let (note, why) = (str_of(t, "note").to_string(), str_of(t, "why").to_string());
-            rep.notes_total += usize::from(!note.is_empty()) + usize::from(!why.is_empty());
             f.insert(p, (note, why));
         }
     }
+    // Count after deduplication: two entries of the same weapon share one translation path.
+    rep.notes_total = fields.values().flat_map(|m| m.values())
+        .map(|(n, w)| usize::from(!n.is_empty()) + usize::from(!w.is_empty())).sum();
     for (k, langs) in &r.names {
         if !names.contains_key(k) { rep.errors.push(format!("i18n: unknown key {k} ({})", langs.keys().cloned().collect::<Vec<_>>().join(", "))); }
     }

@@ -920,6 +920,8 @@ fn rcs_ground(t: &Table) -> Option<Computed> {
 /// fuel-useful-load-v1: internal fuel of a small drone.
 fn fuel_useful_load(t: &Table) -> Option<Computed> {
     if t.get("category").and_then(Value::as_str) != Some("tactical-drone") || !open_field(t, "fuel_internal") { return None; }
+    // A published tank volume is better evidence: fuel-volume-v1 takes precedence.
+    if pub_val(t, "fuel_volume").is_some() && text(t, "fuel_type").is_some() { return None; }
     let f = pub_val(t, "mass_max")? - pub_val(t, "mass_empty")?;
     if f <= 0.0 { return None; }
     Some(Computed { text: None, field: "fuel_internal", value: round_sig(f), unit: "kg", model: MODELS[17].id, inputs: vec!["mass_max", "mass_empty"],
