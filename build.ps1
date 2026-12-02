@@ -42,6 +42,8 @@ $Root = $PSScriptRoot
 $Base = Join-Path $Root 'data\base\storm-base-osint.bin'
 $Versions = 'P:\Mes projets\claude\STORM\versions'
 # Expected fingerprints (see the lot fiches); update when a lot changes them on purpose.
+# Lot P16.5 wave 3 (03/12/2026): 29 Polish, Nordic and Baltic platforms (Leopard 2A5, M1A1 FEP, Dana, Rak, Poprad,
+# W-3 Sokol, Kaszub, Skjold, Ula, Thetis, Koster...) renumber the platform indices again and move the family medians.
 # Lot P16.5 wave 2 (02/12/2026): 17 common NATO aircraft and ships (UH-60M, Mi-17, Mi-24, C-390, P-3C, Type 209,
 # Karel Doorman...) renumber the platform indices again and move the family medians.
 # Lot P16.5 wave 1 (02/12/2026): 41 common NATO ground platforms (tanks, artillery, air defence, radars) renumber the
@@ -62,30 +64,30 @@ $Versions = 'P:\Mes projets\claude\STORM\versions'
 # Lot P16.2 (01/12/2026): 38 French platforms added to the base renumber the platform indices serialised in every
 # fingerprint (outputs identical line for line), and the rotorcraft fuel fraction moves the Dauphin's fuel in groupe-aeronaval.
 $BenchHash = '212722c3450212c3'
-$DemoHash = '5f8642ef87ed4853'
+$DemoHash = '31137d2e34d95097'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 $ScenarioHashes = [ordered]@{
-  'crepuscule-baltique' = 'd880346ee0b6d94f'; 'espace-baltique' = '412ba2f411afebae'; 'frappe-antinavire' = '39f7aa76338fcf4c'; 'frappe-mixte' = 'c7cd8240b0748a75'
-  'groupe-aeronaval' = '4c9d36ed4faf7b9c'; 'ia-kaliningrad' = '2d24e63ebc12da80'; 'raid-baltique' = '4b13f0a3029f5976'
-  'raid-sebastopol' = 'e81bbc8ba3915476'; 'reseaux-baltique' = '63879ef93e24ae29'; 'suwalki-bataillon' = '87d567c9a621d63f'
-  'test-ia-contre-ia' = '972726d9a1b9bf68'; 'tempete-baltique' = 'aca0adb5a17e8130'; 'crise-baltique' = 'a6f8b1a473a61982'
+  'crepuscule-baltique' = 'dbdc07b047ca4d32'; 'espace-baltique' = '56bdf7831af92b9a'; 'frappe-antinavire' = '56dbbeaf635b9749'; 'frappe-mixte' = '437b47384afa5d8d'
+  'groupe-aeronaval' = '9c9b0cca91b9565f'; 'ia-kaliningrad' = '6c02680cbf8ba761'; 'raid-baltique' = 'b6637e7771034bef'
+  'raid-sebastopol' = 'a176bcc8309d066c'; 'reseaux-baltique' = 'b8e855ac9f754b39'; 'suwalki-bataillon' = '3211292e07b211c6'
+  'test-ia-contre-ia' = '344477ef9ec1e66b'; 'tempete-baltique' = '818c7a2fe8a40470'; 'crise-baltique' = '6a32b658c12541ac'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = 'e374fd8718ff3a02'; 'espace-baltique' = 'f1a979eed96abe08'; 'tempete-baltique' = '0fa25065854b0f1e'; 'raid-sebastopol' = '7a74d55f79b648fc' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '7b994d0f91ce1046'; 'espace-baltique' = '23f79e4e6404beb6'; 'tempete-baltique' = 'f7d624f56cade322'; 'raid-sebastopol' = '33dcc0ece4b0d1a2' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
-$IntelHash = 'e2cc8ffe9490e85c'
+$IntelHash = 'f9baace1c70a441e'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).
-$GnssHash = 'f51919229010a615'
+$GnssHash = 'b1b84b618ec1ccd8'
 # Satellite communications jamming (lot P11.6.i): MQ-9A and three Magura against a Tirada-2 (storm satcom-demo).
-$SatcomHash = '181f86f6555ffa1b'
+$SatcomHash = '33e557e8268dadac'
 # Early warning of ballistic launches (lot P11.7): Iskander against a Patriot battery, 4 seeds (storm warning-demo).
-$WarningHash = '8c230d288252e7ff'
+$WarningHash = '33ccab707a36c339'
 # Counter-space (lot P11.8): Nudol, Peresvet and Tirada-2S against blue imaging requests, three rules (storm counterspace-demo).
-$CounterHash = '1626cfd54548e5d1'
+$CounterHash = 'b180051898dce521'
 # End-of-lot demonstration of P11 (lot P11.10): scenario espace-baltique, space on and off (storm space-demo).
-$SpaceDemoHash = '1a9ffb0502e42729'
+$SpaceDemoHash = '11f69ef128514205'
 # End-of-lot demonstration of P12 (lot P12.8): scenario crise-baltique, 8 h, scripted blue against the AI (storm geo-demo).
-$GeoDemoHash = 'dc73a4da730ce442'
+$GeoDemoHash = '19a0c5d555030144'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 function Run($exe, [string[]]$arguments) {
