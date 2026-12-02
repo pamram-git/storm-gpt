@@ -980,6 +980,16 @@ async function startSim(map) {
     }
     if (hit) { select(map, hit.properties.id); return; }
     if (fh) { selectFormation(map, fh.properties.fid); return; }
+    // Lot D2: a click on an identified contact opens the sheet of its platform in the base; a
+    // click on any contact is never a move order.
+    const ch = map.getLayer('contacts') && map.queryRenderedFeatures(e.point, { layers: ['contacts'] })[0];
+    if (ch) {
+      const c = SIM.frame && SIM.frame.contacts.find((x) => x.contact === ch.properties.contact);
+      const pm = c && c.platform != null && SIM.info && SIM.info.platforms ? SIM.info.platforms[c.platform] : null;
+      if (c && c.cls === 2 && pm && pm.key) openDbSheet(pm.key);
+      else notice(t('db.contact_unknown'));
+      return;
+    }
     // Lot P11.3: a click on a satellite selects it (footprints), not a move order.
     const sh = map.getLayer('sat_pts') && map.queryRenderedFeatures(e.point, { layers: ['sat_pts'] })[0];
     if (sh) { selectSat(sh.properties.i, false); return; }
@@ -2201,6 +2211,9 @@ function startCard() {
 }
 
 // ---- Panel windows and menu (lots P9.1 and P9.1 bis) ------------------------------------------
+/** Opens the sheet of an object of the base in its window (lot D1–D2). */
+function openDbSheet(key) { OPTS.write('dbsheet', key); openPanel('dbsheet'); }
+
 function openPanel(name) {
   if (!tauri) return;
   tauri.core.invoke('open_panel', { name }).catch((e) => report('panel', e));
@@ -2492,6 +2505,8 @@ function doMenu(id) {
   if (id === 'cmd:doctrine') { openPanel('doctrine'); return; }
   // F5 (AI decisions): the window, and Ares mode behind its access code when it is off.
   if (id === 'panel:ai') { openPanel('ai'); if (!aresOn()) requestAres(); return; }
+  // Lot D3: Ctrl+I puts the base sheet window in search mode.
+  if (id === 'panel:dbsheet') OPTS.write('dbsheet_focus', String(Date.now()));
   if (id.startsWith('panel:')) { openPanel(id.slice(6)); return; }
   if (id.startsWith('view:theme:') || id.startsWith('view:symb:')) {
     const sel = document.getElementById(id.startsWith('view:theme:') ? 'theme' : 'symbology');

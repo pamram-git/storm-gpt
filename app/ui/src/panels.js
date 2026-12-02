@@ -3,7 +3,7 @@
 // its selection and the Ares mode (`ui` event); a panel asks the engine through the same commands
 // as the map, and sends its orders the same way.
 const tauri = window.__TAURI__;
-const { html, render, useState, useEffect } = window.htmPreact;
+const { html, render, useState, useEffect, useRef } = window.htmPreact;
 const PANEL = window.STORM_PANEL || new URLSearchParams(location.search).get('p');
 const invoke = (cmd, args) => tauri.core.invoke(cmd, args);
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -858,7 +858,7 @@ function Debrief() {
 }
 
 // ---- Options (lot P9.9, screen S-08) -----------------------------------------------------------
-const OPT_KEYS = ['view:ares', 'time:play', 'time:faster', 'time:slower', 'game:save', 'game:load', 'help:palette', 'panel:card', 'panel:contacts', 'panel:journal',
+const OPT_KEYS = ['view:ares', 'time:play', 'time:faster', 'time:slower', 'game:save', 'game:load', 'help:palette', 'panel:dbsheet', 'panel:card', 'panel:contacts', 'panel:journal',
   'panel:ai', 'panel:oob', 'panel:table', 'panel:todo', 'panel:missions', 'cmd:mission', 'panel:why', 'panel:doctrine', 'panel:losses',
   // Lot P9.7: orders and map actions.
   'act:attack', 'act:attack_with', 'act:card_weapons', 'act:card_mounts', 'act:card_sensors', 'act:card_state', 'act:oob_contacts',
@@ -1777,6 +1777,68 @@ function mdToHtml(md) {
   }
   return out.join('\n');
 }
+// ---- Sheet of the base (lots D1 to D3, 02/12/2026) ----------------------------------------------
+// The full record of a platform, sensor, weapon or means of communication (every value with its
+// class, source and note, as in the DBS dashboard), from the unit card, an identified contact, or
+// a free search (Ctrl+I: "F16" finds the F-16).
+function DbSheet() {
+  const [key, setKey] = useState(() => OPTS.read('dbsheet', ''));
+  const [q, setQ] = useState('');
+  const [hits, setHits] = useState([]);
+  const [sheet, setSheet] = useState(null);
+  const [err, setErr] = useState('');
+  const [back, setBack] = useState([]);
+  const [, redrawPh] = useState(0);
+  const input = useRef(null);
+  const go = (k, push = true) => { if (push && key && k !== key) setBack((b) => [...b, key]); setKey(k); OPTS.write('dbsheet', k); setQ(''); setHits([]); };
+  useEffect(() => {
+    const f = (e) => {
+      if (e.key === 'storm.dbsheet' && e.newValue && e.newValue !== key) { setBack((b) => (key ? [...b, key] : b)); setKey(e.newValue); setQ(''); setHits([]); }
+      if (e.key === 'storm.dbsheet_focus' && input.current) { input.current.focus(); input.current.select(); }
+    };
+    window.addEventListener('storage', f);
+    return () => window.removeEventListener('storage', f);
+  }, [key]);
+  useEffect(() => { if (input.current && (!key || OPTS.read('dbsheet_focus', ''))) input.current.focus(); }, []);
+  useEffect(() => {
+    if (!key) { setSheet(null); return; }
+    setErr('');
+    invoke('db_sheet', { key }).then(setSheet).catch((e) => { setSheet(null); setErr(String(e)); });
+  }, [key, I18N.lang]);
+  useEffect(() => {
+    const s = q.trim();
+    if (!s) { setHits([]); return; }
+    const h = setTimeout(() => invoke('db_search', { query: s }).then(setHits).catch(() => setHits([])), 120);
+    return () => clearTimeout(h);
+  }, [q]);
+  const onKey = (e) => {
+    if (e.key === 'Enter' && hits.length) { e.preventDefault(); go(hits[0].key); }
+    if (e.key === 'Escape') { setQ(''); setHits([]); }
+  };
+  const groupLab = (g) => t(`db.group.${g}`);
+  const item = (h) => html`<li><a href="#" onClick=${(e) => { e.preventDefault(); go(h.key); }}>${h.name}</a> <i>${groupLab(h.group)}${h.detail ? ` · ${h.detail}` : ''}</i></li>`;
+  let body;
+  if (q.trim()) {
+    body = hits.length ? html`<ul class="sensors dbhits">${hits.map(item)}</ul>` : html`<div class="empty">${t('db.no_hit', q.trim())}</div>`;
+  } else if (err) body = html`<div class="empty">${err}</div>`;
+  else if (!sheet) body = html`<div class="empty">${t('db.hint')}</div>`;
+  else {
+    const p = sheet.group === 'platform' ? PHOTO.get(sheet.key, () => redrawPh((n) => n + 1)) : null;
+    const fig = p ? platformInfo(p) + `<figure class="photo">${PHOTO.thumb(p, 'big')}<figcaption title="${esc(p.title)} — ${esc(p.page)}">${esc(t(p.illustration ? 'card.photo_illustration' : 'card.photo', p.author, p.license))}</figcaption></figure>` : '';
+    const groups = [['sensor', 'db.sensors'], ['weapon', 'db.weapons'], ['comm', 'db.comms']];
+    body = html`<div class="dbhead"><b>${sheet.name}</b><span>${groupLab(sheet.group)}${sheet.detail ? ` · ${sheet.detail}` : ''}</span></div>
+      ${fig ? html`<div class="c-fig" dangerouslySetInnerHTML=${{ __html: fig }}></div>` : ''}
+      <div class="lab">${t('db.values', sheet.fields.length)}</div>
+      ${sheet.fields.length ? html`<div class="ptext srcs" dangerouslySetInnerHTML=${{ __html: `<table class="srct">${sheet.fields.map(sourceRow).join('')}</table>` }}></div>` : html`<div class="empty">${t('card.sources_none')}</div>`}
+      ${groups.map(([g, lab]) => { const l = sheet.links.filter((x) => x.group === g); return l.length ? html`<div class="lab">${t(lab)}</div><ul class="sensors">${l.map(item)}</ul>` : ''; })}
+      ${sheet.used_by.length ? html`<div class="lab">${t('db.used_by', sheet.used_by.length)}</div><ul class="sensors">${sheet.used_by.map(item)}</ul>` : ''}`;
+  }
+  return html`<div class="pane" id="dbsheet">
+    <div class="dbbar">${back.length ? html`<button class="mini" title=${t('db.back')} onClick=${() => { const b = back.slice(0, -1), k = back[back.length - 1]; setBack(b); go(k, false); }}>←</button>` : ''}
+      <input ref=${input} type="search" spellcheck="false" placeholder=${t('db.search')} value=${q} onInput=${(e) => setQ(e.target.value)} onKeyDown=${onKey} /></div>
+    <div class="dbbody">${body}</div></div>`;
+}
+
 function Help() {
   const [text, setText] = useState(null);
   useEffect(() => {
@@ -1835,6 +1897,11 @@ function sourceRow(r) {
     + `<td class="v">${esc(r.value)}</td></tr>`
     + (from || text ? `<tr class="sub"><td colspan="3">${from}${from && text ? '<br>' : ''}${text ? `<i${r.french ? ` title="${esc(t('src.french'))}"` : ''}>${text}</i>` : ''}</td></tr>` : '');
 }
+// Lot D1: a sensor, weapon or means of the card opens its full sheet of the base.
+function dbLink(name, key) {
+  return key ? `<a href="#" class="dblink" data-db="${esc(key)}" title="${esc(t('db.open'))}" onclick="openDb(this.dataset.db);return false">${esc(name)}</a>` : esc(name);
+}
+function openDb(key) { OPTS.write('dbsheet', key); invoke('open_panel', { name: 'dbsheet' }).catch((e) => report('dbsheet', e)); }
 function openReference(a) { invoke('open_reference', { id: a.dataset.src }).catch((e) => report('source', e)); }
 
 // The card is rebuilt at each refresh of its unit (about once a second). Its picture and general
@@ -2054,7 +2121,7 @@ async function refreshCard() {
     if (!u || !m) { el.innerHTML = `<div class="empty">${t('card.unknown_unit')}</div>`; return; }
     const kt = u.spd * 1.94384, rows = [];
     const row = (k, v) => rows.push(`<tr><th>${k}</th><td>${v}</td></tr>`);
-    row(t('col.type'), `${esc(u.category)}${u.nations ? ' · ' + esc(u.nations) : ''}`);
+    row(t('col.type'), `${dbLink(u.category, u.platform_key)}${u.nations ? ' · ' + esc(u.nations) : ''}`);
     row(t('card.task'), esc(u.task));
     row(t('card.position'), `${fmtNum(u.lat, 3)}° N ${fmtNum(u.lon, 3)}° E`);
     if (u.kind === 'air') row(t('card.altitude'), `${fmtAlt(u.alt)} · FL${String(Math.max(0, Math.round(u.alt / 30.48))).padStart(3, '0')}${Math.abs(u.vs) > 1 ? ` · ${u.vs > 0 ? '↑' : '↓'} ${Math.round(Math.abs(u.vs) * 196.85)} ft/min` : ''}`);
@@ -2089,7 +2156,7 @@ async function refreshCard() {
       const want = u.emcon_want ? `<span class="from">${esc(t('card.emcon_want', t(u.emcon_want), u.emcon_from || ''))}</span>` : '';
       emcon = own ? `<div class="lab">${t('card.emissions')}${want}</div><div class="seg">${LEVELS.map(([k, key, b]) => `<button data-emcon="${k}" class="${pending === k ? 'pending' : !pending && u.emcon === key ? 'on' : ''}">${t(b)}</button>`).join('')}</div>${note}` : '';
       if (!emcon) row(t('card.emissions'), t(u.emcon));
-      row(t('col.sensors'), `<ul class="sensors">${u.sensors.map((x) => `<li class="${x.on ? (x.emits ? 'emit' : 'on') : 'off'}" title="${esc(t(x.kind))} · ${Math.round(x.range_km)} km">${esc(x.name)} <i>${esc(t(x.kind))}</i></li>`).join('')}</ul>`);
+      row(t('col.sensors'), `<ul class="sensors">${u.sensors.map((x) => `<li class="${x.on ? (x.emits ? 'emit' : 'on') : 'off'}" title="${esc(t(x.kind))} · ${Math.round(x.range_km)} km">${dbLink(x.name, x.key)} <i>${esc(t(x.kind))}</i></li>`).join('')}</ul>`);
     }
     let roe = '';
     if ((u.weapons && u.weapons.length) || (u.vehicle && u.vehicle.guns.length)) {
@@ -2117,7 +2184,7 @@ async function refreshCard() {
       row(t('card.network'), `${st}${own ? ` <button class="mini" data-radio="${c.silent ? 'off' : 'on'}">${t(c.silent ? 'btn.transmit' : 'btn.radio_silence')}</button>` : ''}`);
       if (c.delays !== 'delays.none') row(t('card.order_delays'), esc(t(c.delays)));
       const km = (r) => r > 0 ? `${Math.round(r)} km` : t('card.no_limit');
-      const means = c.means.filter((x) => x.role !== 'means.weapon_link').map((x) => `<li class="on" title="${esc(t(x.role))} · ${km(x.range_km)} · ${esc(x.quality)} · ${t('card.per_relay', Math.round(x.delay_s))}${x.jam_resistant ? ` · ${t('card.jam_resistant')}` : ''}${x.relay ? ` · ${t('card.relay')}` : ''}">${esc(x.name)} <i>${esc(t(x.role))}${x.relay ? ` · ${t('card.relay')}` : ''}</i></li>`).join('');
+      const means = c.means.filter((x) => x.role !== 'means.weapon_link').map((x) => `<li class="on" title="${esc(t(x.role))} · ${km(x.range_km)} · ${esc(x.quality)} · ${t('card.per_relay', Math.round(x.delay_s))}${x.jam_resistant ? ` · ${t('card.jam_resistant')}` : ''}${x.relay ? ` · ${t('card.relay')}` : ''}">${dbLink(x.name, x.key)} <i>${esc(t(x.role))}${x.relay ? ` · ${t('card.relay')}` : ''}</i></li>`).join('');
       if (means) row(t('card.comms'), `<ul class="sensors">${means}</ul>`);
     }
     // Lot P11.5.g: satellite navigation (drones, ships, units under jamming).
@@ -2129,7 +2196,7 @@ async function refreshCard() {
       const km = (r) => { const m2 = Math.max(...r); return m2 > 0 ? `${Math.round(m2)} km` : ''; };
       const list = u.weapons.filter((w) => w.kind !== 'wk.decoy' || w.ready + w.reserve > 0).map((w) => {
         const canFire = own && !w.out && w.ready > 0 && w.kind !== 'wk.decoy' && Math.max(...w.range_km) > 0;
-        return `<li class="${w.out ? 'off' : w.ready > 0 ? 'on' : 'off'}" title="${esc(t(w.kind))} · ${km(w.range_km)}">${esc(w.name)} <i>${w.ready}${w.reserve ? `+${w.reserve}` : ''}${w.busy ? ` · ${t('card.salvo_busy')}` : ''}${w.out ? ` · ${t('card.out_of_action')}` : ''}</i>${canFire ? `<span class="cut fire">${w.loiter ? `<button data-loiter="${w.launcher}" title="${esc(t('loiter.hint'))}">${t('btn.loiter')}</button> ` : ''}<button data-fire="${w.launcher}">${t('btn.fire')}</button></span>` : ''}</li>`;
+        return `<li class="${w.out ? 'off' : w.ready > 0 ? 'on' : 'off'}" title="${esc(t(w.kind))} · ${km(w.range_km)}">${dbLink(w.name, w.key)} <i>${w.ready}${w.reserve ? `+${w.reserve}` : ''}${w.busy ? ` · ${t('card.salvo_busy')}` : ''}${w.out ? ` · ${t('card.out_of_action')}` : ''}</i>${canFire ? `<span class="cut fire">${w.loiter ? `<button data-loiter="${w.launcher}" title="${esc(t('loiter.hint'))}">${t('btn.loiter')}</button> ` : ''}<button data-fire="${w.launcher}">${t('btn.fire')}</button></span>` : ''}</li>`;
       }).join('');
       row(t('card.weapons'), `<ul class="sensors weapons">${list}</ul>`);
     }
@@ -2599,6 +2666,7 @@ async function start() {
     case 'options': render(html`<${Options} />`, root); break;
     case 'editor': render(html`<${Editor} />`, root); break;
     case 'help': render(html`<${Help} />`, root); break;
+    case 'dbsheet': render(html`<${DbSheet} />`, root); break;
     default: root.textContent = `${t('ui.unknown_panel')} ${PANEL}`;
   }
 }

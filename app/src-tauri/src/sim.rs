@@ -172,7 +172,7 @@ fn formation_metas(base: &Base, engine: &Engine) -> Vec<FormationMeta> {
 }
 
 #[derive(Clone, serde::Serialize)]
-pub struct PlatformMeta { name: String, domain: String, sidc_hostile: String, sidc_friend: String }
+pub struct PlatformMeta { name: String, domain: String, sidc_hostile: String, sidc_friend: String, key: String }
 
 /// Names of the weapon models loaded by the engine, by index.
 fn weapon_names(engine: &Engine) -> Vec<String> {
@@ -182,7 +182,7 @@ fn weapon_names(engine: &Engine) -> Vec<String> {
 fn platform_metas(base: &Base, engine: &Engine) -> BTreeMap<u32, PlatformMeta> {
     engine.units().iter().map(|u| {
         let p = &base.platforms[u.platform as usize];
-        (u.platform, PlatformMeta { name: p.name.clone(), domain: format!("{:?}", p.domain), sidc_hostile: storm_data::app6::sidc(p, true), sidc_friend: storm_data::app6::sidc(p, false) })
+        (u.platform, PlatformMeta { name: p.name.clone(), domain: format!("{:?}", p.domain), sidc_hostile: storm_data::app6::sidc(p, true), sidc_friend: storm_data::app6::sidc(p, false), key: p.key.clone() })
     }).collect()
 }
 
@@ -1250,6 +1250,8 @@ pub fn sim_weather(sim: tauri::State<'_, Sim>, lon0: f64, lat0: f64, lon1: f64, 
 #[derive(serde::Serialize)]
 pub struct SensorRow {
     name: String,
+    /// Key of the sensor in the base, for its sheet (lot D1); empty when not found.
+    key: String,
     /// Dictionary key of the kind: "sensor.radar", "sensor.esm", "sensor.visual"…
     kind: String,
     on: bool,
@@ -1365,6 +1367,8 @@ pub struct CommsView {
 #[derive(serde::Serialize)]
 pub struct CommRow {
     name: String,
+    /// Key of the means in the base, for its sheet (lot D1); empty when not found.
+    key: String,
     /// Dictionary key: "means.voice", "means.datalink", "means.satcom", "means.weapon_link"…
     role: String,
     /// km; 0: no distance limit.
@@ -1380,7 +1384,7 @@ fn quality_fr(q: u8) -> &'static str {
     match q { 0 => "netq.none", 1 => "netq.position", 2 => "netq.picture", 3 => "netq.remote_ad", 4 => "netq.bmd", _ => "netq.video" }
 }
 
-fn comms_view(e: &Engine, u: &storm_core::engine::Unit, names: &BTreeMap<u32, String>) -> Option<CommsView> {
+fn comms_view(e: &Engine, u: &storm_core::engine::Unit, names: &BTreeMap<u32, String>, base: &Base) -> Option<CommsView> {
     use storm_core::engine::comms::{hop_delay, CommRole as R, OrderDelays};
     let c = e.comms();
     let fits = c.fits.get(&u.id)?;
@@ -1388,7 +1392,7 @@ fn comms_view(e: &Engine, u: &storm_core::engine::Unit, names: &BTreeMap<u32, St
     let means = fits.iter().filter_map(|f| {
         let m = c.models.get(f.model as usize)?;
         let role = match m.role { R::Voice => "means.voice", R::TacticalLink => "means.datalink", R::Satcom => "means.satcom", R::WeaponLink => "means.weapon_link", R::Sonobuoy => "means.sonobuoy", R::Other => "means.other" }.to_string();
-        Some(CommRow { name: crate::names::tx(&m.name), role, range_km: m.range / 1000.0, quality: t(quality_fr(m.quality), &[]), delay_s: hop_delay(m.latency),
+        Some(CommRow { name: crate::names::tx(&m.name), key: crate::dbsheet::key_by_name(base, "comm", &m.name), role, range_km: m.range / 1000.0, quality: t(quality_fr(m.quality), &[]), delay_s: hop_delay(m.latency),
                        jam_resistant: m.jam_resistant, relay: f.relay })
     }).collect();
     let silent = c.silent.contains(&u.id);
@@ -1637,6 +1641,8 @@ pub struct WeaponRow {
     loiter: bool,
     /// A naval mine (lot M11): it is laid in a zone.
     mine: bool,
+    /// Key of the weapon in the base, for its sheet (lot D1); empty when not found.
+    key: String,
 }
 
 #[derive(serde::Serialize)]
@@ -1712,7 +1718,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             let m = e.sensor_model(f.model)?;
             use storm_core::engine::sense::SensorKind as K;
             let kind = match m.kind { K::Radar => "sensor.radar", K::Esm => "sensor.esm", K::Visual => "sensor.visual", K::Infrared => "sensor.ir", K::SonarActive => "sensor.sonar_active", K::SonarPassive => "sensor.sonar_passive", K::MineHunting => "sensor.mine_hunting" };
-            Some(SensorRow { name: sensor_name(&m.name), kind: kind.into(), on: f.on, emits: m.kind.emits(), range_km: m.range_max / 1000.0, r50_km: m.radar.map(|r| r.r50_5m2 / 1000.0).unwrap_or(0.0) })
+            Some(SensorRow { name: sensor_name(&m.name), key: crate::dbsheet::key_by_name(&base, "sensor", &m.name), kind: kind.into(), on: f.on, emits: m.kind.emits(), range_km: m.range_max / 1000.0, r50_km: m.radar.map(|r| r.r50_5m2 / 1000.0).unwrap_or(0.0) })
         }).collect();
         use storm_core::engine::damage::{SysKind, SysState};
         use storm_core::engine::weapons::WeaponKind as K;
@@ -1725,7 +1731,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             let stores: u32 = a.stores.iter().filter(|s| s.weapon == l.weapon).map(|s| s.count).sum();
             Some(WeaponRow { launcher: j as u16, name: crate::names::tx(&m.name), kind: kind.into(), ready: l.ready, reserve: l.reserve + stores,
                              range_km: m.range_max.map(|r| r / 1000.0), out: out_launchers.contains(&(j as u16)), busy: l.salvo.is_some(),
-                             loiter: e.loiter_endurance(l.weapon).is_some(), mine: m.kind == K::Mine })
+                             loiter: e.loiter_endurance(l.weapon).is_some(), mine: m.kind == K::Mine, key: crate::dbsheet::key_by_name(&base, "weapon", &m.name) })
         }).collect()).unwrap_or_default();
         let naval = matches!(u.motion, Motion::Sea(_));
         let damage = hull.map(|h| DamageView {
@@ -1772,7 +1778,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(), weapons, jamming, damage,
                         vehicle: vehicle_view(e, u.id),
                         formation: e.formations().iter().enumerate().find(|(_, f)| f.units.contains(&u.id)).map(|(i, f)| (i as u32, crate::names::tx(&f.name))),
-                        comms: comms_view(e, &u, &names), attack: e.attack_of(u.id),
+                        comms: comms_view(e, &u, &names, &base), attack: e.attack_of(u.id),
                         gnss: storm_scenario::gnss_view::unit_state(e, u.id, u.side == PLAYER_SIDE).map(|k| t(k, &[])),
                         satlink: storm_scenario::gnss_view::sat_state(e, u.id).map(|k| t(k, &[])),
                         cmd_spd: if u.cmd_spd.is_finite() { u.cmd_spd } else { u.max_speed }, cmd_alt: u.cmd_alt, max_spd: u.max_speed,

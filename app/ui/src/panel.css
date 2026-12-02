@@ -19,27 +19,27 @@ body.panel button.mini:hover{border-color:var(--act)}
 #card .ident b{font-size:20px;font-weight:600;color:var(--t0);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #card .ident small{font-size:13px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Platform picture (lot P10.107): desaturated so that it keeps the muted look of the interface. */
-#card .photo{margin:0 0 6px;border:1px solid var(--line2);background-color:var(--panel)}
+:is(#card,#dbsheet) .photo{margin:0 0 6px;border:1px solid var(--line2);background-color:var(--panel)}
 #card .ident img.thumb{flex-shrink:0;width:64px;height:36px;object-fit:cover;border:1px solid var(--line2);filter:grayscale(.9) contrast(1.08) brightness(.9)}
 #card .ident img.thumb{cursor:zoom-in}
 /* General information above the picture (lot ML2): folded or unfolded, scrolls past its height. */
-#card .pinfo{margin:6px 8px 4px;border:1px solid var(--line2);background:var(--panel)}
-#card .pinfo summary{cursor:pointer;padding:4px 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
-#card .pinfo .ptext{max-height:180px;overflow-y:auto;padding:0 10px 6px;font-size:12px;line-height:1.45;color:var(--t1)}
-#card .pinfo .ptext p{margin:6px 0}
-#card .pinfo .ptext b{color:var(--t0);font-weight:600}
+:is(#card,#dbsheet) .pinfo{margin:6px 8px 4px;border:1px solid var(--line2);background:var(--panel)}
+:is(#card,#dbsheet) .pinfo summary{cursor:pointer;padding:4px 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+:is(#card,#dbsheet) .pinfo .ptext{max-height:180px;overflow-y:auto;padding:0 10px 6px;font-size:12px;line-height:1.45;color:var(--t1)}
+:is(#card,#dbsheet) .pinfo .ptext p{margin:6px 0}
+:is(#card,#dbsheet) .pinfo .ptext b{color:var(--t0);font-weight:600}
 #card .psrc .ptext{max-height:260px}
-#card .srct{width:100%;border-collapse:collapse;font-size:11px}
-#card .srct td{padding:2px 4px;vertical-align:top}
-#card .srct td.k{color:var(--t2)}
-#card .srct td.v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-#card .srct tr.sub td{padding:0 4px 5px 10px;color:var(--t3);border-bottom:1px solid var(--line2)}
-#card .srct tr.sub a{color:var(--acc,#86a6bf)}
-#card .srct .cls{display:inline-block;min-width:14px;text-align:center;font-weight:600;border-radius:2px;padding:0 2px;font-size:10px}
-#card .srct .cP{background:#93ae8433;color:#93ae84}#card .srct .cC{background:#86a6bf33;color:#86a6bf}
-#card .srct .cE{background:#c7a45833;color:#c7a458}#card .srct .cI{background:#8b909733;color:#8b9097}
-#card .photo img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;filter:grayscale(.9) contrast(1.08) brightness(.9)}
-#card .photo figcaption{font-size:11px;color:var(--t3);padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#card,#dbsheet) .srct{width:100%;border-collapse:collapse;font-size:11px}
+:is(#card,#dbsheet) .srct td{padding:2px 4px;vertical-align:top}
+:is(#card,#dbsheet) .srct td.k{color:var(--t2)}
+:is(#card,#dbsheet) .srct td.v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+:is(#card,#dbsheet) .srct tr.sub td{padding:0 4px 5px 10px;color:var(--t3);border-bottom:1px solid var(--line2)}
+:is(#card,#dbsheet) .srct tr.sub a{color:var(--acc,#86a6bf)}
+:is(#card,#dbsheet) .srct .cls{display:inline-block;min-width:14px;text-align:center;font-weight:600;border-radius:2px;padding:0 2px;font-size:10px}
+:is(#card,#dbsheet) .srct .cP{background:#93ae8433;color:#93ae84}:is(#card,#dbsheet) .srct .cC{background:#86a6bf33;color:#86a6bf}
+:is(#card,#dbsheet) .srct .cE{background:#c7a45833;color:#c7a458}:is(#card,#dbsheet) .srct .cI{background:#8b909733;color:#8b9097}
+:is(#card,#dbsheet) .photo img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;filter:grayscale(.9) contrast(1.08) brightness(.9)}
+:is(#card,#dbsheet) .photo figcaption{font-size:11px;color:var(--t3);padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #card .sym{flex-shrink:0;width:40px;height:30px;border:2px solid var(--fr);background:var(--frBg)}
 #card .sym.s1{border-color:var(--ho);background:var(--hoBg);width:26px;height:26px;transform:rotate(45deg);margin:0 7px}
 #card .sidelab{margin-left:auto;font-size:13px;font-weight:600;color:var(--frT)}
@@ -651,3 +651,17 @@ body.panel #editor > .hd{align-items:center}
 #editor .grid > .note.wide{grid-column:1/-1}
 #editor .grid > .lab.sect.wide{grid-column:1/-1}
 #editor .ed-trial-t th{font:inherit;font-size:12px;font-weight:600;text-align:left}
+
+/* Lots D1 to D3: sheet of the base (links in the card, search, full record). */
+a.dblink{color:inherit;text-decoration:none;cursor:pointer}
+a.dblink:hover{color:var(--act)}
+#dbsheet{display:flex;flex-direction:column;height:100%}
+#dbsheet .dbbar{display:flex;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line2)}
+#dbsheet .dbbar input{flex:1;min-width:0}
+#dbsheet .dbbody{flex:1;overflow:auto;padding:6px 10px 12px}
+#dbsheet .dbhead{display:flex;flex-direction:column;margin:4px 0 8px}
+#dbsheet .dbhead b{font-size:15px;color:var(--t0)}
+#dbsheet .dbhead span{color:var(--t3)}
+#dbsheet .pinfo .ptext{max-height:none}
+#dbsheet ul.sensors a{color:inherit;text-decoration:none}
+#dbsheet ul.sensors a:hover{color:var(--act)}

@@ -113,6 +113,12 @@ fn in_lang(m: &BTreeMap<String, String>, lang: &str) -> (String, bool) {
 #[tauri::command(async)]
 pub fn platform_sources(sim: tauri::State<'_, crate::sim::Sim>, key: String) -> Result<Vec<SourceRow>, String> {
     let base = sim.base().ok_or("engine not running")?;
+    Ok(source_rows(&base, &key))
+}
+
+/// Provenance of every traced value of an object of the base (platform, sensor, weapon, comm),
+/// in file order (lot ML1.3; any object since lot D1).
+pub fn source_rows(base: &Base, key: &str) -> Vec<SourceRow> {
     let lang = crate::ui::lang().code();
     let name_of = |k: &str| -> String {
         let n = base.platforms.iter().find(|p| p.key == k).map(|p| p.name.clone())
@@ -121,8 +127,8 @@ pub fn platform_sources(sim: tauri::State<'_, crate::sim::Sim>, key: String) -> 
             .unwrap_or_else(|| k.to_string());
         tx(&n)
     };
-    let Some(rows) = base.texts.fields.get(&key) else { return Ok(Vec::new()) };
-    Ok(rows.iter().map(|f| {
+    let Some(rows) = base.texts.fields.get(key) else { return Vec::new() };
+    rows.iter().map(|f| {
         let last = f.field.rsplit('.').next().unwrap_or(&f.field);
         let last = last.split('[').next().unwrap_or(last);
         let k = format!("fld.{last}");
@@ -134,7 +140,7 @@ pub fn platform_sources(sim: tauri::State<'_, crate::sim::Sim>, key: String) -> 
         SourceRow { field: f.field.clone(), label, class: f.class, value: f.value.clone(), source: f.source.clone(), title, publisher,
             reference: f.reference.clone(), model: f.model.clone(), like: if f.like.is_empty() { String::new() } else { name_of(&f.like) },
             note, why, french: n_fr || w_fr }
-    }).collect())
+    }).collect()
 }
 
 /// Opens a source of the registry (by identifier) in the default browser: only addresses of the
