@@ -3484,3 +3484,18 @@ fn weather_shapes_survive_a_save_and_format_33_is_read() {
     assert!(s.weather_shapes.is_empty());
     assert_eq!(Engine::from_snapshot(&s).unwrap().fingerprint(), plain.fingerprint());
 }
+
+/// Point 3.17 (Test 1 Naval, 02/12/2026): a ship is hit across the width of its hull seen from the
+/// munition's track (ship-hit-v1), no longer within a fixed 12 m radius.
+#[test]
+fn a_ship_is_hit_across_its_hull() {
+    use super::weapons::{ship_hit_radius, HIT_RADIUS_SURFACE};
+    let half_pi = crate::math::PI / 2.0;
+    // A 105 m corvette taken broadside: half its length.
+    assert!((ship_hit_radius(105.0, 0.0, half_pi) - 52.5).abs() < 1e-6);
+    // Bow-on: half its beam (105 / 8 / 2 = 6.6 m), never under the former radius.
+    assert_eq!(ship_hit_radius(105.0, 0.0, 0.0), HIT_RADIUS_SURFACE);
+    // At 45 degrees, in between.
+    let r = ship_hit_radius(105.0, 0.0, half_pi / 2.0);
+    assert!(r > 35.0 && r < 45.0, "{r}");
+}

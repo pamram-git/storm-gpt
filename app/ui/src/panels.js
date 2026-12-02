@@ -906,17 +906,18 @@ function Options() {
     ${row('opt.ranges', seg('rangekinds', 'both', [['both', 'opt.ranges_both'], ['weapons', 'opt.ranges_weapons'], ['sensors', 'opt.ranges_sensors']]))}
     ${row('opt.compact', seg('compact', '0', [['1', 'opt.on'], ['0', 'opt.off']], (v) => { document.body.dataset.compact = v === '1' ? '1' : ''; }))}
     ${row('opt.flashes', seg('flashes', '1', [['1', 'opt.on'], ['0', 'opt.off']]))}
+    ${row('opt.click_move', seg('clickmove', '0', [['1', 'opt.on'], ['0', 'opt.off']]), t('opt.click_move_note'))}
     ${row('opt.altstalk', seg('altstalk', '1', [['1', 'opt.on'], ['0', 'opt.off']]), t('opt.altstalk_note'))}
     ${row('opt.radial', html`<input type="range" min="300" max="1500" step="100" value=${radial} onInput=${(e) => { OPTS.write('radialms', e.target.value); redraw(); }} /><b class="num">${fmtNum(radial / 1000, 1)} s</b>`)}
     <div class="lab sect">${t('opt.stops')}</div>
     ${row('opt.stops_all', seg('autostop', '1', [['1', 'opt.on'], ['0', 'opt.off']]), t('opt.stops_note'))}
     ${(() => {
       // Kinds of event, stored together as in the Time menu (storm.stops).
-      const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, fuel: true, satellite: false, escalation: true, intrusion: true, gauge: true, geo_event: true };
+      const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, fuel: true, satellite: false, escalation: true, intrusion: true, gauge: true, geo_event: true, roe: true };
       let on = d; try { on = { ...d, ...(JSON.parse(OPTS.read('stops', 'null')) || {}) }; } catch { /* default */ }
       const off = OPTS.read('autostop', '1') === '0';
       const set = (k, v) => { OPTS.write('stops', JSON.stringify({ ...on, [k]: v })); redraw(); };
-      return ['contact', 'inbound', 'loss', 'severe', 'mission', 'fuel', 'satellite', 'escalation', 'intrusion', 'gauge', 'geo_event'].map((k) => html`<div class=${`orow${off ? ' dim' : ''}`}><span class="ol sub">${t(`stop.kind.${k}`)}</span><span class="oc"><span class="seg">
+      return ['contact', 'inbound', 'loss', 'severe', 'mission', 'fuel', 'satellite', 'escalation', 'intrusion', 'gauge', 'geo_event', 'roe'].map((k) => html`<div class=${`orow${off ? ' dim' : ''}`}><span class="ol sub">${t(`stop.kind.${k}`)}</span><span class="oc"><span class="seg">
         <button class=${on[k] ? 'on' : ''} disabled=${off} onClick=${() => set(k, true)}>${t('opt.on')}</button><button class=${on[k] ? '' : 'on'} disabled=${off} onClick=${() => set(k, false)}>${t('opt.off')}</button></span></span></div>`);
     })()}
     <div class="lab sect">${t('opt.end')}</div>
@@ -2133,9 +2134,27 @@ async function satCard(el, i) {
     + `<div class="note">${t('sat.note')}</div>`);
 }
 
+/** Damage of an enemy contact as the player's side saw it (decision of P, 02/12/2026): the level
+ *  its fire reached (hit, damaged, destroyed) and the systems it was seen to hit; never the true
+ *  state of the unit. */
+function seenBlock(c) {
+  const col = { none: HEALTH_C2[3], hit: HEALTH_C2[2], damaged: HEALTH_C2[1], destroyed: HEALTH_C2[0] }[c.seen] || HEALTH_C2[3];
+  let h = `<div class="lab">${t('state.seen_title')}<span>${t(`state.seen.${c.seen}`)}</span></div>`;
+  if (c.seen !== 'none') h += `<div class="hbar"><i style="width:${{ hit: 75, damaged: 45, destroyed: 100 }[c.seen]}%;background:${col}"></i></div>`;
+  if (c.seen_systems.length) {
+    const groups = ['propulsion', 'sensor', 'weapon', 'command'];
+    h += '<div class="parts">' + groups.map((g) => {
+      const list = c.seen_systems.filter((p) => p.group === g);
+      if (!list.length) return '';
+      return `<div class="pg"><span class="k">${t(`state.group.${g}`)}</span><ul>${list.map((p) => `<li class="${p.destroyed ? 'destroyed' : 'down'}">${esc(p.name)} <i>${t(p.destroyed ? 'state.destroyed' : 'state.seen_hit')}</i></li>`).join('')}</ul></div>`;
+    }).join('') + '</div>';
+  }
+  return h + `<div class="note">${t('state.seen_note')}</div>`;
+}
+
 /** Card of an identified enemy contact (request of P, 02/12/2026): what the base says of its
  *  platform (photo, general information, sensors, weapons and comms as links to their sheets),
- *  the track's estimated position, speed and heading, and its state with the compartments. Stores
+ *  the track's estimated position, speed and heading, and the damage its side saw. Stores
  *  in hand, task, mission and rules of the enemy are not shown. */
 async function contactCard(el, cid) {
   const c = await invoke('sim_contact_card', { contact: cid });
@@ -2167,7 +2186,7 @@ async function contactCard(el, cid) {
   if (CARD.sliding) return;
   const ph = photo(u.platform_key);
   const m = ST.meta.get(c.unit);
-  setCard(el, ident((m && m.platform) || u.category, t('card.identified_contact'), 1, ph.thumb), ph.figure, `<table>${rows.join('')}</table>${stateBlock(u)}`);
+  setCard(el, ident((m && m.platform) || u.category, t('card.identified_contact'), 1, ph.thumb), ph.figure, `<table>${rows.join('')}</table>${seenBlock(c)}`);
 }
 
 async function refreshCard() {

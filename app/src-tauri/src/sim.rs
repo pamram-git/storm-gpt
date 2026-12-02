@@ -453,7 +453,8 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
                 Ctl::Pause(p) => { if tc.paused != p { crate::diag::log("time", &format!("{} at tick {}", if p { "pause" } else { "run" }, engine.tick().0)); } tc.paused = p }
                 Ctl::Level(i) => { crate::diag::log("time", &format!("level {i} at tick {}", engine.tick().0)); tc.set_level(i) }
                 Ctl::Order(seq, cmd) => {
-                    crate::diag::log("order", &format!("tick {} seq {seq} {cmd:?}", engine.tick().0));
+                    // Point 3.20: an order without a speed of its own keeps the unit's ordered speed (`inf` in the engine).
+                    crate::diag::log("order", &format!("tick {} seq {seq} {cmd:?}", engine.tick().0).replace("speed: inf", "speed: ordered"));
                     engine.submit(cmd);
                     last_seq = last_seq.max(seq);
                 }
@@ -1634,6 +1635,8 @@ pub struct WeaponRow {
     reserve: u32,
     /// Maximum range by domain (km): air, surface, land, subsurface.
     range_km: [f64; 4],
+    /// Minimum range by target domain (km), point 3.19: the fire menu greys a weapon under it.
+    min_km: [f64; 4],
     /// Out of action (damage) or busy with a salvo.
     out: bool,
     busy: bool,
@@ -1730,7 +1733,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             let kind = match m.kind { K::Missile => "wk.missile", K::Gun => "wk.gun", K::Rocket => "wk.rocket", K::Bomb => "wk.bomb", K::Torpedo => "wk.torpedo", K::Decoy => "wk.decoy", K::Other => "wk.other", K::Indirect => "wk.indirect", K::Contact => "wk.contact", K::Mine => "wk.mine" };
             let stores: u32 = a.stores.iter().filter(|s| s.weapon == l.weapon).map(|s| s.count).sum();
             Some(WeaponRow { launcher: j as u16, name: crate::names::tx(&m.name), kind: kind.into(), ready: l.ready, reserve: l.reserve + stores,
-                             range_km: m.range_max.map(|r| r / 1000.0), out: out_launchers.contains(&(j as u16)), busy: l.salvo.is_some(),
+                             range_km: m.range_max.map(|r| r / 1000.0), min_km: m.range_min.map(|r| r / 1000.0), out: out_launchers.contains(&(j as u16)), busy: l.salvo.is_some(),
                              loiter: e.loiter_endurance(l.weapon).is_some(), mine: m.kind == K::Mine, key: crate::dbsheet::key_by_name(&base, "weapon", &m.name) })
         }).collect()).unwrap_or_default();
         let naval = matches!(u.motion, Motion::Sea(_));
@@ -1982,17 +1985,78 @@ pub fn sim_contacts(sim: tauri::State<'_, Sim>) -> Result<Vec<ContactRow>, Strin
 /// (its platform, fit and state are shown by the card), and the track's estimated position,
 /// speed, heading, age and error. `None` when the contact is gone or not identified.
 #[derive(serde::Serialize)]
-pub struct ContactCard { contact: u32, unit: u32, lat: f64, lon: f64, alt: f64, spd: f64, hdg: f64, age: f64, error: f64, by: u8, passive: bool }
+pub struct ContactCard {
+    contact: u32, unit: u32, lat: f64, lon: f64, alt: f64, spd: f64, hdg: f64, age: f64, error: f64, by: u8, passive: bool,
+    /// Damage seen by the player's side (request of P, 02/12/2026): "none", "hit", "damaged",
+    /// "destroyed", and the systems its fire was seen to hit (name, group, destroyed).
+    seen: &'static str,
+    seen_systems: Vec<SeenSystem>,
+}
+
+#[derive(serde::Serialize)]
+pub struct SeenSystem { name: String, group: &'static str, destroyed: bool }
 
 #[tauri::command(async)]
 pub fn sim_contact_card(sim: tauri::State<'_, Sim>, contact: u32) -> Result<Option<ContactCard>, String> {
     sim.inspect(move |e| {
         use storm_core::engine::sense::Class;
         let now = e.tick().0;
-        e.picture(PLAYER_SIDE).confirmed().find(|t| t.contact == contact && t.class == Class::Identified).map(|t| ContactCard {
+        use storm_core::engine::damage::SysKind;
+        let pic = e.picture(PLAYER_SIDE);
+        let t = pic.confirmed().find(|t| t.contact == contact && t.class == Class::Identified)?;
+        let (seen, seen_systems) = match BDA_CACHE.lock() {
+            Ok(mut c) => {
+                bda_read(e, &mut c);
+                let level = match c.seen.get(&t.src) { Some(3) => "destroyed", Some(2) => "damaged", Some(_) => "hit", None => "none" };
+                let systems = c.systems.get(&t.src).map(|v| v.iter().map(|(k, d)| SeenSystem {
+                    name: storm_scenario::log::system_name(e, t.src, *k, lang()),
+                    group: match k { SysKind::Sensor(_) => "sensor", SysKind::Launcher(_) => "weapon", SysKind::Propulsion | SysKind::Power => "propulsion", SysKind::Command => "command" },
+                    destroyed: *d,
+                }).collect()).unwrap_or_default();
+                (level, systems)
+            }
+            Err(_) => ("none", Vec::new()),
+        };
+        Some(ContactCard {
             contact, unit: t.src.0, lat: t.lat / DEG, lon: t.lon / DEG, alt: t.alt, spd: t.spd, hdg: (t.hdg / DEG).rem_euclid(360.0),
-            age: now.saturating_sub(t.last.0) as f64 * TICK_S, error: t.error, by: t.by, passive: !t.solved,
+            age: now.saturating_sub(t.last.0) as f64 * TICK_S, error: t.error, by: t.by, passive: !t.solved, seen, seen_systems,
         })
+    })
+}
+
+/// Point 3.21 (Test 1 Naval, 02/12/2026): one of the player's units attacked in the last minute
+/// that its rules of engagement keep from answering (hold, or tight against an attacker its side
+/// has not identified as hostile).
+#[derive(serde::Serialize)]
+pub struct RoeBlocked { unit: u32, name: String, level: String, lat: f64, lon: f64 }
+
+#[tauri::command(async)]
+pub fn sim_roe_blocked(sim: tauri::State<'_, Sim>) -> Result<Vec<RoeBlocked>, String> {
+    use storm_core::engine::sense::{domain_of, Class};
+    use storm_core::engine::weapons::{Event, RoeLevel};
+    let names = sim.names();
+    sim.inspect(move |e| {
+        let now = e.tick().0;
+        let recent = |t: u64| now.saturating_sub(t) <= 6_000;
+        let mut shooter: BTreeMap<u32, UnitId> = BTreeMap::new();
+        let mut attacked: BTreeMap<UnitId, UnitId> = BTreeMap::new();
+        for ev in e.engagements() {
+            match ev {
+                Event::Launch { munition, shooter: s, .. } => { shooter.insert(*munition, *s); }
+                Event::Effect { t, munition, target, .. } if recent(t.0) => { if let Some(s) = shooter.get(munition) { attacked.insert(*target, *s); } }
+                Event::DirectShot { t, shooter: s, target, .. } if recent(t.0) => { attacked.insert(*target, *s); }
+                _ => {}
+            }
+        }
+        let pic = e.picture(PLAYER_SIDE);
+        attacked.into_iter().filter_map(|(id, by)| {
+            let u = e.unit(id).filter(|u| u.alive && u.side == PLAYER_SIDE)?;
+            let a = e.unit(by).filter(|a| a.side != PLAYER_SIDE)?;
+            let level = e.roe_against(id, domain_of(&a))?;
+            let identified = pic.track_of(by).is_some_and(|tr| tr.class == Class::Identified);
+            let blocked = match level { RoeLevel::Hold => true, RoeLevel::Tight => !identified, _ => false };
+            blocked.then(|| RoeBlocked { unit: id.0, name: names.get(&id.0).cloned().unwrap_or_default(), level: level.label().to_string(), lat: u.lat / DEG, lon: u.lon / DEG })
+        }).collect()
     })
 }
 
@@ -2074,8 +2138,49 @@ pub struct StatusView { hurt: Vec<HurtUnit>, wrecks: Vec<Wreck>, bda: Vec<Bda> }
 
 /// What the engagement log has said so far about the player's fire (read once per event).
 #[derive(Default)]
-struct BdaCache { read: usize, shooter: BTreeMap<u32, UnitId>, seen: BTreeMap<UnitId, u8>, deaths: BTreeMap<UnitId, u64> }
-static BDA_CACHE: std::sync::Mutex<BdaCache> = std::sync::Mutex::new(BdaCache { read: 0, shooter: BTreeMap::new(), seen: BTreeMap::new(), deaths: BTreeMap::new() });
+struct BdaCache {
+    read: usize, shooter: BTreeMap<u32, UnitId>, seen: BTreeMap<UnitId, u8>, deaths: BTreeMap<UnitId, u64>,
+    /// Systems of a unit the player's fire was seen to hit (request of P, 02/12/2026: the card of
+    /// an enemy shows only the damage its side saw): kind, and whether it was destroyed.
+    systems: BTreeMap<UnitId, Vec<(storm_core::engine::damage::SysKind, bool)>>,
+}
+static BDA_CACHE: std::sync::Mutex<BdaCache> = std::sync::Mutex::new(BdaCache { read: 0, shooter: BTreeMap::new(), seen: BTreeMap::new(), deaths: BTreeMap::new(), systems: BTreeMap::new() });
+
+/// Reads the new events of the engagement log into the assessment cache (once per event; started
+/// again when the log is shorter, after a load).
+fn bda_read(e: &Engine, c: &mut BdaCache) {
+    use storm_core::engine::combat::{Effect as VE, HitResult};
+    use storm_core::engine::weapons::{Event, Outcome};
+    let log = e.engagements();
+    if log.len() < c.read { *c = BdaCache::default(); }
+    let side_of = |id: UnitId| e.unit(id).map(|u| u.side);
+    let BdaCache { read, shooter, seen, deaths, systems } = c;
+    let bump = |m: &mut BTreeMap<UnitId, u8>, u: UnitId, l: u8| { let x = m.entry(u).or_insert(0); *x = (*x).max(l); };
+    for ev in &log[*read..] {
+        match ev {
+            Event::Launch { munition, shooter: s, .. } => { shooter.insert(*munition, *s); }
+            Event::Effect { t, munition, target, outcome, .. } => {
+                if *outcome == Outcome::Killed { deaths.insert(*target, t.0); }
+                let mine = shooter.get(munition).and_then(|s| side_of(*s)) == Some(PLAYER_SIDE);
+                if mine { match outcome { Outcome::Killed => bump(seen, *target, 3), Outcome::Damaged => bump(seen, *target, 2), Outcome::Impact => bump(seen, *target, 1), Outcome::Unharmed => {} } }
+            }
+            Event::DirectResult { t, shooter: s, target, result: HitResult::Hit { effect, .. }, .. } => {
+                if matches!(effect, VE::Killed | VE::Exploded) { deaths.insert(*target, t.0); }
+                if side_of(*s) == Some(PLAYER_SIDE) { bump(seen, *target, match effect { VE::Killed | VE::Exploded => 3, VE::Damaged => 2, VE::None => 1 }); }
+            }
+            Event::SystemHit { unit, system, destroyed, .. } => {
+                if seen.contains_key(unit) {
+                    bump(seen, *unit, 2);
+                    let l = systems.entry(*unit).or_default();
+                    match l.iter_mut().find(|(k, _)| k == system) { Some(x) => x.1 |= *destroyed, None => l.push((*system, *destroyed)) }
+                }
+            }
+            Event::Sunk { t, unit } => { deaths.insert(*unit, t.0); if seen.contains_key(unit) { bump(seen, *unit, 3); } }
+            _ => {}
+        }
+    }
+    *read = log.len();
+}
 
 /// What the map shows of damage (lot P9.6 bis): the player's damaged units and the capabilities
 /// they lost, the units destroyed in the last two minutes (the player's, and the contacts it was
@@ -2083,13 +2188,10 @@ static BDA_CACHE: std::sync::Mutex<BdaCache> = std::sync::Mutex::new(BdaCache { 
 /// fire did (a hit, a damage seen, a kill) — never from what it could not have seen.
 #[tauri::command(async)]
 pub fn sim_status(sim: tauri::State<'_, Sim>) -> Result<StatusView, String> {
-    use storm_core::engine::combat::{Effect as VE, HitResult};
     use storm_core::engine::damage::{SysKind, SysState};
     use storm_core::engine::sense::SensorKind;
-    use storm_core::engine::weapons::{Event, Outcome};
     sim.inspect(|e| {
         let now = e.tick().0;
-        let side_of = |id: UnitId| e.unit(id).map(|u| u.side);
         let mut hurt = Vec::new();
         for u in e.units().into_iter().filter(|u| u.side == PLAYER_SIDE && u.alive) {
             let (mut dmg, mut radar, mut weapons, mut mobility, mut fire) = (0.0, false, false, false, false);
@@ -2116,34 +2218,12 @@ pub fn sim_status(sim: tauri::State<'_, Sim>) -> Result<StatusView, String> {
             let out = matches!(e.status(u.id), Some(storm_core::engine::damage::Status::OutOfAction { .. }));
             if dmg > 0.0 || radar || weapons || mobility || fire || out { hurt.push(HurtUnit { id: u.id.0, dmg, radar, weapons, mobility, fire, out }); }
         }
-        // Battle damage assessment, from the player's own fire. The engagement log only grows:
-        // its new events are read once, into a cache (started again when the log is shorter,
-        // after a load).
+        // Battle damage assessment, from the player's own fire.
         let pic = e.picture(PLAYER_SIDE);
-        let log = e.engagements();
         let mut cache = BDA_CACHE.lock().map_err(|_| ()).ok();
         let Some(c) = cache.as_deref_mut() else { return StatusView { hurt, wrecks: vec![], bda: vec![] } };
-        if log.len() < c.read { *c = BdaCache::default(); }
-        let BdaCache { read, shooter, seen, deaths } = c;
-        let bump = |m: &mut BTreeMap<UnitId, u8>, u: UnitId, l: u8| { let x = m.entry(u).or_insert(0); *x = (*x).max(l); };
-        for ev in &log[*read..] {
-            match ev {
-                Event::Launch { munition, shooter: s, .. } => { shooter.insert(*munition, *s); }
-                Event::Effect { t, munition, target, outcome, .. } => {
-                    if *outcome == Outcome::Killed { deaths.insert(*target, t.0); }
-                    let mine = shooter.get(munition).and_then(|s| side_of(*s)) == Some(PLAYER_SIDE);
-                    if mine { match outcome { Outcome::Killed => bump(seen, *target, 3), Outcome::Damaged => bump(seen, *target, 2), Outcome::Impact => bump(seen, *target, 1), Outcome::Unharmed => {} } }
-                }
-                Event::DirectResult { t, shooter: s, target, result: HitResult::Hit { effect, .. }, .. } => {
-                    if matches!(effect, VE::Killed | VE::Exploded) { deaths.insert(*target, t.0); }
-                    if side_of(*s) == Some(PLAYER_SIDE) { bump(seen, *target, match effect { VE::Killed | VE::Exploded => 3, VE::Damaged => 2, VE::None => 1 }); }
-                }
-                Event::SystemHit { unit, .. } => { if seen.contains_key(unit) { bump(seen, *unit, 2); } }
-                Event::Sunk { t, unit } => { deaths.insert(*unit, t.0); if seen.contains_key(unit) { bump(seen, *unit, 3); } }
-                _ => {}
-            }
-        }
-        *read = log.len();
+        bda_read(e, c);
+        let BdaCache { seen, deaths, .. } = c;
         let bda = seen.iter().filter_map(|(u, l)| pic.track_of(*u).map(|tr| Bda { contact: tr.contact, level: match l { 3 => "destroyed", 2 => "damaged", _ => "hit" } })).collect();
         let wrecks = deaths.iter().filter(|(_, t)| now.saturating_sub(**t) < 12_000).filter_map(|(id, t)| {
             let u = e.unit(*id)?;
@@ -2180,7 +2260,7 @@ static FOE_LABELS: std::sync::Mutex<BTreeMap<u32, String>> = std::sync::Mutex::n
 
 /// Forgets what was read from the previous world's log (new game or loaded save).
 fn reset_caches() {
-    if let Ok(mut b) = BDA_CACHE.lock() { *b = BdaCache { read: 0, shooter: BTreeMap::new(), seen: BTreeMap::new(), deaths: BTreeMap::new() }; }
+    if let Ok(mut b) = BDA_CACHE.lock() { *b = BdaCache::default(); }
     if let Ok(mut f) = FOE_LABELS.lock() { f.clear(); }
     LAST_SPACE_REQUEST.store(0, std::sync::atomic::Ordering::Relaxed);
 }

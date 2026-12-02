@@ -1388,7 +1388,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     fun.push_str(&row("Plateformes armées par défaut (sans liste d'emports du scénario)", ok.iter().map(|p| p.name.as_str()).collect(), ko.iter().map(|p| p.name.clone()).collect()));
     report.push_str(&fun);
     let (satellites, sat_lines) = satellites(root)?;
-    report.push_str(&format!("\n## Satellites (lot P11.2, hors règle des 97 %)\n\n{}\n", sat_lines.join("\n")));
+    report.push_str(&format!("\n## Satellites (lot P11.2, hors règle du seuil P + C)\n\n{}\n", sat_lines.join("\n")));
     let base = Base { format: BASE_FORMAT, theatre: "storm-dbs".into(), year: 2026, platforms, sensors, weapons, formations, comms, physics, weapon_physics, satellites, texts: crate::i18n::texts(root)?, nation_limits };
     Ok((base, report))
 }

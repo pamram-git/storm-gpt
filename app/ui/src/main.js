@@ -1001,7 +1001,14 @@ async function startSim(map) {
     // Lot P11.4: a click on an object of a space product opens the product.
     const ih = map.getLayer('intel_obj') && map.queryRenderedFeatures(e.point, { layers: ['intel_obj'] })[0];
     if (ih) { openProduct(ih.properties.p); return; }
-    moveSelection(e.lngLat);
+    // Point 3.20 (Test 1 Naval, 02/12/2026): a plain click on the map no longer moves the selection
+    // (a stray click had sent the Sachsen onto the enemy corvette); the move is explicit — right
+    // click "Go here", or Insert then click — unless the player switches the old behaviour back on.
+    if (OPTS.read('clickmove', '0') === '1') { moveSelection(e.lngLat); return; }
+    if (selectionIds().some((id) => { const m = SIM.meta.get(id); return m && m.side === 0; })) {
+      const now = performance.now();
+      if (!KBD.moveHint || now - KBD.moveHint > 20000) { KBD.moveHint = now; notice(t('kbd.move_hint')); }
+    }
   });
   /** Send the selection to a point: a group keeps its shape, a formation takes its route. */
   function moveSelection(lngLat) {
@@ -2876,8 +2883,16 @@ async function attackWithItems(c, id) {
   const ws = (u && u.weapons || []).filter((w) => !w.out && w.ready + w.reserve > 0 && (d == null || w.range_km[d] > 0));
   const items = [];
   if (!ws.length) items.push({ label: t('ctx.no_weapon'), disabled: true, run: () => {} });
+  // Point 3.19 (Test 1 Naval): a weapon under its minimum range or beyond its reach is shown
+  // greyed, with the reason, instead of firing rounds that cannot find their target.
+  const dist = u && c.lat != null ? haversineM({ lat: u.lat, lng: u.lon }, { lat: c.lat, lng: c.lon }) / 1000 : null;
   for (const w of ws) {
     const reach = d == null ? '' : ` · ${fmtNum(w.range_km[d], 0)} km`;
+    const min = d == null || !w.min_km ? 0 : w.min_km[d];
+    if (dist != null && d != null && (dist < min || dist > w.range_km[d])) {
+      items.push({ label: `${w.name}${reach} · ${dist < min ? t('ctx.under_min', fmtNum(min, 1)) : t('ctx.beyond', fmtNum(dist, 1))}`, disabled: true, run: () => {} });
+      continue;
+    }
     for (const n of [1, 2, 4].filter((k) => k <= Math.max(1, w.ready))) {
       items.push({ label: `${w.name}${reach} · ${t('ctx.salvo', n)}`, run: () => {
         tauri.core.invoke('sim_order', { seq: ++SIM.seq, unit: id, kind: 'fire', launcher: w.launcher, contact: c.contact, salvo: n })
@@ -3125,15 +3140,15 @@ async function openPalette() {
 const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---- Automatic stops (lot P9.7, F-03): the time stops by itself on chosen events ----------------
-const STOP_KINDS = ['contact', 'inbound', 'loss', 'severe', 'mission', 'fuel', 'satellite', 'ballistic', 'escalation', 'intrusion', 'gauge', 'geo_event'];
+const STOP_KINDS = ['contact', 'inbound', 'loss', 'severe', 'mission', 'fuel', 'satellite', 'ballistic', 'escalation', 'intrusion', 'gauge', 'geo_event', 'roe'];
 // Lot P11.3: the stop on an enemy satellite pass is off by default (decision of P, 27/11/2026).
-const readStopKinds = () => { const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, fuel: true, satellite: false, ballistic: true, escalation: true, intrusion: true, gauge: true, geo_event: true }; try { const v = JSON.parse(localStorage.getItem('storm.stops') || 'null'); if (v) return { ...d, ...v }; } catch { /* default */ } return d; };
+const readStopKinds = () => { const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, fuel: true, satellite: false, ballistic: true, escalation: true, intrusion: true, gauge: true, geo_event: true, roe: true }; try { const v = JSON.parse(localStorage.getItem('storm.stops') || 'null'); if (v) return { ...d, ...v }; } catch { /* default */ } return d; };
 const STOPS = {
   on: readStopKinds(),
   // Master switch (Options and Time menu, P 26/11/2026): off, no event stops the time; the events
   // are still followed, so switching it back on does not stop on what happened meanwhile.
   all: (() => { try { return localStorage.getItem('storm.autostop') !== '0'; } catch { return true; } })(),
-  contacts: null, alive: null, inbound: new Set(), missions: null, fuel: null, lastCheck: 0, goto: null, sats: null, satCheck: 0, warned: null, warnCheck: 0,
+  contacts: null, alive: null, inbound: new Set(), missions: null, fuel: null, lastCheck: 0, goto: null, sats: null, satCheck: 0, warned: null, warnCheck: 0, roeCheck: 0, roeSeen: new Map(),
 };
 
 /** Called on every frame: compares with the previous one and stops the time on a chosen event. */
@@ -3171,6 +3186,24 @@ function checkStops(f) {
       const low = new Set(rows.filter((r) => r.fuel_low).map((r) => r.id));
       if (STOPS.fuel) for (const r of rows) if (low.has(r.id) && !STOPS.fuel.has(r.id)) { stopNow({ k: 'fuel', text: t('stop.fuel', r.name), at: [r.lon, r.lat] }); break; }
       STOPS.fuel = low;
+    }).catch(() => {});
+  }
+  // Point 3.21 (Test 1 Naval, 02/12/2026): one of the player's units attacked that its rules of
+  // engagement keep from answering. Told once a minute per unit: a stop when that stop is on,
+  // otherwise a notice.
+  if (now - STOPS.roeCheck > 3000 && !f.paused && tauri) {
+    STOPS.roeCheck = now;
+    tauri.core.invoke('sim_roe_blocked', {}).then((rows) => {
+      const t0 = performance.now();
+      for (const r of rows) {
+        const last = STOPS.roeSeen.get(r.unit);
+        if (last && t0 - last < 60000) continue;
+        STOPS.roeSeen.set(r.unit, t0);
+        const m = SIM.meta.get(r.unit);
+        const h = { k: 'roe', text: t('stop.roe', r.name || (m ? m.name : String(r.unit)), t(r.level)), at: [r.lon, r.lat] };
+        if (!stopNow(h)) notice(h.text);
+        break;
+      }
     }).catch(() => {});
   }
   // Lot P11.7: an enemy ballistic missile launch seen by the side's early-warning satellites.

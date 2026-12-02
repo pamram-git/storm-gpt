@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 59] = [
+pub const MODELS: [Model; 60] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -442,6 +442,13 @@ pub const MODELS: [Model; 59] = [
               daylight resolution (panchromatic, 0.65 um) is multiplied by 4.0 / 0.65 for a \
               mid-wave infrared channel (3 to 5 um, centre 4 um), rounded to the 0.1 m. Version 1: \
               the infrared detector pitch is taken as matched to the optics.",
+    },
+    Model {
+        id: "asm-min-range-v1",
+        doc: "Minimum range of an anti-ship missile that publishes none (point 3.19, Test 1 Naval, 02/12/2026: \
+              Harpoons fired at 1 to 3 km could not acquire their target): median of the published minimum \
+              ranges of the storm-dbs anti-ship missiles (booster burn, descent to the sea-skimming height and \
+              seeker search before the target). The engine refuses a shot under it.",
     },
 ];
 
@@ -1217,6 +1224,18 @@ fn seeker_aperture(t: &Table, ctx: &Context) -> Option<Computed> {
             names.join(", "), if air { "un aéronef" } else { "un navire" }, if capped { " ; bornée à la portée du missile" } else { "" }) })
 }
 
+/// asm-min-range-v1: minimum range of an anti-ship missile from the published ones.
+fn asm_min_range(t: &Table, ctx: &Context) -> Option<Computed> {
+    if t.get("kind").and_then(Value::as_str) != Some("anti-ship-missile") || !open_field(t, "range_min") { return None; }
+    let peers: Vec<(String, f64)> = ctx.munitions.iter().filter(|o| o.get("kind").and_then(Value::as_str) == Some("anti-ship-missile"))
+        .filter_map(|o| Some((o.get("key")?.as_str()?.to_string(), pub_val(o, "range_min")?))).collect();
+    let v = median(peers.iter().map(|p| p.1).collect())?;
+    let v = (v / 100.0).round() * 100.0;
+    let names: Vec<&str> = peers.iter().map(|p| p.0.as_str()).collect();
+    Some(Computed { text: None, field: "range_min", value: v, unit: "m", model: MODELS[59].id, inputs: vec!["kind"],
+        note: format!("médiane des portées minimales publiées de {} missile(s) antinavire(s) ({})", peers.len(), names.join(", ")) })
+}
+
 /// True when the field may receive a computed value, an analogy (E) included.
 fn replaceable(t: &Table, f: &str) -> bool {
     open_field(t, f) || t.get(f).and_then(Value::as_table).and_then(|q| q.get("class")).and_then(Value::as_str) == Some("E")
@@ -1789,6 +1808,7 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
             computed.extend(shaped_charge(&t, &sc));
             computed.extend(rocket_dispersion(&t));
             computed.extend(seeker_aperture(&t, &ctx));
+            computed.extend(asm_min_range(&t, &ctx));
             for step in [0, 1, 2] {
                 let c = match step { 0 => torpedo_mass(&t, &rho), 1 => warhead_fill(&t, &wf), _ => explosive_fill(&t, &fr) };
                 if let Some(c) = c {

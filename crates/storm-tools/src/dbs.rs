@@ -21,7 +21,7 @@ const DOMAINS: [(&str, &str); 6] = [
     ("platforms/air", "air"), ("platforms/surface", "surface"), ("platforms/subsurface", "subsurface"),
     ("platforms/ground", "ground"), ("platforms/facility", "facility"), ("platforms/space", "space"),
 ];
-/// Folders outside the P + C >= 97 % rule (decision of P, 27/11/2026: space, lot P11): counted
+/// Folders outside the P + C threshold rule (95 % since 02/12/2026, 97 % before) (decision of P, 27/11/2026: space, lot P11): counted
 /// apart in the coverage report.
 pub const OUTSIDE_RULE: [&str; 1] = ["platforms/space"];
 /// SI units (and SI-derived compounds) accepted for a quantity.
@@ -441,7 +441,7 @@ fn store_groups(t: &Table, at: &str, errors: &mut Vec<String>) {
 
 /// Coverage report in French (Markdown).
 pub fn report(c: &Check) -> String {
-    let mut o = String::from("# Couverture de la base DBS reconstruite\n\nClasses : P public, C calculé, E estimation, I inconnu. Seuil d'acceptation : P + C ≥ 97 %.\n\n");
+    let mut o = String::from("# Couverture de la base DBS reconstruite\n\nClasses : P public, C calculé, E estimation, I inconnu. Seuil d'acceptation : P + C ≥ 95 % (abaissé de 97 % par P le 02/12/2026, à remonter plus tard).\n\n");
     o += &format!("{} objets.\n\n| Dossier | P | C | E | I | P + C |\n|---|---|---|---|---|---|\n", c.objects);
     let mut tot = [0usize; 4];
     let pct = |x: &[usize; 4]| { let n: usize = x.iter().sum(); if n == 0 { "—".to_string() } else { format!("{:.1} %", 100.0 * (x[0] + x[1]) as f64 / n as f64) } };
@@ -451,7 +451,7 @@ pub fn report(c: &Check) -> String {
     }
     o += &format!("| **Total** | {} | {} | {} | {} | **{}** |\n", tot[0], tot[1], tot[2], tot[3], pct(&tot));
     for (f, x) in c.classes.iter().filter(|(f, _)| OUTSIDE_RULE.contains(&f.as_str())) {
-        o += &format!("| {f} (hors règle des 97 %) | {} | {} | {} | {} | {} |\n", x[0], x[1], x[2], x[3], pct(x));
+        o += &format!("| {f} (hors règle du seuil P + C) | {} | {} | {} | {} | {} |\n", x[0], x[1], x[2], x[3], pct(x));
     }
     if !c.categories.is_empty() {
         o += "\n## Plateformes par catégorie\n\n| Catégorie | P | C | E | I | P + C |\n|---|---|---|---|---|---|\n";

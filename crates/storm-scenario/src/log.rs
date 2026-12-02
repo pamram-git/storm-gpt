@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 use storm_core::engine::combat::{Effect, HitResult, Round};
 use storm_core::engine::damage::SysKind;
-use storm_core::engine::weapons::{Aim, DecoyKind, Event, Loss, Outcome};
+use storm_core::engine::weapons::{Aim, DecoyKind, Event, Loss, Outcome, WeaponKind};
 use storm_core::engine::{Engine, UnitId};
 use storm_core::time::Tick;
 
@@ -73,9 +73,20 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                     Outcome::Killed => t("log.killed", &[]),
                     Outcome::Damaged => t("log.damaged_aborted", &[]),
                     Outcome::Impact => if *hits > 1 { t("log.hits", &[&hits.to_string()]) } else { t("log.hit", &[]) },
-                    Outcome::Unharmed => t("log.no_effect", &[]),
+                    // Point 3.18 (Test 1 Naval, 02/12/2026): a miss says so, and why a round had no
+                    // effect; a gun burst with no round on target is not a "pass at 0 m".
+                    Outcome::Unharmed => match by.and_then(|(_, w)| e.weapon_model(w)).map(|m| (m.kind, m.rounds)) {
+                        Some((WeaponKind::Gun, r)) => t("log.gun_missed", &[&r.max(1).to_string()]),
+                        Some((WeaponKind::Missile | WeaponKind::Bomb | WeaponKind::Rocket | WeaponKind::Torpedo | WeaponKind::Indirect | WeaponKind::Contact, _)) | None => t("log.missed", &[]),
+                        Some(_) => t("log.no_model", &[]),
+                    },
                 };
-                let how = match pok { Some(p) => t("log.pok", &[&format!("{:.0}", p * 100.0)]), None => t("log.pass", &[&format!("{miss:.0}")]) };
+                let gun = by.and_then(|(_, w)| e.weapon_model(w)).is_some_and(|m| m.kind == WeaponKind::Gun);
+                let how = match pok {
+                    Some(p) => t("log.pok", &[&format!("{:.0}", p * 100.0)]),
+                    None if gun => String::new(),
+                    None => t("log.pass", &[&format!("{miss:.0}")]),
+                };
                 if *outcome == Outcome::Killed { lost.push((*at, *target)); }
                 (*at, ours || mine(*target), if *outcome == Outcome::Unharmed { "rate" } else { "touche" }, t("log.effect", &[&w, &unit_name(*target), &what, &how]))
             }
@@ -134,6 +145,13 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
             Event::BackInAction { t: at, unit } => {
                 if !mine(*unit) { continue; }
                 (*at, true, "avarie", t("log.back_in_action", &[&unit_name(*unit)]))
+            }
+            Event::OutOfEnvelope { t: at, unit, aim, weapon: w, dist, min, max } => {
+                if !mine(*unit) { continue; }
+                let km = |m: f64| format!("{:.1}", m / 1000.0);
+                let text = if dist < min { t("log.under_min_range", &[&unit_name(*unit), &weapon(*w), &aim_text(aim), &km(*dist), &km(*min)]) }
+                    else { t("log.beyond_range", &[&unit_name(*unit), &weapon(*w), &aim_text(aim), &km(*dist), &km(*max)]) };
+                (*at, true, "refus", text)
             }
             Event::Refused { t: at, unit, aim } => {
                 if !mine(*unit) { continue; }

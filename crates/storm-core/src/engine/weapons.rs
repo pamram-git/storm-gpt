@@ -530,6 +530,19 @@ pub fn endgame(cpa: f64, seeker: Option<SeekerKind>, noise_mul: f64, n_target: f
 /// Half-size of a surface target counted as a direct hit (m): a ship's beam and superstructure,
 /// a vehicle, an installation.
 pub const HIT_RADIUS_SURFACE: f64 = 12.0;
+
+/// Ship hull length-to-beam ratio taken for the hit test (warships 7 to 9; model ship-hit-v1).
+pub const SHIP_LENGTH_BEAM: f64 = 8.0;
+
+/// Radius within which a munition arriving on a ship strikes it (point 3.17, Test 1 Naval,
+/// 02/12/2026; model ship-hit-v1): half the width of the hull seen across the munition's track,
+/// the hull a rectangle of length L and beam L / 8 along the ship's heading. Broadside, half the
+/// length; bow-on, half the beam; never less than the former fixed radius (12 m).
+pub fn ship_hit_radius(length: f64, ship_hdg: f64, munition_hdg: f64) -> f64 {
+    let a = munition_hdg - ship_hdg;
+    let half = 0.5 * (length * math::sin(a).abs() + length / SHIP_LENGTH_BEAM * math::cos(a).abs());
+    HIT_RADIUS_SURFACE.max(half)
+}
 pub const HIT_RADIUS_LAND: f64 = 5.0;
 
 /// State of units hit (lot P5.5; the system-by-system model of P5.8 extends it).
@@ -751,6 +764,9 @@ pub enum Event {
     MineCleared { t: Tick, unit: UnitId, mine: u32 },
     /// Lot M12: a ship has replenished `kg` of fuel from a tanker.
     Replenished { t: Tick, unit: UnitId, tanker: UnitId, kg: f64 },
+    /// Point 3.19 (Test 1 Naval, 02/12/2026): a fire order refused because the aim is outside the
+    /// weapon's envelope (under its minimum range or beyond its maximum), told to the player.
+    OutOfEnvelope { t: Tick, unit: UnitId, aim: Aim, weapon: u32, dist: f64, min: f64, max: f64 },
 }
 
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -879,7 +895,12 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
     let Some((la, lo, _, dom)) = aim_point(aim, shooter.side, &map, world.resource::<Pictures>(), t, &mpos, world.resource::<sense::Threats>()) else { return false };
     let Some(d) = domain_for(dom, m) else { return false };
     let (dist, brg) = super::motion::distance_bearing(shooter.lat, shooter.lon, la, lo);
-    if m.range_max[d] <= 0.0 || dist > m.range_max[d] || dist < m.range_min[d] || !in_arcs(l.arcs, shooter, brg) { return false; }
+    if m.range_max[d] <= 0.0 || !in_arcs(l.arcs, shooter, brg) { return false; }
+    if dist > m.range_max[d] || dist < m.range_min[d] {
+        let (min, max) = (m.range_min[d], m.range_max[d]);
+        world.resource_mut::<EngageLog>().push(Event::OutOfEnvelope { t, unit, aim, weapon: l.weapon, dist, min, max });
+        return false;
+    }
     if let Some(l) = world.resource_mut::<Arsenals>().0.get_mut(&unit).and_then(|a| a.launchers.get_mut(launcher as usize)) {
         l.salvo = Some(Salvo { aim, left: salvo });
     }
@@ -890,7 +911,7 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>,
                    sigs: Res<sense::Signatures>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>, air: Res<super::AirModels>,
-                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs, loiter, vehicles, hulls, (gjam, ggrid, gspace)): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>, Res<Loiterers>, Res<super::combat::Vehicles>, Res<super::damage::Hulls>, (Res<super::gnss::GnssJam>, Res<super::gnss::GnssGrid>, Res<super::space::Space>)), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
+                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs, loiter, vehicles, hulls, (gjam, ggrid, gspace, seas)): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>, Res<Loiterers>, Res<super::combat::Vehicles>, Res<super::damage::Hulls>, (Res<super::gnss::GnssJam>, Res<super::gnss::GnssGrid>, Res<super::space::Space>, Res<super::SeaModels>)), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
     let t = clock.tick;
     // Nothing to do (the usual case outside combat): no round in flight, no salvo, nothing to reload.
     let busy = !mun.live.is_empty() || !mun.decoys.is_empty() || arsenals.0.values().any(|a| a.launchers.iter().any(|l| l.salvo.is_some() || l.loading.is_some()
@@ -1258,6 +1279,12 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         let (Some(u), Some(wm)) = (units.get(&id), models.0.get(m.weapon as usize)) else { continue };
         let draw = |k: u64| crate::rng::uniform(clock.seed, crate::rng::Stream::Kill, mid as u64, id.0 as u64, k);
         let is_air = sense::domain_of(u) == AIR;
+        // Point 3.17 (Test 1 Naval, 02/12/2026): a ship is hit within half the width of its hull as
+        // seen from the munition's track, not within a fixed radius (model ship-hit-v1).
+        let ship_r = match u.motion {
+            super::Motion::Sea(i) if sense::domain_of(u) == SURFACE => seas.0.get(i as usize).map_or(HIT_RADIUS_SURFACE, |sm| ship_hit_radius(sm.length, u.hdg, m.hdg)),
+            _ => HIT_RADIUS_SURFACE,
+        };
         let n_target = match u.motion { super::Motion::Air(i) if is_air => air.0.get(i as usize).map(|a| a.n_max).unwrap_or(5.0), _ => 0.0 };
         let (miss, outcome, pok, hits) = if designated == Some(id) {
             // Against a ship, the land CEP when no sea one is given (GPS bombs publish one CEP).
@@ -1270,7 +1297,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         } else if let Some(p) = &wm.kin {
             let (_, rho) = missile::atmosphere(m.alt);
             let n_m = p.n_available(0.5 * rho * m.spd * m.spd, p.mass(m.t_flight));
-            let hit_r = if sense::domain_of(u) & LAND != 0 { HIT_RADIUS_LAND.max(footprint(id)) } else { HIT_RADIUS_SURFACE };
+            let hit_r = if sense::domain_of(u) & LAND != 0 { HIT_RADIUS_LAND.max(footprint(id)) } else { ship_r };
             // Homing on a jammer (HOJ): angles only, twice the noise (lot P5.6).
             let hoj = wm.seeker.is_some_and(|s| matches!(s.kind, SeekerKind::ActiveRadar | SeekerKind::SemiActive | SeekerKind::HitToKill))
                 && jammers.0.get(&id).is_some_and(|v| v.iter().any(|j| j.on));
@@ -1300,7 +1327,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             (miss, o, None, 1)
         } else {
             let dom = sense::domain_of(u);
-            let hit_r = if dom & LAND != 0 { HIT_RADIUS_LAND } else if dom == SUBSURFACE { HIT_RADIUS_SUB } else { HIT_RADIUS_SURFACE };
+            let hit_r = if dom & LAND != 0 { HIT_RADIUS_LAND } else if dom == SUBSURFACE { HIT_RADIUS_SUB } else { ship_r };
             match wm.kind {
                 WeaponKind::Gun => {
                     let sd = super::motion::distance(units.get(&m.shooter).map(|s| s.lat).unwrap_or(m.lat), units.get(&m.shooter).map(|s| s.lon).unwrap_or(m.lon), u.lat, u.lon);

@@ -144,7 +144,7 @@ const CATS = [
   {id:'subsurface', folder:'platforms/subsurface', prefix:'subsurface', label:'Sous-marins', group:'Plateformes'},
   {id:'ground', folder:'platforms/ground', prefix:'ground', label:'Terrestre', group:'Plateformes'},
   {id:'facility', folder:'platforms/facility', prefix:'facility', label:'Installations', group:'Plateformes'},
-  {id:'space', folder:'platforms/space', prefix:'satellite', label:'Satellites (hors règle des 97 %)', group:'Plateformes', outside:true},
+  {id:'space', folder:'platforms/space', prefix:'satellite', label:'Satellites (hors règle du seuil P + C)', group:'Plateformes', outside:true},
   {id:'sensor', folder:'sensors', prefix:'sensor', label:'Capteurs', group:'Composants'},
   {id:'munition', folder:'munitions', prefix:'munition', label:'Munitions', group:'Composants'},
   {id:'weapon', folder:'weapons', prefix:'weapon', label:'Armes à tube', group:'Composants'},
@@ -308,7 +308,7 @@ function provenance(q){
 /* ---------- graphiques ---------- */
 function classBar(cnt, w){ const t=CLASSES.reduce((a,c)=>a+(cnt[c]||0),0)||1; return `<div class="bar" style="${w?'width:'+w+'px':''}" data-tip="${esc(CLASSES.map(c=>c+' '+(cnt[c]||0)).join(' · '))}">${CLASSES.map(c=>`<span style="width:${100*(cnt[c]||0)/t}%;background:var(--c${c})"></span>`).join('')}</div>`; }
 const legend = () => `<div class="legend">${CLASSES.map(c=>`<span><i style="background:var(--c${c})"></i>${c} ${esc(CLASS_LABEL[c])}</span>`).join('')}</div>`;
-const pcTxt = pc => `<span class="${pc>=0.97?'ok':'ko'}">${nf(pc*100,1)} %</span>`;
+const pcTxt = pc => `<span class="${pc>=0.95?'ok':'ko'}">${nf(pc*100,1)} %</span>`;
 function donut(cnt, size=110){
   const t=CLASSES.reduce((a,c)=>a+(cnt[c]||0),0); if(!t) return '';
   const r=size/2-8, cx=size/2, cy=size/2; let a0=-Math.PI/2, out='';
@@ -411,14 +411,14 @@ function viewHome(){
   return `<h2 class="title">Base de matériels STORM</h2>
   <div class="meta">Reconstruite à partir de sources ouvertes (lot P10) · storm-dbs ${esc(D.meta.commit||'?')} · storm-tools ${esc(D.meta.tools)} · ${D.objs.length} fichiers, ${tot} valeurs, ${D.sources.size} sources</div>
   <div class="stat-row">
-    <div class="stat"><div class="l">P + C</div><div class="v">${pcTxt(pc)}</div><div class="s">seuil 97 %</div></div>
+    <div class="stat"><div class="l">P + C</div><div class="v">${pcTxt(pc)}</div><div class="s">seuil 95 %</div></div>
     ${CLASSES.map(c=>`<div class="stat"><div class="l">${badge(c)} ${esc(CLASS_LABEL[c].split(' ')[0])}</div><div class="v">${all[c]}</div><div class="s">${nf(100*all[c]/tot,1)} %</div></div>`).join('')}
     ${(()=>{ const t=D.meta.translations||{}; const n=t.names_needed||0, m=t.notes_total||0, a=(t.names_en||0)+(t.notes_en||0); return `<div class="stat"><div class="l">Traduction anglaise</div><div class="v">${pcTxt(n+m?100*a/(n+m):100)}</div><div class="s">noms ${t.names_en||0} / ${n} · notes ${t.notes_en||0} / ${m}${t.stale?` · ${t.stale} périmée(s)`:''}</div></div>`; })()}
     <div class="stat"><div class="l">Base compilée</div><div class="v">${Object.keys(D.compiled.platforms).length}</div><div class="s">plateformes · format ${esc(D.compiled.format)}</div></div>
   </div>
   <div class="home-cards">${cards}</div>
   <div class="grid c2" style="margin-top:16px">
-    <div class="card full"><h3>Couverture par dossier <span class="hint">règle P10 : P + C ≥ 97 %, aucune valeur importée</span></h3>${legend()}
+    <div class="card full"><h3>Couverture par dossier <span class="hint">règle P10 : P + C ≥ 95 %, aucune valeur importée</span></h3>${legend()}
       <div class="wrap"><table class="list"><thead><tr><th>Dossier</th>${CLASSES.map(c=>`<th>${c}</th>`).join('')}<th>Répartition</th><th>P + C</th></tr></thead><tbody>${rows}</tbody></table></div></div>
     <div class="card"><h3>Plateformes par catégorie</h3>${hbars(catBars,{width:520})}</div>
     <div class="card"><h3>Sources les plus citées <span class="hint"><a href="#/sources">toutes</a></span></h3>${hbars(topSrc,{width:520,lw:250})}</div>
@@ -647,7 +647,7 @@ function viewQuality(params){
   return `<h2 class="title">Qualité des valeurs</h2><div class="meta">Estimations ${badge('E')} et valeurs inconnues ${badge('I')} : ce qui reste à trouver dans les sources ouvertes.</div>
   <div class="grid c2"><div class="card full"><div class="toolbar" style="margin:0 0 8px">${tabs}<span class="count">${list.length} valeurs</span></div>
    <div class="wrap"><table class="list"><thead><tr><th>Fiche</th><th>Champ</th><th>Valeur</th><th>${tab==='E'?'Comme':''}</th><th>Justification</th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="dim">Aucune.</td></tr>'}</tbody></table></div></div>
-   <div class="card full"><h3>Fiches les moins sourcées <span class="hint">trois valeurs au moins</span></h3>${hbars(worst.map(o=>({label:o.name, value:Math.round(o.pc*1000)/10, text:nf(o.pc*100,1)+' %', href:'#/o/'+encodeURIComponent(o.full), color:o.pc>=0.97?'var(--cP)':'var(--cE)'})),{width:820,lw:230,max:100})}</div></div>`;
+   <div class="card full"><h3>Fiches les moins sourcées <span class="hint">trois valeurs au moins</span></h3>${hbars(worst.map(o=>({label:o.name, value:Math.round(o.pc*1000)/10, text:nf(o.pc*100,1)+' %', href:'#/o/'+encodeURIComponent(o.full), color:o.pc>=0.95?'var(--cP)':'var(--cE)'})),{width:820,lw:230,max:100})}</div></div>`;
 }
 
 /* ---------- analyse ---------- */
