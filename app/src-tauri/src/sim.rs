@@ -1978,6 +1978,24 @@ pub fn sim_contacts(sim: tauri::State<'_, Sim>) -> Result<Vec<ContactRow>, Strin
     })
 }
 
+/// What the player knows of an identified contact (request of P, 02/12/2026): the unit behind it
+/// (its platform, fit and state are shown by the card), and the track's estimated position,
+/// speed, heading, age and error. `None` when the contact is gone or not identified.
+#[derive(serde::Serialize)]
+pub struct ContactCard { contact: u32, unit: u32, lat: f64, lon: f64, alt: f64, spd: f64, hdg: f64, age: f64, error: f64, by: u8, passive: bool }
+
+#[tauri::command(async)]
+pub fn sim_contact_card(sim: tauri::State<'_, Sim>, contact: u32) -> Result<Option<ContactCard>, String> {
+    sim.inspect(move |e| {
+        use storm_core::engine::sense::Class;
+        let now = e.tick().0;
+        e.picture(PLAYER_SIDE).confirmed().find(|t| t.contact == contact && t.class == Class::Identified).map(|t| ContactCard {
+            contact, unit: t.src.0, lat: t.lat / DEG, lon: t.lon / DEG, alt: t.alt, spd: t.spd, hdg: (t.hdg / DEG).rem_euclid(360.0),
+            age: now.saturating_sub(t.last.0) as f64 * TICK_S, error: t.error, by: t.by, passive: !t.solved,
+        })
+    })
+}
+
 #[derive(serde::Serialize)]
 pub struct MissionView { side: u8, name: String, label: String, state: String, lon: f64, lat: f64, radius: f64, units: usize, poly: Option<Vec<[f64; 2]>> }
 

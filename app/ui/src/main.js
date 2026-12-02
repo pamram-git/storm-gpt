@@ -980,14 +980,19 @@ async function startSim(map) {
     }
     if (hit) { select(map, hit.properties.id); return; }
     if (fh) { selectFormation(map, fh.properties.fid); return; }
-    // Lot D2: a click on an identified contact opens the sheet of its platform in the base; a
-    // click on any contact is never a move order.
+    // Lot D2: a click on an identified contact shows it in the unit card; a click on any contact
+    // is never a move order.
     const ch = map.getLayer('contacts') && map.queryRenderedFeatures(e.point, { layers: ['contacts'] })[0];
     if (ch) {
       const c = SIM.frame && SIM.frame.contacts.find((x) => x.contact === ch.properties.contact);
       const pm = c && c.platform != null && SIM.info && SIM.info.platforms ? SIM.info.platforms[c.platform] : null;
-      if (c && c.cls === 2 && pm && pm.key) openDbSheet(pm.key);
-      else notice(t('db.contact_unknown'));
+      if (c && c.cls === 2 && pm && pm.key) {
+        // The unit card shows the contact (request of P, 02/12/2026), like a click on a unit.
+        CARD.pub = JSON.stringify([[], null]);
+        select(map, null);
+        tauri.core.invoke('ui_select_contact', { contact: c.contact }).catch((err) => report('select', err));
+        openPanel('card');
+      } else notice(t('db.contact_unknown'));
       return;
     }
     // Lot P11.3: a click on a satellite selects it (footprints), not a move order.

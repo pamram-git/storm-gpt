@@ -6,7 +6,7 @@ members = ["crates/*", "app/src-tauri"]
 default-members = ["crates/*"]
 
 [workspace.package]
-version = "0.0.166"
+version = "0.0.167"
 edition = "2024"
 license = "LicenseRef-Proprietary"
 publish = false

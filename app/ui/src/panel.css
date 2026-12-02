@@ -665,3 +665,15 @@ a.dblink:hover{color:var(--act)}
 #dbsheet .pinfo .ptext{max-height:none}
 #dbsheet ul.sensors a{color:inherit;text-decoration:none}
 #dbsheet ul.sensors a:hover{color:var(--act)}
+#dbsheet .dbrings{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-start;margin:4px 0}
+#dbsheet .dbrings svg{flex:none;background:var(--panel);border:1px solid var(--line2)}
+#dbsheet .dbrings .ax{stroke:var(--line2);stroke-width:.6}
+#dbsheet .dbrings .gr{fill:none;stroke:var(--line2);stroke-width:.6;stroke-dasharray:1 3}
+#dbsheet .dbrings .gt{fill:var(--t3);font-size:9px}
+#dbsheet .dbrings .ctr{fill:var(--t1)}
+#dbsheet .dbrings ul{list-style:none;margin:0;padding:0;flex:1;min-width:200px;font-size:12px}
+#dbsheet .dbrings li{display:flex;gap:6px;align-items:baseline;padding:2px 0}
+#dbsheet .dbrings li .n{flex:1}
+#dbsheet .dbrings li i{flex:none;width:14px;height:0;border-top:2px solid;transform:translateY(-4px)}
+#dbsheet .dbrings li b{font-weight:600;font-variant-numeric:tabular-nums;min-width:52px}
+#dbsheet .dbrings li span{color:var(--t3)}

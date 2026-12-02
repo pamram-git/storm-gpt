@@ -1781,6 +1781,33 @@ function mdToHtml(md) {
 // The full record of a platform, sensor, weapon or means of communication (every value with its
 // class, source and note, as in the DBS dashboard), from the unit card, an identified contact, or
 // a free search (Ctrl+I: "F16" finds the F-16).
+// Ranges of a sheet as concentric circles (request of P, 02/12/2026), radii in square root of the
+// range so that a 1.5 km gun stays visible beside a 1 000 km cruise missile.
+const RING_C = { air: '#86a6bf', surface: '#6fae9f', land: '#c7a458', subsurface: '#9a8fc8', weapon: '#b0b4ba', sensor: '#93ae84', ref: '#93ae84', comm: '#c08a72', min: '#c9483f' };
+function rangesBlock(sheet) {
+  const rings = sheet.rings || [];
+  if (!rings.length) return '';
+  const S = 300, c = S / 2, R = c - 8, top = Math.max(...rings.map((r) => r.m)), low = Math.min(...rings.map((r) => r.m));
+  // Linear when the ranges are of one order; logarithmic otherwise (a 1.5 km gun beside a 1 000 km
+  // cruise missile), the centre then standing for half the shortest range.
+  const log = top / low > 20, lo = low / 2;
+  const rad = (m) => (log ? R * Math.log(m / lo) / Math.log(top / lo) : R * m / top);
+  const km = (m) => m >= 10000 ? `${Math.round(m / 1000)} km` : m >= 1000 ? `${fmtNum(m / 1000, 1)} km` : `${Math.round(m)} m`;
+  const what = (r) => [r.kind, ...(r.also || [])].map((k) => t(`db.ring.${k}`)).join(', ');
+  const dash = (r) => (r.kind === 'min' || r.kind === 'ref' ? ' stroke-dasharray="4 3"' : '');
+  // Grid: decades on a logarithmic drawing, round steps (1, 2, 5) on a linear one.
+  const nice = (() => { const x = top / 4, p = 10 ** Math.floor(Math.log10(x)); return [1, 2, 5, 10].map((k) => k * p).find((v) => v >= x); })();
+  const grid = log ? [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000].filter((m) => m > lo && m < top)
+    : [1, 2, 3, 4].map((i) => i * nice).filter((m) => m < top);
+  const svg = `<svg class="rings" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}">`
+    + `<line x1="${c}" y1="4" x2="${c}" y2="${S - 4}" class="ax"/><line x1="4" y1="${c}" x2="${S - 4}" y2="${c}" class="ax"/>`
+    + grid.map((m) => `<circle cx="${c}" cy="${c}" r="${rad(m).toFixed(1)}" class="gr"/><text x="${(c + rad(m) * 0.707 + 2).toFixed(1)}" y="${(c + rad(m) * 0.707 + 9).toFixed(1)}" class="gt">${km(m)}</text>`).join('')
+    + rings.map((r) => `<circle cx="${c}" cy="${c}" r="${rad(r.m).toFixed(1)}" fill="none" stroke="${RING_C[r.kind] || '#b0b4ba'}" stroke-width="1.6"${dash(r)}><title>${esc(`${r.name ? r.name + ' · ' : ''}${km(r.m)} · ${what(r)}`)}</title></circle>`).join('')
+    + `<circle cx="${c}" cy="${c}" r="2.5" class="ctr"/></svg>`;
+  const legend = rings.map((r) => `<li><i style="border-color:${RING_C[r.kind] || '#b0b4ba'}${r.kind === 'min' || r.kind === 'ref' ? ';border-top-style:dashed' : ''}"></i><b>${km(r.m)}</b> <span class="n">${r.name ? `${esc(r.name)} · ` : ''}<span>${esc(what(r))}</span></span></li>`).join('');
+  return `<div class="lab">${t(sheet.group === 'platform' ? 'db.ranges_platform' : 'db.ranges')}</div><div class="dbrings">${svg}<ul>${legend}</ul></div>${log ? `<div class="note">${t('db.ring_scale')}</div>` : ''}`;
+}
+
 function DbSheet() {
   const [key, setKey] = useState(() => OPTS.read('dbsheet', ''));
   const [q, setQ] = useState('');
@@ -1828,6 +1855,7 @@ function DbSheet() {
     const groups = [['sensor', 'db.sensors'], ['weapon', 'db.weapons'], ['comm', 'db.comms']];
     body = html`<div class="dbhead"><b>${sheet.name}</b><span>${groupLab(sheet.group)}${sheet.detail ? ` · ${sheet.detail}` : ''}</span></div>
       ${fig ? html`<div class="c-fig" dangerouslySetInnerHTML=${{ __html: fig }}></div>` : ''}
+      ${sheet.rings && sheet.rings.length ? html`<div dangerouslySetInnerHTML=${{ __html: rangesBlock(sheet) }}></div>` : ''}
       <div class="lab">${t('db.values', sheet.fields.length)}</div>
       ${sheet.fields.length ? html`<div class="ptext srcs" dangerouslySetInnerHTML=${{ __html: `<table class="srct">${sheet.fields.map(sourceRow).join('')}</table>` }}></div>` : html`<div class="empty">${t('card.sources_none')}</div>`}
       ${groups.map(([g, lab]) => { const l = sheet.links.filter((x) => x.group === g); return l.length ? html`<div class="lab">${t(lab)}</div><ul class="sensors">${l.map(item)}</ul>` : ''; })}
@@ -2105,6 +2133,43 @@ async function satCard(el, i) {
     + `<div class="note">${t('sat.note')}</div>`);
 }
 
+/** Card of an identified enemy contact (request of P, 02/12/2026): what the base says of its
+ *  platform (photo, general information, sensors, weapons and comms as links to their sheets),
+ *  the track's estimated position, speed and heading, and its state with the compartments. Stores
+ *  in hand, task, mission and rules of the enemy are not shown. */
+async function contactCard(el, cid) {
+  const c = await invoke('sim_contact_card', { contact: cid });
+  CARD.last = null;
+  if (!c) { el.innerHTML = `<div class="empty">${t('card.contact_lost')}</div>`; return; }
+  const u = await invoke('sim_unit', { id: c.unit });
+  if (!u) { el.innerHTML = `<div class="empty">${t('card.contact_lost')}</div>`; return; }
+  const rows = [];
+  const row = (k, v) => rows.push(`<tr><th>${k}</th><td>${v}</td></tr>`);
+  row(t('col.type'), `${dbLink(u.category, u.platform_key)}${u.nations ? ' · ' + esc(u.nations) : ''}`);
+  if (u.vehicle && u.vehicle.class) row(t('card.class'), esc(u.vehicle.class));
+  row(t('card.contact'), `C${c.contact} · ${t('card.contact_age', Math.round(c.age))}${c.error > 0 ? ` · ± ${fmtDist(c.error)}` : ''}`);
+  row(t('card.position'), `${fmtNum(c.lat, 3)}° N ${fmtNum(c.lon, 3)}° E`);
+  if (u.kind === 'air') row(t('card.altitude'), `${fmtAlt(c.alt)} · FL${String(Math.max(0, Math.round(c.alt / 30.48))).padStart(3, '0')}`);
+  else if (u.kind === 'sea' && c.alt < -1) row(t('card.depth'), fmtAlt(-c.alt));
+  row(t('card.speed'), OPTS.units === 'mixed' ? `${Math.round(c.spd * 1.94384)} kt · ${Math.round(c.spd * 3.6)} km/h` : fmtSpd(c.spd, u.kind === 'ground'));
+  row(t('card.heading'), `${String(Math.round(c.hdg) % 360).padStart(3, '0')}°`);
+  if (u.sensors.length) row(t('col.sensors'), `<ul class="sensors">${u.sensors.map((x) => `<li class="on" title="${esc(t(x.kind))} · ${Math.round(x.range_km)} km">${dbLink(x.name, x.key)} <i>${esc(t(x.kind))}</i></li>`).join('')}</ul>`);
+  if (u.weapons && u.weapons.length) {
+    const seen = new Set();
+    const list = u.weapons.filter((w) => w.kind !== 'wk.decoy' && !seen.has(w.name) && seen.add(w.name)).map((w) => `<li class="on">${dbLink(w.name, w.key)} <i>${esc(t(w.kind))}</i></li>`).join('');
+    if (list) row(t('card.weapons'), `<ul class="sensors weapons">${list}</ul>`);
+  }
+  if (u.comms) {
+    const means = u.comms.means.filter((x) => x.role !== 'means.weapon_link').map((x) => `<li class="on">${dbLink(x.name, x.key)} <i>${esc(t(x.role))}</i></li>`).join('');
+    if (means) row(t('card.comms'), `<ul class="sensors">${means}</ul>`);
+  }
+  if (u.vehicle) vehicleRows(u.vehicle, false, row);
+  if (CARD.sliding) return;
+  const ph = photo(u.platform_key);
+  const m = ST.meta.get(c.unit);
+  setCard(el, ident((m && m.platform) || u.category, t('card.identified_contact'), 1, ph.thumb), ph.figure, `<table>${rows.join('')}</table>${stateBlock(u)}`);
+}
+
 async function refreshCard() {
   const el = document.getElementById('card');
   clearTimeout(CARD.timer);
@@ -2112,6 +2177,8 @@ async function refreshCard() {
   const s = ST.ui;
   try {
     if (s.formation != null || s.selected.length > 1) { if (!CARD.sliding) await formationCard(el); return; }
+    // An identified contact chosen on the map (request of P, 02/12/2026).
+    if (s.contact != null && !s.selected.length) { await contactCard(el, s.contact); return; }
     // Lot P11.3 bis: a satellite chosen on the map or in the Space window.
     if (s.sat != null && !s.selected.length) { await satCard(el, s.sat); return; }
     const id = s.selected.length ? s.selected[0] : null;
