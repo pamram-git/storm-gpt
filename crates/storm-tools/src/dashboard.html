@@ -262,13 +262,13 @@ function prepare(raw){
     const cat = CAT_BY_FOLDER[o.folder]; const d = o.data;
     const full = 'dbs:'+cat.prefix+':'+d.key;
     const notes = EN.notes[full] || {};
-    if (Array.isArray(d.loadout)) d.loadout = d.loadout.map(l=>({...l, name: EN.names[full+'#loadout:'+l.key] || l.name}));
+    if (Array.isArray(d.loadout)) d.loadout = d.loadout.map((l,i)=>({...l, name: EN.names[full+'#loadout:'+l.key] || l.name, note: (notes['loadout['+(l.key||i)+']']||{}).note || l.note}));
     const fields = [];
     for (const [k,v] of Object.entries(d)) if (isTraced(v)){ d[k]=english(v, notes[k]); fields.push({name:k, q:d[k], scope:''}); }
     const links = {};
     for (const L of LINKS){
       const arr = Array.isArray(d[L.k]) ? d[L.k] : [];
-      links[L.k] = arr.map((e,i)=>{ const r={...e, traced:{}}; for (const [k,v] of Object.entries(e)) if (isTraced(v)){ const q=english(v, notes[L.k+'['+(e.key||i)+'].'+k]); r.traced[k]=q; fields.push({name:k, q, scope:L.k+' '+(e.key||'')}); } return r; });
+      links[L.k] = arr.map((e,i)=>{ const r={...e, traced:{}, note:(notes[L.k+'['+(e.key||i)+']']||{}).note || e.note}; for (const [k,v] of Object.entries(e)) if (isTraced(v)){ const q=english(v, notes[L.k+'['+(e.key||i)+'].'+k]); r.traced[k]=q; fields.push({name:k, q, scope:L.k+' '+(e.key||'')}); } return r; });
     }
     if (Array.isArray(d.store_group)) for (const [i,g] of d.store_group.entries()) for (const [k,v] of Object.entries(g)) if (isTraced(v)) fields.push({name:k, q:english(v, notes['store_group['+(g.key||i)+'].'+k]), scope:'store_group '+(g.key||'')});
     const cnt = {P:0,C:0,E:0,I:0}; for (const f of fields) cnt[f.q.class in cnt ? f.q.class : 'I']++;
@@ -302,6 +302,13 @@ function prepare(raw){
 }
 const catLabel = code => (D.tax.get(code)||{}).en || code || '—';
 const inCat = id => D.objs.filter(o=>o.cat.id===id);
+/* English name of any key of the base, compiled sensor modes included ("-passive", "-thermal"). */
+function nameOf(k, fallback){
+  const o=D.byKey.get(k); if (o) return o.name;
+  const en=(D.raw.en||{}).names||{}; if (en[k]) return en[k];
+  const m=/^(.*)-(passive|thermal)$/.exec(k); if (m){ const b=D.byKey.get(m[1]); if (b) return b.name+' ('+m[2]+')'; }
+  return fallback||k;
+}
 const objLink = (full, txt) => { const o=D.byKey.get(full); return o ? `<a href="#/o/${encodeURIComponent(full)}">${esc(txt||o.name)}</a>` : `<span class="muted mono">${esc(txt||full)}</span>`; };
 function srcLink(id){ const s=D.sources.get(id); if(!s) return `<span class="ko">${esc(id)}</span>`; return `<a href="#/source/${encodeURIComponent(id)}" data-tip="${esc(s.title+' — '+(s.publisher||''))}">${esc(s.publisher||id)}</a>`; }
 function provenance(q){
@@ -567,14 +574,14 @@ function compiledCard(o){
     if (ph){ const sp=tracedC(ph.staying_power); if (sp) row('Staying power', sig(sp.value)+' kg TNT', sp);
       const pl=tracedC(ph.payload_max); if (pl) row('Payload', show('payload_max',{value:pl.value,unit:'kg'})[0], pl);
       if (ph.stores&&ph.stores.length) extra+=`<div style="margin-top:8px"><b style="font-size:12px;color:var(--text-2)">Stores read by the engine</b><div class="chips" style="margin-top:4px">${ph.stores.map(s=>{ const t=tracedC(s.count); return `<span class="chip">${objLink(s.weapon, (D.byKey.get(s.weapon)||{name:s.weapon}).name)} × ${t?t.value:'?'} ${t?badge(t.class):''}</span>`; }).join('')}</div></div>`; }
-    const sens=p.sensors||[]; if (sens.length) extra+=`<div style="margin-top:8px"><b style="font-size:12px;color:var(--text-2)">Compiled sensors</b><div class="chips" style="margin-top:4px">${sens.map(s=>`<span class="chip">${esc((C.sensors[s]||{}).name||s)}</span>`).join('')}</div></div>`;
+    const sens=p.sensors||[]; if (sens.length) extra+=`<div style="margin-top:8px"><b style="font-size:12px;color:var(--text-2)">Compiled sensors</b><div class="chips" style="margin-top:4px">${sens.map(s=>`<span class="chip">${esc(nameOf(s,(C.sensors[s]||{}).name))}</span>`).join('')}</div></div>`;
     const prop=tracedC(p.propulsion);
     if (prop && prop.value.length){ perf=prop.value.map(e=>`<div style="margin-top:10px"><b style="font-size:12px">${esc(e.name)} ×${e.count}</b> <span class="muted">${esc(e.kind)}</span> ${badge(prop.class)} <span class="muted">${esc(prop.origin)}</span>
       <div class="wrap" style="margin-top:4px"><table class="list"><thead><tr><th>Altitude</th><th>Throttle</th><th>Speed</th><th>Fuel flow</th><th>Range (fuel flow only)</th></tr></thead><tbody>${(e.performance||[]).map(r=>`<tr><td class="num">${nf(r.alt_min,0)} – ${nf(r.alt_max,0)} m</td><td>${esc(r.throttle)}</td><td class="num">${show('speed',{value:r.speed,unit:'m/s'})[0]}</td><td class="num">${sig(r.consumption*60)} kg/min</td><td class="num">${fuel&&r.consumption>0? sig(fuel.value.reduce((a,f)=>a+f.capacity,0)/r.consumption*r.speed/1000)+' km':'—'}</td></tr>`).join('')}</tbody></table></div></div>`).join(''); }
   } else if (o.cat.id==='sensor'){
     const keys=Object.keys(C.sensors).filter(k=>k===o.full||k.startsWith(o.full+'-')); if (!keys.length) return '';
     raw=Object.fromEntries(keys.map(k=>[k,C.sensors[k]]));
-    for (const k of keys){ const s=C.sensors[k]; const r=tracedC(s.range_max); row(s.name, (r? show('range_max',{value:r.value,unit:'m'})[0] : '—')+' <span class="muted">'+esc(s.kind)+'</span>', r); }
+    for (const k of keys){ const s=C.sensors[k]; const r=tracedC(s.range_max); row(nameOf(k,s.name), (r? show('range_max',{value:r.value,unit:'m'})[0] : '—')+' <span class="muted">'+esc(s.kind)+'</span>', r); }
   } else if (o.cat.id==='munition'||o.cat.id==='weapon'){
     const w=C.weapons[o.full], ph=C.weapon_physics[o.full]; if (!w&&!ph) return '';
     raw={weapon:w, physics:ph};
@@ -771,7 +778,7 @@ function viewRanges(params){
 function rangeRings(o){
   const p=D.compiled.platforms[o.full], ph=D.compiled.physics[o.full]; if (!p) return '';
   const items=[];
-  for (const k of p.sensors||[]){ const s=D.compiled.sensors[k], t=s&&tracedC(s.range_max); if (t&&t.value>0) items.push({label:s.name, v:t.value, color:sfam(s.kind).color, kind:'sensor', cls:t.class}); }
+  for (const k of p.sensors||[]){ const s=D.compiled.sensors[k], t=s&&tracedC(s.range_max); if (t&&t.value>0) items.push({label:nameOf(k,s.name), v:t.value, color:sfam(s.kind).color, kind:'sensor', cls:t.class}); }
   const ws=new Set(); for (const st of (ph&&ph.stores)||[]) ws.add(st.weapon);
   for (const k of ws){ const w=D.compiled.weapon_physics[k], t=w&&tracedC(w.range_max); if (t&&t.value>0) items.push({label:(D.byKey.get(k)||{name:k}).name, v:t.value, color:'var(--s8)', kind:'weapon', cls:t.class, dash:true}); }
   if (!items.length) return '';

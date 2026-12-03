@@ -103,6 +103,7 @@ fn english(root: &Path) -> Result<Json, String> {
         let Some(paths) = read.notes.get(&o.key) else { continue };
         let mut fields = Vec::new();
         crate::i18n::traced(&o.table, "", &mut fields);
+        crate::i18n::noted(&o.table, "", &mut fields);
         let mut m = Map::new();
         for (path, t) in fields {
             let Some(e) = paths.get(&path).and_then(|l| l.get("en")) else { continue };

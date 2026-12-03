@@ -42,6 +42,8 @@ $Root = $PSScriptRoot
 $Base = Join-Path $Root 'data\base\storm-base-osint.bin'
 $Versions = 'P:\Mes projets\claude\STORM\versions'
 # Expected fingerprints (see the lot fiches); update when a lot changes them on purpose.
+# Dashboard in English (03/12/2026): the duplicate Narwhal entry of the Horizon class (3 mounts) removed, 2 mounts
+# per the source; fingerprints of groupe-aeronaval and of the demonstration recomputed.
 # Lot P16.5 wave 7 (03/12/2026, decisions of P): FA-50PL, Greek F-16 Viper Block 72, Pandur II IFV and Pohjanmaa
 # renumber the platform indices again and move the family medians.
 # Lot P16.5 wave 6 (03/12/2026): 12 Turkish and Greek complements (M60A3, Cobra II, TRG-300, Hisar-A+, Dogan, Hisar OPV,
@@ -72,11 +74,11 @@ $Versions = 'P:\Mes projets\claude\STORM\versions'
 # Lot P16.2 (01/12/2026): 38 French platforms added to the base renumber the platform indices serialised in every
 # fingerprint (outputs identical line for line), and the rotorcraft fuel fraction moves the Dauphin's fuel in groupe-aeronaval.
 $BenchHash = '212722c3450212c3'
-$DemoHash = 'b3220523c189b661'
+$DemoHash = '37d624779d39772e'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = 'e6e2985d13a25c36'; 'espace-baltique' = '3169d1695e8c313b'; 'frappe-antinavire' = 'dc1980c127705e17'; 'frappe-mixte' = '3ee75cd90867d9fb'
-  'groupe-aeronaval' = '105dafe47375f280'; 'ia-kaliningrad' = '023c8f4606996fdf'; 'raid-baltique' = '162fdb5ec785fdd8'
+  'groupe-aeronaval' = '0311bf7b2143998c'; 'ia-kaliningrad' = '023c8f4606996fdf'; 'raid-baltique' = '162fdb5ec785fdd8'
   'raid-sebastopol' = 'a9f13ec21cdf48d1'; 'reseaux-baltique' = '24a7b48bb830f0fb'; 'suwalki-bataillon' = '74a26340b9e224e0'
   'test-ia-contre-ia' = 'a829f55973151e23'; 'tempete-baltique' = '8a7a3dfa133f719c'; 'crise-baltique' = 'ac5849323cb1f621'
 }

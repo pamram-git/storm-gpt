@@ -89,6 +89,33 @@ pub fn traced<'a>(t: &'a Table, prefix: &str, out: &mut Vec<(String, &'a Table)>
     }
 }
 
+/// Notes outside the traced values (request of P of 03/12/2026, "everything in English"): every
+/// table of the object that is not a traced value and carries a `note` (equipment links, stores,
+/// loadouts, named hulls, air wings, orbital elements), with the path syntax of `traced`; the
+/// note of the object itself has the path `#`.
+pub fn noted<'a>(t: &'a Table, prefix: &str, out: &mut Vec<(String, &'a Table)>) {
+    if prefix.is_empty() && t.get("note").is_some_and(Value::is_str) { out.push(("#".into(), t)); }
+    for (k, v) in t {
+        let path = if prefix.is_empty() { k.clone() } else { format!("{prefix}.{k}") };
+        match v {
+            Value::Table(sub) if is_traced(sub) || k == "description" || k == "image" => {}
+            Value::Table(sub) => {
+                if sub.get("note").is_some_and(Value::is_str) { out.push((path.clone(), sub)); }
+                noted(sub, &path, out);
+            }
+            Value::Array(a) => for (i, e) in a.iter().enumerate() {
+                if let Value::Table(sub) = e && !is_traced(sub) {
+                    let id = sub.get("key").and_then(Value::as_str).map_or_else(|| i.to_string(), str::to_string);
+                    let p = format!("{path}[{id}]");
+                    if sub.get("note").is_some_and(Value::is_str) { out.push((p.clone(), sub)); }
+                    noted(sub, &p, out);
+                }
+            },
+            _ => {}
+        }
+    }
+}
+
 fn text(v: &Value) -> String {
     match v {
         Value::String(s) => s.clone(),
@@ -189,6 +216,7 @@ pub fn check(root: &Path, objects: &[Object]) -> Report {
         for (k, n) in sub_names(o) { names.insert(k, n); }
         let mut tr = Vec::new();
         traced(&o.table, "", &mut tr);
+        noted(&o.table, "", &mut tr);
         let f = fields.entry(o.key.clone()).or_default();
         for (p, t) in tr {
             let (note, why) = (str_of(t, "note").to_string(), str_of(t, "why").to_string());
