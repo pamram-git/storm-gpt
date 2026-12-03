@@ -1,0 +1,1003 @@
+[
+[
+"dbs:aircraft:il-20m",
+"engine[dbs:engine:ai-20m]",
+"note",
+"quatre turbopropulseurs Ivtchenko AI-20M de 3 169 kW",
+"f3feaa30213dbe4e"
+],
+[
+"dbs:aircraft:il-20m",
+"sensor[dbs:sensor:il-20m-sigint]",
+"note",
+"stations de reconnaissance radio Romb-4 (générale) et Kvadrat-2 (détaillée), système d'interception V/UHF Vishnya ; équipements, bandes et portées non publiés",
+"8fb83d066922d228"
+],
+[
+"dbs:aircraft:il-20m",
+"sensor[dbs:sensor:igla-1]",
+"note",
+"radar de visée latérale en nacelle sous le fuselage, cartographie du terrain de part et d'autre de la route ; appareils photographiques A-87P non saisis",
+"d56c88fb7e97a56e"
+],
+[
+"dbs:aircraft:il-20m",
+"comm[dbs:comm:vuhf-average]",
+"note",
+"radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées",
+"a37fb95215fd3cb4"
+],
+[
+"dbs:aircraft:il-20m",
+"comm[dbs:comm:hf-average]",
+"note",
+"radio HF non publiée dans une source admise : radio HF moyenne des radios publiées",
+"c3cb70bfd7cff67a"
+],
+[
+"dbs:aircraft:il-78m",
+"engine[dbs:engine:d-30kp]",
+"note",
+"quatre turboréacteurs Aviadvigatel D-30KP de 118 kN",
+"d8697b32229780c0"
+],
+[
+"dbs:aircraft:il-78m",
+"comm[dbs:comm:vuhf-average]",
+"note",
+"radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées",
+"a37fb95215fd3cb4"
+],
+[
+"dbs:aircraft:il-78m",
+"comm[dbs:comm:hf-average]",
+"note",
+"radio HF non publiée dans une source admise : radio HF moyenne des radios publiées",
+"c3cb70bfd7cff67a"
+],
+[
+"dbs:aircraft:ka-31",
+"sensor[dbs:sensor:e-801-oko]",
+"note",
+"radar de veille à antenne rentrante sous le fuselage ; pas d'armement ni de capacité anti-sous-marine",
+"92c2525782aa29e1"
+],
+[
+"dbs:aircraft:ka-31",
+"comm[dbs:comm:cnr-average]",
+"note",
+"radio de combat et liaison de données vers les navires non publiées dans une source admise : radio moyenne des radios publiées",
+"0fa3bdf091dba3f2"
+],
+[
+"dbs:aircraft:mi-26t",
+"comm[dbs:comm:vuhf-average]",
+"note",
+"radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées",
+"a37fb95215fd3cb4"
+],
+[
+"dbs:aircraft:mi-35m",
+"engine[dbs:engine:vk-2500]",
+"note",
+"deux VK-2500 de 2 200 ch (1 618 kW) chacun d'après rhc-mi-35m ; la fiche du moteur retient 1 800 kW",
+"bc6ff46ec6959dcb"
+],
+[
+"dbs:aircraft:mi-35m",
+"weapon[dbs:weapon:gsh-23l]",
+"note",
+"canon de 23 mm à deux tubes de la tourelle mobile de nez NPPU-23, qui remplace le canon fixe de 30 mm du Mi-24P ; deux nacelles UPK-23-250 (2 × 250 coups) possibles",
+"e0544d60c8ce2929"
+],
+[
+"dbs:aircraft:mi-35m",
+"store[dbs:munition:9m120-ataka]",
+"note",
+"missiles Ataka ou Shturm de 130 mm ; Vikhr-M possible sur les versions modernisées (defence24-mi-35m-krokodyl)",
+"223f6702581bcbfa"
+],
+[
+"dbs:aircraft:mi-35m",
+"store[dbs:munition:s-8kom]",
+"note",
+"roquettes S-8 de 80 mm en blocs ; roquettes S-13 de 122 mm (dix au plus) non saisies ; missiles air-air Igla-S possibles (defence24-mi-35m-krokodyl)",
+"522142b43f7702c3"
+],
+[
+"dbs:aircraft:mi-35m",
+"sensor[dbs:sensor:helicopter-nvg]",
+"note",
+"éclairage de cabine compatible avec les jumelles de vision nocturne, pour le vol de jour comme de nuit ; pas de radar de conduite de tir",
+"61b995ade928b06c"
+],
+[
+"dbs:aircraft:mi-35m",
+"comm[dbs:comm:vuhf-average]",
+"note",
+"radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées",
+"a37fb95215fd3cb4"
+],
+[
+"dbs:aircraft:mi-8amtsh",
+"engine[dbs:engine:vk-2500]",
+"note",
+"deux VK-2500-03 (VK-2500PS-03 de 1 800 kW selon wikipedia-mil-mi-17) ; groupe auxiliaire TA-14 renforcé",
+"e94f5a1fc04d416c"
+],
+[
+"dbs:aircraft:mi-8amtsh",
+"weapon[dbs:weapon:gsh-23l]",
+"note",
+"canons de 23 mm à deux tubes en nacelles sur pylônes (armyrecognition-mi-8amtsh-2014) ; nombre de nacelles et dotation non publiés",
+"1eff5d855a611600"
+],
+[
+"dbs:aircraft:mi-8amtsh",
+"weapon[dbs:weapon:pkt]",
+"note",
+"mitrailleuses PKT de 7,62 mm avant et arrière, plus PKK et PKT latérales ; nombre et dotation non publiés",
+"38fdf21dcd0426bb"
+],
+[
+"dbs:aircraft:mi-8amtsh",
+"store[dbs:munition:9m120-ataka]",
+"note",
+"complexe Shturm-V avec missiles Ataka (Shturm 9M114 d'après armyrecognition-mi-8amtsh-2014) ; nombre de missiles non publié",
+"5b1b4801071b1e00"
+],
+[
+"dbs:aircraft:mi-8amtsh",
+"store[dbs:munition:s-8kom]",
+"note",
+"roquettes S-8 de 80 mm en blocs B8V20A sur les pylônes d'aile ; missiles air-air Igla possibles",
+"d8885015c4514e6f"
+],
+[
+"dbs:aircraft:mi-8amtsh",
+"comm[dbs:comm:vuhf-average]",
+"note",
+"radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées",
+"a37fb95215fd3cb4"
+],
+[
+"dbs:aircraft:mig-29k",
+"store[dbs:munition:r-27er]",
+"note",
+"R-27ER/ET cités",
+"e2dc498740197629"
+],
+[
+"dbs:aircraft:mig-29k",
+"store[dbs:munition:r-27et]",
+"note",
+"R-27ER/ET cités",
+"e2dc498740197629"
+],
+[
+"dbs:aircraft:mig-29k",
+"store[dbs:munition:r-73]",
+"note",
+"R-73E",
+"b26bce8492eb476d"
+],
+[
+"dbs:aircraft:mig-29k",
+"store[dbs:munition:kh-31p]",
+"note",
+"Kh-31P/PD",
+"b46d525eaf2eff6c"
+],
+[
+"dbs:aircraft:mig-29k",
+"store[dbs:munition:kab-500l]",
+"note",
+"bombe guidée laser KAB-500L",
+"ab8787d553a234d9"
+],
+[
+"dbs:aircraft:mig-29smt",
+"store[dbs:munition:r-27r]",
+"note",
+"R-27R1 : deux au maximum",
+"db75cd6ef288afb2"
+],
+[
+"dbs:aircraft:mig-29smt",
+"store[dbs:munition:r-27er]",
+"note",
+"R-27ER1 : deux au maximum",
+"77ef8aa702011b2f"
+],
+[
+"dbs:aircraft:mig-29smt",
+"store[dbs:munition:r-27et]",
+"note",
+"R-27ET1 : deux au maximum",
+"f9799c2c94c10049"
+],
+[
+"dbs:aircraft:mig-29smt",
+"store[dbs:munition:r-73]",
+"note",
+"R-73E : six au maximum",
+"5bc686226afc7b39"
+],
+[
+"dbs:aircraft:mig-29smt",
+"store[dbs:munition:kab-500l]",
+"note",
+"KAB-500Kr ou KAB-500L, quatre au maximum",
+"efbe310165a290f0"
+],
+[
+"dbs:aircraft:mig-29smt",
+"store[dbs:munition:kh-29l]",
+"note",
+"deux Kh-29L au maximum",
+"3c1d6b56a59078a4"
+],
+[
+"dbs:aircraft:mig-29smt",
+"store[dbs:munition:kh-31a]",
+"note",
+"deux au maximum ; les RVV-AE, Kh-29T/TE, Kh-25ML et KAB-500Kr ne sont pas dans la base",
+"173b852390ddbf5b"
+],
+[
+"dbs:aircraft:mig-29smt",
+"store[dbs:munition:kh-31p]",
+"note",
+"deux au maximum",
+"b4c9c66c386fd865"
+],
+[
+"dbs:aircraft:su-33",
+"store[dbs:munition:r-73]",
+"note",
+"quatre R-73 au maximum",
+"6545712cdaf54d2a"
+],
+[
+"dbs:aircraft:su-33",
+"store[dbs:munition:r-27er]",
+"note",
+"la source cite six R-27E (famille à portée étendue) ; la version semi-active ER est retenue faute de précision",
+"52398dd1ac01b233"
+],
+[
+"dbs:aircraft:su-57",
+"store[dbs:munition:r-37m]",
+"note",
+"deux R-37M par soute principale (famille izdeliye 810) ; les R-77M, R-74M2, Kh-38M, Kh-58UShK, Kh-69, KAB-250/500 ne sont pas encore dans la base",
+"bb10f689e88ef058"
+],
+[
+"dbs:aircraft:su-57",
+"store[dbs:munition:kh-35u]",
+"note",
+"missile antinavire Kh-35U cité parmi les armes de l'avion",
+"800dc25f4db3ee35"
+],
+[
+"dbs:aircraft:tu-142mk",
+"engine[dbs:engine:nk-12mp]",
+"note",
+"quatre turbopropulseurs Kouznetsov NK-12MP, hélices contrarotatives à huit pales",
+"dff3015867424861"
+],
+[
+"dbs:aircraft:tu-142mk",
+"sensor[dbs:sensor:korshun-k]",
+"note",
+"radar Korshun-K du système d'acquisition de cibles du Tu-142MK ; le Tu-142M3 (MZ) reçoit le système Korshun-KN-N avec l'avionique Nashatyr-Nefrit (sonar Zarechye, bouées RGB-1A, RGB-2, RGB-16, RGB-26) ; détecteur d'anomalie magnétique MMS-106 Ladoga non saisi",
+"b2193f1278b2ba93"
+],
+[
+"dbs:aircraft:tu-142mk",
+"comm[dbs:comm:vuhf-average]",
+"note",
+"radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées",
+"a37fb95215fd3cb4"
+],
+[
+"dbs:aircraft:tu-142mk",
+"comm[dbs:comm:hf-average]",
+"note",
+"radio HF non publiée dans une source admise : radio HF moyenne des radios publiées",
+"c3cb70bfd7cff67a"
+],
+[
+"dbs:surface:admiral-gorshkov",
+"store[dbs:munition:9m96]",
+"note",
+"Poliment-Redut (S-350 naval) : missiles 9M96, 9M96M et 9M96D ; le 9M100 à courte portée, quatre par cellule, n'est pas modélisé",
+"3975089aecc88fed"
+],
+[
+"dbs:surface:admiral-gorshkov",
+"weapon[dbs:weapon:a-192m]",
+"note",
+"un canon A-192M de 130 mm",
+"c04925459987ff05"
+],
+[
+"dbs:surface:admiral-gorshkov",
+"weapon[dbs:weapon:ak-630m]",
+"note",
+"deux modules Palash, chacun avec deux canons rotatifs GSh-6-30 de 30 mm, même canon que l'AK-630M",
+"6bc14f5f8513fcab"
+],
+[
+"dbs:surface:admiral-gorshkov",
+"weapon[dbs:weapon:kpv]",
+"note",
+"deux affûts MTPU de 14,5 mm",
+"97ae00091efce1ca"
+],
+[
+"dbs:surface:admiral-gorshkov",
+"sensor[dbs:sensor:furke-4]",
+"note",
+"veille aérienne 5P-27 Furke-4",
+"ae26a438eb4530c5"
+],
+[
+"dbs:surface:admiral-gorshkov",
+"sensor[dbs:sensor:poliment]",
+"note",
+"radar à réseau actif à quatre faces 5P-20K Poliment (conduite de tir Redut)",
+"973bb747fd5168ff"
+],
+[
+"dbs:surface:admiral-gorshkov",
+"sensor[dbs:sensor:monolit]",
+"note",
+"veille de surface 34K1 Monolit",
+"1f8663e8df59a639"
+],
+[
+"dbs:surface:admiral-gorshkov",
+"sensor[dbs:sensor:zarya-m]",
+"note",
+"sonar de coque Zarya-M",
+"75f94216afdc7999"
+],
+[
+"dbs:surface:admiral-gorshkov",
+"sensor[dbs:sensor:vinyetka]",
+"note",
+"antenne remorquée Vinyetka",
+"1c67cd6c0b0c35fb"
+],
+[
+"dbs:surface:admiral-gorshkov",
+"comm[dbs:comm:vuhf-average]",
+"note",
+"radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées",
+"a37fb95215fd3cb4"
+],
+[
+"dbs:surface:admiral-gorshkov",
+"comm[dbs:comm:hf-average]",
+"note",
+"radio HF non publiée dans une source admise : radio HF moyenne des radios publiées",
+"c3cb70bfd7cff67a"
+],
+[
+"dbs:surface:admiral-gorshkov",
+"comm[dbs:comm:milsatcom-terminal]",
+"note",
+"terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)",
+"8c89487349754406"
+],
+[
+"dbs:surface:gepard",
+"weapon[dbs:weapon:ak-176ma]",
+"note",
+"un canon AK-176 de 76 mm, 314 coups publiés, conduite de tir MR-123",
+"161a867274e431e4"
+],
+[
+"dbs:surface:gepard",
+"weapon[dbs:weapon:ak-630m]",
+"note",
+"un module Palash (deux canons rotatifs de 30 mm, même canon que l'AK-630M) ; wikipedia-gepard-class indique une version Palash/Palma avec huit missiles Sosna-R, non modélisée",
+"c4e45daa1fa3c57a"
+],
+[
+"dbs:surface:gepard",
+"weapon[dbs:weapon:kpv]",
+"note",
+"deux affûts MTPU Zhalo de 14,5 mm",
+"7b0fdd420a45fe8a"
+],
+[
+"dbs:surface:gepard",
+"sensor[dbs:sensor:mineral-me]",
+"note",
+"complexe radar Mineral-M",
+"8f61c85182aeab26"
+],
+[
+"dbs:surface:gepard",
+"sensor[dbs:sensor:pozitiv-me12]",
+"note",
+"radar air/surface Pozitiv-M1, rattaché à la fiche Pozitiv-ME1.2 de la même famille (wikipedia-gepard-class cite Pozitiv-ME1/ME1.2)",
+"e897fc1d436f45af"
+],
+[
+"dbs:surface:gepard",
+"sensor[dbs:sensor:mr-123-vympel]",
+"note",
+"conduite de tir MR-123 du canon de 76 mm",
+"f46212a22bf45518"
+],
+[
+"dbs:surface:gepard",
+"comm[dbs:comm:vuhf-average]",
+"note",
+"radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées",
+"a37fb95215fd3cb4"
+],
+[
+"dbs:surface:gepard",
+"comm[dbs:comm:hf-average]",
+"note",
+"radio HF non publiée dans une source admise : radio HF moyenne des radios publiées",
+"c3cb70bfd7cff67a"
+],
+[
+"dbs:surface:gepard",
+"comm[dbs:comm:milsatcom-terminal]",
+"note",
+"terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)",
+"8c89487349754406"
+],
+[
+"dbs:surface:gepard",
+"ship[0]",
+"note",
+"flottille de la Caspienne",
+"006e7497951ee160"
+],
+[
+"dbs:surface:slava",
+"store[dbs:munition:p-1000-vulkan]",
+"note",
+"missiles antinavires P-1000 Vulkan (SS-N-12), P-500 Bazalt remplacés lors des refontes (wikipedia-marshal-ustinov, wikipedia-varyag-1983)",
+"327473e6c06a593c"
+],
+[
+"dbs:surface:slava",
+"store[dbs:munition:5v55r]",
+"note",
+"S-300F Fort (SA-N-6 Grumble), missiles 5V55RM de la famille du 5V55R",
+"6afa8e54720ac5cf"
+],
+[
+"dbs:surface:slava",
+"store[dbs:munition:9m33m3]",
+"note",
+"Osa-M (SA-N-4 Gecko) : missiles de la famille 9M33, rattachés à la fiche du 9M33M3",
+"43f71b9aa09aed07"
+],
+[
+"dbs:surface:slava",
+"store[dbs:munition:rgb-60]",
+"note",
+"deux RBU-6000 Smerch-2 de 12 tubes",
+"38b9454419582c7d"
+],
+[
+"dbs:surface:slava",
+"weapon[dbs:weapon:ak-130]",
+"note",
+"un affût bitube AK-130 de 130 mm",
+"1ddbb3e797e595ee"
+],
+[
+"dbs:surface:slava",
+"weapon[dbs:weapon:ak-630m]",
+"note",
+"six systèmes AK-630",
+"25010ee3904a5f50"
+],
+[
+"dbs:surface:slava",
+"sensor[dbs:sensor:mr-800-voskhod]",
+"note",
+"veille aérienne tridimensionnelle longue portée MR-800 Voskhod (Top Pair)",
+"df9958f7ba81cbb1"
+],
+[
+"dbs:surface:slava",
+"sensor[dbs:sensor:mr-750]",
+"note",
+"veille aérienne tridimensionnelle MR-710 Fregat-MA (Top Plate), rattachée à la fiche du MR-750 Fregat-MA de la même famille ; MR-700 Fregat (Top Steer) sur d'autres navires de la classe",
+"78a8f906ead82045"
+],
+[
+"dbs:surface:slava",
+"sensor[dbs:sensor:mg-332-tigan-2t]",
+"note",
+"sonar de coque basse fréquence MG-332 Tigan-2T (Bull Nose)",
+"989e5f420dacbc6f"
+],
+[
+"dbs:surface:slava",
+"sensor[dbs:sensor:platina]",
+"note",
+"sonar à immersion variable Platina (Horse Tail), moyenne fréquence",
+"fdd700d899710969"
+],
+[
+"dbs:surface:slava",
+"comm[dbs:comm:vuhf-average]",
+"note",
+"radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées",
+"a37fb95215fd3cb4"
+],
+[
+"dbs:surface:slava",
+"comm[dbs:comm:hf-average]",
+"note",
+"radio HF non publiée dans une source admise : radio HF moyenne des radios publiées",
+"c3cb70bfd7cff67a"
+],
+[
+"dbs:surface:slava",
+"comm[dbs:comm:milsatcom-terminal]",
+"note",
+"terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)",
+"8c89487349754406"
+],
+[
+"dbs:surface:slava",
+"ship[0]",
+"note",
+"flotte du Nord ; remise en service en 2016-2017 après refonte à Zvyozdochka",
+"883c2831b6001c67"
+],
+[
+"dbs:surface:slava",
+"ship[1]",
+"note",
+"navire amiral de la flotte du Pacifique ; exercice avec la marine chinoise en juillet 2026",
+"d1ed15a012b17545"
+],
+[
+"dbs:surface:udaloy",
+"store[dbs:munition:9m330]",
+"note",
+"missiles SA-N-9 Gauntlet (Kinjal) de 64 cellules de lancement vertical (8 × 8)",
+"b0efb269d7d50184"
+],
+[
+"dbs:surface:udaloy",
+"store[dbs:munition:rgb-60]",
+"note",
+"deux RBU-6000 Smerch-2 de 12 tubes",
+"38b9454419582c7d"
+],
+[
+"dbs:surface:udaloy",
+"weapon[dbs:weapon:ak-100]",
+"note",
+"deux affûts simples AK-100 de 100 mm",
+"d3fe2f997870d5e4"
+],
+[
+"dbs:surface:udaloy",
+"weapon[dbs:weapon:ak-630m]",
+"note",
+"quatre systèmes AK-630 (indiqués « 4 x 6 » par la source : quatre affûts à six tubes)",
+"9acd3fe2c277cd83"
+],
+[
+"dbs:surface:udaloy",
+"sensor[dbs:sensor:mr-750]",
+"note",
+"veille aérienne tridimensionnelle MR-760MA Fregat-MA (Top Plate), rattachée à la fiche du MR-750 Fregat-MA de la même famille",
+"b5e47c4d3bcc7c22"
+],
+[
+"dbs:surface:udaloy",
+"sensor[dbs:sensor:mr-320m-topaz-v]",
+"note",
+"veille air/surface MR-320M Topaz-V (Strut Pair)",
+"0451824f9aa09aae"
+],
+[
+"dbs:surface:udaloy",
+"sensor[dbs:sensor:garpun-bal]",
+"note",
+"désignation d'objectifs Garpun-BAL",
+"db21b646cb88dc60"
+],
+[
+"dbs:surface:udaloy",
+"sensor[dbs:sensor:horse-jaw]",
+"note",
+"sonar d'étrave basse fréquence (désignation OTAN)",
+"b7c476ba17c27f83"
+],
+[
+"dbs:surface:udaloy",
+"sensor[dbs:sensor:horse-tail]",
+"note",
+"sonar remorqué basse fréquence (désignation OTAN)",
+"dce426b3e595474b"
+],
+[
+"dbs:surface:udaloy",
+"comm[dbs:comm:vuhf-average]",
+"note",
+"radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées",
+"a37fb95215fd3cb4"
+],
+[
+"dbs:surface:udaloy",
+"comm[dbs:comm:hf-average]",
+"note",
+"radio HF non publiée dans une source admise : radio HF moyenne des radios publiées",
+"c3cb70bfd7cff67a"
+],
+[
+"dbs:surface:udaloy",
+"comm[dbs:comm:milsatcom-terminal]",
+"note",
+"terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)",
+"8c89487349754406"
+],
+[
+"dbs:surface:udaloy",
+"ship[0]",
+"note",
+"flotte du Nord",
+"8fd833b5b9f26063"
+],
+[
+"dbs:surface:udaloy",
+"ship[1]",
+"note",
+"en modernisation au standard du Marshal Shaposhnikov, doit rejoindre la flotte du Pacifique",
+"bc1b3654333b0990"
+],
+[
+"dbs:surface:udaloy",
+"ship[2]",
+"note",
+"flotte du Pacifique",
+"f8308483cbe1a425"
+],
+[
+"dbs:surface:udaloy",
+"ship[3]",
+"note",
+"flotte du Pacifique",
+"f8308483cbe1a425"
+],
+[
+"dbs:ground:2a36",
+"comm[dbs:comm:cnr-average]",
+"note",
+"radio de combat non publiée dans une source admise : radio moyenne des radios publiées",
+"e74ee95126570e7f"
+],
+[
+"dbs:ground:2a65",
+"comm[dbs:comm:cnr-average]",
+"note",
+"radio de combat non publiée dans une source admise : radio moyenne des radios publiées",
+"e74ee95126570e7f"
+],
+[
+"dbs:ground:2s3m",
+"comm[dbs:comm:cnr-average]",
+"note",
+"radio de combat non publiée dans une source admise : radio moyenne des radios publiées",
+"e74ee95126570e7f"
+],
+[
+"dbs:ground:2s5",
+"comm[dbs:comm:cnr-average]",
+"note",
+"radio de combat non publiée dans une source admise : radio moyenne des radios publiées",
+"e74ee95126570e7f"
+],
+[
+"dbs:ground:2s7m",
+"comm[dbs:comm:cnr-average]",
+"note",
+"radio de combat non publiée dans une source admise : radio moyenne des radios publiées",
+"e74ee95126570e7f"
+],
+[
+"dbs:ground:96l6",
+"comm[dbs:comm:cnr-average]",
+"note",
+"radio de combat non publiée dans une source admise : radio moyenne des radios publiées",
+"e74ee95126570e7f"
+],
+[
+"dbs:ground:bm-27",
+"store[dbs:munition:9m27f]",
+"note",
+"roquette explosive à fragmentation de 220 mm ; les roquettes à sous-munitions et à mines (9M27K1, 9M27K2, 9M27K3, 9M59) ne sont pas saisies",
+"ff426948df484fa8"
+],
+[
+"dbs:ground:bm-27",
+"comm[dbs:comm:cnr-average]",
+"note",
+"radio de combat non publiée dans une source admise : radio moyenne des radios publiées",
+"e74ee95126570e7f"
+],
+[
+"dbs:ground:bm-30",
+"store[dbs:munition:9m55k]",
+"note",
+"roquette à sous-munitions de 300 mm ; les autres roquettes (9M55F, 9M55K1, 9M55K4, 9M55K5, 9M528, roquettes guidées) ne sont pas saisies",
+"4cf3e0f91cd70697"
+],
+[
+"dbs:ground:bm-30",
+"comm[dbs:comm:cnr-average]",
+"note",
+"radio de combat non publiée dans une source admise : radio moyenne des radios publiées",
+"e74ee95126570e7f"
+],
+[
+"dbs:ground:bmd-2",
+"weapon[dbs:weapon:2a42]",
+"note",
+"canon de 30 mm 2A42 ; lanceur pivotant 9P135M facultatif pour missiles 9M113 Konkurs ou 9M111 Fagot, nombre de missiles non publié, non modélisé",
+"46e21e737ad06a89"
+],
+[
+"dbs:ground:bmd-2",
+"weapon[dbs:weapon:pkt]",
+"note",
+"PKT coaxiale de 7,62 mm ; une seconde PKT de caisse, dotation non séparée",
+"f63dd2a7f7efc4dc"
+],
+[
+"dbs:ground:bmd-2",
+"comm[dbs:comm:cnr-average]",
+"note",
+"radio du chef de groupe R-123M (Wikipedia) non saisie dans la base : radio moyenne des radios publiées",
+"8353aae0a0fc1da1"
+],
+[
+"dbs:ground:bmd-4m",
+"weapon[dbs:weapon:2a70]",
+"note",
+"canon-lanceur de 100 mm ; 34 obus explosifs prêts au tir (3UOF17 et 3UOF19) ; portée de 7 km en tir non guidé",
+"cdb677fd8d37932d"
+],
+[
+"dbs:ground:bmd-4m",
+"weapon[dbs:weapon:2a72]",
+"note",
+"canon coaxial de 30 mm",
+"0000e71fdc6de0ad"
+],
+[
+"dbs:ground:bmd-4m",
+"weapon[dbs:weapon:pkt]",
+"note",
+"PKT coaxiale de 7,62 mm ; une PKT et une RPK-74 de caisse tenues par les fantassins, non comptées",
+"93f2a5f62f88063e"
+],
+[
+"dbs:ground:bmd-4m",
+"store[dbs:munition:9m117m1]",
+"note",
+"missile 9M117M1 Arkan tiré par le canon 2A70",
+"f39435e3f1d7df89"
+],
+[
+"dbs:ground:bmd-4m",
+"comm[dbs:comm:cnr-average]",
+"note",
+"radio de combat non publiée dans une source admise : radio moyenne des radios publiées",
+"e74ee95126570e7f"
+],
+[
+"dbs:ground:buk-m3",
+"comm[dbs:comm:cnr-average]",
+"note",
+"radio de combat non publiée dans une source admise : radio moyenne des radios publiées",
+"e74ee95126570e7f"
+],
+[
+"dbs:ground:nebo-m",
+"comm[dbs:comm:cnr-average]",
+"note",
+"radio de combat non publiée dans une source admise : radio moyenne des radios publiées",
+"e74ee95126570e7f"
+],
+[
+"dbs:ground:t-62m",
+"weapon[dbs:weapon:2a20]",
+"note",
+"canon lisse U-5TS (2A20) de 115 mm ; le T-62M peut tirer le missile 9K116 Sheksna (9M117M, 100 à 5 000 m) et un 9M117M1-2 Arkan a été signalé sur des chars russes en 2024, non modélisés faute de munition de 115 mm dans la base",
+"72d750ba5f0b6429"
+],
+[
+"dbs:ground:t-62m",
+"weapon[dbs:weapon:pkt]",
+"note",
+"PKT coaxiale de 7,62 mm",
+"35d9ee48cf973fce"
+],
+[
+"dbs:ground:t-62m",
+"weapon[dbs:weapon:dshk]",
+"note",
+"DShKM de 12,7 mm du chef de char ; dotation non publiée",
+"29dc0da8dfd61718"
+],
+[
+"dbs:ground:t-62m",
+"comm[dbs:comm:cnr-average]",
+"note",
+"radio de combat non publiée dans une source admise : radio moyenne des radios publiées",
+"e74ee95126570e7f"
+],
+[
+"dbs:ground:t-72b",
+"weapon[dbs:weapon:2a46m]",
+"note",
+"canon 2A46M de la fiche (T-72B, stabilisateur 2E42, missile Svir 3UBK14)",
+"0d213394d9c15863"
+],
+[
+"dbs:ground:t-72b",
+"weapon[dbs:weapon:pkt]",
+"note",
+"PKT coaxiale de 7,62 mm ; dotation non publiée dans les pages lues",
+"8507ea7be137c6ea"
+],
+[
+"dbs:ground:t-72b",
+"weapon[dbs:weapon:nsvt]",
+"note",
+"NSVT de 12,7 mm du chef de char",
+"8f66205c21888f1b"
+],
+[
+"dbs:ground:t-72b",
+"store[dbs:munition:9m119-svir]",
+"note",
+"missile Svir (9K120) tiré par le canon 2A46M ; le Refleks n apparaît qu avec le T-72B3",
+"c52e9e197512f748"
+],
+[
+"dbs:ground:t-72b",
+"comm[dbs:comm:cnr-average]",
+"note",
+"radio de combat non publiée dans une source admise : radio moyenne des radios publiées",
+"e74ee95126570e7f"
+],
+[
+"dbs:ground:t-80bv",
+"weapon[dbs:weapon:2a46m-4]",
+"note",
+"canon 2A46M-1 (T-80BV, stabilisateur 2E42M1) de 125 mm, même famille que le 2A46M-4 saisi, comme sur la fiche du T-64BV ; 28 obus au chargeur automatique",
+"8c17e7ba82bd82a7"
+],
+[
+"dbs:ground:t-80bv",
+"weapon[dbs:weapon:pkt]",
+"note",
+"PKT coaxiale de 7,62 mm",
+"35d9ee48cf973fce"
+],
+[
+"dbs:ground:t-80bv",
+"weapon[dbs:weapon:nsvt]",
+"note",
+"NSVT antiaérienne de 12,7 mm",
+"82f338bd6f37e963"
+],
+[
+"dbs:ground:t-80bv",
+"store[dbs:munition:9m112]",
+"note",
+"missile Kobra (AT-8 Songster) tiré par le canon ; la Svir et le Refleks ne sont pas cités pour le T-80BV",
+"4ce310e2d768eaf0"
+],
+[
+"dbs:ground:t-80bv",
+"comm[dbs:comm:cnr-average]",
+"note",
+"radio de combat non publiée dans une source admise : radio moyenne des radios publiées",
+"e74ee95126570e7f"
+],
+[
+"dbs:ground:t-90a",
+"weapon[dbs:weapon:2a46m-5]",
+"note",
+"Wikipedia (2A46) : 2A46M-5 pour le T-90A ; Wikipedia (T-90) : 2A46M-2 dans l encadré du T-90A, même famille",
+"e9a08c2926f1cd79"
+],
+[
+"dbs:ground:t-90a",
+"weapon[dbs:weapon:pkt]",
+"note",
+"PKMT coaxiale de 7,62 mm",
+"a91f30d8ab2e6917"
+],
+[
+"dbs:ground:t-90a",
+"weapon[dbs:weapon:kord]",
+"note",
+"Kord de 12,7 mm de chef de char",
+"20c546fd4cf1835c"
+],
+[
+"dbs:ground:t-90a",
+"store[dbs:munition:9m119m]",
+"note",
+"missile Refleks 9M119M tiré par le canon",
+"230c75e12e43a9d9"
+],
+[
+"dbs:ground:t-90a",
+"comm[dbs:comm:cnr-average]",
+"note",
+"radio de combat non publiée dans une source admise : radio moyenne des radios publiées",
+"e74ee95126570e7f"
+],
+[
+"dbs:ground:tigr-m",
+"weapon[dbs:weapon:kord]",
+"note",
+"Kord de 12,7 mm sur le poste télécommandé Arbalet-DM (caméra de jour 2,5 km, caméra thermique 1,5 km, télémètre laser) ; PKTM de 7,62 mm ou AGS-17 possibles ; Kornet-D sur la variante SPM-2, non modélisée",
+"bc7532829a534ceb"
+],
+[
+"dbs:ground:tigr-m",
+"comm[dbs:comm:cnr-average]",
+"note",
+"radio de combat non publiée dans une source admise : radio moyenne des radios publiées",
+"e74ee95126570e7f"
+],
+[
+"dbs:ground:tos-1a",
+"store[dbs:munition:mo-1-01-04m]",
+"note",
+"roquette thermobarique de 220 mm ; portée 6 km pour le MO.1.01.04M ; le nombre de roquettes de réserve n'est pas publié",
+"d26e48a5c048df0b"
+],
+[
+"dbs:ground:tos-1a",
+"comm[dbs:comm:cnr-average]",
+"note",
+"radio de combat non publiée dans une source admise : radio moyenne des radios publiées",
+"e74ee95126570e7f"
+],
+[
+"dbs:ground:tunguska-m1",
+"comm[dbs:comm:cnr-average]",
+"note",
+"radio de combat non publiée dans une source admise : radio moyenne des radios publiées",
+"e74ee95126570e7f"
+],
+[
+"dbs:ground:zoopark-1m",
+"comm[dbs:comm:cnr-average]",
+"note",
+"radio de combat non publiée dans une source admise : radio moyenne des radios publiées",
+"e74ee95126570e7f"
+],
+[
+"dbs:sensor:n036-byelka",
+"#",
+"note",
+"portée de détection non publiée avec sa cible de référence (400 km sans surface équivalente radar dans wikipedia-su-57) : non saisie",
+"496eb7a25ed19cb7"
+]
+]
