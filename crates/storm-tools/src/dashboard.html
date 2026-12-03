@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Base STORM — tableau de bord</title>
+<title>STORM database — dashboard</title>
 <style>
 @font-face{font-family:'STORM Plex';font-weight:400;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,__FONT_PLEX_400__) format('woff2')}
 @font-face{font-family:'STORM Plex';font-weight:600;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,__FONT_PLEX_600__) format('woff2')}
@@ -115,12 +115,13 @@ img.hero{width:480px;max-width:100%;height:auto;aspect-ratio:16/9;object-fit:cov
 img.thumb{width:64px;height:36px;object-fit:cover;border-radius:0;background:var(--surface-2);display:block}
 .credit{font-size:11px;color:var(--text-3);margin-top:4px;max-width:480px}
 .mono{font-family:var(--code);font-size:.92em}
+svg.ph{display:block;background:var(--surface-2);color:var(--text-3)}svg.ph.thumb{width:64px;height:36px}svg.ph.hero{width:480px;max-width:100%;height:auto;aspect-ratio:16/9;border:1px solid var(--border)}
 </style>
 </head>
 <body>
 <div id="app">
   <nav id="nav"></nav>
-  <main id="main"><div id="loading">Décompression de la base…</div></main>
+  <main id="main"><div id="loading">Unpacking the database…</div></main>
 </div>
 <div id="tip"></div>
 <div id="tray"></div>
@@ -129,9 +130,10 @@ const DB_BLOB = "__DB_BLOB__";
 </script>
 <script>
 /* ============================================================
-   Base STORM (storm-dbs) — tableau de bord, lot P10.106.
-   Données : fichiers TOML de storm-dbs (chaque valeur avec sa classe P/C/E/I et sa provenance),
-   registre des sources, taxonomie, modèles STORM et base compilée, compressés dans la page.
+   STORM database (storm-dbs) dashboard, in English (request of P of 03/12/2026).
+   Data: the storm-dbs TOML files (every value with its class P/C/E/I and its provenance), the
+   source register, the taxonomy, the STORM models, the compiled base and the English names and
+   notes of i18n/en, compressed into the page.
    ============================================================ */
 let D = null;
 const $ = s => document.querySelector(s);
@@ -139,79 +141,81 @@ const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'
 const state = { theme: null, cmp: [] };
 
 const CATS = [
-  {id:'air', folder:'platforms/air', prefix:'aircraft', label:'Aéronefs', group:'Plateformes'},
-  {id:'surface', folder:'platforms/surface', prefix:'surface', label:'Navires', group:'Plateformes'},
-  {id:'subsurface', folder:'platforms/subsurface', prefix:'subsurface', label:'Sous-marins', group:'Plateformes'},
-  {id:'ground', folder:'platforms/ground', prefix:'ground', label:'Terrestre', group:'Plateformes'},
-  {id:'facility', folder:'platforms/facility', prefix:'facility', label:'Installations', group:'Plateformes'},
-  {id:'space', folder:'platforms/space', prefix:'satellite', label:'Satellites (hors règle du seuil P + C)', group:'Plateformes', outside:true},
-  {id:'sensor', folder:'sensors', prefix:'sensor', label:'Capteurs', group:'Composants'},
-  {id:'munition', folder:'munitions', prefix:'munition', label:'Munitions', group:'Composants'},
-  {id:'weapon', folder:'weapons', prefix:'weapon', label:'Armes à tube', group:'Composants'},
-  {id:'engine', folder:'engines', prefix:'engine', label:'Moteurs', group:'Composants'},
-  {id:'comm', folder:'comms', prefix:'comm', label:'Liaisons', group:'Composants'},
-  {id:'orbat', folder:'orbats', prefix:'formation', label:'Formations', group:'Composants'},
+  {id:'air', folder:'platforms/air', prefix:'aircraft', label:'Aircraft', group:'Platforms'},
+  {id:'surface', folder:'platforms/surface', prefix:'surface', label:'Ships', group:'Platforms'},
+  {id:'subsurface', folder:'platforms/subsurface', prefix:'subsurface', label:'Submarines', group:'Platforms'},
+  {id:'ground', folder:'platforms/ground', prefix:'ground', label:'Ground', group:'Platforms'},
+  {id:'facility', folder:'platforms/facility', prefix:'facility', label:'Facilities', group:'Platforms'},
+  {id:'space', folder:'platforms/space', prefix:'satellite', label:'Satellites', group:'Platforms', outside:true},
+  {id:'sensor', folder:'sensors', prefix:'sensor', label:'Sensors', group:'Components'},
+  {id:'munition', folder:'munitions', prefix:'munition', label:'Munitions', group:'Components'},
+  {id:'weapon', folder:'weapons', prefix:'weapon', label:'Guns', group:'Components'},
+  {id:'engine', folder:'engines', prefix:'engine', label:'Engines', group:'Components'},
+  {id:'comm', folder:'comms', prefix:'comm', label:'Communications', group:'Components'},
+  {id:'orbat', folder:'orbats', prefix:'formation', label:'Formations', group:'Components'},
 ];
 const CAT = Object.fromEntries(CATS.map(c=>[c.id,c]));
 const CAT_BY_FOLDER = Object.fromEntries(CATS.map(c=>[c.folder,c]));
 const CLASSES = ['P','C','E','I'];
-const CLASS_LABEL = {P:'publique (source citée)', C:'calculée (modèle STORM)', E:'estimée (analogie)', I:'inconnue'};
-const LINKS = [ // blocs de liens des fichiers
-  {k:'sensor', label:'Capteurs'}, {k:'weapon', label:'Armes'}, {k:'store', label:'Emports'},
-  {k:'comm', label:'Liaisons'}, {k:'engine', label:'Moteurs'}, {k:'member', label:'Membres'},
+const CLASS_LABEL = {P:'public (source cited)', C:'computed (STORM model)', E:'estimated (analogy)', I:'unknown'};
+const LINKS = [ // link blocks of the files
+  {k:'sensor', label:'Sensors'}, {k:'weapon', label:'Weapons'}, {k:'store', label:'Stores'},
+  {k:'comm', label:'Communications'}, {k:'engine', label:'Engines'}, {k:'member', label:'Members'},
 ];
 
-/* Libellés des champs (français) ; à défaut, le nom du champ. */
+/* Field labels; otherwise the field name. */
 const FIELD = {
-  in_service:'Mise en service', length:'Longueur', beam:'Largeur', width:'Largeur', height:'Hauteur', draught:'Tirant d’eau', span:'Envergure',
-  wing_area:'Surface alaire', mass:'Masse', mass_empty:'Masse à vide', mass_max:'Masse maximale', mass_normal:'Masse normale', mass_combat:'Masse au combat',
-  mass_zero_fuel:'Masse sans carburant', displacement_full:'Déplacement à pleine charge', displacement_submerged:'Déplacement en plongée', displacement_surfaced:'Déplacement en surface',
-  crew:'Équipage', troops:'Troupes', speed_max:'Vitesse maximale', speed_cruise:'Vitesse de croisière', speed_max_altitude:'Vitesse max. en altitude',
-  speed_max_sea_level:'Vitesse max. au niveau de la mer', speed_max_road:'Vitesse max. sur route', speed_max_water:'Vitesse max. sur l’eau',
-  speed_max_submerged:'Vitesse max. en plongée', speed_max_surfaced:'Vitesse max. en surface', speed_snorkel:'Vitesse au schnorchel', speed_mean:'Vitesse moyenne', speed_terminal:'Vitesse terminale',
-  ceiling:'Plafond', climb_rate:'Vitesse ascensionnelle', altitude_max:'Altitude maximale', altitude_min:'Altitude minimale', cruise_altitude:'Altitude de croisière', terminal_altitude:'Altitude terminale',
-  depth_max:'Immersion maximale', depth_operational:'Immersion opérationnelle',
-  range_max:'Portée maximale', range_min:'Portée minimale', range_effective:'Portée efficace', range_cruise:'Distance franchissable', range_cruise_speed:'Vitesse de la distance franchissable',
-  range_ferry:'Distance de convoyage', range_combat:'Rayon de combat', range_road:'Autonomie sur route', range_internal:'Distance (carburant interne)',
-  range_internal_altitude:'Distance en altitude (interne)', range_internal_sea_level:'Distance au niveau de la mer (interne)', range_snorkel:'Distance au schnorchel', range_snorkel_speed:'Vitesse au schnorchel (distance)',
-  range_submerged:'Distance en plongée', range_submerged_speed:'Vitesse en plongée (distance)', range_1m2:'Portée contre 1 m²', range_5m2:'Portée contre 5 m²', range_ref_rcs:'SER de référence',
-  range_low_rcs:'Portée contre cible discrète', range_track:'Portée de poursuite', range_front:'Portée de face', range_rear:'Portée de l’arrière', range_tail:'Portée en poursuite',
-  range_low_altitude:'Portée à basse altitude', range_ground:'Portée au sol', range_moving:'Portée contre cible mobile', range_max_payload:'Distance à charge maximale',
-  endurance:'Endurance', fuel_internal:'Carburant interne', fuel_internal_volume:'Volume de carburant interne', fuel_volume:'Volume de carburant', fuel_per_distance:'Consommation par distance', fuel_type:'Carburant',
-  payload_max:'Charge utile maximale', load_factor_max:'Facteur de charge maximal', g_max:'Facteur de charge max.', g_min:'Facteur de charge min.',
-  rcs_front:'SER de face', rcs_mean:'SER moyenne', visual_range:'Portée visuelle', noise_spectrum_1khz:'Bruit rayonné à 1 kHz', target_strength:'Indice de cible', source_level:'Niveau d’émission',
-  chaff_load:'Cartouches de paillettes', flare_load:'Leurres infrarouges', smoke_salvos:'Salves fumigènes',
-  power:'Puissance', power_max:'Puissance maximale', thrust_dry:'Poussée à sec', thrust_afterburner:'Poussée avec PC', sfc_dry:'Consommation spécifique à sec', sfc_afterburner:'Consommation spécifique avec PC', bypass_ratio:'Taux de dilution',
-  peak_power:'Puissance crête', average_power:'Puissance moyenne', frequency_min:'Fréquence minimale', frequency_max:'Fréquence maximale', band:'Bande', antenna_diameter:'Diamètre d’antenne', antenna_gain:'Gain d’antenne',
-  rotation_rate:'Vitesse de rotation', revisit_time:'Période de revisite', tracks_max:'Pistes simultanées', targets_tracked:'Cibles suivies', targets_engaged:'Cibles engagées', illumination_channels:'Canaux d’illumination',
-  thermal:'Voie thermique', thermal_generation:'Génération thermique', tv_fov_narrow:'Champ étroit (télévision)', tv_pixels:'Pixels (télévision)', flir_fov_narrow:'Champ étroit (thermique)', flir_pixels:'Pixels (thermique)',
-  gmti:'Mode GMTI', sar:'Mode SAR', rangefinder:'Télémètre', stabiliser_axes:'Axes stabilisés', data_rate:'Débit', modulation:'Modulation', frequency_hopping:'Évasion de fréquence', line_of_sight:'Vue directe',
-  caliber:'Calibre', rate_of_fire:'Cadence de tir', muzzle_velocity:'Vitesse initiale', barrel_length:'Longueur du tube', barrel_mass:'Masse du tube', magazine:'Magasin', ready_rounds:'Coups prêts',
-  shell_explosive_mass:'Explosif de l’obus', shell_mass:'Masse de l’obus', bullet_mass:'Masse de la balle', round_energy_tnt:'Énergie de la balle (éq. TNT)', tnt_factor:'Équivalent TNT', tracer_frag_explosive_mass:'Explosif (obus traceur)',
-  warhead_mass:'Masse de la charge', warhead_type:'Type de charge', explosive_mass:'Masse d’explosif', explosive_type:'Explosif', guidance:'Guidage', seeker_range:'Portée de l’autodirecteur', cep:'Écart circulaire probable',
-  diameter:'Diamètre', launch_altitude_max:'Altitude de tir max.', launch_altitude_min:'Altitude de tir min.', launch_speed_max:'Vitesse de tir max.', target_altitude_max:'Altitude cible max.', target_altitude_min:'Altitude cible min.',
-  target_speed_max:'Vitesse cible max.', target_g_max:'Facteur de charge cible max.', reaction_time:'Temps de réaction', attack_profile:'Profil d’attaque', off_boresight:'Dépointage', deviation_range:'Dispersion en portée', deviation_direction:'Dispersion en direction',
-  penetration_kinetic:'Pénétration (énergie cinétique)', penetration_shaped:'Pénétration (charge creuse)', penetration_range:'Distance de pénétration', penetration_angle:'Angle de pénétration', penetration_oblique:'Pénétration oblique',
-  armour_hull_front_ke:'Caisse avant (EC)', armour_hull_front_ce:'Caisse avant (CC)', armour_hull_side:'Flanc de caisse', armour_turret_front_ke:'Tourelle avant (EC)', armour_turret_front_ce:'Tourelle avant (CC)', armour_top:'Toit',
-  steel_hull_front:'Acier, caisse avant', steel_hull_side:'Acier, flanc', steel_turret_front:'Acier, tourelle avant', aluminium_hull_front:'Aluminium, caisse avant', aluminium_hull_side:'Aluminium, flanc', aluminium_top:'Aluminium, toit', aluminium_turret_front:'Aluminium, tourelle avant',
-  threat_hull_front:'Menace arrêtée, caisse avant', threat_hull_side:'Menace arrêtée, flanc', threat_turret_front:'Menace arrêtée, tourelle', era:'Blindage réactif', chassis:'Châssis', hull:'Coque', airframe:'Cellule',
-  rotor_diameter:'Diamètre du rotor', control_span:'Envergure des gouvernes', propulsion:'Propulsion', helicopters:'Hélicoptères', arrays:'Antennes', low_observable:'Furtivité', technology:'Technologie',
-  ap_rounds:'Obus perforants', atgm_rounds:'Missiles antichars', radius_max:'Rayon maximal', rotodome_diameter:'Diamètre du radôme', radiating_elements:'Éléments rayonnants', range_gain:'Gain de portée',
-  count:'Nombre', mounts:'Affûts', capacity:'Capacité', arc:'Secteur',
-  perigee:'Périgée', apogee:'Apogée', inclination:'Inclinaison', period:'Période orbitale', planes:'Plans orbitaux',
-  resolution:'Résolution', swath:'Fauchée', night_imaging:'Prise de vue de nuit', night_resolution:'Résolution de nuit', first_launch:'Premier lancement',
+  in_service:'In service', length:'Length', beam:'Beam', width:'Width', height:'Height', draught:'Draught', span:'Span',
+  wing_area:'Wing area', mass:'Mass', mass_empty:'Empty mass', mass_max:'Maximum mass', mass_normal:'Normal mass', mass_combat:'Combat mass',
+  mass_zero_fuel:'Zero-fuel mass', displacement_full:'Full-load displacement', displacement_submerged:'Submerged displacement', displacement_surfaced:'Surfaced displacement',
+  crew:'Crew', troops:'Troops', speed_max:'Maximum speed', speed_cruise:'Cruise speed', speed_max_altitude:'Maximum speed at altitude',
+  speed_max_sea_level:'Maximum speed at sea level', speed_max_road:'Maximum road speed', speed_max_water:'Maximum speed on water',
+  speed_max_submerged:'Maximum submerged speed', speed_max_surfaced:'Maximum surfaced speed', speed_snorkel:'Snorkel speed', speed_mean:'Mean speed', speed_terminal:'Terminal speed',
+  ceiling:'Ceiling', climb_rate:'Rate of climb', altitude_max:'Maximum altitude', altitude_min:'Minimum altitude', cruise_altitude:'Cruise altitude', terminal_altitude:'Terminal altitude',
+  depth_max:'Maximum depth', depth_operational:'Operational depth',
+  range_max:'Maximum range', range_min:'Minimum range', range_effective:'Effective range', range_cruise:'Cruise range', range_cruise_speed:'Cruise range speed',
+  range_ferry:'Ferry range', range_combat:'Combat radius', range_road:'Road range', range_internal:'Range (internal fuel)',
+  range_internal_altitude:'Range at altitude (internal)', range_internal_sea_level:'Range at sea level (internal)', range_snorkel:'Snorkel range', range_snorkel_speed:'Snorkel range speed',
+  range_submerged:'Submerged range', range_submerged_speed:'Submerged range speed', range_1m2:'Range against 1 m²', range_5m2:'Range against 5 m²', range_ref_rcs:'Reference RCS',
+  range_low_rcs:'Range against a low-observable target', range_track:'Tracking range', range_front:'Head-on range', range_rear:'Rear range', range_tail:'Tail-chase range',
+  range_low_altitude:'Low-altitude range', range_ground:'Ground range', range_moving:'Range against a moving target', range_max_payload:'Range at maximum payload',
+  endurance:'Endurance', fuel_internal:'Internal fuel', fuel_internal_volume:'Internal fuel volume', fuel_volume:'Fuel volume', fuel_per_distance:'Fuel per distance', fuel_type:'Fuel',
+  payload_max:'Maximum payload', load_factor_max:'Maximum load factor', g_max:'Maximum load factor', g_min:'Minimum load factor',
+  rcs_front:'Frontal RCS', rcs_mean:'Mean RCS', visual_range:'Visual range', noise_spectrum_1khz:'Radiated noise at 1 kHz', target_strength:'Target strength', source_level:'Source level',
+  chaff_load:'Chaff cartridges', flare_load:'Flares', smoke_salvos:'Smoke salvoes',
+  power:'Power', power_max:'Maximum power', thrust_dry:'Dry thrust', thrust_afterburner:'Afterburner thrust', sfc_dry:'Dry specific consumption', sfc_afterburner:'Afterburner specific consumption', bypass_ratio:'Bypass ratio',
+  peak_power:'Peak power', average_power:'Average power', frequency_min:'Minimum frequency', frequency_max:'Maximum frequency', band:'Band', antenna_diameter:'Antenna diameter', antenna_gain:'Antenna gain',
+  rotation_rate:'Rotation rate', revisit_time:'Revisit time', tracks_max:'Simultaneous tracks', targets_tracked:'Targets tracked', targets_engaged:'Targets engaged', illumination_channels:'Illumination channels',
+  thermal:'Thermal channel', thermal_generation:'Thermal generation', tv_fov_narrow:'Narrow field (TV)', tv_pixels:'Pixels (TV)', flir_fov_narrow:'Narrow field (thermal)', flir_pixels:'Pixels (thermal)',
+  gmti:'GMTI mode', sar:'SAR mode', rangefinder:'Rangefinder', stabiliser_axes:'Stabilised axes', data_rate:'Data rate', modulation:'Modulation', frequency_hopping:'Frequency hopping', line_of_sight:'Line of sight',
+  caliber:'Calibre', rate_of_fire:'Rate of fire', muzzle_velocity:'Muzzle velocity', barrel_length:'Barrel length', barrel_mass:'Barrel mass', magazine:'Magazine', ready_rounds:'Ready rounds',
+  shell_explosive_mass:'Shell explosive', shell_mass:'Shell mass', bullet_mass:'Bullet mass', round_energy_tnt:'Bullet energy (TNT eq.)', tnt_factor:'TNT equivalent', tracer_frag_explosive_mass:'Explosive (tracer shell)',
+  warhead_mass:'Warhead mass', warhead_type:'Warhead type', explosive_mass:'Explosive mass', explosive_type:'Explosive', guidance:'Guidance', seeker_range:'Seeker range', cep:'Circular error probable',
+  diameter:'Diameter', launch_altitude_max:'Maximum launch altitude', launch_altitude_min:'Minimum launch altitude', launch_speed_max:'Maximum launch speed', target_altitude_max:'Maximum target altitude', target_altitude_min:'Minimum target altitude',
+  target_speed_max:'Maximum target speed', target_g_max:'Maximum target load factor', reaction_time:'Reaction time', attack_profile:'Attack profile', off_boresight:'Off-boresight angle', deviation_range:'Range dispersion', deviation_direction:'Deflection dispersion',
+  penetration_kinetic:'Penetration (kinetic)', penetration_shaped:'Penetration (shaped charge)', penetration_range:'Penetration range', penetration_angle:'Penetration angle', penetration_oblique:'Oblique penetration',
+  armour_hull_front_ke:'Hull front (KE)', armour_hull_front_ce:'Hull front (CE)', armour_hull_side:'Hull side', armour_turret_front_ke:'Turret front (KE)', armour_turret_front_ce:'Turret front (CE)', armour_top:'Roof',
+  steel_hull_front:'Steel, hull front', steel_hull_side:'Steel, hull side', steel_turret_front:'Steel, turret front', aluminium_hull_front:'Aluminium, hull front', aluminium_hull_side:'Aluminium, hull side', aluminium_top:'Aluminium, roof', aluminium_turret_front:'Aluminium, turret front',
+  threat_hull_front:'Threat stopped, hull front', threat_hull_side:'Threat stopped, hull side', threat_turret_front:'Threat stopped, turret', era:'Reactive armour', chassis:'Chassis', hull:'Hull', airframe:'Airframe',
+  rotor_diameter:'Rotor diameter', control_span:'Control surface span', propulsion:'Propulsion', helicopters:'Helicopters', arrays:'Arrays', low_observable:'Low observable', technology:'Technology',
+  ap_rounds:'Armour-piercing rounds', atgm_rounds:'Anti-tank missiles', radius_max:'Maximum radius', rotodome_diameter:'Rotodome diameter', radiating_elements:'Radiating elements', range_gain:'Range gain',
+  count:'Number', mounts:'Mounts', capacity:'Capacity', arc:'Arc',
+  perigee:'Perigee', apogee:'Apogee', inclination:'Inclination', period:'Orbital period', planes:'Orbital planes',
+  resolution:'Resolution', swath:'Swath', night_imaging:'Night imaging', night_resolution:'Night resolution', first_launch:'First launch',
 };
 const label = f => FIELD[f] || f.replace(/_/g,' ');
-const COUNTRY = {RU:'Russie',US:'États-Unis',DE:'Allemagne',UA:'Ukraine',PL:'Pologne',FI:'Finlande',NL:'Pays-Bas',GB:'Royaume-Uni',SE:'Suède',EE:'Estonie',IT:'Italie',NO:'Norvège',
-  LT:'Lituanie',TR:'Turquie',DK:'Danemark',AU:'Australie',LV:'Lettonie',FR:'France',ES:'Espagne',RO:'Roumanie',BY:'Biélorussie',BE:'Belgique',GR:'Grèce',CA:'Canada',HU:'Hongrie',
-  TH:'Thaïlande',KR:'Corée du Sud',IL:'Israël',PT:'Portugal',ZA:'Afrique du Sud',JP:'Japon',LU:'Luxembourg',AZ:'Azerbaïdjan',SA:'Arabie saoudite',AT:'Autriche',CH:'Suisse',
-  CZ:'Tchéquie',KZ:'Kazakhstan',AM:'Arménie',CN:'Chine',IR:'Iran',IN:'Inde',XX:'Générique'};
+const COUNTRY = {RU:'Russia',US:'United States',DE:'Germany',UA:'Ukraine',PL:'Poland',FI:'Finland',NL:'Netherlands',GB:'United Kingdom',SE:'Sweden',EE:'Estonia',IT:'Italy',NO:'Norway',
+  LT:'Lithuania',TR:'Turkey',DK:'Denmark',AU:'Australia',LV:'Latvia',FR:'France',ES:'Spain',RO:'Romania',BY:'Belarus',BE:'Belgium',GR:'Greece',CA:'Canada',HU:'Hungary',
+  TH:'Thailand',KR:'South Korea',IL:'Israel',PT:'Portugal',ZA:'South Africa',JP:'Japan',LU:'Luxembourg',AZ:'Azerbaijan',SA:'Saudi Arabia',AT:'Austria',CH:'Switzerland',
+  CZ:'Czechia',KZ:'Kazakhstan',AM:'Armenia',CN:'China',IR:'Iran',IN:'India',BG:'Bulgaria',SK:'Slovakia',HR:'Croatia',SI:'Slovenia',AL:'Albania',MK:'North Macedonia',ME:'Montenegro',
+  CY:'Cyprus',QA:'Qatar',SG:'Singapore',ID:'Indonesia',MY:'Malaysia',MA:'Morocco',JO:'Jordan',OM:'Oman',BW:'Botswana',BR:'Brazil',MX:'Mexico',KW:'Kuwait',LB:'Lebanon',PK:'Pakistan',
+  EG:'Egypt',AE:'United Arab Emirates',IE:'Ireland',EU:'European Union',XX:'Generic'};
 const country = c => COUNTRY[c] ? COUNTRY[c]+' ('+c+')' : c;
 
-/* ---------- formatage des grandeurs ---------- */
-const nf = (v, d=2) => Number(v).toLocaleString('fr-FR', {maximumFractionDigits:d});
-function sig(v){ const a=Math.abs(v); return a>=1000? nf(v,0) : a>=100? nf(v,1) : a>=1? nf(v,2) : a>=0.01? nf(v,3) : Number(v).toPrecision(3).replace('.',','); }
-/* Grandeur affichée : [texte principal, texte SI d'origine] */
+/* ---------- quantities ---------- */
+const nf = (v, d=2) => Number(v).toLocaleString('en-GB', {maximumFractionDigits:d});
+function sig(v){ const a=Math.abs(v); return a>=1000? nf(v,0) : a>=100? nf(v,1) : a>=1? nf(v,2) : a>=0.01? nf(v,3) : Number(v).toPrecision(3); }
+/* Shown quantity: [main text, original SI text] */
 function show(field, q){
   if (!q || q.value==null) return ['—',''];
   const v=q.value, u=q.unit||'';
@@ -220,9 +224,9 @@ function show(field, q){
   let main;
   switch(u){
     case 'm': main = /armour|steel|aluminium|threat|penetration_(kinetic|shaped|oblique)|caliber/.test(field) || v<0.5 ? nf(v*1000,1)+' mm' : v>=10000 ? sig(v/1000)+' km' : sig(v)+' m'; break;
-    case 'm/s': main = sig(v*3.6)+' km/h · '+sig(v/0.514444)+' nd'; break;
+    case 'm/s': main = sig(v*3.6)+' km/h · '+sig(v/0.514444)+' kn'; break;
     case 'kg': main = v<1 ? sig(v*1000)+' g' : v>=10000 ? sig(v/1000)+' t' : sig(v)+' kg'; break;
-    case 'Hz': main = field==='rate_of_fire' ? sig(v*60)+' coups/min' : v>=1e9 ? sig(v/1e9)+' GHz' : v>=1e6 ? sig(v/1e6)+' MHz' : v>=1e3 ? sig(v/1e3)+' kHz' : sig(v)+' Hz'; break;
+    case 'Hz': main = field==='rate_of_fire' ? sig(v*60)+' rds/min' : v>=1e9 ? sig(v/1e9)+' GHz' : v>=1e6 ? sig(v/1e6)+' MHz' : v>=1e3 ? sig(v/1e3)+' kHz' : sig(v)+' Hz'; break;
     case 'W': main = v>=1e6 ? sig(v/1e6)+' MW' : v>=1e3 ? sig(v/1e3)+' kW' : sig(v)+' W'; break;
     case 'N': main = sig(v/1000)+' kN'; break;
     case 's': main = v>=7200 ? sig(v/3600)+' h' : v>=120 ? sig(v/60)+' min' : sig(v)+' s'; break;
@@ -239,39 +243,44 @@ function show(field, q){
   }
   return [main, (u==='1'||u===''||u==='year'||u==='persons'||main===si)?'':si];
 }
-const badge = c => `<span class="cl ${esc(c||'I')}" data-tip="${esc('Classe '+(c||'I')+' : '+(CLASS_LABEL[c]||CLASS_LABEL.I))}">${esc(c||'I')}</span>`;
+const badge = c => `<span class="cl ${esc(c||'I')}" data-tip="${esc('Class '+(c||'I')+': '+(CLASS_LABEL[c]||CLASS_LABEL.I))}">${esc(c||'I')}</span>`;
 
-/* ---------- chargement ---------- */
+/* ---------- loading ---------- */
 async function inflate(b64){
   const bin = Uint8Array.from(atob(b64), c=>c.charCodeAt(0));
   const stream = new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
   return JSON.parse(await new Response(stream).text());
 }
 function isTraced(v){ return v && typeof v==='object' && !Array.isArray(v) && typeof v.class==='string'; }
+/* English note and justification of a value (i18n/en), when its French text has not changed. */
+function english(q, en){ if (!en) return q; const x={...q}; if (en.note) x.note=en.note; if (en.why) x.why=en.why; return x; }
 function prepare(raw){
   const objs = [];
   const byKey = new Map();
+  const EN = raw.en || {names:{}, notes:{}};
   for (const o of raw.objects){
     const cat = CAT_BY_FOLDER[o.folder]; const d = o.data;
     const full = 'dbs:'+cat.prefix+':'+d.key;
+    const notes = EN.notes[full] || {};
+    if (Array.isArray(d.loadout)) d.loadout = d.loadout.map(l=>({...l, name: EN.names[full+'#loadout:'+l.key] || l.name}));
     const fields = [];
-    for (const [k,v] of Object.entries(d)) if (isTraced(v)) fields.push({name:k, q:v, scope:''});
+    for (const [k,v] of Object.entries(d)) if (isTraced(v)){ d[k]=english(v, notes[k]); fields.push({name:k, q:d[k], scope:''}); }
     const links = {};
     for (const L of LINKS){
       const arr = Array.isArray(d[L.k]) ? d[L.k] : [];
-      links[L.k] = arr.map(e=>{ const r={...e, traced:{}}; for (const [k,v] of Object.entries(e)) if (isTraced(v)){ r.traced[k]=v; fields.push({name:k, q:v, scope:L.k+' '+(e.key||'')}); } return r; });
+      links[L.k] = arr.map((e,i)=>{ const r={...e, traced:{}}; for (const [k,v] of Object.entries(e)) if (isTraced(v)){ const q=english(v, notes[L.k+'['+(e.key||i)+'].'+k]); r.traced[k]=q; fields.push({name:k, q, scope:L.k+' '+(e.key||'')}); } return r; });
     }
-    if (Array.isArray(d.store_group)) for (const g of d.store_group) for (const [k,v] of Object.entries(g)) if (isTraced(v)) fields.push({name:k, q:v, scope:'store_group '+(g.key||'')});
+    if (Array.isArray(d.store_group)) for (const [i,g] of d.store_group.entries()) for (const [k,v] of Object.entries(g)) if (isTraced(v)) fields.push({name:k, q:english(v, notes['store_group['+(g.key||i)+'].'+k]), scope:'store_group '+(g.key||'')});
     const cnt = {P:0,C:0,E:0,I:0}; for (const f of fields) cnt[f.q.class in cnt ? f.q.class : 'I']++;
     const tot = cnt.P+cnt.C+cnt.E+cnt.I;
-    const x = {cat, full, key:d.key, name:d.name||d.key, d, file:o.file, fields, links, cnt, tot, pc: tot? (cnt.P+cnt.C)/tot : 1,
+    const x = {cat, full, key:d.key, name:EN.names[full]||d.name||d.key, d, file:o.file, fields, links, cnt, tot, pc: tot? (cnt.P+cnt.C)/tot : 1,
                fmap: Object.fromEntries(fields.filter(f=>!f.scope).map(f=>[f.name,f.q]))};
     objs.push(x); byKey.set(full, x);
   }
-  const refs = new Map(); // clé cible -> [{from, rel, entry}]
+  const refs = new Map(); // target key -> [{from, rel, entry}]
   for (const o of objs) for (const L of LINKS) for (const e of o.links[L.k]) if (e.key){ if(!refs.has(e.key)) refs.set(e.key,[]); refs.get(e.key).push({from:o, rel:L.k, entry:e}); }
-  // Pays : ceux du fichier, sinon ceux des porteurs (un capteur, un moteur ou une arme sans pays
-  // publié prend les pays des plateformes qui l'emportent), sur deux niveaux.
+  // Countries: those of the file, else those of the carriers (a sensor, engine or weapon without a
+  // published country takes the countries of the platforms that carry it), over two levels.
   for (const o of objs){ o.nat = (o.d.nations||[]).slice(); o.natDerived = false; }
   for (let pass=0; pass<2; pass++) for (const o of objs) if (!o.nat.length || o.natDerived){
     const s=new Set(); for (const r of (refs.get(o.full)||[])) for (const n of r.from.nat) s.add(n);
@@ -285,27 +294,27 @@ function prepare(raw){
       if (q.class==='P' && q.source){ const s=sources.get(q.source); if(s) s.uses.push({o, f}); }
       if (q.class==='C' && q.model){ for (const m of String(q.model).split(/,\s*/)){ const mm=models.get(m); if(mm) mm.uses.push({o,f}); } }
     }
-    for (const L of LINKS) for (const e of o.links[L.k]) if (e.source){ const s=sources.get(e.source); if(s) s.uses.push({o, f:{name:L.k, q:{class:'P', value:e.key}, scope:'lien'}}); }
-    for (const l of (Array.isArray(o.d.loadout)?o.d.loadout:[])) if (l.source){ const s=sources.get(l.source); if(s) s.uses.push({o, f:{name:'configuration', q:{class:'P', value:l.name, note:l.note}, scope:'configuration'}}); }
+    for (const L of LINKS) for (const e of o.links[L.k]) if (e.source){ const s=sources.get(e.source); if(s) s.uses.push({o, f:{name:L.k, q:{class:'P', value:e.key}, scope:'link'}}); }
+    for (const l of (Array.isArray(o.d.loadout)?o.d.loadout:[])) if (l.source){ const s=sources.get(l.source); if(s) s.uses.push({o, f:{name:'loadout', q:{class:'P', value:l.name, note:l.note}, scope:'loadout'}}); }
   }
   const tax = new Map(raw.taxonomy.map(t=>[t.code,t]));
   return {raw, meta:raw.meta, objs, byKey, refs, sources, models, tax, compiled:raw.compiled};
 }
-const catLabel = code => (D.tax.get(code)||{}).fr || code || '—';
+const catLabel = code => (D.tax.get(code)||{}).en || code || '—';
 const inCat = id => D.objs.filter(o=>o.cat.id===id);
 const objLink = (full, txt) => { const o=D.byKey.get(full); return o ? `<a href="#/o/${encodeURIComponent(full)}">${esc(txt||o.name)}</a>` : `<span class="muted mono">${esc(txt||full)}</span>`; };
 function srcLink(id){ const s=D.sources.get(id); if(!s) return `<span class="ko">${esc(id)}</span>`; return `<a href="#/source/${encodeURIComponent(id)}" data-tip="${esc(s.title+' — '+(s.publisher||''))}">${esc(s.publisher||id)}</a>`; }
 function provenance(q){
   if (!q) return '';
   switch(q.class){
-    case 'P': return (q.source? srcLink(q.source):'<span class="ko">source manquante</span>') + (q.ref? ` <span class="muted">· ${esc(q.ref)}</span>`:'');
+    case 'P': return (q.source? srcLink(q.source):'<span class="ko">source missing</span>') + (q.ref? ` <span class="muted">· ${esc(q.ref)}</span>`:'');
     case 'C': return String(q.model||'').split(/,\s*/).map(m=>`<a class="mono" href="#/models/${encodeURIComponent(m)}">${esc(m)}</a>`).join(', ') + (q.inputs? ` <span class="muted">← ${esc([].concat(q.inputs).map(label).join(', '))}</span>`:'');
-    case 'E': return (q.like? 'comme '+objLink(q.like) : '') + (q.why? ` <span class="muted">· ${esc(q.why)}</span>`:'');
-    default: return '<span class="muted">inconnu</span>';
+    case 'E': return (q.like? 'like '+objLink(q.like) : '') + (q.why? ` <span class="muted">· ${esc(q.why)}</span>`:'');
+    default: return '<span class="muted">unknown</span>';
   }
 }
 
-/* ---------- graphiques ---------- */
+/* ---------- charts ---------- */
 function classBar(cnt, w){ const t=CLASSES.reduce((a,c)=>a+(cnt[c]||0),0)||1; return `<div class="bar" style="${w?'width:'+w+'px':''}" data-tip="${esc(CLASSES.map(c=>c+' '+(cnt[c]||0)).join(' · '))}">${CLASSES.map(c=>`<span style="width:${100*(cnt[c]||0)/t}%;background:var(--c${c})"></span>`).join('')}</div>`; }
 const legend = () => `<div class="legend">${CLASSES.map(c=>`<span><i style="background:var(--c${c})"></i>${c} ${esc(CLASS_LABEL[c])}</span>`).join('')}</div>`;
 const pcTxt = pc => `<span class="${pc>=0.95?'ok':'ko'}">${nf(pc*100,1)} %</span>`;
@@ -330,7 +339,7 @@ function linTicks(min,max,n=6){ const span=max-min; if(!(span>0)) return [min]; 
 function compact(v){ const a=Math.abs(v); return a>=1e9? nf(v/1e9,2)+' G' : a>=1e6? nf(v/1e6,2)+' M' : a>=1e4? nf(v/1e3,1)+' k' : sig(v); }
 function scatter(pts, opts){
   const W=820,H=460,L=92,R=20,T=14,B=46;
-  if (!pts.length) return '<p class="muted">Aucune valeur pour ces deux champs.</p>';
+  if (!pts.length) return '<p class="muted">No value for these two fields.</p>';
   const xs=pts.map(p=>p.x), ys=pts.map(p=>p.y);
   let x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
   if (opts.xlog){ x0=Math.max(x0,1e-9); } if (opts.ylog){ y0=Math.max(y0,1e-9); }
@@ -358,14 +367,14 @@ function toggleTheme(){ state.theme = document.documentElement.getAttribute('dat
 function renderNav(){
   const cur=route().parts; const c0=cur[0]||'', c1=cur[1]||'';
   const item=(href,lab,n,active)=>`<a class="item ${active?'active':''}" href="${href}">${esc(lab)}<span class="n">${n!=null?n:''}</span></a>`;
-  let h=`<h1><svg viewBox="-40 -140 2009 412" role="img" aria-label="STORM ENGINE"><path d="__LOGO__" fill="currentColor" fill-rule="evenodd"/></svg><span>Base DBS</span></h1><div class="sub">storm-dbs ${esc(D.meta.commit||'')} · storm-tools ${esc(D.meta.tools)}</div>`;
-  h+=`<form onsubmit="go(['search'],{q:this.q.value.trim()});return false" style="margin:0 0 10px"><input name="q" placeholder="Chercher partout…" value="${esc(c0==='search'?(route().params.q||''):'')}"></form>`;
-  h+=item('#/','Vue d’ensemble',null,!c0);
+  let h=`<h1><svg viewBox="-40 -140 2009 412" role="img" aria-label="STORM ENGINE"><path d="__LOGO__" fill="currentColor" fill-rule="evenodd"/></svg><span>Database</span></h1><div class="sub">storm-dbs ${esc(D.meta.commit||'')} · storm-tools ${esc(D.meta.tools)}</div>`;
+  h+=`<form onsubmit="go(['search'],{q:this.q.value.trim()});return false" style="margin:0 0 10px"><input name="q" placeholder="Search everything…" value="${esc(c0==='search'?(route().params.q||''):'')}"></form>`;
+  h+=item('#/','Overview',null,!c0);
   let g='';
   for (const c of CATS){ if (c.group!==g){ g=c.group; h+=`<div class="group">${esc(g)}</div>`; } h+=item('#/l/'+c.id, c.label, inCat(c.id).length, c0==='l'&&c1===c.id || (c0==='o'&&D.byKey.get(c1)&&D.byKey.get(c1).cat.id===c.id)); }
-  h+=`<div class="group">Provenance</div>`+item('#/quality','Qualité des valeurs',null,c0==='quality')+item('#/sources','Sources',D.sources.size,c0==='sources'||c0==='source')+item('#/models','Modèles de calcul',D.models.size,c0==='models');
-  h+=`<div class="group">Analyse</div>`+item('#/countries','Par pays',null,c0==='countries')+item('#/ranges','Portées des capteurs',null,c0==='ranges')+item('#/loadouts','Configurations publiées',D.objs.reduce((a,o)=>a+(Array.isArray(o.d.loadout)?o.d.loadout.length:0),0)||null,c0==='loadouts')+item('#/explore','Explorateur',null,c0==='explore')+item('#/tops','Classements',null,c0==='tops')+item('#/compare','Comparer',state.cmp.length||null,c0==='compare');
-  h+=`<div class="foot"><button onclick="toggleTheme()">Graphite nuit / jour</button><div style="margin-top:8px">${D.objs.length} fichiers · base compilée au format ${esc(D.compiled.format)}</div><div>storm-tools ${esc(D.meta.tools)}</div></div>`;
+  h+=`<div class="group">Provenance</div>`+item('#/quality','Value quality',null,c0==='quality')+item('#/sources','Sources',D.sources.size,c0==='sources'||c0==='source')+item('#/models','Computation models',D.models.size,c0==='models');
+  h+=`<div class="group">Analysis</div>`+item('#/countries','By country',null,c0==='countries')+item('#/ranges','Sensor ranges',null,c0==='ranges')+item('#/loadouts','Published loadouts',D.objs.reduce((a,o)=>a+(Array.isArray(o.d.loadout)?o.d.loadout.length:0),0)||null,c0==='loadouts')+item('#/explore','Explorer',null,c0==='explore')+item('#/tops','Rankings',null,c0==='tops')+item('#/compare','Compare',state.cmp.length||null,c0==='compare');
+  h+=`<div class="foot"><button onclick="toggleTheme()">Graphite night / day</button><div style="margin-top:8px">${D.objs.length} entries · compiled base format ${esc(D.compiled.format)}</div><div>storm-tools ${esc(D.meta.tools)}</div></div>`;
   $('#nav').innerHTML=h;
 }
 function render(){
@@ -388,50 +397,50 @@ function render(){
     else if (p0==='tops') html=viewTops(params);
     else if (p0==='compare') html=viewCompare(params);
     else if (p0==='search') html=viewSearch(params);
-    else html='<p>Page introuvable.</p>';
+    else html='<p>Page not found.</p>';
     m.innerHTML=html; window.scrollTo(0,0);
-  } catch(err){ m.innerHTML=`<div class="card"><h3>Erreur d’affichage</h3><pre class="raw">${esc(err.stack||err)}</pre></div>`; console.error(err); }
+  } catch(err){ m.innerHTML=`<div class="card"><h3>Display error</h3><pre class="raw">${esc(err.stack||err)}</pre></div>`; console.error(err); }
   renderTray();
 }
 window.addEventListener('hashchange', render);
 document.addEventListener('mousemove', e=>{ const tip=$('#tip'); const t=e.target.closest&&e.target.closest('[data-tip]'); if(!t){ tip.style.display='none'; return; }
   tip.textContent=t.getAttribute('data-tip'); tip.style.display='block'; tip.style.left=Math.min(e.clientX+14, innerWidth-tip.offsetWidth-8)+'px'; tip.style.top=Math.min(e.clientY+14, innerHeight-tip.offsetHeight-8)+'px'; });
 
-/* ---------- vue d'ensemble ---------- */
+/* ---------- overview ---------- */
 function sumCnt(list){ const c={P:0,C:0,E:0,I:0}; for (const o of list) for (const k of CLASSES) c[k]+=o.cnt[k]; return c; }
 function viewHome(){
   const all=sumCnt(D.objs.filter(o=>!o.cat.outside)), tot=CLASSES.reduce((a,c)=>a+all[c],0), pc=(all.P+all.C)/tot;
-  const cards=CATS.map(c=>{ const l=inCat(c.id), s=sumCnt(l), t=CLASSES.reduce((a,k)=>a+s[k],0)||1; const n=CLASSES.reduce((a,k)=>a+s[k],0); return `<a href="#/l/${c.id}"><div class="l">${esc(c.label)}</div><div class="big">${l.length}</div><div class="pc">${n?'P + C '+nf(100*(s.P+s.C)/t,1)+' %':'gabarits'}</div></a>`; }).join('');
+  const cards=CATS.map(c=>{ const l=inCat(c.id), s=sumCnt(l), t=CLASSES.reduce((a,k)=>a+s[k],0)||1; const n=CLASSES.reduce((a,k)=>a+s[k],0); return `<a href="#/l/${c.id}"><div class="l">${esc(c.label)}</div><div class="big">${l.length}</div><div class="pc">${n?'P + C '+nf(100*(s.P+s.C)/t,1)+' %':'templates'}</div></a>`; }).join('');
   const rows=CATS.map(c=>{ const s=sumCnt(inCat(c.id)), t=CLASSES.reduce((a,k)=>a+s[k],0); return `<tr><td><a href="#/l/${c.id}">${esc(c.label)}</a></td>${CLASSES.map(k=>`<td class="num">${s[k]}</td>`).join('')}<td>${classBar(s,180)}</td><td class="num">${t?pcTxt((s.P+s.C)/t):'—'}</td></tr>`; }).join('');
   const byCat=new Map(); for (const o of D.objs) if (o.cat.folder.startsWith('platforms')){ const k=o.d.category||'—'; byCat.set(k,(byCat.get(k)||0)+1); }
   const catBars=[...byCat.entries()].sort((a,b)=>b[1]-a[1]).map(([k,n])=>({label:catLabel(k), value:n, href:'#/l/'+(inCat('air').concat(inCat('surface'),inCat('subsurface'),inCat('ground'),inCat('facility')).find(o=>o.d.category===k)||{cat:{id:'air'}}).cat.id+'?cat='+encodeURIComponent(k)}));
   const topSrc=[...D.sources.values()].sort((a,b)=>b.uses.length-a.uses.length).slice(0,12).map(s=>({label:s.publisher+' — '+s.title.slice(0,38), value:s.uses.length, href:'#/source/'+encodeURIComponent(s.id), color:'var(--cP)'}));
   const topMod=[...D.models.values()].filter(m=>m.uses.length).sort((a,b)=>b.uses.length-a.uses.length).slice(0,12).map(m=>({label:m.id, value:m.uses.length, href:'#/models/'+encodeURIComponent(m.id), color:'var(--cC)'}));
   const nE=all.E, nI=all.I;
-  return `<h2 class="title">Base de matériels STORM</h2>
-  <div class="meta">Reconstruite à partir de sources ouvertes (lot P10) · storm-dbs ${esc(D.meta.commit||'?')} · storm-tools ${esc(D.meta.tools)} · ${D.objs.length} fichiers, ${tot} valeurs, ${D.sources.size} sources</div>
+  return `<h2 class="title">STORM equipment database</h2>
+  <div class="meta">Rebuilt from open sources · storm-dbs ${esc(D.meta.commit||'?')} · storm-tools ${esc(D.meta.tools)} · ${D.objs.length} entries, ${tot} values, ${D.sources.size} sources</div>
   <div class="stat-row">
-    <div class="stat"><div class="l">P + C</div><div class="v">${pcTxt(pc)}</div><div class="s">seuil 95 %</div></div>
+    <div class="stat"><div class="l">P + C</div><div class="v">${pcTxt(pc)}</div><div class="s">${nf(all.P+all.C,0)} values</div></div>
     ${CLASSES.map(c=>`<div class="stat"><div class="l">${badge(c)} ${esc(CLASS_LABEL[c].split(' ')[0])}</div><div class="v">${all[c]}</div><div class="s">${nf(100*all[c]/tot,1)} %</div></div>`).join('')}
-    ${(()=>{ const t=D.meta.translations||{}; const n=t.names_needed||0, m=t.notes_total||0, a=(t.names_en||0)+(t.notes_en||0); return `<div class="stat"><div class="l">Traduction anglaise</div><div class="v">${pcTxt(n+m?100*a/(n+m):100)}</div><div class="s">noms ${t.names_en||0} / ${n} · notes ${t.notes_en||0} / ${m}${t.stale?` · ${t.stale} périmée(s)`:''}</div></div>`; })()}
-    <div class="stat"><div class="l">Base compilée</div><div class="v">${Object.keys(D.compiled.platforms).length}</div><div class="s">plateformes · format ${esc(D.compiled.format)}</div></div>
+    <div class="stat"><div class="l">Entries</div><div class="v">${nf(D.objs.length,0)}</div><div class="s">platforms, components, formations</div></div>
+    <div class="stat"><div class="l">Compiled base</div><div class="v">${Object.keys(D.compiled.platforms).length}</div><div class="s">platforms · format ${esc(D.compiled.format)}</div></div>
   </div>
   <div class="home-cards">${cards}</div>
   <div class="grid c2" style="margin-top:16px">
-    <div class="card full"><h3>Couverture par dossier <span class="hint">règle P10 : P + C ≥ 95 %, aucune valeur importée</span></h3>${legend()}
-      <div class="wrap"><table class="list"><thead><tr><th>Dossier</th>${CLASSES.map(c=>`<th>${c}</th>`).join('')}<th>Répartition</th><th>P + C</th></tr></thead><tbody>${rows}</tbody></table></div></div>
-    <div class="card"><h3>Plateformes par catégorie</h3>${hbars(catBars,{width:520})}</div>
-    <div class="card"><h3>Sources les plus citées <span class="hint"><a href="#/sources">toutes</a></span></h3>${hbars(topSrc,{width:520,lw:250})}</div>
-    <div class="card"><h3>Modèles de calcul les plus utilisés <span class="hint"><a href="#/models">tous</a></span></h3>${hbars(topMod,{width:520,lw:200})}</div>
-    <div class="card"><h3>Mode d’emploi</h3><div style="font-size:13px;line-height:1.55">
-      <p style="margin:0 0 6px">Chaque valeur porte sa <b>classe</b> : ${badge('P')} publique, avec sa source ; ${badge('C')} calculée par un modèle STORM, avec ses entrées ; ${badge('E')} estimée par analogie, avec le matériel comparable et la justification ; ${badge('I')} inconnue.</p>
-      <p style="margin:0 0 6px">Les grandeurs sont stockées en unités SI ; la page les affiche aussi en unités d’usage (km/h et nœuds, t, coups/min…), la valeur SI d’origine en petit.</p>
-      <p style="margin:0 0 6px">Les listes se trient par colonne et s’exportent en CSV. Une fiche montre les valeurs du fichier, l’équipement, ce qui l’emploie, et ce que le moteur lit dans la base compilée. <b>Comparer</b> met jusqu’à quatre fiches côte à côte.</p>
-      <p style="margin:0">${nE} valeurs estimées et ${nI} inconnues sont listées dans <a href="#/quality">Qualité des valeurs</a>.</p></div></div>
+    <div class="card full"><h3>Coverage by folder</h3>${legend()}
+      <div class="wrap"><table class="list"><thead><tr><th>Folder</th>${CLASSES.map(c=>`<th>${c}</th>`).join('')}<th>Breakdown</th><th>P + C</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+    <div class="card"><h3>Platforms by category</h3>${hbars(catBars,{width:520})}</div>
+    <div class="card"><h3>Most cited sources <span class="hint"><a href="#/sources">all</a></span></h3>${hbars(topSrc,{width:520,lw:250})}</div>
+    <div class="card"><h3>Most used computation models <span class="hint"><a href="#/models">all</a></span></h3>${hbars(topMod,{width:520,lw:200})}</div>
+    <div class="card full"><h3>How to read this page</h3><div style="font-size:13px;line-height:1.55">
+      <p style="margin:0 0 6px">Every value carries its <b>class</b>: ${badge('P')} public, with its source; ${badge('C')} computed by a STORM model, with its inputs; ${badge('E')} estimated by analogy, with the comparable equipment and the justification; ${badge('I')} unknown.</p>
+      <p style="margin:0 0 6px">Quantities are stored in SI units; the page also shows them in everyday units (km/h and knots, t, rounds/min…), with the original SI value in small print.</p>
+      <p style="margin:0 0 6px">Lists sort by column. An entry shows the values of its file, its equipment, what uses it, and what the engine reads in the compiled base. <b>Compare</b> puts up to four entries side by side.</p>
+      <p style="margin:0">${nE} estimated and ${nI} unknown values are listed in <a href="#/quality">Value quality</a>.</p></div></div>
   </div>`;
 }
 
-/* ---------- listes ---------- */
+/* ---------- lists ---------- */
 const LIST_FIELDS = {
   air:['in_service','mass_max','speed_max','ceiling','range_ferry','crew'],
   surface:['in_service','displacement_full','length','speed_max','range_cruise','crew'],
@@ -447,7 +456,6 @@ const LIST_FIELDS = {
   orbat:[],
 };
 function numOf(o, f){ const q=o.fmap[f]; return q && typeof q.value==='number' ? q.value : null; }
-let LAST = null;
 function viewList(c, params){
   const all=inCat(c.id);
   const q=(params.q||'').toLowerCase();
@@ -459,53 +467,80 @@ function viewList(c, params){
   const fields = LIST_FIELDS[c.id] || [];
   const cols=[
     ...(c.folder.startsWith('platforms')?[{k:'img', l:'', get:o=>o.d.image?1:0, html:o=>imgTag(o,'thumb',64,36)}]:[]),
-    {k:'name', l:'Nom', get:o=>o.name, html:o=>objLink(o.full)+(o.d.nato?` <span class="muted">(${esc(o.d.nato)})</span>`:'')},
-    {k:'cat', l:c.folder.startsWith('platforms')?'Catégorie':(c.id==='orbat'?'Échelon':'Type'), get:o=>c.folder.startsWith('platforms')?catLabel(o.d.category):(o.d.kind||o.d.echelon||''), dim:true},
-    {k:'nat', l:'Pays', get:o=>o.nat.join(' '), dim:true, html:o=>esc(o.nat.join(' '))+(o.natDerived?' <span class="muted" data-tip="pays des plateformes porteuses">*</span>':'')},
+    {k:'name', l:'Name', get:o=>o.name, html:o=>objLink(o.full)+(o.d.nato?` <span class="muted">(${esc(o.d.nato)})</span>`:'')},
+    {k:'cat', l:c.folder.startsWith('platforms')?'Category':(c.id==='orbat'?'Echelon':'Type'), get:o=>c.folder.startsWith('platforms')?catLabel(o.d.category):(o.d.kind||o.d.echelon||''), dim:true},
+    {k:'nat', l:'Countries', get:o=>o.nat.join(' '), dim:true, html:o=>esc(o.nat.join(' '))+(o.natDerived?' <span class="muted" data-tip="countries of the carrying platforms">*</span>':'')},
     ...fields.map(f=>({k:f, l:label(f), num:true, get:o=>{ const q=o.fmap[f]; return q? (typeof q.value==='number'? q.value : String(q.value)) : null; }, html:o=>{ const q=o.fmap[f]; return q? show(f,q)[0]+' '+badge(q.class) : '—'; }})),
   ];
-  if (c.id==='orbat') cols.push({k:'mem', l:'Membres', num:true, get:o=>o.links.member.reduce((a,m)=>a+((m.traced.count||{}).value||1),0)});
-  if (c.folder.startsWith('platforms')){ cols.push({k:'eq', l:'Capteurs · armes', num:true, get:o=>o.links.sensor.length+o.links.weapon.length+o.links.store.length, html:o=>o.links.sensor.length+' · '+(o.links.weapon.length+o.links.store.length)}); }
-  cols.push({k:'n', l:'Valeurs', num:true, get:o=>o.tot});
+  if (c.id==='orbat') cols.push({k:'mem', l:'Members', num:true, get:o=>o.links.member.reduce((a,m)=>a+((m.traced.count||{}).value||1),0)});
+  if (c.folder.startsWith('platforms')){ cols.push({k:'eq', l:'Sensors · weapons', num:true, get:o=>o.links.sensor.length+o.links.weapon.length+o.links.store.length, html:o=>o.links.sensor.length+' · '+(o.links.weapon.length+o.links.store.length)}); }
+  cols.push({k:'n', l:'Values', num:true, get:o=>o.tot});
   cols.push({k:'cls', l:'Classes', get:o=>o.pc, html:o=>classBar(o.cnt,110)});
   cols.push({k:'pc', l:'P + C', num:true, get:o=>o.pc, html:o=>pcTxt(o.pc)});
   const sk=(params.s||'').replace(/^-/,''), desc=(params.s||'').startsWith('-');
   const col=cols.find(x=>x.k===sk);
-  if (col) rows.sort((a,b)=>{ const x=col.get(a), y=col.get(b); if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return (typeof x==='number'&&typeof y==='number'? x-y : String(x).localeCompare(String(y),'fr'))*(desc?-1:1); });
-  else rows.sort((a,b)=>a.name.localeCompare(b.name,'fr'));
-  LAST={rows, cols, name:c.id};
+  if (col) rows.sort((a,b)=>{ const x=col.get(a), y=col.get(b); if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return (typeof x==='number'&&typeof y==='number'? x-y : String(x).localeCompare(String(y),'en'))*(desc?-1:1); });
+  else rows.sort((a,b)=>a.name.localeCompare(b.name,'en'));
   const sel=(name, lab, opts, cur)=>`<select onchange="setParam('${name}',this.value)"><option value="">${esc(lab)}</option>${opts.map(o=>`<option value="${esc(o.v)}" ${String(cur)===String(o.v)?'selected':''}>${esc(o.l)}</option>`).join('')}</select>`;
   const th=cols.map(x=>`<th class="${sk===x.k?'sorted':''}" onclick="setParam('s','${sk===x.k&&!desc?'-':''}${x.k}')">${esc(x.l)}${sk===x.k?(desc?' ▼':' ▲'):''}</th>`).join('');
   const tr=rows.map(o=>`<tr>${cols.map(x=>`<td class="${x.num?'num':''}${x.dim?' dim':''}">${x.html?x.html(o):esc(x.get(o)??'—')}</td>`).join('')}</tr>`).join('');
-  return `<h2 class="title">${esc(c.label)}</h2><div class="meta">${all.length} fichiers dans <span class="mono">${esc(c.folder)}/</span></div>
-  <div class="toolbar"><input type="search" placeholder="Nom, clé, désignation, constructeur…" value="${esc(params.q||'')}" onchange="setParam('q',this.value.trim())">
-    ${cats.length>1?sel('cat', c.folder.startsWith('platforms')?'Toutes catégories':'Tous types', cats.map(k=>({v:k,l:c.folder.startsWith('platforms')?catLabel(k):k})), params.cat):''}
-    ${nations.length>1?sel('n','Tous pays', nations.map(k=>({v:k,l:country(k)})).sort((a,b)=>a.l.localeCompare(b.l,'fr')), params.n):''}
-    <label class="chk"><input type="checkbox" ${params.e?'checked':''} onchange="setParam('e',this.checked?'1':'')"> avec valeurs E</label>
-    <label class="chk"><input type="checkbox" ${params.i?'checked':''} onchange="setParam('i',this.checked?'1':'')"> avec valeurs I</label>
-    <button onclick="exportCSV()">CSV</button><span class="count">${rows.length} / ${all.length}</span></div>
-  <div class="wrap"><table class="list"><thead><tr>${th}</tr></thead><tbody>${tr||`<tr><td colspan="${cols.length}" class="dim">Aucun résultat.</td></tr>`}</tbody></table></div>`;
+  return `<h2 class="title">${esc(c.label)}</h2><div class="meta">${all.length} entries in <span class="mono">${esc(c.folder)}/</span></div>
+  <div class="toolbar"><input type="search" placeholder="Name, key, designation, manufacturer…" value="${esc(params.q||'')}" onchange="setParam('q',this.value.trim())">
+    ${cats.length>1?sel('cat', c.folder.startsWith('platforms')?'All categories':'All types', cats.map(k=>({v:k,l:c.folder.startsWith('platforms')?catLabel(k):k})), params.cat):''}
+    ${nations.length>1?sel('n','All countries', nations.map(k=>({v:k,l:country(k)})).sort((a,b)=>a.l.localeCompare(b.l,'en')), params.n):''}
+    <label class="chk"><input type="checkbox" ${params.e?'checked':''} onchange="setParam('e',this.checked?'1':'')"> with E values</label>
+    <label class="chk"><input type="checkbox" ${params.i?'checked':''} onchange="setParam('i',this.checked?'1':'')"> with I values</label>
+    <span class="count">${rows.length} / ${all.length}</span></div>
+  <div class="wrap"><table class="list"><thead><tr>${th}</tr></thead><tbody>${tr||`<tr><td colspan="${cols.length}" class="dim">No result.</td></tr>`}</tbody></table></div>`;
 }
-function exportCSV(){
-  if (!LAST) return;
-  const cell=v=>{ const s=v==null?'':String(v); return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
-  const lines=[LAST.cols.map(c=>cell(c.l)).join(';'), ...LAST.rows.map(o=>LAST.cols.map(c=>cell(c.get(o))).join(';'))];
-  const blob=new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='storm-dbs-'+LAST.name+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+/* ---------- images ---------- */
+/* Image files beside the page: storm-dbs/images (page in reports/) or images/ (copy beside it). */
+/* Pictogram of the category of a platform without a free photo (viewBox 160 x 90). */
+const ICONS = {
+  jet:'<path d="M80 12 86 34 122 52v6L86 53l-2 13 10 8v4l-14-3-14 3v-4l10-8-2-13-36 5v-6l36-18z"/>',
+  large:'<path d="M78 10h4l2 23 44 13v6l-44-6-1 26 12 8v4l-15-3-15 3v-4l12-8-1-26-44 6v-6l44-13z"/><rect x="52" y="40" width="5" height="9"/><rect x="103" y="40" width="5" height="9"/>',
+  heli:'<rect x="34" y="22" width="92" height="3"/><rect x="78" y="25" width="4" height="9"/><path d="M52 50q0-16 22-16h18q14 0 14 14v6H64q-12 0-12-4z"/><path d="M104 44h34v4h-34z"/><rect x="134" y="36" width="4" height="14"/><path d="M60 62h44v3H60z"/>',
+  drone:'<path d="M80 18l3 20 52 5v4l-52 2-2 20 11 5v3l-12-1-12 1v-3l11-5-2-20-52-2v-4l52-5z"/>',
+  ship:'<path d="M18 56h126l-10 12H30z"/><path d="M58 44h34v12H58z"/><path d="M70 32h10v12H70z"/><rect x="74" y="16" width="2" height="16"/><rect x="100" y="50" width="16" height="6"/><rect x="112" y="52" width="16" height="2"/>',
+  sub:'<path d="M22 56q0-9 13-9h88q17 0 17 9t-17 9H35q-13 0-13-9z"/><path d="M66 47v-11h20l5 11z"/><rect x="74" y="28" width="2" height="8"/>',
+  tank:'<path d="M28 56h104l-9 12H37z"/><path d="M56 44h42l7 12H50z"/><rect x="104" y="47" width="34" height="3"/><g fill="var(--surface-2)"><circle cx="46" cy="62" r="3"/><circle cx="62" cy="62" r="3"/><circle cx="78" cy="62" r="3"/><circle cx="94" cy="62" r="3"/><circle cx="110" cy="62" r="3"/></g>',
+  vehicle:'<path d="M30 46h84l14 10v8H30z"/><circle cx="48" cy="66" r="6"/><circle cx="68" cy="66" r="6"/><circle cx="96" cy="66" r="6"/><circle cx="116" cy="66" r="6"/>',
+  gun:'<path d="M30 56h96l-9 12H39z"/><path d="M50 42h44v14H50z"/><path d="M90 46l48-20 2 4-48 20z"/>',
+  launcher:'<path d="M26 58h108v6H26z"/><path d="M112 42h22v16h-22z"/><path d="M36 54l56-22 5 10-56 22z"/><circle cx="44" cy="68" r="5"/><circle cx="62" cy="68" r="5"/><circle cx="110" cy="68" r="5"/><circle cx="126" cy="68" r="5"/>',
+  sam:'<path d="M26 58h108v6H26z"/><path d="M112 42h22v16h-22z"/><path d="M48 54l34-26 3 4-34 26z"/><path d="M60 56l34-26 3 4-34 26z"/><path d="M38 52h40v6H38z"/><circle cx="44" cy="68" r="5"/><circle cx="62" cy="68" r="5"/><circle cx="110" cy="68" r="5"/><circle cx="126" cy="68" r="5"/>',
+  radar:'<path d="M32 50h96v12H32z"/><rect x="78" y="30" width="4" height="20"/><path d="M60 12h40v20H60z"/><circle cx="48" cy="66" r="5"/><circle cx="66" cy="66" r="5"/><circle cx="96" cy="66" r="5"/><circle cx="114" cy="66" r="5"/>',
+  sat:'<path d="M68 34h24v22H68z"/><path d="M20 39h42v12H20zM98 39h42v12H98z"/><rect x="62" y="44" width="6" height="2"/><rect x="92" y="44" width="6" height="2"/><path d="M74 34q6-12 12 0z"/>',
+  facility:'<path d="M18 68V46q30-22 60 0v22z"/><path d="M84 68V36h30v32z"/><path d="M118 68V50h24v18z"/><rect x="16" y="68" width="128" height="3"/>',
+  team:'<circle cx="64" cy="26" r="7"/><path d="M54 36h20l4 34h-8l-2-18-2 18h-8l-2-18-2 18h-8z"/><circle cx="96" cy="26" r="7"/><path d="M86 36h20l4 34h-8l-2-18-2 18h-8l-2-18-2 18h-8z"/>',
+};
+function iconOf(o){
+  const c=o.d.category||'', f=o.cat.id;
+  if (f==='space') return 'sat';
+  if (f==='facility') return 'facility';
+  if (f==='subsurface') return 'sub';
+  if (f==='surface') return 'ship';
+  if (f==='air'){ if (/helicopter/.test(c)) return 'heli'; if (/drone|loitering/.test(c)) return 'drone'; if (/aew|maritime-patrol|electronic-warfare|reconnaissance|tanker|transport/.test(c)) return 'large'; return 'jet'; }
+  if (/tank/.test(c)) return 'tank';
+  if (/air-defence/.test(c)) return 'sam';
+  if (/rocket|ballistic|drone-launcher|coastal/.test(c)) return 'launcher';
+  if (/artillery|mortar/.test(c)) return 'gun';
+  if (/radar|electronic-warfare|counter-space/.test(c)) return 'radar';
+  if (/team/.test(c)) return 'team';
+  return 'vehicle';
 }
-
-/* ---------- images (lot P10.107) ---------- */
-/* Fichiers d'images à côté de la page : storm-dbs/images (page dans reports/) ou images/ (copie à côté). */
+function placeholder(o, cls, w, h){
+  return `<svg class="${cls} ph" width="${w}" height="${h}" viewBox="0 0 160 90" role="img" aria-label="${esc(catLabel(o.d.category))}" data-tip="${esc('No free photo · '+catLabel(o.d.category))}"><g fill="currentColor">${ICONS[iconOf(o)]}</g></svg>`;
+}
 function imgTag(o, cls, w, h){
-  const im=o.d.image; if (!im||!im.file) return '';
-  return `<img class="${cls}" loading="lazy" width="${w}" height="${h}" alt="${esc(o.name)}" src="../${esc(im.file)}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${esc(im.file)}';}else{this.style.visibility='hidden';}">`;
+  const im=o.d.image; if (!im||!im.file) return o.cat.folder.startsWith('platforms') ? placeholder(o, cls, w, h) : '';
+  return `<img class="${cls}" loading="lazy" width="${w}" height="${h}" alt="${esc(o.name)}" src="../${esc(im.file)}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${esc(im.file)}';}else{this.outerHTML=this.dataset.ph;}" data-ph="${esc(placeholder(o, cls, w, h))}">`;
 }
 function imgCredit(o){
   const im=o.d.image; if (!im) return '';
-  return `<div class="credit">${im.illustration?'Illustration du type · ':''}${esc(im.author||'?')} · ${esc(im.license||'')} · <a href="${esc(im.page||'#')}" target="_blank" rel="noopener">Wikimedia Commons</a></div>`;
+  return `<div class="credit">${im.illustration?'Illustration of the type · ':''}${esc(im.author||'?')} · ${esc(im.license||'')} · <a href="${esc(im.page||'#')}" target="_blank" rel="noopener">Wikimedia Commons</a></div>`;
 }
 
-/* ---------- fiche ---------- */
+/* ---------- entry ---------- */
 const HEAD_FIELDS = ['in_service','mass_max','mass','mass_combat','displacement_full','displacement_submerged','length','speed_max','speed_max_road','ceiling','range_max','range_ferry','range_cruise','caliber','rate_of_fire','power','thrust_dry','explosive_mass'];
 function valueRows(fields){
   return fields.map(f=>{ const [m,si]=show(f.name,f.q); return `<tr><td>${esc(label(f.name))}<div class="muted mono" style="font-size:11px">${esc(f.name)}</div></td><td class="num">${m}${si?`<div class="muted" style="font-size:11px">${esc(si)}</div>`:''}</td><td>${badge(f.q.class)}</td><td>${provenance(f.q)}</td><td class="note">${esc(f.q.note||'')}</td></tr>`; }).join('');
@@ -514,28 +549,28 @@ function linkTable(o, L){
   const arr=o.links[L.k]; if (!arr.length) return '';
   const rows=arr.map(e=>{ const tr=Object.entries(e.traced); const n=tr.map(([k,q])=>`${esc(label(k))} ${show(k,q)[0]} ${badge(q.class)}`).join('<br>');
     const prov=[e.source?srcLink(e.source):'', ...tr.map(([,q])=>q.class!=='P'||q.source!==e.source?provenance(q):'')].filter(Boolean).join('<br>');
-    const extra=['role','group','model','arc','relay'].filter(k=>e[k]!=null&&typeof e[k]!=='object').map(k=>`${k} : ${esc(e[k])}`).join(' · ');
+    const extra=['role','group','model','arc','relay'].filter(k=>e[k]!=null&&typeof e[k]!=='object').map(k=>`${k}: ${esc(e[k])}`).join(' · ');
     return `<tr><td>${objLink(e.key)}${D.byKey.get(e.key)?`<div class="muted mono" style="font-size:11px">${esc(e.key)}</div>`:''}</td><td>${n||'<span class="muted">—</span>'}</td><td>${prov}</td><td class="note">${esc(e.note||'')}${extra?`<div class="muted">${extra}</div>`:''}</td></tr>`; }).join('');
-  return `<div class="card full"><h3>${esc(L.label)} <span class="hint">${arr.length}</span></h3><div class="wrap"><table class="list"><thead><tr><th>Élément</th><th>Nombre</th><th>Provenance</th><th>Note</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  return `<div class="card full"><h3>${esc(L.label)} <span class="hint">${arr.length}</span></h3><div class="wrap"><table class="list"><thead><tr><th>Item</th><th>Number</th><th>Provenance</th><th>Note</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 function tracedC(t){ if(!t) return null; const s=t.source&&t.source.Reconstructed; return {value:t.value, class:s?s.class:'?', origin:s?s.origin:''}; }
 function compiledCard(o){
   const C=D.compiled; let kv=[], perf='', extra='', raw=null;
   const row=(k,v,t)=>kv.push(`<div class="k">${esc(k)}</div><div class="v">${v}${t?' '+badge(t.class)+(t.origin?` <span class="muted">${esc(t.origin)}</span>`:''):''}</div>`);
   if (o.cat.folder.startsWith('platforms')){
-    const p=C.platforms[o.full], ph=C.physics[o.full]; if (!p) return `<div class="card full"><h3>Base compilée</h3><p class="muted">Absent de la base compilée.</p></div>`;
+    const p=C.platforms[o.full], ph=C.physics[o.full]; if (!p) return `<div class="card full"><h3>Compiled base</h3><p class="muted">Not in the compiled base.</p></div>`;
     raw={platform:p, physics:ph};
-    row('Domaine · classe', esc(p.domain+' · '+p.class));
-    for (const [k,lab,u] of [['mass','Masse','kg'],['max_speed','Vitesse maximale','m/s'],['length','Longueur','m'],['height','Hauteur','m'],['crew','Équipage','1']]){ const t=tracedC(p[k]); if (t) row(lab, show(k==='max_speed'?'speed_max':k,{value:t.value,unit:u})[0], t); }
-    const rcs=tracedC(p.rcs); if (rcs) row('SER (avant · flanc · arrière · dessus)', ['front','side','rear','top'].map(a=>sig(rcs.value[a])).join(' · ')+' m²', rcs);
-    const fuel=tracedC(p.fuel); if (fuel) row('Carburant', fuel.value.map(f=>sig(f.capacity)+' kg '+f.kind).join(', '), fuel);
-    if (ph){ const sp=tracedC(ph.staying_power); if (sp) row('Résistance', sig(sp.value)+' kg TNT', sp);
-      const pl=tracedC(ph.payload_max); if (pl) row('Charge utile', show('payload_max',{value:pl.value,unit:'kg'})[0], pl);
-      if (ph.stores&&ph.stores.length) extra+=`<div style="margin-top:8px"><b style="font-size:12px;color:var(--text-2)">Dotations lues par le moteur</b><div class="chips" style="margin-top:4px">${ph.stores.map(s=>{ const t=tracedC(s.count); return `<span class="chip">${objLink(s.weapon, (D.byKey.get(s.weapon)||{name:s.weapon}).name)} × ${t?t.value:'?'} ${t?badge(t.class):''}</span>`; }).join('')}</div></div>`; }
-    const sens=p.sensors||[]; if (sens.length) extra+=`<div style="margin-top:8px"><b style="font-size:12px;color:var(--text-2)">Capteurs compilés</b><div class="chips" style="margin-top:4px">${sens.map(s=>`<span class="chip">${esc((C.sensors[s]||{}).name||s)}</span>`).join('')}</div></div>`;
+    row('Domain · class', esc(p.domain+' · '+p.class));
+    for (const [k,lab,u] of [['mass','Mass','kg'],['max_speed','Maximum speed','m/s'],['length','Length','m'],['height','Height','m'],['crew','Crew','1']]){ const t=tracedC(p[k]); if (t) row(lab, show(k==='max_speed'?'speed_max':k,{value:t.value,unit:u})[0], t); }
+    const rcs=tracedC(p.rcs); if (rcs) row('RCS (front · side · rear · top)', ['front','side','rear','top'].map(a=>sig(rcs.value[a])).join(' · ')+' m²', rcs);
+    const fuel=tracedC(p.fuel); if (fuel) row('Fuel', fuel.value.map(f=>sig(f.capacity)+' kg '+f.kind).join(', '), fuel);
+    if (ph){ const sp=tracedC(ph.staying_power); if (sp) row('Staying power', sig(sp.value)+' kg TNT', sp);
+      const pl=tracedC(ph.payload_max); if (pl) row('Payload', show('payload_max',{value:pl.value,unit:'kg'})[0], pl);
+      if (ph.stores&&ph.stores.length) extra+=`<div style="margin-top:8px"><b style="font-size:12px;color:var(--text-2)">Stores read by the engine</b><div class="chips" style="margin-top:4px">${ph.stores.map(s=>{ const t=tracedC(s.count); return `<span class="chip">${objLink(s.weapon, (D.byKey.get(s.weapon)||{name:s.weapon}).name)} × ${t?t.value:'?'} ${t?badge(t.class):''}</span>`; }).join('')}</div></div>`; }
+    const sens=p.sensors||[]; if (sens.length) extra+=`<div style="margin-top:8px"><b style="font-size:12px;color:var(--text-2)">Compiled sensors</b><div class="chips" style="margin-top:4px">${sens.map(s=>`<span class="chip">${esc((C.sensors[s]||{}).name||s)}</span>`).join('')}</div></div>`;
     const prop=tracedC(p.propulsion);
     if (prop && prop.value.length){ perf=prop.value.map(e=>`<div style="margin-top:10px"><b style="font-size:12px">${esc(e.name)} ×${e.count}</b> <span class="muted">${esc(e.kind)}</span> ${badge(prop.class)} <span class="muted">${esc(prop.origin)}</span>
-      <div class="wrap" style="margin-top:4px"><table class="list"><thead><tr><th>Altitude</th><th>Régime</th><th>Vitesse</th><th>Débit</th><th>Distance (débit seul)</th></tr></thead><tbody>${(e.performance||[]).map(r=>`<tr><td class="num">${nf(r.alt_min,0)} – ${nf(r.alt_max,0)} m</td><td>${esc(r.throttle)}</td><td class="num">${show('speed',{value:r.speed,unit:'m/s'})[0]}</td><td class="num">${sig(r.consumption*60)} kg/min</td><td class="num">${fuel&&r.consumption>0? sig(fuel.value.reduce((a,f)=>a+f.capacity,0)/r.consumption*r.speed/1000)+' km':'—'}</td></tr>`).join('')}</tbody></table></div></div>`).join(''); }
+      <div class="wrap" style="margin-top:4px"><table class="list"><thead><tr><th>Altitude</th><th>Throttle</th><th>Speed</th><th>Fuel flow</th><th>Range (fuel flow only)</th></tr></thead><tbody>${(e.performance||[]).map(r=>`<tr><td class="num">${nf(r.alt_min,0)} – ${nf(r.alt_max,0)} m</td><td>${esc(r.throttle)}</td><td class="num">${show('speed',{value:r.speed,unit:'m/s'})[0]}</td><td class="num">${sig(r.consumption*60)} kg/min</td><td class="num">${fuel&&r.consumption>0? sig(fuel.value.reduce((a,f)=>a+f.capacity,0)/r.consumption*r.speed/1000)+' km':'—'}</td></tr>`).join('')}</tbody></table></div></div>`).join(''); }
   } else if (o.cat.id==='sensor'){
     const keys=Object.keys(C.sensors).filter(k=>k===o.full||k.startsWith(o.full+'-')); if (!keys.length) return '';
     raw=Object.fromEntries(keys.map(k=>[k,C.sensors[k]]));
@@ -543,66 +578,66 @@ function compiledCard(o){
   } else if (o.cat.id==='munition'||o.cat.id==='weapon'){
     const w=C.weapons[o.full], ph=C.weapon_physics[o.full]; if (!w&&!ph) return '';
     raw={weapon:w, physics:ph};
-    if (ph){ row('Classe d’arme', esc(ph.class||'—')); for (const [k,lab,u] of [['explosive_mass','Explosif (éq. TNT)','kg'],['range_max','Portée','m'],['speed','Vitesse','m/s'],['rate_of_fire','Cadence','Hz'],['mass','Masse','kg']]){ const t=tracedC(ph[k]); if (t) row(lab, show(k==='rate_of_fire'?'rate_of_fire':k,{value:t.value,unit:u})[0], t); }
-      if (ph.targets) row('Cibles (air · surface · sol · sous-marine)', ph.targets.map(b=>b?'oui':'non').join(' · ')); }
+    if (ph){ row('Weapon class', esc(ph.class||'—')); for (const [k,lab,u] of [['explosive_mass','Explosive (TNT eq.)','kg'],['range_max','Range','m'],['speed','Speed','m/s'],['rate_of_fire','Rate of fire','Hz'],['mass','Mass','kg']]){ const t=tracedC(ph[k]); if (t) row(lab, show(k==='rate_of_fire'?'rate_of_fire':k,{value:t.value,unit:u})[0], t); }
+      if (ph.targets) row('Targets (air · surface · ground · underwater)', ph.targets.map(b=>b?'yes':'no').join(' · ')); }
   } else if (o.cat.id==='orbat'){
     const f=C.formations[o.full]; if (!f) return ''; raw=f;
   } else return '';
-  return `<div class="card full"><h3>Base compilée <span class="hint">ce que le moteur lit</span></h3>${kv.length?`<div class="kv">${kv.join('')}</div>`:''}${extra}${perf}
-    <details style="margin-top:10px"><summary>Enregistrement compilé (JSON)</summary><pre class="raw">${esc(JSON.stringify(raw,null,1))}</pre></details></div>`;
+  return `<div class="card full"><h3>Compiled base <span class="hint">what the engine reads</span></h3>${kv.length?`<div class="kv">${kv.join('')}</div>`:''}${extra}${perf}
+    <details style="margin-top:10px"><summary>Compiled record (JSON)</summary><pre class="raw">${esc(JSON.stringify(raw,null,1))}</pre></details></div>`;
 }
 function loadoutTable(list, withPlatform){
-  return `<div class="wrap"><table class="list"><thead><tr>${withPlatform?'<th>Plateforme</th>':''}<th>Configuration</th><th>Emports</th><th>Masse</th><th>Source</th><th>Note</th></tr></thead><tbody>${list.map(({o,l})=>{
+  return `<div class="wrap"><table class="list"><thead><tr>${withPlatform?'<th>Platform</th>':''}<th>Loadout</th><th>Stores</th><th>Mass</th><th>Source</th><th>Note</th></tr></thead><tbody>${list.map(({o,l})=>{
     const mass=l.items.reduce((a,i)=>{ const w=D.compiled.weapon_physics[i.store]; const m=w&&w.mass&&w.mass.value; return m==null||a==null? null : a+m*i.count; },0);
     return `<tr>${withPlatform?`<td>${objLink(o.full)}</td>`:''}<td><b>${esc(l.name)}</b><div class="muted mono" style="font-size:11px">${esc(l.key)}</div></td><td>${l.items.map(i=>`${i.count} × ${objLink(i.store)}`).join('<br>')}</td>
       <td class="num">${mass!=null?show('mass',{value:mass,unit:'kg'})[0]:'—'}</td><td>${badge('P')} ${srcLink(l.source)}${l.ref?` <span class="muted">· ${esc(l.ref)}</span>`:''}</td><td class="note">${esc(l.note||'')}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
 function viewLoadouts(){
   const list=[]; for (const o of D.objs) for (const l of (Array.isArray(o.d.loadout)?o.d.loadout:[])) list.push({o,l});
-  return `<h2 class="title">Configurations publiées</h2><div class="meta">${list.length} configurations d’emport tirées d’une source (constructeur, armée, presse de défense, encyclopédie). L’éditeur de scénario les propose ; sans choix, un aéronef emporte toutes ses armes compatibles dans la limite de sa charge utile. La masse est celle des munitions quand elle est publiée.</div>${loadoutTable(list, true)}`;
+  return `<h2 class="title">Published loadouts</h2><div class="meta">${list.length} loadouts taken from a source (manufacturer, armed forces, defence press, encyclopaedia). The scenario editor offers them; without a choice, an aircraft carries all its compatible weapons within its payload. The mass is that of the munitions when it is published.</div>${loadoutTable(list, true)}`;
 }
 function viewObject(full){
-  const o=D.byKey.get(full); if (!o) return `<p>Fiche introuvable : <span class="mono">${esc(full)}</span></p>`;
-  const top=o.fields.filter(f=>!f.scope).sort((a,b)=>label(a.name).localeCompare(label(b.name),'fr'));
+  const o=D.byKey.get(full); if (!o) return `<p>Entry not found: <span class="mono">${esc(full)}</span></p>`;
+  const top=o.fields.filter(f=>!f.scope).sort((a,b)=>label(a.name).localeCompare(label(b.name),'en'));
   const heads=HEAD_FIELDS.filter(f=>o.fmap[f]).slice(0,7).map(f=>{ const q=o.fmap[f]; return `<div class="stat"><div class="l">${esc(label(f))}</div><div class="v">${show(f,q)[0]} ${badge(q.class)}</div></div>`; }).join('');
   const refs=(D.refs.get(full)||[]);
   const refRows=refs.map(r=>{ const t=Object.entries(r.entry.traced).map(([k,q])=>`${esc(label(k))} ${show(k,q)[0]} ${badge(q.class)}`).join(' · '); return `<tr><td>${objLink(r.from.full)}</td><td class="dim">${esc(r.from.cat.label)}</td><td class="dim">${esc((LINKS.find(L=>L.k===r.rel)||{}).label||r.rel)}</td><td>${t}</td></tr>`; }).join('');
-  const meta=[ ['Clé', `<span class="mono">${esc(full)}</span>`], ['Catégorie', o.cat.folder.startsWith('platforms')?esc(catLabel(o.d.category)):esc(o.d.kind||o.d.echelon||'—')],
-    ['Pays', esc(o.nat.map(country).join(', ')||'—')+(o.natDerived?' <span class="muted">(pays des porteurs)</span>':'')], ['Constructeur', esc(o.d.manufacturer||'—')], ['Désignation d’origine', esc(o.d.official||'—')], ['Code OTAN', esc(o.d.nato||'—')],
-    ['Fichier', `<span class="mono">${esc(o.file)}</span>`] ].concat(o.d.template?[['Gabarit', esc(o.d.template)]]:[]).concat(o.d.derived_from?[['Dérivé de', objLink(o.d.derived_from)]]:[]);
+  const meta=[ ['Key', `<span class="mono">${esc(full)}</span>`], ['Category', o.cat.folder.startsWith('platforms')?esc(catLabel(o.d.category)):esc(o.d.kind||o.d.echelon||'—')],
+    ['Countries', esc(o.nat.map(country).join(', ')||'—')+(o.natDerived?' <span class="muted">(countries of the carriers)</span>':'')], ['Manufacturer', esc(o.d.manufacturer||'—')], ['Original designation', esc(o.d.official||'—')], ['NATO code', esc(o.d.nato||'—')],
+    ['File', `<span class="mono">${esc(o.file)}</span>`] ].concat(o.d.template?[['Template', esc(o.d.template)]]:[]).concat(o.d.derived_from?[['Derived from', objLink(o.d.derived_from)]]:[]);
   const inCmp=state.cmp.includes(full);
-  return `<div class="crumbs"><a href="#/">Vue d’ensemble</a> › <a href="#/l/${o.cat.id}">${esc(o.cat.label)}</a></div>
-  <h2 class="title">${esc(o.name)} <button class="btn ${inCmp?'on':''}" style="margin-left:8px;vertical-align:middle" onclick="toggleCmp('${esc(full)}')">${inCmp?'Dans la comparaison':'Ajouter à la comparaison'}</button></h2>
-  <div class="meta">${esc(o.cat.label)} · ${o.tot} valeurs · P + C ${pcTxt(o.pc)}</div>
+  return `<div class="crumbs"><a href="#/">Overview</a> › <a href="#/l/${o.cat.id}">${esc(o.cat.label)}</a></div>
+  <h2 class="title">${esc(o.name)} <button class="btn ${inCmp?'on':''}" style="margin-left:8px;vertical-align:middle" onclick="toggleCmp('${esc(full)}')">${inCmp?'In the comparison':'Add to comparison'}</button></h2>
+  <div class="meta">${esc(o.cat.label)} · ${o.tot} value${o.tot===1?'':'s'} · P + C ${pcTxt(o.pc)}</div>
   ${heads?`<div class="stat-row">${heads}</div>`:''}
   <div class="grid c2">
-    ${o.d.image?`<div class="card"><h3>Image</h3>${imgTag(o,'hero',480,270)}${imgCredit(o)}</div>`:''}
-    <div class="card"><h3>Identité</h3><div class="kv">${meta.map(([k,v])=>`<div class="k">${esc(k)}</div><div class="v" style="font-family:var(--font)">${v}</div>`).join('')}</div></div>
-    <div class="card"><h3>Classes des valeurs</h3><div style="display:flex;gap:16px;align-items:center">${donut(o.cnt)}<div>${CLASSES.map(c=>`<div>${badge(c)} ${o.cnt[c]} <span class="muted">${esc(CLASS_LABEL[c])}</span></div>`).join('')}</div></div></div>
-    <div class="card full"><h3>Valeurs du fichier <span class="hint">${top.length}</span></h3><div class="wrap"><table class="list"><thead><tr><th>Champ</th><th>Valeur</th><th>Classe</th><th>Provenance</th><th>Note</th></tr></thead><tbody>${valueRows(top)||'<tr><td colspan="5" class="dim">Aucune valeur.</td></tr>'}</tbody></table></div></div>
+    ${o.cat.folder.startsWith('platforms')?`<div class="card"><h3>Image</h3>${imgTag(o,'hero',480,270)}${o.d.image?imgCredit(o):'<div class="credit">No free photo: category pictogram</div>'}</div>`:''}
+    <div class="card"><h3>Identity</h3><div class="kv">${meta.map(([k,v])=>`<div class="k">${esc(k)}</div><div class="v" style="font-family:var(--font)">${v}</div>`).join('')}</div></div>
+    <div class="card"><h3>Value classes</h3><div style="display:flex;gap:16px;align-items:center">${donut(o.cnt)}<div>${CLASSES.map(c=>`<div>${badge(c)} ${o.cnt[c]} <span class="muted">${esc(CLASS_LABEL[c])}</span></div>`).join('')}</div></div></div>
+    <div class="card full"><h3>Values of the file <span class="hint">${top.length}</span></h3><div class="wrap"><table class="list"><thead><tr><th>Field</th><th>Value</th><th>Class</th><th>Provenance</th><th>Note</th></tr></thead><tbody>${valueRows(top)||'<tr><td colspan="5" class="dim">No value.</td></tr>'}</tbody></table></div></div>
     ${LINKS.map(L=>linkTable(o,L)).join('')}
-    ${Array.isArray(o.d.loadout)&&o.d.loadout.length?`<div class="card full"><h3>Configurations publiées <span class="hint">${o.d.loadout.length}</span></h3>${loadoutTable(o.d.loadout.map(l=>({o,l})), false)}</div>`:''}
-    ${refs.length?`<div class="card full"><h3>Employé par <span class="hint">${refs.length}</span></h3><div class="wrap"><table class="list"><thead><tr><th>Fiche</th><th>Type</th><th>Lien</th><th>Nombre</th></tr></thead><tbody>${refRows}</tbody></table></div></div>`:''}
+    ${Array.isArray(o.d.loadout)&&o.d.loadout.length?`<div class="card full"><h3>Published loadouts <span class="hint">${o.d.loadout.length}</span></h3>${loadoutTable(o.d.loadout.map(l=>({o,l})), false)}</div>`:''}
+    ${refs.length?`<div class="card full"><h3>Used by <span class="hint">${refs.length}</span></h3><div class="wrap"><table class="list"><thead><tr><th>Entry</th><th>Type</th><th>Link</th><th>Number</th></tr></thead><tbody>${refRows}</tbody></table></div></div>`:''}
     ${o.cat.folder.startsWith('platforms')?rangeRings(o):''}
     ${compiledCard(o)}
   </div>`;
 }
 
-/* ---------- comparaison ---------- */
+/* ---------- comparison ---------- */
 function toggleCmp(full){ const i=state.cmp.indexOf(full); if (i>=0) state.cmp.splice(i,1); else { if (state.cmp.length>=4) state.cmp.shift(); state.cmp.push(full); } render(); }
 function renderTray(){
   const t=$('#tray'); if (!state.cmp.length || route().parts[0]==='compare'){ t.style.display='none'; return; }
   t.style.display='block';
-  t.innerHTML=`<b>Comparaison</b> (${state.cmp.length}/4) : ${state.cmp.map(k=>`${esc((D.byKey.get(k)||{name:k}).name)}<span class="x" onclick="toggleCmp('${esc(k)}')">✕</span>`).join(', ')} · <a href="#/compare">ouvrir</a>`;
+  t.innerHTML=`<b>Comparison</b> (${state.cmp.length}/4): ${state.cmp.map(k=>`${esc((D.byKey.get(k)||{name:k}).name)}<span class="x" onclick="toggleCmp('${esc(k)}')">✕</span>`).join(', ')} · <a href="#/compare">open</a>`;
 }
 function viewCompare(){
   const os=state.cmp.map(k=>D.byKey.get(k)).filter(Boolean);
-  if (!os.length) return `<h2 class="title">Comparer</h2><p class="muted">Ajoutez des fiches avec le bouton « Ajouter à la comparaison » (quatre au plus).</p>`;
+  if (!os.length) return `<h2 class="title">Compare</h2><p class="muted">Add entries with the “Add to comparison” button (four at most).</p>`;
   const names=[]; for (const o of os) for (const f of o.fields) if (!f.scope && !names.includes(f.name)) names.push(f.name);
   const rows=names.map(n=>{ const vals=os.map(o=>o.fmap[n]); const nums=vals.map(q=>q&&typeof q.value==='number'?q.value:null); const mx=Math.max(...nums.filter(v=>v!=null));
     return `<tr><td>${esc(label(n))}</td>${vals.map((q,i)=>`<td class="num" style="${nums[i]!=null&&nums[i]===mx&&nums.filter(v=>v!=null).length>1?'font-weight:700':''}">${q?show(n,q)[0]+' '+badge(q.class):'—'}</td>`).join('')}</tr>`; }).join('');
-  return `<h2 class="title">Comparer</h2><div class="meta">${os.length} fiches · en gras, la plus grande valeur numérique</div>
-  <div class="wrap"><table class="list"><thead><tr><th>Champ</th>${os.map(o=>`<th style="cursor:default">${objLink(o.full)} <span class="x muted" style="cursor:pointer" onclick="toggleCmp('${esc(o.full)}')">✕</span></th>`).join('')}</tr></thead><tbody>
+  return `<h2 class="title">Compare</h2><div class="meta">${os.length} entries · in bold, the largest numerical value</div>
+  <div class="wrap"><table class="list"><thead><tr><th>Field</th>${os.map(o=>`<th style="cursor:default">${objLink(o.full)} <span class="x muted" style="cursor:pointer" onclick="toggleCmp('${esc(o.full)}')">✕</span></th>`).join('')}</tr></thead><tbody>
   <tr><td>Type</td>${os.map(o=>`<td class="dim">${esc(o.cat.label)} · ${esc(o.cat.folder.startsWith('platforms')?catLabel(o.d.category):(o.d.kind||''))}</td>`).join('')}</tr>
   <tr><td>P + C</td>${os.map(o=>`<td class="num">${pcTxt(o.pc)}</td>`).join('')}</tr>${rows}</tbody></table></div>`;
 }
@@ -614,44 +649,44 @@ function viewSources(params){
   let rows=[...D.sources.values()].filter(s=>(!q||[s.id,s.title,s.publisher,s.url].some(v=>v&&v.toLowerCase().includes(q))) && (!params.k||s.kind===params.k));
   rows.sort((a,b)=> params.s==='id'? a.id.localeCompare(b.id) : b.uses.length-a.uses.length);
   const unused=[...D.sources.values()].filter(s=>!s.uses.length).length;
-  return `<h2 class="title">Sources</h2><div class="meta">${D.sources.size} sources au registre (<span class="mono">sources/registre.toml</span>) · ${unused} sans valeur citée directement</div>
-  <div class="toolbar"><input type="search" placeholder="Titre, éditeur, adresse…" value="${esc(params.q||'')}" onchange="setParam('q',this.value.trim())">
-   <select onchange="setParam('k',this.value)"><option value="">Toutes natures</option>${kinds.map(k=>`<option ${params.k===k?'selected':''}>${esc(k)}</option>`).join('')}</select>
-   <select onchange="setParam('s',this.value)"><option value="">Tri : citations</option><option value="id" ${params.s==='id'?'selected':''}>Tri : identifiant</option></select><span class="count">${rows.length}</span></div>
-  <div class="wrap"><table class="list"><thead><tr><th>Identifiant</th><th>Titre</th><th>Éditeur</th><th>Nature</th><th>Consultée</th><th>Citations</th></tr></thead><tbody>
+  return `<h2 class="title">Sources</h2><div class="meta">${D.sources.size} sources in the register · ${unused} without a value citing them directly</div>
+  <div class="toolbar"><input type="search" placeholder="Title, publisher, address…" value="${esc(params.q||'')}" onchange="setParam('q',this.value.trim())">
+   <select onchange="setParam('k',this.value)"><option value="">All kinds</option>${kinds.map(k=>`<option ${params.k===k?'selected':''}>${esc(k)}</option>`).join('')}</select>
+   <select onchange="setParam('s',this.value)"><option value="">Sort: citations</option><option value="id" ${params.s==='id'?'selected':''}>Sort: identifier</option></select><span class="count">${rows.length}</span></div>
+  <div class="wrap"><table class="list"><thead><tr><th>Identifier</th><th>Title</th><th>Publisher</th><th>Kind</th><th>Consulted</th><th>Citations</th></tr></thead><tbody>
   ${rows.map(s=>`<tr><td class="mono"><a href="#/source/${encodeURIComponent(s.id)}">${esc(s.id)}</a></td><td>${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`:esc(s.title)}</td><td class="dim">${esc(s.publisher||'')}</td><td class="dim">${esc(s.kind||'')}</td><td class="num">${esc(s.consulted||'')}</td><td class="num">${s.uses.length}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function usesTable(uses){
-  return `<div class="wrap"><table class="list"><thead><tr><th>Fiche</th><th>Champ</th><th>Valeur</th><th>Note</th></tr></thead><tbody>${uses.map(u=>`<tr><td>${objLink(u.o.full)} <span class="muted">${esc(u.o.cat.label)}</span></td><td>${esc(label(u.f.name))}${u.f.scope?` <span class="muted">(${esc(u.f.scope)})</span>`:''}</td><td class="num">${u.f.scope==='lien'?objLink(u.f.q.value):show(u.f.name,u.f.q)[0]}</td><td class="note">${esc(u.f.q.note||u.f.q.why||'')}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="wrap"><table class="list"><thead><tr><th>Entry</th><th>Field</th><th>Value</th><th>Note</th></tr></thead><tbody>${uses.map(u=>`<tr><td>${objLink(u.o.full)} <span class="muted">${esc(u.o.cat.label)}</span></td><td>${esc(label(u.f.name))}${u.f.scope?` <span class="muted">(${esc(u.f.scope)})</span>`:''}</td><td class="num">${u.f.scope==='link'?objLink(u.f.q.value):show(u.f.name,u.f.q)[0]}</td><td class="note">${esc(u.f.q.note||u.f.q.why||'')}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function viewSource(id){
-  const s=D.sources.get(id); if (!s) return '<p>Source inconnue.</p>';
+  const s=D.sources.get(id); if (!s) return '<p>Unknown source.</p>';
   return `<div class="crumbs"><a href="#/sources">Sources</a></div><h2 class="title">${esc(s.title)}</h2>
-  <div class="meta">${esc(s.publisher||'')} · ${esc(s.kind||'')} · consultée le ${esc(s.consulted||'?')} · langue ${esc(s.lang||'?')}</div>
-  <div class="card" style="margin-bottom:14px"><div class="kv"><div class="k">Identifiant</div><div class="v">${esc(s.id)}</div><div class="k">Adresse</div><div class="v">${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a>`:'—'}</div><div class="k">Citations</div><div class="v">${s.uses.length}</div></div></div>
+  <div class="meta">${esc(s.publisher||'')} · ${esc(s.kind||'')} · consulted ${esc(s.consulted||'?')} · language ${esc(s.lang||'?')}</div>
+  <div class="card" style="margin-bottom:14px"><div class="kv"><div class="k">Identifier</div><div class="v">${esc(s.id)}</div><div class="k">Address</div><div class="v">${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a>`:'—'}</div><div class="k">Citations</div><div class="v">${s.uses.length}</div></div></div>
   ${usesTable(s.uses)}`;
 }
 function viewModels(id){
-  if (id){ const m=D.models.get(id); if (!m) return `<p>Modèle inconnu : ${esc(id)} (calcul fait à la compilation, sans valeur dans les fichiers).</p>`;
-    return `<div class="crumbs"><a href="#/models">Modèles de calcul</a></div><h2 class="title mono">${esc(m.id)}</h2><div class="card" style="margin:10px 0 14px;font-size:13.5px;line-height:1.55">${esc(m.doc)}</div><h3 style="font-size:13px;color:var(--text-3)">${m.uses.length} valeurs calculées</h3>${usesTable(m.uses)}`; }
+  if (id){ const m=D.models.get(id); if (!m) return `<p>Unknown model: ${esc(id)} (computed at compile time, without a value in the files).</p>`;
+    return `<div class="crumbs"><a href="#/models">Computation models</a></div><h2 class="title mono">${esc(m.id)}</h2><div class="card" style="margin:10px 0 14px;font-size:13.5px;line-height:1.55">${esc(m.doc)}</div><h3 style="font-size:13px;color:var(--text-3)">${m.uses.length} computed values</h3>${usesTable(m.uses)}`; }
   const ms=[...D.models.values()];
-  return `<h2 class="title">Modèles de calcul STORM</h2><div class="meta">${ms.length} modèles versionnés et testés (storm-tools) ; une valeur C cite son modèle et ses entrées.</div>
-  <div class="wrap"><table class="list"><thead><tr><th>Modèle</th><th>Valeurs</th><th>Description</th></tr></thead><tbody>${ms.map(m=>`<tr><td class="mono"><a href="#/models/${encodeURIComponent(m.id)}">${esc(m.id)}</a></td><td class="num">${m.uses.length}</td><td class="note">${esc(m.doc)}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<h2 class="title">STORM computation models</h2><div class="meta">${ms.length} versioned and tested models; a C value cites its model and its inputs.</div>
+  <div class="wrap"><table class="list"><thead><tr><th>Model</th><th>Values</th><th>Description</th></tr></thead><tbody>${ms.map(m=>`<tr><td class="mono"><a href="#/models/${encodeURIComponent(m.id)}">${esc(m.id)}</a></td><td class="num">${m.uses.length}</td><td class="note">${esc(m.doc)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function viewQuality(params){
   const tab=params.t||'E';
   const list=[]; for (const o of D.objs) for (const f of o.fields) if ((f.q.class||'I')===tab) list.push({o,f});
   const worst=[...D.objs].filter(o=>o.tot>=3).sort((a,b)=>a.pc-b.pc).slice(0,25);
-  const tabs=['E','I'].map(t=>`<button class="btn ${tab===t?'on':''}" onclick="setParam('t','${t}')">${t==='E'?'Estimations':'Inconnues'}</button>`).join(' ');
+  const tabs=['E','I'].map(t=>`<button class="btn ${tab===t?'on':''}" onclick="setParam('t','${t}')">${t==='E'?'Estimates':'Unknown'}</button>`).join(' ');
   const rows=list.map(({o,f})=>`<tr><td>${objLink(o.full)} <span class="muted">${esc(o.cat.label)}</span></td><td>${esc(label(f.name))}${f.scope?` <span class="muted">(${esc(f.scope)})</span>`:''}</td><td class="num">${show(f.name,f.q)[0]}</td><td>${tab==='E'?(f.q.like?objLink(f.q.like):'—'):''}</td><td class="note">${esc(f.q.why||f.q.note||'')}</td></tr>`).join('');
-  return `<h2 class="title">Qualité des valeurs</h2><div class="meta">Estimations ${badge('E')} et valeurs inconnues ${badge('I')} : ce qui reste à trouver dans les sources ouvertes.</div>
-  <div class="grid c2"><div class="card full"><div class="toolbar" style="margin:0 0 8px">${tabs}<span class="count">${list.length} valeurs</span></div>
-   <div class="wrap"><table class="list"><thead><tr><th>Fiche</th><th>Champ</th><th>Valeur</th><th>${tab==='E'?'Comme':''}</th><th>Justification</th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="dim">Aucune.</td></tr>'}</tbody></table></div></div>
-   <div class="card full"><h3>Fiches les moins sourcées <span class="hint">trois valeurs au moins</span></h3>${hbars(worst.map(o=>({label:o.name, value:Math.round(o.pc*1000)/10, text:nf(o.pc*100,1)+' %', href:'#/o/'+encodeURIComponent(o.full), color:o.pc>=0.95?'var(--cP)':'var(--cE)'})),{width:820,lw:230,max:100})}</div></div>`;
+  return `<h2 class="title">Value quality</h2><div class="meta">Estimates ${badge('E')} and unknown values ${badge('I')}: what remains to be found in open sources.</div>
+  <div class="grid c2"><div class="card full"><div class="toolbar" style="margin:0 0 8px">${tabs}<span class="count">${list.length} values</span></div>
+   <div class="wrap"><table class="list"><thead><tr><th>Entry</th><th>Field</th><th>Value</th><th>${tab==='E'?'Like':''}</th><th>Justification</th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="dim">None.</td></tr>'}</tbody></table></div></div>
+   <div class="card full"><h3>Least sourced entries <span class="hint">at least three values</span></h3>${hbars(worst.map(o=>({label:o.name, value:Math.round(o.pc*1000)/10, text:nf(o.pc*100,1)+' %', href:'#/o/'+encodeURIComponent(o.full), color:o.pc>=0.95?'var(--cP)':'var(--cE)'})),{width:820,lw:230,max:100})}</div></div>`;
 }
 
-/* ---------- analyse ---------- */
-function numericFields(list){ const m=new Map(); for (const o of list) for (const f of o.fields) if (!f.scope && typeof f.q.value==='number') m.set(f.name,(m.get(f.name)||0)+1); return [...m.entries()].filter(([,n])=>n>=3).sort((a,b)=>label(a[0]).localeCompare(label(b[0]),'fr')).map(([k,n])=>({k,n})); }
+/* ---------- analysis ---------- */
+function numericFields(list){ const m=new Map(); for (const o of list) for (const f of o.fields) if (!f.scope && typeof f.q.value==='number') m.set(f.name,(m.get(f.name)||0)+1); return [...m.entries()].filter(([,n])=>n>=3).sort((a,b)=>label(a[0]).localeCompare(label(b[0]),'en')).map(([k,n])=>({k,n})); }
 const unitOf = (list, f) => { for (const o of list){ const q=o.fmap[f]; if (q&&q.unit) return q.unit; } return ''; };
 function catSelect(cur, k){ return `<select onchange="setParam('${k}',this.value)">${CATS.map(c=>`<option value="${c.id}" ${cur===c.id?'selected':''}>${esc(c.label)}</option>`).join('')}</select>`; }
 const PALETTE=['var(--s1)','var(--s2)','var(--s3)','var(--s4)','var(--s5)','var(--s6)','var(--s7)','var(--s8)'];
@@ -664,7 +699,7 @@ function viewExplore(params){
   const pts=list.filter(o=>numOf(o,x)!=null&&numOf(o,y)!=null&&(!params.xl||numOf(o,x)>0)&&(!params.yl||numOf(o,y)>0)).map(o=>({x:numOf(o,x), y:numOf(o,y), label:`${o.name} — ${label(x)} ${show(x,o.fmap[x])[0]} · ${label(y)} ${show(y,o.fmap[y])[0]}`, href:'#/o/'+encodeURIComponent(o.full), color:color(o)}));
   const ux=unitOf(list,x), uy=unitOf(list,y);
   const fsel=(k,cur)=>`<select onchange="setParam('${k}',this.value)">${nfs.map(f=>`<option value="${f.k}" ${cur===f.k?'selected':''}>${esc(label(f.k))} (${f.n})</option>`).join('')}</select>`;
-  return `<h2 class="title">Explorateur</h2><div class="meta">Deux grandeurs d’un même type de fiche ; un point par fiche, cliquable.</div>
+  return `<h2 class="title">Explorer</h2><div class="meta">Two quantities of the same kind of entry; one point per entry, clickable.</div>
   <div class="toolbar">${catSelect(cid,'c')} x ${fsel('x',x)} <label class="chk"><input type="checkbox" ${params.xl?'checked':''} onchange="setParam('xl',this.checked?'1':'')"> log</label> y ${fsel('y',y)} <label class="chk"><input type="checkbox" ${params.yl?'checked':''} onchange="setParam('yl',this.checked?'1':'')"> log</label><span class="count">${pts.length} points</span></div>
   <div class="card">${scatter(pts,{xlog:!!params.xl, ylog:!!params.yl, xl:label(x||'')+' ('+(ux||'—')+')', yl:label(y||'')+' ('+(uy||'—')+')', xf:compact, yf:compact})}
   <div class="legend">${groups.map((g,i)=>`<span><i style="background:${PALETTE[i%PALETTE.length]}"></i>${esc(CAT[cid].folder.startsWith('platforms')?catLabel(g):g||'—')}</span>`).join('')}</div></div>`;
@@ -673,22 +708,22 @@ function viewTops(params){
   const cid=params.c||'air', list=inCat(cid), nfs=numericFields(list);
   const f=params.f||(nfs.find(x=>x.k==='speed_max'||x.k==='range_max')||nfs[0]||{}).k, asc=params.o==='asc';
   const items=list.filter(o=>numOf(o,f)!=null).sort((a,b)=>asc? numOf(a,f)-numOf(b,f) : numOf(b,f)-numOf(a,f)).slice(0,30);
-  return `<h2 class="title">Classements</h2><div class="meta">Les trente premières fiches pour une grandeur.</div>
+  return `<h2 class="title">Rankings</h2><div class="meta">The top thirty entries for a quantity.</div>
   <div class="toolbar">${catSelect(cid,'c')} <select onchange="setParam('f',this.value)">${nfs.map(x=>`<option value="${x.k}" ${f===x.k?'selected':''}>${esc(label(x.k))} (${x.n})</option>`).join('')}</select>
-   <select onchange="setParam('o',this.value)"><option value="">décroissant</option><option value="asc" ${asc?'selected':''}>croissant</option></select></div>
+   <select onchange="setParam('o',this.value)"><option value="">descending</option><option value="asc" ${asc?'selected':''}>ascending</option></select></div>
   <div class="card">${hbars(items.map(o=>({label:o.name, value:numOf(o,f), text:show(f,o.fmap[f])[0]+' ('+o.fmap[f].class+')', href:'#/o/'+encodeURIComponent(o.full), color:'var(--c'+(o.fmap[f].class||'I')+')'})),{width:860,lw:240})}${legend()}</div>`;
 }
 function viewSearch(params){
-  const q=(params.q||'').toLowerCase().trim(); if (!q) return '<h2 class="title">Recherche</h2><p class="muted">Tapez un nom, une clé, une désignation ou un mot d’une note.</p>';
+  const q=(params.q||'').toLowerCase().trim(); if (!q) return '<h2 class="title">Search</h2><p class="muted">Type a name, a key, a designation or a word from a note.</p>';
   const hits=D.objs.map(o=>{ const name=[o.name,o.key,o.d.official,o.d.nato,o.d.manufacturer].some(v=>v&&String(v).toLowerCase().includes(q)); const notes=!name && o.fields.some(f=>[f.q.note,f.q.why].some(v=>v&&String(v).toLowerCase().includes(q))); return name||notes?{o,name}:null; }).filter(Boolean);
-  hits.sort((a,b)=>(b.name-a.name)||a.o.name.localeCompare(b.o.name,'fr'));
+  hits.sort((a,b)=>(b.name-a.name)||a.o.name.localeCompare(b.o.name,'en'));
   const srcs=[...D.sources.values()].filter(s=>[s.id,s.title,s.publisher].some(v=>v&&v.toLowerCase().includes(q)));
-  return `<h2 class="title">Recherche « ${esc(params.q)} »</h2><div class="meta">${hits.length} fiches · ${srcs.length} sources</div>
-  <div class="wrap"><table class="list"><thead><tr><th>Fiche</th><th>Type</th><th>Trouvé dans</th><th>P + C</th></tr></thead><tbody>${hits.map(h=>`<tr><td>${objLink(h.o.full)}</td><td class="dim">${esc(h.o.cat.label)}</td><td class="dim">${h.name?'nom ou désignation':'notes'}</td><td class="num">${pcTxt(h.o.pc)}</td></tr>`).join('')}</tbody></table></div>
+  return `<h2 class="title">Search “${esc(params.q)}”</h2><div class="meta">${hits.length} entries · ${srcs.length} sources</div>
+  <div class="wrap"><table class="list"><thead><tr><th>Entry</th><th>Type</th><th>Found in</th><th>P + C</th></tr></thead><tbody>${hits.map(h=>`<tr><td>${objLink(h.o.full)}</td><td class="dim">${esc(h.o.cat.label)}</td><td class="dim">${h.name?'name or designation':'notes'}</td><td class="num">${pcTxt(h.o.pc)}</td></tr>`).join('')}</tbody></table></div>
   ${srcs.length?`<h3 style="font-size:13px;color:var(--text-3);margin-top:16px">Sources</h3><div class="chips">${srcs.map(s=>`<a class="chip" href="#/source/${encodeURIComponent(s.id)}">${esc(s.publisher)} — ${esc(s.title)}</a>`).join('')}</div>`:''}`;
 }
 
-/* ---------- par pays ---------- */
+/* ---------- by country ---------- */
 function viewCountries(params){
   const nats=new Map();
   for (const o of D.objs) for (const n of o.nat){ if(!nats.has(n)) nats.set(n,{}); const m=nats.get(n); m[o.cat.id]=(m[o.cat.id]||0)+1; }
@@ -696,68 +731,68 @@ function viewCountries(params){
   const tot=m=>CATS.reduce((a,c)=>a+(m[c.id]||0),0), totP=m=>plat.reduce((a,c)=>a+(m[c]||0),0);
   let rows=[...nats.entries()];
   const sk=params.s||'p';
-  rows.sort((a,b)=> sk==='n'? country(a[0]).localeCompare(country(b[0]),'fr') : sk==='t'? tot(b[1])-tot(a[1]) : CAT[sk]? (b[1][sk]||0)-(a[1][sk]||0) : totP(b[1])-totP(a[1]));
+  rows.sort((a,b)=> sk==='n'? country(a[0]).localeCompare(country(b[0]),'en') : sk==='t'? tot(b[1])-tot(a[1]) : CAT[sk]? (b[1][sk]||0)-(a[1][sk]||0) : totP(b[1])-totP(a[1]));
   const th=(k,l)=>`<th class="${sk===k?'sorted':''}" onclick="setParam('s','${k}')">${esc(l)}</th>`;
   const cell=(n,c,v)=>`<td class="num">${v?`<a href="#/l/${c}?n=${encodeURIComponent(n)}">${v}</a>`:'<span class="muted">·</span>'}</td>`;
-  const top=rows.slice(0,20).map(([n,m])=>({label:country(n), value:totP(m), href:'#/countries', text:totP(m)+' plateformes'}));
-  return `<h2 class="title">Par pays</h2><div class="meta">Nombre de fiches par pays utilisateur. Un capteur, un moteur, une liaison ou une arme sans pays publié compte pour les pays des plateformes qui le portent (marqué * dans les listes). Une fiche peut compter pour plusieurs pays.</div>
-  <div class="grid c2"><div class="card full"><div class="wrap"><table class="list"><thead><tr>${th('n','Pays')}${CATS.map(c=>th(c.id,c.label)).join('')}${th('p','Plateformes')}${th('t','Total')}</tr></thead><tbody>
+  const top=rows.slice(0,20).map(([n,m])=>({label:country(n), value:totP(m), href:'#/countries', text:totP(m)+' platforms'}));
+  return `<h2 class="title">By country</h2><div class="meta">Number of entries per user country. A sensor, engine, communication system or weapon without a published country counts for the countries of the platforms that carry it (marked * in the lists). An entry may count for several countries.</div>
+  <div class="grid c2"><div class="card full"><div class="wrap"><table class="list"><thead><tr>${th('n','Country')}${CATS.map(c=>th(c.id,c.label)).join('')}${th('p','Platforms')}${th('t','Total')}</tr></thead><tbody>
   ${rows.map(([n,m])=>`<tr><td>${esc(country(n))}</td>${CATS.map(c=>cell(n,c.id,m[c.id])).join('')}<td class="num"><b>${totP(m)}</b></td><td class="num">${tot(m)}</td></tr>`).join('')}</tbody></table></div></div>
-  <div class="card full"><h3>Plateformes par pays <span class="hint">vingt premiers</span></h3>${hbars(top,{width:860,lw:200})}</div></div>`;
+  <div class="card full"><h3>Platforms by country <span class="hint">top twenty</span></h3>${hbars(top,{width:860,lw:200})}</div></div>`;
 }
 
-/* ---------- portées des capteurs ---------- */
+/* ---------- sensor ranges ---------- */
 const SFAM = [
   {id:'radar', label:'Radars', test:k=>/^radar|illuminator/.test(k), color:'var(--s1)'},
   {id:'sonar', label:'Sonars', test:k=>/^sonar/.test(k), color:'var(--s3)'},
-  {id:'esm', label:'Écoute électronique', test:k=>/^esm/.test(k), color:'var(--s4)'},
-  {id:'eo', label:'Optique et infrarouge', test:k=>/electro-optical|irst|targeting-pod|infrared|visual/.test(k), color:'var(--s2)'},
+  {id:'esm', label:'Electronic support', test:k=>/^esm/.test(k), color:'var(--s4)'},
+  {id:'eo', label:'Optics and infrared', test:k=>/electro-optical|irst|targeting-pod|infrared|visual/.test(k), color:'var(--s2)'},
 ];
-const sfam = kind => SFAM.find(f=>f.test(kind||''))||{id:'other',label:'Autres',color:'var(--s7)'};
-function sensorRange(o){ // portée du fichier, sinon celle de la base compilée
-  const q=o.fmap.range_max; if (q&&typeof q.value==='number') return {v:q.value, cls:q.class, from:'fichier'};
-  const c=D.compiled.sensors[o.full], t=c&&tracedC(c.range_max); return t&&t.value>0? {v:t.value, cls:t.class, from:'base compilée'} : null;
+const sfam = kind => SFAM.find(f=>f.test(kind||''))||{id:'other',label:'Other',color:'var(--s7)'};
+function sensorRange(o){ // range of the file, else that of the compiled base
+  const q=o.fmap.range_max; if (q&&typeof q.value==='number') return {v:q.value, cls:q.class, from:'file'};
+  const c=D.compiled.sensors[o.full], t=c&&tracedC(c.range_max); return t&&t.value>0? {v:t.value, cls:t.class, from:'compiled base'} : null;
 }
 function viewRanges(params){
   const fam=params.f||'radar';
   const list=inCat('sensor').filter(o=>fam==='all'||sfam(o.d.kind).id===fam).filter(o=>!params.n||o.nat.includes(params.n)).map(o=>({o, r:sensorRange(o), r1:o.fmap.range_1m2})).filter(x=>x.r);
   list.sort((a,b)=>b.r.v-a.r.v);
-  const nations=[...new Set(inCat('sensor').flatMap(o=>o.nat))].sort((a,b)=>country(a).localeCompare(country(b),'fr'));
+  const nations=[...new Set(inCat('sensor').flatMap(o=>o.nat))].sort((a,b)=>country(a).localeCompare(country(b),'en'));
   const bars=list.map(x=>({label:x.o.name, value:x.r.v/1000, text:show('range_max',{value:x.r.v,unit:'m'})[0]+' ('+x.r.cls+')', href:'#/o/'+encodeURIComponent(x.o.full), color:sfam(x.o.d.kind).color}));
-  const rows=list.map(x=>{ const carriers=(D.refs.get(x.o.full)||[]).map(r=>r.from); return `<tr><td>${objLink(x.o.full)}</td><td class="dim">${esc(x.o.d.kind)}</td><td class="num">${show('range_max',{value:x.r.v,unit:'m'})[0]} ${badge(x.r.cls)}${x.r.from!=='fichier'?' <span class="muted">compilée</span>':''}</td>
+  const rows=list.map(x=>{ const carriers=(D.refs.get(x.o.full)||[]).map(r=>r.from); return `<tr><td>${objLink(x.o.full)}</td><td class="dim">${esc(x.o.d.kind)}</td><td class="num">${show('range_max',{value:x.r.v,unit:'m'})[0]} ${badge(x.r.cls)}${x.r.from!=='file'?' <span class="muted">compiled</span>':''}</td>
     <td class="num">${x.r1?show('range_1m2',x.r1)[0]+' '+badge(x.r1.class):'—'}</td><td class="num">${x.o.fmap.band?esc(x.o.fmap.band.value):'—'}</td><td>${carriers.slice(0,6).map(c=>objLink(c.full)).join(', ')}${carriers.length>6?' …':''}</td><td class="dim">${esc(x.o.nat.join(' '))}</td></tr>`; }).join('');
-  return `<h2 class="title">Portées des capteurs</h2><div class="meta">Portée maximale publiée (ou calculée) de chaque capteur et, pour les radars qui la publient, sa portée contre une cible de 1 m². La portée réelle en simulation dépend de la cible (SER, signature), de l’horizon et de la météo.</div>
-  <div class="toolbar">${['radar','sonar','esm','eo','all'].map(f=>`<button class="btn ${fam===f?'on':''}" onclick="setParam('f','${f}')">${esc(f==='all'?'Tous':SFAM.find(x=>x.id===f).label)}</button>`).join('')}
-   <select onchange="setParam('n',this.value)"><option value="">Tous pays</option>${nations.map(n=>`<option value="${n}" ${params.n===n?'selected':''}>${esc(country(n))}</option>`).join('')}</select><span class="count">${list.length} capteurs</span></div>
-  <div class="grid c2"><div class="card full"><h3>Portée maximale <span class="hint">km</span></h3>${hbars(bars,{width:860,lw:260})}</div>
-  <div class="card full"><div class="wrap"><table class="list"><thead><tr><th>Capteur</th><th>Type</th><th>Portée max.</th><th>Contre 1 m²</th><th>Bande</th><th>Porté par</th><th>Pays</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
+  return `<h2 class="title">Sensor ranges</h2><div class="meta">Published (or computed) maximum range of each sensor and, for the radars that publish it, its range against a 1 m² target. The actual range in the simulation depends on the target (RCS, signature), the horizon and the weather.</div>
+  <div class="toolbar">${['radar','sonar','esm','eo','all'].map(f=>`<button class="btn ${fam===f?'on':''}" onclick="setParam('f','${f}')">${esc(f==='all'?'All':SFAM.find(x=>x.id===f).label)}</button>`).join('')}
+   <select onchange="setParam('n',this.value)"><option value="">All countries</option>${nations.map(n=>`<option value="${n}" ${params.n===n?'selected':''}>${esc(country(n))}</option>`).join('')}</select><span class="count">${list.length} sensors</span></div>
+  <div class="grid c2"><div class="card full"><h3>Maximum range <span class="hint">km</span></h3>${hbars(bars,{width:860,lw:260})}</div>
+  <div class="card full"><div class="wrap"><table class="list"><thead><tr><th>Sensor</th><th>Type</th><th>Max. range</th><th>Against 1 m²</th><th>Band</th><th>Carried by</th><th>Countries</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
 }
-/* Cercles de portée d'une plateforme : capteurs et armes, échelle logarithmique. */
+/* Range rings of a platform: sensors and weapons, logarithmic scale. */
 function rangeRings(o){
   const p=D.compiled.platforms[o.full], ph=D.compiled.physics[o.full]; if (!p) return '';
   const items=[];
-  for (const k of p.sensors||[]){ const s=D.compiled.sensors[k], t=s&&tracedC(s.range_max); if (t&&t.value>0) items.push({label:s.name, v:t.value, color:sfam(s.kind).color, kind:'capteur', cls:t.class}); }
+  for (const k of p.sensors||[]){ const s=D.compiled.sensors[k], t=s&&tracedC(s.range_max); if (t&&t.value>0) items.push({label:s.name, v:t.value, color:sfam(s.kind).color, kind:'sensor', cls:t.class}); }
   const ws=new Set(); for (const st of (ph&&ph.stores)||[]) ws.add(st.weapon);
-  for (const k of ws){ const w=D.compiled.weapon_physics[k], t=w&&tracedC(w.range_max); if (t&&t.value>0) items.push({label:(D.byKey.get(k)||{name:k}).name, v:t.value, color:'var(--s8)', kind:'arme', cls:t.class, dash:true}); }
+  for (const k of ws){ const w=D.compiled.weapon_physics[k], t=w&&tracedC(w.range_max); if (t&&t.value>0) items.push({label:(D.byKey.get(k)||{name:k}).name, v:t.value, color:'var(--s8)', kind:'weapon', cls:t.class, dash:true}); }
   if (!items.length) return '';
   items.sort((a,b)=>b.v-a.v);
   const S=440, c=S/2, R=c-24, mx=Math.max(...items.map(i=>i.v)), mn=Math.min(100, ...items.map(i=>i.v));
   const rad=v=>R*(Math.log10(v)-Math.log10(mn))/(Math.log10(mx)-Math.log10(mn)||1);
   let svg=`<svg width="100%" viewBox="0 0 ${S} ${S}" style="max-width:${S}px">`;
   for (const t of logTicks(mn,mx).filter(t=>[1,1e1,1e2,1e3,1e4,1e5,1e6].some(x=>Math.abs(t-x)<1e-9))){ const r=rad(t); if (r<=0) continue; svg+=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" class="gr" stroke="var(--grid)"/><text x="${c+3}" y="${c-r+11}">${t>=1000?nf(t/1000,0)+' km':nf(t,0)+' m'}</text>`; }
-  for (const it of items){ svg+=`<circle cx="${c}" cy="${c}" r="${Math.max(2,rad(it.v))}" fill="none" stroke="${it.color}" stroke-width="2" ${it.dash?'stroke-dasharray="5 4"':''} data-tip="${esc(it.label+' : '+show('range_max',{value:it.v,unit:'m'})[0]+' ('+it.kind+', classe '+it.cls+')')}"/>`; }
+  for (const it of items){ svg+=`<circle cx="${c}" cy="${c}" r="${Math.max(2,rad(it.v))}" fill="none" stroke="${it.color}" stroke-width="2" ${it.dash?'stroke-dasharray="5 4"':''} data-tip="${esc(it.label+': '+show('range_max',{value:it.v,unit:'m'})[0]+' ('+it.kind+', class '+it.cls+')')}"/>`; }
   svg+=`<circle cx="${c}" cy="${c}" r="3" fill="var(--text)"/></svg>`;
   const tab=items.map(it=>`<tr><td><i style="display:inline-block;width:14px;border-top:2px ${it.dash?'dashed':'solid'} ${it.color};vertical-align:middle;margin-right:6px"></i>${esc(it.label)}</td><td class="dim">${it.kind}</td><td class="num">${show('range_max',{value:it.v,unit:'m'})[0]} ${badge(it.cls)}</td></tr>`).join('');
-  return `<div class="card full"><h3>Portées <span class="hint">capteurs en trait plein, armes en tirets ; échelle logarithmique ; ce que lit le moteur</span></h3>
-   <div style="display:grid;grid-template-columns:minmax(260px,${S}px) 1fr;gap:18px;align-items:start">${svg}<div class="wrap"><table class="list"><thead><tr><th>Élément</th><th>Type</th><th>Portée</th></tr></thead><tbody>${tab}</tbody></table></div></div></div>`;
+  return `<div class="card full"><h3>Ranges <span class="hint">sensors solid, weapons dashed; logarithmic scale; what the engine reads</span></h3>
+   <div style="display:grid;grid-template-columns:minmax(260px,${S}px) 1fr;gap:18px;align-items:start">${svg}<div class="wrap"><table class="list"><thead><tr><th>Item</th><th>Type</th><th>Range</th></tr></thead><tbody>${tab}</tbody></table></div></div></div>`;
 }
 
-/* ---------- démarrage ---------- */
+/* ---------- start ---------- */
 (async function(){
   try{ state.theme=localStorage.getItem('storm.dbs.theme'); }catch(e){}
   applyTheme();
   try{ D=prepare(await inflate(DB_BLOB)); }
-  catch(err){ $('#main').innerHTML=`<div class="card"><h3>Lecture impossible</h3><p>Ce navigateur ne sait pas décompresser les données (DecompressionStream « deflate-raw »). Ouvrez la page dans un navigateur récent (Edge, Chrome, Firefox, Safari).</p><pre class="raw">${esc(err.stack||err)}</pre></div>`; return; }
+  catch(err){ $('#main').innerHTML=`<div class="card"><h3>Cannot read the data</h3><p>This browser cannot decompress the data (DecompressionStream “deflate-raw”). Open the page in a recent browser (Edge, Chrome, Firefox, Safari).</p><pre class="raw">${esc(err.stack||err)}</pre></div>`; return; }
   render();
 })();
 </script>

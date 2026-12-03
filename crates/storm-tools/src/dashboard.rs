@@ -78,17 +78,43 @@ pub fn data(root: &Path) -> Result<Json, String> {
         "formations": by_key(base.formations.iter().map(|f| (f.key.clone(), ser(f))).collect()),
         "theatre": base.theatre, "year": base.year, "format": base.format,
     });
-    let tr = crate::i18n::objects(root).map(|o| crate::i18n::check(root, &o)).unwrap_or_default();
-    let translations = json!({ "names_needed": tr.names_needed, "names_en": tr.names_done.get("en").copied().unwrap_or(0),
-        "notes_total": tr.notes_total, "notes_en": tr.notes_done.get("en").copied().unwrap_or(0), "stale": tr.stale.len() });
     Ok(json!({
-        "meta": { "tools": env!("CARGO_PKG_VERSION"), "commit": commit(root), "objects": objects.len(), "translations": translations },
+        "meta": { "tools": env!("CARGO_PKG_VERSION"), "commit": commit(root), "objects": objects.len() },
+        "en": english(root)?,
         "objects": objects,
         "sources": to_json(&reg)?.get("source").cloned().unwrap_or(Json::Array(Vec::new())),
         "taxonomy": to_json(&taxonomy)?.get("category").cloned().unwrap_or(Json::Array(Vec::new())),
         "models": models,
         "compiled": compiled,
     }))
+}
+
+/// English texts of the page (the dashboard is in English, request of P of 03/12/2026): names of
+/// the objects and of their loadouts, and the translations of the notes and justifications whose
+/// French text has not changed since (a stale translation is left out: the French text shows).
+fn english(root: &Path) -> Result<Json, String> {
+    let read = crate::i18n::read(root);
+    let mut names = Map::new();
+    for (key, langs) in &read.names {
+        if let Some((n, _)) = langs.get("en") && !n.is_empty() { names.insert(key.clone(), json!(n)); }
+    }
+    let mut notes = Map::new();
+    for o in crate::i18n::objects(root)? {
+        let Some(paths) = read.notes.get(&o.key) else { continue };
+        let mut fields = Vec::new();
+        crate::i18n::traced(&o.table, "", &mut fields);
+        let mut m = Map::new();
+        for (path, t) in fields {
+            let Some(e) = paths.get(&path).and_then(|l| l.get("en")) else { continue };
+            let fresh = |fr: &str, fp: &str, en: &str| !en.is_empty() && t.get(fr).and_then(toml::Value::as_str).is_some_and(|s| crate::i18n::fingerprint(s) == fp);
+            let mut x = Map::new();
+            if fresh("note", &e[1], &e[0]) { x.insert("note".into(), json!(e[0])); }
+            if fresh("why", &e[3], &e[2]) { x.insert("why".into(), json!(e[2])); }
+            if !x.is_empty() { m.insert(path, Json::Object(x)); }
+        }
+        if !m.is_empty() { notes.insert(o.key.clone(), Json::Object(m)); }
+    }
+    Ok(json!({ "names": names, "notes": notes }))
 }
 
 /// A compiled record as JSON.
