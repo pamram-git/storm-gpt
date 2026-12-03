@@ -2368,7 +2368,9 @@ fn roe_from(e: &Engine, unit: UnitId) -> String {
 pub struct DoctrineRow { id: u32, name: String, roe: Option<String>, units: usize, dom: [u8; 4], ids: Vec<u32>, emcon: Option<String> }
 
 #[derive(serde::Serialize)]
-pub struct DoctrineView { side: String, side_dom: [u8; 4], side_emcon: Option<String>, missions: Vec<DoctrineRow>, formations: Vec<DoctrineRow>, own: usize }
+pub struct DoctrineView { side: String, side_dom: [u8; 4], side_emcon: Option<String>, missions: Vec<DoctrineRow>, formations: Vec<DoctrineRow>, own: usize,
+    /// Point 7.1: the side's weapon doctrine by target domain (air, surface, land, subsurface): rounds and % of reach, 0 = default.
+    weapons: [[u8; 2]; 4] }
 
 /// Rules of the player's side, of its active missions and of its formations (lot P9.5).
 #[tauri::command(async)]
@@ -2384,7 +2386,11 @@ pub fn sim_doctrine(sim: tauri::State<'_, Sim>) -> Result<DoctrineView, String> 
             .filter(|(_, f)| f.units.first().and_then(|u| e.unit(*u)).is_some_and(|u| u.side == PLAYER_SIDE))
             .map(|(i, f)| DoctrineRow { id: i as u32, name: crate::names::tx(&f.name), roe: d.formations.get(&(i as u32)).map(|r| r.label().into()), units: f.units.len(), dom: dr.formations.get(&(i as u32)).copied().unwrap_or_default(), ids: f.units.iter().map(|u| u.0).collect(), emcon: le.formations.get(&(i as u32)).map(|x| x.label().into()) }).collect();
         let own = e.units().into_iter().filter(|u| u.side == PLAYER_SIDE && u.alive && matches!(e.roe_origin(u.id), Some(storm_core::engine::weapons::Level::Unit))).count();
-        DoctrineView { side: e.side_roe(PLAYER_SIDE).label().into(), side_dom: dr.sides.get(&PLAYER_SIDE).copied().unwrap_or_default(), side_emcon: le.sides.get(&PLAYER_SIDE).map(|x| x.label().into()), missions, formations, own }
+        {
+            let w = e.weapon_doctrine().of(Some(PLAYER_SIDE), UnitId(u32::MAX));
+            let weapons = std::array::from_fn(|d| [w.rounds[d], w.range_pct[d]]);
+            DoctrineView { side: e.side_roe(PLAYER_SIDE).label().into(), side_dom: dr.sides.get(&PLAYER_SIDE).copied().unwrap_or_default(), side_emcon: le.sides.get(&PLAYER_SIDE).map(|x| x.label().into()), missions, formations, own, weapons }
+        }
     })
 }
 
@@ -2408,6 +2414,15 @@ pub fn sim_doctrine_domain(sim: tauri::State<'_, Sim>, seq: u32, scope: String, 
     let dom = match domain.as_str() { "air" => AIR, "surface" => SURFACE, "subsurface" => SUBSURFACE, "land" => LAND, x => return Err(format!("unknown domain {x}")) };
     let roe = match level.as_deref() { None | Some("inherit") => None, Some(x) => Some(RoeLevel::parse(x).ok_or("unknown level")?) };
     sim.send(Ctl::Order(seq, Command::SetDomainRoe { level: lv, unit: UnitId(id), domain: dom, roe }))
+}
+
+/// Weapon doctrine of the player's side against one domain (point 7.1): `domain` air, surface,
+/// land or subsurface; `rounds` per target (0 default, 1 to 8) and `range_pct` the firing distance
+/// as a share of the reach (0 default, 30 to 100).
+#[tauri::command(async)]
+pub fn sim_doctrine_weapons(sim: tauri::State<'_, Sim>, seq: u32, domain: String, rounds: u8, range_pct: u8) -> Result<(), String> {
+    let d = match domain.as_str() { "air" => 0u8, "surface" => 1, "land" => 2, "subsurface" => 3, x => return Err(format!("unknown domain {x}")) };
+    sim.send(Ctl::Order(seq, Command::SetWeaponDoctrine { side: PLAYER_SIDE, unit: None, domain: d, rounds, range_pct }))
 }
 
 /// Emission posture of the side, a mission or a formation (lot P9.5): `emcon` silent,

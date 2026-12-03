@@ -255,6 +255,10 @@ pub enum Command {
     CyberCancel { id: u32 },
     /// Defensive cyber posture of a side: 0 normal, 1 reinforced, 2 maximum (lot P12.5).
     SetCyberPosture { side: u8, level: u8 },
+    /// Weapon employment doctrine (point 7.1): rounds per target (0 inherits, at most 8) and
+    /// firing distance (% of the reach, 0 inherits, else 30 to 100) against `domain` (0 air,
+    /// 1 surface, 2 land, 3 subsurface), for a side, or for `unit` when given (it must be of `side`).
+    SetWeaponDoctrine { side: u8, unit: Option<UnitId>, domain: u8, rounds: u8, range_pct: u8 },
 }
 
 impl Command {
@@ -273,6 +277,7 @@ impl Command {
             | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatCancel { .. }
             | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
             | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } => UnitId(u32::MAX),
+            Command::SetWeaponDoctrine { unit, .. } => unit.unwrap_or(UnitId(u32::MAX)),
         }
     }
 }
@@ -467,6 +472,7 @@ impl Engine {
         world.insert_resource(weapons::Attacks::default());
         world.insert_resource(weapons::Doctrine::default());
         world.insert_resource(weapons::DomainRoe::default());
+        world.insert_resource(weapons::WeaponDoctrine::default());
         world.insert_resource(sense::LevelEmcon::default());
         world.insert_resource(sense::Threats::default());
         world.insert_resource(weapons::ReachCache::default());
@@ -829,6 +835,8 @@ impl Engine {
     }
     /// Rules by domain set at a level, and those that apply to a unit (lot P9.5).
     pub fn domain_roe(&self) -> &weapons::DomainRoe { self.world.resource::<weapons::DomainRoe>() }
+    /// Weapon employment doctrine (point 7.1).
+    pub fn weapon_doctrine(&self) -> &weapons::WeaponDoctrine { self.world.resource::<weapons::WeaponDoctrine>() }
     /// Emission postures set on sides, missions and formations (lot P9.5).
     pub fn level_emcon(&self) -> &sense::LevelEmcon { self.world.resource::<sense::LevelEmcon>() }
     /// Posture a unit's levels ask for, and the level it comes from: formation, mission, side.
@@ -1422,6 +1430,19 @@ impl Engine {
             if let Some(e) = emcon { for u in members { self.apply_emcon(u, e); } }
             return true;
         }
+        if let Command::SetWeaponDoctrine { side, unit, domain, rounds, range_pct } = c {
+            let d = usize::from(domain);
+            if d > 3 || rounds > weapons::MAX_ROUNDS { return false; }
+            if range_pct != 0 && !(weapons::RANGE_PCT_BOUNDS.0..=weapons::RANGE_PCT_BOUNDS.1).contains(&range_pct) { return false; }
+            if let Some(id) = unit && self.unit(id).is_none_or(|u| u.side != side) { return false; }
+            let mut wd = self.world.resource_mut::<weapons::WeaponDoctrine>();
+            let e = match unit { Some(id) => wd.units.entry(id).or_default(), None => wd.sides.entry(side).or_default() };
+            e.rounds[d] = rounds;
+            e.range_pct[d] = range_pct;
+            let empty = *e == weapons::Employ::default();
+            if empty { match unit { Some(id) => { wd.units.remove(&id); } None => { wd.sides.remove(&side); } } }
+            return true;
+        }
         if let Command::SetDomainRoe { level, unit, domain, roe } = c {
             use weapons::Level as L;
             let Some(k) = weapons::DomainRoe::index(domain) else { return false };
@@ -1951,7 +1972,7 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::LayMines { .. } | Command::Replenish { .. } | Command::Dip { .. }
         | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatTarget { .. } | Command::AsatCancel { .. }
         | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
-        | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } => {} // applied by `exec`
+        | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetWeaponDoctrine { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

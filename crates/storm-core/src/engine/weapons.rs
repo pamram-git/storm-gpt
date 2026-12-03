@@ -195,6 +195,49 @@ impl DomainRoe {
     pub fn level(c: u8) -> Option<RoeLevel> { match c { 1 => Some(RoeLevel::Free), 2 => Some(RoeLevel::Tight), 3 => Some(RoeLevel::Hold), _ => None } }
 }
 
+/// Weapon employment doctrine (point 7.1, 03/12/2026): rounds fired at one target and firing
+/// distance as a share of the weapon's reach, by target domain (index of `domain_index`: 0 air,
+/// 1 surface, 2 land, 3 subsurface), set on a side and overridden on a unit; 0 inherits. With no
+/// setting the values are those of before (two rounds against an aircraft, a salvo of four
+/// against a ship, one otherwise; 85 % of the reach against an aircraft, 90 % otherwise), so a
+/// scenario without doctrine keeps its fingerprint.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct WeaponDoctrine {
+    pub sides: BTreeMap<u8, Employ>,
+    pub units: BTreeMap<UnitId, Employ>,
+}
+
+/// Rounds per target and firing distance (% of the reach) by target domain; 0 inherits.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Employ { pub rounds: [u8; 4], pub range_pct: [u8; 4] }
+
+/// Rounds per target and firing distance (% of the reach) without doctrine.
+pub const DEFAULT_ROUNDS: [u8; 4] = [2, 4, 1, 1];
+pub const DEFAULT_RANGE_PCT: [u8; 4] = [85, 90, 90, 90];
+/// Bounds of a setting: 1 to 8 rounds, 30 to 100 % of the reach.
+pub const MAX_ROUNDS: u8 = 8;
+pub const RANGE_PCT_BOUNDS: (u8, u8) = (30, 100);
+
+impl WeaponDoctrine {
+    pub fn is_empty(&self) -> bool { self.sides.is_empty() && self.units.is_empty() }
+    fn pick(&self, side: u8, unit: UnitId, d: usize, f: impl Fn(&Employ) -> u8) -> Option<u8> {
+        if d > 3 { return None; }
+        self.units.get(&unit).map(&f).filter(|&v| v > 0).or_else(|| self.sides.get(&side).map(&f).filter(|&v| v > 0))
+    }
+    /// Rounds the unit fires at one target of domain `d`.
+    pub fn rounds(&self, side: u8, unit: UnitId, d: usize) -> u32 {
+        u32::from(self.pick(side, unit, d, |e| e.rounds[d]).unwrap_or(DEFAULT_ROUNDS[d.min(3)]))
+    }
+    /// Share of a weapon's reach at which the unit fires at a target of domain `d`.
+    pub fn range_share(&self, side: u8, unit: UnitId, d: usize) -> f64 {
+        f64::from(self.pick(side, unit, d, |e| e.range_pct[d]).unwrap_or(DEFAULT_RANGE_PCT[d.min(3)])) / 100.0
+    }
+    /// The doctrine a side or a unit has (all zeros when it inherits everything).
+    pub fn of(&self, side: Option<u8>, unit: UnitId) -> Employ {
+        match side { Some(s) => self.sides.get(&s).copied(), None => self.units.get(&unit).copied() }.unwrap_or_default()
+    }
+}
+
 impl Roe {
     /// Rules of a unit against a contact of `domain` (a sense bit; 0 unknown: the general rules).
     pub fn of_domain(&self, u: &Unit, doc: &Doctrine, dr: &DomainRoe, domain: u8) -> RoeLevel {
@@ -1819,8 +1862,8 @@ pub const BALLISTIC_MARGIN: f64 = 0.4;
 pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
                           roe: Res<Roe>, mun: Res<Munitions>, bats: Res<Batteries>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
                           mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>,
-                          (attacks, doc, dr, log, loiter, hulls, ew, (geo, grid, plans, st)): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>, Res<super::early_warning::EarlyWarning>,
-                              (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>))) {
+                          (attacks, doc, dr, log, loiter, hulls, ew, (geo, grid, plans, st, wdoc)): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>, Res<super::early_warning::EarlyWarning>,
+                              (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>, Res<WeaponDoctrine>))) {
     use super::comms::{Q_AAW, Q_PICTURE};
     let reach = std::cell::RefCell::new(&mut reach.0);
     if arsenals.0.is_empty() { return; }
@@ -1954,7 +1997,8 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
             // On bearings only, a pair of torpedoes, and only when the estimate puts the target
             // within 10 km (the estimate along the bearing is poor beyond).
             if !tr.solved && dh > BEARING_SHOT { continue; }
-            let want = if !tr.solved { 2 } else { match d { 0 => 2, 1 => 4, _ => 1 } };
+            // Point 7.1: rounds per target from the weapon doctrine (the values of before by default).
+            let want = if !tr.solved { 2 } else { wdoc.rounds(u.side, id, d) };
             let key = (u.side, if forced { SHARED } else { pools.group(id) }, Aim2::Contact(tr.contact));
             // Closing speed of the target along the line of sight (negative when it opens).
             let closing = tr.spd * math::cos(tr.hdg - brg - math::PI);
@@ -1986,7 +2030,7 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
                 let done = committed.get(&key).copied().unwrap_or(0);
                 if done >= cap { break; }
                 let h = pools.free(id, a.channels) && fire_control;
-                let Some(li) = pick(a, h, d, dh, brg, false, tr.alt, closing, if d == 0 { 0.85 } else { 0.9 }, small) else { break };
+                let Some(li) = pick(a, h, d, dh, brg, false, tr.alt, closing, wdoc.range_share(u.side, id, d), small) else { break };
                 let l = a.launchers[li];
                 if arty(l.weapon) && mission_over { break; }
                 let goal = if arty(l.weapon) { ARTY_SALVO.max(want) } else { want };

@@ -67,7 +67,7 @@ function EdCatalogue({ onPlace, placeSide, setPlaceSide, series, setSeries, plac
       ${list.length ? null : html`<p class="note">${t('ed.cat_none')}</p>`}
       ${list.filter((x) => !x.hull).map(card)}
       ${orphans.map(shipRow)}
-      ${list.length >= 200 ? html`<p class="note">${t('ed.cat_more')}</p>` : null}
+      ${list.filter((x) => q || !x.hull).length >= 200 ? html`<p class="note">${t('ed.cat_more')}</p>` : null}
     </div>
   </div>`;
 }

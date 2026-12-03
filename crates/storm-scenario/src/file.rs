@@ -129,6 +129,26 @@ pub struct ScenarioFile {
     /// Geopolitics (lot P12.1): escalation ladder, political delay, territories.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub geopolitics: Option<GeopoliticsFileSpec>,
+    /// Weapon employment doctrine (point 7.1): rounds per target and firing distance by domain.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub weapon_doctrine: Vec<WeaponDoctrineFileSpec>,
+}
+
+/// One line of weapon employment doctrine (point 7.1, 03/12/2026): for a side, or a unit of it
+/// when `unit` names one; `domain` = "air", "surface", "land" or "subsurface"; `rounds` fired at
+/// one target (1 to 8) and `range_pct` the firing distance as a share of the weapon's reach (30 to
+/// 100); a missing value keeps the default (2 / 4 / 1 / 1 rounds, 85 % against aircraft, 90 % else).
+#[derive(Debug, Default, Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct WeaponDoctrineFileSpec {
+    pub side: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unit: Option<String>,
+    pub domain: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rounds: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub range_pct: Option<u8>,
 }
 
 /// Geopolitics of a scenario (lot P12.1). The section turns the module on (with Geopolitics on
@@ -1341,6 +1361,22 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         }
     }
     // Planned targets (lot P10.105).
+    // Point 7.1: weapon employment doctrine, applied at the start.
+    for wd in &f.weapon_doctrine {
+        let side = match wd.side.as_str() { "blue" | "bleu" => 0u8, "red" | "rouge" => 1u8, s => return Err(format!("weapon_doctrine: unknown side {s:?}")) };
+        let domain = match wd.domain.as_str() { "air" => 0u8, "surface" => 1, "land" | "sol" => 2, "subsurface" | "sous-marin" => 3, d => return Err(format!("weapon_doctrine: unknown domain {d:?} (air, surface, land, subsurface)")) };
+        let unit = match &wd.unit {
+            Some(n) => Some(by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("weapon_doctrine: no unit named {n:?}"))?),
+            None => None,
+        };
+        let rounds = wd.rounds.unwrap_or(0);
+        let range_pct = wd.range_pct.unwrap_or(0);
+        if rounds > storm_core::engine::weapons::MAX_ROUNDS { return Err(format!("weapon_doctrine: rounds {rounds} (1 to {})", storm_core::engine::weapons::MAX_ROUNDS)); }
+        let (lo, hi) = storm_core::engine::weapons::RANGE_PCT_BOUNDS;
+        if range_pct != 0 && !(lo..=hi).contains(&range_pct) { return Err(format!("weapon_doctrine: range_pct {range_pct} ({lo} to {hi})")); }
+        if let Some(id) = unit && e.unit(id).is_some_and(|u| u.side != side) { return Err(format!("weapon_doctrine: unit {:?} is not of side {}", wd.unit, wd.side)); }
+        e.schedule(Tick(0), Command::SetWeaponDoctrine { side, unit, domain, rounds, range_pct });
+    }
     for pt in &f.planned_target {
         let side = match pt.side.as_str() { "blue" | "bleu" => 0, "red" | "rouge" => 1, s => return Err(format!("planned_target: unknown side {s:?}")) };
         for n in &pt.units {

@@ -143,6 +143,7 @@ Quelques éléments du format ne se règlent qu'à la main dans le fichier (ils 
 - les **batteries** de défense aérienne (`[[battery]]`) et les **postes de commandement** (`post` dans `[[command]]`) ;
 - le remplacement de véhicules dans une formation (`replace`) ;
 - les **cibles planifiées** (`[[planned_target]]`, v0.0.49, voir plus bas) ;
+- la **doctrine d'emploi des armes** d'une unité (`[[weapon_doctrine]]` avec `unit`, v0.0.186, voir plus bas ; celle du camp se règle aussi en jeu, fenêtre Doctrine) ;
 - les étapes de la météo au-delà de la première, la règle des armes spatiales (`[space] roe`) et la géopolitique (`[geopolitics]`).
 
 Depuis les v0.0.161 et v0.0.162, les itinéraires, les zones météo et les fronts, les champs de mines, les zones de brouillage, les zones en polygone et le délai d'une mission (onglet Chronologie) se règlent dans l'éditeur.
@@ -308,3 +309,29 @@ units = ["PC de la flotte"]
 | Usage | Les installations fixes ; une unité qui bouge garde sa position de départ dans l'image du camp |
 
 Exemple complet : le scénario *Raid sur Sébastopol*, où deux Su-24M partis 30 minutes après le début tirent leurs Storm Shadow sur le poste de commandement de la flotte.
+
+## Doctrine d'emploi des armes (v0.0.186)
+
+Le nombre de coups tirés sur une cible et la distance de tir se règlent par domaine de la cible, pour un camp ou pour une unité :
+
+```toml
+[[weapon_doctrine]]
+side = "blue"
+domain = "surface"     # air, surface, land ou subsurface
+rounds = 2             # coups par cible, de 1 à 8
+range_pct = 70         # distance de tir, de 30 à 100 % de la portée de l'arme
+
+[[weapon_doctrine]]
+side = "red"
+unit = "Soobrazitelny"
+domain = "air"
+rounds = 3
+```
+
+| Règle | Détail |
+|---|---|
+| Défaut | 2 coups contre un aéronef à 85 % de la portée ; une salve de 4 contre un navire, 1 coup contre une cible terrestre ou sous-marine, à 90 % |
+| Priorité | Le réglage de l'unité passe avant celui du camp ; une valeur absente garde le défaut |
+| Portée | Tir automatique et ordres d'attaque ; l'autodéfense contre les munitions reste à deux intercepteurs |
+| Jeu | Fenêtre Doctrine, section « Emploi des armes » (camp du joueur) |
+

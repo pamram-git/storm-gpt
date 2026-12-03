@@ -8,6 +8,7 @@ const PANEL = window.STORM_PANEL || new URLSearchParams(location.search).get('p'
 const invoke = (cmd, args) => tauri.core.invoke(cmd, args);
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /** Lot P16.6: domain of each base formation seen by the editor (Air, Surface, Ground). */
+const FTREE = new Map();   // base formation → its composition (point 21.1)
 const FDOM = new Map();
 const ST = { info: null, meta: new Map(), formations: new Map(), ui: { selected: [], formation: null, ares: false }, subs: [] };
 const CLASS_KEYS = ['cls.detected', 'cls.classified', 'cls.identified'];
@@ -460,6 +461,18 @@ function Doctrine() {
   // Lot P9.5: rules by domain of contact at this level (inherit: the general rules of the line).
   const doms = (scope, id, codes) => html`<div class="ddom">${DOM_ROE.map(([k, l], i) => html`<label class=${codes[i] ? 'own' : ''}><span>${t(l)}</span>
     <select value=${['inherit', 'free', 'tight', 'hold'][codes[i]]} onChange=${(e) => setDom(scope, id, k, e.target.value)}>${[['inherit', 'doc.inherit'], ['free', 'btn.roe_free'], ['tight', 'btn.roe_tight'], ['hold', 'btn.roe_hold']].map(([v, lb]) => html`<option value=${v}>${t(lb)}</option>`)}</select></label>`)}</div>`;
+  // Point 7.1 (03/12/2026): weapon employment of the side by target domain: rounds per target
+  // and firing distance (share of the weapon's reach); "default" keeps the engine's values.
+  const W_DOMS = [['air', 'dom.air', 2, 85], ['surface', 'dom.surface', 4, 90], ['land', 'dom.ground', 1, 90], ['subsurface', 'dom.subsurface', 1, 90]];
+  const setW = (domain, rounds, pct) => invoke('sim_doctrine_weapons', { seq: 0, domain, rounds, rangePct: pct }).catch((e) => report('doctrine', e));
+  const wrow = ([k, l, r0, p0], i) => {
+    const [r, p] = (v.weapons || [])[i] || [0, 0];
+    return html`<label class=${r || p ? 'own' : ''}><span>${t(l)}</span>
+      <select title=${t('doc.w_rounds')} value=${String(r)} onChange=${(e) => setW(k, Number(e.target.value), p)}>
+        <option value="0">${t('doc.w_default', r0)}</option>${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => html`<option value=${String(n)}>${t('doc.w_rounds_n', n)}</option>`)}</select>
+      <select title=${t('doc.w_range')} value=${String(p)} onChange=${(e) => setW(k, r, Number(e.target.value))}>
+        <option value="0">${t('doc.w_default_pct', p0)}</option>${[100, 90, 80, 70, 60, 50, 40, 30].map((n) => html`<option value=${String(n)}>${n} %</option>`)}</select></label>`;
+  };
   const row = (scope, r) => html`<div class="drow" key=${`${scope}${r.id}`}><b>${r.name}</b><span class="n">${t('mission.units', r.units)}</span>
     <span class="seg">${DOC_LEVELS.map(([k, l]) => html`<button class=${(r.roe || 'roe.inherit') === (k === 'inherit' ? 'roe.inherit' : `roe.${k}`) ? 'on' : ''} onClick=${() => set(scope, r.id, k)}>${t(l)}</button>`)}</span></div>
     ${doms(scope, r.id, r.dom)}<div class="ddom">${emc(scope, r.id, r.emcon)}</div>`;
@@ -469,6 +482,9 @@ function Doctrine() {
     <div class="lab sect">${t('doc.side')}</div>
     <div class="drow"><b>${t('doc.side_name')}</b><span class="seg">${DOC_LEVELS.slice(1).map(([k, l]) => html`<button class=${v.side === `roe.${k}` ? 'on' : ''} onClick=${() => set('side', 0, k)}>${t(l)}</button>`)}</span></div>
     ${doms('side', 0, v.side_dom)}<div class="ddom">${emc('side', 0, v.side_emcon)}</div>
+    <div class="lab sect">${t('doc.weapons')}</div>
+    <div class="note">${t('doc.weapons_note')}</div>
+    <div class="ddom wdoc">${W_DOMS.map(wrow)}</div>
     <div class="lab sect">${t('doc.missions')}</div>
     ${v.missions.length ? v.missions.map((r) => row('mission', r)) : html`<div class="empty">${t('mission.none')}</div>`}
     <div class="lab sect">${t('doc.formations')}</div>
@@ -908,6 +924,7 @@ function Options() {
     ${row('opt.ranges', seg('rangekinds', 'both', [['both', 'opt.ranges_both'], ['weapons', 'opt.ranges_weapons'], ['sensors', 'opt.ranges_sensors']]))}
     ${row('opt.compact', seg('compact', '0', [['1', 'opt.on'], ['0', 'opt.off']], (v) => { document.body.dataset.compact = v === '1' ? '1' : ''; }))}
     ${row('opt.flashes', seg('flashes', '1', [['1', 'opt.on'], ['0', 'opt.off']]))}
+    ${row('opt.munlink', seg('munlink', '1', [['1', 'opt.on'], ['0', 'opt.off']]), t('opt.munlink_note'))}
     ${row('opt.click_move', seg('clickmove', '0', [['1', 'opt.on'], ['0', 'opt.off']]), t('opt.click_move_note'))}
     ${row('opt.altstalk', seg('altstalk', '1', [['1', 'opt.on'], ['0', 'opt.off']]), t('opt.altstalk_note'))}
     ${row('opt.radial', html`<input type="range" min="300" max="1500" step="100" value=${radial} onInput=${(e) => { OPTS.write('radialms', e.target.value); redraw(); }} /><b class="num">${fmtNum(radial / 1000, 1)} s</b>`)}
@@ -1270,9 +1287,11 @@ function Editor() {
     const sel2 = tauri.event.listen('editor_select', (e) => {
       const { arr, i, add } = e.payload;
       setTab('forces');
-      if (arr === 'unit') {
-        const s = add ? new Set(EDSEL.set) : new Set([i]);
-        if (add && EDSEL.set.has(i)) s.delete(i); else s.add(i);
+      // Point 15.5 (03/12/2026): formations and bases join the selection too ('f:i', 'b:i').
+      if (arr === 'unit' || arr === 'formation' || arr === 'base') {
+        const k = arr === 'unit' ? i : `${arr[0]}:${i}`;
+        const s = add ? new Set(EDSEL.set) : new Set([k]);
+        if (add && EDSEL.set.has(k)) s.delete(k); else s.add(k);
         setSel(s);
         if (add) return;
       }
@@ -1296,14 +1315,16 @@ function Editor() {
   const change = (fn) => { edit((c) => { fn(c); }); setDirty(true); setCheck(null); histTick((n) => n + 1); };
   const pick = (tag, mode) => tauri.event.emitTo('main', 'editor_pick', { tag, mode }).catch(() => {});
   // Lot ED2: actions on the selected units.
-  const selIdx = [...chosen].filter((i) => i < (d.unit || []).length).sort((a, b) => a - b);
+  const selIdx = [...chosen].filter((i) => typeof i === 'number' && i < (d.unit || []).length).sort((a, b) => a - b);
+  const selOth = edSelOthers(chosen).filter(([arr, i]) => i < (d[arr] || []).length);
+  const selAll = selIdx.length + selOth.length;
   const clip = edClipGet();
   const act = {
-    del: () => { if (!selIdx.length) return; change((x) => edDelete(x, selIdx)); setSel(new Set()); setOpen(null); },
+    del: () => { if (!selAll) return; change((x) => { edDeleteOthers(x, [...chosen]); edDelete(x, selIdx); }); setSel(new Set()); setOpen(null); },
     dup: () => { if (!selIdx.length) return; let made = []; edit((c) => { made = edDuplicate(c, selIdx); }); setDirty(true); setCheck(null); setSel(new Set(made)); setOpen(null); histTick((n) => n + 1); },
     copy: () => { if (!selIdx.length) return; edClipSet(edPack(selIdx.map((i) => d.unit[i]))); setMsg(t('ed.copied', selIdx.length)); },
     paste: (units, side) => { const u = units || edClipGet(); if (!u || !u.length) return; EDPASTE.what = { units: u, side }; EDPLACE.item = null; setPlacing({ name: t('ed.paste_n', u.length), paste: true }); pick('clip:0:pos', 'point'); },
-    move: () => { if (!selIdx.length) return; EDPLACE.item = null; setPlacing({ name: t('ed.move_n', selIdx.length), paste: true }); pick('sel:0:pos', 'point'); },
+    move: () => { if (!selAll) return; EDPLACE.item = null; setPlacing({ name: t('ed.move_n', selAll), paste: true }); pick('sel:0:pos', 'point'); },
     all: () => setSel(new Set((d.unit || []).map((_, i) => i))),
     none: () => setSel(new Set()),
   };
@@ -1315,8 +1336,8 @@ function Editor() {
     else if (mod && k === 'v') { e.preventDefault(); act.paste(); }
     else if (mod && k === 'd') { e.preventDefault(); act.dup(); }
     else if (mod && k === 'a' && tab === 'forces') { e.preventDefault(); act.all(); }
-    else if (k === 'delete' && selIdx.length) { e.preventDefault(); act.del(); }
-    else if (k === 'escape' && selIdx.length) act.none();
+    else if (k === 'delete' && selAll) { e.preventDefault(); act.del(); }
+    else if (k === 'escape' && selAll) act.none();
   };
   const num = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? null : Number(v));
   // Small field makers, writing into `obj` through `set`.
@@ -1498,23 +1519,23 @@ function Editor() {
     // The selection bar: what applies to all the selected units at once.
     const sameOf = (f) => { const v = selIdx.map((i) => units[i][f] ?? ''); return v.every((x) => x === v[0]) ? v[0] : '*'; };
     const setAll = (f, v) => change((x) => { for (const i of selIdx) { if (v == null || v === '') delete x.unit[i][f]; else x.unit[i][f] = v; } });
-    const selBar = selIdx.length ? html`<div class="oob-bar">
-      <div class="oob-bh"><b>${t('ed.selected_n', selIdx.length)}</b><button class="mini" onClick=${act.none}>${t('ed.select_none')}</button></div>
+    const selBar = selAll ? html`<div class="oob-bar">
+      <div class="oob-bh"><b>${t('ed.selected_n', selAll)}</b><button class="mini" onClick=${act.none}>${t('ed.select_none')}</button></div>
       <div class="tools wrap">
         <button onClick=${act.move} title=${t('ed.move_tip')}>${t('ed.move')}</button>
-        <button onClick=${act.dup} title="Ctrl+D">${t('ed.duplicate')}</button>
-        <button onClick=${act.copy} title="Ctrl+C">${t('ed.copy')}</button>
-        <button onClick=${() => setTplName(tplName == null ? '' : null)}>${t('ed.tpl_save')}</button>
-        <button class="danger" onClick=${act.del} title=${t('ed.delete_key')}>${t('ed.delete_n', selIdx.length)}</button>
+        <button disabled=${!selIdx.length} onClick=${act.dup} title="Ctrl+D">${t('ed.duplicate')}</button>
+        <button disabled=${!selIdx.length} onClick=${act.copy} title="Ctrl+C">${t('ed.copy')}</button>
+        <button disabled=${!selIdx.length} onClick=${() => setTplName(tplName == null ? '' : null)}>${t('ed.tpl_save')}</button>
+        <button class="danger" onClick=${act.del} title=${t('ed.delete_key')}>${t('ed.delete_n', selAll)}</button>
       </div>
       ${tplName != null ? html`<div class="tools"><input class="q" placeholder=${t('ed.tpl_name')} value=${tplName} onInput=${(e) => setTplName(e.target.value)} />
         <button class="prim" disabled=${!tplName.trim()} onClick=${() => { const l = edTemplates().filter((x) => x.name !== tplName.trim()); l.push({ name: tplName.trim(), units: edPack(selIdx.map((i) => units[i])) }); l.sort((a, b) => a.name.localeCompare(b.name)); edTemplatesSet(l); setTplName(null); bumpTpl((n) => n + 1); setMsg(t('ed.tpl_saved', tplName.trim())); }}>${t('ed.save')}</button></div>` : null}
-      <div class="grid">
+      ${selIdx.length ? html`<div class="grid">
         ${sel('ed.side', sameOf('side') === '*' ? '' : (sideOf(sameOf('side')) ? 'red' : 'blue'), [...(sameOf('side') === '*' ? [['', t('ed.mixed')]] : []), ['blue', t('side.blue')], ['red', t('side.red')]], (v) => { if (v) setAll('side', v); })}
         ${nbr('ed.delay', sameOf('delay_min') === '*' ? null : sameOf('delay_min'), (v) => setAll('delay_min', v ?? 0))}
         ${sel('ed.roe', sameOf('roe') === '*' ? '*' : sameOf('roe'), [...(sameOf('roe') === '*' ? [['*', t('ed.mixed')]] : []), ['', t('ed.default')], ['libres', t('btn.roe_free')], ['restreintes', t('btn.roe_tight')], ['tenues', t('btn.roe_hold')]], (v) => { if (v !== '*') setAll('roe', v); })}
         ${sel('ed.emcon', sameOf('emcon') === '*' ? '*' : sameOf('emcon'), [...(sameOf('emcon') === '*' ? [['*', t('ed.mixed')]] : []), ['', t('ed.default')], ['silence', 'silence'], ['navigation', 'navigation'], ['radars', 'radars'], ['actif', 'actif']], (v) => { if (v !== '*') setAll('emcon', v); })}
-      </div></div>` : null;
+      </div>` : null}</div>` : null;
     // Templates of groups (kept in the application, for every scenario) and the clipboard.
     const tpls = edTemplates();
     const tplBox = html`<div class="lab sect">${t('ed.templates')}</div>
@@ -1531,11 +1552,22 @@ function Editor() {
       if (!FDOM.has(k)) { FDOM.set(k, null); invoke('editor_search', { what: 'formation', query: k, domain: null }).then((l) => { const r = l.find((x) => x.key === k); FDOM.set(k, r ? r.domain : 'Ground'); redrawPh((n) => n + 1); }).catch(() => {}); }
       return FDOM.get(k);
     };
+    // Point 21.1 (03/12/2026): the composition of the base formation, sub-formations unfolded.
+    const ftree = (k) => {
+      if (!k) return null;
+      if (!FTREE.has(k)) { FTREE.set(k, null); invoke('editor_formation_tree', { key: k }).then((l) => { FTREE.set(k, l); redrawPh((n) => n + 1); }).catch(() => FTREE.set(k, [])); }
+      const l = FTREE.get(k);
+      if (!l || !l.length) return null;
+      const line = (x, lvl) => html`<div class=${`ftree-l${x.sub ? ' sub' : ''}`} style=${`padding-left:${lvl * 14}px`}><b>${x.count} ×</b> ${x.sub ? '▸ ' : ''}${x.name}</div>${x.lines.map((y) => line(y, lvl + 1))}`;
+      return html`<div class="ftree wide"><div class="lab">${t('ed.composition')}</div>${l.map((x) => line(x, 0))}</div>`;
+    };
+    // Point 15.5: a check box selects a formation or a base with the units.
+    const selCk = (k) => html`<input type="checkbox" class="oob-ck" title=${t('ed.select')} checked=${chosen.has(k)} onChange=${(e) => { const s2 = new Set(chosen); if (e.target.checked) s2.add(k); else s2.delete(k); setSel(s2); }} />`;
     const formRows = (d.formation || []).map((f, i) => {
       const key = `formation:${i}`;
       const sq = fdom(f.formation) === 'Air';
       const ships = (d.unit || []).filter((u) => edDomain(u.platform) === 'surface').map((u) => [u.name, u.name]);
-      return html`${head(key, f.name, `${t(sideOf(f.side) ? 'side.red' : 'side.blue')} · ${f.formation}`, () => change((x) => { x.formation.splice(i, 1); }))}
+      return html`<div class=${`oob-u ${chosen.has(`f:${i}`) ? 'sel' : ''}`}>${selCk(`f:${i}`)}${head(key, f.name, `${t(sideOf(f.side) ? 'side.red' : 'side.blue')} · ${f.formation}`, () => { change((x) => { x.formation.splice(i, 1); }); setSel(new Set()); })}</div>
         ${open === key ? html`<div class="grid body">
           ${txt('ed.name', f.name, (v) => change((x) => { x.formation[i].name = v; }))}
           ${sideSel(f.side, (v) => change((x) => { x.formation[i].side = v; }))}
@@ -1544,6 +1576,7 @@ function Editor() {
           ${found.what === 'formation' && found.list.length ? html`<div class="found wide">${found.list.map((p) => html`<button onClick=${() => { FDOM.set(p.key, p.domain); change((x) => { x.formation[i].formation = p.key; if (p.domain !== 'Air') { delete x.formation[i].base; delete x.formation[i].ship; delete x.formation[i].alt_m; } }); setFound({ what: null, list: [] }); }}><b>${p.name}</b><small>${p.detail}</small></button>`)}</div>` : null}
           ${sq ? sel('ed.base', f.base || '', [['', t('ed.no_base')], ...bases], (v) => change((x) => { if (v) { x.formation[i].base = v; delete x.formation[i].ship; } else delete x.formation[i].base; })) : null}
           ${sq && ships.length ? sel('ed.carrier', f.ship || '', [['', t('ed.no_carrier')], ...ships], (v) => change((x) => { if (v) { x.formation[i].ship = v; delete x.formation[i].base; } else delete x.formation[i].ship; })) : null}
+          ${ftree(f.formation)}
           ${posBtn(`formation:${i}:pos`, f.lat, f.lon)}
           ${sq && !f.base && !f.ship ? nbr('ed.alt', f.alt_m, (v) => change((x) => { x.formation[i].alt_m = v; }), 100) : null}
           ${nbr('ed.heading', f.heading, (v) => change((x) => { x.formation[i].heading = v ?? 0; }))}
@@ -1563,7 +1596,7 @@ function Editor() {
       ${found.what === 'weapon' && found.list.length && open === `base:${i}` ? html`<div class="found wide">${found.list.map((w) => html`<button onClick=${() => { change((x) => { const s2 = (x.base[i].stock ||= []); if (!s2.some((y) => y.weapon === w.key)) s2.push({ weapon: w.key, count: 10 }); }); setFound({ what: null, list: [] }); }}><b>${w.name}</b><small>${w.detail} · ${w.key}</small></button>`)}</div>` : null}`;
     const baseRows = (d.base || []).map((b, i) => {
       const key = `base:${i}`;
-      return html`${head(key, b.name, `${fmtNum(b.lat, 3)}° ${fmtNum(b.lon, 3)}°`, () => change((x) => { x.base.splice(i, 1); }))}
+      return html`<div class=${`oob-u ${chosen.has(`b:${i}`) ? 'sel' : ''}`}>${selCk(`b:${i}`)}${head(key, b.name, `${fmtNum(b.lat, 3)}° ${fmtNum(b.lon, 3)}°`, () => { change((x) => { x.base.splice(i, 1); }); setSel(new Set()); })}</div>
         ${open === key ? html`<div class="grid body">${txt('ed.name', b.name, (v) => change((x) => { x.base[i].name = v; }))}${posBtn(`base:${i}:pos`, b.lat, b.lon)}
           ${nbr('ed.elevation', b.elevation_m, (v) => change((x) => { x.base[i].elevation_m = v ?? 0; }))}
           ${stockRows(b, i)}</div>` : null}`;

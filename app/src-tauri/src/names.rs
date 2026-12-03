@@ -52,17 +52,24 @@ fn lookup(table: &RwLock<Option<Table>>, s: &str, lang: &str) -> Option<String> 
 
 /// Names made by the engine itself (generic means it adds to the units), with their key in the
 /// dictionary of the interface.
-const ENGINE_NAMES: [(&str, &str); 3] = [
+/// Point 16.2 (03/12/2026): also the lookouts the compiler adds to crewed aircraft and ships.
+const ENGINE_NAMES: [(&str, &str); 5] = [
     ("Liaison de l'opérateur (drone)", "gen.operator_link"),
     ("Liaison satellite de l'opérateur (drone)", "gen.operator_satlink"),
     ("Liaison satellite militaire de l'opérateur (drone)", "gen.operator_milsatlink"),
+    ("Œil nu (équipage)", "gen.naked_eye"),
+    ("Jumelles 7×50 (veille)", "gen.binoculars"),
 ];
+
+/// Suffix the compiler gives to the listening-only copy of a sensor (passive mode of an active one).
+const LISTENING: &str = " (écoute)";
 
 /// A reference name or text in the language of the interface.
 pub fn tx(s: &str) -> String {
     if s.is_empty() { return String::new(); }
     let lang = crate::ui::lang().code();
     if let Some((_, k)) = ENGINE_NAMES.iter().find(|(n, _)| *n == s) { return crate::ui::t(k, &[]); }
+    if let Some(base) = s.strip_suffix(LISTENING) { return crate::ui::t("gen.listening", &[&tx(base)]); }
     lookup(&SCENARIO_TEXTS, s, lang).or_else(|| lookup(&BASE_NAMES, s, lang)).unwrap_or_else(|| s.to_string())
 }
 

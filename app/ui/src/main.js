@@ -257,23 +257,41 @@ function decode(buf) {
 
 // ---- Munitions in flight (lot P5.10) ----------------------------------------------------
 const MUN_KIND = ['missile', 'shell', 'rocket', 'bomb', 'torpedo', 'decoy', 'munition'];   // feature property, not shown
+// Lot 3.15 (03/12/2026): time of flight counted from the first frame that showed the munition, and a
+// very thin dotted line from the munition to its shooter when the shooter is selected or the munition
+// hovered (option « Munition–shooter line », on by default).
+const MUN_SEEN = new Map();
 function munitionFeatures(f) {
-  const pts = [], tails = [];
+  const pts = [], tails = [], links = [];
+  const linkOn = OPTS.read('munlink', '1') === '1';
+  const sel = linkOn ? new Set(selectionIds()) : null;
+  const pos = linkOn ? new Map(f.units.filter((u) => u.alive).map((u) => [u.id, u])) : null;
+  const live = new Set();
   for (const m of f.munitions || []) {
+    live.add(m.id);
+    if (!MUN_SEEN.has(m.id)) MUN_SEEN.set(m.id, f.tick);
+    if (linkOn && m.shooter != null && (sel.has(m.shooter) || MUN_HOVER.id === m.id)) {
+      const s = pos.get(m.shooter);
+      if (s) links.push({ type: 'Feature', properties: { own: m.side === 0 ? 1 : 0 }, geometry: { type: 'LineString', coordinates: [[s.lon, s.lat], [m.lon, m.lat]] } });
+    }
     pts.push({ type: 'Feature', properties: { id: m.id, own: m.side === 0 ? 1 : 0, k: MUN_KIND[m.kind] || '' }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } });
     // A short tail behind the munition shows where it goes.
     const back = destination(m.lat, m.lon, (m.hdg + 180) % 360, m.kind === 4 ? 600 : 2500);
     tails.push({ type: 'Feature', properties: { own: m.side === 0 ? 1 : 0 }, geometry: { type: 'LineString', coordinates: [back, [m.lon, m.lat]] } });
   }
-  return { points: { type: 'FeatureCollection', features: pts }, tails: { type: 'FeatureCollection', features: tails } };
+  for (const id of MUN_SEEN.keys()) if (!live.has(id)) MUN_SEEN.delete(id);
+  return { points: { type: 'FeatureCollection', features: pts }, tails: { type: 'FeatureCollection', features: tails }, links: { type: 'FeatureCollection', features: links } };
 }
 function addMunitions(map) {
   if (map.getSource('munitions')) return;
-  const mf = SIM.frame ? munitionFeatures(SIM.frame) : { points: { type: 'FeatureCollection', features: [] }, tails: { type: 'FeatureCollection', features: [] } };
+  const empty = { type: 'FeatureCollection', features: [] };
+  const mf = SIM.frame ? munitionFeatures(SIM.frame) : { points: empty, tails: empty, links: empty };
+  map.addSource('mun_links', { type: 'geojson', data: mf.links });
   map.addSource('mun_tails', { type: 'geojson', data: mf.tails });
   map.addSource('munitions', { type: 'geojson', data: mf.points });
   const color = ['case', ['==', ['get', 'own'], 1], TAC().own, TAC().foe];
   // Lighter since 21/11/2026 (P): a small dot without outline and a faint trail.
+  map.addLayer({ id: 'mun_links', type: 'line', source: 'mun_links', paint: { 'line-color': color, 'line-width': 0.5, 'line-opacity': 0.7, 'line-dasharray': [2, 4] } });
   map.addLayer({ id: 'mun_tails', type: 'line', source: 'mun_tails', paint: { 'line-color': color, 'line-width': 0.8, 'line-opacity': 0.45 } });
   map.addLayer({ id: 'munitions', type: 'circle', source: 'munitions',
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 1.2, 8, 1.8, 11, 2.6], 'circle-color': color, 'circle-opacity': 0.8 } });
@@ -295,7 +313,10 @@ function munitionText(m) {
   const to = m.target === AIM_POINT ? t('mun.to_point') : m.target > 0 ? t('mun.to_contact', m.target) : '';
   const line2 = [meta ? t('mun.from', esc(meta.name)) : '', to].filter(Boolean).join(' · ');
   const flight = m.spd != null ? `<br>${t('mun.flight', fmtAlt(m.alt), fmtSpd(m.spd))}` : '';
-  return head + (line2 ? `<br>${line2}` : '') + flight;
+  const t0 = MUN_SEEN.get(m.id);
+  const secs = t0 != null && SIM.frame ? Math.round((SIM.frame.tick - t0) / 100) : null;
+  const tof = secs != null ? `<br>${t('mun.time_of_flight', secs >= 60 ? `${Math.floor(secs / 60)} min ${String(secs % 60).padStart(2, '0')} s` : `${secs} s`)}` : '';
+  return head + (line2 ? `<br>${line2}` : '') + flight + tof;
 }
 function munitionHover(map, point) {
   MUN_HOVER.map = map;
@@ -320,12 +341,17 @@ function munitionHoverRefresh(map) {
   MUN_HOVER.pop.setLngLat([m.lon, m.lat]).setHTML(munitionText(m));
   if (!MUN_HOVER.pop.isOpen()) MUN_HOVER.pop.addTo(map);
   map.getCanvas().style.cursor = 'help';
+  refreshMunLinks(map);
+}
+/** Redraw the munition–shooter lines now (hover or selection changed while the clock is stopped). */
+function refreshMunLinks(map) {
+  if (SIM.frame && map && map.getSource('mun_links')) map.getSource('mun_links').setData(munitionFeatures(SIM.frame).links);
 }
 function munitionHoverEnd() {
   if (MUN_HOVER.id == null) return;
   MUN_HOVER.id = null;
   if (MUN_HOVER.pop) MUN_HOVER.pop.remove();
-  if (MUN_HOVER.map) MUN_HOVER.map.getCanvas().style.cursor = '';
+  if (MUN_HOVER.map) { MUN_HOVER.map.getCanvas().style.cursor = ''; refreshMunLinks(MUN_HOVER.map); }
 }
 
 // ---- Symbology: APP-6 (2525C via milsymbol) or NTDS (naval tactical display shapes) --------
@@ -874,7 +900,7 @@ async function startSim(map) {
       }
       if (!map.getSource('munitions')) { try { addMunitions(map); } catch { /* style not parsed yet */ } }
       const mf = munitionFeatures(f);
-      if (map.getSource('munitions')) { map.getSource('munitions').setData(mf.points); map.getSource('mun_tails').setData(mf.tails); }
+      if (map.getSource('munitions')) { map.getSource('munitions').setData(mf.points); map.getSource('mun_tails').setData(mf.tails); map.getSource('mun_links').setData(mf.links); }
       if (MUN_HOVER.id != null) munitionHoverRefresh(map);
       drawDamage(map, f);
       STALK.feats = [uf.features, ff.features, cf.points.features];
@@ -1502,6 +1528,8 @@ function drawGnss(v) {
   if (!map || !map.getSource) return;
   const fc = (a) => ({ type: 'FeatureCollection', features: a });
   const zones = [], lines = [], cells = [], units = [];
+  // Lot 3.14 (03/12/2026): the legend says so when the scenario has no jamming source at all.
+  GNSS.none = !!v && !!v.enabled && !v.zones.length && !v.cells.length;
   if (v && v.enabled) {
     for (const z of v.zones) {
       const c = GNSS_COL[z.kind] || GNSS_COL[1];
@@ -2908,6 +2936,7 @@ async function attackWithItems(c, id) {
 // marks for the capabilities lost (radar, weapons, mobility, fire), wrecks crossed out and fading
 // for two minutes, the battle damage assessment under the contacts the player's fire struck.
 const DAMAGE = { status: null, timer: null };
+const BDA_MEM = new Map();   // contact → last place seen, level, tick of the hit, tick the contact was lost
 const HEALTH_C = ['#c9483f', '#d98a3a', '#d6b84a', '#5fa36a'];
 const healthColour = (left) => HEALTH_C[left >= 0.75 ? 3 : left >= 0.5 ? 2 : left >= 0.25 ? 1 : 0];
 
@@ -3018,9 +3047,26 @@ function drawDamage(map, f) {
     wrecks.push({ type: 'Feature', properties: { i: wreckImage(map, w.own), op: Math.max(0.15, 1 - age) }, geometry: { type: 'Point', coordinates: [w.lon, w.lat] } });
   }
   const cpos = new Map(f.contacts.map((c) => [c.contact, c]));
+  // Lot 3.16 (03/12/2026): an assessment whose contact is no longer drawn as a point (lost, bearing
+  // only, or older than 10 min) stays where it was last seen, grey, with a lost-contact mark and the
+  // time of the hit, and fades out over 5 minutes, like the wrecks.
+  const hz = (h) => fmtClock(h).split(' ')[0];
   for (const b of v.bda) {
     const c = cpos.get(b.contact);
-    if (c) bda.push({ type: 'Feature', properties: { t: t(`bda.${b.level}`), l: b.level }, geometry: { type: 'Point', coordinates: [c.lon, c.lat] } });
+    const mem = BDA_MEM.get(b.contact);
+    if (!mem || mem.level !== b.level) BDA_MEM.set(b.contact, { level: b.level, hit: f.tick, lon: c ? c.lon : mem && mem.lon, lat: c ? c.lat : mem && mem.lat, lost: null });
+    const m = BDA_MEM.get(b.contact);
+    const shown = c && !c.passive && c.age <= 600;
+    if (shown) {
+      m.lon = c.lon; m.lat = c.lat; m.lost = null;
+      bda.push({ type: 'Feature', properties: { t: t(`bda.${b.level}`), l: b.level, op: 1 }, geometry: { type: 'Point', coordinates: [c.lon, c.lat] } });
+      continue;
+    }
+    if (m.lon == null) continue;
+    if (m.lost == null) m.lost = f.tick;
+    const age = (f.tick - m.lost) / 30000;
+    if (age > 1) continue;
+    bda.push({ type: 'Feature', properties: { t: `⊘ ${t(`bda.${b.level}`)} · ${hz(m.hit)}`, l: 'lost', op: Math.max(0.2, 1 - age) }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } });
   }
   try {
     if (!map.getSource('dmg_bars')) {
@@ -3035,7 +3081,8 @@ function drawDamage(map, f) {
       map.addLayer({ id: 'dmg_marks', type: 'symbol', source: 'dmg_marks', layout: { 'icon-image': ['get', 'i'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
         'icon-anchor': 'left', 'icon-offset': [14, -10], 'icon-size': sym(1) } });
       map.addLayer({ id: 'bda', type: 'symbol', source: 'bda', layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.6], 'text-anchor': 'top',
-        'text-allow-overlap': true }, paint: { 'text-color': ['match', ['get', 'l'], 'destroyed', '#e06b5f', 'damaged', '#e8a24a', '#d6c46a'], 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 1.2 } });
+        'text-allow-overlap': true }, paint: { 'text-color': ['match', ['get', 'l'], 'destroyed', '#e06b5f', 'damaged', '#e8a24a', 'lost', '#9aa0a6', '#d6c46a'], 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 1.2,
+        'text-opacity': ['coalesce', ['get', 'op'], 1] } });
     }
     // Only what changed goes to the map (a new GeoJSON is re-tiled by the map worker).
     const put = (id, a) => { const k = JSON.stringify(a); if (DAMAGE[id] === k) return; DAMAGE[id] = k; map.getSource(id).setData(fc(a)); };
@@ -3960,7 +4007,7 @@ function drawEditor(map, features) {
       map.addLayer({ id: 'editor_trial', type: 'line', source: 'editor_ov', filter: ['==', ['get', 'k'], 'trial'], paint: { 'line-color': colour, 'line-width': 1.6, 'line-opacity': 0.75 } });
       // Lot ED1: the route of a unit to its destination, thin and dashed.
       map.addLayer({ id: 'editor_route', type: 'line', source: 'editor_ov', filter: ['==', ['get', 'k'], 'route'], paint: { 'line-color': colour, 'line-width': 1.2, 'line-dasharray': [2, 2], 'line-opacity': 0.8 } });
-      map.addLayer({ id: 'editor_pt', type: 'circle', source: 'editor_ov', filter: ['==', ['geometry-type'], 'Point'],
+      map.addLayer({ id: 'editor_pt', type: 'circle', source: 'editor_ov', filter: ['all', ['==', ['geometry-type'], 'Point'], ['!=', ['get', 'k'], 'range_lbl']],
         paint: { 'circle-radius': ['match', ['get', 'k'], 'base', 5, 'formation', 7, 'trial_end', 3, 6], 'circle-color': colour, 'circle-stroke-color': ['case', ['==', ['get', 'on'], 1], '#ffffff', '#000'], 'circle-stroke-width': ['case', ['==', ['get', 'on'], 1], 2.5, 1], 'circle-opacity': ['case', ['==', ['get', 'dead'], 1], 0.35, 0.85] } });
       map.addLayer({ id: 'editor_lbl', type: 'symbol', source: 'editor_ov',
         layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-allow-overlap': false },

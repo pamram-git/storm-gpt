@@ -90,6 +90,34 @@ fn formation_vehicles(base: &storm_data::Base, key: &str) -> (usize, &'static st
     (n, if air { "Air" } else if sea { "Surface" } else { "Ground" })
 }
 
+/// One line of a formation's composition (point 21.1): a platform or a sub-formation, how many,
+/// and for a sub-formation its own lines.
+#[derive(serde::Serialize)]
+pub struct TreeLine { key: String, name: String, count: usize, sub: bool, lines: Vec<TreeLine> }
+
+fn formation_lines(base: &storm_data::Base, key: &str, depth: usize) -> Vec<TreeLine> {
+    let Some(f) = base.formations.iter().find(|f| f.key == key) else { return Vec::new() };
+    let mut out: Vec<TreeLine> = Vec::new();
+    for m in &f.members {
+        let (k, sub) = match m { storm_data::Member::Platform(p) => (p.clone(), false), storm_data::Member::Formation(s) => (s.clone(), true), storm_data::Member::Other(_) => continue };
+        // Members come one per element: the same key in a row is counted.
+        if let Some(last) = out.last_mut().filter(|l| l.key == k && l.sub == sub) { last.count += 1; continue; }
+        let name = if sub { base.formations.iter().find(|x| x.key == k).map(|x| tx(&x.name)).unwrap_or_else(|| k.clone()) }
+            else { base.platform(&k).map(|p| tx(&p.name)).unwrap_or_else(|| k.clone()) };
+        let lines = if sub && depth < 8 { formation_lines(base, &k, depth + 1) } else { Vec::new() };
+        out.push(TreeLine { key: k, name, count: 1, sub, lines });
+    }
+    out
+}
+
+/// Composition of a base formation, sub-formations unfolded (point 21.1, 03/12/2026): the editor
+/// shows the companies of a battalion and what they hold.
+#[tauri::command(async)]
+pub fn editor_formation_tree(sim: tauri::State<'_, Sim>, key: String) -> Result<Vec<TreeLine>, String> {
+    let base = sim.base().ok_or("engine not running")?;
+    Ok(formation_lines(&base, &key, 0))
+}
+
 /// Platforms (by name or class), formations (by name or nation) or weapons (by name or kind, lot
 /// P10.98) of the base, 60 at most (`limit`, up to 400, for the catalogue of lot ED1); platforms
 /// of a `nation` only when one is given.
@@ -128,17 +156,20 @@ pub fn editor_search(sim: tauri::State<'_, Sim>, what: String, query: String, do
             }
             // Lot P16.7: the named ships of the class, by their name or pennant (searching
             // "Terrible" finds Le Terrible of the Triomphant class); all of them when the class
-            // itself matches.
-            if !q.is_empty() {
+            // itself matches. Point 16.3 (03/12/2026): also with the nation or domain filters alone
+            // and no search, so that a class can be unfolded without naming its ships; the ships
+            // then do not count against the limit, which bounds the classes.
+            let filtered = domain.is_some() || nation.is_some();
+            if !q.is_empty() || filtered {
                 for h in hulls {
                     if !class_hit && !h.name.to_lowercase().contains(&q) && !h.pennant.to_lowercase().contains(&q) { continue; }
                     let mut detail = format!("{} · {}", tx(&p.name), p.nations.join(" "));
                     if !h.pennant.is_empty() { detail = format!("{} · {detail}", h.pennant); }
                     out.push(Found { key: p.key.clone(), name: h.name.clone(), domain: dom.clone(), detail, hull: Some(h.name.clone()), nations: p.nations.clone() });
-                    if out.len() >= cap { break; }
+                    if !q.is_empty() && out.len() >= cap { break; }
                 }
             }
-            if out.len() >= cap { break; }
+            if out.iter().filter(|f| !q.is_empty() || f.hull.is_none()).count() >= cap { break; }
         }
     }
     Ok(out)
@@ -255,7 +286,12 @@ pub fn editor_save(sim: tauri::State<'_, Sim>, data: serde_json::Value, file: St
 /// the farthest sensor that locates (radar, sonar, sight, infrared; not the ESM, which only gives
 /// a bearing) and the farthest weapon (launchers, stores, direct fire; not the decoys).
 #[derive(serde::Serialize, Default)]
-pub struct Reach { sensor_km: f64, weapon_km: f64 }
+pub struct Reach {
+    sensor_km: f64,
+    weapon_km: f64,
+    /// Point 15.8 (03/12/2026): weapon reach by target domain (air, surface, land, subsurface).
+    weapon_dom_km: [f64; 4],
+}
 
 #[tauri::command(async)]
 pub fn editor_ranges(sim: tauri::State<'_, Sim>, platform: String) -> Result<Reach, String> {
@@ -277,11 +313,15 @@ fn reach(base: &storm_data::Base, platform: &str) -> Result<Reach, String> {
         if let Some(a) = e.arsenal(u.id) {
             let ids = a.launchers.iter().map(|x| x.weapon).chain(a.stores.iter().map(|x| x.weapon));
             for w in ids {
-                if let Some(m) = e.weapon_model(w) && m.kind != storm_core::engine::weapons::WeaponKind::Decoy { r.weapon_km = r.weapon_km.max(m.range_max.iter().copied().fold(0.0, f64::max) / 1000.0); }
+                if let Some(m) = e.weapon_model(w) && m.kind != storm_core::engine::weapons::WeaponKind::Decoy {
+                    r.weapon_km = r.weapon_km.max(m.range_max.iter().copied().fold(0.0, f64::max) / 1000.0);
+                    for (d, x) in m.range_max.iter().enumerate() { r.weapon_dom_km[d] = r.weapon_dom_km[d].max(x / 1000.0); }
+                }
             }
         }
         if let Some(v) = e.vehicle(u.id) {
-            for g in &v.guns { if let Some(m) = e.direct_model(g.model) { r.weapon_km = r.weapon_km.max(m.range / 1000.0); } }
+            // Direct fire of a land vehicle: counted against land targets.
+            for g in &v.guns { if let Some(m) = e.direct_model(g.model) { r.weapon_km = r.weapon_km.max(m.range / 1000.0); r.weapon_dom_km[2] = r.weapon_dom_km[2].max(m.range / 1000.0); } }
         }
     }
     Ok(r)

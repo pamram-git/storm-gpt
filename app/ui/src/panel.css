@@ -677,3 +677,10 @@ a.dblink:hover{color:var(--act)}
 #dbsheet .dbrings li i{flex:none;width:14px;height:0;border-top:2px solid;transform:translateY(-4px)}
 #dbsheet .dbrings li b{font-weight:600;font-variant-numeric:tabular-nums;min-width:52px}
 #dbsheet .dbrings li span{color:var(--t3)}
+
+/* Point 21.1 (03/12/2026): composition of a base formation in the editor. */
+.ftree { margin: 4px 0 6px; font-size: 12px; }
+.ftree .lab { margin-bottom: 2px; }
+.ftree-l { line-height: 1.5; color: var(--t1); }
+.ftree-l.sub { color: var(--t1); font-weight: 600; }
+.ftree-l b { display: inline-block; min-width: 2.6em; text-align: right; margin-right: 4px; font-weight: 600; }

@@ -82,6 +82,17 @@ function edDuplicate(data, idx) {
 }
 
 /** Removes units and the references to their names in missions and objectives. */
+/** Point 15.5 (03/12/2026): the selection holds unit indices (numbers) and formations or bases
+ *  ('f:<index>', 'b:<index>'). Formations and bases of a selection, as [array, index]. */
+function edSelOthers(sel) {
+  const out = [];
+  for (const x of sel) { const m = /^([fb]):(\d+)$/.exec(String(x)); if (m) out.push([m[1] === 'f' ? 'formation' : 'base', Number(m[2])]); }
+  return out;
+}
+/** Deletes the selected formations and bases (highest index first, so the others keep theirs). */
+function edDeleteOthers(data, sel) {
+  for (const [arr, i] of edSelOthers(sel).sort((a, b) => b[1] - a[1])) if (data[arr]) data[arr].splice(i, 1);
+}
 function edDelete(data, idx) {
   const gone = new Set(idx.map((i) => data.unit[i] && data.unit[i].name));
   data.unit = (data.unit || []).filter((_, i) => !idx.includes(i));
@@ -93,7 +104,8 @@ function edDelete(data, idx) {
 
 /** Moves the selected units so that their centre comes to (lat, lon); destinations follow. */
 function edMoveTo(data, idx, lat, lon) {
-  const src = idx.map((i) => data.unit[i]).filter(Boolean);
+  const src = idx.filter((i) => typeof i === 'number').map((i) => data.unit[i])
+    .concat(edSelOthers(idx).map(([arr, i]) => (data[arr] || [])[i])).filter(Boolean);
   const c = edCentre(src);
   if (!c) return;
   edShift(src, lat - c.lat, lon - c.lon);
@@ -129,4 +141,4 @@ const EDKEYS = { fn: null };
 /** What the next click on the map pastes: the clipboard or a template. */
 const EDPASTE = { what: null };
 
-if (typeof module !== 'undefined') module.exports = { EDHIST, edHistPush, edHistReset, edGroupOf, edUniqueName, edPack, edUnpack, edDuplicate, edDelete, edMoveTo, edShift, edCentre };
+if (typeof module !== 'undefined') module.exports = { EDHIST, edHistPush, edHistReset, edGroupOf, edUniqueName, edPack, edUnpack, edDuplicate, edDelete, edDeleteOthers, edSelOthers, edMoveTo, edShift, edCentre };

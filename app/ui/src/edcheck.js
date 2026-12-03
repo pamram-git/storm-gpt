@@ -91,7 +91,17 @@ function edRangeFeatures(d, idx, invoke, done) {
     if (!r) continue;
     const s = edckSide(u.side);
     if (r.sensor_km > 0) f.push({ type: 'Feature', properties: { k: 'range', r: 'sensor', s, t: '' }, geometry: { type: 'LineString', coordinates: edRing(u.lat, u.lon, r.sensor_km) } });
-    if (r.weapon_km > 0) f.push({ type: 'Feature', properties: { k: 'range', r: 'weapon', s, t: '' }, geometry: { type: 'LineString', coordinates: edRing(u.lat, u.lon, r.weapon_km) } });
+    // Point 15.8 (03/12/2026): one weapon circle per target domain, labelled at its north; the
+    // domains that share a reach share a circle.
+    const doms = r.weapon_dom_km || [];
+    const byR = new Map();
+    ['air', 'surface', 'terre', 'sous-marin'].forEach((k, j) => { const km = doms[j] || 0; if (km > 0) { const key = km.toFixed(1); byR.set(key, [...(byR.get(key) || []), k]); } });
+    if (!byR.size && r.weapon_km > 0) byR.set(r.weapon_km.toFixed(1), []);
+    for (const [km, ks] of byR) {
+      const ring = edRing(u.lat, u.lon, Number(km));
+      f.push({ type: 'Feature', properties: { k: 'range', r: 'weapon', s, t: '' }, geometry: { type: 'LineString', coordinates: ring } });
+      if (ks.length) f.push({ type: 'Feature', properties: { k: 'range_lbl', s, t: ks.map((k) => (typeof t === 'function' ? t(`ed.dom_${k}`) : k)).join(' · ') }, geometry: { type: 'Point', coordinates: ring[0] } });
+    }
   }
   return f;
 }

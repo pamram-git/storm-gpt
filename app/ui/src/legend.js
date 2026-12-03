@@ -88,6 +88,7 @@ const LEGEND = {
       rows.push(`<div>${cs.map((c) => this.swatch(kind, c)).join('')} ${escHtml(t(key))}</div>`);
     }
     if (typeof WXF !== 'undefined') rows.push(...WXF.legendRows(this.swatch.bind(this)));
+    if (typeof GNSS !== 'undefined' && GNSS.on && GNSS.none) rows.push(`<div class="lg-note">${escHtml(t('lg.gnss_none'))}</div>`);
     if (typeof RANGES !== 'undefined' && RANGES.on) rows.push(`<div class="lg-note">${escHtml(t('lg.ranges'))}</div>`);
     const html = `<div class="lg-head">${escHtml(t('lg.title'))}<span>${this.open ? '▾' : '▸'}</span></div>${this.open ? rows.join('') : ''}`;
     if (!force && html === this.last && !this.el.hidden) return;
