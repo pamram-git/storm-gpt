@@ -19,7 +19,7 @@ use crate::situation::{dist, dom_index, Situation};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use storm_core::engine::ai::{Level, SideView, Thought};
-use storm_core::engine::missions::{MissionKind, MissionState, ObjectiveKind, Zone};
+use storm_core::engine::missions::{ChainLink, LinkOn, MissionKind, MissionLinks, MissionRec, MissionState, ObjectiveKind, Zone};
 use storm_core::engine::sense::{AIR, LAND, SUBSURFACE, SURFACE};
 use storm_core::engine::{Command, Motion, Task, UnitId};
 use storm_core::time::{Tick, TICK_S};
@@ -171,10 +171,11 @@ impl Staff {
         let ours: BTreeSet<u32> = self.tasks.values().copied().collect();
         // Units the commander may use: alive, in none of the scenario's missions.
         let mut free: BTreeSet<UnitId> = own.keys().copied().filter(|id| view.mission_of(*id).is_none_or(|m| ours.contains(&m))).collect();
-        // Units already in our active missions stay there.
+        // Units already in our active missions stay there, and those held for our waiting ones
+        // (point 7.4: held by design until their trigger fires).
         let mut busy: BTreeSet<UnitId> = BTreeSet::new();
         for mid in self.tasks.values() {
-            if let Some(m) = missions.get(mid) && m.state == MissionState::Active { busy.extend(m.legs.keys().copied()); }
+            if let Some(m) = missions.get(mid) && matches!(m.state, MissionState::Active | MissionState::Waiting) { busy.extend(m.legs.keys().copied()); }
         }
         free.retain(|id| !busy.contains(id));
         let main = self.plan.main.and_then(|m| sectors.iter().find(|s| s.objective == m));
@@ -283,31 +284,70 @@ impl Staff {
         }
 
         // ---- Reconcile: cancel what is no longer wanted, keep what runs, create or repair the rest.
+        // Point 7.4: a waiting mission whose trigger can still fire is under way like an active one
+        // (never unmanned, failed nor useless); one whose trigger can no longer fire is dead.
+        let live = |m: &MissionRec| m.state == MissionState::Active || (m.state == MissionState::Waiting && view.link_can_fire(m.id));
         let keys: BTreeSet<String> = want.iter().map(|w| w.0.clone()).collect();
         let stale: Vec<(String, u32)> = self.tasks.iter().filter(|(k, _)| !keys.contains(*k)).map(|(k, v)| (k.clone(), *v)).collect();
         for (k, mid) in stale {
-            let active = missions.get(&mid).is_some_and(|m| m.state == MissionState::Active);
-            // A strike under way is left to finish (it ends by itself when it finds nothing).
+            let active = missions.get(&mid).is_some_and(|m| live(m));
+            let open = missions.get(&mid).is_some_and(|m| matches!(m.state, MissionState::Active | MissionState::Waiting));
+            // A strike under way is left to finish (it ends by itself when it finds nothing), and
+            // so is a strike package waiting for its suppression.
             if active && ["strk:", "sead:", "esc:", "opp:"].iter().any(|p| k.starts_with(p)) { continue; }
             self.tasks.remove(&k);
-            if active {
+            if open {
                 th.cancel.push(mid);
                 for u in missions[&mid].legs.keys() { free.insert(*u); busy.remove(u); }
-                th.decisions.push((Level::Operational, msg("ai.mission_cancelled", &[&missions[&mid].name])));
+                let m = missions[&mid];
+                let cause = m.links.cancel_with.and_then(|c| missions.get(&c)).filter(|c| matches!(c.state, MissionState::Failed | MissionState::Cancelled));
+                th.decisions.push((Level::Operational, match cause {
+                    _ if active => msg("ai.mission_cancelled", &[&m.name]),
+                    Some(c) => msg("ai.link_cancelled", &[&m.name, &c.name]),
+                    None => msg("ai.link_dead", &[&m.name]),
+                }));
             }
         }
         let mut taken: BTreeSet<UnitId> = BTreeSet::new();
         let mut strike_id: BTreeMap<u32, u32> = BTreeMap::new();
+        // Point 7.4: the suppression of each sector (under way or new), the links and names of the
+        // missions made now, the strike and SEAD missions made now by sector and trigger, the
+        // escorts made now with their lead.
+        let mut sead_id: BTreeMap<u32, u32> = BTreeMap::new();
+        let mut new_links: BTreeMap<u32, MissionLinks> = BTreeMap::new();
+        let mut names: BTreeMap<u32, String> = BTreeMap::new();
+        let mut packages: BTreeMap<(u32, Option<u32>), Vec<u32>> = BTreeMap::new();
+        let mut escorts: Vec<(u32, u32)> = Vec::new();
+        let sector_of = |key: &str| -> Option<u32> { key.split(':').nth(1).and_then(|o| o.parse().ok()) };
         for (key, kind, units, size) in want {
-            let running = self.tasks.get(&key).and_then(|m| missions.get(m)).is_some_and(|m| m.state == MissionState::Active);
-            if running {
-                if let Some(o) = key.strip_prefix("strk:") { strike_id.insert(o.parse().unwrap_or(0), self.tasks[&key]); }
+            let current = self.tasks.get(&key).and_then(|m| missions.get(m));
+            if current.is_some_and(|m| live(m)) {
+                let id = self.tasks[&key];
+                if key.starts_with("strk:") { strike_id.insert(sector_of(&key).unwrap_or(0), id); }
+                if key.starts_with("sead:") { sead_id.insert(sector_of(&key).unwrap_or(0), id); }
                 continue;
             }
             let routine = key.starts_with("rec:");
-            if let Some(old) = self.tasks.get(&key).and_then(|m| missions.get(m)).filter(|_| !routine) {
-                let how = match old.state { MissionState::Failed => "ai.mission_failed", MissionState::Done => "ai.mission_done", _ => "ai.mission_stopped" };
-                th.decisions.push((Level::Operational, msg(how, &[&old.name])));
+            if let Some(old) = current.filter(|_| !routine) {
+                let cause = old.links.cancel_with.and_then(|c| missions.get(&c)).filter(|c| matches!(c.state, MissionState::Failed | MissionState::Cancelled));
+                let text = match (old.state, cause) {
+                    (MissionState::Failed, _) => msg("ai.mission_failed", &[&old.name]),
+                    (MissionState::Done, _) => msg("ai.mission_done", &[&old.name]),
+                    // Cancelled with the mission it was linked to (or about to be, when the commander
+                    // sees it first): repaired as a failed one.
+                    (MissionState::Cancelled | MissionState::Waiting, Some(c)) => {
+                        if old.state == MissionState::Waiting { th.cancel.push(old.id); for u in old.legs.keys() { free.insert(*u); busy.remove(u); } }
+                        msg("ai.link_cancelled", &[&old.name, &c.name])
+                    }
+                    // Waiting for a trigger that can no longer fire: cancelled, then replaced.
+                    (MissionState::Waiting, None) => {
+                        th.cancel.push(old.id);
+                        for u in old.legs.keys() { free.insert(*u); busy.remove(u); }
+                        msg("ai.link_dead", &[&old.name])
+                    }
+                    _ => msg("ai.mission_stopped", &[&old.name]),
+                };
+                th.decisions.push((Level::Operational, text));
             }
             let zone = kind.zone().unwrap_or(Zone { lat: 0.0, lon: 0.0, radius: 0.0 });
             let mut gnss_note: Option<&str> = None;
@@ -343,7 +383,8 @@ impl Staff {
             self.next_id += 1;
             let id = u32::from(side) << 24 | 0x80_0000 | self.next_id;
             let name = format!("{}-{}", kind.code(), self.next_id);
-            if let Some(o) = key.strip_prefix("strk:") { strike_id.insert(o.parse().unwrap_or(0), id); }
+            if key.starts_with("strk:") { strike_id.insert(sector_of(&key).unwrap_or(0), id); }
+            if key.starts_with("sead:") { sead_id.insert(sector_of(&key).unwrap_or(0), id); }
             // Reconnaissance flights follow one another: only the first is logged.
             if !(routine && self.tasks.contains_key(&key)) {
                 let n = chosen.len();
@@ -353,12 +394,53 @@ impl Staff {
                 }));
                 if let Some(k) = gnss_note.filter(|k| !k.is_empty()) { th.decisions.push((Level::Operational, msg(k, &[&name]))); }
             }
+            // ---- Links (point 7.4), set at the headquarters in the same second as the mission.
+            let name_of = |m: u32| names.get(&m).cloned().or_else(|| missions.get(&m).map(|x| x.name.clone())).unwrap_or_default();
+            let mut links = MissionLinks::default();
+            // The doctrine's suppression before the strike: the strike leaves some minutes after
+            // its SEAD has ended, and is cancelled with it.
+            if key.starts_with("strk:") && let Some(&sead) = sector_of(&key).and_then(|o| sead_id.get(&o)) {
+                let delay = Tick((tu.d.strike_after_sead_min.max(0.0) * 60.0 / TICK_S).round() as u64);
+                links.after = Some(ChainLink { mission: sead, on: LinkOn::Ended, delay, take_units: false });
+                links.cancel_with = Some(sead);
+                th.decisions.push((Level::Operational, msg("ai.link_after_sead", &[&name, &name_of(sead), &format!("{:.0}", tu.d.strike_after_sead_min)])));
+            }
+            // An escort waits with its lead (it would end at once with a lead not yet started).
+            if let MissionKind::Escort { lead } = kind {
+                let waits = new_links.get(&lead).and_then(|l| l.after)
+                    .or_else(|| missions.get(&lead).filter(|m| m.state == MissionState::Waiting).and_then(|m| m.links.after));
+                if let Some(a) = waits {
+                    links.after = Some(a);
+                    links.cancel_with = Some(lead);
+                    th.decisions.push((Level::Operational, msg("ai.link_escort", &[&name, &name_of(lead)])));
+                }
+                escorts.push((id, lead));
+            }
+            // Strike and SEAD missions of a sector made in this cycle and leaving together share a
+            // coordination group (below); an opportunity strike belongs to the main sector it lies in.
+            if matches!(kind, MissionKind::Strike { .. } | MissionKind::Sead { .. }) {
+                let sector = if key.starts_with("opp:") { main.filter(|m| around(&m.zone).dist(zone.lat, zone.lon) <= around(&m.zone).radius).map(|m| m.objective) } else { sector_of(&key) };
+                if let Some(o) = sector { packages.entry((o, links.after.map(|a| a.mission))).or_default().push(id); }
+            }
+            if !links.is_empty() { th.links.push((id, links)); new_links.insert(id, links); }
+            names.insert(id, name.clone());
             th.missions.push((id, name, kind));
             for u in &chosen {
                 th.orders.push(Command::AssignMission { unit: *u, mission: id });
                 taken.insert(*u);
             }
             self.tasks.insert(key, id);
+        }
+        // ---- Coordination groups (point 7.4): one per sector, named after it; the escort of a
+        // coordinated strike joins its group.
+        for ((o, _), ids) in packages.iter().filter(|(_, ids)| ids.len() >= 2) {
+            let Some(s) = sectors.iter().find(|s| s.objective == *o) else { continue };
+            let group = format!("ia:{}", s.name);
+            let mut members: Vec<u32> = ids.clone();
+            members.extend(escorts.iter().filter(|(_, l)| ids.contains(l)).map(|(e, _)| *e));
+            for m in &members { th.coord.push((*m, group.clone())); }
+            let list = members.iter().filter_map(|m| names.get(m).cloned()).collect::<Vec<_>>().join(", ");
+            th.decisions.push((Level::Operational, msg("ai.link_coord", &[&group, &list])));
         }
         // ---- Aircraft with nothing to do wait at their base (they would fly until dry).
         for id in free.iter() {

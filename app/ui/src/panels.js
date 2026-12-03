@@ -241,8 +241,13 @@ function Todo() {
   if (!rows) return html`<div class="pane"></div>`;
   const items = [];
   // A mission of the player with no unit left, or never manned (lot P9.4).
+  // Point 7.4: a waiting mission is not unmanned (its units may come from the mission it waits
+  // for); only one whose trigger can no longer fire needs the player.
   for (const m of (plans ? plans.missions : []).filter((x) => x.state === 'active' && !x.units.length)) {
     items.push({ r: { id: -m.id, name: m.name, mission: m }, k: 'nomeans', text: t(m.had ? 'todo.mission_lost' : 'todo.mission_empty') });
+  }
+  for (const m of (plans ? plans.missions : []).filter((x) => x.state === 'waiting' && !x.can_fire)) {
+    items.push({ r: { id: -m.id, name: m.name, mission: m }, k: 'nomeans', text: t('todo.mission_dead') });
   }
   for (const r of rows) {
     if (!r.alive) continue;
@@ -274,7 +279,58 @@ const MISSION_KINDS = [['air_patrol', 'air'], ['sweep', 'air'], ['strike', 'air'
 const PLAYER_OBJ_KINDS = [['hold', true], ['take', true], ['deny', true], ['destroy', true], ['protect', false], ['endure', false]];
 const OBJ_DOMS = [['air', 'dom.air'], ['surface', 'dom.surface'], ['subsurface', 'dom.subsurface'], ['land', 'dom.ground']];
 const AIR_ALTS = [150, 1000, 3000, 6000, 9000];
-const STATE_KEY = { active: 'mission.active', done: 'mission.done', failed: 'mission.failed', cancelled: 'mission.cancelled' };
+const STATE_KEY = { active: 'mission.active', done: 'mission.done', failed: 'mission.failed', cancelled: 'mission.cancelled', waiting: 'mission.waiting' };
+const LINK_ONS = ['done', 'failed', 'ended'];
+const live = (m) => m.state === 'active' || m.state === 'waiting';
+
+/** Point 7.4: what a waiting mission waits for, in words. */
+function waitText(m, all) {
+  if (!m.after) return '';
+  const a = all.find((x) => x.id === m.after.mission);
+  const nm = a ? a.name : `#${m.after.mission}`;
+  if (!m.can_fire) return t('link.dead', nm);
+  return t('link.waits', nm, t(`link.on.${m.after.on}`)) + (m.after.delay_min > 0 ? t('link.then_min', fmtNum(m.after.delay_min, 0)) : '');
+}
+
+/** Point 7.4: badges of a mission's links: → the missions chained after it, ⇄ its group, ✕ if A. */
+function linkBadges(m, all) {
+  const next = all.filter((x) => x.after && x.after.mission === m.id && live(x));
+  const cw = m.cancel_with != null ? all.find((x) => x.id === m.cancel_with) : null;
+  return html`${next.map((x) => html`<span class="lk next" title=${t('link.tip_next')}>→ ${x.name}</span>`)}${m.coord ? html`<span class="lk grp" title=${t('link.tip_group')}>⇄ ${m.coord}</span>` : ''}${m.cancel_with != null ? html`<span class="lk cw" title=${t('link.tip_cancel')}>${t('link.badge_cancel', cw ? cw.name : `#${m.cancel_with}`)}</span>` : ''}`;
+}
+
+/** Point 7.4: link editing of one of the player's missions (chain, linked cancellation, group). */
+function LinkEdit({ m, all, groups }) {
+  const [after, setAfter] = useState(m.after ? m.after.mission : null);
+  const [on, setOn] = useState(m.after ? m.after.on : 'done');
+  const [delay, setDelay] = useState(m.after ? m.after.delay_min : 0);
+  const [take, setTake] = useState(m.after ? m.after.take_units : false);
+  const [cw, setCw] = useState(m.cancel_with);
+  const [coord, setCoord] = useState(m.coord || '');
+  const [err, setErr] = useState('');
+  // A mission under way that has or had units cannot start waiting for another (engine rule).
+  const fixed = m.state === 'active' && (m.units.length > 0 || m.had > 0);
+  const others = all.filter((x) => x.id !== m.id && (live(x) || x.id === after || x.id === cw));
+  const send = (links) => invoke('sim_mission_links', { seq: 0, id: m.id, ...links })
+    .then(() => setErr(t('link.applied', m.name))).catch((e) => setErr(String(e)));
+  const apply = () => send({ after: fixed ? (m.after ? m.after.mission : null) : after, on: fixed ? (m.after ? m.after.on : null) : on, delayMin: fixed ? (m.after ? m.after.delay_min : 0) : delay,
+    takeUnits: fixed ? (m.after ? m.after.take_units : false) : take, cancelWith: cw, coord: coord.trim() || null });
+  const clear = () => { setAfter(null); setCw(null); setCoord(''); send({ after: null, on: null, delayMin: null, takeUnits: null, cancelWith: null, coord: null }); };
+  const opt = (x) => html`<option value=${x.id}>${x.name}${x.state === 'active' || x.state === 'waiting' ? '' : ` (${t(STATE_KEY[x.state])})`}</option>`;
+  const dl = `lkg${m.id}`;
+  return html`<div class="links"><div class="lab">${t('link.title')}</div>
+    <div class="row"><span class="k">${t('link.after')}</span><select disabled=${fixed} value=${after ?? ''} onChange=${(e) => setAfter(e.target.value === '' ? null : Number(e.target.value))}>
+      <option value="">${t('link.none')}</option>${others.map(opt)}</select></div>
+    ${after != null ? html`<div class="row"><span class="k">${t('link.on')}</span><span class="seg">${LINK_ONS.map((k) => html`<button disabled=${fixed} class=${on === k ? 'on' : ''} title=${t(`link.on.${k}`)} onClick=${() => setOn(k)}>${t(`link.on.${k}`).replace(/ \(.*\)$/, '')}</button>`)}</span></div>
+      <div class="row"><span class="k">${t('link.delay')}</span><input type="number" min="0" step="5" disabled=${fixed} value=${delay} onInput=${(e) => setDelay(Math.max(0, Number(e.target.value) || 0))} /></div>
+      <div class="row"><label><input type="checkbox" disabled=${fixed} checked=${take} onChange=${(e) => setTake(e.target.checked)} /> ${t('link.take_units')}</label></div>` : ''}
+    <div class="row"><span class="k" title=${t('link.cancel_hint')}>${t('link.cancel_with')}</span><select value=${cw ?? ''} onChange=${(e) => setCw(e.target.value === '' ? null : Number(e.target.value))}>
+      <option value="">${t('link.none')}</option>${others.map(opt)}</select></div>
+    <div class="row"><span class="k" title=${t('link.coord_hint')}>${t('link.coord')}</span><input list=${dl} value=${coord} placeholder=${t('link.none')} onInput=${(e) => setCoord(e.target.value)} />
+      <datalist id=${dl}>${(groups || []).map((g) => html`<option value=${g} />`)}</datalist></div>
+    ${fixed ? html`<div class="row"><span class="hint">${t('link.active_note')}</span></div>` : ''}
+    <div class="row"><span class="seg"><button onClick=${apply}>${t('link.apply')}</button><button onClick=${clear}>${t('link.clear')}</button></span>${err ? html`<span class="hint">${err}</span>` : ''}</div></div>`;
+}
 const OBJ_STATUS = { pending: 'obj.pending', achieved: 'obj.achieved', failed: 'obj.failed' };
 
 function Missions() {
@@ -339,14 +395,14 @@ function Missions() {
       ghost.remove(); setOver(null);
       const mid = at(ev);
       const m = mid != null && v.missions.find((x) => x.id === mid);
-      if (m && m.state === 'active') each(ids, { kind: 'assign', mission: mid });
+      if (m && live(m)) each(ids, { kind: 'assign', mission: mid });
     };
     move(e);
     window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
   };
   const each = (ids, args) => { for (const unit of ids) invoke('sim_order', { seq: 0, unit, ...args }).catch(() => {}); };
   const name = (id) => { const m = ST.meta.get(id); return m ? m.name : `#${id}`; };
-  const list = v.missions.filter((m) => showOld || m.state === 'active');
+  const list = v.missions.filter((m) => showOld || live(m));
   function resupplyForm() {
     const bases = v.bases || [];
     if (bases.length < 2) return html`<div class="row"><span class="hint">${t('log.need_two_bases')}</span></div>`;
@@ -389,17 +445,20 @@ function Missions() {
       <span class="chip all" onMouseDown=${(e) => dragIds(e, sel)}>${t('mission.drag_all', sel.length)}</span>
       ${sel.slice(0, 6).map((id) => html`<span class="chip" onMouseDown=${(e) => dragIds(e, [id])}>${name(id)}</span>`)}${sel.length > 6 ? html`<span class="k">+${sel.length - 6}</span>` : ''}</div>` : ''}
     <div class="lab sect">${t('mission.list')}<label class="old"><input type="checkbox" checked=${showOld} onChange=${(e) => setShowOld(e.target.checked)} /> ${t('mission.show_ended')}</label></div>
-    ${list.length ? list.map((m) => html`<div key=${m.id} class=${`mission ${m.state}${m.units.length ? '' : ' empty'}${over === m.id ? ' dropping' : ''}`} data-mid=${m.id}>
+    ${list.length ? list.map((m) => html`<div key=${m.id} class=${`mission ${m.state}${m.units.length || m.state === 'waiting' ? '' : ' empty'}${over === m.id ? ' dropping' : ''}`} data-mid=${m.id}>
         <div class="top" onClick=${() => setOpen(open === m.id ? null : m.id)}>
           <b>${m.name}</b><span class="kind">${t(m.kind)}${m.alt != null ? ` · ${fmtAlt(m.alt)}` : ''}${m.lead != null ? ` · ${(v.missions.find((x) => x.id === m.lead) || {}).name || ''}` : ''}</span>
-          <span class="st">${t(STATE_KEY[m.state])} · ${t('mission.units', m.units.length)}</span></div>
+          <span class="st">${t(STATE_KEY[m.state])} · ${t('mission.units', m.units.length)}</span>
+          ${m.state === 'waiting' ? html`<span class=${`wait${m.can_fire ? '' : ' dead'}`}>${waitText(m, v.missions)}</span>` : ''}
+          ${m.after || m.coord || m.cancel_with != null || v.missions.some((x) => x.after && x.after.mission === m.id) ? html`<span class="lks">${linkBadges(m, v.missions)}</span>` : ''}</div>
         ${open === m.id ? html`<div class="body">
           ${m.units.length ? html`<ul>${m.units.map((id) => html`<li onClick=${() => { selectUnits([id]); centre([id]); }}>${name(id)}</li>`)}</ul>` : html`<div class="empty">${t('mission.no_units')}</div>`}
-          ${m.state === 'active' ? html`<div class="row">
+          ${live(m) ? html`<div class="row">
             <span class="seg"><button disabled=${!sel.length} onClick=${() => each(sel, { kind: 'assign', mission: m.id })}>${t('mission.add_selection', sel.length)}</button>
               <button disabled=${!m.units.length} onClick=${() => selectUnits(m.units)}>${t('mission.select_units')}</button>
               <button onClick=${() => tauri.event.emit('focus', { lon: m.lon, lat: m.lat }).catch(() => {})}>${t('rad.centre')}</button></span>
             <span class="cut fire"><button onClick=${() => invoke('sim_mission_cancel', { seq: 0, id: m.id }).catch((e) => report('cancel', e))}>${t('mission.cancel')}</button></span></div>` : ''}
+          ${live(m) ? html`<${LinkEdit} key=${`lk${m.id}`} m=${m} all=${v.missions} groups=${v.groups} />` : ''}
         </div>` : ''}</div>`)
       : html`<div class="empty">${t('mission.none')}</div>`}
     <div class="lab sect">${t('mission.objectives')}</div>
@@ -831,6 +890,8 @@ function Debrief() {
     return list.length ? list.map((o) => html`<div class="lrow"><span class="nm">${o.name}</span><span class="what">${OBJ_KIND(o.kind)} · ${t('deb.value', fmtNum(o.value))}</span><span class=${`lv ${o.status}`}>${status[o.status]}</span></div>`)
       : html`<div class="empty">${t('home.no_objective')}</div>`;
   };
+  // Share of units lost, [start, alive] (verdict without objectives: by the losses, lot 131).
+  const lossPct = ([all, alive]) => (all ? Math.round(100 * (all - alive) / all) : 0);
   let body;
   if (tab === 'result') {
     const [b, r] = v.score;
@@ -843,9 +904,13 @@ function Debrief() {
     body = html`${e.ended != null
         ? html`<div class="endbox"><b>${t('end.title')}</b> · ${fmtClock(e.ended)} · ${e.side != null ? t(e.reason, sideName(e.side)) : t(e.reason)}<div class="vd">${verdictText}</div></div>`
         : html`<p class="small">${planned}${rules.length ? ` · ${t('end.rules')} ${rules.join(' ; ')}` : ''}</p>`}
-      <div class="sums">
-        <div class="sum own"><span>${side(0)}</span><b>${fmtNum(b)}</b><small>${t('deb.alive', v.units[0][1], v.units[0][0])}</small></div>
-        <div class="sum foe"><span>${side(1)}</span><b>${fmtNum(r)}</b><small>${t('deb.alive', v.units[1][1], v.units[1][0])}</small></div></div>
+      ${v.objectives.length ? html`<div class="sums">
+        <div class="sum own"><span>${side(0)} · ${t('deb.score')}</span><b>${fmtNum(b)}</b><small>${t('deb.alive', v.units[0][1], v.units[0][0])}</small></div>
+        <div class="sum foe"><span>${side(1)} · ${t('deb.score')}</span><b>${fmtNum(r)}</b><small>${t('deb.alive', v.units[1][1], v.units[1][0])}</small></div></div>`
+      : html`<div class="sums">
+        <div class="sum own"><span>${side(0)} · ${t('deb.loss_share')}</span><b>${lossPct(v.units[0])} %</b><small>${t('deb.alive', v.units[0][1], v.units[0][0])}</small></div>
+        <div class="sum foe"><span>${side(1)} · ${t('deb.loss_share')}</span><b>${lossPct(v.units[1])} %</b><small>${t('deb.alive', v.units[1][1], v.units[1][0])}</small></div></div>
+        <p class="small">${t('deb.by_losses')}</p>`}
       ${verdict ? html`<p class="verdict">${t(verdict)}</p>` : null}
       ${e.political ? html`<p class="small">${t('deb.political', n0(e.political[0]), n0(e.political[1]))}</p>` : null}
       <div class="lab sect">${t('deb.obj_side', side(0))}</div>${objRows(0)}
@@ -932,11 +997,11 @@ function Options() {
     ${row('opt.stops_all', seg('autostop', '1', [['1', 'opt.on'], ['0', 'opt.off']]), t('opt.stops_note'))}
     ${(() => {
       // Kinds of event, stored together as in the Time menu (storm.stops).
-      const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, fuel: true, satellite: false, escalation: true, intrusion: true, gauge: true, geo_event: true, roe: true };
+      const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, mission_started: true, fuel: true, satellite: false, escalation: true, intrusion: true, gauge: true, geo_event: true, roe: true };
       let on = d; try { on = { ...d, ...(JSON.parse(OPTS.read('stops', 'null')) || {}) }; } catch { /* default */ }
       const off = OPTS.read('autostop', '1') === '0';
       const set = (k, v) => { OPTS.write('stops', JSON.stringify({ ...on, [k]: v })); redraw(); };
-      return ['contact', 'inbound', 'loss', 'severe', 'mission', 'fuel', 'satellite', 'escalation', 'intrusion', 'gauge', 'geo_event', 'roe'].map((k) => html`<div class=${`orow${off ? ' dim' : ''}`}><span class="ol sub">${t(`stop.kind.${k}`)}</span><span class="oc"><span class="seg">
+      return ['contact', 'inbound', 'loss', 'severe', 'mission', 'mission_started', 'fuel', 'satellite', 'escalation', 'intrusion', 'gauge', 'geo_event', 'roe'].map((k) => html`<div class=${`orow${off ? ' dim' : ''}`}><span class="ol sub">${t(`stop.kind.${k}`)}</span><span class="oc"><span class="seg">
         <button class=${on[k] ? 'on' : ''} disabled=${off} onClick=${() => set(k, true)}>${t('opt.on')}</button><button class=${on[k] ? '' : 'on'} disabled=${off} onClick=${() => set(k, false)}>${t('opt.off')}</button></span></span></div>`);
     })()}
     <div class="lab sect">${t('opt.end')}</div>
@@ -954,6 +1019,30 @@ function Options() {
 }
 
 // ---- Scenario editor (lot P9.10, screen S-06) ---------------------------------------------------
+/** Point 7.4: links of a scenario mission (keys after, after_on, after_delay_min, take_units,
+ *  cancel_with, coord). An absent or default value takes its key off, so that the file keeps
+ *  only what was set (the scenario reader accepts the French conditions too). */
+function edLinks(d, m, i, change, nbr, sel) {
+  const same = (d.mission || []).filter((x, j) => j !== i && sideOf(x.side) === sideOf(m.side) && x.name).map((x) => [x.name, x.name]);
+  const keep = (n) => (n && !same.some(([k]) => k === n) ? [[n, `${n} ?`]] : []);
+  const set = (k, v) => change((x) => { const y = x.mission[i]; if (v == null || v === '' || v === false || v === 0) delete y[k]; else y[k] = v; });
+  const ON = { reussie: 'done', 'réussie': 'done', echouee: 'failed', 'échouée': 'failed', terminee: 'ended', 'terminée': 'ended' };
+  const on = ON[m.after_on] || m.after_on || 'done';
+  const groups = [...new Set((d.mission || []).filter((x) => sideOf(x.side) === sideOf(m.side) && x.coord).map((x) => x.coord))];
+  const dl = `edg${i}`;
+  return html`<div class="lab sect wide">${t('ed.links')}</div>
+    ${sel('link.after', m.after || '', [['', t('link.none')], ...keep(m.after), ...same], (v) => change((x) => {
+      const y = x.mission[i];
+      if (v) y.after = v; else { delete y.after; delete y.after_on; delete y.after_delay_min; delete y.take_units; }
+    }))}
+    ${m.after ? sel('link.on', on, ['done', 'failed', 'ended'].map((k) => [k, t(`link.on.${k}`)]), (v) => set('after_on', v === 'done' && !m.after_on ? null : v)) : null}
+    ${m.after ? nbr('link.delay', m.after_delay_min || null, (v) => set('after_delay_min', v > 0 ? v : null)) : null}
+    ${m.after ? html`<label class="ck wide"><input type="checkbox" checked=${!!m.take_units} onChange=${(e) => set('take_units', e.target.checked)} />${t('link.take_units')}</label>` : null}
+    ${sel('link.cancel_with', m.cancel_with || '', [['', t('link.none')], ...keep(m.cancel_with), ...same], (v) => set('cancel_with', v))}
+    <label class="f" title=${t('link.coord_hint')}><span>${t('link.coord')}</span><input list=${dl} value=${m.coord || ''} onChange=${(e) => set('coord', e.target.value.trim())} />
+      <datalist id=${dl}>${groups.map((g) => html`<option value=${g} />`)}</datalist></label>`;
+}
+
 const ED_TABS = [['general', 'ed.tab_general'], ['forces', 'ed.tab_forces'], ['map', 'ed.tab_map'], ['objectives', 'ed.tab_objectives'], ['missions', 'ed.tab_missions'], ['timeline', 'ed.tab_timeline'], ['command', 'ed.tab_command'], ['file', 'ed.tab_file']];
 const OBJ_KINDS = ['tenir', 'prendre', 'interdire', 'detruire', 'proteger', 'durer'];
 const MIS_KINDS = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression', 'patrouille-navale', 'anti-sous-marine', 'attaque', 'defense', 'freinage', 'reconnaissance', 'ravitaillement'];
@@ -1703,7 +1792,12 @@ function Editor() {
       const others = (d.mission || []).filter((_, j) => j !== i).map((x) => [x.name, x.name]);
       return html`${head(key, m.name, `${t(sideOf(m.side) ? 'side.red' : 'side.blue')} · ${t(`ed.mis_${m.kind}`)} · ${(m.units || []).length} ${t('ed.units_short')}`, () => change((x) => { x.mission.splice(i, 1); }))}
         ${open === key ? html`<div class="grid body">
-          ${txt('ed.name', m.name, (v) => change((x) => { x.mission[i].name = v; }))}
+          ${txt('ed.name', m.name, (v) => change((x) => {
+            // Point 7.4: the other missions name this one (escort, chain, linked cancellation).
+            const old = x.mission[i].name;
+            for (const y of x.mission) { if (y.lead === old) y.lead = v; if (y.after === old) y.after = v; if (y.cancel_with === old) y.cancel_with = v; }
+            x.mission[i].name = v;
+          }))}
           ${sideSel(m.side, (v) => change((x) => { x.mission[i].side = v; }))}
           ${sel('ed.kind', m.kind, MIS_KINDS.map((k) => [k, t(`ed.mis_${k}`)]), (v) => change((x) => { x.mission[i].kind = v; }))}
           ${m.kind === 'ravitaillement' ? resupplyRows(m, i) : m.kind !== 'escorte' ? zoneBtns(`mission:${i}:zone`, m.zone) : sel('ed.lead', m.lead || '', [['', '—'], ...others], (v) => change((x) => { x.mission[i].lead = v; }))}
@@ -1712,6 +1806,8 @@ function Editor() {
           ${m.kind === 'frappe' ? html`<span class="f wide"><span>${t('ed.domains')}</span><span class="row">${['surface', 'terre'].map((k) => html`<label class="ck"><input type="checkbox" checked=${(m.domains || []).includes(k)} onChange=${(e) => change((x) => { const l = new Set(x.mission[i].domains || []); if (e.target.checked) l.add(k); else l.delete(k); x.mission[i].domains = [...l]; })} />${t(`ed.dom_${k}`)}</label>`)}</span></span>` : null}
           ${m.kind === 'freinage' ? posBtn(`mission:${i}:fallback`, m.fallback ? m.fallback.lat : null, m.fallback ? m.fallback.lon : null, 'zone', 'ed.fallback') : null}
           <span class="f wide"><span>${t('ed.units')}</span><span class="row wrap">${unitLabels(d, sideOf(m.side)).map((n) => html`<label class="ck"><input type="checkbox" checked=${(m.units || []).includes(n)} onChange=${(e) => change((x) => { const l = new Set(x.mission[i].units || []); if (e.target.checked) l.add(n); else l.delete(n); x.mission[i].units = [...l]; })} />${n}</label>`)}</span></span>
+          ${nbr('ed.delay', m.delay_min || null, (v) => change((x) => { if (v > 0) x.mission[i].delay_min = v; else delete x.mission[i].delay_min; }))}
+          ${edLinks(d, m, i, change, nbr, sel)}
         </div>` : null}`;
     });
     body = html`<div class="lab sect">${t('ed.missions')}<button class="mini" onClick=${() => change((x) => { (x.mission ||= []).push({ side: 'blue', name: `M-${(x.mission || []).length + 1}`, kind: 'patrouille-aerienne', zone: null, units: [], domains: [] }); setOpen(`mission:${x.mission.length - 1}`); })}>${t('ed.add')}</button></div>

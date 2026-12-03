@@ -33,11 +33,19 @@ function edLint(d) {
   if (!units.length && !(d.formation || []).length) add('warn', 'forces', null, t('ck.no_unit'));
   (d.mission || []).forEach((m, i) => {
     const key = `mission:${i}`, name = m.name || t('ed.unnamed');
-    if (!(m.units || []).length) add('warn', 'missions', key, t('ck.mission_empty', name));
+    // Point 7.4: a chained mission that takes the units of the one it waits for may have none.
+    if (!(m.units || []).length && !(m.after && m.take_units)) add('warn', 'missions', key, t('ck.mission_empty', name));
     for (const n of m.units || []) if (!labels.has(n)) { add('err', 'missions', key, t('ck.mission_ghost', name, n)); break; }
     if (!EDCK_NO_ZONE_MIS.includes(m.kind) && !m.zone) add('err', 'missions', key, t('ck.no_zone', name));
     if (m.kind === 'ravitaillement' && (!m.from || !m.to)) add('err', 'missions', key, t('ck.resupply_bases', name));
     if (m.kind === 'escorte' && !m.lead) add('err', 'missions', key, t('ck.escort_lead', name));
+    // Point 7.4: links name a mission of the same side; no loop (the engine says so too).
+    const mates = (d.mission || []).filter((x) => edckSide(x.side) === edckSide(m.side));
+    for (const r of [m.after, m.cancel_with]) if (r && !mates.some((x) => x.name === r)) add('err', 'missions', key, t('ck.link_unknown', name, r));
+    for (const f of ['after', 'cancel_with']) {
+      let cur = m[f], n = 0;
+      while (cur && n++ <= mates.length) { if (cur === m.name) { add('err', 'missions', key, t('ck.link_loop', name)); break; } const y = mates.find((x) => x.name === cur); cur = y && y[f]; }
+    }
   });
   (d.objective || []).forEach((o, i) => {
     const key = `objective:${i}`, name = o.name || t('ed.unnamed');

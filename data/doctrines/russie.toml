@@ -20,3 +20,6 @@ escort_size = 2
 sead_size = 2
 cap_alt = 8000.0
 strike_alt = 5000.0
+# Point 7.4: minutes between the end of a suppression mission and the strike chained after it
+# (used only when a suppression is planned; sead_first is false).
+strike_after_sead_min = 3.0

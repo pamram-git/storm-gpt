@@ -221,3 +221,135 @@ fn a_planning_commander_resumes_and_replays_bit_for_bit() {
     assert_eq!(a.fingerprint(), c.fingerprint());
     assert_eq!(a.decisions(), c.decisions());
 }
+
+// ---- Mission links (point 7.4): the AI reads and creates them ----
+
+use storm_core::engine::missions::{LinkOn, MissionKind, MissionLinks, MissionState, ChainLink};
+use storm_core::engine::weapons::{Arsenal, Launcher, WeaponKind, WeaponModel};
+
+fn jet() -> storm_core::flight::AirModel {
+    use storm_core::flight::{AirModel, BandInput, Wing};
+    const KT: f64 = 1852.0 / 3600.0;
+    let band = |lo: f64, hi: f64, s: [f64; 4], f: [f64; 4]| BandInput { lo, hi, has_flank: true, rows: (0..4).map(|i| (s[i] * KT, f[i] / 60.0)).collect() };
+    AirModel::fit(Wing::Fixed, &[band(0.0, 6000.0, [340.0, 470.0, 570.0, 660.0], [33.0, 41.0, 52.0, 170.0]),
+                                 band(6000.0, 14000.0, [340.0, 470.0, 540.0, 820.0], [22.0, 28.0, 35.0, 128.0])], Some(75_000.0), 9_000.0, 3_200.0, 8.0).unwrap()
+}
+
+/// A weapon reaching the domains of `range` (air, surface, land, subsurface).
+fn weapon(range: [f64; 4]) -> WeaponModel {
+    WeaponModel { name: "test weapon".into(), kind: WeaponKind::Missile, range_min: [500.0, 500.0, 500.0, 0.0], range_max: range, speed: 300.0, explosive: 50.0,
+        pok: [0.7; 4], needs_channel: false, kin: None, profile: storm_core::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 },
+        stage: None, seeker: None, lethal_radius: 10.0, decoy: None, cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 10.0, rcs: 0.1 }
+}
+
+/// Side 1 (AI) at 54.0° N 20.0° E: `strikers` strike aircraft and `fighters` fighters in the
+/// air (no home base), an objective of side 1 to take 150 km north. Returns the engine.
+fn air_world(seed: u64, strikers: u32, fighters: u32, objective: ObjectiveKind) -> Engine {
+    let mut e = Engine::new(seed);
+    let m = e.add_air_model(jet());
+    let ag = e.add_weapon_model(weapon([0.0, 60_000.0, 60_000.0, 0.0]));
+    let aa = e.add_weapon_model(weapon([80_000.0, 0.0, 0.0, 0.0]));
+    for k in 0..strikers + fighters {
+        let id = UnitId(200 + k);
+        let striker = k < strikers;
+        e.spawn(UnitSpec { id, side: 1, platform: if striker { 70 } else { 71 }, lat: (54.0 + 0.01 * f64::from(k)) * DEG, lon: 20.0 * DEG, alt: 5000.0, hdg: 0.0,
+                           max_speed: 300.0, motion: Motion::Air(m), spd: 200.0, fuel: 3200.0, home: None }).unwrap();
+        let w = if striker { ag } else { aa };
+        e.fit_weapons(id, Arsenal { launchers: vec![Launcher { weapon: w, ready: 4, capacity: 4, reserve: 0, cycle: 200, reload: 0, arcs: u16::MAX, next: Tick(0), loading: None, salvo: None }],
+                                    stores: vec![], channels: 0 }).unwrap();
+    }
+    e.add_objective(Objective { id: 1, side: 1, name: "Nord".into(), kind: objective, value: 10.0, phase: 1 }).unwrap();
+    e
+}
+
+fn log(e: &Engine) -> String { e.decisions().iter().map(|d| format!("{:>6} {}", d.tick.0 / 100, d.text)).collect::<Vec<_>>().join("\n") }
+
+fn of_kind(e: &Engine, side: u8, f: fn(&MissionKind) -> bool) -> Vec<storm_core::engine::missions::MissionRec> {
+    e.missions().values().filter(|m| m.side == side && f(&m.kind)).cloned().collect()
+}
+
+#[test]
+fn nato_chains_its_strike_after_the_suppression_and_holds_it_while_it_waits() {
+    // Methodical NATO commander: an enemy air defence and enemy aircraft known near the objective.
+    let z = Zone { lat: 55.35 * DEG, lon: 20.0 * DEG, radius: 5_000.0 };
+    let mut e = air_world(31, 6, 4, ObjectiveKind::Take { zone: z });
+    let intel = [Intel { lat: 55.35 * DEG, lon: 20.0 * DEG, domain: storm_core::engine::sense::LAND, count: 2, error: 1_000.0 },
+                 Intel { lat: 55.6 * DEG, lon: 20.5 * DEG, domain: AIR, count: 1, error: 5_000.0 }];
+    attach_with(&mut e, 1, Config::parse("otan", "methodique", "veteran").unwrap(), &intel);
+    e.run_until(Tick(100 * 5));
+    let sead = of_kind(&e, 1, |k| matches!(k, MissionKind::Sead { .. }));
+    let strike = of_kind(&e, 1, |k| matches!(k, MissionKind::Strike { .. }));
+    let escort = of_kind(&e, 1, |k| matches!(k, MissionKind::Escort { .. }));
+    assert_eq!((sead.len(), strike.len(), escort.len()), (1, 1, 1), "{}", log(&e));
+    let (s, k, x) = (&sead[0], &strike[0], &escort[0]);
+    // Strike after the SEAD has ended, 5 min later (doctrine), cancelled with it.
+    let want = MissionLinks { after: Some(ChainLink { mission: s.id, on: LinkOn::Ended, delay: Tick(5 * 60 * 100), take_units: false }), cancel_with: Some(s.id), coord: None };
+    assert_eq!(k.links, want);
+    assert_eq!((s.state, k.state), (MissionState::Active, MissionState::Waiting));
+    // The escort waits with its lead and is cancelled with it.
+    assert_eq!(x.kind, MissionKind::Escort { lead: k.id });
+    assert_eq!((x.state, x.links.after, x.links.cancel_with), (MissionState::Waiting, want.after, Some(k.id)));
+    assert!(e.decisions().iter().any(|d| d.text == format!("@ai.link_after_sead|{}|{}|5", k.name, s.name)), "{}", log(&e));
+    assert!(e.decisions().iter().any(|d| d.text == format!("@ai.link_escort|{}|{}", x.name, k.name)), "{}", log(&e));
+    // Several operational cycles later the waiting strike is neither replaced nor cancelled,
+    // and its aircraft are not taken for another mission.
+    e.run_until(Tick(100 * 60 * 6));
+    let strike2 = of_kind(&e, 1, |k| matches!(k, MissionKind::Strike { .. }));
+    assert_eq!(strike2.len(), 1, "{}", log(&e));
+    assert_eq!(strike2[0].state, MissionState::Waiting, "{}", log(&e));
+    assert!(!strike2[0].legs.is_empty());
+    for u in strike2[0].legs.keys() { assert_eq!(e.mission_of(*u), Some(k.id)); }
+    assert!(!e.decisions().iter().any(|d| d.text.starts_with("@ai.link_dead") || d.text.starts_with("@ai.mission_cancelled")), "{}", log(&e));
+    // The SEAD cancelled: the strike and its escort go with it (linked cancellation).
+    e.cancel_mission(s.id);
+    e.run_until(Tick(100 * 60 * 6 + 200));
+    assert_eq!(e.missions()[&k.id].state, MissionState::Cancelled);
+    assert_eq!(e.missions()[&x.id].state, MissionState::Cancelled);
+    // At its next cycle the commander repairs the package, as for a failed mission.
+    e.run_until(Tick(100 * 60 * 8));
+    assert!(e.decisions().iter().any(|d| d.text == format!("@ai.link_cancelled|{}|{}", k.name, s.name)), "{}", log(&e));
+    assert_eq!(of_kind(&e, 1, |k| matches!(k, MissionKind::Strike { .. })).iter().filter(|m| m.state == MissionState::Waiting).count(), 1, "{}", log(&e));
+}
+
+#[test]
+fn the_ai_respects_a_waiting_scenario_mission() {
+    let z = Zone { lat: 55.35 * DEG, lon: 20.0 * DEG, radius: 5_000.0 };
+    let mut e = air_world(32, 6, 4, ObjectiveKind::Take { zone: z });
+    // Scenario: patrol A with two aircraft (it runs until cancelled), strike B (two aircraft)
+    // waiting for A to be done.
+    let (a, b) = (1u32 << 24 | 1, 1u32 << 24 | 2);
+    e.define_mission(a, 1, "A", MissionKind::AirPatrol { zone: Zone { radius: 30_000.0, ..z }, alt: 9000.0 }).unwrap();
+    e.define_mission(b, 1, "B", MissionKind::Strike { zone: z, domains: storm_core::engine::sense::LAND, alt: 6000.0 }).unwrap();
+    e.set_mission_links(b, MissionLinks { after: Some(ChainLink { mission: a, on: LinkOn::Done, delay: Tick(0), take_units: false }), cancel_with: None, coord: None }).unwrap();
+    for (u, m) in [(200, a), (201, a), (202, b), (203, b)] { e.submit(storm_core::engine::Command::AssignMission { unit: UnitId(u), mission: m }); }
+    let intel = [Intel { lat: 55.35 * DEG, lon: 20.0 * DEG, domain: storm_core::engine::sense::LAND, count: 2, error: 1_000.0 }];
+    attach_with(&mut e, 1, Config::parse("otan", "agressif", "expert").unwrap(), &intel);
+    e.run_until(Tick(100 * 60 * 10));
+    assert!(e.link_can_fire(b));
+    assert_eq!(e.missions()[&b].state, MissionState::Waiting, "{}", log(&e));
+    for u in [202, 203] { assert_eq!(e.mission_of(UnitId(u)), Some(b), "{}", log(&e)); }
+    assert!(!e.decisions().iter().any(|d| d.text.contains("|B") || d.text.ends_with("|B")), "{}", log(&e));
+}
+
+#[test]
+fn two_strikes_of_one_sector_share_a_coordination_group() {
+    // Opportunist Russian commander (no SEAD), an enemy ship seen in the zone to destroy: the
+    // strike of the sector and the opportunity strike on the ship leave together.
+    let z = Zone { lat: 54.6 * DEG, lon: 20.0 * DEG, radius: 10_000.0 };
+    let mut e = air_world(33, 8, 0, ObjectiveKind::Destroy { zone: z, platforms: vec![] });
+    let r = e.add_sensor_model(radar());
+    e.spawn(ship(300, 1, 54.45, 20.0, 80)).unwrap();
+    e.fit_sensors(UnitId(300), vec![Fit { model: r, on: true }]).unwrap();
+    e.spawn(ship(301, 0, 54.6, 20.0, 81)).unwrap();
+    let sig = e.add_signature(storm_core::engine::sense::Signature { rcs: [1000.0; 4], ..Default::default() });
+    e.set_signature(UnitId(301), sig).unwrap();
+    attach(&mut e, 1, Config::parse("russie", "opportuniste", "veteran").unwrap());
+    e.run_until(Tick(100 * 60 * 4));
+    let strikes: Vec<_> = of_kind(&e, 1, |k| matches!(k, MissionKind::Strike { .. }));
+    assert_eq!(strikes.len(), 2, "{}", log(&e));
+    let g = strikes[0].links.coord.expect("coordinated");
+    assert_eq!(strikes[1].links.coord, Some(g));
+    assert_eq!(e.coord_group_name(g), Some("ia:Nord"));
+    assert!(strikes.iter().all(|m| m.links.after.is_none() && m.state == MissionState::Active));
+    assert!(e.decisions().iter().any(|d| d.text == format!("@ai.link_coord|ia:Nord|{}, {}", strikes[0].name, strikes[1].name)), "{}", log(&e));
+}

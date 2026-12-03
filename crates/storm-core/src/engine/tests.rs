@@ -3566,7 +3566,7 @@ fn weather_shapes_survive_a_save_and_format_33_is_read() {
     assert_eq!(b.fingerprint(), e.fingerprint());
     // A format 33 save is the same image without the trailing list of shapes.
     let plain = world(3, 1);
-    let raw = bincode::serialize(&plain.snapshot()).unwrap();
+    let raw = v37_raw(&plain.snapshot());
     let mut old = b"STORMSAV".to_vec();
     old.extend_from_slice(&33u32.to_le_bytes());
     old.extend_from_slice(&lz4_flex::compress_prepend_size(&raw[..raw.len() - 8]));
@@ -3588,4 +3588,243 @@ fn a_ship_is_hit_across_its_hull() {
     // At 45 degrees, in between.
     let r = ship_hit_radius(105.0, 0.0, half_pi / 2.0);
     assert!(r > 35.0 && r < 45.0, "{r}");
+}
+
+
+// ---- Mission links (point 7.4) ----
+
+use super::missions::{ChainLink, LinkOn, MissionEventKind, MissionLinks};
+
+fn chain(mission: u32, on: LinkOn, delay_s: u64, take_units: bool) -> Option<ChainLink> { Some(ChainLink { mission, on, delay: Tick(delay_s * 100), take_units }) }
+
+/// Side 1's aircraft of the test world (1003, 1007), the first held on the ground at its base.
+fn linked_world() -> Engine {
+    let mut e = world(8, 9);
+    e.submit(Command::HoldOnGround { unit: UnitId(1007), until: Tick(100 * 3600 * 10) });
+    e.step();
+    e
+}
+
+#[test]
+fn a_chained_mission_waits_holds_its_units_then_starts_and_takes_the_units_of_the_first() {
+    let mut e = linked_world();
+    let (a, b) = (1 << 24 | 1, 1 << 24 | 2);
+    let at = e.unit(UnitId(1003)).unwrap();
+    // A: a recon over the first aircraft (10 min in the zone, then home: done).
+    e.define_mission(a, 1, "RECCE", MissionKind::Recon { zone: Zone { lat: at.lat, lon: at.lon, radius: 20_000.0 } }).unwrap();
+    e.define_mission(b, 1, "CAP", MissionKind::AirPatrol { zone: zone(54.6, 14.9, 30.0), alt: 6000.0 }).unwrap();
+    e.set_mission_links(b, MissionLinks { after: chain(a, LinkOn::Done, 120, true), ..Default::default() }).unwrap();
+    assert_eq!(e.missions()[&b].state, MissionState::Waiting);
+    assert_eq!(e.missions()[&b].started, None);
+    assert!(e.link_can_fire(b));
+    e.submit(Command::AssignMission { unit: UnitId(1003), mission: a });
+    e.submit(Command::AssignMission { unit: UnitId(1007), mission: b });
+    e.run_until(Tick(e.tick().0 + 200));
+    // B's own aircraft is held on the ground at its base.
+    assert_eq!(e.mission_of(UnitId(1007)), Some(b));
+    assert_eq!(e.unit(UnitId(1007)).unwrap().task, Task::Grounded { until: decks::AWAITING });
+    let mut done = None;
+    for _ in 0..3600 {
+        e.run_until(Tick(e.tick().0 + 100));
+        if done.is_none() && e.missions()[&a].state == MissionState::Done { done = e.missions()[&a].ended; }
+        if e.missions()[&b].state == MissionState::Active { break; }
+        assert_eq!(e.missions()[&b].state, MissionState::Waiting);
+        assert!(matches!(e.unit(UnitId(1007)).unwrap().task, Task::Grounded { .. }), "held while waiting");
+    }
+    let done = done.expect("the recon ends");
+    let started = e.missions()[&b].started.expect("B started");
+    assert!(started.0 >= done.0 + 120 * 100 && started.0 <= done.0 + 122 * 100, "{done:?} {started:?}");
+    assert_eq!(e.missions()[&a].last_units, vec![UnitId(1003)]);
+    assert!(e.mission_events().iter().any(|v| v.mission == b && v.kind == MissionEventKind::Started { by: Some(a) }));
+    // The recon's aircraft joins B; B's own takes off.
+    e.run_until(Tick(e.tick().0 + 300));
+    assert_eq!(e.mission_of(UnitId(1003)), Some(b));
+    assert!(!matches!(e.unit(UnitId(1007)).unwrap().task, Task::Grounded { .. }), "{:?}", e.unit(UnitId(1007)));
+    assert_eq!(e.missions()[&b].legs.len(), 2);
+}
+
+#[test]
+fn a_chain_on_failure_starts_and_linked_cancellations_cascade() {
+    let mut e = linked_world();
+    let [a, b, c, d, x] = [1, 2, 3, 4, 5].map(|n| 1 << 24 | n);
+    let z = zone(54.6, 14.9, 20.0);
+    e.define_mission(a, 1, "A", MissionKind::Recon { zone: z }).unwrap();
+    for (id, name) in [(b, "B"), (c, "C"), (d, "D"), (x, "X")] { e.define_mission(id, 1, name, MissionKind::AirPatrol { zone: z, alt: 6000.0 }).unwrap(); }
+    e.set_mission_links(b, MissionLinks { after: chain(a, LinkOn::Failed, 0, false), ..Default::default() }).unwrap();
+    e.set_mission_links(c, MissionLinks { cancel_with: Some(a), ..Default::default() }).unwrap();
+    e.set_mission_links(d, MissionLinks { after: chain(c, LinkOn::Ended, 0, false), cancel_with: Some(c), ..Default::default() }).unwrap();
+    e.set_mission_links(x, MissionLinks { after: chain(a, LinkOn::Done, 0, false), ..Default::default() }).unwrap();
+    e.submit(Command::AssignMission { unit: UnitId(1003), mission: a });
+    e.run_until(Tick(e.tick().0 + 300));
+    assert_eq!(e.missions()[&a].state, MissionState::Active);
+    // A's only aircraft is lost: A fails.
+    let ent = e.index[&UnitId(1003)];
+    e.world.get_mut::<Unit>(ent).unwrap().alive = false;
+    e.run_until(Tick(e.tick().0 + 300));
+    assert_eq!(e.missions()[&a].state, MissionState::Failed);
+    assert_eq!(e.missions()[&b].state, MissionState::Active, "chained on failure");
+    assert_eq!(e.missions()[&c].state, MissionState::Cancelled, "cancelled with A");
+    assert_eq!(e.missions()[&d].state, MissionState::Cancelled, "cancelled with C, though waiting");
+    assert_eq!(e.missions()[&x].state, MissionState::Waiting, "a chain on success never fires");
+    assert!(!e.link_can_fire(x));
+    let ev = e.mission_events();
+    assert!(ev.iter().any(|v| v.mission == c && v.kind == MissionEventKind::LinkedCancel { by: a }));
+    assert!(ev.iter().any(|v| v.mission == d && v.kind == MissionEventKind::LinkedCancel { by: c }));
+}
+
+#[test]
+fn links_are_checked_journaled_and_saved() {
+    let mut e = world(8, 9);
+    let z = zone(54.6, 14.9, 20.0);
+    let initial = e.snapshot();
+    let [a, b, c] = [1, 2, 3].map(|n| 1 << 24 | n);
+    for id in [a, b, c] { e.submit(Command::DefineMission { id, side: 1, kind: MissionKind::AirPatrol { zone: z, alt: 6000.0 } }); }
+    e.step(); e.step();
+    e.submit(Command::SetMissionLinks { id: b, links: MissionLinks { after: chain(a, LinkOn::Done, 60, false), ..Default::default() } });
+    e.submit(Command::SetMissionLinks { id: c, links: MissionLinks { after: chain(b, LinkOn::Ended, 0, true), coord: Some(1 << 24 | 1), ..Default::default() } });
+    e.step(); e.step();
+    assert_eq!((e.missions()[&b].state, e.missions()[&c].state), (MissionState::Waiting, MissionState::Waiting));
+    // Loops, self links, other side, a foreign group, an unknown mission: refused.
+    assert!(e.set_mission_links(a, MissionLinks { after: chain(c, LinkOn::Done, 0, false), ..Default::default() }).unwrap_err().contains("loops"));
+    assert!(e.set_mission_links(a, MissionLinks { cancel_with: Some(a), ..Default::default() }).is_err());
+    e.set_mission_links(a, MissionLinks { cancel_with: Some(b), ..Default::default() }).unwrap();
+    assert!(e.set_mission_links(b, MissionLinks { after: chain(a, LinkOn::Done, 60, false), cancel_with: Some(a), ..Default::default() }).unwrap_err().contains("loops"));
+    e.define_mission(7, 0, "blue", MissionKind::Recon { zone: z }).unwrap();
+    assert!(e.set_mission_links(a, MissionLinks { cancel_with: Some(7), ..Default::default() }).unwrap_err().contains("other side"));
+    assert!(e.set_mission_links(a, MissionLinks { coord: Some(1), ..Default::default() }).is_err());
+    assert!(e.set_mission_links(a, MissionLinks { cancel_with: Some(99), ..Default::default() }).is_err());
+    // An active mission with units cannot start waiting; taking the chain off a waiting one starts it.
+    e.submit(Command::AssignMission { unit: UnitId(1003), mission: a });
+    e.step(); e.step();
+    assert!(e.set_mission_links(a, MissionLinks { after: chain(c, LinkOn::Done, 0, false), ..Default::default() }).is_err());
+    e.submit(Command::SetMissionLinks { id: c, links: MissionLinks { coord: Some(1 << 24 | 1), ..Default::default() } });
+    e.step(); e.step();
+    assert_eq!(e.missions()[&c].state, MissionState::Active);
+    assert!(e.mission_events().iter().any(|v| v.mission == c && v.kind == MissionEventKind::Started { by: None }));
+    // A refused order is journaled too, and rejected again in a replay.
+    e.submit(Command::SetMissionLinks { id: a, links: MissionLinks { after: chain(a, LinkOn::Done, 0, false), ..Default::default() } });
+    e.run_until(Tick(e.tick().0 + 500));
+    let r = Engine::replay(&initial, e.journal(), e.tick(), &test_land(), None).unwrap();
+    // (The links set above through the API, not by orders, are not in the journal.)
+    for id in [b, c] { assert_eq!(r.missions()[&id], e.missions()[&id]); }
+    assert_eq!(r.mission_events(), e.mission_events());
+    // Saved and read back.
+    let back = Engine::from_snapshot(&Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap()).unwrap();
+    assert_eq!(back.missions(), e.missions());
+    assert_eq!(back.mission_events(), e.mission_events());
+    assert_eq!(back.snapshot(), e.snapshot());
+}
+
+/// Image of `s` in the layout of format 37 (missions without links), uncompressed.
+fn v37_raw(s: &Snapshot) -> Vec<u8> {
+    #[derive(serde::Serialize)]
+    struct OldRec { id: u32, side: u8, name: String, kind: MissionKind, state: MissionState, created: Tick, legs: std::collections::BTreeMap<UnitId, missions::Leg>, had: u32 }
+    #[derive(serde::Serialize)]
+    struct OldPlans<'a> { objectives: &'a Vec<Objective>, phases: &'a std::collections::BTreeMap<u8, u32>, missions: std::collections::BTreeMap<u32, OldRec>,
+        assigned: &'a std::collections::BTreeMap<UnitId, u32>, reflexes: &'a reflexes::Reflexes }
+    fn old_plans(p: &missions::Plans) -> OldPlans<'_> {
+        OldPlans { objectives: &p.objectives, phases: &p.phases, assigned: &p.assigned, reflexes: &p.reflexes,
+            missions: p.missions.iter().map(|(k, m)| (*k, OldRec { id: m.id, side: m.side, name: m.name.clone(), kind: m.kind, state: m.state, created: m.created, legs: m.legs.clone(), had: m.had })).collect() }
+    }
+    let mut raw = Vec::new();
+    raw.extend(bincode::serialize(&s.seed).unwrap());
+    raw.extend(bincode::serialize(&s.tick).unwrap());
+    raw.extend(bincode::serialize(&s.units).unwrap());
+    raw.extend(bincode::serialize(&s.next_seq).unwrap());
+    raw.extend(bincode::serialize(&s.pending).unwrap());
+    raw.extend(bincode::serialize(&s.journal).unwrap());
+    raw.extend(bincode::serialize(&s.stats).unwrap());
+    raw.extend(bincode::serialize(&s.air_models).unwrap());
+    raw.extend(bincode::serialize(&s.weather).unwrap());
+    raw.extend(bincode::serialize(&s.sea_models).unwrap());
+    raw.extend(bincode::serialize(&s.ground_models).unwrap());
+    raw.extend(bincode::serialize(&s.epoch).unwrap());
+    raw.extend(bincode::serialize(&s.routes).unwrap());
+    raw.extend(bincode::serialize(&s.sensor_models).unwrap());
+    raw.extend(bincode::serialize(&s.fits).unwrap());
+    raw.extend(bincode::serialize(&s.pictures).unwrap());
+    raw.extend(bincode::serialize(&s.signatures).unwrap());
+    raw.extend(bincode::serialize(&s.weapon_models).unwrap());
+    raw.extend(bincode::serialize(&s.arsenals).unwrap());
+    raw.extend(bincode::serialize(&s.munitions).unwrap());
+    raw.extend(bincode::serialize(&s.engagements).unwrap());
+    raw.extend(bincode::serialize(&s.harms).unwrap());
+    raw.extend(bincode::serialize(&s.jammers).unwrap());
+    raw.extend(bincode::serialize(&s.hulls).unwrap());
+    raw.extend(bincode::serialize(&s.roe).unwrap());
+    raw.extend(bincode::serialize(&s.threats).unwrap());
+    raw.extend(bincode::serialize(&s.drives).unwrap());
+    raw.extend(bincode::serialize(&s.broken_bridges).unwrap());
+    raw.extend(bincode::serialize(&s.ground_masses).unwrap());
+    raw.extend(bincode::serialize(&s.formations).unwrap());
+    raw.extend(bincode::serialize(&s.battlefield).unwrap());
+    raw.extend(bincode::serialize(&s.vehicles).unwrap());
+    raw.extend(bincode::serialize(&s.direct_models).unwrap());
+    raw.extend(bincode::serialize(&s.batteries).unwrap());
+    raw.extend(bincode::serialize(&s.comms).unwrap());
+    raw.extend(bincode::serialize(&s.ai).unwrap());
+    raw.extend(bincode::serialize(&old_plans(&s.plans)).unwrap());
+    raw.extend(bincode::serialize(&s.attacks).unwrap());
+    raw.extend(bincode::serialize(&s.off_road).unwrap());
+    raw.extend(bincode::serialize(&s.doctrine).unwrap());
+    raw.extend(bincode::serialize(&s.realism).unwrap());
+    raw.extend(bincode::serialize(&s.domain_roe).unwrap());
+    raw.extend(bincode::serialize(&s.level_emcon).unwrap());
+    raw.extend(bincode::serialize(&s.structures).unwrap());
+    raw.extend(bincode::serialize(&s.airbases).unwrap());
+    raw.extend(bincode::serialize(&s.loiter).unwrap());
+    raw.extend(bincode::serialize(&s.logistics).unwrap());
+    raw.extend(bincode::serialize(&s.decks).unwrap());
+    raw.extend(bincode::serialize(&s.ends).unwrap());
+    raw.extend(bincode::serialize(&s.naval).unwrap());
+    raw.extend(bincode::serialize(&s.space).unwrap());
+    raw.extend(bincode::serialize(&s.intel).unwrap());
+    raw.extend(bincode::serialize(&s.gnss).unwrap());
+    raw.extend(bincode::serialize(&s.satcom).unwrap());
+    raw.extend(bincode::serialize(&s.early_warning).unwrap());
+    raw.extend(bincode::serialize(&s.counter_space).unwrap());
+    raw.extend(bincode::serialize(&s.geopolitics).unwrap());
+    raw.extend(bincode::serialize(&s.cyber).unwrap());
+    raw.extend(bincode::serialize(&s.weather_shapes).unwrap());
+    raw.extend(bincode::serialize(&s.shapes).unwrap());
+    raw.extend(bincode::serialize(&s.weapon_doctrine).unwrap());
+    raw.extend(bincode::serialize(&s.mine_settings).unwrap());
+    raw
+}
+
+#[test]
+fn a_format_37_save_is_read_with_unlinked_missions() {
+    let mut e = world(8, 9);
+    e.define_mission(1 << 24 | 1, 1, "CAP", MissionKind::AirPatrol { zone: zone(54.6, 14.9, 20.0), alt: 6000.0 }).unwrap();
+    e.submit(Command::AssignMission { unit: UnitId(1003), mission: 1 << 24 | 1 });
+    e.run_until(Tick(300));
+    let s = e.snapshot();
+    let raw = v37_raw(&s);
+    let mut bytes = b"STORMSAV".to_vec();
+    bytes.extend_from_slice(&37u32.to_le_bytes());
+    bytes.extend_from_slice(&lz4_flex::compress_prepend_size(&raw));
+    let back = Snapshot::from_bytes(&bytes).unwrap();
+    let m = &back.plans.missions[&(1 << 24 | 1)];
+    assert_eq!((m.state, m.legs.len(), m.links, m.started), (MissionState::Active, 1, MissionLinks::default(), Some(Tick(0))));
+    assert_eq!(back.units, s.units);
+}
+
+/// Point 7.4: a coordination group named by an order is rebuilt by a replay (same names, same state).
+#[test]
+fn coordination_group_names_are_journaled() {
+    use super::missions::{coord_name_bytes, coord_name_str};
+    let mut e = world(8, 9);
+    let initial = e.snapshot();
+    assert_eq!(coord_name_str(&coord_name_bytes("  alpha ")), "alpha");
+    assert_eq!(coord_name_str(&coord_name_bytes(&"é".repeat(40))).len(), 32);
+    e.submit(Command::DefineCoordGroup { side: 1, name: coord_name_bytes("alpha") });
+    e.submit(Command::DefineCoordGroup { side: 1, name: coord_name_bytes("alpha") });
+    e.submit(Command::DefineCoordGroup { side: 1, name: coord_name_bytes("bravo") });
+    e.submit(Command::DefineCoordGroup { side: 1, name: [0; 32] });
+    e.run_until(Tick(e.tick().0 + 300));
+    let names: Vec<_> = e.coord_groups().values().map(|g| g.name.clone()).collect();
+    assert_eq!(names, ["alpha", "bravo"]);
+    let r = Engine::replay(&initial, e.journal(), e.tick(), &test_land(), None).unwrap();
+    assert_eq!(r.coord_groups(), e.coord_groups());
+    assert_eq!(r.snapshot(), e.snapshot());
 }

@@ -24,6 +24,10 @@ pub struct DoctrineParams {
     pub sead_size: usize,
     pub cap_alt: f64,
     pub strike_alt: f64,
+    /// Point 7.4: minutes between the end of a suppression (SEAD) and the start of the strike
+    /// chained after it.
+    #[serde(default)]
+    pub strike_after_sead_min: f64,
 }
 
 const NATO: &str = include_str!("../../../data/doctrines/otan.toml");

@@ -533,6 +533,42 @@ mod trial_tests {
         assert!(t.tracks[0].pts.len() > 3, "{:?}", t.tracks[0].pts);
     }
 
+    /// Point 7.4: the link keys of the missions go from the editor's data to the file and back
+    /// unchanged, build a world (the chained mission waits), and a loop is refused with its reason.
+    #[test]
+    fn mission_links_round_trip() {
+        let mission = |name: &str, extra: serde_json::Value| {
+            let mut m = serde_json::json!({ "side": "blue", "name": name, "kind": "patrouille-navale", "zone": { "lat": 55.2, "lon": 18.3, "radius_km": 20 }, "units": [], "domains": [] });
+            m.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+            m
+        };
+        let data = |b_extra: serde_json::Value| serde_json::json!({
+            "scenario": { "name": "liens", "start": "2027-06-15T12:00:00Z", "seed": 3 },
+            "unit": [{ "name": "Frégate", "platform": "dbs:surface:fremm-aquitaine", "side": "blue", "count": 1, "lat": 55.0, "lon": 18.0 },
+                     { "name": "Corvette", "platform": "dbs:surface:fremm-aquitaine", "side": "blue", "count": 1, "lat": 55.1, "lon": 18.1 }],
+            "mission": [mission("A", serde_json::json!({ "units": ["Frégate"], "coord": "alpha" })),
+                        mission("B", b_extra)]
+        });
+        let b = serde_json::json!({ "units": ["Corvette"], "delay_min": 5, "after": "A", "after_on": "ended", "after_delay_min": 10, "take_units": true, "cancel_with": "A", "coord": "alpha" });
+        let f: storm_scenario::file::ScenarioFile = serde_json::from_value(data(b)).unwrap();
+        let text = storm_scenario::file::to_toml(&f).unwrap();
+        for k in ["delay_min = 5", "after = \"A\"", "after_on = \"ended\"", "after_delay_min = 10", "take_units = true", "cancel_with = \"A\"", "coord = \"alpha\""] {
+            assert!(text.contains(k), "{k} missing in\n{text}");
+        }
+        let back = storm_scenario::file::parse(&text).unwrap();
+        assert_eq!(storm_scenario::file::to_toml(&back).unwrap(), text);
+        assert_eq!(serde_json::to_value(&back).unwrap()["mission"][1], serde_json::to_value(&f).unwrap()["mission"][1]);
+        let l = storm_scenario::file::load(&text, &base()).unwrap();
+        let states: Vec<_> = l.engine.missions().values().map(|m| m.state).collect();
+        assert!(states.contains(&storm_core::engine::missions::MissionState::Waiting), "{states:?}");
+        // A loop (A after B, B after A) is refused, with the reason the editor shows.
+        let mut d = data(serde_json::json!({ "after": "A" }));
+        d["mission"][0]["after"] = "B".into();
+        let f: storm_scenario::file::ScenarioFile = serde_json::from_value(d).unwrap();
+        let err = storm_scenario::file::load(&storm_scenario::file::to_toml(&f).unwrap(), &base()).err().expect("loop refused");
+        assert!(err.contains("loop"), "{err}");
+    }
+
     /// Lot ED3: a frigate's reach comes from its sensors and weapons.
     #[test]
     fn reach_of_a_frigate() {

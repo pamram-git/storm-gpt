@@ -189,6 +189,21 @@ body.panel .tools .lab{color:var(--t4);font-size:13px}
 #missions .mission ul{margin:6px 0;padding:0;list-style:none}
 #missions .mission li{padding:3px 0;color:var(--t1);cursor:pointer}
 #missions .mission li:hover{color:var(--t0);text-decoration:underline}
+/* Point 7.4: waiting missions and links between missions */
+#missions .mission .top{flex-wrap:wrap}
+#missions .mission.waiting{border-style:dashed}
+#missions .mission.waiting .st{color:var(--t2)}
+#missions .mission .wait{flex-basis:100%;color:var(--t3);font-size:12px;font-style:italic}
+#missions .mission .wait.dead{color:var(--hoT);font-style:normal}
+#missions .mission .lks{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px}
+#missions .lk{padding:1px 6px;border:1px solid var(--line2);background:var(--raised);color:var(--t2);font-size:12px;white-space:nowrap}
+#missions .lk.next{border-color:var(--act);color:var(--t1)}
+#missions .lk.cw{color:var(--hoT)}
+#missions .links{margin-top:10px;padding-top:6px;border-top:1px solid var(--line)}
+#missions .links .lab{margin:4px 0 2px;font-size:13px}
+#missions .links .row{margin-top:6px}
+#missions .links .row .k{width:170px}
+#missions .links select,#missions .links input:not([type=checkbox]){min-width:150px}
 #missions .objective{display:flex;align-items:baseline;gap:10px;margin:0 12px 6px;padding:8px 10px;border-left:3px solid var(--line2);background:var(--panel)}
 #missions .objective.achieved{border-left-color:var(--ne)}
 #missions .objective.failed{border-left-color:var(--ho)}

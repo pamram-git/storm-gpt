@@ -43,7 +43,9 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// Format 35 (lot ED3 bis): polygon zones and itineraries; format 34 is read with none.
 /// Format 36 (point 7.1): weapon employment doctrine; format 35 is read with none.
 /// Format 37 (point 3.9): ship counters and moored mines; format 36 is read with none.
-pub const SAVE_FORMAT: u32 = 37;
+/// Format 38 (point 7.4): mission links, waiting missions, link events, coordination groups;
+/// formats 9 to 37 are read with missions unlinked.
+pub const SAVE_FORMAT: u32 = 38;
 /// Key frame period: 15 simulated minutes.
 pub const KEYFRAME_TICKS: u64 = 15 * 60 * 100;
 
@@ -143,6 +145,10 @@ pub struct Snapshot {
     pub mine_settings: super::navalops::MineSettings,
 }
 
+/// Formats 33 to 37 (after the trailing additions are appended): missions without links.
+#[derive(Deserialize)]
+struct SnapshotV37 { seed: u64, tick: Tick, units: Vec<Unit>, next_seq: u64, pending: Vec<((Tick, u64), super::Command)>, journal: Vec<JournalEntry>, stats: Stats, air_models: AirModels, weather: WeatherData, sea_models: SeaModels, ground_models: GroundModels, epoch: Epoch, routes: Routes, sensor_models: super::sense::SensorModels, fits: super::sense::Fits, pictures: super::sense::Pictures, signatures: super::sense::Signatures, weapon_models: super::weapons::WeaponModels, arsenals: super::weapons::Arsenals, munitions: super::weapons::Munitions, engagements: super::weapons::EngageLog, harms: super::weapons::Harms, jammers: super::sense::Jammers, hulls: super::damage::Hulls, roe: super::weapons::Roe, threats: super::sense::Threats, drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations, battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries, comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad, doctrine: super::weapons::Doctrine, realism: super::comms::Realism, domain_roe: super::weapons::DomainRoe, level_emcon: super::sense::LevelEmcon, structures: super::damage::Structures, airbases: super::damage::Airbases, loiter: super::weapons::Loiterers, logistics: super::logistics::Logistics, decks: super::decks::Decks, ends: super::ends::Ends, naval: super::navalops::NavalOps, space: super::space::Space, intel: super::intel::SpaceIntel, gnss: super::gnss::GnssJam, satcom: super::satcom::SatcomJam, early_warning: super::early_warning::EarlyWarning, counter_space: super::counterspace::CounterSpace, geopolitics: super::geopol::Geopolitics, cyber: super::cyber::Cyber, weather_shapes: Vec<crate::weather::Shape>, shapes: super::shapes::Shapes, weapon_doctrine: super::weapons::WeaponDoctrine, mine_settings: super::navalops::MineSettings }
+
 /// Format 32 image (lots P12.1-P12.3): no cyber.
 #[derive(Deserialize)]
 struct SnapshotV32 {
@@ -154,7 +160,7 @@ struct SnapshotV32 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
     doctrine: super::weapons::Doctrine, realism: super::comms::Realism, domain_roe: super::weapons::DomainRoe, level_emcon: super::sense::LevelEmcon,
     structures: super::damage::Structures, airbases: super::damage::Airbases, loiter: super::weapons::Loiterers, logistics: super::logistics::Logistics,
     decks: super::decks::Decks, ends: super::ends::Ends, naval: super::navalops::NavalOps, space: super::space::Space, intel: super::intel::SpaceIntel,
@@ -173,7 +179,7 @@ struct SnapshotV31 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
     doctrine: super::weapons::Doctrine, realism: super::comms::Realism, domain_roe: super::weapons::DomainRoe, level_emcon: super::sense::LevelEmcon,
     structures: super::damage::Structures, airbases: super::damage::Airbases, loiter: super::weapons::Loiterers, logistics: super::logistics::Logistics,
     decks: super::decks::Decks, ends: super::ends::Ends, naval: super::navalops::NavalOps, space: super::space::Space, intel: super::intel::SpaceIntel,
@@ -192,7 +198,7 @@ struct SnapshotV30 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
     doctrine: super::weapons::Doctrine, realism: super::comms::Realism, domain_roe: super::weapons::DomainRoe, level_emcon: super::sense::LevelEmcon,
     structures: super::damage::Structures, airbases: super::damage::Airbases, loiter: super::weapons::Loiterers, logistics: super::logistics::Logistics,
     decks: super::decks::Decks, ends: super::ends::Ends, naval: super::navalops::NavalOps, space: super::space::Space, intel: super::intel::SpaceIntel,
@@ -210,7 +216,7 @@ struct SnapshotV29 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
     doctrine: super::weapons::Doctrine, realism: super::comms::Realism, domain_roe: super::weapons::DomainRoe, level_emcon: super::sense::LevelEmcon,
     structures: super::damage::Structures, airbases: super::damage::Airbases, loiter: super::weapons::Loiterers, logistics: super::logistics::Logistics,
     decks: super::decks::Decks, ends: super::ends::Ends, naval: super::navalops::NavalOps, space: super::space::Space, intel: super::intel::SpaceIntel,
@@ -228,7 +234,7 @@ struct SnapshotV28 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
     doctrine: super::weapons::Doctrine, realism: super::comms::Realism, domain_roe: super::weapons::DomainRoe, level_emcon: super::sense::LevelEmcon,
     structures: super::damage::Structures, airbases: super::damage::Airbases, loiter: super::weapons::Loiterers, logistics: super::logistics::Logistics,
     decks: super::decks::Decks, ends: super::ends::Ends, naval: super::navalops::NavalOps, space: super::space::Space, intel: super::intel::SpaceIntel,
@@ -246,7 +252,7 @@ struct SnapshotV27 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
     doctrine: super::weapons::Doctrine, realism: super::comms::Realism, domain_roe: super::weapons::DomainRoe, level_emcon: super::sense::LevelEmcon,
     structures: super::damage::Structures, airbases: super::damage::Airbases, loiter: super::weapons::Loiterers, logistics: super::logistics::Logistics,
     decks: super::decks::Decks, ends: super::ends::Ends, naval: super::navalops::NavalOps, space: super::space::Space, intel: super::intel::SpaceIntel,
@@ -263,7 +269,7 @@ struct SnapshotV26 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
     doctrine: super::weapons::Doctrine, realism: super::comms::Realism, domain_roe: super::weapons::DomainRoe, level_emcon: super::sense::LevelEmcon,
     structures: super::damage::Structures, airbases: super::damage::Airbases, loiter: super::weapons::Loiterers, logistics: super::logistics::Logistics,
     decks: super::decks::Decks, ends: super::ends::Ends, naval: super::navalops::NavalOps, space: super::space::Space, intel: super::intel::SpaceIntelV26,
@@ -280,7 +286,7 @@ struct SnapshotV25 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
     doctrine: super::weapons::Doctrine, realism: super::comms::Realism, domain_roe: super::weapons::DomainRoe, level_emcon: super::sense::LevelEmcon,
     structures: super::damage::Structures, airbases: super::damage::Airbases, loiter: super::weapons::Loiterers, logistics: super::logistics::Logistics,
     decks: super::decks::Decks, ends: super::ends::Ends, naval: super::navalops::NavalOps, space: super::space::Space,
@@ -297,7 +303,7 @@ struct SnapshotV24 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
     doctrine: super::weapons::Doctrine, realism: super::comms::Realism, domain_roe: super::weapons::DomainRoe, level_emcon: super::sense::LevelEmcon,
     structures: super::damage::Structures, airbases: super::damage::Airbases, loiter: super::weapons::Loiterers, logistics: super::logistics::Logistics,
     decks: super::decks::Decks, ends: super::ends::Ends, naval: super::navalops::NavalOps, space: super::space::SpaceV24,
@@ -314,7 +320,7 @@ struct SnapshotV23 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
     doctrine: super::weapons::Doctrine, realism: super::comms::Realism, domain_roe: super::weapons::DomainRoe, level_emcon: super::sense::LevelEmcon,
     structures: super::damage::Structures, airbases: super::damage::Airbases, loiter: super::weapons::Loiterers, logistics: super::logistics::Logistics,
     decks: super::decks::Decks, ends: super::ends::Ends, naval: super::navalops::NavalOps,
@@ -331,7 +337,7 @@ struct SnapshotV22 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
     doctrine: super::weapons::Doctrine, realism: super::comms::Realism, domain_roe: super::weapons::DomainRoe, level_emcon: super::sense::LevelEmcon,
     structures: super::damage::Structures, airbases: super::damage::Airbases, loiter: super::weapons::Loiterers, logistics: super::logistics::Logistics,
     decks: super::decks::Decks, ends: super::ends::Ends, naval: super::navalops::NavalOps,
@@ -348,7 +354,7 @@ struct SnapshotV21 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
     doctrine: super::weapons::Doctrine, realism: super::comms::Realism, domain_roe: super::weapons::DomainRoe, level_emcon: super::sense::LevelEmcon,
     structures: super::damage::Structures, airbases: super::damage::Airbases, loiter: super::weapons::Loiterers, logistics: super::logistics::Logistics,
     decks: super::decks::Decks, ends: super::ends::Ends,
@@ -365,7 +371,7 @@ struct SnapshotV20 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
     doctrine: super::weapons::Doctrine, realism: super::comms::Realism, domain_roe: super::weapons::DomainRoe, level_emcon: super::sense::LevelEmcon,
     structures: super::damage::Structures, airbases: super::damage::Airbases, loiter: super::weapons::Loiterers, logistics: super::logistics::Logistics,
     decks: super::decks::Decks,
@@ -382,7 +388,7 @@ struct SnapshotV19 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
     doctrine: super::weapons::Doctrine, realism: super::comms::Realism, domain_roe: super::weapons::DomainRoe, level_emcon: super::sense::LevelEmcon,
     structures: super::damage::Structures, airbases: super::damage::Airbases, loiter: super::weapons::Loiterers, logistics: super::logistics::Logistics,
 }
@@ -398,7 +404,7 @@ struct SnapshotV18 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
     doctrine: super::weapons::Doctrine, realism: super::comms::Realism, domain_roe: super::weapons::DomainRoe, level_emcon: super::sense::LevelEmcon,
     structures: super::damage::Structures, airbases: super::damage::Airbases, loiter: super::weapons::Loiterers,
 }
@@ -414,7 +420,7 @@ struct SnapshotV17 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
     doctrine: super::weapons::Doctrine, realism: super::comms::Realism, domain_roe: super::weapons::DomainRoe, level_emcon: super::sense::LevelEmcon,
     structures: super::damage::Structures, airbases: super::damage::Airbases,
 }
@@ -430,7 +436,7 @@ struct SnapshotV16 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
     doctrine: super::weapons::Doctrine, realism: super::comms::Realism, domain_roe: super::weapons::DomainRoe, level_emcon: super::sense::LevelEmcon,
     structures: super::damage::Structures,
 }
@@ -446,7 +452,7 @@ struct SnapshotV15 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
     doctrine: super::weapons::Doctrine, realism: super::comms::Realism, domain_roe: super::weapons::DomainRoe, level_emcon: super::sense::LevelEmcon,
 }
 
@@ -461,7 +467,7 @@ struct SnapshotV14 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
     doctrine: super::weapons::Doctrine, realism: super::comms::Realism, domain_roe: super::weapons::DomainRoe,
 }
 
@@ -476,7 +482,7 @@ struct SnapshotV13 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
     doctrine: super::weapons::Doctrine, realism: super::comms::Realism,
 }
 
@@ -491,7 +497,7 @@ struct SnapshotV12 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
     doctrine: super::weapons::Doctrine,
 }
 
@@ -506,7 +512,7 @@ struct SnapshotV11 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks, off_road: super::OffRoad,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks, off_road: super::OffRoad,
 }
 
 /// Format 10 image (lot P9.3): no road choice.
@@ -520,7 +526,7 @@ struct SnapshotV10 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans, attacks: super::weapons::Attacks,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37, attacks: super::weapons::Attacks,
 }
 
 /// Format 9 image (lot P8): no attack orders.
@@ -534,7 +540,7 @@ struct SnapshotV9 {
     roe: super::weapons::Roe, threats: super::sense::Threats,
     drives: super::Drives, broken_bridges: super::BrokenBridges, ground_masses: super::GroundMasses, formations: super::Formations,
     battlefield: super::combat::Battlefield, vehicles: super::combat::Vehicles, direct_models: super::combat::DirectModels, batteries: super::weapons::Batteries,
-    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::Plans,
+    comms: super::comms::Comms, ai: super::ai::AiData, plans: super::missions::PlansV37,
 }
 
 /// Format 8 image (lot P7): no AI.
@@ -729,7 +735,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: Default::default(), off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: Default::default(), off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
         }
         if v == 10 {
             let o: SnapshotV10 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -739,7 +745,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: Default::default(), doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
         }
         if v == 11 {
             let o: SnapshotV11 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -749,7 +755,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: Default::default(), realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
         }
         if v == 12 {
             let o: SnapshotV12 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -759,7 +765,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: Default::default(), domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
         }
         if v == 13 {
             let o: SnapshotV13 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -769,7 +775,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism, domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism, domain_roe: Default::default(), level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
         }
         if v == 14 {
             let o: SnapshotV14 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -779,7 +785,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism, domain_roe: o.domain_roe, level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism, domain_roe: o.domain_roe, level_emcon: Default::default(), structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
         }
         if v == 15 {
             let o: SnapshotV15 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
@@ -789,7 +795,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: Default::default(), airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
         }
         if v == 16 {
@@ -800,7 +806,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: Default::default(), loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
         }
         if v == 17 {
@@ -811,7 +817,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: Default::default(), logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
         }
         if v == 18 {
@@ -822,7 +828,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: Default::default(), decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
         }
         if v == 19 {
@@ -833,7 +839,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
                 decks: Default::default(), ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
         }
@@ -845,7 +851,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
                 decks: o.decks, ends: Default::default(), naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
         }
@@ -857,7 +863,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
                 decks: o.decks, ends: o.ends, naval: Default::default(), space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
         }
@@ -869,7 +875,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls.into(), roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
                 decks: o.decks, ends: o.ends, naval: o.naval, space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
         }
@@ -881,7 +887,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls, roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
                 decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: o.intel, gnss: o.gnss, satcom: o.satcom, early_warning: o.early_warning,
                 counter_space: o.counter_space, geopolitics: o.geopolitics, cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
@@ -894,7 +900,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls, roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
                 decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: o.intel, gnss: o.gnss, satcom: o.satcom, early_warning: o.early_warning,
                 counter_space: o.counter_space, geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
@@ -907,7 +913,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls, roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
                 decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: o.intel, gnss: o.gnss, satcom: o.satcom, early_warning: o.early_warning, counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
         }
@@ -919,7 +925,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls, roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
                 decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: o.intel, gnss: o.gnss, satcom: o.satcom, early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
         }
@@ -931,7 +937,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls, roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
                 decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: o.intel, gnss: o.gnss, satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
         }
@@ -943,7 +949,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls, roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
                 decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: o.intel, gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
         }
@@ -955,7 +961,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls, roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
                 decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: o.intel.into(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
         }
@@ -967,7 +973,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls, roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
                 decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
         }
@@ -979,7 +985,7 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls, roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
                 decks: o.decks, ends: o.ends, naval: o.naval, space: o.space.into(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
         }
@@ -991,9 +997,13 @@ impl Snapshot {
                 weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms,
                 jammers: o.jammers, hulls: o.hulls, roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges,
                 ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models,
-                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans, attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
+                batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism,
                 domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics,
                 decks: o.decks, ends: o.ends, naval: o.naval, space: Default::default(), intel: Default::default(), gnss: Default::default(), satcom: Default::default(), early_warning: Default::default(), counter_space: Default::default(), geopolitics: Default::default(), cyber: Default::default(), weather_shapes: Default::default(), shapes: Default::default(), weapon_doctrine: Default::default(), mine_settings: Default::default() });
+        }
+        if v <= 37 {
+            let o: SnapshotV37 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
+            return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal, stats: o.stats, air_models: o.air_models, weather: o.weather, sea_models: o.sea_models, ground_models: o.ground_models, epoch: o.epoch, routes: o.routes, sensor_models: o.sensor_models, fits: o.fits, pictures: o.pictures, signatures: o.signatures, weapon_models: o.weapon_models, arsenals: o.arsenals, munitions: o.munitions, engagements: o.engagements, harms: o.harms, jammers: o.jammers, hulls: o.hulls, roe: o.roe, threats: o.threats, drives: o.drives, broken_bridges: o.broken_bridges, ground_masses: o.ground_masses, formations: o.formations, battlefield: o.battlefield, vehicles: o.vehicles, direct_models: o.direct_models, batteries: o.batteries, comms: o.comms, ai: o.ai, plans: o.plans.into(), attacks: o.attacks, off_road: o.off_road, doctrine: o.doctrine, realism: o.realism, domain_roe: o.domain_roe, level_emcon: o.level_emcon, structures: o.structures, airbases: o.airbases, loiter: o.loiter, logistics: o.logistics, decks: o.decks, ends: o.ends, naval: o.naval, space: o.space, intel: o.intel, gnss: o.gnss, satcom: o.satcom, early_warning: o.early_warning, counter_space: o.counter_space, geopolitics: o.geopolitics, cyber: o.cyber, weather_shapes: o.weather_shapes, shapes: o.shapes, weapon_doctrine: o.weapon_doctrine, mine_settings: o.mine_settings });
         }
         bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))
     }

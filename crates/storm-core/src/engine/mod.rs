@@ -259,6 +259,14 @@ pub enum Command {
     /// firing distance (% of the reach, 0 inherits, else 30 to 100) against `domain` (0 air,
     /// 1 surface, 2 land, 3 subsurface), for a side, or for `unit` when given (it must be of `side`).
     SetWeaponDoctrine { side: u8, unit: Option<UnitId>, domain: u8, rounds: u8, range_pct: u8 },
+    /// Links of a mission to the others of its side (point 7.4): chain, linked cancellation,
+    /// coordination group; see `Engine::set_mission_links`. Planning at the headquarters: no
+    /// order delay. Appended last (journals of format 37 keep their variant numbers).
+    SetMissionLinks { id: u32, links: missions::MissionLinks },
+    /// Name of a coordination group of a side (point 7.4), found or created as by
+    /// `Engine::coord_group`: journaled so that a replay rebuilds the same names. The name is
+    /// UTF-8, padded with zeros (see `missions::coord_name_bytes`). Appended last.
+    DefineCoordGroup { side: u8, name: [u8; 32] },
 }
 
 impl Command {
@@ -276,7 +284,7 @@ impl Command {
             | Command::DefineMission { .. } | Command::DefineResupply { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. }
             | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatCancel { .. }
             | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
-            | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } => UnitId(u32::MAX),
+            | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. } => UnitId(u32::MAX),
             Command::SetWeaponDoctrine { unit, .. } => unit.unwrap_or(UnitId(u32::MAX)),
         }
     }
@@ -1490,6 +1498,15 @@ impl Engine {
         if let Command::CancelMission { id } = c {
             return self.cancel_mission(id);
         }
+        if let Command::SetMissionLinks { id, links } = c {
+            return self.set_mission_links(id, links).is_ok();
+        }
+        if let Command::DefineCoordGroup { side, name } = c {
+            let name = missions::coord_name_str(&name);
+            if name.is_empty() { return false; }
+            self.coord_group(side, &name);
+            return true;
+        }
         if let Command::SpaceRequest { id, side, lat, lon, radius, priority } = c {
             return self.space_request(id, side, lat, lon, radius, priority);
         }
@@ -1906,7 +1923,7 @@ impl Engine {
         // Objectives and missions (lot P8.2), only when there are some.
         let pl = self.world.resource::<missions::Plans>();
         if !pl.is_empty() {
-            for b in bincode::serialize(pl).expect("plans serialise").chunks(8) {
+            for b in pl.fingerprint_bytes().chunks(8) {
                 let mut w = [0u8; 8];
                 w[..b.len()].copy_from_slice(b);
                 f.add(u64::from_le_bytes(w));
@@ -1977,7 +1994,7 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::LayMines { .. } | Command::Replenish { .. } | Command::Dip { .. }
         | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatTarget { .. } | Command::AsatCancel { .. }
         | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
-        | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetWeaponDoctrine { .. } => {} // applied by `exec`
+        | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetWeaponDoctrine { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

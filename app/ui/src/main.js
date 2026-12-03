@@ -1906,6 +1906,23 @@ function drawPlans(v) {
   const act = v ? v.missions.filter((m) => m.state === 'active' && m.radius_km > 0) : [];
   const zones = act.map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
   const labels = act.map((m) => ({ type: 'Feature', properties: { t: `${m.name} · ${t(m.kind)} (${m.units.length})` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } }));
+  // Point 7.4: waiting missions dashed and paler; a thin dashed line from the zone of A to the
+  // zone of each live mission chained after it (edge to edge when the zones are circles).
+  const wait = v ? v.missions.filter((m) => m.state === 'waiting' && m.radius_km > 0) : [];
+  const wzones = wait.map((m) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
+  for (const m of wait) labels.push({ type: 'Feature', properties: { t: `${m.name} · ${t(m.kind)} (${t('mission.waiting')})` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } });
+  const chain = [];
+  for (const b of v ? v.missions : []) {
+    if (!b.after || !(b.state === 'active' || b.state === 'waiting') || !(b.radius_km > 0)) continue;
+    const a = v.missions.find((x) => x.id === b.after.mission);
+    if (!a || !(a.radius_km > 0)) continue;
+    const d = haversineM({ lat: a.lat, lng: a.lon }, { lat: b.lat, lng: b.lon });
+    if (d < 1) continue;
+    // Points on the line A→B, at the edge of each circle (straight in degrees: short distances).
+    const f0 = Math.min(0.45, (a.radius_km * 1000) / d), f1 = Math.max(0.55, 1 - (b.radius_km * 1000) / d);
+    const pt = (f) => [a.lon + (b.lon - a.lon) * f, a.lat + (b.lat - a.lat) * f];
+    chain.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: d > (a.radius_km + b.radius_km) * 1000 ? [pt(f0), pt(f1)] : [[a.lon, a.lat], [b.lon, b.lat]] } });
+  }
   const c = SIDE_C()[0] || '#86a6bf';
   // Lot P10.96: zones searched by the player's loitering munitions, dashed.
   const lz = v && v.loiter ? v.loiter : [];
@@ -1944,6 +1961,18 @@ function drawPlans(v) {
       map.getSource('plan_labels').setData(fc(labels));
       map.setPaintProperty('plan_zones', 'line-color', c);
       map.setPaintProperty('plan_labels', 'text-color', c);
+    }
+    if (!map.getSource('plan_wait')) {
+      const before = map.getLayer('plan_labels') ? 'plan_labels' : undefined;
+      map.addSource('plan_wait', { type: 'geojson', data: fc(wzones) });
+      map.addSource('plan_links', { type: 'geojson', data: fc(chain) });
+      map.addLayer({ id: 'plan_wait', type: 'line', source: 'plan_wait', paint: { 'line-color': c, 'line-width': 1.2, 'line-dasharray': [3, 3], 'line-opacity': 0.45 } }, before);
+      map.addLayer({ id: 'plan_links', type: 'line', source: 'plan_links', paint: { 'line-color': c, 'line-width': 1, 'line-dasharray': [2, 3], 'line-opacity': 0.7 } }, before);
+    } else {
+      map.getSource('plan_wait').setData(fc(wzones));
+      map.getSource('plan_links').setData(fc(chain));
+      map.setPaintProperty('plan_wait', 'line-color', c);
+      map.setPaintProperty('plan_links', 'line-color', c);
     }
   } catch { /* style being replaced: redrawn at the next refresh */ }
 }
@@ -3129,7 +3158,7 @@ async function paletteEntries() {
   }
   try {
     const v = await tauri.core.invoke('sim_plans');
-    for (const m of v.missions.filter((x) => x.state === 'active')) out.push({ key: `mi:${m.id}`, label: m.name, hint: t(m.kind), group: t('pal.missions'), run: () => map.flyTo({ center: [m.lon, m.lat], duration: 500 }) });
+    for (const m of v.missions.filter((x) => x.state === 'active' || x.state === 'waiting')) out.push({ key: `mi:${m.id}`, label: m.name, hint: t(m.kind), group: t('pal.missions'), run: () => map.flyTo({ center: [m.lon, m.lat], duration: 500 }) });
   } catch { /* no engine */ }
   return out;
 }
@@ -3188,9 +3217,9 @@ async function openPalette() {
 const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---- Automatic stops (lot P9.7, F-03): the time stops by itself on chosen events ----------------
-const STOP_KINDS = ['contact', 'inbound', 'loss', 'severe', 'mission', 'fuel', 'satellite', 'ballistic', 'escalation', 'intrusion', 'gauge', 'geo_event', 'roe'];
+const STOP_KINDS = ['contact', 'inbound', 'loss', 'severe', 'mission', 'mission_started', 'fuel', 'satellite', 'ballistic', 'escalation', 'intrusion', 'gauge', 'geo_event', 'roe'];
 // Lot P11.3: the stop on an enemy satellite pass is off by default (decision of P, 27/11/2026).
-const readStopKinds = () => { const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, fuel: true, satellite: false, ballistic: true, escalation: true, intrusion: true, gauge: true, geo_event: true, roe: true }; try { const v = JSON.parse(localStorage.getItem('storm.stops') || 'null'); if (v) return { ...d, ...v }; } catch { /* default */ } return d; };
+const readStopKinds = () => { const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, mission_started: true, fuel: true, satellite: false, ballistic: true, escalation: true, intrusion: true, gauge: true, geo_event: true, roe: true }; try { const v = JSON.parse(localStorage.getItem('storm.stops') || 'null'); if (v) return { ...d, ...v }; } catch { /* default */ } return d; };
 const STOPS = {
   on: readStopKinds(),
   // Master switch (Options and Time menu, P 26/11/2026): off, no event stops the time; the events
@@ -3225,7 +3254,12 @@ function checkStops(f) {
     const v = PLANS.last;
     STOPS.plansSeen = v;
     const st = new Map(v.missions.map((m) => [m.id, m]));
-    if (STOPS.missions && !f.paused) for (const [id, m] of st) { const was = STOPS.missions.get(id); if (was === 'active' && (m.state === 'done' || m.state === 'failed')) stopNow({ k: 'mission', text: t(m.state === 'done' ? 'stop.mission_done' : 'stop.mission_failed', m.name), at: m.radius_km > 0 ? [m.lon, m.lat] : null }); }
+    if (STOPS.missions && !f.paused) for (const [id, m] of st) {
+      const was = STOPS.missions.get(id), at = m.radius_km > 0 ? [m.lon, m.lat] : null;
+      if (was === 'active' && (m.state === 'done' || m.state === 'failed')) stopNow({ k: 'mission', text: t(m.state === 'done' ? 'stop.mission_done' : 'stop.mission_failed', m.name), at });
+      // Point 7.4: a chained mission whose trigger fired.
+      else if (was === 'waiting' && m.state === 'active') stopNow({ k: 'mission_started', text: t('stop.mission_started', m.name), at });
+    }
     STOPS.missions = new Map([...st].map(([id, m]) => [id, m.state]));
   }
   if (now - STOPS.lastCheck > 3000 && !f.paused && tauri && STOPS.on.fuel) {

@@ -23,3 +23,6 @@ sead_size = 2
 # Altitudes (m): patrols high, strikes medium.
 cap_alt = 9000.0
 strike_alt = 6000.0
+# Point 7.4: the strike package leaves this many minutes after its suppression (SEAD) has ended
+# (chain SEAD -> strike, the strike cancelled with the SEAD).
+strike_after_sead_min = 5.0

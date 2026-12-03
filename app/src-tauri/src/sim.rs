@@ -1811,8 +1811,35 @@ pub fn sim_log(sim: tauri::State<'_, Sim>, god: bool, max: Option<usize>) -> Res
     let names = sim.names();
     sim.inspect(move |e| {
         let pname = |i: u32| base.platforms.get(i as usize).map(|p| crate::names::tx(&p.name)).unwrap_or_default();
-        storm_scenario::log::lines(e, &names, &pname, if god { None } else { Some(PLAYER_SIDE) }, max.unwrap_or(80), lang())
+        let max = max.unwrap_or(80);
+        let mut out = storm_scenario::log::lines(e, &names, &pname, if god { None } else { Some(PLAYER_SIDE) }, max, lang());
+        // Point 7.4: starts and linked cancellations of the missions, merged by time.
+        let links = mission_link_lines(e, if god { None } else { Some(PLAYER_SIDE) });
+        if !links.is_empty() {
+            out.extend(links);
+            out.sort_by_key(|l| l.tick);
+            let n = out.len();
+            if n > max { out.drain(..n - max); }
+        }
+        out
     })
+}
+
+/// Journal lines of the mission links (point 7.4): « Mission X started (A accomplished) »,
+/// « Mission X cancelled (A failed) », for the missions of `viewer` (all in God eyes).
+fn mission_link_lines(e: &Engine, viewer: Option<u8>) -> Vec<storm_scenario::log::Line> {
+    use storm_core::engine::missions::{MissionEventKind as K, MissionState as S};
+    let ms = e.missions();
+    let name = |id: u32| ms.get(&id).map(|m| crate::names::tx(&m.name)).unwrap_or_else(|| format!("#{id}"));
+    let how = |id: u32| t(match ms.get(&id).map(|m| m.state) { Some(S::Done) => "mission.done", Some(S::Failed) => "mission.failed", Some(S::Cancelled) => "mission.cancelled", _ => "mission.ended" }, &[]);
+    e.mission_events().iter().filter(|ev| ms.get(&ev.mission).is_some_and(|m| viewer.is_none_or(|v| m.side == v))).map(|ev| {
+        let text = match ev.kind {
+            K::Started { by: Some(a) } => t("log.mission_started", &[&name(ev.mission), &name(a), &how(a)]),
+            K::Started { by: None } => t("log.mission_started_free", &[&name(ev.mission)]),
+            K::LinkedCancel { by } => t("log.mission_linked_cancel", &[&name(ev.mission), &name(by), &how(by)]),
+        };
+        storm_scenario::log::Line { tick: ev.tick.0, text, own: true, kind: "mission" }
+    }).collect()
 }
 
 #[derive(serde::Serialize)]
@@ -2077,9 +2104,9 @@ pub fn sim_ai(sim: tauri::State<'_, Sim>, god: bool) -> Result<AiView, String> {
     sim.inspect(move |e| {
         let sides = e.ai_sides();
         let shown = |side: u8| god || (side == PLAYER_SIDE && !sides.contains(&side));
-        let missions = e.missions().values().filter(|m| m.state == MissionState::Active && shown(m.side)).filter_map(|m| {
+        let missions = e.missions().values().filter(|m| matches!(m.state, MissionState::Active | MissionState::Waiting) && shown(m.side)).filter_map(|m| {
             let z = m.kind.zone().or_else(|| m.legs.keys().filter_map(|id| e.unit(*id)).next().map(|u| storm_core::engine::missions::Zone { lat: u.lat, lon: u.lon, radius: 5_000.0 }))?;
-            Some(MissionView { side: m.side, name: crate::names::tx(&m.name), label: t(m.kind.label(), &[]), state: "active".into(), lon: z.lon / DEG, lat: z.lat / DEG, radius: z.radius, units: m.legs.len(), poly: mission_poly(e, m.id) })
+            Some(MissionView { side: m.side, name: crate::names::tx(&m.name), label: t(m.kind.label(), &[]), state: "active".into(), lon: z.lon / DEG, lat: z.lat / DEG, radius: z.radius, units: m.legs.len(), poly: mission_poly(e, m.id) }).map(|mut v| { if m.state == MissionState::Waiting { v.state = "waiting".into(); v.label = format!("{} ({})", v.label, t("mission.waiting", &[])); } v })
         }).collect();
         let decisions = if god {
             e.decisions().iter().rev().take(80).rev().map(|d| DecisionView { tick: d.tick.0, side: d.side, level: format!("{:?}", d.level), text: storm_scenario::i18n::msg(lang(), &d.text) }).collect()
@@ -2380,7 +2407,7 @@ pub fn sim_doctrine(sim: tauri::State<'_, Sim>) -> Result<DoctrineView, String> 
         let d = e.doctrine();
         let dr = e.domain_roe();
         let le = e.level_emcon();
-        let missions = e.missions().values().filter(|m| m.side == PLAYER_SIDE && m.state == MissionState::Active)
+        let missions = e.missions().values().filter(|m| m.side == PLAYER_SIDE && matches!(m.state, MissionState::Active | MissionState::Waiting))
             .map(|m| DoctrineRow { id: m.id, name: crate::names::tx(&m.name), roe: d.missions.get(&m.id).map(|r| r.label().into()), units: m.legs.len(), dom: dr.missions.get(&m.id).copied().unwrap_or_default(), ids: m.legs.keys().map(|u| u.0).collect(), emcon: le.missions.get(&m.id).map(|x| x.label().into()) }).collect();
         let formations = e.formations().iter().enumerate()
             .filter(|(_, f)| f.units.first().and_then(|u| e.unit(*u)).is_some_and(|u| u.side == PLAYER_SIDE))
@@ -2653,6 +2680,62 @@ pub fn sim_mission_cancel(sim: tauri::State<'_, Sim>, seq: u32, id: u32) -> Resu
     sim.send(Ctl::Order(seq, Command::CancelMission { id }))
 }
 
+/// Links of a mission of the player (point 7.4): chain (`after` mission, condition `on` "done",
+/// "failed" or "ended", `delay_min` after the trigger, `take_units`), linked cancellation
+/// (`cancel_with`) and coordination group (`coord`, a name; empty or absent: none). All absent
+/// clears the links. Sent as `Command::SetMissionLinks`, journaled; checked here first so that
+/// the player reads why a link is refused.
+#[tauri::command(async)]
+#[allow(clippy::too_many_arguments)]
+pub fn sim_mission_links(sim: tauri::State<'_, Sim>, seq: u32, id: u32, after: Option<u32>, on: Option<String>, delay_min: Option<f64>, take_units: Option<bool>,
+                         cancel_with: Option<u32>, coord: Option<String>) -> Result<(), String> {
+    use storm_core::engine::missions::{ChainLink, MissionLinks, MissionState as S};
+    let on = match on.as_deref() { None | Some("") => Default::default(), Some(o) => storm_scenario::file::link_on(o).ok_or_else(|| format!("unknown condition {o}"))? };
+    let delay = storm_core::time::Tick((delay_min.unwrap_or(0.0).clamp(0.0, 7.0 * 24.0 * 60.0) * 60.0 / TICK_S).round() as u64);
+    let coord = coord.map(|c| c.trim().to_string()).filter(|c| !c.is_empty());
+    // Checks of `Engine::set_mission_links`, with the reason in the player's language.
+    let check = sim.inspect(move |e| -> Result<(), String> {
+        let ms = e.missions();
+        let m = ms.get(&id).filter(|m| m.side == PLAYER_SIDE).ok_or_else(|| t("link.err_none", &[]))?;
+        let nm = crate::names::tx(&m.name);
+        if !matches!(m.state, S::Active | S::Waiting) { return Err(t("link.err_ended", &[&nm])); }
+        for r in after.into_iter().chain(cancel_with) {
+            if r == id { return Err(t("link.err_self", &[&nm])); }
+            if !ms.get(&r).is_some_and(|o| o.side == PLAYER_SIDE) { return Err(t("link.err_none", &[])); }
+        }
+        let loops = |first: Option<u32>, next: &dyn Fn(&storm_core::engine::missions::MissionRec) -> Option<u32>| {
+            let mut cur = first;
+            for _ in 0..=ms.len() { match cur { Some(c) if c == id => return true, Some(c) => cur = ms.get(&c).and_then(next), None => return false } }
+            true
+        };
+        if loops(after, &|x| x.links.after.map(|a| a.mission)) { return Err(t("link.err_loop", &[&nm])); }
+        if loops(cancel_with, &|x| x.links.cancel_with) { return Err(t("link.err_loop_cancel", &[&nm])); }
+        let same = m.links.after.map(|a| (a.mission, a.on, a.delay, a.take_units)) == after.map(|a| (a, on, delay, take_units.unwrap_or(false)));
+        if m.state == S::Active && after.is_some() && !same && (m.had > 0 || !m.legs.is_empty()) { return Err(t("link.err_active", &[&nm])); }
+        Ok(())
+    })?;
+    check?;
+    // A coordination group named by the player: its name goes through a journaled order (a replay
+    // rebuilds it), sent before the links; the number is the one the engine will give it.
+    let coord = match coord {
+        Some(name) => {
+            let bytes = storm_core::engine::missions::coord_name_bytes(&name);
+            let name = storm_core::engine::missions::coord_name_str(&bytes);
+            let base = u32::from(PLAYER_SIDE) << 24;
+            let (found, next) = sim.inspect(move |e| {
+                let gs = e.coord_groups();
+                let found = gs.range(base..base + (1 << 24)).find(|(_, c)| c.name == name).map(|(&g, _)| g);
+                (found, gs.range(base..base + (1 << 24)).next_back().map_or(base + 1, |(g, _)| g + 1))
+            })?;
+            if found.is_none() { sim.send(Ctl::Order(seq, Command::DefineCoordGroup { side: PLAYER_SIDE, name: bytes }))?; }
+            Some(found.unwrap_or(next))
+        }
+        None => None,
+    };
+    let links = MissionLinks { after: after.map(|mission| ChainLink { mission, on, delay, take_units: take_units.unwrap_or(false) }), cancel_with, coord };
+    sim.send(Ctl::Order(seq, Command::SetMissionLinks { id, links }))
+}
+
 /// A mission's polygon in degrees (lat, lon), if the scenario drew one (lot ED3 bis).
 fn mission_poly(e: &storm_core::engine::Engine, id: u32) -> Option<Vec<[f64; 2]>> {
     e.shapes().missions.get(&id).map(|p| p.iter().map(|&(la, lo)| [la / DEG, lo / DEG]).collect())
@@ -2676,7 +2759,20 @@ pub struct PlanMission {
     /// Units assigned, and how many it has had.
     units: Vec<u32>,
     had: u32,
+    /// Point 7.4: links to the other missions of the side, and when it started and ended (ticks).
+    after: Option<LinkView>,
+    cancel_with: Option<u32>,
+    coord: Option<String>,
+    started: Option<u64>,
+    ended: Option<u64>,
+    /// A waiting mission whose trigger can still fire (false: it will never start by itself).
+    can_fire: bool,
 }
+
+/// Chain link of a mission (point 7.4): the mission it waits for, the condition ("done",
+/// "failed", "ended"), the delay after the trigger (minutes) and whether it takes A's units.
+#[derive(serde::Serialize)]
+pub struct LinkView { mission: u32, on: String, delay_min: f64, take_units: bool }
 
 #[derive(serde::Serialize)]
 pub struct PlanObjective {
@@ -2693,7 +2789,9 @@ pub struct PlanObjective {
 }
 
 #[derive(serde::Serialize)]
-pub struct PlansView { phase: u32, missions: Vec<PlanMission>, objectives: Vec<PlanObjective>, loiter: Vec<LoiterZone>, bases: Vec<BaseView>, mines: Vec<MineMark>, lays: Vec<LoiterZone> }
+pub struct PlansView { phase: u32, missions: Vec<PlanMission>,
+    /// Point 7.4: names of the player's side's coordination groups (suggestions).
+    groups: Vec<String>, objectives: Vec<PlanObjective>, loiter: Vec<LoiterZone>, bases: Vec<BaseView>, mines: Vec<MineMark>, lays: Vec<LoiterZone> }
 
 /// A mine the player's side knows (lot M11): position (degrees), whether it is its own.
 #[derive(serde::Serialize)]
@@ -2721,9 +2819,12 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
             let alt = match m.kind { K::AirPatrol { alt, .. } | K::Sweep { alt, .. } | K::Strike { alt, .. } | K::Sead { alt, .. } => Some(alt), _ => None };
             PlanMission {
                 id: m.id, name: crate::names::tx(&m.name), kind: m.kind.label().into(),
-                state: match m.state { S::Active => "active", S::Done => "done", S::Failed => "failed", S::Cancelled => "cancelled" }.into(),
+                state: match m.state { S::Active => "active", S::Done => "done", S::Failed => "failed", S::Cancelled => "cancelled", S::Waiting => "waiting" }.into(),
                 lat: z.map_or(0.0, |z| z.lat / DEG), lon: z.map_or(0.0, |z| z.lon / DEG), radius_km: z.map_or(0.0, |z| z.radius / 1000.0), poly: mission_poly(e, m.id), alt, lead: match m.kind { K::Escort { lead } => Some(lead), _ => None },
                 units: m.legs.keys().map(|u| u.0).collect(), had: m.had,
+                after: m.links.after.map(|a| LinkView { mission: a.mission, on: a.on.code().into(), delay_min: a.delay.0 as f64 * TICK_S / 60.0, take_units: a.take_units }),
+                cancel_with: m.links.cancel_with, coord: m.links.coord.map(|g| e.coord_group_name(g).map_or_else(|| format!("#{}", g & 0x00ff_ffff), str::to_string)),
+                started: m.started.map(|x| x.0), ended: m.ended.map(|x| x.0), can_fire: e.link_can_fire(m.id),
             }
         }).collect();
         let objectives = e.objectives().iter().filter(|o| o.side == PLAYER_SIDE).map(|o| PlanObjective {
@@ -2756,7 +2857,8 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
         let mines = ops.known_to(PLAYER_SIDE).map(|m| MineMark { lat: m.lat / DEG, lon: m.lon / DEG, own: m.side == PLAYER_SIDE }).collect();
         let lays = ops.lays.iter().filter(|(u, _)| e.unit(**u).is_some_and(|x| x.side == PLAYER_SIDE)).map(|(u, l)| LoiterZone { lat: l.lat / DEG, lon: l.lon / DEG,
             radius_km: l.radius / 1000.0, munition: u.0, name: names.get(&u.0).cloned().unwrap_or_default() }).collect();
-        PlansView { phase: e.phase(PLAYER_SIDE), missions, objectives, loiter, bases, mines, lays }
+        let groups = e.coord_groups().values().filter(|g| g.side == PLAYER_SIDE).map(|g| g.name.clone()).collect();
+        PlansView { phase: e.phase(PLAYER_SIDE), missions, groups, objectives, loiter, bases, mines, lays }
     })
 }
 

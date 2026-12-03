@@ -595,6 +595,36 @@ pub struct MissionFileSpec {
     /// base until then.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub delay_min: f64,
+    /// Point 7.4, chain: the mission waits for another of its side (its name) to reach
+    /// `after_on` ("done" by default, "failed", "ended"; French "reussie", "echouee",
+    /// "terminee"), then `after_delay_min` more minutes; its own units are held meanwhile
+    /// (aircraft on the ground at their base). With `take_units`, the units the other mission
+    /// had at its end join it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub after: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub after_on: Option<String>,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub after_delay_min: f64,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub take_units: bool,
+    /// Linked cancellation: cancelled when that mission (its name) fails or is cancelled.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cancel_with: Option<String>,
+    /// Coordination group (a name, per side): strikes and SEAD of one group share a time on target.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub coord: Option<String>,
+}
+
+/// Condition of a chain link (point 7.4), English or French.
+pub fn link_on(s: &str) -> Option<storm_core::engine::missions::LinkOn> {
+    use storm_core::engine::missions::LinkOn;
+    match s {
+        "done" | "reussie" | "réussie" => Some(LinkOn::Done),
+        "failed" | "echouee" | "échouée" => Some(LinkOn::Failed),
+        "ended" | "terminee" | "terminée" => Some(LinkOn::Ended),
+        _ => None,
+    }
 }
 fn is_zero(x: &f64) -> bool { *x == 0.0 }
 
@@ -1317,6 +1347,9 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             if let Some(p) = o.zone.as_ref().and_then(|z| z.poly()) { e.set_objective_polygon(i as u32 + 1, p); }
         }
         let mut ids: BTreeMap<&str, u32> = BTreeMap::new();
+        // Point 7.4: the links name missions of the whole file, set once all are defined (before
+        // any unit joins: a chained mission then starts waiting).
+        let mut linked: Vec<(u32, &MissionFileSpec)> = Vec::new();
         for m in &f.mission {
             let what = format!("mission {}", m.name);
             let side = side_of(&m.side, &what)?;
@@ -1333,6 +1366,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
                 }
                 let id = e.define_resupply(side, &m.name, from, to, items, m.repeat).map_err(|x| format!("{what}: {x}"))?;
                 ids.insert(m.name.as_str(), id);
+                linked.push((id, m));
                 for n in &m.units {
                     let uid = by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("{what}: no unit named {n:?}"))?;
                     e.submit(storm_core::engine::Command::AssignMission { unit: uid, mission: id });
@@ -1357,6 +1391,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             e.define_mission(id, side, &m.name, kind)?;
             if let Some(p) = m.zone.as_ref().and_then(|z| z.poly()) { e.set_mission_polygon(id, p); }
             ids.insert(m.name.as_str(), id);
+            linked.push((id, m));
             for n in &m.units {
                 let uid = by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("{what}: no unit named {n:?}"))?;
                 let order = storm_core::engine::Command::AssignMission { unit: uid, mission: id };
@@ -1369,6 +1404,30 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
                     e.schedule(until, order);
                 } else { e.submit(order); }
             }
+        }
+        for (id, m) in linked {
+            let what = format!("mission {}", m.name);
+            let side = e.missions()[&id].side;
+            let named = |n: &str| -> Result<u32, String> {
+                let x = *ids.get(n).ok_or_else(|| format!("{what}: no mission named {n:?}"))?;
+                if e.missions()[&x].side != side { return Err(format!("{what}: mission {n:?} is of the other side")); }
+                Ok(x)
+            };
+            if m.after.is_none() && (m.after_on.is_some() || m.after_delay_min != 0.0 || m.take_units) {
+                return Err(format!("{what}: after_on, after_delay_min and take_units need after"));
+            }
+            let after = match &m.after {
+                Some(n) => {
+                    let on = match &m.after_on { Some(o) => link_on(o).ok_or_else(|| format!("{what}: unknown after_on {o:?} (done, failed, ended)"))?, None => Default::default() };
+                    if m.after_delay_min < 0.0 { return Err(format!("{what}: after_delay_min must not be negative")); }
+                    Some(storm_core::engine::missions::ChainLink { mission: named(n)?, on, delay: tick_of_min(m.after_delay_min), take_units: m.take_units })
+                }
+                None => None,
+            };
+            let cancel_with = m.cancel_with.as_deref().map(named).transpose()?;
+            let coord = m.coord.as_deref().map(|g| e.coord_group(side, g));
+            let links = storm_core::engine::missions::MissionLinks { after, cancel_with, coord };
+            if !links.is_empty() { e.set_mission_links(id, links).map_err(|x| format!("{what}: {x}"))?; }
         }
     }
     // Planned targets (lot P10.105).

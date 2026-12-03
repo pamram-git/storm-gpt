@@ -37,6 +37,14 @@ pub struct Thought {
     pub missions: Vec<(u32, String, super::missions::MissionKind)>,
     /// Missions cancelled.
     pub cancel: Vec<u32>,
+    /// Links set on the side's missions (point 7.4), at the headquarters (no delay), after the
+    /// missions are defined and before the orders are sent: (mission id, links). A link refused
+    /// by `Engine::set_mission_links` is dropped.
+    pub links: Vec<(u32, super::missions::MissionLinks)>,
+    /// Coordination groups put on the side's missions (point 7.4), after `links`: (mission id,
+    /// group name); the group is found or created by name (`Engine::coord_group`) and set on the
+    /// mission's links, the others kept. A link refused is dropped.
+    pub coord: Vec<(u32, String)>,
 }
 
 /// An AI commander for one side.
@@ -139,6 +147,10 @@ impl<'a> SideView<'a> {
     pub fn missions(&self) -> Vec<&super::missions::MissionRec> { self.e.missions().values().filter(|m| m.side == self.side).collect() }
     /// Mission of an own unit.
     pub fn mission_of(&self, id: UnitId) -> Option<u32> { self.unit(id).and(self.e.mission_of(id)) }
+    /// Whether the chain trigger of a waiting mission of the side can still fire (point 7.4).
+    pub fn link_can_fire(&self, id: u32) -> bool { self.e.missions().get(&id).is_some_and(|m| m.side == self.side) && self.e.link_can_fire(id) }
+    /// Name of a coordination group of the side (point 7.4).
+    pub fn coord_group_name(&self, group: u32) -> Option<&str> { (group >> 24 == u32::from(self.side)).then(|| self.e.coord_group_name(group)).flatten() }
     /// The side's objectives and current phase.
     pub fn objectives(&self) -> Vec<&super::missions::Objective> { self.e.objectives().iter().filter(|o| o.side == self.side).collect() }
     pub fn phase(&self) -> u32 { self.e.phase(self.side) }
@@ -380,6 +392,14 @@ impl Engine {
             for (id, name, kind) in th.missions {
                 if id >> 24 == u32::from(side) { let _ = self.define_mission(id, side, &name, kind); }
             }
+            for (id, l) in th.links {
+                if self.missions().get(&id).is_some_and(|m| m.side == side) { let _ = self.set_mission_links(id, l); }
+            }
+            for (id, name) in th.coord {
+                let Some(mut l) = self.missions().get(&id).filter(|m| m.side == side).map(|m| m.links) else { continue };
+                l.coord = Some(self.coord_group(side, &name));
+                let _ = self.set_mission_links(id, l);
+            }
             for id in th.cancel {
                 if self.missions().get(&id).is_some_and(|m| m.side == side) { self.cancel_mission(id); }
             }
@@ -392,7 +412,7 @@ impl Engine {
 
     /// Queue an order of a commander: only to its own side's units, with the order delay; lost
     /// when the unit is out of reach.
-    fn submit_ai(&mut self, side: u8, c: Command) {
+    pub(crate) fn submit_ai(&mut self, side: u8, c: Command) {
         let own = match c {
             Command::FormationGoto { formation, .. } | Command::FormationStop { formation } => self.world.resource::<super::Formations>().0
                 .get(formation as usize).and_then(|f| f.units.first()).and_then(|id| self.unit(*id)).is_some_and(|u| u.side == side),
@@ -403,6 +423,8 @@ impl Engine {
             Command::RequestEscalation { side: s } | Command::RequestDeescalation { side: s } | Command::GeoDecision { side: s, .. }
             | Command::CyberStart { side: s, .. } | Command::SetCyberPosture { side: s, .. } => s == side,
             Command::BreakBridge { .. } => false,
+            // Point 7.4: links of the side's own missions.
+            Command::SetMissionLinks { id, .. } => self.missions().get(&id).is_some_and(|m| m.side == side),
             _ => self.unit(c.unit()).is_some_and(|u| u.side == side),
         };
         if !own { self.world.resource_mut::<AiData>().lost += 1; return; }

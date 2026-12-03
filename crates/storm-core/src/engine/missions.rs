@@ -154,8 +154,91 @@ impl MissionKind {
     fn ends(&self) -> bool { matches!(self, MissionKind::Sweep { .. } | MissionKind::Strike { .. } | MissionKind::Sead { .. } | MissionKind::Recon { .. } | MissionKind::GroundAttack { .. } | MissionKind::Escort { .. } | MissionKind::Resupply { repeat: false, .. }) }
 }
 
+/// State of a mission. `Waiting` (point 7.4): planned, its chain trigger (`MissionLinks::after`)
+/// not fired yet; its units are held (aircraft on the ground at their base, the others stopped).
+/// Appended last so that saves of format 37 and older keep their variant numbers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum MissionState { Active, Done, Failed, Cancelled }
+pub enum MissionState { Active, Done, Failed, Cancelled, Waiting }
+
+/// Condition on mission A that starts a chained mission B (point 7.4).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LinkOn {
+    /// A accomplished.
+    #[default]
+    Done,
+    /// A failed (all its units lost).
+    Failed,
+    /// A done or failed (not cancelled).
+    Ended,
+}
+
+impl LinkOn {
+    /// Whether a mission that ended in `state` fires the link.
+    pub fn fired_by(self, state: MissionState) -> bool {
+        matches!((self, state), (LinkOn::Done | LinkOn::Ended, MissionState::Done) | (LinkOn::Failed | LinkOn::Ended, MissionState::Failed))
+    }
+    /// Scenario key ("done", "failed", "ended").
+    pub fn code(self) -> &'static str { match self { LinkOn::Done => "done", LinkOn::Failed => "failed", LinkOn::Ended => "ended" } }
+}
+
+/// Chain link (point 7.4): the mission starts `delay` after mission `mission` (same side) reaches
+/// the condition `on`. With `take_units`, the units `mission` had at its end that are still alive
+/// join this one (through `Command::AssignMission`, so order delays apply).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ChainLink { pub mission: u32, pub on: LinkOn, pub delay: Tick, pub take_units: bool }
+
+/// A coordination group name as carried by `Command::DefineCoordGroup`: UTF-8, cut at 32 bytes
+/// on a character boundary, padded with zeros.
+pub fn coord_name_bytes(name: &str) -> [u8; 32] {
+    let mut out = [0u8; 32];
+    let mut n = 0;
+    for ch in name.trim().chars() {
+        let l = ch.len_utf8();
+        if n + l > 32 { break; }
+        ch.encode_utf8(&mut out[n..n + l]);
+        n += l;
+    }
+    out
+}
+
+/// The name carried by `coord_name_bytes`.
+pub fn coord_name_str(b: &[u8; 32]) -> String {
+    let end = b.iter().position(|&x| x == 0).unwrap_or(32);
+    String::from_utf8_lossy(&b[..end]).into_owned()
+}
+
+/// Links of a mission to the others of its side (point 7.4), all optional and combinable.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MissionLinks {
+    /// Chain: wait for another mission (the mission is `Waiting` until then).
+    pub after: Option<ChainLink>,
+    /// Linked cancellation: cancelled when that mission fails or is cancelled.
+    pub cancel_with: Option<u32>,
+    /// Coordination group (`Engine::coord_group`): the strike and SEAD aircraft of the active
+    /// missions of one group and side that leave together share one time on target.
+    pub coord: Option<u32>,
+}
+
+impl MissionLinks {
+    pub fn is_empty(&self) -> bool { self.after.is_none() && self.cancel_with.is_none() && self.coord.is_none() }
+}
+
+/// What happened to a mission through its links (point 7.4), for the log and the automatic stops.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum MissionEventKind {
+    /// The mission left `Waiting`: its chain fired (`by` the mission it waited for), or its chain
+    /// link was taken off (`by` None).
+    Started { by: Option<u32> },
+    /// Cancelled because the mission `by` failed or was cancelled.
+    LinkedCancel { by: u32 },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MissionEvent { pub tick: Tick, pub mission: u32, pub kind: MissionEventKind }
+
+/// A named coordination group of a side (point 7.4).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CoordGroup { pub side: u8, pub name: String }
 
 /// Where an assigned unit is in its mission.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -183,6 +266,39 @@ pub struct MissionRec {
     /// Units the mission has had (to tell a mission whose units were all lost from one never
     /// manned).
     pub had: u32,
+    /// Links to other missions (point 7.4, format 38).
+    pub links: MissionLinks,
+    /// When the mission became active (None while waiting).
+    pub started: Option<Tick>,
+    /// When it ended (done, failed or cancelled).
+    pub ended: Option<Tick>,
+    /// Units it had when it ended, alive then (for a chained mission that takes them).
+    pub last_units: Vec<UnitId>,
+}
+
+/// A mission as saved up to format 37 (before point 7.4).
+#[derive(Clone, Debug, Deserialize)]
+pub(crate) struct MissionRecV37 { id: u32, side: u8, name: String, kind: MissionKind, state: MissionState, created: Tick, legs: BTreeMap<UnitId, Leg>, had: u32 }
+
+/// Plans as saved up to format 37.
+#[derive(Clone, Debug, Default, Deserialize)]
+pub(crate) struct PlansV37 {
+    objectives: Vec<Objective>,
+    phases: BTreeMap<u8, u32>,
+    missions: BTreeMap<u32, MissionRecV37>,
+    assigned: BTreeMap<UnitId, u32>,
+    reflexes: super::reflexes::Reflexes,
+}
+
+impl From<PlansV37> for Plans {
+    fn from(o: PlansV37) -> Plans {
+        let missions = o.missions.into_iter().map(|(k, m)| {
+            let ended = (m.state != MissionState::Active).then_some(m.created);
+            (k, MissionRec { id: m.id, side: m.side, name: m.name, kind: m.kind, state: m.state, created: m.created, legs: m.legs, had: m.had,
+                links: MissionLinks::default(), started: Some(m.created), ended, last_units: Vec::new() })
+        }).collect();
+        Plans { objectives: o.objectives, phases: o.phases, missions, assigned: o.assigned, reflexes: o.reflexes, ..Plans::default() }
+    }
 }
 
 /// Objectives, phases and missions of every side (saved, format 9).
@@ -196,9 +312,32 @@ pub struct Plans {
     pub assigned: BTreeMap<UnitId, u32>,
     /// Tactical reflexes (lot P8.4).
     pub reflexes: super::reflexes::Reflexes,
+    /// Mission events of the links: starts, linked cancellations (point 7.4, format 38).
+    pub events: Vec<MissionEvent>,
+    /// Coordination groups by number (`side << 24 | n`).
+    pub groups: BTreeMap<u32, CoordGroup>,
+    /// Time on target of each coordination group, once set by its first departure.
+    pub coord_tot: BTreeMap<u32, Tick>,
 }
 
 impl Plans {
+    /// Bytes of the plans for the state fingerprint: the layout of format 37, then the data of
+    /// the links (point 7.4) only once a mission has links or a link event happened, so that the
+    /// fingerprints of scenarios without links stay those of before.
+    pub(crate) fn fingerprint_bytes(&self) -> Vec<u8> {
+        #[derive(Serialize)]
+        struct Rec<'a> { id: u32, side: u8, name: &'a str, kind: &'a MissionKind, state: MissionState, created: Tick, legs: &'a BTreeMap<UnitId, Leg>, had: u32 }
+        #[derive(Serialize)]
+        struct Old<'a> { objectives: &'a [Objective], phases: &'a BTreeMap<u8, u32>, missions: BTreeMap<u32, Rec<'a>>, assigned: &'a BTreeMap<UnitId, u32>, reflexes: &'a super::reflexes::Reflexes }
+        let missions = self.missions.iter().map(|(k, m)| (*k, Rec { id: m.id, side: m.side, name: &m.name, kind: &m.kind, state: m.state, created: m.created, legs: &m.legs, had: m.had })).collect();
+        let mut out = bincode::serialize(&Old { objectives: &self.objectives, phases: &self.phases, missions, assigned: &self.assigned, reflexes: &self.reflexes }).expect("plans serialise");
+        if !self.events.is_empty() || !self.groups.is_empty() || !self.coord_tot.is_empty() || self.missions.values().any(|m| !m.links.is_empty()) {
+            let links: Vec<_> = self.missions.values().map(|m| (&m.links, m.started, m.ended, &m.last_units)).collect();
+            out.extend(bincode::serialize(&(links, &self.events, &self.groups, &self.coord_tot)).expect("links serialise"));
+        }
+        out
+    }
+
     pub fn is_empty(&self) -> bool { self.objectives.is_empty() && self.missions.is_empty() && self.reflexes.is_empty() }
     pub fn phase(&self, side: u8) -> u32 { self.phases.get(&side).copied().unwrap_or(1) }
 }
@@ -220,8 +359,219 @@ impl Engine {
         let t = self.tick();
         let mut p = self.world.resource_mut::<Plans>();
         if p.missions.contains_key(&id) { return Err(format!("mission {id} already exists")); }
-        p.missions.insert(id, MissionRec { id, side, name: name.into(), kind, state: MissionState::Active, created: t, legs: BTreeMap::new(), had: 0 });
+        p.missions.insert(id, MissionRec { id, side, name: name.into(), kind, state: MissionState::Active, created: t, legs: BTreeMap::new(), had: 0,
+            links: MissionLinks::default(), started: Some(t), ended: None, last_units: Vec::new() });
         Ok(())
+    }
+
+    /// Set the links of a mission (point 7.4; `Command::SetMissionLinks`). The missions named
+    /// must exist and be of the same side, a coordination group must be of the side
+    /// (`side << 24 | n`), and no chain (`after`) nor linked cancellation (`cancel_with`) may loop
+    /// back to the mission. State:
+    /// - a chain link put on an active mission that has never had a unit makes it `Waiting` (a
+    ///   mission just defined); on an active mission that has or had units it is refused, unless
+    ///   it is the link it already has (an active chained mission never goes back to waiting);
+    /// - taking the chain link off a waiting mission starts it at once;
+    /// - an ended mission (done, failed, cancelled) is refused.
+    pub fn set_mission_links(&mut self, id: u32, links: MissionLinks) -> Result<(), String> {
+        let t = self.tick();
+        let start = {
+            let p = self.world.resource::<Plans>();
+            let m = p.missions.get(&id).ok_or_else(|| format!("no mission {id}"))?;
+            if !matches!(m.state, MissionState::Active | MissionState::Waiting) { return Err(format!("mission {} has ended", m.name)); }
+            for r in links.after.map(|a| a.mission).into_iter().chain(links.cancel_with) {
+                if r == id { return Err(format!("mission {} cannot be linked to itself", m.name)); }
+                let o = p.missions.get(&r).ok_or_else(|| format!("mission {}: no mission {r}", m.name))?;
+                if o.side != m.side { return Err(format!("mission {}: mission {} is of the other side", m.name, o.name)); }
+            }
+            if let Some(g) = links.coord && g >> 24 != u32::from(m.side) { return Err(format!("mission {}: coordination group {g} is not of its side", m.name)); }
+            // Loops: follow the links of the others from the mission named.
+            let loops = |first: Option<u32>, next: &dyn Fn(&MissionRec) -> Option<u32>| {
+                let mut cur = first;
+                for _ in 0..=p.missions.len() {
+                    match cur { Some(c) if c == id => return true, Some(c) => cur = p.missions.get(&c).and_then(next), None => return false }
+                }
+                true
+            };
+            if loops(links.after.map(|a| a.mission), &|x| x.links.after.map(|a| a.mission)) { return Err(format!("mission {}: the chain loops back to it", m.name)); }
+            if loops(links.cancel_with, &|x| x.links.cancel_with) { return Err(format!("mission {}: the linked cancellation loops back to it", m.name)); }
+            match (m.state, links.after) {
+                (MissionState::Active, Some(a)) if m.links.after != Some(a) => {
+                    if m.had > 0 || !m.legs.is_empty() { return Err(format!("mission {} is active with units: it cannot wait for another", m.name)); }
+                    false
+                }
+                (MissionState::Waiting, None) => true,
+                _ => false,
+            }
+        };
+        {
+            let mut p = self.world.resource_mut::<Plans>();
+            let m = p.missions.get_mut(&id).expect("checked");
+            if m.state == MissionState::Active && links.after.is_some() && m.links.after != links.after { m.state = MissionState::Waiting; m.started = None; }
+            m.links = links;
+        }
+        if start { self.start_mission(id, t, None); }
+        Ok(())
+    }
+
+    /// Number of the coordination group `name` of a side, created if new (the names are for the
+    /// interface; the simulation only knows the numbers).
+    pub fn coord_group(&mut self, side: u8, name: &str) -> u32 {
+        let base = u32::from(side) << 24;
+        let mut p = self.world.resource_mut::<Plans>();
+        if let Some((&g, _)) = p.groups.range(base..base + (1 << 24)).find(|(_, c)| c.name == name) { return g; }
+        let g = p.groups.range(base..base + (1 << 24)).next_back().map_or(base + 1, |(g, _)| g + 1);
+        p.groups.insert(g, CoordGroup { side, name: name.into() });
+        g
+    }
+
+    /// Name of a coordination group, when it has one.
+    pub fn coord_group_name(&self, group: u32) -> Option<&str> { self.world.resource::<Plans>().groups.get(&group).map(|c| c.name.as_str()) }
+
+    /// Named coordination groups.
+    pub fn coord_groups(&self) -> &BTreeMap<u32, CoordGroup> { &self.world.resource::<Plans>().groups }
+
+    /// Time on target set for a coordination group by its first departure.
+    pub fn coord_tot(&self, group: u32) -> Option<Tick> { self.world.resource::<Plans>().coord_tot.get(&group).copied() }
+
+    /// Events of the mission links (starts, linked cancellations), oldest first.
+    pub fn mission_events(&self) -> &[MissionEvent] { &self.world.resource::<Plans>().events }
+
+    /// Whether the chain trigger of a waiting mission can still fire: the mission it waits for is
+    /// still waiting or active, or has ended as the link asks. False for a mission not waiting.
+    pub fn link_can_fire(&self, id: u32) -> bool {
+        let p = self.world.resource::<Plans>();
+        let Some(m) = p.missions.get(&id).filter(|m| m.state == MissionState::Waiting) else { return false };
+        let Some(a) = m.links.after else { return true };
+        p.missions.get(&a.mission).is_some_and(|x| matches!(x.state, MissionState::Active | MissionState::Waiting) || a.on.fired_by(x.state))
+    }
+
+    /// A waiting mission starts: its held aircraft may take off at once.
+    fn start_mission(&mut self, id: u32, t: Tick, by: Option<u32>) {
+        let units: Vec<UnitId> = {
+            let mut p = self.world.resource_mut::<Plans>();
+            let Some(m) = p.missions.get_mut(&id) else { return };
+            m.state = MissionState::Active;
+            m.started = Some(t);
+            let u = m.legs.keys().copied().collect();
+            p.events.push(MissionEvent { tick: t, mission: id, kind: MissionEventKind::Started { by } });
+            u
+        };
+        for uid in units {
+            if let Some(&e) = self.index.get(&uid) && let Some(mut u) = self.world.get_mut::<Unit>(e)
+                && u.task == (Task::Grounded { until: super::decks::AWAITING }) { u.task = Task::Grounded { until: t }; }
+        }
+    }
+
+    /// A unit joins a waiting mission: an aircraft on the ground at its base (or about to land
+    /// there) stays on the ground, a ship or a ground unit stops; an aircraft in flight away from
+    /// its base goes on with what it was doing.
+    fn hold(&mut self, id: UnitId, t: Tick) {
+        let Some(u) = self.unit(id) else { return };
+        match u.motion {
+            Motion::Air(_) => if let Some((la, lo, h)) = u.home {
+                let down = matches!(u.task, Task::Grounded { .. }) || (super::motion::distance(u.lat, u.lon, la, lo) < 3000.0 && u.alt < h + 500.0);
+                if down { self.exec(t, Command::HoldOnGround { unit: id, until: super::decks::AWAITING }); }
+            },
+            _ => { self.exec(t, Command::Stop { unit: id }); }
+        }
+    }
+
+    /// Once a second, before the missions run (point 7.4): linked cancellations, then chain
+    /// triggers, in mission order.
+    fn run_links(&mut self, t: Tick) {
+        if self.world.resource::<Plans>().missions.values().all(|m| m.links.is_empty()) { return; }
+        // Linked cancellations, until none is left (a cancellation may cancel others).
+        loop {
+            let hit = {
+                let p = self.world.resource::<Plans>();
+                p.missions.values().filter(|m| matches!(m.state, MissionState::Active | MissionState::Waiting))
+                    .find_map(|m| m.links.cancel_with.filter(|a| p.missions.get(a).is_some_and(|x| matches!(x.state, MissionState::Failed | MissionState::Cancelled))).map(|a| (m.id, a)))
+            };
+            let Some((b, a)) = hit else { break };
+            self.cancel_mission(b);
+            self.world.resource_mut::<Plans>().events.push(MissionEvent { tick: t, mission: b, kind: MissionEventKind::LinkedCancel { by: a } });
+        }
+        // Chains fired, their delay run out.
+        let due: Vec<(u32, ChainLink)> = {
+            let p = self.world.resource::<Plans>();
+            p.missions.values().filter(|m| m.state == MissionState::Waiting).filter_map(|m| {
+                let a = m.links.after?;
+                let x = p.missions.get(&a.mission)?;
+                (a.on.fired_by(x.state) && t.0 >= x.ended.unwrap_or(x.created).0.saturating_add(a.delay.0)).then_some((m.id, a))
+            }).collect()
+        };
+        for (b, a) in due {
+            self.start_mission(b, t, Some(a.mission));
+            if !a.take_units { continue; }
+            let (side, units) = {
+                let p = self.world.resource::<Plans>();
+                (p.missions[&b].side, p.missions[&a.mission].last_units.iter().copied().filter(|u| !p.assigned.contains_key(u)).collect::<Vec<_>>())
+            };
+            // Through the queue of the commanders' orders: with the order delay (lost when the unit
+            // is out of reach), not journaled (a replay derives them again).
+            for u in units {
+                if self.unit(u).is_some_and(|x| x.alive && x.side == side) { self.submit_ai(side, Command::AssignMission { unit: u, mission: b }); }
+            }
+        }
+    }
+
+    /// Point 7.4: the strike and SEAD aircraft of the active missions of one coordination group
+    /// leaving in the same second share one time on target, as those of one mission do (point
+    /// 7.3); the group's time on target is kept, and aircraft leaving later aim at it while it is
+    /// ahead (at 60 % to 100 % of transit speed).
+    fn coordinate_groups(&mut self, t: Tick) {
+        let groups: std::collections::BTreeSet<u32> = self.world.resource::<Plans>().missions.values()
+            .filter(|m| m.state == MissionState::Active && matches!(m.kind, MissionKind::Strike { .. } | MissionKind::Sead { .. }))
+            .filter_map(|m| m.links.coord).collect();
+        for g in groups {
+            let ms: Vec<MissionRec> = self.world.resource::<Plans>().missions.values()
+                .filter(|m| m.state == MissionState::Active && m.links.coord == Some(g) && matches!(m.kind, MissionKind::Strike { .. } | MissionKind::Sead { .. }))
+                .cloned().collect();
+            // (mission, unit, distance to the zone's edge, top speed)
+            let mut ready: Vec<(usize, UnitId, f64, f64)> = Vec::new();
+            for (k, m) in ms.iter().enumerate() {
+                let zone = m.kind.zone().expect("strike or SEAD");
+                for (id, _) in m.legs.iter().filter(|(_, l)| l.stage == 0) {
+                    let Some(u) = self.unit(*id).filter(|u| u.alive) else { continue };
+                    if !matches!(u.motion, Motion::Air(_)) || matches!(u.task, Task::Grounded { .. }) || u.task == Task::ReturnToBase { continue; }
+                    ready.push((k, u.id, (zone.dist(u.lat, u.lon) - zone.radius).max(0.0), u.max_speed));
+                }
+            }
+            if ready.is_empty() { continue; }
+            let transit = |v: f64| AIR_TRANSIT.min(v);
+            let need = ready.iter().map(|&(_, _, d, v)| d / transit(v)).fold(0.0, f64::max);
+            let kept = self.world.resource::<Plans>().coord_tot.get(&g).copied().filter(|x| *x > t);
+            let tot = match kept {
+                Some(x) => (x.0 - t.0) as f64 * crate::time::TICK_S,
+                None => {
+                    let at = Tick(t.0 + (need / crate::time::TICK_S).round() as u64);
+                    self.world.resource_mut::<Plans>().coord_tot.insert(g, at);
+                    need
+                }
+            };
+            let mut orders = Vec::new();
+            let mut legs: Vec<(u32, UnitId, Leg)> = Vec::new();
+            for (k, id, d, v) in ready {
+                let m = &ms[k];
+                let (zone, alt, domains) = match &m.kind {
+                    MissionKind::Strike { zone, domains, alt } => (*zone, *alt, *domains),
+                    MissionKind::Sead { zone, alt } => (*zone, *alt, SURFACE | LAND),
+                    _ => continue,
+                };
+                let spd = if tot > 0.0 { (d / tot).clamp(transit(v) * 0.6, transit(v)) } else { transit(v) };
+                orders.push(Command::SetAltitude { unit: id, alt });
+                orders.push(Command::SetRoe { unit: id, level: super::weapons::RoeLevel::Free });
+                orders.push(Command::Goto { unit: id, lat: zone.lat, lon: zone.lon, speed: spd });
+                let wp = m.legs[&id].wp;
+                legs.push((m.id, id, Leg { stage: 1, since: t, wp, rounds: self.rounds_for(id, domains) }));
+            }
+            {
+                let mut p = self.world.resource_mut::<Plans>();
+                for (mid, id, l) in legs { if let Some(x) = p.missions.get_mut(&mid).and_then(|m| m.legs.get_mut(&id)) { *x = l; } }
+            }
+            for c in orders { self.exec(t, c); }
+        }
     }
 
     /// A free mission number for a side.
@@ -236,13 +586,18 @@ impl Engine {
         self.world.resource::<Plans>().objectives.iter().filter(|o| o.id & 0xff80_0000 == base).map(|o| o.id + 1).max().unwrap_or(base + 1)
     }
 
-    /// Cancel a mission: its units stop where they are (aircraft go home).
+    /// Cancel a mission (active or waiting): its units stop where they are (aircraft go home;
+    /// those held on the ground for a waiting mission stay there).
     pub fn cancel_mission(&mut self, id: u32) -> bool {
+        let t = self.tick();
+        let alive: Vec<UnitId> = self.world.resource::<Plans>().missions.get(&id).map(|m| m.legs.keys().copied().filter(|u| self.unit(*u).is_some_and(|x| x.alive)).collect()).unwrap_or_default();
         let units: Vec<UnitId> = {
             let mut p = self.world.resource_mut::<Plans>();
             let Some(m) = p.missions.get_mut(&id) else { return false };
-            if m.state != MissionState::Active { return false; }
+            if !matches!(m.state, MissionState::Active | MissionState::Waiting) { return false; }
             m.state = MissionState::Cancelled;
+            m.ended = Some(t);
+            m.last_units = alive;
             let u: Vec<UnitId> = m.legs.keys().copied().collect();
             m.legs.clear();
             for id in &u { p.assigned.remove(id); }
@@ -268,12 +623,15 @@ impl Engine {
     pub(crate) fn assign(&mut self, unit: UnitId, mission: Option<u32>) -> bool {
         let Some(u) = self.unit(unit).filter(|u| u.alive) else { return false };
         let t = self.tick();
+        // Point 7.4: a unit may join a waiting mission; it is then held until the mission starts.
+        let mut waiting = false;
         if let Some(mid) = mission {
-            let ok = self.world.resource::<Plans>().missions.get(&mid).is_some_and(|m| m.side == u.side && m.state == MissionState::Active);
-            if !ok { return false; }
+            let Some(m) = self.world.resource::<Plans>().missions.get(&mid).filter(|m| m.side == u.side).map(|m| m.state) else { return false };
+            if !matches!(m, MissionState::Active | MissionState::Waiting) { return false; }
+            waiting = m == MissionState::Waiting;
         }
         // An aircraft held on the ground scrambles: ready within 15 min at most.
-        if mission.is_some() && let (Motion::Air(_), Task::Grounded { until }) = (u.motion, u.task) && let Some(&e) = self.index.get(&unit) {
+        if mission.is_some() && !waiting && let (Motion::Air(_), Task::Grounded { until }) = (u.motion, u.task) && let Some(&e) = self.index.get(&unit) {
             let soon = Tick(t.0 + (15.0 * 60.0 / crate::time::TICK_S) as u64);
             if until > soon && let Some(mut x) = self.world.get_mut::<Unit>(e) { x.task = Task::Grounded { until: soon }; }
         }
@@ -287,6 +645,7 @@ impl Engine {
         }
         // The mission's emission posture, if it has one, reaches the unit that joins it (lot P9.5).
         if let Some(mid) = mission && let Some(&e) = self.world.resource::<super::sense::LevelEmcon>().missions.get(&mid) { self.apply_emcon(unit, e); }
+        if waiting { self.hold(unit, t); }
         true
     }
 
@@ -364,6 +723,9 @@ impl Engine {
                 self.world.resource_mut::<Plans>().phases.insert(side, ph + 1);
             }
         }
+        // Point 7.4: links (cancellations, chains), then the coordination groups.
+        self.run_links(t);
+        self.coordinate_groups(t);
         let ids: Vec<u32> = self.world.resource::<Plans>().missions.iter().filter(|(_, m)| m.state == MissionState::Active).map(|(id, _)| *id).collect();
         for id in ids { self.run_mission(id, t); }
     }
@@ -400,7 +762,7 @@ impl Engine {
             let mut p = self.world.resource_mut::<Plans>();
             let rec = p.missions.get_mut(&id).expect("listed");
             rec.legs = legs;
-            if let Some(s) = state { rec.state = s; rec.legs.clear(); }
+            if let Some(s) = state { rec.state = s; rec.ended = Some(t); rec.last_units = rec.legs.keys().copied().collect(); rec.legs.clear(); }
             let gone: Vec<UnitId> = p.assigned.iter().filter(|(_, mid)| **mid == id).map(|(u, _)| *u)
                 .filter(|u| state.is_some() || !p.missions[&id].legs.contains_key(u)).collect();
             for u in gone { p.assigned.remove(&u); }
@@ -418,6 +780,8 @@ impl Engine {
             MissionKind::Sead { zone, alt } => (zone, *alt, SURFACE | LAND),
             _ => return,
         };
+        // Point 7.4: a mission of a coordination group is coordinated with its group.
+        if m.links.coord.is_some() { return; }
         let ready: Vec<(UnitId, f64, f64)> = legs.iter().filter(|(_, l)| l.stage == 0).filter_map(|(id, _)| self.unit(*id))
             .filter(|u| matches!(u.motion, Motion::Air(_)) && !matches!(u.task, Task::Grounded { .. }) && u.task != Task::ReturnToBase)
             .map(|u| (u.id, (zone.dist(u.lat, u.lon) - zone.radius).max(0.0), u.max_speed)).collect();

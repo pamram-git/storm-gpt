@@ -103,13 +103,15 @@ La **zone** se trace sur la carte : appuyez au centre, glissez pour le rayon, re
 
 ### Missions
 
-Des ordres permanents donnés dès le départ à des unités nommées, comme le joueur le fait en jeu avec la fenêtre Missions : patrouille aérienne, balayage, frappe (cibles de surface ou terrestres), escorte (d'une autre mission), suppression des défenses, patrouille de surface ou anti-sous-marine, attaque ou défense d'une zone terrestre, freinage (avec une zone de repli), reconnaissance. Tracez la zone, cochez les unités du camp ; l'altitude se règle pour les missions aériennes.
+Des ordres permanents donnés dès le départ à des unités nommées, comme le joueur le fait en simulation avec la fenêtre Missions : patrouille aérienne, balayage, frappe (cibles de surface ou terrestres), escorte (d'une autre mission), suppression des défenses, patrouille de surface ou anti-sous-marine, attaque ou défense d'une zone terrestre, freinage (avec une zone de repli), reconnaissance. Tracez la zone, cochez les unités du camp ; l'altitude se règle pour les missions aériennes.
 
 **Ravitaillement** (v0.0.39) : choisissez la base de départ et la base d'arrivée, puis le nombre de munitions de chaque type à emporter par rotation (pris dans le stock de la base de départ), et cochez *Rotations jusqu'à annulation* pour des allers-retours continus. Cochez un ou plusieurs avions de transport (A400M, C-130J, C-130H, C-17A, Il-76MD, Il-76MD-90A) : chacun charge ce qu'il peut porter (sa charge utile publiée), vole jusqu'à la base d'arrivée, y livre sa cargaison, puis revient. Un avion abattu perd sa cargaison.
 
 L'IA crée elle-même ses missions si elle commande un camp : les missions du scénario servent surtout au camp rouge scripté et à préparer le camp bleu.
 
-**Mission différée** (v0.0.48) : `delay_min = 30` sur une mission ne la donne à ses unités qu'au bout de 30 minutes ; un avion parti de sa base l'attend au sol. Dans l'éditeur, on règle ce délai en glissant le repère de la mission dans l'onglet Chronologie (v0.0.162).
+**Mission différée** (v0.0.48) : `delay_min = 30` sur une mission ne la donne à ses unités qu'au bout de 30 minutes ; un avion parti de sa base l'attend au sol. Dans l'éditeur, on règle ce délai en glissant le repère de la mission dans l'onglet Chronologie (v0.0.162), ou dans le champ *Départ après (min)* de la mission.
+
+**Liens entre missions** (point 7.4) : sous *Liens avec les autres missions*, une mission peut attendre une autre mission du même camp (*Après la mission*, avec sa condition et un délai), reprendre ses unités, être annulée avec elle (*Annulation liée*) ou partager une heure sur l'objectif avec d'autres frappes (*Groupe de coordination*). Détail et exemple au chapitre « Liens entre missions » plus bas.
 
 ### Commandement
 
@@ -143,7 +145,7 @@ Quelques éléments du format ne se règlent qu'à la main dans le fichier (ils 
 - les **batteries** de défense aérienne (`[[battery]]`) et les **postes de commandement** (`post` dans `[[command]]`) ;
 - le remplacement de véhicules dans une formation (`replace`) ;
 - les **cibles planifiées** (`[[planned_target]]`, v0.0.49, voir plus bas) ;
-- la **doctrine d'emploi des armes** d'une unité (`[[weapon_doctrine]]` avec `unit`, v0.0.186, voir plus bas ; celle du camp se règle aussi en jeu, fenêtre Doctrine) ;
+- la **doctrine d'emploi des armes** d'une unité (`[[weapon_doctrine]]` avec `unit`, v0.0.186, voir plus bas ; celle du camp se règle aussi en simulation, fenêtre Doctrine) ;
 - les étapes de la météo au-delà de la première, la règle des armes spatiales (`[space] roe`) et la géopolitique (`[geopolitics]`).
 
 Depuis les v0.0.161 et v0.0.162, les itinéraires, les zones météo et les fronts, les champs de mines, les zones de brouillage, les zones en polygone et le délai d'une mission (onglet Chronologie) se règlent dans l'éditeur.
@@ -333,7 +335,47 @@ rounds = 3
 | Défaut | 2 coups contre un aéronef à 85 % de la portée ; une salve de 4 contre un navire, 1 coup contre une cible terrestre ou sous-marine, à 90 % |
 | Priorité | Le réglage de l'unité passe avant celui du camp ; une valeur absente garde le défaut |
 | Portée | Tir automatique et ordres d'attaque ; l'autodéfense contre les munitions reste à deux intercepteurs |
-| Jeu | Fenêtre Doctrine, section « Emploi des armes » (camp du joueur) |
+| Simulation | Fenêtre Doctrine, section « Emploi des armes » (camp du joueur) |
+
+## Liens entre missions (point 7.4)
+
+Trois liens, facultatifs et cumulables, sur une mission B d'un camp :
+
+```toml
+[[mission]]
+side = "blue"
+name = "SEAD-1"
+kind = "suppression"
+units = ["Viper 1", "Viper 2"]
+# … zone, altitude
+
+[[mission]]
+side = "blue"
+name = "STRIKE-2"
+kind = "frappe"
+units = ["Rafale 1", "Rafale 2"]
+after = "SEAD-1"        # attend la mission SEAD-1 du même camp
+after_on = "ended"      # done (défaut), failed ou ended ; reussie, echouee, terminee acceptés
+after_delay_min = 10    # puis 10 minutes après le déclenchement
+take_units = false      # true : les unités restantes de SEAD-1 rejoignent STRIKE-2
+cancel_with = "SEAD-1"  # annulée si SEAD-1 échoue ou est annulée
+coord = "alpha"         # groupe de coordination (un nom, propre au camp)
+```
+
+| Clé | Effet |
+|---|---|
+| `after` | La mission reste **en attente** tant que la mission nommée n'a pas rempli la condition ; ses propres unités lui sont affectées mais retenues (avions au sol à leur base, navires et unités terrestres sur place) |
+| `after_on` | `done` : accomplie ; `failed` : échouée (toutes ses unités perdues) ; `ended` : l'une ou l'autre. Une mission annulée ne déclenche rien |
+| `after_delay_min` | Délai compté depuis le déclenchement ; `delay_min` reste compté depuis le début du scénario |
+| `take_units` | Les unités que la mission précédente avait à sa fin, encore en vie, rejoignent celle-ci (avec les délais d'ordre) ; elle peut alors n'avoir aucune unité au départ |
+| `cancel_with` | La mission est annulée quand la mission nommée échoue ou est annulée, qu'elle soit en attente ou en cours |
+| `coord` | Les avions de frappe et de suppression des missions actives d'un même groupe qui partent ensemble reçoivent une même heure sur l'objectif |
+
+`after_on`, `after_delay_min` et `take_units` demandent `after`. Le fichier est refusé si une mission nommée n'existe pas, appartient à l'autre camp, ou si l'enchaînement ou l'annulation liée boucle sur la mission elle-même ; le bouton *Vérifier* de l'éditeur affiche alors l'erreur.
+
+Pendant la simulation, la fenêtre Missions montre l'état *En attente* avec ce qu'attend la mission, les liens (« → STRIKE-2 » pour la mission enchaînée, « ⇄ alpha » pour le groupe, « ✕ si SEAD-1 » pour l'annulation liée), et permet de les modifier sur une mission du joueur. Le journal note chaque déclenchement (« Mission STRIKE-2 lancée (SEAD-1 accomplie) ») et chaque annulation liée ; l'arrêt automatique « mission lancée par son enchaînement » (Temps › Arrêts automatiques) arrête le temps au déclenchement. Sur la carte, une mission en attente est tracée en tirets pâles, et un trait fin en tirets relie la zone de A à celle de B.
+
+L'IA respecte ces liens (elle ne traite pas une mission en attente comme sans moyens) et en crée elle-même : frappe enchaînée après une suppression des défenses, groupe de coordination pour plusieurs frappes sur un même secteur.
 
 ## Mines : compteur de navires, mines à orin, dragage (v0.0.187)
 

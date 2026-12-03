@@ -10,6 +10,8 @@ const LEGEND = {
     ['lg.contact_err', 'contact_err', 'fill', () => TAC().err],
     ['lg.contact_brg', 'contact_brg', 'dash', () => TAC().bearing],
     ['lg.mission', 'plan_zones', 'line', null],
+    ['lg.mission_wait', 'plan_wait', 'dash', null],
+    ['lg.mission_link', 'plan_links', 'dash', null],
     ['lg.loiter', 'loiter_zones', 'dash', null],
     ['lg.ai_zone', 'ai_zones', 'dash', null],
     ['lg.net', 'nets', 'line', null],
