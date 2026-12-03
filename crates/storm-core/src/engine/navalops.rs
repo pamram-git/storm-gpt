@@ -79,6 +79,33 @@ pub const DIP_SPEED: f64 = 2.5;
 pub const DIP_ALT_MAX: f64 = 150.0;
 pub const DIP_ALT: f64 = 30.0;
 pub const DIP_ARRIVE: f64 = 300.0;
+/// Point 3.9 (03/12/2026): sweeping. A minehunter going faster than its hunting speed, up to
+/// SWEEP_SPEED_MAX (10 kt, the usual towing speed of sweeps), streams its sweeps: within
+/// SWEEP_HALF_WIDTH of its track it cuts moored mines (mechanical sweep, SWEEP_CUT_P a second)
+/// and makes bottom influence mines fire away from it in water up to SWEEP_WATER_MAX deep
+/// (influence sweep, SWEEP_FIRE_P a second; a ship counter counts the sweep as a ship). Playful
+/// values (H), to source.
+pub const SWEEP_SPEED_MAX: f64 = 5.2;
+pub const SWEEP_HALF_WIDTH: f64 = 100.0;
+pub const SWEEP_CUT_P: f64 = 0.5;
+pub const SWEEP_FIRE_P: f64 = 0.3;
+pub const SWEEP_WATER_MAX: f64 = 60.0;
+/// A moored mine fires on contact (or close influence): within this horizontal distance of a
+/// hull reaching down to its case (m).
+pub const MOORED_REACH: f64 = 8.0;
+
+/// Point 3.9: what scenario minefields add to their mines, kept apart from the mines (save format
+/// 37): ship counters (a mine fires at the n-th ship that actuates it) and moored mines (case at a
+/// depth under the surface, m). `fields` follows `NavalOps::fields`, one entry per field still to lay.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct MineSettings {
+    /// Mine → (ships needed, ships counted so far, last ship counted).
+    pub counters: BTreeMap<u32, (u8, u8, u32)>,
+    /// Mine → depth of its case under the surface (m).
+    pub moored: BTreeMap<u32, f64>,
+    /// Options of the fields still to lay: (ship count, moored case depth), in field order.
+    pub fields: Vec<(u8, f64)>,
+}
 
 /// A mine on the sea floor.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -185,7 +212,7 @@ pub fn dipping(u: &Unit) -> bool { u.alt > 0.0 && u.alt <= DIP_ALT_MAX && u.spd 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: ResMut<NavalOps>, mut arsenals: ResMut<Arsenals>, models: Res<WeaponModels>,
                         sea: Res<SeaModels>, (fits, smodels): (Res<Fits>, Res<SensorModels>), ac: Res<Acoustics>, epoch: Res<Epoch>,
-                        mut pending: ResMut<PendingEffects>, mut log: ResMut<EngageLog>) {
+                        (mut pending, mut log, mut ms): (ResMut<PendingEffects>, ResMut<EngageLog>, ResMut<MineSettings>)) {
     if ops.quiet() { return; }
     let t = clock.tick;
     let seed = clock.seed;
@@ -196,10 +223,17 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
     let draw = |a: u64, b: u64, k: u64| uniform(seed, Stream::Damage, t.0 ^ 0x4D49_4E45, (a << 20) ^ b, k);
     let length_of = |u: &Unit| match u.motion { Motion::Sea(i) => sea.0.get(i as usize).map(|m| m.length).unwrap_or(50.0), _ => 0.0 };
 
-    // 0. Minefields of the scenario.
-    for f in std::mem::take(&mut o.fields) {
+    // 0. Minefields of the scenario (point 3.9: with their ship counter and moored depth).
+    let opts = std::mem::take(&mut ms.fields);
+    for (k, f) in std::mem::take(&mut o.fields).into_iter().enumerate() {
+        let (count, moored) = opts.get(k).copied().unwrap_or((0, 0.0));
         let band = models.0.get(f.weapon as usize).map(|m| (m.range_min[0], m.range_min[1].max(m.range_min[0]))).unwrap_or((0.0, f64::INFINITY));
-        lay_field(o, &ac, &epoch, seed, t, f, band);
+        // A moored mine needs water below its case, not a floor at the depth of a ground mine.
+        let band = if moored > 0.0 { (moored + 5.0, 500.0) } else { band };
+        for mid in lay_field(o, &ac, &epoch, seed, t, f, band) {
+            if count > 1 { ms.counters.insert(mid, (count, 0, u32::MAX)); }
+            if moored > 0.0 { ms.moored.insert(mid, moored); }
+        }
     }
 
     // 1. Laying.
@@ -268,13 +302,28 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
                 if dh > reach { continue; }
                 let len = length_of(u);
                 let keel = if dom == SUBSURFACE { (-u.alt).max(0.0) + 0.05 * len } else { DRAUGHT_RATIO * len };
-                let dz = (mine.water - keel).max(0.0);
-                let r = math::sqrt(dh * dh + dz * dz);
-                let act = actuation_radius(m.explosive, len, u.spd, hunter(&fits, &smodels, u.id));
+                // Point 3.9: a moored mine fires when a hull reaching down to its case passes over it.
+                let (r, act) = match ms.moored.get(mid) {
+                    Some(&case) => {
+                        // The hull spans from its top to its keel; the case must lie within it.
+                        let (top, bottom) = if dom == SUBSURFACE { let d = (-u.alt).max(0.0); (d - 0.1 * len, d + 0.1 * len) } else { (0.0, keel) };
+                        if case > bottom + 1.0 || case < top - 1.0 { continue; }
+                        (dh, MOORED_REACH.max(0.06 * len))
+                    }
+                    None => {
+                        let dz = (mine.water - keel).max(0.0);
+                        (math::sqrt(dh * dh + dz * dz), actuation_radius(m.explosive, len, u.spd, hunter(&fits, &smodels, u.id)))
+                    }
+                };
                 if r <= act && best.is_none_or(|(b, _)| r < b) { best = Some((r, j)); }
             }
             if let Some((r, j)) = best {
                 let u = &units[j];
+                // Point 3.9: a ship counter lets the first ships pass (each ship counted once).
+                if let Some(c) = ms.counters.get_mut(mid) {
+                    if c.2 == u.id.0 { continue; }
+                    if c.1 + 1 < c.0 { c.1 += 1; c.2 = u.id.0; continue; }
+                }
                 let share = keel_damage_share(m.explosive, r);
                 fired.push(*mid);
                 log.push(Event::MineFired { t, mine: *mid, target: u.id, miss: r });
@@ -284,7 +333,33 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
                 }
             }
         }
-        for mid in fired { o.mines.remove(&mid); }
+        for mid in fired { o.mines.remove(&mid); ms.counters.remove(&mid); ms.moored.remove(&mid); }
+    }
+
+    // 2 bis. Point 3.9: minehunters streaming their sweeps.
+    if !o.mines.is_empty() {
+        let sweepers: Vec<usize> = (0..units.len()).filter(|&j| units[j].alive && units[j].spd > HUNT_SPEED && units[j].spd <= SWEEP_SPEED_MAX
+            && sense::domain_of(&units[j]) == SURFACE && hunter(&fits, &smodels, units[j].id)).collect();
+        for j in sweepers {
+            let (uid, side, la, lo) = (units[j].id, units[j].side, units[j].lat, units[j].lon);
+            let near: Vec<u32> = o.mines.values().filter(|m| m.side != side && t >= m.armed && super::motion::distance(la, lo, m.lat, m.lon) <= SWEEP_HALF_WIDTH).map(|m| m.id).collect();
+            for mid in near {
+                let moored = ms.moored.contains_key(&mid);
+                let Some(water) = o.mines.get(&mid).map(|m| m.water) else { continue };
+                if !moored && water > SWEEP_WATER_MAX { continue; }
+                let p = if moored { SWEEP_CUT_P } else { SWEEP_FIRE_P };
+                if draw(u64::from(uid.0), u64::from(mid), 5) >= p { continue; }
+                if !moored && let Some(c) = ms.counters.get_mut(&mid) {
+                    if c.2 == uid.0 { continue; }
+                    if c.1 + 1 < c.0 { c.1 += 1; c.2 = uid.0; continue; }
+                }
+                o.mines.remove(&mid);
+                ms.counters.remove(&mid);
+                ms.moored.remove(&mid);
+                o.hunts.retain(|_, h| h.0 != mid);
+                log.push(Event::MineCleared { t, unit: uid, mine: mid });
+            }
+        }
     }
 
     // 3. Minehunters find and neutralise mines.
@@ -306,6 +381,8 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
                     if !still { o.hunts.remove(&uid); }
                     else if t >= until {
                         o.mines.remove(&mid);
+                        ms.counters.remove(&mid);
+                        ms.moored.remove(&mid);
                         o.hunts.remove(&uid);
                         log.push(Event::MineCleared { t, unit: uid, mine: mid });
                     }
@@ -397,12 +474,21 @@ impl super::Engine {
         let m = self.world.resource::<WeaponModels>().0.get(weapon as usize).cloned().ok_or("unknown weapon")?;
         if m.kind != WeaponKind::Mine { return Err(format!("{} is not a mine", m.name)); }
         self.world.resource_mut::<NavalOps>().fields.push(Field { side, weapon, lat, lon, radius: radius.max(100.0), count });
+        self.world.resource_mut::<MineSettings>().fields.push((0, 0.0));
         Ok(())
     }
+    /// Point 3.9: the last minefield added fires at the `ships`-th ship (1 or less: the first),
+    /// and is moored with its case `moored` metres under the surface (0: a ground mine).
+    pub fn set_minefield_options(&mut self, ships: u8, moored: f64) {
+        if let Some(x) = self.world.resource_mut::<MineSettings>().fields.last_mut() { *x = (ships, moored.max(0.0)); }
+    }
+    /// Point 3.9: ship counters and moored mines.
+    pub fn mine_settings(&self) -> &MineSettings { self.world.resource::<MineSettings>() }
 }
 
 /// Lay a minefield of the scenario: mines drawn in the circle where the floor suits the mine.
-fn lay_field(o: &mut NavalOps, ac: &Acoustics, epoch: &Epoch, seed: u64, t: Tick, f: Field, band: (f64, f64)) {
+fn lay_field(o: &mut NavalOps, ac: &Acoustics, epoch: &Epoch, seed: u64, t: Tick, f: Field, band: (f64, f64)) -> Vec<u32> {
+    let mut ids = Vec::new();
     let mut placed = 0u32;
     let mut k = 0u64;
     while placed < f.count && k < u64::from(f.count) * 20 {
@@ -413,9 +499,10 @@ fn lay_field(o: &mut NavalOps, ac: &Acoustics, epoch: &Epoch, seed: u64, t: Tick
         let (la, lo) = super::motion::destination(f.lat, f.lon, a, r);
         let Some(w) = water_depth(ac, epoch, t, la, lo) else { continue };
         if w < band.0 || w > band.1 { continue; }
-        o.add_mine(f.side, f.weapon, la, lo, w, t, UnitId(u32::MAX));
+        ids.push(o.add_mine(f.side, f.weapon, la, lo, w, t, UnitId(u32::MAX)));
         placed += 1;
     }
+    ids
 }
 
 #[cfg(test)]

@@ -467,6 +467,7 @@ impl Engine {
         world.insert_resource(damage::Airbases::default());
         world.insert_resource(decks::Decks::default());
         world.insert_resource(navalops::NavalOps::default());
+        world.insert_resource(navalops::MineSettings::default());
         world.insert_resource(ends::Ends::default());
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(weapons::Attacks::default());
@@ -1553,9 +1554,13 @@ impl Engine {
         }
         // Lot M11-M12: laying mines, replenishing, dipping.
         if let Command::LayMines { unit, launcher, lat, lon, radius, count } = c {
-            let ok = self.unit(unit).is_some_and(|u| u.alive) && count > 0 && radius > 0.0
-                && self.world.resource::<weapons::Arsenals>().0.get(&unit).and_then(|a| a.launchers.get(launcher as usize)).is_some_and(|l|
-                    self.world.resource::<weapons::WeaponModels>().0.get(l.weapon as usize).is_some_and(|m| m.kind == weapons::WeaponKind::Mine));
+            let model = self.world.resource::<weapons::Arsenals>().0.get(&unit).and_then(|a| a.launchers.get(launcher as usize))
+                .and_then(|l| self.world.resource::<weapons::WeaponModels>().0.get(l.weapon as usize).cloned()).filter(|m| m.kind == weapons::WeaponKind::Mine);
+            // Point 3.9: a zone whose floor (at its centre) does not suit the mine is refused, rather
+            // than the layer cruising there without dropping anything.
+            let floor = navalops::water_depth(self.world.resource::<sense::Acoustics>(), self.world.resource::<Epoch>(), t, lat, lon);
+            let suits = model.as_ref().is_some_and(|m| floor.is_none_or(|w| w >= m.range_min[0] && w <= m.range_min[1].max(m.range_min[0])));
+            let ok = self.unit(unit).is_some_and(|u| u.alive) && count > 0 && radius > 0.0 && suits;
             if ok {
                 let mut ops = self.world.resource_mut::<navalops::NavalOps>();
                 ops.ras.remove(&unit); ops.dips.remove(&unit);

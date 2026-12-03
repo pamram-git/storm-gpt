@@ -335,3 +335,36 @@ rounds = 3
 | Portée | Tir automatique et ordres d'attaque ; l'autodéfense contre les munitions reste à deux intercepteurs |
 | Jeu | Fenêtre Doctrine, section « Emploi des armes » (camp du joueur) |
 
+## Mines : compteur de navires, mines à orin, dragage (v0.0.187)
+
+Un champ de mines posé avant le début (`[[minefield]]`) accepte deux options :
+
+```toml
+[[minefield]]
+side = "red"
+weapon = "dbs:munition:mdm-1"
+lat = 54.9
+lon = 19.9
+radius_km = 3
+count = 30
+ship_count = 3          # chaque mine laisse passer deux navires et part sous le troisième (1 à 10)
+
+[[minefield]]
+side = "red"
+weapon = "dbs:munition:mdm-1"
+lat = 54.8
+lon = 19.7
+radius_km = 2
+count = 20
+moored_depth_m = 4      # mines à orin : leur coque est à 4 m sous la surface (2 à 50 m)
+```
+
+| Règle | Détail |
+|---|---|
+| Compteur | Chaque navire n'est compté qu'une fois par mine ; un passage de drague compte comme un navire |
+| Mine à orin | Elle part au contact d'une coque qui descend jusqu'à elle (tirant d'eau d'un navire, étendue d'un sous-marin en plongée) ; elle demande au moins 5 m d'eau sous sa coque |
+| Chasse | Un chasseur de mines qui navigue à 6 nœuds au plus (3,1 m/s) détecte les mines et les neutralise une à une (inchangé) |
+| Dragage | Entre 6 et 10 nœuds, le chasseur file ses dragues : à moins de 100 m de sa route, il coupe les mines à orin (une chance sur deux par seconde) et fait partir les mines de fond dans moins de 60 m d'eau (trois chances sur dix par seconde), sans dommage pour lui |
+| Pose refusée | Un ordre de pose dans une zone dont le fond, au centre, ne convient pas à la mine est refusé |
+| Valeurs | Largeur, vitesses et chances du dragage sont des valeurs de jeu, à sourcer |
+

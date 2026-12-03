@@ -3349,6 +3349,96 @@ fn a_ship_lays_a_minefield_that_sinks_or_harms_an_enemy_frigate_and_a_minehunter
     assert!(e.unit(UnitId(3)).unwrap().alive);
 }
 
+/// Point 3.9: a field of `count` mines around (55.05, 18.0), with its options, and an enemy frigate.
+fn mined_world(ships: u8, moored: f64) -> (Engine, u32) {
+    let mut e = Engine::new(9);
+    e.set_ocean(std::sync::Arc::new(ShallowSea));
+    let fr = e.add_sea_model(test_frigate());
+    let mine = e.add_weapon_model(test_mine());
+    e.add_minefield(0, mine, 55.05 * DEG, 18.0 * DEG, 150.0, 6).unwrap();
+    e.set_minefield_options(ships, moored);
+    e.spawn(ship(1, 0, 54.9, 18.0, fr, 400_000.0)).unwrap();
+    e.run_until(Tick(200));
+    (e, fr)
+}
+
+#[test]
+fn a_ship_counter_lets_the_first_ships_pass() {
+    let (mut e, fr) = mined_world(2, 0.0);
+    assert_eq!(e.naval_ops().mines.len(), 6);
+    assert_eq!(e.mine_settings().counters.len(), 6);
+    // A first frigate crosses the field untouched, the second one fires a mine.
+    e.spawn(ship(2, 1, 55.03, 18.0, fr, 400_000.0)).unwrap();
+    e.submit(Command::Goto { unit: UnitId(2), lat: 55.08 * DEG, lon: 18.0 * DEG, speed: 6.0 });
+    let t0 = e.tick().0;
+    e.run_until(Tick(t0 + 100 * 1200));
+    assert!(!e.engagements().iter().any(|ev| matches!(ev, Event::MineFired { .. })), "the first ship passes");
+    e.spawn(ship(3, 1, 55.03, 18.0, fr, 400_000.0)).unwrap();
+    e.submit(Command::Goto { unit: UnitId(3), lat: 55.08 * DEG, lon: 18.0 * DEG, speed: 6.0 });
+    let t1 = e.tick().0;
+    e.run_until(Tick(t1 + 100 * 1200));
+    assert!(e.engagements().iter().any(|ev| matches!(ev, Event::MineFired { target, .. } if *target == UnitId(3))), "the second one fires it");
+}
+
+#[test]
+fn a_moored_mine_fires_only_under_a_hull_reaching_its_case() {
+    // Case 4 m under the surface: the frigate (5.9 m draught) fires one.
+    let (mut e, fr) = mined_world(0, 4.0);
+    assert_eq!(e.mine_settings().moored.len(), 6);
+    e.spawn(ship(2, 1, 55.03, 18.0, fr, 400_000.0)).unwrap();
+    e.submit(Command::Goto { unit: UnitId(2), lat: 55.08 * DEG, lon: 18.0 * DEG, speed: 6.0 });
+    let t0 = e.tick().0;
+    e.run_until(Tick(t0 + 100 * 1200));
+    assert!(e.engagements().iter().any(|ev| matches!(ev, Event::MineFired { target, .. } if *target == UnitId(2))));
+    // Case 10 m deep: the same frigate passes over.
+    let (mut g, fr) = mined_world(0, 10.0);
+    g.spawn(ship(2, 1, 55.03, 18.0, fr, 400_000.0)).unwrap();
+    g.submit(Command::Goto { unit: UnitId(2), lat: 55.08 * DEG, lon: 18.0 * DEG, speed: 6.0 });
+    let t0 = g.tick().0;
+    g.run_until(Tick(t0 + 100 * 1200));
+    assert!(!g.engagements().iter().any(|ev| matches!(ev, Event::MineFired { .. })));
+}
+
+#[test]
+fn a_minehunter_sweeping_at_eight_knots_clears_moored_and_ground_mines() {
+    for moored in [0.0, 4.0] {
+        let (mut e, fr) = mined_world(0, moored);
+        let hunt = e.add_sensor_model(test_sensor(SensorKind::MineHunting, 0, super::navalops::HUNT_RANGE, 1.0));
+        e.spawn(ship(2, 1, 55.035, 18.0, fr, 400_000.0)).unwrap();
+        e.fit_sensors(UnitId(2), vec![Fit { model: hunt, on: true }]).unwrap();
+        // Back and forth across the field at 8 kn (above the hunting speed, within the sweeping one).
+        let before = e.naval_ops().mines.len();
+        for k in 0..6 {
+            let lat = if k % 2 == 0 { 55.065 } else { 55.035 };
+            e.submit(Command::Goto { unit: UnitId(2), lat: lat * DEG, lon: 18.0 * DEG, speed: 4.1 });
+            let t = e.tick().0;
+            e.run_until(Tick(t + 100 * 900));
+        }
+        let after = e.naval_ops().mines.len();
+        assert!(after < before, "moored {moored}: {before} -> {after}");
+        assert!(e.engagements().iter().any(|ev| matches!(ev, Event::MineCleared { unit, .. } if *unit == UnitId(2))));
+        assert!(e.unit(UnitId(2)).unwrap().alive);
+    }
+}
+
+#[test]
+fn laying_where_the_floor_does_not_suit_the_mine_is_refused() {
+    struct DeepSea;
+    impl crate::acoustic::OceanEnv for DeepSea {
+        fn profile(&self, _lat: f64, _lon: f64, _month: u32) -> Vec<(f64, f64)> { vec![(0.0, 1450.0), (400.0, 1450.0)] }
+        fn identity(&self) -> u64 { 400 }
+    }
+    let mut e = Engine::new(5);
+    e.set_ocean(std::sync::Arc::new(DeepSea));
+    let fr = e.add_sea_model(test_frigate());
+    let mine = e.add_weapon_model(test_mine());
+    e.spawn(ship(1, 0, 55.0, 18.0, fr, 400_000.0)).unwrap();
+    e.fit_weapons(UnitId(1), super::weapons::Arsenal { launchers: vec![launcher(mine, 20, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    e.submit(Command::LayMines { unit: UnitId(1), launcher: 0, lat: 55.05 * DEG, lon: 18.0 * DEG, radius: 600.0, count: 12 });
+    e.run_until(Tick(300));
+    assert!(e.naval_ops().lays.is_empty(), "400 m of water: beyond the 120 m of the MDM-1");
+}
+
 #[test]
 fn a_frigate_replenishes_from_a_tanker_alongside() {
     let mut e = Engine::new(6);

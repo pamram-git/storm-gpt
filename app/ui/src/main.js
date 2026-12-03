@@ -693,11 +693,12 @@ function addUnits(map, theme) {
 function fmtClock(tick) {
   if (SIM.info && SIM.info.start > 0) {
     // Simulated UTC date and time (lot P3.10).
-    // Military date-time group (proposal E): 151542Z SEP 27, seconds apart.
+    // Military date-time group (proposal E): 15\\1542Z SEP 27, seconds apart; the day apart from the
+    // time by a backslash (request of P, 03/12/2026).
     // Zulu or local time of this computer (lot P9.9): the zone letter follows.
     const { d, z } = simTime(SIM.info.start + tick / 100), p2 = (n) => String(n).padStart(2, '0');
     const mon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d.getUTCMonth()];
-    return `${p2(d.getUTCDate())}${p2(d.getUTCHours())}${p2(d.getUTCMinutes())}${z} ${mon} ${p2(d.getUTCFullYear() % 100)}`;
+    return `${p2(d.getUTCDate())}\\${p2(d.getUTCHours())}${p2(d.getUTCMinutes())}${z} ${mon} ${p2(d.getUTCFullYear() % 100)}`;
   }
   const s = Math.floor(tick / 100), d = Math.floor(s / 86400);
   const hh = String(Math.floor(s / 3600) % 24).padStart(2, '0'), mm = String(Math.floor(s / 60) % 60).padStart(2, '0');
@@ -783,7 +784,7 @@ const LOADER = {
     const d = new Date(), p = (x) => String(x).padStart(2, '0');
     const mon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d.getUTCMonth()];
     const n = document.getElementById('ld-dtg');
-    if (n) n.textContent = `${p(d.getUTCDate())}${p(d.getUTCHours())}${p(d.getUTCMinutes())}Z ${mon} ${p(d.getUTCFullYear() % 100)}`;
+    if (n) n.textContent = `${p(d.getUTCDate())}\\${p(d.getUTCHours())}${p(d.getUTCMinutes())}Z ${mon} ${p(d.getUTCFullYear() % 100)}`;
   },
   async poll() {
     if (!tauri || this.busy) return;

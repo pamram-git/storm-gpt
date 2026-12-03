@@ -379,6 +379,7 @@ impl Engine {
             // Lot P10.98: transport aircraft carrying the mission's manifest between two bases.
             for (uid, leg) in legs.iter_mut() { self.resupply_step(id, m.kind, *uid, leg, t, &mut orders); }
         } else {
+            self.coordinate_strike(&m, &mut legs, t, &mut orders);
             for (uid, leg) in legs.iter_mut() {
                 let u = self.unit(*uid).expect("alive");
                 if matches!(u.motion, Motion::Ground(_)) { continue; }
@@ -405,6 +406,32 @@ impl Engine {
             for u in gone { p.assigned.remove(&u); }
         }
         if lead_over { for u in released { self.release(u); } }
+    }
+
+    /// Point 7.3 (03/12/2026): a strike (or SEAD) of several aircraft leaving together arrives
+    /// together. The aircraft starting their transit in the same second share one time on target at
+    /// the edge of the zone, that of the farthest at transit speed; the nearer ones fly slower (down
+    /// to 60 % of transit speed), so that their weapons reach the defences at the same time.
+    fn coordinate_strike(&self, m: &MissionRec, legs: &mut BTreeMap<UnitId, Leg>, t: Tick, out: &mut Vec<Command>) {
+        let (zone, alt, domains) = match &m.kind {
+            MissionKind::Strike { zone, domains, alt } => (zone, *alt, *domains),
+            MissionKind::Sead { zone, alt } => (zone, *alt, SURFACE | LAND),
+            _ => return,
+        };
+        let ready: Vec<(UnitId, f64, f64)> = legs.iter().filter(|(_, l)| l.stage == 0).filter_map(|(id, _)| self.unit(*id))
+            .filter(|u| matches!(u.motion, Motion::Air(_)) && !matches!(u.task, Task::Grounded { .. }) && u.task != Task::ReturnToBase)
+            .map(|u| (u.id, (zone.dist(u.lat, u.lon) - zone.radius).max(0.0), u.max_speed)).collect();
+        if ready.len() < 2 { return; }
+        let transit = |v: f64| AIR_TRANSIT.min(v);
+        let tot = ready.iter().map(|&(_, d, v)| d / transit(v)).fold(0.0, f64::max);
+        if tot <= 0.0 { return; }
+        for (id, d, v) in ready {
+            let spd = (d / tot).clamp(transit(v) * 0.6, transit(v));
+            out.push(Command::SetAltitude { unit: id, alt });
+            out.push(Command::SetRoe { unit: id, level: super::weapons::RoeLevel::Free });
+            out.push(Command::Goto { unit: id, lat: zone.lat, lon: zone.lon, speed: spd });
+            if let Some(l) = legs.get_mut(&id) { *l = Leg { stage: 1, since: t, wp: l.wp, rounds: self.rounds_for(id, domains) }; }
+        }
     }
 
     /// One aircraft, ship or submarine of a mission.
@@ -460,7 +487,8 @@ impl Engine {
                     leg.stage = 2;
                     return;
                 }
-                if u.task == Task::Idle { let (l, o) = zone.at(u.hdg, zone.radius * 0.5); go(out, l, o, u.max_speed * 0.7); }
+                // (Not in the second its coordinated transit was ordered, point 7.3: the unit is still idle then.)
+                if u.task == Task::Idle && leg.since != t { let (l, o) = zone.at(u.hdg, zone.radius * 0.5); go(out, l, o, u.max_speed * 0.7); }
             }
             MissionKind::Escort { lead } => {
                 let p = self.world.resource::<Plans>();

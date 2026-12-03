@@ -425,10 +425,18 @@ fn space_satellites(f: &ScenarioFile, base: &Base, e: &Engine) -> Result<SpaceSe
 }
 
 /// A minefield laid before the start (lot M11): side, mine (base key or name), centre in degrees,
-/// radius in km, number of mines; laid where the sea floor suits the mine.
+/// radius in km, number of mines; laid where the sea floor suits the mine. Point 3.9: `ship_count`
+/// (the mines fire at the n-th ship, 2 to 10) and `moored_depth_m` (moored mines, case that deep
+/// under the surface, 2 to 50 m).
 #[derive(Debug, Deserialize, serde::Serialize, Clone)]
 #[serde(deny_unknown_fields)]
-pub struct MinefieldFileSpec { pub side: String, pub weapon: String, pub lat: f64, pub lon: f64, pub radius_km: f64, pub count: u32 }
+pub struct MinefieldFileSpec {
+    pub side: String, pub weapon: String, pub lat: f64, pub lon: f64, pub radius_km: f64, pub count: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ship_count: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub moored_depth_m: Option<f64>,
+}
 
 /// End of the scenario (lot 131), every field optional, the first condition reached ending it:
 /// `at` (UTC end time) or `hours` (after the start); `objectives` = "blue", "red", "any" or
@@ -1249,6 +1257,9 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         let side = match m.side.as_str() { "blue" | "bleu" => 0, "red" | "rouge" => 1, s => return Err(format!("minefield: unknown side {s:?}")) };
         let w = crate::arms::weapon_index(&mut e, base, &mut sensor_cache, &m.weapon).ok_or_else(|| format!("minefield: unknown weapon {:?}", m.weapon))?;
         e.add_minefield(side, w, m.lat * DEG, m.lon * DEG, m.radius_km * 1000.0, m.count)?;
+        if let Some(n) = m.ship_count && !(1..=10).contains(&n) { return Err(format!("minefield: ship_count {n} (1 to 10)")); }
+        if let Some(d) = m.moored_depth_m && !(2.0..=50.0).contains(&d) { return Err(format!("minefield: moored_depth_m {d} (2 to 50)")); }
+        if m.ship_count.is_some() || m.moored_depth_m.is_some() { e.set_minefield_options(m.ship_count.unwrap_or(0), m.moored_depth_m.unwrap_or(0.0)); }
     }
     // Magazines of the carriers (lot 123 ter).
     for u in f.unit.iter().filter(|u| !u.stock.is_empty()) {
