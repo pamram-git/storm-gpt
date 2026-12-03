@@ -655,6 +655,15 @@ pub struct FormationFileSpec {
     /// Vehicles to swap: [[base vehicle name, replacement name]] (e.g. another tank model).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub replace: Vec<[String; 2]>,
+    /// Lot P16.6: the base where a squadron starts parked (its aircraft take off on its first
+    /// order), or the carrier named before it in the file; without either, the squadron starts in
+    /// flight at `alt_m` (6,000 m by default) over `lat`/`lon`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ship: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub alt_m: Option<f64>,
 }
 
 #[derive(Debug, Deserialize, serde::Serialize)]
@@ -997,25 +1006,37 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
     // Formations become single units laid out behind their head; their ranges of specs are kept.
     let mut specs: Vec<UnitFileSpec> = f.unit.clone();
     let mut groups: Vec<(usize, usize, &FormationFileSpec)> = Vec::new();
+    // Specs of squadrons parked on a base (lot P16.6): they wait on the ground for an order.
+    let mut hold: Vec<usize> = Vec::new();
     for fs in &f.formation {
         let vehicles = formation_vehicles(base, fs)?;
         if vehicles.is_empty() { return Err(format!("formation {}: no vehicle of the base in it", fs.name)); }
         let first = specs.len();
-        // A site of fixed installations (lot P10.91) is spread wider: 300 m apart both ways.
+        // A site of fixed installations (lot P10.91) is spread wider: 300 m apart both ways; a
+        // naval group (lot P16.6) 1 km abreast and 2 km between rows; a squadron in flight 500 m and 1 km.
         let site = vehicles.iter().any(|(k, _)| k.starts_with("dbs:facility:"));
-        let (abreast, rows) = if site { (300.0, 300.0) } else { (100.0, 200.0) };
+        let dom = |k: &str| base.platform(k).map(|p| p.domain);
+        let air = vehicles.iter().any(|(k, _)| dom(k) == Some(Domain::Air));
+        let sea = vehicles.iter().any(|(k, _)| matches!(dom(k), Some(Domain::Surface | Domain::Subsurface)));
+        if air && vehicles.iter().any(|(k, _)| dom(k) != Some(Domain::Air)) { return Err(format!("formation {}: aircraft and other vehicles mixed", fs.name)); }
+        if !air && (fs.base.is_some() || fs.ship.is_some() || fs.alt_m.is_some()) { return Err(format!("formation {}: base, ship and alt_m are for a squadron", fs.name)); }
+        if fs.base.is_some() && fs.ship.is_some() { return Err(format!("formation {}: give a base or a ship, not both", fs.name)); }
+        let parked = fs.base.is_some() || fs.ship.is_some();
+        let (abreast, rows) = if site { (300.0, 300.0) } else if sea { (1000.0, 2000.0) } else if air { (500.0, 1000.0) } else { (100.0, 200.0) };
         for (k, (key, pname)) in vehicles.iter().enumerate() {
             // Rows of four, 100 m apart abreast, 200 m between rows, behind the head.
             let (row, col) = ((k / 4) as f64, (k % 4) as f64 - 1.5);
             let h = fs.heading * DEG;
             let (dn, de) = (-row * rows * storm_core::math::cos(h) + col * abreast * storm_core::math::cos(h + 0.5 * storm_core::math::PI),
                             -row * rows * storm_core::math::sin(h) + col * abreast * storm_core::math::sin(h + 0.5 * storm_core::math::PI));
+            let (lat, lon) = if parked { (None, None) } else { (Some(fs.lat + dn / 111_320.0), Some(fs.lon + de / (111_320.0 * storm_core::math::cos(fs.lat * DEG)))) };
             specs.push(UnitFileSpec { name: format!("{} {:02} {}", fs.name, k + 1, pname), platform: key.clone(), side: fs.side.clone(), count: 1,
-                base: None, patrol: None, route: None, alt_m: None, depth_m: None, speed_kt: fs.speed_kt,
-                lat: Some(fs.lat + dn / 111_320.0), lon: Some(fs.lon + de / (111_320.0 * storm_core::math::cos(fs.lat * DEG))),
-                goto: None, delay_min: 0.0, emcon: fs.emcon.clone(), loadout: None, roe: fs.roe.clone(), stores: None, ship: None, stock: Vec::new(),
+                base: fs.base.clone(), patrol: None, route: None, alt_m: if air { fs.alt_m.or(if parked { None } else { Some(6000.0) }) } else { None },
+                depth_m: None, speed_kt: fs.speed_kt, lat, lon,
+                goto: None, delay_min: 0.0, emcon: fs.emcon.clone(), loadout: None, roe: fs.roe.clone(), stores: None, ship: fs.ship.clone(), stock: Vec::new(),
                 heading: Some(fs.heading), nation: formation_nation(base, fs) });
         }
+        if fs.base.is_some() { hold.extend(first..specs.len()); }
         groups.push((first, specs.len(), fs));
     }
     let mut spec_ids: Vec<Vec<UnitId>> = vec![Vec::new(); specs.len()];
@@ -1134,6 +1155,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             // fuel for the whole delay (P: the MiG-31BM of reseaux-baltique, 1.4 t in 10 min).
             let parked = p.domain == Domain::Air && home.is_some() && (u.patrol.is_some() || u.goto.is_some() || u.route.is_some()) && u.delay_min > 0.0;
             if parked { e.schedule(Tick(0), Command::HoldOnGround { unit: id, until: at }); }
+            else if hold.contains(&si) { e.schedule(Tick(0), Command::HoldOnGround { unit: id, until: storm_core::engine::decks::AWAITING }); }
             // Lot 123 ter: an embarked aircraft waits on the deck for its order (its mission is set
             // at once and flown once it is launched); without one, until the player gives one.
             if ship.is_some() {
@@ -1789,6 +1811,42 @@ precip_mm_h = 6
         e.run_until(Tick(100 * 1800));
         let late = e.unit(UnitId(3)).unwrap();
         assert!(matches!(late.task, storm_core::engine::Task::Patrol { .. }) && late.alt > 300.0, "{late:?}");
+    }
+
+    /// Lot P16.6: a squadron (a formation of formations) parked on a base waits on the ground,
+    /// then takes off on its formation order and flies in line abreast; another starts in flight.
+    #[test]
+    fn squadrons_wait_on_their_base_then_fly_together() {
+        let mut b = base();
+        b.formations = vec![
+            Formation { key: "dbs:formation:pair".into(), name: "Pair".into(), nation: "RU".into(), kind: FormationKind::Squadron, from: (2026, 1), to: (0, 0),
+                members: vec![Member::Platform("dbs:aircraft:1".into()); 2] },
+            Formation { key: "dbs:formation:sq".into(), name: "Squadron".into(), nation: "RU".into(), kind: FormationKind::Squadron, from: (2026, 1), to: (0, 0),
+                members: vec![Member::Formation("dbs:formation:pair".into()); 2] },
+        ];
+        let text = format!("{TEXT}[[formation]]\nname = \"Sq\"\nformation = \"dbs:formation:sq\"\nside = \"red\"\nlat = 0\nlon = 0\nbase = \"Home\"\n\
+            goto = [55.5, 20.4]\nspeed_kt = 450\ndelay_min = 5\n\
+            [[formation]]\nname = \"Up\"\nformation = \"dbs:formation:pair\"\nside = \"red\"\nlat = 55.0\nlon = 19.0\n");
+        let l = load(&text, &b).unwrap();
+        let ids = |p: &str| -> Vec<UnitId> { l.names.iter().filter(|(_, n)| n.starts_with(p)).map(|(i, _)| UnitId(*i)).collect() };
+        let (sq, up) = (ids("Sq "), ids("Up "));
+        assert_eq!((sq.len(), up.len()), (4, 2));
+        let mut e = l.engine;
+        e.run_until(Tick(100 * 120));
+        for &id in &sq {
+            let u = e.unit(id).unwrap();
+            assert!(matches!(u.task, storm_core::engine::Task::Grounded { .. }) && u.spd == 0.0 && u.alt == 20.0, "{u:?}");
+        }
+        for &id in &up { assert!(e.unit(id).unwrap().alt > 5000.0); }
+        e.run_until(Tick(100 * 900));
+        let pos: Vec<(f64, f64)> = sq.iter().map(|&id| { let u = e.unit(id).unwrap(); assert!(u.alt > 300.0, "{u:?}"); (u.lat, u.lon) }).collect();
+        // Line abreast: each aircraft flies to its own point, 500 m from the next.
+        let mut lons: Vec<f64> = pos.iter().map(|p| p.1).collect();
+        lons.sort_by(f64::total_cmp);
+        assert!(lons[3] - lons[0] > 1e-5, "{pos:?}");
+        // Mixed or misplaced fields are refused.
+        let bad = format!("{TEXT}[[formation]]\nname = \"X\"\nformation = \"dbs:formation:pair\"\nside = \"red\"\nlat = 0\nlon = 0\nbase = \"Home\"\nship = \"Y\"\n");
+        assert!(load(&bad, &b).err().is_some_and(|e| e.contains("not both")));
     }
 
     #[test]

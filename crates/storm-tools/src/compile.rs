@@ -1073,13 +1073,26 @@ fn lookouts(platforms: &mut [Platform], sensors: &mut Vec<Sensor>) -> Vec<String
     lines
 }
 
+/// Echelons of a formation of storm-dbs and their kind in the base (lot P16.6).
+pub const ECHELONS: [(&str, FormationKind); 10] = [
+    ("section", FormationKind::Section), ("platoon", FormationKind::Platoon), ("company", FormationKind::Company),
+    ("battery", FormationKind::Battery), ("combat-group", FormationKind::CombatGroup), ("battalion", FormationKind::Battalion),
+    ("squadron", FormationKind::Squadron), ("naval-group", FormationKind::Naval), ("site", FormationKind::Site),
+    ("battalion-hq", FormationKind::BattalionHq),
+];
+
+/// A formation of `orbats/`: its members in order, `count` times each; a member keyed
+/// `dbs:formation:<key>` is a sub-formation (lot P16.6), expanded by the scenario.
 fn formation(t: &Table) -> Formation {
-    let kind = match s(t, "echelon") { "section" => FormationKind::Section, "platoon" => FormationKind::Platoon, _ => FormationKind::Company };
+    let kind = ECHELONS.iter().find(|(e, _)| *e == s(t, "echelon")).map(|(_, k)| *k).unwrap_or(FormationKind::Company);
     let mut members = Vec::new();
     if let Some(a) = t.get("member").and_then(Value::as_array) {
         for m in a.iter().filter_map(Value::as_table) {
             let n = m.get("count").and_then(Value::as_table).and_then(|c| c.get("value")).and_then(Value::as_integer).unwrap_or(0);
-            for _ in 0..n { members.push(Member::Platform(s(m, "key").to_string())); }
+            let k = s(m, "key");
+            for _ in 0..n {
+                members.push(if k.starts_with("dbs:formation:") { Member::Formation(k.to_string()) } else { Member::Platform(k.to_string()) });
+            }
         }
     }
     Formation {
@@ -1216,7 +1229,11 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     }
     for f in &formations {
         for m in &f.members {
-            if let Member::Platform(k) = m && known.binary_search(&k.as_str()).is_err() { dangling.push(format!("{} → {k}", f.key)); }
+            match m {
+                Member::Platform(k) if known.binary_search(&k.as_str()).is_err() => dangling.push(format!("{} → {k}", f.key)),
+                Member::Formation(k) if !formations.iter().any(|g| &g.key == k) => dangling.push(format!("{} → {k}", f.key)),
+                _ => {}
+            }
         }
     }
     dangling.sort();

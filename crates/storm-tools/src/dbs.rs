@@ -205,6 +205,8 @@ pub fn check(root: &Path) -> Check {
             }
             let full = format!("dbs:{ns}:{stem}");
             if !keys.insert(full.clone()) { out.errors.push(format!("duplicate key {full}")); }
+            // A formation is named `dbs:formation:<key>` in the engine and in `like` (lot P16.6).
+            if ns == "orbat" { keys.insert(format!("dbs:formation:{stem}")); }
             files.push((folder.to_string(), full, p, t));
         }
     }
@@ -248,6 +250,7 @@ pub fn check(root: &Path) -> Check {
         }
         let _ = full;
     }
+    formations(root, &files, &mut ctx.errors);
     for (at, like) in std::mem::take(&mut ctx.likes) {
         if !keys.contains(&like) { ctx.errors.push(format!("{at}: `like` {like:?} is not a known key")); }
     }
@@ -260,6 +263,88 @@ pub fn check(root: &Path) -> Check {
         Err(e) => out.errors.push(e),
     }
     out
+}
+
+/// Formations of `orbats/` (lot P16.6): a known echelon, ISO nations, and members each with a
+/// `key`, a `role` and a whole `count` of at least one (never I). A member is a platform of the
+/// base or, keyed `dbs:formation:<key>`, another formation (no cycle). A platform member must be
+/// in service with one of the formation's nations, when the platform lists its nations. Domains
+/// are not mixed: a squadron holds aircraft only, a naval group ships and submarines only, any
+/// other formation neither aircraft nor ships (the scenario lays them out differently).
+fn formations(root: &Path, files: &[(String, String, PathBuf, Table)], errors: &mut Vec<String>) {
+    let by_key: BTreeMap<&str, (&str, &Table)> = files.iter().map(|(f, k, _, t)| (k.as_str(), (f.as_str(), t))).collect();
+    let strs = |t: &Table, k: &str| -> Vec<String> { t.get(k).and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).map(str::to_string).collect() };
+    let mut subs: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for (folder, full, p, t) in files {
+        if folder != "orbats" { continue; }
+        let at = p.strip_prefix(root).unwrap_or(p).display().to_string();
+        let echelon = t.get("echelon").and_then(Value::as_str).unwrap_or_default();
+        if !crate::compile::ECHELONS.iter().any(|(e, _)| *e == echelon) {
+            errors.push(format!("{at}: echelon {echelon:?} is not one of {:?}", crate::compile::ECHELONS.map(|(e, _)| e)));
+        }
+        let nations = strs(t, "nations");
+        // A generic site (lot P10.91, keys `xx-…`) belongs to no nation.
+        if nations.is_empty() && echelon != "site" { errors.push(format!("{at}: no `nations`")); }
+        for n in &nations {
+            if n.len() != 2 || !n.bytes().all(|b| b.is_ascii_uppercase()) { errors.push(format!("{at}: nation {n:?} is not an ISO 3166 alpha-2 code")); }
+        }
+        let Some(members) = t.get("member").and_then(Value::as_array).filter(|a| !a.is_empty()) else {
+            errors.push(format!("{at}: no `member`")); continue
+        };
+        let mut domains = BTreeSet::new();
+        let me = full.trim_start_matches("dbs:orbat:").to_string();
+        for m in members {
+            let Some(m) = m.as_table() else { errors.push(format!("{at}: `member` must be an array of tables")); continue };
+            let key = m.get("key").and_then(Value::as_str).unwrap_or_default();
+            let at = format!("{at}: member {key:?}");
+            if m.get("role").and_then(Value::as_str).is_none_or(str::is_empty) { errors.push(format!("{at}: no `role`")); }
+            let c = m.get("count").and_then(Value::as_table);
+            let n = c.and_then(|c| c.get("value")).and_then(Value::as_integer);
+            if c.and_then(|c| c.get("class")).and_then(Value::as_str) == Some("I") || n.is_none_or(|n| n < 1) {
+                errors.push(format!("{at}: `count` must be a whole number of at least 1"));
+            }
+            if let Some(sub) = key.strip_prefix("dbs:formation:") {
+                match by_key.get(format!("dbs:orbat:{sub}").as_str()) {
+                    Some((_, st)) => {
+                        subs.entry(me.clone()).or_default().push(sub.to_string());
+                        let e = st.get("echelon").and_then(Value::as_str).unwrap_or_default();
+                        domains.insert(match e { "squadron" => "air", "naval-group" => "sea", _ => "ground" });
+                        if !strs(st, "nations").iter().any(|x| nations.contains(x)) { errors.push(format!("{at}: sub-formation of another nation")); }
+                    }
+                    None => errors.push(format!("{at}: no formation {sub:?} in orbats/")),
+                }
+                continue;
+            }
+            match by_key.get(key) {
+                Some((f, pt)) if f.starts_with("platforms/") => {
+                    domains.insert(match *f { "platforms/air" => "air", "platforms/surface" | "platforms/subsurface" => "sea", _ => "ground" });
+                    let pn = strs(pt, "nations");
+                    if !nations.is_empty() && !pn.is_empty() && !pn.iter().any(|x| nations.contains(x)) {
+                        errors.push(format!("{at}: platform not in service with {nations:?} (its nations: {pn:?})"));
+                    }
+                }
+                Some(_) => errors.push(format!("{at}: not a platform")),
+                None => errors.push(format!("{at}: not a key of the base")),
+            }
+        }
+        let want = match echelon { "squadron" => Some("air"), "naval-group" => Some("sea"), _ => None };
+        match want {
+            Some(d) if domains.iter().any(|x| *x != d) => errors.push(format!("{at}: a {echelon} holds {d} members only")),
+            None if domains.iter().any(|x| *x != "ground") => errors.push(format!("{at}: a {echelon} holds neither aircraft nor ships (squadron, naval-group)")),
+            _ => {}
+        }
+    }
+    // No formation may contain itself.
+    for start in subs.keys() {
+        let mut stack: Vec<(String, usize)> = vec![(start.clone(), 0)];
+        while let Some((k, d)) = stack.pop() {
+            if d > 8 { errors.push(format!("orbats/{start}.toml: sub-formations nested deeper than 8")); break; }
+            for c in subs.get(&k).into_iter().flatten() {
+                if c == start { errors.push(format!("orbats/{start}.toml: contains itself through its sub-formations")); stack.clear(); break; }
+                stack.push((c.clone(), d + 1));
+            }
+        }
+    }
 }
 
 /// Picture of a platform (`[image]`, lot P10.107): a file of the repository, its author, a free
@@ -501,6 +586,29 @@ mod tests {
             [ceiling]\nvalue = 15000.0\nunit = \"m\"\nclass = \"E\"\nlike = \"dbs:aircraft:test-jet\"\nwhy = \"same airframe\"\n\
             [crew]\nclass = \"I\"\n");
         root
+    }
+
+    /// Lot P16.6: formations with sub-formations, nations, domains and cycles.
+    #[test]
+    fn formations_are_checked() {
+        let root = fixture("orbat");
+        let m = |k: &str, n: i64| format!("[[member]]\nkey = \"{k}\"\nrole = \"line\"\n[member.count]\nvalue = {n}\nunit = \"1\"\nclass = \"P\"\nsource = \"maker-sheet\"\n");
+        write(&root, "orbats/fr-flight.toml", &format!("key = \"fr-flight\"\nname = \"Flight\"\nnations = [\"FR\"]\nechelon = \"squadron\"\n{}", m("dbs:aircraft:test-jet", 4)));
+        write(&root, "orbats/fr-wing.toml", &format!("key = \"fr-wing\"\nname = \"Wing\"\nnations = [\"FR\"]\nechelon = \"squadron\"\n{}", m("dbs:formation:fr-flight", 2)));
+        let c = check(&root);
+        assert!(c.errors.is_empty(), "{:?}", c.errors);
+        // Another nation, a missing sub-formation, a zero count, aircraft in a company, a cycle.
+        write(&root, "orbats/de-flight.toml", &format!("key = \"de-flight\"\nname = \"Flight\"\nnations = [\"DE\"]\nechelon = \"squadron\"\n{}", m("dbs:aircraft:test-jet", 4)));
+        write(&root, "orbats/fr-bad.toml", &format!("key = \"fr-bad\"\nname = \"Bad\"\nnations = [\"FR\"]\nechelon = \"company\"\n{}{}", m("dbs:formation:nowhere", 1), m("dbs:aircraft:test-jet", 0)));
+        write(&root, "orbats/fr-loop-a.toml", &format!("key = \"fr-loop-a\"\nname = \"A\"\nnations = [\"FR\"]\nechelon = \"squadron\"\n{}", m("dbs:formation:fr-loop-b", 1)));
+        write(&root, "orbats/fr-loop-b.toml", &format!("key = \"fr-loop-b\"\nname = \"B\"\nnations = [\"FR\"]\nechelon = \"squadron\"\n{}", m("dbs:formation:fr-loop-a", 1)));
+        let e = check(&root).errors.join("\n");
+        assert!(e.contains("de-flight.toml: member \"dbs:aircraft:test-jet\": platform not in service"), "{e}");
+        assert!(e.contains("no formation \"nowhere\""), "{e}");
+        assert!(e.contains("whole number of at least 1"), "{e}");
+        assert!(e.contains("fr-bad.toml: a company holds neither aircraft nor ships"), "{e}");
+        assert!(e.contains("contains itself"), "{e}");
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]

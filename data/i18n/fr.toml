@@ -1242,6 +1242,8 @@
 "ed.base" = "Base de départ"
 "ed.no_base" = "aucune (position)"
 "ed.alt" = "Altitude (m)"
+"ed.carrier" = "Porte-avions"
+"ed.no_carrier" = "aucun"
 "ed.depth" = "Immersion (m)"
 "ed.speed_kt" = "Vitesse (kt)"
 "ed.delay" = "Départ après (min)"

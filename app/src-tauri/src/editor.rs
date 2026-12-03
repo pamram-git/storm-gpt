@@ -64,6 +64,32 @@ pub struct Found {
     nations: Vec<String>,
 }
 
+/// Vehicles of a base formation, sub-formations expanded (lot P16.6), and its domain: `Air` for
+/// a squadron, `Surface` for a naval group, else `Ground` (the editor shows the base and the
+/// altitude of a squadron).
+fn formation_vehicles(base: &storm_data::Base, key: &str) -> (usize, &'static str) {
+    let (mut n, mut air, mut sea) = (0usize, false, false);
+    let mut stack = vec![(key.to_string(), 0usize)];
+    while let Some((k, depth)) = stack.pop() {
+        let Some(f) = base.formations.iter().find(|f| f.key == k) else { continue };
+        for m in &f.members {
+            match m {
+                storm_data::Member::Platform(p) => {
+                    n += 1;
+                    match base.platform(p).map(|p| p.domain) {
+                        Some(storm_data::Domain::Air) => air = true,
+                        Some(storm_data::Domain::Surface | storm_data::Domain::Subsurface) => sea = true,
+                        _ => {}
+                    }
+                }
+                storm_data::Member::Formation(s) if depth < 8 => stack.push((s.clone(), depth + 1)),
+                _ => {}
+            }
+        }
+    }
+    (n, if air { "Air" } else if sea { "Surface" } else { "Ground" })
+}
+
 /// Platforms (by name or class), formations (by name or nation) or weapons (by name or kind, lot
 /// P10.98) of the base, 60 at most (`limit`, up to 400, for the catalogue of lot ED1); platforms
 /// of a `nation` only when one is given.
@@ -85,8 +111,9 @@ pub fn editor_search(sim: tauri::State<'_, Sim>, what: String, query: String, do
     }
     if what == "formation" {
         for f in &base.formations {
-            if !q.is_empty() && !f.name.to_lowercase().contains(&q) && !tx(&f.name).to_lowercase().contains(&q) && f.nation.to_lowercase() != q { continue; }
-            out.push(Found { key: f.key.clone(), name: tx(&f.name), domain: "Ground".into(), detail: format!("{} · {}", f.nation, crate::ui::t("ed.vehicles", &[&f.members.len().to_string()])), hull: None, nations: Vec::new() });
+            if !q.is_empty() && !f.name.to_lowercase().contains(&q) && !tx(&f.name).to_lowercase().contains(&q) && f.nation.to_lowercase() != q && f.key != q { continue; }
+            let (n, dom) = formation_vehicles(&base, &f.key);
+            out.push(Found { key: f.key.clone(), name: tx(&f.name), domain: dom.into(), detail: format!("{} · {}", f.nation, crate::ui::t("ed.vehicles", &[&n.to_string()])), hull: None, nations: Vec::new() });
             if out.len() >= cap { break; }
         }
     } else {

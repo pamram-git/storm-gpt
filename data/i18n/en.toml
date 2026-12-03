@@ -1242,6 +1242,8 @@
 "ed.base" = "Home base"
 "ed.no_base" = "none (position)"
 "ed.alt" = "Altitude (m)"
+"ed.carrier" = "Carrier"
+"ed.no_carrier" = "none"
 "ed.depth" = "Depth (m)"
 "ed.speed_kt" = "Speed (kt)"
 "ed.delay" = "Starts after (min)"

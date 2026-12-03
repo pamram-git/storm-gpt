@@ -384,9 +384,10 @@ pub struct GroundWeapon {
     pub warhead: u32,
 }
 
-/// Formation type (imported).
+/// Formation type (imported; lot P16.6 adds battery, battalion, squadron and site at the end, so
+/// that the bases written before still read).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-pub enum FormationKind { Section, Platoon, Company, CombatGroup, Naval, BattalionHq }
+pub enum FormationKind { Section, Platoon, Company, CombatGroup, Naval, BattalionHq, Battery, Battalion, Squadron, Site }
 
 /// One element of a formation.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

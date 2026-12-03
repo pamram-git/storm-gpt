@@ -1258,7 +1258,7 @@ fn main() {
             let needle = args[3].to_lowercase();
             for f in base.formations.iter().filter(|f| f.name.to_lowercase().contains(&needle) || f.nation.to_lowercase() == needle) {
                 let fs = scenario::file::FormationFileSpec { name: f.name.clone(), formation: f.key.clone(), nation: None, side: "blue".into(), lat: 0.0, lon: 0.0,
-                    heading: 0.0, goto: None, speed_kt: None, delay_min: 0.0, roe: None, emcon: None, replace: vec![] };
+                    heading: 0.0, goto: None, speed_kt: None, delay_min: 0.0, roe: None, emcon: None, replace: vec![], base: None, ship: None, alt_m: None };
                 let v = scenario::file::formation_vehicles(&base, &fs).unwrap_or_default();
                 let mut by: std::collections::BTreeMap<&str, u32> = std::collections::BTreeMap::new();
                 for (_, n) in &v { *by.entry(n.as_str()).or_default() += 1; }

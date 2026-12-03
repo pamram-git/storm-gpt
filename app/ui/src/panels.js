@@ -7,6 +7,8 @@ const { html, render, useState, useEffect, useRef } = window.htmPreact;
 const PANEL = window.STORM_PANEL || new URLSearchParams(location.search).get('p');
 const invoke = (cmd, args) => tauri.core.invoke(cmd, args);
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/** Lot P16.6: domain of each base formation seen by the editor (Air, Surface, Ground). */
+const FDOM = new Map();
 const ST = { info: null, meta: new Map(), formations: new Map(), ui: { selected: [], formation: null, ares: false }, subs: [] };
 const CLASS_KEYS = ['cls.detected', 'cls.classified', 'cls.identified'];
 const SENSOR_KEYS = ['sensor.radar', 'sensor.esm', 'sensor.visual', 'sensor.ir', 'sensor.sonar_passive', 'sensor.sonar_active'];
@@ -1522,16 +1524,28 @@ function Editor() {
         : html`<p class="note">${t('ed.tpl_none')}</p>`}
       <p class="note">${t('ed.tpl_where')}</p>
       ${clip && clip.length ? html`<div class="tools"><button onClick=${() => act.paste()} title="Ctrl+V">${t('ed.paste_n', clip.length)}</button></div>` : null}`;
+    // Lot P16.6: the domain of a base formation, asked once (a squadron takes a base or a
+    // carrier and an altitude).
+    const fdom = (k) => {
+      if (!k) return null;
+      if (!FDOM.has(k)) { FDOM.set(k, null); invoke('editor_search', { what: 'formation', query: k, domain: null }).then((l) => { const r = l.find((x) => x.key === k); FDOM.set(k, r ? r.domain : 'Ground'); redrawPh((n) => n + 1); }).catch(() => {}); }
+      return FDOM.get(k);
+    };
     const formRows = (d.formation || []).map((f, i) => {
       const key = `formation:${i}`;
+      const sq = fdom(f.formation) === 'Air';
+      const ships = (d.unit || []).filter((u) => edDomain(u.platform) === 'surface').map((u) => [u.name, u.name]);
       return html`${head(key, f.name, `${t(sideOf(f.side) ? 'side.red' : 'side.blue')} · ${f.formation}`, () => change((x) => { x.formation.splice(i, 1); }))}
         ${open === key ? html`<div class="grid body">
           ${txt('ed.name', f.name, (v) => change((x) => { x.formation[i].name = v; }))}
           ${sideSel(f.side, (v) => change((x) => { x.formation[i].side = v; }))}
           <label class="f wide"><span>${t('ed.formation')}</span><span class="row"><input value=${f.formation} onChange=${(e) => change((x) => { x.formation[i].formation = e.target.value; })} />
             <input class="q" placeholder=${t('ed.search')} onInput=${(e) => search('formation')(e.target.value)} /></span></label>
-          ${found.what === 'formation' && found.list.length ? html`<div class="found wide">${found.list.map((p) => html`<button onClick=${() => { change((x) => { x.formation[i].formation = p.key; }); setFound({ what: null, list: [] }); }}><b>${p.name}</b><small>${p.detail}</small></button>`)}</div>` : null}
+          ${found.what === 'formation' && found.list.length ? html`<div class="found wide">${found.list.map((p) => html`<button onClick=${() => { FDOM.set(p.key, p.domain); change((x) => { x.formation[i].formation = p.key; if (p.domain !== 'Air') { delete x.formation[i].base; delete x.formation[i].ship; delete x.formation[i].alt_m; } }); setFound({ what: null, list: [] }); }}><b>${p.name}</b><small>${p.detail}</small></button>`)}</div>` : null}
+          ${sq ? sel('ed.base', f.base || '', [['', t('ed.no_base')], ...bases], (v) => change((x) => { if (v) { x.formation[i].base = v; delete x.formation[i].ship; } else delete x.formation[i].base; })) : null}
+          ${sq && ships.length ? sel('ed.carrier', f.ship || '', [['', t('ed.no_carrier')], ...ships], (v) => change((x) => { if (v) { x.formation[i].ship = v; delete x.formation[i].base; } else delete x.formation[i].ship; })) : null}
           ${posBtn(`formation:${i}:pos`, f.lat, f.lon)}
+          ${sq && !f.base && !f.ship ? nbr('ed.alt', f.alt_m, (v) => change((x) => { x.formation[i].alt_m = v; }), 100) : null}
           ${nbr('ed.heading', f.heading, (v) => change((x) => { x.formation[i].heading = v ?? 0; }))}
           ${posBtn(`formation:${i}:goto`, f.goto ? f.goto[0] : null, f.goto ? f.goto[1] : null, 'point', 'ed.goto')}
           ${nbr('ed.speed_kt', f.speed_kt, (v) => change((x) => { x.formation[i].speed_kt = v; }))}

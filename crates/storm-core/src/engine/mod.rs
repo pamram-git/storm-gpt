@@ -357,6 +357,9 @@ pub struct Formations(pub Vec<FormationRec>);
 /// Spacing of a column on the road (m) and of a line abreast across country (m).
 pub const COLUMN_GAP: f64 = 50.0;
 pub const LINE_GAP: f64 = 100.0;
+/// Gaps abreast of a squadron and of a naval group sent together (lot P16.6), m.
+pub const AIR_GAP: f64 = 500.0;
+pub const SEA_GAP: f64 = 1000.0;
 
 /// Combat mass (kg) of each ground model, for bridge capacities (lot P6.2); 0 = unknown.
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -1247,9 +1250,30 @@ impl Engine {
     /// country, `LINE_GAP` apart, square to the direction of the goal.
     fn formation_goto(&mut self, f: u32, lat: f64, lon: f64, speed: f64, t: Tick) -> bool {
         let Some(rec) = self.world.resource::<Formations>().0.get(f as usize).cloned() else { return false };
-        let (lat, lon) = self.dry(lat, lon);
         let members: Vec<Unit> = rec.units.iter().filter_map(|id| self.unit(*id)).filter(|u| u.alive).collect();
         if members.is_empty() { return false; }
+        // Lot P16.6: a squadron or a naval group goes in line abreast, off the roads, at the speed
+        // of its slowest member, each member by its own order (an aircraft on its base takes off).
+        if members.iter().all(|u| !matches!(u.motion, Motion::Ground(_))) {
+            let gap = if members.iter().any(|u| matches!(u.motion, Motion::Air(_))) { AIR_GAP } else { SEA_GAP };
+            let v = members.iter().fold(speed.max(0.1), |v, u| v.min(u.max_speed.max(0.1)));
+            let brg = motion::distance_bearing(members[0].lat, members[0].lon, lat, lon).1;
+            let n = members.len() as f64;
+            for (k, u) in members.iter().enumerate() {
+                let off = (k as f64 - 0.5 * (n - 1.0)) * gap;
+                let h = if off >= 0.0 { brg + 0.5 * crate::math::PI } else { brg - 0.5 * crate::math::PI };
+                let (la, lo) = if off == 0.0 { (lat, lon) } else { motion::move_by(lat, lon, crate::math::wrap_tau(h), off.abs()) };
+                let parked = matches!(u.task, Task::Grounded { .. }) && !self.world.resource::<decks::Decks>().hosted.contains_key(&u.id);
+                if parked {
+                    // As a delayed take-off of the scenario: off the ground now, on its way one
+                    // second later once in the air (a `Goto` on the ground replaces the take-off).
+                    self.exec(t, Command::HoldOnGround { unit: u.id, until: t });
+                    self.schedule(Tick(t.0 + 100), Command::Goto { unit: u.id, lat: la, lon: lo, speed: v });
+                } else { self.exec(t, Command::Goto { unit: u.id, lat: la, lon: lo, speed: v }); }
+            }
+            return true;
+        }
+        let (lat, lon) = self.dry(lat, lon);
         // Slowest road speed, heaviest mass, tracked only if every vehicle is.
         let models = self.world.resource::<GroundModels>().0.clone();
         let (mut v, mut mass, mut tracked) = (speed.max(0.1), 0.0f64, true);
