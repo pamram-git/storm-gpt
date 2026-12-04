@@ -1892,6 +1892,29 @@ patrol = "CAP"
 delay_min = 20
 "#;
 
+    /// Point 14.26: a unit without a nation takes its formation's, before the platform's nation
+    /// most present on its side; a formation without a nation leaves the side rule.
+    #[test]
+    fn unit_nation_of_a_formation_comes_before_the_side_rule() {
+        let mut b = base();
+        b.platforms[0].nations = vec!["DE".into(), "GB".into()];
+        let sq = |key: &str, nation: &str| storm_data::Formation { key: key.into(), name: format!("sq {key}"), nation: nation.into(), kind: FormationKind::Squadron,
+            from: (2000, 1), to: (0, 0), members: vec![] };
+        b.formations = vec![sq("dbs:formation:1", "GB"), sq("dbs:formation:2", "")];
+        let fs = |key: &str| -> FormationFileSpec { toml::from_str(&format!("name = \"f\"\nformation = \"{key}\"\nside = \"blue\"\nlat = 55.0\nlon = 18.0\n")).unwrap() };
+        assert_eq!(formation_nation(&b, &fs("dbs:formation:1")).as_deref(), Some("GB"));
+        assert_eq!(formation_nation(&b, &fs("dbs:formation:2")), None);
+        let spec = |nation: Option<String>, count: u32| UnitFileSpec { name: "u".into(), platform: "dbs:aircraft:1".into(), side: "blue".into(), count,
+            base: None, patrol: None, route: None, alt_m: None, depth_m: None, speed_kt: None, lat: Some(55.0), lon: Some(18.0), goto: None, delay_min: 0.0,
+            emcon: None, loadout: None, roe: None, stores: None, ship: None, stock: Vec::new(), heading: None, nation };
+        // Five German units make DE the side's most present nation.
+        let specs = vec![spec(Some("DE".into()), 5), spec(formation_nation(&b, &fs("dbs:formation:1")), 1), spec(formation_nation(&b, &fs("dbs:formation:2")), 1)];
+        let w = nation_weights(&b, &specs);
+        let p = &b.platforms[0];
+        assert_eq!(unit_nation(p, &specs[1], 0, &w).unwrap().as_deref(), Some("GB"), "the formation's nation");
+        assert_eq!(unit_nation(p, &specs[2], 0, &w).unwrap().as_deref(), Some("DE"), "the side's most present nation");
+    }
+
     #[test]
     fn unit_nation_by_file_formation_or_side() {
         // Lot P16.8: the file's nation, else the platform's nation weighing most on the side.
