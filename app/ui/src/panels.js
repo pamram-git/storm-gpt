@@ -2820,7 +2820,7 @@ function stateBlock(u) {
   let h = `<div class="lab">${t('state.title')}<span>${t('state.integrity', Math.round(100 * left))}${extra.length ? ` · ${extra.join(' · ')}` : ''}</span></div>`
     + `<div class="hbar"><i style="width:${Math.round(100 * left)}%;background:${col}"></i></div>`;
   const st = { ok: t('state.ok'), down: t('state.down'), destroyed: t('state.destroyed') };
-  if (d && d.sections && d.sections.length === 8) h += hullDiagram(d, u.hull_kind);
+  if (d && d.sections && d.sections.length === 8) h += hullDiagram(d, u.hull_kind, { depth: u.kind === 'sea' && u.alt < -1 ? -u.alt : 0, skiJump: !!u.ski_jump });
   if (d && d.parts.length) {
     const groups = ['propulsion', 'sensor', 'weapon', 'command'];
     h += '<div class="parts">' + groups.map((g) => {
@@ -2844,7 +2844,9 @@ function stateBlock(u) {
  *  to the right) above and below the waterline, the part under the waterline drawn 25 % deeper
  *  than true. Hit zones muted orange, fire muted red, water as a level, wrecked zones hatched,
  *  breached bulkheads dashed, broken keel as a crack. Texts and the legend come from the
- *  dictionary, and the legend lists only the states shown. Theme colours (graphite night and day). */
+ *  dictionary, and the legend lists only the states shown. Theme colours (graphite night and day).
+ *  Lot M15 (point 3.10): a submerged submarine (`opt.depth` > 0, m) is drawn under the surface,
+ *  with its depth; a ship with a ski-jump bow (`opt.skiJump`) has its ramp on the flight deck. */
 const HULL_C = { hit: 'var(--un)', fire: 'var(--ho)', water: 'var(--fr)', wreck: 'var(--ho)' };
 const HULL_SHIPS = {
   corvette: { fb: [17, 19, 30], dr: 12, rake: 24, bulb: 0, sup: [[0.44, 0.72, 24], [0.52, 0.66, 38]], mast: [[0.59, 64]], gun: [0.88], vls: [[0.76, 0.81]] },
@@ -2857,11 +2859,12 @@ const HULL_SHIPS = {
   lhd: { fb: [23, 23, 26], dr: 10, rake: 14, bulb: 1, mast: [[0.615, 26]], flat: [-0.01, 1.01], island: [0.55, 0.67, 22], helos: [0.18, 0.34, 0.80] },
 };
 let HULL_UID = 0;
-function hullDiagram(d, kind) {
+function hullDiagram(d, kind, opt = {}) {
   const s = HULL_SHIPS[kind] || HULL_SHIPS.corvette;
   const W = 560, H = 150, X0 = 34, L = 492, WL = 100, SB = 1.25, CUTS = [0, 0.2, 0.5, 0.8, 1];
   const x = (f) => X0 + f * L, n = (v) => (Math.round(v * 10) / 10).toString();
   const uid = `hd${++HULL_UID}`;
+  const under = !!s.sub && opt.depth > 0, surfY = 38;
   const deckY = (f) => {
     if (s.sub) return WL - s.top;
     const [fs, fm, fb] = s.fb;
@@ -2883,7 +2886,8 @@ function hullDiagram(d, kind) {
     top = Math.min(WL - fs, WL - fm, WL - fb); bot = keel;
   }
   const hiTop = top - 4, loBot = bot + 2;
-  let g = `<defs><clipPath id="${uid}c"><path d="${hp}"/></clipPath>`
+  let g = under ? `<rect x="${n(X0 - 14)}" y="${surfY}" width="${n(L + 28)}" height="${n(loBot + 2 - surfY)}" fill="var(--fr)" fill-opacity="0.1"/>` : '';
+  g += `<defs><clipPath id="${uid}c"><path d="${hp}"/></clipPath>`
     + `<pattern id="${uid}x" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--bg)"/><line x1="0" y1="0" x2="0" y2="6" stroke="${HULL_C.wreck}" stroke-width="2"/></pattern></defs>`;
   // The eight tiles; the engine numbers the slices from the bow (0 fore … 3 aft), level 0 above.
   const used = new Set();
@@ -2936,7 +2940,12 @@ function hullDiagram(d, kind) {
     up += `<path d="M${n(x(a))},${n(flatY - 3)} L${n(x(b))},${n(flatY - 3)} L${n(x(b) - 6)},${n(flatY + 2)} L${n(x(a) + 4)},${n(flatY + 2)} Z" fill="${sf}" stroke="${sk}" stroke-width="1"/>`;
     const [ia, ib, ih] = s.island;
     up += block(ia, ib, ih, flatY - 3, 3, 2);
-    (s.planes || []).forEach((f) => { const p = x(f), y = flatY - 3; up += `<path d="M${n(p - 8)},${n(y)} L${n(p - 6)},${n(y - 4)} L${n(p + 1)},${n(y - 3)} L${n(p + 7)},${n(y - 2)} L${n(p + 8)},${n(y)} Z" fill="${sk}" opacity="0.9"/>`; });
+    if (opt.skiJump) {
+      // The ski-jump: a ramp rising over the last sixth of the deck, to the bow.
+      const y = flatY - 3, ra = x(0.84), rb = x(b);
+      up += `<path d="M${n(ra)},${n(y)} Q${n(x(0.96))},${n(y - 1)} ${n(rb)},${n(y - 9)} L${n(rb)},${n(y)} Z" fill="${sf}" stroke="${sk}" stroke-width="1"/>`;
+    }
+    (s.planes || []).filter((f) => !opt.skiJump || f < 0.8).forEach((f) => { const p = x(f), y = flatY - 3; up += `<path d="M${n(p - 8)},${n(y)} L${n(p - 6)},${n(y - 4)} L${n(p + 1)},${n(y - 3)} L${n(p + 7)},${n(y - 2)} L${n(p + 8)},${n(y)} Z" fill="${sk}" opacity="0.9"/>`; });
     (s.helos || []).forEach((f) => { const p = x(f), y = flatY - 3; up += `<path d="M${n(p - 6)},${n(y)} Q${n(p - 6)},${n(y - 5)} ${n(p)},${n(y - 5)} Q${n(p + 6)},${n(y - 5)} ${n(p + 7)},${n(y - 2)} L${n(p + 13)},${n(y - 3)} L${n(p + 13)},${n(y)} Z" fill="${sk}" opacity="0.9"/><line x1="${n(p - 9)}" y1="${n(y - 7)}" x2="${n(p + 9)}" y2="${n(y - 7)}" stroke="${sk}" stroke-width="1"/>`; });
   }
   (s.mast || []).forEach(([f, hgt]) => {
@@ -2965,7 +2974,12 @@ function hullDiagram(d, kind) {
     up += block(a, b, h2, y, 4, 2) + `<path d="M${n(x(0) + 8)},${n(y + 3)} L${n(x(0) - 2)},${n(y - 8)} L${n(x(0) + 14)},${n(y + 1)}" fill="none" stroke="${sk}" stroke-width="1"/>`;
   }
   g += up;
-  g += `<line x1="${n(X0 - 14)}" y1="${WL}" x2="${n(L + X0 + 14)}" y2="${WL}" stroke="var(--fr)" stroke-width="1.6"/>`;
+  if (under) {
+    // Submerged: the surface above the sail, with the depth.
+    const wave = Array.from({ length: 14 }, (_, i) => { const xa = X0 - 14 + i * 37; return `Q${n(xa + 9)},${surfY - 2} ${n(xa + 18)},${surfY} T${n(xa + 37)},${surfY}`; }).join(' ');
+    g += `<path d="M${n(X0 - 14)},${surfY} ${wave}" fill="none" stroke="var(--fr)" stroke-width="1.6"/>`
+      + `<text x="${n(X0 + L)}" y="${surfY + 14}" text-anchor="end" font-size="13" fill="var(--t3)">${esc(t('hull.depth', fmtAlt(opt.depth)))}</text>`;
+  } else g += `<line x1="${n(X0 - 14)}" y1="${WL}" x2="${n(L + X0 + 14)}" y2="${WL}" stroke="var(--fr)" stroke-width="1.6"/>`;
   // Slice names, under the hull.
   const names = ['hull.aft', 'hull.machinery', 'hull.centre', 'hull.fore'];
   const ly = Math.max(loBot + 14, 128);

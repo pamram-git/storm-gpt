@@ -431,6 +431,14 @@ impl Sim {
     }
 }
 
+/// Lot M15 (point 3.10): ships with a ski-jump bow, drawn on their compartment view. The base has
+/// no field for it; the list follows the ships' published descriptions (Cavour, Queen Elizabeth
+/// class, Juan Carlos I, Anadolu, Trieste).
+const SKI_JUMP_SHIPS: [&str; 5] = ["cavour", "queen-elizabeth", "juan-carlos-i", "anadolu", "trieste"];
+
+/// Whether the platform of engine key `key` ("dbs:surface:cavour") has a ski-jump bow.
+pub(crate) fn ski_jump(key: &str) -> bool { SKI_JUMP_SHIPS.contains(&key.rsplit(':').next().unwrap_or(key)) }
+
 /// Engine thread: pacing, commands, publication.
 fn run(mut engine: Engine, rx: Receiver<Ctl>) {
     let mut tc = TimeControl::default();
@@ -1272,6 +1280,8 @@ pub struct UnitCard {
     nations: String,
     /// Lot M14: family of hull drawn in the compartment view ("frigate", "carrier"…; empty off the sea).
     hull_kind: String,
+    /// Lot M15 (point 3.10): ship with a ski-jump bow, drawn on its compartment view.
+    ski_jump: bool,
     /// Emission state as a dictionary key ("emcon.silent"…) and sensors (lot P4.8).
     emcon: String,
     sensors: Vec<SensorRow>,
@@ -1776,7 +1786,8 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             let deck = base.physics.get(&p.key).and_then(|x| x.flight_deck.as_ref()).map(|d| &d.value);
             storm_data::app6::hull_kind(p, deck).to_string()
         }).unwrap_or_default();
-        Some(UnitCard { platform_key, category, nations, hull_kind, emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
+        let ski_jump = ski_jump(&platform_key);
+        Some(UnitCard { platform_key, category, nations, hull_kind, ski_jump, emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
                         kind: kind.into(), fuel: u.fuel, fuel_max, bingo, battery: u.battery, battery_max, task,
                         roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(), weapons, jamming, damage,
                         vehicle: vehicle_view(e, u.id),
@@ -3219,6 +3230,20 @@ mod tests {
         assert!(t.going_tracked >= t.going_wheeled || t.cover == "built");
         let none = terrain_at(None, None, &Default::default(), 54.35, 20.6);
         assert!(!none.ok);
+    }
+
+    /// Lot M15 (point 3.10): every ski-jump ship is in the built-in base, drawn as a carrier or an
+    /// amphibious ship with a flight deck; the other carriers have none.
+    #[test]
+    fn ski_jump_ships() {
+        let base = Base::from_bytes(BASE_OSINT).expect("built-in base");
+        for k in SKI_JUMP_SHIPS {
+            let p = base.platforms.iter().find(|p| p.key.rsplit(':').next() == Some(k)).unwrap_or_else(|| panic!("{k} not in the base"));
+            let deck = base.physics.get(&p.key).and_then(|x| x.flight_deck.as_ref()).map(|d| &d.value);
+            assert!(matches!(storm_data::app6::hull_kind(p, deck), "carrier" | "lhd"), "{k}");
+            assert!(ski_jump(&p.key));
+        }
+        assert!(!ski_jump("dbs:surface:charles-de-gaulle") && !ski_jump("dbs:surface:mistral-lhd"));
     }
 
     #[test]
