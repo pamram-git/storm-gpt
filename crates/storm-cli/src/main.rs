@@ -18,7 +18,7 @@
 //!                                                    Protomaps basemap (P6.2): extraction, statistics, file
 //!   storm roads <roads.bin> <lat0> <lon0> <lat1> <lon1> [tracked|wheeled] [km/h] [tonnes]   fastest route between two points
 //!   storm formations <base.bin> <text|nation>        imported formations of the base and their vehicles (P6.3)
-//!   storm tl-build <theatre> <season 0-3|all> <lat0> <lon0> <lat1> <lon1> [max depth m]
+//!   storm tl-build <theatre> <season 0-3|all> <lat0> <lon0> <lat1> <lon1> [max depth m, default 300]
 //!                                                    precomputed sonar transmission-loss tables of an area
 //!                                                    (decision of P, 21/11/2026), merged into ocean/<sea>-sound.stl
 //!   storm strike-bench <base.bin> [trials]          strike bench: munition families against sites, troops, tanks, ship (P10.91)

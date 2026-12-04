@@ -275,7 +275,9 @@ if ($Skip -notcontains "build") {
   }
 }
 
-# 8. Sonar tables of the whole Black Sea, the four seasons, immersions down to 300 m.
+# 8. Sonar tables of the whole Black Sea, the four seasons, immersions down to 500 m (lot M15,
+#    point 2.21: the Type 209 of the base operates down to 500 m; deeper paths are computed during
+#    the simulation, with the same values). Existing tables are kept: only the missing ones are computed.
 if ($Skip -notcontains "tables" -and -not $errors) {
   if (-not (Test-Path $Storm)) { Log "storm.exe not found ($Storm): sonar tables skipped (they are computed during the simulation instead)" }
   else {
@@ -285,7 +287,7 @@ if ($Skip -notcontains "tables" -and -not $errors) {
       Log "ERROR: $Storm is too old ($($Matches[0])): rebuild it (cargo build --release), then run the script again with -Skip dem,bathy,worldcover,fabdem,ocean,vector,build"
       $errors += 1
     }
-    else { $errors += Run "Sonar tables" { & $Storm tl-build $Root all 40.5 27.3 47.0 42.0 300 } }
+    else { $errors += Run "Sonar tables" { & $Storm tl-build $Root all 40.5 27.3 47.0 42.0 500 } }
   }
 }
 
