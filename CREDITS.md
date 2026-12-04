@@ -10,7 +10,7 @@ Base reconstruite à partir de sources ouvertes (dépôt `storm-dbs`, © 2026 St
 
 ## Photos des matériels
 
-Photos libres de Wikimedia Commons, chacune sous la licence de son auteur (CC BY, CC BY-SA, domaine public, licence « Attribution » de Commons…). Deux exceptions, créditées comme telles : la silhouette neutre STORM marquée « NOT AVAILABLE » d'un matériel sans photo libre (sous-marin A26 Blekinge, pas encore en service) et une illustration générée par IA fournie par l'auteur (drone de surface Magura V5), toutes deux en CC0. L'auteur et la licence s'affichent sur la fiche d'unité, dans la vue agrandie (avec un lien vers la page source) et dans la liste complète de l'écran « À propos ».
+Photos libres de Wikimedia Commons, chacune sous la licence de son auteur (CC BY, CC BY-SA, domaine public, licence « Attribution » de Commons, Open Government Licence britannique avec crédit…). Deux exceptions, créditées comme telles : la silhouette neutre STORM marquée « NOT AVAILABLE » d'un matériel sans photo libre (sous-marin A26 Blekinge, pas encore en service) et une illustration générée par IA fournie par l'auteur (drone de surface Magura V5), toutes deux en CC0. L'auteur et la licence s'affichent sur la fiche d'unité, dans la vue agrandie (avec un lien vers la page source) et dans la liste complète de l'écran « À propos ».
 
 ## Données géographiques
 
