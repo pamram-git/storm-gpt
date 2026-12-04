@@ -349,17 +349,17 @@ fn formations(root: &Path, files: &[(String, String, PathBuf, Table)], errors: &
 
 /// Picture of a platform (`[image]`, lot P10.107): a file of the repository, its author, a free
 /// licence (public domain, CC0, CC BY, CC BY-SA, or the Commons "Attribution" licence — any use,
-/// author credited — accepted by P on 27/11/2026; never NC or ND) and the page it comes from.
+/// author credited — accepted by P on 27/11/2026 — or the UK Open Government Licence "OGL", author credited, accepted by P on 04/12/2026; never NC or ND) and the page it comes from.
 fn image(root: &Path, t: &Table, at: &str, errors: &mut Vec<String>) {
     let Some(i) = t.get("image").and_then(Value::as_table) else { return };
     let f = |k: &str| i.get(k).and_then(Value::as_str).unwrap_or_default();
     if f("file").is_empty() || !root.join(f("file")).is_file() { errors.push(format!("{at}: image file {:?} not found", f("file"))); }
     for k in ["author", "license", "page"] { if f(k).is_empty() { errors.push(format!("{at}: image needs `{k}`")); } }
     let l = f("license");
-    let free = l.contains("Public domain") || l.starts_with("PD") || l.starts_with("CC0") || l.starts_with("CC BY") || l.starts_with("Attribution");
+    let free = l.contains("Public domain") || l.starts_with("PD") || l.starts_with("CC0") || l.starts_with("CC BY") || l.starts_with("Attribution") || l.starts_with("OGL");
     // NC and ND as licence clauses ("CC BY-NC", "CC BY-ND"), not inside a name ("…National Defence").
     let restricted = ["-NC", "-ND", " NC", " ND"].iter().any(|c| l.split(['(', ')']).next().unwrap_or("").contains(c));
-    if !free || restricted { errors.push(format!("{at}: image licence {l:?} is not a free licence (public domain, CC0, CC BY, CC BY-SA, Attribution)")); }
+    if !free || restricted { errors.push(format!("{at}: image licence {l:?} is not a free licence (public domain, CC0, CC BY, CC BY-SA, Attribution, OGL)")); }
 }
 
 /// States a named hull can have in the base year (lot P16.7).
