@@ -38,7 +38,8 @@ STORM (*Simulation of Theater Operations, Realistic & Multidomains*) : simulatio
 
 ## Intégration continue
 `.github/workflows/ci.yml` : **à la demande seulement** depuis le 19/11/2026 (minutes GitHub Actions limitées, les machines Windows comptent double). Lancée à la main pour publier une version : clippy + tests sous Linux et Windows, même empreinte d'état sur les deux, exécutables Windows en artefact.
-- Avant chaque commit : clippy, tests et banc dans le conteneur Linux.
+- Avant chaque commit : clippy et banc dans le conteneur Linux, et les tests qui couvrent ce qui a changé (`cargo test --release -p <crate> <filtre>`).
+- Suite complète (`cargo test --release`, environ 25 min sur 2 cœurs) : une seule fois par lot, sur le code intégré, avant de pousser (règle de P du 04/12/2026). Les agents d'un lot ne la lancent pas : ils lancent leurs tests ciblés, clippy et le banc ; la conversation qui intègre lance la suite complète une fois. P contrôle ensuite sous Windows avec `build.cmd -Check`.
 - Fin de lot : P compile sur son PC (`C:\STORM-build\storm`, Rust stable, outils C++ de Visual Studio, Node.js ; `npm.cmd` dans PowerShell) et compare l'empreinte de `storm.exe bench 2000 600` à celle du conteneur.
 
 ## Procédure de session (E14 §7)
