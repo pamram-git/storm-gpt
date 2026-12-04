@@ -8,7 +8,8 @@ and the [image] block (author STORM, CC0) of the platform file.
 Usage: storm-images-silhouette.py <storm-dbs> <shape> dbs:<domain>:<key> "<reason>"
 Shapes: mast (fixed antenna mast with panel antennas and equipment shelter), satcom
 (communications satellite: body, solar wings, two dish antennas), truck (electronic warfare
-truck with a shelter and a dish antenna).
+truck with a shelter and a dish antenna), uav (fixed-wing drone seen from above: long straight wing,
+two engine nacelles, slender fuselage, V tail).
 """
 import os, re, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -71,7 +72,19 @@ def truck(d, s):
     d.chord([228 * s, 34 * s, 300 * s, 106 * s], 160, 340, fill=SHAPE)
     l(262, 70, 282, 54, 2)
 
-SHAPES = {'mast': mast, 'satcom': satcom, 'truck': truck}
+def uav(d, s):
+    def p(pts): d.polygon([(x * s, y * s) for x, y in pts], fill=SHAPE)
+    # Fuselage (nose to the left), long straight wing, two nacelles, V tail.
+    d.ellipse([110 * s, 92 * s, 380 * s, 120 * s], fill=SHAPE)
+    p([(110, 106), (96, 104), (96, 108)])
+    p([(214, 100), (250, 100), (246, 22), (226, 22)])
+    p([(214, 112), (250, 112), (246, 190), (226, 190)])
+    for y in (62, 150):
+        d.rounded_rectangle([196 * s, (y - 7) * s, 262 * s, (y + 7) * s], radius=6 * s, fill=SHAPE)
+    p([(352, 102), (372, 102), (396, 72), (386, 70)])
+    p([(352, 110), (372, 110), (396, 140), (386, 142)])
+
+SHAPES = {'mast': mast, 'satcom': satcom, 'truck': truck, 'uav': uav}
 GROUND = {'mast', 'truck'}
 
 def main():

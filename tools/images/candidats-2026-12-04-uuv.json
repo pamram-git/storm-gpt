@@ -1,0 +1,46 @@
+[
+ {
+  "key": "dbs:aircraft:coyote-block-2",
+  "n": 0,
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Raytheon_Coyote_Block_2_at_IDEX_2025.jpg/960px-Raytheon_Coyote_Block_2_at_IDEX_2025.jpg",
+  "file": "air_coyote-block-2_0.jpg",
+  "title": "File:Raytheon Coyote Block 2 at IDEX 2025.jpg",
+  "license": "CC BY 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "Mztourist",
+  "page": "https://commons.wikimedia.org/wiki/File%3ARaytheon_Coyote_Block_2_at_IDEX_2025.jpg"
+ },
+ {
+  "key": "dbs:aircraft:sting",
+  "n": 0,
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Sting_launch_114th_tobr.jpg/960px-Sting_launch_114th_tobr.jpg",
+  "file": "air_sting_0.jpg",
+  "title": "File:Sting launch 114th tobr.jpg",
+  "license": "CC BY 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "General Staff of the Armed Forces of Ukraine",
+  "page": "https://commons.wikimedia.org/wiki/File%3ASting_launch_114th_tobr.jpg"
+ },
+ {
+  "key": "dbs:aircraft:sting",
+  "n": 1,
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Sting_drone-interceptor_being_prepared_for_launch.png/960px-Sting_drone-interceptor_being_prepared_for_launch.png",
+  "file": "air_sting_1.png",
+  "title": "File:Sting drone-interceptor being prepared for launch.png",
+  "license": "CC BY 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "General Staff of the Ukrainian Armed Forces",
+  "page": "https://commons.wikimedia.org/wiki/File%3ASting_drone-interceptor_being_prepared_for_launch.png"
+ },
+ {
+  "key": "dbs:aircraft:sting",
+  "n": 2,
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Sting_uav_118th_ombr.jpg/960px-Sting_uav_118th_ombr.jpg",
+  "file": "air_sting_2.jpg",
+  "title": "File:Sting uav 118th ombr.jpg",
+  "license": "CC BY 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "Ukrainian Ground Forces",
+  "page": "https://commons.wikimedia.org/wiki/File%3ASting_uav_118th_ombr.jpg"
+ }
+]
