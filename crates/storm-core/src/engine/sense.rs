@@ -853,9 +853,9 @@ pub const GROUND_TARGET: f64 = 2.2;
 const GROUND_STEP: f64 = 30.0;
 const GROUND_END: f64 = 40.0;
 /// Depth of woodland (m) a line of sight between two ground units crosses before it is blocked,
-/// besides the stretch near each end (hypothesis H, lot P17 fix of 04/12/2026): a wood is seen
-/// into over a few tens of metres, not as a wall of tree tops.
-pub const GROUND_WOOD_SEE: f64 = 50.0;
+/// besides the stretch near each end (decision of P, 04/12/2026: 100 m): a wood is seen
+/// into over a hundred metres, not as a wall of tree tops.
+pub const GROUND_WOOD_SEE: f64 = 100.0;
 
 /// Terrain and vegetation between two ground units (lot P6.4): bare earth plus the height of
 /// what stands on it, every 60 m, against the line from the observer's sights (`h_eye` above
