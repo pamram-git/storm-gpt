@@ -490,7 +490,7 @@ pub fn comm_model(c: &storm_data::Comm) -> storm_core::engine::comms::CommModel 
 
 /// Classes of the remotely piloted platforms (taxonomy of storm-dbs) that get an operator link
 /// when the base gives them no means (lot P10.104).
-pub const DRONE_CLASSES: [&str; 5] = ["male-drone", "tactical-drone", "interceptor-drone", "unmanned-surface-vessel", "unmanned-underwater-vehicle"];
+pub const DRONE_CLASSES: [&str; 6] = ["male-drone", "tactical-drone", "interceptor-drone", "decoy-drone", "unmanned-surface-vessel", "unmanned-underwater-vehicle"];
 
 /// Key of the scenario cache that holds the Starlink option (lot P11.6.d): the side whose
 /// Starlink terminals work (the blue side, decision of P); absent, every terminal works.
