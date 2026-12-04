@@ -57,6 +57,27 @@ pub fn propeller(key: &str, name: &str, kind: EngineKind, count: u32, i: &PropIn
         performance: rows.iter().map(|&(throttle, speed, consumption)| Performance { alt_min: 0.0, alt_max: ceiling, throttle, speed, consumption }).collect(),
     }
 }
+/// Battery-electric propeller aircraft (lot P17, point 24.7).
+pub const ELECTRIC_MODEL: &str = "perf-electric-v1";
+
+/// perf-electric-v1: the rows of perf-propeller-v1 with the battery energy (J) in place of the
+/// fuel, so that the flows are electrical powers (W) drawn from a lithium-ion store: loiter =
+/// energy / published endurance at 0.45 v_max, cruise = energy x cruise speed / ferry range, full
+/// power = cruise power x (top / cruise speed)^3. The store does not get lighter as it empties
+/// (the flight model is told so). Thrust at top speed = 0.7 (propeller) x shaft power / top speed,
+/// the shaft power being the published motor power, else 0.85 (motor and controller, as
+/// air-battery-v1) x the electrical power of the full-power row. One band up to the ceiling.
+#[derive(Clone, Copy)]
+pub struct ElecInputs { pub energy: f64, pub v_max: f64, pub endurance: f64, pub ferry: f64, pub ceiling: f64, pub v_cruise: Option<f64>, pub power: Option<f64> }
+
+pub fn electric(key: &str, name: &str, i: &ElecInputs) -> Engine {
+    let mut e = propeller(key, name, EngineKind::Electric, 1, &PropInputs { power: 0.0, fuel: i.energy, v_max: i.v_max, endurance: i.endurance,
+        ferry: i.ferry, ceiling: i.ceiling, v_cruise: i.v_cruise });
+    let shaft = i.power.filter(|p| *p > 0.0).unwrap_or(crate::models::AIR_ETA_MOTOR * e.performance[2].consumption);
+    e.thrust_military = Some(crate::models::AIR_ETA_PROP * shaft / i.v_max);
+    e
+}
+
 /// Helicopter (turboshaft) from published power, mass, rotor, speeds and range.
 pub const ROTOR_MODEL: &str = "perf-rotorcraft-v1";
 
@@ -237,6 +258,33 @@ mod tests {
         let m = storm_scenario::models::air_model_with(&p, Some(&ph)).expect("flyable");
         let (range, _) = storm_scenario::models::ferry_range(&m, 1000.0, 0.0);
         assert!(range > 300_000.0 && range < 900_000.0, "{range}");
+    }
+
+    /// Leleka-100-like inputs (lot P17, point 24.7): a battery drone flies on its energy, keeps
+    /// its mass, and its ferry range is of the order of the published one.
+    #[test]
+    fn electric_drone_flies_on_its_battery() {
+        use storm_data::*;
+        let e = electric("air-electric:motor", "moteur", &ElecInputs { energy: 1.11e6, v_max: 33.33, endurance: 9000.0, ferry: 100_000.0, ceiling: 1500.0, v_cruise: Some(18.06), power: None });
+        assert_eq!(e.kind, EngineKind::Electric);
+        // Cruise draws 1.11 MJ x 18.06 / 100 km = 200 W; thrust 0.7 x 0.85 x full power / v_max.
+        assert!((e.performance[1].consumption - 200.5).abs() < 1.0, "{:?}", e.performance);
+        let thrust = e.thrust_military.unwrap();
+        assert!((thrust - 0.595 * e.performance[2].consumption / 33.33).abs() < 1e-9 && thrust > 10.0 && thrust < 49.0, "{thrust}");
+        let tr = |v| Traced::new(v, Source::Default, Confidence::Estimated);
+        let p = Platform { key: "t".into(), name: "drone".into(), domain: Domain::Air, class: "tactical-drone".into(),
+            nations: vec![], in_service: None, length: None, width: None, height: None, mass: Some(tr(5.0)), crew: None, max_speed: None, rcs: None,
+            armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: None, signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+            propulsion: Some(Traced::new(vec![e], Source::Default, Confidence::Estimated)),
+            fuel: Some(Traced::new(vec![Tank { kind: FuelKind::LithiumIon, capacity: 1.11e6 }], Source::Default, Confidence::Estimated)) };
+        let m = storm_scenario::models::air_model_with(&p, None).expect("flyable");
+        assert_eq!((m.store_mass, m.fuel_max, m.mass(m.fuel_max), m.mass(0.0)), (0.0, 1.11e6, 5.0, 5.0));
+        let (range, t) = storm_scenario::models::ferry_range(&m, 1000.0, 0.0);
+        assert!(range > 70_000.0 && range < 140_000.0, "{range}");
+        assert!(t > 3_000.0 && t < 10_000.0, "{t}");
+        // Without a battery store, no flight model.
+        let dry = Platform { fuel: Some(Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: 0.0 }], Source::Default, Confidence::Estimated)), ..p };
+        assert!(storm_scenario::models::air_model_with(&dry, None).is_none());
     }
 
     /// F-16C-like inputs: rows ordered, top speed at altitude reached with afterburner.

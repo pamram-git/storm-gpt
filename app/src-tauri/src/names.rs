@@ -53,8 +53,10 @@ fn lookup(table: &RwLock<Option<Table>>, s: &str, lang: &str) -> Option<String> 
 /// Names made by the engine itself (generic means it adds to the units), with their key in the
 /// dictionary of the interface.
 /// Point 16.2 (03/12/2026): also the lookouts the compiler adds to crewed aircraft and ships.
-const ENGINE_NAMES: [(&str, &str); 5] = [
+const ENGINE_NAMES: [(&str, &str); 7] = [
     ("Liaison de l'opérateur (drone)", "gen.operator_link"),
+    ("Liaison radio FPV (drone)", "gen.fpv_radio_link"),
+    ("Liaison par fibre optique (drone)", "gen.fiber_link"),
     ("Liaison satellite de l'opérateur (drone)", "gen.operator_satlink"),
     ("Liaison satellite militaire de l'opérateur (drone)", "gen.operator_milsatlink"),
     ("Œil nu (équipage)", "gen.naked_eye"),

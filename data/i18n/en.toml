@@ -2209,6 +2209,8 @@
 "gen.binoculars" = "7×50 binoculars (lookout)"
 "gen.listening" = "{0} (listening)"
 "gen.operator_satlink" = "Operator satellite link (drone)"
+"gen.fpv_radio_link" = "FPV radio link (drone)"
+"gen.fiber_link" = "Fibre-optic link (drone)"
 "gen.operator_milsatlink" = "Operator military satellite link (drone)"
 "panel.dbsheet" = "Base sheet"
 "menu.panel.dbsheet" = "Search the database (sheet)"

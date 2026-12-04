@@ -1183,7 +1183,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                 let Some(fits) = cm.fits.get(id) else { continue };
                 for f in fits {
                     let Some(m) = cm.models.get(f.model as usize) else { continue };
-                    if !matches!(m.role, super::comms::CommRole::Voice | super::comms::CommRole::TacticalLink) { continue; }
+                    if !matches!(m.role, super::comms::CommRole::Voice | super::comms::CommRole::TacticalLink) || super::comms::is_wired(m.family) { continue; }
                     let p = super::comms::tx_power(m) * if m.lpi { math::pow(10.0, -super::comms::LPI_DB / 10.0) } else { 1.0 };
                     out.entry(*id).or_default().push((Emitter { peak_power: p, gain_dbi: 0.0, frequency: 0.5 * (m.band.0 + m.band.1), sector: math::PI }, m.band));
                 }

@@ -39,8 +39,16 @@ pub fn air_model(p: &Platform) -> Option<AirModel> { air_model_with(p, None) }
 pub fn air_model_with(p: &Platform, phys: Option<&storm_data::PlatformPhysics>) -> Option<AirModel> {
     if p.domain != Domain::Air { return None; }
     let engines = &p.propulsion.as_ref()?.value;
-    let e = engines.iter().find(|e| e.kind.fuel().is_some_and(|k| k.contains(&FuelKind::Aviation)) && !e.performance.is_empty())?;
-    let fuel: f64 = p.fuel.as_ref()?.value.iter().filter(|t| t.kind == FuelKind::Aviation).map(|t| t.capacity).sum();
+    let tanks = &p.fuel.as_ref()?.value;
+    // Fuel-burning engines first; else a battery-electric aircraft (lot P17, point 24.7): its store
+    // is the battery energy (J), its flows electrical powers (W), and it keeps its mass.
+    let (e, fuel, store_mass) = match engines.iter().find(|e| e.kind.fuel().is_some_and(|k| k.contains(&FuelKind::Aviation)) && !e.performance.is_empty()) {
+        Some(e) => (e, tanks.iter().filter(|t| t.kind == FuelKind::Aviation).map(|t| t.capacity).sum::<f64>(), 1.0),
+        None => {
+            let e = engines.iter().find(|e| e.kind == EngineKind::Electric && !e.performance.is_empty())?;
+            (e, tanks.iter().filter(|t| matches!(t.kind, FuelKind::LithiumIon | FuelKind::Battery)).map(|t| t.capacity).sum::<f64>(), 0.0)
+        }
+    };
     if fuel <= 0.0 { return None; }
     let wing = if p.class == "dbs-category-2003" || e.kind == EngineKind::Turboshaft { Wing::Rotary } else { Wing::Fixed };
     // Group the rows by band, in the base order (band, then throttle).
@@ -52,14 +60,16 @@ pub fn air_model_with(p: &Platform, phys: Option<&storm_data::PlatformPhysics>) 
         b.rows.push((r.speed, r.consumption));
         if r.throttle == Throttle::Flank { b.has_flank = true; }
     }
-    let mtow = p.mass.as_ref().map(|t| t.value).unwrap_or(2.0 * fuel);
-    let dry = phys.and_then(|x| x.mass_empty.as_ref()).map(|t| t.value)
-        .unwrap_or_else(|| (0.5 * mtow).min(mtow - fuel).max(0.25 * mtow));
+    let fuel_kg = fuel * store_mass;
+    let mtow = p.mass.as_ref().map(|t| t.value).unwrap_or(2.0 * fuel_kg);
+    // A battery aircraft flies at its take-off mass all along: its "dry" mass is that mass.
+    let dry = if store_mass == 0.0 { mtow } else { phys.and_then(|x| x.mass_empty.as_ref()).map(|t| t.value)
+        .unwrap_or_else(|| (0.5 * mtow).min(mtow - fuel).max(0.25 * mtow)) };
     let n_max = phys.and_then(|x| x.load_factor.as_ref()).map(|t| t.value).unwrap_or_else(|| load_factor(p));
     let jet = matches!(e.kind, EngineKind::Turbofan | EngineKind::Turbojet);
     let reconstructed = e.key.starts_with("dbs:engine:");
     AirModel::fit(wing, &bands, e.thrust_military, dry, fuel, n_max)
-        .map(|m| AirModel { flow_factor: if jet && !reconstructed { JET_FLOW_FACTOR } else { (1.0, 1.0) }, ..m })
+        .map(|m| AirModel { flow_factor: if jet && !reconstructed { JET_FLOW_FACTOR } else { (1.0, 1.0) }, store_mass, ..m })
 }
 
 /// Range (m) and endurance (s) of a ferry flight, no wind: start at 300 m at the loiter speed,
@@ -496,6 +506,18 @@ pub const DRONE_CLASSES: [&str; 8] = ["male-drone", "tactical-drone", "intercept
 /// Starlink terminals work (the blue side, decision of P); absent, every terminal works.
 pub const STARLINK_OPTION: &str = "opt:starlink";
 
+/// Reserved comm keys of the drone control links written by the compiler (lot P17, point 24.19):
+/// FPV radio, and fibre with its length in metres.
+pub const FPV_RADIO_KEY: &str = "storm:operator-link:fpv-radio";
+pub const FIBER_KEY_PREFIX: &str = "storm:operator-link:fiber:";
+
+/// The engine model of a reserved control-link key, `None` for any other key.
+pub fn control_link_model(key: &str) -> Option<storm_core::engine::comms::CommModel> {
+    if key == FPV_RADIO_KEY { return Some(storm_core::engine::comms::fpv_radio_link()); }
+    let len: f64 = key.strip_prefix(FIBER_KEY_PREFIX)?.parse().ok().filter(|l: &f64| *l > 0.0)?;
+    Some(storm_core::engine::comms::fiber_link(len))
+}
+
 /// Fit the communication means of a platform to a unit; the models are added once per scenario.
 pub fn fit_comms(e: &mut storm_core::engine::Engine, base: &storm_data::Base, cache: &mut std::collections::BTreeMap<String, Option<u32>>,
                  unit: storm_core::engine::UnitId, p: &storm_data::Platform) -> Result<(), String> {
@@ -505,7 +527,7 @@ pub fn fit_comms(e: &mut storm_core::engine::Engine, base: &storm_data::Base, ca
         let idx = match cache.get(&ck) {
             Some(i) => *i,
             None => {
-                let i = base.comm(&f.comm).map(|c| e.add_comm_model(comm_model(c)));
+                let i = control_link_model(&f.comm).map(|m| e.add_comm_model(m)).or_else(|| base.comm(&f.comm).map(|c| e.add_comm_model(comm_model(c))));
                 cache.insert(ck, i);
                 i
             }
