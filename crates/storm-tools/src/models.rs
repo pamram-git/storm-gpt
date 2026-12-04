@@ -1442,8 +1442,12 @@ pub fn cross_object(folder: &str, t: &Table, ctx: &Context) -> Vec<Computed> {
             if !out.iter().any(|c| c.field == "fuel_internal") { out.extend(fuel_fraction_rotorcraft(t, ctx)); }
         }
         "platforms/subsurface" => {
-            out.extend(admiralty_power(t, ctx));
-            out.extend(snorkel_range(t, ctx));
+            // An unmanned underwater vehicle is battery-powered and has no snorkel: the
+            // submarine models (Admiralty coefficient, snorkel range) do not apply to it.
+            if t.get("category").and_then(Value::as_str) != Some("unmanned-underwater-vehicle") {
+                out.extend(admiralty_power(t, ctx));
+                out.extend(snorkel_range(t, ctx));
+            }
         }
         "platforms/ground" => {
             out.extend(crew_category(t, ctx));
@@ -1487,7 +1491,8 @@ pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
         }
         "platforms/subsurface" => {
             out.extend(rcs_ship(t, "displacement_surfaced"));
-            out.extend(sonar_ts(t));
+            // The typical-submarine target strength does not describe an unmanned underwater vehicle.
+            if t.get("category").and_then(Value::as_str) != Some("unmanned-underwater-vehicle") { out.extend(sonar_ts(t)); }
         }
         "platforms/space" => { out.extend(orbit_period(t)); out.extend(optical_swath(t)); out.extend(ir_night_resolution(t)); }
         _ => {}
