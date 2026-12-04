@@ -1597,6 +1597,7 @@
 "card.dipping" = "Dipping sonar"
 "card.laying" = "Mines to lay"
 "sensor.mine_hunting" = "mine-hunting sonar"
+"sensor.side_scan" = "side-scan sonar"
 "rad.loiter" = "Loiter over zone"
 "loiter.radius" = "radius {0} km"
 "loiter.hint" = "Draw the search zone on the map: press at the centre, drag the radius"

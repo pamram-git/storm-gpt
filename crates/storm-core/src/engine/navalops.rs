@@ -18,6 +18,16 @@
 //!   no faster than `HUNT_SPEED` (a chance `HUNT_P` a second each); a mine found is known to its
 //!   side. A minehunter stopped or slow neutralises the known mines within `NEUTRALISE_RANGE`, one
 //!   at a time, in `NEUTRALISE_S` each (underwater vehicle and charge).
+//! - *Side-scan survey* (point 24.28): an unmanned underwater vehicle with a side-scan sonar
+//!   (`SensorKind::SideScan`, model `crate::uuv::SideScan`) images the bottom on both beams while
+//!   it moves. Each time a ground mine of another side comes abeam (it was ahead one second
+//!   before and is now abeam or behind), one draw on `Stream::SideScan` keyed by the vehicle, the
+//!   mine and the pass (the second of the pass) says whether it is seen, at the lateral offset
+//!   of the pass, from the height of the sonar above the mine (depth of the floor where the
+//!   mine lies, from the bathymetry, less the vehicle's depth), on a sand bottom
+//!   (`SIDE_SCAN_BED`: no seabed data yet). A mine seen is known to the side, as one found by a
+//!   minehunter, which may then neutralise it. Moored mines float above the floor and are left
+//!   to the minehunters.
 //! - A side knows its own mines; the others see a mine only once found, or when it fires.
 //!
 //! **Replenishment at sea (M12).** A ship ordered to replenish from a friendly ship carrying fuel
@@ -93,6 +103,14 @@ pub const SWEEP_WATER_MAX: f64 = 60.0;
 /// A moored mine fires on contact (or close influence): within this horizontal distance of a
 /// hull reaching down to its case (m).
 pub const MOORED_REACH: f64 = 8.0;
+
+/// Point 24.28: size of a ground mine imaged by a side-scan sonar (m): the weapon models carry
+/// no dimensions; hypothesis H, the 1 to 3 m of length of usual ground influence mines (shorter
+/// side of a cylinder seen from the beam taken as about half the length).
+pub const SIDE_SCAN_MINE_SIZE: f64 = 1.5;
+/// Point 24.28: nature of the seabed under a side-scan sonar while the ocean data carries none
+/// (hypothesis H: sand, the clearest bottom; to replace by seabed data, register point).
+pub const SIDE_SCAN_BED: crate::uuv::Seabed = crate::uuv::Seabed::Sand;
 
 /// Point 3.9: what scenario minefields add to their mines, kept apart from the mines (save format
 /// 37): ship counters (a mine fires at the n-th ship that actuates it) and moored mines (case at a
@@ -203,6 +221,38 @@ pub fn keel_damage_share(explosive: f64, r: f64) -> f64 {
 /// Whether a unit carries a mine-hunting sonar.
 fn hunter(fits: &Fits, smodels: &SensorModels, id: UnitId) -> bool {
     fits.0.get(&id).is_some_and(|v| v.iter().any(|f| smodels.0.get(f.model as usize).is_some_and(|m| m.kind == SensorKind::MineHunting)))
+}
+
+/// Side-scan sonar of a unit (point 24.28): the first one fitted, range per side from the model's
+/// reach and beamwidth from its angular accuracy (the high-frequency default when none).
+pub fn side_scan(fits: &Fits, smodels: &SensorModels, id: UnitId) -> Option<crate::uuv::SideScan> {
+    let m = fits.0.get(&id)?.iter().filter_map(|f| smodels.0.get(f.model as usize)).find(|m| m.kind == SensorKind::SideScan)?;
+    if m.range_max <= 0.0 { return None; }
+    let beamwidth = if m.accuracy_angle > 0.0 { m.accuracy_angle } else { crate::uuv::SideScan::HIGH_FREQUENCY.beamwidth };
+    Some(crate::uuv::SideScan { range: m.range_max, beamwidth })
+}
+
+/// Point 24.28: one second of side-scan survey by a submerged vehicle moving at `u.spd` on its
+/// heading. Returns the mines of other sides, not yet known to its side, that come abeam this
+/// second and are seen. Pure function of the state and the seed.
+pub fn side_scan_pass(seed: u64, t: Tick, u: &Unit, sonar: &crate::uuv::SideScan, mines: &BTreeMap<u32, Mine>, moored: &BTreeMap<u32, f64>) -> Vec<u32> {
+    let mut found = Vec::new();
+    if !u.alive || u.spd <= 0.0 || u.alt >= 0.0 { return found; }
+    // The naval operations run once a second: the vehicle moved `step` metres along its heading.
+    let step = u.spd;
+    let pass = t.0 * crate::time::TICK_MS / 1000;
+    for m in mines.values() {
+        if m.side == u.side || m.known & (1 << u.side) != 0 || moored.contains_key(&m.id) { continue; }
+        let (d, brg) = super::motion::distance_bearing(u.lat, u.lon, m.lat, m.lon);
+        if d > sonar.range + step { continue; }
+        let rel = brg - u.hdg;
+        let (along, offset) = (d * math::cos(rel), d * math::sin(rel));
+        // Abeam this second: ahead (or abeam) one second ago, abeam or behind now.
+        if !(along <= 0.0 && along + step > 0.0) { continue; }
+        let altitude = m.water + u.alt;
+        if sonar.detects(seed, u64::from(u.id.0), u64::from(m.id), pass, offset, altitude, SIDE_SCAN_MINE_SIZE, SIDE_SCAN_BED) { found.push(m.id); }
+    }
+    found
 }
 
 /// Whether a helicopter hovers low enough for its dipping sonar.
@@ -358,6 +408,16 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
                 ms.moored.remove(&mid);
                 o.hunts.retain(|_, h| h.0 != mid);
                 log.push(Event::MineCleared { t, unit: uid, mine: mid });
+            }
+        }
+    }
+
+    // 2 ter. Point 24.28: side-scan survey by unmanned underwater vehicles.
+    if !o.mines.is_empty() {
+        for u in units.iter() {
+            let Some(sonar) = side_scan(&fits, &smodels, u.id) else { continue };
+            for mid in side_scan_pass(seed, t, u, &sonar, &o.mines, &ms.moored) {
+                if let Some(m) = o.mines.get_mut(&mid) { m.known |= 1 << u.side; }
             }
         }
     }

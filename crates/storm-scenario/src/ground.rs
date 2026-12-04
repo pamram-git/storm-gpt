@@ -122,6 +122,20 @@ pub fn vclass(p: &Platform) -> VClass {
     }
 }
 
+/// Published height of a ground platform (m), kept within the span of real vehicles (1 to 6 m:
+/// a wrong unit or a raised mast would hide or show it from too far).
+pub fn published_height(p: &Platform) -> Option<f64> {
+    p.height.as_ref().map(|h| h.value).filter(|h| (1.0..=6.0).contains(h))
+}
+
+/// Hull and turret heights scaled to a published overall height, the turret keeping its share.
+pub fn scale_height(hull_h: f64, turret_h: f64, height: Option<f64>) -> (f64, f64) {
+    match height {
+        Some(h) if hull_h + turret_h > 0.0 => { let k = h / (hull_h + turret_h); (hull_h * k, turret_h * k) }
+        _ => (hull_h, turret_h),
+    }
+}
+
 /// Combat vehicle of a platform, registering the direct-fire models it needs (cache by weapon key).
 pub fn vehicle(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32>>, p: &Platform, kit: &GroundKit) -> Vehicle {
     let face = |m: &BTreeMap<storm_data::Face, storm_data::Traced<f64>>| -> [f64; 7] { std::array::from_fn(|i| m.get(&FACES[i]).map_or(0.0, |t| t.value)) };
@@ -149,6 +163,9 @@ pub fn vehicle(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<
         VClass::Carrier => (1.9, if has_turret { 0.5 } else { 0.0 }),
         VClass::Light => (2.2, 0.0),
     };
+    // Point 24.31: the published height, when there is one, sets the silhouette (lines of sight
+    // between ground units, hull-down), shared between hull and turret as in the defaults.
+    let (hull_h, turret_h) = scale_height(hull_h, turret_h, published_height(p));
     Vehicle {
         ke, ce, era, era_left: kit.era, era_in_armour,
         aps_hard: kit.aps.is_some_and(|a| a.kind == ApsKind::Hard), aps_shots: kit.aps.map_or(0, |a| a.shots),
@@ -166,7 +183,7 @@ pub fn soft_vehicle(p: &Platform) -> Vehicle {
         ke: [0.015; 7], ce: [0.015; 7], era: None, era_left: [0; 7], era_in_armour: [false; 7], aps_hard: false, aps_shots: 0, smoke: 0,
         rangefinder: 0, fire_control: 0.0, stabilised: false, thermal: false,
         length: p.length.as_ref().map(|l| l.value).filter(|v| (2.0..30.0).contains(v)).unwrap_or(9.0),
-        width: p.width.as_ref().map(|w| w.value).filter(|v| (1.5..6.0).contains(v)).unwrap_or(2.8), hull_h: 3.0, turret_h: 0.0,
+        width: p.width.as_ref().map(|w| w.value).filter(|v| (1.5..6.0).contains(v)).unwrap_or(2.8), hull_h: published_height(p).unwrap_or(3.0), turret_h: 0.0,
         class: VClass::Light, crew: p.crew.as_ref().map_or(3, |c| c.value.clamp(1, 255) as u8), guns: vec![], damage: VDamage::default(), shots: 0,
     }
 }
@@ -216,5 +233,14 @@ mod tests {
         let names: Vec<String> = sights(&kit, true).into_iter().map(|m| m.name).collect();
         assert_eq!(names, ["œil nu", "viseur de jour (laser)", "caméra thermique gén. 2 (laser)"]);
         assert_eq!(sights(&kit, false).len(), 2);
+    }
+
+    #[test]
+    fn published_height_sets_the_silhouette() {
+        // Point 24.31: a 2.4 m tank keeps the 1.6 / 0.7 split of the default, scaled.
+        let (h, t) = scale_height(1.6, 0.7, Some(2.4));
+        assert!((h + t - 2.4).abs() < 1e-12 && (t / (h + t) - 0.7 / 2.3).abs() < 1e-12);
+        assert_eq!(scale_height(1.6, 0.7, None), (1.6, 0.7));
+        assert_eq!(scale_height(2.2, 0.0, Some(3.4)), (3.4, 0.0));
     }
 }

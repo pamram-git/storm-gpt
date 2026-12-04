@@ -3882,3 +3882,176 @@ fn a_uuv_stops_when_its_battery_is_empty() {
     assert_eq!(u.battery, 0.0);
     assert!(u.spd < 0.01 && run > 900.0 && run < 1_400.0, "{} m, {u:?}", run);
 }
+
+#[test]
+fn a_uuv_with_a_flat_battery_floats_up_to_the_surface() {
+    let mut e = Engine::new(24);
+    // A 10-minute battery: the vehicle runs out about 1.1 km out at 30 m, then rises.
+    let m = e.add_sea_model(uuv_model(600.0));
+    assert!(e.sea_model(m).unwrap().battery_only());
+    e.spawn(UnitSpec { id: UnitId(1), side: 0, platform: 0, lat: 55.0 * DEG, lon: 20.0 * DEG, alt: -30.0, hdg: 0.0, max_speed: 2.31,
+                       motion: Motion::Sea(m), spd: 0.0, fuel: 0.0, home: None }).unwrap();
+    let u0 = e.unit(UnitId(1)).unwrap();
+    let (lat1, lon1) = motion::destination(u0.lat, u0.lon, 0.0, 5_000.0);
+    e.submit(Command::Goto { unit: UnitId(1), lat: lat1, lon: lon1, speed: 1.86 });
+    e.run_until(Tick(100 * 590));
+    assert!(e.unit(UnitId(1)).unwrap().alt < -29.0, "still at its depth while the battery lasts");
+    e.run_until(Tick(100 * 3600));
+    let u = e.unit(UnitId(1)).unwrap();
+    assert_eq!(u.battery, 0.0);
+    assert!(u.alt == 0.0 && u.spd < 0.01 && sense::domain_of(&u) == SURFACE, "{u:?}");
+    // A manned submarine on a flat battery stays deep (the Kilo has diesels).
+    let k = e.add_sea_model(crate::naval::test_kilo());
+    assert!(!e.sea_model(k).unwrap().battery_only());
+}
+
+// --- Side-scan survey by UUVs (point 24.28) ------------------------------------------------------
+
+/// Sea of uniform depth for the side-scan tests.
+struct Floor(f64);
+impl crate::acoustic::OceanEnv for Floor {
+    fn profile(&self, _lat: f64, _lon: f64, _month: u32) -> Vec<(f64, f64)> { vec![(0.0, 1450.0), (self.0, 1450.0)] }
+    fn identity(&self) -> u64 { self.0 as u64 }
+}
+
+fn side_scan_model() -> SensorModel {
+    SensorModel { accuracy_range: 0.1, accuracy_angle: crate::uuv::SideScan::HIGH_FREQUENCY.beamwidth, ..test_sensor(SensorKind::SideScan, 0, 50.0, 1.0) }
+}
+
+/// A UUV of side 1 at `depth` metres running 2 km north at 1.86 m/s in `water` metres of water,
+/// over ground mines of side 0 laid 1 km north at the given offsets east of its track (m).
+/// Returns the engine after the run and the mine ids.
+fn side_scan_run(seed: u64, water: f64, depth: f64, offsets: &[f64]) -> (Engine, Vec<u32>) {
+    let mut e = Engine::new(seed);
+    e.set_ocean(std::sync::Arc::new(Floor(water)));
+    let m = e.add_sea_model(uuv_model(36_000.0));
+    let mine = e.add_weapon_model(test_mine());
+    let ss = e.add_sensor_model(side_scan_model());
+    e.spawn(UnitSpec { id: UnitId(7), side: 1, platform: 0, lat: 55.0 * DEG, lon: 18.0 * DEG, alt: -depth, hdg: 0.0, max_speed: 2.31,
+                       motion: Motion::Sea(m), spd: 1.86, fuel: 0.0, home: None }).unwrap();
+    e.fit_sensors(UnitId(7), vec![Fit { model: ss, on: true }]).unwrap();
+    let (la, lo) = motion::destination(55.0 * DEG, 18.0 * DEG, 0.0, 1_000.0);
+    let ids: Vec<u32> = offsets.iter().map(|&x| {
+        let (ml, mo) = motion::destination(la, lo, 0.5 * crate::math::PI, x);
+        // Never armed: the test looks at the survey only.
+        e.world.resource_mut::<super::navalops::NavalOps>().add_mine(0, mine, ml, mo, water, Tick(u64::MAX), UnitId(u32::MAX))
+    }).collect();
+    let (gl, go) = motion::destination(55.0 * DEG, 18.0 * DEG, 0.0, 2_000.0);
+    e.submit(Command::Goto { unit: UnitId(7), lat: gl, lon: go, speed: 1.86 });
+    e.run_until(Tick(100 * 1500));
+    (e, ids)
+}
+
+fn known_to(e: &Engine, side: u8, mine: u32) -> bool { e.naval_ops().mines.get(&mine).is_some_and(|m| m.known & (1 << side) != 0) }
+
+#[test]
+fn a_uuv_side_scan_finds_the_mines_in_its_swath_only() {
+    // 30 m of water, sonar 5 m above the sand: 30 m to starboard and 20 m to port are in the
+    // swath; 120 m is beyond the 50 m range; 3 m lies in the nadir gap.
+    let (e, ids) = side_scan_run(1, 30.0, 25.0, &[30.0, -20.0, 120.0, 3.0]);
+    let u = e.unit(UnitId(7)).unwrap();
+    assert!(u.alt < -24.0 && u.task == Task::Idle, "{u:?}");
+    assert!(known_to(&e, 1, ids[0]) && known_to(&e, 1, ids[1]), "{:?}", e.naval_ops().mines);
+    assert!(!known_to(&e, 1, ids[2]) && !known_to(&e, 1, ids[3]));
+    // Out of the swath or under the vehicle: never, whatever the seed.
+    for seed in 0..8 {
+        let (g, ids) = side_scan_run(seed, 30.0, 25.0, &[120.0, -75.0, 3.0]);
+        assert!(ids.iter().all(|&m| !known_to(&g, 1, m)), "seed {seed}");
+    }
+    // About 95 % per pass on sand within the swath (one draw per pass and mine).
+    let hits: usize = (0..20).map(|k| { let (g, i) = side_scan_run(100 + k, 30.0, 25.0, &[30.0, -20.0]); i.iter().filter(|&&m| known_to(&g, 1, m)).count() }).sum();
+    assert!(hits >= 34, "{hits} of 40");
+    // Same seed, same survey.
+    let (f, _) = side_scan_run(1, 30.0, 25.0, &[30.0, -20.0, 120.0, 3.0]);
+    assert_eq!(f.naval_ops(), e.naval_ops());
+}
+
+#[test]
+fn a_uuv_too_high_above_the_bottom_sees_nothing() {
+    // 80 m of water, the vehicle at 20 m: 60 m above the mines, beyond the 50 m slant range.
+    for seed in 0..8 {
+        let (e, ids) = side_scan_run(seed, 80.0, 20.0, &[30.0, -20.0, 45.0]);
+        assert!(ids.iter().all(|&m| !known_to(&e, 1, m)), "seed {seed}");
+    }
+    // The same vehicle near the bottom (5 m above it) finds them.
+    let (e, ids) = side_scan_run(3, 80.0, 75.0, &[30.0, -20.0]);
+    assert!(ids.iter().any(|&m| known_to(&e, 1, m)));
+}
+
+#[test]
+fn a_mine_found_by_a_uuv_is_neutralised_by_a_minehunter() {
+    let (mut e, ids) = side_scan_run(11, 30.0, 25.0, &[30.0]);
+    assert!(known_to(&e, 1, ids[0]));
+    // A minehunter of side 1, stopped 700 m from the mine: beyond the reach of its own sonar
+    // (500 m), within that of its neutralisation (1 km); it clears the mine the UUV found.
+    let fr = e.add_sea_model(test_frigate());
+    let hunt = e.add_sensor_model(test_sensor(SensorKind::MineHunting, 0, super::navalops::HUNT_RANGE, 1.0));
+    let m = e.naval_ops().mines[&ids[0]];
+    let (hl, ho) = motion::destination(m.lat, m.lon, 0.5 * crate::math::PI, 700.0);
+    e.spawn(UnitSpec { id: UnitId(8), side: 1, platform: 0, lat: hl, lon: ho, alt: 0.0, hdg: 0.0, max_speed: 7.0, motion: Motion::Sea(fr), spd: 0.0, fuel: 400_000.0, home: None }).unwrap();
+    e.fit_sensors(UnitId(8), vec![Fit { model: hunt, on: true }]).unwrap();
+    let t0 = e.tick().0;
+    e.run_until(Tick(t0 + 100 * 1200));
+    assert!(e.naval_ops().mines.is_empty());
+    assert!(e.engagements().iter().any(|ev| matches!(ev, Event::MineCleared { unit, mine, .. } if *unit == UnitId(8) && *mine == ids[0])));
+}
+
+// --- Ground sight (point 24.31) --------------------------------------------------------------------
+
+#[test]
+fn a_tall_vehicle_is_seen_over_a_bank_that_hides_a_low_one() {
+    // Flat bare ground with a 2.7 m bank across the middle of a 1 km path (heights of the ends
+    // are taken to the metre: eye 3 m, default target 2 m).
+    struct Bank;
+    impl crate::ground::Land for Bank {
+        fn elevation(&self, _lat: f64, lon: f64) -> f64 { if (lon / DEG - 20.0075).abs() < 0.001 { 2.7 } else { 0.0 } }
+        fn cover(&self, _lat: f64, _lon: f64) -> crate::ground::Cover { crate::ground::Cover::Bare }
+    }
+    let s = Unit { lat: 55.0 * DEG, lon: 20.0 * DEG, alt: 0.0, ..ground_unit() };
+    let t = Unit { id: UnitId(2), lat: 55.0 * DEG, lon: 20.015 * DEG, ..s };
+    let mut v = super::combat::Vehicles::default();
+    // No vehicle: the 2.2 m default, hidden; a soft vehicle of 3.4 m published height: seen.
+    assert_eq!(sense::target_height(&v, t.id), sense::GROUND_TARGET);
+    let memo = sense::LosMemo::default();
+    assert!(sense::ground_masked(&Bank, &memo, &s, &t, sense::GROUND_EYE, sense::target_height(&v, t.id)));
+    let mut truck = test_vehicle(0);
+    (truck.hull_h, truck.turret_h) = (3.4, 0.0);
+    v.0.insert(t.id, truck);
+    assert_eq!(sense::target_height(&v, t.id), 3.4);
+    assert!(!sense::ground_masked(&Bank, &memo, &s, &t, sense::GROUND_EYE, sense::target_height(&v, t.id)));
+}
+
+fn ground_unit() -> Unit {
+    Unit { id: UnitId(1), side: 0, platform: 0, lat: 0.0, lon: 0.0, alt: 0.0, hdg: 0.0, spd: 0.0, max_speed: 15.0, alive: true, task: Task::Idle,
+           motion: Motion::Ground(0), fuel: 0.0, cmd_spd: 0.0, cmd_alt: 0.0, vs: 0.0, battery: 0.0, aip: 0.0, home: None, mission: Mission::None }
+}
+
+#[test]
+fn a_contact_over_two_objects_passes_to_the_survivor() {
+    let (mut e, radar) = fusion_world(31);
+    e.spawn(mover(1, 0, 55.0, 20.0, 10_000.0, 0.0, 0.0)).unwrap();
+    // Two aircraft in close formation: one contact.
+    e.spawn(mover(2, 1, 55.54, 20.0, 8_000.0, 90.0, 220.0)).unwrap();
+    e.spawn(mover(3, 1, 55.54, 20.004, 8_000.0, 90.0, 220.0)).unwrap();
+    e.fit_sensors(UnitId(1), vec![Fit { model: radar, on: true }]).unwrap();
+    e.run_until(Tick(100 * 40));
+    let p = e.picture(0);
+    let c: Vec<_> = p.confirmed().collect();
+    assert_eq!(c.len(), 1, "{p:?}");
+    let (contact, src) = (c[0].contact, c[0].src);
+    let other = if src == UnitId(2) { UnitId(3) } else { UnitId(2) };
+    // The object it follows is destroyed: the contact stays, on the other aircraft.
+    let ent = e.index[&src];
+    e.world.get_mut::<Unit>(ent).unwrap().alive = false;
+    e.run_until(Tick(100 * 42));
+    let p = e.picture(0);
+    let tr = p.tracks.get(&contact).unwrap_or_else(|| panic!("contact {contact} dropped: {p:?}"));
+    assert_eq!(tr.src, other);
+    e.run_until(Tick(100 * 60));
+    assert!(e.picture(0).tracks.get(&contact).is_some_and(|t| t.src == other && t.last.0 + 300 > e.tick().0));
+    // Both gone: the contact ends.
+    let ent = e.index[&other];
+    e.world.get_mut::<Unit>(ent).unwrap().alive = false;
+    e.run_until(Tick(100 * 62));
+    assert!(!e.picture(0).tracks.contains_key(&contact));
+}

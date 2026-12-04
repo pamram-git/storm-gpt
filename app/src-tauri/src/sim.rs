@@ -1720,7 +1720,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
         let sensors = e.fits(u.id).iter().filter_map(|f| {
             let m = e.sensor_model(f.model)?;
             use storm_core::engine::sense::SensorKind as K;
-            let kind = match m.kind { K::Radar => "sensor.radar", K::Esm => "sensor.esm", K::Visual => "sensor.visual", K::Infrared => "sensor.ir", K::SonarActive => "sensor.sonar_active", K::SonarPassive => "sensor.sonar_passive", K::MineHunting => "sensor.mine_hunting" };
+            let kind = match m.kind { K::Radar => "sensor.radar", K::Esm => "sensor.esm", K::Visual => "sensor.visual", K::Infrared => "sensor.ir", K::SonarActive => "sensor.sonar_active", K::SonarPassive => "sensor.sonar_passive", K::MineHunting => "sensor.mine_hunting", K::SideScan => "sensor.side_scan" };
             Some(SensorRow { name: sensor_name(&m.name), key: crate::dbsheet::key_by_name(&base, "sensor", &m.name), kind: kind.into(), on: f.on, emits: m.kind.emits(), range_km: m.range_max / 1000.0, r50_km: m.radar.map(|r| r.r50_5m2 / 1000.0).unwrap_or(0.0) })
         }).collect();
         use storm_core::engine::damage::{SysKind, SysState};

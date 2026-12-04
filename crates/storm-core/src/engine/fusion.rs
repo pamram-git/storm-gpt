@@ -2,7 +2,8 @@
 //!
 //! Once a second, after the detections:
 //! 1. Every track is predicted one second ahead (estimated velocity) and its error grows; tracks
-//!    nobody has seen for `TRACK_DROP_S`, or whose object is destroyed, are dropped.
+//!    nobody has seen for `TRACK_DROP_S` are dropped. A track whose object is destroyed passes
+//!    to another living object it covers (point 24.31, `reattach`), or is dropped.
 //! 2. The detections of one object within the second are put together (a side correlates its
 //!    own sensors within a second): an inverse-variance average of the position fixes, and the
 //!    bearings.
@@ -93,7 +94,13 @@ fn max_speed(domain: u8) -> f64 { if domain == super::sense::AIR { 650.0 } else 
 fn top_speed(domain: u8) -> f64 { if domain == super::sense::AIR { 300.0 } else if domain == super::sense::LAND { 20.0 } else { 15.0 } }
 fn cell(lat: f64, lon: f64) -> (i32, i32) { ((lat / CELL).floor() as i32, (lon / CELL).floor() as i32) }
 
-pub(crate) fn update(pics: &mut Pictures, mut seen: Vec<Seen>, t: Tick, alive: impl Fn(UnitId) -> bool + Sync) {
+/// What the fusion reads of an object (point 24.31): whether it lives, its side, position,
+/// domain and platform. Never shown to a side: only used to keep a contact on the objects it
+/// already covers.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Obj { pub alive: bool, pub side: u8, pub lat: f64, pub lon: f64, pub domain: u8, pub platform: u32 }
+
+pub(crate) fn update(pics: &mut Pictures, mut seen: Vec<Seen>, t: Tick, objs: &BTreeMap<UnitId, Obj>) {
     // 2. Groups: by side and object, sensors in a fixed order.
     // Stable sort, in parallel (lot R4): the same order as the sequential stable sort.
     seen.par_sort_by_key(|x| (x.side, x.target, x.kind as u8));
@@ -122,7 +129,7 @@ pub(crate) fn update(pics: &mut Pictures, mut seen: Vec<Seen>, t: Tick, alive: i
     for g in groups { by_side.entry(g.side).or_default().push(g); }
     for side in by_side.keys() { pics.0.entry(*side).or_default(); }
     pics.0.par_iter_mut().for_each(|(side, pic)| {
-        predict(pic, t, &alive);
+        predict(pic, *side, t, objs);
         if let Some(gs) = by_side.get(side) { associate_all(pic, gs, t); }
         merge_duplicates(pic, t);
     });
@@ -228,8 +235,10 @@ fn merge_duplicates(pic: &mut Picture, t: Tick) {
 }
 
 /// Step 1: prediction and ageing of the tracks of one side.
-fn predict(pic: &mut Picture, t: Tick, alive: &(impl Fn(UnitId) -> bool + Sync)) {
+fn predict(pic: &mut Picture, side: u8, t: Tick, objs: &BTreeMap<UnitId, Obj>) {
     let drop = (TRACK_DROP_S / TICK_S) as u64;
+    let alive = |id: UnitId| objs.get(&id).is_some_and(|o| o.alive);
+    reattach(pic, side, objs);
     {
         // A tentative contact (fewer than three hits) not seen again within half a minute was
         // noise or a duplicate: dropped.
@@ -264,6 +273,39 @@ fn predict(pic: &mut Picture, t: Tick, alive: &(impl Fn(UnitId) -> bool + Sync))
             let oldest = t.0.saturating_sub((BEARINGS_SPAN_S / TICK_S) as u64);
             tr.bearings.retain(|b| b.t.0 >= oldest);
         });
+    }
+}
+
+/// Point 24.31: a located contact whose object is destroyed passes to the nearest other living
+/// object of another side and of its domain that it covers, that is within its association
+/// gate (`GATE` sigmas of its error) and not the object of another confirmed contact of the side: two
+/// vehicles or aircraft close together made one contact, the survivor keeps it (number, hits,
+/// estimate). Its identification stays only if the survivor is of the same type; otherwise the
+/// contact is only detected. Planned targets (fixed sites) and bearing-only contacts are not
+/// carried over: they end with their object. Nearest first, the lower id on a tie, contacts in
+/// number order: the result does not depend on threads.
+fn reattach(pic: &mut Picture, side: u8, objs: &BTreeMap<UnitId, Obj>) {
+    let alive = |id: &UnitId| objs.get(id).is_some_and(|o| o.alive);
+    let dead: Vec<u32> = pic.tracks.iter().filter(|(_, tr)| !tr.planned() && !alive(&tr.src)).map(|(c, _)| *c).collect();
+    if dead.is_empty() { return; }
+    // Objects of other confirmed contacts; a tentative one (fewer than three hits) does not hold
+    // its object, and is merged into the contact carried over if it duplicates it.
+    let mut held: BTreeSet<UnitId> = pic.tracks.values().filter(|tr| tr.hits >= 3 && alive(&tr.src)).map(|tr| tr.src).collect();
+    for c in dead {
+        let Some(tr) = pic.tracks.get_mut(&c) else { continue };
+        if !tr.solved || tr.error > GRID_ERROR_MAX { continue; }
+        let gate = GATE * 0.5 * tr.error;
+        let was = objs.get(&tr.src).map(|o| o.platform);
+        let best = objs.iter()
+            .filter(|(id, o)| o.alive && o.side != side && !held.contains(id) && (tr.sensed == 0 || o.domain & tr.sensed != 0))
+            .map(|(id, o)| (dist(tr.lat, tr.lon, o.lat, o.lon), *id, o.platform))
+            .filter(|(d, _, _)| *d <= gate)
+            .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+        if let Some((_, id, platform)) = best {
+            held.insert(id);
+            tr.src = id;
+            if was != Some(platform) { tr.class = Class::Detected; }
+        }
     }
 }
 
