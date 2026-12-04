@@ -16,6 +16,7 @@ pub mod rng;
 pub mod sgp4;
 pub mod roads;
 pub mod time;
+pub mod uuv;
 pub mod weather;
 
 /// Version string shown by the UI and the CLI: release number, then the Git commit it was built

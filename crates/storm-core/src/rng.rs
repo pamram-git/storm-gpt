@@ -43,6 +43,8 @@ pub enum Stream {
     Cyber = 11,
     /// Weather: shower cells (lot P15).
     Weather = 12,
+    /// Side-scan sonar of unmanned underwater vehicles: detection per pass (lot P17, 24.8).
+    SideScan = 13,
 }
 
 /// Order-independent hash accumulator for state fingerprints.
