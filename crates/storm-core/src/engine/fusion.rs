@@ -178,7 +178,10 @@ fn merge_duplicates(pic: &mut Picture, t: Tick) {
                     let u = &pic.tracks[&o];
                     if tr.sensed != 0 && u.sensed != 0 && tr.sensed != u.sensed { continue; }
                     let d = dist(tr.lat, tr.lon, u.lat, u.lon);
-                    let gate = if is_stale(tr) || is_stale(u) { GATE } else { MERGE_GATE };
+                    // Two ground contacts both fed lately are two vehicles side by side (fix of
+                    // 04/12/2026): only a coasting duplicate is merged.
+                    let ground = tr.sensed == super::sense::LAND || u.sensed == super::sense::LAND;
+                    let gate = if is_stale(tr) || is_stale(u) { GATE } else if ground { continue } else { MERGE_GATE };
                     if d > gate * sqrt(sq(0.5 * tr.error) + sq(0.5 * u.error)) { continue; }
                     let dv = sqrt(sq(tr.vn - u.vn) + sq(tr.ve - u.ve));
                     if dv > MERGE_DV.max(MERGE_DV_SHARE * tr.spd.max(u.spd)) { continue; }
@@ -280,7 +283,22 @@ fn associate_all(pic: &mut Picture, groups: &[Group], t: Tick) {
     }
     let fed: BTreeMap<UnitId, u32> = fed.into_iter().map(|(k, (_, c))| (k, c)).collect();
     // Association against the picture as predicted for this second, in parallel (read-only).
-    let found: Vec<Option<u32>> = groups.par_iter().map(|g| associate(pic, &grid, &wide, g, fed.get(&g.src).copied())).collect();
+    let mut found: Vec<Option<u32>> = groups.par_iter().map(|g| associate(pic, &grid, &wide, g, fed.get(&g.src).copied())).collect();
+    // Ground vehicles (fix of 04/12/2026, P: one contact for a whole tank company): optical and
+    // thermal sights see each vehicle on its own, so a ground contact they feed takes one object
+    // per second (a radar image still lumps a column together).
+    // When two ground groups pick the same contact, the nearer in units of the gate keeps it
+    // (the lower group on a tie) and the others open contacts of their own.
+    let mut owner: BTreeMap<u32, (f64, usize)> = BTreeMap::new();
+    for (k, (g, f)) in groups.iter().zip(&found).enumerate() {
+        let Some(c) = *f else { continue };
+        if !resolved(g) { continue; }
+        let x = score(&pic.tracks[&c], g).unwrap_or(f64::INFINITY);
+        if owner.get(&c).is_none_or(|&(bx, _)| x < bx) { owner.insert(c, (x, k)); }
+    }
+    for (k, (g, f)) in groups.iter().zip(found.iter_mut()).enumerate() {
+        if resolved(g) && let Some(c) = *f && owner.get(&c).is_some_and(|&(_, o)| o != k) { *f = None; }
+    }
     // New contacts, in group order: a group left without a contact may join one opened earlier
     // in the same second (two sensors' fixes of one new object fall in separate groups only if
     // they come from two objects, but a formation does that).
@@ -290,7 +308,10 @@ fn associate_all(pic: &mut Picture, groups: &[Group], t: Tick) {
         let c = match f {
             Some(c) => c,
             None => {
-                let near = fresh.iter().filter_map(|&c| score(&pic.tracks[&c], g).filter(|x| *x < 1.0).map(|x| (x, c))).min_by(|a, b| a.0.total_cmp(&b.0));
+                // A ground vehicle never joins a contact opened by another object this second.
+                let near = if resolved(g) { None } else {
+                    fresh.iter().filter_map(|&c| score(&pic.tracks[&c], g).filter(|x| *x < 1.0).map(|x| (x, c))).min_by(|a, b| a.0.total_cmp(&b.0))
+                };
                 match near {
                     Some((_, c)) => c,
                     None => {
@@ -311,6 +332,11 @@ fn associate_all(pic: &mut Picture, groups: &[Group], t: Tick) {
     for (k, c) in assign.iter().enumerate() { by_contact.entry(*c).or_default().push(k); }
     let mut work: Vec<(&mut Track, &Vec<usize>)> = pic.tracks.iter_mut().filter_map(|(c, tr)| by_contact.get(c).map(|v| (tr, v))).collect();
     work.par_iter_mut().for_each(|(tr, ks)| { for &k in ks.iter() { apply(tr, &groups[k], t); } });
+}
+
+/// A ground object seen by optical or thermal sights this second: told apart from its neighbours.
+fn resolved(g: &Group) -> bool {
+    g.domain == super::sense::LAND && g.kinds & (SensorKind::Visual.bit() | SensorKind::Infrared.bit()) != 0
 }
 
 /// Inverse-variance average of the fixes of a group.

@@ -315,8 +315,9 @@ impl Staff {
             if active && ["strk:", "sead:", "esc:", "opp:", "lr:"].iter().any(|p| k.starts_with(p)) { continue; }
             self.tasks.remove(&k);
             if open {
+                // Units of the mission that are gone (destroyed) are not freed: only living units are planned.
                 th.cancel.push(mid);
-                for u in missions[&mid].legs.keys() { free.insert(*u); busy.remove(u); }
+                for u in missions[&mid].legs.keys() { if own.contains_key(u) { free.insert(*u); } busy.remove(u); }
                 let m = missions[&mid];
                 let cause = m.links.cancel_with.and_then(|c| missions.get(&c)).filter(|c| matches!(c.state, MissionState::Failed | MissionState::Cancelled));
                 th.decisions.push((Level::Operational, match cause {
@@ -366,13 +367,13 @@ impl Staff {
                     // Cancelled with the mission it was linked to (or about to be, when the commander
                     // sees it first): repaired as a failed one.
                     (MissionState::Cancelled | MissionState::Waiting, Some(c)) => {
-                        if old.state == MissionState::Waiting { th.cancel.push(old.id); for u in old.legs.keys() { free.insert(*u); busy.remove(u); } }
+                        if old.state == MissionState::Waiting { th.cancel.push(old.id); for u in old.legs.keys() { if own.contains_key(u) { free.insert(*u); } busy.remove(u); } }
                         msg("ai.link_cancelled", &[&old.name, &c.name])
                     }
                     // Waiting for a trigger that can no longer fire: cancelled, then replaced.
                     (MissionState::Waiting, None) => {
                         th.cancel.push(old.id);
-                        for u in old.legs.keys() { free.insert(*u); busy.remove(u); }
+                        for u in old.legs.keys() { if own.contains_key(u) { free.insert(*u); } busy.remove(u); }
                         msg("ai.link_dead", &[&old.name])
                     }
                     _ => msg("ai.mission_stopped", &[&old.name]),

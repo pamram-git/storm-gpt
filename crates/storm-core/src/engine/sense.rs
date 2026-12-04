@@ -848,16 +848,23 @@ fn masked(land: &dyn crate::ground::Land, memo: &LosMemo, s: &Unit, ds: u8, t: &
 pub const GROUND_EYE: f64 = 2.5;
 pub const GROUND_TARGET: f64 = 2.2;
 /// Step of the terrain profile between two ground units (m), and the stretch near each end left
-/// out (a vehicle at the edge of a wood sees out of it).
-const GROUND_STEP: f64 = 60.0;
+/// out (a vehicle at the edge of a wood sees out of it). The step matches the 1″ land-cover pixel
+/// (about 30 m), so a hedge or a strip of trees is not skipped or counted twice.
+const GROUND_STEP: f64 = 30.0;
 const GROUND_END: f64 = 40.0;
+/// Depth of woodland (m) a line of sight between two ground units crosses before it is blocked,
+/// besides the stretch near each end (hypothesis H, lot P17 fix of 04/12/2026): a wood is seen
+/// into over a few tens of metres, not as a wall of tree tops.
+pub const GROUND_WOOD_SEE: f64 = 50.0;
 
 /// Terrain and vegetation between two ground units (lot P6.4): bare earth plus the height of
 /// what stands on it, every 60 m, against the line from the observer's sights (`h_eye` above
 /// its ground) to a point `h_target` above the target's ground, with the 4/3-earth curvature.
-/// Ends snapped to 1.5″ (about 45 m) and 1 m in height so the answer can be memorised.
+/// Ends snapped to 0.25″ (about 8 m; it was 1.5″, 45 m, which moved the path onto the next
+/// land-cover pixel) and 1 m in height so the answer can be memorised. Woodland lets the line
+/// through over `GROUND_WOOD_SEE`; the ground, buildings and other cover block it.
 pub fn ground_masked(land: &dyn crate::ground::Land, memo: &LosMemo, s: &Unit, t: &Unit, h_eye: f64, h_target: f64) -> bool {
-    const Q: f64 = math::DEG / 2400.0;
+    const Q: f64 = math::DEG / 14400.0;
     let q = |x: f64| (x / Q).round() as i32;
     let (h1, h2) = (s.alt.max(0.0) + h_eye, t.alt.max(0.0) + h_target);
     let key = (q(s.lat), q(s.lon), h1.round() as i32, q(t.lat), q(t.lon), h2.round() as i32, 0xF0u8, 0xF0u8);
@@ -868,13 +875,22 @@ pub fn ground_masked(land: &dyn crate::ground::Land, memo: &LosMemo, s: &Unit, t
     let n = ((r / GROUND_STEP).ceil() as usize).clamp(2, 200);
     let re = R_EARTH * 4.0 / 3.0;
     let mut v = false;
+    let mut wood = 0.0;
     for k in 1..n {
         let f = k as f64 / n as f64;
         let d = f * r;
         if d < GROUND_END || r - d < GROUND_END { continue; }
         let (la, lo) = (slat + f * (tlat - slat), slon + f * math::wrap_pi(tlon - slon));
         let line = h1 + f * (h2 - h1) - d * (r - d) / (2.0 * re);
-        if land.elevation(la, lo).max(0.0) + land.cover(la, lo).obstacle_height() > line { v = true; break; }
+        let ground = land.elevation(la, lo).max(0.0);
+        if ground > line { v = true; break; }
+        let cover = land.cover(la, lo);
+        if ground + cover.obstacle_height() > line {
+            if cover == crate::ground::Cover::Tree {
+                wood += r / n as f64;
+                if wood > GROUND_WOOD_SEE { v = true; break; }
+            } else { v = true; break; }
+        }
     }
     memo.put(key, v);
     v
