@@ -69,7 +69,8 @@ impl StrikePlanning {
 pub struct StrikeState {
     /// The launch threshold has been reached once.
     pub launched: bool,
-    /// Flight of each aircraft (flight_size > 0), and when each flight left.
+    /// Flight of each aircraft (flight_size > 0), and when each flight left (without flights:
+    /// when the first aircraft was released, under key 0).
     pub flights: BTreeMap<UnitId, u16>,
     pub left: BTreeMap<u16, Tick>,
     /// Aircraft allowed to start their transit.
@@ -323,21 +324,30 @@ impl Engine {
         let missing = if st.launched || plan.min_launch == 0 { 0 } else { (plan.min_launch as usize).saturating_sub(ready_n) as u8 };
         let mut by_flight: BTreeMap<u16, Vec<&Unit>> = BTreeMap::new();
         for u in &air { by_flight.entry(if plan.flight_size > 0 { st.flights.get(&u.id).copied().unwrap_or(u16::MAX) } else { 0 }).or_default().push(u); }
+        let planned = self.needs_planning(id);
+        // An aircraft has left: on station or beyond, or airborne and released by the planning
+        // (every airborne one when the mission is not planned).
+        let gone = |u: &Unit| m.legs.get(&u.id).is_some_and(|l| l.stage > 0) || (!matches!(u.task, Task::Grounded { .. }) && (!planned || st.cleared.contains(&u.id)));
         let mut flights = Vec::new();
         for (f, us) in by_flight {
-            let departed = st.left.contains_key(&f) || us.iter().all(|u| m.legs.get(&u.id).is_some_and(|l| l.stage > 0) || (!matches!(u.task, Task::Grounded { .. }) && st.cleared.contains(&u.id)));
-            let mut depart: Option<Tick> = st.left.get(&f).copied();
+            let departed = (plan.flight_size > 0 && st.left.contains_key(&f)) || us.iter().all(|u| gone(u));
+            // Actual departure of the aircraft gone: their flight's; without flights, the first
+            // release of the planned mission (point 23.2), else when the mission became active.
+            let actual = |u: &Unit| if plan.flight_size > 0 { st.left.get(&f).copied() } else if gone(u) { st.left.get(&0).copied() } else { None }
+                .or_else(|| gone(u).then(|| m.started.unwrap_or(m.created)));
+            let mut depart: Option<Tick> = None;
             let mut arrive: Option<Tick> = None;
             let mut back: Option<Tick> = None;
             for u in &us {
+                let left = actual(u);
+                if let Some(x) = left { depart = Some(depart.map_or(x, |y| y.min(x))); }
                 let Some(z) = zone else { continue };
                 let d = (z.dist(u.lat, u.lon) - z.radius).max(0.0);
                 let v = transit(u);
                 let grounded = matches!(u.task, Task::Grounded { .. });
                 let ready = if grounded { s.held.get(&u.id).copied().or(match u.task { Task::Grounded { until } if until != super::decks::AWAITING => Some(until), _ => None }).unwrap_or(t).max(t) } else { t };
                 let dep = match chosen { Some(x) => Tick(x.0.saturating_sub(ticks(d / (DEPART_SHARE * v) + if grounded { TAKEOFF_S } else { 0.0 }))).max(ready), None => ready };
-                let left = st.left.get(&f).copied().or((!grounded && m.legs.get(&u.id).is_some_and(|l| l.stage > 0)).then_some(t));
-                let dep = left.unwrap_or(dep);
+                let dep = left.map_or(dep, |x| x.min(t));
                 if left.is_none() && missing == 0 { depart = Some(depart.map_or(dep, |x| x.min(dep))); }
                 let arr = match chosen { Some(x) => Tick(x.0.max(t.0 + ticks(d / v))), None => Tick(dep.0.max(t.0) + ticks(d / v + if grounded { TAKEOFF_S } else { 0.0 })) };
                 let arr = if missing > 0 && left.is_none() { None } else { Some(arr) };
@@ -457,7 +467,7 @@ impl Engine {
                 let mut count: BTreeMap<u16, usize> = BTreeMap::new();
                 for (x, f) in &st.flights { if m.legs.contains_key(x) && !st.left.contains_key(f) { *count.entry(*f).or_default() += 1; } }
                 let f = count.iter().filter(|(_, n)| **n < k).map(|(f, _)| *f).next_back()
-                    .unwrap_or_else(|| st.flights.values().copied().max().map_or(0, |x| x + 1));
+                    .unwrap_or_else(|| st.flights.values().chain(st.left.keys()).copied().max().map_or(0, |x| x + 1));
                 st.flights.insert(u.id, f);
             }
         }
@@ -478,6 +488,8 @@ impl Engine {
         if gate {
             if k == 0 {
                 for u in &open { if ready(u) && dep(u).is_none_or(|d| t >= d) { release.push(u.id); } }
+                // First release without flights: the mission's actual departure (point 23.2).
+                if !release.is_empty() { st.left.entry(0).or_insert(t); }
             } else {
                 let mut flights: BTreeMap<u16, Vec<&Unit>> = BTreeMap::new();
                 for u in &open { flights.entry(st.flights.get(&u.id).copied().unwrap_or(0)).or_default().push(u); }

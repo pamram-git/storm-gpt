@@ -64,6 +64,37 @@ fn flights_leave_together_and_the_threshold_holds_everyone() {
     assert!(e.strike_events().iter().any(|ev| ev.mission == held && ev.kind == StrikeEventKind::Launched { have: 2 }));
 }
 
+#[test]
+fn a_mission_without_flights_shows_its_actual_departure_once_gone() {
+    // Point 23.2: launch threshold of two, no flights; B is scrambled (ready 15 min after joining).
+    let txt = format!("{HEAD}{}{}{}\
+        [[mission]]\nside = \"blue\"\nname = \"Pair\"\nkind = \"frappe\"\ndomains = [\"terre\"]\nzone = {{ lat = 55.0, lon = 18.5, radius_km = 5 }}\nunits = [\"A\"]\nalt = 3000\nmin_launch = 2\n\n\
+        [[mission]]\nside = \"blue\"\nname = \"Free\"\nkind = \"frappe\"\ndomains = [\"terre\"]\nzone = {{ lat = 55.0, lon = 18.5, radius_km = 5 }}\nunits = [\"C\"]\nalt = 3000\n",
+        su24("A", "Khrabrovo"), su24("B", "Khrabrovo"), su24("C", "Khrabrovo"));
+    let l = load(&txt, &base()).unwrap();
+    let (a, b, c) = (uid(&l, "A"), uid(&l, "B"), uid(&l, "C"));
+    let mut e = l.engine;
+    let (pair, free) = (mission(&e, "Pair"), mission(&e, "Free"));
+    e.schedule(Tick(1), Command::HoldOnGround { unit: b, until: Tick(40 * MIN) });
+    e.run_until(Tick(2));
+    e.submit(Command::AssignMission { unit: b, mission: pair });
+    minutes(&mut e, 5);
+    // A mission without planning: its aircraft left when it became active.
+    assert!(!grounded(&e, c));
+    let g = &e.strike_schedule(free).unwrap().flights[0];
+    assert!(g.departed && g.depart.is_some_and(|x| x.0 <= 2), "{g:?}");
+    minutes(&mut e, 20);
+    assert!(!grounded(&e, a) && !grounded(&e, b), "{:?} {:?}", e.unit(a).unwrap().task, e.unit(b).unwrap().task);
+    let launched = e.strike_events().iter().find(|ev| ev.mission == pair && matches!(ev.kind, StrikeEventKind::Launched { .. })).expect("launched").tick;
+    assert!(launched.0 >= 15 * MIN, "{launched:?}");
+    let f = &e.strike_schedule(pair).unwrap().flights[0];
+    assert!(f.departed, "{f:?}");
+    assert_eq!(f.depart, Some(launched), "the actual departure, not the mission start nor now");
+    // The departure stays put as time goes on.
+    minutes(&mut e, 22);
+    assert_eq!(e.strike_schedule(pair).unwrap().flights[0].depart, Some(launched));
+}
+
 /// Seconds after the chosen time on target at which each of the two aircraft (near, far) reaches
 /// the edge of the zone, and the engine.
 fn tot_pair(tot_min: u64) -> (f64, f64, Engine, u32) {
