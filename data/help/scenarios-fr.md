@@ -415,7 +415,7 @@ L'IA applique les patrouilles et le seuil de sa doctrine (`data/doctrines/*.toml
 
 ## Mines : compteur de navires, mines à orin, dragage (v0.0.187)
 
-Un champ de mines posé avant le début (`[[minefield]]`) accepte deux options :
+Un champ de mines posé avant le début (`[[minefield]]`) accepte trois options :
 
 ```toml
 [[minefield]]
@@ -435,11 +435,13 @@ lon = 19.7
 radius_km = 2
 count = 20
 moored_depth_m = 4      # mines à orin : leur coque est à 4 m sous la surface (2 à 50 m)
+own_risk = true         # mines dangereuses aussi pour leur propre camp (désactivé par défaut)
 ```
 
 | Règle | Détail |
 |---|---|
 | Compteur | Chaque navire n'est compté qu'une fois par mine ; un passage de drague compte comme un navire |
+| Propre camp | Par défaut, les navires et sous-marins du camp poseur ne déclenchent jamais ses mines (chenaux supposés connus). Avec `own_risk = true`, ils les déclenchent comme ceux de l'adversaire : les chenaux ne sont pas modélisés, tout le champ est dangereux (lot M15) |
 | Mine à orin | Elle part au contact d'une coque qui descend jusqu'à elle (tirant d'eau d'un navire, étendue d'un sous-marin en plongée) ; elle demande au moins 5 m d'eau sous sa coque |
 | Chasse | Un chasseur de mines qui navigue à 6 nœuds au plus (3,1 m/s) détecte les mines et les neutralise une à une (inchangé) |
 | Dragage | Entre 6 et 10 nœuds, le chasseur file ses dragues : à moins de 100 m de sa route, il coupe les mines à orin (une chance sur deux par seconde) et fait partir les mines de fond dans moins de 60 m d'eau (trois chances sur dix par seconde), sans dommage pour lui |

@@ -43,7 +43,7 @@
 
 use bevy_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::sense::{self, Acoustics, Fits, SensorKind, SensorModels, AIR, SUBSURFACE, SURFACE};
 use super::weapons::{Arsenals, EngageLog, Event, Hit, Outcome, PendingEffects, WeaponKind, WeaponModels};
@@ -123,6 +123,22 @@ pub struct MineSettings {
     pub moored: BTreeMap<u32, f64>,
     /// Options of the fields still to lay: (ship count, moored case depth), in field order.
     pub fields: Vec<(u8, f64)>,
+}
+
+/// Point 3.9 (rest, lot M15): mines that their own side's ships and submarines actuate like any
+/// other (option `own_risk` of a scenario minefield, off by default: the laying side is assumed to
+/// know the channels through its fields and never fires its own mines). No channel is modelled:
+/// with the option, the whole field is dangerous to its side. Kept apart (save format 40);
+/// `fields` follows `NavalOps::fields`, one entry per field still to lay.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct MineRisk {
+    pub mines: BTreeSet<u32>,
+    pub fields: Vec<bool>,
+}
+
+impl MineRisk {
+    /// Nothing recorded (the state fingerprint leaves it out then).
+    pub fn is_empty(&self) -> bool { self.mines.is_empty() && !self.fields.iter().any(|x| *x) }
 }
 
 /// A mine on the sea floor.
@@ -262,7 +278,7 @@ pub fn dipping(u: &Unit) -> bool { u.alt > 0.0 && u.alt <= DIP_ALT_MAX && u.spd 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: ResMut<NavalOps>, mut arsenals: ResMut<Arsenals>, models: Res<WeaponModels>,
                         sea: Res<SeaModels>, (fits, smodels): (Res<Fits>, Res<SensorModels>), ac: Res<Acoustics>, epoch: Res<Epoch>,
-                        (mut pending, mut log, mut ms): (ResMut<PendingEffects>, ResMut<EngageLog>, ResMut<MineSettings>)) {
+                        (mut pending, mut log, mut ms, mut risk): (ResMut<PendingEffects>, ResMut<EngageLog>, ResMut<MineSettings>, ResMut<MineRisk>)) {
     if ops.quiet() { return; }
     let t = clock.tick;
     let seed = clock.seed;
@@ -275,14 +291,17 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
 
     // 0. Minefields of the scenario (point 3.9: with their ship counter and moored depth).
     let opts = std::mem::take(&mut ms.fields);
+    let own = std::mem::take(&mut risk.fields);
     for (k, f) in std::mem::take(&mut o.fields).into_iter().enumerate() {
         let (count, moored) = opts.get(k).copied().unwrap_or((0, 0.0));
+        let own_risk = own.get(k).copied().unwrap_or(false);
         let band = models.0.get(f.weapon as usize).map(|m| (m.range_min[0], m.range_min[1].max(m.range_min[0]))).unwrap_or((0.0, f64::INFINITY));
         // A moored mine needs water below its case, not a floor at the depth of a ground mine.
         let band = if moored > 0.0 { (moored + 5.0, 500.0) } else { band };
         for mid in lay_field(o, &ac, &epoch, seed, t, f, band) {
             if count > 1 { ms.counters.insert(mid, (count, 0, u32::MAX)); }
             if moored > 0.0 { ms.moored.insert(mid, moored); }
+            if own_risk { risk.mines.insert(mid); }
         }
     }
 
@@ -336,7 +355,8 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
         if let Some(x) = o.lays.get_mut(&uid) { *x = lay; }
     }
 
-    // 2. Mines fire under the ships and submarines of other sides.
+    // 2. Mines fire under the ships and submarines of other sides (and of their own side for the
+    // mines of a field with `own_risk`, point 3.9).
     if !o.mines.is_empty() {
         let mut fired: Vec<u32> = Vec::new();
         for (mid, mine) in &o.mines {
@@ -345,7 +365,7 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
             let reach = actuation_radius(m.explosive, 3.0 * REF_LENGTH, 1.4 * REF_SPEED, false);
             let mut best: Option<(f64, usize)> = None;
             for (j, u) in units.iter().enumerate() {
-                if !u.alive || u.side == mine.side { continue; }
+                if !u.alive || (u.side == mine.side && !risk.mines.contains(mid)) { continue; }
                 let dom = sense::domain_of(u);
                 if dom & (SURFACE | SUBSURFACE) == 0 { continue; }
                 let dh = super::motion::distance(u.lat, u.lon, mine.lat, mine.lon);
@@ -383,7 +403,7 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
                 }
             }
         }
-        for mid in fired { o.mines.remove(&mid); ms.counters.remove(&mid); ms.moored.remove(&mid); }
+        for mid in fired { o.mines.remove(&mid); ms.counters.remove(&mid); ms.moored.remove(&mid); risk.mines.remove(&mid); }
     }
 
     // 2 bis. Point 3.9: minehunters streaming their sweeps.
@@ -535,8 +555,15 @@ impl super::Engine {
         if m.kind != WeaponKind::Mine { return Err(format!("{} is not a mine", m.name)); }
         self.world.resource_mut::<NavalOps>().fields.push(Field { side, weapon, lat, lon, radius: radius.max(100.0), count });
         self.world.resource_mut::<MineSettings>().fields.push((0, 0.0));
+        self.world.resource_mut::<MineRisk>().fields.push(false);
         Ok(())
     }
+    /// Point 3.9 (rest): the mines of the last minefield added are dangerous to their own side too.
+    pub fn set_minefield_own_risk(&mut self, on: bool) {
+        if let Some(x) = self.world.resource_mut::<MineRisk>().fields.last_mut() { *x = on; }
+    }
+    /// Point 3.9 (rest): mines dangerous to their own side.
+    pub fn mine_risk(&self) -> &MineRisk { self.world.resource::<MineRisk>() }
     /// Point 3.9: the last minefield added fires at the `ships`-th ship (1 or less: the first),
     /// and is moored with its case `moored` metres under the surface (0: a ground mine).
     pub fn set_minefield_options(&mut self, ships: u8, moored: f64) {

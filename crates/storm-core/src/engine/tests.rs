@@ -3420,6 +3420,50 @@ fn mined_world(ships: u8, moored: f64) -> (Engine, u32) {
     (e, fr)
 }
 
+/// Point 3.9 (rest, lot M15): with `own_risk`, a ship of the laying side fires its own mine;
+/// without it (default), it crosses the field untouched. The option survives a save.
+#[test]
+fn own_risk_makes_a_field_dangerous_to_its_own_side() {
+    let crossing = |own: bool| {
+        let mut e = Engine::new(9);
+        e.set_ocean(std::sync::Arc::new(ShallowSea));
+        let fr = e.add_sea_model(test_frigate());
+        let mine = e.add_weapon_model(test_mine());
+        e.add_minefield(0, mine, 55.05 * DEG, 18.0 * DEG, 150.0, 6).unwrap();
+        if own { e.set_minefield_own_risk(true); }
+        e.run_until(Tick(200));
+        assert_eq!(e.naval_ops().mines.len(), 6);
+        assert_eq!(e.mine_risk().mines.len(), if own { 6 } else { 0 });
+        if own {
+            let back = Engine::from_snapshot(&Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap()).unwrap();
+            assert_eq!(back.mine_risk(), e.mine_risk());
+            assert_eq!(back.fingerprint(), e.fingerprint());
+        }
+        // A frigate of the laying side (0) crosses the field.
+        e.spawn(ship(2, 0, 55.03, 18.0, fr, 400_000.0)).unwrap();
+        e.submit(Command::Goto { unit: UnitId(2), lat: 55.08 * DEG, lon: 18.0 * DEG, speed: 6.0 });
+        e.run_until(Tick(200 + 100 * 1200));
+        e.engagements().iter().any(|ev| matches!(ev, Event::MineFired { target, .. } if *target == UnitId(2)))
+    };
+    assert!(!crossing(false), "channels assumed known: own mines spare their side");
+    assert!(crossing(true), "own_risk: the own ship fires a mine");
+}
+
+/// Format 39 is format 40 without the trailing mine risk: read with none.
+#[test]
+fn a_format_39_save_is_read_without_mine_risk() {
+    let (e, _) = mined_world(0, 0.0);
+    let s = e.snapshot();
+    let mut raw = bincode::serialize(&s).unwrap();
+    raw.truncate(raw.len() - bincode::serialize(&super::navalops::MineRisk::default()).unwrap().len());
+    let mut bytes = b"STORMSAV".to_vec();
+    bytes.extend_from_slice(&39u32.to_le_bytes());
+    bytes.extend_from_slice(&lz4_flex::compress_prepend_size(&raw));
+    let back = Snapshot::from_bytes(&bytes).unwrap();
+    assert_eq!(back.mine_risk, super::navalops::MineRisk::default());
+    assert_eq!(back.units, s.units);
+}
+
 #[test]
 fn a_ship_counter_lets_the_first_ships_pass() {
     let (mut e, fr) = mined_world(2, 0.0);

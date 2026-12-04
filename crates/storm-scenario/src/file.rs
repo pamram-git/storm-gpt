@@ -430,7 +430,8 @@ fn space_satellites(f: &ScenarioFile, base: &Base, e: &Engine) -> Result<SpaceSe
 /// A minefield laid before the start (lot M11): side, mine (base key or name), centre in degrees,
 /// radius in km, number of mines; laid where the sea floor suits the mine. Point 3.9: `ship_count`
 /// (the mines fire at the n-th ship, 2 to 10) and `moored_depth_m` (moored mines, case that deep
-/// under the surface, 2 to 50 m).
+/// under the surface, 2 to 50 m); `own_risk` (lot M15: the mines are dangerous to their own side
+/// too, no channel being modelled; off by default, the laying side knowing its channels).
 #[derive(Debug, Deserialize, serde::Serialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct MinefieldFileSpec {
@@ -439,6 +440,8 @@ pub struct MinefieldFileSpec {
     pub ship_count: Option<u8>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub moored_depth_m: Option<f64>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub own_risk: bool,
 }
 
 /// End of the scenario (lot 131), every field optional, the first condition reached ending it:
@@ -1313,6 +1316,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         if let Some(n) = m.ship_count && !(1..=10).contains(&n) { return Err(format!("minefield: ship_count {n} (1 to 10)")); }
         if let Some(d) = m.moored_depth_m && !(2.0..=50.0).contains(&d) { return Err(format!("minefield: moored_depth_m {d} (2 to 50)")); }
         if m.ship_count.is_some() || m.moored_depth_m.is_some() { e.set_minefield_options(m.ship_count.unwrap_or(0), m.moored_depth_m.unwrap_or(0.0)); }
+        if m.own_risk { e.set_minefield_own_risk(true); }
     }
     // Magazines of the carriers (lot 123 ter).
     for u in f.unit.iter().filter(|u| !u.stock.is_empty()) {
@@ -1832,6 +1836,19 @@ mod tests {
                 thrust_military: Some(75_000.0), thrust_afterburner: None, sfc_military: None, sfc_afterburner: None, performance: rows }], s.clone(), Confidence::Estimated)),
             fuel: Some(Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: 3200.0 }], s, Confidence::Estimated)) };
         storm_data::Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![], texts: Default::default(), nation_limits: Default::default() }
+    }
+
+    /// Point 3.9 (rest, lot M15): `own_risk` of a minefield, off unless given, kept by a round trip.
+    #[test]
+    fn minefield_own_risk_round_trips() {
+        let head = "[scenario]\nname = \"m\"\nstart = \"2027-02-15T15:30:00Z\"\n\n";
+        let field = |extra: &str| format!("{head}[[minefield]]\nside = \"red\"\nweapon = \"dbs:munition:mdm-1\"\nlat = 54.9\nlon = 19.9\nradius_km = 3\ncount = 30\n{extra}");
+        let on = parse(&field("own_risk = true\n")).unwrap();
+        assert!(on.minefield[0].own_risk);
+        assert!(to_toml(&on).unwrap().contains("own_risk = true"));
+        let off = parse(&field("")).unwrap();
+        assert!(!off.minefield[0].own_risk);
+        assert!(!to_toml(&off).unwrap().contains("own_risk"));
     }
 
     const TEXT: &str = r#"

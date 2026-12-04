@@ -486,6 +486,7 @@ impl Engine {
         world.insert_resource(decks::Decks::default());
         world.insert_resource(navalops::NavalOps::default());
         world.insert_resource(navalops::MineSettings::default());
+        world.insert_resource(navalops::MineRisk::default());
         world.insert_resource(ends::Ends::default());
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(weapons::Attacks::default());
@@ -1940,6 +1941,15 @@ impl Engine {
         let pl = self.world.resource::<missions::Plans>();
         if !pl.is_empty() {
             for b in pl.fingerprint_bytes().chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
+        // Mines dangerous to their own side (point 3.9, lot M15), only once there are some.
+        let mr = self.world.resource::<navalops::MineRisk>();
+        if !mr.is_empty() {
+            for b in bincode::serialize(mr).expect("mine risk serialises").chunks(8) {
                 let mut w = [0u8; 8];
                 w[..b.len()].copy_from_slice(b);
                 f.add(u64::from_le_bytes(w));
