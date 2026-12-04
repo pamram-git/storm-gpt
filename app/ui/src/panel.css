@@ -204,6 +204,32 @@ body.panel .tools .lab{color:var(--t4);font-size:13px}
 #missions .links .row{margin-top:6px}
 #missions .links .row .k{width:170px}
 #missions .links select,#missions .links input:not([type=checkbox]){min-width:150px}
+/* Series 1: strike planning in the Missions window (flights, threshold, time on target, launchers) */
+#missions .lk.tot{border-color:var(--line2);color:var(--t1)}
+#missions .lk.tot.chosen{border-color:var(--act)}
+:is(#missions,#plan) .lk.late{border-color:var(--un);color:var(--unT);background:var(--unBg)}
+#missions .lk.miss{border-style:dashed;color:var(--t3)}
+#missions .splan{margin-top:10px;padding-top:6px;border-top:1px solid var(--line)}
+#missions .splan .lab{margin:4px 0 2px;font-size:13px}
+#missions .splan .row{margin-top:6px;flex-wrap:wrap}
+#missions .splan .row{flex-wrap:nowrap;align-items:flex-start}
+#missions .splan .row .k{width:150px;flex-shrink:0;padding-top:3px}
+#missions .splan .row .hint{padding-top:3px}
+#missions .splan input[type=number]{width:64px}
+#missions .splan .hint{font-size:12px}
+#missions .totp{display:flex;flex:1;flex-wrap:wrap;align-items:center;gap:6px}
+#missions .totp input[type=datetime-local]{min-width:180px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);color-scheme:inherit}
+#missions .totp .dtg{font-family:ui-monospace,Consolas,monospace;font-weight:500;color:var(--t0);font-size:13px}
+#missions .totp .dtg.past{color:var(--hoT)}
+#missions .lchs{margin:4px 0;padding:0;list-style:none}
+#missions .lchs li{display:flex;flex-wrap:wrap;gap:4px 10px;padding:3px 0;cursor:default}
+#missions .lchs li:hover{text-decoration:none}
+#missions .lchs li b{cursor:pointer;color:var(--t0);font-weight:500}
+#missions .lchs li b:hover{text-decoration:underline}
+#missions .lchs .fp{color:var(--t2);font-size:12px;font-variant-numeric:tabular-nums}
+#missions .lchs .fp.fired{color:var(--neT)}
+#missions .lchs .fp.refused{color:var(--hoT)}
+#missions .lchs .fp.none{color:var(--t4);font-style:italic}
 #missions .objective{display:flex;align-items:baseline;gap:10px;margin:0 12px 6px;padding:8px 10px;border-left:3px solid var(--line2);background:var(--panel)}
 #missions .objective.achieved{border-left-color:var(--ne)}
 #missions .objective.failed{border-left-color:var(--ho)}
@@ -699,3 +725,62 @@ a.dblink:hover{color:var(--act)}
 .ftree-l { line-height: 1.5; color: var(--t1); }
 .ftree-l.sub { color: var(--t1); font-weight: 600; }
 .ftree-l b { display: inline-block; min-width: 2.6em; text-align: right; margin-right: 4px; font-weight: 600; }
+
+/* ---- Plan of the missions (series 1, point 7.17): time axis, one row per mission ---- */
+#plan .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px}
+#plan .tools .hint{color:var(--t4);font-size:12px;margin-left:auto}
+#plan .plsvg{display:block;user-select:none;font-size:12px}
+#plan .pl-row{fill:var(--bg)}
+#plan .pl-row.odd{fill:var(--panel)}
+#plan .pl-row.bad{fill:var(--hoBg)}
+#plan .pl-name{fill:var(--t0);font-weight:600;font-size:13px}
+#plan .pl-kind{fill:var(--t4);font-size:11px}
+#plan .pl-lane{fill:var(--t3);font-size:11px;font-variant-numeric:tabular-nums}
+#plan .pl-axis{fill:var(--t3);font-size:11px;font-variant-numeric:tabular-nums}
+#plan .pl-axis.now{fill:var(--t0)}
+#plan .pl-grid{stroke:var(--line);stroke-width:1}
+#plan .pl-sep{stroke:var(--line2);stroke-width:1}
+#plan .pl-now{stroke:var(--act);stroke-width:1.5;stroke-dasharray:4 3}
+#plan .pl-hbg{fill:var(--raised)}
+#plan .pl-hl{stroke:var(--edge);stroke-width:2}
+#plan .pl-wait{fill:url(#plHatch);stroke:var(--edge);stroke-width:1}
+#plan .pl-ground{fill:var(--line2);stroke:var(--edge);stroke-width:1;stroke-dasharray:2 2}
+#plan .pl-transit{opacity:.9}
+#plan .pl-back{opacity:.45}
+#plan .pl-dep{stroke:var(--t1);stroke-width:1.5}
+#plan .pl-tot{fill:var(--t0);stroke:var(--bg);stroke-width:1}
+#plan .pl-tot.late{fill:var(--un)}
+#plan .pl-totl{stroke:var(--t2);stroke-width:1;stroke-dasharray:5 3}
+#plan .pl-totl.late{stroke:var(--un);stroke-width:1.5}
+#plan .pl-note{fill:var(--t2);font-size:11px}
+#plan .pl-note.late,#plan .pl-note.warn{fill:var(--unT)}
+#plan .pl-fire line{stroke:var(--t2);stroke-width:1.5;stroke-dasharray:4 3}
+#plan .pl-fire path{fill:var(--t1)}
+#plan .pl-fire circle{fill:none;stroke:var(--t1);stroke-width:1.5}
+#plan .pl-fire.fired path,#plan .pl-fire.fired circle{stroke:var(--ne);fill:var(--ne)}
+#plan .pl-fire.refused path,#plan .pl-fire.refused circle{stroke:var(--ho);fill:var(--ho)}
+#plan .pl-chain{fill:none;stroke:var(--act);stroke-width:1.5;stroke-dasharray:6 3}
+#plan .pl-arrowhead{fill:var(--act)}
+#plan .pl-conflict{fill:none;stroke:var(--ho);stroke-width:2}
+#plan .plfoot{padding:8px 16px}
+#plan .plfoot .lab{margin:10px 0 4px;font-size:13px;font-weight:600;color:var(--t0)}
+#plan .plfoot .hint{color:var(--t4);font-size:12px}
+#plan .plfoot .hint.tank{margin-top:10px;font-style:italic}
+#plan .plc{color:var(--hoT);font-size:13px;padding:2px 0}
+#plan .plleg{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--t3);font-size:12px}
+#plan .plleg span{display:inline-flex;align-items:center;gap:6px}
+#plan .pl-lg{display:inline-block;width:22px;height:8px}
+#plan .pl-lg.ground{background:var(--line2);border:1px dashed var(--edge)}
+#plan .pl-lg.transit{background:var(--fr)}
+#plan .pl-lg.tot{width:9px;height:9px;background:var(--t0);transform:rotate(45deg)}
+#plan .pl-lg.back{height:4px;background:var(--fr);opacity:.45}
+#plan .pl-lg.fire{height:0;border-top:2px dashed var(--t2)}
+#plan .pl-lg.chain{height:0;border-top:2px dashed var(--act)}
+#plan .pl-lg.late{background:var(--un)}
+#plan .pl-lg.conflict{border:2px solid var(--ho);height:10px}
+/* Series 1: coordination groups of the scenario editor (Missions tab) */
+#editor .grid.edgroup{grid-template-columns:90px 1fr 1fr 32px;align-items:end;border-bottom:1px solid var(--line)}
+#editor .edgroup .del{margin:0 0 4px}
+#editor .edg-hint{margin:2px 14px 4px;font-size:12px;color:var(--t4)}
+#plan .pl-proj{opacity:.45}
+#plan .pl-lg.wait{background:repeating-linear-gradient(45deg,var(--raised) 0 3px,var(--edge) 3px 5px);border:1px solid var(--edge)}

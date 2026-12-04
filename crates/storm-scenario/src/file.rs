@@ -114,6 +114,9 @@ pub struct ScenarioFile {
     /// Missions set by the scenario (lot P8.2): standing orders for named units.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub mission: Vec<MissionFileSpec>,
+    /// Coordination groups with a chosen time on target (series 1, point 7.14).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub coord_group: Vec<CoordGroupFileSpec>,
     /// Planned targets (lot P10.105): fixed installations a side knows from the start.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub planned_target: Vec<PlannedFileSpec>,
@@ -614,7 +617,27 @@ pub struct MissionFileSpec {
     /// Coordination group (a name, per side): strikes and SEAD of one group share a time on target.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub coord: Option<String>,
+    /// Series 1 (point 7.16): aircraft per flight (0: no flights) and aircraft available before
+    /// any takes off (0: no threshold).
+    #[serde(default, skip_serializing_if = "is_zero_u8")]
+    pub flight_size: u8,
+    #[serde(default, skip_serializing_if = "is_zero_u8")]
+    pub min_launch: u8,
+    /// Series 1 (point 7.14): chosen time on target, in minutes from the start (strike and SEAD).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tot_min: Option<f64>,
 }
+
+/// A coordination group of a side with a chosen time on target (series 1, point 7.14): the
+/// missions naming it in `coord` share that time on target (minutes from the start).
+#[derive(Debug, Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CoordGroupFileSpec {
+    pub side: String,
+    pub name: String,
+    pub tot_min: f64,
+}
+fn is_zero_u8(x: &u8) -> bool { *x == 0 }
 
 /// Condition of a chain link (point 7.4), English or French.
 pub fn link_on(s: &str) -> Option<storm_core::engine::missions::LinkOn> {
@@ -1428,6 +1451,18 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             let coord = m.coord.as_deref().map(|g| e.coord_group(side, g));
             let links = storm_core::engine::missions::MissionLinks { after, cancel_with, coord };
             if !links.is_empty() { e.set_mission_links(id, links).map_err(|x| format!("{what}: {x}"))?; }
+            // Series 1: flights, launch threshold, time on target.
+            if let Some(x) = m.tot_min && x < 0.0 { return Err(format!("{what}: tot_min must not be negative")); }
+            let plan = storm_core::engine::strikes::StrikePlanning { flight_size: m.flight_size, min_launch: m.min_launch, tot: m.tot_min.map(tick_of_min) };
+            if !plan.is_empty() { e.set_strike_plan(id, plan).map_err(|x| format!("{what}: {x}"))?; }
+        }
+        for g in &f.coord_group {
+            let what = format!("coord_group {}", g.name);
+            let side = side_of(&g.side, &what)?;
+            if g.name.trim().is_empty() { return Err(format!("{what}: name needed")); }
+            if g.tot_min < 0.0 { return Err(format!("{what}: tot_min must not be negative")); }
+            let id = e.coord_group(side, &g.name);
+            e.set_group_tot(id, Some(tick_of_min(g.tot_min)))?;
         }
     }
     // Planned targets (lot P10.105).

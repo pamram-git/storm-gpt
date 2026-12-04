@@ -569,6 +569,36 @@ mod trial_tests {
         assert!(err.contains("loop"), "{err}");
     }
 
+    /// Series 1: the planning keys of a mission (flight_size, min_launch, tot_min) and the
+    /// coordination groups with a chosen time on target go from the editor's data to the file and
+    /// back unchanged, and build a world with that planning; a time on target on a patrol is refused.
+    #[test]
+    fn strike_planning_round_trip() {
+        let data = |kind: &str| serde_json::json!({
+            "scenario": { "name": "frappe", "start": "2027-06-15T12:00:00Z", "seed": 3 },
+            "unit": [{ "name": "Frégate", "platform": "dbs:surface:fremm-aquitaine", "side": "blue", "count": 1, "lat": 55.0, "lon": 18.0 }],
+            "mission": [{ "side": "blue", "name": "S-1", "kind": kind, "zone": { "lat": 55.2, "lon": 18.9, "radius_km": 20 }, "units": ["Frégate"], "domains": ["terre"],
+                          "flight_size": 2, "min_launch": 4, "tot_min": 90.0, "coord": "alpha" }],
+            "coord_group": [{ "side": "blue", "name": "alpha", "tot_min": 95.0 }]
+        });
+        let f: storm_scenario::file::ScenarioFile = serde_json::from_value(data("frappe")).unwrap();
+        let text = storm_scenario::file::to_toml(&f).unwrap();
+        for k in ["flight_size = 2", "min_launch = 4", "tot_min = 90", "[[coord_group]]", "tot_min = 95"] {
+            assert!(text.contains(k), "{k} missing in\n{text}");
+        }
+        let back = storm_scenario::file::parse(&text).unwrap();
+        assert_eq!(storm_scenario::file::to_toml(&back).unwrap(), text);
+        assert_eq!(serde_json::to_value(&back).unwrap()["coord_group"], serde_json::to_value(&f).unwrap()["coord_group"]);
+        let l = storm_scenario::file::load(&text, &base()).unwrap();
+        let id = *l.engine.missions().keys().next().unwrap();
+        let p = l.engine.strike_plan(id);
+        assert_eq!((p.flight_size, p.min_launch), (2, 4));
+        // The group's time on target overrides the mission's own (95 min, not 90).
+        assert_eq!(l.engine.chosen_tot(id).map(|x| x.0), Some(95 * 6000));
+        let f: storm_scenario::file::ScenarioFile = serde_json::from_value(data("patrouille-navale")).unwrap();
+        assert!(storm_scenario::file::load(&storm_scenario::file::to_toml(&f).unwrap(), &base()).is_err());
+    }
+
     /// Lot ED3: a frigate's reach comes from its sensors and weapons.
     #[test]
     fn reach_of_a_frigate() {

@@ -26,3 +26,13 @@ strike_alt = 6000.0
 # Point 7.4: the strike package leaves this many minutes after its suppression (SEAD) has ended
 # (chain SEAD -> strike, the strike cancelled with the SEAD).
 strike_after_sead_min = 5.0
+# Series 1 (point 7.16): strikes fly in two-ship elements (pairs, AJP-3.3 / NATO practice of the
+# element as the smallest tactical unit); the first element leaves once two aircraft are ready.
+strike_flight_size = 2
+strike_min_launch = 2
+# Series 1 (point 7.15): ships and land launchers with long-range land-attack or anti-ship missiles
+# (Tomahawk, Naval Strike Missile, ATACMS) join the strike package, firing from where they are.
+launcher_strikes = true
+# Series 1 (point 7.14): a package of aircraft and launchers is given a time on target 10 min after
+# the farthest aircraft could be there (planning margin: take-off, join-up, missile launch windows).
+package_tot_margin_min = 10.0

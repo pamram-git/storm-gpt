@@ -23,3 +23,13 @@ strike_alt = 5000.0
 # Point 7.4: minutes between the end of a suppression mission and the strike chained after it
 # (used only when a suppression is planned; sead_first is false).
 strike_after_sead_min = 3.0
+# Series 1 (point 7.16): pairs (para) as the smallest element, the package leaving only once four
+# aircraft are ready (massed strikes rather than a trickle).
+strike_flight_size = 2
+strike_min_launch = 4
+# Series 1 (point 7.15): stand-off fires are central to the doctrine: ships and submarines with
+# Kalibr, Iskander-M brigades fire in the same package as the aircraft.
+launcher_strikes = true
+# Series 1 (point 7.14): time on target 15 min after the farthest aircraft could be there (longer
+# planning margin of a centralised command).
+package_tot_margin_min = 15.0

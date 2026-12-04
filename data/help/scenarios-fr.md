@@ -113,6 +113,8 @@ L'IA crée elle-même ses missions si elle commande un camp : les missions du sc
 
 **Liens entre missions** (point 7.4) : sous *Liens avec les autres missions*, une mission peut attendre une autre mission du même camp (*Après la mission*, avec sa condition et un délai), reprendre ses unités, être annulée avec elle (*Annulation liée*) ou partager une heure sur l'objectif avec d'autres frappes (*Groupe de coordination*). Détail et exemple au chapitre « Liens entre missions » plus bas.
 
+**Planification des frappes** (série 1) : sous *Planification*, les avions par patrouille, les avions prêts avant départ et l'heure sur l'objectif (frappes et suppressions des défenses, en minutes après le début) ; en bas de l'onglet, *Groupes de coordination (heure choisie)* donne une heure commune aux missions qui nomment le groupe. Les vérifications signalent une heure sur une mission qui n'est ni une frappe ni une suppression, une valeur négative, un seuil supérieur aux unités affectées, un groupe sans nom, en double ou que personne ne nomme. Navires et lanceurs terrestres se cochent dans les unités d'une frappe comme les avions. Détail au chapitre « Planification des frappes » plus bas.
+
 ### Commandement
 
 - **Bleu** : le joueur, ou l'IA (pour regarder deux IA s'affronter).
@@ -376,6 +378,40 @@ coord = "alpha"         # groupe de coordination (un nom, propre au camp)
 Pendant la simulation, la fenêtre Missions montre l'état *En attente* avec ce qu'attend la mission, les liens (« → STRIKE-2 » pour la mission enchaînée, « ⇄ alpha » pour le groupe, « ✕ si SEAD-1 » pour l'annulation liée), et permet de les modifier sur une mission du joueur. Le journal note chaque déclenchement (« Mission STRIKE-2 lancée (SEAD-1 accomplie) ») et chaque annulation liée ; l'arrêt automatique « mission lancée par son enchaînement » (Temps › Arrêts automatiques) arrête le temps au déclenchement. Sur la carte, une mission en attente est tracée en tirets pâles, et un trait fin en tirets relie la zone de A à celle de B.
 
 L'IA respecte ces liens (elle ne traite pas une mission en attente comme sans moyens) et en crée elle-même : frappe enchaînée après une suppression des défenses, groupe de coordination pour plusieurs frappes sur un même secteur.
+
+## Planification des frappes (série 1)
+
+Trois réglages facultatifs d'une mission, cumulables avec les liens :
+
+```toml
+[[mission]]
+side = "blue"
+name = "STRIKE-1"
+kind = "frappe"
+units = ["Rafale 1", "Rafale 2", "Rafale 3", "Rafale 4", "FREMM Aquitaine"]
+flight_size = 2         # patrouilles de 2 avions
+min_launch = 4          # aucun départ avant que 4 avions soient prêts
+tot_min = 90            # heure sur l'objectif : 90 min après le début du scénario
+coord = "alpha"
+
+[[coord_group]]         # heure sur l'objectif d'un groupe de coordination
+side = "blue"
+name = "alpha"
+tot_min = 95
+```
+
+| Clé | Effet |
+|---|---|
+| `flight_size` | Avions par patrouille (0 : pas de patrouilles, chaque avion part dès qu'il est prêt, comme avant). Une patrouille part quand tous ses avions sont prêts ; ses avions attendent au sol |
+| `min_launch` | Nombre d'avions affectés et disponibles (au sol prêts ou en vol) avant tout départ ; en dessous, tous attendent au sol et le journal note « en attente de N avions ». Le seuil ne compte qu'au premier départ |
+| `tot_min` | Heure sur l'objectif choisie (minutes depuis le début), frappes et suppressions seulement. Chaque avion décolle à l'heure calculée à rebours depuis sa distance (1 min de décollage, puis la distance à 90 % de la vitesse de transit) et règle sa vitesse chaque seconde en route (60 à 100 % du transit) pour atteindre le bord de la zone à l'heure. Si un avion ne peut pas y être même à pleine vitesse, la mission part au plus tôt et est signalée **en retard** (journal et fenêtre Missions) |
+| `[[coord_group]]` | `side`, `name`, `tot_min` : heure sur l'objectif commune aux missions qui nomment ce groupe dans `coord`. Elle prime sur le `tot_min` propre d'une mission du groupe. Sans heure choisie, le groupe garde l'heure calculée par l'avion le plus éloigné au départ (point 7.4) |
+
+**Navires, sous-marins et lanceurs terrestres** (frappe multimilieu) : une unité non aérienne dotée d'une arme à longue portée (50 km ou plus contre les milieux de la frappe : Tomahawk, Kalibr, Iskander-M, ATACMS, GMLRS…) peut être affectée à une mission de frappe ou de suppression. Elle ne se déplace pas : elle tire sur les cibles de la zone (pistes confirmées du camp, mêmes règles d'engagement qu'un tir ordonné : rien en armes tenues, cibles identifiées ou planifiées en armes restreintes) à l'heure qui fait arriver ses munitions à l'heure sur l'objectif de la mission ou de son groupe. Le temps de vol vient du modèle de la munition (modèle énergétique le long du profil de vol, trajectoire balistique pour les tirs indirects) et il est recalculé chaque seconde si le lanceur ou la cible se déplace. Sans heure sur l'objectif, elle tire dès qu'une cible est connue et à portée, sauf si des avions de la mission ou du groupe doivent encore partir : elle attend alors l'heure que fixe leur départ. Les munitions et les avions arrivent ensemble à quelques dizaines de secondes près (cadence de la salve, régulation de vitesse des avions).
+
+Pendant la simulation, la fenêtre **Missions** règle ces trois valeurs sur une mission du joueur (l'heure se choisit dans le fuseau de l'horloge et s'affiche en groupe date-heure ; raccourcis + 30 min, + 1 h, + 2 h), l'heure du groupe de coordination, et liste les lanceurs avec leur heure de tir et d'arrivée ; un badge ambre signale le retard. Les ordres passent par le journal des ordres, sans délai (planification à l'état-major). Le journal des engagements note l'attente d'avions, le départ des patrouilles, le retard et chaque tir de lanceur avec son heure d'arrivée. La fenêtre **Plan des missions** (menus Fenêtres et Commandement) montre le tout sur un axe de temps.
+
+L'IA applique les patrouilles et le seuil de sa doctrine (`data/doctrines/*.toml` : `strike_flight_size`, `strike_min_launch`), engage ses lanceurs à longue portée libres dans ses frappes (`launcher_strikes`), dans le même groupe de coordination que les avions, et fixe alors une heure sur l'objectif : le transit de l'avion le plus éloigné plus une marge de planification (`package_tot_margin_min`). Son journal de décisions donne chaque fois la raison.
 
 ## Mines : compteur de navires, mines à orin, dragage (v0.0.187)
 

@@ -45,6 +45,12 @@ pub struct Thought {
     /// group name); the group is found or created by name (`Engine::coord_group`) and set on the
     /// mission's links, the others kept. A link refused is dropped.
     pub coord: Vec<(u32, String)>,
+    /// Planning of the side's missions (series 1: flights, launch threshold, time on target),
+    /// after `coord`: (mission id, planning). A planning refused is dropped.
+    pub plans: Vec<(u32, super::strikes::StrikePlanning)>,
+    /// Chosen times on target of coordination groups (series 1), after `plans`: (group name,
+    /// tick); the group is found or created by name.
+    pub group_tot: Vec<(String, Tick)>,
 }
 
 /// An AI commander for one side.
@@ -148,6 +154,10 @@ impl<'a> SideView<'a> {
     /// Mission of an own unit.
     pub fn mission_of(&self, id: UnitId) -> Option<u32> { self.unit(id).and(self.e.mission_of(id)) }
     /// Whether the chain trigger of a waiting mission of the side can still fire (point 7.4).
+    /// Series 1: planning of one of the side's missions (flights, launch threshold, time on target).
+    pub fn strike_plan(&self, id: u32) -> super::strikes::StrikePlanning {
+        if self.e.missions().get(&id).is_some_and(|m| m.side == self.side) { self.e.strike_plan(id) } else { Default::default() }
+    }
     pub fn link_can_fire(&self, id: u32) -> bool { self.e.missions().get(&id).is_some_and(|m| m.side == self.side) && self.e.link_can_fire(id) }
     /// Name of a coordination group of the side (point 7.4).
     pub fn coord_group_name(&self, group: u32) -> Option<&str> { (group >> 24 == u32::from(self.side)).then(|| self.e.coord_group_name(group)).flatten() }
@@ -171,6 +181,16 @@ impl<'a> SideView<'a> {
             }
         }
         r
+    }
+    /// Series 1 (point 7.15): longest reach (m) of an own unit's long-range weapons with rounds left
+    /// against the domains (bits), 0 when it is no launcher of a strike (aircraft are none).
+    pub fn strike_reach(&self, id: UnitId, domains: u8) -> f64 {
+        if self.unit(id).is_none() { return 0.0; }
+        let models = &self.e.world.resource::<super::weapons::WeaponModels>().0;
+        let Some(a) = self.e.world.resource::<super::weapons::Arsenals>().0.get(&id) else { return 0.0 };
+        self.e.strike_launchers(id, domains).iter().filter(|(_, w)| a.rounds(*w) > 0).filter_map(|(_, w)| models.get(*w as usize))
+            .map(|m| [(super::sense::SURFACE, 1usize), (super::sense::LAND, 2usize)].iter().filter(|(b, _)| domains & b != 0).map(|(_, d)| m.range_max[*d]).fold(0.0, f64::max))
+            .fold(0.0, f64::max)
     }
     /// Whether an own unit carries a camera or an infrared sensor able to see ground targets
     /// (reconnaissance).
@@ -400,6 +420,13 @@ impl Engine {
                 l.coord = Some(self.coord_group(side, &name));
                 let _ = self.set_mission_links(id, l);
             }
+            for (id, p) in th.plans {
+                if self.missions().get(&id).is_some_and(|m| m.side == side) { let _ = self.set_strike_plan(id, p); }
+            }
+            for (name, tot) in th.group_tot {
+                let g = self.coord_group(side, &name);
+                let _ = self.set_group_tot(g, Some(tot));
+            }
             for id in th.cancel {
                 if self.missions().get(&id).is_some_and(|m| m.side == side) { self.cancel_mission(id); }
             }
@@ -424,7 +451,8 @@ impl Engine {
             | Command::CyberStart { side: s, .. } | Command::SetCyberPosture { side: s, .. } => s == side,
             Command::BreakBridge { .. } => false,
             // Point 7.4: links of the side's own missions.
-            Command::SetMissionLinks { id, .. } => self.missions().get(&id).is_some_and(|m| m.side == side),
+            Command::SetMissionLinks { id, .. } | Command::SetStrikePlan { id, .. } => self.missions().get(&id).is_some_and(|m| m.side == side),
+            Command::SetGroupTot { group, .. } => group >> 24 == u32::from(side),
             _ => self.unit(c.unit()).is_some_and(|u| u.side == side),
         };
         if !own { self.world.resource_mut::<AiData>().lost += 1; return; }

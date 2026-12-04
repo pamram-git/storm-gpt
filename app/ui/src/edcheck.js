@@ -4,6 +4,7 @@
 
 const EDCK_ZONE_OBJ = ['tenir', 'prendre', 'interdire', 'detruire'];
 const EDCK_NO_ZONE_MIS = ['escorte', 'ravitaillement'];
+const EDCK_STRIKE_MIS = ['frappe', 'suppression'];
 const edckSide = (s) => (s === 'red' || s === 'rouge' ? 1 : 0);
 const edckDom = (key) => String(key || '').split(':')[1] || '';
 
@@ -46,6 +47,20 @@ function edLint(d) {
       let cur = m[f], n = 0;
       while (cur && n++ <= mates.length) { if (cur === m.name) { add('err', 'missions', key, t('ck.link_loop', name)); break; } const y = mates.find((x) => x.name === cur); cur = y && y[f]; }
     }
+    // Series 1: flights, launch threshold and time on target (strike and SEAD only), never negative.
+    if (m.tot_min != null && !EDCK_STRIKE_MIS.includes(m.kind)) add('err', 'missions', key, t('ck.tot_kind', name));
+    for (const [k, l] of [['flight_size', 'ed.flight_size'], ['min_launch', 'ed.min_launch'], ['tot_min', 'ed.tot_min']]) if (m[k] != null && Number(m[k]) < 0) add('err', 'missions', key, t('ck.negative', name, t(l)));
+    if (m.min_launch > 0 && !(m.after && m.take_units) && (m.units || []).length && m.min_launch > (m.units || []).length) add('warn', 'missions', key, t('ck.min_flight', name, m.min_launch, (m.units || []).length));
+  });
+  // Series 1: coordination groups with a chosen time on target ([[coord_group]]).
+  const gseen = new Set();
+  (d.coord_group || []).forEach((g, i) => {
+    if (!g.name) { add('err', 'missions', null, t('ck.group_name', i + 1)); return; }
+    const k = `${edckSide(g.side)}|${g.name}`;
+    if (gseen.has(k)) add('err', 'missions', null, t('ck.group_dup', g.name));
+    gseen.add(k);
+    if (g.tot_min == null || Number(g.tot_min) < 0) add('err', 'missions', null, t('ck.group_negative', g.name));
+    if (!(d.mission || []).some((m) => edckSide(m.side) === edckSide(g.side) && m.coord === g.name)) add('warn', 'missions', null, t('ck.group_unused', g.name));
   });
   (d.objective || []).forEach((o, i) => {
     const key = `objective:${i}`, name = o.name || t('ed.unnamed');

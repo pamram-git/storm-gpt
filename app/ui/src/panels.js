@@ -331,6 +331,97 @@ function LinkEdit({ m, all, groups }) {
     ${fixed ? html`<div class="row"><span class="hint">${t('link.active_note')}</span></div>` : ''}
     <div class="row"><span class="seg"><button onClick=${apply}>${t('link.apply')}</button><button onClick=${clear}>${t('link.clear')}</button></span>${err ? html`<span class="hint">${err}</span>` : ''}</div></div>`;
 }
+// ---- Series 1: strike planning (points 7.14, 7.15, 7.16) ------------------------------------------
+const p2 = (n) => String(n).padStart(2, '0');
+/** Military date-time group of a tick, as the clock of the map window writes it (15\1542Z SEP 27). */
+function fmtDtg(tick) {
+  if (tick == null) return '—';
+  if (ST.info && ST.info.start > 0) {
+    const { d, z } = simTime(ST.info.start + tick / 100);
+    const mon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d.getUTCMonth()];
+    return `${p2(d.getUTCDate())}\\${p2(d.getUTCHours())}${p2(d.getUTCMinutes())}${z} ${mon} ${p2(d.getUTCFullYear() % 100)}`;
+  }
+  const s = Math.floor(tick / 100);
+  return `${t('time.day', Math.floor(s / 86400))} ${p2(Math.floor(s / 3600) % 24)}:${p2(Math.floor(s / 60) % 60)}`;
+}
+/** Short time of a tick (hours, minutes, zone letter), for the time axis and the badges. */
+function fmtHm(tick) {
+  if (tick == null) return '—';
+  if (ST.info && ST.info.start > 0) { const { d, z } = simTime(ST.info.start + tick / 100); return `${p2(d.getUTCHours())}${p2(d.getUTCMinutes())}${z}`; }
+  const s = Math.floor(tick / 100);
+  return `${p2(Math.floor(s / 3600) % 24)}:${p2(Math.floor(s / 60) % 60)}`;
+}
+/** A lateness or a delay in ticks: "3 min 20 s". */
+const fmtLate = (tk) => { const s = Math.round(tk / 100); return s >= 60 ? `${Math.floor(s / 60)} min ${p2(s % 60)} s` : `${s} s`; };
+const AIR_MK = /^mk\.(air_patrol|sweep|strike|sead|escort|recon)$/;
+
+/** Time picker in simulated time (point 7.14): date and time in the zone of the clock (Zulu or
+ *  local, Options › Time), shown back as a date-time group; quick choices from now. Without a
+ *  dated scenario, minutes from the start. `value` and `onChange`: ticks or null. */
+function TotPicker({ value, now, onChange, disabled }) {
+  const dated = ST.info && ST.info.start > 0;
+  const toInput = (tk) => { const { d } = simTime(ST.info.start + tk / 100); return d.toISOString().slice(0, 16); };
+  const fromInput = (s) => {
+    const shifted = Date.parse(`${s}:00Z`) / 1000;
+    if (!Number.isFinite(shifted)) return null;
+    const unix = shifted - simTime(shifted).off * 60;
+    return Math.max(0, Math.round((unix - ST.info.start) * 100));
+  };
+  const quick = (min) => onChange(Math.ceil((now + min * 6000) / 6000) * 6000);
+  return html`<span class="totp">
+    <label><input type="checkbox" disabled=${disabled} checked=${value != null} onChange=${(e) => onChange(e.target.checked ? Math.ceil((now + 60 * 6000) / 6000) * 6000 : null)} /> ${t('sp.tot_choose')}</label>
+    ${value != null ? html`${dated
+        ? html`<input type="datetime-local" step="60" disabled=${disabled} value=${toInput(value)} onChange=${(e) => { const x = fromInput(e.target.value); if (x != null) onChange(x); }} />`
+        : html`<input type="number" min="0" step="5" disabled=${disabled} value=${Math.round(value / 6000)} onChange=${(e) => onChange(Math.max(0, Number(e.target.value) || 0) * 6000)} />`}
+      <span class="seg">${[30, 60, 120].map((n) => html`<button disabled=${disabled} onClick=${() => quick(n)}>${t('sp.plus', n)}</button>`)}</span>
+      <b class=${`dtg${value < now ? ' past' : ''}`}>${fmtDtg(value)}</b>` : ''}</span>`;
+}
+
+/** Badges of a mission's planning in its header: time on target, lateness, aircraft missing, flights. */
+function planBadges(m) {
+  const p = m.plan;
+  if (!p) return '';
+  return html`${p.tot_force != null ? html`<span class=${`lk tot${p.tot_chosen ? ' chosen' : ''}`} title=${`${t('sp.badge_tot_tip')} · ${t(p.tot_chosen ? 'sp.chosen' : 'sp.computed')}`}>${t('sp.badge_tot', fmtHm(p.tot_force))}</span>` : ''}${p.late != null ? html`<span class="lk late" title=${t('sp.late_tip')}>⚠ ${t('sp.late', fmtLate(p.late))}</span>` : ''}${p.missing > 0 ? html`<span class="lk miss">${t('sp.missing', p.missing)}</span>` : ''}${p.flight_size > 0 ? html`<span class="lk">${t('sp.badge_flights', p.flight_size)}</span>` : ''}${(m.launcher_units || []).length ? html`<span class="lk">${t('pl.launchers')} ${m.launcher_units.length}</span>` : ''}`;
+}
+const hasPlanBadge = (m) => m.plan && (m.plan.tot_force != null || m.plan.late != null || m.plan.missing > 0 || m.plan.flight_size > 0 || (m.launcher_units || []).length > 0);
+
+/** Planning of one of the player's missions (series 1): flights, launch threshold, chosen time on
+ *  target of the mission and of its coordination group, launchers and their planned fire. */
+function StrikePlanEdit({ m, v }) {
+  const p = m.plan;
+  const [fs, setFs] = useState(p.flight_size);
+  const [ml, setMl] = useState(p.min_launch);
+  const [tot, setTot] = useState(p.tot);
+  const g = m.coord ? (v.group_tots || []).find((x) => x.name === m.coord) : null;
+  const [gtot, setGtot] = useState(g ? g.tot : null);
+  const [msg, setMsg] = useState('');
+  const now = v.tick || 0;
+  const air = AIR_MK.test(m.kind);
+  const send = (args) => invoke('sim_strike_plan', { seq: 0, id: m.id, ...args }).then(() => setMsg(t('sp.applied', m.name))).catch((e) => setMsg(String(e)));
+  const apply = () => send({ flightSize: fs, minLaunch: ml, tot: m.strike ? tot : null });
+  const clear = () => { setFs(0); setMl(0); setTot(null); send({ flightSize: 0, minLaunch: 0, tot: null }); };
+  const sendGroup = (x) => invoke('sim_group_tot', { seq: 0, group: m.coord, tot: x }).then(() => setMsg(t('sp.group_applied', m.coord))).catch((e) => setMsg(String(e)));
+  const name = (id) => { const u = ST.meta.get(id); return u ? u.name : `#${id}`; };
+  const byUnit = new Map();
+  for (const l of m.launches || []) { if (!byUnit.has(l.unit)) byUnit.set(l.unit, []); byUnit.get(l.unit).push(l); }
+  const launchers = [...new Set([...(m.launcher_units || []), ...byUnit.keys()])];
+  return html`<div class="splan"><div class="lab">${t('sp.title')}</div>
+    ${air ? html`<div class="row"><span class="k" title=${t('sp.flight_hint')}>${t('sp.flight_size')}</span><input type="number" min="0" max="48" step="1" value=${fs} onInput=${(e) => setFs(Math.max(0, Math.min(48, Math.round(Number(e.target.value) || 0))))} /><span class="hint">${fs > 0 ? '' : t('sp.flight_hint')}</span></div>
+      <div class="row"><span class="k" title=${t('sp.min_hint')}>${t('sp.min_launch')}</span><input type="number" min="0" max="96" step="1" value=${ml} onInput=${(e) => setMl(Math.max(0, Math.min(96, Math.round(Number(e.target.value) || 0))))} /><span class="hint">${ml > 0 ? '' : t('sp.min_hint')}</span></div>` : ''}
+    ${m.strike ? html`<div class="row"><span class="k" title=${t('sp.tot_hint')}>${t('sp.tot')}</span><${TotPicker} value=${tot} now=${now} onChange=${setTot} /></div>` : ''}
+    ${m.strike ? html`<div class="row"><span class="k"></span><span class="hint">${p.tot_force != null ? t('sp.in_force', fmtDtg(p.tot_force), t(p.tot_chosen ? 'sp.chosen' : 'sp.computed')) : t('sp.none_yet')}</span>
+      ${p.late != null ? html`<span class="lk late" title=${t('sp.late_tip')}>⚠ ${t('sp.late', fmtLate(p.late))}</span>` : ''}</div>` : ''}
+    <div class="row"><span class="seg"><button onClick=${apply}>${t('sp.apply')}</button><button onClick=${clear}>${t('sp.clear')}</button></span></div>
+    ${m.strike && m.coord ? html`<div class="row"><span class="k" title=${t('sp.group_hint')}>${t('sp.group_tot', m.coord)}</span><${TotPicker} value=${gtot} now=${now} onChange=${setGtot} /></div>
+      <div class="row"><span class="k"></span><span class="seg"><button onClick=${() => sendGroup(gtot)}>${t('sp.apply')}</button><button onClick=${() => { setGtot(null); sendGroup(null); }}>${t('sp.clear')}</button></span><span class="hint">${t('sp.group_hint')}</span></div>` : ''}
+    ${msg ? html`<div class="row"><span class="hint">${msg}</span></div>` : ''}
+    ${launchers.length ? html`<div class="lab">${t('sp.launchers')}</div><ul class="lchs">${launchers.map((u) => {
+      const ls = byUnit.get(u) || [];
+      return html`<li><b onClick=${() => { selectUnits([u]); centre([u]); }}>${name(u)}</b>${ls.length ? ls.map((l) => html`<span class=${`fp${l.fired ? ' fired' : ''}${l.refused ? ' refused' : ''}`}>
+          ${l.weapon} × ${l.rounds} → C${l.contact} · ${l.refused ? t('sp.refused') : l.fire_at != null ? `${l.fired ? `${t('sp.fired')} ${fmtHm(l.fire_at)}` : t('sp.fire_at', fmtHm(l.fire_at))} · ${t('sp.arrive', fmtHm(l.arrive))}` : t('sp.wait_tot')}</span>`)
+        : html`<span class="fp none">${t('sp.no_launch')}</span>`}</li>`;
+    })}</ul>` : ''}</div>`;
+}
 const OBJ_STATUS = { pending: 'obj.pending', achieved: 'obj.achieved', failed: 'obj.failed' };
 
 function Missions() {
@@ -450,7 +541,7 @@ function Missions() {
           <b>${m.name}</b><span class="kind">${t(m.kind)}${m.alt != null ? ` · ${fmtAlt(m.alt)}` : ''}${m.lead != null ? ` · ${(v.missions.find((x) => x.id === m.lead) || {}).name || ''}` : ''}</span>
           <span class="st">${t(STATE_KEY[m.state])} · ${t('mission.units', m.units.length)}</span>
           ${m.state === 'waiting' ? html`<span class=${`wait${m.can_fire ? '' : ' dead'}`}>${waitText(m, v.missions)}</span>` : ''}
-          ${m.after || m.coord || m.cancel_with != null || v.missions.some((x) => x.after && x.after.mission === m.id) ? html`<span class="lks">${linkBadges(m, v.missions)}</span>` : ''}</div>
+          ${m.after || m.coord || m.cancel_with != null || hasPlanBadge(m) || v.missions.some((x) => x.after && x.after.mission === m.id) ? html`<span class="lks">${linkBadges(m, v.missions)}${planBadges(m)}</span>` : ''}</div>
         ${open === m.id ? html`<div class="body">
           ${m.units.length ? html`<ul>${m.units.map((id) => html`<li onClick=${() => { selectUnits([id]); centre([id]); }}>${name(id)}</li>`)}</ul>` : html`<div class="empty">${t('mission.no_units')}</div>`}
           ${live(m) ? html`<div class="row">
@@ -458,6 +549,8 @@ function Missions() {
               <button disabled=${!m.units.length} onClick=${() => selectUnits(m.units)}>${t('mission.select_units')}</button>
               <button onClick=${() => tauri.event.emit('focus', { lon: m.lon, lat: m.lat }).catch(() => {})}>${t('rad.centre')}</button></span>
             <span class="cut fire"><button onClick=${() => invoke('sim_mission_cancel', { seq: 0, id: m.id }).catch((e) => report('cancel', e))}>${t('mission.cancel')}</button></span></div>` : ''}
+          ${live(m) && m.strike && sel.some((id) => (v.launchers || []).includes(id)) ? html`<div class="row"><span class="hint">${t('sp.sel_launchers', sel.filter((id) => (v.launchers || []).includes(id)).length)}</span></div>` : ''}
+          ${live(m) && m.plan && (m.strike || AIR_MK.test(m.kind)) ? html`<${StrikePlanEdit} key=${`sp${m.id}`} m=${m} v=${v} />` : ''}
           ${live(m) ? html`<${LinkEdit} key=${`lk${m.id}`} m=${m} all=${v.missions} groups=${v.groups} />` : ''}
         </div>` : ''}</div>`)
       : html`<div class="empty">${t('mission.none')}</div>`}
@@ -940,6 +1033,181 @@ function Debrief() {
     <div class="foot">${t('deb.note')}</div></div>`;
 }
 
+// ---- Plan of the missions (point 7.17, read only) -----------------------------------------------
+// A time axis (now to +6 h by default, zoomable) with one row per mission of the player's side
+// (every side in Ares mode): wait on the ground, each flight's departure, transit, time on target
+// and return, launches of the launchers and arrivals of their rounds, chains between missions,
+// coordination groups by colour, lateness in amber, aircraft planned twice in red.
+const PL_SPANS = [1, 3, 6, 12, 24];
+// Muted colours apart from the side's blue, the amber of lateness and the red of conflicts.
+const PL_GROUP_C = ['#93ae84', '#b39bc8', '#7fb8b0', '#9fb0d6', '#c2b49a', '#a8c7a0'];
+const plGroupColour = (name) => { let h = 0; for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PL_GROUP_C[h % PL_GROUP_C.length]; };
+const PL_LABEL = 190, PL_HEAD = 22, PL_LANE = 16, PL_AXIS = 28;
+/** Station time over the zone assumed by the engine's schedule (STATION_S, 5 min), in ticks. */
+const PL_STATION = 30000;
+
+function Plan() {
+  const v = usePoll('sim_schedule', () => ({ god: ST.ui.ares }), 2000);
+  useTick(2000);
+  const [span, setSpan] = useState(6);
+  const [from, setFrom] = useState(null);      // null: follow the clock
+  const [w, setW] = useState(1000);
+  const box = useRef(null);
+  useEffect(() => {
+    const f = () => { if (box.current) setW(Math.max(560, box.current.clientWidth)); };
+    f(); window.addEventListener('resize', f);
+    return () => window.removeEventListener('resize', f);
+  }, []);
+  if (!v) return html`<div class="pane" id="plan" ref=${box}></div>`;
+  const now = v.tick, spanT = span * 360000;
+  const t0 = from ?? Math.max(0, now - spanT * 0.04), t1 = t0 + spanT;
+  const plotW = w - PL_LABEL - 12;
+  const x = (tk) => PL_LABEL + ((tk - t0) / spanT) * plotW;
+  const xc = (tk) => Math.max(PL_LABEL, Math.min(PL_LABEL + plotW, x(tk)));
+  const byId = new Map(v.missions.map((m) => [m.id, m]));
+  // End of a mission as planned: the last return of its flights, else the last arrival of its
+  // rounds, else its time on target plus the station time.
+  const endOf = (m) => {
+    const backs = m.flights.map((f) => f.back).filter((b) => b != null);
+    if (backs.length) return Math.max(...backs);
+    const arr = m.launches.map((l) => l.arrive).filter((a) => a != null);
+    if (arr.length) return Math.max(...arr);
+    return m.tot != null ? m.tot + PL_STATION : null;
+  };
+  // Estimated start of a waiting mission: the end of the mission it waits for, plus the delay.
+  const startOf = (m, depth = 0) => {
+    if (m.state !== 'waiting' || m.after == null || depth > 8) return null;
+    const a = byId.get(m.after);
+    if (!a) return null;
+    const e = a.state === 'waiting' ? (() => { const s = startOf(a, depth + 1); const d = endOf(a); return d ?? (s != null ? s + PL_STATION : null); })() : endOf(a);
+    return e != null ? Math.max(now, e) + m.after_delay : null;
+  };
+  // Rows: one lane per flight, one for the launches, at least one.
+  let y = PL_AXIS;
+  const rows = v.missions.map((m) => {
+    const lanes = Math.max(1, m.flights.length + (m.launches.length ? 1 : 0));
+    const r = { m, y, h: PL_HEAD + lanes * PL_LANE + 6, start: startOf(m), end: endOf(m) };
+    y += r.h;
+    return r;
+  });
+  const H = y + 8;
+  const rowOf = new Map(rows.map((r) => [r.m.id, r]));
+  const conflictOf = new Map();
+  for (const c of v.conflicts) for (const id of [c.a, c.b]) { if (!conflictOf.has(id)) conflictOf.set(id, []); conflictOf.get(id).push(c); }
+  // Time axis: a step that gives five to twelve marks.
+  const step = [600, 1800, 3600, 7200, 14400].map((s) => s * 100).find((s) => spanT / s <= 12) || 14400 * 100;
+  const marks = [];
+  for (let k = Math.ceil(t0 / step) * step; k <= t1; k += step) marks.push(k);
+  const zoom = (f) => { const i = PL_SPANS.indexOf(span); const j = Math.max(0, Math.min(PL_SPANS.length - 1, i + f)); setSpan(PL_SPANS[j]); };
+  const shift = (f) => setFrom(Math.max(0, t0 + f * spanT / 4));
+  const wheel = (e) => {
+    if (e.ctrlKey) { e.preventDefault(); zoom(e.deltaY > 0 ? 1 : -1); } else if (e.shiftKey) { e.preventDefault(); shift(e.deltaY > 0 ? 1 : -1); }
+  };
+  const sideC = (s) => (s === 1 ? 'var(--ho)' : 'var(--fr)');
+  const flightC = (m) => (m.coord ? plGroupColour(m.coord) : sideC(m.side));
+  const mname = (id) => (byId.get(id) || {}).name || `#${id}`;
+  const rowSvg = (r, i) => {
+    const m = r.m, c = flightC(m), out = [], lab = [];
+    lab.push(html`<rect class=${`pl-row${i % 2 ? ' odd' : ''}${conflictOf.has(m.id) ? ' bad' : ''}`} x="0" y=${r.y} width=${w} height=${r.h} />`);
+    if (ST.ui.ares) lab.push(html`<rect x="0" y=${r.y + 2} width="3" height=${r.h - 4} style=${`fill:${sideC(m.side)}`} />`);
+    if (m.coord) lab.push(html`<rect x="8" y=${r.y + 6} width="10" height="10" style=${`fill:${plGroupColour(m.coord)}`}><title>${t('link.coord')} : ${m.coord}</title></rect>`);
+    lab.push(html`<text class="pl-name" x=${m.coord ? 24 : 8} y=${r.y + 15}>${m.name}</text>`);
+    lab.push(html`<text class="pl-kind" x="8" y=${r.y + PL_HEAD + PL_LANE / 2 + 4}>${t(m.kind)}</text>`);
+    const lane = (k) => r.y + PL_HEAD + k * PL_LANE + PL_LANE / 2;
+    // A waiting mission: its wait until the estimated trigger (to the edge when unknown).
+    if (m.state === 'waiting') {
+      const end = r.start ?? t1;
+      out.push(html`<rect class="pl-wait" x=${xc(now)} y=${r.y + PL_HEAD - 9} width=${Math.max(0, xc(end) - xc(now))} height="7"><title>${m.after != null ? t('pl.waiting_for', mname(m.after)) : t('pl.waiting')}</title></rect>`);
+      out.push(html`<text class="pl-note" x=${xc(now) + 4} y=${r.y + 11}>${m.after != null ? `${t('pl.waiting_for', mname(m.after))}${r.start != null ? ` (${t('pl.est')} ${fmtHm(r.start)})` : ''}` : t('pl.waiting')}</text>`);
+    }
+    m.flights.forEach((f0, k) => {
+      const yy = lane(k), tip = t('pl.flight_tip', f0.flight + 1, f0.names.join(', '));
+      lab.push(html`<text class="pl-lane" x=${PL_LABEL - 8} y=${yy + 4} text-anchor="end">${t('pl.flight', f0.flight + 1)} · ${f0.units.length}</text>`);
+      let f = f0;
+      // A flight already gone whose departure the engine did not keep: from the start of the mission.
+      if (f.depart == null && f.departed) f = { ...f, depart: Math.min(now, m.started ?? now) };
+      // A waiting mission: its flights projected from the estimated trigger, paler.
+      if (m.state === 'waiting') {
+        if (r.start == null || f.depart == null || f.arrive == null) return;
+        const d = r.start - f.depart;
+        const g = html`<g class="pl-proj"><title>${t('pl.est')} · ${tip}</title>
+          <rect class="pl-transit" x=${xc(f.depart + d)} y=${yy - 4} width=${Math.max(1, xc(f.arrive + d) - xc(f.depart + d))} height="8" style=${`fill:${c}`} />
+          ${f.back != null ? html`<rect class="pl-back" x=${xc(f.arrive + d)} y=${yy - 2} width=${Math.max(0, xc(f.back + d) - xc(f.arrive + d))} height="4" style=${`fill:${c}`} />` : ''}</g>`;
+        out.push(g);
+        return;
+      }
+      if (f.depart == null) {
+        out.push(html`<rect class="pl-wait" x=${xc(now)} y=${yy - 4} width=${Math.max(0, xc(t1) - xc(now))} height="8"><title>${tip}</title></rect>`);
+        if (m.missing > 0 && k === 0) out.push(html`<text class="pl-note warn" x=${xc(now) + 4} y=${yy - 6}>${t('pl.missing', m.missing)}</text>`);
+        return;
+      }
+      if (!f.departed && f.depart > now) out.push(html`<rect class="pl-ground" x=${xc(now)} y=${yy - 3} width=${Math.max(0, xc(f.depart) - xc(now))} height="6"><title>${t('pl.lg.ground')} · ${tip}</title></rect>`);
+      if (f.arrive != null) {
+        out.push(html`<rect class="pl-transit" x=${xc(f.depart)} y=${yy - 4} width=${Math.max(1, xc(f.arrive) - xc(f.depart))} height="8" style=${`fill:${c}`}><title>${t('pl.lg.transit')} ${fmtHm(f.depart)} → ${fmtHm(f.arrive)} · ${tip}</title></rect>`);
+        if (f.back != null) out.push(html`<rect class="pl-back" x=${xc(f.arrive)} y=${yy - 2} width=${Math.max(0, xc(f.back) - xc(f.arrive))} height="4" style=${`fill:${c}`}><title>${t('pl.lg.back')} → ${fmtHm(f.back)} · ${tip}</title></rect>`);
+        if (f.arrive >= t0 && f.arrive <= t1) out.push(html`<path class=${`pl-tot${m.late != null ? ' late' : ''}`} d=${`M${x(f.arrive)} ${yy - 6} l5 6 l-5 6 l-5 -6 z`}><title>${t('pl.lg.tot')} ${fmtDtg(f.arrive)}</title></path>`);
+      }
+      if (f.depart >= t0 && f.depart <= t1) out.push(html`<line class="pl-dep" x1=${x(f.depart)} x2=${x(f.depart)} y1=${yy - 6} y2=${yy + 6} />`);
+    });
+    if (m.launches.length) {
+      const yy = lane(m.flights.length);
+      lab.push(html`<text class="pl-lane" x=${PL_LABEL - 8} y=${yy + 4} text-anchor="end">${t('pl.launchers')} · ${new Set(m.launches.map((l) => l.unit)).size}</text>`);
+      for (const l of m.launches) {
+        const tip = t('pl.launch_tip', l.name, l.weapon, l.rounds, l.contact, fmtHm(l.fire_at), fmtHm(l.arrive));
+        if (l.fire_at == null) { out.push(html`<text class="pl-note" x=${xc(now) + 4} y=${yy + 4}>${l.name} · ${t('sp.wait_tot')}<title>${tip}</title></text>`); continue; }
+        const xa = xc(l.fire_at), xb = l.arrive != null ? xc(l.arrive) : xa;
+        out.push(html`<g class=${`pl-fire${l.fired ? ' fired' : ''}${l.refused ? ' refused' : ''}`}><title>${tip}</title>
+          <line x1=${xa} x2=${xb} y1=${yy} y2=${yy} /><path d=${`M${xa - 4} ${yy + 4} L${xa} ${yy - 4} L${xa + 4} ${yy + 4} z`} /><circle cx=${xb} cy=${yy} r="3.5" /></g>`);
+      }
+    }
+    // Time on target in force across the row, amber when late.
+    if (m.tot != null && m.tot >= t0 && m.tot <= t1) {
+      out.push(html`<line class=${`pl-totl${m.late != null ? ' late' : ''}`} x1=${x(m.tot)} x2=${x(m.tot)} y1=${r.y + 2} y2=${r.y + r.h - 2} />`);
+      out.push(html`<text class=${`pl-note${m.late != null ? ' late' : ''}`} x=${x(m.tot) + 4} y=${r.y + 12}>${t('sp.badge_tot', fmtHm(m.tot))}${m.tot_chosen ? '' : ` (${t('sp.computed')})`}${m.late != null ? ` · ${t('pl.late', fmtLate(m.late))}` : ''}</text>`);
+    }
+    if (m.others > 0) lab.push(html`<text class="pl-lane" x="8" y=${r.y + r.h - 6}>${t('pl.others', m.others)}</text>`);
+    for (const cf of conflictOf.get(m.id) || []) out.push(html`<rect class="pl-conflict" x=${xc(cf.from)} y=${r.y + 2} width=${Math.max(2, xc(cf.to) - xc(cf.from))} height=${r.h - 4}><title>${t('pl.conflict', cf.name, mname(cf.a), mname(cf.b), fmtHm(cf.from), fmtHm(cf.to))}</title></rect>`);
+    return { lab, plot: out };
+  };
+  // Chain arrows: from the planned end of A to the (estimated) start of B.
+  const chains = rows.filter((r) => r.m.after != null && rowOf.has(r.m.after)).map((r) => {
+    const a = rowOf.get(r.m.after);
+    const xa = xc(a.end ?? now), xb = xc(r.start ?? r.m.started ?? a.end ?? now);
+    const ya = a.y + a.h / 2, yb = r.y + PL_HEAD / 2 + 4;
+    const mid = (ya + yb) / 2;
+    return html`<path class="pl-chain" marker-end="url(#plArrow)" d=${`M${xa} ${ya} C${xa + 30} ${mid} ${xb - 30} ${mid} ${xb} ${yb}`}><title>${a.m.name} → ${r.m.name} (${t(`link.on.${r.m.after_on}`)})</title></path>`;
+  });
+  const drawn = rows.map(rowSvg);
+  const legend = [['pl-lg wait', 'pl.waiting'], ['pl-lg ground', 'pl.lg.ground'], ['pl-lg transit', 'pl.lg.transit'], ['pl-lg tot', 'pl.lg.tot'], ['pl-lg back', 'pl.lg.back'], ['pl-lg fire', 'pl.lg.fire'], ['pl-lg chain', 'pl.lg.chain'], ['pl-lg late', 'pl.lg.late'], ['pl-lg conflict', 'pl.lg.conflict']];
+  return html`<div class="pane" id="plan" ref=${box}>
+    <div class="hd"><b>${t('panel.plan')}</b><span>${ST.ui.ares ? t('pl.ares') : t('pl.own')} · ${fmtDtg(now)}</span></div>
+    <div class="tools"><span class="lab">${t('pl.span')}</span><span class="seg">${PL_SPANS.map((s) => html`<button class=${span === s ? 'on' : ''} onClick=${() => setSpan(s)}>${s} h</button>`)}</span>
+      <span class="seg"><button onClick=${() => shift(-1)} title=${t('pl.earlier')}>◀</button><button class=${from == null ? 'on' : ''} onClick=${() => setFrom(null)}>${t('pl.now')}</button><button onClick=${() => shift(1)} title=${t('pl.later')}>▶</button></span>
+      <span class="hint">${t('pl.zoom_hint')}</span></div>
+    ${v.missions.length ? html`<svg class="plsvg" width=${w} height=${H} onWheel=${wheel}>
+      <defs><pattern id="plHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="pl-hbg" /><line x1="0" y1="0" x2="0" y2="6" class="pl-hl" /></pattern>
+        <marker id="plArrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="pl-arrowhead" /></marker>
+        <clipPath id="plClip"><rect x=${PL_LABEL} y="0" width=${plotW} height=${H} /></clipPath></defs>
+      ${drawn.map((d) => html`<g>${d.lab}</g>`)}
+      <g clip-path="url(#plClip)">
+        ${marks.map((k) => html`<line class="pl-grid" x1=${x(k)} x2=${x(k)} y1=${PL_AXIS - 6} y2=${H} />`)}
+        ${drawn.map((d) => html`<g>${d.plot}</g>`)}
+        ${chains}
+        ${now >= t0 && now <= t1 ? html`<line class="pl-now" x1=${x(now)} x2=${x(now)} y1=${PL_AXIS - 8} y2=${H} />` : ''}
+      </g>
+      <line class="pl-sep" x1=${PL_LABEL} x2=${PL_LABEL} y1="0" y2=${H} />
+      ${marks.map((k) => html`<text class="pl-axis" x=${x(k)} y="16" text-anchor="middle">${fmtHm(k)}</text>`)}
+      ${now >= t0 && now <= t1 ? html`<text class="pl-axis now" x=${x(now) + 3} y=${PL_AXIS - 1}>${t('pl.now')}</text>` : ''}
+      <text class="pl-axis" x="8" y="16">${t('pl.mission')}</text>
+    </svg>` : html`<div class="empty">${t('pl.none')}</div>`}
+    <div class="plfoot">
+      <div class="plleg">${legend.map(([c, k]) => html`<span><i class=${c}></i>${t(k)}</span>`)}</div>
+      <div class="lab">${t('pl.conflicts')}</div>
+      ${v.conflicts.length ? v.conflicts.map((c) => html`<div class="plc">${t('pl.conflict', c.name, mname(c.a), mname(c.b), fmtHm(c.from), fmtHm(c.to))}</div>`) : html`<div class="hint">${t('pl.no_conflict')}</div>`}
+      <div class="hint tank">${t('pl.tankers')}</div>
+    </div></div>`;
+}
+
 // ---- Options (lot P9.9, screen S-08) -----------------------------------------------------------
 const OPT_KEYS = ['view:ares', 'time:play', 'time:faster', 'time:slower', 'game:save', 'game:load', 'help:palette', 'panel:dbsheet', 'panel:card', 'panel:contacts', 'panel:journal',
   'panel:ai', 'panel:oob', 'panel:table', 'panel:todo', 'panel:missions', 'cmd:mission', 'panel:why', 'panel:doctrine', 'panel:losses',
@@ -1041,6 +1309,36 @@ function edLinks(d, m, i, change, nbr, sel) {
     ${sel('link.cancel_with', m.cancel_with || '', [['', t('link.none')], ...keep(m.cancel_with), ...same], (v) => set('cancel_with', v))}
     <label class="f" title=${t('link.coord_hint')}><span>${t('link.coord')}</span><input list=${dl} value=${m.coord || ''} onChange=${(e) => set('coord', e.target.value.trim())} />
       <datalist id=${dl}>${groups.map((g) => html`<option value=${g} />`)}</datalist></label>`;
+}
+
+/** Series 1: planning of a scenario mission (keys flight_size, min_launch, tot_min). Zero or
+ *  empty takes the key off; a negative value is kept so that the live checks show it. */
+const ED_STRIKE = ['frappe', 'suppression'];
+function edPlan(m, i, change, nbr) {
+  const set = (k, v) => change((x) => { const y = x.mission[i]; if (v == null || v === 0 || Number.isNaN(v)) delete y[k]; else y[k] = k === 'tot_min' ? v : Math.round(v); });
+  const air = MIS_AIR.includes(m.kind) || m.kind === 'reconnaissance';
+  const strike = ED_STRIKE.includes(m.kind);
+  if (!air && m.flight_size == null && m.min_launch == null && m.tot_min == null) return null;
+  return html`<div class="lab sect wide">${t('ed.strike_plan')}</div>
+    ${air || m.flight_size != null ? nbr('ed.flight_size', m.flight_size ?? null, (v) => set('flight_size', v)) : null}
+    ${air || m.min_launch != null ? nbr('ed.min_launch', m.min_launch ?? null, (v) => set('min_launch', v)) : null}
+    ${strike || m.tot_min != null ? html`<label class="f" title=${t('sp.tot_hint')}><span>${t('ed.tot_min')}</span><input type="number" step="1" value=${m.tot_min ?? ''} onChange=${(e) => { const v = e.target.value === '' ? null : Number(e.target.value); change((x) => { if (v == null || Number.isNaN(v)) delete x.mission[i].tot_min; else x.mission[i].tot_min = v; }); }} /></label>` : null}`;
+}
+
+/** Series 1: coordination groups with a chosen time on target ([[coord_group]] side, name, tot_min). */
+function edGroups(d, change, sel) {
+  const list = d.coord_group || [];
+  const names = (side) => [...new Set((d.mission || []).filter((x) => sideOf(x.side) === side && x.coord).map((x) => x.coord))];
+  const setG = (i, f) => change((x) => { f(x.coord_group[i]); });
+  return html`<div class="lab sect">${t('ed.coord_groups')}<button class="mini" onClick=${() => change((x) => { const used = names(0).filter((n) => !(x.coord_group || []).some((g) => g.name === n)); (x.coord_group ||= []).push({ side: 'blue', name: used[0] || 'alpha', tot_min: 60 }); })}>${t('ed.add')}</button></div>
+    <p class="hint edg-hint">${t('ed.group_hint')}</p>
+    ${list.length ? list.map((g, i) => html`<div class="grid edgroup">
+        ${sel('ed.side', sideOf(g.side) ? 'red' : 'blue', [['blue', t('side.blue')], ['red', t('side.red')]], (v) => setG(i, (y) => { y.side = v; }))}
+        <label class="f"><span>${t('ed.group_name')}</span><input list=${`edgg${i}`} value=${g.name || ''} onChange=${(e) => setG(i, (y) => { y.name = e.target.value.trim(); })} />
+          <datalist id=${`edgg${i}`}>${names(sideOf(g.side)).map((n) => html`<option value=${n} />`)}</datalist></label>
+        <label class="f"><span>${t('ed.group_tot')}</span><input type="number" step="1" value=${g.tot_min ?? ''} onChange=${(e) => setG(i, (y) => { y.tot_min = Number(e.target.value) || 0; })} /></label>
+        <button class="mini del" title=${t('ed.delete')} onClick=${() => change((x) => { x.coord_group.splice(i, 1); if (!x.coord_group.length) delete x.coord_group; })}>✕</button></div>`)
+      : html`<div class="empty">${t('ed.no_group')}</div>`}`;
 }
 
 const ED_TABS = [['general', 'ed.tab_general'], ['forces', 'ed.tab_forces'], ['map', 'ed.tab_map'], ['objectives', 'ed.tab_objectives'], ['missions', 'ed.tab_missions'], ['timeline', 'ed.tab_timeline'], ['command', 'ed.tab_command'], ['file', 'ed.tab_file']];
@@ -1808,10 +2106,12 @@ function Editor() {
           <span class="f wide"><span>${t('ed.units')}</span><span class="row wrap">${unitLabels(d, sideOf(m.side)).map((n) => html`<label class="ck"><input type="checkbox" checked=${(m.units || []).includes(n)} onChange=${(e) => change((x) => { const l = new Set(x.mission[i].units || []); if (e.target.checked) l.add(n); else l.delete(n); x.mission[i].units = [...l]; })} />${n}</label>`)}</span></span>
           ${nbr('ed.delay', m.delay_min || null, (v) => change((x) => { if (v > 0) x.mission[i].delay_min = v; else delete x.mission[i].delay_min; }))}
           ${edLinks(d, m, i, change, nbr, sel)}
+          ${edPlan(m, i, change, nbr)}
         </div>` : null}`;
     });
     body = html`<div class="lab sect">${t('ed.missions')}<button class="mini" onClick=${() => change((x) => { (x.mission ||= []).push({ side: 'blue', name: `M-${(x.mission || []).length + 1}`, kind: 'patrouille-aerienne', zone: null, units: [], domains: [] }); setOpen(`mission:${x.mission.length - 1}`); })}>${t('ed.add')}</button></div>
-      ${rows.length ? rows : html`<div class="empty">${t('ed.no_mission')}</div>`}`;
+      ${rows.length ? rows : html`<div class="empty">${t('ed.no_mission')}</div>`}
+      ${edGroups(d, change, sel)}`;
   } else if (tab === 'command') {
     const aiOf = (side) => (d.ai || []).find((a) => sideOf(a.side) === side);
     const setAi = (side, f) => change((x) => {
@@ -2884,6 +3184,7 @@ async function start() {
     case 'table': render(html`<${TableView} />`, root); break;
     case 'todo': render(html`<${Todo} />`, root); break;
     case 'missions': render(html`<${Missions} />`, root); break;
+    case 'plan': render(html`<${Plan} />`, root); break;
     case 'why': render(html`<${Why} />`, root); break;
     case 'doctrine': render(html`<${Doctrine} />`, root); break;
     case 'losses': render(html`<${Losses} />`, root); break;

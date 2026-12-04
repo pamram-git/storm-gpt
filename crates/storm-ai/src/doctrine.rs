@@ -28,6 +28,20 @@ pub struct DoctrineParams {
     /// chained after it.
     #[serde(default)]
     pub strike_after_sead_min: f64,
+    /// Series 1 (point 7.16): aircraft per flight of the strike and SEAD missions (0: no flights),
+    /// and aircraft available before any of them takes off (0: no threshold).
+    #[serde(default)]
+    pub strike_flight_size: u8,
+    #[serde(default)]
+    pub strike_min_launch: u8,
+    /// Series 1 (point 7.15): the side's ships, submarines and ground launchers with long-range
+    /// weapons join its strikes, firing from where they are (same coordination group).
+    #[serde(default)]
+    pub launcher_strikes: bool,
+    /// Series 1 (point 7.14): a package of aircraft and launchers gets a time on target this many
+    /// minutes after the farthest aircraft could be there (0: no time on target chosen).
+    #[serde(default)]
+    pub package_tot_margin_min: f64,
 }
 
 const NATO: &str = include_str!("../../../data/doctrines/otan.toml");

@@ -2573,6 +2573,8 @@ function doMenu(id) {
   // The missions window also holds the objectives (lot P9.4).
   if (id === 'panel:objectives' || id === 'cmd:mission' || id === 'cmd:objectives') { openPanel('missions'); return; }
   if (id === 'cmd:doctrine') { openPanel('doctrine'); return; }
+  // Series 1 (point 7.17): the chronological plan of the missions.
+  if (id === 'cmd:plan') { openPanel('plan'); return; }
   // F5 (AI decisions): the window, and Ares mode behind its access code when it is off.
   if (id === 'panel:ai') { openPanel('ai'); if (!aresOn()) requestAres(); return; }
   // Lot D3: Ctrl+I puts the base sheet window in search mode.

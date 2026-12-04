@@ -28,6 +28,7 @@ pub mod motion;
 pub mod save;
 pub mod sense;
 pub mod shapes;
+pub mod strikes;
 pub mod space;
 pub mod intel;
 pub mod gnss;
@@ -267,6 +268,13 @@ pub enum Command {
     /// `Engine::coord_group`: journaled so that a replay rebuilds the same names. The name is
     /// UTF-8, padded with zeros (see `missions::coord_name_bytes`). Appended last.
     DefineCoordGroup { side: u8, name: [u8; 32] },
+    /// Planning of a mission (series 1, points 7.14 and 7.16): aircraft per flight, aircraft
+    /// available before any takes off, chosen time on target; see `Engine::set_strike_plan`.
+    /// Planning at the headquarters: no order delay. Appended last.
+    SetStrikePlan { id: u32, plan: strikes::StrikePlanning },
+    /// Chosen time on target of a coordination group (point 7.14), None to take it off; see
+    /// `Engine::set_group_tot`. Appended last.
+    SetGroupTot { group: u32, tot: Option<Tick> },
 }
 
 impl Command {
@@ -284,7 +292,8 @@ impl Command {
             | Command::DefineMission { .. } | Command::DefineResupply { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. }
             | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatCancel { .. }
             | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
-            | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. } => UnitId(u32::MAX),
+            | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
+            | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } => UnitId(u32::MAX),
             Command::SetWeaponDoctrine { unit, .. } => unit.unwrap_or(UnitId(u32::MAX)),
         }
     }
@@ -423,6 +432,7 @@ impl Engine {
         world.insert_resource(Orders::default());
         world.insert_resource(ai::AiData::default());
         world.insert_resource(missions::Plans::default());
+        world.insert_resource(strikes::StrikePlans::default());
         world.insert_resource(Stats::default());
         world.insert_resource(AirModels::default());
         world.insert_resource(SeaModels::default());
@@ -1501,6 +1511,12 @@ impl Engine {
         if let Command::SetMissionLinks { id, links } = c {
             return self.set_mission_links(id, links).is_ok();
         }
+        if let Command::SetStrikePlan { id, plan } = c {
+            return self.set_strike_plan(id, plan).is_ok();
+        }
+        if let Command::SetGroupTot { group, tot } = c {
+            return self.set_group_tot(group, tot).is_ok();
+        }
         if let Command::DefineCoordGroup { side, name } = c {
             let name = missions::coord_name_str(&name);
             if name.is_empty() { return false; }
@@ -1929,6 +1945,15 @@ impl Engine {
                 f.add(u64::from_le_bytes(w));
             }
         }
+        // Strike planning (series 1), only once there is some.
+        let sp = self.world.resource::<strikes::StrikePlans>();
+        if !sp.is_empty() {
+            for b in bincode::serialize(sp).expect("strike plans serialise").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
         for u in &self.world.resource::<OffRoad>().0 { f.add(u64::from(u.0) | 1 << 40); }
         let r = *self.world.resource::<comms::Realism>();
         if r != comms::Realism::default() { f.add(0x5245_414c ^ r.nets as u64); }
@@ -1994,7 +2019,8 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::LayMines { .. } | Command::Replenish { .. } | Command::Dip { .. }
         | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatTarget { .. } | Command::AsatCancel { .. }
         | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
-        | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetWeaponDoctrine { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. } => {} // applied by `exec`
+        | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetWeaponDoctrine { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
+        | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);

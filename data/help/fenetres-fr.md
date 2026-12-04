@@ -24,7 +24,8 @@ Les autres servent quand on en a besoin. Le menu **Fenêtres** les liste toutes 
 | Bilan des pertes | F12 | Pertes subies et infligées, munitions dépensées |
 | Espace (satellites) | — | Les satellites, la frise de leurs passages au-dessus du théâtre (voir l'aide « Espace et satellites ») |
 | Géopolitique et cyber | Maj + F12 | Échelle d'escalade, jauges, décisions, opérations cyber (voir l'aide « Géopolitique et cyber ») |
-| Missions | F11 | Créer une mission en dessinant sa zone sur la carte (Ctrl + F11), suivre les missions en cours |
+| Missions | F11 | Créer une mission en dessinant sa zone sur la carte (Ctrl + F11), suivre les missions en cours ; planifier une frappe : avions par patrouille, avions prêts avant départ, heure sur l'objectif de la mission ou de son groupe de coordination, lanceurs (navires, sous-marins, lanceurs terrestres) avec leur heure de tir |
+| Plan des missions | — | Chronologie en lecture seule (menus **Fenêtres** et **Commandement**, palette Ctrl + K) : une ligne par mission, attente au sol, départ, transit, heure sur l'objectif et retour de chaque patrouille, tirs des lanceurs et arrivée des munitions, enchaînements (flèches), groupes de coordination (couleur), retards en ambre, appareil prévu deux fois en rouge. De maintenant à + 6 h par défaut ; 1 h à 24 h, Ctrl + molette pour zoomer, Maj + molette pour se déplacer dans le temps. En mode Ares, toutes les forces. Les ravitailleurs en vol ne sont pas encore modélisés |
 | Objectifs et phases | — | Les objectifs du scénario et leur état |
 | Doctrine et ROE | Ctrl + F9 | Règles d'engagement et émissions, par camp, mission, formation |
 | Raisonnement de l'unité | Maj + F10 | Pourquoi l'unité sélectionnée fait ce qu'elle fait (« Pourquoi ? ») |

@@ -343,7 +343,7 @@ impl Plans {
 }
 
 /// Speeds of the missions (m/s): fast transit of aircraft, cruise of ships, patrol of submarine hunters.
-const AIR_TRANSIT: f64 = 250.0;
+pub const AIR_TRANSIT: f64 = 250.0;
 const AIR_PATROL: f64 = 220.0;
 const SEA_CRUISE: f64 = 9.0;
 const ASW_SPEED: f64 = 5.0;
@@ -532,7 +532,10 @@ impl Engine {
             let mut ready: Vec<(usize, UnitId, f64, f64)> = Vec::new();
             for (k, m) in ms.iter().enumerate() {
                 let zone = m.kind.zone().expect("strike or SEAD");
+                // Series 1: aircraft the planning still holds wait (7.14, 7.16).
+                let gated = self.gated(m);
                 for (id, _) in m.legs.iter().filter(|(_, l)| l.stage == 0) {
+                    if gated.contains(id) { continue; }
                     let Some(u) = self.unit(*id).filter(|u| u.alive) else { continue };
                     if !matches!(u.motion, Motion::Air(_)) || matches!(u.task, Task::Grounded { .. }) || u.task == Task::ReturnToBase { continue; }
                     ready.push((k, u.id, (zone.dist(u.lat, u.lon) - zone.radius).max(0.0), u.max_speed));
@@ -541,9 +544,11 @@ impl Engine {
             if ready.is_empty() { continue; }
             let transit = |v: f64| AIR_TRANSIT.min(v);
             let need = ready.iter().map(|&(_, _, d, v)| d / transit(v)).fold(0.0, f64::max);
-            let kept = self.world.resource::<Plans>().coord_tot.get(&g).copied().filter(|x| *x > t);
+            // Series 1 (7.14): a time on target chosen for the group comes first (past: full speed).
+            let chosen = self.group_tot(g);
+            let kept = chosen.or_else(|| self.world.resource::<Plans>().coord_tot.get(&g).copied().filter(|x| *x > t));
             let tot = match kept {
-                Some(x) => (x.0 - t.0) as f64 * crate::time::TICK_S,
+                Some(x) => x.0.saturating_sub(t.0) as f64 * crate::time::TICK_S,
                 None => {
                     let at = Tick(t.0 + (need / crate::time::TICK_S).round() as u64);
                     self.world.resource_mut::<Plans>().coord_tot.insert(g, at);
@@ -646,6 +651,8 @@ impl Engine {
         // The mission's emission posture, if it has one, reaches the unit that joins it (lot P9.5).
         if let Some(mid) = mission && let Some(&e) = self.world.resource::<super::sense::LevelEmcon>().missions.get(&mid) { self.apply_emcon(unit, e); }
         if waiting { self.hold(unit, t); }
+        // Series 1 (7.14, 7.16): an aircraft joining a planned mission waits on the ground for its release.
+        if let Some(mid) = mission && !waiting { self.plan_hold(unit, mid, t); }
         true
     }
 
@@ -725,6 +732,8 @@ impl Engine {
         }
         // Point 7.4: links (cancellations, chains), then the coordination groups.
         self.run_links(t);
+        // Series 1: holds and releases of the planned missions' aircraft.
+        self.run_strike_plans(t);
         self.coordinate_groups(t);
         let ids: Vec<u32> = self.world.resource::<Plans>().missions.iter().filter(|(_, m)| m.state == MissionState::Active).map(|(id, _)| *id).collect();
         for id in ids { self.run_mission(id, t); }
@@ -736,17 +745,30 @@ impl Engine {
         // Units lost leave the mission.
         legs.retain(|uid, _| self.unit(*uid).is_some_and(|u| u.alive));
         let mut orders: Vec<Command> = Vec::new();
-        let ground: Vec<Unit> = legs.keys().filter_map(|i| self.unit(*i)).filter(|u| matches!(u.motion, Motion::Ground(_))).collect();
+        // Series 1 (7.15): ships, submarines and ground units with long-range weapons in a strike or
+        // SEAD fire from where they are, at the time that brings their rounds on target.
+        let launchers: std::collections::BTreeSet<UnitId> = match &m.kind {
+            MissionKind::Strike { domains, .. } => legs.keys().copied().filter(|u| self.is_strike_launcher(*u, *domains)).collect(),
+            MissionKind::Sead { .. } => legs.keys().copied().filter(|u| self.is_strike_launcher(*u, SURFACE | LAND)).collect(),
+            _ => Default::default(),
+        };
+        if !launchers.is_empty() { self.run_launchers(&m, &mut legs, &launchers, t); }
+        let ground: Vec<Unit> = legs.keys().filter(|i| !launchers.contains(i)).filter_map(|i| self.unit(*i)).filter(|u| matches!(u.motion, Motion::Ground(_))).collect();
         if let MissionKind::Resupply { .. } = m.kind {
             // Lot P10.98: transport aircraft carrying the mission's manifest between two bases.
             for (uid, leg) in legs.iter_mut() { self.resupply_step(id, m.kind, *uid, leg, t, &mut orders); }
         } else {
-            self.coordinate_strike(&m, &mut legs, t, &mut orders);
+            // Series 1 (7.14, 7.16): aircraft the planning still holds do not leave.
+            let gated = self.gated(&m);
+            let computed = self.coordinate_strike(&m, &mut legs, t, &mut orders, &gated);
+            if let Some(x) = computed && !launchers.is_empty() { self.note_strike_tot(id, x); }
             for (uid, leg) in legs.iter_mut() {
+                if launchers.contains(uid) || gated.contains(uid) { continue; }
                 let u = self.unit(*uid).expect("alive");
                 if matches!(u.motion, Motion::Ground(_)) { continue; }
                 self.steer(&m, &u, leg, t, &mut orders);
             }
+            self.tot_trim(&m, &legs, t, &mut orders);
         }
         if !ground.is_empty() { self.steer_ground(&m, &ground, &mut legs, t, &mut orders); }
         for c in orders { self.exec(t, c); }
@@ -774,28 +796,35 @@ impl Engine {
     /// together. The aircraft starting their transit in the same second share one time on target at
     /// the edge of the zone, that of the farthest at transit speed; the nearer ones fly slower (down
     /// to 60 % of transit speed), so that their weapons reach the defences at the same time.
-    fn coordinate_strike(&self, m: &MissionRec, legs: &mut BTreeMap<UnitId, Leg>, t: Tick, out: &mut Vec<Command>) {
+    ///
+    /// Series 1 (7.14): with a time on target chosen for the mission, each aircraft starting its
+    /// transit aims at it (alone too). Returns the time on target set, if any.
+    fn coordinate_strike(&self, m: &MissionRec, legs: &mut BTreeMap<UnitId, Leg>, t: Tick, out: &mut Vec<Command>, gated: &std::collections::BTreeSet<UnitId>) -> Option<Tick> {
         let (zone, alt, domains) = match &m.kind {
             MissionKind::Strike { zone, domains, alt } => (zone, *alt, *domains),
             MissionKind::Sead { zone, alt } => (zone, *alt, SURFACE | LAND),
-            _ => return,
+            _ => return None,
         };
         // Point 7.4: a mission of a coordination group is coordinated with its group.
-        if m.links.coord.is_some() { return; }
-        let ready: Vec<(UnitId, f64, f64)> = legs.iter().filter(|(_, l)| l.stage == 0).filter_map(|(id, _)| self.unit(*id))
+        if m.links.coord.is_some() { return None; }
+        let ready: Vec<(UnitId, f64, f64)> = legs.iter().filter(|(id, l)| l.stage == 0 && !gated.contains(id)).filter_map(|(id, _)| self.unit(*id))
             .filter(|u| matches!(u.motion, Motion::Air(_)) && !matches!(u.task, Task::Grounded { .. }) && u.task != Task::ReturnToBase)
             .map(|u| (u.id, (zone.dist(u.lat, u.lon) - zone.radius).max(0.0), u.max_speed)).collect();
-        if ready.len() < 2 { return; }
         let transit = |v: f64| AIR_TRANSIT.min(v);
-        let tot = ready.iter().map(|&(_, d, v)| d / transit(v)).fold(0.0, f64::max);
-        if tot <= 0.0 { return; }
+        let chosen = self.chosen_tot(m.id);
+        if chosen.is_none() && ready.len() < 2 { return None; }
+        if ready.is_empty() { return None; }
+        let need = ready.iter().map(|&(_, d, v)| d / transit(v)).fold(0.0, f64::max);
+        let tot = match chosen { Some(x) => x.0.saturating_sub(t.0) as f64 * crate::time::TICK_S, None => need };
+        if chosen.is_none() && tot <= 0.0 { return None; }
         for (id, d, v) in ready {
-            let spd = (d / tot).clamp(transit(v) * 0.6, transit(v));
+            let spd = if tot > 0.0 { (d / tot).clamp(transit(v) * 0.6, transit(v)) } else { transit(v) };
             out.push(Command::SetAltitude { unit: id, alt });
             out.push(Command::SetRoe { unit: id, level: super::weapons::RoeLevel::Free });
             out.push(Command::Goto { unit: id, lat: zone.lat, lon: zone.lon, speed: spd });
             if let Some(l) = legs.get_mut(&id) { *l = Leg { stage: 1, since: t, wp: l.wp, rounds: self.rounds_for(id, domains) }; }
         }
+        Some(chosen.unwrap_or(Tick(t.0 + (need / crate::time::TICK_S).round() as u64)))
     }
 
     /// One aircraft, ship or submarine of a mission.

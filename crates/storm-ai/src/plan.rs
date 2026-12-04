@@ -19,7 +19,8 @@ use crate::situation::{dist, dom_index, Situation};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use storm_core::engine::ai::{Level, SideView, Thought};
-use storm_core::engine::missions::{ChainLink, LinkOn, MissionKind, MissionLinks, MissionRec, MissionState, ObjectiveKind, Zone};
+use storm_core::engine::missions::{ChainLink, LinkOn, MissionKind, MissionLinks, MissionRec, MissionState, ObjectiveKind, Zone, AIR_TRANSIT};
+use storm_core::engine::strikes::{StrikePlanning, TAKEOFF_S};
 use storm_core::engine::sense::{AIR, LAND, SUBSURFACE, SURFACE};
 use storm_core::engine::{Command, Motion, Task, UnitId};
 use storm_core::time::{Tick, TICK_S};
@@ -86,6 +87,9 @@ fn score(s: &Sector, sit: &Situation, tu: &Tuning) -> f64 {
 }
 
 fn secs(t: Tick) -> f64 { t.0 as f64 * TICK_S }
+
+/// Most long-range launchers the AI puts in one strike (series 1, point 7.15).
+const LAUNCHERS_MAX: usize = 4;
 
 /// What kind of unit a friend is for planning.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -257,6 +261,20 @@ impl Staff {
                 let air_def = sit.threat(m.zone.lat, m.zone.lon, AIR) > 0;
                 if tu.d.sead_first && air_def { want.push((format!("sead:{}", m.objective), MissionKind::Sead { zone: around(&m.zone), alt: tu.d.strike_alt }, Vec::new(), tu.d.sead_size)); }
                 want.push((format!("strk:{}", m.objective), MissionKind::Strike { zone: around(&m.zone), domains: m.domains & (SURFACE | LAND), alt: tu.d.strike_alt }, Vec::new(), tu.d.strike_size));
+                // Series 1 (point 7.15): the free ships, submarines and ground launchers whose
+                // long-range weapons reach the sector join the strike, firing from where they are.
+                if tu.d.launcher_strikes {
+                    let doms = m.domains & (SURFACE | LAND);
+                    let z = around(&m.zone);
+                    let mut lr: Vec<(f64, UnitId)> = free.iter().filter(|id| !matches!(own[id].motion, Motion::Air(_))).filter_map(|id| {
+                        let r = view.strike_reach(*id, doms);
+                        let d = z.dist(own[id].lat, own[id].lon);
+                        (r > 0.0 && d <= r).then_some((d, *id))
+                    }).collect();
+                    lr.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+                    let units: Vec<UnitId> = lr.into_iter().take(LAUNCHERS_MAX).map(|x| x.1).collect();
+                    if !units.is_empty() { let n = units.len(); want.push((format!("lr:{}", m.objective), MissionKind::Strike { zone: z, domains: doms, alt: tu.d.strike_alt }, units, n)); }
+                }
                 if tu.d.escort_strikes && enemy_air { want.push((format!("esc:{}", m.objective), MissionKind::Escort { lead: 0 }, Vec::new(), tu.d.escort_size)); }
             }
         }
@@ -294,7 +312,7 @@ impl Staff {
             let open = missions.get(&mid).is_some_and(|m| matches!(m.state, MissionState::Active | MissionState::Waiting));
             // A strike under way is left to finish (it ends by itself when it finds nothing), and
             // so is a strike package waiting for its suppression.
-            if active && ["strk:", "sead:", "esc:", "opp:"].iter().any(|p| k.starts_with(p)) { continue; }
+            if active && ["strk:", "sead:", "esc:", "opp:", "lr:"].iter().any(|p| k.starts_with(p)) { continue; }
             self.tasks.remove(&k);
             if open {
                 th.cancel.push(mid);
@@ -318,11 +336,23 @@ impl Staff {
         let mut names: BTreeMap<u32, String> = BTreeMap::new();
         let mut packages: BTreeMap<(u32, Option<u32>), Vec<u32>> = BTreeMap::new();
         let mut escorts: Vec<(u32, u32)> = Vec::new();
+        // Series 1: aircraft of the strike and SEAD missions made now, the long-range launcher
+        // missions made now, strikes made earlier joining a package of launchers.
+        let mut chosen_of: BTreeMap<u32, Vec<UnitId>> = BTreeMap::new();
+        let mut lr_ids: BTreeSet<u32> = BTreeSet::new();
+        let mut extra: Vec<((u32, Option<u32>), u32)> = Vec::new();
         let sector_of = |key: &str| -> Option<u32> { key.split(':').nth(1).and_then(|o| o.parse().ok()) };
         for (key, kind, units, size) in want {
             let current = self.tasks.get(&key).and_then(|m| missions.get(m));
             if current.is_some_and(|m| live(m)) {
                 let id = self.tasks[&key];
+                // Series 1: a launch threshold no longer within reach (aircraft lost while waiting) is lowered.
+                let p = view.strike_plan(id);
+                let alive = current.map_or(0, |m| m.legs.keys().filter(|u| own.get(u).is_some_and(|x| matches!(x.motion, Motion::Air(_)))).count());
+                if p.min_launch as usize > alive && alive > 0 && current.is_some_and(|m| m.state == MissionState::Active) {
+                    th.plans.push((id, StrikePlanning { min_launch: alive as u8, ..p }));
+                    th.decisions.push((Level::Operational, msg("ai.min_launch_lowered", &[&current.map_or(String::new(), |m| m.name.clone()), &alive])));
+                }
                 if key.starts_with("strk:") { strike_id.insert(sector_of(&key).unwrap_or(0), id); }
                 if key.starts_with("sead:") { sead_id.insert(sector_of(&key).unwrap_or(0), id); }
                 continue;
@@ -405,6 +435,18 @@ impl Staff {
                 links.cancel_with = Some(sead);
                 th.decisions.push((Level::Operational, msg("ai.link_after_sead", &[&name, &name_of(sead), &format!("{:.0}", tu.d.strike_after_sead_min)])));
             }
+            // Series 1 (point 7.15): the launchers follow the strike of their sector (its chain).
+            if key.starts_with("lr:") && let Some(o) = sector_of(&key) && let Some(&sid) = strike_id.get(&o) {
+                let sl = new_links.get(&sid).copied().or_else(|| missions.get(&sid).map(|x| x.links)).unwrap_or_default();
+                if let Some(a) = sl.after { links.after = Some(a); links.cancel_with = sl.cancel_with; }
+                if !names.contains_key(&sid) { extra.push(((o, links.after.map(|a| a.mission)), sid)); }
+                th.decisions.push((Level::Operational, msg("ai.launchers", &[&name, &chosen.len(), &name_of(sid)])));
+                lr_ids.insert(id);
+            } else if key.starts_with("lr:") {
+                let sector = sectors.iter().find(|s| sector_of(&key) == Some(s.objective)).map_or(String::new(), |s| s.name.clone());
+                th.decisions.push((Level::Operational, msg("ai.launchers_alone", &[&name, &chosen.len(), &sector])));
+                lr_ids.insert(id);
+            }
             // An escort waits with its lead (it would end at once with a lead not yet started).
             if let MissionKind::Escort { lead } = kind {
                 let waits = new_links.get(&lead).and_then(|l| l.after)
@@ -423,6 +465,17 @@ impl Staff {
                 if let Some(o) = sector { packages.entry((o, links.after.map(|a| a.mission))).or_default().push(id); }
             }
             if !links.is_empty() { th.links.push((id, links)); new_links.insert(id, links); }
+            // Series 1 (point 7.16): the doctrine's flights and launch threshold for the aircraft
+            // of a strike or SEAD (the threshold never above the aircraft chosen).
+            let n_air = chosen.iter().filter(|u| matches!(own[u].motion, Motion::Air(_))).count();
+            if matches!(kind, MissionKind::Strike { .. } | MissionKind::Sead { .. }) && n_air >= 2 {
+                let p = StrikePlanning { flight_size: tu.d.strike_flight_size, min_launch: tu.d.strike_min_launch.min(n_air as u8), tot: None };
+                if !p.is_empty() {
+                    th.plans.push((id, p));
+                    th.decisions.push((Level::Operational, msg("ai.flights", &[&name, &p.flight_size, &p.min_launch])));
+                }
+                chosen_of.insert(id, chosen.clone());
+            }
             names.insert(id, name.clone());
             th.missions.push((id, name, kind));
             for u in &chosen {
@@ -433,14 +486,35 @@ impl Staff {
         }
         // ---- Coordination groups (point 7.4): one per sector, named after it; the escort of a
         // coordinated strike joins its group.
-        for ((o, _), ids) in packages.iter().filter(|(_, ids)| ids.len() >= 2) {
+        for (k, sid) in extra { let v = packages.entry(k).or_default(); if !v.contains(&sid) { v.push(sid); } }
+        for ((o, after), ids) in packages.iter().filter(|(_, ids)| ids.len() >= 2) {
             let Some(s) = sectors.iter().find(|s| s.objective == *o) else { continue };
             let group = format!("ia:{}", s.name);
             let mut members: Vec<u32> = ids.clone();
             members.extend(escorts.iter().filter(|(_, l)| ids.contains(l)).map(|(e, _)| *e));
             for m in &members { th.coord.push((*m, group.clone())); }
-            let list = members.iter().filter_map(|m| names.get(m).cloned()).collect::<Vec<_>>().join(", ");
+            let name_of = |m: &u32| names.get(m).cloned().or_else(|| missions.get(m).map(|x| x.name.clone()));
+            let list = members.iter().filter_map(name_of).collect::<Vec<_>>().join(", ");
             th.decisions.push((Level::Operational, msg("ai.link_coord", &[&group, &list])));
+            // Series 1 (point 7.14): a package with launchers and no chain gets a time on target:
+            // the farthest aircraft's transit, plus the doctrine's planning margin.
+            if after.is_none() && tu.d.package_tot_margin_min > 0.0 && ids.iter().any(|m| lr_ids.contains(m)) {
+                let mut need = 0.0f64;
+                for m in ids.iter().filter(|m| !lr_ids.contains(m)) {
+                    let Some(zone) = th.missions.iter().find(|x| x.0 == *m).and_then(|x| x.2.zone()).or_else(|| missions.get(m).and_then(|x| x.kind.zone())) else { continue };
+                    let us: Vec<UnitId> = chosen_of.get(m).cloned().or_else(|| missions.get(m).map(|x| x.legs.keys().copied().collect())).unwrap_or_default();
+                    for u in us.iter().filter_map(|u| own.get(u)).filter(|u| matches!(u.motion, Motion::Air(_))) {
+                        let d = (zone.dist(u.lat, u.lon) - zone.radius).max(0.0);
+                        let ground = if matches!(u.task, Task::Grounded { .. }) { TAKEOFF_S } else { 0.0 };
+                        need = need.max(d / AIR_TRANSIT.min(u.max_speed).max(1.0) + ground);
+                    }
+                }
+                if need > 0.0 {
+                    let tot = Tick(view.tick().0 + ((need + tu.d.package_tot_margin_min * 60.0) / TICK_S).round() as u64);
+                    th.group_tot.push((group.clone(), tot));
+                    th.decisions.push((Level::Operational, msg("ai.package_tot", &[&group, &format!("{:.0}", (need / 60.0) + tu.d.package_tot_margin_min), &format!("{:.0}", need / 60.0), &format!("{:.0}", tu.d.package_tot_margin_min)])));
+                }
+            }
         }
         // ---- Aircraft with nothing to do wait at their base (they would fly until dry).
         for id in free.iter() {

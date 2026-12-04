@@ -267,6 +267,27 @@ pub fn profile_range(p: &Params, r: &Reference, prof: &Profile, total: f64) -> f
     (x + r.v_target * s.t).min(total)
 }
 
+/// Time of flight (s) along the profile to a fixed target `total` metres away (point 7.15, the
+/// launch time of a coordinated strike), with the speed at arrival; None when the missile is spent
+/// or falls before. The same altitude commands as `profile_range`, the target standing still.
+pub fn profile_time(p: &Params, r: &Reference, prof: &Profile, total: f64) -> Option<(f64, f64)> {
+    let mut s = State { v: r.v_launch.max(1.0), gamma: r.gamma0, psi: 0.0, h: r.h_launch, t: 0.0, impulse: 0.0 };
+    let mut x = 0.0;
+    while s.t < T_MAX {
+        let to_go = total - x;
+        if to_go <= 0.0 { return Some((s.t, s.v)); }
+        let h_cmd = if to_go <= prof.terminal_range { prof.terminal_alt } else if prof.cruise_alt > 0.0 { prof.cruise_alt } else { r.h_target };
+        let a_v = if is_faller(p) { fall_command(&s) } else if is_glider(p) { glide_command(p, &s) } else { hold_altitude(&s, h_cmd) };
+        let (ns, dx) = step(p, &s, a_v, 0.0, DT);
+        // The last step is cut where the target is reached.
+        if dx >= to_go && dx > 0.0 { return Some((s.t + DT * to_go / dx, ns.v)); }
+        x += dx;
+        s = ns;
+        if s.h < 0.0 || spent(p, &s) { return None; }
+    }
+    None
+}
+
 /// Longest launch range along the profile at which the missile still reaches its target (m):
 /// the terminal run starts `terminal_range` before the target, wherever it is.
 pub fn reach(p: &Params, r: &Reference, prof: &Profile) -> f64 {

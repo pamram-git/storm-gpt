@@ -1814,7 +1814,9 @@ pub fn sim_log(sim: tauri::State<'_, Sim>, god: bool, max: Option<usize>) -> Res
         let max = max.unwrap_or(80);
         let mut out = storm_scenario::log::lines(e, &names, &pname, if god { None } else { Some(PLAYER_SIDE) }, max, lang());
         // Point 7.4: starts and linked cancellations of the missions, merged by time.
-        let links = mission_link_lines(e, if god { None } else { Some(PLAYER_SIDE) });
+        let mut links = mission_link_lines(e, if god { None } else { Some(PLAYER_SIDE) });
+        // Series 1: waits for aircraft, flights off, lateness, launches of the launchers.
+        links.extend(strike_lines(e, &names, if god { None } else { Some(PLAYER_SIDE) }));
         if !links.is_empty() {
             out.extend(links);
             out.sort_by_key(|l| l.tick);
@@ -2736,6 +2738,199 @@ pub fn sim_mission_links(sim: tauri::State<'_, Sim>, seq: u32, id: u32, after: O
     sim.send(Ctl::Order(seq, Command::SetMissionLinks { id, links }))
 }
 
+// ---- Strike planning (series 1: points 7.14, 7.15, 7.16, 7.17) ------------------------------------
+
+/// Ticks of a chosen time on target sent by the interface, checked against the clock.
+fn tot_tick(e: &Engine, tot: Option<u64>) -> Result<Option<storm_core::time::Tick>, String> {
+    match tot {
+        Some(x) if x < e.tick().0 => Err(t("plan.err_past", &[])),
+        Some(x) => Ok(Some(storm_core::time::Tick(x))),
+        None => Ok(None),
+    }
+}
+
+/// Whether a mission kind takes a chosen time on target and launchers (strike and SEAD).
+fn is_strike(k: &storm_core::engine::missions::MissionKind) -> bool {
+    matches!(k, storm_core::engine::missions::MissionKind::Strike { .. } | storm_core::engine::missions::MissionKind::Sead { .. })
+}
+
+/// Target domains (bits) of a strike or SEAD mission, for its launchers (point 7.15).
+fn strike_domains(k: &storm_core::engine::missions::MissionKind) -> u8 {
+    use storm_core::engine::sense::{LAND, SURFACE};
+    match k { storm_core::engine::missions::MissionKind::Strike { domains, .. } => *domains, _ => SURFACE | LAND }
+}
+
+/// Planning of a mission of the player (series 1): aircraft per flight (`flight_size`, 0: no
+/// flights), aircraft ready before any takes off (`min_launch`, 0: no threshold), chosen time on
+/// target (`tot`, a tick; strike and SEAD only). All empty takes the planning off. Sent as
+/// `Command::SetStrikePlan`, journaled; checked here first so that the player reads why it is refused.
+#[tauri::command(async)]
+pub fn sim_strike_plan(sim: tauri::State<'_, Sim>, seq: u32, id: u32, flight_size: Option<u32>, min_launch: Option<u32>, tot: Option<u64>) -> Result<(), String> {
+    use storm_core::engine::missions::MissionState as S;
+    let plan = sim.inspect(move |e| -> Result<storm_core::engine::strikes::StrikePlanning, String> {
+        let m = e.missions().get(&id).filter(|m| m.side == PLAYER_SIDE).ok_or_else(|| t("link.err_none", &[]))?;
+        let nm = crate::names::tx(&m.name);
+        if !matches!(m.state, S::Active | S::Waiting) { return Err(t("link.err_ended", &[&nm])); }
+        if tot.is_some() && !is_strike(&m.kind) { return Err(t("plan.err_tot_kind", &[&nm])); }
+        Ok(storm_core::engine::strikes::StrikePlanning { flight_size: flight_size.unwrap_or(0).min(48) as u8, min_launch: min_launch.unwrap_or(0).min(96) as u8, tot: tot_tick(e, tot)? })
+    })??;
+    sim.send(Ctl::Order(seq, Command::SetStrikePlan { id, plan }))
+}
+
+/// Chosen time on target of one of the player's coordination groups, by name (`tot` a tick, None
+/// to take it off). Sent as `Command::SetGroupTot`, journaled, checked here first.
+#[tauri::command(async)]
+pub fn sim_group_tot(sim: tauri::State<'_, Sim>, seq: u32, group: String, tot: Option<u64>) -> Result<(), String> {
+    let name = group.trim().to_string();
+    let (g, tot) = sim.inspect(move |e| -> Result<(u32, Option<storm_core::time::Tick>), String> {
+        let g = e.coord_groups().iter().find(|(_, c)| c.side == PLAYER_SIDE && c.name == name).map(|(&g, _)| g).ok_or_else(|| t("plan.err_group", &[&name]))?;
+        Ok((g, tot_tick(e, tot)?))
+    })??;
+    sim.send(Ctl::Order(seq, Command::SetGroupTot { group: g, tot }))
+}
+
+/// Planning of a mission as the Missions window shows it (series 1).
+#[derive(serde::Serialize)]
+pub struct StrikeView {
+    flight_size: u8,
+    min_launch: u8,
+    /// Chosen time on target of the mission itself and of its group (ticks).
+    tot: Option<u64>,
+    group_tot: Option<u64>,
+    /// Time on target in force (chosen, or computed by the departures) and whether it was chosen.
+    tot_force: Option<u64>,
+    tot_chosen: bool,
+    /// Expected lateness on the chosen time on target (ticks), when beyond the tolerance.
+    late: Option<u64>,
+    /// Aircraft still missing for the launch threshold.
+    missing: u8,
+}
+
+/// A planned launch of a launcher of a strike (point 7.15): times in ticks.
+#[derive(serde::Serialize)]
+pub struct LaunchView { unit: u32, name: String, contact: u32, weapon: String, rounds: u32, fire_at: Option<u64>, arrive: Option<u64>, fired: bool, refused: bool }
+
+fn launch_views(e: &Engine, names: &BTreeMap<u32, String>, s: &storm_core::engine::strikes::MissionSchedule) -> Vec<LaunchView> {
+    s.launches.iter().map(|l| LaunchView { unit: l.unit.0, name: names.get(&l.unit.0).cloned().unwrap_or_else(|| format!("#{}", l.unit.0)), contact: l.contact,
+        weapon: e.weapon_model(l.weapon).map(|m| crate::names::tx(&m.name)).unwrap_or_default(), rounds: l.rounds,
+        fire_at: l.fire_at.map(|x| x.0), arrive: l.arrive.map(|x| x.0), fired: l.fired, refused: l.refused }).collect()
+}
+
+fn strike_view(e: &Engine, m: &storm_core::engine::missions::MissionRec, sched: Option<&storm_core::engine::strikes::MissionSchedule>) -> StrikeView {
+    let p = e.strike_plan(m.id);
+    let force = e.mission_tot(m.id);
+    StrikeView { flight_size: p.flight_size, min_launch: p.min_launch, tot: p.tot.map(|x| x.0), group_tot: m.links.coord.and_then(|g| e.group_tot(g)).map(|x| x.0),
+        tot_force: force.map(|x| x.0 .0), tot_chosen: force.is_some_and(|x| x.1), late: e.tot_late(m.id).map(|x| x.0), missing: sched.map_or(0, |s| s.missing) }
+}
+
+/// Journal lines of the strike planning (series 1), for the missions of `viewer` (all in Ares):
+/// waits for aircraft, launch, flights off, lateness, launches of the launchers.
+fn strike_lines(e: &Engine, names: &BTreeMap<u32, String>, viewer: Option<u8>) -> Vec<storm_scenario::log::Line> {
+    use storm_core::engine::strikes::StrikeEventKind as K;
+    let ms = e.missions();
+    let name = |id: u32| ms.get(&id).map(|m| crate::names::tx(&m.name)).unwrap_or_else(|| format!("#{id}"));
+    let start = e.start();
+    let clock = |tk: u64| {
+        let s = (start + tk as f64 * TICK_S).floor() as i64;
+        let d = s.rem_euclid(86_400);
+        if start > 0.0 { format!("{:02}:{:02}:{:02}Z", d / 3600, d / 60 % 60, d % 60) } else { format!("{:02}:{:02}:{:02}", d / 3600, d / 60 % 60, d % 60) }
+    };
+    let span = |tk: u64| { let s = (tk as f64 * TICK_S).round() as u64; if s >= 60 { format!("{} min {:02} s", s / 60, s % 60) } else { format!("{s} s") } };
+    e.strike_events().iter().filter(|ev| ms.get(&ev.mission).is_some_and(|m| viewer.is_none_or(|v| m.side == v))).map(|ev| {
+        let nm = name(ev.mission);
+        let text = match ev.kind {
+            K::WaitingAircraft { have, need } => t("log.strike_waiting", &[&nm, &need.saturating_sub(have).to_string(), &have.to_string(), &need.to_string()]),
+            K::Launched { have } => t("log.strike_launched", &[&nm, &have.to_string()]),
+            K::FlightOff { flight, units } => t("log.strike_flight", &[&nm, &(flight + 1).to_string(), &units.to_string()]),
+            K::Late { by } => t("log.strike_late", &[&nm, &span(by.0)]),
+            K::Fired { unit, contact, rounds, arrive } => t("log.strike_fired", &[&nm, &names.get(&unit.0).cloned().unwrap_or_else(|| format!("#{}", unit.0)), &rounds.to_string(), &contact.to_string(), &clock(arrive.0)]),
+        };
+        storm_scenario::log::Line { tick: ev.tick.0, text, own: true, kind: if matches!(ev.kind, K::Fired { .. }) { "tir" } else { "mission" } }
+    }).collect()
+}
+
+/// One mission of the chronological view (point 7.17): times in ticks.
+#[derive(serde::Serialize)]
+pub struct SchedMission {
+    id: u32,
+    side: u8,
+    name: String,
+    kind: String,
+    state: String,
+    strike: bool,
+    coord: Option<String>,
+    /// Chain: the mission it waits for, the condition, the delay (ticks) and whether it takes A's units.
+    after: Option<u32>,
+    after_on: Option<String>,
+    after_delay: u64,
+    take_units: bool,
+    started: Option<u64>,
+    ended: Option<u64>,
+    tot: Option<u64>,
+    tot_chosen: bool,
+    late: Option<u64>,
+    missing: u8,
+    flights: Vec<SchedFlight>,
+    launches: Vec<LaunchView>,
+    /// Units assigned that are neither aircraft nor launchers (shown as a count).
+    others: usize,
+}
+
+#[derive(serde::Serialize)]
+pub struct SchedFlight { flight: u16, units: Vec<u32>, names: Vec<String>, depart: Option<u64>, departed: bool, arrive: Option<u64>, back: Option<u64>, waiting: bool }
+
+/// The same aircraft planned in two missions whose slots overlap (point 7.17).
+#[derive(serde::Serialize)]
+pub struct SchedConflict { unit: u32, name: String, a: u32, b: u32, from: u64, to: u64 }
+
+#[derive(serde::Serialize)]
+pub struct ScheduleView { tick: u64, start: f64, missions: Vec<SchedMission>, conflicts: Vec<SchedConflict> }
+
+/// Chronological view of the missions (point 7.17, read only): flights (departure, transit, time
+/// on target, return), launches of the launchers, waits, chains and coordination groups, and the
+/// aircraft planned twice. The player's side; every side in Ares mode (`god`).
+#[tauri::command(async)]
+pub fn sim_schedule(sim: tauri::State<'_, Sim>, god: bool) -> Result<ScheduleView, String> {
+    let names = sim.names();
+    sim.inspect(move |e| schedule_view(e, &names, god))
+}
+
+fn schedule_view(e: &Engine, names: &BTreeMap<u32, String>, god: bool) -> ScheduleView {
+    use storm_core::engine::missions::MissionState as S;
+    {
+        let nm = |u: u32| names.get(&u).cloned().unwrap_or_else(|| format!("#{u}"));
+        let missions: Vec<SchedMission> = e.missions().values().filter(|m| (god || m.side == PLAYER_SIDE) && matches!(m.state, S::Active | S::Waiting)).map(|m| {
+            let s = e.strike_schedule(m.id);
+            let flights: Vec<SchedFlight> = s.as_ref().map(|s| s.flights.iter().map(|f| SchedFlight { flight: f.flight, units: f.units.iter().map(|u| u.0).collect(),
+                names: f.units.iter().map(|u| nm(u.0)).collect(), depart: f.depart.map(|x| x.0), departed: f.departed, arrive: f.arrive.map(|x| x.0), back: f.back.map(|x| x.0), waiting: f.waiting }).collect()).unwrap_or_default();
+            let launches = s.as_ref().map(|s| launch_views(e, names, s)).unwrap_or_default();
+            let air: usize = flights.iter().map(|f| f.units.len()).sum();
+            let dom = strike_domains(&m.kind);
+            let launchers = if is_strike(&m.kind) { m.legs.keys().filter(|u| e.is_strike_launcher(**u, dom)).count() } else { 0 };
+            SchedMission {
+                id: m.id, side: m.side, name: crate::names::tx(&m.name), kind: m.kind.label().into(), state: if m.state == S::Waiting { "waiting" } else { "active" }.into(), strike: is_strike(&m.kind),
+                coord: m.links.coord.map(|g| e.coord_group_name(g).map_or_else(|| format!("#{}", g & 0x00ff_ffff), str::to_string)),
+                after: m.links.after.map(|a| a.mission), after_on: m.links.after.map(|a| a.on.code().into()), after_delay: m.links.after.map_or(0, |a| a.delay.0), take_units: m.links.after.is_some_and(|a| a.take_units),
+                started: m.started.map(|x| x.0), ended: m.ended.map(|x| x.0),
+                tot: s.as_ref().and_then(|s| s.tot).map(|x| x.0), tot_chosen: s.as_ref().is_some_and(|s| s.tot_chosen), late: s.as_ref().and_then(|s| s.late).map(|x| x.0), missing: s.as_ref().map_or(0, |s| s.missing),
+                others: m.legs.len().saturating_sub(air + launchers), flights, launches,
+            }
+        }).collect();
+        // The same aircraft in two missions whose slots (departure to return) overlap.
+        let mut slots: BTreeMap<u32, Vec<(u32, u64, u64)>> = BTreeMap::new();
+        for m in &missions { for f in &m.flights { if let (Some(a), Some(b)) = (f.depart, f.back) { for u in &f.units { slots.entry(*u).or_default().push((m.id, a, b)); } } } }
+        let mut conflicts = Vec::new();
+        for (u, l) in &slots {
+            for (i, x) in l.iter().enumerate() {
+                for y in &l[i + 1..] {
+                    if x.0 != y.0 && x.1 < y.2 && y.1 < x.2 { conflicts.push(SchedConflict { unit: *u, name: nm(*u), a: x.0, b: y.0, from: x.1.max(y.1), to: x.2.min(y.2) }); }
+                }
+            }
+        }
+        ScheduleView { tick: e.tick().0, start: e.start(), missions, conflicts }
+    }
+}
+
 /// A mission's polygon in degrees (lat, lon), if the scenario drew one (lot ED3 bis).
 fn mission_poly(e: &storm_core::engine::Engine, id: u32) -> Option<Vec<[f64; 2]>> {
     e.shapes().missions.get(&id).map(|p| p.iter().map(|&(la, lo)| [la / DEG, lo / DEG]).collect())
@@ -2767,6 +2962,12 @@ pub struct PlanMission {
     ended: Option<u64>,
     /// A waiting mission whose trigger can still fire (false: it will never start by itself).
     can_fire: bool,
+    /// Series 1: strike or SEAD (chosen time on target, launchers), its planning, the launchers
+    /// among its units (fire from where they are) and their planned launches.
+    strike: bool,
+    plan: StrikeView,
+    launcher_units: Vec<u32>,
+    launches: Vec<LaunchView>,
 }
 
 /// Chain link of a mission (point 7.4): the mission it waits for, the condition ("done",
@@ -2791,7 +2992,14 @@ pub struct PlanObjective {
 #[derive(serde::Serialize)]
 pub struct PlansView { phase: u32, missions: Vec<PlanMission>,
     /// Point 7.4: names of the player's side's coordination groups (suggestions).
-    groups: Vec<String>, objectives: Vec<PlanObjective>, loiter: Vec<LoiterZone>, bases: Vec<BaseView>, mines: Vec<MineMark>, lays: Vec<LoiterZone> }
+    groups: Vec<String>,
+    /// Series 1: clock (tick), chosen time on target of each group (by name), and the player's
+    /// units that fire from where they are when assigned to a strike (point 7.15).
+    tick: u64, group_tots: Vec<GroupTotView>, launchers: Vec<u32>, objectives: Vec<PlanObjective>, loiter: Vec<LoiterZone>, bases: Vec<BaseView>, mines: Vec<MineMark>, lays: Vec<LoiterZone> }
+
+/// A coordination group of the player's side and its chosen time on target (tick), if any.
+#[derive(serde::Serialize)]
+pub struct GroupTotView { name: String, tot: Option<u64> }
 
 /// A mine the player's side knows (lot M11): position (degrees), whether it is its own.
 #[derive(serde::Serialize)]
@@ -2816,6 +3024,7 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
     sim.inspect(move |e| {
         let missions = e.missions().values().rev().filter(|m| m.side == PLAYER_SIDE).map(|m| {
             let z = m.kind.zone();
+            let sched = if matches!(m.state, S::Active | S::Waiting) { e.strike_schedule(m.id) } else { None };
             let alt = match m.kind { K::AirPatrol { alt, .. } | K::Sweep { alt, .. } | K::Strike { alt, .. } | K::Sead { alt, .. } => Some(alt), _ => None };
             PlanMission {
                 id: m.id, name: crate::names::tx(&m.name), kind: m.kind.label().into(),
@@ -2825,6 +3034,9 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
                 after: m.links.after.map(|a| LinkView { mission: a.mission, on: a.on.code().into(), delay_min: a.delay.0 as f64 * TICK_S / 60.0, take_units: a.take_units }),
                 cancel_with: m.links.cancel_with, coord: m.links.coord.map(|g| e.coord_group_name(g).map_or_else(|| format!("#{}", g & 0x00ff_ffff), str::to_string)),
                 started: m.started.map(|x| x.0), ended: m.ended.map(|x| x.0), can_fire: e.link_can_fire(m.id),
+                strike: is_strike(&m.kind), plan: strike_view(e, m, sched.as_ref()),
+                launcher_units: if is_strike(&m.kind) { m.legs.keys().filter(|u| e.is_strike_launcher(**u, strike_domains(&m.kind))).map(|u| u.0).collect() } else { Vec::new() },
+                launches: sched.as_ref().map(|s| launch_views(e, &names, s)).unwrap_or_default(),
             }
         }).collect();
         let objectives = e.objectives().iter().filter(|o| o.side == PLAYER_SIDE).map(|o| PlanObjective {
@@ -2858,7 +3070,10 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
         let lays = ops.lays.iter().filter(|(u, _)| e.unit(**u).is_some_and(|x| x.side == PLAYER_SIDE)).map(|(u, l)| LoiterZone { lat: l.lat / DEG, lon: l.lon / DEG,
             radius_km: l.radius / 1000.0, munition: u.0, name: names.get(&u.0).cloned().unwrap_or_default() }).collect();
         let groups = e.coord_groups().values().filter(|g| g.side == PLAYER_SIDE).map(|g| g.name.clone()).collect();
-        PlansView { phase: e.phase(PLAYER_SIDE), missions, groups, objectives, loiter, bases, mines, lays }
+        let group_tots = e.coord_groups().iter().filter(|(_, g)| g.side == PLAYER_SIDE).map(|(&id, g)| GroupTotView { name: g.name.clone(), tot: e.group_tot(id).map(|x| x.0) }).collect();
+        use storm_core::engine::sense::{LAND, SURFACE};
+        let launchers = units.iter().filter(|u| u.alive && u.side == PLAYER_SIDE && e.is_strike_launcher(u.id, SURFACE | LAND)).map(|u| u.id.0).collect();
+        PlansView { phase: e.phase(PLAYER_SIDE), missions, groups, tick: e.tick().0, group_tots, launchers, objectives, loiter, bases, mines, lays }
     })
 }
 
@@ -3036,6 +3251,50 @@ mod tests {
         let u = &b[HEADER_BYTES + UNIT_BYTES..HEADER_BYTES + 2 * UNIT_BYTES];
         assert_eq!(u32::from_le_bytes(u[0..4].try_into().unwrap()), 2);
         assert!((f32::from_le_bytes(u[12..16].try_into().unwrap()) - 22.0).abs() < 1e-5);
+    }
+}
+
+#[cfg(test)]
+mod strike_tests {
+    use super::*;
+
+    /// Series 1: a ship's Tomahawk and an aircraft of one coordination group with a chosen time on
+    /// target: the Missions window sees the group's time and the launcher, the journal tells the
+    /// launch and the arrival time, the Plan window has both rows and no conflict.
+    #[test]
+    fn missions_window_journal_and_plan_of_a_coordinated_strike() {
+        let txt = "[scenario]\nname = \"plan\"\nstart = \"2027-06-15T12:00:00Z\"\nseed = 3\n\n\
+            [[base]]\nname = \"Khrabrovo\"\nlat = 54.89\nlon = 20.59\nelevation_m = 50\n\n\
+            [[unit]]\nname = \"Near\"\nplatform = \"dbs:aircraft:su-24m\"\nside = \"blue\"\nbase = \"Khrabrovo\"\nstores = [{ weapon = \"dbs:munition:storm-shadow\", count = 2 }]\n\n\
+            [[unit]]\nname = \"PC\"\nplatform = \"dbs:facility:command-bunker\"\nside = \"red\"\nlat = 55.0\nlon = 18.5\n\n\
+            [[unit]]\nname = \"Dewey\"\nplatform = \"dbs:surface:arleigh-burke-iia\"\nside = \"blue\"\nlat = 56.0\nlon = 13.0\nstores = [{ weapon = \"dbs:munition:tomahawk-block-4\", count = 2 }]\n\n\
+            [[planned_target]]\nside = \"blue\"\nunits = [\"PC\"]\n\n\
+            [[mission]]\nside = \"blue\"\nname = \"Air\"\nkind = \"frappe\"\ndomains = [\"terre\"]\nzone = { lat = 55.0, lon = 18.5, radius_km = 5 }\nunits = [\"Near\"]\nalt = 3000\ncoord = \"alpha\"\nflight_size = 1\n\n\
+            [[mission]]\nside = \"blue\"\nname = \"Sea\"\nkind = \"frappe\"\ndomains = [\"terre\"]\nzone = { lat = 55.0, lon = 18.5, radius_km = 5 }\nunits = [\"Dewey\"]\ncoord = \"alpha\"\n\n\
+            [[coord_group]]\nside = \"blue\"\nname = \"alpha\"\ntot_min = 70\n";
+        let base = storm_data::Base::from_bytes(BASE_OSINT).expect("built-in base");
+        let l = storm_scenario::file::load(txt, &base).unwrap();
+        let names = l.names.clone();
+        let mut e = l.engine;
+        e.run_until(storm_core::time::Tick(50 * 6000));
+        let sea = *e.missions().iter().find(|(_, m)| m.name == "Sea").unwrap().0;
+        let m = e.missions().get(&sea).unwrap().clone();
+        let sched = e.strike_schedule(sea);
+        let v = strike_view(&e, &m, sched.as_ref());
+        assert_eq!((v.group_tot, v.tot_force, v.tot_chosen), (Some(70 * 6000), Some(70 * 6000), true));
+        let dewey = *names.iter().find(|(_, n)| n.as_str() == "Dewey").unwrap().0;
+        assert!(e.is_strike_launcher(UnitId(dewey), strike_domains(&m.kind)));
+        let lines = strike_lines(&e, &names, Some(PLAYER_SIDE));
+        let fired = lines.iter().find(|l| l.kind == "tir").expect("launch in the journal");
+        assert!(fired.text.contains("Dewey") && fired.text.contains("Z"), "{}", fired.text);
+        let p = schedule_view(&e, &names, false);
+        assert_eq!(p.missions.len(), 2);
+        let s = p.missions.iter().find(|x| x.id == sea).unwrap();
+        assert_eq!(s.launches.len(), 1);
+        assert!(s.launches[0].fired && s.launches[0].arrive.is_some_and(|a| a.abs_diff(70 * 6000) < 9000), "{:?}", s.launches[0].arrive);
+        let air = p.missions.iter().find(|x| x.name == "Air").unwrap();
+        assert_eq!(air.flights.len(), 1);
+        assert!(air.flights[0].arrive.is_some() && p.conflicts.is_empty());
     }
 }
 
