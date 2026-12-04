@@ -649,6 +649,9 @@ body.panel[data-compact="1"] #options .orow{padding:2px 12px}
 #editor .ed-trial-t{border-collapse:collapse;font-size:12px;margin:4px 0}
 #editor .ed-trial-t th,#editor .ed-trial-t td{padding:2px 10px 2px 0;text-align:left;color:var(--t1)}
 #editor .ed-trial p{font-size:12px;margin:3px 0}
+#editor .ed-trial-o{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--t2);margin:2px 0 4px}
+#editor .ed-trial-o select{font:inherit;font-size:12px}
+#editor .ed-trial-o .mini{margin-left:auto}
 #editor .oob-tools .ck{font-size:12px;color:var(--t3);display:inline-flex;align-items:center;gap:3px}
 /* ---- Scenario editor assistant and timeline (lot ED4) ---- */
 #editor .wiz{padding:4px 0}

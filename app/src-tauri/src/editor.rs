@@ -329,6 +329,8 @@ fn reach(base: &storm_data::Base, platform: &str) -> Result<Reach, String> {
 
 /// What ten minutes (or `minutes`) of the scenario showed (lot ED3): losses, shots, aircraft lost
 /// without a shot, units given a destination that did not move, and the tracks of every unit.
+/// Lot M15 (point 15.9): the details are those of the scenario's own seed; with several runs,
+/// `runs` sums up every seed's losses and shots.
 #[derive(serde::Serialize, Default)]
 pub struct Trial {
     minutes: f64,
@@ -342,19 +344,127 @@ pub struct Trial {
     stuck: Vec<String>,
     ended: Option<String>,
     tracks: Vec<TrialTrack>,
+    /// Lot M15: the player's side was played by the AI (doctrine "otan", cautious, veteran).
+    ai_player: bool,
+    /// Lot M15: runs asked for, when the size of the scenario allowed fewer (`UNIT_RUNS`).
+    runs_capped: Option<u32>,
+    runs: Option<TrialRuns>,
 }
 #[derive(serde::Serialize)]
 pub struct TrialLoss { name: String, side: u8, minute: f64 }
 #[derive(serde::Serialize)]
 pub struct TrialTrack { name: String, side: u8, alive: bool, pts: Vec<[f64; 2]> }
 
+/// Lot M15 (point 15.9): losses and shots of several runs of the trial, one seed each (the
+/// scenario's seed, then the next ones), by side (blue, red).
+#[derive(serde::Serialize, Default, Debug)]
+pub struct TrialRuns {
+    seeds: Vec<u64>,
+    /// Units lost and shots fired in each run, in the order of `seeds`.
+    lost: Vec<[u32; 2]>,
+    shots: Vec<[u32; 2]>,
+    lost_mean: [f64; 2],
+    /// Standard deviation of the losses over the runs (population).
+    lost_sd: [f64; 2],
+    lost_min: [u32; 2],
+    lost_max: [u32; 2],
+    shots_mean: [f64; 2],
+    /// Units lost in at least one run, most often first: name, side, number of runs.
+    often: Vec<(String, u8, u32)>,
+}
+
+/// Most runs of one trial (point 15.9): five by default in the editor.
+const MAX_RUNS: u32 = 8;
+/// Budget of a trial in unit-runs (units at the start × runs): ten minutes of a 2,100-unit
+/// scenario take about a minute on a 2-core machine, so a large scenario gets fewer runs.
+const UNIT_RUNS: u32 = 2500;
+
 #[tauri::command(async)]
-pub fn editor_trial(sim: tauri::State<'_, Sim>, data: serde_json::Value, minutes: Option<f64>) -> Result<Trial, String> {
+pub fn editor_trial(sim: tauri::State<'_, Sim>, data: serde_json::Value, minutes: Option<f64>, runs: Option<u32>, ai_player: Option<bool>) -> Result<Trial, String> {
     let base = sim.base().ok_or("engine not running")?;
     let wall = crate::sim::wall();
-    let mut out = trial(&base, data, minutes, |e| sim.dress(e))?;
+    let sim: &Sim = &sim;
+    let mut out = trials(&base, data, minutes, runs.unwrap_or(1), ai_player.unwrap_or(false), &|e| sim.dress(e))?;
     out.wall_s = wall.elapsed().as_secs_f64();
     Ok(out)
+}
+
+/// Lot M15 (point 15.9): `runs` trials of the scenario, each with its own seed (the scenario's,
+/// then the next ones), run side by side on the machine's cores; the player's side given to the
+/// AI when `ai_player` (unless the scenario already gives it). The details (tracks, losses, units
+/// that did not move) are those of the first run, the scenario's own seed.
+fn trials(base: &storm_data::Base, data: serde_json::Value, minutes: Option<f64>, runs: u32, ai_player: bool, dress: &(dyn Fn(&mut storm_core::engine::Engine) + Sync)) -> Result<Trial, String> {
+    let mut data = data;
+    if ai_player { give_player_side_to_ai(&mut data); }
+    let asked = runs.clamp(1, MAX_RUNS);
+    let seed0 = data.get("scenario").and_then(|x| x.get("seed")).and_then(|x| x.as_u64()).unwrap_or(0);
+    let with_seed = |k: u64| {
+        let mut d = data.clone();
+        if let Some(h) = d.get_mut("scenario").and_then(|x| x.as_object_mut()) { h.insert("seed".into(), seed0.wrapping_add(k).into()); }
+        d
+    };
+    // The scenario's own seed first: its details are shown, and its size sets how many more runs
+    // the budget allows.
+    let mut first = trial(base, with_seed(0), minutes, |e| dress(e))?;
+    first.ai_player = ai_player;
+    let units = first.units[0] + first.units[1];
+    let runs = asked.min((UNIT_RUNS / units.max(1)).max(1));
+    if runs < asked { first.runs_capped = Some(asked); }
+    if runs == 1 { return Ok(first); }
+    // The other seeds, one run per core at a time; the results kept in the order of the seeds.
+    let cores = std::thread::available_parallelism().map_or(1, |n| n.get()).max(1);
+    let ks: Vec<u64> = (1..u64::from(runs)).collect();
+    let mut rest: Vec<Trial> = Vec::with_capacity(ks.len());
+    for chunk in ks.chunks(cores) {
+        let part: Vec<Result<Trial, String>> = std::thread::scope(|sc| {
+            let hs: Vec<_> = chunk.iter().map(|&k| { let d = with_seed(k); sc.spawn(move || trial(base, d, minutes, |e| dress(e))) }).collect();
+            hs.into_iter().map(|h| h.join().unwrap_or_else(|_| Err("trial: run failed".into()))).collect()
+        });
+        for r in part { rest.push(r?); }
+    }
+    let seeds: Vec<u64> = (0..u64::from(runs)).map(|k| seed0.wrapping_add(k)).collect();
+    let all: Vec<&Trial> = std::iter::once(&first).chain(rest.iter()).collect();
+    let sum = sum_up(&seeds, &all);
+    first.runs = Some(sum);
+    Ok(first)
+}
+
+/// Lot M15 (point 15.9): the player's side (blue) given to the AI for the trial, unless the
+/// scenario already gives it.
+fn give_player_side_to_ai(data: &mut serde_json::Value) {
+    let Some(o) = data.as_object_mut() else { return };
+    let ai = o.entry("ai").or_insert_with(|| serde_json::Value::Array(Vec::new()));
+    let Some(list) = ai.as_array_mut() else { return };
+    if list.iter().any(|a| matches!(a.get("side").and_then(|x| x.as_str()), Some("blue" | "bleu"))) { return; }
+    list.push(serde_json::json!({ "side": "blue", "doctrine": "otan", "profile": "prudent", "difficulty": "veteran" }));
+}
+
+/// Means, spread and extremes of the losses and shots of the runs (point 15.9).
+fn sum_up(seeds: &[u64], all: &[&Trial]) -> TrialRuns {
+    let n = all.len().max(1) as f64;
+    let mut r = TrialRuns { seeds: seeds.to_vec(), lost_min: [u32::MAX; 2], ..Default::default() };
+    let mut often: std::collections::BTreeMap<(String, u8), u32> = std::collections::BTreeMap::new();
+    for t in all {
+        let lost = [t.units[0] - t.alive[0].min(t.units[0]), t.units[1] - t.alive[1].min(t.units[1])];
+        for (s, &l) in lost.iter().enumerate() {
+            r.lost_mean[s] += f64::from(l) / n;
+            r.shots_mean[s] += f64::from(t.launches[s]) / n;
+            r.lost_min[s] = r.lost_min[s].min(l);
+            r.lost_max[s] = r.lost_max[s].max(l);
+        }
+        r.lost.push(lost);
+        r.shots.push(t.launches);
+        let names: std::collections::BTreeSet<(String, u8)> = t.lost.iter().map(|x| (x.name.clone(), x.side)).collect();
+        for k in names { *often.entry(k).or_default() += 1; }
+    }
+    for s in 0..2 {
+        let var = r.lost.iter().map(|l| { let d = f64::from(l[s]) - r.lost_mean[s]; d * d }).sum::<f64>() / n;
+        r.lost_sd[s] = storm_core::math::sqrt(var);
+    }
+    let mut often: Vec<(String, u8, u32)> = often.into_iter().map(|((name, side), k)| (name, side, k)).collect();
+    often.sort_by(|a, b| b.2.cmp(&a.2).then(a.1.cmp(&b.1)).then(a.0.cmp(&b.0)));
+    r.often = often;
+    r
 }
 
 fn trial(base: &storm_data::Base, data: serde_json::Value, minutes: Option<f64>, dress: impl FnOnce(&mut storm_core::engine::Engine)) -> Result<Trial, String> {
@@ -604,6 +714,46 @@ mod trial_tests {
     fn reach_of_a_frigate() {
         let r = super::reach(&base(), "dbs:surface:fremm-aquitaine").unwrap();
         assert!(r.sensor_km > 50.0 && r.weapon_km > 50.0, "{} {}", r.sensor_km, r.weapon_km);
+    }
+
+    /// Lot M15 (point 15.9): several runs, one seed each, summed up; the player's side given to
+    /// the AI once (not twice when the scenario already gives it); the same call gives the same result.
+    #[test]
+    fn several_runs_and_ai_player() {
+        let data = serde_json::json!({
+            "scenario": { "name": "trial", "start": "2027-06-15T12:00:00Z", "seed": 3 },
+            "ai": [{ "side": "red", "doctrine": "russie", "profile": "agressif", "difficulty": "veteran" }],
+            "unit": [
+                { "name": "Frégate", "platform": "dbs:surface:fremm-aquitaine", "side": "blue", "count": 1, "lat": 55.0, "lon": 18.0 },
+                { "name": "Corvette", "platform": "dbs:surface:fremm-aquitaine", "side": "red", "count": 1, "lat": 55.2, "lon": 18.3 }
+            ]
+        });
+        let mut d = data.clone();
+        super::give_player_side_to_ai(&mut d);
+        super::give_player_side_to_ai(&mut d);
+        let ai = d["ai"].as_array().unwrap();
+        assert_eq!((ai.len(), ai[1]["side"].as_str(), ai[1]["doctrine"].as_str()), (2, Some("blue"), Some("otan")));
+        let t = super::trials(&base(), data.clone(), Some(2.0), 3, true, &|_| {}).unwrap();
+        assert!(t.ai_player);
+        let r = t.runs.as_ref().expect("three runs summed up");
+        assert_eq!(r.seeds, vec![3, 4, 5]);
+        assert_eq!((r.lost.len(), r.shots.len()), (3, 3));
+        for s in 0..2 {
+            assert!(f64::from(r.lost_min[s]) <= r.lost_mean[s] && r.lost_mean[s] <= f64::from(r.lost_max[s]), "{r:?}");
+            assert!(r.lost_sd[s] >= 0.0 && r.lost_max[s] <= 1);
+        }
+        // The first run is the scenario's own seed, as a single trial.
+        let one = super::trials(&base(), data.clone(), Some(2.0), 1, true, &|_| {}).unwrap();
+        assert!(one.runs.is_none());
+        assert_eq!((one.alive, one.launches), (t.alive, t.launches));
+        let again = super::trials(&base(), data.clone(), Some(2.0), 3, true, &|_| {}).unwrap();
+        let r2 = again.runs.unwrap();
+        assert_eq!((r2.lost, r2.shots), (r.lost.clone(), r.shots.clone()));
+        // A large scenario gets fewer runs: 1,000 frigates allow two.
+        let mut big = data;
+        big["unit"][0]["count"] = 999.into();
+        let t = super::trials(&base(), big, Some(0.1), 5, false, &|_| {}).unwrap();
+        assert_eq!((t.runs.map(|r| r.seeds.len()), t.runs_capped), (Some(2), Some(5)));
     }
 
     /// Lot ED3: ten minutes of a small scenario: tracks, the unit sent away moves, the counts add up.

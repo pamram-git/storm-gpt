@@ -1540,6 +1540,9 @@ function Editor() {
   const [trial, setTrial] = useState(null);
   const [trialBusy, setTrialBusy] = useState(false);
   const [showTrial, setShowTrial] = useState(true);
+  // Lot M15 (point 15.9): number of runs (one seed each) and the player's side given to the AI.
+  const [trialRuns, setTrialRuns] = useState(() => Number(OPTS.read('ed_trial_runs', '5')) || 5);
+  const [trialAi, setTrialAi] = useState(() => OPTS.read('ed_trial_ai', '0') === '1');
   // Lot ED4: the assistant of a new scenario.
   const [wizard, setWizard] = useState(false);
   const d = doc ? doc.data : null;
@@ -2153,15 +2156,30 @@ function Editor() {
   const goIssue = (x) => { setTab(x.tab); if (x.key) setOpen(x.key); setFound({ what: null, list: [] }); };
   const runTrial = () => {
     if (trialBusy) return;
-    setTrialBusy(true); setMsg(t('ed.trial_running'));
-    invoke('editor_trial', { data: d, minutes: 10 }).then((r) => { setTrial(r); setShowTrial(true); setMsg(''); })
+    setTrialBusy(true); setMsg(t(trialRuns > 1 ? 'ed.trial_running_n' : 'ed.trial_running', trialRuns));
+    invoke('editor_trial', { data: d, minutes: 10, runs: trialRuns, aiPlayer: trialAi }).then((r) => { setTrial(r); setShowTrial(true); setMsg(''); })
       .catch((e) => setMsg(`${t('ui.error')} ${e}`)).finally(() => setTrialBusy(false));
   };
   const sideTxt = (k) => t(k ? 'side.red' : 'side.blue');
+  const tr = trial && trial.runs;
+  const spread = (s) => `${fmtNum(tr.lost_mean[s], 1)} ± ${fmtNum(tr.lost_sd[s], 1)} (${tr.lost_min[s]}–${tr.lost_max[s]})`;
+  const runsBox = tr ? html`<table class="ed-trial-t"><tr><th>${t('ed.trial_runs_title', tr.seeds.length)}</th><th>${t('side.blue')}</th><th>${t('side.red')}</th></tr>
+        <tr><td>${t('ed.trial_lost_mean')}</td><td>${spread(0)}</td><td>${spread(1)}</td></tr>
+        <tr><td>${t('ed.trial_shots_mean')}</td><td>${fmtNum(tr.shots_mean[0], 1)}</td><td>${fmtNum(tr.shots_mean[1], 1)}</td></tr>
+        <tr><td>${t('ed.trial_by_seed')}</td><td colspan="2">${tr.seeds.map((sd, i) => `${sd} : ${tr.lost[i][0]}/${tr.lost[i][1]}`).join(' · ')}</td></tr></table>
+      ${tr.often.length ? html`<p class="bad">${t('ed.trial_often')} ${tr.often.slice(0, 10).map(([n, sd, k]) => `${n} (${sideTxt(sd)}, ${k}/${tr.seeds.length})`).join(' · ')}${tr.often.length > 10 ? ' …' : ''}</p>` : null}
+      <p class="note">${t('ed.trial_detail_seed', tr.seeds[0])}</p>` : null;
+  const capped = trial && trial.runs_capped ? html`<p class="note">${t('ed.trial_capped', trial.units[0] + trial.units[1], tr ? tr.seeds.length : 1, trial.runs_capped)}</p>` : null;
+  const setRuns = (v) => { setTrialRuns(v); OPTS.write('ed_trial_runs', String(v)); };
+  const setAi = (v) => { setTrialAi(v); OPTS.write('ed_trial_ai', v ? '1' : '0'); };
+  const trialOpts = html`<div class="ed-trial-o"><label>${t('ed.trial_runs')} <select value=${String(trialRuns)} onChange=${(e) => setRuns(Number(e.target.value))}>${[1, 3, 5, 8].map((k) => html`<option value=${String(k)}>${k}</option>`)}</select></label>
+      <label class="ck" title=${t('ed.trial_ai_tip')}><input type="checkbox" checked=${trialAi} onChange=${(e) => setAi(e.target.checked)} />${t('ed.trial_ai')}</label>
+      <button class="mini" disabled=${trialBusy || (live && !live.ok)} onClick=${runTrial}>${trialBusy ? t('ed.trial_busy') : t('ed.trial_again')}</button></div>`;
   const trialBox = trial ? html`<div class="ed-trial">
       <div class="oob-bh"><b>${t('ed.trial_title', fmtNum(trial.minutes, 0))}</b><small>${t('ed.trial_wall', fmtNum(trial.wall_s, 1))}</small>
         <label class="ck"><input type="checkbox" checked=${showTrial} onChange=${(e) => setShowTrial(e.target.checked)} />${t('ed.trial_tracks')}</label>
         <button class="mini" onClick=${() => setTrial(null)}>✕</button></div>
+      ${trialOpts}${capped}${runsBox}
       <table class="ed-trial-t"><tr><th></th><th>${t('side.blue')}</th><th>${t('side.red')}</th></tr>
         <tr><td>${t('ed.trial_units')}</td><td>${trial.alive[0]} / ${trial.units[0]}</td><td>${trial.alive[1]} / ${trial.units[1]}</td></tr>
         <tr><td>${t('ed.trial_shots')}</td><td>${trial.launches[0]}</td><td>${trial.launches[1]}</td></tr></table>
@@ -2170,7 +2188,7 @@ function Editor() {
       ${trial.crashes ? html`<p class="bad">${t('ed.trial_crashes', trial.crashes)}</p>` : null}
       ${trial.refused ? html`<p class="note">${t('ed.trial_refused', trial.refused)}</p>` : null}
       ${trial.ended ? html`<p class="note">${t('ed.trial_ended', trial.ended)}</p>` : null}
-      <p class="note">${t('ed.trial_note')}</p></div>` : null;
+      <p class="note">${t(trial.ai_player ? 'ed.trial_note_ai' : 'ed.trial_note')}</p></div>` : null;
   const ckBox = ckOpen ? html`<div class="ed-ck">${issues.length ? issues.map((x) => html`<button class=${`ed-ck-i ${x.sev}`} onClick=${() => goIssue(x)}><i>${x.sev === 'err' ? '✕' : '!'}</i>${x.msg}</button>`) : html`<p class="ok">${t('ck.all_good', live && live.ok ? live.units : '…')}</p>`}</div>` : null;
   return html`<div class="pane" id="editor"><div class="hd"><b>${t('panel.editor')}</b><span>${d.scenario.name}${dirty ? ' •' : ''}</span>
       <button class=${`ed-pill ${nErr ? 'err' : nWarn ? 'warn' : 'ok'}`} title=${t('ck.tip')} onClick=${() => setCkOpen(!ckOpen)}>${nErr ? `✕ ${nErr}` : nWarn ? `! ${nWarn}` : '✓'}${nErr && nWarn ? html` <small>! ${nWarn}</small>` : null}</button>
