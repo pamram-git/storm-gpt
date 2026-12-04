@@ -431,6 +431,20 @@ impl Sim {
     }
 }
 
+/// Lot M15 (point 24.36): an electric aircraft (a battery for store in its flight model), whose
+/// `fuel` is the battery's energy in joules, not a mass of fuel.
+fn electric(e: &Engine, u: &storm_core::engine::Unit) -> bool {
+    matches!(u.motion, Motion::Air(i) if e.air_model(i).is_some_and(|m| m.store_mass == 0.0))
+}
+
+/// Lot M15 (point 3.10): ships with a ski-jump bow, drawn on their compartment view. The base has
+/// no field for it; the list follows the ships' published descriptions (Cavour, Queen Elizabeth
+/// class, Juan Carlos I, Anadolu, Trieste).
+const SKI_JUMP_SHIPS: [&str; 5] = ["cavour", "queen-elizabeth", "juan-carlos-i", "anadolu", "trieste"];
+
+/// Whether the platform of engine key `key` ("dbs:surface:cavour") has a ski-jump bow.
+pub(crate) fn ski_jump(key: &str) -> bool { SKI_JUMP_SHIPS.contains(&key.rsplit(':').next().unwrap_or(key)) }
+
 /// Engine thread: pacing, commands, publication.
 fn run(mut engine: Engine, rx: Receiver<Ctl>) {
     let mut tc = TimeControl::default();
@@ -1272,6 +1286,8 @@ pub struct UnitCard {
     nations: String,
     /// Lot M14: family of hull drawn in the compartment view ("frigate", "carrier"…; empty off the sea).
     hull_kind: String,
+    /// Lot M15 (point 3.10): ship with a ski-jump bow, drawn on its compartment view.
+    ski_jump: bool,
     /// Emission state as a dictionary key ("emcon.silent"…) and sensors (lot P4.8).
     emcon: String,
     sensors: Vec<SensorRow>,
@@ -1289,6 +1305,9 @@ pub struct UnitCard {
     fuel_max: f64,
     /// Fuel at which an aircraft turns home (0 without a base).
     bingo: f64,
+    /// Lot M15 (point 24.36): electric aircraft, whose `fuel`, `fuel_max` and `bingo` are the
+    /// battery's energy (J), not a mass of fuel (kg).
+    electric: bool,
     battery: f64,
     battery_max: f64,
     task: String,
@@ -1702,6 +1721,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             Motion::Ground(i) => e.ground_model(i).map(|m| ("ground", m.fuel_max, 0.0, 0.0)).unwrap_or(("ground", 0.0, 0.0, 0.0)),
             Motion::Kinematic => ("kinematic", 0.0, 0.0, 0.0),
         };
+        let electric = electric(e, &u);
         let task = match u.task {
             _ if !u.alive => t("task.destroyed", &[]),
             Task::Idle => t("task.idle", &[]),
@@ -1776,8 +1796,9 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             let deck = base.physics.get(&p.key).and_then(|x| x.flight_deck.as_ref()).map(|d| &d.value);
             storm_data::app6::hull_kind(p, deck).to_string()
         }).unwrap_or_default();
-        Some(UnitCard { platform_key, category, nations, hull_kind, emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
-                        kind: kind.into(), fuel: u.fuel, fuel_max, bingo, battery: u.battery, battery_max, task,
+        let ski_jump = ski_jump(&platform_key);
+        Some(UnitCard { platform_key, category, nations, hull_kind, ski_jump, emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
+                        kind: kind.into(), fuel: u.fuel, fuel_max, bingo, electric, battery: u.battery, battery_max, task,
                         roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(), weapons, jamming, damage,
                         vehicle: vehicle_view(e, u.id),
                         formation: e.formations().iter().enumerate().find(|(_, f)| f.units.contains(&u.id)).map(|(i, f)| (i as u32, crate::names::tx(&f.name))),
@@ -1873,6 +1894,8 @@ pub struct RosterRow {
     alt: f64,
     /// Share of fuel left (None: no fuel to track).
     fuel: Option<f64>,
+    /// Lot M15 (point 24.36): the reserve is a battery (electric aircraft), not fuel.
+    electric: bool,
     /// Fuel at or below the return threshold (aircraft) or below a fifth (ships, vehicles).
     fuel_low: bool,
     /// Rounds left in its weapons (None: unarmed).
@@ -1963,6 +1986,7 @@ pub fn sim_roster(sim: tauri::State<'_, Sim>, ids: Option<Vec<u32>>) -> Result<V
                 max_depth: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.max_depth), _ => 0.0 },
                 fuel: (fuel_max > 0.0).then(|| (u.fuel / fuel_max).clamp(0.0, 1.0)),
                 fuel_low: u.alive && fuel_max > 0.0 && u.fuel <= bingo,
+                electric: electric(e, u),
                 ammo: armed.then_some(rounds),
                 damage, damaged,
                 roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(),
@@ -2492,7 +2516,8 @@ pub fn sim_why(sim: tauri::State<'_, Sim>, id: u32) -> Result<Vec<WhyLine>, Stri
         match u.task {
             Task::ReturnToBase => {
                 let low = match u.motion { Motion::Air(i) => e.air_model(i).is_some_and(|m| u.fuel <= storm_core::engine::motion::bingo_fuel(m, &u) * 1.05), _ => false };
-                say("info", if low { "why.rtb_fuel" } else { "why.rtb" }, &[]);
+                // Lot M15 (point 24.36): an electric aircraft comes home on its battery.
+                say("info", if low && electric(e, &u) { "why.rtb_battery" } else if low { "why.rtb_fuel" } else { "why.rtb" }, &[]);
             }
             Task::Evade { .. } => say("warn", "why.evade", &[]),
             Task::Grounded { until } => say("info", "why.grounded", &[&format!("{:.0}", (until.0.saturating_sub(e.tick().0) as f64 * TICK_S / 60.0).ceil())]),
@@ -3219,6 +3244,37 @@ mod tests {
         assert!(t.going_tracked >= t.going_wheeled || t.cover == "built");
         let none = terrain_at(None, None, &Default::default(), 54.35, 20.6);
         assert!(!none.ok);
+    }
+
+    /// Lot M15 (point 3.10): every ski-jump ship is in the built-in base, drawn as a carrier or an
+    /// amphibious ship with a flight deck; the other carriers have none.
+    #[test]
+    fn ski_jump_ships() {
+        let base = Base::from_bytes(BASE_OSINT).expect("built-in base");
+        for k in SKI_JUMP_SHIPS {
+            let p = base.platforms.iter().find(|p| p.key.rsplit(':').next() == Some(k)).unwrap_or_else(|| panic!("{k} not in the base"));
+            let deck = base.physics.get(&p.key).and_then(|x| x.flight_deck.as_ref()).map(|d| &d.value);
+            assert!(matches!(storm_data::app6::hull_kind(p, deck), "carrier" | "lhd"), "{k}");
+            assert!(ski_jump(&p.key));
+        }
+        assert!(!ski_jump("dbs:surface:charles-de-gaulle") && !ski_jump("dbs:surface:mistral-lhd"));
+    }
+
+    /// Lot M15 (point 24.36): an aircraft whose flight model stores a battery (no mass per unit of
+    /// store) is electric, its reserve in joules; the same model burning fuel is not.
+    #[test]
+    fn electric_aircraft() {
+        let base = Base::from_bytes(BASE_OSINT).expect("built-in base");
+        let p = base.platforms.iter().find(|p| p.key == "dbs:aircraft:rafale-m").expect("Rafale M");
+        let fuel = storm_scenario::models::air_model_with(p, base.physics.get(&p.key)).expect("flight model");
+        let battery = storm_core::flight::AirModel { store_mass: 0.0, ..fuel.clone() };
+        let mut e = Engine::new(1);
+        for (i, m) in [(1u32, fuel), (2, battery)] {
+            let k = e.add_air_model(m);
+            e.spawn(UnitSpec { id: UnitId(i), side: 0, platform: 0, lat: 55.0 * DEG, lon: 18.0 * DEG, alt: 300.0, hdg: 0.0, max_speed: 100.0, motion: Motion::Air(k), spd: 50.0, fuel: 1000.0, home: None }).unwrap();
+        }
+        let u = |i| e.unit(UnitId(i)).unwrap();
+        assert!(!electric(&e, &u(1)) && electric(&e, &u(2)));
     }
 
     #[test]

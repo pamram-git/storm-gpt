@@ -207,7 +207,7 @@ function TableView() {
     { key: 'task', label: t('col.task'), sort: (r) => t(r.task), cell: (r) => (r.attack != null ? t('table.attacking', r.attack) : t(r.task)) + (r.mission ? ` · ${r.mission}` : '') },
     { key: 'spd', label: t('col.speed'), sort: (r) => r.spd, cell: (r) => (r.alive ? speedTxt(r) : '—') },
     { key: 'alt', label: t('col.alt'), sort: (r) => r.alt, cell: (r) => (r.domain === 'Air' || r.domain === 'Subsurface' ? fmtAlt(r.alt) : '—') },
-    { key: 'fuel', label: t('col.fuel'), sort: (r) => r.fuel ?? 2, cell: (r) => (r.fuel == null ? '—' : html`<span class=${r.fuel_low ? 'warn' : ''}>${pct(r.fuel)}</span>`) },
+    { key: 'fuel', label: t('col.fuel'), sort: (r) => r.fuel ?? 2, cell: (r) => (r.fuel == null ? '—' : html`<span class=${r.fuel_low ? 'warn' : ''} title=${r.electric ? t('card.battery') : t('card.fuel')}>${pct(r.fuel)}${r.electric ? ` ${t('col.battery_mark')}` : ''}</span>`) },
     { key: 'ammo', label: t('col.ammo'), sort: (r) => r.ammo ?? 1e9, cell: (r) => (r.ammo == null ? '—' : html`<span class=${r.ammo === 0 ? 'warn' : ''}>${r.ammo}</span>`) },
     { key: 'damage', label: t('col.damage'), sort: (r) => -r.damage - (r.damaged ? 0.001 : 0), cell: (r) => (!r.alive ? t('task.destroyed') : r.damage > 0 || r.damaged ? html`<span class="warn">${pct(r.damage)}</span>` : '—') },
     { key: 'roe', label: t('col.roe'), sort: (r) => r.roe, cell: (r) => (r.roe ? t(r.roe) : '—') },
@@ -252,7 +252,7 @@ function Todo() {
   for (const r of rows) {
     if (!r.alive) continue;
     if (r.damage > 0 || r.damaged) items.push({ r, k: 'damage', text: t('todo.damage', pct(r.damage)) });
-    if (r.fuel_low) items.push({ r, k: 'fuel', text: t('todo.fuel', pct(r.fuel || 0)) });
+    if (r.fuel_low) items.push({ r, k: 'fuel', text: t(r.electric ? 'todo.battery' : 'todo.fuel', pct(r.fuel || 0)) });
     if (r.ammo === 0) items.push({ r, k: 'ammo', text: t('todo.ammo') });
     if (r.immobile) items.push({ r, k: 'damage', text: t('todo.immobile') });
     if (r.radar_out) items.push({ r, k: 'damage', text: t('todo.radar_out') });
@@ -1540,6 +1540,9 @@ function Editor() {
   const [trial, setTrial] = useState(null);
   const [trialBusy, setTrialBusy] = useState(false);
   const [showTrial, setShowTrial] = useState(true);
+  // Lot M15 (point 15.9): number of runs (one seed each) and the player's side given to the AI.
+  const [trialRuns, setTrialRuns] = useState(() => Number(OPTS.read('ed_trial_runs', '5')) || 5);
+  const [trialAi, setTrialAi] = useState(() => OPTS.read('ed_trial_ai', '0') === '1');
   // Lot ED4: the assistant of a new scenario.
   const [wizard, setWizard] = useState(false);
   const d = doc ? doc.data : null;
@@ -2153,15 +2156,30 @@ function Editor() {
   const goIssue = (x) => { setTab(x.tab); if (x.key) setOpen(x.key); setFound({ what: null, list: [] }); };
   const runTrial = () => {
     if (trialBusy) return;
-    setTrialBusy(true); setMsg(t('ed.trial_running'));
-    invoke('editor_trial', { data: d, minutes: 10 }).then((r) => { setTrial(r); setShowTrial(true); setMsg(''); })
+    setTrialBusy(true); setMsg(t(trialRuns > 1 ? 'ed.trial_running_n' : 'ed.trial_running', trialRuns));
+    invoke('editor_trial', { data: d, minutes: 10, runs: trialRuns, aiPlayer: trialAi }).then((r) => { setTrial(r); setShowTrial(true); setMsg(''); })
       .catch((e) => setMsg(`${t('ui.error')} ${e}`)).finally(() => setTrialBusy(false));
   };
   const sideTxt = (k) => t(k ? 'side.red' : 'side.blue');
+  const tr = trial && trial.runs;
+  const spread = (s) => `${fmtNum(tr.lost_mean[s], 1)} ± ${fmtNum(tr.lost_sd[s], 1)} (${tr.lost_min[s]}–${tr.lost_max[s]})`;
+  const runsBox = tr ? html`<table class="ed-trial-t"><tr><th>${t('ed.trial_runs_title', tr.seeds.length)}</th><th>${t('side.blue')}</th><th>${t('side.red')}</th></tr>
+        <tr><td>${t('ed.trial_lost_mean')}</td><td>${spread(0)}</td><td>${spread(1)}</td></tr>
+        <tr><td>${t('ed.trial_shots_mean')}</td><td>${fmtNum(tr.shots_mean[0], 1)}</td><td>${fmtNum(tr.shots_mean[1], 1)}</td></tr>
+        <tr><td>${t('ed.trial_by_seed')}</td><td colspan="2">${tr.seeds.map((sd, i) => `${sd} : ${tr.lost[i][0]}/${tr.lost[i][1]}`).join(' · ')}</td></tr></table>
+      ${tr.often.length ? html`<p class="bad">${t('ed.trial_often')} ${tr.often.slice(0, 10).map(([n, sd, k]) => `${n} (${sideTxt(sd)}, ${k}/${tr.seeds.length})`).join(' · ')}${tr.often.length > 10 ? ' …' : ''}</p>` : null}
+      <p class="note">${t('ed.trial_detail_seed', tr.seeds[0])}</p>` : null;
+  const capped = trial && trial.runs_capped ? html`<p class="note">${t('ed.trial_capped', trial.units[0] + trial.units[1], tr ? tr.seeds.length : 1, trial.runs_capped)}</p>` : null;
+  const setRuns = (v) => { setTrialRuns(v); OPTS.write('ed_trial_runs', String(v)); };
+  const setAi = (v) => { setTrialAi(v); OPTS.write('ed_trial_ai', v ? '1' : '0'); };
+  const trialOpts = html`<div class="ed-trial-o"><label>${t('ed.trial_runs')} <select value=${String(trialRuns)} onChange=${(e) => setRuns(Number(e.target.value))}>${[1, 3, 5, 8].map((k) => html`<option value=${String(k)}>${k}</option>`)}</select></label>
+      <label class="ck" title=${t('ed.trial_ai_tip')}><input type="checkbox" checked=${trialAi} onChange=${(e) => setAi(e.target.checked)} />${t('ed.trial_ai')}</label>
+      <button class="mini" disabled=${trialBusy || (live && !live.ok)} onClick=${runTrial}>${trialBusy ? t('ed.trial_busy') : t('ed.trial_again')}</button></div>`;
   const trialBox = trial ? html`<div class="ed-trial">
       <div class="oob-bh"><b>${t('ed.trial_title', fmtNum(trial.minutes, 0))}</b><small>${t('ed.trial_wall', fmtNum(trial.wall_s, 1))}</small>
         <label class="ck"><input type="checkbox" checked=${showTrial} onChange=${(e) => setShowTrial(e.target.checked)} />${t('ed.trial_tracks')}</label>
         <button class="mini" onClick=${() => setTrial(null)}>✕</button></div>
+      ${trialOpts}${capped}${runsBox}
       <table class="ed-trial-t"><tr><th></th><th>${t('side.blue')}</th><th>${t('side.red')}</th></tr>
         <tr><td>${t('ed.trial_units')}</td><td>${trial.alive[0]} / ${trial.units[0]}</td><td>${trial.alive[1]} / ${trial.units[1]}</td></tr>
         <tr><td>${t('ed.trial_shots')}</td><td>${trial.launches[0]}</td><td>${trial.launches[1]}</td></tr></table>
@@ -2170,7 +2188,7 @@ function Editor() {
       ${trial.crashes ? html`<p class="bad">${t('ed.trial_crashes', trial.crashes)}</p>` : null}
       ${trial.refused ? html`<p class="note">${t('ed.trial_refused', trial.refused)}</p>` : null}
       ${trial.ended ? html`<p class="note">${t('ed.trial_ended', trial.ended)}</p>` : null}
-      <p class="note">${t('ed.trial_note')}</p></div>` : null;
+      <p class="note">${t(trial.ai_player ? 'ed.trial_note_ai' : 'ed.trial_note')}</p></div>` : null;
   const ckBox = ckOpen ? html`<div class="ed-ck">${issues.length ? issues.map((x) => html`<button class=${`ed-ck-i ${x.sev}`} onClick=${() => goIssue(x)}><i>${x.sev === 'err' ? '✕' : '!'}</i>${x.msg}</button>`) : html`<p class="ok">${t('ck.all_good', live && live.ok ? live.units : '…')}</p>`}</div>` : null;
   return html`<div class="pane" id="editor"><div class="hd"><b>${t('panel.editor')}</b><span>${d.scenario.name}${dirty ? ' •' : ''}</span>
       <button class=${`ed-pill ${nErr ? 'err' : nWarn ? 'warn' : 'ok'}`} title=${t('ck.tip')} onClick=${() => setCkOpen(!ckOpen)}>${nErr ? `✕ ${nErr}` : nWarn ? `! ${nWarn}` : '✓'}${nErr && nWarn ? html` <small>! ${nWarn}</small>` : null}</button>
@@ -2663,11 +2681,14 @@ async function refreshCard() {
       const gc = b > 0 && f <= b ? 'low' : f < 0.25 ? 'warn' : '';
       // Segmented gauge (proposal E), bingo mark across it.
       const lit = Math.round(20 * f);
-      gauge = `<div class="fuel"><div class="lab">${t('card.fuel')}<span>${n0(u.fuel)} / ${n0(u.fuel_max)} kg</span></div>`
+      // Lot M15 (point 24.36): an electric aircraft's reserve is its battery's energy (J).
+      const qty = u.electric ? (v) => fmtEnergy(v, u.fuel_max) : (v) => `${n0(v)} kg`;
+      const amount = u.electric ? `${fmtEnergy(u.fuel, u.fuel_max, false)} / ${fmtEnergy(u.fuel_max)}` : `${n0(u.fuel)} / ${n0(u.fuel_max)} kg`;
+      gauge = `<div class="fuel"><div class="lab">${t(u.electric ? 'card.battery' : 'card.fuel')}<span>${amount}</span></div>`
         + `<div class="gauge ${gc}">${Array.from({ length: 20 }, (_, i) => `<i class="${i < lit ? 'on' : ''}"></i>`).join('')}${b > 0 ? `<b style="left:${(100 * b).toFixed(1)}%" title="bingo"></b>` : ''}</div>`
-        + `<small class="${gc}">${Math.round(100 * f)} %${b > 0 ? ` · bingo ${n0(u.bingo)} kg` : ''}</small></div>`;
+        + `<small class="${gc}">${Math.round(100 * f)} %${b > 0 ? ` · bingo ${qty(u.bingo)}` : ''}</small></div>`;
     }
-    if (u.battery_max > 0) row(t('card.battery'), `${Math.round(100 * u.battery / u.battery_max)} %`);
+    if (u.battery_max > 0) row(t('card.battery'), `${Math.round(100 * u.battery / u.battery_max)} % · ${fmtEnergy(u.battery, u.battery_max, false)} / ${fmtEnergy(u.battery_max)}`);
     // Lots M11-M12: fuel cargo, dipping sonar, minelaying.
     if (u.cargo_t != null) row(t('card.cargo'), `${n0(u.cargo_t)} t`);
     if (u.dipping != null) row(t('card.dipping'), t(u.dipping ? 'dip.lowered' : 'dip.raised'));
@@ -2820,7 +2841,7 @@ function stateBlock(u) {
   let h = `<div class="lab">${t('state.title')}<span>${t('state.integrity', Math.round(100 * left))}${extra.length ? ` · ${extra.join(' · ')}` : ''}</span></div>`
     + `<div class="hbar"><i style="width:${Math.round(100 * left)}%;background:${col}"></i></div>`;
   const st = { ok: t('state.ok'), down: t('state.down'), destroyed: t('state.destroyed') };
-  if (d && d.sections && d.sections.length === 8) h += hullDiagram(d, u.hull_kind);
+  if (d && d.sections && d.sections.length === 8) h += hullDiagram(d, u.hull_kind, { depth: u.kind === 'sea' && u.alt < -1 ? -u.alt : 0, skiJump: !!u.ski_jump });
   if (d && d.parts.length) {
     const groups = ['propulsion', 'sensor', 'weapon', 'command'];
     h += '<div class="parts">' + groups.map((g) => {
@@ -2844,7 +2865,9 @@ function stateBlock(u) {
  *  to the right) above and below the waterline, the part under the waterline drawn 25 % deeper
  *  than true. Hit zones muted orange, fire muted red, water as a level, wrecked zones hatched,
  *  breached bulkheads dashed, broken keel as a crack. Texts and the legend come from the
- *  dictionary, and the legend lists only the states shown. Theme colours (graphite night and day). */
+ *  dictionary, and the legend lists only the states shown. Theme colours (graphite night and day).
+ *  Lot M15 (point 3.10): a submerged submarine (`opt.depth` > 0, m) is drawn under the surface,
+ *  with its depth; a ship with a ski-jump bow (`opt.skiJump`) has its ramp on the flight deck. */
 const HULL_C = { hit: 'var(--un)', fire: 'var(--ho)', water: 'var(--fr)', wreck: 'var(--ho)' };
 const HULL_SHIPS = {
   corvette: { fb: [17, 19, 30], dr: 12, rake: 24, bulb: 0, sup: [[0.44, 0.72, 24], [0.52, 0.66, 38]], mast: [[0.59, 64]], gun: [0.88], vls: [[0.76, 0.81]] },
@@ -2857,11 +2880,12 @@ const HULL_SHIPS = {
   lhd: { fb: [23, 23, 26], dr: 10, rake: 14, bulb: 1, mast: [[0.615, 26]], flat: [-0.01, 1.01], island: [0.55, 0.67, 22], helos: [0.18, 0.34, 0.80] },
 };
 let HULL_UID = 0;
-function hullDiagram(d, kind) {
+function hullDiagram(d, kind, opt = {}) {
   const s = HULL_SHIPS[kind] || HULL_SHIPS.corvette;
   const W = 560, H = 150, X0 = 34, L = 492, WL = 100, SB = 1.25, CUTS = [0, 0.2, 0.5, 0.8, 1];
   const x = (f) => X0 + f * L, n = (v) => (Math.round(v * 10) / 10).toString();
   const uid = `hd${++HULL_UID}`;
+  const under = !!s.sub && opt.depth > 0, surfY = 38;
   const deckY = (f) => {
     if (s.sub) return WL - s.top;
     const [fs, fm, fb] = s.fb;
@@ -2883,7 +2907,8 @@ function hullDiagram(d, kind) {
     top = Math.min(WL - fs, WL - fm, WL - fb); bot = keel;
   }
   const hiTop = top - 4, loBot = bot + 2;
-  let g = `<defs><clipPath id="${uid}c"><path d="${hp}"/></clipPath>`
+  let g = under ? `<rect x="${n(X0 - 14)}" y="${surfY}" width="${n(L + 28)}" height="${n(loBot + 2 - surfY)}" fill="var(--fr)" fill-opacity="0.1"/>` : '';
+  g += `<defs><clipPath id="${uid}c"><path d="${hp}"/></clipPath>`
     + `<pattern id="${uid}x" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--bg)"/><line x1="0" y1="0" x2="0" y2="6" stroke="${HULL_C.wreck}" stroke-width="2"/></pattern></defs>`;
   // The eight tiles; the engine numbers the slices from the bow (0 fore … 3 aft), level 0 above.
   const used = new Set();
@@ -2936,7 +2961,12 @@ function hullDiagram(d, kind) {
     up += `<path d="M${n(x(a))},${n(flatY - 3)} L${n(x(b))},${n(flatY - 3)} L${n(x(b) - 6)},${n(flatY + 2)} L${n(x(a) + 4)},${n(flatY + 2)} Z" fill="${sf}" stroke="${sk}" stroke-width="1"/>`;
     const [ia, ib, ih] = s.island;
     up += block(ia, ib, ih, flatY - 3, 3, 2);
-    (s.planes || []).forEach((f) => { const p = x(f), y = flatY - 3; up += `<path d="M${n(p - 8)},${n(y)} L${n(p - 6)},${n(y - 4)} L${n(p + 1)},${n(y - 3)} L${n(p + 7)},${n(y - 2)} L${n(p + 8)},${n(y)} Z" fill="${sk}" opacity="0.9"/>`; });
+    if (opt.skiJump) {
+      // The ski-jump: a ramp rising over the last sixth of the deck, to the bow.
+      const y = flatY - 3, ra = x(0.84), rb = x(b);
+      up += `<path d="M${n(ra)},${n(y)} Q${n(x(0.96))},${n(y - 1)} ${n(rb)},${n(y - 9)} L${n(rb)},${n(y)} Z" fill="${sf}" stroke="${sk}" stroke-width="1"/>`;
+    }
+    (s.planes || []).filter((f) => !opt.skiJump || f < 0.8).forEach((f) => { const p = x(f), y = flatY - 3; up += `<path d="M${n(p - 8)},${n(y)} L${n(p - 6)},${n(y - 4)} L${n(p + 1)},${n(y - 3)} L${n(p + 7)},${n(y - 2)} L${n(p + 8)},${n(y)} Z" fill="${sk}" opacity="0.9"/>`; });
     (s.helos || []).forEach((f) => { const p = x(f), y = flatY - 3; up += `<path d="M${n(p - 6)},${n(y)} Q${n(p - 6)},${n(y - 5)} ${n(p)},${n(y - 5)} Q${n(p + 6)},${n(y - 5)} ${n(p + 7)},${n(y - 2)} L${n(p + 13)},${n(y - 3)} L${n(p + 13)},${n(y)} Z" fill="${sk}" opacity="0.9"/><line x1="${n(p - 9)}" y1="${n(y - 7)}" x2="${n(p + 9)}" y2="${n(y - 7)}" stroke="${sk}" stroke-width="1"/>`; });
   }
   (s.mast || []).forEach(([f, hgt]) => {
@@ -2965,7 +2995,12 @@ function hullDiagram(d, kind) {
     up += block(a, b, h2, y, 4, 2) + `<path d="M${n(x(0) + 8)},${n(y + 3)} L${n(x(0) - 2)},${n(y - 8)} L${n(x(0) + 14)},${n(y + 1)}" fill="none" stroke="${sk}" stroke-width="1"/>`;
   }
   g += up;
-  g += `<line x1="${n(X0 - 14)}" y1="${WL}" x2="${n(L + X0 + 14)}" y2="${WL}" stroke="var(--fr)" stroke-width="1.6"/>`;
+  if (under) {
+    // Submerged: the surface above the sail, with the depth.
+    const wave = Array.from({ length: 14 }, (_, i) => { const xa = X0 - 14 + i * 37; return `Q${n(xa + 9)},${surfY - 2} ${n(xa + 18)},${surfY} T${n(xa + 37)},${surfY}`; }).join(' ');
+    g += `<path d="M${n(X0 - 14)},${surfY} ${wave}" fill="none" stroke="var(--fr)" stroke-width="1.6"/>`
+      + `<text x="${n(X0 + L)}" y="${surfY + 14}" text-anchor="end" font-size="13" fill="var(--t3)">${esc(t('hull.depth', fmtAlt(opt.depth)))}</text>`;
+  } else g += `<line x1="${n(X0 - 14)}" y1="${WL}" x2="${n(L + X0 + 14)}" y2="${WL}" stroke="var(--fr)" stroke-width="1.6"/>`;
   // Slice names, under the hull.
   const names = ['hull.aft', 'hull.machinery', 'hull.centre', 'hull.fore'];
   const ly = Math.max(loBot + 14, 128);
