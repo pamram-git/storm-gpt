@@ -4157,3 +4157,31 @@ fn a_contact_over_two_objects_passes_to_the_survivor() {
     e.run_until(Tick(100 * 62));
     assert!(!e.picture(0).tracks.contains_key(&contact));
 }
+
+// --- Submarines and the sea floor (reported by P on 04/12/2026: Suffren at 349 m over 70 m of water) ---
+
+#[test]
+fn a_submarine_stays_above_the_sea_floor() {
+    let mut e = Engine::new(31);
+    e.set_ocean(std::sync::Arc::new(ShallowSea));
+    let kilo = e.add_sea_model(crate::naval::test_kilo());
+    let sub = |id: u32, alt: f64| UnitSpec { id: UnitId(id), side: 0, platform: 0, lat: 55.0 * DEG, lon: 18.0 * DEG + f64::from(id) * 0.05 * DEG, alt,
+        hdg: 0.0, max_speed: 10.0, motion: Motion::Sea(kilo), spd: 3.0, fuel: 100_000.0, home: None };
+    // One ordered to 150 m in 30 m of water, one already 100 m deep there.
+    e.spawn(sub(1, -10.0)).unwrap();
+    e.spawn(sub(2, -100.0)).unwrap();
+    for id in [1, 2] { e.submit(Command::SetAltitude { unit: UnitId(id), alt: -150.0 }); }
+    e.run_until(Tick(100 * 600));
+    let limit = -(30.0 - super::motion::seabed_clearance(73.0));
+    for id in [1, 2] {
+        let u = e.unit(UnitId(id)).unwrap();
+        assert!(u.alt >= limit - 0.5 && u.alt < limit + 2.0, "unit {id}: {} m", u.alt);
+    }
+    // Without ocean data (isovelocity placeholder) the floor does not limit the dive.
+    let mut f = Engine::new(31);
+    let kilo = f.add_sea_model(crate::naval::test_kilo());
+    f.spawn(UnitSpec { motion: Motion::Sea(kilo), ..sub(1, -10.0) }).unwrap();
+    f.submit(Command::SetAltitude { unit: UnitId(1), alt: -150.0 });
+    f.run_until(Tick(100 * 600));
+    assert!(f.unit(UnitId(1)).unwrap().alt < -100.0, "{}", f.unit(UnitId(1)).unwrap().alt);
+}

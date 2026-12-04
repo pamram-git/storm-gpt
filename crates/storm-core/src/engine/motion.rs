@@ -232,7 +232,10 @@ pub fn advance_sea(u: &Unit, m: &SeaModel, env: &Env) -> (Unit, Event) {
         target = Some((lat, lon, d));
     }
     let s = SeaState { v: u.spd, h: u.alt, hdg: u.hdg, fuel: u.fuel, battery: u.battery, aip: u.aip, vs: u.vs };
-    let ns = naval::step(m, &s, &SeaControl { speed: speed.min(u.max_speed.max(0.0)), depth: u.cmd_alt, hdg: hdg_c }, naval::sea_state(env.weather.at(env.tick, u.lat, u.lon).wind_speed), DT_SLOW);
+    // A submarine never goes below the sea floor (less a clearance): the ordered depth is capped
+    // by the depth of the water where it is; it rises when the floor comes up under it.
+    let depth = match (m.submarine, seabed_limit(env, u.lat, u.lon, m.length)) { (true, Some(lim)) => u.cmd_alt.max(lim), _ => u.cmd_alt };
+    let ns = naval::step(m, &s, &SeaControl { speed: speed.min(u.max_speed.max(0.0)), depth, hdg: hdg_c }, naval::sea_state(env.weather.at(env.tick, u.lat, u.lon).wind_speed), DT_SLOW);
     let step = ns.v * DT_SLOW;
     match target {
         Some((lat, lon, d)) if d <= step.max(1.0) => {
@@ -405,6 +408,24 @@ pub struct Env<'a> {
     pub closures: &'a super::damage::Closures,
     /// Flight decks and their aircraft (lot 123 ter).
     pub decks: &'a super::decks::Decks,
+    /// Ocean data and start date: depth of the sea floor under a submarine.
+    pub acoustics: &'a super::sense::Acoustics,
+    pub epoch: &'a super::Epoch,
+}
+
+/// Clearance a submarine keeps above the sea floor (m, hypothesis H): 15 % of its length, about
+/// one and a half hull diameters (Suffren 15 m, Kilo 11 m), at least 2 m (a small survey UUV
+/// flies a few metres off the bottom) and at most 20 m.
+pub fn seabed_clearance(length: f64) -> f64 { (0.15 * length).clamp(2.0, 20.0) }
+/// Identity of the isovelocity sea used without ocean data (`acoustic::Isovelocity`): its 100 m
+/// floor is a placeholder, not a sea floor, so it does not limit a submarine.
+const NO_OCEAN: u64 = 1;
+
+/// Deepest depth (m, negative) a submarine of `length` may hold at a point: the sea floor less
+/// the clearance, from the ocean data; `None` without ocean data, on land or off its grid.
+pub fn seabed_limit(env: &Env, lat: f64, lon: f64, length: f64) -> Option<f64> {
+    if env.acoustics.ocean.identity() == NO_OCEAN { return None; }
+    super::navalops::water_depth(env.acoustics, env.epoch, env.tick, lat, lon).map(|floor| -(floor - seabed_clearance(length)).max(0.0))
 }
 
 /// New state of one unit after one step; a pure function of the previous state and the environment.
@@ -471,6 +492,8 @@ pub struct EnvRes<'w> {
     bf: Res<'w, super::combat::Battlefield>,
     closures: Res<'w, super::damage::Closures>,
     decks: Res<'w, super::decks::Decks>,
+    acoustics: Res<'w, super::sense::Acoustics>,
+    epoch: Res<'w, super::Epoch>,
 }
 
 pub fn move_fast(q: Query<(Entity, &mut Unit)>, stats: ResMut<Stats>, env: EnvRes) { move_units(false, q, stats, env); }
@@ -480,7 +503,7 @@ fn move_units(slow_rate: bool, mut q: Query<(Entity, &mut Unit)>, mut stats: Res
     // References, not copies (lot P10.78): the units are read in place, then written back.
     let mut before: Vec<(Entity, &Unit)> = q.iter().filter(|(_, u)| slow(u) == slow_rate).collect();
     before.sort_unstable_by_key(|(_, u)| u.id);
-    let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, drives: &r.drives, halts: &r.bf.halts, closures: &r.closures, decks: &r.decks };
+    let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, drives: &r.drives, halts: &r.bf.halts, closures: &r.closures, decks: &r.decks, acoustics: &r.acoustics, epoch: &r.epoch };
     let after: Vec<(Unit, Event)> = before.par_iter().map(|(_, u)| advance(u, &env)).collect();
     let ents: Vec<Entity> = before.into_iter().map(|(e, _)| e).collect();
     // Each write targets its own entity: the order of the writes cannot change the result.
