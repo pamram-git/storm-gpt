@@ -3268,7 +3268,7 @@ function checkStops(f) {
     STOPS.lastCheck = now;
     tauri.core.invoke('sim_roster', {}).then((rows) => {
       const low = new Set(rows.filter((r) => r.fuel_low).map((r) => r.id));
-      if (STOPS.fuel) for (const r of rows) if (low.has(r.id) && !STOPS.fuel.has(r.id)) { stopNow({ k: 'fuel', text: t('stop.fuel', r.name), at: [r.lon, r.lat] }); break; }
+      if (STOPS.fuel) for (const r of rows) if (low.has(r.id) && !STOPS.fuel.has(r.id)) { stopNow({ k: 'fuel', text: t(r.electric ? 'stop.battery' : 'stop.fuel', r.name), at: [r.lon, r.lat] }); break; }
       STOPS.fuel = low;
     }).catch(() => {});
   }

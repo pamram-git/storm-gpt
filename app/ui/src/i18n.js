@@ -81,6 +81,15 @@ function fmtDistBoth(m) {
 function fmtAlt(m) {
   return OPTS.units === 'nautical' || OPTS.units === 'imperial' ? `${fmtNum(Math.round(m / 0.3048))} ft` : `${fmtNum(Math.round(m))} m`;
 }
+/** Lot M15 (point 24.36): an energy in joules (a battery) in Wh, kWh or MWh. The unit and the
+ *  decimals follow `ref` (by default the value itself), so that a reserve and its capacity read in
+ *  the same unit; `unit: false` leaves the unit out. */
+function fmtEnergy(j, ref = j, unit = true) {
+  const r = Math.abs(ref);
+  const [div, u] = r < 3.6e6 ? [3600, 'Wh'] : r < 3.6e9 ? [3.6e6, 'kWh'] : [3.6e9, 'MWh'];
+  const rv = r / div, digits = rv < 10 ? 2 : rv < 100 ? 1 : 0;
+  return `${fmtNum(j / div, digits)}${unit ? ` ${u}` : ''}`;
+}
 /** A speed in m/s in the chosen units (`ground`: a land vehicle). */
 function fmtSpd(ms, ground) {
   const u = OPTS.units;

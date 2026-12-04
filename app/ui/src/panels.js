@@ -207,7 +207,7 @@ function TableView() {
     { key: 'task', label: t('col.task'), sort: (r) => t(r.task), cell: (r) => (r.attack != null ? t('table.attacking', r.attack) : t(r.task)) + (r.mission ? ` · ${r.mission}` : '') },
     { key: 'spd', label: t('col.speed'), sort: (r) => r.spd, cell: (r) => (r.alive ? speedTxt(r) : '—') },
     { key: 'alt', label: t('col.alt'), sort: (r) => r.alt, cell: (r) => (r.domain === 'Air' || r.domain === 'Subsurface' ? fmtAlt(r.alt) : '—') },
-    { key: 'fuel', label: t('col.fuel'), sort: (r) => r.fuel ?? 2, cell: (r) => (r.fuel == null ? '—' : html`<span class=${r.fuel_low ? 'warn' : ''}>${pct(r.fuel)}</span>`) },
+    { key: 'fuel', label: t('col.fuel'), sort: (r) => r.fuel ?? 2, cell: (r) => (r.fuel == null ? '—' : html`<span class=${r.fuel_low ? 'warn' : ''} title=${r.electric ? t('card.battery') : t('card.fuel')}>${pct(r.fuel)}${r.electric ? ` ${t('col.battery_mark')}` : ''}</span>`) },
     { key: 'ammo', label: t('col.ammo'), sort: (r) => r.ammo ?? 1e9, cell: (r) => (r.ammo == null ? '—' : html`<span class=${r.ammo === 0 ? 'warn' : ''}>${r.ammo}</span>`) },
     { key: 'damage', label: t('col.damage'), sort: (r) => -r.damage - (r.damaged ? 0.001 : 0), cell: (r) => (!r.alive ? t('task.destroyed') : r.damage > 0 || r.damaged ? html`<span class="warn">${pct(r.damage)}</span>` : '—') },
     { key: 'roe', label: t('col.roe'), sort: (r) => r.roe, cell: (r) => (r.roe ? t(r.roe) : '—') },
@@ -252,7 +252,7 @@ function Todo() {
   for (const r of rows) {
     if (!r.alive) continue;
     if (r.damage > 0 || r.damaged) items.push({ r, k: 'damage', text: t('todo.damage', pct(r.damage)) });
-    if (r.fuel_low) items.push({ r, k: 'fuel', text: t('todo.fuel', pct(r.fuel || 0)) });
+    if (r.fuel_low) items.push({ r, k: 'fuel', text: t(r.electric ? 'todo.battery' : 'todo.fuel', pct(r.fuel || 0)) });
     if (r.ammo === 0) items.push({ r, k: 'ammo', text: t('todo.ammo') });
     if (r.immobile) items.push({ r, k: 'damage', text: t('todo.immobile') });
     if (r.radar_out) items.push({ r, k: 'damage', text: t('todo.radar_out') });
@@ -2663,11 +2663,14 @@ async function refreshCard() {
       const gc = b > 0 && f <= b ? 'low' : f < 0.25 ? 'warn' : '';
       // Segmented gauge (proposal E), bingo mark across it.
       const lit = Math.round(20 * f);
-      gauge = `<div class="fuel"><div class="lab">${t('card.fuel')}<span>${n0(u.fuel)} / ${n0(u.fuel_max)} kg</span></div>`
+      // Lot M15 (point 24.36): an electric aircraft's reserve is its battery's energy (J).
+      const qty = u.electric ? (v) => fmtEnergy(v, u.fuel_max) : (v) => `${n0(v)} kg`;
+      const amount = u.electric ? `${fmtEnergy(u.fuel, u.fuel_max, false)} / ${fmtEnergy(u.fuel_max)}` : `${n0(u.fuel)} / ${n0(u.fuel_max)} kg`;
+      gauge = `<div class="fuel"><div class="lab">${t(u.electric ? 'card.battery' : 'card.fuel')}<span>${amount}</span></div>`
         + `<div class="gauge ${gc}">${Array.from({ length: 20 }, (_, i) => `<i class="${i < lit ? 'on' : ''}"></i>`).join('')}${b > 0 ? `<b style="left:${(100 * b).toFixed(1)}%" title="bingo"></b>` : ''}</div>`
-        + `<small class="${gc}">${Math.round(100 * f)} %${b > 0 ? ` · bingo ${n0(u.bingo)} kg` : ''}</small></div>`;
+        + `<small class="${gc}">${Math.round(100 * f)} %${b > 0 ? ` · bingo ${qty(u.bingo)}` : ''}</small></div>`;
     }
-    if (u.battery_max > 0) row(t('card.battery'), `${Math.round(100 * u.battery / u.battery_max)} %`);
+    if (u.battery_max > 0) row(t('card.battery'), `${Math.round(100 * u.battery / u.battery_max)} % · ${fmtEnergy(u.battery, u.battery_max, false)} / ${fmtEnergy(u.battery_max)}`);
     // Lots M11-M12: fuel cargo, dipping sonar, minelaying.
     if (u.cargo_t != null) row(t('card.cargo'), `${n0(u.cargo_t)} t`);
     if (u.dipping != null) row(t('card.dipping'), t(u.dipping ? 'dip.lowered' : 'dip.raised'));
