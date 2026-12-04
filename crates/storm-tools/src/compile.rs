@@ -531,6 +531,9 @@ pub const SONAR_SL_DEFAULT: f64 = 220.0;
 
 /// Type code of a mine-hunting sonar (lot M11), read by the scenario loader.
 pub const MINE_HUNTING_CODE: u32 = 5091;
+/// Type code of a side-scan sonar (point 24.28), read by the scenario loader: range per side
+/// from `range_max`, horizontal beamwidth from `resolution_angle` (defaults of the engine).
+pub const SIDE_SCAN_CODE: u32 = 5092;
 
 pub const SONAR_REACH_HULL: f64 = 30_000.0;
 pub const SONAR_REACH_TOWED: f64 = 60_000.0;
@@ -648,6 +651,12 @@ fn sensors_of(t: &Table) -> (Vec<Sensor>, Vec<String>) {
         // Lot M11: a mine-hunting sonar; the engine gives it its reach and its search rule.
         "sonar-mine-hunting" => {
             base.detail = Some(kit(blank_detail(MINE_HUNTING_CODE), None));
+        }
+        // Point 24.28: a side-scan sonar (UUV payload); published horizontal beamwidth if any.
+        "sonar-side-scan" => {
+            let mut d = blank_detail(SIDE_SCAN_CODE);
+            d.resolution_angle = tr("beamwidth_horizontal").map(|b| b.value).unwrap_or(0.0);
+            base.detail = Some(kit(d, None));
         }
         "esm-naval" | "esm-airborne" | "esm-surveillance" => {
             if base.range_max.is_none() {

@@ -1597,6 +1597,7 @@
 "card.dipping" = "Sonar trempé"
 "card.laying" = "Mines à mouiller"
 "sensor.mine_hunting" = "sonar de chasse aux mines"
+"sensor.side_scan" = "sonar latéral"
 "rad.loiter" = "Rôder sur zone"
 "loiter.radius" = "rayon {0} km"
 "loiter.hint" = "Tracer la zone de recherche sur la carte : appuyer au centre, tirer le rayon"

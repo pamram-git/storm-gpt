@@ -207,8 +207,8 @@ fn layout(id: UnitId, fits: &Fits, smodels: &SensorModels, arsenals: &Arsenals) 
             let m = smodels.0.get(f.model as usize);
             let zone = match m.map(|m| (m.kind, m.sonar.is_some_and(|s| s.depth > 0.0))) {
                 // Towed or variable-depth array: aft and low; hull or bow sonar: fore and low.
-                Some((SensorKind::SonarActive | SensorKind::SonarPassive | SensorKind::MineHunting, true)) => 7,
-                Some((SensorKind::SonarActive | SensorKind::SonarPassive | SensorKind::MineHunting, false)) => 1,
+                Some((SensorKind::SonarActive | SensorKind::SonarPassive | SensorKind::MineHunting | SensorKind::SideScan, true)) => 7,
+                Some((SensorKind::SonarActive | SensorKind::SonarPassive | SensorKind::MineHunting | SensorKind::SideScan, false)) => 1,
                 // First radar on the main mast amidships, the others fore and aft in turn.
                 Some((SensorKind::Radar, _)) => { let z = [2u8, 0, 6][(radars % 3) as usize]; radars += 1; z }
                 _ => 2,

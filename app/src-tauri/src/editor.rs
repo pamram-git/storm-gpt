@@ -308,7 +308,7 @@ fn reach(base: &storm_data::Base, platform: &str) -> Result<Reach, String> {
     for u in e.units() {
         use storm_core::engine::sense::SensorKind as S;
         for f in e.fits(u.id) {
-            if let Some(m) = e.sensor_model(f.model) && !matches!(m.kind, S::Esm | S::MineHunting) { r.sensor_km = r.sensor_km.max(m.range_max / 1000.0); }
+            if let Some(m) = e.sensor_model(f.model) && !matches!(m.kind, S::Esm | S::MineHunting | S::SideScan) { r.sensor_km = r.sensor_km.max(m.range_max / 1000.0); }
         }
         if let Some(a) = e.arsenal(u.id) {
             let ids = a.launchers.iter().map(|x| x.weapon).chain(a.stores.iter().map(|x| x.weapon));

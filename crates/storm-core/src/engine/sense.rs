@@ -28,7 +28,11 @@ use std::collections::BTreeMap;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum SensorKind { Radar, Esm, Visual, Infrared, SonarPassive, SonarActive,
     /// Mine-hunting sonar (lot M11): it looks for mines only (`navalops`), never for units.
-    MineHunting }
+    MineHunting,
+    /// Side-scan sonar of an unmanned underwater vehicle (point 24.28): it images the seabed on
+    /// both beams and finds the mines lying there (`navalops`), never units. Range per side in
+    /// `range_max`, horizontal beamwidth in `accuracy_angle` (`crate::uuv::SideScan`).
+    SideScan }
 
 impl SensorKind {
     /// Bit of this kind in `Track::by`.
@@ -844,9 +848,17 @@ fn masked(land: &dyn crate::ground::Land, memo: &LosMemo, s: &Unit, ds: u8, t: &
     v
 }
 
-/// Height of a vehicle's sights and of the top of a target vehicle above the ground (m).
+/// Height of a vehicle's sights and of the top of a target vehicle above the ground (m); the
+/// target's own height (`target_height`) replaces `GROUND_TARGET` when it is known.
 pub const GROUND_EYE: f64 = 2.5;
 pub const GROUND_TARGET: f64 = 2.2;
+
+/// Height (m) of the top of a ground target above its ground, for the line of sight between two
+/// ground units (point 24.31): hull plus turret of its combat vehicle (the scenario takes them
+/// from the platform's published height when there is one), `GROUND_TARGET` otherwise.
+pub fn target_height(vehicles: &super::combat::Vehicles, id: UnitId) -> f64 {
+    vehicles.0.get(&id).map(|v| v.hull_h + v.turret_h).filter(|h| h.is_finite() && *h > 0.0).unwrap_or(GROUND_TARGET)
+}
 /// Step of the terrain profile between two ground units (m), and the stretch near each end left
 /// out (a vehicle at the edge of a wood sees out of it). The step matches the 1″ land-cover pixel
 /// (about 30 m), so a hedge or a strip of trees is not skipped or counted twice.
@@ -1140,7 +1152,7 @@ type CommEmitters = BTreeMap<UnitId, Vec<(Emitter, (f64, f64))>>;
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModels>, fits: Res<Fits>, sigs: Res<Signatures>,
                      weather: Res<super::WeatherData>, epoch: Res<super::Epoch>, land: Res<super::LandData>, acoustics: Res<Acoustics>, los: Res<LosMemo>,
-                     jammers: Res<Jammers>, bf: Res<super::combat::Battlefield>, mut pics: ResMut<Pictures>, mut comms: ResMut<super::comms::Comms>,
+                     jammers: Res<Jammers>, (bf, vehicles): (Res<super::combat::Battlefield>, Res<super::combat::Vehicles>), mut pics: ResMut<Pictures>, mut comms: ResMut<super::comms::Comms>,
                      air: Res<super::AirModels>, gjam: Res<super::gnss::GnssJam>) {
     let t = clock.tick;
     let second = t.0 / 100;
@@ -1148,6 +1160,8 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
     let mut units: Vec<&Unit> = q.iter().collect();
     units.sort_by_key(|u| u.id);
     let doms: Vec<u8> = units.iter().map(|u| domain_of(u)).collect();
+    // Point 24.31: height of each ground target above its ground, its own when known.
+    let tops: Vec<f64> = units.iter().map(|u| target_height(&vehicles, u.id)).collect();
     let grid = UnitGrid::build(&units);
     // Per unit, once (lot P10.78): cosine of the latitude for a cheap lower bound of the distance,
     // and the root of the antenna height for the horizon (same arithmetic as `horizon`).
@@ -1236,7 +1250,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
         } else { 1.0 });
         for (slot, f) in list.iter().enumerate() {
             let Some(m) = models.0.get(f.model as usize) else { continue };
-            if m.kind == SensorKind::MineHunting { continue; }
+            if matches!(m.kind, SensorKind::MineHunting | SensorKind::SideScan) { continue; }
             // Lot M12: a dipping sonar works only while its helicopter hovers low over the water.
             if doms[i] == AIR && m.sonar.is_some() && !super::navalops::dipping(s) { continue; }
             // Passive sensors are never "off" for emission control, only active ones.
@@ -1306,7 +1320,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                         // Masking last: only for a draw that would detect (the cost is in the terrain).
                         // Between two ground units (lot P6.4): fine terrain profile and smoke.
                         let hidden = |s: &Unit, tg: &Unit| if doms[i] == LAND && doms[j] == LAND {
-                            bf.smoke_blocks(t, (s.lat, s.lon), (tg.lat, tg.lon)) || ground_masked(land.0.as_ref(), &los, s, tg, GROUND_EYE, GROUND_TARGET)
+                            bf.smoke_blocks(t, (s.lat, s.lon), (tg.lat, tg.lon)) || ground_masked(land.0.as_ref(), &los, s, tg, GROUND_EYE, tops[j])
                         } else { masked(land.0.as_ref(), &los, s, doms[i], tg, doms[j], r) };
                         if draw < p && (sonar || !hidden(s, tg)) {
                             let key = (u64::from(s.id.0) << 8) | slot as u64;
@@ -1334,8 +1348,9 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
     for v in per_unit { seen.extend(v); }
     // Lot P7.3: through the networks of the sides (delays, local memories).
     let seen = super::comms::route(&mut comms, seen, t);
-    let alive: BTreeMap<UnitId, bool> = units.iter().map(|u| (u.id, u.alive)).collect();
-    super::fusion::update(&mut pics, seen, t, |id| alive.get(&id).copied().unwrap_or(false));
+    let objs: BTreeMap<UnitId, super::fusion::Obj> = units.iter().zip(&doms)
+        .map(|(u, &domain)| (u.id, super::fusion::Obj { alive: u.alive, side: u.side, lat: u.lat, lon: u.lon, domain, platform: u.platform })).collect();
+    super::fusion::update(&mut pics, seen, t, &objs);
 }
 
 /// Munitions in flight seen by each side's radars (lot P5.9): munition id → last tick seen.

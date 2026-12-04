@@ -197,6 +197,8 @@ pub fn sensor_model(s: &storm_data::Sensor) -> Option<SensorModel> {
         5003 | 5013 | 5023 | 5033 => SensorKind::SonarActive,
         // Lot M11: mine-hunting sonar (code of storm-tools), reach set by the engine.
         5091 => SensorKind::MineHunting,
+        // Point 24.28: side-scan sonar (code of storm-tools).
+        5092 => SensorKind::SideScan,
         _ => return None,
     };
     // Targets by sensor role code; radars without a clear role see air and surface.
@@ -213,16 +215,19 @@ pub fn sensor_model(s: &storm_data::Sensor) -> Option<SensorModel> {
         // A targeting pod (role 2900, lot P10.97) looks down only.
         SensorKind::Visual | SensorKind::Infrared => if d.role == 2900 { SURFACE | LAND } else { AIR | SURFACE | LAND },
         SensorKind::SonarPassive | SensorKind::SonarActive => SURFACE | SUBSURFACE,
-        SensorKind::MineHunting => 0,
+        SensorKind::MineHunting | SensorKind::SideScan => 0,
     };
     let range = s.range_max.as_ref().map(|r| r.value).unwrap_or(match kind { SensorKind::Visual | SensorKind::Infrared => 30_000.0,
-        SensorKind::MineHunting => storm_core::engine::navalops::HUNT_RANGE, _ => 0.0 });
+        SensorKind::MineHunting => storm_core::engine::navalops::HUNT_RANGE,
+        SensorKind::SideScan => storm_core::uuv::SideScan::HIGH_FREQUENCY.range, _ => 0.0 });
     if range <= 0.0 { return None; }
     let (acc_r, acc_a) = match kind {
         // A passive sensor measures a bearing only (standard deviation); the range comes from the
         // motion analysis of the tactical picture (P4.7).
         SensorKind::Esm => (0.0, d.bearing_accuracy.max(storm_core::math::DEG)),
         SensorKind::SonarPassive => (0.0, d.resolution_angle.clamp(storm_core::math::DEG, 5.0 * storm_core::math::DEG)),
+        // Point 24.28: the horizontal beamwidth of a side-scan sonar, the engine's default if none.
+        SensorKind::SideScan => (0.0, if d.resolution_angle > 0.0 { d.resolution_angle } else { side_scan_default(range).beamwidth }),
         _ => (d.resolution_range.max(30.0), d.resolution_angle.max(0.2 * storm_core::math::DEG) * 0.5),
     };
     // What a radar radiates, for the ESM of the other side. The imported source often lacks the frequency
@@ -336,6 +341,32 @@ pub fn signature(p: &storm_data::Platform) -> Signature {
     s
 }
 
+/// Class of the unmanned underwater vehicles (lot P17).
+pub const UUV_CLASS: &str = "unmanned-underwater-vehicle";
+/// Hull diameter (m) from which a UUV carries the lower-frequency, longer-range side-scan sonar
+/// (hypothesis H: the 0.5 m and larger vehicles, HUGIN or REMUS 600 class, carry 100–400 kHz
+/// sonars; the small ones 900 kHz).
+pub const LARGE_UUV_DIAMETER: f64 = 0.5;
+
+/// Engine default side-scan sonar for a reach per side (high frequency up to its own range).
+fn side_scan_default(range: f64) -> storm_core::uuv::SideScan {
+    use storm_core::uuv::SideScan;
+    if range > SideScan::HIGH_FREQUENCY.range { SideScan::LOW_FREQUENCY } else { SideScan::HIGH_FREQUENCY }
+}
+
+/// Default side-scan sonar of a UUV by its diameter (published beam, else the small one).
+pub fn uuv_side_scan(p: &storm_data::Platform) -> storm_core::uuv::SideScan {
+    use storm_core::uuv::SideScan;
+    if p.width.as_ref().is_some_and(|w| w.value >= LARGE_UUV_DIAMETER) { SideScan::LOW_FREQUENCY } else { SideScan::HIGH_FREQUENCY }
+}
+
+/// Engine sensor model of a side-scan sonar: reach per side, beamwidth as angular accuracy.
+pub fn side_scan_model(ss: storm_core::uuv::SideScan) -> SensorModel {
+    let name = if ss.range > storm_core::uuv::SideScan::HIGH_FREQUENCY.range { "sonar latéral (basse fréquence)" } else { "sonar latéral (haute fréquence)" };
+    SensorModel { name: name.into(), kind: SensorKind::SideScan, domains: 0, range_max: ss.range, scan: 1.0, accuracy_range: 0.0, accuracy_angle: ss.beamwidth,
+        emitter: None, esm_dbm: -60.0, precise_id: false, zoom: (1.0, 1.0), radar: None, sonar: None }
+}
+
 /// Fits the sensors of a platform to a unit, adding each sensor model once (cache by key).
 /// Emissions follow `emcon`, or the defaults of decision 7 of lot P4: aircraft, ships and SAM
 /// sites (ground units with an air-search radar) keep their radars on, active sonars off;
@@ -353,6 +384,17 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
             }
         };
         if let Some(model) = idx { models.push(model); }
+    }
+    // Point 24.28: an unmanned underwater vehicle without a side-scan sonar in its sheet carries
+    // the default one of its size (the survey payload of these vehicles).
+    if p.class == UUV_CLASS && !models.iter().any(|&i| e.sensor_model(i).is_some_and(|m| m.kind == SensorKind::SideScan)) {
+        let ss = uuv_side_scan(p);
+        let key = format!("side-scan:{}", ss.range);
+        let model = match cache.get(&key) {
+            Some(Some(i)) => *i,
+            _ => { let i = e.add_sensor_model(side_scan_model(ss)); cache.insert(key, Some(i)); i }
+        };
+        models.push(model);
     }
     let air_radar = models.iter().any(|&i| e.sensor_model(i).is_some_and(|m| m.kind == SensorKind::Radar && m.domains & AIR != 0));
     let level = emcon.unwrap_or(match p.domain {
@@ -562,6 +604,27 @@ pub fn jammer(x: storm_data::EcmParams) -> storm_core::engine::sense::Jammer {
 mod tests {
     use super::*;
     use storm_data::*;
+
+    #[test]
+    fn uuvs_carry_a_side_scan_sonar_of_their_size() {
+        let src = Source::Default;
+        let uuv = |beam: f64| Platform { key: "u".into(), name: "uuv".into(), domain: Domain::Subsurface, class: UUV_CLASS.into(),
+            nations: vec![], in_service: None, length: None, width: Some(Traced::new(beam, src.clone(), Confidence::Estimated)), height: None,
+            mass: None, crew: None, max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: None,
+            signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![], propulsion: None, fuel: None };
+        assert_eq!(uuv_side_scan(&uuv(0.19)), storm_core::uuv::SideScan::HIGH_FREQUENCY);
+        assert_eq!(uuv_side_scan(&uuv(0.75)), storm_core::uuv::SideScan::LOW_FREQUENCY);
+        let mut e = storm_core::engine::Engine::new(1);
+        e.spawn(storm_core::engine::UnitSpec { id: storm_core::engine::UnitId(1), side: 0, platform: 0, lat: 0.96, lon: 0.31, alt: -20.0, hdg: 0.0,
+            max_speed: 2.0, motion: storm_core::engine::Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).unwrap();
+        let base = storm_data::Base { format: storm_data::BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![uuv(0.19)], sensors: vec![], weapons: vec![],
+            formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![], texts: Default::default(), nation_limits: Default::default() };
+        fit_sensors(&mut e, &base, &mut Default::default(), storm_core::engine::UnitId(1), &uuv(0.19), None).unwrap();
+        let fits = e.fits(storm_core::engine::UnitId(1)).to_vec();
+        assert_eq!(fits.len(), 1);
+        let m = e.sensor_model(fits[0].model).unwrap();
+        assert!(m.kind == SensorKind::SideScan && m.range_max == 50.0 && fits[0].on);
+    }
 
     #[test]
     fn fitted_model_and_ferry_range() {

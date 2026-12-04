@@ -98,6 +98,12 @@ pub const PEUKERT: f64 = 1.2;
 pub const PEUKERT_LI: f64 = 1.05;
 /// Rate of depth change at full headway (m/s).
 pub const DEPTH_RATE: f64 = 1.0;
+/// Rise (m/s) of an unmanned underwater vehicle whose battery is flat, on its positive buoyancy
+/// (lot P17): small survey vehicles are trimmed light so that they float up when power is lost.
+/// Hypothesis H: buoyancy about 1 % of the weight (3.6 N for the 37 kg REMUS 100) against the
+/// broadside drag of the hull rising level (C_D 1 on length times diameter, 0.35 m²), terminal
+/// speed sqrt(2 F / (rho C_D A)) ≈ 0.14 m/s.
+pub const BUOYANT_ASCENT: f64 = 0.14;
 
 /// Effective fetch of the Baltic (m): waves rarely grow over more than a few hundred kilometres.
 pub const BALTIC_FETCH: f64 = 250_000.0;
@@ -134,6 +140,12 @@ pub fn sea_speed_factor(ss: f64, length: f64) -> f64 {
 }
 
 impl SeaModel {
+    /// A submarine on battery alone, with no fuel nor air-independent store to recharge it: an
+    /// unmanned underwater vehicle (lot P17). Manned submarines all carry diesels, an
+    /// air-independent plant or a reactor (`Store::Unlimited`).
+    pub fn battery_only(&self) -> bool {
+        self.submarine && self.fuel_max <= 0.0 && self.aip_max <= 0.0 && !self.plants.is_empty() && self.plants.iter().all(|p| p.store == Store::Battery)
+    }
     /// Plant in use at depth `h` with the stores of `s`: nuclear or surface plant within its bands,
     /// then air-independent, then battery.
     pub fn plant(&self, s: &SeaState) -> Option<&Plant> {
@@ -166,7 +178,11 @@ pub fn step(m: &SeaModel, s: &SeaState, c: &SeaControl, ss: f64, dt: f64) -> Sea
     let turn = (0.3 * err).clamp(-w_max, w_max);
     // Depth: submarines only, with headway (half rate at 1 m/s, full from 2 m/s).
     let mut vs = 0.0;
-    if m.submarine {
+    if m.submarine && s.battery <= 0.0 && m.battery_only() {
+        // Lot P17: an unmanned vehicle with a flat battery floats up to the surface, without
+        // headway; a manned submarine keeps its depth (trimmed neutral).
+        if s.h < 0.0 { vs = BUOYANT_ASCENT.min(-s.h / dt.max(1e-9)); }
+    } else if m.submarine {
         let want = c.depth.clamp(m.max_depth, 0.0);
         let rate = DEPTH_RATE * (v / 2.0).clamp(0.25, 1.0);
         vs = (0.02 * (want - s.h)).clamp(-rate, rate);
@@ -292,5 +308,25 @@ mod tests {
         s.battery = 0.0;
         s = run(&m, s, SeaControl { speed: 5.0 * KT, depth: -200.0, hdg: 0.0 }, 0.0, 900.0);
         assert!(s.v < 0.1);
+        // A manned submarine is not a battery-only vehicle: it stays deep (lot P17).
+        assert!(!m.battery_only() && s.h < -150.0, "{}", s.h);
+    }
+
+    #[test]
+    fn a_battery_only_vehicle_floats_up_when_its_battery_is_flat() {
+        let m = SeaModel { submarine: true, length: 1.85, fuel_max: 0.0, battery_max: 4.0e6, aip_max: 0.0, max_depth: -100.0, snorkel: 0.0, lithium: true,
+            plants: vec![Plant { store: Store::Battery, bands: vec![PlantBand { lo: -100.0, hi: 0.0, rows: vec![(0.5, 20.0), (2.0, 60.0)] }] }] };
+        assert!(m.battery_only());
+        // Charged: it holds the ordered depth.
+        let s = SeaState { v: 1.5, h: -50.0, battery: 4.0e6, ..rest(&m) };
+        let c = SeaControl { speed: 1.5, depth: -50.0, hdg: 0.0 };
+        let held = run(&m, s, c, 0.0, 120.0);
+        assert!((held.h + 50.0).abs() < 0.5 && held.battery > 0.0);
+        // Flat: no headway, yet it rises at the buoyant rate and stays at the surface.
+        let flat = SeaState { battery: 0.0, ..s };
+        let up = run(&m, flat, c, 0.0, 100.0);
+        assert!((up.h - (-50.0 + 100.0 * BUOYANT_ASCENT)).abs() < 0.01, "{}", up.h);
+        let top = run(&m, up, c, 0.0, 600.0);
+        assert!(top.h == 0.0 && top.v < 0.01, "{top:?}");
     }
 }

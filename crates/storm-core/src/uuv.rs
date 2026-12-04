@@ -15,7 +15,8 @@
 //! endurance), or is published itself. Without a published energy, the hotel load is taken equal
 //! to the propulsion power at that reference speed (`HOTEL_SHARE`). The most economical cruise
 //! speed minimises energy per distance: `v_eco = (P_hotel eta / (2 D))^(1/3)`. An empty battery
-//! stops the vehicle.
+//! stops the vehicle, which then floats up to the surface (`naval::BUOYANT_ASCENT`, a
+//! battery-only model: `SeaModel::battery_only`).
 //!
 //! The plant is handed to the naval motion model ([`crate::naval`]) as one lithium-ion battery
 //! plant, so turning, depth changes and the stop at an empty battery follow the same rules as a
@@ -27,7 +28,8 @@
 //! spans enough along-track resolution cells (`MIN_CELLS`); the along-track cell grows with the
 //! slant range as `r * beamwidth`, so a small object is lost well before the edge of the swath.
 //! The seabed sets the best probability (contrast and clutter). Each pass over an object is one
-//! draw on a counter-based stream (`Stream::SideScan`).
+//! draw on a counter-based stream (`Stream::SideScan`). The engine flies it over the mines of
+//! `engine::navalops` (point 24.28): sensor kind `SensorKind::SideScan`.
 //!
 //! Every function is pure and goes through `crate::math` (ADR-03, ADR-04).
 
