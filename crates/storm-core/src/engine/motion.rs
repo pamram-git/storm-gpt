@@ -62,7 +62,7 @@ pub fn bingo_fuel(m: &AirModel, u: &Unit) -> f64 {
     let d = distance(u.lat, u.lon, hl, hn);
     let at = m.at(u.alt);
     let v = at.v_cruise().clamp(0.6 * at.v_loiter(), at.v_max().max(0.6 * at.v_loiter())).max(1.0);
-    let mass = m.dry_mass + u.fuel.max(0.0);
+    let mass = m.mass(u.fuel.max(0.0));
     let flow = at.flow_thrust(at.drag(v, 1.0, mass));
     flow * d / v * 1.15 + 0.10 * m.fuel_max
 }

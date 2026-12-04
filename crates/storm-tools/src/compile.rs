@@ -7,7 +7,7 @@
 //! signatures, mounts and loadouts, armour, damage) is listed in the gap report: those parts stay
 //! empty in the compiled base and the engine falls back on its defaults, flagged as such.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use storm_data::*;
 use toml::{Table, Value};
@@ -165,6 +165,34 @@ fn fit_propeller(t: &Table, engines: &BTreeMap<String, Table>) -> Option<Result<
     let line = format!("modèle hélice ({}) : croisière {:.0} km/h, débits {:.2e} à {:.2e} kg/s, poussée {:.1} N", crate::perf::PROP_MODEL,
         eng.performance[1].speed * 3.6, eng.performance[0].consumption, eng.performance[2].consumption, eng.thrust_military.unwrap_or(0.0));
     Some(Ok((eng, line)))
+}
+
+/// perf-electric-v1 for an aircraft declared battery-electric (`propulsion = "electric"`, lot P17,
+/// point 24.7); `None` otherwise. Reads `battery_energy` (J, published or air-battery-v1), the
+/// speeds, endurance, ferry range and ceiling, and the `power_max` of a linked engine of
+/// `kind = "electric"` when there is one. The store is a lithium-ion battery holding the energy (J).
+fn fit_electric(t: &Table, engines: &BTreeMap<String, Table>) -> Option<Result<(Engine, Tank, String), String>> {
+    if !crate::models::is_electric(t) { return None; }
+    let motor = engine_links(t).into_iter().next().and_then(|(k, n)| engines.get(&k).filter(|e| s(e, "kind") == "electric").map(|e| (k, n, e)));
+    let need = [("énergie de la batterie (battery_energy, J ; modèle air-battery-v1 : lancer dbs-compute)", val(t, "battery_energy")),
+        ("vitesse maximale", val(t, "speed_max")), ("endurance", val(t, "endurance")), ("distance de convoyage", val(t, "range_ferry")), ("plafond", val(t, "ceiling"))];
+    let missing: Vec<&str> = need.iter().filter(|(_, v)| v.is_none_or(|v| v <= 0.0)).map(|(n, _)| *n).collect();
+    if !missing.is_empty() {
+        let why = match crate::models::air_battery_refused(t) {
+            Some(kg) => format!(" (l'endurance publiée demanderait {kg:.0} kg d'éléments : plus de la moitié de la masse au décollage, propulsion électrique douteuse)"),
+            None => String::new(),
+        };
+        return Some(Err(format!("modèle électrique impossible, manque : {}{why}", missing.join(", "))));
+    }
+    let v = |i: usize| need[i].1.unwrap_or(0.0);
+    let power = motor.as_ref().and_then(|(_, n, e)| val(e, "power_max").map(|p| p * f64::from(*n)));
+    let (key, name) = motor.as_ref().map(|(k, _, e)| (k.clone(), s(e, "name").to_string())).unwrap_or_else(|| ("air-electric:motor".into(), "moteur électrique".into()));
+    let i = crate::perf::ElecInputs { energy: v(0), v_max: v(1), endurance: v(2), ferry: v(3), ceiling: v(4), v_cruise: val(t, "speed_cruise"), power };
+    let eng = crate::perf::electric(&key, &name, &i);
+    let line = format!("modèle électrique ({}) : batterie {:.0} Wh, croisière {:.0} km/h, puissance électrique {:.0} W (attente) à {:.0} W (pleine puissance), poussée {:.1} N{}",
+        crate::perf::ELECTRIC_MODEL, i.energy / 3600.0, eng.performance[1].speed * 3.6, eng.performance[0].consumption, eng.performance[2].consumption,
+        eng.thrust_military.unwrap_or(0.0), if power.is_some() { " (puissance du moteur publiée)" } else { "" });
+    Some(Ok((eng, Tank { kind: FuelKind::LithiumIon, capacity: i.energy }, line)))
 }
 
 /// perf-rotorcraft-v1 for a helicopter whose first engine is a turboshaft; `None` otherwise.
@@ -345,14 +373,14 @@ fn signatures(t: &Table) -> Option<Signatures> {
 pub const IR_MODEL: &str = "ir-thrust-v1";
 const IR_FRONT_SHARE: f64 = 50.0 / 90.0;
 const IR_CLASS_SHARE: f64 = 0.65;
-fn ir_signatures(platforms: &mut [Platform]) -> Vec<String> {
+fn ir_signatures(platforms: &mut [Platform], other_engines: &BTreeSet<String>) -> Vec<String> {
     let thrust = |p: &Platform| p.propulsion.as_ref().and_then(|e| e.value.first()).and_then(|e| e.thrust_military).filter(|t| *t > 0.0);
     let fighters: Vec<f64> = platforms.iter().filter(|p| p.domain == Domain::Air && p.class == "fighter").filter_map(thrust).collect();
     if fighters.is_empty() { return Vec::new(); }
     let t_ref = storm_core::math::exp(fighters.iter().map(|t| storm_core::math::ln(*t)).sum::<f64>() / fighters.len() as f64);
     let r0 = storm_core::engine::weapons::SEEKER_REF_IR;
     let mut lines = vec![format!("Poussée de référence (moyenne géométrique de {} chasseurs) : {:.1} kN, portée arrière {:.0} km.", fighters.len(), t_ref / 1000.0, r0 / 1000.0)];
-    for p in platforms.iter_mut().filter(|p| p.domain == Domain::Air) {
+    for p in platforms.iter_mut().filter(|p| p.domain == Domain::Air && !ir_propeller_target(p, other_engines)) {
         let Some(t) = thrust(p) else { continue };
         let rear = r0 * storm_core::math::sqrt(t / t_ref);
         let front = rear * IR_FRONT_SHARE;
@@ -364,6 +392,92 @@ fn ir_signatures(platforms: &mut [Platform]) -> Vec<String> {
         let origin = p.signatures.as_ref().map(|s| match &s.source { Source::Reconstructed { origin, .. } => format!("{origin}, {IR_MODEL}"), _ => IR_MODEL.to_string() }).unwrap_or_else(|| IR_MODEL.to_string());
         p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin }, Confidence::Estimated));
         lines.push(format!("- **{}** : poussée {:.1} kN, détection infrarouge {:.1} km de face, {:.1} km de l'arrière.", p.name, t / 1000.0, front / 1000.0, rear / 1000.0));
+    }
+    lines
+}
+
+/// ir-propeller-v1 (lot P17, point 24.9): infrared reference ranges of a propeller drone (piston
+/// or battery-electric engine, or none declared), in place of ir-thrust-v1 whose notional
+/// propeller thrust says nothing of the heat. Two terms, the larger kept on each aspect:
+/// - heat: the radiant intensity grows as the heat rejected in the infrared band, the range as its
+///   square root, against a typical fighter at military power set at SEEKER_REF_IR from the rear
+///   (geometric mean over the storm-dbs fighters of military thrust x specific consumption x
+///   43 MJ/kg, its fuel power, all of it leaving in the plume): R = SEEKER_REF_IR x sqrt(Q / Q_ref).
+///   Piston: Q = 0.35 x fuel power of the cruise row (a third of the fuel power leaves in the
+///   exhaust, the usual energy balance of a piston engine; exhaust gas taken as hot as the jet's).
+///   Battery-electric: Q = 0.19 x electrical power of the cruise row (losses of the motor,
+///   controller and battery, 1 − 0.85 x 0.95) x F(330 K) / F(900 K) = 0.066, F the share of the
+///   blackbody emission between 3 and 5 um (Planck), motor and battery at 330 K against an exhaust
+///   at 900 K. Aspects as ir-thrust-v1 (front 50/90 of the rear), classification 65 %.
+/// - airframe: a thermal imager sees the airframe against the cold sky as the eye sees it against
+///   the bright one: the visual reference ranges (visual-johnson-v1), the sensor's magnification
+///   being applied by the engine; classification a quarter of detection, as for the eye.
+///
+/// Version 1: cruise power only (no throttle effect), no solar heating, no plume shape.
+pub const IR_PROP_MODEL: &str = "ir-propeller-v1";
+/// Drone categories of ir-propeller-v1.
+const IR_DRONE_CATEGORIES: [&str; 6] = ["male-drone", "tactical-drone", "interceptor-drone", "decoy-drone", "multirotor-bomber", "fpv-drone"];
+/// Lower heating value of aviation fuels (J/kg), share of the fuel power in a piston exhaust,
+/// share of the electrical power lost as heat, Planck band ratio F(330 K) / F(900 K) over 3-5 um.
+const FUEL_LHV: f64 = 43.0e6;
+const PISTON_EXHAUST_SHARE: f64 = 0.35;
+const ELECTRIC_LOSS_SHARE: f64 = 1.0 - 0.85 * 0.95;
+const ELECTRIC_TEMP: f64 = 330.0;
+const EXHAUST_TEMP: f64 = 900.0;
+
+/// Share of the blackbody emission at `temp` (K) between 3 and 5 um, up to a constant factor
+/// (Simpson's rule on Planck's law, divided by T^4).
+fn mwir_share(temp: f64) -> f64 {
+    let c2 = 1.438_777e-2; // m K
+    let (a, b, n) = (3.0e-6, 5.0e-6, 400usize);
+    let h = (b - a) / n as f64;
+    let mut sum = 0.0;
+    for i in 0..=n {
+        let l = a + i as f64 * h;
+        let w = if i == 0 || i == n { 1.0 } else if i % 2 == 1 { 4.0 } else { 2.0 };
+        sum += w / (storm_core::math::pow(l, 5.0) * (storm_core::math::exp(c2 / (l * temp)) - 1.0));
+    }
+    sum * h / 3.0 / storm_core::math::pow(temp, 4.0)
+}
+
+/// The aircraft ir-propeller-v1 describes: a drone whose engine is a piston engine, a battery
+/// motor, or none in the base. `other_engines`: the aircraft whose first declared engine is of
+/// another kind (jet, turboprop), even when no performance table could be fitted for it.
+fn ir_propeller_target(p: &Platform, other_engines: &BTreeSet<String>) -> bool {
+    p.domain == Domain::Air && IR_DRONE_CATEGORIES.contains(&p.class.as_str()) && !other_engines.contains(&p.key)
+        && p.propulsion.as_ref().and_then(|e| e.value.first()).is_none_or(|e| matches!(e.kind, EngineKind::Piston | EngineKind::Gasoline | EngineKind::Electric))
+}
+
+fn ir_propeller(platforms: &mut [Platform], other_engines: &BTreeSet<String>) -> Vec<String> {
+    let q_fighter = |p: &Platform| p.propulsion.as_ref().and_then(|e| e.value.first()).and_then(|e| Some(e.thrust_military? * e.sfc_military? * FUEL_LHV)).filter(|q| *q > 0.0);
+    let qs: Vec<f64> = platforms.iter().filter(|p| p.domain == Domain::Air && p.class == "fighter").filter_map(q_fighter).collect();
+    let q_ref = (!qs.is_empty()).then(|| storm_core::math::exp(qs.iter().map(|q| storm_core::math::ln(*q)).sum::<f64>() / qs.len() as f64));
+    let r0 = storm_core::engine::weapons::SEEKER_REF_IR;
+    let band = mwir_share(ELECTRIC_TEMP) / mwir_share(EXHAUST_TEMP);
+    let mut lines = vec![format!("Puissance de référence (moyenne géométrique de {} chasseurs, poussée militaire × consommation spécifique × 43 MJ/kg) : {} ; rapport de bande F(330 K) / F(900 K) = {band:.3}.",
+        qs.len(), q_ref.map(|q| format!("{:.1} MW", q / 1e6)).unwrap_or_else(|| "aucune".into()))];
+    for p in platforms.iter_mut().filter(|p| ir_propeller_target(p, other_engines)) {
+        let engine = p.propulsion.as_ref().and_then(|e| e.value.first());
+        let cruise = engine.and_then(|e| e.performance.get(1).or(e.performance.first())).map(|r| r.consumption);
+        let heat = match (engine.map(|e| e.kind), cruise) {
+            (Some(EngineKind::Electric), Some(w)) => Some((ELECTRIC_LOSS_SHARE * w * band, "électrique")),
+            (Some(_), Some(f)) => Some((PISTON_EXHAUST_SHARE * FUEL_LHV * f, "piston")),
+            _ => None,
+        };
+        let rear = match (heat, q_ref) { (Some((q, _)), Some(qr)) => r0 * storm_core::math::sqrt(q / qr), _ => 0.0 };
+        let body = p.signatures.as_ref().and_then(|s| s.value.visual_detection.as_ref()).map(|a| a.front).unwrap_or(0.0);
+        if rear <= 0.0 && body <= 0.0 { continue; }
+        let front = rear * IR_FRONT_SHARE;
+        let det = Aspects { front: front.max(body), side: rear.max(body), rear: rear.max(body), top: rear.max(body) };
+        let c = |x: f64| (x * IR_CLASS_SHARE).max(body / 4.0);
+        let cls = Aspects { front: c(front), side: c(rear), rear: c(rear), top: c(rear) };
+        let mut sg = p.signatures.as_ref().map(|s| s.value.clone()).unwrap_or_default();
+        sg.ir_detection = Some(det);
+        sg.ir_classification = Some(cls);
+        let origin = p.signatures.as_ref().map(|s| match &s.source { Source::Reconstructed { origin, .. } => format!("{origin}, {IR_PROP_MODEL}"), _ => IR_PROP_MODEL.to_string() }).unwrap_or_else(|| IR_PROP_MODEL.to_string());
+        p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin }, Confidence::Estimated));
+        let what = match heat { Some((q, k)) => format!("{k}, chaleur dans la bande {q:.0} W, {:.2} km de l'arrière par la chaleur", rear / 1000.0), None => "pas de moteur dans la base".into() };
+        lines.push(format!("- **{}** : {what} ; cellule {:.2} km ; détection infrarouge {:.2} km de face, {:.2} km de l'arrière.", p.name, body / 1000.0, det.front / 1000.0, det.rear / 1000.0));
     }
     lines
 }
@@ -420,6 +534,29 @@ fn platform_gaps(domain: Domain, p: &Platform) -> Vec<&'static str> {
     g
 }
 
+/// Control link of a drone (lot P17, point 24.19), as a reserved comm key the scenario loader turns
+/// into the engine's link (`storm_core::engine::comms`): `control_link = "fiber"` (simple text or
+/// traced text) gives the fibre-optic link, its range the published `fiber_length` (m) or 10 km;
+/// `control_link = "radio"`, and every `fpv-drone` that declares nothing, the FPV radio link.
+fn control_link(t: &Table) -> Option<CommFit> {
+    let declared = match t.get("control_link") {
+        Some(Value::String(s)) => Some(s.as_str()),
+        Some(Value::Table(q)) => q.get("value").and_then(Value::as_str),
+        _ => None,
+    };
+    let kind = declared.or_else(|| (s(t, "category") == "fpv-drone").then_some("radio"))?;
+    let (comm, source) = match kind {
+        "fiber" => {
+            let len = traced(t, "fiber_length").filter(|x| x.value > 0.0);
+            let m = len.as_ref().map(|x| x.value).unwrap_or(storm_core::engine::comms::FIBER_LENGTH_DEFAULT);
+            (format!("{}{m:.0}", storm_scenario::models::FIBER_KEY_PREFIX), len.map(|x| x.source).unwrap_or(Source::Default))
+        }
+        "radio" => (storm_scenario::models::FPV_RADIO_KEY.to_string(), Source::Default),
+        _ => return None,
+    };
+    Some(CommFit { comm, relay: false, source, confidence: Confidence::Estimated })
+}
+
 fn platform(ns: &str, domain: Domain, t: &Table) -> Platform {
     let key = format!("dbs:{ns}:{}", s(t, "key"));
     let rcs = first(t, &["rcs_front", "rcs_mean"]);
@@ -432,9 +569,10 @@ fn platform(ns: &str, domain: Domain, t: &Table) -> Platform {
     let mut weapons: Vec<String> = links(t, "weapon").into_iter().chain(links(t, "store")).map(|(k, _)| k).collect();
     weapons.sort();
     weapons.dedup();
-    let comms = links(t, "comm").into_iter().map(|(k, src)| CommFit {
+    let mut comms: Vec<CommFit> = links(t, "comm").into_iter().map(|(k, src)| CommFit {
         comm: k, relay: false, source: Source::Reconstructed { class: 'P', origin: src }, confidence: Confidence::Manufacturer,
     }).collect();
+    if domain == Domain::Air && let Some(c) = control_link(t) { comms.push(c); }
     Platform {
         key,
         name: s(t, "name").to_string(),
@@ -1150,6 +1288,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     let mut platforms = Vec::new();
     let mut physics = BTreeMap::new();
     let mut perf_lines = Vec::new();
+    let mut other_engines: BTreeSet<String> = BTreeSet::new();
     let mut sea_lines: Vec<String> = Vec::new();
     let mut fits: Vec<(usize, Result<Fitted, String>)> = Vec::new();
     let engines: BTreeMap<String, Table> = read_folder(root, "engines")?.into_iter().map(|t| (format!("dbs:engine:{}", s(&t, "key")), t)).collect();
@@ -1176,9 +1315,25 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
                 }
             }
             if domain == Domain::Air {
+                // ir-propeller-v1 leaves alone the aircraft declaring a jet or turboprop engine.
+                if let Some((k, _)) = engine_links(&t).into_iter().next() && !engines.get(&k).is_some_and(|e| matches!(s(e, "kind"), "piston" | "electric")) {
+                    other_engines.insert(p.key.clone());
+                }
                 p.fuel = traced(&t, "fuel_internal").map(|f| Traced { value: vec![Tank { kind: FuelKind::Aviation, capacity: f.value }], source: f.source, confidence: f.confidence });
                 let rotor = fit_rotorcraft(&t, &engines);
                 let (fit, origin) = if rotor.is_some() { (rotor, crate::perf::ROTOR_MODEL) } else { (fit_propeller(&t, &engines), crate::perf::PROP_MODEL) };
+                // Lot P17, point 24.7: a battery-electric aircraft (perf-electric-v1).
+                let fit = match (fit, fit_electric(&t, &engines)) {
+                    (None, Some(Ok((e, tank, line)))) => {
+                        p.fuel = Some(Traced::new(vec![tank], Source::Reconstructed { class: 'C', origin: crate::perf::ELECTRIC_MODEL.into() }, Confidence::Estimated));
+                        p.propulsion = Some(Traced::new(vec![e], Source::Reconstructed { class: 'C', origin: crate::perf::ELECTRIC_MODEL.into() }, Confidence::Estimated));
+                        perf_lines.push(format!("- **{}** : {line}.", p.name));
+                        platforms.push(p);
+                        continue;
+                    }
+                    (None, Some(Err(why))) => Some(Err(why)),
+                    (fit, _) => fit,
+                };
                 match fit {
                     Some(Ok((e, line))) => {
                         p.propulsion = Some(Traced::new(vec![e], Source::Reconstructed { class: 'C', origin: origin.into() }, Confidence::Estimated));
@@ -1228,7 +1383,9 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
         perf_lines.push(format!("\nFacteur moyen des {} (moyenne géométrique de {} avions recalés) : {:.2}.", GROUP_NAMES[g], counts[g], means[g]));
     }
     // Infrared signature (ir-thrust-v1), once the thrust of every aircraft is known.
-    let ir_lines = ir_signatures(&mut platforms);
+    let ir_lines = ir_signatures(&mut platforms, &other_engines);
+    // Propeller drones (ir-propeller-v1, lot P17, point 24.9).
+    let ir_prop_lines = ir_propeller(&mut platforms, &other_engines);
     // Gaps are listed once the propulsion is known.
     for p in &platforms {
         let gaps = platform_gaps(p.domain, p);
@@ -1258,7 +1415,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     known.sort_unstable();
     let mut dangling = Vec::new();
     for p in &platforms {
-        for k in p.sensors.iter().chain(&p.weapons).chain(p.comms.iter().map(|c| &c.comm)) {
+        for k in p.sensors.iter().chain(&p.weapons).chain(p.comms.iter().map(|c| &c.comm).filter(|k| storm_scenario::models::control_link_model(k).is_none())) {
             if known.binary_search(&k.as_str()).is_err() { dangling.push(format!("{} → {k}", p.key)); }
         }
     }
@@ -1276,6 +1433,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     report.push_str(&format!("\n## Propulsion des navires et sous-marins ({SEA_MODEL})\n\n{}\n", sea_lines.join("\n")));
     report.push_str(&format!("\n## Performances des avions ({})\n\n{}\n", crate::perf::MODEL, perf_lines.join("\n")));
     report.push_str(&format!("\n## Signature infrarouge des avions ({IR_MODEL})\n\n{}\n", ir_lines.join("\n")));
+    report.push_str(&format!("\n## Signature infrarouge des drones à hélice ({IR_PROP_MODEL})\n\n{}\n", ir_prop_lines.join("\n")));
     report.push_str(&format!("\n## Veille optique des équipages ({LOOKOUT_MODEL})\n\n{}\n", lookout_lines.join("\n")));
     report.push_str(&format!("\n## Contenu\n\n{} plateformes, {} capteurs, {} armes et munitions, {} moyens de communication, {} formations.\n",
         platforms.len(), sensors.len(), weapons.len(), comms.len(), formations.len()));
@@ -1509,6 +1667,47 @@ pub fn mount_arcs(place: &str) -> u16 {
 
 #[cfg(test)]
 mod tests {
+    /// Lot P17, point 24.9: a battery drone radiates far less than a piston drone of the same
+    /// power; a small drone is seen in the thermal band at least as far as by eye; jets keep
+    /// ir-thrust-v1.
+    #[test]
+    fn propeller_drones_take_the_heat_and_airframe_infrared_model() {
+        let band = mwir_share(ELECTRIC_TEMP) / mwir_share(EXHAUST_TEMP);
+        assert!((band - 0.0657).abs() < 0.001, "{band}");
+        fn tr<T>(v: T) -> Traced<T> { Traced::new(v, Source::Default, Confidence::Estimated) }
+        let all = |v: f64| Aspects { front: v, side: v, rear: v, top: v };
+        let row = |c: f64| Performance { alt_min: 0.0, alt_max: 3000.0, throttle: Throttle::Cruise, speed: 30.0, consumption: c };
+        let plane = |key: &str, class: &str, kind: EngineKind, thrust: Option<f64>, sfc: Option<f64>, flow: f64, visual: Option<f64>| Platform {
+            key: key.into(), name: key.into(), domain: Domain::Air, class: class.into(), nations: vec![], in_service: None, length: None, width: None, height: None,
+            mass: Some(tr(10.0)), crew: None, max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: None,
+            signatures: visual.map(|v| tr(Signatures { visual_detection: Some(all(v)), ..Default::default() })), running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+            propulsion: Some(tr(vec![Engine { key: "e".into(), name: "e".into(), kind, count: 1, thrust_military: thrust, thrust_afterburner: None, sfc_military: sfc, sfc_afterburner: None,
+                performance: vec![row(flow), row(flow), row(flow)] }])), fuel: None };
+        // Fighter: 76 kN x 2.2e-5 kg/(N s) x 43 MJ/kg = 72 MW at SEEKER_REF_IR. Piston drone: 4 kW of fuel
+        // power (1.4 kW in the exhaust); electric drone: 1 kW electrical.
+        let mut ps = vec![plane("f", "fighter", EngineKind::Turbofan, Some(76_000.0), Some(2.2e-5), 1.0, None),
+            plane("p", "male-drone", EngineKind::Piston, Some(500.0), None, 4000.0 / FUEL_LHV, Some(1.0)),
+            plane("e", "male-drone", EngineKind::Electric, Some(500.0), None, 1000.0, Some(1.0)),
+            plane("s", "tactical-drone", EngineKind::Electric, Some(10.0), None, 100.0, Some(600.0)),
+            plane("j", "male-drone", EngineKind::Turbofan, Some(30_000.0), Some(2.0e-5), 1.0, Some(5000.0))];
+        let none = BTreeSet::new();
+        ir_signatures(&mut ps, &none);
+        let jet = ps[4].signatures.as_ref().unwrap().value.ir_detection.unwrap();
+        ir_propeller(&mut ps, &none);
+        let ir = |i: usize| ps[i].signatures.as_ref().unwrap().value.ir_detection.unwrap();
+        let q_ref = 76_000.0 * 2.2e-5 * FUEL_LHV;
+        let rp = storm_core::engine::weapons::SEEKER_REF_IR * storm_core::math::sqrt(0.35 * 4000.0 / q_ref);
+        assert!((ir(1).rear - rp).abs() < 1e-6 && (ir(1).front - rp * 50.0 / 90.0).abs() < 1e-6, "{:?}", ir(1));
+        // Electric: 0.19 x 0.066 of 1 kW, a tenth of the piston range or less.
+        assert!(ir(2).rear < 0.12 * ir(1).rear && ir(2).rear > 5.0, "{:?} vs {:?}", ir(2), ir(1));
+        // Small electric drone: the airframe (visual 600 m) sets the range on every aspect.
+        assert_eq!(ir(3), all(600.0));
+        assert_eq!(ps[3].signatures.as_ref().unwrap().value.ir_classification.unwrap().rear, 150.0);
+        // The jet drone keeps ir-thrust-v1.
+        assert_eq!(ir(4), jet);
+        assert!(!ir_propeller_target(&ps[0], &none) && !ir_propeller_target(&ps[4], &none));
+    }
+
     #[test]
     fn mount_arcs_mask_the_superstructure() {
         // Bow mount: blind over the two sectors either side of astern only.

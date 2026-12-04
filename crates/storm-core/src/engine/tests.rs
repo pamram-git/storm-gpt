@@ -2181,6 +2181,64 @@ fn a_jammer_cuts_a_radio_link_and_frequency_hopping_holds_longer() {
     assert_eq!(uhf.delay, quiet.delay);
 }
 
+/// Lot P17, point 24.19: a blue ship carrying a voice radio (the operator's side) and a drone
+/// `d` metres north at `alt` carrying only `link`; a red jammer 3 km beyond the drone, every band,
+/// switched on or not. Returns the reach of the drone.
+fn drone_link(link: CommModel, d: f64, alt: f64, jam: bool) -> Option<super::comms::Reach> {
+    let mut e = Engine::new(76);
+    let vhf = e.add_comm_model(comm(CommRole::Voice, 1, 185_000.0, 1, 2));
+    let l = e.add_comm_model(link);
+    e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    let k = 1.0 / (crate::math::R_EARTH * DEG);
+    e.spawn(mover(2, 0, 55.0 + d * k, 20.0, alt, 0.0, 0.0)).unwrap();
+    e.spawn(mover(3, 1, 55.0 + (d + 3_000.0) * k, 20.0, 1_000.0, 0.0, 0.0)).unwrap();
+    e.fit_comms(UnitId(1), vec![fit(vhf)]).unwrap();
+    e.fit_comms(UnitId(2), vec![fit(l)]).unwrap();
+    e.fit_comm_jammers(UnitId(3), vec![CommJammer { erp: 1_000.0, band: (0.0, 0.0), on: false }]).unwrap();
+    if jam { e.submit(Command::SetJamming { unit: UnitId(3), on: true }); }
+    e.run_until(Tick(100 * 6));
+    e.comms().reach(0, UnitId(2)).copied()
+}
+
+#[test]
+fn an_fpv_radio_is_short_and_jammable_and_a_fibre_is_neither() {
+    use super::comms::{fiber_link, fpv_radio_link, FPV_RADIO_RANGE};
+    // FPV radio: within its 10 km, in sight; cut beyond, and by a jammer near the drone.
+    assert!(drone_link(fpv_radio_link(), 5_000.0, 100.0, false).is_some());
+    assert!(drone_link(fpv_radio_link(), FPV_RADIO_RANGE + 2_000.0, 100.0, false).is_none());
+    assert!(drone_link(fpv_radio_link(), 5_000.0, 100.0, true).is_none(), "1 W against a 1 kW jammer 3 km away");
+    // Fibre: as long as the fibre, jammer or not, and past the radio horizon (a drone at 5 m, 40 km).
+    assert!(drone_link(fiber_link(20_000.0), 15_000.0, 100.0, true).is_some());
+    assert!(drone_link(fiber_link(20_000.0), 25_000.0, 100.0, false).is_none());
+    assert!(drone_link(fiber_link(50_000.0), 40_000.0, 5.0, false).is_some());
+    let far = CommModel { range: 50_000.0, ..fpv_radio_link() };
+    assert!(drone_link(far, 40_000.0, 5.0, false).is_none(), "a radio needs the horizon");
+    // The generic operator link of the other drones is unchanged.
+    assert!(drone_link(super::comms::operator_link(), 15_000.0, 100.0, false).is_some());
+}
+
+#[test]
+fn a_fibre_drone_is_not_heard_and_two_fpv_drones_do_not_relay() {
+    use super::comms::{fiber_link, fpv_radio_link, tx_power, is_wired, is_operator};
+    assert_eq!(tx_power(&fiber_link(10_000.0)), 0.0);
+    assert!(is_wired(fiber_link(10_000.0).family) && !is_wired(fpv_radio_link().family));
+    assert!(is_operator(fiber_link(1.0).family) && is_operator(fpv_radio_link().family));
+    // Drone 3 is out of the radio's reach of the ship, 4 km from drone 2 which is in reach: no relay.
+    let mut e = Engine::new(77);
+    let vhf = e.add_comm_model(comm(CommRole::Voice, 1, 185_000.0, 1, 2));
+    let r = e.add_comm_model(fpv_radio_link());
+    let k = 1.0 / (crate::math::R_EARTH * DEG);
+    e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(2, 0, 55.0 + 8_000.0 * k, 20.0, 100.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(3, 0, 55.0 + 12_000.0 * k, 20.0, 100.0, 0.0, 0.0)).unwrap();
+    e.fit_comms(UnitId(1), vec![fit(vhf)]).unwrap();
+    e.fit_comms(UnitId(2), vec![fit(r)]).unwrap();
+    e.fit_comms(UnitId(3), vec![fit(r)]).unwrap();
+    e.run_until(Tick(100 * 6));
+    assert!(e.comms().reach(0, UnitId(2)).is_some());
+    assert!(e.comms().reach(0, UnitId(3)).is_none(), "{:?}", e.comms().nets);
+}
+
 #[test]
 fn the_burn_through_distance_follows_the_jamming_equation() {
     // J/S = (ERP_j / d_j²) · d² / (P_tx · G): 1 at d = d_j · √(P_tx · G / ERP_j).

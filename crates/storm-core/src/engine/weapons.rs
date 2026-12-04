@@ -1783,7 +1783,7 @@ pub(crate) fn apply_effects(mut q: Query<&mut Unit>, clock: Res<Clock>, mut pend
                     // Lot P10.105: a drone boat whose control system is destroyed is lost to its
                     // operator, as good as sunk (Beall's staying power, fitted on ships, keeps a
                     // one-tonne boat afloat under dozens of 30 mm hits).
-                    let uncrewed = comms.fits.get(&uid).is_some_and(|v| v.iter().any(|f| comms.models.get(f.model as usize).is_some_and(|m| m.family == super::comms::OPERATOR_FAMILY)));
+                    let uncrewed = comms.fits.get(&uid).is_some_and(|v| v.iter().any(|f| comms.models.get(f.model as usize).is_some_and(|m| super::comms::is_operator(m.family))));
                     // Lot P10.106: so too with its propulsion destroyed (dead in the water, it can no
                     // longer reach a target).
                     let gone = |k| hull.state_of(k) == Some(super::damage::SysState::Destroyed);

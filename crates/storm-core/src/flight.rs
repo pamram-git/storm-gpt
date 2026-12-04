@@ -105,7 +105,13 @@ pub struct AirModel {
     /// Correction of the table fuel flows at sea level and from `FLOW_FACTOR_ALT` up, linear in
     /// between (1 = tables as they are; set by the model builder from published ranges).
     pub flow_factor: (f64, f64),
+    /// Mass (kg) of one unit of the store: 1 for fuel (kg); 0 for a battery, whose store is an
+    /// energy (J) that does not lighten the aircraft as it empties (lot P17, point 24.7).
+    #[serde(default = "one")]
+    pub store_mass: f64,
 }
+
+fn one() -> f64 { 1.0 }
 
 /// Altitude (m) from which the high-altitude fuel flow factor applies.
 pub const FLOW_FACTOR_ALT: f64 = 9000.0;
@@ -144,8 +150,11 @@ impl AirModel {
         if bands.is_empty() { return None; }
         bands.sort_by(|x, y| x.mid.total_cmp(&y.mid));
         let ceiling = bands.iter().map(|b| b.hi).fold(0.0, f64::max).max(if wing == Wing::Rotary { 3000.0 } else { 6000.0 });
-        Some(AirModel { wing, bands, dry_mass, fuel_max, n_max, ceiling, flow_factor: (1.0, 1.0) })
+        Some(AirModel { wing, bands, dry_mass, fuel_max, n_max, ceiling, flow_factor: (1.0, 1.0), store_mass: 1.0 })
     }
+
+    /// Mass (kg) with `store` units left in the store (fuel kg, or battery J).
+    pub fn mass(&self, store: f64) -> f64 { self.dry_mass + store * self.store_mass }
 
     /// The two bands around `h` and the weight of the upper one (linear blend between band mids).
     fn around(&self, h: f64) -> (&Band, &Band, f64) {
@@ -167,7 +176,7 @@ impl AirModel {
         // Thrust (and with it fuel flow) follows the air density within a band: the rows were fitted
         // at the band's reference altitude.
         let lapse = thrust_scale(h) / thrust_scale(x.mid + w * (y.mid - x.mid));
-        At { x, y, w, rho, m_ref: self.dry_mass + self.fuel_max, ff, lapse }
+        At { x, y, w, rho, m_ref: self.mass(self.fuel_max), ff, lapse }
     }
 
     /// Drag (N) at speed `v`, altitude `h`, load factor `n`, mass `m`.
@@ -300,7 +309,7 @@ pub fn step(m: &AirModel, s: &AirState, c: &AirControl, dt: f64) -> (AirState, S
 }
 
 fn step_fixed(m: &AirModel, s: &AirState, c: &AirControl, dt: f64) -> (AirState, StepInfo) {
-    let mass = m.dry_mass + s.fuel.max(0.0);
+    let mass = m.mass(s.fuel.max(0.0));
     let w = mass * G;
     let v = s.v.max(1.0);
     let at = m.at(s.h);

@@ -113,6 +113,45 @@ pub fn operator_milsat_link() -> CommModel {
         quality: Q_PICTURE, latency: 4, beyond_los: false, secure: true, jam_resistant: false, lpi: false, band: (7.25e9, 8.4e9), ground_wave: false }
 }
 
+/// Family of the radio control link of an FPV drone (lot P17, point 24.19): the operator steers it
+/// over a radio in the 0.9 GHz band (868 and 915 MHz control links), with the video in return; an
+/// operator link (it joins the drone to the units of its side carrying a networking means, its
+/// ground station standing with them), in line of sight, jammable, of short range.
+pub const OPERATOR_FPV_FAMILY: u32 = u32::MAX - 3;
+/// Range of the FPV radio link (m): about 10 km (RUSI, 2024; 4 to 8 km on the GUR sheets of the
+/// Russian FPV drones).
+pub const FPV_RADIO_RANGE: f64 = 10_000.0;
+/// Radiated power of an FPV control radio (W): 1 W, the top setting of the usual control links
+/// (hypothesis), against the 200 W assumed for a data link terminal.
+pub const FPV_RADIO_TX: f64 = 1.0;
+/// Family of the fibre-optic control link of a drone (lot P17, point 24.19): the drone unspools an
+/// optical fibre to its operator. Not jammable, not heard by ESM, no line of sight needed; the
+/// length of the fibre bounds its range.
+pub const OPERATOR_FIBER_FAMILY: u32 = u32::MAX - 4;
+/// Fibre length (m) of a drone that publishes none: 10 km, the range RUSI gave in 2024 (the
+/// Atlantic Council reports more than 30 km since; spools of 10 to 40 km).
+pub const FIBER_LENGTH_DEFAULT: f64 = 10_000.0;
+
+/// An operator link (radio, FPV radio or fibre): it joins a drone to any unit of its side carrying
+/// a networking means.
+pub fn is_operator(family: u32) -> bool { matches!(family, OPERATOR_FAMILY | OPERATOR_FPV_FAMILY | OPERATOR_FIBER_FAMILY) }
+/// A wired means: it radiates nothing (no jamming, no interception, no horizon).
+pub fn is_wired(family: u32) -> bool { family == OPERATOR_FIBER_FAMILY }
+
+/// The radio control link of an FPV drone (lot P17, point 24.19): video and steering (quality 2),
+/// near-instant, not encrypted, not jam resistant.
+pub fn fpv_radio_link() -> CommModel {
+    CommModel { name: "Liaison radio FPV (drone)".into(), role: CommRole::TacticalLink, family: OPERATOR_FPV_FAMILY, range: FPV_RADIO_RANGE,
+        quality: Q_PICTURE, latency: 4, beyond_los: false, secure: false, jam_resistant: false, lpi: false, band: (8.6e8, 9.3e8), ground_wave: false }
+}
+
+/// The fibre-optic control link of a drone (lot P17, point 24.19), `length` metres of fibre; the
+/// band is the optical carrier (1 550 nm), which no radio jammer or receiver reaches.
+pub fn fiber_link(length: f64) -> CommModel {
+    CommModel { name: "Liaison par fibre optique (drone)".into(), role: CommRole::TacticalLink, family: OPERATOR_FIBER_FAMILY, range: length,
+        quality: Q_PICTURE, latency: 4, beyond_los: false, secure: true, jam_resistant: true, lpi: true, band: (1.93e14, 1.94e14), ground_wave: false }
+}
+
 /// One communication means, as the engine uses it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CommModel {
@@ -141,6 +180,8 @@ pub struct CommModel {
 /// Radiated power (W, isotropic) assumed for a means of this kind (the imported source gives none): tactical
 /// voice radio 50 W, data link terminal 200 W, HF set 400 W (lot P7.5).
 pub fn tx_power(m: &CommModel) -> f64 {
+    if is_wired(m.family) { return 0.0; }
+    if m.family == OPERATOR_FPV_FAMILY { return FPV_RADIO_TX; }
     if m.beyond_los { 400.0 } else if m.role == CommRole::TacticalLink { 200.0 } else { 50.0 }
 }
 /// Processing gain against jamming of a jam-resistant means (frequency hopping, spreading): 20 dB.
@@ -287,6 +328,7 @@ struct Node { p: [f64; 3], horizon: f64, ground: bool, reach: f64, relay: bool, 
 /// in its band (W/m² up to a constant), transmit power (W), processing gain.
 #[derive(Clone, Copy)]
 struct NodeLink { family: u32, range: f64, q: u8, delay: f64, jam: f64, tx: f64, gain: f64, gw: bool }
+impl NodeLink { fn wired(&self) -> bool { is_wired(self.family) } }
 
 /// Active jammer: side, position (earth-centred, m), horizon term, ERP, band.
 struct Jam { side: u8, p: [f64; 3], horizon: f64, erp: f64, band: (f64, f64) }
@@ -324,7 +366,8 @@ fn node(u: &Unit, dom: u8, fits: &[CommFit], models: &[CommModel], jams: &[Jam],
         let Some(m) = models.get(f.model as usize) else { continue };
         if !m.networks() || m.hub() { continue; }
         let range = if m.range > 0.0 { m.range } else { f64::INFINITY };
-        let x = NodeLink { family: m.family, range, q: m.quality, delay: hop_delay(m.latency), jam: jam_at(jams, u.side, &p, horizon, m.band),
+        let jam = if is_wired(m.family) { 0.0 } else { jam_at(jams, u.side, &p, horizon, m.band) };
+        let x = NodeLink { family: m.family, range, q: m.quality, delay: hop_delay(m.latency), jam,
                            tx: tx_power(m), gain: if m.jam_resistant { JAM_RESIST } else { 1.0 }, gw: m.ground_wave };
         match links.iter_mut().find(|l| l.family == m.family) {
             Some(l) => if (x.q, -x.delay, x.range) > (l.q, -l.delay, l.range) { *l = x; },
@@ -344,7 +387,13 @@ fn link(a: &Node, b: &Node, ua: &Unit, ub: &Unit, land: &dyn crate::ground::Land
     let dd = d2(&a.p, &b.p);
     let h = a.horizon + b.horizon;
     let over = dd > h * h;
-    if over && !(a.gw && b.gw) { return None; }
+    // Lot P17, point 24.19: an operator link of a drone, and the other end able to take it.
+    let op = |n: &Node| n.links.iter().find(|l| is_operator(l.family)).copied();
+    let other = |n: &Node| n.links.iter().any(|l| !is_operator(l.family));
+    let operator = match (op(a), op(b)) { (Some(x), _) if other(b) => Some(x), (_, Some(y)) if other(a) => Some(y), _ => None };
+    // A fibre needs no line of sight.
+    let wired = operator.is_some_and(|x| x.wired());
+    if over && !(a.gw && b.gw) && !wired { return None; }
     let d = math::sqrt(dd);
     // Line-of-sight links (horizon, then relief) and ground-wave links (range only), kept apart.
     let mut best: Option<(u8, f64)> = None;
@@ -354,6 +403,8 @@ fn link(a: &Node, b: &Node, ua: &Unit, ub: &Unit, land: &dyn crate::ground::Land
         let (x, y) = (a.links[i], b.links[j]);
         if x.family < y.family { i += 1; continue; }
         if y.family < x.family { j += 1; continue; }
+        // Lot P17: the FPV radio and the fibre join a drone to its operator, never two drones together.
+        if matches!(x.family, OPERATOR_FPV_FAMILY | OPERATOR_FIBER_FAMILY) { i += 1; j += 1; continue; }
         let gw = x.gw && y.gw;
         if d <= x.range.min(y.range) && (gw || !over) {
             // Jamming at either end (lot P7.5): the weaker transmitter and processing gain count.
@@ -367,14 +418,13 @@ fn link(a: &Node, b: &Node, ua: &Unit, ub: &Unit, land: &dyn crate::ground::Land
     }
     // Lot P10.104: a drone's operator link reaches any unit carrying a networking means (its
     // ground terminal stands with them), in line of sight within the link's range.
-    if best.is_none() && !over {
-        let op = |n: &Node| n.links.iter().find(|l| l.family == OPERATOR_FAMILY).copied();
-        let other = |n: &Node| n.links.iter().any(|l| l.family != OPERATOR_FAMILY);
-        let x = match (op(a), op(b)) { (Some(x), _) if other(b) => Some(x), (_, Some(y)) if other(a) => Some(y), _ => None };
-        if let Some(x) = x && d <= x.range {
-            let margin = jam_margin(a.links.iter().chain(&b.links).map(|l| l.jam).fold(0.0, f64::max), x.tx, x.gain, d);
-            best = jammed(x.q, x.delay, margin);
-        }
+    // Lot P17: the FPV radio link the same way (short range, weak transmitter); the fibre-optic
+    // link within the length of its fibre, without line of sight or jamming.
+    if best.is_none() && (!over || wired) && let Some(x) = operator && d <= x.range {
+        best = if x.wired() { Some((x.q, x.delay)) } else {
+            let margin = jam_margin(a.links.iter().chain(&b.links).filter(|l| !l.wired()).map(|l| l.jam).fold(0.0, f64::max), x.tx, x.gain, d);
+            jammed(x.q, x.delay, margin)
+        };
     }
     if relief && best.is_some() && a.ground && b.ground && sense::ground_masked(land, memo, ua, ub, GROUND_ANTENNA, GROUND_ANTENNA) { best = None; }
     match (best, best_gw) {
@@ -470,7 +520,7 @@ pub(crate) fn networks(q: Query<&Unit>, clock: Res<super::Clock>, land: Res<supe
         for (fam, m) in [(OPERATOR_SAT_FAMILY, operator_satellite_link()), (OPERATOR_MILSAT_FAMILY, operator_milsat_link())] {
             let Some(&h) = hubs.get(&fam) else { continue };
             let station = |land: bool| (0..n).filter(|&i| (!land || members[i].1 == LAND)
-                    && nodes[i].links.iter().any(|l| l.family != OPERATOR_FAMILY)).min_by_key(|&i| members[i].0.id);
+                    && nodes[i].links.iter().any(|l| !is_operator(l.family))).min_by_key(|&i| members[i].0.id);
             if let Some(s) = station(true).or_else(|| station(false)) {
                 add(&mut adj, s, h, m.quality, 0.5 * hop_delay(m.latency));
             }

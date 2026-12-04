@@ -501,7 +501,7 @@ impl Engine {
                 if cm.talking.contains_key(&u.id) && !cm.silent.contains(&u.id) && let Some(list) = cm.fits.get(&u.id) {
                     for f in list {
                         let Some(m) = cm.models.get(f.model as usize) else { continue };
-                        if !matches!(m.role, super::comms::CommRole::Voice | super::comms::CommRole::TacticalLink) { continue; }
+                        if !matches!(m.role, super::comms::CommRole::Voice | super::comms::CommRole::TacticalLink) || super::comms::is_wired(m.family) { continue; }
                         let p = super::comms::tx_power(m) * if m.lpi { math::pow(10.0, -super::comms::LPI_DB / 10.0) } else { 1.0 };
                         v.push((sense::Emitter { peak_power: p, gain_dbi: 0.0, frequency: 0.5 * (m.band.0 + m.band.1), sector: math::PI }, false));
                     }

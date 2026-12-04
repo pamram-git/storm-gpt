@@ -2210,6 +2210,8 @@
 "gen.binoculars" = "Jumelles 7×50 (veille)"
 "gen.listening" = "{0} (écoute)"
 "gen.operator_satlink" = "Liaison satellite de l'opérateur (drone)"
+"gen.fpv_radio_link" = "Liaison radio FPV (drone)"
+"gen.fiber_link" = "Liaison par fibre optique (drone)"
 "gen.operator_milsatlink" = "Liaison satellite militaire de l'opérateur (drone)"
 "panel.dbsheet" = "Fiche de la base"
 "menu.panel.dbsheet" = "Recherche dans la base (fiche)"

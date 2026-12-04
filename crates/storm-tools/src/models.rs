@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 62] = [
+pub const MODELS: [Model; 64] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -468,6 +468,34 @@ pub const MODELS: [Model; 62] = [
               25 dB of sonar-ts-v1 for the typical storm-dbs submarine (geometric mean of a L^2 over the manned \
               submarines with published length and beam): TS = 25 + 10 log10(a L^2 / mean). Same value for every \
               aspect (version 1).",
+    },
+    Model {
+        id: "rcs-small-uav-v1",
+        doc: "Radar cross-section of a small drone (lot P17, point 24.21), from X-band measurements of small \
+              drones instead of the manned-aircraft table of rcs-air-size-v1 (which gives 0.001 m2 for a 0.28 m \
+              quadcopter, ten times below the measurements). Mean over azimuth at 9 GHz, taken as the frontal value \
+              (version 1). Multirotor (categories fpv-drone and multirotor-bomber, `length` = diagonal between \
+              opposite motors): RCS = 0.18 L^2, the coefficient fitted in log with the exponent 2 on Sedivy and \
+              Nemec (RETIA), Drone RCS Statistical Behaviour, NATO STO-MP-MSG-SET-183 paper 4: Yuneec Mantis \
+              0.19 m 0.006 m2, DJI Phantom 4 0.35 m 0.03 m2, Robodrone Hornet 0.44 m 0.03 m2, DJI F550 0.55 m \
+              0.05 m2, Tarot 680 Pro 0.70 m 0.09 m2; same order as Ezuma, Anjinappa, Funderburk and Guvenc \
+              (arXiv 2102.11954, 2021, 15 GHz: DJI Mavic Pro -17 dBsm, Phantom 4 Pro -15 dBsm, Matrice 100 \
+              -14.7 dBsm). Fixed wing (tactical-drone and interceptor-drone of at most 25 kg, the upper bound of \
+              groups 1 and 2 of the US DoD classification, with a published `span`): RCS = 0.0045 b^2, b the span, \
+              anchored on the Pelikan Gama 2100 (2.1 m span, mean 0.02 m2, same paper); the simulated Euclid of \
+              Kapoulas et al. (Drones 7(1) 39, 2023: 2 m span, -17.6 dBsm) agrees. A fixed-wing drone without a \
+              published span keeps rcs-air-size-v1, which agrees with these values below 2 m of length.",
+    },
+    Model {
+        id: "air-battery-v1",
+        doc: "Battery energy of an electric aircraft that publishes none (lot P17, point 24.7; platform field \
+              `propulsion` = electric): E = endurance x P(v_l), P(v_l) = m g v_l / (L/D x eta), m the maximum \
+              take-off mass, v_l = 0.45 v_max the loiter speed of perf-propeller-v1 (the row the endurance is \
+              flown at), L/D = 10 (hypothesis: small fixed-wing drone at the speed of minimum power), \
+              eta = 0.7 (propeller, as perf-propeller-v1) x 0.85 (motor and controller, hypothesis); payload and \
+              avionics consumption left out (version 1). Refused when the battery it implies, at 250 Wh/kg \
+              (lithium-ion cells, hypothesis), would weigh more than half the take-off mass: such an endurance is \
+              not that of a battery aircraft. A published energy replaces it.",
     },
 ];
 
@@ -1061,6 +1089,75 @@ fn other_subs<'a>(t: &Table, ctx: &'a Context, fields: &[&str]) -> Vec<&'a Table
 pub const UUV_CATEGORY: &str = "unmanned-underwater-vehicle";
 fn is_uuv(t: &Table) -> bool { t.get("category").and_then(Value::as_str) == Some(UUV_CATEGORY) }
 
+/// Multirotor categories of rcs-small-uav-v1 (`length` is the motor-to-motor diagonal).
+pub const MULTIROTOR_CATEGORIES: [&str; 2] = ["fpv-drone", "multirotor-bomber"];
+/// Fixed-wing categories of rcs-small-uav-v1, up to SMALL_UAV_MASS.
+const SMALL_FIXED_WING_CATEGORIES: [&str; 2] = ["tactical-drone", "interceptor-drone"];
+/// Upper mass (kg) of a small drone: 55 lb, upper bound of groups 1 and 2 of the US DoD classification.
+pub const SMALL_UAV_MASS: f64 = 25.0;
+/// rcs-small-uav-v1 coefficients (m2 per m2 of length or span).
+const RCS_MULTIROTOR_K: f64 = 0.18;
+const RCS_FIXED_WING_K: f64 = 0.0045;
+
+fn category(t: &Table) -> &str { t.get("category").and_then(Value::as_str).unwrap_or("") }
+
+/// rcs-small-uav-v1 (lot P17, point 24.21): `None` when the platform is not a small drone (or lacks
+/// its input), rcs-air-size-v1 then applies.
+fn rcs_small_uav(t: &Table) -> Option<Computed> {
+    let cat = category(t);
+    let (v, input, note) = if MULTIROTOR_CATEGORIES.contains(&cat) {
+        let l = num(t, "length").filter(|l| *l > 0.0)?;
+        (RCS_MULTIROTOR_K * math::sq(l), "length", "multirotor : 0,18 × diagonale², moyenne sur l'azimut mesurée en bande X (Sedivy et Nemec, OTAN STO-MP-MSG-SET-183)")
+    } else if SMALL_FIXED_WING_CATEGORIES.contains(&cat) && num(t, "mass_max").is_some_and(|m| m <= SMALL_UAV_MASS) {
+        let b = num(t, "span").filter(|b| *b > 0.0)?;
+        (RCS_FIXED_WING_K * math::sq(b), "span", "voilure fixe de 25 kg au plus : 0,0045 × envergure², calée sur le Pelikan Gama 2100 mesuré en bande X (Sedivy et Nemec, OTAN STO-MP-MSG-SET-183)")
+    } else { return None };
+    let inputs = if input == "span" { vec!["span", "mass_max"] } else { vec!["length"] };
+    Some(Computed { text: None, field: "rcs_front", value: round_sig(v), unit: "m2", model: MODELS[62].id, inputs, note: note.into() })
+}
+
+/// The platform declares a battery-electric propulsion (`propulsion = "electric"`, simple text or
+/// a traced text value).
+pub fn is_electric(t: &Table) -> bool {
+    match t.get("propulsion") {
+        Some(Value::String(s)) => s == "electric",
+        Some(Value::Table(q)) => q.get("value").and_then(Value::as_str) == Some("electric"),
+        _ => false,
+    }
+}
+
+/// air-battery-v1 hypotheses: lift-to-drag ratio, propeller and motor efficiencies, cell energy (J/kg).
+pub const AIR_LD: f64 = 10.0;
+pub const AIR_ETA_PROP: f64 = 0.7;
+pub const AIR_ETA_MOTOR: f64 = 0.85;
+pub const AIR_CELL_J_PER_KG: f64 = 250.0 * 3600.0;
+/// Loiter speed share of perf-propeller-v1 (and of perf-electric-v1).
+pub const LOITER_SHARE: f64 = 0.45;
+
+/// air-battery-v1 (lot P17, point 24.7).
+fn air_battery(t: &Table) -> Option<Computed> {
+    if !is_electric(t) || !open_field(t, "battery_energy") { return None; }
+    let (m, vmax, e) = (num(t, "mass_max")?, num(t, "speed_max")?, num(t, "endurance")?);
+    if m <= 0.0 || vmax <= 0.0 || e <= 0.0 { return None; }
+    let vl = LOITER_SHARE * vmax;
+    let p = m * storm_core::flight::G * vl / (AIR_LD * AIR_ETA_PROP * AIR_ETA_MOTOR);
+    let energy = e * p;
+    let cells = energy / AIR_CELL_J_PER_KG;
+    if cells > 0.5 * m { return None; }
+    Some(Computed { text: None, field: "battery_energy", value: round_sig(energy), unit: "J", model: MODELS[63].id, inputs: vec!["mass_max", "speed_max", "endurance"],
+        note: format!("{:.0} Wh : {:.0} W à la vitesse d'attente de {:.0} km/h pendant l'endurance publiée (finesse 10, rendement 0,7 × 0,85), soit {} kg d'éléments à 250 Wh/kg ({:.0} % de la masse au décollage)",
+            energy / 3600.0, p, vl * 3.6, format!("{cells:.1}").replace('.', ","), 100.0 * cells / m) })
+}
+
+/// Electric aircraft whose published endurance a battery cannot give (air-battery-v1 refuses them):
+/// (mass of cells needed, kg), for the reports.
+pub fn air_battery_refused(t: &Table) -> Option<f64> {
+    if !is_electric(t) || !open_field(t, "battery_energy") { return None; }
+    let (m, vmax, e) = (num(t, "mass_max")?, num(t, "speed_max")?, num(t, "endurance")?);
+    let cells = e * m * storm_core::flight::G * LOITER_SHARE * vmax / (AIR_LD * AIR_ETA_PROP * AIR_ETA_MOTOR) / AIR_CELL_J_PER_KG;
+    (cells > 0.5 * m).then_some(cells)
+}
+
 /// uuv-battery-v1 (lot P17, point 24.8).
 fn uuv_battery(t: &Table) -> Option<Computed> {
     if !open_field(t, "battery_energy") { return None; }
@@ -1527,7 +1624,10 @@ pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
     match folder {
         "sensors" => { out.extend(radar_gain(t)); out.extend(radar_range_norm(t)); }
         "platforms/air" => {
-            out.extend(rcs_air(t));
+            // Small drones: measured cross-sections (rcs-small-uav-v1); the other aircraft keep
+            // rcs-air-size-v1 (and rcs-lo-v1).
+            match rcs_small_uav(t) { Some(c) => out.push(c), None => out.extend(rcs_air(t)) }
+            out.extend(air_battery(t));
             out.extend(fuel_per_distance(t));
             out.extend(visual_detection(t));
             out.extend(load_factor_category(t));
@@ -1973,6 +2073,51 @@ mod tests {
         assert_eq!(c.model, "rocket-dispersion-v1");
         let howitzer: Table = "key = \"h\"\nkind = \"howitzer\"\n[range_max]\nvalue = 20000.0\nclass = \"P\"\n[deviation_range]\nvalue = 0.003\nclass = \"P\"\n[deviation_direction]\nvalue = 0.004\nclass = \"P\"\n".parse().unwrap();
         assert!(rocket_dispersion(&howitzer).is_none());
+    }
+
+    fn q(f: &str, v: f64) -> String { format!("[{f}]\nvalue = {v:?}\nclass = \"P\"\nsource = \"x\"\n") }
+
+    #[test]
+    fn small_drones_take_the_measured_cross_sections() {
+        // A 0.28 m FPV quadcopter: 0.18 x 0.28^2 = 0.0141 m2 (rcs-air-size-v1 gave 0.00114 m2).
+        let fpv: Table = format!("category = \"fpv-drone\"\n{}", q("length", 0.28)).parse().unwrap();
+        let c = compute_object("platforms/air", &fpv);
+        let r = c.iter().find(|c| c.field == "rcs_front").unwrap();
+        assert_eq!((r.value, r.model), (0.0141, "rcs-small-uav-v1"));
+        // A 5 kg flying wing of 1.98 m span: 0.0045 x 1.98^2 = 0.0176 m2.
+        let wing: Table = format!("category = \"tactical-drone\"\n{}{}{}", q("length", 1.135), q("span", 1.98), q("mass_max", 5.0)).parse().unwrap();
+        let r = compute_object("platforms/air", &wing).into_iter().find(|c| c.field == "rcs_front").unwrap();
+        assert_eq!((r.value, r.model), (0.0176, "rcs-small-uav-v1"));
+        // A 55 kg tactical drone, a MALE drone and a fighter keep rcs-air-size-v1.
+        for t in [format!("category = \"tactical-drone\"\n{}{}{}", q("length", 2.85), q("span", 5.0), q("mass_max", 55.0)),
+                  format!("category = \"male-drone\"\n{}{}", q("length", 8.5), q("mass_max", 1100.0)),
+                  format!("category = \"fighter\"\n{}", q("length", 15.0))] {
+            let t: Table = t.parse().unwrap();
+            let r = compute_object("platforms/air", &t).into_iter().find(|c| c.field == "rcs_front").unwrap();
+            assert_eq!(r, rcs_air(&t).unwrap());
+            assert_eq!(r.model, "rcs-air-size-v1");
+        }
+    }
+
+    #[test]
+    fn an_electric_drone_gets_a_battery_from_its_endurance() {
+        let base = format!("{}{}{}", q("mass_max", 5.0), q("speed_max", 33.33), q("endurance", 9000.0));
+        // Not declared electric: nothing.
+        let t: Table = base.parse().unwrap();
+        assert!(air_battery(&t).is_none());
+        // Leleka-like: P = 5 x 9.80665 x 15.0 / (10 x 0.595) = 123.6 W, x 9 000 s = 1.11 MJ (309 Wh).
+        let t: Table = format!("propulsion = \"electric\"\n{base}").parse().unwrap();
+        let c = air_battery(&t).unwrap();
+        assert_eq!((c.value, c.unit, c.model), (1_110_000.0, "J", "air-battery-v1"));
+        // Traced text form, and a published energy is kept.
+        let t: Table = format!("[propulsion]\nvalue = \"electric\"\nclass = \"P\"\nsource = \"x\"\n{base}").parse().unwrap();
+        assert!(air_battery(&t).is_some());
+        let t: Table = format!("propulsion = \"electric\"\n{base}{}", q("battery_energy", 2.0e6)).parse().unwrap();
+        assert!(air_battery(&t).is_none());
+        // 22 h at 25 kg would need 38 kg of cells: refused, and reported.
+        let t: Table = format!("propulsion = \"electric\"\n{}{}{}", q("mass_max", 25.0), q("speed_max", 23.61), q("endurance", 79200.0)).parse().unwrap();
+        assert!(air_battery(&t).is_none());
+        assert!(air_battery_refused(&t).is_some_and(|kg| kg > 30.0 && kg < 45.0));
     }
 
     #[test]
