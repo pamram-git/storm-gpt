@@ -3832,7 +3832,7 @@ fn coordination_group_names_are_journaled() {
 // --- Unmanned underwater vehicles (lot P17, point 24.8) ------------------------------------------
 
 fn uuv_model(endurance: f64) -> crate::naval::SeaModel {
-    let i = crate::uuv::UuvInputs { diameter: 0.19, v_max: 2.31, range: Some(67_000.0 * endurance / 36_000.0), endurance: Some(endurance), energy: None };
+    let i = crate::uuv::UuvInputs { diameter: 0.19, v_max: 2.31, range: Some(67_000.0 * endurance / 36_000.0), endurance: Some(endurance), speed: None, energy: None };
     crate::uuv::UuvPlant::fit(&i).unwrap().sea_model(1.85, 100.0)
 }
 

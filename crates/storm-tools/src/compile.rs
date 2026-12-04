@@ -299,7 +299,7 @@ fn uuv_propulsion(t: &Table) -> Result<(Vec<Engine>, Vec<Tank>, String), String>
     use storm_core::uuv::{UuvInputs, UuvPlant};
     let energy = val(t, "battery_energy").ok_or("énergie de la batterie (battery_energy, modèle uuv-battery-v1 : lancer dbs-compute)")?;
     let i = UuvInputs { diameter: val(t, "beam").ok_or("diamètre (beam)")?, v_max: val(t, "speed_max_submerged").ok_or("vitesse maximale en plongée")?,
-        range: val(t, "range_submerged"), endurance: val(t, "endurance"), energy: Some(energy) };
+        range: val(t, "range_submerged"), endurance: val(t, "endurance"), speed: val(t, "range_submerged_speed"), energy: Some(energy) };
     let p = UuvPlant::fit(&i).map_err(|e| format!("modèle uuv-battery-v1 impossible ({e:?})"))?;
     let depth = val(t, "depth_operational").or(val(t, "depth_max")).unwrap_or(100.0);
     let (eco, vref) = (p.v_eco(), p.v_ref);

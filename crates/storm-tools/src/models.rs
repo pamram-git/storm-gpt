@@ -456,8 +456,8 @@ pub const MODELS: [Model; 62] = [
               storm_core::uuv: electrical power P(v) = P_hotel + D v^3 / (eta_prop eta_motor), D = 1/2 rho C_D A, \
               A the frontal area of the published beam (diameter), C_D = 0.27 (axial drag of the REMUS Myring hull, \
               Prestero, MIT/WHOI thesis, 2001), eta_prop = 0.5 and eta_motor = 0.85 (hypotheses), rho = 1025 kg/m3. \
-              The published run (range over endurance gives its speed; endurance alone is taken at two thirds of the \
-              top speed) sets E = endurance x P(v_ref), the hotel load being taken equal to the propulsion power at \
+              The published run (at its published speed, else range over endurance; endurance alone is taken at two \
+              thirds of the top speed) sets E = endurance x P(v_ref), the hotel load being taken equal to the propulsion power at \
               that speed (hypothesis; 1.2 kWh for the REMUS 100, 1 kWh quoted). A published energy replaces it.",
     },
     Model {
@@ -1065,13 +1065,15 @@ fn is_uuv(t: &Table) -> bool { t.get("category").and_then(Value::as_str) == Some
 fn uuv_battery(t: &Table) -> Option<Computed> {
     if !open_field(t, "battery_energy") { return None; }
     let i = storm_core::uuv::UuvInputs { diameter: pub_val(t, "beam")?, v_max: pub_val(t, "speed_max_submerged")?,
-        range: pub_val(t, "range_submerged"), endurance: pub_val(t, "endurance"), energy: None };
+        range: pub_val(t, "range_submerged"), endurance: pub_val(t, "endurance"), speed: pub_val(t, "range_submerged_speed"), energy: None };
     let p = storm_core::uuv::UuvPlant::fit(&i).ok()?;
     let mut inputs = vec!["beam", "speed_max_submerged"];
     if i.range.is_some() { inputs.push("range_submerged"); }
     if i.endurance.is_some() { inputs.push("endurance"); }
+    if i.speed.is_some() { inputs.push("range_submerged_speed"); }
     let kn = |v: f64| v / 0.514_444;
-    let run = if i.range.is_some() && i.endurance.is_some() { format!("course publiée à {:.1} nœuds (distance / endurance)", kn(p.v_ref)) }
+    let run = if i.speed.is_some() { format!("course publiée à {:.1} nœuds", kn(p.v_ref)) }
+        else if i.range.is_some() && i.endurance.is_some() { format!("course publiée à {:.1} nœuds (distance / endurance)", kn(p.v_ref)) }
         else { format!("vitesse de la course supposée aux deux tiers de la vitesse maximale ({:.1} nœuds)", kn(p.v_ref)) };
     Some(Computed { text: None, field: "battery_energy", value: round_sig(p.energy), unit: "J", model: MODELS[60].id, inputs,
         note: format!("{:.2} kWh : {run}, propulsion {:.0} W et charge de servitude {:.0} W ; vitesse économique {:.1} nœuds",

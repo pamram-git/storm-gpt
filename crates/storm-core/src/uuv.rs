@@ -11,7 +11,7 @@
 //!
 //! with `A` the frontal area of the hull (diameter published as the beam), `C_D` the axial drag
 //! coefficient of a Myring hull with its appendages and the efficiencies below. The battery
-//! energy comes from the published endurance (and range, which gives the speed of that
+//! energy comes from the published endurance (at its published speed, or at range over
 //! endurance), or is published itself. Without a published energy, the hotel load is taken equal
 //! to the propulsion power at that reference speed (`HOTEL_SHARE`). The most economical cruise
 //! speed minimises energy per distance: `v_eco = (P_hotel eta / (2 D))^(1/3)`. An empty battery
@@ -63,6 +63,8 @@ pub struct UuvInputs {
     pub v_max: f64,
     pub range: Option<f64>,
     pub endurance: Option<f64>,
+    /// Speed of the published run (m/s) when published (`range_submerged_speed`).
+    pub speed: Option<f64>,
     /// Battery energy (J) when published.
     pub energy: Option<f64>,
 }
@@ -101,10 +103,11 @@ impl UuvPlant {
         let prop = |v: f64| drag * v * v * v / eta;
         let positive = |x: Option<f64>| x.filter(|y| *y > 0.0);
         let (range, endurance, energy) = (positive(i.range), positive(i.endurance), positive(i.energy));
-        // Speed of the published run: range over endurance when both are published, otherwise the
-        // survey speed; never above the top speed.
-        let v_ref = match (range, endurance) {
-            (Some(r), Some(t)) => (r / t).min(i.v_max),
+        // Speed of the published run: published, else range over endurance when both are
+        // published, otherwise the survey speed; never above the top speed.
+        let v_ref = match (positive(i.speed), range, endurance) {
+            (Some(v), _, _) => v.min(i.v_max),
+            (None, Some(r), Some(t)) => (r / t).min(i.v_max),
             _ => REF_SPEED_SHARE * i.v_max,
         };
         let endurance = endurance.or(range.map(|r| r / v_ref));
@@ -253,7 +256,7 @@ mod tests {
     const KT: f64 = 1852.0 / 3600.0;
 
     /// REMUS 100 as entered in storm-dbs: 0.19 m, 4.5 kn, 67 km, 10 h.
-    fn remus() -> UuvInputs { UuvInputs { diameter: 0.19, v_max: 2.31, range: Some(67_000.0), endurance: Some(36_000.0), energy: None } }
+    fn remus() -> UuvInputs { UuvInputs { diameter: 0.19, v_max: 2.31, range: Some(67_000.0), endurance: Some(36_000.0), speed: None, energy: None } }
 
     #[test]
     fn plant_reproduces_published_run() {
@@ -280,10 +283,17 @@ mod tests {
         assert!((p.endurance_at(p.v_ref) - 36_000.0).abs() < 1e-6);
         assert!(p.hotel > 0.0);
         // Endurance only (HUGIN-like): survey speed of two thirds of the top speed.
-        let h = UuvPlant::fit(&UuvInputs { diameter: 0.75, v_max: 3.09, range: None, endurance: Some(115_200.0), energy: None }).unwrap();
+        let h = UuvPlant::fit(&UuvInputs { diameter: 0.75, v_max: 3.09, range: None, endurance: Some(115_200.0), speed: None, energy: None }).unwrap();
         assert!((h.v_ref - 2.06).abs() < 1e-9);
         assert!((h.endurance_at(h.v_ref) - 115_200.0).abs() < 1e-6);
         assert!((h.hotel - h.propulsion(h.v_ref)).abs() < 1e-9);
+        // HUGIN 3000 as published: 26.1 kWh, 32 h at 3 kn: the published speed is the reference,
+        // the hotel load is what the propulsion leaves (about 290 W), not zero.
+        let hp = UuvPlant::fit(&UuvInputs { diameter: 0.75, v_max: 3.09, range: None, endurance: Some(115_200.0), speed: Some(1.543), energy: Some(9.396e7) }).unwrap();
+        assert_eq!(hp.v_ref, 1.543);
+        assert!((hp.endurance_at(1.543) - 115_200.0).abs() < 1e-6);
+        assert!(hp.hotel > 200.0 && hp.hotel < 400.0, "{}", hp.hotel);
+        assert!(hp.range_at(hp.v_eco()) < 1.3 * hp.range_at(1.543), "{} km", hp.range_at(hp.v_eco()) / 1000.0);
         // Nothing published about the store (Seafox): no plant.
         assert_eq!(UuvPlant::fit(&UuvInputs { range: None, endurance: None, ..remus() }), Err(FitError::NoStore));
         assert_eq!(UuvPlant::fit(&UuvInputs { diameter: 0.0, ..remus() }), Err(FitError::Geometry));
