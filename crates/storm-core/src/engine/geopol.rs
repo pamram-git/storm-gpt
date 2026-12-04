@@ -344,10 +344,10 @@ impl Grid {
                         }
                     }
                     xs.sort_by(f64::total_cmp);
-                    for pair in xs.chunks_exact(2) {
+                    for &[x0, x1] in xs.as_chunks::<2>().0 {
                         // Cells whose centre lies in [x0, x1).
-                        let i0 = (((pair[0] - a[0]) / step - 0.5).ceil().max(0.0)) as usize;
-                        let i1 = ((((pair[1] - a[0]) / step - 0.5).ceil()).max(0.0) as usize).min(w);
+                        let i0 = (((x0 - a[0]) / step - 0.5).ceil().max(0.0)) as usize;
+                        let i1 = ((((x1 - a[0]) / step - 0.5).ceil()).max(0.0) as usize).min(w);
                         for c in &mut cells[j * w + i0.min(w)..j * w + i1.max(i0.min(w))] { *c = code; }
                     }
                 }
