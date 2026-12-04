@@ -234,6 +234,8 @@ fn sea_propulsion(t: &Table, submarine: bool) -> Result<(Vec<Engine>, Vec<Tank>,
     let row = |lo: f64, hi: f64, throttle: Throttle, speed: f64, c: f64| Performance { alt_min: lo, alt_max: hi, throttle, speed, consumption: c };
     let eng = |key: &str, name: &str, kind: EngineKind, rows: Vec<Performance>| Engine { key: key.into(), name: name.into(), kind, count: 1,
         thrust_military: None, thrust_afterburner: None, sfc_military: None, sfc_afterburner: None, performance: rows };
+    // Lot P17 (point 24.8): an unmanned underwater vehicle has its own battery plant.
+    if submarine && t.get("category").and_then(Value::as_str) == Some(crate::models::UUV_CATEGORY) { return uuv_propulsion(t); }
     // Lot P10.103 ter: an unmanned boat that publishes no power (Magura V5) takes a reference power
     // of 1 MW at top speed. The power only scales the fuel figures: speeds and endurance at the
     // published speed do not depend on it.
@@ -287,6 +289,30 @@ fn sea_propulsion(t: &Table, submarine: bool) -> Result<(Vec<Engine>, Vec<Tank>,
     let line = format!("batterie {:.0} MJ ({:.0} milles à {:.1} nœuds), gazole {:.0} kg ({:.0} milles à {:.1} nœuds)", battery / 1e6, rs / 1852.0, vs / 0.514_444, fuel, rn / 1852.0, vn / 0.514_444);
     Ok((vec![eng("sea-perf:battery", "propulsion électrique", EngineKind::Electric, brows), eng("sea-perf:diesel", "diesels", EngineKind::Diesel, drows)],
         vec![Tank { kind: FuelKind::Battery, capacity: battery }, Tank { kind: FuelKind::Diesel, capacity: fuel }], line))
+}
+
+/// uuv-battery-v1 (lot P17, point 24.8): battery plant of an unmanned underwater vehicle from
+/// `storm_core::uuv`, on the battery energy (published, or computed by `dbs-compute`) and the
+/// published run. Rows: tenths of the top speed, the economical and the reference speeds; one
+/// lithium-ion store whose capacity carries the Peukert term of the naval model.
+fn uuv_propulsion(t: &Table) -> Result<(Vec<Engine>, Vec<Tank>, String), String> {
+    use storm_core::uuv::{UuvInputs, UuvPlant};
+    let energy = val(t, "battery_energy").ok_or("énergie de la batterie (battery_energy, modèle uuv-battery-v1 : lancer dbs-compute)")?;
+    let i = UuvInputs { diameter: val(t, "beam").ok_or("diamètre (beam)")?, v_max: val(t, "speed_max_submerged").ok_or("vitesse maximale en plongée")?,
+        range: val(t, "range_submerged"), endurance: val(t, "endurance"), energy: Some(energy) };
+    let p = UuvPlant::fit(&i).map_err(|e| format!("modèle uuv-battery-v1 impossible ({e:?})"))?;
+    let depth = val(t, "depth_operational").or(val(t, "depth_max")).unwrap_or(100.0);
+    let (eco, vref) = (p.v_eco(), p.v_ref);
+    let rows = p.speeds().into_iter().map(|v| {
+        let throttle = if v <= eco { Throttle::Loiter } else if v <= vref { Throttle::Cruise } else if v < p.v_max { Throttle::Full } else { Throttle::Flank };
+        Performance { alt_min: -depth, alt_max: 0.0, throttle, speed: v, consumption: p.power(v) }
+    }).collect();
+    let engine = Engine { key: "uuv:battery".into(), name: "propulsion électrique (batterie)".into(), kind: EngineKind::Electric, count: 1,
+        thrust_military: None, thrust_afterburner: None, sfc_military: None, sfc_afterburner: None, performance: rows };
+    let kn = |v: f64| v / 0.514_444;
+    let line = format!("batterie {:.2} kWh ({}), {:.0} W à {:.1} nœuds dont {:.0} W de servitude, vitesse économique {:.1} nœuds ({:.0} km), {:.0} km à {:.1} nœuds",
+        p.energy / 3.6e6, crate::models::MODELS[60].id, p.power(vref), kn(vref), p.hotel, kn(eco), p.range_at(eco) / 1000.0, p.range_at(p.v_max) / 1000.0, kn(p.v_max));
+    Ok((vec![engine], vec![Tank { kind: FuelKind::LithiumIon, capacity: p.naval_capacity() }], line))
 }
 
 /// Signatures of the reconstructed base: visual detection by Johnson's criterion (recognition at
@@ -1485,6 +1511,35 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn an_unmanned_underwater_vehicle_gets_a_battery_plant_from_its_energy() {
+        let f = |k: &str, v: f64| format!("[{k}]\nvalue = {v}\nunit = \"x\"\nclass = \"P\"\nsource = \"x\"\n");
+        let base = format!("key = \"u\"\ncategory = \"unmanned-underwater-vehicle\"\n{}{}{}{}{}", f("beam", 0.19), f("speed_max_submerged", 2.31),
+            f("range_submerged", 67000.0), f("endurance", 36000.0), f("depth_operational", 100.0));
+        // Without a battery energy (storm-dbs today): no plant, as before.
+        let t: Table = base.parse().unwrap();
+        assert!(sea_propulsion(&t, true).unwrap_err().contains("battery_energy"));
+        // With it: one electric plant, one lithium-ion store, rows from the surface to 100 m.
+        let t: Table = format!("{base}[battery_energy]\nvalue = 4.3e6\nunit = \"J\"\nclass = \"C\"\nmodel = \"uuv-battery-v1\"\n").parse().unwrap();
+        let (engines, tanks, _) = sea_propulsion(&t, true).unwrap();
+        assert_eq!((engines.len(), engines[0].kind, tanks.len(), tanks[0].kind), (1, EngineKind::Electric, 1, FuelKind::LithiumIon));
+        assert!(tanks[0].capacity >= 4.3e6 && tanks[0].capacity < 4.3e6 * 1.05);
+        assert!(engines[0].performance.iter().all(|r| r.alt_min == -100.0 && r.alt_max == 0.0 && r.consumption > 0.0));
+        assert_eq!(engines[0].performance.last().map(|r| (r.speed, r.throttle)), Some((2.31, Throttle::Flank)));
+        // The scenario's naval model keeps the published endurance at the published speed.
+        let mut p = platform("subsurface", Domain::Subsurface, &t);
+        p.propulsion = Some(Traced::new(engines, Source::Default, Confidence::Estimated));
+        p.fuel = Some(Traced::new(tanks, Source::Default, Confidence::Estimated));
+        let m = storm_scenario::models::sea_model(&p).unwrap();
+        assert!(m.submarine && m.lithium && m.max_depth == -100.0);
+        let v = 67000.0 / 36000.0;
+        let mut s = storm_core::naval::SeaState { v, h: -50.0, hdg: 0.0, fuel: 0.0, battery: m.battery_max, aip: 0.0, vs: 0.0 };
+        let c = storm_core::naval::SeaControl { speed: v, depth: -50.0, hdg: 0.0 };
+        let mut secs = 0.0_f64;
+        while s.battery > 0.0 && secs < 72.0 * 3600.0 { s = storm_core::naval::step(&m, &s, &c, 0.0, 1.0); secs += 1.0; }
+        assert!((secs - 36000.0).abs() < 120.0, "{secs}");
+    }
 
     #[test]
     fn a_nuclear_submarine_has_one_reactor_plant_and_no_store() {

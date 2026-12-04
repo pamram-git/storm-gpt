@@ -3828,3 +3828,57 @@ fn coordination_group_names_are_journaled() {
     assert_eq!(r.coord_groups(), e.coord_groups());
     assert_eq!(r.snapshot(), e.snapshot());
 }
+
+// --- Unmanned underwater vehicles (lot P17, point 24.8) ------------------------------------------
+
+fn uuv_model(endurance: f64) -> crate::naval::SeaModel {
+    let i = crate::uuv::UuvInputs { diameter: 0.19, v_max: 2.31, range: Some(67_000.0 * endurance / 36_000.0), endurance: Some(endurance), energy: None };
+    crate::uuv::UuvPlant::fit(&i).unwrap().sea_model(1.85, 100.0)
+}
+
+#[test]
+fn a_submerged_uuv_keeps_to_its_route_out_of_its_operator_link_and_rejoins_at_the_surface() {
+    let mut e = Engine::new(24);
+    let vhf = e.add_comm_model(comm(CommRole::Voice, 1, 185_000.0, 1, 2));
+    let op = e.add_comm_model(super::comms::operator_link());
+    let m = e.add_sea_model(uuv_model(36_000.0));
+    // Unit 1: the mother ship (operator terminal); unit 2: the UUV 2 km away, diving to 50 m.
+    e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(UnitSpec { id: UnitId(2), side: 0, platform: 0, lat: 55.018 * DEG, lon: 20.0 * DEG, alt: -50.0, hdg: 0.0, max_speed: 2.31,
+                       motion: Motion::Sea(m), spd: 0.0, fuel: 0.0, home: None }).unwrap();
+    e.fit_comms(UnitId(1), vec![fit(vhf)]).unwrap();
+    e.fit_comms(UnitId(2), vec![fit(op)]).unwrap();
+    let u0 = e.unit(UnitId(2)).unwrap();
+    let (lat1, lon1) = motion::destination(u0.lat, u0.lon, 0.0, 4_000.0);
+    e.submit(Command::Goto { unit: UnitId(2), lat: lat1, lon: lon1, speed: 1.86 });
+    e.run_until(Tick(100 * 600));
+    // Submerged: out of the network, still on its route.
+    assert!(e.comms().reach(0, UnitId(2)).is_none(), "{:?}", e.comms().nets);
+    assert!(matches!(e.unit(UnitId(2)).unwrap().task, Task::Goto { .. }));
+    e.run_until(Tick(100 * 3600));
+    let u = e.unit(UnitId(2)).unwrap();
+    assert!(motion::distance(u.lat, u.lon, lat1, lon1) < 50.0 && u.task == Task::Idle, "{u:?}");
+    assert!(u.battery > 0.0 && u.battery < e.sea_model(m).unwrap().battery_max);
+    // Surfacing near the mother ship: back on the side's network through the operator link.
+    e.submit(Command::SetAltitude { unit: UnitId(2), alt: 0.0 });
+    e.run_until(Tick(100 * 3600 + 100 * 300));
+    assert!(e.unit(UnitId(2)).unwrap().alt > -2.0);
+    assert!(e.comms().reach(0, UnitId(2)).is_some(), "{:?}", e.comms().nets);
+}
+
+#[test]
+fn a_uuv_stops_when_its_battery_is_empty() {
+    let mut e = Engine::new(24);
+    // A 10-minute battery at the published speed: about 1.1 km, then the vehicle stops short.
+    let m = e.add_sea_model(uuv_model(600.0));
+    e.spawn(UnitSpec { id: UnitId(1), side: 0, platform: 0, lat: 55.0 * DEG, lon: 20.0 * DEG, alt: -30.0, hdg: 0.0, max_speed: 2.31,
+                       motion: Motion::Sea(m), spd: 0.0, fuel: 0.0, home: None }).unwrap();
+    let u0 = e.unit(UnitId(1)).unwrap();
+    let (lat1, lon1) = motion::destination(u0.lat, u0.lon, 0.0, 5_000.0);
+    e.submit(Command::Goto { unit: UnitId(1), lat: lat1, lon: lon1, speed: 1.86 });
+    e.run_until(Tick(100 * 3600));
+    let u = e.unit(UnitId(1)).unwrap();
+    let run = motion::distance(u0.lat, u0.lon, u.lat, u.lon);
+    assert_eq!(u.battery, 0.0);
+    assert!(u.spd < 0.01 && run > 900.0 && run < 1_400.0, "{} m, {u:?}", run);
+}
