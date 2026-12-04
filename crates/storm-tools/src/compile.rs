@@ -151,8 +151,9 @@ fn val(t: &Table, f: &str) -> Option<f64> { traced(t, f).map(|x| x.value) }
 struct Fitted { ekey: String, ename: String, count: u32, inputs: crate::perf::Inputs, range: f64, alt: f64, published: Option<f64>, ferry: Option<f64> }
 
 /// perf-propeller-v1 for an aircraft whose first engine is a piston engine or a turboprop
-/// (lot P10.88); `None` otherwise.
-fn fit_propeller(t: &Table, engines: &BTreeMap<String, Table>) -> Option<Result<(Engine, String), String>> {
+/// (lot P10.88), its cruise and full-power flows recalibrated on the published ferry range
+/// through the flight model (lot M15, point 2.18); `None` otherwise.
+fn fit_propeller(p: &Platform, t: &Table, engines: &BTreeMap<String, Table>) -> Option<Result<(Engine, String), String>> {
     let (ekey, count) = engine_links(t).into_iter().next()?;
     let e = engines.get(&ekey)?;
     let kind = match s(e, "kind") { "piston" => EngineKind::Piston, "turboprop" => EngineKind::Turboprop, _ => return None };
@@ -161,8 +162,25 @@ fn fit_propeller(t: &Table, engines: &BTreeMap<String, Table>) -> Option<Result<
     let missing: Vec<&str> = need.iter().filter(|(_, v)| v.is_none_or(|v| v <= 0.0)).map(|(n, _)| *n).collect();
     if !missing.is_empty() { return Some(Err(format!("modèle hélice impossible, manque : {}", missing.join(", ")))); }
     let v = |i: usize| need[i].1.unwrap_or(0.0);
-    let eng = crate::perf::propeller(&ekey, s(e, "name"), kind, count, &crate::perf::PropInputs { power: v(0), fuel: v(1), v_max: v(2), endurance: v(3), ferry: v(4), ceiling: v(5), v_cruise: val(t, "speed_cruise") });
-    let line = format!("modèle hélice ({}) : croisière {:.0} km/h, débits {:.2e} à {:.2e} kg/s, poussée {:.1} N", crate::perf::PROP_MODEL,
+    let raw = crate::perf::propeller(&ekey, s(e, "name"), kind, count, &crate::perf::PropInputs { power: v(0), fuel: v(1), v_max: v(2), endurance: v(3), ferry: v(4), ceiling: v(5), v_cruise: val(t, "speed_cruise") });
+    // Ferry range of the flight model, no reserve (as `storm range`).
+    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), wing_area: None, load_factor: traced(t, "load_factor_max"), stores: Vec::new(), staying_power: None, store_groups: Vec::new(), payload_max: None, structure: None, loadouts: Vec::new(), flight_deck: None };
+    let ferry = |eng: &Engine| {
+        let mut probe = p.clone();
+        probe.propulsion = Some(Traced::new(vec![eng.clone()], Source::Reconstructed { class: 'C', origin: crate::perf::PROP_MODEL.into() }, Confidence::Estimated));
+        probe.fuel = Some(Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: v(1) }], Source::Default, Confidence::Estimated));
+        storm_scenario::models::air_model_with(&probe, Some(&phys)).map(|m| storm_scenario::models::best_range(&m, 0.0).1)
+    };
+    let published = v(4);
+    let (eng, calib) = match crate::perf::calibrate_ferry(&raw, published, ferry) {
+        Some((eng, before, k, after)) => {
+            (eng, format!(" ; distance du modèle de vol {:.0} km pour {:.0} km publiés : débits de croisière et pleine puissance × {:.2}, soit {:.0} km ({:+.0} %){}",
+                before / 1000.0, published / 1000.0, k, after / 1000.0, (after / published - 1.0) * 100.0,
+                if (after / published - 1.0).abs() > 0.1 { " ; écart restant au-delà de 10 % : la croisière publiée est proche de la vitesse d'attente et l'endurance publiée borne la distance" } else { "" }))
+        }
+        None => (raw, " ; distance du modèle de vol non calculable, pas de recalage".to_string()),
+    };
+    let line = format!("modèle hélice ({}) : croisière {:.0} km/h, débits {:.2e} à {:.2e} kg/s, poussée {:.1} N{calib}", crate::perf::PROP_MODEL,
         eng.performance[1].speed * 3.6, eng.performance[0].consumption, eng.performance[2].consumption, eng.thrust_military.unwrap_or(0.0));
     Some(Ok((eng, line)))
 }
@@ -1321,7 +1339,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
                 }
                 p.fuel = traced(&t, "fuel_internal").map(|f| Traced { value: vec![Tank { kind: FuelKind::Aviation, capacity: f.value }], source: f.source, confidence: f.confidence });
                 let rotor = fit_rotorcraft(&t, &engines);
-                let (fit, origin) = if rotor.is_some() { (rotor, crate::perf::ROTOR_MODEL) } else { (fit_propeller(&t, &engines), crate::perf::PROP_MODEL) };
+                let (fit, origin) = if rotor.is_some() { (rotor, crate::perf::ROTOR_MODEL) } else { (fit_propeller(&p, &t, &engines), crate::perf::PROP_MODEL) };
                 // Lot P17, point 24.7: a battery-electric aircraft (perf-electric-v1).
                 let fit = match (fit, fit_electric(&t, &engines)) {
                     (None, Some(Ok((e, tank, line)))) => {

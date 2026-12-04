@@ -39,6 +39,15 @@ pub const PROP_MODEL: &str = "perf-propeller-v1";
 /// published endurance; cruise = fuel x cruise speed / published ferry range; full power = cruise
 /// flow x (top / cruise speed)^3 (power grows as the cube of the speed). Thrust at top speed =
 /// 0.7 (propeller efficiency) x shaft power / top speed. One band from sea level to the ceiling.
+/// Ferry recalibration (lot M15, point 2.18): the flows above are averages over a ferry flown at
+/// the cruise row from take-off, while the flight model climbs from 300 m to the band's reference
+/// altitude (half the ceiling) at full power, with flows that grow with air density below it (the
+/// MQ-9A burnt 48 % of its fuel in that climb and flew 1 390 km for 1 852 published). The ferry
+/// range of the flight model (`storm_scenario::models::best_range`, no reserve) is therefore
+/// compared with the published one, and the cruise and full-power flows scaled until they agree
+/// (`scale_cruise`); the loiter row, set on the published endurance, is kept. When the published
+/// cruise speed is close to the loiter speed, the loiter row bounds the range and a gap remains
+/// (reported beyond 10 %).
 /// Published inputs of perf-propeller-v1 (SI units).
 #[derive(Clone, Copy)]
 pub struct PropInputs { pub power: f64, pub fuel: f64, pub v_max: f64, pub endurance: f64, pub ferry: f64, pub ceiling: f64, pub v_cruise: Option<f64> }
@@ -57,6 +66,29 @@ pub fn propeller(key: &str, name: &str, kind: EngineKind, count: u32, i: &PropIn
         performance: rows.iter().map(|&(throttle, speed, consumption)| Performance { alt_min: 0.0, alt_max: ceiling, throttle, speed, consumption }).collect(),
     }
 }
+/// Cruise and full-power flows of a perf-propeller-v1 engine `base` scaled by `k` (ferry
+/// recalibration), the full-power flow at least the cruise flow.
+pub fn scale_cruise(base: &Engine, k: f64) -> Engine {
+    let mut e = base.clone();
+    e.performance[1].consumption = base.performance[1].consumption * k;
+    e.performance[2].consumption = (base.performance[2].consumption * k).max(e.performance[1].consumption);
+    e
+}
+
+/// Ferry recalibration of a perf-propeller-v1 engine: `range` gives the ferry range (m) of the
+/// flight model for an engine. Six passes of `k *= range / published` (range is close to inversely
+/// proportional to the flows). Returns the engine, the range before, the factor and the range after.
+pub fn calibrate_ferry(raw: &Engine, published: f64, range: impl Fn(&Engine) -> Option<f64>) -> Option<(Engine, f64, f64, f64)> {
+    let before = range(raw).filter(|r| *r > 0.0)?;
+    let (mut k, mut eng, mut after) = (1.0, raw.clone(), before);
+    for _ in 0..6 {
+        k *= after / published;
+        eng = scale_cruise(raw, k);
+        after = range(&eng).unwrap_or(after);
+    }
+    Some((eng, before, k, after))
+}
+
 /// Battery-electric propeller aircraft (lot P17, point 24.7).
 pub const ELECTRIC_MODEL: &str = "perf-electric-v1";
 
@@ -258,6 +290,30 @@ mod tests {
         let m = storm_scenario::models::air_model_with(&p, Some(&ph)).expect("flyable");
         let (range, _) = storm_scenario::models::ferry_range(&m, 1000.0, 0.0);
         assert!(range > 300_000.0 && range < 900_000.0, "{range}");
+    }
+
+    /// MQ-9A inputs (lot M15, point 2.18): the raw rows fly well short of the published 1 852 km
+    /// (climb to half the ceiling at full power); the recalibrated ones hold it, loiter kept.
+    #[test]
+    fn propeller_ferry_recalibration_holds_the_published_range() {
+        use storm_data::*;
+        let raw = propeller("dbs:engine:tpe331", "TPE331", EngineKind::Turboprop, 1, &PropInputs { power: 671_000.0, fuel: 1814.0, v_max: 133.3, endurance: 108_000.0, ferry: 1_852_000.0, ceiling: 15_240.0, v_cruise: Some(102.9) });
+        let tr = |v| Traced::new(v, Source::Default, Confidence::Estimated);
+        let ph = PlatformPhysics { mass_empty: Some(tr(2223.0)), ..Default::default() };
+        let range = |e: &Engine| {
+            let p = Platform { key: "t".into(), name: "mq-9a".into(), domain: Domain::Air, class: "male-drone".into(),
+                nations: vec![], in_service: None, length: None, width: None, height: None, mass: Some(tr(4760.0)), crew: None, max_speed: None, rcs: None,
+                armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: None, signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+                propulsion: Some(Traced::new(vec![e.clone()], Source::Default, Confidence::Estimated)),
+                fuel: Some(Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: 1814.0 }], Source::Default, Confidence::Estimated)) };
+            storm_scenario::models::air_model_with(&p, Some(&ph)).map(|m| storm_scenario::models::best_range(&m, 0.0).1)
+        };
+        let (e, before, k, after) = calibrate_ferry(&raw, 1_852_000.0, range).expect("flyable");
+        assert!(before < 0.85 * 1_852_000.0, "{before}");
+        assert!((after / 1_852_000.0 - 1.0).abs() < 0.02, "{after}");
+        assert!(k > 0.6 && k < 1.0, "{k}");
+        assert_eq!(e.performance[0].consumption, raw.performance[0].consumption);
+        assert!(e.performance[2].consumption >= e.performance[1].consumption);
     }
 
     /// Leleka-100-like inputs (lot P17, point 24.7): a battery drone flies on its energy, keeps
