@@ -176,6 +176,7 @@ delay_min = 15
 name = "Richthofen"
 platform = "dbs:aircraft:eurofighter-typhoon"      # Eurofighter
 side = "blue"
+nation = "DE"
 count = 2
 base = "Rostock-Laage"
 patrol = "CAP Rügen"

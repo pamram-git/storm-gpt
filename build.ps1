@@ -42,6 +42,7 @@ $Root = $PSScriptRoot
 $Base = Join-Path $Root 'data\base\storm-base-osint.bin'
 $Versions = 'P:\Mes projets\claude\STORM\versions'
 # Expected fingerprints (see the lot fiches); update when a lot changes them on purpose.
+# 04/12/2026 (decision of P): the Typhoon flight "Richthofen" of crepuscule-baltique is German (nation = "DE").
 # Lot M15 (04/12/2026): perf-propeller-v1 recalibrated on the published ferry range (point 2.18) changes the fuel
 # flows of 30 propeller aircraft and every scenario that flies them.
 # P17 suite (04/12/2026): drone infrared (ir-propeller-v1) and small-drone cross-sections (rcs-small-uav-v1), FPV links,
@@ -93,13 +94,13 @@ $BenchHash = '212722c3450212c3'
 $DemoHash = '48ab6ab436882477'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 $ScenarioHashes = [ordered]@{
-  'crepuscule-baltique' = 'fdc41d56ea09573f'; 'espace-baltique' = 'a9fc03129a6c5d92'; 'frappe-antinavire' = '47b37d36ed01dd23'; 'frappe-mixte' = '993f83b590b44349'
+  'crepuscule-baltique' = '6cf085dc188e0c85'; 'espace-baltique' = 'a9fc03129a6c5d92'; 'frappe-antinavire' = '47b37d36ed01dd23'; 'frappe-mixte' = '993f83b590b44349'
   'groupe-aeronaval' = '5fa79d95de29681f'; 'ia-kaliningrad' = '06b49d03cf80e5ff'; 'raid-baltique' = 'd9ec4b8dd393b15e'
   'raid-sebastopol' = '0a3da52912cd5f08'; 'reseaux-baltique' = 'e88267c3cd8d3824'; 'suwalki-bataillon' = '900771383828450b'
   'test-ia-contre-ia' = '7769412a23b4256c'; 'tempete-baltique' = 'a910121dac266c8a'; 'crise-baltique' = '2e5f7c3d6255ded2'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '2690c7c16c8c59ee'; 'espace-baltique' = '9f6f33a23821a29c'; 'tempete-baltique' = 'f3fcd56cb7db4f2b'; 'raid-sebastopol' = '2e65ecf0537c858a' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '161f270f60e680a9'; 'espace-baltique' = '9f6f33a23821a29c'; 'tempete-baltique' = 'f3fcd56cb7db4f2b'; 'raid-sebastopol' = '2e65ecf0537c858a' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
 $IntelHash = '1350ef60bb3006b0'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).
