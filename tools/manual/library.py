@@ -14,10 +14,10 @@ import build as vb
 EDITION = 1
 # Volume code, spine colour (base, light, dark), short line for the cover.
 SPINES = {
-    "vol1": ("#1f3f73", "#3a64a8", "#0f2242", "Interface, ordres, temps, carte, débriefing, options"),
-    "vol2": ("#5d6872", "#8b96a0", "#30373e", "Fiches de comportement des unités, capteurs et engagements"),
-    "vol3": ("#7c1d25", "#b23a43", "#420b10", "Commandement de l'IA, profils, doctrines, journal des décisions"),
-    "vol4": ("#4b5a2b", "#74874a", "#262f14", "Éditeur, fichier TOML, événements, objectifs, recettes"),
+    "vol1": ("#46657d", "#86a6bf", "#22323f", "Interface, ordres, temps, carte, débriefing, options"),
+    "vol2": ("#4d5663", "#8b9097", "#272c33", "Fiches de comportement des unités, capteurs et engagements"),
+    "vol3": ("#9b4a3c", "#c9705f", "#4f241c", "Commandement de l'IA, profils, doctrines, journal des décisions"),
+    "vol4": ("#55704a", "#93ae84", "#2b3a25", "Éditeur, fichier TOML, événements, objectifs, recettes"),
 }
 # Quick access: (label, line, volume, anchor).
 TASKS = [
@@ -128,34 +128,34 @@ TEMPLATE = r"""<!DOCTYPE html>
 @font-face{font-family:Plex;src:url({{f_reg}}) format("woff2");font-weight:400}
 @font-face{font-family:Plex;src:url({{f_semi}}) format("woff2");font-weight:600}
 @font-face{font-family:Michroma;src:url({{f_disp}}) format("woff2")}
-:root{--bg:#07090c;--ink:#d9dde2;--mute:#8a939d;--line:#232a32;--gold:#d8b25a;--panel:#0e1216;--paper:#efe9dc}
+:root{--bg:#16181b;--ink:#dfe1e4;--head:#eceef0;--mute:#a6abb1;--line:#363b41;--gold:#c7a458;--accent:#86a6bf;--mark:#b9c0c8;--panel:#1e2125;--paper:#eceae4}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Plex,system-ui,sans-serif;min-height:100vh}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1280px;margin:0 auto;padding:0 28px}
 /* Banner */
-.banner{position:relative;height:250px;background:#0b0e12 url({{banner}}) center 40%/cover;border-bottom:1px solid var(--line);overflow:hidden}
-.banner:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,9,12,.92) 0%,rgba(7,9,12,.55) 55%,rgba(7,9,12,.2) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 45%)}
+.banner{position:relative;height:250px;background:#16181b url({{banner}}) center 40%/cover;border-bottom:1px solid var(--line);overflow:hidden}
+.banner:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(22,24,27,.92) 0%,rgba(22,24,27,.55) 55%,rgba(22,24,27,.2) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 45%)}
 .banner .wrap{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;justify-content:center}
 .banner img{width:330px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.7))}
 .banner h1{font:400 30px/1.2 Michroma,sans-serif;letter-spacing:.06em;margin:14px 0 6px;color:var(--gold);text-transform:uppercase}
 .banner p{margin:0;color:var(--mute);letter-spacing:.04em}
 .validity{display:flex;gap:0;margin-top:18px;font:600 12px/1 Plex;letter-spacing:.14em;text-transform:uppercase}
-.validity span{border:1px solid #3a434d;padding:7px 12px;background:rgba(10,13,17,.7)}
+.validity span{border:1px solid #4a5058;padding:7px 12px;background:rgba(22,24,27,.75)}
 .validity span+span{border-left:0}
 .validity b{color:var(--gold);font-weight:600}
 /* Search */
 .search{position:relative;margin:-26px auto 0;max-width:760px;z-index:5}
-.search input{width:100%;font:400 17px Plex;color:var(--ink);background:#0f1419;border:1px solid #39424c;border-radius:4px;padding:15px 18px 15px 48px;outline:none;box-shadow:0 12px 30px rgba(0,0,0,.55)}
+.search input{width:100%;font:400 17px Plex;color:var(--ink);background:#1e2125;border:1px solid #4a5058;border-radius:0;padding:15px 18px 15px 48px;outline:none;box-shadow:0 12px 30px rgba(0,0,0,.55)}
 .search input:focus{border-color:var(--gold)}
 .search svg{position:absolute;left:16px;top:16px;opacity:.6}
 .search input:not(:placeholder-shown)~kbd{display:none}
 .search kbd{position:absolute;right:14px;top:14px;font:600 12px Plex;border:1px solid #3a434d;border-radius:3px;padding:3px 7px;color:var(--mute)}
-.results{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:#0f1419;border:1px solid #39424c;border-radius:4px;max-height:60vh;overflow:auto;display:none;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.results{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:#1e2125;border:1px solid #4a5058;border-radius:0;max-height:60vh;overflow:auto;display:none;box-shadow:0 18px 40px rgba(0,0,0,.6)}
 .results.on{display:block}
 .results a{display:grid;grid-template-columns:62px 1fr;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line)}
-.results a:hover,.results a.sel{background:#16202a}
+.results a:hover,.results a.sel{background:#262a2f}
 .results .tag{font:600 11px/1 Plex;letter-spacing:.1em;padding:5px 0;text-align:center;border-radius:2px;color:#fff;height:fit-content;margin-top:2px}
 .results .rt{font-weight:600}.results .rc{color:var(--mute);font-size:13px}.results .rx{color:#aab2ba;font-size:13.5px;margin-top:2px}
 .results mark{background:none;color:var(--gold)}
@@ -163,11 +163,11 @@ a{color:inherit;text-decoration:none}
 /* Shelf scene */
 .scene{position:relative;margin:40px 0 0;padding:40px 0 0;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
  background:
-  radial-gradient(ellipse 50% 60% at 18% 30%,rgba(60,120,190,.16),transparent 70%),
-  radial-gradient(ellipse 40% 50% at 82% 25%,rgba(216,160,70,.12),transparent 70%),
+  radial-gradient(ellipse 50% 60% at 18% 30%,rgba(134,166,191,.13),transparent 70%),
+  radial-gradient(ellipse 40% 50% at 82% 25%,rgba(199,164,88,.10),transparent 70%),
   linear-gradient(rgba(120,160,200,.045) 1px,transparent 1px) 0 0/44px 44px,
   linear-gradient(90deg,rgba(120,160,200,.045) 1px,transparent 1px) 0 0/44px 44px,
-  linear-gradient(180deg,#0a0e13,#06080b)}
+  linear-gradient(180deg,#191b1f,#111316)}
 .scene h2{font:400 13px Michroma;letter-spacing:.2em;color:var(--mute);text-align:center;margin:0 0 6px;text-transform:uppercase}
 .scene .hint{text-align:center;color:#5f6872;font-size:13px;margin-bottom:26px}
 .shelf{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:34px;height:520px;perspective:1600px;perspective-origin:50% 20%}
@@ -203,9 +203,9 @@ a{color:inherit;text-decoration:none}
 .hole{position:absolute;left:50%;bottom:44px;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#050607 52%,#2a2f35 56%,#9aa3ab 62%,#555c63 68%,#1d2125 74%,transparent 76%)}
 .wear{position:absolute;inset:0;background:radial-gradient(ellipse 30% 6% at 50% 0%,rgba(255,255,255,.12),transparent),radial-gradient(ellipse 60% 4% at 40% 100%,rgba(255,255,255,.08),transparent);pointer-events:none}
 .shadow{position:absolute;left:-10%;right:-60%;bottom:-38px;height:30px;background:radial-gradient(ellipse at 40% 50%,rgba(0,0,0,.75),transparent 70%);transform:translateZ(0)}
-.caption{position:absolute;left:50%;bottom:-74px;transform:translateX(-50%);white-space:nowrap;text-align:center;font-size:12.5px;color:var(--mute);letter-spacing:.04em}
+.caption{position:absolute;left:50%;bottom:-100px;transform:translateX(-50%);white-space:nowrap;text-align:center;font-size:12.5px;color:var(--mute);letter-spacing:.04em}
 .caption b{display:block;color:var(--ink);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
-.shelfpad{height:96px}
+.shelfpad{height:120px}
 /* Open binder (dialog) */
 .veil{position:fixed;inset:0;background:rgba(3,4,6,.82);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;z-index:20;padding:24px}
 .veil.on{display:flex}
@@ -239,10 +239,12 @@ a{color:inherit;text-decoration:none}
 .tabs{position:relative;background:linear-gradient(90deg,rgba(0,0,0,.08),transparent 30%)}
 .tabs a{position:absolute;right:6px;width:50px;height:var(--th);top:var(--ty);background:linear-gradient(90deg,var(--tc),color-mix(in srgb,var(--tc) 80%,#fff));border-radius:0 6px 6px 0;box-shadow:2px 2px 4px rgba(0,0,0,.25),inset 0 0 0 1px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font:600 12px Plex;color:#fff;writing-mode:vertical-rl;letter-spacing:.06em;transition:right .2s}
 .tabs a:hover{right:0}
-.close{position:absolute;right:-14px;top:-14px;width:34px;height:34px;border-radius:50%;background:#0f1419;border:1px solid #47515b;color:var(--ink);font:400 20px/32px Plex;text-align:center;cursor:pointer;z-index:3}
+.close{position:absolute;right:-14px;top:-14px;width:34px;height:34px;border-radius:0;background:#1e2125;border:1px solid #47515b;color:var(--ink);font:400 20px/32px Plex;text-align:center;cursor:pointer;z-index:3}
 /* Lower sections */
 .grid3{display:grid;grid-template-columns:1.1fr 1fr 1.2fr;gap:26px;margin:56px 0}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:22px 24px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:0;padding:22px 24px}
+.card:before,.card:after{content:"";position:absolute;width:12px;height:12px;border-color:var(--mark);border-style:solid}
+.card:before{left:-1px;top:-1px;border-width:2px 0 0 2px}.card:after{right:-1px;bottom:-1px;border-width:0 2px 2px 0}
 .card h2{font:400 13px Michroma;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 16px}
 .task{display:flex;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .task:last-child{border:0}
@@ -301,7 +303,7 @@ const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&qu
 const V=n=>D.vols[n-1];
 const href=(v,id)=>v.file+'#'+id;
 const vars=v=>`--base:${v.base};--light:${v.light};--dark:${v.dark}`;
-const tabColors=['#a8463a','#c08a2e','#5f7f3a','#2f6f8a','#5a4f8f','#8a3a6a','#4f6b5a','#7a6a3a','#3f5f8f','#8f5a3a','#4a7a7a','#6a6a6a'];
+const tabColors=['#46657d','#86692a','#55704a','#9b4a3c','#4d5663','#6b8aa3','#a8873f','#76925f','#b25d4c','#6b727b','#3a5466','#8f7a45'];
 document.getElementById('totpages').innerHTML='<b>'+D.vols.reduce((a,v)=>a+v.pages,0)+'</b> pages env.';
 // Shelf
 const shelf=document.getElementById('shelf');
