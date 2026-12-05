@@ -24,7 +24,18 @@ Dans le menu « Attaquer avec… » d'un contact, une arme qui ne peut pas le vi
 
 ### 6.2.2 La portée cinématique des missiles
 
-Un missile de STORM vole selon un modèle d'énergie : poussée pendant la combustion, puis traînée, plus forte en air dense et en virage. Sa portée publiée a été obtenue à un tir de référence (altitude et vitesse de lancement, altitude de la cible, cible arrivant de face) ; tiré dans d'autres conditions, il porte plus ou moins loin.
+Un missile de STORM vole selon un modèle d'énergie : poussée pendant la combustion, puis traînée, plus forte en air dense et en virage. Ce modèle est calé pour que le missile retrouve sa portée publiée lors d'un **tir de référence**, propre à sa famille ; tiré dans d'autres conditions, il porte plus ou moins loin.
+
+| Famille | Tir de référence (valeurs de jeu de la base) |
+|---|---|
+| Missile air-air | tir face à face à 10 000 m, tireur à 300 m/s, cible à 10 000 m arrivant à 300 m/s |
+| Missile sol-air | départ du sol (10 m), immobile, pente de 1,2 rad (environ 69°), cible fixe à 5 000 m |
+| Missile air-surface | tiré à 5 000 m et 250 m/s vers une cible fixe au niveau de la mer |
+| Missile surface-surface | tiré d'un lanceur au niveau de la mer (10 m), pente de 0,2 rad (environ 11°), cible fixe au niveau de la mer |
+| Bombe planante | larguée en palier à 250 m/s, à son altitude maximale de largage (donnée de la base) ou, à défaut, à 10 000 m |
+| Bombe guidée à chute libre | larguée en palier à ses altitude et vitesse maximales de largage (données de la base) ou, à défaut, à 5 000 m et 300 m/s |
+
+Quand un missile de croisière ou antinavire ne publie pas ses altitudes de vol, la base lui donne un profil type (valeurs de jeu) : croisière à 50 m pour un missile d'attaque au sol, à 15 m pour un antinavire, puis phase terminale à 10 m au plus sur les 10 derniers kilomètres.
 
 :::fiche Portée cinématique
 **Déclenchement** : chaque fois qu'une unité envisage de tirer d'elle-même un missile, une bombe planante ou une autre munition dotée d'un modèle de vol.
@@ -63,6 +74,8 @@ Les tendances, toutes établies par le modèle de vol, se résument ainsi :
 - contre une cible qui s'éloigne, la portée s'effondre : le missile doit la rattraper au lieu de la rencontrer ;
 - contre une cible qui arrive de face, elle s'allonge du chemin que fait la cible ;
 - un missile aérobie (statoréacteur, turboréacteur) vole plus loin en altitude qu'à basse altitude.
+
+Exemple : l'AIM-120C AMRAAM a une portée publiée de 90 km (donnée de la base), calée sur le tir de référence air-air. Un chasseur à 10 000 m et 300 m/s, face à un avion qui vient vers lui au même niveau et à la même vitesse, retrouve ces conditions : sa portée cinématique vaut environ 90 km, et avec la distance de tir par défaut de 85 % (6.2.3), il tire de lui-même vers 76 km. Le même chasseur, plus bas et plus lent, ou face à un avion qui s'éloigne, attend d'être bien plus près, alors que son cercle de portée affiche toujours 90 km.
 
 :::attention
 La portée publiée borne toujours le tir automatique : même si la portée cinématique calculée la dépasse (tir de très haut, cible rapide arrivant de face), l'unité ne tire pas au-delà de la portée publiée.
