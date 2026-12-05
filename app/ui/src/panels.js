@@ -356,7 +356,7 @@ const fmtLate = (tk) => { const s = Math.round(tk / 100); return s >= 60 ? `${Ma
 const AIR_MK = /^mk\.(air_patrol|sweep|strike|sead|escort|recon|aew|tanker)$/;
 
 // Point 26.12: air logistics options (engine names, dictionary keys, default), in the engine's order.
-const AIR_LOG = [['loadout', 'al.loadout', true], ['relief', 'al.relief', false], ['aar', 'al.aar', true]];
+const AIR_LOG = [['loadout', 'al.loadout', true], ['relief', 'al.relief', false], ['aar', 'al.aar', true], ['relief_pool', 'al.relief_pool', false]];
 
 /** Point 26.12: air logistics of one of the player's missions: options inherit/on/off with the
  *  state in force, and the published configuration imposed per platform of its aircraft. */
@@ -365,7 +365,7 @@ function AirLogEdit({ m }) {
   const [msg, setMsg] = useState('');
   const setOpt = (option, on) => invoke('sim_air_logistics', { seq: 0, scope: 'mission', id: m.id, option, on }).then(() => setMsg(t('al.applied', m.name))).catch((e) => setMsg(String(e)));
   const setLo = (platform, v) => invoke('sim_mission_loadout', { seq: 0, id: m.id, platform, loadout: v === '' ? null : Number(v) }).then(() => setMsg(t('al.applied', m.name))).catch((e) => setMsg(String(e)));
-  const opts = AIR_LOG.map((x, i) => [x, i]).filter(([[k]]) => k !== 'relief' || a.standing);
+  const opts = AIR_LOG.map((x, i) => [x, i]).filter(([[k]]) => (k !== 'relief' && k !== 'relief_pool') || a.standing);
   return html`<div class="airlog"><div class="lab">${t('al.title')}</div>
     <div class="ddom">${opts.map(([[k, l], i]) => html`<label class=${a.own[i] ? 'own' : ''} title=${t(`${l}_hint`)}><span>${t(l)}</span><b>${t(a.on[i] ? 'tac.is_on' : 'tac.is_off')}</b>
       <select value=${['inherit', 'on', 'off'][a.own[i]]} onChange=${(e) => setOpt(k, e.target.value)}>
@@ -663,6 +663,15 @@ function Doctrine() {
       <select value=${['inherit', 'on', 'off'][c]} onChange=${(e) => setTac(k, e.target.value)}>
         <option value="inherit">${t('tac.default_on')}</option><option value="on">${t('tac.on')}</option><option value="off">${t('tac.off')}</option></select></label>`;
   };
+  // Point 26.14: depth reflex of the side's submarines (default: on); a submarine's own setting
+  // (unit card) wins, and a depth order switches it off for that submarine.
+  const setSub = (on) => invoke('sim_sub_reflex', { seq: 0, scope: 'side', id: 0, on }).catch((e) => report('doctrine', e));
+  const subrow = () => {
+    const c = v.sub_reflex || 0;
+    return html`<label class=${c ? 'own' : ''} title=${t('sub.reflex_hint')}><span>${t('sub.reflex')}</span>
+      <select value=${['inherit', 'on', 'off'][c]} onChange=${(e) => setSub(e.target.value)}>
+        <option value="inherit">${t('tac.default_on')}</option><option value="on">${t('tac.on')}</option><option value="off">${t('tac.off')}</option></select></label>`;
+  };
   // Point 26.12: air logistics of the side (default: loadout and refuelling on, relief off); a
   // mission's own setting (Missions window) wins.
   const setAl = (option, on) => invoke('sim_air_logistics', { seq: 0, scope: 'side', id: 0, option, on }).catch((e) => report('doctrine', e));
@@ -687,6 +696,8 @@ function Doctrine() {
     <div class="lab sect">${t('tac.title')}</div>
     <div class="note">${t('tac.note')}</div>
     <div class="ddom">${AIR_TACTICS.map(tacrow)}</div>
+    <div class="lab sect">${t('sub.title')}</div>
+    <div class="ddom">${subrow()}</div>
     <div class="lab sect">${t('al.title')}</div>
     <div class="note">${t('al.note')}</div>
     <div class="ddom">${AIR_LOG.map(alrow)}</div>
@@ -1403,7 +1414,7 @@ const MIS_AIR = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppre
 const MIS_STANDING = ['patrouille-aerienne', 'guet-aerien', 'ravitailleur'];
 // Point 26.12: air logistics keys of a mission ([[mission]]) and of a side ([[air_logistics]]).
 const ED_AL_MISSION = [['auto_loadout', 'al.loadout'], ['continuous', 'al.relief'], ['refuel', 'al.aar']];
-const ED_AL_SIDE = [['loadout', 'al.loadout', true], ['relief', 'al.relief', false], ['aar', 'al.aar', true]];
+const ED_AL_SIDE = [['loadout', 'al.loadout', true], ['relief', 'al.relief', false], ['aar', 'al.aar', true], ['relief_pool', 'al.relief_pool', false]];
 const triVal = (v) => (v === true ? 'true' : v === false ? 'false' : '');
 const triSet = (o, k, v) => { if (v === 'true') o[k] = true; else if (v === 'false') o[k] = false; else delete o[k]; };
 
@@ -2878,6 +2889,13 @@ async function refreshCard() {
       roe += `<div class="lab">${t('tac.title')}</div><div class="domroe airtac">${AIR_TACTICS.map(([k, l], i) => `<label class="${u.air_tactics_own[i] ? 'own' : ''}" title="${esc(t(`${l}_hint`))}"><span>${t(l)}</span><b>${t(u.air_tactics[i] ? 'tac.is_on' : 'tac.is_off')}</b>`
         + `<select data-airtac="${k}" aria-label="${t(l)}">${opts(u.air_tactics_own[i])}</select></label>`).join('')}</div>`;
     }
+    // Point 26.14: depth reflex of a submarine (in force, and its own setting: inherit, on, off).
+    if (own && u.sub_reflex != null) {
+      const opts = (code) => [['inherit', 'doc.inherit', 0], ['on', 'tac.on', 1], ['off', 'tac.off', 2]]
+        .map(([k, l, c]) => `<option value="${k}" ${code === c ? 'selected' : ''}>${t(l)}</option>`).join('');
+      roe += `<div class="lab">${t('sub.title')}</div><div class="domroe airtac"><label class="${u.sub_reflex_own ? 'own' : ''}" title="${esc(t('sub.reflex_hint'))}"><span>${t('sub.reflex')}</span><b>${t(u.sub_reflex ? 'tac.is_on' : 'tac.is_off')}</b>`
+        + `<select data-subreflex="1" aria-label="${t('sub.reflex')}">${opts(u.sub_reflex_own)}</select></label></div>`;
+    }
     if (u.formation) row(t('card.formation'), `${esc(u.formation[1])} <button class="mini" data-selform="${u.formation[0]}">${t('btn.select')}</button>`);
     // Lot P9.3: the rest of the doctrine in force (mission, reflexes, automatic return).
     if (u.mission) row(t('card.mission'), esc(u.mission[1]));
@@ -3296,6 +3314,11 @@ function startCard() {
   });
   card.addEventListener('change', (ev) => {
     const r = ev.target;
+    if (r.matches('select[data-subreflex]')) {
+      const id = ST.ui.selected[0];
+      if (id != null) invoke('sim_sub_reflex', { seq: 0, scope: 'unit', id, on: r.value }).then(() => refreshCard()).catch((e) => report('tactics', e));
+      return;
+    }
     if (r.matches('select[data-airtac]')) {
       const id = ST.ui.selected[0];
       if (id != null) invoke('sim_air_tactic', { seq: 0, scope: 'unit', id, tactic: r.dataset.airtac, on: r.value }).then(() => refreshCard()).catch((e) => report('tactics', e));

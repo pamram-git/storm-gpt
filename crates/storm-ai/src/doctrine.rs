@@ -76,6 +76,10 @@ pub struct DoctrineParams {
     pub continuous_cap: bool,
     #[serde(default = "yes")]
     pub air_refuel: bool,
+    /// Point 26.11: relief of a continuous patrol by an aircraft of the base with no mission,
+    /// off unless the doctrine asks for it (as in the engine).
+    #[serde(default)]
+    pub relief_pool: bool,
     /// An airborne early warning racetrack behind the main effort, `aew_standoff_km` from its
     /// zone towards the bases, at `aew_alt` (m).
     #[serde(default = "yes")]
@@ -124,7 +128,7 @@ impl DoctrineParams {
     /// Air tactics of the doctrine, in the order of `storm_core::engine::airtactics::NAMES`.
     pub fn air_tactics(&self) -> [bool; storm_core::engine::airtactics::TACTICS] { [self.crank, self.notch, self.emcon_threat, self.attack_profile] }
     /// Air logistics of the doctrine, in the order of `storm_core::engine::airlog::NAMES`.
-    pub fn air_logistics(&self) -> [bool; storm_core::engine::airlog::OPTIONS] { [self.auto_loadout, self.continuous_cap, self.air_refuel] }
+    pub fn air_logistics(&self) -> [bool; storm_core::engine::airlog::OPTIONS] { [self.auto_loadout, self.continuous_cap, self.air_refuel, self.relief_pool] }
 }
 
 const NATO: &str = include_str!("../../../data/doctrines/otan.toml");

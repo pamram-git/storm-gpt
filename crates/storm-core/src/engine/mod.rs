@@ -31,6 +31,7 @@ pub mod save;
 pub mod sense;
 pub mod shapes;
 pub mod strikes;
+pub mod subreflex;
 pub mod space;
 pub mod intel;
 pub mod gnss;
@@ -287,6 +288,9 @@ pub enum Command {
     /// Published configuration `loadout` (index in the platform's catalog) imposed on the aircraft
     /// of `platform` in a mission, `None` to leave the choice free (point 7.4). Appended last.
     SetMissionLoadout { id: u32, platform: u32, loadout: Option<u16> },
+    /// Depth reflex of the submarines on or off for a side or one of its units, `None` back to
+    /// inherited (point 26.14). Appended last.
+    SetSubReflex { side: u8, unit: Option<UnitId>, on: Option<bool> },
 }
 
 impl Command {
@@ -306,7 +310,7 @@ impl Command {
             | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
             | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
             | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } => UnitId(u32::MAX),
-            Command::SetWeaponDoctrine { unit, .. } | Command::SetAirTactic { unit, .. } => unit.unwrap_or(UnitId(u32::MAX)),
+            Command::SetWeaponDoctrine { unit, .. } | Command::SetAirTactic { unit, .. } | Command::SetSubReflex { unit, .. } => unit.unwrap_or(UnitId(u32::MAX)),
         }
     }
 }
@@ -502,6 +506,7 @@ impl Engine {
         world.insert_resource(navalops::MineChannels::default());
         world.insert_resource(airtactics::AirTactics::default());
         world.insert_resource(airlog::AirLogistics::default());
+        world.insert_resource(subreflex::SubReflex::default());
         world.insert_resource(ends::Ends::default());
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(weapons::Attacks::default());
@@ -1077,6 +1082,8 @@ impl Engine {
         self.run_itineraries(t);
         self.run_ends(t);
         self.run_reflexes(t);
+        // Point 26.14: depth reflex of the submarines, every 10 s.
+        self.run_sub_reflex(t);
         // Point 7.2: crank, notch, emission control by threat, attack profiles.
         self.run_air_tactics(t);
         self.run_attacks(t);
@@ -1400,6 +1407,8 @@ impl Engine {
         };
         for ((_, seq), c) in due {
             self.end_attacks(&c);
+            // Point 26.14: an explicit depth order switches the submarine's depth reflex off.
+            self.sub_depth_order(t, &c);
             let member = matches!(c, Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::CancelMission { .. });
             let ok = self.exec(t, c);
             if member && ok { self.refresh_doctrine(); }
@@ -1479,6 +1488,7 @@ impl Engine {
         }
         if let Command::SetAirTactic { side, unit, tactic, on } = c { return self.set_air_tactic(side, unit, usize::from(tactic), on); }
         if let Command::SetAirLogistics { side, mission, option, on } = c { return self.set_air_logistics(side, mission, usize::from(option), on); }
+        if let Command::SetSubReflex { side, unit, on } = c { return self.set_sub_reflex(side, unit, on); }
         if let Command::SetMissionLoadout { id, platform, loadout } = c { return self.set_mission_loadout(id, platform, loadout); }
         if let Command::SetWeaponDoctrine { side, unit, domain, rounds, range_pct } = c {
             let d = usize::from(domain);
@@ -1994,6 +2004,15 @@ impl Engine {
                 f.add(u64::from_le_bytes(w));
             }
         }
+        // Depth reflex of the submarines (point 26.14), once there is some.
+        let sr = self.world.resource::<subreflex::SubReflex>();
+        if !sr.is_empty() {
+            for b in bincode::serialize(sr).expect("sub reflex serialises").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w) ^ 26 << 56);
+            }
+        }
         // Air logistics (point 7.4), options and state only, once there is some.
         let al = self.world.resource::<airlog::AirLogistics>();
         if !al.state_empty() {
@@ -2087,7 +2106,7 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatTarget { .. } | Command::AsatCancel { .. }
         | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
         | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetWeaponDoctrine { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
-        | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } => {} // applied by `exec`
+        | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::SetSubReflex { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);
@@ -2113,3 +2132,5 @@ mod tests_m19;
 mod tests_m21;
 #[cfg(test)]
 mod tests_m22n;
+#[cfg(test)]
+mod tests_m22a;
