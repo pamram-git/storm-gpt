@@ -54,6 +54,13 @@ aew_alt = 9000.0
 # A combat air patrol farther than 300 km from the bases gets a tanker racetrack on the way.
 aar_far_km = 300.0
 tanker_alt = 8000.0
+# Point 7.13 (hypotheses H to be validated by P): the tanker racetracks follow the fuel the
+# patrols and strikes lack over their whole mission (number of tankers, relief, place out of the
+# known air defences); a racetrack threatened from the air is covered by a fighter patrol
+# (AJP-3.3.4.2 air-to-air refuelling: high-value airborne assets are protected).
+tanker_planning = true
+tanker_protect = true
+tanker_escort_size = 2
 # Lot M22 (points 7.5 and 3.9, hypotheses H to be validated by P): naval missions of the AI.
 # Defensive mining of the sea zones to deny, a channel left along the side's own routes (AJP-3.1
 # maritime operations: mine warfare as a sea-denial tool, channels kept for friendly shipping).

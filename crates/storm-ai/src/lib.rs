@@ -16,6 +16,7 @@ pub mod plan;
 pub mod situation;
 pub mod space;
 pub mod subdepth;
+pub mod tanker;
 use storm_core::engine::ai::{Commander, Level, SideView, Thought};
 
 /// National doctrine (E10 §5.1): how a task is carried out.
