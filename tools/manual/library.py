@@ -4,8 +4,8 @@ as a shelf of ring binders, with a search across all volumes, quick access by ta
 revision bulletin and the list of effective chapters.
 
 Usage: python3 tools/manual/library.py --out <dir>
-Builds <dir>/storm-manuel-vol1.html … vol4.html (build.py) and <dir>/index.html, which links
-to the volumes by relative path: keep the five files together.
+Builds <dir>/storm-manual-vol<n>_<LANG>.html (build.py, LANG = FR, EN) and <dir>/index.html, which links
+to the volumes by relative path: keep the files together.
 """
 import argparse, datetime, html, json, pathlib, re, unicodedata
 
@@ -105,7 +105,7 @@ def main():
                 vols["en"].append(dict(vols["fr"][len(vols["en"])], fallback=True))
                 index["en"].extend(e for e in index["fr"] if e["v"] == int(v[-1]))
                 continue
-            f = out / (f"storm-manuel-{v}.html" if lang == "fr" else f"storm-manual-{v}.html")
+            f = out / f"storm-manual-{v}_{lang.upper()}.html"
             vb.build(v, f, date_txt if lang == "fr" else date_en, lang)
             groups = (vb.GROUPS if lang == "fr" else vb.GROUPS_EN).get(v)
             chapters, entries = scan(f.read_text(encoding="utf-8"), groups)
