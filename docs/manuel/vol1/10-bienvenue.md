@@ -194,9 +194,13 @@ Deux boutons terminent le résumé :
 Le briefing contient un encadré **Pour commencer** qui rappelle les gestes de base. Lisez-le avant de lancer le temps : vous avez tout le loisir de préparer vos ordres pendant que la simulation est en pause. Le bouton **Missions…** du briefing ouvre directement la fenêtre des missions.
 :::
 
+![Le briefing d'un scénario intégré : vos forces, l'adversaire, la météo, le réalisme, vos objectifs et l'encadré Pour commencer (« Getting started »). En bas, les boutons Missions… et Lancer le temps (« Start the clock »).](img/briefing.webp)
+
 ### 1.5.5 Charger une sauvegarde
 
 **Charger une sauvegarde** (ou **STORM › Charger…**, **Ctrl+O**) ouvre la fenêtre **Charger une sauvegarde** : la liste de vos sauvegardes, avec leur nom, leur date et leur taille. Un clic sur une sauvegarde la reprend et **remplace la simulation en cours**. Pour sauvegarder, utilisez **STORM › Sauvegarder** ou **Ctrl+S** ; le chapitre 3 y revient.
+
+![La fenêtre Charger une sauvegarde (« Load a save ») : nom, date et taille de chaque sauvegarde.](img/load.webp)
 
 :::attention
 Charger une sauvegarde remplace la simulation en cours sans autre confirmation. Sauvegardez d'abord si vous comptez y revenir.
