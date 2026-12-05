@@ -87,6 +87,9 @@ enum Ctl {
     GodEyes(bool),
     /// Read the engine state between two ticks (unit card, environment).
     Inspect(Box<dyn FnOnce(&Engine) + Send>),
+    /// Point 7.7: change the engine between two ticks outside the order journal (delegation to
+    /// the AI); the state is published at once.
+    Mutate(Box<dyn FnOnce(&mut Engine) + Send>),
 }
 
 /// Demonstration scenario built into the executable: the battalion engagement of lot P6; the
@@ -198,6 +201,8 @@ pub struct Sim {
     roads: Option<Arc<storm_core::roads::RoadNet>>,
     /// Call signs of the scenario's units (kept for saves of the same scenario).
     names: Mutex<BTreeMap<u32, String>>,
+    /// Point 7.7: nation of each unit of the scenario (allies commanded by the AI).
+    nations: Mutex<BTreeMap<u32, String>>,
     /// Running scenario (lot P9.8): id and TOML text, for the briefing and the debriefing.
     current: Mutex<(String, String)>,
     /// Ocean climatology (sound speed, temperature), opened on first use.
@@ -255,13 +260,13 @@ fn localized_summary(mut s: storm_scenario::file::Summary, texts: Option<&BTreeM
 }
 
 /// A scenario ready to run: engine, title, call signs, id and TOML text (for the briefing).
-struct Built { engine: Engine, title: String, names: BTreeMap<u32, String>, id: String, text: String, warnings: Vec<String> }
+struct Built { engine: Engine, title: String, names: BTreeMap<u32, String>, id: String, text: String, warnings: Vec<String>, nations: BTreeMap<u32, String> }
 
 /// Builds a scenario: a built-in id, "reference", or the path of a TOML file.
 fn build_scenario(base: &Base, id: &str, space: bool, geopolitics: bool) -> Result<Built, String> {
     if id == "reference" {
         let engine = storm_scenario::build(base, UNITS, SEED)?;
-        return Ok(Built { engine, title: format!("{UNITS} units, reference scenario"), names: BTreeMap::new(), id: id.into(), text: String::new(), warnings: Vec::new() });
+        return Ok(Built { engine, title: format!("{UNITS} units, reference scenario"), names: BTreeMap::new(), id: id.into(), text: String::new(), warnings: Vec::new(), nations: BTreeMap::new() });
     }
     let text = match BUILTIN.iter().find(|(k, _)| *k == id) {
         Some((_, t)) => (*t).to_string(),
@@ -271,7 +276,7 @@ fn build_scenario(base: &Base, id: &str, space: bool, geopolitics: bool) -> Resu
     // Point 25.6: what the load corrected rather than refused goes to the diagnostics log.
     for w in &l.warnings { crate::diag::log("warn", &format!("scenario {id}: {w}")); }
     crate::names::install_scenario(scenario_texts(id));
-    Ok(Built { engine: l.engine, title: l.name, names: l.names, id: id.into(), text, warnings: l.warnings })
+    Ok(Built { engine: l.engine, title: l.name, names: l.names, id: id.into(), text, warnings: l.warnings, nations: l.unit_nations })
 }
 
 /// Scenario at start-up: `STORM_SCENARIO` (a built-in id, "reference" or a path), else the default.
@@ -356,6 +361,7 @@ impl Sim {
             land: None,
             roads: None,
             names: Mutex::new(BTreeMap::new()),
+            nations: Mutex::new(BTreeMap::new()),
             current: Mutex::new((String::new(), String::new())),
             ocean: Mutex::new(None),
         };
@@ -369,7 +375,7 @@ impl Sim {
         };
         crate::names::install_base(&base);
         load_step("load.scenario", 0.08);
-        let Built { mut engine, title, names, id, text, warnings } = match scenario(&base) {
+        let Built { mut engine, title, names, id, text, warnings, nations } = match scenario(&base) {
             Ok(x) => x,
             Err(e) => { crate::diag::log("error", &format!("scenario: {e}")); load_error(&format!("scenario: {e}")); return fail(format!("scenario: {e}"), shown) }
         };
@@ -404,6 +410,7 @@ impl Sim {
             land,
             roads,
             names: Mutex::new(names),
+            nations: Mutex::new(nations),
             current: Mutex::new((id, text)),
             ocean: Mutex::new(None),
         }
@@ -429,6 +436,12 @@ impl Sim {
     }
 
     /// Runs `f` on the engine thread between two ticks and returns its result.
+    fn mutate<T: Send + 'static>(&self, f: impl FnOnce(&mut Engine) -> T + Send + 'static) -> Result<T, String> {
+        let (tx, rx) = channel();
+        self.send(Ctl::Mutate(Box::new(move |e| { let _ = tx.send(f(e)); })))?;
+        rx.recv_timeout(Duration::from_secs(5)).map_err(|_| "engine did not answer".into())
+    }
+
     fn inspect<T: Send + 'static>(&self, f: impl FnOnce(&Engine) -> T + Send + 'static) -> Result<T, String> {
         let (tx, rx) = channel();
         self.send(Ctl::Inspect(Box::new(move |e| { let _ = tx.send(f(e)); })))?;
@@ -481,6 +494,7 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
                     let _ = reply.send((engine.snapshot().to_bytes(), engine.tick().0));
                 }
                 Ctl::Inspect(f) => f(&engine),
+                Ctl::Mutate(f) => { f(&mut engine); published_seq = u32::MAX; }
                 Ctl::GodEyes(g) => { crate::diag::log("view", &format!("Ares {}", if g { "on" } else { "off" })); god = g; published_seq = u32::MAX; }
                 Ctl::Replace(e) => {
                     engine = *e;
@@ -857,7 +871,7 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
         if p.parent() != Some(scenarios_dir().as_path()) { return Err("scenario outside the scenarios folder".into()); }
     }
     load_step("load.scenario", 0.05);
-    let Built { mut engine, title, names, id, text, warnings } = build_scenario(base, &id, space.unwrap_or(true), geopolitics.unwrap_or(true))
+    let Built { mut engine, title, names, id, text, warnings, nations } = build_scenario(base, &id, space.unwrap_or(true), geopolitics.unwrap_or(true))
         .inspect_err(|e| { crate::diag::log("error", &format!("new simulation {id}: {e}")); load_error(e); })?;
     load_scenario(&crate::names::tx(&title));
     crate::diag::log("world", &format!("new simulation {id:?} « {title} », networks {nets:?}, delays {delays:?}, reflexes {reflexes:?}, space {space:?}, intel delay {intel_delay:?}"));
@@ -890,6 +904,7 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
     sim.send(Ctl::Replace(Box::new(engine)))?;
     reset_caches();
     *sim.names.lock().map_err(|_| "names lock")? = names;
+    *sim.nations.lock().map_err(|_| "nations lock")? = nations;
     *sim.current.lock().map_err(|_| "scenario lock")? = (id, text);
     let mut info = sim.info.lock().map_err(|_| "info lock")?;
     info.units = units;
@@ -1370,6 +1385,8 @@ pub struct UnitCard {
     sub_reflex_own: u8,
     /// Lot P9.6 bis: damage of a combat vehicle.
     vdamage: Option<VehDamageView>,
+    /// Point 7.7: the unit is commanded by the AI (delegation, allies).
+    ai_cmd: bool,
     /// Lot P9.3: effective doctrine: mission (number, name), emission posture asked by its levels
     /// and where it comes from ("mission CAP-1"), reflexes of its side, automatic return at bingo.
     mission: Option<(u32, String)>,
@@ -1874,7 +1891,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         max_depth: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.max_depth), _ => 0.0 },
                         snorkel: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.snorkel), _ => 0.0 },
                         seabed_limit: e.seabed_limit(u.id).map_or(0.0, |l| l.0), seabed_floor: e.seabed_limit(u.id).map_or(0.0, |l| l.1),
-                        off_road: e.off_road(u.id), roe_from: roe_from(e, u.id), roe_own: matches!(e.roe_origin(u.id), Some(storm_core::engine::weapons::Level::Unit)), vdamage,
+                        off_road: e.off_road(u.id), roe_from: roe_from(e, u.id), roe_own: matches!(e.roe_origin(u.id), Some(storm_core::engine::weapons::Level::Unit)), vdamage, ai_cmd: e.ai_commands(u.id),
                         roe_dom: [storm_core::engine::sense::AIR, storm_core::engine::sense::SURFACE, storm_core::engine::sense::SUBSURFACE, storm_core::engine::sense::LAND]
                             .map(|d| e.roe_against(u.id, d).map(|r| r.label()).unwrap_or_default().to_string()),
                         roe_dom_own: e.domain_roe().units.get(&u.id).copied().unwrap_or_default(),
@@ -2179,6 +2196,55 @@ pub fn sim_contact_card(sim: tauri::State<'_, Sim>, contact: u32) -> Result<Opti
     })
 }
 
+/// Point 7.7: delegation of the player's side to the AI, as the menu shows it: on or not, the
+/// components and nations given, the player's nations (with their unit count).
+#[derive(serde::Serialize)]
+pub struct DelegationView { on: bool, domains: Vec<&'static str>, nations: Vec<String>, available: Vec<(String, usize)> }
+
+/// Nation of each unit of the player's side: the scenario's, else the platform's first (a save).
+fn player_nations(e: &Engine, base: &Base, known: &BTreeMap<u32, String>) -> BTreeMap<u32, String> {
+    e.units().iter().filter(|u| u.side == PLAYER_SIDE).filter_map(|u| known.get(&u.id.0).cloned()
+        .or_else(|| base.platforms.get(u.platform as usize).and_then(|p| p.nations.first().cloned())).map(|n| (u.id.0, n))).collect()
+}
+
+#[tauri::command(async)]
+pub fn sim_delegation(sim: tauri::State<'_, Sim>) -> Result<DelegationView, String> {
+    use storm_core::engine::sense::{AIR, LAND, SURFACE};
+    let base = sim.base.clone().ok_or("engine not running")?;
+    let known = sim.nations.lock().map_err(|_| "nations lock")?.clone();
+    sim.inspect(move |e| {
+        let nations = player_nations(e, &base, &known);
+        let mut count: BTreeMap<String, usize> = BTreeMap::new();
+        for u in e.units().iter().filter(|u| u.side == PLAYER_SIDE && u.alive) { if let Some(n) = nations.get(&u.id.0) { *count.entry(n.clone()).or_default() += 1; } }
+        let on = e.ai_sides().contains(&PLAYER_SIDE);
+        let scope = e.ai_scope(PLAYER_SIDE);
+        let d = scope.map_or(0, |s| s.domains);
+        let domains = [(AIR, "air"), (SURFACE, "mer"), (LAND, "terre")].iter().filter(|(b, _)| d & b != 0).map(|(_, k)| *k).collect();
+        let given: std::collections::BTreeSet<String> = scope.map(|s| s.units.iter().filter_map(|id| nations.get(&id.0).cloned()).collect()).unwrap_or_default();
+        DelegationView { on, domains, nations: given.into_iter().collect(), available: count.into_iter().collect() }
+    })
+}
+
+/// Point 7.7: give the components `domains` ("air", "mer", "terre"; all when empty) of the
+/// units of `nations` (all when empty) of the player's side to an AI commander of the NATO
+/// doctrine (methodical, veteran); `off`: take them back.
+#[tauri::command(async)]
+pub fn sim_delegate(sim: tauri::State<'_, Sim>, domains: Vec<String>, nations: Vec<String>, off: bool) -> Result<(), String> {
+    let base = sim.base.clone().ok_or("engine not running")?;
+    let known = sim.nations.lock().map_err(|_| "nations lock")?.clone();
+    crate::diag::log("order", &format!("delegation off {off} domains {domains:?} nations {nations:?}"));
+    sim.mutate(move |e| {
+        if off { e.detach_commander(PLAYER_SIDE); return Ok(()); }
+        let all = player_nations(e, &base, &known);
+        let scope = storm_scenario::file::ai_scope(e, PLAYER_SIDE, &domains, &nations, &all)?;
+        if !e.ai_sides().contains(&PLAYER_SIDE) {
+            storm_ai::attach(e, PLAYER_SIDE, storm_ai::Config { doctrine: storm_ai::Doctrine::Nato, profile: storm_ai::Profile::Methodical, difficulty: storm_ai::Difficulty::Veteran });
+        }
+        e.set_ai_scope(PLAYER_SIDE, (!domains.is_empty() || !nations.is_empty()).then_some(scope));
+        Ok(())
+    })?
+}
+
 /// Point 3.21 (Test 1 Naval, 02/12/2026): one of the player's units attacked in the last minute
 /// that its rules of engagement keep from answering (hold, or tight against an attacker its side
 /// has not identified as hostile).
@@ -2231,7 +2297,7 @@ pub fn sim_ai(sim: tauri::State<'_, Sim>, god: bool) -> Result<AiView, String> {
     use storm_core::engine::missions::MissionState;
     sim.inspect(move |e| {
         let sides = e.ai_sides();
-        let shown = |side: u8| god || (side == PLAYER_SIDE && !sides.contains(&side));
+        let shown = |side: u8| god || side == PLAYER_SIDE;
         let missions = e.missions().values().filter(|m| matches!(m.state, MissionState::Active | MissionState::Waiting) && shown(m.side)).filter_map(|m| {
             let z = m.kind.zone().or_else(|| m.legs.keys().filter_map(|id| e.unit(*id)).next().map(|u| storm_core::engine::missions::Zone { lat: u.lat, lon: u.lon, radius: 5_000.0 }))?;
             Some(MissionView { side: m.side, name: crate::names::tx(&m.name), label: t(m.kind.label(), &[]), state: "active".into(), lon: z.lon / DEG, lat: z.lat / DEG, radius: z.radius, units: m.legs.len(), poly: mission_poly(e, m.id) }).map(|mut v| { if m.state == MissionState::Waiting { v.state = "waiting".into(); v.label = format!("{} ({})", v.label, t("mission.waiting", &[])); } v })

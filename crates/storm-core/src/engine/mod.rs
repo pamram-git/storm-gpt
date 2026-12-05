@@ -515,6 +515,7 @@ impl Engine {
         world.insert_resource(flightplan::FlightPlans::default());
         world.insert_resource(subreflex::SubHold::default());
         world.insert_resource(weaponloc::WeaponLocating::default());
+        world.insert_resource(ai::AiScopes::default());
         world.insert_resource(ends::Ends::default());
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(weapons::Attacks::default());
@@ -2038,7 +2039,16 @@ impl Engine {
             for b in bincode::serialize(wl).expect("weapon locating serialises").chunks(8) {
                 let mut w = [0u8; 8];
                 w[..b.len()].copy_from_slice(b);
-                f.add(u64::from_le_bytes(w) ^ 26 << 56);
+                f.add(u64::from_le_bytes(w) ^ 27 << 56);
+            }
+        }
+        // What the AI commanders command (point 7.7), once a scope is set.
+        let sc = self.world.resource::<ai::AiScopes>();
+        if !sc.0.is_empty() {
+            for b in bincode::serialize(sc).expect("AI scopes serialise").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w) ^ 28 << 56);
             }
         }
         // Hold of the depth reflex (lot M25), once there is some.

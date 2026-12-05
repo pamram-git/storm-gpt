@@ -2908,6 +2908,8 @@ async function refreshCard() {
     const kt = u.spd * 1.94384, rows = [];
     const row = (k, v) => rows.push(`<tr><th>${k}</th><td>${v}</td></tr>`);
     row(t('col.type'), `${dbLink(u.category, u.platform_key)}${u.nations ? ' · ' + esc(u.nations) : ''}`);
+    // Point 7.7: a unit given to the AI (delegation, allies).
+    if (u.ai_cmd) row(t('deleg.card'), `<span class="warn">${esc(t('deleg.card_value'))}</span>`);
     row(t('card.task'), esc(u.task));
     row(t('card.position'), `${fmtNum(u.lat, 3)}° N ${fmtNum(u.lon, 3)}° E`);
     if (u.kind === 'air') row(t('card.altitude'), `${fmtAlt(u.alt)} · FL${String(Math.max(0, Math.round(u.alt / 30.48))).padStart(3, '0')}${Math.abs(u.vs) > 1 ? ` · ${u.vs > 0 ? '↑' : '↓'} ${Math.round(Math.abs(u.vs) * 196.85)} ft/min` : ''}`);

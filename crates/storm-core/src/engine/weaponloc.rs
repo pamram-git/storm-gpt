@@ -16,8 +16,8 @@
 //!   and the player's map (`SideView::located_batteries`).
 //!
 //! No line of sight (the radar sees the projectile high above the ground), no sector (the radar is
-//! taken as covering all round). Everything is saved (format 46) and in the fingerprint once there
-//! is a radar.
+//! taken as covering all round). Everything is saved (format 46) and in the fingerprint (tag 27) once
+//! there is a radar.
 
 use super::sense::{self, Pictures};
 use super::weapons::{Munitions, WeaponKind, WeaponModels};

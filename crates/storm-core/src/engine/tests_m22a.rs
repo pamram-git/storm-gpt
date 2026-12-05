@@ -160,7 +160,7 @@ fn the_reflex_state_survives_a_save() {
     // A format 42 save (no reflex) reads with none.
     let s = e.snapshot();
     let mut raw = bincode::serialize(&s).unwrap();
-    raw.truncate(raw.len() - bincode::serialize(&s.sub_reflex).unwrap().len() - bincode::serialize(&s.air_logistics_ext).unwrap().len() - bincode::serialize(&s.mine_channels).unwrap().len() - bincode::serialize(&s.flight_plans).unwrap().len() - bincode::serialize(&s.sub_hold).unwrap().len() - bincode::serialize(&s.weapon_locating).unwrap().len());
+    raw.truncate(raw.len() - bincode::serialize(&s.sub_reflex).unwrap().len() - bincode::serialize(&s.air_logistics_ext).unwrap().len() - bincode::serialize(&s.mine_channels).unwrap().len() - bincode::serialize(&s.flight_plans).unwrap().len() - bincode::serialize(&s.sub_hold).unwrap().len() - bincode::serialize(&s.weapon_locating).unwrap().len() - bincode::serialize(&s.ai_scopes).unwrap().len());
     let mut bytes = b"STORMSAV".to_vec();
     bytes.extend_from_slice(&42u32.to_le_bytes());
     bytes.extend_from_slice(&lz4_flex::compress_prepend_size(&raw));
