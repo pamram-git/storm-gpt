@@ -4028,7 +4028,7 @@ fn side_scan_model() -> SensorModel {
 /// A UUV of side 1 at `depth` metres running 2 km north at 1.86 m/s in `water` metres of water,
 /// over ground mines of side 0 laid 1 km north at the given offsets east of its track (m).
 /// Returns the engine after the run and the mine ids.
-fn side_scan_run(seed: u64, water: f64, depth: f64, offsets: &[f64]) -> (Engine, Vec<u32>) {
+pub(super) fn side_scan_run(seed: u64, water: f64, depth: f64, offsets: &[f64]) -> (Engine, Vec<u32>) {
     let mut e = Engine::new(seed);
     e.set_ocean(std::sync::Arc::new(Floor(water)));
     let m = e.add_sea_model(uuv_model(36_000.0));
@@ -4049,7 +4049,7 @@ fn side_scan_run(seed: u64, water: f64, depth: f64, offsets: &[f64]) -> (Engine,
     (e, ids)
 }
 
-fn known_to(e: &Engine, side: u8, mine: u32) -> bool { e.naval_ops().mines.get(&mine).is_some_and(|m| m.known & (1 << side) != 0) }
+pub(super) fn known_to(e: &Engine, side: u8, mine: u32) -> bool { e.naval_ops().mines.get(&mine).is_some_and(|m| m.known & (1 << side) != 0) }
 
 #[test]
 fn a_uuv_side_scan_finds_the_mines_in_its_swath_only() {

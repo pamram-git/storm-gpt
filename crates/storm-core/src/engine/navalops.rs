@@ -437,7 +437,10 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
         for u in units.iter() {
             let Some(sonar) = side_scan(&fits, &smodels, u.id) else { continue };
             for mid in side_scan_pass(seed, t, u, &sonar, &o.mines, &ms.moored) {
-                if let Some(m) = o.mines.get_mut(&mid) { m.known |= 1 << u.side; }
+                if let Some(m) = o.mines.get_mut(&mid) {
+                    m.known |= 1 << u.side;
+                    log.push(Event::MineDetected { t, unit: u.id, mine: mid });
+                }
             }
         }
     }

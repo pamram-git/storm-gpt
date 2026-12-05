@@ -846,6 +846,9 @@ pub enum Event {
     /// Point 3.19 (Test 1 Naval, 02/12/2026): a fire order refused because the aim is outside the
     /// weapon's envelope (under its minimum range or beyond its maximum), told to the player.
     OutOfEnvelope { t: Tick, unit: UnitId, aim: Aim, weapon: u32, dist: f64, min: f64, max: f64 },
+    /// Point 24.38: a side-scan sonar of `unit` has imaged a laid mine of another side (appended
+    /// last to keep the encoding of the other variants).
+    MineDetected { t: Tick, unit: UnitId, mine: u32 },
 }
 
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

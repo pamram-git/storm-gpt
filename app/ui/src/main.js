@@ -1340,17 +1340,18 @@ function startContactList() {
 }
 
 // ---- Sensor ranges of the selected unit (lot P4.10) ------------------------------------------
+// Mine-hunting and side-scan sonars have their own colours (point 24.38).
 const RANGES = { on: (() => { try { return localStorage.getItem('storm.ranges') === '1'; } catch { return false; } })() };
 // Colours by kind (dictionary keys sent by the application): bright, or muted on graphite maps.
-const RANGE_COLOR = { 'sensor.radar': '#ffd23f', 'sensor.esm': '#c792ea', 'sensor.visual': '#9be37a', 'sensor.ir': '#ff9f43', 'sensor.sonar_active': '#4fc3f7', 'sensor.sonar_passive': '#80deea' };
-const RANGE_COLOR_MUTED = { 'sensor.radar': '#c7a458', 'sensor.esm': '#a79cc4', 'sensor.visual': '#93ae84', 'sensor.ir': '#c98f5f', 'sensor.sonar_active': '#86a6bf', 'sensor.sonar_passive': '#7fa8ad' };
+const RANGE_COLOR = { 'sensor.radar': '#ffd23f', 'sensor.esm': '#c792ea', 'sensor.visual': '#9be37a', 'sensor.ir': '#ff9f43', 'sensor.sonar_active': '#4fc3f7', 'sensor.sonar_passive': '#80deea', 'sensor.mine_hunting': '#b39ddb', 'sensor.side_scan': '#4db6ac' };
+const RANGE_COLOR_MUTED = { 'sensor.radar': '#c7a458', 'sensor.esm': '#a79cc4', 'sensor.visual': '#93ae84', 'sensor.ir': '#c98f5f', 'sensor.sonar_active': '#86a6bf', 'sensor.sonar_passive': '#7fa8ad', 'sensor.mine_hunting': '#a596bf', 'sensor.side_scan': '#7fa9a3' };
 // Weapons (lot P6.10): reds and pinks, apart from the sensors' colours.
 const WEAPON_COLOR = { 'dw.gun': '#ff5252', 'dw.atgm': '#ff5fd2', 'dw.autocannon': '#ff9a9a', 'dw.mg': '#d9a0a0',
   'wk.missile': '#ff4040', 'wk.rocket': '#ff8a65', 'wk.bomb': '#ff8a65', 'wk.torpedo': '#ff6e9a', 'wk.gun': '#ff5252' };
 const WEAPON_COLOR_MUTED = { 'dw.gun': '#c9705f', 'dw.atgm': '#c47a9a', 'dw.autocannon': '#d8957f', 'dw.mg': '#b8938a',
   'wk.missile': '#c9705f', 'wk.rocket': '#d08a6a', 'wk.bomb': '#d08a6a', 'wk.torpedo': '#c47a9a', 'wk.gun': '#c9705f' };
 // Light maps (graphite day): the same hues, darkened to stay readable on a mid-grey sea.
-const RANGE_COLOR_LIGHT = { 'sensor.radar': '#6b4e0c', 'sensor.esm': '#4f3f7a', 'sensor.visual': '#335c22', 'sensor.ir': '#7a4116', 'sensor.sonar_active': '#1d5279', 'sensor.sonar_passive': '#1f5a60' };
+const RANGE_COLOR_LIGHT = { 'sensor.radar': '#6b4e0c', 'sensor.esm': '#4f3f7a', 'sensor.visual': '#335c22', 'sensor.ir': '#7a4116', 'sensor.sonar_active': '#1d5279', 'sensor.sonar_passive': '#1f5a60', 'sensor.mine_hunting': '#4a3a73', 'sensor.side_scan': '#145a52' };
 const WEAPON_COLOR_LIGHT = { 'dw.gun': '#8f2418', 'dw.atgm': '#82275a', 'dw.autocannon': '#9a3c28', 'dw.mg': '#6f4038',
   'wk.missile': '#8f2418', 'wk.rocket': '#93421f', 'wk.bomb': '#93421f', 'wk.torpedo': '#82275a', 'wk.gun': '#8f2418' };
 const rangeColor = (k) => (mapTheme().light ? RANGE_COLOR_LIGHT : mapTheme().muted ? RANGE_COLOR_MUTED : RANGE_COLOR)[k] || '#cccccc';

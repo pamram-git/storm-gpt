@@ -348,6 +348,8 @@ impl Engine {
                 let cur = score(kind, &models, &current).expect("checked");
                 let (choice, reason) = match imposed {
                     Some(i) if fitted == Some(i) => (None, ""),
+                    // A configuration barred to the aircraft's nation is refused even when imposed.
+                    Some(i) if barred.contains(&i) && cat.get(usize::from(i)).is_some() => (None, "imposed_barred"),
                     Some(i) => match cat.get(usize::from(i)) {
                         Some(d) if eligible(d) => (Some(i), "~air.why_loadout.imposed"),
                         Some(_) => (None, "imposed_short"),
@@ -363,10 +365,11 @@ impl Engine {
                     }
                 };
                 let mname = self.mission_name(*mid);
-                if reason == "imposed_short" {
+                if reason == "imposed_short" || reason == "imposed_barred" {
                     let name = cat[usize::from(imposed.expect("imposed"))].name.clone();
                     self.world.resource_mut::<AirLogistics>().noted.insert(uid, (*mid, until));
-                    self.note_log(t, *side, msg("air.loadout_short", &[&uid.0, &name, &mname]));
+                    let key = if reason == "imposed_barred" { "air.loadout_barred" } else { "air.loadout_short" };
+                    self.note_log(t, *side, msg(key, &[&uid.0, &name, &mname]));
                     continue;
                 }
                 let Some(i) = choice else { continue };

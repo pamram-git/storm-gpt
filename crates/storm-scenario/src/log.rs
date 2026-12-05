@@ -209,6 +209,11 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                 if !mine(*unit) { continue; }
                 (*at, true, "mines", t("log.mine_cleared", &[&unit_name(*unit)]))
             }
+            // Point 24.38: a mine imaged by a side-scan sonar.
+            Event::MineDetected { t: at, unit, .. } => {
+                if !mine(*unit) { continue; }
+                (*at, true, "mines", t("log.mine_detected", &[&unit_name(*unit)]))
+            }
             Event::Replenished { t: at, unit, tanker, kg } => {
                 if !mine(*unit) { continue; }
                 (*at, true, "logistique", t("log.replenished", &[&unit_name(*unit), &format!("{:.0}", kg / 1000.0), &unit_name(*tanker)]))
