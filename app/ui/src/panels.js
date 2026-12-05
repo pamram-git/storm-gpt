@@ -2805,13 +2805,19 @@ function conductBlock(u) {
       + `<button data-alt="${Math.round(ceil)}">${t('btn.ceiling')}</button></span></div>`;
   }
   if (sub) {
-    const deepest = -u.max_depth, snork = -u.snorkel;
+    // Point 25.11: the sea floor less a clearance caps the depth where the submarine is; the
+    // "max" button then offers that local limit when it is shallower than the test depth (the
+    // slider keeps the test depth: the cap follows the floor as the submarine moves).
+    const design = -u.max_depth, snork = -u.snorkel;
+    const floorCap = u.seabed_floor > 0 && -u.seabed_limit < design;
+    const deepest = floorCap ? Math.floor(-u.seabed_limit) : design;
     const presets = [[0, t('btn.surface')], [snork, t('btn.periscope')], [50, '50 m'], [100, '100 m'], [200, '200 m'], [deepest, t('btn.deepest')]]
       .filter(([d], i, a) => d <= deepest && a.findIndex((x) => Math.abs(x[0] - d) < 5) === i);
     h += `<div class="crow"><span class="k">${t('card.ordered_depth')}</span><b data-out="depth">${n0(-u.cmd_alt)} m</b>`
-      + `<input type="range" data-slider="depth" min="0" max="${Math.round(deepest)}" step="5" value="${Math.round(-u.cmd_alt)}" aria-label="${t('card.ordered_depth')}">`
+      + `<input type="range" data-slider="depth" min="0" max="${Math.round(design)}" step="5" value="${Math.round(-u.cmd_alt)}" aria-label="${t('card.ordered_depth')}">`
       + now(-u.alt, -u.cmd_alt, t('card.actual', `${n0(-u.alt)} m`)) + '</div>'
       + `<div class="crow more"><span class="seg">${presets.map(([d, l]) => `<button data-alt="${-d}" class="${Math.abs(-u.cmd_alt - d) < 3 ? 'on' : ''}">${l}</button>`).join('')}</span></div>`;
+    if (floorCap) h += `<div class="crow more"><span class="now moving">${t('card.seabed_limit', `${n0(deepest)} m`, `${n0(u.seabed_floor)} m`)}</span></div>`;
   }
   if (ground) {
     h += `<div class="crow"><span class="k">${t('card.route')}</span><span class="seg">`

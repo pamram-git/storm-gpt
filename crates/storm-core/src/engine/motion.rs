@@ -424,8 +424,14 @@ const NO_OCEAN: u64 = 1;
 /// Deepest depth (m, negative) a submarine of `length` may hold at a point: the sea floor less
 /// the clearance, from the ocean data; `None` without ocean data, on land or off its grid.
 pub fn seabed_limit(env: &Env, lat: f64, lon: f64, length: f64) -> Option<f64> {
-    if env.acoustics.ocean.identity() == NO_OCEAN { return None; }
-    super::navalops::water_depth(env.acoustics, env.epoch, env.tick, lat, lon).map(|floor| -(floor - seabed_clearance(length)).max(0.0))
+    seabed_floor_limit(env.acoustics, env.epoch, env.tick, lat, lon, length).map(|(lim, _)| lim)
+}
+
+/// Same as [`seabed_limit`] from the resources themselves, with the depth of the sea floor (m,
+/// positive): `(limit, floor)`. The unit card shows it (point 25.11).
+pub fn seabed_floor_limit(ac: &super::sense::Acoustics, epoch: &super::Epoch, t: Tick, lat: f64, lon: f64, length: f64) -> Option<(f64, f64)> {
+    if ac.ocean.identity() == NO_OCEAN { return None; }
+    super::navalops::water_depth(ac, epoch, t, lat, lon).map(|floor| (-(floor - seabed_clearance(length)).max(0.0), floor))
 }
 
 /// New state of one unit after one step; a pure function of the previous state and the environment.

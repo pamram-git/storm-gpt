@@ -1336,6 +1336,10 @@ pub struct UnitCard {
     ceiling: f64,
     max_depth: f64,
     snorkel: f64,
+    /// Point 25.11: deepest depth the sea floor allows where the submarine is (m, negative) and
+    /// depth of the floor (m, positive); 0 without ocean data or for another unit.
+    seabed_limit: f64,
+    seabed_floor: f64,
     /// Ground vehicle told to keep off the roads.
     off_road: bool,
     /// Lot P9.5: where its rules of engagement come from, in words ("mission CAP-1").
@@ -1809,6 +1813,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         ceiling: match u.motion { Motion::Air(i) => e.air_model(i).map_or(0.0, |m| m.ceiling), _ => 0.0 },
                         max_depth: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.max_depth), _ => 0.0 },
                         snorkel: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.snorkel), _ => 0.0 },
+                        seabed_limit: e.seabed_limit(u.id).map_or(0.0, |l| l.0), seabed_floor: e.seabed_limit(u.id).map_or(0.0, |l| l.1),
                         off_road: e.off_road(u.id), roe_from: roe_from(e, u.id), roe_own: matches!(e.roe_origin(u.id), Some(storm_core::engine::weapons::Level::Unit)), vdamage,
                         roe_dom: [storm_core::engine::sense::AIR, storm_core::engine::sense::SURFACE, storm_core::engine::sense::SUBSURFACE, storm_core::engine::sense::LAND]
                             .map(|d| e.roe_against(u.id, d).map(|r| r.label()).unwrap_or_default().to_string()),
