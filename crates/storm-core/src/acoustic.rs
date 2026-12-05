@@ -274,9 +274,32 @@ pub fn month_of(unix_s: f64) -> u32 {
     (if mp < 10 { mp + 3 } else { mp - 9 }) as u32
 }
 
+/// Sonic layer depth (m) of a profile (point 26.3): depth of the near-surface maximum of the
+/// sound speed, looked for in the top 400 m. Below it sound bends down and away from a hull
+/// sonar above (shadow zone). `None` when the speed is greatest at the surface (no layer) or the
+/// layer reaches the sea floor (mixed down to the bottom: nowhere to hide below it).
+pub fn sonic_layer_depth(profile: &[(f64, f64)]) -> Option<f64> {
+    let mut best: Option<(f64, f64)> = None;
+    for &(z, c) in profile.iter().filter(|p| p.0 <= 400.0) {
+        if best.is_none_or(|b| c > b.1) { best = Some((z, c)); }
+    }
+    let (z, _) = best?;
+    let floor = profile.last().map_or(0.0, |p| p.0);
+    (z >= 5.0 && z < floor).then_some(z)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_sonic_layer_is_the_near_surface_speed_maximum() {
+        assert_eq!(sonic_layer_depth(&[(0.0, 1480.0), (40.0, 1485.0), (200.0, 1470.0), (300.0, 1475.0)]), Some(40.0));
+        // Speed decreasing from the surface, isovelocity, or mixed down to the bottom: no layer.
+        assert_eq!(sonic_layer_depth(&[(0.0, 1490.0), (50.0, 1480.0), (300.0, 1470.0)]), None);
+        assert_eq!(sonic_layer_depth(&[(0.0, 1450.0), (100.0, 1450.0)]), None);
+        assert_eq!(sonic_layer_depth(&[(0.0, 1450.0), (30.0, 1451.0)]), None);
+    }
 
     #[test]
     fn isovelocity_shallow_water_spreads_between_spherical_and_cylindrical() {

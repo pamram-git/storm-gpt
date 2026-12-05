@@ -3,7 +3,21 @@
 //! A doctrine is data (`data/doctrines/*.toml`, compiled in): how the side carries out a task.
 //! The profile and the difficulty adjust it into the `Tuning` the planner reads. Difficulty only
 //! changes the quality of decisions: how many plans are compared, how often the commander
-//! replans, how well it estimates the enemy — never what it has or what it sees.
+//! replans, how well it estimates the enemy, how fast it reacts and how well it coordinates —
+//! never what it has or what it sees.
+//!
+//! Point 7.8 (hypotheses H, to be validated by P), by level recruit / veteran / expert:
+//! - reaction delay: a new contact of the side's picture enters the commander's situation only
+//!   `react_s` = 90 / 30 / 5 s after the commander first sees it, each delay drawn between half
+//!   and one and a half times that value (`rng::Stream::Ai`, per side and contact), the time for
+//!   the report to be read, believed and weighed; added to the operational cycle (180 / 60 / 30 s)
+//!   it gives a mean reaction of about 3 min / 1 min / 20 s;
+//! - surprise: a sharp growth of the enemy in a sector reopens the theatre plan at most every
+//!   `surprise_s` = 900 / 300 / 120 s;
+//! - coordination: a recruit sends its missions as they come (`coordinated` false): no
+//!   coordination group nor common time on target (point 7.3), no launch threshold (aircraft leave
+//!   as they are ready), no strike chained after its suppression nor escort waiting with its lead;
+//!   the veteran and the expert apply the doctrine in full.
 
 use crate::{Config, Difficulty, Doctrine, Profile};
 use serde::Deserialize;
@@ -121,6 +135,12 @@ pub struct Tuning {
     pub ops_s: f64,
     /// Remembered enemies older than this are ignored (s); estimate quality.
     pub memory_s: f64,
+    /// Point 7.8: mean delay (s) between the first sight of a contact and its use in decisions.
+    pub react_s: f64,
+    /// Point 7.8: shortest time (s) between two reconsiderations of the plan on a surprise.
+    pub surprise_s: f64,
+    /// Point 7.8: packages coordinated (groups, time on target, chains, launch thresholds).
+    pub coordinated: bool,
 }
 
 pub fn tuning(cfg: &Config) -> Tuning {
@@ -137,5 +157,19 @@ pub fn tuning(cfg: &Config) -> Tuning {
         Difficulty::Veteran => (4, 1800.0, 60.0, 6.0 * 3600.0),
         Difficulty::Expert => (usize::MAX, 900.0, 30.0, 6.0 * 3600.0),
     };
-    Tuning { d, reserve: reserve.min(0.6), attack_ratio, inertia, offence, complete_plans, opportunities, options, theatre_s, ops_s, memory_s }
+    let (react_s, surprise_s, coordinated) = match cfg.difficulty {
+        Difficulty::Recruit => (REACT_S[0], 900.0, false),
+        Difficulty::Veteran => (REACT_S[1], 300.0, true),
+        Difficulty::Expert => (REACT_S[2], 120.0, true),
+    };
+    Tuning { d, reserve: reserve.min(0.6), attack_ratio, inertia, offence, complete_plans, opportunities, options, theatre_s, ops_s, memory_s, react_s, surprise_s, coordinated }
+}
+
+/// Point 7.8: mean reaction delays (s) of the recruit, veteran and expert (hypotheses H).
+pub const REACT_S: [f64; 3] = [90.0, 30.0, 5.0];
+
+/// Point 7.8: delay (s) before a new contact enters the situation of side `side`'s commander,
+/// drawn between half and one and a half times the level's mean (counter-based, stream `Ai`).
+pub fn reaction_delay(tu: &Tuning, seed: u64, side: u8, contact: u32) -> f64 {
+    tu.react_s * (0.5 + storm_core::rng::uniform(seed, storm_core::rng::Stream::Ai, 1, u64::from(side), u64::from(contact)))
 }

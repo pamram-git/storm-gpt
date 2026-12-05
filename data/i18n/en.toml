@@ -38,6 +38,17 @@
 "ai.launchers" = "Mission {0}: {1} long-range launcher(s) fire from where they are, with {2}."
 "ai.launchers_alone" = "Mission {0}: {1} long-range launcher(s) strike {2} from where they are (no aircraft available)."
 "ai.package_tot" = "Group {0}: time on target in {1} min (farthest aircraft {2} min away, margin {3} min)."
+"ai.react" = "{0} new contact(s) taken into the situation (mean reaction delay {1} s, {2} level)."
+"ai.uncoordinated" = "Sector {0}: missions {1} sent each on its own, without coordination group nor common time on target (recruit level)."
+"ai.uncoordinated_sead" = "Mission {0}: leaving without waiting for the end of suppression {1} (recruit level)."
+"ai.sub_launch" = "Submarine {0}: depth {1} m to launch its missiles."
+"ai.sub_deep" = "Submarine {0}: deep at {1} m and quiet speed, {2} anti-submarine threat(s) known."
+"ai.sub_snorkel" = "Submarine {0}: periscope depth {1} m to snorkel and recharge (battery {2} %)."
+"ai.sub_layer" = "Submarine {0}: depth {1} m, below the layer (at {2} m), out of the hull sonars."
+"ai.sub_layer_h" = "Submarine {0}: depth {1} m, below the layer assumed at {2} m (no ocean data)."
+"ai.sub_hide" = "Submarine {0}: depth {1} m to hide from surface ships (no layer used)."
+"ai.sub_patrol" = "Submarine {0}: patrol depth {1} m."
+"ai.sub_floor" = "Submarine {0}: depth limited to {1} m by the sea floor ({2} m)."
 "ai.min_launch_lowered" = "Mission {0}: launch threshold lowered to {1} aircraft (losses while waiting)."
 
 # --- Mission kinds
