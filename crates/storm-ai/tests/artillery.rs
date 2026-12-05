@@ -1,0 +1,125 @@
+//! Lot M23 (point 7.5, artillery part): the AI uses its side's field and rocket artillery as the
+//! player can, with the same orders, the same delays and only its side's view.
+
+use storm_ai::{attach, Config, Difficulty, Doctrine, Profile};
+use storm_core::engine::ai::SideView;
+use storm_core::engine::sense::{Fit, SensorKind, SensorModel, Signature, LAND};
+use storm_core::engine::weapons::{Arsenal, Launcher, WeaponKind, WeaponModel};
+use storm_core::engine::{Command, Engine, Motion, UnitId, UnitSpec};
+use storm_core::math::DEG;
+use storm_core::time::Tick;
+
+struct Flat;
+impl storm_core::ground::Land for Flat {
+    fn elevation(&self, _lat: f64, _lon: f64) -> f64 { 0.0 }
+    fn cover(&self, _lat: f64, _lon: f64) -> storm_core::ground::Cover { storm_core::ground::Cover::Grass }
+}
+
+fn tracked() -> storm_core::ground::GroundModel {
+    const KT: f64 = 1852.0 / 3600.0;
+    storm_core::ground::GroundModel { tracked: true, road_speed: 60.0 / 3.6, fuel_max: 1100.0,
+        rows: vec![(5.0 * KT, 0.74 / 60.0), (15.0 * KT, 0.92 / 60.0), (24.0 * KT, 1.75 / 60.0), (32.0 * KT, 3.47 / 60.0)] }
+}
+
+/// An indirect-fire weapon reaching `km` against land (a howitzer, or a theatre missile beyond 100 km).
+fn indirect(km: f64) -> WeaponModel {
+    let none = storm_core::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 };
+    WeaponModel { name: format!("indirect {km} km"), kind: WeaponKind::Indirect, range_min: [0.0; 4], range_max: [0.0, 0.0, km * 1000.0, 0.0], speed: 900.0,
+        explosive: 10.0, pok: [0.0; 4], needs_channel: false, kin: None, profile: none, stage: None, seeker: None,
+        lethal_radius: storm_core::engine::weapons::lethal_radius(10.0), decoy: None, cep: [0.0, 0.0064], rounds: 1, torpedo: None, wire: false, damage: 10.0, rcs: 0.02 }
+}
+
+fn launcher(weapon: u32, ready: u32, reserve: u32) -> Launcher {
+    Launcher { weapon, ready, capacity: ready, reserve, cycle: 1000, reload: 1000, arcs: u16::MAX, next: Tick(0), loading: None, salvo: None }
+}
+
+/// Flat ground at 55° N 20° E, a clear summer day; side 1 to the AI.
+struct World { e: Engine, tank: u32, how: u32, sig: u32 }
+
+impl World {
+    fn new(seed: u64) -> World {
+        use storm_core::weather::{Conditions, Timeline, Weather};
+        let mut e = Engine::new(seed);
+        e.set_land(std::sync::Arc::new(Flat));
+        e.set_start(storm_core::astro::unix_time(2027, 6, 21, 11, 0, 0.0));
+        e.set_weather(Weather { default: Timeline(vec![(Tick(0), Conditions { wind_speed: 0.0, visibility: 20_000.0, ..Conditions::default() })]), zones: vec![] });
+        let tank = e.add_ground_model(tracked());
+        let how = e.add_weapon_model(indirect(30.0));
+        let sig = e.add_signature(Signature { visual: [6000.0; 4], visual_class: [4000.0; 4], ..Default::default() });
+        World { e, tank, how, sig }
+    }
+    /// A ground unit at (lat, lon) degrees, of type `platform`.
+    fn unit(&mut self, id: u32, side: u8, platform: u32, lat: f64, lon: f64) -> UnitId {
+        self.e.spawn(UnitSpec { id: UnitId(id), side, platform, lat: lat * DEG, lon: lon * DEG, alt: 0.0, hdg: 0.0, max_speed: 15.0,
+            motion: Motion::Ground(self.tank), spd: 0.0, fuel: 1000.0, home: None }).unwrap();
+        self.e.set_signature(UnitId(id), self.sig).unwrap();
+        UnitId(id)
+    }
+    /// A howitzer battery (type 20 for side 1, 21 for side 0).
+    fn battery(&mut self, id: u32, side: u8, lat: f64, lon: f64) -> UnitId {
+        let u = self.unit(id, side, 20 + u32::from(side == 0), lat, lon);
+        self.e.fit_weapons(u, Arsenal { launchers: vec![launcher(self.how, 6, 30)], stores: vec![], channels: 0 }).unwrap();
+        u
+    }
+    /// An observer with a 6 km eye (identifies what it sees within the classification range).
+    fn eyes(&mut self, id: UnitId) {
+        let m = self.e.add_sensor_model(SensorModel { name: "eye".into(), kind: SensorKind::Visual, domains: LAND, range_max: 8_000.0, scan: 1.0,
+            accuracy_range: 20.0, accuracy_angle: 0.002, emitter: None, esm_dbm: -60.0, precise_id: true, zoom: (1.0, 1.0), radar: None, sonar: None });
+        self.e.fit_sensors(id, vec![Fit { model: m, on: true }]).unwrap();
+    }
+    #[allow(dead_code)]
+    fn ai(&mut self, doctrine: Doctrine) { attach(&mut self.e, 1, Config { doctrine, profile: Profile::Methodical, difficulty: Difficulty::Expert }); }
+    fn run_s(&mut self, s: u64) { let t = self.e.tick().0; self.e.run_until(Tick(t + 100 * s)); }
+    #[allow(dead_code)]
+    fn has(&self, text: &str) -> bool { self.e.decisions().iter().any(|d| d.text.starts_with(text)) }
+    #[allow(dead_code)]
+    fn log(&self) -> String { self.e.decisions().iter().map(|d| format!("{:>6} {}", d.tick.0 / 100, d.text)).collect::<Vec<_>>().join("\n") }
+}
+
+// ---- Step 1: the side's view of its own indirect-fire units ----
+
+#[test]
+fn the_view_lists_the_sides_own_artillery_only() {
+    let mut w = World::new(3);
+    let bat = w.battery(10, 1, 55.0, 20.0);
+    w.unit(11, 1, 30, 55.01, 20.0); // a tank, no artillery
+    // A theatre missile launcher (400 km): left to the strikes, not a fire unit.
+    let msl = w.e.add_weapon_model(indirect(400.0));
+    let tel = w.unit(12, 1, 31, 55.02, 20.0);
+    w.e.fit_weapons(tel, Arsenal { launchers: vec![launcher(msl, 2, 0)], stores: vec![], channels: 0 }).unwrap();
+    // An enemy battery: never in side 1's list.
+    w.battery(50, 0, 55.3, 20.0);
+    // A battery with nothing left.
+    let empty = w.battery(13, 1, 55.0, 20.1);
+    w.e.fit_weapons(empty, Arsenal { launchers: vec![launcher(w.how, 0, 0)], stores: vec![], channels: 0 }).unwrap();
+    w.run_s(1);
+    let v = SideView::new(&w.e, 1);
+    let f = v.fire_units();
+    assert_eq!(f.len(), 1, "{f:?}");
+    assert_eq!(f[0].id, bat);
+    assert!((f[0].reach - 30_000.0).abs() < 1e-6);
+    assert_eq!((f[0].rounds, f[0].ready_rounds), (36, 6));
+    assert!(f[0].ready);
+    // Type knowledge: the enemy's battery type fires indirect, a tank or a theatre missile does not.
+    assert!(v.fires_indirect(21) && v.fires_indirect(20));
+    assert!(!v.fires_indirect(30) && !v.fires_indirect(31));
+    // Side 0 sees its own battery only.
+    let v0 = SideView::new(&w.e, 0);
+    assert_eq!(v0.fire_units().iter().map(|f| f.id).collect::<Vec<_>>(), vec![UnitId(50)]);
+}
+
+#[test]
+fn a_battery_firing_or_ordered_to_attack_is_not_ready() {
+    let mut w = World::new(4);
+    let bat = w.battery(10, 1, 55.0, 20.0);
+    let obs = w.unit(11, 1, 30, 55.15, 20.0);
+    w.eyes(obs);
+    w.unit(50, 0, 40, 55.19, 20.0);
+    w.run_s(30);
+    let c = w.e.picture(1).track_of(UnitId(50)).expect("the observer sees the enemy").contact;
+    assert!(SideView::new(&w.e, 1).fire_units()[0].ready);
+    w.e.submit(Command::Attack { unit: bat, contact: c });
+    w.run_s(1);
+    let f = SideView::new(&w.e, 1).fire_units();
+    assert!(!f[0].ready, "{f:?}");
+}
