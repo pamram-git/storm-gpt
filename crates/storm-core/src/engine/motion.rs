@@ -109,7 +109,10 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
     let mut diverted = false;
     let mut bingo_cache: Option<f64> = None;
     let mut bingo = || *bingo_cache.get_or_insert_with(|| bingo_fuel(m, u));
-    if !matches!(u.task, Task::ReturnToBase | Task::Grounded { .. } | Task::Evade { .. }) && u.home.is_some() && u.fuel <= bingo() {
+    // Point 7.4 (IA2.4): an aircraft going to a tanker or refuelling does not go home at its bingo
+    // (the air logistics send it home if the refuelling fails).
+    let refuelling = env.airlog.refuelling(u.id);
+    if !refuelling && !matches!(u.task, Task::ReturnToBase | Task::Grounded { .. } | Task::Evade { .. }) && u.home.is_some() && u.fuel <= bingo() {
         n.task = Task::ReturnToBase;
     }
     let w = env.weather.at(env.tick, u.lat, u.lon).wind_at(u.alt);
@@ -191,7 +194,7 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
     // Point 7.2: crank, notch and attack profile fly their heading and altitude over the task's
     // (an evasion, a return home and the ground come first).
     let mut alt_c = u.cmd_alt;
-    if !matches!(n.task, Task::Evade { .. } | Task::Grounded { .. } | Task::ReturnToBase) && let Some((h, a, nl)) = env.tactics.steer(u.id) {
+    if !refuelling && !matches!(n.task, Task::Evade { .. } | Task::Grounded { .. } | Task::ReturnToBase) && let Some((h, a, nl)) = env.tactics.steer(u.id) {
         if let Some(h) = h { hdg_c = h; load = nl.min(m.n_max).max(load); }
         match a {
             Some(super::airtactics::Alt::Agl(h)) => alt_c = super::airtactics::terrain_follow(env.land, u, h),
@@ -424,6 +427,8 @@ pub struct Env<'a> {
     pub epoch: &'a super::Epoch,
     /// Air tactics overriding heading and altitude (point 7.2).
     pub tactics: &'a super::airtactics::AirTactics,
+    /// Air logistics: aircraft refuelling from a tanker (point 7.4).
+    pub airlog: &'a super::airlog::AirLogistics,
 }
 
 /// Clearance a submarine keeps above the sea floor (m, hypothesis H): 15 % of its length, about
@@ -508,6 +513,7 @@ pub struct EnvRes<'w> {
     acoustics: Res<'w, super::sense::Acoustics>,
     epoch: Res<'w, super::Epoch>,
     tactics: Res<'w, super::airtactics::AirTactics>,
+    airlog: Res<'w, super::airlog::AirLogistics>,
 }
 
 pub fn move_fast(q: Query<(Entity, &mut Unit)>, stats: ResMut<Stats>, env: EnvRes) { move_units(false, q, stats, env); }
@@ -517,7 +523,7 @@ fn move_units(slow_rate: bool, mut q: Query<(Entity, &mut Unit)>, mut stats: Res
     // References, not copies (lot P10.78): the units are read in place, then written back.
     let mut before: Vec<(Entity, &Unit)> = q.iter().filter(|(_, u)| slow(u) == slow_rate).collect();
     before.sort_unstable_by_key(|(_, u)| u.id);
-    let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, drives: &r.drives, halts: &r.bf.halts, closures: &r.closures, decks: &r.decks, acoustics: &r.acoustics, epoch: &r.epoch, tactics: &r.tactics };
+    let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, drives: &r.drives, halts: &r.bf.halts, closures: &r.closures, decks: &r.decks, acoustics: &r.acoustics, epoch: &r.epoch, tactics: &r.tactics, airlog: &r.airlog };
     let after: Vec<(Unit, Event)> = before.par_iter().map(|(_, u)| advance(u, &env)).collect();
     let ents: Vec<Entity> = before.into_iter().map(|(e, _)| e).collect();
     // Each write targets its own entity: the order of the writes cannot change the result.

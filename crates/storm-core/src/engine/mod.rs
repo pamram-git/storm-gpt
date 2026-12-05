@@ -13,6 +13,7 @@
 //! (thin layer, risk R-T5): swapping the ECS would not touch callers.
 
 pub mod ai;
+pub mod airlog;
 pub mod airtactics;
 pub mod clock;
 pub mod damage;
@@ -279,6 +280,13 @@ pub enum Command {
     /// Air tactic `tactic` (`airtactics::CRANK`, `NOTCH`, `EMCON`, `PROFILE`) on or off for a side
     /// or one of its units, `None` back to inherited (point 7.2). Appended last.
     SetAirTactic { side: u8, unit: Option<UnitId>, tactic: u8, on: Option<bool> },
+    /// Air logistics behaviour `option` (`airlog::LOADOUT`, `RELIEF`, `AAR`) on or off for a side
+    /// or one of its missions, `None` back to inherited (point 7.4, IA2.4). Planning at the
+    /// headquarters: no order delay. Appended last.
+    SetAirLogistics { side: u8, mission: Option<u32>, option: u8, on: Option<bool> },
+    /// Published configuration `loadout` (index in the platform's catalog) imposed on the aircraft
+    /// of `platform` in a mission, `None` to leave the choice free (point 7.4). Appended last.
+    SetMissionLoadout { id: u32, platform: u32, loadout: Option<u16> },
 }
 
 impl Command {
@@ -297,7 +305,7 @@ impl Command {
             | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatCancel { .. }
             | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
             | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
-            | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } => UnitId(u32::MAX),
+            | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } => UnitId(u32::MAX),
             Command::SetWeaponDoctrine { unit, .. } | Command::SetAirTactic { unit, .. } => unit.unwrap_or(UnitId(u32::MAX)),
         }
     }
@@ -492,6 +500,7 @@ impl Engine {
         world.insert_resource(navalops::MineSettings::default());
         world.insert_resource(navalops::MineRisk::default());
         world.insert_resource(airtactics::AirTactics::default());
+        world.insert_resource(airlog::AirLogistics::default());
         world.insert_resource(ends::Ends::default());
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(weapons::Attacks::default());
@@ -1054,6 +1063,8 @@ impl Engine {
         }
         self.think(t);
         self.run_missions(t);
+        // Point 7.4 (IA2.4): configurations, continuous patrols, air-to-air refuelling.
+        self.run_air_logistics(t);
         self.run_itineraries(t);
         self.run_ends(t);
         self.run_reflexes(t);
@@ -1458,6 +1469,8 @@ impl Engine {
             return true;
         }
         if let Command::SetAirTactic { side, unit, tactic, on } = c { return self.set_air_tactic(side, unit, usize::from(tactic), on); }
+        if let Command::SetAirLogistics { side, mission, option, on } = c { return self.set_air_logistics(side, mission, usize::from(option), on); }
+        if let Command::SetMissionLoadout { id, platform, loadout } = c { return self.set_mission_loadout(id, platform, loadout); }
         if let Command::SetWeaponDoctrine { side, unit, domain, rounds, range_pct } = c {
             let d = usize::from(domain);
             if d > 3 || rounds > weapons::MAX_ROUNDS { return false; }
@@ -1963,6 +1976,15 @@ impl Engine {
                 f.add(u64::from_le_bytes(w));
             }
         }
+        // Air logistics (point 7.4), options and state only, once there is some.
+        let al = self.world.resource::<airlog::AirLogistics>();
+        if !al.state_empty() {
+            for b in al.state_bytes().chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
         // Air tactics (point 7.2), only once there is some option or state.
         let at = self.world.resource::<airtactics::AirTactics>();
         if !at.is_empty() {
@@ -2047,7 +2069,7 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatTarget { .. } | Command::AsatCancel { .. }
         | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
         | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetWeaponDoctrine { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
-        | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } => {} // applied by `exec`
+        | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);
@@ -2059,3 +2081,5 @@ fn apply(u: &mut Unit, c: Command) {
 mod tests;
 #[cfg(test)]
 mod tests_air_tactics;
+#[cfg(test)]
+mod tests_air_logistics;

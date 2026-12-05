@@ -464,7 +464,7 @@ impl Engine {
     /// reconnaissance, airborne early warning.
     fn needs_radar(&self, u: &Unit) -> bool {
         if matches!(u.task, Task::Patrol { .. }) || matches!(u.mission, Mission::Patrol { .. }) { return true; }
-        if self.mission_of(u.id).and_then(|id| self.missions().get(&id)).is_some_and(|m| matches!(m.kind, MissionKind::AirPatrol { .. } | MissionKind::Recon { .. })) { return true; }
+        if self.mission_of(u.id).and_then(|id| self.missions().get(&id)).is_some_and(|m| matches!(m.kind, MissionKind::AirPatrol { .. } | MissionKind::Recon { .. } | MissionKind::Aew { .. })) { return true; }
         let models = &self.world.resource::<sense::SensorModels>().0;
         self.fits(u.id).iter().any(|f| models.get(f.model as usize).is_some_and(|m| m.kind == sense::SensorKind::Radar && m.range_max >= AEW_RANGE))
     }
