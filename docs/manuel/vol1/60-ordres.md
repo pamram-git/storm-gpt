@@ -33,7 +33,7 @@ Par défaut, un simple clic sur une partie vide de la carte **ne déplace pas** 
 
 | Touche | Effet |
 |---|---|
-| Origine / Fin | sélectionne votre unité suivante / précédente et centre la carte sur elle |
+| Début / Fin | sélectionne votre unité suivante / précédente et centre la carte sur elle |
 | F | depuis un véhicule sélectionné, sélectionne toute sa formation |
 | Ctrl + 1 à 9 (rangée du haut) | mémorise la sélection actuelle comme groupe 1 à 9 |
 | 1 à 9 (rangée du haut) | rappelle ce groupe |

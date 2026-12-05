@@ -21,7 +21,7 @@ Glisser en maintenant **Maj** ne déplace pas la carte : cela trace un rectangle
 | Touche | Effet |
 |---|---|
 | Page préc. / Page suiv. | zoom avant / zoom arrière |
-| Origine / Fin | sélectionne votre unité suivante / précédente et centre la carte sur elle |
+| Début / Fin | sélectionne votre unité suivante / précédente et centre la carte sur elle |
 | T | la carte suit l'unité sélectionnée |
 | Pavé numérique 1 à 9 | revient à une vue retenue |
 | Ctrl + pavé numérique 1 à 9 | retient la vue actuelle sous ce chiffre |

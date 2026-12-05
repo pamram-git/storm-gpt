@@ -162,7 +162,7 @@ Le réglage **Jeu de touches** propose deux ensembles complets de raccourcis :
 - **Wargame**, par défaut : touches de fonction pour les parties de la fiche d'unité et lettres pour les ordres, comme dans les wargames navals et aériens ;
 - **STORM d'origine** : une touche de fonction par fenêtre, sans lettres pour les ordres.
 
-Les deux jeux partagent les touches de base : Espace pour la pause, + et − pour la compression, Ctrl+S et Ctrl+O pour sauvegarder et charger, Ctrl+K pour la palette, Page préc. et Page suiv. pour le zoom, Origine et Fin pour l'unité suivante ou précédente, T pour suivre l'unité, R pour la règle, Inser pour « Aller à ». Ils diffèrent surtout ainsi :
+Les deux jeux partagent les touches de base : Espace pour la pause, + et − pour la compression, Ctrl+S et Ctrl+O pour sauvegarder et charger, Ctrl+K pour la palette, Page préc. et Page suiv. pour le zoom, Début et Fin pour l'unité suivante ou précédente, T pour suivre l'unité, R pour la règle, Inser pour « Aller à ». Ils diffèrent surtout ainsi :
 
 | Action | Wargame | STORM d'origine |
 |---|---|---|

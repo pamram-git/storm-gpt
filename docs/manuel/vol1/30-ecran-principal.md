@@ -139,7 +139,7 @@ Ce menu regroupe les ordres. Les quatre premières commandes ouvrent des fenêtr
 | Arrêter (sélection) | L | arrête la sélection sur place |
 | Armes tenues / héritées (sélection) | A | met la sélection en armes tenues, ou la rend aux règles de sa mission et de son camp si elle l'est déjà |
 | Quitter sa mission | U | retire la sélection de sa mission |
-| Unité suivante | Origine | sélectionne l'unité suivante de votre camp |
+| Unité suivante | Début | sélectionne l'unité suivante de votre camp |
 | Unité précédente | Fin | sélectionne l'unité précédente |
 
 Plusieurs de ces ordres existent aussi pour toutes vos unités à la fois, sans entrée de menu : **Ctrl+E** annule toutes les attaques, **Ctrl+L** arrête toutes les unités, **Ctrl+A** bascule toutes les unités entre armes tenues et règles héritées. Le chapitre 6 décrit la sélection et les ordres ; le chapitre 8, les états d'armes ; le chapitre 9, les missions et la doctrine.
