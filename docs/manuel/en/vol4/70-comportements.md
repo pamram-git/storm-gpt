@@ -1,0 +1,246 @@
+# 7. Behaviour tables
+
+Several tables set automatic behaviours **for an entire side, or for a unit of that side**, whoever commands the side: weapon employment, air tactics and logistics, automatic depth control of submarines. They apply from the very first second, before any AI decision, and are equivalent to the settings the player makes during the simulation in the doctrine windows. To these are added the minefields laid before the start and their channels, which govern the behaviour of the mines.
+
+The tactical reflexes of an entire side (evasion, torpedo avoidance, smoke…) are switched off by the `reflexes` key of `[[command]]` (5.8).
+
+## 7.1 Weapon employment: `[[weapon_doctrine]]`
+
+:::fiche [[weapon_doctrine]]
+**Role**: sets, for a side or a unit and for a target domain, the number of rounds fired at the same target and the firing range as a share of the weapon's range.
+**Required keys**: `side`, `domain`.
+**Optional keys**: `unit`, `rounds`, `range_pct`.
+**Defaults**: with no setting, 2 rounds against an aircraft, 4 against a ship, 1 against a land or subsurface target; firing at 85 % of range against an aircraft, 90 % otherwise.
+**Checks**: known side, domain and unit, unit of the side, value bounds.
+**See also**: volume 3 (8.5.4).
+:::
+
+| Key | Type | Values | Role |
+|---|---|---|---|
+| `side` | string | side | side concerned |
+| `unit` | string | name of a unit of the side | if present, the setting applies only to this unit |
+| `domain` | string | `air`, `surface`, `land` (`sol`), `subsurface` (`sous-marin`) | domain of the target |
+| `rounds` | integer | 1 to 8; 0 or absent: inherited | rounds fired at the same target |
+| `range_pct` | integer | 30 to 100; 0 or absent: inherited | firing range, as a percentage of the weapon's range |
+
+One line applies to one target domain; write one line per domain to set. A unit's setting takes precedence over its side's, which takes precedence over the default. A missing (or zero) value takes the level above.
+
+:::attention
+The domain is written here as `land` or `sol`, and not `terre` as in the other tables: `domain = "terre"` is refused. Two lines for the same side (or the same unit) and the same domain do not add up: the second replaces the first, including for the value it does not write.
+:::
+
+```toml
+# (extract)
+[[weapon_doctrine]]
+side = "red"
+domain = "air"
+rounds = 1
+range_pct = 70
+
+[[weapon_doctrine]]
+side = "blue"
+unit = "Admiral Essen"
+domain = "surface"
+rounds = 8
+```
+
+The first setting makes the red side fire a single missile per aircraft, and closer in (70 % of range): economical and more accurate, but exposed for longer. The second makes a frigate fire salvoes of eight missiles against ships.
+
+| Message | Cause |
+|---|---|
+| `weapon_doctrine: unknown side "…"` | unknown side |
+| `weapon_doctrine: unknown domain "…" (air, surface, land, subsurface)` | unknown domain |
+| `weapon_doctrine: no unit named "…"` | unknown unit |
+| `weapon_doctrine: rounds … (1 to 8)` | more than 8 rounds |
+| `weapon_doctrine: range_pct … (30 to 100)` | range out of bounds |
+| `weapon_doctrine: unit Some("…") is not of side …` | the unit is not of this side |
+
+## 7.2 Air tactics: `[[air_tactics]]`
+
+:::fiche [[air_tactics]]
+**Role**: switches on or off, for a side or an aircraft, four crew tactics.
+**Required keys**: `side`.
+**Optional keys**: `unit`, `crank`, `notch`, `emcon`, `profile`.
+**Defaults**: all four tactics active.
+**Checks**: known side and unit, unit of the side.
+**See also**: volume 2 (2.5), volume 3 (6.6 and 8.5.1).
+:::
+
+| Key | Type | Tactic |
+|---|---|---|
+| `side` | string | side concerned |
+| `unit` | string | if present, an aircraft of the side |
+| `crank` | boolean | **crank**: after firing a radar-guided missile that still needs it, the shooter puts the target 50° off its nose to close more slowly while keeping it in its radar |
+| `notch` | boolean | **notch**: targeted by a radar-guided missile, the aircraft puts the guiding radar on its beam and descends below it to get lost in the Doppler filter |
+| `emcon` | boolean | **threat silence**: an aircraft that does not need its radar switches it off while it knows it is within a threat, and switches it back on to fire |
+| `profile` | boolean | **attack profile**: on the attack leg, the aircraft goes round known defences, flies low as it approaches them and climbs to release its unguided bombs |
+
+A missing key keeps the side's setting, or the default (active); an aircraft's setting takes precedence over its side's. The scenario overrides the doctrine of an AI side, which switches off no tactic (volume 3, 8.5.6).
+
+```toml
+# (extract)
+[[air_tactics]]
+side = "red"
+crank = false
+notch = false
+
+[[air_tactics]]
+side = "red"
+unit = "Sokol 1"
+notch = true
+```
+
+Here, the red pilots neither crank nor notch, except the flight leader “Sokol 1”, who notches.
+
+| Message | Cause |
+|---|---|
+| `air_tactics: unknown side "…"` | unknown side |
+| `air_tactics: no unit named "…"` | unknown unit |
+| `air_tactics: unit Some("…") is not of side …` | the unit is not of this side |
+
+## 7.3 Air logistics: `[[air_logistics]]`
+
+:::fiche [[air_logistics]]
+**Role**: switches on or off, for a side, four air logistics behaviours.
+**Required keys**: `side`.
+**Optional keys**: `loadout`, `relief`, `aar`, `relief_pool`.
+**Defaults**: `loadout` active, `relief` inactive, `aar` active, `relief_pool` inactive.
+**Checks**: known side (`air_logistics: unknown side "…"`).
+**See also**: 2.10 (Command tab), 6.8 (setting per mission), volume 2 (2.6), volume 3 (8.5.2).
+:::
+
+| Key | Type | Default | Behaviour |
+|---|---|---|---|
+| `side` | string | — | side concerned |
+| `loadout` | boolean | active | **automatic configuration**: on rearming, the aircraft takes from its base's stock the published configuration suited to its mission |
+| `relief` | boolean | inactive | **continuous patrol**: half the aircraft hold the station, the others wait on the ground and take off in time to each relieve one before its return level (combat air patrol, airborne early warning, air-to-air refuelling) |
+| `aar` | boolean | active | **air-to-air refuelling**: an aircraft short of fuel joins the nearest tanker on station rather than returning |
+| `relief_pool` | boolean | inactive | **relief from the base**: a continuous patrol with no spare aircraft draws an aircraft of the same type, with no mission, from the same base |
+
+This table has no `unit` key: fine-tuning is done mission by mission (6.8), and a mission's setting overrides the side's. For an AI side, the doctrine sends its own continuous patrol and relief settings when it takes command, after those of the scenario: it then overrides `relief` and `relief_pool` (volume 3, 8.5.6). To deprive an AI side of continuous patrols, set `continuous = false` on the scenario's missions.
+
+The editor's Command tab writes this table; a line whose settings have all returned to the default is deleted.
+
+```toml
+# (extract)
+[[air_logistics]]
+side = "blue"
+relief = true
+relief_pool = true
+```
+
+## 7.4 Automatic depth control of submarines: `[[sub_reflex]]`
+
+:::fiche [[sub_reflex]]
+**Role**: switches on or off, for a side or a submarine, the automatic depth reflex.
+**Required keys**: `side`, `depth`.
+**Optional keys**: `unit`.
+**Defaults**: with no line, the reflex is active for all.
+**Checks**: known side and unit, unit of the side.
+**See also**: volume 2 (3.4.5), volume 3 (8.5.3).
+:::
+
+| Key | Type | Role |
+|---|---|---|
+| `side` | string | side concerned |
+| `unit` | string | if present, a submarine of the side |
+| `depth` | boolean | `true`: reflex active; `false`: reflex switched off |
+
+Without orders, the crew chooses its submarine's depth on its own, every ten seconds: launch depth, going deep to escape an anti-submarine threat, snorkelling when the battery runs low, diving below the layer near a surface contact, radio schedule, otherwise patrol depth (volume 2, 3.4.5). The `depth_m` depth given to the unit is only its starting and patrol depth. Switch off the reflex for a submarine that the scenario wants to keep at a given depth, for example for a demonstration.
+
+```toml
+# (extract)
+[[sub_reflex]]
+side = "blue"
+unit = "Suffren"
+depth = false
+```
+
+| Message | Cause |
+|---|---|
+| `sub_reflex: unknown side "…"` | unknown side |
+| `sub_reflex: no unit named "…"` | unknown unit |
+| `sub_reflex: unit Some("…") is not of side …` | the unit is not of this side |
+
+## 7.5 Minefields: `[[minefield]]`
+
+:::fiche [[minefield]]
+**Role**: lays a minefield before the start of the simulation.
+**Required keys**: `side`, `weapon`, `lat`, `lon`, `radius_km`, `count`.
+**Optional keys**: `ship_count`, `moored_depth_m`, `own_risk`.
+**Defaults**: bottom mines that target the first ship; harmless to their own side.
+**Checks**: known side and weapon, weapon that is a mine, bounds of the options.
+**See also**: 2.6 (Map tab), volume 2 (3.5).
+:::
+
+| Key | Type | Unit | Default | Role |
+|---|---|---|---|---|
+| `side` | string | — | required | laying side |
+| `weapon` | string | — | required | key of the mine |
+| `lat`, `lon` | numbers | degrees | required | centre of the field |
+| `radius_km` | number | km | required | radius of the field (at least 100 m) |
+| `count` | integer | — | required | number of mines requested |
+| `ship_count` | integer | — | 1 | ship counter: the mine lets the first ships pass and only explodes under the n-th (1 to 10) |
+| `moored_depth_m` | number | m | — (bottom mine) | moored mine, case at this depth below the surface (2 to 50 m) |
+| `own_risk` | boolean | — | `false` | the mines also threaten their own side |
+
+The mines are placed at random in the circle, where the bottom suits the chosen mine (the engine tries up to twenty locations per mine); they are **armed from the start**. A circle that contains little suitable water may therefore hold fewer mines than requested. A moored mine is laid in waters deeper than `moored_depth_m` + 5 m. No mine is laid in a channel of the laying side (7.6).
+
+By default, a side's mines never target its own vessels: the laying side knows its fields. With `own_risk = true`, they also threaten the ships and submarines of their side, anywhere in the field except in a channel of their side.
+
+The editor lays the fields (side, mine, centre, radius, number); the three options can only be written in the file.
+
+```toml
+# (extract)
+[[minefield]]
+side = "red"
+weapon = "dbs:munition:mdm-1"
+lat = 54.72
+lon = 19.15
+radius_km = 6
+count = 24
+ship_count = 2
+own_risk = true
+```
+
+| Message | Cause |
+|---|---|
+| `minefield: unknown side "…"` | unknown side |
+| `minefield: unknown weapon "…"` | unknown weapon |
+| `… is not a mine` | the named weapon is not a mine (the message begins with the name of the weapon) |
+| `minefield: ship_count … (1 to 10)` | counter out of bounds |
+| `minefield: moored_depth_m … (2 to 50)` | mooring depth out of bounds |
+
+## 7.6 Channels: `[[mine_channel]]`
+
+:::fiche [[mine_channel]]
+**Role**: declares a channel through a side's minefields: a polyline and a width.
+**Required keys**: `side`, `points`, `width_m`.
+**Optional keys**: `known_by`.
+**Defaults**: only the laying side knows the channel.
+**Checks**: known sides, at least two points, width from 50 to 5,000 m.
+**See also**: volume 2 (3.5.5).
+:::
+
+| Key | Type | Unit | Role |
+|---|---|---|---|
+| `side` | string | — | side whose fields are crossed |
+| `points` | list of [lat, lon] | degrees | axis of the channel, at least two points |
+| `width_m` | number | m | total width, from 50 to 5,000 m |
+| `known_by` | list of sides | — | other sides that know the channel |
+
+A channel acts in two ways: no mine of the side is laid in it (scenario fields as well as minelaying during the simulation), and a mine of the side does not explode under a unit that is in it **if that unit's side knows the channel**. The laying side always knows it; another side only if it appears in `known_by`. Channels are read before the fields are laid: a field whose circle covers a channel leaves the channel clear. Nothing marks the channel on the map.
+
+```toml
+# (extract)
+[[mine_channel]]
+side = "red"
+points = [[54.60, 19.60], [54.75, 19.95], [54.90, 20.10]]
+width_m = 600
+```
+
+| Message | Cause |
+|---|---|
+| `mine_channel: unknown side "…"` | unknown side or side in `known_by` |
+| `channel: at least two points` | fewer than two points |
+| `channel: width … m (50 to 5000)` | width out of bounds |

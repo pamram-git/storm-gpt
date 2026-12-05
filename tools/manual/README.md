@@ -16,3 +16,7 @@ python3 tools/manual/build.py vol2 --out <dir>/storm-manuel-vol2.html
 Sources: one Markdown file per sub-chapter, sorted by name (`20-…` opens chapter 2 with its picture).
 Blocks: `:::fiche Title` (behaviour card, one `**Label** : text` per line), `:::conseil`, `:::attention`,
 closed by `:::`. No reference to development (lots, commits, registry) in the texts.
+
+## Bibliothèque technique (page d'aide)
+
+`python3 tools/manual/library.py --out <dossier>` construit les quatre volumes et `index.html`, la page d'accueil de l'aide : étagère de classeurs (un par volume, couleur codée), ouverture sur les intercalaires, recherche dans les quatre volumes, accès rapides, bulletin de révision, liste des chapitres en vigueur. Volumes nommés `storm-manual-vol<n>_<LANG>.html` (LANG = FR, EN) ; tous les fichiers vont ensemble (liens relatifs). Édition et bulletin : constantes `EDITION` et `REVISIONS` de `library.py`.
