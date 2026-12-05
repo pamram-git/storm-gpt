@@ -160,7 +160,7 @@ fn the_reflex_state_survives_a_save() {
     // A format 42 save (no reflex) reads with none.
     let s = e.snapshot();
     let mut raw = bincode::serialize(&s).unwrap();
-    raw.truncate(raw.len() - bincode::serialize(&s.sub_reflex).unwrap().len() - bincode::serialize(&s.air_logistics_ext).unwrap().len() - bincode::serialize(&s.mine_channels).unwrap().len() - bincode::serialize(&s.flight_plans).unwrap().len());
+    raw.truncate(raw.len() - bincode::serialize(&s.sub_reflex).unwrap().len() - bincode::serialize(&s.air_logistics_ext).unwrap().len() - bincode::serialize(&s.mine_channels).unwrap().len() - bincode::serialize(&s.flight_plans).unwrap().len() - bincode::serialize(&s.sub_hold).unwrap().len());
     let mut bytes = b"STORMSAV".to_vec();
     bytes.extend_from_slice(&42u32.to_le_bytes());
     bytes.extend_from_slice(&lz4_flex::compress_prepend_size(&raw));
@@ -268,4 +268,45 @@ fn an_aircraft_short_of_fuel_on_its_way_home_refuels_then_goes_home() {
         run_s(&mut e, 30);
         assert!(!said(&e, "@air.aar_home") && e.unit(UnitId(1)).unwrap().task == Task::ReturnToBase, "{share} {aar}: {:?}", e.decisions());
     }
+}
+
+/// Lot M25 (point 7.9): a surface contact known only within tens of km (a passive fix) does not
+/// move the boat; the same contact well located sends it below the layer.
+#[test]
+fn a_badly_located_contact_does_not_move_the_submarine() {
+    let run = |error: f64| {
+        let mut e = world(1, None, -50.0, 1.0);
+        e.run_until(Tick(300));
+        let tr = sense::Track { contact: 1, first: Tick(0), last: Tick(300), lat: 55.15 * DEG, lon: 18.0 * DEG, alt: 0.0, hdg: 0.0, spd: 0.0, error,
+            class: sense::Class::Classified, domain: sense::SURFACE, by: 0, hits: 10, vn: 0.0, ve: 0.0, cpv: 0.0, cvv: 0.0, fix: Tick(0), solved: true,
+            sensed: sense::SURFACE, bearings: vec![], src: UnitId(99) };
+        e.world.resource_mut::<sense::Pictures>().0.entry(1).or_default().tracks.insert(1, tr);
+        e.run_until(Tick(350));
+        e
+    };
+    let far = run(50_000.0);
+    assert!(!has(&far, "@ai.sub_layer_h") && !has(&far, "@ai.sub_deep"), "{}", log(&far));
+    let near = run(1_000.0);
+    assert!(has(&near, "@ai.sub_layer_h") || has(&near, "@ai.sub_deep"), "{}", log(&near));
+}
+
+/// Lot M25 (point 7.9): a surface contact that leaves the picture keeps the boat deep or below the layer
+/// for `HOLD_S`, then it goes back to its patrol depth; the hold survives a save.
+#[test]
+fn a_contact_gone_for_a_moment_keeps_the_submarine_hidden() {
+    let mut e = world(1, None, -50.0, 1.0);
+    e.run_until(Tick(300));
+    let tr = sense::Track { contact: 1, first: Tick(0), last: Tick(300), lat: 55.15 * DEG, lon: 18.0 * DEG, alt: 0.0, hdg: 0.0, spd: 0.0, error: 500.0,
+        class: sense::Class::Classified, domain: sense::SURFACE, by: 0, hits: 10, vn: 0.0, ve: 0.0, cpv: 0.0, cvv: 0.0, fix: Tick(0), solved: true,
+        sensed: sense::SURFACE, bearings: vec![], src: UnitId(99) };
+    e.world.resource_mut::<sense::Pictures>().0.entry(1).or_default().tracks.insert(1, tr);
+    e.run_until(Tick(350));
+    assert!(has(&e, "@ai.sub_deep") || has(&e, "@ai.sub_layer_h"), "{}", log(&e));
+    e.world.resource_mut::<sense::Pictures>().0.entry(1).or_default().tracks.clear();
+    e.run_until(Tick(100 * 120));
+    assert!(!e.decisions().iter().any(|d| d.tick.0 > 350 && d.text.starts_with("@ai.sub_patrol")), "held\n{}", log(&e));
+    let mut e = Engine::from_snapshot(&save::Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap()).unwrap();
+    assert!(!e.world.resource::<sr::SubHold>().0.is_empty());
+    e.run_until(Tick(100 * 400));
+    assert!(e.decisions().iter().any(|d| d.tick.0 > 100 * 300 && d.text.starts_with("@ai.sub_patrol")), "back to patrol\n{}", log(&e));
 }

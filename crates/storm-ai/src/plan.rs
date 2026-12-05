@@ -36,6 +36,7 @@ pub struct Plan {
     pub secondary: Option<u32>,
     pub score: f64,
     pub phase: u32,
+    /// When the main effort was chosen (lot M25: kept while the main effort stays the same).
     pub made: Tick,
     /// Enemy forces estimated in each sector when the plan was made (surprise detection).
     pub enemy: BTreeMap<u32, f64>,
@@ -233,7 +234,11 @@ impl Staff {
         opts.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.objective.cmp(&b.1.objective)));
         let (best_score, best) = opts[0];
         let current = self.plan.main.and_then(|m| opts.iter().find(|(_, s)| s.objective == m)).copied();
-        let keep = matches!(current, Some((cs, cur)) if cur.objective != best.objective && best_score < cs * (1.0 + tu.inertia) && self.plan.phase == view.phase());
+        // Lot M25 (point 7.9): a main effort is kept at least `effort_dwell_min` (doctrine, H) after
+        // it was chosen, within the same phase; the picture filling up in the first hours made the
+        // Russian commander change it six times in 80 min, each change recasting every mission.
+        let young = secs(Tick(t.0.saturating_sub(self.plan.made.0))) < tu.d.effort_dwell_min * 60.0;
+        let keep = matches!(current, Some((cs, cur)) if cur.objective != best.objective && (best_score < cs * (1.0 + tu.inertia) || young) && self.plan.phase == view.phase());
         let (main_score, main) = if keep { current.expect("matched") } else { (best_score, best) };
         let secondary = opts.iter().find(|(_, s)| s.objective != main.objective).map(|(_, s)| s.objective);
         let (ours, theirs) = sit.forces(&around(&main.zone));
@@ -252,7 +257,9 @@ impl Staff {
         };
         let changed = self.plan.main != Some(main.objective) || keep;
         if changed { th.decisions.push((Level::Theatre, text)); }
-        self.plan = Plan { main: Some(main.objective), secondary, score: main_score, phase: view.phase(), made: t, enemy };
+        // `made`: when the main effort was chosen (kept while it stays the same).
+        let made = if self.plan.main == Some(main.objective) && self.plan.phase == view.phase() { self.plan.made } else { t };
+        self.plan = Plan { main: Some(main.objective), secondary, score: main_score, phase: view.phase(), made, enemy };
     }
 
     fn operations(&mut self, view: &SideView, sit: &Situation, tu: &Tuning, sectors: &[Sector], reserved: &BTreeSet<UnitId>, th: &mut Thought) {
@@ -315,15 +322,29 @@ impl Staff {
             let reserve = if n >= 2 { ((n as f64) * tu.reserve).round().max(if tu.reserve >= 0.2 { 1.0 } else { 0.0 }) as usize } else { 0 };
             let (ours_m, theirs_m) = sit.forces(&around(&m.zone));
             let commit_power: f64 = loose.iter().take(n - reserve).flat_map(|(_, _, us)| us.iter()).filter_map(|i| friends.get(i)).map(|f| f.power).fold(0.0, |a, b| a + b);
-            let go = if m.offensive { (ours_m + commit_power) >= tu.attack_ratio * theirs_m.max(0.5) } else { true };
+            // Lot M25 (point 7.9): an attack under way is kept while the ratio stays above the
+            // doctrine's share of the ratio required to launch it (`attack_hold_share`, H); before,
+            // the first estimate (picture still empty) launched it and the next one cancelled it.
+            let ratio = (ours_m + commit_power) / theirs_m.max(0.5);
+            let engaged = m.offensive && self.tasks.keys().any(|k| k.starts_with(&format!("eff:{}:", m.objective)));
+            let need = if engaged { tu.attack_ratio * tu.d.attack_hold_share } else { tu.attack_ratio };
+            let go = !m.offensive || ratio >= need;
             if go {
                 self.deferred.remove(&m.objective);
                 for (_, fi, us) in loose.iter().take(n - reserve) {
-                    let kind = if m.offensive { MissionKind::GroundAttack { zone: m.zone } } else { MissionKind::GroundDefend { zone: Zone { radius: m.zone.radius.min(3_000.0), ..m.zone } } };
+                    // Lot M25 (point 7.9): a formation already in the zone of the attack holds it; an
+                    // attack mission given to it ended at once (all its units in the zone) and was
+                    // given again at the next cycle (1 170 attacks ended in 2 h of tempete-baltique).
+                    let (la, lo) = centre(us);
+                    let there = m.zone.dist(la, lo) <= m.zone.radius;
+                    let kind = if m.offensive && !there { MissionKind::GroundAttack { zone: m.zone } } else { MissionKind::GroundDefend { zone: Zone { radius: m.zone.radius.min(3_000.0), ..m.zone } } };
                     want.push((format!("eff:{}:{fi}", m.objective), kind, us.clone(), us.len()));
                 }
+            } else if engaged {
+                self.deferred.insert(m.objective);
+                th.decisions.push((Level::Operational, msg("ai.attack_aborted", &[&m.name, &format!("{ratio:.2}"), &format!("{need:.2}")])));
             } else if self.deferred.insert(m.objective) {
-                th.decisions.push((Level::Operational, msg("ai.attack_deferred", &[&m.name, &format!("{:.1}", (ours_m + commit_power) / theirs_m.max(0.5)), &format!("{:.1}", tu.attack_ratio)])));
+                th.decisions.push((Level::Operational, msg("ai.attack_deferred", &[&m.name, &format!("{ratio:.1}"), &format!("{:.1}", tu.attack_ratio)])));
             }
         }
 

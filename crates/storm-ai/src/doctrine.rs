@@ -139,6 +139,14 @@ pub struct DoctrineParams {
     /// Counter-battery on the enemy artillery the side has identified.
     #[serde(default = "yes")]
     pub artillery_counter_battery: bool,
+    /// Lot M25 (point 7.9): an offensive under way is kept while its force ratio stays above
+    /// this share of `attack_ratio` (H); below it the attack is called off.
+    #[serde(default = "hold_share")]
+    pub attack_hold_share: f64,
+    /// Lot M25: a main effort is kept at least this long after it was chosen (min, H), whatever
+    /// the scores, within the same phase.
+    #[serde(default = "dwell_min")]
+    pub effort_dwell_min: f64,
 }
 
 fn yes() -> bool { true }
@@ -146,6 +154,8 @@ fn one() -> usize { 1 }
 fn two() -> usize { 2 }
 fn support_km() -> f64 { 4.0 }
 fn prep_min() -> f64 { 15.0 }
+fn hold_share() -> f64 { 0.5 }
+fn dwell_min() -> f64 { 30.0 }
 fn aew_standoff() -> f64 { 150.0 }
 fn aew_alt() -> f64 { 9_000.0 }
 fn aar_far() -> f64 { 300.0 }

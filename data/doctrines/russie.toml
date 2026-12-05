@@ -77,3 +77,8 @@ artillery_preparation = true
 artillery_prep_min = 30.0
 # Counter-battery on the enemy artillery located and identified.
 artillery_counter_battery = true
+# Lot M25 (point 7.9, H to be validated by P): an attack under way is kept while its force ratio
+# stays above this share of attack_ratio; the offensive is pressed on with a lower ratio.
+attack_hold_share = 0.4
+# Lot M25 (H to be validated by P): a main effort is kept at least this long after it was chosen (min), quicker to shift.
+effort_dwell_min = 30.0

@@ -565,12 +565,19 @@ impl Engine {
             let len = math::sqrt(tx * tx + ty * ty).max(1.0);
             let (ux, uy) = (tx / len, ty / len);
             // (Inside the margin it still steers round; inside the reach itself it goes on.)
+            // Lot M25 (point 7.9): the bubble being rounded is left only once the way to the target
+            // clears it by `DETOUR_CLEAR` (it flies the tangent at that distance); before, the way
+            // cleared the bare margin a moment after turning onto the tangent, the profile ended,
+            // the aircraft turned back towards the bubble and the detour began again (every few
+            // seconds in the campaign IA against IA).
+            let rounding = self.world.resource::<AirTactics>().profiles.get(&u.id).and_then(|p| p.detour);
+            let clear = |b: &Bubble| if rounding == Some(b.contact) { DETOUR_CLEAR * r_of(b) } else { r_of(b) };
             let on_way = bubbles.iter().filter(|b| super::motion::distance(b.lat, b.lon, tl, tn) > r_of(b) && super::motion::distance(u.lat, u.lon, b.lat, b.lon) > b.r)
                 .filter_map(|b| {
                     let (bx, by) = local(u.lat, u.lon, b.lat, b.lon);
                     let along = bx * ux + by * uy;
                     let across = (bx * uy - by * ux).abs();
-                    (along > 0.0 && along < len && across < r_of(b)).then_some((along, *b))
+                    (along > 0.0 && along < len && across < clear(b)).then_some((along, *b))
                 }).min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.contact.cmp(&b.1.contact)));
             let mut hdg = None;
             let mut detour = None;

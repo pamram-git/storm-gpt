@@ -41,6 +41,9 @@
 //! 6. **patrol**: otherwise its patrol depth: the depth given by the scenario or ordered last when
 //!    it is deeper than 20 m, else `PATROL_DEPTH` = 50 m.
 //!
+//! Only the contacts located within `MAX_FIX_ERROR` = 10 km count for reasons 2 and 4, and a threat
+//! or a surface contact keeps acting `HOLD_S` = 5 min after it was last seen (lot M25).
+//!
 //! Every depth is kept above `DEEP_SHARE` of the operating depth and above the sea-floor limit
 //! (`motion::seabed_limit`); a depth cut by the floor is logged with it. The reflex acts every
 //! `PERIOD` (10 s); it writes to the decision log (level tactical) when the reason changes or the
@@ -96,6 +99,14 @@ pub const REORDER: f64 = 10.0;
 /// The reflex acts every `PERIOD` ticks (10 s), at `PHASE`.
 pub const PERIOD: u64 = 1000;
 pub const PHASE: u64 = 345;
+/// Lot M25 (point 7.9): a contact located worse than this is not acted on (m, H). Passive fixes
+/// of 30 to 90 km error jumped by tens of km from one scan to the next and sent the boats deep,
+/// back to patrol depth and below the layer every 10 to 20 s (campaign IA against IA).
+pub const MAX_FIX_ERROR: f64 = 10_000.0;
+/// Lot M25 (point 7.9): an anti-submarine threat or a surface contact keeps acting this long after
+/// it was last in the side's picture (s, H): contacts that come and go between scans no longer
+/// swing the boat between its depths.
+pub const HOLD_S: f64 = 300.0;
 /// Anti-submarine reach assumed for a contact not identified, by domain (m, H, as the situation
 /// map of the AI): surface ships 10 km, submarines 20 km, aircraft and land none.
 pub const ASSUMED_ASW: [(u8, f64); 2] = [(SURFACE, 10_000.0), (SUBSURFACE, 20_000.0)];
@@ -129,6 +140,14 @@ impl SubReflex {
         pick(self.units.get(&unit)).or_else(|| pick(self.sides.get(&side))).unwrap_or(if ai { DEFAULT_AI } else { DEFAULT_PLAYER })
     }
 }
+
+/// Last anti-submarine threat (tick, number of threats) and last surface contact (tick) acting on
+/// each boat (lot M25; saved, format 45; in the fingerprint once not empty).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Held { pub asw: Option<(Tick, u32)>, pub surface: Option<Tick> }
+
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct SubHold(pub BTreeMap<UnitId, Held>);
 
 /// What the choice of a depth reads.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -261,7 +280,7 @@ impl Engine {
         let (mut asw, mut surface) = (Vec::new(), Vec::new());
         let pics = self.world.resource::<sense::Pictures>();
         let Some(p) = pics.0.get(&side) else { return (asw, surface) };
-        for tr in p.confirmed().filter(|tr| tr.solved) {
+        for tr in p.confirmed().filter(|tr| tr.solved && tr.error <= MAX_FIX_ERROR) {
             let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
             let platform = (tr.class == sense::Class::Identified).then(|| self.unit(tr.src).map(|u| u.platform)).flatten();
             let reach = match platform {
@@ -302,6 +321,7 @@ impl Engine {
             if boats.is_empty() && sr.subs.is_empty() { return; }
             sr.subs.retain(|id, _| boats.iter().any(|b| b.u.id == *id));
         }
+        self.world.resource_mut::<SubHold>().0.retain(|id, _| boats.iter().any(|b| b.u.id == *id));
         let ocean = self.world.resource::<sense::Acoustics>().ocean.identity() != super::motion::NO_OCEAN;
         let month = crate::acoustic::month_of(self.now_unix());
         let mut types: BTreeMap<u32, f64> = BTreeMap::new();
@@ -312,6 +332,7 @@ impl Engine {
             let state = self.world.resource::<SubReflex>().subs.get(&id).copied();
             if !self.sub_reflex_on(id) {
                 // Switched off: the speed of a quiet run is given back, the state forgotten.
+                self.world.resource_mut::<SubHold>().0.remove(&id);
                 if let Some(st) = state {
                     self.world.resource_mut::<SubReflex>().subs.remove(&id);
                     if let Some(v) = st.quiet && (u.cmd_spd - QUIET_SPEED).abs() < 0.01 { self.exec(t, Command::SetSpeed { unit: id, speed: v }); }
@@ -333,8 +354,17 @@ impl Engine {
             let comms = networked && (t.0.saturating_sub(heard.0) >= ticks(COMMS_INTERVAL_S) || state.is_some_and(|s| s.reason == Reason::Comms && heard != t));
             let th = threats.entry(u.side).or_insert_with(|| self.sub_threats(u.side, &mut types));
             let near = |la: f64, lo: f64| super::motion::distance(u.lat, u.lon, la, lo);
-            let asw = th.0.iter().filter(|(la, lo, r)| near(*la, *lo) <= r + ASW_MARGIN).count() as u32;
-            let surface = th.1.iter().any(|(la, lo)| near(*la, *lo) <= HIDE_RANGE);
+            let mut asw = th.0.iter().filter(|(la, lo, r)| near(*la, *lo) <= r + ASW_MARGIN).count() as u32;
+            let mut surface = th.1.iter().any(|(la, lo)| near(*la, *lo) <= HIDE_RANGE);
+            // Lot M25: what was seen less than `HOLD_S` ago still acts.
+            {
+                let hold = ticks(HOLD_S);
+                let mut h = self.world.resource::<SubHold>().0.get(&id).copied().unwrap_or_default();
+                if asw > 0 { h.asw = Some((t, asw)); } else if let Some((ta, n)) = h.asw { if t.0.saturating_sub(ta.0) <= hold { asw = n; } else { h.asw = None; } }
+                if surface { h.surface = Some(t); } else if let Some(ts) = h.surface { if t.0.saturating_sub(ts.0) <= hold { surface = true; } else { h.surface = None; } }
+                let mut sh = self.world.resource_mut::<SubHold>();
+                if h == Held::default() { sh.0.remove(&id); } else { sh.0.insert(id, h); }
+            }
             let seabed = self.seabed_limit(id);
             let layer = if ocean { crate::acoustic::sonic_layer_depth(&self.world.resource::<sense::Acoustics>().ocean.profile(u.lat, u.lon, month)) } else { None };
             let inputs = Inputs { max_depth: b.max_depth, snorkel: b.snorkel, floor: seabed.map(|s| s.0), ocean, layer, battery: b.battery, diesel: b.diesel,
