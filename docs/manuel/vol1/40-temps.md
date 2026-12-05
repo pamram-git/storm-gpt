@@ -149,7 +149,7 @@ Quand vous faites un choix, STORM passe au palier **max**, relance le temps s'il
 
 ### 4.3.2 Jusqu'à une heure précise
 
-Le choix **Jusqu'à une heure précise…** ouvre un petit champ intitulé « Avancer jusqu'à (Z) », la lettre étant celle du fuseau affiché : **Z** pour l'heure Zoulou, une autre lettre si vous avez choisi l'heure locale dans les options. Le champ propose par défaut l'heure suivante. Saisissez l'heure et les minutes, puis validez avec **Avancer** ou la touche Entrée. La touche Échap ou le bouton **✕** referme le champ sans rien faire.
+Le choix **Jusqu'à une heure précise…** ouvre un petit champ intitulé « Avancer jusqu'à (Z) », la lettre étant celle du fuseau affiché : **Z** pour l'heure Zulu, une autre lettre si vous avez choisi l'heure locale dans les options. Le champ propose par défaut l'heure suivante. Saisissez l'heure et les minutes, puis validez avec **Avancer** ou la touche Entrée. La touche Échap ou le bouton **✕** referme le champ sans rien faire.
 
 STORM vise la **prochaine** occurrence de cette heure. Si elle est déjà passée dans la journée simulée, l'avance va jusqu'au lendemain, à la même heure. Par exemple, à 22 h 40, demander 06:00 avance jusqu'à 6 heures le lendemain matin.
 
