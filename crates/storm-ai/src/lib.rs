@@ -14,6 +14,7 @@ pub mod geo;
 pub mod plan;
 pub mod situation;
 pub mod space;
+pub mod subdepth;
 use storm_core::engine::ai::{Commander, Level, SideView, Thought};
 
 /// National doctrine (E10 §5.1): how a task is carried out.
@@ -73,6 +74,8 @@ pub struct Brain {
     /// Point 7.8: tick from which each contact of the picture enters the situation (reaction
     /// delay of the difficulty); contacts of the picture handed over at take-over at tick 0.
     pub noticed: BTreeMap<u32, Tick>,
+    /// Point 26.3: depths ordered to the side's submarines.
+    pub subs: subdepth::SubAi,
 }
 
 /// Commander saved before lot P11.9 (no space state), read and converted.
@@ -88,8 +91,12 @@ struct BrainV2 { side: u8, cfg: Config, calls: u64, memory: situation::Memory, s
 #[derive(Deserialize)]
 struct BrainV3 { side: u8, cfg: Config, calls: u64, memory: situation::Memory, staff: plan::Staff, space: space::SpaceAi, geo: geo::GeoAi }
 
+/// Commander saved before point 26.3 (no submarine depths), read and converted.
+#[derive(Deserialize)]
+struct BrainV4 { side: u8, cfg: Config, calls: u64, memory: situation::Memory, staff: plan::Staff, space: space::SpaceAi, geo: geo::GeoAi, noticed: BTreeMap<u32, Tick> }
+
 impl Brain {
-    pub fn new(side: u8, cfg: Config) -> Brain { Brain { side, cfg, calls: 0, memory: situation::Memory::default(), staff: plan::Staff::default(), space: space::SpaceAi::default(), geo: geo::GeoAi::default(), noticed: BTreeMap::new() } }
+    pub fn new(side: u8, cfg: Config) -> Brain { Brain { side, cfg, calls: 0, memory: situation::Memory::default(), staff: plan::Staff::default(), space: space::SpaceAi::default(), geo: geo::GeoAi::default(), noticed: BTreeMap::new(), subs: subdepth::SubAi::default() } }
 
     /// Initial intelligence of the scenario: estimated enemy groups, remembered as if seen at
     /// the start, `count` units each at the centre, with `error` (m) of uncertainty.
@@ -173,6 +180,7 @@ impl Commander for Brain {
         gnss_jammers(view, &mut th);
         satcom_jammers(view, &mut th);
         counter_battery(view, &mut th);
+        self.subs.think(view, &sit, self.cfg.difficulty == Difficulty::Recruit, &mut th);
         self.space.think(view, self.cfg.difficulty, &mut self.memory, &mut th);
         self.geo.think(view, self.cfg.profile, self.cfg.difficulty, &mut th);
         th
@@ -272,13 +280,14 @@ fn all_noticed(m: &situation::Memory) -> BTreeMap<u32, Tick> { m.enemies.keys().
 fn rebuild(side: u8, state: &[u8]) -> Result<Box<dyn Commander>, String> {
     let b: Brain = match bincode::deserialize::<Brain>(state) {
         Ok(b) => b,
-        // States older than point 7.8: what was remembered counts as noticed.
-        Err(e) => match bincode::deserialize::<BrainV3>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: o.space, geo: o.geo })
-            .or_else(|_| bincode::deserialize::<BrainV2>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: o.space, geo: geo::GeoAi::default() })) {
+        // States older than point 26.3 (no submarine depths) and 7.8 (what was remembered counts as noticed).
+        Err(e) => match bincode::deserialize::<BrainV4>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, memory: o.memory, staff: o.staff, space: o.space, geo: o.geo, noticed: o.noticed, subs: Default::default() })
+            .or_else(|_| bincode::deserialize::<BrainV3>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: o.space, geo: o.geo, subs: Default::default() }))
+            .or_else(|_| bincode::deserialize::<BrainV2>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: o.space, geo: geo::GeoAi::default(), subs: Default::default() })) {
             Ok(b) => b,
             Err(_) => {
                 let o: BrainV1 = bincode::deserialize(state).map_err(|_| format!("AI state of side {side}: {e}"))?;
-                Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: space::SpaceAi::default(), geo: geo::GeoAi::default() }
+                Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: space::SpaceAi::default(), geo: geo::GeoAi::default(), subs: Default::default() }
             }
         },
     };

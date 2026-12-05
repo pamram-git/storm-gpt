@@ -41,6 +41,14 @@
 "ai.react" = "{0} nouveau(x) contact(s) pris en compte dans la situation (délai de réaction moyen {1} s, niveau {2})."
 "ai.uncoordinated" = "Secteur {0} : missions {1} lancées chacune de son côté, sans groupe de coordination ni heure commune sur l'objectif (niveau recrue)."
 "ai.uncoordinated_sead" = "Mission {0} : partie sans attendre la fin de la suppression {1} (niveau recrue)."
+"ai.sub_launch" = "Sous-marin {0} : immersion {1} m pour lancer ses missiles."
+"ai.sub_deep" = "Sous-marin {0} : immersion profonde {1} m et vitesse silencieuse, {2} menace(s) anti-sous-marine(s) connue(s)."
+"ai.sub_snorkel" = "Sous-marin {0} : immersion périscopique {1} m pour recharger au schnorchel (batterie {2} %)."
+"ai.sub_layer" = "Sous-marin {0} : immersion {1} m, sous la couche (thermocline à {2} m), à l'abri des sonars de coque."
+"ai.sub_layer_h" = "Sous-marin {0} : immersion {1} m, sous la couche supposée à {2} m (pas de données océaniques)."
+"ai.sub_hide" = "Sous-marin {0} : immersion {1} m pour se cacher des navires de surface (pas de couche exploitée)."
+"ai.sub_patrol" = "Sous-marin {0} : immersion de patrouille {1} m."
+"ai.sub_floor" = "Sous-marin {0} : immersion limitée à {1} m par le fond ({2} m)."
 "ai.min_launch_lowered" = "Mission {0} : seuil de départ ramené à {1} avions (pertes en attente)."
 
 # --- Types de mission

@@ -117,6 +117,30 @@ pub struct ContactView {
     pub solved: bool,
 }
 
+/// What the commander knows of one of its own submarines to choose its depth (point 26.3): its
+/// model's limits, the sea floor and the sound layer where it is, its battery. Own data and
+/// oceanography only (bathythermograph, charts), nothing about the enemy.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SubDepth {
+    /// Deepest operating depth of the model (m, negative) and deepest depth of its diesel plant
+    /// (m, negative; 0 when it has none or the base gives none).
+    pub max_depth: f64,
+    pub snorkel: f64,
+    /// Deepest depth the sea floor allows (m, negative) and depth of the floor (m, positive).
+    pub seabed: Option<(f64, f64)>,
+    /// Ocean data loaded (else the placeholder isovelocity sea).
+    pub ocean: bool,
+    /// Sonic layer depth where it is (m, positive), from the ocean data.
+    pub layer: Option<f64>,
+    /// Share of the battery left (1 without a battery).
+    pub battery: f64,
+    /// Diesel-electric boat that must come up to snorkel depth to recharge its battery (no
+    /// reactor, no air-independent store left, fuel left).
+    pub diesel: bool,
+    /// Unmanned underwater vehicle (battery only).
+    pub uuv: bool,
+}
+
 /// An object of a space product for the AI (lot P11.9): product, lat, lon (rad), error (m),
 /// domain bit, platform when identified, delivery time (Unix s).
 pub type SeenBySpace = (u32, f64, f64, f64, u8, Option<u32>, f64);
@@ -191,6 +215,20 @@ impl<'a> SideView<'a> {
         self.e.strike_launchers(id, domains).iter().filter(|(_, w)| a.rounds(*w) > 0).filter_map(|(_, w)| models.get(*w as usize))
             .map(|m| [(super::sense::SURFACE, 1usize), (super::sense::LAND, 2usize)].iter().filter(|(b, _)| domains & b != 0).map(|(_, d)| m.range_max[*d]).fold(0.0, f64::max))
             .fold(0.0, f64::max)
+    }
+    /// Point 26.3: depth data of an own submarine (`None` for any other unit).
+    pub fn sub_depth(&self, id: UnitId) -> Option<SubDepth> {
+        use crate::naval::Store;
+        let u = self.unit(id)?;
+        let Motion::Sea(i) = u.motion else { return None };
+        let m = self.e.sea_model(i).filter(|m| m.submarine)?;
+        let ac = self.e.world.resource::<super::sense::Acoustics>();
+        let ocean = ac.ocean.identity() != super::motion::NO_OCEAN;
+        let layer = if ocean { crate::acoustic::sonic_layer_depth(&ac.ocean.profile(u.lat, u.lon, crate::acoustic::month_of(self.e.now_unix()))) } else { None };
+        let has = |st: Store| m.plants.iter().any(|p| p.store == st);
+        let diesel = has(Store::Fuel) && !has(Store::Unlimited) && m.battery_max > 0.0 && u.aip <= 0.0 && u.fuel > 0.0;
+        Some(SubDepth { max_depth: m.max_depth, snorkel: m.snorkel, seabed: self.e.seabed_limit(id), ocean, layer,
+                        battery: if m.battery_max > 0.0 { (u.battery / m.battery_max).clamp(0.0, 1.0) } else { 1.0 }, diesel, uuv: m.battery_only() })
     }
     /// Whether an own unit carries a camera or an infrared sensor able to see ground targets
     /// (reconnaissance).

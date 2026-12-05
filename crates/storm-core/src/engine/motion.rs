@@ -437,7 +437,7 @@ pub struct Env<'a> {
 pub fn seabed_clearance(length: f64) -> f64 { (0.15 * length).clamp(2.0, 20.0) }
 /// Identity of the isovelocity sea used without ocean data (`acoustic::Isovelocity`): its 100 m
 /// floor is a placeholder, not a sea floor, so it does not limit a submarine.
-const NO_OCEAN: u64 = 1;
+pub(crate) const NO_OCEAN: u64 = 1;
 
 /// Deepest depth (m, negative) a submarine of `length` may hold at a point: the sea floor less
 /// the clearance, from the ocean data; `None` without ocean data, on land or off its grid.
