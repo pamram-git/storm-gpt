@@ -39,6 +39,16 @@
 //! `DIP_SPEED`) low over the water (below `DIP_ALT_MAX`); a dip order sends the helicopter to a
 //! point where it stops and comes down to `DIP_ALT`.
 //!
+//! **Channels (point 25.3, lot M22).** A laying side may declare channels through its fields:
+//! polylines with a width (scenario section `[[mine_channel]]`, or the AI when it lays a defensive
+//! field along its own sea routes). No mine is laid inside a channel of its side (scenario fields
+//! and laying orders), and a mine does not fire at a ship or submarine inside a channel of the
+//! mine's side that the unit's side knows: the laying side always knows its channels, the others
+//! only when the scenario says so (`known_by`). Units of the other side that do not know the
+//! channel stay exposed to the mines near its edges. Without channels nothing changes (same
+//! draws, same fingerprints). The channels are not in the save yet: they belong to the next save
+//! format (owned by the parallel lot), see `MineChannels`.
+//!
 //! Simulation hypotheses (H), to be sourced: every constant below.
 
 use bevy_ecs::prelude::*;
@@ -139,6 +149,43 @@ pub struct MineRisk {
 impl MineRisk {
     /// Nothing recorded (the state fingerprint leaves it out then).
     pub fn is_empty(&self) -> bool { self.mines.is_empty() && !self.fields.iter().any(|x| *x) }
+}
+
+/// Point 25.3: a declared channel through the minefields of a side: polyline (radians), full
+/// width (m), sides that know it (bit per side; the laying side always).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Channel { pub side: u8, pub points: Vec<(f64, f64)>, pub width: f64, pub known: u32 }
+
+impl Channel {
+    /// Whether a point (radians) lies inside the channel: within half the width of one of its
+    /// legs, measured across the leg (local great-circle offsets).
+    pub fn contains(&self, lat: f64, lon: f64) -> bool {
+        let half = 0.5 * self.width;
+        self.points.windows(2).any(|w| {
+            let ((la, lo), (lb, lb2)) = (w[0], w[1]);
+            let (len, brg) = super::motion::distance_bearing(la, lo, lb, lb2);
+            let (d, b) = super::motion::distance_bearing(la, lo, lat, lon);
+            if d <= half { return true; }
+            let (along, across) = (d * math::cos(b - brg), d * math::sin(b - brg));
+            along >= -half && along <= len + half && across.abs() <= half
+        })
+    }
+}
+
+/// Point 25.3: the channels declared, in declaration order. Not saved yet (the save format
+/// belongs to the parallel lot M22-art: to append in format 43); recorded in the state
+/// fingerprint only when there is one, so that scenarios without channels keep theirs.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct MineChannels(pub Vec<Channel>);
+
+impl MineChannels {
+    /// Whether a mine of `mine_side` spares a unit of `unit_side` at a point: inside a channel of
+    /// the mine's side that the unit's side knows.
+    pub fn safe(&self, mine_side: u8, unit_side: u8, lat: f64, lon: f64) -> bool {
+        self.0.iter().any(|c| c.side == mine_side && c.known & (1 << unit_side) != 0 && c.contains(lat, lon))
+    }
+    /// Whether a point lies in a channel of `side` (no mine of that side is laid there).
+    pub fn in_lane(&self, side: u8, lat: f64, lon: f64) -> bool { self.0.iter().any(|c| c.side == side && c.contains(lat, lon)) }
 }
 
 /// A mine on the sea floor.
@@ -278,7 +325,7 @@ pub fn dipping(u: &Unit) -> bool { u.alt > 0.0 && u.alt <= DIP_ALT_MAX && u.spd 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: ResMut<NavalOps>, mut arsenals: ResMut<Arsenals>, models: Res<WeaponModels>,
                         sea: Res<SeaModels>, (fits, smodels): (Res<Fits>, Res<SensorModels>), ac: Res<Acoustics>, epoch: Res<Epoch>,
-                        (mut pending, mut log, mut ms, mut risk): (ResMut<PendingEffects>, ResMut<EngageLog>, ResMut<MineSettings>, ResMut<MineRisk>)) {
+                        (mut pending, mut log, mut ms, mut risk): (ResMut<PendingEffects>, ResMut<EngageLog>, ResMut<MineSettings>, ResMut<MineRisk>), ch: Res<MineChannels>) {
     if ops.quiet() { return; }
     let t = clock.tick;
     let seed = clock.seed;
@@ -298,7 +345,7 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
         let band = models.0.get(f.weapon as usize).map(|m| (m.range_min[0], m.range_min[1].max(m.range_min[0]))).unwrap_or((0.0, f64::INFINITY));
         // A moored mine needs water below its case, not a floor at the depth of a ground mine.
         let band = if moored > 0.0 { (moored + 5.0, 500.0) } else { band };
-        for mid in lay_field(o, &ac, &epoch, seed, t, f, band) {
+        for mid in lay_field(o, &ac, &epoch, seed, t, f, band, &ch) {
             if count > 1 { ms.counters.insert(mid, (count, 0, u32::MAX)); }
             if moored > 0.0 { ms.moored.insert(mid, moored); }
             if own_risk { risk.mines.insert(mid); }
@@ -325,7 +372,9 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
         if d <= lay.radius {
             // Drop a mine every MINE_SPACING metres where the floor suits it.
             let far = lay.last.is_none_or(|(a, b)| super::motion::distance(u.lat, u.lon, a, b) >= MINE_SPACING);
-            if far && let Some(water) = water_depth(&ac, &epoch, t, u.lat, u.lon) && water >= m.range_min[0] && water <= m.range_min[1].max(m.range_min[0]) {
+            // Point 25.3: nothing is dropped inside a channel of the layer's side.
+            let lane = !ch.0.is_empty() && ch.in_lane(u.side, u.lat, u.lon);
+            if far && !lane && let Some(water) = water_depth(&ac, &epoch, t, u.lat, u.lon) && water >= m.range_min[0] && water <= m.range_min[1].max(m.range_min[0]) {
                 let armed = Tick(t.0 + (ARM_DELAY_S / TICK_S) as u64);
                 let mid = o.add_mine(u.side, l.weapon, u.lat, u.lon, water, armed, uid);
                 if let Some(a) = arsenals.0.get_mut(&uid) {
@@ -370,6 +419,8 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
                 if dom & (SURFACE | SUBSURFACE) == 0 { continue; }
                 let dh = super::motion::distance(u.lat, u.lon, mine.lat, mine.lon);
                 if dh > reach { continue; }
+                // Point 25.3: a unit inside a channel of the mine's side that its side knows.
+                if !ch.0.is_empty() && ch.safe(mine.side, u.side, u.lat, u.lon) { continue; }
                 let len = length_of(u);
                 let keel = if dom == SUBSURFACE { (-u.alt).max(0.0) + 0.05 * len } else { DRAUGHT_RATIO * len };
                 // Point 3.9: a moored mine fires when a hull reaching down to its case passes over it.
@@ -574,10 +625,22 @@ impl super::Engine {
     }
     /// Point 3.9: ship counters and moored mines.
     pub fn mine_settings(&self) -> &MineSettings { self.world.resource::<MineSettings>() }
+    /// Point 25.3: declare a channel of `side` through its minefields: polyline (radians, at
+    /// least two points), full width (m, 50 to 5 000), other sides that know it (bit per side).
+    pub fn add_mine_channel(&mut self, side: u8, points: Vec<(f64, f64)>, width: f64, known: u32) -> Result<(), String> {
+        if points.len() < 2 { return Err("channel: at least two points".into()); }
+        if !(50.0..=5000.0).contains(&width) { return Err(format!("channel: width {width} m (50 to 5000)")); }
+        if side > 31 { return Err(format!("channel: side {side}")); }
+        self.world.resource_mut::<MineChannels>().0.push(Channel { side, points, width, known: known | 1 << side });
+        Ok(())
+    }
+    /// Point 25.3: the channels declared.
+    pub fn mine_channels(&self) -> &MineChannels { self.world.resource::<MineChannels>() }
 }
 
 /// Lay a minefield of the scenario: mines drawn in the circle where the floor suits the mine.
-fn lay_field(o: &mut NavalOps, ac: &Acoustics, epoch: &Epoch, seed: u64, t: Tick, f: Field, band: (f64, f64)) -> Vec<u32> {
+#[allow(clippy::too_many_arguments)]
+fn lay_field(o: &mut NavalOps, ac: &Acoustics, epoch: &Epoch, seed: u64, t: Tick, f: Field, band: (f64, f64), ch: &MineChannels) -> Vec<u32> {
     let mut ids = Vec::new();
     let mut placed = 0u32;
     let mut k = 0u64;
@@ -589,6 +652,8 @@ fn lay_field(o: &mut NavalOps, ac: &Acoustics, epoch: &Epoch, seed: u64, t: Tick
         let (la, lo) = super::motion::destination(f.lat, f.lon, a, r);
         let Some(w) = water_depth(ac, epoch, t, la, lo) else { continue };
         if w < band.0 || w > band.1 { continue; }
+        // Point 25.3: the channels of the field's side stay clear.
+        if !ch.0.is_empty() && ch.in_lane(f.side, la, lo) { continue; }
         ids.push(o.add_mine(f.side, f.weapon, la, lo, w, t, UnitId(u32::MAX)));
         placed += 1;
     }

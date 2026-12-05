@@ -499,6 +499,7 @@ impl Engine {
         world.insert_resource(navalops::NavalOps::default());
         world.insert_resource(navalops::MineSettings::default());
         world.insert_resource(navalops::MineRisk::default());
+        world.insert_resource(navalops::MineChannels::default());
         world.insert_resource(airtactics::AirTactics::default());
         world.insert_resource(airlog::AirLogistics::default());
         world.insert_resource(ends::Ends::default());
@@ -1984,6 +1985,15 @@ impl Engine {
                 f.add(u64::from_le_bytes(w));
             }
         }
+        // Channels through minefields (point 25.3), only once there is one.
+        let mc = self.world.resource::<navalops::MineChannels>();
+        if !mc.0.is_empty() {
+            for b in bincode::serialize(mc).expect("channels serialise").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
         // Air logistics (point 7.4), options and state only, once there is some.
         let al = self.world.resource::<airlog::AirLogistics>();
         if !al.state_empty() {
@@ -2101,3 +2111,5 @@ mod tests_m18;
 mod tests_m19;
 #[cfg(test)]
 mod tests_m21;
+#[cfg(test)]
+mod tests_m22n;

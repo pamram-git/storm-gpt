@@ -126,6 +126,9 @@ pub struct ScenarioFile {
     /// Minefields laid before the start (lot M11).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub minefield: Vec<MinefieldFileSpec>,
+    /// Channels through the minefields of a side (point 25.3, lot M22).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub mine_channel: Vec<MineChannelFileSpec>,
     /// Space (lot P11.2): switch, reference point, satellites added to or removed from a side.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub space: Option<SpaceFileSpec>,
@@ -487,6 +490,20 @@ pub struct MinefieldFileSpec {
     pub moored_depth_m: Option<f64>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub own_risk: bool,
+}
+
+/// A channel through the minefields of a side (point 25.3, lot M22): polyline of `points`
+/// ([lat, lon] in degrees, at least two), full width `width_m` (50 to 5 000 m); `known_by`: other
+/// sides that know it ("blue", "red"; the laying side always does). No mine of the side is laid
+/// inside it, and its mines spare the units inside it whose side knows it.
+#[derive(Debug, Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct MineChannelFileSpec {
+    pub side: String,
+    pub points: Vec<[f64; 2]>,
+    pub width_m: f64,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub known_by: Vec<String>,
 }
 
 /// End of the scenario (lot 131), every field optional, the first condition reached ending it:
@@ -1395,6 +1412,14 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         if let Some(d) = m.moored_depth_m && !(2.0..=50.0).contains(&d) { return Err(format!("minefield: moored_depth_m {d} (2 to 50)")); }
         if m.ship_count.is_some() || m.moored_depth_m.is_some() { e.set_minefield_options(m.ship_count.unwrap_or(0), m.moored_depth_m.unwrap_or(0.0)); }
         if m.own_risk { e.set_minefield_own_risk(true); }
+    }
+    // Channels through the minefields (point 25.3), before the fields are laid at the first second.
+    let channel_side = |s: &str| match s { "blue" | "bleu" => Ok(0u8), "red" | "rouge" => Ok(1u8), s => Err(format!("mine_channel: unknown side {s:?}")) };
+    for c in &f.mine_channel {
+        let side = channel_side(c.side.as_str())?;
+        let mut known = 0u32;
+        for k in &c.known_by { known |= 1 << channel_side(k.as_str())?; }
+        e.add_mine_channel(side, c.points.iter().map(|p| (p[0] * DEG, p[1] * DEG)).collect(), c.width_m, known)?;
     }
     // Magazines of the carriers (lot 123 ter).
     for u in f.unit.iter().filter(|u| !u.stock.is_empty()) {

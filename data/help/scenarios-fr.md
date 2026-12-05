@@ -441,10 +441,27 @@ own_risk = true         # mines dangereuses aussi pour leur propre camp (désact
 | Règle | Détail |
 |---|---|
 | Compteur | Chaque navire n'est compté qu'une fois par mine ; un passage de drague compte comme un navire |
-| Propre camp | Par défaut, les navires et sous-marins du camp poseur ne déclenchent jamais ses mines (chenaux supposés connus). Avec `own_risk = true`, ils les déclenchent comme ceux de l'adversaire : les chenaux ne sont pas modélisés, tout le champ est dangereux (lot M15) |
+| Propre camp | Par défaut, les navires et sous-marins du camp poseur ne déclenchent jamais ses mines (chenaux supposés connus). Avec `own_risk = true`, ils les déclenchent comme ceux de l'adversaire, sauf dans un chenal déclaré (`[[mine_channel]]`, ci-dessous) |
 | Mine à orin | Elle part au contact d'une coque qui descend jusqu'à elle (tirant d'eau d'un navire, étendue d'un sous-marin en plongée) ; elle demande au moins 5 m d'eau sous sa coque |
 | Chasse | Un chasseur de mines qui navigue à 6 nœuds au plus (3,1 m/s) détecte les mines et les neutralise une à une (inchangé) |
 | Dragage | Entre 6 et 10 nœuds, le chasseur file ses dragues : à moins de 100 m de sa route, il coupe les mines à orin (une chance sur deux par seconde) et fait partir les mines de fond dans moins de 60 m d'eau (trois chances sur dix par seconde), sans dommage pour lui |
 | Pose refusée | Un ordre de pose dans une zone dont le fond, au centre, ne convient pas à la mine est refusé |
 | Valeurs | Largeur, vitesses et chances du dragage sont des valeurs de jeu, à sourcer |
+
+**Chenaux** (point 25.3, lot M22). Un camp déclare des chenaux à travers ses champs : une ligne brisée et une largeur.
+
+```toml
+[[mine_channel]]
+side = "red"
+points = [[54.70, 19.10], [54.75, 19.20]]   # au moins deux points [lat, lon] en degrés
+width_m = 600                                # largeur totale, 50 à 5 000 m
+known_by = ["blue"]                          # facultatif : autres camps qui connaissent le chenal
+```
+
+| Règle | Détail |
+|---|---|
+| Pose | Aucune mine du camp n'est posée dans un de ses chenaux (champs du scénario et ordres de pose) |
+| Protection | Une mine épargne un navire ou un sous-marin qui se trouve dans un chenal de son camp poseur, si le camp de l'unité connaît ce chenal (le camp poseur le connaît toujours) ; une unité qui ne le connaît pas reste exposée aux mines des bords |
+| IA | En posant un champ défensif, l'IA laisse un chenal de 600 m le long de la route de ses propres navires |
+| Sauvegarde | Les chenaux ne sont pas encore enregistrés dans les sauvegardes (prochain format) |
 
