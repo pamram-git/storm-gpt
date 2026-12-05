@@ -54,7 +54,13 @@ def blocks(text):
             out.append("\n</div>\n")
             continue
         out.append(line)
-    return "\n".join(out)
+    # Markdown needs a blank line before a list that follows a paragraph line.
+    fixed = []
+    for line in out:
+        if re.match(r"^\s*(?:[-*]|\d+\.)\s", line) and fixed and fixed[-1].strip() and not re.match(r"^\s*(?:[-*]|\d+\.)\s", fixed[-1]) and not fixed[-1].lstrip().startswith(("|", "<")):
+            fixed.append("")
+        fixed.append(line)
+    return "\n".join(fixed)
 
 
 def fiche_rows(h):
