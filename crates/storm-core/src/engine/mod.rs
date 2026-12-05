@@ -512,6 +512,7 @@ impl Engine {
         world.insert_resource(airlog::AirLogistics::default());
         world.insert_resource(subreflex::SubReflex::default());
         world.insert_resource(flightplan::FlightPlans::default());
+        world.insert_resource(subreflex::SubHold::default());
         world.insert_resource(ends::Ends::default());
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(weapons::Attacks::default());
@@ -2026,6 +2027,15 @@ impl Engine {
                 let mut w = [0u8; 8];
                 w[..b.len()].copy_from_slice(b);
                 f.add(u64::from_le_bytes(w) ^ 26 << 56);
+            }
+        }
+        // Hold of the depth reflex (lot M25), once there is some.
+        let sh = self.world.resource::<subreflex::SubHold>();
+        if !sh.0.is_empty() {
+            for b in bincode::serialize(sh).expect("sub hold serialises").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w) ^ 25 << 56);
             }
         }
         // Air logistics (point 7.4), options and state only, once there is some.

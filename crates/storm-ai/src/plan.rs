@@ -337,7 +337,7 @@ impl Staff {
                 }
             } else if engaged {
                 self.deferred.insert(m.objective);
-                th.decisions.push((Level::Operational, msg("ai.attack_aborted", &[&m.name, &format!("{ratio:.1}"), &format!("{need:.1}")])));
+                th.decisions.push((Level::Operational, msg("ai.attack_aborted", &[&m.name, &format!("{ratio:.2}"), &format!("{need:.2}")])));
             } else if self.deferred.insert(m.objective) {
                 th.decisions.push((Level::Operational, msg("ai.attack_deferred", &[&m.name, &format!("{ratio:.1}"), &format!("{:.1}", tu.attack_ratio)])));
             }
