@@ -138,6 +138,26 @@ pub struct ScenarioFile {
     /// Air tactics (point 7.2): crank, notch, emission control by threat, attack profile.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub air_tactics: Vec<AirTacticsFileSpec>,
+    /// Air logistics (point 7.4, IA2.4): choice of the loadout, continuous patrols, refuelling.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub air_logistics: Vec<AirLogisticsFileSpec>,
+}
+
+/// One line of air logistics (point 7.4, IA2.4) for a side, each behaviour on (`true`) or off
+/// (`false`); a missing one keeps the default (`loadout` on, `relief` off, `aar` on). `loadout`:
+/// an aircraft rearming for a mission takes the published configuration that suits it;
+/// `relief`: continuous patrols (half the aircraft on station, the others relieve them before
+/// their bingo); `aar`: aircraft short of fuel refuel from a tanker on station.
+#[derive(Debug, Default, Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct AirLogisticsFileSpec {
+    pub side: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub loadout: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub relief: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub aar: Option<bool>,
 }
 
 /// One line of air tactics (point 7.2): for a side, or a unit of it when `unit` names one, each
@@ -654,6 +674,18 @@ pub struct MissionFileSpec {
     /// Series 1 (point 7.14): chosen time on target, in minutes from the start (strike and SEAD).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tot_min: Option<f64>,
+    /// Point 7.4 (IA2.4): air logistics of the mission, over its side's: choice of the loadout at
+    /// rearming (`auto_loadout`), continuous patrol (`continuous`), refuelling from tankers
+    /// (`refuel`); `loadout` imposes a published configuration (its key or part of its name) on
+    /// the aircraft of the mission whose platform has one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub auto_loadout: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub continuous: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub refuel: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub loadout: Option<String>,
 }
 
 /// A coordination group of a side with a chosen time on target (series 1, point 7.14): the
@@ -1095,6 +1127,8 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
     let f: ScenarioFile = toml::from_str(text).map_err(|e| format!("scenario: {e}"))?;
     let mut e = Engine::new(f.scenario.seed);
     let mut sensor_cache = BTreeMap::new();
+    // Point 7.4 (IA2.4): platforms whose published configurations are given to the engine.
+    let mut catalogs: std::collections::BTreeSet<usize> = std::collections::BTreeSet::new();
     // Starlink option (lot P11.6.d, decisions of P, 28/11/2026): with space on, only the blue
     // side's Starlink terminals work (covered everywhere: 53°, 70° and polar shells); without
     // the option every Starlink terminal keeps its link, as before. Read by models::fit_comms.
@@ -1248,6 +1282,21 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             models::fit_sensors(&mut e, base, &mut sensor_cache, id, p, emcon)?;
             let nation = unit_nation(p, u, side, &side_weights).map_err(|m| format!("unit {}: {m}", u.name))?;
             crate::arms::fit_weapons(&mut e, base, &mut sensor_cache, id, p, u.loadout.as_deref(), u.stores.as_deref(), nation.as_deref())?;
+            // Point 7.4 (IA2.4): the published configurations of an aircraft, for its rearming;
+            // those of other nations barred to it. A tanker gives fuel in the air.
+            if p.domain == Domain::Air {
+                let configs = base.physics.get(&p.key).map(|ph| ph.loadouts.clone()).unwrap_or_default();
+                if !configs.is_empty() {
+                    if !catalogs.contains(&idx) {
+                        let defs = crate::arms::loadout_catalog(&mut e, base, &mut sensor_cache, p);
+                        e.set_loadout_catalog(idx as u32, defs);
+                        catalogs.insert(idx);
+                    }
+                    let barred: Vec<u16> = configs.iter().enumerate().filter(|(_, l)| !base.loadout_allowed(&p.key, &l.key, nation.as_deref())).map(|(i, _)| i as u16).collect();
+                    e.bar_loadouts(id, barred);
+                }
+                if p.class == "tanker" { e.set_tanker(id, 0.0); }
+            }
             // Lot M12: a replenishment ship carries fuel for the others.
             if let Some(cargo) = p.fuel.as_ref().map(|f| f.value.iter().filter(|t| t.kind == storm_data::FuelKind::Cargo).map(|t| t.capacity).sum::<f64>()).filter(|c| *c > 0.0) {
                 e.set_cargo(id, cargo)?;
@@ -1437,6 +1486,9 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
                 "defense" | "défense" | "defend" => MissionKind::GroundDefend { zone: zone()? },
                 "freinage" | "delay" => { let fb = m.fallback.as_ref().ok_or_else(|| format!("{what}: fallback needed"))?.zone(); MissionKind::GroundDelay { zone: zone()?, fallback: (fb.lat, fb.lon) } }
                 "reconnaissance" | "recon" => MissionKind::Recon { zone: zone()? },
+                // Point 7.4 (IA2.4): airborne early warning and air-to-air refuelling racetracks.
+                "guet-aerien" | "guet-aérien" | "aew" => MissionKind::Aew { zone: zone()?, alt },
+                "ravitailleur" | "ravitaillement-en-vol" | "tanker" | "aar" => MissionKind::Tanker { zone: zone()?, alt },
                 x => return Err(format!("{what}: unknown kind {x:?}")),
             };
             let id = e.next_mission_id(side);
@@ -1444,6 +1496,25 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             if let Some(p) = m.zone.as_ref().and_then(|z| z.poly()) { e.set_mission_polygon(id, p); }
             ids.insert(m.name.as_str(), id);
             linked.push((id, m));
+            // Point 7.4 (IA2.4): air logistics of the mission.
+            {
+                use storm_core::engine::airlog as a;
+                for (k, v) in [(a::LOADOUT, m.auto_loadout), (a::RELIEF, m.continuous), (a::AAR, m.refuel)] {
+                    if let Some(on) = v { e.schedule(Tick(0), storm_core::engine::Command::SetAirLogistics { side, mission: Some(id), option: k as u8, on: Some(on) }); }
+                }
+                if let Some(n) = &m.loadout {
+                    let low = n.to_lowercase();
+                    let mut platforms: Vec<u32> = m.units.iter().filter_map(|u| by_name.get(u.as_str())).filter_map(|&x| e.unit(UnitId(x))).map(|u| u.platform).collect();
+                    platforms.sort_unstable();
+                    platforms.dedup();
+                    let mut found = false;
+                    for pf in platforms {
+                        let hit = e.air_logistics().catalog.get(&pf).and_then(|c| c.iter().position(|l| l.key == *n).or_else(|| c.iter().position(|l| l.name.to_lowercase().contains(&low))));
+                        if let Some(i) = hit { e.schedule(Tick(0), storm_core::engine::Command::SetMissionLoadout { id, platform: pf, loadout: Some(i as u16) }); found = true; }
+                    }
+                    if !found { return Err(format!("{what}: no aircraft of the mission has a published configuration matching {n:?}")); }
+                }
+            }
             for n in &m.units {
                 let uid = by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("{what}: no unit named {n:?}"))?;
                 let order = storm_core::engine::Command::AssignMission { unit: uid, mission: id };
@@ -1522,6 +1593,14 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         use storm_core::engine::airtactics as a;
         for (k, v) in [(a::CRANK, at.crank), (a::NOTCH, at.notch), (a::EMCON, at.emcon), (a::PROFILE, at.profile)] {
             if let Some(on) = v { e.schedule(Tick(0), Command::SetAirTactic { side, unit, tactic: k as u8, on: Some(on) }); }
+        }
+    }
+    // Point 7.4 (IA2.4): air logistics of the sides, applied at the start.
+    for al in &f.air_logistics {
+        let side = match al.side.as_str() { "blue" | "bleu" => 0u8, "red" | "rouge" => 1u8, s => return Err(format!("air_logistics: unknown side {s:?}")) };
+        use storm_core::engine::airlog as a;
+        for (k, v) in [(a::LOADOUT, al.loadout), (a::RELIEF, al.relief), (a::AAR, al.aar)] {
+            if let Some(on) = v { e.schedule(Tick(0), Command::SetAirLogistics { side, mission: None, option: k as u8, on: Some(on) }); }
         }
     }
     for pt in &f.planned_target {

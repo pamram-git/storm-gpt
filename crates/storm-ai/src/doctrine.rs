@@ -53,13 +53,42 @@ pub struct DoctrineParams {
     pub emcon_threat: bool,
     #[serde(default = "yes")]
     pub attack_profile: bool,
+    /// Point 7.4 (IA2.4): air logistics of the side, set at the commander's first call
+    /// (`Command::SetAirLogistics`): choice of the loadout at rearming, continuous patrols
+    /// (half the aircraft on station, the others relieving them), refuelling from tankers.
+    #[serde(default = "yes")]
+    pub auto_loadout: bool,
+    #[serde(default = "yes")]
+    pub continuous_cap: bool,
+    #[serde(default = "yes")]
+    pub air_refuel: bool,
+    /// An airborne early warning racetrack behind the main effort, `aew_standoff_km` from its
+    /// zone towards the bases, at `aew_alt` (m).
+    #[serde(default = "yes")]
+    pub aew: bool,
+    #[serde(default = "aew_standoff")]
+    pub aew_standoff_km: f64,
+    #[serde(default = "aew_alt")]
+    pub aew_alt: f64,
+    /// A tanker racetrack for each combat air patrol farther than `aar_far_km` from the bases,
+    /// at `tanker_alt` (m).
+    #[serde(default = "aar_far")]
+    pub aar_far_km: f64,
+    #[serde(default = "tanker_alt")]
+    pub tanker_alt: f64,
 }
 
 fn yes() -> bool { true }
+fn aew_standoff() -> f64 { 150.0 }
+fn aew_alt() -> f64 { 9_000.0 }
+fn aar_far() -> f64 { 300.0 }
+fn tanker_alt() -> f64 { 8_000.0 }
 
 impl DoctrineParams {
     /// Air tactics of the doctrine, in the order of `storm_core::engine::airtactics::NAMES`.
     pub fn air_tactics(&self) -> [bool; storm_core::engine::airtactics::TACTICS] { [self.crank, self.notch, self.emcon_threat, self.attack_profile] }
+    /// Air logistics of the doctrine, in the order of `storm_core::engine::airlog::NAMES`.
+    pub fn air_logistics(&self) -> [bool; storm_core::engine::airlog::OPTIONS] { [self.auto_loadout, self.continuous_cap, self.air_refuel] }
 }
 
 const NATO: &str = include_str!("../../../data/doctrines/otan.toml");

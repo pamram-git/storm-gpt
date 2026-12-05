@@ -243,6 +243,24 @@ fn fit_weapons_phys(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Op
     e.fit_weapons(unit, a)
 }
 
+/// Published configurations of an aircraft (lot P10.107) as launchers, for the choice of the
+/// loadout at rearming (point 7.4, IA2.4): one launcher per store, cycle and arcs as
+/// `fit_weapons_phys`; decoys left out (they stay on the aircraft whatever its configuration).
+pub fn loadout_catalog(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<u32>>, p: &Platform) -> Vec<storm_core::engine::airlog::LoadoutDef> {
+    let Some(ph) = base.physics.get(&p.key) else { return Vec::new() };
+    let decoy = |k: &str| base.weapon_physics.get(k).is_some_and(|w| matches!(w.class, Some(storm_data::WeaponClass::Chaff | storm_data::WeaponClass::Flare | storm_data::WeaponClass::AcousticDecoy)));
+    ph.loadouts.iter().map(|l| {
+        let launchers = l.items.iter().filter(|(w, n)| *n > 0 && !decoy(w)).filter_map(|(weapon, count)| {
+            let w = weapon_index(e, base, cache, weapon)?;
+            let rof = base.weapon_physics.get(weapon).and_then(|x| x.rate_of_fire.as_ref()).map(|r| r.value).filter(|r| *r > 0.0);
+            let cycle = rof.map(|r| 1.0 / r).unwrap_or(2.0);
+            let arcs = ph.stores.iter().find(|s| s.weapon == *weapon).map(|s| s.arcs).filter(|a| *a != 0).unwrap_or(u16::MAX);
+            Some(Launcher { weapon: w, ready: *count, capacity: *count, reserve: 0, cycle: ticks(cycle).max(1), reload: ticks(cycle).max(1), arcs, next: Tick(0), loading: None, salvo: None })
+        }).collect();
+        storm_core::engine::airlog::LoadoutDef { key: l.key.clone(), name: l.name.clone(), launchers }
+    }).collect()
+}
+
 /// Calibre (mm) of a heavy machine gun of the reconstructed base (12 to 15 mm, a gun), else None.
 pub fn heavy_mg_calibre(base: &Base, weapon: &str) -> Option<f64> {
     let w = base.weapons.iter().find(|w| w.key == weapon)?;

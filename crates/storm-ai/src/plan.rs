@@ -93,7 +93,12 @@ const LAUNCHERS_MAX: usize = 4;
 
 /// What kind of unit a friend is for planning.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Role { Fighter, Striker, Recon, Ship, Ground, Other }
+enum Role { Fighter, Striker, Recon, Ship, Ground, Other, Tanker, Aew }
+
+/// Point 7.4 (IA2.4): tankers and early warning aircraft are kept for their own missions.
+fn role_v(view: &SideView, f: &crate::situation::Friend, motion: Motion) -> Role {
+    if view.is_tanker(f.id) { Role::Tanker } else if view.is_aew(f.id) { Role::Aew } else { role(f, motion, view.sees_ground(f.id)) }
+}
 
 fn role(f: &crate::situation::Friend, motion: Motion, eyes: bool) -> Role {
     match motion {
@@ -245,7 +250,7 @@ impl Staff {
             // Lot P11.6.h: a drone whose satellite link is cut gets no mission.
             let mut c: Vec<(f64, UnitId)> = pool.iter().filter(|id| !taken.contains(id) && !(no_drones && view.gnss_drone(**id)) && !view.sat_cut(**id)).filter_map(|id| {
                 let f = friends.get(id)?;
-                (role(f, own[id].motion, view.sees_ground(*id)) == r && !matches!(own[id].task, Task::ReturnToBase)).then(|| (z.dist(f.lat, f.lon), *id))
+                (role_v(view, f, own[id].motion) == r && !matches!(own[id].task, Task::ReturnToBase)).then(|| (z.dist(f.lat, f.lon), *id))
             }).collect();
             c.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
             c.into_iter().take(n).map(|x| x.1).collect()
@@ -255,7 +260,7 @@ impl Staff {
             want.push((format!("cap:{}", m.objective), MissionKind::AirPatrol { zone: Zone { radius: m.zone.radius.max(30_000.0), ..m.zone }, alt: tu.d.cap_alt }, Vec::new(), tu.d.cap_size));
             let targets = sit.enemies_in(&around(&m.zone), m.domains & (SURFACE | LAND));
             // A complete plan waits until its escort can fly.
-            let fighters = free.iter().filter_map(|i| friends.get(i)).filter(|f| role(f, own[&f.id].motion, view.sees_ground(f.id)) == Role::Fighter).count();
+            let fighters = free.iter().filter_map(|i| friends.get(i)).filter(|f| role_v(view, f, own[&f.id].motion) == Role::Fighter).count();
             let escort_ready = !(tu.d.escort_strikes && enemy_air) || fighters >= tu.d.cap_size + tu.d.escort_size || self.tasks.contains_key(&format!("esc:{}", m.objective));
             if !targets.is_empty() && (escort_ready || !tu.complete_plans) {
                 let air_def = sit.threat(m.zone.lat, m.zone.lon, AIR) > 0;
@@ -285,6 +290,38 @@ impl Staff {
                 }
             }
         }
+        // ---- Point 7.4 (IA2.4): airborne early warning and tankers for the patrols far from home.
+        let homes: Vec<(f64, f64)> = own.values().filter(|u| matches!(u.motion, Motion::Air(_))).filter_map(|u| u.home.map(|(la, lo, _)| (la, lo))).collect();
+        let mut why: BTreeMap<String, (&str, Vec<String>)> = BTreeMap::new();
+        if !homes.is_empty() {
+            let n = homes.len() as f64;
+            let (hla, hlo) = (homes.iter().map(|h| h.0).sum::<f64>() / n, homes.iter().map(|h| h.1).sum::<f64>() / n);
+            let size = if tu.d.continuous_cap { 2 } else { 1 };
+            // A point `back` metres from a zone's centre towards the bases (never beyond them).
+            let toward_home = |z: &Zone, back: f64| -> Zone {
+                let (d, brg) = storm_core::engine::motion::distance_bearing(z.lat, z.lon, hla, hlo);
+                let (la, lo) = storm_core::engine::motion::move_by(z.lat, z.lon, brg, back.min(d));
+                Zone { lat: la, lon: lo, radius: 20_000.0 }
+            };
+            if tu.d.aew && own.keys().any(|id| view.is_aew(*id)) && let Some(m) = main {
+                let d = m.zone.dist(hla, hlo);
+                let z = toward_home(&m.zone, (m.zone.radius + tu.d.aew_standoff_km * 1000.0).min(0.8 * d));
+                let key = format!("aew:{}", m.objective);
+                why.insert(key.clone(), ("ai.aew_why", vec![m.name.clone(), format!("{:.0}", z.dist(m.zone.lat, m.zone.lon) / 1000.0)]));
+                want.push((key, MissionKind::Aew { zone: z, alt: tu.d.aew_alt }, Vec::new(), size));
+            }
+            if tu.d.air_refuel && own.keys().any(|id| view.is_tanker(*id)) {
+                let caps: Vec<(String, Zone)> = want.iter().filter(|w| w.0.starts_with("cap:")).filter_map(|w| w.1.zone().map(|z| (w.0[4..].to_string(), z))).collect();
+                for (obj, z) in caps {
+                    let d = z.dist(hla, hlo);
+                    if d <= tu.d.aar_far_km * 1000.0 { continue; }
+                    let track = toward_home(&z, (z.radius + 150_000.0).max(0.5 * d));
+                    let key = format!("aar:{obj}");
+                    why.insert(key.clone(), ("ai.aar_why", vec![format!("{:.0}", d / 1000.0), format!("{:.0}", tu.d.aar_far_km), format!("{:.0}", track.dist(hla, hlo) / 1000.0)]));
+                    want.push((key, MissionKind::Tanker { zone: track, alt: tu.d.tanker_alt }, Vec::new(), size));
+                }
+            }
+        }
         // ---- Reconnaissance of the defended zones and their approaches (uncertainty layer).
         for s in sectors.iter().filter(|s| s.domains & LAND != 0) {
             want.push((format!("rec:{}", s.objective), MissionKind::Recon { zone: Zone { radius: s.zone.radius + 15_000.0, ..s.zone } }, Vec::new(), 1));
@@ -296,7 +333,7 @@ impl Staff {
         // ---- Opportunities: an enemy ship seen within reach of a free striker.
         if tu.opportunities {
             for (e, _, _) in sit.enemies.iter().filter(|(e, _, _)| e.live && e.domain == SURFACE) {
-                let near = free.iter().filter_map(|i| friends.get(i)).any(|f| role(f, own[&f.id].motion, view.sees_ground(f.id)) == Role::Striker && dist(f.lat, f.lon, e.lat, e.lon) < 400_000.0);
+                let near = free.iter().filter_map(|i| friends.get(i)).any(|f| role_v(view, f, own[&f.id].motion) == Role::Striker && dist(f.lat, f.lon, e.lat, e.lon) < 400_000.0);
                 if near { want.push((format!("opp:{}", e.contact), MissionKind::Strike { zone: Zone { lat: e.lat, lon: e.lon, radius: 15_000.0 }, domains: SURFACE, alt: tu.d.strike_alt }, Vec::new(), 2)); }
             }
         }
@@ -386,7 +423,7 @@ impl Staff {
                 units.into_iter().filter(|u| free.contains(u) && !taken.contains(u)).collect()
             } else {
                 let r = match kind { MissionKind::AirPatrol { .. } | MissionKind::Escort { .. } => Role::Fighter, MissionKind::SeaPatrol { .. } => Role::Ship,
-                                     MissionKind::Recon { .. } => Role::Recon, _ => Role::Striker };
+                                     MissionKind::Recon { .. } => Role::Recon, MissionKind::Aew { .. } => Role::Aew, MissionKind::Tanker { .. } => Role::Tanker, _ => Role::Striker };
                 let z = if let MissionKind::Escort { .. } = kind { main.map_or(zone, |m| m.zone) } else { zone };
                 // GNSS jamming known over the zone (lot P11.5, end): drones stay out; a strike in the
                 // zone of full effect gets one aircraft more, its satellite-guided weapons being less
@@ -424,6 +461,11 @@ impl Staff {
                     None => msg("ai.mission_new", &[&name, &n]),
                 }));
                 if let Some(k) = gnss_note.filter(|k| !k.is_empty()) { th.decisions.push((Level::Operational, msg(k, &[&name]))); }
+                if let Some((k, args)) = why.get(&key) {
+                    let mut a: Vec<&dyn std::fmt::Display> = vec![&name];
+                    for x in args { a.push(x); }
+                    th.decisions.push((Level::Operational, msg(k, &a)));
+                }
             }
             // ---- Links (point 7.4), set at the headquarters in the same second as the mission.
             let name_of = |m: u32| names.get(&m).cloned().or_else(|| missions.get(&m).map(|x| x.name.clone())).unwrap_or_default();
