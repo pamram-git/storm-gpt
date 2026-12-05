@@ -87,7 +87,7 @@ artillery_preparation = true
 artillery_prep_min = 10.0
 # Counter-battery on the enemy artillery located and identified (a priority of NATO fire support).
 artillery_counter_battery = true
-# Lot M25 (point 7.9, H to be validated by P): an attack under way is kept while its force ratio
+# Lot M25 (point 7.9, validated by P on 05/12/2026): an attack under way is kept while its force ratio
 # stays above this share of attack_ratio; an offensive is called off sooner (methodical).
 attack_hold_share = 0.6
 # Lot M25 (H to be validated by P): a main effort is kept at least this long after it was chosen (min), methodical.

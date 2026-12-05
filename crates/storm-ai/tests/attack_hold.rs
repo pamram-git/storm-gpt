@@ -55,11 +55,11 @@ fn log(e: &Engine) -> String { e.decisions().iter().map(|d| format!("{:>6} {}", 
 #[test]
 fn an_attack_under_way_holds_above_the_threshold_and_stops_below() {
     // Launched on an empty picture; then estimated at 2.0: under the 2.1 needed to launch (the
-    // attack was called off before lot M25), above the 0.84 that keeps it.
+    // attack was called off before lot M25), above the 0.63 that keeps it (point 26.30: 0.3 of the ratio).
     let held = run(3);
     assert!(!has(&held, "@ai.attack_aborted") && !has(&held, "@ai.mission_cancelled"), "{}", log(&held));
-    // 3 against 8: called off.
-    let off = run(8);
+    // 3 against 12: called off.
+    let off = run(12);
     assert!(has(&off, "@ai.attack_aborted|"), "{}", log(&off));
 }
 
