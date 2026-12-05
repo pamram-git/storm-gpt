@@ -25,6 +25,10 @@ VOLUMES = {
 }
 # Picture shown at the head of a chapter, by the first digit(s) of the file name.
 OPENERS = {"2": "air.webp", "3": "mer.webp", "4": "terre.webp", "5": "ge.webp", "7": "espace.webp", "8": "cmd.webp", "9": "geo.webp"}
+# Domain labels of the table of contents, by the first digit of the chapter number.
+GROUPS = {"vol2": {"2": "Aérien", "3": "Naval et sous-marin", "4": "Terrestre", "5": "Capteurs",
+                   "6": "Engagements", "7": "Espace", "8": "Réseaux et guerre électronique",
+                   "9": "Géopolitique et cyber"}}
 MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
           "septembre", "octobre", "novembre", "décembre"]
 
@@ -93,8 +97,12 @@ def build(vol, out, date):
         for tok in md.toc_tokens:
             toc.append(tok)
     title, subtitle = VOLUMES[vol]
-    nav = []
+    nav, group = [], None
     for t in toc:
+        g = GROUPS.get(vol, {}).get(t["name"][:1])
+        if g and g != group:
+            nav.append(f'<li class="grp">{g}</li>')
+            group = g
         nav.append(f'<li><a href="#{t["id"]}">{t["name"]}</a>')
         if t["children"]:
             nav.append("<ul>" + "".join(f'<li><a href="#{c["id"]}">{c["name"]}</a></li>' for c in t["children"]) + "</ul>")
@@ -161,7 +169,7 @@ nav.toc{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);
 nav.toc .h{font:400 .8rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin:0 0 10px}
 nav.toc ul{list-style:none;margin:0;padding:0}nav.toc li{margin:3px 0}
 nav.toc>ul>li>a{font-weight:600;color:var(--ink)}
-nav.toc ul ul{margin:2px 0 8px 12px;border-left:1px solid var(--line);padding-left:10px}
+nav.toc ul ul{display:none;margin:2px 0 8px 12px;border-left:1px solid var(--line);padding-left:10px}nav.toc li.open>ul{display:block}nav.toc li.grp{font:400 .68rem var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
 nav.toc ul ul a{color:var(--muted)}nav.toc a.on{color:var(--amber)}
 main{max-width:900px}
 /* text */
@@ -215,7 +223,7 @@ footer{margin-top:60px;padding-top:14px;border-top:1px solid var(--line);font-si
   try{const t=localStorage.getItem('storm-manual-theme');if(t)set(t)}catch(e){}
   b.addEventListener('click',()=>set(r.dataset.theme==='dark'?'light':'dark'));
   const links=[...document.querySelectorAll('nav.toc a')],map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=map.get(e.target.id);if(a)a.classList.add('on')}}),{rootMargin:'0px 0px -75% 0px'});
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=map.get(e.target.id);if(a){a.classList.add('on');document.querySelectorAll('nav.toc li.open').forEach(l=>l.classList.remove('open'));let li=a.closest('nav.toc>ul>li');if(li)li.classList.add('open')}}}),{rootMargin:'0px 0px -75% 0px'});
   document.querySelectorAll('main h2[id],main h3[id]').forEach(h=>io.observe(h));
 })();
 </script>

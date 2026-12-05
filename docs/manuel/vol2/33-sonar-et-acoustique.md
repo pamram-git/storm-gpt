@@ -18,7 +18,7 @@ L'excès de signal est converti en probabilité de détection par une courbe en 
 | +7 dB | ≈ 90 % |
 | +15 dB | ≈ 99 % |
 
-Un tirage décide de la détection. Le passif ne donne qu'un **relèvement** ; l'actif donne une **position**. Le sonar seul ne classe pas la cible : un contact sonar reste « détecté » tant qu'un autre capteur ne l'a pas classé ou identifié.
+Un tirage décide de la détection. Le passif ne donne qu'un **relèvement** ; l'actif donne une **position**. Le classement du contact suit la règle commune à tous les capteurs : il est classé après trois détections, quel que soit le capteur (voir 5.4.5).
 
 Le passif teste plusieurs bandes de fréquence et retient la meilleure : très basses fréquences (200 Hz), basses (3 kHz), moyennes (7,5 kHz), hautes (20 kHz). Chaque type d'antenne n'écoute que certaines bandes (3.3.4).
 
