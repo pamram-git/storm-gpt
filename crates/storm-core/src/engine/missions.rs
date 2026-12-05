@@ -352,6 +352,12 @@ impl Plans {
 
 /// Speeds of the missions (m/s): fast transit of aircraft, cruise of ships, patrol of submarine hunters.
 pub const AIR_TRANSIT: f64 = 250.0;
+
+/// Turning points of the racetrack of a standing air mission (patrol, sweep, early warning,
+/// tanker): across the zone, north-west (`leg.wp` 0) to south-east (1), at 60 % of its radius.
+pub fn racetrack(zone: &Zone) -> ((f64, f64), (f64, f64)) {
+    (zone.at(math::PI * 1.75, zone.radius * 0.6), zone.at(math::PI * 0.75, zone.radius * 0.6))
+}
 const AIR_PATROL: f64 = 220.0;
 const SEA_CRUISE: f64 = 9.0;
 const ASW_SPEED: f64 = 5.0;
@@ -835,6 +841,16 @@ impl Engine {
         Some(chosen.unwrap_or(Tick(t.0 + (need / crate::time::TICK_S).round() as u64)))
     }
 
+    /// Height ordered to a unit of a strike or SEAD whose aircraft fly at `alt` (point 26.20):
+    /// `alt` for an aircraft, the launch depth for a submarine, none for a ship or a vehicle.
+    fn strike_height(&self, u: &Unit, alt: f64) -> Option<f64> {
+        match u.motion {
+            Motion::Air(_) => Some(alt),
+            Motion::Sea(i) if self.sea_model(i).is_some_and(|m| m.submarine) => Some(super::subreflex::LAUNCH_DEPTH),
+            _ => None,
+        }
+    }
+
     /// One aircraft, ship or submarine of a mission.
     fn steer(&self, m: &MissionRec, u: &Unit, leg: &mut Leg, t: Tick, out: &mut Vec<Command>) {
         let air = matches!(u.motion, Motion::Air(_));
@@ -862,9 +878,23 @@ impl Engine {
                 if leg.stage == 0 { leg.stage = 1; leg.since = t; leg.wp = 0; }
                 if sweep && t.0.saturating_sub(leg.since.0) >= 20 * 60 * 100 { out.push(Command::ReturnToBase { unit: u.id }); leg.stage = 2; return; }
                 // Racetrack across the zone, north-west to south-east.
-                let (a, b) = (zone.at(math::PI * 1.75, zone.radius * 0.6), zone.at(math::PI * 0.75, zone.radius * 0.6));
+                let (a, b) = racetrack(zone);
                 let (wl, wo) = if leg.wp == 0 { a } else { b };
                 let near = super::motion::distance(u.lat, u.lon, wl, wo) < WP_REACHED;
+                // Point 26.20: a tanker with receivers in contact holds its heading rather than
+                // turn at the end of its racetrack, up to `airlog::TANKER_STRETCH` beyond its zone;
+                // then (or once they are gone) it takes its racetrack up again.
+                if matches!(m.kind, MissionKind::Tanker { .. }) {
+                    let towing = self.world.resource::<super::airlog::AirLogistics>().towing(u.id) && zone.dist(u.lat, u.lon) < zone.radius + super::airlog::TANKER_STRETCH;
+                    if towing {
+                        // Straight on from its present heading (a turn under way stops there).
+                        let (l, o) = super::motion::destination(u.lat, u.lon, u.hdg, 20_000.0);
+                        go(out, l, o, AIR_PATROL.min(u.max_speed));
+                        return;
+                    }
+                    let on_track = matches!(u.task, Task::Goto { lat, lon, .. } if lat == wl && lon == wo || (lat, lon) == if leg.wp == 0 { b } else { a });
+                    if !near && !on_track { go(out, wl, wo, AIR_PATROL.min(u.max_speed)); return; }
+                }
                 if near { leg.wp = 1 - leg.wp.min(1); }
                 if near || u.task == Task::Idle || !matches!(u.task, Task::Goto { .. }) { let (wl, wo) = if leg.wp == 0 { a } else { b }; go(out, wl, wo, AIR_PATROL.min(u.max_speed)); }
             }
@@ -876,7 +906,10 @@ impl Engine {
                 };
                 let left = self.rounds_for(u.id, domains);
                 if leg.stage == 0 {
-                    out.push(Command::SetAltitude { unit: u.id, alt });
+                    // Point 26.20: the mission's altitude is for its aircraft; a submarine goes to
+                    // its launch depth (the depth reflex then keeps it, `subreflex`), a ship keeps
+                    // the surface.
+                    if let Some(h) = self.strike_height(u, alt) { out.push(Command::SetAltitude { unit: u.id, alt: h }); }
                     out.push(Command::SetRoe { unit: u.id, level: super::weapons::RoeLevel::Free });
                     go(out, zone.lat, zone.lon, if air { AIR_TRANSIT } else { SEA_CRUISE });
                     leg.stage = 1; leg.since = t; leg.rounds = left;

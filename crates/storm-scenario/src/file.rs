@@ -718,6 +718,10 @@ pub struct MissionFileSpec {
     pub continuous: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub refuel: Option<bool>,
+    /// Point 26.20: relief of the continuous patrol by an aircraft of the base with no mission
+    /// (`relief_pool` of `[[air_logistics]]`, for this mission only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub relief_pool: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub loadout: Option<String>,
 }
@@ -1545,7 +1549,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             // Point 7.4 (IA2.4): air logistics of the mission.
             {
                 use storm_core::engine::airlog as a;
-                for (k, v) in [(a::LOADOUT, m.auto_loadout), (a::RELIEF, m.continuous), (a::AAR, m.refuel)] {
+                for (k, v) in [(a::LOADOUT, m.auto_loadout), (a::RELIEF, m.continuous), (a::AAR, m.refuel), (a::POOL, m.relief_pool)] {
                     if let Some(on) = v { e.schedule(Tick(0), storm_core::engine::Command::SetAirLogistics { side, mission: Some(id), option: k as u8, on: Some(on) }); }
                 }
                 if let Some(n) = &m.loadout {

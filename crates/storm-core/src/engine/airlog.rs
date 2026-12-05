@@ -46,10 +46,23 @@
 //!   its side, when its mission allows refuelling (or its side, outside a mission), the tanker
 //!   can give `AAR_MIN` and it reaches it with `DIVERT_RESERVE` of its tanks; once full it goes
 //!   home again.
+//!   Join-up (point 26.20): the receiver flies an intercept course on the point where its
+//!   tanker will be when it gets there, the tanker going back and forth on its racetrack
+//!   (`missions::racetrack`, turns not modelled, H), at transit speed, then within `AAR_NEAR` at
+//!   the tanker's speed plus an overtaking speed proportional to the gap (`AAR_CLOSE_S`, between
+//!   30 m/s and `AAR_OVERTAKE`); once in contact it keeps its place by the tanker until it is
+//!   `AAR_BREAK` away (it may overshoot while it turns into formation), fuel flowing within
+//!   `AAR_CONTACT` only, and holds its wing pod by steering parallel to the tanker, closing the
+//!   along-track gap by speed (up to 40 m/s slower than the tanker when ahead of its place);
+//!   the tanker holds its heading while a receiver is in contact rather than turn at the end of
+//!   its racetrack, up to `TANKER_STRETCH` beyond its zone. (Before: aim at the tanker's
+//!   heading two minutes ahead, contact lost beyond 3 km; about 40 min to refuel in the test of
+//!   the way home, under 15 min now.)
 //! - **Airborne early warning** (`MissionKind::Aew`): an early warning aircraft flies a racetrack
 //!   over the zone, radar on, relieved as a patrol when the mission asks for it.
 //!
 //! Hypotheses (H): `RECONFIG_S`, `RELIEF_MARGIN_S`, `station_size`, `AAR_RATE`, `AAR_CONTACT`,
+//! `AAR_BREAK`, `AAR_OVERTAKE`, `AAR_CLOSE_S`, `AAR_NEAR`, `TANKER_STRETCH`, the straight racetrack legs of the join-up,
 //! `AAR_MAX_DIVERT`, `AAR_RESERVE`, `POOL_READY_S`, `HOME_SHORT`, `DIVERT_RESERVE`, `AAR_TIMEOUT_S`, `AAR_MIN`, `TANKER_KEEP`, `AAR_FULL`, `AAR_POD_BEARING`, the
 //! compatibility of every receiver with every tanker, the scores of the
 //! configurations (`score`), the defaults (`DEFAULTS`).
@@ -95,6 +108,19 @@ pub const AAR_POINTS: usize = 2;
 const AAR_POD_BEARING: f64 = 20.0 * core::f64::consts::PI / 180.0;
 /// A receiver within this distance of its tanker is in contact (m, H).
 pub const AAR_CONTACT: f64 = 3000.0;
+/// A receiver in contact keeps its place by the tanker until it is this far (m, H, point 26.20):
+/// it may overshoot while it turns into formation; fuel flows only within `AAR_CONTACT`.
+pub const AAR_BREAK: f64 = 15_000.0;
+/// Most overtaking speed of a receiver closing on its tanker (m/s, H): proportional to the gap
+/// (`AAR_CLOSE_S` seconds to close it), at least 30 m/s until the contact.
+pub const AAR_OVERTAKE: f64 = 80.0;
+pub const AAR_CLOSE_S: f64 = 250.0;
+/// Within this distance of its tanker a receiver closes at the tanker's speed plus its
+/// overtaking speed, farther at transit speed (m, H).
+pub const AAR_NEAR: f64 = 20_000.0;
+/// A tanker with receivers in contact holds its heading rather than turn at the end of its
+/// racetrack, up to this distance beyond its zone (m, H, point 26.20).
+pub const TANKER_STRETCH: f64 = 40_000.0;
 /// Farthest a tanker is sought (m, H).
 pub const AAR_MAX_DIVERT: f64 = 400_000.0;
 /// Share of its tanks a receiver must still have when it reaches the tanker (H).
@@ -212,6 +238,9 @@ impl AirLogistics {
     }
 
     pub fn refuelling(&self, id: UnitId) -> bool { self.refuel.contains_key(&id) }
+
+    /// Whether a tanker has a receiver in contact (point 26.20).
+    pub fn towing(&self, tanker: UnitId) -> bool { self.refuel.values().any(|r| r.contact && r.tanker == tanker) }
 }
 
 /// Score of a load (weapon model, rounds) for a mission (H), compared as a tuple; None when the
@@ -733,12 +762,13 @@ impl Engine {
             let (u, k) = (u.expect("checked"), k.expect("checked"));
             let d = super::motion::distance(u.lat, u.lon, k.lat, k.lon);
             let free = busy.get(&r.tanker).is_none_or(|v| v.contains(&uid) || v.len() < AAR_POINTS);
-            if d <= AAR_CONTACT && free {
+            if (d <= AAR_CONTACT || (r.contact && d <= AAR_BREAK)) && free {
                 if !r.contact { r.contact = true; busy.entry(r.tanker).or_default().push(uid); }
                 let Motion::Air(i) = u.motion else { continue };
                 let Some(m) = models.get(i as usize) else { continue };
                 let rate = self.world.resource::<AirLogistics>().tankers.get(&r.tanker).copied().unwrap_or(AAR_RATE);
-                let kg = (rate * 100.0 * TICK_S).min((m.fuel_max - u.fuel).max(0.0)).min(self.transferable(&k));
+                // Fuel flows within `AAR_CONTACT` only (point 26.20).
+                let kg = if d <= AAR_CONTACT { (rate * 100.0 * TICK_S).min((m.fuel_max - u.fuel).max(0.0)).min(self.transferable(&k)) } else { 0.0 };
                 if let Some(&e) = self.index.get(&uid) && let Some(mut x) = self.world.get_mut::<Unit>(e) { x.fuel += kg; }
                 if let Some(&e) = self.index.get(&r.tanker) && let Some(mut x) = self.world.get_mut::<Unit>(e) { x.fuel -= kg; }
                 r.received += kg;
@@ -753,19 +783,61 @@ impl Engine {
                 // for the first receiver in contact, right for the second, at its speed.
                 let slot = busy.get(&r.tanker).and_then(|v| v.iter().position(|x| *x == uid)).unwrap_or(0);
                 let side_off = if slot == 0 { -AAR_POD_BEARING } else { AAR_POD_BEARING };
-                let (la, lo) = super::motion::destination(k.lat, k.lon, k.hdg + side_off, 500.0);
-                self.exec(t, Command::Goto { unit: uid, lat: la, lon: lo, speed: k.spd.max(1.0) });
+                // Point 26.20: the pod point a few seconds ahead, closing the gap by speed.
+                let (pl, pn) = self.tanker_ahead(&k, 5.0);
+                let (la, lo) = super::motion::destination(pl, pn, k.hdg + side_off, 500.0);
+                // Steer on a point 2 km ahead of the pod point, parallel to the tanker, and close
+                // the along-track gap by speed (slower than the tanker when ahead of the pod).
+                let (gap, brg) = super::motion::distance_bearing(u.lat, u.lon, la, lo);
+                let along = gap * crate::math::cos(brg - k.hdg);
+                let (ga, gn) = if gap > AAR_CONTACT { (la, lo) } else { super::motion::destination(la, lo, k.hdg, 2000.0) };
+                let spd = (k.spd + (along / 8.0).clamp(-40.0, AAR_OVERTAKE)).min(u.max_speed).max(1.0);
+                self.exec(t, Command::Goto { unit: uid, lat: ga, lon: gn, speed: spd });
             } else {
-                if r.contact && d > AAR_CONTACT { r.contact = false; if let Some(v) = busy.get_mut(&r.tanker) { v.retain(|x| *x != uid); } }
-                // Join-up: aim where the tanker will be, at transit speed (slower once close).
-                let lead = (d / AIR_TRANSIT).min(120.0);
-                let (la, lo) = super::motion::destination(k.lat, k.lon, k.hdg, k.spd * lead);
-                let spd = if d < 20_000.0 { (k.spd + 60.0).min(u.max_speed) } else { AIR_TRANSIT.min(u.max_speed) };
+                if r.contact { r.contact = false; if let Some(v) = busy.get_mut(&r.tanker) { v.retain(|x| *x != uid); } }
+                // Join-up (point 26.20): intercept course on the tanker's racetrack.
+                let spd = if d < AAR_NEAR { (k.spd + (d / AAR_CLOSE_S).clamp(30.0, AAR_OVERTAKE)).min(u.max_speed) } else { AIR_TRANSIT.min(u.max_speed) };
+                let (la, lo) = self.intercept(&u, &k, spd);
                 self.exec(t, Command::Goto { unit: uid, lat: la, lon: lo, speed: spd });
             }
             if (u.cmd_alt - k.alt).abs() > 50.0 { self.exec(t, Command::SetAltitude { unit: uid, alt: k.alt }); }
             if let Some(x) = self.world.resource_mut::<AirLogistics>().refuel.get_mut(&uid) { *x = r; }
         }
+    }
+
+    /// Where tanker `k` will be in `dt` seconds (point 26.20): along its racetrack, back and forth
+    /// between its two turning points (turns not modelled, H), when it flies one; else straight on.
+    fn tanker_ahead(&self, k: &Unit, dt: f64) -> (f64, f64) {
+        let mut left = k.spd.max(1.0) * dt.max(0.0);
+        let track = self.mission_of(k.id).and_then(|m| self.missions().get(&m)).and_then(|m| match m.kind {
+            MissionKind::Tanker { zone, .. } => m.legs.get(&k.id).filter(|l| l.stage == 1).map(|l| (super::missions::racetrack(&zone), l.wp.min(1))),
+            _ => None,
+        });
+        let towing = self.world.resource::<AirLogistics>().towing(k.id);
+        let Some(((a, b), wp)) = track.filter(|_| !towing) else { return super::motion::destination(k.lat, k.lon, k.hdg, left) };
+        let (mut p, mut w) = ((k.lat, k.lon), wp);
+        for _ in 0..16 {
+            let to = if w == 0 { a } else { b };
+            let (d, brg) = super::motion::distance_bearing(p.0, p.1, to.0, to.1);
+            if left <= d { return super::motion::destination(p.0, p.1, brg, left); }
+            left -= d;
+            p = to;
+            w = 1 - w;
+        }
+        p
+    }
+
+    /// Intercept point of a receiver flying at `v` on its tanker (fixed point of the time to get
+    /// there and the tanker's position then, a few iterations).
+    fn intercept(&self, u: &Unit, k: &Unit, v: f64) -> (f64, f64) {
+        let v = v.max(1.0);
+        let mut dt = super::motion::distance(u.lat, u.lon, k.lat, k.lon) / v;
+        let mut p = (k.lat, k.lon);
+        for _ in 0..6 {
+            p = self.tanker_ahead(k, dt);
+            dt = super::motion::distance(u.lat, u.lon, p.0, p.1) / v;
+        }
+        p
     }
 
     /// After refuelling, the aircraft takes its mission up again at the mission's altitude.
