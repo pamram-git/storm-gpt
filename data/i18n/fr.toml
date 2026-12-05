@@ -880,6 +880,7 @@
 "btn.periscope" = "périscope"
 "btn.deepest" = "max"
 "card.seabed_limit" = "limitée par le fond : {0} (fond {1})"
+"card.group_seabed_limit" = "limitée par le fond sous {0} : {1} (fond {2})"
 "table.air_alt" = "Altitude (avions)"
 "table.sub_depth" = "Immersion (sous-marins)"
 "card.route" = "Itinéraire"

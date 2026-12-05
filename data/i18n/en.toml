@@ -880,6 +880,7 @@
 "btn.periscope" = "periscope"
 "btn.deepest" = "max"
 "card.seabed_limit" = "limited by the sea floor: {0} (floor {1})"
+"card.group_seabed_limit" = "limited by the sea floor under {0}: {1} (floor {2})"
 "table.air_alt" = "Altitude (aircraft)"
 "table.sub_depth" = "Depth (submarines)"
 "card.route" = "Route"
