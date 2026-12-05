@@ -207,7 +207,7 @@ i[data-t],i.stamp{font-style:normal}
   repeating-linear-gradient(90deg,#e9e3d5 0 2px,#d6cfbf 2px 3px)}
 .topface i{position:absolute;top:calc(var(--y));left:calc(100% - 9px);width:9px;height:26px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
 /* Spine dressing */
-.lab{position:absolute;left:16px;right:16px;top:22px;bottom:118px;background:linear-gradient(180deg,#f4efe3,#e6dfcf);border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),0 1px 0 rgba(255,255,255,.2),inset 0 0 22px rgba(120,100,60,.18);color:#1a1d21;display:flex;flex-direction:column;align-items:center;padding:12px 8px 10px;overflow:hidden}
+.lab{position:absolute;left:16px;right:16px;top:22px;bottom:118px;background:var(--paper-tex),radial-gradient(ellipse 120% 80% at 40% 30%,#e6dcc6,#d3c6aa 75%,#c4b594);border-radius:1px;box-shadow:inset 0 0 0 1px rgba(60,45,20,.28),0 1px 0 rgba(255,255,255,.15),inset 0 0 18px rgba(90,70,30,.35),inset 0 -6px 10px rgba(90,70,30,.18);color:#1a1d21;display:flex;flex-direction:column;align-items:center;padding:12px 8px 10px;overflow:hidden}
 .lab .eng{font:400 8.5px/1 Michroma;letter-spacing:.16em;color:#4a4f55}
 .lab .band{width:100%;height:5px;background:var(--base);margin:9px 0 10px}
 .lab .vn{font:400 10px/1 Michroma;letter-spacing:.18em;color:#555}
@@ -228,7 +228,7 @@ i[data-t],i.stamp{font-style:normal}
 @keyframes pop{from{transform:scale(.94) translateY(20px);opacity:0}}
 .fcover{position:relative;border-radius:8px 0 0 8px;overflow:hidden;background:linear-gradient(105deg,rgba(255,255,255,.12),rgba(255,255,255,0) 35%,rgba(0,0,0,.35)),var(--grain),var(--base);padding:34px 30px;display:flex;flex-direction:column;color:#fff}
 .fcover:after{content:"";position:absolute;right:0;top:0;bottom:0;width:22px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.55))}
-.fcover .plate{background:linear-gradient(180deg,#f4efe3,#e4dccb);color:#1b1e22;border-radius:3px;padding:26px 24px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),0 6px 16px rgba(0,0,0,.35)}
+.fcover .plate{background:var(--paper-tex),radial-gradient(ellipse 120% 90% at 40% 30%,#e6dcc6,#d3c6aa 80%,#c4b594);color:#1b1e22;border-radius:3px;padding:26px 24px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),0 6px 16px rgba(0,0,0,.35)}
 .fcover .plate .eng{font:400 11px Michroma;letter-spacing:.2em;color:#4a4f55}
 .fcover .plate .band{height:6px;background:var(--base);margin:14px 0}
 .fcover .plate .vn{font:400 12px Michroma;letter-spacing:.2em;color:#555}
@@ -328,6 +328,8 @@ let L='en';try{const s=localStorage.getItem('storm-help-lang');if(s==='fr'||s===
 const t=k=>T[L][k];
 const grain="url(\"data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>')+"\")";
 document.documentElement.style.setProperty('--grain',grain);
+const paper="url(\"data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><filter id="f"><feTurbulence type="fractalNoise" baseFrequency=".035 .6" numOctaves="3" seed="7" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .14  0 0 0 .22 0"/></filter><filter id="g"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .22  0 0 0 0 .1  0 0 0 .16 0"/></filter><filter id="s"><feTurbulence type="fractalNoise" baseFrequency=".0125" numOctaves="2" seed="11" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .15  0 0 0 .5 -.18"/></filter><rect width="100%" height="100%" filter="url(#s)"/><rect width="100%" height="100%" filter="url(#f)"/><rect width="100%" height="100%" filter="url(#g)"/></svg>')+"\")";
+document.documentElement.style.setProperty('--paper-tex',paper);
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const V=n=>D.vols[n-1];
 const vt=v=>L==='en'?v.title_en:v.title, vl=v=>L==='en'?v.line_en:v.line, st=()=>L==='en'?D.stamp_en:D.stamp;
