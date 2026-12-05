@@ -62,3 +62,13 @@ replenish_at_sea = true
 dipping_sonar = true
 # Two escorts per transport under way (close escort of the supply lines of the bastion).
 convoy_escorts = 2
+# Lot M23 (point 7.5, artillery part, hypotheses H to be validated by P): field and rocket
+# artillery of the AI, given the player's attack order. Fires engage an enemy closing on a friendly
+# ground unit already at 5 km (fire destruction of the enemy before the contact, massed fires).
+artillery_support = true
+artillery_support_km = 5.0
+# Long fire preparation of the attack (30 min, the classic artillery preparation of the offensive).
+artillery_preparation = true
+artillery_prep_min = 30.0
+# Counter-battery on the enemy artillery located and identified.
+artillery_counter_battery = true

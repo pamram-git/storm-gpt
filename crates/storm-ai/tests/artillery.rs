@@ -243,8 +243,8 @@ fn the_preparation_follows_its_switch_and_window() {
     assert_eq!(would_order_for(&w, &[id], |_| {}).orders.len(), 1);
     assert!(would_order_for(&w, &[], |_| {}).orders.is_empty(), "a mission of the scenario, not the commander's");
     assert!(would_order_for(&w, &[id], |t| t.d.artillery_preparation = false).orders.is_empty());
-    // Past the window.
-    w.run_s(16 * 60);
+    // Past the window of the doctrine.
+    w.run_s((storm_ai::doctrine::params(Doctrine::Russia).artillery_prep_min * 60.0) as u64 + 60);
     assert!(w.e.picture(1).track_of(UnitId(50)).is_some());
     assert!(would_order_for(&w, &[id], |_| {}).orders.is_empty());
 }
@@ -297,4 +297,26 @@ fn no_counter_battery_on_other_units_nor_when_switched_off() {
     arty.run_s(30);
     assert_eq!(would_order(&arty, |_| {}).orders.len(), 1);
     assert!(would_order(&arty, |t| t.d.artillery_counter_battery = false).orders.is_empty());
+}
+
+// ---- Step 5: honesty ----
+
+/// An enemy battery never seen by the side, within reach of the AI's battery, changes no decision
+/// and no state of the commander (the AI sees only its side's picture).
+#[test]
+fn an_enemy_never_seen_changes_no_artillery_decision() {
+    let run = |hidden: bool| {
+        let mut w = contact_world(13, 2.5);
+        // 25 km north of the friendly tank: out of every sensor of the side, 21 km from the AI's battery.
+        if hidden { w.battery(60, 0, 55.18 + 25.0 / 111.2, 20.0); }
+        w.ai(Doctrine::Nato);
+        w.run_s(300);
+        w
+    };
+    let (a, b) = (run(false), run(true));
+    assert!(b.e.picture(1).track_of(UnitId(60)).is_none(), "never seen");
+    assert!(a.has("@ai.arty_support|10|"), "{}", a.log());
+    assert_eq!(a.e.decisions(), b.e.decisions());
+    assert_eq!(a.e.snapshot().ai.states, b.e.snapshot().ai.states);
+    assert_eq!(SideView::new(&a.e, 1).attack_of(UnitId(10)), SideView::new(&b.e, 1).attack_of(UnitId(10)));
 }

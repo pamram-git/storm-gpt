@@ -204,6 +204,10 @@ fn doctrine_files_parse_and_differ() {
     let (n, r) = (doctrine::params(Doctrine::Nato), doctrine::params(Doctrine::Russia));
     assert_eq!((n.name.as_str(), r.name.as_str()), ("OTAN", "Russie"));
     assert!(r.reserve > n.reserve && r.attack_ratio > n.attack_ratio && r.delay_ahead_km > n.delay_ahead_km);
+    // Lot M23: artillery, all three behaviours in both; longer preparation and support distance in the Russian.
+    assert!(n.artillery_support && n.artillery_preparation && n.artillery_counter_battery);
+    assert!(r.artillery_support && r.artillery_preparation && r.artillery_counter_battery);
+    assert!(r.artillery_prep_min > n.artillery_prep_min && r.artillery_support_km > n.artillery_support_km);
     let t = |p: &str, d: &str| doctrine::tuning(&Config::parse("otan", p, d).unwrap());
     assert!(t("agressif", "veteran").reserve < t("prudent", "veteran").reserve);
     assert!(t("prudent", "expert").theatre_s < t("prudent", "recrue").theatre_s);

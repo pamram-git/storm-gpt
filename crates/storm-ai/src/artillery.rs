@@ -20,6 +20,12 @@
 //!
 //! Priority within a call: support, then counter-battery, then preparation.
 //!
+//! Doctrine values (hypotheses H, `data/doctrines`): support distance 3 km (NATO, call for fire of
+//! the unit in contact) or 5 km (Russia, the enemy engaged as it closes); preparation 10 min (NATO,
+//! fires on call rather than long preparations) or 30 min (Russia, artillery preparation of the
+//! offensive); all three behaviours on in both. Defaults when a doctrine file leaves them out:
+//! 4 km and 15 min, all on.
+//!
 //! Hypotheses H (to be validated by P), common to the doctrines:
 //! - `REACH_SHARE` = 0.75: a battery fires only at a contact within three quarters of its reach (the
 //!   engine moves a unit ordered to attack beyond 0.8 of its reach; the margin keeps the guns where
