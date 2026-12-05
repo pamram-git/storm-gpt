@@ -33,7 +33,7 @@
 //! straight home at bingo, custom speeds over the coordinated times on target.
 
 use super::missions::{Leg, MissionKind, MissionRec, Plans, Zone, AIR_PATROL, AIR_TRANSIT, WP_REACHED};
-use super::{Command, Engine, Motion, Task, Tick, Unit};
+use super::{Command, Engine, Motion, Task, Tick, Unit, UnitId};
 use crate::math;
 use bevy_ecs::prelude::Resource;
 use serde::{Deserialize, Serialize};
@@ -419,3 +419,57 @@ fn start_index(u: &Unit, p: &FlightPlan, g: usize) -> usize {
     best.1
 }
 
+/// A tanker of a tanker mission on the timeline (point 7.17): when it is (or is expected) on its
+/// racetrack and until when, from its fuel (H: fuel above its bingo burnt at patrol speed and the
+/// racetrack's altitude), and the fuel it can still give (kg).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TankerSlot { pub unit: UnitId, pub on_station: bool, pub from: Option<Tick>, pub until: Option<Tick>, pub offload: f64 }
+
+/// A receiver going to a tanker of the mission or refuelling from it: since when, and when it
+/// meets the tanker (now when in contact; else at transit speed).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Rendezvous { pub receiver: UnitId, pub tanker: UnitId, pub mission: u32, pub contact: bool, pub since: Tick, pub meet: Tick }
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct TankerSchedule { pub tankers: Vec<TankerSlot>, pub rendezvous: Vec<Rendezvous> }
+
+impl Engine {
+    /// The tankers of a tanker mission and their rendezvous (None for another mission).
+    pub fn tanker_schedule(&self, id: u32) -> Option<TankerSchedule> {
+        let m = self.world.resource::<Plans>().missions.get(&id)?;
+        let MissionKind::Tanker { zone, alt } = m.kind else { return None };
+        let t = self.tick();
+        let secs = |s: f64| Tick(t.0 + (s.max(0.0) / crate::time::TICK_S).round() as u64);
+        let mut tankers = Vec::new();
+        for (uid, leg) in &m.legs {
+            let Some(u) = self.unit(*uid).filter(|u| u.alive && matches!(u.motion, Motion::Air(_))) else { continue };
+            let Motion::Air(i) = u.motion else { continue };
+            let on_station = leg.stage == 1 && !matches!(u.task, Task::Grounded { .. } | Task::ReturnToBase);
+            let v = AIR_TRANSIT.min(u.max_speed).max(1.0);
+            let d = (zone.dist(u.lat, u.lon) - zone.radius).max(0.0);
+            let from = if on_station { Some(leg.since.min(t)) } else if leg.stage == 2 { None } else {
+                let grounded = matches!(u.task, Task::Grounded { .. });
+                let ready = match u.task { Task::Grounded { until } if until == super::decks::AWAITING => None, Task::Grounded { until } => Some(until.max(t)), _ => Some(t) };
+                let go = if grounded { super::strikes::TAKEOFF_S } else { 0.0 } + d / v;
+                ready.map(|r| Tick(r.0 + (go / crate::time::TICK_S).round() as u64))
+            };
+            let until = from.and_then(|f| {
+                let am = self.world.resource::<super::AirModels>().0.get(i as usize)?;
+                let bingo = super::motion::bingo_fuel(am, &u);
+                let burn_to = if on_station { 0.0 } else { am.flow_speed(alt, v) * d / v };
+                let flow = am.flow_speed(alt, AIR_PATROL.min(u.max_speed)).max(1e-6);
+                let left = (u.fuel - bingo - burn_to).max(0.0) / flow;
+                Some(Tick(f.max(t).0 + (left / crate::time::TICK_S).round() as u64))
+            });
+            tankers.push(TankerSlot { unit: *uid, on_station, from, until, offload: self.tanker_offload(*uid).unwrap_or(0.0) });
+        }
+        let al = self.world.resource::<super::airlog::AirLogistics>();
+        let rendezvous = al.refuel.iter().filter(|(_, r)| m.legs.contains_key(&r.tanker)).filter_map(|(rid, r)| {
+            let (a, b) = (self.unit(*rid)?, self.unit(r.tanker)?);
+            let d = super::motion::distance(a.lat, a.lon, b.lat, b.lon);
+            let meet = if r.contact { t } else { secs((d - super::airlog::AAR_CONTACT).max(0.0) / AIR_TRANSIT.min(a.max_speed).max(1.0)) };
+            Some(Rendezvous { receiver: *rid, tanker: r.tanker, mission: r.mission, contact: r.contact, since: r.since, meet })
+        }).collect();
+        Some(TankerSchedule { tankers, rendezvous })
+    }
+}

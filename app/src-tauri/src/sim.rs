@@ -3023,7 +3023,19 @@ pub struct SchedMission {
     launches: Vec<LaunchView>,
     /// Units assigned that are neither aircraft nor launchers (shown as a count).
     others: usize,
+    /// Point 7.17: a tanker mission's tankers (time on their racetrack, fuel to give), the
+    /// rendezvous of their receivers, and its racetrack (length km between its station points, altitude m).
+    tankers: Vec<SchedTanker>,
+    rendezvous: Vec<SchedRdv>,
+    track_km: Option<f64>,
+    track_alt: Option<f64>,
 }
+
+#[derive(serde::Serialize)]
+pub struct SchedTanker { unit: u32, name: String, on_station: bool, from: Option<u64>, until: Option<u64>, offload_kg: f64 }
+
+#[derive(serde::Serialize)]
+pub struct SchedRdv { receiver: u32, name: String, tanker: u32, tanker_name: String, mission: Option<String>, contact: bool, since: u64, meet: u64 }
 
 #[derive(serde::Serialize)]
 pub struct SchedFlight { flight: u16, units: Vec<u32>, names: Vec<String>, depart: Option<u64>, departed: bool, arrive: Option<u64>, back: Option<u64>, waiting: bool }
@@ -3050,6 +3062,7 @@ fn schedule_view(e: &Engine, names: &BTreeMap<u32, String>, god: bool) -> Schedu
         let nm = |u: u32| names.get(&u).cloned().unwrap_or_else(|| format!("#{u}"));
         let missions: Vec<SchedMission> = e.missions().values().filter(|m| (god || m.side == PLAYER_SIDE) && matches!(m.state, S::Active | S::Waiting)).map(|m| {
             let s = e.strike_schedule(m.id);
+            let tk = e.tanker_schedule(m.id);
             let flights: Vec<SchedFlight> = s.as_ref().map(|s| s.flights.iter().map(|f| SchedFlight { flight: f.flight, units: f.units.iter().map(|u| u.0).collect(),
                 names: f.units.iter().map(|u| nm(u.0)).collect(), depart: f.depart.map(|x| x.0), departed: f.departed, arrive: f.arrive.map(|x| x.0), back: f.back.map(|x| x.0), waiting: f.waiting }).collect()).unwrap_or_default();
             let launches = s.as_ref().map(|s| launch_views(e, names, s)).unwrap_or_default();
@@ -3063,6 +3076,14 @@ fn schedule_view(e: &Engine, names: &BTreeMap<u32, String>, god: bool) -> Schedu
                 started: m.started.map(|x| x.0), ended: m.ended.map(|x| x.0),
                 tot: s.as_ref().and_then(|s| s.tot).map(|x| x.0), tot_chosen: s.as_ref().is_some_and(|s| s.tot_chosen), late: s.as_ref().and_then(|s| s.late).map(|x| x.0), missing: s.as_ref().map_or(0, |s| s.missing),
                 others: m.legs.len().saturating_sub(air + launchers), flights, launches,
+                tankers: tk.as_ref().map(|k| k.tankers.iter().map(|x| SchedTanker { unit: x.unit.0, name: nm(x.unit.0), on_station: x.on_station, from: x.from.map(|y| y.0), until: x.until.map(|y| y.0), offload_kg: x.offload }).collect()).unwrap_or_default(),
+                rendezvous: tk.as_ref().map(|k| k.rendezvous.iter().map(|r| SchedRdv { receiver: r.receiver.0, name: nm(r.receiver.0), tanker: r.tanker.0, tanker_name: nm(r.tanker.0),
+                    mission: e.missions().get(&r.mission).map(|x| crate::names::tx(&x.name)), contact: r.contact, since: r.since.0, meet: r.meet.0 }).collect()).unwrap_or_default(),
+                track_km: tk.as_ref().and_then(|_| e.flight_plan(m.id)).and_then(|(p, _, _)| {
+                    let s = p.stations();
+                    (s.len() >= 2).then(|| s.windows(2).map(|w| storm_core::engine::motion::distance(p.wps[w[0]].lat, p.wps[w[0]].lon, p.wps[w[1]].lat, p.wps[w[1]].lon)).sum::<f64>() / 1000.0)
+                }),
+                track_alt: match m.kind { storm_core::engine::missions::MissionKind::Tanker { alt, .. } => Some(alt), _ => None },
             }
         }).collect();
         // The same aircraft in two missions whose slots (departure to return) overlap.

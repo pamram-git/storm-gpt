@@ -1175,6 +1175,9 @@ function Plan() {
   // End of a mission as planned: the last return of its flights, else the last arrival of its
   // rounds, else its time on target plus the station time.
   const endOf = (m) => {
+    // Point 7.17: a tanker mission ends when its last tanker leaves its racetrack.
+    const ends = (m.tankers || []).map((k) => k.until).filter((u) => u != null);
+    if (ends.length) return Math.max(...ends);
     const backs = m.flights.map((f) => f.back).filter((b) => b != null);
     if (backs.length) return Math.max(...backs);
     const arr = m.launches.map((l) => l.arrive).filter((a) => a != null);
@@ -1192,7 +1195,8 @@ function Plan() {
   // Rows: one lane per flight, one for the launches, at least one.
   let y = PL_AXIS;
   const rows = v.missions.map((m) => {
-    const lanes = Math.max(1, m.flights.length + (m.launches.length ? 1 : 0));
+    const tk = (m.tankers || []).length > 0;
+    const lanes = Math.max(1, (tk ? m.tankers.length : m.flights.length) + (m.launches.length ? 1 : 0));
     const r = { m, y, h: PL_HEAD + lanes * PL_LANE + 6, start: startOf(m), end: endOf(m) };
     y += r.h;
     return r;
@@ -1227,7 +1231,30 @@ function Plan() {
       out.push(html`<rect class="pl-wait" x=${xc(now)} y=${r.y + PL_HEAD - 9} width=${Math.max(0, xc(end) - xc(now))} height="7"><title>${m.after != null ? t('pl.waiting_for', mname(m.after)) : t('pl.waiting')}</title></rect>`);
       out.push(html`<text class="pl-note" x=${xc(now) + 4} y=${r.y + 11}>${m.after != null ? `${t('pl.waiting_for', mname(m.after))}${r.start != null ? ` (${t('pl.est')} ${fmtHm(r.start)})` : ''}` : t('pl.waiting')}</text>`);
     }
-    m.flights.forEach((f0, k) => {
+    // Point 7.17: a tanker mission, one lane per tanker: transit, time on its racetrack (until its
+    // fuel above bingo is burnt), fuel it can give, and the rendezvous of its receivers.
+    const tankers = m.tankers || [];
+    tankers.forEach((k, j) => {
+      const yy = lane(j);
+      const tip = t('pl.tk_tip', k.name, m.track_km != null ? Math.round(m.track_km) : '—', m.track_alt != null ? Math.round(m.track_alt) : '—', fmtNum(k.offload_kg / 1000, 1));
+      lab.push(html`<text class="pl-lane" x=${PL_LABEL - 8} y=${yy + 4} text-anchor="end">${k.name}</text>`);
+      const f = m.flights.find((x) => x.units.includes(k.unit));
+      if (k.from == null) {
+        if (m.state !== 'waiting') out.push(html`<rect class="pl-wait" x=${xc(now)} y=${yy - 4} width=${Math.max(0, xc(t1) - xc(now))} height="8"><title>${tip}</title></rect>`);
+        return;
+      }
+      const dep = f && f.depart != null ? Math.min(f.depart, k.from) : null;
+      if (!k.on_station && dep != null) out.push(html`<rect class="pl-transit" x=${xc(dep)} y=${yy - 4} width=${Math.max(1, xc(k.from) - xc(dep))} height="8" style=${`fill:${c}`}><title>${t('pl.lg.transit')} ${fmtHm(dep)} → ${fmtHm(k.from)} · ${tip}</title></rect>`);
+      const end = k.until ?? t1;
+      out.push(html`<rect class="pl-station" x=${xc(k.from)} y=${yy - 5} width=${Math.max(1, xc(end) - xc(k.from))} height="10" style=${`stroke:${c}`}><title>${t('pl.lg.station')} ${fmtHm(k.from)} → ${fmtHm(k.until)} · ${tip}</title></rect>`);
+      out.push(html`<text class="pl-note" x=${xc(k.from) + 4} y=${yy - 7}>${t('pl.tk_note', fmtNum(k.offload_kg / 1000, 1))}</text>`);
+      for (const r of (m.rendezvous || []).filter((x) => x.tanker === k.unit)) {
+        const rt = t(r.contact ? 'pl.rdv_contact' : 'pl.rdv_go', r.name, r.mission || '—', fmtHm(r.since), fmtHm(r.meet));
+        if (r.meet < t0 || r.meet > t1) continue;
+        out.push(html`<g class=${`pl-rdv${r.contact ? ' contact' : ''}`}><title>${rt}</title><circle cx=${x(r.meet)} cy=${yy} r="4.5" /></g>`);
+      }
+    });
+    if (tankers.length === 0) m.flights.forEach((f0, k) => {
       const yy = lane(k), tip = t('pl.flight_tip', f0.flight + 1, f0.names.join(', '));
       lab.push(html`<text class="pl-lane" x=${PL_LABEL - 8} y=${yy + 4} text-anchor="end">${t('pl.flight', f0.flight + 1)} · ${f0.units.length}</text>`);
       let f = f0;
@@ -1257,7 +1284,7 @@ function Plan() {
       if (f.depart >= t0 && f.depart <= t1) out.push(html`<line class="pl-dep" x1=${x(f.depart)} x2=${x(f.depart)} y1=${yy - 6} y2=${yy + 6} />`);
     });
     if (m.launches.length) {
-      const yy = lane(m.flights.length);
+      const yy = lane(tankers.length || m.flights.length);
       lab.push(html`<text class="pl-lane" x=${PL_LABEL - 8} y=${yy + 4} text-anchor="end">${t('pl.launchers')} · ${new Set(m.launches.map((l) => l.unit)).size}</text>`);
       for (const l of m.launches) {
         const tip = t('pl.launch_tip', l.name, l.weapon, l.rounds, l.contact, fmtHm(l.fire_at), fmtHm(l.arrive));
@@ -1285,7 +1312,7 @@ function Plan() {
     return html`<path class="pl-chain" marker-end="url(#plArrow)" d=${`M${xa} ${ya} C${xa + 30} ${mid} ${xb - 30} ${mid} ${xb} ${yb}`}><title>${a.m.name} → ${r.m.name} (${t(`link.on.${r.m.after_on}`)})</title></path>`;
   });
   const drawn = rows.map(rowSvg);
-  const legend = [['pl-lg wait', 'pl.waiting'], ['pl-lg ground', 'pl.lg.ground'], ['pl-lg transit', 'pl.lg.transit'], ['pl-lg tot', 'pl.lg.tot'], ['pl-lg back', 'pl.lg.back'], ['pl-lg fire', 'pl.lg.fire'], ['pl-lg chain', 'pl.lg.chain'], ['pl-lg late', 'pl.lg.late'], ['pl-lg conflict', 'pl.lg.conflict']];
+  const legend = [['pl-lg wait', 'pl.waiting'], ['pl-lg ground', 'pl.lg.ground'], ['pl-lg transit', 'pl.lg.transit'], ['pl-lg tot', 'pl.lg.tot'], ['pl-lg back', 'pl.lg.back'], ['pl-lg station', 'pl.lg.station'], ['pl-lg rdv', 'pl.lg.rdv'], ['pl-lg fire', 'pl.lg.fire'], ['pl-lg chain', 'pl.lg.chain'], ['pl-lg late', 'pl.lg.late'], ['pl-lg conflict', 'pl.lg.conflict']];
   return html`<div class="pane" id="plan" ref=${box}>
     <div class="hd"><b>${t('panel.plan')}</b><span>${ST.ui.ares ? t('pl.ares') : t('pl.own')} · ${fmtDtg(now)}</span></div>
     <div class="tools"><span class="lab">${t('pl.span')}</span><span class="seg">${PL_SPANS.map((s) => html`<button class=${span === s ? 'on' : ''} onClick=${() => setSpan(s)}>${s} h</button>`)}</span>
@@ -1311,7 +1338,8 @@ function Plan() {
       <div class="plleg">${legend.map(([c, k]) => html`<span><i class=${c}></i>${t(k)}</span>`)}</div>
       <div class="lab">${t('pl.conflicts')}</div>
       ${v.conflicts.length ? v.conflicts.map((c) => html`<div class="plc">${t('pl.conflict', c.name, mname(c.a), mname(c.b), fmtHm(c.from), fmtHm(c.to))}</div>`) : html`<div class="hint">${t('pl.no_conflict')}</div>`}
-      <div class="hint tank">${t('pl.tankers')}</div>
+      ${(() => { const rv = v.missions.flatMap((m) => (m.rendezvous || []).map((r) => ({ ...r, m: m.name }))); return html`<div class="lab">${t('pl.rdv_title')}</div>
+        ${rv.length ? rv.map((r) => html`<div class="plc rdv">${t(r.contact ? 'pl.rdv_contact' : 'pl.rdv_go', r.name, r.mission || '—', fmtHm(r.since), fmtHm(r.meet))} · ${r.tanker_name} (${r.m})</div>`) : html`<div class="hint">${t('pl.rdv_none')}</div>`}`; })()}
     </div></div>`;
 }
 

@@ -760,6 +760,9 @@ a.dblink:hover{color:var(--act)}
 #plan .pl-ground{fill:var(--line2);stroke:var(--edge);stroke-width:1;stroke-dasharray:2 2}
 #plan .pl-transit{opacity:.9}
 #plan .pl-back{opacity:.45}
+#plan .pl-station{fill:var(--raised);stroke-width:2;stroke-dasharray:6 2 1 2}
+#plan .pl-rdv circle{fill:var(--bg);stroke:var(--act);stroke-width:2}
+#plan .pl-rdv.contact circle{fill:var(--act)}
 #plan .pl-dep{stroke:var(--t1);stroke-width:1.5}
 #plan .pl-tot{fill:var(--t0);stroke:var(--bg);stroke-width:1}
 #plan .pl-tot.late{fill:var(--un)}
@@ -787,6 +790,8 @@ a.dblink:hover{color:var(--act)}
 #plan .pl-lg.transit{background:var(--fr)}
 #plan .pl-lg.tot{width:9px;height:9px;background:var(--t0);transform:rotate(45deg)}
 #plan .pl-lg.back{height:4px;background:var(--fr);opacity:.45}
+#plan .pl-lg.station{border:2px dashed var(--fr);background:var(--raised)}
+#plan .pl-lg.rdv{width:9px;height:9px;border-radius:50%;border:2px solid var(--act)}
 #plan .pl-lg.fire{height:0;border-top:2px dashed var(--t2)}
 #plan .pl-lg.chain{height:0;border-top:2px dashed var(--act)}
 #plan .pl-lg.late{background:var(--un)}

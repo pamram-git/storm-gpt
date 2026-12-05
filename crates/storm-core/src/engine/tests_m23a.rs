@@ -184,3 +184,21 @@ fn a_mission_without_a_custom_plan_flies_as_before() {
     };
     assert_eq!(run(false), run(true));
 }
+
+#[test]
+fn the_timeline_reads_the_tankers_racetrack_time() {
+    let mut e = world(8);
+    e.set_tanker(UnitId(1), 1000.0 / 60.0);
+    e.define_mission(5, 0, "AAR-5", MissionKind::Tanker { zone: zone(55.3, 18.0, 20.0), alt: 7000.0 }).unwrap();
+    e.submit(Command::AssignMission { unit: UnitId(1), mission: 5 });
+    run_s(&mut e, 2);
+    let s = e.tanker_schedule(5).unwrap();
+    assert_eq!(s.tankers.len(), 1);
+    let k = s.tankers[0];
+    assert!(!k.on_station && k.from.is_some_and(|f| f > e.tick()), "{k:?}");
+    run_s(&mut e, 600);
+    let k = e.tanker_schedule(5).unwrap().tankers[0];
+    assert!(k.on_station, "{k:?}");
+    assert!(k.until.is_some_and(|u| u > e.tick()) && k.from.is_some_and(|f| f <= e.tick()), "{k:?}");
+    assert!(e.tanker_schedule(1).is_none());
+}
