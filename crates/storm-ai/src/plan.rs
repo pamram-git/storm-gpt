@@ -117,6 +117,83 @@ fn role(f: &crate::situation::Friend, motion: Motion, eyes: bool) -> Role {
 }
 
 impl Staff {
+    /// Point 7.13 (`crate::tanker`): racetracks where the patrols and strikes wanted lack fuel,
+    /// sized by their need (relief included), out of the known air defences, protected when
+    /// threatened from the air. Pushed to `want` with their reasons in `why`.
+    #[allow(clippy::too_many_arguments)]
+    fn plan_tankers<'a>(&self, view: &SideView, sit: &Situation, tu: &Tuning, own: &BTreeMap<UnitId, storm_core::engine::Unit>,
+                        missions: &BTreeMap<u32, &MissionRec>, free: &BTreeSet<UnitId>, home: (f64, f64),
+                        want: &mut Vec<(String, MissionKind, Vec<UnitId>, usize)>, why: &mut BTreeMap<String, Vec<(&'a str, Vec<String>)>>) {
+        use crate::tanker as tk;
+        let tankers: Vec<UnitId> = own.keys().copied().filter(|id| view.is_tanker(*id)).collect();
+        let capacity = tk::capacity(view, &tankers);
+        if capacity <= 0.0 { return; }
+        let friends: BTreeMap<UnitId, crate::situation::Friend> = sit.friends.iter().map(|f| (f.id, *f)).collect();
+        // Aircraft of each mission wanted: those of the mission when it runs, else those it would get.
+        let mut needs: Vec<tk::Need> = Vec::new();
+        let mut kinds: BTreeMap<String, MissionKind> = BTreeMap::new();
+        for (key, kind, _, _) in want.iter() { kinds.insert(key.clone(), *kind); }
+        for (key, kind, _, size) in want.iter() {
+            let (role, k) = match kind {
+                MissionKind::AirPatrol { .. } => (Role::Fighter, *kind),
+                MissionKind::Strike { .. } | MissionKind::Sead { .. } if !key.starts_with("lr:") => (Role::Striker, *kind),
+                // An escort flies its strike's mission.
+                MissionKind::Escort { .. } => match kinds.get(&format!("strk:{}", &key[4..])) { Some(k) => (Role::Fighter, *k), None => continue },
+                _ => continue,
+            };
+            let running: Vec<storm_core::engine::Unit> = self.tasks.get(key).and_then(|m| missions.get(m))
+                .filter(|m| matches!(m.state, MissionState::Active | MissionState::Waiting))
+                .map(|m| m.legs.keys().filter_map(|u| own.get(u)).copied().collect()).unwrap_or_default();
+            let units: Vec<storm_core::engine::Unit> = if !running.is_empty() { running } else {
+                let Some(z) = k.zone() else { continue };
+                let mut c: Vec<(f64, UnitId)> = free.iter().filter_map(|id| friends.get(id)).filter(|f| role_v(view, f, own[&f.id].motion) == role)
+                    .map(|f| (z.dist(f.lat, f.lon), f.id)).collect();
+                c.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+                c.into_iter().take(*size).map(|x| own[&x.1]).collect()
+            };
+            if let Some(n) = tk::need(view, key, &k, &units, *size, home) { needs.push(n); }
+        }
+        if needs.is_empty() { return; }
+        let tracks = tk::tracks(needs, sit, home, capacity, tu.d.continuous_cap);
+        // Tankers free for the racetracks: not in another of the side's missions.
+        let ours: BTreeSet<u32> = self.tasks.values().copied().collect();
+        let mut left = tankers.iter().filter(|id| view.mission_of(**id).is_none_or(|m| ours.contains(&m))).count();
+        let patrols: Vec<(String, Zone)> = want.iter().filter(|w| matches!(w.1, MissionKind::AirPatrol { .. })).filter_map(|w| w.1.zone().map(|z| (w.0.clone(), z)))
+            .chain(missions.values().filter(|m| m.state == MissionState::Active && !ours.contains(&m.id)).filter_map(|m| match m.kind {
+                MissionKind::AirPatrol { zone, .. } => Some((m.name.clone(), zone)), _ => None })).collect();
+        let km = |x: f64| format!("{:.0}", x / 1000.0);
+        let kg = |x: f64| format!("{x:.0}");
+        let sector = |key: &str| -> String { key.split(':').nth(1).and_then(|o| o.parse::<u32>().ok()).and_then(|o| view.objectives().into_iter().find(|x| x.id == o).map(|x| x.name.clone())).unwrap_or_else(|| key.to_string()) };
+        let mut extra: Vec<(String, MissionKind, Vec<UnitId>, usize)> = Vec::new();
+        for t in &tracks {
+            let lead = t.lead();
+            let obj = lead.key.split(':').nth(1).unwrap_or("0").to_string();
+            let key = format!("aar:{obj}");
+            let z = t.zone();
+            let size = t.size.min(left.max(1));
+            let mut lines: Vec<(&'a str, Vec<String>)> = Vec::new();
+            lines.push(("ai.aar_need", vec![t.needs.len().to_string(), sector(&lead.key), kg(t.kg), t.needs.iter().map(|n| n.aircraft).sum::<usize>().to_string(),
+                                            kg(lead.per_aircraft), kg(lead.tanks), t.station.to_string(), kg(capacity), t.size.to_string(), km(z.dist(home.0, home.1))]));
+            if t.size > size { lines.push(("ai.aar_short", vec![t.size.to_string(), size.to_string()])); }
+            if t.pulled > 0.0 { lines.push(("ai.aar_pulled", vec![km(t.pulled), km(t.sam)])); }
+            if tu.d.tanker_protect && let Some(d) = tk::air_threat(sit, t.centre) {
+                match patrols.iter().find(|(_, pz)| tk::covers(pz, t.centre)) {
+                    Some((k, _)) => lines.push(("ai.aar_covered", vec![km(d), if k.starts_with("cap:") { sector(k) } else { k.clone() }])),
+                    None => {
+                        lines.push(("ai.aar_protect", vec![km(d)]));
+                        let ck = format!("aarcap:{obj}");
+                        why.entry(ck.clone()).or_default().push(("ai.aar_protect_cap", vec![sector(&lead.key), km(d)]));
+                        extra.push((ck, MissionKind::AirPatrol { zone: Zone { radius: tk::COVER_RADIUS, ..z }, alt: tu.d.cap_alt }, Vec::new(), tu.d.tanker_escort_size));
+                    }
+                }
+            }
+            left = left.saturating_sub(size);
+            why.entry(key.clone()).or_default().extend(lines);
+            want.push((key, MissionKind::Tanker { zone: z, alt: tu.d.tanker_alt }, Vec::new(), size));
+        }
+        want.extend(extra);
+    }
+
     /// One call of the commander: theatre when due, then operational when due.
     /// `reserved`: units the commander keeps for its naval tasks (lot M22), out of the missions.
     pub fn think(&mut self, view: &SideView, sit: &Situation, tu: &Tuning, reserved: &BTreeSet<UnitId>, th: &mut Thought) {
@@ -298,7 +375,7 @@ impl Staff {
         }
         // ---- Point 7.4 (IA2.4): airborne early warning and tankers for the patrols far from home.
         let homes: Vec<(f64, f64)> = own.values().filter(|u| matches!(u.motion, Motion::Air(_))).filter_map(|u| u.home.map(|(la, lo, _)| (la, lo))).collect();
-        let mut why: BTreeMap<String, (&str, Vec<String>)> = BTreeMap::new();
+        let mut why: BTreeMap<String, Vec<(&str, Vec<String>)>> = BTreeMap::new();
         if !homes.is_empty() {
             let n = homes.len() as f64;
             let (hla, hlo) = (homes.iter().map(|h| h.0).sum::<f64>() / n, homes.iter().map(|h| h.1).sum::<f64>() / n);
@@ -313,17 +390,19 @@ impl Staff {
                 let d = m.zone.dist(hla, hlo);
                 let z = toward_home(&m.zone, (m.zone.radius + tu.d.aew_standoff_km * 1000.0).min(0.8 * d));
                 let key = format!("aew:{}", m.objective);
-                why.insert(key.clone(), ("ai.aew_why", vec![m.name.clone(), format!("{:.0}", z.dist(m.zone.lat, m.zone.lon) / 1000.0)]));
+                why.entry(key.clone()).or_default().push(("ai.aew_why", vec![m.name.clone(), format!("{:.0}", z.dist(m.zone.lat, m.zone.lon) / 1000.0)]));
                 want.push((key, MissionKind::Aew { zone: z, alt: tu.d.aew_alt }, Vec::new(), size));
             }
-            if tu.d.air_refuel && own.keys().any(|id| view.is_tanker(*id)) {
+            if tu.d.air_refuel && tu.d.tanker_planning && own.keys().any(|id| view.is_tanker(*id)) {
+                self.plan_tankers(view, sit, tu, &own, &missions, &free, (hla, hlo), &mut want, &mut why);
+            } else if tu.d.air_refuel && own.keys().any(|id| view.is_tanker(*id)) {
                 let caps: Vec<(String, Zone)> = want.iter().filter(|w| w.0.starts_with("cap:")).filter_map(|w| w.1.zone().map(|z| (w.0[4..].to_string(), z))).collect();
                 for (obj, z) in caps {
                     let d = z.dist(hla, hlo);
                     if d <= tu.d.aar_far_km * 1000.0 { continue; }
                     let track = toward_home(&z, (z.radius + 150_000.0).max(0.5 * d));
                     let key = format!("aar:{obj}");
-                    why.insert(key.clone(), ("ai.aar_why", vec![format!("{:.0}", d / 1000.0), format!("{:.0}", tu.d.aar_far_km), format!("{:.0}", track.dist(hla, hlo) / 1000.0)]));
+                    why.entry(key.clone()).or_default().push(("ai.aar_why", vec![format!("{:.0}", d / 1000.0), format!("{:.0}", tu.d.aar_far_km), format!("{:.0}", track.dist(hla, hlo) / 1000.0)]));
                     want.push((key, MissionKind::Tanker { zone: track, alt: tu.d.tanker_alt }, Vec::new(), size));
                 }
             }
@@ -467,7 +546,7 @@ impl Staff {
                     None => msg("ai.mission_new", &[&name, &n]),
                 }));
                 if let Some(k) = gnss_note.filter(|k| !k.is_empty()) { th.decisions.push((Level::Operational, msg(k, &[&name]))); }
-                if let Some((k, args)) = why.get(&key) {
+                for (k, args) in why.get(&key).map_or(&[][..], Vec::as_slice) {
                     let mut a: Vec<&dyn std::fmt::Display> = vec![&name];
                     for x in args { a.push(x); }
                     th.decisions.push((Level::Operational, msg(k, &a)));

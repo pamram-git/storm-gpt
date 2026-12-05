@@ -1508,16 +1508,28 @@ function EdAirLog({ d, m, i, change }) {
     });
     return () => { gone = true; };
   }, [pkey]);
+  // Point 26.16: a unit without a nation gets one at load (the one weighing most on its side
+  // among its platform's, lot P16.8); the engine computes it (read-only command), asked again
+  // when the mission's crews change.
+  const [nats, setNats] = useState({});
+  const need = crews.filter((u) => !u.nation).map((u) => `${u.name}|${u.platform}|${u.side}`).join(',');
+  useEffect(() => {
+    if (!need) { setNats({}); return undefined; }
+    let gone = false;
+    const h = setTimeout(() => invoke('editor_unit_nations', { data: d }).then((n) => { if (!gone) setNats(n || {}); }).catch(() => {}), 400);
+    return () => { gone = true; clearTimeout(h); };
+  }, [need]);
+  const natOf = (u) => u.nation || nats[u.name];
   // Same rule as the loader (lot P16.8, point 7.4): a configuration limited to some nations is
-  // barred to a unit of another nation; a unit without a nation takes the side's, unknown here,
-  // so the configuration is then only marked with its nations, as in the unit's own list.
+  // barred to a unit of another nation (its own, or the one computed at load); a unit whose
+  // nation is still unknown only gets the configuration marked with its nations.
   const natState = (by) => {
     const lim = new Map(by);
     const users = crews.filter((u) => lim.has(u.platform));
-    const nats = [...new Set(by.flatMap(([, n]) => n))];
-    const barred = (u) => (lim.get(u.platform) || []).length > 0 && u.nation && !lim.get(u.platform).includes(u.nation);
+    const nats2 = [...new Set(by.flatMap(([, n]) => n))];
+    const barred = (u) => (lim.get(u.platform) || []).length > 0 && natOf(u) && !lim.get(u.platform).includes(natOf(u));
     const n = users.filter(barred).length;
-    return { all: users.length > 0 && n === users.length, some: n > 0 && n < users.length, tag: nats.length && users.some((u) => !u.nation) ? nats.join(', ') : '' };
+    return { all: users.length > 0 && n === users.length, some: n > 0 && n < users.length, tag: nats2.length && users.some((u) => !natOf(u)) ? nats2.join(', ') : '' };
   };
   const standing = MIS_STANDING.includes(edMisKind(m.kind));
   const tri = (k, l) => html`<label class="f" title=${t(`${l}_hint`)}><span>${t(l)}</span><select value=${triVal(m[k])} onChange=${(e) => change((x) => triSet(x.mission[i], k, e.target.value))}>

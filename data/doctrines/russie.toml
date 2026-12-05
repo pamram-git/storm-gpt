@@ -51,6 +51,11 @@ aew_alt = 9000.0
 # A combat air patrol farther than 300 km from the bases gets a tanker racetrack on the way.
 aar_far_km = 300.0
 tanker_alt = 8000.0
+# Point 7.13 (hypotheses H to be validated by P): tanker racetracks planned from the fuel the
+# patrols and strikes lack, protected by fighters when threatened from the air.
+tanker_planning = true
+tanker_protect = true
+tanker_escort_size = 2
 # Lot M22 (points 7.5 and 3.9, hypotheses H to be validated by P): naval missions of the AI.
 # Russian naval doctrine gives mine warfare a large part in the defence of the approaches (bastion
 # concept): defensive fields with a channel left for its own ships, offensive mining allowed at the

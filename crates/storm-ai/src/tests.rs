@@ -384,7 +384,7 @@ fn a_far_patrol_gets_a_tanker_racetrack() {
     assert!(tankers[0].legs.contains_key(&UnitId(302)), "{}", log(&e));
     let z = tankers[0].kind.zone().unwrap();
     assert!(z.lat > 51.0 * DEG && z.lat < 55.5 * DEG, "between the bases and the patrol");
-    assert!(e.decisions().iter().any(|d| d.text.starts_with("@ai.aar_why|AAR-")), "{}", log(&e));
+    assert!(e.decisions().iter().any(|d| d.text.starts_with("@ai.aar_need|AAR-")), "{}", log(&e));
     // The tanker flies no patrol.
     for cap in of_kind(&e, 1, |k| matches!(k, MissionKind::AirPatrol { .. })) { assert!(!cap.legs.contains_key(&UnitId(302))); }
 }

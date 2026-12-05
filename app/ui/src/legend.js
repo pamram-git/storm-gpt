@@ -11,6 +11,7 @@ const LEGEND = {
     ['lg.contact_brg', 'contact_brg', 'dash', () => TAC().bearing],
     ['lg.mission', 'plan_zones', 'line', null],
     ['lg.aar_track', 'plan_tankers', 'dashdot', null],
+    ['lg.aew_track', 'plan_aew', 'dash', null],
     ['lg.aar_link', 'aar_links', 'dash', null],
     ['lg.aar_contact', 'aar_contact', 'line', null],
     ['lg.mission_wait', 'plan_wait', 'dash', null],

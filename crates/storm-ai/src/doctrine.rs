@@ -94,6 +94,15 @@ pub struct DoctrineParams {
     pub aar_far_km: f64,
     #[serde(default = "tanker_alt")]
     pub tanker_alt: f64,
+    /// Point 7.13 (`crate::tanker`): the racetracks follow the refuelling need of the patrols and
+    /// strikes (off: one for each patrol farther than `aar_far_km`); a racetrack threatened from
+    /// the air is covered by a patrol, or gets one of `tanker_escort_size` fighters.
+    #[serde(default = "yes")]
+    pub tanker_planning: bool,
+    #[serde(default = "yes")]
+    pub tanker_protect: bool,
+    #[serde(default = "two")]
+    pub tanker_escort_size: usize,
     /// Lot M22 (points 7.5 and 3.9): naval missions of the AI (`crate::naval`), each switchable.
     /// Defensive mine laying in the sea zones to deny (with a channel along the side's routes),
     /// offensive laying in the enemy's waters (only at the escalation level that allows it).
@@ -119,6 +128,7 @@ pub struct DoctrineParams {
 
 fn yes() -> bool { true }
 fn one() -> usize { 1 }
+fn two() -> usize { 2 }
 fn aew_standoff() -> f64 { 150.0 }
 fn aew_alt() -> f64 { 9_000.0 }
 fn aar_far() -> f64 { 300.0 }

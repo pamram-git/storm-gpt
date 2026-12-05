@@ -3356,7 +3356,7 @@ impl crate::acoustic::OceanEnv for ShallowSea {
     fn identity(&self) -> u64 { 30 }
 }
 
-fn test_frigate() -> crate::naval::SeaModel {
+pub(super) fn test_frigate() -> crate::naval::SeaModel {
     use crate::naval::{Plant, PlantBand, SeaModel, Store};
     const KT: f64 = 1852.0 / 3600.0;
     SeaModel { submarine: false, length: 130.0, fuel_max: 500_000.0, battery_max: 0.0, aip_max: 0.0, max_depth: 0.0, snorkel: 0.0, lithium: false,
@@ -3370,7 +3370,7 @@ fn test_mine() -> WeaponModel {
         stage: None, seeker: None, lethal_radius: lethal_radius(1120.0), decoy: None, cep: [4.12, 0.0], rounds: 1, torpedo: None, wire: false, damage: 1120.0, rcs: 0.0 }
 }
 
-fn ship(id: u32, side: u8, lat: f64, lon: f64, model: u32, fuel: f64) -> UnitSpec {
+pub(super) fn ship(id: u32, side: u8, lat: f64, lon: f64, model: u32, fuel: f64) -> UnitSpec {
     UnitSpec { id: UnitId(id), side, platform: 0, lat: lat * DEG, lon: lon * DEG, alt: 0.0, hdg: 0.0, max_speed: 14.0, motion: Motion::Sea(model), spd: 0.0, fuel, home: None }
 }
 

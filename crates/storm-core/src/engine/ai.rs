@@ -94,6 +94,10 @@ impl AiData {
 /// read a fresh picture.
 pub const THINK_PHASE: u64 = 75;
 
+/// Point 7.13: fuel figures of an aircraft model for the planning of the refuelling.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FuelRates { pub fuel_max: f64, pub per_m: f64, pub loiter: f64 }
+
 /// What one side knows: its own units in full, its picture of the others. The only door from a
 /// commander to the world (E10 I2: an honest AI).
 pub struct SideView<'a> { e: &'a Engine, side: u8 }
@@ -454,6 +458,30 @@ impl<'a> SideView<'a> {
             _ => return None,
         };
         (max > 0.0).then(|| (u.fuel / max).clamp(0.0, 1.0))
+    }
+    /// Point 7.13: fuel of an own aircraft's model at `alt` (m): tanks (kg), fuel per metre at
+    /// cruise with 15 % for wind and manoeuvres (kg/m, as `motion::bingo_fuel`), loiter flow
+    /// (kg/s), all with full tanks (planning of the refuelling).
+    pub fn fuel_rates(&self, id: UnitId, alt: f64) -> Option<FuelRates> {
+        let u = self.unit(id)?;
+        let Motion::Air(i) = u.motion else { return None };
+        let m = self.e.world.resource::<super::AirModels>().0.get(i as usize)?;
+        let at = m.at(alt);
+        let mass = m.mass(m.fuel_max);
+        let v = at.v_cruise().clamp(0.6 * at.v_loiter(), at.v_max().max(0.6 * at.v_loiter())).max(1.0);
+        let vl = at.v_loiter().max(1.0);
+        Some(FuelRates { fuel_max: m.fuel_max, per_m: at.flow_thrust(at.drag(v, 1.0, mass)) / v * 1.15, loiter: at.flow_thrust(at.drag(vl, 1.0, mass)) })
+    }
+    /// Point 7.13: fuel an own tanker can give now (kg, above its own reserve), None for the others.
+    pub fn tanker_offload(&self, id: UnitId) -> Option<f64> { self.unit(id)?; self.e.tanker_offload(id) }
+    /// Point 7.13: fuel an own tanker can give with full tanks at its base (kg): its tanks less
+    /// `airlog::TANKER_KEEP` times the 10 % reserve of its bingo fuel at the base.
+    pub fn tanker_capacity(&self, id: UnitId) -> Option<f64> {
+        if !self.is_tanker(id) { return None; }
+        let u = self.unit(id)?;
+        let Motion::Air(i) = u.motion else { return None };
+        let m = self.e.world.resource::<super::AirModels>().0.get(i as usize)?;
+        Some((m.fuel_max * (1.0 - super::airlog::TANKER_KEEP * 0.10)).max(0.0))
     }
     /// Fuel cargo of an own replenishment ship (kg left), lot M12.
     pub fn ras_cargo(&self, id: UnitId) -> Option<f64> { self.unit(id)?; self.e.naval_ops().cargo.get(&id).copied().filter(|c| *c > 0.0) }
