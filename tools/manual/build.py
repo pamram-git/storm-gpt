@@ -24,7 +24,8 @@ VOLUMES = {
     "vol4": ("Création de scénarios", "Volume 4 · Éditeur et fichier de scénario"),
 }
 # Picture shown at the head of a chapter, by the first digit(s) of the file name.
-OPENERS = {"2": "air.webp", "3": "mer.webp", "4": "terre.webp", "5": "ge.webp", "7": "espace.webp", "8": "cmd.webp", "9": "geo.webp"}
+OPENERS = {"vol2": {"2": "air.webp", "3": "mer.webp", "4": "terre.webp", "5": "ge.webp", "7": "espace.webp", "8": "cmd.webp", "9": "geo.webp"},
+           "vol3": {"1": "cmd.webp"}}
 # Domain labels of the table of contents, by the first digit of the chapter number.
 GROUPS = {"vol2": {"2": "Aérien", "3": "Naval et sous-marin", "4": "Terrestre", "5": "Capteurs",
                    "6": "Engagements", "7": "Espace", "8": "Réseaux et guerre électronique",
@@ -88,7 +89,7 @@ def build(vol, out, date):
     for f in files:
         text = f.read_text(encoding="utf-8")
         prefix = f.name[0]
-        opener = OPENERS.get(prefix) if re.match(r"^\d0-", f.name) else None
+        opener = OPENERS.get(vol, {}).get(prefix) if re.match(r"^\d0-", f.name) else None
         md.reset()
         body = fiche_rows(md.convert(blocks(text)))
         if opener:
