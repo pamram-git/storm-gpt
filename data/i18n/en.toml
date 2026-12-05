@@ -1425,7 +1425,7 @@
 "ed.trial_running_n" = "Trial: {0} runs of 10 minutes (one seed each), without touching the running simulation…"
 "ed.trial_runs" = "Runs"
 "ed.trial_ai" = "AI plays my side"
-"ed.trial_ai_tip" = "During the trial, the player's side (blue) is commanded by the AI (NATO doctrine, cautious, veteran), unless the scenario already gives it to the AI"
+"ed.trial_ai_tip" = "During the trial, the player's side (blue) is commanded by the AI (veteran level, doctrine and profile chosen next to it), unless the scenario already gives it to the AI"
 "ed.trial_again" = "Run again"
 "ed.trial_runs_title" = "{0} runs"
 "ed.trial_lost_mean" = "Mean losses ± standard deviation (min–max)"

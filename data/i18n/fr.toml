@@ -1425,7 +1425,7 @@
 "ed.trial_running_n" = "Test : {0} tirages de 10 minutes (une graine chacun), sans toucher à la simulation en cours…"
 "ed.trial_runs" = "Tirages"
 "ed.trial_ai" = "L'IA joue mon camp"
-"ed.trial_ai_tip" = "Pendant le test, le camp du joueur (bleu) est commandé par l'IA (doctrine OTAN, prudente, vétéran), sauf si le scénario le confie déjà à l'IA"
+"ed.trial_ai_tip" = "Pendant le test, le camp du joueur (bleu) est commandé par l'IA (niveau vétéran, doctrine et profil choisis à côté), sauf si le scénario le confie déjà à l'IA"
 "ed.trial_again" = "Relancer"
 "ed.trial_runs_title" = "{0} tirages"
 "ed.trial_lost_mean" = "Pertes moyennes ± écart-type (min–max)"

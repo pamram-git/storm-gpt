@@ -1543,6 +1543,9 @@ function Editor() {
   // Lot M15 (point 15.9): number of runs (one seed each) and the player's side given to the AI.
   const [trialRuns, setTrialRuns] = useState(() => Number(OPTS.read('ed_trial_runs', '5')) || 5);
   const [trialAi, setTrialAi] = useState(() => OPTS.read('ed_trial_ai', '0') === '1');
+  // Point 25.8: doctrine and profile of the AI that plays the player's side in the trial.
+  const [trialDoc, setTrialDoc] = useState(() => OPTS.read('ed_trial_ai_doc', 'otan'));
+  const [trialProf, setTrialProf] = useState(() => OPTS.read('ed_trial_ai_prof', 'prudent'));
   // Lot ED4: the assistant of a new scenario.
   const [wizard, setWizard] = useState(false);
   const d = doc ? doc.data : null;
@@ -2158,7 +2161,7 @@ function Editor() {
   const runTrial = () => {
     if (trialBusy) return;
     setTrialBusy(true); setMsg(t(trialRuns > 1 ? 'ed.trial_running_n' : 'ed.trial_running', trialRuns));
-    invoke('editor_trial', { data: d, minutes: 10, runs: trialRuns, aiPlayer: trialAi }).then((r) => { setTrial(r); setShowTrial(true); setMsg(''); })
+    invoke('editor_trial', { data: d, minutes: 10, runs: trialRuns, aiPlayer: trialAi, aiDoctrine: trialDoc, aiProfile: trialProf }).then((r) => { setTrial(r); setShowTrial(true); setMsg(''); })
       .catch((e) => setMsg(`${t('ui.error')} ${e}`)).finally(() => setTrialBusy(false));
   };
   const sideTxt = (k) => t(k ? 'side.red' : 'side.blue');
@@ -2175,6 +2178,10 @@ function Editor() {
   const setAi = (v) => { setTrialAi(v); OPTS.write('ed_trial_ai', v ? '1' : '0'); };
   const trialOpts = html`<div class="ed-trial-o"><label>${t('ed.trial_runs')} <select value=${String(trialRuns)} onChange=${(e) => setRuns(Number(e.target.value))}>${[1, 3, 5, 8].map((k) => html`<option value=${String(k)}>${k}</option>`)}</select></label>
       <label class="ck" title=${t('ed.trial_ai_tip')}><input type="checkbox" checked=${trialAi} onChange=${(e) => setAi(e.target.checked)} />${t('ed.trial_ai')}</label>
+      ${trialAi ? html`<label>${t('ed.doctrine')} <select value=${trialDoc} onChange=${(e) => { setTrialDoc(e.target.value); OPTS.write('ed_trial_ai_doc', e.target.value); }}>
+          ${[['otan', t('ai.doctrine.nato')], ['russie', t('ed.russia')]].map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select></label>
+        <label>${t('ed.profile')} <select value=${trialProf} onChange=${(e) => { setTrialProf(e.target.value); OPTS.write('ed_trial_ai_prof', e.target.value); }}>
+          ${['prudent', 'agressif', 'methodique', 'opportuniste'].map((v) => html`<option value=${v}>${t(`ed.prof_${v}`)}</option>`)}</select></label>` : null}
       <button class="mini" disabled=${trialBusy || (live && !live.ok)} onClick=${runTrial}>${trialBusy ? t('ed.trial_busy') : t('ed.trial_again')}</button></div>`;
   const trialBox = trial ? html`<div class="ed-trial">
       <div class="oob-bh"><b>${t('ed.trial_title', fmtNum(trial.minutes, 0))}</b><small>${t('ed.trial_wall', fmtNum(trial.wall_s, 1))}</small>
