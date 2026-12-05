@@ -1088,6 +1088,12 @@
 "al.imposed_hint" = "Configuration publiée imposée aux avions de la mission ; libre : le choix automatique s'applique."
 "al.free" = "libre (choix automatique)"
 "al.no_catalog" = "Aucun avion de la mission n'a de configuration publiée."
+"al.barred_tag" = "autre nation"
+"al.barred_some_tag" = "interdite à une partie des avions"
+"al.barred_all" = "Configuration réservée à d'autres nations : aucun avion de la mission ne peut la prendre."
+"al.barred_some" = "Configuration réservée à d'autres nations pour une partie des avions de la mission."
+"al.track" = "Hippodrome de ravitaillement"
+"al.track_offload" = "{0} t à donner"
 "al.st.aar_go" = "rejoint le ravitailleur {0}"
 "al.st.aar_contact" = "ravitaille sur {0} ({1} kg reçus)"
 "al.st.relieved" = "relevé en station par {0}"
@@ -2383,6 +2389,9 @@
 "ck.link_loop" = "Mission {0} : l'enchaînement ou l'annulation liée forme une boucle."
 "lg.mission_wait" = "Mission en attente de son déclenchement"
 "lg.mission_link" = "Enchaînement entre deux missions"
+"lg.aar_track" = "Hippodrome de ravitaillement en vol"
+"lg.aar_link" = "Avion rejoignant son ravitailleur"
+"lg.aar_contact" = "Avion en cours de ravitaillement"
 
 # Debriefing without objectives: losses shown instead of a zero score (03/12/2026)
 "deb.score" = "score aux objectifs"

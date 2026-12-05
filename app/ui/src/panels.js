@@ -372,7 +372,12 @@ function AirLogEdit({ m }) {
         <option value="inherit">${t('al.inherit')}</option><option value="on">${t('tac.on')}</option><option value="off">${t('tac.off')}</option></select></label>`)}</div>
     ${a.platforms.length ? html`<div class="lab">${t('al.imposed')}</div>${a.platforms.map((p) => html`<div class="row"><span class="k">${p.name}</span>
       <select value=${p.imposed == null ? '' : String(p.imposed)} onChange=${(e) => setLo(p.platform, e.target.value)}>
-        <option value="">${t('al.free')}</option>${p.loadouts.map((n, i) => html`<option value=${String(i)}>${n}</option>`)}</select></div>`)}`
+        <option value="">${t('al.free')}</option>${p.loadouts.map((n, i) => {
+          // Point 26.15: a configuration of another nation is greyed out (barred to every
+          // aircraft of the platform in the mission) or marked (barred to some of them).
+          const b = (p.barred || [])[i] || 0;
+          return html`<option value=${String(i)} disabled=${b === 2 && p.imposed !== i} title=${b ? t(b === 2 ? 'al.barred_all' : 'al.barred_some') : ''}>${n}${b === 2 ? ` (${t('al.barred_tag')})` : b === 1 ? ` (${t('al.barred_some_tag')})` : ''}</option>`;
+        })}</select></div>`)}`
       : html`<div class="row"><span class="hint">${t('al.no_catalog')}</span></div>`}
     ${msg ? html`<div class="row"><span class="hint">${msg}</span></div>` : ''}</div>`;
 }
@@ -1364,8 +1369,9 @@ function edLinks(d, m, i, change, nbr, sel) {
 const ED_STRIKE = ['frappe', 'suppression'];
 function edPlan(m, i, change, nbr) {
   const set = (k, v) => change((x) => { const y = x.mission[i]; if (v == null || v === 0 || Number.isNaN(v)) delete y[k]; else y[k] = k === 'tot_min' ? v : Math.round(v); });
-  const air = MIS_AIR.includes(m.kind) || m.kind === 'reconnaissance';
-  const strike = ED_STRIKE.includes(m.kind);
+  const mk = edMisKind(m.kind);
+  const air = MIS_AIR.includes(mk) || mk === 'reconnaissance';
+  const strike = ED_STRIKE.includes(mk);
   if (!air && m.flight_size == null && m.min_launch == null && m.tot_min == null) return null;
   return html`<div class="lab sect wide">${t('ed.strike_plan')}</div>
     ${air || m.flight_size != null ? nbr('ed.flight_size', m.flight_size ?? null, (v) => set('flight_size', v)) : null}
@@ -1394,7 +1400,7 @@ const OBJ_KINDS = ['tenir', 'prendre', 'interdire', 'detruire', 'proteger', 'dur
 const MIS_KINDS = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression', 'guet-aerien', 'ravitailleur', 'patrouille-navale', 'anti-sous-marine', 'attaque', 'defense', 'freinage', 'reconnaissance', 'ravitaillement'];
 const MIS_AIR = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression', 'guet-aerien', 'ravitailleur'];
 // Point 26.12: missions flying a racetrack that can be kept continuously (key `continuous`).
-const MIS_STANDING = ['patrouille-aerienne', 'cap', 'guet-aerien', 'aew', 'ravitailleur', 'tanker'];
+const MIS_STANDING = ['patrouille-aerienne', 'guet-aerien', 'ravitailleur'];
 // Point 26.12: air logistics keys of a mission ([[mission]]) and of a side ([[air_logistics]]).
 const ED_AL_MISSION = [['auto_loadout', 'al.loadout'], ['continuous', 'al.relief'], ['refuel', 'al.aar']];
 const ED_AL_SIDE = [['loadout', 'al.loadout', true], ['relief', 'al.relief', false], ['aar', 'al.aar', true]];
@@ -1406,26 +1412,43 @@ const triSet = (o, k, v) => { if (v === 'true') o[k] = true; else if (v === 'fal
 function EdAirLog({ d, m, i, change }) {
   const [choices, setChoices] = useState([]);
   const labels = new Set(m.units || []);
-  const pfs = [...new Set((d.unit || []).filter((u) => sideOf(u.side) === sideOf(m.side) && (u.count > 1 ? Array.from({ length: u.count }, (_, k) => `${u.name} ${k + 1}`) : [u.name]).some((n) => labels.has(n))).map((u) => u.platform).filter(Boolean))];
+  // Point 26.15: the mission's units with their platform and nation (none: chosen by the side).
+  const crews = (d.unit || []).filter((u) => u.platform && sideOf(u.side) === sideOf(m.side) && (u.count > 1 ? Array.from({ length: u.count }, (_, k) => `${u.name} ${k + 1}`) : [u.name]).some((n) => labels.has(n)));
+  const pfs = [...new Set(crews.map((u) => u.platform))];
   const pkey = pfs.join('|');
   useEffect(() => {
     let gone = false;
     Promise.all(pfs.map((p) => invoke('editor_loadouts', { platform: p }).catch(() => []))).then((ls) => {
       if (gone) return;
       const seen = new Map();
-      for (const l of ls.flat()) if (!seen.has(l.key)) seen.set(l.key, l.name);
-      setChoices([...seen]);
+      ls.forEach((list, k) => { for (const l of list) { const c = seen.get(l.key) || { name: l.name, by: [] }; c.by.push([pfs[k], l.nations || []]); seen.set(l.key, c); } });
+      setChoices([...seen].map(([key, c]) => [key, c.name, c.by]));
     });
     return () => { gone = true; };
   }, [pkey]);
-  const standing = MIS_STANDING.includes(m.kind);
+  // Same rule as the loader (lot P16.8, point 7.4): a configuration limited to some nations is
+  // barred to a unit of another nation; a unit without a nation takes the side's, unknown here,
+  // so the configuration is then only marked with its nations, as in the unit's own list.
+  const natState = (by) => {
+    const lim = new Map(by);
+    const users = crews.filter((u) => lim.has(u.platform));
+    const nats = [...new Set(by.flatMap(([, n]) => n))];
+    const barred = (u) => (lim.get(u.platform) || []).length > 0 && u.nation && !lim.get(u.platform).includes(u.nation);
+    const n = users.filter(barred).length;
+    return { all: users.length > 0 && n === users.length, some: n > 0 && n < users.length, tag: nats.length && users.some((u) => !u.nation) ? nats.join(', ') : '' };
+  };
+  const standing = MIS_STANDING.includes(edMisKind(m.kind));
   const tri = (k, l) => html`<label class="f" title=${t(`${l}_hint`)}><span>${t(l)}</span><select value=${triVal(m[k])} onChange=${(e) => change((x) => triSet(x.mission[i], k, e.target.value))}>
     <option value="">${t('al.inherit')}</option><option value="true">${t('tac.on')}</option><option value="false">${t('tac.off')}</option></select></label>`;
   const known = choices.some(([k]) => k === m.loadout);
   return html`<div class="lab sect wide">${t('al.title')}</div>
     ${ED_AL_MISSION.filter(([k]) => k !== 'continuous' || standing || m.continuous != null).map(([k, l]) => tri(k, l))}
     <label class="f" title=${t('al.imposed_hint')}><span>${t('al.imposed')}</span><select value=${m.loadout || ''} onChange=${(e) => change((x) => { if (e.target.value) x.mission[i].loadout = e.target.value; else delete x.mission[i].loadout; })}>
-      <option value="">${t('al.free')}</option>${choices.map(([k, n]) => html`<option value=${k}>${n}</option>`)}${m.loadout && !known ? html`<option value=${m.loadout}>${m.loadout}</option>` : null}</select></label>`;
+      <option value="">${t('al.free')}</option>${choices.map(([k, n, by]) => {
+        const st = natState(by);
+        const tags = [st.all ? t('al.barred_tag') : st.some ? t('al.barred_some_tag') : '', st.tag].filter(Boolean).join(' · ');
+        return html`<option value=${k} disabled=${st.all && m.loadout !== k} title=${st.all ? t('al.barred_all') : st.some ? t('al.barred_some') : ''}>${n}${tags ? ` (${tags})` : ''}</option>`;
+      })}${m.loadout && !known ? html`<option value=${m.loadout}>${m.loadout}</option>` : null}</select></label>`;
 }
 
 /** Point 26.12: air logistics of the two sides ([[air_logistics]]), in the Command tab. */
@@ -2190,7 +2213,9 @@ function Editor() {
         ${src && (src.stock || []).length ? src.stock.map((st) => nbr(`${st.weapon.replace('dbs:munition:', '')} (≤ ${st.count})`, loadOf(st.weapon), (v) => setLoad(st.weapon, Math.max(0, Math.min(st.count, v || 0)))))
           : html`<span class="hint wide">${t('log.empty_stock')}</span>`}`;
     };
-    const rows = (d.mission || []).map((m, i) => {
+    const rows = (d.mission || []).map((m0, i) => {
+      // Point 26.15: an alias of the loader (cap, aew, tanker…) is shown under its canonical kind.
+      const m = { ...m0, kind: edMisKind(m0.kind) };
       const key = `mission:${i}`;
       const others = (d.mission || []).filter((_, j) => j !== i).map((x) => [x.name, x.name]);
       return html`${head(key, m.name, `${t(sideOf(m.side) ? 'side.red' : 'side.blue')} · ${t(`ed.mis_${m.kind}`)} · ${(m.units || []).length} ${t('ed.units_short')}`, () => change((x) => { x.mission.splice(i, 1); }))}

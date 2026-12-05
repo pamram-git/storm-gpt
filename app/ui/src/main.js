@@ -887,6 +887,7 @@ async function startSim(map) {
       if (src) src.setData(uf);
       const fsrc = map.getSource('formations');
       if (fsrc) fsrc.setData(ff);
+      drawAar(f);
       if (!map.getSource('contacts')) { try { addContacts(map, mapTheme()); } catch { /* style not parsed yet */ } }
       const cf = contactFeatures(f);
       const cs = map.getSource('contacts'), ce = map.getSource('contact_err');
@@ -1904,8 +1905,11 @@ function drawPlans(v) {
   if (!map || !map.getSource) return;
   const fc = (a) => ({ type: 'FeatureCollection', features: a });
   const act = v ? v.missions.filter((m) => m.state === 'active' && m.radius_km > 0) : [];
-  const zones = act.map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
-  const labels = act.map((m) => ({ type: 'Feature', properties: { t: `${m.name} · ${t(m.kind)} (${m.units.length})` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } }));
+  // Point 26.15: tanker racetracks have their own layer (dash-dot) and label (fuel to give).
+  const isTk = (m) => m.kind === 'mk.tanker';
+  const zones = act.filter((m) => !isTk(m)).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
+  const tzones = act.filter(isTk).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
+  const labels = act.map((m) => ({ type: 'Feature', properties: { t: isTk(m) ? `${m.name} · ${t('al.track')} (${m.units.length})${m.offload_kg != null ? ` · ${t('al.track_offload', fmtNum(m.offload_kg / 1000, 1))}` : ''}` : `${m.name} · ${t(m.kind)} (${m.units.length})` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } }));
   // Point 7.4: waiting missions dashed and paler; a thin dashed line from the zone of A to the
   // zone of each live mission chained after it (edge to edge when the zones are circles).
   const wait = v ? v.missions.filter((m) => m.state === 'waiting' && m.radius_km > 0) : [];
@@ -1962,6 +1966,14 @@ function drawPlans(v) {
       map.setPaintProperty('plan_zones', 'line-color', c);
       map.setPaintProperty('plan_labels', 'text-color', c);
     }
+    if (!map.getSource('plan_tankers')) {
+      const before = map.getLayer('plan_labels') ? 'plan_labels' : undefined;
+      map.addSource('plan_tankers', { type: 'geojson', data: fc(tzones) });
+      map.addLayer({ id: 'plan_tankers', type: 'line', source: 'plan_tankers', paint: { 'line-color': c, 'line-width': 2.2, 'line-dasharray': [5, 2, 1, 2], 'line-opacity': ['case', ['>', ['get', 'units'], 0], 0.9, 0.5] } }, before);
+    } else {
+      map.getSource('plan_tankers').setData(fc(tzones));
+      map.setPaintProperty('plan_tankers', 'line-color', c);
+    }
     if (!map.getSource('plan_wait')) {
       const before = map.getLayer('plan_labels') ? 'plan_labels' : undefined;
       map.addSource('plan_wait', { type: 'geojson', data: fc(wzones) });
@@ -1973,6 +1985,34 @@ function drawPlans(v) {
       map.getSource('plan_links').setData(fc(chain));
       map.setPaintProperty('plan_wait', 'line-color', c);
       map.setPaintProperty('plan_links', 'line-color', c);
+    }
+  } catch { /* style being replaced: redrawn at the next refresh */ }
+  if (SIM.frame) drawAar(SIM.frame);
+}
+
+/** Point 26.15: a thin line from each of the player's aircraft flying to a tanker (dashed) or
+ *  refuelling from it (solid) to that tanker, at the positions of the latest picture. */
+function drawAar(f) {
+  const map = SIM.map;
+  if (!map || !map.getSource) return;
+  const links = (PLANS.last && PLANS.last.aar) || [];
+  if (!links.length && !PLANS.aarShown) return;
+  PLANS.aarShown = links.length > 0;
+  const at = new Map();
+  for (const u of f.units) if (u.alive) at.set(u.id, [u.lon, u.lat]);
+  const feats = links.filter((l) => at.has(l.receiver) && at.has(l.tanker))
+    .map((l) => ({ type: 'Feature', properties: { contact: l.contact ? 1 : 0 }, geometry: { type: 'LineString', coordinates: [at.get(l.receiver), at.get(l.tanker)] } }));
+  const fc = { type: 'FeatureCollection', features: feats };
+  const c = SIDE_C()[0] || '#86a6bf';
+  try {
+    if (!map.getSource('aar_links')) {
+      map.addSource('aar_links', { type: 'geojson', data: fc });
+      map.addLayer({ id: 'aar_links', type: 'line', source: 'aar_links', filter: ['==', ['get', 'contact'], 0], paint: { 'line-color': c, 'line-width': 1, 'line-dasharray': [2, 2], 'line-opacity': 0.8 } }, map.getLayer('selected') ? 'selected' : undefined);
+      map.addLayer({ id: 'aar_contact', type: 'line', source: 'aar_links', filter: ['==', ['get', 'contact'], 1], paint: { 'line-color': c, 'line-width': 1.5, 'line-opacity': 0.9 } }, map.getLayer('selected') ? 'selected' : undefined);
+    } else {
+      map.getSource('aar_links').setData(fc);
+      map.setPaintProperty('aar_links', 'line-color', c);
+      map.setPaintProperty('aar_contact', 'line-color', c);
     }
   } catch { /* style being replaced: redrawn at the next refresh */ }
 }

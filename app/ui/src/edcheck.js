@@ -5,6 +5,17 @@
 const EDCK_ZONE_OBJ = ['tenir', 'prendre', 'interdire', 'detruire'];
 const EDCK_NO_ZONE_MIS = ['escorte', 'ravitaillement'];
 const EDCK_STRIKE_MIS = ['frappe', 'suppression'];
+// Point 26.15: alternative names of the mission kinds that the scenario loader accepts
+// (storm-scenario file.rs), shown and selected under the canonical French name. The file keeps
+// the name it was written with until the user changes the kind.
+const EDCK_MIS_ALIAS = {
+  cap: 'patrouille-aerienne', sweep: 'balayage', strike: 'frappe', escort: 'escorte', sead: 'suppression',
+  asw: 'anti-sous-marine', attack: 'attaque', 'défense': 'defense', defend: 'defense', delay: 'freinage',
+  recon: 'reconnaissance', 'guet-aérien': 'guet-aerien', aew: 'guet-aerien', 'ravitaillement-en-vol': 'ravitailleur',
+  tanker: 'ravitailleur', aar: 'ravitailleur', resupply: 'ravitaillement',
+};
+/** Canonical (French) name of a scenario mission kind, alias or not. */
+const edMisKind = (k) => EDCK_MIS_ALIAS[k] || k;
 const edckSide = (s) => (s === 'red' || s === 'rouge' ? 1 : 0);
 const edckDom = (key) => String(key || '').split(':')[1] || '';
 
@@ -32,7 +43,8 @@ function edLint(d) {
   });
   (d.formation || []).forEach((f, i) => { if (!f.formation) add('err', 'forces', `formation:${i}`, t('ck.no_formation', f.name || t('ed.unnamed'))); });
   if (!units.length && !(d.formation || []).length) add('warn', 'forces', null, t('ck.no_unit'));
-  (d.mission || []).forEach((m, i) => {
+  (d.mission || []).forEach((m0, i) => {
+    const m = { ...m0, kind: edMisKind(m0.kind) };
     const key = `mission:${i}`, name = m.name || t('ed.unnamed');
     // Point 7.4: a chained mission that takes the units of the one it waits for may have none.
     if (!(m.units || []).length && !(m.after && m.take_units)) add('warn', 'missions', key, t('ck.mission_empty', name));

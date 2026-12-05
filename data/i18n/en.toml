@@ -1088,6 +1088,12 @@
 "al.imposed_hint" = "Published loadout imposed on the mission's aircraft; free: the automatic choice applies."
 "al.free" = "free (automatic choice)"
 "al.no_catalog" = "No aircraft of the mission has a published loadout."
+"al.barred_tag" = "other nation"
+"al.barred_some_tag" = "barred to some aircraft"
+"al.barred_all" = "Loadout reserved to other nations: no aircraft of the mission may take it."
+"al.barred_some" = "Loadout reserved to other nations for some aircraft of the mission."
+"al.track" = "Refuelling racetrack"
+"al.track_offload" = "{0} t to give"
 "al.st.aar_go" = "joining tanker {0}"
 "al.st.aar_contact" = "refuelling from {0} ({1} kg received)"
 "al.st.relieved" = "relieved on station by {0}"
@@ -2383,6 +2389,9 @@
 "ck.link_loop" = "Mission {0}: the chain or the linked cancellation forms a loop."
 "lg.mission_wait" = "Mission waiting for its trigger"
 "lg.mission_link" = "Chain between two missions"
+"lg.aar_track" = "Air-to-air refuelling racetrack"
+"lg.aar_link" = "Aircraft joining its tanker"
+"lg.aar_contact" = "Aircraft refuelling"
 
 # Debriefing without objectives: losses shown instead of a zero score (03/12/2026)
 "deb.score" = "objective score"

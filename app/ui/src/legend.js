@@ -10,6 +10,9 @@ const LEGEND = {
     ['lg.contact_err', 'contact_err', 'fill', () => TAC().err],
     ['lg.contact_brg', 'contact_brg', 'dash', () => TAC().bearing],
     ['lg.mission', 'plan_zones', 'line', null],
+    ['lg.aar_track', 'plan_tankers', 'dashdot', null],
+    ['lg.aar_link', 'aar_links', 'dash', null],
+    ['lg.aar_contact', 'aar_contact', 'line', null],
     ['lg.mission_wait', 'plan_wait', 'dash', null],
     ['lg.mission_link', 'plan_links', 'dash', null],
     ['lg.loiter', 'loiter_zones', 'dash', null],
@@ -58,7 +61,7 @@ const LEGEND = {
     const col = escHtml(String(c));
     if (kind === 'fill') return `<svg width="22" height="12"><rect x="1" y="1" width="20" height="10" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="1"/></svg>`;
     if (kind === 'dot') return `<svg width="22" height="12"><circle cx="11" cy="6" r="3.5" fill="${col}" stroke="rgba(0,0,0,.6)"/></svg>`;
-    return `<svg width="22" height="12"><line x1="1" y1="6" x2="21" y2="6" stroke="${col}" stroke-width="1.6"${kind === 'dash' ? ' stroke-dasharray="4 3"' : kind === 'dotted' ? ' stroke-dasharray="0.3 3" stroke-linecap="round"' : ''}/></svg>`;
+    return `<svg width="22" height="12"><line x1="1" y1="6" x2="21" y2="6" stroke="${col}" stroke-width="1.6"${kind === 'dash' ? ' stroke-dasharray="4 3"' : kind === 'dashdot' ? ' stroke-dasharray="6 2 1.5 2"' : kind === 'dotted' ? ' stroke-dasharray="0.3 3" stroke-linecap="round"' : ''}/></svg>`;
   },
   update(force) {
     const map = SIM.map;

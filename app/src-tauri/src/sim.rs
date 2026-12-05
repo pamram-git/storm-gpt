@@ -3101,6 +3101,9 @@ pub struct PlanMission {
     launches: Vec<LaunchView>,
     /// Point 26.12: air logistics of an air mission (None for the others).
     airlog: Option<MissionAirLogView>,
+    /// Point 26.15: for a tanker mission, the fuel its tankers can still give (kg), drawn with
+    /// its racetrack on the map.
+    offload_kg: Option<f64>,
 }
 
 /// Point 26.12: air logistics of a mission: its own options (loadout, relief, aar: 0 inherited,
@@ -3109,7 +3112,10 @@ pub struct PlanMission {
 #[derive(serde::Serialize)]
 pub struct MissionAirLogView { own: [u8; 3], on: [bool; 3], standing: bool, platforms: Vec<PlatformLoadouts> }
 #[derive(serde::Serialize)]
-pub struct PlatformLoadouts { platform: u32, name: String, loadouts: Vec<String>, imposed: Option<u16> }
+pub struct PlatformLoadouts { platform: u32, name: String, loadouts: Vec<String>, imposed: Option<u16>,
+    /// Point 26.15: per configuration, barred by nation (as at rearming) to none of the mission's
+    /// aircraft of this platform (0), to some of them (1), or to all of them (2).
+    barred: Vec<u8> }
 
 fn mission_airlog(e: &Engine, base: &Base, m: &storm_core::engine::missions::MissionRec) -> Option<MissionAirLogView> {
     use storm_core::engine::missions::MissionKind as K;
@@ -3120,9 +3126,17 @@ fn mission_airlog(e: &Engine, base: &Base, m: &storm_core::engine::missions::Mis
     pfs.extend(al.imposed.keys().filter(|(id, _)| *id == m.id).map(|(_, p)| *p));
     pfs.sort_unstable();
     pfs.dedup();
-    let platforms = pfs.into_iter().filter(|p| !e.loadout_catalog(*p).is_empty()).map(|p| PlatformLoadouts {
-        platform: p, name: base.platforms.get(p as usize).map(|x| crate::names::tx(&x.name)).unwrap_or_else(|| format!("#{p}")),
-        loadouts: e.loadout_catalog(p).iter().map(|l| crate::names::tx(&l.name)).collect(), imposed: al.imposed.get(&(m.id, p)).copied(),
+    let aircraft: Vec<(u32, UnitId)> = m.legs.keys().filter_map(|u| e.unit(*u)).filter(|u| matches!(u.motion, Motion::Air(_))).map(|u| (u.platform, u.id)).collect();
+    let platforms = pfs.into_iter().filter(|p| !e.loadout_catalog(*p).is_empty()).map(|p| {
+        let crews: Vec<UnitId> = aircraft.iter().filter(|(q, _)| *q == p).map(|(_, u)| *u).collect();
+        let barred = (0..e.loadout_catalog(p).len()).map(|i| {
+            let n = crews.iter().filter(|u| al.barred.get(u).is_some_and(|l| l.contains(&(i as u16)))).count();
+            if n == 0 { 0 } else if n == crews.len() { 2 } else { 1 }
+        }).collect();
+        PlatformLoadouts {
+            platform: p, name: base.platforms.get(p as usize).map(|x| crate::names::tx(&x.name)).unwrap_or_else(|| format!("#{p}")),
+            loadouts: e.loadout_catalog(p).iter().map(|l| crate::names::tx(&l.name)).collect(), imposed: al.imposed.get(&(m.id, p)).copied(), barred,
+        }
     }).collect();
     Some(MissionAirLogView { own: al.missions.get(&m.id).copied().unwrap_or_default(), on: std::array::from_fn(|k| al.enabled(m.side, m.id, k)),
         standing: matches!(m.kind, K::AirPatrol { .. } | K::Aew { .. } | K::Tanker { .. }), platforms })
@@ -3153,7 +3167,14 @@ pub struct PlansView { phase: u32, missions: Vec<PlanMission>,
     groups: Vec<String>,
     /// Series 1: clock (tick), chosen time on target of each group (by name), and the player's
     /// units that fire from where they are when assigned to a strike (point 7.15).
-    tick: u64, group_tots: Vec<GroupTotView>, launchers: Vec<u32>, objectives: Vec<PlanObjective>, loiter: Vec<LoiterZone>, bases: Vec<BaseView>, mines: Vec<MineMark>, lays: Vec<LoiterZone> }
+    tick: u64, group_tots: Vec<GroupTotView>, launchers: Vec<u32>, objectives: Vec<PlanObjective>, loiter: Vec<LoiterZone>, bases: Vec<BaseView>, mines: Vec<MineMark>, lays: Vec<LoiterZone>,
+    /// Point 26.15: refuelling links of the player's aircraft (receiver, tanker, in contact).
+    aar: Vec<AarLink> }
+
+/// Point 26.15: an aircraft of the player's side flying to its tanker (`contact` false) or
+/// refuelling from it (true); the map draws a thin line between their positions.
+#[derive(serde::Serialize)]
+pub struct AarLink { receiver: u32, tanker: u32, contact: bool }
 
 /// A coordination group of the player's side and its chosen time on target (tick), if any.
 #[derive(serde::Serialize)]
@@ -3197,6 +3218,7 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
                 launcher_units: if is_strike(&m.kind) { m.legs.keys().filter(|u| e.is_strike_launcher(**u, strike_domains(&m.kind))).map(|u| u.0).collect() } else { Vec::new() },
                 launches: sched.as_ref().map(|s| launch_views(e, &names, s)).unwrap_or_default(),
                 airlog: mission_airlog(e, &base, m),
+                offload_kg: matches!(m.kind, K::Tanker { .. }).then(|| m.legs.keys().filter_map(|u| e.tanker_offload(*u)).sum()),
             }
         }).collect();
         let objectives = e.objectives().iter().filter(|o| o.side == PLAYER_SIDE).map(|o| PlanObjective {
@@ -3233,7 +3255,10 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
         let group_tots = e.coord_groups().iter().filter(|(_, g)| g.side == PLAYER_SIDE).map(|(&id, g)| GroupTotView { name: g.name.clone(), tot: e.group_tot(id).map(|x| x.0) }).collect();
         use storm_core::engine::sense::{LAND, SURFACE};
         let launchers = units.iter().filter(|u| u.alive && u.side == PLAYER_SIDE && e.is_strike_launcher(u.id, SURFACE | LAND)).map(|u| u.id.0).collect();
-        PlansView { phase: e.phase(PLAYER_SIDE), missions, groups, tick: e.tick().0, group_tots, launchers, objectives, loiter, bases, mines, lays }
+        // Point 26.15: the player's aircraft flying to a tanker or refuelling, linked on the map.
+        let aar = e.air_logistics().refuel.iter().filter(|(u, _)| e.unit(**u).is_some_and(|x| x.side == PLAYER_SIDE))
+            .map(|(u, r)| AarLink { receiver: u.0, tanker: r.tanker.0, contact: r.contact }).collect();
+        PlansView { phase: e.phase(PLAYER_SIDE), missions, groups, tick: e.tick().0, group_tots, launchers, objectives, loiter, bases, mines, lays, aar }
     })
 }
 
