@@ -330,6 +330,42 @@ pub fn bomb_fall(cpa: f64, cep: f64, hit_radius: f64, u1: f64) -> (f64, Outcome)
     (miss, if miss <= hit_radius { Outcome::Impact } else { Outcome::Unharmed })
 }
 
+/// Charges of a full salvo of an anti-submarine rocket launcher (point 2.1): the RBU-6000
+/// fires salvos of 1, 2, 4, 8 or 12 (P, Wikipedia « RBU-6000 »).
+pub const ASW_PATTERN_SLOTS: u32 = 12;
+/// Golden angle (rad): the slots of a pattern laid out on a sunflower spiral.
+const GOLDEN_ANGLE: f64 = 2.399_963_229_728_653;
+
+/// Point of a charge in its salvo's pattern (point 2.1, model asw-pattern-v1, hypothesis H; no
+/// published pattern): the twelve charges of a full salvo fill a disc without gaps, each slot
+/// covering a disc of the charge's reach (radius `reach` x sqrt(12), 24 m for the RGB-60), laid
+/// out on a sunflower spiral (slot k at radius R sqrt((k + 0.5) / 12), angle k x golden angle).
+/// Successive rounds take successive slots (the munition's number modulo 12): a salvo covers the
+/// error of the aim point instead of piling its charges on it. Offset (m, east and north) of the
+/// slot from the aim point.
+pub fn pattern_slot(round: u32, reach: f64) -> (f64, f64) {
+    let n = f64::from(ASW_PATTERN_SLOTS);
+    let k = f64::from(round % ASW_PATTERN_SLOTS);
+    let r = reach * math::sqrt(n) * math::sqrt((k + 0.5) / n);
+    let a = k * GOLDEN_ANGLE;
+    (r * math::sin(a), r * math::cos(a))
+}
+
+/// A charge of an anti-submarine salvo at its submarine (point 2.1): `rel` = position of the
+/// submarine from the aim point where the round ends (m, east, north, up: the common error of the
+/// salvo, that of the contact), the charge at its slot of the pattern plus its own scatter about
+/// the slot (circular normal of CEP `cep`, the charge's reach without a published value: the
+/// scatter fills the spaces between slots). Miss distance and outcome within `reach`.
+pub fn pattern_fall(rel: (f64, f64, f64), round: u32, reach: f64, cep: f64, u1: f64, u2: f64) -> (f64, Outcome) {
+    let (ox, oy) = pattern_slot(round, reach);
+    let sigma = cep.max(1.0) / 1.1774;
+    let r = sigma * math::sqrt(-2.0 * math::ln(u1.max(1e-12)));
+    let a = math::TAU * u2;
+    let (dx, dy) = (rel.0 - ox - r * math::sin(a), rel.1 - oy - r * math::cos(a));
+    let miss = math::sqrt(dx * dx + dy * dy + rel.2 * rel.2);
+    (miss, if miss <= reach { Outcome::Impact } else { Outcome::Unharmed })
+}
+
 /// Ballistic lob of an indirect-fire round (lot P10.64): vacuum trajectory with the effective
 /// launch speed sqrt(g Rmax), so that the published maximum range is reached at 45°; the low
 /// angle is taken at shorter ranges. Returns (launch angle rad, time of flight s, apex height m
@@ -1387,6 +1423,15 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                     };
                     let (k, o) = gun_burst(sd, tof, rounds, n_target, area, wm.explosive / rounds as f64, is_air, &|k| draw(10 + k));
                     (cpa, o, None, k)
+                }
+                // Point 2.1: an anti-submarine rocket falls in its salvo's pattern (asw-pattern-v1).
+                WeaponKind::Rocket if dom == SUBSURFACE => {
+                    let reach = hit_r.max(0.6 * wm.lethal_radius);
+                    let (d, b) = super::motion::distance_bearing(m.lat, m.lon, u.lat, u.lon);
+                    let rel = (d * math::sin(b), d * math::cos(b), u.alt - m.alt);
+                    let cep = if wm.cep[1] > 0.0 { wm.cep[1] } else { reach };
+                    let (miss, o) = pattern_fall(rel, mid, reach, gnss_cep(&m, cep, u.lat, u.lon), draw(0), draw(1));
+                    (miss, o, None, 1)
                 }
                 WeaponKind::Bomb | WeaponKind::Rocket if !is_air => {
                     let cep = if dom & LAND != 0 { wm.cep[0] } else { wm.cep[1] };
