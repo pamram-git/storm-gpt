@@ -955,6 +955,25 @@ fn airborne_support(m: &Munition, units: &BTreeMap<UnitId, &Unit>, pics: &Pictur
     }
 }
 
+/// Lot P12.7: whether a round of `u` at `aim` leaving now stays under its side's allowed level,
+/// the target judged as `geopol::Engine::run_geo_acts` judges the shot (the unit behind a
+/// contact where it truly is, else the point aimed at). Defence against munitions always.
+fn geo_launch_ok(caps: &super::geopol::Caps, u: &Unit, aim: Aim, units: &BTreeMap<UnitId, &Unit>, pics: &Pictures, t: Tick) -> bool {
+    let (target, la, lo) = match aim {
+        Aim::Munition(_) => return true,
+        Aim::Contact(c) => match pics.0.get(&u.side).and_then(|p| p.tracks.get(&c)) {
+            Some(tr) => (units.get(&tr.src).copied(), tr.lat, tr.lon),
+            None => return true,
+        },
+        Aim::Unit(id) => match units.get(&id).copied() {
+            Some(x) => (Some(x), x.lat, x.lon),
+            None => return true,
+        },
+        Aim::Point { lat, lon, .. } | Aim::Area { lat, lon, .. } => (None, lat, lon),
+    };
+    caps.auto_ok(u, target, la, lo, t)
+}
+
 fn in_arcs(arcs: u16, shooter: &Unit, brg: f64) -> bool {
     if arcs == u16::MAX { return true; }
     let rel = math::wrap_tau(brg - shooter.hdg);
@@ -1007,7 +1026,7 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>,
                    sigs: Res<sense::Signatures>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>, air: Res<super::AirModels>,
-                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs, loiter, vehicles, hulls, (gjam, ggrid, gspace, seas)): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>, Res<Loiterers>, Res<super::combat::Vehicles>, Res<super::damage::Hulls>, (Res<super::gnss::GnssJam>, Res<super::gnss::GnssGrid>, Res<super::space::Space>, Res<super::SeaModels>)), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
+                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs, loiter, vehicles, hulls, (gjam, ggrid, gspace, seas), (geo, geogrid, plans)): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>, Res<Loiterers>, Res<super::combat::Vehicles>, Res<super::damage::Hulls>, (Res<super::gnss::GnssJam>, Res<super::gnss::GnssGrid>, Res<super::space::Space>, Res<super::SeaModels>), (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>)), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
     let t = clock.tick;
     // Nothing to do (the usual case outside combat): no round in flight, no salvo, nothing to reload.
     let busy = !mun.live.is_empty() || !mun.decoys.is_empty() || arsenals.0.values().any(|a| a.launchers.iter().any(|l| l.salvo.is_some() || l.loading.is_some()
@@ -1019,6 +1038,8 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
     let mpos = mun_positions(&mun);
     // Channels held by munitions in flight, per shooter or battery.
     let mut pools = Pools::new(&bats, &arsenals, &units, &fits, &smodels, &mun);
+    // Lot P12.7: the escalation caps, checked again for each round of a salvo of the AI.
+    let caps = super::geopol::Caps { g: &geo, grid: geogrid.0.as_deref(), plans: &plans, st: &structs };
 
     // Launchers, in (unit, launcher) order.
     let ids: Vec<UnitId> = arsenals.0.keys().copied().collect();
@@ -1048,6 +1069,10 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             let l = a.launchers[li];
             let Some(sv) = l.salvo else { continue };
             if l.ready == 0 || t < l.next { continue; }
+            // Lot P12.7: the AI's fire never oversteps its side's allowed level. The level was
+            // checked when the salvo was committed; a target that has since crossed into a zone
+            // needing a higher level (a ground unit over the border) ends the salvo.
+            if caps.ai_side(u.side) && !geo_launch_ok(&caps, u, sv.aim, &units, &pics, t) { a.launchers[li].salvo = None; continue; }
             let Some(m) = models.0.get(w as usize) else { a.launchers[li].salvo = None; continue };
             if m.needs_channel && !pools.free(id, a.channels) { continue; }
             let Some((la, lo, al, dom)) = aim_point(sv.aim, u.side, &units, &pics, t, &mpos, &threats) else { a.launchers[li].salvo = None; continue };
