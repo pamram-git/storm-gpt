@@ -196,7 +196,8 @@ impl Commander for Brain {
         satcom_jammers(view, &mut th);
         counter_battery(view, &mut th);
         // Lot M23 (point 7.5): the side's field and rocket artillery.
-        artillery::think(view, &sit, &tu, &mut th);
+        let ours: std::collections::BTreeSet<u32> = self.staff.tasks.values().copied().collect();
+        artillery::think(view, &sit, &tu, &ours, self.staff.last_ops == Some(t), &mut th);
         self.subs.think();
         self.space.think(view, self.cfg.difficulty, &mut self.memory, &mut th);
         self.geo.think(view, self.cfg.profile, self.cfg.difficulty, &mut th);

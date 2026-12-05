@@ -121,11 +121,18 @@ pub struct DoctrineParams {
     pub artillery_support: bool,
     #[serde(default = "support_km")]
     pub artillery_support_km: f64,
+    /// Preparatory fires on the enemies of a ground attack's zone, for `artillery_prep_min` after
+    /// the attack becomes active.
+    #[serde(default = "yes")]
+    pub artillery_preparation: bool,
+    #[serde(default = "prep_min")]
+    pub artillery_prep_min: f64,
 }
 
 fn yes() -> bool { true }
 fn one() -> usize { 1 }
 fn support_km() -> f64 { 4.0 }
+fn prep_min() -> f64 { 15.0 }
 fn aew_standoff() -> f64 { 150.0 }
 fn aew_alt() -> f64 { 9_000.0 }
 fn aar_far() -> f64 { 300.0 }

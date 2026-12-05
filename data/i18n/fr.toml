@@ -1896,6 +1896,8 @@
 "intel.nostation_long" = "Plus aucune station sol du camp ne peut recevoir les images : le produit est perdu."
 "ai.counter_battery" = "Contre-batterie sur le point de lancement d'un missile balistique (contact {0}, à {1} km)"
 "ai.arty_support" = "Appui des unités au contact : la batterie {0} tire sur le contact {1}, à {3} km de l'unité amie {2} (tir à {4} km)."
+"ai.arty_prep" = "Préparation de l'attaque {0} : la batterie {1} tire sur le contact {2} (tir à {3} km, encore {4} min de préparation)."
+"ai.arty_prep_capped" = "Préparation de l'attaque {0} retenue sur le contact {1} : ce tir demande le niveau d'escalade {2}, niveau {3} autorisé."
 "ai.space_hide" = "Passage d'un satellite d'observation adverse : {0} unités terrestres s'arrêtent et se taisent (environ {1} min)"
 "ai.space_resume" = "Fin du passage : {0} unités reprennent leur route et leurs émissions"
 "ai.space_request" = "{0} demandes de prises de vue aux satellites"

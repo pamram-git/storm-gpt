@@ -137,7 +137,10 @@ fn contact_world(seed: u64, gap_km: f64) -> World {
 }
 
 /// What the commander would order now with the doctrine changed by `f` (no order sent).
-fn would_order(w: &World, f: impl Fn(&mut storm_ai::doctrine::Tuning)) -> storm_core::engine::ai::Thought {
+fn would_order(w: &World, f: impl Fn(&mut storm_ai::doctrine::Tuning)) -> storm_core::engine::ai::Thought { would_order_for(w, &[], f) }
+
+/// Same, `ours` being the commander's missions.
+fn would_order_for(w: &World, ours: &[u32], f: impl Fn(&mut storm_ai::doctrine::Tuning)) -> storm_core::engine::ai::Thought {
     let v = SideView::new(&w.e, 1);
     let mut mem = storm_ai::situation::Memory::default();
     mem.update(&v);
@@ -145,7 +148,7 @@ fn would_order(w: &World, f: impl Fn(&mut storm_ai::doctrine::Tuning)) -> storm_
     let mut tu = storm_ai::doctrine::tuning(&Config { doctrine: Doctrine::Russia, profile: Profile::Methodical, difficulty: Difficulty::Expert });
     f(&mut tu);
     let mut th = storm_core::engine::ai::Thought::default();
-    storm_ai::artillery::think(&v, &sit, &tu, &mut th);
+    storm_ai::artillery::think(&v, &sit, &tu, &ours.iter().copied().collect(), false, &mut th);
     th
 }
 
@@ -182,4 +185,76 @@ fn no_support_far_from_friends_nor_danger_close_nor_when_switched_off() {
     on.run_s(20);
     assert_eq!(would_order(&on, |_| {}).orders.len(), 1);
     assert!(would_order(&on, |t| t.d.artillery_support = false).orders.is_empty());
+}
+
+// ---- Step 3: preparation of the AI's ground attacks ----
+
+/// Side 1 (AI) must take a zone 10 km north of its assault group, where an enemy tank stands; an
+/// airborne radar sees the ground; a battery behind the group. `level`: escalation allowed (both
+/// sides), none for no geopolitics.
+fn assault_world(seed: u64, level: Option<u8>) -> World {
+    let mut w = assault_ground(seed, level);
+    w.ai(Doctrine::Russia);
+    w
+}
+
+/// The same world without its commander.
+fn assault_ground(seed: u64, level: Option<u8>) -> World {
+    use storm_core::engine::missions::{Objective, ObjectiveKind, Zone};
+    let mut w = World::new(seed);
+    w.battery(10, 1, 55.15, 20.0);
+    let ids: Vec<UnitId> = (0..3).map(|k| w.unit(20 + k, 1, 30, 55.20, 20.0 + 0.01 * f64::from(k))).collect();
+    w.e.add_formation("Assaut", ids);
+    w.unit(50, 0, 40, 55.29, 20.0);
+    let r = w.e.add_sensor_model(SensorModel { name: "radar".into(), kind: SensorKind::Radar, domains: LAND, range_max: 150_000.0, scan: 1.0, accuracy_range: 50.0,
+        accuracy_angle: 0.001, emitter: Some(storm_core::engine::sense::Emitter { peak_power: 20_000.0, gain_dbi: 33.0, frequency: 9.5e9, sector: storm_core::math::PI }),
+        esm_dbm: -60.0, precise_id: false, zoom: (1.0, 1.0), radar: None, sonar: None });
+    w.e.spawn(UnitSpec { id: UnitId(1), side: 1, platform: 60, lat: 55.25 * DEG, lon: 20.3 * DEG, alt: 8000.0, hdg: 0.0, max_speed: 1.0, motion: Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).unwrap();
+    w.e.fit_sensors(UnitId(1), vec![Fit { model: r, on: true }]).unwrap();
+    let sig = w.e.add_signature(Signature { rcs: [10.0; 4], visual: [6000.0; 4], visual_class: [4000.0; 4], ..Default::default() });
+    w.e.set_signature(UnitId(50), sig).unwrap();
+    w.e.add_objective(Objective { id: 1, side: 1, name: "Prendre la crete".into(), kind: ObjectiveKind::Take { zone: Zone { lat: 55.29 * DEG, lon: 20.0 * DEG, radius: 3_000.0 } }, value: 10.0, phase: 1 }).unwrap();
+    if let Some(l) = level {
+        use storm_core::engine::geopol::{GeoConfig, Territory};
+        w.e.set_geopolitics(GeoConfig { delay_s: 7200.0, legitimacy_min: 40.0 }, [l, l], [Territory::default(), Territory::default()], Territory::default(),
+            [19.0 * DEG, 54.0 * DEG, 21.0 * DEG, 56.0 * DEG]);
+        w.e.set_geo_ai([false, true]);
+    }
+    w
+}
+
+#[test]
+fn a_ground_attack_of_the_ai_is_prepared_by_its_artillery() {
+    let mut w = assault_world(9, None);
+    w.run_s(120);
+    assert!(w.has("@ai.arty_prep|"), "{}", w.log());
+    assert!(!w.has("@ai.arty_support"), "the enemy is far from the assault group: preparation, not support\n{}", w.log());
+    assert!(w.e.engagements().iter().any(|ev| matches!(ev, storm_core::engine::weapons::Event::Launch { shooter, .. } if *shooter == UnitId(10))), "the battery fires");
+}
+
+#[test]
+fn the_preparation_follows_its_switch_and_window() {
+    use storm_core::engine::missions::{MissionKind, Zone};
+    // Without the AI attached: the attack defined by hand, as the commander would.
+    let mut w = assault_ground(10, None);
+    w.run_s(30);
+    let id = (1 << 24) | 77;
+    w.e.define_mission(id, 1, "Assaut", MissionKind::GroundAttack { zone: Zone { lat: 55.29 * DEG, lon: 20.0 * DEG, radius: 3_000.0 } }).unwrap();
+    assert_eq!(would_order_for(&w, &[id], |_| {}).orders.len(), 1);
+    assert!(would_order_for(&w, &[], |_| {}).orders.is_empty(), "a mission of the scenario, not the commander's");
+    assert!(would_order_for(&w, &[id], |t| t.d.artillery_preparation = false).orders.is_empty());
+    // Past the window.
+    w.run_s(16 * 60);
+    assert!(w.e.picture(1).track_of(UnitId(50)).is_some());
+    assert!(would_order_for(&w, &[id], |_| {}).orders.is_empty());
+}
+
+#[test]
+fn the_preparation_waits_for_the_escalation_level() {
+    let mut low = assault_world(9, Some(1));
+    low.run_s(180);
+    assert!(low.has("@ai.arty_prep_capped|") && !low.has("@ai.arty_prep|"), "{}", low.log());
+    let mut high = assault_world(9, Some(2));
+    high.run_s(180);
+    assert!(high.has("@ai.arty_prep|") && !high.has("@ai.arty_prep_capped"), "{}", high.log());
 }
