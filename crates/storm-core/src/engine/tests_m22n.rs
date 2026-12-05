@@ -114,3 +114,15 @@ fn a_layer_drops_nothing_in_its_channel() {
     assert!(without.mine_channels().0.is_empty());
     assert_ne!(with.fingerprint(), without.fingerprint());
 }
+
+#[test]
+fn channels_survive_a_save() {
+    let (e, _) = field(true);
+    let snap = e.snapshot();
+    assert!(!snap.mine_channels.0.is_empty());
+    let back = super::save::Snapshot::from_bytes(&snap.to_bytes()).unwrap();
+    assert_eq!(back.mine_channels, snap.mine_channels);
+    let r = Engine::from_snapshot(&back).unwrap();
+    assert_eq!(r.snapshot().mine_channels, snap.mine_channels);
+    assert_eq!(r.fingerprint(), e.fingerprint());
+}
