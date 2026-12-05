@@ -507,7 +507,7 @@ pub struct FireUnit {
     /// Rounds ready in the mounts now.
     pub ready_rounds: u32,
     /// Ready for a new fire order: an order reaches it, rounds are ready, no salvo is being fired
-    /// and it has no attack order already.
+    /// and it has no attack order already, nor one on its way.
     pub ready: bool,
 }
 
@@ -522,6 +522,7 @@ impl<'a> SideView<'a> {
     pub fn fire_units(&self) -> Vec<FireUnit> {
         let models = &self.e.world.resource::<super::weapons::WeaponModels>().0;
         let ars = &self.e.world.resource::<super::weapons::Arsenals>().0;
+        let sent: Vec<UnitId> = self.attacks_on_the_way().into_iter().map(|(u, _)| u).collect();
         let mut out = Vec::new();
         for u in self.own() {
             if !matches!(u.motion, Motion::Ground(_)) { continue; }
@@ -535,10 +536,22 @@ impl<'a> SideView<'a> {
             let arty: Vec<&super::weapons::Launcher> = a.launchers.iter().filter(|l| weapons.contains(&l.weapon)).collect();
             let ready_rounds: u32 = arty.iter().map(|l| l.ready).sum();
             let firing = arty.iter().any(|l| l.salvo.is_some());
-            let ready = ready_rounds > 0 && !firing && self.reachable(u.id) && self.e.attack_of(u.id).is_none();
+            let ready = ready_rounds > 0 && !firing && self.reachable(u.id) && self.e.attack_of(u.id).is_none() && !sent.contains(&u.id);
             out.push(FireUnit { id: u.id, lat: u.lat, lon: u.lon, reach, rounds, ready_rounds, ready });
         }
         out
+    }
+
+    /// Contact an own unit is ordered to attack (its panel shows it).
+    pub fn attack_of(&self, id: UnitId) -> Option<u32> { self.unit(id).and(self.e.attack_of(id)) }
+
+    /// Attack orders the side's headquarters has sent and that are still on their way to their
+    /// unit (order delay): (unit, contact), in sending order. The headquarters knows what it sent.
+    pub fn attacks_on_the_way(&self) -> Vec<(UnitId, u32)> {
+        self.e.world.resource::<AiData>().pending.values().filter_map(|c| match *c {
+            Command::Attack { unit, contact } if self.unit(unit).is_some() => Some((unit, contact)),
+            _ => None,
+        }).collect()
     }
 
     /// Whether a type carries field or rocket artillery: type knowledge, as from open sources,

@@ -123,3 +123,63 @@ fn a_battery_firing_or_ordered_to_attack_is_not_ready() {
     let f = SideView::new(&w.e, 1).fire_units();
     assert!(!f[0].ready, "{f:?}");
 }
+
+// ---- Step 2: support of the units in contact ----
+
+/// Side 1 (AI): a battery 20 km south of a friendly tank that sees an enemy tank `gap_km` north of it.
+fn contact_world(seed: u64, gap_km: f64) -> World {
+    let mut w = World::new(seed);
+    w.battery(10, 1, 55.05, 20.0);
+    let obs = w.unit(11, 1, 30, 55.18, 20.0);
+    w.eyes(obs);
+    w.unit(50, 0, 40, 55.18 + gap_km / 111.2, 20.0);
+    w
+}
+
+/// What the commander would order now with the doctrine changed by `f` (no order sent).
+fn would_order(w: &World, f: impl Fn(&mut storm_ai::doctrine::Tuning)) -> storm_core::engine::ai::Thought {
+    let v = SideView::new(&w.e, 1);
+    let mut mem = storm_ai::situation::Memory::default();
+    mem.update(&v);
+    let sit = storm_ai::situation::Situation::build(&v, &mem);
+    let mut tu = storm_ai::doctrine::tuning(&Config { doctrine: Doctrine::Russia, profile: Profile::Methodical, difficulty: Difficulty::Expert });
+    f(&mut tu);
+    let mut th = storm_core::engine::ai::Thought::default();
+    storm_ai::artillery::think(&v, &sit, &tu, &mut th);
+    th
+}
+
+#[test]
+fn a_unit_in_contact_gets_the_fire_of_the_nearest_battery() {
+    let mut w = contact_world(5, 3.0);
+    w.ai(Doctrine::Russia);
+    w.run_s(60);
+    assert!(w.has("@ai.arty_support|10|"), "{}", w.log());
+    let c = w.e.picture(1).track_of(UnitId(50)).unwrap().contact;
+    assert_eq!(SideView::new(&w.e, 1).attack_of(UnitId(10)), Some(c));
+    // One order, not one a second while it travels or fires.
+    assert_eq!(w.e.decisions().iter().filter(|d| d.text.starts_with("@ai.arty_support")).count(), 1, "{}", w.log());
+    w.run_s(240);
+    assert!(w.e.engagements().iter().any(|ev| matches!(ev, storm_core::engine::weapons::Event::Launch { shooter, .. } if *shooter == UnitId(10))), "the battery fires");
+}
+
+#[test]
+fn no_support_far_from_friends_nor_danger_close_nor_when_switched_off() {
+    // The enemy 6 km from the friendly tank, seen (a large signature): not in contact (4 km).
+    let mut far = contact_world(6, 6.0);
+    let big = far.e.add_signature(Signature { visual: [20_000.0; 4], visual_class: [15_000.0; 4], ..Default::default() });
+    far.e.set_signature(UnitId(50), big).unwrap();
+    far.run_s(20);
+    assert!(far.e.picture(1).track_of(UnitId(50)).is_some());
+    assert!(would_order(&far, |_| {}).orders.is_empty());
+    // Danger close: the enemy 300 m from the friendly tank.
+    let mut close = contact_world(7, 0.3);
+    close.run_s(20);
+    assert!(close.e.picture(1).track_of(UnitId(50)).is_some());
+    assert!(would_order(&close, |_| {}).orders.is_empty());
+    // In contact, but the doctrine switches the support off.
+    let mut on = contact_world(8, 3.0);
+    on.run_s(20);
+    assert_eq!(would_order(&on, |_| {}).orders.len(), 1);
+    assert!(would_order(&on, |t| t.d.artillery_support = false).orders.is_empty());
+}

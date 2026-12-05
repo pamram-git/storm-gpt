@@ -115,10 +115,17 @@ pub struct DoctrineParams {
     /// Transports and supply ships under way get this many escorts (0: none).
     #[serde(default = "one")]
     pub convoy_escorts: usize,
+    /// Lot M23 (point 7.5, artillery part, `crate::artillery`): support of the units in contact,
+    /// on an enemy land contact within `artillery_support_km` of a friendly ground unit.
+    #[serde(default = "yes")]
+    pub artillery_support: bool,
+    #[serde(default = "support_km")]
+    pub artillery_support_km: f64,
 }
 
 fn yes() -> bool { true }
 fn one() -> usize { 1 }
+fn support_km() -> f64 { 4.0 }
 fn aew_standoff() -> f64 { 150.0 }
 fn aew_alt() -> f64 { 9_000.0 }
 fn aar_far() -> f64 { 300.0 }
