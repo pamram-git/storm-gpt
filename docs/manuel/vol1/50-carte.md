@@ -102,7 +102,7 @@ Le menu **Affichage** allume ou éteint chaque couche ; la case est cochée quan
 | Brouillage (GNSS et satellites) | les zones de brouillage connues et la précision de navigation dégradée | chapitre 14 |
 | Espace (satellites) | les satellites et leurs traces au sol ; la carte passe en globe | chapitre 14 |
 | Territoires | les territoires contrôlés par chaque pays | chapitre 15 |
-| Missions | les zones et les trajets des missions de votre camp (des deux camps en mode Ares) | chapitre 9 |
+| Missions | les zones des missions de l'adversaire, en mode Ares ; les zones de vos propres missions sont dessinées en permanence | chapitre 9 |
 | Portées de l'unité sélectionnée | les cercles de portée de ses capteurs et de ses armes | ci-dessous |
 
 ### 5.4.1 La ligne d'environnement

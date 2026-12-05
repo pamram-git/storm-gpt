@@ -84,7 +84,7 @@ C'est le menu le plus long : il règle l'apparence de la carte et les couches d'
 | Brouillage (GNSS et satellites) | | montre les zones de brouillage connues (chapitre 14) |
 | Espace (satellites) | | montre les traces au sol des satellites (chapitre 14) |
 | Territoires | | colore les territoires des pays (chapitre 15) |
-| Missions | | dessine les zones et les trajets des missions (chapitre 9) |
+| Missions | | dessine en mode Ares les zones des missions adverses (chapitre 9) |
 | Portées de l'unité sélectionnée | | trace les cercles de portée de ses capteurs et de ses armes |
 | Légende | | affiche ou masque la légende de la carte |
 | Mode Ares (la vérité, toutes les unités) | Ctrl+Shift+A | montre toutes les unités telles qu'elles sont (chapitre 10) |
