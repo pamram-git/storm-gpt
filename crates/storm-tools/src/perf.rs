@@ -99,6 +99,9 @@ pub const ELECTRIC_MODEL: &str = "perf-electric-v1";
 /// (the flight model is told so). Thrust at top speed = 0.7 (propeller) x shaft power / top speed,
 /// the shaft power being the published motor power, else 0.85 (motor and controller, as
 /// air-battery-v1) x the electrical power of the full-power row. One band up to the ceiling.
+/// Ferry recalibration (point 25.2): as perf-propeller-v1, the cruise and full-power powers are
+/// scaled by `calibrate_ferry` until the flight model flies the published ferry range (the
+/// compiler does it, `fit_electric`); the loiter row and the thrust are kept.
 #[derive(Clone, Copy)]
 pub struct ElecInputs { pub energy: f64, pub v_max: f64, pub endurance: f64, pub ferry: f64, pub ceiling: f64, pub v_cruise: Option<f64>, pub power: Option<f64> }
 
@@ -341,6 +344,29 @@ mod tests {
         // Without a battery store, no flight model.
         let dry = Platform { fuel: Some(Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: 0.0 }], Source::Default, Confidence::Estimated)), ..p };
         assert!(storm_scenario::models::air_model_with(&dry, None).is_none());
+    }
+
+    /// Point 25.2: the ferry recalibration of perf-propeller-v1 applies to a battery drone: its
+    /// flight model then flies the published range on its energy, loiter power and thrust kept.
+    #[test]
+    fn electric_ferry_recalibration_holds_the_published_range() {
+        use storm_data::*;
+        let raw = electric("air-electric:motor", "moteur", &ElecInputs { energy: 1.11e6, v_max: 33.33, endurance: 9000.0, ferry: 100_000.0, ceiling: 1500.0, v_cruise: Some(18.06), power: None });
+        let tr = |v| Traced::new(v, Source::Default, Confidence::Estimated);
+        let range = |e: &Engine| {
+            let p = Platform { key: "t".into(), name: "drone".into(), domain: Domain::Air, class: "tactical-drone".into(),
+                nations: vec![], in_service: None, length: None, width: None, height: None, mass: Some(tr(5.0)), crew: None, max_speed: None, rcs: None,
+                armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: None, signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+                propulsion: Some(Traced::new(vec![e.clone()], Source::Default, Confidence::Estimated)),
+                fuel: Some(Traced::new(vec![Tank { kind: FuelKind::LithiumIon, capacity: 1.11e6 }], Source::Default, Confidence::Estimated)) };
+            storm_scenario::models::air_model_with(&p, None).map(|m| storm_scenario::models::best_range(&m, 0.0).1)
+        };
+        let (e, before, k, after) = calibrate_ferry(&raw, 100_000.0, range).expect("flyable");
+        assert!(before > 0.0 && k > 0.0, "{before} {k}");
+        assert!((after / 100_000.0 - 1.0).abs() < 0.02, "before {before}, k {k}, after {after}");
+        assert_eq!(e.performance[0].consumption, raw.performance[0].consumption);
+        assert_eq!(e.thrust_military, raw.thrust_military);
+        assert!(e.performance[2].consumption >= e.performance[1].consumption);
     }
 
     /// F-16C-like inputs: rows ordered, top speed at altitude reached with afterburner.
