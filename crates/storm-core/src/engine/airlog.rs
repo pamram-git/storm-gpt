@@ -28,8 +28,8 @@
 //!   of a mission allowing it, whose fuel comes down to what it needs to go home plus what it needs
 //!   to reach a tanker on station, flies to the nearest one instead of going home (within
 //!   `AAR_MAX_DIVERT`, arriving with `AAR_RESERVE` of its tanks), joins it within `AAR_CONTACT`,
-//!   takes fuel at `AAR_RATE` up to its full tanks (one receiver at a time per tanker, the others
-//!   wait by it), then resumes its mission. The tanker gives what it has above `TANKER_KEEP` times
+//!   takes fuel at `AAR_RATE` up to its full tanks (`AAR_POINTS` receivers at a time per tanker,
+//!   one on each wing pod, the others wait by it; decision of P of 05/12/2026), then resumes its mission. The tanker gives what it has above `TANKER_KEEP` times
 //!   its own bingo fuel. The base has no data on boom and drogue: every receiver is taken as
 //!   compatible (H). While it flies to the tanker or refuels, the aircraft does not go home at its
 //!   bingo; it does if the tanker is lost, empty or out of reach, or after `AAR_TIMEOUT_S`.
@@ -37,8 +37,8 @@
 //!   over the zone, radar on, relieved as a patrol when the mission asks for it.
 //!
 //! Hypotheses (H): `RECONFIG_S`, `RELIEF_MARGIN_S`, `station_size`, `AAR_RATE`, `AAR_CONTACT`,
-//! `AAR_MAX_DIVERT`, `AAR_RESERVE`, `AAR_TIMEOUT_S`, `AAR_MIN`, `TANKER_KEEP`, `AAR_FULL`, the
-//! compatibility of every receiver with every tanker, one receiver at a time, the scores of the
+//! `AAR_MAX_DIVERT`, `AAR_RESERVE`, `AAR_TIMEOUT_S`, `AAR_MIN`, `TANKER_KEEP`, `AAR_FULL`, `AAR_POD_BEARING`, the
+//! compatibility of every receiver with every tanker, the scores of the
 //! configurations (`score`), the defaults (`DEFAULTS`).
 
 use super::ai::{Decision, Level};
@@ -71,6 +71,11 @@ pub const RELIEF_MARGIN_S: f64 = 5.0 * 60.0;
 /// Fuel passed to a receiver (kg/s, H): 1 000 kg a minute, the order of a hose and drogue
 /// (about 1 500 L/min) and below the 4 091 L/min of a boom (KC-767A, description of the base).
 pub const AAR_RATE: f64 = 1000.0 / 60.0;
+/// Receivers a tanker refuels at the same time, each at `AAR_RATE` (decision of P of 05/12/2026:
+/// two, one on each wing pod).
+pub const AAR_POINTS: usize = 2;
+/// Bearing off the tanker's heading of the point each receiver holds, left or right (20°, H).
+const AAR_POD_BEARING: f64 = 20.0 * core::f64::consts::PI / 180.0;
 /// A receiver within this distance of its tanker is in contact (m, H).
 pub const AAR_CONTACT: f64 = 3000.0;
 /// Farthest a tanker is sought (m, H).
@@ -550,7 +555,9 @@ impl Engine {
         }
         // 2. Aircraft on their way or in contact.
         let list: Vec<(UnitId, Refuel)> = self.world.resource::<AirLogistics>().refuel.iter().map(|(u, r)| (*u, *r)).collect();
-        let mut busy: BTreeMap<UnitId, UnitId> = list.iter().filter(|(_, r)| r.contact).map(|(u, r)| (r.tanker, *u)).collect();
+        // Receivers in contact with each tanker, in the order of their identifiers.
+        let mut busy: BTreeMap<UnitId, Vec<UnitId>> = BTreeMap::new();
+        for (u, r) in list.iter().filter(|(_, r)| r.contact) { busy.entry(r.tanker).or_default().push(*u); }
         for (uid, mut r) in list {
             let u = self.unit(uid);
             let k = self.unit(r.tanker);
@@ -568,7 +575,7 @@ impl Engine {
             };
             if let Some(why) = why {
                 self.world.resource_mut::<AirLogistics>().refuel.remove(&uid);
-                if busy.get(&r.tanker) == Some(&uid) { busy.remove(&r.tanker); }
+                if let Some(v) = busy.get_mut(&r.tanker) { v.retain(|x| *x != uid); }
                 if !why.is_empty() && let Some(u) = u.filter(|u| u.alive) {
                     let Motion::Air(i) = u.motion else { continue };
                     let low = models.get(i as usize).is_none_or(|m| u.fuel <= 1.05 * super::motion::bingo_fuel(m, &u));
@@ -579,9 +586,9 @@ impl Engine {
             }
             let (u, k) = (u.expect("checked"), k.expect("checked"));
             let d = super::motion::distance(u.lat, u.lon, k.lat, k.lon);
-            let free = busy.get(&r.tanker).is_none_or(|x| *x == uid);
+            let free = busy.get(&r.tanker).is_none_or(|v| v.contains(&uid) || v.len() < AAR_POINTS);
             if d <= AAR_CONTACT && free {
-                if !r.contact { r.contact = true; busy.insert(r.tanker, uid); }
+                if !r.contact { r.contact = true; busy.entry(r.tanker).or_default().push(uid); }
                 let Motion::Air(i) = u.motion else { continue };
                 let Some(m) = models.get(i as usize) else { continue };
                 let rate = self.world.resource::<AirLogistics>().tankers.get(&r.tanker).copied().unwrap_or(AAR_RATE);
@@ -591,16 +598,19 @@ impl Engine {
                 r.received += kg;
                 if u.fuel + kg >= AAR_FULL * m.fuel_max || self.transferable(&k) - kg <= 0.0 {
                     self.world.resource_mut::<AirLogistics>().refuel.remove(&uid);
-                    busy.remove(&r.tanker);
+                    if let Some(v) = busy.get_mut(&r.tanker) { v.retain(|x| *x != uid); }
                     self.resume(t, uid, r.mission);
                     self.note_log(t, side, msg("air.aar_done", &[&uid.0, &r.tanker.0, &format!("{:.0}", r.received), &format!("{:.0}", u.fuel + kg)]));
                     continue;
                 }
-                // In formation with the tanker: a point just ahead of it, at its speed.
-                let (la, lo) = super::motion::destination(k.lat, k.lon, k.hdg, 500.0);
+                // In formation with the tanker, on its wing pod: a point just ahead of it, left
+                // for the first receiver in contact, right for the second, at its speed.
+                let slot = busy.get(&r.tanker).and_then(|v| v.iter().position(|x| *x == uid)).unwrap_or(0);
+                let side_off = if slot == 0 { -AAR_POD_BEARING } else { AAR_POD_BEARING };
+                let (la, lo) = super::motion::destination(k.lat, k.lon, k.hdg + side_off, 500.0);
                 self.exec(t, Command::Goto { unit: uid, lat: la, lon: lo, speed: k.spd.max(1.0) });
             } else {
-                if r.contact && d > AAR_CONTACT { r.contact = false; busy.remove(&r.tanker); }
+                if r.contact && d > AAR_CONTACT { r.contact = false; if let Some(v) = busy.get_mut(&r.tanker) { v.retain(|x| *x != uid); } }
                 // Join-up: aim where the tanker will be, at transit speed (slower once close).
                 let lead = (d / AIR_TRANSIT).min(120.0);
                 let (la, lo) = super::motion::destination(k.lat, k.lon, k.hdg, k.spd * lead);

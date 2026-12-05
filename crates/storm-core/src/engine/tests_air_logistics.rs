@@ -264,3 +264,30 @@ fn air_logistics_survive_a_save_and_a_format_41_save_is_read_without_them() {
     a.missions.insert(1, [0, 2, 0]);
     assert!(!a.enabled(0, 1, al::RELIEF) && a.enabled(0, 2, al::RELIEF));
 }
+
+#[test]
+fn a_tanker_refuels_two_receivers_at_a_time() {
+    // Three fighters of the same patrol short of fuel, one tanker (decision of P of 05/12/2026:
+    // two receivers at a time, one on each wing pod).
+    let mut e = Engine::new(87);
+    let f = e.add_air_model(crate::flight::test_fighter());
+    e.spawn(jet(1, 57.5, 18.0, 9_000.0, 1_300.0, f)).unwrap();
+    e.spawn(jet(3, 57.5, 18.05, 9_000.0, 1_300.0, f)).unwrap();
+    e.spawn(jet(4, 57.5, 17.95, 9_000.0, 1_300.0, f)).unwrap();
+    e.spawn(jet(2, 56.0, 18.0, 8_000.0, 3_200.0, f)).unwrap();
+    e.set_tanker(UnitId(2), 0.0);
+    e.define_mission(1, 0, "CAP-1", MissionKind::AirPatrol { zone: zone(57.5, 18.0, 30.0), alt: 9_000.0 }).unwrap();
+    e.define_mission(2, 0, "AAR-2", MissionKind::Tanker { zone: zone(56.0, 18.0, 20.0), alt: 8_000.0 }).unwrap();
+    for u in [1, 3, 4] { e.submit(Command::AssignMission { unit: UnitId(u), mission: 1 }); }
+    e.submit(Command::AssignMission { unit: UnitId(2), mission: 2 });
+    let (mut most, mut n) = (0, 0);
+    while n < 360 {
+        run_s(&mut e, 5);
+        n += 1;
+        let c = e.air_logistics().refuel.values().filter(|r| r.contact && r.tanker == UnitId(2)).count();
+        assert!(c <= super::airlog::AAR_POINTS, "{c} receivers in contact");
+        most = most.max(c);
+        if most == 2 { break; }
+    }
+    assert_eq!(most, 2, "two receivers in contact at once: {:?}", e.decisions());
+}
