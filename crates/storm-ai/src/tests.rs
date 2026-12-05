@@ -134,7 +134,9 @@ fn tank(e: &mut Engine, id: u32, side: u8, lat: f64, lon: f64, m: u32) -> UnitId
 /// Red (AI) holds a northern and a southern zone 44 km apart, a garrison in each and two
 /// formations in reserve between them, an A-50-like radar aircraft overhead. Blue (scripted)
 /// drives at the north, then at `switch_min` turns to the south.
-fn axis_world(profile: &str, switch_min: u64) -> Engine {
+fn axis_world(profile: &str, switch_min: u64) -> Engine { axis_world_with("russie", profile, switch_min) }
+
+fn axis_world_with(doctrine: &str, profile: &str, switch_min: u64) -> Engine {
     let mut e = Engine::new(21);
     let m = e.add_ground_model(tank_model());
     let sig = e.add_signature(storm_core::engine::sense::Signature { rcs: [10.0; 4], ..Default::default() });
@@ -154,7 +156,7 @@ fn axis_world(profile: &str, switch_min: u64) -> Engine {
     let z = |lat: f64| Zone { lat: lat * DEG, lon: 20.0 * DEG, radius: 5_000.0 };
     e.add_objective(Objective { id: 1, side: 1, name: "Tenir le nord".into(), kind: ObjectiveKind::Hold { zone: z(54.6) }, value: 10.0, phase: 1 }).unwrap();
     e.add_objective(Objective { id: 2, side: 1, name: "Tenir le sud".into(), kind: ObjectiveKind::Hold { zone: z(54.2) }, value: 10.0, phase: 1 }).unwrap();
-    attach(&mut e, 1, Config::parse("russie", profile, "veteran").unwrap());
+    attach(&mut e, 1, Config::parse(doctrine, profile, "veteran").unwrap());
     e.submit(storm_core::engine::Command::FormationGoto { formation: blue, lat: 54.6 * DEG, lon: 19.95 * DEG, speed: 60.0 / 3.6 });
     e.schedule(Tick(100 * 60 * switch_min), storm_core::engine::Command::FormationGoto { formation: blue, lat: 54.2 * DEG, lon: 19.93 * DEG, speed: 60.0 / 3.6 });
     e
@@ -391,4 +393,17 @@ fn a_far_patrol_gets_a_tanker_racetrack() {
     assert!(e.decisions().iter().any(|d| d.text.starts_with("@ai.aar_need|AAR-")), "{}", log(&e));
     // The tanker flies no patrol.
     for cap in of_kind(&e, 1, |k| matches!(k, MissionKind::AirPatrol { .. })) { assert!(!cap.legs.contains_key(&UnitId(302))); }
+}
+
+/// Lot M25 (point 7.9): the main effort is kept at least the doctrine's dwell time after it was
+/// chosen (NATO: 45 min, longer than the 30 min cycle of the theatre plan), then it moves.
+#[test]
+fn the_main_effort_dwells_before_it_moves() {
+    let dwell = crate::doctrine::params(crate::Doctrine::Nato).effort_dwell_min;
+    assert!(dwell > 30.0);
+    let mut e = axis_world_with("otan", "agressif", 3);
+    e.run_until(Tick(100 * 60 * 180));
+    let log = |e: &Engine| e.decisions().iter().map(|d| format!("{:>6} {}", d.tick.0 / 6000, d.text)).collect::<Vec<_>>().join("\n");
+    let t_change = e.decisions().iter().find(|d| d.text.starts_with("@ai.effort_change")).map(|d| d.tick).unwrap_or_else(|| panic!("{}", log(&e)));
+    assert!(t_change.0 as f64 >= 100.0 * 60.0 * dwell, "{}", log(&e));
 }

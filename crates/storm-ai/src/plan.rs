@@ -36,6 +36,7 @@ pub struct Plan {
     pub secondary: Option<u32>,
     pub score: f64,
     pub phase: u32,
+    /// When the main effort was chosen (lot M25: kept while the main effort stays the same).
     pub made: Tick,
     /// Enemy forces estimated in each sector when the plan was made (surprise detection).
     pub enemy: BTreeMap<u32, f64>,
@@ -233,7 +234,11 @@ impl Staff {
         opts.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.objective.cmp(&b.1.objective)));
         let (best_score, best) = opts[0];
         let current = self.plan.main.and_then(|m| opts.iter().find(|(_, s)| s.objective == m)).copied();
-        let keep = matches!(current, Some((cs, cur)) if cur.objective != best.objective && best_score < cs * (1.0 + tu.inertia) && self.plan.phase == view.phase());
+        // Lot M25 (point 7.9): a main effort is kept at least `effort_dwell_min` (doctrine, H) after
+        // it was chosen, within the same phase; the picture filling up in the first hours made the
+        // Russian commander change it six times in 80 min, each change recasting every mission.
+        let young = secs(Tick(t.0.saturating_sub(self.plan.made.0))) < tu.d.effort_dwell_min * 60.0;
+        let keep = matches!(current, Some((cs, cur)) if cur.objective != best.objective && (best_score < cs * (1.0 + tu.inertia) || young) && self.plan.phase == view.phase());
         let (main_score, main) = if keep { current.expect("matched") } else { (best_score, best) };
         let secondary = opts.iter().find(|(_, s)| s.objective != main.objective).map(|(_, s)| s.objective);
         let (ours, theirs) = sit.forces(&around(&main.zone));
@@ -252,7 +257,9 @@ impl Staff {
         };
         let changed = self.plan.main != Some(main.objective) || keep;
         if changed { th.decisions.push((Level::Theatre, text)); }
-        self.plan = Plan { main: Some(main.objective), secondary, score: main_score, phase: view.phase(), made: t, enemy };
+        // `made`: when the main effort was chosen (kept while it stays the same).
+        let made = if self.plan.main == Some(main.objective) && self.plan.phase == view.phase() { self.plan.made } else { t };
+        self.plan = Plan { main: Some(main.objective), secondary, score: main_score, phase: view.phase(), made, enemy };
     }
 
     fn operations(&mut self, view: &SideView, sit: &Situation, tu: &Tuning, sectors: &[Sector], reserved: &BTreeSet<UnitId>, th: &mut Thought) {
