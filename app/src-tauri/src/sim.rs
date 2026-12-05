@@ -1937,6 +1937,10 @@ pub struct RosterRow {
     cmd_alt: f64,
     ceiling: f64,
     max_depth: f64,
+    /// Lot M17 (point 25.11 for groups): deepest depth the sea floor allows where a submarine is
+    /// (m, negative) and depth of the floor (m, positive); 0 without ocean data or for another unit.
+    seabed_limit: f64,
+    seabed_floor: f64,
 }
 
 /// The player's units, or those of `ids` (lot P9.3: order of battle, table view, "To do").
@@ -1985,6 +1989,7 @@ pub fn sim_roster(sim: tauri::State<'_, Sim>, ids: Option<Vec<u32>>) -> Result<V
                 for g in &v.guns { armed = true; rounds += g.he + g.ap + g.heat + g.sabot; }
             }
             let hull = e.hull(u.id);
+            let seabed = e.seabed_limit(u.id);
             let damage = hull.map(|h| if h.dp_max > 0.0 { (h.dp_lost / h.dp_max).min(1.0) } else { 0.0 }).unwrap_or(0.0);
             let damaged = hull.is_some_and(|h| h.systems.iter().any(|s| s.state != SysState::Ok))
                 || veh.is_some_and(|v| v.damage.immobilised || v.damage.weapons_out || v.damage.optics_out);
@@ -2001,6 +2006,7 @@ pub fn sim_roster(sim: tauri::State<'_, Sim>, ids: Option<Vec<u32>>) -> Result<V
                 max_spd: u.max_speed, hdg: (u.hdg / DEG).rem_euclid(360.0), cmd_alt: u.cmd_alt,
                 ceiling: match u.motion { Motion::Air(i) => e.air_model(i).map_or(0.0, |m| m.ceiling), _ => 0.0 },
                 max_depth: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.max_depth), _ => 0.0 },
+                seabed_limit: seabed.map_or(0.0, |l| l.0), seabed_floor: seabed.map_or(0.0, |l| l.1),
                 fuel: (fuel_max > 0.0).then(|| (u.fuel / fuel_max).clamp(0.0, 1.0)),
                 fuel_low: u.alive && fuel_max > 0.0 && u.fuel <= bingo,
                 electric: electric(e, u),

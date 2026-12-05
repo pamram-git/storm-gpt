@@ -407,14 +407,14 @@ fn signatures(t: &Table) -> Option<Signatures> {
 pub const IR_MODEL: &str = "ir-thrust-v1";
 const IR_FRONT_SHARE: f64 = 50.0 / 90.0;
 const IR_CLASS_SHARE: f64 = 0.65;
-fn ir_signatures(platforms: &mut [Platform], other_engines: &BTreeSet<String>) -> Vec<String> {
+fn ir_signatures(platforms: &mut [Platform], other_engines: &BTreeSet<String>, turboprops: &BTreeMap<String, f64>) -> Vec<String> {
     let thrust = |p: &Platform| p.propulsion.as_ref().and_then(|e| e.value.first()).and_then(|e| e.thrust_military).filter(|t| *t > 0.0);
     let fighters: Vec<f64> = platforms.iter().filter(|p| p.domain == Domain::Air && p.class == "fighter").filter_map(thrust).collect();
     if fighters.is_empty() { return Vec::new(); }
     let t_ref = storm_core::math::exp(fighters.iter().map(|t| storm_core::math::ln(*t)).sum::<f64>() / fighters.len() as f64);
     let r0 = storm_core::engine::weapons::SEEKER_REF_IR;
     let mut lines = vec![format!("Poussée de référence (moyenne géométrique de {} chasseurs) : {:.1} kN, portée arrière {:.0} km.", fighters.len(), t_ref / 1000.0, r0 / 1000.0)];
-    for p in platforms.iter_mut().filter(|p| p.domain == Domain::Air && !ir_propeller_target(p, other_engines)) {
+    for p in platforms.iter_mut().filter(|p| p.domain == Domain::Air && !ir_propeller_target(p, other_engines) && !turboprops.contains_key(&p.key)) {
         let Some(t) = thrust(p) else { continue };
         let rear = r0 * storm_core::math::sqrt(t / t_ref);
         let front = rear * IR_FRONT_SHARE;
@@ -446,6 +446,13 @@ fn ir_signatures(platforms: &mut [Platform], other_engines: &BTreeSet<String>) -
 /// - airframe: a thermal imager sees the airframe against the cold sky as the eye sees it against
 ///   the bright one: the visual reference ranges (visual-johnson-v1), the sensor's magnification
 ///   being applied by the engine; classification a quarter of detection, as for the eye.
+///
+/// Lot M17 (point 24.36): the stored ranges are the heat term alone, what an infrared seeker
+/// locks on (engine and exhaust); the airframe term is applied by the engine to thermal imagers
+/// only (`storm_core::engine::sense::optical`, every aircraft), so that a man-portable missile
+/// no longer locks on a cold airframe. A drone whose engine or flows are not in the base keeps
+/// the airframe as its stored range (hypothesis H: its heat is unknown, the airframe stands in
+/// for it rather than leaving the engine's 7 / 14 km default).
 ///
 /// Version 1: cruise power only (no throttle effect), no solar heating, no plume shape.
 pub const IR_PROP_MODEL: &str = "ir-propeller-v1";
@@ -483,13 +490,11 @@ fn ir_propeller_target(p: &Platform, other_engines: &BTreeSet<String>) -> bool {
 }
 
 fn ir_propeller(platforms: &mut [Platform], other_engines: &BTreeSet<String>) -> Vec<String> {
-    let q_fighter = |p: &Platform| p.propulsion.as_ref().and_then(|e| e.value.first()).and_then(|e| Some(e.thrust_military? * e.sfc_military? * FUEL_LHV)).filter(|q| *q > 0.0);
-    let qs: Vec<f64> = platforms.iter().filter(|p| p.domain == Domain::Air && p.class == "fighter").filter_map(q_fighter).collect();
-    let q_ref = (!qs.is_empty()).then(|| storm_core::math::exp(qs.iter().map(|q| storm_core::math::ln(*q)).sum::<f64>() / qs.len() as f64));
+    let (q_ref, n_ref) = fighter_heat_ref(platforms);
     let r0 = storm_core::engine::weapons::SEEKER_REF_IR;
     let band = mwir_share(ELECTRIC_TEMP) / mwir_share(EXHAUST_TEMP);
     let mut lines = vec![format!("Puissance de référence (moyenne géométrique de {} chasseurs, poussée militaire × consommation spécifique × 43 MJ/kg) : {} ; rapport de bande F(330 K) / F(900 K) = {band:.3}.",
-        qs.len(), q_ref.map(|q| format!("{:.1} MW", q / 1e6)).unwrap_or_else(|| "aucune".into()))];
+        n_ref, q_ref.map(|q| format!("{:.1} MW", q / 1e6)).unwrap_or_else(|| "aucune".into()))];
     for p in platforms.iter_mut().filter(|p| ir_propeller_target(p, other_engines)) {
         let engine = p.propulsion.as_ref().and_then(|e| e.value.first());
         let cruise = engine.and_then(|e| e.performance.get(1).or(e.performance.first())).map(|r| r.consumption);
@@ -499,7 +504,9 @@ fn ir_propeller(platforms: &mut [Platform], other_engines: &BTreeSet<String>) ->
             _ => None,
         };
         let rear = match (heat, q_ref) { (Some((q, _)), Some(qr)) => r0 * storm_core::math::sqrt(q / qr), _ => 0.0 };
-        let body = p.signatures.as_ref().and_then(|s| s.value.visual_detection.as_ref()).map(|a| a.front).unwrap_or(0.0);
+        let visual = p.signatures.as_ref().and_then(|s| s.value.visual_detection.as_ref()).map(|a| a.front).unwrap_or(0.0);
+        // Lot M17 (point 24.36): heat alone; the airframe only where the heat is unknown.
+        let body = if rear > 0.0 { 0.0 } else { visual };
         if rear <= 0.0 && body <= 0.0 { continue; }
         let front = rear * IR_FRONT_SHARE;
         let det = Aspects { front: front.max(body), side: rear.max(body), rear: rear.max(body), top: rear.max(body) };
@@ -510,8 +517,69 @@ fn ir_propeller(platforms: &mut [Platform], other_engines: &BTreeSet<String>) ->
         sg.ir_classification = Some(cls);
         let origin = p.signatures.as_ref().map(|s| match &s.source { Source::Reconstructed { origin, .. } => format!("{origin}, {IR_PROP_MODEL}"), _ => IR_PROP_MODEL.to_string() }).unwrap_or_else(|| IR_PROP_MODEL.to_string());
         p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin }, Confidence::Estimated));
-        let what = match heat { Some((q, k)) => format!("{k}, chaleur dans la bande {q:.0} W, {:.2} km de l'arrière par la chaleur", rear / 1000.0), None => "pas de moteur dans la base".into() };
-        lines.push(format!("- **{}** : {what} ; cellule {:.2} km ; détection infrarouge {:.2} km de face, {:.2} km de l'arrière.", p.name, body / 1000.0, det.front / 1000.0, det.rear / 1000.0));
+        let what = match heat { Some((q, k)) => format!("{k}, chaleur dans la bande {q:.0} W, {:.2} km de l'arrière par la chaleur", rear / 1000.0), None => "pas de moteur dans la base, cellule retenue".into() };
+        lines.push(format!("- **{}** : {what} ; cellule {:.2} km (caméras thermiques seulement, appliquée par le moteur) ; autodirecteur : détection {:.2} km de face, {:.2} km de l'arrière.", p.name, visual / 1000.0, det.front / 1000.0, det.rear / 1000.0));
+    }
+    lines
+}
+
+/// Geometric mean over the storm-dbs fighters of the fuel power at military thrust (W): military
+/// thrust x specific consumption x 43 MJ/kg, the reference heat of ir-propeller-v1 and
+/// ir-turboprop-v1 (a typical fighter at military power is seen at SEEKER_REF_IR from the rear).
+fn fighter_heat_ref(platforms: &[Platform]) -> (Option<f64>, usize) {
+    let q_fighter = |p: &Platform| p.propulsion.as_ref().and_then(|e| e.value.first()).and_then(|e| Some(e.thrust_military? * e.sfc_military? * FUEL_LHV)).filter(|q| *q > 0.0);
+    let qs: Vec<f64> = platforms.iter().filter(|p| p.domain == Domain::Air && p.class == "fighter").filter_map(q_fighter).collect();
+    ((!qs.is_empty()).then(|| storm_core::math::exp(qs.iter().map(|q| storm_core::math::ln(*q)).sum::<f64>() / qs.len() as f64)), qs.len())
+}
+
+/// ir-turboprop-v1 (lot M17, point 24.36): infrared reference ranges of a turboprop aircraft (C-130,
+/// A400M, MQ-9…), in place of ir-thrust-v1 whose notional propeller thrust (0.7 x shaft power /
+/// top speed, perf-propeller-v1) says nothing of the heat. As the heat term of ir-propeller-v1:
+/// R = SEEKER_REF_IR x sqrt(Q / Q_ref) from the rear, Q_ref the fuel power of a typical fighter at
+/// military power, all of it in the plume (`fighter_heat_ref`), and
+///   Q = P x n x (1 − η) / η x s,
+/// P the published maximum shaft power of the engine (class P), n the number of engines,
+/// η = TURBOPROP_EFFICIENCY the thermal efficiency, from published brake specific fuel consumptions:
+/// 263 to 303 g/kWh for the PW100 family (PW150 to PW118; Wikipedia, Pratt & Whitney Canada PW100,
+/// consulted 05/12/2026), 328 g/kWh for the T56-A-14 (0.54 lb/(hp h), Purdue University AAE
+/// propulsion data, T56, consulted 05/12/2026); η = 3.6 MJ/kWh / (BSFC x 43 MJ/kg) = 0.32 to 0.26,
+/// 0.28 kept. s = TURBOPROP_EXHAUST_SHARE: share of the rejected heat leaving in the exhaust
+/// (hypothesis H: 0.9, the rest in the oil cooler, bleed air and casing). Exhaust gas taken as hot
+/// as the jet's, as for the piston engine of ir-propeller-v1 (hypothesis H: a turboprop exhaust
+/// cooler than the 900 K of that model would shorten the range by the square root of the band
+/// ratio, about 0.9 at 800 K). Aspects as ir-thrust-v1 (front 50/90 of the rear), classification
+/// 65 %. The airframe of every aircraft is added by the engine for thermal imagers only (point
+/// 24.36). Version 1: maximum power (the reference of the aircraft infrared model of the engine,
+/// which scales it with the power setting), no propeller mixing of the plume.
+pub const IR_TURBOPROP_MODEL: &str = "ir-turboprop-v1";
+/// Thermal efficiency of a turboprop and share of its rejected heat in the exhaust (ir-turboprop-v1).
+pub const TURBOPROP_EFFICIENCY: f64 = 0.28;
+pub const TURBOPROP_EXHAUST_SHARE: f64 = 0.9;
+
+/// Heat (W) a turboprop installation rejects in its exhaust at maximum shaft power `shaft` (W, all
+/// engines), ir-turboprop-v1.
+pub fn turboprop_exhaust_heat(shaft: f64) -> f64 {
+    shaft * (1.0 - TURBOPROP_EFFICIENCY) / TURBOPROP_EFFICIENCY * TURBOPROP_EXHAUST_SHARE
+}
+
+/// ir-turboprop-v1 for the aircraft of `turboprops` (key -> published shaft power of all engines, W).
+fn ir_turboprop(platforms: &mut [Platform], turboprops: &BTreeMap<String, f64>) -> Vec<String> {
+    let (q_ref, n) = fighter_heat_ref(platforms);
+    let Some(q_ref) = q_ref else { return Vec::new() };
+    let r0 = storm_core::engine::weapons::SEEKER_REF_IR;
+    let mut lines = vec![format!("Puissance de référence (moyenne géométrique de {n} chasseurs) : {:.1} MW ; rendement thermique {TURBOPROP_EFFICIENCY}, part de l'échappement {TURBOPROP_EXHAUST_SHARE} : chaleur à l'échappement = {:.2} × puissance sur l'arbre.",
+        q_ref / 1e6, turboprop_exhaust_heat(1.0))];
+    for p in platforms.iter_mut().filter(|p| p.domain == Domain::Air) {
+        let Some(&shaft) = turboprops.get(&p.key) else { continue };
+        let q = turboprop_exhaust_heat(shaft);
+        let rear = r0 * storm_core::math::sqrt(q / q_ref);
+        let front = rear * IR_FRONT_SHARE;
+        let mut sg = p.signatures.as_ref().map(|s| s.value.clone()).unwrap_or_default();
+        sg.ir_detection = Some(Aspects { front, side: rear, rear, top: rear });
+        sg.ir_classification = Some(Aspects { front: front * IR_CLASS_SHARE, side: rear * IR_CLASS_SHARE, rear: rear * IR_CLASS_SHARE, top: rear * IR_CLASS_SHARE });
+        let origin = p.signatures.as_ref().map(|s| match &s.source { Source::Reconstructed { origin, .. } => format!("{origin}, {IR_TURBOPROP_MODEL}"), _ => IR_TURBOPROP_MODEL.to_string() }).unwrap_or_else(|| IR_TURBOPROP_MODEL.to_string());
+        p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin }, Confidence::Estimated));
+        lines.push(format!("- **{}** : puissance sur l'arbre {:.0} kW, chaleur à l'échappement {:.1} MW, détection infrarouge {:.1} km de face, {:.1} km de l'arrière.", p.name, shaft / 1000.0, q / 1e6, front / 1000.0, rear / 1000.0));
     }
     lines
 }
@@ -1323,6 +1391,8 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     let mut physics = BTreeMap::new();
     let mut perf_lines = Vec::new();
     let mut other_engines: BTreeSet<String> = BTreeSet::new();
+    // Lot M17 (point 24.36): turboprop aircraft and their published shaft power (W, all engines).
+    let mut turboprops: BTreeMap<String, f64> = BTreeMap::new();
     let mut sea_lines: Vec<String> = Vec::new();
     let mut fits: Vec<(usize, Result<Fitted, String>)> = Vec::new();
     let engines: BTreeMap<String, Table> = read_folder(root, "engines")?.into_iter().map(|t| (format!("dbs:engine:{}", s(&t, "key")), t)).collect();
@@ -1352,6 +1422,10 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
                 // ir-propeller-v1 leaves alone the aircraft declaring a jet or turboprop engine.
                 if let Some((k, _)) = engine_links(&t).into_iter().next() && !engines.get(&k).is_some_and(|e| matches!(s(e, "kind"), "piston" | "electric")) {
                     other_engines.insert(p.key.clone());
+                }
+                if let Some((k, n)) = engine_links(&t).into_iter().next() && let Some(e) = engines.get(&k).filter(|e| s(e, "kind") == "turboprop")
+                    && let Some(w) = val(e, "power_max").filter(|w| *w > 0.0) {
+                    turboprops.insert(p.key.clone(), w * f64::from(n.max(1)));
                 }
                 p.fuel = traced(&t, "fuel_internal").map(|f| Traced { value: vec![Tank { kind: FuelKind::Aviation, capacity: f.value }], source: f.source, confidence: f.confidence });
                 let rotor = fit_rotorcraft(&t, &engines);
@@ -1417,7 +1491,9 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
         perf_lines.push(format!("\nFacteur moyen des {} (moyenne géométrique de {} avions recalés) : {:.2}.", GROUP_NAMES[g], counts[g], means[g]));
     }
     // Infrared signature (ir-thrust-v1), once the thrust of every aircraft is known.
-    let ir_lines = ir_signatures(&mut platforms, &other_engines);
+    let ir_lines = ir_signatures(&mut platforms, &other_engines, &turboprops);
+    // Turboprops (ir-turboprop-v1, lot M17, point 24.36).
+    let ir_tp_lines = ir_turboprop(&mut platforms, &turboprops);
     // Propeller drones (ir-propeller-v1, lot P17, point 24.9).
     let ir_prop_lines = ir_propeller(&mut platforms, &other_engines);
     // Gaps are listed once the propulsion is known.
@@ -1468,6 +1544,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     report.push_str(&format!("\n## Performances des avions ({})\n\n{}\n", crate::perf::MODEL, perf_lines.join("\n")));
     report.push_str(&format!("\n## Signature infrarouge des avions ({IR_MODEL})\n\n{}\n", ir_lines.join("\n")));
     report.push_str(&format!("\n## Signature infrarouge des drones à hélice ({IR_PROP_MODEL})\n\n{}\n", ir_prop_lines.join("\n")));
+    report.push_str(&format!("\n## Signature infrarouge des turbopropulseurs ({IR_TURBOPROP_MODEL})\n\n{}\n", ir_tp_lines.join("\n")));
     report.push_str(&format!("\n## Veille optique des équipages ({LOOKOUT_MODEL})\n\n{}\n", lookout_lines.join("\n")));
     report.push_str(&format!("\n## Contenu\n\n{} plateformes, {} capteurs, {} armes et munitions, {} moyens de communication, {} formations.\n",
         platforms.len(), sensors.len(), weapons.len(), comms.len(), formations.len()));
@@ -1724,8 +1801,12 @@ mod tests {
             plane("e", "male-drone", EngineKind::Electric, Some(500.0), None, 1000.0, Some(1.0)),
             plane("s", "tactical-drone", EngineKind::Electric, Some(10.0), None, 100.0, Some(600.0)),
             plane("j", "male-drone", EngineKind::Turbofan, Some(30_000.0), Some(2.0e-5), 1.0, Some(5000.0))];
+        // Lot M17: a drone with no engine in the base.
+        let mut bare = plane("b", "fpv-drone", EngineKind::Electric, None, None, 1.0, Some(400.0));
+        bare.propulsion = None;
+        ps.push(bare);
         let none = BTreeSet::new();
-        ir_signatures(&mut ps, &none);
+        ir_signatures(&mut ps, &none, &BTreeMap::new());
         let jet = ps[4].signatures.as_ref().unwrap().value.ir_detection.unwrap();
         ir_propeller(&mut ps, &none);
         let ir = |i: usize| ps[i].signatures.as_ref().unwrap().value.ir_detection.unwrap();
@@ -1734,12 +1815,47 @@ mod tests {
         assert!((ir(1).rear - rp).abs() < 1e-6 && (ir(1).front - rp * 50.0 / 90.0).abs() < 1e-6, "{:?}", ir(1));
         // Electric: 0.19 x 0.066 of 1 kW, a tenth of the piston range or less.
         assert!(ir(2).rear < 0.12 * ir(1).rear && ir(2).rear > 5.0, "{:?} vs {:?}", ir(2), ir(1));
-        // Small electric drone: the airframe (visual 600 m) sets the range on every aspect.
-        assert_eq!(ir(3), all(600.0));
-        assert_eq!(ps[3].signatures.as_ref().unwrap().value.ir_classification.unwrap().rear, 150.0);
+        // Lot M17 (point 24.36): the stored range of a small electric drone is its heat alone
+        // (what a seeker locks on), far below its airframe (visual 600 m), which the engine adds
+        // for thermal imagers only.
+        let small = storm_core::engine::weapons::SEEKER_REF_IR * storm_core::math::sqrt(ELECTRIC_LOSS_SHARE * 100.0 * band / q_ref);
+        assert!((ir(3).rear - small).abs() < 1e-6 && ir(3).rear < 100.0, "{:?}", ir(3));
+        assert!(ps[3].signatures.as_ref().unwrap().value.ir_classification.unwrap().rear < 100.0);
+        // No engine in the base: the airframe stands in for the unknown heat.
+        assert_eq!(ir(5), all(400.0));
         // The jet drone keeps ir-thrust-v1.
         assert_eq!(ir(4), jet);
         assert!(!ir_propeller_target(&ps[0], &none) && !ir_propeller_target(&ps[4], &none));
+    }
+
+    /// Lot M17, point 24.36 (b): a turboprop's infrared range comes from the heat its exhaust
+    /// rejects (ir-turboprop-v1), not from its notional propeller thrust.
+    #[test]
+    fn turboprops_take_the_rejected_heat_infrared_model() {
+        fn tr<T>(v: T) -> Traced<T> { Traced::new(v, Source::Default, Confidence::Estimated) }
+        let row = |c: f64| Performance { alt_min: 0.0, alt_max: 9000.0, throttle: Throttle::Cruise, speed: 150.0, consumption: c };
+        let plane = |key: &str, class: &str, kind: EngineKind, thrust: f64, sfc: Option<f64>| Platform {
+            key: key.into(), name: key.into(), domain: Domain::Air, class: class.into(), nations: vec![], in_service: None, length: None, width: None, height: None,
+            mass: Some(tr(10.0)), crew: None, max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: None,
+            signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+            propulsion: Some(tr(vec![Engine { key: "e".into(), name: "e".into(), kind, count: 1, thrust_military: Some(thrust), thrust_afterburner: None, sfc_military: sfc, sfc_afterburner: None,
+                performance: vec![row(1.0), row(1.0), row(1.0)] }])), fuel: None };
+        // Fighter at 72 MW of fuel power; a four-engine transport of 4 x 3.46 MW on the shaft whose
+        // notional propeller thrust (51 kN) would have given ir-thrust-v1.
+        let mut ps = vec![plane("f", "fighter", EngineKind::Turbofan, 76_000.0, Some(2.2e-5)), plane("c130", "transport", EngineKind::Turboprop, 51_300.0, None)];
+        let tp: BTreeMap<String, f64> = [("c130".to_string(), 4.0 * 3_460_000.0)].into_iter().collect();
+        ir_signatures(&mut ps, &BTreeSet::new(), &tp);
+        assert!(ps[1].signatures.is_none(), "ir-thrust-v1 leaves the turboprops alone");
+        ir_turboprop(&mut ps, &tp);
+        let ir = ps[1].signatures.as_ref().unwrap().value.ir_detection.unwrap();
+        let q = 4.0 * 3_460_000.0 * (1.0 - 0.28) / 0.28 * 0.9;
+        assert!((turboprop_exhaust_heat(4.0 * 3_460_000.0) - q).abs() < 1e-3);
+        let rear = storm_core::engine::weapons::SEEKER_REF_IR * storm_core::math::sqrt(q / (76_000.0 * 2.2e-5 * FUEL_LHV));
+        assert!((ir.rear - rear).abs() < 1e-6 && (ir.front - rear * 50.0 / 90.0).abs() < 1e-6, "{ir:?}");
+        // About 32 MW in the exhaust: 13 km from the rear, under a fighter's 20 km.
+        assert!(ir.rear > 12_000.0 && ir.rear < 14_000.0, "{ir:?}");
+        let sig = ps[1].signatures.as_ref().unwrap();
+        assert!(matches!(&sig.source, Source::Reconstructed { class: 'C', origin } if origin == IR_TURBOPROP_MODEL));
     }
 
     #[test]

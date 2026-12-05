@@ -2519,12 +2519,21 @@ function groupLevels(movers) {
       + (air.length < movers.length ? `<div class="hint">${t('card.group_air_only', air.length)}</div>` : '');
   }
   if (subs.length) {
-    const deepest = Math.min(...subs.map((r) => -r.max_depth));
-    const v = Math.min(GROUP.depth ?? 0, deepest);
+    // Lot M17 (point 25.11 for groups): the sea floor less a clearance caps each submarine's depth
+    // where it is; the "max" button offers the shallowest of those local limits when it is above
+    // the shallowest test depth, and names the submarine that sets it (the slider keeps the test
+    // depth, as on the unit card: each cap follows the floor as the submarine moves).
+    const design = Math.min(...subs.map((r) => -r.max_depth));
+    const cap = (r) => (r.seabed_floor > 0 && -r.seabed_limit < -r.max_depth ? Math.floor(-r.seabed_limit) : -r.max_depth);
+    const low = subs.reduce((a, r) => (cap(r) < cap(a) ? r : a));
+    const floorCap = low.seabed_floor > 0 && cap(low) < design;
+    const deepest = floorCap ? cap(low) : design;
+    const v = Math.min(GROUP.depth ?? 0, design);
     const presets = [[0, t('btn.surface')], [50, '50 m'], [100, '100 m'], [200, '200 m'], [Math.round(deepest), t('btn.deepest')]].filter(([d], i, a) => d <= deepest && a.findIndex((x) => Math.abs(x[0] - d) < 5) === i);
-    h += `<div class="crow"><span class="k">${t('card.ordered_depth')}</span><input type="range" data-gdepth="1" min="0" max="${Math.round(deepest)}" step="5" value="${Math.round(v)}">`
+    h += `<div class="crow"><span class="k">${t('card.ordered_depth')}</span><input type="range" data-gdepth="1" min="0" max="${Math.round(design)}" step="5" value="${Math.round(v)}">`
       + `<b data-gout-depth="1">${n0(v)} m</b></div>`
       + `<div class="crow more"><span class="seg">${presets.map(([d, l]) => `<button data-gdepthp="${d}" class="${Math.abs(v - d) < 3 ? 'on' : ''}">${l}</button>`).join('')}</span></div>`
+      + (floorCap ? `<div class="crow more"><span class="now moving">${t('card.group_seabed_limit', esc(low.name), `${n0(deepest)} m`, `${n0(low.seabed_floor)} m`)}</span></div>` : '')
       + (subs.length < movers.length ? `<div class="hint">${t('card.group_subs_only', subs.length)}</div>` : '');
   }
   return h;
