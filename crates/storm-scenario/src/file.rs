@@ -909,6 +909,9 @@ pub struct Loaded {
     pub name: String,
     pub description: String,
     pub names: BTreeMap<u32, String>,
+    /// Point 25.6: what the load corrected rather than refused, as engine messages
+    /// (`@key|arg…`, put into words by the interface).
+    pub warnings: Vec<String>,
 }
 
 /// Parses "YYYY-MM-DDTHH:MM:SSZ" (UTC).
@@ -1092,6 +1095,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
     let mut groups: Vec<(usize, usize, &FormationFileSpec)> = Vec::new();
     // Specs of squadrons parked on a base (lot P16.6): they wait on the ground for an order.
     let mut hold: Vec<usize> = Vec::new();
+    let mut warnings: Vec<String> = Vec::new();
     for fs in &f.formation {
         let vehicles = formation_vehicles(base, fs)?;
         if vehicles.is_empty() { return Err(format!("formation {}: no vehicle of the base in it", fs.name)); }
@@ -1118,7 +1122,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
                 base: fs.base.clone(), patrol: None, route: None, alt_m: if air { fs.alt_m.or(if parked { None } else { Some(6000.0) }) } else { None },
                 depth_m: None, speed_kt: fs.speed_kt, lat, lon,
                 goto: None, delay_min: 0.0, emcon: fs.emcon.clone(), loadout: None, roe: fs.roe.clone(), stores: None, ship: fs.ship.clone(), stock: Vec::new(),
-                heading: Some(fs.heading), nation: formation_nation(base, fs) });
+                heading: Some(fs.heading), nation: vehicle_nation(base, fs, key, &mut warnings) });
         }
         if fs.base.is_some() { hold.extend(first..specs.len()); }
         groups.push((first, specs.len(), fs));
@@ -1547,7 +1551,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         for (a, b, fs) in &groups { named.entry(fs.name.clone()).or_default().extend(spec_ids[*a..*b].iter().flatten().copied()); }
         setup_geopolitics(g, base, &mut e, &named)?;
     }
-    Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names })
+    Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names, warnings })
 }
 
 /// Nation of a base formation named in the file (lot P16.8), given to its vehicles.
@@ -1555,6 +1559,18 @@ fn formation_nation(base: &Base, fs: &FormationFileSpec) -> Option<String> {
     base.formations.iter().find(|f| f.key == fs.formation)
         .or_else(|| base.formations.iter().find(|f| f.name == fs.formation && fs.nation.as_deref().is_none_or(|n| f.nation == n)))
         .map(|f| f.nation.clone()).filter(|n| !n.is_empty())
+}
+
+/// Nation given to a vehicle of a formation (point 25.6): the formation's, when its platform is
+/// in service there; otherwise none, so that the vehicle takes its platform's nation most present
+/// on its side (as a unit without a nation), with a warning rather than a failed load.
+fn vehicle_nation(base: &Base, fs: &FormationFileSpec, key: &str, warnings: &mut Vec<String>) -> Option<String> {
+    let n = formation_nation(base, fs)?;
+    let Some(p) = base.platform(key) else { return Some(n) };
+    if p.nations.is_empty() || p.nations.contains(&n) { return Some(n); }
+    let w = format!("@load.warn_formation_nation|{}|{n}|{}|{}", fs.name, p.name, p.nations.join(", "));
+    if !warnings.contains(&w) { warnings.push(w); }
+    None
 }
 
 /// Weight of each nation on each side (lot P16.8): every unit counts its platform's nations, one
@@ -2028,6 +2044,29 @@ precip_mm_h = 6
         // Mixed or misplaced fields are refused.
         let bad = format!("{TEXT}[[formation]]\nname = \"X\"\nformation = \"dbs:formation:pair\"\nside = \"red\"\nlat = 0\nlon = 0\nbase = \"Home\"\nship = \"Y\"\n");
         assert!(load(&bad, &b).err().is_some_and(|e| e.contains("not both")));
+    }
+
+    /// Point 25.6: a formation whose nation does not use its platform no longer fails the load:
+    /// its vehicles take the platform's nation most present on the side, with a warning.
+    #[test]
+    fn a_formation_of_another_nation_loads_with_a_warning() {
+        let mut b = base();
+        b.platforms[0].nations = vec!["DE".into(), "GB".into()];
+        b.formations = vec![Formation { key: "dbs:formation:pair".into(), name: "Pair".into(), nation: "RU".into(), kind: FormationKind::Squadron,
+            from: (2026, 1), to: (0, 0), members: vec![Member::Platform("dbs:aircraft:1".into()); 2] }];
+        let text = format!("{TEXT}[[formation]]\nname = \"Up\"\nformation = \"dbs:formation:pair\"\nside = \"red\"\nlat = 55.0\nlon = 19.0\n");
+        let l = load(&text, &b).unwrap();
+        assert_eq!(l.warnings.len(), 1, "{:?}", l.warnings);
+        assert!(l.warnings[0].starts_with("@load.warn_formation_nation|Up|RU|"), "{}", l.warnings[0]);
+        // The vehicles take no nation from the formation: the side rule decides.
+        let fs: FormationFileSpec = toml::from_str("name = \"Up\"\nformation = \"dbs:formation:pair\"\nside = \"red\"\nlat = 55.0\nlon = 19.0\n").unwrap();
+        let mut w = Vec::new();
+        assert_eq!(vehicle_nation(&b, &fs, "dbs:aircraft:1", &mut w), None);
+        b.formations[0].nation = "GB".into();
+        assert_eq!(vehicle_nation(&b, &fs, "dbs:aircraft:1", &mut w).as_deref(), Some("GB"));
+        assert_eq!(w.len(), 1);
+        // A scenario without such a formation loads without warning.
+        assert!(load(TEXT, &base()).unwrap().warnings.is_empty());
     }
 
     #[test]

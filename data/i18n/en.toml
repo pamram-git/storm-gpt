@@ -1717,6 +1717,7 @@
 "load.ocean" = "Ocean and sonar tables"
 "load.units" = "Units"
 "load.ready" = "Ready"
+"load.warn_formation_nation" = "Formation {0}: {1} does not use {2} (nations: {3}); its vehicles take the side's most present nation."
 "load.exercise" = "EXERCISE · {0} · SIMULATION"
 "load.exercise_none" = "EXERCISE · SIMULATION"
 "load.class" = "UNCLASSIFIED // TRAINING"

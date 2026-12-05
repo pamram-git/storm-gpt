@@ -1717,6 +1717,7 @@
 "load.ocean" = "Océan et tables sonar"
 "load.units" = "Unités"
 "load.ready" = "Prêt"
+"load.warn_formation_nation" = "Formation {0} : le pays {1} n'emploie pas {2} (pays : {3}) ; ses exemplaires prennent le pays le plus représenté du camp."
 "load.exercise" = "EXERCICE · {0} · SIMULATION"
 "load.exercise_none" = "EXERCICE · SIMULATION"
 "load.class" = "NON CLASSIFIÉ // ENTRAÎNEMENT"

@@ -238,7 +238,9 @@ pub fn editor_platform_nations(sim: tauri::State<'_, Sim>, platform: String) -> 
 }
 
 #[derive(serde::Serialize)]
-pub struct Checked { ok: bool, message: String, units: u32, summary: Option<storm_scenario::file::Summary>, homeless: Vec<String> }
+pub struct Checked { ok: bool, message: String, units: u32, summary: Option<storm_scenario::file::Summary>, homeless: Vec<String>,
+    /// Point 25.6: what the load corrected rather than refused (engine messages `@key|arg…`).
+    warnings: Vec<String> }
 
 /// The scenario as TOML, once it reads back and builds a world with this base.
 fn checked(sim: &Sim, data: serde_json::Value) -> Result<(String, Checked), String> {
@@ -250,9 +252,9 @@ fn checked(sim: &Sim, data: serde_json::Value) -> Result<(String, Checked), Stri
             // Aircraft with no home base cannot return when their fuel runs low (P, 21/11/2026).
             let homeless = l.engine.units().iter().filter(|u| matches!(u.motion, storm_core::engine::Motion::Air(_)) && u.home.is_none())
                 .map(|u| l.names.get(&u.id.0).cloned().unwrap_or_else(|| format!("#{}", u.id.0))).collect();
-            Checked { ok: true, message: String::new(), units: l.engine.unit_count() as u32, summary: storm_scenario::file::summary(&text).ok(), homeless }
+            Checked { ok: true, message: String::new(), units: l.engine.unit_count() as u32, summary: storm_scenario::file::summary(&text).ok(), homeless, warnings: l.warnings }
         }
-        Err(e) => Checked { ok: false, message: e, units: 0, summary: None, homeless: Vec::new() },
+        Err(e) => Checked { ok: false, message: e, units: 0, summary: None, homeless: Vec::new(), warnings: Vec::new() },
     };
     Ok((text, c))
 }

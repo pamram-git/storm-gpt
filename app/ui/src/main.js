@@ -4006,7 +4006,9 @@ const HOME = {
         SIM.map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: 160, maxZoom: 9, duration: 800 });
       };
       setTimeout(fit, 300);
-      const al = document.getElementById('alert'); al.textContent = t('home.started', info.scenario); setTimeout(() => { al.textContent = ''; }, 5000);
+      // Point 25.6: what the load corrected rather than refused stays longer on screen.
+      const warn = (info.warnings || []).map((w) => tm(w));
+      const al = document.getElementById('alert'); al.textContent = [t('home.started', info.scenario), ...warn].join(' — '); setTimeout(() => { al.textContent = ''; }, warn.length ? 20000 : 5000);
     } catch (e) { report('new simulation', e); LOADER.finish(0); this.busy = false; this.show('scenarios'); return; }
     this.busy = false;
     if (!this.el.hidden) this.render('scenarios');

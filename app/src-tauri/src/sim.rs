@@ -126,6 +126,9 @@ pub struct UnitMeta {
 #[derive(Clone, serde::Serialize)]
 pub struct SimInfo {
     ok: bool,
+    /// Point 25.6: what the scenario's load corrected rather than refused (engine messages
+    /// `@key|arg…`, shown when the game starts).
+    warnings: Vec<String>,
     message: String,
     base: String,
     /// Platforms, sensors and weapons of the equipment base (About box, lot P10.10).
@@ -252,21 +255,23 @@ fn localized_summary(mut s: storm_scenario::file::Summary, texts: Option<&BTreeM
 }
 
 /// A scenario ready to run: engine, title, call signs, id and TOML text (for the briefing).
-struct Built { engine: Engine, title: String, names: BTreeMap<u32, String>, id: String, text: String }
+struct Built { engine: Engine, title: String, names: BTreeMap<u32, String>, id: String, text: String, warnings: Vec<String> }
 
 /// Builds a scenario: a built-in id, "reference", or the path of a TOML file.
 fn build_scenario(base: &Base, id: &str, space: bool, geopolitics: bool) -> Result<Built, String> {
     if id == "reference" {
         let engine = storm_scenario::build(base, UNITS, SEED)?;
-        return Ok(Built { engine, title: format!("{UNITS} units, reference scenario"), names: BTreeMap::new(), id: id.into(), text: String::new() });
+        return Ok(Built { engine, title: format!("{UNITS} units, reference scenario"), names: BTreeMap::new(), id: id.into(), text: String::new(), warnings: Vec::new() });
     }
     let text = match BUILTIN.iter().find(|(k, _)| *k == id) {
         Some((_, t)) => (*t).to_string(),
         None => std::fs::read_to_string(id).map_err(|e| format!("{id}: {e}"))?,
     };
     let l = storm_scenario::file::load_with(&text, base, storm_scenario::file::LoadOptions { space, geopolitics })?;
+    // Point 25.6: what the load corrected rather than refused goes to the diagnostics log.
+    for w in &l.warnings { crate::diag::log("warn", &format!("scenario {id}: {w}")); }
     crate::names::install_scenario(scenario_texts(id));
-    Ok(Built { engine: l.engine, title: l.name, names: l.names, id: id.into(), text })
+    Ok(Built { engine: l.engine, title: l.name, names: l.names, id: id.into(), text, warnings: l.warnings })
 }
 
 /// Scenario at start-up: `STORM_SCENARIO` (a built-in id, "reference" or a path), else the default.
@@ -346,7 +351,7 @@ impl Sim {
         storm_ai::install();
         let fail = |message: String, base: String| Sim {
             tx: Mutex::new(None),
-            info: Mutex::new(SimInfo { ok: false, message, base, base_counts: [0; 3], seed: SEED, levels: vec![], units: vec![], scenario: String::new(), start: 0.0, platforms: BTreeMap::new(), formations: vec![], weapons: vec![] }),
+            info: Mutex::new(SimInfo { ok: false, message, base, base_counts: [0; 3], seed: SEED, levels: vec![], units: vec![], scenario: String::new(), start: 0.0, platforms: BTreeMap::new(), formations: vec![], weapons: vec![], warnings: vec![] }),
             base: None,
             land: None,
             roads: None,
@@ -364,7 +369,7 @@ impl Sim {
         };
         crate::names::install_base(&base);
         load_step("load.scenario", 0.08);
-        let Built { mut engine, title, names, id, text } = match scenario(&base) {
+        let Built { mut engine, title, names, id, text, warnings } = match scenario(&base) {
             Ok(x) => x,
             Err(e) => { crate::diag::log("error", &format!("scenario: {e}")); load_error(&format!("scenario: {e}")); return fail(format!("scenario: {e}"), shown) }
         };
@@ -394,7 +399,7 @@ impl Sim {
         std::thread::Builder::new().name("storm-engine".into()).spawn(move || run(engine, rx)).expect("engine thread");
         Sim {
             tx: Mutex::new(Some(tx)),
-            info: Mutex::new(SimInfo { ok: true, message: format!("{} units", units.len()), base: shown, base_counts: [base.platforms.len(), base.sensors.len(), base.weapons.len()], seed, levels, units, scenario: title, start, platforms, formations, weapons }),
+            info: Mutex::new(SimInfo { ok: true, message: format!("{} units", units.len()), base: shown, base_counts: [base.platforms.len(), base.sensors.len(), base.weapons.len()], seed, levels, units, scenario: title, start, platforms, formations, weapons, warnings }),
             base: Some(Arc::new(base)),
             land,
             roads,
@@ -794,6 +799,7 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     info.platforms = platforms;
     info.weapons = weapons;
     info.message = format!("loaded {name}");
+    info.warnings.clear();
     Ok(localized(info.clone()))
 }
 
@@ -851,7 +857,7 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
         if p.parent() != Some(scenarios_dir().as_path()) { return Err("scenario outside the scenarios folder".into()); }
     }
     load_step("load.scenario", 0.05);
-    let Built { mut engine, title, names, id, text } = build_scenario(base, &id, space.unwrap_or(true), geopolitics.unwrap_or(true))
+    let Built { mut engine, title, names, id, text, warnings } = build_scenario(base, &id, space.unwrap_or(true), geopolitics.unwrap_or(true))
         .inspect_err(|e| { crate::diag::log("error", &format!("new simulation {id}: {e}")); load_error(e); })?;
     load_scenario(&crate::names::tx(&title));
     crate::diag::log("world", &format!("new simulation {id:?} « {title} », networks {nets:?}, delays {delays:?}, reflexes {reflexes:?}, space {space:?}, intel delay {intel_delay:?}"));
@@ -894,6 +900,7 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
     info.weapons = weapons;
     info.message = format!("{} units", info.units.len());
     info.scenario = title;
+    info.warnings = warnings;
     load_step("load.ready", 1.0);
     Ok(localized(info.clone()))
 }
