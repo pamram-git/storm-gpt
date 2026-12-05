@@ -792,7 +792,7 @@ pub const TL_FILE_FORMAT: u32 = 3;
 /// shipping) plus own-ship noise for a hull sonar, growing with speed. A 6 dB fluctuation
 /// turns the signal excess into a probability.
 #[allow(clippy::too_many_arguments)]
-fn sonar_pd(m: &SensorModel, sp: SonarPhys, sg: &Signature, s: &Unit, tg: &Unit, r: f64, env: &Light, ac: &Acoustics, month: u32) -> f64 {
+fn sonar_pd(m: &SensorModel, sp: SonarPhys, sg: &Signature, s: &Unit, tg: &Unit, r: f64, env: &Light, ac: &Acoustics, month: u32, battery_noise: Option<&[[f64; 4]; 4]>) -> f64 {
     let (mlat, mlon) = (0.5 * (s.lat + tg.lat), tg.lon + 0.5 * math::wrap_pi(s.lon - tg.lon));
     let c = env.weather.at(env.tick, mlat, mlon);
     let ss = crate::naval::sea_state(c.wind_speed);
@@ -813,10 +813,13 @@ fn sonar_pd(m: &SensorModel, sp: SonarPhys, sg: &Signature, s: &Unit, tg: &Unit,
         sp.sl_active - 2.0 * tl + ts - (noise(b) + 27.0 - sp.di) - sp.rd_active
     } else {
         let mut best = f64::NEG_INFINITY;
-        for (b, band_noise) in sg.noise.iter().enumerate() {
+        // Lot M17 (point 1.6): a submarine on battery without radiated noise in the base takes
+        // the true spectrum levels of `submarine_battery_noise` (no offset to add).
+        let (levels, offset) = match battery_noise { Some(n) => (n, 0.0), None => (&sg.noise, PASSIVE_SL_OFFSET) };
+        for (b, band_noise) in levels.iter().enumerate() {
             if sp.bands & (1 << b) == 0 { continue; }
-            let sl = aspect(band_noise, rel, 0.0) + PASSIVE_SL_OFFSET;
-            if sl <= PASSIVE_SL_OFFSET { continue; }
+            let sl = aspect(band_noise, rel, 0.0) + offset;
+            if sl <= offset { continue; }
             let tl = ac.tl(mlat, mlon, month, zt, zr, b, ss, r);
             best = best.max(sl - tl - (noise(b) - sp.di) - sp.rd_passive);
         }
@@ -836,6 +839,50 @@ fn sonar_pd(m: &SensorModel, sp: SonarPhys, sg: &Signature, s: &Unit, tg: &Unit,
 /// on battery is then all but silent to broadband passive sonar beyond a kilometre or two,
 /// as open sources say of the Baltic; surface ships are heard by towed arrays at 30–40 km.
 pub const PASSIVE_SL_OFFSET: f64 = 12.0;
+
+/// sub-battery-noise-v1 (lot M17, point 1.6): radiated noise of a manned submarine running on its
+/// battery (or its air-independent plant), for the submarines whose radiated noise the base does
+/// not give (all of storm-dbs: no published value, and noise-ross-v1 is a surface-ship model). True
+/// spectrum level (dB re 1 µPa²/Hz at 1 m) at 1 kHz:
+///   SL(v) = `SUB_BATTERY_SL_1KHZ` + 10 log10(1 + (v / `SUB_FLOW_KNEE`)^5),
+/// - floor: machinery (motor, auxiliaries, hotel load), independent of the speed (Papangelopoulos,
+///   "Radiated noise signature of modern conventional submarines", Naval Analyses, 2018); 90 dB
+///   at 1 kHz, the published order of magnitude for a quiet 1980s diesel-electric submarine in
+///   its quietest mode (Miasnikov's model after Urick, see `PASSIVE_SL_OFFSET`);
+/// - speed: propeller and flow noise, whose power grows as the fifth power of the speed (same
+///   source), equal to the floor at the knee; the knee (5.9 kn) puts the level 7.5 dB above the
+///   quietest mode at 8 kn, the middle of the 5 to 10 dB that Miasnikov gives for a patrol at
+///   nearly 8 knots against "ultraquiet operation" (The Future of Russia's Strategic Nuclear
+///   Forces, appendix 2, FAS, 1997);
+/// - air-independent plant: as the battery ("the difference is minimal", Papangelopoulos).
+///
+/// Bands as the reconstructed base (200 Hz, 3, 7.5 and 20 kHz) with the −20 log f slope of the same
+/// model; same level on every aspect. Hypotheses H: one floor for every diesel-electric and AIP
+/// design (no generation or lithium-battery quieting), no cavitation (a submarine at high speed
+/// near the surface would be louder), no tonal lines. Diesel (snorkelling) and nuclear plants,
+/// and unmanned vehicles, keep the base's values (none yet).
+pub const SUB_BATTERY_SL_1KHZ: f64 = 90.0;
+/// Speed (m/s) at which propeller and flow noise equal the machinery floor: 5.9 kn.
+pub const SUB_FLOW_KNEE: f64 = 5.9 * 1852.0 / 3600.0;
+
+/// True spectrum levels (dB re 1 µPa²/Hz at 1 m) by band [VLF, LF, MF, HF] and aspect of a
+/// submarine on battery at speed `v` (m/s), sub-battery-noise-v1.
+pub fn submarine_battery_noise(v: f64) -> [[f64; 4]; 4] {
+    let sl = SUB_BATTERY_SL_1KHZ + 10.0 * math::log10(1.0 + math::pow(v.max(0.0) / SUB_FLOW_KNEE, 5.0));
+    crate::acoustic::BAND_HZ.map(|f| [sl - 20.0 * math::log10(f / 1000.0); 4])
+}
+
+/// The radiated noise of `u` from sub-battery-noise-v1 when it applies: a manned submarine whose
+/// plant in use draws on its battery or air-independent store, and whose signature gives no
+/// radiated noise.
+pub fn battery_noise_of(u: &Unit, sea: &[crate::naval::SeaModel], sig: Option<&Signature>) -> Option<[[f64; 4]; 4]> {
+    let Motion::Sea(i) = u.motion else { return None };
+    let m = sea.get(i as usize).filter(|m| m.submarine && !m.battery_only())?;
+    if sig.is_some_and(|s| s.noise.iter().flatten().any(|x| *x > 0.0)) { return None; }
+    let st = crate::naval::SeaState { v: u.spd, h: u.alt, hdg: u.hdg, fuel: u.fuel, battery: u.battery, aip: u.aip, vs: u.vs };
+    let plant = m.plant(&st)?;
+    matches!(plant.store, crate::naval::Store::Battery | crate::naval::Store::Aip).then(|| submarine_battery_noise(u.spd))
+}
 
 /// Terrain and vegetation masking (lot P4.3) on the straight path between two units, with the
 /// 4/3-earth curvature: true if the ground plus the height of what stands on it (trees,
@@ -1167,7 +1214,7 @@ type CommEmitters = BTreeMap<UnitId, Vec<(Emitter, (f64, f64))>>;
 pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModels>, fits: Res<Fits>, sigs: Res<Signatures>,
                      weather: Res<super::WeatherData>, epoch: Res<super::Epoch>, land: Res<super::LandData>, acoustics: Res<Acoustics>, los: Res<LosMemo>,
                      jammers: Res<Jammers>, (bf, vehicles): (Res<super::combat::Battlefield>, Res<super::combat::Vehicles>), mut pics: ResMut<Pictures>, mut comms: ResMut<super::comms::Comms>,
-                     air: Res<super::AirModels>, gjam: Res<super::gnss::GnssJam>) {
+                     (air, sea): (Res<super::AirModels>, Res<super::SeaModels>), gjam: Res<super::gnss::GnssJam>) {
     let t = clock.tick;
     let second = t.0 / 100;
     // Units in id order, with their domain; a grid of the alive ones.
@@ -1200,6 +1247,9 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
     // pair (emitters, signature), read once here. Same values, same order.
     let emit_idx: Vec<Option<&Vec<Emitter>>> = units.iter().map(|u| emitting.get(&u.id)).collect();
     let sig_idx: Vec<Option<u32>> = units.iter().map(|u| sigs.of.get(&u.id).copied()).collect();
+    // Lot M17 (point 1.6): radiated noise of the submarines on battery (sub-battery-noise-v1).
+    let battery_noise: Vec<Option<[[f64; 4]; 4]>> = units.iter().zip(&sig_idx)
+        .map(|(u, k)| battery_noise_of(u, &sea.0, k.and_then(|k| sigs.models.get(k as usize)))).collect();
     let esm = |m: &SensorModel, s: &Unit, tg: &Unit, j: usize, r: f64| esm_detect(m, s, tg, r, emit_idx[j]?);
     // Radios and data links transmitting (lot P7.7), and communications jammers: heard only by
     // the ESM able to intercept communications (band of the model), each emitter in its band.
@@ -1319,7 +1369,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                             }
                             SensorKind::SonarPassive | SensorKind::SonarActive if m.sonar.is_some() => {
                                 let Some(sg) = sig_idx[j] else { continue };
-                                (sonar_pd(m, m.sonar.expect("checked"), &sigs.models[sg as usize], s, tg, r, &env, &acoustics, month), Class::Detected)
+                                (sonar_pd(m, m.sonar.expect("checked"), &sigs.models[sg as usize], s, tg, r, &env, &acoustics, month, battery_noise[j].as_ref()), Class::Detected)
                             }
                             SensorKind::Radar if m.radar.is_some() => {
                                 let rcs = sig_idx[j].map(|k| sigs.models[k as usize].rcs).unwrap_or([0.0; 4]);
