@@ -75,3 +75,15 @@ replenish_at_sea = true
 dipping_sonar = true
 # Escorts given to each transport or supply ship under way (convoy protection, ATP-2 NCAGS).
 convoy_escorts = 1
+# Lot M23 (point 7.5, artillery part, hypotheses H to be validated by P): field and rocket
+# artillery of the AI, given the player's attack order. Fires in support of the units in contact
+# (call for fire of the unit engaged, ATP-3.2.2 / AArtyP-5 close support), on an enemy within 3 km
+# of a friendly ground unit (direct-fire combat distance).
+artillery_support = true
+artillery_support_km = 3.0
+# Short preparation before a ground attack (10 min): NATO relies on fires on call and air support
+# more than on long preparations.
+artillery_preparation = true
+artillery_prep_min = 10.0
+# Counter-battery on the enemy artillery located and identified (a priority of NATO fire support).
+artillery_counter_battery = true

@@ -516,6 +516,83 @@ impl<'a> SideView<'a> {
     pub fn channels(&self) -> Vec<&super::navalops::Channel> { self.e.mine_channels().0.iter().filter(|c| c.side == self.side).collect() }
 }
 
+/// Lot M23 (point 7.5, artillery of the AI): longest reach (m) against land of an indirect-fire
+/// weapon counted as field artillery or rocket artillery (H); theatre ballistic missiles beyond it
+/// (Iskander, ATACMS) are left to the strikes (point 7.15).
+pub const FIRE_UNIT_MAX_REACH: f64 = 100_000.0;
+
+/// What the commander knows of one of its own indirect-fire units (lot M23): its own weapons,
+/// rounds and orders only, as the player reads them on the unit's panel.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FireUnit {
+    pub id: UnitId,
+    pub lat: f64,
+    pub lon: f64,
+    /// Longest reach (m) against land of its artillery weapons with rounds left.
+    pub reach: f64,
+    /// Rounds of those weapons left (ready, reserve and stores).
+    pub rounds: u32,
+    /// Rounds ready in the mounts now.
+    pub ready_rounds: u32,
+    /// Ready for a new fire order: an order reaches it, rounds are ready, no salvo is being fired
+    /// and it has no attack order already, nor one on its way.
+    pub ready: bool,
+}
+
+/// Indirect-fire weapon of field or rocket artillery (lot M23).
+fn artillery_weapon(m: &super::weapons::WeaponModel) -> bool {
+    m.kind == super::weapons::WeaponKind::Indirect && m.range_max[2] > 0.0 && m.range_max[2] <= FIRE_UNIT_MAX_REACH
+}
+
+/// Lot M23 (point 7.5): the side's own indirect-fire units, read only.
+impl<'a> SideView<'a> {
+    /// Own ground units carrying field or rocket artillery with rounds left, in id order.
+    pub fn fire_units(&self) -> Vec<FireUnit> {
+        let models = &self.e.world.resource::<super::weapons::WeaponModels>().0;
+        let ars = &self.e.world.resource::<super::weapons::Arsenals>().0;
+        let sent: Vec<UnitId> = self.attacks_on_the_way().into_iter().map(|(u, _)| u).collect();
+        let mut out = Vec::new();
+        for u in self.own() {
+            if !matches!(u.motion, Motion::Ground(_)) { continue; }
+            let Some(a) = ars.get(&u.id) else { continue };
+            let mut weapons: Vec<u32> = a.launchers.iter().map(|l| l.weapon).filter(|w| models.get(*w as usize).is_some_and(artillery_weapon)).collect();
+            weapons.sort_unstable();
+            weapons.dedup();
+            let rounds: u32 = weapons.iter().map(|w| a.rounds(*w)).sum();
+            if rounds == 0 { continue; }
+            let reach = weapons.iter().filter(|w| a.rounds(**w) > 0).filter_map(|w| models.get(*w as usize)).map(|m| m.range_max[2]).fold(0.0, f64::max);
+            let arty: Vec<&super::weapons::Launcher> = a.launchers.iter().filter(|l| weapons.contains(&l.weapon)).collect();
+            let ready_rounds: u32 = arty.iter().map(|l| l.ready).sum();
+            let firing = arty.iter().any(|l| l.salvo.is_some());
+            let ready = ready_rounds > 0 && !firing && self.reachable(u.id) && self.e.attack_of(u.id).is_none() && !sent.contains(&u.id);
+            out.push(FireUnit { id: u.id, lat: u.lat, lon: u.lon, reach, rounds, ready_rounds, ready });
+        }
+        out
+    }
+
+    /// Contact an own unit is ordered to attack (its panel shows it).
+    pub fn attack_of(&self, id: UnitId) -> Option<u32> { self.unit(id).and(self.e.attack_of(id)) }
+
+    /// Attack orders the side's headquarters has sent and that are still on their way to their
+    /// unit (order delay): (unit, contact), in sending order. The headquarters knows what it sent.
+    pub fn attacks_on_the_way(&self) -> Vec<(UnitId, u32)> {
+        self.e.world.resource::<AiData>().pending.values().filter_map(|c| match *c {
+            Command::Attack { unit, contact } if self.unit(unit).is_some() => Some((unit, contact)),
+            _ => None,
+        }).collect()
+    }
+
+    /// Whether a type carries field or rocket artillery: type knowledge, as from open sources,
+    /// for an identified contact (counter-battery, lot M23).
+    pub fn fires_indirect(&self, platform: u32) -> bool {
+        let models = &self.e.world.resource::<super::weapons::WeaponModels>().0;
+        let ars = &self.e.world.resource::<super::weapons::Arsenals>().0;
+        self.e.index.values().filter_map(|&e| self.e.world.get::<Unit>(e)).filter(|u| u.platform == platform)
+            .filter_map(|u| ars.get(&u.id))
+            .any(|a| a.launchers.iter().any(|l| models.get(l.weapon as usize).is_some_and(artillery_weapon)))
+    }
+}
+
 impl Engine {
     /// Give a side to an AI commander (replaces the side's previous commander).
     /// Whether a commander of the AI plays `side` (lot P12.7).

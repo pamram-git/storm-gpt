@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use storm_core::time::Tick;
 
+pub mod artillery;
 pub mod doctrine;
 pub mod geo;
 pub mod naval;
@@ -195,6 +196,9 @@ impl Commander for Brain {
         gnss_jammers(view, &mut th);
         satcom_jammers(view, &mut th);
         counter_battery(view, &mut th);
+        // Lot M23 (point 7.5): the side's field and rocket artillery.
+        let ours: std::collections::BTreeSet<u32> = self.staff.tasks.values().copied().collect();
+        artillery::think(view, &sit, &tu, &ours, self.staff.last_ops == Some(t), &mut th);
         self.subs.think();
         self.space.think(view, self.cfg.difficulty, &mut self.memory, &mut th);
         self.geo.think(view, self.cfg.profile, self.cfg.difficulty, &mut th);
