@@ -25,7 +25,7 @@ VOLUMES = {
 }
 # Picture shown at the head of a chapter, by the first digit(s) of the file name.
 OPENERS = {"vol2": {"2": "air.webp", "3": "mer.webp", "4": "terre.webp", "5": "ge.webp", "7": "espace.webp", "8": "cmd.webp", "9": "geo.webp"},
-           "vol3": {"1": "cmd.webp"}}
+           "vol3": {"1": "cmd.webp"}, "vol1": {"1": "terre.webp"}, "vol4": {"1": "geo.webp"}}
 # Domain labels of the table of contents, by the first digit of the chapter number.
 GROUPS = {"vol2": {"2": "Aérien", "3": "Naval et sous-marin", "4": "Terrestre", "5": "Capteurs",
                    "6": "Engagements", "7": "Espace", "8": "Réseaux et guerre électronique",
@@ -92,6 +92,8 @@ def build(vol, out, date):
         opener = OPENERS.get(vol, {}).get(prefix) if re.match(r"^\d0-", f.name) else None
         md.reset()
         body = fiche_rows(md.convert(blocks(text)))
+        body = re.sub(r'src="(img/[^"]+\.webp)"', lambda m: f'src="{b64(src / m.group(1), "image/webp")}"', body)
+        body = re.sub(r'<p>(<img [^>]*alt="([^"]*)"[^>]*>)</p>', r'<figure>\1<figcaption>\2</figcaption></figure>', body)
         if opener:
             body = f'<div class="opener" style="background-image:url({b64(HERE / "assets" / opener, "image/webp")})"></div>\n' + body
         parts.append(f'<section class="chap" id="f-{f.stem}">\n{body}\n</section>')
@@ -167,6 +169,9 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .banner .c.tl{left:16px;top:16px;border-width:2px 0 0 2px}.banner .c.tr{right:16px;top:16px;border-width:2px 2px 0 0}
 .banner .c.bl{left:16px;bottom:16px;border-width:0 0 2px 2px}.banner .c.br{right:16px;bottom:16px;border-width:0 2px 2px 0}
 .banner .t{position:absolute;left:5%;top:50%;transform:translateY(-50%);width:58%}
+figure{margin:1.4em auto;text-align:center;break-inside:avoid}
+figure img{max-width:100%;border:1px solid var(--line,#444);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+figcaption{font-size:.85em;opacity:.75;margin-top:.4em;font-style:italic}
 .banner .t img{width:56%;display:block;filter:drop-shadow(0 4px 14px rgba(0,0,0,.6))}
 .banner .t h1{margin:2.2% 0 0;font:400 clamp(15px,2.1vw,30px)/1.2 var(--f-display);letter-spacing:.12em;white-space:nowrap;color:#c7a458;text-transform:uppercase}
 .banner .t p{margin:1.2% 0 0;font:400 clamp(11px,1.15vw,17px)/1.3 var(--f-body);color:#d8dbdf}
