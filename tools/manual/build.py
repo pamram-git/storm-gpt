@@ -23,6 +23,30 @@ VOLUMES = {
     "vol3": ("L'IA adverse", "Volume 3 · Commandement, doctrines et décisions"),
     "vol4": ("Création de scénarios", "Volume 4 · Éditeur et fichier de scénario"),
 }
+VOLUMES_EN = {
+    "vol1": ("Getting Started", "Volume 1 · Learning to play"),
+    "vol2": ("Reference Manual", "Volume 2 · Unit and AI behaviours"),
+    "vol3": ("The Opposing AI", "Volume 3 · Command, doctrines and decisions"),
+    "vol4": ("Scenario Creation", "Volume 4 · Editor and scenario file"),
+}
+GROUPS_EN = {"vol2": {"2": "Air", "3": "Naval and submarine", "4": "Land", "5": "Sensors",
+                      "6": "Engagements", "7": "Space", "8": "Networks and electronic warfare",
+                      "9": "Geopolitics and cyber"}}
+MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August",
+             "September", "October", "November", "December"]
+# Words of the page itself, by language.
+WORDS = {
+    "fr": {"conseil": "Conseil", "attention": "Attention", "toc": "Sommaire", "light": "Thème clair", "dark": "Thème sombre"},
+    "en": {"conseil": "Tip", "attention": "Caution", "toc": "Contents", "light": "Light theme", "dark": "Dark theme"},
+}
+LANG = "fr"
+
+
+def source(vol, lang):
+    """Markdown sources of a volume: docs/manuel/<vol> (French) or docs/manuel/en/<vol>."""
+    return ROOT / "docs/manuel" / vol if lang == "fr" else ROOT / "docs/manuel" / lang / vol
+
+
 # Picture shown at the head of a chapter, by the first digit(s) of the file name.
 OPENERS = {"vol2": {"2": "air.webp", "3": "mer.webp", "4": "terre.webp", "5": "ge.webp", "7": "espace.webp", "8": "cmd.webp", "9": "geo.webp"},
            "vol3": {"1": "cmd.webp"}, "vol1": {"1": "terre.webp"}, "vol4": {"1": "geo.webp"}}
@@ -49,7 +73,7 @@ def blocks(text):
             if kind == "fiche":
                 out.append(f'<div class="fiche" markdown="1">\n<div class="fiche-h">{html.escape(title)}</div>\n')
             else:
-                label = {"conseil": "Conseil", "attention": "Attention"}[kind]
+                label = WORDS[LANG][kind]
                 out.append(f'<div class="call {kind}" markdown="1">\n<div class="call-h">{label}</div>\n')
             continue
         if stack and stack[-1] == "fiche" and re.match(r"^\*\*[^*]{2,40}\*\*\s*:", line.strip()):
@@ -84,8 +108,11 @@ def order(path):
     return (0, int(m.group(1)), path.name) if m else (1, 0, path.name)
 
 
-def build(vol, out, date):
-    src = ROOT / "docs/manuel" / vol
+def build(vol, out, date, lang="fr"):
+    global LANG
+    LANG = lang
+    src = source(vol, lang)
+    imgs = ROOT / "docs/manuel" / vol  # pictures are shared by both languages
     files = sorted(src.glob("*.md"), key=order)
     if not files:
         sys.exit(f"no sources in {src}")
@@ -98,7 +125,7 @@ def build(vol, out, date):
         opener = OPENERS.get(vol, {}).get(prefix) if re.match(r"^\d0-", f.name) else None
         md.reset()
         body = fiche_rows(md.convert(blocks(text)))
-        body = re.sub(r'src="(img/[^"]+\.webp)"', lambda m: f'src="{b64(src / m.group(1), "image/webp")}"', body)
+        body = re.sub(r'src="(img/[^"]+\.webp)"', lambda m: f'src="{b64((src if (src / m.group(1)).exists() else imgs) / m.group(1), "image/webp")}"', body)
         body = re.sub(r'<p>(<img [^>]*alt="([^"]*)"[^>]*>)</p>', r'<figure>\1<figcaption>\2</figcaption></figure>', body)
         if opener:
             body = f'<div class="opener" style="background-image:url({b64(HERE / "assets" / opener, "image/webp")})"></div>\n' + body
@@ -111,13 +138,14 @@ def build(vol, out, date):
                 toc.extend(tok["children"])
             else:
                 toc.append(tok)
-    title, subtitle = VOLUMES[vol]
+    title, subtitle = (VOLUMES if lang == "fr" else VOLUMES_EN)[vol]
+    groups = GROUPS if lang == "fr" else GROUPS_EN
     nav, group = [], None
     for t in toc:
         if "group" in t:
             nav.append(f'<li class="grp">{t["group"]}</li>')
             continue
-        g = GROUPS.get(vol, {}).get(t["name"][:1])
+        g = groups.get(vol, {}).get(t["name"][:1])
         if g and g != group:
             nav.append(f'<li class="grp">{g}</li>')
             group = g
@@ -128,7 +156,8 @@ def build(vol, out, date):
     words = len(re.sub(r"<[^>]+>", " ", "".join(parts)).split())
     page = TEMPLATE
     rep = {
-        "{{title}}": title, "{{subtitle}}": subtitle, "{{date}}": date,
+        "{{title}}": title, "{{subtitle}}": subtitle, "{{date}}": date, "{{lang}}": lang,
+        "{{w_light}}": WORDS[lang]["light"], "{{w_dark}}": WORDS[lang]["dark"], "{{w_toc}}": WORDS[lang]["toc"],
         "{{nav}}": "".join(nav), "{{body}}": "\n".join(parts),
         "{{banner}}": b64(HERE / "assets/banner.webp", "image/webp"),
         "{{logo}}": b64(HERE / "assets/logo-engine.svg", "image/svg+xml"),
@@ -152,7 +181,7 @@ def slug(value, separator="-"):
 
 
 TEMPLATE = r"""<!DOCTYPE html>
-<html lang="fr" data-theme="dark"><head><meta charset="utf-8">
+<html lang="{{lang}}" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STORM — {{title}}</title>
 <style>
@@ -231,10 +260,10 @@ footer{margin-top:60px;padding-top:14px;border-top:1px solid var(--line);font-si
 <div class="geo">54°42′N 020°30′E<br>THEATER BALTIC / KALININGRAD</div>
 <div class="t"><img src="{{logo}}" alt="STORM ENGINE"><h1>{{title}}</h1><p>{{subtitle}}</p></div>
 </div>
-<div class="meta"><span>STORM · Simulation of Theater Operations, Realistic &amp; Multidomains · {{date}}</span><button id="th" type="button">Thème clair</button></div>
+<div class="meta"><span>STORM · Simulation of Theater Operations, Realistic &amp; Multidomains · {{date}}</span><button id="th" type="button">{{w_light}}</button></div>
 </header>
 <div class="layout">
-<nav class="toc" aria-label="Sommaire"><div class="h">Sommaire</div><ul>{{nav}}</ul></nav>
+<nav class="toc" aria-label="{{w_toc}}"><div class="h">{{w_toc}}</div><ul>{{nav}}</ul></nav>
 <main>
 {{body}}
 <footer>STORM — {{title}} · {{subtitle}} · {{date}}</footer>
@@ -242,7 +271,7 @@ footer{margin-top:60px;padding-top:14px;border-top:1px solid var(--line);font-si
 <script>
 (function(){
   const r=document.documentElement,b=document.getElementById('th');
-  const set=t=>{r.dataset.theme=t;b.textContent=t==='dark'?'Thème clair':'Thème sombre';try{localStorage.setItem('storm-manual-theme',t)}catch(e){}};
+  const set=t=>{r.dataset.theme=t;b.textContent=t==='dark'?'{{w_light}}':'{{w_dark}}';try{localStorage.setItem('storm-manual-theme',t)}catch(e){}};
   try{const t=localStorage.getItem('storm-manual-theme');if(t)set(t)}catch(e){}
   b.addEventListener('click',()=>set(r.dataset.theme==='dark'?'light':'dark'));
   const links=[...document.querySelectorAll('nav.toc a')],map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
@@ -258,6 +287,8 @@ if __name__ == "__main__":
     ap.add_argument("volume", choices=sorted(VOLUMES))
     ap.add_argument("--out", required=True)
     ap.add_argument("--date", default=None)
+    ap.add_argument("--lang", default="fr", choices=["fr", "en"])
     a = ap.parse_args()
     d = datetime.date.today()
-    build(a.volume, a.out, a.date or f"{d.day} {MONTHS[d.month - 1]} {d.year}")
+    months = MONTHS if a.lang == "fr" else MONTHS_EN
+    build(a.volume, a.out, a.date or f"{d.day} {months[d.month - 1]} {d.year}", a.lang)
