@@ -12,33 +12,42 @@ import argparse, datetime, html, json, pathlib, re, unicodedata
 import build as vb
 
 EDITION = 1
-# Volume code, spine colour (base, light, dark), short line for the cover.
+# Volume code: spine colour (base, light, dark), cover line (fr, en), English title.
 SPINES = {
-    "vol1": ("#46657d", "#86a6bf", "#22323f", "Interface, ordres, temps, carte, débriefing, options"),
-    "vol2": ("#4d5663", "#8b9097", "#272c33", "Fiches de comportement des unités, capteurs et engagements"),
-    "vol3": ("#9b4a3c", "#c9705f", "#4f241c", "Commandement de l'IA, profils, doctrines, journal des décisions"),
-    "vol4": ("#55704a", "#93ae84", "#2b3a25", "Éditeur, fichier TOML, événements, objectifs, recettes"),
+    "vol1": ("#46657d", "#86a6bf", "#22323f", "Interface, ordres, temps, carte, débriefing, options",
+             "Interface, orders, time, map, debriefing, options", "Getting Started"),
+    "vol2": ("#4d5663", "#8b9097", "#272c33", "Fiches de comportement des unités, capteurs et engagements",
+             "Behaviour cards for units, sensors and engagements", "Reference Manual"),
+    "vol3": ("#9b4a3c", "#c9705f", "#4f241c", "Commandement de l'IA, profils, doctrines, journal des décisions",
+             "AI command, profiles, doctrines, decision log", "The Opposing AI"),
+    "vol4": ("#55704a", "#93ae84", "#2b3a25", "Éditeur, fichier TOML, événements, objectifs, recettes",
+             "Editor, TOML file, events, objectives, recipes", "Scenario Creation"),
 }
-# Quick access: (label, line, volume, anchor).
+# Quick access: (label fr, line fr, label en, line en, volume, anchor).
 TASKS = [
-    ("Ma première simulation", "Tutoriel guidé pas à pas", "vol1", "s2"),
-    ("Donner des ordres", "Sélection, menus, cap, points de route", "vol1", "s6"),
-    ("Raccourcis clavier", "Toutes les touches, par domaine", "vol1", "a-raccourcis-clavier"),
-    ("Comprendre l'IA adverse", "Ce qu'elle sait et comment elle décide", "vol3", "s1"),
-    ("Créer un scénario", "Tutoriel de bout en bout", "vol4", "s3"),
-    ("Référence des clés", "Toutes les clés du fichier, de A à Z", "vol4", "annexe-a-reference-alphabetique-des-cles"),
-    ("Glossaire", "Termes et sigles", "vol1", "c-glossaire"),
+    ("Ma première simulation", "Tutoriel guidé pas à pas", "My first simulation", "Step-by-step guided tutorial", "vol1", "s2"),
+    ("Donner des ordres", "Sélection, menus, cap, points de route", "Giving orders", "Selection, menus, heading, waypoints", "vol1", "s6"),
+    ("Raccourcis clavier", "Toutes les touches, par domaine", "Keyboard shortcuts", "Every key, by area", "vol1", "a-raccourcis-clavier"),
+    ("Comprendre l'IA adverse", "Ce qu'elle sait et comment elle décide", "Understanding the opposing AI", "What it knows and how it decides", "vol3", "s1"),
+    ("Créer un scénario", "Tutoriel de bout en bout", "Creating a scenario", "End-to-end tutorial", "vol4", "s3"),
+    ("Référence des clés", "Toutes les clés du fichier, de A à Z", "Key reference", "Every file key, A to Z", "vol4", "annexe-a-reference-alphabetique-des-cles"),
+    ("Glossaire", "Termes et sigles", "Glossary", "Terms and abbreviations", "vol1", "c-glossaire"),
 ]
-# Revision bulletin, newest first: (edition, date, [(volume, text)]).
+# Revision bulletin, newest first: (edition, date fr, date en, [(volume, text fr, text en)]).
 REVISIONS = [
-    (1, "05 DÉC 2026", [
-        ("vol1", "Édition initiale : 17 chapitres, annexes raccourcis, scénarios intégrés et glossaire."),
-        ("vol2", "Édition initiale : fiches de comportement des domaines aérien, naval, terrestre, capteurs, engagements, espace, réseaux, géopolitique."),
-        ("vol3", "Édition initiale : 8 chapitres sur le commandement de l'IA, ses doctrines et son journal."),
-        ("vol4", "Édition initiale : 12 chapitres et 3 annexes, référence complète du fichier de scénario."),
+    (1, "05 DÉC 2026", "05 DEC 2026", [
+        ("vol1", "Édition initiale : 17 chapitres, annexes raccourcis, scénarios intégrés et glossaire.",
+         "Initial edition: 17 chapters, appendices on shortcuts, built-in scenarios and glossary."),
+        ("vol2", "Édition initiale : fiches de comportement des domaines aérien, naval, terrestre, capteurs, engagements, espace, réseaux, géopolitique.",
+         "Initial edition: behaviour cards for air, naval, land, sensors, engagements, space, networks and geopolitics."),
+        ("vol3", "Édition initiale : 8 chapitres sur le commandement de l'IA, ses doctrines et son journal.",
+         "Initial edition: 8 chapters on AI command, its doctrines and its log."),
+        ("vol4", "Édition initiale : 12 chapitres et 3 annexes, référence complète du fichier de scénario.",
+         "Initial edition: 12 chapters and 3 appendices, complete scenario file reference."),
     ]),
 ]
 MONTHS_UP = ["JAN", "FÉV", "MAR", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"]
+MONTHS_EN = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 
 
 def text(h):
@@ -86,15 +95,16 @@ def main():
     d = datetime.date.today()
     date_txt = f"{d.day} {vb.MONTHS[d.month - 1]} {d.year}"
     stamp = f"{d.day:02d} {MONTHS_UP[d.month - 1]} {d.year}"
+    stamp_en = f"{d.day:02d} {MONTHS_EN[d.month - 1]} {d.year}"
     vols, index = [], []
     for v in vb.VOLUMES:
         f = out / f"storm-manuel-{v}.html"
         vb.build(v, f, date_txt)
         chapters, entries = scan(f.read_text(encoding="utf-8"), vb.GROUPS.get(v))
         title, sub = vb.VOLUMES[v]
-        base, light, dark, line = SPINES[v]
+        base, light, dark, line, line_en, title_en = SPINES[v]
         words = sum(c["w"] for c in chapters)
-        vols.append({"v": v, "n": int(v[-1]), "title": title, "sub": sub, "line": line,
+        vols.append({"v": v, "n": int(v[-1]), "title": title, "title_en": title_en, "line": line, "line_en": line_en,
                      "file": f.name, "pages": max(1, words // 330),
                      "base": base, "light": light, "dark": dark,
                      "ch": [{"id": c["id"], "t": c["t"], "p": max(1, round(c["w"] / 330)),
@@ -102,12 +112,12 @@ def main():
         for e in entries:
             index.append({"v": int(v[-1]), "id": e["id"], "t": e["t"], "c": e["c"],
                           "k": fold(e["t"] + " " + e["c"] + " " + e["x"]), "x": e["x"][:220]})
-    data = {"vols": vols, "tasks": TASKS, "rev": REVISIONS, "edition": EDITION, "stamp": stamp}
+    data = {"vols": vols, "tasks": TASKS, "rev": REVISIONS, "edition": EDITION, "stamp": stamp, "stamp_en": stamp_en}
     page = TEMPLATE
     rep = {
         "{{data}}": json.dumps(data, ensure_ascii=False).replace("</", "<\\/"),
         "{{index}}": json.dumps(index, ensure_ascii=False).replace("</", "<\\/"),
-        "{{stamp}}": stamp, "{{edition}}": str(EDITION),
+        "{{edition}}": str(EDITION),
         "{{banner}}": vb.b64(vb.HERE / "assets/banner.webp", "image/webp"),
         "{{logo}}": vb.b64(vb.HERE / "assets/logo-engine.svg", "image/svg+xml"),
         "{{f_reg}}": vb.b64(vb.FONTS / "IBMPlexSansCondensed-Regular.woff2", "font/woff2"),
@@ -121,9 +131,9 @@ def main():
 
 
 TEMPLATE = r"""<!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>STORM ENGINE — Bibliothèque technique</title>
+<title>STORM ENGINE — Technical Library</title>
 <style>
 @font-face{font-family:Plex;src:url({{f_reg}}) format("woff2");font-weight:400}
 @font-face{font-family:Plex;src:url({{f_semi}}) format("woff2");font-weight:600}
@@ -145,6 +155,11 @@ a{color:inherit;text-decoration:none}
 .validity span{border:1px solid #4a5058;padding:7px 12px;background:rgba(22,24,27,.75)}
 .validity span+span{border-left:0}
 .validity b{color:var(--gold);font-weight:600}
+i[data-t],i.stamp{font-style:normal}
+.lang{position:absolute;right:28px;top:26px;display:flex;border:1px solid #4a5058;background:rgba(22,24,27,.8)}
+.lang button{font:600 12px Plex;letter-spacing:.14em;color:var(--mute);background:none;border:0;padding:8px 14px;cursor:pointer}
+.lang button+button{border-left:1px solid #4a5058}
+.lang button.on{color:#16181b;background:var(--gold)}
 /* Search */
 .search{position:relative;margin:-26px auto 0;max-width:760px;z-index:5}
 .search input{width:100%;font:400 17px Plex;color:var(--ink);background:#1e2125;border:1px solid #4a5058;border-radius:0;padding:15px 18px 15px 48px;outline:none;box-shadow:0 12px 30px rgba(0,0,0,.55)}
@@ -254,6 +269,7 @@ a{color:inherit;text-decoration:none}
 .rev .head{display:flex;justify-content:space-between;font:600 12px Plex;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid #3a434d;padding-bottom:8px;margin-bottom:8px}
 .rev .head b{color:var(--gold)}
 .rev p{margin:8px 0;font-size:14px;display:grid;grid-template-columns:52px 1fr;gap:10px}
+.rev p.note{display:block;color:var(--mute);font-size:12.5px;font-style:italic;margin-top:14px}
 .rev p em{font-style:normal;font:600 11px/1 Plex;letter-spacing:.08em;color:#fff;padding:5px 0;text-align:center;border-radius:2px;height:fit-content}
 table.lep{width:100%;border-collapse:collapse;font-size:13.5px}
 .lep th{text-align:left;font:600 11px Plex;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid #3a434d;padding:6px 4px}
@@ -269,64 +285,87 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:#5f6872;font-s
 <svg width="0" height="0" style="position:absolute"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .09 0"/></filter></svg>
 <header class="banner"><div class="wrap">
 <img src="{{logo}}" alt="STORM ENGINE">
-<h1>Bibliothèque technique</h1>
-<p>Documentation de l'utilisateur · quatre volumes · aide en ligne</p>
-<div class="validity"><span>Édition <b>{{edition}}</b></span><span>En vigueur <b>{{stamp}}</b></span><span id="totpages"></span></div>
+<h1 data-t="lib"></h1>
+<p data-t="tagline"></p>
+<div class="validity"><span><i data-t="edition"></i> <b>{{edition}}</b></span><span><i data-t="effective"></i> <b class="stamp"></b></span><span id="totpages"></span></div>
+<div class="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="fr">FR</button></div>
 </div></header>
 <div class="wrap">
 <div class="search">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d9dde2" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
-<input id="q" type="search" placeholder="Rechercher dans les quatre volumes : patrouille, chenal, ravitaillement, Ares…" autocomplete="off" aria-label="Rechercher">
+<input id="q" type="search" autocomplete="off">
 <kbd>/</kbd>
 <div class="results" id="res" role="listbox"></div>
 </div>
 </div>
 <section class="scene">
-<h2>Les volumes</h2><div class="hint">Survolez un classeur pour le sortir du rayon, cliquez pour l'ouvrir sur ses intercalaires.</div>
+<h2 data-t="volumes"></h2><div class="hint" data-t="hint"></div>
 <div class="shelf" id="shelf"><div class="plank"></div></div>
 <div class="shelfpad"></div>
 </section>
 <div class="wrap">
 <div class="grid3">
-<div class="card"><h2>Accès rapides</h2><div id="tasks"></div></div>
-<div class="card rev"><h2>Bulletin de révision</h2><div id="rev"></div></div>
-<div class="card"><h2>Liste des chapitres en vigueur</h2><div class="scroll lep"><table class="lep" id="lep"></table></div></div>
+<div class="card"><h2 data-t="quick"></h2><div id="tasks"></div></div>
+<div class="card rev"><h2 data-t="bulletin"></h2><div id="rev"></div></div>
+<div class="card"><h2 data-t="lep"></h2><div class="scroll lep"><table class="lep" id="lep"></table></div></div>
 </div>
-<footer><span>STORM ENGINE · Bibliothèque technique</span><span>Édition {{edition}} · {{stamp}}</span></footer>
+<footer><span>STORM ENGINE · <i data-t="lib"></i></span><span><i data-t="edition"></i> {{edition}} · <i class="stamp"></i></span></footer>
 </div>
 <div class="veil" id="veil" role="dialog" aria-modal="true"></div>
 <script>
 const D={{data}}, IX={{index}};
+const T={
+ en:{lib:'Technical Library',tagline:'User documentation · four volumes · online help',edition:'Edition',effective:'Effective',pages:'pages approx.',
+  search:'Search all four volumes: patrol, channel, refuelling, Ares…',volumes:'The volumes',hint:'Hover over a binder to pull it from the shelf, click to open it at its dividers.',
+  quick:'Quick access',bulletin:'Revision bulletin',lep:'List of effective chapters',chapter:'Chapter',chapters:'Chapters',none:'No results in the four volumes.',
+  open:'Open volume',toc:'Table of contents',close:'Close',volume:'Volume',approx:'approx.',lang:'Volume contents are written in French.'},
+ fr:{lib:'Bibliothèque technique',tagline:"Documentation de l'utilisateur · quatre volumes · aide en ligne",edition:'Édition',effective:'En vigueur',pages:'pages env.',
+  search:'Rechercher dans les quatre volumes : patrouille, chenal, ravitaillement, Ares…',volumes:'Les volumes',hint:"Survolez un classeur pour le sortir du rayon, cliquez pour l'ouvrir sur ses intercalaires.",
+  quick:'Accès rapides',bulletin:'Bulletin de révision',lep:'Liste des chapitres en vigueur',chapter:'Chapitre',chapters:'Chapitres',none:'Aucun résultat dans les quatre volumes.',
+  open:'Ouvrir le volume',toc:'Table des matières',close:'Fermer',volume:'Volume',approx:'env.',lang:''}
+};
+let L='en';try{const s=localStorage.getItem('storm-help-lang');if(s==='fr'||s==='en')L=s}catch(e){}
+const t=k=>T[L][k];
 const grain="url(\"data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>')+"\")";
 document.documentElement.style.setProperty('--grain',grain);
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const V=n=>D.vols[n-1];
+const vt=v=>L==='en'?v.title_en:v.title, vl=v=>L==='en'?v.line_en:v.line, st=()=>L==='en'?D.stamp_en:D.stamp;
 const href=(v,id)=>v.file+'#'+id;
 const vars=v=>`--base:${v.base};--light:${v.light};--dark:${v.dark}`;
 const tabColors=['#46657d','#86692a','#55704a','#9b4a3c','#4d5663','#6b8aa3','#a8873f','#76925f','#b25d4c','#6b727b','#3a5466','#8f7a45'];
-document.getElementById('totpages').innerHTML='<b>'+D.vols.reduce((a,v)=>a+v.pages,0)+'</b> pages env.';
-// Shelf
-const shelf=document.getElementById('shelf');
-D.vols.forEach(v=>{
-  const b=document.createElement('div');b.className='binder';b.tabIndex=0;b.style.cssText=vars(v);
-  b.setAttribute('role','button');b.setAttribute('aria-label',`Volume ${v.n}, ${v.title}`);
-  const tabs=v.ch.slice(0,12).map((c,i)=>`<i style="--y:${12+i*(160/Math.max(1,Math.min(12,v.ch.length)))}px;--c:${tabColors[i%12]}"></i>`).join('');
-  b.innerHTML=`<div class="spine"><div class="lab"><div class="eng">STORM ENGINE</div><div class="band"></div><div class="vn">VOLUME</div><div class="num">${v.n}</div><div class="ttl">${esc(v.title)}</div><div class="ed">Édition ${D.edition}<br>${D.stamp}</div><div class="bar"></div></div><div class="hole"></div><div class="wear"></div></div><div class="cover"></div><div class="topface">${tabs}</div><div class="shadow"></div><div class="caption"><b>Vol ${v.n}</b>${v.pages} pages env.</div>`;
-  b.onclick=()=>openVol(v.n);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openVol(v.n)}};
-  shelf.appendChild(b);
-});
-// Open binder
-const veil=document.getElementById('veil');
+const shelf=document.getElementById('shelf'),veil=document.getElementById('veil'),q=document.getElementById('q'),res=document.getElementById('res');
+function render(){
+  document.documentElement.lang=L;document.title='STORM ENGINE — '+t('lib');
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll('.stamp').forEach(e=>e.textContent=st());
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===L));
+  q.placeholder=t('search');q.setAttribute('aria-label',t('search'));
+  document.getElementById('totpages').innerHTML='<b>'+D.vols.reduce((a,v)=>a+v.pages,0)+'</b> '+t('pages');
+  shelf.querySelectorAll('.binder').forEach(b=>b.remove());
+  D.vols.forEach(v=>{
+    const b=document.createElement('div');b.className='binder';b.tabIndex=0;b.style.cssText=vars(v);
+    b.setAttribute('role','button');b.setAttribute('aria-label',`${t('volume')} ${v.n}, ${vt(v)}`);
+    const tabs=v.ch.slice(0,12).map((c,i)=>`<i style="--y:${12+i*(160/Math.max(1,Math.min(12,v.ch.length)))}px;--c:${tabColors[i%12]}"></i>`).join('');
+    b.innerHTML=`<div class="spine"><div class="lab"><div class="eng">STORM ENGINE</div><div class="band"></div><div class="vn">${t('volume').toUpperCase()}</div><div class="num">${v.n}</div><div class="ttl">${esc(vt(v))}</div><div class="ed">${t('edition')} ${D.edition}<br>${st()}</div><div class="bar"></div></div><div class="hole"></div><div class="wear"></div></div><div class="cover"></div><div class="topface">${tabs}</div><div class="shadow"></div><div class="caption"><b>Vol ${v.n}</b>${v.pages} ${t('pages')}</div>`;
+    b.onclick=()=>openVol(v.n);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openVol(v.n)}};
+    shelf.appendChild(b);
+  });
+  document.getElementById('tasks').innerHTML=D.tasks.map(([lf,xf,le,xe,v,id])=>{const o=V(+v.slice(-1));return `<a class="task" href="${href(o,id)}" target="_blank" style="--c:${o.base}"><i></i><div><b>${esc(L==='en'?le:lf)}</b><span>Vol ${o.n} · ${esc(L==='en'?xe:xf)}</span></div></a>`}).join('');
+  document.getElementById('rev').innerHTML=D.rev.map(([e,df,de,items])=>`<div class="head"><span>${t('edition')} <b>${e}</b></span><span>${L==='en'?de:df}</span></div>`+items.map(([v,tf,te])=>{const o=V(+v.slice(-1));return `<p><em style="background:${o.base}">VOL ${o.n}</em><span>${esc(L==='en'?te:tf)}</span></p>`}).join('')).join('')+(t('lang')?`<p class="note">${t('lang')}</p>`:'');
+  document.getElementById('lep').innerHTML=`<tr><th>${t('chapter')}</th><th>Pages</th></tr>`+D.vols.map(v=>`<tr class="vol"><td>Vol ${v.n} · ${esc(vt(v))}</td><td>${v.pages}</td></tr>`+v.ch.map(c=>`<tr><td><a href="${href(v,c.id)}" target="_blank">${esc(c.t)}</a></td><td>${c.p}</td></tr>`).join('')).join('');
+  if(q.value.trim())search();
+}
 function openVol(n){
   const v=V(n);
   const chs=v.ch.map(c=>`<div class="chap" id="o-${c.id}"><a href="${href(v,c.id)}" target="_blank">${esc(c.t)}<span>${c.p} p.</span></a>${c.s.length?'<ul>'+c.s.map(s=>`<li><a href="${href(v,s.id)}" target="_blank">${esc(s.t)}</a></li>`).join('')+'</ul>':''}</div>`).join('');
   const nt=Math.min(v.ch.length,16),th=Math.max(26,Math.min(64,(700-20)/nt-4));
   const tabs=v.ch.slice(0,16).map((c,i)=>{const lab=(c.t.match(/^(Annexe\s+)?([0-9A-Z]+)[.\s]/)||[])[2]||c.t.slice(0,3);return `<a href="#o-${c.id}" data-j="o-${c.id}" style="--ty:${18+i*(th+4)}px;--th:${th}px;--tc:${tabColors[i%12]}" title="${esc(c.t)}">${esc(lab)}</a>`}).join('');
-  veil.innerHTML=`<div class="open" style="${vars(v)}"><button class="close" aria-label="Fermer">×</button><div class="rings"><i></i><i></i><i></i></div>
-  <div class="fcover"><div class="plate"><div class="eng">STORM ENGINE</div><div class="band"></div><div class="vn">VOLUME ${v.n}</div><h3>${esc(v.title)}</h3><p>${esc(v.line)}</p></div>
-  <dl><dt>Édition</dt><dd>${D.edition}</dd><dt>En vigueur</dt><dd>${D.stamp}</dd><dt>Chapitres</dt><dd>${v.ch.length}</dd><dt>Pages</dt><dd>${v.pages} env.</dd></dl>
-  <a class="go" href="${v.file}" target="_blank">Ouvrir le volume ${v.n} →</a></div>
-  <div class="pages"><div class="sheet" id="sheet"><div class="hdr"><span>STORM ENGINE · Vol ${v.n}</span><span>Table des matières · ${D.stamp}</span></div>${chs}</div><div class="tabs">${tabs}</div></div></div>`;
+  veil.innerHTML=`<div class="open" style="${vars(v)}"><button class="close" aria-label="${t('close')}">×</button><div class="rings"><i></i><i></i><i></i></div>
+  <div class="fcover"><div class="plate"><div class="eng">STORM ENGINE</div><div class="band"></div><div class="vn">${t('volume').toUpperCase()} ${v.n}</div><h3>${esc(vt(v))}</h3><p>${esc(vl(v))}</p></div>
+  <dl><dt>${t('edition')}</dt><dd>${D.edition}</dd><dt>${t('effective')}</dt><dd>${st()}</dd><dt>${t('chapters')}</dt><dd>${v.ch.length}</dd><dt>Pages</dt><dd>${v.pages} ${t('approx')}</dd></dl>
+  <a class="go" href="${v.file}" target="_blank">${t('open')} ${v.n} →</a></div>
+  <div class="pages"><div class="sheet"><div class="hdr"><span>STORM ENGINE · Vol ${v.n}</span><span>${t('toc')} · ${st()}</span></div>${chs}</div><div class="tabs">${tabs}</div></div></div>`;
   veil.classList.add('on');
   veil.querySelector('.close').onclick=closeVol;
   veil.querySelectorAll('.tabs a').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById(a.dataset.j).scrollIntoView({behavior:'smooth',block:'start'})});
@@ -334,23 +373,18 @@ function openVol(n){
 }
 function closeVol(){veil.classList.remove('on');veil.innerHTML=''}
 veil.onclick=e=>{if(e.target===veil)closeVol()};
-// Tasks, revisions, list of effective chapters
-document.getElementById('tasks').innerHTML=D.tasks.map(([t,l,v,id])=>{const o=V(+v.slice(-1));return `<a class="task" href="${href(o,id)}" target="_blank" style="--c:${o.base}"><i></i><div><b>${esc(t)}</b><span>Vol ${o.n} · ${esc(l)}</span></div></a>`}).join('');
-document.getElementById('rev').innerHTML=D.rev.map(([e,d,items])=>`<div class="head"><span>Édition <b>${e}</b></span><span>${d}</span></div>`+items.map(([v,t])=>{const o=V(+v.slice(-1));return `<p><em style="background:${o.base}">VOL ${o.n}</em><span>${esc(t)}</span></p>`}).join('')).join('');
-document.getElementById('lep').innerHTML='<tr><th>Chapitre</th><th>Pages</th></tr>'+D.vols.map(v=>`<tr class="vol"><td>Vol ${v.n} · ${esc(v.title)}</td><td>${v.pages}</td></tr>`+v.ch.map(c=>`<tr><td><a href="${href(v,c.id)}" target="_blank">${esc(c.t)}</a></td><td>${c.p}</td></tr>`).join('')).join('');
-// Search
-const q=document.getElementById('q'),res=document.getElementById('res');
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem('storm-help-lang',L)}catch(e){}closeVol();render()});
 const fold=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 let sel=-1;
-function hl(s,terms){let o=esc(s);terms.forEach(t=>{if(t.length<2)return;const re=new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');o=o.replace(re,'<mark>$1</mark>')});return o}
+function hl(s,terms){let o=esc(s);terms.forEach(w=>{if(w.length<2)return;const re=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');o=o.replace(re,'<mark>$1</mark>')});return o}
 function search(){
   const raw=q.value.trim();sel=-1;
   if(raw.length<2){res.classList.remove('on');return}
   const terms=fold(raw).split(/\s+/).filter(Boolean);
   const hits=[];
-  for(const e of IX){let s=0,ok=true;const ft=fold(e.t);for(const t of terms){if(!e.k.includes(t)){ok=false;break}s+=ft.includes(t)?10:1;if(ft.startsWith(t))s+=4}if(ok)hits.push([s,e])}
+  for(const e of IX){let s=0,ok=true;const ft=fold(e.t);for(const w of terms){if(!e.k.includes(w)){ok=false;break}s+=ft.includes(w)?10:1;if(ft.startsWith(w))s+=4}if(ok)hits.push([s,e])}
   hits.sort((a,b)=>b[0]-a[0]);
-  res.innerHTML=hits.length?hits.slice(0,14).map(([,e])=>{const v=V(e.v);return `<a href="${href(v,e.id)}" target="_blank"><span class="tag" style="background:${v.base}">VOL ${e.v}</span><span><div class="rt">${hl(e.t,raw.split(/\s+/))}</div><div class="rc">${esc(e.c)}</div><div class="rx">${hl(e.x,raw.split(/\s+/))}…</div></span></a>`}).join(''):'<div class="none">Aucun résultat dans les quatre volumes.</div>';
+  res.innerHTML=hits.length?hits.slice(0,14).map(([,e])=>{const v=V(e.v);return `<a href="${href(v,e.id)}" target="_blank"><span class="tag" style="background:${v.base}">VOL ${e.v}</span><span><div class="rt">${hl(e.t,raw.split(/\s+/))}</div><div class="rc">${esc(e.c)}</div><div class="rx">${hl(e.x,raw.split(/\s+/))}…</div></span></a>`}).join(''):`<div class="none">${t('none')}</div>`;
   res.classList.add('on');
 }
 q.addEventListener('input',search);
@@ -362,6 +396,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(veil.classList.contains('on'))closeVol();else res.classList.remove('on')}
   if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus()}
 });
+render();
 </script>
 </body></html>
 """
