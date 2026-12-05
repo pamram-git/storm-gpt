@@ -38,6 +38,9 @@
 "ai.launchers" = "Mission {0}: {1} long-range launcher(s) fire from where they are, with {2}."
 "ai.launchers_alone" = "Mission {0}: {1} long-range launcher(s) strike {2} from where they are (no aircraft available)."
 "ai.package_tot" = "Group {0}: time on target in {1} min (farthest aircraft {2} min away, margin {3} min)."
+"ai.react" = "{0} new contact(s) taken into the situation (mean reaction delay {1} s, {2} level)."
+"ai.uncoordinated" = "Sector {0}: missions {1} sent each on its own, without coordination group nor common time on target (recruit level)."
+"ai.uncoordinated_sead" = "Mission {0}: leaving without waiting for the end of suppression {1} (recruit level)."
 "ai.min_launch_lowered" = "Mission {0}: launch threshold lowered to {1} aircraft (losses while waiting)."
 
 # --- Mission kinds

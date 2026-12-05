@@ -24,6 +24,7 @@ pub enum Stream {
     Setup = 0,
     Detection = 1,
     Kill = 2,
+    /// AI commanders: reaction delay of each new contact (point 7.8, argument a = 1).
     Ai = 3,
     /// Seeker acquisition draws (lot P5.4).
     Seeker = 4,

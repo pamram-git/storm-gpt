@@ -6,6 +6,8 @@
 //! deterministic: same seed, same decisions. Difficulty changes only the quality of decisions.
 
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use storm_core::time::Tick;
 
 pub mod doctrine;
 pub mod geo;
@@ -68,6 +70,9 @@ pub struct Brain {
     pub space: space::SpaceAi,
     /// Geopolitics: escalation, decisions, cyber (lot P12.7).
     pub geo: geo::GeoAi,
+    /// Point 7.8: tick from which each contact of the picture enters the situation (reaction
+    /// delay of the difficulty); contacts of the picture handed over at take-over at tick 0.
+    pub noticed: BTreeMap<u32, Tick>,
 }
 
 /// Commander saved before lot P11.9 (no space state), read and converted.
@@ -78,8 +83,13 @@ struct BrainV1 { side: u8, cfg: Config, calls: u64, memory: situation::Memory, s
 #[derive(Deserialize)]
 struct BrainV2 { side: u8, cfg: Config, calls: u64, memory: situation::Memory, staff: plan::Staff, space: space::SpaceAi }
 
+/// Commander saved before point 7.8 (no reaction delays), read and converted: every contact it
+/// remembers is taken as noticed.
+#[derive(Deserialize)]
+struct BrainV3 { side: u8, cfg: Config, calls: u64, memory: situation::Memory, staff: plan::Staff, space: space::SpaceAi, geo: geo::GeoAi }
+
 impl Brain {
-    pub fn new(side: u8, cfg: Config) -> Brain { Brain { side, cfg, calls: 0, memory: situation::Memory::default(), staff: plan::Staff::default(), space: space::SpaceAi::default(), geo: geo::GeoAi::default() } }
+    pub fn new(side: u8, cfg: Config) -> Brain { Brain { side, cfg, calls: 0, memory: situation::Memory::default(), staff: plan::Staff::default(), space: space::SpaceAi::default(), geo: geo::GeoAi::default(), noticed: BTreeMap::new() } }
 
     /// Initial intelligence of the scenario: estimated enemy groups, remembered as if seen at
     /// the start, `count` units each at the centre, with `error` (m) of uncertainty.
@@ -131,14 +141,35 @@ impl Commander for Brain {
                 th.decisions.push((Level::Theatre, msg(if on { "ai.air_logistics_on" } else { "ai.air_logistics_off" }, &[&format!("~air.log.{}", al::NAMES[k])])));
             }
         }
+        let first_call = self.calls == 0;
         self.calls += 1;
         self.memory.update(view);
+        let t = view.tick();
+        // Point 7.8: reaction delay of the difficulty. A contact first seen now enters the
+        // situation after a drawn delay; the picture handed over at take-over is known at once.
+        for k in self.memory.enemies.keys() {
+            if *k >= INTEL_CONTACTS || self.noticed.contains_key(k) { continue; }
+            let at = if first_call { Tick(0) } else { Tick(t.0 + (doctrine::reaction_delay(&tu, view.seed(), self.side, *k) / storm_core::time::TICK_S).round() as u64) };
+            self.noticed.insert(*k, at);
+        }
+        let memory = &self.memory;
+        self.noticed.retain(|k, _| memory.enemies.contains_key(k));
         // Estimate quality of the difficulty: older memories are ignored.
         let mut mem = self.memory.clone();
-        let t = view.tick();
         mem.enemies.retain(|_, e| e.live || (t.0.saturating_sub(e.seen.0)) as f64 * storm_core::time::TICK_S <= tu.memory_s);
+        mem.enemies.retain(|k, _| *k >= INTEL_CONTACTS || self.noticed.get(k).is_some_and(|n| *n <= t));
         let sit = situation::Situation::build(view, &mem);
+        let prev_ops = self.staff.last_ops;
         self.staff.think(view, &sit, &tu, &mut th);
+        // Logged once an operational cycle: contacts that entered the situation since the last one.
+        if self.staff.last_ops == Some(t) {
+            let since = prev_ops.unwrap_or(Tick(0));
+            let fresh = self.noticed.values().filter(|n| **n > since && **n <= t).count();
+            if fresh > 0 {
+                let [_, _, l] = self.cfg.describe();
+                th.decisions.push((Level::Operational, msg("ai.react", &[&fresh, &format!("{:.0}", tu.react_s), &l])));
+            }
+        }
         gnss_jammers(view, &mut th);
         satcom_jammers(view, &mut th);
         counter_battery(view, &mut th);
@@ -235,14 +266,19 @@ fn counter_battery(view: &SideView, th: &mut Thought) {
     }
 }
 
+/// Every contact remembered, noticed from the start (states saved before point 7.8).
+fn all_noticed(m: &situation::Memory) -> BTreeMap<u32, Tick> { m.enemies.keys().filter(|k| **k < INTEL_CONTACTS).map(|k| (*k, Tick(0))).collect() }
+
 fn rebuild(side: u8, state: &[u8]) -> Result<Box<dyn Commander>, String> {
     let b: Brain = match bincode::deserialize::<Brain>(state) {
         Ok(b) => b,
-        Err(e) => match bincode::deserialize::<BrainV2>(state) {
-            Ok(o) => Brain { side: o.side, cfg: o.cfg, calls: o.calls, memory: o.memory, staff: o.staff, space: o.space, geo: geo::GeoAi::default() },
+        // States older than point 7.8: what was remembered counts as noticed.
+        Err(e) => match bincode::deserialize::<BrainV3>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: o.space, geo: o.geo })
+            .or_else(|_| bincode::deserialize::<BrainV2>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: o.space, geo: geo::GeoAi::default() })) {
+            Ok(b) => b,
             Err(_) => {
                 let o: BrainV1 = bincode::deserialize(state).map_err(|_| format!("AI state of side {side}: {e}"))?;
-                Brain { side: o.side, cfg: o.cfg, calls: o.calls, memory: o.memory, staff: o.staff, space: space::SpaceAi::default(), geo: geo::GeoAi::default() }
+                Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: space::SpaceAi::default(), geo: geo::GeoAi::default() }
             }
         },
     };

@@ -125,7 +125,8 @@ impl Staff {
             now >= then + 1.0 && now >= 1.5 * then.max(0.5)
         }).map(|s| s.name.clone());
         let phase_changed = self.plan.phase != view.phase();
-        let surprise = surprise.filter(|_| self.last_theatre.is_some() && secs_since(self.last_theatre) >= 300.0);
+        // Point 7.8: how soon a surprise reopens the plan depends on the level.
+        let surprise = surprise.filter(|_| self.last_theatre.is_some() && secs_since(self.last_theatre) >= tu.surprise_s);
         if secs_since(self.last_theatre) >= tu.theatre_s || phase_changed || surprise.is_some() {
             self.theatre(view, sit, tu, &sectors, surprise, th);
             self.last_theatre = Some(t);
@@ -472,7 +473,11 @@ impl Staff {
             let mut links = MissionLinks::default();
             // The doctrine's suppression before the strike: the strike leaves some minutes after
             // its SEAD has ended, and is cancelled with it.
-            if key.starts_with("strk:") && let Some(&sead) = sector_of(&key).and_then(|o| sead_id.get(&o)) {
+            // Point 7.8: a recruit sends its strike at once, beside its suppression.
+            if key.starts_with("strk:") && !tu.coordinated && let Some(&sead) = sector_of(&key).and_then(|o| sead_id.get(&o)) {
+                th.decisions.push((Level::Operational, msg("ai.uncoordinated_sead", &[&name, &name_of(sead)])));
+            }
+            if key.starts_with("strk:") && tu.coordinated && let Some(&sead) = sector_of(&key).and_then(|o| sead_id.get(&o)) {
                 let delay = Tick((tu.d.strike_after_sead_min.max(0.0) * 60.0 / TICK_S).round() as u64);
                 links.after = Some(ChainLink { mission: sead, on: LinkOn::Ended, delay, take_units: false });
                 links.cancel_with = Some(sead);
@@ -494,7 +499,7 @@ impl Staff {
             if let MissionKind::Escort { lead } = kind {
                 let waits = new_links.get(&lead).and_then(|l| l.after)
                     .or_else(|| missions.get(&lead).filter(|m| m.state == MissionState::Waiting).and_then(|m| m.links.after));
-                if let Some(a) = waits {
+                if let Some(a) = waits.filter(|_| tu.coordinated) {
                     links.after = Some(a);
                     links.cancel_with = Some(lead);
                     th.decisions.push((Level::Operational, msg("ai.link_escort", &[&name, &name_of(lead)])));
@@ -512,7 +517,9 @@ impl Staff {
             // of a strike or SEAD (the threshold never above the aircraft chosen).
             let n_air = chosen.iter().filter(|u| matches!(own[u].motion, Motion::Air(_))).count();
             if matches!(kind, MissionKind::Strike { .. } | MissionKind::Sead { .. }) && n_air >= 2 {
-                let p = StrikePlanning { flight_size: tu.d.strike_flight_size, min_launch: tu.d.strike_min_launch.min(n_air as u8), tot: None };
+                // Point 7.8: a recruit sets no launch threshold (aircraft leave as they are ready).
+                let min_launch = if tu.coordinated { tu.d.strike_min_launch.min(n_air as u8) } else { 0 };
+                let p = StrikePlanning { flight_size: tu.d.strike_flight_size, min_launch, tot: None };
                 if !p.is_empty() {
                     th.plans.push((id, p));
                     th.decisions.push((Level::Operational, msg("ai.flights", &[&name, &p.flight_size, &p.min_launch])));
@@ -532,6 +539,14 @@ impl Staff {
         for (k, sid) in extra { let v = packages.entry(k).or_default(); if !v.contains(&sid) { v.push(sid); } }
         for ((o, after), ids) in packages.iter().filter(|(_, ids)| ids.len() >= 2) {
             let Some(s) = sectors.iter().find(|s| s.objective == *o) else { continue };
+            // Point 7.8: a recruit does not group its package (each mission leaves on its own,
+            // without a common time on target).
+            if !tu.coordinated {
+                let name_of = |m: &u32| names.get(m).cloned().or_else(|| missions.get(m).map(|x| x.name.clone()));
+                let list = ids.iter().filter_map(name_of).collect::<Vec<_>>().join(", ");
+                th.decisions.push((Level::Operational, msg("ai.uncoordinated", &[&s.name, &list])));
+                continue;
+            }
             let group = format!("ia:{}", s.name);
             let mut members: Vec<u32> = ids.clone();
             members.extend(escorts.iter().filter(|(_, l)| ids.contains(l)).map(|(e, _)| *e));
