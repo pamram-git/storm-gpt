@@ -123,6 +123,13 @@ impl Commander for Brain {
                 th.orders.push(storm_core::engine::Command::SetAirTactic { side: self.side, unit: None, tactic: k as u8, on: Some(on) });
                 th.decisions.push((Level::Theatre, msg("ai.air_tactic_off", &[&format!("~air.tactic.{}", at::NAMES[k])])));
             }
+            // Point 7.4 (IA2.4): air logistics the doctrine sets otherwise than the engine.
+            use storm_core::engine::airlog as al;
+            for (k, on) in tu.d.air_logistics().into_iter().enumerate() {
+                if on == al::DEFAULTS[k] { continue; }
+                th.orders.push(storm_core::engine::Command::SetAirLogistics { side: self.side, mission: None, option: k as u8, on: Some(on) });
+                th.decisions.push((Level::Theatre, msg(if on { "ai.air_logistics_on" } else { "ai.air_logistics_off" }, &[&format!("~air.log.{}", al::NAMES[k])])));
+            }
         }
         self.calls += 1;
         self.memory.update(view);

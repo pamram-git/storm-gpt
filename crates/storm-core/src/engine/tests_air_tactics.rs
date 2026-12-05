@@ -301,7 +301,8 @@ fn air_tactics_survive_a_save_and_a_format_40_save_is_read_without_them() {
     assert!(!back.air_tactic_on(UnitId(2), at::PROFILE) && back.air_tactic_on(UnitId(2), at::CRANK));
     let s = e.snapshot();
     let mut raw = bincode::serialize(&s).unwrap();
-    raw.truncate(raw.len() - bincode::serialize(&s.air_tactics).unwrap().len());
+    // Format 42 (point 7.4) appended the air logistics after the air tactics.
+    raw.truncate(raw.len() - bincode::serialize(&s.air_tactics).unwrap().len() - bincode::serialize(&s.air_logistics).unwrap().len());
     let mut bytes = b"STORMSAV".to_vec();
     bytes.extend_from_slice(&40u32.to_le_bytes());
     bytes.extend_from_slice(&lz4_flex::compress_prepend_size(&raw));

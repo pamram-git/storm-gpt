@@ -25,8 +25,10 @@ fn takes_command_and_survives_a_save() {
     let mut e = small_world();
     attach(&mut e, 1, Config::parse("russie", "agressif", "expert").unwrap());
     e.run_until(Tick(100 * 30));
-    assert_eq!(e.decisions().len(), 1);
+    // Point 7.4: the doctrine's continuous patrols, off in the engine by default, switched on.
+    assert_eq!(e.decisions().len(), 2);
     assert_eq!(e.decisions()[0].text, "@ai.take_command|3|~ai.doctrine.russia|~ai.profile.aggressive|~ai.difficulty.expert");
+    assert_eq!(e.decisions()[1].text, "@ai.air_logistics_on|~air.log.relief");
     let snap = storm_core::engine::save::Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap();
     let mut r = Engine::from_snapshot(&snap).unwrap();
     assert_eq!(r.ai_sides(), vec![1]);
@@ -352,4 +354,35 @@ fn two_strikes_of_one_sector_share_a_coordination_group() {
     assert_eq!(e.coord_group_name(g), Some("ia:Nord"));
     assert!(strikes.iter().all(|m| m.links.after.is_none() && m.state == MissionState::Active));
     assert!(e.decisions().iter().any(|d| d.text == format!("@ai.link_coord|ia:Nord|{}, {}", strikes[0].name, strikes[1].name)), "{}", log(&e));
+}
+
+/// Point 7.4 (IA2.4): a patrol far from the bases gets a tanker racetrack on the way, flown by the
+/// side's tanker; the tanker is kept out of the other missions.
+#[test]
+fn a_far_patrol_gets_a_tanker_racetrack() {
+    let mut e = Engine::new(31);
+    let m = e.add_air_model(jet());
+    let aa = e.add_weapon_model(weapon([80_000.0, 0.0, 0.0, 0.0]));
+    let home = Some((51.0 * DEG, 20.0 * DEG, 0.0));
+    for k in 0..3u32 {
+        let id = UnitId(300 + k);
+        e.spawn(UnitSpec { id, side: 1, platform: 71 + k / 2, lat: (51.0 + 0.01 * f64::from(k)) * DEG, lon: 20.0 * DEG, alt: 5000.0, hdg: 0.0,
+                           max_speed: 300.0, motion: Motion::Air(m), spd: 200.0, fuel: 3200.0, home }).unwrap();
+        if k < 2 {
+            e.fit_weapons(id, Arsenal { launchers: vec![Launcher { weapon: aa, ready: 4, capacity: 4, reserve: 0, cycle: 200, reload: 0, arcs: u16::MAX, next: Tick(0), loading: None, salvo: None }],
+                                        stores: vec![], channels: 0 }).unwrap();
+        }
+    }
+    e.set_tanker(UnitId(302), 0.0);
+    e.add_objective(Objective { id: 1, side: 1, name: "Nord".into(), kind: ObjectiveKind::Hold { zone: Zone { lat: 55.5 * DEG, lon: 20.0 * DEG, radius: 20_000.0 } }, value: 10.0, phase: 1 }).unwrap();
+    attach(&mut e, 1, Config::parse("otan", "methodique", "expert").unwrap());
+    e.run_until(Tick(100 * 120));
+    let tankers = of_kind(&e, 1, |k| matches!(k, MissionKind::Tanker { .. }));
+    assert_eq!(tankers.len(), 1, "{}", log(&e));
+    assert!(tankers[0].legs.contains_key(&UnitId(302)), "{}", log(&e));
+    let z = tankers[0].kind.zone().unwrap();
+    assert!(z.lat > 51.0 * DEG && z.lat < 55.5 * DEG, "between the bases and the patrol");
+    assert!(e.decisions().iter().any(|d| d.text.starts_with("@ai.aar_why|AAR-")), "{}", log(&e));
+    // The tanker flies no patrol.
+    for cap in of_kind(&e, 1, |k| matches!(k, MissionKind::AirPatrol { .. })) { assert!(!cap.legs.contains_key(&UnitId(302))); }
 }

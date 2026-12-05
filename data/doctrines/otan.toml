@@ -36,3 +36,18 @@ launcher_strikes = true
 # Series 1 (point 7.14): a package of aircraft and launchers is given a time on target 10 min after
 # the farthest aircraft could be there (planning margin: take-off, join-up, missile launch windows).
 package_tot_margin_min = 10.0
+# Point 7.4 (IA2.4, hypotheses H to be validated by P): air logistics of the side.
+# Each aircraft rearming for a mission takes the published configuration that suits it.
+auto_loadout = true
+# Combat air patrols, early warning and tanker racetracks are kept continuously: half the
+# aircraft on station, the others on the ground relieving them before their bingo fuel.
+continuous_cap = true
+# Aircraft short of fuel refuel from a tanker on station rather than go home.
+air_refuel = true
+# An early warning aircraft flies a racetrack 150 km behind the main effort, towards the bases.
+aew = true
+aew_standoff_km = 150.0
+aew_alt = 9000.0
+# A combat air patrol farther than 300 km from the bases gets a tanker racetrack on the way.
+aar_far_km = 300.0
+tanker_alt = 8000.0

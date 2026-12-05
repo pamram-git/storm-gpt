@@ -194,6 +194,9 @@ impl<'a> SideView<'a> {
     }
     /// Whether an own unit carries a camera or an infrared sensor able to see ground targets
     /// (reconnaissance).
+    /// Point 7.4 (IA2.4): whether an own unit is a tanker, or an early warning aircraft.
+    pub fn is_tanker(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.is_tanker(id) }
+    pub fn is_aew(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.is_aew(id) }
     pub fn sees_ground(&self, id: UnitId) -> bool {
         if self.unit(id).is_none() { return false; }
         let models = &self.e.world.resource::<super::sense::SensorModels>().0;
@@ -455,6 +458,9 @@ impl Engine {
             Command::SetGroupTot { group, .. } => group >> 24 == u32::from(side),
             // Point 7.2: the side's own air tactics.
             Command::SetAirTactic { side: s, unit, .. } => s == side && unit.is_none_or(|id| self.unit(id).is_some_and(|u| u.side == side)),
+            // Point 7.4: the side's own air logistics.
+            Command::SetAirLogistics { side: s, mission, .. } => s == side && mission.is_none_or(|id| self.missions().get(&id).is_some_and(|m| m.side == side)),
+            Command::SetMissionLoadout { id, .. } => self.missions().get(&id).is_some_and(|m| m.side == side),
             _ => self.unit(c.unit()).is_some_and(|u| u.side == side),
         };
         if !own { self.world.resource_mut::<AiData>().lost += 1; return; }

@@ -118,6 +118,12 @@ pub enum MissionKind {
     /// Resupply by transport aircraft (lot P10.98): from the base at `from` to the base at `to`
     /// (rad), the manifest in `logistics::Logistics`; `repeat`: rotations until cancelled.
     Resupply { from: (f64, f64), to: (f64, f64), repeat: bool },
+    /// Airborne early warning (point 7.4 of the register, IA2.4): racetrack over the zone at an
+    /// altitude, radar on. Appended last (saves keep their variant numbers).
+    Aew { zone: Zone, alt: f64 },
+    /// Air-to-air refuelling: tankers fly a racetrack over the zone at an altitude and give fuel
+    /// to the aircraft of the missions that ask for it (`airlog`). Appended last.
+    Tanker { zone: Zone, alt: f64 },
 }
 
 impl MissionKind {
@@ -125,7 +131,7 @@ impl MissionKind {
         match self {
             MissionKind::AirPatrol { zone, .. } | MissionKind::Sweep { zone, .. } | MissionKind::Strike { zone, .. } | MissionKind::Sead { zone, .. }
             | MissionKind::SeaPatrol { zone, .. } | MissionKind::GroundAttack { zone } | MissionKind::GroundDefend { zone }
-            | MissionKind::GroundDelay { zone, .. } | MissionKind::Recon { zone } => Some(*zone),
+            | MissionKind::GroundDelay { zone, .. } | MissionKind::Recon { zone } | MissionKind::Aew { zone, .. } | MissionKind::Tanker { zone, .. } => Some(*zone),
             MissionKind::Escort { .. } | MissionKind::Resupply { .. } => None,
         }
     }
@@ -138,6 +144,7 @@ impl MissionKind {
             MissionKind::SeaPatrol { asw: true, .. } => "mk.asw_patrol", MissionKind::GroundAttack { .. } => "mk.ground_attack",
             MissionKind::GroundDefend { .. } => "mk.ground_defend", MissionKind::GroundDelay { .. } => "mk.ground_delay", MissionKind::Recon { .. } => "mk.recon",
             MissionKind::Resupply { .. } => "mk.resupply",
+            MissionKind::Aew { .. } => "mk.aew", MissionKind::Tanker { .. } => "mk.tanker",
         }
     }
     /// Short code naming the missions the AI creates (the same in every language).
@@ -148,6 +155,7 @@ impl MissionKind {
             MissionKind::SeaPatrol { asw: true, .. } => "ASW", MissionKind::GroundAttack { .. } => "ATK",
             MissionKind::GroundDefend { .. } => "DEF", MissionKind::GroundDelay { .. } => "DELAY", MissionKind::Recon { .. } => "RECCE",
             MissionKind::Resupply { .. } => "LOG",
+            MissionKind::Aew { .. } => "AEW", MissionKind::Tanker { .. } => "AAR",
         }
     }
     /// Missions that end by themselves (the others run until cancelled).
@@ -831,6 +839,8 @@ impl Engine {
     fn steer(&self, m: &MissionRec, u: &Unit, leg: &mut Leg, t: Tick, out: &mut Vec<Command>) {
         let air = matches!(u.motion, Motion::Air(_));
         if air && matches!(u.task, Task::Grounded { .. }) { return; }
+        // Point 7.4 (IA2.4): going to a tanker or refuelling, the air logistics fly it.
+        if air && self.world.resource::<super::airlog::AirLogistics>().refuelling(u.id) { return; }
         // Back in the air after its turnaround: a standing mission starts again.
         if air && leg.stage == 2 && !m.kind.ends() && u.task == Task::Idle { *leg = Leg { stage: 0, since: t, wp: 0, rounds: u32::MAX }; }
         if leg.stage == 2 { return; }
@@ -844,7 +854,7 @@ impl Engine {
         }
         let go = |out: &mut Vec<Command>, lat: f64, lon: f64, spd: f64| out.push(Command::Goto { unit: u.id, lat, lon, speed: spd });
         match &m.kind {
-            MissionKind::AirPatrol { zone, alt } | MissionKind::Sweep { zone, alt } => {
+            MissionKind::AirPatrol { zone, alt } | MissionKind::Sweep { zone, alt } | MissionKind::Aew { zone, alt } | MissionKind::Tanker { zone, alt } => {
                 if leg.stage == 0 { out.push(Command::SetAltitude { unit: u.id, alt: *alt }); }
                 let sweep = matches!(m.kind, MissionKind::Sweep { .. });
                 if sweep && leg.stage == 0 { out.push(Command::SetRoe { unit: u.id, level: super::weapons::RoeLevel::Free }); }
