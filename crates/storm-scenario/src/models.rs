@@ -388,7 +388,10 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
         let idx = match cache.get(k) {
             Some(i) => *i,
             None => {
-                let i = base.sensors.iter().find(|s| &s.key == k).and_then(sensor_model).map(|m| e.add_sensor_model(m));
+                let bs = base.sensors.iter().find(|s| &s.key == k);
+                let i = bs.and_then(sensor_model).map(|m| e.add_sensor_model(m));
+                // Lot M26: a weapon-locating radar (kind suffix `-wl<m>`, `-wls<m>`).
+                if let (Some(i), Some((range, shell))) = (i, bs.and_then(|s| weapon_locator(&s.kind))) { e.set_weapon_locator(i, range, shell); }
                 cache.insert(k.clone(), i);
                 i
             }
@@ -407,9 +410,11 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
         models.push(model);
     }
     let air_radar = models.iter().any(|&i| e.sensor_model(i).is_some_and(|m| m.kind == SensorKind::Radar && m.domains & AIR != 0));
+    // Lot M26: a weapon-locating radar is kept on, like an air-search radar.
+    let locator = models.iter().any(|i| e.weapon_locating().models.contains_key(i));
     let level = emcon.unwrap_or(match p.domain {
         storm_data::Domain::Subsurface => Emcon::Silent,
-        storm_data::Domain::Ground if !air_radar => Emcon::Silent,
+        storm_data::Domain::Ground if !air_radar && !locator => Emcon::Silent,
         _ => Emcon::Radars,
     });
     let fits: Vec<Fit> = models.iter().map(|&model| Fit { model, on: e.sensor_model(model).is_some_and(|m| emcon_allows(m, level)) }).collect();
@@ -485,6 +490,15 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
     fit_comms(e, base, cache, unit, p)?;
     // Ground combat kit (lot P6.4): sights and combat vehicle.
     crate::ground::fit_ground(e, base, cache, unit, p)
+}
+
+/// Locating ranges (m) of a weapon-locating radar, from the suffixes `-wl<m>` (rockets and
+/// missiles) and `-wls<m>` (gun shells, 0 when not published) of its kind (lot M26).
+pub fn weapon_locator(kind: &str) -> Option<(f64, f64)> {
+    if !kind.starts_with("radar") { return None; }
+    let num = |tag: &str| kind.split(tag).nth(1).and_then(|x| x.split('-').next()).and_then(|x| x.parse::<f64>().ok()).filter(|x| *x > 0.0);
+    let range = num("-wl")?;
+    Some((range, num("-wls").unwrap_or(0.0)))
 }
 
 /// Engine GNSS jammer of a base sensor of kind `gnss-jammer-air<m>-spoof<m>` (lot P11.5.b).

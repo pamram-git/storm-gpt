@@ -570,6 +570,10 @@ impl<'a> SideView<'a> {
         out
     }
 
+    /// Contacts of the side's picture located as firing points by its weapon-locating radars in
+    /// the last 10 minutes (lot M26).
+    pub fn located_batteries(&self) -> Vec<u32> { self.e.located_batteries(self.side) }
+
     /// Contact an own unit is ordered to attack (its panel shows it).
     pub fn attack_of(&self, id: UnitId) -> Option<u32> { self.unit(id).and(self.e.attack_of(id)) }
 

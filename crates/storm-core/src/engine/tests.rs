@@ -4192,3 +4192,73 @@ fn a_submarine_stays_above_the_sea_floor() {
     f.run_until(Tick(100 * 600));
     assert!(f.unit(UnitId(1)).unwrap().alt < -100.0, "{}", f.unit(UnitId(1)).unwrap().alt);
 }
+
+// ---- Weapon-locating radars (lot M26, point 26.22) ----
+
+/// The ground pair, a blue howitzer `km` south of it (shell range 30 km, or a rocket launcher of
+/// 70 km) and a red air-search radar next to the red tank, weapon-locating for 45 km (rockets) and
+/// 23 km (shells), switched on or not. The howitzer fires one round at the red tank.
+fn locating_world(km: f64, rocket: bool, on: bool) -> Engine {
+    let mut e = ground_pair(0.5, false);
+    let reach = if rocket { 70_000.0 } else { 30_000.0 };
+    let w = e.add_weapon_model(WeaponModel { name: "test gun".into(), kind: WeaponKind::Indirect, range_min: [0.0; 4],
+        range_max: [0.0, 0.0, reach, 0.0], speed: 900.0, explosive: 10.0, pok: [0.0; 4], needs_channel: false, kin: None,
+        profile: crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 }, stage: None, seeker: None,
+        lethal_radius: super::weapons::lethal_radius(10.0), decoy: None, cep: [0.0, 0.0064], rounds: 1, torpedo: None, wire: false, damage: 10.0, rcs: 0.02 });
+    let tank = e.unit(UnitId(1)).unwrap().motion;
+    e.spawn(UnitSpec { id: UnitId(3), side: 0, platform: 0, lat: (55.0 - km / 111.2) * DEG, lon: 20.0 * DEG, alt: 0.0, hdg: 0.0,
+        max_speed: 15.0, motion: tank, spd: 0.0, fuel: 1000.0, home: None }).unwrap();
+    e.fit_weapons(UnitId(3), Arsenal { launchers: vec![launcher(w, 1, 0, 6, 6)], stores: vec![], channels: 0 }).unwrap();
+    let radar = e.add_sensor_model(test_sensor(SensorKind::Radar, AIR, 100_000.0, 2.0));
+    e.set_weapon_locator(radar, 45_000.0, 23_000.0);
+    e.spawn(UnitSpec { id: UnitId(5), side: 1, platform: 0, lat: (55.0 + 1.0 / 111.2) * DEG, lon: 20.0 * DEG, alt: 0.0, hdg: 0.0,
+        max_speed: 15.0, motion: tank, spd: 0.0, fuel: 1000.0, home: None }).unwrap();
+    e.fit_sensors(UnitId(5), vec![Fit { model: radar, on }]).unwrap();
+    let aim = e.unit(UnitId(2)).unwrap();
+    e.submit(Command::Fire { unit: UnitId(3), launcher: 0, aim: Aim::Point { lat: aim.lat, lon: aim.lon, alt: 0.0 }, salvo: 1 });
+    e
+}
+
+#[test]
+fn a_weapon_locating_radar_finds_the_battery_that_fired() {
+    let mut e = locating_world(20.0, false, true);
+    assert!(e.picture(1).track_of(UnitId(3)).is_none());
+    e.run_until(Tick(100 * 15));
+    assert_eq!(launches(&e).len(), 1);
+    let pic = e.picture(1);
+    let tr = pic.track_of(UnitId(3)).expect("the howitzer is located");
+    let u = e.unit(UnitId(3)).unwrap();
+    // 21 km away: sigma 84 m per axis; the estimate is within 5 sigma and its error says so.
+    let miss = motion::distance(tr.lat, tr.lon, u.lat, u.lon);
+    assert!(miss < 5.0 * 84.0, "{miss} m");
+    assert!((tr.error - 2.0 * 0.004 * 21_000.0).abs() < 20.0, "{}", tr.error);
+    assert_eq!(e.located_batteries(1), vec![tr.contact]);
+    assert!(e.located_batteries(0).is_empty());
+    // Kept LOCATED_KEEP, then forgotten by the counter-battery list.
+    e.run_until(Tick(100 * (15 + super::weaponloc::LOCATED_KEEP as u64 + 5)));
+    assert!(e.located_batteries(1).is_empty());
+    // Saved and restored.
+    let mut f = locating_world(20.0, false, true);
+    f.run_until(Tick(100 * 15));
+    let g = Engine::from_snapshot(&super::save::Snapshot::from_bytes(&f.snapshot().to_bytes()).unwrap()).unwrap();
+    assert_eq!(g.weapon_locating(), f.weapon_locating());
+    assert_eq!(g.fingerprint(), f.fingerprint());
+}
+
+#[test]
+fn a_silent_or_distant_radar_locates_nothing_and_shells_are_seen_closer_than_rockets() {
+    // Radar switched off.
+    let mut off = locating_world(20.0, false, false);
+    off.run_until(Tick(100 * 15));
+    assert!(off.picture(1).track_of(UnitId(3)).is_none() && off.located_batteries(1).is_empty());
+    // Shells from 30 km: beyond the 23 km shell range.
+    let mut far = locating_world(29.0, false, true);
+    far.run_until(Tick(100 * 15));
+    assert_eq!(launches(&far).len(), 1);
+    assert!(far.located_batteries(1).is_empty());
+    // Rockets from 30 km: within the 45 km rocket range.
+    let mut rocket = locating_world(29.0, true, true);
+    rocket.run_until(Tick(100 * 15));
+    assert_eq!(launches(&rocket).len(), 1);
+    assert_eq!(rocket.located_batteries(1).len(), 1);
+}

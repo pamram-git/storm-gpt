@@ -14,9 +14,9 @@
 //!   the allowed one is left alone, and said in the log once an operational cycle.
 //! - counter-battery (`artillery_counter_battery`): a live contact the side has identified as a
 //!   type carrying field or rocket artillery (type knowledge, `SideView::fires_indirect`) is fired
-//!   at by the nearest ready battery within reach. There is no weapon-locating radar in the engine:
-//!   an enemy battery is located when the side's sensors see and identify it (the launch points of
-//!   ballistic missiles warned by satellite are struck by `crate::counter_battery`).
+//!   at by the nearest ready battery within reach; so is a firing point located by the side's
+//!   weapon-locating radars (lot M26, `SideView::located_batteries`), without identification (the
+//!   launch points of ballistic missiles warned by satellite are struck by `crate::counter_battery`).
 //!
 //! Priority within a call: support, then counter-battery, then preparation.
 //!
@@ -155,8 +155,9 @@ fn preparation(view: &SideView, tu: &Tuning, targets: &[Target], allowed: u8, ou
 /// Counter-battery: the enemy artillery the side has identified, nearest the side's batteries first.
 fn counter_battery(view: &SideView, targets: &[Target], guns: &mut Vec<storm_core::engine::ai::FireUnit>, done: &mut BTreeSet<u32>, th: &mut Thought) {
     let mut kinds: std::collections::BTreeMap<u32, bool> = std::collections::BTreeMap::new();
+    let located = view.located_batteries();
     let mut list: Vec<(f64, &Target)> = targets.iter().filter(|x| !done.contains(&x.contact))
-        .filter(|x| x.platform.is_some_and(|p| *kinds.entry(p).or_insert_with(|| view.fires_indirect(p))))
+        .filter(|x| located.contains(&x.contact) || x.platform.is_some_and(|p| *kinds.entry(p).or_insert_with(|| view.fires_indirect(p))))
         .map(|x| (guns.iter().map(|g| dist(g.lat, g.lon, x.lat, x.lon)).fold(f64::INFINITY, f64::min), x)).collect();
     list.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.contact.cmp(&b.1.contact)));
     for (_, x) in list {

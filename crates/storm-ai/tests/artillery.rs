@@ -3,8 +3,8 @@
 
 use storm_ai::{attach, Config, Difficulty, Doctrine, Profile};
 use storm_core::engine::ai::SideView;
-use storm_core::engine::sense::{Fit, SensorKind, SensorModel, Signature, LAND};
-use storm_core::engine::weapons::{Arsenal, Launcher, WeaponKind, WeaponModel};
+use storm_core::engine::sense::{Fit, SensorKind, SensorModel, Signature, AIR, LAND};
+use storm_core::engine::weapons::{Aim, Arsenal, Launcher, WeaponKind, WeaponModel};
 use storm_core::engine::{Command, Engine, Motion, UnitId, UnitSpec};
 use storm_core::math::DEG;
 use storm_core::time::Tick;
@@ -319,4 +319,37 @@ fn an_enemy_never_seen_changes_no_artillery_decision() {
     assert_eq!(a.e.decisions(), b.e.decisions());
     assert_eq!(a.e.snapshot().ai.states, b.e.snapshot().ai.states);
     assert_eq!(SideView::new(&a.e, 1).attack_of(UnitId(10)), SideView::new(&b.e, 1).attack_of(UnitId(10)));
+}
+
+// ---- Lot M26: counter-battery on a firing point located by a weapon-locating radar ----
+
+/// Side 1 (AI): a battery and an air-search radar next to it, weapon-locating (45 km rockets,
+/// 23 km shells) when `locator`; an enemy battery 17 km north fires one salvo at them. No other
+/// sensor of side 1 sees it.
+fn located_world(seed: u64, locator: bool) -> World {
+    let mut w = World::new(seed);
+    w.battery(10, 1, 55.05, 20.0);
+    let radar = w.unit(12, 1, 31, 55.06, 20.0);
+    let m = w.e.add_sensor_model(SensorModel { name: "radar".into(), kind: SensorKind::Radar, domains: AIR, range_max: 100_000.0, scan: 2.0,
+        accuracy_range: 50.0, accuracy_angle: 0.01, emitter: None, esm_dbm: -60.0, precise_id: false, zoom: (1.0, 1.0), radar: None, sonar: None });
+    if locator { w.e.set_weapon_locator(m, 45_000.0, 23_000.0); }
+    w.e.fit_sensors(radar, vec![Fit { model: m, on: true }]).unwrap();
+    let foe = w.battery(50, 0, 55.06 + 17.0 / 111.2, 20.0);
+    w.e.submit(Command::Fire { unit: foe, launcher: 0, aim: Aim::Point { lat: 55.05 * DEG, lon: 20.0 * DEG, alt: 0.0 }, salvo: 2 });
+    w
+}
+
+#[test]
+fn a_firing_point_located_by_radar_draws_counter_battery_fire_without_identification() {
+    let mut w = located_world(14, true);
+    w.run_s(15);
+    let tr = w.e.picture(1).track_of(UnitId(50)).expect("located").clone();
+    assert_ne!(tr.class, storm_core::engine::sense::Class::Identified);
+    assert_eq!(would_order(&w, |_| {}).orders.len(), 1);
+    assert!(would_order(&w, |t| t.d.artillery_counter_battery = false).orders.is_empty());
+    // Without the locating mode, the side has nothing to fire at.
+    let mut blind = located_world(14, false);
+    blind.run_s(15);
+    assert!(blind.e.picture(1).track_of(UnitId(50)).is_none());
+    assert!(would_order(&blind, |_| {}).orders.is_empty());
 }
