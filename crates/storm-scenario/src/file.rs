@@ -1007,6 +1007,9 @@ pub struct Loaded {
     /// Point 25.6: what the load corrected rather than refused, as engine messages
     /// (`@key|arg…`, put into words by the interface).
     pub warnings: Vec<String>,
+    /// Point 26.16: nation of each unit line of the file (its name), given or chosen at load
+    /// (lot P16.8), for the editor; lines of platforms without nations are left out.
+    pub nations: BTreeMap<String, String>,
 }
 
 /// Parses "YYYY-MM-DDTHH:MM:SSZ" (UTC).
@@ -1226,6 +1229,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
     }
     let mut spec_ids: Vec<Vec<UnitId>> = vec![Vec::new(); specs.len()];
     let side_weights = nation_weights(base, &specs);
+    let mut nations: BTreeMap<String, String> = BTreeMap::new();
     for (si, u) in specs.iter().enumerate() {
         let idx = base.platforms.iter().position(|p| p.key == u.platform)
             .or_else(|| base.platforms.iter().position(|p| p.name == u.platform))
@@ -1323,6 +1327,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             if let Some(sid) = ship { e.embark(id, sid).map_err(|m| format!("unit {}: {m}", u.name))?; }
             models::fit_sensors(&mut e, base, &mut sensor_cache, id, p, emcon)?;
             let nation = unit_nation(p, u, side, &side_weights).map_err(|m| format!("unit {}: {m}", u.name))?;
+            if let Some(n) = &nation { nations.entry(u.name.clone()).or_insert_with(|| n.clone()); }
             crate::arms::fit_weapons(&mut e, base, &mut sensor_cache, id, p, u.loadout.as_deref(), u.stores.as_deref(), nation.as_deref())?;
             // Point 7.4 (IA2.4): the published configurations of an aircraft, for its rearming;
             // those of other nations barred to it. A tanker gives fuel in the air.
@@ -1724,7 +1729,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         for (a, b, fs) in &groups { named.entry(fs.name.clone()).or_default().extend(spec_ids[*a..*b].iter().flatten().copied()); }
         setup_geopolitics(g, base, &mut e, &named)?;
     }
-    Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names, warnings })
+    Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names, warnings, nations })
 }
 
 /// Nation of a base formation named in the file (lot P16.8), given to its vehicles.

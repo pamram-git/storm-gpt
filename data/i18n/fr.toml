@@ -2398,6 +2398,7 @@
 "lg.mission_wait" = "Mission en attente de son déclenchement"
 "lg.mission_link" = "Enchaînement entre deux missions"
 "lg.aar_track" = "Hippodrome de ravitaillement en vol"
+"lg.aew_track" = "Hippodrome de guet aérien"
 "lg.aar_link" = "Avion rejoignant son ravitailleur"
 "lg.aar_contact" = "Avion en cours de ravitaillement"
 

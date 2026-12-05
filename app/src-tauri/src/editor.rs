@@ -237,6 +237,18 @@ pub fn editor_platform_nations(sim: tauri::State<'_, Sim>, platform: String) -> 
     Ok(base.platforms.iter().find(|p| p.key == platform).map(|p| p.nations.clone()).unwrap_or_default())
 }
 
+/// Point 26.16: nation of each unit line of the scenario being edited, as the load computes it
+/// (given, else the one weighing most on its side among its platform's, lot P16.8), read only:
+/// the editor greys the imposed configurations barred to a unit exactly. Empty when the
+/// scenario does not load.
+#[tauri::command(async)]
+pub fn editor_unit_nations(sim: tauri::State<'_, Sim>, data: serde_json::Value) -> Result<std::collections::BTreeMap<String, String>, String> {
+    let base = sim.base().ok_or("engine not running")?;
+    let f: storm_scenario::file::ScenarioFile = serde_json::from_value(data).map_err(|e| format!("scenario: {e}"))?;
+    let text = storm_scenario::file::to_toml(&f)?;
+    Ok(storm_scenario::file::load(&text, &base).map(|l| l.nations).unwrap_or_default())
+}
+
 #[derive(serde::Serialize)]
 pub struct Checked { ok: bool, message: String, units: u32, summary: Option<storm_scenario::file::Summary>, homeless: Vec<String>,
     /// Point 25.6: what the load corrected rather than refused (engine messages `@key|arg…`).

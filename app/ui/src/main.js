@@ -1908,7 +1908,11 @@ function drawPlans(v) {
   const act = v ? v.missions.filter((m) => m.state === 'active' && m.radius_km > 0) : [];
   // Point 26.15: tanker racetracks have their own layer (dash-dot) and label (fuel to give).
   const isTk = (m) => m.kind === 'mk.tanker';
-  const zones = act.filter((m) => !isTk(m)).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
+  // Point 26.16: airborne early warning racetracks too (a thin line in a wide pale band, the
+  // radar's cover suggested), distinct from the patrols and the tankers.
+  const isAew = (m) => m.kind === 'mk.aew';
+  const azones = act.filter(isAew).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
+  const zones = act.filter((m) => !isTk(m) && !isAew(m)).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
   const tzones = act.filter(isTk).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
   const labels = act.map((m) => ({ type: 'Feature', properties: { t: isTk(m) ? `${m.name} · ${t('al.track')} (${m.units.length})${m.offload_kg != null ? ` · ${t('al.track_offload', fmtNum(m.offload_kg / 1000, 1))}` : ''}` : `${m.name} · ${t(m.kind)} (${m.units.length})` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } }));
   // Point 7.4: waiting missions dashed and paler; a thin dashed line from the zone of A to the
@@ -1974,6 +1978,16 @@ function drawPlans(v) {
     } else {
       map.getSource('plan_tankers').setData(fc(tzones));
       map.setPaintProperty('plan_tankers', 'line-color', c);
+    }
+    if (!map.getSource('plan_aew')) {
+      const before = map.getLayer('plan_labels') ? 'plan_labels' : undefined;
+      map.addSource('plan_aew', { type: 'geojson', data: fc(azones) });
+      map.addLayer({ id: 'plan_aew_band', type: 'line', source: 'plan_aew', paint: { 'line-color': c, 'line-width': 7, 'line-blur': 2, 'line-opacity': ['case', ['>', ['get', 'units'], 0], 0.22, 0.1] } }, before);
+      map.addLayer({ id: 'plan_aew', type: 'line', source: 'plan_aew', paint: { 'line-color': c, 'line-width': 1, 'line-dasharray': [6, 1.5], 'line-opacity': ['case', ['>', ['get', 'units'], 0], 0.95, 0.5] } }, before);
+    } else {
+      map.getSource('plan_aew').setData(fc(azones));
+      map.setPaintProperty('plan_aew_band', 'line-color', c);
+      map.setPaintProperty('plan_aew', 'line-color', c);
     }
     if (!map.getSource('plan_wait')) {
       const before = map.getLayer('plan_labels') ? 'plan_labels' : undefined;

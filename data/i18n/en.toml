@@ -2398,6 +2398,7 @@
 "lg.mission_wait" = "Mission waiting for its trigger"
 "lg.mission_link" = "Chain between two missions"
 "lg.aar_track" = "Air-to-air refuelling racetrack"
+"lg.aew_track" = "Airborne early warning racetrack"
 "lg.aar_link" = "Aircraft joining its tanker"
 "lg.aar_contact" = "Aircraft refuelling"
 
