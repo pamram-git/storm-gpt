@@ -105,7 +105,7 @@ Vous rouvrez cette fenêtre à tout moment par **Options › Données géographi
 
 ### 1.3.4 Sans données géographiques
 
-STORM démarre même sans aucun pack, mais la carte se réduit alors à des traits de côte grossiers, sans relief, sans occupation du sol et sans routes. Si un fichier manque pour le théâtre d'un scénario, un message le signale dans la barre d'état. Installez au moins le pack qui couvre le théâtre des scénarios qui vous intéressent : la plupart des scénarios intégrés se déroulent en Baltique.
+STORM démarre même sans aucun pack, mais la carte se réduit alors à des traits de côte grossiers, sans relief, sans occupation du sol et sans routes. Si un fichier manque pour le théâtre d'un scénario, un message le signale dans la barre d'état. Installez au moins le pack qui couvre le théâtre des scénarios qui vous intéressent : tous les scénarios intégrés se déroulent en Baltique, couverte par le pack « Europe du Nord – flanc nord de l'OTAN ».
 
 ### 1.3.5 Vos dossiers
 
