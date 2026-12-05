@@ -102,6 +102,9 @@ $Versions = 'P:\Mes projets\claude\STORM\versions'
 # 5-minute fingerprints unchanged. Bench unchanged.
 # 05/12/2026: NATO and Russian doctrines turn the relief from the base on (point 26.19): the six AI
 # scenarios, SpaceDemo and GeoDemo change. Bench unchanged.
+# Lot M23 (05/12/2026, point 7.5 artillery part): the AI's batteries support the units in contact, prepare its
+# ground attacks and answer the enemy artillery identified; every fingerprint unchanged (no such fire in the
+# 5-minute windows nor in the demonstrations). Bench unchanged.
 $BenchHash = '212722c3450212c3'
 $DemoHash = 'e213cf9b2c3a9beb'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
