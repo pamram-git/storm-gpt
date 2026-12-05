@@ -1898,6 +1898,7 @@
 "ai.arty_support" = "Appui des unités au contact : la batterie {0} tire sur le contact {1}, à {3} km de l'unité amie {2} (tir à {4} km)."
 "ai.arty_prep" = "Préparation de l'attaque {0} : la batterie {1} tire sur le contact {2} (tir à {3} km, encore {4} min de préparation)."
 "ai.arty_prep_capped" = "Préparation de l'attaque {0} retenue sur le contact {1} : ce tir demande le niveau d'escalade {2}, niveau {3} autorisé."
+"ai.arty_counter" = "Contre-batterie : la batterie {0} riposte sur l'artillerie ennemie localisée (contact {1}, tir à {2} km)."
 "ai.space_hide" = "Passage d'un satellite d'observation adverse : {0} unités terrestres s'arrêtent et se taisent (environ {1} min)"
 "ai.space_resume" = "Fin du passage : {0} unités reprennent leur route et leurs émissions"
 "ai.space_request" = "{0} demandes de prises de vue aux satellites"

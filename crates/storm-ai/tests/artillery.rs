@@ -258,3 +258,43 @@ fn the_preparation_waits_for_the_escalation_level() {
     high.run_s(180);
     assert!(high.has("@ai.arty_prep|") && !high.has("@ai.arty_prep_capped"), "{}", high.log());
 }
+
+// ---- Step 4: counter-battery ----
+
+/// Side 1 (AI): a battery, and a friendly tank that sees an enemy unit of type `platform` 6 km north
+/// of it (out of contact), close enough to identify it.
+fn battery_seen(seed: u64, enemy_battery: bool) -> World {
+    let mut w = World::new(seed);
+    w.battery(10, 1, 55.05, 20.0);
+    let obs = w.unit(11, 1, 30, 55.18, 20.0);
+    w.eyes(obs);
+    let lat = 55.18 + 6.0 / 111.2;
+    let foe = if enemy_battery { w.battery(50, 0, lat, 20.0) } else { w.unit(50, 0, 40, lat, 20.0) };
+    let big = w.e.add_signature(Signature { visual: [20_000.0; 4], visual_class: [15_000.0; 4], ..Default::default() });
+    w.e.set_signature(foe, big).unwrap();
+    w
+}
+
+#[test]
+fn an_enemy_battery_identified_draws_counter_battery_fire() {
+    let mut w = battery_seen(11, true);
+    w.ai(Doctrine::Russia);
+    w.run_s(60);
+    assert!(w.has("@ai.arty_counter|10|"), "{}", w.log());
+    assert!(!w.has("@ai.arty_support"), "{}", w.log());
+    w.run_s(240);
+    assert!(w.e.engagements().iter().any(|ev| matches!(ev, storm_core::engine::weapons::Event::Launch { shooter, .. } if *shooter == UnitId(10))), "the battery fires");
+}
+
+#[test]
+fn no_counter_battery_on_other_units_nor_when_switched_off() {
+    let mut tank = battery_seen(12, false);
+    tank.run_s(30);
+    let tr = tank.e.picture(1).track_of(UnitId(50)).expect("seen").clone();
+    assert_eq!(tr.class, storm_core::engine::sense::Class::Identified);
+    assert!(would_order(&tank, |_| {}).orders.is_empty());
+    let mut arty = battery_seen(12, true);
+    arty.run_s(30);
+    assert_eq!(would_order(&arty, |_| {}).orders.len(), 1);
+    assert!(would_order(&arty, |t| t.d.artillery_counter_battery = false).orders.is_empty());
+}

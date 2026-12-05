@@ -1898,6 +1898,7 @@
 "ai.arty_support" = "Support of the units in contact: battery {0} fires at contact {1}, {3} km from friendly unit {2} ({4} km shot)."
 "ai.arty_prep" = "Preparation of attack {0}: battery {1} fires at contact {2} ({3} km shot, {4} min of preparation left)."
 "ai.arty_prep_capped" = "Preparation of attack {0} held back on contact {1}: this fire needs escalation level {2}, level {3} allowed."
+"ai.arty_counter" = "Counter-battery: battery {0} answers the enemy artillery located (contact {1}, {2} km shot)."
 "ai.space_hide" = "Enemy imaging satellite passing: {0} ground units stop and fall silent (about {1} min)"
 "ai.space_resume" = "Pass over: {0} units take their route and emissions back"
 "ai.space_request" = "{0} picture requests to the satellites"

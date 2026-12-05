@@ -127,6 +127,9 @@ pub struct DoctrineParams {
     pub artillery_preparation: bool,
     #[serde(default = "prep_min")]
     pub artillery_prep_min: f64,
+    /// Counter-battery on the enemy artillery the side has identified.
+    #[serde(default = "yes")]
+    pub artillery_counter_battery: bool,
 }
 
 fn yes() -> bool { true }

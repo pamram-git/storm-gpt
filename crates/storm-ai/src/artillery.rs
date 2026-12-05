@@ -12,6 +12,13 @@
 //!   live enemy land contacts within its zone (grown by `PREP_MARGIN`) are fired at, each by the
 //!   nearest ready battery within reach; a contact whose fire would need an escalation level above
 //!   the allowed one is left alone, and said in the log once an operational cycle.
+//! - counter-battery (`artillery_counter_battery`): a live contact the side has identified as a
+//!   type carrying field or rocket artillery (type knowledge, `SideView::fires_indirect`) is fired
+//!   at by the nearest ready battery within reach. There is no weapon-locating radar in the engine:
+//!   an enemy battery is located when the side's sensors see and identify it (the launch points of
+//!   ballistic missiles warned by satellite are struck by `crate::counter_battery`).
+//!
+//! Priority within a call: support, then counter-battery, then preparation.
 //!
 //! Hypotheses H (to be validated by P), common to the doctrines:
 //! - `REACH_SHARE` = 0.75: a battery fires only at a contact within three quarters of its reach (the
@@ -44,15 +51,16 @@ pub const MAX_ERROR: f64 = 500.0;
 /// The zone of an attack is grown by this much for its preparation (m, H).
 pub const PREP_MARGIN: f64 = 2_000.0;
 
-/// A target the side may fire at: contact, position (rad), escalation level its fire needs.
+/// A target the side may fire at: contact, position (rad), escalation level its fire needs, type
+/// once identified.
 #[derive(Clone, Copy, Debug)]
-struct Target { contact: u32, lat: f64, lon: f64, need: u8 }
+struct Target { contact: u32, lat: f64, lon: f64, need: u8, platform: Option<u32> }
 
 /// One call: fire orders for the side's ready batteries. `ours`: the commander's missions;
 /// `ops`: an operational cycle of the commander (refusals are logged then only).
 pub fn think(view: &SideView, sit: &Situation, tu: &Tuning, ours: &BTreeSet<u32>, ops: bool, th: &mut Thought) {
     let d = &tu.d;
-    if !d.artillery_support && !d.artillery_preparation { return; }
+    if !d.artillery_support && !d.artillery_preparation && !d.artillery_counter_battery { return; }
     let mut guns = view.fire_units();
     // Units given an order in this call already (counter-battery on an early warning).
     let ordered: BTreeSet<UnitId> = th.orders.iter().map(|c| c.unit()).collect();
@@ -66,12 +74,13 @@ pub fn think(view: &SideView, sit: &Situation, tu: &Tuning, ours: &BTreeSet<u32>
     let targets: Vec<Target> = sit.enemies.iter().map(|x| &x.0)
         .filter(|e| e.live && e.contact < INTEL_CONTACTS && e.domain == LAND && e.error <= MAX_ERROR && !taken.contains(&e.contact))
         .filter(|e| !sit.friends.iter().any(|f| dist(f.lat, f.lon, e.lat, e.lon) < DANGER_CLOSE))
-        .map(|e| Target { contact: e.contact, lat: e.lat, lon: e.lon, need: if view.geo_on() { view.geo_need_at(e.lat, e.lon) } else { 0 } }).collect();
+        .map(|e| Target { contact: e.contact, lat: e.lat, lon: e.lon, need: if view.geo_on() { view.geo_need_at(e.lat, e.lon) } else { 0 }, platform: e.platform }).collect();
     if targets.is_empty() { return; }
     let allowed = if view.geo_on() { view.geo_allowed() } else { u8::MAX };
     let free: Vec<Target> = targets.iter().copied().filter(|t| t.need <= allowed).collect();
     let mut done: BTreeSet<u32> = BTreeSet::new();
     if d.artillery_support { support(view, sit, tu, &free, &mut guns, &mut done, th); }
+    if d.artillery_counter_battery { counter_battery(view, &free, &mut guns, &mut done, th); }
     if d.artillery_preparation { preparation(view, tu, &targets, allowed, ours, ops, &mut guns, &mut done, th); }
 }
 
@@ -134,5 +143,21 @@ fn preparation(view: &SideView, tu: &Tuning, targets: &[Target], allowed: u8, ou
         if ops && let Some(x) = capped {
             th.decisions.push((Level::Operational, msg("ai.arty_prep_capped", &[&m.name, &x.contact, &x.need, &allowed.min(4)])));
         }
+    }
+}
+
+/// Counter-battery: the enemy artillery the side has identified, nearest the side's batteries first.
+fn counter_battery(view: &SideView, targets: &[Target], guns: &mut Vec<storm_core::engine::ai::FireUnit>, done: &mut BTreeSet<u32>, th: &mut Thought) {
+    let mut kinds: std::collections::BTreeMap<u32, bool> = std::collections::BTreeMap::new();
+    let mut list: Vec<(f64, &Target)> = targets.iter().filter(|x| !done.contains(&x.contact))
+        .filter(|x| x.platform.is_some_and(|p| *kinds.entry(p).or_insert_with(|| view.fires_indirect(p))))
+        .map(|x| (guns.iter().map(|g| dist(g.lat, g.lon, x.lat, x.lon)).fold(f64::INFINITY, f64::min), x)).collect();
+    list.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.contact.cmp(&b.1.contact)));
+    for (_, x) in list {
+        if guns.is_empty() { break; }
+        let Some((g, shot)) = take_gun(guns, x.lat, x.lon) else { continue };
+        th.orders.push(Command::Attack { unit: g.id, contact: x.contact });
+        done.insert(x.contact);
+        th.decisions.push((Level::Tactical, msg("ai.arty_counter", &[&g.id.0, &x.contact, &format!("{:.0}", shot / 1000.0)])));
     }
 }
