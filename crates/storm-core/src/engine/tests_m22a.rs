@@ -269,3 +269,23 @@ fn an_aircraft_short_of_fuel_on_its_way_home_refuels_then_goes_home() {
         assert!(!said(&e, "@air.aar_home") && e.unit(UnitId(1)).unwrap().task == Task::ReturnToBase, "{share} {aar}: {:?}", e.decisions());
     }
 }
+
+/// Lot M25 (point 7.9): a surface contact known only within tens of km (a passive fix) does not
+/// move the boat; the same contact well located sends it below the layer.
+#[test]
+fn a_badly_located_contact_does_not_move_the_submarine() {
+    let run = |error: f64| {
+        let mut e = world(1, None, -50.0, 1.0);
+        e.run_until(Tick(300));
+        let tr = sense::Track { contact: 1, first: Tick(0), last: Tick(300), lat: 55.15 * DEG, lon: 18.0 * DEG, alt: 0.0, hdg: 0.0, spd: 0.0, error,
+            class: sense::Class::Classified, domain: sense::SURFACE, by: 0, hits: 10, vn: 0.0, ve: 0.0, cpv: 0.0, cvv: 0.0, fix: Tick(0), solved: true,
+            sensed: sense::SURFACE, bearings: vec![], src: UnitId(99) };
+        e.world.resource_mut::<sense::Pictures>().0.entry(1).or_default().tracks.insert(1, tr);
+        e.run_until(Tick(350));
+        e
+    };
+    let far = run(50_000.0);
+    assert!(!has(&far, "@ai.sub_layer_h") && !has(&far, "@ai.sub_deep"), "{}", log(&far));
+    let near = run(1_000.0);
+    assert!(has(&near, "@ai.sub_layer_h") || has(&near, "@ai.sub_deep"), "{}", log(&near));
+}

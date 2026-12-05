@@ -41,6 +41,8 @@
 //! 6. **patrol**: otherwise its patrol depth: the depth given by the scenario or ordered last when
 //!    it is deeper than 20 m, else `PATROL_DEPTH` = 50 m.
 //!
+//! Only the contacts located within `MAX_FIX_ERROR` = 10 km count for reasons 2 and 4 (lot M25).
+//!
 //! Every depth is kept above `DEEP_SHARE` of the operating depth and above the sea-floor limit
 //! (`motion::seabed_limit`); a depth cut by the floor is logged with it. The reflex acts every
 //! `PERIOD` (10 s); it writes to the decision log (level tactical) when the reason changes or the
@@ -96,6 +98,10 @@ pub const REORDER: f64 = 10.0;
 /// The reflex acts every `PERIOD` ticks (10 s), at `PHASE`.
 pub const PERIOD: u64 = 1000;
 pub const PHASE: u64 = 345;
+/// Lot M25 (point 7.9): a contact located worse than this is not acted on (m, H). Passive fixes
+/// of 30 to 90 km error jumped by tens of km from one scan to the next and sent the boats deep,
+/// back to patrol depth and below the layer every 10 to 20 s (campaign IA against IA).
+pub const MAX_FIX_ERROR: f64 = 10_000.0;
 /// Anti-submarine reach assumed for a contact not identified, by domain (m, H, as the situation
 /// map of the AI): surface ships 10 km, submarines 20 km, aircraft and land none.
 pub const ASSUMED_ASW: [(u8, f64); 2] = [(SURFACE, 10_000.0), (SUBSURFACE, 20_000.0)];
@@ -261,7 +267,7 @@ impl Engine {
         let (mut asw, mut surface) = (Vec::new(), Vec::new());
         let pics = self.world.resource::<sense::Pictures>();
         let Some(p) = pics.0.get(&side) else { return (asw, surface) };
-        for tr in p.confirmed().filter(|tr| tr.solved) {
+        for tr in p.confirmed().filter(|tr| tr.solved && tr.error <= MAX_FIX_ERROR) {
             let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
             let platform = (tr.class == sense::Class::Identified).then(|| self.unit(tr.src).map(|u| u.platform)).flatten();
             let reach = match platform {

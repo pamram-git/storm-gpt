@@ -315,15 +315,24 @@ impl Staff {
             let reserve = if n >= 2 { ((n as f64) * tu.reserve).round().max(if tu.reserve >= 0.2 { 1.0 } else { 0.0 }) as usize } else { 0 };
             let (ours_m, theirs_m) = sit.forces(&around(&m.zone));
             let commit_power: f64 = loose.iter().take(n - reserve).flat_map(|(_, _, us)| us.iter()).filter_map(|i| friends.get(i)).map(|f| f.power).fold(0.0, |a, b| a + b);
-            let go = if m.offensive { (ours_m + commit_power) >= tu.attack_ratio * theirs_m.max(0.5) } else { true };
+            // Lot M25 (point 7.9): an attack under way is kept while the ratio stays above the
+            // doctrine's share of the ratio required to launch it (`attack_hold_share`, H); before,
+            // the first estimate (picture still empty) launched it and the next one cancelled it.
+            let ratio = (ours_m + commit_power) / theirs_m.max(0.5);
+            let engaged = m.offensive && self.tasks.keys().any(|k| k.starts_with(&format!("eff:{}:", m.objective)));
+            let need = if engaged { tu.attack_ratio * tu.d.attack_hold_share } else { tu.attack_ratio };
+            let go = !m.offensive || ratio >= need;
             if go {
                 self.deferred.remove(&m.objective);
                 for (_, fi, us) in loose.iter().take(n - reserve) {
                     let kind = if m.offensive { MissionKind::GroundAttack { zone: m.zone } } else { MissionKind::GroundDefend { zone: Zone { radius: m.zone.radius.min(3_000.0), ..m.zone } } };
                     want.push((format!("eff:{}:{fi}", m.objective), kind, us.clone(), us.len()));
                 }
+            } else if engaged {
+                self.deferred.insert(m.objective);
+                th.decisions.push((Level::Operational, msg("ai.attack_aborted", &[&m.name, &format!("{ratio:.1}"), &format!("{need:.1}")])));
             } else if self.deferred.insert(m.objective) {
-                th.decisions.push((Level::Operational, msg("ai.attack_deferred", &[&m.name, &format!("{:.1}", (ours_m + commit_power) / theirs_m.max(0.5)), &format!("{:.1}", tu.attack_ratio)])));
+                th.decisions.push((Level::Operational, msg("ai.attack_deferred", &[&m.name, &format!("{ratio:.1}"), &format!("{:.1}", tu.attack_ratio)])));
             }
         }
 

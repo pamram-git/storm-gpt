@@ -23,6 +23,7 @@
 "ai.effort_kept_surprise" = "Effort maintenu sur {0} (surprise : l'ennemi se renforce à {1})."
 "ai.effort_kept_despite" = "Effort maintenu sur {0} malgré {1} (note {2} contre {3}, inertie du profil)."
 "ai.attack_deferred" = "Attaque de {0} différée : rapport de forces estimé {1} contre {2} exigé."
+"ai.attack_aborted" = "Attaque de {0} arrêtée : rapport de forces estimé {1}, sous le seuil de maintien {2}."
 "ai.mission_cancelled" = "Mission {0} annulée : elle ne sert plus le plan."
 "ai.mission_failed" = "Mission {0} échouée."
 "ai.mission_done" = "Mission {0} terminée."
