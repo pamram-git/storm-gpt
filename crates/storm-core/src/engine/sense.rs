@@ -588,6 +588,15 @@ pub fn on_afterburner(u: &Unit, air: &[crate::flight::AirModel]) -> bool {
     m.v_max(u.alt) > m.v_mil(u.alt) + 1.0 && u.spd > m.v_mil(u.alt) + 1.0
 }
 
+/// Detection and classification reference ranges of an aircraft for a thermal imager (lot M17,
+/// point 24.36): the larger of the heat term (`det`, `cls`: the stored infrared ranges, engines and
+/// plume, already scaled by the power setting) and the airframe term, the visual reference ranges
+/// (visual-johnson-v1: a thermal imager sees the airframe against the cold sky as the eye sees it
+/// against the bright one, and needs no light). `k_sig` scales both (cover, firing).
+pub fn thermal_airframe(sg: &Signature, rel: f64, elev: f64, k_sig: f64, det: f64, cls: f64) -> (f64, f64) {
+    (det.max(aspect(&sg.visual, rel, elev) * k_sig), cls.max(aspect(&sg.visual_class, rel, elev) * k_sig))
+}
+
 /// Probability of one look of an optical sensor (eye, camera, thermal imager), and the
 /// classification it reaches (decision 3 of lot P4: reference ranges, physical factors).
 /// - The reference ranges are the target's daylight clear-air ranges by aspect (imported), stretched
@@ -605,9 +614,14 @@ fn optical(m: &SensorModel, sg: &Signature, s: &Unit, tg: &Unit, r: f64, lux: f6
     let dz = s.alt.max(0.0) - tg.alt.max(0.0);
     let elev = math::atan2(dz, math::sqrt((r * r - dz * dz).max(0.0)).max(1.0));
     let (det, cls) = if ir { (aspect(&sg.ir, rel, elev), aspect(&sg.ir_class, rel, elev)) } else { (aspect(&sg.visual, rel, elev), aspect(&sg.visual_class, rel, elev)) };
+    let k_heat = if ir { k_sig * ir_k } else { k_sig };
+    let (det, cls) = (det * k_heat, cls * k_heat);
+    // Lot M17 (point 24.36): a thermal imager also sees the airframe of an aircraft against the
+    // cold sky, as far as the eye sees it against the bright one (the visual reference ranges,
+    // `thermal_airframe`); the stored infrared ranges are the heat of the engines and plume alone,
+    // what an infrared seeker locks on.
+    let (det, cls) = if ir && domain_of(tg) == AIR { thermal_airframe(sg, rel, elev, k_sig, det, cls) } else { (det, cls) };
     if det <= 0.0 { return (0.0, Class::Detected); }
-    let k_sig = if ir { k_sig * ir_k } else { k_sig };
-    let (det, cls) = (det * k_sig, cls * k_sig);
     let (zd, zc) = (math::sqrt(m.zoom.0.max(1.0)), math::sqrt(m.zoom.1.max(1.0)));
     let light: f64 = if ir { 1.0 } else { (0.3 + 0.175 * math::log10(lux.max(1e-6))).clamp(0.05, 1.0) };
     let (mlat, mlon) = (0.5 * (s.lat + tg.lat), tg.lon + 0.5 * math::wrap_pi(s.lon - tg.lon));

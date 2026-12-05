@@ -2050,3 +2050,5 @@ fn apply(u: &mut Unit, c: Command) {
 mod tests;
 #[cfg(test)]
 mod tests_m16;
+#[cfg(test)]
+mod tests_m17;
