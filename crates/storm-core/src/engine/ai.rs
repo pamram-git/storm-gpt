@@ -51,6 +51,9 @@ pub struct Thought {
     /// Chosen times on target of coordination groups (series 1), after `plans`: (group name,
     /// tick); the group is found or created by name.
     pub group_tot: Vec<(String, Tick)>,
+    /// Point 25.3 (lot M22): channels the side declares through the minefields it lays, at the
+    /// headquarters (no delay), before the orders are sent; a channel of another side is dropped.
+    pub channels: Vec<super::navalops::Channel>,
 }
 
 /// An AI commander for one side.
@@ -399,6 +402,92 @@ impl<'a> SideView<'a> {
     }
 }
 
+/// Lot M22 (naval missions of the AI): what the side knows of its own naval means and of the
+/// mines it knows. Own equipment, own stores and the side's own mine picture only.
+impl<'a> SideView<'a> {
+    /// First mine launcher of an own unit with mines left: (launcher, mines left, shallowest and
+    /// deepest sea floor the mine suits, m).
+    pub fn mine_launcher(&self, id: UnitId) -> Option<(u16, u32, f64, f64)> {
+        self.unit(id)?;
+        let models = &self.e.world.resource::<super::weapons::WeaponModels>().0;
+        let a = self.e.world.resource::<super::weapons::Arsenals>().0.get(&id)?;
+        a.launchers.iter().enumerate().find_map(|(k, l)| {
+            let m = models.get(l.weapon as usize).filter(|m| m.kind == super::weapons::WeaponKind::Mine)?;
+            let stock = l.ready + l.reserve + a.stores.iter().filter(|s| s.weapon == l.weapon).map(|s| s.count).sum::<u32>();
+            (stock > 0).then(|| (k as u16, stock, m.range_min[0], m.range_min[1].max(m.range_min[0])))
+        })
+    }
+    /// Whether an own unit carries a mine-hunting or side-scan sonar.
+    pub fn mine_hunter(&self, id: UnitId) -> bool {
+        if self.unit(id).is_none() { return false; }
+        let models = &self.e.world.resource::<super::sense::SensorModels>().0;
+        self.e.world.resource::<super::sense::Fits>().0.get(&id).is_some_and(|v| v.iter().any(|f| models.get(f.model as usize)
+            .is_some_and(|m| matches!(m.kind, super::sense::SensorKind::MineHunting | super::sense::SensorKind::SideScan))))
+    }
+    /// Whether an own aircraft carries a dipping sonar (lot M12).
+    pub fn dipping_sonar(&self, id: UnitId) -> bool {
+        if !self.unit(id).is_some_and(|u| matches!(u.motion, Motion::Air(_))) { return false; }
+        let models = &self.e.world.resource::<super::sense::SensorModels>().0;
+        self.e.world.resource::<super::sense::Fits>().0.get(&id).is_some_and(|v| v.iter().any(|f| models.get(f.model as usize).is_some_and(|m| m.sonar.is_some_and(|s| s.depth > 0.0))))
+    }
+    /// Mines of other sides the side knows (found, seen): (mine, lat, lon).
+    pub fn known_mines(&self) -> Vec<(u32, f64, f64)> {
+        self.e.naval_ops().mines.values().filter(|m| m.side != self.side && m.known & (1 << self.side) != 0).map(|m| (m.id, m.lat, m.lon)).collect()
+    }
+    /// Mines that fired at the side's ships since `since`: (tick, lat, lon of the ship hit).
+    pub fn mine_hits_since(&self, since: Tick) -> Vec<(Tick, f64, f64)> {
+        let log = &self.e.world.resource::<super::weapons::EngageLog>().0;
+        let mut out: Vec<(Tick, f64, f64)> = log.iter().rev().take_while(|ev| !matches!(ev, super::weapons::Event::MineFired { t, .. } if *t < since))
+            .filter_map(|ev| match *ev {
+                super::weapons::Event::MineFired { t, target, .. } => self.unit(target).map(|u| (t, u.lat, u.lon)),
+                _ => None,
+            }).collect();
+        out.reverse();
+        out
+    }
+    /// Share of its fuel an own ship or aircraft has left (None for the others).
+    pub fn fuel_share(&self, id: UnitId) -> Option<f64> {
+        let u = self.unit(id)?;
+        let max = match u.motion {
+            Motion::Sea(i) => self.e.world.resource::<super::SeaModels>().0.get(i as usize)?.fuel_max,
+            Motion::Air(i) => self.e.world.resource::<super::AirModels>().0.get(i as usize)?.fuel_max,
+            _ => return None,
+        };
+        (max > 0.0).then(|| (u.fuel / max).clamp(0.0, 1.0))
+    }
+    /// Fuel cargo of an own replenishment ship (kg left), lot M12.
+    pub fn ras_cargo(&self, id: UnitId) -> Option<f64> { self.unit(id)?; self.e.naval_ops().cargo.get(&id).copied().filter(|c| *c > 0.0) }
+    /// Whether an own ship is replenishing (on its way or alongside).
+    pub fn replenishing(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.naval_ops().ras.contains_key(&id) }
+    /// Ships replenishing from an own tanker.
+    pub fn ras_receivers(&self, tanker: UnitId) -> usize { if self.unit(tanker).is_none() { 0 } else { self.e.naval_ops().ras.values().filter(|r| r.tanker == tanker).count() } }
+    /// Whether an own unit is laying mines.
+    pub fn laying(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.naval_ops().lays.contains_key(&id) }
+    /// Whether an own helicopter is sent to dip.
+    pub fn dip_ordered(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.naval_ops().dips.contains_key(&id) }
+    /// Depth of the sea floor at a point (m), from the side's charts (the ocean data); None on
+    /// land or without data.
+    pub fn water_depth(&self, lat: f64, lon: f64) -> Option<f64> {
+        super::navalops::water_depth(self.e.world.resource::<super::sense::Acoustics>(), self.e.world.resource::<super::Epoch>(), self.e.tick(), lat, lon)
+    }
+    /// Level of the escalation ladder an act of the side at a point needs (lot P12.2).
+    pub fn geo_need_at(&self, lat: f64, lon: f64) -> u8 { self.e.geo_need(self.side, None, lat, lon) }
+    /// Longest reach of an own unit's weapons by domain (air, surface, land, subsurface), m;
+    /// mines left out.
+    pub fn unit_reach(&self, id: UnitId) -> [f64; 4] {
+        let mut r = [0.0f64; 4];
+        if self.unit(id).is_none() { return r; }
+        let models = &self.e.world.resource::<super::weapons::WeaponModels>().0;
+        let Some(a) = self.e.world.resource::<super::weapons::Arsenals>().0.get(&id) else { return r };
+        for w in a.launchers.iter().map(|l| l.weapon).chain(a.stores.iter().map(|s| s.weapon)) {
+            if let Some(m) = models.get(w as usize) && m.decoy.is_none() && m.kind != super::weapons::WeaponKind::Mine { for (x, y) in r.iter_mut().zip(m.range_max) { *x = x.max(y); } }
+        }
+        r
+    }
+    /// Channels declared by the side (point 25.3).
+    pub fn channels(&self) -> Vec<&super::navalops::Channel> { self.e.mine_channels().0.iter().filter(|c| c.side == self.side).collect() }
+}
+
 impl Engine {
     /// Give a side to an AI commander (replaces the side's previous commander).
     /// Whether a commander of the AI plays `side` (lot P12.7).
@@ -467,6 +556,9 @@ impl Engine {
             for (name, tot) in th.group_tot {
                 let g = self.coord_group(side, &name);
                 let _ = self.set_group_tot(g, Some(tot));
+            }
+            for c in th.channels {
+                if c.side == side { let _ = self.add_mine_channel(side, c.points, c.width, c.known); }
             }
             for id in th.cancel {
                 if self.missions().get(&id).is_some_and(|m| m.side == side) { self.cancel_mission(id); }

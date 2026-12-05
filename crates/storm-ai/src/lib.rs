@@ -11,6 +11,7 @@ use storm_core::time::Tick;
 
 pub mod doctrine;
 pub mod geo;
+pub mod naval;
 pub mod plan;
 pub mod situation;
 pub mod space;
@@ -76,6 +77,11 @@ pub struct Brain {
     pub noticed: BTreeMap<u32, Tick>,
     /// Point 26.3: depths ordered to the side's submarines.
     pub subs: subdepth::SubAi,
+    /// Lot M22: naval tasks under way. Left out of the saved state while empty (the state of a
+    /// commander without naval tasks keeps its bytes, hence the scenarios their fingerprints); a
+    /// state without it is read as `BrainV5`.
+    #[serde(default, skip_serializing_if = "naval::NavalAi::is_empty")]
+    pub naval: naval::NavalAi,
 }
 
 /// Commander saved before lot P11.9 (no space state), read and converted.
@@ -91,12 +97,17 @@ struct BrainV2 { side: u8, cfg: Config, calls: u64, memory: situation::Memory, s
 #[derive(Deserialize)]
 struct BrainV3 { side: u8, cfg: Config, calls: u64, memory: situation::Memory, staff: plan::Staff, space: space::SpaceAi, geo: geo::GeoAi }
 
+/// Commander without naval tasks (lot M22: the naval state is left out while empty, and in the
+/// states saved before), read and converted.
+#[derive(Deserialize)]
+struct BrainV5 { side: u8, cfg: Config, calls: u64, memory: situation::Memory, staff: plan::Staff, space: space::SpaceAi, geo: geo::GeoAi, noticed: BTreeMap<u32, Tick>, subs: subdepth::SubAi }
+
 /// Commander saved before point 26.3 (no submarine depths), read and converted.
 #[derive(Deserialize)]
 struct BrainV4 { side: u8, cfg: Config, calls: u64, memory: situation::Memory, staff: plan::Staff, space: space::SpaceAi, geo: geo::GeoAi, noticed: BTreeMap<u32, Tick> }
 
 impl Brain {
-    pub fn new(side: u8, cfg: Config) -> Brain { Brain { side, cfg, calls: 0, memory: situation::Memory::default(), staff: plan::Staff::default(), space: space::SpaceAi::default(), geo: geo::GeoAi::default(), noticed: BTreeMap::new(), subs: subdepth::SubAi::default() } }
+    pub fn new(side: u8, cfg: Config) -> Brain { Brain { side, cfg, calls: 0, memory: situation::Memory::default(), staff: plan::Staff::default(), space: space::SpaceAi::default(), geo: geo::GeoAi::default(), noticed: BTreeMap::new(), subs: subdepth::SubAi::default(), naval: naval::NavalAi::default() } }
 
     /// Initial intelligence of the scenario: estimated enemy groups, remembered as if seen at
     /// the start, `count` units each at the centre, with `error` (m) of uncertainty.
@@ -167,7 +178,10 @@ impl Commander for Brain {
         mem.enemies.retain(|k, _| *k >= INTEL_CONTACTS || self.noticed.get(k).is_some_and(|n| *n <= t));
         let sit = situation::Situation::build(view, &mem);
         let prev_ops = self.staff.last_ops;
-        self.staff.think(view, &sit, &tu, &mut th);
+        // Lot M22: naval tasks first; their units stay out of the plan's missions.
+        let ours: std::collections::BTreeSet<u32> = self.staff.tasks.values().copied().collect();
+        let reserved = self.naval.think(view, &sit, &tu, &ours, &mut th);
+        self.staff.think(view, &sit, &tu, &reserved, &mut th);
         // Logged once an operational cycle: contacts that entered the situation since the last one.
         if self.staff.last_ops == Some(t) {
             let since = prev_ops.unwrap_or(Tick(0));
@@ -281,13 +295,14 @@ fn rebuild(side: u8, state: &[u8]) -> Result<Box<dyn Commander>, String> {
     let b: Brain = match bincode::deserialize::<Brain>(state) {
         Ok(b) => b,
         // States older than point 26.3 (no submarine depths) and 7.8 (what was remembered counts as noticed).
-        Err(e) => match bincode::deserialize::<BrainV4>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, memory: o.memory, staff: o.staff, space: o.space, geo: o.geo, noticed: o.noticed, subs: Default::default() })
-            .or_else(|_| bincode::deserialize::<BrainV3>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: o.space, geo: o.geo, subs: Default::default() }))
-            .or_else(|_| bincode::deserialize::<BrainV2>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: o.space, geo: geo::GeoAi::default(), subs: Default::default() })) {
+        Err(e) => match bincode::deserialize::<BrainV5>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, memory: o.memory, staff: o.staff, space: o.space, geo: o.geo, noticed: o.noticed, subs: o.subs, naval: Default::default() })
+            .or_else(|_| bincode::deserialize::<BrainV4>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, memory: o.memory, staff: o.staff, space: o.space, geo: o.geo, noticed: o.noticed, subs: Default::default(), naval: Default::default() }))
+            .or_else(|_| bincode::deserialize::<BrainV3>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: o.space, geo: o.geo, subs: Default::default(), naval: Default::default() }))
+            .or_else(|_| bincode::deserialize::<BrainV2>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: o.space, geo: geo::GeoAi::default(), subs: Default::default(), naval: Default::default() })) {
             Ok(b) => b,
             Err(_) => {
                 let o: BrainV1 = bincode::deserialize(state).map_err(|_| format!("AI state of side {side}: {e}"))?;
-                Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: space::SpaceAi::default(), geo: geo::GeoAi::default(), subs: Default::default() }
+                Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: space::SpaceAi::default(), geo: geo::GeoAi::default(), subs: Default::default(), naval: Default::default() }
             }
         },
     };

@@ -90,9 +90,31 @@ pub struct DoctrineParams {
     pub aar_far_km: f64,
     #[serde(default = "tanker_alt")]
     pub tanker_alt: f64,
+    /// Lot M22 (points 7.5 and 3.9): naval missions of the AI (`crate::naval`), each switchable.
+    /// Defensive mine laying in the sea zones to deny (with a channel along the side's routes),
+    /// offensive laying in the enemy's waters (only at the escalation level that allows it).
+    #[serde(default = "yes")]
+    pub defensive_mining: bool,
+    #[serde(default = "yes")]
+    pub offensive_mining: bool,
+    /// Mine countermeasure vessels sent to the mines known (or suspected after a mine hit) where
+    /// the side's ships go.
+    #[serde(default = "yes")]
+    pub mine_hunting: bool,
+    /// Ships short of fuel replenish at sea from a friendly tanker, which keeps station behind the
+    /// surface groups.
+    #[serde(default = "yes")]
+    pub replenish_at_sea: bool,
+    /// Helicopters with a dipping sonar dip around the ships of the anti-submarine patrols.
+    #[serde(default = "yes")]
+    pub dipping_sonar: bool,
+    /// Transports and supply ships under way get this many escorts (0: none).
+    #[serde(default = "one")]
+    pub convoy_escorts: usize,
 }
 
 fn yes() -> bool { true }
+fn one() -> usize { 1 }
 fn aew_standoff() -> f64 { 150.0 }
 fn aew_alt() -> f64 { 9_000.0 }
 fn aar_far() -> f64 { 300.0 }

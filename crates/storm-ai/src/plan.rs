@@ -96,8 +96,12 @@ const LAUNCHERS_MAX: usize = 4;
 enum Role { Fighter, Striker, Recon, Ship, Ground, Other, Tanker, Aew }
 
 /// Point 7.4 (IA2.4): tankers and early warning aircraft are kept for their own missions.
+/// Lot M22: ships carrying fuel cargo (replenishment) and unarmed ships (transports) are kept out
+/// of the sea patrols, for the naval tasks.
 fn role_v(view: &SideView, f: &crate::situation::Friend, motion: Motion) -> Role {
-    if view.is_tanker(f.id) { Role::Tanker } else if view.is_aew(f.id) { Role::Aew } else { role(f, motion, view.sees_ground(f.id)) }
+    if view.is_tanker(f.id) { Role::Tanker } else if view.is_aew(f.id) { Role::Aew }
+    else if matches!(motion, Motion::Sea(_)) && (view.ras_cargo(f.id).is_some() || f.reach == [0.0; 4]) { Role::Other }
+    else { role(f, motion, view.sees_ground(f.id)) }
 }
 
 fn role(f: &crate::situation::Friend, motion: Motion, eyes: bool) -> Role {
@@ -114,7 +118,8 @@ fn role(f: &crate::situation::Friend, motion: Motion, eyes: bool) -> Role {
 
 impl Staff {
     /// One call of the commander: theatre when due, then operational when due.
-    pub fn think(&mut self, view: &SideView, sit: &Situation, tu: &Tuning, th: &mut Thought) {
+    /// `reserved`: units the commander keeps for its naval tasks (lot M22), out of the missions.
+    pub fn think(&mut self, view: &SideView, sit: &Situation, tu: &Tuning, reserved: &BTreeSet<UnitId>, th: &mut Thought) {
         let t = view.tick();
         let secs_since = |x: Option<Tick>| x.map_or(f64::INFINITY, |x| secs(Tick(t.0.saturating_sub(x.0))));
         let sectors = sectors(view);
@@ -133,7 +138,7 @@ impl Staff {
             self.last_ops = None;
         }
         if secs_since(self.last_ops) >= tu.ops_s {
-            self.operations(view, sit, tu, &sectors, th);
+            self.operations(view, sit, tu, &sectors, reserved, th);
             self.last_ops = Some(t);
         }
     }
@@ -173,7 +178,7 @@ impl Staff {
         self.plan = Plan { main: Some(main.objective), secondary, score: main_score, phase: view.phase(), made: t, enemy };
     }
 
-    fn operations(&mut self, view: &SideView, sit: &Situation, tu: &Tuning, sectors: &[Sector], th: &mut Thought) {
+    fn operations(&mut self, view: &SideView, sit: &Situation, tu: &Tuning, sectors: &[Sector], reserved: &BTreeSet<UnitId>, th: &mut Thought) {
         let side = view.side();
         let own: BTreeMap<UnitId, storm_core::engine::Unit> = view.own().into_iter().map(|u| (u.id, u)).collect();
         let friends: BTreeMap<UnitId, crate::situation::Friend> = sit.friends.iter().map(|f| (f.id, *f)).collect();
@@ -187,7 +192,7 @@ impl Staff {
         for mid in self.tasks.values() {
             if let Some(m) = missions.get(mid) && matches!(m.state, MissionState::Active | MissionState::Waiting) { busy.extend(m.legs.keys().copied()); }
         }
-        free.retain(|id| !busy.contains(id));
+        free.retain(|id| !busy.contains(id) && !reserved.contains(id));
         let main = self.plan.main.and_then(|m| sectors.iter().find(|s| s.objective == m));
         let mut want: Vec<(String, MissionKind, Vec<UnitId>, usize)> = Vec::new();
 
@@ -578,6 +583,8 @@ impl Staff {
         for id in free.iter() {
             let u = &own[id];
             if !matches!(u.motion, Motion::Air(_)) || u.home.is_none() || taken.contains(id) { continue; }
+            // Lot M22: helicopters with a dipping sonar stay up for the anti-submarine patrols.
+            if tu.d.dipping_sonar && view.dipping_sonar(*id) && sectors.iter().any(|s| s.domains & SUBSURFACE != 0) { continue; }
             match u.task {
                 Task::Idle => th.orders.push(Command::ReturnToBase { unit: *id }),
                 Task::Grounded { until } if secs(Tick(until.0.saturating_sub(view.tick().0))) < 300.0 => {

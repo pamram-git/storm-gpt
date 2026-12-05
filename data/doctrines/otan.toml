@@ -51,3 +51,17 @@ aew_alt = 9000.0
 # A combat air patrol farther than 300 km from the bases gets a tanker racetrack on the way.
 aar_far_km = 300.0
 tanker_alt = 8000.0
+# Lot M22 (points 7.5 and 3.9, hypotheses H to be validated by P): naval missions of the AI.
+# Defensive mining of the sea zones to deny, a channel left along the side's own routes (AJP-3.1
+# maritime operations: mine warfare as a sea-denial tool, channels kept for friendly shipping).
+defensive_mining = true
+# Offensive mining of the enemy's waters, only at an escalation level that allows it.
+offensive_mining = true
+# Mine countermeasure vessels clear the mines known or suspected on the side's routes.
+mine_hunting = true
+# Replenishment at sea rather than a return to port (NATO ATP-16 replenishment at sea).
+replenish_at_sea = true
+# Anti-submarine helicopters dip their sonar around the ships of the anti-submarine patrols.
+dipping_sonar = true
+# Escorts given to each transport or supply ship under way (convoy protection, ATP-2 NCAGS).
+convoy_escorts = 1
