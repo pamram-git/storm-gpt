@@ -83,7 +83,7 @@ def build(vol, out, date):
     files = sorted(src.glob("*.md"))
     if not files:
         sys.exit(f"no sources in {src}")
-    md = markdown.Markdown(extensions=["tables", "attr_list", "md_in_html", "toc", "sane_lists"],
+    md = markdown.Markdown(extensions=["tables", "fenced_code", "attr_list", "md_in_html", "toc", "sane_lists"],
                            extension_configs={"toc": {"slugify": slug, "toc_depth": "1-3"}})
     parts, toc = [], []
     for f in files:
@@ -195,6 +195,7 @@ h3{font:600 1.2rem/1.35 var(--f-body);margin:34px 0 10px;color:var(--ink)}
 h4{font:600 1rem var(--f-body);margin:22px 0 8px;color:var(--accent)}
 p{margin:0 0 12px}ul,ol{margin:0 0 14px;padding-left:22px}li{margin:3px 0}
 code{font:500 .86em var(--f-mono);background:var(--raise);border:1px solid var(--line);padding:0 4px;border-radius:3px}
+pre{background:var(--raise);border:1px solid var(--line);border-radius:6px;padding:.8em 1em;overflow-x:auto;line-height:1.45}pre code{background:none;border:0;padding:0;font-size:.82em}
 table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:.92rem;background:var(--surface);border:1px solid var(--line)}
 th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font:600 .8rem var(--f-body);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--raise)}

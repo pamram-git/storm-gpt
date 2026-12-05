@@ -1,0 +1,246 @@
+# 7. Les tables de comportement
+
+Plusieurs tables règlent des automatismes **pour un camp entier, ou pour une unité de ce camp**, quel que soit le commandement du camp : emploi des armes, tactiques et logistique aériennes, immersion automatique des sous-marins. Elles s'appliquent dès la première seconde, avant toute décision de l'IA, et équivalent aux réglages que le joueur fait en jeu dans les fenêtres de doctrine. S'y ajoutent les champs de mines posés avant le début et leurs chenaux, qui règlent le comportement des mines.
+
+Les réflexes tactiques d'un camp entier (esquive, évitement des torpilles, fumigènes…) se coupent par la clé `reflexes` de `[[command]]` (5.8).
+
+## 7.1 L'emploi des armes : `[[weapon_doctrine]]`
+
+:::fiche [[weapon_doctrine]]
+**Rôle** : fixe, pour un camp ou une unité et pour un milieu de cible, le nombre de munitions tirées sur une même cible et la distance de tir en part de la portée de l'arme.
+**Clés obligatoires** : `side`, `domain`.
+**Clés facultatives** : `unit`, `rounds`, `range_pct`.
+**Défauts** : sans réglage, 2 munitions contre un aéronef, 4 contre un navire, 1 contre une cible terrestre ou sous-marine ; tir à 85 % de la portée contre un aéronef, 90 % sinon.
+**Contrôles** : camp, milieu et unité connus, unité du camp, bornes des valeurs.
+**Voir aussi** : volume 3 (8.5.4).
+:::
+
+| Clé | Type | Valeurs | Rôle |
+|---|---|---|---|
+| `side` | chaîne | camp | camp concerné |
+| `unit` | chaîne | nom d'une unité du camp | si présent, le réglage ne vaut que pour cette unité |
+| `domain` | chaîne | `air`, `surface`, `land` (`sol`), `subsurface` (`sous-marin`) | milieu de la cible |
+| `rounds` | entier | 1 à 8 ; 0 ou absent : hérité | munitions tirées sur une même cible |
+| `range_pct` | entier | 30 à 100 ; 0 ou absent : hérité | distance de tir, en pourcentage de la portée de l'arme |
+
+Une ligne vaut pour un milieu de cible ; écrivez une ligne par milieu à régler. Le réglage d'une unité prime sur celui de son camp, qui prime sur le défaut. Une valeur absente (ou nulle) reprend le niveau au-dessus.
+
+:::attention
+Le milieu s'écrit ici `land` ou `sol`, et non `terre` comme dans les autres tables : `domain = "terre"` est refusé. Deux lignes pour le même camp (ou la même unité) et le même milieu ne se cumulent pas : la seconde remplace la première, y compris pour la valeur qu'elle n'écrit pas.
+:::
+
+```toml
+# (extrait)
+[[weapon_doctrine]]
+side = "red"
+domain = "air"
+rounds = 1
+range_pct = 70
+
+[[weapon_doctrine]]
+side = "blue"
+unit = "Admiral Essen"
+domain = "surface"
+rounds = 8
+```
+
+Le premier réglage fait tirer au camp rouge un seul missile par aéronef, et plus près (70 % de la portée) : économe et plus précis, mais exposé plus longtemps. Le second fait tirer à une frégate des salves de huit missiles contre les navires.
+
+| Message | Cause |
+|---|---|
+| `weapon_doctrine: unknown side "…"` | camp inconnu |
+| `weapon_doctrine: unknown domain "…" (air, surface, land, subsurface)` | milieu inconnu |
+| `weapon_doctrine: no unit named "…"` | unité inconnue |
+| `weapon_doctrine: rounds … (1 to 8)` | plus de 8 munitions |
+| `weapon_doctrine: range_pct … (30 to 100)` | distance hors bornes |
+| `weapon_doctrine: unit Some("…") is not of side …` | l'unité n'est pas de ce camp |
+
+## 7.2 Les tactiques aériennes : `[[air_tactics]]`
+
+:::fiche [[air_tactics]]
+**Rôle** : active ou coupe, pour un camp ou un aéronef, quatre tactiques des équipages.
+**Clés obligatoires** : `side`.
+**Clés facultatives** : `unit`, `crank`, `notch`, `emcon`, `profile`.
+**Défauts** : les quatre tactiques actives.
+**Contrôles** : camp et unité connus, unité du camp.
+**Voir aussi** : volume 2 (2.5), volume 3 (6.6 et 8.5.1).
+:::
+
+| Clé | Type | Tactique |
+|---|---|---|
+| `side` | chaîne | camp concerné |
+| `unit` | chaîne | si présent, un aéronef du camp |
+| `crank` | booléen | **tir puis dégagement** : après le tir d'un missile à guidage radar qui a encore besoin de lui, le tireur met la cible à 50° de son nez pour se rapprocher moins vite tout en la gardant dans son radar |
+| `notch` | booléen | **mise en faisceau** : visé par un missile à guidage radar, l'aéronef met le radar qui le guide par son travers et descend sous lui pour se perdre dans le filtre Doppler |
+| `emcon` | booléen | **silence par menace** : un aéronef qui n'a pas besoin de son radar le coupe tant qu'il se sait dans une menace, et le rallume pour tirer |
+| `profile` | booléen | **profil d'attaque** : en branche d'attaque, l'avion contourne les défenses connues, vole bas à leur abord et remonte pour larguer ses bombes lisses |
+
+Une clé absente garde le réglage du camp, ou le défaut (actif) ; le réglage d'un aéronef prime sur celui de son camp. Le scénario l'emporte sur la doctrine d'un camp IA, qui ne coupe aucune tactique (volume 3, 8.5.6).
+
+```toml
+# (extrait)
+[[air_tactics]]
+side = "red"
+crank = false
+notch = false
+
+[[air_tactics]]
+side = "red"
+unit = "Sokol 1"
+notch = true
+```
+
+Ici, les pilotes rouges ne font ni « crank » ni « notch », sauf le chef de patrouille « Sokol 1 », qui se met en faisceau.
+
+| Message | Cause |
+|---|---|
+| `air_tactics: unknown side "…"` | camp inconnu |
+| `air_tactics: no unit named "…"` | unité inconnue |
+| `air_tactics: unit Some("…") is not of side …` | l'unité n'est pas de ce camp |
+
+## 7.3 La logistique aérienne : `[[air_logistics]]`
+
+:::fiche [[air_logistics]]
+**Rôle** : active ou coupe, pour un camp, quatre comportements de logistique aérienne.
+**Clés obligatoires** : `side`.
+**Clés facultatives** : `loadout`, `relief`, `aar`, `relief_pool`.
+**Défauts** : `loadout` actif, `relief` inactif, `aar` actif, `relief_pool` inactif.
+**Contrôles** : camp connu (`air_logistics: unknown side "…"`).
+**Voir aussi** : 2.10 (onglet Commandement), 6.8 (réglage par mission), volume 2 (2.6), volume 3 (8.5.2).
+:::
+
+| Clé | Type | Défaut | Comportement |
+|---|---|---|---|
+| `side` | chaîne | — | camp concerné |
+| `loadout` | booléen | actif | **configuration automatique** : au réarmement, l'avion prend dans le stock de sa base la configuration publiée qui convient à sa mission |
+| `relief` | booléen | inactif | **patrouille continue** : la moitié des avions tient la station, les autres attendent au sol et décollent à temps pour relever chacun avant son niveau de retour (patrouille aérienne, guet aérien, ravitaillement en vol) |
+| `aar` | booléen | actif | **ravitaillement en vol** : un avion à court de carburant rejoint le ravitailleur en station le plus proche plutôt que de rentrer |
+| `relief_pool` | booléen | inactif | **relève par la base** : une patrouille continue sans avion de réserve prélève un avion du même type, sans mission, sur la même base |
+
+Cette table n'a pas de clé `unit` : le réglage fin se fait mission par mission (6.8), et le réglage d'une mission l'emporte sur celui du camp. Pour un camp IA, la doctrine envoie ses propres réglages de patrouille continue et de relève à sa prise de commandement, après ceux du scénario : elle l'emporte alors sur `relief` et `relief_pool` (volume 3, 8.5.6). Pour priver un camp IA de patrouilles continues, réglez `continuous = false` sur les missions du scénario.
+
+L'onglet Commandement de l'éditeur écrit cette table ; une ligne dont tous les réglages sont revenus au défaut est supprimée.
+
+```toml
+# (extrait)
+[[air_logistics]]
+side = "blue"
+relief = true
+relief_pool = true
+```
+
+## 7.4 L'immersion automatique des sous-marins : `[[sub_reflex]]`
+
+:::fiche [[sub_reflex]]
+**Rôle** : active ou coupe, pour un camp ou un sous-marin, le réflexe d'immersion automatique.
+**Clés obligatoires** : `side`, `depth`.
+**Clés facultatives** : `unit`.
+**Défauts** : sans ligne, le réflexe est actif pour tous.
+**Contrôles** : camp et unité connus, unité du camp.
+**Voir aussi** : volume 2 (3.4.5), volume 3 (8.5.3).
+:::
+
+| Clé | Type | Rôle |
+|---|---|---|
+| `side` | chaîne | camp concerné |
+| `unit` | chaîne | si présent, un sous-marin du camp |
+| `depth` | booléen | `true` : réflexe actif ; `false` : réflexe coupé |
+
+Sans ordre, l'équipage choisit seul l'immersion de son sous-marin, toutes les dix secondes : immersion de lancement, fuite en profondeur devant une menace anti-sous-marine, schnorchel quand la batterie baisse, plongée sous la couche près d'un contact de surface, vacation radio, sinon immersion de patrouille (volume 2, 3.4.5). L'immersion `depth_m` donnée à l'unité n'est que son immersion de départ et de patrouille. Coupez le réflexe pour un sous-marin que le scénario veut maintenir à une immersion donnée, par exemple pour une démonstration.
+
+```toml
+# (extrait)
+[[sub_reflex]]
+side = "blue"
+unit = "Suffren"
+depth = false
+```
+
+| Message | Cause |
+|---|---|
+| `sub_reflex: unknown side "…"` | camp inconnu |
+| `sub_reflex: no unit named "…"` | unité inconnue |
+| `sub_reflex: unit Some("…") is not of side …` | l'unité n'est pas de ce camp |
+
+## 7.5 Les champs de mines : `[[minefield]]`
+
+:::fiche [[minefield]]
+**Rôle** : pose un champ de mines avant le début de la partie.
+**Clés obligatoires** : `side`, `weapon`, `lat`, `lon`, `radius_km`, `count`.
+**Clés facultatives** : `ship_count`, `moored_depth_m`, `own_risk`.
+**Défauts** : mines de fond qui visent le premier navire ; sans danger pour leur propre camp.
+**Contrôles** : camp et arme connus, arme qui soit une mine, bornes des options.
+**Voir aussi** : 2.6 (onglet Carte), volume 2 (3.5).
+:::
+
+| Clé | Type | Unité | Défaut | Rôle |
+|---|---|---|---|---|
+| `side` | chaîne | — | obligatoire | camp poseur |
+| `weapon` | chaîne | — | obligatoire | clé de la mine |
+| `lat`, `lon` | nombres | degrés | obligatoires | centre du champ |
+| `radius_km` | nombre | km | obligatoire | rayon du champ (100 m au moins) |
+| `count` | entier | — | obligatoire | nombre de mines demandé |
+| `ship_count` | entier | — | 1 | compteur de navires : la mine laisse passer les premiers et n'explose qu'au n-ième (1 à 10) |
+| `moored_depth_m` | nombre | m | — (mine de fond) | mine à orin, coffre à cette profondeur sous la surface (2 à 50 m) |
+| `own_risk` | booléen | — | `false` | les mines menacent aussi leur propre camp |
+
+Les mines sont tirées au hasard dans le cercle, là où le fond convient à la mine choisie (le moteur essaie jusqu'à vingt emplacements par mine) ; elles sont **armées dès le départ**. Un cercle qui contient peu d'eau convenable peut donc compter moins de mines que demandé. Une mine à orin se pose dans les eaux de plus de `moored_depth_m` + 5 m. Aucune mine n'est posée dans un chenal du camp poseur (7.6).
+
+Par défaut, les mines d'un camp ne visent jamais ses propres bâtiments : le camp poseur connaît ses champs. Avec `own_risk = true`, elles menacent aussi les navires et sous-marins de leur camp, partout dans le champ sauf dans un chenal de leur camp.
+
+L'éditeur pose les champs (camp, mine, centre, rayon, nombre) ; les trois options ne s'écrivent que dans le fichier.
+
+```toml
+# (extrait)
+[[minefield]]
+side = "red"
+weapon = "dbs:munition:mdm-1"
+lat = 54.72
+lon = 19.15
+radius_km = 6
+count = 24
+ship_count = 2
+own_risk = true
+```
+
+| Message | Cause |
+|---|---|
+| `minefield: unknown side "…"` | camp inconnu |
+| `minefield: unknown weapon "…"` | arme inconnue |
+| `… is not a mine` | l'arme citée n'est pas une mine (le message commence par le nom de l'arme) |
+| `minefield: ship_count … (1 to 10)` | compteur hors bornes |
+| `minefield: moored_depth_m … (2 to 50)` | profondeur d'orin hors bornes |
+
+## 7.6 Les chenaux : `[[mine_channel]]`
+
+:::fiche [[mine_channel]]
+**Rôle** : déclare un chenal à travers les champs de mines d'un camp : une ligne brisée et une largeur.
+**Clés obligatoires** : `side`, `points`, `width_m`.
+**Clés facultatives** : `known_by`.
+**Défauts** : seul le camp poseur connaît le chenal.
+**Contrôles** : camps connus, deux points au moins, largeur de 50 à 5 000 m.
+**Voir aussi** : volume 2 (3.5.5).
+:::
+
+| Clé | Type | Unité | Rôle |
+|---|---|---|---|
+| `side` | chaîne | — | camp dont les champs sont traversés |
+| `points` | liste de [lat, lon] | degrés | axe du chenal, deux points au moins |
+| `width_m` | nombre | m | largeur totale, de 50 à 5 000 m |
+| `known_by` | liste de camps | — | autres camps qui connaissent le chenal |
+
+Un chenal agit de deux façons : aucune mine du camp n'y est posée (champs du scénario comme mouillages en cours de partie), et une mine du camp n'explose pas sous une unité qui s'y trouve **si le camp de cette unité connaît le chenal**. Le camp poseur le connaît toujours ; un autre camp seulement s'il figure dans `known_by`. Les chenaux sont lus avant la pose des champs : un champ dont le cercle couvre un chenal laisse le chenal libre. Rien ne signale le chenal sur la carte.
+
+```toml
+# (extrait)
+[[mine_channel]]
+side = "red"
+points = [[54.60, 19.60], [54.75, 19.95], [54.90, 20.10]]
+width_m = 600
+```
+
+| Message | Cause |
+|---|---|
+| `mine_channel: unknown side "…"` | camp ou camp de `known_by` inconnu |
+| `channel: at least two points` | moins de deux points |
+| `channel: width … m (50 to 5000)` | largeur hors bornes |

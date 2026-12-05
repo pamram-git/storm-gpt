@@ -1,0 +1,198 @@
+# 4. Le fichier de scénario
+
+Ce chapitre ouvre la partie de référence du volume. Il présente le format TOML tel que STORM le lit, la liste des tables d'un scénario, les règles communes à toutes, puis l'en-tête. Les chapitres 5 à 11 décrivent les tables une à une ; l'annexe A les reprend toutes par ordre alphabétique.
+
+## 4.1 Le format TOML en bref
+
+TOML est un format de configuration lisible, fait de paires `clé = valeur` regroupées en tables. Ce qu'il faut en savoir pour écrire un scénario tient en quelques règles.
+
+### 4.1.1 Tables et tableaux de tables
+
+Une **table** s'ouvre par son nom entre crochets simples ; elle n'apparaît qu'une fois :
+
+```toml
+[scenario]
+name = "Raid sur Sébastopol"
+start = "2027-03-10T00:30:00Z"
+```
+
+Un **tableau de tables** s'ouvre par son nom entre crochets doubles ; chaque occurrence ajoute un élément. C'est la forme des unités, des bases, des missions, des objectifs :
+
+```toml
+# (extrait)
+[[base]]
+name = "Saky"
+lat = 45.093
+lon = 33.596
+
+[[base]]
+name = "Belbek"
+lat = 44.688
+lon = 33.576
+```
+
+Une **sous-table** se rattache au dernier élément de la table parente par un nom pointé : `[[ai.intel]]` ajoute un renseignement au dernier `[[ai]]` écrit au-dessus, `[[weather.zone.step]]` une étape à la dernière zone météo, `[objective.zone]` la zone du dernier objectif.
+
+```toml
+[[ai]]
+side = "red"
+doctrine = "russie"
+
+[[ai.intel]]
+lat = 44.60
+lon = 32.40
+domain = "surface"
+count = 4
+```
+
+Une table courte s'écrit aussi **en ligne**, entre accolades, sur une seule ligne : c'est l'usage pour les zones et les emports.
+
+```toml
+# (extrait)
+zone = { lat = 54.70, lon = 19.60, radius_km = 25 }
+stores = [{ weapon = "dbs:munition:r-77-1", count = 4 }, { weapon = "dbs:munition:r-73", count = 2 }]
+```
+
+Les deux écritures sont équivalentes : `zone = { lat = 54.7, lon = 19.6, radius_km = 25 }` sous un `[[objective]]` vaut une sous-table `[objective.zone]` avec les mêmes clés.
+
+### 4.1.2 Valeurs
+
+| Type | Écriture | Exemple |
+|---|---|---|
+| Chaîne | entre guillemets droits | `name = "Sokol"` |
+| Entier | sans point décimal | `count = 4`, `seed = 20270310` |
+| Nombre décimal | avec ou sans point | `lat = 54.766`, `speed_kt = 14` |
+| Booléen | `true` ou `false`, sans guillemets | `repeat = true` |
+| Liste | entre crochets, éléments séparés par des virgules | `units = ["Fencer 1", "Fencer 2"]` |
+| Couple de coordonnées | liste de deux nombres | `goto = [55.5, 18.0]` |
+| Liste de points | liste de couples | `points = [[55.3, 19.6], [55.6, 20.4]]` |
+
+Une clé qui attend un nombre décimal accepte un entier (`wind_kt = 10`). L'inverse est faux : une clé entière refuse `2.0`. Les clés entières sont `seed`, `count`, `phase`, `flight_size`, `min_launch`, `rounds`, `range_pct`, `ship_count` et les nombres d'équipes de `cyber` ; les six dernières n'acceptent que des valeurs de 0 à 255.
+
+### 4.1.3 Commentaires et encodage
+
+Tout ce qui suit `#` sur une ligne est un commentaire. Le fichier est en UTF-8 : accents, cyrillique transcrit et lettres polonaises (« Jastrząb », « Łask ») s'écrivent tels quels dans les chaînes.
+
+## 4.2 Les tables d'un scénario
+
+Un scénario compte au plus vingt-deux tables de premier niveau. Cinq sont des tables simples, les autres des tableaux de tables :
+
+| Table | Forme | Rôle | Chapitre |
+|---|---|---|---|
+| `[scenario]` | simple, **obligatoire** | en-tête | 4.4 |
+| `[end]` | simple | fin du scénario | 10.4 |
+| `[weather]` | simple, avec `[[weather.zone]]` et `[[weather.front]]` | météo | 11.1 |
+| `[[base]]` | tableau | bases aériennes et leurs stocks | 5.5 |
+| `[[route]]` | tableau | itinéraires nommés | 5.6 |
+| `[[unit]]` | tableau | unités | 5.2 |
+| `[[formation]]` | tableau | formations de la base de matériels | 5.3 |
+| `[[battery]]` | tableau | batteries de défense aérienne | 5.7 |
+| `[[command]]` | tableau | postes de commandement, délais d'ordres, réflexes | 5.8 |
+| `[[ai]]` | tableau, avec `[[ai.intel]]` | camps confiés à l'IA | 8.1 |
+| `[[objective]]` | tableau | objectifs | 10.2 |
+| `[[mission]]` | tableau, avec `[[mission.waypoints]]` | missions du scénario | 6 |
+| `[[coord_group]]` | tableau | heures sur l'objectif des groupes de coordination | 6.7 |
+| `[[planned_target]]` | tableau | cibles planifiées | 5.9 |
+| `[[minefield]]` | tableau | champs de mines | 7.5 |
+| `[[mine_channel]]` | tableau | chenaux à travers les champs | 7.6 |
+| `[space]` | simple, avec ses sous-tables | espace, brouillage, armes spatiales | 11.2 |
+| `[geopolitics]` | simple, avec ses sous-tables | escalade, territoires, événements, cyber | 9, 11.4 |
+| `[[weapon_doctrine]]` | tableau | emploi des armes | 7.1 |
+| `[[air_tactics]]` | tableau | tactiques aériennes | 7.2 |
+| `[[air_logistics]]` | tableau | logistique aérienne des camps | 7.3 |
+| `[[sub_reflex]]` | tableau | immersion automatique des sous-marins | 7.4 |
+
+L'ordre des tables dans le fichier est libre, à deux exceptions près, qui tiennent à l'ordre de lecture :
+
+- un aéronef embarqué (`ship` dans `[[unit]]`) doit citer un navire **écrit avant lui** dans le fichier ;
+- une escorte (`lead` dans `[[mission]]`) doit citer une mission **écrite avant elle**.
+
+Pour la lisibilité, les scénarios intégrés suivent l'ordre : en-tête, fin, espace, météo, bases, itinéraires, commandement, IA, objectifs, unités et formations par camp, batteries, cibles planifiées, missions, champs de mines, géopolitique.
+
+## 4.3 Règles communes
+
+### 4.3.1 Toute clé inconnue est refusée
+
+Le chargeur refuse toute clé qu'il ne connaît pas, dans toutes les tables. Une faute de frappe (`lattitude`, `speed_kts`, `radius`) ne passe donc jamais inaperçue : le chargement échoue avec un message qui commence par `scenario:` et nomme la clé inconnue avec la liste des clés attendues. C'est une protection : un réglage mal orthographié ne serait sinon jamais appliqué.
+
+### 4.3.2 Les clés obligatoires
+
+Une clé obligatoire absente fait échouer la lecture du fichier, avec un message `scenario:` qui nomme la clé manquante. Chaque fiche des chapitres suivants les liste. Au minimum : `name` et `start` de l'en-tête ; `name`, `platform` et `side` d'une unité ; `side`, `name` et `kind` d'une mission ou d'un objectif.
+
+### 4.3.3 Les camps
+
+Les deux camps s'appellent `blue` et `red`. La plupart des tables acceptent aussi `bleu` et `rouge`, mais pas toutes :
+
+| Table ou clé | Valeurs admises |
+|---|---|
+| `[[unit]] side`, `[[formation]] side` | `blue`, `red` seulement |
+| `[space] roe` (noms des camps) | `blue`, `red` seulement |
+| toutes les autres clés `side`, `known_by`, `[end] objectives`, `[geopolitics] cyber` | `blue`, `bleu`, `red`, `rouge` |
+
+Écrivez toujours `blue` et `red` : c'est ce qu'écrit l'éditeur, et cela vaut partout.
+
+### 4.3.4 Les références par nom
+
+Une table en cite souvent une autre par son nom : une unité cite sa base (`base`) et son itinéraire (`patrol`, `route`) ; une mission cite ses unités (`units`), une autre mission (`lead`, `after`, `cancel_with`) et des bases (`from`, `to`) ; une batterie cite ses membres ; un poste de commandement, une cible planifiée, un objectif « protéger », un réglage par unité citent des unités. Les références sont exactes, à la lettre près. Une unité de `count` supérieur à 1 se cite par ses noms numérotés : « Sokol 1 », « Sokol 2 ».
+
+Une référence introuvable fait échouer le chargement, avec un message qui nomme l'élément fautif et le nom cherché : `mission Frappe PC: no unit named "Fencer 3"`.
+
+### 4.3.5 Les clés de la base de matériels
+
+Plateformes, armes, formations et systèmes de satellites se citent par leur **clé** dans la base de matériels :
+
+| Famille | Forme de la clé | Exemple |
+|---|---|---|
+| Aéronef | `dbs:aircraft:…` | `dbs:aircraft:su-35s` |
+| Navire de surface | `dbs:surface:…` | `dbs:surface:admiral-grigorovich` |
+| Sous-marin | `dbs:subsurface:…` | `dbs:subsurface:suffren` |
+| Véhicule et système terrestre | `dbs:ground:…` | `dbs:ground:s-400-tel` |
+| Installation | `dbs:facility:…` | `dbs:facility:command-bunker` |
+| Munition | `dbs:munition:…` | `dbs:munition:aim-120c` |
+| Formation | `dbs:formation:…` | `dbs:formation:pl-leopard-2pl-company` |
+| Système de satellites | `dbs:satellite:…` | `dbs:satellite:cso` |
+
+Le catalogue et les champs de recherche de l'éditeur affichent la clé de chaque matériel ; la fenêtre de fiche de la base (recherche plein texte) la donne aussi. Une plateforme peut aussi se citer par son nom exact dans la base, mais la clé est plus sûre : elle ne change pas quand un nom est corrigé.
+
+## 4.4 L'en-tête : `[scenario]`
+
+:::fiche [scenario]
+**Rôle** : nom, description, heure de début et graine du scénario.
+**Clés obligatoires** : `name`, `start`.
+**Clés facultatives** : `seed`, `description`.
+**Défauts** : `seed = 0` ; `description` vide.
+**Contrôles** : `start` doit être une heure UTC lisible, sinon `bad UTC time "…" (expected YYYY-MM-DDTHH:MM:SSZ)`.
+**Voir aussi** : 2.4.1 (onglet Général), 10.4 (fin), 1.5 (traduction du nom et de la description).
+:::
+
+| Clé | Type | Rôle |
+|---|---|---|
+| `name` | chaîne | nom affiché à l'accueil, au briefing et dans le bandeau |
+| `start` | chaîne, heure UTC | début de l'horloge simulée |
+| `seed` | entier positif | graine des tirages aléatoires |
+| `description` | chaîne | situation en deux ou trois phrases |
+
+**L'heure de début** s'écrit `AAAA-MM-JJTHH:MM:SSZ`, en temps universel : `start = "2027-09-15T05:00:00Z"`. Les secondes sont facultatives (`2027-09-15T05:00Z` est lu), le `Z` final aussi, mais le `T` entre la date et l'heure est obligatoire. Tout le scénario se date à partir de cette heure : délais en minutes, heures sur l'objectif, étapes météo, événements en heures, fin en heures.
+
+**La graine** fixe tous les tirages du moteur : détections, coups au but, dispersion des mines, positions des satellites sans élément orbital public. Deux parties de même graine, jouées avec les mêmes ordres, se déroulent à l'identique ; c'est ce qui permet de comparer deux réglages à graine égale. Les scénarios intégrés prennent souvent la date comme graine (`seed = 20270310`). L'éditeur met 1 quand le champ est vide, l'assistant tire une graine au hasard.
+
+```toml
+[scenario]
+name = "Crise sur la Baltique"
+description = "Septembre 2027 : crise à la frontière de Kaliningrad ; échelle d'escalade, jauges politiques et cyber face à une IA russe opportuniste"
+start = "2027-09-15T05:00:00Z"
+seed = 20270916
+```
+
+## 4.5 Ce que l'éditeur réécrit
+
+Quand l'éditeur enregistre un fichier, il le relit, puis le réécrit entièrement :
+
+- une ligne de commentaire en tête rappelle que le fichier vient de l'éditeur ; **tous les autres commentaires disparaissent** ;
+- les tables sont écrites dans un ordre fixe : en-tête, météo, bases, itinéraires, unités, formations, batteries, commandement, IA, objectifs, missions, groupes de coordination, cibles planifiées, fin, champs de mines, chenaux, espace, géopolitique, emploi des armes, tactiques aériennes, logistique aérienne, immersion ;
+- les nombres décimaux sont écrits avec leur partie décimale (`12.0`) ;
+- les tables en ligne deviennent des sous-tables (`[objective.zone]`, `[[base.stock]]`) ;
+- les listes vides et les clés facultatives absentes ne sont pas écrites ; quelques clés le sont toujours avec leur valeur par défaut : `count` et `delay_min` d'une unité, `heading` et `delay_min` d'une formation, `value` et `phase` d'un objectif, `seed` et `description` de l'en-tête ;
+- les valeurs sont gardées telles quelles : un type de mission écrit `cap` reste `cap` tant qu'on ne le change pas dans l'éditeur, qui l'affiche sous son nom français.
+
+Le fichier réécrit est équivalent à l'original : il se charge de la même façon. Seule la présentation change.
