@@ -13,6 +13,7 @@
 //! (thin layer, risk R-T5): swapping the ECS would not touch callers.
 
 pub mod ai;
+pub mod airtactics;
 pub mod clock;
 pub mod damage;
 pub mod decks;
@@ -275,6 +276,9 @@ pub enum Command {
     /// Chosen time on target of a coordination group (point 7.14), None to take it off; see
     /// `Engine::set_group_tot`. Appended last.
     SetGroupTot { group: u32, tot: Option<Tick> },
+    /// Air tactic `tactic` (`airtactics::CRANK`, `NOTCH`, `EMCON`, `PROFILE`) on or off for a side
+    /// or one of its units, `None` back to inherited (point 7.2). Appended last.
+    SetAirTactic { side: u8, unit: Option<UnitId>, tactic: u8, on: Option<bool> },
 }
 
 impl Command {
@@ -294,7 +298,7 @@ impl Command {
             | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
             | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
             | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } => UnitId(u32::MAX),
-            Command::SetWeaponDoctrine { unit, .. } => unit.unwrap_or(UnitId(u32::MAX)),
+            Command::SetWeaponDoctrine { unit, .. } | Command::SetAirTactic { unit, .. } => unit.unwrap_or(UnitId(u32::MAX)),
         }
     }
 }
@@ -487,6 +491,7 @@ impl Engine {
         world.insert_resource(navalops::NavalOps::default());
         world.insert_resource(navalops::MineSettings::default());
         world.insert_resource(navalops::MineRisk::default());
+        world.insert_resource(airtactics::AirTactics::default());
         world.insert_resource(ends::Ends::default());
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(weapons::Attacks::default());
@@ -1052,6 +1057,8 @@ impl Engine {
         self.run_itineraries(t);
         self.run_ends(t);
         self.run_reflexes(t);
+        // Point 7.2: crank, notch, emission control by threat, attack profiles.
+        self.run_air_tactics(t);
         self.run_attacks(t);
         self.run_rams(t);
         self.run_space(t);
@@ -1450,6 +1457,7 @@ impl Engine {
             if let Some(e) = emcon { for u in members { self.apply_emcon(u, e); } }
             return true;
         }
+        if let Command::SetAirTactic { side, unit, tactic, on } = c { return self.set_air_tactic(side, unit, usize::from(tactic), on); }
         if let Command::SetWeaponDoctrine { side, unit, domain, rounds, range_pct } = c {
             let d = usize::from(domain);
             if d > 3 || rounds > weapons::MAX_ROUNDS { return false; }
@@ -1955,6 +1963,15 @@ impl Engine {
                 f.add(u64::from_le_bytes(w));
             }
         }
+        // Air tactics (point 7.2), only once there is some option or state.
+        let at = self.world.resource::<airtactics::AirTactics>();
+        if !at.is_empty() {
+            for b in bincode::serialize(at).expect("air tactics serialise").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
         // Strike planning (series 1), only once there is some.
         let sp = self.world.resource::<strikes::StrikePlans>();
         if !sp.is_empty() {
@@ -2030,7 +2047,7 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatTarget { .. } | Command::AsatCancel { .. }
         | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
         | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetWeaponDoctrine { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
-        | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } => {} // applied by `exec`
+        | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);
@@ -2040,3 +2057,5 @@ fn apply(u: &mut Unit, c: Command) {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_air_tactics;

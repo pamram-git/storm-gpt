@@ -902,6 +902,23 @@ fn aim_point(aim: Aim, side: u8, units: &BTreeMap<UnitId, &Unit>, pics: &Picture
     }
 }
 
+/// Point 7.2: whether the aircraft that fired a radar-guided air-to-air missile still supports it
+/// (its radar holds the target, `airtactics::supported_by`); a shooter that is no aircraft always
+/// does (as before). The target is the unit behind the aim (physics: where the radar points).
+fn airborne_support(m: &Munition, units: &BTreeMap<UnitId, &Unit>, pics: &Pictures, fits: &sense::Fits, smodels: &sense::SensorModels) -> bool {
+    let Some(s) = units.get(&m.shooter).copied().filter(|s| s.alive) else { return false };
+    if !matches!(s.motion, super::Motion::Air(_)) { return true; }
+    let target = match m.aim {
+        Aim::Unit(id) => units.get(&id).copied(),
+        Aim::Contact(c) => pics.0.get(&m.side).and_then(|p| p.tracks.get(&c)).and_then(|tr| units.get(&tr.src).copied()),
+        _ => return true,
+    };
+    match target {
+        Some(u) => super::airtactics::supported_by(s, fits, smodels, u.lat, u.lon, u.alt, Some((u.spd, u.hdg))),
+        None => { let (la, lo, al) = m.aim_point; super::airtactics::supported_by(s, fits, smodels, la, lo, al, None) }
+    }
+}
+
 fn in_arcs(arcs: u16, shooter: &Unit, brg: f64) -> bool {
     if arcs == u16::MAX { return true; }
     let rel = math::wrap_tau(brg - shooter.hdg);
@@ -1118,6 +1135,9 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         let updated = wm.kind != WeaponKind::Torpedo || (wm.wire && units.get(&m.shooter).is_some_and(|s| s.alive));
         // Lot P7.4: a missile with a command datalink only while its launcher holds the link.
         let updated = updated && (wm.kind == WeaponKind::Torpedo || super::comms::guided(&comms, m.weapon, units.get(&m.shooter).copied(), m.lat, m.lon, m.alt));
+        // Point 7.2: a radar-guided air-to-air missile of an aircraft gets its course updates only
+        // while the shooter's radar holds the target (antenna limit, range, Doppler notch).
+        let updated = updated && (m.domain != 0 || !super::airtactics::needs_support(wm, m) || airborne_support(m, &units, &pics, &fits, &smodels));
         if updated && let Some((la, lo, al, _)) = aim_point(m.aim, m.side, &units, &pics, t, &mpos, &threats) { m.aim_point = (la, lo, al); }
         let (mut la, mut lo, mut al) = m.aim_point;
         // Homing (lot P5.4): a locked seeker steers onto the unit it sees; otherwise it searches
@@ -1130,7 +1150,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                     None => { m.decoy = None; m.lock = None; seeker_events.push(Event::LockLost { t, munition: mid }); }
                 }
             } else if let Some(id) = m.lock {
-                match env.keep_lock(&sk, m, id) {
+                match env.keep_lock(&sk, m, id, t) {
                     Some(u) => {
                         (la, lo, al) = (u.lat, u.lon, u.alt);
                         // Decoys in view compete with the target (lot P5.6), checked at the search rate.
@@ -1271,7 +1291,10 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         }
         // The unit homed on, at the closest approach; else the nearest unit of another side in the
         // aimed domain within the arrival radius of the arrival point.
-        let homed = m.lock.or(match m.aim { Aim::Unit(id) => Some(id), _ => None }).filter(|id| units.get(id).is_some_and(|u| u.alive));
+        // Point 7.2: a round aimed at a unit but left on a stale aim point (no more updates, no
+        // lock) homes on nothing: its miss was measured to that point, not to the unit.
+        let fresh = |id: &UnitId| units.get(id).is_some_and(|u| super::motion::distance(m.aim_point.0, m.aim_point.1, u.lat, u.lon) < 1.0);
+        let homed = m.lock.or(match m.aim { Aim::Unit(id) if fresh(&id) => Some(id), _ => None }).filter(|id| units.get(id).is_some_and(|u| u.alive));
         // Lot P10.90, strikes on land contacts (game rule after CMO): a munition sent at a land
         // contact strikes the unit behind it when that unit is within LAND_STRIKE_RADIUS of where
         // the munition arrives; the impact is then drawn around it with the weapon's CEP.
@@ -1677,14 +1700,35 @@ impl SeekerEnv<'_> {
         None
     }
 
+    /// Point 7.2: a semi-active seeker sees what its shooter illuminates; an aircraft illuminates
+    /// within its radar's limits (`airtactics::supported_by`).
+    fn illuminated(&self, m: &Munition, u: &Unit) -> bool {
+        match self.units.get(&m.shooter) {
+            Some(s) if s.alive && m.domain == 0 && matches!(s.motion, super::Motion::Air(_)) => super::airtactics::supported_by(s, self.fits, self.smodels, u.lat, u.lon, u.alt, Some((u.spd, u.hdg))),
+            Some(s) => s.alive,
+            None => false,
+        }
+    }
+
+    /// Point 7.2: a radar seeker (active or semi-active) looking down at a target in its Doppler
+    /// notch.
+    fn notched(sk: &Seeker, m: &Munition, u: &Unit) -> bool {
+        matches!(sk.kind, SeekerKind::ActiveRadar | SeekerKind::SemiActive) && super::airtactics::seeker_notched(m, u)
+    }
+
     /// The unit still seen by a locked seeker, if any.
-    fn keep_lock<'u>(&'u self, sk: &Seeker, m: &Munition, id: UnitId) -> Option<&'u Unit> {
+    fn keep_lock<'u>(&'u self, sk: &Seeker, m: &Munition, id: UnitId, t: Tick) -> Option<&'u Unit> {
         let u = *self.units.get(&id)?;
         if !u.alive { return None; }
-        if sk.kind == SeekerKind::SemiActive && !self.units.get(&m.shooter).is_some_and(|s| s.alive) { return None; }
+        if sk.kind == SeekerKind::SemiActive && !self.illuminated(m, u) { return None; }
         let (off, r) = Self::geometry(m, u);
         // Inside 100 m the fuze has it: the seeker cannot lose it any more.
         if r < 100.0 { return Some(u); }
+        // In the notch, the lock is lost with `SEEKER_NOTCH_LOSS` a second (one draw a step).
+        if m.domain == 0 && Self::notched(sk, m, u) {
+            let p = 1.0 - math::pow(1.0 - super::airtactics::SEEKER_NOTCH_LOSS, DT);
+            if crate::rng::uniform(self.seed, crate::rng::Stream::Notch, m.id as u64, t.0, u.id.0 as u64) < p { return None; }
+        }
         (off <= 1.5 * sk.half_fov && r <= 1.3 * self.acquisition(sk, m, u)).then_some(u)
     }
 
@@ -1701,6 +1745,8 @@ impl SeekerEnv<'_> {
             if !u.alive || u.side == m.side || sense::domain_of(u) & bit == 0 || (u.lat - m.lat).abs() > dlat { continue; }
             let (off, r) = Self::geometry(m, u);
             if off > sk.half_fov || r > reach { continue; }
+            // Point 7.2: nothing to see in the Doppler notch, nor what the shooter does not illuminate.
+            if m.domain == 0 && (Self::notched(sk, m, u) || (sk.kind == SeekerKind::SemiActive && !self.illuminated(m, u))) { continue; }
             let ratio = self.acquisition(sk, m, u) / r;
             let p = ((ratio - 0.9) / 0.3).clamp(0.0, 1.0);
             if p <= 0.0 || crate::rng::uniform(self.seed, crate::rng::Stream::Seeker, m.id as u64, t.0, u.id.0 as u64) >= p { continue; }

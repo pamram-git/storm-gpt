@@ -2365,8 +2365,10 @@ fn ai_commander_orders_are_deterministic_saved_and_replayed() {
     // The orders went through (not journaled), the order to an enemy unit was lost, decisions logged.
     assert!(a.journal().is_empty());
     assert_eq!(a.ai_orders_lost(), 1);
-    assert_eq!(a.decisions().len(), 12);
-    assert_eq!(a.decisions()[0].tick, Tick(75));
+    // (Without the crews' air tactics of point 7.2, logged at the tactical level for every side.)
+    let ops: Vec<&ai::Decision> = a.decisions().iter().filter(|d| d.level != ai::Level::Tactical).collect();
+    assert_eq!(ops.len(), 12);
+    assert_eq!(ops[0].tick, Tick(75));
     assert!(a.stats().orders_applied >= 12);
     assert_eq!(a.ai_sides(), vec![1]);
 
@@ -2543,6 +2545,8 @@ fn evasion(reflexes: bool) -> (Engine, bool) {
     e.spawn(UnitSpec { id: UnitId(2), side: 1, platform: 0, lat: 55.75 * DEG, lon: 18.0 * DEG, alt: 9000.0, hdg: crate::math::PI, max_speed: 600.0,
                        motion: Motion::Air(fighter), spd: 250.0, fuel: 3000.0, home: None }).unwrap();
     e.submit(Command::SetAltitude { unit: UnitId(2), alt: 9000.0 });
+    // The last-ditch evasion alone: the earlier notch of point 7.2 would spend the missile first.
+    e.submit(Command::SetAirTactic { side: 1, unit: None, tactic: airtactics::NOTCH as u8, on: Some(false) });
     e.set_reflexes(1, reflexes);
     e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(wi, 1, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
     e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Unit(UnitId(2)), salvo: 1 });
@@ -3455,7 +3459,8 @@ fn a_format_39_save_is_read_without_mine_risk() {
     let (e, _) = mined_world(0, 0.0);
     let s = e.snapshot();
     let mut raw = bincode::serialize(&s).unwrap();
-    raw.truncate(raw.len() - bincode::serialize(&super::navalops::MineRisk::default()).unwrap().len());
+    // Format 41 (point 7.2) appended the air tactics after the mine risk.
+    raw.truncate(raw.len() - bincode::serialize(&super::navalops::MineRisk::default()).unwrap().len() - bincode::serialize(&super::airtactics::AirTactics::default()).unwrap().len());
     let mut bytes = b"STORMSAV".to_vec();
     bytes.extend_from_slice(&39u32.to_le_bytes());
     bytes.extend_from_slice(&lz4_flex::compress_prepend_size(&raw));

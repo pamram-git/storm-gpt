@@ -45,6 +45,8 @@ pub enum Stream {
     Weather = 12,
     /// Side-scan sonar of unmanned underwater vehicles: detection per pass (lot P17, 24.8).
     SideScan = 13,
+    /// Radar seekers losing a target held in their Doppler notch (point 7.2).
+    Notch = 14,
 }
 
 /// Order-independent hash accumulator for state fingerprints.

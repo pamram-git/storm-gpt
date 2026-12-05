@@ -187,8 +187,19 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
     let at = m.at(u.alt);
     if speed <= 0.0 && m.wing == flight::Wing::Fixed { speed = at.v_loiter(); }
     let s = AirState { v: u.spd, h: u.alt, hdg: u.hdg, fuel: u.fuel, vs: u.vs, turn: 0.0 };
-    let load = if matches!(n.task, Task::Evade { .. }) { m.n_max } else { flight::N_NAV };
-    let (ns, _) = flight::step(m, &s, &AirControl { speed: speed.min(u.max_speed.max(at.v_max())), alt: u.cmd_alt, hdg: hdg_c, n: load }, DT);
+    let mut load = if matches!(n.task, Task::Evade { .. }) { m.n_max } else { flight::N_NAV };
+    // Point 7.2: crank, notch and attack profile fly their heading and altitude over the task's
+    // (an evasion, a return home and the ground come first).
+    let mut alt_c = u.cmd_alt;
+    if !matches!(n.task, Task::Evade { .. } | Task::Grounded { .. } | Task::ReturnToBase) && let Some((h, a, nl)) = env.tactics.steer(u.id) {
+        if let Some(h) = h { hdg_c = h; load = nl.min(m.n_max).max(load); }
+        match a {
+            Some(super::airtactics::Alt::Agl(h)) => alt_c = super::airtactics::terrain_follow(env.land, u, h),
+            Some(super::airtactics::Alt::Msl(h)) => alt_c = h,
+            None => {}
+        }
+    }
+    let (ns, _) = flight::step(m, &s, &AirControl { speed: speed.min(u.max_speed.max(at.v_max())), alt: alt_c, hdg: hdg_c, n: load }, DT);
     let (course, gs) = flight::track(flight::ground_velocity(ns.v, ns.hdg, ns.vs, w));
     let step = gs * DT;
     match (n.task, target) {
@@ -411,6 +422,8 @@ pub struct Env<'a> {
     /// Ocean data and start date: depth of the sea floor under a submarine.
     pub acoustics: &'a super::sense::Acoustics,
     pub epoch: &'a super::Epoch,
+    /// Air tactics overriding heading and altitude (point 7.2).
+    pub tactics: &'a super::airtactics::AirTactics,
 }
 
 /// Clearance a submarine keeps above the sea floor (m, hypothesis H): 15 % of its length, about
@@ -494,6 +507,7 @@ pub struct EnvRes<'w> {
     decks: Res<'w, super::decks::Decks>,
     acoustics: Res<'w, super::sense::Acoustics>,
     epoch: Res<'w, super::Epoch>,
+    tactics: Res<'w, super::airtactics::AirTactics>,
 }
 
 pub fn move_fast(q: Query<(Entity, &mut Unit)>, stats: ResMut<Stats>, env: EnvRes) { move_units(false, q, stats, env); }
@@ -503,7 +517,7 @@ fn move_units(slow_rate: bool, mut q: Query<(Entity, &mut Unit)>, mut stats: Res
     // References, not copies (lot P10.78): the units are read in place, then written back.
     let mut before: Vec<(Entity, &Unit)> = q.iter().filter(|(_, u)| slow(u) == slow_rate).collect();
     before.sort_unstable_by_key(|(_, u)| u.id);
-    let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, drives: &r.drives, halts: &r.bf.halts, closures: &r.closures, decks: &r.decks, acoustics: &r.acoustics, epoch: &r.epoch };
+    let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, drives: &r.drives, halts: &r.bf.halts, closures: &r.closures, decks: &r.decks, acoustics: &r.acoustics, epoch: &r.epoch, tactics: &r.tactics };
     let after: Vec<(Unit, Event)> = before.par_iter().map(|(_, u)| advance(u, &env)).collect();
     let ents: Vec<Entity> = before.into_iter().map(|(e, _)| e).collect();
     // Each write targets its own entity: the order of the writes cannot change the result.

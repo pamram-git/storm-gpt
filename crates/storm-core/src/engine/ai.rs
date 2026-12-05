@@ -453,6 +453,8 @@ impl Engine {
             // Point 7.4: links of the side's own missions.
             Command::SetMissionLinks { id, .. } | Command::SetStrikePlan { id, .. } => self.missions().get(&id).is_some_and(|m| m.side == side),
             Command::SetGroupTot { group, .. } => group >> 24 == u32::from(side),
+            // Point 7.2: the side's own air tactics.
+            Command::SetAirTactic { side: s, unit, .. } => s == side && unit.is_none_or(|id| self.unit(id).is_some_and(|u| u.side == side)),
             _ => self.unit(c.unit()).is_some_and(|u| u.side == side),
         };
         if !own { self.world.resource_mut::<AiData>().lost += 1; return; }
