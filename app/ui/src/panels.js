@@ -597,6 +597,8 @@ function Why() {
 
 // ---- Doctrine and rules of engagement by level (lot P9.5) -----------------------------------------
 const DOM_ROE = [['air', 'dom.air'], ['surface', 'dom.surface'], ['subsurface', 'dom.subsurface'], ['land', 'dom.ground']];
+// Point 26.2: air tactics (engine names, dictionary keys), in the engine's order.
+const AIR_TACTICS = [['crank', 'tac.crank'], ['notch', 'tac.notch'], ['emcon', 'tac.emcon'], ['profile', 'tac.profile']];
 const DOC_LEVELS = [['inherit', 'doc.inherit'], ['free', 'btn.roe_free'], ['tight', 'btn.roe_tight'], ['hold', 'btn.roe_hold']];
 function Doctrine() {
   useTick(1000);
@@ -625,6 +627,14 @@ function Doctrine() {
       <select title=${t('doc.w_range')} value=${String(p)} onChange=${(e) => setW(k, r, Number(e.target.value))}>
         <option value="0">${t('doc.w_default_pct', p0)}</option>${[100, 90, 80, 70, 60, 50, 40, 30].map((n) => html`<option value=${String(n)}>${n} %</option>`)}</select></label>`;
   };
+  // Point 26.2: air tactics of the side (default: all on); an aircraft's own setting wins.
+  const setTac = (tactic, on) => invoke('sim_air_tactic', { seq: 0, scope: 'side', id: 0, tactic, on }).catch((e) => report('doctrine', e));
+  const tacrow = ([k, l], i) => {
+    const c = (v.air_tactics || [])[i] || 0;
+    return html`<label class=${c ? 'own' : ''} title=${t(`${l}_hint`)}><span>${t(l)}</span>
+      <select value=${['inherit', 'on', 'off'][c]} onChange=${(e) => setTac(k, e.target.value)}>
+        <option value="inherit">${t('tac.default_on')}</option><option value="on">${t('tac.on')}</option><option value="off">${t('tac.off')}</option></select></label>`;
+  };
   const row = (scope, r) => html`<div class="drow" key=${`${scope}${r.id}`}><b>${r.name}</b><span class="n">${t('mission.units', r.units)}</span>
     <span class="seg">${DOC_LEVELS.map(([k, l]) => html`<button class=${(r.roe || 'roe.inherit') === (k === 'inherit' ? 'roe.inherit' : `roe.${k}`) ? 'on' : ''} onClick=${() => set(scope, r.id, k)}>${t(l)}</button>`)}</span></div>
     ${doms(scope, r.id, r.dom)}<div class="ddom">${emc(scope, r.id, r.emcon)}</div>`;
@@ -637,6 +647,9 @@ function Doctrine() {
     <div class="lab sect">${t('doc.weapons')}</div>
     <div class="note">${t('doc.weapons_note')}</div>
     <div class="ddom wdoc">${W_DOMS.map(wrow)}</div>
+    <div class="lab sect">${t('tac.title')}</div>
+    <div class="note">${t('tac.note')}</div>
+    <div class="ddom">${AIR_TACTICS.map(tacrow)}</div>
     <div class="lab sect">${t('doc.missions')}</div>
     ${v.missions.length ? v.missions.map((r) => row('mission', r)) : html`<div class="empty">${t('mission.none')}</div>`}
     <div class="lab sect">${t('doc.formations')}</div>
@@ -2739,6 +2752,13 @@ async function refreshCard() {
           + `<select data-domroe="${k}" aria-label="${t(l)}">${opts(u.roe_dom_own[i])}</select></label>`).join('')}</div>`;
       }
     }
+    // Point 26.2: air tactics of an aircraft (in force, and its own settings: inherit, on, off).
+    if (own && u.air_tactics) {
+      const opts = (code) => [['inherit', 'doc.inherit', 0], ['on', 'tac.on', 1], ['off', 'tac.off', 2]]
+        .map(([k, l, c]) => `<option value="${k}" ${code === c ? 'selected' : ''}>${t(l)}</option>`).join('');
+      roe += `<div class="lab">${t('tac.title')}</div><div class="domroe airtac">${AIR_TACTICS.map(([k, l], i) => `<label class="${u.air_tactics_own[i] ? 'own' : ''}" title="${esc(t(`${l}_hint`))}"><span>${t(l)}</span><b>${t(u.air_tactics[i] ? 'tac.is_on' : 'tac.is_off')}</b>`
+        + `<select data-airtac="${k}" aria-label="${t(l)}">${opts(u.air_tactics_own[i])}</select></label>`).join('')}</div>`;
+    }
     if (u.formation) row(t('card.formation'), `${esc(u.formation[1])} <button class="mini" data-selform="${u.formation[0]}">${t('btn.select')}</button>`);
     // Lot P9.3: the rest of the doctrine in force (mission, reflexes, automatic return).
     if (u.mission) row(t('card.mission'), esc(u.mission[1]));
@@ -3157,6 +3177,11 @@ function startCard() {
   });
   card.addEventListener('change', (ev) => {
     const r = ev.target;
+    if (r.matches('select[data-airtac]')) {
+      const id = ST.ui.selected[0];
+      if (id != null) invoke('sim_air_tactic', { seq: 0, scope: 'unit', id, tactic: r.dataset.airtac, on: r.value }).then(() => refreshCard()).catch((e) => report('tactics', e));
+      return;
+    }
     if (r.matches('select[data-domroe]')) {
       const id = ST.ui.selected[0];
       if (id != null) invoke('sim_doctrine_domain', { seq: 0, scope: 'unit', id, domain: r.dataset.domroe, level: r.value }).catch((e) => report('roe', e));

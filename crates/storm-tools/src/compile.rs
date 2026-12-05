@@ -551,10 +551,22 @@ fn fighter_heat_ref(platforms: &[Platform]) -> (Option<f64>, usize) {
 /// 65 %. The airframe of every aircraft is added by the engine for thermal imagers only (point
 /// 24.36). Version 1: maximum power (the reference of the aircraft infrared model of the engine,
 /// which scales it with the power setting), no propeller mixing of the plume.
+///
+/// Lot M18 (point 24.36 ter): turboshaft helicopters with a published maximum shaft power take the
+/// same model (they fell back on the engine's default ranges, 7 / 14 / 7 / 18 km, longer than a
+/// C-130's): a turboshaft is the same gas generator and free turbine as a turboprop, its exhaust
+/// carrying the heat its shaft does not (hypothesis H: same thermal efficiency, 0.28, and exhaust
+/// share, 0.9). No exhaust suppressor is applied (hypothesis H: some helicopters carry one, but no
+/// admitted source gives the reduction it brings; a register point), nor any rotor downwash mixing
+/// of the plume.
 pub const IR_TURBOPROP_MODEL: &str = "ir-turboprop-v1";
 /// Thermal efficiency of a turboprop and share of its rejected heat in the exhaust (ir-turboprop-v1).
 pub const TURBOPROP_EFFICIENCY: f64 = 0.28;
 pub const TURBOPROP_EXHAUST_SHARE: f64 = 0.9;
+
+/// Whether an engine kind of storm-dbs takes ir-turboprop-v1 (with its published shaft power):
+/// turboprop (lot M17) and turboshaft (lot M18, point 24.36 ter).
+pub fn ir_shaft_engine(kind: &str) -> bool { matches!(kind, "turboprop" | "turboshaft") }
 
 /// Heat (W) a turboprop installation rejects in its exhaust at maximum shaft power `shaft` (W, all
 /// engines), ir-turboprop-v1.
@@ -1391,7 +1403,8 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     let mut physics = BTreeMap::new();
     let mut perf_lines = Vec::new();
     let mut other_engines: BTreeSet<String> = BTreeSet::new();
-    // Lot M17 (point 24.36): turboprop aircraft and their published shaft power (W, all engines).
+    // Lots M17-M18 (points 24.36, 24.36 ter): turboprop aircraft and turboshaft helicopters, and
+    // their published shaft power (W, all engines).
     let mut turboprops: BTreeMap<String, f64> = BTreeMap::new();
     let mut sea_lines: Vec<String> = Vec::new();
     let mut fits: Vec<(usize, Result<Fitted, String>)> = Vec::new();
@@ -1423,7 +1436,8 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
                 if let Some((k, _)) = engine_links(&t).into_iter().next() && !engines.get(&k).is_some_and(|e| matches!(s(e, "kind"), "piston" | "electric")) {
                     other_engines.insert(p.key.clone());
                 }
-                if let Some((k, n)) = engine_links(&t).into_iter().next() && let Some(e) = engines.get(&k).filter(|e| s(e, "kind") == "turboprop")
+                // Lot M18 (point 24.36 ter): turboshaft helicopters as well.
+                if let Some((k, n)) = engine_links(&t).into_iter().next() && let Some(e) = engines.get(&k).filter(|e| ir_shaft_engine(s(e, "kind")))
                     && let Some(w) = val(e, "power_max").filter(|w| *w > 0.0) {
                     turboprops.insert(p.key.clone(), w * f64::from(n.max(1)));
                 }
@@ -1856,6 +1870,35 @@ mod tests {
         assert!(ir.rear > 12_000.0 && ir.rear < 14_000.0, "{ir:?}");
         let sig = ps[1].signatures.as_ref().unwrap();
         assert!(matches!(&sig.source, Source::Reconstructed { class: 'C', origin } if origin == IR_TURBOPROP_MODEL));
+    }
+
+    /// Lot M18, point 24.36 ter: a turboshaft helicopter takes ir-turboprop-v1 from its published
+    /// shaft power, well under the engine's default (7 / 14 km) and under a C-130.
+    #[test]
+    fn turboshaft_helicopters_take_the_turboprop_infrared_model() {
+        fn tr<T>(v: T) -> Traced<T> { Traced::new(v, Source::Default, Confidence::Estimated) }
+        assert!(ir_shaft_engine("turboshaft") && ir_shaft_engine("turboprop"));
+        assert!(!ir_shaft_engine("turbofan") && !ir_shaft_engine("piston") && !ir_shaft_engine("electric"));
+        let row = |c: f64| Performance { alt_min: 0.0, alt_max: 6000.0, throttle: Throttle::Cruise, speed: 70.0, consumption: c };
+        let craft = |key: &str, class: &str, kind: EngineKind, thrust: Option<f64>, sfc: Option<f64>| Platform {
+            key: key.into(), name: key.into(), domain: Domain::Air, class: class.into(), nations: vec![], in_service: None, length: None, width: None, height: None,
+            mass: Some(tr(10.0)), crew: None, max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: None,
+            signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+            propulsion: Some(tr(vec![Engine { key: "e".into(), name: "e".into(), kind, count: 2, thrust_military: thrust, thrust_afterburner: None, sfc_military: sfc, sfc_afterburner: None,
+                performance: vec![row(0.1), row(0.1), row(0.1)] }])), fuel: None };
+        let mut ps = vec![craft("f", "fighter", EngineKind::Turbofan, Some(76_000.0), Some(2.2e-5)), craft("heli", "attack-helicopter", EngineKind::Turboshaft, None, None),
+            craft("c130", "transport", EngineKind::Turboprop, Some(51_300.0), None)];
+        // A twin-engine attack helicopter of 2 x 1.4 MW on the shaft, against 4 x 3.46 MW.
+        let tp: BTreeMap<String, f64> = [("heli".to_string(), 2.0 * 1_400_000.0), ("c130".to_string(), 4.0 * 3_460_000.0)].into_iter().collect();
+        ir_signatures(&mut ps, &BTreeSet::new(), &tp);
+        ir_turboprop(&mut ps, &tp);
+        let ir = |i: usize| ps[i].signatures.as_ref().unwrap().value.ir_detection.unwrap();
+        let rear = storm_core::engine::weapons::SEEKER_REF_IR * storm_core::math::sqrt(turboprop_exhaust_heat(2.8e6) / (76_000.0 * 2.2e-5 * FUEL_LHV));
+        assert!((ir(1).rear - rear).abs() < 1e-6, "{:?}", ir(1));
+        // About 6.5 MW in the exhaust: some 6 km from the rear, half a C-130's, under the default.
+        assert!(ir(1).rear > 5_000.0 && ir(1).rear < 7_000.0 && ir(1).rear < 0.5 * ir(2).rear + 1.0, "{:?}", ir(1));
+        assert!(ir(1).front < 7_000.0 && ir(1).rear < 14_000.0);
+        assert!(matches!(&ps[1].signatures.as_ref().unwrap().source, Source::Reconstructed { class: 'C', origin } if origin == IR_TURBOPROP_MODEL));
     }
 
     #[test]

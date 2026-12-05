@@ -2095,3 +2095,5 @@ mod tests_m16;
 mod tests_m17;
 #[cfg(test)]
 mod tests_air_logistics;
+#[cfg(test)]
+mod tests_m18;

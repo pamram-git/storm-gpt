@@ -103,7 +103,8 @@ fn a_submarine_on_battery_without_published_noise_is_heard_at_short_range() {
     // A signature with its own noise keeps it (a silent one stays silent to the ear test below).
     let quiet = [40.0, 10.0, 5.0, 1.0];
     assert!(towed_array_hits(2.0, quiet, 3.0, false) < near);
-    // Snorkelling on the diesels: not this model (the base has no diesel noise yet).
-    assert_eq!(towed_array_hits(2.0, none, 3.0, true), 0);
+    // Snorkelling on the diesels: sub-noise-v1 since lot M18 (point 1.6 bis), louder than on
+    // battery (it was silent before). See tests_m18.
+    assert!(towed_array_hits(2.0, none, 3.0, true) >= near);
 }
 
