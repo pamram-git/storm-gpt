@@ -78,9 +78,15 @@ def fiche_rows(h):
     return re.sub(r'(<div class="fiche">\s*<div class="fiche-h">.*?</div>)(.*?)</div>', card, h, flags=re.S)
 
 
+def order(path):
+    """Numeric prefixes first, by value (10-, 20-, ..., 170-), then the others (A0-, B0-...) by name."""
+    m = re.match(r"^(\d+)", path.name)
+    return (0, int(m.group(1)), path.name) if m else (1, 0, path.name)
+
+
 def build(vol, out, date):
     src = ROOT / "docs/manuel" / vol
-    files = sorted(src.glob("*.md"))
+    files = sorted(src.glob("*.md"), key=order)
     if not files:
         sys.exit(f"no sources in {src}")
     md = markdown.Markdown(extensions=["tables", "fenced_code", "attr_list", "md_in_html", "toc", "sane_lists"],
