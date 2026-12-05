@@ -23,15 +23,15 @@ SPINES = {
     "vol4": ("#55704a", "#93ae84", "#2b3a25", "Éditeur, fichier TOML, événements, objectifs, recettes",
              "Editor, TOML file, events, objectives, recipes", "Scenario Creation"),
 }
-# Quick access: (label fr, line fr, label en, line en, volume, anchor).
+# Quick access: (label fr, line fr, label en, line en, volume, chapter number or appendix letter).
 TASKS = [
-    ("Ma première simulation", "Tutoriel guidé pas à pas", "My first simulation", "Step-by-step guided tutorial", "vol1", "s2"),
-    ("Donner des ordres", "Sélection, menus, cap, points de route", "Giving orders", "Selection, menus, heading, waypoints", "vol1", "s6"),
-    ("Raccourcis clavier", "Toutes les touches, par domaine", "Keyboard shortcuts", "Every key, by area", "vol1", "a-raccourcis-clavier"),
-    ("Comprendre l'IA adverse", "Ce qu'elle sait et comment elle décide", "Understanding the opposing AI", "What it knows and how it decides", "vol3", "s1"),
-    ("Créer un scénario", "Tutoriel de bout en bout", "Creating a scenario", "End-to-end tutorial", "vol4", "s3"),
-    ("Référence des clés", "Toutes les clés du fichier, de A à Z", "Key reference", "Every file key, A to Z", "vol4", "annexe-a-reference-alphabetique-des-cles"),
-    ("Glossaire", "Termes et sigles", "Glossary", "Terms and abbreviations", "vol1", "c-glossaire"),
+    ("Ma première simulation", "Tutoriel guidé pas à pas", "My first simulation", "Step-by-step guided tutorial", "vol1", "2"),
+    ("Donner des ordres", "Sélection, menus, cap, points de route", "Giving orders", "Selection, menus, heading, waypoints", "vol1", "6"),
+    ("Raccourcis clavier", "Toutes les touches, par domaine", "Keyboard shortcuts", "Every key, by area", "vol1", "A"),
+    ("Comprendre l'IA adverse", "Ce qu'elle sait et comment elle décide", "Understanding the opposing AI", "What it knows and how it decides", "vol3", "1"),
+    ("Créer un scénario", "Tutoriel de bout en bout", "Creating a scenario", "End-to-end tutorial", "vol4", "3"),
+    ("Référence des clés", "Toutes les clés du fichier, de A à Z", "Key reference", "Every file key, A to Z", "vol4", "A"),
+    ("Glossaire", "Termes et sigles", "Glossary", "Terms and abbreviations", "vol1", "C"),
 ]
 # Revision bulletin, newest first: (edition, date fr, date en, [(volume, text fr, text en)]).
 REVISIONS = [
@@ -96,22 +96,29 @@ def main():
     date_txt = f"{d.day} {vb.MONTHS[d.month - 1]} {d.year}"
     stamp = f"{d.day:02d} {MONTHS_UP[d.month - 1]} {d.year}"
     stamp_en = f"{d.day:02d} {MONTHS_EN[d.month - 1]} {d.year}"
-    vols, index = [], []
-    for v in vb.VOLUMES:
-        f = out / f"storm-manuel-{v}.html"
-        vb.build(v, f, date_txt)
-        chapters, entries = scan(f.read_text(encoding="utf-8"), vb.GROUPS.get(v))
-        title, sub = vb.VOLUMES[v]
-        base, light, dark, line, line_en, title_en = SPINES[v]
-        words = sum(c["w"] for c in chapters)
-        vols.append({"v": v, "n": int(v[-1]), "title": title, "title_en": title_en, "line": line, "line_en": line_en,
-                     "file": f.name, "pages": max(1, words // 330),
-                     "base": base, "light": light, "dark": dark,
-                     "ch": [{"id": c["id"], "t": c["t"], "p": max(1, round(c["w"] / 330)),
-                             "s": c["s"]} for c in chapters]})
-        for e in entries:
-            index.append({"v": int(v[-1]), "id": e["id"], "t": e["t"], "c": e["c"],
-                          "k": fold(e["t"] + " " + e["c"] + " " + e["x"]), "x": e["x"][:220]})
+    date_en = f"{d.day} {vb.MONTHS_EN[d.month - 1]} {d.year}"
+    vols, index = {"fr": [], "en": []}, {"fr": [], "en": []}
+    for lang in ("fr", "en"):
+        for v in vb.VOLUMES:
+            if lang == "en" and not list(vb.source(v, "en").glob("*.md")):
+                # No English text yet: the English interface shows the French volume.
+                vols["en"].append(dict(vols["fr"][len(vols["en"])], fallback=True))
+                index["en"].extend(e for e in index["fr"] if e["v"] == int(v[-1]))
+                continue
+            f = out / (f"storm-manuel-{v}.html" if lang == "fr" else f"storm-manual-{v}.html")
+            vb.build(v, f, date_txt if lang == "fr" else date_en, lang)
+            groups = (vb.GROUPS if lang == "fr" else vb.GROUPS_EN).get(v)
+            chapters, entries = scan(f.read_text(encoding="utf-8"), groups)
+            base, light, dark, line, line_en, title_en = SPINES[v]
+            words = sum(c["w"] for c in chapters)
+            vols[lang].append({"v": v, "n": int(v[-1]), "title": vb.VOLUMES[v][0], "title_en": title_en,
+                               "line": line, "line_en": line_en, "file": f.name, "pages": max(1, words // 330),
+                               "base": base, "light": light, "dark": dark,
+                               "ch": [{"id": c["id"], "t": c["t"], "p": max(1, round(c["w"] / 330)),
+                                       "s": c["s"]} for c in chapters]})
+            for e in entries:
+                index[lang].append({"v": int(v[-1]), "id": e["id"], "t": e["t"], "c": e["c"],
+                                    "k": fold(e["t"] + " " + e["c"] + " " + e["x"]), "x": e["x"][:220]})
     data = {"vols": vols, "tasks": TASKS, "rev": REVISIONS, "edition": EDITION, "stamp": stamp, "stamp_en": stamp_en}
     page = TEMPLATE
     rep = {
@@ -127,7 +134,7 @@ def main():
     for k, val in rep.items():
         page = page.replace(k, val)
     (out / "index.html").write_text(page, encoding="utf-8")
-    print(f"{out / 'index.html'}: {len(page) // 1024} kB, {len(index)} search entries")
+    print(f"{out / 'index.html'}: {len(page) // 1024} kB, {len(index['fr'])} + {len(index['en'])} search entries")
 
 
 TEMPLATE = r"""<!DOCTYPE html>
@@ -145,13 +152,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Plex,syst
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1280px;margin:0 auto;padding:0 28px}
 /* Banner */
-.banner{position:relative;height:250px;background:#16181b url({{banner}}) center 40%/cover;border-bottom:1px solid var(--line);overflow:hidden}
-.banner:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(22,24,27,.92) 0%,rgba(22,24,27,.55) 55%,rgba(22,24,27,.2) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 45%)}
+.banner{position:relative;z-index:4;height:250px;background:#16181b url({{banner}}) center 40%/cover;border-bottom:1px solid var(--line);overflow:visible}
+.banner:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(22,24,27,.92) 0%,rgba(22,24,27,.55) 55%,rgba(22,24,27,.2) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 45%)}
 .banner .wrap{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;justify-content:center}
 .banner img{width:330px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.7))}
 .banner h1{font:400 30px/1.2 Michroma,sans-serif;letter-spacing:.06em;margin:14px 0 6px;color:var(--gold);text-transform:uppercase}
 .banner p{margin:0;color:var(--mute);letter-spacing:.04em}
-.validity{display:flex;gap:0;margin-top:18px;font:600 12px/1 Plex;letter-spacing:.14em;text-transform:uppercase}
+.row{display:flex;align-items:center;justify-content:space-between;gap:28px;margin-top:18px}
+.validity{display:flex;gap:0;flex:none;font:600 12px/1 Plex;letter-spacing:.14em;text-transform:uppercase}
 .validity span{border:1px solid #4a5058;padding:7px 12px;background:rgba(22,24,27,.75)}
 .validity span+span{border-left:0}
 .validity b{color:var(--gold);font-weight:600}
@@ -161,13 +169,13 @@ i[data-t],i.stamp{font-style:normal}
 .lang button+button{border-left:1px solid #4a5058}
 .lang button.on{color:#16181b;background:var(--gold)}
 /* Search */
-.search{position:relative;margin:-26px auto 0;max-width:760px;z-index:5}
-.search input{width:100%;font:400 17px Plex;color:var(--ink);background:#1e2125;border:1px solid #4a5058;border-radius:0;padding:15px 18px 15px 48px;outline:none;box-shadow:0 12px 30px rgba(0,0,0,.55)}
+.search{position:relative;flex:0 1 560px;z-index:5}
+.search input{width:100%;font:400 15px Plex;color:var(--ink);background:#1e2125;border:1px solid #4a5058;border-radius:0;padding:9px 16px 9px 42px;outline:none;box-shadow:0 8px 22px rgba(0,0,0,.45)}
 .search input:focus{border-color:var(--gold)}
-.search svg{position:absolute;left:16px;top:16px;opacity:.6}
+.search svg{position:absolute;left:14px;top:50%;margin-top:-9px;opacity:.6}
 .search input:not(:placeholder-shown)~kbd{display:none}
-.search kbd{position:absolute;right:14px;top:14px;font:600 12px Plex;border:1px solid #3a434d;border-radius:3px;padding:3px 7px;color:var(--mute)}
-.results{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:#1e2125;border:1px solid #4a5058;border-radius:0;max-height:60vh;overflow:auto;display:none;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.search kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font:600 12px Plex;border:1px solid #3a434d;border-radius:3px;padding:3px 7px;color:var(--mute)}
+.results{position:absolute;right:0;width:max(100%,680px);top:100%;margin-top:6px;background:#1e2125;border:1px solid #4a5058;border-radius:0;max-height:60vh;overflow:auto;display:none;box-shadow:0 18px 40px rgba(0,0,0,.6)}
 .results.on{display:block}
 .results a{display:grid;grid-template-columns:62px 1fr;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line)}
 .results a:hover,.results a.sel{background:#262a2f}
@@ -176,7 +184,7 @@ i[data-t],i.stamp{font-style:normal}
 .results mark{background:none;color:var(--gold)}
 .results .none{padding:16px;color:var(--mute)}
 /* Shelf scene */
-.scene{position:relative;margin:40px 0 0;padding:40px 0 0;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+.scene{position:relative;margin:0;padding:40px 0 0;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
  background:
   radial-gradient(ellipse 50% 60% at 18% 30%,rgba(134,166,191,.13),transparent 70%),
   radial-gradient(ellipse 40% 50% at 82% 25%,rgba(199,164,88,.10),transparent 70%),
@@ -287,16 +295,15 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:#5f6872;font-s
 <img src="{{logo}}" alt="STORM ENGINE">
 <h1 data-t="lib"></h1>
 <p data-t="tagline"></p>
-<div class="validity"><span><i data-t="edition"></i> <b>{{edition}}</b></span><span><i data-t="effective"></i> <b class="stamp"></b></span><span id="totpages"></span></div>
-<div class="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="fr">FR</button></div>
-</div></header>
-<div class="wrap">
+<div class="row"><div class="validity"><span><i data-t="edition"></i> <b>{{edition}}</b></span><span><i data-t="effective"></i> <b class="stamp"></b></span><span id="totpages"></span></div>
 <div class="search">
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d9dde2" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dfe1e4" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
 <input id="q" type="search" autocomplete="off">
 <kbd>/</kbd>
 <div class="results" id="res" role="listbox"></div>
-</div>
+</div></div>
+<div class="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="fr">FR</button></div>
+</div></header>
 </div>
 <section class="scene">
 <h2 data-t="volumes"></h2><div class="hint" data-t="hint"></div>
@@ -331,7 +338,8 @@ document.documentElement.style.setProperty('--grain',grain);
 const paper="url(\"data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><filter id="f"><feTurbulence type="fractalNoise" baseFrequency=".035 .6" numOctaves="3" seed="7" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .14  0 0 0 .22 0"/></filter><filter id="g"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .22  0 0 0 0 .1  0 0 0 .16 0"/></filter><filter id="s"><feTurbulence type="fractalNoise" baseFrequency=".0125" numOctaves="2" seed="11" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .15  0 0 0 .5 -.18"/></filter><rect width="100%" height="100%" filter="url(#s)"/><rect width="100%" height="100%" filter="url(#f)"/><rect width="100%" height="100%" filter="url(#g)"/></svg>')+"\")";
 document.documentElement.style.setProperty('--paper-tex',paper);
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const V=n=>D.vols[n-1];
+const V=n=>D.vols[L][n-1];
+const chap=(v,p)=>{const re=new RegExp('^((Annexe|Appendix)\\s+)?'+p+'[.\\s]');const c=v.ch.find(c=>re.test(c.t));return c?c.id:''};
 const vt=v=>L==='en'?v.title_en:v.title, vl=v=>L==='en'?v.line_en:v.line, st=()=>L==='en'?D.stamp_en:D.stamp;
 const href=(v,id)=>v.file+'#'+id;
 const vars=v=>`--base:${v.base};--light:${v.light};--dark:${v.dark}`;
@@ -343,9 +351,9 @@ function render(){
   document.querySelectorAll('.stamp').forEach(e=>e.textContent=st());
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===L));
   q.placeholder=t('search');q.setAttribute('aria-label',t('search'));
-  document.getElementById('totpages').innerHTML='<b>'+D.vols.reduce((a,v)=>a+v.pages,0)+'</b> '+t('pages');
+  document.getElementById('totpages').innerHTML='<b>'+D.vols[L].reduce((a,v)=>a+v.pages,0)+'</b> '+t('pages');
   shelf.querySelectorAll('.binder').forEach(b=>b.remove());
-  D.vols.forEach(v=>{
+  D.vols[L].forEach(v=>{
     const b=document.createElement('div');b.className='binder';b.tabIndex=0;b.style.cssText=vars(v);
     b.setAttribute('role','button');b.setAttribute('aria-label',`${t('volume')} ${v.n}, ${vt(v)}`);
     const tabs=v.ch.slice(0,12).map((c,i)=>`<i style="--y:${12+i*(160/Math.max(1,Math.min(12,v.ch.length)))}px;--c:${tabColors[i%12]}"></i>`).join('');
@@ -353,9 +361,9 @@ function render(){
     b.onclick=()=>openVol(v.n);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openVol(v.n)}};
     shelf.appendChild(b);
   });
-  document.getElementById('tasks').innerHTML=D.tasks.map(([lf,xf,le,xe,v,id])=>{const o=V(+v.slice(-1));return `<a class="task" href="${href(o,id)}" target="_blank" style="--c:${o.base}"><i></i><div><b>${esc(L==='en'?le:lf)}</b><span>Vol ${o.n} · ${esc(L==='en'?xe:xf)}</span></div></a>`}).join('');
-  document.getElementById('rev').innerHTML=D.rev.map(([e,df,de,items])=>`<div class="head"><span>${t('edition')} <b>${e}</b></span><span>${L==='en'?de:df}</span></div>`+items.map(([v,tf,te])=>{const o=V(+v.slice(-1));return `<p><em style="background:${o.base}">VOL ${o.n}</em><span>${esc(L==='en'?te:tf)}</span></p>`}).join('')).join('')+(t('lang')?`<p class="note">${t('lang')}</p>`:'');
-  document.getElementById('lep').innerHTML=`<tr><th>${t('chapter')}</th><th>Pages</th></tr>`+D.vols.map(v=>`<tr class="vol"><td>Vol ${v.n} · ${esc(vt(v))}</td><td>${v.pages}</td></tr>`+v.ch.map(c=>`<tr><td><a href="${href(v,c.id)}" target="_blank">${esc(c.t)}</a></td><td>${c.p}</td></tr>`).join('')).join('');
+  document.getElementById('tasks').innerHTML=D.tasks.map(([lf,xf,le,xe,v,p])=>{const o=V(+v.slice(-1));return `<a class="task" href="${href(o,chap(o,p))}" target="_blank" style="--c:${o.base}"><i></i><div><b>${esc(L==='en'?le:lf)}</b><span>Vol ${o.n} · ${esc(L==='en'?xe:xf)}</span></div></a>`}).join('');
+  document.getElementById('rev').innerHTML=D.rev.map(([e,df,de,items])=>`<div class="head"><span>${t('edition')} <b>${e}</b></span><span>${L==='en'?de:df}</span></div>`+items.map(([v,tf,te])=>{const o=V(+v.slice(-1));return `<p><em style="background:${o.base}">VOL ${o.n}</em><span>${esc(L==='en'?te:tf)}</span></p>`}).join('')).join('');
+  document.getElementById('lep').innerHTML=`<tr><th>${t('chapter')}</th><th>Pages</th></tr>`+D.vols[L].map(v=>`<tr class="vol"><td>Vol ${v.n} · ${esc(vt(v))}</td><td>${v.pages}</td></tr>`+v.ch.map(c=>`<tr><td><a href="${href(v,c.id)}" target="_blank">${esc(c.t)}</a></td><td>${c.p}</td></tr>`).join('')).join('');
   if(q.value.trim())search();
 }
 function openVol(n){
@@ -384,7 +392,7 @@ function search(){
   if(raw.length<2){res.classList.remove('on');return}
   const terms=fold(raw).split(/\s+/).filter(Boolean);
   const hits=[];
-  for(const e of IX){let s=0,ok=true;const ft=fold(e.t);for(const w of terms){if(!e.k.includes(w)){ok=false;break}s+=ft.includes(w)?10:1;if(ft.startsWith(w))s+=4}if(ok)hits.push([s,e])}
+  for(const e of IX[L]){let s=0,ok=true;const ft=fold(e.t);for(const w of terms){if(!e.k.includes(w)){ok=false;break}s+=ft.includes(w)?10:1;if(ft.startsWith(w))s+=4}if(ok)hits.push([s,e])}
   hits.sort((a,b)=>b[0]-a[0]);
   res.innerHTML=hits.length?hits.slice(0,14).map(([,e])=>{const v=V(e.v);return `<a href="${href(v,e.id)}" target="_blank"><span class="tag" style="background:${v.base}">VOL ${e.v}</span><span><div class="rt">${hl(e.t,raw.split(/\s+/))}</div><div class="rc">${esc(e.c)}</div><div class="rx">${hl(e.x,raw.split(/\s+/))}…</div></span></a>`}).join(''):`<div class="none">${t('none')}</div>`;
   res.classList.add('on');
