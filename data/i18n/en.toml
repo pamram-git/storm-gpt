@@ -49,6 +49,8 @@
 "ai.sub_hide" = "Submarine {0}: depth {1} m to hide from surface ships (no layer used)."
 "ai.sub_patrol" = "Submarine {0}: patrol depth {1} m."
 "ai.sub_floor" = "Submarine {0}: depth limited to {1} m by the sea floor ({2} m)."
+"ai.sub_comms" = "Submarine {0}: depth {1} m to copy the broadcast (last window {2} h ago)."
+"ai.sub_reflex_off" = "Submarine {0}: depth {1} m ordered, automatic depth off for it until switched back on."
 "ai.min_launch_lowered" = "Mission {0}: launch threshold lowered to {1} aircraft (losses while waiting)."
 
 # --- Mission kinds
@@ -1073,6 +1075,9 @@
 "tac.default_on" = "default (on)"
 "tac.is_on" = "on"
 "tac.is_off" = "off"
+"sub.title" = "Submarine depth"
+"sub.reflex" = "Automatic depth"
+"sub.reflex_hint" = "The crew picks the depth: launch depth in a strike, deep and quiet under an anti-submarine threat, snorkel when the battery is low, below the layer near surface ships, up to 18 m every 2 h to hear orders, else patrol depth, always above the sea floor. A depth order switches it off for the submarine."
 "al.title" = "Air logistics"
 "al.note" = "What the squadrons do on their own for the side's missions; a mission's own setting (Missions window) wins over the side's."
 "al.note_editor" = "Settings per side ([[air_logistics]]); a mission may override them with its own keys."

@@ -67,6 +67,8 @@ fn test_ssn() -> crate::naval::SeaModel {
 fn heard(sub: crate::naval::SeaModel, km: f64, depth: f64, kn: f64) -> u32 {
     let mut e = Engine::new(8);
     e.set_ocean(std::sync::Arc::new(Isovelocity));
+    // Point 26.14: the depth is held for the measurement (no depth reflex).
+    e.submit(Command::SetSubReflex { side: 1, unit: None, on: Some(false) });
     let mut m = sensor(SensorKind::SonarPassive, SURFACE | SUBSURFACE, 40_000.0);
     m.sonar = Some(SonarPhys { di: 20.0, rd_passive: 0.0, rd_active: 10.0, sl_active: 0.0, bands: 0b0011, active_band: 1, depth: 15.0, self_noise: 45.0, hull: false });
     let sonar = e.add_sensor_model(m);

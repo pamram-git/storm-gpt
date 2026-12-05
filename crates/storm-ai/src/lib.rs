@@ -180,7 +180,7 @@ impl Commander for Brain {
         gnss_jammers(view, &mut th);
         satcom_jammers(view, &mut th);
         counter_battery(view, &mut th);
-        self.subs.think(view, &sit, self.cfg.difficulty == Difficulty::Recruit, &mut th);
+        self.subs.think();
         self.space.think(view, self.cfg.difficulty, &mut self.memory, &mut th);
         self.geo.think(view, self.cfg.profile, self.cfg.difficulty, &mut th);
         th

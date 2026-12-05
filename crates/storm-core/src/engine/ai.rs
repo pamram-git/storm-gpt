@@ -499,6 +499,8 @@ impl Engine {
             // Point 7.4: the side's own air logistics.
             Command::SetAirLogistics { side: s, mission, .. } => s == side && mission.is_none_or(|id| self.missions().get(&id).is_some_and(|m| m.side == side)),
             Command::SetMissionLoadout { id, .. } => self.missions().get(&id).is_some_and(|m| m.side == side),
+            // Point 26.14: the side's own depth reflex.
+            Command::SetSubReflex { side: s, unit, .. } => s == side && unit.is_none_or(|id| self.unit(id).is_some_and(|u| u.side == side)),
             _ => self.unit(c.unit()).is_some_and(|u| u.side == side),
         };
         if !own { self.world.resource_mut::<AiData>().lost += 1; return; }

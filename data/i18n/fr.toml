@@ -49,6 +49,8 @@
 "ai.sub_hide" = "Sous-marin {0} : immersion {1} m pour se cacher des navires de surface (pas de couche exploitée)."
 "ai.sub_patrol" = "Sous-marin {0} : immersion de patrouille {1} m."
 "ai.sub_floor" = "Sous-marin {0} : immersion limitée à {1} m par le fond ({2} m)."
+"ai.sub_comms" = "Sous-marin {0} : immersion {1} m pour prendre la vacation radio (dernière fenêtre il y a {2} h)."
+"ai.sub_reflex_off" = "Sous-marin {0} : immersion {1} m ordonnée, immersion automatique désactivée pour lui jusqu'à sa remise en service."
 "ai.min_launch_lowered" = "Mission {0} : seuil de départ ramené à {1} avions (pertes en attente)."
 
 # --- Types de mission
@@ -1073,6 +1075,9 @@
 "tac.default_on" = "défaut (actif)"
 "tac.is_on" = "actif"
 "tac.is_off" = "inactif"
+"sub.title" = "Immersion des sous-marins"
+"sub.reflex" = "Immersion automatique"
+"sub.reflex_hint" = "L'équipage choisit l'immersion : immersion de lancement en frappe, profonde et silencieuse sous une menace anti-sous-marine, schnorchel quand la batterie baisse, sous la couche près des navires de surface, remontée à 18 m toutes les 2 h pour recevoir les ordres, sinon immersion de patrouille, toujours au-dessus du fond. Un ordre d'immersion la désactive pour ce sous-marin."
 "al.title" = "Logistique aérienne"
 "al.note" = "Ce que les escadrons font seuls pour les missions du camp ; le réglage propre d'une mission (fenêtre Missions) l'emporte sur celui du camp."
 "al.note_editor" = "Réglages par camp ([[air_logistics]]) ; une mission peut les remplacer par ses propres clés."

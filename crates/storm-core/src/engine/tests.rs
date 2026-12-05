@@ -1424,6 +1424,8 @@ fn an_attacker_out_of_reach_closes_in_then_fires() {
     e.spawn(UnitSpec { id: UnitId(1), side: 0, platform: 0, lat: 55.0 * DEG, lon: 18.0 * DEG, alt: 0.0, hdg: 0.0, max_speed: 12.0,
                        motion: Motion::Sea(boat), spd: 0.0, fuel: 100_000.0, home: None }).unwrap();
     e.spawn(mover(2, 1, 55.27, 18.0, 0.0, 0.0, 0.0)).unwrap();
+    // Point 26.14: the boat is held on the surface (no depth reflex).
+    e.submit(Command::SetSubReflex { side: 0, unit: None, on: Some(false) });
     e.fit_sensors(UnitId(1), vec![Fit { model: radar, on: true }]).unwrap();
     let w = e.add_weapon_model(WeaponModel { pok: [0.0; 4], ..sam(15_000.0, false) });
     e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 4, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
@@ -3460,7 +3462,7 @@ fn a_format_39_save_is_read_without_mine_risk() {
     let s = e.snapshot();
     let mut raw = bincode::serialize(&s).unwrap();
     // Format 41 (point 7.2) appended the air tactics after the mine risk.
-    raw.truncate(raw.len() - bincode::serialize(&super::navalops::MineRisk::default()).unwrap().len() - bincode::serialize(&super::airtactics::AirTactics::default()).unwrap().len());
+    raw.truncate(raw.len() - bincode::serialize(&super::navalops::MineRisk::default()).unwrap().len() - bincode::serialize(&super::airtactics::AirTactics::default()).unwrap().len() - bincode::serialize(&super::airlog::AirLogistics::default()).unwrap().len() - bincode::serialize(&super::subreflex::SubReflex::default()).unwrap().len());
     let mut bytes = b"STORMSAV".to_vec();
     bytes.extend_from_slice(&39u32.to_le_bytes());
     bytes.extend_from_slice(&lz4_flex::compress_prepend_size(&raw));

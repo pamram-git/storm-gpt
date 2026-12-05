@@ -663,6 +663,15 @@ function Doctrine() {
       <select value=${['inherit', 'on', 'off'][c]} onChange=${(e) => setTac(k, e.target.value)}>
         <option value="inherit">${t('tac.default_on')}</option><option value="on">${t('tac.on')}</option><option value="off">${t('tac.off')}</option></select></label>`;
   };
+  // Point 26.14: depth reflex of the side's submarines (default: on); a submarine's own setting
+  // (unit card) wins, and a depth order switches it off for that submarine.
+  const setSub = (on) => invoke('sim_sub_reflex', { seq: 0, scope: 'side', id: 0, on }).catch((e) => report('doctrine', e));
+  const subrow = () => {
+    const c = v.sub_reflex || 0;
+    return html`<label class=${c ? 'own' : ''} title=${t('sub.reflex_hint')}><span>${t('sub.reflex')}</span>
+      <select value=${['inherit', 'on', 'off'][c]} onChange=${(e) => setSub(e.target.value)}>
+        <option value="inherit">${t('tac.default_on')}</option><option value="on">${t('tac.on')}</option><option value="off">${t('tac.off')}</option></select></label>`;
+  };
   // Point 26.12: air logistics of the side (default: loadout and refuelling on, relief off); a
   // mission's own setting (Missions window) wins.
   const setAl = (option, on) => invoke('sim_air_logistics', { seq: 0, scope: 'side', id: 0, option, on }).catch((e) => report('doctrine', e));
@@ -687,6 +696,8 @@ function Doctrine() {
     <div class="lab sect">${t('tac.title')}</div>
     <div class="note">${t('tac.note')}</div>
     <div class="ddom">${AIR_TACTICS.map(tacrow)}</div>
+    <div class="lab sect">${t('sub.title')}</div>
+    <div class="ddom">${subrow()}</div>
     <div class="lab sect">${t('al.title')}</div>
     <div class="note">${t('al.note')}</div>
     <div class="ddom">${AIR_LOG.map(alrow)}</div>
@@ -2878,6 +2889,13 @@ async function refreshCard() {
       roe += `<div class="lab">${t('tac.title')}</div><div class="domroe airtac">${AIR_TACTICS.map(([k, l], i) => `<label class="${u.air_tactics_own[i] ? 'own' : ''}" title="${esc(t(`${l}_hint`))}"><span>${t(l)}</span><b>${t(u.air_tactics[i] ? 'tac.is_on' : 'tac.is_off')}</b>`
         + `<select data-airtac="${k}" aria-label="${t(l)}">${opts(u.air_tactics_own[i])}</select></label>`).join('')}</div>`;
     }
+    // Point 26.14: depth reflex of a submarine (in force, and its own setting: inherit, on, off).
+    if (own && u.sub_reflex != null) {
+      const opts = (code) => [['inherit', 'doc.inherit', 0], ['on', 'tac.on', 1], ['off', 'tac.off', 2]]
+        .map(([k, l, c]) => `<option value="${k}" ${code === c ? 'selected' : ''}>${t(l)}</option>`).join('');
+      roe += `<div class="lab">${t('sub.title')}</div><div class="domroe airtac"><label class="${u.sub_reflex_own ? 'own' : ''}" title="${esc(t('sub.reflex_hint'))}"><span>${t('sub.reflex')}</span><b>${t(u.sub_reflex ? 'tac.is_on' : 'tac.is_off')}</b>`
+        + `<select data-subreflex="1" aria-label="${t('sub.reflex')}">${opts(u.sub_reflex_own)}</select></label></div>`;
+    }
     if (u.formation) row(t('card.formation'), `${esc(u.formation[1])} <button class="mini" data-selform="${u.formation[0]}">${t('btn.select')}</button>`);
     // Lot P9.3: the rest of the doctrine in force (mission, reflexes, automatic return).
     if (u.mission) row(t('card.mission'), esc(u.mission[1]));
@@ -3296,6 +3314,11 @@ function startCard() {
   });
   card.addEventListener('change', (ev) => {
     const r = ev.target;
+    if (r.matches('select[data-subreflex]')) {
+      const id = ST.ui.selected[0];
+      if (id != null) invoke('sim_sub_reflex', { seq: 0, scope: 'unit', id, on: r.value }).then(() => refreshCard()).catch((e) => report('tactics', e));
+      return;
+    }
     if (r.matches('select[data-airtac]')) {
       const id = ST.ui.selected[0];
       if (id != null) invoke('sim_air_tactic', { seq: 0, scope: 'unit', id, tactic: r.dataset.airtac, on: r.value }).then(() => refreshCard()).catch((e) => report('tactics', e));

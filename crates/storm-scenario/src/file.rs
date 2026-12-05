@@ -141,6 +141,20 @@ pub struct ScenarioFile {
     /// Air logistics (point 7.4, IA2.4): choice of the loadout, continuous patrols, refuelling.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub air_logistics: Vec<AirLogisticsFileSpec>,
+    /// Depth reflex of the submarines (point 26.14), by side or unit.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sub_reflex: Vec<SubReflexFileSpec>,
+}
+
+/// One line of the submarines' depth reflex (point 26.14): for a side, or a unit of it when
+/// `unit` names one, `depth` on (`true`) or off (`false`); without a line the reflex is on.
+#[derive(Debug, Default, Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct SubReflexFileSpec {
+    pub side: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unit: Option<String>,
+    pub depth: bool,
 }
 
 /// One line of air logistics (point 7.4, IA2.4) for a side, each behaviour on (`true`) or off
@@ -1598,6 +1612,16 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         for (k, v) in [(a::CRANK, at.crank), (a::NOTCH, at.notch), (a::EMCON, at.emcon), (a::PROFILE, at.profile)] {
             if let Some(on) = v { e.schedule(Tick(0), Command::SetAirTactic { side, unit, tactic: k as u8, on: Some(on) }); }
         }
+    }
+    // Point 26.14: depth reflex of the submarines, applied at the start.
+    for sr in &f.sub_reflex {
+        let side = match sr.side.as_str() { "blue" | "bleu" => 0u8, "red" | "rouge" => 1u8, s => return Err(format!("sub_reflex: unknown side {s:?}")) };
+        let unit = match &sr.unit {
+            Some(n) => Some(by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("sub_reflex: no unit named {n:?}"))?),
+            None => None,
+        };
+        if let Some(id) = unit && e.unit(id).is_some_and(|u| u.side != side) { return Err(format!("sub_reflex: unit {:?} is not of side {}", sr.unit, sr.side)); }
+        e.schedule(Tick(0), Command::SetSubReflex { side, unit, on: Some(sr.depth) });
     }
     // Point 7.4 (IA2.4): air logistics of the sides, applied at the start.
     for al in &f.air_logistics {
