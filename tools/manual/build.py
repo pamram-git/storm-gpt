@@ -114,6 +114,10 @@ def build(vol, out, date, lang="fr"):
     src = source(vol, lang)
     imgs = ROOT / "docs/manuel" / vol  # pictures are shared by both languages
     files = sorted(src.glob("*.md"), key=order)
+    if lang != "fr" and files:
+        # A chapter not yet translated is taken from the French volume, so that no chapter is missing.
+        have = {f.name for f in files}
+        files = sorted(files + [f for f in source(vol, "fr").glob("*.md") if f.name not in have], key=order)
     if not files:
         sys.exit(f"no sources in {src}")
     md = markdown.Markdown(extensions=["tables", "fenced_code", "attr_list", "md_in_html", "toc", "sane_lists"],
