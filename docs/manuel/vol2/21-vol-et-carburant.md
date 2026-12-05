@@ -1,0 +1,204 @@
+## 2.1 Vol et carburant
+
+### 2.1.1 Le modèle de vol des avions
+
+Chaque type d'avion reçoit, au chargement du scénario, un modèle de vol construit à partir de ses données de la base : masse à vide, carburant interne, facteur de charge maximal, poussée du réacteur et tables de performance. Ces tables donnent, par tranche d'altitude, quatre régimes : **attente** (vitesse de moindre traînée), **croisière**, **plein gaz sec** et, pour les avions qui en disposent, **postcombustion** (ou puissance de secours), chacun avec sa vitesse et son débit de carburant.
+
+Le moteur en tire, pour chaque tranche d'altitude, une loi de traînée en deux termes :
+
+- une **traînée de frottement**, qui croît comme le carré de la vitesse et la densité de l'air ;
+- une **traînée induite**, due à la portance, qui croît avec le carré du facteur de charge et le carré de la masse, et décroît quand la vitesse augmente.
+
+Le calage est fait pour qu'un vol stabilisé reproduise exactement les tables : à la vitesse de croisière et en palier, l'avion brûle exactement le débit de croisière de la base. Toute manœuvre (accélérer, monter, virer serré) demande une poussée supplémentaire, que le modèle paie en carburant.
+
+:::fiche Poussée disponible et altitude
+**Déclenchement** : permanent, à chaque pas de calcul (dix fois par seconde).
+**Ce que fait l'unité** : la poussée maximale des réacteurs décroît avec la densité de l'air ; le moteur la recalcule selon l'altitude réelle de l'avion, entre les tranches de la base.
+**Valeurs** : poussée disponible rapportée au niveau de la mer (atmosphère type) :
+
+| Altitude | Densité de l'air | Poussée disponible |
+|---|---|---|
+| 0 m | 1,225 kg/m³ | 100 % |
+| 3 000 m | 0,909 kg/m³ | 81 % |
+| 6 000 m | 0,660 kg/m³ | 65 % |
+| 9 000 m | 0,466 kg/m³ | 51 % |
+| 11 000 m | 0,364 kg/m³ | 43 % |
+| 13 000 m | 0,265 kg/m³ | 34 % |
+
+Sans donnée de poussée (turbopropulseurs, moteurs à pistons), le moteur suppose un rapport poussée/poids de 0,3 à pleine charge (valeur de jeu).
+**Réglage** : automatique.
+**IA** : identique pour l'IA.
+**Journal** : aucun.
+**Limites** : les tables de performance sont, pour la plupart des avions, des estimations reconstituées à partir de la poussée et de la consommation spécifique publiées.
+:::
+
+Exemple : un Rafale à 9 000 m ne dispose plus que d'environ la moitié de la poussée de ses M88 au niveau de la mer. Sa vitesse maximale y est pourtant plus élevée, car l'air est moins dense et freine moins ; en revanche, sa capacité à virer en soutenu et à remonter de l'énergie est bien plus faible qu'à basse altitude.
+
+:::fiche Vitesse commandée, régime et postcombustion
+**Déclenchement** : à chaque changement de vitesse commandée (ordre, mission, plan de vol, esquive).
+**Ce que fait l'unité** : l'avion accélère ou ralentit vers la vitesse commandée, bornée entre sa vitesse minimale et sa vitesse maximale à l'altitude du moment. Si la vitesse demandée dépasse de plus de 1 % la vitesse maximale à plein gaz sec, il allume la postcombustion. L'accélération est limitée à 0,5 g et par l'excédent de puissance.
+**Valeurs** :
+
+| Grandeur | Valeur |
+|---|---|
+| Vitesse minimale | 60 % de la vitesse d'attente de l'altitude |
+| Vitesse de décrochage (limite de portance en virage) | 50 % de la vitesse d'attente |
+| Accélération ou décélération maximale | 0,5 g |
+| Postcombustion | dès que la vitesse commandée dépasse de 1 % la vitesse plein gaz sec |
+
+**Réglage** : vitesse dans la fiche d'unité (Conduite), vitesse et régime de chaque branche du plan de vol (2.4). Un ordre « Arrêter » donné à un avion le met à sa vitesse d'attente : un avion ne fait pas de surplace.
+**IA** : identique.
+**Journal** : aucun.
+**Limites** : l'avion ne descend jamais sous sa vitesse minimale : s'il n'a plus l'énergie pour la tenir, il échange de l'altitude contre de la vitesse.
+:::
+
+:::attention
+La postcombustion coûte très cher. Avec les tables de la base, son débit vaut couramment trois à quatre fois celui du plein gaz sec. Elle multiplie aussi par environ 2,85 la distance à laquelle un capteur infrarouge vous détecte par l'arrière (voir 2.5.7).
+:::
+
+:::fiche Montée et descente
+**Déclenchement** : écart entre l'altitude commandée et l'altitude réelle.
+**Ce que fait l'unité** : la vitesse verticale demandée est proportionnelle à l'écart (5 % de l'écart par seconde), bornée entre une descente de 25 % de la vitesse et une montée de 60 % de la vitesse. La montée n'obtient que l'excédent de puissance qui reste une fois l'accélération demandée payée : la vitesse passe d'abord. Une descente rend son énergie à la vitesse. Quand on demande de ralentir et de monter à la fois, l'énergie libérée par le ralentissement va à la montée.
+**Valeurs** : 1 000 m sous l'altitude commandée, l'avion demande 50 m/s de montée ; à 250 m/s (486 kt), il ne descend pas à plus de 62 m/s. Au plafond, la montée s'arrête.
+**Réglage** : altitude dans la fiche d'unité, altitude de la mission, altitude de chaque branche du plan de vol.
+**IA** : identique.
+**Journal** : aucun.
+**Limites** : sans carburant, la poussée tombe à zéro et l'avion plane en descendant d'au moins 5 % de sa vitesse par seconde.
+:::
+
+:::fiche Plafond
+**Déclenchement** : altitude commandée au-dessus du plafond du modèle.
+**Ce que fait l'unité** : l'avion monte jusqu'au plafond et s'y tient.
+**Valeurs** : le plafond du modèle est la plus haute altitude couverte par les tables de performance, au minimum 6 000 m pour un avion et 3 000 m pour un hélicoptère. Il peut différer du plafond publié.
+**Réglage** : automatique.
+**IA** : identique.
+**Journal** : aucun.
+**Limites** : la poussée qui décroît avec l'altitude réduit de toute façon la montée bien avant le plafond.
+:::
+
+:::fiche Virage
+**Déclenchement** : écart entre le cap commandé et le cap réel.
+**Ce que fait l'unité** : le taux de virage demandé est proportionnel à l'écart de cap ; il est limité par trois plafonds : le facteur de charge que le pilote accepte, le facteur de charge structural de l'avion (donnée de la base) et la portance (le facteur de charge ne peut dépasser le carré du rapport entre la vitesse et la vitesse de décrochage). En navigation, le virage est en outre limité à ce que la poussée plein gaz sec soutient, pour que l'avion ne perde pas sa vitesse. Virer augmente la traînée induite, donc la consommation.
+**Valeurs** :
+
+| Situation | Facteur de charge accepté |
+|---|---|
+| Navigation (routes, patrouilles, retour) | 2,5 g (inclinaison d'environ 66°), dans la limite de ce que la poussée sèche soutient |
+| Tactiques aériennes (crank, notch) | 4 g |
+| Esquive d'un missile | facteur de charge structural de l'avion (9 g pour un Rafale ou un F-16, donnée de la base) |
+
+Taux de virage correspondants à 250 m/s : 5,1°/s à 2,5 g, 8,7°/s à 4 g, 20,1°/s à 9 g. À 150 m/s et 2,5 g : 8,6°/s.
+**Réglage** : automatique.
+**IA** : identique.
+**Journal** : aucun.
+**Limites** : en esquive, le virage n'est pas limité à la poussée : l'avion perd de la vitesse comme un vrai chasseur en virage serré. Le facteur de charge structural, faute de donnée publiée, vaut 8 pour un chasseur, 7 pour un avion d'attaque ou d'entraînement, 3 pour un bombardier ou un hélicoptère, 2,5 pour les autres (valeurs de jeu).
+:::
+
+:::fiche Vent
+**Déclenchement** : permanent.
+**Ce que fait l'unité** : le vent de l'altitude de l'avion, tiré du champ météorologique du scénario, est ajouté à sa vitesse propre pour donner sa route et sa vitesse sol. Pour rejoindre un point, l'avion corrige son cap de la dérive due au vent traversier.
+**Valeurs** : la correction de dérive est plafonnée (vent traversier au plus 90 % de la vitesse propre).
+**Réglage** : météo du scénario.
+**IA** : identique.
+**Journal** : aucun.
+**Limites** : le niveau de retour (bingo) ne lit pas le vent réel ; il ajoute une marge forfaitaire de 15 % (voir plus bas). Un fort vent de face au retour peut donc entamer la réserve.
+:::
+
+### 2.1.2 Carburant
+
+Le débit instantané est interpolé dans les tables de la base selon la poussée réellement demandée : en vol stabilisé, il vaut le débit de la table ; en accélération, en montée ou en virage, il croît avec la poussée supplémentaire ; moteur au ralenti en descente, il tombe à 30 % du débit d'attente. La masse diminue à mesure que le carburant est brûlé, ce qui réduit la traînée induite.
+
+:::fiche Niveau de retour (bingo)
+**Déclenchement** : recalculé à chaque seconde pour tout avion qui a une base de rattachement.
+**Ce que fait l'unité** : dès que son carburant ne couvre plus que le trajet de retour, l'avion rentre à sa base, quoi qu'il fasse : patrouille, transit, attente au-dessus d'un objectif, ordre du joueur. Une esquive en cours est menée à son terme d'abord. Un avion qui rejoint un ravitailleur ou se ravitaille ne rentre pas à son bingo : c'est la logistique aérienne qui le renvoie si le ravitaillement échoue (2.6).
+**Valeurs** : bingo = carburant pour parcourir la distance orthodromique jusqu'à la base à la vitesse de croisière de l'altitude du moment, majoré de 15 % (vent, descente, approche), plus une réserve de 10 % des réservoirs. Un avion en mission est renvoyé un peu plus tôt, à 1,05 fois son bingo.
+**Réglage** : automatique. La fiche d'unité affiche le seuil : « Retour à la base : automatique au bingo ({0} kg) », ou « impossible : aucune base de rattachement ». L'arrêt automatique « carburant au seuil » (menu Temps › Arrêts automatiques) met la partie en pause : « {0} au seuil carburant ».
+**IA** : identique.
+**Journal** : fenêtre Raisonnement de l'unité : « Rentre à sa base : carburant au seuil de retour (bingo). »
+**Limites** : le calcul se fait à l'altitude du moment ; un avion qui rentre de très basse altitude monte ensuite à son altitude de croisière (voir ci-dessous) et consomme alors moins que l'estimation, ce qui joue en sa faveur.
+:::
+
+Exemple chiffré (valeurs d'illustration) : un chasseur emportant 4 700 kg de carburant interne patrouille à 400 km de sa base. À son altitude, sa croisière est de 230 m/s pour 0,8 kg/s. Le trajet dure 400 000 / 230 ≈ 1 740 s, soit 1 390 kg ; avec la marge de 15 % : 1 600 kg ; avec la réserve de 10 % (470 kg) : bingo ≈ 2 070 kg. En mission, il quitte la station vers 2 170 kg.
+
+:::fiche Retour à la base
+**Déclenchement** : bingo, ordre « Retour à la base », fin de mission, munitions épuisées, avion endommagé.
+**Ce que fait l'unité** : il vole vers sa base à sa vitesse de croisière. Un avion à réaction à plus de 100 km de sa base monte à son altitude de croisière, où il consomme deux à trois fois moins qu'au ras de l'eau. Dans les 60 derniers kilomètres, il descend progressivement vers sa base. Arrivé à 2 km, il est posé et sa remise en œuvre commence (2.2).
+**Valeurs** :
+
+| Grandeur | Valeur |
+|---|---|
+| Altitude de retour (avion à réaction à plus de 100 km) | 80 % du plafond du modèle, au plus 9 000 m |
+| Altitude maximale en approche | altitude de la base + 300 m + 5 % de la distance restante (3 300 m à 60 km, 1 300 m à 20 km) |
+| Distance de posé | 2 km |
+
+**Réglage** : ordre « Retour à la base » ; automatique dans les autres cas.
+**IA** : identique.
+**Journal** : tâche affichée « retour à la base » ; Journal des engagements « endommagé, mission avortée » quand le retour suit un coup reçu.
+**Limites** : pas de circuit d'approche ni de file d'attente sur une piste terrestre ; plusieurs avions peuvent se poser ensemble.
+:::
+
+:::fiche Avion sans ordre en vol
+**Déclenchement** : un avion en vol n'a plus de tâche (fin de transit sans mission, ordre « Arrêter »).
+**Ce que fait l'unité** : il tourne sur place à sa vitesse d'attente, en virage de navigation permanent (une orbite de quelques kilomètres), jusqu'à son bingo. Un avion envoyé sur un point reprend, après une esquive, son transit vers ce point.
+**Valeurs** : vitesse d'attente de l'altitude.
+**Réglage** : automatique.
+**IA** : l'IA renvoie à leur base les avions qu'elle n'emploie pas.
+**Journal** : tâche « en attente ».
+**Limites** : aucune.
+:::
+
+### 2.1.3 Hélicoptères
+
+Les voilures tournantes ont un modèle plus simple, fondé sur les vitesses et les débits de la base.
+
+:::fiche Vol des hélicoptères
+**Déclenchement** : permanent.
+**Ce que fait l'unité** : l'hélicoptère accélère ou ralentit vers la vitesse commandée et peut tenir le vol stationnaire (vitesse nulle). Il vire vite à basse vitesse (rotation sur place) et au taux standard au-delà. Sa vitesse verticale est proportionnelle à l'écart d'altitude. Son débit est interpolé selon la vitesse ; en stationnaire, il brûle 110 % du débit d'attente.
+**Valeurs** :
+
+| Grandeur | Valeur |
+|---|---|
+| Accélération maximale | 2,5 m/s² |
+| Taux de virage sous 30 m/s | 15°/s |
+| Taux de virage au-delà de 30 m/s | 3°/s (taux standard) |
+| Vitesse verticale maximale | 8 m/s |
+| Débit en stationnaire | 110 % du débit d'attente |
+| Panne sèche | descente à 10 m/s |
+
+**Réglage** : comme pour un avion ; « Arrêter » met l'hélicoptère en stationnaire.
+**IA** : identique ; l'IA garde en vol les hélicoptères à sonar trempé employés autour de ses navires.
+**Journal** : aucun.
+**Limites** : pas d'autorotation, pas d'effet de sol, pas de limite de masse en stationnaire selon l'altitude et la température. Les hélicoptères ne montent pas à une altitude de croisière pour rentrer.
+:::
+
+### 2.1.4 Drones
+
+Les drones volent avec le même modèle que les avions et hélicoptères de leur catégorie. Deux particularités les distinguent.
+
+:::fiche Drones à batterie
+**Déclenchement** : drone dont la base ne donne qu'une propulsion électrique.
+**Ce que fait l'unité** : sa réserve est l'énergie de sa batterie et non une masse de carburant ; sa masse reste celle du décollage tout le vol. Son niveau de retour se calcule comme un bingo carburant, en énergie.
+**Valeurs** : réserve de 10 % de la batterie, marge de 15 %, comme pour le carburant.
+**Réglage** : automatique. L'arrêt automatique « batterie au seuil » signale : « {0} au seuil batterie ».
+**IA** : identique.
+**Journal** : Raisonnement de l'unité : « Rentre à sa base : batterie au seuil de retour (bingo). »
+**Limites** : pas d'effet du froid sur la batterie, pas de dégradation avec l'âge.
+:::
+
+:::fiche Liaison de l'opérateur
+**Déclenchement** : permanent, pour un drone qui ne porte pas de moyen de communication propre dans la base.
+**Ce que fait l'unité** : le drone est relié à son camp par la liaison de son opérateur. Tant qu'elle tient, il reçoit les ordres et transmet ce qu'il voit à l'image tactique du camp. Hors de portée, il garde sa dernière tâche, ses ordres restent en attente et sa détection ne parvient plus au camp.
+**Valeurs** :
+
+| Liaison | Portée | Conditions |
+|---|---|---|
+| Liaison radio de l'opérateur | 300 km | vue directe d'une unité amie dotée d'un moyen de réseau ; brouillable |
+| Radio de pilotage d'un drone FPV | 10 km | vue directe ; brouillable ; émetteur faible (1 W) |
+| Fibre optique | longueur de la bobine (10 km faute de donnée) | pas de vue directe nécessaire ; ni brouillable ni interceptable |
+| Liaison par satellite (commerciale ou militaire) | sans limite de distance | passe par la station de contrôle ; la liaison militaire exige la couverture d'un satellite de communication du camp |
+
+**Réglage** : automatique ; les brouilleurs adverses et les vôtres agissent sur ces liaisons.
+**IA** : l'IA n'engage pas un drone dont la liaison satellite est coupée, écarte ses drones d'une zone où le brouillage du positionnement par satellite est connu, et éteint ses propres brouilleurs quand ses drones opèrent à proximité sans menace aérienne.
+**Journal** : fiche d'unité, rubrique Réseau ; Raisonnement de l'unité pour les ordres en attente.
+**Limites** : un drone qui perd sa liaison ne suit aucune procédure de perte de liaison (retour automatique, attente) : il poursuit sa tâche jusqu'à son bingo. Un drone à fibre n'est pas physiquement retenu par sa bobine : au-delà, il perd seulement la liaison.
+:::
