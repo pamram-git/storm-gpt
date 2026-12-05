@@ -42,6 +42,24 @@ pub struct DoctrineParams {
     /// minutes after the farthest aircraft could be there (0: no time on target chosen).
     #[serde(default)]
     pub package_tot_margin_min: f64,
+    /// Point 7.2: air tactics of the side's crews (crank, notch, emission control by threat,
+    /// attack profile), all on unless the doctrine switches one off; the commander sets the side's
+    /// options at its first call (`Command::SetAirTactic`).
+    #[serde(default = "yes")]
+    pub crank: bool,
+    #[serde(default = "yes")]
+    pub notch: bool,
+    #[serde(default = "yes")]
+    pub emcon_threat: bool,
+    #[serde(default = "yes")]
+    pub attack_profile: bool,
+}
+
+fn yes() -> bool { true }
+
+impl DoctrineParams {
+    /// Air tactics of the doctrine, in the order of `storm_core::engine::airtactics::NAMES`.
+    pub fn air_tactics(&self) -> [bool; storm_core::engine::airtactics::TACTICS] { [self.crank, self.notch, self.emcon_threat, self.attack_profile] }
 }
 
 const NATO: &str = include_str!("../../../data/doctrines/otan.toml");

@@ -135,6 +135,31 @@ pub struct ScenarioFile {
     /// Weapon employment doctrine (point 7.1): rounds per target and firing distance by domain.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub weapon_doctrine: Vec<WeaponDoctrineFileSpec>,
+    /// Air tactics (point 7.2): crank, notch, emission control by threat, attack profile.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub air_tactics: Vec<AirTacticsFileSpec>,
+}
+
+/// One line of air tactics (point 7.2): for a side, or a unit of it when `unit` names one, each
+/// behaviour on (`true`) or off (`false`); a missing one keeps what the side (or the default: all
+/// on) says. `crank`: turn after firing to keep the target at the edge of the radar while the
+/// missile needs it; `notch`: beam the radar that guides a missile on the aircraft; `emcon`:
+/// radars off within a known threat when not needed, on to fire; `profile`: low-level ingress,
+/// detour around known air defences and pop-up of the strikes.
+#[derive(Debug, Default, Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct AirTacticsFileSpec {
+    pub side: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unit: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub crank: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notch: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub emcon: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub profile: Option<bool>,
 }
 
 /// One line of weapon employment doctrine (point 7.1, 03/12/2026): for a side, or a unit of it
@@ -1485,6 +1510,19 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         if range_pct != 0 && !(lo..=hi).contains(&range_pct) { return Err(format!("weapon_doctrine: range_pct {range_pct} ({lo} to {hi})")); }
         if let Some(id) = unit && e.unit(id).is_some_and(|u| u.side != side) { return Err(format!("weapon_doctrine: unit {:?} is not of side {}", wd.unit, wd.side)); }
         e.schedule(Tick(0), Command::SetWeaponDoctrine { side, unit, domain, rounds, range_pct });
+    }
+    // Point 7.2: air tactics, applied at the start.
+    for at in &f.air_tactics {
+        let side = match at.side.as_str() { "blue" | "bleu" => 0u8, "red" | "rouge" => 1u8, s => return Err(format!("air_tactics: unknown side {s:?}")) };
+        let unit = match &at.unit {
+            Some(n) => Some(by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("air_tactics: no unit named {n:?}"))?),
+            None => None,
+        };
+        if let Some(id) = unit && e.unit(id).is_some_and(|u| u.side != side) { return Err(format!("air_tactics: unit {:?} is not of side {}", at.unit, at.side)); }
+        use storm_core::engine::airtactics as a;
+        for (k, v) in [(a::CRANK, at.crank), (a::NOTCH, at.notch), (a::EMCON, at.emcon), (a::PROFILE, at.profile)] {
+            if let Some(on) = v { e.schedule(Tick(0), Command::SetAirTactic { side, unit, tactic: k as u8, on: Some(on) }); }
+        }
     }
     for pt in &f.planned_target {
         let side = match pt.side.as_str() { "blue" | "bleu" => 0, "red" | "rouge" => 1, s => return Err(format!("planned_target: unknown side {s:?}")) };

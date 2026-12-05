@@ -116,6 +116,13 @@ impl Commander for Brain {
             if self.cfg.profile != Profile::Cautious {
                 th.orders.push(storm_core::engine::Command::SetSideRoe { side: self.side, level: storm_core::engine::weapons::RoeLevel::Free });
             }
+            // Point 7.2: air tactics the doctrine switches off (the engine has them all on).
+            use storm_core::engine::airtactics as at;
+            for (k, on) in tu.d.air_tactics().into_iter().enumerate() {
+                if on == at::DEFAULTS[k] { continue; }
+                th.orders.push(storm_core::engine::Command::SetAirTactic { side: self.side, unit: None, tactic: k as u8, on: Some(on) });
+                th.decisions.push((Level::Theatre, msg("ai.air_tactic_off", &[&format!("~air.tactic.{}", at::NAMES[k])])));
+            }
         }
         self.calls += 1;
         self.memory.update(view);
