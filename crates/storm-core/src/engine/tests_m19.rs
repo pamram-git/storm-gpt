@@ -27,7 +27,7 @@ fn the_interface_reads_the_offload_of_a_tanker_the_catalog_and_the_mission_optio
     // Catalog of a platform, empty for one without.
     assert!(e.loadout_catalog(1).is_empty());
     let l = Launcher { weapon: 0, ready: 2, capacity: 2, reserve: 0, cycle: 100, reload: 100, arcs: u16::MAX, next: Tick(0), loading: None, salvo: None };
-    e.set_loadout_catalog(1, vec![LoadoutDef { key: "a".into(), name: "A".into(), launchers: vec![l.clone()] }, LoadoutDef { key: "b".into(), name: "B".into(), launchers: vec![l] }]);
+    e.set_loadout_catalog(1, vec![LoadoutDef { key: "a".into(), name: "A".into(), launchers: vec![l] }, LoadoutDef { key: "b".into(), name: "B".into(), launchers: vec![l] }]);
     assert_eq!(e.loadout_catalog(1).iter().map(|d| d.key.as_str()).collect::<Vec<_>>(), ["a", "b"]);
     assert!(e.loadout_catalog(7).is_empty());
     // Mission options and imposed configuration, as the interface sets and reads them.
