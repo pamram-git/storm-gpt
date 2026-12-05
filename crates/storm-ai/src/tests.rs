@@ -25,10 +25,12 @@ fn takes_command_and_survives_a_save() {
     let mut e = small_world();
     attach(&mut e, 1, Config::parse("russie", "agressif", "expert").unwrap());
     e.run_until(Tick(100 * 30));
-    // Point 7.4: the doctrine's continuous patrols, off in the engine by default, switched on.
-    assert_eq!(e.decisions().len(), 2);
+    // Point 7.4: the doctrine's continuous patrols, off in the engine by default, switched on,
+    // and (point 26.11) the relief from the base.
+    assert_eq!(e.decisions().len(), 3, "{:?}", e.decisions());
     assert_eq!(e.decisions()[0].text, "@ai.take_command|3|~ai.doctrine.russia|~ai.profile.aggressive|~ai.difficulty.expert");
     assert_eq!(e.decisions()[1].text, "@ai.air_logistics_on|~air.log.relief");
+    assert_eq!(e.decisions()[2].text, "@ai.air_logistics_on|~air.log.relief_pool");
     let snap = storm_core::engine::save::Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap();
     let mut r = Engine::from_snapshot(&snap).unwrap();
     assert_eq!(r.ai_sides(), vec![1]);
