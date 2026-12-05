@@ -24,7 +24,7 @@ VOLUMES = {
     "vol4": ("Création de scénarios", "Volume 4 · Éditeur et fichier de scénario"),
 }
 # Picture shown at the head of a chapter, by the first digit(s) of the file name.
-OPENERS = {"2": "air.webp", "3": "mer.webp"}
+OPENERS = {"2": "air.webp", "3": "mer.webp", "4": "terre.webp", "5": "ge.webp", "7": "espace.webp", "8": "cmd.webp", "9": "geo.webp"}
 MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
           "septembre", "octobre", "novembre", "décembre"]
 
