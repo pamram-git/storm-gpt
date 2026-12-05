@@ -105,7 +105,7 @@ def build(vol, out, date):
         "{{title}}": title, "{{subtitle}}": subtitle, "{{date}}": date,
         "{{nav}}": "".join(nav), "{{body}}": "\n".join(parts),
         "{{banner}}": b64(HERE / "assets/banner.webp", "image/webp"),
-        "{{logo}}": b64(HERE / "assets/logo-metal.svg", "image/svg+xml"),
+        "{{logo}}": b64(HERE / "assets/logo-engine.svg", "image/svg+xml"),
         "{{f_reg}}": b64(FONTS / "IBMPlexSansCondensed-Regular.woff2", "font/woff2"),
         "{{f_semi}}": b64(FONTS / "IBMPlexSansCondensed-SemiBold.woff2", "font/woff2"),
         "{{f_disp}}": b64(FONTS / "michroma-400.woff2", "font/woff2"),
@@ -198,7 +198,7 @@ footer{margin-top:60px;padding-top:14px;border-top:1px solid var(--line);font-si
 <div class="banner" style="background-image:url({{banner}})">
 <div class="ticks"></div><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
 <div class="geo">54°42′N 020°30′E<br>THEATER BALTIC / KALININGRAD</div>
-<div class="t"><img src="{{logo}}" alt="STORM"><h1>{{title}}</h1><p>{{subtitle}}</p></div>
+<div class="t"><img src="{{logo}}" alt="STORM ENGINE"><h1>{{title}}</h1><p>{{subtitle}}</p></div>
 </div>
 <div class="meta"><span>STORM · Simulation of Theater Operations, Realistic &amp; Multidomains · {{date}}</span><button id="th" type="button">Thème clair</button></div>
 </header>
