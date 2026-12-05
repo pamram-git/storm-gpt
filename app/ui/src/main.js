@@ -2820,7 +2820,7 @@ async function orderModel(map, point, lngLat, hit) {
     ...(mines.length ? [{ icon: '⁘', label: t('rad.mines'), sub: mines }] : []),
     ...(dip ? [dip] : []),
     { icon: '➤', label: ids.length ? t('rad.go_n', ids.length) : t('rad.go'), disabled: !ids.length, run: () => SIM.moveSelection(lngLat) },
-    { icon: '⚑', label: t('rad.new_mission'), sub: ['air_patrol', 'sweep', 'strike', 'recon', 'sea_patrol', 'asw_patrol', 'ground_attack', 'ground_defend'].map((k) => ({ label: t(`mk.${k}`), run: () => missionHere(k, lngLat, ids) })) },
+    { icon: '⚑', label: t('rad.new_mission'), sub: ['air_patrol', 'sweep', 'strike', 'aew', 'tanker', 'recon', 'sea_patrol', 'asw_patrol', 'ground_attack', 'ground_defend'].map((k) => ({ label: t(`mk.${k}`), run: () => missionHere(k, lngLat, ids) })) },
     { icon: '≈', label: t('rad.point'), run: () => pointInfo(map, lngLat) },
     { icon: '◎', label: t('rad.centre'), run: () => map.flyTo({ center: [lngLat.lng, lngLat.lat], duration: 500 }) },
   ] };

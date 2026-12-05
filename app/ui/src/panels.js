@@ -273,7 +273,7 @@ function Todo() {
 }
 
 // ---- Missions and objectives of the player (lot P9.4) -------------------------------------------
-const MISSION_KINDS = [['air_patrol', 'air'], ['sweep', 'air'], ['strike', 'air'], ['sead', 'air'], ['escort', 'air'], ['recon', 'any'],
+const MISSION_KINDS = [['air_patrol', 'air'], ['sweep', 'air'], ['strike', 'air'], ['sead', 'air'], ['escort', 'air'], ['aew', 'air'], ['tanker', 'air'], ['recon', 'any'],
   ['sea_patrol', 'sea'], ['asw_patrol', 'sea'], ['ground_attack', 'ground'], ['ground_defend', 'ground'], ['ground_delay', 'ground'], ['resupply', 'log']];
 // Lot P9.4: objectives the player defines (zone ones are drawn on the map).
 const PLAYER_OBJ_KINDS = [['hold', true], ['take', true], ['deny', true], ['destroy', true], ['protect', false], ['endure', false]];
@@ -353,7 +353,29 @@ function fmtHm(tick) {
 }
 /** A lateness or a delay in ticks: "3 min 20 s". */
 const fmtLate = (tk) => { const s = Math.round(tk / 100); return s >= 60 ? `${Math.floor(s / 60)} min ${p2(s % 60)} s` : `${s} s`; };
-const AIR_MK = /^mk\.(air_patrol|sweep|strike|sead|escort|recon)$/;
+const AIR_MK = /^mk\.(air_patrol|sweep|strike|sead|escort|recon|aew|tanker)$/;
+
+// Point 26.12: air logistics options (engine names, dictionary keys, default), in the engine's order.
+const AIR_LOG = [['loadout', 'al.loadout', true], ['relief', 'al.relief', false], ['aar', 'al.aar', true]];
+
+/** Point 26.12: air logistics of one of the player's missions: options inherit/on/off with the
+ *  state in force, and the published configuration imposed per platform of its aircraft. */
+function AirLogEdit({ m }) {
+  const a = m.airlog;
+  const [msg, setMsg] = useState('');
+  const setOpt = (option, on) => invoke('sim_air_logistics', { seq: 0, scope: 'mission', id: m.id, option, on }).then(() => setMsg(t('al.applied', m.name))).catch((e) => setMsg(String(e)));
+  const setLo = (platform, v) => invoke('sim_mission_loadout', { seq: 0, id: m.id, platform, loadout: v === '' ? null : Number(v) }).then(() => setMsg(t('al.applied', m.name))).catch((e) => setMsg(String(e)));
+  const opts = AIR_LOG.map((x, i) => [x, i]).filter(([[k]]) => k !== 'relief' || a.standing);
+  return html`<div class="airlog"><div class="lab">${t('al.title')}</div>
+    <div class="ddom">${opts.map(([[k, l], i]) => html`<label class=${a.own[i] ? 'own' : ''} title=${t(`${l}_hint`)}><span>${t(l)}</span><b>${t(a.on[i] ? 'tac.is_on' : 'tac.is_off')}</b>
+      <select value=${['inherit', 'on', 'off'][a.own[i]]} onChange=${(e) => setOpt(k, e.target.value)}>
+        <option value="inherit">${t('al.inherit')}</option><option value="on">${t('tac.on')}</option><option value="off">${t('tac.off')}</option></select></label>`)}</div>
+    ${a.platforms.length ? html`<div class="lab">${t('al.imposed')}</div>${a.platforms.map((p) => html`<div class="row"><span class="k">${p.name}</span>
+      <select value=${p.imposed == null ? '' : String(p.imposed)} onChange=${(e) => setLo(p.platform, e.target.value)}>
+        <option value="">${t('al.free')}</option>${p.loadouts.map((n, i) => html`<option value=${String(i)}>${n}</option>`)}</select></div>`)}`
+      : html`<div class="row"><span class="hint">${t('al.no_catalog')}</span></div>`}
+    ${msg ? html`<div class="row"><span class="hint">${msg}</span></div>` : ''}</div>`;
+}
 
 /** Time picker in simulated time (point 7.14): date and time in the zone of the clock (Zulu or
  *  local, Options › Time), shown back as a date-time group; quick choices from now. Without a
@@ -453,7 +475,7 @@ function Missions() {
     tauri.event.emitTo('main', 'draw_mission', spec).catch((e) => report('draw', e));
   };
   // Escort (lot P9.4): no zone, it follows the aircraft of the mission it escorts.
-  const leads = v.missions.filter((m) => m.state === 'active' && m.lead == null && /^mk\.(air_patrol|sweep|strike|sead|recon)$/.test(m.kind));
+  const leads = v.missions.filter((m) => m.state === 'active' && m.lead == null && /^mk\.(air_patrol|sweep|strike|sead|recon|aew|tanker)$/.test(m.kind));
   const escort = async () => {
     const l = lead ?? (leads[0] && leads[0].id);
     if (l == null) return;
@@ -520,7 +542,7 @@ function Missions() {
     <div class="hd"><b>${t('panel.missions')}</b><span>${t('mission.phase', v.phase)}</span></div>
     <div class="newm">
       <div class="lab">${t('mission.new')}</div>
-      <div class="kinds">${MISSION_KINDS.map(([k]) => html`<button class=${kind === k ? 'on' : ''} onClick=${() => setKind(k)}>${t(`mk.${k}`)}</button>`)}</div>
+      <div class="kinds">${MISSION_KINDS.map(([k]) => html`<button class=${kind === k ? 'on' : ''} onClick=${() => { setKind(k); if (k === 'aew') setAlt(9000); }}>${t(`mk.${k}`)}</button>`)}</div>
       ${air ? html`<div class="row"><span class="k">${t('card.ordered_alt')}</span><span class="seg">${AIR_ALTS.map((a) => html`<button class=${alt === a ? 'on' : ''} onClick=${() => setAlt(a)}>${n0(a)}\u00a0m</button>`)}</span></div>` : ''}
       ${kind === 'strike' ? html`<div class="row"><span class="k">${t('mission.targets')}</span>
         <label><input type="checkbox" checked=${dom.surface} onChange=${(e) => setDom({ ...dom, surface: e.target.checked })} /> ${t('dom.surface')}</label>
@@ -551,6 +573,7 @@ function Missions() {
             <span class="cut fire"><button onClick=${() => invoke('sim_mission_cancel', { seq: 0, id: m.id }).catch((e) => report('cancel', e))}>${t('mission.cancel')}</button></span></div>` : ''}
           ${live(m) && m.strike && sel.some((id) => (v.launchers || []).includes(id)) ? html`<div class="row"><span class="hint">${t('sp.sel_launchers', sel.filter((id) => (v.launchers || []).includes(id)).length)}</span></div>` : ''}
           ${live(m) && m.plan && (m.strike || AIR_MK.test(m.kind)) ? html`<${StrikePlanEdit} key=${`sp${m.id}`} m=${m} v=${v} />` : ''}
+          ${live(m) && m.airlog ? html`<${AirLogEdit} key=${`al${m.id}`} m=${m} />` : ''}
           ${live(m) ? html`<${LinkEdit} key=${`lk${m.id}`} m=${m} all=${v.missions} groups=${v.groups} />` : ''}
         </div>` : ''}</div>`)
       : html`<div class="empty">${t('mission.none')}</div>`}
@@ -635,6 +658,15 @@ function Doctrine() {
       <select value=${['inherit', 'on', 'off'][c]} onChange=${(e) => setTac(k, e.target.value)}>
         <option value="inherit">${t('tac.default_on')}</option><option value="on">${t('tac.on')}</option><option value="off">${t('tac.off')}</option></select></label>`;
   };
+  // Point 26.12: air logistics of the side (default: loadout and refuelling on, relief off); a
+  // mission's own setting (Missions window) wins.
+  const setAl = (option, on) => invoke('sim_air_logistics', { seq: 0, scope: 'side', id: 0, option, on }).catch((e) => report('doctrine', e));
+  const alrow = ([k, l, def], i) => {
+    const c = (v.air_logistics || [])[i] || 0;
+    return html`<label class=${c ? 'own' : ''} title=${t(`${l}_hint`)}><span>${t(l)}</span>
+      <select value=${['inherit', 'on', 'off'][c]} onChange=${(e) => setAl(k, e.target.value)}>
+        <option value="inherit">${t(def ? 'tac.default_on' : 'al.default_off')}</option><option value="on">${t('tac.on')}</option><option value="off">${t('tac.off')}</option></select></label>`;
+  };
   const row = (scope, r) => html`<div class="drow" key=${`${scope}${r.id}`}><b>${r.name}</b><span class="n">${t('mission.units', r.units)}</span>
     <span class="seg">${DOC_LEVELS.map(([k, l]) => html`<button class=${(r.roe || 'roe.inherit') === (k === 'inherit' ? 'roe.inherit' : `roe.${k}`) ? 'on' : ''} onClick=${() => set(scope, r.id, k)}>${t(l)}</button>`)}</span></div>
     ${doms(scope, r.id, r.dom)}<div class="ddom">${emc(scope, r.id, r.emcon)}</div>`;
@@ -650,6 +682,9 @@ function Doctrine() {
     <div class="lab sect">${t('tac.title')}</div>
     <div class="note">${t('tac.note')}</div>
     <div class="ddom">${AIR_TACTICS.map(tacrow)}</div>
+    <div class="lab sect">${t('al.title')}</div>
+    <div class="note">${t('al.note')}</div>
+    <div class="ddom">${AIR_LOG.map(alrow)}</div>
     <div class="lab sect">${t('doc.missions')}</div>
     ${v.missions.length ? v.missions.map((r) => row('mission', r)) : html`<div class="empty">${t('mission.none')}</div>`}
     <div class="lab sect">${t('doc.formations')}</div>
@@ -1356,8 +1391,59 @@ function edGroups(d, change, sel) {
 
 const ED_TABS = [['general', 'ed.tab_general'], ['forces', 'ed.tab_forces'], ['map', 'ed.tab_map'], ['objectives', 'ed.tab_objectives'], ['missions', 'ed.tab_missions'], ['timeline', 'ed.tab_timeline'], ['command', 'ed.tab_command'], ['file', 'ed.tab_file']];
 const OBJ_KINDS = ['tenir', 'prendre', 'interdire', 'detruire', 'proteger', 'durer'];
-const MIS_KINDS = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression', 'patrouille-navale', 'anti-sous-marine', 'attaque', 'defense', 'freinage', 'reconnaissance', 'ravitaillement'];
-const MIS_AIR = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression'];
+const MIS_KINDS = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression', 'guet-aerien', 'ravitailleur', 'patrouille-navale', 'anti-sous-marine', 'attaque', 'defense', 'freinage', 'reconnaissance', 'ravitaillement'];
+const MIS_AIR = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression', 'guet-aerien', 'ravitailleur'];
+// Point 26.12: missions flying a racetrack that can be kept continuously (key `continuous`).
+const MIS_STANDING = ['patrouille-aerienne', 'cap', 'guet-aerien', 'aew', 'ravitailleur', 'tanker'];
+// Point 26.12: air logistics keys of a mission ([[mission]]) and of a side ([[air_logistics]]).
+const ED_AL_MISSION = [['auto_loadout', 'al.loadout'], ['continuous', 'al.relief'], ['refuel', 'al.aar']];
+const ED_AL_SIDE = [['loadout', 'al.loadout', true], ['relief', 'al.relief', false], ['aar', 'al.aar', true]];
+const triVal = (v) => (v === true ? 'true' : v === false ? 'false' : '');
+const triSet = (o, k, v) => { if (v === 'true') o[k] = true; else if (v === 'false') o[k] = false; else delete o[k]; };
+
+/** Point 26.12: air logistics keys of a mission in the editor (inherit / on / off) and the
+ *  published configuration it imposes (its key, among those of its aircraft's platforms). */
+function EdAirLog({ d, m, i, change }) {
+  const [choices, setChoices] = useState([]);
+  const labels = new Set(m.units || []);
+  const pfs = [...new Set((d.unit || []).filter((u) => sideOf(u.side) === sideOf(m.side) && (u.count > 1 ? Array.from({ length: u.count }, (_, k) => `${u.name} ${k + 1}`) : [u.name]).some((n) => labels.has(n))).map((u) => u.platform).filter(Boolean))];
+  const pkey = pfs.join('|');
+  useEffect(() => {
+    let gone = false;
+    Promise.all(pfs.map((p) => invoke('editor_loadouts', { platform: p }).catch(() => []))).then((ls) => {
+      if (gone) return;
+      const seen = new Map();
+      for (const l of ls.flat()) if (!seen.has(l.key)) seen.set(l.key, l.name);
+      setChoices([...seen]);
+    });
+    return () => { gone = true; };
+  }, [pkey]);
+  const standing = MIS_STANDING.includes(m.kind);
+  const tri = (k, l) => html`<label class="f" title=${t(`${l}_hint`)}><span>${t(l)}</span><select value=${triVal(m[k])} onChange=${(e) => change((x) => triSet(x.mission[i], k, e.target.value))}>
+    <option value="">${t('al.inherit')}</option><option value="true">${t('tac.on')}</option><option value="false">${t('tac.off')}</option></select></label>`;
+  const known = choices.some(([k]) => k === m.loadout);
+  return html`<div class="lab sect wide">${t('al.title')}</div>
+    ${ED_AL_MISSION.filter(([k]) => k !== 'continuous' || standing || m.continuous != null).map(([k, l]) => tri(k, l))}
+    <label class="f" title=${t('al.imposed_hint')}><span>${t('al.imposed')}</span><select value=${m.loadout || ''} onChange=${(e) => change((x) => { if (e.target.value) x.mission[i].loadout = e.target.value; else delete x.mission[i].loadout; })}>
+      <option value="">${t('al.free')}</option>${choices.map(([k, n]) => html`<option value=${k}>${n}</option>`)}${m.loadout && !known ? html`<option value=${m.loadout}>${m.loadout}</option>` : null}</select></label>`;
+}
+
+/** Point 26.12: air logistics of the two sides ([[air_logistics]]), in the Command tab. */
+function edSideAirLog(d, change) {
+  const of = (side) => (d.air_logistics || []).find((a) => sideOf(a.side) === side) || {};
+  const set = (side, k, v) => change((x) => {
+    x.air_logistics ||= [];
+    let a = x.air_logistics.find((y) => sideOf(y.side) === side);
+    if (!a) { a = { side: side ? 'red' : 'blue' }; x.air_logistics.push(a); }
+    triSet(a, k, v);
+    x.air_logistics = x.air_logistics.filter((y) => ED_AL_SIDE.some(([kk]) => y[kk] != null));
+    if (!x.air_logistics.length) delete x.air_logistics;
+  });
+  return html`<div class="lab sect">${t('al.title')}</div><p class="note">${t('al.note_editor')}</p>
+    ${[0, 1].map((side) => html`<div class="grid"><span class="f"><span>${t(side ? 'side.red' : 'side.blue')}</span></span>
+      ${ED_AL_SIDE.map(([k, l, def]) => html`<label class="f" title=${t(`${l}_hint`)}><span>${t(l)}</span><select value=${triVal(of(side)[k])} onChange=${(e) => set(side, k, e.target.value)}>
+        <option value="">${t(def ? 'tac.default_on' : 'al.default_off')}</option><option value="true">${t('tac.on')}</option><option value="false">${t('tac.off')}</option></select></label>`)}</div>`)}`;
+}
 const DOMS = ['air', 'surface', 'sous-marin', 'terre'];
 const r4 = (x) => Math.round(x * 1e4) / 1e4;
 const sideOf = (s) => (s === 'red' || s === 'rouge' ? 1 : 0);
@@ -2126,6 +2212,7 @@ function Editor() {
           ${nbr('ed.delay', m.delay_min || null, (v) => change((x) => { if (v > 0) x.mission[i].delay_min = v; else delete x.mission[i].delay_min; }))}
           ${edLinks(d, m, i, change, nbr, sel)}
           ${edPlan(m, i, change, nbr)}
+          ${MIS_AIR.includes(m.kind) || m.kind === 'reconnaissance' || ED_AL_MISSION.some(([k]) => m[k] != null) || m.loadout ? html`<${EdAirLog} key=${`eal${i}`} d=${d} m=${m} i=${i} change=${change} />` : null}
         </div>` : null}`;
     });
     body = html`<div class="lab sect">${t('ed.missions')}<button class="mini" onClick=${() => change((x) => { (x.mission ||= []).push({ side: 'blue', name: `M-${(x.mission || []).length + 1}`, kind: 'patrouille-aerienne', zone: null, units: [], domains: [] }); setOpen(`mission:${x.mission.length - 1}`); })}>${t('ed.add')}</button></div>
@@ -2148,7 +2235,8 @@ function Editor() {
       </div>`; })}
       <div class="lab sect">${t('ed.orders')}</div><div class="grid">
         ${sel('opt.delays', cmd.delays || 'none', [['none', t('opt.delays_none')], ['simplified', t('opt.delays_simplified')], ['realistic', t('opt.delays_realistic')]], (v) => change((x) => { x.command ||= []; if (!x.command.length) x.command.push({ side: 'blue' }); x.command[0].delays = v; }))}
-      </div><p class="note">${t('ed.command_note')}</p>`;
+      </div><p class="note">${t('ed.command_note')}</p>
+      ${edSideAirLog(d, change)}`;
   } else {
     const files = scen ? scen.entries.filter((e) => !e.builtin && e.summary) : [];
     body = html`<div class="grid">${txt('ed.file', doc.file, (v) => setDoc((x) => ({ ...x, file: v })), true)}</div>
@@ -2723,6 +2811,12 @@ async function refreshCard() {
     if (u.cargo_t != null) row(t('card.cargo'), `${n0(u.cargo_t)} t`);
     if (u.dipping != null) row(t('card.dipping'), t(u.dipping ? 'dip.lowered' : 'dip.raised'));
     if (u.laying != null) row(t('card.laying'), t('mines.count', u.laying));
+    // Point 26.12: air logistics of an aircraft (refuelling, relief, reserve) and a tanker's offload.
+    if (u.airlog) {
+      const al = u.airlog;
+      if (al.state) row(t('card.airlog'), esc(t(`al.st.${al.state}`, al.other ? al.other[1] : '', n0(al.received))) + (al.other ? ` <button class="mini" data-selunit="${al.other[0]}">${t('btn.select')}</button>` : ''));
+      if (al.tanker) row(t('card.offload'), al.offload != null ? `${n0(al.offload)} kg` : '—');
+    }
     const own = m.side === 0 && u.alive;
     let emcon = '';
     if (u.sensors.length) {
@@ -3228,6 +3322,8 @@ function startCard() {
     const ga = b('button[data-galtp]'), gd = b('button[data-gdepthp]');
     if (ga) { ev.preventDefault(); groupAltitude(Number(ga.dataset.galtp)); refreshCard(); return; }
     if (gd) { ev.preventDefault(); groupDepth(Number(gd.dataset.gdepthp)); refreshCard(); return; }
+    const su = b('button[data-selunit]');
+    if (su) { const u = Number(su.dataset.selunit); selectUnits([u]); centre([u]); return; }
     const sf = b('button[data-selform]');
     if (sf) {
       const fid = Number(sf.dataset.selform), fm = ST.formations.get(fid);

@@ -2242,6 +2242,22 @@ precip_mm_h = 6
         assert!(load(&bad, &base()).err().unwrap().contains("unknown doctrine"));
     }
 
+    /// Point 26.12: the air logistics kinds and keys the editor writes come back unchanged.
+    #[test]
+    fn air_logistics_keys_round_trip_through_the_editor_form() {
+        let text = format!("{TEXT}[[mission]]\nside = \"blue\"\nname = \"AEW\"\nkind = \"guet-aerien\"\nzone = {{ lat = 55.0, lon = 18.0, radius_km = 30 }}\nalt = 9000\ncontinuous = true\n\n\
+            [[mission]]\nside = \"blue\"\nname = \"AAR\"\nkind = \"ravitailleur\"\nzone = {{ lat = 55.5, lon = 18.0, radius_km = 20 }}\nalt = 8000\nrefuel = false\nauto_loadout = false\nloadout = \"cap\"\n\n\
+            [[air_logistics]]\nside = \"red\"\nrelief = true\naar = false\n");
+        let f = parse(&text).unwrap();
+        let once = to_toml(&f).unwrap();
+        assert_eq!(once, to_toml(&parse(&once).unwrap()).unwrap());
+        let back = parse(&once).unwrap();
+        let m: Vec<_> = back.mission.iter().map(|m| (m.kind.as_str(), m.auto_loadout, m.continuous, m.refuel, m.loadout.as_deref())).collect();
+        assert_eq!(m, [("guet-aerien", None, Some(true), None, None), ("ravitailleur", Some(false), None, Some(false), Some("cap"))]);
+        let al: Vec<_> = back.air_logistics.iter().map(|a| (a.side.as_str(), a.loadout, a.relief, a.aar)).collect();
+        assert_eq!(al, [("red", None, Some(true), Some(false))]);
+    }
+
     #[test]
     fn scenario_files_round_trip_through_the_editor_form() {
         for text in [include_str!("../../../data/scenarios/ia-kaliningrad.toml"), include_str!("../../../data/scenarios/raid-baltique.toml"),

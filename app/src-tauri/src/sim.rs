@@ -1383,7 +1383,17 @@ pub struct UnitCard {
     dipping: Option<bool>,
     /// Lot M11: mines laid so far and left to lay by its laying order.
     laying: Option<u32>,
+    /// Point 26.12: air logistics of an aircraft (refuelling, relief, reserve), and for a tanker
+    /// the fuel it can still give (kg).
+    airlog: Option<UnitAirLogView>,
 }
+
+/// Point 26.12: what the air logistics does with an aircraft. `state`: "aar_go" (flying to a
+/// tanker), "aar_contact" (refuelling), "relieved" (relieved on station, by `other`),
+/// "no_relief" (due to leave with no relief), "relief" (relieving `other`), "reserve" (held on
+/// the ground in reserve of a continuous patrol), or None; `received` (kg) while refuelling.
+#[derive(serde::Serialize)]
+pub struct UnitAirLogView { state: Option<&'static str>, other: Option<(u32, String)>, received: f64, tanker: bool, offload: Option<f64> }
 
 #[derive(serde::Serialize)]
 pub struct CommsView {
@@ -1843,8 +1853,30 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         cargo_t: e.naval_ops().cargo.get(&u.id).map(|c| c / 1000.0),
                         dipping: e.fits(u.id).iter().any(|f| matches!(u.motion, Motion::Air(_)) && e.sensor_model(f.model).is_some_and(|m| m.sonar.is_some_and(|s| s.depth > 0.0)))
                             .then(|| storm_core::engine::navalops::dipping(&u)),
-                        laying: e.naval_ops().lays.get(&u.id).map(|l| l.left) })
+                        laying: e.naval_ops().lays.get(&u.id).map(|l| l.left),
+                        airlog: matches!(u.motion, Motion::Air(_)).then(|| unit_airlog(e, u.id, &names)) })
     })
+}
+
+/// Point 26.12: air logistics state of an aircraft, for its card.
+fn unit_airlog(e: &storm_core::engine::Engine, id: UnitId, names: &std::collections::BTreeMap<u32, String>) -> UnitAirLogView {
+    let al = e.air_logistics();
+    let who = |u: UnitId| (u.0, names.get(&u.0).cloned().unwrap_or_else(|| format!("#{}", u.0)));
+    let mut v = UnitAirLogView { state: None, other: None, received: 0.0, tanker: e.is_tanker(id), offload: e.tanker_offload(id) };
+    if let Some(r) = al.refuel.get(&id) {
+        v.state = Some(if r.contact { "aar_contact" } else { "aar_go" });
+        v.other = Some(who(r.tanker));
+        v.received = r.received;
+    } else if let Some(r) = al.reliefs.get(&id) {
+        v.state = Some(if r.by.is_some() { "relieved" } else { "no_relief" });
+        v.other = r.by.map(who);
+    } else if let Some((&u, _)) = al.reliefs.iter().find(|(_, r)| r.by == Some(id)) {
+        v.state = Some("relief");
+        v.other = Some(who(u));
+    } else if al.reserve.contains_key(&id) {
+        v.state = Some("reserve");
+    }
+    v
 }
 
 /// Engagement log in words (lot P5.10): what the player's side knows, or everything in God
@@ -2455,7 +2487,9 @@ pub struct DoctrineView { side: String, side_dom: [u8; 4], side_emcon: Option<St
     weapons: [[u8; 2]; 4],
     /// Point 26.2: the side's air tactics (crank, notch, emission control by threat, attack
     /// profile): 0 default (on), 1 on, 2 off.
-    air_tactics: [u8; 4] }
+    air_tactics: [u8; 4],
+    /// Point 26.12: the side's air logistics (loadout, relief, aar): 0 default, 1 on, 2 off.
+    air_logistics: [u8; 3] }
 
 /// Rules of the player's side, of its active missions and of its formations (lot P9.5).
 #[tauri::command(async)]
@@ -2475,7 +2509,8 @@ pub fn sim_doctrine(sim: tauri::State<'_, Sim>) -> Result<DoctrineView, String> 
             let w = e.weapon_doctrine().of(Some(PLAYER_SIDE), UnitId(u32::MAX));
             let weapons = std::array::from_fn(|d| [w.rounds[d], w.range_pct[d]]);
             let air_tactics = e.air_tactics().sides.get(&PLAYER_SIDE).copied().unwrap_or_default();
-            DoctrineView { side: e.side_roe(PLAYER_SIDE).label().into(), side_dom: dr.sides.get(&PLAYER_SIDE).copied().unwrap_or_default(), side_emcon: le.sides.get(&PLAYER_SIDE).map(|x| x.label().into()), missions, formations, own, weapons, air_tactics }
+            let air_logistics = e.air_logistics().sides.get(&PLAYER_SIDE).copied().unwrap_or_default();
+            DoctrineView { side: e.side_roe(PLAYER_SIDE).label().into(), side_dom: dr.sides.get(&PLAYER_SIDE).copied().unwrap_or_default(), side_emcon: le.sides.get(&PLAYER_SIDE).map(|x| x.label().into()), missions, formations, own, weapons, air_tactics, air_logistics }
         }
     })
 }
@@ -2521,6 +2556,29 @@ pub fn sim_air_tactic(sim: tauri::State<'_, Sim>, seq: u32, scope: String, id: u
     let k = NAMES.iter().position(|n| *n == tactic).ok_or_else(|| format!("unknown tactic {tactic}"))?;
     let on = match on.as_deref() { None | Some("inherit") => None, Some("on") => Some(true), Some("off") => Some(false), Some(x) => return Err(format!("unknown setting {x}")) };
     sim.send(Ctl::Order(seq, Command::SetAirTactic { side: PLAYER_SIDE, unit, tactic: k as u8, on }))
+}
+
+/// Air logistics of the player's side or of one of its missions (point 26.12): `scope` side or
+/// mission (`id` the mission), `option` loadout, relief or aar, `on` "on", "off", or
+/// None/"inherit" (back to the side's setting, or to the default for the side).
+#[tauri::command(async)]
+pub fn sim_air_logistics(sim: tauri::State<'_, Sim>, seq: u32, scope: String, id: u32, option: String, on: Option<String>) -> Result<(), String> {
+    use storm_core::engine::airlog::NAMES;
+    let mission = match scope.as_str() { "side" => None, "mission" => Some(id), x => return Err(format!("unknown scope {x}")) };
+    let k = NAMES.iter().position(|n| *n == option).ok_or_else(|| format!("unknown option {option}"))?;
+    let on = match on.as_deref() { None | Some("inherit") => None, Some("on") => Some(true), Some("off") => Some(false), Some(x) => return Err(format!("unknown setting {x}")) };
+    sim.send(Ctl::Order(seq, Command::SetAirLogistics { side: PLAYER_SIDE, mission, option: k as u8, on }))
+}
+
+/// Published configuration imposed on the aircraft of `platform` (engine index) in one of the
+/// player's missions (point 26.12): `loadout` its index in the platform's catalog, None to leave
+/// the choice free.
+#[tauri::command(async)]
+pub fn sim_mission_loadout(sim: tauri::State<'_, Sim>, seq: u32, id: u32, platform: u32, loadout: Option<u16>) -> Result<(), String> {
+    let ok = sim.inspect(move |e| e.missions().get(&id).is_some_and(|m| m.side == PLAYER_SIDE)
+        && loadout.is_none_or(|i| usize::from(i) < e.loadout_catalog(platform).len()))?;
+    if !ok { return Err("no such mission or configuration".into()); }
+    sim.send(Ctl::Order(seq, Command::SetMissionLoadout { id, platform, loadout }))
 }
 
 /// Emission posture of the side, a mission or a formation (lot P9.5): `emcon` silent,
@@ -2655,7 +2713,7 @@ fn ev_tick(x: &storm_core::engine::weapons::Event) -> u64 {
 static LAST_MISSION: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 
 /// New mission of the player's side over a circular zone (degrees, km). `kind`: air_patrol,
-/// sweep, strike, sead, sea_patrol, asw_patrol, ground_attack, ground_defend, recon;
+/// sweep, strike, sead, aew, tanker, sea_patrol, asw_patrol, ground_attack, ground_defend, recon;
 /// `alt` (m) for the air missions, `domains` "surface" and/or "land" for a strike.
 #[tauri::command(async)]
 #[allow(clippy::too_many_arguments)]
@@ -2675,6 +2733,9 @@ pub fn sim_mission_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: 
             K::Strike { zone, domains: if bits == 0 { SURFACE | LAND } else { bits }, alt: alt.unwrap_or(300.0).clamp(30.0, 20_000.0) }
         }
         "sead" => K::Sead { zone, alt: a },
+        // Point 26.12: airborne early warning and air-to-air refuelling racetracks.
+        "aew" => K::Aew { zone, alt: alt.unwrap_or(9000.0).clamp(30.0, 20_000.0) },
+        "tanker" => K::Tanker { zone, alt: alt.unwrap_or(8000.0).clamp(30.0, 20_000.0) },
         "sea_patrol" => K::SeaPatrol { zone, asw: false },
         "asw_patrol" => K::SeaPatrol { zone, asw: true },
         "ground_attack" => K::GroundAttack { zone },
@@ -3038,6 +3099,33 @@ pub struct PlanMission {
     plan: StrikeView,
     launcher_units: Vec<u32>,
     launches: Vec<LaunchView>,
+    /// Point 26.12: air logistics of an air mission (None for the others).
+    airlog: Option<MissionAirLogView>,
+}
+
+/// Point 26.12: air logistics of a mission: its own options (loadout, relief, aar: 0 inherited,
+/// 1 on, 2 off), whether each is in force, whether the relief applies to its kind, and per
+/// platform of its aircraft the published configurations and the one imposed.
+#[derive(serde::Serialize)]
+pub struct MissionAirLogView { own: [u8; 3], on: [bool; 3], standing: bool, platforms: Vec<PlatformLoadouts> }
+#[derive(serde::Serialize)]
+pub struct PlatformLoadouts { platform: u32, name: String, loadouts: Vec<String>, imposed: Option<u16> }
+
+fn mission_airlog(e: &Engine, base: &Base, m: &storm_core::engine::missions::MissionRec) -> Option<MissionAirLogView> {
+    use storm_core::engine::missions::MissionKind as K;
+    let air = matches!(m.kind, K::AirPatrol { .. } | K::Sweep { .. } | K::Strike { .. } | K::Sead { .. } | K::Escort { .. } | K::Recon { .. } | K::Aew { .. } | K::Tanker { .. });
+    if !air { return None; }
+    let al = e.air_logistics();
+    let mut pfs: Vec<u32> = m.legs.keys().filter_map(|u| e.unit(*u)).filter(|u| matches!(u.motion, Motion::Air(_))).map(|u| u.platform).collect();
+    pfs.extend(al.imposed.keys().filter(|(id, _)| *id == m.id).map(|(_, p)| *p));
+    pfs.sort_unstable();
+    pfs.dedup();
+    let platforms = pfs.into_iter().filter(|p| !e.loadout_catalog(*p).is_empty()).map(|p| PlatformLoadouts {
+        platform: p, name: base.platforms.get(p as usize).map(|x| crate::names::tx(&x.name)).unwrap_or_else(|| format!("#{p}")),
+        loadouts: e.loadout_catalog(p).iter().map(|l| crate::names::tx(&l.name)).collect(), imposed: al.imposed.get(&(m.id, p)).copied(),
+    }).collect();
+    Some(MissionAirLogView { own: al.missions.get(&m.id).copied().unwrap_or_default(), on: std::array::from_fn(|k| al.enabled(m.side, m.id, k)),
+        standing: matches!(m.kind, K::AirPatrol { .. } | K::Aew { .. } | K::Tanker { .. }), platforms })
 }
 
 /// Chain link of a mission (point 7.4): the mission it waits for, the condition ("done",
@@ -3091,11 +3179,12 @@ pub struct LoiterZone { lat: f64, lon: f64, radius_km: f64, munition: u32, name:
 pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
     use storm_core::engine::missions::{MissionKind as K, MissionState as S, ObjectiveKind as O};
     let names = sim.names();
+    let base = sim.base.clone().ok_or("engine not running")?;
     sim.inspect(move |e| {
         let missions = e.missions().values().rev().filter(|m| m.side == PLAYER_SIDE).map(|m| {
             let z = m.kind.zone();
             let sched = if matches!(m.state, S::Active | S::Waiting) { e.strike_schedule(m.id) } else { None };
-            let alt = match m.kind { K::AirPatrol { alt, .. } | K::Sweep { alt, .. } | K::Strike { alt, .. } | K::Sead { alt, .. } => Some(alt), _ => None };
+            let alt = match m.kind { K::AirPatrol { alt, .. } | K::Sweep { alt, .. } | K::Strike { alt, .. } | K::Sead { alt, .. } | K::Aew { alt, .. } | K::Tanker { alt, .. } => Some(alt), _ => None };
             PlanMission {
                 id: m.id, name: crate::names::tx(&m.name), kind: m.kind.label().into(),
                 state: match m.state { S::Active => "active", S::Done => "done", S::Failed => "failed", S::Cancelled => "cancelled", S::Waiting => "waiting" }.into(),
@@ -3107,6 +3196,7 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
                 strike: is_strike(&m.kind), plan: strike_view(e, m, sched.as_ref()),
                 launcher_units: if is_strike(&m.kind) { m.legs.keys().filter(|u| e.is_strike_launcher(**u, strike_domains(&m.kind))).map(|u| u.0).collect() } else { Vec::new() },
                 launches: sched.as_ref().map(|s| launch_views(e, &names, s)).unwrap_or_default(),
+                airlog: mission_airlog(e, &base, m),
             }
         }).collect();
         let objectives = e.objectives().iter().filter(|o| o.side == PLAYER_SIDE).map(|o| PlanObjective {

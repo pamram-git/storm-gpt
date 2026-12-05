@@ -264,6 +264,18 @@ impl Engine {
     /// Whether a unit is a tanker.
     pub fn is_tanker(&self, unit: UnitId) -> bool { self.world.resource::<AirLogistics>().tankers.contains_key(&unit) }
 
+    /// Fuel a tanker can still give (kg), above `TANKER_KEEP` times its bingo fuel; None when the
+    /// unit is not a tanker (read by the interface, point 26.12).
+    pub fn tanker_offload(&self, unit: UnitId) -> Option<f64> {
+        if !self.is_tanker(unit) { return None; }
+        self.unit(unit).map(|k| self.transferable(&k))
+    }
+
+    /// Published configurations of a platform (empty when it has none), for the interface.
+    pub fn loadout_catalog(&self, platform: u32) -> &[LoadoutDef] {
+        self.world.resource::<AirLogistics>().catalog.get(&platform).map_or(&[], Vec::as_slice)
+    }
+
     /// Whether an aircraft carries an early warning radar (`airtactics::AEW_RANGE` or more).
     pub fn is_aew(&self, unit: UnitId) -> bool {
         let models = &self.world.resource::<super::sense::SensorModels>().0;
