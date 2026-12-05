@@ -1,0 +1,368 @@
+#!/usr/bin/env python3
+"""STORM technical library: the online help home page that presents the four manual volumes
+as a shelf of ring binders, with a search across all volumes, quick access by task, the
+revision bulletin and the list of effective chapters.
+
+Usage: python3 tools/manual/library.py --out <dir>
+Builds <dir>/storm-manuel-vol1.html … vol4.html (build.py) and <dir>/index.html, which links
+to the volumes by relative path: keep the five files together.
+"""
+import argparse, datetime, html, json, pathlib, re, unicodedata
+
+import build as vb
+
+EDITION = 1
+# Volume code, spine colour (base, light, dark), short line for the cover.
+SPINES = {
+    "vol1": ("#1f3f73", "#3a64a8", "#0f2242", "Interface, ordres, temps, carte, débriefing, options"),
+    "vol2": ("#5d6872", "#8b96a0", "#30373e", "Fiches de comportement des unités, capteurs et engagements"),
+    "vol3": ("#7c1d25", "#b23a43", "#420b10", "Commandement de l'IA, profils, doctrines, journal des décisions"),
+    "vol4": ("#4b5a2b", "#74874a", "#262f14", "Éditeur, fichier TOML, événements, objectifs, recettes"),
+}
+# Quick access: (label, line, volume, anchor).
+TASKS = [
+    ("Ma première simulation", "Tutoriel guidé pas à pas", "vol1", "s2"),
+    ("Donner des ordres", "Sélection, menus, cap, points de route", "vol1", "s6"),
+    ("Raccourcis clavier", "Toutes les touches, par domaine", "vol1", "a-raccourcis-clavier"),
+    ("Comprendre l'IA adverse", "Ce qu'elle sait et comment elle décide", "vol3", "s1"),
+    ("Créer un scénario", "Tutoriel de bout en bout", "vol4", "s3"),
+    ("Référence des clés", "Toutes les clés du fichier, de A à Z", "vol4", "annexe-a-reference-alphabetique-des-cles"),
+    ("Glossaire", "Termes et sigles", "vol1", "c-glossaire"),
+]
+# Revision bulletin, newest first: (edition, date, [(volume, text)]).
+REVISIONS = [
+    (1, "05 DÉC 2026", [
+        ("vol1", "Édition initiale : 17 chapitres, annexes raccourcis, scénarios intégrés et glossaire."),
+        ("vol2", "Édition initiale : fiches de comportement des domaines aérien, naval, terrestre, capteurs, engagements, espace, réseaux, géopolitique."),
+        ("vol3", "Édition initiale : 8 chapitres sur le commandement de l'IA, ses doctrines et son journal."),
+        ("vol4", "Édition initiale : 12 chapitres et 3 annexes, référence complète du fichier de scénario."),
+    ]),
+]
+MONTHS_UP = ["JAN", "FÉV", "MAR", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"]
+
+
+def text(h):
+    return html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", h))).strip()
+
+
+def fold(s):
+    return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
+
+
+def scan(page, groups=None):
+    """Chapters (h1, or the domain groups of build.py) with their sections (h2), and search
+    entries for h2/h3."""
+    body = page[page.index("<main"):]
+    heads = list(re.finditer(r'<h([123]) id="([^"]+)">(.*?)</h\1>', body, flags=re.S))
+    chapters, entries = [], []
+    for i, m in enumerate(heads):
+        level, hid, title = int(m.group(1)), m.group(2), text(m.group(3))
+        end = heads[i + 1].start() if i + 1 < len(heads) else len(body)
+        words = len(text(body[m.end():end]).split())
+        if groups is not None:
+            if level == 1:
+                continue
+            g = groups.get(title[:1])
+            if level == 2 and g and (not chapters or chapters[-1]["t"] != f"{title[:1]}. {g}"):
+                chapters.append({"id": hid, "t": f"{title[:1]}. {g}", "w": 0, "s": []})
+        if level == 1:
+            chapters.append({"id": hid, "t": title, "w": words, "s": []})
+        else:
+            if chapters:
+                chapters[-1]["w"] += words
+                if level == 2:
+                    chapters[-1]["s"].append({"id": hid, "t": title})
+            entries.append({"id": hid, "t": title, "c": chapters[-1]["t"] if chapters else "",
+                            "x": text(body[m.end():end])[:700]})
+    return chapters, entries
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    out = pathlib.Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    d = datetime.date.today()
+    date_txt = f"{d.day} {vb.MONTHS[d.month - 1]} {d.year}"
+    stamp = f"{d.day:02d} {MONTHS_UP[d.month - 1]} {d.year}"
+    vols, index = [], []
+    for v in vb.VOLUMES:
+        f = out / f"storm-manuel-{v}.html"
+        vb.build(v, f, date_txt)
+        chapters, entries = scan(f.read_text(encoding="utf-8"), vb.GROUPS.get(v))
+        title, sub = vb.VOLUMES[v]
+        base, light, dark, line = SPINES[v]
+        words = sum(c["w"] for c in chapters)
+        vols.append({"v": v, "n": int(v[-1]), "title": title, "sub": sub, "line": line,
+                     "file": f.name, "pages": max(1, words // 330),
+                     "base": base, "light": light, "dark": dark,
+                     "ch": [{"id": c["id"], "t": c["t"], "p": max(1, round(c["w"] / 330)),
+                             "s": c["s"]} for c in chapters]})
+        for e in entries:
+            index.append({"v": int(v[-1]), "id": e["id"], "t": e["t"], "c": e["c"],
+                          "k": fold(e["t"] + " " + e["c"] + " " + e["x"]), "x": e["x"][:220]})
+    data = {"vols": vols, "tasks": TASKS, "rev": REVISIONS, "edition": EDITION, "stamp": stamp}
+    page = TEMPLATE
+    rep = {
+        "{{data}}": json.dumps(data, ensure_ascii=False).replace("</", "<\\/"),
+        "{{index}}": json.dumps(index, ensure_ascii=False).replace("</", "<\\/"),
+        "{{stamp}}": stamp, "{{edition}}": str(EDITION),
+        "{{banner}}": vb.b64(vb.HERE / "assets/banner.webp", "image/webp"),
+        "{{logo}}": vb.b64(vb.HERE / "assets/logo-engine.svg", "image/svg+xml"),
+        "{{f_reg}}": vb.b64(vb.FONTS / "IBMPlexSansCondensed-Regular.woff2", "font/woff2"),
+        "{{f_semi}}": vb.b64(vb.FONTS / "IBMPlexSansCondensed-SemiBold.woff2", "font/woff2"),
+        "{{f_disp}}": vb.b64(vb.FONTS / "michroma-400.woff2", "font/woff2"),
+    }
+    for k, val in rep.items():
+        page = page.replace(k, val)
+    (out / "index.html").write_text(page, encoding="utf-8")
+    print(f"{out / 'index.html'}: {len(page) // 1024} kB, {len(index)} search entries")
+
+
+TEMPLATE = r"""<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STORM ENGINE — Bibliothèque technique</title>
+<style>
+@font-face{font-family:Plex;src:url({{f_reg}}) format("woff2");font-weight:400}
+@font-face{font-family:Plex;src:url({{f_semi}}) format("woff2");font-weight:600}
+@font-face{font-family:Michroma;src:url({{f_disp}}) format("woff2")}
+:root{--bg:#07090c;--ink:#d9dde2;--mute:#8a939d;--line:#232a32;--gold:#d8b25a;--panel:#0e1216;--paper:#efe9dc}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Plex,system-ui,sans-serif;min-height:100vh}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1280px;margin:0 auto;padding:0 28px}
+/* Banner */
+.banner{position:relative;height:250px;background:#0b0e12 url({{banner}}) center 40%/cover;border-bottom:1px solid var(--line);overflow:hidden}
+.banner:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,9,12,.92) 0%,rgba(7,9,12,.55) 55%,rgba(7,9,12,.2) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 45%)}
+.banner .wrap{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;justify-content:center}
+.banner img{width:330px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.7))}
+.banner h1{font:400 30px/1.2 Michroma,sans-serif;letter-spacing:.06em;margin:14px 0 6px;color:var(--gold);text-transform:uppercase}
+.banner p{margin:0;color:var(--mute);letter-spacing:.04em}
+.validity{display:flex;gap:0;margin-top:18px;font:600 12px/1 Plex;letter-spacing:.14em;text-transform:uppercase}
+.validity span{border:1px solid #3a434d;padding:7px 12px;background:rgba(10,13,17,.7)}
+.validity span+span{border-left:0}
+.validity b{color:var(--gold);font-weight:600}
+/* Search */
+.search{position:relative;margin:-26px auto 0;max-width:760px;z-index:5}
+.search input{width:100%;font:400 17px Plex;color:var(--ink);background:#0f1419;border:1px solid #39424c;border-radius:4px;padding:15px 18px 15px 48px;outline:none;box-shadow:0 12px 30px rgba(0,0,0,.55)}
+.search input:focus{border-color:var(--gold)}
+.search svg{position:absolute;left:16px;top:16px;opacity:.6}
+.search input:not(:placeholder-shown)~kbd{display:none}
+.search kbd{position:absolute;right:14px;top:14px;font:600 12px Plex;border:1px solid #3a434d;border-radius:3px;padding:3px 7px;color:var(--mute)}
+.results{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:#0f1419;border:1px solid #39424c;border-radius:4px;max-height:60vh;overflow:auto;display:none;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.results.on{display:block}
+.results a{display:grid;grid-template-columns:62px 1fr;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line)}
+.results a:hover,.results a.sel{background:#16202a}
+.results .tag{font:600 11px/1 Plex;letter-spacing:.1em;padding:5px 0;text-align:center;border-radius:2px;color:#fff;height:fit-content;margin-top:2px}
+.results .rt{font-weight:600}.results .rc{color:var(--mute);font-size:13px}.results .rx{color:#aab2ba;font-size:13.5px;margin-top:2px}
+.results mark{background:none;color:var(--gold)}
+.results .none{padding:16px;color:var(--mute)}
+/* Shelf scene */
+.scene{position:relative;margin:40px 0 0;padding:40px 0 0;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+ background:
+  radial-gradient(ellipse 50% 60% at 18% 30%,rgba(60,120,190,.16),transparent 70%),
+  radial-gradient(ellipse 40% 50% at 82% 25%,rgba(216,160,70,.12),transparent 70%),
+  linear-gradient(rgba(120,160,200,.045) 1px,transparent 1px) 0 0/44px 44px,
+  linear-gradient(90deg,rgba(120,160,200,.045) 1px,transparent 1px) 0 0/44px 44px,
+  linear-gradient(180deg,#0a0e13,#06080b)}
+.scene h2{font:400 13px Michroma;letter-spacing:.2em;color:var(--mute);text-align:center;margin:0 0 6px;text-transform:uppercase}
+.scene .hint{text-align:center;color:#5f6872;font-size:13px;margin-bottom:26px}
+.shelf{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:34px;height:520px;perspective:1600px;perspective-origin:50% 20%}
+.plank{position:absolute;left:6%;right:6%;bottom:0;height:34px;background:linear-gradient(180deg,#3a4148 0%,#20262c 18%,#151a1f 60%,#0b0e11 100%);border-top:1px solid #59626b;box-shadow:0 30px 60px rgba(0,0,0,.8)}
+.plank:before{content:"";position:absolute;left:0;right:0;top:-1px;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent)}
+.plank:after{content:"";position:absolute;left:0;right:0;bottom:-40px;height:40px;background:linear-gradient(180deg,rgba(0,0,0,.6),transparent)}
+/* Binder: a 3D box (spine facing the viewer, cover on the right, page block on top) */
+.binder{--w:150px;--h:450px;--d:190px;position:relative;width:var(--w);height:var(--h);margin-bottom:34px;transform-style:preserve-3d;transform:rotateY(-24deg) rotateX(-11deg);transition:transform .45s cubic-bezier(.2,.8,.2,1);cursor:pointer;outline:none}
+.binder:hover,.binder:focus-visible{transform:rotateY(-24deg) rotateX(-11deg) translateZ(70px) translateY(-14px)}
+.binder>div{position:absolute;backface-visibility:hidden}
+.spine{inset:0;border-radius:7px 7px 5px 5px;overflow:hidden;
+ background:
+  linear-gradient(90deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.05) 9%,rgba(255,255,255,.16) 24%,rgba(255,255,255,.04) 42%,rgba(0,0,0,.08) 70%,rgba(0,0,0,.5) 100%),
+  var(--grain),
+  var(--base);
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -3px 6px rgba(0,0,0,.5);transform:translateZ(calc(var(--d)/2))}
+.cover{top:0;left:calc((var(--w) - var(--d))/2);width:var(--d);height:var(--h);transform:rotateY(90deg) translateZ(calc(var(--w)/2));
+ background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.07) 30%,rgba(0,0,0,.25)),var(--grain),var(--dark);border-radius:0 6px 6px 0}
+.cover:after{content:"";position:absolute;right:18px;top:24px;bottom:24px;width:18px;border-left:1px solid rgba(255,255,255,.08)}
+.topface{left:0;top:calc((var(--h) - var(--d))/2);width:var(--w);height:var(--d);transform:rotateX(90deg) translateZ(calc(var(--h)/2));
+ background:linear-gradient(90deg,var(--dark) 0 9px,transparent 9px calc(100% - 9px),var(--dark) calc(100% - 9px)),
+  repeating-linear-gradient(90deg,#e9e3d5 0 2px,#d6cfbf 2px 3px)}
+.topface i{position:absolute;top:calc(var(--y));left:calc(100% - 9px);width:9px;height:26px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+/* Spine dressing */
+.lab{position:absolute;left:16px;right:16px;top:22px;bottom:118px;background:linear-gradient(180deg,#f4efe3,#e6dfcf);border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),0 1px 0 rgba(255,255,255,.2),inset 0 0 22px rgba(120,100,60,.18);color:#1a1d21;display:flex;flex-direction:column;align-items:center;padding:12px 8px 10px;overflow:hidden}
+.lab .eng{font:400 8.5px/1 Michroma;letter-spacing:.16em;color:#4a4f55}
+.lab .band{width:100%;height:5px;background:var(--base);margin:9px 0 10px}
+.lab .vn{font:400 10px/1 Michroma;letter-spacing:.18em;color:#555}
+.lab .num{font:400 50px/1 Michroma;margin:4px 0 6px;color:var(--dark)}
+.lab .ttl{flex:1;writing-mode:vertical-rl;transform:rotate(180deg);font:600 16px/1.15 Plex;letter-spacing:.12em;text-transform:uppercase;text-align:center;color:#1c2024}
+.lab .ed{font:600 8.5px/1.4 Plex;letter-spacing:.1em;color:#4a4f55;text-align:center;margin-top:8px;text-transform:uppercase}
+.lab .bar{height:15px;width:78%;margin-top:6px;background:repeating-linear-gradient(90deg,#1b1d20 0 1px,transparent 1px 3px,#1b1d20 3px 5px,transparent 5px 6px,#1b1d20 6px 7px,transparent 7px 10px)}
+.hole{position:absolute;left:50%;bottom:44px;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#050607 52%,#2a2f35 56%,#9aa3ab 62%,#555c63 68%,#1d2125 74%,transparent 76%)}
+.wear{position:absolute;inset:0;background:radial-gradient(ellipse 30% 6% at 50% 0%,rgba(255,255,255,.12),transparent),radial-gradient(ellipse 60% 4% at 40% 100%,rgba(255,255,255,.08),transparent);pointer-events:none}
+.shadow{position:absolute;left:-10%;right:-60%;bottom:-38px;height:30px;background:radial-gradient(ellipse at 40% 50%,rgba(0,0,0,.75),transparent 70%);transform:translateZ(0)}
+.caption{position:absolute;left:50%;bottom:-74px;transform:translateX(-50%);white-space:nowrap;text-align:center;font-size:12.5px;color:var(--mute);letter-spacing:.04em}
+.caption b{display:block;color:var(--ink);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.shelfpad{height:96px}
+/* Open binder (dialog) */
+.veil{position:fixed;inset:0;background:rgba(3,4,6,.82);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;z-index:20;padding:24px}
+.veil.on{display:flex}
+.open{position:relative;display:grid;grid-template-columns:420px 1fr;width:min(1180px,100%);height:min(780px,92vh);filter:drop-shadow(0 30px 60px rgba(0,0,0,.8));animation:pop .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{transform:scale(.94) translateY(20px);opacity:0}}
+.fcover{position:relative;border-radius:8px 0 0 8px;overflow:hidden;background:linear-gradient(105deg,rgba(255,255,255,.12),rgba(255,255,255,0) 35%,rgba(0,0,0,.35)),var(--grain),var(--base);padding:34px 30px;display:flex;flex-direction:column;color:#fff}
+.fcover:after{content:"";position:absolute;right:0;top:0;bottom:0;width:22px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.55))}
+.fcover .plate{background:linear-gradient(180deg,#f4efe3,#e4dccb);color:#1b1e22;border-radius:3px;padding:26px 24px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),0 6px 16px rgba(0,0,0,.35)}
+.fcover .plate .eng{font:400 11px Michroma;letter-spacing:.2em;color:#4a4f55}
+.fcover .plate .band{height:6px;background:var(--base);margin:14px 0}
+.fcover .plate .vn{font:400 12px Michroma;letter-spacing:.2em;color:#555}
+.fcover .plate h3{font:400 25px/1.25 Michroma;margin:8px 0 10px;text-transform:uppercase;color:var(--dark)}
+.fcover .plate p{margin:0;font-size:14.5px;color:#3c4248}
+.fcover dl{margin:26px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.fcover dt{color:rgba(255,255,255,.6)}.fcover dd{margin:0;font-weight:600}
+.fcover .go{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#f4efe3;color:#15181b;font:600 14px Plex;letter-spacing:.1em;text-transform:uppercase;padding:14px 18px;border-radius:3px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.fcover .go:hover{background:#fff}
+.rings{position:absolute;left:-14px;top:0;bottom:0;width:28px;display:flex;flex-direction:column;justify-content:space-around;padding:90px 0;z-index:2}
+.rings i{display:block;height:46px;border-radius:14px;background:linear-gradient(90deg,#4a5057,#d9dee2 45%,#7b838a 70%,#2b3035);box-shadow:0 2px 4px rgba(0,0,0,.6)}
+.pages{position:relative;background:var(--paper);border-radius:0 8px 8px 0;overflow:hidden;display:grid;grid-template-columns:1fr 64px;
+ box-shadow:inset 18px 0 30px -18px rgba(0,0,0,.45),3px 3px 0 #ddd5c4,6px 6px 0 #cfc7b5}
+.pages .sheet{overflow:auto;padding:30px 36px;color:#1c2024}
+.pages .hdr{display:flex;justify-content:space-between;font:600 11px Plex;letter-spacing:.14em;text-transform:uppercase;color:#6b6457;border-bottom:2px solid #1c2024;padding-bottom:8px;margin-bottom:6px}
+.pages h4{font:400 15px Michroma;letter-spacing:.08em;margin:14px 0 4px;text-transform:uppercase}
+.chap{border-bottom:1px solid #d4ccbb;padding:12px 0}
+.chap>a{display:flex;justify-content:space-between;gap:16px;font-weight:600;font-size:16px}
+.chap>a:hover{color:var(--base)}
+.chap>a span{font-weight:400;color:#7a7365;font-size:13px;white-space:nowrap}
+.chap ul{margin:6px 0 0;padding:0;list-style:none;columns:2;column-gap:28px;font-size:13.5px;color:#4a4f55}
+.chap li{break-inside:avoid;padding:1px 0}.chap li a:hover{color:var(--base);text-decoration:underline}
+.tabs{position:relative;background:linear-gradient(90deg,rgba(0,0,0,.08),transparent 30%)}
+.tabs a{position:absolute;right:6px;width:50px;height:var(--th);top:var(--ty);background:linear-gradient(90deg,var(--tc),color-mix(in srgb,var(--tc) 80%,#fff));border-radius:0 6px 6px 0;box-shadow:2px 2px 4px rgba(0,0,0,.25),inset 0 0 0 1px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font:600 12px Plex;color:#fff;writing-mode:vertical-rl;letter-spacing:.06em;transition:right .2s}
+.tabs a:hover{right:0}
+.close{position:absolute;right:-14px;top:-14px;width:34px;height:34px;border-radius:50%;background:#0f1419;border:1px solid #47515b;color:var(--ink);font:400 20px/32px Plex;text-align:center;cursor:pointer;z-index:3}
+/* Lower sections */
+.grid3{display:grid;grid-template-columns:1.1fr 1fr 1.2fr;gap:26px;margin:56px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:22px 24px}
+.card h2{font:400 13px Michroma;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 16px}
+.task{display:flex;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border:0}
+.task i{flex:none;width:6px;height:34px;border-radius:2px;background:var(--c)}
+.task b{display:block;font-weight:600}.task span{color:var(--mute);font-size:13.5px}
+.task:hover b{color:var(--gold)}
+.rev .head{display:flex;justify-content:space-between;font:600 12px Plex;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid #3a434d;padding-bottom:8px;margin-bottom:8px}
+.rev .head b{color:var(--gold)}
+.rev p{margin:8px 0;font-size:14px;display:grid;grid-template-columns:52px 1fr;gap:10px}
+.rev p em{font-style:normal;font:600 11px/1 Plex;letter-spacing:.08em;color:#fff;padding:5px 0;text-align:center;border-radius:2px;height:fit-content}
+table.lep{width:100%;border-collapse:collapse;font-size:13.5px}
+.lep th{text-align:left;font:600 11px Plex;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid #3a434d;padding:6px 4px}
+.lep td{border-bottom:1px solid var(--line);padding:6px 4px}
+.lep td:last-child,.lep th:last-child{text-align:right}
+.lep tr.vol td{font-weight:600;color:var(--gold);padding-top:12px}
+.scroll{max-height:470px;overflow:auto;padding-right:6px}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:#5f6872;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;display:flex;justify-content:space-between}
+@media (max-width:1000px){.grid3{grid-template-columns:1fr}.open{grid-template-columns:1fr;height:auto;max-height:92vh;overflow:auto}.fcover{border-radius:8px 8px 0 0}.pages{border-radius:0 0 8px 8px;min-height:60vh}.rings{display:none}.shelf{transform:scale(.62);transform-origin:50% 100%;gap:14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .09 0"/></filter></svg>
+<header class="banner"><div class="wrap">
+<img src="{{logo}}" alt="STORM ENGINE">
+<h1>Bibliothèque technique</h1>
+<p>Documentation de l'utilisateur · quatre volumes · aide en ligne</p>
+<div class="validity"><span>Édition <b>{{edition}}</b></span><span>En vigueur <b>{{stamp}}</b></span><span id="totpages"></span></div>
+</div></header>
+<div class="wrap">
+<div class="search">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d9dde2" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+<input id="q" type="search" placeholder="Rechercher dans les quatre volumes : patrouille, chenal, ravitaillement, Ares…" autocomplete="off" aria-label="Rechercher">
+<kbd>/</kbd>
+<div class="results" id="res" role="listbox"></div>
+</div>
+</div>
+<section class="scene">
+<h2>Les volumes</h2><div class="hint">Survolez un classeur pour le sortir du rayon, cliquez pour l'ouvrir sur ses intercalaires.</div>
+<div class="shelf" id="shelf"><div class="plank"></div></div>
+<div class="shelfpad"></div>
+</section>
+<div class="wrap">
+<div class="grid3">
+<div class="card"><h2>Accès rapides</h2><div id="tasks"></div></div>
+<div class="card rev"><h2>Bulletin de révision</h2><div id="rev"></div></div>
+<div class="card"><h2>Liste des chapitres en vigueur</h2><div class="scroll lep"><table class="lep" id="lep"></table></div></div>
+</div>
+<footer><span>STORM ENGINE · Bibliothèque technique</span><span>Édition {{edition}} · {{stamp}}</span></footer>
+</div>
+<div class="veil" id="veil" role="dialog" aria-modal="true"></div>
+<script>
+const D={{data}}, IX={{index}};
+const grain="url(\"data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>')+"\")";
+document.documentElement.style.setProperty('--grain',grain);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const V=n=>D.vols[n-1];
+const href=(v,id)=>v.file+'#'+id;
+const vars=v=>`--base:${v.base};--light:${v.light};--dark:${v.dark}`;
+const tabColors=['#a8463a','#c08a2e','#5f7f3a','#2f6f8a','#5a4f8f','#8a3a6a','#4f6b5a','#7a6a3a','#3f5f8f','#8f5a3a','#4a7a7a','#6a6a6a'];
+document.getElementById('totpages').innerHTML='<b>'+D.vols.reduce((a,v)=>a+v.pages,0)+'</b> pages env.';
+// Shelf
+const shelf=document.getElementById('shelf');
+D.vols.forEach(v=>{
+  const b=document.createElement('div');b.className='binder';b.tabIndex=0;b.style.cssText=vars(v);
+  b.setAttribute('role','button');b.setAttribute('aria-label',`Volume ${v.n}, ${v.title}`);
+  const tabs=v.ch.slice(0,12).map((c,i)=>`<i style="--y:${12+i*(160/Math.max(1,Math.min(12,v.ch.length)))}px;--c:${tabColors[i%12]}"></i>`).join('');
+  b.innerHTML=`<div class="spine"><div class="lab"><div class="eng">STORM ENGINE</div><div class="band"></div><div class="vn">VOLUME</div><div class="num">${v.n}</div><div class="ttl">${esc(v.title)}</div><div class="ed">Édition ${D.edition}<br>${D.stamp}</div><div class="bar"></div></div><div class="hole"></div><div class="wear"></div></div><div class="cover"></div><div class="topface">${tabs}</div><div class="shadow"></div><div class="caption"><b>Vol ${v.n}</b>${v.pages} pages env.</div>`;
+  b.onclick=()=>openVol(v.n);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openVol(v.n)}};
+  shelf.appendChild(b);
+});
+// Open binder
+const veil=document.getElementById('veil');
+function openVol(n){
+  const v=V(n);
+  const chs=v.ch.map(c=>`<div class="chap" id="o-${c.id}"><a href="${href(v,c.id)}" target="_blank">${esc(c.t)}<span>${c.p} p.</span></a>${c.s.length?'<ul>'+c.s.map(s=>`<li><a href="${href(v,s.id)}" target="_blank">${esc(s.t)}</a></li>`).join('')+'</ul>':''}</div>`).join('');
+  const nt=Math.min(v.ch.length,16),th=Math.max(26,Math.min(64,(700-20)/nt-4));
+  const tabs=v.ch.slice(0,16).map((c,i)=>{const lab=(c.t.match(/^(Annexe\s+)?([0-9A-Z]+)[.\s]/)||[])[2]||c.t.slice(0,3);return `<a href="#o-${c.id}" data-j="o-${c.id}" style="--ty:${18+i*(th+4)}px;--th:${th}px;--tc:${tabColors[i%12]}" title="${esc(c.t)}">${esc(lab)}</a>`}).join('');
+  veil.innerHTML=`<div class="open" style="${vars(v)}"><button class="close" aria-label="Fermer">×</button><div class="rings"><i></i><i></i><i></i></div>
+  <div class="fcover"><div class="plate"><div class="eng">STORM ENGINE</div><div class="band"></div><div class="vn">VOLUME ${v.n}</div><h3>${esc(v.title)}</h3><p>${esc(v.line)}</p></div>
+  <dl><dt>Édition</dt><dd>${D.edition}</dd><dt>En vigueur</dt><dd>${D.stamp}</dd><dt>Chapitres</dt><dd>${v.ch.length}</dd><dt>Pages</dt><dd>${v.pages} env.</dd></dl>
+  <a class="go" href="${v.file}" target="_blank">Ouvrir le volume ${v.n} →</a></div>
+  <div class="pages"><div class="sheet" id="sheet"><div class="hdr"><span>STORM ENGINE · Vol ${v.n}</span><span>Table des matières · ${D.stamp}</span></div>${chs}</div><div class="tabs">${tabs}</div></div></div>`;
+  veil.classList.add('on');
+  veil.querySelector('.close').onclick=closeVol;
+  veil.querySelectorAll('.tabs a').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById(a.dataset.j).scrollIntoView({behavior:'smooth',block:'start'})});
+  veil.querySelector('.go').focus();
+}
+function closeVol(){veil.classList.remove('on');veil.innerHTML=''}
+veil.onclick=e=>{if(e.target===veil)closeVol()};
+// Tasks, revisions, list of effective chapters
+document.getElementById('tasks').innerHTML=D.tasks.map(([t,l,v,id])=>{const o=V(+v.slice(-1));return `<a class="task" href="${href(o,id)}" target="_blank" style="--c:${o.base}"><i></i><div><b>${esc(t)}</b><span>Vol ${o.n} · ${esc(l)}</span></div></a>`}).join('');
+document.getElementById('rev').innerHTML=D.rev.map(([e,d,items])=>`<div class="head"><span>Édition <b>${e}</b></span><span>${d}</span></div>`+items.map(([v,t])=>{const o=V(+v.slice(-1));return `<p><em style="background:${o.base}">VOL ${o.n}</em><span>${esc(t)}</span></p>`}).join('')).join('');
+document.getElementById('lep').innerHTML='<tr><th>Chapitre</th><th>Pages</th></tr>'+D.vols.map(v=>`<tr class="vol"><td>Vol ${v.n} · ${esc(v.title)}</td><td>${v.pages}</td></tr>`+v.ch.map(c=>`<tr><td><a href="${href(v,c.id)}" target="_blank">${esc(c.t)}</a></td><td>${c.p}</td></tr>`).join('')).join('');
+// Search
+const q=document.getElementById('q'),res=document.getElementById('res');
+const fold=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let sel=-1;
+function hl(s,terms){let o=esc(s);terms.forEach(t=>{if(t.length<2)return;const re=new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');o=o.replace(re,'<mark>$1</mark>')});return o}
+function search(){
+  const raw=q.value.trim();sel=-1;
+  if(raw.length<2){res.classList.remove('on');return}
+  const terms=fold(raw).split(/\s+/).filter(Boolean);
+  const hits=[];
+  for(const e of IX){let s=0,ok=true;const ft=fold(e.t);for(const t of terms){if(!e.k.includes(t)){ok=false;break}s+=ft.includes(t)?10:1;if(ft.startsWith(t))s+=4}if(ok)hits.push([s,e])}
+  hits.sort((a,b)=>b[0]-a[0]);
+  res.innerHTML=hits.length?hits.slice(0,14).map(([,e])=>{const v=V(e.v);return `<a href="${href(v,e.id)}" target="_blank"><span class="tag" style="background:${v.base}">VOL ${e.v}</span><span><div class="rt">${hl(e.t,raw.split(/\s+/))}</div><div class="rc">${esc(e.c)}</div><div class="rx">${hl(e.x,raw.split(/\s+/))}…</div></span></a>`}).join(''):'<div class="none">Aucun résultat dans les quatre volumes.</div>';
+  res.classList.add('on');
+}
+q.addEventListener('input',search);
+q.addEventListener('keydown',e=>{const items=[...res.querySelectorAll('a')];if(!items.length)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;items.forEach((a,i)=>a.classList.toggle('sel',i===sel));items[sel].scrollIntoView({block:'nearest'})}
+  if(e.key==='Enter'&&sel>=0){e.preventDefault();window.open(items[sel].href,'_blank')}});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))res.classList.remove('on')});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(veil.classList.contains('on'))closeVol();else res.classList.remove('on')}
+  if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus()}
+});
+</script>
+</body></html>
+"""
+
+if __name__ == "__main__":
+    main()
