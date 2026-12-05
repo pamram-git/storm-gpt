@@ -90,31 +90,38 @@ $Versions = 'P:\Mes projets\claude\STORM\versions'
 # between ground units: every scenario with ground units or sites), a contact whose object is destroyed passes to
 # another object it covers; frappe-antinavire, frappe-mixte, groupe-aeronaval, raid-baltique and satcom-demo unchanged.
 # Bench unchanged (separate world).
+# Night of 05/12/2026 (points 7.2, 7.4, 7.8, 26.3, 1.6, 24.36): air tactics of the crews (crank, notch, emcon by
+# threat, attack profiles), air logistics (loadout at rearm, continuous patrols, aerial refuelling, AEW and tanker
+# missions; AI doctrines turn the relief on), AI reaction delay and coordination by difficulty, AI submarine depth,
+# submarine radiated noise (battery, snorkel, nuclear), infrared split (seekers: heat; imagers: + airframe) with
+# turboprops and turboshaft helicopters (base recompiled), each AI salvo round checked against the allowed escalation
+# level. frappe-antinavire, frappe-mixte, suwalki-bataillon, gnss-, warning- and counterspace-demo unchanged.
+# Bench unchanged (separate world).
 $BenchHash = '212722c3450212c3'
-$DemoHash = '48ab6ab436882477'
+$DemoHash = 'e064187db7fb2bab'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 $ScenarioHashes = [ordered]@{
-  'crepuscule-baltique' = '6cf085dc188e0c85'; 'espace-baltique' = 'a9fc03129a6c5d92'; 'frappe-antinavire' = '47b37d36ed01dd23'; 'frappe-mixte' = '993f83b590b44349'
-  'groupe-aeronaval' = '5fa79d95de29681f'; 'ia-kaliningrad' = '06b49d03cf80e5ff'; 'raid-baltique' = 'd9ec4b8dd393b15e'
-  'raid-sebastopol' = '0a3da52912cd5f08'; 'reseaux-baltique' = 'e88267c3cd8d3824'; 'suwalki-bataillon' = '900771383828450b'
-  'test-ia-contre-ia' = '7769412a23b4256c'; 'tempete-baltique' = 'a910121dac266c8a'; 'crise-baltique' = '2e5f7c3d6255ded2'
+  'crepuscule-baltique' = '314137cf96a05c4b'; 'espace-baltique' = '3f358ad2aa44c345'; 'frappe-antinavire' = '47b37d36ed01dd23'; 'frappe-mixte' = '993f83b590b44349'
+  'groupe-aeronaval' = '1ef9021cedc00ad9'; 'ia-kaliningrad' = '7d6d5704c6992c4c'; 'raid-baltique' = 'a3be0aa254d34ca8'
+  'raid-sebastopol' = '302c0c358124ec65'; 'reseaux-baltique' = 'cd211d7351c71162'; 'suwalki-bataillon' = '900771383828450b'
+  'test-ia-contre-ia' = '02642033f0659d92'; 'tempete-baltique' = 'd7151d9c32d0ef0a'; 'crise-baltique' = 'bcf48ff3396d0108'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '161f270f60e680a9'; 'espace-baltique' = '9f6f33a23821a29c'; 'tempete-baltique' = 'f3fcd56cb7db4f2b'; 'raid-sebastopol' = '2e65ecf0537c858a' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '5cb70c18fa0e38c1'; 'espace-baltique' = '9433b3780f26e66f'; 'tempete-baltique' = '3871318bbd32c5a8'; 'raid-sebastopol' = 'd76b9b9674e6db6c' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
-$IntelHash = '1350ef60bb3006b0'
+$IntelHash = 'a41f98cc67616686'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).
 $GnssHash = '80244dca97ac41d9'
 # Satellite communications jamming (lot P11.6.i): MQ-9A and three Magura against a Tirada-2 (storm satcom-demo).
-$SatcomHash = '90f6524f59b7bd71'
+$SatcomHash = '849eed592452b846'
 # Early warning of ballistic launches (lot P11.7): Iskander against a Patriot battery, 4 seeds (storm warning-demo).
 $WarningHash = 'afd0de2990adb78f'
 # Counter-space (lot P11.8): Nudol, Peresvet and Tirada-2S against blue imaging requests, three rules (storm counterspace-demo).
 $CounterHash = '38892762ce6801da'
 # End-of-lot demonstration of P11 (lot P11.10): scenario espace-baltique, space on and off (storm space-demo).
-$SpaceDemoHash = 'fc7724ef09d0fb4e'
+$SpaceDemoHash = 'e1eb67e790c89dd1'
 # End-of-lot demonstration of P12 (lot P12.8): scenario crise-baltique, 8 h, scripted blue against the AI (storm geo-demo).
-$GeoDemoHash = 'd0030eaa4be4583f'
+$GeoDemoHash = '88835dc18ed9e68e'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 function Run($exe, [string[]]$arguments) {
