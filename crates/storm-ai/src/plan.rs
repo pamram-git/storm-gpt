@@ -332,7 +332,12 @@ impl Staff {
             if go {
                 self.deferred.remove(&m.objective);
                 for (_, fi, us) in loose.iter().take(n - reserve) {
-                    let kind = if m.offensive { MissionKind::GroundAttack { zone: m.zone } } else { MissionKind::GroundDefend { zone: Zone { radius: m.zone.radius.min(3_000.0), ..m.zone } } };
+                    // Lot M25 (point 7.9): a formation already in the zone of the attack holds it; an
+                    // attack mission given to it ended at once (all its units in the zone) and was
+                    // given again at the next cycle (1 170 attacks ended in 2 h of tempete-baltique).
+                    let (la, lo) = centre(us);
+                    let there = m.zone.dist(la, lo) <= m.zone.radius;
+                    let kind = if m.offensive && !there { MissionKind::GroundAttack { zone: m.zone } } else { MissionKind::GroundDefend { zone: Zone { radius: m.zone.radius.min(3_000.0), ..m.zone } } };
                     want.push((format!("eff:{}:{fi}", m.objective), kind, us.clone(), us.len()));
                 }
             } else if engaged {

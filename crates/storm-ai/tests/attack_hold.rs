@@ -63,3 +63,13 @@ fn an_attack_under_way_holds_above_the_threshold_and_stops_below() {
     assert!(has(&off, "@ai.attack_aborted|"), "{}", log(&off));
 }
 
+
+/// Lot M25: once in the zone of its attack, the formation holds it instead of being given a new
+/// attack at every cycle.
+#[test]
+fn a_formation_in_the_zone_of_its_attack_holds_it() {
+    let e = run(0);
+    let attacks = e.decisions().iter().filter(|d| d.text.starts_with("@ai.mission_new_for|ATK")).count();
+    assert_eq!(attacks, 1, "{}", log(&e));
+    assert!(e.decisions().iter().any(|d| d.text.starts_with("@ai.mission_new_for|DEF")), "{}", log(&e));
+}
