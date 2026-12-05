@@ -84,7 +84,7 @@ def build(vol, out, date):
     if not files:
         sys.exit(f"no sources in {src}")
     md = markdown.Markdown(extensions=["tables", "attr_list", "md_in_html", "toc", "sane_lists"],
-                           extension_configs={"toc": {"slugify": slug, "toc_depth": "2-3"}})
+                           extension_configs={"toc": {"slugify": slug, "toc_depth": "1-3"}})
     parts, toc = [], []
     for f in files:
         text = f.read_text(encoding="utf-8")
@@ -96,10 +96,19 @@ def build(vol, out, date):
             body = f'<div class="opener" style="background-image:url({b64(HERE / "assets" / opener, "image/webp")})"></div>\n' + body
         parts.append(f'<section class="chap" id="f-{f.stem}">\n{body}\n</section>')
         for tok in md.toc_tokens:
-            toc.append(tok)
+            if tok["level"] == 1:
+                # A chapter title: a group label of its own (volumes without GROUPS), then its sections.
+                if vol not in GROUPS:
+                    toc.append({"group": tok["name"]})
+                toc.extend(tok["children"])
+            else:
+                toc.append(tok)
     title, subtitle = VOLUMES[vol]
     nav, group = [], None
     for t in toc:
+        if "group" in t:
+            nav.append(f'<li class="grp">{t["group"]}</li>')
+            continue
         g = GROUPS.get(vol, {}).get(t["name"][:1])
         if g and g != group:
             nav.append(f'<li class="grp">{g}</li>')
@@ -174,6 +183,7 @@ nav.toc ul ul{display:none;margin:2px 0 8px 12px;border-left:1px solid var(--lin
 nav.toc ul ul a{color:var(--muted)}nav.toc a.on{color:var(--amber)}
 main{max-width:900px}
 /* text */
+main h1{font:400 1.9rem/1.25 var(--f-display);letter-spacing:.06em;color:var(--amber);margin:64px 0 8px}.chap:first-child h1{margin-top:0}
 h2{font:400 1.45rem/1.3 var(--f-display);letter-spacing:.06em;text-transform:uppercase;margin:56px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .chap:first-child h2{margin-top:0}
 h3{font:600 1.2rem/1.35 var(--f-body);margin:34px 0 10px;color:var(--ink)}
