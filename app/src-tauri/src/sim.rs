@@ -1360,6 +1360,10 @@ pub struct UnitCard {
     /// unit's own domain settings (0 inherit, 1 free, 2 tight, 3 hold).
     roe_dom: [String; 4],
     roe_dom_own: [u8; 4],
+    /// Point 26.2: air tactics of an aircraft (crank, notch, emission control by threat, attack
+    /// profile): whether each is on for it, and its own settings (0 inherit, 1 on, 2 off).
+    air_tactics: Option<[bool; 4]>,
+    air_tactics_own: [u8; 4],
     /// Lot P9.6 bis: damage of a combat vehicle.
     vdamage: Option<VehDamageView>,
     /// Lot P9.3: effective doctrine: mission (number, name), emission posture asked by its levels
@@ -1830,6 +1834,8 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         roe_dom: [storm_core::engine::sense::AIR, storm_core::engine::sense::SURFACE, storm_core::engine::sense::SUBSURFACE, storm_core::engine::sense::LAND]
                             .map(|d| e.roe_against(u.id, d).map(|r| r.label()).unwrap_or_default().to_string()),
                         roe_dom_own: e.domain_roe().units.get(&u.id).copied().unwrap_or_default(),
+                        air_tactics: matches!(u.motion, Motion::Air(_)).then(|| std::array::from_fn(|k| e.air_tactic_on(u.id, k))),
+                        air_tactics_own: e.air_tactics().units.get(&u.id).copied().unwrap_or_default(),
                         mission: e.mission_of(u.id).and_then(|m| e.missions().get(&m).map(|x| (m, crate::names::tx(&x.name)))),
                         emcon_want: e.emcon_want_label(u.id), emcon_from: e.emcon_wanted(u.id).map(|(l, _)| level_words(e, l)),
                         reflexes: e.reflexes_on(u.side), auto_rtb: matches!(u.motion, Motion::Air(_)) && u.home.is_some(),
@@ -2446,7 +2452,10 @@ pub struct DoctrineRow { id: u32, name: String, roe: Option<String>, units: usiz
 #[derive(serde::Serialize)]
 pub struct DoctrineView { side: String, side_dom: [u8; 4], side_emcon: Option<String>, missions: Vec<DoctrineRow>, formations: Vec<DoctrineRow>, own: usize,
     /// Point 7.1: the side's weapon doctrine by target domain (air, surface, land, subsurface): rounds and % of reach, 0 = default.
-    weapons: [[u8; 2]; 4] }
+    weapons: [[u8; 2]; 4],
+    /// Point 26.2: the side's air tactics (crank, notch, emission control by threat, attack
+    /// profile): 0 default (on), 1 on, 2 off.
+    air_tactics: [u8; 4] }
 
 /// Rules of the player's side, of its active missions and of its formations (lot P9.5).
 #[tauri::command(async)]
@@ -2465,7 +2474,8 @@ pub fn sim_doctrine(sim: tauri::State<'_, Sim>) -> Result<DoctrineView, String> 
         {
             let w = e.weapon_doctrine().of(Some(PLAYER_SIDE), UnitId(u32::MAX));
             let weapons = std::array::from_fn(|d| [w.rounds[d], w.range_pct[d]]);
-            DoctrineView { side: e.side_roe(PLAYER_SIDE).label().into(), side_dom: dr.sides.get(&PLAYER_SIDE).copied().unwrap_or_default(), side_emcon: le.sides.get(&PLAYER_SIDE).map(|x| x.label().into()), missions, formations, own, weapons }
+            let air_tactics = e.air_tactics().sides.get(&PLAYER_SIDE).copied().unwrap_or_default();
+            DoctrineView { side: e.side_roe(PLAYER_SIDE).label().into(), side_dom: dr.sides.get(&PLAYER_SIDE).copied().unwrap_or_default(), side_emcon: le.sides.get(&PLAYER_SIDE).map(|x| x.label().into()), missions, formations, own, weapons, air_tactics }
         }
     })
 }
@@ -2499,6 +2509,18 @@ pub fn sim_doctrine_domain(sim: tauri::State<'_, Sim>, seq: u32, scope: String, 
 pub fn sim_doctrine_weapons(sim: tauri::State<'_, Sim>, seq: u32, domain: String, rounds: u8, range_pct: u8) -> Result<(), String> {
     let d = match domain.as_str() { "air" => 0u8, "surface" => 1, "land" => 2, "subsurface" => 3, x => return Err(format!("unknown domain {x}")) };
     sim.send(Ctl::Order(seq, Command::SetWeaponDoctrine { side: PLAYER_SIDE, unit: None, domain: d, rounds, range_pct }))
+}
+
+/// Air tactic of the player's side or of one of its aircraft (point 26.2): `scope` side or unit
+/// (`id` the unit), `tactic` crank, notch, emcon or profile, `on` "on", "off", or None/"inherit"
+/// (back to the side's setting, or to the default for the side).
+#[tauri::command(async)]
+pub fn sim_air_tactic(sim: tauri::State<'_, Sim>, seq: u32, scope: String, id: u32, tactic: String, on: Option<String>) -> Result<(), String> {
+    use storm_core::engine::airtactics::NAMES;
+    let unit = match scope.as_str() { "side" => None, "unit" => Some(UnitId(id)), x => return Err(format!("unknown scope {x}")) };
+    let k = NAMES.iter().position(|n| *n == tactic).ok_or_else(|| format!("unknown tactic {tactic}"))?;
+    let on = match on.as_deref() { None | Some("inherit") => None, Some("on") => Some(true), Some("off") => Some(false), Some(x) => return Err(format!("unknown setting {x}")) };
+    sim.send(Ctl::Order(seq, Command::SetAirTactic { side: PLAYER_SIDE, unit, tactic: k as u8, on }))
 }
 
 /// Emission posture of the side, a mission or a formation (lot P9.5): `emcon` silent,

@@ -2071,3 +2071,5 @@ mod tests_air_tactics;
 mod tests_m16;
 #[cfg(test)]
 mod tests_m17;
+#[cfg(test)]
+mod tests_m18;
