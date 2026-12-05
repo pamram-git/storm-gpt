@@ -1,0 +1,165 @@
+# 11. Bases and logistics
+
+This chapter shows where the interface displays air bases, their facilities, their stocks and their aircraft, and which actions let you act on logistics: sending an aircraft off, watching it return, imposing a loadout on it, resupplying a base by transport aircraft, replenishing a ship at sea. It describes screens. How a base turns its aircraft around, what the loss of a runway or a depot costs, and the mechanics of rearming are explained in volume 2: section 2.2 for bases and flight decks, section 2.6 for air logistics, section 3.6 for naval support, section 4.5 for land logistics.
+
+| You are looking for… | Where to read it |
+|---|---|
+| a base's facilities and their state | on the map, in the order of battle (**facility** branch) and in their card (11.2) |
+| an aircraft on the ground, its delay before departure | unit card, **Task** line and Unit reasoning (11.3) |
+| an aircraft's return threshold | unit card, **Return to base** line and fuel gauge (11.3) |
+| a base's munition stock | resupply form of the Missions and objectives window (11.5) |
+| a transfer of munitions between bases | same form, then Engagement log (11.5) |
+| a tanker ship's cargo | the ship's card, **Fuel cargo** line (11.6) |
+
+## 11.1 What STORM calls a base
+
+An **air base** is a named location in the scenario, from which the aircraft attached to it take off and to which they return. It is not a unit: it has no symbol of its own on the map, no card and no dedicated window. You see it through three things:
+
+- its **facilities**, when the scenario has placed some: runways, shelters, hangars, fuel tanks, depots, command post. These, on the other hand, are units, with a symbol, a card and a state;
+- the **aircraft** attached to it: their card says whether they have a home base, whether they are on the ground and when they will take off again;
+- its **munition stock**, which is displayed in the resupply form of the Missions and objectives window.
+
+An aircraft carrier or a ship with a flight deck plays the same role for its embarked aircraft. How it works is described in volume 2, sections 2.2.5 and 3.6.5.
+
+:::attention
+The **Base sheet** window (Windows menu, **Search the database (sheet)** entry, **Ctrl+I**) has nothing to do with air bases: it opens the **equipment database**, that is, the characteristics of aircraft, ships, vehicles, sensors and weapons (section 6.2).
+:::
+
+Bases, their stocks and their facilities are defined in the scenario editor: see volume 4, sections 2.5.8, 5.4 and 5.5.
+
+## 11.2 Facilities
+
+### 11.2.1 On the map and in the order of battle
+
+A facility is drawn on the map like any unit, in the colour of its side. With NTDS symbols, it can be recognised by its **grid**: a pattern of lines, without a solid frame. With APP-6 symbols, it takes the standard's facility symbol. The choice between the two symbol sets is described in section 5.3.
+
+In the **order of battle** (**F6**, section 5.9), facilities form the last branch, **facility**, after the air, surface, submarine and land branches. As elsewhere, the branch shows the number of facilities in service out of the total; clicking a line selects the facility, and double-clicking also centres the map on it. The **living only** box hides those that have been destroyed.
+
+A base may have several dozen facilities, grouped within a radius of a few kilometres. To tell them apart, zoom the map in until the names appear (section 5.3), or search for them by name in the order of battle's search field.
+
+### 11.2.2 A facility's card
+
+When selected, a facility opens the same unit card as other units (**F2**, section 6.2): photo and type, position, sensors and weapons if it has any, then the **State** block. This is the block that tells you about the base:
+
+| What the State block shows | Meaning on screen |
+|---|---|
+| **integrity N %** and colour bar | the share of the facility still in working order; the bar goes from green to yellow, to orange, then to red |
+| **out of action, back in N min** | the facility no longer performs its function; the remaining time decreases until it is back in service |
+| **out of action** | same state, with no time displayed |
+| **destroyed** | the facility is lost |
+
+When a facility goes out of action and then comes back, the **Engagement log** (**F4**, chapter 8) records it in two lines: “*Name* out of action (back in *duration*)”, then “*Name* back in action”. What the loss of a runway, a fuel tank, a shelter, a hangar or a depot changes for the base's aircraft is described in volume 2, sections 2.2.2 to 2.2.4.
+
+For an identified **opposing** facility, the card shows only the damage that your side has observed, under the heading **Damage seen**: no damage seen, hit (effect unknown), damaged or destroyed. The real state appears only in Ares mode (chapter 10).
+
+:::conseil
+The **Storm over the Baltic** scenario has several dozen facilities spread over its bases, with stocks and transport aircraft: it is the best place to become familiar with everything in this chapter.
+:::
+
+## 11.3 Aircraft at the base
+
+An aircraft on the ground at its base remains a unit of your side, visible in the order of battle and selectable. Its card, the formation view and the To do window tell you where it stands.
+
+### 11.3.1 In the unit card
+
+![The card of a transport aircraft on the ground: the Task line (“on the ground · take-off in 40 min”) gives the delay before departure and the mission; the Unit reasoning (“On the ground, refuelling”) repeats it; the Return to base line shows the bingo threshold](img/tuto-herkules.webp)
+
+The useful lines for following an aircraft at its base are as follows:
+
+| Card line | What it displays |
+|---|---|
+| **Task** | “on the ground · take-off in N min” while the aircraft is being turned around; with a mission, its name follows (“· mission *Name* (*type*)”); “returning to base” during the return flight |
+| **Return to base** | “automatic at bingo (N kg)”: the aircraft will return on its own at this fuel level; “impossible: no home base” if it has no base to land at |
+| **Weapons** | each weapon, with its ready rounds; these are the ones from the most recent rearming |
+| **Air logistics** | the aircraft's state in its mission's logistics, when there is one: “held on the ground in reserve (continuous patrol)”, “relieving *Name* on station”, “relieved on station by *Name*”, “leaving station with no relief”, “joining tanker *Name*”, “refuelling from *Name* (N kg received)”; the line's **Select** button selects the other aircraft named |
+| **Fuel** gauge | quantity and percentage, with a mark at the return threshold (bingo) |
+| **Fuel available to give** | for an air-to-air refuelling tanker only: what it can still give |
+
+The **Unit reasoning**, at the bottom of the card or in its own window (**F10**, section 9.6), gives the same information in sentences: “On the ground, refuelling: off again in N min.” during turnaround; “Going home: fuel at the return threshold (bingo).” or “Going home.” during the return.
+
+### 11.3.2 In the formation view and the To do window
+
+Select all the aircraft of a base (with a selection box, or with **Similar units** in the radial menu, section 6.3) and open the **formation view** (**F7**, section 6.8): the **Activity** column displays “on the ground (refuelling)” for those being turned around, and the **Fuel** and **Rounds** columns let you compare them at a glance.
+
+The **To do** window (**F8**, section 9.5) flags the aircraft that need your attention: **fuel at threshold**, **out of rounds**, **idle, no order nor mission**.
+
+## 11.4 Taking off, returning, changing loadout
+
+The interface has no “Take off” button, no “Return to base” order and no command for changing stores. These three actions go through ordinary orders, missions and air logistics settings.
+
+### 11.4.1 Sending an aircraft off
+
+An aircraft on the ground leaves when it has something to do: an order given as in flight (“Go to”, steering, attack: chapter 6) or a mission to which you assign it (chapter 9). The **Task** line of its card shows how many minutes it still needs before it can leave. For a planned strike, each aircraft's departure time appears in the **mission plan** (section 9.2).
+
+### 11.4.2 The return
+
+Return to base is **automatic**: an aircraft returns on its own when its fuel reaches its return threshold, displayed on the **Return to base** line, or when it has no munitions left, if the side's reflexes are active (**Reflexes** line of the card; chapter 17 for the setting). During the return flight, the Task line displays “returning to base”.
+
+An **air-to-air refuelling** mission can divert an aircraft short of fuel to a tanker instead of sending it home; the **Air logistics** line of its card shows this (“joining tanker *Name*”). Creating this mission is described in chapter 9, and how it works in volume 2, section 2.6.4.
+
+### 11.4.3 Imposing a loadout
+
+An aircraft's weapons change at **rearming**, at its base, and within the limits of that base's stock. Two settings decide it:
+
+- **Automatic loadout**, in the Air logistics part of the **Doctrine and ROE** window (section 9.4) for the whole side, or in a mission's details (section 9.1.5) for that mission only: at rearming, the aircraft takes the published loadout best suited to its mission;
+- **Imposed loadout**, in a mission's details: one list per aircraft type in the mission, **free (automatic choice)** or one of its published loadouts. Loadouts of another nation are greyed out.
+
+The change appears in the card's **Weapons** list after rearming. If the imposed loadout is not in the base's stock, the aircraft keeps its weapons. These air logistics decisions are recorded in the AI decisions window, in Ares mode (chapter 10), and at the debriefing (chapter 16). How the loadout is chosen is explained in volume 2, section 2.6.2.
+
+## 11.5 Resupply between bases
+
+A **resupply** mission carries munitions from one of your bases to another, by transport aircraft. During the simulation, it is also the only screen that displays a base's **munition stock**.
+
+### 11.5.1 The form
+
+Open the **Missions and objectives** window (**F9**, section 9.1) and choose the **resupply** type in the row of types. The lower part of the creation area becomes a form:
+
+| Element | Role |
+|---|---|
+| **From** | list of the departure base |
+| **to** | list of the arrival base; the departure base is not included |
+| stock table | one line per weapon in stock at the departure base: name, quantity available, and a box in which to enter the quantity to carry (from 0 up to the stock) |
+| **Rotations until cancelled** | checkbox: the aircraft goes back for more after each delivery, until you cancel the mission |
+| **assign the selection to it (N)** | box common to all missions: assigns the selected units to the new mission |
+| **Create the resupply** | creates the mission; greyed out until a quantity has been entered, or if more than four weapons are requested |
+
+A note recalls the rule: “Up to 4 weapons per rotation; assign transport aircraft to it (A400M, C-130, C-17, Il-76).”
+
+The **From** and **to** lists offer your side's bases, and those that the opponent does not occupy alone. Two messages may replace the form or the table:
+
+- “At least two air bases of your side are needed.”: the scenario provides only one, or none;
+- “The base of departure holds no munitions.”: the base chosen in **From** has nothing in stock, or nothing left.
+
+:::conseil
+To find out a base's stock without carrying anything, choose **resupply**, set this base in **From** and read the table, then switch to another mission type. Nothing is created until you click **Create the resupply**.
+:::
+
+### 11.5.2 After creation
+
+The mission joins the window's list like the others (section 9.1). If you did not tick **assign the selection to it**, then assign its transport aircraft to it, by dragging them onto the mission or with the radial menu (section 6.3). Each transport's card then displays the mission on the **Mission** line, and its **Task** line follows loading, flight and delivery.
+
+The **Engagement log** records each stage of the cargo:
+
+| Log line | When |
+|---|---|
+| “*Aircraft* loads N rounds at *Base*” | loading on the ground, at the departure base |
+| “*Aircraft* delivers N rounds to *Base*” | delivery on the ground, at the arrival base |
+| “*Aircraft* shot down: N rounds lost” | the aircraft is lost in flight with its cargo |
+
+With **Rotations until cancelled**, these lines repeat at each round trip. To stop, cancel the mission from its details (section 9.1).
+
+The AI also resupplies its own bases; in Ares mode, its decisions are displayed in the AI decisions window (chapter 10). What an aircraft carries, and what happens when a runway closes en route, is described in volume 2, sections 2.2 and 2.6.
+
+## 11.6 Naval support
+
+A ship carrying fuel for others displays the **Fuel cargo** line in its card, in tonnes. To replenish ships alongside it:
+
+1. select the tanker **and** the surface ships to be replenished;
+2. open the radial menu on the tanker (section 6.3);
+3. choose **Replenish N ship(s) alongside**, where N is the number of other surface ships selected.
+
+A message confirms the order (“N ship(s) will replenish from *Name*”), and each transfer is recorded in the Engagement log: “*Ship* took N t of fuel from *Tanker*”. The entry is greyed out if no other surface ship is selected; it does not appear on a ship without a fuel cargo. How replenishment at sea proceeds is described in volume 2, section 3.6.1.
+
+## 11.7 Land units
+
+There is no resupply order for land units in the interface: they have what they carry at the start of the scenario (volume 2, section 4.5). Follow their fuel and munitions in their card, in the formation view (**Fuel** and **Rounds** columns) and in the To do window, which flags **fuel at threshold**, **out of rounds** and **immobilised**. The screens specific to land units are described in chapter 12.

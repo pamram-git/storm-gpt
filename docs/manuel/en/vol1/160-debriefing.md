@@ -1,0 +1,158 @@
+# 16. The debriefing
+
+The debriefing is the window that takes stock of the simulation: the verdict, each side's objectives, the losses, the chronology of hits and the decisions of the opposing commander. It is usually associated with the end of the simulation, but it can be consulted at any time: while the simulation is running, it gives the state of the situation at the present moment.
+
+This chapter describes the window, tab by tab, then the **Losses summary** window, which follows losses during the simulation. End conditions and the end panel are described in chapter 4 (4.4); how hits are assessed is covered in volume 2, chapter 6.
+
+## 16.1 Opening the debriefing
+
+The debriefing opens in three ways:
+
+| Action | When |
+|---|---|
+| **STORM › Debriefing** menu | at any time, whether the simulation is running or over |
+| **Debriefing** button of the end panel | when the simulation has just ended (4.4.2) |
+| automatic opening | at the very moment of the end, at the same time as the clock stops |
+
+The debriefing is a window like any other (chapter 3): you can move it, leave it open while time runs and close it whenever you like. Its contents update by themselves about every five seconds.
+
+The window title recalls the name of the scenario and the simulated time elapsed since the start, for example “Raid over the Baltic · 43 min elapsed”.
+
+Below the title, four buttons choose the tab displayed:
+
+| Tab | Contents |
+|---|---|
+| **Result** | planned or reached end, verdict, score or losses of each side, objectives |
+| **Losses and munitions** | your losses, the hits you have scored, the munitions fired |
+| **Chronology** | hits, damage and losses of both sides, in time order |
+| **AI intentions** | the decisions of the commander or commanders assigned to the AI |
+
+A line at the bottom of the window recalls what the debriefing shows: “The debriefing shows the referee's truth, both sides included: losses, objectives and the AI's decisions.” This rule has one exception, the **Losses and munitions** tab, which shows your own view of the hits scored on the enemy (16.3).
+
+:::attention
+During the simulation, the debriefing reveals information that your tactical picture does not give you: the opposing units still alive, the chronology of enemy losses, the intentions of the opposing commander. If you want to conduct the simulation without knowing the truth, keep it closed until the end.
+:::
+
+## 16.2 The “Result” tab
+
+This is the tab displayed when the window opens. From top to bottom, it presents the end, the two sides, the verdict and the objectives.
+
+### 16.2.1 The end
+
+The first line depends on the state of the simulation.
+
+**Before the end**, an unobtrusive line gives the planned end time and the scenario's other end conditions, for example: “End planned at 13:00:00 (after 3 h 00 min) · Other ends: score margin of 50 points; 60 % of a side's units lost”. The possible wordings are detailed in chapter 4 (4.4.1).
+
+**After the end**, a box replaces it. It shows **End of the simulation**, the time of the end and its reason, and gives the verdict on a second line: “blue victory”, “Decisive red victory” or “Draw”. The list of possible reasons is given in chapter 4 (4.4.2).
+
+If you have chosen **Continue anyway**, the box remains the one from the moment of the end: the verdict is not recalculated.
+
+### 16.2.2 The two sides
+
+Two frames side by side summarise each side: the blue side on the left, with a blue border; the red side on the right, with a red border. Their contents depend on whether the scenario has objectives.
+
+**If the scenario has objectives**, each frame displays the side's **objective score**, in large figures, and below it the number of units still alive, for example “12 of 15 units alive”. A side's score is the sum of the values of its objectives achieved, minus the sum of the values of its objectives failed. Objectives still pending do not count.
+
+**If the scenario has no objective**, each frame displays the side's share of **units lost**, as a percentage, and the same count of units alive. A sentence then recalls the rule: “No objective: the verdict compares the share of units each side lost (a draw within 10 points, decisive from 40).”
+
+The unit counts are the referee's: they include all units of both sides, including those you have never detected.
+
+### 16.2.3 The verdict
+
+After the end, the verdict appears in the end box (16.2.1). Before the end, a sentence gives the current trend when the scenario has objectives: “Blue ahead on the objectives, as things stand.”, “Red ahead on the objectives, as things stand.” or “Even on the objectives, as things stand.”. Without objectives, the sentence is: “No objective in this scenario: judge by the losses.”
+
+The verdict is established as follows:
+
+| Situation | Draw | Victory | Decisive victory |
+|---|---|---|---|
+| scenario with objectives | score margin below 10 % of the total value of the objectives | margin of at least 10 % | margin of at least 50 % of the total value |
+| scenario without objectives | margin of less than 10 points between the shares of units lost | margin of at least 10 points | margin of at least 40 points |
+
+The winning side is the one with the better score or, without objectives, the one that has lost the smaller share of its units.
+
+Two endings are exceptions and designate the winner themselves:
+
+- when a side has lost the support of its national opinion, the other side wins a decisive victory;
+- when a scenario event ends the simulation, it is the scenario that designates the winner, or none; the victory is then never decisive.
+
+When geopolitics is enabled (chapter 15), an additional line gives each side's political score, the average of its gauges: “Political score (mean of the gauges): blue … · red …”.
+
+### 16.2.4 The objectives
+
+Two lists complete the tab: “blue objectives”, then “red objectives”. Each line gives:
+
+- the **name** of the objective;
+- its **type** and its **value**, for example “protect · value 30”; the possible types are *hold*, *take*, *deny*, *destroy*, *protect* and *endure*;
+- its **state**: *pending*, *achieved* or *failed*.
+
+During the simulation, only objectives that have been settled for good change state: a *take*, *destroy* or *endure* objective can be achieved before the end, a *protect* objective can be failed before the end. *Hold* and *deny* objectives, and a *protect* objective that has not yet been failed, remain *pending* until the end of the simulation, when the referee judges them.
+
+If a side has no objective, its list says so. The **Objectives and phases** window (chapter 9) gives the details of your side's objectives during the simulation; how to define them in a scenario is described in volume 4.
+
+## 16.3 The “Losses and munitions” tab
+
+This tab shows the contents of the **Losses summary** window (16.6), all in one piece.
+
+At the top, two frames:
+
+- **Received**: the number of your units destroyed, then the breakdown “… destroyed · … damaged”;
+- **Inflicted**: the number of opposing units destroyed by your fire, then the same breakdown.
+
+Three lists follow:
+
+| List | One line per… | Columns |
+|---|---|---|
+| **Received** | unit of your side destroyed or damaged | name, equipment type, state (*destroyed* or *damaged*), time of destruction |
+| **Inflicted** | opposing contact hit by your fire | contact name, state (*hit*, *damaged* or *destroyed*), time |
+| **Rounds** | weapon fired by your side | weapon name, number of rounds |
+
+Your destroyed units appear first in the **Received** list, from most recent to oldest, followed by damaged units.
+
+Unlike the rest of the debriefing, this tab shows what **your side** knows. Hits on the enemy appear in it as your sensors and your fire have observed them: a contact carries its track number, followed by the equipment type if it has been identified, for example “C14 · …”. A contact you have lost sight of keeps the name under which you knew it; if it had none, the line shows “contact lost from sight”. For the truth on both sides, consult the **Chronology**.
+
+The **Rounds** list counts the missiles, bombs and torpedoes fired, and gun bursts counted as rounds.
+
+## 16.4 The “Chronology” tab
+
+The chronology gives, in time order, the events of the engagement log that produced an effect: hits, damage and losses, for both sides. Each line begins with the simulation time, followed by the text of the event, in the same form as in the engagement log (chapter 8).
+
+![The debriefing chronology: each line gives the time and the event, here munitions shot down by a naval force's defences](img/debrief-chrono.webp)
+
+Units lost outside combat, for example an aircraft that ran out of fuel or crashed, appear at the end of the list in the form “… lost outside combat (out of fuel, crash)”. Their time is not known: it is replaced by a dash.
+
+For a very long scenario, the chronology keeps only the 400 most recent events. As long as no shot has hit, the tab shows “No hit, damage or loss yet.”
+
+The meaning of the different results of a shot is covered in volume 2, chapter 6.
+
+## 16.5 The “AI intentions” tab
+
+This tab lists the decisions of the commanders assigned to the AI, from oldest to most recent. Each line gives the time, the side that made the decision, then the decision in plain language.
+
+A bar of four buttons filters the list by decision level: **All**, **Theatre**, **Operational**, **Tactical**. If no decision has been made, or if no side is assigned to the AI, the tab shows “No AI decision recorded.”
+
+During the simulation, the **AI decisions** window (chapter 10) shows the same decisions as they happen. The three levels, and how to read these decisions, are explained in volume 3.
+
+:::conseil
+After a lost simulation, filter the tab on **Theatre**, then read the chronology alongside: you will see when the opposing commander chose its main effort, and what that cost you. It is the quickest way to understand what happened.
+:::
+
+## 16.6 The “Losses summary” window
+
+The **Losses summary** window follows losses during the simulation, without opening the debriefing. It opens with the **Windows › Losses summary** menu or with the **F12** key, and updates every few seconds.
+
+![The Losses summary window, munitions fired tab (Rounds)](img/losses-rounds.webp)
+
+At the top, the same two frames as in the debriefing: **Received** (your units destroyed, then “… destroyed · … damaged”) and **Inflicted** (opposing units destroyed, then “… destroyed · … damaged · … hit”). The **Inflicted** frame of this window also counts contacts that have simply been hit.
+
+Three buttons choose the list displayed: **Received**, **Inflicted** and **Rounds**. Their columns are those described in 16.3. An empty list says so: “No loss”, “No hit observed” or “No shot”.
+
+Clicking a line in the **Received** and **Inflicted** lists takes you to the event:
+
+- for one of your units, it selects it and centres the map on it;
+- for an opposing contact, it centres the map on the position where it was hit.
+
+The bottom line recalls the rule that applies to the whole window: “Losses inflicted are those your sensors and fire observed, not the ground truth.” A hit you have not observed does not appear; a contact you believe destroyed may not be. How your side assesses the hits it scores is covered in volume 2, chapter 6.
+
+:::conseil
+Keep the **Losses summary** window open in a corner of the screen during combat phases. You can see at a glance what you have lost and what you have fired, without having to go through the engagement log.
+:::
