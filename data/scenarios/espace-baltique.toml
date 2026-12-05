@@ -13,7 +13,7 @@
 
 [scenario]
 name = "Espace sur la Baltique"
-description = "Juin 2027 : satellites, brouillage GNSS, alerte avancée et contre-espace autour de Kaliningrad (démonstration du lot P11)"
+description = "Juin 2027 : satellites, brouillage GNSS, alerte avancée et contre-espace autour de Kaliningrad"
 start = "2027-06-15T06:00:00Z"
 seed = 20270615
 

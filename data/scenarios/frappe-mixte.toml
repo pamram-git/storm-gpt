@@ -1,7 +1,7 @@
 # Essai des emports choisis par scénario (lot P10.3) : un Su-35S armé par la liste `stores`, parmi les emports compatibles de storm-dbs.
 [scenario]
-name = "Essai base reconstruite : frappe mixte"
-description = "Karakurt et Su-35S (Kh-35U, R-77-1, R-73) contre groupe naval, base storm-dbs"
+name = "Frappe mixte"
+description = "Karakurt et Su-35S (Kh-35U, R-77-1, R-73) contre un groupe naval"
 start = "2027-02-15T10:00:00Z"
 seed = 20270216
 
