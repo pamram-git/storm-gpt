@@ -1726,7 +1726,36 @@ pub struct PartView { group: &'static str, name: String, state: &'static str }
 
 /// Damage of a combat vehicle (lot P9.6 bis).
 #[derive(serde::Serialize)]
-pub struct VehDamageView { immobilised: bool, weapons_out: bool, optics_out: bool, crew_lost: u8, crew: u8, hits: u32 }
+pub struct VehDamageView { immobilised: bool, weapons_out: bool, optics_out: bool, crew_lost: u8, crew: u8, hits: u32,
+    /// Lot M26 (point 26.25): silhouette of the top view, and armour per face (mm RHA, base order:
+    /// hull front, side, rear, turret front, side, rear, top), kinetic and shaped charge.
+    shape: Option<VehShape>, ke: [u32; 7], ce: [u32; 7] }
+
+/// Family of a combat vehicle's top view (lot M26, point 26.25): "tank", "ifv" (tracked or
+/// wheeled), "spg", "mrl" or "truck" (trucks, air defence, other light vehicles); its proportions.
+#[derive(serde::Serialize, Clone, Copy)]
+pub struct VehShape { family: &'static str, tracked: bool, turret: bool, length: f64, width: f64 }
+
+/// Silhouette of a ground vehicle with a combat record: its class, its running gear, and for a
+/// light vehicle its indirect weapons (rockets beyond 40 km: a launcher; else a gun).
+fn veh_shape(e: &Engine, base: &Base, id: UnitId) -> Option<VehShape> {
+    use storm_core::engine::combat::VClass;
+    use storm_core::engine::weapons::WeaponKind;
+    let u = e.unit(id)?;
+    let v = e.vehicle(id)?;
+    let p = base.platforms.get(u.platform as usize)?;
+    let tracked = p.running_gear.as_ref().map_or(matches!(v.class, VClass::Tank { .. }), |r| r.value == storm_data::RunningGear::Tracked);
+    let indirect = e.arsenal(id).map(|a| a.launchers.iter().filter_map(|l| e.weapon_model(l.weapon)).filter(|w| w.kind == WeaponKind::Indirect)
+        .map(|w| w.range_max[2]).fold(0.0_f64, f64::max)).unwrap_or(0.0);
+    let family = match v.class {
+        VClass::Tank { .. } => "tank",
+        VClass::Carrier => "ifv",
+        VClass::Light if indirect > 40_000.0 => "mrl",
+        VClass::Light if indirect > 0.0 => "spg",
+        VClass::Light => "truck",
+    };
+    Some(VehShape { family, tracked, turret: v.turret_h > 0.0, length: v.length, width: v.width })
+}
 
 /// Name of a sensor in the interface language: the sights of combat vehicles are named by the
 /// scenario loader (lot P6) in French ("œil nu", "viseur de jour (laser)", "caméra thermique
@@ -1805,7 +1834,8 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             }).collect(),
         });
         let vdamage = e.vehicle(u.id).map(|v| VehDamageView { immobilised: v.damage.immobilised, weapons_out: v.damage.weapons_out, optics_out: v.damage.optics_out,
-            crew_lost: v.damage.crew_lost, crew: v.crew, hits: v.damage.hits });
+            crew_lost: v.damage.crew_lost, crew: v.crew, hits: v.damage.hits, shape: veh_shape(e, &base, u.id),
+            ke: v.ke.map(|x| (x * 1000.0).round() as u32), ce: v.ce.map(|x| (x * 1000.0).round() as u32) });
         // Radar or communications jammers (lot P7.5).
         let jamming = match (e.jammers(u.id).map(|v| v.iter().any(|j| j.on)), e.comms().jammers.get(&u.id).map(|v| v.iter().any(|j| j.on))) {
             (Some(a), Some(b)) => Some(a || b), (a, b) => a.or(b),
@@ -2111,6 +2141,9 @@ pub struct ContactCard {
     /// "destroyed", and the systems its fire was seen to hit (name, group, destroyed).
     seen: &'static str,
     seen_systems: Vec<SeenSystem>,
+    /// Lot M26 (point 26.25): silhouette of an identified combat vehicle (its type is known), drawn
+    /// with the damage level seen only (point 14.30).
+    veh: Option<VehShape>,
 }
 
 #[derive(serde::Serialize)]
@@ -2118,6 +2151,7 @@ pub struct SeenSystem { name: String, group: &'static str, destroyed: bool }
 
 #[tauri::command(async)]
 pub fn sim_contact_card(sim: tauri::State<'_, Sim>, contact: u32) -> Result<Option<ContactCard>, String> {
+    let base = sim.base.clone();
     sim.inspect(move |e| {
         use storm_core::engine::sense::Class;
         let now = e.tick().0;
@@ -2140,6 +2174,7 @@ pub fn sim_contact_card(sim: tauri::State<'_, Sim>, contact: u32) -> Result<Opti
         Some(ContactCard {
             contact, unit: t.src.0, lat: t.lat / DEG, lon: t.lon / DEG, alt: t.alt, spd: t.spd, hdg: (t.hdg / DEG).rem_euclid(360.0),
             age: now.saturating_sub(t.last.0) as f64 * TICK_S, error: t.error, by: t.by, passive: !t.solved, seen, seen_systems,
+            veh: base.as_deref().and_then(|b| veh_shape(e, b, t.src)),
         })
     })
 }

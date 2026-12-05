@@ -2839,6 +2839,8 @@ function seenBlock(c) {
   const col = { none: HEALTH_C2[3], hit: HEALTH_C2[2], damaged: HEALTH_C2[1], destroyed: HEALTH_C2[0] }[c.seen] || HEALTH_C2[3];
   let h = `<div class="lab">${t('state.seen_title')}<span>${t(`state.seen.${c.seen}`)}</span></div>`;
   if (c.seen !== 'none') h += `<div class="hbar"><i style="width:${{ hit: 75, damaged: 45, destroyed: 100 }[c.seen]}%;background:${col}"></i></div>`;
+  // Lot M26 (point 26.25): the identified vehicle from above, in the level seen only.
+  if (c.veh) h += vehDiagram(c.veh, { seen: c.seen });
   if (c.seen_systems.length) {
     const groups = ['propulsion', 'sensor', 'weapon', 'command'];
     h += '<div class="parts">' + groups.map((g) => {
@@ -3113,12 +3115,144 @@ function stateBlock(u) {
       return `<div class="pg"><span class="k">${t(`state.group.${g}`)}</span><ul>${list.map((p) => `<li class="${p.state}" title="${esc(st[p.state])}">${esc(p.name)}${p.state === 'ok' ? '' : ` <i>${esc(st[p.state])}</i>`}</li>`).join('')}</ul></div>`;
     }).join('') + '</div>';
   }
+  if (v && v.shape) h += vehDiagram(v.shape, { v });
   if (v) {
     const items = [[t('state.mobility'), v.immobilised], [t('state.weapons'), v.weapons_out], [t('state.optics'), v.optics_out]];
     h += `<div class="parts"><div class="pg"><span class="k">${t('state.vehicle')}</span><ul>${items.map(([l, out]) => `<li class="${out ? 'destroyed' : 'ok'}">${esc(l)}${out ? ` <i>${st.destroyed}</i>` : ''}</li>`).join('')}`
       + `<li class="${v.crew_lost ? 'down' : 'ok'}">${t('state.crew', v.crew - v.crew_lost, v.crew)}</li><li class="ok">${t('state.hits', v.hits)}</li></ul></div></div>`;
   }
   return h;
+}
+
+/** Top view of a combat vehicle (lot M26, point 26.25; view from above chosen by P, 05/12/2026).
+ *  One silhouette per family (tank, infantry fighting vehicle tracked or wheeled, self-propelled
+ *  gun, rocket launcher, truck or air defence vehicle), front to the right, in the proportions of
+ *  the vehicle (length and width of the base). Zones of the damage model: running gear (mobility),
+ *  turret, gun or launcher (weapons), sights (optics), crew compartments (crew, shaded by the share
+ *  lost). Own vehicle (`opt.v`): the armour of each face as the thickness of its outline, its value
+ *  on hover. Enemy contact (`opt.seen`): only the level of damage its side saw (point 14.30), no
+ *  zone and no armour. Muted theme colours, like the ships' compartments. */
+let VEH_UID = 0;
+function vehDiagram(sh, opt = {}) {
+  const v = opt.v, seen = opt.seen;
+  const W = 570, L = 380, X0 = 40;
+  const ratio = sh.length > 0 && sh.width > 0 ? sh.width / sh.length : 0.45;
+  const Wd = Math.max(120, Math.min(200, L * ratio)), PAD = 22, H = Wd + 2 * PAD + 18, cy = PAD + Wd / 2;
+  const n = (x) => (Math.round(x * 10) / 10).toString();
+  const x = (f) => X0 + f * L, top = cy - Wd / 2, bot = cy + Wd / 2;
+  const uid = `vd${++VEH_UID}`;
+  const used = new Set();
+  const hatch = `url(#${uid}x)`;
+  const fam = sh.family;
+  const tracked = sh.tracked || fam === 'tank' || fam === 'spg';
+  // Zone fill: out (hatched), crew share lost (muted orange), else the theme's faint tone.
+  const zone = (out, share = 0) => {
+    if (seen) return 'var(--edge)';
+    if (out) { used.add('out'); return hatch; }
+    if (share > 0) { used.add('crew'); return `${HULL_C.hit}" fill-opacity="${(0.3 + 0.6 * share).toFixed(2)}`; }
+    return 'var(--edge)';
+  };
+  const crewShare = v && v.crew ? v.crew_lost / v.crew : 0;
+  const crewOut = v && v.crew && v.crew_lost >= v.crew;
+  const mob = zone(v && v.immobilised), wpn = zone(v && v.weapons_out), opt2 = zone(v && v.optics_out), crw = zone(crewOut, crewShare);
+  const titled = (svg, text) => `<g><title>${esc(text)}</title>${svg}</g>`;
+  // Armour of a face as an outline (own vehicles only).
+  const faceName = (i) => t(`veh.face.${i}`);
+  const face = (i, d) => {
+    if (!v) return `<path d="${d}" fill="none" stroke="var(--t4)" stroke-width="1"/>`;
+    const mm = v.ke[i] || 0, ce = v.ce[i] || 0, w = 1 + 5 * Math.min(1, Math.max(mm, ce) / 800);
+    used.add('armour');
+    return titled(`<path d="${d}" fill="none" stroke="var(--t3)" stroke-width="${n(w)}" stroke-linecap="round"/>`
+      + `<path d="${d}" fill="none" stroke="transparent" stroke-width="12"/>`, t('veh.face_value', faceName(i), mm, ce));
+  };
+  let g = `<defs><pattern id="${uid}x" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--bg)"/><line x1="0" y1="0" x2="0" y2="6" stroke="${HULL_C.wreck}" stroke-width="2"/></pattern></defs>`;
+  // Hull: chamfered front (glacis), square rear.
+  const ch = Math.min(0.08 * L, 0.18 * Wd);
+  const hull = `M${n(x(0))},${n(top)} L${n(x(1) - ch)},${n(top)} L${n(x(1))},${n(top + ch)} L${n(x(1))},${n(bot - ch)} L${n(x(1) - ch)},${n(bot)} L${n(x(0))},${n(bot)} Z`;
+  g += `<path d="${hull}" fill="var(--raised)"/>`;
+  // Running gear: tracks along both sides, or wheels.
+  const gw = 0.2 * Wd;
+  let gear = '';
+  if (tracked) {
+    for (const y of [top + 2, bot - 2 - gw]) {
+      gear += `<rect x="${n(x(0.03))}" y="${n(y)}" width="${n(L * 0.92)}" height="${n(gw)}" rx="${n(gw / 2)}" fill="${mob}" stroke="var(--t4)" stroke-width="1"/>`;
+      for (let k = 1; k < 18; k++) gear += `<line x1="${n(x(0.03 + 0.92 * k / 18))}" y1="${n(y + 2)}" x2="${n(x(0.03 + 0.92 * k / 18))}" y2="${n(y + gw - 2)}" stroke="var(--t4)" stroke-width="0.6" opacity="0.6"/>`;
+    }
+  } else {
+    const axles = fam === 'truck' || fam === 'mrl' ? [0.1, 0.24, 0.84] : [0.12, 0.32, 0.62, 0.84];
+    for (const y of [top + 1, bot - 1 - gw]) for (const a of axles)
+      gear += `<rect x="${n(x(a) - 0.055 * L)}" y="${n(y)}" width="${n(0.11 * L)}" height="${n(gw)}" rx="${n(gw / 3)}" fill="${mob}" stroke="var(--t4)" stroke-width="1"/>`;
+  }
+  g += titled(gear, t('state.mobility'));
+  const inner = [top + gw + 4, bot - gw - 4];
+  const ih = inner[1] - inner[0];
+  let body = '', turret = '', armT = '';
+  const optic = (cx, cyy, s) => titled(`<rect x="${n(cx - s / 2)}" y="${n(cyy - s / 2)}" width="${n(s)}" height="${n(s)}" rx="2" fill="${opt2}" stroke="var(--t3)" stroke-width="1"/>`, t('state.optics'));
+  const crewBox = (a, b, y0, y1) => titled(`<rect x="${n(x(a))}" y="${n(y0)}" width="${n(x(b) - x(a))}" height="${n(y1 - y0)}" rx="3" fill="${crw}" stroke="var(--t4)" stroke-width="1"/>`, v ? t('state.crew', v.crew - v.crew_lost, v.crew) : t('veh.crew'));
+  // A turret centred at `c` (share of the length), `tl` long and `tw` wide (shares), gun `gl` past
+  // its front (share of the length); its faces carry the turret armour.
+  const turretAt = (c, tl, tw, gl, crewInside) => {
+    const a = x(c - tl / 2), b = x(c + tl / 2), hw = tw * Wd / 2, tc = Math.min(0.3 * hw, 0.25 * (b - a));
+    const tp = `M${n(a)},${n(cy - hw * 0.8)} L${n(a + tc)},${n(cy - hw)} L${n(b - tc)},${n(cy - hw)} L${n(b)},${n(cy - hw * 0.45)} L${n(b)},${n(cy + hw * 0.45)} L${n(b - tc)},${n(cy + hw)} L${n(a + tc)},${n(cy + hw)} L${n(a)},${n(cy + hw * 0.8)} Z`;
+    let s = '';
+    const gx = b + gl * L;
+    s += titled(`<rect x="${n(b - 4)}" y="${n(cy - 3)}" width="${n(gx - b + 4)}" height="6" rx="2" fill="${wpn}" stroke="var(--t3)" stroke-width="1"/>`
+      + `<path d="${tp}" fill="${wpn}"/>`, t('state.weapons'));
+    if (crewInside) s += titled(`<circle cx="${n((a + b) / 2 - 0.1 * (b - a))}" cy="${n(cy)}" r="${n(Math.min(hw * 0.55, (b - a) * 0.3))}" fill="${crw}" stroke="var(--t4)" stroke-width="1"/>`, v ? t('state.crew', v.crew - v.crew_lost, v.crew) : t('veh.crew'));
+    s += optic(a + 0.3 * (b - a), cy - hw * 0.62, Math.max(8, hw * 0.28));
+    s += optic(b - 0.22 * (b - a), cy + hw * 0.55, Math.max(7, hw * 0.22));
+    armT = face(3, `M${n(b)},${n(cy - hw * 0.45)} L${n(b)},${n(cy + hw * 0.45)}`)
+      + face(4, `M${n(a + tc)},${n(cy - hw)} L${n(b - tc)},${n(cy - hw)} L${n(b)},${n(cy - hw * 0.45)} M${n(a + tc)},${n(cy + hw)} L${n(b - tc)},${n(cy + hw)} L${n(b)},${n(cy + hw * 0.45)}`)
+      + face(5, `M${n(a)},${n(cy - hw * 0.8)} L${n(a)},${n(cy + hw * 0.8)}`);
+    return s;
+  };
+  if (fam === 'tank') {
+    body += crewBox(0.8, 0.92, cy - ih * 0.22, cy + ih * 0.22);
+    body += `<rect x="${n(x(0.04))}" y="${n(inner[0])}" width="${n(L * 0.22)}" height="${n(ih)}" rx="3" fill="none" stroke="var(--t4)" stroke-width="0.8" stroke-dasharray="3 3"/>`;
+    turret = turretAt(0.46, 0.42, 0.66, 0.36, true);
+  } else if (fam === 'ifv') {
+    body += crewBox(0.03, 0.42, inner[0], inner[1]);
+    body += crewBox(0.82, 0.95, inner[0], cy - 2);
+    body += `<rect x="${n(x(0.72))}" y="${n(cy + 2)}" width="${n(L * 0.22)}" height="${n(inner[1] - cy - 2)}" rx="3" fill="none" stroke="var(--t4)" stroke-width="0.8" stroke-dasharray="3 3"/>`;
+    if (sh.turret) turret = turretAt(0.56, 0.22, 0.5, 0.16, false);
+    else turret = titled(`<circle cx="${n(x(0.56))}" cy="${n(cy)}" r="${n(ih * 0.18)}" fill="${wpn}" stroke="var(--t3)" stroke-width="1"/><rect x="${n(x(0.56))}" y="${n(cy - 2)}" width="${n(L * 0.14)}" height="4" fill="${wpn}" stroke="var(--t3)" stroke-width="1"/>`, t('state.weapons')) + optic(x(0.48), cy - ih * 0.25, 9);
+  } else if (fam === 'spg') {
+    body += crewBox(0.82, 0.94, inner[0], cy - 2);
+    turret = turretAt(0.32, 0.42, 0.6, 0.5, true);
+  } else {
+    // Truck, rocket launcher, air defence vehicle: cab in front, load or launcher behind.
+    const cab = 0.76;
+    body += crewBox(cab, 0.97, inner[0], inner[1]);
+    body += optic(x(0.87), cy, 9);
+    const box = `<rect x="${n(x(0.04))}" y="${n(inner[0] - (fam === 'mrl' ? 2 : 0))}" width="${n(x(cab - 0.03) - x(0.04))}" height="${n(ih + (fam === 'mrl' ? 4 : 0))}" rx="2" fill="${wpn}" stroke="var(--t3)" stroke-width="1"/>`;
+    let tubes = '';
+    if (fam === 'mrl') for (let k = 1; k < 6; k++) tubes += `<line x1="${n(x(0.06))}" y1="${n(inner[0] + ih * k / 6)}" x2="${n(x(cab - 0.05))}" y2="${n(inner[0] + ih * k / 6)}" stroke="var(--t4)" stroke-width="0.8"/>`;
+    turret = titled(box + tubes, t('state.weapons'));
+  }
+  g += body + turret;
+  // Hull faces: front, sides, rear, then the turret's; the roof as a hover on the whole.
+  g += face(0, `M${n(x(1) - ch)},${n(top)} L${n(x(1))},${n(top + ch)} L${n(x(1))},${n(bot - ch)} L${n(x(1) - ch)},${n(bot)}`)
+    + face(1, `M${n(x(0))},${n(top)} L${n(x(1) - ch)},${n(top)} M${n(x(0))},${n(bot)} L${n(x(1) - ch)},${n(bot)}`)
+    + face(2, `M${n(x(0))},${n(top)} L${n(x(0))},${n(bot)}`) + armT;
+  // Enemy: the whole silhouette in the level its side saw.
+  if (seen && seen !== 'none') {
+    if (seen === 'destroyed') { g += `<path d="${hull}" fill="${hatch}" opacity="0.6"/>`; used.add('out'); }
+    else { g += `<path d="${hull}" fill="${HULL_C.hit}" fill-opacity="${seen === 'damaged' ? 0.32 : 0.14}"/>`; used.add('seen'); }
+  }
+  // Front, under the drawing.
+  g += `<text x="${n(x(1))}" y="${n(bot + 15)}" text-anchor="end" font-size="12" fill="var(--t3)">${esc(t('veh.front'))} →</text>`;
+  if (v && v.ke) g += `<text x="${n(x(0))}" y="${n(bot + 15)}" font-size="12" fill="var(--t3)">${esc(t('veh.roof', faceName(6), v.ke[6] || 0))}</text>`;
+  const sw = {
+    out: `<i style="background:repeating-linear-gradient(45deg,${HULL_C.wreck} 0 2px,var(--bg) 2px 5px)"></i>`,
+    crew: `<i style="background:${HULL_C.hit};opacity:.7"></i>`,
+    armour: '<i style="background:none;border-top:4px solid var(--t3);height:0;margin-top:5px"></i>',
+    seen: `<i style="background:${HULL_C.hit};opacity:.4"></i>`,
+  };
+  const keys = { out: 'veh.out', crew: 'veh.crew_hit', armour: 'veh.armour', seen: `state.seen.${seen}` };
+  const legend = ['out', 'crew', 'armour', 'seen'].filter((k) => used.has(k)).map((k) => `<span>${sw[k]}${esc(t(keys[k]))}</span>`).join('');
+  return `<div class="lab">${t('veh.title')}<span>${esc(t(`veh.family.${fam}`))}</span></div>`
+    + `<svg class="hulldiag" viewBox="0 0 ${W} ${n(H)}" width="100%" style="max-width:400px;display:block;margin:0 6px 2px" role="img" aria-label="${esc(t('veh.title'))}">${g}</svg>`
+    + (legend ? `<div class="hulllegend">${legend}</div>` : '');
 }
 
 /** Side view of a ship's compartments (lot M10; drawing of lot M14, 27/11/2026: "compact tactical
