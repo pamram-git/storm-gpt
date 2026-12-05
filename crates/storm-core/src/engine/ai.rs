@@ -90,6 +90,36 @@ impl AiData {
     pub fn is_empty(&self) -> bool { self.pending.is_empty() && self.states.is_empty() && self.log.is_empty() && self.next_seq == 0 }
 }
 
+/// What an AI commander commands (point 7.7, decision of P of 05/12/2026: delegation of a
+/// component and allies commanded by the AI). Without a scope, a commander commands its whole
+/// side. With one, only the units it covers: of the domains named (`domains`, bits of AIR,
+/// SURFACE, SUBSURFACE, LAND; 0 for all; a ship counts for the sea, surface and subsurface alike,
+/// an aircraft on the ground for the air), and among `units` when it is not empty (the units of
+/// the allied nations, resolved by the scenario). The rest stays with the player. The commander
+/// sees and orders only its units and its own missions (`missions`, those it defined while
+/// scoped), and leaves the side-wide choices (rules of engagement, escalation, cyber, side-wide
+/// tactics and logistics) to the player.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Scope {
+    pub domains: u8,
+    pub units: std::collections::BTreeSet<UnitId>,
+    pub missions: std::collections::BTreeSet<u32>,
+}
+
+impl Scope {
+    /// Whether the scope covers a unit (of the commander's side).
+    pub fn covers(&self, u: &Unit) -> bool {
+        use super::sense::{AIR, LAND, SUBSURFACE, SURFACE};
+        let d = match u.motion { Motion::Air(_) => AIR, Motion::Ground(_) => LAND, _ => SURFACE | SUBSURFACE };
+        (self.domains == 0 || self.domains & d != 0) && (self.units.is_empty() || self.units.contains(&u.id))
+    }
+}
+
+/// Scopes of the AI commanders by side (format 46, point 7.7); a side absent: its commander
+/// commands it all.
+#[derive(bevy_ecs::prelude::Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct AiScopes(pub BTreeMap<u8, Scope>);
+
 /// The commanders call at this phase of each second: after the sensors (phase 50), so that they
 /// read a fresh picture.
 pub const THINK_PHASE: u64 = 75;
@@ -160,8 +190,12 @@ impl<'a> SideView<'a> {
     /// Unix time (s) of the current tick.
     pub fn utc(&self) -> f64 { self.e.utc() }
     /// Own units alive, in id order.
-    pub fn own(&self) -> Vec<Unit> { self.e.index.values().filter_map(|&e| self.e.world.get::<Unit>(e)).filter(|u| u.side == self.side && u.alive).copied().collect() }
-    pub fn unit(&self, id: UnitId) -> Option<Unit> { self.e.unit(id).filter(|u| u.side == self.side) }
+    /// The side's units alive that the commander commands (point 7.7: within its scope).
+    pub fn own(&self) -> Vec<Unit> { self.e.index.values().filter_map(|&e| self.e.world.get::<Unit>(e)).filter(|u| u.side == self.side && u.alive && self.covers(u)).copied().collect() }
+    pub fn unit(&self, id: UnitId) -> Option<Unit> { self.e.unit(id).filter(|u| u.side == self.side && self.covers(u)) }
+    fn covers(&self, u: &Unit) -> bool { self.e.world.resource::<AiScopes>().0.get(&self.side).is_none_or(|s| s.covers(u)) }
+    /// Point 7.7: the commander commands only part of its side (delegation, allies).
+    pub fn scoped(&self) -> bool { self.e.world.resource::<AiScopes>().0.contains_key(&self.side) }
     /// Confirmed contacts of the side's picture, in contact order.
     pub fn contacts(&self) -> Vec<ContactView> {
         let pics = self.e.world.resource::<super::sense::Pictures>();
@@ -181,7 +215,10 @@ impl<'a> SideView<'a> {
         }).collect()
     }
     /// The side's missions (all states), by id.
-    pub fn missions(&self) -> Vec<&super::missions::MissionRec> { self.e.missions().values().filter(|m| m.side == self.side).collect() }
+    pub fn missions(&self) -> Vec<&super::missions::MissionRec> {
+        let scope = self.e.world.resource::<AiScopes>().0.get(&self.side);
+        self.e.missions().values().filter(|m| m.side == self.side && scope.is_none_or(|s| s.missions.contains(&m.id))).collect()
+    }
     /// Mission of an own unit.
     pub fn mission_of(&self, id: UnitId) -> Option<u32> { self.unit(id).and(self.e.mission_of(id)) }
     /// Whether the chain trigger of a waiting mission of the side can still fire (point 7.4).
@@ -570,6 +607,10 @@ impl<'a> SideView<'a> {
         out
     }
 
+    /// Contacts of the side's picture located as firing points by its weapon-locating radars in
+    /// the last 10 minutes (lot M26).
+    pub fn located_batteries(&self) -> Vec<u32> { self.e.located_batteries(self.side) }
+
     /// Contact an own unit is ordered to attack (its panel shows it).
     pub fn attack_of(&self, id: UnitId) -> Option<u32> { self.unit(id).and(self.e.attack_of(id)) }
 
@@ -610,6 +651,34 @@ impl Engine {
     /// Sides commanded by the AI.
     pub fn ai_sides(&self) -> Vec<u8> { self.commanders.iter().map(|c| c.side()).collect() }
 
+    /// Point 7.7: limit what a side's AI commander commands (`None`: the whole side). Missions it
+    /// defined before keep belonging to it.
+    pub fn set_ai_scope(&mut self, side: u8, scope: Option<Scope>) {
+        let mut sc = self.world.resource_mut::<AiScopes>();
+        match scope {
+            Some(mut s) => { if let Some(old) = sc.0.get(&side) { s.missions.extend(old.missions.iter().copied()); } sc.0.insert(side, s); }
+            None => { sc.0.remove(&side); }
+        }
+    }
+
+    pub fn ai_scope(&self, side: u8) -> Option<&Scope> { self.world.resource::<AiScopes>().0.get(&side) }
+
+    /// Whether a unit is commanded by an AI commander (its side's, within its scope).
+    pub fn ai_commands(&self, id: UnitId) -> bool {
+        self.unit(id).is_some_and(|u| self.commanders.iter().any(|c| c.side() == u.side) && self.ai_scope(u.side).is_none_or(|s| s.covers(&u)))
+    }
+
+    /// Whether a mission of a side belongs to its AI commander (all of the side's without a scope).
+    pub fn ai_mission(&self, side: u8, id: u32) -> bool { self.ai_scope(side).is_none_or(|s| s.missions.contains(&id)) }
+
+    /// Point 7.7: the player takes a side back from its AI commander (its scope dropped; orders
+    /// already on their way arrive; the missions it defined go on with their units).
+    pub fn detach_commander(&mut self, side: u8) {
+        self.commanders.retain(|c| c.side() != side);
+        self.world.resource_mut::<AiScopes>().0.remove(&side);
+        self.world.resource_mut::<AiData>().states.remove(&side);
+    }
+
     /// Decision log of the AI commanders, oldest first.
     pub fn decisions(&self) -> &[Decision] { &self.world.resource::<AiData>().log }
 
@@ -645,18 +714,19 @@ impl Engine {
         self.commanders = cmds;
         for (side, th) in out {
             for (id, name, kind) in th.missions {
-                if id >> 24 == u32::from(side) { let _ = self.define_mission(id, side, &name, kind); }
+                if id >> 24 == u32::from(side) && self.define_mission(id, side, &name, kind).is_ok()
+                    && let Some(s) = self.world.resource_mut::<AiScopes>().0.get_mut(&side) { s.missions.insert(id); }
             }
             for (id, l) in th.links {
-                if self.missions().get(&id).is_some_and(|m| m.side == side) { let _ = self.set_mission_links(id, l); }
+                if self.missions().get(&id).is_some_and(|m| m.side == side) && self.ai_mission(side, id) { let _ = self.set_mission_links(id, l); }
             }
             for (id, name) in th.coord {
-                let Some(mut l) = self.missions().get(&id).filter(|m| m.side == side).map(|m| m.links) else { continue };
+                let Some(mut l) = self.missions().get(&id).filter(|m| m.side == side && self.ai_mission(side, id)).map(|m| m.links) else { continue };
                 l.coord = Some(self.coord_group(side, &name));
                 let _ = self.set_mission_links(id, l);
             }
             for (id, p) in th.plans {
-                if self.missions().get(&id).is_some_and(|m| m.side == side) { let _ = self.set_strike_plan(id, p); }
+                if self.missions().get(&id).is_some_and(|m| m.side == side) && self.ai_mission(side, id) { let _ = self.set_strike_plan(id, p); }
             }
             for (name, tot) in th.group_tot {
                 let g = self.coord_group(side, &name);
@@ -666,7 +736,7 @@ impl Engine {
                 if c.side == side { let _ = self.add_mine_channel(side, c.points, c.width, c.known); }
             }
             for id in th.cancel {
-                if self.missions().get(&id).is_some_and(|m| m.side == side) { self.cancel_mission(id); }
+                if self.missions().get(&id).is_some_and(|m| m.side == side) && self.ai_mission(side, id) { self.cancel_mission(id); }
             }
             for (level, text) in th.decisions {
                 self.world.resource_mut::<AiData>().log.push(Decision { tick: t, side, level, text });
@@ -701,6 +771,24 @@ impl Engine {
             _ => self.unit(c.unit()).is_some_and(|u| u.side == side),
         };
         if !own { self.world.resource_mut::<AiData>().lost += 1; return; }
+        // Point 7.7: a commander with a scope orders only its units and missions, and leaves the
+        // side-wide choices to the player (dropped, not counted as lost).
+        if let Some(scope) = self.world.resource::<AiScopes>().0.get(&side) {
+            let unit_ok = |id: UnitId| self.unit(id).is_some_and(|u| scope.covers(&u));
+            let ok = match c {
+                Command::FormationGoto { formation, .. } | Command::FormationStop { formation } => self.world.resource::<super::Formations>().0
+                    .get(formation as usize).is_some_and(|f| f.units.iter().all(|id| self.unit(*id).is_none_or(|u| !u.alive || scope.covers(&u)))),
+                Command::SetSideRoe { .. } | Command::SetLevelRoe { .. } | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. }
+                | Command::GeoDecision { .. } | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } => false,
+                Command::SetMissionLinks { id, .. } | Command::SetStrikePlan { id, .. } | Command::SetMissionLoadout { id, .. } | Command::EditFlightPlan { id, .. } => scope.missions.contains(&id),
+                Command::SetAirTactic { unit, .. } | Command::SetSubReflex { unit, .. } => unit.is_some_and(unit_ok),
+                Command::SetAirLogistics { mission, .. } => mission.is_some_and(|id| scope.missions.contains(&id)),
+                Command::AssignMission { unit, mission } => unit_ok(unit) && scope.missions.contains(&mission),
+                Command::SpaceRequest { .. } | Command::SetGroupTot { .. } => true,
+                _ => { let u = c.unit(); u == UnitId(u32::MAX) || unit_ok(u) }
+            };
+            if !ok { return; }
+        }
         let mut at = Tick(self.tick().0 + 1);
         match self.order_delay(&c) {
             Some(None) => { self.world.resource_mut::<AiData>().lost += 1; return; }

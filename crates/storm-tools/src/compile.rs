@@ -752,8 +752,11 @@ fn sensor(t: &Table) -> Sensor {
         // Lot P10.97 bis: likewise a published ground-mapping (SAR) mode.
         // Lot P10.109: a published non-cooperative target recognition (NCTR) mode identifies aircraft.
         // Lot P10.115: a published rotation rate gives the scan period (suffix "-scan<s>").
-        kind: format!("{}{}{}{}{}", s(t, "kind"), if txt_yes(t, "gmti") { "-gmti" } else { "" }, if txt_yes(t, "sar") { "-sar" } else { "" }, if txt_yes(t, "nctr") { "-nctr" } else { "" },
-            traced(t, "rotation_rate").filter(|r| r.value > 0.0).map(|r| format!("-scan{:.2}", 2.0 * storm_core::math::PI / r.value)).unwrap_or_default()),
+        // Lot M26: a published weapon-locating range (rockets, then gun shells) gives "-wl<m>" and "-wls<m>".
+        kind: format!("{}{}{}{}{}{}{}", s(t, "kind"), if txt_yes(t, "gmti") { "-gmti" } else { "" }, if txt_yes(t, "sar") { "-sar" } else { "" }, if txt_yes(t, "nctr") { "-nctr" } else { "" },
+            traced(t, "rotation_rate").filter(|r| r.value > 0.0).map(|r| format!("-scan{:.2}", 2.0 * storm_core::math::PI / r.value)).unwrap_or_default(),
+            traced(t, "weapon_locating_range").filter(|r| r.value > 0.0).map(|r| format!("-wl{:.0}", r.value)).unwrap_or_default(),
+            traced(t, "weapon_locating_shell_range").filter(|r| r.value > 0.0).map(|r| format!("-wls{:.0}", r.value)).unwrap_or_default()),
         range_max: traced(t, "range_max"),
         peak_power: first(t, &["peak_power", "average_power"]),
         // Band letter (IEEE 521; NATO E band 2–3 GHz; VHF for metric-wave radars, lot P16.9) as a frequency span.

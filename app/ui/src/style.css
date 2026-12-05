@@ -277,6 +277,15 @@ body[data-theme=jour] #home .hm-mark img{filter:drop-shadow(0 1px 1px rgba(0,0,0
 #home .hm-row.bad b,#home .hm-row.bad small{color:var(--t4)}
 #untilat{position:absolute;top:64px;left:250px;z-index:9;display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border:1px solid var(--line2);box-shadow:0 8px 24px rgba(0,0,0,.35);color:var(--t2);font-size:13px}
 #untilat[hidden]{display:none}
+#delegate{position:absolute;top:64px;left:250px;z-index:9;min-width:320px;max-width:420px;padding:10px 12px;background:var(--panel);border:1px solid var(--line2);box-shadow:0 8px 24px rgba(0,0,0,.35);color:var(--t2);font-size:13px}
+#delegate[hidden]{display:none}
+#delegate .dh{display:flex;justify-content:space-between;color:var(--t0);margin-bottom:8px}
+#delegate .dh span{color:var(--t3)}
+#delegate .dg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0}
+#delegate .dg b{width:100%;font-weight:normal;color:var(--t3)}
+#delegate .note{color:var(--t3);font-size:12px;margin:6px 0}
+#delegate .db{display:flex;gap:8px;justify-content:flex-end}
+#delegate .mini{height:26px;padding:0 10px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);font:inherit;cursor:pointer}
 #untilat input{height:26px;padding:0 6px;background:var(--bg);color:var(--t0);border:1px solid var(--edge);font:inherit;font-size:14px;color-scheme:inherit}
 #untilat .mini{height:26px;padding:0 10px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);font:inherit;cursor:pointer}
 #timebar #godflag:not(:empty){cursor:pointer}

@@ -828,6 +828,13 @@ pub struct AiFileSpec {
     /// Initial intelligence on the enemy (lot P8.3): estimated groups.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub intel: Vec<IntelFileSpec>,
+    /// Point 7.7: delegation of components ("air", "mer", "terre"; all when empty) and allies
+    /// commanded by the AI (nations of the side, e.g. "GB"; all when empty). The rest of the side
+    /// stays with the player.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub domains: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub nations: Vec<String>,
 }
 
 /// An estimated enemy group: centre (degrees), domain ("air", "surface", "sous-marin", "terre"),
@@ -1062,6 +1069,9 @@ pub struct Loaded {
     /// Point 26.16: nation of each unit line of the file (its name), given or chosen at load
     /// (lot P16.8), for the editor; lines of platforms without nations are left out.
     pub nations: BTreeMap<String, String>,
+    /// Point 7.7: nation of each unit (by id), given or chosen at load, for the allies commanded
+    /// by the AI.
+    pub unit_nations: BTreeMap<u32, String>,
 }
 
 /// Parses "YYYY-MM-DDTHH:MM:SSZ" (UTC).
@@ -1282,6 +1292,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
     let mut spec_ids: Vec<Vec<UnitId>> = vec![Vec::new(); specs.len()];
     let side_weights = nation_weights(base, &specs);
     let mut nations: BTreeMap<String, String> = BTreeMap::new();
+    let mut unit_nations: BTreeMap<u32, String> = BTreeMap::new();
     for (si, u) in specs.iter().enumerate() {
         let idx = base.platforms.iter().position(|p| p.key == u.platform)
             .or_else(|| base.platforms.iter().position(|p| p.name == u.platform))
@@ -1379,7 +1390,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             if let Some(sid) = ship { e.embark(id, sid).map_err(|m| format!("unit {}: {m}", u.name))?; }
             models::fit_sensors(&mut e, base, &mut sensor_cache, id, p, emcon)?;
             let nation = unit_nation(p, u, side, &side_weights).map_err(|m| format!("unit {}: {m}", u.name))?;
-            if let Some(n) = &nation { nations.entry(u.name.clone()).or_insert_with(|| n.clone()); }
+            if let Some(n) = &nation { nations.entry(u.name.clone()).or_insert_with(|| n.clone()); unit_nations.insert(id.0, n.clone()); }
             crate::arms::fit_weapons(&mut e, base, &mut sensor_cache, id, p, u.loadout.as_deref(), u.stores.as_deref(), nation.as_deref())?;
             // Point 7.4 (IA2.4): the published configurations of an aircraft, for its rearming;
             // those of other nations barred to it. A tanker gives fuel in the air.
@@ -1737,6 +1748,10 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             domain: domain_bits(std::slice::from_ref(&i.domain), "ai intel")?, count: i.count.unwrap_or(1), error: i.error_km.unwrap_or(10.0) * 1000.0 }))
             .collect::<Result<Vec<_>, String>>()?;
         storm_ai::attach_with(&mut e, side, cfg, &intel);
+        if !a.domains.is_empty() || !a.nations.is_empty() {
+            let scope = ai_scope(&e, side, &a.domains, &a.nations, &unit_nations)?;
+            e.set_ai_scope(side, Some(scope));
+        }
     }
     // Space (lot P11.2): on in Options and not switched off by the scenario.
     if opts.space && f.space.as_ref().and_then(|s| s.enabled) != Some(false) && !base.satellites.is_empty() {
@@ -1782,7 +1797,25 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         for (a, b, fs) in &groups { named.entry(fs.name.clone()).or_default().extend(spec_ids[*a..*b].iter().flatten().copied()); }
         setup_geopolitics(g, base, &mut e, &named)?;
     }
-    Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names, warnings, nations })
+    Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names, warnings, nations, unit_nations })
+}
+
+/// Point 7.7: scope of an AI commander from the components ("air", "mer" or "sea", "terre" or
+/// "land"; "surface", "sous-marin" accepted) and the nations of the side it commands.
+pub fn ai_scope(e: &Engine, side: u8, domains: &[String], nations: &[String], unit_nations: &BTreeMap<u32, String>) -> Result<storm_core::engine::ai::Scope, String> {
+    use storm_core::engine::sense::{AIR, LAND, SUBSURFACE, SURFACE};
+    let bits = domains.iter().try_fold(0u8, |acc, d| Ok(acc | match d.as_str() {
+        "air" => AIR, "mer" | "sea" => SURFACE | SUBSURFACE, "surface" => SURFACE, "sous-marin" | "subsurface" => SUBSURFACE, "terre" | "land" => LAND,
+        x => return Err(format!("ai: unknown component {x:?} (air, mer, terre)")),
+    }))?;
+    let mut units = std::collections::BTreeSet::new();
+    if !nations.is_empty() {
+        for u in e.units().iter().filter(|u| u.side == side) {
+            if unit_nations.get(&u.id.0).is_some_and(|n| nations.contains(n)) { units.insert(u.id); }
+        }
+        if units.is_empty() { return Err(format!("ai: no unit of the side of nation {}", nations.join(", "))); }
+    }
+    Ok(storm_core::engine::ai::Scope { domains: bits, units, missions: Default::default() })
 }
 
 /// Nation of a base formation named in the file (lot P16.8), given to its vehicles.

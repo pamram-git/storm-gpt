@@ -38,6 +38,7 @@ pub mod intel;
 pub mod gnss;
 pub mod satcom;
 pub mod early_warning;
+pub mod weaponloc;
 pub mod counterspace;
 pub mod geopol;
 pub mod cyber;
@@ -513,6 +514,8 @@ impl Engine {
         world.insert_resource(subreflex::SubReflex::default());
         world.insert_resource(flightplan::FlightPlans::default());
         world.insert_resource(subreflex::SubHold::default());
+        world.insert_resource(weaponloc::WeaponLocating::default());
+        world.insert_resource(ai::AiScopes::default());
         world.insert_resource(ends::Ends::default());
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(weapons::Attacks::default());
@@ -1097,6 +1100,7 @@ impl Engine {
         self.run_space(t);
         // Lot P11.7: early warning of ballistic missile launches, every second.
         self.run_early_warning(t);
+        self.run_weapon_locating(t);
         // Lot P12.1: answers of the escalation requests, every 10 s.
         self.run_geopolitics(t);
         // Lot P12.2: acts of the last second against the allowed levels.
@@ -2027,6 +2031,24 @@ impl Engine {
                 let mut w = [0u8; 8];
                 w[..b.len()].copy_from_slice(b);
                 f.add(u64::from_le_bytes(w) ^ 26 << 56);
+            }
+        }
+        // Weapon-locating radars (lot M26), once there is one.
+        let wl = self.world.resource::<weaponloc::WeaponLocating>();
+        if !wl.is_empty() {
+            for b in bincode::serialize(wl).expect("weapon locating serialises").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w) ^ 27 << 56);
+            }
+        }
+        // What the AI commanders command (point 7.7), once a scope is set.
+        let sc = self.world.resource::<ai::AiScopes>();
+        if !sc.0.is_empty() {
+            for b in bincode::serialize(sc).expect("AI scopes serialise").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w) ^ 28 << 56);
             }
         }
         // Hold of the depth reflex (lot M25), once there is some.

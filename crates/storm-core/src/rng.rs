@@ -48,6 +48,8 @@ pub enum Stream {
     SideScan = 13,
     /// Radar seekers losing a target held in their Doppler notch (point 7.2).
     Notch = 14,
+    /// Weapon-locating radars: error of the located firing point (lot M26).
+    WeaponLocating = 15,
 }
 
 /// Order-independent hash accumulator for state fingerprints.

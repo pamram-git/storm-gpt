@@ -249,7 +249,7 @@ fn air_logistics_survive_a_save_and_a_format_41_save_is_read_without_them() {
     assert_eq!(back.fingerprint(), e.fingerprint(), "the same future");
     let s = e.snapshot();
     let mut raw = bincode::serialize(&s).unwrap();
-    raw.truncate(raw.len() - bincode::serialize(&s.air_logistics).unwrap().len() - bincode::serialize(&s.sub_reflex).unwrap().len() - bincode::serialize(&s.air_logistics_ext).unwrap().len() - bincode::serialize(&s.mine_channels).unwrap().len() - bincode::serialize(&s.flight_plans).unwrap().len() - bincode::serialize(&s.sub_hold).unwrap().len());
+    raw.truncate(raw.len() - bincode::serialize(&s.air_logistics).unwrap().len() - bincode::serialize(&s.sub_reflex).unwrap().len() - bincode::serialize(&s.air_logistics_ext).unwrap().len() - bincode::serialize(&s.mine_channels).unwrap().len() - bincode::serialize(&s.flight_plans).unwrap().len() - bincode::serialize(&s.sub_hold).unwrap().len() - bincode::serialize(&s.weapon_locating).unwrap().len() - bincode::serialize(&s.ai_scopes).unwrap().len());
     let mut bytes = b"STORMSAV".to_vec();
     bytes.extend_from_slice(&41u32.to_le_bytes());
     bytes.extend_from_slice(&lz4_flex::compress_prepend_size(&raw));

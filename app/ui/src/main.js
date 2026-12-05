@@ -2763,6 +2763,7 @@ function doMenu(id) {
     return;
   }
   if (id === 'time:until') { openUntil(); return; }
+  if (id === 'cmd:delegate') { openDelegate(); return; }
   // The missions window also holds the objectives (lot P9.4).
   if (id === 'panel:objectives' || id === 'cmd:mission' || id === 'cmd:objectives') { openPanel('missions'); return; }
   if (id === 'cmd:doctrine') { openPanel('doctrine'); return; }
@@ -3594,6 +3595,34 @@ function openUntil() {
   if (UNTIL.tick != null) items.push({ label: t('until.cancel'), run: () => { UNTIL.tick = null; } });
   showMenu({ x: 260, y: 10 }, items);
 }
+/** Command > Delegate to the AI (point 7.7, lot M26): components (air, sea, land) and allied
+ *  nations of the player's side given to an AI commander (NATO doctrine), or taken back. The
+ *  units it commands carry « commanded by the AI » on their card; the rest stays the player's. */
+async function openDelegate() {
+  let v;
+  try { v = await tauri.core.invoke('sim_delegation'); } catch (e) { notice(String(e)); return; }
+  let el = document.getElementById('delegate');
+  if (!el) { el = document.createElement('div'); el.id = 'delegate'; document.body.appendChild(el); }
+  const box = (name, val, on, label) => `<label><input type="checkbox" name="${name}" value="${esc(val)}"${on ? ' checked' : ''}> ${esc(label)}</label>`;
+  el.innerHTML = `<div class="dh">${esc(t('deleg.title'))}<span>${esc(v.on ? t('deleg.on') : t('deleg.off'))}</span></div>
+    <div class="dg"><b>${esc(t('deleg.domains'))}</b>${['air', 'mer', 'terre'].map((d) => box('d', d, v.domains.includes(d), t(`deleg.dom.${d}`))).join('')}</div>
+    <div class="dg"><b>${esc(t('deleg.nations'))}</b>${v.available.map(([n, c]) => box('n', n, v.nations.includes(n), `${n} (${c})`)).join('') || `<i>${esc(t('deleg.no_nation'))}</i>`}</div>
+    <div class="note">${esc(t('deleg.note'))}</div>
+    <div class="db"><button class="mini go">${esc(t('deleg.apply'))}</button>${v.on ? `<button class="mini back">${esc(t('deleg.take_back'))}</button>` : ''}<button class="mini x">✕</button></div>`;
+  el.hidden = false;
+  const picked = (name) => [...el.querySelectorAll(`input[name="${name}"]:checked`)].map((i) => i.value);
+  const send = async (off) => {
+    const domains = picked('d'), nations = picked('n');
+    if (!off && !domains.length && !nations.length) { notice(t('deleg.choose')); return; }
+    try { await tauri.core.invoke('sim_delegate', { domains, nations, off }); el.hidden = true; notice(off ? t('deleg.taken_back') : t('deleg.given')); }
+    catch (e) { notice(String(e)); }
+  };
+  el.querySelector('.go').onclick = () => send(false);
+  const back = el.querySelector('.back');
+  if (back) back.onclick = () => send(true);
+  el.querySelector('.x').onclick = () => { el.hidden = true; };
+}
+
 /** Time > Run until > a precise time (lot P9.9): in the zone shown (Zulu or local), the next
  *  occurrence of that hour and minute. */
 function untilAt() {
