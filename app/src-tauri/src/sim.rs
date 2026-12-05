@@ -126,6 +126,9 @@ pub struct UnitMeta {
 #[derive(Clone, serde::Serialize)]
 pub struct SimInfo {
     ok: bool,
+    /// Point 25.6: what the scenario's load corrected rather than refused (engine messages
+    /// `@key|arg…`, shown when the game starts).
+    warnings: Vec<String>,
     message: String,
     base: String,
     /// Platforms, sensors and weapons of the equipment base (About box, lot P10.10).
@@ -252,21 +255,23 @@ fn localized_summary(mut s: storm_scenario::file::Summary, texts: Option<&BTreeM
 }
 
 /// A scenario ready to run: engine, title, call signs, id and TOML text (for the briefing).
-struct Built { engine: Engine, title: String, names: BTreeMap<u32, String>, id: String, text: String }
+struct Built { engine: Engine, title: String, names: BTreeMap<u32, String>, id: String, text: String, warnings: Vec<String> }
 
 /// Builds a scenario: a built-in id, "reference", or the path of a TOML file.
 fn build_scenario(base: &Base, id: &str, space: bool, geopolitics: bool) -> Result<Built, String> {
     if id == "reference" {
         let engine = storm_scenario::build(base, UNITS, SEED)?;
-        return Ok(Built { engine, title: format!("{UNITS} units, reference scenario"), names: BTreeMap::new(), id: id.into(), text: String::new() });
+        return Ok(Built { engine, title: format!("{UNITS} units, reference scenario"), names: BTreeMap::new(), id: id.into(), text: String::new(), warnings: Vec::new() });
     }
     let text = match BUILTIN.iter().find(|(k, _)| *k == id) {
         Some((_, t)) => (*t).to_string(),
         None => std::fs::read_to_string(id).map_err(|e| format!("{id}: {e}"))?,
     };
     let l = storm_scenario::file::load_with(&text, base, storm_scenario::file::LoadOptions { space, geopolitics })?;
+    // Point 25.6: what the load corrected rather than refused goes to the diagnostics log.
+    for w in &l.warnings { crate::diag::log("warn", &format!("scenario {id}: {w}")); }
     crate::names::install_scenario(scenario_texts(id));
-    Ok(Built { engine: l.engine, title: l.name, names: l.names, id: id.into(), text })
+    Ok(Built { engine: l.engine, title: l.name, names: l.names, id: id.into(), text, warnings: l.warnings })
 }
 
 /// Scenario at start-up: `STORM_SCENARIO` (a built-in id, "reference" or a path), else the default.
@@ -346,7 +351,7 @@ impl Sim {
         storm_ai::install();
         let fail = |message: String, base: String| Sim {
             tx: Mutex::new(None),
-            info: Mutex::new(SimInfo { ok: false, message, base, base_counts: [0; 3], seed: SEED, levels: vec![], units: vec![], scenario: String::new(), start: 0.0, platforms: BTreeMap::new(), formations: vec![], weapons: vec![] }),
+            info: Mutex::new(SimInfo { ok: false, message, base, base_counts: [0; 3], seed: SEED, levels: vec![], units: vec![], scenario: String::new(), start: 0.0, platforms: BTreeMap::new(), formations: vec![], weapons: vec![], warnings: vec![] }),
             base: None,
             land: None,
             roads: None,
@@ -364,7 +369,7 @@ impl Sim {
         };
         crate::names::install_base(&base);
         load_step("load.scenario", 0.08);
-        let Built { mut engine, title, names, id, text } = match scenario(&base) {
+        let Built { mut engine, title, names, id, text, warnings } = match scenario(&base) {
             Ok(x) => x,
             Err(e) => { crate::diag::log("error", &format!("scenario: {e}")); load_error(&format!("scenario: {e}")); return fail(format!("scenario: {e}"), shown) }
         };
@@ -394,7 +399,7 @@ impl Sim {
         std::thread::Builder::new().name("storm-engine".into()).spawn(move || run(engine, rx)).expect("engine thread");
         Sim {
             tx: Mutex::new(Some(tx)),
-            info: Mutex::new(SimInfo { ok: true, message: format!("{} units", units.len()), base: shown, base_counts: [base.platforms.len(), base.sensors.len(), base.weapons.len()], seed, levels, units, scenario: title, start, platforms, formations, weapons }),
+            info: Mutex::new(SimInfo { ok: true, message: format!("{} units", units.len()), base: shown, base_counts: [base.platforms.len(), base.sensors.len(), base.weapons.len()], seed, levels, units, scenario: title, start, platforms, formations, weapons, warnings }),
             base: Some(Arc::new(base)),
             land,
             roads,
@@ -794,6 +799,7 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     info.platforms = platforms;
     info.weapons = weapons;
     info.message = format!("loaded {name}");
+    info.warnings.clear();
     Ok(localized(info.clone()))
 }
 
@@ -851,7 +857,7 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
         if p.parent() != Some(scenarios_dir().as_path()) { return Err("scenario outside the scenarios folder".into()); }
     }
     load_step("load.scenario", 0.05);
-    let Built { mut engine, title, names, id, text } = build_scenario(base, &id, space.unwrap_or(true), geopolitics.unwrap_or(true))
+    let Built { mut engine, title, names, id, text, warnings } = build_scenario(base, &id, space.unwrap_or(true), geopolitics.unwrap_or(true))
         .inspect_err(|e| { crate::diag::log("error", &format!("new simulation {id}: {e}")); load_error(e); })?;
     load_scenario(&crate::names::tx(&title));
     crate::diag::log("world", &format!("new simulation {id:?} « {title} », networks {nets:?}, delays {delays:?}, reflexes {reflexes:?}, space {space:?}, intel delay {intel_delay:?}"));
@@ -894,6 +900,7 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
     info.weapons = weapons;
     info.message = format!("{} units", info.units.len());
     info.scenario = title;
+    info.warnings = warnings;
     load_step("load.ready", 1.0);
     Ok(localized(info.clone()))
 }
@@ -1288,6 +1295,9 @@ pub struct UnitCard {
     hull_kind: String,
     /// Lot M15 (point 3.10): ship with a ski-jump bow, drawn on its compartment view.
     ski_jump: bool,
+    /// Point 3.10: published length and beam of the ship (m; 0 when unknown), for the proportions
+    /// of its family's silhouette in the compartment view.
+    hull_dims: [f64; 2],
     /// Emission state as a dictionary key ("emcon.silent"…) and sensors (lot P4.8).
     emcon: String,
     sensors: Vec<SensorRow>,
@@ -1336,6 +1346,10 @@ pub struct UnitCard {
     ceiling: f64,
     max_depth: f64,
     snorkel: f64,
+    /// Point 25.11: deepest depth the sea floor allows where the submarine is (m, negative) and
+    /// depth of the floor (m, positive); 0 without ocean data or for another unit.
+    seabed_limit: f64,
+    seabed_floor: f64,
     /// Ground vehicle told to keep off the roads.
     off_road: bool,
     /// Lot P9.5: where its rules of engagement come from, in words ("mission CAP-1").
@@ -1797,7 +1811,9 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             storm_data::app6::hull_kind(p, deck).to_string()
         }).unwrap_or_default();
         let ski_jump = ski_jump(&platform_key);
-        Some(UnitCard { platform_key, category, nations, hull_kind, ski_jump, emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
+        let hull_dims = base.platforms.get(u.platform as usize).filter(|_| matches!(u.motion, Motion::Sea(_)))
+            .map_or([0.0; 2], |p| [p.length.as_ref().map_or(0.0, |x| x.value), p.width.as_ref().map_or(0.0, |x| x.value)]);
+        Some(UnitCard { platform_key, category, nations, hull_kind, ski_jump, hull_dims, emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
                         kind: kind.into(), fuel: u.fuel, fuel_max, bingo, electric, battery: u.battery, battery_max, task,
                         roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(), weapons, jamming, damage,
                         vehicle: vehicle_view(e, u.id),
@@ -1809,6 +1825,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         ceiling: match u.motion { Motion::Air(i) => e.air_model(i).map_or(0.0, |m| m.ceiling), _ => 0.0 },
                         max_depth: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.max_depth), _ => 0.0 },
                         snorkel: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.snorkel), _ => 0.0 },
+                        seabed_limit: e.seabed_limit(u.id).map_or(0.0, |l| l.0), seabed_floor: e.seabed_limit(u.id).map_or(0.0, |l| l.1),
                         off_road: e.off_road(u.id), roe_from: roe_from(e, u.id), roe_own: matches!(e.roe_origin(u.id), Some(storm_core::engine::weapons::Level::Unit)), vdamage,
                         roe_dom: [storm_core::engine::sense::AIR, storm_core::engine::sense::SURFACE, storm_core::engine::sense::SUBSURFACE, storm_core::engine::sense::LAND]
                             .map(|d| e.roe_against(u.id, d).map(|r| r.label()).unwrap_or_default().to_string()),

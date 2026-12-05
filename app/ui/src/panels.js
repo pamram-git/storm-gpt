@@ -1543,6 +1543,9 @@ function Editor() {
   // Lot M15 (point 15.9): number of runs (one seed each) and the player's side given to the AI.
   const [trialRuns, setTrialRuns] = useState(() => Number(OPTS.read('ed_trial_runs', '5')) || 5);
   const [trialAi, setTrialAi] = useState(() => OPTS.read('ed_trial_ai', '0') === '1');
+  // Point 25.8: doctrine and profile of the AI that plays the player's side in the trial.
+  const [trialDoc, setTrialDoc] = useState(() => OPTS.read('ed_trial_ai_doc', 'otan'));
+  const [trialProf, setTrialProf] = useState(() => OPTS.read('ed_trial_ai_prof', 'prudent'));
   // Lot ED4: the assistant of a new scenario.
   const [wizard, setWizard] = useState(false);
   const d = doc ? doc.data : null;
@@ -2142,6 +2145,7 @@ function Editor() {
         <button disabled=${!doc.id || dirty || (check && !check.ok)} onClick=${() => tauri.event.emitTo('main', 'editor_test', doc.id).catch(() => {})}>${t('ed.test')}</button></div>
       ${check ? html`<p class=${check.ok ? 'ok' : 'bad'}>${check.ok ? t('ed.check_ok', check.units) : check.message}</p>` : null}
       ${check && check.homeless && check.homeless.length ? html`<p class="bad">${t('ed.homeless', check.homeless.join(', '))}</p>` : null}
+      ${check && check.warnings && check.warnings.length ? check.warnings.map((w) => html`<p class="bad">${tm(w)}</p>`) : null}
       <div class="lab sect">${t('ed.open')}</div>
       <div class="tools"><button onClick=${() => { load(null); setWizard(true); }}>${t('wiz.open')}</button><button onClick=${() => load(null)}>${t('ed.new_blank')}</button>
         <select onChange=${(e) => { if (e.target.value) load(e.target.value); e.target.value = ''; }}><option value="">${t('ed.open_choose')}</option>
@@ -2157,7 +2161,7 @@ function Editor() {
   const runTrial = () => {
     if (trialBusy) return;
     setTrialBusy(true); setMsg(t(trialRuns > 1 ? 'ed.trial_running_n' : 'ed.trial_running', trialRuns));
-    invoke('editor_trial', { data: d, minutes: 10, runs: trialRuns, aiPlayer: trialAi }).then((r) => { setTrial(r); setShowTrial(true); setMsg(''); })
+    invoke('editor_trial', { data: d, minutes: 10, runs: trialRuns, aiPlayer: trialAi, aiDoctrine: trialDoc, aiProfile: trialProf }).then((r) => { setTrial(r); setShowTrial(true); setMsg(''); })
       .catch((e) => setMsg(`${t('ui.error')} ${e}`)).finally(() => setTrialBusy(false));
   };
   const sideTxt = (k) => t(k ? 'side.red' : 'side.blue');
@@ -2174,6 +2178,10 @@ function Editor() {
   const setAi = (v) => { setTrialAi(v); OPTS.write('ed_trial_ai', v ? '1' : '0'); };
   const trialOpts = html`<div class="ed-trial-o"><label>${t('ed.trial_runs')} <select value=${String(trialRuns)} onChange=${(e) => setRuns(Number(e.target.value))}>${[1, 3, 5, 8].map((k) => html`<option value=${String(k)}>${k}</option>`)}</select></label>
       <label class="ck" title=${t('ed.trial_ai_tip')}><input type="checkbox" checked=${trialAi} onChange=${(e) => setAi(e.target.checked)} />${t('ed.trial_ai')}</label>
+      ${trialAi ? html`<label>${t('ed.doctrine')} <select value=${trialDoc} onChange=${(e) => { setTrialDoc(e.target.value); OPTS.write('ed_trial_ai_doc', e.target.value); }}>
+          ${[['otan', t('ai.doctrine.nato')], ['russie', t('ed.russia')]].map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select></label>
+        <label>${t('ed.profile')} <select value=${trialProf} onChange=${(e) => { setTrialProf(e.target.value); OPTS.write('ed_trial_ai_prof', e.target.value); }}>
+          ${['prudent', 'agressif', 'methodique', 'opportuniste'].map((v) => html`<option value=${v}>${t(`ed.prof_${v}`)}</option>`)}</select></label>` : null}
       <button class="mini" disabled=${trialBusy || (live && !live.ok)} onClick=${runTrial}>${trialBusy ? t('ed.trial_busy') : t('ed.trial_again')}</button></div>`;
   const trialBox = trial ? html`<div class="ed-trial">
       <div class="oob-bh"><b>${t('ed.trial_title', fmtNum(trial.minutes, 0))}</b><small>${t('ed.trial_wall', fmtNum(trial.wall_s, 1))}</small>
@@ -2805,13 +2813,19 @@ function conductBlock(u) {
       + `<button data-alt="${Math.round(ceil)}">${t('btn.ceiling')}</button></span></div>`;
   }
   if (sub) {
-    const deepest = -u.max_depth, snork = -u.snorkel;
+    // Point 25.11: the sea floor less a clearance caps the depth where the submarine is; the
+    // "max" button then offers that local limit when it is shallower than the test depth (the
+    // slider keeps the test depth: the cap follows the floor as the submarine moves).
+    const design = -u.max_depth, snork = -u.snorkel;
+    const floorCap = u.seabed_floor > 0 && -u.seabed_limit < design;
+    const deepest = floorCap ? Math.floor(-u.seabed_limit) : design;
     const presets = [[0, t('btn.surface')], [snork, t('btn.periscope')], [50, '50 m'], [100, '100 m'], [200, '200 m'], [deepest, t('btn.deepest')]]
       .filter(([d], i, a) => d <= deepest && a.findIndex((x) => Math.abs(x[0] - d) < 5) === i);
     h += `<div class="crow"><span class="k">${t('card.ordered_depth')}</span><b data-out="depth">${n0(-u.cmd_alt)} m</b>`
-      + `<input type="range" data-slider="depth" min="0" max="${Math.round(deepest)}" step="5" value="${Math.round(-u.cmd_alt)}" aria-label="${t('card.ordered_depth')}">`
+      + `<input type="range" data-slider="depth" min="0" max="${Math.round(design)}" step="5" value="${Math.round(-u.cmd_alt)}" aria-label="${t('card.ordered_depth')}">`
       + now(-u.alt, -u.cmd_alt, t('card.actual', `${n0(-u.alt)} m`)) + '</div>'
       + `<div class="crow more"><span class="seg">${presets.map(([d, l]) => `<button data-alt="${-d}" class="${Math.abs(-u.cmd_alt - d) < 3 ? 'on' : ''}">${l}</button>`).join('')}</span></div>`;
+    if (floorCap) h += `<div class="crow more"><span class="now moving">${t('card.seabed_limit', `${n0(deepest)} m`, `${n0(u.seabed_floor)} m`)}</span></div>`;
   }
   if (ground) {
     h += `<div class="crow"><span class="k">${t('card.route')}</span><span class="seg">`
@@ -2841,7 +2855,7 @@ function stateBlock(u) {
   let h = `<div class="lab">${t('state.title')}<span>${t('state.integrity', Math.round(100 * left))}${extra.length ? ` · ${extra.join(' · ')}` : ''}</span></div>`
     + `<div class="hbar"><i style="width:${Math.round(100 * left)}%;background:${col}"></i></div>`;
   const st = { ok: t('state.ok'), down: t('state.down'), destroyed: t('state.destroyed') };
-  if (d && d.sections && d.sections.length === 8) h += hullDiagram(d, u.hull_kind, { depth: u.kind === 'sea' && u.alt < -1 ? -u.alt : 0, skiJump: !!u.ski_jump });
+  if (d && d.sections && d.sections.length === 8) h += hullDiagram(d, u.hull_kind, { depth: u.kind === 'sea' && u.alt < -1 ? -u.alt : 0, skiJump: !!u.ski_jump, dims: u.hull_dims });
   if (d && d.parts.length) {
     const groups = ['propulsion', 'sensor', 'weapon', 'command'];
     h += '<div class="parts">' + groups.map((g) => {
@@ -2879,9 +2893,24 @@ const HULL_SHIPS = {
   carrier: { fb: [24, 24, 27], dr: 13, rake: 18, bulb: 1, mast: [[0.645, 30]], flat: [-0.045, 1.035], island: [0.58, 0.71, 26], planes: [0.12, 0.24, 0.36, 0.84, 0.92] },
   lhd: { fb: [23, 23, 26], dr: 10, rake: 14, bulb: 1, mast: [[0.615, 26]], flat: [-0.01, 1.01], island: [0.55, 0.67, 22], helos: [0.18, 0.34, 0.80] },
 };
+/** Point 3.10: beam / length of the ship each family's silhouette is drawn for (about the median
+ *  of the base for its family). A ship's published beam / length against it sets the depth of its
+ *  hull under the waterline (and the height of a submarine's hull) between 0.75 and 1.3 times the
+ *  family's: a slender hull is drawn shallower, a full one deeper (hypothesis H; the published
+ *  draught is not in the compiled base). */
+const HULL_RATIO = { corvette: 0.135, frigate: 0.14, patrol: 0.16, cargo: 0.15, tanker: 0.17, submarine: 0.11, carrier: 0.12, lhd: 0.14 };
+function hullShape(kind, dims) {
+  const s = HULL_SHIPS[kind] || HULL_SHIPS.corvette;
+  const [len, beam] = dims || [0, 0], ref = HULL_RATIO[kind] || HULL_RATIO.corvette;
+  if (!(len > 0 && beam > 0)) return s;
+  const k = Math.max(0.75, Math.min(1.3, beam / len / ref));
+  if (s.sub) return { ...s, top: s.top * k, bot: s.bot * k };
+  // The keel stays inside the drawing (a full tanker).
+  return { ...s, dr: Math.min(36, s.dr * k) };
+}
 let HULL_UID = 0;
 function hullDiagram(d, kind, opt = {}) {
-  const s = HULL_SHIPS[kind] || HULL_SHIPS.corvette;
+  const s = hullShape(kind, opt.dims);
   const W = 560, H = 150, X0 = 34, L = 492, WL = 100, SB = 1.25, CUTS = [0, 0.2, 0.5, 0.8, 1];
   const x = (f) => X0 + f * L, n = (v) => (Math.round(v * 10) / 10).toString();
   const uid = `hd${++HULL_UID}`;

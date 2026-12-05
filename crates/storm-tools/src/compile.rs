@@ -189,7 +189,9 @@ fn fit_propeller(p: &Platform, t: &Table, engines: &BTreeMap<String, Table>) -> 
 /// point 24.7); `None` otherwise. Reads `battery_energy` (J, published or air-battery-v1), the
 /// speeds, endurance, ferry range and ceiling, and the `power_max` of a linked engine of
 /// `kind = "electric"` when there is one. The store is a lithium-ion battery holding the energy (J).
-fn fit_electric(t: &Table, engines: &BTreeMap<String, Table>) -> Option<Result<(Engine, Tank, String), String>> {
+/// Point 25.2: the cruise and full-power powers are recalibrated on the published ferry range
+/// through the flight model, as perf-propeller-v1 (lot M15), the loiter row kept.
+fn fit_electric(p: &Platform, t: &Table, engines: &BTreeMap<String, Table>) -> Option<Result<(Engine, Tank, String), String>> {
     if !crate::models::is_electric(t) { return None; }
     let motor = engine_links(t).into_iter().next().and_then(|(k, n)| engines.get(&k).filter(|e| s(e, "kind") == "electric").map(|e| (k, n, e)));
     let need = [("énergie de la batterie (battery_energy, J ; modèle air-battery-v1 : lancer dbs-compute)", val(t, "battery_energy")),
@@ -206,8 +208,22 @@ fn fit_electric(t: &Table, engines: &BTreeMap<String, Table>) -> Option<Result<(
     let power = motor.as_ref().and_then(|(_, n, e)| val(e, "power_max").map(|p| p * f64::from(*n)));
     let (key, name) = motor.as_ref().map(|(k, _, e)| (k.clone(), s(e, "name").to_string())).unwrap_or_else(|| ("air-electric:motor".into(), "moteur électrique".into()));
     let i = crate::perf::ElecInputs { energy: v(0), v_max: v(1), endurance: v(2), ferry: v(3), ceiling: v(4), v_cruise: val(t, "speed_cruise"), power };
-    let eng = crate::perf::electric(&key, &name, &i);
-    let line = format!("modèle électrique ({}) : batterie {:.0} Wh, croisière {:.0} km/h, puissance électrique {:.0} W (attente) à {:.0} W (pleine puissance), poussée {:.1} N{}",
+    let raw = crate::perf::electric(&key, &name, &i);
+    // Ferry range of the flight model on the battery, no reserve (as `storm range`).
+    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), wing_area: None, load_factor: traced(t, "load_factor_max"), stores: Vec::new(), staying_power: None, store_groups: Vec::new(), payload_max: None, structure: None, loadouts: Vec::new(), flight_deck: None };
+    let ferry = |eng: &Engine| {
+        let mut probe = p.clone();
+        probe.propulsion = Some(Traced::new(vec![eng.clone()], Source::Reconstructed { class: 'C', origin: crate::perf::ELECTRIC_MODEL.into() }, Confidence::Estimated));
+        probe.fuel = Some(Traced::new(vec![Tank { kind: FuelKind::LithiumIon, capacity: i.energy }], Source::Default, Confidence::Estimated));
+        storm_scenario::models::air_model_with(&probe, Some(&phys)).map(|m| storm_scenario::models::best_range(&m, 0.0).1)
+    };
+    let (eng, calib) = match crate::perf::calibrate_ferry(&raw, i.ferry, ferry) {
+        Some((eng, before, k, after)) => (eng, format!(" ; distance du modèle de vol {:.0} km pour {:.0} km publiés : puissances de croisière et pleine puissance × {:.2}, soit {:.0} km ({:+.0} %){}",
+            before / 1000.0, i.ferry / 1000.0, k, after / 1000.0, (after / i.ferry - 1.0) * 100.0,
+            if (after / i.ferry - 1.0).abs() > 0.1 { " ; écart restant au-delà de 10 % : la croisière publiée est proche de la vitesse d'attente et l'endurance publiée borne la distance" } else { "" })),
+        None => (raw, " ; distance du modèle de vol non calculable, pas de recalage".to_string()),
+    };
+    let line = format!("modèle électrique ({}) : batterie {:.0} Wh, croisière {:.0} km/h, puissance électrique {:.0} W (attente) à {:.0} W (pleine puissance), poussée {:.1} N{}{calib}",
         crate::perf::ELECTRIC_MODEL, i.energy / 3600.0, eng.performance[1].speed * 3.6, eng.performance[0].consumption, eng.performance[2].consumption,
         eng.thrust_military.unwrap_or(0.0), if power.is_some() { " (puissance du moteur publiée)" } else { "" });
     Some(Ok((eng, Tank { kind: FuelKind::LithiumIon, capacity: i.energy }, line)))
@@ -1341,7 +1357,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
                 let rotor = fit_rotorcraft(&t, &engines);
                 let (fit, origin) = if rotor.is_some() { (rotor, crate::perf::ROTOR_MODEL) } else { (fit_propeller(&p, &t, &engines), crate::perf::PROP_MODEL) };
                 // Lot P17, point 24.7: a battery-electric aircraft (perf-electric-v1).
-                let fit = match (fit, fit_electric(&t, &engines)) {
+                let fit = match (fit, fit_electric(&p, &t, &engines)) {
                     (None, Some(Ok((e, tank, line)))) => {
                         p.fuel = Some(Traced::new(vec![tank], Source::Reconstructed { class: 'C', origin: crate::perf::ELECTRIC_MODEL.into() }, Confidence::Estimated));
                         p.propulsion = Some(Traced::new(vec![e], Source::Reconstructed { class: 'C', origin: crate::perf::ELECTRIC_MODEL.into() }, Confidence::Estimated));

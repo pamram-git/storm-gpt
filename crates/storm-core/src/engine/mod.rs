@@ -546,6 +546,14 @@ impl Engine {
         (v.0.len() - 1) as u32
     }
     pub fn sea_model(&self, i: u32) -> Option<&crate::naval::SeaModel> { self.world.resource::<SeaModels>().0.get(i as usize) }
+    /// Deepest depth a submarine may hold where it is because of the sea floor (m, negative) and
+    /// the depth of the floor (m, positive); `None` for another unit or without ocean data.
+    pub fn seabed_limit(&self, id: UnitId) -> Option<(f64, f64)> {
+        let u = self.unit(id)?;
+        let Motion::Sea(i) = u.motion else { return None };
+        let m = self.sea_model(i).filter(|m| m.submarine)?;
+        motion::seabed_floor_limit(self.world.resource::<sense::Acoustics>(), self.world.resource::<Epoch>(), self.tick(), u.lat, u.lon, m.length)
+    }
     /// Register a ground vehicle model; returns its index for `Motion::Ground`.
     pub fn add_ground_model(&mut self, m: crate::ground::GroundModel) -> u32 {
         let mut v = self.world.resource_mut::<GroundModels>();
@@ -2059,3 +2067,5 @@ fn apply(u: &mut Unit, c: Command) {
 mod tests;
 #[cfg(test)]
 mod tests_air_tactics;
+#[cfg(test)]
+mod tests_m16;

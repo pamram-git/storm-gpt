@@ -238,7 +238,9 @@ pub fn editor_platform_nations(sim: tauri::State<'_, Sim>, platform: String) -> 
 }
 
 #[derive(serde::Serialize)]
-pub struct Checked { ok: bool, message: String, units: u32, summary: Option<storm_scenario::file::Summary>, homeless: Vec<String> }
+pub struct Checked { ok: bool, message: String, units: u32, summary: Option<storm_scenario::file::Summary>, homeless: Vec<String>,
+    /// Point 25.6: what the load corrected rather than refused (engine messages `@key|arg…`).
+    warnings: Vec<String> }
 
 /// The scenario as TOML, once it reads back and builds a world with this base.
 fn checked(sim: &Sim, data: serde_json::Value) -> Result<(String, Checked), String> {
@@ -250,9 +252,9 @@ fn checked(sim: &Sim, data: serde_json::Value) -> Result<(String, Checked), Stri
             // Aircraft with no home base cannot return when their fuel runs low (P, 21/11/2026).
             let homeless = l.engine.units().iter().filter(|u| matches!(u.motion, storm_core::engine::Motion::Air(_)) && u.home.is_none())
                 .map(|u| l.names.get(&u.id.0).cloned().unwrap_or_else(|| format!("#{}", u.id.0))).collect();
-            Checked { ok: true, message: String::new(), units: l.engine.unit_count() as u32, summary: storm_scenario::file::summary(&text).ok(), homeless }
+            Checked { ok: true, message: String::new(), units: l.engine.unit_count() as u32, summary: storm_scenario::file::summary(&text).ok(), homeless, warnings: l.warnings }
         }
-        Err(e) => Checked { ok: false, message: e, units: 0, summary: None, homeless: Vec::new() },
+        Err(e) => Checked { ok: false, message: e, units: 0, summary: None, homeless: Vec::new(), warnings: Vec::new() },
     };
     Ok((text, c))
 }
@@ -344,7 +346,8 @@ pub struct Trial {
     stuck: Vec<String>,
     ended: Option<String>,
     tracks: Vec<TrialTrack>,
-    /// Lot M15: the player's side was played by the AI (doctrine "otan", cautious, veteran).
+    /// Lot M15: the player's side was played by the AI (veteran), with the doctrine and profile
+    /// chosen in the panel (point 25.8; "otan" and "prudent" by default).
     ai_player: bool,
     /// Lot M15: runs asked for, when the size of the scenario allowed fewer (`UNIT_RUNS`).
     runs_capped: Option<u32>,
@@ -380,22 +383,25 @@ const MAX_RUNS: u32 = 8;
 const UNIT_RUNS: u32 = 2500;
 
 #[tauri::command(async)]
-pub fn editor_trial(sim: tauri::State<'_, Sim>, data: serde_json::Value, minutes: Option<f64>, runs: Option<u32>, ai_player: Option<bool>) -> Result<Trial, String> {
+#[allow(clippy::too_many_arguments)]
+pub fn editor_trial(sim: tauri::State<'_, Sim>, data: serde_json::Value, minutes: Option<f64>, runs: Option<u32>, ai_player: Option<bool>,
+                    ai_doctrine: Option<String>, ai_profile: Option<String>) -> Result<Trial, String> {
     let base = sim.base().ok_or("engine not running")?;
     let wall = crate::sim::wall();
     let sim: &Sim = &sim;
-    let mut out = trials(&base, data, minutes, runs.unwrap_or(1), ai_player.unwrap_or(false), &|e| sim.dress(e))?;
+    let ai = ai_player.unwrap_or(false).then(|| player_ai(ai_doctrine.as_deref(), ai_profile.as_deref()));
+    let mut out = trials(&base, data, minutes, runs.unwrap_or(1), ai, &|e| sim.dress(e))?;
     out.wall_s = wall.elapsed().as_secs_f64();
     Ok(out)
 }
 
 /// Lot M15 (point 15.9): `runs` trials of the scenario, each with its own seed (the scenario's,
 /// then the next ones), run side by side on the machine's cores; the player's side given to the
-/// AI when `ai_player` (unless the scenario already gives it). The details (tracks, losses, units
+/// AI when `ai_player` is given (doctrine, profile), unless the scenario already gives it. The details (tracks, losses, units
 /// that did not move) are those of the first run, the scenario's own seed.
-fn trials(base: &storm_data::Base, data: serde_json::Value, minutes: Option<f64>, runs: u32, ai_player: bool, dress: &(dyn Fn(&mut storm_core::engine::Engine) + Sync)) -> Result<Trial, String> {
+fn trials(base: &storm_data::Base, data: serde_json::Value, minutes: Option<f64>, runs: u32, ai_player: Option<(&str, &str)>, dress: &(dyn Fn(&mut storm_core::engine::Engine) + Sync)) -> Result<Trial, String> {
     let mut data = data;
-    if ai_player { give_player_side_to_ai(&mut data); }
+    if let Some((doctrine, profile)) = ai_player { give_player_side_to_ai(&mut data, doctrine, profile); }
     let asked = runs.clamp(1, MAX_RUNS);
     let seed0 = data.get("scenario").and_then(|x| x.get("seed")).and_then(|x| x.as_u64()).unwrap_or(0);
     let with_seed = |k: u64| {
@@ -406,7 +412,7 @@ fn trials(base: &storm_data::Base, data: serde_json::Value, minutes: Option<f64>
     // The scenario's own seed first: its details are shown, and its size sets how many more runs
     // the budget allows.
     let mut first = trial(base, with_seed(0), minutes, |e| dress(e))?;
-    first.ai_player = ai_player;
+    first.ai_player = ai_player.is_some();
     let units = first.units[0] + first.units[1];
     let runs = asked.min((UNIT_RUNS / units.max(1)).max(1));
     if runs < asked { first.runs_capped = Some(asked); }
@@ -430,13 +436,21 @@ fn trials(base: &storm_data::Base, data: serde_json::Value, minutes: Option<f64>
 }
 
 /// Lot M15 (point 15.9): the player's side (blue) given to the AI for the trial, unless the
-/// scenario already gives it.
-fn give_player_side_to_ai(data: &mut serde_json::Value) {
+/// scenario already gives it; with the doctrine and profile chosen in the panel (point 25.8).
+fn give_player_side_to_ai(data: &mut serde_json::Value, doctrine: &str, profile: &str) {
     let Some(o) = data.as_object_mut() else { return };
     let ai = o.entry("ai").or_insert_with(|| serde_json::Value::Array(Vec::new()));
     let Some(list) = ai.as_array_mut() else { return };
     if list.iter().any(|a| matches!(a.get("side").and_then(|x| x.as_str()), Some("blue" | "bleu"))) { return; }
-    list.push(serde_json::json!({ "side": "blue", "doctrine": "otan", "profile": "prudent", "difficulty": "veteran" }));
+    list.push(serde_json::json!({ "side": "blue", "doctrine": doctrine, "profile": profile, "difficulty": "veteran" }));
+}
+
+/// Doctrine and profile of the AI playing the player's side in the trial (point 25.8): those of
+/// the editor's AI panel, "otan" and "prudent" for anything else.
+fn player_ai(doctrine: Option<&str>, profile: Option<&str>) -> (&'static str, &'static str) {
+    let doctrine = match doctrine { Some("russie") => "russie", _ => "otan" };
+    let profile = match profile { Some("agressif") => "agressif", Some("methodique") => "methodique", Some("opportuniste") => "opportuniste", _ => "prudent" };
+    (doctrine, profile)
 }
 
 /// Means, spread and extremes of the losses and shots of the runs (point 15.9).
@@ -729,11 +743,17 @@ mod trial_tests {
             ]
         });
         let mut d = data.clone();
-        super::give_player_side_to_ai(&mut d);
-        super::give_player_side_to_ai(&mut d);
+        super::give_player_side_to_ai(&mut d, "otan", "prudent");
+        super::give_player_side_to_ai(&mut d, "russie", "agressif");
         let ai = d["ai"].as_array().unwrap();
         assert_eq!((ai.len(), ai[1]["side"].as_str(), ai[1]["doctrine"].as_str()), (2, Some("blue"), Some("otan")));
-        let t = super::trials(&base(), data.clone(), Some(2.0), 3, true, &|_| {}).unwrap();
+        // Point 25.8: the doctrine and profile chosen in the panel; unknown words fall back.
+        let mut d2 = data.clone();
+        let (doc, prof) = super::player_ai(Some("russie"), Some("methodique"));
+        super::give_player_side_to_ai(&mut d2, doc, prof);
+        assert_eq!((d2["ai"][1]["doctrine"].as_str(), d2["ai"][1]["profile"].as_str()), (Some("russie"), Some("methodique")));
+        assert_eq!(super::player_ai(Some("x"), None), ("otan", "prudent"));
+        let t = super::trials(&base(), data.clone(), Some(2.0), 3, Some(("otan", "prudent")), &|_| {}).unwrap();
         assert!(t.ai_player);
         let r = t.runs.as_ref().expect("three runs summed up");
         assert_eq!(r.seeds, vec![3, 4, 5]);
@@ -743,16 +763,16 @@ mod trial_tests {
             assert!(r.lost_sd[s] >= 0.0 && r.lost_max[s] <= 1);
         }
         // The first run is the scenario's own seed, as a single trial.
-        let one = super::trials(&base(), data.clone(), Some(2.0), 1, true, &|_| {}).unwrap();
+        let one = super::trials(&base(), data.clone(), Some(2.0), 1, Some(("otan", "prudent")), &|_| {}).unwrap();
         assert!(one.runs.is_none());
         assert_eq!((one.alive, one.launches), (t.alive, t.launches));
-        let again = super::trials(&base(), data.clone(), Some(2.0), 3, true, &|_| {}).unwrap();
+        let again = super::trials(&base(), data.clone(), Some(2.0), 3, Some(("otan", "prudent")), &|_| {}).unwrap();
         let r2 = again.runs.unwrap();
         assert_eq!((r2.lost, r2.shots), (r.lost.clone(), r.shots.clone()));
         // A large scenario gets fewer runs: 1,000 frigates allow two.
         let mut big = data;
         big["unit"][0]["count"] = 999.into();
-        let t = super::trials(&base(), big, Some(0.1), 5, false, &|_| {}).unwrap();
+        let t = super::trials(&base(), big, Some(0.1), 5, None, &|_| {}).unwrap();
         assert_eq!((t.runs.map(|r| r.seeds.len()), t.runs_capped), (Some(2), Some(5)));
     }
 
