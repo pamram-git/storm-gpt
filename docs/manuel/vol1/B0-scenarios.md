@@ -15,8 +15,8 @@ Les heures de début sont données en heure Zulu (UTC). L'écran d'accueil les a
 | Raid sur la Baltique | 15 févr. 2027, 10:00 Z | 3 h | scripté | mer, air |
 | Crépuscule sur la Baltique | 15 févr. 2027, 15:00 Z | 4 h | scripté | air, mer |
 | Réseaux sur la Baltique | 14 sept. 2027, 07:00 Z | 3 h | scripté | air, mer, terre |
-| Essai base reconstruite : frappe mixte | 15 févr. 2027, 10:00 Z | 2 h | scripté | mer |
-| Essai base reconstruite : frappe antinavire | 15 févr. 2027, 10:00 Z | 1 h | scripté | mer |
+| Frappe mixte | 15 févr. 2027, 10:00 Z | 2 h | scripté | mer |
+| Frappe antinavire | 15 févr. 2027, 10:00 Z | 1 h | scripté | mer |
 | Groupe aéronaval en Baltique | 15 févr. 2027, 09:00 Z | 4 h | scripté | mer, sous la mer, air |
 | Test IA contre IA — couloir de Suwałki | 20 juin 2027, 03:30 Z | 12 h | IA | les deux camps à l'IA |
 | Tempête sur la Baltique — IA contre IA, 2 × 1 000 unités | 14 oct. 2027, 02:30 Z | 24 h | IA | les deux camps à l'IA |
@@ -88,7 +88,7 @@ Chaque fiche donne ce que montrent l'écran d'accueil et le briefing, puis ce qu
 **À découvrir** : la couche Réseaux de communication et les délais d'ordres (chapitre 13), avec le réglage « Délais d'ordres » sur « selon le scénario » (section 17.2).
 :::
 
-:::fiche Essai base reconstruite : frappe mixte
+:::fiche Frappe mixte
 **Situation** : une corvette et un avion de combat russes contre un groupe naval.
 **Début** : 15 février 2027, 10:00 Z.
 **Fin prévue** : au bout de 2 h.
@@ -99,7 +99,7 @@ Chaque fiche donne ce que montrent l'écran d'accueil et le briefing, puis ce qu
 **À découvrir** : un engagement naval court, à suivre dans les fenêtres Contacts et Journal des engagements (chapitres 7 et 8).
 :::
 
-:::fiche Essai base reconstruite : frappe antinavire
+:::fiche Frappe antinavire
 **Situation** : une corvette russe contre un groupe naval.
 **Début** : 15 février 2027, 10:00 Z.
 **Fin prévue** : au bout de 1 h.
