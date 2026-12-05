@@ -813,8 +813,8 @@ fn sonar_pd(m: &SensorModel, sp: SonarPhys, sg: &Signature, s: &Unit, tg: &Unit,
         sp.sl_active - 2.0 * tl + ts - (noise(b) + 27.0 - sp.di) - sp.rd_active
     } else {
         let mut best = f64::NEG_INFINITY;
-        // Lot M17 (point 1.6): a submarine on battery without radiated noise in the base takes
-        // the true spectrum levels of `submarine_battery_noise` (no offset to add).
+        // Lots M17-M18 (points 1.6, 1.6 bis): a submarine without radiated noise in the base takes
+        // the true spectrum levels of sub-noise-v1 for its plant in use (no offset to add).
         let (levels, offset) = match battery_noise { Some(n) => (n, 0.0), None => (&sg.noise, PASSIVE_SL_OFFSET) };
         for (b, band_noise) in levels.iter().enumerate() {
             if sp.bands & (1 << b) == 0 { continue; }
@@ -859,8 +859,8 @@ pub const PASSIVE_SL_OFFSET: f64 = 12.0;
 /// Bands as the reconstructed base (200 Hz, 3, 7.5 and 20 kHz) with the −20 log f slope of the same
 /// model; same level on every aspect. Hypotheses H: one floor for every diesel-electric and AIP
 /// design (no generation or lithium-battery quieting), no cavitation (a submarine at high speed
-/// near the surface would be louder), no tonal lines. Diesel (snorkelling) and nuclear plants,
-/// and unmanned vehicles, keep the base's values (none yet).
+/// near the surface would be louder), no tonal lines. Diesel (snorkelling) and nuclear plants:
+/// sub-noise-v1 (lot M18, below); unmanned vehicles keep the base's values (none yet).
 pub const SUB_BATTERY_SL_1KHZ: f64 = 90.0;
 /// Speed (m/s) at which propeller and flow noise equal the machinery floor: 5.9 kn.
 pub const SUB_FLOW_KNEE: f64 = 5.9 * 1852.0 / 3600.0;
@@ -872,16 +872,63 @@ pub fn submarine_battery_noise(v: f64) -> [[f64; 4]; 4] {
     crate::acoustic::BAND_HZ.map(|f| [sl - 20.0 * math::log10(f / 1000.0); 4])
 }
 
-/// The radiated noise of `u` from sub-battery-noise-v1 when it applies: a manned submarine whose
-/// plant in use draws on its battery or air-independent store, and whose signature gives no
-/// radiated noise.
-pub fn battery_noise_of(u: &Unit, sea: &[crate::naval::SeaModel], sig: Option<&Signature>) -> Option<[[f64; 4]; 4]> {
+/// sub-noise-v1 (lot M18, point 1.6 bis): radiated noise of a manned submarine without published
+/// noise for each plant in use, extending sub-battery-noise-v1 (unchanged for the battery and the
+/// air-independent plant) to the diesel engines (snorkelling or surfaced) and the nuclear plant.
+/// True spectrum level at 1 kHz: a machinery floor F of the plant, plus the same propeller and
+/// flow noise as the battery boat, added as powers:
+///   SL(v) = 10 log10(10^(F/10) + 10^(`SUB_BATTERY_SL_1KHZ`/10) · (v / `SUB_FLOW_KNEE`)^5),
+/// with the bands and the −20 log f slope of sub-battery-noise-v1.
+/// - Diesel engines running (`Store::Fuel`): F = `SUB_DIESEL_SL_1KHZ`, 20 dB above the battery
+///   floor (110 dB at 1 kHz, so 124 at 200 Hz). No level is published in the admitted sources;
+///   they agree that the diesel generators are "acoustically very noisy" and make snorting the
+///   moment a conventional submarine gives itself away (K. Elphick, "The deterrence advantage of
+///   nuclear-powered submarines in a contested Indo-Pacific", Parliamentary Library of Australia,
+///   research paper 2024-25), which the boats keep short (one 15-minute snort per 12 hours in
+///   Papangelopoulos, Naval Analyses, 2018). Order-of-magnitude check: 124 dB at 200 Hz lies in
+///   the 120 to 140 dB that Miasnikov gives at low frequencies for the submarines of the Second
+///   World War at 6 to 10 kn (Science & Global Security 4, 1994, p. 219), boats driven by their
+///   diesels at the surface or at the snorkel.
+/// - Nuclear plant (`Store::Unlimited`): F = `SUB_NUCLEAR_SL_1KHZ`, the "quiet" submarine of
+///   Miasnikov (same article, p. 219: 120 dB at 30 Hz, 110 dB at 300 Hz), carried to 1 kHz with
+///   the −20 log f of his model (FAS 1997, appendix 2): 99.5 dB, 9.5 dB above the battery floor.
+///   The reactor runs at all times and its coolant pumps with it ("noisy pumps circulate cooling
+///   water around the reactor core at all times", Walker and Krusz, "There's a Case for Diesels",
+///   US Naval Institute Proceedings, June 2018; Elphick, above: "quiet, but not silent").
+///
+/// Hypotheses H: the +20 dB of the diesel engines (order of magnitude, not published); one floor
+/// for every nuclear design (Miasnikov's "quiet" level: the latest designs, "very quiet" at 90 dB
+/// at 300 Hz, would be some 20 dB lower); propeller and flow noise of a nuclear hull taken equal to
+/// a conventional one at the same speed (a larger hull would be louder); no tonal lines, no
+/// cavitation, no snorkel-mast flow noise; a surfaced diesel boat as a snorkelling one.
+pub const SUB_DIESEL_SL_1KHZ: f64 = SUB_BATTERY_SL_1KHZ + 20.0;
+/// Machinery floor of a nuclear submarine at 1 kHz (dB re 1 µPa²/Hz at 1 m): 110 dB at 300 Hz
+/// less 20 log10(1000 / 300).
+pub const SUB_NUCLEAR_SL_1KHZ: f64 = 99.5;
+
+/// True spectrum levels by band and aspect of a submarine whose machinery floor at 1 kHz is
+/// `floor` (dB), at speed `v` (m/s), sub-noise-v1.
+pub fn submarine_noise(floor: f64, v: f64) -> [[f64; 4]; 4] {
+    let flow = math::pow(10.0, SUB_BATTERY_SL_1KHZ / 10.0) * math::pow(v.max(0.0) / SUB_FLOW_KNEE, 5.0);
+    let sl = 10.0 * math::log10(math::pow(10.0, floor / 10.0) + flow);
+    crate::acoustic::BAND_HZ.map(|f| [sl - 20.0 * math::log10(f / 1000.0); 4])
+}
+
+/// The radiated noise of `u` from sub-noise-v1 when it applies: a manned submarine whose signature
+/// gives no radiated noise, by the plant in use: battery or air-independent store
+/// (sub-battery-noise-v1), diesel engines, nuclear plant. Unmanned vehicles (battery only) and
+/// surface ships keep their signature.
+pub fn sub_noise_of(u: &Unit, sea: &[crate::naval::SeaModel], sig: Option<&Signature>) -> Option<[[f64; 4]; 4]> {
+    use crate::naval::Store;
     let Motion::Sea(i) = u.motion else { return None };
     let m = sea.get(i as usize).filter(|m| m.submarine && !m.battery_only())?;
     if sig.is_some_and(|s| s.noise.iter().flatten().any(|x| *x > 0.0)) { return None; }
     let st = crate::naval::SeaState { v: u.spd, h: u.alt, hdg: u.hdg, fuel: u.fuel, battery: u.battery, aip: u.aip, vs: u.vs };
-    let plant = m.plant(&st)?;
-    matches!(plant.store, crate::naval::Store::Battery | crate::naval::Store::Aip).then(|| submarine_battery_noise(u.spd))
+    Some(match m.plant(&st)?.store {
+        Store::Battery | Store::Aip => submarine_battery_noise(u.spd),
+        Store::Fuel => submarine_noise(SUB_DIESEL_SL_1KHZ, u.spd),
+        Store::Unlimited => submarine_noise(SUB_NUCLEAR_SL_1KHZ, u.spd),
+    })
 }
 
 /// Terrain and vegetation masking (lot P4.3) on the straight path between two units, with the
@@ -1247,9 +1294,10 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
     // pair (emitters, signature), read once here. Same values, same order.
     let emit_idx: Vec<Option<&Vec<Emitter>>> = units.iter().map(|u| emitting.get(&u.id)).collect();
     let sig_idx: Vec<Option<u32>> = units.iter().map(|u| sigs.of.get(&u.id).copied()).collect();
-    // Lot M17 (point 1.6): radiated noise of the submarines on battery (sub-battery-noise-v1).
+    // Lots M17-M18 (points 1.6, 1.6 bis): radiated noise of the submarines without published
+    // noise, by the plant in use (sub-battery-noise-v1, sub-noise-v1).
     let battery_noise: Vec<Option<[[f64; 4]; 4]>> = units.iter().zip(&sig_idx)
-        .map(|(u, k)| battery_noise_of(u, &sea.0, k.and_then(|k| sigs.models.get(k as usize)))).collect();
+        .map(|(u, k)| sub_noise_of(u, &sea.0, k.and_then(|k| sigs.models.get(k as usize)))).collect();
     let esm = |m: &SensorModel, s: &Unit, tg: &Unit, j: usize, r: f64| esm_detect(m, s, tg, r, emit_idx[j]?);
     // Radios and data links transmitting (lot P7.7), and communications jammers: heard only by
     // the ESM able to intercept communications (band of the model), each emitter in its band.
