@@ -1,5 +1,5 @@
 //! Lot M23 (part b): join-up with the tanker (point 26.20 a), depth of the submarines of a strike
-//! (26.20 b). Fixed seeds.
+//! (26.20 b), replenishment at sea from a stopped ship (26.18). Fixed seeds.
 
 use super::missions::{MissionKind, Zone};
 use super::*;
@@ -112,3 +112,22 @@ fn a_strike_gives_its_submarine_a_depth_and_not_the_aircraft_altitude() {
     run_s(&mut e, 120);
     assert!(e.unit(UnitId(1)).unwrap().alt < -20.0, "still under water: {}", e.unit(UnitId(1)).unwrap().alt);
 }
+
+/// Point 26.18: a ship ahead of a stopped tanker (or abeam, on the wrong side) joins it and
+/// replenishes (it used to stop short and wait for ever).
+#[test]
+fn a_ship_ahead_of_a_stopped_tanker_joins_it_and_replenishes() {
+    for (lat, lon) in [(55.02, 18.0), (55.0, 17.98), (54.98, 18.0)] {
+        let mut e = Engine::new(6);
+        let fr = e.add_sea_model(super::tests::test_frigate());
+        e.spawn(super::tests::ship(1, 0, 55.0, 18.0, fr, 400_000.0)).unwrap();
+        e.spawn(super::tests::ship(2, 0, lat, lon, fr, 100_000.0)).unwrap();
+        e.set_cargo(UnitId(1), 1_000_000.0).unwrap();
+        e.submit(Command::Replenish { unit: UnitId(2), tanker: UnitId(1) });
+        e.run_until(Tick(100 * 3 * 3600));
+        let kg = e.engagements().iter().find_map(|ev| if let weapons::Event::Replenished { unit, kg, .. } = ev { (*unit == UnitId(2)).then_some(*kg) } else { None });
+        let (a, b) = (e.unit(UnitId(1)).unwrap(), e.unit(UnitId(2)).unwrap());
+        assert!(kg.is_some_and(|k| k > 390_000.0), "from {lat} {lon}: {kg:?}, {:.0} m apart, {:?}", motion::distance(a.lat, a.lon, b.lat, b.lon), e.naval_ops().ras);
+    }
+}
+

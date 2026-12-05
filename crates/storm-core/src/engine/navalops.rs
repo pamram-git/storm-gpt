@@ -33,7 +33,10 @@
 //! **Replenishment at sea (M12).** A ship ordered to replenish from a friendly ship carrying fuel
 //! cargo takes station abeam of it and matches its course and speed; once within `RAS_DISTANCE`
 //! with the tanker no faster than `RAS_SPEED_MAX`, fuel flows at `RAS_RATE` until the receiver is
-//! full or the cargo empty, then the receiver keeps the tanker's course and speed.
+//! full or the cargo empty, then the receiver keeps the tanker's course and speed. A tanker slower
+//! than `RAS_UNDER_WAY` counts as stopped: the receiver steers on the station point itself,
+//! whether it comes from astern or from ahead (point 26.18: a receiver ahead of a stopped
+//! tanker used to stop short and wait for ever; the AI made its tankers steam on).
 //!
 //! **Dipping sonar (M12).** A helicopter's dipping sonar works only while it hovers (slower than
 //! `DIP_SPEED`) low over the water (below `DIP_ALT_MAX`); a dip order sends the helicopter to a
@@ -93,6 +96,9 @@ pub const RAS_DISTANCE: f64 = 120.0;
 pub const RAS_SPEED_MAX: f64 = 7.72;
 pub const RAS_RATE: f64 = 70.0;
 pub const RAS_ABEAM: f64 = 60.0;
+/// Below this speed (m/s, H: 1 m/s, 2 kn) the tanker counts as stopped: the receiver steers on
+/// the station point itself (point 26.18).
+pub const RAS_UNDER_WAY: f64 = 1.0;
 /// Dipping sonar: hover (m/s), top height of the hover (m), height of a dip order (m), distance at
 /// which a dip order stops the helicopter (m).
 pub const DIP_SPEED: f64 = 2.5;
@@ -547,8 +553,12 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
         let d = super::motion::distance(u.lat, u.lon, tl, tn);
         let (gap, brg) = super::motion::distance_bearing(u.lat, u.lon, sl, sn);
         let along = gap * math::cos(brg - th);
-        let speed = if gap > 1500.0 { u.max_speed } else { (ts + along / 30.0).clamp(0.0, u.max_speed) };
-        let (gl, gn) = if gap > 1500.0 { (sl, sn) } else { super::motion::destination(sl, sn, th, 3000.0) };
+        // Point 26.18: a tanker (nearly) stopped is joined on its station point itself, from
+        // ahead as from astern (the ship's model slows down on the approach); the station line
+        // ahead and the speed matching only make sense under way.
+        let stopped = ts < RAS_UNDER_WAY;
+        let speed = if gap > 1500.0 || stopped { u.max_speed } else { (ts + along / 30.0).clamp(0.0, u.max_speed) };
+        let (gl, gn) = if gap > 1500.0 || stopped { (sl, sn) } else { super::motion::destination(sl, sn, th, 3000.0) };
         u.task = Task::Goto { lat: gl, lon: gn, speed };
         u.cmd_spd = speed;
         r.alongside = d <= RAS_DISTANCE && ts <= RAS_SPEED_MAX;
