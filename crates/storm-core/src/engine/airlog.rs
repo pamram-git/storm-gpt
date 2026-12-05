@@ -23,6 +23,14 @@
 //!   `RELIEF_MARGIN_S` before the other leaves (time to bingo from the fuel flow of the moment,
 //!   transit at `missions::AIR_TRANSIT` after `strikes::TAKEOFF_S`). A station short of an
 //!   aircraft (lost, gone home) gets a reserve aircraft at once.
+//! - **Relief from the base** (`POOL`, off by default, point 26.11): when a continuous patrol has
+//!   no reserve aircraft left to relieve an aircraft due to leave, it borrows an aircraft of the
+//!   same platform with no mission, on the ground at the same base (within `damage::BASE_RADIUS`
+//!   of the relieved aircraft's home), ready at the end of its turnaround or scrambled within
+//!   `POOL_READY_S` (aircraft held at the base included): the soonest there, then the lowest
+//!   number. The borrowed aircraft joins the mission and takes off in time, as a
+//!   reserve aircraft would; the aircraft it relieves leaves the mission once it heads home, so
+//!   the mission keeps its size (H: an exchange, not a reinforcement).
 //! - **Air-to-air refuelling** (`AAR`, on by default): tankers (platform category `tanker` of the
 //!   base, `set_tanker`) fly the racetrack of a tanker mission (`MissionKind::Tanker`). An aircraft
 //!   of a mission allowing it, whose fuel comes down to what it needs to go home plus what it needs
@@ -33,11 +41,16 @@
 //!   its own bingo fuel. The base has no data on boom and drogue: every receiver is taken as
 //!   compatible (H). While it flies to the tanker or refuels, the aircraft does not go home at its
 //!   bingo; it does if the tanker is lost, empty or out of reach, or after `AAR_TIMEOUT_S`.
+//!   Point 26.11: an aircraft already going home whose fuel falls below `HOME_SHORT` of what it
+//!   needs to get there with its reserve (bingo fuel) diverts to the nearest tanker on station of
+//!   its side, when its mission allows refuelling (or its side, outside a mission), the tanker
+//!   can give `AAR_MIN` and it reaches it with `DIVERT_RESERVE` of its tanks; once full it goes
+//!   home again.
 //! - **Airborne early warning** (`MissionKind::Aew`): an early warning aircraft flies a racetrack
 //!   over the zone, radar on, relieved as a patrol when the mission asks for it.
 //!
 //! Hypotheses (H): `RECONFIG_S`, `RELIEF_MARGIN_S`, `station_size`, `AAR_RATE`, `AAR_CONTACT`,
-//! `AAR_MAX_DIVERT`, `AAR_RESERVE`, `AAR_TIMEOUT_S`, `AAR_MIN`, `TANKER_KEEP`, `AAR_FULL`, `AAR_POD_BEARING`, the
+//! `AAR_MAX_DIVERT`, `AAR_RESERVE`, `POOL_READY_S`, `HOME_SHORT`, `DIVERT_RESERVE`, `AAR_TIMEOUT_S`, `AAR_MIN`, `TANKER_KEEP`, `AAR_FULL`, `AAR_POD_BEARING`, the
 //! compatibility of every receiver with every tanker, the scores of the
 //! configurations (`score`), the defaults (`DEFAULTS`).
 
@@ -55,13 +68,17 @@ use std::collections::BTreeMap;
 pub const LOADOUT: usize = 0;
 pub const RELIEF: usize = 1;
 pub const AAR: usize = 2;
-pub const OPTIONS: usize = 3;
+pub const POOL: usize = 3;
+pub const OPTIONS: usize = 4;
 /// Names of the behaviours (scenario keys, interface).
-pub const NAMES: [&str; OPTIONS] = ["loadout", "relief", "aar"];
+/// Options kept in the arrays by side and mission (format 42); `POOL` is kept in `AirLogExt`.
+pub const SAVED: usize = 3;
+pub const NAMES: [&str; OPTIONS] = ["loadout", "relief", "aar", "relief_pool"];
 /// Behaviours on when neither the mission nor its side says otherwise (H): the choice of the
 /// loadout and the refuelling act only where there are published configurations and stocks, or
-/// tankers; the continuous patrol keeps aircraft on the ground, so the player asks for it.
-pub const DEFAULTS: [bool; OPTIONS] = [true, false, true];
+/// tankers; the continuous patrol keeps aircraft on the ground, so the player asks for it, and the
+/// relief from the base takes aircraft meant for other tasks, so the player asks for it too.
+pub const DEFAULTS: [bool; OPTIONS] = [true, false, true, false];
 
 /// Least time on the ground of an aircraft changing its configuration (s, H): unloading and
 /// loading the stores, within a turnaround when it lands.
@@ -90,6 +107,17 @@ pub const AAR_MIN: f64 = 1000.0;
 pub const TANKER_KEEP: f64 = 1.25;
 /// A receiver is full at this share of its tanks (H).
 pub const AAR_FULL: f64 = 0.98;
+/// An aircraft of the base borrowed for a relief is ready at the latest after this time (s, H): the
+/// scramble delay of `missions` (15 min).
+pub const POOL_READY_S: f64 = 15.0 * 60.0;
+/// An aircraft going home diverts to a tanker when its fuel falls below this share of its bingo
+/// fuel (H): it is eating into the 10 % reserve of its tanks.
+pub const HOME_SHORT: f64 = 0.95;
+/// Share of its tanks an aircraft going home must still have when it reaches the tanker (H):
+/// below the planned refuelling's `AAR_RESERVE`, the other choice being to land short.
+pub const DIVERT_RESERVE: f64 = 0.05;
+/// Mission number of a refuelling on the way home (no mission to resume).
+pub const HOME: u32 = u32::MAX;
 
 /// Aircraft on station of a continuous patrol of `n` aircraft (H): half of them, rounded up.
 pub fn station_size(n: usize) -> usize { n - n / 2 }
@@ -111,8 +139,8 @@ pub struct Refuel { pub tanker: UnitId, pub mission: u32, pub contact: bool, pub
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct AirLogistics {
     /// Options by side and by mission: 0 inherited, 1 on, 2 off, by behaviour.
-    pub sides: BTreeMap<u8, [u8; OPTIONS]>,
-    pub missions: BTreeMap<u32, [u8; OPTIONS]>,
+    pub sides: BTreeMap<u8, [u8; SAVED]>,
+    pub missions: BTreeMap<u32, [u8; SAVED]>,
     /// Configuration imposed by (mission, platform): index in the platform's catalog.
     pub imposed: BTreeMap<(u32, u32), u16>,
     /// Published configurations by platform, and those barred to a unit (its nation).
@@ -129,6 +157,23 @@ pub struct AirLogistics {
     pub refuel: BTreeMap<UnitId, Refuel>,
     /// Last configuration decision written for an aircraft: mission and end of its time on the ground.
     pub noted: BTreeMap<UnitId, (u32, Tick)>,
+    /// Point 26.11: relief from the base (options, borrowed aircraft), saved apart (format 43:
+    /// `Snapshot::air_logistics_ext`) so that the format 42 layout above is kept.
+    #[serde(skip)]
+    pub ext: AirLogExt,
+}
+
+/// Point 26.11: options of the relief from the base by side and mission (0 inherited, 1 on, 2 off)
+/// and the aircraft borrowed for a relief, with their mission.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct AirLogExt {
+    pub pool_sides: BTreeMap<u8, u8>,
+    pub pool_missions: BTreeMap<u32, u8>,
+    pub borrowed: BTreeMap<UnitId, u32>,
+}
+
+impl AirLogExt {
+    pub fn is_empty(&self) -> bool { self.pool_sides.is_empty() && self.pool_missions.is_empty() && self.borrowed.is_empty() }
 }
 
 impl AirLogistics {
@@ -137,18 +182,33 @@ impl AirLogistics {
     /// No option and nothing going on (the part of the fingerprint).
     pub fn state_empty(&self) -> bool {
         self.sides.is_empty() && self.missions.is_empty() && self.imposed.is_empty() && self.fitted.is_empty() && self.reserve.is_empty()
-            && self.reliefs.is_empty() && self.refuel.is_empty() && self.noted.is_empty()
+            && self.reliefs.is_empty() && self.refuel.is_empty() && self.noted.is_empty() && self.ext.is_empty()
     }
 
     /// Bytes of the options and the state, for the fingerprint.
     pub(crate) fn state_bytes(&self) -> Vec<u8> {
-        bincode::serialize(&(&self.sides, &self.missions, &self.imposed, &self.fitted, &self.reserve, &self.reliefs, &self.refuel, &self.noted)).expect("air logistics serialise")
+        let mut b = bincode::serialize(&(&self.sides, &self.missions, &self.imposed, &self.fitted, &self.reserve, &self.reliefs, &self.refuel, &self.noted)).expect("air logistics serialise");
+        // Point 26.11: relief from the base, once there is some (fingerprints unchanged before).
+        if !self.ext.is_empty() { b.extend(bincode::serialize(&self.ext).expect("air logistics serialise")); }
+        b
     }
 
     /// Whether behaviour `k` is on for a mission of a side: its own option, else its side's, else the default.
     pub fn enabled(&self, side: u8, mission: u32, k: usize) -> bool {
-        let pick = |a: Option<&[u8; OPTIONS]>| a.and_then(|a| match a[k] { 1 => Some(true), 2 => Some(false), _ => None });
-        pick(self.missions.get(&mission)).or_else(|| pick(self.sides.get(&side))).unwrap_or(DEFAULTS[k])
+        let c = self.codes(side, Some(mission));
+        let s = self.codes(side, None);
+        let pick = |c: u8| match c { 1 => Some(true), 2 => Some(false), _ => None };
+        pick(c[k]).or_else(|| pick(s[k])).unwrap_or(DEFAULTS[k])
+    }
+
+    /// Own settings of a mission (or of the side with `None`), by behaviour: 0 inherited, 1 on, 2 off.
+    pub fn codes(&self, side: u8, mission: Option<u32>) -> [u8; OPTIONS] {
+        let (a, p) = match mission {
+            Some(m) => (self.missions.get(&m).copied(), self.ext.pool_missions.get(&m).copied()),
+            None => (self.sides.get(&side).copied(), self.ext.pool_sides.get(&side).copied()),
+        };
+        let a = a.unwrap_or_default();
+        [a[0], a[1], a[2], p.unwrap_or(0)]
     }
 
     pub fn refuelling(&self, id: UnitId) -> bool { self.refuel.contains_key(&id) }
@@ -221,9 +281,14 @@ impl Engine {
         if let Some(id) = mission && self.missions().get(&id).is_none_or(|m| m.side != side) { return false; }
         let code = match on { None => 0, Some(true) => 1, Some(false) => 2 };
         let mut al = self.world.resource_mut::<AirLogistics>();
+        if k == POOL {
+            fn put<K: Ord>(m: &mut BTreeMap<K, u8>, key: K, c: u8) { if c == 0 { m.remove(&key); } else { m.insert(key, c); } }
+            match mission { Some(id) => put(&mut al.ext.pool_missions, id, code), None => put(&mut al.ext.pool_sides, side, code) }
+            return true;
+        }
         let e = match mission { Some(id) => al.missions.entry(id).or_default(), None => al.sides.entry(side).or_default() };
         e[k] = code;
-        if *e == [0; OPTIONS] { match mission { Some(id) => { al.missions.remove(&id); } None => { al.sides.remove(&side); } } }
+        if *e == [0; SAVED] { match mission { Some(id) => { al.missions.remove(&id); } None => { al.sides.remove(&side); } } }
         true
     }
 
@@ -420,18 +485,39 @@ impl Engine {
             let gone_relief: Vec<UnitId> = self.world.resource::<AirLogistics>().reliefs.iter().filter(|(u, r)| {
                 assigned.get(u) != Some(&r.mission) || self.unit(**u).is_none_or(|x| !x.alive || matches!(x.task, Task::ReturnToBase | Task::Grounded { .. }))
             }).map(|(u, _)| *u).collect();
-            let mut al = self.world.resource_mut::<AirLogistics>();
-            for u in gone_reserve { al.reserve.remove(&u); }
-            for u in gone_relief { al.reliefs.remove(&u); }
+            let mut swaps: Vec<(UnitId, UnitId, u32)> = Vec::new();
+            {
+                let mut al = self.world.resource_mut::<AirLogistics>();
+                for u in gone_reserve { al.reserve.remove(&u); }
+                for u in gone_relief {
+                    let Some(r) = al.reliefs.remove(&u) else { continue };
+                    // Point 26.11: relieved by a borrowed aircraft, it leaves the mission.
+                    if let Some(b) = r.by && al.ext.borrowed.get(&b) == Some(&r.mission) {
+                        al.ext.borrowed.remove(&b);
+                        swaps.push((u, b, r.mission));
+                    }
+                }
+            }
+            for (u, b, mid) in swaps {
+                if self.mission_of(u) != Some(mid) { continue; }
+                self.assign(u, None);
+                let side = self.unit(u).map_or(0, |x| x.side);
+                let mname = self.mission_name(mid);
+                self.note_log(t, side, msg("air.relief_swap", &[&u.0, &mname, &b.0]));
+            }
+            // Borrowed aircraft no longer in their mission are forgotten.
+            let stale: Vec<UnitId> = self.world.resource::<AirLogistics>().ext.borrowed.iter().filter(|(b, m)| self.mission_of(**b) != Some(**m)).map(|(b, _)| *b).collect();
+            for b in stale { self.world.resource_mut::<AirLogistics>().ext.borrowed.remove(&b); }
         }
         let air = AIR_TRANSIT;
         for (mid, side, kind, state, units) in ms {
             if *state != MissionState::Active || !standing(kind) { continue; }
             let on = self.world.resource::<AirLogistics>().enabled(*side, *mid, RELIEF);
+            let pool_on = on && self.world.resource::<AirLogistics>().enabled(*side, *mid, POOL);
             let reserves: Vec<(UnitId, Tick)> = self.world.resource::<AirLogistics>().reserve.iter().filter(|(_, (m, _))| m == mid).map(|(u, (_, r))| (*u, *r)).collect();
             let aircraft: Vec<Unit> = units.iter().filter_map(|u| self.unit(*u)).filter(|u| u.alive && matches!(u.motion, Motion::Air(_)) && u.home.is_some()).collect();
-            if !on || aircraft.len() < 2 {
-                // Option off (or one aircraft left): the reserve takes off when ready.
+            if !on || (aircraft.len() < 2 && !pool_on) {
+                // Option off (or one aircraft left, none to borrow): the reserve takes off when ready.
                 for (u, r) in reserves {
                     self.world.resource_mut::<AirLogistics>().reserve.remove(&u);
                     self.set_ground_until(u, r.max(t));
@@ -439,7 +525,9 @@ impl Engine {
                 continue;
             }
             let zone = kind.zone().expect("standing missions have a zone");
-            let station = station_size(aircraft.len());
+            // A borrowed aircraft relieves another one: the mission keeps its size (point 26.11).
+            let borrowed = self.world.resource::<AirLogistics>().ext.borrowed.values().filter(|m| *m == mid).count();
+            let station = station_size(aircraft.len().saturating_sub(borrowed).max(1));
             let released: Vec<UnitId> = self.world.resource::<AirLogistics>().reliefs.values().filter(|r| r.mission == *mid).filter_map(|r| r.by).collect();
             let committed = |u: &Unit| (!matches!(u.task, Task::Grounded { .. } | Task::ReturnToBase)) || released.contains(&u.id);
             let mut on_duty = aircraft.iter().filter(|u| committed(u)).count();
@@ -482,6 +570,21 @@ impl Engine {
                 let Motion::Air(i) = u.motion else { continue };
                 let Some(m) = models.get(i as usize) else { continue };
                 let to_bingo = ((u.fuel - 1.05 * super::motion::bingo_fuel(m, u)) / burn(m, u)).max(0.0);
+                // Point 26.11: no reserve aircraft left, an aircraft of the base may be borrowed.
+                if pool.is_empty() && pool_on && let Some((b, ready)) = self.pool_candidate(t, u, *mid) {
+                    let need = transit(self, b, ready);
+                    if to_bingo > need + RELIEF_MARGIN_S { continue; }
+                    if self.assign(b, Some(*mid)) {
+                        self.set_ground_until(b, ready.max(t));
+                        {
+                            let mut al = self.world.resource_mut::<AirLogistics>();
+                            al.ext.borrowed.insert(b, *mid);
+                            al.reliefs.insert(u.id, Relief { by: Some(b), mission: *mid, since: t });
+                        }
+                        self.note_log(t, *side, msg("air.relief_pool", &[&b.0, &u.id.0, &mname, &format!("{:.0}", to_bingo / 60.0), &format!("{:.0}", need / 60.0)]));
+                        continue;
+                    }
+                }
                 let Some(&(r, ready)) = pool.first() else {
                     // No relief available: written once, when the aircraft is due to leave.
                     if to_bingo <= RELIEF_MARGIN_S {
@@ -502,6 +605,25 @@ impl Engine {
                 self.note_log(t, *side, msg("air.relief", &[&r.0, &u.id.0, &mname, &format!("{:.0}", to_bingo / 60.0), &format!("{:.0}", need / 60.0)]));
             }
         }
+    }
+
+    /// Point 26.11: an aircraft of the base of `u` that may relieve it: same side and platform, no
+    /// mission, on the ground at the same base, not in a reserve; ready at the end of its
+    /// turnaround, or scrambled within `POOL_READY_S` (held aircraft included); the soonest ready,
+    /// then the lowest number. Returns it and when it is ready.
+    fn pool_candidate(&self, t: Tick, u: &Unit, mid: u32) -> Option<(UnitId, Tick)> {
+        let (hl, hn, _) = u.home?;
+        let al = self.world.resource::<AirLogistics>();
+        let assigned = &self.world.resource::<Plans>().assigned;
+        self.units().into_iter()
+            .filter(|c| c.alive && c.id != u.id && c.side == u.side && c.platform == u.platform && matches!(c.motion, Motion::Air(_)))
+            .filter(|c| !assigned.contains_key(&c.id) && !al.reserve.contains_key(&c.id) && al.ext.borrowed.get(&c.id).is_none_or(|m| *m != mid))
+            .filter(|c| c.home.is_some_and(|(la, lo, _)| super::motion::distance(la, lo, hl, hn) <= super::damage::BASE_RADIUS))
+            .filter_map(|c| match c.task {
+                Task::Grounded { until } => Some((c.id, until.min(Tick(t.0 + ticks(POOL_READY_S))).max(t))),
+                _ => None,
+            })
+            .min_by(|a, b| a.1.cmp(&b.1).then(a.0.cmp(&b.0)))
     }
 
     // ---- Air-to-air refuelling ------------------------------------------------------------------
@@ -553,6 +675,30 @@ impl Engine {
                 }
             }
         }
+        // 1 bis (point 26.11). Aircraft going home short of fuel divert to a tanker.
+        if !on_station.is_empty() {
+            let home: Vec<Unit> = self.units().into_iter().filter(|u| u.alive && u.task == Task::ReturnToBase && u.home.is_some() && matches!(u.motion, Motion::Air(_))).collect();
+            for u in home {
+                if self.is_tanker(u.id) || self.world.resource::<AirLogistics>().refuel.contains_key(&u.id) { continue; }
+                let mission = self.mission_of(u.id);
+                if !self.world.resource::<AirLogistics>().enabled(u.side, mission.unwrap_or(HOME), AAR) { continue; }
+                let Motion::Air(i) = u.motion else { continue };
+                let Some(m) = models.get(i as usize) else { continue };
+                let bingo = super::motion::bingo_fuel(m, &u);
+                if u.fuel >= HOME_SHORT * bingo { continue; }
+                let best = on_station.iter().filter(|k| k.side == u.side).map(|k| (super::motion::distance(u.lat, u.lon, k.lat, k.lon), k))
+                    .filter(|(d, k)| *d <= AAR_MAX_DIVERT && self.transferable(k) >= AAR_MIN)
+                    .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.id.cmp(&b.1.id)));
+                let Some((d, k)) = best else { continue };
+                if u.fuel - fuel_for(m, &u, d) < DIVERT_RESERVE * m.fuel_max { continue; }
+                let kid = k.id;
+                let (kla, klo, kalt) = (k.lat, k.lon, k.alt);
+                self.world.resource_mut::<AirLogistics>().refuel.insert(u.id, Refuel { tanker: kid, mission: HOME, contact: false, since: t, received: 0.0 });
+                self.exec(t, Command::Goto { unit: u.id, lat: kla, lon: klo, speed: AIR_TRANSIT.min(u.max_speed) });
+                self.exec(t, Command::SetAltitude { unit: u.id, alt: kalt });
+                self.note_log(t, u.side, msg("air.aar_home", &[&u.id.0, &kid.0, &format!("{:.0}", d / 1000.0), &format!("{:.0}", u.fuel), &format!("{:.0}", bingo)]));
+            }
+        }
         // 2. Aircraft on their way or in contact.
         let list: Vec<(UnitId, Refuel)> = self.world.resource::<AirLogistics>().refuel.iter().map(|(u, r)| (*u, *r)).collect();
         // Receivers in contact with each tanker, in the order of their identifiers.
@@ -561,7 +707,7 @@ impl Engine {
         for (uid, mut r) in list {
             let u = self.unit(uid);
             let k = self.unit(r.tanker);
-            let in_mission = self.mission_of(uid) == Some(r.mission);
+            let in_mission = r.mission == HOME || self.mission_of(uid) == Some(r.mission);
             let side = u.map_or(0, |u| u.side);
             let why = match (u, k) {
                 (None, _) => Some(""),
@@ -579,7 +725,7 @@ impl Engine {
                 if !why.is_empty() && let Some(u) = u.filter(|u| u.alive) {
                     let Motion::Air(i) = u.motion else { continue };
                     let low = models.get(i as usize).is_none_or(|m| u.fuel <= 1.05 * super::motion::bingo_fuel(m, &u));
-                    if low || !in_mission { self.exec(t, Command::ReturnToBase { unit: uid }); } else { self.resume(t, uid, r.mission); }
+                    if low || !in_mission || r.mission == HOME { self.exec(t, Command::ReturnToBase { unit: uid }); } else { self.resume(t, uid, r.mission); }
                     self.note_log(t, side, msg("air.aar_abort", &[&uid.0, &r.tanker.0, &why, &format!("{:.0}", r.received)]));
                 }
                 continue;
@@ -599,8 +745,8 @@ impl Engine {
                 if u.fuel + kg >= AAR_FULL * m.fuel_max || self.transferable(&k) - kg <= 0.0 {
                     self.world.resource_mut::<AirLogistics>().refuel.remove(&uid);
                     if let Some(v) = busy.get_mut(&r.tanker) { v.retain(|x| *x != uid); }
-                    self.resume(t, uid, r.mission);
-                    self.note_log(t, side, msg("air.aar_done", &[&uid.0, &r.tanker.0, &format!("{:.0}", r.received), &format!("{:.0}", u.fuel + kg)]));
+                    if r.mission == HOME { self.exec(t, Command::ReturnToBase { unit: uid }); } else { self.resume(t, uid, r.mission); }
+                    self.note_log(t, side, msg(if r.mission == HOME { "air.aar_done_home" } else { "air.aar_done" }, &[&uid.0, &r.tanker.0, &format!("{:.0}", r.received), &format!("{:.0}", u.fuel + kg)]));
                     continue;
                 }
                 // In formation with the tanker, on its wing pod: a point just ahead of it, left

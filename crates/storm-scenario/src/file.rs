@@ -172,6 +172,9 @@ pub struct AirLogisticsFileSpec {
     pub relief: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub aar: Option<bool>,
+    /// Point 26.11: a continuous patrol with no reserve left borrows an aircraft of the base.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub relief_pool: Option<bool>,
 }
 
 /// One line of air tactics (point 7.2): for a side, or a unit of it when `unit` names one, each
@@ -1627,7 +1630,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
     for al in &f.air_logistics {
         let side = match al.side.as_str() { "blue" | "bleu" => 0u8, "red" | "rouge" => 1u8, s => return Err(format!("air_logistics: unknown side {s:?}")) };
         use storm_core::engine::airlog as a;
-        for (k, v) in [(a::LOADOUT, al.loadout), (a::RELIEF, al.relief), (a::AAR, al.aar)] {
+        for (k, v) in [(a::LOADOUT, al.loadout), (a::RELIEF, al.relief), (a::AAR, al.aar), (a::POOL, al.relief_pool)] {
             if let Some(on) = v { e.schedule(Tick(0), Command::SetAirLogistics { side, mission: None, option: k as u8, on: Some(on) }); }
         }
     }

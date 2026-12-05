@@ -2494,8 +2494,8 @@ pub struct DoctrineView { side: String, side_dom: [u8; 4], side_emcon: Option<St
     /// Point 26.2: the side's air tactics (crank, notch, emission control by threat, attack
     /// profile): 0 default (on), 1 on, 2 off.
     air_tactics: [u8; 4],
-    /// Point 26.12: the side's air logistics (loadout, relief, aar): 0 default, 1 on, 2 off.
-    air_logistics: [u8; 3],
+    /// Point 26.12: the side's air logistics (loadout, relief, aar, relief_pool): 0 default, 1 on, 2 off.
+    air_logistics: [u8; 4],
     /// Point 26.14: the side's depth reflex of the submarines: 0 default (on), 1 on, 2 off.
     sub_reflex: u8 }
 
@@ -2517,7 +2517,7 @@ pub fn sim_doctrine(sim: tauri::State<'_, Sim>) -> Result<DoctrineView, String> 
             let w = e.weapon_doctrine().of(Some(PLAYER_SIDE), UnitId(u32::MAX));
             let weapons = std::array::from_fn(|d| [w.rounds[d], w.range_pct[d]]);
             let air_tactics = e.air_tactics().sides.get(&PLAYER_SIDE).copied().unwrap_or_default();
-            let air_logistics = e.air_logistics().sides.get(&PLAYER_SIDE).copied().unwrap_or_default();
+            let air_logistics = e.air_logistics().codes(PLAYER_SIDE, None);
             let sub_reflex = e.sub_reflex().sides.get(&PLAYER_SIDE).copied().unwrap_or_default();
             DoctrineView { side: e.side_roe(PLAYER_SIDE).label().into(), side_dom: dr.sides.get(&PLAYER_SIDE).copied().unwrap_or_default(), side_emcon: le.sides.get(&PLAYER_SIDE).map(|x| x.label().into()), missions, formations, own, weapons, air_tactics, air_logistics, sub_reflex }
         }
@@ -2577,7 +2577,7 @@ pub fn sim_air_tactic(sim: tauri::State<'_, Sim>, seq: u32, scope: String, id: u
 }
 
 /// Air logistics of the player's side or of one of its missions (point 26.12): `scope` side or
-/// mission (`id` the mission), `option` loadout, relief or aar, `on` "on", "off", or
+/// mission (`id` the mission), `option` loadout, relief, aar or relief_pool, `on` "on", "off", or
 /// None/"inherit" (back to the side's setting, or to the default for the side).
 #[tauri::command(async)]
 pub fn sim_air_logistics(sim: tauri::State<'_, Sim>, seq: u32, scope: String, id: u32, option: String, on: Option<String>) -> Result<(), String> {
@@ -3128,7 +3128,7 @@ pub struct PlanMission {
 /// 1 on, 2 off), whether each is in force, whether the relief applies to its kind, and per
 /// platform of its aircraft the published configurations and the one imposed.
 #[derive(serde::Serialize)]
-pub struct MissionAirLogView { own: [u8; 3], on: [bool; 3], standing: bool, platforms: Vec<PlatformLoadouts> }
+pub struct MissionAirLogView { own: [u8; 4], on: [bool; 4], standing: bool, platforms: Vec<PlatformLoadouts> }
 #[derive(serde::Serialize)]
 pub struct PlatformLoadouts { platform: u32, name: String, loadouts: Vec<String>, imposed: Option<u16>,
     /// Point 26.15: per configuration, barred by nation (as at rearming) to none of the mission's
@@ -3156,7 +3156,7 @@ fn mission_airlog(e: &Engine, base: &Base, m: &storm_core::engine::missions::Mis
             loadouts: e.loadout_catalog(p).iter().map(|l| crate::names::tx(&l.name)).collect(), imposed: al.imposed.get(&(m.id, p)).copied(), barred,
         }
     }).collect();
-    Some(MissionAirLogView { own: al.missions.get(&m.id).copied().unwrap_or_default(), on: std::array::from_fn(|k| al.enabled(m.side, m.id, k)),
+    Some(MissionAirLogView { own: al.codes(m.side, Some(m.id)), on: std::array::from_fn(|k| al.enabled(m.side, m.id, k)),
         standing: matches!(m.kind, K::AirPatrol { .. } | K::Aew { .. } | K::Tanker { .. }), platforms })
 }
 

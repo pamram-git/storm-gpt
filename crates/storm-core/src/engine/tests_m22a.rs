@@ -160,10 +160,112 @@ fn the_reflex_state_survives_a_save() {
     // A format 42 save (no reflex) reads with none.
     let s = e.snapshot();
     let mut raw = bincode::serialize(&s).unwrap();
-    raw.truncate(raw.len() - bincode::serialize(&s.sub_reflex).unwrap().len());
+    raw.truncate(raw.len() - bincode::serialize(&s.sub_reflex).unwrap().len() - bincode::serialize(&s.air_logistics_ext).unwrap().len());
     let mut bytes = b"STORMSAV".to_vec();
     bytes.extend_from_slice(&42u32.to_le_bytes());
     bytes.extend_from_slice(&lz4_flex::compress_prepend_size(&raw));
     let back = save::Snapshot::from_bytes(&bytes).unwrap();
     assert!(back.sub_reflex.is_empty() && back.units == s.units);
+}
+
+// ---- Point 26.11: relief from the base, refuelling on the way home ------------------------------
+
+use super::airlog as al;
+use super::missions::{MissionKind, Zone};
+
+/// An aircraft of the test fighter model of `platform` based at (55° N, 18° E).
+fn jet(id: u32, platform: u32, lat: f64, alt: f64, fuel: f64, model: u32) -> UnitSpec {
+    UnitSpec { id: UnitId(id), side: 0, platform, lat: lat * DEG, lon: 18.0 * DEG, alt, hdg: 0.0, max_speed: 600.0,
+        motion: Motion::Air(model), spd: if alt > 0.0 { 220.0 } else { 0.0 }, fuel, home: Some((55.0 * DEG, 18.0 * DEG, 0.0)) }
+}
+fn zone(lat: f64, km: f64) -> Zone { Zone { lat: lat * DEG, lon: 18.0 * DEG, radius: km * 1000.0 } }
+fn said(e: &Engine, prefix: &str) -> bool { e.decisions().iter().any(|d| d.text.starts_with(prefix)) }
+fn run_s(e: &mut Engine, s: u64) { let t = e.tick().0 + 100 * s; e.run_until(Tick(t)); }
+
+/// A continuous patrol of one fighter 110 km north; at its base an idle fighter of the same
+/// platform (3) and one of another platform (4), both held on the ground.
+fn lone_patrol(pool: bool) -> Engine {
+    let mut e = Engine::new(91);
+    let f = e.add_air_model(crate::flight::test_fighter());
+    e.spawn(jet(1, 1, 55.0, 0.0, 3_200.0, f)).unwrap();
+    e.exec(Tick(0), Command::HoldOnGround { unit: UnitId(1), until: Tick(150) });
+    e.spawn(jet(4, 2, 55.0, 0.0, 3_200.0, f)).unwrap();
+    e.exec(Tick(0), Command::HoldOnGround { unit: UnitId(4), until: decks::AWAITING });
+    e.spawn(jet(3, 1, 55.0, 0.0, 3_200.0, f)).unwrap();
+    e.exec(Tick(0), Command::HoldOnGround { unit: UnitId(3), until: decks::AWAITING });
+    e.define_mission(1, 0, "CAP-1", MissionKind::AirPatrol { zone: zone(56.0, 30.0), alt: 9_000.0 }).unwrap();
+    e.submit(Command::SetAirLogistics { side: 0, mission: Some(1), option: al::RELIEF as u8, on: Some(true) });
+    if pool { e.submit(Command::SetAirLogistics { side: 0, mission: None, option: al::POOL as u8, on: Some(true) }); }
+    e.submit(Command::AssignMission { unit: UnitId(1), mission: 1 });
+    e
+}
+
+#[test]
+fn a_patrol_with_no_reserve_borrows_an_aircraft_of_its_base() {
+    let mut e = lone_patrol(true);
+    let mut n = 0;
+    while !said(&e, "@air.relief_pool|") && n < 6 * 360 { run_s(&mut e, 10); n += 1; }
+    assert!(said(&e, "@air.relief_pool|3|1|CAP-1"), "{:?}", e.decisions());
+    assert_eq!(e.mission_of(UnitId(3)), Some(1));
+    assert_eq!(e.air_logistics().ext.borrowed.get(&UnitId(3)), Some(&1));
+    assert_ne!(e.unit(UnitId(1)).unwrap().task, Task::ReturnToBase, "relieved before it leaves");
+    // Saved and read back with the borrowed aircraft.
+    let snap = save::Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap();
+    let mut r = Engine::from_snapshot(&snap).unwrap();
+    assert_eq!(r.air_logistics().ext.borrowed, e.air_logistics().ext.borrowed);
+    // The relieved aircraft leaves the mission on its way home; the borrowed one stays.
+    let mut n = 0;
+    while !said(&e, "@air.relief_swap|") && n < 6 * 360 { run_s(&mut e, 10); n += 1; }
+    assert!(said(&e, "@air.relief_swap|1|CAP-1|3"), "{:?}", e.decisions());
+    assert_eq!((e.mission_of(UnitId(1)), e.mission_of(UnitId(3)), e.mission_of(UnitId(4))), (None, Some(1), None));
+    assert!(e.air_logistics().ext.borrowed.is_empty());
+    let t = e.tick();
+    r.run_until(t);
+    assert_eq!(r.fingerprint(), e.fingerprint());
+
+    // Option off: no relief, the aircraft leaves its patrol.
+    let mut e = lone_patrol(false);
+    run_s(&mut e, 6 * 3600);
+    assert!(!said(&e, "@air.relief_pool") && e.mission_of(UnitId(3)).is_none(), "{:?}", e.decisions());
+}
+
+/// A fighter going home 280 km out with `share` of its bingo fuel, no mission, and a tanker on
+/// station half-way.
+fn going_home(share: f64, aar: bool) -> Engine {
+    let mut e = Engine::new(92);
+    let f = e.add_air_model(crate::flight::test_fighter());
+    e.spawn(jet(1, 1, 57.5, 9_000.0, 3_000.0, f)).unwrap();
+    e.spawn(jet(2, 1, 56.0, 8_000.0, 3_200.0, f)).unwrap();
+    let u = e.unit(UnitId(1)).unwrap();
+    let bingo = motion::bingo_fuel(&crate::flight::test_fighter(), &u);
+    let ent = e.index[&UnitId(1)];
+    e.world.get_mut::<Unit>(ent).unwrap().fuel = share * bingo;
+    e.set_tanker(UnitId(2), 0.0);
+    e.define_mission(2, 0, "AAR-2", MissionKind::Tanker { zone: zone(56.0, 20.0), alt: 8_000.0 }).unwrap();
+    e.submit(Command::AssignMission { unit: UnitId(2), mission: 2 });
+    e.submit(Command::ReturnToBase { unit: UnitId(1) });
+    if !aar { e.submit(Command::SetAirLogistics { side: 0, mission: None, option: al::AAR as u8, on: Some(false) }); }
+    e
+}
+
+#[test]
+fn an_aircraft_short_of_fuel_on_its_way_home_refuels_then_goes_home() {
+    let mut e = going_home(0.85, true);
+    run_s(&mut e, 3);
+    assert!(said(&e, "@air.aar_home|1|2"), "{:?}", e.decisions());
+    assert!(e.air_logistics().refuelling(UnitId(1)));
+    let before = e.unit(UnitId(1)).unwrap().fuel;
+    let mut n = 0;
+    while !said(&e, "@air.aar_done_home|1|2") && n < 360 { run_s(&mut e, 10); n += 1; }
+    assert!(said(&e, "@air.aar_done_home|1|2"), "{:?}", e.decisions());
+    assert_eq!(e.unit(UnitId(1)).unwrap().task, Task::ReturnToBase);
+    // Full, or all the tanker could give (the test tanker is a fighter with small tanks).
+    let got: f64 = e.decisions().iter().find(|d| d.text.starts_with("@air.aar_done_home")).and_then(|d| d.text.split('|').nth(3)).and_then(|x| x.parse().ok()).unwrap_or(0.0);
+    assert!(got > 300.0 && e.unit(UnitId(1)).unwrap().fuel > 0.0, "{before} {:?}", e.decisions());
+    // With enough fuel to get home, or refuelling not allowed by its side: straight home.
+    for (share, aar) in [(1.0, true), (0.85, false)] {
+        let mut e = going_home(share, aar);
+        run_s(&mut e, 30);
+        assert!(!said(&e, "@air.aar_home") && e.unit(UnitId(1)).unwrap().task == Task::ReturnToBase, "{share} {aar}: {:?}", e.decisions());
+    }
 }

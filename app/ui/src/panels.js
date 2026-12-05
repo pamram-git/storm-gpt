@@ -356,7 +356,7 @@ const fmtLate = (tk) => { const s = Math.round(tk / 100); return s >= 60 ? `${Ma
 const AIR_MK = /^mk\.(air_patrol|sweep|strike|sead|escort|recon|aew|tanker)$/;
 
 // Point 26.12: air logistics options (engine names, dictionary keys, default), in the engine's order.
-const AIR_LOG = [['loadout', 'al.loadout', true], ['relief', 'al.relief', false], ['aar', 'al.aar', true]];
+const AIR_LOG = [['loadout', 'al.loadout', true], ['relief', 'al.relief', false], ['aar', 'al.aar', true], ['relief_pool', 'al.relief_pool', false]];
 
 /** Point 26.12: air logistics of one of the player's missions: options inherit/on/off with the
  *  state in force, and the published configuration imposed per platform of its aircraft. */
@@ -365,7 +365,7 @@ function AirLogEdit({ m }) {
   const [msg, setMsg] = useState('');
   const setOpt = (option, on) => invoke('sim_air_logistics', { seq: 0, scope: 'mission', id: m.id, option, on }).then(() => setMsg(t('al.applied', m.name))).catch((e) => setMsg(String(e)));
   const setLo = (platform, v) => invoke('sim_mission_loadout', { seq: 0, id: m.id, platform, loadout: v === '' ? null : Number(v) }).then(() => setMsg(t('al.applied', m.name))).catch((e) => setMsg(String(e)));
-  const opts = AIR_LOG.map((x, i) => [x, i]).filter(([[k]]) => k !== 'relief' || a.standing);
+  const opts = AIR_LOG.map((x, i) => [x, i]).filter(([[k]]) => (k !== 'relief' && k !== 'relief_pool') || a.standing);
   return html`<div class="airlog"><div class="lab">${t('al.title')}</div>
     <div class="ddom">${opts.map(([[k, l], i]) => html`<label class=${a.own[i] ? 'own' : ''} title=${t(`${l}_hint`)}><span>${t(l)}</span><b>${t(a.on[i] ? 'tac.is_on' : 'tac.is_off')}</b>
       <select value=${['inherit', 'on', 'off'][a.own[i]]} onChange=${(e) => setOpt(k, e.target.value)}>
@@ -1414,7 +1414,7 @@ const MIS_AIR = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppre
 const MIS_STANDING = ['patrouille-aerienne', 'guet-aerien', 'ravitailleur'];
 // Point 26.12: air logistics keys of a mission ([[mission]]) and of a side ([[air_logistics]]).
 const ED_AL_MISSION = [['auto_loadout', 'al.loadout'], ['continuous', 'al.relief'], ['refuel', 'al.aar']];
-const ED_AL_SIDE = [['loadout', 'al.loadout', true], ['relief', 'al.relief', false], ['aar', 'al.aar', true]];
+const ED_AL_SIDE = [['loadout', 'al.loadout', true], ['relief', 'al.relief', false], ['aar', 'al.aar', true], ['relief_pool', 'al.relief_pool', false]];
 const triVal = (v) => (v === true ? 'true' : v === false ? 'false' : '');
 const triSet = (o, k, v) => { if (v === 'true') o[k] = true; else if (v === 'false') o[k] = false; else delete o[k]; };
 
