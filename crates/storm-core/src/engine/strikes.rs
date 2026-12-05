@@ -535,7 +535,7 @@ impl Engine {
     pub(crate) fn tot_trim(&self, m: &MissionRec, legs: &BTreeMap<UnitId, Leg>, t: Tick, out: &mut Vec<Command>) {
         let Some((zone, _)) = strike_zone(&m.kind) else { return };
         let Some(x) = self.chosen_tot(m.id) else { return };
-        if t >= x { return; }
+        if t >= x || self.custom_flight_plan(m.id).is_some() { return; }
         let rem = secs(Tick(x.0 - t.0));
         for (uid, _) in legs.iter().filter(|(_, l)| l.stage == 1) {
             let Some(u) = self.unit(*uid) else { continue };

@@ -413,6 +413,39 @@ Pendant la simulation, la fenêtre **Missions** règle ces trois valeurs sur une
 
 L'IA applique les patrouilles et le seuil de sa doctrine (`data/doctrines/*.toml` : `strike_flight_size`, `strike_min_launch`), engage ses lanceurs à longue portée libres dans ses frappes (`launcher_strikes`), dans le même groupe de coordination que les avions, et fixe alors une heure sur l'objectif : le transit de l'avion le plus éloigné plus une marge de planification (`package_tot_margin_min`). Son journal de décisions donne chaque fois la raison.
 
+## Plans de vol des missions aériennes (point 7.12)
+
+Chaque mission aérienne (patrouille, balayage, frappe, suppression, escorte, reconnaissance, guet aérien, ravitailleur) a un plan de vol : départ, points de transit, point initial, objectif ou hippodrome, points de dégagement, retour. Chaque point porte l'altitude et la vitesse de la branche qui en part (le départ porte celles de la première branche).
+
+Sans rien préciser, le moteur génère le plan qu'il vole : une frappe ou une suppression va droit de sa base au centre de la zone à la vitesse de transit et à l'altitude de la mission (le point initial, 40 km avant le bord de la zone, est sur ce trajet), attaque puis rentre ; une patrouille, un balayage, un guet aérien ou un ravitailleur rejoint son hippodrome (deux points en travers de la zone) et le parcourt à la vitesse de patrouille ; une reconnaissance va au centre de sa zone ; une escorte suit sa mission menée. L'IA vole ces plans générés.
+
+Un scénario peut donner les points d'une mission :
+
+```toml
+[[missions]]
+side = "bleu"
+name = "Frappe Nord"
+kind = "frappe"
+zone = { lat = 56.0, lon = 18.0, radius_km = 5 }
+alt = 7000
+units = ["Rafale 1", "Rafale 2"]
+waypoints = [
+  { lat = 55.5, lon = 19.0, alt_m = 300, speed_kt = 480 },   # transit à basse altitude
+  { lat = 55.8, lon = 18.6, kind = "ip" },                   # point initial
+  { lat = 56.1, lon = 17.2, kind = "egress" },               # dégagement avant le retour
+]
+```
+
+| Clé | Rôle |
+|---|---|
+| `lat`, `lon` | Position du point (degrés) |
+| `kind` | `transit` (défaut), `ip` (point initial), `station` (point d'hippodrome : patrouille, balayage, guet aérien, ravitailleur ; les points donnés remplacent l'hippodrome généré), `egress` (dégagement après l'objectif ou la station) ; en français `pi`, `hippodrome`, `degagement` |
+| `alt_m`, `speed_kt` | Altitude (m) et vitesse (nœuds) de la branche qui part du point ; par défaut l'altitude de la mission, la vitesse de transit (vitesse de patrouille sur un point d'hippodrome) |
+
+Les points de transit viennent avant l'objectif ou l'hippodrome, les points de dégagement après ; le départ, l'objectif (centre de la zone) et le retour sont ceux du moteur (chaque avion part d'où il est et rentre à sa base). Avec un plan modifié, les avions parcourent les points de transit dans l'ordre (depuis le premier s'ils sont près de leur base, sinon depuis celui qui donne le chemin le plus court vers l'objectif), bouclent sur les points d'hippodrome, passent par les points de dégagement puis rentrent. Au carburant de retour, un avion rentre directement. Avec un plan modifié, les vitesses du plan priment sur la régulation de l'heure sur l'objectif.
+
+Pendant la simulation, la fenêtre **Missions** montre le plan de chaque mission aérienne (tableau : altitude, vitesse en nœuds, régime — attente, croisière, plein gaz sec, postcombustion — longueur et durée de chaque branche) ; **Modifier sur la carte** permet de faire glisser un point, d'en insérer un en cliquant sur une branche et d'en supprimer un par clic droit ; **Revenir au plan généré** annule les modifications. Les ordres passent par le journal des ordres, sans délai, et le plan est enregistré dans la sauvegarde.
+
 ## Mines : compteur de navires, mines à orin, dragage (v0.0.187)
 
 Un champ de mines posé avant le début (`[[minefield]]`) accepte trois options :

@@ -3122,6 +3122,87 @@ pub struct PlanMission {
     /// Point 26.15: for a tanker mission, the fuel its tankers can still give (kg), drawn with
     /// its racetrack on the map.
     offload_kg: Option<f64>,
+    /// Point 7.12: flight plan of an air mission (None for the others).
+    fplan: Option<FlightPlanView>,
+}
+
+/// Point 7.12: a waypoint of a flight plan as the interface shows it: kind ("departure", "ip",
+/// "transit", "target", "station", "egress", "return"), position (degrees; none for the departure
+/// and return of a mission without aircraft), altitude (m, None: kept) and speed (m/s) of the leg
+/// that starts from it, the throttle that speed takes for the mission's first aircraft ("loiter",
+/// "cruise", "mil", "ab") with its four speeds at that altitude, the leg's length (km) and time (s).
+#[derive(serde::Serialize)]
+pub struct FpWp { kind: String, lat: Option<f64>, lon: Option<f64>, alt: Option<f64>, speed: Option<f64>, throttle: Option<String>, bands: Option<[f64; 4]>, movable: bool, leg_km: Option<f64>, leg_s: Option<f64> }
+
+#[derive(serde::Serialize)]
+pub struct FlightPlanView { custom: bool, editable: bool, wps: Vec<FpWp> }
+
+fn flight_plan_view(e: &Engine, m: &storm_core::engine::missions::MissionRec) -> Option<FlightPlanView> {
+    use storm_core::engine::flightplan::{self as fp, WpKind};
+    if !fp::has_plan(&m.kind) { return None; }
+    let (p, custom, origin) = e.flight_plan(m.id)?;
+    let first = m.legs.keys().filter_map(|u| e.unit(*u)).find(|u| u.alive && matches!(u.motion, Motion::Air(_)));
+    let model = first.and_then(|u| match u.motion { Motion::Air(i) => e.air_model(i), _ => None });
+    let cur_alt = first.map_or(6000.0, |u| u.alt.max(100.0));
+    let throttle = |alt: Option<f64>, v: f64| -> (Option<String>, Option<[f64; 4]>) {
+        let Some(am) = model else { return (None, None) };
+        let h = alt.unwrap_or(cur_alt);
+        let b = [am.v_loiter(h), am.v_cruise(h), am.v_mil(h), am.v_max(h)];
+        let k = if v <= b[0] * 1.05 { "loiter" } else if v <= (b[1] + b[2]) / 2.0 { "cruise" } else if v <= b[2] * 1.02 { "mil" } else { "ab" };
+        (Some(k.into()), Some(b))
+    };
+    type Pt = (WpKind, Option<(f64, f64)>, Option<f64>, Option<f64>);
+    let mut pts: Vec<Pt> = vec![(WpKind::Departure, origin, p.dep_alt, Some(p.dep_speed))];
+    pts.extend(p.wps.iter().map(|w| (w.kind, Some((w.lat, w.lon)), w.alt, Some(w.speed))));
+    pts.push((WpKind::Return, origin, None, None));
+    let n = pts.len();
+    let wps = (0..n).map(|i| {
+        let (k, pos, alt, spd) = pts[i];
+        let next = if k == WpKind::Station {
+            // The last station point of the loop leads back to the first.
+            let s: Vec<usize> = (0..n).filter(|j| pts[*j].0 == WpKind::Station).collect();
+            let at = s.iter().position(|j| *j == i).unwrap_or(0);
+            if at + 1 < s.len() { s.get(at + 1).copied() } else if p.egress().is_empty() { s.first().copied().filter(|j| *j != i) } else { Some(i + 1) }
+        } else if i + 1 < n { Some(i + 1) } else { None };
+        let leg_km = match (pos, next.and_then(|j| pts[j].1)) { (Some(a), Some(b)) => Some(storm_core::engine::motion::distance(a.0, a.1, b.0, b.1) / 1000.0), _ => None };
+        let (th, bands) = spd.map_or((None, None), |v| throttle(alt, v));
+        FpWp { kind: k.code().into(), lat: pos.map(|x| x.0 / DEG), lon: pos.map(|x| x.1 / DEG), alt: if k == WpKind::Return { None } else { alt }, speed: spd, throttle: th, bands,
+            movable: k.movable() && fp::editable(&m.kind), leg_km, leg_s: leg_km.zip(spd).map(|(d, v)| d * 1000.0 / v.max(1.0)) }
+    }).collect();
+    Some(FlightPlanView { custom, editable: fp::editable(&m.kind), wps })
+}
+
+/// Point 7.12: edit the flight plan of one of the player's air missions: `op` "insert" (before
+/// point `at`, at `lat`/`lon` in degrees), "move", "leg" (altitude m, None to keep it, and speed
+/// m/s of the leg from point `at`), "delete" or "reset". Sent as `Command::EditFlightPlan`,
+/// journaled; checked here first so that the player reads why it is refused.
+#[tauri::command(async)]
+#[allow(clippy::too_many_arguments)]
+pub fn sim_flight_plan(sim: tauri::State<'_, Sim>, seq: u32, id: u32, op: String, at: Option<u32>, lat: Option<f64>, lon: Option<f64>, alt: Option<f64>, speed: Option<f64>) -> Result<(), String> {
+    use storm_core::engine::flightplan::{self as fp, WpEdit};
+    use storm_core::engine::missions::MissionState as S;
+    let edit = sim.inspect(move |e| -> Result<WpEdit, String> {
+        let m = e.missions().get(&id).filter(|m| m.side == PLAYER_SIDE).ok_or_else(|| t("link.err_none", &[]))?;
+        let nm = crate::names::tx(&m.name);
+        if !matches!(m.state, S::Active | S::Waiting) { return Err(t("link.err_ended", &[&nm])); }
+        if !fp::editable(&m.kind) { return Err(t("fp.err_kind", &[&nm])); }
+        let at = at.unwrap_or(0).min(255) as u8;
+        let pos = || -> Result<(f64, f64), String> { Ok((lat.ok_or("lat")? * DEG, lon.ok_or("lon")? * DEG)) };
+        let edit = match op.as_str() {
+            "insert" => { let (lat, lon) = pos()?; WpEdit::Insert { at, lat, lon } }
+            "move" => { let (lat, lon) = pos()?; WpEdit::Move { at, lat, lon } }
+            "leg" => WpEdit::Leg { at, alt, speed: speed.ok_or("speed")? },
+            "delete" => WpEdit::Delete { at },
+            "reset" => { if e.custom_flight_plan(id).is_none() { return Err(t("fp.err_generated", &[&nm])); } WpEdit::Reset }
+            x => return Err(format!("unknown edit {x:?}")),
+        };
+        if edit != WpEdit::Reset {
+            let mut p = e.custom_flight_plan(id).cloned().or_else(|| e.generated_flight_plan(id)).ok_or_else(|| t("fp.err_kind", &[&nm]))?;
+            if !fp::apply_edit(&mut p, fp::standing(&m.kind), edit) { return Err(t("fp.err_edit", &[&nm])); }
+        }
+        Ok(edit)
+    })??;
+    sim.send(Ctl::Order(seq, Command::EditFlightPlan { id, edit }))
 }
 
 /// Point 26.12: air logistics of a mission: its own options (loadout, relief, aar: 0 inherited,
@@ -3237,6 +3318,7 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
                 launches: sched.as_ref().map(|s| launch_views(e, &names, s)).unwrap_or_default(),
                 airlog: mission_airlog(e, &base, m),
                 offload_kg: matches!(m.kind, K::Tanker { .. }).then(|| m.legs.keys().filter_map(|u| e.tanker_offload(*u)).sum()),
+                fplan: if matches!(m.state, S::Active | S::Waiting) { flight_plan_view(e, m) } else { None },
             }
         }).collect();
         let objectives = e.objectives().iter().filter(|o| o.side == PLAYER_SIDE).map(|o| PlanObjective {

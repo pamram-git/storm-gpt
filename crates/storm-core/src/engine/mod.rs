@@ -19,6 +19,7 @@ pub mod clock;
 pub mod damage;
 pub mod decks;
 pub mod ends;
+pub mod flightplan;
 mod fusion;
 pub mod combat;
 pub mod comms;
@@ -291,6 +292,9 @@ pub enum Command {
     /// Depth reflex of the submarines on or off for a side or one of its units, `None` back to
     /// inherited (point 26.14). Appended last.
     SetSubReflex { side: u8, unit: Option<UnitId>, on: Option<bool> },
+    /// Edit of the flight plan of an air mission (point 7.12), see `Engine::flight_plan`.
+    /// Planning at the headquarters: no order delay. Appended last.
+    EditFlightPlan { id: u32, edit: flightplan::WpEdit },
 }
 
 impl Command {
@@ -309,7 +313,7 @@ impl Command {
             | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatCancel { .. }
             | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
             | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
-            | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } => UnitId(u32::MAX),
+            | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::EditFlightPlan { .. } => UnitId(u32::MAX),
             Command::SetWeaponDoctrine { unit, .. } | Command::SetAirTactic { unit, .. } | Command::SetSubReflex { unit, .. } => unit.unwrap_or(UnitId(u32::MAX)),
         }
     }
@@ -507,6 +511,7 @@ impl Engine {
         world.insert_resource(airtactics::AirTactics::default());
         world.insert_resource(airlog::AirLogistics::default());
         world.insert_resource(subreflex::SubReflex::default());
+        world.insert_resource(flightplan::FlightPlans::default());
         world.insert_resource(ends::Ends::default());
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(weapons::Attacks::default());
@@ -1490,6 +1495,7 @@ impl Engine {
         if let Command::SetAirLogistics { side, mission, option, on } = c { return self.set_air_logistics(side, mission, usize::from(option), on); }
         if let Command::SetSubReflex { side, unit, on } = c { return self.set_sub_reflex(side, unit, on); }
         if let Command::SetMissionLoadout { id, platform, loadout } = c { return self.set_mission_loadout(id, platform, loadout); }
+        if let Command::EditFlightPlan { id, edit } = c { return self.edit_flight_plan(id, edit); }
         if let Command::SetWeaponDoctrine { side, unit, domain, rounds, range_pct } = c {
             let d = usize::from(domain);
             if d > 3 || rounds > weapons::MAX_ROUNDS { return false; }
@@ -2004,6 +2010,15 @@ impl Engine {
                 f.add(u64::from_le_bytes(w));
             }
         }
+        // Custom flight plans (point 7.12), once there is one.
+        let fp = self.world.resource::<flightplan::FlightPlans>();
+        if !fp.custom.is_empty() {
+            for b in bincode::serialize(fp).expect("flight plans serialise").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w) ^ 712 << 48);
+            }
+        }
         // Depth reflex of the submarines (point 26.14), once there is some.
         let sr = self.world.resource::<subreflex::SubReflex>();
         if !sr.is_empty() {
@@ -2106,7 +2121,7 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatTarget { .. } | Command::AsatCancel { .. }
         | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
         | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetWeaponDoctrine { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
-        | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::SetSubReflex { .. } => {} // applied by `exec`
+        | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::SetSubReflex { .. } | Command::EditFlightPlan { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);
@@ -2134,3 +2149,5 @@ mod tests_m21;
 mod tests_m22n;
 #[cfg(test)]
 mod tests_m22a;
+#[cfg(test)]
+mod tests_m23a;

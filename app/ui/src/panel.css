@@ -212,6 +212,16 @@ body.panel .tools .lab{color:var(--t4);font-size:13px}
 #missions .splan{margin-top:10px;padding-top:6px;border-top:1px solid var(--line)}
 #missions .splan .lab{margin:4px 0 2px;font-size:13px}
 #missions .splan .row{margin-top:6px;flex-wrap:wrap}
+#missions .fplan{margin-top:10px;padding-top:6px;border-top:1px solid var(--line)}
+#missions .fplan .lab{margin:4px 0 2px;font-size:13px}
+#missions .fplan .row{margin-top:6px;flex-wrap:wrap}
+#missions .fpt{width:100%;border-collapse:collapse;font-size:12px}
+#missions .fpt th{text-align:left;font-weight:600;color:var(--t2);padding:2px 4px;border-bottom:1px solid var(--line)}
+#missions .fpt td{padding:2px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+#missions .fpt tr.mv td:nth-child(2){color:var(--act)}
+#missions .fpt input{width:72px}
+#missions .fpt select{max-width:150px}
+#missions .fpt .pos,#missions .fpt .leg{color:var(--t3);font-variant-numeric:tabular-nums}
 #missions .splan .row{flex-wrap:nowrap;align-items:flex-start}
 #missions .splan .row .k{width:150px;flex-shrink:0;padding-top:3px}
 #missions .splan .row .hint{padding-top:3px}

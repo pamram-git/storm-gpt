@@ -382,6 +382,48 @@ function AirLogEdit({ m }) {
     ${msg ? html`<div class="row"><span class="hint">${msg}</span></div>` : ''}</div>`;
 }
 
+/** Point 7.12: flight plan of one of the player's air missions: one row per point (departure,
+ *  initial point, transit, target or station points, egress, return) with the altitude, speed and
+ *  throttle of the leg that starts from it, its length and time; edition on the map (move,
+ *  insert, delete) and back to the plan the engine generates. */
+const FP_THROTTLE = ['loiter', 'cruise', 'mil', 'ab'];
+let FP_EDITING = null;
+function FlightPlanEdit({ m }) {
+  const p = m.fplan;
+  const [msg, setMsg] = useState('');
+  const [editing, setEditing] = useState(FP_EDITING);
+  useEffect(() => {
+    if (!tauri) return undefined;
+    const un = tauri.event.listen('fp_editing', (e) => { FP_EDITING = e.payload ? e.payload.id : null; setEditing(FP_EDITING); });
+    return () => { un.then((f) => f()).catch(() => {}); };
+  }, []);
+  const send = (args) => invoke('sim_flight_plan', { seq: 0, id: m.id, ...args }).then(() => setMsg(t('fp.applied', m.name))).catch((e) => setMsg(String(e)));
+  const setLeg = (w, i, alt, kt) => send({ op: 'leg', at: i, alt: alt == null ? null : Math.max(0, alt), speed: Math.max(1, kt) / KT });
+  const toggle = () => tauri.event.emitTo('main', 'fp_edit', { id: m.id }).catch(() => {});
+  const total = p.wps.reduce((a, w) => a + (w.kind === 'return' ? 0 : (w.leg_s || 0)), 0);
+  const on = editing === m.id;
+  return html`<div class="fplan"><div class="lab">${t('fp.title')} <span class=${`lk${p.custom ? ' chosen' : ''}`}>${t(p.custom ? 'fp.custom' : 'fp.generated')}</span></div>
+    <table class="fpt"><thead><tr><th>#</th><th>${t('fp.point')}</th><th>${t('fp.pos')}</th><th>${t('fp.alt')}</th><th>${t('fp.speed')}</th><th>${t('fp.throttle')}</th><th>${t('fp.leg')}</th></tr></thead>
+    <tbody>${p.wps.map((w, i) => {
+      const last = w.kind === 'return';
+      const dis = !p.editable || last;
+      return html`<tr class=${w.movable ? 'mv' : ''}><td>${i}</td><td>${t(`fp.k.${w.kind}`)}</td>
+        <td class="pos">${w.lat != null ? `${w.lat.toFixed(2)} ${w.lon.toFixed(2)}` : '—'}</td>
+        <td>${last ? '—' : html`<input type="number" min="0" max="25000" step="100" disabled=${dis} placeholder=${t('fp.keep')} value=${w.alt == null ? '' : Math.round(w.alt)}
+          onChange=${(e) => setLeg(w, i, e.target.value === '' ? null : Number(e.target.value), (w.speed || 0) * KT)} />`}</td>
+        <td>${last ? '—' : html`<input type="number" min="20" max="2300" step="10" disabled=${dis} value=${Math.round((w.speed || 0) * KT)}
+          onChange=${(e) => setLeg(w, i, w.alt, Number(e.target.value) || 1)} />`}</td>
+        <td>${last || !w.bands ? (w.throttle ? t(`fp.th.${w.throttle}`) : '—') : html`<select disabled=${dis} value=${w.throttle} onChange=${(e) => setLeg(w, i, w.alt, w.bands[FP_THROTTLE.indexOf(e.target.value)] * KT)}>
+          ${FP_THROTTLE.map((k, j) => html`<option value=${k}>${t(`fp.th.${k}`)} (${Math.round(w.bands[j] * KT)} ${t('fp.kt')})</option>`)}</select>`}</td>
+        <td class="leg">${w.leg_km != null && !last ? `${Math.round(w.leg_km)} km · ${fmtLate(Math.round((w.leg_s || 0) * 100))}` : '—'}</td></tr>`;
+    })}</tbody></table>
+    <div class="row"><span class="hint">${t('fp.total', fmtLate(Math.round(total * 100)))}</span></div>
+    ${p.editable ? html`<div class="row"><span class="seg"><button class=${on ? 'on' : ''} onClick=${toggle}>${t(on ? 'fp.edit_stop' : 'fp.edit_map')}</button>
+      <button disabled=${!p.custom} onClick=${() => send({ op: 'reset' })}>${t('fp.reset')}</button></span></div>
+      <div class="row"><span class="hint">${t(on ? 'fp.edit_hint' : 'fp.hint')}</span></div>` : html`<div class="row"><span class="hint">${t('fp.escort')}</span></div>`}
+    ${msg ? html`<div class="row"><span class="hint">${msg}</span></div>` : ''}</div>`;
+}
+
 /** Time picker in simulated time (point 7.14): date and time in the zone of the clock (Zulu or
  *  local, Options › Time), shown back as a date-time group; quick choices from now. Without a
  *  dated scenario, minutes from the start. `value` and `onChange`: ticks or null. */
@@ -579,6 +621,7 @@ function Missions() {
           ${live(m) && m.strike && sel.some((id) => (v.launchers || []).includes(id)) ? html`<div class="row"><span class="hint">${t('sp.sel_launchers', sel.filter((id) => (v.launchers || []).includes(id)).length)}</span></div>` : ''}
           ${live(m) && m.plan && (m.strike || AIR_MK.test(m.kind)) ? html`<${StrikePlanEdit} key=${`sp${m.id}`} m=${m} v=${v} />` : ''}
           ${live(m) && m.airlog ? html`<${AirLogEdit} key=${`al${m.id}`} m=${m} />` : ''}
+          ${live(m) && m.fplan ? html`<${FlightPlanEdit} key=${`fp${m.id}`} m=${m} />` : ''}
           ${live(m) ? html`<${LinkEdit} key=${`lk${m.id}`} m=${m} all=${v.missions} groups=${v.groups} />` : ''}
         </div>` : ''}</div>`)
       : html`<div class="empty">${t('mission.none')}</div>`}

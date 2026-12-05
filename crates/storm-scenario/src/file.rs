@@ -720,6 +720,58 @@ pub struct MissionFileSpec {
     pub refuel: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub loadout: Option<String>,
+    /// Point 7.12: waypoints of the flight plan of an air mission (patrol, sweep, strike,
+    /// suppression, reconnaissance, early warning, tanker), in the order flown; the departure, the
+    /// target (centre of the zone) and the return are the engine's.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub waypoints: Vec<WaypointFileSpec>,
+}
+
+/// A waypoint of a flight plan (point 7.12): position (degrees), kind ("transit" by default,
+/// "ip", "station", "egress"; French "pi", "hippodrome", "degagement"), altitude (m) and speed (kt)
+/// of the leg that starts from it (by default the mission's altitude, transit speed, patrol
+/// speed on a station point). Station points replace the generated racetrack.
+#[derive(Debug, Clone, Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct WaypointFileSpec {
+    pub lat: f64,
+    pub lon: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub alt_m: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub speed_kt: Option<f64>,
+}
+
+/// Point 7.12: the flight plan of a mission from its scenario waypoints, over the generated one.
+fn scenario_flight_plan(kind: &storm_core::engine::missions::MissionKind, list: &[WaypointFileSpec], what: &str) -> Result<storm_core::engine::flightplan::FlightPlan, String> {
+    use storm_core::engine::flightplan::{self as fp, FlightWp, WpKind};
+    if !fp::editable(kind) { return Err(format!("{what}: waypoints are for air missions (not escorts)")); }
+    let mut p = fp::generate(kind, None, None).ok_or_else(|| format!("{what}: no flight plan for this mission"))?;
+    let standing = fp::standing(kind);
+    let goal_alt = p.dep_alt;
+    let mut before = Vec::new();
+    let mut stations = Vec::new();
+    let mut after = Vec::new();
+    for w in list {
+        let k = match &w.kind { Some(x) => WpKind::parse(x).ok_or_else(|| format!("{what}: unknown waypoint kind {x:?} (transit, ip, station, egress)"))?, None => WpKind::Transit };
+        if !(-90.0..=90.0).contains(&w.lat) || !(-180.0..=180.0).contains(&w.lon) { return Err(format!("{what}: waypoint outside the globe")); }
+        if k == WpKind::Station && !standing { return Err(format!("{what}: station points are for patrols, sweeps, early warning and tankers")); }
+        let speed = w.speed_kt.map(|v| v * KT).unwrap_or(if k == WpKind::Station { p.wps[0].speed } else { storm_core::engine::missions::AIR_TRANSIT });
+        if w.speed_kt.is_some_and(|v| v <= 0.0) || w.alt_m.is_some_and(|a| a < 0.0) { return Err(format!("{what}: waypoint speed and altitude must be positive")); }
+        let wp = FlightWp { lat: w.lat * DEG, lon: w.lon * DEG, alt: w.alt_m.or(goal_alt), speed, kind: k };
+        match k {
+            WpKind::Station => stations.push(wp),
+            WpKind::Egress => after.push(wp),
+            _ if !stations.is_empty() || !after.is_empty() => return Err(format!("{what}: transit points come before the station and egress points")),
+            _ => before.push(wp),
+        }
+    }
+    let goal: Vec<FlightWp> = if standing && !stations.is_empty() { stations } else { p.wps.drain(..).filter(|w| matches!(w.kind, WpKind::Target | WpKind::Station)).collect() };
+    p.wps = before.into_iter().chain(goal).chain(after).collect();
+    if p.wps.len() > fp::MAX_WPS { return Err(format!("{what}: at most {} waypoints", fp::MAX_WPS)); }
+    Ok(p)
 }
 
 /// A coordination group of a side with a chosen time on target (series 1, point 7.14): the
@@ -1540,6 +1592,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             let id = e.next_mission_id(side);
             e.define_mission(id, side, &m.name, kind)?;
             if let Some(p) = m.zone.as_ref().and_then(|z| z.poly()) { e.set_mission_polygon(id, p); }
+            if !m.waypoints.is_empty() { let p = scenario_flight_plan(&kind, &m.waypoints, &what)?; e.set_flight_plan(id, p)?; }
             ids.insert(m.name.as_str(), id);
             linked.push((id, m));
             // Point 7.4 (IA2.4): air logistics of the mission.

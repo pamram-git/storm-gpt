@@ -992,6 +992,8 @@ async function startSim(map) {
   map.on('dragstart', () => { if (KBD.track) { KBD.track = false; notice(t('kbd.track_off')); } });
   map.on('click', (e) => {
     if (BOX.justDone) { BOX.justDone = false; return; }
+    // Point 7.12: the flight plan being edited takes the clicks on its route.
+    if (FPED.id != null && fpClick(map, e)) return;
     // Lot P9.7: the ruler takes the clicks while it is on; « go to » sends the selection there.
     if (RULER.on) { rulerClick(map, e.lngLat); return; }
     if (KBD.gotoMode) { KBD.gotoMode = false; map.getCanvas().style.cursor = ''; moveSelection(e.lngLat); return; }
@@ -1989,6 +1991,7 @@ function drawPlans(v) {
     }
   } catch { /* style being replaced: redrawn at the next refresh */ }
   if (SIM.frame) drawAar(SIM.frame);
+  drawFlightPlan(map);
 }
 
 /** Point 26.15: a thin line from each of the player's aircraft flying to a tanker (dashed) or
@@ -2071,9 +2074,144 @@ function finishPath(map) {
   tauri.event.emit('editor_picked', { tag, points: path.map(([la, lo]) => [Math.round(la * 1e4) / 1e4, Math.round(lo * 1e4) / 1e4]) }).catch(() => {});
   notice(t('ed.picked'));
 }
+
+// ---- Flight plan editor on the map (point 7.12) ------------------------------------------------
+// The Missions window asks for the plan of one of the player's air missions to be edited: its
+// route (departure, points, return) is drawn; a movable point (initial point, transit, station,
+// egress) is dragged to move it, a click on a leg inserts a point there, a right click on a
+// movable point deletes it; Escape (or the window's button) ends the edition. Every change is
+// an order to the engine (`sim_flight_plan`), drawn back at the next refresh.
+const FPED = { id: null, wps: [], busy: false };
+
+function fpMission() { return FPED.id != null && PLANS.last ? PLANS.last.missions.find((m) => m.id === FPED.id) : null; }
+
+function drawFlightPlan(map) {
+  if (!map || !map.getSource) return;
+  const m = fpMission();
+  if (FPED.id != null && (!m || !m.fplan || !(m.state === 'active' || m.state === 'waiting'))) { stopFlightPlanEdit(map, true); return; }
+  if (!FPED.busy) FPED.wps = m && m.fplan ? m.fplan.wps.map((w, i) => ({ ...w, i })) : [];
+  const pts = FPED.wps.filter((w) => w.lat != null);
+  const route = pts.map((w) => [w.lon, w.lat]);
+  // The racetrack closes on its first station point.
+  const st = pts.filter((w) => w.kind === 'station');
+  const loop = st.length > 1 ? [[st[st.length - 1].lon, st[st.length - 1].lat], [st[0].lon, st[0].lat]] : null;
+  const feats = [];
+  if (route.length > 1) feats.push({ type: 'Feature', properties: { loop: 0 }, geometry: { type: 'LineString', coordinates: route } });
+  if (loop) feats.push({ type: 'Feature', properties: { loop: 1 }, geometry: { type: 'LineString', coordinates: loop } });
+  const marks = pts.map((w) => ({ type: 'Feature', properties: { i: w.i, mv: w.movable ? 1 : 0, t: `${w.i} · ${t(`fp.k.${w.kind}`)}` }, geometry: { type: 'Point', coordinates: [w.lon, w.lat] } }));
+  const fc = (a) => ({ type: 'FeatureCollection', features: a });
+  const c = SIDE_C()[0] || '#86a6bf';
+  try {
+    if (!map.getSource('fp_route')) {
+      const before = map.getLayer('selected') ? 'selected' : undefined;
+      map.addSource('fp_route', { type: 'geojson', data: fc(feats) });
+      map.addSource('fp_pts', { type: 'geojson', data: fc(marks) });
+      map.addLayer({ id: 'fp_hit', type: 'line', source: 'fp_route', paint: { 'line-color': c, 'line-width': 14, 'line-opacity': 0 } }, before);
+      map.addLayer({ id: 'fp_route', type: 'line', source: 'fp_route', filter: ['==', ['get', 'loop'], 0], paint: { 'line-color': c, 'line-width': 2, 'line-opacity': 0.95 } }, before);
+      map.addLayer({ id: 'fp_loop', type: 'line', source: 'fp_route', filter: ['==', ['get', 'loop'], 1], paint: { 'line-color': c, 'line-width': 2, 'line-opacity': 0.95, 'line-dasharray': [2, 2] } }, before);
+      map.addLayer({ id: 'fp_pts', type: 'circle', source: 'fp_pts', paint: { 'circle-radius': ['case', ['==', ['get', 'mv'], 1], 6, 4], 'circle-color': ['case', ['==', ['get', 'mv'], 1], '#dfe1e4', c],
+        'circle-stroke-color': '#16181b', 'circle-stroke-width': 1.5 } }, before);
+      map.addLayer({ id: 'fp_labels', type: 'symbol', source: 'fp_pts', layout: { 'text-field': ['get', 't'], 'text-size': 11, 'text-font': ['Noto Sans Regular'], 'text-offset': [0, 1.2] },
+        paint: { 'text-color': c, ...OVERLAY_HALO(1) } }, before);
+      map.on('mouseenter', 'fp_pts', (e) => { const f = e.features && e.features[0]; if (f && f.properties.mv) map.getCanvas().style.cursor = 'move'; });
+      map.on('mouseleave', 'fp_pts', () => { map.getCanvas().style.cursor = ''; });
+      map.on('mousedown', 'fp_pts', (e) => fpDrag(map, e));
+    } else {
+      map.getSource('fp_route').setData(fc(feats));
+      map.getSource('fp_pts').setData(fc(marks));
+      map.setPaintProperty('fp_route', 'line-color', c);
+      map.setPaintProperty('fp_loop', 'line-color', c);
+      map.setPaintProperty('fp_labels', 'text-color', c);
+    }
+  } catch { /* style being replaced: redrawn at the next refresh */ }
+}
+
+function fpSend(map, args) {
+  FPED.busy = false;
+  return tauri.core.invoke('sim_flight_plan', { seq: 0, id: FPED.id, ...args })
+    .then(() => { setTimeout(refreshPlans, 150); }).catch((err) => { notice(String(err)); refreshPlans(); });
+}
+
+/** Drag a movable point; a press without a move is left to the click (nothing to do on a point). */
+function fpDrag(map, e) {
+  if (FPED.id == null || e.originalEvent.button !== 0) return;
+  const f = e.features && e.features[0];
+  if (!f || !f.properties.mv) return;
+  e.preventDefault();
+  map.dragPan.disable();
+  const i = f.properties.i, start = e.point;
+  let moved = false, at = e.lngLat;
+  const move = (m) => {
+    if (!moved && Math.hypot(m.point.x - start.x, m.point.y - start.y) < 4) return;
+    moved = true; at = m.lngLat; FPED.busy = true;
+    const w = FPED.wps.find((x) => x.i === i);
+    if (w) { w.lat = at.lat; w.lon = at.lng; drawFlightPlan(map); }
+  };
+  map.on('mousemove', move);
+  map.once('mouseup', () => {
+    map.off('mousemove', move);
+    map.dragPan.enable();
+    BOX.justDone = true; setTimeout(() => { BOX.justDone = false; }, 300);
+    if (moved) fpSend(map, { op: 'move', at: i, lat: at.lat, lon: at.lng });
+  });
+}
+
+/** A click near a leg of the route inserts a point there (before the return). */
+function fpClick(map, e) {
+  if (map.queryRenderedFeatures(e.point, { layers: ['fp_pts'] }).length) return true;
+  if (!map.queryRenderedFeatures(e.point, { layers: ['fp_hit'] }).length) return false;
+  const pts = FPED.wps.filter((w) => w.lat != null);
+  let best = null;
+  for (let k = 0; k + 1 < pts.length; k++) {
+    const a = map.project([pts[k].lon, pts[k].lat]), b = map.project([pts[k + 1].lon, pts[k + 1].lat]);
+    const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy || 1;
+    const u = Math.max(0, Math.min(1, ((e.point.x - a.x) * dx + (e.point.y - a.y) * dy) / l2));
+    const d = Math.hypot(a.x + u * dx - e.point.x, a.y + u * dy - e.point.y);
+    if (!best || d < best.d) best = { d, at: pts[k + 1].i };
+  }
+  if (!best || best.d > 12) return false;
+  fpSend(map, { op: 'insert', at: best.at, lat: e.lngLat.lat, lon: e.lngLat.lng });
+  return true;
+}
+
+/** A right click on a movable point deletes it. */
+function fpContext(map, e) {
+  const f = map.queryRenderedFeatures(e.point, { layers: ['fp_pts'] })[0];
+  if (!f) return false;
+  if (f.properties.mv) fpSend(map, { op: 'delete', at: f.properties.i });
+  return true;
+}
+
+function stopFlightPlanEdit(map, quiet) {
+  if (FPED.id == null) return;
+  FPED.id = null; FPED.wps = []; FPED.busy = false;
+  drawFlightPlan(map);
+  if (!quiet) notice(t('fp.edit_off'));
+  if (tauri) tauri.event.emit('fp_editing', { id: null }).catch(() => {});
+}
+
+function startFlightPlanEdit(map) {
+  tauri.event.listen('fp_edit', (e) => {
+    const id = e.payload && e.payload.id;
+    if (id == null || id === FPED.id) { stopFlightPlanEdit(map); return; }
+    FPED.id = id;
+    notice(t('fp.edit_on'));
+    tauri.event.emit('fp_editing', { id }).catch(() => {});
+    refreshPlans();
+    const m = fpMission();
+    const p = m && m.fplan && m.fplan.wps.filter((w) => w.lat != null);
+    if (p && p.length) {
+      const lons = p.map((w) => w.lon), lats = p.map((w) => w.lat);
+      try { map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: 80, maxZoom: 9, duration: 600 }); } catch { /* no bounds */ }
+    }
+  });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && FPED.id != null) stopFlightPlanEdit(map); });
+}
+
 function startPlans(map) {
   refreshPlans();
   if (!tauri) return;
+  startFlightPlanEdit(map);
   tauri.event.listen('draw_mission', (e) => startDrawMission(map, e.payload));
   tauri.event.listen('draw_objective', (e) => startDrawMission(map, e.payload));
   // Lot P10.96: the launcher card asks for a search zone for its loitering munition.
@@ -3709,6 +3847,7 @@ async function pointInfo(map, ll) {
 function startOcean(map) {
   map.on('contextmenu', (e) => {
     e.preventDefault();
+    if (FPED.id != null && fpContext(map, e)) return;
     if (RULER.on) { rulerUndo(map); return; }
     // Lot P9.3: on a contact or one of the player's units, the orders menu; elsewhere the water
     // or ground under the cursor, as before.

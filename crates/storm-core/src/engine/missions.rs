@@ -352,11 +352,11 @@ impl Plans {
 
 /// Speeds of the missions (m/s): fast transit of aircraft, cruise of ships, patrol of submarine hunters.
 pub const AIR_TRANSIT: f64 = 250.0;
-const AIR_PATROL: f64 = 220.0;
+pub(crate) const AIR_PATROL: f64 = 220.0;
 const SEA_CRUISE: f64 = 9.0;
 const ASW_SPEED: f64 = 5.0;
 /// A waypoint is reached within this distance (m).
-const WP_REACHED: f64 = 3000.0;
+pub(crate) const WP_REACHED: f64 = 3000.0;
 
 fn dom_index(bit: u8) -> usize { match bit { AIR => 0, SURFACE => 1, LAND => 2, SUBSURFACE => 3, _ => 0 } }
 
@@ -815,6 +815,8 @@ impl Engine {
         };
         // Point 7.4: a mission of a coordination group is coordinated with its group.
         if m.links.coord.is_some() { return None; }
+        // Point 7.12: a custom flight plan keeps the speeds the player set.
+        if self.custom_flight_plan(m.id).is_some() { return None; }
         let ready: Vec<(UnitId, f64, f64)> = legs.iter().filter(|(id, l)| l.stage == 0 && !gated.contains(id)).filter_map(|(id, _)| self.unit(*id))
             .filter(|u| matches!(u.motion, Motion::Air(_)) && !matches!(u.task, Task::Grounded { .. }) && u.task != Task::ReturnToBase)
             .map(|u| (u.id, (zone.dist(u.lat, u.lon) - zone.radius).max(0.0), u.max_speed)).collect();
@@ -852,6 +854,16 @@ impl Engine {
             leg.stage = 2;
             return;
         }
+        // Point 7.12: a custom flight plan (or its egress) steers the aircraft.
+        if air && (leg.stage == 3 || self.custom_flight_plan(m.id).is_some()) && self.follow_plan(m, u, leg, t, out) { return; }
+        let before = leg.stage;
+        self.steer_kind(m, u, leg, t, out);
+        if air && before != 2 && leg.stage == 2 { self.plan_egress(m, u, leg, out); }
+    }
+
+    /// One aircraft, ship or submarine of a mission, by the mission's kind.
+    fn steer_kind(&self, m: &MissionRec, u: &Unit, leg: &mut Leg, t: Tick, out: &mut Vec<Command>) {
+        let air = matches!(u.motion, Motion::Air(_));
         let go = |out: &mut Vec<Command>, lat: f64, lon: f64, spd: f64| out.push(Command::Goto { unit: u.id, lat, lon, speed: spd });
         match &m.kind {
             MissionKind::AirPatrol { zone, alt } | MissionKind::Sweep { zone, alt } | MissionKind::Aew { zone, alt } | MissionKind::Tanker { zone, alt } => {
