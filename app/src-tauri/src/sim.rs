@@ -1295,6 +1295,9 @@ pub struct UnitCard {
     hull_kind: String,
     /// Lot M15 (point 3.10): ship with a ski-jump bow, drawn on its compartment view.
     ski_jump: bool,
+    /// Point 3.10: published length and beam of the ship (m; 0 when unknown), for the proportions
+    /// of its family's silhouette in the compartment view.
+    hull_dims: [f64; 2],
     /// Emission state as a dictionary key ("emcon.silent"…) and sensors (lot P4.8).
     emcon: String,
     sensors: Vec<SensorRow>,
@@ -1808,7 +1811,9 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             storm_data::app6::hull_kind(p, deck).to_string()
         }).unwrap_or_default();
         let ski_jump = ski_jump(&platform_key);
-        Some(UnitCard { platform_key, category, nations, hull_kind, ski_jump, emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
+        let hull_dims = base.platforms.get(u.platform as usize).filter(|_| matches!(u.motion, Motion::Sea(_)))
+            .map_or([0.0; 2], |p| [p.length.as_ref().map_or(0.0, |x| x.value), p.width.as_ref().map_or(0.0, |x| x.value)]);
+        Some(UnitCard { platform_key, category, nations, hull_kind, ski_jump, hull_dims, emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
                         kind: kind.into(), fuel: u.fuel, fuel_max, bingo, electric, battery: u.battery, battery_max, task,
                         roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(), weapons, jamming, damage,
                         vehicle: vehicle_view(e, u.id),

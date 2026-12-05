@@ -2855,7 +2855,7 @@ function stateBlock(u) {
   let h = `<div class="lab">${t('state.title')}<span>${t('state.integrity', Math.round(100 * left))}${extra.length ? ` · ${extra.join(' · ')}` : ''}</span></div>`
     + `<div class="hbar"><i style="width:${Math.round(100 * left)}%;background:${col}"></i></div>`;
   const st = { ok: t('state.ok'), down: t('state.down'), destroyed: t('state.destroyed') };
-  if (d && d.sections && d.sections.length === 8) h += hullDiagram(d, u.hull_kind, { depth: u.kind === 'sea' && u.alt < -1 ? -u.alt : 0, skiJump: !!u.ski_jump });
+  if (d && d.sections && d.sections.length === 8) h += hullDiagram(d, u.hull_kind, { depth: u.kind === 'sea' && u.alt < -1 ? -u.alt : 0, skiJump: !!u.ski_jump, dims: u.hull_dims });
   if (d && d.parts.length) {
     const groups = ['propulsion', 'sensor', 'weapon', 'command'];
     h += '<div class="parts">' + groups.map((g) => {
@@ -2893,9 +2893,24 @@ const HULL_SHIPS = {
   carrier: { fb: [24, 24, 27], dr: 13, rake: 18, bulb: 1, mast: [[0.645, 30]], flat: [-0.045, 1.035], island: [0.58, 0.71, 26], planes: [0.12, 0.24, 0.36, 0.84, 0.92] },
   lhd: { fb: [23, 23, 26], dr: 10, rake: 14, bulb: 1, mast: [[0.615, 26]], flat: [-0.01, 1.01], island: [0.55, 0.67, 22], helos: [0.18, 0.34, 0.80] },
 };
+/** Point 3.10: beam / length of the ship each family's silhouette is drawn for (about the median
+ *  of the base for its family). A ship's published beam / length against it sets the depth of its
+ *  hull under the waterline (and the height of a submarine's hull) between 0.75 and 1.3 times the
+ *  family's: a slender hull is drawn shallower, a full one deeper (hypothesis H; the published
+ *  draught is not in the compiled base). */
+const HULL_RATIO = { corvette: 0.135, frigate: 0.14, patrol: 0.16, cargo: 0.15, tanker: 0.17, submarine: 0.11, carrier: 0.12, lhd: 0.14 };
+function hullShape(kind, dims) {
+  const s = HULL_SHIPS[kind] || HULL_SHIPS.corvette;
+  const [len, beam] = dims || [0, 0], ref = HULL_RATIO[kind] || HULL_RATIO.corvette;
+  if (!(len > 0 && beam > 0)) return s;
+  const k = Math.max(0.75, Math.min(1.3, beam / len / ref));
+  if (s.sub) return { ...s, top: s.top * k, bot: s.bot * k };
+  // The keel stays inside the drawing (a full tanker).
+  return { ...s, dr: Math.min(36, s.dr * k) };
+}
 let HULL_UID = 0;
 function hullDiagram(d, kind, opt = {}) {
-  const s = HULL_SHIPS[kind] || HULL_SHIPS.corvette;
+  const s = hullShape(kind, opt.dims);
   const W = 560, H = 150, X0 = 34, L = 492, WL = 100, SB = 1.25, CUTS = [0, 0.2, 0.5, 0.8, 1];
   const x = (f) => X0 + f * L, n = (v) => (Math.round(v * 10) / 10).toString();
   const uid = `hd${++HULL_UID}`;
