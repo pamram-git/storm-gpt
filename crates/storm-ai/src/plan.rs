@@ -197,7 +197,7 @@ impl Staff {
 
     /// One call of the commander: theatre when due, then operational when due.
     /// `reserved`: units the commander keeps for its naval tasks (lot M22), out of the missions.
-    pub fn think(&mut self, view: &SideView, sit: &Situation, tu: &Tuning, reserved: &BTreeSet<UnitId>, th: &mut Thought) {
+    pub fn think(&mut self, view: &SideView, sit: &Situation, tu: &Tuning, reserved: &BTreeSet<UnitId>, man: &mut crate::maneuver::ManeuverAi, th: &mut Thought) {
         let t = view.tick();
         let secs_since = |x: Option<Tick>| x.map_or(f64::INFINITY, |x| secs(Tick(t.0.saturating_sub(x.0))));
         let sectors = sectors(view);
@@ -216,7 +216,7 @@ impl Staff {
             self.last_ops = None;
         }
         if secs_since(self.last_ops) >= tu.ops_s {
-            self.operations(view, sit, tu, &sectors, reserved, th);
+            self.operations(view, sit, tu, &sectors, reserved, man, th);
             self.last_ops = Some(t);
         }
     }
@@ -262,7 +262,8 @@ impl Staff {
         self.plan = Plan { main: Some(main.objective), secondary, score: main_score, phase: view.phase(), made, enemy };
     }
 
-    fn operations(&mut self, view: &SideView, sit: &Situation, tu: &Tuning, sectors: &[Sector], reserved: &BTreeSet<UnitId>, th: &mut Thought) {
+    #[allow(clippy::too_many_arguments)]
+    fn operations(&mut self, view: &SideView, sit: &Situation, tu: &Tuning, sectors: &[Sector], reserved: &BTreeSet<UnitId>, man: &mut crate::maneuver::ManeuverAi, th: &mut Thought) {
         let side = view.side();
         let own: BTreeMap<UnitId, storm_core::engine::Unit> = view.own().into_iter().map(|u| (u.id, u)).collect();
         let friends: BTreeMap<UnitId, crate::situation::Friend> = sit.friends.iter().map(|f| (f.id, *f)).collect();
@@ -296,7 +297,24 @@ impl Staff {
             self.garrison = Some(g);
         }
         let garrison = self.garrison.clone().unwrap_or_default();
+        // Lot M27 (point 7.6): the manoeuvre's formations, and those falling back (out of the plan).
+        let maneuver = crate::maneuver::enabled(tu);
+        let groups: BTreeMap<u32, crate::maneuver::Group> = formations.iter().map(|(fi, name, us)| {
+            let (la, lo) = centre(us);
+            let power = us.iter().filter_map(|i| friends.get(i)).map(|f| f.power).fold(0.0, |a, b| a + b);
+            let speed = us.iter().map(|i| own[i].max_speed).fold(f64::INFINITY, f64::min);
+            let support = us.iter().filter_map(|i| friends.get(i)).any(|f| crate::maneuver::is_support(f.reach));
+            (*fi, crate::maneuver::Group { id: *fi, name: name.clone(), units: us.clone(), lat: la, lon: lo, power, speed, support })
+        }).collect();
+        let withdrawn = if maneuver {
+            man.note(&groups);
+            man.withdrawals(view, sit, tu, &groups, th)
+        } else { BTreeMap::new() };
+        for (fi, z) in &withdrawn {
+            want.push((format!("wdr:{fi}"), MissionKind::GroundDefend { zone: *z }, groups[fi].units.clone(), groups[fi].units.len()));
+        }
         for (fi, _, us) in &formations {
+            if withdrawn.contains_key(fi) { continue; }
             let (la, lo) = centre(us);
             match garrison.get(fi).and_then(|o| sectors.iter().find(|s| s.objective == *o)) {
                 Some(s) => {
@@ -326,10 +344,19 @@ impl Staff {
             // doctrine's share of the ratio required to launch it (`attack_hold_share`, H); before,
             // the first estimate (picture still empty) launched it and the next one cancelled it.
             let ratio = (ours_m + commit_power) / theirs_m.max(0.5);
-            let engaged = m.offensive && self.tasks.keys().any(|k| k.starts_with(&format!("eff:{}:", m.objective)));
+            // Lot M27: the flank, pause and exploitation missions of an operation are part of the attack.
+            let engaged = m.offensive && self.tasks.keys().any(|k| ["eff:", "flk:", "hold:"].iter().any(|p| k.starts_with(&format!("{p}{}:", m.objective))));
             let need = if engaged { tu.attack_ratio * tu.d.attack_hold_share } else { tu.attack_ratio };
             let go = !m.offensive || ratio >= need;
-            if go {
+            if go && maneuver {
+                self.deferred.remove(&m.objective);
+                // Support formations stay where they are, out of the manoeuvre (and of its reserve).
+                let ids: Vec<u32> = loose.iter().map(|x| x.1).filter(|f| !groups[f].support).collect();
+                let k = ids.len();
+                let reserve = if k >= 2 { ((k as f64) * tu.reserve).round().max(if tu.reserve >= 0.2 { 1.0 } else { 0.0 }) as usize } else { 0 };
+                let ctx = crate::maneuver::Ctx { view, sit, tu, sectors, groups: &groups, garrison: &garrison, missions: &missions, tasks: &self.tasks };
+                for (key, kind, us) in man.ground(&ctx, m, &ids, reserve, th) { let n = us.len(); want.push((key, kind, us, n)); }
+            } else if go {
                 self.deferred.remove(&m.objective);
                 for (_, fi, us) in loose.iter().take(n - reserve) {
                     // Lot M25 (point 7.9): a formation already in the zone of the attack holds it; an
@@ -341,11 +368,14 @@ impl Staff {
                     want.push((format!("eff:{}:{fi}", m.objective), kind, us.clone(), us.len()));
                 }
             } else if engaged {
+                man.end();
                 self.deferred.insert(m.objective);
                 th.decisions.push((Level::Operational, msg("ai.attack_aborted", &[&m.name, &format!("{ratio:.2}"), &format!("{need:.2}")])));
             } else if self.deferred.insert(m.objective) {
                 th.decisions.push((Level::Operational, msg("ai.attack_deferred", &[&m.name, &format!("{ratio:.1}"), &format!("{:.1}", tu.attack_ratio)])));
             }
+        } else {
+            man.end();
         }
 
         // ---- Air.
