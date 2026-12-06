@@ -369,6 +369,58 @@ pub fn side_scan_model(ss: storm_core::uuv::SideScan) -> SensorModel {
         emitter: None, esm_dbm: -60.0, precise_id: false, zoom: (1.0, 1.0), radar: None, sonar: None }
 }
 
+/// Places of a ship's sensors given to the damage model (lot M28, point 1b.1), in fit index (the
+/// platform's sensors with a model, the order of `fit_sensors`), as slices from the bow (0 fore, 1
+/// centre, 2 machinery, 3 aft): the published place (`PlatformPhysics::sensor_places`) when the
+/// base has one, else the rule `sensor_place_rule`.
+pub fn place_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, cache: &std::collections::BTreeMap<String, Option<u32>>,
+                     unit: storm_core::engine::UnitId, p: &storm_data::Platform) -> Result<(), String> {
+    let out = sensor_places_of(base, cache, p);
+    e.set_sensor_places(unit, out)
+}
+
+/// The places of `place_sensors`: (fit index, slice).
+pub fn sensor_places_of(base: &storm_data::Base, cache: &std::collections::BTreeMap<String, Option<u32>>, p: &storm_data::Platform) -> Vec<(u16, u8)> {
+    let published = base.physics.get(&p.key).map(|ph| ph.sensor_places.as_slice()).unwrap_or_default();
+    let kind_of = |k: &str| base.sensors.iter().find(|s| s.key == k).map(|s| s.kind.as_str()).unwrap_or("");
+    let fitted: Vec<&String> = p.sensors.iter().filter(|k| matches!(cache.get(*k), Some(Some(_)))).collect();
+    let mut rule = PlaceRule { multifunction: fitted.iter().any(|k| kind_of(k).starts_with("radar-naval-multifunction")), ..PlaceRule::default() };
+    fitted.iter().enumerate().map(|(i, k)| {
+        let slice = published.iter().find(|(key, _)| key == *k).map(|(_, s)| *s).unwrap_or_else(|| rule.place(kind_of(k)));
+        (i as u16, slice)
+    }).collect()
+}
+
+/// Rule `sensor-place-v1` (lot M28, hypothesis H to be validated by P) for a ship's sensor whose
+/// place is not published, by its kind in the base and the slices of the damage model (from the
+/// stern: aft fifth, machinery 20-50 %, centre 50-80 % with the bridge and the forward mast, fore
+/// fifth with the gun and the cells): a towed or variable-depth sonar aft and the other sonars fore
+/// (below the waterline); the multifunction and surface-targeting radars on the forward mast
+/// (centre); fire-control illuminators by the forward weapons (centre), the second over the hangar
+/// (machinery), then in turn; the first volume-search radar on the main mast (centre), or on the
+/// aft mast (machinery) when a multifunction radar holds the forward one, the next ones aft of it
+/// (machinery); the rest (electronic support, optronics) on the main mast (centre).
+#[derive(Default)]
+pub struct PlaceRule { pub multifunction: bool, pub search: u8, pub directors: u8 }
+
+impl PlaceRule {
+    pub fn place(&mut self, kind: &str) -> u8 {
+        use storm_data::{SLICE_AFT, SLICE_CENTRE, SLICE_FORE, SLICE_MACHINERY};
+        if kind.starts_with("sonar-towed") { return SLICE_AFT; }
+        if kind.starts_with("sonar-") { return SLICE_FORE; }
+        if kind.starts_with("radar-naval-multifunction") || kind.starts_with("radar-naval-surface-targeting") { return SLICE_CENTRE; }
+        if kind.starts_with("illuminator") {
+            self.directors += 1;
+            return if self.directors.is_multiple_of(2) { SLICE_MACHINERY } else { SLICE_CENTRE };
+        }
+        if kind.starts_with("radar") {
+            self.search += 1;
+            return if self.search == 1 && !self.multifunction { SLICE_CENTRE } else { SLICE_MACHINERY };
+        }
+        SLICE_CENTRE
+    }
+}
+
 /// Fits the sensors of a platform to a unit, adding each sensor model once (cache by key).
 /// Emissions follow `emcon`, or the defaults of decision 7 of lot P4: aircraft, ships and SAM
 /// sites (ground units with an air-search radar) keep their radars on, active sonars off;

@@ -797,7 +797,27 @@ pub struct PlatformPhysics {
     pub loadouts: Vec<LoadoutConfig>,
     /// Aircraft carriers: flight deck and standard air wing (format 19, lot 123 ter).
     pub flight_deck: Option<Traced<FlightDeck>>,
+    /// Ships and submarines: published draught (m, format 25, lot M28, point 3.10).
+    pub draught: Option<Traced<f64>>,
+    /// Ships: published place of a sensor on the hull (format 25, lot M28, point 1b.1), by sensor
+    /// key: the slice of the damage model, `SLICE_FORE` to `SLICE_AFT`. A sensor not listed is
+    /// placed by the rule of the scenario loader (`sensor-place-v1`).
+    pub sensor_places: Vec<(String, u8)>,
+    /// Ships: helicopter deck and hangar (format 25, lot M28, point 3.10), from the published
+    /// `helicopters` text; display only.
+    pub helicopters: Option<Traced<HeloDeck>>,
 }
+
+/// Slices of a ship's damage model, from the bow (same numbering as `storm_core::engine::damage`).
+pub const SLICE_FORE: u8 = 0;
+pub const SLICE_CENTRE: u8 = 1;
+pub const SLICE_MACHINERY: u8 = 2;
+pub const SLICE_AFT: u8 = 3;
+
+/// Helicopters a ship carries (format 25): how many, and whether it has a hangar (a deck alone
+/// otherwise).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub struct HeloDeck { pub count: u32, pub hangar: bool }
 
 /// Flight deck of an aircraft carrier (format 19, lot 123 ter): what the engine needs to launch and
 /// recover its aircraft, and the published air wing offered by the scenario editor.

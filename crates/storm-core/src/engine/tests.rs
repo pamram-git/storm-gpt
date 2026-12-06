@@ -3649,6 +3649,51 @@ fn hits_needed(dp: f64, tnt: f64, hours: f64, trials: u64, goal: impl Fn((bool, 
 }
 
 #[test]
+fn published_sensor_places_override_the_rule() {
+    // Lot M28 (point 1b.1): by the rule the first radar stands amidships (zone 2), the second fore
+    // (zone 0), the bow sonar fore and low (zone 1). Published: first radar on the aft mast, sonar
+    // amidships (a sonar stays below the waterline).
+    let zone = |h: &Hull, i: u16| h.systems.iter().find(|s| s.kind == SysKind::Sensor(i)).map(|s| s.zone).unwrap();
+    let (mut u, mut h, mut f, sm, mut a) = warship(5, 1000.0);
+    let mut log = EngageLog::default();
+    damage::hit(&mut u, &mut h, Tick(0), 5, 1.0, 0.5 * crate::math::PI, false, WeaponKind::Missile, &mut f, &sm, &mut a, &mut log, 0);
+    assert_eq!((zone(&h, 0), zone(&h, 1), zone(&h, 2)), (2, 0, 1));
+    let (_, mut h, f, sm, a) = warship(5, 1000.0);
+    let places = damage::SensorPlaces([(UnitId(1), vec![(0, 3), (2, 1)])].into_iter().collect());
+    damage::lay_out(&mut h, UnitId(1), &f, &sm, &a, &places);
+    assert_eq!((zone(&h, 0), zone(&h, 1), zone(&h, 2)), (6, 0, 3));
+    // A burst aft that wrecks the aft slice destroys the radar of the aft mast, not the others.
+    let (mut u, _, mut f, sm, mut a) = warship(5, 1000.0);
+    damage::hit(&mut u, &mut h, Tick(0), 5, 400.0, crate::math::PI, false, WeaponKind::Missile, &mut f, &sm, &mut a, &mut log, 1);
+    let state = |i: u16| h.state_of(SysKind::Sensor(i)).unwrap();
+    assert_eq!(state(0), SysState::Destroyed);
+    assert_eq!((state(1), state(2)), (SysState::Ok, SysState::Ok));
+    // The engine checks the places and keeps them in its saves.
+    let mut e = Engine::new(5);
+    e.spawn(mover(1, 0, 55.0, 18.0, 0.0, 0.0, 10.0)).unwrap();
+    e.add_sensor_model(test_sensor(SensorKind::Radar, AIR | SURFACE, 100_000.0, 2.0));
+    e.fit_sensors(UnitId(1), vec![Fit { model: 0, on: true }]).unwrap();
+    assert!(e.set_sensor_places(UnitId(1), vec![(1, 0)]).is_err(), "no second sensor");
+    assert!(e.set_sensor_places(UnitId(1), vec![(0, 4)]).is_err(), "four slices");
+    e.set_sensor_places(UnitId(1), vec![(0, 3)]).unwrap();
+    let back = Engine::from_snapshot(&Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap()).unwrap();
+    assert_eq!(back.sensor_places(UnitId(1)), &[(0, 3)]);
+    // A save of format 46 has no places: read with none.
+    let mut e = Engine::new(5);
+    e.run_until(Tick(250));
+    let snap = e.snapshot();
+    let bytes = snap.to_bytes();
+    let mut raw = lz4_flex::decompress_size_prepended(&bytes[12..]).unwrap();
+    let tail = bincode::serialize(&damage::SensorPlaces::default()).unwrap();
+    assert!(raw.ends_with(&tail));
+    raw.truncate(raw.len() - tail.len());
+    let mut old = bytes[..8].to_vec();
+    old.extend_from_slice(&46u32.to_le_bytes());
+    old.extend_from_slice(&lz4_flex::compress_prepend_size(&raw));
+    assert_eq!(Snapshot::from_bytes(&old).unwrap(), snap);
+}
+
+#[test]
 fn compartment_damage_matches_the_sheffield_and_the_moskva_within_15_percent() {
     // HMS Sheffield (Type 42, 4 820 t): one Exocet AM39 (56.8 kg × 1.17 TNT) put her out of combat
     // (fire, no power, no fire main), lost six days later.

@@ -1392,6 +1392,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             let nation = unit_nation(p, u, side, &side_weights).map_err(|m| format!("unit {}: {m}", u.name))?;
             if let Some(n) = &nation { nations.entry(u.name.clone()).or_insert_with(|| n.clone()); unit_nations.insert(id.0, n.clone()); }
             crate::arms::fit_weapons(&mut e, base, &mut sensor_cache, id, p, u.loadout.as_deref(), u.stores.as_deref(), nation.as_deref())?;
+            if p.domain == Domain::Surface { models::place_sensors(&mut e, base, &sensor_cache, id, p)?; }
             // Point 7.4 (IA2.4): the published configurations of an aircraft, for its rearming;
             // those of other nations barred to it. A tanker gives fuel in the air.
             if p.domain == Domain::Air {
