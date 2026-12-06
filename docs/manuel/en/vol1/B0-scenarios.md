@@ -122,7 +122,7 @@ Each card gives what the home screen and the briefing show, then what the scenar
 :::
 
 :::fiche AI against AI test — Suwałki corridor
-**Situation**: about 730 units, Russia against NATO, around the Suwałki corridor, at sea, on land and in the air.
+**Situation**: about 500 units, Russia against NATO, around the Suwałki corridor, at sea, on land and in the air.
 **Start**: 20 June 2027, 03:30 Z.
 **Planned end**: after 12 h, or earlier if the score gap reaches 20 points.
 **Blue side**: 69 units and 15 formations. On the ground, 24 units and 15 formations (companies and batteries); in the air, 31 aircraft; at sea, 11 ships; under the sea, 3 submarines. It is commanded by the AI (NATO doctrine, cautious profile, veteran level).
