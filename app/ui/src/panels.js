@@ -7,6 +7,12 @@ const { html, render, useState, useEffect, useRef } = window.htmPreact;
 const PANEL = window.STORM_PANEL || new URLSearchParams(location.search).get('p');
 const invoke = (cmd, args) => tauri.core.invoke(cmd, args);
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// Lot M30a (point 27.10): "periscope" depth of a submarine (m, positive): its snorkel depth, the
+// deepest depth where its diesels still run, as on the unit card; a boat without a diesel plant
+// (nuclear, battery only) gets the usual periscope depth (same helper in main.js and panels.js).
+const PERISCOPE_DEFAULT_M = 18;
+const periscopeDepth = (snorkel) => (snorkel < -1 ? -snorkel : PERISCOPE_DEFAULT_M);
 /** Lot P16.6: domain of each base formation seen by the editor (Air, Surface, Ground). */
 const FTREE = new Map();   // base formation → its composition (point 21.1)
 const FDOM = new Map();
@@ -230,7 +236,7 @@ function TableView() {
   ];
   // Orders to the whole selection: rules, stop, speed as a share of each unit's top speed,
   // altitude for its aircraft and depth for its submarines, cancel the attacks (lot P9.3 bis).
-  const each = (pred, args) => { for (const r of list) if (r.alive && pred(r)) invoke('sim_order', { seq: 0, unit: r.id, ...args }).catch(() => {}); };
+  const each = (pred, args) => { for (const r of list) if (r.alive && pred(r)) invoke('sim_order', { seq: 0, unit: r.id, ...(typeof args === 'function' ? args(r) : args) }).catch(() => {}); };
   const anyAir = list.some((r) => r.alive && r.domain === 'Air'), anySub = list.some((r) => r.alive && r.domain === 'Subsurface');
   const attacking = list.filter((r) => r.attack != null);
   const bar = list.length ? html`<div class="tools">
@@ -240,7 +246,7 @@ function TableView() {
     <div class="tools">
       <span class="lab">${t('card.ordered_speed')}</span><span class="seg">${[[0.25, '¼'], [0.5, '½'], [0.75, '¾'], [1, t('btn.max')]].map(([k, l]) => html`<button onClick=${() => each(() => true, { kind: 'speed_share', speed: k })}>${l}</button>`)}</span>
       ${anyAir ? html`<span class="lab">${t('table.air_alt')}</span><span class="seg">${[150, 1000, 3000, 6000, 9000].map((a) => html`<button onClick=${() => each((r) => r.domain === 'Air', { kind: 'altitude', alt: a })}>${n0(a)}\u00a0m</button>`)}</span>` : ''}
-      ${anySub ? html`<span class="lab">${t('table.sub_depth')}</span><span class="seg">${[[0, t('btn.surface')], [20, t('btn.periscope')], [100, '100 m'], [200, '200 m']].map(([d, l]) => html`<button onClick=${() => each((r) => r.domain === 'Subsurface', { kind: 'altitude', alt: -d })}>${l}</button>`)}</span>` : ''}
+      ${anySub ? html`<span class="lab">${t('table.sub_depth')}</span><span class="seg">${[[0, t('btn.surface')], [null, t('btn.periscope')], [100, '100 m'], [200, '200 m']].map(([d, l]) => html`<button onClick=${() => each((r) => r.domain === 'Subsurface', (r) => ({ kind: 'altitude', alt: -(d ?? periscopeDepth(r.snorkel)) }))}>${l}</button>`)}</span>` : ''}
     </div>` : '';
   return html`<div class="pane gridpane" id="tableview"><div class="hd"><b>${t('panel.table')}</b><span>${list.length}</span></div>${bar}
     <${STORM_UI.SortableTable} cols=${cols} rows=${list} rowKey=${(r) => r.id} empty=${t('table.none')}
@@ -3232,7 +3238,12 @@ async function refreshCard() {
     // Lot P11.5.g: satellite navigation (drones, ships, units under jamming).
     if (u.gnss) row(t('card.gnss'), esc(u.gnss));
     if (u.satlink) row(t('card.satlink'), esc(u.satlink));
-    if (u.jamming != null) row(t('card.jamming'), own ? `<button class="mini" data-jam="${u.jamming ? 'off' : 'on'}">${t(u.jamming ? 'btn.jam_stop' : 'btn.jam_start')}</button>` : t(u.jamming ? 'card.jam_on' : 'card.jam_off'));
+    // Lot M30a (point 27.22): one switch per kind of jammer when the unit carries several.
+    const jams = u.jammers || [];
+    if (jams.length > 1 && own) {
+      row(t('card.jamming'), `<button class="mini" data-jam="${u.jamming ? 'off' : 'on'}">${t(u.jamming ? 'btn.jam_stop_all' : 'btn.jam_start_all')}</button>`);
+      for (const [k, on] of jams) row(`&nbsp;· ${t(`jam.kind${k}`)}`, `<button class="mini" data-jamk="${k}" data-jamon="${on ? 'off' : 'on'}">${t(on ? 'btn.jam_stop' : 'btn.jam_start')}</button>`);
+    } else if (u.jamming != null) row(t('card.jamming'), own ? `<button class="mini" data-jam="${u.jamming ? 'off' : 'on'}">${t(u.jamming ? 'btn.jam_stop' : 'btn.jam_start')}</button>` : t(u.jamming ? 'card.jam_on' : 'card.jam_off'));
     // Lot P9.6 bis: the damage state is a block of its own (below).
     if (u.weapons && u.weapons.length) {
       const km = (r) => { const m2 = Math.max(...r); return m2 > 0 ? `${Math.round(m2)} km` : ''; };
@@ -3300,7 +3311,7 @@ function conductBlock(u) {
     // Point 25.11: the sea floor less a clearance caps the depth where the submarine is; the
     // "max" button then offers that local limit when it is shallower than the test depth (the
     // slider keeps the test depth: the cap follows the floor as the submarine moves).
-    const design = -u.max_depth, snork = -u.snorkel;
+    const design = -u.max_depth, snork = periscopeDepth(u.snorkel);
     const floorCap = u.seabed_floor > 0 && -u.seabed_limit < design;
     const deepest = floorCap ? Math.floor(-u.seabed_limit) : design;
     const presets = [[0, t('btn.surface')], [snork, t('btn.periscope')], [50, '50 m'], [100, '100 m'], [200, '200 m'], [deepest, t('btn.deepest')]]
@@ -3905,6 +3916,8 @@ function startCard() {
     if (b('button[data-clearroe]')) { order(id, { kind: 'clear_roe' }, 'roe'); return; }
     const cb = b('button[data-spd],button[data-spdmax],button[data-alt],button[data-altd],button[data-hdg],button[data-cancelatk],button[data-roads]');
     if (cb && CARD.last) { const args = conductOrder(cb, CARD.last); if (args) order(id, args, 'conduct'); return; }
+    const jk = b('button[data-jamk]');
+    if (jk) { order(id, { kind: 'jam_one', launcher: Number(jk.dataset.jamk), level: jk.dataset.jamon }, 'jam'); return; }
     const rd = b('button[data-radio]'), r = b('button[data-roe]'), j = b('button[data-jam]'), fb = b('button[data-fire]'), em = b('button[data-emcon]'), lb = b('button[data-loiter]');
     if (rd) order(id, { kind: 'radio', level: rd.dataset.radio }, 'radio');
     else if (r) order(id, { kind: 'roe', level: r.dataset.roe }, 'roe');

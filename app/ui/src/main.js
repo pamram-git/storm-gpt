@@ -1,5 +1,10 @@
 // STORM UI — lot P2.6: Baltic map from local PMTiles (Protomaps vector basemap, Copernicus/EMODnet
 // relief and bathymetry), hillshade, 2D/3D switch; demo APP-6 symbols until the engine bridge (P2.7).
+// Lot M30a (point 27.10): "periscope" depth of a submarine (m, positive): its snorkel depth, the
+// deepest depth where its diesels still run, as on the unit card; a boat without a diesel plant
+// (nuclear, battery only) gets the usual periscope depth (same helper in main.js and panels.js).
+const PERISCOPE_DEFAULT_M = 18;
+const periscopeDepth = (snorkel) => (snorkel < -1 ? -snorkel : PERISCOPE_DEFAULT_M);
 const tauri = window.__TAURI__;
 const BASE = location.href.replace(/[^/]*$/, '');
 const status = (t) => { document.getElementById('status').textContent = t; };
@@ -2413,7 +2418,7 @@ function startPlans(map) {
     const lo = PLANS.draw.loiter, it = PLANS.draw.intel;
     let rad = it ? 5000 : lo ? 2000 : 20000;
     show(rad);
-    const move = (m) => { rad = it ? Math.min(25000, Math.max(500, radiusAt(m))) : lo ? Math.min(10000, Math.max(300, radiusAt(m))) : Math.max(2000, radiusAt(m)); show(rad); };
+    const move = (m) => { rad = it ? Math.min(50000, Math.max(500, radiusAt(m))) : lo ? Math.min(10000, Math.max(300, radiusAt(m))) : Math.max(2000, radiusAt(m)); show(rad); };
     const up = async (m) => {
       window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up);
       map.dragPan.enable();
@@ -2815,6 +2820,20 @@ function doMenu(id) {
   // The missions window also holds the objectives (lot P9.4).
   if (id === 'panel:objectives' || id === 'cmd:mission' || id === 'cmd:objectives') { openPanel('missions'); return; }
   if (id === 'cmd:doctrine') { openPanel('doctrine'); return; }
+  // Lot M30a (point 27.22): the side's emission state is set in the doctrine window; the
+  // command post and the order delays are told, and the map goes to the post.
+  if (id === 'cmd:emcon') { openPanel('doctrine'); return; }
+  if (id === 'cmd:posts') {
+    tauri.core.invoke('sim_realism').then((r) => {
+      const delays = t(`opt.delays_${r.delays}`);
+      if (!r.networked) { notice(t('cmd.posts_none', delays)); return; }
+      if (!r.post) { notice(t('cmd.posts_nopost', delays)); return; }
+      const [name, alive, lat, lon] = r.post;
+      notice(t(alive ? 'cmd.posts_post' : 'cmd.posts_lost', name, delays));
+      SIM.map.flyTo({ center: [lon, lat], zoom: Math.max(SIM.map.getZoom(), 8), duration: 800 });
+    }).catch((e) => report('posts', e));
+    return;
+  }
   // Series 1 (point 7.17): the chronological plan of the missions.
   if (id === 'cmd:plan') { openPanel('plan'); return; }
   // F5 (AI decisions): the window, and Ares mode behind its access code when it is off.
@@ -3017,12 +3036,12 @@ async function orderModel(map, point, lngLat, hit) {
     let rows = [];
     try { rows = await tauri.core.invoke('sim_roster', { ids }); } catch { /* none */ }
     const busy = rows.filter((r) => r.attack != null).map((r) => r.id);
-    const air = rows.filter((r) => r.alive && r.domain === 'Air').map((r) => r.id), subs = rows.filter((r) => r.alive && r.domain === 'Subsurface').map((r) => r.id);
+    const air = rows.filter((r) => r.alive && r.domain === 'Air').map((r) => r.id), subRows = rows.filter((r) => r.alive && r.domain === 'Subsurface'), subs = subRows.map((r) => r.id);
     const ground = rows.filter((r) => r.alive && r.domain === 'Ground').map((r) => r.id), alive = rows.filter((r) => r.alive).map((r) => r.id);
     const conduct = [
       ...[[0.25, '¼'], [0.5, '½'], [0.75, '¾'], [1, t('btn.max')]].map(([k, l]) => ({ label: `${t('card.ordered_speed')} ${l}`, run: () => each(alive, { kind: 'speed_share', speed: k }) })),
       ...(air.length ? [150, 1000, 3000, 6000, 9000].map((a) => ({ label: `${t('card.ordered_alt')} ${fmtAlt(a)}`, run: () => each(air, { kind: 'altitude', alt: a }) })) : []),
-      ...(subs.length ? [[0, t('btn.surface')], [20, t('btn.periscope')], [100, '100 m'], [200, '200 m']].map(([d, l]) => ({ label: `${t('card.ordered_depth')} ${l}`, run: () => each(subs, { kind: 'altitude', alt: -d }) })) : []),
+      ...(subs.length ? [[0, t('btn.surface')], [null, t('btn.periscope')], [100, '100 m'], [200, '200 m']].map(([d, l]) => ({ label: `${t('card.ordered_depth')} ${l}`, run: () => { const seq = ++SIM.seq; for (const r of subRows) tauri.core.invoke('sim_order', { seq, unit: r.id, kind: 'altitude', alt: -(d ?? periscopeDepth(r.snorkel)) }).catch(() => {}); } })) : []),
       ...(ground.length ? [{ label: `${t('card.route')} : ${t('btn.roads')}`, run: () => each(ground, { kind: 'roads', level: 'on' }) }, { label: `${t('card.route')} : ${t('btn.off_road')}`, run: () => each(ground, { kind: 'roads', level: 'off' }) }] : []),
     ];
     // Lot M12: the other selected ships replenish from this one when it carries fuel cargo.
@@ -3935,6 +3954,10 @@ async function pointInfo(map, ll) {
           + t('ocean.minimum', fmtNum(min[1], 1), Math.round(min[0])) + '<br>';
         const th = thermocline(p.points);
         html += th ? t('ocean.thermocline', Math.round(th.depth), fmtNum(th.g, 2)) : t('ocean.no_thermocline');
+        // Lot M30a (point 27.14): the sonic layer of the season's water, the one the sonars and
+        // the submarines' depth reflex use (not the strongest temperature gradient above).
+        const smonth = new Date(Date.UTC(2000, (p.season_month || p.month) - 1, 1)).toLocaleString(I18N.lang === 'fr' ? 'fr-FR' : 'en-GB', { month: 'long', timeZone: 'UTC' });
+        html += '<br>' + (p.layer != null ? t('ocean.layer', Math.round(p.layer), smonth) : t('ocean.no_layer', smonth));
       }
       pop.setLngLat(e.lngLat).setHTML(html).addTo(map);
     } catch (err) { report('ocean', err); }

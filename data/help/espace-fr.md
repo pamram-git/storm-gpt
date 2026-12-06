@@ -36,7 +36,7 @@ La fenêtre a deux onglets : **Satellites** (ci-dessous) et **Renseignement** (s
 Onglet **Renseignement** de la fenêtre Espace.
 
 1. Choisissez la **priorité** : *Urgent* (produit 15 min après la prise de vue), *Prioritaire* (1 h) ou *Routine* (4 h). Les demandes urgentes passent avant les autres quand les satellites sont pris. Avec **Options › Réalisme › Délai des produits spatiaux : aucun**, le produit arrive dès la prise de vue, quelle que soit la priorité (réglage pris à la prochaine simulation).
-2. **Désigner une zone sur la carte…** : cliquez au centre de la zone et tirez pour son rayon (un clic seul : 5 km, de 0,5 à 25 km). Échap annule.
+2. **Désigner une zone sur la carte…** : cliquez au centre de la zone et tirez pour son rayon (un clic seul : 5 km, de 0,5 à 50 km). Échap annule.
 3. STORM choisit le premier satellite de votre camp qui passera assez haut au-dessus de la zone (45° pour l'optique, 35° pour le radar) et qui a encore une vue libre sur ce passage (**3 vues optiques ou 2 vues radar par satellite et par passage**). La demande affiche le satellite et l'heure prévus. Aucun satellite sous 24 h : la demande est refusée.
 
 Ce que voit le satellite :
@@ -104,9 +104,9 @@ La fiche d'unité indique l'état **GNSS** des drones, des navires et des unité
 
 ### Brouillage des communications par satellite
 
-- **Brouilleurs** : certaines plateformes de la base en portent un (Tirada-2S russe, portée 25 km). Bouton **Brouillage** de la fiche d'unité pour l'allumer ou l'éteindre (il commande aussi le brouilleur GNSS de l'unité). Le scénario peut aussi poser des **zones** de brouillage satellitaire.
-- Dans le rayon d'un brouilleur ou d'une zone, les **terminaux satellites militaires** et, avec l'option Starlink, les **terminaux Starlink** perdent leur liaison.
-- Chaque brouilleur d'unité neutralise en plus **un satellite** : le satellite de télécommunications militaire adverse le plus haut dans son ciel. Les terminaux qui n'ont plus d'autre satellite de leur camp en vue perdent la liaison, même loin du brouilleur.
+- **Brouilleurs** : certaines plateformes de la base en portent un (Tirada-2S russe, portée 25 km). Bouton **Brouillage** de la fiche d'unité pour l'allumer ou l'éteindre (une ligne par brouilleur si l'unité en porte plusieurs). Allumé, il émet : les satellites d'écoute peuvent le repérer. Le scénario peut aussi poser des **zones** de brouillage satellitaire.
+- Jusqu'aux deux tiers de la portée d'un brouilleur ou d'une zone (là où son intensité atteint 0,5), les **terminaux satellites militaires** et, avec l'option Starlink, les **terminaux Starlink** perdent leur liaison.
+- Si la règle « armes spatiales » de son camp autorise les armes réversibles, chaque brouilleur d'unité neutralise en plus **un satellite** : le satellite de télécommunications militaire adverse le plus haut dans son ciel. Les terminaux qui n'ont plus d'autre satellite de leur camp en vue perdent la liaison, même loin du brouilleur.
 - **Drones guidés par satellite** (MQ-9, Magura…) : liaison coupée **plus de 2 minutes**, le drone quitte sa mission et rentre à sa base, ou à son point de départ s'il n'en a pas. La liaison revenue **depuis 2 minutes**, il reprend sa mission. Coupé une **deuxième fois**, il abandonne et continue de rentrer. Le journal l'annonce (filtre « Espace »).
 - **Carte** : la couche **Affichage › Brouillage (GNSS et satellites)** montre aussi les zones de brouillage satellitaire (contour violet) et un anneau violet autour de vos drones sans liaison satellite. La fiche d'unité indique l'état de la **liaison satellite**.
 - **L'IA** allume son brouilleur satellitaire quand un contact ennemi approche (1,5 fois la portée), le laisse éteint tant que ses propres drones guidés par satellite sont à portée (sauf menace aérienne) et n'envoie pas en mission un drone privé de liaison.
@@ -125,7 +125,7 @@ La fiche d'unité indique l'état **GNSS** des drones, des navires et des unité
 
 - **Règle d'engagement « armes spatiales »** (panneau Espace, section Contre-espace ; dans le scénario : `[space]` puis `roe = { red = "tout" }`) : **interdites** (par défaut), **réversibles seulement** (laser d'éblouissement, brouillage des satellites d'observation), **tout** (missile antisatellite en plus).
 - **Missile antisatellite** (Nudol, camp rouge seulement) : choisissez le satellite et cliquez **Viser**. Le lanceur tire de lui-même au prochain passage à portée (satellite sous 480 km d'altitude et à plus de 10° au-dessus du lanceur à l'arrivée du missile, 5 min après le tir). Touché (8 chances sur 10), le satellite est **détruit** pour les deux camps : plus de passages, plus d'images, plus de couverture. Un missile par lanceur. Pas de débris dans cette version.
-- **Laser d'éblouissement** (Peresvet) : un satellite optique (200 à 1 100 km d'altitude) qui prend une image à moins de **90 km** du laser ne rapporte rien ; ce passage est perdu, la demande est replanifiée. Le bouton **Brouillage** de la fiche l'allume ou l'éteint.
+- **Laser d'éblouissement** (Peresvet), éteint au début de la partie : un satellite optique (200 à 1 100 km d'altitude) qui prend une image à moins de **90 km** du laser ne rapporte rien ; ce passage est perdu, la demande est replanifiée. Le bouton **Brouillage** de la fiche l'allume ou l'éteint ; l'IA l'allume pour les passages adverses qu'elle connaît si sa règle le permet.
 - **Brouillage des satellites d'observation** : un brouilleur de communications par satellite allumé (Tirada-2S) dans la scène d'une prise de vue (rayon de la scène plus sa portée) fait perdre ce passage, radar comme optique.
 - **Stations sol** (installation « Station sol de satellites » placée par le scénario) : si une partie des stations d'un camp est détruite ou hors service, ses produits (images, écoute, surveillance océanique) arrivent **2 h** plus tard ; si toutes le sont, il n'en reçoit plus. Un camp sans station dans le scénario n'est pas concerné.
 - Le journal (filtre « Espace ») annonce les tirs, les satellites détruits et les prises de vue perdues.
