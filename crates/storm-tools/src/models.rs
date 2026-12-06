@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 64] = [
+pub const MODELS: [Model; 66] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -36,11 +36,12 @@ pub const MODELS: [Model; 64] = [
               'Examples of radar cross sections'): small single-engine aircraft 1 m2, four-passenger jet \
               2 m2, large fighter 6 m2, medium jet airliner 40 m2, jumbo jet 100 m2, placed at the length \
               of a representative type (8.3, 14.5, 19.4, 30.5 and 70.7 m); RCS proportional to the square \
-              of the length outside that span. Version 1: size only, no shape, intakes or external stores.",
+              of the length outside that span. Version 1: size only, no shape, intakes or external stores. \
+              Since lot M28 the size table of rcs-air-shape-v1, which adds the shape and the aspect.",
     },
     Model {
         id: "rcs-lo-v1",
-        doc: "Low-observable platforms: conventional cross-section (rcs-air-size-v1 or rcs-ship-skolnik-v1) \
+        doc: "Low-observable platforms (ships since lot M28, aircraft in rcs-air-shape-v1): conventional cross-section (rcs-air-size-v1 or rcs-ship-skolnik-v1) \
               reduced by a fixed amount per signature class: aircraft generation-5 -33 dB (calibrated on the \
               publicly quoted order of magnitude of -30 dBsm for the F-35), naval-stealth -20 dB (designer's \
               public claim of a 99 % reduction for the Visby).",
@@ -497,6 +498,35 @@ pub const MODELS: [Model; 64] = [
               (lithium-ion cells, hypothesis), would weigh more than half the take-off mass: such an endurance is \
               not that of a battery aircraft. A published energy replaces it.",
     },
+    Model {
+        id: "rcs-air-shape-v1",
+        doc: "Radar cross-section of an aircraft by aspect, from its size and its shape (lot M28, point 1.5; \
+              replaces rcs-air-size-v1 and rcs-lo-v1 for the aircraft, small drones keep rcs-small-uav-v1). \
+              Conventional frontal value: the size table of rcs-air-size-v1 (length) times a shape factor of the \
+              family; the other aspects: that conventional frontal value times an aspect factor of the family \
+              (beam, tail, top). Families from the category: combat jet (fighter, attack, trainer, reconnaissance; \
+              shape 1, beam 5, tail 1.5, top 6), bomber (1.5, 4, 1.5, 5: large intakes and nacelles, about the \
+              100 m2 publicly quoted for a B-52), transport-category airframe (aew, electronic-warfare, transport, \
+              tanker, maritime-patrol; 1, 3, 1.2, 4: the table's airliners already), helicopter (1, 2, 1.2, 3; \
+              attack helicopter shape 0.5: narrow tandem fuselage), drone above the small drones (1, 4, 1.5, 5). \
+              Low-observable platforms (`low_observable`): generation-5 reduced by 33 dB from the front (the \
+              order of magnitude of -30 dBsm publicly quoted for the F-35), 25 dB on the beam and from above, \
+              20 dB from the tail (shaping optimised for the frontal sector). The aspect factors follow the \
+              order of magnitude of measured aspect patterns (Skolnik, Introduction to Radar Systems, 3rd ed., \
+              2001, section 2.7: broadside and planform lobes 5 to 10 dB above the nose); every factor is a \
+              hypothesis H to be validated by P.",
+    },
+    Model {
+        id: "rcs-aspect-v1",
+        doc: "Radar cross-section of a ship, a surfaced submarine or a ground vehicle by aspect (lot M28, point \
+              1.5), from its size-based value (rcs-ship-skolnik-v1 median, rcs-lo-v1 for a stealth hull; \
+              rcs-ground-size-v1 frontal value) times an aspect factor. Ships and surfaced submarines (median at \
+              grazing incidence): bow 0.5, beam 2, stern 0.6, from above 1 (the flat sides and superstructure \
+              give the broadside lobe; bow and stern present sloped, narrower faces). Ground vehicles (frontal \
+              value): front 1, side 1.5, rear 1, top 1.5 (longer flat sides, roof seen by an airborne radar). \
+              Factors are hypotheses H to be validated by P (order of magnitude of measured aspect patterns, \
+              Skolnik, Introduction to Radar Systems, 3rd ed., 2001, section 2.7).",
+    },
 ];
 
 /// Drone categories of endurance-range-v1 (lot P10.88).
@@ -578,8 +608,17 @@ fn radar_range_norm(t: &Table) -> Option<Computed> {
     })
 }
 
-/// rcs-ship-skolnik-v1: median cross-section of a ship (surfaced submarine: surfaced displacement).
-fn rcs_ship(t: &Table, field_disp: &'static str) -> Option<Computed> {
+/// rcs-ship-skolnik-v1 (rcs-lo-v1 for a stealth hull) median cross-section of a ship (surfaced
+/// submarine: surfaced displacement), then its values by aspect (rcs-aspect-v1, lot M28).
+fn rcs_ship(t: &Table, field_disp: &'static str) -> Vec<Computed> {
+    let Some(m) = rcs_ship_median(t, field_disp) else { return Vec::new() };
+    let v = m.value;
+    let mut out = vec![m];
+    out.extend(rcs_aspects(t, v, "rcs_mean", &SHIP_ASPECT, "SER médiane", false));
+    out
+}
+
+fn rcs_ship_median(t: &Table, field_disp: &'static str) -> Option<Computed> {
     let kt = num(t, field_disp)? / 1.0e6; // kg -> kilotons
     if kt <= 0.0 { return None; }
     let v = 52.0 * math::sqrt(SHIP_RCS_REF_MHZ) * math::pow(kt, 1.5);
@@ -606,13 +645,11 @@ fn round_sig(v: f64) -> f64 {
     format!("{r:.*}", (-e).max(0) as usize).parse().unwrap_or(r)
 }
 
-/// rcs-air-size-v1 (and rcs-lo-v1): frontal cross-section of an aircraft.
-fn rcs_air(t: &Table) -> Option<Computed> {
-    let l = num(t, "length")?;
-    if l <= 0.0 { return None; }
+/// Conventional frontal cross-section of an aircraft from its length (table of rcs-air-size-v1).
+fn air_size_rcs(l: f64) -> f64 {
     let ln = math::ln;
     let tab = AIR_RCS_TABLE;
-    let v = if l <= tab[0].0 {
+    if l <= tab[0].0 {
         tab[0].1 * math::sq(l / tab[0].0)
     } else if l >= tab[4].0 {
         tab[4].1 * math::sq(l / tab[4].0)
@@ -622,16 +659,76 @@ fn rcs_air(t: &Table) -> Option<Computed> {
         let (l1, s1) = tab[i + 1];
         let k = (ln(l) - ln(l0)) / (ln(l1) - ln(l0));
         math::exp(ln(s0) + k * (ln(s1) - ln(s0)))
-    };
-    let mut note = "SER frontale d'un aéronef classique d'après sa longueur (version 1 : taille seule)".to_string();
-    let (v, model, inputs) = match text(t, "low_observable").and_then(|c| lo_reduction_db(c).map(|d| (c, d))) {
-        Some((c, d)) => {
-            note.push_str(&format!(" ; réduite de {d} dB (classe de signature {c})"));
-            (v * db_factor(d), MODELS[3].id, vec!["length", "low_observable"])
+    }
+}
+
+/// Aspects of the cross-section fields, in the engine's order (front, beam, tail, top).
+pub const RCS_ASPECTS: [&str; 4] = ["rcs_front", "rcs_side", "rcs_rear", "rcs_top"];
+/// French names of the aspects, for the notes.
+const ASPECT_FR: [&str; 4] = ["de face", "par le travers", "par l'arrière", "par le dessus"];
+
+/// rcs-air-shape-v1 family of an aircraft: French name, shape factor of the frontal value, aspect
+/// factors (front 1, beam, tail, top), all hypotheses H.
+fn air_rcs_family(t: &Table) -> (&'static str, f64, [f64; 4]) {
+    let cat = t.get("category").and_then(Value::as_str).unwrap_or("");
+    match cat {
+        "bomber" => ("bombardier", 1.5, [1.0, 4.0, 1.5, 5.0]),
+        c if TRANSPORT_AIRFRAMES.contains(&c) => ("cellule de type transport", 1.0, [1.0, 3.0, 1.2, 4.0]),
+        "attack-helicopter" => ("hélicoptère d'attaque", 0.5, [1.0, 2.0, 1.2, 3.0]),
+        "utility-helicopter" | "naval-helicopter" => ("hélicoptère", 1.0, [1.0, 2.0, 1.2, 3.0]),
+        c if c.ends_with("-drone") || c == "multirotor-bomber" => ("drone", 1.0, [1.0, 4.0, 1.5, 5.0]),
+        _ => ("avion de combat", 1.0, [1.0, 5.0, 1.5, 6.0]),
+    }
+}
+
+/// rcs-air-shape-v1 reductions (dB) of a low-observable class by aspect (front, beam, tail, top).
+fn lo_reduction_aspects(class: &str) -> Option<[f64; 4]> {
+    match class {
+        "generation-5" => Some([33.0, 25.0, 20.0, 25.0]),
+        _ => None,
+    }
+}
+
+/// A factor written the French way in a note (decimal comma).
+fn fr_num(x: f64) -> String { format!("{x}").replace('.', ",") }
+
+/// rcs-air-shape-v1: cross-section of an aircraft by aspect (lot M28, point 1.5).
+fn rcs_air(t: &Table) -> Vec<Computed> {
+    let Some(l) = num(t, "length").filter(|l| *l > 0.0) else { return Vec::new() };
+    let (fam, shape, k) = air_rcs_family(t);
+    let conv = air_size_rcs(l) * shape;
+    let lo = text(t, "low_observable").and_then(|c| lo_reduction_aspects(c).map(|d| (c, d)));
+    let mut inputs = vec!["length", "category"];
+    if lo.is_some() { inputs.push("low_observable"); }
+    let mut out = Vec::new();
+    for (i, field) in RCS_ASPECTS.iter().enumerate() {
+        if !open_field(t, field) { continue; }
+        let mut v = conv * k[i];
+        let mut note = if i == 0 {
+            format!("SER de face d'après la longueur et la forme de la famille {fam} (facteur de forme {})", fr_num(shape))
+        } else {
+            format!("SER {} : SER de face classique × {} (famille {fam})", ASPECT_FR[i], fr_num(k[i]))
+        };
+        if let Some((c, d)) = lo {
+            v *= db_factor(d[i]);
+            note.push_str(&format!(" ; réduite de {} dB (classe de signature {c})", d[i]));
         }
-        None => (v, MODELS[2].id, vec!["length"]),
-    };
-    Some(Computed { text: None, field: "rcs_front", value: round_sig(v), unit: "m2", model, inputs, note })
+        out.push(Computed { text: None, field, value: round_sig(v), unit: "m2", model: MODELS[64].id, inputs: inputs.clone(), note });
+    }
+    out
+}
+
+/// rcs-aspect-v1 factors of ships and surfaced submarines (on the median) and of ground vehicles (on
+/// the frontal value), front, beam, tail, top: hypotheses H.
+const SHIP_ASPECT: [f64; 4] = [0.5, 2.0, 0.6, 1.0];
+const GROUND_ASPECT: [f64; 4] = [1.0, 1.5, 1.0, 1.5];
+
+/// rcs-aspect-v1: the aspect values from a size-based cross-section `v` of field `from`.
+fn rcs_aspects(t: &Table, v: f64, from: &'static str, k: &[f64; 4], what: &str, skip_front: bool) -> Vec<Computed> {
+    RCS_ASPECTS.iter().enumerate().filter(|(i, f)| !(skip_front && *i == 0) && open_field(t, f)).map(|(i, field)| Computed {
+        text: None, field, value: round_sig(v * k[i]), unit: "m2", model: MODELS[65].id, inputs: vec![from],
+        note: format!("SER {} : {what} × {}", ASPECT_FR[i], fr_num(k[i])),
+    }).collect()
 }
 
 /// fuel-per-distance-v1: average fuel burn per metre.
@@ -956,12 +1053,15 @@ fn sonar_ts(t: &Table) -> Option<Computed> {
 /// rcs-ground-size-v1: cross-section of a ground vehicle.
 const CAR_LENGTH: f64 = 4.5;
 const CAR_RCS: f64 = 100.0;
-fn rcs_ground(t: &Table) -> Option<Computed> {
-    if !open_field(t, "rcs_front") { return None; }
-    let l = num(t, "length")?;
-    if l <= 0.0 { return None; }
-    Some(Computed { text: None, field: "rcs_front", value: round_sig(CAR_RCS * (l / CAR_LENGTH) * (l / CAR_LENGTH)), unit: "m2", model: MODELS[21].id,
-        inputs: vec!["length"], note: "SER d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m), version 1 : taille seule".into() })
+fn rcs_ground(t: &Table) -> Vec<Computed> {
+    if !open_field(t, "rcs_front") { return Vec::new(); }
+    let Some(l) = num(t, "length").filter(|l| *l > 0.0) else { return Vec::new() };
+    let v = round_sig(CAR_RCS * (l / CAR_LENGTH) * (l / CAR_LENGTH));
+    let mut out = vec![Computed { text: None, field: "rcs_front", value: v, unit: "m2", model: MODELS[21].id,
+        inputs: vec!["length"], note: "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)".into() }];
+    // Lot M28 (point 1.5): the other aspects (rcs-aspect-v1).
+    out.extend(rcs_aspects(t, v, "rcs_front", &GROUND_ASPECT, "SER de face", true));
+    out
 }
 
 /// fuel-useful-load-v1: internal fuel of a small drone.
@@ -1624,8 +1724,8 @@ pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
     match folder {
         "sensors" => { out.extend(radar_gain(t)); out.extend(radar_range_norm(t)); }
         "platforms/air" => {
-            // Small drones: measured cross-sections (rcs-small-uav-v1); the other aircraft keep
-            // rcs-air-size-v1 (and rcs-lo-v1).
+            // Small drones: measured cross-sections (rcs-small-uav-v1, one value for all aspects); the
+            // other aircraft by size, shape and aspect (rcs-air-shape-v1, lot M28).
             match rcs_small_uav(t) { Some(c) => out.push(c), None => out.extend(rcs_air(t)) }
             out.extend(air_battery(t));
             out.extend(fuel_per_distance(t));
@@ -2088,14 +2188,14 @@ mod tests {
         let wing: Table = format!("category = \"tactical-drone\"\n{}{}{}", q("length", 1.135), q("span", 1.98), q("mass_max", 5.0)).parse().unwrap();
         let r = compute_object("platforms/air", &wing).into_iter().find(|c| c.field == "rcs_front").unwrap();
         assert_eq!((r.value, r.model), (0.0176, "rcs-small-uav-v1"));
-        // A 55 kg tactical drone, a MALE drone and a fighter keep rcs-air-size-v1.
+        // A 55 kg tactical drone, a MALE drone and a fighter take rcs-air-shape-v1 (lot M28).
         for t in [format!("category = \"tactical-drone\"\n{}{}{}", q("length", 2.85), q("span", 5.0), q("mass_max", 55.0)),
                   format!("category = \"male-drone\"\n{}{}", q("length", 8.5), q("mass_max", 1100.0)),
                   format!("category = \"fighter\"\n{}", q("length", 15.0))] {
             let t: Table = t.parse().unwrap();
             let r = compute_object("platforms/air", &t).into_iter().find(|c| c.field == "rcs_front").unwrap();
-            assert_eq!(r, rcs_air(&t).unwrap());
-            assert_eq!(r.model, "rcs-air-size-v1");
+            assert_eq!(r, rcs_air(&t)[0]);
+            assert_eq!(r.model, "rcs-air-shape-v1");
         }
     }
 
@@ -2290,8 +2390,14 @@ mod tests {
         // 9 650 t destroyer at 3 GHz: 52 * sqrt(3000) * 9.65^1.5 = 85 400 m2 (about 49 dBsm)
         let t: Table = "key = \"ddg\"\n[displacement_full]\nvalue = 9650000.0\nunit = \"kg\"\nclass = \"P\"\nsource = \"x\"\n".parse().unwrap();
         let c = compute_object("platforms/surface", &t);
-        assert_eq!(c.len(), 2); // cross-section and radiated noise
+        assert_eq!(c.len(), 6); // median cross-section, four aspects, radiated noise
         assert_eq!(c[0].value, 85_400.0);
+        // Lot M28 (rcs-aspect-v1): bow 0.5, beam 2, stern 0.6, from above 1 times the median.
+        let v = |f: &str| c.iter().find(|x| x.field == f).map(|x| (x.value, x.model)).unwrap();
+        assert_eq!(v("rcs_front"), (42_700.0, "rcs-aspect-v1"));
+        assert_eq!(v("rcs_side"), (171_000.0, "rcs-aspect-v1"));
+        assert_eq!(v("rcs_rear"), (51_200.0, "rcs-aspect-v1"));
+        assert_eq!(v("rcs_top"), (85_400.0, "rcs-aspect-v1"));
         let v: Table = "key = \"visby\"\n[displacement_full]\nvalue = 650000.0\nunit = \"kg\"\nclass = \"P\"\nsource = \"x\"\n\
                         [low_observable]\nvalue = \"naval-stealth\"\nclass = \"P\"\nsource = \"x\"\n".parse().unwrap();
         let c = compute_object("platforms/surface", &v);
@@ -2311,6 +2417,31 @@ mod tests {
         assert_eq!(a(4.15, ""), 0.25);             // below the table: square of the length
         let f35 = a(15.7, "generation-5");
         assert!(f35 > 0.0010 && f35 < 0.0018, "{f35}"); // about -29 dBsm
+    }
+
+    #[test]
+    fn aircraft_shape_and_aspect() {
+        // rcs-air-shape-v1 (lot M28, point 1.5): family shape factor and aspect factors.
+        let all = |cat: &str, l: f64, lo: &str| -> Vec<(&'static str, f64)> {
+            let mut src = format!("key = \"a\"\ncategory = \"{cat}\"\n[length]\nvalue = {l:?}\nunit = \"m\"\nclass = \"P\"\nsource = \"x\"\n");
+            if !lo.is_empty() { src += &format!("[low_observable]\nvalue = \"{lo}\"\nclass = \"P\"\nsource = \"x\"\n"); }
+            rcs_air(&src.parse().unwrap()).into_iter().map(|c| (c.field, c.value)).collect()
+        };
+        // A 19.4 m fighter: 6 m2 ahead, x5 beam, x1.5 tail, x6 from above.
+        assert_eq!(all("fighter", 19.4, ""), vec![("rcs_front", 6.0), ("rcs_side", 30.0), ("rcs_rear", 9.0), ("rcs_top", 36.0)]);
+        // Same length, other shapes: a bomber 1.5 times the table ahead, an attack helicopter half.
+        assert_eq!(all("bomber", 19.4, "")[0].1, 9.0);
+        assert_eq!(all("attack-helicopter", 19.4, "")[0].1, 3.0);
+        assert_eq!(all("transport", 19.4, "")[1].1, 18.0);
+        // Generation 5: -33 dB ahead, -25 dB on the beam, -20 dB from the tail.
+        let f = all("fighter", 15.7, "generation-5");
+        assert!(f[1].1 / f[0].1 > 30.0 && f[1].1 / f[0].1 < 33.0, "{f:?}");
+        assert!(f[2].1 / f[0].1 > 29.0 && f[2].1 / f[0].1 < 31.0, "{f:?}");
+        // A ground vehicle: its side 1.5 times its front.
+        let g: Table = q("length", 9.0).parse().unwrap();
+        let c = compute_object("platforms/ground", &g);
+        let v = |f: &str| c.iter().find(|x| x.field == f).map(|x| x.value).unwrap();
+        assert_eq!((v("rcs_front"), v("rcs_side"), v("rcs_rear"), v("rcs_top")), (400.0, 600.0, 400.0, 600.0));
     }
 
     #[test]

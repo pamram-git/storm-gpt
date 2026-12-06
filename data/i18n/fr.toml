@@ -1670,6 +1670,7 @@
 "hull.keel" = "poutre brisée"
 "hull.out_of_combat" = "hors de combat"
 "hull.depth" = "en plongée · {0}"
+"hull.draught" = "tirant d'eau {0}"
 "rad.mines" = "Mouiller des mines ici"
 "mines.count" = "{0} mines"
 "mines.sent" = "{0} mines à mouiller dans un rayon de {1} km"

@@ -1,6 +1,8 @@
 //! Military symbols (lot P2.8): 15-character symbol identification codes, MIL-STD-2525C letter
-//! form (the APP-6(B) family, read by milsymbol), chosen from the platform's domain, its imported
-//! type code and its class.
+//! form (the APP-6(B) family, read by milsymbol), chosen from the platform's domain and its class
+//! (the storm-dbs category). Lot M28 (point 1b.2): the tables by imported type code went with the
+//! type codes (always absent in the reconstructed base, which drew every aircraft and ship with a
+//! generic symbol); the storm-dbs categories map to the same function codes.
 //!
 //! Code layout: scheme `S` | identity (`F` friend, `H` hostile) | dimension (`A` air,
 //! `S` sea surface, `U` subsurface, `G` ground) | status `P` | six-letter function | `-----`.
@@ -12,16 +14,66 @@ use crate::{Domain, Platform};
 
 /// Function code (6 letters, `-` padded) for a platform.
 pub fn function(p: &Platform) -> &'static str {
-    let t = p.type_code.unwrap_or(0);
     let c = p.class.as_str();
+    if let Some(f) = by_category(p.domain, c) { return f; }
     match p.domain {
-        Domain::Air => air(t, c),
-        Domain::Surface => surface(t),
-        Domain::Subsurface => subsurface(t),
-        Domain::Ground if c.starts_with("dbs-group-") => formation(t),
+        Domain::Air => "MF----",
+        Domain::Surface => "C-----",
+        Domain::Subsurface => "S-----",
         Domain::Ground => ground(c),
-        Domain::Facility => formation(t),
+        Domain::Facility => "U-----",
     }
+}
+
+/// Function code of a storm-dbs category (`taxonomy.toml`), by domain; `None` for a category
+/// without a more precise symbol than the domain's.
+fn by_category(d: Domain, c: &str) -> Option<&'static str> {
+    Some(match (d, c) {
+        (Domain::Air, "fighter") => "MFF---",
+        (Domain::Air, "attack") => "MFA---",
+        (Domain::Air, "bomber") => "MFB---",
+        (Domain::Air, "electronic-warfare") => "MFJ---",
+        (Domain::Air, "aew") => "MFD---",
+        (Domain::Air, "maritime-patrol") => "MFP---",
+        (Domain::Air, "transport") => "MFC---",
+        (Domain::Air, "tanker") => "MFK---",
+        (Domain::Air, "trainer") => "MFT---",
+        (Domain::Air, "reconnaissance") => "MFR---",
+        (Domain::Air, "tactical-drone" | "male-drone" | "interceptor-drone" | "fpv-drone" | "decoy-drone" | "multirotor-bomber") => "MFQ---",
+        (Domain::Air, "attack-helicopter") => "MHA---",
+        (Domain::Air, "naval-helicopter") => "MHS---",
+        (Domain::Air, "utility-helicopter") => "MHU---",
+        (Domain::Surface, "aircraft-carrier") => "CLCV--",
+        (Domain::Surface, "cruiser") => "CLCC--",
+        (Domain::Surface, "destroyer") => "CLDD--",
+        (Domain::Surface, "frigate") => "CLFF--",
+        (Domain::Surface, "corvette") => "CLLL--",
+        (Domain::Surface, "patrol-vessel" | "fast-attack-craft" | "fast-inshore-craft") => "CP----",
+        (Domain::Surface, "amphibious" | "landing-craft") => "CA----",
+        (Domain::Surface, "mine-warfare") => "CM----",
+        (Domain::Surface, "auxiliary" | "replenishment" | "tanker") => "N-----",
+        (Domain::Surface, "merchant" | "civilian" | "cargo") => "X-----",
+        (Domain::Subsurface, "ssn") => "SNF---",
+        (Domain::Subsurface, "ssbn") => "SNB---",
+        (Domain::Subsurface, "ssgn") => "SNM---",
+        (Domain::Subsurface, "ssk") => "SCF---",
+        (Domain::Ground, "main-battle-tank") => "EVATH-",
+        (Domain::Ground, "infantry-fighting-vehicle") => "EVAI--",
+        (Domain::Ground, "armoured-personnel-carrier") => "EVAA--",
+        (Domain::Ground, "reconnaissance-vehicle") => "EVAL--",
+        (Domain::Ground, "tank-destroyer") => "EWMT--",
+        (Domain::Ground, "short-range-air-defence" | "medium-range-air-defence" | "long-range-air-defence") => "EWMA--",
+        (Domain::Ground, "self-propelled-artillery" | "towed-artillery") => "EWH---",
+        (Domain::Ground, "rocket-artillery") => "EWRR--",
+        (Domain::Ground, "mortar") => "EWO---",
+        (Domain::Ground, "ground-radar") => "ESR---",
+        (Domain::Ground, "logistics-vehicle" | "drone-launcher") => "EVU---",
+        (Domain::Ground, "infantry-team") => "UCI---",
+        (Domain::Ground, "coastal-defence" | "ballistic-missile") => "UCM---",
+        (Domain::Ground, "ground-electronic-warfare") => "UUE---",
+        (Domain::Facility, _) => "UH----",
+        _ => return None,
+    })
 }
 
 /// Dimension letter of a platform's symbol.
@@ -75,103 +127,7 @@ pub fn category_key(p: &Platform) -> &'static str {
     }
 }
 
-fn air(t: u32, class: &str) -> &'static str {
-    let rotary = class == "dbs-category-2003";
-    if class.starts_with("drone-") {
-        return "MFQ---";
-    }
-    if rotary {
-        return match t {
-            3001 | 3401 => "MHA---",
-            6001 | 6002 => "MHS---",
-            4101 => "MHH---",
-            7001..=7005 => "MHR---",
-            7101 | 7201 => "MHC---",
-            4201 => "MHM---",
-            8201 | 8202 => "MFQ---",
-            _ => "MHU---",
-        };
-    }
-    match t {
-        2001 | 2002 | 2101 => "MFF---",
-        3001 | 3002 | 3401 => "MFA---",
-        3101 => "MFB---",
-        4001 => "MFJ---",
-        4002 => "MFRW--",
-        4003 => "MFD---",
-        4101 => "MFH---",
-        6001 => "MFS---",
-        6002 => "MFP---",
-        7001..=7003 => "MFR---",
-        7004 | 7005 => "MFRZ--",
-        7101 | 7201 | 7301 | 7302 => "MFC---",
-        7401 | 7402 => "MFU---",
-        8001 => "MFK---",
-        8101..=8103 => "MFT---",
-        8201 | 8202 => "MFQ---",
-        8901..=8903 => "ML----",
-        _ => "MF----",
-    }
-}
-
-fn surface(t: u32) -> &'static str {
-    match t {
-        2001..=2012 => "CLCV--",
-        3001..=3007 => "CLBB--",
-        3101..=3114 => "CLCC--",
-        3201..=3212 => "CLDD--",
-        3301..=3303 => "CLFF--",
-        3304 | 3306 => "CLLL--",
-        3305 | 3307 | 3401..=3423 => "CP----",
-        3308 => "C-----",
-        4000..=4028 => "CA----",
-        5001..=5108 => "N-----",
-        6001..=6013 => "CM----",
-        7001..=7003 => "N-----",
-        9001 | 9003..=9011 => "X-----",
-        9002 => "XM----",
-        _ => "C-----",
-    }
-}
-
-fn subsurface(t: u32) -> &'static str {
-    match t {
-        2010 => "SNF---",
-        2007 => "SNM---",
-        2005 => "SNB---",
-        2003 | 2008 | 2009 => "SCF---",
-        2006 => "SCM---",
-        2004 => "SCB---",
-        _ => "S-----",
-    }
-}
-
-/// Imported formation or installation, by its facility type code.
-fn formation(t: u32) -> &'static str {
-    match t {
-        2001 => "UUSR--",
-        2101 => "UUE---",
-        3001 => "UCDM--",
-        4001 => "UCD---",
-        5001 | 5011 | 5021 => "UCF---",
-        5111 | 5121 => "UCFR--",
-        5201 => "UCFM--",
-        6001 => "UCM---",
-        7001 => "UCA---",
-        7500 => "UC----",
-        8001 | 8011 | 8021 | 8031 | 8041 | 8101 => "UCI---",
-        9001 | 9041 | 9501 => "UCII--",
-        10001 => "UCIM--",
-        11001..=13001 => "USS---",
-        14001 | 14011 => "UCR---",
-        16001 => "UCAA--",
-        17001 => "UCE---",
-        18000 => "UH----",
-        _ => "U-----",
-    }
-}
-
-/// Ground vehicle, by its imported class (or the imported ground class).
+/// Ground vehicle without a mapped category, by words of its class.
 fn ground(class: &str) -> &'static str {
     let c = class.to_ascii_lowercase();
     let has = |w: &str| c.contains(w);
@@ -252,37 +208,40 @@ pub fn hull_kind(p: &Platform, deck: Option<&crate::FlightDeck>) -> &'static str
 mod tests {
     use super::*;
 
-    fn p(domain: Domain, class: &str, t: Option<u32>) -> Platform {
+    fn p(domain: Domain, class: &str) -> Platform {
         Platform {
             key: "t".into(), name: "t".into(), domain, class: class.into(), nations: vec![], in_service: None,
             length: None, width: None, height: None, mass: None, crew: None, max_speed: None, rcs: None,
-            armour: Default::default(), sensors: vec![], weapons: vec![], type_code: t, propulsion: None, fuel: None,
-            signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+            armour: Default::default(), sensors: vec![], weapons: vec![], propulsion: None, fuel: None,
+            signatures: None, ground: None, comms: vec![],
         }
     }
 
     #[test]
     fn examples() {
-        assert_eq!(sidc(&p(Domain::Surface, "dbs-category-2002", Some(3303)), false), "SFSPCLFF-------");
-        assert_eq!(sidc(&p(Domain::Air, "dbs-category-2001", Some(2002)), true), "SHAPMFF--------");
-        assert_eq!(sidc(&p(Domain::Air, "dbs-category-2003", Some(3001)), true), "SHAPMHA--------");
-        assert_eq!(sidc(&p(Domain::Subsurface, "dbs-category-2001", Some(2008)), false), "SFUPSCF--------");
-        assert_eq!(sidc(&p(Domain::Ground, "MBT", None), true), "SHGPEVATH------");
-        assert_eq!(sidc(&p(Domain::Ground, "SP SAM", None), false), "SFGPEWMA-------");
-        assert_eq!(sidc(&p(Domain::Ground, "dbs-group-5001", Some(9001)), false), "SFGPUCII-------");
-        assert!(sidc(&p(Domain::Facility, "dbs-category-3001", None), false).len() == 15);
-        assert_eq!(category_key(&p(Domain::Ground, "MBT", None)), "cat.mbt");
-        assert_eq!(category_key(&p(Domain::Surface, "dbs-category-2002", Some(3303))), "cat.frigate");
-        assert_eq!(category_key(&p(Domain::Air, "dbs-category-2001", Some(2002))), "cat.fighter");
-        assert_eq!(hull_kind(&p(Domain::Surface, "dbs-category-2002", Some(3303)), None), "frigate");
-        assert_eq!(hull_kind(&p(Domain::Surface, "dbs-category-2002", Some(2001)), None), "carrier");
-        assert_eq!(hull_kind(&p(Domain::Subsurface, "dbs-category-2001", Some(2008)), None), "submarine");
-        assert_eq!(hull_kind(&p(Domain::Ground, "MBT", None), None), "");
+        assert_eq!(sidc(&p(Domain::Surface, "frigate"), false), "SFSPCLFF-------");
+        assert_eq!(sidc(&p(Domain::Air, "fighter"), true), "SHAPMFF--------");
+        assert_eq!(sidc(&p(Domain::Air, "attack-helicopter"), true), "SHAPMHA--------");
+        assert_eq!(sidc(&p(Domain::Subsurface, "ssk"), false), "SFUPSCF--------");
+        assert_eq!(sidc(&p(Domain::Ground, "main-battle-tank"), true), "SHGPEVATH------");
+        assert_eq!(sidc(&p(Domain::Ground, "short-range-air-defence"), false), "SFGPEWMA-------");
+        assert_eq!(sidc(&p(Domain::Ground, "SP SAM"), false), "SFGPEWMA-------");
+        assert_eq!(sidc(&p(Domain::Ground, "infantry-team"), false), "SFGPUCI--------");
+        assert!(sidc(&p(Domain::Facility, "air-base"), false).len() == 15);
+        assert_eq!(sidc(&p(Domain::Air, "unknown"), false), "SFAPMF---------");
+        assert_eq!(category_key(&p(Domain::Ground, "main-battle-tank")), "cat.mbt");
+        assert_eq!(category_key(&p(Domain::Surface, "frigate")), "cat.frigate");
+        assert_eq!(category_key(&p(Domain::Air, "fighter")), "cat.fighter");
+        assert_eq!(category_key(&p(Domain::Air, "male-drone")), "cat.drone");
+        assert_eq!(category_key(&p(Domain::Subsurface, "ssn")), "cat.ssn");
+        assert_eq!(hull_kind(&p(Domain::Surface, "frigate"), None), "frigate");
+        assert_eq!(hull_kind(&p(Domain::Surface, "aircraft-carrier"), None), "carrier");
+        assert_eq!(hull_kind(&p(Domain::Subsurface, "ssk"), None), "submarine");
+        assert_eq!(hull_kind(&p(Domain::Ground, "main-battle-tank"), None), "");
         let deck = |catapults, aircraft_max| crate::FlightDeck { catapults, launch_interval: 30.0, aircraft_max, air_wing: vec![] };
-        assert_eq!(hull_kind(&p(Domain::Surface, "dbs-category-2002", None), Some(&deck(2, 40))), "carrier");
-        assert_eq!(hull_kind(&p(Domain::Surface, "dbs-category-2002", None), Some(&deck(0, 16))), "lhd");
-        assert_eq!(hull_kind(&p(Domain::Surface, "aircraft-carrier", None), None), "carrier");
-        assert_eq!(hull_kind(&p(Domain::Surface, "mine-warfare", None), None), "patrol");
-        assert_eq!(hull_kind(&p(Domain::Surface, "auxiliary", None), None), "tanker");
+        assert_eq!(hull_kind(&p(Domain::Surface, "unknown"), Some(&deck(2, 40))), "carrier");
+        assert_eq!(hull_kind(&p(Domain::Surface, "unknown"), Some(&deck(0, 16))), "lhd");
+        assert_eq!(hull_kind(&p(Domain::Surface, "mine-warfare"), None), "patrol");
+        assert_eq!(hull_kind(&p(Domain::Surface, "auxiliary"), None), "tanker");
     }
 }

@@ -3108,7 +3108,7 @@ function stateBlock(u) {
   let h = `<div class="lab">${t('state.title')}<span>${t('state.integrity', Math.round(100 * left))}${extra.length ? ` · ${extra.join(' · ')}` : ''}</span></div>`
     + `<div class="hbar"><i style="width:${Math.round(100 * left)}%;background:${col}"></i></div>`;
   const st = { ok: t('state.ok'), down: t('state.down'), destroyed: t('state.destroyed') };
-  if (d && d.sections && d.sections.length === 8) h += hullDiagram(d, u.hull_kind, { depth: u.kind === 'sea' && u.alt < -1 ? -u.alt : 0, skiJump: !!u.ski_jump, dims: u.hull_dims });
+  if (d && d.sections && d.sections.length === 8) h += hullDiagram(d, u.hull_kind, { depth: u.kind === 'sea' && u.alt < -1 ? -u.alt : 0, skiJump: !!u.ski_jump, profile: u.hull_profile });
   if (d && d.parts.length) {
     const groups = ['propulsion', 'sensor', 'weapon', 'command'];
     h += '<div class="parts">' + groups.map((g) => {
@@ -3266,7 +3266,10 @@ function vehDiagram(sh, opt = {}) {
  *  breached bulkheads dashed, broken keel as a crack. Texts and the legend come from the
  *  dictionary, and the legend lists only the states shown. Theme colours (graphite night and day).
  *  Lot M15 (point 3.10): a submerged submarine (`opt.depth` > 0, m) is drawn under the surface,
- *  with its depth; a ship with a ski-jump bow (`opt.skiJump`) has its ramp on the flight deck. */
+ *  with its depth; a ship with a ski-jump bow (`opt.skiJump`) has its ramp on the flight deck.
+ *  Lot M28 (point 3.10): `opt.profile` (the card's `hull_profile`) draws the ship itself: hull
+ *  depth from its published draught (written by the waterline), masts where its radars stand,
+ *  guns fore and aft, cells, canisters, helicopter deck and hangar, bow sonar and towed array. */
 const HULL_C = { hit: 'var(--un)', fire: 'var(--ho)', water: 'var(--fr)', wreck: 'var(--ho)' };
 const HULL_SHIPS = {
   corvette: { fb: [17, 19, 30], dr: 12, rake: 24, bulb: 0, sup: [[0.44, 0.72, 24], [0.52, 0.66, 38]], mast: [[0.59, 64]], gun: [0.88], vls: [[0.76, 0.81]] },
@@ -3279,23 +3282,55 @@ const HULL_SHIPS = {
   lhd: { fb: [23, 23, 26], dr: 10, rake: 14, bulb: 1, mast: [[0.615, 26]], flat: [-0.01, 1.01], island: [0.55, 0.67, 22], helos: [0.18, 0.34, 0.80] },
 };
 /** Point 3.10: beam / length of the ship each family's silhouette is drawn for (about the median
- *  of the base for its family). A ship's published beam / length against it sets the depth of its
- *  hull under the waterline (and the height of a submarine's hull) between 0.75 and 1.3 times the
- *  family's: a slender hull is drawn shallower, a full one deeper (hypothesis H; the published
- *  draught is not in the compiled base). */
+ *  of the base for its family). Without a published draught, a ship's published beam / length
+ *  against it sets the depth of its hull under the waterline (and the height of a submarine's hull)
+ *  between 0.75 and 1.3 times the family's: a slender hull is drawn shallower, a full one deeper
+ *  (hypothesis H). */
 const HULL_RATIO = { corvette: 0.135, frigate: 0.14, patrol: 0.16, cargo: 0.15, tanker: 0.17, submarine: 0.11, carrier: 0.12, lhd: 0.14 };
-function hullShape(kind, dims) {
+/** Lot M28 (point 3.10): draught / length of the ship each family's silhouette is drawn for (median
+ *  of the base for its family). A ship's published draught / length against it sets the depth of
+ *  its hull under the waterline, between 0.6 and 1.6 times the family's. */
+const HULL_DRAUGHT = { corvette: 0.036, frigate: 0.038, patrol: 0.046, cargo: 0.05, tanker: 0.05, carrier: 0.036, lhd: 0.032 };
+/** Lot M28: where a slice of the damage model stands along the drawing (share of the length from
+ *  the stern) for a mast, and the mast's height. */
+const HULL_MASTS = { 0: [0.86, 40], 1: [0.62, 64], 2: [0.38, 52], 3: [0.12, 36] };
+function hullShape(kind, prof) {
   const s = HULL_SHIPS[kind] || HULL_SHIPS.corvette;
-  const [len, beam] = dims || [0, 0], ref = HULL_RATIO[kind] || HULL_RATIO.corvette;
-  if (!(len > 0 && beam > 0)) return s;
-  const k = Math.max(0.75, Math.min(1.3, beam / len / ref));
-  if (s.sub) return { ...s, top: s.top * k, bot: s.bot * k };
-  // The keel stays inside the drawing (a full tanker).
-  return { ...s, dr: Math.min(36, s.dr * k) };
+  const len = prof ? prof.length : 0, beam = prof ? prof.beam : 0, draught = prof ? prof.draught : 0;
+  let out = s;
+  if (len > 0 && draught > 0 && !s.sub) {
+    const k = Math.max(0.6, Math.min(1.6, draught / len / (HULL_DRAUGHT[kind] || HULL_DRAUGHT.corvette)));
+    out = { ...s, dr: Math.min(36, s.dr * k) };
+  } else if (len > 0 && beam > 0) {
+    const k = Math.max(0.75, Math.min(1.3, beam / len / (HULL_RATIO[kind] || HULL_RATIO.corvette)));
+    // The keel stays inside the drawing (a full tanker).
+    out = s.sub ? { ...s, top: s.top * k, bot: s.bot * k } : { ...s, dr: Math.min(36, s.dr * k) };
+  }
+  if (!prof || s.sub || s.flat) return out;
+  // Lot M28: the ship's own fittings, from the base and the engine: masts where its radars stand,
+  // guns at the bow and the stern, missile cells sized by their number, anti-ship canisters, a
+  // helicopter deck (with its hangar) at the stern.
+  out = { ...out };
+  const warship = kind === 'corvette' || kind === 'frigate' || kind === 'patrol';
+  if (warship && prof.radar_slices && prof.radar_slices.length) out.mast = prof.radar_slices.map((sl) => HULL_MASTS[sl] || HULL_MASTS[1]);
+  out.gun = (prof.gun_bow ? [s.gun ? s.gun[0] : 0.88] : []);
+  // A stern gun stands forward of a helicopter deck.
+  out.gunAft = prof.gun_stern ? [prof.helicopters > 0 ? 0.21 : 0.07] : [];
+  if (prof.cells > 0) { const w = Math.min(0.12, 0.02 + 0.0015 * prof.cells); out.vls = [[0.80 - w, 0.80]]; } else out.vls = [];
+  out.cans = Math.min(4, Math.ceil((prof.canisters || 0) / 4));
+  // Merchant ships and tankers keep their aft island and its masts: their helicopter deck is not drawn.
+  if (prof.helicopters > 0 && warship) {
+    out.helo = prof.helicopters;
+    if (prof.hangar) out.sup = [[0.15, 0.27, 20], ...(out.sup || []).filter(([a]) => a >= 0.27)];
+    if (out.gunAft.length) out.gunAft = [0.31];
+  }
+  out.bowSonar = !!prof.bow_sonar;
+  out.towed = !!prof.towed_array;
+  return out;
 }
 let HULL_UID = 0;
 function hullDiagram(d, kind, opt = {}) {
-  const s = hullShape(kind, opt.dims);
+  const s = hullShape(kind, opt.profile);
   const W = 560, H = 150, X0 = 34, L = 492, WL = 100, SB = 1.25, CUTS = [0, 0.2, 0.5, 0.8, 1];
   const x = (f) => X0 + f * L, n = (v) => (Math.round(v * 10) / 10).toString();
   const uid = `hd${++HULL_UID}`;
@@ -3362,6 +3397,16 @@ function hullDiagram(d, kind, opt = {}) {
   }
   g += `<g clip-path="url(#${uid}c)">${tiles}</g>`;
   g += `<path d="${hp}" fill="none" stroke="var(--t4)" stroke-width="1"/>`;
+  // Lot M28 (point 3.10): a bow sonar dome under the forefoot, a towed array streamed astern.
+  if (s.bowSonar && !s.sub) {
+    const fx = x(1) - s.rake - 4, ky = bot;
+    g += `<path d="M${n(fx - 14)},${n(ky)} Q${n(fx - 7)},${n(ky + 7)} ${n(fx + 2)},${n(ky)}" fill="var(--raised)" stroke="var(--t4)" stroke-width="1"/>`;
+  }
+  if (s.towed && !s.sub) {
+    const y0 = WL + 4;
+    g += `<path d="M${n(x(0) - 2)},${n(y0)} Q${n(x(0) - 10)},${n(y0 + 10)} ${n(X0 - 24)},${n(y0 + 16)}" fill="none" stroke="var(--t4)" stroke-width="1" stroke-dasharray="2 2"/>`
+      + `<rect x="${n(X0 - 31)}" y="${n(y0 + 14)}" width="8" height="4" rx="2" fill="var(--t4)"/>`;
+  }
   // Superstructure, in the theme's faint tone.
   const sf = 'var(--raised)', sk = 'var(--t4)';
   let up = '';
@@ -3392,6 +3437,24 @@ function hullDiagram(d, kind, opt = {}) {
     up += `<path d="M${n(x(f) - 6)},${n(y)} L${n(x(f) - 5)},${n(y - 6)} L${n(x(f) + 4)},${n(y - 6)} L${n(x(f) + 6)},${n(y)} Z" fill="${sf}" stroke="${sk}" stroke-width="1"/><line x1="${n(x(f) + 4)}" y1="${n(y - 4)}" x2="${n(x(f) + 16)}" y2="${n(y - 6)}" stroke="${sk}" stroke-width="1.4"/>`;
   });
   (s.vls || []).forEach(([a, b]) => { const y = deckY((a + b) / 2); up += `<rect x="${n(x(a))}" y="${n(y - 3)}" width="${n(x(b) - x(a))}" height="3" fill="none" stroke="${sk}" stroke-width="1"/>`; });
+  // Lot M28 (point 3.10): a gun at the stern, its barrel aft.
+  (s.gunAft || []).forEach((f) => {
+    const y = deckY(f);
+    up += `<path d="M${n(x(f) - 6)},${n(y)} L${n(x(f) - 4)},${n(y - 6)} L${n(x(f) + 5)},${n(y - 6)} L${n(x(f) + 6)},${n(y)} Z" fill="${sf}" stroke="${sk}" stroke-width="1"/><line x1="${n(x(f) - 4)}" y1="${n(y - 4)}" x2="${n(x(f) - 16)}" y2="${n(y - 6)}" stroke="${sk}" stroke-width="1.4"/>`;
+  });
+  // Anti-ship missile canisters amidships, angled to the bow, a pair per four rounds.
+  for (let i = 0; i < (s.cans || 0); i++) {
+    const f = 0.47 - i * 0.025, y = deckY(f) - (s.sup ? 0 : 0);
+    up += `<path d="M${n(x(f) - 5)},${n(y - 1)} L${n(x(f) + 5)},${n(y - 5)} L${n(x(f) + 5)},${n(y - 8)} L${n(x(f) - 5)},${n(y - 4)} Z" fill="${sf}" stroke="${sk}" stroke-width="1"/>`;
+  }
+  // Helicopter deck at the stern: its landing circle and a helicopter on it.
+  if (s.helo) {
+    const y = deckY(0.07), p = x(0.075);
+    up += `<line x1="${n(x(0.005))}" y1="${n(y)}" x2="${n(x(0.15))}" y2="${n(y)}" stroke="${sk}" stroke-width="1.6"/>`
+      + `<ellipse cx="${n(p)}" cy="${n(y)}" rx="13" ry="1.6" fill="none" stroke="${sk}" stroke-width="1"/>`
+      + `<path d="M${n(p - 6)},${n(y - 1)} Q${n(p - 6)},${n(y - 6)} ${n(p)},${n(y - 6)} Q${n(p + 6)},${n(y - 6)} ${n(p + 7)},${n(y - 3)} L${n(p + 13)},${n(y - 4)} L${n(p + 13)},${n(y - 1)} Z" fill="${sk}" opacity="0.9"/>`
+      + `<line x1="${n(p - 9)}" y1="${n(y - 8)}" x2="${n(p + 9)}" y2="${n(y - 8)}" stroke="${sk}" stroke-width="1"/>`;
+  }
   if (s.cont) {
     const [a, b, hgt, k] = s.cont, step = (b - a) / k;
     for (let i = 0; i < k; i++) {
@@ -3414,7 +3477,15 @@ function hullDiagram(d, kind, opt = {}) {
     const wave = Array.from({ length: 14 }, (_, i) => { const xa = X0 - 14 + i * 37; return `Q${n(xa + 9)},${surfY - 2} ${n(xa + 18)},${surfY} T${n(xa + 37)},${surfY}`; }).join(' ');
     g += `<path d="M${n(X0 - 14)},${surfY} ${wave}" fill="none" stroke="var(--fr)" stroke-width="1.6"/>`
       + `<text x="${n(X0 + L)}" y="${surfY + 14}" text-anchor="end" font-size="13" fill="var(--t3)">${esc(t('hull.depth', fmtAlt(opt.depth)))}</text>`;
-  } else g += `<line x1="${n(X0 - 14)}" y1="${WL}" x2="${n(L + X0 + 14)}" y2="${WL}" stroke="var(--fr)" stroke-width="1.6"/>`;
+  } else {
+    g += `<line x1="${n(X0 - 14)}" y1="${WL}" x2="${n(L + X0 + 14)}" y2="${WL}" stroke="var(--fr)" stroke-width="1.6"/>`;
+    // Lot M28: the published draught, in the upper corner (the bow and its sonar stand by the keel).
+    const dr = opt.profile && opt.profile.draught;
+    if (dr > 0 && !s.sub) {
+      const val = OPTS.units === 'nautical' || OPTS.units === 'imperial' ? `${fmtNum(Math.round(dr / 0.3048))} ft` : `${fmtNum(dr, 1)} m`;
+      g += `<text x="${n(X0 + L + 12)}" y="12" text-anchor="end" font-size="12" fill="var(--t3)">${esc(t('hull.draught', val))}</text>`;
+    }
+  }
   // Slice names, under the hull.
   const names = ['hull.aft', 'hull.machinery', 'hull.centre', 'hull.fore'];
   const ly = Math.max(loBot + 14, 128);

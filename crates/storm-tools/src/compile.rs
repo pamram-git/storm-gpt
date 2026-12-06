@@ -164,7 +164,7 @@ fn fit_propeller(p: &Platform, t: &Table, engines: &BTreeMap<String, Table>) -> 
     let v = |i: usize| need[i].1.unwrap_or(0.0);
     let raw = crate::perf::propeller(&ekey, s(e, "name"), kind, count, &crate::perf::PropInputs { power: v(0), fuel: v(1), v_max: v(2), endurance: v(3), ferry: v(4), ceiling: v(5), v_cruise: val(t, "speed_cruise") });
     // Ferry range of the flight model, no reserve (as `storm range`).
-    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), wing_area: None, load_factor: traced(t, "load_factor_max"), stores: Vec::new(), staying_power: None, store_groups: Vec::new(), payload_max: None, structure: None, loadouts: Vec::new(), flight_deck: None };
+    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), load_factor: traced(t, "load_factor_max"), ..Default::default() };
     let ferry = |eng: &Engine| {
         let mut probe = p.clone();
         probe.propulsion = Some(Traced::new(vec![eng.clone()], Source::Reconstructed { class: 'C', origin: crate::perf::PROP_MODEL.into() }, Confidence::Estimated));
@@ -210,7 +210,7 @@ fn fit_electric(p: &Platform, t: &Table, engines: &BTreeMap<String, Table>) -> O
     let i = crate::perf::ElecInputs { energy: v(0), v_max: v(1), endurance: v(2), ferry: v(3), ceiling: v(4), v_cruise: val(t, "speed_cruise"), power };
     let raw = crate::perf::electric(&key, &name, &i);
     // Ferry range of the flight model on the battery, no reserve (as `storm range`).
-    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), wing_area: None, load_factor: traced(t, "load_factor_max"), stores: Vec::new(), staying_power: None, store_groups: Vec::new(), payload_max: None, structure: None, loadouts: Vec::new(), flight_deck: None };
+    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), load_factor: traced(t, "load_factor_max"), ..Default::default() };
     let ferry = |eng: &Engine| {
         let mut probe = p.clone();
         probe.propulsion = Some(Traced::new(vec![eng.clone()], Source::Reconstructed { class: 'C', origin: crate::perf::ELECTRIC_MODEL.into() }, Confidence::Estimated));
@@ -276,7 +276,7 @@ fn fit_aircraft(p: &Platform, t: &Table, engines: &BTreeMap<String, Table>) -> R
     let mut probe = p.clone();
     probe.propulsion = Some(Traced::new(vec![eng], Source::Reconstructed { class: 'C', origin: crate::perf::MODEL.into() }, Confidence::Estimated));
     probe.fuel = fuel.map(|f| Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: f }], Source::Default, Confidence::Estimated));
-    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), wing_area: None, load_factor: traced(t, "load_factor_max"), stores: Vec::new(), staying_power: None, store_groups: Vec::new(), payload_max: None, structure: None, loadouts: Vec::new(), flight_deck: None };
+    let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), load_factor: traced(t, "load_factor_max"), ..Default::default() };
     let m = storm_scenario::models::air_model_with(&probe, Some(&phys)).ok_or("modèle de vol non ajustable")?;
     let (alt, range, _) = storm_scenario::models::best_range(&m, 0.0);
     Ok(Fitted { ekey, ename, count, inputs, range, alt, published: val(t, "range_internal_altitude").filter(|r| *r > 0.0), ferry: val(t, "range_ferry") })
@@ -605,6 +605,47 @@ pub const STAYING_MODEL: &str = "staying-power-beall-v1";
 /// staying-power-small-craft-v1 (lot P10.106): under `SMALL_CRAFT_T` tonnes.
 pub const STAYING_SMALL_MODEL: &str = "staying-power-small-craft-v1";
 const SMALL_CRAFT_T: f64 = 100.0;
+/// Published places of the sensors of a ship (lot M28, point 1b.1): `[sensor.place]`, a traced
+/// text `fore`, `centre`, `machinery` or `aft` (the slice of the damage model holding the sensor's
+/// mast or dome: the bow fifth, the forward middle, the after middle, the stern fifth); the
+/// scenario loader places the sensors without one by its rule.
+pub fn sensor_places(t: &Table) -> Vec<(String, u8)> {
+    let mut v: Vec<(String, u8)> = t.get("sensor").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_table)
+        .filter_map(|b| {
+            let place = b.get("place")?.as_table()?;
+            if !matches!(place.get("class").and_then(Value::as_str), Some("P" | "C" | "E")) { return None; }
+            let slice = match place.get("value")?.as_str()? {
+                "fore" => storm_data::SLICE_FORE, "centre" => storm_data::SLICE_CENTRE, "machinery" => storm_data::SLICE_MACHINERY,
+                "aft" => storm_data::SLICE_AFT, _ => return None,
+            };
+            Some((b.get("key")?.as_str()?.to_string(), slice))
+        }).collect();
+    v.sort();
+    v.dedup();
+    v
+}
+
+/// Helicopter deck of a ship (lot M28, point 3.10), from the published `helicopters` field: a
+/// number (or a text starting with the number carried, 1 when it names none) and a hangar unless
+/// the text says "sans hangar" (a deck alone). Display only.
+pub fn helo_deck(t: &Table) -> Option<Traced<HeloDeck>> {
+    let q = t.get("helicopters")?.as_table()?;
+    if !matches!(q.get("class").and_then(Value::as_str), Some("P" | "E")) { return None; }
+    let source = match q.get("class").and_then(Value::as_str) { Some("E") => Source::Reconstructed { class: 'E', origin: s(q, "like").to_string() },
+        _ => Source::Reconstructed { class: 'P', origin: s(q, "source").to_string() } };
+    let deck = match q.get("value")? {
+        Value::Integer(n) => HeloDeck { count: (*n).max(0) as u32, hangar: *n > 0 },
+        Value::Float(x) => HeloDeck { count: x.max(0.0) as u32, hangar: *x >= 1.0 },
+        Value::String(txt) => {
+            let low = txt.to_lowercase();
+            let count = low.split(|c: char| !c.is_ascii_digit()).find(|w| !w.is_empty()).and_then(|w| w.parse().ok()).unwrap_or(1);
+            HeloDeck { count, hangar: !low.contains("sans hangar") }
+        }
+        _ => return None,
+    };
+    (deck.count > 0).then(|| Traced::new(deck, source, Confidence::Manufacturer))
+}
+
 fn staying_power(t: &Table, domain: Domain) -> Option<Traced<f64>> {
     if !matches!(domain, Domain::Surface | Domain::Subsurface) { return None; }
     let d = first(t, &["displacement_full", "displacement_submerged", "displacement_surfaced"])?.value / 1000.0;
@@ -700,18 +741,18 @@ fn platform(ns: &str, domain: Domain, t: &Table) -> Platform {
         mass: first(t, &["mass_max", "mass_combat", "displacement_full", "displacement_submerged", "mass"]),
         crew: map(first(t, &["crew"]), |c| c as u32),
         max_speed: first(t, &["speed_max", "speed_max_altitude", "speed_max_sea_level", "speed_max_submerged", "speed_max_road"]),
-        // Version 1: one cross-section for every aspect (frontal for aircraft, median for ships).
-        rcs: map(rcs, |v| Aspects { front: v, side: v, rear: v, top: v }),
+        // Lot M28 (point 1.5): the cross-section by aspect (rcs-air-shape-v1, rcs-aspect-v1); an
+        // aspect without a value takes the frontal one (or the median of a ship).
+        rcs: rcs.map(|f| {
+            let a = |k: &str| traced(t, k).map_or(f.value, |x| x.value);
+            Traced::new(Aspects { front: f.value, side: a("rcs_side"), rear: a("rcs_rear"), top: a("rcs_top") }, f.source, f.confidence)
+        }),
         armour: Armour { kinetic: BTreeMap::new(), shaped: BTreeMap::new(), era: None },
         sensors,
         weapons,
-        type_code: None,
         propulsion: None,
         fuel: None,
         signatures: None,
-        running_gear: None,
-        arms: None,
-        protection: None,
         ground: None,
         comms,
     }
@@ -1239,7 +1280,6 @@ fn weapon(ns: &str, t: &Table) -> Weapon {
         mass: traced(t, "mass"),
         penetration_kinetic: None,
         penetration_shaped: None,
-        detail: None,
         published,
         ground: None,
         comms: Vec::new(),
@@ -1418,7 +1458,9 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
             let mut p = platform(ns, domain, &t);
             let staying = if folder == "platforms/facility" { facility(root, &t, &mut p)? } else { staying_power(&t, domain) };
             let structure = match t.get("template").and_then(Value::as_str) { Some(n) if folder == "platforms/facility" => Some(out_of_action(root, n)?), _ => None };
-            physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max"), stores: Vec::new(), staying_power: staying, store_groups: Vec::new(), payload_max: traced(&t, "payload_max"), structure, loadouts: loadouts(&t), flight_deck: flight_deck(&t) });
+            physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max"), stores: Vec::new(), staying_power: staying, store_groups: Vec::new(), payload_max: traced(&t, "payload_max"), structure, loadouts: loadouts(&t), flight_deck: flight_deck(&t),
+                draught: if matches!(domain, Domain::Surface | Domain::Subsurface) { traced(&t, "draught") } else { None },
+                sensor_places: sensor_places(&t), helicopters: helo_deck(&t) });
             if let Some(sg) = signatures(&t) { p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin: "visual-johnson-v1, noise-ross-v1, sonar-ts-v1".into() }, Confidence::Estimated)); }
             if matches!(domain, Domain::Surface | Domain::Subsurface) {
                 match sea_propulsion(&t, domain == Domain::Subsurface) {
@@ -1807,8 +1849,8 @@ mod tests {
         let row = |c: f64| Performance { alt_min: 0.0, alt_max: 3000.0, throttle: Throttle::Cruise, speed: 30.0, consumption: c };
         let plane = |key: &str, class: &str, kind: EngineKind, thrust: Option<f64>, sfc: Option<f64>, flow: f64, visual: Option<f64>| Platform {
             key: key.into(), name: key.into(), domain: Domain::Air, class: class.into(), nations: vec![], in_service: None, length: None, width: None, height: None,
-            mass: Some(tr(10.0)), crew: None, max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: None,
-            signatures: visual.map(|v| tr(Signatures { visual_detection: Some(all(v)), ..Default::default() })), running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+            mass: Some(tr(10.0)), crew: None, max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![],
+            signatures: visual.map(|v| tr(Signatures { visual_detection: Some(all(v)), ..Default::default() })), ground: None, comms: vec![],
             propulsion: Some(tr(vec![Engine { key: "e".into(), name: "e".into(), kind, count: 1, thrust_military: thrust, thrust_afterburner: None, sfc_military: sfc, sfc_afterburner: None,
                 performance: vec![row(flow), row(flow), row(flow)] }])), fuel: None };
         // Fighter: 76 kN x 2.2e-5 kg/(N s) x 43 MJ/kg = 72 MW at SEEKER_REF_IR. Piston drone: 4 kW of fuel
@@ -1853,8 +1895,8 @@ mod tests {
         let row = |c: f64| Performance { alt_min: 0.0, alt_max: 9000.0, throttle: Throttle::Cruise, speed: 150.0, consumption: c };
         let plane = |key: &str, class: &str, kind: EngineKind, thrust: f64, sfc: Option<f64>| Platform {
             key: key.into(), name: key.into(), domain: Domain::Air, class: class.into(), nations: vec![], in_service: None, length: None, width: None, height: None,
-            mass: Some(tr(10.0)), crew: None, max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: None,
-            signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+            mass: Some(tr(10.0)), crew: None, max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![],
+            signatures: None, ground: None, comms: vec![],
             propulsion: Some(tr(vec![Engine { key: "e".into(), name: "e".into(), kind, count: 1, thrust_military: Some(thrust), thrust_afterburner: None, sfc_military: sfc, sfc_afterburner: None,
                 performance: vec![row(1.0), row(1.0), row(1.0)] }])), fuel: None };
         // Fighter at 72 MW of fuel power; a four-engine transport of 4 x 3.46 MW on the shaft whose
@@ -1885,8 +1927,8 @@ mod tests {
         let row = |c: f64| Performance { alt_min: 0.0, alt_max: 6000.0, throttle: Throttle::Cruise, speed: 70.0, consumption: c };
         let craft = |key: &str, class: &str, kind: EngineKind, thrust: Option<f64>, sfc: Option<f64>| Platform {
             key: key.into(), name: key.into(), domain: Domain::Air, class: class.into(), nations: vec![], in_service: None, length: None, width: None, height: None,
-            mass: Some(tr(10.0)), crew: None, max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: None,
-            signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+            mass: Some(tr(10.0)), crew: None, max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![],
+            signatures: None, ground: None, comms: vec![],
             propulsion: Some(tr(vec![Engine { key: "e".into(), name: "e".into(), kind, count: 2, thrust_military: thrust, thrust_afterburner: None, sfc_military: sfc, sfc_afterburner: None,
                 performance: vec![row(0.1), row(0.1), row(0.1)] }])), fuel: None };
         let mut ps = vec![craft("f", "fighter", EngineKind::Turbofan, Some(76_000.0), Some(2.2e-5)), craft("heli", "attack-helicopter", EngineKind::Turboshaft, None, None),

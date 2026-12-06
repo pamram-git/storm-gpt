@@ -516,6 +516,7 @@ impl Engine {
         world.insert_resource(subreflex::SubHold::default());
         world.insert_resource(weaponloc::WeaponLocating::default());
         world.insert_resource(ai::AiScopes::default());
+        world.insert_resource(damage::SensorPlaces::default());
         world.insert_resource(ends::Ends::default());
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(weapons::Attacks::default());
@@ -831,6 +832,21 @@ impl Engine {
         if dp > 0.0 { self.world.resource_mut::<damage::Hulls>().0.insert(unit, damage::Hull::new(dp)); }
         Ok(())
     }
+    /// Places of a ship's sensors (lot M28, point 1b.1): (index in its sensor fits, slice 0 fore,
+    /// 1 centre, 2 machinery, 3 aft), published or by the loader's rule; the damage model places
+    /// the others by its own rule.
+    pub fn set_sensor_places(&mut self, unit: UnitId, mut places: Vec<(u16, u8)>) -> Result<(), String> {
+        if !self.index.contains_key(&unit) { return Err(format!("unit {} does not exist", unit.0)); }
+        let n = self.fits(unit).len();
+        if let Some(p) = places.iter().find(|(i, s)| usize::from(*i) >= n || usize::from(*s) >= damage::SLICES) { return Err(format!("unit {}: bad sensor place {p:?}", unit.0)); }
+        places.sort_unstable();
+        places.dedup();
+        let mut v = self.world.resource_mut::<damage::SensorPlaces>();
+        if places.is_empty() { v.0.remove(&unit); } else { v.0.insert(unit, places); }
+        Ok(())
+    }
+    /// Published places of a ship's sensors (lot M28).
+    pub fn sensor_places(&self, unit: UnitId) -> &[(u16, u8)] { self.world.resource::<damage::SensorPlaces>().0.get(&unit).map(Vec::as_slice).unwrap_or(&[]) }
     /// Whether a side's radars see a munition in flight (lot P5.9).
     pub fn threat_seen(&self, side: u8, munition: u32) -> bool { self.world.resource::<sense::Threats>().seen(side, munition, self.tick()) }
     /// Rules of engagement in force for a unit (lot P5.9).

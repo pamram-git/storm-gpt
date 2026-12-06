@@ -5,7 +5,9 @@
 //! machinery slice holds the propulsion and the power plant. Its systems stand in their slice:
 //! launchers by the place of their mount (the arcs given by the published place, as for the guns),
 //! the others by a rule per kind (bow sonar fore and low, towed array aft and low, first radar and
-//! command centre and high, other radars fore and aft in turn). The staying power of the ship
+//! command centre and high, other radars fore and aft in turn) unless the scenario gives the place
+//! of the sensor (lot M28, point 1b.1: `SensorPlaces`, published in the base or by the loader's
+//! rule by kind of sensor; a sonar stays below the waterline). The staying power of the ship
 //! (Beall's law, the hypothesis of version 1) is shared between the slices by their volume.
 //! - A hit costs damage points to the ship and to its slice, and may destroy or put out of action
 //!   the systems of its zone (and, less likely, of the zones around), the severity reckoned against
@@ -198,13 +200,38 @@ fn station_of_arcs(arcs: u16) -> u8 {
     if fwd > aft { 0 } else if aft > fwd { 3 } else { 1 }
 }
 
-/// Place the systems of a ship in its zones (first hit), lot M10.
-fn layout(id: UnitId, fits: &Fits, smodels: &SensorModels, arsenals: &Arsenals) -> Vec<System> {
+/// Places of the sensors of the ships (lot M28, point 1b.1), by unit: (index of the sensor in the
+/// unit's fits, slice 0 fore, 1 centre, 2 machinery, 3 aft), published in the base or by the rule
+/// of the scenario loader. A sensor not listed is placed by the rule of `layout`. Set when the
+/// scenario is built (save format 47).
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct SensorPlaces(pub BTreeMap<UnitId, Vec<(u16, u8)>>);
+
+fn is_sonar(k: SensorKind) -> bool { matches!(k, SensorKind::SonarActive | SensorKind::SonarPassive | SensorKind::MineHunting | SensorKind::SideScan) }
+
+/// Lay out the systems of a ship before its first hit, with the published places of its sensors
+/// (lot M28); `hit` lays out by the rule alone when this was not done.
+pub(crate) fn lay_out(hull: &mut Hull, id: UnitId, fits: &Fits, smodels: &SensorModels, arsenals: &Arsenals, places: &SensorPlaces) {
+    if !hull.systems.is_empty() { return; }
+    let Some(p) = places.0.get(&id) else { return };
+    hull.systems = layout(id, fits, smodels, arsenals, p);
+}
+
+/// Place the systems of a ship in its zones (first hit), lot M10; `places`: published places of
+/// some of its sensors (lot M28).
+fn layout(id: UnitId, fits: &Fits, smodels: &SensorModels, arsenals: &Arsenals, places: &[(u16, u8)]) -> Vec<System> {
     let mut v = Vec::new();
     if let Some(list) = fits.0.get(&id) {
         let mut radars = 0u8;
         for (i, f) in list.iter().enumerate() {
             let m = smodels.0.get(f.model as usize);
+            // A published place: the slice of its mast or dome, below the waterline for a sonar.
+            if let Some(&(_, slice)) = places.iter().find(|(k, _)| usize::from(*k) == i) {
+                let low = u8::from(m.is_some_and(|m| is_sonar(m.kind)));
+                if m.is_some_and(|m| m.kind == SensorKind::Radar) { radars += 1; }
+                v.push(System { kind: SysKind::Sensor(i as u16), zone: 2 * slice.min(SLICES as u8 - 1) + low, state: SysState::Ok, was_on: f.on });
+                continue;
+            }
             let zone = match m.map(|m| (m.kind, m.sonar.is_some_and(|s| s.depth > 0.0))) {
                 // Towed or variable-depth array: aft and low; hull or bow sonar: fore and low.
                 Some((SensorKind::SonarActive | SensorKind::SonarPassive | SensorKind::MineHunting | SensorKind::SideScan, true)) => 7,
@@ -250,7 +277,7 @@ pub(crate) fn hit(u: &mut Unit, hull: &mut Hull, t: Tick, seed: u64, damage: f64
     if hull.base_speed.is_none() { hull.base_speed = Some(u.max_speed); }
     hull.dp_lost += damage;
     if dom & LAND != 0 || dom == AIR { return; }
-    if hull.systems.is_empty() { hull.systems = layout(u.id, fits, smodels, arsenals); }
+    if hull.systems.is_empty() { hull.systems = layout(u.id, fits, smodels, arsenals, &[]); }
     let d = |k: u64| uniform(seed, Stream::Damage, (u64::from(u.id.0) << 24) ^ t.0, salt, k);
     let a = rel.abs();
     let slice: u8 = if a < 35.0 * math::DEG { 0 } else if a > 145.0 * math::DEG { 3 }

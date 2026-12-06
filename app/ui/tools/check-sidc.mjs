@@ -8,7 +8,7 @@ const codes = new Map();
 for (const line of readFileSync(process.argv[2], 'utf8').split('\n').filter(Boolean)) {
   const f = line.split('\t');
   for (const id of ['F', 'H']) {
-    const c = f[4].slice(0, 1) + id + f[4].slice(2);
+    const c = f[3].slice(0, 1) + id + f[3].slice(2);
     codes.set(c, (codes.get(c) || 0) + 1);
   }
 }

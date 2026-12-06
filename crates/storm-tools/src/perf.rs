@@ -286,7 +286,7 @@ mod tests {
         let tr = |v| Traced::new(v, Source::Default, Confidence::Estimated);
         let p = Platform { key: "t".into(), name: "drone".into(), domain: Domain::Air, class: "tactical-drone".into(),
             nations: vec![], in_service: None, length: None, width: None, height: None, mass: Some(tr(16.5)), crew: None, max_speed: None, rcs: None,
-            armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: None, signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+            armour: Armour::default(), sensors: vec![], weapons: vec![], signatures: None, ground: None, comms: vec![],
             propulsion: Some(Traced::new(vec![e], Source::Default, Confidence::Estimated)),
             fuel: Some(Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: 4.0 }], Source::Default, Confidence::Estimated)) };
         let ph = PlatformPhysics { mass_empty: Some(tr(12.5)), ..Default::default() };
@@ -306,7 +306,7 @@ mod tests {
         let range = |e: &Engine| {
             let p = Platform { key: "t".into(), name: "mq-9a".into(), domain: Domain::Air, class: "male-drone".into(),
                 nations: vec![], in_service: None, length: None, width: None, height: None, mass: Some(tr(4760.0)), crew: None, max_speed: None, rcs: None,
-                armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: None, signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+                armour: Armour::default(), sensors: vec![], weapons: vec![], signatures: None, ground: None, comms: vec![],
                 propulsion: Some(Traced::new(vec![e.clone()], Source::Default, Confidence::Estimated)),
                 fuel: Some(Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: 1814.0 }], Source::Default, Confidence::Estimated)) };
             storm_scenario::models::air_model_with(&p, Some(&ph)).map(|m| storm_scenario::models::best_range(&m, 0.0).1)
@@ -333,7 +333,7 @@ mod tests {
         let tr = |v| Traced::new(v, Source::Default, Confidence::Estimated);
         let p = Platform { key: "t".into(), name: "drone".into(), domain: Domain::Air, class: "tactical-drone".into(),
             nations: vec![], in_service: None, length: None, width: None, height: None, mass: Some(tr(5.0)), crew: None, max_speed: None, rcs: None,
-            armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: None, signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+            armour: Armour::default(), sensors: vec![], weapons: vec![], signatures: None, ground: None, comms: vec![],
             propulsion: Some(Traced::new(vec![e], Source::Default, Confidence::Estimated)),
             fuel: Some(Traced::new(vec![Tank { kind: FuelKind::LithiumIon, capacity: 1.11e6 }], Source::Default, Confidence::Estimated)) };
         let m = storm_scenario::models::air_model_with(&p, None).expect("flyable");
@@ -356,7 +356,7 @@ mod tests {
         let range = |e: &Engine| {
             let p = Platform { key: "t".into(), name: "drone".into(), domain: Domain::Air, class: "tactical-drone".into(),
                 nations: vec![], in_service: None, length: None, width: None, height: None, mass: Some(tr(5.0)), crew: None, max_speed: None, rcs: None,
-                armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: None, signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+                armour: Armour::default(), sensors: vec![], weapons: vec![], signatures: None, ground: None, comms: vec![],
                 propulsion: Some(Traced::new(vec![e.clone()], Source::Default, Confidence::Estimated)),
                 fuel: Some(Traced::new(vec![Tank { kind: FuelKind::LithiumIon, capacity: 1.11e6 }], Source::Default, Confidence::Estimated)) };
             storm_scenario::models::air_model_with(&p, None).map(|m| storm_scenario::models::best_range(&m, 0.0).1)

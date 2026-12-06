@@ -15,16 +15,11 @@ use storm_data::{Domain, EngineKind, FuelKind, Platform, Throttle};
 /// and checked on the other half.
 pub const JET_FLOW_FACTOR: (f64, f64) = (1.37, 1.14);
 
-/// Structural load factor by aircraft type code: fighters 8, attack and
-/// trainers 7, bombers 3, helicopters 3, everything else (transport, tanker, AEW, patrol) 2.5.
+/// Structural load factor when the base publishes none: helicopters 3, other aircraft 2.5 (the
+/// table by imported type code went with the type codes, lot M28; the reconstructed base gives its
+/// own load factor through `PlatformPhysics`).
 pub fn load_factor(p: &Platform) -> f64 {
-    if p.class == "dbs-category-2003" { return 3.0; }
-    match p.type_code.unwrap_or(0) {
-        2001 | 2002 | 2101 => 8.0,
-        3001 | 3002 | 3401 | 8101..=8103 => 7.0,
-        3101 => 3.0,
-        _ => 2.5,
-    }
+    if p.class == "dbs-category-2003" { 3.0 } else { 2.5 }
 }
 
 /// Flight model of an aircraft platform, when its base record holds an aviation engine table.
@@ -153,10 +148,7 @@ pub fn ground_model(p: &Platform) -> Option<GroundModel> {
     if p.class.starts_with("dbs-group-") {
         return Some(GroundModel { tracked: false, road_speed: p.max_speed.as_ref().map_or(0.0, |t| t.value), rows: vec![], fuel_max: 0.0 });
     }
-    let tracked = match &p.running_gear {
-        Some(g) => g.value == storm_data::RunningGear::Tracked,
-        None => !(p.class.contains("Wheel") || WHEELED.contains(&p.class.as_str())),
-    };
+    let tracked = !(p.class.contains("Wheel") || WHEELED.contains(&p.class.as_str()));
     let tanks: &[storm_data::Tank] = p.fuel.as_ref().map(|t| t.value.as_slice()).unwrap_or(&[]);
     let engine = p.propulsion.as_ref().and_then(|t| t.value.iter().find(|e| e.kind.fuel().is_some()));
     let mut rows: Vec<(f64, f64)> = engine.map(|e| e.performance.iter().filter(|r| r.speed > 0.0).map(|r| (r.speed, r.consumption)).collect()).unwrap_or_default();
@@ -377,6 +369,58 @@ pub fn side_scan_model(ss: storm_core::uuv::SideScan) -> SensorModel {
         emitter: None, esm_dbm: -60.0, precise_id: false, zoom: (1.0, 1.0), radar: None, sonar: None }
 }
 
+/// Places of a ship's sensors given to the damage model (lot M28, point 1b.1), in fit index (the
+/// platform's sensors with a model, the order of `fit_sensors`), as slices from the bow (0 fore, 1
+/// centre, 2 machinery, 3 aft): the published place (`PlatformPhysics::sensor_places`) when the
+/// base has one, else the rule `sensor_place_rule`.
+pub fn place_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, cache: &std::collections::BTreeMap<String, Option<u32>>,
+                     unit: storm_core::engine::UnitId, p: &storm_data::Platform) -> Result<(), String> {
+    let out = sensor_places_of(base, cache, p);
+    e.set_sensor_places(unit, out)
+}
+
+/// The places of `place_sensors`: (fit index, slice).
+pub fn sensor_places_of(base: &storm_data::Base, cache: &std::collections::BTreeMap<String, Option<u32>>, p: &storm_data::Platform) -> Vec<(u16, u8)> {
+    let published = base.physics.get(&p.key).map(|ph| ph.sensor_places.as_slice()).unwrap_or_default();
+    let kind_of = |k: &str| base.sensors.iter().find(|s| s.key == k).map(|s| s.kind.as_str()).unwrap_or("");
+    let fitted: Vec<&String> = p.sensors.iter().filter(|k| matches!(cache.get(*k), Some(Some(_)))).collect();
+    let mut rule = PlaceRule { multifunction: fitted.iter().any(|k| kind_of(k).starts_with("radar-naval-multifunction")), ..PlaceRule::default() };
+    fitted.iter().enumerate().map(|(i, k)| {
+        let slice = published.iter().find(|(key, _)| key == *k).map(|(_, s)| *s).unwrap_or_else(|| rule.place(kind_of(k)));
+        (i as u16, slice)
+    }).collect()
+}
+
+/// Rule `sensor-place-v1` (lot M28, hypothesis H to be validated by P) for a ship's sensor whose
+/// place is not published, by its kind in the base and the slices of the damage model (from the
+/// stern: aft fifth, machinery 20-50 %, centre 50-80 % with the bridge and the forward mast, fore
+/// fifth with the gun and the cells): a towed or variable-depth sonar aft and the other sonars fore
+/// (below the waterline); the multifunction and surface-targeting radars on the forward mast
+/// (centre); fire-control illuminators by the forward weapons (centre), the second over the hangar
+/// (machinery), then in turn; the first volume-search radar on the main mast (centre), or on the
+/// aft mast (machinery) when a multifunction radar holds the forward one, the next ones aft of it
+/// (machinery); the rest (electronic support, optronics) on the main mast (centre).
+#[derive(Default)]
+pub struct PlaceRule { pub multifunction: bool, pub search: u8, pub directors: u8 }
+
+impl PlaceRule {
+    pub fn place(&mut self, kind: &str) -> u8 {
+        use storm_data::{SLICE_AFT, SLICE_CENTRE, SLICE_FORE, SLICE_MACHINERY};
+        if kind.starts_with("sonar-towed") { return SLICE_AFT; }
+        if kind.starts_with("sonar-") { return SLICE_FORE; }
+        if kind.starts_with("radar-naval-multifunction") || kind.starts_with("radar-naval-surface-targeting") { return SLICE_CENTRE; }
+        if kind.starts_with("illuminator") {
+            self.directors += 1;
+            return if self.directors.is_multiple_of(2) { SLICE_MACHINERY } else { SLICE_CENTRE };
+        }
+        if kind.starts_with("radar") {
+            self.search += 1;
+            return if self.search == 1 && !self.multifunction { SLICE_CENTRE } else { SLICE_MACHINERY };
+        }
+        SLICE_CENTRE
+    }
+}
+
 /// Fits the sensors of a platform to a unit, adding each sensor model once (cache by key).
 /// Emissions follow `emcon`, or the defaults of decision 7 of lot P4: aircraft, ships and SAM
 /// sites (ground units with an air-search radar) keep their radars on, active sonars off;
@@ -468,10 +512,9 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
         let (Some(Some(model)), Some(f)) = (cache.get(k).copied(), s.frequency.as_ref()) else { continue };
         if e.sensor_model(model).is_some_and(|m| m.kind == SensorKind::Esm) && f.value.0 > 0.0 && f.value.0 <= 5e8 { e.set_esm_band(model, f.value); }
     }
-    // Damage points (lot P5.8).
-    if let Some(pr) = &p.protection { e.set_damage_points(unit, pr.value.damage_points)?; }
-    // Reconstructed base: the staying power in kg of TNT; warheads are counted in the same unit.
-    else if let Some(sp) = base.physics.get(&p.key).and_then(|x| x.staying_power.as_ref()) { e.set_damage_points(unit, sp.value)?; }
+    // Damage points (lot P5.8), reconstructed base: the staying power in kg of TNT; warheads are
+    // counted in the same unit.
+    if let Some(sp) = base.physics.get(&p.key).and_then(|x| x.staying_power.as_ref()) { e.set_damage_points(unit, sp.value)?; }
     // Out-of-action rule of an installation or a soft ground system (lot P10.92); an installation is
     // struck anywhere on its footprint (radius of the circle of the same area).
     if let Some(st) = base.physics.get(&p.key).and_then(|x| x.structure.as_ref()).map(|x| x.value) {
@@ -646,8 +689,7 @@ mod tests {
         let src = Source::Default;
         let uuv = |beam: f64| Platform { key: "u".into(), name: "uuv".into(), domain: Domain::Subsurface, class: UUV_CLASS.into(),
             nations: vec![], in_service: None, length: None, width: Some(Traced::new(beam, src.clone(), Confidence::Estimated)), height: None,
-            mass: None, crew: None, max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: None,
-            signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![], propulsion: None, fuel: None };
+            mass: None, crew: None, max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![], signatures: None, ground: None, comms: vec![], propulsion: None, fuel: None };
         assert_eq!(uuv_side_scan(&uuv(0.19)), storm_core::uuv::SideScan::HIGH_FREQUENCY);
         assert_eq!(uuv_side_scan(&uuv(0.75)), storm_core::uuv::SideScan::LOW_FREQUENCY);
         let mut e = storm_core::engine::Engine::new(1);
@@ -674,12 +716,13 @@ mod tests {
         let p = Platform { key: "t".into(), name: "test fighter".into(), domain: Domain::Air, class: "dbs-category-2001".into(),
             nations: vec![], in_service: None, length: None, width: None, height: None,
             mass: Some(Traced::new(19_000.0, src.clone(), Confidence::Estimated)), crew: None, max_speed: None, rcs: None,
-            armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: Some(2001), signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+            armour: Armour::default(), sensors: vec![], weapons: vec![], signatures: None, ground: None, comms: vec![],
             propulsion: Some(Traced::new(vec![Engine { key: "e".into(), name: "e".into(), kind: EngineKind::Turbofan, count: 1,
                 thrust_military: Some(75_000.0), thrust_afterburner: None, sfc_military: None, sfc_afterburner: None, performance: rows }], src.clone(), Confidence::Estimated)),
             fuel: Some(Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: 3200.0 }], src, Confidence::Estimated)) };
         let m = air_model(&p).unwrap();
-        assert_eq!((m.bands.len(), m.n_max, m.dry_mass), (2, 8.0, 9_500.0));
+        // No published load factor and no type code (lot M28): the default of 2.5 g.
+        assert_eq!((m.bands.len(), m.n_max, m.dry_mass), (2, 2.5, 9_500.0));
         // Cruise row of band 2: 3 200 kg / 36 kg/min = 89 min at 470 kt ≈ 1 290 km; a little less
         // with the climb, a little more as the aircraft gets lighter.
         let m = AirModel { flow_factor: (1.0, 1.0), ..m };

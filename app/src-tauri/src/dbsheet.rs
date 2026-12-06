@@ -47,7 +47,7 @@ pub struct Ring {
 const DOMAINS: [&str; 4] = ["air", "surface", "land", "subsurface"];
 
 /// Ranges of one weapon: the maximum range with the target domains it engages (weapon physics of
-/// the base), else by domain from the imported record; the minimum range when known.
+/// the base), else by domain from the published ranges; the minimum range when known.
 fn weapon_rings(base: &Base, w: &storm_data::Weapon) -> Vec<Ring> {
     let mut out = Vec::new();
     let ph = base.weapon_physics.get(&w.key);
@@ -58,8 +58,7 @@ fn weapon_rings(base: &Base, w: &storm_data::Weapon) -> Vec<Ring> {
         let top = [&w.range_air_max, &w.range_surface_max, &w.range_land_max];
         for (d, kind) in DOMAINS.iter().enumerate() {
             let traced = top.get(d).and_then(|r| r.as_ref()).map(|r| r.value);
-            let detail = w.detail.as_ref().map(|x| x.value.range[d].max);
-            if let Some(m) = traced.filter(|m| *m > 0.0).or(detail.filter(|m| *m > 0.0)) { out.push(Ring { kind, also: Vec::new(), name: String::new(), m }); }
+            if let Some(m) = traced.filter(|m| *m > 0.0) { out.push(Ring { kind, also: Vec::new(), name: String::new(), m }); }
         }
         // Several domains at the same range: one ring.
         let mut merged: Vec<Ring> = Vec::new();
@@ -69,8 +68,7 @@ fn weapon_rings(base: &Base, w: &storm_data::Weapon) -> Vec<Ring> {
         out = merged;
     }
     let min = ph.and_then(|p| p.range_min.as_ref()).map(|r| r.value)
-        .or_else(|| w.published.as_ref().and_then(|p| p.value.range_min))
-        .or_else(|| w.detail.as_ref().map(|x| x.value.range.iter().map(|s| s.min).fold(0.0, f64::max)));
+        .or_else(|| w.published.as_ref().and_then(|p| p.value.range_min));
     if let Some(m) = min.filter(|m| *m > 0.0) { out.push(Ring { kind: "min", also: Vec::new(), name: String::new(), m }); }
     out
 }

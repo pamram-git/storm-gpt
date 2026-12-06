@@ -1837,7 +1837,8 @@ impl SeekerEnv<'_> {
 pub(crate) fn apply_effects(mut q: Query<&mut Unit>, clock: Res<Clock>, mut pending: ResMut<PendingEffects>, mut harms: ResMut<Harms>,
                             mut hulls: ResMut<super::damage::Hulls>, mut fits: ResMut<sense::Fits>, smodels: Res<sense::SensorModels>,
                             mut arsenals: ResMut<Arsenals>, mut log: ResMut<EngageLog>, mut vehicles: ResMut<super::combat::Vehicles>,
-                            mut structs: ResMut<super::damage::Structures>, mut bases: ResMut<super::damage::Airbases>, comms: Res<super::comms::Comms>) {
+                            mut structs: ResMut<super::damage::Structures>, mut bases: ResMut<super::damage::Airbases>, comms: Res<super::comms::Comms>,
+                            places: Res<super::damage::SensorPlaces>) {
     if pending.0.is_empty() { return; }
     let mut list = std::mem::take(&mut pending.0);
     list.sort_by_key(|h| h.target);
@@ -1898,6 +1899,8 @@ pub(crate) fn apply_effects(mut q: Query<&mut Unit>, clock: Res<Clock>, mut pend
                     // Ships, submarines, vehicles, installations: the damage model (lot P5.8).
                     let dom = sense::domain_of(u);
                     let hull = hulls.0.entry(uid).or_insert_with(|| super::damage::Hull::new(super::damage::default_dp(dom)));
+                    // Lot M28 (point 1b.1): the published places of its sensors, before the first hit.
+                    super::damage::lay_out(hull, uid, &fits, &smodels, &arsenals, &places);
                     super::damage::hit(u, hull, t, clock.seed, hit.damage, hit.rel, hit.below, hit.kind, &mut fits, &smodels, &mut arsenals, &mut log, n as u64);
                     // Lot P10.105: a drone boat whose control system is destroyed is lost to its
                     // operator, as good as sunk (Beall's staying power, fitted on ships, keeps a

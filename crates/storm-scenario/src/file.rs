@@ -1392,6 +1392,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             let nation = unit_nation(p, u, side, &side_weights).map_err(|m| format!("unit {}: {m}", u.name))?;
             if let Some(n) = &nation { nations.entry(u.name.clone()).or_insert_with(|| n.clone()); unit_nations.insert(id.0, n.clone()); }
             crate::arms::fit_weapons(&mut e, base, &mut sensor_cache, id, p, u.loadout.as_deref(), u.stores.as_deref(), nation.as_deref())?;
+            if p.domain == Domain::Surface { models::place_sensors(&mut e, base, &sensor_cache, id, p)?; }
             // Point 7.4 (IA2.4): the published configurations of an aircraft, for its rearming;
             // those of other nations barred to it. A tanker gives fuel in the air.
             if p.domain == Domain::Air {
@@ -2111,7 +2112,7 @@ mod tests {
             nations: vec!["RU".into()], in_service: None, length: None, width: None, height: None,
             mass: Some(Traced::new(19_000.0, s.clone(), Confidence::Estimated)), crew: None,
             max_speed: Some(Traced::new(360.0, s.clone(), Confidence::Estimated)), rcs: None, armour: Armour::default(),
-            sensors: vec![], weapons: vec![], type_code: Some(2001), signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+            sensors: vec![], weapons: vec![], signatures: None, ground: None, comms: vec![],
             propulsion: Some(Traced::new(vec![storm_data::Engine { key: "e".into(), name: "e".into(), kind: EngineKind::Turbofan, count: 1,
                 thrust_military: Some(75_000.0), thrust_afterburner: None, sfc_military: None, sfc_afterburner: None, performance: rows }], s.clone(), Confidence::Estimated)),
             fuel: Some(Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: 3200.0 }], s, Confidence::Estimated)) };
