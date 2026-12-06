@@ -162,7 +162,7 @@ Les radars à **traitement Doppler** (radars de conduite de tir et multimodes a�
 | Situation | Règle |
 |---|---|
 | Radar Doppler à plus de 300 m au-dessus d'un aéronef | l'aéronef est invisible si sa vitesse radiale est inférieure à **25 m/s** (≈ 49 kt) |
-| Radar Doppler contre un navire | même règle (25 m/s) |
+| Radar Doppler contre un navire | pas de creux : mode de recherche maritime, fouillis de mer et 3 dB de perte (lot M30a) |
 | Radar Doppler avec mode « cibles mobiles au sol », contre un véhicule | invisible sous **2 m/s** de vitesse radiale (allure d'un piéton) |
 | Radar Doppler regardant à l'horizontale ou vers le haut | pas de creux contre un aéronef |
 
@@ -171,7 +171,7 @@ La vitesse radiale est la composante de la vitesse de la cible le long de la lig
 **Cartographie à synthèse d'ouverture.** Un radar qui dispose d'un mode de cartographie publié fait une image du sol **toutes les 60 s**, devant l'avion (dans un secteur de ±60° autour de son cap) et jusqu'à 50 km. Les véhicules à l'arrêt qui s'y trouvent sont détectés avec une perte de 10 dB. Hors de ces images, ils restent dans le creux.
 
 :::attention
-Les navires de surface ne dépassant jamais 25 m/s, **un radar Doppler aéroporté qui regarde vers le bas ne voit aucun navire**, ni un chasseur avec son radar de conduite de tir, ni un avion de guet aérien avancé. Pour chercher des navires depuis les airs, employez un avion doté d'un radar maritime (patrouille maritime) ; un radar maritime n'a pas de creux mais subit le fouillis de mer.
+Contre les navires, un radar Doppler aéroporté passe en **mode de recherche maritime** (lot M30a) : pas de creux, mais le fouillis de mer d'un radar sans Doppler et 3 dB de perte. Un chasseur ou un avion de guet aérien avancé voit donc les navires, un peu moins bien qu'un radar maritime de patrouille.
 :::
 
 :::fiche Creux Doppler
@@ -224,4 +224,3 @@ Le détail des règles de brouillage (allumage, brouillage des communications, e
 - Pas de multitrajets, de conduits atmosphériques ni de diffraction.
 - Pas de fausses pistes ni de leurres électroniques (déception) : seul le brouillage de bruit est simulé.
 - L'armement emporté ne change pas la SER d'un avion.
-- Les radars à traitement Doppler sont aveugles aux navires en regardant vers le bas (5.1.7).

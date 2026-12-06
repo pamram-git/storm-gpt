@@ -70,7 +70,7 @@ A recruit, moreover, does not use memories older than **30 min**, whatever the e
 **Setting**: difficulty.
 **AI**: this is the AI's behaviour.
 **Log**: none.
-**Limits**: uncertainty grows as a circle, taking no account of roads, terrain or coastlines. The position retained remains the last position seen: the commander does not extend the enemy's track. An enemy lost then redetected under a **new contact number** counts twice, once as a contact and once as a memory, until the memory is erased.
+**Limits**: uncertainty grows as a circle, taking no account of roads, terrain or coastlines. The position retained remains the last position seen: the commander does not extend the enemy's track. An enemy lost then redetected under a **new contact number** counts once: the new contact replaces the nearest memory of the same domain (and type, when both are identified) it may have reached since, within 20 km at most.
 :::
 
 Example: an enemy ship lost an hour ago, seen at the time with a 2 km error, is now a disc of radius 2 + 36 = 38 km around its last position. An aircraft lost 10 min ago is a disc of 150 km; after 30 min, it is forgotten.
@@ -84,7 +84,7 @@ Uncertainty is not used in the same way everywhere:
 | Targets of a strike | only the last position counts: a memory located in a sector's zone is enough to justify a strike |
 
 :::conseil
-Breaking contact does not make your forces disappear from the adversary's picture: they remain there, increasingly blurred, for six hours (thirty minutes for your aircraft). A naval group that slips away continues to “threaten” the sector where it was seen, and may draw a strike there that will find nothing. Conversely, a recruit forgets what it has seen within thirty minutes: against it, disappearing is very effective.
+Breaking contact does not make your forces disappear from the adversary's picture: they remain there, increasingly blurred, for six hours (thirty minutes for your aircraft). A naval group that slips away continues to “threaten” the sector where it was seen, and may draw a strike there that will find nothing. Conversely, a recruit forgets what it has seen within thirty minutes: against it, disappearing is very effective. It keeps the scenario's initial intelligence, however, as the other levels do.
 :::
 
 ## 2.4 Initial intelligence
@@ -139,7 +139,7 @@ The **early warnings** of ballistic missile launches received by its side do not
 Two consequences are worth remembering:
 
 - **Identification changes the threat.** A ship that is only detected is assumed to carry anti-ship missiles with a 150 km range; identified as a patrol boat without missiles, it no longer threatens anything. Conversely, a ship identified as carrying long-range missiles threatens well beyond 150 km.
-- **“Air defence” means “any weapon that reaches an aircraft”.** When the doctrine requires defences to be suppressed before a strike, the commander looks at the threat against aircraft at the centre of the target sector. A remembered enemy fighter nearby, assumed to be armed at 80 km, is enough to trigger a suppression mission, even without any known surface-to-air system.
+- **“Air defence” means “a surface-to-air or naval weapon that reaches an aircraft”.** When the doctrine requires defences to be suppressed before a strike, the commander counts the enemies that are not aircraft and whose weapons (identified, or assumed for their domain: 8 km for a land unit, 40 km for a ship) reach an aircraft at 5 km at least and as far as the centre of the sector. The memory of a fighter no longer triggers a suppression.
 
 ## 2.7 Estimated forces
 
@@ -174,8 +174,8 @@ The side's objectives for the **current phase** become **sectors**. Each keeps t
 | Hold | defensive | land | that of the objective |
 | Take | offensive | land | that of the objective |
 | Deny | defensive | those of the objective | that of the objective |
-| Destroy | offensive | surface and land | that of the objective |
-| Protect | defensive | air, surface and land | 20 km around the centre of the protected units still alive; the sector disappears with the last one |
+| Destroy | offensive | surface at sea, land ashore (both when the side's map does not tell) | that of the objective |
+| Protect | defensive | the domains of the protected units | 20 km around the centre of the protected units still alive; the sector disappears with the last one |
 | Endure | no sector | — | — |
 
 The environments concerned determine the possible missions: a land sector receives formations and a reconnaissance, a defensive maritime sector naval patrols and a minefield, an offensive surface sector strikes and offensive minelaying (chapter 3).
@@ -186,7 +186,7 @@ The **order** of objectives in the scenario matters: a recruit compares only the
 
 The picture also knows which points are under the side's sensors, based on a nominal radius per unit: 150 km around an aircraft in flight (none for an aircraft on the ground), 40 km around a ship, 20 km around a submarine, 5 km around a land unit.
 
-In the current version, **no decision relies on this layer**: the commander sends a reconnaissance aircraft over each land sector of the phase, whether or not the sector is already covered, and it does not actively search for a lost enemy, apart from imaging requests to satellites.
+This layer decides the **reconnaissance**: a land sector that is neither the main nor the secondary effort has a reconnaissance aircraft only when it is not covered (a flight under way goes on to its end). The commander does not actively search for a lost enemy, apart from imaging requests to satellites.
 
 ## 2.10 How it maintains it
 

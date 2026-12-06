@@ -67,7 +67,9 @@ pub const Q_AAW: u8 = 3;
 
 /// Delay of one hop (s) by latency grade (imported comm latency code): none, slow, normal (voice
 /// report), fast (Link 11 cycle), near-instant (Link 16, CEC), ballistic-missile defence.
-pub fn hop_delay(latency: u8) -> f64 { [60.0, 300.0, 60.0, 12.0, 4.0, 1.0][latency.min(5) as usize] }
+/// Lot M30a (point 27.22): grade "none" is no latency (it was the normal 60 s); the compiled base
+/// gives every means the normal grade, so nothing changes in play.
+pub fn hop_delay(latency: u8) -> f64 { [0.0, 300.0, 60.0, 12.0, 4.0, 1.0][latency.min(5) as usize] }
 
 /// Family of the operator link of a drone (lot P10.104, decision of P, 24/11/2026): a drone that
 /// carries no means of its own in the base talks to its operator, whose ground data terminal stands
@@ -319,7 +321,7 @@ fn dist3(a: &Unit, b: &Unit) -> f64 {
 fn antenna(u: &Unit, dom: u8) -> f64 { if dom == LAND { GROUND_ANTENNA } else { sense::height_of(u, dom) } }
 
 /// Usable for communications now: alive, and a submarine only near the surface.
-fn can_talk(u: &Unit, dom: u8) -> bool { u.alive && !(dom == SUBSURFACE && u.alt < -20.0) }
+fn can_talk(u: &Unit, dom: u8) -> bool { u.alive && !(dom == SUBSURFACE && !sense::at_mast_depth(u)) }
 
 /// What a unit brings to the line-of-sight links, computed once per recomputation: position
 /// (m, earth-centred), horizon term 4120·√h (m), and its best means by family.
@@ -681,7 +683,9 @@ pub(crate) fn route(comms: &mut Comms, seen: Vec<Seen>, t: Tick) -> Vec<Seen> {
     if comms.networked.is_empty() && comms.transit.is_empty() { return seen; }
     let mut now = Vec::with_capacity(seen.len());
     for x in seen {
-        if !comms.networked.contains(&x.side) { now.push(x); continue; }
+        // Lot M30a (point 27.21): a unit without any means of communication reports as before
+        // lot P7, as it takes its orders (it reported nothing while its orders came at once).
+        if !comms.networked.contains(&x.side) || !comms.fits.contains_key(&x.observer) { now.push(x); continue; }
         comms.local.entry(x.observer).or_default().insert(x.target, t);
         if comms.silent.contains(&x.observer) { continue; }
         let Some(r) = comms.reach(x.side, x.observer).copied() else { continue };

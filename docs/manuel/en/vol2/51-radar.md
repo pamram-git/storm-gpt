@@ -162,7 +162,7 @@ Radars with **Doppler processing** (airborne fire control and multimode radars, 
 | Situation | Rule |
 |---|---|
 | Doppler radar more than 300 m above an aircraft | the aircraft is invisible if its radial velocity is below **25 m/s** (≈ 49 kt) |
-| Doppler radar against a ship | same rule (25 m/s) |
+| Doppler radar against a ship | no notch: sea-search mode, sea clutter and a 3 dB loss (lot M30a) |
 | Doppler radar with “ground moving target” mode, against a vehicle | invisible below **2 m/s** of radial velocity (walking pace) |
 | Doppler radar looking horizontally or upwards | no notch against an aircraft |
 
@@ -171,7 +171,7 @@ Radial velocity is the component of the target's velocity along the line of sigh
 **Synthetic aperture mapping.** A radar that has a published mapping mode makes an image of the ground **every 60 s**, ahead of the aircraft (in a sector of ±60° around its heading) and out to 50 km. Stationary vehicles in it are detected with a 10 dB loss. Outside these images, they remain in the notch.
 
 :::attention
-Since surface ships never exceed 25 m/s, **an airborne Doppler radar looking down sees no ships**, whether it is a fighter with its fire control radar or an airborne early warning aircraft. To search for ships from the air, use an aircraft with a maritime radar (maritime patrol); a maritime radar has no notch but suffers sea clutter.
+Against ships, an airborne Doppler radar switches to its **sea-search mode** (lot M30a): no notch, but the sea clutter of a radar without Doppler and a 3 dB loss. A fighter or an airborne early warning aircraft therefore sees ships, somewhat less well than a maritime patrol radar.
 :::
 
 :::fiche Doppler notch
@@ -224,4 +224,3 @@ The detailed jamming rules (switching on, communications jamming, effects on mis
 - No multipath, atmospheric ducts or diffraction.
 - No false tracks nor electronic decoys (deception): only noise jamming is simulated.
 - Stores carried do not change an aircraft's RCS.
-- Radars with Doppler processing are blind to ships when looking down (5.1.7).

@@ -75,7 +75,7 @@ The first setting makes the red side fire a single missile per aircraft, and clo
 | `emcon` | boolean | **threat silence**: an aircraft that does not need its radar switches it off while it knows it is within a threat, and switches it back on to fire |
 | `profile` | boolean | **attack profile**: on the attack leg, the aircraft goes round known defences, flies low as it approaches them and climbs to release its unguided bombs |
 
-A missing key keeps the side's setting, or the default (active); an aircraft's setting takes precedence over its side's. The scenario overrides the doctrine of an AI side, which switches off no tactic (volume 3, 8.5.6).
+A missing key keeps the side's setting, or the default (active); an aircraft's setting takes precedence over its side's. The scenario overrides the doctrine of an AI side (volume 3, 8.5.6). The doctrines' names are accepted too: `emcon_threat` for `emcon`, `attack_profile` for `profile`.
 
 ```toml
 # (extract)
@@ -117,7 +117,7 @@ Here, the red pilots neither crank nor notch, except the flight leader “Sokol 
 | `aar` | boolean | active | **air-to-air refuelling**: an aircraft short of fuel joins the nearest tanker on station rather than returning |
 | `relief_pool` | boolean | inactive | **relief from the base**: a continuous patrol with no spare aircraft draws an aircraft of the same type, with no mission, from the same base |
 
-This table has no `unit` key: fine-tuning is done mission by mission (6.8), and a mission's setting overrides the side's. For an AI side, the doctrine sends its own continuous patrol and relief settings when it takes command, after those of the scenario: it then overrides `relief` and `relief_pool` (volume 3, 8.5.6). To deprive an AI side of continuous patrols, set `continuous = false` on the scenario's missions.
+This table has no `unit` key: fine-tuning is done mission by mission (6.8), and a mission's setting overrides the side's. For an AI side, these settings prevail over the doctrine: the AI does not change them (volume 3, 8.5.6). The doctrines' names are accepted too: `auto_loadout` for `loadout`, `continuous` or `continuous_cap` for `relief`, `refuel` or `air_refuel` for `aar`.
 
 The editor's Command tab writes this table; a line whose settings have all returned to the default is deleted.
 

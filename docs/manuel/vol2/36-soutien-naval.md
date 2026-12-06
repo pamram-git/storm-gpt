@@ -9,7 +9,7 @@ Un **pétrolier**, au sens de STORM, est tout navire de votre camp qui porte une
 :::fiche Ravitaillement à couple
 **Déclenchement** : sélectionnez les navires à ravitailler, puis clic droit sur le pétrolier : « Ravitailler {0} bâtiment(s) à couple ». La notification confirme « {0} bâtiment(s) vont se ravitailler sur {1} ». Seuls les navires de surface de la sélection sont envoyés.
 **Ce que fait l'unité** :
-1. **Rejointe** : elle vise un poste à 60 m par le travers tribord du pétrolier. Loin du poste (plus de 1,5 km), ou si le pétrolier est quasiment stoppé (moins de 2 kt), elle fait route droit sur le poste à pleine vitesse et ralentit à l'approche. Près du poste et le pétrolier faisant route, elle se cale sur la ligne du poste et règle sa vitesse sur celle du pétrolier, plus ou moins selon son avance ou son retard.
+1. **Rejointe** : elle vise un poste à 60 m par le travers tribord du pétrolier (le deuxième receveur, bâbord ; les suivants attendent leur tour en file à 800 m sur l'arrière, lot M30a). Loin du poste (plus de 1,5 km), ou si le pétrolier est quasiment stoppé (moins de 2 kt), elle fait route droit sur le poste à pleine vitesse et ralentit à l'approche. Près du poste et le pétrolier faisant route, elle se cale sur la ligne du poste et règle sa vitesse sur celle du pétrolier, plus ou moins selon son avance ou son retard.
 2. **Transfert** : dès qu'elle est à moins de 120 m du pétrolier et que celui-ci file 15 kt au plus, le carburant passe à 70 kg/s (environ 250 t/h, un poste de ravitaillement).
 3. **Fin** : quand elle est pleine ou que la cargaison est vide, elle se dégage en gardant la route et la vitesse du pétrolier.
 **Valeurs** :
@@ -26,7 +26,7 @@ Valeurs de jeu.
 **Réglage** : menu radial sur le pétrolier ; le pétrolier, lui, garde ses ordres (vous pouvez le faire filer en ligne droite à 12 kt pendant le transfert).
 **IA** : l'IA ravitaille ses navires de surface sous 40 % de carburant et tient un pétrolier derrière chaque patrouille (3.6.2, 3.7).
 **Journal** : « {0} a reçu {1} t de carburant de {2} ».
-**Limites** : seul le carburant passe (pas de munitions ni de vivres) ; un seul poste par bord n'est pas imposé (plusieurs navires peuvent rejoindre le même pétrolier, chacun visant le même poste) ; pas d'effet de l'état de la mer sur le transfert. Le ravitaillement s'arrête si l'un des deux est perdu ou si le receveur reçoit un ordre de route (y compris l'esquive automatique d'une torpille).
+**Limites** : seul le carburant passe (pas de munitions ni de vivres) ; un poste par bord (deux receveurs à la fois, les autres en attente sur l'arrière) ; pas d'effet de l'état de la mer sur le transfert. Le ravitaillement s'arrête si l'un des deux est perdu ou si le receveur reçoit un ordre de route (y compris l'esquive automatique d'une torpille).
 :::
 
 :::conseil
@@ -34,7 +34,7 @@ Valeurs de jeu.
 :::
 
 :::attention
-Ravitailler plusieurs navires en même temps sur le même pétrolier les fait converger vers le même poste : envoyez-les plutôt l'un après l'autre.
+Plusieurs navires envoyés sur le même pétrolier se rangent d'eux-mêmes : deux à couple, les autres en file sur l'arrière.
 :::
 
 ### 3.6.2 Patrouilles de surface et anti-sous-marines

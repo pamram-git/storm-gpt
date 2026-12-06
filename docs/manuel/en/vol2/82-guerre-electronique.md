@@ -126,5 +126,5 @@ With full intensity up to one third of the radius and a cut at 0.5, **a terminal
 - Noise jamming only: no radar deception, false targets, repeaters or active decoys other than towed decoys (2.5).
 - A radar jammer hampers all enemy radars, whatever their band; it is heard by detectors as an X-band emitter.
 - No jamming of weapon guidance links or of fibre-optic FPV drone links.
-- The AI uses on its own initiative only its GNSS and satellite link jammers.
-- A single button controls all of a unit's jammers.
+- The AI switches each jammer on by its own rule (lot M30a): radar against an enemy aircraft or ship within 100 km, communications against an enemy force within 30 km, GNSS and satellite links as in 8.3 and 7.4.
+- A unit carrying several jammers has one button per jammer on its card, plus one for all (lot M30a).

@@ -19,7 +19,7 @@ La demande se fait dans l'onglet **Renseignement** de la fenêtre Espace (**Fen�
 3. La demande part aussitôt : STORM la planifie (7.2.2) et affiche le satellite et l'heure prévus.
 Une demande en attente peut être **annulée** (bouton Annuler de sa ligne) ; les autres demandes du camp sont alors replanifiées.
 **Valeurs** :
-- rayon de 0,5 à 25 km, 5 km pour un clic seul ;
+- rayon de 0,5 à 50 km (comme le moteur, lot M30a), 5 km pour un clic seul ; l'IA demande 10 km ;
 - délai du produit après la prise de vue : 15 min (urgent), 1 h (prioritaire), 4 h (routine) (valeurs de jeu) ;
 - première prise de vue possible 2 min après la demande, le temps que le plan monte au satellite ;
 - durée de vie d'une demande : 24 h (valeurs de jeu).

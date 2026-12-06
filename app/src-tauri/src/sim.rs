@@ -923,13 +923,21 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
 }
 
 #[derive(serde::Serialize)]
-pub struct RealismView { nets: &'static str, delays: &'static str, reflexes: bool, space: bool, intel_delay: &'static str, geopolitics: bool }
+pub struct RealismView { nets: &'static str, delays: &'static str, reflexes: bool, space: bool, intel_delay: &'static str, geopolitics: bool,
+    /// Lot M30a (point 27.22): the player's command post (name, alive, degrees), for the menu
+    /// "Command posts and delays"; whether its side is networked.
+    post: Option<(String, bool, f64, f64)>, networked: bool }
 
 /// Realism of the running simulation (lot P9.9).
 #[tauri::command(async)]
 pub fn sim_realism(sim: tauri::State<'_, Sim>) -> Result<RealismView, String> {
     use storm_core::engine::comms::{NetMode, OrderDelays};
-    sim.inspect(|e| RealismView {
+    let names = sim.names();
+    let base = sim.base.clone();
+    sim.inspect(move |e| RealismView {
+        post: e.comms().posts.get(&PLAYER_SIDE).and_then(|id| e.unit(*id)).map(|u| (names.get(&u.id.0).cloned()
+            .or_else(|| base.as_ref().and_then(|b| b.platforms.get(u.platform as usize)).map(|p| crate::names::tx(&p.name))).unwrap_or_default(), u.alive, u.lat / DEG, u.lon / DEG)),
+        networked: e.comms().networked.contains(&PLAYER_SIDE),
         nets: match e.net_mode() { NetMode::Full => "full", NetMode::Simplified => "simplified", NetMode::Off => "off" },
         delays: match e.comms().delays { OrderDelays::None => "none", OrderDelays::Simplified => "simplified", OrderDelays::Realistic => "realistic" },
         reflexes: e.reflexes_on(PLAYER_SIDE),
@@ -1201,6 +1209,8 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
             Command::SetRoe { unit: id, level: RoeLevel::parse(&k).ok_or_else(|| format!("unknown rules of engagement {k}"))? }
         }
         "jam" => Command::SetJamming { unit: id, on: level.as_deref() == Some("on") },
+        // Lot M30a (point 27.22): one kind of jammer (`launcher` = its kind).
+        "jam_one" => Command::SetJammer { unit: id, kind: launcher.ok_or("kind")?.min(255) as u8, on: level.as_deref() == Some("on") },
         // Lot P7.8: radio silence ("on") or transmit again ("off").
         "radio" => Command::SetRadioSilence { unit: id, on: level.as_deref() == Some("on") },
         "goto" => Command::Goto { unit: id, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG, speed: speed.unwrap_or(f64::INFINITY) },
@@ -1211,6 +1221,13 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
         // Lot M12: replenish from a friendly ship carrying fuel; dip the sonar at a point.
         "replenish" => Command::Replenish { unit: id, tanker: UnitId(target.ok_or("target")?) },
         "dip" => Command::Dip { unit: id, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG },
+        // Point 27.19: blow the bridge nearest to the point (the engine checks the unit stands by it).
+        "demolish_bridge" => {
+            let (la, lo) = (lat.ok_or("lat")? * DEG, lon.ok_or("lon")? * DEG);
+            let net = sim.roads.as_deref().ok_or("no road network")?;
+            let (section, _) = *net.bridges_near(la, lo, storm_core::engine::DEMOLITION_RANGE).first().ok_or("no bridge here")?;
+            Command::DemolishBridge { unit: id, section }
+        }
         "emcon" => {
             let k = level.ok_or("level")?;
             Command::SetEmcon { unit: id, level: storm_core::engine::sense::Emcon::parse(&k).ok_or_else(|| format!("unknown emission state {k}"))? }
@@ -1411,6 +1428,9 @@ pub struct UnitCard {
     roe: String,
     weapons: Vec<WeaponRow>,
     jamming: Option<bool>,
+    /// Lot M30a (point 27.22): each kind of jammer the unit carries (`JAM_RADAR`…) and whether it
+    /// is on, each with its own switch.
+    jammers: Vec<(u8, bool)>,
     damage: Option<DamageView>,
     /// Lot P6.10: protection, fire control, direct-fire weapons and damage of a combat vehicle.
     vehicle: Option<VehicleView>,
@@ -1939,6 +1959,12 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
         let jamming = match (jamming, e.counter_space().lasers.get(&u.id).map(|l| l.on)) {
             (Some(a), Some(b)) => Some(a || b), (a, b) => a.or(b),
         };
+        let jammers: Vec<(u8, bool)> = {
+            use storm_core::engine::{JAM_COMMS, JAM_GNSS, JAM_LASER, JAM_RADAR, JAM_SATCOM};
+            [(JAM_RADAR, e.jammers(u.id).map(|v| v.iter().any(|j| j.on))), (JAM_COMMS, e.comms().jammers.get(&u.id).map(|v| v.iter().any(|j| j.on))),
+             (JAM_GNSS, e.gnss_jammers(u.id).map(|v| v.iter().any(|j| j.on))), (JAM_SATCOM, e.satcom_jammers(u.id).map(|v| v.iter().any(|j| j.on))),
+             (JAM_LASER, e.counter_space().lasers.get(&u.id).map(|l| l.on))].into_iter().filter_map(|(k, on)| on.map(|o| (k, o))).collect()
+        };
         let (category, nations) = base.platforms.get(u.platform as usize).map(|p| (t(storm_data::app6::category_key(p), &[]), p.nations.join(", "))).unwrap_or_default();
         let platform_key = base.platforms.get(u.platform as usize).map(|p| p.key.clone()).unwrap_or_default();
         let hull_kind = base.platforms.get(u.platform as usize).map(|p| {
@@ -1949,7 +1975,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
         let hull_profile = hull_profile(e, &base, u.id);
         Some(UnitCard { platform_key, category, nations, hull_kind, ski_jump, hull_profile, emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
                         kind: kind.into(), fuel: u.fuel, fuel_max, bingo, electric, battery: u.battery, battery_max, task,
-                        roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(), weapons, jamming, damage,
+                        roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(), weapons, jamming, jammers, damage,
                         vehicle: vehicle_view(e, u.id),
                         formation: e.formations().iter().enumerate().find(|(_, f)| f.units.contains(&u.id)).map(|(i, f)| (i as u32, crate::names::tx(&f.name))),
                         comms: comms_view(e, &u, &names, &base), attack: e.attack_of(u.id),
@@ -2173,6 +2199,9 @@ pub struct RosterRow {
     /// (m, negative) and depth of the floor (m, positive); 0 without ocean data or for another unit.
     seabed_limit: f64,
     seabed_floor: f64,
+    /// Lot M30a (point 27.10): deepest depth where the diesels still run (m, negative; 0: none,
+    /// nuclear or another unit), so the "periscope" order of a group matches the unit card.
+    snorkel: f64,
 }
 
 /// The player's units, or those of `ids` (lot P9.3: order of battle, table view, "To do").
@@ -2239,6 +2268,7 @@ pub fn sim_roster(sim: tauri::State<'_, Sim>, ids: Option<Vec<u32>>) -> Result<V
                 ceiling: match u.motion { Motion::Air(i) => e.air_model(i).map_or(0.0, |m| m.ceiling), _ => 0.0 },
                 max_depth: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.max_depth), _ => 0.0 },
                 seabed_limit: seabed.map_or(0.0, |l| l.0), seabed_floor: seabed.map_or(0.0, |l| l.1),
+                snorkel: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.snorkel), _ => 0.0 },
                 fuel: (fuel_max > 0.0).then(|| (u.fuel / fuel_max).clamp(0.0, 1.0)),
                 fuel_low: u.alive && fuel_max > 0.0 && u.fuel <= bingo,
                 electric: electric(e, u),
@@ -2538,6 +2568,9 @@ fn bda_read(e: &Engine, c: &mut BdaCache) {
                 }
             }
             Event::Sunk { t, unit } => { deaths.insert(*unit, t.0); if seen.contains_key(unit) { bump(seen, *unit, 3); } }
+            // Lot M30a (point 27.13): a mine of the player's side that burst under a ship counts
+            // as its fire (a hit; the damage seen follows as for a munition).
+            Event::MineBurst { side, target, .. } if *side == PLAYER_SIDE => bump(seen, *target, 1),
             _ => {}
         }
     }
@@ -3699,6 +3732,10 @@ pub fn sim_bases(sim: tauri::State<'_, Sim>, god: bool) -> Result<Vec<BaseCard>,
 #[derive(serde::Serialize)]
 pub struct OceanProfile {
     month: u32,
+    /// Lot M30a (point 27.14): month of the season's climatology the sonars and the depth reflex
+    /// use, and the sonic layer depth there (m; the near-surface maximum of the sound speed).
+    season_month: u32,
+    layer: Option<f64>,
     /// (depth m, sound speed m/s, temperature °C), surface first; empty on land or off the grid.
     points: Vec<[f64; 3]>,
 }
@@ -3716,7 +3753,9 @@ pub fn ocean_profile(sim: tauri::State<'_, Sim>, lat: f64, lon: f64) -> Result<O
     let c = o.profile(Field::SoundSpeed, month, lat, lon);
     let t = o.profile(Field::Temperature, month, lat, lon);
     let points = c.iter().zip(t.iter().map(Some).chain(std::iter::repeat(None))).map(|(&(d, v), t)| [d, v, t.map_or(f64::NAN, |x| x.1)]).collect();
-    Ok(OceanProfile { month, points })
+    let season_month = storm_core::acoustic::propagation_month(month);
+    let layer = storm_core::acoustic::sonic_layer_depth(&o.profile(Field::SoundSpeed, season_month, lat, lon));
+    Ok(OceanProfile { month, season_month, layer, points })
 }
 
 #[derive(serde::Serialize)]

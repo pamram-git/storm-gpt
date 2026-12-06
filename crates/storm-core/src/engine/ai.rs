@@ -130,7 +130,12 @@ pub struct FuelRates { pub fuel_max: f64, pub per_m: f64, pub loiter: f64 }
 
 /// What one side knows: its own units in full, its picture of the others. The only door from a
 /// commander to the world (E10 I2: an honest AI).
-pub struct SideView<'a> { e: &'a Engine, side: u8 }
+pub struct SideView<'a> {
+    e: &'a Engine,
+    side: u8,
+    /// Point 27.24: missions waiting in the order queue for the units, read once per view.
+    scheduled: std::cell::OnceCell<BTreeMap<UnitId, u32>>,
+}
 
 /// A contact of the side's picture, as the side knows it.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -180,10 +185,11 @@ pub struct SubDepth {
 
 /// An object of a space product for the AI (lot P11.9): product, lat, lon (rad), error (m),
 /// domain bit, platform when identified, delivery time (Unix s).
-pub type SeenBySpace = (u32, f64, f64, f64, u8, Option<u32>, f64);
+/// Lot M30a (point 27.17): the time of the shot comes last (the delivery time before it).
+pub type SeenBySpace = (u32, f64, f64, f64, u8, Option<u32>, f64, f64);
 
 impl<'a> SideView<'a> {
-    pub fn new(e: &'a Engine, side: u8) -> SideView<'a> { SideView { e, side } }
+    pub fn new(e: &'a Engine, side: u8) -> SideView<'a> { SideView { e, side, scheduled: std::cell::OnceCell::new() } }
     pub fn side(&self) -> u8 { self.side }
     pub fn tick(&self) -> Tick { self.e.tick() }
     pub fn seed(&self) -> u64 { self.e.seed() }
@@ -219,8 +225,14 @@ impl<'a> SideView<'a> {
         let scope = self.e.world.resource::<AiScopes>().0.get(&self.side);
         self.e.missions().values().filter(|m| m.side == self.side && scope.is_none_or(|s| s.missions.contains(&m.id))).collect()
     }
-    /// Mission of an own unit.
-    pub fn mission_of(&self, id: UnitId) -> Option<u32> { self.unit(id).and(self.e.mission_of(id)) }
+    /// Mission of an own unit. Point 27.24: a mission the scenario gives it later (`delay_min`)
+    /// counts already (its units were seen free and taken for the commander's own missions).
+    pub fn mission_of(&self, id: UnitId) -> Option<u32> { self.unit(id).and_then(|_| self.e.mission_of(id).or_else(|| self.scheduled.get_or_init(|| self.e.scheduled_missions()).get(&id).copied())) }
+    /// Point 27.24: the side's own setting of an air logistics option (`airlog::NAMES`), set by the
+    /// scenario or the player: 0 none, 1 on, 2 off.
+    pub fn air_logistics_code(&self, k: usize) -> u8 { self.e.air_logistics().codes(self.side, None).get(k).copied().unwrap_or(0) }
+    /// Point 27.24: the side's own setting of an air tactic (`airtactics::NAMES`): 0 none, 1 on, 2 off.
+    pub fn air_tactic_code(&self, k: usize) -> u8 { self.e.air_tactics().sides.get(&self.side).and_then(|a| a.get(k).copied()).unwrap_or(0) }
     /// Whether the chain trigger of a waiting mission of the side can still fire (point 7.4).
     /// Series 1: planning of one of the side's missions (flights, launch threshold, time on target).
     pub fn strike_plan(&self, id: u32) -> super::strikes::StrikePlanning {
@@ -268,7 +280,7 @@ impl<'a> SideView<'a> {
         let m = self.e.sea_model(i).filter(|m| m.submarine)?;
         let ac = self.e.world.resource::<super::sense::Acoustics>();
         let ocean = ac.ocean.identity() != super::motion::NO_OCEAN;
-        let layer = if ocean { crate::acoustic::sonic_layer_depth(&ac.ocean.profile(u.lat, u.lon, crate::acoustic::month_of(self.e.now_unix()))) } else { None };
+        let layer = if ocean { crate::acoustic::sonic_layer_depth(&ac.ocean.profile(u.lat, u.lon, crate::acoustic::propagation_month(crate::acoustic::month_of(self.e.now_unix())))) } else { None };
         let has = |st: Store| m.plants.iter().any(|p| p.store == st);
         let diesel = has(Store::Fuel) && !has(Store::Unlimited) && m.battery_max > 0.0 && u.aip <= 0.0 && u.fuel > 0.0;
         Some(SubDepth { max_depth: m.max_depth, snorkel: m.snorkel, seabed: self.e.seabed_limit(id), ocean, layer,
@@ -307,8 +319,14 @@ impl<'a> SideView<'a> {
         let at = |la: f64, lo: f64, ground: f64, air: f64| super::gnss::jam_intensity(super::motion::distance(la, lo, lat, lon), if airborne { air } else { ground });
         // Zones of the scenario are fixed: known from the start, before the first check.
         let zones = g.zones.iter().map(|z| at(z.lat, z.lon, z.range_ground, z.range_air));
-        let jammers = g.active.iter().filter(|s| s.unit.is_some_and(|u| self.e.unit(u).is_some_and(|x| x.side == self.side)
-            || pic.is_some_and(|p| p.track_of(u).is_some_and(|t| t.hits >= 3)))).map(|s| at(s.lat, s.lon, s.range_ground, s.range_air));
+        // Lot M30a (point 27.17): an enemy jammer where the side's track puts it (it was its true
+        // position); its own jammers where they are.
+        let jammers = g.active.iter().filter_map(|s| {
+            let u = s.unit?;
+            if self.e.unit(u).is_some_and(|x| x.side == self.side) { return Some(at(s.lat, s.lon, s.range_ground, s.range_air)); }
+            let t = pic.and_then(|p| p.track_of(u)).filter(|t| t.hits >= 3)?;
+            Some(at(t.lat, t.lon, s.range_ground, s.range_air))
+        });
         zones.chain(jammers).fold(0.0, f64::max)
     }
     /// Satellite communications jammers of an own unit (lot P11.6.h): whether one is on, and the
@@ -317,6 +335,23 @@ impl<'a> SideView<'a> {
         self.unit(id)?;
         let v = self.e.satcom_jammers(id)?;
         Some((v.iter().any(|j| j.on), v.iter().map(|j| j.range).fold(0.0, f64::max)))
+    }
+    /// Lot M30a (point 27.22): radar jammers of an own unit: whether one is on.
+    pub fn radar_jammer(&self, id: UnitId) -> Option<bool> {
+        self.unit(id)?;
+        let v = self.e.world.resource::<super::sense::Jammers>().0.get(&id)?;
+        (!v.is_empty()).then(|| v.iter().any(|j| j.on))
+    }
+    /// Lot M30a (point 27.22): communications jammers of an own unit: whether one is on.
+    pub fn comm_jammer(&self, id: UnitId) -> Option<bool> {
+        self.unit(id)?;
+        let v = self.e.world.resource::<super::comms::Comms>().jammers.get(&id)?;
+        (!v.is_empty()).then(|| v.iter().any(|j| j.on))
+    }
+    /// Lot M30a (point 27.17): dazzling laser of an own unit: whether it is on.
+    pub fn laser(&self, id: UnitId) -> Option<bool> {
+        self.unit(id)?;
+        self.e.counter_space().lasers.get(&id).map(|l| l.on)
     }
     /// Whether an own drone is steered by satellite (lot P11.6.h).
     pub fn sat_drone(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.satcom_jam().drones.contains_key(&id) }
@@ -368,7 +403,7 @@ impl<'a> SideView<'a> {
         for p in self.e.space_products(Some(self.side)).into_iter().filter(|p| p.ready > since && p.ready <= now) {
             for o in &p.objects {
                 let platform = (o.class == super::sense::Class::Identified).then_some(o.platform);
-                out.push((p.id, o.lat, o.lon, o.error, o.domain, platform, p.ready));
+                out.push((p.id, o.lat, o.lon, o.error, o.domain, platform, p.ready, p.shot));
             }
         }
         out
@@ -465,6 +500,14 @@ impl<'a> SideView<'a> {
         self.e.world.resource::<super::sense::Fits>().0.get(&id).is_some_and(|v| v.iter().any(|f| models.get(f.model as usize)
             .is_some_and(|m| matches!(m.kind, super::sense::SensorKind::MineHunting | super::sense::SensorKind::SideScan))))
     }
+    /// Lot M30a (point 27.12): whether an own ship can clear mines (a mine-hunting sonar: the
+    /// engine neutralises only with it; a side-scan vehicle only finds them).
+    pub fn mine_neutraliser(&self, id: UnitId) -> bool {
+        if self.unit(id).is_none() { return false; }
+        let models = &self.e.world.resource::<super::sense::SensorModels>().0;
+        self.e.world.resource::<super::sense::Fits>().0.get(&id).is_some_and(|v| v.iter().any(|f| models.get(f.model as usize)
+            .is_some_and(|m| m.kind == super::sense::SensorKind::MineHunting)))
+    }
     /// Whether an own aircraft carries a dipping sonar (lot M12).
     pub fn dipping_sonar(&self, id: UnitId) -> bool {
         if !self.unit(id).is_some_and(|u| matches!(u.motion, Motion::Air(_))) { return false; }
@@ -475,12 +518,16 @@ impl<'a> SideView<'a> {
     pub fn known_mines(&self) -> Vec<(u32, f64, f64)> {
         self.e.naval_ops().mines.values().filter(|m| m.side != self.side && m.known & (1 << self.side) != 0).map(|m| (m.id, m.lat, m.lon)).collect()
     }
-    /// Mines that fired at the side's ships since `since`: (tick, lat, lon of the ship hit).
+    /// Mines that fired at the side's ships since `since`: (tick, lat, lon of the burst). Lot
+    /// M30a (point 27.13): the point of the burst (it was the ship's position when the AI looked,
+    /// possibly kilometres on); the ship's position for a log saved before the bursts were logged.
     pub fn mine_hits_since(&self, since: Tick) -> Vec<(Tick, f64, f64)> {
+        use super::weapons::Event;
         let log = &self.e.world.resource::<super::weapons::EngageLog>().0;
-        let mut out: Vec<(Tick, f64, f64)> = log.iter().rev().take_while(|ev| !matches!(ev, super::weapons::Event::MineFired { t, .. } if *t < since))
-            .filter_map(|ev| match *ev {
-                super::weapons::Event::MineFired { t, target, .. } => self.unit(target).map(|u| (t, u.lat, u.lon)),
+        let recent: Vec<&Event> = log.iter().rev().take_while(|ev| !matches!(ev, Event::MineFired { t, .. } | Event::MineBurst { t, .. } if *t < since)).collect();
+        let burst: BTreeMap<u32, (f64, f64)> = recent.iter().filter_map(|ev| match **ev { Event::MineBurst { mine, lat, lon, .. } => Some((mine, (lat, lon))), _ => None }).collect();
+        let mut out: Vec<(Tick, f64, f64)> = recent.iter().filter_map(|ev| match **ev {
+                Event::MineFired { t, mine, target, .. } => self.unit(target).map(|u| { let (la, lo) = burst.get(&mine).copied().unwrap_or((u.lat, u.lon)); (t, la, lo) }),
                 _ => None,
             }).collect();
         out.reverse();

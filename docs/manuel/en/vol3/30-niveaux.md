@@ -52,11 +52,11 @@ Example: two sectors of value 10. “Port” is to be held; the enemy there is e
 
 The best-scoring sector becomes the **main effort**; the next one, the **secondary effort**. The main effort drives the whole operational level: that is where the manoeuvre formations, the main-effort combat air patrol, the strikes, the long-range launchers, the escort and the airborne early warning go.
 
-The secondary effort is designated and kept in the plan, but in the current version **it does not direct any mission**: sectors other than the main effort receive only their permanent missions (garrisons, patrols over defended zones, reconnaissance, naval patrols, minefields).
+The secondary effort is designated and kept in the plan. It directs the **reconnaissance**: the land sectors of the main and secondary efforts always have their reconnaissance aircraft, the others only when the side's sensors do not cover them (2.9). Sectors other than the main effort otherwise receive their permanent missions (garrisons, patrols over defended zones, naval patrols, minefields).
 
 ### 3.2.4 The reserve
 
-The theatre plan keeps a share of the manoeuvre forces in **reserve**. The share comes from the doctrine (20 % NATO, 30 % Russian), multiplied according to the profile (×0.4 aggressive, ×1.5 cautious), capped at 60 %. It is applied at the operational level (3.3.3): these are the manoeuvre formations furthest from the main effort. They receive no mission; they stay where they are and defend themselves through their reflexes. The reserve is never committed against a threat: it moves only if the number of manoeuvre formations falls to the point where its share decreases (volume 2, 4.6.5).
+The theatre plan keeps a share of the manoeuvre forces in **reserve**. The share comes from the doctrine (20 % NATO, 30 % Russian), multiplied according to the profile (×0.4 aggressive, ×1.5 cautious), capped at 60 %. It is applied at the operational level (3.3.3): these are the manoeuvre formations furthest from the main effort. With the doctrine's manoeuvre (`maneuver_reserve`, both doctrines shipped), it waits behind the effort and is committed once, its reason logged: to plug a defended zone (enemy inside the zone, an enemy stronger than the side's forces within 5 km of its edge, garrison halved or falling back), otherwise to exploit success (volume 2, 4.6.5).
 
 ### 3.2.5 Inertia
 
@@ -69,7 +69,7 @@ A commander that changed its effort with every variation in its estimates would 
 | Methodical | 0.1 | 10 % |
 | Opportunist | 0.15 | 15 % |
 
-When inertia holds the plan back, the log records it: “Main effort kept on {0} despite {1} (score {2} against {3}, profile inertia).” Inertia applies only within the same phase and only if the current effort is among the sectors compared.
+Every review of the plan is logged, including when the effort does not change: “Main effort kept on {0}.” (or, on a surprise, the form naming the sector where the enemy grows). When inertia holds the plan back, the log records it: “Main effort kept on {0} despite {1} (score {2} against {3}, profile inertia).” Inertia applies only within the same phase and only if the current effort is among the sectors compared.
 
 ### 3.2.6 Replanning on a surprise
 
@@ -110,7 +110,7 @@ Each type of sector is translated into missions by **methods** that the doctrine
 | 1 | **Defence** (or **delaying action**) by each garrison | formation that was in a defensive land sector at the taking of command | the formation | volume 2, 4.6.3 and 4.6.4 |
 | 2 | **Attack** or **defence** of the main effort by each committed manoeuvre formation | land main effort; attack if the force ratio allows | the formation | volume 2, 4.6.5 |
 | 3 | **Combat air patrol** over the main effort | always | doctrine (2 aircraft) | volume 2, 2.7.2 |
-| 4 | **Suppression of defences** | known targets in the effort, doctrine that requires it, threat against aircraft at the centre of the sector | doctrine (2) | ditto |
+| 4 | **Suppression of defences** | known targets in the effort, doctrine that requires it, a known or assumed air defence (not an aircraft) reaching the centre of the sector at 5 km at least | doctrine (2) | ditto |
 | 5 | **Strike** | known surface or ground targets in the effort (zone enlarged by 20 km) | doctrine (4) | ditto |
 | 6 | **Long-range launchers** | free ships, submarines and land units whose weapons reach the effort | 4 at most, the nearest | ditto |
 | 7 | **Escort** | a strike exists and the adversary has known aircraft | doctrine (2) | ditto |
@@ -128,8 +128,8 @@ In summary, the methods by objective type:
 | Hold | garrison in defence (and Russian delaying action); if it is the main effort, manoeuvre formations in defence, combat air patrol, strikes on the known enemy in the zone; reconnaissance; NATO combat air patrol if it is threatened from the air |
 | Take | if it is the main effort: attack by the manoeuvre formations when the force ratio allows, strikes, suppression, launchers, escort; reconnaissance |
 | Deny (sea) | surface patrol, or anti-submarine patrol if the objective targets submarines; defensive minefield with a channel; NATO combat air patrol if threatened |
-| Destroy | if it is the main effort: strikes, suppression, launchers, escort; offensive minelaying if it is at sea and escalation allows; reconnaissance |
-| Protect | like a mobile defended zone around the protected units: naval patrol, NATO combat air patrol, reconnaissance |
+| Destroy | if it is the main effort: strikes, suppression, launchers, escort (against the surface if the zone is at sea, the ground if ashore, both when the side's map does not tell); offensive minelaying if it is at sea and escalation allows; reconnaissance if ashore |
+| Protect | like a mobile defended zone around the protected units, in their own domains only: naval patrol for ships, reconnaissance and defence for land units, NATO combat air patrol |
 
 ### 3.3.3 Choice of units
 
@@ -140,7 +140,7 @@ The commander has only its **free** units at its disposal:
 - not already in one of its current or pending missions;
 - not reserved for a naval task.
 
-On land, it uses only **whole formations** of which no vehicle is in a scenario mission or a naval task. It classifies them once and for all, at the first cycle, into garrisons and manoeuvre formations. Among the manoeuvre formations, sorted by distance from the main effort, it keeps the furthest in reserve: their number is the reserve share multiplied by the number of manoeuvre formations, rounded, and at least one if the share reaches 20 % (no reserve with a single manoeuvre formation).
+On land, it uses only **whole formations** of which no vehicle is in a scenario mission (even one it gets only after its `delay_min`) or a naval task; a land unit attached to no formation counts as a formation of its own, except a fixed or support unit (artillery, launchers, air defence). It classifies them once and for all, at the first cycle, into garrisons and manoeuvre formations. Among the manoeuvre formations, sorted by distance from the main effort, it keeps the furthest in reserve: their number is the reserve share multiplied by the number of manoeuvre formations, rounded, and at least one if the share reaches 20 % (no reserve with a single manoeuvre formation).
 
 In the air and at sea, it chooses, for each mission, **the units of the right role nearest to the zone**:
 

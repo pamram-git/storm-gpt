@@ -218,7 +218,8 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                 if !mine(*unit) { continue; }
                 (*at, true, "logistique", t("log.replenished", &[&unit_name(*unit), &format!("{:.0}", kg / 1000.0), &unit_name(*tanker)]))
             }
-            Event::Arrival { .. } | Event::LockLost { .. } => continue,
+            // Lot M30a: the burst point of a mine is told by `MineFired`.
+            Event::Arrival { .. } | Event::LockLost { .. } | Event::MineBurst { .. } => continue,
         };
         out.push(Line { tick: at.0, text, own, kind });
     }

@@ -15,8 +15,9 @@
 //! - **Cyber** (Veteran: one operation at a time, Expert: every team), every 5 min, never twice on
 //!   the same target within 24 h, only operations at or under its allowed level: radar
 //!   neutralisation on an enemy air defence near its strike or SEAD zones, command jamming on an
-//!   enemy command post, network cut on an enemy unit in contact, reconnaissance on an enemy not
-//!   seen for an hour.
+//!   enemy command post, base paralysis on an installation of an enemy air base while enemy
+//!   aircraft are known (level 3), satellite products on an enemy ground station (point 27.18),
+//!   network cut on an enemy unit in contact, reconnaissance on an enemy not seen for an hour.
 //! - **Posture**: reinforced after a detected intrusion in the last 6 h, maximum at Expert after
 //!   two, back to normal after 12 h without.
 //!
@@ -106,8 +107,13 @@ fn cyber(view: &SideView, difficulty: Difficulty, th: &mut Thought) {
     let near_zone = |c: &storm_core::engine::ai::ContactView| zones.iter().any(|z| distance(c.lat, c.lon, z.0, z.1) <= STRIKE_RADIUS);
     let in_contact = |c: &storm_core::engine::ai::ContactView| ours.iter().any(|u| distance(u.lat, u.lon, c.lat, c.lon) <= CONTACT_RADIUS);
     let stale = |c: &storm_core::engine::ai::ContactView| (view.tick().0.saturating_sub(c.last.0)) as f64 * TICK_S > 3600.0;
-    let plans: [(u8, u8, &Pick); 4] = [
-        (3, 2, &near_zone), (2, 2, &|_: &storm_core::engine::ai::ContactView| true), (1, 2, &in_contact), (0, 1, &stale),
+    // Point 27.18: base paralysis on an enemy air base (installation of the base) while enemy
+    // aircraft are known, satellite products on an enemy ground station (both were never used).
+    let enemy_air = contacts.iter().any(|c| c.domain == storm_core::engine::sense::AIR);
+    let air_base = |_: &storm_core::engine::ai::ContactView| enemy_air;
+    let any = |_: &storm_core::engine::ai::ContactView| true;
+    let plans: [(u8, u8, &Pick); 6] = [
+        (3, 2, &near_zone), (2, 2, &any), (4, 3, &air_base), (5, 2, &any), (1, 2, &in_contact), (0, 1, &stale),
     ];
     for (kind, need, pick) in plans {
         if free == 0 { break; }

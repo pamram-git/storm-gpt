@@ -80,7 +80,6 @@ Contre l'OTAN, attendez-vous à voir arriver la suppression des défenses **avan
 
 | Réglage | Effet en jeu | OTAN | Russie |
 |---|---|---|---|
-| Nom de la doctrine `name` | Nom de la doctrine. Il n'est pas lu par l'IA : le journal nomme la doctrine d'après le choix du scénario (« doctrine OTAN », « doctrine Russie ») | OTAN | Russie |
 | Réserve `reserve` | Part des formations terrestres libres (hors garnisons) gardée en réserve au lieu d'être engagée sur l'effort principal. Le nombre de formations en réserve est arrondi ; avec au moins deux formations libres et une part d'au moins 0,2, il y en a au moins une. Une formation en réserve ne reçoit pas de mission | 0,2 | 0,3 |
 | Rapport de forces d'attaque `attack_ratio` | Rapport minimal entre la puissance amie (déjà dans le secteur, plus les formations qu'on engagerait) et la puissance ennemie estimée (au moins 0,5) pour lancer une attaque sur un objectif offensif. En dessous, l'attaque est différée et le journal le dit une fois | 2,0 | 3,0 |
 | Action retardatrice en avant `delay_ahead_km` | Distance à laquelle la première garnison d'un secteur défensif menacé va freiner l'ennemi, vers l'unité terrestre ennemie connue la plus proche. Le point de freinage n'est jamais au-delà de la moitié de la distance à cet ennemi ; la mission se replie sur le centre du secteur. Ne joue que si le secteur compte au moins deux garnisons. 0 : la garnison tient la zone elle-même | 0 | 10 |
@@ -104,7 +103,7 @@ Avec un profil agressif, la part de réserve tombe sous 0,2 : la règle « au mo
 
 Les garnisons sont fixées une fois pour toutes à la prise de commandement : toute formation dont le centre se trouve dans un secteur défensif terrestre (ou à moins de 5 km de son bord) le défend, dans un rayon de 3 km au plus autour de son centre. Les autres formations manœuvrent vers l'effort principal ou restent en réserve. Ces règles, communes aux deux doctrines, sont décrites au volume 2 (4.6).
 
-L'IA ne planifie au sol que des **formations** : une unité terrestre isolée, rattachée à aucune formation du scénario, ne reçoit pas de mission terrestre de l'IA (elle garde ses réflexes et peut être employée par l'artillerie ou la contre-batterie).
+L'IA planifie au sol par **formations**. Une unité terrestre isolée, rattachée à aucune formation du scénario, est traitée comme une formation à elle seule (garnison, effort ou réserve, nommée « #numéro » au journal), sauf une unité fixe ou d'appui (artillerie, lanceurs à longue portée, défense aérienne), laissée à l'artillerie et aux frappes.
 
 ## 6.4 Missions aériennes
 
@@ -112,7 +111,7 @@ L'IA ne planifie au sol que des **formations** : une unité terrestre isolée, r
 |---|---|---|---|
 | Suppression d'abord `sead_first` | Une suppression des défenses aériennes est ajoutée à la frappe de l'effort principal lorsqu'une défense sol-air connue ou présumée couvre le centre du secteur | oui | non |
 | Escorter les frappes `escort_strikes` | Une escorte de chasse accompagne la frappe dès qu'un avion ennemi est connu (n'importe où sur le théâtre). Avec un profil prudent ou méthodique, la frappe attend d'avoir assez de chasseurs libres pour la patrouille **et** l'escorte | oui | oui |
-| Patrouilles sur les zones défendues `cap_defended` | Une patrouille de chasse au-dessus de chaque secteur défensif autre que l'effort principal, dès qu'un avion ennemi est connu, ou qu'une unité ennemie armée contre les navires est connue à moins de 300 km du secteur | oui | non |
+| Patrouilles sur les zones défendues `cap_defended` | Une patrouille de chasse au-dessus de chaque secteur défensif autre que l'effort principal, dès qu'un avion ennemi, ou une unité ennemie armée contre les navires, est connu à moins de 300 km du secteur | oui | non |
 | Avions par patrouille `cap_size` | Taille des patrouilles de chasse (effort principal et zones défendues) ; entre aussi dans le calcul des chasseurs nécessaires avant une frappe escortée | 2 | 2 |
 | Avions par frappe `strike_size` | Taille de la frappe de l'effort principal (un avion de plus si la zone est en plein brouillage GNSS et que la frappe emporte des armes guidées par satellite) | 4 | 4 |
 | Avions par escorte `escort_size` | Taille de l'escorte ; entre aussi dans le calcul des chasseurs nécessaires | 2 | 2 |
@@ -154,7 +153,7 @@ Le fonctionnement des patrouilles, du seuil de départ, des groupes de coordinat
 
 ## 6.6 Tactiques aériennes des équipages
 
-Ces quatre réglages commandent des comportements automatiques des équipages, décrits au volume 2 (2.5). Ils sont actifs par défaut pour tous les camps. La doctrine ne peut que les **désactiver** pour son camp ; aucune des deux doctrines livrées ne le fait.
+Ces quatre réglages commandent des comportements automatiques des équipages, décrits au volume 2 (2.5). Ils sont actifs par défaut pour tous les camps. Les deux doctrines livrées les écrivent, tous à `true`, pour qu'on les voie ; une doctrine ne peut que les **désactiver** pour son camp.
 
 | Réglage | Effet en jeu | OTAN | Russie |
 |---|---|---|---|
@@ -166,7 +165,7 @@ Ces quatre réglages commandent des comportements automatiques des équipages, d
 Si une doctrine désactivait l'un d'eux, l'IA l'écrirait au journal à sa prise de commandement : « Doctrine du camp : comportement aérien « {0} » désactivé. »
 
 :::attention
-Dans un scénario, les mêmes réglages s'appellent `crank`, `notch`, `emcon` et `profile` (table `[[air_tactics]]`, chapitre 8) : deux d'entre eux portent un nom différent de celui de la doctrine.
+Dans un scénario, les mêmes réglages s'appellent `crank`, `notch`, `emcon` et `profile` (table `[[air_tactics]]`, chapitre 8). Les deux noms sont acceptés des deux côtés : `emcon` et `profile` dans une doctrine, `emcon_threat` et `attack_profile` dans un scénario.
 :::
 
 ## 6.7 Logistique aérienne
@@ -181,7 +180,7 @@ Ces réglages commandent les automatismes des escadrons décrits au volume 2 (2.
 | Relève par la base `relief_pool` | Une patrouille continue qui n'a plus de réserve emprunte un avion du même type, sans mission, sur la même base. Diffère du défaut : ordre envoyé au départ (« logistique aérienne « relève par les aéronefs de la base » activée ») | oui | oui |
 
 :::attention
-Les deux doctrines activent les patrouilles continues et la relève par la base. Ces deux ordres partent à la première seconde de commandement, **après** les réglages de départ du scénario : un scénario qui désactive `relief` ou `relief_pool` pour un camp confié à l'IA voit ce réglage remplacé par celui de la doctrine. Pour l'imposer, réglez-le mission par mission (chapitre 8, 8.5).
+Les deux doctrines activent les patrouilles continues et la relève par la base. Un réglage de départ du scénario pour le camp (`[[air_logistics]]`, `[[air_tactics]]`) l'emporte sur la doctrine : l'IA ne le change pas, et l'écrit au journal quand sa doctrine le réglerait autrement (« Réglage du scénario conservé pour le camp : « {0} » »). Le nombre d'avions du guet aérien et des hippodromes suit alors le réglage du camp. Les noms des tables du scénario sont aussi acceptés dans une doctrine : `loadout` pour `auto_loadout`, `relief` ou `continuous` pour `continuous_cap`, `aar` ou `refuel` pour `air_refuel`.
 :::
 
 ## 6.8 Guet aérien et ravitailleurs
@@ -271,13 +270,9 @@ Tous les réglages des deux doctrines sont lus par l'IA, mais plusieurs n'ont, a
 
 | Réglage | Situation | Conséquence |
 |---|---|---|
-| `name` | jamais lu | le journal nomme la doctrine d'après le choix du scénario |
-| `aar_far_km` | ne sert que sans planification des ravitailleurs ; les deux doctrines la gardent active | sans effet |
-| `strike_after_sead_min`, `sead_size` (Russie) | ne servent qu'avec une suppression ; la doctrine russe n'en prévoit pas | sans effet en doctrine russe |
+| `aar_far_km` | ne sert que sans planification des ravitailleurs (`tanker_planning = false`) ; les deux doctrines la gardent active, et le commentaire du fichier le dit | sans effet |
+| `strike_after_sead_min`, `sead_size` (Russie) | ne servent qu'avec une suppression ; la doctrine russe n'en prévoit pas (commentaire du fichier) | sans effet en doctrine russe |
 | `auto_loadout`, `air_refuel` | égaux au réglage par défaut du moteur : aucun ordre n'est envoyé au départ | `air_refuel` garde un effet : sans lui, pas d'hippodrome planifié ; `auto_loadout` n'agirait que s'il était désactivé |
-| `crank`, `notch`, `emcon_threat`, `attack_profile` | absents des deux doctrines, donc actifs par défaut ; la doctrine ne peut que les désactiver | sans effet tant qu'aucune doctrine ne les désactive |
-| `emcon_threat`, `attack_profile` | portent dans les scénarios les noms `emcon` et `profile` | risque de confusion |
-| `continuous_cap`, `air_refuel`, `auto_loadout` | s'appellent `relief`, `aar`, `loadout` dans la table `[[air_logistics]]` d'un scénario, et `continuous`, `refuel`, `auto_loadout` dans une mission | risque de confusion |
-| `continuous_cap` | son nom évoque les seules patrouilles de chasse, mais il règle aussi le guet aérien et les hippodromes de ravitaillement, et double la taille des missions de guet | effet plus large que le nom |
-| `cap_defended` (OTAN) | la condition « avion ennemi connu » vaut n'importe où sur le théâtre, pas seulement près de la zone défendue | dès le premier avion ennemi repéré, chaque zone défendue reçoit sa patrouille |
-| `continuous_cap`, `relief_pool` | appliqués après les réglages de départ du scénario | remplacent un `relief = false` ou `relief_pool = false` de camp (6.7) |
+| `continuous_cap` | une seule option du moteur (`relief`) pour les patrouilles, le guet aérien et les hippodromes de ravitaillement ; double la taille des missions de guet | effet plus large que le nom, dit par le commentaire du fichier |
+
+Depuis le lot M30 (registre 27.24-27.25) : la clé `name` n'existe plus (un fichier qui la garde est refusé) ; les quatre tactiques aériennes sont écrites dans les deux fichiers ; les noms des scénarios sont acceptés dans les doctrines et inversement ; `cap_defended` ne réagit qu'aux avions et navires ennemis à moins de 300 km de la zone ; les réglages de départ du scénario pour le camp ne sont plus remplacés par la doctrine.

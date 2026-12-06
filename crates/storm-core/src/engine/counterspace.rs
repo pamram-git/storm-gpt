@@ -122,7 +122,9 @@ impl CounterSpace {
 impl Engine {
     pub fn counter_space(&self) -> &CounterSpace { self.world.resource::<CounterSpace>() }
     pub fn fit_asat(&mut self, unit: UnitId, ceiling: f64) { self.world.resource_mut::<CounterSpace>().asats.insert(unit, AsatLauncher { ceiling, rounds: 1 }); }
-    pub fn fit_laser(&mut self, unit: UnitId, ceiling: f64) { self.world.resource_mut::<CounterSpace>().lasers.insert(unit, Laser { ceiling, on: true }); }
+    /// Lot M30a (point 27.17): fitted switched off, like the jammers (the "Jamming" button or the
+    /// scenario switch it on; it was on from the start).
+    pub fn fit_laser(&mut self, unit: UnitId, ceiling: f64) { self.world.resource_mut::<CounterSpace>().lasers.insert(unit, Laser { ceiling, on: false }); }
     pub fn add_ground_station(&mut self, unit: UnitId, side: u8) { self.world.resource_mut::<CounterSpace>().stations.insert(unit, side); }
     /// Rule "space weapons" of a side (scenario or command `SetSpaceRoe`).
     pub fn set_space_roe(&mut self, side: u8, roe: SpaceRoe) { self.world.resource_mut::<CounterSpace>().roe.insert(side, roe); }

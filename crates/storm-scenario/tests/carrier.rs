@@ -53,7 +53,10 @@ fn the_air_wing_is_launched_by_the_catapults_and_recovered_on_the_deck() {
     e.run_until(Tick(100 * 150 * 60));
     let d = &e.decks().decks[&cdg];
     assert!(d.recoveries >= 4 && d.open, "{d:?}");
-    assert!(e.units().iter().all(|u| u.alive), "no aircraft lost");
+    // No aircraft lost to the deck (fuel, recovery): point 27.19, the patrol in weapons tight now
+    // engages the identified Su-30s of the scenario, so a unit may be shot down, never otherwise.
+    let shot = |id: UnitId| e.engagements().iter().any(|ev| matches!(ev, storm_core::engine::weapons::Event::Arrival { target, .. } if *target == id));
+    assert!(e.units().iter().all(|u| u.alive || shot(u.id)), "no aircraft lost to the deck");
 }
 
 #[test]

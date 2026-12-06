@@ -34,7 +34,7 @@ A mine is an object laid on the bottom (ground mine) or held in mid-water by its
 **Setting**: map radial menu. The card shows “Mines to lay: {0} mines”; the map draws the zone (“minelaying”). The notification confirms “{0} mines to lay within {1} km”.
 **AI**: the AI lays defensive and offensive fields (3.7).
 **Log**: “{0} lays a mine” for each mine laid.
-**Limits**: the order is refused if the bottom at the centre of the zone does not suit the mine. If the zone contains few places at the right depth, the unit may circle there for a long time without laying. No mine is laid in a channel of its own side (3.5.5). Minelaying does not count as an act of escalation for geopolitics.
+**Limits**: the order is refused if the bottom at the centre of the zone does not suit the mine. If the zone contains few places at the right depth, the unit may circle there for a long time without laying. No mine is laid in a channel of its own side (3.5.5). With geopolitics, minelaying counts as an act at the mine's place (level 2 outside the adversary's territory, 3 in its waters), once per layer and per second (lot M30a).
 :::
 
 :::conseil
@@ -192,7 +192,7 @@ The mines concerned do not need to be known; only armed mines of other sides are
 
 Game values and estimates.
 **Setting**: depth and route of the vehicle. There is no “survey” order: draw parallel routes above the zone.
-**AI**: the AI may send a side-scan sonar vehicle to a zone to be cleared (3.7).
+**AI**: the AI does not send side-scan sonar vehicles to clear mines (they do not neutralise): only its minehunters (3.7).
 **Log**: “{0} detects a mine with its side-scan sonar”.
 **Limits**: moored mines are not seen (left to the minehunters). The bottom is always treated as sand for lack of data on seabed type: muddy, gravel or rocky bottoms (provided for by the model, 80 %, 70 % and 45 % respectively) are not yet used. A vehicle on the surface surveys nothing. A vehicle does not neutralise the mines it finds.
 :::
@@ -213,5 +213,4 @@ A ship that strikes a mine reveals that there is a field. The side hit does not 
 - No separate neutralisation vehicles (the neutralisation time sums up the operation).
 - No false alarms and no mine-like objects on the bottom.
 - The nature of the bottom is not yet used (sand everywhere); bottom depth comes from a 0.25° grid.
-- Minelaying does not count for geopolitical escalation, even in adversary waters.
 - The counter, mooring and own-side risk options and the channels cannot be edited in the interface.

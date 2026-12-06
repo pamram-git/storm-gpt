@@ -366,7 +366,7 @@ impl Engine {
                 if h == Held::default() { sh.0.remove(&id); } else { sh.0.insert(id, h); }
             }
             let seabed = self.seabed_limit(id);
-            let layer = if ocean { crate::acoustic::sonic_layer_depth(&self.world.resource::<sense::Acoustics>().ocean.profile(u.lat, u.lon, month)) } else { None };
+            let layer = if ocean { crate::acoustic::sonic_layer_depth(&self.world.resource::<sense::Acoustics>().ocean.profile(u.lat, u.lon, crate::acoustic::propagation_month(month))) } else { None };
             let inputs = Inputs { max_depth: b.max_depth, snorkel: b.snorkel, floor: seabed.map(|s| s.0), ocean, layer, battery: b.battery, diesel: b.diesel,
                                   snorkelling: state.is_some_and(|s| s.reason == Reason::Snorkel), launch: self.sub_launch(id), asw, surface, comms, patrol };
             let (depth, reason, cut) = choose(&inputs);

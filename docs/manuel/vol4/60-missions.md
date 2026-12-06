@@ -382,7 +382,7 @@ Cinq clés règlent, pour une seule mission, les comportements de logistique aé
 | `relief_pool` | booléen | une patrouille continue sans avion de réserve prélève un avion du même type, sans mission, sur la même base |
 | `loadout` | chaîne | configuration publiée imposée aux avions de la mission, par sa clé ou une partie de son nom |
 
-`loadout` cherche la configuration parmi celles des plateformes des avions de la mission, sans tenir compte des majuscules ; les avions dont la plateforme ne l'a pas gardent leur choix. Si aucun avion de la mission n'a de configuration correspondante, le chargement échoue. L'éditeur règle ces clés dans la rubrique Logistique aérienne de la mission, sauf `relief_pool`, qui ne s'écrit que dans le fichier.
+`loadout` cherche la configuration parmi celles des plateformes des avions de la mission, sans tenir compte des majuscules ; les avions dont la plateforme ne l'a pas gardent leur choix. Si aucun avion de la mission n'a de configuration correspondante, le chargement échoue. L'éditeur règle ces clés dans la rubrique Logistique aérienne de la mission, sauf `relief_pool`, qui ne s'écrit que dans le fichier. `relief` ou `continuous_cap` sont acceptés pour `continuous`, `aar` ou `air_refuel` pour `refuel` (noms du camp et des doctrines).
 
 ```toml
 # (extrait)

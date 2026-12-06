@@ -38,6 +38,16 @@ pub struct Estimate {
 /// Fastest a target of a domain may have moved since it was seen (m/s), for remembered enemies.
 fn drift(domain: u8) -> f64 { match domain { AIR => 250.0, SURFACE => 10.0, SUBSURFACE => 6.0, LAND => 8.0, _ => 10.0 } }
 
+/// Point 27.23: a contact found again is taken for a lost one within this distance at most (m, H),
+/// whatever the time since it was lost.
+pub const RELINK_MAX: f64 = 20_000.0;
+
+/// How far from where it was lost a remembered enemy may be found again: both position errors
+/// plus how far it may have gone since, at most `RELINK_MAX`.
+fn relink_radius(e: &Estimate, error: f64, t: Tick) -> f64 {
+    (e.error + error + drift(e.domain) * (t.0.saturating_sub(e.seen.0)) as f64 * TICK_S).min(RELINK_MAX)
+}
+
 /// Remembered enemies are dropped after this long (s): aircraft sooner.
 fn forget_after(domain: u8) -> f64 { if domain == AIR { 1800.0 } else { 6.0 * 3600.0 } }
 
@@ -66,20 +76,34 @@ pub struct Memory { pub enemies: BTreeMap<u32, Estimate> }
 
 impl Memory {
     /// Refresh from the picture: live contacts replace their memory, lost ones stay until stale.
-    pub fn update(&mut self, view: &SideView) {
+    /// Returns the lost contacts found again under a new number (old, new), point 27.23.
+    pub fn update(&mut self, view: &SideView) -> Vec<(u32, u32)> {
         let t = view.tick();
         for e in self.enemies.values_mut() { e.live = false; }
-        for c in view.contacts() {
+        let contacts = view.contacts();
+        let now: std::collections::BTreeSet<u32> = contacts.iter().filter(|c| c.solved).map(|c| c.contact).collect();
+        let mut relinked = Vec::new();
+        for c in contacts {
             if !c.solved { continue; }
             // A contact seen where intelligence put an enemy of its domain replaces that estimate.
             if !self.enemies.contains_key(&c.contact) {
                 let hit = self.enemies.iter().filter(|(k, e)| **k >= INTEL_CONTACTS && e.domain == c.domain && dist(e.lat, e.lon, c.lat, c.lon) <= e.error + 5_000.0)
                     .map(|(k, _)| *k).next();
                 if let Some(k) = hit { self.enemies.remove(&k); }
+                // Point 27.23: a contact the picture lost, found again under a new number, is the
+                // same enemy (it counted twice for up to 6 h): the nearest remembered enemy of the
+                // domain (and type, when both are known) it may have reached since it was lost.
+                let lost = self.enemies.iter().filter(|(k, e)| **k < INTEL_CONTACTS && !now.contains(k) && e.domain == c.domain
+                        && (e.platform.is_none() || c.platform.is_none() || e.platform == c.platform))
+                    .map(|(k, e)| (dist(e.lat, e.lon, c.lat, c.lon), *k, relink_radius(e, c.error, t)))
+                    .filter(|(d, _, r)| d <= r)
+                    .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+                if let Some((_, k, _)) = lost { self.enemies.remove(&k); relinked.push((k, c.contact)); }
             }
             self.enemies.insert(c.contact, estimate(&c));
         }
         self.enemies.retain(|_, e| e.live || (t.0.saturating_sub(e.seen.0)) as f64 * TICK_S < forget_after(e.domain));
+        relinked
     }
 }
 
@@ -134,6 +158,14 @@ impl Situation {
         let d = dom_index(target);
         self.enemies.iter().filter(|(e, reach, _)| {
             reach[d] > 0.0 && dist(e.lat, e.lon, lat, lon) <= reach[d] + self.spread(e).min(50_000.0)
+        }).count() as u32
+    }
+
+    /// Point 27.23: known or remembered enemy air defences (not aircraft) whose weapons reach
+    /// aircraft at least `min_reach` (m) and reach the point.
+    pub fn air_defences(&self, lat: f64, lon: f64, min_reach: f64) -> u32 {
+        self.enemies.iter().filter(|(e, reach, _)| {
+            e.domain != AIR && reach[0] >= min_reach && dist(e.lat, e.lon, lat, lon) <= reach[0] + self.spread(e).min(50_000.0)
         }).count() as u32
     }
 

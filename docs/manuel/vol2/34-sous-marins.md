@@ -29,7 +29,7 @@ Le moteur prend la première installation utilisable dans l'ordre réacteur, car
 | 2 m/s (≈ 4 kt) et plus | 1 m/s |
 
 À l'approche de l'immersion visée, le taux vaut 2 % de l'écart par seconde (approche en douceur). Valeurs de jeu.
-**Réglage** : fiche d'unité, ligne « Immersion » : curseur par pas de 5 m et boutons « surface », « périscope » (immersion du schnorchel), 50 m, 100 m, 200 m, « max » ; menu radial « Conduite » : « Immersion surface », « Immersion périscope » (20 m), « Immersion 100 m », « Immersion 200 m » ; vue formation : « Immersion (sous-marins) ». Dans une fiche de groupe, l'ordre ne s'adresse qu'aux sous-marins (« Immersion donnée aux {0} sous-marins du groupe seulement. »).
+**Réglage** : fiche d'unité, ligne « Immersion » : curseur par pas de 5 m et boutons « surface », « périscope » (immersion du schnorchel), 50 m, 100 m, 200 m, « max » ; menu radial « Conduite » : « Immersion surface », « Immersion périscope » (immersion du schnorchel de chaque sous-marin), « Immersion 100 m », « Immersion 200 m » ; vue formation : « Immersion (sous-marins) ». Dans une fiche de groupe, l'ordre ne s'adresse qu'aux sous-marins (« Immersion donnée aux {0} sous-marins du groupe seulement. »).
 **IA** : l'immersion des sous-marins de l'IA est choisie par l'immersion automatique (3.4.5), comme les vôtres.
 **Journal** : aucune ligne pour un ordre manuel ; voir 3.4.5 pour l'immersion automatique.
 **Limites** : pas d'assiette, pas de chasse d'urgence ; pas d'immersion d'écrasement (on ne peut pas descendre sous l'immersion opérationnelle).
@@ -40,7 +40,7 @@ Le moteur prend la première installation utilisable dans l'ordre réacteur, car
 :::
 
 :::attention
-Le bouton « périscope » n'a pas la même valeur partout : sur la fiche d'unité, il donne l'immersion du schnorchel du bâtiment (10 m pour les sous-marins de la base) ; dans le menu radial et la vue formation, il donne 20 m. À 20 m, un sous-marin classique **ne peut pas** faire tourner ses diesels : pour recharger, utilisez le bouton de la fiche.
+Le bouton « périscope » donne partout (fiche, menu radial, vue formation) l'immersion du schnorchel de chaque bâtiment (10 m pour les sous-marins de la base), où ses diesels tournent ; un sous-marin sans diesels (nucléaire, batterie seule) va à 18 m (lot M30a).
 :::
 
 ### 3.4.2 La batterie
@@ -215,6 +215,6 @@ Les drones sous-marins ne sont pas soumis à l'immersion automatique : ils reste
 - La propulsion anaérobie est prévue par le moteur mais absente de la base : les sous-marins anaérobies y sont des diesel-électriques, ce qui les oblige au schnorchel plus souvent que dans la réalité.
 - Pas d'immersion d'écrasement, de chasse rapide, de posé sur le fond, de dérive silencieuse sur la couche.
 - Pas de bruit transitoire au lancement d'une arme ou à l'ouverture d'un tube.
-- Un sous-marin au périscope n'est pas visible au radar, à l'œil ni aux détecteurs de radar ; un sous-marin profond garde l'usage de son détecteur de radar (3.3.9).
+- Un sous-marin au périscope n'est pas visible au radar ni à l'œil ; s'il émet (radar, radio), les détecteurs de radar l'entendent. Plus profond que 20 m, il perd l'usage de son détecteur de radar (3.3.7, lot M30a).
 - Aucune contrainte d'immersion n'est imposée pour tirer missiles ou torpilles.
 - Pas de communications très basse fréquence ni de bouée.

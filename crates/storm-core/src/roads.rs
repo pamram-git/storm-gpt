@@ -349,6 +349,24 @@ impl RoadNet {
         best
     }
 
+    /// Distance (m) from (lat, lon) in radians to the nearest point of section `s` (its segments).
+    pub fn section_distance(&self, s: u32, lat: f64, lon: f64) -> f64 {
+        let k = math::cos(lat);
+        let pts = self.section_points(s);
+        let mut best = f64::INFINITY;
+        for w in pts.windows(2) {
+            let (ax, ay) = ((w[0].1 - lon) * k, w[0].0 - lat);
+            let (bx, by) = ((w[1].1 - lon) * k, w[1].0 - lat);
+            let (vx, vy) = (bx - ax, by - ay);
+            let l2 = vx * vx + vy * vy;
+            let t = if l2 > 0.0 { (-(ax * vx + ay * vy) / l2).clamp(0.0, 1.0) } else { 0.0 };
+            let (px, py) = (ax + t * vx, ay + t * vy);
+            best = best.min(6_371_000.0 * math::sqrt(px * px + py * py));
+        }
+        if pts.len() == 1 { best = dist(pts[0], (lat, lon)); }
+        best
+    }
+
     /// Bridge sections within `radius` metres of (lat, lon) in radians, nearest first.
     pub fn bridges_near(&self, lat: f64, lon: f64, radius: f64) -> Vec<(u32, f64)> {
         let (cy, cx) = (((lat * 180.0 / PI) / CELL).floor() as i32, ((lon * 180.0 / PI) / CELL).floor() as i32);
@@ -359,7 +377,9 @@ impl RoadNet {
             let Some(list) = self.cells.get(&(cy + dy, cx + dx)) else { continue };
             for &s in list {
                 if !seen.insert(s) || !self.data.sections[s as usize].bridge { continue; }
-                let d = self.section_points(s).iter().map(|p| dist(*p, (lat, lon))).fold(f64::INFINITY, f64::min);
+                // Point 27.19: distance to the section's segments (a long bridge has its ends far
+                // from its middle), as `nearest_section`.
+                let d = self.section_distance(s, lat, lon);
                 if d <= radius { out.push((s, d)); }
             }
         } }

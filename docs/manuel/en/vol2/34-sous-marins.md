@@ -29,7 +29,7 @@ The engine takes the first usable plant in the order reactor, fuel, air-independ
 | 2 m/s (≈ 4 kt) and more | 1 m/s |
 
 On approaching the target depth, the rate is 2 % of the difference per second (gentle approach). Game values.
-**Setting**: unit card, “Depth” line: slider in 5 m steps and buttons “surface”, “periscope” (snorkel depth), 50 m, 100 m, 200 m, “max”; “Conduct” radial menu: “Depth surface”, “Depth periscope” (20 m), “Depth 100 m”, “Depth 200 m”; formation view: “Depth (submarines)”. On a group card, the order is addressed only to submarines (“Depth given to the group's {0} submarines only.”).
+**Setting**: unit card, “Depth” line: slider in 5 m steps and buttons “surface”, “periscope” (snorkel depth), 50 m, 100 m, 200 m, “max”; “Conduct” radial menu: “Depth surface”, “Depth periscope” (each submarine's snorkel depth), “Depth 100 m”, “Depth 200 m”; formation view: “Depth (submarines)”. On a group card, the order is addressed only to submarines (“Depth given to the group's {0} submarines only.”).
 **AI**: the depth of AI submarines is chosen by automatic depth (3.4.5), like yours.
 **Log**: no line for a manual order; see 3.4.5 for automatic depth.
 **Limits**: no trim, no emergency blow; no crush depth (it is impossible to go below operating depth).
@@ -40,7 +40,7 @@ On approaching the target depth, the rate is 2 % of the difference per second (g
 :::
 
 :::attention
-The “periscope” button does not have the same value everywhere: on the unit card, it gives the vessel's snorkel depth (10 m for the submarines in the database); in the radial menu and the formation view, it gives 20 m. At 20 m, a conventional submarine **cannot** run its diesels: to recharge, use the card button.
+The “periscope” button gives everywhere (card, radial menu, formation view) each vessel's snorkel depth (10 m for the submarines in the database), where its diesels run; a submarine without diesels (nuclear, battery only) goes to 18 m (lot M30a).
 :::
 
 ### 3.4.2 The battery
@@ -215,6 +215,6 @@ Unmanned underwater vehicles are not subject to automatic depth: they stay at th
 - Air-independent propulsion is provided for by the engine but absent from the database: air-independent submarines are diesel-electric boats there, which forces them to snorkel more often than in reality.
 - No crush depth, emergency blow, bottoming or silent drift on the layer.
 - No transient noise when a weapon is launched or a tube is opened.
-- A submarine at periscope depth is not visible to radar, to the eye or to radar warning receivers; a deep submarine keeps the use of its radar warning receiver (3.3.9).
+- A submarine at periscope depth is not visible to radar or to the eye; if it transmits (radar, radio), radar warning receivers hear it. Deeper than 20 m it loses the use of its radar warning receiver (3.3.7, lot M30a).
 - No depth constraint is imposed for firing missiles or torpedoes.
 - No very low frequency communications and no buoy.

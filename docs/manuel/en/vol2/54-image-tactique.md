@@ -78,13 +78,13 @@ A contact has one of three levels, displayed in the Class column:
 | Level | What the side knows | How it is reached |
 |---|---|---|
 | **detected** | that there is something | any detection |
-| **classified** | its domain (air, surface, subsurface, land) | three detections by any sensor, or an optical look beyond the classification range, or a non-precise emission detector |
+| **classified** | its domain (air, surface, subsurface, land) | three detections by any sensor over at least 20 s (lot M30a), or an optical look beyond the classification range, or a non-precise emission detector |
 | **identified** | its exact type (name of the platform) | an optical look within the classification range, a precise emission detector, an NCTR radar within its conditions (5.1.8) |
 
 A contact never goes down a level, except in one case: when its object is destroyed and the contact is taken over by another object of another type (5.4.6).
 
 :::attention
-Since a contact is shown only after three detections, and three detections are enough to classify it, **a displayed contact is almost always at least “classified”**. The “detected” level appears hardly more than for a moment, after a contact has been taken over by another object. The Type column then shows the domain (“air”, “surface”…) for a classified contact, the name of the platform for an identified contact, and “unknown” otherwise.
+A contact is shown after three detections and classified once these detections span at least 20 s (lot M30a): a new contact therefore stays “detected” for a few seconds to a few tens of seconds, depending on the rate of its sensors, unless an emission detector or an optical look classifies it at once. The Type column then shows the domain (“air”, “surface”…) for a classified contact, the name of the platform for an identified contact, and “unknown” otherwise.
 :::
 
 **Rules of engagement and classification.** Under “tight” rules, an automatic shot requires an **identified** contact, or an air contact judged **hostile by IFF** (5.1.8). An attack order overrides this (see the chapter on weapons and rules of engagement).

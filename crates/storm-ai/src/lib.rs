@@ -194,6 +194,12 @@ impl Commander for Brain {
             // Point 7.2: air tactics the doctrine switches off (the engine has them all on).
             use storm_core::engine::airtactics as at;
             for (k, on) in tu.d.air_tactics().into_iter().enumerate() {
+                // Point 27.24: a setting of the scenario for the side wins over the doctrine.
+                let code = view.air_tactic_code(k);
+                if code != 0 {
+                    if (code == 1) != on { th.decisions.push((Level::Theatre, msg("ai.scenario_setting", &[&format!("~air.tactic.{}", at::NAMES[k])]))); }
+                    continue;
+                }
                 if on == at::DEFAULTS[k] { continue; }
                 th.orders.push(storm_core::engine::Command::SetAirTactic { side: self.side, unit: None, tactic: k as u8, on: Some(on) });
                 th.decisions.push((Level::Theatre, msg("ai.air_tactic_off", &[&format!("~air.tactic.{}", at::NAMES[k])])));
@@ -201,6 +207,13 @@ impl Commander for Brain {
             // Point 7.4 (IA2.4): air logistics the doctrine sets otherwise than the engine.
             use storm_core::engine::airlog as al;
             for (k, on) in tu.d.air_logistics().into_iter().enumerate() {
+                // Point 27.24: a setting of the scenario for the side (`relief`, `relief_pool`…) wins
+                // over the doctrine (which overwrote it).
+                let code = view.air_logistics_code(k);
+                if code != 0 {
+                    if (code == 1) != on { th.decisions.push((Level::Theatre, msg("ai.scenario_setting", &[&format!("~air.log.{}", al::NAMES[k])]))); }
+                    continue;
+                }
                 if on == al::DEFAULTS[k] { continue; }
                 th.orders.push(storm_core::engine::Command::SetAirLogistics { side: self.side, mission: None, option: k as u8, on: Some(on) });
                 th.decisions.push((Level::Theatre, msg(if on { "ai.air_logistics_on" } else { "ai.air_logistics_off" }, &[&format!("~air.log.{}", al::NAMES[k])])));
@@ -208,8 +221,12 @@ impl Commander for Brain {
         }
         let first_call = self.calls == 0;
         self.calls += 1;
-        self.memory.update(view);
+        let relinked = self.memory.update(view);
         let t = view.tick();
+        // Point 27.23: a lost enemy found again keeps the moment the commander noticed it.
+        for (old, new) in relinked {
+            if let Some(n) = self.noticed.remove(&old) { self.noticed.entry(new).or_insert(n); }
+        }
         // Point 7.8: reaction delay of the difficulty. A contact first seen now enters the
         // situation after a drawn delay; the picture handed over at take-over is known at once.
         for k in self.memory.enemies.keys() {
@@ -219,9 +236,11 @@ impl Commander for Brain {
         }
         let memory = &self.memory;
         self.noticed.retain(|k, _| memory.enemies.contains_key(k));
-        // Estimate quality of the difficulty: older memories are ignored.
+        // Estimate quality of the difficulty: older memories are ignored. Point 27.23: not the
+        // scenario's initial intelligence (a recruit forgot it after 30 min), dropped only when
+        // the picture finds the enemy it estimated, or after `situation::forget_after`.
         let mut mem = self.memory.clone();
-        mem.enemies.retain(|_, e| e.live || (t.0.saturating_sub(e.seen.0)) as f64 * storm_core::time::TICK_S <= tu.memory_s);
+        mem.enemies.retain(|k, e| in_estimates(*k, e, t, tu.memory_s));
         mem.enemies.retain(|k, _| *k >= INTEL_CONTACTS || self.noticed.get(k).is_some_and(|n| *n <= t));
         let sit = situation::Situation::build(view, &mem);
         let prev_ops = self.staff.last_ops;
@@ -240,6 +259,7 @@ impl Commander for Brain {
         }
         gnss_jammers(view, &mut th);
         satcom_jammers(view, &mut th);
+        radar_comm_jammers(view, &mut th);
         counter_battery(view, &mut th);
         // Lot M23 (point 7.5): the side's field and rocket artillery.
         let ours: std::collections::BTreeSet<u32> = self.staff.tasks.values().copied().collect();
@@ -277,7 +297,8 @@ fn gnss_jammers(view: &SideView, th: &mut Thought) {
         let hold = (drones || strikes) && !air_threat;
         let want = !near.is_empty() && !hold;
         if want != on {
-            th.orders.push(Command::SetJamming { unit: u.id, on: want });
+            // Lot M30a (point 27.22): this jammer only (it switched every jammer of the unit).
+            th.orders.push(Command::SetJammer { unit: u.id, kind: storm_core::engine::JAM_GNSS, on: want });
             let km = format!("{:.0}", reach / 1000.0);
             let key = if want { "ai.gnss_on" } else if hold { "ai.gnss_hold" } else { "ai.gnss_off" };
             th.decisions.push((Level::Tactical, msg(key, &[&km])));
@@ -305,13 +326,46 @@ fn satcom_jammers(view: &SideView, th: &mut Thought) {
         // Lot P12.7: jamming the imaging satellites is an act of level 2: never above the allowed level.
         let capped = view.geo_on() && view.geo_allowed() < 2;
         let want = !near.is_empty() && !hold && !capped;
-        // A unit carrying both kinds of jammers is driven by its GNSS rule (one switch).
-        if view.gnss_jammer(u.id).is_some() { continue; }
+        // Lot M30a (point 27.22): each kind of jammer has its own switch now.
         if want != on {
-            th.orders.push(Command::SetJamming { unit: u.id, on: want });
+            th.orders.push(Command::SetJammer { unit: u.id, kind: storm_core::engine::JAM_SATCOM, on: want });
             let km = format!("{:.0}", reach / 1000.0);
             let key = if want { "ai.satcom_on" } else if hold { "ai.satcom_hold" } else { "ai.satcom_off" };
             th.decisions.push((Level::Tactical, msg(key, &[&km])));
+        }
+    }
+}
+
+/// Lot M30a (point 27.22): radar and communications jammers, which the AI never switched on by
+/// themselves (they came on with a GNSS jammer of the same unit). A radar jammer (self-protection
+/// or escort) is on while an enemy aircraft or ship is known within `RADAR_JAM_REACH`; a communications jammer while an enemy ground or surface contact is
+/// known within `COMM_JAM_REACH` (it spares its own side's radios). Both off when the threat is
+/// gone; a jammer radiates and gives the unit away to the enemy radar detectors. Hypotheses H.
+pub const RADAR_JAM_REACH: f64 = 100_000.0;
+pub const COMM_JAM_REACH: f64 = 30_000.0;
+fn radar_comm_jammers(view: &SideView, th: &mut Thought) {
+    use storm_core::engine::motion::distance;
+    use storm_core::engine::sense::{AIR, LAND, SURFACE};
+    use storm_core::engine::Command;
+    let contacts = view.contacts();
+    let own = view.own();
+    for u in &own {
+        if !view.reachable(u.id) { continue; }
+        if let Some(on) = view.radar_jammer(u.id) {
+            let threat = contacts.iter().any(|c| c.domain & (AIR | SURFACE) != 0 && distance(u.lat, u.lon, c.lat, c.lon) <= RADAR_JAM_REACH);
+            if threat != on {
+                th.orders.push(Command::SetJammer { unit: u.id, kind: storm_core::engine::JAM_RADAR, on: threat });
+                th.decisions.push((Level::Tactical, msg(if threat { "ai.radar_jam_on" } else { "ai.radar_jam_off" }, &[&format!("{:.0}", RADAR_JAM_REACH / 1000.0)])));
+            }
+        }
+        if let Some(on) = view.comm_jammer(u.id) {
+            let enemy = contacts.iter().any(|c| c.domain & (LAND | SURFACE) != 0 && distance(u.lat, u.lon, c.lat, c.lon) <= COMM_JAM_REACH);
+            let want = enemy;
+            if want != on {
+                th.orders.push(Command::SetJammer { unit: u.id, kind: storm_core::engine::JAM_COMMS, on: want });
+                let key = if want { "ai.comm_jam_on" } else { "ai.comm_jam_off" };
+                th.decisions.push((Level::Tactical, msg(key, &[&format!("{:.0}", COMM_JAM_REACH / 1000.0)])));
+            }
         }
     }
 }
@@ -336,6 +390,12 @@ fn counter_battery(view: &SideView, th: &mut Thought) {
             th.decisions.push((Level::Tactical, msg("ai.counter_battery", &[&w.contact, &km])));
         }
     }
+}
+
+/// Whether a remembered enemy enters the commander's estimates now (difficulty: memories older
+/// than `memory_s` are ignored, point 27.23: never the scenario's initial intelligence).
+pub(crate) fn in_estimates(k: u32, e: &situation::Estimate, t: Tick, memory_s: f64) -> bool {
+    k >= INTEL_CONTACTS || e.live || (t.0.saturating_sub(e.seen.0)) as f64 * storm_core::time::TICK_S <= memory_s
 }
 
 /// Every contact remembered, noticed from the start (states saved before point 7.8).

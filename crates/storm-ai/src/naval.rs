@@ -9,7 +9,9 @@
 //! Units of the scenario's missions are never touched.
 //!
 //! Behaviours (hypotheses H, to be validated by P):
-//! - **Defensive mining** (`defensive_mining`): each sea zone to deny of the present phase gets one
+//! - **Defensive mining** (`defensive_mining`): each sea zone to deny (objective `deny`, not
+//!   `protect`: lot M30a, point 27.12, mines around the ships to protect were a danger to them) of
+//!   the present phase gets one
 //!   field, laid by the nearest free unit carrying mines that suit the depth at the zone's centre,
 //!   `FIELD_MINES` = 20 mines at most, radius `FIELD_SHARE` = half the zone's (500 m to
 //!   `FIELD_RADIUS_MAX` = 5 km). A channel `CHANNEL_WIDTH` = 600 m wide is left across the field
@@ -25,7 +27,8 @@
 //! - **Mine hunting** (`mine_hunting`): mines of other sides known to the side within `USE_MARGIN`
 //!   = 20 km of its ships or of its sea zones, and the places where its ships were hit by a mine in
 //!   the last `SUSPECT_S` = 6 h (mines suspected), are cleared by the nearest free mine
-//!   countermeasure vessel (mine-hunting or side-scan sonar). It goes at full speed to
+//!   countermeasure vessel (a ship with a mine-hunting sonar: lot M30a, point 27.12, a vehicle with
+//!   a side-scan sonar finds mines but neither neutralises them nor dives, and is not sent). It goes at full speed to
 //!   `HUNT_APPROACH` = 3 km, then at `HUNT_SLOW` = 2.5 m/s (under the hunting speed of the engine);
 //!   on a known mine it stops within `NEUTRALISE_AT` = 400 m (the engine neutralises it); on a
 //!   suspected area it searches `HUNT_LEGS` = 6 legs on a circle of 60 % of `HUNT_AREA` = 1.5 km.
@@ -37,13 +40,16 @@
 //!   patrol's ships towards its own position (behind them), moved when more than `RAS_SLACK` =
 //!   15 km off and never while a ship replenishes from it. A tanker replenishes under way: stopped
 //!   with ships coming to it, it steams on at `RAS_TANKER_SPEED` = 6 m/s (12 kn, under the 15 kn
-//!   of the engine) for `RAS_RUN` = 50 km on its heading (the engine's station keeping follows the
-//!   tanker's course and speed and cannot close on a tanker stopped). Tankers and unarmed ships
+//!   of the engine) for `RAS_RUN` = 50 km on its heading (replenishment under way is the usual
+//!   practice; since point 26.18 the engine also brings receivers alongside a stopped tanker, and
+//!   since lot M30a, point 27.13, one receiver per side, the others waiting astern). Tankers and unarmed ships
 //!   are kept out of the patrols.
 //! - **Dipping sonar** (`dipping_sonar`): up to `DIP_HELOS` = 2 free helicopters with a dipping
 //!   sonar per active anti-submarine patrol dip on a ring of `DIP_RING` = 15 km around the patrol's
 //!   ships, `DIP_STATIONS` = 6 stations, `DIP_DWELL_S` = 10 min each; below `DIP_FUEL_HOME` = 30 %
-//!   of its fuel a helicopter goes home.
+//!   of its fuel a helicopter goes home. Lot M30a (point 27.12): helicopters on the ground (deck or
+//!   base within `DIP_LAUNCH_RANGE` = 150 km of the patrol) are sent too; they take off when their
+//!   turnaround ends.
 //! - **Convoy escort** (`convoy_escorts`, number of escorts): a transport or supply ship under way
 //!   (unarmed surface ship or ship with fuel cargo, in no mission, ordered more than `CONVOY_TRIP`
 //!   = 5 km away, faster than 1 m/s) gets the doctrine's number of escorts among the free armed
@@ -57,7 +63,7 @@ use crate::situation::{dist, Situation};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use storm_core::engine::ai::{Level, SideView, Thought};
-use storm_core::engine::missions::{MissionKind, MissionState};
+use storm_core::engine::missions::{MissionKind, MissionState, ObjectiveKind};
 use storm_core::engine::motion::{distance_bearing, move_by};
 use storm_core::engine::navalops::Channel;
 use storm_core::engine::sense::{SUBSURFACE, SURFACE};
@@ -91,6 +97,7 @@ pub const DIP_RING: f64 = 15_000.0;
 pub const DIP_STATIONS: u8 = 6;
 pub const DIP_DWELL_S: f64 = 600.0;
 pub const DIP_FUEL_HOME: f64 = 0.3;
+pub const DIP_LAUNCH_RANGE: f64 = 150_000.0;
 pub const CONVOY_TRIP: f64 = 5_000.0;
 pub const ESCORT_RANGE: f64 = 150_000.0;
 pub const ESCORT_AHEAD: f64 = 3_000.0;
@@ -186,9 +193,11 @@ impl NavalAi {
         }
         let mut taken = self.reserved();
         let ships: Vec<&Unit> = own.values().filter(|u| matches!(u.motion, Motion::Sea(_))).collect();
+        // Lot M30a (point 27.12): defensive fields only in the zones to deny, never around units to protect.
+        let deny: BTreeSet<u32> = view.objectives().into_iter().filter(|o| matches!(o.kind, ObjectiveKind::Deny { .. })).map(|o| o.id).collect();
         for s in sectors(view) {
             if self.fields.contains_key(&s.objective) { continue; }
-            let defensive = !s.offensive && s.domains & (SURFACE | SUBSURFACE) != 0;
+            let defensive = !s.offensive && s.domains & (SURFACE | SUBSURFACE) != 0 && deny.contains(&s.objective);
             let offensive = s.offensive && s.domains & SURFACE != 0;
             if !(defensive && allow_def) && !(offensive && allow_off) { continue; }
             let (la, lo) = (s.zone.lat, s.zone.lon);
@@ -285,7 +294,7 @@ impl NavalAi {
             // An area already being cleared; a hit already searched since (a known mine is always cleared).
             if self.hunts.values().any(|h| dist(h.lat, h.lon, la, lo) <= HUNT_AREA) { continue; }
             if suspect && self.cleared.iter().any(|c| dist(c.0, c.1, la, lo) <= HUNT_AREA && at.is_none_or(|s| c.2 >= s)) { continue; }
-            let pick = own.values().filter(|u| matches!(u.motion, Motion::Sea(_)) && view.mine_hunter(u.id) && self.free(view, u.id, ours, &taken))
+            let pick = own.values().filter(|u| matches!(u.motion, Motion::Sea(_)) && view.mine_neutraliser(u.id) && self.free(view, u.id, ours, &taken))
                 .map(|u| (dist(u.lat, u.lon, la, lo), u.id)).min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
             let Some((d, id)) = pick else { continue };
             Self::take(view, id, th);
@@ -367,7 +376,9 @@ impl NavalAi {
         // Dips under way: home when short of fuel or the patrol is over, next station when due.
         let dips: Vec<(UnitId, Dip)> = self.dips.iter().map(|(k, v)| (*k, *v)).collect();
         for (id, mut dp) in dips {
-            let share = view.fuel_share(id).unwrap_or(1.0);
+            // A helicopter still on the ground refuels before it takes off.
+            let grounded = own.get(&id).is_some_and(|u| matches!(u.task, Task::Grounded { .. }));
+            let share = if grounded { 1.0 } else { view.fuel_share(id).unwrap_or(1.0) };
             let Some(us) = patrols.get(&dp.mission).filter(|_| share >= DIP_FUEL_HOME) else {
                 th.orders.push(Command::ReturnToBase { unit: id });
                 if share < DIP_FUEL_HOME { th.decisions.push((Level::Tactical, msg("ai.dip_home", &[&id.0, &format!("{:.0}", share * 100.0)]))); }
@@ -389,8 +400,8 @@ impl NavalAi {
             if have >= DIP_HELOS { continue; }
             let (cl, co) = centre(us);
             let mut helos: Vec<(f64, UnitId)> = own.values().filter(|u| view.dipping_sonar(u.id) && !taken.contains(&u.id) && !self.dips.contains_key(&u.id)
-                && view.mission_of(u.id).is_none() && view.reachable(u.id) && !matches!(u.task, Task::Grounded { .. })
-                && view.fuel_share(u.id).is_none_or(|s| s >= 2.0 * DIP_FUEL_HOME))
+                && view.mission_of(u.id).is_none() && view.reachable(u.id) && dist(u.lat, u.lon, cl, co) <= DIP_LAUNCH_RANGE
+                && (matches!(u.task, Task::Grounded { .. }) || view.fuel_share(u.id).is_none_or(|s| s >= 2.0 * DIP_FUEL_HOME)))
                 .map(|u| (dist(u.lat, u.lon, cl, co), u.id)).collect();
             helos.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
             let name = view.missions().into_iter().find(|m| m.id == *mid).map_or(String::new(), |m| m.name.clone());

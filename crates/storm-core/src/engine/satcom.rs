@@ -29,6 +29,12 @@ pub const RETURN_AFTER_S: f64 = 120.0;
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SatcomJammer { pub range: f64, pub on: bool }
 
+/// Lot M30a (point 27.17): radiated power (W, isotropic) and frequency (Hz, X band of the
+/// military satellite downlinks) of a satellite communications jammer as the electronic
+/// intelligence satellites hear it. Hypotheses H (no published figure for the Tirada-2S).
+pub const JAMMER_ERP: f64 = 1_000.0;
+pub const JAMMER_FREQUENCY: f64 = 7.5e9;
+
 /// A satellite communications jamming zone of the scenario: centre (rad) and radius (m).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SatcomZone { pub name: String, pub lat: f64, pub lon: f64, pub range: f64 }
@@ -162,7 +168,9 @@ impl Engine {
         {
             let (space, cache) = (self.world.resource::<Space>(), self.world.resource::<SpaceCache>());
             let t = self.now_unix();
-            for s in active.iter().filter(|s| s.unit.is_some()) {
+            // Lot M30a (point 27.17): neutralising a satellite is a reversible space weapon, under
+            // the rule "space weapons" of the jammer's side (the terminals near it stay jammed).
+            for s in active.iter().filter(|s| s.unit.is_some() && s.side.is_some_and(|sd| self.space_roe(sd) >= super::counterspace::SpaceRoe::Reversible)) {
                 let here = site(s.lat, s.lon);
                 let mut best: Option<(f64, usize)> = None;
                 for (i, sat) in space.sats.iter().enumerate() {

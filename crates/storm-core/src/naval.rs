@@ -61,7 +61,8 @@ pub struct SeaModel {
     pub length: f64,
     /// Plants: the first that can run wins, in this order of preference by depth.
     pub plants: Vec<Plant>,
-    /// Stores at full load (kg of fuel; imported units for battery and AIP).
+    /// Stores at full load: kg of fuel, joules for the battery (energy of the rebuilt base,
+    /// `storm-tools` sea-perf and uuv-battery-v1 models) and for the air-independent store.
     pub fuel_max: f64,
     pub battery_max: f64,
     pub aip_max: f64,

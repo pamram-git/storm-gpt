@@ -90,13 +90,13 @@ A 46 t tank therefore crosses the bridges of local roads but not those of minor 
 :::
 
 :::fiche Destroyed bridge
-**Trigger**: a bridge of the network is destroyed.
+**Trigger**: a bridge of the network is destroyed: a land unit has blown it (order “Blow the bridge” of the map menu, the unit being within 300 m of the bridge), or an event has destroyed it.
 **What the unit does**: any vehicle whose route still passes over that bridge immediately recalculates its route from its position; subsequent routes avoid it.
 **Values**: not applicable.
 **Setting**: automatic.
 **AI**: identical; the AI's routing avoids destroyed bridges just as yours does.
 **Log**: the Terrain window marks the bridge “destroyed”.
-**Limits**: in the current state of the software, fire does not destroy bridges: neither bombs, nor missiles, nor artillery have any effect on them, and no interface order allows it. Bridges therefore remain usable throughout the simulation.
+**Limits**: fire does not destroy bridges: neither bombs, nor missiles, nor artillery have any effect on them. The demolition takes 15 min after the order is received (reconnaissance of the bridge, charges placed); it happens only if the unit is then still within 300 m of the bridge, otherwise the order is refused. The AI blows no bridges.
 :::
 
 ### 4.1.5 Bypassing an obstacle

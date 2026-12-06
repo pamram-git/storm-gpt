@@ -171,7 +171,7 @@ Le titre donne les coordonnées du point. Les entrées :
 | Eau ou terrain ici | ouvre la bulle d'information du point (chapitre 5, section 5.1.4) |
 | Centrer | centre la carte sur le point |
 
-Quand une seule unité est sélectionnée, trois entrées peuvent s'ajouter selon ce qu'elle emporte : **Rôder sur zone** (une munition rôdeuse, avec un rayon de 1 à 5 km), **Mouiller des mines ici** (rayon de 0,5 à 2 km) et **Tremper le sonar ici** (hélicoptère à sonar trempé). L'emploi de ces moyens est décrit au volume 2.
+Quand une seule unité est sélectionnée, trois entrées peuvent s'ajouter selon ce qu'elle emporte : **Rôder sur zone** (une munition rôdeuse, avec un rayon de 1 à 5 km), **Mouiller des mines ici** (rayon de 0,5 à 2 km) et **Tremper le sonar ici** (hélicoptère à sonar trempé). Une unité terrestre, sur un point à moins de 300 m d'un pont intact, a aussi **Faire sauter le pont** : le pont saute 15 min après réception de l'ordre si elle est alors encore à moins de 300 m de lui. L'emploi de ces moyens est décrit au volume 2.
 
 ## 6.4 Cap, vitesse et altitude
 

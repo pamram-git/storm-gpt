@@ -48,6 +48,24 @@ pub struct SpaceAi {
     pub read_to: f64,
 }
 
+/// Lot M30a (point 27.17): dazzling lasers, switched off from the start, are switched on
+/// `HIDE_LEAD_S` before an enemy imaging or listening pass the side knows of and off after it,
+/// only when the side's rule "space weapons" allows reversible weapons.
+fn lasers(view: &SideView, th: &mut Thought) {
+    use storm_core::engine::counterspace::SpaceRoe;
+    let pass = view.enemy_isr_pass(HIDE_LEAD_S).is_some();
+    let allowed = view.space_roe() >= SpaceRoe::Reversible;
+    for u in view.own() {
+        let Some(on) = view.laser(u.id) else { continue };
+        if !view.reachable(u.id) { continue; }
+        let want = pass && allowed;
+        if want != on {
+            th.orders.push(Command::SetJammer { unit: u.id, kind: storm_core::engine::JAM_LASER, on: want });
+            th.decisions.push((Level::Tactical, msg(if want { "ai.laser_on" } else { "ai.laser_off" }, &[&u.id.0])));
+        }
+    }
+}
+
 /// Synthetic contact numbers of the enemies seen by satellite in the situation map.
 pub const SPACE_CONTACTS: u32 = 0x7e00_0000;
 
@@ -56,6 +74,7 @@ impl SpaceAi {
     pub fn think(&mut self, view: &SideView, difficulty: Difficulty, memory: &mut crate::situation::Memory, th: &mut Thought) {
         if !view.space_on() { return; }
         self.discretion(view, difficulty, th);
+        lasers(view, th);
         self.read_products(view, memory);
         if view.tick().0 % 6000 == 75 || !self.asked_objectives { self.pictures(view, memory, th); }
         if difficulty == Difficulty::Expert && view.tick().0 % 6000 == 75 { asat(view, th); }
@@ -114,9 +133,10 @@ impl SpaceAi {
         let seen = view.products_since(self.read_to);
         if seen.is_empty() { return; }
         let start = view.now_unix() - view.tick().0 as f64 * storm_core::time::TICK_S;
-        for (k, (product, lat, lon, error, domain, platform, ready)) in seen.into_iter().enumerate() {
+        for (k, (product, lat, lon, error, domain, platform, ready, shot)) in seen.into_iter().enumerate() {
             let contact = SPACE_CONTACTS + (product & 0xffff) * 64 + (k as u32 & 63);
-            let tick = storm_core::time::Tick(((ready - start).max(0.0) / storm_core::time::TICK_S) as u64);
+            // Lot M30a (point 27.17): the estimate dates from the shot, not from the delivery.
+            let tick = storm_core::time::Tick(((shot - start).max(0.0) / storm_core::time::TICK_S) as u64);
             memory.enemies.insert(contact, crate::situation::Estimate { contact, lat, lon, domain, platform, seen: tick, error, live: false });
             self.read_to = self.read_to.max(ready);
         }

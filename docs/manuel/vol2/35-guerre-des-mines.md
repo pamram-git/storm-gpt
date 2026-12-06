@@ -34,7 +34,7 @@ Une mine est un objet posé au fond (mine de fond) ou retenu entre deux eaux par
 **Réglage** : menu radial de la carte. La fiche affiche « Mines à mouiller : {0} mines » ; la carte trace la zone (« mouillage de mines »). La notification confirme « {0} mines à mouiller dans un rayon de {1} km ».
 **IA** : l'IA mouille des champs défensifs et offensifs (3.7).
 **Journal** : « {0} mouille une mine » à chaque mine posée.
-**Limites** : l'ordre est refusé si le fond au centre de la zone ne convient pas à la mine. Si la zone ne contient que peu d'endroits au bon fond, l'unité peut y tourner longtemps sans poser. Aucune mine n'est posée dans un chenal de son camp (3.5.5). Le mouillage ne compte pas comme un acte d'escalade pour la géopolitique.
+**Limites** : l'ordre est refusé si le fond au centre de la zone ne convient pas à la mine. Si la zone ne contient que peu d'endroits au bon fond, l'unité peut y tourner longtemps sans poser. Aucune mine n'est posée dans un chenal de son camp (3.5.5). Avec la géopolitique, le mouillage compte comme un acte au lieu de la mine (niveau 2 hors du territoire adverse, 3 dans ses eaux), une fois par poseur et par seconde (lot M30a).
 :::
 
 :::conseil
@@ -192,7 +192,7 @@ Les mines concernées n'ont pas besoin d'être connues ; seules les mines armée
 
 Valeurs de jeu et estimations.
 **Réglage** : immersion et route du drone. Il n'y a pas d'ordre « lever » : tracez des routes parallèles au-dessus de la zone.
-**IA** : l'IA peut envoyer un drone à sonar latéral sur une zone à déminer (3.7).
+**IA** : l'IA n'envoie pas de drone à sonar latéral déminer (il ne neutralise pas) : ses chasseurs de mines seulement (3.7).
 **Journal** : « {0} détecte une mine au sonar latéral ».
 **Limites** : les mines à orin ne sont pas vues (laissées aux chasseurs). Le fond est toujours traité comme du sable faute de données sur la nature des fonds : les fonds vaseux, de graviers ou rocheux (prévus par le modèle, respectivement 80 %, 70 % et 45 %) ne sont pas encore utilisés. Un drone en surface ne lève rien. Un drone ne neutralise pas les mines qu'il trouve.
 :::
@@ -213,5 +213,4 @@ Un navire qui saute sur une mine révèle qu'il y a un champ. Le camp touché ne
 - Pas d'engins de neutralisation distincts (le temps de neutralisation résume l'opération).
 - Pas de fausses alarmes ni d'objets ressemblant à des mines sur le fond.
 - La nature du fond n'est pas encore utilisée (sable partout) ; la profondeur du fond vient d'une maille de 0,25°.
-- Le mouillage ne compte pas pour l'escalade géopolitique, même en eaux adverses.
 - Les options de compteur, d'orin, de risque pour son camp et les chenaux ne s'éditent pas dans l'interface.

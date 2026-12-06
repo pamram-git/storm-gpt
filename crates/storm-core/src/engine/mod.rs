@@ -296,7 +296,32 @@ pub enum Command {
     /// Edit of the flight plan of an air mission (point 7.12), see `Engine::flight_plan`.
     /// Planning at the headquarters: no order delay. Appended last.
     EditFlightPlan { id: u32, edit: flightplan::WpEdit },
+    /// Lot M30a (point 27.22): one kind of jammer of a unit on or off (`JAM_RADAR`, `JAM_COMMS`,
+    /// `JAM_GNSS`, `JAM_SATCOM`, `JAM_LASER`); `SetJamming` switches them all. Appended last.
+    SetJammer { unit: UnitId, kind: u8, on: bool },
+    /// Point 27.19: a ground unit blows the bridge `section` (road network) it stands next to
+    /// (within `DEMOLITION_RANGE`): applied `DEMOLITION_S` after the order reaches it (charges
+    /// placed), refused if it is no longer there. Appended last.
+    DemolishBridge { unit: UnitId, section: u32 },
 }
+
+/// Kinds of jammers of `Command::SetJammer` (lot M30a, point 27.22).
+pub const JAM_RADAR: u8 = 0;
+pub const JAM_COMMS: u8 = 1;
+pub const JAM_GNSS: u8 = 2;
+pub const JAM_SATCOM: u8 = 3;
+pub const JAM_LASER: u8 = 4;
+
+/// Point 27.19: entries of the engagement log already read for the fire signatures (a memo,
+/// not part of the simulated state: after a load the log is read once more, its launches being
+/// of earlier ticks).
+#[derive(Resource, Default)]
+struct FireScan(usize);
+
+/// Point 27.19 (H, to be validated by P): a ground unit demolishes a bridge within this distance
+/// of it (m), this long after the order (s): reconnaissance of the bridge and placing of the charges.
+pub const DEMOLITION_RANGE: f64 = 300.0;
+pub const DEMOLITION_S: f64 = 900.0;
 
 impl Command {
     pub fn unit(&self) -> UnitId {
@@ -306,7 +331,7 @@ impl Command {
             | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. }
             | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } | Command::FireAt { unit, .. }
             | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } | Command::Attack { unit, .. } | Command::CancelAttack { unit } | Command::SetRoads { unit, .. } | Command::ClearRoe { unit }
-            | Command::LayMines { unit, .. } | Command::Replenish { unit, .. } | Command::Dip { unit, .. } | Command::AsatTarget { unit, .. } => unit,
+            | Command::LayMines { unit, .. } | Command::Replenish { unit, .. } | Command::Dip { unit, .. } | Command::AsatTarget { unit, .. } | Command::SetJammer { unit, .. } | Command::DemolishBridge { unit, .. } => unit,
             Command::SetDomainRoe { level: weapons::Level::Unit, unit, .. } => unit,
             Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. } => UnitId(u32::MAX),
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. }
@@ -1037,17 +1062,17 @@ impl Engine {
             Some(Some(d)) => at = Tick(at.0 + (d / crate::time::TICK_S).round() as u64),
             None => {}
         }
+        at = Tick(at.0 + work_ticks(&c));
         self.world.resource_mut::<Orders>().pending.insert((at, seq), c);
     }
 
     /// Delay of an order (s) under the delay setting of lot P7.6: `None` when no delay applies
-    /// (setting off, side without means, order to a whole side), `Some(None)` when the unit is out
+    /// (setting off or side without means, with no cyber delay; order to a whole side), `Some(None)` when the unit is out
     /// of reach of its side's network (the order waits), else the delay of the path from the root
     /// (the command post) to the unit, plus in the realistic setting the time its echelon takes:
     /// a formation 2, 5 or 15 min by size (section, company, battalion), a ground vehicle 1 min.
     pub fn order_delay(&self, c: &Command) -> Option<Option<f64>> {
         let cm = self.world.resource::<comms::Comms>();
-        if cm.delays == comms::OrderDelays::None { return None; }
         let (unit, size) = match *c {
             Command::FormationGoto { formation, .. } | Command::FormationStop { formation } => {
                 let f = self.world.resource::<Formations>().0.get(formation as usize)?;
@@ -1057,14 +1082,18 @@ impl Engine {
             _ => (c.unit(), 0),
         };
         let u = self.unit(unit)?;
+        // Lot P12.4: a command jammed by a cyber operation, and the side's own defensive posture.
+        // Point 27.20: they delay the orders whatever the order delay setting and the unit's
+        // means (they counted only with the delays on, for networked units).
+        let cyber = self.world.resource::<cyber::Cyber>().command_delay(u.side);
+        let only_cyber = (cyber > 0.0).then_some(Some(cyber));
+        if cm.delays == comms::OrderDelays::None { return only_cyber; }
         // A unit without any means of communication follows its orders as before lot P7.
-        if !cm.networked.contains(&u.side) || !cm.fits.contains_key(&unit) { return None; }
+        if !cm.networked.contains(&u.side) || !cm.fits.contains_key(&unit) { return only_cyber; }
         let Some(r) = cm.reach(u.side, unit) else { return Some(None) };
         let extra = if cm.delays == comms::OrderDelays::Realistic {
             if size > 20 { 900.0 } else if size > 5 { 300.0 } else if size > 0 { 120.0 } else if matches!(u.motion, Motion::Ground(_)) { 60.0 } else { 0.0 }
         } else { 0.0 };
-        // Lot P12.4: a command jammed by a cyber operation.
-        let cyber = self.world.resource::<cyber::Cyber>().command_delay(u.side);
         Some(Some(r.delay + extra + cyber))
     }
 
@@ -1091,7 +1120,7 @@ impl Engine {
                 match self.order_delay(&c) {
                     Some(None) => self.world.resource_mut::<comms::Comms>().held.push((seq, c)),
                     d => {
-                        let at = Tick(t.0 + 1 + d.flatten().map_or(0, |d| (d / crate::time::TICK_S).round() as u64));
+                        let at = Tick(t.0 + 1 + d.flatten().map_or(0, |d| (d / crate::time::TICK_S).round() as u64) + work_ticks(&c));
                         self.world.resource_mut::<Orders>().pending.insert((at, seq), c);
                     }
                 }
@@ -1101,6 +1130,7 @@ impl Engine {
         for (rate, s) in &mut self.schedules {
             if rate.due(t) { s.run(&mut self.world); }
         }
+        self.note_fire_signatures(t);
         self.think(t);
         self.run_missions(t);
         // Point 7.4 (IA2.4): configurations, continuous patrols, air-to-air refuelling.
@@ -1408,6 +1438,31 @@ impl Engine {
         true
     }
 
+    /// Point 27.19: a ground unit that fires a weapon of the general model (artillery, rockets,
+    /// missiles) is easier to see for `combat::FIRE_SHOWS`, as one that fires in direct fire
+    /// (muzzle flash, smoke and dust of the launch): its launches of this tick, from the log.
+    fn note_fire_signatures(&mut self, t: Tick) {
+        let len = self.world.resource::<weapons::EngageLog>().0.len();
+        let from = self.world.get_resource_or_insert_with(|| FireScan(0)).0.min(len);
+        if from == len { return; }
+        self.world.resource_mut::<FireScan>().0 = len;
+        let shooters: Vec<UnitId> = self.world.resource::<weapons::EngageLog>().0[from..].iter()
+            .filter_map(|e| match e { weapons::Event::Launch { t: te, shooter, .. } if *te == t => Some(*shooter), _ => None }).collect();
+        for id in shooters {
+            if self.unit(id).is_some_and(|u| u.alive && matches!(u.motion, Motion::Ground(_))) {
+                self.world.resource_mut::<combat::Battlefield>().fired.insert(id, t);
+            }
+        }
+    }
+
+    /// Point 27.19: whether the living ground unit `unit` stands within `DEMOLITION_RANGE` of the
+    /// bridge `section`, still standing.
+    pub fn bridge_in_reach(&self, unit: UnitId, section: u32) -> bool {
+        let Some(u) = self.unit(unit).filter(|u| u.alive && matches!(u.motion, Motion::Ground(_))) else { return false };
+        if self.world.resource::<BrokenBridges>().0.contains(&section) { return false; }
+        self.world.resource::<RoadsData>().0.as_ref().is_some_and(|n| n.bridges_near(u.lat, u.lon, DEMOLITION_RANGE).iter().any(|(s, _)| *s == section))
+    }
+
     /// Destroy a bridge; vehicles whose route crosses it ahead look for another way.
     fn break_bridge(&mut self, section: u32) -> bool {
         let valid = self.world.resource::<RoadsData>().0.as_ref().is_some_and(|n| n.data.sections.get(section as usize).is_some_and(|s| s.bridge));
@@ -1694,9 +1749,19 @@ impl Engine {
                 let mut ops = self.world.resource_mut::<navalops::NavalOps>();
                 ops.lays.remove(&unit); ops.ras.remove(&unit);
                 ops.dips.insert(unit, (lat, lon));
+                let on_deck = self.world.resource::<decks::Decks>().hosted.contains_key(&unit);
+                let now = self.tick();
                 if let Some(&e) = self.index.get(&unit) {
                     let mut u = self.world.get_mut::<Unit>(e).expect("indexed");
-                    u.task = Task::Goto { lat, lon, speed: u.max_speed }; u.cmd_spd = u.max_speed; u.mission = Mission::None;
+                    if let Task::Grounded { until } = u.task {
+                        // Lot M30a (point 27.12): a helicopter on the ground takes off for its dip
+                        // when its turnaround ends (it used to leave at once); on a flight deck
+                        // it goes to the launch queue, as for a transit.
+                        u.mission = Mission::Transit { lat, lon, speed: u.max_speed }; u.cmd_spd = u.max_speed;
+                        if on_deck && until == decks::AWAITING { u.task = Task::Grounded { until: now }; }
+                    } else {
+                        u.task = Task::Goto { lat, lon, speed: u.max_speed }; u.cmd_spd = u.max_speed; u.mission = Mission::None;
+                    }
                 }
             }
             return ok;
@@ -1733,12 +1798,15 @@ impl Engine {
             if ok { let mut cm = self.world.resource_mut::<comms::Comms>(); if on { cm.silent.insert(unit); } else { cm.silent.remove(&unit); } cm.computed = None; }
             return ok;
         }
-        if let Command::SetJamming { unit, on } = c {
-            let radar = self.world.resource::<sense::Jammers>().0.contains_key(&unit);
-            let comm = self.world.resource::<comms::Comms>().jammers.contains_key(&unit);
-            let gnss = self.world.resource::<gnss::GnssJam>().jammers.contains_key(&unit);
-            let sat = self.world.resource::<satcom::SatcomJam>().jammers.contains_key(&unit);
-            let laser = self.world.resource::<counterspace::CounterSpace>().lasers.contains_key(&unit);
+        if let Command::SetJamming { unit, on } | Command::SetJammer { unit, on, .. } = c {
+            // Lot M30a (point 27.22): `SetJammer` switches one kind only.
+            let only = if let Command::SetJammer { kind, .. } = c { Some(kind) } else { None };
+            let want = |k: u8| only.is_none_or(|x| x == k);
+            let radar = want(JAM_RADAR) && self.world.resource::<sense::Jammers>().0.contains_key(&unit);
+            let comm = want(JAM_COMMS) && self.world.resource::<comms::Comms>().jammers.contains_key(&unit);
+            let gnss = want(JAM_GNSS) && self.world.resource::<gnss::GnssJam>().jammers.contains_key(&unit);
+            let sat = want(JAM_SATCOM) && self.world.resource::<satcom::SatcomJam>().jammers.contains_key(&unit);
+            let laser = want(JAM_LASER) && self.world.resource::<counterspace::CounterSpace>().lasers.contains_key(&unit);
             let ok = self.unit(unit).is_some_and(|u| u.alive) && (radar || comm || gnss || sat || laser);
             // Dazzling lasers (lot P11.8), switched with the jammers.
             if ok && laser && let Some(l) = self.world.resource_mut::<counterspace::CounterSpace>().lasers.get_mut(&unit) { l.on = on; }
@@ -1791,6 +1859,10 @@ impl Engine {
         }
         if let Command::BreakBridge { section } = c {
             let ok = self.break_bridge(section);
+            return ok;
+        }
+        if let Command::DemolishBridge { unit, section } = c {
+            let ok = self.bridge_in_reach(unit, section) && self.break_bridge(section);
             return ok;
         }
         // Lot 123 ter: an aircraft waiting on a flight deck keeps its transit for its launch.
@@ -2145,6 +2217,12 @@ impl Engine {
 /// Aircraft never stop and change altitude through the flight model: `Stop` makes them hold
 /// their heading at loiter speed, `SetAltitude` sets the commanded altitude (depth for submarines).
 /// Ships and submarines slow down and stop through their model.
+/// Point 27.19: time the unit takes to carry out an order once it has it (ticks): the demolition
+/// of a bridge.
+fn work_ticks(c: &Command) -> u64 {
+    match c { Command::DemolishBridge { .. } => (DEMOLITION_S / crate::time::TICK_S).round() as u64, _ => 0 }
+}
+
 fn apply(u: &mut Unit, c: Command) {
     let air = matches!(u.motion, Motion::Air(_) | Motion::Sea(_) | Motion::Ground(_));
     match c {
@@ -2163,14 +2241,14 @@ fn apply(u: &mut Unit, c: Command) {
             if !matches!(u.task, Task::Grounded { .. }) { u.task = Task::Patrol { route, leg: 0, speed }; u.cmd_alt = alt; u.cmd_spd = speed; }
         },
         Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
-        Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } | Command::SetRoe { .. } | Command::SetSideRoe { .. }
+        Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } | Command::SetJammer { .. } | Command::SetRoe { .. } | Command::SetSideRoe { .. }
         | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } | Command::PopSmoke { .. } | Command::FireAt { .. }
         | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::Attack { .. } | Command::CancelAttack { .. } | Command::SetRoads { .. } | Command::DefineMission { .. } | Command::DefineResupply { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. } | Command::ClearRoe { .. } | Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. }
         | Command::LayMines { .. } | Command::Replenish { .. } | Command::Dip { .. }
         | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatTarget { .. } | Command::AsatCancel { .. }
         | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
         | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetWeaponDoctrine { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
-        | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::SetSubReflex { .. } | Command::EditFlightPlan { .. } => {} // applied by `exec`
+        | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::SetSubReflex { .. } | Command::EditFlightPlan { .. } | Command::DemolishBridge { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);
@@ -2202,3 +2280,5 @@ mod tests_m22a;
 mod tests_m23a;
 #[cfg(test)]
 mod tests_m23b;
+#[cfg(test)]
+mod tests_m30a;

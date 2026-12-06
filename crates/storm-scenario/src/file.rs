@@ -164,16 +164,18 @@ pub struct SubReflexFileSpec {
 /// (`false`); a missing one keeps the default (`loadout` on, `relief` off, `aar` on). `loadout`:
 /// an aircraft rearming for a mission takes the published configuration that suits it;
 /// `relief`: continuous patrols (half the aircraft on station, the others relieve them before
-/// their bingo); `aar`: aircraft short of fuel refuel from a tanker on station.
+/// their bingo); `aar`: aircraft short of fuel refuel from a tanker on station. Point 27.25: the
+/// names of the doctrines and missions are accepted too (`auto_loadout`; `continuous`,
+/// `continuous_cap`; `refuel`, `air_refuel`).
 #[derive(Debug, Default, Deserialize, serde::Serialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct AirLogisticsFileSpec {
     pub side: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "auto_loadout")]
     pub loadout: Option<bool>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "continuous", alias = "continuous_cap")]
     pub relief: Option<bool>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "refuel", alias = "air_refuel")]
     pub aar: Option<bool>,
     /// Point 26.11: a continuous patrol with no reserve left borrows an aircraft of the base.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -185,7 +187,8 @@ pub struct AirLogisticsFileSpec {
 /// on) says. `crank`: turn after firing to keep the target at the edge of the radar while the
 /// missile needs it; `notch`: beam the radar that guides a missile on the aircraft; `emcon`:
 /// radars off within a known threat when not needed, on to fire; `profile`: low-level ingress,
-/// detour around known air defences and pop-up of the strikes.
+/// detour around known air defences and pop-up of the strikes. Point 27.25: the doctrines' names
+/// `emcon_threat` and `attack_profile` are accepted too.
 #[derive(Debug, Default, Deserialize, serde::Serialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct AirTacticsFileSpec {
@@ -196,9 +199,9 @@ pub struct AirTacticsFileSpec {
     pub crank: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub notch: Option<bool>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "emcon_threat")]
     pub emcon: Option<bool>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "attack_profile")]
     pub profile: Option<bool>,
 }
 
@@ -745,12 +748,13 @@ pub struct MissionFileSpec {
     /// Point 7.4 (IA2.4): air logistics of the mission, over its side's: choice of the loadout at
     /// rearming (`auto_loadout`), continuous patrol (`continuous`), refuelling from tankers
     /// (`refuel`); `loadout` imposes a published configuration (its key or part of its name) on
-    /// the aircraft of the mission whose platform has one.
+    /// the aircraft of the mission whose platform has one. Point 27.25: `relief`/`continuous_cap`
+    /// and `aar`/`air_refuel` (names of the side's line and of the doctrines) are accepted too.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub auto_loadout: Option<bool>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "relief", alias = "continuous_cap")]
     pub continuous: Option<bool>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "aar", alias = "air_refuel")]
     pub refuel: Option<bool>,
     /// Point 26.20: relief of the continuous patrol by an aircraft of the base with no mission
     /// (`relief_pool` of `[[air_logistics]]`, for this mission only).
@@ -2575,6 +2579,23 @@ precip_mm_h = 6
         assert_eq!(m, [("guet-aerien", None, Some(true), None, None), ("ravitailleur", Some(false), None, Some(false), Some("cap"))]);
         let al: Vec<_> = back.air_logistics.iter().map(|a| (a.side.as_str(), a.loadout, a.relief, a.aar)).collect();
         assert_eq!(al, [("red", None, Some(true), Some(false))]);
+    }
+
+    /// Point 27.25: the names of the doctrines are accepted for the side's and the mission's keys
+    /// (written back under the scenario's own names).
+    #[test]
+    fn doctrine_names_are_accepted_for_air_logistics_and_tactics() {
+        let text = format!("{TEXT}[[mission]]\nside = \"blue\"\nname = \"AEW\"\nkind = \"guet-aerien\"\nzone = {{ lat = 55.0, lon = 18.0, radius_km = 30 }}\nalt = 9000\nrelief = true\naar = false\n\n\
+            [[air_logistics]]\nside = \"red\"\nauto_loadout = false\ncontinuous_cap = true\nair_refuel = false\n\n\
+            [[air_tactics]]\nside = \"red\"\nemcon_threat = false\nattack_profile = true\n");
+        let f = parse(&text).unwrap();
+        assert_eq!((f.mission[0].continuous, f.mission[0].refuel), (Some(true), Some(false)));
+        let a = &f.air_logistics[0];
+        assert_eq!((a.loadout, a.relief, a.aar), (Some(false), Some(true), Some(false)));
+        assert_eq!((f.air_tactics[0].emcon, f.air_tactics[0].profile), (Some(false), Some(true)));
+        let once = to_toml(&f).unwrap();
+        assert!(once.contains("relief = true") && once.contains("emcon = false") && !once.contains("emcon_threat"), "{once}");
+        assert!(load(&text, &base()).is_ok());
     }
 
     #[test]

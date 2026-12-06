@@ -25,7 +25,8 @@ use serde::Deserialize;
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DoctrineParams {
-    pub name: String,
+    // Point 27.25: no `name` key any more (never read: the doctrine is named by the scenario's
+    // `doctrine = "otan" | "russie"` and the dictionary).
     pub reserve: f64,
     pub attack_ratio: f64,
     pub sead_first: bool,
@@ -58,23 +59,27 @@ pub struct DoctrineParams {
     pub package_tot_margin_min: f64,
     /// Point 7.2: air tactics of the side's crews (crank, notch, emission control by threat,
     /// attack profile), all on unless the doctrine switches one off; the commander sets the side's
-    /// options at its first call (`Command::SetAirTactic`).
+    /// options at its first call (`Command::SetAirTactic`). Point 27.25: the names of the
+    /// scenario's `[[air_tactics]]` (`emcon`, `profile`) are accepted too.
     #[serde(default = "yes")]
     pub crank: bool,
     #[serde(default = "yes")]
     pub notch: bool,
-    #[serde(default = "yes")]
+    #[serde(default = "yes", alias = "emcon")]
     pub emcon_threat: bool,
-    #[serde(default = "yes")]
+    #[serde(default = "yes", alias = "profile")]
     pub attack_profile: bool,
     /// Point 7.4 (IA2.4): air logistics of the side, set at the commander's first call
-    /// (`Command::SetAirLogistics`): choice of the loadout at rearming, continuous patrols
-    /// (half the aircraft on station, the others relieving them), refuelling from tankers.
-    #[serde(default = "yes")]
+    /// (`Command::SetAirLogistics`) unless the scenario sets them for the side (point 27.24):
+    /// choice of the loadout at rearming, continuous missions (half the aircraft on station, the
+    /// others relieving them: combat air patrols, early warning and tanker racetracks alike, as the
+    /// engine's `relief` option), refuelling from tankers. Point 27.25: the scenario's names
+    /// (`loadout`; `relief`, `continuous`; `aar`, `refuel`) are accepted too.
+    #[serde(default = "yes", alias = "loadout")]
     pub auto_loadout: bool,
-    #[serde(default = "yes")]
+    #[serde(default = "yes", alias = "relief", alias = "continuous")]
     pub continuous_cap: bool,
-    #[serde(default = "yes")]
+    #[serde(default = "yes", alias = "aar", alias = "refuel")]
     pub air_refuel: bool,
     /// Point 26.11: relief of a continuous patrol by an aircraft of the base with no mission,
     /// off unless the doctrine asks for it (as in the engine).
@@ -89,7 +94,8 @@ pub struct DoctrineParams {
     #[serde(default = "aew_alt")]
     pub aew_alt: f64,
     /// A tanker racetrack for each combat air patrol farther than `aar_far_km` from the bases,
-    /// at `tanker_alt` (m).
+    /// at `tanker_alt` (m). Point 27.25: `aar_far_km` is read only with `tanker_planning` off
+    /// (the planning sizes the racetracks from the fuel each mission lacks).
     #[serde(default = "aar_far")]
     pub aar_far_km: f64,
     #[serde(default = "tanker_alt")]

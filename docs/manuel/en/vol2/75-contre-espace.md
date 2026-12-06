@@ -55,7 +55,7 @@ The dazzling laser in the database is the Russian Peresvet.
 **Trigger**: an **optical** satellite of another side takes a shot whose centre is less than **90 km** from the laser, while the laser is switched on and the “space weapons” rule of its side is at least “Reversible”.
 **What the unit does**: if the satellite flies between **200 km** and the laser's ceiling, it is dazzled: the shot yields nothing and the request starts again at the next pass (7.2.2). The next pass is normal: dazzling does not damage the satellite.
 **Values**: radius of 90 km around the laser (one complex covers an area about 180 km across according to open sources); floor of 200 km; ceiling: database value (1,100 km according to the database).
-**Setting**: the laser is **switched on from the start of the simulation**; the **Jamming** button on the unit card switches it off or back on (it also controls the unit's jammers).
+**Setting**: the laser is **switched off at the start of the simulation** (lot M30a); the **Jamming** button on the unit card switches it on or off (one line per jammer when the unit carries several). The AI switches it on one minute before the pass of an enemy imaging or listening satellite it knows of, if its “space weapons” rule allows it, and off afterwards.
 **AI**: the AI does not control its lasers as such: they stay switched on, and act only if the rule of its side allows it.
 **Log**:
 - for the side that requested the shot: “Shot by {0} lost: satellite dazzled by a laser (request {1}); new attempt at the next pass”; the product shows “Dazzled: nothing seen”;
