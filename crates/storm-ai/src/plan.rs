@@ -315,8 +315,8 @@ impl Staff {
 
         // ---- Ground: garrisons defend their zone, the free formations go to the main effort.
         let all_formations = view.formations();
-        let mut formations: Vec<(u32, String, Vec<UnitId>)> = all_formations.iter().cloned()
-            .filter(|(_, _, us)| us.iter().all(|id| free.contains(id) || busy.contains(id))).collect();
+        let mut formations: Vec<(u32, String, Vec<UnitId>)> = all_formations.iter()
+            .filter(|(_, _, us)| us.iter().all(|id| free.contains(id) || busy.contains(id))).cloned().collect();
         // Point 27.23: a ground unit in no formation is planned as a formation of its own (it got
         // no mission); fixed units and support units (artillery, long-range launchers, air
         // defence: `crate::artillery` and the strikes use them) stay out.

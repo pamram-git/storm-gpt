@@ -2111,7 +2111,9 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
         let first = ordered.and_then(|c| pic.tracks.get(&c)).filter(|tr| !caps.ai_side(u.side) || caps.auto_ok(u, units.get(&tr.src).copied(), tr.lat, tr.lon, t));
         let rest = pic.confirmed().filter(|tr| free_somewhere && Some(tr.contact) != ordered && match roe.of_domain(u, &doc, &dr, tr.domain) {
                 RoeLevel::Free => true,
-                RoeLevel::Tight => tr.class == sense::Class::Identified || sense::iff_hostile(tr, t),
+                // Not a planned target (scenario intelligence, identified from the start): it is
+                // struck by the planned strikes and their timing, not on the unit's own.
+                RoeLevel::Tight => !tr.planned() && (tr.class == sense::Class::Identified || sense::iff_hostile(tr, t)),
                 RoeLevel::Hold => false,
             }
             && caps.auto_ok(u, units.get(&tr.src).copied(), tr.lat, tr.lon, t));
