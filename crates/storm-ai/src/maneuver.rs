@@ -17,8 +17,9 @@
 //!   adjusted by the profile, as before) is kept out of the first attack and held behind, on the
 //!   line from the objective to the reserve, `maneuver_reserve_km` beyond the zone's edge (never
 //!   farther back than it stands). It is committed once, with its reason logged: to plug a breach
-//!   (a recent enemy land contact inside a defended zone, a garrison of that zone having lost half
-//!   of its units or fallen back), else to exploit success (a formation of the attack in the
+//!   (a recent enemy land contact inside a defended zone, recent enemy land forces within
+//!   `THREAT_MARGIN` of its edge stronger than the side's land forces in it (point 27.18), a
+//!   garrison of that zone having lost half of its units or fallen back), else to exploit success (a formation of the attack in the
 //!   objective's zone and the enemy estimated around it fallen to `maneuver_exploit_share` of its
 //!   peak since the start of the operation), or when the objective is taken (phases).
 //! - **phases** (`maneuver_phases`): the operation on an objective has phases of its own, with
@@ -79,6 +80,11 @@ pub const WAYPOINT_REACHED: f64 = 2_500.0;
 pub const BREACH_LOSS: f64 = 0.5;
 /// An objective is taken when no recent enemy land contact is within its zone grown by this (m, H).
 pub const TAKEN_MARGIN: f64 = 2_000.0;
+/// Point 27.18: the reserve is also committed to a defended zone threatened by recent enemy land
+/// forces within this distance of its edge (m, H) stronger than this many times the side's land
+/// forces in it (H).
+pub const THREAT_MARGIN: f64 = 5_000.0;
+pub const THREAT_RATIO: f64 = 1.0;
 /// Radius of the small zones the formations defend (rear line, reserve position, pause) (m).
 pub const STEP_RADIUS: f64 = 1_500.0;
 
@@ -451,9 +457,14 @@ impl ManeuverAi {
         let alive: BTreeMap<u32, usize> = c.view.formations().into_iter().map(|(f, _, us)| (f, us.len())).collect();
         for s in def {
             if enemy_near(c.sit, s.zone.lat, s.zone.lon, s.zone.radius).0 > 0.0 { return Some((s.objective, "~ai.breach.penetration".into())); }
+            // Point 27.18: a threat before the breach: recent enemy land forces at the edge of the
+            // zone stronger than the side's land forces in it.
+            let theirs = enemy_near(c.sit, s.zone.lat, s.zone.lon, s.zone.radius + THREAT_MARGIN).0;
+            if theirs > 0.0 && theirs > THREAT_RATIO * own_near(c.sit, s.zone.lat, s.zone.lon, s.zone.radius) { return Some((s.objective, "~ai.breach.threat".into())); }
             for (f, _) in c.garrison.iter().filter(|(_, o)| **o == s.objective) {
                 let size = self.sizes.get(f).copied().unwrap_or(0);
-                let now = alive.get(f).copied().unwrap_or(0);
+                // A unit planned alone (point 27.23) is in no formation of the side.
+                let now = alive.get(f).copied().or_else(|| c.groups.get(f).map(|g| g.units.len())).unwrap_or(0);
                 if size > 0 && (now as f64) <= (1.0 - BREACH_LOSS) * size as f64 { return Some((s.objective, "~ai.breach.losses".into())); }
                 let fell = self.withdrawn.contains_key(f) || c.tasks.get(&format!("def:{}:{f}", s.objective)).and_then(|id| c.missions.get(id))
                     .is_some_and(|x| x.state == MissionState::Active && matches!(x.kind, MissionKind::GroundDelay { .. }) && x.legs.values().any(|l| l.stage == 3));

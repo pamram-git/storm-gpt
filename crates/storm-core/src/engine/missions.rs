@@ -652,6 +652,16 @@ impl Engine {
     pub fn phase(&self, side: u8) -> u32 { self.world.resource::<Plans>().phase(side) }
     pub fn mission_of(&self, unit: UnitId) -> Option<u32> { self.world.resource::<Plans>().assigned.get(&unit).copied() }
 
+    /// Point 27.24: the missions orders waiting in the queue will give units (scenario missions
+    /// with `delay_min`, a player's orders on their way), the first one due for each unit.
+    pub fn scheduled_missions(&self) -> BTreeMap<UnitId, u32> {
+        let mut out = BTreeMap::new();
+        for c in self.world.resource::<super::Orders>().pending.values() {
+            if let super::Command::AssignMission { unit, mission } = *c { out.entry(unit).or_insert(mission); }
+        }
+        out
+    }
+
     pub fn add_objective(&mut self, o: Objective) -> Result<(), String> {
         let mut p = self.world.resource_mut::<Plans>();
         if p.objectives.iter().any(|x| x.id == o.id) { return Err(format!("objective {} already exists", o.id)); }

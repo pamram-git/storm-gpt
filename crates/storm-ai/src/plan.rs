@@ -66,18 +66,36 @@ pub fn sectors(view: &SideView) -> Vec<Sector> {
             ObjectiveKind::Hold { zone } => (*zone, false, LAND),
             ObjectiveKind::Take { zone } => (*zone, true, LAND),
             ObjectiveKind::Deny { zone, domains } => (*zone, false, *domains),
-            ObjectiveKind::Destroy { zone, .. } => (*zone, true, SURFACE | LAND),
+            // Point 27.24: a zone to clear at sea is a surface one, on land a land one (both
+            // when the side has no map of the place); formations were sent to sea zones.
+            ObjectiveKind::Destroy { zone, .. } => (*zone, true, destroy_domains(view, zone)),
+            // Point 27.24: the domains of the units protected (a patrol at sea only for ships).
             ObjectiveKind::Protect { units } => {
                 let alive: Vec<_> = units.iter().filter_map(|id| view.unit(*id)).collect();
                 if alive.is_empty() { return None; }
                 let n = alive.len() as f64;
-                (Zone { lat: alive.iter().map(|u| u.lat).sum::<f64>() / n, lon: alive.iter().map(|u| u.lon).sum::<f64>() / n, radius: 20_000.0 }, false, AIR | SURFACE | LAND)
+                let domains = alive.iter().fold(0u8, |a, u| a | view.domain(u));
+                (Zone { lat: alive.iter().map(|u| u.lat).sum::<f64>() / n, lon: alive.iter().map(|u| u.lon).sum::<f64>() / n, radius: 20_000.0 }, false, domains)
             }
             ObjectiveKind::Endure { .. } => return None,
         };
         Some(Sector { objective: o.id, name: o.name.clone(), zone, value: o.value, offensive, domains })
     }).collect()
 }
+
+/// Point 27.24: domains of a zone to clear of enemies, from the land cover map at its centre:
+/// surface at sea, land ashore, both without a map there (the depths alone do not tell: the
+/// acoustic profiles have a default everywhere).
+fn destroy_domains(view: &SideView, z: &Zone) -> u8 {
+    use storm_core::ground::Cover;
+    match view.cover(z.lat, z.lon) { Cover::Water => SURFACE, Cover::Unknown => SURFACE | LAND, _ => LAND }
+}
+
+/// Point 27.23: an enemy counts as an air defence for the suppression (SEAD) when it is not an
+/// aircraft and its weapons (identified, or assumed for its domain: 8 km for an unidentified
+/// ground unit, 40 km for a ship) reach aircraft at least this far (m, H): not the guns, nor the
+/// memory of a fighter (which opened a suppression with no air defence known).
+pub const SEAD_MIN_REACH: f64 = 5_000.0;
 
 /// The zone of a sector grown to take in what threatens it.
 fn around(z: &Zone) -> Zone { Zone { radius: z.radius + 20_000.0, ..*z } }
@@ -88,6 +106,20 @@ fn score(s: &Sector, sit: &Situation, tu: &Tuning) -> f64 {
 }
 
 fn secs(t: Tick) -> f64 { t.0 as f64 * TICK_S }
+
+/// Point 27.24: whether the side keeps its patrols, early warning and tanker racetracks
+/// continuously: its own setting (scenario, player) when it has one, else the doctrine's.
+fn continuous(view: &SideView, tu: &Tuning) -> bool {
+    match view.air_logistics_code(storm_core::engine::airlog::RELIEF) { 1 => true, 2 => false, _ => tu.d.continuous_cap }
+}
+
+/// Point 27.23: planning number of a ground unit in no formation (its id with this bit), planned
+/// as a formation of its own.
+pub const LONE_GROUP: u32 = 1 << 31;
+
+/// Point 27.25: a defended zone gets its air patrol when an enemy aircraft or a ship able to
+/// strike is known within this distance of it (m).
+pub const CAP_THREAT_RADIUS: f64 = 300_000.0;
 
 /// Most long-range launchers the AI puts in one strike (series 1, point 7.15).
 const LAUNCHERS_MAX: usize = 4;
@@ -155,7 +187,7 @@ impl Staff {
             if let Some(n) = tk::need(view, key, &k, &units, *size, home) { needs.push(n); }
         }
         if needs.is_empty() { return; }
-        let tracks = tk::tracks(needs, sit, home, capacity, tu.d.continuous_cap);
+        let tracks = tk::tracks(needs, sit, home, capacity, continuous(view, tu));
         // Tankers free for the racetracks: not in another of the side's missions.
         let ours: BTreeSet<u32> = self.tasks.values().copied().collect();
         let mut left = tankers.iter().filter(|id| view.mission_of(**id).is_none_or(|m| ours.contains(&m))).count();
@@ -255,8 +287,8 @@ impl Staff {
         } else {
             msg(&format!("ai.effort_kept{sfx}"), &[&main.name, &at])
         };
-        let changed = self.plan.main != Some(main.objective) || keep;
-        if changed { th.decisions.push((Level::Theatre, text)); }
+        // Point 27.23: every review of the plan is logged, "effort kept" included (it was never written).
+        th.decisions.push((Level::Theatre, text));
         // `made`: when the main effort was chosen (kept while it stays the same).
         let made = if self.plan.main == Some(main.objective) && self.plan.phase == view.phase() { self.plan.made } else { t };
         self.plan = Plan { main: Some(main.objective), secondary, score: main_score, phase: view.phase(), made, enemy };
@@ -282,8 +314,18 @@ impl Staff {
         let mut want: Vec<(String, MissionKind, Vec<UnitId>, usize)> = Vec::new();
 
         // ---- Ground: garrisons defend their zone, the free formations go to the main effort.
-        let formations: Vec<(u32, String, Vec<UnitId>)> = view.formations().into_iter()
+        let all_formations = view.formations();
+        let mut formations: Vec<(u32, String, Vec<UnitId>)> = all_formations.iter().cloned()
             .filter(|(_, _, us)| us.iter().all(|id| free.contains(id) || busy.contains(id))).collect();
+        // Point 27.23: a ground unit in no formation is planned as a formation of its own (it got
+        // no mission); fixed units and support units (artillery, long-range launchers, air
+        // defence: `crate::artillery` and the strikes use them) stay out.
+        let grouped: BTreeSet<UnitId> = all_formations.iter().flat_map(|(_, _, us)| us.iter().copied()).collect();
+        for u in own.values() {
+            if !matches!(u.motion, Motion::Ground(_)) || u.max_speed <= 0.0 || grouped.contains(&u.id) || !(free.contains(&u.id) || busy.contains(&u.id)) { continue; }
+            if friends.get(&u.id).is_none_or(|f| crate::maneuver::is_support(f.reach)) { continue; }
+            formations.push((LONE_GROUP | u.id.0, format!("#{}", u.id.0), vec![u.id]));
+        }
         let centre = |us: &[UnitId]| { let n = us.len() as f64; (us.iter().map(|i| own[i].lat).sum::<f64>() / n, us.iter().map(|i| own[i].lon).sum::<f64>() / n) };
         let mut loose: Vec<(f64, u32, Vec<UnitId>)> = Vec::new();
         if self.garrison.is_none() {
@@ -397,7 +439,7 @@ impl Staff {
             let fighters = free.iter().filter_map(|i| friends.get(i)).filter(|f| role_v(view, f, own[&f.id].motion) == Role::Fighter).count();
             let escort_ready = !(tu.d.escort_strikes && enemy_air) || fighters >= tu.d.cap_size + tu.d.escort_size || self.tasks.contains_key(&format!("esc:{}", m.objective));
             if !targets.is_empty() && (escort_ready || !tu.complete_plans) {
-                let air_def = sit.threat(m.zone.lat, m.zone.lon, AIR) > 0;
+                let air_def = sit.air_defences(m.zone.lat, m.zone.lon, SEAD_MIN_REACH) > 0;
                 if tu.d.sead_first && air_def { want.push((format!("sead:{}", m.objective), MissionKind::Sead { zone: around(&m.zone), alt: tu.d.strike_alt }, Vec::new(), tu.d.sead_size)); }
                 want.push((format!("strk:{}", m.objective), MissionKind::Strike { zone: around(&m.zone), domains: m.domains & (SURFACE | LAND), alt: tu.d.strike_alt }, Vec::new(), tu.d.strike_size));
                 // Series 1 (point 7.15): the free ships, submarines and ground launchers whose
@@ -419,7 +461,9 @@ impl Staff {
         }
         if tu.d.cap_defended {
             for s in sectors.iter().filter(|s| !s.offensive && Some(s.objective) != self.plan.main) {
-                if sit.enemies.iter().any(|(e, r, _)| e.domain == AIR || r[dom_index(SURFACE)] > 0.0 && s.zone.dist(e.lat, e.lon) < 300_000.0) {
+                // Point 27.25: aircraft or ships able to strike, within 300 km of the zone (an enemy
+                // aircraft anywhere on the theatre opened a patrol over every defended zone).
+                if sit.enemies.iter().any(|(e, r, _)| (e.domain == AIR || r[dom_index(SURFACE)] > 0.0) && s.zone.dist(e.lat, e.lon) < CAP_THREAT_RADIUS) {
                     want.push((format!("cap:{}", s.objective), MissionKind::AirPatrol { zone: Zone { radius: s.zone.radius.max(30_000.0), ..s.zone }, alt: tu.d.cap_alt }, Vec::new(), tu.d.cap_size));
                 }
             }
@@ -430,7 +474,7 @@ impl Staff {
         if !homes.is_empty() {
             let n = homes.len() as f64;
             let (hla, hlo) = (homes.iter().map(|h| h.0).sum::<f64>() / n, homes.iter().map(|h| h.1).sum::<f64>() / n);
-            let size = if tu.d.continuous_cap { 2 } else { 1 };
+            let size = if continuous(view, tu) { 2 } else { 1 };
             // A point `back` metres from a zone's centre towards the bases (never beyond them).
             let toward_home = |z: &Zone, back: f64| -> Zone {
                 let (d, brg) = storm_core::engine::motion::distance_bearing(z.lat, z.lon, hla, hlo);
@@ -458,8 +502,13 @@ impl Staff {
                 }
             }
         }
-        // ---- Reconnaissance of the defended zones and their approaches (uncertainty layer).
-        for s in sectors.iter().filter(|s| s.domains & LAND != 0) {
+        // ---- Reconnaissance of the land sectors and their approaches (uncertainty layer). Point
+        // 27.23: the main and secondary efforts are always watched; another sector only when the
+        // side's own sensors do not cover it (before, every sector had its flight).
+        // A flight under way finishes (no cancellation when an own unit comes and goes nearby).
+        let flying = |s: &Sector| self.tasks.get(&format!("rec:{}", s.objective)).and_then(|m| missions.get(m)).is_some_and(|m| m.state == MissionState::Active);
+        let watched = |s: &Sector| Some(s.objective) == self.plan.main || Some(s.objective) == self.plan.secondary || !sit.covered(s.zone.lat, s.zone.lon) || flying(s);
+        for s in sectors.iter().filter(|s| s.domains & LAND != 0 && watched(s)) {
             want.push((format!("rec:{}", s.objective), MissionKind::Recon { zone: Zone { radius: s.zone.radius + 15_000.0, ..s.zone } }, Vec::new(), 1));
         }
         // ---- Sea: patrols of the zones to deny at sea.
@@ -657,7 +706,10 @@ impl Staff {
                 let p = StrikePlanning { flight_size: tu.d.strike_flight_size, min_launch, tot: None };
                 if !p.is_empty() {
                     th.plans.push((id, p));
-                    th.decisions.push((Level::Operational, msg("ai.flights", &[&name, &p.flight_size, &p.min_launch])));
+                    // Point 27.24: without a launch threshold (recruit), the aircraft leave as they are
+                    // ready ("leave when 0 aircraft are ready" was logged).
+                    if p.min_launch == 0 { th.decisions.push((Level::Operational, msg("ai.flights_free", &[&name, &p.flight_size]))); }
+                    else { th.decisions.push((Level::Operational, msg("ai.flights", &[&name, &p.flight_size, &p.min_launch]))); }
                 }
                 chosen_of.insert(id, chosen.clone());
             }
