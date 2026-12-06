@@ -122,7 +122,7 @@ Chaque fiche donne ce que montrent l'écran d'accueil et le briefing, puis ce qu
 :::
 
 :::fiche Test IA contre IA — couloir de Suwałki
-**Situation** : environ 500 unités, la Russie contre l'OTAN, autour du couloir de Suwałki, en mer, à terre et dans les airs.
+**Situation** : environ 730 unités, la Russie contre l'OTAN, autour du couloir de Suwałki, en mer, à terre et dans les airs.
 **Début** : 20 juin 2027, 03:30 Z.
 **Fin prévue** : au bout de 12 h, ou plus tôt si l'écart de score atteint 20 points.
 **Camp bleu** : 69 unités et 15 formations. Au sol, 24 unités et 15 formations (compagnies et batteries) ; en l'air, 31 aéronefs ; en mer, 11 navires ; sous la mer, 3 sous-marins. Il est commandé par l'IA (doctrine OTAN, profil prudent, niveau vétéran).

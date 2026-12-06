@@ -92,7 +92,7 @@ artillery_counter_battery = true
 attack_hold_share = 0.6
 # Lot M25 (H to be validated by P): a main effort is kept at least this long after it was chosen (min), methodical.
 effort_dwell_min = 45.0
-# Lot M27 (point 7.6, hypotheses H to be validated by P): operational manoeuvre of the ground forces.
+# Lot M27 (point 7.6, validated by P on 06/12/2026): operational manoeuvre of the ground forces.
 # Fix and outflank (AJP-3.2 forms of manoeuvre: envelopment, the enemy fixed by a frontal attack):
 # the main effort goes by the flank the picture shows weaker, 5 km beyond the edge of the objective.
 maneuver_outflank = true

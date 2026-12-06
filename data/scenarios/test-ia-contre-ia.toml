@@ -1,12 +1,13 @@
-# STORM — scénario de test « IA contre IA » (environ 500 unités, mer, terre, air), demandé par P le 26/11/2026.
+# STORM — scénario de test « IA contre IA » (environ 730 unités, mer, terre, air), demandé par P le 26/11/2026.
 # Les deux camps sont commandés par l'IA : Russie (rouge, doctrine russe, agressive) contre OTAN
 # (bleu, doctrine OTAN, prudente). À suivre en mode Ares (Ctrl+Maj+A), à cadence élevée.
 # Rouge attaque depuis Kaliningrad et la Biélorussie pour fermer le couloir de Suwałki ; bleu le tient.
-# Sert aussi de banc de charge : environ 500 unités sur tous les milieux, réseaux complets.
+# Sert aussi de banc de charge : environ 730 unités sur tous les milieux, réseaux complets.
+# Lot M27 (06/12/2026) : rouge renforcé (environ 430 unités terrestres contre 207 bleues), voir plus bas.
 
 [scenario]
 name = "Test IA contre IA — couloir de Suwałki"
-description = "Test de charge : environ 500 unités, Russie (IA) contre OTAN (IA) autour du couloir de Suwałki, en mer, à terre et dans les airs"
+description = "Test de charge : environ 730 unités, Russie (IA) contre OTAN (IA) autour du couloir de Suwałki, en mer, à terre et dans les airs"
 start = "2027-06-20T03:30:00Z"
 seed = 20270620
 
@@ -303,6 +304,192 @@ side = "red"
 lat = 53.680
 lon = 23.950
 heading = 330
+
+# Lot M27 (06/12/2026, decision of P): red reinforced so that its ground offensive is not called off
+# at even forces. Before: 204 red against 207 blue ground units; seven companies of the Kaliningrad
+# group garrison Goussev, so the attack on the corridor was even at best, red's estimated force ratio
+# fell under its hold threshold (0.63) after 33 min and the attack stopped. Added: a second echelon
+# of 13 companies and a battery from Grodno and Skidel (Belarus), and 8 companies at Ozyorsk, in the
+# south of the Kaliningrad oblast, on the road to Gołdap (227 units). Red then has 431 ground units
+# against 207 blue, about 1.6 times blue's strength on the axis of the corridor (garrison of Goussev,
+# air defence and artillery set aside). Measured over 6 h: the attack goes on for 74 min instead of
+# 33 and red gains 46 km instead of 18, but it is still called off (estimated ratio 0.62) under
+# heavy losses (134 red ground units lost against 25 blue in the first 90 min).
+[[formation]]
+name = "8e cie T-72B3"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 53.660
+lon = 23.950
+heading = 330
+
+[[formation]]
+name = "9e cie T-72B3"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 53.620
+lon = 24.010
+heading = 330
+
+[[formation]]
+name = "10e cie T-90M"
+formation = "dbs:formation:ru-t-90m-company"
+side = "red"
+lat = 53.700
+lon = 24.050
+heading = 330
+
+[[formation]]
+name = "9e cie BMP-3"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+lat = 53.640
+lon = 24.100
+heading = 330
+
+[[formation]]
+name = "10e cie BMP-3"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+lat = 53.740
+lon = 24.120
+heading = 330
+
+[[formation]]
+name = "11e cie BMP-2"
+formation = "dbs:formation:ru-bmp-2-company"
+side = "red"
+lat = 53.600
+lon = 24.150
+heading = 330
+
+[[formation]]
+name = "12e cie BTR-82A"
+formation = "dbs:formation:ru-btr-82a-company"
+side = "red"
+lat = 53.680
+lon = 24.200
+heading = 330
+
+[[formation]]
+name = "13e cie T-72B3"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 53.560
+lon = 24.300
+heading = 330
+
+[[formation]]
+name = "14e cie T-72B3"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 53.620
+lon = 24.330
+heading = 330
+
+[[formation]]
+name = "15e cie T-90M"
+formation = "dbs:formation:ru-t-90m-company"
+side = "red"
+lat = 53.660
+lon = 24.400
+heading = 330
+
+[[formation]]
+name = "15e cie BMP-3"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+lat = 53.580
+lon = 24.420
+heading = 330
+
+[[formation]]
+name = "16e cie BMP-3"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+lat = 53.700
+lon = 24.460
+heading = 330
+
+[[formation]]
+name = "17e cie BTR-82A"
+formation = "dbs:formation:ru-btr-82a-company"
+side = "red"
+lat = 53.540
+lon = 24.480
+heading = 330
+
+[[formation]]
+name = "4e bie 2S19M2"
+formation = "dbs:formation:ru-2s19m2-battery"
+side = "red"
+lat = 53.580
+lon = 24.250
+heading = 330
+
+[[formation]]
+name = "11e cie T-72B3"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 54.420
+lon = 21.980
+heading = 120
+
+[[formation]]
+name = "12e cie T-80BVM"
+formation = "dbs:formation:ru-t-80bvm-company"
+side = "red"
+lat = 54.430
+lon = 22.050
+heading = 120
+
+[[formation]]
+name = "13e cie BMP-3"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+lat = 54.410
+lon = 22.080
+heading = 120
+
+[[formation]]
+name = "14e cie BMP-2"
+formation = "dbs:formation:ru-bmp-2-company"
+side = "red"
+lat = 54.440
+lon = 21.920
+heading = 120
+
+[[formation]]
+name = "16e cie T-72B3"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 54.440
+lon = 21.780
+heading = 120
+
+[[formation]]
+name = "17e cie T-80BVM"
+formation = "dbs:formation:ru-t-80bvm-company"
+side = "red"
+lat = 54.430
+lon = 21.850
+heading = 120
+
+[[formation]]
+name = "18e cie BMP-3"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+lat = 54.455
+lon = 21.700
+heading = 120
+
+[[formation]]
+name = "19e cie BMP-2"
+formation = "dbs:formation:ru-bmp-2-company"
+side = "red"
+lat = 54.420
+lon = 21.640
+heading = 120
 
 [[formation]]
 name = "Groupe Iskander"
