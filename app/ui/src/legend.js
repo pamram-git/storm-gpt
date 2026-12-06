@@ -86,7 +86,9 @@ const LEGEND = {
     const tac = TAC();
     const rows = [
       `<div class="lg-sides"><span>${this.swatch('dot', tac.own)}${escHtml(t('lg.friend'))}</span><span>${this.swatch('dot', tac.foe)}${escHtml(t('lg.hostile'))}</span>`
-        + `<span>${this.swatch('dot', getComputedStyle(document.body).getPropertyValue('--un').trim() || '#c7a458')}${escHtml(t('lg.unknown'))}</span></div>`,
+        + `<span>${this.swatch('dot', getComputedStyle(document.body).getPropertyValue('--un').trim() || '#c7a458')}${escHtml(t('lg.unknown'))}</span>`
+        // Point 26.33: the neutral side (green, square frame).
+        + `<span>${this.swatch('dot', '#93ae84')}${escHtml(t('lg.neutral'))}</span></div>`,
     ];
     for (const [key, layer, kind, fixed, k] of this.ENTRIES) {
       let l;

@@ -21,7 +21,7 @@ const CLASS_KEYS = ['cls.detected', 'cls.classified', 'cls.identified'];
 const SENSOR_KEYS = ['sensor.radar', 'sensor.esm', 'sensor.visual', 'sensor.ir', 'sensor.sonar_passive', 'sensor.sonar_active'];
 const DOMAIN_KEYS = { 1: 'dom.air', 2: 'dom.surface', 4: 'dom.subsurface', 8: 'dom.ground' };
 const cls = (c) => (CLASS_KEYS[c] ? t(CLASS_KEYS[c]) : '');
-const side = (n) => t(n === 1 ? 'side.red' : 'side.blue');
+const side = (n) => t(n === 1 ? 'side.red' : n >= 2 ? 'side.neutral' : 'side.blue');
 const n0 = (x) => fmtNum(x, 0);
 
 function report(what, e) { console.error(what, e); diagLog('error', `${what}: ${(e && (e.stack || e.message)) || e}`); document.title = `STORM · ${t('ui.error')} ${what}`; }
@@ -74,7 +74,7 @@ function usePoll(cmd, args, ms) {
 
 // ---- Engagement journal ---------------------------------------------------------------------
 // Lot P9.6: the journal filtered by what happened, the player's losses pinned at the top.
-const LOG_FILTERS = { all: null, losses: ['perte'], hits: ['touche', 'avarie', 'perte'], fire: ['tir', 'guidage', 'leurre', 'rate', 'refus', 'perdu'], space: ['espace'], geo: ['geopolitique', 'cyber'] };
+const LOG_FILTERS = { all: null, losses: ['perte'], hits: ['touche', 'avarie', 'perte'], fire: ['tir', 'guidage', 'leurre', 'rate', 'refus', 'perdu'], space: ['espace'], geo: ['geopolitique', 'cyber'], auto: ['auto'] };
 /** Lot P9.6: repeated messages folded into one line (same kind and wording, the miss distance
  *  and hit chance aside, less than two minutes apart): "×4" and the first and last times. */
 function foldLines(lines) {
@@ -143,7 +143,7 @@ function Contacts() {
   const focus = (c) => tauri.event.emit('focus', { lon: c.lon, lat: c.lat });
   const cols = [
     { key: 'contact', label: t('col.number'), sort: (c) => c.contact, cell: (c) => `C${c.contact}` },
-    { key: 'type', label: t('col.type'), cell: (c) => c.platform || (c.cls > 0 && c.domain ? (DOMAIN_KEYS[c.domain] ? t(DOMAIN_KEYS[c.domain]) : '?') : t('contact.unknown')) },
+    { key: 'type', label: t('col.type'), cell: (c) => (c.platform || (c.cls > 0 && c.domain ? (DOMAIN_KEYS[c.domain] ? t(DOMAIN_KEYS[c.domain]) : '?') : t('contact.unknown'))) + (c.neutral ? ` (${t('side.neutral')})` : '') },
     { key: 'cls', label: t('col.class'), sort: (c) => -c.cls, cell: (c) => cls(c.cls) },
     { key: 'kin', label: t('col.speed_heading'), cell: (c) => (c.passive || c.spd < 0.5 ? '—' : `${fmtSpd(c.spd, c.domain === 8)} · ${String(Math.round(c.hdg) % 360).padStart(3, '0')}°`) },
     { key: 'error', label: t('col.error'), sort: (c) => c.error, cell: (c) => (c.passive ? t('contact.bearing_only') : fmtDist(c.error)) },
@@ -1104,7 +1104,7 @@ function Briefing() {
 
 const DEB_TABS = [['result', 'deb.result'], ['losses', 'deb.losses'], ['chrono', 'deb.chrono'], ['ai', 'deb.ai']];
 function Debrief() {
-  const v = usePoll('sim_debrief', () => ({}), 5000);
+  const v = usePoll('sim_debrief', () => ({ god: ST.ui.ares }), 5000);
   const l = usePoll('sim_losses', () => ({}), 5000);
   const [tab, setTab] = useState('result');
   const [lvl, setLvl] = useState('all');
@@ -1125,21 +1125,24 @@ function Debrief() {
     const verdictText = e.winner == null ? t('end.verdict.draw') : t(e.decisive ? 'end.verdict.decisive' : 'end.verdict.win', sideName(e.winner));
     const planned = e.at != null ? t(e.safety ? 'end.planned_safety' : 'end.planned', fmtClock(e.at), fmtSpan(e.at)) : t('end.planned_none');
     const rules = e.rules.map(([k, val]) => t(k, k === 'end.rule.objectives' ? t(`end.rule.side_${val}`) : fmtNum(Number(val), Number(val) % 1 ? 1 : 0)));
-    const verdict = e.ended != null ? null : (v.objectives.length ? (b > r ? 'deb.blue_ahead' : b < r ? 'deb.red_ahead' : 'deb.even') : 'deb.no_score');
+    // Point 27.26: before the end without Ares mode, the enemy's side stays hidden (no verdict).
+    const verdict = e.ended != null || v.hidden ? null : (v.objectives.length ? (b > r ? 'deb.blue_ahead' : b < r ? 'deb.red_ahead' : 'deb.even') : 'deb.no_score');
+    const foeSum = (label, val, u) => (v.hidden ? html`<div class="sum foe"><span>${side(1)} · ${label}</span><b>—</b><small>${t('deb.foe_hidden')}</small></div>`
+      : html`<div class="sum foe"><span>${side(1)} · ${label}</span><b>${val}</b><small>${t('deb.alive', u[1], u[0])}</small></div>`);
     body = html`${e.ended != null
         ? html`<div class="endbox"><b>${t('end.title')}</b> · ${fmtClock(e.ended)} · ${e.side != null ? t(e.reason, sideName(e.side)) : t(e.reason)}<div class="vd">${verdictText}</div></div>`
         : html`<p class="small">${planned}${rules.length ? ` · ${t('end.rules')} ${rules.join(' ; ')}` : ''}</p>`}
       ${v.objectives.length ? html`<div class="sums">
         <div class="sum own"><span>${side(0)} · ${t('deb.score')}</span><b>${fmtNum(b)}</b><small>${t('deb.alive', v.units[0][1], v.units[0][0])}</small></div>
-        <div class="sum foe"><span>${side(1)} · ${t('deb.score')}</span><b>${fmtNum(r)}</b><small>${t('deb.alive', v.units[1][1], v.units[1][0])}</small></div></div>`
+        ${foeSum(t('deb.score'), fmtNum(r), v.units[1])}</div>`
       : html`<div class="sums">
         <div class="sum own"><span>${side(0)} · ${t('deb.loss_share')}</span><b>${lossPct(v.units[0])} %</b><small>${t('deb.alive', v.units[0][1], v.units[0][0])}</small></div>
-        <div class="sum foe"><span>${side(1)} · ${t('deb.loss_share')}</span><b>${lossPct(v.units[1])} %</b><small>${t('deb.alive', v.units[1][1], v.units[1][0])}</small></div></div>
+        ${foeSum(t('deb.loss_share'), `${lossPct(v.units[1])} %`, v.units[1])}</div>
         <p class="small">${t('deb.by_losses')}</p>`}
       ${verdict ? html`<p class="verdict">${t(verdict)}</p>` : null}
       ${e.political ? html`<p class="small">${t('deb.political', n0(e.political[0]), n0(e.political[1]))}</p>` : null}
       <div class="lab sect">${t('deb.obj_side', side(0))}</div>${objRows(0)}
-      <div class="lab sect">${t('deb.obj_side', side(1))}</div>${objRows(1)}`;
+      <div class="lab sect">${t('deb.obj_side', side(1))}</div>${v.hidden ? html`<div class="empty">${t('deb.foe_hidden')}</div>` : objRows(1)}`;
   } else if (tab === 'losses') {
     body = l ? html`<div class="sums">
         <div class="sum own"><span>${t('loss.received')}</span><b>${l.own_lost}</b><small>${t('loss.destroyed_n', l.own_lost)} · ${t('loss.damaged_n', l.own_damaged)}</small></div>
@@ -1157,12 +1160,12 @@ function Debrief() {
     const ds = v.ai.filter((d) => lvl === 'all' || d.level === lvl);
     body = html`<div class="tools"><span class="seg">${[['all', 'deb.lvl_all'], ['theatre', 'deb.lvl_theatre'], ['operational', 'deb.lvl_operational'], ['tactical', 'deb.lvl_tactical']]
         .map(([k, lab]) => html`<button class=${lvl === k ? 'on' : ''} onClick=${() => setLvl(k)}>${t(lab)}</button>`)}</span></div>
-      ${ds.length ? ds.map((d) => html`<div class=${`l ${d.level}`}><span>${fmtClock(d.tick)} ${side(d.side)}</span> ${d.text}</div>`) : html`<div class="empty">${t('deb.no_ai')}</div>`}`;
+      ${ds.length ? ds.map((d) => html`<div class=${`l ${d.level}`}><span>${fmtClock(d.tick)} ${side(d.side)}</span> ${d.text}</div>`) : html`<div class="empty">${t(v.hidden ? 'deb.ai_hidden' : 'deb.no_ai')}</div>`}`;
   }
   return html`<div class="pane" id="debrief"><div class="hd"><b>${t('panel.debrief')}</b><span>${v.title} · ${t('deb.elapsed', fmtSpan(v.tick))}</span></div>
     <div class="tools"><span class="seg">${DEB_TABS.map(([k, lab]) => html`<button class=${tab === k ? 'on' : ''} onClick=${() => setTab(k)}>${t(lab)}</button>`)}</span></div>
     <div class="debody">${body}</div>
-    <div class="foot">${t(tab === 'losses' ? 'deb.note_losses' : 'deb.note')}</div></div>`;
+    <div class="foot">${t(tab === 'losses' ? 'deb.note_losses' : v.hidden ? 'deb.hidden_note' : 'deb.note')}</div></div>`;
 }
 
 // ---- Plan of the missions (point 7.17, read only) -----------------------------------------------
@@ -3218,7 +3221,9 @@ async function refreshCard() {
       const opts = (code) => [['inherit', 'doc.inherit', 0], ['on', 'tac.on', 1], ['off', 'tac.off', 2]]
         .map(([k, l, c]) => `<option value="${k}" ${code === c ? 'selected' : ''}>${t(l)}</option>`).join('');
       roe += `<div class="lab">${t('sub.title')}</div><div class="domroe airtac"><label class="${u.sub_reflex_own ? 'own' : ''}" title="${esc(t('sub.reflex_hint'))}"><span>${t('sub.reflex')}</span><b>${t(u.sub_reflex ? 'tac.is_on' : 'tac.is_off')}</b>`
-        + `<select data-subreflex="1" aria-label="${t('sub.reflex')}">${opts(u.sub_reflex_own)}</select></label></div>`;
+        + `<select data-subreflex="1" aria-label="${t('sub.reflex')}">${opts(u.sub_reflex_own)}</select></label></div>`
+        // Point 27.8: off for this boat (a depth order switches it off): how to switch it back.
+        + (u.sub_reflex_own === 2 ? `<div class="small">${esc(t('sub.off_unit_hint'))}</div>` : '');
     }
     if (u.formation) row(t('card.formation'), `${esc(u.formation[1])} <button class="mini" data-selform="${u.formation[0]}">${t('btn.select')}</button>`);
     // Lot P9.3: the rest of the doctrine in force (mission, reflexes, automatic return).

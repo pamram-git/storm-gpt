@@ -15,6 +15,10 @@ Four windows report what the units are doing; they do not show the same thing.
 
 The decision log does not contain only the decisions of the AI commander. The engine also writes into it the automatic decisions of the crews and squadrons of **all sides**, including yours: air tactics and air logistics (volume 2, 2.5 and 2.6), automatic depth of submarines (volume 2, 3.4.5), resupply of bases by transport aircraft of an AI side. The lines specific to air tactics and air logistics are described in volume 2; this chapter catalogues all the others (7.8).
 
+:::info
+**Automatic decisions of your units (point 27.8).** The automatic lines of **your** units (air tactics, air logistics, submarine automatic depth, resupply of bases) can also be read without Ares mode, in the **engagement log** (F4), filter "automatic". They name your units by their names and the contacts as "C12", as on the map. The opponent's lines and the AI's intentions stay for Ares mode and the end of the game.
+:::
+
 ## 7.2 Ares mode
 
 Ares mode shows the truth of the theatre: every unit of both sides, at its real position, and the AI's intentions. It is reserved for checking, refereeing and learning.
@@ -91,6 +95,8 @@ Each line has a colour: information, favourable action in progress (it is firing
 | “Last shot: {0} at C{1}, {2} s ago (…).” / “Last shot: {0}, {1} s ago.” | last shot of the last two minutes |
 | “Weapons tight: {0} contact(s) within reach but not identified, no fire (…).” / “Weapons tight: {0} contact(s) within reach; fires only on order (Attack, Fire).” / “Weapons hold: {0} contact(s) within reach, no fire but on an attack order.” | rules of engagement holding fire back |
 | “Radars off (reduced emissions): sees through its passive sensors and its side's link.” | emissions cut |
+| “Automatic depth: {0} m, …” (launch, anti-submarine threat, snorkel, below the layer, hidden, radio schedule, patrol) | reason of the depth chosen by a submarine's automatic depth (point 27.8) |
+| “Automatic depth off for this submarine (depth order or its card's setting). To switch it back: …” / “Automatic depth off for the side (Doctrine) …” | automatic depth no longer steers this submarine |
 | “Nothing to report.” | none of the situations above |
 
 ## 7.5 What the log does not say
@@ -114,7 +120,7 @@ The debriefing (STORM menu, Debriefing) opens by itself at the end of the scenar
 When there is no decision: “No AI decision recorded.” The footer of the window reminds you that the debriefing shows the referee's truth, both sides included: losses, objectives and AI decisions.
 
 :::attention
-The debriefing does not require Ares mode: opening it during a simulation reveals all the opponent's intentions since the start. Keep it for the end of the simulation, or for a study simulation.
+Opened while the game runs with Ares mode off, the debriefing does not show the decision log: the "AI intentions" tab says they are revealed at the end of the game (or in Ares mode), and the other tabs keep to what your side knows (point 27.26).
 :::
 
 ### 7.6.1 Reading method

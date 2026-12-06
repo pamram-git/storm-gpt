@@ -515,7 +515,8 @@ fn trial(base: &storm_data::Base, data: serde_json::Value, minutes: Option<f64>,
     let name = |id: u32| l.names.get(&id).cloned().unwrap_or_else(|| format!("#{id}"));
     let start = e.units();
     let mut out = Trial::default();
-    for u in &start { out.units[u.side.min(1) as usize] += 1; }
+    // Point 26.33: the neutrals count on neither side.
+    for u in start.iter().filter(|u| !u.neutral()) { out.units[u.side as usize] += 1; }
     // Units sent somewhere at the start, to tell later which of them did not move.
     let moving: std::collections::BTreeSet<u32> = start.iter().filter(|u| matches!(u.task, Task::Goto { .. } | Task::Drive { .. }) && !matches!(u.motion, Motion::Air(_))).map(|u| u.id.0).collect();
     let mut tracks: std::collections::BTreeMap<u32, TrialTrack> = start.iter().map(|u| (u.id.0, TrialTrack { name: name(u.id.0), side: u.side, alive: u.alive, pts: vec![[u.lat / DEG, u.lon / DEG]] })).collect();
@@ -535,7 +536,7 @@ fn trial(base: &storm_data::Base, data: serde_json::Value, minutes: Option<f64>,
         }
     }
     out.minutes = e.tick().0 as f64 * TICK_S / 60.0;
-    for u in e.units() { if u.alive { out.alive[u.side.min(1) as usize] += 1; } }
+    for u in e.units() { if u.alive && !u.neutral() { out.alive[u.side as usize] += 1; } }
     for ev in e.engagements() {
         match ev {
             Event::Launch { shooter, .. } | Event::DirectShot { shooter, .. } => { if let Some(u) = e.unit(*shooter) { out.launches[u.side.min(1) as usize] += 1; } }

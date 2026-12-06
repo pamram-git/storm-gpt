@@ -15,6 +15,10 @@ Quatre fenêtres parlent de ce que font les unités ; elles ne montrent pas la m
 
 Le journal des décisions ne contient pas que les décisions du commandant IA. Le moteur y écrit aussi les décisions automatiques des équipages et des escadrons de **tous les camps**, y compris le vôtre : tactiques aériennes et logistique aérienne (volume 2, 2.5 et 2.6), immersion automatique des sous-marins (volume 2, 3.4.5), ravitaillement des bases par avion de transport d'un camp IA. Les lignes propres aux tactiques et à la logistique aérienne sont décrites au volume 2 ; ce chapitre catalogue toutes les autres (7.8).
 
+:::info
+**Décisions automatiques de vos unités (point 27.8).** Les lignes automatiques de **vos** unités (tactiques aériennes, logistique aérienne, immersion automatique des sous-marins, ravitaillement des bases) se lisent aussi sans le mode Ares, dans le **journal des engagements** (F4), filtre « automatismes ». Elles y nomment vos unités par leur nom et les contacts sous la forme « C12 », comme sur la carte. Les lignes de l'adversaire et les intentions de l'IA restent réservées au mode Ares et à la fin de la partie.
+:::
+
 ## 7.2 Le mode Ares
 
 Le mode Ares montre la vérité du théâtre : toutes les unités des deux camps, à leur position réelle, et les intentions de l'IA. Il est réservé au contrôle, à l'arbitrage et à l'apprentissage.
@@ -91,6 +95,8 @@ Chaque ligne a une couleur : information, action en cours favorable (elle tire o
 | « Dernier tir : {0} sur C{1}, il y a {2} s (…). » / « Dernier tir : {0}, il y a {1} s. » | dernier tir des deux dernières minutes |
 | « Armes restreintes : {0} contact(s) à portée mais non identifié(s), pas de tir (…). » / « Armes restreintes : {0} contact(s) à portée ; tir seulement sur ordre (Attaquer, Tirer). » / « Armes tenues : {0} contact(s) à portée, aucun tir sauf ordre d'attaque. » | règles d'engagement qui retiennent le tir |
 | « Radars éteints (émissions réduites) : voit par ses capteurs passifs et par la liaison de son camp. » | émissions coupées |
+| « Immersion automatique : {0} m, … » (lancement, menace anti-sous-marine, schnorchel, sous la couche, cachée, vacation radio, patrouille) | raison de l'immersion choisie par l'immersion automatique d'un sous-marin (point 27.8) |
+| « Immersion automatique coupée pour ce sous-marin (ordre d'immersion ou réglage de sa fiche). Pour la rétablir : … » / « Immersion automatique coupée pour le camp (Doctrine) … » | l'immersion automatique ne pilote plus ce sous-marin |
 | « Rien à signaler. » | aucune des situations ci-dessus |
 
 ## 7.5 Ce que le journal ne dit pas
@@ -114,7 +120,7 @@ Le débriefing (menu STORM, Débriefing) s'ouvre de lui-même à la fin du scén
 En l'absence de décision : « Aucune décision de l'IA enregistrée. » Le pied de la fenêtre rappelle que le débriefing montre la vérité de l'arbitre, les deux camps compris : pertes, objectifs et décisions de l'IA.
 
 :::attention
-Le débriefing ne demande pas le mode Ares : l'ouvrir en cours de partie révèle toutes les intentions de l'adversaire depuis le début. Réservez-le à la fin de la partie, ou à une partie d'étude.
+Ouvert en cours de partie hors mode Ares, le débriefing ne montre pas le journal des décisions : l'onglet « Intentions de l'IA » indique qu'elles sont révélées à la fin de la partie (ou en mode Ares), et les autres onglets se limitent à ce que sait votre camp (point 27.26).
 :::
 
 ### 7.6.1 Méthode de lecture

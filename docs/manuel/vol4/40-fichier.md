@@ -125,6 +125,8 @@ Les deux camps s'appellent `blue` et `red`. Depuis le lot M29, **toutes** les cl
 
 Écrivez de préférence `blue` et `red` : c'est ce qu'écrit l'éditeur.
 
+Point 26.33 : le `side` d'une table `[[unit]]` ou `[[formation]]` peut aussi valoir `neutral` (forme préférée) ou `neutre` : un camp neutre et passif (voir le volume 1, 7.4 bis). Partout ailleurs (IA, missions, objectifs, doctrine…), un camp neutre est refusé avec un message explicite, et une unité placée dans une mission d'un autre camp aussi.
+
 ### 4.3.4 Les références par nom
 
 Une table en cite souvent une autre par son nom : une unité cite sa base (`base`) et son itinéraire (`patrol`, `route`) ; une mission cite ses unités (`units`), une autre mission (`lead`, `after`, `cancel_with`) et des bases (`from`, `to`) ; une batterie cite ses membres ; un poste de commandement, une cible planifiée, un objectif « protéger », un réglage par unité citent des unités. Les références sont exactes, à la lettre près. Une unité de `count` supérieur à 1 se cite par ses noms numérotés : « Sokol 1 », « Sokol 2 ».

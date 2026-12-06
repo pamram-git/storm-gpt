@@ -233,7 +233,7 @@ function decode(buf) {
     for (let i = 0; i < nc; i++, o += size) {
       const pl = v.getUint32(o + 4, true);
       const c = { contact: v.getUint32(o, true), platform: pl === 0xffffffff ? null : pl, domain: v.getUint8(o + 8),
-        cls: v.getUint8(o + 9), by: v.getUint8(o + 10), passive: (v.getUint8(o + 11) & 1) === 1, iff: (v.getUint8(o + 11) & 2) === 2, lat: v.getFloat32(o + 12, true), lon: v.getFloat32(o + 16, true),
+        cls: v.getUint8(o + 9), by: v.getUint8(o + 10), passive: (v.getUint8(o + 11) & 1) === 1, iff: (v.getUint8(o + 11) & 2) === 2, neutral: (v.getUint8(o + 11) & 4) === 4, lat: v.getFloat32(o + 12, true), lon: v.getFloat32(o + 16, true),
         alt: v.getFloat32(o + 20, true), spd: v.getFloat32(o + 24, true), hdg: v.getUint16(o + 28, true) / 100,
         age: v.getUint16(o + 30, true), error: v.getFloat32(o + 32, true) };
       // Version 3: last bearing (observer, bearing, length of the line).
@@ -365,6 +365,8 @@ let SYMBOLOGY = (() => { try { return localStorage.getItem('storm.symbology'); }
 const APP6_COLORS = ms.ColorMode('#c7c2b8', '#86a6bf', '#c9705f', '#93ae84', '#c7a458', '#c9705f');
 const NTDS_LINE_DARK = ['#7fd3ff', '#ff4a4a', '#ffd23f'];  // friend, hostile, unknown (air and sea: line symbols)
 const NTDS_FILL_DARK = ['#8fd3f5', '#e53935', '#f2c53d'];  // land: filled frames, black glyphs
+// Point 26.33: neutral (green, square frames), when the theme's palette has no fourth colour.
+const NTDS_NEUTRAL = { line: '#7fd37f', fill: '#93ae84' };
 /** Current map theme (chosen apart from the interface theme since 20/11/2026). */
 const mapTheme = () => STORM_THEMES.THEMES[SIM.mapTheme] || STORM_THEMES.THEMES[STORM_THEMES.DEFAULT_THEME];
 /** Colours of what is drawn over the map: the earlier bright ones, or the muted ones of the graphite map themes. */
@@ -389,7 +391,7 @@ const NTDS_DIM = { Air: 'air', Surface: 'sea', Subsurface: 'sub', Ground: 'land'
 
 /// NTDS-style key of a unit: dimension, variant (air: fixed wing or rotary; land: glyph), side.
 function ntdsKey(m) {
-  const dim = NTDS_DIM[m.domain] || 'land', fn = (m.sidc || '').slice(4, 10), side = m.side === 1 ? 'h' : 'f';
+  const dim = NTDS_DIM[m.domain] || 'land', fn = (m.sidc || '').slice(4, 10), side = m.side === 1 ? 'h' : m.side >= 2 ? 'n' : 'f';
   if (dim === 'air') return `ntds-air-${fn.startsWith('MH') ? 'rot' : 'fix'}-${side}`;
   if (dim !== 'land') return `ntds-${dim}-x-${side}`;
   const has = (...p) => p.some((x) => fn.startsWith(x));
@@ -410,14 +412,20 @@ function ntdsKey(m) {
 /// Draws an NTDS-style symbol for a key made by ntdsKey (own drawings, generic shapes).
 function ntdsImage(key) {
   const [, dim, variant, side] = key.split('-');
-  const hostile = side === 'h' || side === 'u', col = side === 'u' ? 2 : hostile ? 1 : 0, r = 2, n = 32 * r, c = document.createElement('canvas');
+  const hostile = side === 'h' || side === 'u', neutral = side === 'n', col = neutral ? 3 : side === 'u' ? 2 : hostile ? 1 : 0, r = 2, n = 32 * r, c = document.createElement('canvas');
   c.width = n; c.height = n;
   const g = c.getContext('2d'), m = n / 2, k = 9 * r;
   const dot = (x, y, rad) => { g.beginPath(); g.arc(x, y, rad, 0, 2 * Math.PI); g.fill(); };
   if (dim !== 'land') {
-    g.strokeStyle = g.fillStyle = NTDS_LINE[col]; g.lineWidth = 2.2 * r; g.lineJoin = 'miter';
+    g.strokeStyle = g.fillStyle = NTDS_LINE[col] || NTDS_NEUTRAL.line; g.lineWidth = 2.2 * r; g.lineJoin = 'miter';
     g.beginPath();
-    if (dim === 'air') {
+    // Point 26.33: neutral, a square (open below in the air, open above under the sea).
+    if (neutral) {
+      const q = k * 0.8;
+      if (dim === 'air') { g.moveTo(m - q, m + q * 0.6); g.lineTo(m - q, m - q * 0.8); g.lineTo(m + q, m - q * 0.8); g.lineTo(m + q, m + q * 0.6); }
+      else if (dim === 'sub') { g.moveTo(m - q, m - q * 0.6); g.lineTo(m - q, m + q * 0.8); g.lineTo(m + q, m + q * 0.8); g.lineTo(m + q, m - q * 0.6); }
+      else g.rect(m - q, m - q, 2 * q, 2 * q);
+    } else if (dim === 'air') {
       if (hostile) { g.moveTo(m - k, m + k * 0.45); g.lineTo(m, m - k * 0.75); g.lineTo(m + k, m + k * 0.45); }
       else g.arc(m, m + k * 0.35, k, Math.PI, 0);
     } else if (dim === 'sub') {
@@ -442,11 +450,12 @@ function ntdsImage(key) {
   const frame = (grow) => {
     g.beginPath();
     if (hostile) { g.moveTo(m, m - d - grow); g.lineTo(m + d + grow, m); g.lineTo(m, m + d + grow); g.lineTo(m - d - grow, m); g.closePath(); }
+    else if (neutral) g.rect(m - h - 2 * r - grow, m - h - 2 * r - grow, 2 * (h + 2 * r + grow), 2 * (h + 2 * r + grow));
     else g.rect(m - w - grow, m - h - grow, 2 * (w + grow), 2 * (h + grow));
   };
-  g.fillStyle = NTDS_FILL[col]; g.strokeStyle = '#000'; g.lineWidth = 1.4 * r;
+  g.fillStyle = NTDS_FILL[col] || NTDS_NEUTRAL.fill; g.strokeStyle = '#000'; g.lineWidth = 1.4 * r;
   if (glyph === 'inst') {                          // installation: grid, no frame fill
-    g.strokeStyle = NTDS_FILL[col]; g.lineWidth = 1.6 * r;
+    g.strokeStyle = NTDS_FILL[col] || NTDS_NEUTRAL.fill; g.lineWidth = 1.6 * r;
     const s = 9 * r;
     for (let i = 0; i <= 3; i++) {
       g.beginPath(); g.moveTo(m - s + (i * 2 * s) / 3, m - s); g.lineTo(m - s + (i * 2 * s) / 3, m + s);
@@ -555,16 +564,22 @@ const DOM_NAME = { Air: 'dom.air', Surface: 'dom.surface', Subsurface: 'dom.subs
 /** Age of a contact: "45 s" or "3 min". */
 const fmtAge = (a) => (a < 120 ? t('unit.s', a) : t('unit.min', Math.round(a / 60)));
 
+/** The neutral version of a symbol code (point 26.33): identity letter N. */
+const neutralSidc = (s) => (s && s.length > 2 ? `${s[0]}N${s.slice(2)}` : s);
+
 /** Symbol key of a contact: unknown frame until classified, the domain once classified, the exact
  *  type once identified. */
 function contactIcon(c) {
   const pm = c.platform != null && SIM.info && SIM.info.platforms ? SIM.info.platforms[c.platform] : null;
   if (SYMBOLOGY === 'ntds') {
     if (c.cls === 0 || !c.domain) return 'ntds-sea-x-u';
-    const m = pm ? { domain: pm.domain, sidc: pm.sidc_hostile, side: 1 } : { domain: DOM_BITS[c.domain] || 'Surface', sidc: DOM_SIDC[c.domain] || '', side: 1 };
+    const s = c.neutral ? 2 : 1;
+    const m = pm ? { domain: pm.domain, sidc: pm.sidc_hostile, side: s } : { domain: DOM_BITS[c.domain] || 'Surface', sidc: DOM_SIDC[c.domain] || '', side: s };
     return ntdsKey(m);
   }
   if (c.cls === 0 || !c.domain) return 'SUZP------';
+  // Point 26.33: an identified neutral in the neutral frame.
+  if (c.neutral && pm) return neutralSidc(pm.sidc_hostile);
   return pm ? pm.sidc_hostile : (DOM_SIDC[c.domain] || 'SUZP------');
 }
 
@@ -588,7 +603,7 @@ function contactFeatures(f) {
     const pm = c.platform != null && SIM.info && SIM.info.platforms ? SIM.info.platforms[c.platform] : null;
     const label = `C${c.contact}${pm ? ' ' + pm.name : ''}${c.passive ? ` (${t('contact.bearing_only')})` : ''}${c.age > 30 ? ` (${fmtAge(c.age)})` : ''}`;
     const up = c.domain === 1 && !c.passive && airborne3d(c.alt) ? 1 : 0;
-    pts.push({ type: 'Feature', id: c.contact, properties: { contact: c.contact, s: contactIcon(c), n: label, hdg: c.hdg, spd: Math.round(c.spd * 3.6), up, alt: c.alt, side: 1,
+    pts.push({ type: 'Feature', id: c.contact, properties: { contact: c.contact, s: contactIcon(c), n: label, hdg: c.hdg, spd: Math.round(c.spd * 3.6), up, alt: c.alt, side: c.neutral ? 2 : 1,
       stale: Math.min(1, c.age / 600) + (c.passive ? 0.5 : 0) }, geometry: { type: 'Point', coordinates: [c.lon, c.lat] } });
     if (c.error > 200 && !c.passive) {
       const ring = [], R = 6371000, la = c.lat * Math.PI / 180;
@@ -604,13 +619,14 @@ function contactFeatures(f) {
 }
 
 function addContactImages(map) {
-  for (const k of ['SUZP------', ...Object.values(DOM_SIDC), ...Object.values((SIM.info && SIM.info.platforms) || {}).map((p) => p.sidc_hostile)]) {
+  const plats = Object.values((SIM.info && SIM.info.platforms) || {});
+  for (const k of ['SUZP------', ...Object.values(DOM_SIDC), ...plats.map((p) => p.sidc_hostile), ...plats.map((p) => neutralSidc(p.sidc_hostile))]) {
     if (map.hasImage(k)) continue;
     const c = new ms.Symbol(k, app6Opts(22)).asCanvas();
     map.addImage(k, c.getContext('2d').getImageData(0, 0, c.width, c.height));
   }
   const keys = new Set(['ntds-sea-x-u', ...Object.entries(DOM_BITS).map(([b, d]) => ntdsKey({ domain: d, sidc: DOM_SIDC[b], side: 1 })),
-    ...Object.values((SIM.info && SIM.info.platforms) || {}).map((p) => ntdsKey({ domain: p.domain, sidc: p.sidc_hostile, side: 1 }))]);
+    ...plats.map((p) => ntdsKey({ domain: p.domain, sidc: p.sidc_hostile, side: 1 })), ...plats.map((p) => ntdsKey({ domain: p.domain, sidc: p.sidc_hostile, side: 2 }))]);
   for (const k of keys) if (!map.hasImage(k)) { const i = ntdsImage(k); map.addImage(k, i.data, { pixelRatio: i.ratio }); }
 }
 
@@ -1127,7 +1143,7 @@ async function startSim(map) {
   const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 14 });
   map.on('mousemove', 'units', (e) => {
     const p = e.features[0].properties, m = SIM.meta.get(p.id);
-    popup.setLngLat(e.lngLat).setHTML(`<b>${m ? m.name : p.id}</b>${m && m.platform && m.platform !== m.name ? ' · ' + m.platform : ''}<br>${m ? (DOM_NAME[m.domain] ? t(DOM_NAME[m.domain]) : m.domain) : ''} · ${t(m && m.side === 1 ? 'side.red' : 'side.blue')} · ${fmtSpd(p.spd / 3.6, m && m.domain === 'Ground')}`).addTo(map);
+    popup.setLngLat(e.lngLat).setHTML(`<b>${m ? m.name : p.id}</b>${m && m.platform && m.platform !== m.name ? ' · ' + m.platform : ''}<br>${m ? (DOM_NAME[m.domain] ? t(DOM_NAME[m.domain]) : m.domain) : ''} · ${t(m && m.side === 1 ? 'side.red' : m && m.side >= 2 ? 'side.neutral' : 'side.blue')} · ${fmtSpd(p.spd / 3.6, m && m.domain === 'Ground')}`).addTo(map);
   });
   map.on('mouseleave', 'units', () => popup.remove());
   if (info.scenario) status(t('status.scenario', info.scenario, info.units.length));
@@ -1146,7 +1162,7 @@ async function startSim(map) {
     const by = SENSOR_KEYS.filter((_, i) => c.by & (1 << i)).map((k) => t(k)).join(', ') || t('contact.no_sensor');
     const deg = (x) => String(Math.round(x || 0) % 360).padStart(3, '0');
     const err = fmtDist(c.error);
-    cpop.setLngLat(e.lngLat).setHTML(`<b>${t('contact.title', c.contact)}</b> — ${CLASS_KEYS[c.cls] ? t(CLASS_KEYS[c.cls]) : ''}${pm ? ' : ' + pm.name : c.domain ? ' : ' + (DOMAIN_KEYS[c.domain] ? t(DOMAIN_KEYS[c.domain]) : '') : ''}${c.iff && c.cls < 2 ? ` · ${t('contact.iff_hostile')}` : ''}`
+    cpop.setLngLat(e.lngLat).setHTML(`<b>${t('contact.title', c.contact)}</b> — ${CLASS_KEYS[c.cls] ? t(CLASS_KEYS[c.cls]) : ''}${pm ? ' : ' + pm.name : c.domain ? ' : ' + (DOMAIN_KEYS[c.domain] ? t(DOMAIN_KEYS[c.domain]) : '') : ''}${c.iff && c.cls < 2 ? ` · ${t('contact.iff_hostile')}` : ''}${c.neutral ? ` · ${t('side.neutral')}` : ''}`
       + (c.passive ? `<br>${t('contact.passive', deg(c.brg))}` : `<br>${t('contact.track', err, fmtSpd(c.spd || 0, c.domain === 8), deg(c.hdg))}`)
       + `<br>${by}${c.age > 0 ? ` · ${t('contact.seen', fmtAge(c.age))}` : ''}`).addTo(map);
   });
@@ -4177,7 +4193,7 @@ function applyWorld(info) {
   if (tauri) tauri.event.emit('world', {}).catch(() => {});
 }
 
-const SIDE_KEY = ['side.blue', 'side.red'];
+const SIDE_KEY = ['side.blue', 'side.red', 'side.neutral'];
 
 /** A scenario's start in words: date and time UTC. */
 function fmtStart(sec) {
