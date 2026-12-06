@@ -105,7 +105,9 @@ The array is always brought back above the bottom: in 40 m of water, a towed arr
 **Setting**: emission control of the unit, its formation, its mission or the side (“Doctrine and ROE” window, “Emissions” line of the card): “silent”, “navigation”, “radars”, “all active”. By default, ships are on “radars” (active sonar off) and submarines on “silent”.
 **AI**: the AI follows the same emission levels.
 **Log**: no line.
-**Limits**: reverberation is not modelled; **active transmission is not heard by the adversary** (no interception of sonar pings); a ship deprived of power switches off its active sonars.
+**Reverberation** (lot M30a): the echo is compared with the noise **and** with the reverberation of the same pulse off the floor (floor shallower than 200 m) or the surface: in shallow water such as the Baltic an active sonar is limited by it at long range, and a stronger pulse gains less there than in deep water.
+**Interception** (lot M30a): the pings of an active sonar carry much farther than their echo (one-way loss): any enemy passive sonar in range that listens in the pulse's band (or a nearby band, with a 15 dB loss) takes a bearing on the emitter. Pinging gives you away.
+**Limits**: a ship deprived of power switches off its active sonars; the pings of a dipping sonar are not intercepted.
 :::
 
 ### 3.3.5 Radiated noise of submarines
@@ -159,9 +161,9 @@ Surface ships keep the radiated noise of their database entry (database estimate
 
 ### 3.3.7 What other sensors see of a submarine
 
-A submarine at more than 2 m depth is an **underwater** object: radars, optics, infrared and radar warning receivers do not see it, even at periscope or snorkel depth. Only sonars detect it.
+A submarine at more than 2 m depth is an **underwater** object: radars, optics and infrared do not see it, even at periscope or snorkel depth. Only sonars detect it, with one exception: at 20 m or less (masts raised), a submarine **that transmits** (radar, radio) is heard by enemy radar warning receivers (lot M30a).
 
-Conversely, a submarine at 20 m or less uses its radars, its optics and its radar warning receivers (mast raised). Deeper, it keeps only its sonars and its radar warning receiver (see Limits).
+Conversely, a submarine at 20 m or less uses its radars, its optics and its radar warning receivers (mast raised, 2 m above the water for the horizon). Deeper, it keeps only its sonars: no radar, no radar warning receiver, no radio.
 
 ### 3.3.8 Side-scan sonar
 
@@ -171,10 +173,8 @@ Side-scan sonar, carried by unmanned underwater vehicles, searches only for **mi
 
 - Single profile (midpoint of the path): no front, no change of water mass along the path.
 - Silty sand bottom everywhere: no rocky or muddy bottom for propagation.
-- No reverberation for active sonar, no interception of active transmissions.
+- Simplified reverberation (one scattering strength for the floor, one for the surface); no interception of the pings of a dipping sonar.
 - No classification by sonar alone (no tonal signature).
 - No sonobuoys and no magnetic detection.
 - The array templates are estimates by type, not the characteristics of each equipment item.
 - No flow noise on the towed array and no towing speed limit.
-- A deep submarine keeps its radar warning receiver: it can take bearings on enemy radars at any depth. This is an approximation that favours submarines.
-- A submarine that transmits on radar near the surface is not heard by enemy radar warning receivers.

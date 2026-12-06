@@ -24,14 +24,14 @@ The depth of AI submarines is not a decision of the commander: it is the crews' 
 ### 3.7.2 Defensive mining
 
 :::fiche Defensive mining (AI)
-**Trigger**: an objective of the current phase that requires **denying** a zone to the surface or subsurface domains (or **protecting** units, see Limits), whose centre is at sea with a known depth, with no field already ordered for it. With geopolitics active, the side must be authorised at least at level 2 (“limited conflict”).
+**Trigger**: an objective of the current phase that requires **denying** a zone to the surface or subsurface domains (never a “protect” objective, lot M30a), whose centre is at sea with a known depth, with no field already ordered for it. With geopolitics active, the side must be authorised at least at level 2 (“limited conflict”).
 **What the AI does**: it chooses the nearest free naval unit carrying mines whose operating depths suit the depth at the centre of the zone, and orders it to lay a field: at most 20 mines (or its stock), within a radius equal to half that of the zone (between 500 m and 5 km). It declares a **channel** 600 m wide through the field, in the direction of its other ships (its sea route), extended by 2 km on either side.
 **Values**: 20 mines, half the zone radius (500 m to 5 km), 600 m channel, 2 km margin, escalation level 2 (game values).
 **Setting**: doctrine (`defensive_mining`).
 **Log**:
 - “Sea zone to deny {1}: unit {0} lays a defensive field of {2} mines, radius {3} km.”
 - “A channel {0} m wide is left through the field of {2}, bearing {1}° (the side's own sea route).”
-**Limits**: the AI uses only minelaying ships and submarines, never aircraft. Only one field per objective. A “protect” objective whose units are at sea is treated as a zone to deny: the AI may lay a defensive field around its own protected units.
+**Limits**: the AI uses only minelaying ships and submarines, never aircraft. Only one field per objective.
 :::
 
 ### 3.7.3 Offensive mining
@@ -57,7 +57,7 @@ If the scenario has geopolitics, watch the adversary's escalation level: its mov
 **Trigger**:
 - a mine of another side **known** to the AI, within 20 km of one of its ships or one of its sea zones;
 - an AI ship hit by a mine in the last 6 hours: the location becomes a **suspect zone**.
-**What the AI does**: it sends the nearest free mine countermeasures vessel (mine-hunting sonar or side-scan sonar). The vessel steams at full speed to within 3 km of the zone, then advances at 2.5 m/s (below the hunting speed of 6 kt):
+**What the AI does**: it sends the nearest free mine countermeasures vessel (mine-hunting sonar; a side-scan sonar vehicle is never chosen, lot M30a). The vessel steams at full speed to within 3 km of the zone, then advances at 2.5 m/s (below the hunting speed of 6 kt):
 - on a known mine, it approaches and stops within 400 m: neutralisation then takes place by itself (15 min per mine, 3.5.6);
 - on a suspect zone with no known mine, it searches it in six legs on a circle of 900 m radius (60 % of a 1.5 km zone). Mines found on the way are then dealt with.
 The zone is declared cleared when there is no known mine left and the search is finished; a cleared suspect zone is not searched again for 6 hours.
@@ -67,7 +67,7 @@ The zone is declared cleared when there is no known mine left and the search is 
 - “Unit {0} sent to clear {2} known mine(s) {1} km away, where the side's ships go.”
 - “A ship was hit by a mine: unit {0} sent to search the area, {1} km away.”
 - “Unit {0}: area cleared, mine hunting ended.”
-**Limits**: the AI does not sweep. The suspect zone is placed at the position of the ship hit at the moment the AI records it (one minute at most after the explosion): if the ship has continued on its way, the search may be offset. A side-scan sonar vehicle chosen for an already known mine stops near it without being able to neutralise it (it has no mine-hunting sonar); and it surveys nothing if it stays on the surface.
+**Limits**: the AI does not sweep. The suspect zone is placed at the point of the explosion (lot M30a).
 :::
 
 ### 3.7.5 Replenishment at sea and tankers
@@ -92,13 +92,13 @@ The zone is declared cleared when there is no known mine left and the search is 
 
 :::fiche Dipping sonar stations (AI)
 **Trigger**: an active AI anti-submarine patrol.
-**What the AI does**: up to two dipping-sonar helicopters, airborne, without a mission, with at least 60 % fuel, are assigned to the patrol. They dip on a 15 km ring around the centre of the ships, on six stations spaced 60° apart; the two aircraft start on opposite stations and move to the next station every 10 minutes (transit time included). Below 30 % fuel, or when the patrol ends, the helicopter returns.
+**What the AI does**: up to two dipping-sonar helicopters without a mission, airborne with at least 60 % fuel or landed (deck, base) within 150 km, are assigned to the patrol. They dip on a 15 km ring around the centre of the ships, on six stations spaced 60° apart; the two aircraft start on opposite stations and move to the next station every 10 minutes (transit time included). Below 30 % fuel, or when the patrol ends, the helicopter returns.
 **Values**: 2 helicopters, 15 km ring, 6 stations, 10 min per station, return below 30 %, departure above 60 % (game values).
 **Setting**: doctrine (`dipping_sonar`).
 **Log**:
 - “Helicopter {0} dips its sonar on a ring of {2} km around the ships of mission {1}.”
 - “Helicopter {0} at {1} % of its fuel ends its dips and goes home.”
-**Limits**: landed helicopters (on a deck or a base) are not chosen: the AI uses only aircraft already airborne and without a mission. Transit between two stations is taken out of the 10 minutes.
+**Limits**: a landed helicopter takes off when its turnaround ends (lot M30a). Transit between two stations is taken out of the 10 minutes.
 :::
 
 ### 3.7.7 Escort of transports

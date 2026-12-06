@@ -9,7 +9,7 @@ A **tanker**, in STORM's sense, is any ship of your side that carries a **fuel c
 :::fiche Replenishment alongside
 **Trigger**: select the ships to be replenished, then right-click on the tanker: “Replenish {0} ship(s) alongside”. The notification confirms “{0} ship(s) will replenish from {1}”. Only the surface ships in the selection are sent.
 **What the unit does**:
-1. **Joining**: it aims for a station 60 m off the tanker's starboard beam. Far from the station (more than 1.5 km), or if the tanker is almost stopped (less than 2 kt), it steers straight for the station at full speed and slows down on approach. Near the station and with the tanker under way, it settles on the station line and matches its speed to the tanker's, more or less depending on whether it is ahead or astern.
+1. **Joining**: it aims for a station 60 m off the tanker's starboard beam (the second receiver to port; the next ones wait their turn in line 800 m astern, lot M30a). Far from the station (more than 1.5 km), or if the tanker is almost stopped (less than 2 kt), it steers straight for the station at full speed and slows down on approach. Near the station and with the tanker under way, it settles on the station line and matches its speed to the tanker's, more or less depending on whether it is ahead or astern.
 2. **Transfer**: as soon as it is within 120 m of the tanker and the tanker is making 15 kt at most, fuel passes at 70 kg/s (about 250 t/h, one replenishment station).
 3. **End**: when it is full or the cargo is empty, it breaks away, keeping the tanker's course and speed.
 **Values**:
@@ -26,7 +26,7 @@ Game values.
 **Setting**: radial menu on the tanker; the tanker itself keeps its orders (you can have it steam in a straight line at 12 kt during the transfer).
 **AI**: the AI replenishes its surface ships below 40 % fuel and keeps a tanker behind each patrol (3.6.2, 3.7).
 **Log**: “{0} took {1} t of fuel from {2}”.
-**Limits**: only fuel is transferred (no munitions or provisions); a single station per side is not enforced (several ships can join the same tanker, each aiming for the same station); no effect of sea state on the transfer. Replenishment stops if either ship is lost or if the receiving ship receives a movement order (including automatic torpedo evasion).
+**Limits**: only fuel is transferred (no munitions or provisions); one station per side (two receivers at a time, the others waiting astern); no effect of sea state on the transfer. Replenishment stops if either ship is lost or if the receiving ship receives a movement order (including automatic torpedo evasion).
 :::
 
 :::conseil
@@ -34,7 +34,7 @@ Game values.
 :::
 
 :::attention
-Replenishing several ships at the same time from the same tanker makes them converge on the same station: send them one after the other instead.
+Several ships sent to the same tanker sort themselves out: two alongside, the others in line astern.
 :::
 
 ### 3.6.2 Surface and anti-submarine patrols

@@ -105,7 +105,9 @@ L'antenne est toujours ramenée au-dessus du fond : dans 40 m d'eau, une antenne
 **Réglage** : contrôle des émissions de l'unité, de sa formation, de sa mission ou du camp (fenêtre « Doctrine et ROE », ligne « Émissions » de la fiche) : « silence », « navigation », « radars », « tout actif ». Par défaut, les navires sont en « radars » (sonar actif coupé) et les sous-marins en « silence ».
 **IA** : l'IA suit les mêmes niveaux d'émission.
 **Journal** : aucune ligne.
-**Limites** : la réverbération n'est pas modélisée ; **l'émission active n'est pas entendue par l'adversaire** (pas d'interception des impulsions sonar) ; un navire privé d'énergie éteint ses sonars actifs.
+**Réverbération** (lot M30a) : l'écho est comparé au bruit **et** à la réverbération de la même impulsion sur le fond (fond à moins de 200 m) ou sur la surface : en mer peu profonde comme la Baltique, un sonar actif est limité par elle à longue distance, et une impulsion plus forte y gagne moins qu'en eau profonde.
+**Interception** (lot M30a) : les impulsions d'un sonar actif s'entendent bien plus loin que leur écho (perte sur un seul trajet) : tout sonar passif adverse à portée qui écoute la bande de l'impulsion (ou une bande voisine, avec 15 dB de perte) relève un gisement sur l'émetteur. Émettre au sonar actif, c'est se dévoiler.
+**Limites** : un navire privé d'énergie éteint ses sonars actifs ; l'interception des impulsions d'un sonar trempé n'est pas modélisée.
 :::
 
 ### 3.3.5 Bruit rayonné des sous-marins
@@ -159,9 +161,9 @@ Les **bouées acoustiques** ne sont pas modélisées comme capteurs (elles n'exi
 
 ### 3.3.7 Ce que les autres capteurs voient d'un sous-marin
 
-Un sous-marin à plus de 2 m d'immersion est un objet **sous-marin** : radars, optiques, infrarouge et détecteurs de radar ne le voient pas, même au périscope ou au schnorchel. Seuls les sonars le détectent.
+Un sous-marin à plus de 2 m d'immersion est un objet **sous-marin** : radars, optiques et infrarouge ne le voient pas, même au périscope ou au schnorchel. Seuls les sonars le détectent, avec une exception : à 20 m ou moins (mâts levés), un sous-marin **qui émet** (radar, radio) est entendu par les détecteurs de radar adverses (lot M30a).
 
-À l'inverse, un sous-marin à 20 m ou moins utilise ses radars, ses optiques et ses détecteurs de radar (mât levé). Plus profond, il ne garde que ses sonars et son détecteur de radar (voir Limites).
+À l'inverse, un sous-marin à 20 m ou moins utilise ses radars, ses optiques et ses détecteurs de radar (mât levé, 2 m au-dessus de l'eau pour l'horizon). Plus profond, il ne garde que ses sonars : ni radar, ni détecteur de radar, ni radio.
 
 ### 3.3.8 Le sonar latéral
 
@@ -171,10 +173,8 @@ Le sonar latéral, porté par les drones sous-marins, ne cherche que des **mines
 
 - Profil unique (milieu du trajet) : pas de front, pas de changement de masse d'eau le long du trajet.
 - Fond partout de sable silteux : pas de fond rocheux ni vaseux pour la propagation.
-- Pas de réverbération pour l'actif, pas d'interception des émissions actives.
+- Réverbération simplifiée (une seule force de diffusion pour le fond, une pour la surface) ; pas d'interception des impulsions d'un sonar trempé.
 - Pas de classification par le sonar seul (pas de signature tonale).
 - Pas de bouées acoustiques ni de détection magnétique.
 - Les gabarits d'antennes sont des estimations par type, pas des caractéristiques de chaque matériel.
 - Pas de bruit d'écoulement sur l'antenne remorquée ni de limitation de vitesse de remorquage.
-- Un sous-marin profond garde son détecteur de radar : il peut relever des radars ennemis à n'importe quelle immersion. C'est une approximation favorable aux sous-marins.
-- Un sous-marin qui émet au radar près de la surface n'est pas entendu par les détecteurs de radar adverses.

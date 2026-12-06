@@ -176,7 +176,7 @@ Un ordre d'attaque porte le contact avec lui : il passe outre ces conditions.
 **Réglage** : « Réseaux de commandement » ; silence radio.
 **IA** : identique.
 **Journal** : aucun.
-**Limites** : vous voyez l'image complète du camp, y compris ce qu'une unité isolée ne reçoit pas ; une unité sans aucun moyen de communication dans un camp relié reçoit ses ordres sans délai mais ne transmet aucune détection ; pas de saturation des liaisons ni de priorités de messages.
+**Limites** : vous voyez l'image complète du camp, y compris ce qu'une unité isolée ne reçoit pas ; une unité sans aucun moyen de communication dans un camp relié reçoit ses ordres sans délai et transmet ses détections sans délai, comme hors réseau (lot M30a) ; pas de saturation des liaisons ni de priorités de messages.
 :::
 
 ### 8.0.9 Brouillage et opérations cyber
