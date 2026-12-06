@@ -118,6 +118,8 @@ $Versions = 'P:\Mes projets\claude\STORM\versions'
 # and committed, chained phases, withdrawal; the commander's state records its formations): ia-kaliningrad,
 # raid-sebastopol and tempete-baltique (with and without space), test-ia-contre-ia, crise-baltique and GeoDemo
 # change. Bench and demo unchanged.
+# Lot M27, end (06/12/2026): red reinforced in test-ia-contre-ia (22 formations, 227 ground units): test-ia-contre-ia
+# changes. Bench and demo unchanged.
 $BenchHash = '212722c3450212c3'
 $DemoHash = '506bb4cda65e52a1'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
@@ -125,7 +127,7 @@ $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = '2c38f2d4efa1d93c'; 'espace-baltique' = 'f73e5c0bafaf3679'; 'frappe-antinavire' = '47b37d36ed01dd23'; 'frappe-mixte' = '993f83b590b44349'
   'groupe-aeronaval' = '99d384cf6347eee4'; 'ia-kaliningrad' = 'd3c662a12e71246e'; 'raid-baltique' = '163b21eb6e64eff3'
   'raid-sebastopol' = '8642f1d306698327'; 'reseaux-baltique' = 'cd211d7351c71162'; 'suwalki-bataillon' = '900771383828450b'
-  'test-ia-contre-ia' = 'e2bcaea0af52d2f4'; 'tempete-baltique' = '98d0de18eb22c327'; 'crise-baltique' = '9ac82757416c4adf'
+  'test-ia-contre-ia' = '29c2627e65f2680c'; 'tempete-baltique' = '98d0de18eb22c327'; 'crise-baltique' = '9ac82757416c4adf'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
 $SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '06f6de36a2420370'; 'espace-baltique' = 'bc9336d30fa953d8'; 'tempete-baltique' = '4fdde6ef307124e8'; 'raid-sebastopol' = '14ac298bdf86fb63' }
