@@ -517,6 +517,7 @@ impl Engine {
         world.insert_resource(weaponloc::WeaponLocating::default());
         world.insert_resource(ai::AiScopes::default());
         world.insert_resource(damage::SensorPlaces::default());
+        world.insert_resource(missions::ObjectiveHolds::default());
         world.insert_resource(ends::Ends::default());
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(weapons::Attacks::default());

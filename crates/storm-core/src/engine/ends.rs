@@ -12,7 +12,9 @@
 //! the clock and opens the debriefing; "continue anyway" resumes, and the end does not fire
 //! again). The record keeps the final judgement of every objective: objectives that cannot be
 //! decided before the end ("tenir", "interdire", "protéger", "durer" before its time, decision 4
-//! of P) are judged on the state of the world at that moment.
+//! of P) are judged on the state of the world at that moment. For condition A (point 27.40),
+//! "tenir" and "interdire" count as decided once held for `missions::HOLD_S` without a break,
+//! "protéger" once lost or once every other objective of its side is decided.
 //!
 //! Checked once a second (phase 85), from the truth only: deterministic, saved (format 21).
 
@@ -217,9 +219,18 @@ impl Engine {
             }
         }
         if let Some(sides) = spec.decided {
+            // Point 27.40: "tenir" and "interdire" are never decided before the end; they count as
+            // decided once held for `HOLD_S` without a break. "Protéger" counts once lost, or
+            // once every other objective of the side is decided (it then holds to the end).
             let decided = |side: u8| {
                 let mine: Vec<&Objective> = self.objectives().iter().filter(|o| o.side == side).collect();
-                !mine.is_empty() && mine.iter().all(|o| self.objective_verdict(o, false) != Status::Pending)
+                let firm = |o: &Objective| if Engine::is_hold_kind(o) { self.objective_held(o) } else { self.objective_verdict(o, false) != Status::Pending };
+                let others: Vec<&&Objective> = mine.iter().filter(|o| !matches!(o.kind, ObjectiveKind::Protect { .. })).collect();
+                let others_done = !others.is_empty() && others.iter().all(|o| firm(o));
+                !mine.is_empty() && mine.iter().all(|o| match o.kind {
+                    ObjectiveKind::Protect { .. } => others_done || self.objective_verdict(o, false) == Status::Failed,
+                    _ => firm(o),
+                })
             };
             let (b, r) = (decided(0), decided(1));
             let hit = match sides { Sides::Blue => b.then_some(0), Sides::Red => r.then_some(1), Sides::Either => if b { Some(0) } else if r { Some(1) } else { None },
