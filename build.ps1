@@ -141,7 +141,7 @@ $Versions = 'P:\Mes projets\claude\STORM\versions'
 # ocean floor, space, sensors (classification after 20 s, Doppler radars see ships), jammers by kind, AI plan and reserve,
 # weapons tight for every weapon, bridges, doctrines; test-ia-contre-ia back to its forces before the red reinforcement.
 $BenchHash = '212722c3450212c3'
-$DemoHash = '4fe1578a27f4c92f'
+$DemoHash = 'cf50baa53891c828'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = 'ea4be539ab331a97'; 'espace-baltique' = 'a86a50535931833a'; 'frappe-antinavire' = 'f80a525f4ba03889'; 'frappe-mixte' = 'b7786aa6348c1f61'
