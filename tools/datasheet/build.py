@@ -153,7 +153,7 @@ def main():
     out.write_text(html, encoding="utf-8")
     print(f"{out}: {len(html) // 1024} kB, version {version}, {values} values ({subs['pc_pct']} % P + C), {npasses} passes")
     heroes = {"light": ("__IMG_carrier_day__", "By day over the Baltic: a carrier group launches its combat air patrol and early warning aircraft, catapult by catapult."),
-              "dark": ("__IMG_tactical_night__", "At night over the Baltic, 2 × 1,000 units, AI against AI: what one side measured, with a bearing-only track, missiles in flight and missions.")}
+              "dark": ("__IMG_tactical_night__", "At night over the Baltic, 2 × 1,000 units, AI against AI: what NATO measured, with Russian aircraft identified over Kaliningrad, bearing-only tracks at sea, missions and GNSS jamming.")}
     for theme, (img, cap) in heroes.items():
         a4 = render("datasheet-a4.html", subs, pdata, cov, {"__THEME__": theme, "__IMG_HERO__": img, "__HERO_CAP__": cap})
         dest = out.with_name(out.stem + f"-a4-{'day' if theme == 'light' else 'night'}.html")
