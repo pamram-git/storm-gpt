@@ -737,6 +737,8 @@ fn a_round_fired_at_a_contact_flies_to_where_the_side_believes_the_target_is() {
     e.spawn(mover(2, 1, 55.3, 20.0, 6_000.0, 270.0, 200.0)).unwrap();
     e.fit_sensors(UnitId(1), vec![Fit { model: radar, on: true }]).unwrap();
     e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 2, 0, 2, 5)], stores: vec![], channels: 0 }).unwrap();
+    // Point 27.19: held at first (tight would engage the contact once identified by this radar).
+    e.submit(Command::SetRoe { unit: UnitId(1), level: super::weapons::RoeLevel::Hold });
     e.run_until(Tick(100 * 20));
     let c = e.picture(0).confirmed().find(|t| t.src == UnitId(2)).expect("target tracked").contact;
     // A radar contact is not identified: firing on it needs weapons free (lot P5.9).
@@ -4359,4 +4361,97 @@ fn a_silent_or_distant_radar_locates_nothing_and_shells_are_seen_closer_than_roc
     rocket.run_until(Tick(100 * 15));
     assert_eq!(launches(&rocket).len(), 1);
     assert_eq!(rocket.located_batteries(1).len(), 1);
+}
+
+// ---- Lot M30b (registry 27.19 and 27.20) ----
+
+#[test]
+fn a_ground_unit_blows_the_bridge_it_stands_by_after_the_demolition_time() {
+    let mut e = road_world();
+    let tank = e.unit(UnitId(1)).unwrap().motion;
+    // Unit 2 stands 30 m from the bridge (section 1, 54.24-54.26° N); unit 1 is 15 km south.
+    e.spawn(UnitSpec { id: UnitId(2), side: 0, platform: 0, lat: 54.25 * DEG, lon: 14.0004 * DEG, alt: 0.0, hdg: 0.0,
+        max_speed: 15.0, motion: tank, spd: 0.0, fuel: 1000.0, home: None }).unwrap();
+    assert!(e.bridge_in_reach(UnitId(2), 1) && !e.bridge_in_reach(UnitId(1), 1) && !e.bridge_in_reach(UnitId(2), 0));
+    e.submit(Command::DemolishBridge { unit: UnitId(1), section: 1 });
+    e.submit(Command::DemolishBridge { unit: UnitId(2), section: 1 });
+    // Not before the demolition time (charges being placed)…
+    e.run_until(Tick((DEMOLITION_S as u64 - 10) * 100));
+    assert!(e.broken_bridges().is_empty());
+    // … then blown by the unit next to it; the order of the unit far away is refused.
+    let rejected = e.stats().orders_rejected;
+    e.run_until(Tick((DEMOLITION_S as u64 + 10) * 100));
+    assert!(e.broken_bridges().contains(&1));
+    assert_eq!(e.stats().orders_rejected, rejected + 1);
+    // Both orders are journaled when they come due (the replay applies them again the same way).
+    assert_eq!(e.journal().iter().filter(|j| matches!(j.command, Command::DemolishBridge { .. }) && j.tick.0 >= (DEMOLITION_S as u64) * 100).count(), 2);
+}
+
+#[test]
+fn cyber_delays_apply_without_order_delays() {
+    // Point 27.20: the defensive posture (and a jammed command) delays the orders even with the
+    // order delays off; before, only with them on.
+    let mut e = Engine::new(3);
+    e.spawn(mover(1, 0, 55.0, 18.0, 0.0, 0.0, 0.0)).unwrap();
+    let stop = Command::Stop { unit: UnitId(1) };
+    assert_eq!(e.order_delay(&stop), None);
+    e.world.resource_mut::<super::cyber::Cyber>().posture[0] = 2;
+    assert_eq!(e.order_delay(&stop), Some(Some(super::cyber::POSTURE_DELAY_S[2])));
+    e.submit(stop);
+    e.run_until(Tick(100 * 179));
+    assert!(e.journal().is_empty());
+    e.run_until(Tick(100 * 181));
+    assert_eq!(e.journal().len(), 1);
+}
+
+#[test]
+fn a_vehicle_smokes_against_a_direct_fire_missile() {
+    // Point 27.19: the smoke reflex sees the anti-tank missiles of direct fire: the target lays
+    // its smoke and the command-guided missile loses its guidance.
+    let mut e = duel(3.0, crate::math::PI, false, 5);
+    e.submit(Command::FireAt { unit: UnitId(1), target: UnitId(2), gun: 1, round: None });
+    e.run_until(Tick(e.tick().0 + 2000));
+    assert_eq!(e.vehicle(UnitId(2)).unwrap().smoke, 2);
+    assert_eq!(results(&e), vec![HitResult::Lost]);
+}
+
+#[test]
+fn weapons_tight_engage_an_identified_contact_with_missiles_too() {
+    // Point 27.19: tight means the identified contacts for every weapon, as in direct fire.
+    let launched = |e: &Engine| e.engagements().iter().filter(|x| matches!(x, Event::Launch { .. })).count();
+    let (mut e, _) = two_ships(94);
+    e.run_until(Tick(100 * 20));
+    let c = e.picture(0).track_of(UnitId(2)).map(|t| t.contact).expect("seen");
+    assert_ne!(e.picture(0).tracks[&c].class, Class::Identified);
+    assert_eq!(launched(&e), 0, "classified only: no fire under tight");
+    e.world.resource_mut::<super::sense::Pictures>().0.get_mut(&0).unwrap().tracks.get_mut(&c).unwrap().class = Class::Identified;
+    e.run_until(Tick(100 * 40));
+    assert_eq!(launched(&e), 4, "{:?}", e.engagements());
+}
+
+#[test]
+fn automatic_artillery_spares_a_contact_next_to_friends_and_shows_the_battery() {
+    let howitzer = |e: &mut Engine| {
+        let w = e.add_weapon_model(WeaponModel { name: "test howitzer".into(), kind: WeaponKind::Indirect, range_min: [0.0; 4],
+            range_max: [0.0, 0.0, 30_000.0, 0.0], speed: 900.0, explosive: 10.0, pok: [0.0; 4], needs_channel: false, kin: None,
+            profile: crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 }, stage: None, seeker: None,
+            lethal_radius: super::weapons::lethal_radius(10.0), decoy: None, cep: [0.0, 0.0064], rounds: 1, torpedo: None, wire: false, damage: 10.0, rcs: 0.02 });
+        let tank = e.unit(UnitId(1)).unwrap().motion;
+        e.spawn(UnitSpec { id: UnitId(3), side: 0, platform: 0, lat: (55.0 - 10.0 / 111.2) * DEG, lon: 20.0 * DEG, alt: 0.0, hdg: 0.0,
+            max_speed: 15.0, motion: tank, spd: 0.0, fuel: 1000.0, home: None }).unwrap();
+        e.fit_weapons(UnitId(3), Arsenal { launchers: vec![launcher(w, 6, 200, 6, 6)], stores: vec![], channels: 0 }).unwrap();
+        e.submit(Command::SetRoe { unit: UnitId(3), level: RoeLevel::Free });
+    };
+    // The red tank 300 m from the blue observer: inside the 400 m, no automatic fire.
+    let mut close = ground_pair(0.3, false);
+    howitzer(&mut close);
+    close.run_until(Tick(100 * 120));
+    assert!(close.picture(0).track_of(UnitId(2)).is_some());
+    assert!(launches(&close).is_empty());
+    // 500 m away: it fires, and the battery is easier to see for a while after each round.
+    let mut far = ground_pair(0.5, false);
+    howitzer(&mut far);
+    while launches(&far).is_empty() && far.tick().0 < 100 * 120 { far.step(); }
+    assert!(!launches(&far).is_empty());
+    assert_eq!(far.battlefield().fired.get(&UnitId(3)), Some(&Tick(far.tick().0 - 1)));
 }
