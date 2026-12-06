@@ -721,7 +721,8 @@ mod tests {
                 thrust_military: Some(75_000.0), thrust_afterburner: None, sfc_military: None, sfc_afterburner: None, performance: rows }], src.clone(), Confidence::Estimated)),
             fuel: Some(Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: 3200.0 }], src, Confidence::Estimated)) };
         let m = air_model(&p).unwrap();
-        assert_eq!((m.bands.len(), m.n_max, m.dry_mass), (2, 8.0, 9_500.0));
+        // No published load factor and no type code (lot M28): the default of 2.5 g.
+        assert_eq!((m.bands.len(), m.n_max, m.dry_mass), (2, 2.5, 9_500.0));
         // Cruise row of band 2: 3 200 kg / 36 kg/min = 89 min at 470 kt ≈ 1 290 km; a little less
         // with the climb, a little more as the aircraft gets lighter.
         let m = AirModel { flow_factor: (1.0, 1.0), ..m };
