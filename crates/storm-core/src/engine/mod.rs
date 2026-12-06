@@ -131,6 +131,32 @@ pub struct Unit {
     pub mission: Mission,
 }
 
+/// Side of the neutral units (point 26.33, decision of P, 06/12/2026): a third, passive side
+/// (merchant ships, a neutral country's forces). Nobody engages it automatically, it has no AI
+/// commander and does not fire; only an explicit order fires on it, counted as an overstep by the
+/// geopolitics. Both sides see its units as ordinary contacts. Sides 0 (blue) and 1 (red) are the
+/// belligerents; any side from 2 up is neutral.
+pub const NEUTRAL_SIDE: u8 = 2;
+
+/// Whether a side is neutral (point 26.33).
+pub fn is_neutral(side: u8) -> bool { side >= NEUTRAL_SIDE }
+
+/// Whether two sides are at war with each other (point 26.33): different belligerent sides.
+pub fn foes(a: u8, b: u8) -> bool { a != b && a < NEUTRAL_SIDE && b < NEUTRAL_SIDE }
+
+impl Unit {
+    /// Whether the unit is of the neutral side (point 26.33).
+    pub fn neutral(&self) -> bool { is_neutral(self.side) }
+}
+
+impl Engine {
+    /// Whether a track of a picture is a neutral unit (point 26.33). Automatic fire, the units'
+    /// own target choices, threat assessments and the AI leave such tracks alone (hypothesis H:
+    /// neutrals announce themselves by transponder and AIS); the interface shows them as neutral
+    /// only once identified.
+    pub fn neutral_track(&self, tr: &sense::Track) -> bool { self.unit(tr.src).is_some_and(|u| u.neutral()) }
+}
+
 /// A unit to create.
 #[derive(Clone, Copy, Debug)]
 pub struct UnitSpec {
@@ -1281,7 +1307,7 @@ impl Engine {
                 let roe = self.world.resource::<weapons::Roe>();
                 let free = roe.of_domain(&u, self.world.resource::<weapons::Doctrine>(), self.world.resource::<weapons::DomainRoe>(), sense::SURFACE) == weapons::RoeLevel::Free;
                 if free && let Some(pic) = self.world.resource::<sense::Pictures>().0.get(&u.side) {
-                    contact = pic.confirmed().filter(|tr| (if tr.domain != 0 { tr.domain } else { tr.sensed }) & sense::SURFACE != 0)
+                    contact = pic.confirmed().filter(|tr| (if tr.domain != 0 { tr.domain } else { tr.sensed }) & sense::SURFACE != 0 && !self.neutral_track(tr))
                         .map(|tr| (motion::distance(u.lat, u.lon, tr.lat, tr.lon), tr.contact))
                         .filter(|(d, _)| *d <= RAM_ACQUIRE)
                         .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1))).map(|(_, c)| c);
@@ -2282,3 +2308,5 @@ mod tests_m23a;
 mod tests_m23b;
 #[cfg(test)]
 mod tests_m30a;
+#[cfg(test)]
+mod tests_m31a;

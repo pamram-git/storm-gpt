@@ -145,8 +145,9 @@ impl Engine {
     pub fn losses_by_side(&self, domains: u8) -> [(u32, u32); 2] {
         let mut l = [(0u32, 0u32); 2];
         for u in self.units() {
-            if domains != 0 && super::sense::domain_of(&u) & domains == 0 { continue; }
-            let i = (u.side as usize).min(1);
+            // Point 26.33: the neutrals' losses are nobody's.
+            if u.neutral() || (domains != 0 && super::sense::domain_of(&u) & domains == 0) { continue; }
+            let i = u.side as usize;
             l[i].1 += 1;
             if !u.alive { l[i].0 += 1; }
         }

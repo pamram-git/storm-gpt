@@ -57,7 +57,7 @@
 //! [[unit]]
 //! name = "Sokol 1"
 //! platform = "dbs:aircraft:403"     # base key (or exact platform name)
-//! side = "red"                        # red | blue
+//! side = "red"                        # red | blue | neutral (point 26.33: passive, no AI, never engaged on anyone's own)
 //! count = 2                           # optional: several identical units in a group
 //! base = "Chkalovsk"                  # aircraft: home base; starts there unless lat/lon given
 //! ship = "Charles de Gaulle"          # aircraft: embarked on that carrier (unit named earlier), launched from its deck
@@ -842,7 +842,21 @@ fn is_zero(x: &f64) -> bool { *x == 0.0 }
 /// Point 27.27: every `side` of the file reads "blue" or "red" (preferred) and the French "bleu"
 /// or "rouge".
 fn side_of(s: &str, what: &str) -> Result<u8, String> {
-    match s { "blue" | "bleu" => Ok(0), "red" | "rouge" => Ok(1), x => Err(format!("{what}: unknown side {x:?} (blue or red; bleu, rouge)")) }
+    match s {
+        "blue" | "bleu" => Ok(0), "red" | "rouge" => Ok(1),
+        "neutral" | "neutre" => Err(format!("{what}: side {s:?}: the neutral side is only for units and formations (blue or red here)")),
+        x => Err(format!("{what}: unknown side {x:?} (blue or red; bleu, rouge)")),
+    }
+}
+
+/// Point 26.33: the side of a unit or a formation may also be neutral: "neutral" (preferred) or
+/// the French "neutre" (a passive third side, never engaged on anyone's own, without AI).
+fn unit_side_of(s: &str, what: &str) -> Result<u8, String> {
+    match s {
+        "neutral" | "neutre" => Ok(storm_core::engine::NEUTRAL_SIDE),
+        "blue" | "bleu" | "red" | "rouge" => side_of(s, what),
+        x => Err(format!("{what}: unknown side {x:?} (blue, red or neutral; bleu, rouge, neutre)")),
+    }
 }
 
 /// Point 27.35: an error of the engine about an element, prefixed with that element once (the
@@ -1261,10 +1275,12 @@ pub struct Summary {
 pub fn summary(text: &str) -> Result<Summary, String> {
     let f: ScenarioFile = toml::from_str(text).map_err(|e| format!("scenario: {e}"))?;
     let side = |s: &str| side_of(s, "side").unwrap_or(0) as usize;
+    // Point 26.33: the neutrals count on neither side.
+    let belligerent = |s: &str| unit_side_of(s, "side").map_or(Some(0), |x| (x < 2).then_some(usize::from(x)));
     let mut units = [0u32; 2];
-    for u in &f.unit { units[side(&u.side).min(1)] += u.count.max(1); }
+    for u in &f.unit { if let Some(i) = belligerent(&u.side) { units[i] += u.count.max(1); } }
     let mut formations = [0u32; 2];
-    for fm in &f.formation { formations[side(&fm.side).min(1)] += 1; }
+    for fm in &f.formation { if let Some(i) = belligerent(&fm.side) { formations[i] += 1; } }
     Ok(Summary {
         name: f.scenario.name.clone(),
         description: f.scenario.description.clone(),
@@ -1369,7 +1385,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             .or_else(|| base.platforms.iter().position(|p| p.name == u.platform))
             .ok_or_else(|| format!("unit {}: no platform {:?} in the base", u.name, u.platform))?;
         let p = &base.platforms[idx];
-        let side = side_of(&u.side, &format!("unit {}", u.name))?;
+        let side = unit_side_of(&u.side, &format!("unit {}", u.name))?;
         // Points 27.41 and 27.42: keys that silently cancelled one another.
         if u.loadout.is_some() && u.stores.is_some() { return Err(format!("unit {}: give loadout or stores, not both", u.name)); }
         if u.patrol.is_some() && u.goto.is_some() { return Err(format!("unit {}: give patrol or goto, not both", u.name)); }
@@ -1695,6 +1711,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
                 linked.push((id, m));
                 for n in &m.units {
                     let uid = by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("{what}: no unit named {n:?}"))?;
+                if e.unit(uid).is_some_and(|u| u.side != side) { return Err(format!("{what}: unit {n:?} is not of side {}", m.side)); }
                     e.submit(storm_core::engine::Command::AssignMission { unit: uid, mission: id });
                 }
                 continue;
@@ -1751,6 +1768,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             }
             for n in &m.units {
                 let uid = by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("{what}: no unit named {n:?}"))?;
+                if e.unit(uid).is_some_and(|u| u.side != side) { return Err(format!("{what}: unit {n:?} is not of side {}", m.side)); }
                 let order = storm_core::engine::Command::AssignMission { unit: uid, mission: id };
                 if m.delay_min > 0.0 {
                     // An aircraft at its base waits there for its mission.
@@ -2013,7 +2031,8 @@ fn unit_nation(p: &storm_data::Platform, u: &UnitFileSpec, side: u8, weights: &[
         if !p.nations.is_empty() && !p.nations.contains(n) { return Err(format!("nation {n:?} does not use {} ({})", p.name, p.nations.join(", "))); }
         return Ok(Some(n.clone()));
     }
-    let w = &weights[usize::from(side.min(1))];
+    // Point 26.33: a neutral unit takes the first nation of its platform.
+    let Some(w) = weights.get(usize::from(side)) else { return Ok(p.nations.first().cloned()) };
     let mut best: Option<(&String, f64)> = None;
     for na in &p.nations {
         let v = w.get(na).copied().unwrap_or(0.0);
@@ -2428,6 +2447,25 @@ precip_mm_h = 6
         assert_eq!(w.at(Tick(0), 55.0 * DEG, 21.0 * DEG).precip, Precip::None);
         let bad: WeatherSpec = toml::from_str("[[front]]\nname = \"x\"\nkind = \"hot\"\nline = [[1.0, 1.0], [2.0, 2.0]]\nstep = []\n").unwrap();
         assert!(weather(&bad).unwrap_err().contains("kind"));
+    }
+
+    /// Point 26.33: a unit or a formation may be neutral ("neutral", or the French "neutre");
+    /// anything else neutral (an AI, a mission...) and unknown spellings are explicit errors.
+    #[test]
+    fn neutral_units_load_and_other_neutral_sides_are_refused() {
+        let unit = |side: &str| format!("{TEXT}[[unit]]\nname = \"Cargo\"\nplatform = \"dbs:aircraft:1\"\nside = \"{side}\"\nlat = 55.5\nlon = 18.0\n");
+        for side in ["neutral", "neutre"] {
+            let l = load(&unit(side), &base()).unwrap();
+            let id = l.names.iter().find(|(_, n)| n.as_str() == "Cargo").map(|(id, _)| *id).unwrap();
+            assert_eq!(l.engine.unit(UnitId(id)).unwrap().side, storm_core::engine::NEUTRAL_SIDE);
+            let s = summary(&unit(side)).unwrap();
+            assert_eq!(s.units, [0, 3], "the neutral counts on neither side");
+        }
+        let err = load(&unit("neutrals"), &base()).err().unwrap();
+        assert!(err.contains("unknown side") && err.contains("neutral"), "{err}");
+        let ai = format!("{TEXT}[[ai]]\nside = \"neutral\"\ndoctrine = \"russie\"\n");
+        let err = load(&ai, &base()).err().unwrap();
+        assert!(err.contains("only for units and formations"), "{err}");
     }
 
     #[test]

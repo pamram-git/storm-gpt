@@ -443,7 +443,7 @@ impl Engine {
         let mut th = Threats { bubbles: Vec::new(), air: Vec::new(), esm: Vec::new() };
         let pics = self.world.resource::<sense::Pictures>();
         let Some(p) = pics.0.get(&side) else { return th };
-        for tr in p.confirmed().filter(|tr| tr.solved) {
+        for tr in p.confirmed().filter(|tr| tr.solved && !self.neutral_track(tr)) {
             let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
             let platform = (tr.class == sense::Class::Identified).then(|| self.unit(tr.src).map(|u| u.platform)).flatten();
             let known = platform.and_then(|p| types.get(&p)).copied();
@@ -555,7 +555,7 @@ impl Engine {
             }
             // The target: the nearest contact of the mission's domains in the zone, else its centre.
             let pics = self.world.resource::<sense::Pictures>();
-            let (tl, tn) = pics.0.get(&u.side).and_then(|p| p.confirmed().filter(|tr| tr.solved && (if tr.domain != 0 { tr.domain } else { tr.sensed }) & domains != 0 && zone.contains(tr.lat, tr.lon))
+            let (tl, tn) = pics.0.get(&u.side).and_then(|p| p.confirmed().filter(|tr| tr.solved && !self.neutral_track(tr) && (if tr.domain != 0 { tr.domain } else { tr.sensed }) & domains != 0 && zone.contains(tr.lat, tr.lon))
                 .map(|tr| (super::motion::distance(u.lat, u.lon, tr.lat, tr.lon), tr.contact, tr.lat, tr.lon))
                 .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1))).map(|x| (x.2, x.3))).unwrap_or((zone.lat, zone.lon));
             let d_t = super::motion::distance(u.lat, u.lon, tl, tn);
