@@ -111,6 +111,9 @@ $Versions = 'P:\Mes projets\claude\STORM\versions'
 # Lot M26 (05/12/2026): the Orlan-10 gets its electro-optical payload (two new sensors renumber the sensor models;
 # the red AI flies its drones on reconnaissance) and three radars locate weapons: ia-kaliningrad, test-ia-contre-ia,
 # tempete (with and without space), crise-baltique, the geopolitics demo and the demo change. Bench unchanged.
+# Lot M26, points 26.29 and 26.30 (05/12/2026): a recon aircraft stays over its zone until its bingo fuel (2 h at
+# most) and the Russian attack hold share goes from 0.4 to 0.3: only GeoDemo changes (the 5-minute windows and the
+# other demonstrations are unchanged). Bench unchanged.
 $BenchHash = '212722c3450212c3'
 $DemoHash = '506bb4cda65e52a1'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
@@ -135,7 +138,7 @@ $CounterHash = '38892762ce6801da'
 # End-of-lot demonstration of P11 (lot P11.10): scenario espace-baltique, space on and off (storm space-demo).
 $SpaceDemoHash = '229aa11c9c8ca187'
 # End-of-lot demonstration of P12 (lot P12.8): scenario crise-baltique, 8 h, scripted blue against the AI (storm geo-demo).
-$GeoDemoHash = '2e1a61b5696690a7'
+$GeoDemoHash = 'cb8a39c3ea5390ff'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 function Run($exe, [string[]]$arguments) {

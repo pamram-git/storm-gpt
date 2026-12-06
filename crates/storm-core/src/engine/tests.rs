@@ -3719,7 +3719,8 @@ fn a_chained_mission_waits_holds_its_units_then_starts_and_takes_the_units_of_th
     let mut e = linked_world();
     let (a, b) = (1 << 24 | 1, 1 << 24 | 2);
     let at = e.unit(UnitId(1003)).unwrap();
-    // A: a recon over the first aircraft (10 min in the zone, then home: done).
+    // A: a recon over the first aircraft (in the zone until its bingo fuel since point 26.29,
+    // well within the hour of the loop below, then home: done).
     e.define_mission(a, 1, "RECCE", MissionKind::Recon { zone: Zone { lat: at.lat, lon: at.lon, radius: 20_000.0 } }).unwrap();
     e.define_mission(b, 1, "CAP", MissionKind::AirPatrol { zone: zone(54.6, 14.9, 30.0), alt: 6000.0 }).unwrap();
     e.set_mission_links(b, MissionLinks { after: chain(a, LinkOn::Done, 120, true), ..Default::default() }).unwrap();
@@ -3750,6 +3751,57 @@ fn a_chained_mission_waits_holds_its_units_then_starts_and_takes_the_units_of_th
     assert_eq!(e.mission_of(UnitId(1003)), Some(b));
     assert!(!matches!(e.unit(UnitId(1007)).unwrap().task, Task::Grounded { .. }), "{:?}", e.unit(UnitId(1007)));
     assert_eq!(e.missions()[&b].legs.len(), 2);
+}
+
+/// One aircraft of the test world on a recon over its own base (in the zone at once): seconds
+/// spent in the zone until its leg ends, whether it went home then, and its fuel and bingo fuel
+/// at that moment.
+fn recon_station(alt: f64, fuel: f64) -> (f64, bool, f64, f64) {
+    use super::missions::RECON_LOOK_S;
+    let mut e = world(4, 9);
+    let id = UnitId(1003);
+    let ent = e.index[&id];
+    e.world.get_mut::<Unit>(ent).unwrap().fuel = fuel;
+    e.submit(Command::SetAltitude { unit: id, alt });
+    let at = e.unit(id).unwrap();
+    let m = 1 << 24 | 1;
+    e.define_mission(m, 1, "RECCE", MissionKind::Recon { zone: Zone { lat: at.lat, lon: at.lon, radius: 20_000.0 } }).unwrap();
+    e.submit(Command::AssignMission { unit: id, mission: m });
+    let mut entered: Option<Tick> = None;
+    for _ in 0..(3 * 3600) {
+        e.run_until(Tick(e.tick().0 + 100));
+        // (Its only leg ended, the mission is done and its legs are cleared.)
+        if e.missions()[&m].state == MissionState::Done {
+            let u = e.unit(id).unwrap();
+            let Motion::Air(i) = u.motion else { unreachable!() };
+            let bingo = super::motion::bingo_fuel(&e.world.resource::<super::AirModels>().0[i as usize], &u);
+            let s = (e.missions()[&m].ended.unwrap().0 - entered.expect("in the zone").0) as f64 * crate::time::TICK_S;
+            return (s, u.task == Task::ReturnToBase, u.fuel, bingo);
+        }
+        let Some(leg) = e.missions()[&m].legs.get(&id).copied() else { continue };
+        if entered.is_none() && leg.wp == 1 { entered = Some(leg.since); }
+        // Point 26.29: still over the zone well past the old 10-min look.
+        if let Some(t0) = entered && (e.tick().0 - t0.0) as f64 * crate::time::TICK_S > 2.0 * RECON_LOOK_S {
+            assert_eq!(e.missions()[&m].state, MissionState::Active);
+            assert_ne!(e.unit(id).unwrap().task, Task::ReturnToBase);
+        }
+    }
+    panic!("the recon never ends");
+}
+
+/// Point 26.29 (decision of P, 05/12/2026): a recon aircraft stays over the zone until its fuel to
+/// go home, `RECON_STATION_S` at most, instead of the 10 min of a ship or a ground unit.
+#[test]
+fn a_recon_aircraft_stays_on_station_until_bingo_or_two_hours() {
+    use super::missions::{RECON_LOOK_S, RECON_STATION_S};
+    // Short endurance (half its fuel, low): home at its bingo fuel, well after 10 min.
+    let (s, home, fuel, bingo) = recon_station(3000.0, 1500.0);
+    assert!(home && s > 2.0 * RECON_LOOK_S && s < RECON_STATION_S, "{s} {fuel} {bingo}");
+    assert!(fuel <= bingo * 1.05 + 1.0, "{s} {fuel} {bingo}");
+    // Long endurance (full, high): the 2-h cap ends the station, with fuel to spare.
+    let (s, home, fuel, bingo) = recon_station(12_000.0, 3200.0);
+    assert!(home && (s - RECON_STATION_S).abs() <= 2.0, "{s} {fuel} {bingo}");
+    assert!(fuel > bingo * 1.05, "{s} {fuel} {bingo}");
 }
 
 #[test]
