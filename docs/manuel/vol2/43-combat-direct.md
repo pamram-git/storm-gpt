@@ -115,7 +115,7 @@ Un missile n'est jamais tiré sur un véhicule léger, ni sur une cible que le c
 :::
 
 :::attention
-Pour le tir direct, « armes restreintes » autorise le tir automatique sur les contacts **identifiés**. Ce n'est pas le cas des missiles, de l'artillerie et des autres armes du modèle général, qui en armes restreintes ne tirent que sur ordre. Une formation blindée en armes restreintes ouvre donc le feu d'elle-même sur un char ennemi identifié.
+« Armes restreintes » autorise le tir automatique sur les contacts **identifiés**, pour le tir direct comme pour les missiles, l'artillerie et les autres armes du modèle général (qui tirent aussi sur un contact aérien jugé hostile par l'IFF). Une formation blindée en armes restreintes ouvre donc le feu d'elle-même sur un char ennemi identifié, et une batterie sol-air sur un avion hostile.
 :::
 
 :::fiche Arrêt pour tirer (canon non stabilisé)
@@ -234,7 +234,7 @@ Valeurs de jeu ; le nombre de coups est une donnée de la base.
 **Réglage** : bouton « Fumigènes » de la fiche d'unité ou de la formation ; réflexe : Options › Réalisme › Réflexes de mes unités.
 **IA** : identique.
 **Journal** : aucun propre ; fiche d'unité « Fumigènes » (salves restantes).
-**Limites** : le nuage est posé devant le véhicule, quelle que soit la direction de la menace. Le réflexe réagit aux missiles du modèle général (missiles air-sol, munitions guidées) mais **pas aux missiles antichars tirés en tir direct** par un véhicule ou un hélicoptère ; contre ceux-là, posez la fumée vous-même. La fumée ne coupe pas la vue d'un aéronef.
+**Limites** : le nuage est posé devant le véhicule, quelle que soit la direction de la menace. Le réflexe réagit aux missiles du modèle général (missiles air-sol, munitions guidées) comme aux **missiles antichars tirés en tir direct** : la fumée part quand le missile arrive à moins de 3 km, ou dès son départ s'il est tiré de plus près ; un missile guidé par son tireur perd alors son guidage. La fumée ne coupe pas la vue d'un aéronef.
 :::
 
 ### 4.3.7 Faire face à la menace

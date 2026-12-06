@@ -64,7 +64,7 @@ Indirect fire is initiated in three ways:
 :::
 
 :::attention
-Indirect fire makes no distinction between friend and foe. The AI forbids itself to fire within 400 m of its own units; your pieces under weapons free check nothing. Switch your artillery to weapons tight when your units are in contact, and support with selected attack orders.
+Indirect fire makes no distinction between friend and foe. The automatic fire of your pieces, like the AI's, spares a contact within 400 m of one of your land units or ships. An attack order goes whatever the distance: that is your choice.
 :::
 
 ### 4.4.4 Effects of blast and fragments
@@ -94,7 +94,7 @@ The effect then follows the penetration margin, as for a direct hit (4.3.8). Bey
 
 ### 4.4.5 Counter-battery
 
-STORM has **no weapon-locating radar** (counter-battery radar): the departure of rounds does not betray the battery, and artillery fire does not make the piece more visible. To retaliate, your sensors (drones, reconnaissance aircraft, satellites, units in contact) must **detect and identify** the enemy artillery; it then becomes a contact like any other, which you attack with an attack order or with automatic fire.
+A **weapon-locating radar** (counter-battery radar) switched on sees shells, rockets and missiles in flight and locates their firing point: the battery becomes a classified contact at the estimated place, which the AI takes as a counter-battery target. Without such a radar, the departure of rounds does not locate the battery at a distance. A land piece that fires (artillery, rockets, missiles) is, however, like a vehicle in direct fire, twice as easy to see for 10 s after each round (flash, smoke and dust of the launch). To retaliate, your sensors (drones, reconnaissance aircraft, satellites, units in contact) must **detect and identify** the enemy artillery; it then becomes a contact like any other, which you attack with an attack order or with automatic fire.
 
 :::fiche Launch point of a ballistic missile
 **Trigger**: a ballistic missile (of the Iskander, ATACMS type) is fired while your side has an early warning satellite above the horizon of the launch point (space active).

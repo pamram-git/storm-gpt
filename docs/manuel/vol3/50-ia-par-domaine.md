@@ -15,11 +15,11 @@ Ce chapitre fait le tour de ce que l'IA fait dans chaque milieu, en le rattachan
 
 L'aviation est le domaine où le commandant de l'IA a le plus de décisions à prendre. Tout part de l'**effort principal** (chapitre 3, 3.2) :
 
-- **au-dessus de l'effort**, une patrouille aérienne permanente, et, si des cibles de surface ou au sol y sont connues, un paquet : suppression des défenses (doctrine OTAN, quand une arme ennemie peut y atteindre un avion), frappe, lanceurs à longue portée, escorte si l'adversaire a des avions ;
+- **au-dessus de l'effort**, une patrouille aérienne permanente, et, si des cibles de surface ou au sol y sont connues, un paquet : suppression des défenses (doctrine OTAN, quand une défense aérienne ennemie, sol-air ou navale, y atteint un avion), frappe, lanceurs à longue portée, escorte si l'adversaire a des avions ;
 - **au-dessus des autres zones défendues** (doctrine OTAN), une patrouille dès que l'adversaire a des avions connus ou une arme antinavire à moins de 300 km ;
 - **en arrière de l'effort**, un hippodrome de guet aérien à 150 km vers ses bases ;
 - **sur la route**, des hippodromes de ravitailleurs dimensionnés par le carburant qui manque à ses missions, reculés hors des défenses sol-air connues, protégés par une patrouille si un avion ennemi approche ;
-- **au-dessus de chaque secteur terrestre**, un avion de reconnaissance renouvelé en continu ;
+- **au-dessus des secteurs terrestres de l'effort principal et de l'effort secondaire**, et des autres que ses capteurs ne couvrent pas, un avion de reconnaissance renouvelé en continu ;
 - **partout**, avec un profil agressif ou opportuniste, des frappes de deux avions sur les navires ennemis vus à portée.
 
 Les avions sont choisis par rôle et par proximité ; ceux qui n'ont rien à faire rentrent et restent au sol 2 h. La doctrine fixe les tailles, les altitudes, l'enchaînement de la frappe après la suppression, les patrouilles de deux avions et le seuil de départ ; la difficulté décide si le paquet est coordonné (chapitre 4, 4.3.6) ; le profil décide si la frappe attend son escorte (chapitre 3, 3.3.6).
@@ -86,7 +86,7 @@ Quand la géopolitique est active :
 - **escalade** : toutes les 3 min, si son camp est au contact (un ennemi à moins de 100 km d'une de ses unités), sous le niveau 4, sans demande en attente et avec une légitimité suffisante, le commandant demande ou non le niveau suivant selon son profil (chapitre 4, 4.2.1) ; il ne désescalade jamais de lui-même ;
 - **jamais de dépassement** : le moteur plafonne tous ses tirs, ses ordres d'attaque et ses missions offensives au niveau autorisé ; son artillerie épargne les cibles trop « chères » ; ses minages offensifs attendent le niveau qui les permet ;
 - **décisions** (vétéran et expert), toutes les 10 min : communiqué quand l'opinion baisse, démarche diplomatique quand la légitimité approche du seuil ou que la cohésion faiblit, mesure civile quand l'opinion est basse ;
-- **opérations cyber** (vétéran : une à la fois ; expert : toutes ses équipes), toutes les 5 min, au plus au niveau autorisé et jamais deux fois sur la même cible en 24 h : neutralisation des radars des défenses aériennes près de ses zones de frappe, brouillage du commandement, coupure de réseau d'un ennemi au contact, reconnaissance d'un ennemi perdu depuis une heure ;
+- **opérations cyber** (vétéran : une à la fois ; expert : toutes ses équipes), toutes les 5 min, au plus au niveau autorisé et jamais deux fois sur la même cible en 24 h : neutralisation des radars des défenses aériennes près de ses zones de frappe, brouillage du commandement, paralysie d'une base aérienne (niveau 3) tant qu'elle connaît des aéronefs adverses, produits spatiaux sur une station sol adverse, coupure de réseau d'un ennemi au contact, reconnaissance d'un ennemi perdu depuis une heure ;
 - **posture cyber**, toutes les 5 min : renforcée après une intrusion détectée, maximale (expert) après deux, normale après 12 h sans intrusion.
 
 **Voir** volume 2 : 9.0.10 (escalade et décisions), 9.1.6 (cyber), 8.1.5 (délais dus au cyber).
@@ -117,7 +117,7 @@ Les conseils qui suivent ne reposent sur aucune supposition : chacun découle d'
 
 **Exploitez l'ordre de ses objectifs.** Une recrue ne compare que ses deux premiers objectifs, un vétéran ses quatre premiers. Les suivants ne recevront jamais son effort principal, seulement leurs garnisons et leurs patrouilles.
 
-**Sa réserve ne viendra pas.** Les formations en réserve restent sur place, et ses garnisons ne quittent jamais leur secteur. Une percée entre deux secteurs ne provoque ni contre-attaque ni engagement de la réserve ; seul un changement d'effort principal déplace ses formations de manœuvre.
+**Sa réserve viendra une fois.** Elle s'engage sur la première zone défendue menacée (ennemi plus fort que ses forces à moins de 5 km du bord), percée ou dont la garnison flanche, ou pour exploiter un succès ; ensuite elle n'est plus disponible. Montrer de la force devant une zone secondaire peut donc l'y attirer avant votre véritable effort. Ses garnisons ne quittent jamais leur secteur.
 
 **Ses attaques sont frontales.** Ses formations vont au centre de la zone de l'objectif. Préparez votre défense autour de ce centre, et attendez une préparation d'artillerie avant l'assaut (10 min OTAN, 30 min Russie).
 
@@ -171,6 +171,6 @@ En résumé, voici les limites actuelles de l'IA, toutes décrites plus haut ou 
 | Air | ni balayage, ni plan de vol modifié, ni configuration d'armement imposée ; guet aérien placé sans regarder vos défenses ; ravitailleurs protégés seulement contre les avions connus |
 | Mer | pas de minage par aéronef ; un seul champ par objectif ; minage offensif seulement sur les secteurs offensifs en mer |
 | Sous-marin | aucune décision d'immersion propre (réflexe commun) |
-| Terre | pas de débordement ni d'enveloppement ; réserve jamais engagée sur une menace ; garnisons immobiles ; pas de choix de positions sur le terrain ; contre-batterie seulement sur l'artillerie identifiée |
+| Terre | pas de débordement ni d'enveloppement ; réserve engagée une seule fois ; garnisons immobiles ; pas de choix de positions sur le terrain ; contre-batterie seulement sur l'artillerie identifiée |
 | Espace | discrétion limitée aux unités terrestres libres ; tir antisatellite réservé à l'expert |
 | Géopolitique | jamais de désescalade d'elle-même ; décisions en réaction aux jauges, sans anticipation ; ni paralysie de base ni opération contre les produits spatiaux en cyber |

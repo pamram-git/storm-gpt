@@ -80,7 +80,6 @@ Against NATO, expect to see the suppression of defences arrive **before** the st
 
 | Setting | Effect in the simulation | NATO | Russian |
 |---|---|---|---|
-| Doctrine name `name` | Name of the doctrine. It is not read by the AI: the log names the doctrine according to the scenario's choice (“NATO doctrine”, “Russian doctrine”) | OTAN | Russie |
 | Reserve `reserve` | Share of free land formations (excluding garrisons) kept in reserve instead of being committed to the main effort. The number of formations in reserve is rounded; with at least two free formations and a share of at least 0.2, there is at least one. A formation in reserve receives no mission | 0.2 | 0.3 |
 | Attack force ratio `attack_ratio` | Minimum ratio between friendly power (already in the sector, plus the formations that would be committed) and estimated enemy power (at least 0.5) to launch an attack on an offensive objective. Below it, the attack is deferred and the log says so once | 2.0 | 3.0 |
 | Delaying action forward `delay_ahead_km` | Distance at which the first garrison of a threatened defensive sector goes to delay the enemy, towards the nearest known enemy land unit. The delaying point is never beyond half the distance to that enemy; the mission falls back on the centre of the sector. Applies only if the sector has at least two garrisons. 0: the garrison holds the zone itself | 0 | 10 |
@@ -104,7 +103,7 @@ With an aggressive profile, the reserve share falls below 0.2: the “at least o
 
 Garrisons are fixed once and for all at the taking of command: any formation whose centre is in a defensive land sector (or within 5 km of its edge) defends it, within a radius of at most 3 km around its centre. The other formations manoeuvre towards the main effort or remain in reserve. These rules, common to both doctrines, are described in volume 2 (4.6).
 
-On land, the AI plans only **formations**: an isolated land unit, attached to no formation in the scenario, receives no land mission from the AI (it keeps its reflexes and can be used by artillery or counter-battery).
+On land, the AI plans by **formations**. An isolated land unit, attached to no formation in the scenario, is treated as a formation of its own (garrison, effort or reserve, named “#number” in the log), except a fixed or support unit (artillery, long-range launchers, air defence), left to the artillery and the strikes.
 
 ## 6.4 Air missions
 
@@ -112,7 +111,7 @@ On land, the AI plans only **formations**: an isolated land unit, attached to no
 |---|---|---|---|
 | Suppression first `sead_first` | A suppression of air defences is added to the main-effort strike when a known or presumed surface-to-air defence covers the centre of the sector | yes | no |
 | Escort strikes `escort_strikes` | A fighter escort accompanies the strike as soon as an enemy aircraft is known (anywhere in the theatre). With a cautious or methodical profile, the strike waits until it has enough free fighters for the patrol **and** the escort | yes | yes |
-| Patrols over defended zones `cap_defended` | A fighter patrol over each defensive sector other than the main effort, as soon as an enemy aircraft is known, or an enemy unit armed against ships is known within 300 km of the sector | yes | no |
+| Patrols over defended zones `cap_defended` | A fighter patrol over each defensive sector other than the main effort, as soon as an enemy aircraft, or an enemy unit armed against ships, is known within 300 km of the sector | yes | no |
 | Aircraft per patrol `cap_size` | Size of fighter patrols (main effort and defended zones); also enters into the calculation of the fighters needed before an escorted strike | 2 | 2 |
 | Aircraft per strike `strike_size` | Size of the main-effort strike (one extra aircraft if the zone is under full GNSS jamming and the strike carries satellite-guided weapons) | 4 | 4 |
 | Aircraft per escort `escort_size` | Size of the escort; also enters into the calculation of the fighters needed | 2 | 2 |
@@ -154,7 +153,7 @@ The workings of flights, the launch threshold, coordination groups and times on 
 
 ## 6.6 Crew air tactics
 
-These four settings control automatic crew behaviours, described in volume 2 (2.5). They are switched on by default for all sides. The doctrine can only **switch them off** for its side; neither of the two doctrines shipped does so.
+These four settings control automatic crew behaviours, described in volume 2 (2.5). They are switched on by default for all sides. Both doctrines shipped write them, all `true`, so that they can be seen; a doctrine can only **switch them off** for its side.
 
 | Setting | Effect in the simulation | NATO | Russian |
 |---|---|---|---|
@@ -166,7 +165,7 @@ These four settings control automatic crew behaviours, described in volume 2 (2.
 If a doctrine switched one of them off, the AI would write it to the log at its taking of command: “Side doctrine: air behaviour "{0}" switched off.”
 
 :::attention
-In a scenario, the same settings are called `crank`, `notch`, `emcon` and `profile` (table `[[air_tactics]]`, chapter 8): two of them have a different name from the one in the doctrine.
+In a scenario, the same settings are called `crank`, `notch`, `emcon` and `profile` (table `[[air_tactics]]`, chapter 8). Both names are accepted on both sides: `emcon` and `profile` in a doctrine, `emcon_threat` and `attack_profile` in a scenario.
 :::
 
 ## 6.7 Air logistics
@@ -181,7 +180,7 @@ These settings control the squadrons' automatic behaviours described in volume 2
 | Relief from the base `relief_pool` | A continuous patrol with no reserve left borrows an aircraft of the same type, with no mission, from the same base. Differs from the default: order sent at the start (“air logistics "relief by aircraft of the base" switched on”) | yes | yes |
 
 :::attention
-Both doctrines switch on continuous patrols and relief from the base. These two orders go out in the first second of command, **after** the scenario's initial settings: a scenario that switches off `relief` or `relief_pool` for a side handed to the AI sees that setting replaced by the doctrine's. To enforce it, set it mission by mission (chapter 8, 8.5).
+Both doctrines switch on continuous patrols and relief from the base. An initial setting of the scenario for the side (`[[air_logistics]]`, `[[air_tactics]]`) wins over the doctrine: the AI does not change it, and logs it when its doctrine would set it otherwise (“Scenario setting kept for the side: “{0}””). The number of early warning aircraft and tankers then follows the side's setting. The names of the scenario's tables are accepted in a doctrine too: `loadout` for `auto_loadout`, `relief` or `continuous` for `continuous_cap`, `aar` or `refuel` for `air_refuel`.
 :::
 
 ## 6.8 Airborne early warning and tankers
@@ -271,13 +270,9 @@ All the settings of both doctrines are read by the AI, but several have, with th
 
 | Setting | Situation | Consequence |
 |---|---|---|
-| `name` | never read | the log names the doctrine according to the scenario's choice |
-| `aar_far_km` | used only without tanker planning; both doctrines keep it switched on | no effect |
-| `strike_after_sead_min`, `sead_size` (Russian) | used only with a suppression; the Russian doctrine does not provide for one | no effect in Russian doctrine |
-| `auto_loadout`, `air_refuel` | equal to the engine's default setting: no order is sent at the start | `air_refuel` keeps one effect: without it, no racetrack is planned; `auto_loadout` would act only if it were switched off |
-| `crank`, `notch`, `emcon_threat`, `attack_profile` | absent from both doctrines, so switched on by default; the doctrine can only switch them off | no effect as long as no doctrine switches them off |
-| `emcon_threat`, `attack_profile` | are called `emcon` and `profile` in scenarios | risk of confusion |
-| `continuous_cap`, `air_refuel`, `auto_loadout` | are called `relief`, `aar`, `loadout` in the `[[air_logistics]]` table of a scenario, and `continuous`, `refuel`, `auto_loadout` in a mission | risk of confusion |
-| `continuous_cap` | its name suggests fighter patrols only, but it also sets airborne early warning and refuelling racetracks, and doubles the size of early warning missions | wider effect than the name |
-| `cap_defended` (NATO) | the condition “enemy aircraft known” applies anywhere in the theatre, not only near the defended zone | from the first enemy aircraft detected, each defended zone receives its patrol |
-| `continuous_cap`, `relief_pool` | applied after the scenario's initial settings | replace a side's `relief = false` or `relief_pool = false` (6.7) |
+| `aar_far_km` | used only without tanker planning (`tanker_planning = false`); both doctrines keep it switched on, as the file's comment says | no effect |
+| `strike_after_sead_min`, `sead_size` (Russia) | used only with a suppression; the Russian doctrine plans none (file comment) | no effect in the Russian doctrine |
+| `auto_loadout`, `air_refuel` | equal to the engine's default: no order is sent at the start | `air_refuel` keeps an effect: without it, no racetrack is planned; `auto_loadout` would act only if switched off |
+| `continuous_cap` | a single engine option (`relief`) for patrols, early warning and tanker racetracks; doubles the size of early warning missions | wider effect than the name, stated by the file's comment |
+
+Since lot M30 (registry 27.24-27.25): the `name` key no longer exists (a file that keeps it is refused); the four air tactics are written in both files; the scenario's names are accepted in the doctrines and the other way round; `cap_defended` reacts only to enemy aircraft and ships within 300 km of the zone; the scenario's initial settings for the side are no longer replaced by the doctrine.

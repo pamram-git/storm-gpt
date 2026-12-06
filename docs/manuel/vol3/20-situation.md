@@ -70,7 +70,7 @@ Une recrue, en outre, n'utilise pas les souvenirs de plus de **30 min**, quel qu
 **Réglage** : difficulté.
 **IA** : c'est le comportement de l'IA.
 **Journal** : aucun.
-**Limites** : l'incertitude croît en cercle, sans tenir compte des routes, du relief ni des côtes. La position retenue reste la dernière position vue : le commandant ne prolonge pas la route de l'ennemi. Un ennemi perdu puis redétecté sous un **nouveau numéro** de contact compte deux fois, une fois comme contact et une fois comme souvenir, jusqu'à l'effacement du souvenir.
+**Limites** : l'incertitude croît en cercle, sans tenir compte des routes, du relief ni des côtes. La position retenue reste la dernière position vue : le commandant ne prolonge pas la route de l'ennemi. Un ennemi perdu puis redétecté sous un **nouveau numéro** de contact ne compte qu'une fois : le nouveau contact remplace le souvenir le plus proche du même milieu (et du même type quand les deux sont identifiés) qu'il a pu atteindre depuis, à 20 km au plus.
 :::
 
 Exemple : un navire ennemi perdu il y a une heure, vu à l'époque avec 2 km d'erreur, est désormais un disque de 2 + 36 = 38 km de rayon autour de sa dernière position. Un avion perdu depuis 10 min est un disque de 150 km ; au bout de 30 min, il est oublié.
@@ -84,7 +84,7 @@ L'incertitude ne sert pas partout de la même façon :
 | Cibles d'une frappe | seule la dernière position compte : un souvenir situé dans la zone d'un secteur suffit à justifier une frappe |
 
 :::conseil
-Rompre le contact ne fait pas disparaître vos forces de la carte adverse : elles y restent, de plus en plus floues, pendant six heures (trente minutes pour vos avions). Un groupe naval qui s'éclipse continue de « menacer » le secteur où il a été vu, et peut y attirer une frappe qui ne trouvera rien. À l'inverse, une recrue oublie en trente minutes ce qu'elle a vu : contre elle, disparaître est très efficace.
+Rompre le contact ne fait pas disparaître vos forces de la carte adverse : elles y restent, de plus en plus floues, pendant six heures (trente minutes pour vos avions). Un groupe naval qui s'éclipse continue de « menacer » le secteur où il a été vu, et peut y attirer une frappe qui ne trouvera rien. À l'inverse, une recrue oublie en trente minutes ce qu'elle a vu : contre elle, disparaître est très efficace. Elle garde en revanche le renseignement initial du scénario, comme les autres niveaux.
 :::
 
 ## 2.4 Le renseignement initial
@@ -139,7 +139,7 @@ Les **alertes avancées** de lancement de missiles balistiques reçues par son c
 Deux conséquences méritent d'être retenues :
 
 - **L'identification change la menace.** Un navire seulement détecté est supposé porter des missiles antinavires à 150 km ; identifié comme un patrouilleur sans missiles, il ne menace plus rien. Inversement, un navire identifié comme porteur de missiles à longue portée menace bien au-delà de 150 km.
-- **« Défense aérienne » veut dire « toute arme qui atteint un avion ».** Quand la doctrine demande de supprimer les défenses avant une frappe, le commandant regarde la menace contre les avions au centre du secteur visé. Un chasseur ennemi remémoré à proximité, supposé armé à 80 km, suffit à déclencher une mission de suppression, même sans aucun système sol-air connu.
+- **« Défense aérienne » veut dire « arme sol-air ou navale qui atteint un avion ».** Quand la doctrine demande de supprimer les défenses avant une frappe, le commandant compte les ennemis qui ne sont pas des avions et dont les armes (identifiées, ou supposées pour leur milieu : 8 km pour une unité terrestre, 40 km pour un navire) atteignent un avion à 5 km au moins et jusqu'au centre du secteur. Le souvenir d'un chasseur ne déclenche plus de suppression.
 
 ## 2.7 Les forces estimées
 
@@ -174,8 +174,8 @@ Les objectifs du camp pour la **phase en cours** deviennent des **secteurs**. Ch
 | Tenir | défensif | terre | celle de l'objectif |
 | Prendre | offensif | terre | celle de l'objectif |
 | Interdire | défensif | ceux de l'objectif | celle de l'objectif |
-| Détruire | offensif | surface et terre | celle de l'objectif |
-| Protéger | défensif | air, surface et terre | 20 km autour du centre des unités protégées encore vivantes ; le secteur disparaît avec la dernière |
+| Détruire | offensif | surface en mer, terre à terre (les deux si la carte du camp ne le dit pas) | celle de l'objectif |
+| Protéger | défensif | les milieux des unités protégées | 20 km autour du centre des unités protégées encore vivantes ; le secteur disparaît avec la dernière |
 | Durer | aucun secteur | — | — |
 
 Les milieux concernés décident des missions possibles : un secteur terrestre reçoit des formations et une reconnaissance, un secteur défensif maritime des patrouilles navales et un champ de mines, un secteur offensif de surface des frappes et un minage offensif (chapitre 3).
@@ -186,7 +186,7 @@ L'**ordre** des objectifs dans le scénario compte : une recrue ne compare que l
 
 La carte sait aussi quels points sont sous les capteurs du camp, à partir d'un rayon nominal par unité : 150 km autour d'un avion en vol (aucun pour un avion au sol), 40 km autour d'un navire, 20 km autour d'un sous-marin, 5 km autour d'une unité terrestre.
 
-Dans la version actuelle, **aucune décision ne s'appuie sur cette couche** : le commandant envoie un avion de reconnaissance au-dessus de chaque secteur terrestre de la phase, que le secteur soit déjà couvert ou non, et il ne cherche pas activement un ennemi perdu, en dehors des demandes de prises de vue aux satellites.
+Cette couche décide des **reconnaissances** : un secteur terrestre qui n'est ni l'effort principal ni l'effort secondaire n'a d'avion de reconnaissance que s'il n'est pas couvert (un vol en cours va à son terme). Le commandant ne cherche pas activement un ennemi perdu, en dehors des demandes de prises de vue aux satellites.
 
 ## 2.10 Comment elle l'entretient
 

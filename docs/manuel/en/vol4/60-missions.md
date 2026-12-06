@@ -382,7 +382,7 @@ Five keys set, for a single mission, the air logistics behaviours that the side 
 | `relief_pool` | boolean | a continuous patrol with no spare aircraft draws an aircraft of the same type, with no mission, from the same base |
 | `loadout` | string | published configuration imposed on the mission's aircraft, by its key or part of its name |
 
-`loadout` looks for the configuration among those of the platforms of the mission's aircraft, ignoring case; aircraft whose platform does not have it keep their own choice. If no aircraft of the mission has a matching configuration, loading fails. The editor sets these keys in the mission's Air logistics section, except `relief_pool`, which can only be written in the file.
+`loadout` looks for the configuration among those of the platforms of the mission's aircraft, ignoring case; aircraft whose platform does not have it keep their own choice. If no aircraft of the mission has a matching configuration, loading fails. The editor sets these keys in the mission's Air logistics section, except `relief_pool`, which can only be written in the file. `relief` or `continuous_cap` are accepted for `continuous`, `aar` or `air_refuel` for `refuel` (names of the side's line and of the doctrines).
 
 ```toml
 # (extract)

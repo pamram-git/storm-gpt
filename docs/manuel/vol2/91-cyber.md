@@ -60,7 +60,7 @@ Ces durées et niveaux sont des valeurs de jeu.
 **Réglage** : ordre d'opération cyber.
 **IA** : l'IA la lance dès qu'elle connaît un poste de commandement adverse.
 **Journal** : comme 9.1.2.
-**Limites** : le délai ne s'applique que si les délais d'ordres sont actifs (Options › Réalisme) et à des unités reliées à un réseau de commandement.
+**Limites** : le délai s'ajoute à celui du réseau quand les délais d'ordres sont actifs (Options › Réalisme) ; sans délais d'ordres, ou pour une unité sans moyen de transmission, il s'applique seul.
 :::
 
 :::fiche Neutralisation d'un radar
@@ -78,7 +78,7 @@ Ces durées et niveaux sont des valeurs de jeu.
 **Ce que fait l'unité** : pendant 2 h, les aéronefs du camp adverse au sol dans un rayon de 3 km de l'installation visée voient le temps restant de leur remise en œuvre **doublé** (une fois par aéronef).
 **Valeurs** : 2 h, 3 km, ×2.
 **Réglage** : ordre d'opération cyber.
-**IA** : l'IA ne l'emploie pas.
+**IA** : l'IA la lance sur une installation d'une base aérienne adverse (piste, abri, hangar, dépôt de carburant ou de munitions) tant qu'elle connaît des aéronefs adverses, si son niveau autorisé atteint 3.
 **Journal** : comme 9.1.2.
 **Limites** : sans effet sur les pistes, les stocks et les aéronefs en vol.
 :::
@@ -88,7 +88,7 @@ Ces durées et niveaux sont des valeurs de jeu.
 **Ce que fait l'unité** : pendant 2 h, le camp adverse reçoit ses produits d'imagerie et d'écoute satellitaires **2 h plus tard**.
 **Valeurs** : 2 h, +2 h.
 **Réglage** : ordre d'opération cyber.
-**IA** : l'IA ne l'emploie pas.
+**IA** : l'IA la lance sur une station sol adverse qu'elle connaît.
 **Journal** : comme 9.1.2.
 **Limites** : il faut que l'espace soit actif et que le camp adverse ait une station sol connue.
 :::
@@ -114,7 +114,7 @@ Ces durées et niveaux sont des valeurs de jeu.
 **Limites** : une opération non détectée reste inexpliquée pour la victime : un radar qui s'éteint, des ordres qui tardent sans cause affichée.
 :::
 
-Exemple : une paralysie de base (niveau 3) lancée alors que vous êtes au niveau 2, détectée puis attribuée, vous coûte 15 points de légitimité et 3 de cohésion au titre de l'attribution, puis 10 de légitimité et 5 de cohésion au titre du dépassement ; l'adversaire est aussitôt autorisé au niveau 3.
+Exemple : une paralysie de base (niveau 3) lancée alors que vous êtes au niveau 2, détectée puis attribuée, vous coûte 15 points de légitimité et 3 de cohésion au titre de l'attribution, puis 10 de légitimité et 5 de cohésion au titre du dépassement ; l'adversaire est aussitôt autorisé au niveau 3. Le coût du dépassement suit la règle de la tranche de 10 min (9.0.5) : si un dépassement du même niveau a déjà été compté dans les 10 min, seul le coût de l'attribution s'applique.
 
 ### 9.1.5 La posture défensive
 
@@ -132,19 +132,19 @@ Exemple : une paralysie de base (niveau 3) lancée alors que vous êtes au nivea
 **Réglage** : onglet Cyber.
 **IA** : l'IA règle sa posture d'après les intrusions qu'elle détecte (9.1.6).
 **Journal** : aucun pour vous ; chez l'IA, « Posture cyber : {0} ».
-**Limites** : le délai d'ordres supplémentaire ne joue que si les délais d'ordres sont actifs, comme le brouillage du commandement.
+**Limites** : le délai d'ordres supplémentaire s'applique aussi sans délais d'ordres, comme le brouillage du commandement.
 :::
 
 ### 9.1.6 Ce que fait l'IA
 
 :::fiche Opérations cyber (IA)
 **Déclenchement** : toutes les 5 min, pour une IA vétéran (une opération en préparation au plus) ou expert (toutes ses équipes libres).
-**Ce que fait l'unité** : elle choisit ses cibles dans cet ordre, en écartant toute cible déjà visée dans les 24 h et toute opération dont le niveau dépasse son niveau autorisé : neutralisation des radars des défenses aériennes à moins de 150 km de ses zones de frappe ou de suppression ; brouillage du commandement ; coupure de réseau d'un ennemi à moins de 100 km de ses unités ; reconnaissance des ennemis qu'elle n'a pas vus depuis plus d'une heure.
+**Ce que fait l'unité** : elle choisit ses cibles dans cet ordre, en écartant toute cible déjà visée dans les 24 h et toute opération dont le niveau dépasse son niveau autorisé : neutralisation des radars des défenses aériennes à moins de 150 km de ses zones de frappe ou de suppression ; brouillage du commandement ; paralysie d'une base aérienne tant qu'elle connaît des aéronefs adverses ; produits spatiaux sur une station sol adverse ; coupure de réseau d'un ennemi à moins de 100 km de ses unités ; reconnaissance des ennemis qu'elle n'a pas vus depuis plus d'une heure.
 **Valeurs** : celles de la règle (valeurs de jeu).
 **Réglage** : difficulté.
 **IA** : c'est le comportement de l'IA ; une recrue ne lance aucune opération.
 **Journal** : « Opération cyber « {0} » contre le contact {1} ».
-**Limites** : l'IA n'emploie ni la paralysie de base ni l'opération contre les produits spatiaux.
+**Limites** : l'IA ne vise que les cibles de sa situation (contacts de son image tactique).
 :::
 
 :::fiche Posture cyber (IA)
@@ -158,7 +158,7 @@ Exemple : une paralysie de base (niveau 3) lancée alors que vous êtes au nivea
 :::
 
 :::conseil
-L'IA ne lance jamais d'opération au-dessus de son niveau autorisé, mais une opération permise peut encore lui être attribuée et lui coûter de la légitimité. À l'inverse, vos propres opérations ne sont pas plafonnées : une paralysie de base au niveau 2 est tentante, mais si elle est attribuée, elle ouvre le niveau 3 à l'adversaire.
+L'IA ne lance jamais d'opération au-dessus de son niveau autorisé, mais une opération permise peut encore lui être attribuée et lui coûter de la légitimité. À l'inverse, vos propres opérations ne sont pas plafonnées : ce sont des ordres explicites, comme un ordre de tir (9.0.4). Le sous-menu **Opération cyber** indique le niveau de chaque opération et marque « dépassement » celles qui dépassent votre niveau autorisé ; le message de confirmation le rappelle. Une paralysie de base au niveau 2 est tentante, mais si elle est attribuée, elle ouvre le niveau 3 à l'adversaire.
 :::
 
 ### 9.1.7 Limites

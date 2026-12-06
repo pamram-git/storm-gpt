@@ -84,7 +84,7 @@ The published range always bounds automatic fire: even if the calculated kinemat
 ### 6.2.3 Firing Distance
 
 :::fiche Automatic Firing Distance
-**Trigger**: a unit fires autonomously, using free weapons against the contact's domain, or on a contact ordered to engage.
+**Trigger**: a unit fires autonomously, using free weapons against the contact's domain (under weapons tight, at a contact identified or judged hostile by the IFF), or on a contact ordered to engage.
 **What the unit does**: It only fires if the distance to the contact is ≤ its firing limit, then selects among ready launchers the weapon with the highest published range. The firing limit depends on weapon type:
 
 | Weapon | Firing Limit |
@@ -131,7 +131,7 @@ The two paths use different range checks:
 
 | Path | Range Verified |
 |---|---|
-| Automatic fire (free weapons) | firing limit: firing distance & kinematic range (6.2.3) |
+| Automatic fire (free or tight weapons) | firing limit: firing distance & kinematic range (6.2.3) |
 | Attack order (contact menu, “Attack with selected ({0})”) | acceptance based on published range; subsequent fire based on firing limit |
 | Direct fire (“Fire” window, “Attack with…” menu) | published range & minimum range only |
 

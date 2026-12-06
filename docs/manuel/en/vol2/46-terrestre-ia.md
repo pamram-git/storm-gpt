@@ -43,7 +43,7 @@ On taking command, it switches its side to **weapons free**, except with the cau
 **Setting**: scenario (position of the formations at the start, objectives).
 **AI**: this is the AI's behaviour.
 **Log**: “Mission {0}: {1} unit(s) for {2}.”
-**Limits**: a garrison never leaves its sector, even if another is threatened. Only whole formations none of whose vehicles is in a mission written by the scenario are employed.
+**Limits**: a garrison never leaves its sector, even if another is threatened. Only whole formations none of whose vehicles is in a mission written by the scenario (even delayed by `delay_min`) are employed; a land unit in no formation counts as a formation of its own (“#number” in the log), except a fixed or support unit.
 :::
 
 ### 4.6.4 Delaying ahead of the defence
@@ -67,7 +67,7 @@ On taking command, it switches its side to **weapons free**, except with the cau
 **Setting**: doctrine (`reserve`) and profile.
 **AI**: this is the AI's behaviour.
 **Log**: none of its own: the reserve is recognised by the formations that receive no mission.
-**Limits**: the reserve is **not committed** against a threat or a breakthrough: it only receives a mission when losses reduce the number of manoeuvre formations to the point where the reserve share drops, in particular when only one remains.
+**Limits**: without the doctrine's manoeuvre (`maneuver_reserve` off), the reserve is not committed: it only receives a mission when losses reduce the number of manoeuvre formations to the point where the reserve share drops. With it (both doctrines shipped), the reserve waits behind the effort and is committed once: to a defended zone the enemy has entered, where an enemy stronger than the side's forces stands within 5 km of the edge (“stronger enemy at the edge of the defended zone”), or whose garrison has lost half its units or falls back; otherwise to exploit success.
 :::
 
 :::fiche Attack (AI)
@@ -180,7 +180,7 @@ In the debriefing, look for the sequence “Main effort”, then “Mission ATK-
 ### 4.6.10 Limits
 
 - No elaborate manoeuvre: no outflanking, envelopment or flank attack; formations go to the centre of the areas.
-- No use of the reserve against a threat or a breakthrough; no planned counter-attack.
+- The reserve is committed only once (threat, breakthrough, exploitation); no planned counter-attack.
 - No choice of defensive positions on the terrain (crests, wood edges, hull-down) nor tactical movement under fire.
 - The force estimate does not distinguish between types of land vehicle.
 - The AI does not use smoke by decision (only by reflex) and does not change the roads / across country choice of its vehicles.

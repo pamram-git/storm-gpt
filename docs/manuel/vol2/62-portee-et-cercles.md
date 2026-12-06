@@ -84,7 +84,7 @@ La portée publiée borne toujours le tir automatique : même si la portée cin�
 ### 6.2.3 La distance de tir
 
 :::fiche Distance de tir automatique
-**Déclenchement** : une unité tire d'elle-même, en armes libres contre le domaine du contact, ou sur un contact qu'on lui a ordonné d'attaquer.
+**Déclenchement** : une unité tire d'elle-même, en armes libres contre le domaine du contact (en armes restreintes, sur un contact identifié ou jugé hostile par l'IFF), ou sur un contact qu'on lui a ordonné d'attaquer.
 **Ce que fait l'unité** : elle ne tire que si la distance au contact est au plus égale à sa limite de tir, puis choisit parmi ses lanceurs prêts celui dont l'arme a la plus grande portée publiée. La limite de tir dépend du type d'arme :
 
 | Arme | Limite de tir |
@@ -131,7 +131,7 @@ Les deux chemins n'emploient pas la même portée :
 
 | Chemin | Portée vérifiée |
 |---|---|
-| Tir automatique (armes libres) | limite de tir : distance de tir et portée cinématique (6.2.3) |
+| Tir automatique (armes libres ou restreintes) | limite de tir : distance de tir et portée cinématique (6.2.3) |
 | Ordre d'attaque (menu du contact, « Attaquer avec la sélection ({0}) ») | acceptation selon la portée publiée ; le tir, ensuite, selon la limite de tir |
 | Tir direct (fenêtre « Tirer », menu « Attaquer avec… ») | portée publiée et portée minimale seulement |
 

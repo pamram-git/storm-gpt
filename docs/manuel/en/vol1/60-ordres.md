@@ -171,7 +171,7 @@ The title gives the coordinates of the point. The entries:
 | Water or ground here | opens the information bubble for the point (chapter 5, section 5.1.4) |
 | Centre | centres the map on the point |
 
-When a single unit is selected, three entries may be added depending on what it carries: **Loiter over zone** (a loitering munition, with a radius of 1 to 5 km), **Lay mines here** (radius of 0.5 to 2 km) and **Dip the sonar here** (helicopter with dipping sonar). The use of these means is described in volume 2.
+When a single unit is selected, three entries may be added depending on what it carries: **Loiter over zone** (a loitering munition, with a radius of 1 to 5 km), **Lay mines here** (radius of 0.5 to 2 km) and **Dip the sonar here** (helicopter with dipping sonar). A land unit, on a point within 300 m of an intact bridge, also has **Blow the bridge**: the bridge blows 15 min after the order is received if the unit is then still within 300 m of it. The use of these means is described in volume 2.
 
 ## 6.4 Heading, speed and altitude
 

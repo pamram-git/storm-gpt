@@ -90,13 +90,13 @@ Un char de 46 t passe donc les ponts des routes locales mais pas ceux des petite
 :::
 
 :::fiche Pont détruit
-**Déclenchement** : un pont du réseau est détruit.
+**Déclenchement** : un pont du réseau est détruit : une unité terrestre l'a fait sauter (ordre « Faire sauter le pont » du menu de la carte, l'unité étant à moins de 300 m du pont), ou un événement l'a détruit.
 **Ce que fait l'unité** : tout véhicule dont l'itinéraire passe encore par ce pont recalcule aussitôt sa route depuis sa position ; les itinéraires suivants l'évitent.
 **Valeurs** : sans objet.
 **Réglage** : automatique.
 **IA** : identique ; l'itinéraire de l'IA évite les ponts détruits comme le vôtre.
 **Journal** : la fenêtre Terrain marque le pont « détruit ».
-**Limites** : dans l'état actuel du jeu, les tirs ne détruisent pas les ponts : ni les bombes, ni les missiles, ni l'artillerie n'ont d'effet sur eux, et aucun ordre de l'interface ne le permet. Les ponts restent donc praticables pendant toute la partie.
+**Limites** : les tirs ne détruisent pas les ponts : ni les bombes, ni les missiles, ni l'artillerie n'ont d'effet sur eux. La démolition prend 15 min après réception de l'ordre (reconnaissance du pont, mise en place des charges) ; elle n'a lieu que si l'unité est alors encore à moins de 300 m du pont, sinon l'ordre est refusé. L'IA ne fait pas sauter de ponts.
 :::
 
 ### 4.1.5 Contourner un obstacle

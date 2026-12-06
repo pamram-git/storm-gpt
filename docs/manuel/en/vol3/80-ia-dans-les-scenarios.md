@@ -68,16 +68,16 @@ The AI pursues only the objectives of its side **in the current phase** (`[[obje
 | `tenir` (`hold`) | the zone | defensive | land | garrisons; defence by the free formations if it becomes the main effort; fighter patrol (NATO); reconnaissance |
 | `prendre` (`take`) | the zone | offensive | land | ground attack if the force ratio allows; strikes on the known land targets; reconnaissance |
 | `interdire` (`deny`) | the zone | defensive | those of the `domains` key | at sea (`surface`, `sous-marin`): naval patrol (anti-submarine with `sous-marin`), defensive mining, mine hunting; on land: as “hold”; in the air alone: fighter patrol (NATO) |
-| `detruire` (`destroy`) | the zone | offensive | surface and land | strikes on surface and land targets; offensive mining if the zone is at sea and escalation allows; ground attack by the free formations |
-| `proteger` (`protect`) | circle of 20 km around the barycentre of the units to protect still alive | defensive | air, surface, land | garrisons (at the start), fighter patrol (NATO), naval patrol, defensive mining if the centre is at sea, reconnaissance |
+| `detruire` (`destroy`) | the zone | offensive | surface if the zone is at sea, land if ashore (both when the side's map does not tell) | strikes on the targets of these domains; offensive mining if the zone is at sea and escalation allows; ground attack by the free formations if ashore |
+| `proteger` (`protect`) | circle of 20 km around the barycentre of the units to protect still alive | defensive | those of the protected units | garrisons (at the start), fighter patrol (NATO), naval patrol, defensive mining if the centre is at sea, reconnaissance |
 | `durer` (`endure`) | none | — | — | ignored by planning |
 
 :::attention
-A `detruire` objective is always read with the surface **and** land domains: an objective to destroy ships also attracts the free land formations, sent to “attack” a sea zone they cannot reach. For a purely naval target, prefer an objective whose zone includes the coast, or accept that these formations remain without effect.
+A `detruire` objective is read from the terrain at the centre of its zone: at sea, against the surface (strikes, launchers, offensive mining); ashore, against the ground (strikes, attack of the free formations, reconnaissance). Without a land cover map there, it keeps both domains.
 :::
 
 :::attention
-A `proteger` objective is read as a maritime defensive zone as much as a land one: if the barycentre of the protected units is at sea, the AI may send a naval patrol there and lay a defensive minefield there.
+A `proteger` objective is read in the domains of the protected units: ships give a naval patrol (and, at sea, may draw a defensive minefield), land units a defence and a reconnaissance, aircraft only the fighter patrol (NATO).
 :::
 
 ### 8.3.2 The order and value of objectives
@@ -184,15 +184,15 @@ The AI's orders follow the same networks and the same delays as yours; an order 
 
 | Setting | Order of application | Result for an AI side |
 |---|---|---|
-| Side's air tactics | scenario at the start; the doctrine sends an order only to switch off, which no supplied doctrine does | the scenario prevails |
+| Side's air tactics | scenario at the start; the AI does not change a side setting of the scenario | the scenario prevails |
 | Choice of armament, air-to-air refuelling (side) | equal to the default in both doctrines: no AI order | the scenario prevails |
-| Continuous patrols, relief by the base (side) | scenario at the start, **then** doctrine order at the first second of command | the **doctrine** prevails: a side `relief = false` or `relief_pool = false` is replaced |
+| Continuous patrols, relief by the base (side) | scenario at the start; the AI does not change a side setting of the scenario, and logs “Scenario setting kept for the side: “{0}”” when its doctrine would set it otherwise | the scenario prevails |
 | Air logistics of a scenario mission | mission setting, taking priority over that of the side | the scenario prevails |
 | Automatic depth | scenario; the AI gives no depth order | the scenario prevails |
 | Side's rule of engagement | scenario at the start, then weapons free at taking command (except cautious) | the AI prevails, except with the cautious profile |
 
 :::conseil
-To deprive an AI side of continuous patrols, set `continuous = false` (and if need be `relief_pool = false`) on its scenario missions: the mission setting resists the doctrine. The missions the AI creates itself always follow its doctrine.
+To deprive an AI side of continuous patrols, set `relief = false` (and if need be `relief_pool = false`) in `[[air_logistics]]` for its side: the missions the AI creates follow this setting, and early warning and tanker racetracks then have a single aircraft. The doctrines' names are accepted too (`continuous_cap`, `air_refuel`, `auto_loadout`).
 :::
 
 ## 8.6 Scenario missions of an AI side
@@ -207,7 +207,7 @@ A scenario can give missions (`[[mission]]`) to the units of a side given to the
 - Once completed, failed or cancelled, a scenario mission releases its surviving units: the AI can then employ them.
 
 :::attention
-A mission delayed by `delay_min` assigns its units only at the stated time. Until then, these units (an aircraft is only held on the ground at its base) are **free** in the eyes of the AI, which can commit them to its own missions; at the stated time, the scenario assignment takes them back. To reserve a unit for a future mission, prefer a chaining (`after`) on an already active mission.
+A mission delayed by `delay_min` assigns its units only at the stated time, but the AI already takes them as taken: it does not commit them to its own missions (an aircraft stays held on the ground at its base).
 :::
 
 ### 8.6.2 What the AI draws from them
@@ -285,12 +285,10 @@ Scenario settings to know:
 |---|---|
 | The AI does nothing | no objective in the current phase, or only “endure” objectives |
 | Its land formations stay motionless | they are garrisons of a defensive sector, in reserve, or the attack is deferred for lack of force ratio |
-| Its isolated land units do not act | they belong to no formation |
+| Its isolated land units do not act | fixed or support units (artillery, launchers, air defence), left to the artillery and the strikes |
 | Its aircraft stay on the ground | no wanted mission for their role, or strike held back for lack of escort (cautious or methodical profile) |
 | Its strikes do not leave | doctrine launch threshold (4 aircraft ready in Russian doctrine) |
 | An important objective is never the main effort | it is beyond the first two (recruit) or four (veteran) of the phase |
-| Formations “attack” the sea | `detruire` objective on a sea zone (8.3.1) |
-| Continuous patrols come back despite the scenario | side setting replaced by the doctrine; set the missions (8.5.6) |
 
 ## 8.9 AI against AI
 

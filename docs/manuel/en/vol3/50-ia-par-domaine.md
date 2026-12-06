@@ -15,11 +15,11 @@ This chapter surveys what the AI does in each environment, linking it to the mec
 
 Aviation is the domain in which the AI commander has the most decisions to take. Everything starts from the **main effort** (chapter 3, 3.2):
 
-- **over the effort**, a permanent combat air patrol and, if surface or ground targets are known there, a package: suppression of defences (NATO doctrine, when an enemy weapon there can reach an aircraft), strike, long-range launchers, and escort if the adversary has aircraft;
+- **over the effort**, a permanent combat air patrol and, if surface or ground targets are known there, a package: suppression of defences (NATO doctrine, when an enemy air defence, surface-to-air or naval, reaches an aircraft there), strike, long-range launchers, and escort if the adversary has aircraft;
 - **over the other defended zones** (NATO doctrine), a patrol as soon as the adversary has known aircraft or an anti-ship weapon within 300 km;
 - **behind the effort**, an airborne early warning racetrack 150 km back towards its bases;
 - **along the route**, tanker racetracks sized by the fuel its missions lack, pulled back outside known surface-to-air defences, protected by a patrol if an enemy aircraft approaches;
-- **over each land sector**, a reconnaissance aircraft renewed continuously;
+- **over the land sectors of the main and secondary efforts**, and the others its sensors do not cover, a reconnaissance aircraft renewed continuously;
 - **everywhere**, with an aggressive or opportunist profile, two-aircraft strikes on enemy ships seen within range.
 
 Aircraft are chosen by role and by proximity; those with nothing to do return and stay on the ground for 2 h. The doctrine sets the sizes, the altitudes, the chaining of the strike after the suppression, the two-aircraft flights and the launch threshold; difficulty decides whether the package is coordinated (chapter 4, 4.3.6); the profile decides whether the strike waits for its escort (chapter 3, 3.3.6).
@@ -86,7 +86,7 @@ When geopolitics is active:
 - **escalation**: every 3 min, if its side is in contact (an enemy within 100 km of one of its units), below level 4, with no request pending and with sufficient legitimacy, the commander requests the next level or not according to its profile (chapter 4, 4.2.1); it never de-escalates of its own accord;
 - **never an overstep**: the engine caps all its fire, attack orders and offensive missions at the authorised level; its artillery spares targets that are too “costly”; its offensive minelaying waits for the level that allows it;
 - **decisions** (veteran and expert), every 10 min: a statement when public opinion falls, a diplomatic démarche when legitimacy approaches the threshold or cohesion weakens, a civilian measure when public opinion is low;
-- **cyber operations** (veteran: one at a time; expert: all its teams), every 5 min, at most at the authorised level and never twice on the same target in 24 h: neutralisation of air defence radars near its strike zones, command jamming, network cut of an enemy in contact, reconnaissance of an enemy lost for an hour;
+- **cyber operations** (veteran: one at a time; expert: all its teams), every 5 min, at most at the authorised level and never twice on the same target in 24 h: neutralisation of air defence radars near its strike zones, command jamming, paralysis of an air base (level 3) while it knows enemy aircraft, satellite products against an enemy ground station, network cut of an enemy in contact, reconnaissance of an enemy lost for an hour;
 - **cyber posture**, every 5 min: reinforced after a detected intrusion, highest (expert) after two, normal after 12 h without intrusion.
 
 **See** volume 2: 9.0.10 (escalation and decisions), 9.1.6 (cyber), 8.1.5 (delays due to cyber).
@@ -117,7 +117,7 @@ The following advice rests on no assumptions: each item follows from a mechanism
 
 **Exploit the order of its objectives.** A recruit compares only its first two objectives, a veteran its first four. The following ones will never receive its main effort, only their garrisons and their patrols.
 
-**Its reserve will not come.** Formations in reserve stay where they are, and its garrisons never leave their sector. A breakthrough between two sectors triggers neither a counter-attack nor the commitment of the reserve; only a change of main effort moves its manoeuvre formations.
+**Its reserve will come once.** It is committed to the first defended zone threatened (an enemy stronger than its forces within 5 km of the edge), broken into or whose garrison gives way, or to exploit success; after that it is spent. Showing strength before a secondary zone may draw it there before your real effort. Its garrisons never leave their sector.
 
 **Its attacks are frontal.** Its formations go to the centre of the objective's zone. Prepare your defence around that centre, and expect an artillery preparation before the assault (10 min NATO, 30 min Russian).
 
@@ -171,6 +171,6 @@ In summary, here are the current limits of the AI, all described above or in vol
 | Air | no sweeps, no modified flight plan, no imposed weapon loadout; airborne early warning placed without looking at your defences; tankers protected only against known aircraft |
 | Sea | no minelaying by aircraft; only one field per objective; offensive minelaying only on offensive sectors at sea |
 | Subsurface | no depth decisions of its own (common reflex) |
-| Land | no outflanking or envelopment; reserve never committed against a threat; static garrisons; no choice of positions on the terrain; counter-battery only on identified artillery |
+| Land | no outflanking or envelopment; reserve committed only once; static garrisons; no choice of positions on the terrain; counter-battery only on identified artillery |
 | Space | concealment limited to free land units; anti-satellite fire reserved for the expert |
 | Geopolitics | never de-escalates of its own accord; decisions in reaction to gauges, without anticipation; neither base paralysis nor operations against space products in cyber |

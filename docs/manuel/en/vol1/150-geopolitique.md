@@ -139,20 +139,20 @@ A help sentence then recalls how to launch an operation (15.3.2) and the success
 
 ### 15.3.2 Launching an operation
 
-Cyber operations are launched from the map, never from the window. Right-click a contact, or open the radial menu on it (6.3.1), then choose **Cyber operation**: a submenu offers six operations.
+Cyber operations are launched from the map, never from the window. Right-click a contact, or open the radial menu on it (6.3.1), then choose **Cyber operation**: a submenu offers six operations, each followed by its escalation level (“level 2”). An operation above your allowed level is marked “level 3: overstep”: it is still launched, and counts as an overstep if the opponent attributes it to you (volume 2, chapter 9.1.4).
 
 ![The Cyber operation submenu on a contact](img/geo-radial.webp)
 
-| Operation |
-|---|
-| reconnaissance |
-| network cut |
-| command jamming |
-| radar neutralisation |
-| base paralysis |
-| satellite products |
+| Operation | Level |
+|---|---|
+| reconnaissance | 1 |
+| network cut | 2 |
+| command jamming | 2 |
+| radar neutralisation | 2 |
+| base paralysis | 3 |
+| satellite products | 2 |
 
-The operation targets the unit behind the contact. You do not need to have selected one of your units: it is the side's cyber teams that act. Once the operation has been chosen, a brief message confirms that it has been sent (“Cyber operation “reconnaissance” launched against contact 312”) and the line appears in the Cyber tab.
+The operation targets the unit behind the contact. You do not need to have selected one of your units: it is the side's cyber teams that act. Once the operation has been chosen, a brief message confirms that it has been sent (“Cyber operation “reconnaissance” launched against contact 312”, followed for an overstep by “overstep (level 3 with 2 allowed): counted if attributed to us”) and the line appears in the Cyber tab.
 
 The choice of operation according to the target, and the effect of each one, are described in volume 2, chapter 9.1.
 

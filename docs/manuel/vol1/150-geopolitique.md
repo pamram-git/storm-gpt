@@ -139,20 +139,20 @@ Une phrase d'aide rappelle ensuite comment lancer une opération (15.3.2) et les
 
 ### 15.3.2 Lancer une opération
 
-Les opérations cyber se lancent depuis la carte, jamais depuis la fenêtre. Faites un clic droit sur un contact, ou ouvrez le menu radial sur lui (6.3.1), puis choisissez **Opération cyber** : un sous-menu propose six opérations.
+Les opérations cyber se lancent depuis la carte, jamais depuis la fenêtre. Faites un clic droit sur un contact, ou ouvrez le menu radial sur lui (6.3.1), puis choisissez **Opération cyber** : un sous-menu propose six opérations, chacune suivie de son niveau d'escalade (« niveau 2 »). Une opération au-dessus de votre niveau autorisé est marquée « niveau 3 : dépassement » : elle part quand même, et compte comme un dépassement si l'adversaire vous l'attribue (volume 2, chapitre 9.1.4).
 
 ![Le sous-menu Opération cyber (Cyber operation) sur un contact](img/geo-radial.webp)
 
-| Opération |
-|---|
-| reconnaissance |
-| coupure de réseau |
-| brouillage du commandement |
-| neutralisation d'un radar |
-| paralysie d'une base |
-| produits spatiaux |
+| Opération | Niveau |
+|---|---|
+| reconnaissance | 1 |
+| coupure de réseau | 2 |
+| brouillage du commandement | 2 |
+| neutralisation d'un radar | 2 |
+| paralysie d'une base | 3 |
+| produits spatiaux | 2 |
 
-L'opération vise l'unité qui se trouve derrière le contact. Il n'est pas nécessaire d'avoir sélectionné une de vos unités : ce sont les équipes cyber du camp qui agissent. Une fois l'opération choisie, un message bref confirme l'envoi (« Opération cyber « reconnaissance » lancée contre le contact 312 ») et la ligne apparaît dans l'onglet Cyber.
+L'opération vise l'unité qui se trouve derrière le contact. Il n'est pas nécessaire d'avoir sélectionné une de vos unités : ce sont les équipes cyber du camp qui agissent. Une fois l'opération choisie, un message bref confirme l'envoi (« Opération cyber « reconnaissance » lancée contre le contact 312 », suivi pour un dépassement de « dépassement (niveau 3 pour 2 autorisé) : compté s'il nous est attribué ») et la ligne apparaît dans l'onglet Cyber.
 
 Le choix de l'opération selon la cible, et l'effet de chacune, sont décrits au volume 2, chapitre 9.1.
 

@@ -68,16 +68,16 @@ L'IA ne poursuit que les objectifs de son camp **dans la phase en cours** (table
 | `tenir` (`hold`) | la zone | défensif | terre | garnisons ; défense par les formations libres s'il devient l'effort principal ; patrouille de chasse (OTAN) ; reconnaissance |
 | `prendre` (`take`) | la zone | offensif | terre | attaque terrestre si le rapport de forces le permet ; frappes sur les cibles terrestres connues ; reconnaissance |
 | `interdire` (`deny`) | la zone | défensif | ceux de la clé `domains` | en mer (`surface`, `sous-marin`) : patrouille navale (anti-sous-marine avec `sous-marin`), minage défensif, chasse aux mines ; sur terre : comme « tenir » ; en l'air seul : patrouille de chasse (OTAN) |
-| `detruire` (`destroy`) | la zone | offensif | surface et terre | frappes sur les cibles de surface et terrestres ; minage offensif si la zone est en mer et l'escalade le permet ; attaque terrestre par les formations libres |
-| `proteger` (`protect`) | cercle de 20 km autour du barycentre des unités à protéger encore vivantes | défensif | air, surface, terre | garnisons (au départ), patrouille de chasse (OTAN), patrouille navale, minage défensif si le centre est en mer, reconnaissance |
+| `detruire` (`destroy`) | la zone | offensif | surface si la zone est en mer, terre si elle est à terre (les deux si la carte du camp ne le dit pas) | frappes sur les cibles de ces domaines ; minage offensif si la zone est en mer et l'escalade le permet ; attaque terrestre par les formations libres si elle est à terre |
+| `proteger` (`protect`) | cercle de 20 km autour du barycentre des unités à protéger encore vivantes | défensif | ceux des unités protégées | garnisons (au départ), patrouille de chasse (OTAN), patrouille navale, minage défensif si le centre est en mer, reconnaissance |
 | `durer` (`endure`) | aucun | — | — | ignoré par la planification |
 
 :::attention
-Un objectif `detruire` est toujours lu avec les domaines surface **et** terre : un objectif de destruction de navires attire aussi les formations terrestres libres, envoyées « attaquer » une zone maritime qu'elles ne peuvent atteindre. Préférez, pour une cible purement navale, un objectif dont la zone englobe la côte, ou acceptez que ces formations restent sans effet.
+Un objectif `detruire` est lu d'après le terrain au centre de sa zone : en mer, contre la surface (frappes, lanceurs, minage offensif), à terre, contre le sol (frappes, attaque des formations libres, reconnaissance). Sans carte de l'occupation du sol à cet endroit, il garde les deux domaines.
 :::
 
 :::attention
-Un objectif `proteger` est lu comme une zone défensive maritime autant que terrestre : si le barycentre des unités protégées est en mer, l'IA peut y envoyer une patrouille navale et y mouiller un champ de mines défensif.
+Un objectif `proteger` est lu dans les milieux des unités protégées : des navires donnent une patrouille navale (et, en mer, peuvent attirer un champ de mines défensif), des unités terrestres une défense et une reconnaissance, des avions seulement la patrouille de chasse (OTAN).
 :::
 
 ### 8.3.2 L'ordre et la valeur des objectifs
@@ -184,15 +184,15 @@ Les ordres de l'IA suivent les mêmes réseaux et les mêmes délais que les vô
 
 | Réglage | Ordre d'application | Résultat pour un camp IA |
 |---|---|---|
-| Tactiques aériennes du camp | scénario au départ ; la doctrine n'envoie d'ordre que pour désactiver, ce qu'aucune doctrine livrée ne fait | le scénario l'emporte |
+| Tactiques aériennes du camp | scénario au départ ; l'IA ne change pas un réglage de camp du scénario | le scénario l'emporte |
 | Choix de l'armement, ravitaillement en vol (camp) | égaux au défaut dans les deux doctrines : aucun ordre de l'IA | le scénario l'emporte |
-| Patrouilles continues, relève par la base (camp) | scénario au départ, **puis** ordre de la doctrine à la première seconde de commandement | la **doctrine** l'emporte : un `relief = false` ou `relief_pool = false` de camp est remplacé |
+| Patrouilles continues, relève par la base (camp) | scénario au départ ; l'IA ne change pas un réglage de camp du scénario, et écrit « Réglage du scénario conservé pour le camp : « {0} » » quand sa doctrine le réglerait autrement | le scénario l'emporte |
 | Logistique aérienne d'une mission du scénario | réglage de mission, prioritaire sur celui du camp | le scénario l'emporte |
 | Immersion automatique | scénario ; l'IA ne donne pas d'ordre d'immersion | le scénario l'emporte |
 | Règle d'engagement du camp | scénario au départ, puis armes libres à la prise de commandement (sauf prudent) | l'IA l'emporte, sauf profil prudent |
 
 :::conseil
-Pour priver un camp IA de patrouilles continues, réglez `continuous = false` (et au besoin `relief_pool = false`) sur ses missions de scénario : le réglage de mission résiste à la doctrine. Les missions que l'IA crée elle-même suivent toujours sa doctrine.
+Pour priver un camp IA de patrouilles continues, réglez `relief = false` (et au besoin `relief_pool = false`) dans `[[air_logistics]]` pour son camp : les missions que l'IA crée suivent ce réglage, et le guet aérien et les hippodromes de ravitaillement n'ont alors qu'un appareil. Les noms des doctrines sont acceptés aussi (`continuous_cap`, `air_refuel`, `auto_loadout`).
 :::
 
 ## 8.6 Les missions du scénario d'un camp IA
@@ -207,7 +207,7 @@ Un scénario peut donner des missions (`[[mission]]`) aux unités d'un camp conf
 - Une fois terminée, échouée ou annulée, une mission du scénario libère ses unités survivantes : l'IA peut alors les employer.
 
 :::attention
-Une mission retardée par `delay_min` n'affecte ses unités qu'à l'heure dite. Jusque-là, ces unités (un avion est seulement tenu au sol à sa base) sont **libres** aux yeux de l'IA, qui peut les engager dans ses propres missions ; à l'heure dite, l'affectation du scénario les reprend. Pour réserver une unité à une mission future, préférez un enchaînement (`after`) sur une mission déjà active.
+Une mission retardée par `delay_min` n'affecte ses unités qu'à l'heure dite, mais l'IA les tient déjà pour prises : elle ne les engage pas dans ses propres missions (un avion reste tenu au sol à sa base).
 :::
 
 ### 8.6.2 Ce que l'IA en tire
@@ -285,12 +285,10 @@ Réglages de scénario à connaître :
 |---|---|
 | L'IA ne fait rien | aucun objectif dans la phase en cours, ou seulement des objectifs « durer » |
 | Ses formations terrestres restent immobiles | elles sont garnisons d'un secteur défensif, en réserve, ou l'attaque est différée faute de rapport de forces |
-| Ses unités terrestres isolées n'agissent pas | elles n'appartiennent à aucune formation |
+| Ses unités terrestres isolées n'agissent pas | unités fixes ou d'appui (artillerie, lanceurs, défense aérienne), laissées à l'artillerie et aux frappes |
 | Ses avions restent au sol | aucune mission voulue pour leur rôle, ou frappe retenue faute d'escorte (profil prudent ou méthodique) |
 | Ses frappes ne partent pas | seuil de départ de la doctrine (4 avions prêts en doctrine russe) |
 | Un objectif important n'est jamais l'effort principal | il est au-delà des deux (recrue) ou quatre (vétéran) premiers de la phase |
-| Des formations « attaquent » la mer | objectif `detruire` sur une zone maritime (8.3.1) |
-| Les patrouilles continues reviennent malgré le scénario | réglage de camp remplacé par la doctrine ; régler les missions (8.5.6) |
 
 ## 8.9 L'IA contre l'IA
 
