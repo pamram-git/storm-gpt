@@ -81,6 +81,16 @@ function foldLines(lines) {
   }
   return out;
 }
+/** Point 27.62: a click on a journal line goes to what it names: the player's unit (the longest
+ *  of its units' names found in the text: selected and centred), else the contact « C12 » (centred
+ *  where its track is). */
+function journalGo(text) {
+  let best = null;
+  for (const [id, m] of ST.meta) if (m.side === 0 && m.name && m.name.length > (best ? best[1].length : 2) && text.includes(m.name)) best = [id, m.name];
+  if (best) { selectUnits([best[0]]); centre([best[0]]); return; }
+  const c = /\bC(\d+)\b/.exec(text);
+  if (c) invoke('sim_contacts', {}).then((l) => { const x = l.find((y) => y.contact === Number(c[1])); if (x) tauri.event.emit('focus', { lon: x.lon, lat: x.lat }); }).catch(() => {});
+}
 function Journal() {
   const lines = usePoll('sim_log', () => ({ god: ST.ui.ares, max: 400 }), 1000);
   const [filter, setFilter] = useState('all');
@@ -96,22 +106,27 @@ function Journal() {
     <div class="tools"><span class="seg">${Object.keys(LOG_FILTERS).map((k) => html`<button class=${filter === k ? 'on' : ''} onClick=${() => setFilter(k)}>${t(`log.filter.${k}`)}</button>`)}</span>
       <label><input type="checkbox" checked=${mine} onChange=${(e) => setMine(e.target.checked)} /> ${t('log.mine')}</label>
       <label><input type="checkbox" checked=${fold} onChange=${(e) => setFold(e.target.checked)} /> ${t('log.fold')}</label></div>
-    ${pinned.length ? html`<div class="pinned">${pinned.map((l) => html`<div class=${`l ${l.kind} own`}><span>${fmtClock(l.tick)}</span> ${l.text}</div>`)}</div>` : ''}
-    ${shown.length ? shown.slice().reverse().map((l) => html`<div class=${`l ${l.kind}${l.own ? ' own' : ''}`}><span>${l.n > 1 ? `${fmtClock(l.first)} → ${fmtClock(l.tick)}` : fmtClock(l.tick)}</span> ${l.text}${l.n > 1 ? html` <b class="times">×${l.n}</b>` : ''}</div>`)
+    ${pinned.length ? html`<div class="pinned">${pinned.map((l) => html`<div class=${`l ${l.kind} own`} onClick=${() => journalGo(l.text)}><span>${fmtClock(l.tick)}</span> ${l.text}</div>`)}</div>` : ''}
+    ${shown.length ? shown.slice().reverse().map((l) => html`<div class=${`l ${l.kind}${l.own ? ' own' : ''}`} title=${t('log.click_tip')} onClick=${() => journalGo(l.text)}><span>${l.n > 1 ? `${fmtClock(l.first)} → ${fmtClock(l.tick)}` : fmtClock(l.tick)}</span> ${l.text}${l.n > 1 ? html` <b class="times">×${l.n}</b>` : ''}</div>`)
       : html`<div class="empty">${t('log.none')}</div>`}</div>`;
 }
 
 // ---- AI decisions -----------------------------------------------------------------------------
 function AiLog() {
   const v = usePoll('sim_ai', () => ({ god: ST.ui.ares }), 2000);
+  // Point 27.62: a filter by level of the AI (theatre, operational, tactical), as in the debriefing.
+  const [lvl, setLvl] = useState('all');
   if (!v) return html`<div class="pane"></div>`;
   // Off in normal play (the player must not read the enemy's mind); one click switches Ares on (P, 21/11/2026).
   const ares = () => tauri.event.emitTo('main', 'menu', 'view:ares_on').catch(() => {});
   const leave = () => tauri.event.emitTo('main', 'menu', 'view:ares_off').catch(() => {});
   if (!ST.ui.ares) return html`<div class="pane" id="ailog"><div class="hd"><b>${t('panel.ai')}</b></div><div class="empty">${t('ai.hidden')}</div>
     <div class="tools"><button onClick=${ares}>${t('ai.ares_on')}</button></div></div>`;
-  return html`<div class="pane" id="ailog"><div class="hd"><b>${t('panel.ai')}</b><span>${v.decisions.length}</span><button class="mini leave" onClick=${leave}>${t('ai.ares_off')}</button></div>
-    ${v.decisions.length ? v.decisions.slice().reverse().map((d) => html`<div class=${`l ${d.level}`}><span>${fmtClock(d.tick)} ${side(d.side)}</span> ${d.text}</div>`)
+  const ds = v.decisions.filter((d) => lvl === 'all' || d.level.toLowerCase() === lvl);
+  return html`<div class="pane" id="ailog"><div class="hd"><b>${t('panel.ai')}</b><span>${ds.length} / ${v.decisions.length}</span><button class="mini leave" onClick=${leave}>${t('ai.ares_off')}</button></div>
+    <div class="tools"><span class="seg">${[['all', 'deb.lvl_all'], ['theatre', 'deb.lvl_theatre'], ['operational', 'deb.lvl_operational'], ['tactical', 'deb.lvl_tactical']]
+      .map(([k, lab]) => html`<button class=${lvl === k ? 'on' : ''} onClick=${() => setLvl(k)}>${t(lab)}</button>`)}</span></div>
+    ${ds.length ? ds.slice().reverse().map((d) => html`<div class=${`l ${d.level}`}><span>${fmtClock(d.tick)} ${side(d.side)}</span> ${d.text}</div>`)
       : html`<div class="empty">${t('ai.none')}</div>`}</div>`;
 }
 
@@ -279,6 +294,7 @@ const MISSION_KINDS = [['air_patrol', 'air'], ['sweep', 'air'], ['strike', 'air'
 const PLAYER_OBJ_KINDS = [['hold', true], ['take', true], ['deny', true], ['destroy', true], ['protect', false], ['endure', false]];
 const OBJ_DOMS = [['air', 'dom.air'], ['surface', 'dom.surface'], ['subsurface', 'dom.subsurface'], ['land', 'dom.ground']];
 const AIR_ALTS = [150, 1000, 3000, 6000, 9000];
+const STRIKE_ALTS = [150, 300, 1000, 3000, 6000, 9000];
 const STATE_KEY = { active: 'mission.active', done: 'mission.done', failed: 'mission.failed', cancelled: 'mission.cancelled', waiting: 'mission.waiting' };
 const LINK_ONS = ['done', 'failed', 'ended'];
 const live = (m) => m.state === 'active' || m.state === 'waiting';
@@ -518,7 +534,7 @@ function Missions() {
   const air = (MISSION_KINDS.find((k) => k[0] === kind) || [])[1] === 'air' && kind !== 'escort';
   const sel = ST.ui.selected.filter((id) => { const m = ST.meta.get(id); return m && m.side === 0; });
   const draw = () => {
-    const spec = { kind, assign, alt: air ? (kind === 'strike' && alt === 6000 ? 300 : alt) : null, domains: kind === 'strike' ? Object.keys(dom).filter((k) => dom[k]) : null };
+    const spec = { kind, assign, alt: air ? alt : null, domains: kind === 'strike' ? Object.keys(dom).filter((k) => dom[k]) : null };
     tauri.event.emitTo('main', 'draw_mission', spec).catch((e) => report('draw', e));
   };
   // Escort (lot P9.4): no zone, it follows the aircraft of the mission it escorts.
@@ -589,8 +605,11 @@ function Missions() {
     <div class="hd"><b>${t('panel.missions')}</b><span>${t('mission.phase', v.phase)}</span></div>
     <div class="newm">
       <div class="lab">${t('mission.new')}</div>
-      <div class="kinds">${MISSION_KINDS.map(([k]) => html`<button class=${kind === k ? 'on' : ''} onClick=${() => { setKind(k); if (k === 'aew') setAlt(9000); }}>${t(`mk.${k}`)}</button>`)}</div>
-      ${air ? html`<div class="row"><span class="k">${t('card.ordered_alt')}</span><span class="seg">${AIR_ALTS.map((a) => html`<button class=${alt === a ? 'on' : ''} onClick=${() => setAlt(a)}>${n0(a)}\u00a0m</button>`)}</span></div>` : ''}
+      <div class="kinds">${MISSION_KINDS.map(([k]) => html`<button class=${kind === k ? 'on' : ''} onClick=${() => {
+        // Point 27.58: the altitude a mission is given is the one lit (a strike goes in at 300 m by default).
+        setKind(k); if (k === 'aew') setAlt(9000); else if (k === 'strike') setAlt(300); else if (alt === 300) setAlt(6000);
+      }}>${t(`mk.${k}`)}</button>`)}</div>
+      ${air ? html`<div class="row"><span class="k">${t('card.ordered_alt')}</span><span class="seg">${(kind === 'strike' ? STRIKE_ALTS : AIR_ALTS).map((a) => html`<button class=${alt === a ? 'on' : ''} onClick=${() => setAlt(a)}>${n0(a)}\u00a0m</button>`)}</span></div>` : ''}
       ${kind === 'strike' ? html`<div class="row"><span class="k">${t('mission.targets')}</span>
         <label><input type="checkbox" checked=${dom.surface} onChange=${(e) => setDom({ ...dom, surface: e.target.checked })} /> ${t('dom.surface')}</label>
         <label><input type="checkbox" checked=${dom.land} onChange=${(e) => setDom({ ...dom, land: e.target.checked })} /> ${t('dom.ground')}</label></div>` : ''}
@@ -617,7 +636,7 @@ function Missions() {
             <span class="seg"><button disabled=${!sel.length} onClick=${() => each(sel, { kind: 'assign', mission: m.id })}>${t('mission.add_selection', sel.length)}</button>
               <button disabled=${!m.units.length} onClick=${() => selectUnits(m.units)}>${t('mission.select_units')}</button>
               <button onClick=${() => tauri.event.emit('focus', { lon: m.lon, lat: m.lat }).catch(() => {})}>${t('rad.centre')}</button></span>
-            <span class="cut fire"><button onClick=${() => invoke('sim_mission_cancel', { seq: 0, id: m.id }).catch((e) => report('cancel', e))}>${t('mission.cancel')}</button></span></div>` : ''}
+            <span class="cut fire"><button onClick=${() => { if (window.confirm(t('mission.cancel_confirm', m.name))) invoke('sim_mission_cancel', { seq: 0, id: m.id }).catch((e) => report('cancel', e)); }}>${t('mission.cancel')}</button></span></div>` : ''}
           ${live(m) && m.strike && sel.some((id) => (v.launchers || []).includes(id)) ? html`<div class="row"><span class="hint">${t('sp.sel_launchers', sel.filter((id) => (v.launchers || []).includes(id)).length)}</span></div>` : ''}
           ${live(m) && m.plan && (m.strike || AIR_MK.test(m.kind)) ? html`<${StrikePlanEdit} key=${`sp${m.id}`} m=${m} v=${v} />` : ''}
           ${live(m) && m.airlog ? html`<${AirLogEdit} key=${`al${m.id}`} m=${m} />` : ''}
@@ -1137,7 +1156,7 @@ function Debrief() {
   return html`<div class="pane" id="debrief"><div class="hd"><b>${t('panel.debrief')}</b><span>${v.title} · ${t('deb.elapsed', fmtSpan(v.tick))}</span></div>
     <div class="tools"><span class="seg">${DEB_TABS.map(([k, lab]) => html`<button class=${tab === k ? 'on' : ''} onClick=${() => setTab(k)}>${t(lab)}</button>`)}</span></div>
     <div class="debody">${body}</div>
-    <div class="foot">${t('deb.note')}</div></div>`;
+    <div class="foot">${t(tab === 'losses' ? 'deb.note_losses' : 'deb.note')}</div></div>`;
 }
 
 // ---- Plan of the missions (point 7.17, read only) -----------------------------------------------
@@ -1400,11 +1419,12 @@ function Options() {
     ${row('opt.stops_all', seg('autostop', '1', [['1', 'opt.on'], ['0', 'opt.off']]), t('opt.stops_note'))}
     ${(() => {
       // Kinds of event, stored together as in the Time menu (storm.stops).
-      const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, mission_started: true, fuel: true, satellite: false, escalation: true, intrusion: true, gauge: true, geo_event: true, roe: true };
+      const d = { contact: true, inbound: true, loss: true, severe: true, mission: true, mission_started: true, fuel: true, satellite: false, ballistic: true, escalation: true, intrusion: true, gauge: true, geo_event: true, roe: true };
       let on = d; try { on = { ...d, ...(JSON.parse(OPTS.read('stops', 'null')) || {}) }; } catch { /* default */ }
       const off = OPTS.read('autostop', '1') === '0';
       const set = (k, v) => { OPTS.write('stops', JSON.stringify({ ...on, [k]: v })); redraw(); };
-      return ['contact', 'inbound', 'loss', 'severe', 'mission', 'mission_started', 'fuel', 'satellite', 'escalation', 'intrusion', 'gauge', 'geo_event', 'roe'].map((k) => html`<div class=${`orow${off ? ' dim' : ''}`}><span class="ol sub">${t(`stop.kind.${k}`)}</span><span class="oc"><span class="seg">
+      // Point 27.55: the same list as the Time menu (ballistic launch included).
+      return ['contact', 'inbound', 'loss', 'severe', 'mission', 'mission_started', 'fuel', 'satellite', 'ballistic', 'escalation', 'intrusion', 'gauge', 'geo_event', 'roe'].map((k) => html`<div class=${`orow${off ? ' dim' : ''}`}><span class="ol sub">${t(`stop.kind.${k}`)}</span><span class="oc"><span class="seg">
         <button class=${on[k] ? 'on' : ''} disabled=${off} onClick=${() => set(k, true)}>${t('opt.on')}</button><button class=${on[k] ? '' : 'on'} disabled=${off} onClick=${() => set(k, false)}>${t('opt.off')}</button></span></span></div>`);
     })()}
     <div class="lab sect">${t('opt.end')}</div>
@@ -1477,6 +1497,25 @@ function edGroups(d, change, sel) {
       : html`<div class="empty">${t('ed.no_group')}</div>`}`;
 }
 
+/** Point 27.48: waypoints of an air mission's flight plan ([[mission.waypoints]]), drawn on the
+ *  map as a line, then each given its kind, altitude and speed (empty: the engine's). */
+const ED_WP_KINDS = ['transit', 'ip', 'station', 'egress'];
+function edWaypoints(m, i, change, pick) {
+  const wps = m.waypoints || [];
+  const setW = (k, f, v) => change((x) => { const w = x.mission[i].waypoints[k]; if (v == null || v === '' || (f === 'kind' && v === 'transit')) delete w[f]; else w[f] = v; });
+  const num = (v) => (v === '' || Number.isNaN(Number(v)) ? null : Number(v));
+  return html`<div class="lab sect wide">${t('ed.waypoints')}</div>
+    <span class="f pos wide"><span>${t('ed.waypoints_line')}</span><span class="row"><button onClick=${() => pick(`mission:${i}:wps`, 'line')}>${t('ed.pick')}</button>
+      ${wps.length ? html`<button onClick=${() => change((x) => { delete x.mission[i].waypoints; })}>${t('ed.clear_pos')}</button>` : null}</span>
+      <small>${wps.length ? t('ed.wx_points', wps.length) : t('ed.waypoints_none')}</small></span>
+    ${wps.map((w, k) => html`<span class="f wide"><span>${k + 1}. ${fmtNum(w.lat, 3)}° ${fmtNum(w.lon, 3)}°</span><span class="row">
+      <select value=${w.kind || 'transit'} onChange=${(e) => setW(k, 'kind', e.target.value)}>${ED_WP_KINDS.map((x) => html`<option value=${x}>${t(`ed.wp_${x}`)}</option>`)}</select>
+      <input type="number" step="100" placeholder=${t('ed.wp_alt')} title=${t('ed.wp_alt')} value=${w.alt_m ?? ''} onChange=${(e) => setW(k, 'alt_m', num(e.target.value))} />
+      <input type="number" step="10" placeholder=${t('ed.wp_speed')} title=${t('ed.wp_speed')} value=${w.speed_kt ?? ''} onChange=${(e) => setW(k, 'speed_kt', num(e.target.value))} />
+      <button class="del" title=${t('ed.delete')} onClick=${() => change((x) => { x.mission[i].waypoints.splice(k, 1); if (!x.mission[i].waypoints.length) delete x.mission[i].waypoints; })}>✕</button></span></span>`)}
+    ${wps.length ? html`<p class="note wide">${t('ed.waypoints_note')}</p>` : null}`;
+}
+
 const ED_TABS = [['general', 'ed.tab_general'], ['forces', 'ed.tab_forces'], ['map', 'ed.tab_map'], ['objectives', 'ed.tab_objectives'], ['missions', 'ed.tab_missions'], ['timeline', 'ed.tab_timeline'], ['command', 'ed.tab_command'], ['file', 'ed.tab_file']];
 const OBJ_KINDS = ['tenir', 'prendre', 'interdire', 'detruire', 'proteger', 'durer'];
 const MIS_KINDS = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression', 'guet-aerien', 'ravitailleur', 'patrouille-navale', 'anti-sous-marine', 'attaque', 'defense', 'freinage', 'reconnaissance', 'ravitaillement'];
@@ -1484,7 +1523,7 @@ const MIS_AIR = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppre
 // Point 26.12: missions flying a racetrack that can be kept continuously (key `continuous`).
 const MIS_STANDING = ['patrouille-aerienne', 'guet-aerien', 'ravitailleur'];
 // Point 26.12: air logistics keys of a mission ([[mission]]) and of a side ([[air_logistics]]).
-const ED_AL_MISSION = [['auto_loadout', 'al.loadout'], ['continuous', 'al.relief'], ['refuel', 'al.aar']];
+const ED_AL_MISSION = [['auto_loadout', 'al.loadout'], ['continuous', 'al.relief'], ['relief_pool', 'al.relief_pool'], ['refuel', 'al.aar']];
 const ED_AL_SIDE = [['loadout', 'al.loadout', true], ['relief', 'al.relief', false], ['aar', 'al.aar', true], ['relief_pool', 'al.relief_pool', false]];
 const triVal = (v) => (v === true ? 'true' : v === false ? 'false' : '');
 const triSet = (o, k, v) => { if (v === 'true') o[k] = true; else if (v === 'false') o[k] = false; else delete o[k]; };
@@ -1536,7 +1575,7 @@ function EdAirLog({ d, m, i, change }) {
     <option value="">${t('al.inherit')}</option><option value="true">${t('tac.on')}</option><option value="false">${t('tac.off')}</option></select></label>`;
   const known = choices.some(([k]) => k === m.loadout);
   return html`<div class="lab sect wide">${t('al.title')}</div>
-    ${ED_AL_MISSION.filter(([k]) => k !== 'continuous' || standing || m.continuous != null).map(([k, l]) => tri(k, l))}
+    ${ED_AL_MISSION.filter(([k]) => (k !== 'continuous' && k !== 'relief_pool') || standing || m[k] != null).map(([k, l]) => tri(k, l))}
     <label class="f" title=${t('al.imposed_hint')}><span>${t('al.imposed')}</span><select value=${m.loadout || ''} onChange=${(e) => change((x) => { if (e.target.value) x.mission[i].loadout = e.target.value; else delete x.mission[i].loadout; })}>
       <option value="">${t('al.free')}</option>${choices.map(([k, n, by]) => {
         const st = natState(by);
@@ -1612,6 +1651,7 @@ function weatherFields(d, ctx) {
       ${nbr('ed.visibility', c.visibility_km, (v) => setC(arr, i, 'visibility_km', v), 0.1)}
       ${nbr('ed.cloud', c.cloud_cover != null ? Math.round(c.cloud_cover * 8) : null, (v) => setC(arr, i, 'cloud_cover', v == null ? null : Math.min(8, Math.max(0, v)) / 8))}
       ${nbr('ed.cloud_base', c.cloud_base_m, (v) => setC(arr, i, 'cloud_base_m', v), 100)}
+      ${nbr('ed.cloud_top', c.cloud_top_m, (v) => setC(arr, i, 'cloud_top_m', v), 100)}
       ${nbr('ed.wind_from', c.wind_from, (v) => setC(arr, i, 'wind_from', v))}
       ${nbr('ed.wind_kt', c.wind_kt, (v) => setC(arr, i, 'wind_kt', v))}
       ${nbr('ed.temperature', c.temperature_c, (v) => setC(arr, i, 'temperature_c', v))}
@@ -1621,7 +1661,8 @@ function weatherFields(d, ctx) {
     ${nbr('ed.wx_drift_to', z.drift_to, (v) => setZ(arr, i, (q) => { q.drift_to = v; }))}
     ${nbr('ed.wx_drift_kt', z.drift_kt, (v) => setZ(arr, i, (q) => { q.drift_kt = v; }))}
     ${nbr('ed.wx_edge', z.edge_km, (v) => setZ(arr, i, (q) => { q.edge_km = v; }), 5)}
-    ${nbr('ed.wx_showers', z.showers, (v) => setZ(arr, i, (q) => { q.showers = v == null ? null : Math.min(1, Math.max(0, v)); }), 0.1)}`;
+    ${nbr('ed.wx_showers', z.showers, (v) => setZ(arr, i, (q) => { q.showers = v == null ? null : Math.min(1, Math.max(0, v)); }), 0.1)}
+    ${z.showers > 0 || z.cell_km != null ? nbr('ed.wx_cell', z.cell_km, (v) => setZ(arr, i, (q) => { if (v == null || v <= 0) delete q.cell_km; else q.cell_km = v; }), 5) : null}`;
   const del = (arr, i) => () => change((x) => { x.weather[arr].splice(i, 1); if (!x.weather[arr].length) delete x.weather[arr]; });
   const fronts = (w.front || []).map((z, i) => {
     const key = `front:${i}`, n = (z.line || []).length;
@@ -1667,7 +1708,12 @@ function editorOverlay(d, sel) {
   // and a unit or formation with a destination draws its route.
   const route = (from, to, s) => { if (to) f.push({ type: 'Feature', properties: { k: 'route', t: '', s }, geometry: { type: 'LineString', coordinates: [[from.lon, from.lat], [to[1], to[0]]] } }); };
   (d.base || []).forEach((b, i) => pt(b.lon, b.lat, { k: 'base', t: b.name, s: 2, a: 'base', i }));
-  (d.unit || []).forEach((u, i) => { if (u.lat != null && u.lon != null) { route(u, u.goto, sideOf(u.side)); pt(u.lon, u.lat, { k: 'unit', t: u.name, s: sideOf(u.side), a: 'unit', i, on: sel && sel.has(i) ? 1 : 0 }); } });
+  (d.unit || []).forEach((u, i) => {
+    if (u.lat != null && u.lon != null) { route(u, u.goto, sideOf(u.side)); pt(u.lon, u.lat, { k: 'unit', t: u.name, s: sideOf(u.side), a: 'unit', i, on: sel && sel.has(i) ? 1 : 0 }); return; }
+    // Point 27.32: an aircraft parked at its base is shown there.
+    const b = u.base && (d.base || []).find((x) => x.name === u.base);
+    if (b) pt(b.lon, b.lat, { k: 'unit', t: u.name, s: sideOf(u.side), a: 'unit', i, on: sel && sel.has(i) ? 1 : 0 });
+  });
   (d.formation || []).forEach((x, i) => { route(x, x.goto, sideOf(x.side)); pt(x.lon, x.lat, { k: 'formation', t: x.name, s: sideOf(x.side), a: 'formation', i }); });
   for (const o of d.objective || []) zone(o.zone, { k: 'objective', t: o.name, s: sideOf(o.side) });
   // Lot ED3: routes, minefields and jamming zones drawn in the editor.
@@ -1676,7 +1722,11 @@ function editorOverlay(d, sel) {
   const sp = d.space || {};
   for (const z of sp.gnss_zone || []) if (z.center) zone({ lat: z.center[0], lon: z.center[1], radius_km: z.radius_ground_km || 1 }, { k: 'jam', t: `GNSS · ${z.name}`, s: 2 });
   for (const z of sp.satcom_zone || []) if (z.center) zone({ lat: z.center[0], lon: z.center[1], radius_km: z.radius_km || 1 }, { k: 'jam', t: `SATCOM · ${z.name}`, s: 2 });
-  for (const m of d.mission || []) zone(m.zone, { k: 'mission', t: m.name, s: sideOf(m.side) });
+  for (const m of d.mission || []) {
+    zone(m.zone, { k: 'mission', t: m.name, s: sideOf(m.side) });
+    // Point 27.48: the waypoints of its flight plan.
+    if ((m.waypoints || []).length >= 2) f.push({ type: 'Feature', properties: { k: 'path', t: `${m.name} · ${t('ed.waypoints')}`, s: sideOf(m.side) }, geometry: { type: 'LineString', coordinates: m.waypoints.map((w) => [w.lon, w.lat]) } });
+  }
   // Weather (lot P15.3b): fronts as lines, zones as outlines, at their place at the start.
   const w = d.weather || {};
   for (const z of w.zone || []) if ((z.polygon || []).length >= 3) f.push({ type: 'Feature', properties: { k: 'weather', t: z.name, s: 3 }, geometry: { type: 'Polygon', coordinates: [[...z.polygon, z.polygon[0]].map(([la, lo]) => [lo, la])] } });
@@ -1706,7 +1756,8 @@ function endFields(d, change, nbr, sel) {
   const hours = at ? (Date.parse(at) - Date.parse(start)) / 3600e3 : null;
   const setAt = (dd, tt) => setEnd((c) => { delete c.hours; c.at = dd ? `${dd}T${(tt || '00:00').slice(0, 5)}:00Z` : null; });
   const none = !at && !e.objectives && e.score_margin == null && e.attrition_pct == null && e.quiet_hours == null;
-  const dom = (e.attrition_domains || [])[0] || '';
+  // Point 27.48: one or several domains count for the attrition (none: every unit).
+  const doms = e.attrition_domains || [];
   return html`<div class="lab sect">${t('ed.end')}</div>
     <div class="grid">${at ? html`
       <label class="f"><span>${t('ed.end_date')}</span><input type="date" value=${day} onChange=${(ev) => setAt(ev.target.value, time)} /></label>
@@ -1720,12 +1771,45 @@ function endFields(d, change, nbr, sel) {
       ${sel('ed.end_objectives', e.objectives || '', [['', t('ed.end_off')], ['blue', t('end.rule.side_blue')], ['red', t('end.rule.side_red')], ['any', t('end.rule.side_any')], ['both', t('end.rule.side_both')]], (v) => setEnd((c) => { c.objectives = v; }))}
       ${nbr('ed.end_margin', e.score_margin, (v) => setEnd((c) => { c.score_margin = v != null && v > 0 ? v : null; }))}
       ${nbr('ed.end_attrition', e.attrition_pct, (v) => setEnd((c) => { c.attrition_pct = v != null && v > 0 ? Math.min(100, v) : null; }))}
-      ${sel('ed.end_attrition_dom', dom, [['', t('ed.end_all_units')], ...DOMS.map((x) => [x, t(`ed.dom_${x}`)])], (v) => setEnd((c) => { c.attrition_domains = v ? [v] : null; }))}
+      <span class="f wide" title=${t('ed.end_attrition_dom_hint')}><span>${t('ed.end_attrition_dom')}</span><span class="row">${DOMS.map((k) => html`<label class="ck"><input type="checkbox" checked=${doms.includes(k)} onChange=${(ev) => setEnd((c) => { const l = new Set(c.attrition_domains || []); if (ev.target.checked) l.add(k); else l.delete(k); c.attrition_domains = DOMS.filter((x) => l.has(x)); })} />${t(`ed.dom_${k}`)}</label>`)}</span></span>
       ${nbr('ed.end_quiet', e.quiet_hours, (v) => setEnd((c) => { c.quiet_hours = v != null && v > 0 ? v : null; }), 0.5)}
     </div>
     <p class="note">${none ? t('ed.end_none_note', OPTS.read('maxhours', '96')) : t('ed.end_note')}</p>`;
 }
 
+/** Point 27.48: the sections the editor has no fields for, edited as TOML text (batteries,
+ *  planned targets, mine channels, weapon doctrine, air tactics, submarine reflex, geopolitics,
+ *  and the whole of space, weather, command and AI for what their fields do not show). The live
+ *  check says at once what the engine thinks of it. */
+const ED_SECTIONS = ['battery', 'planned_target', 'mine_channel', 'weapon_doctrine', 'air_tactics', 'sub_reflex', 'geopolitics', 'space', 'weather', 'command', 'ai'];
+function EdSections({ d, change }) {
+  const [key, setKey] = useState(ED_SECTIONS[0]);
+  const [text, setText] = useState('');
+  const [err, setErr] = useState('');
+  const [touched, setTouched] = useState(false);
+  const cur = d[key];
+  const curJson = JSON.stringify(cur ?? null);
+  useEffect(() => {
+    let gone = false;
+    invoke('editor_section_toml', { key, value: cur ?? null }).then((x) => { if (!gone) { setText(x); setErr(''); setTouched(false); } }).catch((e) => { if (!gone) setErr(String(e)); });
+    return () => { gone = true; };
+  }, [key, curJson]);
+  const present = (k) => { const v = d[k]; return v != null && !(Array.isArray(v) && !v.length); };
+  const apply = () => invoke('editor_section_parse', { key, text }).then((v) => {
+    change((x) => { if (v == null || (Array.isArray(v) && !v.length)) delete x[key]; else x[key] = v; });
+    setErr(''); setTouched(false);
+  }).catch((e) => setErr(String(e)));
+  return html`<div class="lab sect">${t('ed.sections')}</div>
+    <p class="note">${t('ed.sections_note')}</p>
+    <div class="tools wrap"><select value=${key} onChange=${(e) => setKey(e.target.value)}>${ED_SECTIONS.map((k) => html`<option value=${k}>${t(`ed.sec_${k}`)}${present(k) ? ' •' : ''}</option>`)}</select>
+      <button class="prim" disabled=${!touched} onClick=${apply}>${t('ed.sections_apply')}</button>
+      <button disabled=${!touched} onClick=${() => { setKey(key); setTouched(false); invoke('editor_section_toml', { key, value: cur ?? null }).then(setText).catch(() => {}); }}>${t('ed.sections_revert')}</button></div>
+    <textarea class="ed-toml" rows="12" spellcheck="false" placeholder=${`[[${key}]]`} value=${text} onInput=${(e) => { setText(e.target.value); setTouched(true); }}></textarea>
+    ${err ? html`<p class="bad">${err}</p>` : null}`;
+}
+
+/** Point 27.50: AI settings of a side given back to the player, kept to be restored. */
+const EDAI_STASH = {};
 function Editor() {
   const [doc, setDoc] = useState(null);
   const [tab, setTab] = useState(OPTS.read('edtab', 'general'));
@@ -1765,7 +1849,7 @@ function Editor() {
   // Lot ED4: the assistant of a new scenario.
   const [wizard, setWizard] = useState(false);
   const d = doc ? doc.data : null;
-  const load = (id) => invoke('editor_open', { id: id || null }).then((x) => { setDoc(x); setDirty(false); setCheck(null); setOpen(null); setMsg(''); edHistReset(); setSel(new Set()); histTick((n) => n + 1); }).catch((e) => setMsg(`${t('ui.error')} ${e}`));
+  const load = (id) => invoke('editor_open', { id: id || null }).then((x) => { delete EDAI_STASH[0]; delete EDAI_STASH[1]; setDoc(x); setDirty(false); setCheck(null); setOpen(null); setMsg(''); edHistReset(); setSel(new Set()); histTick((n) => n + 1); }).catch((e) => setMsg(`${t('ui.error')} ${e}`));
   // Every change of the data is kept for undo (lot ED2).
   const edit = (fn) => setDoc((x) => { const c = structuredClone(x); if (fn(c.data, x.data) === false) return x; edHistPush(x.data); return c; });
   const undo = () => { setDoc((x) => { if (!x || !EDHIST.past.length) return x; EDHIST.future.push(x.data); return { ...x, data: EDHIST.past.pop() }; }); setSel(new Set()); setOpen(null); setDirty(true); setCheck(null); histTick((n) => n + 1); };
@@ -1853,6 +1937,21 @@ function Editor() {
         setDirty(true); setCheck(null); histTick((n) => n + 1);
         return;
       }
+      // Point 27.48: position of an estimated enemy group of an AI side ('intel:<side>_<k>:pos').
+      if (arr === 'intel') {
+        const [sd, k] = i.split('_').map(Number);
+        setDoc((x) => {
+          const a = (x.data.ai || []).find((y) => sideOf(y.side) === sd);
+          if (!a || !(a.intel || [])[k]) return x;
+          edHistPush(x.data);
+          const c = structuredClone(x);
+          const g = c.data.ai.find((y) => sideOf(y.side) === sd).intel[k];
+          g.lat = r4(p.lat); g.lon = r4(p.lon);
+          return c;
+        });
+        setDirty(true); histTick((n) => n + 1);
+        return;
+      }
       setDoc((x) => {
         edHistPush(x.data);
         const c = structuredClone(x);
@@ -1869,6 +1968,13 @@ function Editor() {
           const la = pts.reduce((a, q) => a + q[0], 0) / pts.length, lo = pts.reduce((a, q) => a + q[1], 0) / pts.length;
           const rad = Math.max(...pts.map((q) => distKm(la, lo, q[0], q[1])));
           it.zone = { lat: r4(la), lon: r4(lo), radius_km: Math.round(rad * 10) / 10, polygon: pts };
+          return c;
+        }
+        // Point 27.48: waypoints of a mission's flight plan, drawn as a line; what was set on the
+        // points already there (kind, altitude, speed) stays with them in order.
+        if (p.points && field === 'wps') {
+          const old = it.waypoints || [];
+          it.waypoints = p.points.map(([la, lo], k) => ({ ...(old[k] || {}), lat: r4(la), lon: r4(lo) }));
           return c;
         }
         if (p.points) { it[field] = p.points.map(([la, lo]) => [r4(la), r4(lo)]); return c; }
@@ -1922,6 +2028,8 @@ function Editor() {
   if (!d) return html`<div class="pane" id="editor"><div class="empty">${msg}</div></div>`;
 
   const change = (fn) => { edit((c) => { fn(c); }); setDirty(true); setCheck(null); histTick((n) => n + 1); };
+  // Point 27.33: a unit line renamed or recounted carries its labels in missions and objectives.
+  const relabel = (x, i, fn) => { const before = { ...x.unit[i] }; fn(x.unit[i]); edRelabel(x, before, x.unit[i]); };
   const pick = (tag, mode) => tauri.event.emitTo('main', 'editor_pick', { tag, mode }).catch(() => {});
   // Lot ED2: actions on the selected units.
   const selIdx = [...chosen].filter((i) => typeof i === 'number' && i < (d.unit || []).length).sort((a, b) => a - b);
@@ -1957,8 +2065,10 @@ function Editor() {
   // Defect D9 of the manual: the radius field keeps its place before the zone is drawn (greyed out).
   const radius = (zone, set) => (zone ? nbr('ed.radius', zone.radius_km, set)
     : html`<label class="f"><span>${t('ed.radius')}</span><input type="number" disabled value="" placeholder="—" /></label>`);
-  const posBtn = (tag, lat, lon, mode = 'point', label) => html`<span class="f pos"><span>${t(label || (mode === 'point' ? 'ed.position' : 'ed.zone'))}</span>
-    <button onClick=${() => pick(tag, mode)}>${t('ed.pick')}</button><small>${lat != null ? `${fmtNum(lat, 3)}° ${fmtNum(lon, 3)}°` : t('ed.none')}</small></span>`;
+  // Point 27.32: a position or a destination can be taken off (`onClear`).
+  const posBtn = (tag, lat, lon, mode = 'point', label, onClear) => html`<span class="f pos"><span>${t(label || (mode === 'point' ? 'ed.position' : 'ed.zone'))}</span>
+    <button onClick=${() => pick(tag, mode)}>${t('ed.pick')}</button><small>${lat != null ? `${fmtNum(lat, 3)}° ${fmtNum(lon, 3)}°` : t('ed.none')}</small>
+    ${onClear && lat != null ? html`<button class="mini del" title=${t('ed.clear_pos')} onClick=${onClear}>✕</button>` : null}</span>`;
   // Lot ED3 bis: a zone drawn as a circle (click, drag for the radius) or as a polygon (points,
   // double-click to close).
   const zoneBtns = (tag, z) => {
@@ -2002,6 +2112,7 @@ function Editor() {
       ${nbr('ed.wind_kt', w.wind_kt, (v) => change((x) => { (x.weather ||= {}).wind_kt = v; }))}
       ${nbr('ed.cloud', w.cloud_cover != null ? Math.round(w.cloud_cover * 8) : null, (v) => change((x) => { (x.weather ||= {}).cloud_cover = v == null ? null : Math.min(8, Math.max(0, v)) / 8; }))}
       ${nbr('ed.cloud_base', w.cloud_base_m, (v) => change((x) => { (x.weather ||= {}).cloud_base_m = v; }), 100)}
+      ${nbr('ed.cloud_top', w.cloud_top_m, (v) => change((x) => { (x.weather ||= {}).cloud_top_m = v; }), 100)}
       ${nbr('ed.visibility', w.visibility_km, (v) => change((x) => { (x.weather ||= {}).visibility_km = v; }))}
       ${nbr('ed.temperature', w.temperature_c, (v) => change((x) => { (x.weather ||= {}).temperature_c = v; }))}
       ${sel('ed.precip', w.precip || '', [['', t('ed.precip_none')], ['rain', t('ed.precip_rain')], ['snow', t('ed.precip_snow')]], (v) => change((x) => { (x.weather ||= {}).precip = v; }))}
@@ -2065,29 +2176,51 @@ function Editor() {
     const cur = hulls.some((h) => h.name === u.name) ? u.name : '';
     const label = (h) => [h.name, h.pennant, h.commissioned || '', h.status && h.status !== 'active' ? t(`ed.hull_${h.status}`) : ''].filter((s) => s !== '' && s != null).join(' · ');
     return sel('ed.hull', cur, [['', t('ed.hull_none')], ...hulls.map((h) => [h.name, label(h)])],
-      (v) => change((x) => { if (v) { x.unit[i].name = v; x.unit[i].count = 1; } }));
+      (v) => change((x) => { if (v) relabel(x, i, (y) => { y.name = v; y.count = 1; }); }));
   };
   // Lot ED1: the unit card shows only what applies to its domain (altitude and home base for an
   // aircraft, depth for a submarine, no movement for an installation), with its picture.
+  // Lot P10.98: the munition stock of a base, weapon by weapon (aircraft based there rearm
+  // from it; transport aircraft carry it from base to base).
+  const stockRows = (b, i, arr = 'base', title = 'ed.stock') => html`<div class="lab sect wide">${t(title)}</div>
+    ${(b.stock || []).map((st, j) => html`<label class="f"><span>${st.weapon.replace('dbs:munition:', '').replace('dbs:weapon:', '')}</span>
+      <span class="row"><input type="number" min="0" step="1" value=${st.count} onChange=${(e) => change((x) => { x[arr][i].stock[j].count = Math.max(0, num(e.target.value) || 0); })} />
+      <button class="del" title=${t('ed.delete')} onClick=${() => change((x) => { x[arr][i].stock.splice(j, 1); if (!x[arr][i].stock.length && arr === 'unit') delete x[arr][i].stock; })}>✕</button></span></label>`)}
+    <label class="f wide"><span>${t('ed.stock_add')}</span><input class="q" placeholder=${t('ed.search')} onInput=${(e) => search('weapon')(e.target.value)} /></label>
+    ${found.what === 'weapon' && found.list.length && open === `${arr}:${i}` ? html`<div class="found wide">${found.list.map((w) => html`<button onClick=${() => { change((x) => { const s2 = (x[arr][i].stock ||= []); if (!s2.some((y) => y.weapon === w.key)) s2.push({ weapon: w.key, count: 10 }); }); setFound({ what: null, list: [] }); }}><b>${w.name}</b><small>${w.detail} · ${w.key}</small></button>`)}</div>` : null}`;
+  // Surface ships given before unit i in the file (the loader needs the carrier first).
+  const carriers = (i) => (d.unit || []).slice(0, i).filter((y) => edDomain(y.platform) === 'surface' && (y.count || 1) === 1 && sideOf(y.side) === sideOf(d.unit[i].side)).map((y) => [y.name, y.name]);
   const unitFields = (u, i) => {
     const dk = edDomain(u.platform);
     if (!u.platform) return html`<p class="note wide">${t('ed.choose_platform')}</p>`;
     const air = dk === 'aircraft', sub = dk === 'subsurface', fixed = dk === 'facility';
     const ph = PHOTO.get(u.platform, () => redrawPh((n) => n + 1));
     return html`${ph ? html`<div class="f wide ed-ph"><img class="ed-photo photo-open" data-photo=${u.platform} src=${PHOTO.src(ph)} alt="" draggable="false" /></div>` : null}
-      ${nbr('ed.count', u.count ?? 1, (v) => change((x) => { x.unit[i].count = Math.max(1, v || 1); }))}
-      ${air ? sel('ed.base', u.base || '', [['', t('ed.no_base')], ...bases], (v) => change((x) => { x.unit[i].base = v; })) : null}
+      ${nbr('ed.count', u.count ?? 1, (v) => change((x) => relabel(x, i, (y) => { y.count = Math.max(1, v || 1); })))}
+      ${air ? sel('ed.base', u.base || '', [['', t('ed.no_base')], ...bases], (v) => change((x) => {
+        // Point 27.32: an aircraft given a base starts parked there, not in flight where it was clicked.
+        const y = x.unit[i];
+        if (v) { y.base = v; delete y.lat; delete y.lon; delete y.alt_m; } else delete y.base;
+      })) : null}
+      ${air && carriers(i).length ? sel('ed.carrier', u.ship || '', [['', t('ed.no_carrier')], ...carriers(i)], (v) => change((x) => {
+        // Point 27.48: an aircraft on a carrier's deck (named before it in the file) starts there.
+        const y = x.unit[i];
+        if (v) { y.ship = v; delete y.lat; delete y.lon; delete y.alt_m; } else delete y.ship;
+      })) : null}
       ${!fixed && (d.route || []).length ? sel('ed.patrol', u.patrol || '', [['', t('ed.no_patrol')], ...(d.route || []).map((r) => [r.name, r.name])], (v) => change((x) => { if (v) { x.unit[i].patrol = v; delete x.unit[i].route; delete x.unit[i].goto; } else delete x.unit[i].patrol; })) : null}
       ${!fixed && (d.route || []).length ? sel('ed.follow', u.route || '', [['', t('ed.no_patrol')], ...(d.route || []).map((r) => [r.name, r.name])], (v) => change((x) => { if (v) { x.unit[i].route = v; delete x.unit[i].patrol; delete x.unit[i].goto; } else delete x.unit[i].route; })) : null}
-      ${posBtn(`unit:${i}:pos`, u.lat, u.lon)}
-      ${air ? nbr('ed.alt', u.alt_m, (v) => change((x) => { x.unit[i].alt_m = v; }), 100) : null}
+      ${posBtn(`unit:${i}:pos`, u.lat, u.lon, 'point', null, () => change((x) => { delete x.unit[i].lat; delete x.unit[i].lon; }))}
+      ${air && u.base && u.lat != null ? html`<p class="note wide">${t('ed.air_start_flight', u.base)}</p>` : null}
+      ${air && (!u.base || u.lat != null) ? nbr('ed.alt', u.alt_m, (v) => change((x) => { x.unit[i].alt_m = v; }), 100) : null}
       ${sub ? nbr('ed.depth', u.depth_m, (v) => change((x) => { x.unit[i].depth_m = v; }), 10) : null}
       ${fixed ? null : nbr('ed.speed_kt', u.speed_kt, (v) => change((x) => { x.unit[i].speed_kt = v; }))}
-      ${fixed ? null : posBtn(`unit:${i}:goto`, u.goto ? u.goto[0] : null, u.goto ? u.goto[1] : null, 'point', 'ed.goto')}
+      ${fixed ? null : posBtn(`unit:${i}:goto`, u.goto ? u.goto[0] : null, u.goto ? u.goto[1] : null, 'point', 'ed.goto', () => change((x) => { delete x.unit[i].goto; }))}
       ${nbr('ed.delay', u.delay_min, (v) => change((x) => { x.unit[i].delay_min = v ?? 0; }))}
       ${sel('ed.roe', u.roe || '', [['', t('ed.default')], ['libres', t('btn.roe_free')], ['restreintes', t('btn.roe_tight')], ['tenues', t('btn.roe_hold')]], (v) => change((x) => { x.unit[i].roe = v; }))}
       ${sel('ed.emcon', u.emcon || '', [['', t('ed.default')], ['silence', 'silence'], ['navigation', 'navigation'], ['radars', 'radars'], ['actif', 'actif']], (v) => change((x) => { x.unit[i].emcon = v; }))}
-      ${storeRows(u, i)}`;
+      ${fixed || air ? null : nbr('ed.heading', u.heading, (v) => change((x) => { if (v == null) delete x.unit[i].heading; else x.unit[i].heading = ((v % 360) + 360) % 360; }))}
+      ${storeRows(u, i)}
+      ${dk === 'surface' && (u.count || 1) === 1 ? stockRows(u, i, 'unit', 'ed.deck_stock') : null}`;
   };
   const onPlace = (item) => {
     EDPLACE.item = { ...item, side: placeSide, series };
@@ -2099,11 +2232,11 @@ function Editor() {
       const ck = html`<input type="checkbox" class="oob-ck" title=${t('ed.select')} checked=${chosen.has(i)} onChange=${(e) => { const s2 = new Set(chosen); if (e.target.checked) s2.add(i); else s2.delete(i); setSel(s2); }} />`;
       return html`<div class=${`oob-u ${chosen.has(i) ? 'sel' : ''}`}>${ck}${head(key, u.name, `${t(sideOf(u.side) ? 'side.red' : 'side.blue')} · ${u.platform}${(u.count || 1) > 1 ? ` ×${u.count}` : ''}`, () => { change((x) => edDelete(x, [i])); setSel(new Set()); })}
         ${open === key ? html`<div class="grid body">
-          ${txt('ed.name', u.name, (v) => change((x) => { x.unit[i].name = v; }))}
+          ${txt('ed.name', u.name, (v) => change((x) => relabel(x, i, (y) => { y.name = v; })))}
           ${sideSel(u.side, (v) => change((x) => { x.unit[i].side = v; }))}
           <label class="f wide"><span>${t('ed.platform')}</span><span class="row"><input value=${u.platform} onChange=${(e) => change((x) => { x.unit[i].platform = e.target.value; })} />
             <input class="q" placeholder=${t('ed.search')} onInput=${(e) => search('platform')(e.target.value)} /></span></label>
-          ${found.what === 'platform' && found.list.length ? html`<div class="found wide">${found.list.map((p) => html`<button onClick=${() => { change((x) => { x.unit[i].platform = p.key; if (p.hull) { x.unit[i].name = p.hull; x.unit[i].count = 1; } else if (!x.unit[i].name || x.unit[i].name === t('ed.new_unit')) x.unit[i].name = p.name; }); setFound({ what: null, list: [] }); }}><b>${p.hull ? `${p.name} ⚓` : p.name}</b><small>${t(DOM_KEY[p.domain] || p.domain)} · ${p.detail} · ${p.key}</small></button>`)}</div>` : null}
+          ${found.what === 'platform' && found.list.length ? html`<div class="found wide">${found.list.map((p) => html`<button onClick=${() => { change((x) => relabel(x, i, (y) => { y.platform = p.key; if (p.hull) { y.name = p.hull; y.count = 1; } else if (!y.name || y.name === t('ed.new_unit')) y.name = p.name; })); setFound({ what: null, list: [] }); }}><b>${p.hull ? `${p.name} ⚓` : p.name}</b><small>${t(DOM_KEY[p.domain] || p.domain)} · ${p.detail} · ${p.key}</small></button>`)}</div>` : null}
           ${hullSel(u, i)}
           ${unitFields(u, i)}
         </div>` : null}</div>`;
@@ -2189,20 +2322,19 @@ function Editor() {
           ${posBtn(`formation:${i}:pos`, f.lat, f.lon)}
           ${sq && !f.base && !f.ship ? nbr('ed.alt', f.alt_m, (v) => change((x) => { x.formation[i].alt_m = v; }), 100) : null}
           ${nbr('ed.heading', f.heading, (v) => change((x) => { x.formation[i].heading = v ?? 0; }))}
-          ${posBtn(`formation:${i}:goto`, f.goto ? f.goto[0] : null, f.goto ? f.goto[1] : null, 'point', 'ed.goto')}
+          ${posBtn(`formation:${i}:goto`, f.goto ? f.goto[0] : null, f.goto ? f.goto[1] : null, 'point', 'ed.goto', () => change((x) => { delete x.formation[i].goto; }))}
           ${nbr('ed.speed_kt', f.speed_kt, (v) => change((x) => { x.formation[i].speed_kt = v; }))}
           ${nbr('ed.delay', f.delay_min, (v) => change((x) => { x.formation[i].delay_min = v ?? 0; }))}
           ${sel('ed.roe', f.roe || '', [['', t('ed.default')], ['libres', t('btn.roe_free')], ['restreintes', t('btn.roe_tight')], ['tenues', t('btn.roe_hold')]], (v) => change((x) => { x.formation[i].roe = v; }))}
+          ${sel('ed.emcon', f.emcon || '', [['', t('ed.default')], ['silence', 'silence'], ['navigation', 'navigation'], ['radars', 'radars'], ['actif', 'actif']], (v) => change((x) => { x.formation[i].emcon = v; }))}
+          <label class="f" title=${t('ed.fnation_hint')}><span>${t('ed.nation')}</span><input value=${f.nation || ''} placeholder="FR, GB, RU…" onChange=${(e) => change((x) => { const v = e.target.value.trim().toUpperCase(); if (v) x.formation[i].nation = v; else delete x.formation[i].nation; })} /></label>
+          <div class="lab sect wide">${t('ed.replace')}<button class="mini" onClick=${() => change((x) => { (x.formation[i].replace ||= []).push(['', '']); })}>${t('ed.add')}</button></div>
+          ${(f.replace || []).map((r, j) => html`<span class="f wide"><span>${t('ed.replace_pair')}</span><span class="row">
+            <input value=${r[0]} placeholder=${t('ed.replace_from')} onChange=${(e) => change((x) => { x.formation[i].replace[j][0] = e.target.value.trim(); })} />
+            <input value=${r[1]} placeholder=${t('ed.replace_to')} onChange=${(e) => change((x) => { x.formation[i].replace[j][1] = e.target.value.trim(); })} />
+            <button class="del" title=${t('ed.delete')} onClick=${() => change((x) => { x.formation[i].replace.splice(j, 1); })}>✕</button></span></span>`)}
         </div>` : null}`;
     });
-    // Lot P10.98: the munition stock of a base, weapon by weapon (aircraft based there rearm
-    // from it; transport aircraft carry it from base to base).
-    const stockRows = (b, i) => html`<div class="lab sect wide">${t('ed.stock')}</div>
-      ${(b.stock || []).map((st, j) => html`<label class="f"><span>${st.weapon.replace('dbs:munition:', '').replace('dbs:weapon:', '')}</span>
-        <span class="row"><input type="number" min="0" step="1" value=${st.count} onChange=${(e) => change((x) => { x.base[i].stock[j].count = Math.max(0, num(e.target.value) || 0); })} />
-        <button class="del" title=${t('ed.delete')} onClick=${() => change((x) => { x.base[i].stock.splice(j, 1); })}>✕</button></span></label>`)}
-      <label class="f wide"><span>${t('ed.stock_add')}</span><input class="q" placeholder=${t('ed.search')} onInput=${(e) => search('weapon')(e.target.value)} /></label>
-      ${found.what === 'weapon' && found.list.length && open === `base:${i}` ? html`<div class="found wide">${found.list.map((w) => html`<button onClick=${() => { change((x) => { const s2 = (x.base[i].stock ||= []); if (!s2.some((y) => y.weapon === w.key)) s2.push({ weapon: w.key, count: 10 }); }); setFound({ what: null, list: [] }); }}><b>${w.name}</b><small>${w.detail} · ${w.key}</small></button>`)}</div>` : null}`;
     const baseRows = (d.base || []).map((b, i) => {
       const key = `base:${i}`;
       return html`<div class=${`oob-u ${chosen.has(`b:${i}`) ? 'sel' : ''}`}>${selCk(`b:${i}`)}${head(key, b.name, `${fmtNum(b.lat, 3)}° ${fmtNum(b.lon, 3)}°`, () => { change((x) => { x.base.splice(i, 1); }); setSel(new Set()); })}</div>
@@ -2246,6 +2378,9 @@ function Editor() {
           <label class="f wide"><span>${t('ed.mine_weapon')}</span><span class="row"><input value=${m.weapon || ''} onChange=${(e) => change((x) => { x.minefield[i].weapon = e.target.value; })} />
             <input class="q" placeholder=${t('ed.search')} onInput=${(e) => search('weapon')(e.target.value)} /></span></label>
           ${found.what === 'weapon' && found.list.length ? html`<div class="found wide">${found.list.map((w) => html`<button onClick=${() => { change((x) => { x.minefield[i].weapon = w.key; }); setFound({ what: null, list: [] }); }}><b>${w.name}</b><small>${w.detail} · ${w.key}</small></button>`)}</div>` : null}
+          ${nbr('ed.mine_ship_count', m.ship_count, (v) => change((x) => { if (v == null || v < 1) delete x.minefield[i].ship_count; else x.minefield[i].ship_count = Math.min(10, Math.round(v)); }))}
+          ${nbr('ed.mine_moored', m.moored_depth_m, (v) => change((x) => { if (v == null || v <= 0) delete x.minefield[i].moored_depth_m; else x.minefield[i].moored_depth_m = Math.min(50, Math.max(2, v)); }))}
+          <label class="ck wide" title=${t('ed.mine_own_risk_hint')}><input type="checkbox" checked=${!!m.own_risk} onChange=${(e) => change((x) => { if (e.target.checked) x.minefield[i].own_risk = true; else delete x.minefield[i].own_risk; })} />${t('ed.mine_own_risk')}</label>
           <p class="note wide">${t('ed.mine_note')}</p>
         </div>` : null}`;
     });
@@ -2280,11 +2415,20 @@ function Editor() {
         ${open === key ? html`<div class="grid body">
           ${txt('ed.name', o.name, (v) => change((x) => { x.objective[i].name = v; }))}
           ${sideSel(o.side, (v) => change((x) => { x.objective[i].side = v; }))}
-          ${sel('ed.kind', o.kind, OBJ_KINDS.map((k) => [k, t(`ed.obj_${k}`)]), (v) => change((x) => { x.objective[i].kind = v; }))}
+          ${sel('ed.kind', o.kind, OBJ_KINDS.map((k) => [k, t(`ed.obj_${k}`)]), (v) => change((x) => {
+            const y = x.objective[i];
+            y.kind = v;
+            // Point 27.38: « interdire » without domains is always met; it starts with all four.
+            if (v === 'interdire' && !(y.domains || []).length) y.domains = [...DOMS];
+          }))}
           ${zoneKind ? zoneBtns(`objective:${i}:zone`, o.zone) : null}
           ${zoneKind ? radius(circleOf(o.zone), (v) => change((x) => { x.objective[i].zone.radius_km = v || 1; })) : null}
           ${o.kind === 'interdire' ? html`<span class="f wide"><span>${t('ed.domains')}</span><span class="row">${DOMS.map((k) => html`<label class="ck"><input type="checkbox" checked=${(o.domains || []).includes(k)} onChange=${(e) => change((x) => { const l = new Set(x.objective[i].domains || []); if (e.target.checked) l.add(k); else l.delete(k); x.objective[i].domains = [...l]; })} />${t(`ed.dom_${k}`)}</label>`)}</span></span>` : null}
           ${o.kind === 'proteger' ? html`<span class="f wide"><span>${t('ed.units')}</span><span class="row wrap">${unitLabels(d, sideOf(o.side)).map((n) => html`<label class="ck"><input type="checkbox" checked=${(o.units || []).includes(n)} onChange=${(e) => change((x) => { const l = new Set(x.objective[i].units || []); if (e.target.checked) l.add(n); else l.delete(n); x.objective[i].units = [...l]; })} />${n}</label>`)}</span></span>` : null}
+          ${o.kind === 'detruire' ? html`<span class="f wide" title=${t('ed.obj_platforms_hint')}><span>${t('ed.obj_platforms')}</span><span class="row wrap">
+            ${(o.platforms || []).map((k, j) => html`<span class="chip">${k}<button class="del" title=${t('ed.delete')} onClick=${() => change((x) => { x.objective[i].platforms.splice(j, 1); })}>✕</button></span>`)}
+            <input class="q" placeholder=${t('ed.search')} onInput=${(e) => search('platform')(e.target.value)} /></span></span>
+            ${found.what === 'platform' && found.list.length ? html`<div class="found wide">${found.list.map((p) => html`<button onClick=${() => { change((x) => { const l = (x.objective[i].platforms ||= []); if (!l.includes(p.key)) l.push(p.key); }); setFound({ what: null, list: [] }); }}><b>${p.name}</b><small>${t(DOM_KEY[p.domain] || p.domain)} · ${p.key}</small></button>`)}</div>` : null}` : null}
           ${o.kind === 'durer' ? nbr('ed.until_min', o.until_min, (v) => change((x) => { x.objective[i].until_min = v; })) : null}
           ${nbr('ed.value', o.value ?? 1, (v) => change((x) => { x.objective[i].value = v ?? 1; }))}
           ${nbr('ed.phase', o.phase ?? 1, (v) => change((x) => { x.objective[i].phase = Math.max(1, v || 1); }))}
@@ -2325,7 +2469,8 @@ function Editor() {
           ${m.kind === 'ravitaillement' ? resupplyRows(m, i) : m.kind !== 'escorte' ? zoneBtns(`mission:${i}:zone`, m.zone) : sel('ed.lead', m.lead || '', [['', '—'], ...others], (v) => change((x) => { x.mission[i].lead = v; }))}
           ${m.kind !== 'escorte' && m.kind !== 'ravitaillement' ? radius(circleOf(m.zone), (v) => change((x) => { x.mission[i].zone.radius_km = v || 1; })) : null}
           ${MIS_AIR.includes(m.kind) ? nbr('ed.alt', m.alt, (v) => change((x) => { x.mission[i].alt = v; }), 100) : null}
-          ${m.kind === 'frappe' ? html`<span class="f wide"><span>${t('ed.domains')}</span><span class="row">${['surface', 'terre'].map((k) => html`<label class="ck"><input type="checkbox" checked=${(m.domains || []).includes(k)} onChange=${(e) => change((x) => { const l = new Set(x.mission[i].domains || []); if (e.target.checked) l.add(k); else l.delete(k); x.mission[i].domains = [...l]; })} />${t(`ed.dom_${k}`)}</label>`)}</span></span>` : null}
+          ${m.kind === 'frappe' ? html`<span class="f wide" title=${t('ed.strike_domains_hint')}><span>${t('ed.domains')}</span><span class="row">${DOMS.map((k) => html`<label class="ck"><input type="checkbox" checked=${(m.domains || []).includes(k)} onChange=${(e) => change((x) => { const l = new Set(x.mission[i].domains || []); if (e.target.checked) l.add(k); else l.delete(k); x.mission[i].domains = [...l]; })} />${t(`ed.dom_${k}`)}</label>`)}</span></span>` : null}
+          ${MIS_AIR.includes(m.kind) || m.kind === 'reconnaissance' || (m.waypoints || []).length ? edWaypoints(m, i, change, pick) : null}
           ${m.kind === 'freinage' ? posBtn(`mission:${i}:fallback`, m.fallback ? m.fallback.lat : null, m.fallback ? m.fallback.lon : null, 'zone', 'ed.fallback') : null}
           <span class="f wide"><span>${t('ed.units')}</span><span class="row wrap">${unitLabels(d, sideOf(m.side)).map((n) => html`<label class="ck"><input type="checkbox" checked=${(m.units || []).includes(n)} onChange=${(e) => change((x) => { const l = new Set(x.mission[i].units || []); if (e.target.checked) l.add(n); else l.delete(n); x.mission[i].units = [...l]; })} />${n}</label>`)}</span></span>
           ${nbr('ed.delay', m.delay_min || null, (v) => change((x) => { if (v > 0) x.mission[i].delay_min = v; else delete x.mission[i].delay_min; }))}
@@ -2342,18 +2487,61 @@ function Editor() {
     const setAi = (side, f) => change((x) => {
       x.ai ||= [];
       let a = x.ai.find((y) => sideOf(y.side) === side);
-      if (!a) { a = { side: side ? 'red' : 'blue', doctrine: side ? 'russie' : 'otan', profile: 'prudent', difficulty: 'veteran', intel: [] }; x.ai.push(a); }
+      // Point 27.50: a side given back to the AI gets the settings it had (intelligence included).
+      if (!a) { a = EDAI_STASH[side] ? structuredClone(EDAI_STASH[side]) : { side: side ? 'red' : 'blue', doctrine: side ? 'russie' : 'otan', profile: 'prudent', difficulty: 'veteran', intel: [] }; x.ai.push(a); }
       f(a, x);
     });
-    const cmd = (d.command || [])[0] || {};
-    body = html`${[0, 1].map((side) => { const a = aiOf(side); return html`<div class="lab sect">${t(side ? 'side.red' : 'side.blue')}</div><div class="grid">
-        ${sel('ed.commander', a ? 'ai' : 'player', [['player', t(side ? 'ed.scripted' : 'ed.player')], ['ai', t('ed.ai')]], (v) => (v === 'ai' ? setAi(side, () => {}) : change((x) => { x.ai = (x.ai || []).filter((y) => sideOf(y.side) !== side); })))}
+    const toPlayer = (side) => {
+      const a = aiOf(side);
+      const n = a ? (a.intel || []).length : 0;
+      if (n && !window.confirm(t('ed.ai_drop_confirm', n))) return;
+      if (a) EDAI_STASH[side] = structuredClone(a);
+      change((x) => { x.ai = (x.ai || []).filter((y) => sideOf(y.side) !== side); if (!x.ai.length) delete x.ai; });
+    };
+    // Point 27.49: the order delays are one setting of the scenario, kept on the [[command]] line
+    // that already has them (else on the first line, else on a line of the player's side); a line
+    // left with nothing but its side is removed.
+    const cmdOf = (side) => (d.command || []).find((c) => sideOf(c.side) === side) || {};
+    const delays = ((d.command || []).find((c) => c.delays) || {}).delays || 'none';
+    const tidy = (x) => { x.command = (x.command || []).filter((c) => c.post || c.delays || c.reflexes != null); if (!x.command.length) delete x.command; };
+    const setDelays = (v) => change((x) => {
+      const list = (x.command ||= []);
+      const holder = list.find((c) => c.delays) || list[0];
+      for (const c of list) delete c.delays;
+      if (v && v !== 'none') {
+        if (holder) holder.delays = v;
+        else { const side = (x.ai || []).some((a) => sideOf(a.side) === 0) ? 'red' : 'blue'; list.push({ side, delays: v }); }
+      }
+      tidy(x);
+    });
+    // Point 27.48: command post and tactical reflexes of each side.
+    const setCmd = (side, k, v) => change((x) => {
+      const list = (x.command ||= []);
+      let c = list.find((y) => sideOf(y.side) === side);
+      if (!c) { c = { side: side ? 'red' : 'blue' }; list.push(c); }
+      if (v == null || v === '') delete c[k]; else c[k] = v;
+      tidy(x);
+    });
+    // Point 27.48: the AI's initial intelligence on the enemy ([[ai.intel]]): estimated groups.
+    const intelRows = (side, a) => html`<div class="lab sect wide">${t('ed.intel')}<button class="mini" onClick=${() => setAi(side, (y) => { (y.intel ||= []).push({ lat: null, lon: null, domain: 'surface', count: 1, error_km: 10 }); })}>${t('ed.add')}</button></div>
+      ${(a.intel || []).length ? a.intel.map((g, k) => html`<span class="f wide"><span>${t('ed.intel_group', k + 1)}</span><span class="row wrap">
+        <button onClick=${() => pick(`intel:${side}_${k}:pos`, 'point')}>${t('ed.pick')}</button><small>${g.lat != null ? `${fmtNum(g.lat, 3)}° ${fmtNum(g.lon, 3)}°` : t('ed.none')}</small>
+        <select value=${g.domain || 'surface'} onChange=${(e) => setAi(side, (y) => { y.intel[k].domain = e.target.value; })}>${DOMS.map((x) => html`<option value=${x}>${t(`ed.dom_${x}`)}</option>`)}</select>
+        <input type="number" min="1" step="1" title=${t('ed.intel_count')} value=${g.count ?? 1} onChange=${(e) => setAi(side, (y) => { y.intel[k].count = Math.max(1, Math.round(Number(e.target.value) || 1)); })} />
+        <input type="number" min="0" step="1" title=${t('ed.intel_error')} value=${g.error_km ?? 10} onChange=${(e) => setAi(side, (y) => { y.intel[k].error_km = Math.max(0, Number(e.target.value) || 0); })} />
+        <button class="del" title=${t('ed.delete')} onClick=${() => setAi(side, (y) => { y.intel.splice(k, 1); })}>✕</button></span></span>`) : html`<p class="note wide">${t('ed.intel_none')}</p>`}`;
+    body = html`${[0, 1].map((side) => { const a = aiOf(side); const c = cmdOf(side); return html`<div class="lab sect">${t(side ? 'side.red' : 'side.blue')}</div><div class="grid">
+        ${sel('ed.commander', a ? 'ai' : 'player', [['player', t(side ? 'ed.scripted' : 'ed.player')], ['ai', t('ed.ai')]], (v) => (v === 'ai' ? setAi(side, () => {}) : toPlayer(side)))}
         ${a ? sel('ed.doctrine', a.doctrine, [['otan', 'OTAN'], ['russie', t('ed.russia')]], (v) => setAi(side, (y) => { y.doctrine = v; })) : null}
         ${a ? sel('ed.profile', a.profile || 'prudent', [['prudent', t('ed.prof_prudent')], ['agressif', t('ed.prof_agressif')], ['methodique', t('ed.prof_methodique')], ['opportuniste', t('ed.prof_opportuniste')]], (v) => setAi(side, (y) => { y.profile = v; })) : null}
         ${a ? sel('ed.difficulty', a.difficulty || 'veteran', [['recrue', t('ed.diff_recrue')], ['veteran', t('ed.diff_veteran')], ['expert', t('ed.diff_expert')]], (v) => setAi(side, (y) => { y.difficulty = v; })) : null}
+        ${sel('ed.post', c.post || '', [['', t('ed.post_none')], ...(c.post && !unitLabels(d, side).includes(c.post) ? [[c.post, `${c.post} ?`]] : []), ...unitLabels(d, side).map((n) => [n, n])], (v) => setCmd(side, 'post', v))}
+        <label class="f" title=${t('ed.reflexes_hint')}><span>${t('ed.reflexes')}</span><select value=${triVal(c.reflexes)} onChange=${(e) => setCmd(side, 'reflexes', e.target.value === '' ? null : e.target.value === 'true')}>
+          <option value="">${t('tac.default_on')}</option><option value="true">${t('tac.on')}</option><option value="false">${t('tac.off')}</option></select></label>
+        ${a ? intelRows(side, a) : null}
       </div>`; })}
       <div class="lab sect">${t('ed.orders')}</div><div class="grid">
-        ${sel('opt.delays', cmd.delays || 'none', [['none', t('opt.delays_none')], ['simplified', t('opt.delays_simplified')], ['realistic', t('opt.delays_realistic')]], (v) => change((x) => { x.command ||= []; if (!x.command.length) x.command.push({ side: 'blue' }); x.command[0].delays = v; }))}
+        ${sel('opt.delays', delays, [['none', t('opt.delays_none')], ['simplified', t('opt.delays_simplified')], ['realistic', t('opt.delays_realistic')]], setDelays)}
       </div><p class="note">${t('ed.command_note')}</p>
       ${edSideAirLog(d, change)}`;
   } else {
@@ -2370,7 +2558,8 @@ function Editor() {
       <div class="tools"><button onClick=${() => { load(null); setWizard(true); }}>${t('wiz.open')}</button><button onClick=${() => load(null)}>${t('ed.new_blank')}</button>
         <select onChange=${(e) => { if (e.target.value) load(e.target.value); e.target.value = ''; }}><option value="">${t('ed.open_choose')}</option>
           ${scen ? scen.entries.filter((e) => e.builtin).map((e) => html`<option value=${e.id}>${t('ed.copy_of', e.summary ? e.summary.name : e.id)}</option>`) : null}
-          ${files.map((e) => html`<option value=${e.id}>${e.file}</option>`)}</select></div>`;
+          ${files.map((e) => html`<option value=${e.id}>${e.file}</option>`)}</select></div>
+      <${EdSections} d=${d} change=${change} />`;
   }
   // Lot ED3: live checks (the editor's own, then the engine's), a badge per tab, the list on demand.
   const issues = edLint(d);
@@ -2657,18 +2846,21 @@ async function formationCard(el) {
   const s = ST.ui, group = s.formation == null;
   const fm = group ? { name: t('card.group', s.selected.length), echelon: 'card.selection', side: 0, units: s.selected, group: true } : ST.formations.get(s.formation);
   if (!fm) { el.innerHTML = `<div class="empty">${t('card.no_selection')}</div>`; return; }
-  const brief = new Map((await invoke('sim_brief', { ids: fm.units })).map((b) => [b.id, b]));
+  // Point 27.52: an enemy formation counts what the player's side saw destroyed, not the truth
+  // (except in Ares mode).
+  const brief = new Map((await invoke('sim_brief', { ids: fm.units, god: !!ST.ui.ares })).map((b) => [b.id, b]));
   const by = new Map();
-  let alive = 0, moving = 0;
+  let alive = 0, moving = 0, estimated = false;
   for (const id of fm.units) {
     const u = brief.get(id), m = ST.meta.get(id), k = m ? m.platform : '?';
-    const r = by.get(k) || { n: 0, alive: 0 };
+    const r = by.get(k) || { n: 0, alive: 0, hurt: 0 };
     r.n += 1;
+    if (u && u.seen) { estimated = true; if (u.seen === 'damaged' || u.seen === 'hit') r.hurt += 1; }
     if (u && u.alive) { r.alive += 1; alive += 1; if (u.spd > 1) moving += 1; }
     by.set(k, r);
   }
   const own = fm.side === 0;
-  let list = [...by].map(([k, r]) => `<li class="${r.alive ? 'on' : 'off'}">${esc(k)} <i>${r.alive}/${r.n}</i></li>`).join('');
+  let list = [...by].map(([k, r]) => `<li class="${r.alive ? 'on' : 'off'}">${esc(k)} <i>${r.alive}/${r.n}${r.hurt ? ` · ${t('card.seen_hit_n', r.hurt)}` : ''}</i></li>`).join('');
   // The choice in force stays lit (P, 21/11/2026): "on" when every living unit has it, "part"
   // when only some have it.
   let rows = [];
@@ -2685,10 +2877,11 @@ async function formationCard(el) {
   const orders = own ? `<div class="ctl"><div class="lab">${t('card.roe')}</div><div class="seg">${ROE_BUTTONS.map(([k, key, b]) => `<button data-froe="${k}" class="${share((r) => r.roe === key)}">${t(b)}</button>`).join('')}</div>`
     + `<div class="seg"><button data-fstop="1">${t('btn.stop')}</button><button data-fsmoke="1">${t('btn.smoke')}</button></div>`
     + (ground.length ? `<div class="lab">${t('card.route')}</div><div class="seg"><button data-froads="on" class="${roadShare(false)}">${t('btn.roads')}</button><button data-froads="off" class="${roadShare(true)}">${t('btn.off_road')}</button></div>` : '') + '</div>'
-    + `<div class="hint">${t('card.hint_send')}</div>` : '';
+    + `<div class="hint">${moveHint('card')}</div>` : '';
   el.innerHTML = ident(fm.name, t(fm.echelon), fm.side) + orders + (own ? groupConduct(fm, rows) : '')
-    + `<table><tr><th>${t('card.vehicles')}</th><td>${alive} / ${fm.units.length}${moving ? ` · ${t('card.moving', moving)}` : ''}</td></tr>`
-    + `<tr><th>${t('card.composition')}</th><td><ul class="sensors">${list}</ul></td></tr></table>`;
+    + `<table><tr><th>${t(estimated ? 'card.vehicles_seen' : 'card.vehicles')}</th><td>${alive} / ${fm.units.length}${moving ? ` · ${t('card.moving', moving)}` : ''}</td></tr>`
+    + `<tr><th>${t('card.composition')}</th><td><ul class="sensors">${list}</ul></td></tr></table>`
+    + (estimated ? `<div class="note">${t('card.vehicles_seen_note')}</div>` : '');
 }
 
 /** Conduct of a group or a formation (P, 21/11/2026): speed of the slowest unit, heading,
@@ -2788,19 +2981,26 @@ function ident(name, kind, s, thumb = '') {
   return `<div class="ident corners">${thumb || `<span class="sym s${s}"></span>`}<div><b>${esc(name)}</b><small>${esc(kind)}</small></div><span class="sidelab s${s}">${side(s)}</span></div>`;
 }
 
-function vehicleRows(v, own, row) {
+/** Rows of a combat vehicle. Point 27.52 (rule 14.30): `seen` (an enemy, not in Ares mode) keeps
+ *  only what is published of its type — armour, protections by kind, sights, crew size, weapons —
+ *  and none of its state (crew lost, hits, damage, rounds, bricks, charges, smoke left): the
+ *  damage its side saw is shown below the card. */
+function vehicleRows(v, own, row, seen = false) {
   const F = ['face.s.hull_front', 'face.s.hull_side', 'face.s.hull_rear', 'face.s.turret_front', 'face.s.turret_side', 'face.s.turret_rear', 'face.roof'];
   const pl = (n, one, many) => t(n > 1 ? many : one, n);
   row(t('card.class'), v.class);
   const cells = F.map((f, i) => `<tr><td>${t(f)}</td><td>${v.ke[i]}</td><td>${v.ce[i]}</td></tr>`).join('');
   row(t('card.armour'), `<table class="armour"><tr><td></td><td>${t('round.sabot')}</td><td>${t('card.heat_s')}</td></tr>${cells}</table><i class="unit">${t('card.rha')}</i>`);
-  if (v.era) row(t('card.era'), `${esc(v.era)} · ${t('card.bricks', v.bricks)}${v.era_in_armour ? ` ${t('card.era_included')}` : ''}`);
-  if (v.aps) row(t('card.aps'), `${v.aps} · ${pl(v.aps_shots, 'card.charge', 'card.charges')}`);
-  row(t('card.smoke'), `${pl(v.smoke, 'card.salvo', 'card.salvos')}${own && v.smoke > 0 ? ` <button class="mini" data-smoke="1">${t('btn.fire')}</button>` : ''}`);
+  if (v.era) row(t('card.era'), `${esc(v.era)}${seen ? '' : ` · ${t('card.bricks', v.bricks)}`}${v.era_in_armour ? ` ${t('card.era_included')}` : ''}`);
+  if (v.aps) row(t('card.aps'), seen ? esc(v.aps) : `${v.aps} · ${pl(v.aps_shots, 'card.charge', 'card.charges')}`);
+  if (!seen) row(t('card.smoke'), `${pl(v.smoke, 'card.salvo', 'card.salvos')}${own && v.smoke > 0 ? ` <button class="mini" data-smoke="1">${t('btn.fire')}</button>` : ''}`);
   row(t('card.fire_control'), `${esc(v.sights)} · ${t('card.quality', v.fire_control)}`);
-  row(t('card.crew'), `${v.crew - Math.min(v.crew, v.crew_lost)} / ${v.crew}`);
-  if (v.damage.length || v.hits) row(t('card.state'), `${pl(v.hits, 'card.hit', 'card.hits')}${v.damage.length ? ' · ' + v.damage.map(esc).join(' · ') : ''}`);
-  if (v.guns.length) {
+  row(t('card.crew'), seen ? String(v.crew) : `${v.crew - Math.min(v.crew, v.crew_lost)} / ${v.crew}`);
+  if (!seen && (v.damage.length || v.hits)) row(t('card.state'), `${pl(v.hits, 'card.hit', 'card.hits')}${v.damage.length ? ' · ' + v.damage.map(esc).join(' · ') : ''}`);
+  if (v.guns.length && seen) {
+    const seenG = new Set();
+    row(t('card.direct_fire'), `<ul class="sensors weapons">${v.guns.filter((g) => !seenG.has(g.name) && seenG.add(g.name)).map((g) => `<li class="on" title="${esc(t(g.kind))} · ${fmtNum(g.range_km, 1)} km">${esc(g.name)} <i>${esc(t(g.kind))}</i></li>`).join('')}</ul>`);
+  } else if (v.guns.length) {
     const rounds = (g) => g.kind === 'dw.atgm' ? t('card.missiles', g.he + g.ap + g.heat + g.sabot)
       : [[g.sabot, 'card.sabot_s'], [g.ap, 'card.ap_s'], [g.heat, 'card.heat_s'], [g.he, 'card.he_s']].filter(([n]) => n > 0).map(([n, k]) => `${n} ${t(k)}`).join(' · ') || t('card.empty');
     row(t('card.direct_fire'), `<ul class="sensors weapons">${v.guns.map((g) => `<li class="${g.ready ? 'on' : 'off'}" title="${esc(t(g.kind))} · ${fmtNum(g.range_km, 1)} km">${esc(g.name)} <i>${rounds(g)}</i></li>`).join('')}</ul>`);
@@ -2830,6 +3030,35 @@ async function satCard(el, i) {
   setCard(el, ident(c.name, c.system_name, c.side === 1 ? 1 : 0, ph.thumb), ph.figure, `<table>${rows.join('')}</table>`
     + `<div class="lab">${t(c.above ? 'sat.above' : 'sat.next')}</div>${passes ? `<ul class="sensors">${passes}</ul>` : `<div class="empty">${t('sat.no_pass')}</div>`}`
     + `<div class="note">${t('sat.note')}</div>`);
+}
+
+/** Point 27.62: card of an air base, readable during the simulation: installations in action
+ *  (runways, fuel tanks, ammunition depots, shelters and hangars), munition stock, aircraft based
+ *  there (on the ground, in a shelter, in the air, lost), each one selectable. The engine keeps no
+ *  fuel stock: refuelling works while a fuel tank of the base is in action (or the base has none). */
+async function baseCard(el, i) {
+  const list = await invoke('sim_bases', { god: !!ST.ui.ares });
+  const b = list.find((x) => x.index === i);
+  CARD.last = null;
+  if (!b) { el.innerHTML = `<div class="empty">${t('base.unknown')}</div>`; return; }
+  const rows = [];
+  const row = (k, v) => rows.push(`<tr><th>${k}</th><td>${v}</td></tr>`);
+  const inst = (n, open, none) => (n[1] ? `<span class="${n[0] < n[1] ? 'warn' : ''}">${t('base.in_action', n[0], n[1])}</span>` : esc(t(none || 'base.none_modelled')))
+    + (n[1] && !n[0] && open ? ` · <span class="warn">${esc(t(open))}</span>` : '');
+  row(t('card.position'), `${fmtNum(b.lat, 3)}° N ${fmtNum(b.lon, 3)}° E`);
+  row(t('base.runways'), inst(b.runways, 'base.closed'));
+  row(t('base.fuel'), inst(b.fuel, 'base.no_refuel', 'base.fuel_free'));
+  row(t('base.depots'), inst(b.depots, 'base.no_rearm', 'base.depot_free'));
+  row(t('base.shelters'), inst(b.shelters));
+  const stock = b.stock.length ? `<ul class="sensors weapons">${b.stock.map((x) => `<li class="on">${esc(x.name)} <i>${n0(x.count)}</i></li>`).join('')}</ul>` : esc(t('base.no_stock'));
+  row(t('base.stock'), stock);
+  const order = { air: 0, ground: 1, shelter: 2, lost: 3 };
+  const ac = b.aircraft.slice().sort((x, y) => order[x.state] - order[y.state] || x.name.localeCompare(y.name));
+  const count = (k) => ac.filter((x) => x.state === k).length;
+  const sum = ['air', 'ground', 'shelter', 'lost'].filter((k) => count(k)).map((k) => t(`base.ac_${k}`, count(k))).join(' · ');
+  row(t('base.aircraft'), ac.length ? `${sum}<ul class="sensors">${ac.map((x) => `<li class="${x.state === 'lost' ? 'off' : 'on'}">${x.state === 'lost' ? esc(x.name) : `<button class="mini" data-selunit="${x.id}">${esc(x.name)}</button>`} <i>${esc(x.platform)} · ${esc(t(`base.state_${x.state}`))}</i></li>`).join('')}</ul>` : esc(t('base.no_aircraft')));
+  const s = b.side == null ? 2 : b.side;
+  setCard(el, ident(b.name, t('base.kind'), s === 2 ? 0 : s), '', `<table>${rows.join('')}</table><div class="note">${t('base.note')}</div>`);
 }
 
 /** Damage of an enemy contact as the player's side saw it (decision of P, 02/12/2026): the level
@@ -2882,7 +3111,7 @@ async function contactCard(el, cid) {
     const means = u.comms.means.filter((x) => x.role !== 'means.weapon_link').map((x) => `<li class="on">${dbLink(x.name, x.key)} <i>${esc(t(x.role))}</i></li>`).join('');
     if (means) row(t('card.comms'), `<ul class="sensors">${means}</ul>`);
   }
-  if (u.vehicle) vehicleRows(u.vehicle, false, row);
+  if (u.vehicle) vehicleRows(u.vehicle, false, row, !ST.ui.ares);
   if (CARD.sliding) return;
   const ph = photo(u.platform_key);
   const m = ST.meta.get(c.unit);
@@ -2900,6 +3129,8 @@ async function refreshCard() {
     if (s.contact != null && !s.selected.length) { await contactCard(el, s.contact); return; }
     // Lot P11.3 bis: a satellite chosen on the map or in the Space window.
     if (s.sat != null && !s.selected.length) { await satCard(el, s.sat); return; }
+    // Point 27.62: an air base chosen on the map.
+    if (s.base != null && !s.selected.length) { await baseCard(el, s.base); return; }
     const id = s.selected.length ? s.selected[0] : null;
     if (id == null) { el.innerHTML = `<div class="empty">${t('card.select_unit')}</div>`; CARD.last = null; return; }
     const u = await invoke('sim_unit', { id });

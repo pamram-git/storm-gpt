@@ -20,6 +20,10 @@ const LEGEND = {
     ['lg.ai_zone', 'ai_zones', 'dash', null],
     ['lg.net', 'nets', 'line', null],
     ['lg.net_voice', 'nets_voice', 'dash', null],
+    // Point 27.59: the circles of the networks layer (net_pts, property k).
+    ['lg.net_root', 'net_pts', 'ring', () => TAC().netRoot, 'root'],
+    ['lg.net_iso', 'net_pts', 'ring', () => TAC().netCut, 'iso'],
+    ['lg.net_jam', 'net_pts', 'ring', () => TAC().netJam, 'jam'],
     ['lg.gnss', 'gnss_zones', 'fill', null],
     ['lg.gnss_cell', 'gnss_cells', 'fill', null],
     ['lg.sat_track', 'sat_tracks', 'dash', null],
@@ -61,6 +65,7 @@ const LEGEND = {
   swatch(kind, c) {
     const col = escHtml(String(c));
     if (kind === 'fill') return `<svg width="22" height="12"><rect x="1" y="1" width="20" height="10" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="1"/></svg>`;
+    if (kind === 'ring') return `<svg width="22" height="12"><circle cx="11" cy="6" r="4.5" fill="none" stroke="${col}" stroke-width="1.4"/></svg>`;
     if (kind === 'dot') return `<svg width="22" height="12"><circle cx="11" cy="6" r="3.5" fill="${col}" stroke="rgba(0,0,0,.6)"/></svg>`;
     return `<svg width="22" height="12"><line x1="1" y1="6" x2="21" y2="6" stroke="${col}" stroke-width="1.6"${kind === 'dash' ? ' stroke-dasharray="4 3"' : kind === 'dashdot' ? ' stroke-dasharray="6 2 1.5 2"' : kind === 'dotted' ? ' stroke-dasharray="0.3 3" stroke-linecap="round"' : ''}/></svg>`;
   },
@@ -83,12 +88,12 @@ const LEGEND = {
       `<div class="lg-sides"><span>${this.swatch('dot', tac.own)}${escHtml(t('lg.friend'))}</span><span>${this.swatch('dot', tac.foe)}${escHtml(t('lg.hostile'))}</span>`
         + `<span>${this.swatch('dot', getComputedStyle(document.body).getPropertyValue('--un').trim() || '#c7a458')}${escHtml(t('lg.unknown'))}</span></div>`,
     ];
-    for (const [key, layer, kind, fixed] of this.ENTRIES) {
+    for (const [key, layer, kind, fixed, k] of this.ENTRIES) {
       let l;
       try { l = map.getLayer(layer); } catch { l = null; }
       if (!l || map.getLayoutProperty(layer, 'visibility') === 'none') continue;
       let n = 0;
-      try { n = map.queryRenderedFeatures({ layers: [layer] }).length; } catch { n = 0; }
+      try { n = map.queryRenderedFeatures({ layers: [layer] }).filter((f) => k == null || f.properties.k === k).length; } catch { n = 0; }
       if (!n) continue;
       const cs = this.colours(map, layer, fixed);
       rows.push(`<div>${cs.map((c) => this.swatch(kind, c)).join('')} ${escHtml(t(key))}</div>`);

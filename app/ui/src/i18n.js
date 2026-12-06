@@ -189,6 +189,15 @@ const KEYS = {
   },
 };
 
+/** Point 27.54: how to send the selection, as the Options set it: a plain click when « Move by
+ *  plain click » is on, else the « Go to » key then a click, or the radial menu (left button held). */
+function moveHint(key) {
+  const on = OPTS.read('clickmove', '0') === '1';
+  const k = KEYS.label(KEYS.map()['act:goto'] || '') || t('key.insert');
+  if (key === 'card') return on ? t('card.hint_send') : t('card.hint_send_nomove', k);
+  return on ? t('sel.hint') : t('sel.hint_nomove', k);
+}
+
 // ---- Diagnostic log (P, 21/11/2026): errors of every window go to the session log file --------
 function diagLog(level, text) {
   const tauri = window.__TAURI__;

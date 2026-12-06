@@ -93,13 +93,37 @@ function edSelOthers(sel) {
 function edDeleteOthers(data, sel) {
   for (const [arr, i] of edSelOthers(sel).sort((a, b) => b[1] - a[1])) if (data[arr]) data[arr].splice(i, 1);
 }
-function edDelete(data, idx) {
-  const gone = new Set(idx.map((i) => data.unit[i] && data.unit[i].name));
-  data.unit = (data.unit || []).filter((_, i) => !idx.includes(i));
-  // A name still used by another unit (an alias of a formation, say) stays referenced.
-  for (const u of data.unit) gone.delete(u.name);
+/** Labels a unit line gives its units in missions and objectives: its name, or "Name 1",
+ *  "Name 2"… when its count is above one (point 27.33). */
+function edLabelsOf(u) {
+  if (!u || !u.name) return [];
+  const n = u.count || 1;
+  return n > 1 ? Array.from({ length: n }, (_, k) => `${u.name} ${k + 1}`) : [u.name];
+}
+/** Takes off missions and objectives the labels no unit line gives any more (after a deletion,
+ *  a rename or a smaller count). Only the labels in `gone` are looked at. */
+function edDropLabels(data, gone) {
+  // A label still given by another unit (an alias of a formation, say) stays referenced.
+  for (const u of data.unit || []) for (const l of edLabelsOf(u)) gone.delete(l);
+  if (!gone.size) return;
   for (const m of data.mission || []) if (m.units) m.units = m.units.filter((n) => !gone.has(n));
   for (const o of data.objective || []) if (o.units) o.units = o.units.filter((n) => !gone.has(n));
+}
+/** A unit line renamed or recounted: its labels in missions and objectives follow ("Name" becomes
+ *  "Name 1" when the count goes above one, "Name 3" goes when the count falls to two). */
+function edRelabel(data, before, after) {
+  const a = edLabelsOf(before), b = edLabelsOf(after);
+  const map = new Map(a.map((l, k) => [l, k < b.length ? b[k] : null]));
+  const fix = (list) => [...new Set(list.map((n) => (map.has(n) ? map.get(n) : n)).filter((n) => n != null))];
+  // Labels given by another line are left alone.
+  for (const u of data.unit || []) if (u !== after) for (const l of edLabelsOf(u)) map.delete(l);
+  for (const m of data.mission || []) if (m.units) m.units = fix(m.units);
+  for (const o of data.objective || []) if (o.units) o.units = fix(o.units);
+}
+function edDelete(data, idx) {
+  const gone = new Set(idx.flatMap((i) => edLabelsOf(data.unit[i])));
+  data.unit = (data.unit || []).filter((_, i) => !idx.includes(i));
+  edDropLabels(data, gone);
 }
 
 /** Moves the selected units so that their centre comes to (lat, lon); destinations follow. */
@@ -141,4 +165,4 @@ const EDKEYS = { fn: null };
 /** What the next click on the map pastes: the clipboard or a template. */
 const EDPASTE = { what: null };
 
-if (typeof module !== 'undefined') module.exports = { EDHIST, edHistPush, edHistReset, edGroupOf, edUniqueName, edPack, edUnpack, edDuplicate, edDelete, edDeleteOthers, edSelOthers, edMoveTo, edShift, edCentre };
+if (typeof module !== 'undefined') module.exports = { edRelabel, edLabelsOf, edDropLabels, EDHIST, edHistPush, edHistReset, edGroupOf, edUniqueName, edPack, edUnpack, edDuplicate, edDelete, edDeleteOthers, edSelOthers, edMoveTo, edShift, edCentre };
