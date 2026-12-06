@@ -72,7 +72,7 @@ fn main() {
         Some("report") if args.len() == 3 => load(&args[2]).map(|b| println!("{}", report::markdown(&b))),
         Some("show") if args.len() == 4 => load(&args[2]).map(|b| print!("{}", report::show(&b, &args[3]))),
         Some("symbols") if args.len() == 3 => load(&args[2]).map(|b| for p in &b.platforms {
-            println!("{}\t{:?}\t{}\t{}\t{}\t{}", p.key, p.domain, p.class, p.type_code.unwrap_or(0), storm_data::app6::sidc(p, false), p.name);
+            println!("{}\t{:?}\t{}\t{}\t{}", p.key, p.domain, p.class, storm_data::app6::sidc(p, false), p.name);
         }),
         Some("missing") if args.len() == 3 => load(&args[2]).map(|b| {
             for p in b.platforms.iter().filter(|p| p.domain != storm_data::Domain::Facility && (p.propulsion.is_none() || p.fuel.is_none())) {

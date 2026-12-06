@@ -165,7 +165,6 @@ pub fn show(b: &Base, needle: &str) -> String {
                 o += &format!("  dotation : monture {} — {} : explosif {}, perforant {}, charge creuse {}, flèche {}\n", a.mount, name, a.he, a.ap, a.heat, a.sabot);
             }
         }
-        if let Some(g) = &p.running_gear { o += &format!("  train de roulement : {:?} — {:?}, {}\n", g.value, g.confidence, src_fr(&g.source)); }
         if let Some(sg) = &p.signatures {
             let km = |a: &Option<Aspects>| a.map(|a| format!("{:.1}/{:.1}/{:.1}/{:.1} km", a.front / 1000.0, a.side / 1000.0, a.rear / 1000.0, a.top / 1000.0)).unwrap_or("—".into());
             o += &format!("  signatures : visuel détection {} classif. {} ; IR détection {} classif. {}\n", km(&sg.value.visual_detection), km(&sg.value.visual_classification), km(&sg.value.ir_detection), km(&sg.value.ir_classification));
@@ -182,49 +181,16 @@ pub fn show(b: &Base, needle: &str) -> String {
             if let Some(sn) = &d.sonar { extra += &format!(" ; sonar SL {:.0} dB, DI {:.0} dB, RD {:.0}/{:.0} dB", sn.source_level_db, sn.directivity_db, sn.recognition_active_db, sn.recognition_passive_db); }
             o += &format!("  capteur : {} [type {}, rôle {}] portée {}, balayage {:.0} s{}\n", c.name, d.type_code, d.role, rng, d.scan_interval, extra);
         }
-        if let Some(x) = &p.protection {
-            let z: Vec<String> = x.value.armour.iter().map(|(k, v)| format!("{k:?} {:.0} mm", v.1 * 1000.0)).collect();
-            o += &format!("  protection : {:.0} points de dégâts{}{}\n", x.value.damage_points,
-                if z.is_empty() { String::new() } else { format!(", blindage {}", z.join(", ")) },
-                x.value.agility.map(|a| format!(", agilité {a:.1}")).unwrap_or_default());
-        }
-        if let Some(a) = &p.arms {
-            let short = |k: &str| b.weapons.iter().find(|w| w.key == k).map(|w| w.name.clone()).unwrap_or_else(|| k.to_string());
-            let loads = |v: &[Load]| v.iter().map(|l| format!("{} {}/{} ({:.0} s)", short(&l.weapon), l.default, l.max, l.cycle)).collect::<Vec<_>>().join(" ; ");
-            for m in &a.value.mounts {
-                o += &format!("  monture : {} — {} prêts, {:.0} s/coup, réserve {} ({:.0} s), arcs {:016b}, PD {:.0}, blindage {:.0} mm : {}{}\n", m.name, m.capacity, m.cycle,
-                    m.reserve, m.reload, m.arcs.reverse_bits(), m.damage_points, m.armour * 1000.0, loads(&m.weapons),
-                    if m.directors.is_empty() { String::new() } else { format!(" ; conduites possibles {}", m.directors.len()) });
-            }
-            for g in &a.value.magazines { o += &format!("  soute : {} — {} coups, {:.0} s/transfert : {}\n", g.name, g.capacity, g.cycle, loads(&g.weapons)); }
-            if !a.value.loadouts.is_empty() {
-                o += &format!("  emports : {} (ex. {} : {})\n", a.value.loadouts.len(), a.value.loadouts[0].name, loads(&a.value.loadouts[0].weapons));
-            }
-        }
         o += &format!("  capteurs {}, armes {}\n\n", p.sensors.len(), p.weapons.len());
     }
     for w in b.weapons.iter().filter(|w| w.name.to_lowercase().contains(&n)) {
-        let Some(t) = &w.detail else { continue };
-        let x = &t.value;
-        let nm = |m: f64| m / 1852.0;
-        o += &format!("{} [{}] — type {} — {:.0} kg, {:.2} × {:.2} m\n", w.name, w.key, x.type_code, w.mass.as_ref().map(|m| m.value).unwrap_or(0.0), x.length, x.diameter);
-        for (k, d) in TARGET_DOMAINS.iter().enumerate() {
-            if x.range[k].max > 0.0 { o += &format!("  {d:<10} portée {:.1}–{:.1} km ({:.0} nq), PoK {:.0} %\n", x.range[k].min / 1000.0, x.range[k].max / 1000.0, nm(x.range[k].max), x.pok[k] * 100.0); }
+        o += &format!("{} [{}] — {} — {:.0} kg\n", w.name, w.key, w.kind, w.mass.as_ref().map(|m| m.value).unwrap_or(0.0));
+        if let Some(x) = b.weapon_physics.get(&w.key) {
+            o += &format!("  physique : {:?}, guidage {:?}, portée {}, vitesse {}, charge explosive {}\n", x.class, x.guidance,
+                x.range_max.as_ref().map(|r| format!("{:.1} km", r.value / 1000.0)).unwrap_or("—".into()),
+                x.speed.as_ref().map(|s| format!("{:.0} m/s", s.value)).unwrap_or("—".into()),
+                x.explosive_mass.as_ref().map(|m| format!("{:.1} kg", m.value)).unwrap_or("—".into()));
         }
-        o += &format!("  croisière {:.0} m sol / {:.0} m mer, montée {:.0} m/s, tir {:.0}–{:.0} nd, cible ≤ {:.0} nd, CEP {:.0} m, combustion {}\n", x.cruise_agl, x.cruise_asl,
-            x.climb_rate, x.launch_speed.min * 3600.0 / 1852.0, x.launch_speed.max * 3600.0 / 1852.0, x.target_speed.max * 3600.0 / 1852.0, x.cep_surface,
-            x.burnout_time.map(|v| format!("{v:.0} s")).unwrap_or("—".into()));
-        for e in &x.propulsion {
-            let sp: Vec<String> = e.performance.iter().map(|r| format!("{:.0}–{:.0} m : {:.0} nd", r.alt_min, r.alt_max, r.speed * 3600.0 / 1852.0)).collect();
-            o += &format!("  propulsion {} [{:?}] {}\n", e.name, e.kind, sp.join(", "));
-        }
-        for s in &x.seekers {
-            let c = b.sensors.iter().find(|c| c.key == s.sensor);
-            o += &format!("  autodirecteur {} portée {}\n", c.map(|c| c.name.as_str()).unwrap_or(&s.sensor), c.and_then(|c| c.range_max.as_ref()).map(|r| format!("{:.1} km", r.value / 1000.0)).unwrap_or("—".into()));
-        }
-        for h in &x.warheads { o += &format!("  charge {} — type {}, {:.0} kg d'explosif, {:.0} PD\n", h.name, h.type_code, h.explosive_mass, h.damage_points); }
-        if let Some(r) = x.rcs { o += &format!("  SER avant {:.3} m², flanc {:.3} m²\n", r.front, r.side); }
-        for h in x.warheads.iter().filter_map(|h| h.payload.as_deref()) { o += &format!("  libère {h}\n"); }
         if let Some(p) = &w.published {
             let v = &p.value;
             o += &format!("  publié : portée {:.0} km ({}){}{}, vitesse max. {}, combustion {}, masse {}, charge {} — {:?}, {}\n", v.range / 1000.0,
@@ -234,7 +200,7 @@ pub fn show(b: &Base, needle: &str) -> String {
                 v.mass.map(|m| format!("{m:.0} kg")).unwrap_or("—".into()), v.warhead_mass.map(|m| format!("{m:.0} kg")).unwrap_or("—".into()),
                 p.confidence, crate::report::src_fr(&p.source));
         }
-        o += &format!("  codes {:?}\n  salves (WRA) {}\n  conduites de tir {}\n\n", x.codes, x.wra.len(), x.directors.len());
+        o += "\n";
     }
     if o.is_empty() { o = format!("aucune plateforme ni arme ne contient « {needle} »\n"); }
     o

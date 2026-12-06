@@ -8,10 +8,14 @@
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-/// Base format version; bumped on every incompatible change of these types.
 pub mod app6;
 
-pub const BASE_FORMAT: u32 = 24;
+/// Base format version; bumped on every incompatible change of these types. Format 25 (lot M28):
+/// the structures of the imported data model are gone (detailed weapon sheets, mounts, magazines
+/// and loadouts, imported protection, type codes and running gear, all empty in the reconstructed
+/// base); ships carry their published draught, the published places of their sensors and their
+/// helicopter deck (`PlatformPhysics`).
+pub const BASE_FORMAT: u32 = 25;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -94,10 +98,6 @@ pub struct Signatures {
     /// Active sonar return, as in the imported source (unit unconfirmed: target strength in dB, or an area).
     pub sonar_active: Option<Aspects>,
 }
-
-/// Running gear of a ground vehicle (format 6, from the imported movement class).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-pub enum RunningGear { Wheeled, AllTerrainWheeled, Tracked }
 
 /// Parameters of a radar mode (search or illumination). SI units except where noted.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -227,21 +227,12 @@ pub struct Platform {
     pub sensors: Vec<String>,
     /// Keys of the weapons carried (mounts and magazines in a later increment).
     pub weapons: Vec<String>,
-    /// Imported type code (aircraft type code, ship type code, submarine type code or facility type code,
-    /// by domain), finer than the class; used for APP-6 symbols (format 4, lot P2.8).
-    pub type_code: Option<u32>,
     /// Engines fitted, each with its performance table (format 5, lot P3.1). One source for the set.
     pub propulsion: Option<Traced<Vec<Engine>>>,
     /// Fuel and energy stores carried (format 5, lot P3.1).
     pub fuel: Option<Traced<Vec<Tank>>>,
     /// Signatures by aspect other than the E-M radar cross-section (format 6, lot P4.1).
     pub signatures: Option<Traced<Signatures>>,
-    /// Ground vehicles: wheels or tracks (format 6).
-    pub running_gear: Option<Traced<RunningGear>>,
-    /// Mounts, magazines and aircraft loadouts (format 7, lot P5.1).
-    pub arms: Option<Traced<Armament>>,
-    /// Damage points, armour by zone, agility (format 7, lot P5.1).
-    pub protection: Option<Traced<Protection>>,
     /// Ground vehicles: reactive and active protection, fire control, ammunition (format 8, lot P6.1).
     pub ground: Option<Traced<GroundKit>>,
     /// Communication means fitted, those of its mounts included (format 9, lot P7.1).
@@ -580,10 +571,7 @@ pub struct Weapon {
     pub penetration_kinetic: Option<Traced<f64>>,
     /// Penetration of the shaped-charge round (m RHA), independent of range.
     pub penetration_shaped: Option<Traced<f64>>,
-    /// Full imported record (format 7, lot P5.1).
-    pub detail: Option<Traced<WeaponDetail>>,
-    /// Published performance from open sources (format 7, key weapons of lot P5): targets of the
-    /// kinematic calibration, kept beside the imported record rather than replacing it.
+    /// Published performance from open sources (format 7, key weapons of lot P5).
     pub published: Option<Traced<Published>>,
     /// Ground direct-fire properties (format 8, lot P6.1).
     pub ground: Option<Traced<GroundWeapon>>,
@@ -615,117 +603,16 @@ pub struct Published {
     pub note: String,
 }
 
-/// Arcs of fire or of view: one bit per 22.5° half-sector, clockwise from the bow (bit 0 =
-/// 000–022.5°, bit 15 = 337.5–360°). The imported source names them SB1, SB2, SMF1 … SS2 on the starboard side
-/// and PS1, PS2, PMA1 … PB2 on the port side, numbered clockwise on both sides (checked on known
-/// fits, R-D8).
-pub type Arcs = u16;
-pub const ALL_ARCS: Arcs = u16::MAX;
-
 /// Interval of a quantity; 0 for an unknown bound.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Default)]
 pub struct Span { pub min: f64, pub max: f64 }
 
-/// Altitude limits, above ground and above sea level (m); 0 for an unknown bound.
-#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Default)]
-pub struct AltitudeLimits { pub agl: Span, pub asl: Span }
-
 /// Target domains of the range, kill probability and launch tables, in this order.
 pub const TARGET_DOMAINS: [&str; 4] = ["air", "surface", "land", "subsurface"];
-
-/// One seeker of a weapon: a sensor of the base with its field of view.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Seeker { pub sensor: String, pub arcs: Arcs, pub arcs_max: Arcs }
-
-/// One warhead (imported warhead record).
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Warhead {
-    pub key: String,
-    pub name: String,
-    /// Imported warhead type code (2001 blast-frag, 2003 shaped charge, 2008 continuous rod, 3001 torpedo…).
-    pub type_code: u32,
-    /// Imported damage points (same scale as platform damage points).
-    pub damage_points: f64,
-    /// Imported warhead explosives type code and mass of explosive (kg).
-    pub explosive_code: u32,
-    pub explosive_mass: f64,
-    pub count: u32,
-    /// Imported warhead caliber code.
-    pub caliber_code: u32,
-    /// Cluster bombs: dispersion area length and width (m).
-    pub cluster_area: Option<(f64, f64)>,
-    /// Types 5002–5007: what the warhead releases (a weapon, aircraft, ship… key), e.g. the
-    /// supersonic terminal stage of the 3M54 Kalibr; damage points and explosive are then 0.
-    pub payload: Option<String>,
-}
-
-/// Imported weapon release authorisation for one target type, raw codes:
-/// weapon quantity (1–8 rounds, 0 never, −2…−6 relative to the target's missile defence, −99 all),
-/// shooter quantity (−99 as many as needed), automatic fire range (percent of the maximum range,
-/// −99 maximum, 0 none) and self-defence range (nautical miles, −99 maximum, 0 none).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Wra { pub target: u32, pub weapon_qty: i32, pub shooter_qty: i32, pub auto_fire: i32, pub self_defence: i32 }
 
 /// Torpedo speeds (m/s) and ranges (m) at cruise and full speed.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TorpedoSpeeds { pub cruise_speed: f64, pub cruise_range: f64, pub full_speed: f64, pub full_range: f64 }
-
-/// Full imported description of a weapon (format 7, lot P5.1), in SI. Checked units (R-D8): ranges in
-/// nautical miles, speeds in knots, altitudes, CEP and dimensions in metres, climb rate in m/s,
-/// kill probabilities in percent, times in seconds.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct WeaponDetail {
-    /// Imported weapon type code (2001 guided weapon, 2004 gun, 4001 torpedo…) and generation.
-    pub type_code: u32,
-    pub generation: u32,
-    pub length: f64,
-    pub span: f64,
-    pub diameter: f64,
-    /// Rocket motor burn time (s) and mass after burnout (kg), when the imported source gives them (rare).
-    pub burnout_time: Option<f64>,
-    pub burnout_mass: Option<f64>,
-    /// Cruise altitude above ground and above sea level (m); 0 when not given.
-    pub cruise_agl: f64,
-    pub cruise_asl: f64,
-    /// Climb rate (m/s) and snap-up/down altitude (m).
-    pub climb_rate: f64,
-    pub snap_altitude: f64,
-    pub waypoints: u32,
-    /// Illumination time needed in the terminal phase (s), maximum flight time (s), fuse delay (s).
-    pub illumination_time: f64,
-    pub max_flight_time: f64,
-    pub detonation_delay: f64,
-    /// Circular error probable against land and sea targets (m).
-    pub cep_land: f64,
-    pub cep_surface: f64,
-    /// Kill probability (0–1) and range (m) by target domain, see `TARGET_DOMAINS`.
-    pub pok: [f64; 4],
-    pub range: [Span; 4],
-    /// Launch envelope: launcher speed (m/s) and altitude.
-    pub launch_speed: Span,
-    pub launch_altitude: AltitudeLimits,
-    /// Target envelope: target speed (m/s) and altitude.
-    pub target_speed: Span,
-    pub target_altitude: AltitudeLimits,
-    pub torpedo: Option<TorpedoSpeeds>,
-    pub can_act_as_sensor: bool,
-    /// Motor(s) with the speed table by altitude band (rows in m/s); rocket thrust is not in the imported source.
-    pub propulsion: Vec<Engine>,
-    pub seekers: Vec<Seeker>,
-    pub warheads: Vec<Warhead>,
-    /// Imported weapon code values (guidance, profiles, fuses, navigation), sorted.
-    pub codes: Vec<u32>,
-    /// Imported weapon target code values, sorted.
-    pub targets: Vec<u32>,
-    pub wra: Vec<Wra>,
-    /// Sensors able to guide or illuminate for this weapon (imported list, all platforms together).
-    pub directors: Vec<String>,
-    /// Radar cross-section by aspect (m², top = side) and IR detection ranges (m).
-    pub rcs: Option<Aspects>,
-    pub ir_detection: Option<Aspects>,
-    /// Calibrated kinematics of a missile (lot P5.3), computed when the base is built.
-    pub kinematics: Option<Kinematics>,
-}
 
 /// Calibrated energy model of a missile (lot P5.3, see `storm_core::missile`). SI units.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -758,108 +645,6 @@ pub struct Kinematics {
     pub published: bool,
     pub achieved: f64,
     pub burnout: f64,
-}
-
-/// Weapons a mount, magazine or loadout holds (imported weapon record).
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Load {
-    pub weapon: String,
-    pub default: u32,
-    pub max: u32,
-    /// Seconds between two rounds or salvoes of this weapon from this mount.
-    pub cycle: f64,
-    /// Rounds per shot.
-    pub multiple: u32,
-    /// Loadouts: optional store and internal carriage.
-    pub optional: bool,
-    pub internal: bool,
-}
-
-/// A weapon mount (launcher, gun, tube), as fitted on one platform.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Mount {
-    pub key: String,
-    pub name: String,
-    /// Seconds between two shots, ready rounds, seconds to bring a round from the mount's own
-    /// magazine and that magazine's capacity.
-    pub cycle: f64,
-    pub capacity: u32,
-    pub reload: f64,
-    pub reserve: u32,
-    pub damage_points: f64,
-    /// Armour as imported armor type code (1001 none … 2004 special) and its upper bound (m RHA).
-    pub armour_code: u32,
-    pub armour: f64,
-    pub arcs: Arcs,
-    pub hot_reload: bool,
-    pub trainable: bool,
-    pub autonomous: bool,
-    pub weapons: Vec<Load>,
-    pub reserve_weapons: Vec<Load>,
-    /// Fire-control sensors the mount can use (imported list, the platform must carry one).
-    pub directors: Vec<String>,
-    /// Sensors built into the mount.
-    pub sensors: Vec<String>,
-}
-
-/// A magazine (ship, submarine, ground unit, facility).
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Magazine {
-    pub key: String,
-    pub name: String,
-    /// Seconds to transfer one round, capacity in rounds, armour as for mounts.
-    pub cycle: f64,
-    pub capacity: u32,
-    pub armour_code: u32,
-    pub armour: f64,
-    pub aviation: bool,
-    pub weapons: Vec<Load>,
-}
-
-/// An aircraft loadout (imported loadout record).
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Loadout {
-    pub key: String,
-    pub name: String,
-    /// Imported loadout role code, time of day, weather and mission profile codes.
-    pub role: u32,
-    pub time_of_day: u32,
-    pub weather: u32,
-    pub profile: u32,
-    /// Seconds to make the aircraft ready, normal and sustained.
-    pub ready_time: f64,
-    pub ready_time_sustained: f64,
-    /// Default combat radius (m) and time on station (s).
-    pub combat_radius: f64,
-    pub time_on_station: f64,
-    pub buddy_illumination: bool,
-    pub weapons: Vec<Load>,
-}
-
-/// Everything a platform carries to fight (format 7).
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
-pub struct Armament { pub mounts: Vec<Mount>, pub magazines: Vec<Magazine>, pub loadouts: Vec<Loadout> }
-
-/// Armoured zone of a platform (imported fields).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-pub enum ArmourZone { General, Belt, Bulkheads, Deck, Bridge, Cic, Engineering, Rudder, Engine, Fuselage, Cockpit }
-
-/// Damage model inputs of a platform (format 7).
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
-pub struct Protection {
-    pub damage_points: f64,
-    /// Armour by zone: imported armor type code and its upper bound (m RHA); zones without armour omitted.
-    pub armour: BTreeMap<ArmourZone, (u32, f64)>,
-    /// Aircraft agility (imported, 1–5+).
-    pub agility: Option<f64>,
-}
-
-/// Upper bound of an imported armour class (m RHA): what the class resists.
-pub fn armour_rha(code: u32) -> f64 {
-    match code {
-        1005 => 0.005, 1010 => 0.010, 1015 => 0.015, 1020 => 0.025, 1025 => 0.030, 1030 => 0.035, 1035 => 0.040,
-        2001 => 0.090, 2002 => 0.140, 2003 => 0.200, 2004 => 0.500, _ => 0.0,
-    }
 }
 
 /// The compiled base.
@@ -900,23 +685,6 @@ pub struct NationLimits {
     pub loadouts: BTreeMap<String, Vec<String>>,
 }
 
-/// Format 23 base: no nation limits on the stores.
-#[derive(Deserialize)]
-struct BaseV23 {
-    format: u32,
-    theatre: String,
-    year: u16,
-    platforms: Vec<Platform>,
-    sensors: Vec<Sensor>,
-    weapons: Vec<Weapon>,
-    formations: Vec<Formation>,
-    comms: Vec<Comm>,
-    physics: BTreeMap<String, PlatformPhysics>,
-    weapon_physics: BTreeMap<String, WeaponPhysics>,
-    satellites: Vec<SatelliteSystem>,
-    texts: Texts,
-}
-
 /// Display texts of the base (format 22, lot ML1.2), compiled from the `i18n/` folder of
 /// storm-dbs and from the traced values of its files.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
@@ -942,34 +710,6 @@ pub struct Hull {
     pub pennant: String,
     pub commissioned: u16,
     pub status: String,
-}
-
-/// Display texts of format 22 (before the named hulls), read and converted on load.
-#[derive(Deserialize)]
-struct TextsV22 {
-    names: BTreeMap<String, BTreeMap<String, (String, String)>>,
-    fields: BTreeMap<String, Vec<FieldText>>,
-    sources: BTreeMap<String, (String, String, String)>,
-}
-impl From<TextsV22> for Texts {
-    fn from(o: TextsV22) -> Self { Texts { names: o.names, fields: o.fields, sources: o.sources, hulls: BTreeMap::new() } }
-}
-
-/// Format 22 base: display texts without the named hulls.
-#[derive(Deserialize)]
-struct BaseV22 {
-    format: u32,
-    theatre: String,
-    year: u16,
-    platforms: Vec<Platform>,
-    sensors: Vec<Sensor>,
-    weapons: Vec<Weapon>,
-    formations: Vec<Formation>,
-    comms: Vec<Comm>,
-    physics: BTreeMap<String, PlatformPhysics>,
-    weapon_physics: BTreeMap<String, WeaponPhysics>,
-    satellites: Vec<SatelliteSystem>,
-    texts: TextsV22,
 }
 
 /// Provenance of one traced value: its path in the file (`length`, `signature.rcs_front`,
@@ -1028,70 +768,9 @@ pub struct SatelliteSystem {
     pub elements_date: String,
 }
 
-/// Satellite system of format 20 (before the night resolution), read and converted on load.
-#[derive(Deserialize)]
-struct SatelliteSystemV20 {
-    key: String, name: String, category: String, mission: String, nations: Vec<String>, count: u32, planes: u32,
-    perigee: f64, apogee: f64, inclination: f64, resolution: Option<f64>, swath: Option<f64>, elements: Vec<Tle>, elements_date: String,
-}
-impl From<SatelliteSystemV20> for SatelliteSystem {
-    fn from(o: SatelliteSystemV20) -> Self {
-        SatelliteSystem { key: o.key, name: o.name, category: o.category, mission: o.mission, nations: o.nations, count: o.count, planes: o.planes,
-            perigee: o.perigee, apogee: o.apogee, inclination: o.inclination, resolution: o.resolution, swath: o.swath, night_resolution: None,
-            elements: o.elements, elements_date: o.elements_date }
-    }
-}
-
-/// Format 21 base: no display texts.
-#[derive(Deserialize)]
-struct BaseV21 {
-    format: u32,
-    theatre: String,
-    year: u16,
-    platforms: Vec<Platform>,
-    sensors: Vec<Sensor>,
-    weapons: Vec<Weapon>,
-    formations: Vec<Formation>,
-    comms: Vec<Comm>,
-    physics: BTreeMap<String, PlatformPhysics>,
-    weapon_physics: BTreeMap<String, WeaponPhysics>,
-    satellites: Vec<SatelliteSystem>,
-}
-
-/// Format 20 base: satellites without a night resolution.
-#[derive(Deserialize)]
-struct BaseV20 {
-    format: u32,
-    theatre: String,
-    year: u16,
-    platforms: Vec<Platform>,
-    sensors: Vec<Sensor>,
-    weapons: Vec<Weapon>,
-    formations: Vec<Formation>,
-    comms: Vec<Comm>,
-    physics: BTreeMap<String, PlatformPhysics>,
-    weapon_physics: BTreeMap<String, WeaponPhysics>,
-    satellites: Vec<SatelliteSystemV20>,
-}
-
 /// A two-line element set with the name of its satellite.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 pub struct Tle { pub name: String, pub line1: String, pub line2: String }
-
-/// Format 19 base: no satellites.
-#[derive(Deserialize)]
-struct BaseV19 {
-    format: u32,
-    theatre: String,
-    year: u16,
-    platforms: Vec<Platform>,
-    sensors: Vec<Sensor>,
-    weapons: Vec<Weapon>,
-    formations: Vec<Formation>,
-    comms: Vec<Comm>,
-    physics: BTreeMap<String, PlatformPhysics>,
-    weapon_physics: BTreeMap<String, WeaponPhysics>,
-}
 
 /// Physical quantities of a platform from the reconstructed base (format 11, lot P10.3).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
@@ -1134,93 +813,9 @@ pub struct FlightDeck {
     pub air_wing: Vec<(String, u32)>,
 }
 
-/// Platform physics of format 18 (before the flight decks), read and converted on load.
-#[derive(Deserialize)]
-struct PlatformPhysicsV18 {
-    mass_empty: Option<Traced<f64>>,
-    wing_area: Option<Traced<f64>>,
-    load_factor: Option<Traced<f64>>,
-    stores: Vec<StoreFit>,
-    staying_power: Option<Traced<f64>>,
-    store_groups: Vec<StoreGroup>,
-    payload_max: Option<Traced<f64>>,
-    structure: Option<Traced<Structure>>,
-    loadouts: Vec<LoadoutConfig>,
-}
-impl From<PlatformPhysicsV18> for PlatformPhysics {
-    fn from(o: PlatformPhysicsV18) -> Self {
-        PlatformPhysics { mass_empty: o.mass_empty, wing_area: o.wing_area, load_factor: o.load_factor, stores: o.stores,
-            staying_power: o.staying_power, store_groups: o.store_groups, payload_max: o.payload_max, structure: o.structure, loadouts: o.loadouts, flight_deck: None }
-    }
-}
-
 /// A published configuration of an aircraft (lot P10.107): stores and numbers, with its source.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct LoadoutConfig { pub key: String, pub name: String, pub items: Vec<(String, u32)>, pub source: String }
-
-/// Platform physics of format 16 (before the published configurations), read and converted on load.
-#[derive(Deserialize)]
-struct PlatformPhysicsV16 {
-    mass_empty: Option<Traced<f64>>,
-    wing_area: Option<Traced<f64>>,
-    load_factor: Option<Traced<f64>>,
-    stores: Vec<StoreFit>,
-    staying_power: Option<Traced<f64>>,
-    store_groups: Vec<StoreGroup>,
-    payload_max: Option<Traced<f64>>,
-    structure: Option<Traced<Structure>>,
-}
-impl From<PlatformPhysicsV16> for PlatformPhysics {
-    fn from(o: PlatformPhysicsV16) -> Self {
-        PlatformPhysics { mass_empty: o.mass_empty, wing_area: o.wing_area, load_factor: o.load_factor, stores: o.stores,
-            staying_power: o.staying_power, store_groups: o.store_groups, payload_max: o.payload_max, structure: o.structure, loadouts: Vec::new(), flight_deck: None }
-    }
-}
-
-/// Base of format 16, read and converted on load.
-#[derive(Deserialize)]
-struct BaseV16 {
-    format: u32,
-    theatre: String,
-    year: u16,
-    platforms: Vec<Platform>,
-    sensors: Vec<Sensor>,
-    weapons: Vec<Weapon>,
-    formations: Vec<Formation>,
-    comms: Vec<Comm>,
-    physics: BTreeMap<String, PlatformPhysicsV16>,
-    weapon_physics: BTreeMap<String, WeaponPhysicsV17>,
-}
-
-/// Base of format 17, read and converted on load (lot P10.109).
-#[derive(Deserialize)]
-struct BaseV17 {
-    format: u32,
-    theatre: String,
-    year: u16,
-    platforms: Vec<Platform>,
-    sensors: Vec<Sensor>,
-    weapons: Vec<Weapon>,
-    formations: Vec<Formation>,
-    comms: Vec<Comm>,
-    physics: BTreeMap<String, PlatformPhysicsV18>,
-    weapon_physics: BTreeMap<String, WeaponPhysicsV17>,
-}
-
-/// Base of format 18, read and converted on load (lot 123 ter).
-#[derive(Deserialize)]
-struct BaseV18 {
-    format: u32,
-    theatre: String,
-    year: u16,
-    platforms: Vec<Platform>,
-    sensors: Vec<Sensor>,
-    weapons: Vec<Weapon>,
-    formations: Vec<Formation>,
-    comms: Vec<Comm>,
-    physics: BTreeMap<String, PlatformPhysicsV18>,
-    weapon_physics: BTreeMap<String, WeaponPhysics>,
-}
 
 /// What an installation or a soft ground system is for (format 15, lot P10.92): the function lost
 /// when it is put out of action.
@@ -1250,59 +845,6 @@ pub struct Structure {
     /// Time to bring it back into action (s).
     pub repair: f64,
 }
-
-/// Platform physics of format 14 (before the structures), read and converted on load.
-#[derive(Deserialize)]
-struct PlatformPhysicsV14 {
-    mass_empty: Option<Traced<f64>>,
-    wing_area: Option<Traced<f64>>,
-    load_factor: Option<Traced<f64>>,
-    stores: Vec<StoreFit>,
-    staying_power: Option<Traced<f64>>,
-    store_groups: Vec<StoreGroup>,
-    payload_max: Option<Traced<f64>>,
-}
-impl From<PlatformPhysicsV14> for PlatformPhysics {
-    fn from(o: PlatformPhysicsV14) -> Self {
-        PlatformPhysics { mass_empty: o.mass_empty, wing_area: o.wing_area, load_factor: o.load_factor, stores: o.stores,
-            staying_power: o.staying_power, store_groups: o.store_groups, payload_max: o.payload_max, structure: None, loadouts: Vec::new(), flight_deck: None }
-    }
-}
-
-/// Base of format 14, read and converted on load.
-#[derive(Deserialize)]
-struct BaseV14 {
-    format: u32,
-    theatre: String,
-    year: u16,
-    platforms: Vec<Platform>,
-    sensors: Vec<Sensor>,
-    weapons: Vec<Weapon>,
-    formations: Vec<Formation>,
-    comms: Vec<Comm>,
-    physics: BTreeMap<String, PlatformPhysicsV14>,
-    weapon_physics: BTreeMap<String, WeaponPhysicsV15>,
-}
-
-/// Platform physics of format 13 (before the payload and the firing arcs), read and converted on load.
-#[derive(Deserialize)]
-struct PlatformPhysicsV13 {
-    mass_empty: Option<Traced<f64>>,
-    wing_area: Option<Traced<f64>>,
-    load_factor: Option<Traced<f64>>,
-    stores: Vec<StoreFitV13>,
-    staying_power: Option<Traced<f64>>,
-    store_groups: Vec<StoreGroup>,
-}
-impl From<PlatformPhysicsV13> for PlatformPhysics {
-    fn from(o: PlatformPhysicsV13) -> Self {
-        PlatformPhysics { mass_empty: o.mass_empty, wing_area: o.wing_area, load_factor: o.load_factor,
-            stores: o.stores.into_iter().map(|f| StoreFit { weapon: f.weapon, count: f.count, group: f.group, arcs: 0 }).collect(),
-            staying_power: o.staying_power, store_groups: o.store_groups, payload_max: None, structure: None, loadouts: Vec::new(), flight_deck: None }
-    }
-}
-#[derive(Deserialize)]
-struct StoreFitV13 { weapon: String, count: Traced<u32>, group: Option<String> }
 
 /// Places shared by several store types (vertical-launch cells, torpedo stowage): published
 /// capacity, members, and the member that takes the whole capacity when nothing is chosen.
@@ -1374,142 +916,6 @@ pub struct WeaponPhysics {
     pub single_shot_pk: Option<Traced<f64>>,
 }
 
-/// Weapon physics of formats 16 and 17 (before the single-shot kill probability), read and converted on load.
-#[derive(Deserialize)]
-struct WeaponPhysicsV17 {
-    warhead_mass: Option<Traced<f64>>,
-    explosive_mass: Option<Traced<f64>>,
-    class: Option<WeaponClass>,
-    guidance: Option<Guidance>,
-    targets: [bool; 4],
-    range_max: Option<Traced<f64>>,
-    range_min: Option<Traced<f64>>,
-    speed: Option<Traced<f64>>,
-    rate_of_fire: Option<Traced<f64>>,
-    kinematics: Option<Traced<Kinematics>>,
-    seeker_range: Option<Traced<f64>>,
-    cep: Option<Traced<f64>>,
-    mass: Option<Traced<f64>>,
-    endurance: Option<Traced<f64>>,
-}
-impl From<WeaponPhysicsV17> for WeaponPhysics {
-    fn from(w: WeaponPhysicsV17) -> Self {
-        WeaponPhysics { warhead_mass: w.warhead_mass, explosive_mass: w.explosive_mass, class: w.class, guidance: w.guidance, targets: w.targets,
-            range_max: w.range_max, range_min: w.range_min, speed: w.speed, rate_of_fire: w.rate_of_fire, kinematics: w.kinematics,
-            seeker_range: w.seeker_range, cep: w.cep, mass: w.mass, endurance: w.endurance, single_shot_pk: None }
-    }
-}
-
-/// Weapon physics of format 15 (before the endurance), read and converted on load.
-#[derive(Deserialize)]
-struct WeaponPhysicsV15 {
-    warhead_mass: Option<Traced<f64>>,
-    explosive_mass: Option<Traced<f64>>,
-    class: Option<WeaponClass>,
-    guidance: Option<Guidance>,
-    targets: [bool; 4],
-    range_max: Option<Traced<f64>>,
-    range_min: Option<Traced<f64>>,
-    speed: Option<Traced<f64>>,
-    rate_of_fire: Option<Traced<f64>>,
-    kinematics: Option<Traced<Kinematics>>,
-    seeker_range: Option<Traced<f64>>,
-    cep: Option<Traced<f64>>,
-    mass: Option<Traced<f64>>,
-}
-impl From<WeaponPhysicsV15> for WeaponPhysics {
-    fn from(w: WeaponPhysicsV15) -> Self {
-        WeaponPhysics { warhead_mass: w.warhead_mass, explosive_mass: w.explosive_mass, class: w.class, guidance: w.guidance, targets: w.targets,
-            range_max: w.range_max, range_min: w.range_min, speed: w.speed, rate_of_fire: w.rate_of_fire, kinematics: w.kinematics,
-            seeker_range: w.seeker_range, cep: w.cep, mass: w.mass, endurance: None, single_shot_pk: None }
-    }
-}
-
-/// Base of format 15, read and converted on load.
-#[derive(Deserialize)]
-struct BaseV15 {
-    format: u32,
-    theatre: String,
-    year: u16,
-    platforms: Vec<Platform>,
-    sensors: Vec<Sensor>,
-    weapons: Vec<Weapon>,
-    formations: Vec<Formation>,
-    comms: Vec<Comm>,
-    physics: BTreeMap<String, PlatformPhysicsV16>,
-    weapon_physics: BTreeMap<String, WeaponPhysicsV15>,
-}
-
-/// Weapon physics of format 13 (before the launch mass), read and converted on load.
-#[derive(Deserialize)]
-struct WeaponPhysicsV13 {
-    warhead_mass: Option<Traced<f64>>,
-    explosive_mass: Option<Traced<f64>>,
-    class: Option<WeaponClass>,
-    guidance: Option<Guidance>,
-    targets: [bool; 4],
-    range_max: Option<Traced<f64>>,
-    range_min: Option<Traced<f64>>,
-    speed: Option<Traced<f64>>,
-    rate_of_fire: Option<Traced<f64>>,
-    kinematics: Option<Traced<Kinematics>>,
-    seeker_range: Option<Traced<f64>>,
-    cep: Option<Traced<f64>>,
-}
-impl From<WeaponPhysicsV13> for WeaponPhysics {
-    fn from(w: WeaponPhysicsV13) -> Self {
-        WeaponPhysics { warhead_mass: w.warhead_mass, explosive_mass: w.explosive_mass, class: w.class, guidance: w.guidance, targets: w.targets,
-            range_max: w.range_max, range_min: w.range_min, speed: w.speed, rate_of_fire: w.rate_of_fire, kinematics: w.kinematics,
-            seeker_range: w.seeker_range, cep: w.cep, mass: None, endurance: None, single_shot_pk: None }
-    }
-}
-
-/// Base of format 13, read and converted on load.
-#[derive(Deserialize)]
-struct BaseV13 {
-    format: u32,
-    theatre: String,
-    year: u16,
-    platforms: Vec<Platform>,
-    sensors: Vec<Sensor>,
-    weapons: Vec<Weapon>,
-    formations: Vec<Formation>,
-    comms: Vec<Comm>,
-    physics: BTreeMap<String, PlatformPhysicsV13>,
-    weapon_physics: BTreeMap<String, WeaponPhysicsV13>,
-}
-
-/// Weapon physics of format 12 (before the circular error probable), read and converted on load.
-#[derive(Deserialize)]
-struct WeaponPhysicsV12 {
-    warhead_mass: Option<Traced<f64>>,
-    explosive_mass: Option<Traced<f64>>,
-    class: Option<WeaponClass>,
-    guidance: Option<Guidance>,
-    targets: [bool; 4],
-    range_max: Option<Traced<f64>>,
-    range_min: Option<Traced<f64>>,
-    speed: Option<Traced<f64>>,
-    rate_of_fire: Option<Traced<f64>>,
-    kinematics: Option<Traced<Kinematics>>,
-    seeker_range: Option<Traced<f64>>,
-}
-
-/// Base of format 12, read and converted on load.
-#[derive(Deserialize)]
-struct BaseV12 {
-    format: u32,
-    theatre: String,
-    year: u16,
-    platforms: Vec<Platform>,
-    sensors: Vec<Sensor>,
-    weapons: Vec<Weapon>,
-    formations: Vec<Formation>,
-    comms: Vec<Comm>,
-    physics: BTreeMap<String, PlatformPhysicsV13>,
-    weapon_physics: BTreeMap<String, WeaponPhysicsV12>,
-}
-
 #[derive(Debug)]
 pub enum BaseError { Io(std::io::Error), Decode(String), Format(u32) }
 impl std::fmt::Display for BaseError {
@@ -1527,105 +933,11 @@ impl Base {
     pub fn to_bytes(&self) -> Vec<u8> { bincode::serialize(self).expect("base serialisation cannot fail") }
     pub fn from_bytes(bytes: &[u8]) -> Result<Base, BaseError> {
         // The format is the first field (u32, little-endian): an older base is named as such
-        // rather than reported as corrupt.
+        // rather than reported as corrupt. Format 25 (lot M28, point 1b.2) dropped the structures of
+        // the imported data model, so the bases of formats 24 and before are no longer read: they
+        // are recompiled from storm-dbs (`storm-tools dbs-compile`).
         if bytes.len() >= 4 {
             let v = u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
-            if v == 12 {
-                // Format 12 differs only by the circular error probable of the weapons.
-                let o: BaseV12 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
-                let _ = o.format;
-                let weapon_physics = o.weapon_physics.into_iter().map(|(k, w)| (k, WeaponPhysics { warhead_mass: w.warhead_mass, explosive_mass: w.explosive_mass,
-                    class: w.class, guidance: w.guidance, targets: w.targets, range_max: w.range_max, range_min: w.range_min, speed: w.speed,
-                    rate_of_fire: w.rate_of_fire, kinematics: w.kinematics, seeker_range: w.seeker_range, cep: None, mass: None, endurance: None, single_shot_pk: None })).collect();
-                let physics = o.physics.into_iter().map(|(k, p)| (k, p.into())).collect();
-                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
-                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics, weapon_physics, satellites: Vec::new(), texts: Texts::default() , nation_limits: BTreeMap::new() });
-            }
-            if v == 13 {
-                // Format 13 differs by the payload, the firing arcs and the launch masses.
-                let o: BaseV13 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
-                let _ = o.format;
-                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
-                    weapons: o.weapons, formations: o.formations, comms: o.comms,
-                    physics: o.physics.into_iter().map(|(k, p)| (k, p.into())).collect(),
-                    weapon_physics: o.weapon_physics.into_iter().map(|(k, w)| (k, w.into())).collect(), satellites: Vec::new(), texts: Texts::default() , nation_limits: BTreeMap::new() });
-            }
-            if v == 14 {
-                // Format 14 differs only by the structures of the installations.
-                let o: BaseV14 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
-                let _ = o.format;
-                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
-                    weapons: o.weapons, formations: o.formations, comms: o.comms,
-                    physics: o.physics.into_iter().map(|(k, p)| (k, p.into())).collect(),
-                    weapon_physics: o.weapon_physics.into_iter().map(|(k, w)| (k, w.into())).collect(), satellites: Vec::new(), texts: Texts::default() , nation_limits: BTreeMap::new() });
-            }
-            if v == 15 {
-                // Format 15 differs only by the endurance of the loitering munitions.
-                let o: BaseV15 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
-                let _ = o.format;
-                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
-                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics.into_iter().map(|(k, p)| (k, p.into())).collect(),
-                    weapon_physics: o.weapon_physics.into_iter().map(|(k, w)| (k, w.into())).collect(), satellites: Vec::new(), texts: Texts::default() , nation_limits: BTreeMap::new() });
-            }
-            if v == 16 {
-                // Format 16 differs only by the published configurations of the aircraft.
-                let o: BaseV16 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
-                let _ = o.format;
-                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
-                    weapons: o.weapons, formations: o.formations, comms: o.comms,
-                    physics: o.physics.into_iter().map(|(k, p)| (k, p.into())).collect(),
-                    weapon_physics: o.weapon_physics.into_iter().map(|(k, w)| (k, w.into())).collect(), satellites: Vec::new(), texts: Texts::default() , nation_limits: BTreeMap::new() });
-            }
-            if v == 17 {
-                // Format 17 differs only by the single-shot kill probability of the weapons.
-                let o: BaseV17 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
-                let _ = o.format;
-                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
-                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics.into_iter().map(|(k, p)| (k, p.into())).collect(),
-                    weapon_physics: o.weapon_physics.into_iter().map(|(k, w)| (k, w.into())).collect(), satellites: Vec::new(), texts: Texts::default() , nation_limits: BTreeMap::new() });
-            }
-            if v == 18 {
-                // Format 18 differs only by the flight decks of the aircraft carriers.
-                let o: BaseV18 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
-                let _ = o.format;
-                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
-                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics.into_iter().map(|(k, p)| (k, p.into())).collect(),
-                    weapon_physics: o.weapon_physics, satellites: Vec::new(), texts: Texts::default() , nation_limits: BTreeMap::new() });
-            }
-            if v == 19 {
-                let o: BaseV19 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
-                let _ = o.format;
-                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
-                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics, weapon_physics: o.weapon_physics, satellites: Vec::new(), texts: Texts::default() , nation_limits: BTreeMap::new() });
-            }
-            if v == 20 {
-                let o: BaseV20 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
-                let _ = o.format;
-                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
-                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics, weapon_physics: o.weapon_physics,
-                    satellites: o.satellites.into_iter().map(Into::into).collect(), texts: Texts::default() , nation_limits: BTreeMap::new() });
-            }
-            if v == 21 {
-                let o: BaseV21 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
-                let _ = o.format;
-                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
-                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics, weapon_physics: o.weapon_physics,
-                    satellites: o.satellites, texts: Texts::default() , nation_limits: BTreeMap::new() });
-            }
-            if v == 22 {
-                let o: BaseV22 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
-                let _ = o.format;
-                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
-                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics, weapon_physics: o.weapon_physics,
-                    satellites: o.satellites, texts: o.texts.into() , nation_limits: BTreeMap::new() });
-            }
-            if v == 23 {
-                let o: BaseV23 = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
-                let _ = o.format;
-                return Ok(Base { format: BASE_FORMAT, theatre: o.theatre, year: o.year, platforms: o.platforms, sensors: o.sensors,
-                    weapons: o.weapons, formations: o.formations, comms: o.comms, physics: o.physics, weapon_physics: o.weapon_physics,
-                    satellites: o.satellites, texts: o.texts, nation_limits: BTreeMap::new() });
-            }
             if v != BASE_FORMAT { return Err(BaseError::Format(v)); }
         }
         let b: Base = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
@@ -1686,7 +998,6 @@ mod tests {
 
     #[test]
     fn round_trip_and_format_check() {
-        assert_eq!(armour_rha(2002), 0.14);
         let b = Base { format: BASE_FORMAT, theatre: "test".into(), year: 2026, platforms: vec![], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: BTreeMap::new(), weapon_physics: BTreeMap::new(), satellites: vec![], texts: Texts::default(), nation_limits: BTreeMap::new() };
         assert_eq!(Base::from_bytes(&b.to_bytes()).unwrap(), b);
         let mut old = b.clone();

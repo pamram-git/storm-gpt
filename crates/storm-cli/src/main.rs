@@ -259,9 +259,11 @@ fn kinematics_check(base: &storm_data::Base) {
     use storm_core::engine::weapons::{Aim, Arsenal, Event, Launcher};
     use storm_core::engine::{motion, Command, Motion, UnitId, UnitSpec};
     println!("| Arme | Portée publiée (km) | Portée dans le moteur (km) | Écart |\n|---|---|---|---|");
+    // Lot M28 (point 1b.2): the kinematics come from the physics of the reconstructed base.
     for w in base.weapons.iter().filter(|w| w.published.is_some()) {
-        let Some(k) = w.detail.as_ref().and_then(|d| d.value.kinematics.clone()) else { continue };
-        let Some(m) = scenario::arms::weapon_model(w, base) else { continue };
+        let Some(ph) = base.weapon_physics.get(&w.key) else { continue };
+        let Some(k) = ph.kinematics.as_ref().map(|k| k.value.clone()) else { continue };
+        let Some(m) = scenario::arms::weapon_model_phys(&w.name, ph) else { continue };
         let (h0, v0, g0, ht, vt) = k.reference;
         let d = w.published.as_ref().map(|p| p.value.domain).unwrap_or(0) as usize;
         let arrives = |range: f64| {
@@ -301,14 +303,14 @@ fn kinematics_check(base: &storm_data::Base) {
     }
 }
 
-/// Aircraft loadouts of a platform (base key or part of its name), with their weapons.
+/// Published configurations of an aircraft (base key or part of its name), with their stores.
 fn loadouts(base: &storm_data::Base, which: &str) {
     for p in base.platforms.iter().filter(|p| p.key == which || p.name.contains(which)) {
         println!("{} [{}]", p.name, p.key);
-        let Some(a) = p.arms.as_ref() else { continue };
-        for l in &a.value.loadouts {
-            let w: Vec<String> = l.weapons.iter().filter(|x| x.default > 0)
-                .map(|x| format!("{}×{}", base.weapons.iter().find(|w| w.key == x.weapon).map(|w| w.name.as_str()).unwrap_or("?"), x.default)).collect();
+        let Some(ph) = base.physics.get(&p.key) else { continue };
+        for l in &ph.loadouts {
+            let w: Vec<String> = l.items.iter().filter(|(_, n)| *n > 0)
+                .map(|(k, n)| format!("{}×{n}", base.weapons.iter().find(|w| w.key == *k).map(|w| w.name.as_str()).unwrap_or("?"))).collect();
             if !w.is_empty() { println!("  {} : {}", l.name, w.join(", ")); }
         }
     }

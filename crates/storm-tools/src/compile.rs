@@ -705,13 +705,9 @@ fn platform(ns: &str, domain: Domain, t: &Table) -> Platform {
         armour: Armour { kinetic: BTreeMap::new(), shaped: BTreeMap::new(), era: None },
         sensors,
         weapons,
-        type_code: None,
         propulsion: None,
         fuel: None,
         signatures: None,
-        running_gear: None,
-        arms: None,
-        protection: None,
         ground: None,
         comms,
     }
@@ -1239,7 +1235,6 @@ fn weapon(ns: &str, t: &Table) -> Weapon {
         mass: traced(t, "mass"),
         penetration_kinetic: None,
         penetration_shaped: None,
-        detail: None,
         published,
         ground: None,
         comms: Vec::new(),
@@ -1807,8 +1802,8 @@ mod tests {
         let row = |c: f64| Performance { alt_min: 0.0, alt_max: 3000.0, throttle: Throttle::Cruise, speed: 30.0, consumption: c };
         let plane = |key: &str, class: &str, kind: EngineKind, thrust: Option<f64>, sfc: Option<f64>, flow: f64, visual: Option<f64>| Platform {
             key: key.into(), name: key.into(), domain: Domain::Air, class: class.into(), nations: vec![], in_service: None, length: None, width: None, height: None,
-            mass: Some(tr(10.0)), crew: None, max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: None,
-            signatures: visual.map(|v| tr(Signatures { visual_detection: Some(all(v)), ..Default::default() })), running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+            mass: Some(tr(10.0)), crew: None, max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![],
+            signatures: visual.map(|v| tr(Signatures { visual_detection: Some(all(v)), ..Default::default() })), ground: None, comms: vec![],
             propulsion: Some(tr(vec![Engine { key: "e".into(), name: "e".into(), kind, count: 1, thrust_military: thrust, thrust_afterburner: None, sfc_military: sfc, sfc_afterburner: None,
                 performance: vec![row(flow), row(flow), row(flow)] }])), fuel: None };
         // Fighter: 76 kN x 2.2e-5 kg/(N s) x 43 MJ/kg = 72 MW at SEEKER_REF_IR. Piston drone: 4 kW of fuel
@@ -1853,8 +1848,8 @@ mod tests {
         let row = |c: f64| Performance { alt_min: 0.0, alt_max: 9000.0, throttle: Throttle::Cruise, speed: 150.0, consumption: c };
         let plane = |key: &str, class: &str, kind: EngineKind, thrust: f64, sfc: Option<f64>| Platform {
             key: key.into(), name: key.into(), domain: Domain::Air, class: class.into(), nations: vec![], in_service: None, length: None, width: None, height: None,
-            mass: Some(tr(10.0)), crew: None, max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: None,
-            signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+            mass: Some(tr(10.0)), crew: None, max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![],
+            signatures: None, ground: None, comms: vec![],
             propulsion: Some(tr(vec![Engine { key: "e".into(), name: "e".into(), kind, count: 1, thrust_military: Some(thrust), thrust_afterburner: None, sfc_military: sfc, sfc_afterburner: None,
                 performance: vec![row(1.0), row(1.0), row(1.0)] }])), fuel: None };
         // Fighter at 72 MW of fuel power; a four-engine transport of 4 x 3.46 MW on the shaft whose
@@ -1885,8 +1880,8 @@ mod tests {
         let row = |c: f64| Performance { alt_min: 0.0, alt_max: 6000.0, throttle: Throttle::Cruise, speed: 70.0, consumption: c };
         let craft = |key: &str, class: &str, kind: EngineKind, thrust: Option<f64>, sfc: Option<f64>| Platform {
             key: key.into(), name: key.into(), domain: Domain::Air, class: class.into(), nations: vec![], in_service: None, length: None, width: None, height: None,
-            mass: Some(tr(10.0)), crew: None, max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: None,
-            signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+            mass: Some(tr(10.0)), crew: None, max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![],
+            signatures: None, ground: None, comms: vec![],
             propulsion: Some(tr(vec![Engine { key: "e".into(), name: "e".into(), kind, count: 2, thrust_military: thrust, thrust_afterburner: None, sfc_military: sfc, sfc_afterburner: None,
                 performance: vec![row(0.1), row(0.1), row(0.1)] }])), fuel: None };
         let mut ps = vec![craft("f", "fighter", EngineKind::Turbofan, Some(76_000.0), Some(2.2e-5)), craft("heli", "attack-helicopter", EngineKind::Turboshaft, None, None),

@@ -15,16 +15,11 @@ use storm_data::{Domain, EngineKind, FuelKind, Platform, Throttle};
 /// and checked on the other half.
 pub const JET_FLOW_FACTOR: (f64, f64) = (1.37, 1.14);
 
-/// Structural load factor by aircraft type code: fighters 8, attack and
-/// trainers 7, bombers 3, helicopters 3, everything else (transport, tanker, AEW, patrol) 2.5.
+/// Structural load factor when the base publishes none: helicopters 3, other aircraft 2.5 (the
+/// table by imported type code went with the type codes, lot M28; the reconstructed base gives its
+/// own load factor through `PlatformPhysics`).
 pub fn load_factor(p: &Platform) -> f64 {
-    if p.class == "dbs-category-2003" { return 3.0; }
-    match p.type_code.unwrap_or(0) {
-        2001 | 2002 | 2101 => 8.0,
-        3001 | 3002 | 3401 | 8101..=8103 => 7.0,
-        3101 => 3.0,
-        _ => 2.5,
-    }
+    if p.class == "dbs-category-2003" { 3.0 } else { 2.5 }
 }
 
 /// Flight model of an aircraft platform, when its base record holds an aviation engine table.
@@ -153,10 +148,7 @@ pub fn ground_model(p: &Platform) -> Option<GroundModel> {
     if p.class.starts_with("dbs-group-") {
         return Some(GroundModel { tracked: false, road_speed: p.max_speed.as_ref().map_or(0.0, |t| t.value), rows: vec![], fuel_max: 0.0 });
     }
-    let tracked = match &p.running_gear {
-        Some(g) => g.value == storm_data::RunningGear::Tracked,
-        None => !(p.class.contains("Wheel") || WHEELED.contains(&p.class.as_str())),
-    };
+    let tracked = !(p.class.contains("Wheel") || WHEELED.contains(&p.class.as_str()));
     let tanks: &[storm_data::Tank] = p.fuel.as_ref().map(|t| t.value.as_slice()).unwrap_or(&[]);
     let engine = p.propulsion.as_ref().and_then(|t| t.value.iter().find(|e| e.kind.fuel().is_some()));
     let mut rows: Vec<(f64, f64)> = engine.map(|e| e.performance.iter().filter(|r| r.speed > 0.0).map(|r| (r.speed, r.consumption)).collect()).unwrap_or_default();
@@ -468,10 +460,9 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
         let (Some(Some(model)), Some(f)) = (cache.get(k).copied(), s.frequency.as_ref()) else { continue };
         if e.sensor_model(model).is_some_and(|m| m.kind == SensorKind::Esm) && f.value.0 > 0.0 && f.value.0 <= 5e8 { e.set_esm_band(model, f.value); }
     }
-    // Damage points (lot P5.8).
-    if let Some(pr) = &p.protection { e.set_damage_points(unit, pr.value.damage_points)?; }
-    // Reconstructed base: the staying power in kg of TNT; warheads are counted in the same unit.
-    else if let Some(sp) = base.physics.get(&p.key).and_then(|x| x.staying_power.as_ref()) { e.set_damage_points(unit, sp.value)?; }
+    // Damage points (lot P5.8), reconstructed base: the staying power in kg of TNT; warheads are
+    // counted in the same unit.
+    if let Some(sp) = base.physics.get(&p.key).and_then(|x| x.staying_power.as_ref()) { e.set_damage_points(unit, sp.value)?; }
     // Out-of-action rule of an installation or a soft ground system (lot P10.92); an installation is
     // struck anywhere on its footprint (radius of the circle of the same area).
     if let Some(st) = base.physics.get(&p.key).and_then(|x| x.structure.as_ref()).map(|x| x.value) {
@@ -646,8 +637,7 @@ mod tests {
         let src = Source::Default;
         let uuv = |beam: f64| Platform { key: "u".into(), name: "uuv".into(), domain: Domain::Subsurface, class: UUV_CLASS.into(),
             nations: vec![], in_service: None, length: None, width: Some(Traced::new(beam, src.clone(), Confidence::Estimated)), height: None,
-            mass: None, crew: None, max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: None,
-            signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![], propulsion: None, fuel: None };
+            mass: None, crew: None, max_speed: None, rcs: None, armour: Armour::default(), sensors: vec![], weapons: vec![], signatures: None, ground: None, comms: vec![], propulsion: None, fuel: None };
         assert_eq!(uuv_side_scan(&uuv(0.19)), storm_core::uuv::SideScan::HIGH_FREQUENCY);
         assert_eq!(uuv_side_scan(&uuv(0.75)), storm_core::uuv::SideScan::LOW_FREQUENCY);
         let mut e = storm_core::engine::Engine::new(1);
@@ -674,7 +664,7 @@ mod tests {
         let p = Platform { key: "t".into(), name: "test fighter".into(), domain: Domain::Air, class: "dbs-category-2001".into(),
             nations: vec![], in_service: None, length: None, width: None, height: None,
             mass: Some(Traced::new(19_000.0, src.clone(), Confidence::Estimated)), crew: None, max_speed: None, rcs: None,
-            armour: Armour::default(), sensors: vec![], weapons: vec![], type_code: Some(2001), signatures: None, running_gear: None, arms: None, protection: None, ground: None, comms: vec![],
+            armour: Armour::default(), sensors: vec![], weapons: vec![], signatures: None, ground: None, comms: vec![],
             propulsion: Some(Traced::new(vec![Engine { key: "e".into(), name: "e".into(), kind: EngineKind::Turbofan, count: 1,
                 thrust_military: Some(75_000.0), thrust_afterburner: None, sfc_military: None, sfc_afterburner: None, performance: rows }], src.clone(), Confidence::Estimated)),
             fuel: Some(Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: 3200.0 }], src, Confidence::Estimated)) };
