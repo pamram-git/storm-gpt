@@ -393,7 +393,8 @@ impl Engine {
         let c = self.world.resource::<SpaceIntel>().sensors[p.sat as usize].clone();
         let sensor = c.sensor.unwrap_or(Sensor::Optical);
         let cloud = self.weather().at(self.tick(), r.lat, r.lon).cloud_cover;
-        let clouded = sensor == Sensor::Optical && cloud >= CLOUD_LIMIT;
+        // Lot M30a (point 27.17): more than half the sky covered, as the help says (it was half or more).
+        let clouded = sensor == Sensor::Optical && cloud > CLOUD_LIMIT;
         let res = if p.night { c.night_resolution.unwrap_or(f64::MAX) } else { c.resolution.unwrap_or(f64::MAX) };
         let radius = r.radius.min(0.5 * c.swath.unwrap_or(2.0 * r.radius));
         let id = self.world.resource::<SpaceIntel>().next_product;
@@ -514,6 +515,10 @@ impl Engine {
                 }
                 // GNSS jammers switched on (lot P11.5.h).
                 for (e, _) in super::gnss::emitters_of(self.world.resource::<super::gnss::GnssJam>(), u.id) { v.push((e, false)); }
+                // Lot M30a (point 27.17): satellite communications jammers switched on radiate too.
+                if let Some(list) = self.world.resource::<super::satcom::SatcomJam>().jammers.get(&u.id) {
+                    for _ in list.iter().filter(|j| j.on) { v.push((sense::Emitter { peak_power: super::satcom::JAMMER_ERP, gain_dbi: 0.0, frequency: super::satcom::JAMMER_FREQUENCY, sector: math::PI }, false)); }
+                }
                 if !v.is_empty() { emitters.insert(u.id, v); }
             }
         }

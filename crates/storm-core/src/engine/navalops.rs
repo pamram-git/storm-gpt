@@ -1,7 +1,7 @@
 //! Naval operations of lots M11 and M12 (decisions of P, 26/11/2026): mine warfare, replenishment
 //! at sea and dipping sonars.
 //!
-//! **Mines (M11, version 1, without sweeping).**
+//! **Mines (M11; sweeping since point 3.9, see `SWEEP_SPEED_MAX`; channels since point 25.3).**
 //! - *Laying*: a ship, submarine or aircraft carrying mines is sent to lay them in a zone (centre,
 //!   radius, number). It goes to the zone, then crosses it on legs drawn inside it, at most at the
 //!   published laying speed of the mine (surface ship or submarine), and drops one mine every
@@ -49,8 +49,7 @@
 //! mine's side that the unit's side knows: the laying side always knows its channels, the others
 //! only when the scenario says so (`known_by`). Units of the other side that do not know the
 //! channel stay exposed to the mines near its edges. Without channels nothing changes (same
-//! draws, same fingerprints). The channels are not in the save yet: they belong to the next save
-//! format (owned by the parallel lot), see `MineChannels`.
+//! draws, same fingerprints). The channels are saved since format 43 (`MineChannels`).
 //!
 //! Simulation hypotheses (H), to be sourced: every constant below.
 
@@ -96,6 +95,10 @@ pub const RAS_DISTANCE: f64 = 120.0;
 pub const RAS_SPEED_MAX: f64 = 7.72;
 pub const RAS_RATE: f64 = 70.0;
 pub const RAS_ABEAM: f64 = 60.0;
+/// Lot M30a (point 27.13): rigs of a tanker (one each side) and spacing of the ships waiting
+/// their turn in line astern of it (m). Hypotheses H.
+pub const RAS_RIGS: usize = 2;
+pub const RAS_ASTERN: f64 = 800.0;
 /// Below this speed (m/s, H: 1 m/s, 2 kn) the tanker counts as stopped: the receiver steers on
 /// the station point itself (point 26.18).
 pub const RAS_UNDER_WAY: f64 = 1.0;
@@ -269,7 +272,8 @@ impl NavalOps {
 pub fn water_depth(ac: &Acoustics, epoch: &Epoch, t: Tick, lat: f64, lon: f64) -> Option<f64> {
     let month = crate::acoustic::month_of(epoch.unix_start + t.0 as f64 * TICK_S);
     let season = crate::acoustic::season_of(month);
-    ac.cell_profile(Acoustics::cell(lat, lon), season).map(|(_, floor)| floor).filter(|f| *f > 0.0)
+    // Lot M30a (point 27.14): the fine square of the floor, not the 0.25° cell of the sonar tables.
+    ac.floor_fine(lat, lon, crate::acoustic::SEASON_MONTH[season as usize % 4]).filter(|f| *f > 0.0)
 }
 
 /// Actuation radius of a mine of `explosive` kg TNT against a hull of `length` metres at `speed`
@@ -454,6 +458,7 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
                 let share = keel_damage_share(m.explosive, r);
                 fired.push(*mid);
                 log.push(Event::MineFired { t, mine: *mid, target: u.id, miss: r });
+                log.push(Event::MineBurst { t, mine: *mid, side: mine.side, target: u.id, lat: mine.lat, lon: mine.lon });
                 if share > 0.0 {
                     pending.0.push(Hit { target: u.id, outcome: Outcome::Impact, explosive: m.explosive * share, hits: 1, rel: 0.5 * math::PI,
                         below: true, damage: m.damage * share, kind: WeaponKind::Mine, miss: r, salt: *mid });
@@ -541,16 +546,31 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
 
     // 4. Replenishment at sea.
     let ras: Vec<(UnitId, Ras)> = o.ras.iter().map(|(k, v)| (*k, *v)).collect();
+    // Lot M30a (point 27.13): one receiver per rig: the first receiver of a tanker (in id order)
+    // takes station to starboard, the second to port, the others wait in line astern.
+    let mut per_tanker: BTreeMap<UnitId, usize> = BTreeMap::new();
+    let ranks: BTreeMap<UnitId, usize> = ras.iter().filter(|(u, r)| idx.get(u).is_some_and(|&i| units[i].alive)
+        && idx.get(&r.tanker).is_some_and(|&k| units[k].alive)).map(|(u, r)| {
+        let n = per_tanker.entry(r.tanker).or_insert(0);
+        *n += 1;
+        (*u, *n - 1)
+    }).collect();
     for (uid, mut r) in ras {
         let (Some(&i), Some(&k)) = (idx.get(&uid), idx.get(&r.tanker)) else { o.ras.remove(&uid); continue };
         if !units[i].alive || !units[k].alive || o.cargo.get(&r.tanker).is_none_or(|c| *c <= 0.0) { o.ras.remove(&uid); continue; }
         let (tl, tn, th, ts) = (units[k].lat, units[k].lon, units[k].hdg, units[k].spd);
         let fuel_max = match units[i].motion { Motion::Sea(m) => sea.0.get(m as usize).map(|s| s.fuel_max).unwrap_or(0.0), _ => 0.0 };
         let u = &mut units[i];
-        // Station abeam to starboard; steer on a point of the station line well ahead, and close
-        // the along-track gap by speed.
-        let (sl, sn) = super::motion::destination(tl, tn, th + 0.5 * math::PI, RAS_ABEAM);
-        let d = super::motion::distance(u.lat, u.lon, tl, tn);
+        // Station abeam to starboard (port for the second receiver, in line astern for the
+        // others); steer on a point of the station line well ahead, and close the along-track
+        // gap by speed.
+        let rank = ranks.get(&uid).copied().unwrap_or(0);
+        let (sl, sn) = match rank {
+            0 => super::motion::destination(tl, tn, th + 0.5 * math::PI, RAS_ABEAM),
+            1 => super::motion::destination(tl, tn, th - 0.5 * math::PI, RAS_ABEAM),
+            k => super::motion::destination(tl, tn, th + math::PI, RAS_ASTERN * (k - 1) as f64),
+        };
+        let d = if rank < RAS_RIGS { super::motion::distance(u.lat, u.lon, tl, tn) } else { f64::INFINITY };
         let (gap, brg) = super::motion::distance_bearing(u.lat, u.lon, sl, sn);
         let along = gap * math::cos(brg - th);
         // Point 26.18: a tanker (nearly) stopped is joined on its station point itself, from
@@ -586,8 +606,11 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
     for (uid, (la, lo)) in dips {
         let Some(&i) = idx.get(&uid) else { o.dips.remove(&uid); continue };
         let u = &mut units[i];
-        if !u.alive || sense::domain_of(u) != AIR { o.dips.remove(&uid); continue; }
+        // Lot M30a (point 27.12): a helicopter on the ground keeps its dip until it takes off.
+        let grounded = matches!(u.task, Task::Grounded { .. });
+        if !u.alive || (sense::domain_of(u) != AIR && !grounded) { o.dips.remove(&uid); continue; }
         match u.task {
+            Task::Grounded { .. } => {}
             Task::Goto { lat, lon, .. } if lat == la && lon == lo => {
                 if super::motion::distance(u.lat, u.lon, la, lo) <= DIP_ARRIVE {
                     u.task = Task::Idle;

@@ -203,6 +203,9 @@ pub const NOTCH: f64 = 25.0;
 /// Slowest radial speed a ground moving target mode sees (m/s, lot P10.97): a vehicle at a walking
 /// pace, the domain of the dismount modes, stays hidden in the ground clutter (estimate).
 pub const GMTI_NOTCH: f64 = 2.0;
+/// Lot M30a (point 27.21): loss of the sea-search mode of a pulse-Doppler radar against the same
+/// radar's usual clutter processing (dB). Hypothesis H.
+pub const SEA_SEARCH_LOSS_DB: f64 = 3.0;
 
 /// A radiating sensor as an ESM receiver sees it.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -430,8 +433,17 @@ pub fn domain_of(u: &Unit) -> u8 {
 /// Height above the surface used for horizons (m): altitude, or a mast height for ships and
 /// vehicles at the surface.
 fn height(u: &Unit, domain: u8) -> f64 {
-    match domain { AIR => u.alt.max(10.0), SURFACE => u.alt.max(0.0) + 15.0, LAND => 3.0, _ => 0.0 }
+    match domain { AIR => u.alt.max(10.0), SURFACE => u.alt.max(0.0) + 15.0, LAND => 3.0, SUBSURFACE if at_mast_depth(u) => MAST_HEIGHT, _ => 0.0 }
 }
+
+/// Lot M30a (point 27.11): deepest depth (m) at which a submarine can raise its masts (periscope,
+/// radar, radar detector, antennas, snorkel); the same limit as its radios (`comms::can_talk`)
+/// and the immersion reflex (`subreflex::COMMS_LIMIT`). Hypothesis H to validate.
+pub const MAST_DEPTH: f64 = 20.0;
+/// Height of a raised mast above the water (m), for horizons and terrain masking. Hypothesis H.
+pub const MAST_HEIGHT: f64 = 2.0;
+/// True for a submarine shallow enough to raise its masts (and for any unit above the water).
+pub fn at_mast_depth(u: &Unit) -> bool { u.alt >= -MAST_DEPTH }
 pub(crate) fn height_of(u: &Unit, domain: u8) -> f64 { height(u, domain) }
 
 /// Line-of-sight horizon with standard refraction (4/3 earth), between two heights (m).
@@ -651,7 +663,15 @@ pub struct Acoustics {
     /// Canonical profile of each (cell, season), and the profiles by content hash.
     cells: Shared<BTreeMap<(i32, i32, u8), u64>>,
     profiles: Shared<BTreeMap<u64, Profile>>,
+    /// Lot M30a (point 27.14): sea floor of each `FLOOR_CELL` square and season, from the
+    /// climatology at the square's centre (memo of a pure function).
+    floors: Shared<BTreeMap<(i32, i32, u8), Option<f64>>>,
 }
+
+/// Lot M30a (point 27.14): square of the sea-floor depth read by the submarines and the mines
+/// (15″, about 460 m): the ocean data interpolated there, as "Water or terrain here" shows it,
+/// instead of the 0.25° cell (about 25 km) of the transmission-loss tables.
+pub const FLOOR_CELL: f64 = math::DEG / 240.0;
 
 /// State shared between the copies of the acoustic resource (memo of pure functions).
 type Shared<T> = std::sync::Arc<std::sync::RwLock<T>>;
@@ -668,7 +688,7 @@ pub type TlKey = (u64, u16, u16, u8);
 
 impl Acoustics {
     pub fn new(ocean: std::sync::Arc<dyn crate::acoustic::OceanEnv>) -> Acoustics {
-        Acoustics { ocean, memo: Default::default(), cells: Default::default(), profiles: Default::default() }
+        Acoustics { ocean, memo: Default::default(), cells: Default::default(), profiles: Default::default(), floors: Default::default() }
     }
     /// Number of tables known so far.
     pub fn tables(&self) -> usize { self.memo.read().map(|m| m.len()).unwrap_or(0) }
@@ -693,6 +713,21 @@ impl Acoustics {
         };
         let floor = self.profiles.read().ok().and_then(|m| m.get(&h).and_then(|p| p.last().map(|x| x.0)))?;
         Some((h, floor))
+    }
+    /// Floor depth (m) of the cell of a point in the season of `month`; `None` on land.
+    pub fn floor(&self, lat: f64, lon: f64, month: u32) -> Option<f64> {
+        self.cell_profile(Self::cell(lat, lon), crate::acoustic::season_of(month)).map(|x| x.1)
+    }
+    /// Lot M30a (point 27.14): depth of the sea floor (m) at a point, on the fine square
+    /// `FLOOR_CELL`, in the season of `month`; `None` on land or off the grid.
+    pub fn floor_fine(&self, lat: f64, lon: f64, month: u32) -> Option<f64> {
+        let season = crate::acoustic::season_of(month);
+        let k = ((lat / FLOOR_CELL).floor() as i32, (lon / FLOOR_CELL).floor() as i32, season);
+        if let Some(v) = self.floors.read().ok().and_then(|m| m.get(&k).copied()) { return v; }
+        let (clat, clon) = ((f64::from(k.0) + 0.5) * FLOOR_CELL, (f64::from(k.1) + 0.5) * FLOOR_CELL);
+        let v = self.ocean.profile(clat, clon, crate::acoustic::SEASON_MONTH[season as usize % 4]).last().map(|p| p.0);
+        if let Ok(mut m) = self.floors.write() { m.insert(k, v); }
+        v
     }
     /// Key of the table that serves a path whose midpoint is at (lat, lon) radians, for a stored
     /// sea state `level` (index into `TL_SEA_STATES`).
@@ -809,8 +844,12 @@ fn sonar_pd(m: &SensorModel, sp: SonarPhys, sg: &Signature, s: &Unit, tg: &Unit,
         let b = (sp.active_band as usize).min(3);
         let ts = 10.0 * math::log10(aspect(&sg.sonar_area, rel, 0.0).max(1e-3));
         let tl = ac.tl(mlat, mlon, month, zr, zt, b, ss, r);
-        // Echo against the noise in the receiver band (500 Hz); reverberation is not modelled yet.
-        sp.sl_active - 2.0 * tl + ts - (noise(b) + 27.0 - sp.di) - sp.rd_active
+        // Echo against the noise in the receiver band (500 Hz) and, lot M30a (point 27.11), the
+        // reverberation of the same pulse off the sea surface and floor at that range.
+        let nl = noise(b) + 27.0 - sp.di;
+        let rl = reverberation(sp.sl_active, tl, r, ac.floor(mlat, mlon, month));
+        let interference = 10.0 * math::log10(math::pow(10.0, nl / 10.0) + math::pow(10.0, rl / 10.0));
+        sp.sl_active - 2.0 * tl + ts - interference - sp.rd_active
     } else {
         let mut best = f64::NEG_INFINITY;
         // Lots M17-M18 (points 1.6, 1.6 bis): a submarine without radiated noise in the base takes
@@ -828,6 +867,49 @@ fn sonar_pd(m: &SensorModel, sp: SonarPhys, sg: &Signature, s: &Unit, tg: &Unit,
     if !se.is_finite() { return 0.0; }
     1.0 / (1.0 + math::exp(-se / 3.3))
 }
+
+/// Lot M30a (point 27.11): reverberation of an active pulse (models after Urick, simplified):
+/// RL = SL − 2·TL + S + 10·log10(A), the area A = r · (c·τ/2) · beam width lit at range r, and
+/// the scattering strength S of the floor in shallow water (it dominates where the floor is
+/// within `REVERB_SHALLOW_M`), of the sea surface otherwise. Reverberation is not lowered by the
+/// directivity index (it comes in the beam): in the shallow Baltic an active sonar is limited
+/// by it at long range, a strong pulse buying less than in deep water. Hypotheses H.
+pub const REVERB_PULSE_S: f64 = 0.1;
+pub const REVERB_BEAM_RAD: f64 = 10.0 * math::DEG;
+pub const REVERB_BOTTOM_DB: f64 = -30.0;
+pub const REVERB_SURFACE_DB: f64 = -45.0;
+pub const REVERB_SHALLOW_M: f64 = 200.0;
+pub fn reverberation(sl: f64, tl: f64, r: f64, floor: Option<f64>) -> f64 {
+    let strength = if floor.is_some_and(|f| f < REVERB_SHALLOW_M) { REVERB_BOTTOM_DB } else { REVERB_SURFACE_DB };
+    let area = r.max(1.0) * (1500.0 * REVERB_PULSE_S / 2.0) * REVERB_BEAM_RAD;
+    sl - 2.0 * tl + strength + 10.0 * math::log10(area)
+}
+
+/// Lot M30a (point 27.11): probability that a passive sonar hears the pings of an active sonar
+/// `pg` (source level, band, transducer depth) at range `r`: one-way loss against the noise in
+/// the listener's band, without the recognition differential of a broadband search (a pulse is
+/// unmistakable) but needing the band among those it listens to; same 3.3 dB fluctuation.
+#[allow(clippy::too_many_arguments)]
+fn ping_intercept_pd(sp: SonarPhys, pg: (f64, usize, f64), s: &Unit, tg: &Unit, r: f64, env: &Light, ac: &Acoustics, month: u32) -> f64 {
+    let (sl, b, zs) = pg;
+    // A listener hears a band beside its own (a pulse is strong): the nearest band it listens to.
+    if sp.bands == 0 { return 0.0; }
+    let (mlat, mlon) = (0.5 * (s.lat + tg.lat), tg.lon + 0.5 * math::wrap_pi(s.lon - tg.lon));
+    let c = env.weather.at(env.tick, mlat, mlon);
+    let ss = crate::naval::sea_state(c.wind_speed);
+    let zr = if sp.depth > 0.0 { sp.depth } else { (-s.alt).max(5.0) };
+    let kn = s.spd / 0.514_444;
+    let amb = crate::acoustic::ambient_spectrum(crate::acoustic::BAND_HZ[b], ss);
+    let own = if sp.hull { sp.self_noise + 20.0 * math::log10((kn / 5.0).max(1.0)) } else { sp.self_noise };
+    let nl = 10.0 * math::log10(math::pow(10.0, amb / 10.0) + math::pow(10.0, own / 10.0)) + 27.0 - sp.di;
+    let off_band = if sp.bands & (1 << b) != 0 { 0.0 } else { PING_OFF_BAND_DB };
+    let se = sl - ac.tl(mlat, mlon, month, zs, zr, b, ss, r) - nl - off_band;
+    if !se.is_finite() { return 0.0; }
+    1.0 / (1.0 + math::exp(-se / 3.3))
+}
+/// Loss (dB) for a listener whose bands do not include the pulse's band (out-of-band hearing
+/// through its wider receiver). Hypothesis H.
+pub const PING_OFF_BAND_DB: f64 = 15.0;
 
 /// Imported radiated noise (VLF, LF, MF, HF bands) behaves as a spectrum level falling 6 dB per
 /// octave (a Kilo on battery 95 / 66 / 58 / 49, a Steregushchiy corvette 135 / 106 / 98 / 89),
@@ -938,7 +1020,7 @@ pub fn sub_noise_of(u: &Unit, sea: &[crate::naval::SeaModel], sig: Option<&Signa
 /// The ends are taken on a grid of 0.001° (about 100 m) and 10 m in height, so the answer is a
 /// pure function of that key and can be kept in a memo (`LosMemo`).
 fn masked(land: &dyn crate::ground::Land, memo: &LosMemo, s: &Unit, ds: u8, t: &Unit, dt: u8, r: f64) -> bool {
-    let abs_h = |u: &Unit, d: u8| match d { AIR => u.alt, LAND => u.alt + 2.5, SURFACE => u.alt.max(0.0) + 15.0, _ => u.alt };
+    let abs_h = |u: &Unit, d: u8| match d { AIR => u.alt, LAND => u.alt + 2.5, SURFACE => u.alt.max(0.0) + 15.0, SUBSURFACE if at_mast_depth(u) => MAST_HEIGHT, _ => u.alt };
     let (h1, h2) = (abs_h(s, ds), abs_h(t, dt));
     if h1.min(h2) > 3000.0 || r < 2000.0 { return false; }
     // Ends snapped to the 15″ squares of the sight grid (lot P4.9).
@@ -1140,7 +1222,11 @@ fn radar_pd(rp: RadarPhys, em: Option<&Emitter>, jam: &[JamSource], rcs: &[f64; 
         loss_db += 2.0 * 1e-4 * f * f * c.precip_rate * r / 1000.0;
     }
     let low = tg.alt < 100.0;
-    if rp.doppler {
+    // Lot M30a (point 27.21): a pulse-Doppler airborne radar searches the sea in its sea-search
+    // mode (low repetition rate, no Doppler notch), against the sea clutter, with a small loss.
+    if rp.doppler && dom == SURFACE {
+        loss_db += 1.5 * crate::naval::sea_state(c.wind_speed) + SEA_SEARCH_LOSS_DB;
+    } else if rp.doppler {
         if s.alt > tg.alt + 300.0 || dom != AIR {
             let radial = tg.spd * math::cos(rel);
             // Lot P10.97: a ground moving target mode (the only way a pulse-Doppler radar sees
@@ -1261,7 +1347,7 @@ type CommEmitters = BTreeMap<UnitId, Vec<(Emitter, (f64, f64))>>;
 pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModels>, fits: Res<Fits>, sigs: Res<Signatures>,
                      weather: Res<super::WeatherData>, epoch: Res<super::Epoch>, land: Res<super::LandData>, acoustics: Res<Acoustics>, los: Res<LosMemo>,
                      jammers: Res<Jammers>, (bf, vehicles): (Res<super::combat::Battlefield>, Res<super::combat::Vehicles>), mut pics: ResMut<Pictures>, mut comms: ResMut<super::comms::Comms>,
-                     (air, sea): (Res<super::AirModels>, Res<super::SeaModels>), gjam: Res<super::gnss::GnssJam>) {
+                     (air, sea, hulls): (Res<super::AirModels>, Res<super::SeaModels>, Res<super::damage::Hulls>), gjam: Res<super::gnss::GnssJam>) {
     let t = clock.tick;
     let second = t.0 / 100;
     // Units in id order, with their domain; a grid of the alive ones.
@@ -1278,8 +1364,19 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
     // following the pointer to each unit.
     let hot: Vec<(_, u8, f64, f64)> = units.iter().zip(&doms).map(|(u, d)| (u.side, *d, u.lat, u.lon)).collect();
     let root_h: Vec<f64> = units.iter().zip(&doms).map(|(u, d)| math::sqrt(height(u, *d).max(0.0))).collect();
+    let mast: Vec<bool> = units.iter().map(|u| at_mast_depth(u)).collect();
+    // Lot M30a (point 27.11): ships and submarines pinging with an active sonar now (source
+    // level, band, depth of the transducer), heard by the passive sonars of the other side.
+    let pinging: Vec<Option<(f64, usize, f64)>> = units.iter().zip(&doms).map(|(u, d)| {
+        if *d & (SURFACE | SUBSURFACE) == 0 { return None; }
+        fits.0.get(&u.id)?.iter().filter(|f| f.on).filter_map(|f| models.0.get(f.model as usize))
+            .filter(|m| m.kind == SensorKind::SonarActive).filter_map(|m| m.sonar).filter(|sp| sp.sl_active > 0.0)
+            .map(|sp| (sp.sl_active, (sp.active_band as usize).min(3), if sp.depth > 0.0 { sp.depth } else { (-u.alt).max(5.0) }))
+            .max_by(|a, b| a.0.total_cmp(&b.0))
+    }).collect();
     // Emitters: flying or sailing units with radiating sensors switched on (for ESM).
-    let emitting: BTreeMap<UnitId, Vec<Emitter>> = units.iter().zip(&doms).filter(|(_, d)| **d != 0).filter_map(|(u, _)| {
+    // Lot M30a (point 27.11): a submarine below its mast depth radiates nothing in the air.
+    let emitting: BTreeMap<UnitId, Vec<Emitter>> = units.iter().zip(&doms).filter(|(u, d)| **d != 0 && (**d != SUBSURFACE || at_mast_depth(u))).filter_map(|(u, _)| {
         let v: Vec<Emitter> = fits.0.get(&u.id)?.iter().filter(|f| f.on).filter_map(|f| models.0.get(f.model as usize)?.emitter).collect();
         (!v.is_empty()).then_some((u.id, v))
     }).collect();
@@ -1365,8 +1462,10 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
             if matches!(m.kind, SensorKind::MineHunting | SensorKind::SideScan) { continue; }
             // Lot M12: a dipping sonar works only while its helicopter hovers low over the water.
             if doms[i] == AIR && m.sonar.is_some() && !super::navalops::dipping(s) { continue; }
-            // Passive sensors are never "off" for emission control, only active ones.
+            // Passive sensors are never "off" for emission control, only active ones; lot M30a
+            // (point 27.21): a damaged or destroyed sensor, passive ones included, sees nothing.
             if !f.on && m.kind.emits() { continue; }
+            if hulls.0.get(&s.id).and_then(|h| h.state_of(super::damage::SysKind::Sensor(slot as u16))).is_some_and(|st| st != super::damage::SysState::Ok) { continue; }
             let period = (m.scan.round() as u64).max(1);
             if !(second + u64::from(s.id.0) + slot as u64).is_multiple_of(period) { continue; }
             // An ESM hears radio emitters only when its model has a communications band.
@@ -1379,7 +1478,10 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                     let Some(cands) = grid.get(&(ci + di, cj + dj)) else { continue };
                     for &j in cands {
                         let (side_j, dom_j, lat_j, lon_j) = hot[j];
-                        if side_j == s.side || m.domains & dom_j == 0 { continue; }
+                        // Lot M30a (point 27.11): a submarine at mast depth that radiates is heard
+                        // by radar detectors as a mast at the surface.
+                        let esm_mast = m.kind == SensorKind::Esm && dom_j == SUBSURFACE && mast[j];
+                        if side_j == s.side || m.domains & (if esm_mast { SURFACE } else { dom_j }) == 0 { continue; }
                         // Cheapest bound first: the distance is at least R·|Δlat|.
                         if R_EARTH * (lat_j - s.lat).abs() * (1.0 - 1e-9) > m.range_max { continue; }
                         let tg = units[j];
@@ -1396,7 +1498,10 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                         if sonar {
                             if doms[i] & (SURFACE | SUBSURFACE) == 0 && doms[i] != AIR { continue; }
                         } else {
-                            if doms[j] == SUBSURFACE || doms[i] == SUBSURFACE && m.kind != SensorKind::Esm && s.alt < -20.0 { continue; }
+                            // Lot M30a (point 27.11): a submarine uses its masts (radar detector
+                            // included) only at mast depth; a submerged target is out of sight
+                            // except for a radar detector hearing its mast.
+                            if doms[j] == SUBSURFACE && !esm_mast || doms[i] == SUBSURFACE && !mast[i] { continue; }
                             if r > 4120.0 * (root_h[i] + root_h[j]) { continue; }
                         }
                         let (p, class) = match m.kind {
@@ -1416,8 +1521,15 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                                     if m.kind == SensorKind::Infrared { ir_factor(tg, &air.0, bearing(tg, s) - tg.hdg, on_afterburner(tg, &air.0)) } else { 1.0 })
                             }
                             SensorKind::SonarPassive | SensorKind::SonarActive if m.sonar.is_some() => {
-                                let Some(sg) = sig_idx[j] else { continue };
-                                (sonar_pd(m, m.sonar.expect("checked"), &sigs.models[sg as usize], s, tg, r, &env, &acoustics, month, battery_noise[j].as_ref()), Class::Detected)
+                                let sp = m.sonar.expect("checked");
+                                let heard = sig_idx[j].map_or(0.0, |sg| sonar_pd(m, sp, &sigs.models[sg as usize], s, tg, r, &env, &acoustics, month, battery_noise[j].as_ref()));
+                                // Lot M30a (point 27.11): the pings of an active sonar carry far
+                                // beyond its echoes (one-way loss): heard by passive sonars.
+                                let ping = match (m.kind, pinging[j]) {
+                                    (SensorKind::SonarPassive, Some(pg)) => ping_intercept_pd(sp, pg, s, tg, r, &env, &acoustics, month),
+                                    _ => 0.0,
+                                };
+                                (heard.max(ping), Class::Detected)
                             }
                             SensorKind::Radar if m.radar.is_some() => {
                                 let rcs = sig_idx[j].map(|k| sigs.models[k as usize].rcs).unwrap_or([0.0; 4]);

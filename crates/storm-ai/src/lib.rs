@@ -240,6 +240,7 @@ impl Commander for Brain {
         }
         gnss_jammers(view, &mut th);
         satcom_jammers(view, &mut th);
+        radar_comm_jammers(view, &mut th);
         counter_battery(view, &mut th);
         // Lot M23 (point 7.5): the side's field and rocket artillery.
         let ours: std::collections::BTreeSet<u32> = self.staff.tasks.values().copied().collect();
@@ -277,7 +278,8 @@ fn gnss_jammers(view: &SideView, th: &mut Thought) {
         let hold = (drones || strikes) && !air_threat;
         let want = !near.is_empty() && !hold;
         if want != on {
-            th.orders.push(Command::SetJamming { unit: u.id, on: want });
+            // Lot M30a (point 27.22): this jammer only (it switched every jammer of the unit).
+            th.orders.push(Command::SetJammer { unit: u.id, kind: storm_core::engine::JAM_GNSS, on: want });
             let km = format!("{:.0}", reach / 1000.0);
             let key = if want { "ai.gnss_on" } else if hold { "ai.gnss_hold" } else { "ai.gnss_off" };
             th.decisions.push((Level::Tactical, msg(key, &[&km])));
@@ -305,13 +307,46 @@ fn satcom_jammers(view: &SideView, th: &mut Thought) {
         // Lot P12.7: jamming the imaging satellites is an act of level 2: never above the allowed level.
         let capped = view.geo_on() && view.geo_allowed() < 2;
         let want = !near.is_empty() && !hold && !capped;
-        // A unit carrying both kinds of jammers is driven by its GNSS rule (one switch).
-        if view.gnss_jammer(u.id).is_some() { continue; }
+        // Lot M30a (point 27.22): each kind of jammer has its own switch now.
         if want != on {
-            th.orders.push(Command::SetJamming { unit: u.id, on: want });
+            th.orders.push(Command::SetJammer { unit: u.id, kind: storm_core::engine::JAM_SATCOM, on: want });
             let km = format!("{:.0}", reach / 1000.0);
             let key = if want { "ai.satcom_on" } else if hold { "ai.satcom_hold" } else { "ai.satcom_off" };
             th.decisions.push((Level::Tactical, msg(key, &[&km])));
+        }
+    }
+}
+
+/// Lot M30a (point 27.22): radar and communications jammers, which the AI never switched on by
+/// themselves (they came on with a GNSS jammer of the same unit). A radar jammer (self-protection
+/// or escort) is on while an enemy aircraft or ship is known within `RADAR_JAM_REACH`; a communications jammer while an enemy ground or surface contact is
+/// known within `COMM_JAM_REACH` (it spares its own side's radios). Both off when the threat is
+/// gone; a jammer radiates and gives the unit away to the enemy radar detectors. Hypotheses H.
+pub const RADAR_JAM_REACH: f64 = 100_000.0;
+pub const COMM_JAM_REACH: f64 = 30_000.0;
+fn radar_comm_jammers(view: &SideView, th: &mut Thought) {
+    use storm_core::engine::motion::distance;
+    use storm_core::engine::sense::{AIR, LAND, SURFACE};
+    use storm_core::engine::Command;
+    let contacts = view.contacts();
+    let own = view.own();
+    for u in &own {
+        if !view.reachable(u.id) { continue; }
+        if let Some(on) = view.radar_jammer(u.id) {
+            let threat = contacts.iter().any(|c| c.domain & (AIR | SURFACE) != 0 && distance(u.lat, u.lon, c.lat, c.lon) <= RADAR_JAM_REACH);
+            if threat != on {
+                th.orders.push(Command::SetJammer { unit: u.id, kind: storm_core::engine::JAM_RADAR, on: threat });
+                th.decisions.push((Level::Tactical, msg(if threat { "ai.radar_jam_on" } else { "ai.radar_jam_off" }, &[&format!("{:.0}", RADAR_JAM_REACH / 1000.0)])));
+            }
+        }
+        if let Some(on) = view.comm_jammer(u.id) {
+            let enemy = contacts.iter().any(|c| c.domain & (LAND | SURFACE) != 0 && distance(u.lat, u.lon, c.lat, c.lon) <= COMM_JAM_REACH);
+            let want = enemy;
+            if want != on {
+                th.orders.push(Command::SetJammer { unit: u.id, kind: storm_core::engine::JAM_COMMS, on: want });
+                let key = if want { "ai.comm_jam_on" } else { "ai.comm_jam_off" };
+                th.decisions.push((Level::Tactical, msg(key, &[&format!("{:.0}", COMM_JAM_REACH / 1000.0)])));
+            }
         }
     }
 }

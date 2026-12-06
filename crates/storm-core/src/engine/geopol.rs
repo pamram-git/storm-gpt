@@ -17,7 +17,9 @@
 //!   on a neutral country is an overstep at every level. Automatic fire stays under the allowed
 //!   level; only an explicit order (fire, attack, offensive mission) can overstep. An overstep is
 //!   carried out, counted and journaled, and lets the adversary go up to the level reached at
-//!   once, without a request (its rules of engagement do not change by themselves).
+//!   once, without a request (its rules of engagement do not change by themselves). Lot M30a
+//!   (point 27.13): laying mines is an act at the mine's place (2 outside the adversary's
+//!   territory, 3 inside), as the AI's own mining rules assumed.
 //! - **Gauges** (lot P12.3, decisions of P, 29/11/2026): international legitimacy, national
 //!   opinion, alliance cohesion, 0 to 100 (60, 60, 70 at the start), back towards their start by
 //!   1 point an hour. They move with oversteps, strikes on neutral countries, being the victim of
@@ -528,6 +530,13 @@ impl Engine {
                     Aim::Point { lat, lon, .. } | Aim::Area { lat, lon, .. } => (shooter, None, (lat, lon)),
                 },
                 Event::DirectShot { shooter, target, .. } => (shooter, Some(target), (0.0, 0.0)),
+                // Lot M30a (point 27.13): laying a mine is an act at the mine's place, counted once
+                // per layer and per second (a field is laid mine by mine).
+                Event::MineLaid { unit, mine, .. } => {
+                    let Some(m) = self.world.resource::<super::navalops::NavalOps>().mines.get(&mine).map(|m| (m.lat, m.lon)) else { continue };
+                    if acts.iter().any(|a| a.1 == unit && a.2.is_none()) { continue; }
+                    (unit, None, m)
+                }
                 _ => continue,
             };
             let Some(s) = self.unit(shooter) else { continue };

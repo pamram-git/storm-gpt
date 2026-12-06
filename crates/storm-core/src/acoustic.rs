@@ -261,6 +261,9 @@ pub fn canonical_profile(profile: &[(f64, f64)]) -> (u64, Vec<(f64, f64)>) {
 /// winter (December to February, January), spring (April), summer (July), autumn (October).
 pub fn season_of(month: u32) -> u8 { ((month % 12) / 3) as u8 }
 pub const SEASON_MONTH: [u32; 4] = [1, 4, 7, 10];
+/// Lot M30a (point 27.14): month of the climatology the sonars use for a month (its season's),
+/// also used for the sonic layer the submarines hide under, so both see the same water.
+pub fn propagation_month(month: u32) -> u32 { SEASON_MONTH[season_of(month) as usize % 4] }
 /// Sea states of the stored tables; others are interpolated between them, in dB.
 pub const TL_SEA_STATES: [f64; 3] = [0.0, 3.0, 6.0];
 

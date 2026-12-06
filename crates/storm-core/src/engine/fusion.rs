@@ -37,6 +37,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 /// A contact with fewer than three hits is dropped when not seen for this long (s).
 const TENTATIVE_S: f64 = 30.0;
+/// Lot M30a (point 27.21): hits and time since the first one before a contact's domain is told
+/// (class "classified") from mere detections. Hypotheses H.
+pub const CLASSIFY_HITS: u32 = 3;
+pub const CLASSIFY_S: f64 = 20.0;
 /// A contact unseen for longer than this (s) coasts with a fading velocity.
 const COAST_S: f64 = 30.0;
 /// A contact whose error radius passes this (m) is lost.
@@ -491,7 +495,10 @@ fn apply(tr: &mut Track, g: &Group, t: Tick) {
     tr.sensed = g.domain;
     // Classification: the type from a passive signature (ESM) or a look (optics), the domain
     // after a few hits of any sensor.
-    let level = if g.class > Class::Detected { g.class } else if tr.hits >= 3 { Class::Classified } else { Class::Detected };
+    // Lot M30a (point 27.21): the domain is told after `CLASSIFY_HITS` hits over at least
+    // `CLASSIFY_S` (it was the third hit, the one that shows the contact: "detected" was never seen).
+    let level = if g.class > Class::Detected { g.class }
+        else if tr.hits >= CLASSIFY_HITS && (t.0.saturating_sub(tr.first.0)) as f64 * TICK_S >= CLASSIFY_S { Class::Classified } else { Class::Detected };
     if level > tr.class { tr.class = level; }
     if tr.class >= Class::Classified { tr.domain = g.domain; }
     // Bearings are kept for the motion analysis: those of one observer over a few seconds are

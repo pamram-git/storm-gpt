@@ -296,7 +296,17 @@ pub enum Command {
     /// Edit of the flight plan of an air mission (point 7.12), see `Engine::flight_plan`.
     /// Planning at the headquarters: no order delay. Appended last.
     EditFlightPlan { id: u32, edit: flightplan::WpEdit },
+    /// Lot M30a (point 27.22): one kind of jammer of a unit on or off (`JAM_RADAR`, `JAM_COMMS`,
+    /// `JAM_GNSS`, `JAM_SATCOM`, `JAM_LASER`); `SetJamming` switches them all. Appended last.
+    SetJammer { unit: UnitId, kind: u8, on: bool },
 }
+
+/// Kinds of jammers of `Command::SetJammer` (lot M30a, point 27.22).
+pub const JAM_RADAR: u8 = 0;
+pub const JAM_COMMS: u8 = 1;
+pub const JAM_GNSS: u8 = 2;
+pub const JAM_SATCOM: u8 = 3;
+pub const JAM_LASER: u8 = 4;
 
 impl Command {
     pub fn unit(&self) -> UnitId {
@@ -306,7 +316,7 @@ impl Command {
             | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. }
             | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } | Command::FireAt { unit, .. }
             | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } | Command::Attack { unit, .. } | Command::CancelAttack { unit } | Command::SetRoads { unit, .. } | Command::ClearRoe { unit }
-            | Command::LayMines { unit, .. } | Command::Replenish { unit, .. } | Command::Dip { unit, .. } | Command::AsatTarget { unit, .. } => unit,
+            | Command::LayMines { unit, .. } | Command::Replenish { unit, .. } | Command::Dip { unit, .. } | Command::AsatTarget { unit, .. } | Command::SetJammer { unit, .. } => unit,
             Command::SetDomainRoe { level: weapons::Level::Unit, unit, .. } => unit,
             Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. } => UnitId(u32::MAX),
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. }
@@ -1694,9 +1704,19 @@ impl Engine {
                 let mut ops = self.world.resource_mut::<navalops::NavalOps>();
                 ops.lays.remove(&unit); ops.ras.remove(&unit);
                 ops.dips.insert(unit, (lat, lon));
+                let on_deck = self.world.resource::<decks::Decks>().hosted.contains_key(&unit);
+                let now = self.tick();
                 if let Some(&e) = self.index.get(&unit) {
                     let mut u = self.world.get_mut::<Unit>(e).expect("indexed");
-                    u.task = Task::Goto { lat, lon, speed: u.max_speed }; u.cmd_spd = u.max_speed; u.mission = Mission::None;
+                    if let Task::Grounded { until } = u.task {
+                        // Lot M30a (point 27.12): a helicopter on the ground takes off for its dip
+                        // when its turnaround ends (it used to leave at once); on a flight deck
+                        // it goes to the launch queue, as for a transit.
+                        u.mission = Mission::Transit { lat, lon, speed: u.max_speed }; u.cmd_spd = u.max_speed;
+                        if on_deck && until == decks::AWAITING { u.task = Task::Grounded { until: now }; }
+                    } else {
+                        u.task = Task::Goto { lat, lon, speed: u.max_speed }; u.cmd_spd = u.max_speed; u.mission = Mission::None;
+                    }
                 }
             }
             return ok;
@@ -1733,12 +1753,15 @@ impl Engine {
             if ok { let mut cm = self.world.resource_mut::<comms::Comms>(); if on { cm.silent.insert(unit); } else { cm.silent.remove(&unit); } cm.computed = None; }
             return ok;
         }
-        if let Command::SetJamming { unit, on } = c {
-            let radar = self.world.resource::<sense::Jammers>().0.contains_key(&unit);
-            let comm = self.world.resource::<comms::Comms>().jammers.contains_key(&unit);
-            let gnss = self.world.resource::<gnss::GnssJam>().jammers.contains_key(&unit);
-            let sat = self.world.resource::<satcom::SatcomJam>().jammers.contains_key(&unit);
-            let laser = self.world.resource::<counterspace::CounterSpace>().lasers.contains_key(&unit);
+        if let Command::SetJamming { unit, on } | Command::SetJammer { unit, on, .. } = c {
+            // Lot M30a (point 27.22): `SetJammer` switches one kind only.
+            let only = if let Command::SetJammer { kind, .. } = c { Some(kind) } else { None };
+            let want = |k: u8| only.is_none_or(|x| x == k);
+            let radar = want(JAM_RADAR) && self.world.resource::<sense::Jammers>().0.contains_key(&unit);
+            let comm = want(JAM_COMMS) && self.world.resource::<comms::Comms>().jammers.contains_key(&unit);
+            let gnss = want(JAM_GNSS) && self.world.resource::<gnss::GnssJam>().jammers.contains_key(&unit);
+            let sat = want(JAM_SATCOM) && self.world.resource::<satcom::SatcomJam>().jammers.contains_key(&unit);
+            let laser = want(JAM_LASER) && self.world.resource::<counterspace::CounterSpace>().lasers.contains_key(&unit);
             let ok = self.unit(unit).is_some_and(|u| u.alive) && (radar || comm || gnss || sat || laser);
             // Dazzling lasers (lot P11.8), switched with the jammers.
             if ok && laser && let Some(l) = self.world.resource_mut::<counterspace::CounterSpace>().lasers.get_mut(&unit) { l.on = on; }
@@ -2163,7 +2186,7 @@ fn apply(u: &mut Unit, c: Command) {
             if !matches!(u.task, Task::Grounded { .. }) { u.task = Task::Patrol { route, leg: 0, speed }; u.cmd_alt = alt; u.cmd_spd = speed; }
         },
         Command::ReturnToBase { .. } => if matches!(u.motion, Motion::Air(_)) && u.home.is_some() && !matches!(u.task, Task::Grounded { .. }) { u.task = Task::ReturnToBase },
-        Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } | Command::SetRoe { .. } | Command::SetSideRoe { .. }
+        Command::SetEmission { .. } | Command::SetEmcon { .. } | Command::Fire { .. } | Command::SetJamming { .. } | Command::SetJammer { .. } | Command::SetRoe { .. } | Command::SetSideRoe { .. }
         | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. } | Command::PopSmoke { .. } | Command::FireAt { .. }
         | Command::SetRadioSilence { .. } | Command::AssignMission { .. } | Command::LeaveMission { .. } | Command::Attack { .. } | Command::CancelAttack { .. } | Command::SetRoads { .. } | Command::DefineMission { .. } | Command::DefineResupply { .. } | Command::CancelMission { .. } | Command::SetLevelRoe { .. } | Command::ClearRoe { .. } | Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. }
         | Command::LayMines { .. } | Command::Replenish { .. } | Command::Dip { .. }
@@ -2202,3 +2225,5 @@ mod tests_m22a;
 mod tests_m23a;
 #[cfg(test)]
 mod tests_m23b;
+#[cfg(test)]
+mod tests_m30a;
