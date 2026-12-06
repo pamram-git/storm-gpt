@@ -118,7 +118,7 @@ polygon = [[54.5, 18.85], [54.85, 18.9], [54.85, 19.5], [54.5, 19.45]]
 ```
 
 :::attention
-The loader does not check zones. A forgotten radius is 0 km; a polygon of fewer than three points is ignored, and the zone then becomes a circle centred on 0° latitude and 0° longitude if `lat` and `lon` are missing. Review your zones in the editor: the map draws them.
+Since lot M29, the loader refuses a zone of zero (or forgotten) radius and a polygon of fewer than three points, which it used to ignore, as well as a point off the globe. Only the fallback of a delaying action may be a plain point.
 :::
 
 ## 6.3 Air missions

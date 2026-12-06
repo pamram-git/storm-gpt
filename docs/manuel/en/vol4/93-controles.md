@@ -84,24 +84,10 @@ The loader refuses many errors, but lets others through, which give a scenario t
 
 | Situation | Effect | How to spot it |
 |---|---|---|
-| zone without a radius, or polygon of fewer than three points | zone of zero radius, or centred on 0°, 0° | the editor's map draws the zones |
-| “deny” objective without `domains` | objective always achieved | review the objective in the Objectives tab |
-| objective of negative value, or of phase 0 | inverted score; objective never pursued by the AI | review the values |
-| `min_launch` greater than the number of aircraft of the mission | the mission never leaves | editor checks |
-| a unit's `delay_min` without a departure order | no effect | ten-minute test: the unit does not move |
 | negative `delay_min` | counted as 0 | — |
-| `drift_to` without `drift_kt` (or the reverse) | the zone does not drift | timeline and map during the simulation |
-| `loadout` given with `stores` | `loadout` ignored | the editor's unit card |
-| waypoints or air logistics on a resupply mission | ignored | — |
-| two missions with the same name in a side | references go to the last one | editor checks (links) |
-| two units with the same name | references go to the last one | editor checks (“name already taken”) |
-| two `[[ai]]` for a side | the second replaces the first | review the file |
-| several `delays` in `[[command]]` | the last one prevails | Command tab |
-| two `[[weapon_doctrine]]` for the same side and the same domain | the second replaces the first entirely | review the file |
 | coordination group without a mission | no effect | editor checks |
-| misspelt country code in `remove` | no effect | territory map during the simulation |
-| geopolitics reinforcements, option disabled | reinforcements present from the start | scenario description |
-| “hold” or “deny” objective and end on decided objectives | the end on objectives never triggers for this side | review the end (10.4) |
+
+Since lot M29, the loader **refuses** what it used to let through: zone of zero radius or polygon of fewer than three points; objective of negative value or of phase 0; `drift_to` without `drift_kt` (or the reverse); `loadout` with `stores`; `patrol` with `goto`; waypoints or air logistics on a resupply, air logistics on a naval or ground mission; two units, formations or missions with the same name; two `[[ai]]` for a side; several `delays` or two command posts for a side; two `[[weapon_doctrine]]`, `[[air_tactics]]`, `[[sub_reflex]]` or `[[air_logistics]]` lines with the same key; unknown country code in `remove`; more than 10 `cyber` teams. It **reports** at load, without refusing: a unit's `delay_min` without a departure order, a `min_launch` above the aircraft assigned, geopolitics reinforcements when the option is off. A “deny” objective without `domains` denies every domain; “hold” and “deny” count for phases and for the end on decided objectives after one hour held (10.3, 10.4).
 
 ## 12.5 Good practice
 

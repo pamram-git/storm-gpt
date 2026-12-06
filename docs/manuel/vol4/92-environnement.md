@@ -46,8 +46,8 @@ temperature_c = 9
 
 :::fiche [[weather.zone]]
 **Rôle** : une zone de temps différent, en polygone, qui peut dériver et évoluer dans le temps.
-**Clés obligatoires** : `name`, `polygon`, `step` (la liste des étapes, éventuellement vide).
-**Clés facultatives** : `drift_to`, `drift_kt`, `edge_km`, `showers`, `cell_km`.
+**Clés obligatoires** : `name`, `polygon`.
+**Clés facultatives** : `step` (sans étape, la zone garde les conditions du théâtre), `drift_to` et `drift_kt` (ensemble), `edge_km`, `showers`, `cell_km`.
 **Défauts** : immobile ; bord net ; précipitations uniformes ; cellules de 25 km.
 **Contrôles** : trois points au moins (`weather zone …: at least 3 points`).
 **Voir aussi** : 2.4.3.
@@ -70,8 +70,8 @@ La zone ne dérive que si `drift_to` **et** `drift_kt` sont donnés ; l'un sans 
 
 :::fiche [[weather.front]]
 **Rôle** : un front météo, ligne qui se déplace avec sa bande de mauvais temps devant et derrière elle.
-**Clés obligatoires** : `name`, `kind`, `line`, `step` (éventuellement vide).
-**Clés facultatives** : `drift_to`, `drift_kt`, `behind_km`, `ahead_km`, `edge_km`, `showers`, `cell_km`.
+**Clés obligatoires** : `name`, `kind`, `line`.
+**Clés facultatives** : `step` (sans étape, les conditions du théâtre), `drift_to` et `drift_kt` (ensemble), `behind_km`, `ahead_km`, `edge_km`, `showers`, `cell_km`.
 **Défauts** : bandes selon le type ; bord de 40 km ; averses 0,6 ; cellules de 25 km.
 **Contrôles** : type connu (`weather front …: kind "…" (cold, warm, occluded or stationary)`), deux points au moins (`weather front …: at least 2 points`).
 **Voir aussi** : 2.4.3.
@@ -356,7 +356,7 @@ Chaque camp possède un territoire : par défaut, les terres des pays de ses uni
 | `cohesion` | nombre | 0 à 100 | 70 | cohésion de l'alliance au départ |
 
 :::attention
-Les polygones de territoire s'écrivent en **[longitude, latitude]**, à l'inverse de toutes les autres positions du fichier. Le cadre `area` s'écrit [ouest, sud, est, nord].
+La clé `polygon` s'écrit en **[longitude, latitude]**, à l'inverse de toutes les autres positions du fichier, et le cadre `area` en [ouest, sud, est, nord]. Depuis le lot M29, préférez `territory`, en [latitude, longitude] comme le reste du fichier, et `bounds = { south, west, north, east }` ; les clés anciennes gardent leur sens (4.3.6).
 :::
 
 ```toml

@@ -3684,7 +3684,8 @@ fn published_sensor_places_override_the_rule() {
     let snap = e.snapshot();
     let bytes = snap.to_bytes();
     let mut raw = lz4_flex::decompress_size_prepended(&bytes[12..]).unwrap();
-    let tail = bincode::serialize(&damage::SensorPlaces::default()).unwrap();
+    let mut tail = bincode::serialize(&damage::SensorPlaces::default()).unwrap();
+    tail.extend(bincode::serialize(&super::missions::ObjectiveHolds::default()).unwrap());
     assert!(raw.ends_with(&tail));
     raw.truncate(raw.len() - tail.len());
     let mut old = bytes[..8].to_vec();

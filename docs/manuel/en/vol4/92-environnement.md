@@ -46,8 +46,8 @@ temperature_c = 9
 
 :::fiche [[weather.zone]]
 **Role**: a zone of different weather, as a polygon, which can drift and evolve over time.
-**Required keys**: `name`, `polygon`, `step` (the list of steps, possibly empty).
-**Optional keys**: `drift_to`, `drift_kt`, `edge_km`, `showers`, `cell_km`.
+**Required keys**: `name`, `polygon`.
+**Optional keys**: `step` (without steps, the zone keeps the theatre conditions), `drift_to` and `drift_kt` (together), `edge_km`, `showers`, `cell_km`.
 **Defaults**: stationary; sharp edge; uniform precipitation; 25 km cells.
 **Checks**: at least three points (`weather zone …: at least 3 points`).
 **See also**: 2.4.3.
@@ -70,8 +70,8 @@ The zone only drifts if `drift_to` **and** `drift_kt` are given; one without the
 
 :::fiche [[weather.front]]
 **Role**: a weather front, a line that moves with its band of bad weather ahead of and behind it.
-**Required keys**: `name`, `kind`, `line`, `step` (possibly empty).
-**Optional keys**: `drift_to`, `drift_kt`, `behind_km`, `ahead_km`, `edge_km`, `showers`, `cell_km`.
+**Required keys**: `name`, `kind`, `line`.
+**Optional keys**: `step` (without steps, the theatre conditions), `drift_to` and `drift_kt` (together), `behind_km`, `ahead_km`, `edge_km`, `showers`, `cell_km`.
 **Defaults**: bands according to the type; 40 km edge; showers 0.6; 25 km cells.
 **Checks**: known type (`weather front …: kind "…" (cold, warm, occluded or stationary)`), at least two points (`weather front …: at least 2 points`).
 **See also**: 2.4.3.
@@ -356,7 +356,7 @@ Each side has a territory: by default, the land of the countries of its units th
 | `cohesion` | number | 0 to 100 | 70 | alliance cohesion at the start |
 
 :::attention
-Territory polygons are written as **[longitude, latitude]**, the reverse of all other positions in the file. The `area` frame is written [west, south, east, north].
+The `polygon` key is written as **[longitude, latitude]**, the reverse of all other positions in the file, and the `area` frame as [west, south, east, north]. Since lot M29, prefer `territory`, in [latitude, longitude] like the rest of the file, and `bounds = { south, west, north, east }`; the old keys keep their meaning (4.3.6).
 :::
 
 ```toml

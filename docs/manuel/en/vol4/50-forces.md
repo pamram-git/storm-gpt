@@ -402,7 +402,7 @@ members = ["Buk 1", "Buk 2", "Buk 3", "Buk 4", "Buk 5", "Buk 6"]
 
 **The command post.** A side's orders leave from its post and follow its communication networks down to the units; a unit out of range does not receive the order (volume 2, 8.0). A command post without its own means of communication, such as a buried post, receives all the means of its side and relays them: it acts as headquarters.
 
-**Order delays** are a setting for the whole scenario: `none` (orders arrive immediately), `simplified` (transmission time to the unit) or `realistic` (plus the echelon's action time). Write them on a single `[[command]]` line; if several lines give them, the last one wins. The player can override them in their Options. The editor writes this setting in the first `[[command]]` line, which it creates for the blue side if none exists.
+**Order delays** are a setting for the whole scenario: `none` (orders arrive immediately), `simplified` (transmission time to the unit) or `realistic` (plus the echelon's action time). Write them on a single `[[command]]` line; the loader refuses a second line giving them (lot M29). The player can override them in their Options. The editor writes this setting in the first `[[command]]` line, which it creates for the blue side if none exists.
 
 ```toml
 # (excerpt)

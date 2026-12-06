@@ -43,7 +43,7 @@ L'arbitre examine chaque objectif une fois par seconde, sur l'état réel du mon
 
 **Unités terrestres** s'entend des véhicules et systèmes terrestres qui roulent : chars, véhicules de combat, lanceurs, radars mobiles. Les installations fixes n'y comptent pas : une piste ou un poste enterré ne « tient » pas une zone et n'empêche pas de la prendre.
 
-**« Interdire »** juge les milieux de `domains` : `air`, `surface`, `sous-marin` (`subsurface`), `terre` (`land`). Un objectif « interdire » **sans** milieu n'interdit rien et se trouve toujours atteint ; donnez au moins un milieu.
+**« Interdire »** juge les milieux de `domains` : `air`, `surface`, `sous-marin` (`subsurface`), `terre` (`land`). Un objectif « interdire » **sans** milieu interdit tous les milieux (lot M29 ; il était auparavant toujours atteint).
 
 **« Détruire »** vise les unités ennemies présentes dans la zone, de toutes plateformes ou seulement de celles que liste `platforms` (clés de la base, ou noms exacts). L'objectif est atteint quand il n'en reste plus dans la zone : détruites, ou sorties de la zone. L'éditeur ne règle pas `platforms` : un « détruire » tracé dans l'éditeur vise toutes les unités ennemies de la zone.
 
@@ -77,10 +77,10 @@ Un camp commence en phase 1. Il passe à la phase suivante quand **tous** ses ob
 Les phases scénarisent une offensive : prendre une tête de pont en phase 1, exploiter au-delà en phase 2 ; ou une défense : tenir trois heures, puis contre-attaquer.
 
 :::attention
-Le passage de phase regarde l'état **instantané** des objectifs. Un objectif « tenir » ou « interdire » est atteint tant qu'aucun ennemi n'est dans la zone : si la zone est vide au début, la phase 1 est franchie dès la première seconde. Pour une phase qui doit durer, mettez-y un objectif « prendre », « détruire » ou « durer », qui ne s'atteint qu'à son heure ou par l'action.
+Pour le passage de phase, un objectif « tenir » ou « interdire » doit être atteint **sans interruption pendant une heure**, comptée depuis le début de la phase en cours (lot M29) : une zone vide au début ne fait plus franchir la phase dès la première seconde. Les autres types comptent dès qu'ils sont atteints. Un ennemi qui entre dans la zone remet le compte à zéro.
 :::
 
-Une phase s'écrit par un entier à partir de 1 ; un objectif de phase 0 n'est jamais la phase en cours d'aucun camp.
+Une phase s'écrit par un entier à partir de 1 ; le chargeur refuse une phase 0.
 
 ## 10.4 La fin du scénario : `[end]`
 
@@ -105,11 +105,7 @@ Une phase s'écrit par un entier à partir de 1 ; un objectif de phase 0 n'est j
 
 Le moteur examine les conditions une fois par seconde, dans cet ordre : pertes, objectifs tranchés, écart de score, calme, heure. La première vraie arrête la partie : le temps s'arrête et le débriefing s'ouvre. « Continuer quand même » reprend la partie ; la fin ne se déclenche pas une seconde fois.
 
-**Objectifs tranchés.** Un objectif est tranché quand il compte déjà en cours de partie : « prendre », « détruire » ou « durer » atteint à cet instant, « protéger » manqué. « Tenir » et « interdire », comme « protéger » tant que ses unités vivent, ne se tranchent qu'à la fin. Une zone prise puis reperdue redevient en attente.
-
-:::attention
-Un camp qui a un objectif « tenir » ou « interdire » n'a jamais tous ses objectifs tranchés avant la fin : la condition `objectives` ne se déclenche donc jamais pour lui. Réservez-la aux camps dont les objectifs sont « prendre », « détruire », « durer » ou « protéger ».
-:::
+**Objectifs tranchés.** Un objectif est tranché quand il compte déjà en cours de partie : « prendre », « détruire » ou « durer » atteint à cet instant, « protéger » manqué. Une zone prise puis reperdue redevient en attente. Pour la condition `objectives` seulement (lot M29) : « tenir » et « interdire » comptent comme tranchés une fois atteints sans interruption pendant une heure (la même règle que pour les phases) ; « protéger », tant que ses unités vivent, compte comme tranché dès que tous les autres objectifs du camp le sont. Un camp qui n'a que des objectifs « protéger » ne déclenche la condition qu'en perdant une unité protégée. Le score en cours de partie n'est pas changé : « tenir », « interdire » et « protéger » vivant ne comptent qu'à la fin.
 
 **Pertes.** `attrition_pct` compte les unités perdues de chaque camp, par rapport à ses unités du départ, de tous milieux ou des seuls milieux de `attrition_domains`. Les installations comptent comme des unités : un gabarit de base aérienne ajoute vingt unités au camp. Pour une fin sur l'usure des forces combattantes, précisez les milieux (`attrition_domains = ["terre"]`).
 
@@ -148,9 +144,13 @@ Exemple : bleu a deux objectifs de valeur 10 et 5, rouge un objectif de valeur 5
 | Message | Cause |
 |---|---|
 | `objective …: unknown side "…"` | camp inconnu |
-| `objective …: unknown kind "…" (tenir, prendre, interdire, detruire, proteger, durer)` | type inconnu |
+| `objective …: unknown kind "…" (tenir, prendre, interdire, detruire, proteger, durer; hold, take, deny, destroy, protect, endure)` | type inconnu |
 | `objective …: zone needed` | zone absente pour « tenir », « prendre », « interdire » ou « détruire » |
-| `objective …: unknown domain "…" (air, surface, sous-marin, terre)` | milieu inconnu |
+| `objective …: zone radius_km … (more than 0; or a polygon of 3 points or more)` | cercle de rayon nul ou négatif |
+| `objective …: a polygon zone needs at least 3 points [lat, lon] (… given)` | polygone d'un ou deux points (il était ignoré) |
+| `objective …: value … (0 or more)` | valeur négative |
+| `objective …: phase 0 (phases count from 1)` | phase 0 |
+| `objective …: unknown domain "…" (air, surface, subsurface, land; sous-marin, terre)` | milieu inconnu |
 | `objective …: no platform "…" in the base` | plateforme visée inconnue |
 | `objective …: no unit named "…"` | unité à protéger inconnue |
 | `objective …: until_min needed` | « durer » sans échéance |
@@ -164,4 +164,4 @@ Exemple : bleu a deux objectifs de valeur 10 et 5, rouge un objectif de valeur 5
 | `end: quiet_hours must be positive` | durée nulle ou négative |
 | `bad UTC time "…" (expected YYYY-MM-DDTHH:MM:SSZ)` | `at` illisible |
 
-Le chargeur ne vérifie ni le signe de `value` ni la `phase` : relisez-les dans l'éditeur.
+Depuis le lot M29, le chargeur refuse une `value` négative et une `phase` 0.

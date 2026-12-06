@@ -61,6 +61,30 @@ domain = "land"
 count = 4
 error_km = 5
 
+# ---- Objectifs bleus (point 27.60) ------------------------------------------------------------
+# Arrêter la colonne blindée sur sa route vers l'ouest, détruire le lanceur Iskander, garder la
+# station sol.
+[[objective]]
+side = "blue"
+name = "Arrêter la colonne blindée"
+kind = "detruire"
+zone = { lat = 54.64, lon = 21.42, radius_km = 40 }
+platforms = ["dbs:ground:t-72b3", "dbs:ground:btr-82a"]
+value = 8
+[[objective]]
+side = "blue"
+name = "Détruire l'Iskander"
+kind = "detruire"
+zone = { lat = 54.63, lon = 21.81, radius_km = 15 }
+platforms = ["dbs:ground:9p78-1"]
+value = 6
+[[objective]]
+side = "blue"
+name = "Protéger la station sol"
+kind = "proteger"
+units = ["Station sol"]
+value = 3
+
 # ---- Camp rouge ----------------------------------------------------------------------------
 [[unit]]
 name = "PC Kaliningrad"

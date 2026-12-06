@@ -1,6 +1,6 @@
 # Appendix A. Alphabetical reference of keys
 
-This appendix lists every key that the loader accepts in a scenario file: 271 keys, spread across 40 tables and sub-tables. A key missing from this list is rejected on loading (4.3.1).
+This appendix lists every key that the loader accepts in a scenario file: 274 keys, spread across 40 tables and sub-tables. A key missing from this list is rejected on loading (4.3.1).
 
 ## A.1 How to read this appendix
 
@@ -47,11 +47,12 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `after_delay_min` | `[[mission]]` | number | min → s | 0 | delay after the condition | 6.2 |
 | `after_on` | `[[mission]]` | string | — | `done` | condition: `done`, `failed`, `ended` | 6.2 |
 | `ahead_km` | `[[weather.front]]` | number | km → m | depends on type | band ahead of the line | 11.1.3 |
-| `alt` | `[[mission]]` | number | m | 6,000 | altitude of air missions | 6.2 |
+| `alt` | `[[mission]]` | number | m | 6,000 | altitude of air missions (also `alt_m`, not both) | 6.2 |
+| `alt_m` | `[[mission]]` | number | m | 6,000 | altitude of air missions (preferred form of `alt`) | 6.2 |
 | `alt_m` | `[[formation]]` | number | m | 6,000 | squadron in flight: altitude | 5.3 |
 | `alt_m` | `[[mission.waypoints]]` | number | m | mission altitude | altitude of the leg | 6.4 |
 | `alt_m` | `[[unit]]` | number | m | 6,000 | flight altitude | 5.2 |
-| `area` | `[geopolitics]` | [west, south, east, north] | ° → rad | units' frame, enlarged | frame of the territories | 11.4 |
+| `area` | `[geopolitics]` | [west, south, east, north] | ° → rad | units' frame, enlarged | frame of the territories (old form; prefer `bounds`) | 11.4 |
 | `area` | `[space]` | [lat, lon] | ° → rad | centre of the units | reference point for passes | 11.2 |
 | `at` | `[end]` | UTC string | `YYYY-MM-DDTHH:MM:SSZ` | — | end time | 10.4 |
 | `at_h` | `[[geopolitics.event]]` | number | h → s | — | trigger: time | 9.1 |
@@ -69,6 +70,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `base` | `[[unit]]` | string | — | — | home base of an aircraft | 5.2 |
 | `behind_km` | `[[weather.front]]` | number | km → m | depends on type | band behind the line | 11.1.3 |
 | `below` | `[[geopolitics.event]]` | number 0–100 | points | — | lower threshold | 9.1 |
+| `bounds` | `[geopolitics]` | table `{ south, west, north, east }` | ° → rad | units' frame, enlarged | frame of the territories, named sides (not with `area`) | 11.4 |
 
 ### C
 
@@ -101,7 +103,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `count` | `[[unit.stores]]` | integer | — | required | number | 5.2.6 |
 | `cp` | `[[battery]]` | string | — | — | fire control post (unit name) | 5.7 |
 | `crank` | `[[air_tactics]]` | boolean | — | `true` | fire then crank away | 7.2 |
-| `cyber` | `[geopolitics]` | table of sides | teams | 2 per side | cyber teams | 11.4 |
+| `cyber` | `[geopolitics]` | table of sides | teams 0–10 | 2 per side | cyber teams | 11.4 |
 
 ### D
 
@@ -118,9 +120,9 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `difficulty` | `[[ai]]` | string | — | `veteran` | `recrue`, `veteran`, `expert` | 8.1 |
 | `doctrine` | `[[ai]]` | string | — | required | `otan` or `russie` | 8.1 |
 | `domain` | `[[ai.intel]]` | string | — | required | `air`, `surface`, `sous-marin`, `terre` | 8.2 |
-| `domain` | `[[weapon_doctrine]]` | string | — | required | `air`, `surface`, `land`, `subsurface` | 7.1 |
+| `domain` | `[[weapon_doctrine]]` | string | — | required | `air`, `surface`, `land` (`terre`, `sol`), `subsurface` (`sous-marin`) | 7.1 |
 | `domains` | `[[mission]]` | list | — | surface and land | strike: targeted domains | 6.2 |
-| `domains` | `[[objective]]` | list | — | empty | “deny”: domains | 10.2 |
+| `domains` | `[[objective]]` | list | — | every domain | “deny”: domains | 10.2 |
 | `drift_kt` | `[[weather.front]]` | number | kt → m/s | — | speed of movement (with `drift_to`) | 11.1.3 |
 | `drift_kt` | `[[weather.zone]]` | number | kt → m/s | — | speed of movement (with `drift_to`) | 11.1.2 |
 | `drift_to` | `[[weather.front]]` | number | ° → rad | — | direction of movement (with `drift_kt`) | 11.1.3 |
@@ -269,12 +271,12 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | Key | Table | Type | Unit (file → engine) | Default | Role | § |
 |---|---|---|---|---|---|---|
 | `patrol` | `[[unit]]` | string | — | — | route flown or sailed in a loop | 5.2 |
-| `phase` | `[[objective]]` | integer | — | 1 | phase | 10.2 |
+| `phase` | `[[objective]]` | integer ≥ 1 | — | 1 | phase | 10.2 |
 | `platform` | `[[unit]]` | string | `dbs:` key | required | platform | 5.2 |
 | `platforms` | `[[objective]]` | list of keys or names | — | all | “destroy”: targeted platforms | 10.2 |
 | `points` | `[[mine_channel]]` | list of [lat, lon] | ° → rad | required | axis, at least 2 points | 7.6 |
 | `points` | `[[route]]` | list of [lat, lon] | ° | required | points, in order | 5.6 |
-| `polygon` | `[[geopolitics.side]]` | list of polygons of [lon, lat] | ° → rad | — | areas added to the territory | 11.4.2 |
+| `polygon` | `[[geopolitics.side]]` | list of polygons of [lon, lat] | ° → rad | — | areas added to the territory (old form; prefer `territory`) | 11.4.2 |
 | `polygon` | `[mission.fallback]` | list of [lat, lon] | ° | — | polygon (at least 3 points), replaces the circle | 6.6 |
 | `polygon` | `[mission.zone]` | list of [lat, lon] | ° | — | polygon (at least 3 points), replaces the circle | 6.2.3 |
 | `polygon` | `[objective.zone]` | list of [lat, lon] | ° | — | polygon (at least 3 points), replaces the circle | 6.2.3 |
@@ -303,8 +305,8 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `radius_ground_km` | `[[space.gnss_zone]]` | number | km → m | required | radius against the ground | 11.3.1 |
 | `radius_km` | `[[minefield]]` | number | km → m | required | radius (at least 100 m) | 7.5 |
 | `radius_km` | `[mission.fallback]` | number | km → m | 0 | radius of the circle | 6.6 |
-| `radius_km` | `[mission.zone]` | number | km → m | 0 | radius of the circle | 6.2.3 |
-| `radius_km` | `[objective.zone]` | number | km → m | 0 | radius of the circle | 6.2.3 |
+| `radius_km` | `[mission.zone]` | number > 0 | km → m | required without a polygon | radius of the circle | 6.2.3 |
+| `radius_km` | `[objective.zone]` | number > 0 | km → m | required without a polygon | radius of the circle | 6.2.3 |
 | `radius_km` | `[[space.satcom_zone]]` | number | km → m | required | radius | 11.3.2 |
 | `range_pct` | `[[weapon_doctrine]]` | integer 30–100 | % → fraction | 85 (air), 90 | firing range | 7.1 |
 | `reflexes` | `[[command]]` | boolean | — | `true` | tactical reflexes of the side | 5.8 |
@@ -341,7 +343,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `side` | `[[air_tactics]]` | string | — | required | side | 7.2 |
 | `side` | `[[command]]` | string | — | required | side | 5.8 |
 | `side` | `[[coord_group]]` | string | — | required | side | 6.7.2 |
-| `side` | `[[formation]]` | string | — | required | `blue` or `red` | 5.3 |
+| `side` | `[[formation]]` | string | — | required | `blue` (`bleu`) or `red` (`rouge`) | 5.3 |
 | `side` | `[geopolitics]` | array | — | — | sides (11.4.2) | 11.4 |
 | `side` | `[[geopolitics.event]]` | string | — | — | side of the conditions and effects | 9.1 |
 | `side` | `[[geopolitics.side]]` | string | — | required | side | 11.4.2 |
@@ -353,7 +355,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `side` | `[space]` | array | — | — | satellites added or removed | 11.2 |
 | `side` | `[[space.side]]` | string | — | required | side | 11.2.1 |
 | `side` | `[[sub_reflex]]` | string | — | required | side | 7.4 |
-| `side` | `[[unit]]` | string | — | required | `blue` or `red` | 5.2 |
+| `side` | `[[unit]]` | string | — | required | `blue` (`bleu`) or `red` (`rouge`) | 5.2 |
 | `side` | `[[weapon_doctrine]]` | string | — | required | side | 7.1 |
 | `speed_kt` | `[[formation]]` | number | kt → m/s | 15 m/s towards `goto` | speed | 5.3 |
 | `speed_kt` | `[[mission.waypoints]]` | number | kt → m/s | 250 m/s, or patrol | speed of the leg | 6.4 |
@@ -361,8 +363,8 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `spoof_km` | `[[space.gnss_zone]]` | number | km → m | 0 | spoofing offset | 11.3.1 |
 | `starlink` | `[space]` | boolean | — | `false` | Starlink for blue only | 11.2 |
 | `start` | `[scenario]` | UTC string | `YYYY-MM-DDTHH:MM:SSZ` | required | start of the simulated clock | 4.4 |
-| `step` | `[[weather.front]]` | array | — | required (list possibly empty) | timed steps (11.1.4) | 11.1.3 |
-| `step` | `[[weather.zone]]` | array | — | required (list possibly empty) | timed steps (11.1.4) | 11.1.2 |
+| `step` | `[[weather.front]]` | array | — | no step: theatre conditions | timed steps (11.1.4) | 11.1.3 |
+| `step` | `[[weather.zone]]` | array | — | no step: theatre conditions | timed steps (11.1.4) | 11.1.2 |
 | `stock` | `[[base]]` | list of `{ weapon, count }` | — | none | munitions in stock | 5.5 |
 | `stock` | `[[unit]]` | list of `{ weapon, count }` | — | — | magazine of an aircraft carrier | 5.2 |
 | `stores` | `[[unit]]` | list of `{ weapon, count }` | — | base allocation | chosen stores | 5.2 |
@@ -375,6 +377,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `temperature_c` | `[weather]` | number | °C | 15 | air temperature | 11.1.1 |
 | `temperature_c` | `[[weather.front.step]]` | number | °C | previous step | air temperature | 11.1.4 |
 | `temperature_c` | `[[weather.zone.step]]` | number | °C | previous step | air temperature | 11.1.4 |
+| `territory` | `[[geopolitics.side]]` | list of polygons of [lat, lon] | ° → rad | — | areas added to the territory (preferred form of `polygon`) | 11.4.2 |
 | `to` | `[[mission]]` | string | — | — | resupply: arrival base | 6.2 |
 | `tot_min` | `[[coord_group]]` | number | min → s | required | time on target | 6.7.2 |
 | `tot_min` | `[[mission]]` | number | min → s | — | time on target (strike, suppression) | 6.2 |
@@ -395,7 +398,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 
 | Key | Table | Type | Unit (file → engine) | Default | Role | § |
 |---|---|---|---|---|---|---|
-| `value` | `[[objective]]` | number | points | 1 | weight in the score | 10.2 |
+| `value` | `[[objective]]` | number ≥ 0 | points | 1 | weight in the score | 10.2 |
 | `visibility_km` | `[weather]` | number | km → m | 10 | visibility | 11.1.1 |
 | `visibility_km` | `[[weather.front.step]]` | number | km → m | previous step | visibility | 11.1.4 |
 | `visibility_km` | `[[weather.zone.step]]` | number | km → m | previous step | visibility | 11.1.4 |

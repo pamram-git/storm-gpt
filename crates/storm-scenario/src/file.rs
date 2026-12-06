@@ -223,7 +223,9 @@ pub struct WeaponDoctrineFileSpec {
 /// in Options); every field is optional. `delay_h`: political delay of an escalation request
 /// (default 2 h); `legitimacy_min`: legitimacy (0 to 100) below which a request is refused
 /// (default 40); `area` = [west, south, east, north] in degrees, the box the territories are
-/// clipped to (default: the units' box widened by 8° of latitude and 15° of longitude).
+/// clipped to (default: the units' box widened by 8° of latitude and 15° of longitude). Point
+/// 27.30: `bounds = { south, west, north, east }` says the same box with named sides (preferred;
+/// `area` keeps its order, never reinterpreted); give one or the other.
 #[derive(Debug, Default, Deserialize, serde::Serialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct GeopoliticsFileSpec {
@@ -235,15 +237,26 @@ pub struct GeopoliticsFileSpec {
     pub legitimacy_min: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub area: Option<[f64; 4]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bounds: Option<GeoBounds>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub side: Vec<GeoSideSpec>,
     /// Scenario events (lot P12.3).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub event: Vec<GeoEventSpec>,
-    /// Cyber teams by side (lot P12.4; 2 each by default, 0: none), e.g. `{ blue = 2, red = 3 }`.
+    /// Cyber teams by side (lot P12.4; 2 each by default, 0: none, at most `CYBER_TEAMS_MAX`),
+    /// e.g. `{ blue = 2, red = 3 }`.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub cyber: BTreeMap<String, u8>,
 }
+
+/// The box of the territories with named sides, in degrees (point 27.30).
+#[derive(Debug, Default, Deserialize, serde::Serialize, Clone, Copy, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct GeoBounds { pub south: f64, pub west: f64, pub north: f64, pub east: f64 }
+
+/// Most cyber teams of a side (point 27.44, H): the default is 2.
+pub const CYBER_TEAMS_MAX: u8 = 10;
 
 /// A scenario event (lot P12.3). Triggers (every one given must hold): `at_h` (hours after the
 /// start), `gauge` (`legitimite`, `opinion` or `cohesion`) with `below` or `above`, `level_at_least`,
@@ -284,7 +297,9 @@ pub struct GeoEventSpec {
 /// A side in the geopolitics (lot P12.1): starting level (`crise`, `conflit limité`, `conflit
 /// ouvert`, `frappes en profondeur`, or 1 to 4; default `crise`); countries added to or removed
 /// from its territory (ISO 3166-1 alpha-2 codes; by default the countries of its units, in its
-/// alliance); polygons added to it ([longitude, latitude] in degrees, e.g. occupied areas).
+/// alliance); polygons added to it, e.g. occupied areas: `territory` in [latitude, longitude]
+/// like the rest of the file (point 27.30, preferred), or `polygon` in [longitude, latitude]
+/// (the first form, kept as it is: never reinterpreted).
 #[derive(Debug, Default, Deserialize, serde::Serialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct GeoSideSpec {
@@ -297,6 +312,8 @@ pub struct GeoSideSpec {
     pub remove: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub polygon: Vec<Vec<[f64; 2]>>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub territory: Vec<Vec<[f64; 2]>>,
     /// Gauges at the start (lot P12.3; default 60, 60, 70).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub legitimacy: Option<f64>,
@@ -453,7 +470,7 @@ fn space_satellites(f: &ScenarioFile, base: &Base, e: &Engine) -> Result<SpaceSe
     };
     let mut side_by_system: BTreeMap<String, Option<u8>> = base.satellites.iter().map(|s| (s.key.clone(), side_of(s))).collect();
     for sd in &spec.side {
-        let side = match sd.side.as_str() { "blue" | "bleu" => 0u8, "red" | "rouge" => 1, s => return Err(format!("space: unknown side {s:?}")) };
+        let side = self::side_of(&sd.side, "space: side")?;
         for k in &sd.add {
             let slot = side_by_system.get_mut(k).ok_or_else(|| format!("space: no satellite system {k:?} in the base"))?;
             *slot = Some(side);
@@ -494,7 +511,7 @@ fn space_satellites(f: &ScenarioFile, base: &Base, e: &Engine) -> Result<SpaceSe
 
 /// A minefield laid before the start (lot M11): side, mine (base key or name), centre in degrees,
 /// radius in km, number of mines; laid where the sea floor suits the mine. Point 3.9: `ship_count`
-/// (the mines fire at the n-th ship, 2 to 10) and `moored_depth_m` (moored mines, case that deep
+/// (the mines fire at the n-th ship, 1 to 10) and `moored_depth_m` (moored mines, case that deep
 /// under the surface, 2 to 50 m); `own_risk` (lot M15: the mines are dangerous to their own side
 /// too, no channel being modelled; off by default, the laying side knowing its channels).
 #[derive(Debug, Deserialize, serde::Serialize, Clone)]
@@ -604,6 +621,21 @@ pub struct ZoneFileSpec {
 }
 
 impl ZoneFileSpec {
+    /// Point 27.37: a zone is a polygon of three points or more, or a circle of positive radius
+    /// (a point when `point`, as a fallback position); on the globe. A polygon of one or two
+    /// points was ignored, leaving a circle of radius 0 at 0°, 0°.
+    pub fn check(&self, what: &str, point: bool) -> Result<(), String> {
+        let on_globe = |la: f64, lo: f64| (-90.0..=90.0).contains(&la) && (-180.0..=180.0).contains(&lo);
+        if !self.polygon.is_empty() {
+            if self.polygon.len() < 3 { return Err(format!("{what}: a polygon zone needs at least 3 points [lat, lon] ({} given)", self.polygon.len())); }
+            if let Some(p) = self.polygon.iter().find(|p| !on_globe(p[0], p[1])) { return Err(format!("{what}: polygon point {p:?} outside the globe ([lat, lon] in degrees)")); }
+            return Ok(());
+        }
+        if !on_globe(self.lat, self.lon) { return Err(format!("{what}: zone centre ({}, {}) outside the globe (lat, lon in degrees)", self.lat, self.lon)); }
+        if !point && (self.radius_km.is_nan() || self.radius_km <= 0.0) { return Err(format!("{what}: zone radius_km {} (more than 0; or a polygon of 3 points or more)", self.radius_km)); }
+        Ok(())
+    }
+
     fn zone(&self) -> storm_core::engine::missions::Zone {
         use storm_core::math::DEG;
         if let Some(p) = self.poly() {
@@ -619,8 +651,9 @@ impl ZoneFileSpec {
 }
 
 /// An objective (decision 4 of lot P8): kind "tenir", "prendre", "interdire" (with `domains`:
-/// "air", "surface", "sous-marin", "terre"), "detruire" (with `platforms`, keys or names; any if
-/// absent), "proteger" (with `units`) or "durer" (with `until_min`, minutes from the start).
+/// "air", "surface", "sous-marin", "terre"; every domain when absent, point 27.38), "detruire"
+/// (with `platforms`, keys or names; any if absent), "proteger" (with `units`) or "durer" (with
+/// `until_min`, minutes from the start). `value` 0 or more (1 by default), `phase` from 1.
 #[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ObjectiveFileSpec {
@@ -647,7 +680,8 @@ fn unit_value() -> f64 { 1.0 }
 /// A mission set by the scenario: kind "patrouille-aerienne", "balayage", "frappe" (with
 /// `domains`), "escorte" (with `lead`, the name of another mission), "suppression",
 /// "patrouille-navale", "anti-sous-marine", "attaque", "defense", "freinage" (with `fallback`),
-/// "reconnaissance"; `alt` in metres for aircraft; `delay_min` before the units get it.
+/// "reconnaissance"; `alt` in metres for aircraft (point 27.29: `alt_m` accepted, as everywhere
+/// else; the editor writes `alt`); `delay_min` before the units get it.
 #[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct MissionFileSpec {
@@ -658,7 +692,7 @@ pub struct MissionFileSpec {
     pub zone: Option<ZoneFileSpec>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub units: Vec<String>,
-    #[serde(default)]
+    #[serde(default, alias = "alt_m")]
     pub alt: Option<f64>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub domains: Vec<String>,
@@ -801,15 +835,30 @@ pub fn link_on(s: &str) -> Option<storm_core::engine::missions::LinkOn> {
 }
 fn is_zero(x: &f64) -> bool { *x == 0.0 }
 
+/// Point 27.27: every `side` of the file reads "blue" or "red" (preferred) and the French "bleu"
+/// or "rouge".
 fn side_of(s: &str, what: &str) -> Result<u8, String> {
-    match s { "blue" | "bleu" => Ok(0), "red" | "rouge" => Ok(1), x => Err(format!("{what}: unknown side {x:?}")) }
+    match s { "blue" | "bleu" => Ok(0), "red" | "rouge" => Ok(1), x => Err(format!("{what}: unknown side {x:?} (blue or red; bleu, rouge)")) }
 }
+
+/// Point 27.35: an error of the engine about an element, prefixed with that element once (the
+/// engine's messages often name it already, as in "mission X: ...").
+fn ctx(what: &str, msg: String) -> String {
+    if msg.starts_with(what) { msg } else { format!("{what}: {msg}") }
+}
+
+/// Every domain (point 27.38: "interdire" without `domains`).
+const ALL_DOMAINS: u8 = storm_core::engine::sense::AIR | storm_core::engine::sense::SURFACE | storm_core::engine::sense::SUBSURFACE | storm_core::engine::sense::LAND;
+
+/// Kinds of mission the file accepts, French first (point 27.36, listed in the error message).
+const MISSION_KINDS: [&str; 26] = ["patrouille-aerienne", "balayage", "frappe", "escorte", "suppression", "patrouille-navale", "anti-sous-marine", "attaque", "defense",
+    "freinage", "reconnaissance", "guet-aerien", "ravitailleur", "ravitaillement", "cap", "sweep", "strike", "escort", "sead", "asw", "attack", "defend", "delay", "recon", "aew", "tanker"];
 
 fn domain_bits(list: &[String], what: &str) -> Result<u8, String> {
     use storm_core::engine::sense::{AIR, LAND, SUBSURFACE, SURFACE};
     list.iter().try_fold(0u8, |acc, d| Ok(acc | match d.as_str() {
-        "air" => AIR, "surface" => SURFACE, "sous-marin" | "subsurface" => SUBSURFACE, "terre" | "land" => LAND,
-        x => return Err(format!("{what}: unknown domain {x:?} (air, surface, sous-marin, terre)")),
+        "air" => AIR, "surface" => SURFACE, "sous-marin" | "subsurface" => SUBSURFACE, "terre" | "land" | "sol" => LAND,
+        x => return Err(format!("{what}: unknown domain {x:?} (air, surface, subsurface, land; sous-marin, terre)")),
     }))
 }
 
@@ -949,6 +998,8 @@ pub struct ZoneSpec {
     pub showers: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cell_km: Option<f64>,
+    /// Point 27.46: optional (the theatre default all along when absent).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub step: Vec<StepSpec>,
 }
 
@@ -974,6 +1025,7 @@ pub struct FrontSpec {
     pub showers: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cell_km: Option<f64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub step: Vec<StepSpec>,
 }
 
@@ -1025,7 +1077,8 @@ pub struct UnitFileSpec {
     pub delay_min: f64,
     /// Emission state: "silence", "navigation", "radars" or "actif" (default by unit type).
     pub emcon: Option<String>,
-    /// Aircraft loadout: part of its imported name (default: the one with the most guided weapons).
+    /// Aircraft loadout: a published configuration, by its key or part of its name (default: the
+    /// base's stores); not with `stores` (point 27.41).
     pub loadout: Option<String>,
     /// Rules of engagement: "libres", "restreintes" (default) or "tenues" (lot P5.9).
     pub roe: Option<String>,
@@ -1121,10 +1174,17 @@ pub fn weather(w: &WeatherSpec) -> Result<Weather, String> {
             prev = conditions(&prev, &s.cond)?;
             steps.push((tick_of_min(s.at_min), prev));
         }
+        // Point 27.46: no step, the theatre default (an empty timeline would read the engine's).
+        if steps.is_empty() { steps.push((Tick(0), default)); }
         steps.sort_by_key(|(t, _)| *t);
         Ok(Timeline(steps))
     };
-    let drift = |to: Option<f64>, kt: Option<f64>| match (to, kt) { (Some(d), Some(v)) => Some((d * DEG, v * KT)), _ => None };
+    // Point 27.46: a direction without a speed (or the reverse) was ignored.
+    let drift = |to: Option<f64>, kt: Option<f64>, what: &str| match (to, kt) {
+        (Some(d), Some(v)) => Ok(Some((d * DEG, v * KT))),
+        (None, None) => Ok(None),
+        _ => Err(format!("{what}: drift_to and drift_kt go together")),
+    };
     let km = |v: Option<f64>| v.unwrap_or(0.0).max(0.0) * 1000.0;
     let mut zones = Vec::new();
     for z in &w.zone {
@@ -1133,7 +1193,7 @@ pub fn weather(w: &WeatherSpec) -> Result<Weather, String> {
             name: z.name.clone(),
             polygon: z.polygon.iter().map(|p| (p[0] * DEG, p[1] * DEG)).collect(),
             timeline: timeline(&z.step)?,
-            drift: drift(z.drift_to, z.drift_kt),
+            drift: drift(z.drift_to, z.drift_kt, &format!("weather zone {}", z.name))?,
             shape: Shape { edge: km(z.edge_km), showers: z.showers.unwrap_or(0.0).clamp(0.0, 1.0), cell: km(z.cell_km), front: None },
         });
     }
@@ -1151,7 +1211,7 @@ pub fn weather(w: &WeatherSpec) -> Result<Weather, String> {
             name: f.name.clone(),
             polygon: Vec::new(),
             timeline: timeline(&f.step)?,
-            drift: drift(f.drift_to, f.drift_kt),
+            drift: drift(f.drift_to, f.drift_kt, &format!("weather front {}", f.name))?,
             shape: Shape {
                 edge: f.edge_km.map(|v| v.max(0.0) * 1000.0).unwrap_or(40_000.0),
                 showers: f.showers.unwrap_or(0.6).clamp(0.0, 1.0),
@@ -1258,6 +1318,13 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
     // Specs of squadrons parked on a base (lot P16.6): they wait on the ground for an order.
     let mut hold: Vec<usize> = Vec::new();
     let mut warnings: Vec<String> = Vec::new();
+    // Point 27.41: unit lines and formations are named once (missions, batteries and events find
+    // them by name; the last one won).
+    {
+        let mut seen: BTreeSet<&str> = BTreeSet::new();
+        for u in &f.unit { if !seen.insert(u.name.as_str()) { return Err(format!("unit {}: name given to another unit line", u.name)); } }
+        for fs in &f.formation { if !seen.insert(fs.name.as_str()) { return Err(format!("formation {}: name given to another unit line or formation", fs.name)); } }
+    }
     for fs in &f.formation {
         let vehicles = formation_vehicles(base, fs)?;
         if vehicles.is_empty() { return Err(format!("formation {}: no vehicle of the base in it", fs.name)); }
@@ -1298,7 +1365,13 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             .or_else(|| base.platforms.iter().position(|p| p.name == u.platform))
             .ok_or_else(|| format!("unit {}: no platform {:?} in the base", u.name, u.platform))?;
         let p = &base.platforms[idx];
-        let side = match u.side.as_str() { "blue" => 0u8, "red" => 1u8, o => return Err(format!("unit {}: side {o:?} (red or blue)", u.name)) };
+        let side = side_of(&u.side, &format!("unit {}", u.name))?;
+        // Points 27.41 and 27.42: keys that silently cancelled one another.
+        if u.loadout.is_some() && u.stores.is_some() { return Err(format!("unit {}: give loadout or stores, not both", u.name)); }
+        if u.patrol.is_some() && u.goto.is_some() { return Err(format!("unit {}: give patrol or goto, not both", u.name)); }
+        if u.delay_min > 0.0 && u.patrol.is_none() && u.route.is_none() && u.goto.is_none() {
+            warnings.push(format!("@load.warn_unit_delay|{}|{}", u.name, u.delay_min));
+        }
         let home = match &u.base {
             Some(b) => { let b = bases.get(b.as_str()).ok_or_else(|| format!("unit {}: no base {b:?}", u.name))?; Some(*b) }
             None => None,
@@ -1468,6 +1541,13 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
     }
     // Air-defence batteries (lot P6.8), members named as in the scenario.
     let by_name: BTreeMap<&str, u32> = names.iter().map(|(id, n)| (n.as_str(), *id)).collect();
+    // Point 27.41: a unit of a group ("X 1", "X 2"…) or of a formation may not take the name of another.
+    if by_name.len() < names.len() {
+        let mut seen: BTreeSet<&str> = BTreeSet::new();
+        if let Some(n) = names.values().find(|n| !seen.insert(n.as_str())) {
+            return Err(format!("unit name {n:?} given twice (the units of a group of count N are named \"<name> 1\" to \"<name> N\", those of a formation \"<formation> 01 <vehicle>\"…)"));
+        }
+    }
     let find = |n: &str, b: &str| by_name.get(n).map(|&id| UnitId(id)).ok_or_else(|| format!("battery {b}: no unit named {n:?}"));
     for b in &f.battery {
         let members = b.members.iter().map(|n| find(n, &b.name)).collect::<Result<Vec<_>, _>>()?;
@@ -1494,22 +1574,25 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         e.set_base_stock(&b.name, b.lat * DEG, b.lon * DEG, items);
     }
     // Minefields laid before the start (lot M11).
-    for m in &f.minefield {
-        let side = match m.side.as_str() { "blue" | "bleu" => 0, "red" | "rouge" => 1, s => return Err(format!("minefield: unknown side {s:?}")) };
-        let w = crate::arms::weapon_index(&mut e, base, &mut sensor_cache, &m.weapon).ok_or_else(|| format!("minefield: unknown weapon {:?}", m.weapon))?;
-        e.add_minefield(side, w, m.lat * DEG, m.lon * DEG, m.radius_km * 1000.0, m.count)?;
-        if let Some(n) = m.ship_count && !(1..=10).contains(&n) { return Err(format!("minefield: ship_count {n} (1 to 10)")); }
-        if let Some(d) = m.moored_depth_m && !(2.0..=50.0).contains(&d) { return Err(format!("minefield: moored_depth_m {d} (2 to 50)")); }
+    for (i, m) in f.minefield.iter().enumerate() {
+        // Point 27.35: the minefield named by its rank and its mine in every message.
+        let what = format!("minefield {} ({})", i + 1, m.weapon);
+        let side = side_of(&m.side, &what)?;
+        let w = crate::arms::weapon_index(&mut e, base, &mut sensor_cache, &m.weapon).ok_or_else(|| format!("{what}: unknown weapon {:?}", m.weapon))?;
+        e.add_minefield(side, w, m.lat * DEG, m.lon * DEG, m.radius_km * 1000.0, m.count).map_err(|x| ctx(&what, x))?;
+        if let Some(n) = m.ship_count && !(1..=10).contains(&n) { return Err(format!("{what}: ship_count {n} (1 to 10)")); }
+        if let Some(d) = m.moored_depth_m && !(2.0..=50.0).contains(&d) { return Err(format!("{what}: moored_depth_m {d} (2 to 50)")); }
         if m.ship_count.is_some() || m.moored_depth_m.is_some() { e.set_minefield_options(m.ship_count.unwrap_or(0), m.moored_depth_m.unwrap_or(0.0)); }
         if m.own_risk { e.set_minefield_own_risk(true); }
     }
     // Channels through the minefields (point 25.3), before the fields are laid at the first second.
-    let channel_side = |s: &str| match s { "blue" | "bleu" => Ok(0u8), "red" | "rouge" => Ok(1u8), s => Err(format!("mine_channel: unknown side {s:?}")) };
-    for c in &f.mine_channel {
-        let side = channel_side(c.side.as_str())?;
+    for (i, c) in f.mine_channel.iter().enumerate() {
+        let what = format!("mine_channel {} ({})", i + 1, c.side);
+        let side = side_of(&c.side, &what)?;
         let mut known = 0u32;
-        for k in &c.known_by { known |= 1 << channel_side(k.as_str())?; }
-        e.add_mine_channel(side, c.points.iter().map(|p| (p[0] * DEG, p[1] * DEG)).collect(), c.width_m, known)?;
+        for k in &c.known_by { known |= 1 << side_of(k, &format!("{what}: known_by"))?; }
+        e.add_mine_channel(side, c.points.iter().map(|p| (p[0] * DEG, p[1] * DEG)).collect(), c.width_m, known)
+            .map_err(|x| ctx(&what, x.strip_prefix("channel: ").map(str::to_string).unwrap_or(x)))?;
     }
     // Magazines of the carriers (lot 123 ter).
     for u in f.unit.iter().filter(|u| !u.stock.is_empty()) {
@@ -1522,8 +1605,16 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         e.set_deck_stock(id, items).map_err(|m| format!("unit {}: {m}", u.name))?;
     }
     // Command posts and order delays (lot P7.6).
+    // Point 27.41: one command post per side and one choice of order delays per scenario.
+    let mut posts_seen: BTreeSet<u8> = BTreeSet::new();
+    let mut delays_seen = false;
     for c in &f.command {
-        let side = match c.side.as_str() { "blue" | "bleu" => 0, "red" | "rouge" => 1, s => return Err(format!("command: unknown side {s:?}")) };
+        let side = side_of(&c.side, "command")?;
+        if c.post.is_some() && !posts_seen.insert(side) { return Err(format!("command: two command posts for side {}", c.side)); }
+        if c.delays.is_some() {
+            if delays_seen { return Err("command: delays given twice (once per scenario: none, simplified, realistic)".into()); }
+            delays_seen = true;
+        }
         if let Some(p) = &c.post {
             let id = by_name.get(p.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("command: no unit named {p:?}"))?;
             // A command post without means of its own (lot P10.95: a command bunker) holds every means
@@ -1551,19 +1642,23 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         for (i, o) in f.objective.iter().enumerate() {
             let what = format!("objective {}", o.name);
             let side = side_of(&o.side, &what)?;
-            let zone = || o.zone.as_ref().map(|z| z.zone()).ok_or_else(|| format!("{what}: zone needed"));
+            // Point 27.38: a negative value (a penalty) and a phase 0 (never reached) are refused.
+            if !o.value.is_finite() || o.value < 0.0 { return Err(format!("{what}: value {} (0 or more)", o.value)); }
+            if o.phase == 0 { return Err(format!("{what}: phase 0 (phases count from 1)")); }
+            let zone = || match o.zone.as_ref() { Some(z) => { z.check(&what, false)?; Ok(z.zone()) } None => Err(format!("{what}: zone needed")) };
             let kind = match o.kind.as_str() {
                 "tenir" | "hold" => ObjectiveKind::Hold { zone: zone()? },
                 "prendre" | "take" => ObjectiveKind::Take { zone: zone()? },
-                "interdire" | "deny" => ObjectiveKind::Deny { zone: zone()?, domains: domain_bits(&o.domains, &what)? },
+                // Point 27.38: "interdire" without domains denies every domain (it was always achieved).
+                "interdire" | "deny" => ObjectiveKind::Deny { zone: zone()?, domains: if o.domains.is_empty() { ALL_DOMAINS } else { domain_bits(&o.domains, &what)? } },
                 "detruire" | "détruire" | "destroy" => ObjectiveKind::Destroy { zone: zone()?, platforms: o.platforms.iter().map(|k| {
                     base.platforms.iter().position(|p| p.key == *k || p.name == *k).map(|i| i as u32).ok_or_else(|| format!("{what}: no platform {k:?} in the base"))
                 }).collect::<Result<Vec<_>, _>>()? },
                 "proteger" | "protéger" | "protect" => ObjectiveKind::Protect { units: o.units.iter().map(|n| by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("{what}: no unit named {n:?}"))).collect::<Result<Vec<_>, _>>()? },
                 "durer" | "endure" => ObjectiveKind::Endure { until: storm_core::time::Tick((o.until_min.ok_or_else(|| format!("{what}: until_min needed"))? * 6000.0).round() as u64) },
-                x => return Err(format!("{what}: unknown kind {x:?} (tenir, prendre, interdire, detruire, proteger, durer)")),
+                x => return Err(format!("{what}: unknown kind {x:?} (tenir, prendre, interdire, detruire, proteger, durer; hold, take, deny, destroy, protect, endure)")),
             };
-            e.add_objective(Objective { id: i as u32 + 1, side, name: o.name.clone(), kind, value: o.value, phase: o.phase })?;
+            e.add_objective(Objective { id: i as u32 + 1, side, name: o.name.clone(), kind, value: o.value, phase: o.phase }).map_err(|x| ctx(&what, x))?;
             if let Some(p) = o.zone.as_ref().and_then(|z| z.poly()) { e.set_objective_polygon(i as u32 + 1, p); }
         }
         let mut ids: BTreeMap<&str, u32> = BTreeMap::new();
@@ -1573,10 +1668,17 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         for m in &f.mission {
             let what = format!("mission {}", m.name);
             let side = side_of(&m.side, &what)?;
-            let zone = || m.zone.as_ref().map(|z| z.zone()).ok_or_else(|| format!("{what}: zone needed"));
+            // Point 27.41: missions are found by name (links, escorts): one name, one mission.
+            if ids.contains_key(m.name.as_str()) { return Err(format!("{what}: name given to another mission")); }
+            let zone = || match m.zone.as_ref() { Some(z) => { z.check(&what, false)?; Ok(z.zone()) } None => Err(format!("{what}: zone needed")) };
             let alt = m.alt.unwrap_or(6000.0);
+            // Point 27.47: air logistics keys, for the aircraft of an air mission only.
+            let air_keys = m.auto_loadout.is_some() || m.continuous.is_some() || m.refuel.is_some() || m.relief_pool.is_some() || m.loadout.is_some();
             // Lot P10.98: resupply by transport aircraft between two bases of the scenario.
             if matches!(m.kind.as_str(), "ravitaillement" | "resupply") {
+                // Point 27.47: the route of a resupply is the engine's, its loadout the manifest.
+                if !m.waypoints.is_empty() { return Err(format!("{what}: no waypoints for a resupply (the route goes from base to base)")); }
+                if air_keys { return Err(format!("{what}: auto_loadout, continuous, refuel, relief_pool and loadout are not for a resupply")); }
                 let from = m.from.as_deref().ok_or_else(|| format!("{what}: from needed"))?;
                 let to = m.to.as_deref().ok_or_else(|| format!("{what}: to needed"))?;
                 let mut items = Vec::new();
@@ -1584,7 +1686,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
                     let w = crate::arms::weapon_index(&mut e, base, &mut sensor_cache, &st.weapon).ok_or_else(|| format!("{what}: unknown weapon {:?}", st.weapon))?;
                     items.push((w, st.count));
                 }
-                let id = e.define_resupply(side, &m.name, from, to, items, m.repeat).map_err(|x| format!("{what}: {x}"))?;
+                let id = e.define_resupply(side, &m.name, from, to, items, m.repeat).map_err(|x| ctx(&what, x))?;
                 ids.insert(m.name.as_str(), id);
                 linked.push((id, m));
                 for n in &m.units {
@@ -1603,17 +1705,25 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
                 "anti-sous-marine" | "asw" => MissionKind::SeaPatrol { zone: zone()?, asw: true },
                 "attaque" | "attack" => MissionKind::GroundAttack { zone: zone()? },
                 "defense" | "défense" | "defend" => MissionKind::GroundDefend { zone: zone()? },
-                "freinage" | "delay" => { let fb = m.fallback.as_ref().ok_or_else(|| format!("{what}: fallback needed"))?.zone(); MissionKind::GroundDelay { zone: zone()?, fallback: (fb.lat, fb.lon) } }
+                "freinage" | "delay" => {
+                    let fb = m.fallback.as_ref().ok_or_else(|| format!("{what}: fallback needed"))?;
+                    fb.check(&format!("{what}: fallback"), true)?;
+                    let fb = fb.zone();
+                    MissionKind::GroundDelay { zone: zone()?, fallback: (fb.lat, fb.lon) }
+                }
                 "reconnaissance" | "recon" => MissionKind::Recon { zone: zone()? },
                 // Point 7.4 (IA2.4): airborne early warning and air-to-air refuelling racetracks.
                 "guet-aerien" | "guet-aérien" | "aew" => MissionKind::Aew { zone: zone()?, alt },
                 "ravitailleur" | "ravitaillement-en-vol" | "tanker" | "aar" => MissionKind::Tanker { zone: zone()?, alt },
-                x => return Err(format!("{what}: unknown kind {x:?}")),
+                x => return Err(format!("{what}: unknown kind {x:?} ({})", MISSION_KINDS.join(", "))),
             };
+            if air_keys && matches!(kind, MissionKind::SeaPatrol { .. } | MissionKind::GroundAttack { .. } | MissionKind::GroundDefend { .. } | MissionKind::GroundDelay { .. }) {
+                return Err(format!("{what}: auto_loadout, continuous, refuel, relief_pool and loadout are for air missions"));
+            }
             let id = e.next_mission_id(side);
-            e.define_mission(id, side, &m.name, kind)?;
+            e.define_mission(id, side, &m.name, kind).map_err(|x| ctx(&what, x))?;
             if let Some(p) = m.zone.as_ref().and_then(|z| z.poly()) { e.set_mission_polygon(id, p); }
-            if !m.waypoints.is_empty() { let p = scenario_flight_plan(&kind, &m.waypoints, &what)?; e.set_flight_plan(id, p)?; }
+            if !m.waypoints.is_empty() { let p = scenario_flight_plan(&kind, &m.waypoints, &what)?; e.set_flight_plan(id, p).map_err(|x| ctx(&what, x))?; }
             ids.insert(m.name.as_str(), id);
             linked.push((id, m));
             // Point 7.4 (IA2.4): air logistics of the mission.
@@ -1670,11 +1780,17 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             let cancel_with = m.cancel_with.as_deref().map(named).transpose()?;
             let coord = m.coord.as_deref().map(|g| e.coord_group(side, g));
             let links = storm_core::engine::missions::MissionLinks { after, cancel_with, coord };
-            if !links.is_empty() { e.set_mission_links(id, links).map_err(|x| format!("{what}: {x}"))?; }
+            if !links.is_empty() { e.set_mission_links(id, links).map_err(|x| ctx(&what, x))?; }
             // Series 1: flights, launch threshold, time on target.
             if let Some(x) = m.tot_min && x < 0.0 { return Err(format!("{what}: tot_min must not be negative")); }
             let plan = storm_core::engine::strikes::StrikePlanning { flight_size: m.flight_size, min_launch: m.min_launch, tot: m.tot_min.map(tick_of_min) };
-            if !plan.is_empty() { e.set_strike_plan(id, plan).map_err(|x| format!("{what}: {x}"))?; }
+            if !plan.is_empty() { e.set_strike_plan(id, plan).map_err(|x| ctx(&what, x))?; }
+            // Point 27.42: a launch threshold above the aircraft the mission is given never launches
+            // it unless the player adds some.
+            let listed: u32 = m.units.iter().filter_map(|n| by_name.get(n.as_str())).filter(|&&x| e.unit(UnitId(x)).is_some_and(|u| matches!(u.motion, storm_core::engine::Motion::Air(_)))).count() as u32;
+            if m.min_launch > 0 && !m.units.is_empty() && u32::from(m.min_launch) > listed {
+                warnings.push(format!("@load.warn_min_launch|{}|{}|{listed}", m.name, m.min_launch));
+            }
         }
         for g in &f.coord_group {
             let what = format!("coord_group {}", g.name);
@@ -1682,14 +1798,21 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             if g.name.trim().is_empty() { return Err(format!("{what}: name needed")); }
             if g.tot_min < 0.0 { return Err(format!("{what}: tot_min must not be negative")); }
             let id = e.coord_group(side, &g.name);
-            e.set_group_tot(id, Some(tick_of_min(g.tot_min)))?;
+            e.set_group_tot(id, Some(tick_of_min(g.tot_min))).map_err(|x| ctx(&what, x))?;
         }
     }
     // Planned targets (lot P10.105).
+    // Point 27.41: lines of the same key are refused rather than the last one winning.
+    let mut doctrine_seen: BTreeSet<(u8, Option<String>, u8)> = BTreeSet::new();
+    let mut tactics_seen: BTreeSet<(u8, Option<String>)> = BTreeSet::new();
+    let mut reflex_seen: BTreeSet<(u8, Option<String>)> = BTreeSet::new();
+    let mut logistics_seen: BTreeSet<u8> = BTreeSet::new();
     // Point 7.1: weapon employment doctrine, applied at the start.
     for wd in &f.weapon_doctrine {
-        let side = match wd.side.as_str() { "blue" | "bleu" => 0u8, "red" | "rouge" => 1u8, s => return Err(format!("weapon_doctrine: unknown side {s:?}")) };
-        let domain = match wd.domain.as_str() { "air" => 0u8, "surface" => 1, "land" | "sol" => 2, "subsurface" | "sous-marin" => 3, d => return Err(format!("weapon_doctrine: unknown domain {d:?} (air, surface, land, subsurface)")) };
+        let side = side_of(&wd.side, "weapon_doctrine")?;
+        // Point 27.28: the domains read as everywhere else ("terre" was refused here).
+        let domain = match wd.domain.as_str() { "air" => 0u8, "surface" => 1, "land" | "terre" | "sol" => 2, "subsurface" | "sous-marin" => 3,
+            d => return Err(format!("weapon_doctrine: unknown domain {d:?} (air, surface, land, subsurface; terre, sous-marin)")) };
         let unit = match &wd.unit {
             Some(n) => Some(by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("weapon_doctrine: no unit named {n:?}"))?),
             None => None,
@@ -1699,17 +1822,24 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         if rounds > storm_core::engine::weapons::MAX_ROUNDS { return Err(format!("weapon_doctrine: rounds {rounds} (1 to {})", storm_core::engine::weapons::MAX_ROUNDS)); }
         let (lo, hi) = storm_core::engine::weapons::RANGE_PCT_BOUNDS;
         if range_pct != 0 && !(lo..=hi).contains(&range_pct) { return Err(format!("weapon_doctrine: range_pct {range_pct} ({lo} to {hi})")); }
-        if let Some(id) = unit && e.unit(id).is_some_and(|u| u.side != side) { return Err(format!("weapon_doctrine: unit {:?} is not of side {}", wd.unit, wd.side)); }
+        if let (Some(id), Some(n)) = (unit, &wd.unit) && e.unit(id).is_some_and(|u| u.side != side) { return Err(format!("weapon_doctrine: unit {n:?} is not of side {}", wd.side)); }
+        // Point 27.41: a second line for the same side, unit and domain was silently overriding the first.
+        if !doctrine_seen.insert((side, wd.unit.clone(), domain)) {
+            return Err(format!("weapon_doctrine: two lines for side {}{}, domain {}", wd.side, wd.unit.as_ref().map(|n| format!(", unit {n:?}")).unwrap_or_default(), wd.domain));
+        }
         e.schedule(Tick(0), Command::SetWeaponDoctrine { side, unit, domain, rounds, range_pct });
     }
     // Point 7.2: air tactics, applied at the start.
     for at in &f.air_tactics {
-        let side = match at.side.as_str() { "blue" | "bleu" => 0u8, "red" | "rouge" => 1u8, s => return Err(format!("air_tactics: unknown side {s:?}")) };
+        let side = side_of(&at.side, "air_tactics")?;
         let unit = match &at.unit {
             Some(n) => Some(by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("air_tactics: no unit named {n:?}"))?),
             None => None,
         };
-        if let Some(id) = unit && e.unit(id).is_some_and(|u| u.side != side) { return Err(format!("air_tactics: unit {:?} is not of side {}", at.unit, at.side)); }
+        if let (Some(id), Some(n)) = (unit, &at.unit) && e.unit(id).is_some_and(|u| u.side != side) { return Err(format!("air_tactics: unit {n:?} is not of side {}", at.side)); }
+        if !tactics_seen.insert((side, at.unit.clone())) {
+            return Err(format!("air_tactics: two lines for side {}{}", at.side, at.unit.as_ref().map(|n| format!(", unit {n:?}")).unwrap_or_default()));
+        }
         use storm_core::engine::airtactics as a;
         for (k, v) in [(a::CRANK, at.crank), (a::NOTCH, at.notch), (a::EMCON, at.emcon), (a::PROFILE, at.profile)] {
             if let Some(on) = v { e.schedule(Tick(0), Command::SetAirTactic { side, unit, tactic: k as u8, on: Some(on) }); }
@@ -1717,24 +1847,28 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
     }
     // Point 26.14: depth reflex of the submarines, applied at the start.
     for sr in &f.sub_reflex {
-        let side = match sr.side.as_str() { "blue" | "bleu" => 0u8, "red" | "rouge" => 1u8, s => return Err(format!("sub_reflex: unknown side {s:?}")) };
+        let side = side_of(&sr.side, "sub_reflex")?;
         let unit = match &sr.unit {
             Some(n) => Some(by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("sub_reflex: no unit named {n:?}"))?),
             None => None,
         };
-        if let Some(id) = unit && e.unit(id).is_some_and(|u| u.side != side) { return Err(format!("sub_reflex: unit {:?} is not of side {}", sr.unit, sr.side)); }
+        if let (Some(id), Some(n)) = (unit, &sr.unit) && e.unit(id).is_some_and(|u| u.side != side) { return Err(format!("sub_reflex: unit {n:?} is not of side {}", sr.side)); }
+        if !reflex_seen.insert((side, sr.unit.clone())) {
+            return Err(format!("sub_reflex: two lines for side {}{}", sr.side, sr.unit.as_ref().map(|n| format!(", unit {n:?}")).unwrap_or_default()));
+        }
         e.schedule(Tick(0), Command::SetSubReflex { side, unit, on: Some(sr.depth) });
     }
     // Point 7.4 (IA2.4): air logistics of the sides, applied at the start.
     for al in &f.air_logistics {
-        let side = match al.side.as_str() { "blue" | "bleu" => 0u8, "red" | "rouge" => 1u8, s => return Err(format!("air_logistics: unknown side {s:?}")) };
+        let side = side_of(&al.side, "air_logistics")?;
+        if !logistics_seen.insert(side) { return Err(format!("air_logistics: two lines for side {}", al.side)); }
         use storm_core::engine::airlog as a;
         for (k, v) in [(a::LOADOUT, al.loadout), (a::RELIEF, al.relief), (a::AAR, al.aar), (a::POOL, al.relief_pool)] {
             if let Some(on) = v { e.schedule(Tick(0), Command::SetAirLogistics { side, mission: None, option: k as u8, on: Some(on) }); }
         }
     }
     for pt in &f.planned_target {
-        let side = match pt.side.as_str() { "blue" | "bleu" => 0, "red" | "rouge" => 1, s => return Err(format!("planned_target: unknown side {s:?}")) };
+        let side = side_of(&pt.side, "planned_target")?;
         for n in &pt.units {
             let uid = by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("planned_target: no unit named {n:?}"))?;
             if e.unit(uid).is_some_and(|u| u.side == side) { return Err(format!("planned_target: {n:?} is of side {}", pt.side)); }
@@ -1742,8 +1876,10 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         }
     }
     // Sides commanded by the AI (lot P8.1).
+    let mut ai_seen: BTreeSet<u8> = BTreeSet::new();
     for a in &f.ai {
-        let side = match a.side.as_str() { "blue" | "bleu" => 0, "red" | "rouge" => 1, s => return Err(format!("ai: unknown side {s:?}")) };
+        let side = side_of(&a.side, "ai")?;
+        if !ai_seen.insert(side) { return Err(format!("ai: two [[ai]] for side {} (one commander per side)", a.side)); }
         let cfg = storm_ai::Config::parse(&a.doctrine, a.profile.as_deref().unwrap_or("prudent"), a.difficulty.as_deref().unwrap_or("veteran"))?;
         let intel = a.intel.iter().map(|i| Ok(storm_ai::Intel { lat: i.lat * storm_core::math::DEG, lon: i.lon * storm_core::math::DEG,
             domain: domain_bits(std::slice::from_ref(&i.domain), "ai intel")?, count: i.count.unwrap_or(1), error: i.error_km.unwrap_or(10.0) * 1000.0 }))
@@ -1772,7 +1908,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             if sp.starlink == Some(true) { e.set_starlink(true); }
             // Lot P11.8: rule of engagement "space weapons".
             for (k, v) in &sp.roe {
-                let side = match k.as_str() { "blue" => 0u8, "red" => 1u8, o => return Err(format!("space: roe: side {o:?} (red or blue)")) };
+                let side = side_of(k, "space: roe")?;
                 let r = storm_core::engine::counterspace::SpaceRoe::parse(v).ok_or_else(|| format!("space: roe {k}: {v:?} (interdites, reversibles or tout)"))?;
                 e.set_space_roe(side, r);
             }
@@ -1797,6 +1933,12 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         for (si, s) in specs.iter().enumerate() { named.entry(s.name.clone()).or_default().extend(spec_ids[si].iter().copied()); }
         for (a, b, fs) in &groups { named.entry(fs.name.clone()).or_default().extend(spec_ids[*a..*b].iter().flatten().copied()); }
         setup_geopolitics(g, base, &mut e, &named)?;
+    }
+    // Point 27.45: with Geopolitics off in Options, no event fires: the reinforcements are in the
+    // world from the start, which the player is told.
+    if !opts.geopolitics && let Some(g) = f.geopolitics.as_ref().filter(|g| g.enabled != Some(false)) {
+        let held: Vec<&str> = g.event.iter().flat_map(|ev| ev.reinforce.iter()).map(String::as_str).collect();
+        if !held.is_empty() { warnings.push(format!("@load.warn_reinforce_no_geo|{}", held.join(", "))); }
     }
     Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names, warnings, nations, unit_nations })
 }
@@ -1843,7 +1985,8 @@ fn vehicle_nation(base: &Base, fs: &FormationFileSpec, key: &str, warnings: &mut
 fn nation_weights(base: &Base, specs: &[UnitFileSpec]) -> [BTreeMap<String, f64>; 2] {
     let mut w: [BTreeMap<String, f64>; 2] = [BTreeMap::new(), BTreeMap::new()];
     for u in specs {
-        let side = match u.side.as_str() { "blue" | "bleu" => 0, "red" | "rouge" => 1, _ => continue };
+        let Ok(side) = side_of(&u.side, "unit") else { continue };
+        let side = usize::from(side);
         let Some(p) = base.platform(&u.platform) else { continue };
         let n = f64::from(u.count.max(1));
         match &u.nation {
@@ -1912,12 +2055,14 @@ fn side_countries(base: &Base, e: &Engine) -> [BTreeSet<String>; 2] {
 pub enum GeoLevelSpec { Number(u8), Name(String) }
 
 fn side_index(s: &str, what: &str) -> Result<u8, String> {
-    match s { "blue" | "bleu" => Ok(0), "red" | "rouge" => Ok(1), o => Err(format!("geopolitics: {what}: unknown side {o:?}")) }
+    side_of(s, &format!("geopolitics: {what}"))
 }
 
 fn level_of(l: &GeoLevelSpec, what: &str) -> Result<u8, String> {
     let v = match l { GeoLevelSpec::Number(n) => (1..=4).contains(n).then_some(*n), GeoLevelSpec::Name(s) => storm_core::engine::geopol::parse_level(s) };
-    v.ok_or_else(|| format!("geopolitics: {what}: level {l:?} (1 to 4, crise, conflit limité, conflit ouvert, frappes en profondeur)"))
+    // Point 27.34: the level as written in the file (it read `Number(5)`).
+    let shown = match l { GeoLevelSpec::Number(n) => n.to_string(), GeoLevelSpec::Name(s) => format!("{s:?}") };
+    v.ok_or_else(|| format!("geopolitics: {what}: level {shown} (1 to 4, crise, conflit limité, conflit ouvert, frappes en profondeur)"))
 }
 
 fn gauge_of(k: &str, what: &str) -> Result<usize, String> {
@@ -1952,9 +2097,11 @@ fn setup_geopolitics(g: &GeopoliticsFileSpec, base: &Base, e: &mut Engine, named
         legitimacy_min: g.legitimacy_min.unwrap_or(LEGITIMACY_MIN).clamp(0.0, 100.0),
     };
     // Box the territories are clipped to (degrees).
-    let area = match g.area {
-        Some(a) => a,
-        None => {
+    let area = match (g.area, g.bounds) {
+        (Some(_), Some(_)) => return Err("geopolitics: give area or bounds, not both".into()),
+        (Some(a), None) => a,
+        (None, Some(b)) => [b.west, b.south, b.east, b.north],
+        (None, None) => {
             let mut b = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
             for u in e.units() {
                 let (la, lo) = (u.lat / DEG, u.lon / DEG);
@@ -1964,22 +2111,43 @@ fn setup_geopolitics(g: &GeopoliticsFileSpec, base: &Base, e: &mut Engine, named
             [(b[0] - 15.0).max(-180.0), (b[1] - 8.0).max(-90.0), (b[2] + 15.0).min(180.0), (b[3] + 8.0).min(90.0)]
         }
     };
-    if !(area[0] < area[2] && area[1] < area[3]) { return Err(format!("geopolitics: area {area:?}: [west, south, east, north]")); }
+    if !(area[0] < area[2] && area[1] < area[3]) {
+        return Err(match g.bounds {
+            Some(b) => format!("geopolitics: bounds south {} west {} north {} east {}: south below north, west before east", b.south, b.west, b.north, b.east),
+            None => format!("geopolitics: area {area:?}: [west, south, east, north], west before east and south below north"),
+        });
+    }
     let mut countries = side_countries(base, e);
     let mut levels = [1u8; 2];
     let mut extra: [Vec<Vec<[f64; 2]>>; 2] = [Vec::new(), Vec::new()];
     for sd in &g.side {
         let s = side_index(&sd.side, "side")? as usize;
-        if let Some(l) = &sd.level { levels[s] = level_of(l, &sd.side)?; }
+        if let Some(l) = &sd.level { levels[s] = level_of(l, &format!("side {}", sd.side))?; }
         for c in &sd.add {
             if !crate::borders::countries().contains_key(c) { return Err(format!("geopolitics: {}: no country {c:?} (ISO code, e.g. PL)", sd.side)); }
             countries[1 - s].remove(c);
             countries[s].insert(c.clone());
         }
-        for c in &sd.remove { countries[s].remove(c); }
+        // Point 27.44: removed countries are checked as the added ones.
+        for c in &sd.remove {
+            if !crate::borders::countries().contains_key(c) { return Err(format!("geopolitics: {}: remove: no country {c:?} (ISO code, e.g. PL)", sd.side)); }
+            countries[s].remove(c);
+        }
+        // Point 27.30: `polygon` is [lon, lat] (kept as it was), `territory` [lat, lon]; both
+        // stored [lon, lat].
         for p in &sd.polygon {
             if p.len() < 3 { return Err(format!("geopolitics: {}: a polygon needs at least three points", sd.side)); }
+            if let Some(x) = p.iter().find(|x| !(-180.0..=180.0).contains(&x[0]) || !(-90.0..=90.0).contains(&x[1])) {
+                return Err(format!("geopolitics: {}: polygon point {x:?} outside the globe (polygon is [lon, lat]; territory takes [lat, lon])", sd.side));
+            }
             extra[s].push(p.clone());
+        }
+        for p in &sd.territory {
+            if p.len() < 3 { return Err(format!("geopolitics: {}: a territory polygon needs at least three points", sd.side)); }
+            if let Some(x) = p.iter().find(|x| !(-90.0..=90.0).contains(&x[0]) || !(-180.0..=180.0).contains(&x[1])) {
+                return Err(format!("geopolitics: {}: territory point {x:?} outside the globe ([lat, lon] in degrees)", sd.side));
+            }
+            extra[s].push(p.iter().map(|&[la, lo]| [lo, la]).collect());
         }
     }
     let to_ring = |pts: Vec<[f64; 2]>| Ring::new(pts.into_iter().map(|[lo, la]| [lo * DEG, la * DEG]).collect());
@@ -2059,7 +2227,10 @@ fn setup_geopolitics(g: &GeopoliticsFileSpec, base: &Base, e: &mut Engine, named
     for id in held { e.hold_in_reserve(id)?; }
     // Lot P12.4: cyber teams.
     let mut teams = [storm_core::engine::cyber::TEAMS; 2];
-    for (k, v) in &g.cyber { teams[side_index(k, "cyber")? as usize] = *v; }
+    for (k, v) in &g.cyber {
+        if *v > CYBER_TEAMS_MAX { return Err(format!("geopolitics: cyber {k}: {v} teams (0 to {CYBER_TEAMS_MAX})")); }
+        teams[side_index(k, "cyber")? as usize] = *v;
+    }
     e.set_cyber_teams(teams);
     Ok(())
 }

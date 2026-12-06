@@ -87,6 +87,20 @@ pub const PLAYER_OBJECTIVE: u32 = 0x0080_0000;
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Objective { pub id: u32, pub side: u8, pub name: String, pub kind: ObjectiveKind, pub value: f64, pub phase: u32 }
 
+/// Point 27.39 (H, to be validated by P): how long a "tenir" or "interdire" objective must hold
+/// without a break before it counts for the passage to the next phase and for the end on
+/// objectives (s). It held at the first second on an empty zone, so that a phase passed at once.
+pub const HOLD_S: f64 = 3600.0;
+
+/// Objectives held without a break and phase starts (point 27.39, saved from format 48).
+#[derive(bevy_ecs::prelude::Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct ObjectiveHolds {
+    /// Since when each "tenir" or "interdire" objective has been achieved without a break.
+    pub since: BTreeMap<u32, Tick>,
+    /// When each side entered its current phase (absent: the start).
+    pub phase_start: BTreeMap<u8, Tick>,
+}
+
 /// Referee's judgement of an objective now.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Status { Pending, Achieved, Failed }
@@ -728,6 +742,34 @@ impl Engine {
         }
     }
 
+    /// Objectives "tenir" and "interdire" judged on the state of the moment (point 27.39).
+    pub fn is_hold_kind(o: &Objective) -> bool { matches!(o.kind, ObjectiveKind::Hold { .. } | ObjectiveKind::Deny { .. }) }
+
+    /// Point 27.39: the objective achieved for the phases and the end on objectives. A "tenir" or
+    /// "interdire" one must have held for `HOLD_S` without a break, counted in its own phase
+    /// (not before it is reached, and from the start of the phase when it is the current one);
+    /// the others are judged on the moment.
+    pub fn objective_held(&self, o: &Objective) -> bool {
+        if !Self::is_hold_kind(o) { return self.objective_status(o) == Status::Achieved; }
+        let ph = self.phase(o.side);
+        if o.phase > ph { return false; }
+        let h = self.world.resource::<ObjectiveHolds>();
+        let Some(&since) = h.since.get(&o.id) else { return false };
+        let from = if o.phase == ph { since.max(h.phase_start.get(&o.side).copied().unwrap_or(Tick(0))) } else { since };
+        (self.tick().0.saturating_sub(from.0) as f64) * crate::time::TICK_S >= HOLD_S
+    }
+
+    /// Once a second: since when the "tenir" and "interdire" objectives hold (point 27.39).
+    fn update_holds(&mut self, t: Tick) {
+        let objs: Vec<(u32, bool)> = self.world.resource::<Plans>().objectives.iter().filter(|o| Self::is_hold_kind(o))
+            .map(|o| (o.id, self.objective_status(o) == Status::Achieved)).collect();
+        if objs.is_empty() { return; }
+        let mut h = self.world.resource_mut::<ObjectiveHolds>();
+        for (id, ok) in objs {
+            if ok { h.since.entry(id).or_insert(t); } else { h.since.remove(&id); }
+        }
+    }
+
     /// Once a second (phase 80): phases, then every active mission.
     pub(crate) fn run_missions(&mut self, t: Tick) {
         if t.0 % 100 != 80 { return; }
@@ -738,7 +780,9 @@ impl Engine {
             self.ai_resupply(t, &sides);
         }
         if self.world.resource::<Plans>().is_empty() { return; }
-        // Phases: a side moves on when every objective of its phase is achieved.
+        // Phases: a side moves on when every objective of its phase is achieved ("tenir" and
+        // "interdire" held for `HOLD_S`, point 27.39).
+        self.update_holds(t);
         let objs = self.world.resource::<Plans>().objectives.clone();
         let mut sides: Vec<u8> = objs.iter().map(|o| o.side).collect();
         sides.sort_unstable();
@@ -747,8 +791,9 @@ impl Engine {
             let ph = self.phase(side);
             let cur: Vec<&Objective> = objs.iter().filter(|o| o.side == side && o.phase == ph).collect();
             let later = objs.iter().any(|o| o.side == side && o.phase > ph);
-            if later && !cur.is_empty() && cur.iter().all(|o| self.objective_status(o) == Status::Achieved) {
+            if later && !cur.is_empty() && cur.iter().all(|o| self.objective_held(o)) {
                 self.world.resource_mut::<Plans>().phases.insert(side, ph + 1);
+                self.world.resource_mut::<ObjectiveHolds>().phase_start.insert(side, t);
             }
         }
         // Point 7.4: links (cancellations, chains), then the coordination groups.

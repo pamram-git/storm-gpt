@@ -78,6 +78,10 @@ function edLint(d) {
     const key = `objective:${i}`, name = o.name || t('ed.unnamed');
     if (EDCK_ZONE_OBJ.includes(o.kind) && !o.zone) add('err', 'objectives', key, t('ck.no_zone', name));
     if (o.kind === 'proteger' && !(o.units || []).length) add('warn', 'objectives', key, t('ck.protect_empty', name));
+    // Point 27.38: « interdire » needs at least one domain; value and phase are checked.
+    if (o.kind === 'interdire' && !(o.domains || []).length) add('err', 'objectives', key, t('ck.deny_no_domain', name));
+    if (o.value != null && Number(o.value) < 0) add('err', 'objectives', key, t('ck.obj_negative', name));
+    if (o.phase != null && Number(o.phase) < 1) add('err', 'objectives', key, t('ck.phase_zero', name));
   });
   if (!(d.objective || []).length) add('warn', 'objectives', null, t('ck.no_objective'));
   (d.route || []).forEach((r, i) => { if ((r.points || []).length < 2) add('err', 'map', `route:${i}`, t('ck.route_short', r.name || t('ed.unnamed'))); });
@@ -85,6 +89,8 @@ function edLint(d) {
     if (!m.weapon) add('err', 'map', `minefield:${i}`, t('ck.mine_weapon', i + 1));
     if (m.lat == null || !(m.radius_km > 0)) add('err', 'map', `minefield:${i}`, t('ck.mine_zone', i + 1));
   });
+  // Point 27.48: the AI's estimated enemy groups need a position.
+  for (const a of d.ai || []) (a.intel || []).forEach((g, k) => { if (g.lat == null || g.lon == null) add('err', 'command', null, t('ck.intel_pos', k + 1)); });
   const sp = d.space || {};
   for (const [arr, l] of [['space.gnss_zone', sp.gnss_zone || []], ['space.satcom_zone', sp.satcom_zone || []]]) {
     l.forEach((z, i) => { if (!z.center) add('err', 'map', `${arr}:${i}`, t('ck.jam_zone', z.name || t('ed.unnamed'))); });

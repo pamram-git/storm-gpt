@@ -402,7 +402,7 @@ members = ["Buk 1", "Buk 2", "Buk 3", "Buk 4", "Buk 5", "Buk 6"]
 
 **Le poste de commandement.** Les ordres d'un camp partent de son poste et suivent ses réseaux de communication jusqu'aux unités ; une unité hors de portée ne reçoit pas l'ordre (volume 2, 8.0). Un poste de commandement sans moyens de communication propres, comme un poste enterré, reçoit tous les moyens de son camp et les relaie : il tient lieu de quartier général.
 
-**Les délais d'ordres** sont un réglage du scénario entier : `none` (les ordres arrivent aussitôt), `simplified` (temps de transmission jusqu'à l'unité) ou `realistic` (plus le temps d'action de l'échelon). Écrivez-les sur une seule ligne `[[command]]` ; si plusieurs lignes en donnent, la dernière l'emporte. Le joueur peut les remplacer dans ses Options. L'éditeur écrit ce réglage dans la première ligne `[[command]]`, qu'il crée au camp bleu s'il n'en existe pas.
+**Les délais d'ordres** sont un réglage du scénario entier : `none` (les ordres arrivent aussitôt), `simplified` (temps de transmission jusqu'à l'unité) ou `realistic` (plus le temps d'action de l'échelon). Écrivez-les sur une seule ligne `[[command]]` ; le chargeur refuse qu'une seconde ligne en donne (lot M29). Le joueur peut les remplacer dans ses Options. L'éditeur écrit ce réglage dans la première ligne `[[command]]`, qu'il crée au camp bleu s'il n'en existe pas.
 
 ```toml
 # (extrait)

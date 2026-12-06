@@ -118,7 +118,7 @@ polygon = [[54.5, 18.85], [54.85, 18.9], [54.85, 19.5], [54.5, 19.45]]
 ```
 
 :::attention
-Le chargeur ne vérifie pas les zones. Un rayon oublié vaut 0 km ; un polygone de moins de trois points est ignoré, et la zone devient alors un cercle centré sur 0° de latitude et 0° de longitude si `lat` et `lon` manquent. Relisez vos zones dans l'éditeur : la carte les dessine.
+Depuis le lot M29, le chargeur refuse une zone de rayon nul (ou oublié) et un polygone de moins de trois points, qu'il ignorait auparavant, ainsi qu'un point hors du globe. Seul le repli (`fallback`) d'un freinage peut être un simple point.
 :::
 
 ## 6.3 Les missions aériennes
