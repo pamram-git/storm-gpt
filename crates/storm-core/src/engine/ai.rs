@@ -130,7 +130,12 @@ pub struct FuelRates { pub fuel_max: f64, pub per_m: f64, pub loiter: f64 }
 
 /// What one side knows: its own units in full, its picture of the others. The only door from a
 /// commander to the world (E10 I2: an honest AI).
-pub struct SideView<'a> { e: &'a Engine, side: u8 }
+pub struct SideView<'a> {
+    e: &'a Engine,
+    side: u8,
+    /// Point 27.24: missions waiting in the order queue for the units, read once per view.
+    scheduled: std::cell::OnceCell<BTreeMap<UnitId, u32>>,
+}
 
 /// A contact of the side's picture, as the side knows it.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -184,7 +189,7 @@ pub struct SubDepth {
 pub type SeenBySpace = (u32, f64, f64, f64, u8, Option<u32>, f64, f64);
 
 impl<'a> SideView<'a> {
-    pub fn new(e: &'a Engine, side: u8) -> SideView<'a> { SideView { e, side } }
+    pub fn new(e: &'a Engine, side: u8) -> SideView<'a> { SideView { e, side, scheduled: std::cell::OnceCell::new() } }
     pub fn side(&self) -> u8 { self.side }
     pub fn tick(&self) -> Tick { self.e.tick() }
     pub fn seed(&self) -> u64 { self.e.seed() }
@@ -220,8 +225,14 @@ impl<'a> SideView<'a> {
         let scope = self.e.world.resource::<AiScopes>().0.get(&self.side);
         self.e.missions().values().filter(|m| m.side == self.side && scope.is_none_or(|s| s.missions.contains(&m.id))).collect()
     }
-    /// Mission of an own unit.
-    pub fn mission_of(&self, id: UnitId) -> Option<u32> { self.unit(id).and(self.e.mission_of(id)) }
+    /// Mission of an own unit. Point 27.24: a mission the scenario gives it later (`delay_min`)
+    /// counts already (its units were seen free and taken for the commander's own missions).
+    pub fn mission_of(&self, id: UnitId) -> Option<u32> { self.unit(id).and_then(|_| self.e.mission_of(id).or_else(|| self.scheduled.get_or_init(|| self.e.scheduled_missions()).get(&id).copied())) }
+    /// Point 27.24: the side's own setting of an air logistics option (`airlog::NAMES`), set by the
+    /// scenario or the player: 0 none, 1 on, 2 off.
+    pub fn air_logistics_code(&self, k: usize) -> u8 { self.e.air_logistics().codes(self.side, None).get(k).copied().unwrap_or(0) }
+    /// Point 27.24: the side's own setting of an air tactic (`airtactics::NAMES`): 0 none, 1 on, 2 off.
+    pub fn air_tactic_code(&self, k: usize) -> u8 { self.e.air_tactics().sides.get(&self.side).and_then(|a| a.get(k).copied()).unwrap_or(0) }
     /// Whether the chain trigger of a waiting mission of the side can still fire (point 7.4).
     /// Series 1: planning of one of the side's missions (flights, launch threshold, time on target).
     pub fn strike_plan(&self, id: u32) -> super::strikes::StrikePlanning {

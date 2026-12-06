@@ -2,7 +2,7 @@
 # not a measurement; the comments give the reasoning (open sources on NATO doctrine: AJP-3.3
 # air operations, AJP-3.2 land operations; summaries in E3 and E10).
 
-name = "OTAN"
+# Point 27.25: no "name" key (the doctrine is named by the scenario: doctrine = "otan" | "russie").
 # Share of the free ground formations held in reserve (AJP-3.2: a reserve at every level).
 reserve = 0.2
 # Smallest estimated force ratio (ours / theirs) for a ground attack.
@@ -36,11 +36,23 @@ launcher_strikes = true
 # Series 1 (point 7.14): a package of aircraft and launchers is given a time on target 10 min after
 # the farthest aircraft could be there (planning margin: take-off, join-up, missile launch windows).
 package_tot_margin_min = 10.0
-# Point 7.4 (IA2.4, hypotheses H to be validated by P): air logistics of the side.
+# Point 27.25 (point 7.2, hypotheses H to be validated by P): air tactics of the crews, all on
+# (as the engine's default, written here so that the file shows them; the scenario's names
+# emcon and profile are accepted too). Crank: turn away after firing while keeping the target at
+# the edge of the radar the missile needs; notch: put the radar guiding a missile on the beam.
+crank = true
+notch = true
+# Radars off inside a known threat when they are not needed, on to fire (NATO emission control).
+emcon_threat = true
+# Strikes fly low inside the known air defences, go round them and pop up to release.
+attack_profile = true
+# Point 7.4 (IA2.4, hypotheses H to be validated by P): air logistics of the side. Point 27.24:
+# a setting of the scenario for the side (section [[air_logistics]]) wins over these.
 # Each aircraft rearming for a mission takes the published configuration that suits it.
 auto_loadout = true
 # Combat air patrols, early warning and tanker racetracks are kept continuously: half the
-# aircraft on station, the others on the ground relieving them before their bingo fuel.
+# aircraft on station, the others on the ground relieving them before their bingo fuel (one
+# option for the three, the engine's relief; scenario names relief and continuous accepted).
 continuous_cap = true
 # Aircraft short of fuel refuel from a tanker on station rather than go home.
 air_refuel = true
@@ -51,7 +63,8 @@ relief_pool = true
 aew = true
 aew_standoff_km = 150.0
 aew_alt = 9000.0
-# A combat air patrol farther than 300 km from the bases gets a tanker racetrack on the way.
+# A combat air patrol farther than 300 km from the bases gets a tanker racetrack on the way
+# (point 27.25: read only with tanker_planning = false, the planning below sizing the racetracks).
 aar_far_km = 300.0
 tanker_alt = 8000.0
 # Point 7.13 (hypotheses H to be validated by P): the tanker racetracks follow the fuel the

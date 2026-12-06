@@ -115,7 +115,7 @@ A missile is never fired at a light vehicle, nor at a target that the main gun c
 :::
 
 :::attention
-For direct fire, “weapons tight” allows automatic fire at **identified** contacts. This is not the case for missiles, artillery and the other weapons of the general model, which under weapons tight only fire on order. An armoured formation under weapons tight therefore opens fire by itself on an identified enemy tank.
+“Weapons tight” allows automatic fire at **identified** contacts, for direct fire as for missiles, artillery and the other weapons of the general model (which also fire at an air contact judged hostile by the IFF). An armoured formation under weapons tight therefore opens fire by itself on an identified enemy tank, and a surface-to-air battery on a hostile aircraft.
 :::
 
 :::fiche Stopping to fire (unstabilised gun)
@@ -234,7 +234,7 @@ Game values; the number of rounds is a database value.
 **Setting**: “Smoke” button of the unit card or of the formation; reflex: Options › Realism › Reflexes of my units.
 **AI**: identical.
 **Log**: none of its own; unit card “Smoke” (remaining salvoes).
-**Limits**: the cloud is laid in front of the vehicle, whatever the direction of the threat. The reflex reacts to missiles of the general model (air-to-surface missiles, guided munitions) but **not to anti-tank missiles fired in direct fire** by a vehicle or a helicopter; against those, lay the smoke yourself. Smoke does not cut the view of an aircraft.
+**Limits**: the cloud is laid in front of the vehicle, whatever the direction of the threat. The reflex reacts to missiles of the general model (air-to-surface missiles, guided munitions) as to **anti-tank missiles fired in direct fire**: the smoke goes when the missile comes within 3 km, or at its launch when fired from closer; a missile guided by its gunner then loses its guidance. Smoke does not cut the view of an aircraft.
 :::
 
 ### 4.3.7 Facing the threat

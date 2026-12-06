@@ -248,6 +248,12 @@ impl Roe {
             .or_else(|| at(dr.sides.get(&u.side))).or_else(|| self.sides.get(&u.side).copied())
             .unwrap_or_default()
     }
+    /// Point 27.19: whether the unit may fire on its own at some domain (weapons not held for at
+    /// least one: free, or tight on the identified contacts).
+    pub fn any_open(&self, u: &Unit, doc: &Doctrine, dr: &DomainRoe) -> bool {
+        if dr.is_empty() { return self.of(u, doc) != RoeLevel::Hold; }
+        [sense::AIR, sense::SURFACE, sense::SUBSURFACE, sense::LAND].iter().any(|&d| self.of_domain(u, doc, dr, d) != RoeLevel::Hold)
+    }
     /// Whether the unit may fire on its own at some domain (weapons free for at least one).
     pub fn any_free(&self, u: &Unit, doc: &Doctrine, dr: &DomainRoe) -> bool {
         if dr.is_empty() { return self.of(u, doc) == RoeLevel::Free; }
@@ -2032,8 +2038,11 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
     for id in ids {
         let Some(u) = units.get(&id).copied() else { continue };
         if !u.alive { continue; }
-        // Lot P9.5: rules by domain of the contact; free for at least one, or nothing on its own.
-        let free_somewhere = roe.any_free(u, &doc, &dr);
+        // Lot P9.5: rules by domain of the contact; open for at least one, or nothing on its own.
+        // Point 27.19: "tight" means the same as in direct fire: the identified contacts (and the
+        // air contacts held by radar that do not answer the IFF, as for a fire order) are engaged
+        // on the unit's own; before, these weapons needed weapons free.
+        let free_somewhere = roe.any_open(u, &doc, &dr);
         let a = arsenals.0.get_mut(&id).expect("key just read");
         // Choose a free launcher covering a point at `dist` (3D) on bearing `brg` in domain `d`.
         // `target_alt`: altitude of what is engaged; `margin`: share of the reach used.
@@ -2103,7 +2112,13 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
         // the AI's attack orders as well).
         let caps = super::geopol::Caps { g: &geo, grid: grid.0.as_deref(), plans: &plans, st: &st };
         let first = ordered.and_then(|c| pic.tracks.get(&c)).filter(|tr| !caps.ai_side(u.side) || caps.auto_ok(u, units.get(&tr.src).copied(), tr.lat, tr.lon, t));
-        let rest = pic.confirmed().filter(|tr| free_somewhere && Some(tr.contact) != ordered && roe.of_domain(u, &doc, &dr, tr.domain) == RoeLevel::Free
+        let rest = pic.confirmed().filter(|tr| free_somewhere && Some(tr.contact) != ordered && match roe.of_domain(u, &doc, &dr, tr.domain) {
+                RoeLevel::Free => true,
+                // Not a planned target (scenario intelligence, identified from the start): it is
+                // struck by the planned strikes and their timing, not on the unit's own.
+                RoeLevel::Tight => !tr.planned() && (tr.class == sense::Class::Identified || sense::iff_hostile(tr, t)),
+                RoeLevel::Hold => false,
+            }
             && caps.auto_ok(u, units.get(&tr.src).copied(), tr.lat, tr.lon, t));
         for tr in first.into_iter().chain(rest) {
             let forced = Some(tr.contact) == ordered;
@@ -2151,13 +2166,18 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
             // Lot P10.69: end of the fire mission (rounds spent, or target reported destroyed).
             let mission_over = fired.get(&(u.side, tr.src.0)).copied().unwrap_or(0) >= ARTY_MISSION
                 || units.get(&tr.src).is_some_and(|x| !x.alive);
+            // Point 27.19: no automatic unguided indirect fire at a contact within `DANGER_CLOSE`
+            // of a friendly ground unit or ship (the AI kept 400 m, the player's pieces nothing);
+            // an attack order is the player's own choice.
+            let danger = !forced && d == 2 && a.launchers.iter().any(|l| arty(l.weapon)) && units.values().any(|x| x.alive && x.side == u.side && x.id != id
+                && matches!(x.motion, super::Motion::Ground(_) | super::Motion::Sea(_)) && super::motion::distance(x.lat, x.lon, tr.lat, tr.lon) < DANGER_CLOSE);
             loop {
                 let done = committed.get(&key).copied().unwrap_or(0);
                 if done >= cap { break; }
                 let h = pools.free(id, a.channels) && fire_control;
                 let Some(li) = pick(a, h, d, dh, brg, false, tr.alt, closing, wdoc.range_share(u.side, id, d), small) else { break };
                 let l = a.launchers[li];
-                if arty(l.weapon) && mission_over { break; }
+                if arty(l.weapon) && (mission_over || danger) { break; }
                 let goal = if arty(l.weapon) { ARTY_SALVO.max(want) } else { want };
                 if done >= goal { break; }
                 if !tr.solved && !models.0.get(l.weapon as usize).is_some_and(|m| m.kind == WeaponKind::Torpedo && m.seeker.is_some()) { break; }
@@ -2183,6 +2203,10 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
         }
     }
 }
+
+/// Point 27.19: automatic unguided indirect fire spares the contacts this close to a friendly
+/// ground unit or ship (m, as the AI's `storm_ai::artillery::DANGER_CLOSE`).
+pub const DANGER_CLOSE: f64 = 400.0;
 
 /// Share of its run at which a torpedo without a wire is fired.
 const TORPEDO_FREE_SHOT: f64 = 0.33;

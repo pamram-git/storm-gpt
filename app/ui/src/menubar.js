@@ -8,7 +8,7 @@ const MENUBAR = (() => {
   const L = 'later', C = 'check';
   const TREE = [
     ['game', [[ 'game:home' ], [ 'game:new' ], [ 'game:create' ], [ 'game:open' ], [ 'game:briefing' ], '-',
-      [ 'game:save', 'act', 'Ctrl+S' ], [ 'game:load', 'act', 'Ctrl+O' ], [ 'game:replay', L ], '-', [ 'game:debrief' ], '-', [ 'game:quit', 'act', 'Alt+F4' ]]],
+      [ 'game:save', 'act', 'Ctrl+S' ], [ 'game:load', 'act', 'Ctrl+O' ], '-', [ 'game:debrief' ], '-', [ 'game:quit', 'act', 'Alt+F4' ]]],
     ['time', [[ 'time:play', 'act', 'Space' ], [ 'time:faster', 'act', '+' ], [ 'time:slower', 'act', '−' ], '-', [ 'time:until', 'act' ], [ 'time:stops', 'act' ]]],
     ['view', [{ sub: 'menu.view.ui', items: [[ 'view:ui:nuit' ], [ 'view:ui:jour' ], '-', [ 'view:ui_theme_next' ], [ 'view:ui_theme_prev' ]] },
       { sub: 'menu.view.theme', items: [[ 'view:theme:standard' ], [ 'view:theme:modern' ], [ 'view:theme:futurist' ], [ 'view:theme:jour' ], '-', [ 'view:theme:graphite-nuit' ], [ 'view:theme:graphite-jour' ], '-', [ 'view:map_theme_next' ], [ 'view:map_theme_prev' ]] },
@@ -20,7 +20,7 @@ const MENUBAR = (() => {
     ['command', [[ 'cmd:mission', 'act' ], [ 'cmd:plan', 'act' ], [ 'cmd:objectives', 'act' ], [ 'cmd:doctrine', 'act' ], [ 'cmd:delegate', 'act' ], [ 'cmd:posts', 'act' ], [ 'cmd:emcon', 'act' ], '-', [ 'act:goto', 'act' ], [ 'act:attack', 'act' ], [ 'act:attack_with', 'act' ], [ 'act:cancel_attack', 'act' ], [ 'act:stop', 'act' ], [ 'act:roe_hold', 'act' ], [ 'act:leave_mission', 'act' ], [ 'act:next_unit', 'act' ], [ 'act:prev_unit', 'act' ]]],
     ['editors', [[ 'edit:scenario' ], [ 'edit:missions' ], [ 'edit:formations' ], [ 'edit:objectives' ], [ 'edit:weather' ]]],
     ['options', [[ 'opt:settings' ], [ 'opt:geo' ], '-', [ 'opt:realism' ], [ 'opt:display' ], [ 'opt:units' ], [ 'opt:time' ],
-      { sub: 'menu.opt.lang', items: [[ 'opt:lang:fr', C ], [ 'opt:lang:en', C ]] }, [ 'opt:compact', C ], [ 'opt:flashes', C ], [ 'opt:keys' ], [ 'opt:folders', L ]]],
+      { sub: 'menu.opt.lang', items: [[ 'opt:lang:fr', C ], [ 'opt:lang:en', C ]] }, [ 'opt:compact', C ], [ 'opt:flashes', C ], [ 'opt:keys' ]]],
     ['help', [[ 'help:windows' ], [ 'help:space' ], [ 'help:geo' ], [ 'help:scenarios' ], [ 'help:keys' ], [ 'help:palette', 'act', 'Ctrl+K' ], [ 'panel:dbsheet', 'act', 'Ctrl+I' ], '-', [ 'help:update' ], [ 'help:log' ], [ 'help:about' ]]],
   ];
   const checks = new Map();

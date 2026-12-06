@@ -240,6 +240,23 @@ fn the_reserve_plugs_a_breach_of_a_defended_zone() {
     assert!(km_between(off.centre(40, 2), (55.30, 20.0)) > 10.0, "{:?}", off.centre(40, 2));
 }
 
+/// Point 27.18: the same, the enemy (six tanks) halting 3 km beyond the edge of the zone, stronger
+/// than the garrison: the reserve is committed on the threat, before any breach.
+#[test]
+fn the_reserve_is_committed_on_a_threat_before_the_breach() {
+    let mut w = World::new();
+    w.formation("Garnison", 20, 2, 55.30, 20.0);
+    w.formation("Appui", 30, 2, 55.20, 20.0);
+    w.formation("Reserve", 40, 2, 55.19, 20.02);
+    w.objective(1, "Tenir le pont", false, 55.30, 20.0, 3.0, 10.0);
+    for k in 0..6 { w.tank(50 + k, 0, 55.354, 19.99 + 0.004 * f64::from(k)); }
+    w.radar(55.25, 20.3, 150.0);
+    w.ai(Doctrine::Nato, None);
+    w.run_min(10);
+    assert!(w.has("@ai.reserve_plug|Reserve|Tenir le pont|~ai.breach.threat"), "{}", w.log());
+    assert!(!w.has("@ai.reserve_plug|Reserve|Tenir le pont|~ai.breach.penetration"), "{}", w.log());
+}
+
 // ---- 3. Phases ----
 
 /// Two objectives to take, no enemy: "Avant" takes the first, then the reserve exploits to the second.

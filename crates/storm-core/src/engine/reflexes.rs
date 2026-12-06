@@ -9,7 +9,8 @@
 //!   mission takes it back.
 //! - **Winchester**: an aircraft on a patrol, sweep or escort with no air-to-air round left goes home.
 //! - **Torpedo**: a ship warned of a torpedo within 6 km turns away from it at full speed.
-//! - **Smoke**: a vehicle a guided missile is flying at, within 3 km, lays its smoke.
+//! - **Smoke**: a vehicle a guided missile is flying at, within 3 km, lays its smoke; point 27.19:
+//!   the anti-tank missiles of direct fire (`combat`) as well as those of the general model.
 //! - **Face the threat** (lot B5, request of P, 27/11/2026): a vehicle stopped with no order turns
 //!   its hull towards the nearest enemy ground track of its side within 6 km, so that its thickest
 //!   armour (the front) faces it; a tracked vehicle pivots at 20°/s, a wheeled one at 10°/s
@@ -25,6 +26,9 @@ use super::{Command, Engine, Motion, Task, Tick, Unit, UnitId};
 use crate::math;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
+
+/// Distance of a guided missile at which the vehicle it flies at lays its smoke (m).
+pub const SMOKE_WARN: f64 = 3_000.0;
 
 /// Reflex settings and what is going on (saved with the plans).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -126,11 +130,30 @@ impl Engine {
                     let (la, lo) = super::motion::move_by(u.lat, u.lon, brg + math::PI, 10_000.0);
                     orders.push(Command::Goto { unit: u.id, lat: la, lon: lo, speed: u.max_speed });
                 }
-                Motion::Ground(_) if t.0 % 100 == 85 && w.kind == WeaponKind::Missile && d < 3_000.0 => {
+                Motion::Ground(_) if t.0 % 100 == 85 && w.kind == WeaponKind::Missile && d < SMOKE_WARN => {
                     if !self.world.resource_mut::<super::missions::Plans>().reflexes.handled.insert(m.id) { continue; }
                     orders.push(Command::PopSmoke { unit: u.id });
                 }
                 _ => {}
+            }
+        }
+        // Point 27.19: anti-tank missiles of the direct-fire model (`combat::Shot`) as well: the
+        // target lays its smoke once the missile is within `SMOKE_WARN` (the second it crosses it,
+        // or at launch from closer), without state (each shot is seen once).
+        if t.0 % 100 == 85 {
+            let dm = &self.world.resource::<super::combat::DirectModels>().0;
+            let shots: Vec<super::combat::Shot> = self.world.resource::<super::combat::Battlefield>().shots.iter()
+                .filter(|s| dm.get(s.model as usize).is_some_and(|m| matches!(m.kind, super::combat::DKind::Atgm { .. }))).copied().collect();
+            for s in shots {
+                if s.impact <= s.fired || s.impact.0 <= t.0 { continue; }
+                let left = |tt: u64| s.range * (s.impact.0.saturating_sub(tt)) as f64 / (s.impact.0 - s.fired.0) as f64;
+                let now = left(t.0);
+                let fresh = s.fired.0 + 100 > t.0;
+                if now >= SMOKE_WARN || !(fresh || left(t.0 - 100) >= SMOKE_WARN) { continue; }
+                if orders.iter().any(|c| matches!(c, Command::PopSmoke { unit } if *unit == s.target)) { continue; }
+                if let Some(u) = self.unit(s.target).filter(|u| u.alive && matches!(u.motion, Motion::Ground(_)) && !off.contains(&u.side)) {
+                    orders.push(Command::PopSmoke { unit: u.id });
+                }
             }
         }
         // Face the threat, once a second.

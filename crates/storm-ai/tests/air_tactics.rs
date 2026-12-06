@@ -11,7 +11,9 @@ use storm_core::time::Tick;
 fn doctrines_keep_every_air_tactic_and_a_file_may_switch_one_off() {
     for d in [Doctrine::Nato, Doctrine::Russia] { assert_eq!(params(d).air_tactics(), at::DEFAULTS); }
     let src = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/doctrines/russie.toml")).unwrap();
-    let p: DoctrineParams = toml::from_str(&format!("{src}\nemcon_threat = false\n")).unwrap();
+    // Point 27.25: the four tactics are written in the files (all on).
+    assert!(src.contains("\nemcon_threat = true\n"));
+    let p: DoctrineParams = toml::from_str(&src.replace("\nemcon_threat = true\n", "\nemcon_threat = false\n")).unwrap();
     assert_eq!(p.air_tactics(), [true, true, false, true]);
     // A commander with the doctrines as they are sets no option.
     let mut e = Engine::new(5);

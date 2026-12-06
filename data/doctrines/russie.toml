@@ -2,7 +2,7 @@
 # measurements; reasoning from open sources (echelonment and strong reserves, massed fires,
 # integrated air defence and defence of bastions; summaries in E3 and E10).
 
-name = "Russie"
+# Point 27.25: no "name" key (the doctrine is named by the scenario: doctrine = "otan" | "russie").
 # Strong reserves and second echelon.
 reserve = 0.3
 # Attack only with a clear superiority (classic 3:1 at the point of attack).
@@ -14,10 +14,13 @@ escort_strikes = true
 delay_ahead_km = 10.0
 # Air defence of the zones held rests first on ground-based systems, aircraft cover the main effort.
 cap_defended = false
+# Aircraft per mission (sead_size: read only when a suppression is planned; sead_first is false,
+# so neither sead_size nor strike_after_sead_min below is used by this doctrine).
 cap_size = 2
 strike_size = 4
 escort_size = 2
 sead_size = 2
+# Altitudes (m): patrols and strikes somewhat lower than NATO's (ground-controlled interception).
 cap_alt = 8000.0
 strike_alt = 5000.0
 # Point 7.4: minutes between the end of a suppression mission and the strike chained after it
@@ -33,11 +36,22 @@ launcher_strikes = true
 # Series 1 (point 7.14): time on target 15 min after the farthest aircraft could be there (longer
 # planning margin of a centralised command).
 package_tot_margin_min = 15.0
-# Point 7.4 (IA2.4, hypotheses H to be validated by P): air logistics of the side.
+# Point 27.25 (point 7.2, hypotheses H to be validated by P): air tactics of the crews, all on
+# (as the engine's default, written here so that the file shows them; the scenario's names
+# emcon and profile are accepted too). Crank and notch against the radar-guided missiles.
+crank = true
+notch = true
+# Radars off inside a known threat when they are not needed (ground control rather than own radar).
+emcon_threat = true
+# Low-level ingress, detours round the known air defences and pop-up of the strikes.
+attack_profile = true
+# Point 7.4 (IA2.4, hypotheses H to be validated by P): air logistics of the side. Point 27.24:
+# a setting of the scenario for the side (section [[air_logistics]]) wins over these.
 # Each aircraft rearming for a mission takes the published configuration that suits it.
 auto_loadout = true
 # Combat air patrols, early warning and tanker racetracks are kept continuously: half the
-# aircraft on station, the others on the ground relieving them before their bingo fuel.
+# aircraft on station, the others on the ground relieving them before their bingo fuel (one
+# option for the three, the engine's relief; scenario names relief and continuous accepted).
 continuous_cap = true
 # Aircraft short of fuel refuel from a tanker on station rather than go home.
 air_refuel = true
@@ -48,7 +62,8 @@ relief_pool = true
 aew = true
 aew_standoff_km = 150.0
 aew_alt = 9000.0
-# A combat air patrol farther than 300 km from the bases gets a tanker racetrack on the way.
+# A combat air patrol farther than 300 km from the bases gets a tanker racetrack on the way
+# (point 27.25: read only with tanker_planning = false, the planning below sizing the racetracks).
 aar_far_km = 300.0
 tanker_alt = 8000.0
 # Point 7.13 (hypotheses H to be validated by P): tanker racetracks planned from the fuel the

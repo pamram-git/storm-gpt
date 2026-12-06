@@ -60,7 +60,7 @@ These durations and levels are game values.
 **Setting**: cyber operation order.
 **AI**: the AI launches it as soon as it knows an enemy command post.
 **Log**: as in 9.1.2.
-**Limits**: the delay applies only if order delays are active (Options › Realism) and to units linked to a command network.
+**Limits**: the delay is added to the network's when order delays are active (Options › Realism); without order delays, or for a unit without means of communication, it applies alone.
 :::
 
 :::fiche Radar neutralisation
@@ -78,7 +78,7 @@ These durations and levels are game values.
 **What the unit does**: for 2 h, the opposing side's aircraft on the ground within a radius of 3 km of the targeted installation have the remaining time of their turnaround **doubled** (once per aircraft).
 **Values**: 2 h, 3 km, ×2.
 **Setting**: cyber operation order.
-**AI**: the AI does not use it.
+**AI**: the AI launches it against an installation of an enemy air base (runway, shelter, hangar, fuel or ammunition depot) while it knows enemy aircraft, if its allowed level reaches 3.
 **Log**: as in 9.1.2.
 **Limits**: no effect on runways, stocks or aircraft in flight.
 :::
@@ -88,7 +88,7 @@ These durations and levels are game values.
 **What the unit does**: for 2 h, the opposing side receives its satellite imagery and electronic intelligence products **2 h later**.
 **Values**: 2 h, +2 h.
 **Setting**: cyber operation order.
-**AI**: the AI does not use it.
+**AI**: the AI launches it against an enemy ground station it knows.
 **Log**: as in 9.1.2.
 **Limits**: space must be active and the opposing side must have a known ground station.
 :::
@@ -114,7 +114,7 @@ These durations and levels are game values.
 **Limits**: an undetected operation remains unexplained for the victim: a radar switching off, orders delayed with no cause shown.
 :::
 
-Example: a base paralysis (level 3) launched while you are at level 2, detected then attributed, costs you 15 points of legitimacy and 3 of cohesion for the attribution, then 10 of legitimacy and 5 of cohesion for the overstep; the opponent is immediately allowed level 3.
+Example: a base paralysis (level 3) launched while you are at level 2, detected then attributed, costs you 15 points of legitimacy and 3 of cohesion for the attribution, then 10 of legitimacy and 5 of cohesion for the overstep; the opponent is immediately allowed level 3. The overstep cost follows the 10-minute rule (9.0.5): if an overstep of the same level has already been counted within 10 min, only the attribution cost applies.
 
 ### 9.1.5 Defensive posture
 
@@ -132,19 +132,19 @@ Example: a base paralysis (level 3) launched while you are at level 2, detected 
 **Setting**: Cyber tab.
 **AI**: the AI sets its posture according to the intrusions it detects (9.1.6).
 **Log**: none for you; for the AI, “Cyber posture: {0}”.
-**Limits**: the additional order delay applies only if order delays are active, as with command jamming.
+**Limits**: the additional order delay applies without order delays too, as with command jamming.
 :::
 
 ### 9.1.6 What the AI does
 
 :::fiche Cyber operations (AI)
 **Trigger**: every 5 min, for a Veteran AI (one operation in preparation at most) or an Expert AI (all its free teams).
-**What the unit does**: it chooses its targets in this order, discarding any target already targeted within 24 h and any operation whose level exceeds its allowed level: neutralisation of the radars of air defences within 150 km of its strike or suppression areas; command jamming; network cut against an enemy within 100 km of its units; reconnaissance of enemies it has not seen for more than an hour.
+**What the unit does**: it chooses its targets in this order, discarding any target already targeted within 24 h and any operation whose level exceeds its allowed level: neutralisation of the radars of air defences within 150 km of its strike or suppression areas; command jamming; base paralysis of an air base while it knows enemy aircraft; satellite products against an enemy ground station; network cut against an enemy within 100 km of its units; reconnaissance of enemies it has not seen for more than an hour.
 **Values**: those of the rule (game values).
 **Setting**: difficulty.
 **AI**: this is the AI's behaviour; a Recruit launches no operation.
 **Log**: “Cyber operation “{0}” against contact {1}”.
-**Limits**: the AI uses neither base paralysis nor the operation against satellite products.
+**Limits**: the AI targets only what its situation holds (contacts of its tactical picture).
 :::
 
 :::fiche Cyber posture (AI)
@@ -158,7 +158,7 @@ Example: a base paralysis (level 3) launched while you are at level 2, detected 
 :::
 
 :::conseil
-The AI never launches an operation above its allowed level, but an allowed operation can still be attributed to it and cost it legitimacy. Conversely, your own operations are not capped: a base paralysis at level 2 is tempting, but if it is attributed, it opens level 3 to the opponent.
+The AI never launches an operation above its allowed level, but an allowed operation can still be attributed to it and cost it legitimacy. Conversely, your own operations are not capped: they are explicit orders, like a fire order (9.0.4). The **Cyber operation** submenu shows the level of each operation and marks “overstep” those above your allowed level; the confirmation message recalls it. A base paralysis at level 2 is tempting, but if it is attributed, it opens level 3 to the opponent.
 :::
 
 ### 9.1.7 Limits

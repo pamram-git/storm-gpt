@@ -52,11 +52,11 @@ Exemple : deux secteurs de valeur 10. « Port » est à tenir ; l'ennemi y est e
 
 Le secteur le mieux noté devient l'**effort principal** ; le suivant, l'**effort secondaire**. L'effort principal commande tout le niveau opérationnel : c'est là que vont les formations de manœuvre, la patrouille aérienne de l'effort, les frappes, les lanceurs à longue portée, l'escorte, le guet aérien.
 
-L'effort secondaire est désigné et conservé dans le plan, mais dans la version actuelle **il n'oriente aucune mission** : les autres secteurs que l'effort principal reçoivent seulement leurs missions permanentes (garnisons, patrouilles au-dessus des zones défendues, reconnaissances, patrouilles navales, champs de mines).
+L'effort secondaire est désigné et conservé dans le plan. Il oriente la **reconnaissance** : les secteurs terrestres de l'effort principal et de l'effort secondaire ont toujours leur avion de reconnaissance, les autres seulement quand les capteurs du camp ne les couvrent pas (2.9). Les autres secteurs que l'effort principal reçoivent sinon leurs missions permanentes (garnisons, patrouilles au-dessus des zones défendues, patrouilles navales, champs de mines).
 
 ### 3.2.4 La réserve
 
-Le plan de théâtre garde une part des forces de manœuvre en **réserve**. La part vient de la doctrine (20 % OTAN, 30 % Russie), multipliée selon le profil (×0,4 agressif, ×1,5 prudent), plafonnée à 60 %. Elle s'applique au niveau opérationnel (3.3.3) : ce sont les formations de manœuvre les plus éloignées de l'effort principal. Elles ne reçoivent pas de mission ; elles restent sur place et se défendent par leurs réflexes. La réserve n'est jamais engagée sur une menace : elle ne bouge que si le nombre de formations de manœuvre baisse au point que sa part diminue (volume 2, 4.6.5).
+Le plan de théâtre garde une part des forces de manœuvre en **réserve**. La part vient de la doctrine (20 % OTAN, 30 % Russie), multipliée selon le profil (×0,4 agressif, ×1,5 prudent), plafonnée à 60 %. Elle s'applique au niveau opérationnel (3.3.3) : ce sont les formations de manœuvre les plus éloignées de l'effort principal. Avec la manœuvre de la doctrine (`maneuver_reserve`, les deux doctrines livrées), elle attend derrière l'effort et s'engage une fois, raison écrite au journal : pour colmater une zone défendue (ennemi dans la zone, ennemi plus fort que les forces du camp à moins de 5 km de son bord, garnison réduite de moitié ou en repli), sinon pour exploiter un succès (volume 2, 4.6.5).
 
 ### 3.2.5 L'inertie
 
@@ -69,7 +69,7 @@ Un commandant qui changerait d'effort à chaque variation de ses estimations fer
 | Méthodique | 0,1 | 10 % |
 | Opportuniste | 0,15 | 15 % |
 
-Quand l'inertie retient le plan, le journal l'écrit : « Effort maintenu sur {0} malgré {1} (note {2} contre {3}, inertie du profil). » L'inertie ne joue qu'à l'intérieur d'une même phase et seulement si l'effort en cours fait partie des secteurs comparés.
+Chaque revue du plan est écrite au journal, y compris quand l'effort ne change pas : « Effort maintenu sur {0}. » (ou, sur une surprise, « Effort maintenu sur {0} (surprise : l'ennemi se renforce à {1}). »). Quand l'inertie retient le plan, le journal l'écrit : « Effort maintenu sur {0} malgré {1} (note {2} contre {3}, inertie du profil). » L'inertie ne joue qu'à l'intérieur d'une même phase et seulement si l'effort en cours fait partie des secteurs comparés.
 
 ### 3.2.6 La replanification sur surprise
 
@@ -110,7 +110,7 @@ Chaque type de secteur se traduit en missions par des **méthodes** que la doctr
 | 1 | **Défense** (ou **freinage**) par chaque garnison | formation qui se trouvait dans un secteur défensif terrestre à la prise de commandement | la formation | volume 2, 4.6.3 et 4.6.4 |
 | 2 | **Attaque** ou **défense** de l'effort principal par chaque formation de manœuvre engagée | effort principal terrestre ; attaque si le rapport de forces le permet | la formation | volume 2, 4.6.5 |
 | 3 | **Patrouille aérienne** au-dessus de l'effort principal | toujours | doctrine (2 avions) | volume 2, 2.7.2 |
-| 4 | **Suppression des défenses** | cibles connues dans l'effort, doctrine qui le demande, menace contre les avions au centre du secteur | doctrine (2) | idem |
+| 4 | **Suppression des défenses** | cibles connues dans l'effort, doctrine qui le demande, une défense aérienne connue ou supposée (pas un avion) atteignant le centre du secteur à 5 km au moins | doctrine (2) | idem |
 | 5 | **Frappe** | cibles de surface ou au sol connues dans l'effort (zone agrandie de 20 km) | doctrine (4) | idem |
 | 6 | **Lanceurs à longue portée** | navires, sous-marins, unités terrestres libres dont les armes portent jusqu'à l'effort | 4 au plus, les plus proches | idem |
 | 7 | **Escorte** | une frappe existe et l'adversaire a des avions connus | doctrine (2) | idem |
@@ -128,8 +128,8 @@ En résumé, les méthodes par type d'objectif :
 | Tenir | garnison en défense (et freinage russe) ; s'il est l'effort principal, formations de manœuvre en défense, patrouille aérienne, frappes sur l'ennemi connu dans la zone ; reconnaissance ; patrouille aérienne OTAN s'il est menacé par air |
 | Prendre | s'il est l'effort principal : attaque des formations de manœuvre quand le rapport de forces le permet, frappes, suppression, lanceurs, escorte ; reconnaissance |
 | Interdire (mer) | patrouille de surface, ou anti-sous-marine si l'objectif vise les sous-marins ; champ de mines défensif avec chenal ; patrouille aérienne OTAN si menacé |
-| Détruire | s'il est l'effort principal : frappes, suppression, lanceurs, escorte ; minage offensif s'il est en mer et que l'escalade le permet ; reconnaissance |
-| Protéger | comme une zone défendue mobile autour des unités protégées : patrouille navale, patrouille aérienne OTAN, reconnaissance |
+| Détruire | s'il est l'effort principal : frappes, suppression, lanceurs, escorte (contre la surface si la zone est en mer, contre le sol si elle est à terre, les deux si la carte du camp ne le dit pas) ; minage offensif s'il est en mer et que l'escalade le permet ; reconnaissance s'il est à terre |
+| Protéger | comme une zone défendue mobile autour des unités protégées, dans leurs seuls milieux : patrouille navale pour des navires, reconnaissance et défense pour des unités terrestres, patrouille aérienne OTAN |
 
 ### 3.3.3 Le choix des unités
 
@@ -140,7 +140,7 @@ Le commandant ne dispose que de ses unités **libres** :
 - qui ne sont pas déjà dans une de ses missions en cours ou en attente ;
 - qui ne sont pas réservées à une tâche navale.
 
-Au sol, il n'emploie que des **formations entières** dont aucun véhicule n'est dans une mission du scénario ni dans une tâche navale. Il les classe une fois pour toutes, au premier cycle, en garnisons et formations de manœuvre. Parmi les formations de manœuvre, triées par distance à l'effort principal, il garde en réserve les plus éloignées : leur nombre est la part de réserve multipliée par le nombre de formations de manœuvre, arrondie, et au moins une si la part atteint 20 % (pas de réserve avec une seule formation de manœuvre).
+Au sol, il n'emploie que des **formations entières** dont aucun véhicule n'est dans une mission du scénario (même une mission qu'il ne recevra qu'après son délai `delay_min`) ni dans une tâche navale ; une unité terrestre rattachée à aucune formation compte comme une formation à elle seule, sauf une unité fixe ou d'appui (artillerie, lanceurs, défense aérienne). Il les classe une fois pour toutes, au premier cycle, en garnisons et formations de manœuvre. Parmi les formations de manœuvre, triées par distance à l'effort principal, il garde en réserve les plus éloignées : leur nombre est la part de réserve multipliée par le nombre de formations de manœuvre, arrondie, et au moins une si la part atteint 20 % (pas de réserve avec une seule formation de manœuvre).
 
 En l'air et en mer, il choisit, pour chaque mission, **les unités du bon rôle les plus proches de la zone** :
 

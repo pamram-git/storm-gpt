@@ -75,7 +75,7 @@ Le premier réglage fait tirer au camp rouge un seul missile par aéronef, et pl
 | `emcon` | booléen | **silence par menace** : un aéronef qui n'a pas besoin de son radar le coupe tant qu'il se sait dans une menace, et le rallume pour tirer |
 | `profile` | booléen | **profil d'attaque** : en branche d'attaque, l'avion contourne les défenses connues, vole bas à leur abord et remonte pour larguer ses bombes lisses |
 
-Une clé absente garde le réglage du camp, ou le défaut (actif) ; le réglage d'un aéronef prime sur celui de son camp. Le scénario l'emporte sur la doctrine d'un camp IA, qui ne coupe aucune tactique (volume 3, 8.5.6).
+Une clé absente garde le réglage du camp, ou le défaut (actif) ; le réglage d'un aéronef prime sur celui de son camp. Le scénario l'emporte sur la doctrine d'un camp IA (volume 3, 8.5.6). Les noms des doctrines sont acceptés aussi : `emcon_threat` pour `emcon`, `attack_profile` pour `profile`.
 
 ```toml
 # (extrait)
@@ -117,7 +117,7 @@ Ici, les pilotes rouges ne font ni « crank » ni « notch », sauf le chef de p
 | `aar` | booléen | actif | **ravitaillement en vol** : un avion à court de carburant rejoint le ravitailleur en station le plus proche plutôt que de rentrer |
 | `relief_pool` | booléen | inactif | **relève par la base** : une patrouille continue sans avion de réserve prélève un avion du même type, sans mission, sur la même base |
 
-Cette table n'a pas de clé `unit` : le réglage fin se fait mission par mission (6.8), et le réglage d'une mission l'emporte sur celui du camp. Pour un camp IA, la doctrine envoie ses propres réglages de patrouille continue et de relève à sa prise de commandement, après ceux du scénario : elle l'emporte alors sur `relief` et `relief_pool` (volume 3, 8.5.6). Pour priver un camp IA de patrouilles continues, réglez `continuous = false` sur les missions du scénario.
+Cette table n'a pas de clé `unit` : le réglage fin se fait mission par mission (6.8), et le réglage d'une mission l'emporte sur celui du camp. Pour un camp IA, ces réglages l'emportent sur la doctrine : l'IA ne les change pas (volume 3, 8.5.6). Les noms des doctrines sont acceptés aussi : `auto_loadout` pour `loadout`, `continuous` ou `continuous_cap` pour `relief`, `refuel` ou `air_refuel` pour `aar`.
 
 L'onglet Commandement de l'éditeur écrit cette table ; une ligne dont tous les réglages sont revenus au défaut est supprimée.
 

@@ -64,7 +64,7 @@ Un tir indirect part de trois façons :
 :::
 
 :::attention
-Un tir indirect ne fait pas de différence entre amis et ennemis. L'IA s'interdit de tirer à moins de 400 m de ses propres unités ; vos pièces en armes libres, elles, ne vérifient rien. Passez votre artillerie en armes restreintes quand vos unités sont au contact, et appuyez par des ordres d'attaque choisis.
+Un tir indirect ne fait pas de différence entre amis et ennemis. Le tir automatique de vos pièces, comme celui de l'IA, épargne un contact à moins de 400 m d'une de vos unités terrestres ou d'un de vos navires. Un ordre d'attaque, lui, part quelle que soit la distance : c'est votre choix.
 :::
 
 ### 4.4.4 Les effets du souffle et des éclats
@@ -94,7 +94,7 @@ L'effet suit ensuite la marge de perforation, comme pour un coup direct (4.3.8).
 
 ### 4.4.5 Contre-batterie
 
-STORM n'a **pas de radar de trajectographie** (de contre-batterie) : le départ des coups ne trahit pas la batterie, et un tir d'artillerie ne rend pas la pièce plus visible. Pour riposter, il faut que vos capteurs (drones, avions de reconnaissance, satellites, unités au contact) **détectent et identifient** l'artillerie adverse ; elle devient alors un contact comme un autre, que vous attaquez par un ordre d'attaque ou par le tir automatique.
+Un **radar de localisation d'armes** (de contre-batterie) allumé voit les obus, roquettes et missiles en vol et situe le point de départ : la batterie devient un contact classé à l'endroit estimé, que l'IA prend pour cible de contre-batterie. Sans un tel radar, le départ des coups ne situe pas la batterie à distance. En revanche, une pièce terrestre qui tire (artillerie, roquettes, missiles) est, comme un véhicule en tir direct, deux fois plus facile à voir pendant 10 s après chaque coup (lueur, fumée et poussière du départ). Pour riposter, il faut que vos capteurs (drones, avions de reconnaissance, satellites, unités au contact) **détectent et identifient** l'artillerie adverse ; elle devient alors un contact comme un autre, que vous attaquez par un ordre d'attaque ou par le tir automatique.
 
 :::fiche Point de lancement d'un missile balistique
 **Déclenchement** : un missile balistique (de type Iskander, ATACMS) est tiré alors que votre camp dispose d'un satellite d'alerte avancée au-dessus de l'horizon du point de lancement (espace actif).

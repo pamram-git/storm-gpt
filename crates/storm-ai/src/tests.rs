@@ -210,7 +210,16 @@ fn profiles_differ_and_the_same_seed_gives_the_same_decisions() {
 #[test]
 fn doctrine_files_parse_and_differ() {
     let (n, r) = (doctrine::params(Doctrine::Nato), doctrine::params(Doctrine::Russia));
-    assert_eq!((n.name.as_str(), r.name.as_str()), ("OTAN", "Russie"));
+    // Point 27.25: no `name` key (never read, now refused); the four air tactics written in both
+    // files; the names of the scenario's sections accepted for the doctrine's.
+    let otan = include_str!("../../../data/doctrines/otan.toml");
+    assert!(toml::from_str::<doctrine::DoctrineParams>(&format!("name = \"OTAN\"\n{otan}")).is_err());
+    for k in ["crank", "notch", "emcon_threat", "attack_profile"] {
+        for f in [otan, include_str!("../../../data/doctrines/russie.toml")] { assert!(f.lines().any(|l| l.starts_with(&format!("{k} = "))), "{k}"); }
+    }
+    let renamed = otan.replace("emcon_threat = true", "emcon = false").replace("continuous_cap = true", "relief = false").replace("air_refuel = true", "aar = false");
+    let x: doctrine::DoctrineParams = toml::from_str(&renamed).unwrap();
+    assert!(!x.emcon_threat && !x.continuous_cap && !x.air_refuel && n.emcon_threat && n.continuous_cap && n.air_refuel);
     assert!(r.reserve > n.reserve && r.attack_ratio > n.attack_ratio && r.delay_ahead_km > n.delay_ahead_km);
     // Lot M23: artillery, all three behaviours in both; longer preparation and support distance in the Russian.
     assert!(n.artillery_support && n.artillery_preparation && n.artillery_counter_battery);
@@ -447,4 +456,72 @@ fn the_manoeuvre_state_keeps_older_saves_readable() {
     // A V6 state (naval tasks, before lot M27) reads with an empty manoeuvre.
     let r = rebuild(1, &v6(&n)).unwrap();
     assert_eq!(r.save(), v6(&n));
+}
+
+// ---- Lot M30b (registry 27.18, 27.23 to 27.25) ----
+
+#[test]
+fn a_lost_enemy_found_again_under_a_new_number_counts_once() {
+    use storm_core::engine::ai::SideView;
+    let mut a = seen_world(false);
+    a.run_until(Tick(100 * 60));
+    let view = SideView::new(&a, 1);
+    let c = view.contacts()[0];
+    let old = |k: u32, lat: f64| situation::Estimate { contact: k, lat: lat * DEG, lon: 18.0 * DEG, domain: c.domain, platform: None, seen: Tick(100 * 30), error: 500.0, live: false };
+    let mut m = situation::Memory::default();
+    // Lost 30 s ago some 500 m from the ship seen now: the same ship. Another 150 km away stays.
+    m.enemies.insert(900, old(900, 55.205));
+    m.enemies.insert(901, old(901, 56.5));
+    assert_eq!(m.update(&view), vec![(900, c.contact)]);
+    assert!(m.enemies.contains_key(&901) && !m.enemies.contains_key(&900) && m.enemies.contains_key(&c.contact));
+}
+
+#[test]
+fn the_suppression_needs_an_air_defence_not_the_memory_of_a_fighter() {
+    use storm_core::engine::ai::SideView;
+    let e = small_world();
+    let est = |k: u32, domain: u8| situation::Estimate { contact: k, lat: 55.0 * DEG, lon: 20.0 * DEG, domain, platform: None, seen: Tick(0), error: 1_000.0, live: false };
+    let mut m = situation::Memory::default();
+    m.enemies.insert(1, est(1, AIR));
+    let s = situation::Situation::build(&SideView::new(&e, 1), &m);
+    assert_eq!(s.threat(55.0 * DEG, 20.0 * DEG, AIR), 1);
+    assert_eq!(s.air_defences(55.0 * DEG, 20.0 * DEG, plan::SEAD_MIN_REACH), 0);
+    m.enemies.insert(2, est(2, storm_core::engine::sense::LAND));
+    let s = situation::Situation::build(&SideView::new(&e, 1), &m);
+    assert_eq!(s.air_defences(55.0 * DEG, 20.0 * DEG, plan::SEAD_MIN_REACH), 1);
+}
+
+#[test]
+fn a_recruit_keeps_the_initial_intelligence() {
+    let est = situation::Estimate { contact: INTEL_CONTACTS, lat: 0.0, lon: 0.0, domain: SURFACE, platform: None, seen: Tick(0), error: 1_000.0, live: false };
+    let recruit = doctrine::tuning(&Config::parse("otan", "methodique", "recrue").unwrap()).memory_s;
+    let late = Tick((recruit as u64 + 600) * 100);
+    assert!(in_estimates(INTEL_CONTACTS, &est, late, recruit));
+    assert!(!in_estimates(5, &situation::Estimate { contact: 5, ..est.clone() }, late, recruit));
+}
+
+#[test]
+fn a_protected_aircraft_is_an_air_sector_and_a_scenario_mission_to_come_holds_its_units() {
+    use storm_core::engine::ai::SideView;
+    let e = air_world(3, 1, 1, ObjectiveKind::Protect { units: vec![UnitId(200)] });
+    let s = plan::sectors(&SideView::new(&e, 1));
+    assert_eq!(s.len(), 1);
+    assert_eq!(s[0].domains, AIR, "no sea patrol nor ground defence for an aircraft");
+    let mut e = small_world();
+    assert_eq!(SideView::new(&e, 1).mission_of(UnitId(2)), None);
+    e.schedule(Tick(100 * 600), storm_core::engine::Command::AssignMission { unit: UnitId(2), mission: 77 });
+    assert_eq!(SideView::new(&e, 1).mission_of(UnitId(2)), Some(77));
+}
+
+#[test]
+fn a_scenario_setting_of_the_side_wins_over_the_doctrine() {
+    use storm_core::engine::airlog as al;
+    let mut e = small_world();
+    e.schedule(Tick(0), storm_core::engine::Command::SetAirLogistics { side: 1, mission: None, option: al::RELIEF as u8, on: Some(false) });
+    attach(&mut e, 1, Config::parse("russie", "agressif", "expert").unwrap());
+    e.run_until(Tick(100 * 30));
+    assert_eq!(e.air_logistics().codes(1, None)[al::RELIEF], 2, "{:?}", e.decisions());
+    assert!(e.decisions().iter().any(|d| d.text == "@ai.scenario_setting|~air.log.relief"));
+    // The doctrine's other choice still applies.
+    assert!(e.decisions().iter().any(|d| d.text == "@ai.air_logistics_on|~air.log.relief_pool"));
 }

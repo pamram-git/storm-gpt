@@ -43,7 +43,7 @@ Il raisonne sur trois niveaux :
 **Réglage** : scénario (position des formations au départ, objectifs).
 **IA** : c'est le comportement de l'IA.
 **Journal** : « Mission {0} : {1} unité(s) pour {2}. »
-**Limites** : une garnison ne quitte jamais son secteur, même si un autre est menacé. Seules les formations entières dont aucun véhicule n'est dans une mission écrite par le scénario sont employées.
+**Limites** : une garnison ne quitte jamais son secteur, même si un autre est menacé. Seules les formations entières dont aucun véhicule n'est dans une mission écrite par le scénario (même différée par `delay_min`) sont employées ; une unité terrestre hors formation compte comme une formation à elle seule (« #numéro » au journal), sauf une unité fixe ou d'appui.
 :::
 
 ### 4.6.4 Freinage en avant de la défense
@@ -67,7 +67,7 @@ Il raisonne sur trois niveaux :
 **Réglage** : doctrine (`reserve`) et profil.
 **IA** : c'est le comportement de l'IA.
 **Journal** : aucun propre : la réserve se reconnaît aux formations qui ne reçoivent pas de mission.
-**Limites** : la réserve n'est **pas engagée** sur une menace ou une percée : elle ne reçoit une mission que lorsque les pertes réduisent le nombre de formations de manœuvre au point que la part de réserve tombe, en particulier quand il n'en reste qu'une.
+**Limites** : sans la manœuvre de la doctrine (`maneuver_reserve` coupé), la réserve n'est pas engagée : elle ne reçoit une mission que lorsque les pertes réduisent le nombre de formations de manœuvre au point que la part de réserve tombe. Avec elle (les deux doctrines livrées), la réserve attend derrière l'effort et s'engage une fois : sur une zone défendue où l'ennemi est entré, où un ennemi plus fort que les forces du camp se trouve à moins de 5 km du bord (« ennemi plus fort aux abords de la zone défendue »), ou dont la garnison a perdu la moitié de ses unités ou se replie ; sinon pour exploiter un succès.
 :::
 
 :::fiche Attaque (IA)
@@ -180,7 +180,7 @@ Au débriefing, cherchez la suite « Effort principal » puis « Mission ATK-…
 ### 4.6.10 Limites
 
 - Pas de manœuvre élaborée : ni débordement, ni enveloppement, ni attaque de flanc ; les formations vont au centre des zones.
-- Pas d'emploi de la réserve sur une menace ou une percée ; pas de contre-attaque planifiée.
+- La réserve ne s'engage qu'une fois (menace, percée, exploitation) ; pas de contre-attaque planifiée.
 - Pas de choix de positions défensives sur le terrain (crêtes, lisières, défilement) ni de mouvement tactique sous le feu.
 - L'estimation des forces ne distingue pas les types de véhicules terrestres.
 - L'IA n'emploie pas de fumigènes par décision (seulement par réflexe) et ne change pas le choix routes / tout-terrain de ses véhicules.

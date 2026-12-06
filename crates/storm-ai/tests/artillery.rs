@@ -133,6 +133,9 @@ fn contact_world(seed: u64, gap_km: f64) -> World {
     let obs = w.unit(11, 1, 30, 55.18, 20.0);
     w.eyes(obs);
     w.unit(50, 0, 40, 55.18 + gap_km / 111.2, 20.0);
+    // Point 27.19: weapons tight (the default) now fire on the identified contacts with every
+    // weapon; the side holds its fire until a commander takes over (weapons free) or orders.
+    w.e.submit(Command::SetSideRoe { side: 1, level: storm_core::engine::weapons::RoeLevel::Hold });
     w
 }
 
@@ -272,6 +275,9 @@ fn battery_seen(seed: u64, enemy_battery: bool) -> World {
     let foe = if enemy_battery { w.battery(50, 0, lat, 20.0) } else { w.unit(50, 0, 40, lat, 20.0) };
     let big = w.e.add_signature(Signature { visual: [20_000.0; 4], visual_class: [15_000.0; 4], ..Default::default() });
     w.e.set_signature(foe, big).unwrap();
+    // Point 27.19: weapons tight (the default) now fire on the identified contacts with every
+    // weapon; the side holds its fire until a commander takes over (weapons free) or orders.
+    w.e.submit(Command::SetSideRoe { side: 1, level: storm_core::engine::weapons::RoeLevel::Hold });
     w
 }
 

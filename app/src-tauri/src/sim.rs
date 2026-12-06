@@ -1221,6 +1221,13 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
         // Lot M12: replenish from a friendly ship carrying fuel; dip the sonar at a point.
         "replenish" => Command::Replenish { unit: id, tanker: UnitId(target.ok_or("target")?) },
         "dip" => Command::Dip { unit: id, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG },
+        // Point 27.19: blow the bridge nearest to the point (the engine checks the unit stands by it).
+        "demolish_bridge" => {
+            let (la, lo) = (lat.ok_or("lat")? * DEG, lon.ok_or("lon")? * DEG);
+            let net = sim.roads.as_deref().ok_or("no road network")?;
+            let (section, _) = *net.bridges_near(la, lo, storm_core::engine::DEMOLITION_RANGE).first().ok_or("no bridge here")?;
+            Command::DemolishBridge { unit: id, section }
+        }
         "emcon" => {
             let k = level.ok_or("level")?;
             Command::SetEmcon { unit: id, level: storm_core::engine::sense::Emcon::parse(&k).ok_or_else(|| format!("unknown emission state {k}"))? }
