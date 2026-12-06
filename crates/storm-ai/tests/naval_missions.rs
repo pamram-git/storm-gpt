@@ -217,3 +217,27 @@ fn a_transport_under_way_is_escorted() {
     let back = Engine::from_snapshot(&storm_core::engine::save::Snapshot::from_bytes(&w.e.snapshot().to_bytes()).unwrap()).unwrap();
     assert_eq!(back.fingerprint(), w.e.fingerprint());
 }
+
+/// Lot M30a (point 27.12): an objective "protect" at sea lays no field around the units it
+/// protects; a vehicle with a side-scan sonar is not sent to clear mines (it cannot neutralise).
+#[test]
+fn protect_lays_no_mines_and_side_scan_vehicles_are_not_minehunters() {
+    let mut w = World::new(3);
+    w.layer(1, 55.0, 18.0);
+    w.ship(2, 1, 55.1, 18.0, true);
+    w.objective(1, ObjectiveKind::Protect { units: vec![UnitId(2)] });
+    w.ai();
+    w.run(30);
+    assert!(!w.has("@ai.mine_lay_def"), "{}", w.log());
+    let mut v = World::new(7);
+    v.e.add_minefield(0, v.mine, 55.1 * DEG, 18.0 * DEG, 400.0, 40).unwrap();
+    v.ship(1, 1, 55.0, 18.0, true);
+    v.ship(2, 1, 54.9, 18.05, false);
+    let scan = v.e.add_sensor_model(sensor(SensorKind::SideScan, 100.0, None));
+    v.e.fit_sensors(UnitId(2), vec![Fit { model: scan, on: true }]).unwrap();
+    v.e.submit(Command::Goto { unit: UnitId(1), lat: 55.2 * DEG, lon: 18.0 * DEG, speed: 6.0 });
+    v.ai();
+    v.run(3 * 60);
+    assert!(v.e.engagements().iter().any(|ev| matches!(ev, Event::MineFired { target: UnitId(1), .. })), "the frigate fires a mine");
+    assert!(!v.has("@ai.mine_hunt"), "{}", v.log());
+}

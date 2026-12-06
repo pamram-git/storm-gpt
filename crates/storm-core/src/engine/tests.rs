@@ -54,11 +54,11 @@ fn world(n: u32, seed: u64) -> Engine {
     e
 }
 
-fn test_signature() -> Signature {
+pub(super) fn test_signature() -> Signature {
     Signature { rcs: [5.0, 10.0, 5.0, 15.0], visual: [7e3, 14e3, 7e3, 18e3], visual_class: [3e3, 7e3, 3e3, 9e3], ir: [7e3, 17e3, 26e3, 20e3], ir_class: [3e3, 7e3, 3e3, 9e3], ..Default::default() }
 }
 
-fn test_sensor(kind: SensorKind, domains: u8, range: f64, scan: f64) -> SensorModel {
+pub(super) fn test_sensor(kind: SensorKind, domains: u8, range: f64, scan: f64) -> SensorModel {
     SensorModel { name: format!("{kind:?}"), kind, domains, range_max: range, scan, accuracy_range: 150.0, accuracy_angle: 0.01,
         emitter: (kind == SensorKind::Radar).then_some(Emitter { peak_power: 20_000.0, gain_dbi: 33.0, frequency: 9.5e9, sector: crate::math::PI }),
         esm_dbm: -60.0, precise_id: true, zoom: (1.0, 1.0), radar: None, sonar: None }
@@ -519,7 +519,7 @@ fn fusion_world(seed: u64) -> (Engine, u32) {
     (e, radar)
 }
 
-fn mover(id: u32, side: u8, lat: f64, lon: f64, alt: f64, hdg_deg: f64, spd: f64) -> UnitSpec {
+pub(super) fn mover(id: u32, side: u8, lat: f64, lon: f64, alt: f64, hdg_deg: f64, spd: f64) -> UnitSpec {
     UnitSpec { id: UnitId(id), side, platform: 0, lat: lat * DEG, lon: lon * DEG, alt, hdg: hdg_deg * DEG,
         max_speed: spd.max(1.0), motion: Motion::Kinematic, spd, fuel: 0.0, home: None }
 }
@@ -637,7 +637,7 @@ fn sam(range: f64, needs_channel: bool) -> WeaponModel {
         kin: None, profile: crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 }, stage: None, seeker: None, lethal_radius: 10.0, decoy: None, cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 10.0, rcs: 0.1 }
 }
 
-fn launcher(weapon: u32, ready: u32, reserve: u32, cycle_s: u64, reload_s: u64) -> Launcher {
+pub(super) fn launcher(weapon: u32, ready: u32, reserve: u32, cycle_s: u64, reload_s: u64) -> Launcher {
     Launcher { weapon, ready, capacity: ready, reserve, cycle: cycle_s * 100, reload: reload_s * 100, arcs: u16::MAX,
         next: Tick(0), loading: None, salvo: None }
 }
@@ -3364,7 +3364,7 @@ pub(super) fn test_frigate() -> crate::naval::SeaModel {
             rows: vec![(5.0 * KT, 1.0 / 60.0), (18.0 * KT, 2.0 / 60.0), (28.0 * KT, 4.0 / 60.0)] }] }] }
 }
 
-fn test_mine() -> WeaponModel {
+pub(super) fn test_mine() -> WeaponModel {
     WeaponModel { name: "MDM-1".into(), kind: WeaponKind::Mine, range_min: [12.0, 120.0, 0.0, 0.0], range_max: [0.0; 4], speed: 7.72, explosive: 1120.0,
         pok: [0.0; 4], needs_channel: false, kin: None, profile: crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 },
         stage: None, seeker: None, lethal_radius: lethal_radius(1120.0), decoy: None, cep: [4.12, 0.0], rounds: 1, torpedo: None, wire: false, damage: 1120.0, rcs: 0.0 }

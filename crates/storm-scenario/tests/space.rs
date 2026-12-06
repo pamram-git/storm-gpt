@@ -663,6 +663,12 @@ fn satcom_jammer_cuts_terminals_and_one_satellite() {
     assert!(!e.satcom_jam().drones[&m].military && e.satcom_jam().drones[&q].military);
     e.submit(Command::SetJamming { unit: t, on: true });
     e.run_until(Tick(100 * 90));
+    // Lot M30a (point 27.17): space weapons forbidden (the default), no satellite neutralised;
+    // the terminals near the jammer are cut all the same.
+    assert!(e.sat_link_cut(m) && e.sat_link_cut(q), "within the radius");
+    assert!(e.satcom_jam().jammed.is_empty());
+    e.set_space_roe(1, storm_core::engine::counterspace::SpaceRoe::Reversible);
+    e.run_until(Tick(100 * 120));
     // Near the jammer: the Starlink drone and the military drone are cut; one blue satellite is
     // neutralised, the far frigate keeps the others.
     assert!(e.sat_link_cut(m) && e.sat_link_cut(q), "within the radius");
@@ -857,6 +863,13 @@ fn laser_dazzles_optical_shots_near_it_only_when_allowed() {
     for (roe, expect) in [("interdites", None), ("reversibles", Some(CsKind::Dazzled))] {
         let (l, _, p) = counter_world(roe, 0);
         let mut e = l.engine;
+        // Lot M30a (point 27.17): the laser is fitted switched off; switched off it dazzles nothing.
+        let now = e.now_unix();
+        let u = e.unit(p).unwrap();
+        let opt0 = e.space().sats.iter().position(|s| s.side == Some(0) && s.category == "imint-optical-satellite").unwrap() as u32;
+        assert_eq!(e.shot_countered(0, opt0, true, u.lat + 0.45 * storm_core::math::DEG, u.lon, 5_000.0, now), None, "{roe}: off");
+        e.submit(storm_core::engine::Command::SetJammer { unit: p, kind: storm_core::engine::JAM_LASER, on: true });
+        e.run_until(storm_core::time::Tick(e.tick().0 + 2));
         let optical = e.space().sats.iter().position(|s| s.side == Some(0) && s.category == "imint-optical-satellite").expect("a blue optical satellite") as u32;
         let u = e.unit(p).unwrap();
         let now = e.now_unix();
