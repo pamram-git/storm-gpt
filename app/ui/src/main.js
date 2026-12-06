@@ -2991,6 +2991,8 @@ function hitAt(map, point) {
 }
 
 const CYBER_KEYS = ['cyber.recon', 'cyber.network', 'cyber.command', 'cyber.radar', 'cyber.base', 'cyber.station'];
+/** Escalation level of each operation (`storm_core::engine::cyber::CyberKind::params`). */
+const CYBER_LEVELS = [1, 2, 2, 2, 3, 2];
 
 /** The player's living units of the selection. */
 const ownSelection = () => selectionIds().filter((id) => { const m = SIM.meta.get(id); return m && m.side === 0; });
@@ -3007,9 +3009,15 @@ async function orderModel(map, point, lngLat, hit) {
     ];
     if (ids.length === 1) sectors.splice(1, 0, { icon: '⊕', label: t('rad.attack_with'), sub: await attackWithItems(c, ids[0]) });
     // Lot P12.6: cyber operations against the unit behind the contact, when the geopolitics is on.
-    if (GEO.on) sectors.push({ icon: '⌁', label: t('rad.cyber'), sub: [0, 1, 2, 3, 4, 5].map((kind) => ({ label: t(CYBER_KEYS[kind]), run: () => {
-      tauri.core.invoke('sim_cyber_start', { seq: ++SIM.seq, kind, contact: c.contact }).then(() => notice(t('cyber.sent', t(CYBER_KEYS[kind]), c.contact))).catch((e) => report('cyber', e));
-    } })) });
+    // Point 27.20: each operation shows its escalation level; one above the allowed level is
+    // marked as an overstep (counted, with its costs, if the adversary attributes it).
+    if (GEO.on) sectors.push({ icon: '⌁', label: t('rad.cyber'), sub: [0, 1, 2, 3, 4, 5].map((kind) => {
+      const lvl = CYBER_LEVELS[kind], over = GEO.allowed > 0 && lvl > GEO.allowed;
+      return { label: `${t(CYBER_KEYS[kind])} · ${t(over ? 'cyber.level_over' : 'cyber.level', lvl)}`, run: () => {
+        tauri.core.invoke('sim_cyber_start', { seq: ++SIM.seq, kind, contact: c.contact })
+          .then(() => notice(t('cyber.sent', t(CYBER_KEYS[kind]), c.contact) + (over ? ' — ' + t('cyber.sent_over', lvl, GEO.allowed) : ''))).catch((e) => report('cyber', e));
+      } };
+    }) });
     return { head: t('ctx.contact', c.contact), sectors };
   }
   if (hit.unit != null) {
@@ -3044,7 +3052,7 @@ async function orderModel(map, point, lngLat, hit) {
   }
   const ids = ownSelection();
   // Lot P10.96: one selected unit with a loitering munition may send it to search around here.
-  let loiter = [], mines = [], dip = null;
+  let loiter = [], mines = [], dip = null, demolish = null;
   if (ids.length === 1) {
     try {
       const u = await tauri.core.invoke('sim_unit', { id: ids[0] });
@@ -3055,12 +3063,21 @@ async function orderModel(map, point, lngLat, hit) {
         label: `${w.name} · ${t('loiter.radius', km)} · ${t('mines.count', w.ready + w.reserve)}`, run: () => layMinesHere(ids[0], w, lngLat, km * 1000, w.ready + w.reserve) })));
       // Lot M12: a helicopter with a dipping sonar dips it here.
       if (u && u.dipping != null) dip = { icon: '⤓', label: t('rad.dip'), run: () => dipHere(ids[0], lngLat) };
+      // Point 27.19: a ground unit blows a bridge standing here (it must be within 300 m of it).
+      if (u && u.kind === 'ground') {
+        const ti = await tauri.core.invoke('terrain_info', { lat: lngLat.lat, lon: lngLat.lng });
+        if (ti && ti.road && ti.road.bridge && !ti.road.destroyed && ti.road.distance <= 300) demolish = { icon: '✕', label: t('rad.demolish'), run: () => {
+          tauri.core.invoke('sim_order', { seq: ++SIM.seq, unit: ids[0], kind: 'demolish_bridge', lat: lngLat.lat, lon: lngLat.lng })
+            .then(() => notice(t('bridge.demolish_sent', 15, 300))).catch((e) => report('order', e));
+        } };
+      }
     } catch { /* none */ }
   }
   return { head: `${dm(lngLat.lat, 'N', 'S')} · ${dm(lngLat.lng, 'E', t('dir.w_letter'))}`, sectors: [
     ...(loiter.length ? [{ icon: '◌', label: t('rad.loiter'), sub: loiter }] : []),
     ...(mines.length ? [{ icon: '⁘', label: t('rad.mines'), sub: mines }] : []),
     ...(dip ? [dip] : []),
+    ...(demolish ? [demolish] : []),
     { icon: '➤', label: ids.length ? t('rad.go_n', ids.length) : t('rad.go'), disabled: !ids.length, run: () => SIM.moveSelection(lngLat) },
     { icon: '⚑', label: t('rad.new_mission'), sub: ['air_patrol', 'sweep', 'strike', 'aew', 'tanker', 'recon', 'sea_patrol', 'asw_patrol', 'ground_attack', 'ground_defend'].map((k) => ({ label: t(`mk.${k}`), run: () => missionHere(k, lngLat, ids) })) },
     { icon: '≈', label: t('rad.point'), run: () => pointInfo(map, lngLat) },
@@ -3569,6 +3586,7 @@ function checkStops(f) {
     tauri.core.invoke('sim_geo', { god: false }).then((v) => {
       GEO.on = v.enabled;
       if (!v.enabled) return;
+      GEO.allowed = v.allowed[v.side] || 0;
       const keys = new Set(v.alerts.map((a) => a.key));
       if (GEO.alerts && !f.paused) for (const a of v.alerts) if (!GEO.alerts.has(a.key)) { stopNow({ k: a.kind, text: a.text, at: a.at }); break; }
       GEO.alerts = keys;
@@ -3576,7 +3594,7 @@ function checkStops(f) {
   }
   if (!f.paused) for (const h of hit) { if (stopNow(h)) break; }
 }
-const GEO = { on: false, alerts: null, check: 0 };
+const GEO = { on: false, alerts: null, check: 0, allowed: 0 };
 
 /** Pause and say why, with a button that centres the map on it. */
 function stopNow(h) {
