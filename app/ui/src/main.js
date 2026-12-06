@@ -1025,6 +1025,8 @@ async function startSim(map) {
       } else notice(t('db.contact_unknown'));
       return;
     }
+    // Point 27.62: a click on an air base opens its card.
+    if (baseClick(map, e)) return;
     // Lot P11.3: a click on a satellite selects it (footprints), not a move order.
     const sh = map.getLayer('sat_pts') && map.queryRenderedFeatures(e.point, { layers: ['sat_pts'] })[0];
     if (sh) { selectSat(sh.properties.i, false); return; }
@@ -1037,7 +1039,7 @@ async function startSim(map) {
     if (OPTS.read('clickmove', '0') === '1') { moveSelection(e.lngLat); return; }
     if (selectionIds().some((id) => { const m = SIM.meta.get(id); return m && m.side === 0; })) {
       const now = performance.now();
-      if (!KBD.moveHint || now - KBD.moveHint > 20000) { KBD.moveHint = now; notice(t('kbd.move_hint')); }
+      if (!KBD.moveHint || now - KBD.moveHint > 20000) { KBD.moveHint = now; notice(t('kbd.move_hint', KEYS.label(KEYS.map()['act:goto'] || '') || t('key.insert'))); }
     }
   });
   /** Send the selection to a point: a group keeps its shape, a formation takes its route. */
@@ -1140,7 +1142,7 @@ async function startSim(map) {
     const deg = (x) => String(Math.round(x || 0) % 360).padStart(3, '0');
     const err = fmtDist(c.error);
     cpop.setLngLat(e.lngLat).setHTML(`<b>${t('contact.title', c.contact)}</b> — ${CLASS_KEYS[c.cls] ? t(CLASS_KEYS[c.cls]) : ''}${pm ? ' : ' + pm.name : c.domain ? ' : ' + (DOMAIN_KEYS[c.domain] ? t(DOMAIN_KEYS[c.domain]) : '') : ''}${c.iff && c.cls < 2 ? ` · ${t('contact.iff_hostile')}` : ''}`
-      + (c.passive ? `<br>${t('contact.passive', deg(c.brg))}` : `<br>${t('contact.track', err, Math.round(c.spd * 1.94384), deg(c.hdg))}`)
+      + (c.passive ? `<br>${t('contact.passive', deg(c.brg))}` : `<br>${t('contact.track', err, fmtSpd(c.spd || 0, c.domain === 8), deg(c.hdg))}`)
       + `<br>${by}${c.age > 0 ? ` · ${t('contact.seen', fmtAge(c.age))}` : ''}`).addTo(map);
   });
   map.on('mouseleave', 'contacts', () => cpop.remove());
@@ -1152,6 +1154,7 @@ async function startSim(map) {
   startMenu();
   startRanges();
   startNets();
+  startBases(map);
   startGnss();
   refreshTerritories();
   startSpace();
@@ -1181,7 +1184,7 @@ function selectGroup(map, ids) {
   SIM.selected = null; SIM.selFormation = null; SIM.group = ids;
   if (map.getLayer('fselected')) map.setFilter('fselected', ['==', ['get', 'fid'], -1]);
   if (map.getLayer('selected')) map.setFilter('selected', ['in', ['get', 'id'], ['literal', ids]]);
-  showSelection(t('card.group', ids.length), 0, t('sel.hint'));
+  showSelection(t('card.group', ids.length), 0, moveHint());
   refreshCard();
 }
 
@@ -1227,7 +1230,7 @@ function selectFormation(map, fid) {
   if (map.getLayer('selected')) map.setFilter('selected', ['in', ['get', 'id'], ['literal', members]]);
   if (map.getLayer('fselected')) map.setFilter('fselected', ['==', ['get', 'fid'], fid ?? -1]);
   const fm = fid == null ? null : SIM.formations.get(fid);
-  showSelection(fm ? `${fm.name} · ${t('card.vehicles_n', fm.units.length)}` : '', fm ? fm.side : 0, fm ? t(fm.side === 0 ? 'sel.hint' : 'sel.hint_enemy') : '');
+  showSelection(fm ? `${fm.name} · ${t('card.vehicles_n', fm.units.length)}` : '', fm ? fm.side : 0, fm ? (fm.side === 0 ? moveHint() : t('sel.hint_enemy')) : '');
   refreshCard();
 }
 
@@ -1238,7 +1241,7 @@ function select(map, id) {
   SIM.selected = id;
   if (map.getLayer('selected')) map.setFilter('selected', ['==', ['get', 'id'], id ?? -1]);
   const m = id == null ? null : SIM.meta.get(id);
-  showSelection(m ? m.name : '', m ? m.side : 0, m ? t(m.side === 0 ? 'sel.hint' : 'sel.hint_enemy') : '');
+  showSelection(m ? m.name : '', m ? m.side : 0, m ? (m.side === 0 ? moveHint() : t('sel.hint_enemy')) : '');
   refreshCard();
 }
 
@@ -1507,6 +1510,51 @@ function startNets() {
     refreshNets();
   };
   refreshNets();
+}
+
+// ---- Air bases on the map (point 27.62) ------------------------------------------------------------
+// Each base of the scenario the player's side holds (or nobody known holds; all in Ares mode) has
+// its APP-6 symbol (installation, airport) and its name; a click opens its card (installations in
+// action, munition stock, aircraft based there) in the card window.
+const BASES = { list: [], timer: null };
+const BASE_SIDC = ['10032000001208030000', '10062000001208030000', '10012000001208030000'];
+function drawBases(map) {
+  if (!map || !map.getSource) return;
+  const fc = { type: 'FeatureCollection', features: BASES.list.map((b) => ({ type: 'Feature',
+    properties: { i: b.index, n: b.name, s: BASE_SIDC[b.side == null ? 2 : b.side === 0 ? 0 : 1] }, geometry: { type: 'Point', coordinates: [b.lon, b.lat] } })) };
+  try {
+    for (const k of BASE_SIDC) if (!map.hasImage(k)) { const c = new ms.Symbol(k, app6Opts(22)).asCanvas(); map.addImage(k, c.getContext('2d').getImageData(0, 0, c.width, c.height)); }
+    if (!map.getSource('airbases')) {
+      map.addSource('airbases', { type: 'geojson', data: fc });
+      const before = map.getLayer('units') ? 'units' : undefined;
+      map.addLayer({ id: 'airbases', type: 'symbol', source: 'airbases',
+        layout: { 'icon-image': ['get', 's'], 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.4, 7, 0.65, 10, 0.9],
+          'text-field': ['step', ['zoom'], '', 6, ['get', 'n']], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.4], 'text-anchor': 'top', 'text-optional': true },
+        paint: { 'text-color': '#c9ced4', 'text-halo-color': 'rgba(0,0,0,.75)', 'text-halo-width': 1.2, 'icon-opacity': 0.9 } }, before);
+    } else map.getSource('airbases').setData(fc);
+  } catch { /* style being replaced: drawn again at the next refresh */ }
+}
+function refreshBases(map) {
+  clearTimeout(BASES.timer);
+  if (!tauri) return;
+  tauri.core.invoke('sim_bases', { god: !!(SIM.frame && SIM.frame.god) }).then((l) => { BASES.list = l; drawBases(map); }).catch(() => {})
+    .finally(() => { BASES.timer = setTimeout(() => refreshBases(map), 4000); });
+}
+function startBases(map) {
+  refreshBases(map);
+  map.on('style.load', () => setTimeout(() => drawBases(map), 0));
+  map.on('mouseenter', 'airbases', () => { map.getCanvas().style.cursor = 'pointer'; });
+  map.on('mouseleave', 'airbases', () => { map.getCanvas().style.cursor = ''; });
+}
+/** A click on a base opens its card (true when the click was on one). */
+function baseClick(map, e) {
+  const h = map.getLayer('airbases') && map.queryRenderedFeatures(e.point, { layers: ['airbases'] })[0];
+  if (!h) return false;
+  CARD.pub = JSON.stringify([[], null]);
+  select(map, null);
+  tauri.core.invoke('ui_select_base', { base: h.properties.i }).catch((err) => report('select', err));
+  openPanel('card');
+  return true;
 }
 
 // ---- GNSS jamming on the map (lot P11.5.g) -------------------------------------------------------
@@ -3421,7 +3469,7 @@ const STOPS = {
   // Master switch (Options and Time menu, P 26/11/2026): off, no event stops the time; the events
   // are still followed, so switching it back on does not stop on what happened meanwhile.
   all: (() => { try { return localStorage.getItem('storm.autostop') !== '0'; } catch { return true; } })(),
-  contacts: null, alive: null, inbound: new Set(), missions: null, fuel: null, lastCheck: 0, goto: null, sats: null, satCheck: 0, warned: null, warnCheck: 0, roeCheck: 0, roeSeen: new Map(),
+  contacts: null, alive: null, inbound: new Set(), missions: null, fuel: null, lastCheck: 0, goto: null, sats: null, satCheck: 0, warned: null, warnCheck: 0, netCheck: 0, roeCheck: 0, roeSeen: new Map(),
 };
 
 /** Called on every frame: compares with the previous one and stops the time on a chosen event. */
@@ -3483,6 +3531,12 @@ function checkStops(f) {
         break;
       }
     }).catch(() => {});
+  }
+  // Point 27.59: a unit of the player cut off from the network, an order held for it (banner;
+  // the journal keeps the line).
+  if (now - STOPS.netCheck > 3000 && !f.paused && tauri) {
+    STOPS.netCheck = now;
+    tauri.core.invoke('sim_net_watch', {}).then((xs) => { if (xs.length) notice(xs[xs.length - 1]); }).catch(() => {});
   }
   // Lot P11.7: an enemy ballistic missile launch seen by the side's early-warning satellites.
   if (now - STOPS.warnCheck > 2000 && !f.paused && tauri && STOPS.on.ballistic && STOPS.all) {

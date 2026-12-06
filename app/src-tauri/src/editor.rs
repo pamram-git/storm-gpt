@@ -252,12 +252,21 @@ pub struct Checked { ok: bool, message: String, units: u32, summary: Option<stor
     /// Point 25.6: what the load corrected rather than refused (engine messages `@key|arg…`).
     warnings: Vec<String> }
 
+/// Options of the editor's checks: every optional section is read (point 27.31).
+const CHECK_OPTS: storm_scenario::file::LoadOptions = storm_scenario::file::LoadOptions { space: true, geopolitics: true };
+
 /// The scenario as TOML, once it reads back and builds a world with this base.
 fn checked(sim: &Sim, data: serde_json::Value) -> Result<(String, Checked), String> {
     let base = sim.base().ok_or("engine not running")?;
+    checked_with(&base, data)
+}
+
+fn checked_with(base: &storm_data::Base, data: serde_json::Value) -> Result<(String, Checked), String> {
     let f: storm_scenario::file::ScenarioFile = serde_json::from_value(data).map_err(|e| format!("scenario: {e}"))?;
     let text = storm_scenario::file::to_toml(&f)?;
-    let c = match storm_scenario::file::load(&text, &base) {
+    // Point 27.31: checked with space and geopolitics on, so that errors in `[space]` or
+    // `[geopolitics]` show here and not only at the trial or at the start.
+    let c = match storm_scenario::file::load_with(&text, base, CHECK_OPTS) {
         Ok(l) => {
             // Aircraft with no home base cannot return when their fuel runs low (P, 21/11/2026).
             let homeless = l.engine.units().iter().filter(|u| matches!(u.motion, storm_core::engine::Motion::Air(_)) && u.home.is_none())
@@ -289,7 +298,7 @@ pub fn editor_save(sim: tauri::State<'_, Sim>, data: serde_json::Value, file: St
     let dir = scenarios_dir();
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let path = dir.join(&name);
-    let head = "# STORM scenario saved by the editor (lot P9.10).\n\n";
+    let head = "# STORM scenario saved by the editor.\n\n";
     std::fs::write(&path, format!("{head}{text}")).map_err(|e| format!("{}: {e}", path.display()))?;
     Ok(Saved { id: path.display().to_string(), file: name, check })
 }
@@ -566,6 +575,35 @@ fn no_nulls(v: serde_json::Value) -> Option<serde_json::Value> {
     }
 }
 
+/// Point 27.48: sections of the scenario the editor has no fields for, edited as TOML text in
+/// the File tab (« Advanced sections »). Each is a top-level key of the scenario file.
+const SECTIONS: [&str; 11] = ["battery", "planned_target", "mine_channel", "weapon_doctrine", "air_tactics", "sub_reflex", "geopolitics", "space", "weather", "command", "ai"];
+
+fn section_text(key: &str, value: serde_json::Value) -> Result<String, String> {
+    if !SECTIONS.contains(&key) { return Err(format!("section {key:?}")); }
+    let Some(v) = no_nulls(value) else { return Ok(String::new()) };
+    if v.as_array().is_some_and(|a| a.is_empty()) { return Ok(String::new()); }
+    let mut m = serde_json::Map::new();
+    m.insert(key.to_string(), v);
+    toml::to_string(&serde_json::Value::Object(m)).map_err(|e| e.to_string())
+}
+
+fn section_value(key: &str, text: &str) -> Result<serde_json::Value, String> {
+    if !SECTIONS.contains(&key) { return Err(format!("section {key:?}")); }
+    let t: toml::Table = toml::from_str(text).map_err(|e| e.to_string())?;
+    let mut v = serde_json::to_value(&t).map_err(|e| e.to_string())?;
+    if let Some(other) = t.keys().find(|k| k.as_str() != key) { return Err(format!("{other:?}: only [{key}] here")); }
+    Ok(v.get_mut(key).map(serde_json::Value::take).unwrap_or(serde_json::Value::Null))
+}
+
+/// A section of the scenario as TOML text (empty when absent).
+#[tauri::command(async)]
+pub fn editor_section_toml(key: String, value: serde_json::Value) -> Result<String, String> { section_text(&key, value) }
+
+/// A section read back from TOML text (null when the text is empty).
+#[tauri::command(async)]
+pub fn editor_section_parse(key: String, text: String) -> Result<serde_json::Value, String> { section_value(&key, &text) }
+
 #[derive(serde::Serialize, serde::Deserialize, Default)]
 struct TemplatesFile { #[serde(default)] template: Vec<serde_json::Value> }
 
@@ -731,6 +769,36 @@ mod trial_tests {
         assert_eq!(l.engine.chosen_tot(id).map(|x| x.0), Some(95 * 6000));
         let f: storm_scenario::file::ScenarioFile = serde_json::from_value(data("patrouille-navale")).unwrap();
         assert!(storm_scenario::file::load(&storm_scenario::file::to_toml(&f).unwrap(), &base()).is_err());
+    }
+
+    /// Point 27.31: the editor's check reads `[space]` and `[geopolitics]`, so that their errors
+    /// show before the trial or the start.
+    #[test]
+    fn check_reads_space_and_geopolitics() {
+        let data = |space: serde_json::Value| serde_json::json!({
+            "scenario": { "name": "espace", "start": "2027-06-15T12:00:00Z", "seed": 3 },
+            "unit": [{ "name": "Frégate", "platform": "dbs:surface:fremm-aquitaine", "side": "blue", "count": 1, "lat": 55.0, "lon": 18.0 }],
+            "space": space
+        });
+        let (_, ok) = super::checked_with(&base(), data(serde_json::json!({ "enabled": true }))).unwrap();
+        assert!(ok.ok, "{}", ok.message);
+        let (_, bad) = super::checked_with(&base(), data(serde_json::json!({ "enabled": true, "roe": { "green": "tout" } }))).unwrap();
+        assert!(!bad.ok && bad.message.contains("roe"), "{}", bad.message);
+    }
+
+    /// Point 27.48: a section edited as TOML text goes to the editor's data and back unchanged;
+    /// another table in the text is refused.
+    #[test]
+    fn sections_as_text() {
+        let v = serde_json::json!([{ "name": "SA-21", "cp": "PC", "members": ["S-400 1", "S-400 2"] }]);
+        let text = super::section_text("battery", v.clone()).unwrap();
+        assert!(text.contains("[[battery]]") && text.contains("members"), "{text}");
+        assert_eq!(super::section_value("battery", &text).unwrap(), v);
+        assert!(super::section_value("battery", "[[unit]]\nname = \"x\"\n").is_err());
+        assert!(super::section_value("unit", "").is_err());
+        assert_eq!(super::section_value("space", "").unwrap(), serde_json::Value::Null);
+        let g = serde_json::json!({ "enabled": true, "area": [54.5, 20.0] });
+        assert_eq!(super::section_value("space", &super::section_text("space", g.clone()).unwrap()).unwrap(), g);
     }
 
     /// Lot ED3: a frigate's reach comes from its sensors and weapons.
