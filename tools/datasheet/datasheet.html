@@ -233,7 +233,7 @@ section,figure,.card,tr{break-inside:avoid}
 
 <nav aria-label="Sections"><div class="bar">
 <div class="links">
-<a href="#why">Why STORM</a><a href="#chain">One engagement</a><a href="#play">Playing</a><a href="#domains">Domains</a><a href="#data">Data</a><a href="#validation">Validation</a><a href="#fidelity">Fidelity</a><a href="#scope">Scope</a><a href="#specs">Specifications</a><a href="#faq">FAQ</a>
+<a href="#why">Why STORM</a><a href="#chain">One engagement</a><a href="#play">Playing</a><a href="#behaviors">Behaviors</a><a href="#domains">Domains</a><a href="#data">Data</a><a href="#validation">Validation</a><a href="#fidelity">Fidelity</a><a href="#scope">Scope</a><a href="#specs">Specifications</a><a href="#faq">FAQ</a>
 </div>
 <div class="theme" role="group" aria-label="Theme"><button type="button" data-t="dark" aria-pressed="true">Night</button><button type="button" data-t="light" aria-pressed="false">Day</button></div>
 </div></nav>
@@ -270,9 +270,11 @@ section,figure,.card,tr{break-inside:avoid}
 <ul class="spec">
 <li><b>Time</b><span>pause; compression ×1, ×2, ×5, ×15, ×30, ×60 and as fast as the machine allows; run until a given time; automatic stops on events of your choice (new contact, missile launch, enemy satellite overhead…)</span></li>
 <li><b>Orders</b><span>go to, attack, attack with a chosen weapon, hold fire, leave a mission; speed and heading by the unit card; rules of engagement per side, per domain and per unit; emission control from silent to all active</span></li>
-<li><b>Missions</b><span>combat air patrol (with continuous relief), sweep, strike, escort, suppression of air defenses, reconnaissance, airborne early warning, tanker, air resupply; surface and anti-submarine patrol, mine laying, replenishment at sea; land attack, defense, delaying action; delayed departures for second waves; missions linked into a plan: a mission that starts when another succeeds, fails or ends (with its own units or the survivors of the first), linked cancellation, and coordination groups that bring several strike packages on target at the same time</span></li>
-<li><b>Windows</b><span>unit card, order of battle, contacts, engagement log, missions, objectives and phases, doctrine and rules of engagement, unit reasoning, formation view, losses, space, geopolitics and cyber; command palette (Ctrl+K) for every action</span></li>
+<li><b>Missions</b><span>combat air patrol (with continuous relief), sweep, strike, escort, suppression of air defenses, reconnaissance, airborne early warning, tanker, air resupply; surface and anti-submarine patrol, mine laying, mine hunting and sweeping, replenishment at sea, convoy escort; land attack, defense, delaying action; delayed departures for second waves; missions linked into a plan: a mission that starts when another succeeds, fails or ends (with its own units or the survivors of the first), linked cancellation, and coordination groups that bring several strike packages on target at the same time</span></li>
+<li><b>AI help</b><span>hand a component (air, land or naval) or an allied nation to the AI, which plays it with the side's doctrine and the same rules</span></li>
+<li><b>Windows</b><span>unit card, order of battle, contacts, engagement log, missions with their flight plans on the map and in a table, mission timeline with tankers and rendezvous, objectives and phases, doctrine and rules of engagement, unit reasoning, formation view, losses, space, geopolitics and cyber; command palette (Ctrl+K) for every action</span></li>
 <li><b>Map</b><span>offline MapLibre map with relief, 3D view and globe; APP-6 or NTDS symbols; graphite night and day themes; English or French</span></li>
+<li><b>Manual</b><span>player manual in four volumes (playing, domains, the AI, scenario creation), in English and French</span></li>
 <li><b>Editors</b><span>scenario, missions and their links, formations, objectives, weather; forces from the database, air bases with stocks, AI settings, ends</span></li>
 <li><b>Debriefing</b><span>verdict on the objectives or, without them, on the share of units lost; military and political scores, objectives, losses, engagement log, and the AI's intentions revealed</span></li>
 </ul>
@@ -283,7 +285,75 @@ section,figure,.card,tr{break-inside:avoid}
 </figure>
 </div></section>
 
-<section class="band alt" id="domains"><div class="in">
+<section class="band alt" id="behaviors"><div class="in">
+<h2>Units that behave like crews</h2>
+<p class="lede">Between two orders, every platform keeps doing what its crew would do. The same reflexes run for the player's units and for the AI's, each with its trigger and its numbers; each can be switched off per side or per unit, and the unit's reasoning panel says which one acted and why.</p>
+<div class="grid3 beh">
+<div class="card corner"><h3>Fighters and strike aircraft</h3><ul class="ticks">
+<li>radar missile warned within 25 km, infrared within 8 km: hard turn to the beam at full speed, dive 2,000 m (never below 300 m), chaff and flares; back on mission after 60 s</li>
+<li>after its own radar-missile shot: cranks 50° off the target to keep guiding while closing slower; notches 1,000 m below an enemy guiding radar</li>
+<li>radar off inside a known threat; ingress that skirts the air-defense bubbles and runs in low</li>
+<li>out of air-to-air rounds: goes home; bingo recomputed from the distance home, or a tanker on station within 400 km</li>
+<li>on reconnaissance, stays over the zone up to 2 hours, until its fuel calls it home</li>
+</ul></div>
+<div class="card corner"><h3>Surface ships</h3><ul class="ticks">
+<li>torpedo warned within 6 km: turns away at full speed</li>
+<li>defends itself automatically: longest reach first, two interceptors at most per threat, as many targets as its fire-control channels; chaff and decoys</li>
+<li>damage control fights fires and flooding zone by zone; without power the pumps and fire mains stop and the radars fall silent</li>
+<li>below 40 % fuel, an AI ship replenishes from the nearest friendly tanker within 300 km; one ship alongside at a time, the next waits astern</li>
+<li>a carrier launches at its catapult interval, recovers by fuel state and diverts its aircraft when its deck is out of action</li>
+</ul></div>
+<div class="card corner"><h3>Submarines</h3><p>The crew chooses its depth, first reason that applies:</p><ul class="ticks">
+<li>missile strike: up to 30 m to launch</li>
+<li>anti-submarine threat within its reach plus 20 km: deep, at 80 % of the operating depth, and slow, 5 kn</li>
+<li>battery below 30 %: snorkels at 15 m unless a surface contact is near; below 10 % in any case; stays up until 90 %</li>
+<li>surface contact within 60 km: 30 m below the sonic layer of the season's water</li>
+<li>10 min at 18 m every 2 hours to pick up held orders and the picture</li>
+<li>a mast at 20 m or less can be seen by radar detectors; an active ping is heard by passive sonars</li>
+</ul></div>
+<div class="card corner"><h3>Armor and infantry vehicles</h3><ul class="ticks">
+<li>stopped without an order: turns its front, its thickest armor, to the nearest enemy within 6 km, at 20°/s tracked, 10°/s wheeled</li>
+<li>a guided missile flying at it within 3 km: lays smoke, which blocks the line of sight for about two minutes and drifts with the wind</li>
+<li>every second, fires at the most threatening contact in reach and sight with the round that fits; the rounds of a group are shared, no two on one target</li>
+<li>harder to see stopped under trees or among buildings; easier while moving and for 10 s after it fires</li>
+<li>weapons tight: fires only at identified contacts; ordered to, blows a bridge within 300 m, 15 min after the order arrives</li>
+</ul></div>
+<div class="card corner"><h3>Artillery and counter-battery</h3><ul class="ticks">
+<li>a fire mission is 18 rounds in 5 min, then a damage assessment</li>
+<li>danger close: automatic unguided fire spares any contact within 400 m of a friendly unit; an explicit attack order still fires</li>
+<li>weapon-locating radars locate a firing point 5 s after launch, to 0.4 % of the distance, while they radiate, and so can be heard</li>
+<li>the AI supports its units in contact (3 km NATO, 5 km Russia), prepares its attacks (10 or 30 min) and fires counter-battery on identified or located batteries</li>
+<li>it fires only within three quarters of a battery's reach, and only on positions known to within 500 m</li>
+</ul></div>
+<div class="card corner"><h3>Ground formations under the AI</h3><ul class="ticks">
+<li>fix and outflank: half the formations fix the objective, the main effort goes round by the flank where the side's picture shows the weaker enemy, then converges</li>
+<li>a reserve held behind, committed once: to plug a breach or to exploit success</li>
+<li>phases: assault, exploitation towards the next objective, operational pause after losses or time</li>
+<li>a formation outnumbered within 5 km (below 0.5 for NATO, 0.25 for Russia) falls back, defends, and rejoins after 20 min once the ratio has recovered</li>
+<li>artillery, rockets and area air defense stay out of the manoeuvre and fire from where they are</li>
+</ul></div>
+<div class="card corner"><h3>Mine warfare</h3><ul class="ticks">
+<li>a minehunter closes at full speed to 3 km, then at 2.5 m/s; it neutralizes a known mine from 400 m and searches a suspected area in six legs</li>
+<li>above its hunting speed, up to 10 kn, it streams its sweeps: moored mines cut, influence mines fired away from it</li>
+<li>a defensive field of up to 20 mines keeps a 600 m channel for the side's own ships</li>
+<li>offensive mining waits until the escalation level allows it</li>
+</ul></div>
+<div class="card corner"><h3>Sensors and emitters</h3><ul class="ticks">
+<li>a radar that radiates is heard far beyond its own range; switched off, it vanishes at once from enemy listening sensors</li>
+<li>a damaged passive sensor goes blind; a destroyed mast takes its radars with it</li>
+<li>jammers per kind, radar or communications, switched on and off by the player or by the AI's rules</li>
+<li>a unit cut from its network keeps its last picture and waits for its orders</li>
+</ul></div>
+<div class="card corner"><h3>Explained, switchable, flagged</h3><ul class="ticks">
+<li>every reflex and every AI decision written to the log with its reason</li>
+<li>reflexes and air tactics switched per side or per unit; an explicit order wins over the reflex</li>
+<li>thresholds not yet sourced (distances, delays, ratios) marked as simulation hypotheses in the code and in the register</li>
+<li>a component (air, land, naval) or an allied nation can be handed to the AI, which then plays it by the same rules</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band" id="domains"><div class="in">
 <h2>Domains</h2>
 <p>Each domain in brief, then its technical detail on request.</p>
 <div class="dix">
@@ -311,13 +381,14 @@ section,figure,.card,tr{break-inside:avoid}
 <li><b>Optics and infrared</b><span>real illumination by sun and moon, visibility, cloud; thermal channels need no light; a thermal imager sees the airframe, an infrared seeker only the engine's heat</span></li>
 <li><b>Sonar</b><span>sound bent by the real sea's layers, shadow zones, ambient noise</span></li>
 <li><b>Picture</b><span>tracks built from measurements, with merged contacts, swaps and ageing</span></li>
+<li><b>Weapon locating</b><span>counter-battery radars locate the firing point of shells, rockets and missiles</span></li>
 </ul>
 <details class="more"><summary>Technical detail <span>models and parameters</span></summary>
 <ul class="spec">
-<li><b>Radar</b><span>Swerling 1 target, false-alarm probability 10⁻⁶; reference range against 5 m² from published ranges normalized by the radar equation; cross-section by aspect and elevation; 4/3-earth horizon, terrain and cover masking, rain attenuation, sea and ground clutter, Doppler notch; noise jamming through main lobe and side lobes</span></li>
+<li><b>Radar</b><span>Swerling 1 target, false-alarm probability 10⁻⁶; reference range against 5 m² from published ranges normalized by the radar equation; cross-section by shape and aspect (nose, beam, tail, top) and elevation; 4/3-earth horizon, terrain and cover masking, rain attenuation, sea and ground clutter, Doppler notch; noise jamming through main lobe and side lobes</span></li>
 <li><b>ESM</b><span>one-way link budget from the target's strongest emitter</span></li>
 <li><b>Optics</b><span>illumination in lux, meteorological visibility, cloud layers, magnification; Johnson criteria for detection and recognition ranges</span></li>
-<li><b>Sonar</b><span>ray tracing (121 rays) through monthly sound-speed profiles, surface and bottom losses, Thorp absorption, wind and traffic noise, own-ship noise; radiated noise of submarines by plant (battery and air-independent, snorkeling diesel, nuclear) rising with the fifth power of speed; passive and active sonar equations; hull, towed, dipping and fixed arrays</span></li>
+<li><b>Sonar</b><span>ray tracing (121 rays) through monthly sound-speed profiles, surface and bottom losses, Thorp absorption, wind and traffic noise, own-ship noise; radiated noise of submarines by plant (battery and air-independent, snorkeling diesel, nuclear) rising with the fifth power of speed; passive and active sonar equations; hull, towed, dipping and fixed arrays; reverberation in active sonar; a ping is heard by passive sonars</span></li>
 <li><b>Association</b><span>measurements to tracks inside 4-sigma gates without knowing their source; alpha-beta filter; target motion analysis of bearings, which converges only when the observer maneuvers or several sensors cross-fix</span></li>
 <li><b>Ageing</b><span>error grows without measurement, speed is damped, tracks are dropped; the picture is shared through the networks with their delay and precision</span></li>
 </ul></details>
@@ -366,7 +437,9 @@ section,figure,.card,tr{break-inside:avoid}
 <li><b>Direct fire</b><span>hit probability from dispersion, fire control, range error, lead, stabilization and silhouette</span></li>
 <li><b>Effects</b><span>destroyed, immobilized, weapons or optics out, crew lost, from the margin of penetration</span></li>
 <li><b>Movement</b><span>speed by land cover and slope; routes on the real road network, bridges with load classes</span></li>
-<li><b>Reflex</b><span>a stopped vehicle turns its front to the nearest threat</span></li>
+<li><b>Reflexes</b><span>a stopped vehicle turns its front to the nearest threat; smoke against an incoming guided missile</span></li>
+<li><b>Artillery</b><span>fire missions, rocket salvoes, danger-close rule, counter-battery on firing points located by radar</span></li>
+<li><b>Engineers</b><span>bridges blown on order; a destroyed bridge sends the traffic round</span></li>
 </ul>
 <details class="more"><summary>Technical detail <span>models and parameters</span></summary>
 <ul class="spec">
@@ -376,6 +449,7 @@ section,figure,.card,tr{break-inside:avoid}
 <li><b>Detection</b><span>thermal and day sights by generation; signature by size, movement and firing; cover; smoke drifting with the wind</span></li>
 <li><b>Roads</b><span>OpenStreetMap network, fastest route by A*; formations drive in column on roads, in line across country; a destroyed bridge forces a new route</span></li>
 <li><b>Turning</b><span>20°/s tracked, 10°/s wheeled (simulation hypotheses)</span></li>
+<li><b>Indirect fire</b><span>18 rounds in 5 min, then damage assessment; unguided fire withheld within 400 m of a friendly unit; weapon-locating radars at 0.4 % of the distance, 5 s after launch; a firing unit stays easier to see for 10 s</span></li>
 </ul></details>
 </div>
 <figure>
@@ -392,9 +466,9 @@ section,figure,.card,tr{break-inside:avoid}
 <h3 class="t">Naval warfare and damage</h3>
 <p class="lede">A ship is cut into compartments that hold its systems, burn, flood and fail one by one. A carrier launches and recovers while it steams.</p>
 <ul class="spec">
-<li><b>Compartments</b><span>four slices along the hull, above and below the waterline; each system in its zone</span></li>
+<li><b>Compartments</b><span>four slices along the hull, above and below the waterline; each system in its zone, radars on their published masts, sonars below the waterline</span></li>
 <li><b>Damage</b><span>fires that spread, flooding through breached bulkheads, broken girder, loss of power</span></li>
-<li><b>Mines</b><span>laid by ships, submarines and aircraft; fired by keel shock factor; hunted and neutralized</span></li>
+<li><b>Mines</b><span>laid by ships, submarines and aircraft; fired by keel shock factor; hunted, neutralized and swept; safe channels through a side's own fields</span></li>
 <li><b>Operations</b><span>carriers, replenishment at sea, dipping sonars, sea-state limits</span></li>
 <li><b>Submarines</b><span>diesel, air-independent, battery or nuclear by depth; battery by Peukert's law; depth bounded by the real sea floor; quiet on battery, loud when snorkeling</span></li>
 </ul>
@@ -402,9 +476,9 @@ section,figure,.card,tr{break-inside:avoid}
 <ul class="spec">
 <li><b>Staying power</b><span>Beall's law, shared between slices by volume; calibrated on HMS Sheffield and the Moskva (see Validation)</span></li>
 <li><b>Damage</b><span>systems destroyed or out of action; a burst under the keel breaks the girder; without power, pumps and fire mains stop and radars fall silent; no capsizing in this version</span></li>
-<li><b>Mines</b><span>bottom influence mines, actuation radius growing with hull length and speed, reduced for amagnetic hunters; damage by keel shock factor √W / R between two thresholds; no sweeping in this version</span></li>
+<li><b>Mines</b><span>bottom influence mines, actuation radius growing with hull length and speed, reduced for amagnetic hunters; damage by keel shock factor √W / R between two thresholds; sweeping up to 10 kn: moored mines cut, influence mines fired away from the sweeper</span></li>
 <li><b>Carriers</b><span>catapult interval from published figures (30 s for the Charles de Gaulle), recovery by fuel state, launches and recoveries never overlap, diversion when the deck is out of action</span></li>
-<li><b>Replenishment</b><span>station abeam, matched course and speed, transfer rate</span></li>
+<li><b>Replenishment</b><span>station abeam, matched course and speed, transfer rate; one receiver per rig, the others waiting astern</span></li>
 </ul></details>
 </div>
 <figure>
@@ -506,7 +580,7 @@ section,figure,.card,tr{break-inside:avoid}
 <li><b>Picture</b><span>each detection reaches the side after the delay of its path, its error grown</span></li>
 <li><b>Orders</b><span>no delay, transmission delays, or realistic delays with each echelon's reaction time</span></li>
 <li><b>Formations</b><span>real orders of battle from the database; missions given to groups; a formation view and editor</span></li>
-<li><b>Objectives</b><span>hold, take, deny, destroy, protect, last, in phases, judged by a referee</span></li>
+<li><b>Objectives</b><span>hold, take, deny, destroy, protect, last, in phases, judged by a referee; a zone counts as held after an hour held</span></li>
 </ul>
 <details class="more"><summary>Technical detail <span>models and parameters</span></summary>
 <ul class="spec">
@@ -576,6 +650,9 @@ section,figure,.card,tr{break-inside:avoid}
 <li><b>Honesty</b><span>an automated test proves that an enemy never seen changes none of its decisions</span></li>
 <li><b>Theater level</b><span>sectors, main and secondary effort, reserve, replanning on surprise</span></li>
 <li><b>Operational level</b><span>doctrine methods turn the plan into missions, chain them (suppression of air defenses, then the strike and its escort) and coordinate their time on target, and repair failed ones</span></li>
+<li><b>Ground manoeuvre</b><span>fix and outflank, a reserve committed to a breach or to exploitation, phases with operational pauses, withdrawal of outnumbered formations</span></li>
+<li><b>Fires</b><span>artillery in support of units in contact, preparation of attacks, counter-battery</span></li>
+<li><b>Naval tasks</b><span>defensive and offensive mining, mine hunting, replenishment at sea, dipping sonars, convoy escort</span></li>
 <li><b>Tactical level</b><span>crew reflexes and air tactics, the same for the player's units</span></li>
 <li><b>Air behaviors</b><span>crank, notch, emission control by threat, attack profiles; loadout chosen for the mission at rearming, continuous patrols with relief, tanker and early-warning tracks placed behind its patrols</span></li>
 <li><b>Submarines</b><span>depth chosen from the sea floor, the sound layer and the threat: below the layer to hide, deep and slow when hunted, shallow to snorkel or to fire</span></li>
@@ -585,7 +662,7 @@ section,figure,.card,tr{break-inside:avoid}
 <ul class="spec">
 <li><b>Situation map</b><span>threat by domain, estimated forces, objectives' value, sensor cover; enemies seen and lost are remembered where they were, with how far they may have gone</span></li>
 <li><b>Plans</b><span>sectors scored on value, estimated forces and threat; a plan is kept unless a new one scores clearly better (the profile's inertia)</span></li>
-<li><b>Methods</b><span>hold a zone: defense, delaying action, reserve; take a zone: attack when the force ratio allows, strikes with suppression and escort first; deny a sea zone: surface or anti-submarine patrol</span></li>
+<li><b>Methods</b><span>hold a zone: defense, delaying action, a reserve committed to a threat stronger than the garrison; take a zone: attack when the force ratio allows, fix and outflank, strikes with suppression and escort first, reconnaissance on the main and secondary efforts; deny a sea zone: surface or anti-submarine patrol</span></li>
 <li><b>Difficulty</b><span>changes only the quality of decisions: how many plans are compared, how often it replans, how well it estimates the enemy, how fast it reacts to a new contact (about 90, 30 or 5 s) and whether it coordinates its packages; never what it has or sees</span></li>
 <li><b>Air logistics</b><span>a published loadout scored for the mission and available in stock; tankers placed halfway to patrols beyond 300 km from its bases; every choice logged with its reason</span></li>
 <li><b>Escalation</b><span>every round of a salvo is checked against the allowed level when it leaves the launcher, not only the first</span></li>
@@ -599,7 +676,7 @@ section,figure,.card,tr{break-inside:avoid}
 <text class="t-head" x="24" y="48">Situation map</text>
 <text x="24" y="76">side view only</text><text x="24" y="100">enemies seen and lost,</text><text x="24" y="122">with how far they</text><text x="24" y="144">may have gone</text><text x="24" y="176">threat by domain</text><text x="24" y="198">estimated forces</text><text x="24" y="220">objectives' value</text><text x="24" y="242">sensor cover</text>
 <rect class="box-a" x="230" y="20" width="440" height="80"/><text class="t-head" x="246" y="48">Theater</text><text x="246" y="74">sectors, main and secondary effort, reserve, replanning</text>
-<rect class="box-a" x="230" y="130" width="440" height="80"/><text class="t-head" x="246" y="158">Operational</text><text x="246" y="184">doctrine methods → missions, repair of failed missions</text>
+<rect class="box-a" x="230" y="130" width="440" height="80"/><text class="t-head" x="246" y="158">Operational</text><text x="246" y="184">doctrine methods → missions, manoeuvre, fires, repair</text>
 <rect class="box" x="230" y="240" width="440" height="80"/><text class="t-head" x="246" y="268">Tactical (in the engine)</text><text x="246" y="294">evasion, crank, notch, emission control, decoys: same for all</text>
 <path class="ln" d="M190 60 L226 60" marker-end="url(#ar)"/><path class="ln" d="M190 170 L226 170" marker-end="url(#ar)"/>
 <path class="ln" d="M450 100 L450 126" marker-end="url(#ar)"/><path class="ln" d="M450 210 L450 236" marker-end="url(#ar)"/>
@@ -650,7 +727,7 @@ section,figure,.card,tr{break-inside:avoid}
 </div>
 </div></section>
 
-<section class="band" id="data"><div class="in grid2">
+<section class="band alt" id="data"><div class="in grid2">
 <div>
 <h2>Equipment database</h2>
 <p class="lede">Rebuilt from open sources only, entered blind, in SI units. What is not published is computed by a named model whose inputs are cited.</p>
@@ -660,13 +737,13 @@ section,figure,.card,tr{break-inside:avoid}
 <li><b>Rule</b><span>P + C must stay at 95 % or more (97 % targeted); estimates are listed and replaced as sources appear</span></li>
 <li><b>Sources</b><span>{{sources}} sources in one register: official and manufacturer documents, specialized publications, encyclopedias, defense press; game databases, forums and restricted data excluded</span></li>
 <li><b>Models</b><span>{{models}} named models, from radar range normalization and ship radar cross-section to Beall's staying power and orbital periods</span></li>
-<li><b>Pictures</b><span>every platform has a freely licensed photograph, credited in the application</span></li>
+<li><b>Pictures and texts</b><span>{{photos}} of {{platforms}} platforms with a freely licensed photograph, credited in the application; a description of every platform, in English and French</span></li>
 </ul>
 </div>
 <div class="rows corner cov" id="coverage"></div>
 </div></section>
 
-<section class="band alt" id="validation"><div class="in">
+<section class="band" id="validation"><div class="in">
 <h2>Validation</h2>
 <p class="lede">Where a reference exists, the engine is measured against it. Where a model is calibrated, the figure it was calibrated on is stated.</p>
 <div class="scroll">
@@ -689,7 +766,7 @@ section,figure,.card,tr{break-inside:avoid}
 </div>
 </div></section>
 
-<section class="band" id="fidelity"><div class="in">
+<section class="band alt" id="fidelity"><div class="in">
 <h2>Fidelity choices</h2>
 <p>What STORM models, against the simplification commonly made. No other product is meant.</p>
 <div class="scroll">
@@ -700,19 +777,19 @@ section,figure,.card,tr{break-inside:avoid}
 </div>
 </div></section>
 
-<section class="band alt" id="scope"><div class="in">
+<section class="band" id="scope"><div class="in">
 <h2>Scope and limits of this version</h2>
 <p class="lede">What STORM does not do yet, stated plainly.</p>
 <ul class="lim">
 <li><b>Single player.</b> No multiplayer or networked play; AI against AI for analysis.</li>
 <li><b>Windows application.</b> Linux is used for verification; macOS is planned.</li>
 <li><b>Two theaters.</b> Full geographic data for the Baltic and the Black Sea.</li>
-<li><b>European and Russian equipment.</b> {{platforms}} platforms; the base grows by sourced lots.</li>
-<li><b>Equipment names in their source language.</b> Translated names and descriptions come with the multilingual release.</li>
+<li><b>Equipment of the two theaters.</b> {{platforms}} platforms of NATO and European nations, Russia, Ukraine and Turkey; the base grows by sourced lots.</li>
+<li><b>Two languages.</b> Interface, manual, equipment names and descriptions in English and French.</li>
 <li><b>Replay viewer.</b> Replay is verified in the engine; the viewer in the application is still to come.</li>
 <li><b>Geopolitics and cyber at rule level.</b> Cyber operations are abstract game rules, never real methods; no negotiated cease-fire; nuclear use out of scope.</li>
 <li><b>Space, version 1.</b> No debris, no co-orbital anti-satellite weapons, no launches; satellites tasked through a national authority.</li>
-<li><b>Naval.</b> No capsizing; mine hunting but no sweeping.</li>
+<li><b>Naval.</b> No capsizing; replenishment at sea moves fuel, not munitions.</li>
 <li><b>Flight.</b> Point-mass energy model, not six degrees of freedom; helicopters on a simpler model.</li>
 <li><b>Ground movement.</b> Routes follow the roads; off road, vehicles drive straight and stop at what they cannot cross.</li>
 <li><b>Weather.</b> Defined by the scenario; replay of historical weather is not yet available.</li>
@@ -720,7 +797,7 @@ section,figure,.card,tr{break-inside:avoid}
 </ul>
 </div></section>
 
-<section class="band" id="specs"><div class="in grid2">
+<section class="band alt" id="specs"><div class="in grid2">
 <div>
 <h2>Specifications</h2>
 <ul class="spec">
@@ -744,7 +821,7 @@ section,figure,.card,tr{break-inside:avoid}
 </ul>
 </div></section>
 
-<section class="band alt" id="faq"><div class="in grid2">
+<section class="band" id="faq"><div class="in grid2">
 <div>
 <h2>Questions</h2>
 <p class="lede">What people ask first.</p>
@@ -752,6 +829,7 @@ section,figure,.card,tr{break-inside:avoid}
 <div class="faq">
 <details><summary>Where do the numbers come from?</summary><p>From open sources only, each one in the register with its publisher, address and date of consultation. When a figure is not published (a radar cross-section, a probability, a damage value), it is computed by one of {{models}} named models whose inputs are cited. Nothing is taken from a game database.</p></details>
 <details><summary>Does the AI cheat?</summary><p>No. It reads only what its side's sensors and networks deliver, and its orders take the same delays as the player's. Difficulty changes the quality of its decisions, never what it has or sees. An automated test checks this on every build.</p></details>
+<details><summary>Do units act on their own?</summary><p>Yes, as crews do: an aircraft evades a missile, a tank turns its front to the threat and lays smoke, a ship turns away from a torpedo, a submarine chooses its depth, a minehunter slows to hunt. The same reflexes run for both sides, with their numbers stated; each can be switched off, and an explicit order always wins. The Behaviors section lists them.</p></details>
 <details><summary>Is the outcome random?</summary><p>Draws exist, because sensors and weapons are uncertain, but they come from a counter-based generator: the same seed and the same orders give the same run, on any machine. Change the seed and you explore the spread of outcomes.</p></details>
 <details><summary>Can I build my own scenarios?</summary><p>Yes: in the editor of the application, or as a TOML text file. Forces come from the database; you set objectives, phases, missions, weather, AI settings and ends.</p></details>
 <details><summary>How realistic is "realistic"?</summary><p>As realistic as open sources allow, and no more. Where the physics is known, it is modeled; where a parameter is not published, a model computes it and says so; the Validation section lists the checks against real events and reference implementations.</p></details>
@@ -864,7 +942,7 @@ if(cv){const D=COVERAGE.rows;let h='<h3>Values by class, folder by folder</h3>';
 h+=`<div class="key"><span><i style="background:var(--accent)"></i>published (${COVERAGE.p.toLocaleString('en-US')})</span><span><i style="background:var(--ok)"></i>computed (${COVERAGE.c.toLocaleString('en-US')})</span><span><i style="background:var(--amber)"></i>estimated (${COVERAGE.e.toLocaleString('en-US')})</span><span>right: published + computed</span></div>`;cv.innerHTML=h;}
 
 /* fidelity table */
-const FD=[['Radar detection','signal-to-noise per scan with a fluctuating target, cross-section by aspect, horizon, terrain, clutter, rain, jamming','fixed detection ranges'],['Passive detection','link budget from the emitter, bearing only, position by motion analysis','instant position of every emitter'],['Sonar','ray tracing through the real monthly sound-speed profile, layers and shadow zones','range circles'],['Tactical picture','tracks built from measurements, merged and swapped contacts, delayed by networks','perfect shared knowledge'],['Missiles','energy model calibrated on the published range, guidance on the side\'s track','constant speed and a range budget'],['Kill','miss distance against lethal radius, decoys by relative signature','a fixed probability of kill'],['Armor','seven faces, kinetic and shaped charge apart, obliquity, reactive and active protection','hit points'],['Ship damage','eight zones, systems, fires, flooding, bulkheads, girder, power','a damage bar'],['Space','SGP4 orbits from public elements, passes, tasked imaging with quotas and delays','permanent overhead coverage'],['Command','networks with relays, delays, jamming, echelon reaction times','instant orders'],['AI','three levels reading only its side\'s view, air tactics and logistics, decisions logged with reasons','a scripted or omniscient opponent'],['Reproducibility','bit-identical runs on every platform and core count','runs that drift between machines']];
+const FD=[['Radar detection','signal-to-noise per scan with a fluctuating target, cross-section by aspect, horizon, terrain, clutter, rain, jamming','fixed detection ranges'],['Passive detection','link budget from the emitter, bearing only, position by motion analysis','instant position of every emitter'],['Sonar','ray tracing through the real monthly sound-speed profile, layers and shadow zones','range circles'],['Tactical picture','tracks built from measurements, merged and swapped contacts, delayed by networks','perfect shared knowledge'],['Missiles','energy model calibrated on the published range, guidance on the side\'s track','constant speed and a range budget'],['Kill','miss distance against lethal radius, decoys by relative signature','a fixed probability of kill'],['Armor','seven faces, kinetic and shaped charge apart, obliquity, reactive and active protection','hit points'],['Ship damage','eight zones, systems, fires, flooding, bulkheads, girder, power','a damage bar'],['Space','SGP4 orbits from public elements, passes, tasked imaging with quotas and delays','permanent overhead coverage'],['Command','networks with relays, delays, jamming, echelon reaction times','instant orders'],['AI','three levels reading only its side\'s view, air tactics and logistics, decisions logged with reasons','a scripted or omniscient opponent'],['Crew behavior','reflexes with their triggers and numbers: evasion, crank, smoke, torpedo evasion, depth, facing the threat; the same for both sides','units that wait for orders'],['Artillery','fire missions with time of flight, danger close, counter-battery on firing points located by radar','instant area damage'],['Ground manoeuvre','fix and outflank, reserve, phases and withdrawal decided from the side\'s picture','units driving straight at the objective'],['Reproducibility','bit-identical runs on every platform and core count','runs that drift between machines']];
 const fb=document.getElementById('fid');if(fb)fb.innerHTML=FD.map(r=>`<tr><td data-l="Aspect">${esc(r[0])}</td><td data-l="Modeled in STORM">${esc(r[1])}</td><td data-l="Common simplification">${esc(r[2])}</td></tr>`).join('');
 
 /* print: open the technical details */
