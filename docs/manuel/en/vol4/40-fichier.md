@@ -121,21 +121,17 @@ A missing required key makes reading the file fail, with a `scenario:` message t
 
 ### 4.3.3 The sides
 
-The two sides are called `blue` and `red`. Most tables also accept `bleu` and `rouge`, but not all:
+The two sides are called `blue` and `red`. Since lot M29, **every** side key (`side` of each table, `known_by`, `[end] objectives`, the side names of `[space] roe` and `[geopolitics] cyber`) also accepts `bleu` and `rouge`.
 
-| Table or key | Accepted values |
-|---|---|
-| `[[unit]] side`, `[[formation]] side` | `blue`, `red` only |
-| `[space] roe` (side names) | `blue`, `red` only |
-| all other `side` keys, `known_by`, `[end] objectives`, `[geopolitics] cyber` | `blue`, `bleu`, `red`, `rouge` |
-
-Always write `blue` and `red`: this is what the editor writes, and it works everywhere.
+Prefer `blue` and `red`: this is what the editor writes.
 
 ### 4.3.4 References by name
 
 A table often cites another by its name: a unit cites its base (`base`) and its route (`patrol`, `route`); a mission cites its units (`units`), another mission (`lead`, `after`, `cancel_with`) and bases (`from`, `to`); a battery cites its members; a command post, a planned target, a “protect” objective and a per-unit setting cite units. References are exact, to the letter. A unit with a `count` greater than 1 is cited by its numbered names: “Sokol 1”, “Sokol 2”.
 
 A reference that cannot be found makes loading fail, with a message that names the faulty element and the name sought: `mission Frappe PC: no unit named "Fencer 3"`.
+
+Names are unique (lot M29): two `[[unit]]` lines, a unit and a formation, or two missions with the same name are refused, as is a unit name that repeats a group member's (“Sokol 2” beside a group “Sokol” of two) or a formation vehicle's. The loader used to keep the last one silently.
 
 ### 4.3.5 Equipment database keys
 
@@ -153,6 +149,20 @@ Platforms, weapons, formations and satellite systems are cited by their **key** 
 | Satellite system | `dbs:satellite:…` | `dbs:satellite:cso` |
 
 The editor's catalogue and search fields show the key of each piece of equipment; the database card window (full-text search) gives it too. A platform can also be cited by its exact name in the database, but the key is safer: it does not change when a name is corrected.
+
+### 4.3.6 Accepted spellings and preferred forms
+
+A few keys have two spellings; the loader reads both, never changing the meaning of an existing file (lot M29).
+
+| Subject | Preferred form | Also accepted |
+|---|---|---|
+| Sides | `blue`, `red` | `bleu`, `rouge` |
+| Domains (`domains`, `domain`, `attrition_domains`) | `air`, `surface`, `subsurface`, `land` | `sous-marin`, `terre`, `sol` |
+| Altitude of a mission | `alt_m` (as everywhere else) | `alt` (what the editor writes); not both at once |
+| Geopolitics box | `bounds = { south, west, north, east }` | `area = [west, south, east, north]`; not both at once |
+| Territories added to a side | `territory = [[[lat, lon], …]]` | `polygon = [[[lon, lat], …]]` (reverse order, kept as it is) |
+
+**Order of coordinates.** Every point of the file is written [latitude, longitude], except the two old geopolitics keys: `polygon` ([longitude, latitude]) and `area` ([west, south, east, north]). They keep their meaning; their replacements `territory` and `bounds` follow the common rule. A point off the globe (latitude beyond 90°) is refused with a message recalling the expected order.
 
 ## 4.4 The header: `[scenario]`
 

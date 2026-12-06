@@ -84,24 +84,10 @@ Le chargeur refuse beaucoup d'erreurs, mais en laisse passer d'autres, qui donne
 
 | Situation | Effet | Comment la repérer |
 |---|---|---|
-| zone sans rayon, ou polygone de moins de trois points | zone d'un rayon nul, ou centrée sur 0°, 0° | la carte de l'éditeur dessine les zones |
-| objectif « interdire » sans `domains` | objectif toujours atteint | relire l'objectif dans l'onglet Objectifs |
-| objectif de valeur négative, ou de phase 0 | score inversé ; objectif jamais poursuivi par l'IA | relire les valeurs |
-| `min_launch` supérieur au nombre d'avions de la mission | la mission ne part jamais | contrôles de l'éditeur |
-| `delay_min` d'une unité sans ordre de départ | aucun effet | test de dix minutes : l'unité ne bouge pas |
 | `delay_min` négatif | compté comme 0 | — |
-| `drift_to` sans `drift_kt` (ou l'inverse) | la zone ne dérive pas | chronologie et carte en jeu |
-| `loadout` donné avec `stores` | `loadout` ignoré | fiche d'unité de l'éditeur |
-| points de route ou logistique aérienne sur un ravitaillement | ignorés | — |
-| deux missions de même nom dans un camp | les références vont à la dernière | contrôles de l'éditeur (liens) |
-| deux unités de même nom | les références vont à la dernière | contrôles de l'éditeur (« nom déjà pris ») |
-| deux `[[ai]]` pour un camp | la seconde remplace la première | relire le fichier |
-| plusieurs `delays` dans `[[command]]` | le dernier l'emporte | onglet Commandement |
-| deux `[[weapon_doctrine]]` pour un même camp et un même milieu | la seconde remplace la première en entier | relire le fichier |
 | groupe de coordination sans mission | aucun effet | contrôles de l'éditeur |
-| code de pays mal écrit dans `remove` | aucun effet | carte des territoires en jeu |
-| renforts de géopolitique, option désactivée | renforts présents dès le début | description du scénario |
-| objectif « tenir » ou « interdire » et fin sur objectifs tranchés | la fin sur objectifs ne se déclenche jamais pour ce camp | relire la fin (10.4) |
+
+Depuis le lot M29, le chargeur **refuse** ce qu'il laissait passer auparavant : zone de rayon nul ou polygone de moins de trois points ; objectif de valeur négative ou de phase 0 ; `drift_to` sans `drift_kt` (ou l'inverse) ; `loadout` avec `stores` ; `patrol` avec `goto` ; points de route ou logistique aérienne sur un ravitaillement, logistique aérienne sur une mission navale ou terrestre ; deux unités, formations ou missions de même nom ; deux `[[ai]]` pour un camp ; plusieurs `delays` ou deux postes de commandement pour un camp ; deux lignes `[[weapon_doctrine]]`, `[[air_tactics]]`, `[[sub_reflex]]` ou `[[air_logistics]]` de même clé ; code de pays inconnu dans `remove` ; plus de 10 équipes `cyber`. Il **signale** au chargement, sans refuser : un `delay_min` d'unité sans ordre de départ, un `min_launch` supérieur au nombre d'avions affectés, des renforts de géopolitique quand l'option est coupée. Un objectif « interdire » sans `domains` interdit tous les milieux ; « tenir » et « interdire » comptent pour les phases et pour la fin sur objectifs tranchés après une heure tenue (10.3, 10.4).
 
 ## 12.5 Bonnes pratiques
 

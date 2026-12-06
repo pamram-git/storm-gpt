@@ -1,6 +1,6 @@
 # Annexe A. Référence alphabétique des clés
 
-Cette annexe liste toutes les clés que le chargeur accepte dans un fichier de scénario : 271 clés, réparties en 40 tables et sous-tables. Une clé absente de cette liste est refusée au chargement (4.3.1).
+Cette annexe liste toutes les clés que le chargeur accepte dans un fichier de scénario : 274 clés, réparties en 40 tables et sous-tables. Une clé absente de cette liste est refusée au chargement (4.3.1).
 
 ## A.1 Comment lire cette annexe
 
@@ -47,11 +47,12 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `after_delay_min` | `[[mission]]` | nombre | min → s | 0 | délai après la condition | 6.2 |
 | `after_on` | `[[mission]]` | chaîne | — | `done` | condition : `done`, `failed`, `ended` | 6.2 |
 | `ahead_km` | `[[weather.front]]` | nombre | km → m | selon le type | bande devant la ligne | 11.1.3 |
-| `alt` | `[[mission]]` | nombre | m | 6 000 | altitude des missions aériennes | 6.2 |
+| `alt` | `[[mission]]` | nombre | m | 6 000 | altitude des missions aériennes (aussi `alt_m`, pas les deux) | 6.2 |
+| `alt_m` | `[[mission]]` | nombre | m | 6 000 | altitude des missions aériennes (forme préférée de `alt`) | 6.2 |
 | `alt_m` | `[[formation]]` | nombre | m | 6 000 | escadron en vol : altitude | 5.3 |
 | `alt_m` | `[[mission.waypoints]]` | nombre | m | altitude de la mission | altitude de la branche | 6.4 |
 | `alt_m` | `[[unit]]` | nombre | m | 6 000 | altitude de vol | 5.2 |
-| `area` | `[geopolitics]` | [ouest, sud, est, nord] | ° → rad | cadre des unités élargi | cadre des territoires | 11.4 |
+| `area` | `[geopolitics]` | [ouest, sud, est, nord] | ° → rad | cadre des unités élargi | cadre des territoires (forme ancienne ; préférer `bounds`) | 11.4 |
 | `area` | `[space]` | [lat, lon] | ° → rad | centre des unités | point de référence des passages | 11.2 |
 | `at` | `[end]` | chaîne UTC | `AAAA-MM-JJTHH:MM:SSZ` | — | heure de fin | 10.4 |
 | `at_h` | `[[geopolitics.event]]` | nombre | h → s | — | déclencheur : heure | 9.1 |
@@ -69,6 +70,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `base` | `[[unit]]` | chaîne | — | — | base de rattachement d'un aéronef | 5.2 |
 | `behind_km` | `[[weather.front]]` | nombre | km → m | selon le type | bande derrière la ligne | 11.1.3 |
 | `below` | `[[geopolitics.event]]` | nombre 0–100 | points | — | seuil bas | 9.1 |
+| `bounds` | `[geopolitics]` | table `{ south, west, north, east }` | ° → rad | cadre des unités élargi | cadre des territoires, côtés nommés (pas avec `area`) | 11.4 |
 
 ### C
 
@@ -101,7 +103,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `count` | `[[unit.stores]]` | entier | — | obligatoire | nombre | 5.2.6 |
 | `cp` | `[[battery]]` | chaîne | — | — | poste de conduite de tir (nom d'unité) | 5.7 |
 | `crank` | `[[air_tactics]]` | booléen | — | `true` | tir puis dégagement | 7.2 |
-| `cyber` | `[geopolitics]` | table de camps | équipes | 2 par camp | équipes cyber | 11.4 |
+| `cyber` | `[geopolitics]` | table de camps | équipes 0–10 | 2 par camp | équipes cyber | 11.4 |
 
 ### D
 
@@ -118,9 +120,9 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `difficulty` | `[[ai]]` | chaîne | — | `veteran` | `recrue`, `veteran`, `expert` | 8.1 |
 | `doctrine` | `[[ai]]` | chaîne | — | obligatoire | `otan` ou `russie` | 8.1 |
 | `domain` | `[[ai.intel]]` | chaîne | — | obligatoire | `air`, `surface`, `sous-marin`, `terre` | 8.2 |
-| `domain` | `[[weapon_doctrine]]` | chaîne | — | obligatoire | `air`, `surface`, `land`, `subsurface` | 7.1 |
+| `domain` | `[[weapon_doctrine]]` | chaîne | — | obligatoire | `air`, `surface`, `land` (`terre`, `sol`), `subsurface` (`sous-marin`) | 7.1 |
 | `domains` | `[[mission]]` | liste | — | surface et terre | frappe : milieux visés | 6.2 |
-| `domains` | `[[objective]]` | liste | — | vide | « interdire » : milieux | 10.2 |
+| `domains` | `[[objective]]` | liste | — | tous les milieux | « interdire » : milieux | 10.2 |
 | `drift_kt` | `[[weather.front]]` | nombre | kt → m/s | — | vitesse de déplacement (avec `drift_to`) | 11.1.3 |
 | `drift_kt` | `[[weather.zone]]` | nombre | kt → m/s | — | vitesse de déplacement (avec `drift_to`) | 11.1.2 |
 | `drift_to` | `[[weather.front]]` | nombre | ° → rad | — | direction de déplacement (avec `drift_kt`) | 11.1.3 |
@@ -269,12 +271,12 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | Clé | Table | Type | Unité (fichier → moteur) | Défaut | Rôle | § |
 |---|---|---|---|---|---|---|
 | `patrol` | `[[unit]]` | chaîne | — | — | itinéraire parcouru en boucle | 5.2 |
-| `phase` | `[[objective]]` | entier | — | 1 | phase | 10.2 |
+| `phase` | `[[objective]]` | entier ≥ 1 | — | 1 | phase | 10.2 |
 | `platform` | `[[unit]]` | chaîne | clé `dbs:` | obligatoire | plateforme | 5.2 |
 | `platforms` | `[[objective]]` | liste de clés ou noms | — | toutes | « détruire » : plateformes visées | 10.2 |
 | `points` | `[[mine_channel]]` | liste de [lat, lon] | ° → rad | obligatoire | axe, 2 points au moins | 7.6 |
 | `points` | `[[route]]` | liste de [lat, lon] | ° | obligatoire | points, dans l'ordre | 5.6 |
-| `polygon` | `[[geopolitics.side]]` | liste de polygones de [lon, lat] | ° → rad | — | zones ajoutées au territoire | 11.4.2 |
+| `polygon` | `[[geopolitics.side]]` | liste de polygones de [lon, lat] | ° → rad | — | zones ajoutées au territoire (forme ancienne ; préférer `territory`) | 11.4.2 |
 | `polygon` | `[mission.fallback]` | liste de [lat, lon] | ° | — | polygone (3 points au moins), remplace le cercle | 6.6 |
 | `polygon` | `[mission.zone]` | liste de [lat, lon] | ° | — | polygone (3 points au moins), remplace le cercle | 6.2.3 |
 | `polygon` | `[objective.zone]` | liste de [lat, lon] | ° | — | polygone (3 points au moins), remplace le cercle | 6.2.3 |
@@ -303,8 +305,8 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `radius_ground_km` | `[[space.gnss_zone]]` | nombre | km → m | obligatoire | rayon contre le sol | 11.3.1 |
 | `radius_km` | `[[minefield]]` | nombre | km → m | obligatoire | rayon (100 m au moins) | 7.5 |
 | `radius_km` | `[mission.fallback]` | nombre | km → m | 0 | rayon du cercle | 6.6 |
-| `radius_km` | `[mission.zone]` | nombre | km → m | 0 | rayon du cercle | 6.2.3 |
-| `radius_km` | `[objective.zone]` | nombre | km → m | 0 | rayon du cercle | 6.2.3 |
+| `radius_km` | `[mission.zone]` | nombre > 0 | km → m | obligatoire sans polygone | rayon du cercle | 6.2.3 |
+| `radius_km` | `[objective.zone]` | nombre > 0 | km → m | obligatoire sans polygone | rayon du cercle | 6.2.3 |
 | `radius_km` | `[[space.satcom_zone]]` | nombre | km → m | obligatoire | rayon | 11.3.2 |
 | `range_pct` | `[[weapon_doctrine]]` | entier 30–100 | % → fraction | 85 (air), 90 | distance de tir | 7.1 |
 | `reflexes` | `[[command]]` | booléen | — | `true` | réflexes tactiques du camp | 5.8 |
@@ -341,7 +343,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `side` | `[[air_tactics]]` | chaîne | — | obligatoire | camp | 7.2 |
 | `side` | `[[command]]` | chaîne | — | obligatoire | camp | 5.8 |
 | `side` | `[[coord_group]]` | chaîne | — | obligatoire | camp | 6.7.2 |
-| `side` | `[[formation]]` | chaîne | — | obligatoire | `blue` ou `red` | 5.3 |
+| `side` | `[[formation]]` | chaîne | — | obligatoire | `blue` (`bleu`) ou `red` (`rouge`) | 5.3 |
 | `side` | `[geopolitics]` | tableau | — | — | camps (11.4.2) | 11.4 |
 | `side` | `[[geopolitics.event]]` | chaîne | — | — | camp des conditions et effets | 9.1 |
 | `side` | `[[geopolitics.side]]` | chaîne | — | obligatoire | camp | 11.4.2 |
@@ -353,7 +355,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `side` | `[space]` | tableau | — | — | satellites ajoutés ou retirés | 11.2 |
 | `side` | `[[space.side]]` | chaîne | — | obligatoire | camp | 11.2.1 |
 | `side` | `[[sub_reflex]]` | chaîne | — | obligatoire | camp | 7.4 |
-| `side` | `[[unit]]` | chaîne | — | obligatoire | `blue` ou `red` | 5.2 |
+| `side` | `[[unit]]` | chaîne | — | obligatoire | `blue` (`bleu`) ou `red` (`rouge`) | 5.2 |
 | `side` | `[[weapon_doctrine]]` | chaîne | — | obligatoire | camp | 7.1 |
 | `speed_kt` | `[[formation]]` | nombre | kt → m/s | 15 m/s vers `goto` | vitesse | 5.3 |
 | `speed_kt` | `[[mission.waypoints]]` | nombre | kt → m/s | 250 m/s, ou patrouille | vitesse de la branche | 6.4 |
@@ -361,8 +363,8 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `spoof_km` | `[[space.gnss_zone]]` | nombre | km → m | 0 | décalage de leurrage | 11.3.1 |
 | `starlink` | `[space]` | booléen | — | `false` | Starlink bleu seulement | 11.2 |
 | `start` | `[scenario]` | chaîne UTC | `AAAA-MM-JJTHH:MM:SSZ` | obligatoire | début de l'horloge simulée | 4.4 |
-| `step` | `[[weather.front]]` | tableau | — | obligatoire (liste éventuellement vide) | étapes datées (11.1.4) | 11.1.3 |
-| `step` | `[[weather.zone]]` | tableau | — | obligatoire (liste éventuellement vide) | étapes datées (11.1.4) | 11.1.2 |
+| `step` | `[[weather.front]]` | tableau | — | aucune étape : conditions du théâtre | étapes datées (11.1.4) | 11.1.3 |
+| `step` | `[[weather.zone]]` | tableau | — | aucune étape : conditions du théâtre | étapes datées (11.1.4) | 11.1.2 |
 | `stock` | `[[base]]` | liste de `{ weapon, count }` | — | aucun | munitions en stock | 5.5 |
 | `stock` | `[[unit]]` | liste de `{ weapon, count }` | — | — | magasin d'un porte-avions | 5.2 |
 | `stores` | `[[unit]]` | liste de `{ weapon, count }` | — | dotation de la base | emports choisis | 5.2 |
@@ -375,6 +377,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `temperature_c` | `[weather]` | nombre | °C | 15 | température de l'air | 11.1.1 |
 | `temperature_c` | `[[weather.front.step]]` | nombre | °C | étape précédente | température de l'air | 11.1.4 |
 | `temperature_c` | `[[weather.zone.step]]` | nombre | °C | étape précédente | température de l'air | 11.1.4 |
+| `territory` | `[[geopolitics.side]]` | liste de polygones de [lat, lon] | ° → rad | — | zones ajoutées au territoire (forme préférée de `polygon`) | 11.4.2 |
 | `to` | `[[mission]]` | chaîne | — | — | ravitaillement : base d'arrivée | 6.2 |
 | `tot_min` | `[[coord_group]]` | nombre | min → s | obligatoire | heure sur l'objectif | 6.7.2 |
 | `tot_min` | `[[mission]]` | nombre | min → s | — | heure sur l'objectif (frappe, suppression) | 6.2 |
@@ -395,7 +398,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 
 | Clé | Table | Type | Unité (fichier → moteur) | Défaut | Rôle | § |
 |---|---|---|---|---|---|---|
-| `value` | `[[objective]]` | nombre | points | 1 | poids dans le score | 10.2 |
+| `value` | `[[objective]]` | nombre ≥ 0 | points | 1 | poids dans le score | 10.2 |
 | `visibility_km` | `[weather]` | nombre | km → m | 10 | visibilité | 11.1.1 |
 | `visibility_km` | `[[weather.front.step]]` | nombre | km → m | étape précédente | visibilité | 11.1.4 |
 | `visibility_km` | `[[weather.zone.step]]` | nombre | km → m | étape précédente | visibilité | 11.1.4 |

@@ -43,7 +43,7 @@ The referee examines each objective once per second, on the real state of the wo
 
 **Land units** means land vehicles and systems that move: tanks, combat vehicles, launchers, mobile radars. Fixed installations do not count: a runway or a buried command post does not “hold” a zone and does not prevent it from being taken.
 
-**“Deny”** judges the domains of `domains`: `air`, `surface`, `sous-marin` (`subsurface`), `terre` (`land`). A “deny” objective **without** a domain denies nothing and is always achieved; give at least one domain.
+**“Deny”** judges the domains of `domains`: `air`, `surface`, `sous-marin` (`subsurface`), `terre` (`land`). A “deny” objective **without** a domain denies every domain (lot M29; it used to be always achieved).
 
 **“Destroy”** targets the enemy units present in the zone, of all platforms or only of those listed in `platforms` (database keys, or exact names). The objective is achieved when none are left in the zone: destroyed, or gone out of the zone. The editor does not set `platforms`: a “destroy” drawn in the editor targets all enemy units in the zone.
 
@@ -77,10 +77,10 @@ A side starts in phase 1. It moves to the next phase when **all** its objectives
 Phases script an offensive: take a bridgehead in phase 1, exploit beyond it in phase 2; or a defence: hold for three hours, then counter-attack.
 
 :::attention
-The phase change looks at the **instantaneous** state of the objectives. A “hold” or “deny” objective is achieved as long as no enemy is in the zone: if the zone is empty at the start, phase 1 is passed in the very first second. For a phase that must last, put a “take”, “destroy” or “endure” objective in it, which is only achieved at its time or through action.
+For the phase change, a “hold” or “deny” objective must be achieved **without a break for one hour**, counted from the start of the current phase (lot M29): a zone empty at the start no longer passes the phase in the first second. The other types count as soon as they are achieved. An enemy entering the zone resets the count.
 :::
 
-A phase is written as an integer from 1; an objective of phase 0 is never the current phase of any side.
+A phase is written as an integer from 1; the loader refuses a phase 0.
 
 ## 10.4 The end of the scenario: `[end]`
 
@@ -105,11 +105,7 @@ A phase is written as an integer from 1; an objective of phase 0 is never the cu
 
 The engine examines the conditions once per second, in this order: losses, decided objectives, score margin, calm, time. The first that is true stops the simulation: time stops and the debriefing opens. “Continue anyway” resumes the simulation; the end does not trigger a second time.
 
-**Decided objectives.** An objective is decided when it already counts during the simulation: “take”, “destroy” or “endure” achieved at that moment, “protect” missed. “Hold” and “deny”, like “protect” as long as its units are alive, are only decided at the end. A zone taken and then lost again becomes pending again.
-
-:::attention
-A side that has a “hold” or “deny” objective never has all its objectives decided before the end: the `objectives` condition therefore never triggers for it. Reserve it for sides whose objectives are “take”, “destroy”, “endure” or “protect”.
-:::
+**Decided objectives.** An objective is decided when it already counts during the simulation: “take”, “destroy” or “endure” achieved at that moment, “protect” missed. A zone taken and then lost again becomes pending again. For the `objectives` condition only (lot M29): “hold” and “deny” count as decided once achieved without a break for one hour (the same rule as for phases); “protect”, while its units are alive, counts as decided once every other objective of the side is. A side with only “protect” objectives triggers the condition only by losing a protected unit. The score during the simulation is unchanged: “hold”, “deny” and a living “protect” only count at the end.
 
 **Losses.** `attrition_pct` counts the lost units of each side, relative to its units at the start, of all domains or of the domains of `attrition_domains` only. Installations count as units: an air base template adds twenty units to the side. For an end based on the attrition of combat forces, specify the domains (`attrition_domains = ["terre"]`).
 
@@ -148,9 +144,13 @@ Balance the values between the sides. If only one side has objectives, the other
 | Message | Cause |
 |---|---|
 | `objective …: unknown side "…"` | unknown side |
-| `objective …: unknown kind "…" (tenir, prendre, interdire, detruire, proteger, durer)` | unknown type |
+| `objective …: unknown kind "…" (tenir, prendre, interdire, detruire, proteger, durer; hold, take, deny, destroy, protect, endure)` | unknown type |
 | `objective …: zone needed` | zone missing for “hold”, “take”, “deny” or “destroy” |
-| `objective …: unknown domain "…" (air, surface, sous-marin, terre)` | unknown domain |
+| `objective …: zone radius_km … (more than 0; or a polygon of 3 points or more)` | circle of zero or negative radius |
+| `objective …: a polygon zone needs at least 3 points [lat, lon] (… given)` | polygon of one or two points (it was ignored) |
+| `objective …: value … (0 or more)` | negative value |
+| `objective …: phase 0 (phases count from 1)` | phase 0 |
+| `objective …: unknown domain "…" (air, surface, subsurface, land; sous-marin, terre)` | unknown domain |
 | `objective …: no platform "…" in the base` | unknown targeted platform |
 | `objective …: no unit named "…"` | unknown unit to protect |
 | `objective …: until_min needed` | “endure” without a deadline |
@@ -164,4 +164,4 @@ Balance the values between the sides. If only one side has objectives, the other
 | `end: quiet_hours must be positive` | zero or negative duration |
 | `bad UTC time "…" (expected YYYY-MM-DDTHH:MM:SSZ)` | unreadable `at` |
 
-The loader checks neither the sign of `value` nor the `phase`: review them in the editor.
+Since lot M29, the loader refuses a negative `value` and a `phase` 0.

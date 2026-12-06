@@ -121,21 +121,17 @@ Une clé obligatoire absente fait échouer la lecture du fichier, avec un messag
 
 ### 4.3.3 Les camps
 
-Les deux camps s'appellent `blue` et `red`. La plupart des tables acceptent aussi `bleu` et `rouge`, mais pas toutes :
+Les deux camps s'appellent `blue` et `red`. Depuis le lot M29, **toutes** les clés de camp (`side` de chaque table, `known_by`, `[end] objectives`, les noms de camp de `[space] roe` et de `[geopolitics] cyber`) acceptent aussi `bleu` et `rouge`.
 
-| Table ou clé | Valeurs admises |
-|---|---|
-| `[[unit]] side`, `[[formation]] side` | `blue`, `red` seulement |
-| `[space] roe` (noms des camps) | `blue`, `red` seulement |
-| toutes les autres clés `side`, `known_by`, `[end] objectives`, `[geopolitics] cyber` | `blue`, `bleu`, `red`, `rouge` |
-
-Écrivez toujours `blue` et `red` : c'est ce qu'écrit l'éditeur, et cela vaut partout.
+Écrivez de préférence `blue` et `red` : c'est ce qu'écrit l'éditeur.
 
 ### 4.3.4 Les références par nom
 
 Une table en cite souvent une autre par son nom : une unité cite sa base (`base`) et son itinéraire (`patrol`, `route`) ; une mission cite ses unités (`units`), une autre mission (`lead`, `after`, `cancel_with`) et des bases (`from`, `to`) ; une batterie cite ses membres ; un poste de commandement, une cible planifiée, un objectif « protéger », un réglage par unité citent des unités. Les références sont exactes, à la lettre près. Une unité de `count` supérieur à 1 se cite par ses noms numérotés : « Sokol 1 », « Sokol 2 ».
 
 Une référence introuvable fait échouer le chargement, avec un message qui nomme l'élément fautif et le nom cherché : `mission Frappe PC: no unit named "Fencer 3"`.
+
+Les noms sont uniques (lot M29) : deux lignes `[[unit]]`, une unité et une formation, ou deux missions du même nom sont refusées, de même qu'un nom d'unité qui reprend celui d'un membre de groupe (« Sokol 2 » à côté d'un groupe « Sokol » de deux) ou d'un véhicule de formation. Le chargeur gardait auparavant la dernière sans rien dire.
 
 ### 4.3.5 Les clés de la base de matériels
 
@@ -153,6 +149,20 @@ Plateformes, armes, formations et systèmes de satellites se citent par leur **c
 | Système de satellites | `dbs:satellite:…` | `dbs:satellite:cso` |
 
 Le catalogue et les champs de recherche de l'éditeur affichent la clé de chaque matériel ; la fenêtre de fiche de la base (recherche plein texte) la donne aussi. Une plateforme peut aussi se citer par son nom exact dans la base, mais la clé est plus sûre : elle ne change pas quand un nom est corrigé.
+
+### 4.3.6 Orthographes admises et formes préférées
+
+Quelques clés ont deux orthographes ; le chargeur lit les deux, sans jamais changer le sens d'un fichier existant (lot M29).
+
+| Sujet | Forme préférée | Aussi admis |
+|---|---|---|
+| Camps | `blue`, `red` | `bleu`, `rouge` |
+| Milieux (`domains`, `domain`, `attrition_domains`) | `air`, `surface`, `subsurface`, `land` | `sous-marin`, `terre`, `sol` |
+| Altitude d'une mission | `alt_m` (comme partout ailleurs) | `alt` (ce qu'écrit l'éditeur) ; pas les deux à la fois |
+| Cadre de la géopolitique | `bounds = { south, west, north, east }` | `area = [ouest, sud, est, nord]` ; pas les deux à la fois |
+| Territoires ajoutés à un camp | `territory = [[[lat, lon], …]]` | `polygon = [[[lon, lat], …]]` (ordre inverse, conservé tel quel) |
+
+**Ordre des coordonnées.** Tout point du fichier s'écrit [latitude, longitude], sauf les deux clés anciennes de la géopolitique : `polygon` ([longitude, latitude]) et `area` ([ouest, sud, est, nord]). Elles gardent leur sens ; leurs remplaçantes `territory` et `bounds` suivent la règle commune. Un point hors du globe (latitude au-delà de 90°) est refusé avec un message qui rappelle l'ordre attendu.
 
 ## 4.4 L'en-tête : `[scenario]`
 
