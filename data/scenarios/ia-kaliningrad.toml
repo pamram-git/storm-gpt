@@ -91,6 +91,28 @@ zone = { lat = 54.70, lon = 19.60, radius_km = 25 }
 domains = ["surface"]
 value = 4
 
+# Objectifs bleus (point 27.60) : l'effort principal prend Pravdinsk, aveugle le secteur est et
+# garde son avion radar.
+[[objective]]
+side = "blue"
+name = "Prendre l'est (Pravdinsk)"
+kind = "prendre"
+zone = { lat = 54.44, lon = 20.98, radius_km = 6 }
+value = 10
+[[objective]]
+side = "blue"
+name = "Détruire le radar de Pravdinsk"
+kind = "detruire"
+zone = { lat = 54.48, lon = 20.93, radius_km = 3 }
+platforms = ["dbs:ground:snar-10m1"]
+value = 3
+[[objective]]
+side = "blue"
+name = "Protéger l'avion radar"
+kind = "proteger"
+units = ["Sentry"]
+value = 4
+
 # --- Red (AI) ---------------------------------------------------------------------------------------
 [[unit]]
 name = "PC Kaliningrad"
