@@ -1299,6 +1299,75 @@ pub struct SensorRow {
     r50_km: f64,
 }
 
+/// Point 3.10 (lot M28): the ship as drawn in its compartment view, from the base (published
+/// dimensions, draught, helicopters, stores and the places of its guns) and the engine (where its
+/// radars and sonars stand in the damage model).
+#[derive(serde::Serialize, Default, Debug, PartialEq)]
+pub struct HullProfile {
+    /// Published length, beam and draught (m; 0 when unknown).
+    length: f64,
+    beam: f64,
+    draught: f64,
+    /// Slices of the damage model (0 fore, 1 centre, 2 machinery, 3 aft) holding a radar: its masts.
+    radar_slices: Vec<u8>,
+    /// Medium or large guns (range 8 km or more) at the bow, at the stern.
+    gun_bow: bool,
+    gun_stern: bool,
+    /// Missile cells (surface-to-air and land-attack missiles) and anti-ship missiles (canisters).
+    cells: u32,
+    canisters: u32,
+    /// Helicopters carried and whether it has a hangar (a deck alone otherwise).
+    helicopters: u32,
+    hangar: bool,
+    /// A bow or hull sonar; a towed array.
+    bow_sonar: bool,
+    towed_array: bool,
+}
+
+/// Point 3.10 (lot M28): the drawing profile of a ship.
+pub(crate) fn hull_profile(e: &Engine, base: &Base, id: UnitId) -> Option<HullProfile> {
+    use storm_core::engine::sense::SensorKind;
+    let u = e.unit(id)?;
+    if !matches!(u.motion, Motion::Sea(_)) { return None; }
+    let p = base.platforms.get(u.platform as usize)?;
+    let ph = base.physics.get(&p.key);
+    let v = |t: &Option<storm_data::Traced<f64>>| t.as_ref().map_or(0.0, |x| x.value);
+    let mut h = HullProfile { length: v(&p.length), beam: v(&p.width), draught: ph.map_or(0.0, |x| v(&x.draught)), ..Default::default() };
+    if let Some(d) = ph.and_then(|x| x.helicopters.as_ref()) { h.helicopters = d.value.count; h.hangar = d.value.hangar; }
+    let fits = e.fits(id);
+    for &(i, slice) in e.sensor_places(id) {
+        let Some(m) = fits.get(usize::from(i)).and_then(|f| e.sensor_model(f.model)) else { continue };
+        if m.kind == SensorKind::Radar && !h.radar_slices.contains(&slice) { h.radar_slices.push(slice); }
+    }
+    h.radar_slices.sort_unstable();
+    for f in fits {
+        let Some(m) = e.sensor_model(f.model) else { continue };
+        if matches!(m.kind, SensorKind::SonarActive | SensorKind::SonarPassive) {
+            if m.sonar.is_some_and(|s| s.depth > 0.0) { h.towed_array = true; } else { h.bow_sonar = true; }
+        }
+    }
+    let kind = |k: &str| base.weapons.iter().find(|w| w.key == k).map(|w| w.kind.as_str()).unwrap_or("");
+    let mut groups: Vec<&str> = Vec::new();
+    for s in ph.map(|x| x.stores.as_slice()).unwrap_or_default() {
+        let wp = base.weapon_physics.get(&s.weapon);
+        if wp.is_some_and(|w| w.class == Some(storm_data::WeaponClass::Gun) && w.range_max.as_ref().is_some_and(|r| r.value >= 8000.0)) {
+            // Its place from its firing arcs (mount-arc-v1); all round: the bow (main-gun-bow-v1).
+            let (fwd, aft) = ((s.arcs & 0xF00F).count_ones(), (s.arcs & 0x0FF0).count_ones());
+            if s.arcs != 0 && s.arcs != u16::MAX && aft > fwd { h.gun_stern = true; } else { h.gun_bow = true; }
+            continue;
+        }
+        let k = kind(&s.weapon);
+        let n = match &s.group {
+            // Shared cells: the group's capacity, once.
+            Some(g) => { if groups.contains(&g.as_str()) { 0 } else { groups.push(g); ph.and_then(|x| x.store_groups.iter().find(|x| x.key == *g)).map_or(0, |x| x.capacity.value) } }
+            None => s.count.value,
+        };
+        if k.starts_with("surface-to-air-missile") || k.starts_with("land-attack-cruise-missile") { h.cells += n; }
+        else if k.starts_with("anti-ship-missile") { h.canisters += n; }
+    }
+    Some(h)
+}
+
 #[derive(serde::Serialize)]
 pub struct UnitCard {
     /// Engine key of the platform ("dbs:aircraft:ka-29"), for its picture (lot P10.107).
@@ -1310,9 +1379,9 @@ pub struct UnitCard {
     hull_kind: String,
     /// Lot M15 (point 3.10): ship with a ski-jump bow, drawn on its compartment view.
     ski_jump: bool,
-    /// Point 3.10: published length and beam of the ship (m; 0 when unknown), for the proportions
-    /// of its family's silhouette in the compartment view.
-    hull_dims: [f64; 2],
+    /// Point 3.10 (lot M28): what the base and the engine say of the ship, for its own drawing in
+    /// the compartment view; none off the sea.
+    hull_profile: Option<HullProfile>,
     /// Emission state as a dictionary key ("emcon.silent"…) and sensors (lot P4.8).
     emcon: String,
     sensors: Vec<SensorRow>,
@@ -1875,9 +1944,8 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             storm_data::app6::hull_kind(p, deck).to_string()
         }).unwrap_or_default();
         let ski_jump = ski_jump(&platform_key);
-        let hull_dims = base.platforms.get(u.platform as usize).filter(|_| matches!(u.motion, Motion::Sea(_)))
-            .map_or([0.0; 2], |p| [p.length.as_ref().map_or(0.0, |x| x.value), p.width.as_ref().map_or(0.0, |x| x.value)]);
-        Some(UnitCard { platform_key, category, nations, hull_kind, ski_jump, hull_dims, emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
+        let hull_profile = hull_profile(e, &base, u.id);
+        Some(UnitCard { platform_key, category, nations, hull_kind, ski_jump, hull_profile, emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
                         kind: kind.into(), fuel: u.fuel, fuel_max, bingo, electric, battery: u.battery, battery_max, task,
                         roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(), weapons, jamming, damage,
                         vehicle: vehicle_view(e, u.id),
@@ -3625,6 +3693,24 @@ mod tests {
         assert!(t.going_tracked >= t.going_wheeled || t.cover == "built");
         let none = terrain_at(None, None, &Default::default(), 54.35, 20.6);
         assert!(!none.ok);
+    }
+
+    /// Lot M28 (point 3.10): the drawing profile of the FREMM Aquitaine from the built-in base and
+    /// the engine: published dimensions and draught, its NH90 and hangar, 32 cells (16 Aster 15,
+    /// 16 MdCN), 8 Exocet, the 76 mm at the bow, hull sonar and towed array, one mast amidships.
+    #[test]
+    fn hull_profile_of_a_frigate() {
+        let base = Base::from_bytes(BASE_OSINT).expect("built-in base");
+        let l = storm_scenario::file::load(include_str!("../../../data/scenarios/groupe-aeronaval.toml"), &base).expect("scenario");
+        let id = UnitId(*l.names.iter().find(|(_, n)| n.as_str() == "Aquitaine").unwrap().0);
+        let h = hull_profile(&l.engine, &base, id).expect("a ship");
+        assert_eq!((h.length, h.beam, h.draught), (142.0, 20.0, 7.6));
+        assert_eq!((h.helicopters, h.hangar, h.cells, h.canisters), (1, true, 32, 8));
+        assert!(h.gun_bow && !h.gun_stern && h.bow_sonar && h.towed_array, "{h:?}");
+        assert_eq!(h.radar_slices, vec![storm_data::SLICE_CENTRE]);
+        // Off the sea: none.
+        let air = UnitId(*l.names.iter().find(|(_, n)| n.as_str() == "Hawkeye").unwrap().0);
+        assert!(hull_profile(&l.engine, &base, air).is_none());
     }
 
     /// Lot M15 (point 3.10): every ski-jump ship is in the built-in base, drawn as a carrier or an

@@ -1670,6 +1670,7 @@
 "hull.keel" = "keel broken"
 "hull.out_of_combat" = "out of combat"
 "hull.depth" = "submerged · {0}"
+"hull.draught" = "draught {0}"
 "rad.mines" = "Lay mines here"
 "mines.count" = "{0} mines"
 "mines.sent" = "{0} mines to lay within {1} km"
