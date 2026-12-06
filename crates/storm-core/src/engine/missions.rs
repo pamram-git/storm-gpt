@@ -91,6 +91,12 @@ pub struct Objective { pub id: u32, pub side: u8, pub name: String, pub kind: Ob
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Status { Pending, Achieved, Failed }
 
+/// Point 26.29: longest stay of an aircraft over the zone of a reconnaissance (s, H validated by P
+/// on 05/12/2026); it goes home sooner at its fuel to go home.
+pub const RECON_STATION_S: f64 = 2.0 * 3600.0;
+/// Look of a ship or a ground unit in the zone of a reconnaissance (s).
+pub const RECON_LOOK_S: f64 = 10.0 * 60.0;
+
 /// Kinds of mission (§3 of the lot P8 fiche).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub enum MissionKind {
@@ -113,7 +119,8 @@ pub enum MissionKind {
     GroundDefend { zone: Zone },
     /// Delaying action: hold the zone, fall back to `fallback` when the enemy comes within 3 km.
     GroundDelay { zone: Zone, fallback: (f64, f64) },
-    /// Reconnaissance of the zone: go and look for 10 min, then come back.
+    /// Reconnaissance of the zone: go and look (an aircraft until its fuel to go home,
+    /// `RECON_STATION_S` at most; others `RECON_LOOK_S`), then come back.
     Recon { zone: Zone },
     /// Resupply by transport aircraft (lot P10.98): from the base at `from` to the base at `to`
     /// (rad), the manifest in `logistics::Logistics`; `repeat`: rotations until cancelled.
@@ -966,7 +973,11 @@ impl Engine {
             MissionKind::Recon { zone } => {
                 if leg.stage == 0 { go(out, zone.lat, zone.lon, if air { AIR_TRANSIT } else { u.max_speed * 0.8 }); leg.stage = 1; leg.since = t; leg.wp = 0; return; }
                 if leg.wp == 0 && self.in_zone(self.world.resource::<super::shapes::Shapes>().missions.get(&m.id), zone, u.lat, u.lon) { leg.wp = 1; leg.since = t; }
-                if leg.wp == 1 && t.0.saturating_sub(leg.since.0) >= 10 * 60 * 100 {
+                // Point 26.29 (decision of P, 05/12/2026): an aircraft stays over the zone until its
+                // fuel to go home (the bingo above ends the leg), `RECON_STATION_S` at most; a ship
+                // or a ground unit looks `RECON_LOOK_S`.
+                let look = if air { RECON_STATION_S } else { RECON_LOOK_S };
+                if leg.wp == 1 && t.0.saturating_sub(leg.since.0) as f64 * crate::time::TICK_S >= look {
                     if air && u.home.is_some() { out.push(Command::ReturnToBase { unit: u.id }); } else { out.push(Command::Stop { unit: u.id }); }
                     leg.stage = 2;
                     return;

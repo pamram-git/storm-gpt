@@ -147,7 +147,43 @@ pub struct DoctrineParams {
     /// the scores, within the same phase.
     #[serde(default = "dwell_min")]
     pub effort_dwell_min: f64,
+    /// Lot M27 (point 7.6, `crate::maneuver`): operational manoeuvre of the ground forces, each
+    /// behaviour off when the doctrine leaves it out. Fix and outflank: the main effort of a ground
+    /// offensive goes by a flank waypoint `maneuver_flank_km` beyond the edge of the objective.
+    #[serde(default)]
+    pub maneuver_outflank: bool,
+    #[serde(default = "flank_km")]
+    pub maneuver_flank_km: f64,
+    /// Reserve (share: `reserve`) held `maneuver_reserve_km` behind the objective's edge, committed
+    /// to a breach or to exploit success (enemy fallen to `maneuver_exploit_share` of its peak).
+    #[serde(default)]
+    pub maneuver_reserve: bool,
+    #[serde(default = "reserve_km")]
+    pub maneuver_reserve_km: f64,
+    #[serde(default = "exploit_share")]
+    pub maneuver_exploit_share: f64,
+    /// Phases of an operation: exploitation once the objective is taken, pause after
+    /// `maneuver_phase_min` or the loss of `maneuver_phase_losses` of the attack's power.
+    #[serde(default)]
+    pub maneuver_phases: bool,
+    #[serde(default = "phase_min")]
+    pub maneuver_phase_min: f64,
+    #[serde(default = "phase_losses")]
+    pub maneuver_phase_losses: f64,
+    /// Withdrawal of a formation whose local force ratio falls below this (0: never), by
+    /// `maneuver_withdraw_km`.
+    #[serde(default)]
+    pub maneuver_withdraw_ratio: f64,
+    #[serde(default = "withdraw_km")]
+    pub maneuver_withdraw_km: f64,
 }
+
+fn flank_km() -> f64 { 5.0 }
+fn reserve_km() -> f64 { 5.0 }
+fn exploit_share() -> f64 { 0.5 }
+fn phase_min() -> f64 { 120.0 }
+fn phase_losses() -> f64 { 0.3 }
+fn withdraw_km() -> f64 { 5.0 }
 
 fn yes() -> bool { true }
 fn one() -> usize { 1 }

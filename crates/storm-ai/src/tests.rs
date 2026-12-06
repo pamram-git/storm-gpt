@@ -136,7 +136,13 @@ fn tank(e: &mut Engine, id: u32, side: u8, lat: f64, lon: f64, m: u32) -> UnitId
 /// drives at the north, then at `switch_min` turns to the south.
 fn axis_world(profile: &str, switch_min: u64) -> Engine { axis_world_with("russie", profile, switch_min) }
 
-fn axis_world_with(doctrine: &str, profile: &str, switch_min: u64) -> Engine {
+fn axis_world_with(doctrine: &str, profile: &str, switch_min: u64) -> Engine { axis_world_tuned(doctrine, profile, switch_min, None) }
+
+/// Lot M27: the doctrine without its ground manoeuvre (the reserve held forward changes the scores
+/// of the defended sectors, which this world was built to measure without it).
+fn no_maneuver(t: &mut doctrine::Tuning) { t.d.maneuver_outflank = false; t.d.maneuver_reserve = false; t.d.maneuver_phases = false; t.d.maneuver_withdraw_ratio = 0.0; }
+
+fn axis_world_tuned(doctrine: &str, profile: &str, switch_min: u64, tune: Option<fn(&mut doctrine::Tuning)>) -> Engine {
     let mut e = Engine::new(21);
     let m = e.add_ground_model(tank_model());
     let sig = e.add_signature(storm_core::engine::sense::Signature { rcs: [10.0; 4], ..Default::default() });
@@ -156,7 +162,7 @@ fn axis_world_with(doctrine: &str, profile: &str, switch_min: u64) -> Engine {
     let z = |lat: f64| Zone { lat: lat * DEG, lon: 20.0 * DEG, radius: 5_000.0 };
     e.add_objective(Objective { id: 1, side: 1, name: "Tenir le nord".into(), kind: ObjectiveKind::Hold { zone: z(54.6) }, value: 10.0, phase: 1 }).unwrap();
     e.add_objective(Objective { id: 2, side: 1, name: "Tenir le sud".into(), kind: ObjectiveKind::Hold { zone: z(54.2) }, value: 10.0, phase: 1 }).unwrap();
-    attach(&mut e, 1, Config::parse(doctrine, profile, "veteran").unwrap());
+    match tune { Some(f) => attach_tuned(&mut e, 1, Config::parse(doctrine, profile, "veteran").unwrap(), f), None => attach(&mut e, 1, Config::parse(doctrine, profile, "veteran").unwrap()) }
     e.submit(storm_core::engine::Command::FormationGoto { formation: blue, lat: 54.6 * DEG, lon: 19.95 * DEG, speed: 60.0 / 3.6 });
     e.schedule(Tick(100 * 60 * switch_min), storm_core::engine::Command::FormationGoto { formation: blue, lat: 54.2 * DEG, lon: 19.93 * DEG, speed: 60.0 / 3.6 });
     e
@@ -169,7 +175,7 @@ fn centre(e: &Engine, first: u32) -> (f64, f64) {
 
 #[test]
 fn the_reserve_follows_the_enemy_effort_without_a_script() {
-    let mut e = axis_world("prudent", 25);
+    let mut e = axis_world_tuned("russie", "prudent", 25, Some(no_maneuver));
     e.run_until(Tick(100 * 60 * 25));
     let log = |e: &Engine| e.decisions().iter().map(|d| format!("{:>6} {}", d.tick.0 / 6000, d.text)).collect::<Vec<_>>().join("\n");
     assert!(e.decisions().iter().any(|d| d.text.starts_with("@ai.effort_main|Tenir le nord|")), "{}", log(&e));
@@ -210,6 +216,10 @@ fn doctrine_files_parse_and_differ() {
     assert!(n.artillery_support && n.artillery_preparation && n.artillery_counter_battery);
     assert!(r.artillery_support && r.artillery_preparation && r.artillery_counter_battery);
     assert!(r.artillery_prep_min > n.artillery_prep_min && r.artillery_support_km > n.artillery_support_km);
+    // Lot M27: the manoeuvre on in both; NATO falls back sooner, Russia outflanks wider.
+    assert!(n.maneuver_outflank && n.maneuver_reserve && n.maneuver_phases && r.maneuver_outflank && r.maneuver_reserve && r.maneuver_phases);
+    assert!(n.maneuver_withdraw_ratio > r.maneuver_withdraw_ratio && r.maneuver_withdraw_ratio > 0.0 && r.maneuver_flank_km > n.maneuver_flank_km);
+    assert!(n.maneuver_withdraw_ratio < n.attack_ratio * n.attack_hold_share && r.maneuver_withdraw_ratio < r.attack_ratio * r.attack_hold_share);
     let t = |p: &str, d: &str| doctrine::tuning(&Config::parse("otan", p, d).unwrap());
     assert!(t("agressif", "veteran").reserve < t("prudent", "veteran").reserve);
     assert!(t("prudent", "expert").theatre_s < t("prudent", "recrue").theatre_s);
@@ -406,4 +416,35 @@ fn the_main_effort_dwells_before_it_moves() {
     let log = |e: &Engine| e.decisions().iter().map(|d| format!("{:>6} {}", d.tick.0 / 6000, d.text)).collect::<Vec<_>>().join("\n");
     let t_change = e.decisions().iter().find(|d| d.text.starts_with("@ai.effort_change")).map(|d| d.tick).unwrap_or_else(|| panic!("{}", log(&e)));
     assert!(t_change.0 as f64 >= 100.0 * 60.0 * dwell, "{}", log(&e));
+}
+
+/// Lot M27: the commander's saved state keeps the bytes of earlier lots while the manoeuvre's
+/// state is empty, and every combination of the trailing naval and manoeuvre states reads back.
+#[test]
+fn the_manoeuvre_state_keeps_older_saves_readable() {
+    #[derive(serde::Serialize)]
+    struct V5<'a> { side: u8, cfg: Config, calls: u64, memory: &'a situation::Memory, staff: &'a plan::Staff, space: &'a space::SpaceAi, geo: &'a geo::GeoAi, noticed: &'a std::collections::BTreeMap<u32, Tick>, subs: &'a subdepth::SubAi }
+    #[derive(serde::Serialize)]
+    struct V6<'a> { side: u8, cfg: Config, calls: u64, memory: &'a situation::Memory, staff: &'a plan::Staff, space: &'a space::SpaceAi, geo: &'a geo::GeoAi, noticed: &'a std::collections::BTreeMap<u32, Tick>, subs: &'a subdepth::SubAi, naval: &'a naval::NavalAi }
+    let b = Brain::new(1, Config::parse("otan", "prudent", "veteran").unwrap());
+    let v5 = |b: &Brain| bincode::serialize(&V5 { side: b.side, cfg: b.cfg, calls: b.calls, memory: &b.memory, staff: &b.staff, space: &b.space, geo: &b.geo, noticed: &b.noticed, subs: &b.subs }).unwrap();
+    let v6 = |b: &Brain| bincode::serialize(&V6 { side: b.side, cfg: b.cfg, calls: b.calls, memory: &b.memory, staff: &b.staff, space: &b.space, geo: &b.geo, noticed: &b.noticed, subs: &b.subs, naval: &b.naval }).unwrap();
+    assert_eq!(storm_core::engine::ai::Commander::save(&b), v5(&b));
+    let mut n = b.clone();
+    n.naval.capped.insert(3);
+    assert_eq!(storm_core::engine::ai::Commander::save(&n), v6(&n));
+    let back = |b: &Brain| { let s = storm_core::engine::ai::Commander::save(b); assert_eq!(rebuild(1, &s).unwrap().save(), s); };
+    back(&b);
+    back(&n);
+    // Manoeuvre state with and without naval tasks.
+    let mut m = b.clone();
+    m.maneuver.home = Some((0.9, 0.3));
+    m.maneuver.withdrawn.insert(2, maneuver::Withdrawal { since: Tick(5), lat: 0.9, lon: 0.31 });
+    back(&m);
+    let mut mn = n.clone();
+    mn.maneuver = m.maneuver.clone();
+    back(&mn);
+    // A V6 state (naval tasks, before lot M27) reads with an empty manoeuvre.
+    let r = rebuild(1, &v6(&n)).unwrap();
+    assert_eq!(r.save(), v6(&n));
 }

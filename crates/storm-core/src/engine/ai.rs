@@ -535,6 +535,8 @@ impl<'a> SideView<'a> {
     pub fn water_depth(&self, lat: f64, lon: f64) -> Option<f64> {
         super::navalops::water_depth(self.e.world.resource::<super::sense::Acoustics>(), self.e.world.resource::<super::Epoch>(), self.e.tick(), lat, lon)
     }
+    /// Lot M27: land cover of the map at a point (the terrain is known to every side).
+    pub fn cover(&self, lat: f64, lon: f64) -> crate::ground::Cover { self.e.land().cover(lat, lon) }
     /// Level of the escalation ladder an act of the side at a point needs (lot P12.2).
     pub fn geo_need_at(&self, lat: f64, lon: f64) -> u8 { self.e.geo_need(self.side, None, lat, lon) }
     /// Longest reach of an own unit's weapons by domain (air, surface, land, subsurface), m;

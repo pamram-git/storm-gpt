@@ -77,8 +77,27 @@ artillery_preparation = true
 artillery_prep_min = 30.0
 # Counter-battery on the enemy artillery located and identified.
 artillery_counter_battery = true
-# Lot M25 (point 7.9, H to be validated by P): an attack under way is kept while its force ratio
-# stays above this share of attack_ratio; the offensive is pressed on with a lower ratio.
-attack_hold_share = 0.4
+# Lot M25 (point 7.9): an attack under way is kept while its force ratio stays above this share of
+# attack_ratio; the offensive is pressed on with a lower ratio. 0.3 (point 26.30, decision of P of
+# 05/12/2026; 0.4 before: the red attack of test-ia-contre-ia stopped at even forces).
+attack_hold_share = 0.3
 # Lot M25 (H to be validated by P): a main effort is kept at least this long after it was chosen (min), quicker to shift.
 effort_dwell_min = 30.0
+# Lot M27 (point 7.6, validated by P on 06/12/2026): operational manoeuvre of the ground forces.
+# Fix and outflank (Russian tactics: frontal attack fixing the enemy, envelopment "okhvat" by the
+# main effort), wider than NATO's: 8 km beyond the edge of the objective.
+maneuver_outflank = true
+maneuver_flank_km = 8.0
+# The reserve (share: reserve above, the second echelon) is held 5 km behind the edge of the
+# objective and committed sooner to exploit success, once the enemy has fallen to 60 % of its peak.
+maneuver_reserve = true
+maneuver_reserve_km = 5.0
+maneuver_exploit_share = 0.6
+# Phases: exploitation once the objective is taken, pause after 90 min or the loss of 50 % of the
+# attack's combat power (higher losses accepted than NATO).
+maneuver_phases = true
+maneuver_phase_min = 90.0
+maneuver_phase_losses = 0.5
+# Withdrawal: only when outnumbered four to one locally, by 5 km (holding ground preferred).
+maneuver_withdraw_ratio = 0.25
+maneuver_withdraw_km = 5.0

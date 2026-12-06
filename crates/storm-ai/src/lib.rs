@@ -12,6 +12,7 @@ use storm_core::time::Tick;
 pub mod artillery;
 pub mod doctrine;
 pub mod geo;
+pub mod maneuver;
 pub mod naval;
 pub mod plan;
 pub mod situation;
@@ -59,8 +60,8 @@ impl Config {
     }
 }
 
-/// The commander of one side. Its whole state is serialised with the world.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+/// The commander of one side. Its whole state is serialised with the world (`Serialize` below).
+#[derive(Clone, Debug, PartialEq, Deserialize)]
 pub struct Brain {
     pub side: u8,
     pub cfg: Config,
@@ -82,9 +83,52 @@ pub struct Brain {
     /// Lot M22: naval tasks under way. Left out of the saved state while empty (the state of a
     /// commander without naval tasks keeps its bytes, hence the scenarios their fingerprints); a
     /// state without it is read as `BrainV5`.
-    #[serde(default, skip_serializing_if = "naval::NavalAi::is_empty")]
+    #[serde(default)]
     pub naval: naval::NavalAi,
+    /// Lot M27 (point 7.6): operational manoeuvre of the ground forces. Left out of the saved state
+    /// while empty, like the naval state (which is then written, even empty, before it); a state
+    /// without it is read as `BrainV6` (or older).
+    #[serde(default)]
+    pub maneuver: maneuver::ManeuverAi,
+    /// Tests only: a change of the doctrine applied at each call (behaviours switched off). Not
+    /// saved: a commander rebuilt from a save has none.
+    #[serde(skip)]
+    pub tune: Option<Tune>,
 }
+
+/// A change of the doctrine for tests (not part of the commander's state: always equal).
+#[derive(Clone, Copy)]
+pub struct Tune(pub fn(&mut doctrine::Tuning));
+impl PartialEq for Tune { fn eq(&self, _: &Tune) -> bool { true } }
+impl std::fmt::Debug for Tune { fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { f.write_str("Tune") } }
+
+/// Bincode carries no field names: the trailing optional states are written only when they are
+/// not empty, the naval one whenever the manoeuvre's is written (states of earlier lots keep
+/// their bytes, hence the scenarios their fingerprints).
+impl Serialize for Brain {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeStruct;
+        let man = !self.maneuver.is_empty();
+        let nav = man || !self.naval.is_empty();
+        let mut st = s.serialize_struct("Brain", 9 + usize::from(nav) + usize::from(man))?;
+        st.serialize_field("side", &self.side)?;
+        st.serialize_field("cfg", &self.cfg)?;
+        st.serialize_field("calls", &self.calls)?;
+        st.serialize_field("memory", &self.memory)?;
+        st.serialize_field("staff", &self.staff)?;
+        st.serialize_field("space", &self.space)?;
+        st.serialize_field("geo", &self.geo)?;
+        st.serialize_field("noticed", &self.noticed)?;
+        st.serialize_field("subs", &self.subs)?;
+        if nav { st.serialize_field("naval", &self.naval)?; } else { st.skip_field("naval")?; }
+        if man { st.serialize_field("maneuver", &self.maneuver)?; } else { st.skip_field("maneuver")?; }
+        st.end()
+    }
+}
+
+/// Commander saved before lot M27 (no manoeuvre state), with naval tasks, read and converted.
+#[derive(Deserialize)]
+struct BrainV6 { side: u8, cfg: Config, calls: u64, memory: situation::Memory, staff: plan::Staff, space: space::SpaceAi, geo: geo::GeoAi, noticed: BTreeMap<u32, Tick>, subs: subdepth::SubAi, naval: naval::NavalAi }
 
 /// Commander saved before lot P11.9 (no space state), read and converted.
 #[derive(Deserialize)]
@@ -109,7 +153,7 @@ struct BrainV5 { side: u8, cfg: Config, calls: u64, memory: situation::Memory, s
 struct BrainV4 { side: u8, cfg: Config, calls: u64, memory: situation::Memory, staff: plan::Staff, space: space::SpaceAi, geo: geo::GeoAi, noticed: BTreeMap<u32, Tick> }
 
 impl Brain {
-    pub fn new(side: u8, cfg: Config) -> Brain { Brain { side, cfg, calls: 0, memory: situation::Memory::default(), staff: plan::Staff::default(), space: space::SpaceAi::default(), geo: geo::GeoAi::default(), noticed: BTreeMap::new(), subs: subdepth::SubAi::default(), naval: naval::NavalAi::default() } }
+    pub fn new(side: u8, cfg: Config) -> Brain { Brain { side, cfg, calls: 0, memory: situation::Memory::default(), staff: plan::Staff::default(), space: space::SpaceAi::default(), geo: geo::GeoAi::default(), noticed: BTreeMap::new(), subs: subdepth::SubAi::default(), naval: naval::NavalAi::default(), maneuver: maneuver::ManeuverAi::default(), tune: None } }
 
     /// Initial intelligence of the scenario: estimated enemy groups, remembered as if seen at
     /// the start, `count` units each at the centre, with `error` (m) of uncertainty.
@@ -137,7 +181,8 @@ impl Commander for Brain {
 
     fn think(&mut self, view: &SideView) -> Thought {
         let mut th = Thought::default();
-        let tu = doctrine::tuning(&self.cfg);
+        let mut tu = doctrine::tuning(&self.cfg);
+        if let Some(Tune(f)) = self.tune { f(&mut tu); }
         if self.calls == 0 {
             let own = view.own();
             let [d, p, l] = self.cfg.describe();
@@ -183,7 +228,7 @@ impl Commander for Brain {
         // Lot M22: naval tasks first; their units stay out of the plan's missions.
         let ours: std::collections::BTreeSet<u32> = self.staff.tasks.values().copied().collect();
         let reserved = self.naval.think(view, &sit, &tu, &ours, &mut th);
-        self.staff.think(view, &sit, &tu, &reserved, &mut th);
+        self.staff.think(view, &sit, &tu, &reserved, &mut self.maneuver, &mut th);
         // Logged once an operational cycle: contacts that entered the situation since the last one.
         if self.staff.last_ops == Some(t) {
             let since = prev_ops.unwrap_or(Tick(0));
@@ -300,14 +345,15 @@ fn rebuild(side: u8, state: &[u8]) -> Result<Box<dyn Commander>, String> {
     let b: Brain = match bincode::deserialize::<Brain>(state) {
         Ok(b) => b,
         // States older than point 26.3 (no submarine depths) and 7.8 (what was remembered counts as noticed).
-        Err(e) => match bincode::deserialize::<BrainV5>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, memory: o.memory, staff: o.staff, space: o.space, geo: o.geo, noticed: o.noticed, subs: o.subs, naval: Default::default() })
-            .or_else(|_| bincode::deserialize::<BrainV4>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, memory: o.memory, staff: o.staff, space: o.space, geo: o.geo, noticed: o.noticed, subs: Default::default(), naval: Default::default() }))
-            .or_else(|_| bincode::deserialize::<BrainV3>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: o.space, geo: o.geo, subs: Default::default(), naval: Default::default() }))
-            .or_else(|_| bincode::deserialize::<BrainV2>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: o.space, geo: geo::GeoAi::default(), subs: Default::default(), naval: Default::default() })) {
+        Err(e) => match bincode::deserialize::<BrainV6>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, memory: o.memory, staff: o.staff, space: o.space, geo: o.geo, noticed: o.noticed, subs: o.subs, naval: o.naval, maneuver: Default::default(), tune: None })
+            .or_else(|_| bincode::deserialize::<BrainV5>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, memory: o.memory, staff: o.staff, space: o.space, geo: o.geo, noticed: o.noticed, subs: o.subs, naval: Default::default(), maneuver: Default::default(), tune: None }))
+            .or_else(|_| bincode::deserialize::<BrainV4>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, memory: o.memory, staff: o.staff, space: o.space, geo: o.geo, noticed: o.noticed, subs: Default::default(), naval: Default::default(), maneuver: Default::default(), tune: None }))
+            .or_else(|_| bincode::deserialize::<BrainV3>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: o.space, geo: o.geo, subs: Default::default(), naval: Default::default(), maneuver: Default::default(), tune: None }))
+            .or_else(|_| bincode::deserialize::<BrainV2>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: o.space, geo: geo::GeoAi::default(), subs: Default::default(), naval: Default::default(), maneuver: Default::default(), tune: None })) {
             Ok(b) => b,
             Err(_) => {
                 let o: BrainV1 = bincode::deserialize(state).map_err(|_| format!("AI state of side {side}: {e}"))?;
-                Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: space::SpaceAi::default(), geo: geo::GeoAi::default(), subs: Default::default(), naval: Default::default() }
+                Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: space::SpaceAi::default(), geo: geo::GeoAi::default(), subs: Default::default(), naval: Default::default(), maneuver: Default::default(), tune: None }
             }
         },
     };
@@ -325,6 +371,12 @@ pub fn attach(engine: &mut storm_core::engine::Engine, side: u8, cfg: Config) { 
 pub fn attach_with(engine: &mut storm_core::engine::Engine, side: u8, cfg: Config, intel: &[Intel]) {
     install();
     engine.attach_commander(Box::new(Brain::new(side, cfg).with_intel(intel)));
+}
+
+/// Tests: give `side` to a new commander whose doctrine is changed by `tune` at each call.
+pub fn attach_tuned(engine: &mut storm_core::engine::Engine, side: u8, cfg: Config, tune: fn(&mut doctrine::Tuning)) {
+    install();
+    engine.attach_commander(Box::new(Brain { tune: Some(Tune(tune)), ..Brain::new(side, cfg) }));
 }
 
 #[cfg(test)]

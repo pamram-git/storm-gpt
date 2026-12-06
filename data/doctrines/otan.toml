@@ -87,8 +87,27 @@ artillery_preparation = true
 artillery_prep_min = 10.0
 # Counter-battery on the enemy artillery located and identified (a priority of NATO fire support).
 artillery_counter_battery = true
-# Lot M25 (point 7.9, H to be validated by P): an attack under way is kept while its force ratio
+# Lot M25 (point 7.9, validated by P on 05/12/2026): an attack under way is kept while its force ratio
 # stays above this share of attack_ratio; an offensive is called off sooner (methodical).
 attack_hold_share = 0.6
 # Lot M25 (H to be validated by P): a main effort is kept at least this long after it was chosen (min), methodical.
 effort_dwell_min = 45.0
+# Lot M27 (point 7.6, validated by P on 06/12/2026): operational manoeuvre of the ground forces.
+# Fix and outflank (AJP-3.2 forms of manoeuvre: envelopment, the enemy fixed by a frontal attack):
+# the main effort goes by the flank the picture shows weaker, 5 km beyond the edge of the objective.
+maneuver_outflank = true
+maneuver_flank_km = 5.0
+# The reserve (share: reserve above) is held 5 km behind the edge of the objective and committed to
+# plug a breach or to exploit success once the enemy around the objective has fallen to half its peak.
+maneuver_reserve = true
+maneuver_reserve_km = 5.0
+maneuver_exploit_share = 0.5
+# Phases (AJP-3.2 phasing): exploitation once the objective is taken, operational pause after
+# 120 min or the loss of 30 % of the attack's combat power (NATO preserves its forces).
+maneuver_phases = true
+maneuver_phase_min = 120.0
+maneuver_phase_losses = 0.3
+# Withdrawal: a formation outnumbered two to one locally falls back 8 km (delay and preserve the
+# force rather than be destroyed in place).
+maneuver_withdraw_ratio = 0.5
+maneuver_withdraw_km = 8.0
