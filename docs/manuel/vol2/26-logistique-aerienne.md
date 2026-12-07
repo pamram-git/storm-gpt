@@ -115,7 +115,7 @@ Exemple : une patrouille de quatre Rafale à 350 km de leur base. Deux tiennent 
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : « Aéronef {0} : ravitaillé par le ravitailleur {1} ({2} kg, désormais {3} kg), reprend sa mission. » ; chronologie « {0} ({1}) ravitaille depuis {2} ».
-**Limites** : les virages du ravitailleur ne sont pas pris en compte dans le calcul d'interception ; tous les receveurs sont compatibles avec tous les ravitailleurs.
+**Limites** : dans le calcul d'interception, chaque virage du ravitailleur au bout de son hippodrome est compté comme un demi-tour de navigation (rayon v²/(g·√(n²−1)), facteur de charge 2,5) pendant lequel il reste au point de virage ; tous les receveurs sont compatibles avec tous les ravitailleurs.
 :::
 
 Exemple : un Rafale (4 700 kg internes, donnée de la base) arrive au contact avec 1 500 kg. Le plein à 98 % fait 4 606 kg : il reçoit environ 3 100 kg, soit un peu plus de 3 min de transfert. Un KC-135R emporte 90 718 kg (donnée de la base) ; il garde 1,25 fois son bingo et donne le reste, ce qui suffit à faire le plein d'une vingtaine de chasseurs s'il est proche de sa base.

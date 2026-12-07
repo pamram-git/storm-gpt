@@ -16,6 +16,7 @@ The point types, as they appear in the table:
 | target | centre of the zone of a strike, a suppression, a reconnaissance | no |
 | racetrack | point of the loop of a station mission | yes |
 | egress | waypoint on the way back | yes |
+| refuelling | rendezvous with a tanker of an air-to-air refuelling mission (2.4.6) | yes |
 | return | base of each aircraft | no |
 
 ### 2.4.2 The generated plan
@@ -26,7 +27,7 @@ The point types, as they appear in the table:
 - strike or suppression: from the base towards the centre of the zone, at 250 m/s and at the mission altitude, via an initial point placed 40 km before the edge of the zone on the inbound route (this point is indicative: it lies on the straight line), attack, then return;
 - patrol, sweep, airborne early warning, tanker: transit to the racetrack, then the loop of its two points at 220 m/s;
 - reconnaissance: towards the centre of the zone, with no altitude imposed;
-- escort: the zone of the lead mission (shown, not editable).
+- escort: the route of the escorted mission, offset 5 km to the right and 1,000 m higher (shown, not editable; 2.4.6).
 **Values**: initial point 40 km before the edge of the zone, created only if the base is more than the radius + 60 km from the centre (game values).
 **Setting**: automatic.
 **AI**: the AI always flies the generated plan.
@@ -78,7 +79,39 @@ After any edit, the aircraft look for their next point.
 **Setting**: flight plan of the mission.
 **AI**: not applicable.
 **Log**: none.
-**Limits**: with an edited plan, the speeds you have set are respected: simultaneous arrival and speed adjustment to a time on target no longer apply. It is up to you to set the speeds so as to arrive on time.
+**Limits**: with an edited plan, the plan's speeds are respected: simultaneous arrival and in-flight speed adjustment to a time on target no longer apply. The time is kept otherwise: the speeds are recomputed when you move a point, and the departure follows the plan's duration (2.4.6).
+:::
+
+### 2.4.6 Time on target, refuelling and escort
+
+:::fiche Time on target kept by the speeds
+**Trigger**: moving, adding or deleting a point of an edited plan.
+**What the unit does**: the first edit stores the plan's duration from departure to target (or to the first racetrack point). On each move, insertion or deletion, the engine recomputes the speeds of the legs up to the target, all by the same factor, so that the plan keeps that duration, within the performance of the mission's aircraft (above the highest loiter speed, below the lowest top speed, at each leg's altitude). When those limits do not allow it, the speeds stay at the limit and the Flight plan section shows: “Time on target shifted by {0}: the speeds are at the aircraft's limits (planned {1}, to keep {2}).” A speed you type yourself sets the new duration. With a chosen time on target, the speeds are left alone: each aircraft takes off at the time its plan's duration gives.
+**Values**: with no aircraft assigned yet, the legs are not made faster than 250 m/s (game value).
+**Setting**: Flight plan section; “Back to the generated plan” clears the stored duration.
+**AI**: not applicable (the AI flies the generated plan).
+**Log**: “Time on target kept: {0} from departure to target.”
+**Limits**: one factor for every leg; wind is not counted.
+:::
+
+:::fiche Refuelling point
+**Trigger**: button “Add a refuelling point” of the Flight plan section, with an air-to-air refuelling mission of your side (active or waiting).
+**What the unit does**: the point is put at the centre of the tanker's zone, before the initial point (or before the target); you can move it on the map. An aircraft reaching it joins the nearest tanker of that mission on its racetrack (join-up and transfer of 2.6), then flies on to the next point. With no tanker on station, or with full tanks, it passes the point without stopping. Placed after the target, it serves the way home. The chronology shows the planned refuelling (dashed square) on the mission and on the tanker, with its estimated time.
+**Values**: 10 min counted in the plan's duration for the join-up and transfer (game value).
+**Setting**: Flight plan section, list of the refuelling missions.
+**AI**: not applicable.
+**Log**: “Aircraft {0}: refuelling point of its flight plan, joins tanker {1} (mission {2}, {3} km, fuel {4} kg).”
+**Limits**: the estimated time assumes the aircraft flies its plan at the planned speeds.
+:::
+
+:::fiche Escort plan and escort jamming
+**Trigger**: escort mission; box “Escort jamming” of its Flight plan section.
+**What the unit does**: an escort's plan is the route of the escorted mission, offset 5 km to the right and 1,000 m higher; the escort flies with the escorted aircraft. With escort jamming, each escort aircraft carrying a radar jammer switches it on as soon as an airborne aircraft of the escorted mission enters a known air defence of your picture (reach of the identified type, or the assumed reach, plus 20 km), and off when none is inside any more. Outside the main lobe the jammer degrades the radars through their sidelobes (8.2.2).
+**Values**: offset 5 km, 1,000 m; threat margin 20 km (game values).
+**Setting**: Missions window › Flight plan of the escort.
+**AI**: the AI does not switch off a jammer run by its escort.
+**Log**: “Aircraft {0} (escort {1}): radar jammer on, the escorted package enters a known air defence (track {2}).”
+**Limits**: a radiating jammer gives the aircraft away to enemy radar detectors.
 :::
 
 ### 2.4.5 Effects of plan choices

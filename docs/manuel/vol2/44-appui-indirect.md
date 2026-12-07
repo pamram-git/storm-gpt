@@ -106,6 +106,16 @@ Un **radar de localisation d'armes** (de contre-batterie) allumé voit les obus,
 **Limites** : seuls les missiles balistiques sont vus ; les roquettes, même guidées, et les obus ne le sont pas. Un lanceur qui se déplace après le tir a quitté le point.
 :::
 
+:::fiche Mise en batterie et « tirer et partir »
+**Déclenchement** : toute pièce d'artillerie de campagne ou lance-roquettes (arme de tir indirect portant à 100 km au plus) ; option « Tirer et partir » du camp ou de l'unité.
+**Ce que fait l'unité** : elle ne tire pas en roulant. Après tout déplacement, elle se met en batterie avant de tirer : une salve ordonnée pendant ce temps attend. Une pièce qui n'a pas bougé depuis le début est en batterie. Avec « tirer et partir », dès qu'une mission de tir est terminée (plus de salve en cours), ou 2 min après son premier coup, la batterie quitte sa position pour une autre, à 0,5 à 2 km, dans une direction qui s'écarte de sa cible, puis se remet en batterie. Le radar de contre-batterie ennemi la situe quelques secondes après son premier coup (4.4.5) : partie avant l'arrivée de la riposte, elle n'est plus là.
+**Valeurs** : mise en batterie 1 min (automoteur), 30 s (lance-roquettes), 3 min prévues pour les pièces tractées (pas encore simulées) ; déplacement de 0,5 à 2 km ; tir de 2 min au plus d'une même position (valeurs de jeu). Un lance-roquettes est reconnu à son lanceur qui porte plusieurs coups prêts.
+**Réglage** : fenêtre Doctrine › Artillerie (camp) ; fiche de l'unité › Artillerie (unité : hériter, actif, inactif). Désactivé par défaut.
+**IA** : la doctrine OTAN active « tirer et partir », la doctrine russe non (tirs massés depuis des positions tenues).
+**Journal** : « Batterie {0} : tirer et partir, change de position ({1} km) après {2} s de tir. »
+**Limites** : le déplacement se fait en tout-terrain, en ligne droite ; un ordre de mouvement du joueur l'interrompt ; l'ordre d'attaque en cours reste valable et reprend une fois la batterie remise en batterie.
+:::
+
 ### 4.4.6 Défense contre le tir indirect
 
 Les obus et roquettes **non guidés** ne sont jamais interceptés : il n'y a pas de défense contre roquettes, obus et mortiers. Les munitions guidées du tir indirect, en particulier les missiles balistiques, peuvent être engagées par les défenses sol-air comme tout missile (les systèmes antimissiles tirent sur l'alerte avancée avant que leur radar ne voie le missile).
@@ -115,6 +125,5 @@ Les obus et roquettes **non guidés** ne sont jamais interceptés : il n'y a pas
 - Pas de mortiers d'infanterie distincts ni de tir de harcèlement ou d'interdiction programmé ; pas de plan de feux.
 - Pas d'observateur avancé ni de réglage du tir : chaque salve part sur la position que l'image tactique donne au contact.
 - Pas de munitions spéciales (fumigènes, éclairantes, sous-munitions, mines, antichars guidées par le haut en tir indirect).
-- Pas de mise en batterie ni de délai de mise en œuvre : une pièce arrêtée tire dès qu'elle a une cible et des coups prêts.
-- Pas de déplacement automatique après le tir (« tirer et décrocher ») : la pièce reste où elle a tiré.
+- Les pièces tractées ne sont pas simulées : leur mise en batterie (3 min) est prévue mais ne sert pas encore.
 - Le tir indirect automatique respecte le niveau d'escalade autorisé quand la géopolitique est active (9.0) ; un ordre d'attaque, non.
