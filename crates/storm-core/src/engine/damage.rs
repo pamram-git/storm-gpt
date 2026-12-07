@@ -518,9 +518,13 @@ pub fn structure_damage(damage: f64, miss: f64, radius: f64, explosive: f64) -> 
 /// Repairs and base closures, once a second (lot P10.92). A repaired installation keeps half of
 /// the damage that put it out of action (the craters are filled, the wreckage stays).
 #[allow(clippy::too_many_arguments)]
+/// The air-base resources `repairs` reads (registry 27.4: weapon models and flight decks too).
+type BaseRes<'w> = (ResMut<'w, Airbases>, ResMut<'w, Arsenals>, ResMut<'w, super::weapons::Harms>, Res<'w, super::AirModels>, Res<'w, super::weapons::WeaponModels>, Res<'w, super::decks::Decks>);
+
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn repairs(mut q: Query<&mut Unit>, clock: Res<Clock>, mut st: ResMut<Structures>, mut hulls: ResMut<Hulls>, mut fits: ResMut<Fits>,
                       mut vehicles: ResMut<super::combat::Vehicles>, mut closures: ResMut<Closures>, mut log: ResMut<EngageLog>,
-                      (mut ab, mut arsenals, mut harms, air, models, decks): (ResMut<Airbases>, ResMut<Arsenals>, ResMut<super::weapons::Harms>, Res<super::AirModels>, Res<super::weapons::WeaponModels>, Res<super::decks::Decks>)) {
+                      (mut ab, mut arsenals, mut harms, air, models, decks): BaseRes) {
     // Registry 27.4: an aircraft on the ground not yet rearmed for this turnaround rearms even at a
     // base without a declared stock (one is opened for it).
     let to_rearm = || q.iter().any(|u| u.alive && matches!(u.motion, super::Motion::Air(_)) && u.home.is_some()
