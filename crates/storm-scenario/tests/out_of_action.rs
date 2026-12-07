@@ -73,6 +73,8 @@ fn runway_out_of_action_then_repaired() {
     assert!(e.unit(rw).unwrap().alive, "out of action, not destroyed");
     // The fighter, due to take off, stays on the ground while the runway is out.
     e.submit(Command::HoldOnGround { unit: fighter, until: Tick(100 * 400) });
+    // Registry 27.3: without a mission it stays on the ground anyway; told to take off.
+    e.submit(Command::TakeOff { unit: fighter });
     e.run_until(Tick(100 * 3600));
     assert!(matches!(e.unit(fighter).unwrap().task, Task::Grounded { .. }), "{:?}", e.unit(fighter).unwrap().task);
     // Repaired after four hours, half the damage kept; the fighter leaves.
