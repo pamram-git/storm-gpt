@@ -87,8 +87,9 @@ enum Ctl {
     GodEyes(bool),
     /// Read the engine state between two ticks (unit card, environment).
     Inspect(Box<dyn FnOnce(&Engine) + Send>),
-    /// Point 7.7: change the engine between two ticks outside the order journal (delegation to
-    /// the AI); the state is published at once.
+    /// Point 7.7: change the engine between two ticks outside the order journal; the state is
+    /// published at once. Registry 26.32: the delegation is a journaled order now; kept unused.
+    #[allow(dead_code)]
     Mutate(Box<dyn FnOnce(&mut Engine) + Send>),
 }
 
@@ -435,7 +436,9 @@ impl Sim {
         g.as_ref().ok_or("engine not running")?.send(c).map_err(|_| "engine thread stopped".into())
     }
 
-    /// Runs `f` on the engine thread between two ticks and returns its result.
+    /// Runs `f` on the engine thread between two ticks and returns its result (kept unused,
+    /// registry 26.32).
+    #[allow(dead_code)]
     fn mutate<T: Send + 'static>(&self, f: impl FnOnce(&mut Engine) -> T + Send + 'static) -> Result<T, String> {
         let (tx, rx) = channel();
         self.send(Ctl::Mutate(Box::new(move |e| { let _ = tx.send(f(e)); })))?;

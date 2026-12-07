@@ -685,6 +685,7 @@ fn going(view: &SideView, s: (f64, f64), w: (f64, f64), o: (f64, f64)) -> f64 {
 /// right, why), the side with the weaker enemy of the picture; when alike, the better going if
 /// the doctrine asks for it, else the right; none at sea or when the force is already at the
 /// objective.
+#[allow(clippy::type_complexity)]
 fn flank_point(c: &Ctx, m: &Sector, s: (f64, f64)) -> Option<((f64, f64), i8, f64, f64, FlankWhy)> {
     let (l, b) = distance_bearing(s.0, s.1, m.zone.lat, m.zone.lon);
     if l <= m.zone.radius + 1_000.0 { return None; }
