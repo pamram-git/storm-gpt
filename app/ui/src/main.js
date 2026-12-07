@@ -2013,6 +2013,13 @@ function drawPlans(v) {
     lzones.push({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring(z.lon, z.lat, z.radius_km * 1000)] } });
     labels.push({ type: 'Feature', properties: { t: `${z.name} · ${t('mines.label')}` }, geometry: { type: 'Point', coordinates: [z.lon, z.lat] } });
   }
+  // Registry 26.18: channels the side knows (dashed lines, labelled).
+  for (const ch of (v && v.channels) || []) {
+    if (ch.points.length < 2) continue;
+    lzones.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: ch.points.map((p) => [p[1], p[0]]) } });
+    const a = ch.points[0], b = ch.points[ch.points.length - 1];
+    labels.push({ type: 'Feature', properties: { t: t('channel.label', fmtNum(ch.width_m / 1000, 1)) }, geometry: { type: 'Point', coordinates: [(a[1] + b[1]) / 2, (a[0] + b[0]) / 2] } });
+  }
   const mpts = ((v && v.mines) || []).map((x) => ({ type: 'Feature', properties: { own: x.own ? 1 : 0 }, geometry: { type: 'Point', coordinates: [x.lon, x.lat] } }));
   try {
     const enemy = SIDE_C()[1] || '#b07a5a';
@@ -3108,11 +3115,20 @@ async function orderModel(map, point, lngLat, hit) {
       }
     } catch { /* none */ }
   }
+  // Registry 26.18: a channel through the side's own minefields, in two points (start, then end
+  // with its width).
+  const start = SIM.channelStart;
+  const channel = start
+    ? { icon: '⫴', label: t('rad.channel_end'), sub: [
+        ...[500, 1000, 2000].map((w) => ({ label: t('channel.width', fmtNum(w / 1000, 1)), run: () => channelHere(start, lngLat, w) })),
+        { label: t('channel.cancel'), run: () => { SIM.channelStart = null; } }] }
+    : { icon: '⫴', label: t('rad.channel_start'), run: () => { SIM.channelStart = lngLat; notice(t('channel.start_set')); } };
   return { head: `${dm(lngLat.lat, 'N', 'S')} · ${dm(lngLat.lng, 'E', t('dir.w_letter'))}`, sectors: [
     ...(loiter.length ? [{ icon: '◌', label: t('rad.loiter'), sub: loiter }] : []),
     ...(mines.length ? [{ icon: '⁘', label: t('rad.mines'), sub: mines }] : []),
     ...(dip ? [dip] : []),
     ...(demolish ? [demolish] : []),
+    channel,
     { icon: '➤', label: ids.length ? t('rad.go_n', ids.length) : t('rad.go'), disabled: !ids.length, run: () => SIM.moveSelection(lngLat) },
     { icon: '⚑', label: t('rad.new_mission'), sub: ['air_patrol', 'sweep', 'strike', 'aew', 'tanker', 'recon', 'sea_patrol', 'asw_patrol', 'ground_attack', 'ground_defend'].map((k) => ({ label: t(`mk.${k}`), run: () => missionHere(k, lngLat, ids) })) },
     { icon: '≈', label: t('rad.point'), run: () => pointInfo(map, lngLat) },
@@ -3145,6 +3161,13 @@ async function missionHere(kind, ll, ids) {
 function layMinesHere(unit, w, ll, radius, count) {
   tauri.core.invoke('sim_order', { seq: ++SIM.seq, unit, kind: 'lay_mines', launcher: w.launcher, lat: ll.lat, lon: ll.lng, radius, salvo: count })
     .then(() => { notice(t('mines.sent', count, fmtNum(radius / 1000, 1))); setTimeout(refreshPlans, 400); }).catch((err) => report('mines', err));
+}
+
+/** Declare a channel through the side's own minefields (registry 26.18). */
+function channelHere(a, b, width) {
+  SIM.channelStart = null;
+  tauri.core.invoke('sim_mine_channel', { seq: ++SIM.seq, lat1: a.lat, lon1: a.lng, lat2: b.lat, lon2: b.lng, width })
+    .then(() => { notice(t('channel.sent', fmtNum(haversineM(a, b) / 1000, 1))); setTimeout(refreshPlans, 400); }).catch((err) => report('channel', err));
 }
 
 /** Dip a helicopter's sonar at a point (lot M12). */

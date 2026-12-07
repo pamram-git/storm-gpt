@@ -1906,7 +1906,12 @@ function Editor() {
   const [trialProf, setTrialProf] = useState(() => OPTS.read('ed_trial_ai_prof', 'prudent'));
   // Lot ED4: the assistant of a new scenario.
   const [wizard, setWizard] = useState(false);
+  // Registry 15.10: scenario templates of the editor's templates folder.
+  const [tpls, setTpls] = useState([]);
+  const refreshTpls = () => invoke('editor_template_list').then(setTpls).catch(() => setTpls([]));
+  useEffect(() => { refreshTpls(); }, []);
   const d = doc ? doc.data : null;
+  const fromTemplate = (id) => invoke('editor_template_open', { id }).then((x) => { delete EDAI_STASH[0]; delete EDAI_STASH[1]; setDoc(x); setDirty(true); setCheck(null); setOpen(null); setMsg(t('ed.from_template', x.file)); edHistReset(); setSel(new Set()); histTick((n) => n + 1); }).catch((e) => setMsg(`${t('ui.error')} ${e}`));
   const load = (id) => invoke('editor_open', { id: id || null }).then((x) => { delete EDAI_STASH[0]; delete EDAI_STASH[1]; setDoc(x); setDirty(false); setCheck(null); setOpen(null); setMsg(''); edHistReset(); setSel(new Set()); histTick((n) => n + 1); }).catch((e) => setMsg(`${t('ui.error')} ${e}`));
   // Every change of the data is kept for undo (lot ED2).
   const edit = (fn) => setDoc((x) => { const c = structuredClone(x); if (fn(c.data, x.data) === false) return x; edHistPush(x.data); return c; });
@@ -2609,6 +2614,7 @@ function Editor() {
       <p class="note">${scen ? t('home.folder', scen.folder) : ''}</p>
       <div class="tools"><button onClick=${() => invoke('editor_check', { data: d }).then(setCheck).catch((e) => setMsg(`${t('ui.error')} ${e}`))}>${t('ed.check')}</button>
         <button class="prim" onClick=${() => invoke('editor_save', { data: d, file: doc.file }).then((r) => { setDoc((x) => ({ ...x, id: r.id, file: r.file })); setCheck(r.check); setDirty(false); setMsg(t('ed.saved', r.file)); invoke('sim_scenarios').then(setScen).catch(() => {}); }).catch((e) => setMsg(`${t('ui.error')} ${e}`))}>${t('ed.save')}</button>
+        <button title=${t('ed.save_template_hint')} onClick=${() => invoke('editor_template_save', { data: d, file: doc.file.replace(/\.toml$/i, '') + '-modele.toml' }).then((r) => { setCheck(r.check); setMsg(t('ed.template_saved', r.file)); refreshTpls(); }).catch((e) => setMsg(`${t('ui.error')} ${e}`))}>${t('ed.save_template')}</button>
         <button disabled=${!doc.id || dirty || (check && !check.ok)} onClick=${() => tauri.event.emitTo('main', 'editor_test', doc.id).catch(() => {})}>${t('ed.test')}</button></div>
       ${check ? html`<p class=${check.ok ? 'ok' : 'bad'}>${check.ok ? t('ed.check_ok', check.units) : check.message}</p>` : null}
       ${check && check.homeless && check.homeless.length ? html`<p class="bad">${t('ed.homeless', check.homeless.join(', '))}</p>` : null}
@@ -2617,7 +2623,9 @@ function Editor() {
       <div class="tools"><button onClick=${() => { load(null); setWizard(true); }}>${t('wiz.open')}</button><button onClick=${() => load(null)}>${t('ed.new_blank')}</button>
         <select onChange=${(e) => { if (e.target.value) load(e.target.value); e.target.value = ''; }}><option value="">${t('ed.open_choose')}</option>
           ${scen ? scen.entries.filter((e) => e.builtin).map((e) => html`<option value=${e.id}>${t('ed.copy_of', e.summary ? e.summary.name : e.id)}</option>`) : null}
-          ${files.map((e) => html`<option value=${e.id}>${e.file}</option>`)}</select></div>
+          ${files.map((e) => html`<option value=${e.id}>${e.file}</option>`)}</select>
+        <select title=${t('ed.new_from_template_hint')} onChange=${(e) => { if (e.target.value) fromTemplate(e.target.value); e.target.value = ''; }}><option value="">${tpls.length ? t('ed.new_from_template') : t('ed.no_template')}</option>
+          ${tpls.map((x) => html`<option value=${x.id} title=${x.description}>${x.name} (${x.file})</option>`)}</select></div>
       <${EdSections} d=${d} change=${change} />`;
   }
   // Lot ED3: live checks (the editor's own, then the engine's), a badge per tab, the list on demand.

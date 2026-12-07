@@ -25,8 +25,9 @@ Un **pétrolier**, au sens de STORM, est tout navire de votre camp qui porte une
 Valeurs de jeu.
 **Réglage** : menu radial sur le pétrolier ; le pétrolier, lui, garde ses ordres (vous pouvez le faire filer en ligne droite à 12 kt pendant le transfert).
 **IA** : l'IA ravitaille ses navires de surface sous 40 % de carburant et tient un pétrolier derrière chaque patrouille (3.6.2, 3.7).
+**Munitions** (registre 26.18) : un ravitailleur peut aussi porter des munitions pour les autres (scénario : `supply = [{ weapon = "…", count = … }]` sur l'unité). À couple, un receveur de surface remplit, lanceur par lanceur, ceux d'une arme que porte le ravitailleur (navires compatibles : même arme), jusqu'à leur capacité ; la charge d'un lanceur passe d'un coup toutes les (masse des coups ÷ 8 kg/s) secondes (environ 30 t/h, valeur de jeu). Un navire sans carburant à prendre se ravitaille alors en munitions seules ; le ravitaillement finit quand carburant et munitions sont faits. Journal : « {0} a reçu {1} {2} de {3} ». L'IA envoie aussi à couple un navire dont un lanceur est vide d'une arme portée par un ravitailleur du camp.
 **Journal** : « {0} a reçu {1} t de carburant de {2} ».
-**Limites** : seul le carburant passe (pas de munitions ni de vivres) ; un poste par bord (deux receveurs à la fois, les autres en attente sur l'arrière) ; pas d'effet de l'état de la mer sur le transfert. Le ravitaillement s'arrête si l'un des deux est perdu ou si le receveur reçoit un ordre de route (y compris l'esquive automatique d'une torpille).
+**Limites** : ni vivres ni réserves des affûts et soutes (seuls les lanceurs sont remplis) ; un poste par bord (deux receveurs à la fois, les autres en attente sur l'arrière) ; pas d'effet de l'état de la mer sur le transfert. Le ravitaillement s'arrête si l'un des deux est perdu ou si le receveur reçoit un ordre de route (y compris l'esquive automatique d'une torpille).
 :::
 
 :::conseil
@@ -112,7 +113,7 @@ Un porte-avions qui a perdu la moitié de ses points de dommage ferme son pont, 
 
 ### 3.6.6 Limites
 
-- Pas de ravitaillement en munitions à la mer ; pas de ravitaillement au port.
+- Munitions à la mer : lanceurs seulement (pas les réserves ni les soutes) ; pas de ravitaillement au port.
 - Pas de ravitaillement en flèche (par l'arrière) ni par hélicoptère.
 - Les patrouilles n'ont ni écran anti-sous-marin ni zigzag.
 - Le vent sur le pont et l'orientation du navire pendant les opérations aériennes ne sont pas modélisés.

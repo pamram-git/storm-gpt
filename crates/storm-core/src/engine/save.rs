@@ -69,7 +69,10 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// Format 50 (lot M31d, points 26.22, 26.24 and 26.10): artillery setting up and shoot and scoot,
 /// timing references of the custom flight plans, escort jamming, refuelling points in the flight
 /// plans (a variant appended to the waypoint kinds); formats 49 and before are read with none.
-pub const SAVE_FORMAT: u32 = 50;
+/// Format 51 (registry 26.18, 26.35 (g)): the journal may hold `Command::DeclareChannel` and
+/// `Command::RetaskMission`, the engagement log `Event::Rearmed` (appended last). Same layout as
+/// format 50, which is read as it is.
+pub const SAVE_FORMAT: u32 = 51;
 /// Key frame period: 15 simulated minutes.
 pub const KEYFRAME_TICKS: u64 = 15 * 60 * 100;
 

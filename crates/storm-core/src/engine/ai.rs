@@ -54,6 +54,10 @@ pub struct Thought {
     /// Point 25.3 (lot M22): channels the side declares through the minefields it lays, at the
     /// headquarters (no delay), before the orders are sent; a channel of another side is dropped.
     pub channels: Vec<super::navalops::Channel>,
+    /// Registry 26.35 (g): the side's ground missions given a new kind and zone in place (a
+    /// formation changing role keeps its mission), at the headquarters (no delay), after the
+    /// missions are defined: (mission id, new kind). A change refused is dropped.
+    pub retask: Vec<(u32, super::missions::MissionKind)>,
 }
 
 /// An AI commander for one side.
@@ -543,6 +547,12 @@ impl<'a> SideView<'a> {
     pub fn known_mines(&self) -> Vec<(u32, f64, f64)> {
         self.e.naval_ops().mines.values().filter(|m| m.side != self.side && m.known & (1 << self.side) != 0).map(|m| (m.id, m.lat, m.lon)).collect()
     }
+    /// Registry 26.18: whether a mine the side knows is a moored one (its case floats under the
+    /// surface: swept faster than hunted).
+    pub fn mine_moored(&self, mine: u32) -> bool {
+        self.e.naval_ops().mines.get(&mine).is_some_and(|m| m.side == self.side || m.known & (1 << self.side) != 0)
+            && self.e.mine_settings().moored.contains_key(&mine)
+    }
     /// Mines that fired at the side's ships since `since`: (tick, lat, lon of the burst). Lot
     /// M30a (point 27.13): the point of the burst (it was the ship's position when the AI looked,
     /// possibly kilometres on); the ship's position for a log saved before the bursts were logged.
@@ -594,6 +604,16 @@ impl<'a> SideView<'a> {
     }
     /// Fuel cargo of an own replenishment ship (kg left), lot M12.
     pub fn ras_cargo(&self, id: UnitId) -> Option<f64> { self.unit(id)?; self.e.naval_ops().cargo.get(&id).copied().filter(|c| *c > 0.0) }
+    /// Registry 26.18: whether an own ship carries munitions for the others.
+    pub fn ras_supply(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.logistics().freight.get(&id).is_some_and(|f| f.values().any(|n| *n > 0)) }
+    /// Registry 26.18: whether an own ship has an empty launcher of a weapon that the own supply
+    /// ship `tanker` carries.
+    pub fn ras_wants_stores(&self, id: UnitId, tanker: UnitId) -> bool {
+        if self.unit(id).is_none() || self.unit(tanker).is_none() { return false; }
+        let Some(f) = self.e.logistics().freight.get(&tanker) else { return false };
+        self.e.world.resource::<super::weapons::Arsenals>().0.get(&id).is_some_and(|a| a.launchers.iter()
+            .any(|l| l.capacity > 0 && l.ready == 0 && l.reserve == 0 && l.loading.is_none() && f.get(&l.weapon).is_some_and(|n| *n > 0)))
+    }
     /// Whether an own ship is replenishing (on its way or alongside).
     pub fn replenishing(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.naval_ops().ras.contains_key(&id) }
     /// Ships replenishing from an own tanker.
@@ -820,6 +840,9 @@ impl Engine {
             }
             for c in th.channels {
                 if c.side == side { let _ = self.add_mine_channel(side, c.points, c.width, c.known); }
+            }
+            for (id, kind) in th.retask {
+                if self.missions().get(&id).is_some_and(|m| m.side == side) && self.ai_mission(side, id) { let _ = self.retask_mission(id, kind); }
             }
             for id in th.cancel {
                 if self.missions().get(&id).is_some_and(|m| m.side == side) && self.ai_mission(side, id) { self.cancel_mission(id); }

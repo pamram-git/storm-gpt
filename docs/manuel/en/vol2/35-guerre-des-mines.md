@@ -122,10 +122,10 @@ A **channel** is a corridor through a side's fields: a polyline and a width. It 
 - no mine of the side is laid in its channel (scenario fields and minelaying on order);
 - a mine of the side does not explode under a unit that is in the channel **if that unit's side knows the channel**. The laying side always knows it; other sides only if they are in `known_by`.
 **Values**: width 50 to 5,000 m; the AI opens 600 m channels (game value).
-**Setting**: scenario file; no editing in the interface.
+**Setting**: scenario file, or in play (registry 26.18): right-click on the map, “Channel: start here”, then right-click at the end point, “Channel: end here” and a width (0.5, 1 or 2 km). The channel is declared for your side only, by the headquarters, without delay; “Cancel the channel” drops the start point. The channels your side knows are drawn dashed on the map with their width.
 **AI**: opens a channel in its defensive fields, along the route of its own ships.
 **Log**: for the AI, “A channel {0} m wide is left through the field of {2}, bearing {1}° (the side's own sea route).”
-**Limits**: a side that does not know the channel remains exposed to mines near its edges; nothing marks the channel on the map. Mines laid before a channel is declared are not removed.
+**Limits**: a side that does not know the channel remains exposed to mines near its edges; a channel declared in play has two points only (declare several in a row for a broken line) and cannot be removed. Mines laid before a channel is declared are not removed.
 :::
 
 ### 3.5.6 Finding and neutralising: mine hunting
@@ -162,7 +162,7 @@ Game values.
 The mines concerned do not need to be known; only armed mines of other sides are swept.
 **Values**: speed 6 to 10 kt, half-width 100 m, 50 %/s (moored), 30 %/s (influence), depths ≤ 60 m. Game values.
 **Setting**: minehunter speed.
-**AI**: the AI hunts rather than sweeps (it brings its minehunters in at 2.5 m/s, below the hunting speed).
+**AI**: the AI hunts ground mines (it brings its minehunters in at 2.5 m/s, below the hunting speed); a known moored mine is swept (registry 26.18): the minehunter runs over it at about 8 kt, 1 km beyond it each way, until its cable is cut.
 **Log**: “{0} neutralises a mine”.
 **Limits**: above 6 kt, the minehunter no longer searches or neutralises; it remains exposed to mines whose influence it triggers itself (its actuation radius grows with speed). No separate acoustic or magnetic sweep, no minesweeper without sonar.
 :::
@@ -175,7 +175,7 @@ The mines concerned do not need to be known; only armed mines of other sides are
 
 :::fiche Side-scan sonar survey
 **Trigger**: an unmanned vehicle (or any unit) carrying a side-scan sonar, **dived** and moving.
-**What the unit does**: the sonar images the bottom on both sides. Each time a ground mine of another side, still unknown, passes abeam (ahead at the previous second, abeam or astern now), a random draw decides whether it is seen. A mine seen is known to the whole side, like a mine found by a minehunter, which can then neutralise it.
+**What the unit does**: the sonar images the bottom on both sides. Each time a mine of another side, still unknown, passes abeam (ahead at the previous second, abeam or astern now), a random draw decides whether it is seen. A mine seen is known to the whole side, like a mine found by a minehunter, which can then neutralise it.
 **Values**:
 
 | Quantity | High-frequency sonar | Low-frequency sonar |
@@ -185,6 +185,7 @@ The mines concerned do not need to be known; only armed mines of other sides are
 | Default carriers | vehicles less than 0.5 m in diameter | vehicles of 0.5 m and more |
 
 - **Gap under the vehicle**: nothing is seen at a lateral distance less than the sonar's height above the bottom (height = bottom depth at the mine − vehicle depth).
+- **Moored mines** (registry 24.38): seen the same way, the height being that of the sonar above the case (case depth − vehicle depth); a case higher than the vehicle is not seen (beams look downwards, estimate).
 - **Beyond the range**: nothing.
 - **Resolution**: an object must cover at least three resolution cells along the track; the cell grows with distance. A mine is taken to be a 1.5 m object (estimate): the high-frequency sonar resolves it over its whole range, the low-frequency sonar loses it beyond about 70 m slant distance.
 - **Swath edge**: over the outer 20 % of the range, the probability falls to half at the edge.
@@ -194,7 +195,7 @@ Game values and estimates.
 **Setting**: depth and route of the vehicle. There is no “survey” order: draw parallel routes above the zone.
 **AI**: the AI does not send side-scan sonar vehicles to clear mines (they do not neutralise): only its minehunters (3.7).
 **Log**: “{0} detects a mine with its side-scan sonar”.
-**Limits**: moored mines are not seen (left to the minehunters). The bottom is always treated as sand for lack of data on seabed type: muddy, gravel or rocky bottoms (provided for by the model, 80 %, 70 % and 45 % respectively) are not yet used. A vehicle on the surface surveys nothing. A vehicle does not neutralise the mines it finds.
+**Limits**: the bottom is always treated as sand for lack of data on seabed type: muddy, gravel or rocky bottoms (provided for by the model, 80 %, 70 % and 45 % respectively) are not yet used. A vehicle on the surface surveys nothing. A vehicle does not neutralise the mines it finds.
 :::
 
 :::conseil
@@ -213,4 +214,4 @@ A ship that strikes a mine reveals that there is a field. The side hit does not 
 - No separate neutralisation vehicles (the neutralisation time sums up the operation).
 - No false alarms and no mine-like objects on the bottom.
 - The nature of the bottom is not yet used (sand everywhere); bottom depth comes from a 0.25° grid.
-- The counter, mooring and own-side risk options and the channels cannot be edited in the interface.
+- The counter, mooring and own-side risk options cannot be edited in the interface; channels can be declared in play (two points each).

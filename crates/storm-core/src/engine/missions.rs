@@ -647,6 +647,26 @@ impl Engine {
         true
     }
 
+    /// Registry 26.35 (g): an active or waiting ground mission (attack, defence, delay) takes a
+    /// new ground kind and zone in place: same id and units, legs started again (the units are
+    /// sent to the new zone), polygon zone dropped, name code changed ("ATK-12" → "DEF-12").
+    pub fn retask_mission(&mut self, id: u32, kind: MissionKind) -> Result<(), String> {
+        let ground = |k: &MissionKind| matches!(k, MissionKind::GroundAttack { .. } | MissionKind::GroundDefend { .. } | MissionKind::GroundDelay { .. });
+        if !ground(&kind) { return Err("retask: a ground kind only".into()); }
+        let t = self.tick();
+        {
+            let mut p = self.world.resource_mut::<Plans>();
+            let m = p.missions.get_mut(&id).ok_or_else(|| format!("retask: no mission {id}"))?;
+            if !matches!(m.state, MissionState::Active | MissionState::Waiting) || !ground(&m.kind) { return Err(format!("retask: mission {id} is not an open ground mission")); }
+            let old = m.kind.code();
+            if let Some(rest) = m.name.strip_prefix(old).and_then(|r| r.strip_prefix('-')) { m.name = format!("{}-{rest}", kind.code()); }
+            m.kind = kind;
+            for l in m.legs.values_mut() { l.stage = 0; l.since = t; }
+        }
+        self.world.resource_mut::<super::shapes::Shapes>().missions.remove(&id);
+        Ok(())
+    }
+
     pub fn missions(&self) -> &BTreeMap<u32, MissionRec> { &self.world.resource::<Plans>().missions }
     pub fn objectives(&self) -> &[Objective] { &self.world.resource::<Plans>().objectives }
     pub fn phase(&self, side: u8) -> u32 { self.world.resource::<Plans>().phase(side) }
