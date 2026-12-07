@@ -403,9 +403,9 @@ try {
     }
 
     if (Test-Path $Base) {
-      Step 'Démonstration (storm demo, 2000 unités, 30 min, environ 5 min de calcul)'
-      $out = & (Join-Path $bin 'storm.exe') demo $Base 2000 30
-      $out | Write-Host
+      Step 'Démonstration (storm demo, 2000 unités : 30 min simulées trois fois, continu, sauvegarde et reprise, rejeu ; progression affichée)'
+      & (Join-Path $bin 'storm.exe') demo $Base 2000 30 | Tee-Object -Variable demoOut | Out-Host
+      $out = $demoOut
       $text = $out -join "`n"
       if ($text -match "fingerprint $DemoHash" -and $text -match 'identical bit for bit') {
         Write-Host "Démonstration : empreinte attendue ($DemoHash), continu = reprise = replay" -ForegroundColor Green
