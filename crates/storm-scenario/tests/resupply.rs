@@ -42,8 +42,12 @@ base = "Front"
 {extra}"#)
 }
 
+/// GBU-38 rounds in a base's stock (the only munition of these scenarios; the fuel the stock also
+/// holds, in kg under `FUEL_ITEM`, is left out).
 fn gbu38(e: &storm_core::engine::Engine, base: &str) -> u32 {
-    e.airbases().stocks.iter().find(|s| s.name == base).map(|s| s.items.values().sum()).unwrap_or(0)
+    use storm_core::engine::damage::FUEL_ITEM;
+    e.airbases().stocks.iter().find(|s| s.name == base)
+        .map(|s| s.items.iter().filter(|(w, _)| **w != FUEL_ITEM).map(|(_, n)| *n).sum()).unwrap_or(0)
 }
 
 const ONE_WAY: &str = r#"[[mission]]
