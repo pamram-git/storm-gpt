@@ -225,6 +225,8 @@ fn doctrine_files_parse_and_differ() {
     assert!(n.artillery_support && n.artillery_preparation && n.artillery_counter_battery);
     assert!(r.artillery_support && r.artillery_preparation && r.artillery_counter_battery);
     assert!(r.artillery_prep_min > n.artillery_prep_min && r.artillery_support_km > n.artillery_support_km);
+    // Lot M31d: shoot and scoot in the NATO doctrine only.
+    assert!(n.artillery_shoot_scoot && !r.artillery_shoot_scoot);
     // Lot M27: the manoeuvre on in both; NATO falls back sooner, Russia outflanks wider.
     assert!(n.maneuver_outflank && n.maneuver_reserve && n.maneuver_phases && r.maneuver_outflank && r.maneuver_reserve && r.maneuver_phases);
     assert!(n.maneuver_withdraw_ratio > r.maneuver_withdraw_ratio && r.maneuver_withdraw_ratio > 0.0 && r.maneuver_flank_km > n.maneuver_flank_km);

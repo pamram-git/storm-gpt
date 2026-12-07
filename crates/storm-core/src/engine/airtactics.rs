@@ -460,6 +460,15 @@ impl Engine {
         th
     }
 
+    /// Lot M31d (point 26.10): the contact of a known air defence of the side's picture (reach plus
+    /// `THREAT_MARGIN`, as the emission control by threat) that covers one of the points, if any.
+    pub(crate) fn known_air_defence(&self, side: u8, pts: &[(f64, f64)]) -> Option<u32> {
+        if pts.is_empty() { return None; }
+        let types = self.type_threats();
+        let th = self.side_threats(side, &types);
+        th.bubbles.iter().find(|b| pts.iter().any(|&(la, lo)| super::motion::distance(b.lat, b.lon, la, lo) <= b.r + THREAT_MARGIN)).map(|b| b.contact)
+    }
+
     /// Whether an aircraft needs its radar for its task (H): combat air patrol, standing patrol,
     /// reconnaissance, airborne early warning.
     fn needs_radar(&self, u: &Unit) -> bool {

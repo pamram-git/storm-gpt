@@ -208,6 +208,19 @@ impl Commander for Brain {
                 th.orders.push(storm_core::engine::Command::SetAirTactic { side: self.side, unit: None, tactic: k as u8, on: Some(on) });
                 th.decisions.push((Level::Theatre, msg("ai.air_tactic_off", &[&format!("~air.tactic.{}", at::NAMES[k])])));
             }
+            // Lot M31d (point 26.22): shoot and scoot of the artillery, when the doctrine sets it
+            // otherwise than the engine (a setting already made for the side wins), for a side
+            // that has field or rocket artillery.
+            if !view.fire_units().is_empty() {
+                let on = tu.d.artillery_shoot_scoot;
+                let code = view.shoot_scoot_code();
+                if code != 0 {
+                    if (code == 1) != on { th.decisions.push((Level::Theatre, msg("ai.scenario_setting", &[&"~ai.shoot_scoot_name"]))); }
+                } else if on != storm_core::engine::emplace::DEFAULT {
+                    th.orders.push(storm_core::engine::Command::SetShootScoot { side: self.side, unit: None, on: Some(on) });
+                    th.decisions.push((Level::Theatre, msg(if on { "ai.shoot_scoot_on" } else { "ai.shoot_scoot_off" }, &[])));
+                }
+            }
             // Point 7.4 (IA2.4): air logistics the doctrine sets otherwise than the engine.
             use storm_core::engine::airlog as al;
             for (k, on) in tu.d.air_logistics().into_iter().enumerate() {
@@ -355,7 +368,8 @@ fn radar_comm_jammers(view: &SideView, th: &mut Thought) {
     let own = view.own();
     for u in &own {
         if !view.reachable(u.id) { continue; }
-        if let Some(on) = view.radar_jammer(u.id) {
+        // Lot M31d (point 26.10): a jammer run by its escort mission is left to it.
+        if let Some(on) = view.radar_jammer(u.id).filter(|_| !view.escort_jamming(u.id)) {
             let threat = contacts.iter().any(|c| c.domain & (AIR | SURFACE) != 0 && distance(u.lat, u.lon, c.lat, c.lon) <= RADAR_JAM_REACH);
             if threat != on {
                 th.orders.push(Command::SetJammer { unit: u.id, kind: storm_core::engine::JAM_RADAR, on: threat });

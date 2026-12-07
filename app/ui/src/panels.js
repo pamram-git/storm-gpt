@@ -411,9 +411,12 @@ function AirLogEdit({ m }) {
  *  insert, delete) and back to the plan the engine generates. */
 const FP_THROTTLE = ['loiter', 'cruise', 'mil', 'ab'];
 let FP_EDITING = null;
-function FlightPlanEdit({ m }) {
+function FlightPlanEdit({ m, all }) {
   const p = m.fplan;
   const [msg, setMsg] = useState('');
+  // Lot M31d (point 26.24 b): tanker missions a refuelling point may name.
+  const tankers = (all || []).filter((x) => x.kind === 'mk.tanker' && (x.state === 'active' || x.state === 'waiting'));
+  const [tk, setTk] = useState(null);
   const [editing, setEditing] = useState(FP_EDITING);
   useEffect(() => {
     if (!tauri) return undefined;
@@ -430,7 +433,7 @@ function FlightPlanEdit({ m }) {
     <tbody>${p.wps.map((w, i) => {
       const last = w.kind === 'return';
       const dis = !p.editable || last;
-      return html`<tr class=${w.movable ? 'mv' : ''}><td>${i}</td><td>${t(`fp.k.${w.kind}`)}</td>
+      return html`<tr class=${w.movable ? 'mv' : ''}><td>${i}</td><td>${t(`fp.k.${w.kind}`)}${w.tanker ? html`<br /><small>${w.tanker[1]}</small>` : ''}</td>
         <td class="pos">${w.lat != null ? `${w.lat.toFixed(2)} ${w.lon.toFixed(2)}` : '—'}</td>
         <td>${last ? '—' : html`<input type="number" min="0" max="25000" step="100" disabled=${dis} placeholder=${t('fp.keep')} value=${w.alt == null ? '' : Math.round(w.alt)}
           onChange=${(e) => setLeg(w, i, e.target.value === '' ? null : Number(e.target.value), (w.speed || 0) * KT)} />`}</td>
@@ -441,9 +444,25 @@ function FlightPlanEdit({ m }) {
         <td class="leg">${w.leg_km != null && !last ? `${Math.round(w.leg_km)} km · ${fmtLate(Math.round((w.leg_s || 0) * 100))}` : '—'}</td></tr>`;
     })}</tbody></table>
     <div class="row"><span class="hint">${t('fp.total', fmtLate(Math.round(total * 100)))}</span></div>
+    ${p.timing ? (() => {
+      // Lot M31d (point 26.24 a): the time on target the edits keep, or by how much it moved.
+      const [planned, ref] = p.timing, shift = planned - ref;
+      return Math.abs(shift) <= 30
+        ? html`<div class="row"><span class="hint">${t('fp.timing_ok', fmtLate(Math.round(ref * 100)))}</span></div>`
+        : html`<div class="row"><span class="warn">${t('fp.timing_off', `${shift > 0 ? '+' : '−'}${fmtLate(Math.round(Math.abs(shift) * 100))}`, fmtLate(Math.round(planned * 100)), fmtLate(Math.round(ref * 100)))}</span></div>`;
+    })() : ''}
     ${p.editable ? html`<div class="row"><span class="seg"><button class=${on ? 'on' : ''} onClick=${toggle}>${t(on ? 'fp.edit_stop' : 'fp.edit_map')}</button>
       <button disabled=${!p.custom} onClick=${() => send({ op: 'reset' })}>${t('fp.reset')}</button></span></div>
-      <div class="row"><span class="hint">${t(on ? 'fp.edit_hint' : 'fp.hint')}</span></div>` : html`<div class="row"><span class="hint">${t('fp.escort')}</span></div>`}
+      <div class="row"><span class="hint">${t(on ? 'fp.edit_hint' : 'fp.hint')} ${t('fp.timing_hint')}</span></div>
+      ${p.refuel_at != null ? html`<div class="row">${tankers.length
+        ? html`<span class="cut"><button onClick=${() => send({ op: 'refuel', at: p.refuel_at, tanker: tk ?? tankers[0].id })}>${t('fp.refuel_add')}</button></span>
+          <span class="k">${t('fp.refuel_on')}</span><select value=${tk ?? tankers[0].id} onChange=${(e) => setTk(Number(e.target.value))}>${tankers.map((x) => html`<option value=${x.id}>${x.name}</option>`)}</select>`
+        : html`<span class="hint">${t('fp.refuel_none')}</span>`}</div>
+        ${tankers.length ? html`<div class="row"><span class="hint">${t('fp.refuel_hint')}</span></div>` : ''}` : ''}`
+    : html`<div class="row"><span class="hint">${t('fp.escort')}</span></div>`}
+    ${m.escort_jam != null ? html`<div class="row"><label title=${t('fp.escort_jam_hint')}><input type="checkbox" checked=${m.escort_jam}
+        onChange=${(e) => invoke('sim_escort_jam', { seq: 0, id: m.id, on: e.target.checked }).then(() => setMsg(t('fp.applied', m.name))).catch((x) => setMsg(String(x)))} /> ${t('fp.escort_jam')}</label></div>
+      <div class="row"><span class="hint">${t('fp.escort_jam_hint')}</span></div>` : ''}
     ${msg ? html`<div class="row"><span class="hint">${msg}</span></div>` : ''}</div>`;
 }
 
@@ -647,7 +666,7 @@ function Missions() {
           ${live(m) && m.strike && sel.some((id) => (v.launchers || []).includes(id)) ? html`<div class="row"><span class="hint">${t('sp.sel_launchers', sel.filter((id) => (v.launchers || []).includes(id)).length)}</span></div>` : ''}
           ${live(m) && m.plan && (m.strike || AIR_MK.test(m.kind)) ? html`<${StrikePlanEdit} key=${`sp${m.id}`} m=${m} v=${v} />` : ''}
           ${live(m) && m.airlog ? html`<${AirLogEdit} key=${`al${m.id}`} m=${m} />` : ''}
-          ${live(m) && m.fplan ? html`<${FlightPlanEdit} key=${`fp${m.id}`} m=${m} />` : ''}
+          ${live(m) && m.fplan ? html`<${FlightPlanEdit} key=${`fp${m.id}`} m=${m} all=${v.missions} />` : ''}
           ${live(m) ? html`<${LinkEdit} key=${`lk${m.id}`} m=${m} all=${v.missions} groups=${v.groups} />` : ''}
         </div>` : ''}</div>`)
       : html`<div class="empty">${t('mission.none')}</div>`}
@@ -741,6 +760,15 @@ function Doctrine() {
       <select value=${['inherit', 'on', 'off'][c]} onChange=${(e) => setSub(e.target.value)}>
         <option value="inherit">${t('tac.default_on')}</option><option value="on">${t('tac.on')}</option><option value="off">${t('tac.off')}</option></select></label>`;
   };
+  // Lot M31d (point 26.22): shoot and scoot of the side's artillery (default: off); a unit's own
+  // setting (unit card) wins.
+  const setScoot = (on) => invoke('sim_shoot_scoot', { seq: 0, scope: 'side', id: 0, on }).catch((e) => report('doctrine', e));
+  const scootrow = () => {
+    const c = v.shoot_scoot || 0;
+    return html`<label class=${c ? 'own' : ''} title=${t('art.scoot_hint')}><span>${t('art.scoot')}</span>
+      <select value=${['inherit', 'on', 'off'][c]} onChange=${(e) => setScoot(e.target.value)}>
+        <option value="inherit">${t('al.default_off')}</option><option value="on">${t('tac.on')}</option><option value="off">${t('tac.off')}</option></select></label>`;
+  };
   // Point 26.12: air logistics of the side (default: loadout and refuelling on, relief off); a
   // mission's own setting (Missions window) wins.
   const setAl = (option, on) => invoke('sim_air_logistics', { seq: 0, scope: 'side', id: 0, option, on }).catch((e) => report('doctrine', e));
@@ -767,6 +795,8 @@ function Doctrine() {
     <div class="ddom">${AIR_TACTICS.map(tacrow)}</div>
     <div class="lab sect">${t('sub.title')}</div>
     <div class="ddom">${subrow()}</div>
+    <div class="lab sect">${t('art.title')}</div>
+    <div class="ddom">${scootrow()}</div>
     <div class="lab sect">${t('al.title')}</div>
     <div class="note">${t('al.note')}</div>
     <div class="ddom">${AIR_LOG.map(alrow)}</div>
@@ -1320,6 +1350,14 @@ function Plan() {
       }
       if (f.depart >= t0 && f.depart <= t1) out.push(html`<line class="pl-dep" x1=${x(f.depart)} x2=${x(f.depart)} y1=${yy - 6} y2=${yy + 6} />`);
     });
+    // Lot M31d (point 26.24 b): refuellings planned in the flight plans (square, dashed): this
+    // mission's on its first lane, a tanker mission's receivers to come on its first tanker's lane.
+    for (const pr of [...(m.planned_rdv || []).map((x) => ({ ...x, tip: t('pl.rdv_planned', x.name, x.tanker_name, fmtHm(x.at)) })),
+      ...(m.planned_in || []).map((x) => ({ ...x, tip: t('pl.rdv_planned_in', x.name, fmtHm(x.at)) }))]) {
+      if (pr.at == null || pr.at < t0 || pr.at > t1) continue;
+      const yy = lane(0);
+      out.push(html`<g class="pl-rdvp"><title>${pr.tip}</title><rect x=${x(pr.at) - 4} y=${yy - 4} width="8" height="8" /></g>`);
+    }
     if (m.launches.length) {
       const yy = lane(tankers.length || m.flights.length);
       lab.push(html`<text class="pl-lane" x=${PL_LABEL - 8} y=${yy + 4} text-anchor="end">${t('pl.launchers')} · ${new Set(m.launches.map((l) => l.unit)).size}</text>`);
@@ -1349,7 +1387,7 @@ function Plan() {
     return html`<path class="pl-chain" marker-end="url(#plArrow)" d=${`M${xa} ${ya} C${xa + 30} ${mid} ${xb - 30} ${mid} ${xb} ${yb}`}><title>${a.m.name} → ${r.m.name} (${t(`link.on.${r.m.after_on}`)})</title></path>`;
   });
   const drawn = rows.map(rowSvg);
-  const legend = [['pl-lg wait', 'pl.waiting'], ['pl-lg ground', 'pl.lg.ground'], ['pl-lg transit', 'pl.lg.transit'], ['pl-lg tot', 'pl.lg.tot'], ['pl-lg back', 'pl.lg.back'], ['pl-lg station', 'pl.lg.station'], ['pl-lg rdv', 'pl.lg.rdv'], ['pl-lg fire', 'pl.lg.fire'], ['pl-lg chain', 'pl.lg.chain'], ['pl-lg late', 'pl.lg.late'], ['pl-lg conflict', 'pl.lg.conflict']];
+  const legend = [['pl-lg wait', 'pl.waiting'], ['pl-lg ground', 'pl.lg.ground'], ['pl-lg transit', 'pl.lg.transit'], ['pl-lg tot', 'pl.lg.tot'], ['pl-lg back', 'pl.lg.back'], ['pl-lg station', 'pl.lg.station'], ['pl-lg rdv', 'pl.lg.rdv'], ['pl-lg rdvp', 'pl.lg.rdv_plan'], ['pl-lg fire', 'pl.lg.fire'], ['pl-lg chain', 'pl.lg.chain'], ['pl-lg late', 'pl.lg.late'], ['pl-lg conflict', 'pl.lg.conflict']];
   return html`<div class="pane" id="plan" ref=${box}>
     <div class="hd"><b>${t('panel.plan')}</b><span>${ST.ui.ares ? t('pl.ares') : t('pl.own')} · ${fmtDtg(now)}</span></div>
     <div class="tools"><span class="lab">${t('pl.span')}</span><span class="seg">${PL_SPANS.map((s) => html`<button class=${span === s ? 'on' : ''} onClick=${() => setSpan(s)}>${s} h</button>`)}</span>
@@ -1377,6 +1415,8 @@ function Plan() {
       ${v.conflicts.length ? v.conflicts.map((c) => html`<div class="plc">${t('pl.conflict', c.name, mname(c.a), mname(c.b), fmtHm(c.from), fmtHm(c.to))}</div>`) : html`<div class="hint">${t('pl.no_conflict')}</div>`}
       ${(() => { const rv = v.missions.flatMap((m) => (m.rendezvous || []).map((r) => ({ ...r, m: m.name }))); return html`<div class="lab">${t('pl.rdv_title')}</div>
         ${rv.length ? rv.map((r) => html`<div class="plc rdv">${t(r.contact ? 'pl.rdv_contact' : 'pl.rdv_go', r.name, r.mission || '—', fmtHm(r.since), fmtHm(r.meet))} · ${r.tanker_name} (${r.m})</div>`) : html`<div class="hint">${t('pl.rdv_none')}</div>`}`; })()}
+      ${(() => { const pv = v.missions.flatMap((m) => m.planned_rdv || []); return pv.length ? html`<div class="lab">${t('pl.rdv_planned_title')}</div>
+        ${pv.map((r) => html`<div class="plc rdv">${t('pl.rdv_planned', r.name, r.tanker_name, fmtHm(r.at))}</div>`)}` : ''; })()}
     </div></div>`;
 }
 
@@ -2486,6 +2526,7 @@ function Editor() {
           ${sel('ed.kind', m.kind, MIS_KINDS.map((k) => [k, t(`ed.mis_${k}`)]), (v) => change((x) => { x.mission[i].kind = v; }))}
           ${m.kind === 'ravitaillement' ? resupplyRows(m, i) : m.kind !== 'escorte' ? zoneBtns(`mission:${i}:zone`, m.zone) : sel('ed.lead', m.lead || '', [['', '—'], ...others], (v) => change((x) => { x.mission[i].lead = v; }))}
           ${m.kind !== 'escorte' && m.kind !== 'ravitaillement' ? radius(circleOf(m.zone), (v) => change((x) => { x.mission[i].zone.radius_km = v || 1; })) : null}
+          ${m.kind === 'escorte' ? html`<label class="ck" title=${t('fp.escort_jam_hint')}><input type="checkbox" checked=${!!m.escort_jam} onChange=${(e) => change((x) => { if (e.target.checked) x.mission[i].escort_jam = true; else delete x.mission[i].escort_jam; })} /> ${t('fp.escort_jam')}</label>` : null}
           ${MIS_AIR.includes(m.kind) ? nbr('ed.alt', m.alt, (v) => change((x) => { x.mission[i].alt = v; }), 100) : null}
           ${m.kind === 'frappe' ? html`<span class="f wide" title=${t('ed.strike_domains_hint')}><span>${t('ed.domains')}</span><span class="row">${DOMS.map((k) => html`<label class="ck"><input type="checkbox" checked=${(m.domains || []).includes(k)} onChange=${(e) => change((x) => { const l = new Set(x.mission[i].domains || []); if (e.target.checked) l.add(k); else l.delete(k); x.mission[i].domains = [...l]; })} />${t(`ed.dom_${k}`)}</label>`)}</span></span>` : null}
           ${MIS_AIR.includes(m.kind) || m.kind === 'reconnaissance' || (m.waypoints || []).length ? edWaypoints(m, i, change, pick) : null}
@@ -3243,6 +3284,14 @@ async function refreshCard() {
         // Point 27.8: off for this boat (a depth order switches it off): how to switch it back.
         + (u.sub_reflex_own === 2 ? `<div class="small">${esc(t('sub.off_unit_hint'))}</div>` : '');
     }
+    // Lot M31d (point 26.22): field or rocket artillery: set up or not, shoot and scoot (in force, own setting).
+    if (own && u.arty != null) {
+      const opts = (code) => [['inherit', 'doc.inherit', 0], ['on', 'tac.on', 1], ['off', 'tac.off', 2]]
+        .map(([k, l, c]) => `<option value="${k}" ${code === c ? 'selected' : ''}>${t(l)}</option>`).join('');
+      const st = u.arty === 'setup' && u.arty_until != null ? t('art.setup', fmtHm(u.arty_until)) : t(`art.${u.arty === 'ready' ? 'ready' : u.arty}`);
+      roe += `<div class="lab">${t('art.title')} · ${esc(st)}</div><div class="domroe airtac"><label class="${u.scoot_own ? 'own' : ''}" title="${esc(t('art.scoot_hint'))}"><span>${t('art.scoot')}</span><b>${t(u.scoot ? 'tac.is_on' : 'tac.is_off')}</b>`
+        + `<select data-scoot="1" aria-label="${t('art.scoot')}">${opts(u.scoot_own)}</select></label></div>`;
+    }
     if (u.formation) row(t('card.formation'), `${esc(u.formation[1])} <button class="mini" data-selform="${u.formation[0]}">${t('btn.select')}</button>`);
     // Lot P9.3: the rest of the doctrine in force (mission, reflexes, automatic return).
     if (u.mission) row(t('card.mission'), esc(u.mission[1]));
@@ -3869,6 +3918,11 @@ function startCard() {
   });
   card.addEventListener('change', (ev) => {
     const r = ev.target;
+    if (r.matches('select[data-scoot]')) {
+      const id = ST.ui.selected[0];
+      if (id != null) invoke('sim_shoot_scoot', { seq: 0, scope: 'unit', id, on: r.value }).then(() => refreshCard()).catch((e) => report('tactics', e));
+      return;
+    }
     if (r.matches('select[data-subreflex]')) {
       const id = ST.ui.selected[0];
       if (id != null) invoke('sim_sub_reflex', { seq: 0, scope: 'unit', id, on: r.value }).then(() => refreshCard()).catch((e) => report('tactics', e));

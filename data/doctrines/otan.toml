@@ -100,6 +100,11 @@ artillery_preparation = true
 artillery_prep_min = 10.0
 # Counter-battery on the enemy artillery located and identified (a priority of NATO fire support).
 artillery_counter_battery = true
+# Lot M31d (point 26.22, H to be validated by P): shoot and scoot. After each fire mission a battery
+# leaves its position for another 0.5 to 2 km away (survivability moves of the self-propelled
+# howitzers and rocket launchers under the threat of counter-battery radars, NATO practice with
+# M270/HIMARS, PzH 2000, CAESAR, Archer).
+artillery_shoot_scoot = true
 # Lot M25 (point 7.9, validated by P on 05/12/2026): an attack under way is kept while its force ratio
 # stays above this share of attack_ratio; an offensive is called off sooner (methodical).
 attack_hold_share = 0.6

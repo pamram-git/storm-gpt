@@ -145,6 +145,10 @@ pub struct DoctrineParams {
     /// Counter-battery on the enemy artillery the side has identified.
     #[serde(default = "yes")]
     pub artillery_counter_battery: bool,
+    /// Lot M31d (point 26.22): shoot and scoot of the side's field and rocket artillery (the
+    /// engine's `emplace`): after each fire mission a battery leaves its position for another.
+    #[serde(default)]
+    pub artillery_shoot_scoot: bool,
     /// Lot M25 (point 7.9): an offensive under way is kept while its force ratio stays above
     /// this share of `attack_ratio` (H); below it the attack is called off.
     #[serde(default = "hold_share")]

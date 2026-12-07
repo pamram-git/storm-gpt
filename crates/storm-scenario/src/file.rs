@@ -767,6 +767,10 @@ pub struct MissionFileSpec {
     /// target (centre of the zone) and the return are the engine's.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub waypoints: Vec<WaypointFileSpec>,
+    /// Lot M31d (point 26.10): an escort's aircraft jam for their package inside the known air
+    /// defences (`brouillage` accepted).
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "brouillage")]
+    pub escort_jam: Option<bool>,
 }
 
 /// A waypoint of a flight plan (point 7.12): position (degrees), kind ("transit" by default,
@@ -1749,6 +1753,10 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             e.define_mission(id, side, &m.name, kind).map_err(|x| ctx(&what, x))?;
             if let Some(p) = m.zone.as_ref().and_then(|z| z.poly()) { e.set_mission_polygon(id, p); }
             if !m.waypoints.is_empty() { let p = scenario_flight_plan(&kind, &m.waypoints, &what)?; e.set_flight_plan(id, p).map_err(|x| ctx(&what, x))?; }
+            if let Some(on) = m.escort_jam {
+                if !matches!(kind, MissionKind::Escort { .. }) { return Err(format!("{what}: escort_jam is for escort missions")); }
+                if on { e.set_escort_jam(id, true); }
+            }
             ids.insert(m.name.as_str(), id);
             linked.push((id, m));
             // Point 7.4 (IA2.4): air logistics of the mission.

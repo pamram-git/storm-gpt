@@ -359,3 +359,23 @@ fn a_firing_point_located_by_radar_draws_counter_battery_fire_without_identifica
     assert!(blind.e.picture(1).track_of(UnitId(50)).is_none());
     assert!(would_order(&blind, |_| {}).orders.is_empty());
 }
+
+// ---- Lot M31d (point 26.22): shoot and scoot from the doctrine ----
+
+#[test]
+fn the_nato_doctrine_switches_shoot_and_scoot_on_for_a_side_with_artillery() {
+    for (doctrine, on) in [(Doctrine::Nato, true), (Doctrine::Russia, false)] {
+        let mut w = World::new(31);
+        w.battery(1, 1, 55.0, 20.0);
+        w.ai(doctrine);
+        w.run_s(5);
+        assert_eq!(w.e.shoot_scoot_on(UnitId(1)), on, "{doctrine:?}\n{}", w.log());
+        assert_eq!(w.has("@ai.shoot_scoot_on"), on);
+    }
+    // Without artillery, nothing is set (the fingerprints of such scenarios stay).
+    let mut w = World::new(31);
+    w.unit(2, 1, 5, 55.0, 20.0);
+    w.ai(Doctrine::Nato);
+    w.run_s(5);
+    assert!(w.e.emplacement().is_empty());
+}

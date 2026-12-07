@@ -1504,6 +1504,12 @@ pub struct UnitCard {
     /// inherit, 1 on, 2 off).
     sub_reflex: Option<bool>,
     sub_reflex_own: u8,
+    /// Lot M31d (point 26.22): field or rocket artillery: its state ("ready", "moving", "setup",
+    /// "scooting"), set up at (tick), shoot and scoot in force and its own setting (0 inherit, 1 on, 2 off).
+    arty: Option<String>,
+    arty_until: Option<u64>,
+    scoot: Option<bool>,
+    scoot_own: u8,
     /// Lot P9.6 bis: damage of a combat vehicle.
     vdamage: Option<VehDamageView>,
     /// Point 7.7: the unit is commanded by the AI (delegation, allies).
@@ -2025,6 +2031,10 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         air_tactics_own: e.air_tactics().units.get(&u.id).copied().unwrap_or_default(),
                         sub_reflex: e.manned_sub(u.id).then(|| e.sub_reflex_on(u.id)),
                         sub_reflex_own: e.sub_reflex().units.get(&u.id).copied().unwrap_or_default(),
+                        arty: e.setup_time(u.id).map(|_| { use storm_core::engine::emplace::Emp; match e.emplacement_of(u.id) { None => "ready", Some(Emp::Moving) => "moving", Some(Emp::SettingUp(_)) => "setup", Some(Emp::Scooting { .. }) => "scooting" }.to_string() }),
+                        arty_until: match e.emplacement_of(u.id) { Some(storm_core::engine::emplace::Emp::SettingUp(t)) => Some(t.0), _ => None },
+                        scoot: e.setup_time(u.id).map(|_| e.shoot_scoot_on(u.id)),
+                        scoot_own: e.emplacement().units.get(&u.id).copied().unwrap_or_default(),
                         mission: e.mission_of(u.id).and_then(|m| e.missions().get(&m).map(|x| (m, crate::names::tx(&x.name)))),
                         emcon_want: e.emcon_want_label(u.id), emcon_from: e.emcon_wanted(u.id).map(|(l, _)| level_words(e, l)),
                         reflexes: e.reflexes_on(u.side), auto_rtb: matches!(u.motion, Motion::Air(_)) && u.home.is_some(),
@@ -2871,7 +2881,9 @@ pub struct DoctrineView { side: String, side_dom: [u8; 4], side_emcon: Option<St
     /// Point 26.12: the side's air logistics (loadout, relief, aar, relief_pool): 0 default, 1 on, 2 off.
     air_logistics: [u8; 4],
     /// Point 26.14: the side's depth reflex of the submarines: 0 default (on), 1 on, 2 off.
-    sub_reflex: u8 }
+    sub_reflex: u8,
+    /// Lot M31d (point 26.22): the side's shoot and scoot: 0 default (off), 1 on, 2 off.
+    shoot_scoot: u8 }
 
 /// Rules of the player's side, of its active missions and of its formations (lot P9.5).
 #[tauri::command(async)]
@@ -2893,7 +2905,8 @@ pub fn sim_doctrine(sim: tauri::State<'_, Sim>) -> Result<DoctrineView, String> 
             let air_tactics = e.air_tactics().sides.get(&PLAYER_SIDE).copied().unwrap_or_default();
             let air_logistics = e.air_logistics().codes(PLAYER_SIDE, None);
             let sub_reflex = e.sub_reflex().sides.get(&PLAYER_SIDE).copied().unwrap_or_default();
-            DoctrineView { side: e.side_roe(PLAYER_SIDE).label().into(), side_dom: dr.sides.get(&PLAYER_SIDE).copied().unwrap_or_default(), side_emcon: le.sides.get(&PLAYER_SIDE).map(|x| x.label().into()), missions, formations, own, weapons, air_tactics, air_logistics, sub_reflex }
+            let shoot_scoot = e.emplacement().sides.get(&PLAYER_SIDE).copied().unwrap_or_default();
+            DoctrineView { side: e.side_roe(PLAYER_SIDE).label().into(), side_dom: dr.sides.get(&PLAYER_SIDE).copied().unwrap_or_default(), side_emcon: le.sides.get(&PLAYER_SIDE).map(|x| x.label().into()), missions, formations, own, weapons, air_tactics, air_logistics, sub_reflex, shoot_scoot }
         }
     })
 }
@@ -2936,6 +2949,23 @@ pub fn sim_sub_reflex(sim: tauri::State<'_, Sim>, seq: u32, scope: String, id: u
     let unit = match scope.as_str() { "side" => None, "unit" => Some(UnitId(id)), x => return Err(format!("unknown scope {x}")) };
     let on = match on.as_deref() { None | Some("inherit") => None, Some("on") => Some(true), Some("off") => Some(false), Some(x) => return Err(format!("unknown setting {x}")) };
     sim.send(Ctl::Order(seq, Command::SetSubReflex { side: PLAYER_SIDE, unit, on }))
+}
+
+/// Lot M31d (point 26.22): shoot and scoot of the player's side or of one of its artillery units:
+/// `scope` side or unit (`id` the unit), `on` "on", "off", or None/"inherit".
+#[tauri::command(async)]
+pub fn sim_shoot_scoot(sim: tauri::State<'_, Sim>, seq: u32, scope: String, id: u32, on: Option<String>) -> Result<(), String> {
+    let unit = match scope.as_str() { "side" => None, "unit" => Some(UnitId(id)), x => return Err(format!("unknown scope {x}")) };
+    let on = match on.as_deref() { None | Some("inherit") => None, Some("on") => Some(true), Some("off") => Some(false), Some(x) => return Err(format!("unknown setting {x}")) };
+    sim.send(Ctl::Order(seq, Command::SetShootScoot { side: PLAYER_SIDE, unit, on }))
+}
+
+/// Lot M31d (point 26.10): the jamming option of one of the player's escort missions.
+#[tauri::command(async)]
+pub fn sim_escort_jam(sim: tauri::State<'_, Sim>, seq: u32, id: u32, on: bool) -> Result<(), String> {
+    let ok = sim.inspect(move |e| e.missions().get(&id).is_some_and(|m| m.side == PLAYER_SIDE && matches!(m.kind, storm_core::engine::missions::MissionKind::Escort { .. })))?;
+    if !ok { return Err(t("link.err_none", &[])); }
+    sim.send(Ctl::Order(seq, Command::SetEscortJam { id, on }))
 }
 
 /// Air tactic of the player's side or of one of its aircraft (point 26.2): `scope` side or unit
@@ -3414,6 +3444,10 @@ pub struct SchedMission {
     /// rendezvous of their receivers, and its racetrack (length km between its station points, altitude m).
     tankers: Vec<SchedTanker>,
     rendezvous: Vec<SchedRdv>,
+    /// Lot M31d (point 26.24): refuellings planned in this mission's flight plan, and (tanker
+    /// mission) those planned with it by the side's other missions.
+    planned_rdv: Vec<SchedPlanned>,
+    planned_in: Vec<SchedPlanned>,
     track_km: Option<f64>,
     track_alt: Option<f64>,
 }
@@ -3423,6 +3457,10 @@ pub struct SchedTanker { unit: u32, name: String, on_station: bool, from: Option
 
 #[derive(serde::Serialize)]
 pub struct SchedRdv { receiver: u32, name: String, tanker: u32, tanker_name: String, mission: Option<String>, contact: bool, since: u64, meet: u64 }
+
+/// A refuelling planned in a flight plan: the receiving mission, the tanker mission, expected time.
+#[derive(serde::Serialize)]
+pub struct SchedPlanned { mission: u32, name: String, tanker: u32, tanker_name: String, at: Option<u64> }
 
 #[derive(serde::Serialize)]
 pub struct SchedFlight { flight: u16, units: Vec<u32>, names: Vec<String>, depart: Option<u64>, departed: bool, arrive: Option<u64>, back: Option<u64>, waiting: bool }
@@ -3466,6 +3504,8 @@ fn schedule_view(e: &Engine, names: &BTreeMap<u32, String>, god: bool) -> Schedu
                 tankers: tk.as_ref().map(|k| k.tankers.iter().map(|x| SchedTanker { unit: x.unit.0, name: nm(x.unit.0), on_station: x.on_station, from: x.from.map(|y| y.0), until: x.until.map(|y| y.0), offload_kg: x.offload }).collect()).unwrap_or_default(),
                 rendezvous: tk.as_ref().map(|k| k.rendezvous.iter().map(|r| SchedRdv { receiver: r.receiver.0, name: nm(r.receiver.0), tanker: r.tanker.0, tanker_name: nm(r.tanker.0),
                     mission: e.missions().get(&r.mission).map(|x| crate::names::tx(&x.name)), contact: r.contact, since: r.since.0, meet: r.meet.0 }).collect()).unwrap_or_default(),
+                planned_rdv: e.planned_refuels(m.id).into_iter().map(|r| planned_view(e, r)).collect(),
+                planned_in: if tk.is_some() { e.planned_receivers(m.id).into_iter().map(|r| planned_view(e, r)).collect() } else { Vec::new() },
                 track_km: tk.as_ref().and_then(|_| e.flight_plan(m.id)).and_then(|(p, _, _)| {
                     let s = p.stations();
                     (s.len() >= 2).then(|| s.windows(2).map(|w| storm_core::engine::motion::distance(p.wps[w[0]].lat, p.wps[w[0]].lon, p.wps[w[1]].lat, p.wps[w[1]].lon)).sum::<f64>() / 1000.0)
@@ -3486,6 +3526,11 @@ fn schedule_view(e: &Engine, names: &BTreeMap<u32, String>, god: bool) -> Schedu
         }
         ScheduleView { tick: e.tick().0, start: e.start(), missions, conflicts }
     }
+}
+
+fn planned_view(e: &Engine, r: storm_core::engine::flightplan::PlannedRefuel) -> SchedPlanned {
+    let nm = |id: u32| e.missions().get(&id).map(|x| crate::names::tx(&x.name)).unwrap_or_else(|| format!("#{id}"));
+    SchedPlanned { mission: r.mission, name: nm(r.mission), tanker: r.tanker, tanker_name: nm(r.tanker), at: r.eta.map(|x| x.0) }
 }
 
 /// A mission's polygon in degrees (lat, lon), if the scenario drew one (lot ED3 bis).
@@ -3532,6 +3577,8 @@ pub struct PlanMission {
     offload_kg: Option<f64>,
     /// Point 7.12: flight plan of an air mission (None for the others).
     fplan: Option<FlightPlanView>,
+    /// Lot M31d (point 26.10): an escort's jamming option (None for the others).
+    escort_jam: Option<bool>,
 }
 
 /// Point 7.12: a waypoint of a flight plan as the interface shows it: kind ("departure", "ip",
@@ -3540,10 +3587,15 @@ pub struct PlanMission {
 /// that starts from it, the throttle that speed takes for the mission's first aircraft ("loiter",
 /// "cruise", "mil", "ab") with its four speeds at that altitude, the leg's length (km) and time (s).
 #[derive(serde::Serialize)]
-pub struct FpWp { kind: String, lat: Option<f64>, lon: Option<f64>, alt: Option<f64>, speed: Option<f64>, throttle: Option<String>, bands: Option<[f64; 4]>, movable: bool, leg_km: Option<f64>, leg_s: Option<f64> }
+pub struct FpWp { kind: String, lat: Option<f64>, lon: Option<f64>, alt: Option<f64>, speed: Option<f64>, throttle: Option<String>, bands: Option<[f64; 4]>, movable: bool, leg_km: Option<f64>, leg_s: Option<f64>,
+    /// Lot M31d: the tanker mission of a refuelling point (id, name).
+    tanker: Option<(u32, String)> }
 
+/// Lot M31d (point 26.24): `timing` is the time (s) the custom plan takes from the departure to
+/// its target and the time it must keep; `refuel_at` the index (full list) a refuelling point is
+/// inserted at (before the initial point, else before the target or the first station point).
 #[derive(serde::Serialize)]
-pub struct FlightPlanView { custom: bool, editable: bool, wps: Vec<FpWp> }
+pub struct FlightPlanView { custom: bool, editable: bool, wps: Vec<FpWp>, timing: Option<(f64, f64)>, refuel_at: Option<u32> }
 
 fn flight_plan_view(e: &Engine, m: &storm_core::engine::missions::MissionRec) -> Option<FlightPlanView> {
     use storm_core::engine::flightplan::{self as fp, WpKind};
@@ -3560,6 +3612,7 @@ fn flight_plan_view(e: &Engine, m: &storm_core::engine::missions::MissionRec) ->
         (Some(k.into()), Some(b))
     };
     type Pt = (WpKind, Option<(f64, f64)>, Option<f64>, Option<f64>);
+    let tanker_of = |k: WpKind| match k { WpKind::Refuel { tanker } => Some((tanker, e.missions().get(&tanker).map(|x| crate::names::tx(&x.name)).unwrap_or_else(|| format!("#{tanker}")))), _ => None };
     let mut pts: Vec<Pt> = vec![(WpKind::Departure, origin, p.dep_alt, Some(p.dep_speed))];
     pts.extend(p.wps.iter().map(|w| (w.kind, Some((w.lat, w.lon)), w.alt, Some(w.speed))));
     pts.push((WpKind::Return, origin, None, None));
@@ -3575,9 +3628,11 @@ fn flight_plan_view(e: &Engine, m: &storm_core::engine::missions::MissionRec) ->
         let leg_km = match (pos, next.and_then(|j| pts[j].1)) { (Some(a), Some(b)) => Some(storm_core::engine::motion::distance(a.0, a.1, b.0, b.1) / 1000.0), _ => None };
         let (th, bands) = spd.map_or((None, None), |v| throttle(alt, v));
         FpWp { kind: k.code().into(), lat: pos.map(|x| x.0 / DEG), lon: pos.map(|x| x.1 / DEG), alt: if k == WpKind::Return { None } else { alt }, speed: spd, throttle: th, bands,
-            movable: k.movable() && fp::editable(&m.kind), leg_km, leg_s: leg_km.zip(spd).map(|(d, v)| d * 1000.0 / v.max(1.0)) }
+            movable: k.movable() && fp::editable(&m.kind), leg_km, leg_s: leg_km.zip(spd).map(|(d, v)| d * 1000.0 / v.max(1.0)), tanker: tanker_of(k) }
     }).collect();
-    Some(FlightPlanView { custom, editable: fp::editable(&m.kind), wps })
+    let timing = e.plan_timing(m.id).map(|x| (x.planned, x.reference));
+    let refuel_at = p.wps.iter().position(|w| w.kind == WpKind::Initial).or_else(|| p.goal()).map(|i| i as u32 + 1);
+    Some(FlightPlanView { custom, editable: fp::editable(&m.kind), wps, timing, refuel_at })
 }
 
 /// Point 7.12: edit the flight plan of one of the player's air missions: `op` "insert" (before
@@ -3586,7 +3641,7 @@ fn flight_plan_view(e: &Engine, m: &storm_core::engine::missions::MissionRec) ->
 /// journaled; checked here first so that the player reads why it is refused.
 #[tauri::command(async)]
 #[allow(clippy::too_many_arguments)]
-pub fn sim_flight_plan(sim: tauri::State<'_, Sim>, seq: u32, id: u32, op: String, at: Option<u32>, lat: Option<f64>, lon: Option<f64>, alt: Option<f64>, speed: Option<f64>) -> Result<(), String> {
+pub fn sim_flight_plan(sim: tauri::State<'_, Sim>, seq: u32, id: u32, op: String, at: Option<u32>, lat: Option<f64>, lon: Option<f64>, alt: Option<f64>, speed: Option<f64>, tanker: Option<u32>) -> Result<(), String> {
     use storm_core::engine::flightplan::{self as fp, WpEdit};
     use storm_core::engine::missions::MissionState as S;
     let edit = sim.inspect(move |e| -> Result<WpEdit, String> {
@@ -3602,6 +3657,13 @@ pub fn sim_flight_plan(sim: tauri::State<'_, Sim>, seq: u32, id: u32, op: String
             "leg" => WpEdit::Leg { at, alt, speed: speed.ok_or("speed")? },
             "delete" => WpEdit::Delete { at },
             "reset" => { if e.custom_flight_plan(id).is_none() { return Err(t("fp.err_generated", &[&nm])); } WpEdit::Reset }
+            // Lot M31d (point 26.24): a refuelling point on the tanker mission's racetrack (centre of its zone).
+            "refuel" => {
+                let k = tanker.and_then(|k| e.missions().get(&k)).filter(|k| k.side == PLAYER_SIDE && matches!(k.kind, storm_core::engine::missions::MissionKind::Tanker { .. })
+                    && matches!(k.state, S::Active | S::Waiting)).ok_or_else(|| t("fp.refuel_none", &[]))?;
+                let z = k.kind.zone().ok_or("zone")?;
+                WpEdit::InsertRefuel { at, lat: z.lat, lon: z.lon, tanker: k.id }
+            }
             x => return Err(format!("unknown edit {x:?}")),
         };
         if edit != WpEdit::Reset {
@@ -3727,6 +3789,7 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
                 airlog: mission_airlog(e, &base, m),
                 offload_kg: matches!(m.kind, K::Tanker { .. }).then(|| m.legs.keys().filter_map(|u| e.tanker_offload(*u)).sum()),
                 fplan: if matches!(m.state, S::Active | S::Waiting) { flight_plan_view(e, m) } else { None },
+                escort_jam: matches!(m.kind, K::Escort { .. }).then(|| e.escort_jam(m.id)),
             }
         }).collect();
         let objectives = e.objectives().iter().filter(|o| o.side == PLAYER_SIDE).map(|o| PlanObjective {
