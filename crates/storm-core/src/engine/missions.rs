@@ -1024,6 +1024,9 @@ impl Engine {
                 let p = self.world.resource::<Plans>();
                 let lead_unit = p.missions.get(lead).and_then(|l| l.legs.keys().filter_map(|i| self.unit(*i)).find(|x| x.alive && x.task != Task::ReturnToBase));
                 if leg.stage == 0 { out.push(Command::SetRoe { unit: u.id, level: super::weapons::RoeLevel::Free }); leg.stage = 1; }
+                // Registry 26.24 (rest): in transit behind a package with a custom plan, the escort
+                // flies its own derived plan (offset route) rather than with the aircraft.
+                if air && lead_unit.is_some() && self.escort_follow(m.id, *lead, u, leg, out) { return; }
                 match lead_unit {
                     Some(l) => { go(out, l.lat, l.lon, u.max_speed * 0.9); out.push(Command::SetAltitude { unit: u.id, alt: l.alt + 1000.0 }); }
                     None if u.home.is_some() => { out.push(Command::ReturnToBase { unit: u.id }); leg.stage = 2; }
