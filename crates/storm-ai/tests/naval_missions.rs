@@ -158,6 +158,31 @@ fn a_mine_hit_sends_the_minehunter() {
     assert!(w.e.engagements().iter().any(|ev| matches!(ev, Event::MineCleared { unit: UnitId(2), .. })), "{}", w.log());
 }
 
+/// Registry 26.18: moored mines found are swept (runs over them), not hunted one by one.
+#[test]
+fn moored_mines_found_are_swept() {
+    let mut w = World::new(7);
+    // Moored mines fire only on contact (8 m): a dense field.
+    w.e.add_minefield(0, w.mine, 55.1 * DEG, 18.0 * DEG, 300.0, 200).unwrap();
+    w.e.set_minefield_options(1, 3.0);
+    w.ship(1, 1, 55.0, 18.0, true);
+    w.ship(2, 1, 54.9, 18.05, false);
+    let hunt = w.e.add_sensor_model(sensor(SensorKind::MineHunting, storm_core::engine::navalops::HUNT_RANGE, None));
+    w.e.fit_sensors(UnitId(2), vec![Fit { model: hunt, on: true }]).unwrap();
+    w.e.submit(Command::Goto { unit: UnitId(1), lat: 55.2 * DEG, lon: 18.0 * DEG, speed: 6.0 });
+    w.ai();
+    let mut fast = false;
+    for _ in 0..120 {
+        w.run(1);
+        let u = w.e.unit(UnitId(2)).unwrap();
+        let near = storm_core::engine::motion::distance(u.lat, u.lon, 55.1 * DEG, 18.0 * DEG) < 2_000.0;
+        fast |= near && u.spd > storm_core::engine::navalops::HUNT_SPEED && u.spd <= storm_core::engine::navalops::SWEEP_SPEED_MAX;
+    }
+    assert!(w.e.engagements().iter().any(|ev| matches!(ev, Event::MineFired { target: UnitId(1), .. })), "the frigate fires a mine");
+    let cleared = w.e.engagements().iter().filter(|ev| matches!(ev, Event::MineCleared { unit: UnitId(2), .. })).count();
+    assert!(fast && cleared >= 2, "sweeping {fast}, {cleared} cut: {}", w.log());
+}
+
 /// A ship short of fuel replenishes at sea from the side's tanker, which then keeps station
 /// behind the patrol.
 #[test]

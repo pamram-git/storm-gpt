@@ -1672,6 +1672,14 @@ pub fn sim_space_roe(sim: tauri::State<'_, Sim>, seq: u32, level: u8) -> Result<
     sim.send(Ctl::Order(seq, Command::SetSpaceRoe { side: PLAYER_SIDE, level }))
 }
 
+/// Registry 26.18: the player's side declares a channel through its own minefields, from
+/// (`lat1`, `lon1`) to (`lat2`, `lon2`) (degrees), `width` metres wide (50 to 5 000).
+#[tauri::command(async)]
+pub fn sim_mine_channel(sim: tauri::State<'_, Sim>, seq: u32, lat1: f64, lon1: f64, lat2: f64, lon2: f64, width: f64) -> Result<(), String> {
+    if !(50.0..=5000.0).contains(&width) { return Err(format!("channel width {width} m (50 to 5000)")); }
+    sim.send(Ctl::Order(seq, Command::DeclareChannel { side: PLAYER_SIDE, a: (lat1 * DEG, lon1 * DEG), b: (lat2 * DEG, lon2 * DEG), width }))
+}
+
 /// Geopolitics and cyber of the player's side (lot P12.6), or of blue in God eyes.
 #[tauri::command(async)]
 pub fn sim_geo(sim: tauri::State<'_, Sim>, god: bool) -> Result<storm_scenario::geo_view::GeoView, String> {
@@ -3675,6 +3683,9 @@ pub struct PlansView { phase: u32, missions: Vec<PlanMission>,
     /// Series 1: clock (tick), chosen time on target of each group (by name), and the player's
     /// units that fire from where they are when assigned to a strike (point 7.15).
     tick: u64, group_tots: Vec<GroupTotView>, launchers: Vec<u32>, objectives: Vec<PlanObjective>, loiter: Vec<LoiterZone>, bases: Vec<BaseView>, mines: Vec<MineMark>, lays: Vec<LoiterZone>,
+    /// Registry 26.18: channels through minefields the player's side knows (its own and those
+    /// the scenario tells it).
+    channels: Vec<ChannelView>,
     /// Point 26.15: refuelling links of the player's aircraft (receiver, tanker, in contact).
     aar: Vec<AarLink> }
 
@@ -3686,6 +3697,10 @@ pub struct AarLink { receiver: u32, tanker: u32, contact: bool }
 /// A coordination group of the player's side and its chosen time on target (tick), if any.
 #[derive(serde::Serialize)]
 pub struct GroupTotView { name: String, tot: Option<u64> }
+
+/// Registry 26.18: a channel: polyline (degrees), width (m), whether it is the side's own.
+#[derive(serde::Serialize)]
+pub struct ChannelView { points: Vec<[f64; 2]>, width_m: f64, own: bool }
 
 /// A mine the player's side knows (lot M11): position (degrees), whether it is its own.
 #[derive(serde::Serialize)]
@@ -3759,6 +3774,8 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
         let mines = ops.known_to(PLAYER_SIDE).map(|m| MineMark { lat: m.lat / DEG, lon: m.lon / DEG, own: m.side == PLAYER_SIDE }).collect();
         let lays = ops.lays.iter().filter(|(u, _)| e.unit(**u).is_some_and(|x| x.side == PLAYER_SIDE)).map(|(u, l)| LoiterZone { lat: l.lat / DEG, lon: l.lon / DEG,
             radius_km: l.radius / 1000.0, munition: u.0, name: names.get(&u.0).cloned().unwrap_or_default() }).collect();
+        let channels = e.mine_channels().0.iter().filter(|c| c.side == PLAYER_SIDE || c.known & (1 << PLAYER_SIDE) != 0)
+            .map(|c| ChannelView { points: c.points.iter().map(|p| [p.0 / DEG, p.1 / DEG]).collect(), width_m: c.width, own: c.side == PLAYER_SIDE }).collect();
         let groups = e.coord_groups().values().filter(|g| g.side == PLAYER_SIDE).map(|g| g.name.clone()).collect();
         let group_tots = e.coord_groups().iter().filter(|(_, g)| g.side == PLAYER_SIDE).map(|(&id, g)| GroupTotView { name: g.name.clone(), tot: e.group_tot(id).map(|x| x.0) }).collect();
         use storm_core::engine::sense::{LAND, SURFACE};
@@ -3766,7 +3783,7 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
         // Point 26.15: the player's aircraft flying to a tanker or refuelling, linked on the map.
         let aar = e.air_logistics().refuel.iter().filter(|(u, _)| e.unit(**u).is_some_and(|x| x.side == PLAYER_SIDE))
             .map(|(u, r)| AarLink { receiver: u.0, tanker: r.tanker.0, contact: r.contact }).collect();
-        PlansView { phase: e.phase(PLAYER_SIDE), missions, groups, tick: e.tick().0, group_tots, launchers, objectives, loiter, bases, mines, lays, aar }
+        PlansView { phase: e.phase(PLAYER_SIDE), missions, groups, tick: e.tick().0, group_tots, launchers, objectives, loiter, bases, mines, lays, channels, aar }
     })
 }
 

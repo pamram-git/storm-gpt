@@ -539,6 +539,12 @@ impl<'a> SideView<'a> {
     pub fn known_mines(&self) -> Vec<(u32, f64, f64)> {
         self.e.naval_ops().mines.values().filter(|m| m.side != self.side && m.known & (1 << self.side) != 0).map(|m| (m.id, m.lat, m.lon)).collect()
     }
+    /// Registry 26.18: whether a mine the side knows is a moored one (its case floats under the
+    /// surface: swept faster than hunted).
+    pub fn mine_moored(&self, mine: u32) -> bool {
+        self.e.naval_ops().mines.get(&mine).is_some_and(|m| m.side == self.side || m.known & (1 << self.side) != 0)
+            && self.e.mine_settings().moored.contains_key(&mine)
+    }
     /// Mines that fired at the side's ships since `since`: (tick, lat, lon of the burst). Lot
     /// M30a (point 27.13): the point of the burst (it was the ship's position when the AI looked,
     /// possibly kilometres on); the ship's position for a log saved before the bursts were logged.
