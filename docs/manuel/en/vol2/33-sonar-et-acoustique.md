@@ -106,7 +106,7 @@ The array is always brought back above the bottom: in 40 m of water, a towed arr
 **AI**: the AI follows the same emission levels.
 **Log**: no line.
 **Reverberation** (lot M30a): the echo is compared with the noise **and** with the reverberation of the same pulse off the floor (floor shallower than 200 m) or the surface: in shallow water such as the Baltic an active sonar is limited by it at long range, and a stronger pulse gains less there than in deep water.
-**Interception** (lot M30a): the pings of an active sonar carry much farther than their echo (one-way loss): any enemy passive sonar in range that listens in the pulse's band (or a nearby band, with a 15 dB loss) takes a bearing on the emitter. Pinging gives you away.
+**Interception** (lot M30a): the pings of an active sonar carry much farther than their echo (one-way loss): any enemy passive sonar in range that listens in the pulse's band (or a nearby band, with a 15 dB loss) takes a bearing on the emitter. Pinging gives you away. The same goes for a helicopter's dipping sonar while it is lowered (low hover) and pinging: the helicopter is then located by the pulse of its transducer, not by its noise (registry 26.44).
 **Limits**: a ship deprived of power switches off its active sonars; the pings of a dipping sonar are not intercepted.
 :::
 

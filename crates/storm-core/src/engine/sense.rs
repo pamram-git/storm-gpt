@@ -1367,10 +1367,13 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
     let mast: Vec<bool> = units.iter().map(|u| at_mast_depth(u)).collect();
     // Lot M30a (point 27.11): ships and submarines pinging with an active sonar now (source
     // level, band, depth of the transducer), heard by the passive sonars of the other side.
+    // Registry 26.44 (rest): a helicopter's dipping sonar pinging while it is lowered (hovering
+    // low, `navalops::dipping`) is heard the same way, from the depth of its transducer.
     let pinging: Vec<Option<(f64, usize, f64)>> = units.iter().zip(&doms).map(|(u, d)| {
-        if *d & (SURFACE | SUBSURFACE) == 0 { return None; }
+        let dip = *d == AIR && super::navalops::dipping(u);
+        if *d & (SURFACE | SUBSURFACE) == 0 && !dip { return None; }
         fits.0.get(&u.id)?.iter().filter(|f| f.on).filter_map(|f| models.0.get(f.model as usize))
-            .filter(|m| m.kind == SensorKind::SonarActive).filter_map(|m| m.sonar).filter(|sp| sp.sl_active > 0.0)
+            .filter(|m| m.kind == SensorKind::SonarActive).filter_map(|m| m.sonar).filter(|sp| sp.sl_active > 0.0 && (!dip || sp.depth > 0.0))
             .map(|sp| (sp.sl_active, (sp.active_band as usize).min(3), if sp.depth > 0.0 { sp.depth } else { (-u.alt).max(5.0) }))
             .max_by(|a, b| a.0.total_cmp(&b.0))
     }).collect();
@@ -1481,7 +1484,10 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                         // Lot M30a (point 27.11): a submarine at mast depth that radiates is heard
                         // by radar detectors as a mast at the surface.
                         let esm_mast = m.kind == SensorKind::Esm && dom_j == SUBSURFACE && mast[j];
-                        if side_j == s.side || m.domains & (if esm_mast { SURFACE } else { dom_j }) == 0 { continue; }
+                        // Registry 26.44 (rest): a passive sonar hears the pings of a dipping
+                        // sonar (its helicopter is located through the transducer in the water).
+                        let dip_ping = m.kind == SensorKind::SonarPassive && dom_j == AIR && pinging[j].is_some();
+                        if side_j == s.side || m.domains & (if esm_mast || dip_ping { SURFACE } else { dom_j }) == 0 { continue; }
                         // Cheapest bound first: the distance is at least R·|Δlat|.
                         if R_EARTH * (lat_j - s.lat).abs() * (1.0 - 1e-9) > m.range_max { continue; }
                         let tg = units[j];
@@ -1522,7 +1528,8 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                             }
                             SensorKind::SonarPassive | SensorKind::SonarActive if m.sonar.is_some() => {
                                 let sp = m.sonar.expect("checked");
-                                let heard = sig_idx[j].map_or(0.0, |sg| sonar_pd(m, sp, &sigs.models[sg as usize], s, tg, r, &env, &acoustics, month, battery_noise[j].as_ref()));
+                                // (A dipping helicopter is heard by its pings only, not as a radiated noise.)
+                                let heard = if doms[j] == AIR { 0.0 } else { sig_idx[j].map_or(0.0, |sg| sonar_pd(m, sp, &sigs.models[sg as usize], s, tg, r, &env, &acoustics, month, battery_noise[j].as_ref())) };
                                 // Lot M30a (point 27.11): the pings of an active sonar carry far
                                 // beyond its echoes (one-way loss): heard by passive sonars.
                                 let ping = match (m.kind, pinging[j]) {
