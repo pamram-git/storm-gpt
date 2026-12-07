@@ -540,7 +540,12 @@ pub(crate) fn repairs(mut q: Query<&mut Unit>, clock: Res<Clock>, mut st: ResMut
         log.push(Event::BackInAction { t, unit: id });
     }
     *closures = closures_of(q.iter(), &st);
-    closures.1 = ab.stocks.iter().filter(|s| s.items.contains_key(&FUEL_ITEM)).map(|s| (s.lat, s.lon)).collect();
+    closures.1 = stocked_bases(&ab);
+}
+
+/// Places of the base stocks holding fuel (registry 26.42), as `Closures::stocked` reads them.
+pub(crate) fn stocked_bases(ab: &Airbases) -> Vec<(f64, f64)> {
+    ab.stocks.iter().filter(|s| s.items.contains_key(&FUEL_ITEM)).map(|s| (s.lat, s.lon)).collect()
 }
 
 /// Runways and fuel tanks of each side and whether each is in action, in unit order.

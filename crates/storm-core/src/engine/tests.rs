@@ -16,7 +16,7 @@ impl crate::ground::Land for TestLand {
         if (la - 54.6).abs() < 0.05 && (lo - 14.9).abs() < 0.08 { Cover::Water } else if la > 54.15 && la < 54.3 { Cover::Tree } else { Cover::Crop }
     }
 }
-fn test_land() -> std::sync::Arc<dyn crate::ground::Land> { std::sync::Arc::new(TestLand) }
+pub(super) fn test_land() -> std::sync::Arc<dyn crate::ground::Land> { std::sync::Arc::new(TestLand) }
 
 /// `n` units; one in four (ids 1003, 1007…) is an aircraft flying the test flight model, one in
 /// four (ids 1002, 1006…) a submarine with the test model, one in four (ids 1001, 1005…) a tank
@@ -1494,7 +1494,7 @@ fn a_ship_defends_itself_in_layers_against_sea_skimmers() {
 
 /// A road from (54.10°N, 14.00°E) north through the forest band to (54.40°N, 14.00°E), with a
 /// bridge section in the middle, and a parallel detour road 5 km to the east (lot P6.2).
-fn test_roads() -> std::sync::Arc<crate::roads::RoadNet> {
+pub(super) fn test_roads() -> std::sync::Arc<crate::roads::RoadNet> {
     use crate::roads::{RoadClass, RoadData, RoadNet, Section};
     let ud = |la: f64, lo: f64| ((la * 1e6).round() as i32, (lo * 1e6).round() as i32);
     let nodes = vec![ud(54.10, 14.00), ud(54.24, 14.00), ud(54.26, 14.00), ud(54.40, 14.00), ud(54.10, 14.08), ud(54.40, 14.08)];
@@ -1505,7 +1505,7 @@ fn test_roads() -> std::sync::Arc<crate::roads::RoadNet> {
     ] }))
 }
 
-fn road_world() -> Engine {
+pub(super) fn road_world() -> Engine {
     let mut e = Engine::new(7);
     e.set_land(test_land());
     e.set_roads(test_roads());

@@ -1262,7 +1262,11 @@ impl Engine {
             e.insert(*u);
         }
         // Base closures are derived every second: rebuilt now so that a resumed run is the same.
-        let c = super::damage::closures_of(s.units.iter(), &s.structures);
+        let mut c = super::damage::closures_of(s.units.iter(), &s.structures);
+        // Registry 26.46: the bases with a fuel stock too (`damage::repairs` sets them every second):
+        // without them, an aircraft whose turnaround ended before the next second took off at once
+        // with full tanks from a dry stock, and the resumed run drifted from the continuous one.
+        c.1 = super::damage::stocked_bases(&s.airbases);
         *e.world.resource_mut::<super::damage::Closures>() = c;
         e.world.resource_mut::<Clock>().tick = s.tick;
         // Lot P11.5.a: the GNSS grid is not saved, only recomputed for the restored minute.
