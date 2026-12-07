@@ -170,6 +170,27 @@ fn replay_key_frames_allow_seeking() {
 }
 
 #[test]
+fn saves_record_the_equipment_base() {
+    use crate::engine::save::base_fingerprint;
+    let snap = world(3, 1).snapshot();
+    let id = base_fingerprint(b"some compiled base");
+    assert_ne!(id, base_fingerprint(b"another compiled base"));
+    let bytes = snap.to_bytes_for(id);
+    assert_eq!(Snapshot::base_of(&bytes).unwrap(), Some(id));
+    assert_eq!(Snapshot::from_bytes(&bytes).unwrap(), snap);
+    assert_eq!(Snapshot::base_of(&snap.to_bytes()).unwrap(), None);
+    // A format 52 save (no fingerprint in the header) is still read, without a base.
+    let raw = lz4_flex::decompress_size_prepended(&bytes[20..]).unwrap();
+    let mut old = bytes[..8].to_vec();
+    old.extend_from_slice(&52u32.to_le_bytes());
+    old.extend_from_slice(&lz4_flex::compress_prepend_size(&raw));
+    assert_eq!(Snapshot::base_of(&old).unwrap(), None);
+    assert_eq!(Snapshot::from_bytes(&old).unwrap(), snap);
+    // A format 53 header cut short is refused cleanly.
+    assert!(matches!(Snapshot::from_bytes(&bytes[..16]), Err(SaveError::Corrupt(_))));
+}
+
+#[test]
 fn invalid_saves_are_refused_cleanly() {
     assert_eq!(Snapshot::from_bytes(b"hello world, not a save").unwrap_err(), SaveError::NotASave);
     let mut b = world(3, 1).snapshot().to_bytes();
@@ -3685,7 +3706,7 @@ fn published_sensor_places_override_the_rule() {
     e.run_until(Tick(250));
     let snap = e.snapshot();
     let bytes = snap.to_bytes();
-    let mut raw = lz4_flex::decompress_size_prepended(&bytes[12..]).unwrap();
+    let mut raw = lz4_flex::decompress_size_prepended(&bytes[20..]).unwrap();
     let mut tail = bincode::serialize(&damage::SensorPlaces::default()).unwrap();
     tail.extend(bincode::serialize(&super::missions::ObjectiveHolds::default()).unwrap());
     tail.extend(bincode::serialize(&super::emplace::Emplacement::default()).unwrap());

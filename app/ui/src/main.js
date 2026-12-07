@@ -986,7 +986,9 @@ async function startSim(map) {
           const info = await tauri.core.invoke('sim_load', { name: sv.name });
           applyWorld(info);
           flash(t('save.loaded', sv.name));
-        } catch (e) { report('load', e); }
+          // Registry V0b: an older save without the base fingerprint is loaded with a warning.
+          if (info.warnings && info.warnings.length) window.alert(info.warnings.join('\n'));
+        } catch (e) { report('load', e); window.alert(String(e)); }
       };
       panel.appendChild(b);
     }

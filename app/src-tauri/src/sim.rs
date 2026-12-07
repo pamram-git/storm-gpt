@@ -375,6 +375,7 @@ impl Sim {
             Err(e) => { crate::diag::log("error", &format!("equipment base: {e}")); load_error(&format!("equipment base: {e}")); return fail(format!("equipment base: {e}"), shown) }
         };
         crate::names::install_base(&base);
+        BASE_ID.store(storm_core::engine::save::base_fingerprint(&base.to_bytes()), std::sync::atomic::Ordering::Relaxed);
         load_step("load.scenario", 0.08);
         let Built { mut engine, title, names, id, text, warnings, nations } = match scenario(&base) {
             Ok(x) => x,
@@ -498,7 +499,7 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
                     last_seq = last_seq.max(seq);
                 }
                 Ctl::Save(reply) => {
-                    let _ = reply.send((engine.snapshot().to_bytes(), engine.tick().0));
+                    let _ = reply.send((engine.snapshot().to_bytes_for(base_id()), engine.tick().0));
                 }
                 // Registry V0b: a failing view must not take the engine thread down with it (the
                 // caller then gets "engine did not answer").
@@ -781,6 +782,10 @@ pub fn sim_save(sim: tauri::State<'_, Sim>) -> Result<SaveEntry, String> {
     Ok(SaveEntry { name, bytes: bytes.len() as u64, modified: 0 })
 }
 
+/// Fingerprint of the equipment base in use (registry V0b), written in every save (format 53).
+static BASE_ID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+fn base_id() -> u64 { BASE_ID.load(std::sync::atomic::Ordering::Relaxed) }
+
 /// Simulated clock of a tick for file names: `J<day>-<hhmmss>`.
 fn clock_stem(tick: u64) -> String {
     let s = tick / 100;
@@ -811,7 +816,7 @@ fn write_save(snap: &storm_core::engine::save::Snapshot, stem: &str) -> Result<S
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let name = format!("{stem}.stormsav");
     let tmp = dir.join(format!("{stem}.stormsav.tmp"));
-    let bytes = snap.to_bytes();
+    let bytes = snap.to_bytes_for(base_id());
     std::fs::write(&tmp, &bytes).map_err(|e| format!("{}: {e}", tmp.display()))?;
     std::fs::rename(&tmp, dir.join(&name)).map_err(|e| format!("{name}: {e}"))?;
     crate::diag::log("save", &format!("{name} ({} KB)", bytes.len() / 1024));
@@ -896,13 +901,24 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     crate::diag::log("save", &format!("loading {name}"));
     net_watch_reset();
     let bytes = std::fs::read(saves_dir().join(&name)).map_err(|e| { crate::diag::log("error", &format!("load {name}: {e}")); e.to_string() })?;
+    // Registry V0b: a save made with another equipment base is refused (its platform, sensor and
+    // weapon indices would point at other equipment); an older save (format 52 and before) has no
+    // fingerprint: loaded, with a warning, if its indices stay within the base.
+    let saved_base = storm_core::engine::save::Snapshot::base_of(&bytes).map_err(|e| { crate::diag::log("error", &format!("load {name}: {e}")); e.to_string() })?;
+    if let Some(id) = saved_base {
+        if id != base_id() {
+            let e = t("save.other_base", &[&name, &format!("{id:016x}"), &format!("{:016x}", base_id())]);
+            crate::diag::log("error", &e);
+            return Err(e);
+        }
+    }
     let snap = storm_core::engine::save::Snapshot::from_bytes(&bytes).map_err(|e| { crate::diag::log("error", &format!("load {name}: {e}")); e.to_string() })?;
     let mut engine = Engine::from_snapshot(&snap).map_err(|e| format!("{name}: {e}"))?;
     if let Some(l) = &sim.land { engine.set_land(l.clone() as Arc<dyn storm_core::ground::Land>); }
     if let Some(r) = &sim.roads { engine.set_roads(r.clone()); }
     if let Some(o) = ocean_env() { attach_ocean(&mut engine, o); }
     if engine.units().iter().any(|u| u.platform as usize >= base.platforms.len()) {
-        return Err(format!("{name}: made with another equipment base"));
+        return Err(t("save.other_base_indices", &[&name]));
     }
     let units = metas(base, &engine, &sim.names());
     let start = engine.start();
@@ -919,6 +935,11 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     info.weapons = weapons;
     info.message = format!("loaded {name}");
     info.warnings.clear();
+    if saved_base.is_none() {
+        let w = t("save.no_base_id", &[&name]);
+        crate::diag::log("warn", &w);
+        info.warnings.push(w);
+    }
     Ok(localized(info.clone()))
 }
 

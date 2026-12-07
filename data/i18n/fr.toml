@@ -1804,6 +1804,9 @@
 "alert.engine_stopped" = "Le moteur s'est arrêté sur une erreur au tick {0} : {1}. {2} Chargez une sauvegarde ou lancez une nouvelle partie pour continuer."
 "alert.rescue_saved" = "Sauvegarde de secours écrite : {0} (état au moment de l'erreur, à charger avec prudence)."
 "alert.rescue_failed" = "Sauvegarde de secours impossible ({0}) ; les sauvegardes automatiques restent disponibles."
+"save.other_base" = "{0} a été faite avec une autre base de matériels (empreinte {1}, base actuelle {2}) : chargement refusé."
+"save.other_base_indices" = "{0} a été faite avec une autre base de matériels : chargement refusé."
+"save.no_base_id" = "{0} est d'un ancien format, sans empreinte de la base de matériels : elle est chargée, mais si elle a été faite avec une autre base, les matériels peuvent être faux."
 "ed.end_no_time" = "aucune heure de fin"
 "ed.end_set" = "Fixer une heure de fin"
 # Themes in a loop, Ctrl + arrows (26/11/2026)
