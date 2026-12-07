@@ -1245,6 +1245,9 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
         "radio" => Command::SetRadioSilence { unit: id, on: level.as_deref() == Some("on") },
         "goto" => Command::Goto { unit: id, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG, speed: speed.unwrap_or(f64::INFINITY) },
         "stop" => Command::Stop { unit: id },
+        // Registry 27.3: an aircraft stays on the ground at its base, or takes off (after its turnaround).
+        "stay_ground" => Command::StayOnGround { unit: id },
+        "take_off" => Command::TakeOff { unit: id },
         // Lot M11: lay mines of a launcher in a zone (centre in degrees, radius m, number `salvo`).
         "lay_mines" => Command::LayMines { unit: id, launcher: launcher.ok_or("launcher")?, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG,
             radius: radius.ok_or("radius")?, count: salvo.unwrap_or(u32::MAX).max(1) },

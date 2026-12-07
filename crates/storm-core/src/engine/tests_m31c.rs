@@ -15,6 +15,8 @@ fn base(fuel: f64, stock: Option<u32>) -> Engine {
     if let Some(kg) = stock { items.insert(FUEL_ITEM, kg); }
     e.set_base_stock("B", 55.0 * DEG, 18.0 * DEG, items);
     e.exec(Tick(0), Command::HoldOnGround { unit: UnitId(1), until: Tick(3_000) });
+    // Registry 27.3: without a mission it would stay on the ground; told to take off.
+    e.exec(Tick(0), Command::TakeOff { unit: UnitId(1) });
     e
 }
 

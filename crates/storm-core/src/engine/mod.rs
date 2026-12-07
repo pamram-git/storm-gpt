@@ -359,6 +359,12 @@ pub enum Command {
     /// zone in place, keeping its units (a change of role without cancelling it). Headquarters:
     /// no order delay. Appended last.
     RetaskMission { id: u32, kind: missions::MissionKind },
+    /// Registry 27.3: an aircraft stays on the ground at its base (it leaves its mission and drops
+    /// its patrol or transit; in the air, it goes home and stays there). Appended last.
+    StayOnGround { unit: UnitId },
+    /// Registry 27.3: an aircraft on the ground takes off once its turnaround is over and the
+    /// runways allow it, and circles over its base. Appended last.
+    TakeOff { unit: UnitId },
 }
 
 /// Kinds of jammers of `Command::SetJammer` (lot M30a, point 27.22).
@@ -387,7 +393,8 @@ impl Command {
             | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. }
             | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } | Command::FireAt { unit, .. }
             | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } | Command::Attack { unit, .. } | Command::CancelAttack { unit } | Command::SetRoads { unit, .. } | Command::ClearRoe { unit }
-            | Command::LayMines { unit, .. } | Command::Replenish { unit, .. } | Command::Dip { unit, .. } | Command::AsatTarget { unit, .. } | Command::SetJammer { unit, .. } | Command::DemolishBridge { unit, .. } | Command::AirRefuel { unit, .. } => unit,
+            | Command::LayMines { unit, .. } | Command::Replenish { unit, .. } | Command::Dip { unit, .. } | Command::AsatTarget { unit, .. } | Command::SetJammer { unit, .. } | Command::DemolishBridge { unit, .. } | Command::AirRefuel { unit, .. }
+            | Command::StayOnGround { unit } | Command::TakeOff { unit } => unit,
             Command::SetDomainRoe { level: weapons::Level::Unit, unit, .. } => unit,
             Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. } => UnitId(u32::MAX),
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. }
@@ -1045,7 +1052,8 @@ impl Engine {
     /// Munition stock of a base (lot P10.95): name, position (rad), rounds by weapon model.
     pub fn set_base_stock(&mut self, name: &str, lat: f64, lon: f64, items: BTreeMap<u32, u32>) {
         let mut ab = self.world.resource_mut::<damage::Airbases>();
-        ab.stocks.retain(|s| s.name != name);
+        // A stock the engine opened there for want of one (registry 27.4) gives way to it.
+        ab.stocks.retain(|s| s.name != name && !(s.is_default() && motion::distance(s.lat, s.lon, lat, lon) <= damage::BASE_RADIUS));
         ab.stocks.push(damage::BaseStock { name: name.into(), lat, lon, items: items.clone(), depots_lost: Default::default() });
         // Lot P10.98: the stock it starts with, the AI's reference for resupply.
         self.world.resource_mut::<logistics::Logistics>().initial.entry(name.into()).or_insert(items);
@@ -1942,17 +1950,26 @@ impl Engine {
         if let Command::Delegate { side, on, cfg, domains } = c { return self.delegate(side, on, cfg, domains); }
         if let Command::DeclareChannel { side, a, b, width } = c { return self.add_mine_channel(side, vec![a, b], width, 0).is_ok(); }
         if let Command::RetaskMission { id, kind } = c { return self.retask_mission(id, kind).is_ok(); }
+        if let Command::StayOnGround { unit } = c { return self.stay_on_ground(unit); }
+        if let Command::TakeOff { unit } = c { return self.take_off(unit, t); }
         // Lot 123 ter: an aircraft waiting on a flight deck keeps its transit for its launch.
         let on_deck = self.world.resource::<decks::Decks>().hosted.contains_key(&c.unit());
         let ok = match self.index.get(&c.unit()).copied() {
             Some(e) => {
                 let mut u = self.world.get_mut::<Unit>(e).expect("indexed entity has a Unit");
                 if !u.alive { false }
-                else if let (true, Command::Goto { lat, lon, speed, .. }, Task::Grounded { until }) = (on_deck, c, u.task) {
+                else if let (Command::Goto { lat, lon, speed, .. }, Task::Grounded { until }) = (c, u.task) {
+                    // Registry 27.3: an aircraft on the ground (on a deck since lot 123 ter, at a land
+                    // base too) keeps the transit for its take-off, after its turnaround and while a
+                    // runway is in action (`motion::advance_air`); it no longer leaves at once.
                     u.mission = Mission::Transit { lat, lon, speed: speed.max(0.0) };
                     u.cmd_spd = speed.max(0.0);
-                    // Kept on the deck for an order: it now goes to the catapults.
+                    // Kept on the ground for an order: it now goes (to the catapults on a deck).
                     if until == decks::AWAITING { u.task = Task::Grounded { until: t }; }
+                    true
+                } else if matches!(c, Command::Stop { .. } | Command::SetHeading { .. }) && matches!(u.task, Task::Grounded { .. }) && matches!(u.motion, Motion::Air(_)) {
+                    // Registry 27.3: neither takes an aircraft off the ground.
+                    u.mission = Mission::None;
                     true
                 } else {
                     let awaiting = on_deck && matches!(c, Command::Patrol { .. }) && u.task == (Task::Grounded { until: decks::AWAITING });
@@ -2345,7 +2362,8 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetWeaponDoctrine { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
         | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::SetSubReflex { .. } | Command::EditFlightPlan { .. } | Command::DemolishBridge { .. }
         | Command::DelegateUnit { .. } | Command::Delegate { .. } | Command::DeclareChannel { .. } | Command::RetaskMission { .. }
-        | Command::SetShootScoot { .. } | Command::SetEscortJam { .. } | Command::AirRefuel { .. } => {} // applied by `exec`
+        | Command::SetShootScoot { .. } | Command::SetEscortJam { .. } | Command::AirRefuel { .. }
+        | Command::StayOnGround { .. } | Command::TakeOff { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);
@@ -2389,3 +2407,5 @@ mod tests_m31d;
 mod tests_m31e;
 #[cfg(test)]
 mod tests_m31h;
+#[cfg(test)]
+mod tests_v0a;

@@ -72,8 +72,9 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// Format 51 (registry 26.18, 26.35 (g)): the journal may hold `Command::DeclareChannel` and
 /// `Command::RetaskMission`, the engagement log `Event::Rearmed` (appended last). Same layout as
 /// format 50, which is read as it is.
-/// Format 52 (lot P12.7 follow-up): the engagement log may hold `Event::Aimed` (appended last).
-/// Same layout as format 51, which is read as it is.
+/// Format 52 (lot P12.7 follow-up, registry 27.3): the engagement log may hold `Event::Aimed`, the
+/// journal `Command::StayOnGround` and `Command::TakeOff` (all appended last). Same layout as format
+/// 51, which is read as it is.
 pub const SAVE_FORMAT: u32 = 52;
 /// Key frame period: 15 simulated minutes.
 pub const KEYFRAME_TICKS: u64 = 15 * 60 * 100;
@@ -1264,7 +1265,11 @@ impl Engine {
             e.insert(*u);
         }
         // Base closures are derived every second: rebuilt now so that a resumed run is the same.
-        let c = super::damage::closures_of(s.units.iter(), &s.structures);
+        let mut c = super::damage::closures_of(s.units.iter(), &s.structures);
+        // Registry 26.46: the bases with a fuel stock too (`damage::repairs` sets them every second):
+        // without them, an aircraft whose turnaround ended before the next second took off at once
+        // with full tanks from a dry stock, and the resumed run drifted from the continuous one.
+        c.1 = super::damage::stocked_bases(&s.airbases);
         *e.world.resource_mut::<super::damage::Closures>() = c;
         e.world.resource_mut::<Clock>().tick = s.tick;
         // Lot P11.5.a: the GNSS grid is not saved, only recomputed for the restored minute.

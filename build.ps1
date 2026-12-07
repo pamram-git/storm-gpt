@@ -146,6 +146,10 @@ $Versions = 'P:\Mes projets\claude\STORM\versions'
 # was (2,000-unit demo not run in the container, rule of P of 06/12/2026): to be confirmed by build.cmd -Check.
 # Base recompiled with the Puma 6x6 (storm-dbs puma-6x6 fc99928, 07/12/2026): the new platform shifts the base
 # indices, so these changed: crepuscule-baltique, espace-baltique, ia-kaliningrad, raid-sebastopol, reseaux-baltique, suwalki-bataillon, test-ia-contre-ia, tempete-baltique, crise-baltique, space crepuscule-baltique, space espace-baltique, space tempete-baltique, space raid-sebastopol, intel, gnss, satcom, counter, spacedemo, geodemo. Bench unchanged; demo left to build.cmd -Check.
+# Lot V0b (07/12/2026, branch v0a-behaviour: registry 26.46, 27.2 to 27.5; save format 52): changed:
+# crepuscule-baltique, ia-kaliningrad, raid-baltique, raid-sebastopol, reseaux-baltique, test-ia-contre-ia,
+# crise-baltique, space crepuscule-baltique, space raid-sebastopol, intel, geodemo. Bench unchanged. The demo
+# fingerprint is left as it was (2,000-unit demo not run in the container): to be confirmed by build.cmd -Check.
 $BenchHash = '212722c3450212c3'
 # 07/12/2026 (lot V0a): demo fingerprint confirmed by build.cmd -Check on P's PC (state of M31 with
 # the base recompiled from storm-dbs puma-6x6): a88612e858929e9f, continuous = resume = replay.
@@ -153,15 +157,15 @@ $BenchHash = '212722c3450212c3'
 $DemoHash = 'a88612e858929e9f'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 $ScenarioHashes = [ordered]@{
-  'crepuscule-baltique' = 'c400284eaf3225bf'; 'espace-baltique' = '7c116400b987077f'; 'frappe-antinavire' = 'f80a525f4ba03889'; 'frappe-mixte' = 'b7786aa6348c1f61'
-  'groupe-aeronaval' = '19e11e77684ef0ef'; 'ia-kaliningrad' = '1795d24a36471c3c'; 'raid-baltique' = '3f3d3a17f5d3995e'
-  'raid-sebastopol' = '39501db63f3bcfc5'; 'reseaux-baltique' = 'dac1b99efa9d66ef'; 'suwalki-bataillon' = 'fef4f6d8df1a0294'
-  'test-ia-contre-ia' = 'd1ff1368d1e8d363'; 'tempete-baltique' = 'bd10a54da225dc5f'; 'crise-baltique' = 'd35712204b65704f'
+  'crepuscule-baltique' = 'e779b8baabfae131'; 'espace-baltique' = '7c116400b987077f'; 'frappe-antinavire' = 'f80a525f4ba03889'; 'frappe-mixte' = 'b7786aa6348c1f61'
+  'groupe-aeronaval' = '19e11e77684ef0ef'; 'ia-kaliningrad' = '5898b891eb035df1'; 'raid-baltique' = '8d969e1bb9ba4770'
+  'raid-sebastopol' = 'fbbc315aee3b916c'; 'reseaux-baltique' = '999da03f612414ac'; 'suwalki-bataillon' = 'fef4f6d8df1a0294'
+  'test-ia-contre-ia' = '74299721956a5759'; 'tempete-baltique' = 'bd10a54da225dc5f'; 'crise-baltique' = 'ef7d07a260eaae9e'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '0e37612c67d17400'; 'espace-baltique' = 'd9d9b46e4df2b77f'; 'tempete-baltique' = 'ac60cc3d6f24027a'; 'raid-sebastopol' = '2bffe26d768473f8' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = 'befc5b28722af501'; 'espace-baltique' = 'd9d9b46e4df2b77f'; 'tempete-baltique' = 'ac60cc3d6f24027a'; 'raid-sebastopol' = '91f01ff7c44b8e27' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
-$IntelHash = '57a2740505af1354'
+$IntelHash = 'b699097c4ca757f0'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).
 $GnssHash = '77b2f03e5313b79e'
 # Satellite communications jamming (lot P11.6.i): MQ-9A and three Magura against a Tirada-2 (storm satcom-demo).
@@ -173,7 +177,9 @@ $CounterHash = 'ca6f6e0f49ef884d'
 # End-of-lot demonstration of P11 (lot P11.10): scenario espace-baltique, space on and off (storm space-demo).
 $SpaceDemoHash = '37091f854a9c5c39'
 # End-of-lot demonstration of P12 (lot P12.8): scenario crise-baltique, 8 h, scripted blue against the AI (storm geo-demo).
-$GeoDemoHash = '10a97e1ff1e0000c'
+# 07/12/2026 (lot V0a, merge of v0a-tests and v0a-behaviour): escalation judged on the aimed unit
+# (Event::Aimed) together with the aircraft that stay on the ground and the other behaviour fixes.
+$GeoDemoHash = '134195e8dfc712a2'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 function Run($exe, [string[]]$arguments) {
