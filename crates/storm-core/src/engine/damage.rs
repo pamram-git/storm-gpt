@@ -520,12 +520,16 @@ pub fn structure_damage(damage: f64, miss: f64, radius: f64, explosive: f64) -> 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn repairs(mut q: Query<&mut Unit>, clock: Res<Clock>, mut st: ResMut<Structures>, mut hulls: ResMut<Hulls>, mut fits: ResMut<Fits>,
                       mut vehicles: ResMut<super::combat::Vehicles>, mut closures: ResMut<Closures>, mut log: ResMut<EngageLog>,
-                      (mut ab, mut arsenals, mut harms, air): (ResMut<Airbases>, ResMut<Arsenals>, ResMut<super::weapons::Harms>, Res<super::AirModels>)) {
-    if st.rules.is_empty() && ab.is_empty() { return; }
-    if !ab.is_empty() || st.rules.values().any(|r| matches!(r.function, Function::AircraftShelter | Function::Hangar | Function::Depot)) {
+                      (mut ab, mut arsenals, mut harms, air, models, decks): (ResMut<Airbases>, ResMut<Arsenals>, ResMut<super::weapons::Harms>, Res<super::AirModels>, Res<super::weapons::WeaponModels>, Res<super::decks::Decks>)) {
+    // Registry 27.4: an aircraft on the ground not yet rearmed for this turnaround rearms even at a
+    // base without a declared stock (one is opened for it).
+    let to_rearm = || q.iter().any(|u| u.alive && matches!(u.motion, super::Motion::Air(_)) && u.home.is_some()
+        && matches!(u.task, super::Task::Grounded { until } if ab.rearmed.get(&u.id) != Some(&until)));
+    if st.rules.is_empty() && ab.is_empty() && !to_rearm() { return; }
+    if !ab.is_empty() || st.rules.values().any(|r| matches!(r.function, Function::AircraftShelter | Function::Hangar | Function::Depot)) || to_rearm() {
         let mut units: Vec<Mut<Unit>> = q.iter_mut().collect();
         units.sort_by_key(|u| u.id);
-        airbases(&mut units, clock.tick, clock.seed, &st, &mut ab, &mut arsenals, &mut harms, &mut log);
+        airbases(&mut units, clock.tick, clock.seed, &st, &mut ab, &mut arsenals, &mut harms, &mut log, &models, &decks);
         refuel(&mut units, &st, &mut ab, &air);
     }
     let t = clock.tick;
@@ -580,6 +584,21 @@ pub const FUEL_ITEM: u32 = u32::MAX;
 /// Registry 26.42 (H, to be validated by P): fuel stock of a base whose scenario gives it a stock
 /// but no fuel: this many full loads of the aircraft based there when the first is refuelled.
 pub const DEFAULT_FUEL_LOADS: f64 = 10.0;
+/// Registry 27.4 (decision of P, H): munition stock given to a base whose scenario declares none,
+/// when its first aircraft rearms: this many full loads (launcher capacities) of each aircraft of
+/// the side based there.
+pub const DEFAULT_MUNITION_LOADS: f64 = 3.0;
+/// Name prefix of such a stock (followed by the number of the aircraft that opened it). It holds
+/// munitions only: its aircraft refuel freely at take-off, as at any base without a declared stock.
+pub const DEFAULT_STOCK: &str = "@default-";
+
+impl BaseStock {
+    /// Whether the engine opened this stock for a base without one (registry 27.4).
+    pub fn is_default(&self) -> bool { self.name.starts_with(DEFAULT_STOCK) }
+}
+
+/// Whether a weapon model is a decoy (chaff, flare, towed or acoustic decoy).
+fn is_decoy(models: &super::weapons::WeaponModels, w: u32) -> bool { models.0.get(w as usize).is_some_and(|m| m.decoy.is_some()) }
 
 /// Munition stock of a base (lot P10.95): weapon model index and rounds left; fuel (kg) under
 /// `FUEL_ITEM` (registry 26.42).
@@ -623,6 +642,8 @@ fn refuel(units: &mut [Mut<Unit>], st: &Structures, ab: &mut Airbases, air: &sup
         let (Some((hl, hn, _)), Some(max)) = (u.home, tank(u)) else { continue };
         if u.fuel >= max { continue; }
         let Some(si) = ab.stocks.iter().position(|s| near((s.lat, s.lon), (hl, hn))) else { continue };
+        // A stock the engine opened (registry 27.4) holds no fuel: free refuelling at take-off.
+        if ab.stocks[si].is_default() { continue; }
         let side = u.side;
         let tanks: Vec<bool> = units.iter().filter(|d| d.side == side && st.rules.get(&d.id).is_some_and(|r| r.function == Function::FuelTank) && near((d.lat, d.lon), (hl, hn)))
             .map(|d| d.alive && !st.out.contains_key(&d.id)).collect();
@@ -643,7 +664,8 @@ fn refuel(units: &mut [Mut<Unit>], st: &Structures, ab: &mut Airbases, air: &sup
 
 /// Shelters, hangars, parking, rearming, once a second (called by `repairs`).
 #[allow(clippy::too_many_arguments)]
-fn airbases(units: &mut [Mut<Unit>], t: Tick, seed: u64, st: &Structures, ab: &mut Airbases, arsenals: &mut Arsenals, harms: &mut super::weapons::Harms, log: &mut EngageLog) {
+fn airbases(units: &mut [Mut<Unit>], t: Tick, seed: u64, st: &Structures, ab: &mut Airbases, arsenals: &mut Arsenals, harms: &mut super::weapons::Harms, log: &mut EngageLog,
+            models: &super::weapons::WeaponModels, decks: &super::decks::Decks) {
     let grounded = |u: &Unit| u.alive && matches!(u.motion, super::Motion::Air(_)) && matches!(u.task, super::Task::Grounded { .. }) && u.home.is_some();
     let any_ground = units.iter().any(|u| grounded(u));
     // 1. Places: shelters first, then hangar places, by unit order; the rest on the parking.
@@ -710,18 +732,41 @@ fn airbases(units: &mut [Mut<Unit>], t: Tick, seed: u64, st: &Structures, ab: &m
         }
     }
     // 5. Rearming, once per turnaround.
-    if ab.stocks.is_empty() { return; }
-    for u in units.iter().filter(|u| grounded(u)) {
+    for i in 0..units.len() {
+        let u = &units[i];
+        if !grounded(u) { continue; }
         let super::Task::Grounded { until } = u.task else { continue };
         if ab.rearmed.get(&u.id) == Some(&until) { continue; }
         let (hl, hn, _) = u.home.expect("grounded aircraft have a home");
-        let Some(si) = ab.stocks.iter().position(|s| near((s.lat, s.lon), (hl, hn))) else { continue };
+        let si = match ab.stocks.iter().position(|s| near((s.lat, s.lon), (hl, hn))) {
+            Some(si) => si,
+            // Registry 27.4 (decision of P, H): a base without a declared stock gets one, of
+            // `DEFAULT_MUNITION_LOADS` loads of each aircraft of the side based there. Flight decks
+            // keep their own stocks (`decks`).
+            None if !decks.hosted.contains_key(&u.id) => {
+                let (side, id) = (u.side, u.id);
+                let mut items: BTreeMap<u32, u32> = BTreeMap::new();
+                for a in units.iter().filter(|a| a.alive && a.side == side && matches!(a.motion, super::Motion::Air(_)) && !decks.hosted.contains_key(&a.id)
+                    && a.home.is_some_and(|h| near((h.0, h.1), (hl, hn)))) {
+                    let Some(ars) = arsenals.0.get(&a.id) else { continue };
+                    for l in ars.launchers.iter().filter(|l| !is_decoy(models, l.weapon)) {
+                        *items.entry(l.weapon).or_insert(0) += (DEFAULT_MUNITION_LOADS * f64::from(l.capacity)).round() as u32;
+                    }
+                }
+                ab.stocks.push(BaseStock { name: format!("{DEFAULT_STOCK}{}", id.0), lat: hl, lon: hn, items, depots_lost: BTreeSet::new() });
+                ab.stocks.len() - 1
+            }
+            None => continue,
+        };
         // A base with depots rearms only while one of them is in action.
         let depots: Vec<&Mut<Unit>> = units.iter().filter(|d| d.side == u.side && st.rules.get(&d.id).is_some_and(|r| r.function == Function::Depot) && near((d.lat, d.lon), (hl, hn))).collect();
         if !depots.is_empty() && !depots.iter().any(|d| d.alive && !st.out.contains_key(&d.id)) { continue; }
         let Some(a) = arsenals.0.get_mut(&u.id) else { ab.rearmed.insert(u.id, until); continue };
         let stock = &mut ab.stocks[si];
         for l in a.launchers.iter_mut() {
+            // Registry 27.4: chaff, flares and towed decoys are made up at every turnaround, with
+            // no stock (consumables of the base, not counted).
+            if is_decoy(models, l.weapon) { l.ready = l.capacity; continue; }
             let want = l.capacity.saturating_sub(l.ready);
             let have = stock.items.get_mut(&l.weapon);
             let Some(have) = have else { continue };

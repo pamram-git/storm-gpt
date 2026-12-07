@@ -95,7 +95,7 @@ impl Engine {
 
     /// Name of the base at a position (the stock's, else the scenario's), "?" when unknown.
     fn base_name(&self, p: (f64, f64)) -> String {
-        if let Some(s) = self.world.resource::<Airbases>().stocks.iter().find(|s| near((s.lat, s.lon), p)) { return s.name.clone(); }
+        if let Some(s) = self.world.resource::<Airbases>().stocks.iter().find(|s| near((s.lat, s.lon), p) && !s.is_default()) { return s.name.clone(); }
         self.logistics().bases.iter().find(|b| near((b.1, b.2), p)).map_or("?".into(), |b| b.0.clone())
     }
 
@@ -204,7 +204,8 @@ impl Engine {
                 let Some((&w, want)) = init.iter().filter_map(|(w, &n0)| { let n = need.items.get(w).copied().unwrap_or(0); (2 * n < n0).then_some((w, n0 - n)) }).next() else { continue };
                 // What a base can spare: its stock above half of its own initial count.
                 let spare = |s: &BaseStock| s.items.get(&w).copied().unwrap_or(0).saturating_sub(initial.get(&s.name).and_then(|i| i.get(&w)).copied().unwrap_or(0) / 2);
-                let src = stocks.iter().filter(|s| side_of(s) == Some(side) && !near((s.lat, s.lon), to) && spare(s) > 0).max_by_key(|s| (spare(s), std::cmp::Reverse(s.name.clone())));
+                // Registry 27.4: a stock the engine opened for a base without one is not a source.
+                let src = stocks.iter().filter(|s| side_of(s) == Some(side) && !s.is_default() && !near((s.lat, s.lon), to) && spare(s) > 0).max_by_key(|s| (spare(s), std::cmp::Reverse(s.name.clone())));
                 let Some(src) = src else { continue };
                 let want = want.min(spare(src));
                 let assigned = self.world.resource::<Plans>().assigned.clone();

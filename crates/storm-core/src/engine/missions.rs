@@ -873,7 +873,11 @@ impl Engine {
             self.world.resource::<Plans>().missions.get(&lead).is_none_or(|l| l.state != MissionState::Active)
         } else { false };
         let state = if m.had > 0 && legs.is_empty() { Some(MissionState::Failed) }
-            else if lead_over || (m.kind.ends() && !legs.is_empty() && legs.values().all(|l| l.stage == 2)) { Some(MissionState::Done) }
+            else if lead_over || (m.kind.ends() && !legs.is_empty() && legs.values().all(|l| l.stage == 2)) {
+                // Registry 27.4: a strike (or SEAD) whose units came home without a shot at its
+                // targets has failed, not succeeded.
+                if !lead_over && self.strike_unfired(&m, &legs) { Some(MissionState::Failed) } else { Some(MissionState::Done) }
+            }
             else { None };
         let released: Vec<UnitId> = if state.is_some() { legs.keys().copied().collect() } else { Vec::new() };
         {
@@ -886,6 +890,29 @@ impl Engine {
             for u in gone { p.assigned.remove(&u); }
         }
         if lead_over { for u in released { self.release(u); } }
+    }
+
+    /// Registry 27.4: whether a strike or SEAD ends without one round fired at its targets by its
+    /// units since it started: a launch of a weapon able to hit the mission's domains (not a decoy).
+    fn strike_unfired(&self, m: &MissionRec, legs: &BTreeMap<UnitId, Leg>) -> bool {
+        let domains = match &m.kind {
+            MissionKind::Strike { domains, .. } => *domains,
+            MissionKind::Sead { .. } => SURFACE | LAND,
+            _ => return false,
+        };
+        let from = m.started.unwrap_or(m.created);
+        let models = &self.world.resource::<super::weapons::WeaponModels>().0;
+        let fits = |w: u32| models.get(w as usize).is_some_and(|wm| wm.decoy.is_none()
+            && [AIR, SURFACE, LAND, SUBSURFACE].iter().any(|&b| domains & b != 0 && wm.range_max[dom_index(b)] > 0.0));
+        let log = &self.world.resource::<super::weapons::EngageLog>().0;
+        // Once, when the mission ends: the whole log (no order of its ticks assumed).
+        for e in log.iter() {
+            let super::weapons::Event::Launch { t, shooter, weapon, .. } = e else { continue };
+            if *t < from { continue; }
+            if (legs.contains_key(shooter) || m.legs.contains_key(shooter)) && fits(*weapon) { return false; }
+        }
+        // A full log (it keeps the last `LOG_MAX` events) may have lost the launches: judged done, as before.
+        log.len() < super::weapons::LOG_MAX
     }
 
     /// Point 7.3 (03/12/2026): a strike (or SEAD) of several aircraft leaving together arrives

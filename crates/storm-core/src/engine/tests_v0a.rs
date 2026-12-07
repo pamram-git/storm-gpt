@@ -67,3 +67,94 @@ fn an_aircraft_held_by_a_dry_stock_stays_grounded_after_a_load() {
     assert_eq!(e.unit(UnitId(1)), r.unit(UnitId(1)));
     assert_eq!(e.fingerprint(), r.fingerprint());
 }
+
+// ---- Registry 27.4 ---------------------------------------------------------------------------
+
+fn weapon(name: &str, range: [f64; 4], decoy: Option<weapons::DecoyKind>) -> weapons::WeaponModel {
+    let none = crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 };
+    weapons::WeaponModel { name: name.into(), kind: weapons::WeaponKind::Missile, range_min: [0.0; 4], range_max: range, speed: 300.0, explosive: 20.0,
+        pok: [0.9; 4], needs_channel: false, kin: None, profile: none, stage: None, seeker: None, lethal_radius: 10.0, decoy, cep: [0.0; 2],
+        rounds: 1, torpedo: None, wire: false, damage: 10.0, rcs: 0.1 }
+}
+
+fn launcher(weapon: u32, ready: u32, capacity: u32) -> weapons::Launcher {
+    weapons::Launcher { weapon, ready, capacity, reserve: 0, cycle: 100, reload: 100, arcs: u16::MAX, next: Tick(0), loading: None, salvo: None }
+}
+
+/// Fighters 1 and 2 at a base with no declared stock, carrying `bombs` of 4 bombs and `flares` of
+/// 30 flares, on the ground until 30 s.
+fn bare_base(bombs: u32, flares: u32) -> (Engine, u32, u32) {
+    let mut e = Engine::new(27);
+    let f = e.add_air_model(crate::flight::test_fighter());
+    let bomb = e.add_weapon_model(weapon("BOMB", [0.0, 8_000.0, 8_000.0, 0.0], None));
+    let flare = e.add_weapon_model(weapon("FLARE", [0.0; 4], Some(weapons::DecoyKind::Flare)));
+    for id in [1, 2] {
+        e.spawn(UnitSpec { id: UnitId(id), side: 0, platform: 1, lat: 55.0 * DEG, lon: 18.0 * DEG, alt: 0.0, hdg: 0.0, max_speed: 600.0,
+            motion: Motion::Air(f), spd: 0.0, fuel: 3_200.0, home: Some((55.0 * DEG, 18.0 * DEG, 0.0)) }).unwrap();
+        e.fit_weapons(UnitId(id), weapons::Arsenal { launchers: vec![launcher(bomb, bombs, 4), launcher(flare, flares, 30)], stores: vec![], channels: 0 }).unwrap();
+        e.exec(Tick(0), Command::HoldOnGround { unit: UnitId(id), until: Tick(3_000) });
+    }
+    (e, bomb, flare)
+}
+
+fn ready(e: &Engine, id: u32) -> Vec<u32> { e.arsenal(UnitId(id)).unwrap().launchers.iter().map(|l| l.ready).collect() }
+
+#[test]
+fn a_base_without_a_declared_stock_rearms_from_three_loads_per_aircraft() {
+    let (mut e, bomb, flare) = bare_base(1, 0);
+    e.run_until(Tick(200));
+    // Both rearmed: bombs from the stock opened for the base, flares made up without stock.
+    assert_eq!(ready(&e, 1), vec![4, 30]);
+    assert_eq!(ready(&e, 2), vec![4, 30]);
+    let ab = e.airbases();
+    assert_eq!(ab.stocks.len(), 1);
+    assert!(ab.stocks[0].is_default());
+    // Three loads of each of the two aircraft (24 bombs), less the 3 + 3 taken; no flares, no fuel.
+    assert_eq!(ab.stocks[0].items.get(&bomb), Some(&18));
+    assert!(!ab.stocks[0].items.contains_key(&flare) && !ab.stocks[0].items.contains_key(&FUEL_ITEM));
+    // Fuel stays free at take-off (no fuel stock opened).
+    assert!(e.world.resource::<damage::Closures>().1.is_empty());
+    // Once per turnaround.
+    e.run_until(Tick(2_000));
+    assert_eq!(e.airbases().stocks[0].items.get(&bomb), Some(&18));
+}
+
+#[test]
+fn flares_are_made_up_at_a_stocked_base_too() {
+    let (mut e, bomb, _) = bare_base(4, 2);
+    e.set_base_stock("B", 55.0 * DEG, 18.0 * DEG, [(bomb, 5)].into());
+    e.run_until(Tick(200));
+    assert_eq!(ready(&e, 1), vec![4, 30]);
+    let ab = e.airbases();
+    assert_eq!(ab.stocks.len(), 1);
+    assert_eq!(ab.stocks[0].name, "B");
+    assert_eq!(ab.stocks[0].items.get(&bomb), Some(&5));
+}
+
+/// A fighter with bombs on a strike over an empty zone: it comes home without a shot.
+fn strike(seed: u64) -> Engine {
+    let (mut e, _, _) = bare_base(4, 30);
+    e.world.resource_mut::<Clock>().seed = seed;
+    let z = missions::Zone { lat: 55.5 * DEG, lon: 18.0 * DEG, radius: 10_000.0 };
+    e.define_mission(1, 0, "STRIKE-1", missions::MissionKind::Strike { zone: z, domains: sense::LAND, alt: 3_000.0 }).unwrap();
+    e.submit(Command::AssignMission { unit: UnitId(1), mission: 1 });
+    e
+}
+
+#[test]
+fn a_strike_back_without_a_shot_has_failed() {
+    let mut e = strike(1);
+    let mut t = 0;
+    while e.missions()[&1].state == missions::MissionState::Active && t < 3 * 3600 { t += 30; e.run_until(Tick(t * 100)); }
+    assert_eq!(e.missions()[&1].state, missions::MissionState::Failed, "after {t} s");
+
+    // The same with a bomb released on the way: done.
+    let mut e = strike(1);
+    e.run_until(Tick(100 * 600));
+    let t = e.tick();
+    e.world.resource_mut::<weapons::EngageLog>().push(weapons::Event::Launch { t, munition: 999, shooter: UnitId(1), weapon: 0,
+        aim: weapons::Aim::Point { lat: 55.5 * DEG, lon: 18.0 * DEG, alt: 0.0 } });
+    let mut s = 600;
+    while e.missions()[&1].state == missions::MissionState::Active && s < 3 * 3600 { s += 30; e.run_until(Tick(s * 100)); }
+    assert_eq!(e.missions()[&1].state, missions::MissionState::Done, "after {s} s");
+}

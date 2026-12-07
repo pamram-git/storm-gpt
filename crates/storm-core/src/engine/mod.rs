@@ -1045,7 +1045,8 @@ impl Engine {
     /// Munition stock of a base (lot P10.95): name, position (rad), rounds by weapon model.
     pub fn set_base_stock(&mut self, name: &str, lat: f64, lon: f64, items: BTreeMap<u32, u32>) {
         let mut ab = self.world.resource_mut::<damage::Airbases>();
-        ab.stocks.retain(|s| s.name != name);
+        // A stock the engine opened there for want of one (registry 27.4) gives way to it.
+        ab.stocks.retain(|s| s.name != name && !(s.is_default() && motion::distance(s.lat, s.lon, lat, lon) <= damage::BASE_RADIUS));
         ab.stocks.push(damage::BaseStock { name: name.into(), lat, lon, items: items.clone(), depots_lost: Default::default() });
         // Lot P10.98: the stock it starts with, the AI's reference for resupply.
         self.world.resource_mut::<logistics::Logistics>().initial.entry(name.into()).or_insert(items);
