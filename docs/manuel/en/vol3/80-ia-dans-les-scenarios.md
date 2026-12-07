@@ -341,3 +341,7 @@ With the environment variable `STORM_AI_LOG=1`, the report includes the whole de
 :::conseil
 For a clean comparison, change only one setting at a time and keep the same seed: with an equal seed, any difference in decision comes from the setting changed.
 :::
+
+## Delegation to the AI during play
+
+The **Command > Delegate to the AI** menu gives an AI commander components (air, sea, land) or allied nations of your side. You choose its **doctrine**, **profile** and **level** (NATO, methodical, veteran by default); to change them, take command back, then delegate again. Delegating and taking back are **orders of the journal**: a replay plays them again at the same moment. The delegated commander commands only the units given and its own missions; it counts the units you keep as **friends** (they cover a zone, support a sector, weigh in its force ratios) without ever ordering them.

@@ -341,3 +341,7 @@ Avec la variable d'environnement `STORM_AI_LOG=1`, le compte rendu reprend tout 
 :::conseil
 Pour une comparaison propre, ne changez qu'un réglage à la fois et gardez la même graine : à graine égale, toute différence de décision vient du réglage changé.
 :::
+
+## Délégation à l'IA en cours de partie
+
+Le menu **Commandement > Déléguer à l'IA** confie à un commandant IA des composantes (air, mer, terre) ou des nations alliées de votre camp. Vous choisissez sa **doctrine**, son **profil** et son **niveau** (par défaut OTAN, méthodique, vétéran) ; pour les changer, reprenez la main puis déléguez de nouveau. La délégation et la reprise sont des **ordres du journal** : une relecture les rejoue au même instant. Le commandant délégué ne commande que les unités confiées et ses propres missions ; il compte vos unités gardées comme **amies** (elles couvrent une zone, appuient un secteur, pèsent dans ses rapports de forces) sans jamais leur donner d'ordre.

@@ -111,6 +111,11 @@ En bas, le lien **Éléments orbitaux du … · notes** déplie les notes sur l'
 Les heures de la fenêtre Espace, de la fiche d'un satellite et des produits de renseignement sont toujours données en temps universel (UTC), même si vous avez choisi l'heure locale dans les Options.
 :::
 
+
+:::conseil
+Le menu **Passages sur** de l'onglet Satellites calcule les passages sur la zone d'un de vos objectifs au lieu du point de référence du théâtre : utile sur un grand théâtre, où un satellite peut passer sur un secteur sans passer sur un autre.
+:::
+
 ## 14.4 Le renseignement spatial
 
 ### 14.4.1 L'onglet Renseignement

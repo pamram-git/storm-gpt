@@ -55,6 +55,19 @@ On land, the commander thinks in **formations**:
 - the other formations **manoeuvre**: those nearest the main effort are committed to it (defence if it is defensive, attack if it is offensive and the estimated force ratio reaches the one required by its doctrine and profile), the furthest remain in **reserve**;
 - an attack that the force ratio does not allow is **deferred**, and the log says so once with the estimated ratio.
 
+### 5.4.1 Operational manoeuvre
+
+Each behaviour below is set in the doctrine (`data/doctrines`); both doctrines supplied switch them all on. Each decision is written to the decision log, at the operational level, with its reason.
+
+- **Fix and outflank.** A ground offensive is split in two: the fixing group (the formations nearest the objective, half rounded down, at least one) attacks at once; the main effort (the others, those lying most on the chosen side) first goes by a flank waypoint 5 km (NATO) or 8 km (Russia) beyond the edge of the objective's zone, then converges on the objective. The flank chosen is the one where the side's picture shows the weaker enemy; when alike, the one with the better going (land cover along the way; roads are not looked at), and the right if the going is alike too: the log says which and why. Formations already coming from directions more than 90° apart converge by themselves: no outflanking then.
+- **Phases.** An operation has phases: 1 assault; 2 exploitation once the objective is taken (the fixing group consolidates it, the main effort and the reserve go on to the nearest next offensive objective); 3 operational pause once the attack has lost 30 % (NATO) or 50 % (Russia) of its power, or lasted 120 min (NATO) or 90 min (Russia): each formation holds where it stands, then the operation starts again (new split) after the same time.
+- **Reserve.** The doctrine's reserve share, adjusted by the profile, is held 5 km behind the edge of the zone. It is committed to **plug a breach** of a defended zone (recent enemy penetration, stronger enemy at its edge, garrison halved or fallen back) or to **exploit** success. Once it is committed, a **new reserve** is formed: from the formations new to the operation, else from the rearmost fixing formation (two formations always stay fixing); a zone already plugged gets no second reserve.
+- **Reserve without a ground operation.** When the main effort is not on land, or the attack is deferred or called off, the commander still keeps a reserve among its free formations, where they stand, and commits it to plug a breach; the formations sent stay in the zone they hold.
+- **Withdrawal.** A formation whose local force ratio (5 km) falls below the doctrine's threshold (1 to 2 NATO, 1 to 4 Russia) falls back 8 km (NATO) or 5 km (Russia) and defends there; it rejoins at least 20 min later, the ratio back at twice the threshold. The threshold follows the **profile** (cautious × 1.4, aggressive × 0.6, opportunist × 0.8) and is multiplied by 0.7 for a formation in a defended zone (the defender holds at a worse ratio); the log gives the calculation.
+
+Values marked H (hypotheses to be validated): profile and defender factors, two formations kept fixing, going compared within 5 %.
+
+
 Field **artillery** and rocket launchers (up to 100 km range; beyond that, theatre missiles go to strikes) are directed every second by attack orders, in this order of priority:
 
 1. **support** of units in contact: an enemy land unit seen within 3 km (NATO) or 5 km (Russian) of a friendly unit receives fire from the nearest available battery;
