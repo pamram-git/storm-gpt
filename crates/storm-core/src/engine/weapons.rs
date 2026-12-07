@@ -2040,6 +2040,29 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
                 && let Some(tr) = pics.0.get(&su.side).and_then(|p| p.tracks.get(c)) { *fired.entry((su.side, tr.src.0)).or_default() += 1; }
         }
     }
+    // Aim points of the munitions in flight by side, read once per call (the munitions do not change
+    // during this system): torpedoes fired at an estimated point, and loitering munitions. Each unit
+    // used to walk every munition in flight for every contact (lot P17 brought many loitering
+    // munitions: the 2,000-unit demo fell from about 100x to under 2x). Same counts, same fingerprints.
+    let mut point_aims: BTreeMap<u8, Vec<(f64, f64)>> = BTreeMap::new();
+    let mut loiter_aims: BTreeMap<u8, Vec<(f64, f64)>> = BTreeMap::new();
+    for m in mun.live.values() {
+        if matches!(m.aim, Aim::Point { .. }) { point_aims.entry(m.side).or_default().push((m.aim_point.0, m.aim_point.1)); }
+        if loiter.0.contains_key(&m.weapon) { loiter_aims.entry(m.side).or_default().push((m.aim_point.0, m.aim_point.1)); }
+    }
+    // Unit-sphere positions of every contact of every side, read once: the chord between a unit
+    // and a contact is a strict lower bound of their great-circle distance, so a contact whose
+    // chord already exceeds the unit's longest reach in that domain cannot be engaged and is
+    // skipped before the costly checks (same decisions, same fingerprints).
+    let unit_vec = |lat: f64, lon: f64| { let c = math::cos(lat); [c * math::cos(lon), c * math::sin(lon), math::sin(lat)] };
+    let track_vec: BTreeMap<(u8, u32), [f64; 3]> = pics.0.iter()
+        .flat_map(|(&side, p)| p.tracks.values().map(move |tr| ((side, tr.contact), (tr.lat, tr.lon))))
+        .map(|(k, (la, lo))| (k, unit_vec(la, lo))).collect();
+    // Point 27.19 (danger close): live friendly ground units and ships by side, read once.
+    let mut friends: BTreeMap<u8, Vec<(UnitId, f64, f64)>> = BTreeMap::new();
+    for x in units.values() {
+        if x.alive && matches!(x.motion, super::Motion::Ground(_) | super::Motion::Sea(_)) { friends.entry(x.side).or_default().push((x.id, x.lat, x.lon)); }
+    }
     let ids: Vec<UnitId> = arsenals.0.keys().copied().collect();
     for id in ids {
         let Some(u) = units.get(&id).copied() else { continue };
@@ -2119,7 +2142,20 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
         // the AI's attack orders as well).
         let caps = super::geopol::Caps { g: &geo, grid: grid.0.as_deref(), plans: &plans, st: &st };
         let first = ordered.and_then(|c| pic.tracks.get(&c)).filter(|tr| !caps.ai_side(u.side) || caps.auto_ok(u, units.get(&tr.src).copied(), tr.lat, tr.lon, t));
-        let rest = pic.confirmed().filter(|tr| free_somewhere && Some(tr.contact) != ordered && match roe.of_domain(u, &doc, &dr, tr.domain) {
+        // Longest reach of the unit's launchers by domain index (an upper bound of what `pick` accepts).
+        let mut reach_max = [0.0f64; 4];
+        for l in a.launchers.iter() {
+            if let Some(m) = models.0.get(l.weapon as usize) { for (k, r) in reach_max.iter_mut().enumerate() { *r = r.max(m.range_max[k]); } }
+        }
+        let uv = unit_vec(u.lat, u.lon);
+        let within = |tr: &sense::Track| {
+            let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
+            let Some(d) = domain_index(dom) else { return false };
+            let Some(v) = track_vec.get(&(u.side, tr.contact)) else { return true };
+            let chord = math::sqrt(math::sq(v[0] - uv[0]) + math::sq(v[1] - uv[1]) + math::sq(v[2] - uv[2])) * math::R_EARTH;
+            chord <= reach_max[d] + 1.0
+        };
+        let rest = pic.confirmed().filter(|tr| free_somewhere && Some(tr.contact) != ordered && within(tr) && match roe.of_domain(u, &doc, &dr, tr.domain) {
                 RoeLevel::Free => true,
                 // Not a planned target (scenario intelligence, identified from the start): it is
                 // struck by the planned strikes and their timing, not on the unit's own.
@@ -2157,14 +2193,12 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
             let aim = if tr.solved { Aim::Contact(tr.contact) } else { Aim::Point { lat: tr.lat, lon: tr.lon, alt: if d == 3 { -50.0 } else { 0.0 } } };
             if !tr.solved && !committed.contains_key(&key) {
                 // Torpedoes already running towards that estimate count against it.
-                let near = mun.live.values().filter(|m| m.side == u.side && matches!(m.aim, Aim::Point { .. })
-                    && super::motion::distance(m.aim_point.0, m.aim_point.1, tr.lat, tr.lon) < 5_000.0).count() as u32;
+                let near = point_aims.get(&u.side).map_or(0, |v| v.iter().filter(|&&(la, lo)| super::motion::distance(la, lo, tr.lat, tr.lon) < 5_000.0).count()) as u32;
                 if near > 0 { committed.insert(key, near); }
             }
             // Lot P10.96: loitering munitions already searching around the contact count against it.
             if !committed.contains_key(&key) && !loiter.0.is_empty() {
-                let near = mun.live.values().filter(|m| m.side == u.side && loiter.0.contains_key(&m.weapon)
-                    && super::motion::distance(m.aim_point.0, m.aim_point.1, tr.lat, tr.lon) < LOITER_AI_RADIUS).count() as u32;
+                let near = loiter_aims.get(&u.side).map_or(0, |v| v.iter().filter(|&&(la, lo)| super::motion::distance(la, lo, tr.lat, tr.lon) < LOITER_AI_RADIUS).count()) as u32;
                 if near > 0 { committed.insert(key, near); }
             }
             // Fire inside the envelope with a margin: 85 % of the reach against an aircraft
@@ -2179,15 +2213,23 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
             // Point 27.19: no automatic unguided indirect fire at a contact within `DANGER_CLOSE`
             // of a friendly ground unit or ship (the AI kept 400 m, the player's pieces nothing);
             // an attack order is the player's own choice.
-            let danger = !forced && d == 2 && a.launchers.iter().any(|l| arty(l.weapon)) && units.values().any(|x| x.alive && x.side == u.side && x.id != id
-                && matches!(x.motion, super::Motion::Ground(_) | super::Motion::Sea(_)) && super::motion::distance(x.lat, x.lon, tr.lat, tr.lon) < DANGER_CLOSE);
+            // Evaluated only when an artillery launcher is actually picked: it walked every unit for
+            // every contact of every unit each second (the 2,000-unit demo fell from about 100x to
+            // under 2x). Same answer, so fingerprints are unchanged.
+            let danger_memo: std::cell::Cell<Option<bool>> = std::cell::Cell::new(None);
+            let danger = || {
+                if let Some(v) = danger_memo.get() { return v; }
+                let v = !forced && d == 2 && friends.get(&u.side).is_some_and(|fl| fl.iter().any(|&(fid, la, lo)| fid != id
+                    && super::motion::distance(la, lo, tr.lat, tr.lon) < DANGER_CLOSE));
+                danger_memo.set(Some(v)); v
+            };
             loop {
                 let done = committed.get(&key).copied().unwrap_or(0);
                 if done >= cap { break; }
                 let h = pools.free(id, a.channels) && fire_control;
                 let Some(li) = pick(a, h, d, dh, brg, false, tr.alt, closing, wdoc.range_share(u.side, id, d), small) else { break };
                 let l = a.launchers[li];
-                if arty(l.weapon) && (mission_over || danger) { break; }
+                if arty(l.weapon) && (mission_over || danger()) { break; }
                 let goal = if arty(l.weapon) { ARTY_SALVO.max(want) } else { want };
                 if done >= goal { break; }
                 if !tr.solved && !models.0.get(l.weapon as usize).is_some_and(|m| m.kind == WeaponKind::Torpedo && m.seeker.is_some()) { break; }
