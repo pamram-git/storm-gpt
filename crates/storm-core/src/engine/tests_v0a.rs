@@ -58,6 +58,8 @@ fn an_aircraft_held_by_a_dry_stock_stays_grounded_after_a_load() {
         motion: Motion::Air(f), spd: 0.0, fuel: 300.0, home: Some((55.0 * DEG, 18.0 * DEG, 0.0)) }).unwrap();
     e.set_base_stock("B", 55.0 * DEG, 18.0 * DEG, [(0, 1), (FUEL_ITEM, 600)].into());
     e.exec(Tick(0), Command::HoldOnGround { unit: UnitId(1), until: Tick(3_000) });
+    // Told to take off (registry 27.3: without an order it would stay on the ground anyway).
+    e.exec(Tick(0), Command::TakeOff { unit: UnitId(1) });
     // Just after the second of tick 4 050.
     e.run_until(Tick(4_051));
     let mut r = resume(&e, false);
@@ -157,4 +159,72 @@ fn a_strike_back_without_a_shot_has_failed() {
     let mut s = 600;
     while e.missions()[&1].state == missions::MissionState::Active && s < 3 * 3600 { s += 30; e.run_until(Tick(s * 100)); }
     assert_eq!(e.missions()[&1].state, missions::MissionState::Done, "after {s} s");
+}
+
+// ---- Registry 27.3 ---------------------------------------------------------------------------
+
+/// A fighter on the ground at a land base with a runway (unit 50), its turnaround ending at 30 s.
+fn land_base() -> Engine {
+    let mut e = Engine::new(273);
+    let f = e.add_air_model(crate::flight::test_fighter());
+    e.spawn(UnitSpec { id: UnitId(1), side: 0, platform: 1, lat: 55.0 * DEG, lon: 18.0 * DEG, alt: 0.0, hdg: 0.0, max_speed: 600.0,
+        motion: Motion::Air(f), spd: 0.0, fuel: 3_200.0, home: Some((55.0 * DEG, 18.0 * DEG, 0.0)) }).unwrap();
+    e.spawn(UnitSpec { id: UnitId(50), side: 0, platform: 2, lat: 55.0 * DEG, lon: 18.005 * DEG, alt: 0.0, hdg: 0.0, max_speed: 0.0,
+        motion: Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).unwrap();
+    e.set_structure(UnitId(50), damage::Rule { function: damage::Function::Runway, threshold: 0.5, repair: 3600.0, radius: 500.0 }).unwrap();
+    e.exec(Tick(0), Command::HoldOnGround { unit: UnitId(1), until: Tick(3_000) });
+    e
+}
+
+fn grounded(e: &Engine) -> bool { matches!(e.unit(UnitId(1)).unwrap().task, Task::Grounded { .. }) }
+
+#[test]
+fn an_aircraft_without_a_mission_stays_on_the_ground() {
+    let mut e = land_base();
+    e.run_until(Tick(100 * 3600));
+    assert!(grounded(&e), "{:?}", e.unit(UnitId(1)));
+    // Take off: it leaves and circles over its base, then stays on the ground once back.
+    e.submit(Command::TakeOff { unit: UnitId(1) });
+    e.run_until(Tick(e.tick().0 + 100 * 60));
+    let u = e.unit(UnitId(1)).unwrap();
+    assert!(!grounded(&e) && u.alt > 0.0, "{u:?}");
+    e.run_until(Tick(e.tick().0 + 100 * 600));
+    let u = e.unit(UnitId(1)).unwrap();
+    assert!(motion::distance(u.lat, u.lon, 55.0 * DEG, 18.0 * DEG) < 15_000.0, "over its base: {u:?}");
+    // Stay on the ground: home, then on the ground for good.
+    e.submit(Command::StayOnGround { unit: UnitId(1) });
+    e.run_until(Tick(e.tick().0 + 100 * 3600 * 2));
+    assert!(grounded(&e), "{:?}", e.unit(UnitId(1)));
+}
+
+#[test]
+fn a_transit_ordered_on_the_ground_waits_for_the_turnaround_and_a_runway() {
+    let mut e = land_base();
+    e.submit(Command::Goto { unit: UnitId(1), lat: 55.5 * DEG, lon: 18.0 * DEG, speed: 250.0 });
+    e.run_until(Tick(2_900));
+    assert!(grounded(&e), "not before the end of the turnaround: {:?}", e.unit(UnitId(1)));
+    e.run_until(Tick(3_200));
+    assert!(matches!(e.unit(UnitId(1)).unwrap().task, Task::Goto { .. }), "{:?}", e.unit(UnitId(1)));
+
+    // Runway destroyed: the order is kept, the aircraft stays on the ground.
+    let mut e = land_base();
+    let ent = e.index[&UnitId(50)];
+    e.world.get_mut::<Unit>(ent).unwrap().alive = false;
+    e.submit(Command::Goto { unit: UnitId(1), lat: 55.5 * DEG, lon: 18.0 * DEG, speed: 250.0 });
+    e.run_until(Tick(100 * 600));
+    assert!(grounded(&e), "{:?}", e.unit(UnitId(1)));
+    assert!(matches!(e.unit(UnitId(1)).unwrap().mission, Mission::Transit { .. }));
+}
+
+#[test]
+fn a_patrol_aircraft_told_to_stay_on_the_ground_comes_home_and_stays() {
+    let mut e = land_base();
+    let r = e.add_route(vec![(55.3 * DEG, 18.0 * DEG), (55.3 * DEG, 18.5 * DEG)]);
+    e.submit(Command::Patrol { unit: UnitId(1), route: r, speed: 220.0, alt: 6000.0 });
+    e.run_until(Tick(100 * 600));
+    assert!(matches!(e.unit(UnitId(1)).unwrap().task, Task::Patrol { .. }), "{:?}", e.unit(UnitId(1)));
+    e.submit(Command::StayOnGround { unit: UnitId(1) });
+    e.run_until(Tick(100 * 3600 * 3));
+    assert!(grounded(&e), "{:?}", e.unit(UnitId(1)));
+    assert_eq!(e.unit(UnitId(1)).unwrap().mission, Mission::None);
 }

@@ -72,7 +72,9 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// Format 51 (registry 26.18, 26.35 (g)): the journal may hold `Command::DeclareChannel` and
 /// `Command::RetaskMission`, the engagement log `Event::Rearmed` (appended last). Same layout as
 /// format 50, which is read as it is.
-pub const SAVE_FORMAT: u32 = 51;
+/// Format 52 (registry 27.3): the journal may hold `Command::StayOnGround` and `Command::TakeOff`
+/// (appended last). Same layout as format 51, which is read as it is.
+pub const SAVE_FORMAT: u32 = 52;
 /// Key frame period: 15 simulated minutes.
 pub const KEYFRAME_TICKS: u64 = 15 * 60 * 100;
 

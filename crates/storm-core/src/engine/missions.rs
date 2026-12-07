@@ -721,6 +721,33 @@ impl Engine {
         true
     }
 
+    /// Registry 27.3, `Command::StayOnGround`: an aircraft with a base leaves its mission and drops
+    /// its patrol or transit; in the air it goes home, where it then stays (`motion::advance_air`).
+    pub(crate) fn stay_on_ground(&mut self, unit: UnitId) -> bool {
+        let Some(u) = self.unit(unit).filter(|u| u.alive && matches!(u.motion, Motion::Air(_)) && u.home.is_some()) else { return false };
+        if self.world.resource::<Plans>().assigned.contains_key(&unit) { self.assign(unit, None); }
+        let Some(&e) = self.index.get(&unit) else { return false };
+        let mut x = self.world.get_mut::<Unit>(e).expect("indexed");
+        x.mission = super::Mission::None;
+        if !matches!(u.task, Task::Grounded { .. }) { x.task = Task::ReturnToBase; }
+        true
+    }
+
+    /// Registry 27.3, `Command::TakeOff`: an aircraft on the ground takes off when its turnaround is
+    /// over and a runway of its base is in action, then circles over the base (a transit to it).
+    /// One kept on the ground for an order (flight deck, `decks::AWAITING`) goes now.
+    pub(crate) fn take_off(&mut self, unit: UnitId, t: Tick) -> bool {
+        let Some(u) = self.unit(unit).filter(|u| u.alive && matches!(u.motion, Motion::Air(_))) else { return false };
+        let (Task::Grounded { until }, Some((hl, hn, _))) = (u.task, u.home) else { return false };
+        let Some(&e) = self.index.get(&unit) else { return false };
+        let mut x = self.world.get_mut::<Unit>(e).expect("indexed");
+        let speed = AIR_PATROL.min(u.max_speed);
+        x.mission = super::Mission::Transit { lat: hl, lon: hn, speed };
+        x.cmd_spd = speed;
+        if until == super::decks::AWAITING { x.task = Task::Grounded { until: t }; }
+        true
+    }
+
     /// A unit leaves its mission: aircraft go home, the others stop.
     pub(crate) fn release_unit(&mut self, id: UnitId) { self.release(id) }
 
