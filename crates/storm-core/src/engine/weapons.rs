@@ -2166,6 +2166,16 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
             // Point 26.33: a neutral is never engaged on the unit's own, only by an attack order
             // (hypothesis H: its transponders and AIS tell it apart before any fire decision).
             && units.get(&tr.src).is_none_or(|o| !o.neutral()));
+        // Registry 27.5: a unit of a SEAD mission takes the radars first (contacts heard by ESM,
+        // or identified with a radar), the others after, each group in contact order.
+        let sead = plans.assigned.get(&id).and_then(|m| plans.missions.get(m)).is_some_and(|m| matches!(m.kind, super::missions::MissionKind::Sead { .. }));
+        let rest: Box<dyn Iterator<Item = &sense::Track>> = if sead {
+            let radar = |tr: &sense::Track| tr.by & sense::SensorKind::Esm.bit() != 0
+                || (tr.class == sense::Class::Identified && fits.0.get(&tr.src).is_some_and(|v| v.iter().any(|f| smodels.0.get(f.model as usize).is_some_and(|m| m.kind == sense::SensorKind::Radar))));
+            let mut v: Vec<&sense::Track> = rest.collect();
+            v.sort_by_key(|tr| !radar(tr));
+            Box::new(v.into_iter())
+        } else { Box::new(rest) };
         for tr in first.into_iter().chain(rest) {
             let forced = Some(tr.contact) == ordered;
             let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };

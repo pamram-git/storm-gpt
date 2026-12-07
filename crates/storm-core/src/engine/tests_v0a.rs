@@ -228,3 +228,54 @@ fn a_patrol_aircraft_told_to_stay_on_the_ground_comes_home_and_stays() {
     assert!(grounded(&e), "{:?}", e.unit(UnitId(1)));
     assert_eq!(e.unit(UnitId(1)).unwrap().mission, Mission::None);
 }
+
+// ---- Registry 27.5 ---------------------------------------------------------------------------
+
+fn airborne(e: &mut Engine, id: u32, lat: f64, lon: f64) {
+    let f = e.add_air_model(crate::flight::test_fighter());
+    e.spawn(UnitSpec { id: UnitId(id), side: 0, platform: 1, lat: lat * DEG, lon: lon * DEG, alt: 6_000.0, hdg: 0.0, max_speed: 600.0,
+        motion: Motion::Air(f), spd: 220.0, fuel: 3_200.0, home: Some((55.0 * DEG, 18.0 * DEG, 0.0)) }).unwrap();
+}
+
+#[test]
+fn an_early_warning_aircraft_radiates_and_flies_its_racetrack_at_cruise_speed() {
+    let mut e = Engine::new(275);
+    airborne(&mut e, 1, 55.0, 18.0);
+    let r = e.add_sensor_model(super::tests::test_sensor(sense::SensorKind::Radar, sense::AIR, 300_000.0, 10.0));
+    e.fit_sensors(UnitId(1), vec![sense::Fit { model: r, on: false }]).unwrap();
+    let z = missions::Zone { lat: 55.3 * DEG, lon: 18.0 * DEG, radius: 30_000.0 };
+    e.define_mission(1, 0, "AEW-1", missions::MissionKind::Aew { zone: z, alt: 9_000.0 }).unwrap();
+    e.submit(Command::AssignMission { unit: UnitId(1), mission: 1 });
+    e.run_until(Tick(100 * 60));
+    assert!(e.fits(UnitId(1))[0].on, "radar on from the first order");
+    e.run_until(Tick(100 * 1200));
+    let u = e.unit(UnitId(1)).unwrap();
+    let cruise = crate::flight::test_fighter().v_cruise(9_000.0).min(600.0);
+    assert!((cruise - missions::AIR_TRANSIT).abs() > 1.0 && (cruise - 220.0).abs() > 1.0, "a cruise speed of its own: {cruise}");
+    match u.task { Task::Goto { speed, .. } => assert!((speed - cruise).abs() < 1e-9, "{speed} against {cruise}"), t => panic!("{t:?}") }
+    assert!(e.fits(UnitId(1))[0].on);
+}
+
+#[test]
+fn a_sead_aircraft_fires_at_the_radar_first() {
+    let mut e = Engine::new(2755);
+    airborne(&mut e, 1, 55.0, 18.0);
+    let arm = e.add_weapon_model(weapon("ARM", [0.0, 100_000.0, 100_000.0, 0.0], None));
+    e.fit_weapons(UnitId(1), weapons::Arsenal { launchers: vec![launcher(arm, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    let r = e.add_sensor_model(super::tests::test_sensor(sense::SensorKind::Radar, sense::AIR, 100_000.0, 10.0));
+    for id in [10, 11] {
+        e.spawn(UnitSpec { id: UnitId(id), side: 1, platform: 3, lat: 55.4 * DEG, lon: (18.0 + 0.01 * f64::from(id - 10)) * DEG, alt: 0.0, hdg: 0.0,
+            max_speed: 0.0, motion: Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).unwrap();
+    }
+    e.fit_sensors(UnitId(11), vec![sense::Fit { model: r, on: true }]).unwrap();
+    // The truck is contact 1, the radar contact 2.
+    let truck = e.add_planned_target(0, UnitId(10)).unwrap();
+    let radar = e.add_planned_target(0, UnitId(11)).unwrap();
+    assert!(truck < radar);
+    let z = missions::Zone { lat: 55.4 * DEG, lon: 18.0 * DEG, radius: 10_000.0 };
+    e.define_mission(1, 0, "SEAD-1", missions::MissionKind::Sead { zone: z, alt: 6_000.0 }).unwrap();
+    e.submit(Command::AssignMission { unit: UnitId(1), mission: 1 });
+    e.run_until(Tick(100 * 600));
+    let first = e.engagements().iter().find_map(|x| match x { weapons::Event::Launch { shooter: UnitId(1), aim, .. } => Some(*aim), _ => None });
+    assert_eq!(first, Some(weapons::Aim::Contact(radar)), "{:?}", e.engagements());
+}

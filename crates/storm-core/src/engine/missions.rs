@@ -1020,6 +1020,15 @@ impl Engine {
         match &m.kind {
             MissionKind::AirPatrol { zone, alt } | MissionKind::Sweep { zone, alt } | MissionKind::Aew { zone, alt } | MissionKind::Tanker { zone, alt } => {
                 if leg.stage == 0 { out.push(Command::SetAltitude { unit: u.id, alt: *alt }); }
+                // Registry 27.5: an early-warning aircraft radiates its radar (from its first order
+                // and again on station), and flies its racetrack at its own cruise speed (base data)
+                // rather than the patrol speed of the fighters.
+                let aew = matches!(m.kind, MissionKind::Aew { .. });
+                if aew && leg.stage == 0 && (leg.wp == 0 || zone.dist(u.lat, u.lon) <= zone.radius) { out.push(Command::SetEmission { unit: u.id, on: true }); }
+                let track_v = match u.motion {
+                    Motion::Air(i) if aew => self.world.resource::<super::AirModels>().0.get(i as usize).map_or(AIR_PATROL, |am| am.v_cruise(*alt)).min(u.max_speed),
+                    _ => AIR_PATROL.min(u.max_speed),
+                };
                 let sweep = matches!(m.kind, MissionKind::Sweep { .. });
                 if sweep && leg.stage == 0 { out.push(Command::SetRoe { unit: u.id, level: super::weapons::RoeLevel::Free }); }
                 if leg.stage == 0 && zone.dist(u.lat, u.lon) > zone.radius { if u.task == Task::Idle || leg.since == t || leg.wp == 0 { go(out, zone.lat, zone.lon, AIR_TRANSIT); leg.wp = 9; } return; }
@@ -1044,7 +1053,7 @@ impl Engine {
                     if !near && !on_track { go(out, wl, wo, AIR_PATROL.min(u.max_speed)); return; }
                 }
                 if near { leg.wp = 1 - leg.wp.min(1); }
-                if near || u.task == Task::Idle || !matches!(u.task, Task::Goto { .. }) { let (wl, wo) = if leg.wp == 0 { a } else { b }; go(out, wl, wo, AIR_PATROL.min(u.max_speed)); }
+                if near || u.task == Task::Idle || !matches!(u.task, Task::Goto { .. }) { let (wl, wo) = if leg.wp == 0 { a } else { b }; go(out, wl, wo, track_v); }
             }
             MissionKind::Strike { .. } | MissionKind::Sead { .. } => {
                 let (zone, alt, domains) = match &m.kind {
