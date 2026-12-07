@@ -588,7 +588,7 @@ impl Engine {
         let poly = self.world.resource::<super::shapes::Shapes>().missions.get(&m.id).cloned();
         let targets: Vec<super::sense::Track> = self.world.resource::<super::sense::Pictures>().0.get(&side).map(|p| p.confirmed().filter(|tr| {
             let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
-            dom & domains != 0 && tr.solved && self.in_zone(poly.as_ref(), &zone, tr.lat, tr.lon)
+            dom & domains != 0 && tr.solved && !self.neutral_track(tr) && self.in_zone(poly.as_ref(), &zone, tr.lat, tr.lon)
         }).cloned().collect()).unwrap_or_default();
         let models = self.world.resource::<super::weapons::WeaponModels>().0.clone();
         let mut fires: BTreeMap<u32, FirePlan> = self.fire_plans(m.id).into_iter().collect();

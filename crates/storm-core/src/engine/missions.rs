@@ -725,7 +725,7 @@ impl Engine {
     /// Referee's judgement of an objective (from the truth).
     pub fn objective_status(&self, o: &Objective) -> Status {
         let units = self.units();
-        let enemy = |u: &&Unit| u.alive && u.side != o.side;
+        let enemy = |u: &&Unit| u.alive && super::foes(u.side, o.side);
         // Lot ED3 bis: a zone drawn as a polygon is tested on the polygon (its circle encloses it).
         let poly = self.world.resource::<super::shapes::Shapes>().objectives.get(&o.id);
         let zin = |zone: &Zone, lat: f64, lon: f64| self.in_zone(poly, zone, lat, lon);
@@ -1074,7 +1074,7 @@ impl Engine {
                     // The enemy close by, as the side sees it: fall back.
                     let side = m.side;
                     let pics = self.world.resource::<super::sense::Pictures>();
-                    let close = pics.0.get(&side).is_some_and(|p| p.confirmed().any(|tr| (tr.domain == LAND || tr.sensed == LAND)
+                    let close = pics.0.get(&side).is_some_and(|p| p.confirmed().any(|tr| (tr.domain == LAND || tr.sensed == LAND) && !self.neutral_track(tr)
                         && units.iter().any(|u| super::motion::distance(u.lat, u.lon, tr.lat, tr.lon) < 3000.0)));
                     if close { send(out, fallback.0, fallback.1); set(legs, 3); }
                 }

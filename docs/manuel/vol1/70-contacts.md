@@ -186,6 +186,17 @@ Un contact peut aussi perdre son identification : le symbole et la ligne de la l
 
 La mention « hostile (IFF sans réponse) », dans l'infobulle d'un contact détecté ou classé, signale un contact qui n'a pas répondu à l'interrogation d'identification ami-ennemi. Elle ne remplace pas l'identification : le contact garde son stade.
 
+## 7.4 bis Les neutres
+
+Un scénario peut placer des unités **neutres** (navires de commerce, forces d'un pays neutre ; point 26.33). Elles forment un troisième camp passif :
+
+- vos capteurs les voient comme n'importe quel contact (brouillard de guerre compris) ; une fois **identifié**, le contact prend le cadre neutre (carré vert, NTDS ou APP-6) et la mention « (neutre) » dans la fenêtre Contacts ; la légende de la carte porte une entrée « Neutre » ;
+- aucune unité, ni la vôtre ni celles de l'IA, ne les engage d'elle-même, quelles que soient les règles d'engagement (hypothèse : les neutres s'annoncent par transpondeur et AIS) ; l'IA les ignore ;
+- seul un ordre explicite (Attaquer, Tirer) tire sur un neutre ; avec la géopolitique active, ce tir compte comme une frappe sur un pays neutre (dépassement à tout niveau, chapitre 15) ;
+- les neutres n'ont pas de commandant IA, suivent les ordres du scénario et ne tirent jamais ; leurs pertes ne comptent pour aucun camp.
+
+Un missile ou une mine reste aveugle : un autodirecteur accroché sur le mauvais navire ou une mine posée sur une route commerciale peut toucher un neutre.
+
 ## 7.5 Agir sur un contact
 
 Les contacts sont la cible de vos ordres d'attaque. Les gestes de l'interface sont décrits au chapitre 6, section 6.6 :

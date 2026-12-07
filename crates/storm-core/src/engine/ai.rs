@@ -206,7 +206,8 @@ impl<'a> SideView<'a> {
     pub fn contacts(&self) -> Vec<ContactView> {
         let pics = self.e.world.resource::<super::sense::Pictures>();
         let Some(p) = pics.0.get(&self.side) else { return Vec::new() };
-        p.confirmed().map(|t| ContactView {
+        // Point 26.33: the AI leaves the neutrals alone (they announce themselves, hypothesis H).
+        p.confirmed().filter(|t| !self.e.neutral_track(t)).map(|t| ContactView {
             contact: t.contact, lat: t.lat, lon: t.lon, alt: t.alt, hdg: t.hdg, spd: t.spd, error: t.error, class: t.class,
             domain: if t.domain != 0 { t.domain } else { t.sensed },
             platform: if t.class == super::sense::Class::Identified { self.e.unit(t.src).map(|u| u.platform) } else { None },
@@ -416,7 +417,7 @@ impl<'a> SideView<'a> {
     pub fn geo_on(&self) -> bool { self.e.geopolitics_enabled() }
     /// Allowed level of the side and of the adversary.
     pub fn geo_allowed(&self) -> u8 { self.e.geopolitics().sides.get(self.side as usize).map_or(4, |s| s.allowed) }
-    pub fn geo_foe_allowed(&self) -> u8 { self.e.geopolitics().sides.get(1 - self.side.min(1) as usize).map_or(4, |s| s.allowed) }
+    pub fn geo_foe_allowed(&self) -> u8 { self.e.geopolitics().sides.get(usize::from(self.side == 0)).map_or(4, |s| s.allowed) }
     pub fn geo_request_pending(&self) -> bool { self.e.geopolitics().sides.get(self.side as usize).is_some_and(|s| s.request.is_some()) }
     /// Gauges (legitimacy, opinion, cohesion), their start, the legitimacy threshold.
     pub fn geo_gauges(&self) -> [f64; 3] { self.e.geopolitics().sides.get(self.side as usize).map_or([100.0; 3], |s| s.gauges) }

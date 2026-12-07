@@ -152,8 +152,8 @@ Toutes ces valeurs sont des valeurs de jeu.
 - « Sous-marin {0} : immersion limitée à {1} m par le fond ({2} m). »
 - « Sous-marin {0} : immersion {1} m ordonnée, immersion automatique désactivée pour lui jusqu'à sa remise en service. »
 
-{0} est le numéro de l'unité.
-**Limites** : les drones sous-marins ne sont pas concernés. La fenêtre « Décisions de l'IA » n'est lisible qu'en mode Ares et au débriefing : en cours de partie, vous voyez l'effet (immersion ordonnée qui change) mais pas la raison, que la fenêtre « Raisonnement de l'unité » n'affiche pas. Le moteur n'impose aucune immersion pour tirer : l'immersion de lancement est une conduite d'équipage, pas une condition de tir.
+{0} est l'unité (son nom dans le journal des engagements, son numéro ailleurs).
+**Limites** : les drones sous-marins ne sont pas concernés. Depuis le point 27.8, les lignes de vos sous-marins se lisent sans le mode Ares dans le journal des engagements (filtre « automatismes »), avec le nom de l'unité ; la fenêtre « Raisonnement de l'unité » affiche la raison de l'immersion en cours ; un ordre d'immersion qui coupe l'immersion automatique est signalé par un bandeau, et la fiche du sous-marin dit comment la rétablir (« hériter » ou « actif »). Le moteur n'impose aucune immersion pour tirer : l'immersion de lancement est une conduite d'équipage, pas une condition de tir.
 :::
 
 :::conseil

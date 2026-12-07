@@ -125,6 +125,8 @@ The two sides are called `blue` and `red`. Since lot M29, **every** side key (`s
 
 Prefer `blue` and `red`: this is what the editor writes.
 
+Point 26.33: the `side` of a `[[unit]]` or `[[formation]]` table may also be `neutral` (preferred) or `neutre`: a passive neutral side (see volume 1, 7.4 bis). Everywhere else (AI, missions, objectives, doctrine…), a neutral side is refused with an explicit message, and so is a unit placed in a mission of another side.
+
 ### 4.3.4 References by name
 
 A table often cites another by its name: a unit cites its base (`base`) and its route (`patrol`, `route`); a mission cites its units (`units`), another mission (`lead`, `after`, `cancel_with`) and bases (`from`, `to`); a battery cites its members; a command post, a planned target, a “protect” objective and a per-unit setting cite units. References are exact, to the letter. A unit with a `count` greater than 1 is cited by its numbered names: “Sokol 1”, “Sokol 2”.

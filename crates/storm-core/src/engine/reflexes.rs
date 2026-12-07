@@ -198,7 +198,7 @@ impl Engine {
             let Motion::Ground(i) = u.motion else { continue };
             let Some(m) = models.get(i as usize).filter(|m| m.road_speed > 0.0) else { continue };
             let tracks = pictures.entry(u.side).or_insert_with(|| self.picture(u.side).tracks.values()
-                .filter(|t| t.solved && t.domain == super::sense::LAND).map(|t| (t.lat, t.lon)).collect());
+                .filter(|t| t.solved && t.domain == super::sense::LAND && !self.neutral_track(t)).map(|t| (t.lat, t.lon)).collect());
             let near = tracks.iter().map(|&(la, lo)| super::motion::distance_bearing(u.lat, u.lon, la, lo))
                 .filter(|(d, _)| *d <= FACE_RANGE).min_by(|a, b| a.0.total_cmp(&b.0));
             let Some((_, brg)) = near else { continue };

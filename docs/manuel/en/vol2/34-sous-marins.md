@@ -152,8 +152,8 @@ All these values are game values.
 - “Submarine {0}: depth limited to {1} m by the sea floor ({2} m).”
 - “Submarine {0}: depth {1} m ordered, automatic depth off for it until switched back on.”
 
-{0} is the unit number.
-**Limits**: unmanned underwater vehicles are not concerned. The “AI decisions” window can be read only in Ares mode and at the debriefing: during the simulation, you see the effect (ordered depth changing) but not the reason, which the “Unit reasoning” window does not show. The engine imposes no depth for firing: launch depth is crew conduct, not a firing condition.
+{0} is the unit (its name in the engagement log, its number elsewhere).
+**Limits**: unmanned underwater vehicles are not concerned. Since point 27.8, the lines of your submarines can be read without Ares mode in the engagement log (filter “automatic”), with the unit's name; the “Unit reasoning” window shows the reason of the present depth; a depth order that switches automatic depth off is announced by a banner, and the submarine's card says how to switch it back (“inherit” or “on”). The engine imposes no depth for firing: launch depth is crew conduct, not a firing condition.
 :::
 
 :::conseil

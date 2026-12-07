@@ -671,7 +671,8 @@ pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::Lan
     }
     for id in ids {
         let Some(&s) = units.get(&id) else { continue };
-        if !s.alive { continue; }
+        // Point 26.33: neutral units do not fire.
+        if !s.alive || s.neutral() { continue; }
         // Vehicles fire at vehicles: the rules for land contacts (lot P9.5).
         let level = roe.of_domain(s, &doc, &dr, super::sense::LAND);
         // Lot P9.3: the vehicle the player ordered it to attack, whatever the rules, first.
@@ -695,6 +696,8 @@ pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::Lan
                     // Lot P7.3: a contact the vehicle saw itself, or received over a tactical picture.
                     if !forced && !comms.knows(s.side, id, tid, super::comms::Q_PICTURE, t) { continue; }
                     let (Some(tg), Some(tv)) = (units.get(&tid), vehicles.0.get(&tid)) else { continue };
+                    // Point 26.33: a neutral only on an attack order.
+                    if !forced && tg.neutral() { continue; }
                     // Lot P12.2: automatic fire stays under the side's allowed escalation level.
                     if (!forced || caps.ai_side(s.side)) && !caps.auto_ok(s, Some(tg), tg.lat, tg.lon, t) { continue; }
                     let r = range(s, tg);
