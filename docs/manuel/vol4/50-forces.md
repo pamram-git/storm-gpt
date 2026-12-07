@@ -88,7 +88,7 @@ Trois clés donnent un ordre de mouvement :
 
 `route` ne se combine ni avec `patrol` ni avec `goto` : `unit …: route with patrol or goto`. Évitez aussi de combiner `patrol` et `goto` ; l'éditeur le signale comme une erreur.
 
-En cours de partie, tout ordre de route donné à l'unité par le joueur ou par l'IA (destination, arrêt, mission, retour à la base) met fin à l'itinéraire. Une unité placée dans une mission du scénario (chapitre 6) obéit à sa mission.
+En cours de simulation, tout ordre de route donné à l'unité par le joueur ou par l'IA (destination, arrêt, mission, retour à la base) met fin à l'itinéraire. Une unité placée dans une mission du scénario (chapitre 6) obéit à sa mission.
 
 ### 5.2.4 Le délai : `delay_min`
 
@@ -240,7 +240,7 @@ Les véhicules se rangent **derrière la tête**, par rangées de quatre, face �
 | escadron en vol | 500 m | 1 000 m |
 
 :::attention
-Les véhicules d'une formation se citent par leur nom complet, numéroté sur deux chiffres et suivi du nom de leur plateforme dans la base : « Garnison ouest 01 » suivi du nom du véhicule dans la base. Pour les citer dans une mission ou un objectif, ouvrez le scénario dans l'éditeur et lancez Vérifier, ou essayez-le : la carte et l'ordre de bataille en jeu affichent ces noms. Un objectif « protéger » ou une batterie se prête mieux à des unités écrites une à une.
+Les véhicules d'une formation se citent par leur nom complet, numéroté sur deux chiffres et suivi du nom de leur plateforme dans la base : « Garnison ouest 01 » suivi du nom du véhicule dans la base. Pour les citer dans une mission ou un objectif, ouvrez le scénario dans l'éditeur et lancez Vérifier, ou essayez-le : la carte et l'ordre de bataille de la simulation affichent ces noms. Un objectif « protéger » ou une batterie se prête mieux à des unités écrites une à une.
 :::
 
 ### 5.3.2 Escadrons et groupes navals

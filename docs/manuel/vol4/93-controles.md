@@ -14,7 +14,7 @@ Un scénario passe par plusieurs contrôles avant d'être joué : la lecture du 
 La construction s'arrête à la **première erreur** : corrigez-la, puis relancez la vérification pour voir la suivante. L'ordre de construction est celui du paragraphe 1.1.1 : en-tête et fin, météo, itinéraires, formations, unités, batteries, bases et stocks, champs de mines, chenaux, magasins, commandement, objectifs, missions et leurs liens, groupes de coordination, réglages par camp, cibles planifiées, IA, espace, géopolitique.
 
 :::attention
-La vérification de l'éditeur et ses contrôles en direct construisent le scénario **sans l'espace ni la géopolitique**. Les erreurs de `[space]` et de `[geopolitics]` n'apparaissent qu'au test de dix minutes (géopolitique toujours, espace si `enabled = true`) et au lancement de la partie avec les options correspondantes. Testez toujours un scénario qui contient ces sections.
+La vérification de l'éditeur et ses contrôles en direct construisent le scénario **sans l'espace ni la géopolitique**. Les erreurs de `[space]` et de `[geopolitics]` n'apparaissent qu'au test de dix minutes (géopolitique toujours, espace si `enabled = true`) et au lancement de la simulation avec les options correspondantes. Testez toujours un scénario qui contient ces sections.
 :::
 
 ## 12.2 Lire un message du chargeur
@@ -70,7 +70,7 @@ Chaque fiche des chapitres 5 à 11 se termine par la liste de ses messages :
 
 ## 12.3 Les avertissements
 
-Certaines incohérences ne font pas échouer le chargement : le chargeur corrige et prévient. L'éditeur les affiche sous Vérifier ; en jeu, elles vont au journal de diagnostic.
+Certaines incohérences ne font pas échouer le chargement : le chargeur corrige et prévient. L'éditeur les affiche sous Vérifier ; en simulation, elles vont au journal de diagnostic.
 
 | Avertissement | Correction appliquée |
 |---|---|
@@ -80,7 +80,7 @@ L'éditeur ajoute, sous Vérifier, la liste des aéronefs sans base de rattachem
 
 ## 12.4 Ce que personne ne vérifie
 
-Le chargeur refuse beaucoup d'erreurs, mais en laisse passer d'autres, qui donnent un scénario jouable mais faux. Les voici, avec le moyen de les repérer.
+Le chargeur refuse beaucoup d'erreurs, mais en laisse passer d'autres, qui donnent un scénario valide mais faux. Les voici, avec le moyen de les repérer.
 
 | Situation | Effet | Comment la repérer |
 |---|---|---|
@@ -116,7 +116,7 @@ Le chargeur **refuse** : zone de rayon nul ou polygone de moins de trois points 
 
 - Lancez le **test de dix minutes** après chaque étape importante, avec cinq tirages au moins. Une unité « qui n'a pas bougé » signale une destination inaccessible (un navire envoyé à terre, un véhicule envoyé en mer).
 - Cochez **L'IA joue mon camp** pour voir comment se comporte votre camp sans vous, et si l'adversaire a de quoi faire.
-- Jouez ensuite **la partie complète** au moins deux fois avec des graines différentes. Une issue qui change du tout au tout d'une graine à l'autre signale un scénario fragile.
+- Jouez ensuite **la simulation complète** au moins deux fois avec des graines différentes. Une issue qui change du tout au tout d'une graine à l'autre signale un scénario fragile.
 - Si le scénario contient `[space]` ou `[geopolitics]`, lancez-le avec les options correspondantes actives.
 
 ### 12.5.5 Décrire
@@ -136,7 +136,7 @@ Le chargeur **refuse** : zone de rayon nul ou polygone de moins de trois points 
 | Un navire reste immobile | destination à terre, ou derrière une côte ; aucun ordre | test de dix minutes ; déplacer la destination |
 | L'IA ne fait rien | aucun objectif dans sa phase en cours | donner des objectifs (volume 3, 8.3) |
 | Une seconde vague part dès le début | délai mis sur une unité sans ordre ; renfort de géopolitique avec l'option désactivée | ajouter un ordre de départ ; mission différée (9.5) |
-| La partie ne finit jamais avant la limite des Options | aucune fin, ou fin sur objectifs avec des objectifs « tenir » ou « interdire » | ajouter `hours` ou `at` |
+| La simulation ne finit jamais avant la limite des Options | aucune fin, ou fin sur objectifs avec des objectifs « tenir » ou « interdire » | ajouter `hours` ou `at` |
 | Le verdict est toujours nul | objectifs absents ou de valeurs trop faibles d'un côté | équilibrer les valeurs (10.5) |
 | Un champ de mines compte moins de mines que demandé | peu d'eau au bon fond dans le cercle | agrandir le rayon, déplacer le centre |
 | Une erreur apparaît au lancement mais pas sous Vérifier | erreur dans `[space]` ou `[geopolitics]` | test de dix minutes, ou relire ces sections (11.2.5, 11.4.4) |

@@ -8,7 +8,7 @@ Le volume se lit de deux façons. Le concepteur pressé ouvre l'éditeur, suit l
 |---|---|
 | 1. Concevoir un scénario | ce qu'est un scénario, démarche de conception, conventions |
 | 2. L'éditeur de scénario | référence écran par écran |
-| 3. Tutoriel | un scénario complet, de la page blanche à la partie |
+| 3. Tutoriel | un scénario complet, de la page blanche à la simulation |
 | 4. Le fichier de scénario | structure générale, en-tête, règles de lecture |
 | 5. Camps, unités, formations, bases | les forces et leur placement |
 | 6. Missions | ordres permanents, plans de vol, ravitaillement, enchaînements |
@@ -24,9 +24,9 @@ Le volume se lit de deux façons. Le concepteur pressé ouvre l'éditeur, suit l
 
 ### 1.1.1 Un fichier texte
 
-Un scénario STORM est un **fichier texte au format TOML** (extension `.toml`). Il décrit l'état du théâtre au début de la partie et les ordres permanents de chaque camp : qui est où, avec quoi, sous quels ordres, contre quels objectifs, par quel temps, et quand la partie s'arrête. Il ne contient aucune performance de matériel : un scénario cite les plateformes de la base de matériels par leur clé (`dbs:aircraft:su-35s`, `dbs:surface:orkan`…) et le moteur y lit vitesses, capteurs, armes et signatures.
+Un scénario STORM est un **fichier texte au format TOML** (extension `.toml`). Il décrit l'état du théâtre au début de la simulation et les ordres permanents de chaque camp : qui est où, avec quoi, sous quels ordres, contre quels objectifs, par quel temps, et quand la simulation s'arrête. Il ne contient aucune performance de matériel : un scénario cite les plateformes de la base de matériels par leur clé (`dbs:aircraft:su-35s`, `dbs:surface:orkan`…) et le moteur y lit vitesses, capteurs, armes et signatures.
 
-Le même fichier est lu par l'éditeur, par l'écran d'accueil (qui en tire le résumé affiché à droite de la liste) et par le moteur au lancement de la partie. L'éditeur l'enregistre ; vous pouvez aussi l'écrire ou le retoucher dans n'importe quel éditeur de texte, puis le rouvrir dans l'éditeur de STORM.
+Le même fichier est lu par l'éditeur, par l'écran d'accueil (qui en tire le résumé affiché à droite de la liste) et par le moteur au lancement de la simulation. L'éditeur l'enregistre ; vous pouvez aussi l'écrire ou le retoucher dans n'importe quel éditeur de texte, puis le rouvrir dans l'éditeur de STORM.
 
 Un scénario contient, dans l'ordre où le moteur le construit :
 
@@ -61,12 +61,12 @@ Plusieurs choses relèvent du joueur ou du logiciel, non du scénario :
 | Durée maximale | Options du joueur | ne s'applique qu'à un scénario sans aucune fin |
 
 :::attention
-Un scénario qui repose sur la géopolitique (renforts déclenchés par un événement, fin sur une jauge) se joue autrement si le joueur a désactivé l'option : la section `[geopolitics]` est alors ignorée tout entière, renforts compris, qui sont présents dès le début. Dites-le dans la description du scénario.
+Un scénario qui repose sur la géopolitique (renforts déclenchés par un événement, fin sur une jauge) se déroule autrement si le joueur a désactivé l'option : la section `[geopolitics]` est alors ignorée tout entière, renforts compris, qui sont présents dès le début. Dites-le dans la description du scénario.
 :::
 
 ### 1.1.3 Le camp du joueur
 
-Le joueur commande toujours le camp **bleu**. Le camp rouge est soit **scripté** (il exécute les ordres écrits dans le scénario : destinations, itinéraires, départs différés, missions ; sans ordre, une unité rouge reste sur place et se défend par ses réflexes), soit commandé par l'**IA**. On peut aussi confier le camp bleu à l'IA : la partie se regarde alors en spectateur (volume 3, 8.9).
+Le joueur commande toujours le camp **bleu**. Le camp rouge est soit **scripté** (il exécute les ordres écrits dans le scénario : destinations, itinéraires, départs différés, missions ; sans ordre, une unité rouge reste sur place et se défend par ses réflexes), soit commandé par l'**IA**. On peut aussi confier le camp bleu à l'IA : la simulation se regarde alors en spectateur (volume 3, 8.9).
 
 Un scénario de duel classique a donc la forme : bleu au joueur, rouge à l'IA. Un scénario d'entraînement peut garder un rouge scripté, plus prévisible. Un scénario d'étude confie les deux camps à l'IA.
 
@@ -86,7 +86,7 @@ Un scénario sans dilemme se résume à une démonstration ; c'est parfois le bu
 
 ### 1.2.2 Le théâtre, la date et l'heure
 
-Le théâtre fixe la géographie : distances, côtes, fonds marins, relief. La **date** et l'**heure** fixent la lumière (soleil et lune), la saison, la température de la mer et l'allure des sols. Une même situation se joue très différemment à midi en juin et à 2 heures du matin en novembre : les capteurs optiques et infrarouges, la visibilité et l'emploi des hélicoptères en dépendent.
+Le théâtre fixe la géographie : distances, côtes, fonds marins, relief. La **date** et l'**heure** fixent la lumière (soleil et lune), la saison, la température de la mer et l'allure des sols. Une même situation se déroule très différemment à midi en juin et à 2 heures du matin en novembre : les capteurs optiques et infrarouges, la visibilité et l'emploi des hélicoptères en dépendent.
 
 Quelques repères :
 
@@ -114,7 +114,7 @@ Au sol, l'IA ne manœuvre que des **formations** : une unité terrestre isolée 
 
 Les objectifs disent ce que chaque camp doit obtenir ; ils décident du score et du vainqueur (chapitre 10) et, pour un camp IA, de **tout son plan** : sans objectif dans la phase en cours, l'IA ne crée aucune mission. Six types existent : tenir, prendre, interdire, détruire, protéger, durer. Donnez-en à chaque camp, avec des **valeurs** qui disent leur importance relative, et pensez aux **phases** si le scénario doit s'enchaîner (prendre un pont, puis exploiter au-delà).
 
-Un objectif se juge sur l'état réel du monde : il doit donc être **atteignable** et **vérifiable**. « Tenir » une zone vide d'ennemis est acquis d'avance ; « détruire » des navires hors de portée de vos armes est perdu d'avance. L'essai de dix minutes et quelques parties complètes le montrent vite.
+Un objectif se juge sur l'état réel du monde : il doit donc être **atteignable** et **vérifiable**. « Tenir » une zone vide d'ennemis est acquis d'avance ; « détruire » des navires hors de portée de vos armes est perdu d'avance. L'essai de dix minutes et quelques simulations complètes le montrent vite.
 
 ### 1.2.5 Le commandement et l'IA
 
@@ -142,7 +142,7 @@ Aucun scénario n'est juste du premier coup. L'éditeur offre trois niveaux d'es
 
 1. les **contrôles en direct**, qui relisent le scénario à chaque modification et signalent les incohérences (2.12) ;
 2. le **test de 10 minutes**, qui joue à part les premières minutes avec plusieurs graines et montre pertes, tirs, unités immobiles et trajets (2.14) ;
-3. la **partie complète**, lancée depuis l'onglet Fichier, de préférence plusieurs fois avec des graines différentes.
+3. la **simulation complète**, lancée depuis l'onglet Fichier, de préférence plusieurs fois avec des graines différentes.
 
 Une issue qui change du tout au tout d'une graine à l'autre signale un scénario fragile : un seul tir heureux décide de tout. Renforcez alors la redondance (deux patrouilles plutôt qu'une) ou étalez les objectifs.
 

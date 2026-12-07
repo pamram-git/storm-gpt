@@ -16,7 +16,7 @@ Four windows report what the units are doing; they do not show the same thing.
 The decision log does not contain only the decisions of the AI commander. The engine also writes into it the automatic decisions of the crews and squadrons of **all sides**, including yours: air tactics and air logistics (volume 2, 2.5 and 2.6), automatic depth of submarines (volume 2, 3.4.5), resupply of bases by transport aircraft of an AI side. The lines specific to air tactics and air logistics are described in volume 2; this chapter catalogues all the others (7.8).
 
 :::info
-**Automatic decisions of your units.** The automatic lines of **your** units (air tactics, air logistics, submarine automatic depth, resupply of bases) can also be read without Ares mode, in the **engagement log** (F4), filter "automatic". They name your units by their names and the contacts as "C12", as on the map. The opponent's lines and the AI's intentions stay for Ares mode and the end of the game.
+**Automatic decisions of your units.** The automatic lines of **your** units (air tactics, air logistics, submarine automatic depth, resupply of bases) can also be read without Ares mode, in the **engagement log** (F4), filter "automatic". They name your units by their names and the contacts as "C12", as on the map. The opponent's lines and the AI's intentions stay for Ares mode and the end of the simulation.
 :::
 
 ## 7.2 Ares mode
@@ -120,7 +120,7 @@ The debriefing (STORM menu, Debriefing) opens by itself at the end of the scenar
 When there is no decision: “No AI decision recorded.” The footer of the window reminds you that the debriefing shows the referee's truth, both sides included: losses, objectives and AI decisions.
 
 :::attention
-Opened while the game runs with Ares mode off, the debriefing does not show the decision log: the "AI intentions" tab says they are revealed at the end of the game (or in Ares mode), and the other tabs keep to what your side knows.
+Opened while the simulation runs with Ares mode off, the debriefing does not show the decision log: the "AI intentions" tab says they are revealed at the end of the simulation (or in Ares mode), and the other tabs keep to what your side knows.
 :::
 
 ### 7.6.1 Reading method

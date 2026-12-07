@@ -4,7 +4,7 @@
 
 Ce chapitre décrit comment l'information circule dans votre camp : comment vos unités sont reliées entre elles (8.0), combien de temps mettent vos ordres à leur parvenir (8.1), comment l'adversaire peut brouiller vos radars et vos liaisons (8.2), et ce qui arrive quand la navigation par satellite est brouillée ou leurrée (8.3).
 
-Tout cela est **facultatif** : un scénario dont les camps n'ont aucun moyen de communication, ou une partie lancée avec « Réseaux de commandement : désactivés », partage parfaitement l'image tactique et transmet les ordres sans délai. Les règles qui suivent s'appliquent dès qu'un camp a au moins un moyen de communication.
+Tout cela est **facultatif** : un scénario dont les camps n'ont aucun moyen de communication, ou une simulation lancée avec « Réseaux de commandement : désactivés », partage parfaitement l'image tactique et transmet les ordres sans délai. Les règles qui suivent s'appliquent dès qu'un camp a au moins un moyen de communication.
 
 ### 8.0.1 Principes
 

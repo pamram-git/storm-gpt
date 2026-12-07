@@ -47,7 +47,7 @@ Les autres armes (artillerie, missiles sol-air, lance-roquettes) sont montées s
 **Journal** : aucun.
 **Limites** :
 - pas de ravitaillement en carburant ni en munitions des unités terrestres, ni par camions, ni par dépôts, ni par voie aérienne : les stocks des bases et le transport aérien ne servent qu'au réarmement des aéronefs ;
-- pas de réparation : un véhicule immobilisé, une optique ou un armement hors service le restent jusqu'à la fin de la partie, et les réparations par l'équipage ne concernent que les navires ;
+- pas de réparation : un véhicule immobilisé, une optique ou un armement hors service le restent jusqu'à la fin de la simulation, et les réparations par l'équipage ne concernent que les navires ;
 - pas de dépannage ni d'évacuation des épaves, pas de remplacement des équipages ;
 - pas de lignes de communication à protéger ni de consommation d'une formation au repos.
 :::

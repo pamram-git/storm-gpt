@@ -38,7 +38,7 @@ Par défaut, chaque camp reçoit les satellites des nations qui le composent et 
 Comme dans les autres chapitres, les grandeurs physiques sont calculées en unités du système international et converties à l'affichage. Les valeurs citées ont trois origines (voir 2.0.2) :
 
 - **donnée de la base** : une valeur publiée propre à un système (résolution au sol d'un satellite d'imagerie, largeur de sa fauchée, altitude maximale d'un missile antisatellite, rayon d'action d'un brouilleur) ;
-- **valeur de jeu** : une règle commune choisie pour le jeu, faute de donnée publiée (le nombre de vues par passage, le délai des produits, le temps de détection d'un tir balistique) ;
+- **valeur de jeu** : une règle commune choisie pour la simulation, faute de donnée publiée (le nombre de vues par passage, le délai des produits, le temps de détection d'un tir balistique) ;
 - **estimation** : une valeur calculée par un modèle à partir de données publiées (ce qu'un satellite d'écoute entend d'un radar, selon la puissance, l'antenne et la fréquence de celui-ci).
 
 Le spatial est le domaine où les valeurs de jeu sont les plus nombreuses : les performances réelles des satellites militaires, de leurs récepteurs et de leurs chaînes de traitement ne sont pas publiées. Chaque fiche dit ce qui relève de quoi.
@@ -60,7 +60,7 @@ Les fiches de ce chapitre suivent le modèle décrit en 2.0.3 : déclenchement, 
 Les lignes citées proviennent de trois endroits :
 
 - le **Journal des engagements**, filtre **Espace** : passages annoncés, prises de vue, produits reçus, alertes avancées, navigation et liaisons satellites de vos drones et navires, tirs antisatellites ;
-- la fenêtre **Décisions de l'IA** (lisible en mode Ares pendant la partie, puis dans le débriefing) : discrétion, demandes d'images, brouilleurs, contre-batterie et tirs antisatellites de l'IA ;
+- la fenêtre **Décisions de l'IA** (lisible en mode Ares pendant la simulation, puis dans le débriefing) : discrétion, demandes d'images, brouilleurs, contre-batterie et tirs antisatellites de l'IA ;
 - la **fiche d'unité** (états « GNSS » et « Liaison satellite ») et la fenêtre **Produit spatial**.
 
 ### 7.0.6 Où voir l'espace
@@ -68,7 +68,7 @@ Les lignes citées proviennent de trois endroits :
 - **Affichage › Espace (satellites)** : la couche des satellites, de leurs traces au sol et de leurs empreintes ; la carte passe alors en globe (7.1).
 - **Fenêtres › Espace (satellites)** : la fenêtre Espace, avec un onglet **Satellites** (frise des passages, liste, contre-espace) et un onglet **Renseignement** (demandes et produits).
 - **Affichage › Brouillage (GNSS et satellites)** : les zones de brouillage connues et l'état de navigation de vos drones et navires (7.4).
-- **Aide › Espace et satellites…** : l'aide résumée en jeu.
+- **Aide › Espace et satellites…** : l'aide résumée intégrée.
 
 ### 7.0.7 Ce qui n'est pas simulé
 
@@ -80,8 +80,8 @@ Les lignes citées proviennent de trois endroits :
 **IA** : les mêmes limites s'appliquent à l'IA.
 **Journal** : aucun.
 **Limites** :
-- les satellites ne manœuvrent pas : pas de changement d'orbite, pas de maintien à poste, pas de satellite lancé en cours de partie ;
-- pas de panne, pas de fin de vie, pas de rentrée atmosphérique pendant une partie ordinaire ;
+- les satellites ne manœuvrent pas : pas de changement d'orbite, pas de maintien à poste, pas de satellite lancé en cours de simulation ;
+- pas de panne, pas de fin de vie, pas de rentrée atmosphérique pendant une simulation ordinaire ;
 - les grandes constellations commerciales ne sont pas simulées satellite par satellite : Starlink, par exemple, est réputé couvrir partout (7.4) ;
 - un satellite détruit ne laisse pas de débris (7.5) ;
 - pas de météorologie spatiale (éruptions solaires, perturbations de l'ionosphère) ;

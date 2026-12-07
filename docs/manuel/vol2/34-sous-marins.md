@@ -138,7 +138,7 @@ Toutes ces valeurs sont des valeurs de jeu.
 - pour le camp : fenêtre « Doctrine et ROE », section « Immersion des sous-marins », ligne « Immersion automatique » (« défaut (actif) », « actif », « inactif ») ;
 - pour un sous-marin : fiche d'unité, même section (« hériter », « actif », « inactif ») ; le réglage de l'unité l'emporte sur celui du camp ;
 - scénario : table `[[sub_reflex]]` avec `side` (« blue »/« bleu », « red »/« rouge »), `unit` facultatif (nom d'une unité) et `depth = true` ou `false` ;
-- **tout ordre d'immersion explicite** (curseur, boutons, menu radial, vue formation, ordre du scénario en cours de partie) coupe l'immersion automatique pour ce sous-marin, jusqu'à ce que vous la remettiez sur « actif » ou « hériter ». Elle reprend alors avec, comme immersion de patrouille, la dernière immersion que vous aviez ordonnée (si elle est sous 20 m). L'immersion donnée par le scénario au départ n'est pas un ordre : c'est l'immersion de départ et de patrouille.
+- **tout ordre d'immersion explicite** (curseur, boutons, menu radial, vue formation, ordre du scénario en cours de simulation) coupe l'immersion automatique pour ce sous-marin, jusqu'à ce que vous la remettiez sur « actif » ou « hériter ». Elle reprend alors avec, comme immersion de patrouille, la dernière immersion que vous aviez ordonnée (si elle est sous 20 m). L'immersion donnée par le scénario au départ n'est pas un ordre : c'est l'immersion de départ et de patrouille.
 **IA** : les commandants de l'IA ne donnent plus d'ordres d'immersion ; leurs sous-marins suivent ce même comportement.
 **Journal** (décisions de l'IA, niveau tactique, quand la raison change ou que l'immersion bouge de plus de 10 m) :
 - « Sous-marin {0} : immersion {1} m pour lancer ses missiles. »

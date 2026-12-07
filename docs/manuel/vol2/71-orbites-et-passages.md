@@ -9,7 +9,7 @@ Chaque satellite vole sur l'une de deux sortes d'orbites :
 - **éléments orbitaux publics** : les éléments publiés par le catalogue public (CelesTrak), à la date indiquée dans la fenêtre Espace (« Éléments orbitaux du … ») ; la position est calculée par le modèle de propagation de référence employé pour ces éléments (SGP4) ;
 - **orbite de référence** : pour les satellites militaires dont les éléments ne sont pas publiés, la base donne le périgée, l'apogée, l'inclinaison et le nombre de plans du système ; STORM répartit les satellites régulièrement dans ces plans. Leur position est plausible, pas réelle.
 
-La position d'un satellite est une fonction pure de l'heure : rien n'est intégré pas à pas, et deux parties lancées sur le même scénario voient les satellites exactement aux mêmes endroits.
+La position d'un satellite est une fonction pure de l'heure : rien n'est intégré pas à pas, et deux simulations lancées sur le même scénario voient les satellites exactement aux mêmes endroits.
 
 :::fiche Orbite d'un satellite
 **Déclenchement** : automatique, au chargement du scénario.
@@ -23,7 +23,7 @@ La position d'un satellite est une fonction pure de l'heure : rien n'est intégr
 
 ### 7.1.2 Les passages au-dessus du théâtre
 
-Un satellite est **au-dessus du théâtre** quand il est à plus de **10°** au-dessus de l'horizon, vu depuis le **point de référence** du théâtre. Ce point est fixé par l'auteur du scénario ; à défaut, c'est le centre des unités au début de la partie.
+Un satellite est **au-dessus du théâtre** quand il est à plus de **10°** au-dessus de l'horizon, vu depuis le **point de référence** du théâtre. Ce point est fixé par l'auteur du scénario ; à défaut, c'est le centre des unités au début de la simulation.
 
 :::fiche Calcul des passages
 **Déclenchement** : au début de la simulation, puis chaque heure de temps simulé.
@@ -64,7 +64,7 @@ La **fiche d'un satellite** donne son système (nombre en service, nombre à él
 
 :::fiche Alerte de passage d'un satellite adverse
 **Déclenchement** : un passage au-dessus du théâtre d'un satellite de **renseignement** (optique, radar, écoute électronique ou surveillance océanique) d'un autre camp, connu de votre camp, commence dans 10 minutes.
-**Ce que fait l'unité** : rien par elle-même ; le journal l'annonce et, si vous l'avez demandé, la simulation se met en pause. Un passage qui commence moins de 10 minutes après le début de la partie est annoncé dès le début.
+**Ce que fait l'unité** : rien par elle-même ; le journal l'annonce et, si vous l'avez demandé, la simulation se met en pause. Un passage qui commence moins de 10 minutes après le début de la simulation est annoncé dès le début.
 **Valeurs** : préavis de 10 minutes (valeur de jeu).
 **Réglage** : **Temps › Arrêts automatiques › Satellite adverse** met la simulation en pause à chaque alerte. Désactivé par défaut : il y a plusieurs dizaines de passages par jour.
 **IA** : l'IA se cache pendant ces mêmes passages, avec un préavis plus court (7.6.2).

@@ -1,6 +1,6 @@
 ## 8.3 Satellite navigation (GNSS)
 
-Satellite-guided weapons, drones and ships depend on GPS, GLONASS or Galileo. STORM simulates their background quality and their jamming with **deliberately simple game rules**: this is not a radio-electrical simulation of the signals, but an approximation that reproduces the observed effects (less precise weapons, drifting drones, spoofed positions).
+Satellite-guided weapons, drones and ships depend on GPS, GLONASS or Galileo. STORM simulates their background quality and their jamming with **deliberately simple simulation rules**: this is not a radio-electrical simulation of the signals, but an approximation that reproduces the observed effects (less precise weapons, drifting drones, spoofed positions).
 
 This whole subchapter assumes the **space domain is enabled** (Options › Realism › “Space (satellites)”, or the editor's General tab). With the space domain disabled, satellite navigation is perfect everywhere and GNSS jammers have no effect.
 
@@ -125,7 +125,7 @@ As long as the spoofing has not been noticed, **your** unit card does not show i
 
 ### 8.3.7 Limits
 
-- A game approximation, not a simulation of the signals: no jamming-to-signal ratio, no received power, no terrain masking between the jammer and the receiver.
+- A simplified approximation, not a simulation of the signals: no jamming-to-signal ratio, no received power, no terrain masking between the jammer and the receiver.
 - “Moderate” quality affects only guided weapons; it does not change the position of units.
 - Only drones and surface ships drift; piloted aircraft and land vehicles navigate perfectly.
 - A single drift direction per unit and a single spoofing direction per source.

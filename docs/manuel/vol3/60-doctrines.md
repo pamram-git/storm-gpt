@@ -27,7 +27,7 @@ Un scénario choisit la doctrine d'un camp (`otan` ou `russie`), il ne peut pas 
 Chaque tableau donne, pour une famille de réglages :
 
 - le **réglage**, sous un nom lisible, suivi de sa clé entre `code` ;
-- son **effet en jeu**, tel que le moteur l'applique ;
+- son **effet en simulation**, tel que le moteur l'applique ;
 - la valeur **OTAN** et la valeur **Russie**.
 
 Les distances sont en kilomètres, les altitudes en mètres, les durées en minutes. « oui » et « non » désignent un comportement activé ou désactivé. Une valeur en *italique* est celle que le moteur prend parce que la doctrine ne la précise pas.
@@ -78,7 +78,7 @@ Contre l'OTAN, attendez-vous à voir arriver la suppression des défenses **avan
 
 ## 6.3 Théâtre et forces terrestres
 
-| Réglage | Effet en jeu | OTAN | Russie |
+| Réglage | Effet en simulation | OTAN | Russie |
 |---|---|---|---|
 | Réserve `reserve` | Part des formations terrestres libres (hors garnisons) gardée en réserve au lieu d'être engagée sur l'effort principal. Le nombre de formations en réserve est arrondi ; avec au moins deux formations libres et une part d'au moins 0,2, il y en a au moins une. Une formation en réserve ne reçoit pas de mission | 0,2 | 0,3 |
 | Rapport de forces d'attaque `attack_ratio` | Rapport minimal entre la puissance amie (déjà dans le secteur, plus les formations qu'on engagerait) et la puissance ennemie estimée (au moins 0,5) pour lancer une attaque sur un objectif offensif. En dessous, l'attaque est différée et le journal le dit une fois | 2,0 | 3,0 |
@@ -107,7 +107,7 @@ L'IA planifie au sol par **formations**. Une unité terrestre isolée, rattaché
 
 ## 6.4 Missions aériennes
 
-| Réglage | Effet en jeu | OTAN | Russie |
+| Réglage | Effet en simulation | OTAN | Russie |
 |---|---|---|---|
 | Suppression d'abord `sead_first` | Une suppression des défenses aériennes est ajoutée à la frappe de l'effort principal lorsqu'une défense sol-air connue ou présumée couvre le centre du secteur | oui | non |
 | Escorter les frappes `escort_strikes` | Une escorte de chasse accompagne la frappe dès qu'un avion ennemi est connu (n'importe où sur le théâtre). Avec un profil prudent ou méthodique, la frappe attend d'avoir assez de chasseurs libres pour la patrouille **et** l'escorte | oui | oui |
@@ -133,7 +133,7 @@ L'IA planifie au sol par **formations**. Une unité terrestre isolée, rattaché
 
 ## 6.5 Paquets de frappe
 
-| Réglage | Effet en jeu | OTAN | Russie |
+| Réglage | Effet en simulation | OTAN | Russie |
 |---|---|---|---|
 | Délai frappe après suppression `strike_after_sead_min` | La frappe attend la fin de la suppression du même secteur, puis ce délai ; elle est annulée si la suppression échoue ou est annulée. N'a d'effet que lorsqu'une suppression est prévue | 5 | 3 (jamais employé) |
 | Avions par patrouille de frappe `strike_flight_size` | Les avions d'une frappe ou d'une suppression partent par patrouilles de cette taille (appliqué dès que la mission compte au moins deux avions) | 2 | 2 |
@@ -155,7 +155,7 @@ Le fonctionnement des patrouilles, du seuil de départ, des groupes de coordinat
 
 Ces quatre réglages commandent des comportements automatiques des équipages, décrits au volume 2 (2.5). Ils sont actifs par défaut pour tous les camps. Les deux doctrines livrées les écrivent, tous à `true`, pour qu'on les voie ; une doctrine ne peut que les **désactiver** pour son camp.
 
-| Réglage | Effet en jeu | OTAN | Russie |
+| Réglage | Effet en simulation | OTAN | Russie |
 |---|---|---|---|
 | Tir puis dégagement `crank` | Après un tir, l'avion vire pour garder sa cible au bord du champ de son radar tant que le missile en a besoin | *oui* | *oui* |
 | Mise en faisceau `notch` | L'avion se place par le travers du radar qui guide un missile sur lui | *oui* | *oui* |
@@ -172,7 +172,7 @@ Dans un scénario, les mêmes réglages s'appellent `crank`, `notch`, `emcon` et
 
 Ces réglages commandent les automatismes des escadrons décrits au volume 2 (2.6). Le moteur a ses propres valeurs par défaut (choix de l'armement : oui ; patrouilles continues : non ; ravitaillement en vol : oui ; relève par la base : non). À sa prise de commandement, l'IA envoie l'ordre correspondant pour chaque réglage où sa doctrine diffère de ce défaut, et l'écrit au journal.
 
-| Réglage | Effet en jeu | OTAN | Russie |
+| Réglage | Effet en simulation | OTAN | Russie |
 |---|---|---|---|
 | Choix de l'armement `auto_loadout` | Chaque avion qui se réarme pour une mission prend la configuration publiée qui lui convient. Identique au défaut : aucun ordre n'est envoyé | oui | oui |
 | Patrouilles continues `continuous_cap` | Patrouilles, guet aérien et hippodromes de ravitaillement tenus en continu : la moitié des avions en station, les autres au sol prêts à les relever avant leur niveau de retour. Diffère du défaut : ordre envoyé au départ (« logistique aérienne « patrouilles continues » activée »). Double aussi la taille des missions de guet aérien (2 avions au lieu de 1) et le nombre de ravitailleurs d'un hippodrome qui sert une patrouille | oui | oui |
@@ -185,7 +185,7 @@ Les deux doctrines activent les patrouilles continues et la relève par la base.
 
 ## 6.8 Guet aérien et ravitailleurs
 
-| Réglage | Effet en jeu | OTAN | Russie |
+| Réglage | Effet en simulation | OTAN | Russie |
 |---|---|---|---|
 | Guet aérien `aew` | Si le camp a des avions de guet et un effort principal, une mission de guet aérien vole un hippodrome en arrière de l'effort, vers les bases | oui | oui |
 | Recul du guet aérien `aew_standoff_km` | Distance de l'hippodrome au bord de la zone de l'effort, vers le barycentre des bases ; jamais plus des huit dixièmes de la distance entre le centre de l'effort et les bases | 150 | 150 |
@@ -200,7 +200,7 @@ Les règles de calcul du besoin en carburant (une heure en station pour une patr
 
 ## 6.9 Missions navales
 
-| Réglage | Effet en jeu | OTAN | Russie |
+| Réglage | Effet en simulation | OTAN | Russie |
 |---|---|---|---|
 | Minage défensif `defensive_mining` | Chaque zone maritime à interdire de la phase reçoit un champ (20 mines au plus, rayon égal à la moitié de celui de la zone, entre 500 m et 5 km), mouillé par l'unité libre la plus proche dont les mines conviennent à la profondeur. Un chenal de 600 m est laissé dans l'axe de la route des navires du camp. Avec la géopolitique, demande le niveau d'escalade 2 | oui | oui |
 | Minage offensif `offensive_mining` | Chaque secteur offensif en mer (objectif détruire comportant des navires) reçoit un champ, sans chenal, seulement au niveau d'escalade 3 et au niveau qu'exige l'endroit ; sinon le minage est différé et le journal le dit une fois | oui | oui |
@@ -217,7 +217,7 @@ La doctrine russe double les escorteurs de chaque transport : contre elle, un tr
 
 ## 6.10 Artillerie
 
-| Réglage | Effet en jeu | OTAN | Russie |
+| Réglage | Effet en simulation | OTAN | Russie |
 |---|---|---|---|
 | Appui des unités au contact `artillery_support` | Un contact terrestre ennemi visible à la distance d'appui d'une unité terrestre amie est pris à partie par la batterie prête la plus proche qui l'atteint | oui | oui |
 | Distance d'appui `artillery_support_km` | Distance entre l'ennemi et l'unité amie à partir de laquelle l'appui se déclenche | 3 | 5 |
@@ -266,7 +266,7 @@ Comme ni l'espace, ni la géopolitique, ni le cyber n'ont de clé de doctrine, u
 
 ## 6.12 Réglages sans effet, trompeurs ou mal nommés
 
-Tous les réglages des deux doctrines sont lus par l'IA, mais plusieurs n'ont, avec les valeurs livrées, aucun effet visible en jeu. Les connaître évite de chercher en partie un comportement qui ne se produira pas.
+Tous les réglages des deux doctrines sont lus par l'IA, mais plusieurs n'ont, avec les valeurs livrées, aucun effet visible en simulation. Les connaître évite de chercher en partie un comportement qui ne se produira pas.
 
 | Réglage | Situation | Conséquence |
 |---|---|---|

@@ -42,7 +42,7 @@ Le passif teste plusieurs bandes de fréquence et retient la meilleure : très b
 | État de la mer | tables pour les états 0, 3 et 6, interpolées entre eux |
 | Portée | tables jusqu'à 60 km ; au-delà, 20 log de distance supplémentaire |
 
-Les tables sont précalculées au chargement du scénario (écran de chargement « Océan et tables sonar ») : aucune propagation n'est calculée pendant la partie.
+Les tables sont précalculées au chargement du scénario (écran de chargement « Océan et tables sonar ») : aucune propagation n'est calculée pendant la simulation.
 
 :::attention
 La propagation utilise la saison, pas le mois exact : un scénario du 28 février utilise le profil de janvier, un scénario du 1er mars celui d'avril. Le choix d'immersion des sous-marins (3.4) lit, lui, la couche du mois exact.

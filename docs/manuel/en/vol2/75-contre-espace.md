@@ -1,6 +1,6 @@
 ## 7.5 Counter-space
 
-Counter-space covers what one side can do against the other side's satellites: dazzle them, jam their links, destroy them, or attack the ground stations that receive their products. STORM handles it **at the level of game rules**: each means has a simple, predictable effect, framed by a rule of engagement specific to space.
+Counter-space covers what one side can do against the other side's satellites: dazzle them, jam their links, destroy them, or attack the ground stations that receive their products. STORM handles it **at the level of simulation rules**: each means has a simple, predictable effect, framed by a rule of engagement specific to space.
 
 ### 7.5.1 The “space weapons” rule of engagement
 

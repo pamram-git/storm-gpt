@@ -1,6 +1,6 @@
 ## 9.1 Cyber operations
 
-STORM's cyber operations are **abstract game rules**: a team prepares an operation against an enemy unit known to your side, the operation succeeds or fails, its effect lasts a given time, and the opponent may detect it and then attribute it to you. No intrusion is simulated technically; only the preparation, the chance of success, the effect, its duration and its political consequences count.
+STORM's cyber operations are **abstract simulation rules**: a team prepares an operation against an enemy unit known to your side, the operation succeeds or fails, its effect lasts a given time, and the opponent may detect it and then attribute it to you. No intrusion is simulated technically; only the preparation, the chance of success, the effect, its duration and its political consequences count.
 
 Cyber is part of geopolitics: it exists only when geopolitics is active (9.0). It is controlled from the **Cyber** tab of the Geopolitics panel and through the radial or context menu of a contact, “Cyber operation” (“Right-click a contact › Cyber operation.”).
 

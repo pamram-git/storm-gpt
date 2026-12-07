@@ -50,7 +50,7 @@ At the bottom of the window, a line recalls that “Positions and zones are chos
 
 ## 2.3 The creation assistant
 
-The assistant builds a playable scenario in four steps. It opens with Create a scenario on the home screen, or with **New with the assistant…** in the File tab. The badges at the top (1 Theatre, 2 Sides, 3 Forces, 4 Objectives and end) mark the current step and those already seen; a click on a badge goes back to it. **Back** and **Next** move from one step to another, **Cancel** gives up without changing anything, **Create the scenario** finishes.
+The assistant builds a usable scenario in four steps. It opens with Create a scenario on the home screen, or with **New with the assistant…** in the File tab. The badges at the top (1 Theatre, 2 Sides, 3 Forces, 4 Objectives and end) mark the current step and those already seen; a click on a badge goes back to it. **Back** and **Next** move from one step to another, **Cancel** gives up without changing anything, **Create the scenario** finishes.
 
 **Step 1, Theatre.** Scenario name, theatre, date, time (UTC) and description. The date offered is today's date one year later, the time 06:00. The theatre places the map and gives seasonal weather, to touch up later in the General tab:
 
@@ -379,7 +379,7 @@ The AI's initial intelligence, the command posts and the reflexes of the sides a
 - **File name**: proposed from the scenario name; the file goes into the scenarios folder shown underneath, with the extension `.toml`. Characters other than letters, digits, hyphen, underscore and full stop are replaced by hyphens.
 - **Check** builds the scenario with the equipment database and says how many units it contains (“The scenario builds: 67 units.”) or what is wrong. It also flags aircraft with no home base, which cannot return when short of fuel, and the corrections made at loading (a formation of a nation that does not operate one of its pieces of equipment, for example).
 - **Save** writes the file, even if it does not build yet: the work is not lost. The result of the check is shown.
-- **Save as scenario template** writes the scenario as a **scenario template** in the `modeles` subfolder of the scenarios folder, under the file name followed by `-modele`, with `template = true` in `[scenario]`. A template is not listed among the scenarios to play: it is a starting point (theatre, weather, sides, forces, objectives) for new scenarios. A scenario file never holds a game state (saves do).
+- **Save as scenario template** writes the scenario as a **scenario template** in the `modeles` subfolder of the scenarios folder, under the file name followed by `-modele`, with `template = true` in `[scenario]`. A template is not listed among the scenarios to play: it is a starting point (theatre, weather, sides, forces, objectives) for new scenarios. A scenario file never holds a simulation state (saves do).
 - **Try it (new simulation)** launches a new simulation on the saved file, paused, with its briefing. The button is greyed out as long as the scenario has not been saved, there are unsaved changes or the last check failed.
 
 Under the **Open** heading: **New with the assistant…** (2.3), **New (empty)**, and **Start from a scenario…**, which opens the copy of a built-in scenario or one of your files. **New from a template…** opens a copy of one of your scenario templates as a new scenario (the template is left as it is): set the start time, only a suggestion of the template, then save.

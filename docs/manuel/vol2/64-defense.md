@@ -138,7 +138,7 @@ Deux Aster 30 en vol sur le même Exocet le détruisent donc environ huit fois s
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : comme pour un missile.
-**Limites** : à 1 km, la dispersion et la manœuvre de la munition dépassent de loin la taille de la cible : un coup isolé n'a qu'une chance très faible de toucher. Dans l'état actuel du jeu, les canons de défense rapprochée ajoutent peu à la défense : comptez sur vos missiles.
+**Limites** : à 1 km, la dispersion et la manœuvre de la munition dépassent de loin la taille de la cible : un coup isolé n'a qu'une chance très faible de toucher. Dans STORM, les canons de défense rapprochée ajoutent peu à la défense : comptez sur vos missiles.
 :::
 
 ### 6.4.6 Les leurres des navires
@@ -182,7 +182,7 @@ Un site (base aérienne, dépôt, usine) n'a pas de défense propre s'il ne port
 
 ### 6.4.8 La saturation
 
-Une défense est saturée quand des munitions arrivent sans qu'aucun intercepteur ne puisse partir contre elles, ou trop tard. Huit règles du jeu en décident :
+Une défense est saturée quand des munitions arrivent sans qu'aucun intercepteur ne puisse partir contre elles, ou trop tard. Huit règles de simulation en décident :
 
 | Limite | Effet | Origine |
 |---|---|---|

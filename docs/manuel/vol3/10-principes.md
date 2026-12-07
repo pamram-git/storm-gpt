@@ -14,7 +14,7 @@ Les cinq premiers chapitres forment un tout :
 
 Les chapitres de référence qui suivent détaillent les doctrines paramètre par paramètre, le journal des décisions et la façon de confier un camp à l'IA dans un scénario.
 
-Les valeurs citées suivent les conventions du volume 2 : **valeur de jeu** (règle choisie pour le jeu), **estimation** (valeur calculée par un modèle), **donnée de la base** (valeur publiée propre à un matériel).
+Les valeurs citées suivent les conventions du volume 2 : **valeur de jeu** (règle choisie pour la simulation), **estimation** (valeur calculée par un modèle), **donnée de la base** (valeur publiée propre à un matériel).
 
 ## 1.1 Un commandant par camp
 
@@ -22,7 +22,7 @@ Les valeurs citées suivent les conventions du volume 2 : **valeur de jeu** (rè
 
 Chaque camp que le scénario confie à l'IA reçoit **un commandant**, et un seul. Ce commandant n'est pas la somme d'intelligences individuelles : les avions, navires et véhicules du camp n'ont pas chacun leur IA. Ils ont, comme les vôtres, des **réflexes d'équipage** (esquiver un missile, tirer sur une cible à portée selon les règles d'engagement, plonger sous la couche, tenir une patrouille avec relève) que le moteur applique à toutes les unités de tous les camps. Le commandant, lui, fait ce que vous faites devant la carte : il choisit où porter l'effort, définit des missions, y affecte des unités, donne des ordres d'attaque, allume ou éteint des brouilleurs, demande des images aux satellites, sollicite l'autorité politique.
 
-Le scénario peut confier un camp à l'IA, ou les deux. Une partie où l'IA joue les deux camps se regarde comme une démonstration ; elle sert aussi à comparer deux réglages.
+Le scénario peut confier un camp à l'IA, ou les deux. Une simulation où l'IA commande les deux camps se regarde comme une démonstration ; elle sert aussi à comparer deux réglages.
 
 Trois réglages définissent un commandant :
 
@@ -124,7 +124,7 @@ L'IA de STORM est **honnête** : elle ne sait de l'ennemi que ce que son camp sa
 
 ### 1.3.3 Le test d'honnêteté
 
-L'honnêteté n'est pas une promesse : elle est **vérifiée**. STORM fait tourner deux parties identiques à une seule différence près : dans la seconde, une unité ennemie supplémentaire est placée hors de portée de tous les capteurs du camp de l'IA (un navire à plusieurs centaines de kilomètres, une batterie d'artillerie à 25 km derrière un relief). Les deux parties doivent produire **exactement les mêmes décisions**, au même instant, et laisser le commandant dans **exactement le même état interne**, octet pour octet, carte de situation comprise. Une seule décision différente, et le test échoue.
+L'honnêteté n'est pas une promesse : elle est **vérifiée**. STORM fait tourner deux simulations identiques à une seule différence près : dans la seconde, une unité ennemie supplémentaire est placée hors de portée de tous les capteurs du camp de l'IA (un navire à plusieurs centaines de kilomètres, une batterie d'artillerie à 25 km derrière un relief). Les deux simulations doivent produire **exactement les mêmes décisions**, au même instant, et laisser le commandant dans **exactement le même état interne**, octet pour octet, carte de situation comprise. Une seule décision différente, et le test échoue.
 
 Le même test porte sur la carte de situation (le commandant qui n'a vu qu'un navire doit croire la même chose dans les deux mondes) et sur la conduite de l'artillerie (une batterie ennemie jamais vue ne doit changer aucun tir).
 
@@ -151,7 +151,7 @@ Avec le même scénario, la même graine et les mêmes ordres de votre part, l'I
 
 ### 1.4.2 Sauvegardes et rejeux
 
-L'état complet du commandant (sa mémoire, son plan, ses missions, ses tâches navales, ses demandes aux satellites, l'heure de sa dernière demande d'escalade) est enregistré avec la partie. Une partie rechargée reprend exactement où elle en était : le commandant ne « redémarre » pas, il ne perd pas ses souvenirs. Un rejeu fait tourner à nouveau le commandant, qui redonne les mêmes ordres au même instant.
+L'état complet du commandant (sa mémoire, son plan, ses missions, ses tâches navales, ses demandes aux satellites, l'heure de sa dernière demande d'escalade) est enregistré avec la simulation. Une simulation rechargée reprend exactement où elle en était : le commandant ne « redémarre » pas, il ne perd pas ses souvenirs. Un rejeu fait tourner à nouveau le commandant, qui redonne les mêmes ordres au même instant.
 
 :::conseil
 Le déterminisme fait de STORM un bon outil d'apprentissage. Rejouez un passage en changeant un seul de vos ordres : toute différence dans la réaction adverse vient de ce changement. Inutile en revanche de recharger dans l'espoir que l'IA « se trompe » cette fois : sans changement de votre part, elle refera la même chose.
@@ -177,7 +177,7 @@ L'IA de STORM est volontairement sobre : elle applique des méthodes de doctrine
 
 **Elle ne désescalade jamais d'elle-même** et ne commet jamais de dépassement du niveau d'escalade autorisé (volume 2, 9.0.10).
 
-**Elle n'apprend pas d'une partie à l'autre.** Chaque partie repart du même commandant ; il ne garde rien de vos parties précédentes.
+**Elle n'apprend pas d'une simulation à l'autre.** Chaque simulation repart du même commandant ; il ne garde rien de vos simulations précédentes.
 
 **Elle ne réquisitionne pas les unités du scénario.** Les unités placées par le scénario dans une mission restent dans cette mission.
 
@@ -185,10 +185,10 @@ L'IA de STORM est volontairement sobre : elle applique des méthodes de doctrine
 
 Chaque décision des niveaux théâtre et opérationnel, et une partie des décisions tactiques, est écrite au **journal des décisions** avec sa raison : le secteur choisi et les forces estimées, la mission créée et le nombre d'unités, l'enchaînement et son délai, le ravitailleur et le carburant qui manquait, le tir d'artillerie et la distance de l'unité amie appuyée.
 
-En jeu normal, la fenêtre **Décisions de l'IA** (menu Fenêtres) reste vide : « Les intentions de l'IA ne se voient qu'en mode Ares (menu Affichage), puis au débriefing. » Le mode Ares révèle tout, la vérité des unités comme les intentions de l'adversaire ; réservez-le à l'apprentissage. Au débriefing, le journal complet est disponible dans l'ordre chronologique.
+En conduite normale, la fenêtre **Décisions de l'IA** (menu Fenêtres) reste vide : « Les intentions de l'IA ne se voient qu'en mode Ares (menu Affichage), puis au débriefing. » Le mode Ares révèle tout, la vérité des unités comme les intentions de l'adversaire ; réservez-le à l'apprentissage. Au débriefing, le journal complet est disponible dans l'ordre chronologique.
 
 Un chapitre de référence, plus loin dans ce volume, décrit le journal message par message.
 
 :::conseil
-Après une partie perdue, lisez le journal à rebours depuis l'événement qui vous a coûté la partie. La ligne d'effort principal, la création de la mission, l'enchaînement et l'heure sur l'objectif vous diront quand l'adversaire a décidé, sur quelles forces estimées, et combien de temps vous aviez pour réagir.
+Après une simulation perdue, lisez le journal à rebours depuis l'événement qui vous a coûté la victoire. La ligne d'effort principal, la création de la mission, l'enchaînement et l'heure sur l'objectif vous diront quand l'adversaire a décidé, sur quelles forces estimées, et combien de temps vous aviez pour réagir.
 :::

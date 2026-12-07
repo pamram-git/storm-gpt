@@ -2,7 +2,7 @@
 
 ## 9.0 Géopolitique
 
-La géopolitique encadre la guerre que vous menez : une **échelle d'escalade** fixe ce que votre camp a le droit de faire, une **autorité politique** accorde ou refuse les montées, trois **jauges** mesurent le soutien dont vous disposez, et les actes commis au-delà de ce qui est permis se paient. Ce sont des règles de jeu, volontairement abstraites : STORM ne simule ni diplomatie, ni économie, ni population.
+La géopolitique encadre la guerre que vous menez : une **échelle d'escalade** fixe ce que votre camp a le droit de faire, une **autorité politique** accorde ou refuse les montées, trois **jauges** mesurent le soutien dont vous disposez, et les actes commis au-delà de ce qui est permis se paient. Ce sont des règles de simulation, volontairement abstraites : STORM ne simule ni diplomatie, ni économie, ni population.
 
 Le module est **facultatif**. Il n'agit que dans les scénarios qui ont une section `[geopolitics]`, et seulement si **Options › Réalisme › Géopolitique et cyber** est actif. Désactivé, rien ne change : pas de niveaux, pas de jauges, pas de cyber (« La géopolitique n'est pas active dans ce scénario (section [geopolitics] absente, ou désactivée dans Options › Réalisme). »). Le panneau **Géopolitique** (menu Fenêtres, « Géopolitique et cyber ») regroupe deux onglets, « Escalade » et « Cyber » (9.1).
 
@@ -23,7 +23,7 @@ Quatre niveaux, du plus bas au plus haut :
 | 3 | conflit ouvert | frapper les forces adverses **sur leur territoire** ; paralysie cyber d'une base |
 | 4 | frappes en profondeur | frapper les **installations fixes** sur le territoire adverse (bases, dépôts, postes de commandement) ; tir antisatellite |
 
-L'arme nucléaire reste hors du jeu. La défense contre une munition en vol (interception d'un missile, d'une bombe) est toujours permise, à tout niveau. Une frappe sur un **pays neutre** n'est permise à aucun niveau.
+L'arme nucléaire reste hors de la simulation. La défense contre une munition en vol (interception d'un missile, d'une bombe) est toujours permise, à tout niveau. Une frappe sur un **pays neutre** n'est permise à aucun niveau.
 
 :::fiche Niveau qu'exige un tir
 **Déclenchement** : chaque tir d'une unité de l'un des deux camps (départ d'une munition ou tir direct), chaque emploi d'une arme spatiale, chaque opération cyber attribuée (9.1).
@@ -154,7 +154,7 @@ Le **score politique** d'un camp est la moyenne de ses trois jauges ; il est aff
 
 ### 9.0.9 Les événements du scénario
 
-Le scénario peut prévoir des événements politiques, déclenchés chacun une fois quand toutes leurs conditions sont réunies : une heure (`at_h`), une jauge d'un camp au-dessous ou au-dessus d'une valeur (`gauge`, `below`, `above`), un niveau autorisé atteint (`level_at_least`). Leurs effets : un message pour tous (`message`), une variation des jauges d'un camp (`change`), un niveau imposé (`set_level`, qui annule la demande en attente), l'arrivée de renforts tenus hors du monde jusque-là (`reinforce`), un pays neutre qui rejoint un camp et dont le territoire bascule (`join`), une fin de partie (`end` : victoire d'un camp ou match nul). Un événement porteur d'un message déclenche l'arrêt automatique « Événement du scénario ».
+Le scénario peut prévoir des événements politiques, déclenchés chacun une fois quand toutes leurs conditions sont réunies : une heure (`at_h`), une jauge d'un camp au-dessous ou au-dessus d'une valeur (`gauge`, `below`, `above`), un niveau autorisé atteint (`level_at_least`). Leurs effets : un message pour tous (`message`), une variation des jauges d'un camp (`change`), un niveau imposé (`set_level`, qui annule la demande en attente), l'arrivée de renforts tenus hors du monde jusque-là (`reinforce`), un pays neutre qui rejoint un camp et dont le territoire bascule (`join`), une fin de simulation (`end` : victoire d'un camp ou match nul). Un événement porteur d'un message déclenche l'arrêt automatique « Événement du scénario ».
 
 ### 9.0.10 Ce que fait l'IA
 
@@ -189,7 +189,7 @@ Le scénario peut prévoir des événements politiques, déclenchés chacun une 
 Enfin, l'IA ne commet **jamais de dépassement** : tous ses tirs sont plafonnés (9.0.4), son artillerie épargne les cibles qu'elle ne peut frapper (4.6.6), ses brouilleurs de liaisons satellite restent éteints sous le niveau 2 et ses tirs antisatellites attendent le niveau 4. Ses opérations cyber sont décrites en 9.1.
 
 :::conseil
-L'IA ne frappera jamais votre territoire tant que vous ne l'y autorisez pas, ni par l'autorité politique, ni par un dépassement de votre part. Un sanctuaire peut ainsi tenir toute une partie face à une IA prudente ; face à une IA opportuniste, votre propre montée l'entraîne aussitôt.
+L'IA ne frappera jamais votre territoire tant que vous ne l'y autorisez pas, ni par l'autorité politique, ni par un dépassement de votre part. Un sanctuaire peut ainsi tenir toute une simulation face à une IA prudente ; face à une IA opportuniste, votre propre montée l'entraîne aussitôt.
 :::
 
 ### 9.0.11 Ce que vous voyez

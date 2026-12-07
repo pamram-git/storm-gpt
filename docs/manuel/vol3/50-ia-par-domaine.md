@@ -178,7 +178,7 @@ En résumé, voici les limites actuelles de l'IA, toutes décrites plus haut ou 
 
 | Domaine | Limite |
 |---|---|
-| Général | pas de feinte ni de leurre délibéré ; pas d'anticipation de votre manœuvre ; seulement la phase en cours ; pas d'apprentissage d'une partie à l'autre |
+| Général | pas de feinte ni de leurre délibéré ; pas d'anticipation de votre manœuvre ; seulement la phase en cours ; pas d'apprentissage d'une simulation à l'autre |
 | Situation | estimations par milieu, sans distinguer les types au sein d'un milieu ; un ennemi redétecté sous un nouveau numéro peut compter deux fois ; aucune recherche délibérée d'un ennemi perdu en dehors des prises de vue ; la couverture des capteurs n'oriente aucune décision |
 | Théâtre | l'effort secondaire n'oriente aucune mission ; une surprise qui ne change pas l'effort n'est pas écrite au journal |
 | Air | ni balayage, ni plan de vol modifié, ni configuration d'armement imposée ; guet aérien placé sans regarder vos défenses ; ravitailleurs protégés seulement contre les avions connus |

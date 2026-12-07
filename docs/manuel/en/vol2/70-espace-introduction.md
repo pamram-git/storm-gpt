@@ -68,7 +68,7 @@ Cited lines come from three sources:
 - **Display › Space (satellites)**: the satellite layer, their ground tracks, and footprints; the map switches to a globe view (7.1).
 - **Windows › Space (satellites)**: the Space window, with a **Satellites** tab (pass timeline, list, counter-space) and an **Intelligence** tab (requests and products).
 - **Display › Jamming (GNSS and satellites)**: known jamming zones and the navigation status of your drones and ships (7.4).
-- **Help › Space and satellites…**: in-game summary help.
+- **Help › Space and satellites…**: built-in summary help.
 
 ### 7.0.7 What is Not Simulated
 

@@ -32,7 +32,7 @@ and retains the strongest emitter. The **margin** is the difference between this
 | Antenna gain | computed from the published beamwidths or diameter (efficiency 0.6), otherwise 30 dBi raised with frequency |
 | Frequency | database value, otherwise X band for an airborne radar, S band for the others |
 | Radar jammer | its power and gain, in X band, radiating over the whole horizon |
-| Radio | game power: 50 W for a tactical radio, 200 W for a data link, 400 W for an HF set, 1 W for the control radio of an FPV drone; omnidirectional antenna; −20 dB for a low probability of intercept system |
+| Radio | assumed power (STORM assumption): 50 W for a tactical radio, 200 W for a data link, 400 W for an HF set, 1 W for the control radio of an FPV drone; omnidirectional antenna; −20 dB for a low probability of intercept system |
 
 **Orders of magnitude.** A 100 kW, 33 dBi surveillance radar in S band gives −38.5 dBm at 300 km: a detector with a sensitivity of −60 dBm hears it with certainty at any distance up to the horizon. In practice, **the interception of a radar is limited only by the horizon and by the detector's maximum range**. A 50 W radio in low VHF (60 MHz) is heard at about 50 km with the same sensitivity; a 400 W HF set, up to the horizon.
 
@@ -49,7 +49,7 @@ and retains the strongest emitter. The **margin** is the difference between this
 :::fiche Intercepting communications
 **Trigger**: at each sweep of a detector capable of intercepting communications, against each enemy unit that has transmitted on the radio in the **last 10 seconds**, or whose communications or GNSS jammer is on.
 **What the unit does**: it computes the margin of the best emitter whose band overlaps its own, draws at random and obtains a bearing. A radio is recognised as a radio: the contact stays at the “detected” level by this route (if the same unit is also heard on radar, the classification level comes from the radar).
-**Values**: game powers from the table above; 10 s transmission window (game value).
+**Values**: assumed powers from the table above; 10 s transmission window (game value).
 **Setting**: realism setting “Command networks”: only in “full” mode (8.0.7).
 **AI**: identical.
 **Log**: none.

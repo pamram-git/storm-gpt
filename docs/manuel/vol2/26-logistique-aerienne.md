@@ -14,7 +14,7 @@ La logistique aérienne regroupe ce que les escadrons font seuls pour les missio
 
 « Ce que les escadrons font seuls pour les missions du camp ; le réglage propre d'une mission (fenêtre Missions) l'emporte sur celui du camp. » Dans la fenêtre Missions, la patrouille continue et la relève par la base ne s'affichent que pour les missions de station (patrouille, guet aérien, ravitailleur).
 
-Les décisions de la logistique aérienne s'écrivent dans la fenêtre Décisions de l'IA (mode Ares) et au débriefing ; en cours de partie, la fiche d'unité affiche l'état de chaque avion à la ligne « Logistique aérienne » : « rejoint le ravitailleur {0} », « ravitaille sur {0} ({1} kg reçus) », « relevé en station par {0} », « quitte la station sans relève », « relève {0} en station », « en réserve au sol (patrouille continue) ». Pour un ravitailleur, la ligne « Carburant cessible » donne ce qu'il peut encore donner.
+Les décisions de la logistique aérienne s'écrivent dans la fenêtre Décisions de l'IA (mode Ares) et au débriefing ; en cours de simulation, la fiche d'unité affiche l'état de chaque avion à la ligne « Logistique aérienne » : « rejoint le ravitailleur {0} », « ravitaille sur {0} ({1} kg reçus) », « relevé en station par {0} », « quitte la station sans relève », « relève {0} en station », « en réserve au sol (patrouille continue) ». Pour un ravitailleur, la ligne « Carburant cessible » donne ce qu'il peut encore donner.
 
 ### 2.6.2 Armement choisi au réarmement
 

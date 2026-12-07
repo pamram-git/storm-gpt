@@ -182,7 +182,7 @@ A facility (airfield, depot, factory) has no self-defense unless armed: defended
 
 ### 6.4.8 Saturation
 
-A defense is saturated when munitions arrive with no interceptors available to fire, or too late. Eight game rules govern this:
+A defense is saturated when munitions arrive with no interceptors available to fire, or too late. Eight simulation rules govern this:
 
 | Limit | Effect | Origin |
 |---|---|---|

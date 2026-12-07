@@ -2,7 +2,7 @@
 
 ## 9.0 Geopolitics
 
-Geopolitics frames the war you are waging: an **escalation ladder** sets what your side is allowed to do, a **political authority** grants or refuses escalation, three **gauges** measure the support you enjoy, and acts committed beyond what is allowed come at a price. These are game rules, deliberately abstract: STORM simulates neither diplomacy, nor economy, nor population.
+Geopolitics frames the war you are waging: an **escalation ladder** sets what your side is allowed to do, a **political authority** grants or refuses escalation, three **gauges** measure the support you enjoy, and acts committed beyond what is allowed come at a price. These are simulation rules, deliberately abstract: STORM simulates neither diplomacy, nor economy, nor population.
 
 The module is **optional**. It acts only in scenarios that have a `[geopolitics]` section, and only if **Options › Realism › Geopolitics and cyber** is on. When it is off, nothing changes: no levels, no gauges, no cyber (“Geopolitics is not active in this scenario (no [geopolitics] section, or switched off in Options › Realism).”). The **Geopolitics** panel (Windows menu, “Geopolitics and cyber”) groups two tabs, “Escalation” and “Cyber” (9.1).
 

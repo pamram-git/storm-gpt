@@ -32,7 +32,7 @@ et retient l'émetteur le plus fort. La **marge** est la différence entre cette
 | Gain d'antenne | calculé d'après les ouvertures de faisceau ou le diamètre publiés (rendement 0,6), sinon 30 dBi relevé avec la fréquence |
 | Fréquence | donnée de la base, sinon bande X pour un radar aéroporté, bande S pour les autres |
 | Brouilleur de radar | sa puissance et son gain, en bande X, rayonnement sur tout l'horizon |
-| Radio | puissance de jeu : 50 W pour une radio tactique, 200 W pour une liaison de données, 400 W pour un poste HF, 1 W pour la radio de commande d'un drone FPV ; antenne omnidirectionnelle ; −20 dB pour un moyen à faible probabilité d'interception |
+| Radio | puissance supposée (hypothèse STORM) : 50 W pour une radio tactique, 200 W pour une liaison de données, 400 W pour un poste HF, 1 W pour la radio de commande d'un drone FPV ; antenne omnidirectionnelle ; −20 dB pour un moyen à faible probabilité d'interception |
 
 **Ordres de grandeur.** Un radar de veille de 100 kW et 33 dBi en bande S donne −38,5 dBm à 300 km : un détecteur de sensibilité −60 dBm l'entend avec certitude à n'importe quelle distance jusqu'à l'horizon. En pratique, **l'interception d'un radar n'est limitée que par l'horizon et par la portée maximale du détecteur**. Une radio de 50 W en VHF basse (60 MHz) s'entend à environ 50 km avec la même sensibilité ; un poste HF de 400 W, jusqu'à l'horizon.
 
@@ -49,7 +49,7 @@ et retient l'émetteur le plus fort. La **marge** est la différence entre cette
 :::fiche Écoute des communications
 **Déclenchement** : à chaque balayage d'un détecteur capable d'écouter les communications, contre chaque unité ennemie qui a émis à la radio dans les **10 dernières secondes**, ou dont un brouilleur de communications ou GNSS est allumé.
 **Ce que fait l'unité** : elle calcule la marge du meilleur émetteur dont la bande recoupe la sienne, tire au sort et obtient un relèvement. Une radio est reconnue comme radio : le contact reste au niveau « détecté » par cette voie (si la même unité est aussi entendue au radar, le niveau de classement vient du radar).
-**Valeurs** : puissances de jeu du tableau ci-dessus ; fenêtre d'émission de 10 s (valeur de jeu).
+**Valeurs** : puissances supposées du tableau ci-dessus ; fenêtre d'émission de 10 s (valeur de jeu).
 **Réglage** : réglage de réalisme « Réseaux de commandement » : seulement en mode « complets » (8.0.7).
 **IA** : identique.
 **Journal** : aucun.

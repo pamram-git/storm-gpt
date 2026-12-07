@@ -207,7 +207,7 @@ Les décroissances sont des valeurs de jeu.
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : « {0}, brique réactive » à la place de la face, quand une brique a fonctionné.
-**Limites** : l'obus perforant plein calibre et l'obus explosif ne déclenchent pas de brique. Une face qui a perdu ses briques reste dégarnie jusqu'à la fin de la partie.
+**Limites** : l'obus perforant plein calibre et l'obus explosif ne déclenchent pas de brique. Une face qui a perdu ses briques reste dégarnie jusqu'à la fin de la simulation.
 :::
 
 :::fiche Protection active

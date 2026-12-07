@@ -48,7 +48,7 @@ En mode Ares, la ligne « … s'arrêtent et se taisent » vous dit que l'advers
 
 :::fiche Demandes de prises de vue (IA)
 **Déclenchement** :
-- au **début** de la partie, une fois : sur la zone de chacun de ses objectifs (tenir, prendre, interdire, détruire) ;
+- au **début** de la simulation, une fois : sur la zone de chacun de ses objectifs (tenir, prendre, interdire, détruire) ;
 - puis **chaque minute** : sur chaque groupe ennemi de sa carte de situation qu'elle n'a pas revu depuis environ **6 h**, du plus ancien au plus récent.
 **Ce que fait l'unité** : l'IA envoie des demandes de priorité **Prioritaire**, sur un cercle de **10 km** de rayon, en sautant toute cible située à moins de 20 km d'une demande déjà en attente. Elle ne garde jamais plus de **4 demandes en attente**. Ses demandes sont ensuite planifiées et servies comme les vôtres (7.2.2).
 **Valeurs** : 6 h (moins deux minutes) sans nouvelle d'un groupe ; 10 km de rayon ; 4 demandes en attente au plus ; écart de 20 km entre deux demandes (valeurs de jeu).
@@ -145,7 +145,7 @@ Contre une IA Expert dotée d'un lanceur antisatellite et autorisée à tout, vo
 
 ### 7.6.9 Lire le journal des décisions
 
-Les lignes citées dans les fiches ci-dessus se lisent dans la fenêtre **Décisions de l'IA**, en mode Ares pendant la partie, puis dans le débriefing ; leur niveau (théâtre, opérationnel, tactique) est indiqué dans chaque fiche. Les prises de vue, produits, tirs antisatellites et alertes de l'IA paraissent en outre dans le Journal des engagements lu en mode Ares.
+Les lignes citées dans les fiches ci-dessus se lisent dans la fenêtre **Décisions de l'IA**, en mode Ares pendant la simulation, puis dans le débriefing ; leur niveau (théâtre, opérationnel, tactique) est indiqué dans chaque fiche. Les prises de vue, produits, tirs antisatellites et alertes de l'IA paraissent en outre dans le Journal des engagements lu en mode Ares.
 
 ### 7.6.10 Limites
 

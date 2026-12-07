@@ -1,6 +1,6 @@
 # 8. Configurer l'IA d'un scénario
 
-Ce chapitre s'adresse au concepteur de scénarios. Il décrit comment confier un camp à l'IA, ce que l'IA lit dans le fichier du scénario (objectifs, renseignement, missions, interrupteurs), comment ces réglages se combinent avec sa doctrine, et comment équilibrer une partie contre elle ou la faire jouer contre elle-même. Les exemples sont donnés en TOML, le format des fichiers de scénario ; l'éditeur de scénario (menu Éditeurs) offre les mêmes réglages.
+Ce chapitre s'adresse au concepteur de scénarios. Il décrit comment confier un camp à l'IA, ce que l'IA lit dans le fichier du scénario (objectifs, renseignement, missions, interrupteurs), comment ces réglages se combinent avec sa doctrine, et comment équilibrer un scénario contre elle ou la faire jouer contre elle-même. Les exemples sont donnés en TOML, le format des fichiers de scénario ; l'éditeur de scénario (menu Éditeurs) offre les mêmes réglages.
 
 ## 8.1 Confier un camp à l'IA : la table `[[ai]]`
 
@@ -34,19 +34,19 @@ Toute autre clé est refusée au chargement, de même qu'une valeur inconnue ; l
 Dans l'éditeur, la section **IA** de chaque camp propose un choix joueur / IA, puis **Doctrine**, **Profil** et **Niveau**. Un camp passé à l'IA dans l'éditeur reçoit par défaut la doctrine russe pour le rouge et OTAN pour le bleu, le profil prudent et le niveau vétéran.
 
 :::attention
-Le choix d'un camp joueur ou IA est fixé par le scénario. Il n'existe pas de commande pour passer un camp à l'IA en cours de partie ; seul l'essai de l'éditeur sait confier temporairement votre camp à l'IA (8.9).
+Le choix d'un camp joueur ou IA est fixé par le scénario. Il n'existe pas de commande pour passer un camp à l'IA en cours de simulation ; seul l'essai de l'éditeur sait confier temporairement votre camp à l'IA (8.9).
 :::
 
 Le briefing du scénario annonce l'adversaire sous la forme « {camp} commandé par l'IA : doctrine {…}, profil {…}, niveau {…} ».
 
 ## 8.2 Ce que l'IA prend en main au départ
 
-À la première seconde de la partie, le commandant IA :
+À la première seconde de la simulation, le commandant IA :
 
 1. écrit sa prise de commandement au journal (nombre d'unités, doctrine, profil, difficulté) ;
 2. passe son camp en **armes libres**, sauf avec le profil prudent (le réglage de camp du scénario est alors remplacé) ;
 3. envoie les réglages de tactiques et de logistique aérienne où sa doctrine diffère du défaut du moteur (chapitre 6, 6.6 et 6.7) ;
-4. fixe ses **garnisons** : toute formation dont le centre est dans un secteur défensif terrestre de la phase en cours, ou à moins de 5 km de son bord, défendra ce secteur pour toute la partie ; les autres formations manœuvrent ;
+4. fixe ses **garnisons** : toute formation dont le centre est dans un secteur défensif terrestre de la phase en cours, ou à moins de 5 km de son bord, défendra ce secteur pour toute la simulation ; les autres formations manœuvrent ;
 5. reçoit son image tactique telle qu'elle est : les contacts que son camp connaît déjà au départ sont pris en compte sans délai de réaction.
 
 Ensuite, à chaque cycle, il ne dispose que des unités **libres** : vivantes, sans mission du scénario. Une unité placée dans une mission du scénario n'est jamais prise par l'IA, même si cette mission ne sert pas son plan.
@@ -244,7 +244,7 @@ Réglages de scénario à connaître :
 
 ### 8.8.1 Les leviers
 
-| Levier | Effet sur la partie | Sens |
+| Levier | Effet sur la simulation | Sens |
 |---|---|---|
 | Difficulté | rythme de décision, délai de réaction, nombre d'options, coordination des paquets, cyber et politique | recrue → expert : plus vif, mieux coordonné |
 | Profil | réserve, rapport d'attaque, inertie, frappes d'opportunité, escalade | agressif : prend des risques, s'expose ; prudent : solide, lent, laisse l'initiative |
@@ -312,7 +312,7 @@ profile = "prudent"
 difficulty = "veteran"
 ```
 
-Les deux commandants ne partagent rien : chacun ne voit que ce que voit son camp. Vous assistez à la partie en spectateur ; passez en mode Ares pour voir les deux camps, les deux journaux de décisions (chaque ligne porte son camp) et les missions de chacun sur la carte et dans le plan des missions. Le débriefing, à la fin, donne le verdict et les intentions des deux commandants.
+Les deux commandants ne partagent rien : chacun ne voit que ce que voit son camp. Vous assistez à la simulation en spectateur ; passez en mode Ares pour voir les deux camps, les deux journaux de décisions (chaque ligne porte son camp) et les missions de chacun sur la carte et dans le plan des missions. Le débriefing, à la fin, donne le verdict et les intentions des deux commandants.
 
 ### 8.9.2 Dans l'éditeur
 
@@ -342,6 +342,6 @@ Avec la variable d'environnement `STORM_AI_LOG=1`, le compte rendu reprend tout 
 Pour une comparaison propre, ne changez qu'un réglage à la fois et gardez la même graine : à graine égale, toute différence de décision vient du réglage changé.
 :::
 
-## Délégation à l'IA en cours de partie
+## Délégation à l'IA en cours de simulation
 
 Le menu **Commandement > Déléguer à l'IA** confie à un commandant IA des composantes (air, mer, terre) ou des nations alliées de votre camp. Vous choisissez sa **doctrine**, son **profil** et son **niveau** (par défaut OTAN, méthodique, vétéran) ; pour les changer, reprenez la main puis déléguez de nouveau. La délégation et la reprise sont des **ordres du journal** : une relecture les rejoue au même instant. Le commandant délégué ne commande que les unités confiées et ses propres missions ; il compte vos unités gardées comme **amies** (elles couvrent une zone, appuient un secteur, pèsent dans ses rapports de forces) sans jamais leur donner d'ordre.

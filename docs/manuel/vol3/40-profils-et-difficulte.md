@@ -150,8 +150,8 @@ Au-delà des décisions militaires, la difficulté décide de l'emploi de quelqu
 
 | Niveau | Pour qui | Ce que vous affrontez |
 |---|---|---|
-| Recrue | découverte du jeu, d'un domaine ou d'un scénario | un adversaire lent, qui oublie vite, attaque en ordre dispersé et ne voit que ses deux premiers objectifs |
-| Vétéran | partie normale | un adversaire qui réagit en une minute environ, coordonne ses frappes et se souvient de ce qu'il a vu |
+| Recrue | découverte de STORM, d'un domaine ou d'un scénario | un adversaire lent, qui oublie vite, attaque en ordre dispersé et ne voit que ses deux premiers objectifs |
+| Vétéran | simulation normale | un adversaire qui réagit en une minute environ, coordonne ses frappes et se souvient de ce qu'il a vu |
 | Expert | joueur aguerri | un adversaire qui réagit en une vingtaine de secondes, compare tous ses objectifs, se cache des satellites et emploie toute sa panoplie cyber |
 
 ## 4.4 Combinaisons

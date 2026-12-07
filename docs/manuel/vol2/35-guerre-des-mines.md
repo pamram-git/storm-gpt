@@ -122,10 +122,10 @@ Un **chenal** est un couloir à travers les champs d'un camp : une ligne brisée
 - aucune mine du camp n'est posée dans son chenal (champs du scénario et mouillages sur ordre) ;
 - une mine du camp n'explose pas sous une unité qui se trouve dans le chenal **si le camp de cette unité connaît le chenal**. Le camp poseur le connaît toujours ; les autres seulement s'ils sont dans `known_by`.
 **Valeurs** : largeur 50 à 5 000 m ; l'IA ouvre des chenaux de 600 m (valeur de jeu).
-**Réglage** : fichier du scénario, ou en jeu : clic droit sur la carte, « Chenal : début ici », puis clic droit au point d'arrivée, « Chenal : fin ici » et une largeur (0,5, 1 ou 2 km). Le chenal est déclaré pour votre camp seul, par l'état-major, sans délai ; « Annuler le chenal » abandonne le point de départ. Les chenaux que votre camp connaît sont tracés en tirets sur la carte avec leur largeur.
+**Réglage** : fichier du scénario, ou en cours de simulation : clic droit sur la carte, « Chenal : début ici », puis clic droit au point d'arrivée, « Chenal : fin ici » et une largeur (0,5, 1 ou 2 km). Le chenal est déclaré pour votre camp seul, par l'état-major, sans délai ; « Annuler le chenal » abandonne le point de départ. Les chenaux que votre camp connaît sont tracés en tirets sur la carte avec leur largeur.
 **IA** : ouvre un chenal dans ses champs défensifs, le long de la route de ses propres navires.
 **Journal** : pour l'IA, « Un chenal de {0} m de large est laissé à travers le champ de {2}, au relèvement {1}° (route maritime du camp). »
-**Limites** : un camp qui ne connaît pas le chenal reste exposé aux mines proches de ses bords. Un chenal déclaré en jeu n'a que deux points (déclarez-en plusieurs à la suite pour un tracé brisé) et ne peut pas être retiré. Les mines posées avant la déclaration d'un chenal ne sont pas retirées.
+**Limites** : un camp qui ne connaît pas le chenal reste exposé aux mines proches de ses bords. Un chenal déclaré en cours de simulation n'a que deux points (déclarez-en plusieurs à la suite pour un tracé brisé) et ne peut pas être retiré. Les mines posées avant la déclaration d'un chenal ne sont pas retirées.
 :::
 
 ### 3.5.6 Trouver et neutraliser : la chasse aux mines

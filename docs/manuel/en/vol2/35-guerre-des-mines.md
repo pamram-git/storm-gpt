@@ -122,10 +122,10 @@ A **channel** is a corridor through a side's fields: a polyline and a width. It 
 - no mine of the side is laid in its channel (scenario fields and minelaying on order);
 - a mine of the side does not explode under a unit that is in the channel **if that unit's side knows the channel**. The laying side always knows it; other sides only if they are in `known_by`.
 **Values**: width 50 to 5,000 m; the AI opens 600 m channels (game value).
-**Setting**: scenario file, or in play: right-click on the map, “Channel: start here”, then right-click at the end point, “Channel: end here” and a width (0.5, 1 or 2 km). The channel is declared for your side only, by the headquarters, without delay; “Cancel the channel” drops the start point. The channels your side knows are drawn dashed on the map with their width.
+**Setting**: scenario file, or during the simulation: right-click on the map, “Channel: start here”, then right-click at the end point, “Channel: end here” and a width (0.5, 1 or 2 km). The channel is declared for your side only, by the headquarters, without delay; “Cancel the channel” drops the start point. The channels your side knows are drawn dashed on the map with their width.
 **AI**: opens a channel in its defensive fields, along the route of its own ships.
 **Log**: for the AI, “A channel {0} m wide is left through the field of {2}, bearing {1}° (the side's own sea route).”
-**Limits**: a side that does not know the channel remains exposed to mines near its edges; a channel declared in play has two points only (declare several in a row for a broken line) and cannot be removed. Mines laid before a channel is declared are not removed.
+**Limits**: a side that does not know the channel remains exposed to mines near its edges; a channel declared during the simulation has two points only (declare several in a row for a broken line) and cannot be removed. Mines laid before a channel is declared are not removed.
 :::
 
 ### 3.5.6 Finding and neutralising: mine hunting
@@ -214,4 +214,4 @@ A ship that strikes a mine reveals that there is a field. The side hit does not 
 - No separate neutralisation vehicles (the neutralisation time sums up the operation).
 - No false alarms and no mine-like objects on the bottom.
 - The nature of the bottom is a value per theatre (Baltic mud or sand by depth, Black Sea mud, sand elsewhere), not a map; bottom depth comes from a 0.25° grid.
-- The counter, mooring and own-side risk options cannot be edited in the interface; channels can be declared in play (two points each).
+- The counter, mooring and own-side risk options cannot be edited in the interface; channels can be declared during the simulation (two points each).

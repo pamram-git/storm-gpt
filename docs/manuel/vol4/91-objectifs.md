@@ -4,7 +4,7 @@ Les objectifs disent ce que chaque camp doit obtenir. Ils servent trois fois : l
 
 ## 10.1 Principe
 
-L'arbitre examine chaque objectif une fois par seconde, sur l'état réel du monde (et non sur ce que sait un camp). Un objectif est, à chaque instant, **atteint**, **manqué** ou **en attente**. En cours de partie, « prendre », « détruire » et « durer » comptent dès qu'ils sont atteints, et « protéger » dès qu'il est manqué ; « tenir » et « interdire » restent en attente jusqu'à la fin. À la fin de la partie, chaque objectif est jugé sur l'état du monde à cet instant, et tout objectif qui n'est pas atteint est manqué.
+L'arbitre examine chaque objectif une fois par seconde, sur l'état réel du monde (et non sur ce que sait un camp). Un objectif est, à chaque instant, **atteint**, **manqué** ou **en attente**. En cours de simulation, « prendre », « détruire » et « durer » comptent dès qu'ils sont atteints, et « protéger » dès qu'il est manqué ; « tenir » et « interdire » restent en attente jusqu'à la fin. À la fin de la simulation, chaque objectif est jugé sur l'état du monde à cet instant, et tout objectif qui n'est pas atteint est manqué.
 
 ## 10.2 La table `[[objective]]`
 
@@ -85,10 +85,10 @@ Une phase s'écrit par un entier à partir de 1 ; le chargeur refuse une phase 0
 ## 10.4 La fin du scénario : `[end]`
 
 :::fiche [end]
-**Rôle** : fixe l'heure de fin et des conditions d'arrêt ; la première atteinte termine la partie.
+**Rôle** : fixe l'heure de fin et des conditions d'arrêt ; la première atteinte termine la simulation.
 **Clés obligatoires** : aucune.
 **Clés facultatives** : `at`, `hours`, `objectives`, `score_margin`, `attrition_pct`, `attrition_domains`, `quiet_hours`.
-**Défauts** : sans `[end]` (ou avec une table vide), la partie s'arrête au bout de la durée maximale des Options (96 h par défaut).
+**Défauts** : sans `[end]` (ou avec une table vide), la simulation s'arrête au bout de la durée maximale des Options (96 h par défaut).
 **Contrôles** : `at` ou `hours`, pas les deux ; valeurs positives et bornées (10.6).
 **Voir aussi** : 2.4.5 (onglet Général), 2.9 (chronologie).
 :::
@@ -103,13 +103,13 @@ Une phase s'écrit par un entier à partir de 1 ; le chargeur refuse une phase 0
 | `attrition_domains` | liste | — | milieux comptés pour `attrition_pct` : `air`, `surface`, `sous-marin`, `terre` ; vide : toutes les unités |
 | `quiet_hours` | nombre | h | aucun tir depuis tant d'heures, compté à partir du premier tir |
 
-Le moteur examine les conditions une fois par seconde, dans cet ordre : pertes, objectifs tranchés, écart de score, calme, heure. La première vraie arrête la partie : le temps s'arrête et le débriefing s'ouvre. « Continuer quand même » reprend la partie ; la fin ne se déclenche pas une seconde fois.
+Le moteur examine les conditions une fois par seconde, dans cet ordre : pertes, objectifs tranchés, écart de score, calme, heure. La première vraie arrête la simulation : le temps s'arrête et le débriefing s'ouvre. « Continuer quand même » reprend la simulation ; la fin ne se déclenche pas une seconde fois.
 
-**Objectifs tranchés.** Un objectif est tranché quand il compte déjà en cours de partie : « prendre », « détruire » ou « durer » atteint à cet instant, « protéger » manqué. Une zone prise puis reperdue redevient en attente. Pour la condition `objectives` seulement : « tenir » et « interdire » comptent comme tranchés une fois atteints sans interruption pendant une heure (la même règle que pour les phases) ; « protéger », tant que ses unités vivent, compte comme tranché dès que tous les autres objectifs du camp le sont. Un camp qui n'a que des objectifs « protéger » ne déclenche la condition qu'en perdant une unité protégée. Le score en cours de partie n'est pas changé : « tenir », « interdire » et « protéger » vivant ne comptent qu'à la fin.
+**Objectifs tranchés.** Un objectif est tranché quand il compte déjà en cours de simulation : « prendre », « détruire » ou « durer » atteint à cet instant, « protéger » manqué. Une zone prise puis reperdue redevient en attente. Pour la condition `objectives` seulement : « tenir » et « interdire » comptent comme tranchés une fois atteints sans interruption pendant une heure (la même règle que pour les phases) ; « protéger », tant que ses unités vivent, compte comme tranché dès que tous les autres objectifs du camp le sont. Un camp qui n'a que des objectifs « protéger » ne déclenche la condition qu'en perdant une unité protégée. Le score en cours de simulation n'est pas changé : « tenir », « interdire » et « protéger » vivant ne comptent qu'à la fin.
 
 **Pertes.** `attrition_pct` compte les unités perdues de chaque camp, par rapport à ses unités du départ, de tous milieux ou des seuls milieux de `attrition_domains`. Les installations comptent comme des unités : un gabarit de base aérienne ajoute vingt unités au camp. Pour une fin sur l'usure des forces combattantes, précisez les milieux (`attrition_domains = ["terre"]`).
 
-**Calme.** `quiet_hours` ne compte qu'à partir du premier tir de la partie : une longue approche sans contact n'arrête jamais un scénario.
+**Calme.** `quiet_hours` ne compte qu'à partir du premier tir de la simulation : une longue approche sans contact n'arrête jamais un scénario.
 
 ```toml
 [end]
@@ -122,7 +122,7 @@ Deux autres fins existent hors de cette table : la **défaite politique** d'un c
 
 ## 10.5 Score et verdict
 
-**Le score** d'un camp est la somme des valeurs de ses objectifs atteints, moins la somme des valeurs de ses objectifs manqués. En cours de partie, seuls comptent les objectifs qui comptent déjà (10.1) ; à la fin, tout objectif non atteint est manqué. Un camp sans objectif a un score nul.
+**Le score** d'un camp est la somme des valeurs de ses objectifs atteints, moins la somme des valeurs de ses objectifs manqués. En cours de simulation, seuls comptent les objectifs qui comptent déjà (10.1) ; à la fin, tout objectif non atteint est manqué. Un camp sans objectif a un score nul.
 
 **Le verdict** du débriefing se calcule ainsi :
 

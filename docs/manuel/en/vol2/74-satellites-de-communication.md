@@ -2,7 +2,7 @@
 
 Two families of satellites see nothing and hear nothing from the enemy, but your forces depend on them: **communications** satellites, which link large ships, command posts, and long-endurance drones to their network, and **navigation** satellites (GNSS), which provide position to drones, ships, and guided weapons. Both can be jammed, and this jamming affects everyone within range, including the jamming faction itself.
 
-STORM handles these two types of jamming as a **game approximation**, not a radio-electromagnetic simulation: an intensity from 0 to 1 that decreases with distance, and thresholds.
+STORM handles these two types of jamming as a **simplified approximation**, not a radio-electromagnetic simulation: an intensity from 0 to 1 that decreases with distance, and thresholds.
 
 ### 7.4.1 The Jamming Curve
 

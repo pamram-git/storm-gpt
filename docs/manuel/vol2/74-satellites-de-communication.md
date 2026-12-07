@@ -2,7 +2,7 @@
 
 Deux familles de satellites ne voient rien et n'entendent rien de l'ennemi, mais vos forces en dépendent : les satellites de **télécommunications**, qui relient les grands navires, les postes de commandement et les drones à longue endurance à leur réseau, et les satellites de **navigation** (GNSS), qui donnent leur position aux drones, aux navires et aux armes guidées. Les deux peuvent être brouillés, et ce brouillage gêne tous ceux qui sont à portée, y compris le camp qui brouille.
 
-STORM traite ces deux brouillages comme une **approximation de jeu**, pas comme une simulation radioélectrique : une intensité de 0 à 1 qui décroît avec la distance, et des seuils.
+STORM traite ces deux brouillages comme une **approximation simplifiée**, pas comme une simulation radioélectrique : une intensité de 0 à 1 qui décroît avec la distance, et des seuils.
 
 ### 7.4.1 La courbe de brouillage
 
@@ -105,7 +105,7 @@ Chaque camp utilise ses propres constellations : dans les scénarios baltes, GPS
 :::fiche Brouilleur GNSS
 **Déclenchement** : vous allumez le brouilleur GNSS d'une unité qui en porte un (R-330Zh ou Pole-21 dans la base, par exemple), ou le scénario contient une zone de brouillage GNSS.
 **Ce que fait l'unité** : le brouilleur gêne **tous les récepteurs de sa zone, de tous les camps**, le sien compris. Il a deux rayons maximaux : un, plus grand, contre les récepteurs **en vol** (aéronefs, drones, munitions), un autre contre les récepteurs **au sol ou en mer**. Un brouilleur allumé **émet** : les capteurs d'écoute adverses, au sol comme depuis l'espace (7.2.6), peuvent le repérer.
-**Valeurs** : rayons et puissance : données de la base ; courbe de 7.4.1. Les brouilleurs sont éteints au début de la partie.
+**Valeurs** : rayons et puissance : données de la base ; courbe de 7.4.1. Les brouilleurs sont éteints au début de la simulation.
 **Réglage** : bouton **Brouillage** de la fiche d'unité. Zones : brouillage de fond de Kaliningrad (option du scénario, sans leurrage, éditeur onglet Général) et zones dessinées par l'auteur (bloc `[[space.gnss_zone]]` du fichier de scénario).
 **IA** : l'IA allume ses brouilleurs GNSS quand un contact ennemi approche et les éteint pour ses propres drones et frappes (7.6.5).
 **Journal** : aucun pour le brouilleur lui-même.

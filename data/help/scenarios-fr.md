@@ -55,7 +55,7 @@ L'onglet **Chronologie** montre sur une frise ce qui est daté : unités et form
 
 **Contrôles en direct** : la pastille en haut de l'éditeur est verte (✓), orange (avertissements) ou rouge (erreurs) ; chaque onglet porte le nombre de points à voir. Un clic sur la pastille ouvre la liste ; un clic sur un point ouvre l'onglet et l'élément concernés. L'éditeur relève une plateforme absente, une unité sans position, un aéronef sans base, une base ou un itinéraire inexistant, un nom en double, une mission sans unité ou sans zone, un objectif sans zone… et le moteur vérifie en plus, une demi-seconde après chaque modification, que le scénario se construit.
 
-**Tester 10 min** : joue à part les dix premières minutes du scénario tel qu'il est (la partie en cours n'est pas touchée), puis affiche les unités en état et au départ, les tirs, les pertes avec leur minute, les unités envoyées vers une destination qui n'ont pas bougé et les aéronefs écrasés ; les trajets s'affichent sur la carte (croix grisée pour une unité perdue). C'est un seul tirage, avec la graine du scénario.
+**Tester 10 min** : joue à part les dix premières minutes du scénario tel qu'il est (la simulation en cours n'est pas touchée), puis affiche les unités en état et au départ, les tirs, les pertes avec leur minute, les unités envoyées vers une destination qui n'ont pas bougé et les aéronefs écrasés ; les trajets s'affichent sur la carte (croix grisée pour une unité perdue). C'est un seul tirage, avec la graine du scénario.
 
 **Unités** (avions, hélicoptères, navires, sous-marins, véhicules isolés, sites) ; la fiche ne montre que ce qui s'applique au type (altitude et base de départ pour un aéronef, immersion pour un sous-marin, ni vitesse ni destination pour une installation), avec la photo du matériel :
 
@@ -77,7 +77,7 @@ L'onglet **Chronologie** montre sur une frise ce qui est daté : unités et form
 
 Ce qui se dessine sur la carte en plus des unités ; « Sur la carte », puis un clic (ou un tracé, ou un clic tiré pour le rayon) :
 
-- **Itinéraires** (patrouilles et couloirs) : une ligne de points, double-clic pour finir. Dans la fiche de n'importe quelle unité (aéronef, navire, sous-marin, véhicule ; onglet Forces), « Patrouille (en boucle) » lui fait parcourir l'itinéraire sans fin, « Itinéraire (une fois) » le lui fait suivre point après point jusqu'au dernier, où elle s'arrête. Un ordre donné à l'unité en cours de partie (destination, arrêt, mission) met fin à l'itinéraire.
+- **Itinéraires** (patrouilles et couloirs) : une ligne de points, double-clic pour finir. Dans la fiche de n'importe quelle unité (aéronef, navire, sous-marin, véhicule ; onglet Forces), « Patrouille (en boucle) » lui fait parcourir l'itinéraire sans fin, « Itinéraire (une fois) » le lui fait suivre point après point jusqu'au dernier, où elle s'arrête. Un ordre donné à l'unité en cours de simulation (destination, arrêt, mission) met fin à l'itinéraire.
 - **Champs de mines** : camp, mine (recherche dans la base), nombre, centre et rayon ; les mines sont posées avant le début, là où la profondeur convient.
 - **Zones de brouillage GNSS** : centre, rayon contre le sol, rayon contre les aéronefs, leurrage éventuel (décalage en km).
 - **Zones de brouillage des communications par satellite** : centre et rayon.

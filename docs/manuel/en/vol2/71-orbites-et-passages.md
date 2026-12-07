@@ -9,7 +9,7 @@ Each satellite flies in one of two kinds of orbits:
 - **public orbital elements**: elements published by the public catalog (CelesTrak), at the date indicated in the Space window (“Orbital elements of …”); position is calculated using the reference propagation model used for these elements (SGP4);
 - **reference orbit**: for military satellites whose elements aren't published, the database provides perigee, apogee, inclination, and number of planes in the system; STORM distributes satellites evenly across these planes. Their position is plausible, not real.
 
-Satellite position is a pure function of time: nothing is integrated step-by-step, and two games launched on the same scenario will show satellites at exactly the same locations.
+Satellite position is a pure function of time: nothing is integrated step-by-step, and two simulations launched on the same scenario will show satellites at exactly the same locations.
 
 :::fiche Satellite Orbit
 **Trigger**: Automatic, on scenario load.
@@ -23,7 +23,7 @@ Satellite position is a pure function of time: nothing is integrated step-by-ste
 
 ### 7.1.2 Passes Over the Theater
 
-A satellite is **over the theater** when it is more than **10°** above the horizon, as seen from the theater's **reference point**. This point is set by the scenario author; if none is set, it defaults to the center of units at the start of the game.
+A satellite is **over the theater** when it is more than **10°** above the horizon, as seen from the theater's **reference point**. This point is set by the scenario author; if none is set, it defaults to the center of units at the start of the simulation.
 
 :::fiche Pass Calculation
 **Trigger**: At the start of the simulation, then every simulated hour.
@@ -64,7 +64,7 @@ The **satellite data card** gives its system (number in service, number with pub
 
 :::fiche Hostile Satellite Pass Alert
 **Trigger**: A pass over the theater of an **intelligence** (optical, radar, electronic listening, or ocean surveillance) satellite from another faction, known to your faction, begins within 10 minutes.
-**What the unit does**: Nothing automatically; the log announces it, and if requested, the simulation pauses. A pass beginning less than 10 minutes after game start is announced immediately.
+**What the unit does**: Nothing automatically; the log announces it, and if requested, the simulation pauses. A pass beginning less than 10 minutes after the start of the simulation is announced immediately.
 **Values**: 10-minute warning (game value).
 **Adjustment**: **Time › Auto-stops › Hostile satellite** pauses the simulation on each alert. Disabled by default: there are dozens of passes per day.
 **AI**: The AI hides during these same passes, with a shorter warning (7.6.2).

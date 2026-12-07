@@ -12,7 +12,7 @@ Trois règles comptent pour le concepteur :
 
 - une unité ne peut être que dans **une** mission à la fois ; citer la même unité dans deux missions la place dans la dernière qui l'affecte ;
 - les unités d'une mission du scénario d'un camp IA sont **hors du plan de l'IA** tant que la mission dure (volume 3, 8.6) ;
-- une mission sans unité est acceptée : elle attend qu'on lui en affecte en cours de partie, ou qu'un enchaînement lui en donne (`take_units`, 6.7).
+- une mission sans unité est acceptée : elle attend qu'on lui en affecte en cours de simulation, ou qu'un enchaînement lui en donne (`take_units`, 6.7).
 
 ## 6.2 La table `[[mission]]`
 

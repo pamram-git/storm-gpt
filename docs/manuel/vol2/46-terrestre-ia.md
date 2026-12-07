@@ -167,7 +167,7 @@ La **difficulté** règle les rythmes, le nombre d'options comparées, la mémoi
 
 ### 4.6.9 Lire le journal des décisions
 
-La fenêtre **Décisions de l'IA** n'est lisible qu'en mode Ares (menu Affichage) pendant la partie, puis au débriefing. Au sol, on y lit :
+La fenêtre **Décisions de l'IA** n'est lisible qu'en mode Ares (menu Affichage) pendant la simulation, puis au débriefing. Au sol, on y lit :
 
 - **théâtre** : prise de commandement, effort principal, changements d'effort et surprises ;
 - **opérationnel** : missions créées (« Mission ATK-12 : 4 unité(s) pour Objectif Nord »), annulées, échouées ou terminées, attaques différées, préparations d'artillerie, contacts nouveaux pris en compte (« {0} nouveau(x) contact(s) pris en compte dans la situation (délai de réaction moyen {1} s, niveau {2}). »), discrétion au passage des satellites ;

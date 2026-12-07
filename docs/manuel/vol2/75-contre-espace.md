@@ -1,6 +1,6 @@
 ## 7.5 Contre-espace
 
-Le contre-espace regroupe ce qu'un camp peut faire contre les satellites de l'autre : les éblouir, brouiller leurs liaisons, les détruire, ou s'en prendre aux stations sol qui reçoivent leurs produits. STORM le traite **au niveau des règles du jeu** : chaque moyen a un effet simple et prévisible, encadré par une règle d'engagement propre à l'espace.
+Le contre-espace regroupe ce qu'un camp peut faire contre les satellites de l'autre : les éblouir, brouiller leurs liaisons, les détruire, ou s'en prendre aux stations sol qui reçoivent leurs produits. STORM le traite **au niveau des règles de simulation** : chaque moyen a un effet simple et prévisible, encadré par une règle d'engagement propre à l'espace.
 
 ### 7.5.1 La règle d'engagement « armes spatiales »
 
@@ -55,7 +55,7 @@ Le laser d'éblouissement de la base est le Peresvet russe.
 **Déclenchement** : un satellite **optique** d'un autre camp prend une vue dont le centre est à moins de **90 km** du laser, alors que le laser est allumé et que la règle « armes spatiales » de son camp est au moins « Réversibles ».
 **Ce que fait l'unité** : si le satellite vole entre **200 km** et le plafond du laser, il est ébloui : la prise de vue ne rapporte rien et la demande repart au passage suivant (7.2.2). Le passage suivant est normal : l'éblouissement n'abîme pas le satellite.
 **Valeurs** : rayon de 90 km autour du laser (un complexe couvre une zone d'environ 180 km de diamètre selon les sources ouvertes) ; plancher de 200 km ; plafond : donnée de la base (1 100 km d'après la base).
-**Réglage** : le laser est **éteint au début de la partie** ; le bouton **Brouillage** de la fiche d'unité l'allume ou l'éteint (une ligne par brouilleur quand l'unité en porte plusieurs). L'IA l'allume une minute avant le passage d'un satellite d'observation ou d'écoute adverse qu'elle connaît, si sa règle « armes spatiales » le permet, et l'éteint après.
+**Réglage** : le laser est **éteint au début de la simulation** ; le bouton **Brouillage** de la fiche d'unité l'allume ou l'éteint (une ligne par brouilleur quand l'unité en porte plusieurs). L'IA l'allume une minute avant le passage d'un satellite d'observation ou d'écoute adverse qu'elle connaît, si sa règle « armes spatiales » le permet, et l'éteint après.
 **IA** : l'IA ne commande pas ses lasers en propre : ils restent allumés, et n'agissent que si la règle de son camp le permet.
 **Journal** :
 - pour le camp qui demandait la vue : « Prise de vue de {0} perdue : satellite ébloui par un laser (demande {1}) ; nouvelle tentative au prochain passage » ; le produit indique « Ébloui : rien vu » ;

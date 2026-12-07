@@ -1,13 +1,13 @@
 # Géopolitique et cyber
 
-Avec la géopolitique, chaque camp agit sous une **autorité politique** : une échelle d'escalade fixe ce qu'il peut faire sans payer, trois jauges mesurent son crédit, et des équipes cyber mènent des opérations discrètes. Tout cela est une règle de jeu : aucune méthode réelle d'attaque informatique n'est représentée.
+Avec la géopolitique, chaque camp agit sous une **autorité politique** : une échelle d'escalade fixe ce qu'il peut faire sans payer, trois jauges mesurent son crédit, et des équipes cyber mènent des opérations discrètes. Tout cela est une règle de simulation : aucune méthode réelle d'attaque informatique n'est représentée.
 
 ## Activer la géopolitique
 
 - La géopolitique ne concerne que les scénarios qui ont une section `[geopolitics]` (voir le guide de création de scénario).
 - Scénario intégré pour la découvrir : **« Crise sur la Baltique »** (les deux camps en crise, IA rouge opportuniste, ultimatum, renfort, entrée de la Suède au niveau 3, médiation).
 - L'IA ne dépasse jamais son niveau autorisé ; elle demande la montée selon son profil et, en Vétéran et Expert, prend les décisions du menu et mène des opérations cyber.
-- **Options › Options… › Réalisme › Géopolitique et cyber** : activée par défaut. Le réglage s'applique à la **prochaine** simulation. Désactivée, le scénario se joue comme avant.
+- **Options › Options… › Réalisme › Géopolitique et cyber** : activée par défaut. Le réglage s'applique à la **prochaine** simulation. Désactivée, le scénario se déroule sans géopolitique.
 
 ## L'échelle d'escalade
 
@@ -31,7 +31,7 @@ Menu **Fenêtres › Géopolitique et cyber**, onglet **Escalade**.
 | Jauge | Ce qu'elle déclenche |
 |---|---|
 | Légitimité internationale | sous le seuil (repère sur la barre), les demandes de montée sont refusées |
-| Opinion nationale | sous 15 : défaite politique, fin de la partie |
+| Opinion nationale | sous 15 : défaite politique, fin de la simulation |
 | Cohésion des alliances | sous 30 : les unités des pays alliés passent en armes tenues |
 
 Ce qui les fait bouger :
@@ -46,7 +46,7 @@ Sans événement, chaque jauge revient lentement vers sa valeur de départ.
 
 **Décisions** : communiqué (opinion +5, recharge 6 h), démarche diplomatique (légitimité et cohésion +5 au bout de 4 h, recharge 12 h), mesure civile (opinion et légitimité +3, recharge 12 h).
 
-En fin de partie, le **score politique** (moyenne des trois jauges) est affiché au débriefing, à côté du score militaire.
+En fin de simulation, le **score politique** (moyenne des trois jauges) est affiché au débriefing, à côté du score militaire.
 
 ## Le cyber
 

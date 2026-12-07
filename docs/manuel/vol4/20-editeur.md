@@ -219,7 +219,7 @@ Patrouille, itinéraire et destination s'excluent : en choisir un retire les aut
 
 **Emports.** Par défaut, une unité reçoit la dotation que la base de matériels donne à sa plateforme. Changer un nombre écrit la liste complète des emports de l'unité dans le fichier ; choisir une configuration publiée fixe tous les nombres d'un coup, et changer ensuite un seul nombre quitte la configuration. Les emports qui partagent un lanceur ou un magasin portent la mention « · groupe ≤ capacité » : l'éditeur ne laisse pas dépasser la capacité commune. Les emports et configurations réservés à certaines nations suivent le **Pays** de l'unité ; tant que le pays est « selon le camp », ils sont tous proposés, suivis entre parenthèses des pays qui les emploient. Changer de pays remet la dotation par défaut.
 
-**Itinéraires et ordres.** Un itinéraire, en boucle ou suivi une fois, vaut pour n'importe quelle plateforme mobile : aéronef, navire, sous-marin, véhicule. En cours de partie, tout ordre de route donné à l'unité (destination, arrêt, mission, retour à la base) y met fin.
+**Itinéraires et ordres.** Un itinéraire, en boucle ou suivi une fois, vaut pour n'importe quelle plateforme mobile : aéronef, navire, sous-marin, véhicule. En cours de simulation, tout ordre de route donné à l'unité (destination, arrêt, mission, retour à la base) y met fin.
 
 ### 2.5.5 La sélection multiple
 
@@ -305,7 +305,7 @@ L'arbitre juge l'objectif sur le polygone exact. La **valeur** pèse dans le sco
 
 ## 2.8 Onglet Missions
 
-Une mission est un ordre permanent donné dès le départ, ou après un délai, à des unités nommées, comme le joueur le fait en jeu. Chaque mission a un **Nom**, un **Camp**, un **Type** et des **Unités** du camp à cocher ; selon le type s'ajoutent une zone (cercle ou polygone, comme les objectifs) et des champs propres.
+Une mission est un ordre permanent donné dès le départ, ou après un délai, à des unités nommées, comme le joueur le fait en cours de simulation. Chaque mission a un **Nom**, un **Camp**, un **Type** et des **Unités** du camp à cocher ; selon le type s'ajoutent une zone (cercle ou polygone, comme les objectifs) et des champs propres.
 
 | Type | Champs propres |
 |---|---|
@@ -379,13 +379,13 @@ Le renseignement initial de l'IA, les postes de commandement et les réflexes de
 - **Nom du fichier** : proposé d'après le nom du scénario ; le fichier va dans le dossier des scénarios indiqué dessous, extension `.toml`. Les caractères autres que lettres, chiffres, tiret, soulignement et point sont remplacés par des tirets.
 - **Vérifier** construit le scénario avec la base de matériels et dit combien d'unités il compte (« Le scénario se construit : 67 unités. ») ou ce qui ne va pas. Il signale aussi les aéronefs sans base de rattachement, qui ne pourront pas rentrer faute de carburant, et les corrections faites au chargement (une formation d'un pays qui n'emploie pas l'un de ses matériels, par exemple).
 - **Enregistrer** écrit le fichier, même s'il ne se construit pas encore : le travail n'est pas perdu. Le résultat de la vérification s'affiche.
-- **Enregistrer comme modèle de scénario** écrit le scénario comme **modèle de scénario** dans le sous-dossier `modeles` du dossier des scénarios, sous le nom du fichier suivi de `-modele`, avec l'indication `template = true` dans `[scenario]`. Un modèle n'apparaît pas dans la liste des scénarios à jouer : c'est un point de départ (théâtre, météo, camps, forces, objectifs) pour de nouveaux scénarios. Un fichier de scénario ne contient jamais d'état de partie (c'est le rôle des sauvegardes).
+- **Enregistrer comme modèle de scénario** écrit le scénario comme **modèle de scénario** dans le sous-dossier `modeles` du dossier des scénarios, sous le nom du fichier suivi de `-modele`, avec l'indication `template = true` dans `[scenario]`. Un modèle n'apparaît pas dans la liste des scénarios à jouer : c'est un point de départ (théâtre, météo, camps, forces, objectifs) pour de nouveaux scénarios. Un fichier de scénario ne contient jamais d'état de simulation (c'est le rôle des sauvegardes).
 - **Essayer (nouvelle simulation)** lance une nouvelle simulation sur le fichier enregistré, en pause, avec son briefing. Le bouton est grisé tant que le scénario n'a pas été enregistré, qu'il reste des changements non enregistrés ou que la dernière vérification a échoué.
 
 Sous la rubrique **Ouvrir** : **Nouveau avec l'assistant…** (2.3), **Nouveau (vide)**, et **Partir d'un scénario…**, qui ouvre la copie d'un scénario intégré ou l'un de vos fichiers. **Nouveau d'après un modèle…** ouvre la copie d'un de vos modèles comme nouveau scénario, sans nom de dossier (le modèle reste inchangé) : réglez l'heure de début, qui n'est qu'une suggestion du modèle, puis enregistrez.
 
 :::attention
-La vérification de l'éditeur construit le scénario sans l'espace ni la géopolitique. Une erreur dans `[space]` (règle des armes spatiales, zone de brouillage, satellites ajoutés) ou dans `[geopolitics]` n'apparaît qu'au lancement de la partie, si l'option correspondante est active chez le joueur. Le test de dix minutes, lui, active la géopolitique, et l'espace si `[space] enabled = true` : lancez-le après avoir écrit ces sections à la main.
+La vérification de l'éditeur construit le scénario sans l'espace ni la géopolitique. Une erreur dans `[space]` (règle des armes spatiales, zone de brouillage, satellites ajoutés) ou dans `[geopolitics]` n'apparaît qu'au lancement de la simulation, si l'option correspondante est active chez le joueur. Le test de dix minutes, lui, active la géopolitique, et l'espace si `[space] enabled = true` : lancez-le après avoir écrit ces sections à la main.
 :::
 
 ## 2.12 Les contrôles en direct

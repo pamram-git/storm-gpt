@@ -1,6 +1,6 @@
 ## 8.3 La navigation par satellite (GNSS)
 
-Les armes guidées par satellite, les drones et les navires dépendent du GPS, de GLONASS ou de Galileo. STORM en simule la qualité de fond et le brouillage par des **règles de jeu volontairement simples** : ce n'est pas une simulation radioélectrique des signaux, mais une approximation qui reproduit les effets observés (armes moins précises, drones qui dérivent, positions leurrées).
+Les armes guidées par satellite, les drones et les navires dépendent du GPS, de GLONASS ou de Galileo. STORM en simule la qualité de fond et le brouillage par des **règles de simulation volontairement simples** : ce n'est pas une simulation radioélectrique des signaux, mais une approximation qui reproduit les effets observés (armes moins précises, drones qui dérivent, positions leurrées).
 
 Tout ce sous-chapitre suppose le **domaine spatial activé** (Options › Réalisme › « Espace (satellites) », ou onglet Général de l'éditeur). Domaine spatial désactivé, la navigation par satellite est parfaite partout et les brouilleurs GNSS n'ont aucun effet.
 
@@ -125,7 +125,7 @@ Tant que le leurrage n'est pas repéré, **votre** fiche d'unité ne le montre p
 
 ### 8.3.7 Limites
 
-- Une approximation de jeu, non une simulation des signaux : pas de rapport brouillage sur signal, pas de puissance reçue, pas de masque du relief entre le brouilleur et le récepteur.
+- Une approximation simplifiée, non une simulation des signaux : pas de rapport brouillage sur signal, pas de puissance reçue, pas de masque du relief entre le brouilleur et le récepteur.
 - La qualité « moyenne » ne touche que les armes guidées ; elle ne change pas la position des unités.
 - Seuls les drones et les navires de surface dérivent ; les avions pilotés et les véhicules terrestres naviguent parfaitement.
 - Une seule direction de dérive par unité et une seule direction de leurrage par source.

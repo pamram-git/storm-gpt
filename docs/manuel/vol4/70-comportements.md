@@ -1,6 +1,6 @@
 # 7. Les tables de comportement
 
-Plusieurs tables règlent des automatismes **pour un camp entier, ou pour une unité de ce camp**, quel que soit le commandement du camp : emploi des armes, tactiques et logistique aériennes, immersion automatique des sous-marins. Elles s'appliquent dès la première seconde, avant toute décision de l'IA, et équivalent aux réglages que le joueur fait en jeu dans les fenêtres de doctrine. S'y ajoutent les champs de mines posés avant le début et leurs chenaux, qui règlent le comportement des mines.
+Plusieurs tables règlent des automatismes **pour un camp entier, ou pour une unité de ce camp**, quel que soit le commandement du camp : emploi des armes, tactiques et logistique aériennes, immersion automatique des sous-marins. Elles s'appliquent dès la première seconde, avant toute décision de l'IA, et équivalent aux réglages que le joueur fait en cours de simulation dans les fenêtres de doctrine. S'y ajoutent les champs de mines posés avant le début et leurs chenaux, qui règlent le comportement des mines.
 
 Les réflexes tactiques d'un camp entier (esquive, évitement des torpilles, fumigènes…) se coupent par la clé `reflexes` de `[[command]]` (5.8).
 
@@ -165,7 +165,7 @@ depth = false
 ## 7.5 Les champs de mines : `[[minefield]]`
 
 :::fiche [[minefield]]
-**Rôle** : pose un champ de mines avant le début de la partie.
+**Rôle** : pose un champ de mines avant le début de la simulation.
 **Clés obligatoires** : `side`, `weapon`, `lat`, `lon`, `radius_km`, `count`.
 **Clés facultatives** : `ship_count`, `moored_depth_m`, `own_risk`.
 **Défauts** : mines de fond qui visent le premier navire ; sans danger pour leur propre camp.
@@ -229,7 +229,7 @@ own_risk = true
 | `width_m` | nombre | m | largeur totale, de 50 à 5 000 m |
 | `known_by` | liste de camps | — | autres camps qui connaissent le chenal |
 
-Un chenal agit de deux façons : aucune mine du camp n'y est posée (champs du scénario comme mouillages en cours de partie), et une mine du camp n'explose pas sous une unité qui s'y trouve **si le camp de cette unité connaît le chenal**. Le camp poseur le connaît toujours ; un autre camp seulement s'il figure dans `known_by`. Les chenaux sont lus avant la pose des champs : un champ dont le cercle couvre un chenal laisse le chenal libre. Rien ne signale le chenal sur la carte.
+Un chenal agit de deux façons : aucune mine du camp n'y est posée (champs du scénario comme mouillages en cours de simulation), et une mine du camp n'explose pas sous une unité qui s'y trouve **si le camp de cette unité connaît le chenal**. Le camp poseur le connaît toujours ; un autre camp seulement s'il figure dans `known_by`. Les chenaux sont lus avant la pose des champs : un champ dont le cercle couvre un chenal laisse le chenal libre. Rien ne signale le chenal sur la carte.
 
 ```toml
 # (extrait)

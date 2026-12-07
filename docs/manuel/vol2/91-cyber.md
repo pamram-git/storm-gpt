@@ -1,6 +1,6 @@
 ## 9.1 Opérations cyber
 
-Les opérations cyber de STORM sont des **règles de jeu abstraites** : une équipe prépare une opération contre une unité ennemie que votre camp connaît, l'opération réussit ou échoue, son effet dure un temps donné, et l'adversaire peut la détecter puis vous l'attribuer. Aucune intrusion n'est simulée techniquement ; seuls comptent la préparation, la chance de réussite, l'effet, sa durée et ses conséquences politiques.
+Les opérations cyber de STORM sont des **règles de simulation abstraites** : une équipe prépare une opération contre une unité ennemie que votre camp connaît, l'opération réussit ou échoue, son effet dure un temps donné, et l'adversaire peut la détecter puis vous l'attribuer. Aucune intrusion n'est simulée techniquement ; seuls comptent la préparation, la chance de réussite, l'effet, sa durée et ses conséquences politiques.
 
 Le cyber fait partie de la géopolitique : il n'existe que lorsque celle-ci est active (9.0). Il se commande depuis l'onglet **Cyber** du panneau Géopolitique et par le menu radial ou contextuel d'un contact, « Opération cyber » (« Clic droit sur un contact › Opération cyber. »).
 
