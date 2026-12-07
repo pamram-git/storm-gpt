@@ -80,6 +80,8 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// save made with another base is refused at loading. Same image as format 52, which is read as it
 /// is (without fingerprint).
 pub const SAVE_FORMAT: u32 = 53;
+/// Largest uncompressed image accepted at loading (1 GiB; a large theatre is a few tens of MB).
+pub const MAX_IMAGE: usize = 1 << 30;
 /// First format whose header holds the base fingerprint.
 const BASE_ID_FORMAT: u32 = 53;
 /// Key frame period: 15 simulated minutes.
@@ -752,7 +754,13 @@ impl Snapshot {
 
     pub fn from_bytes(b: &[u8]) -> Result<Snapshot, SaveError> {
         let (v, at) = Self::header(b)?;
-        let mut raw = lz4_flex::decompress_size_prepended(&b[at..]).map_err(|e| SaveError::Corrupt(e.to_string()))?;
+        // Registry V0b: the image size announced by the lz4 block is checked before anything is
+        // allocated, so that a damaged header cannot ask for gigabytes.
+        let body = &b[at..];
+        if body.len() < 4 { return Err(SaveError::Corrupt("image size missing".into())); }
+        let size = u32::from_le_bytes([body[0], body[1], body[2], body[3]]) as usize;
+        if size > MAX_IMAGE { return Err(SaveError::Corrupt(format!("announced image of {size} bytes, more than the {MAX_IMAGE} accepted"))); }
+        let mut raw = lz4_flex::decompress_size_prepended(body).map_err(|e| SaveError::Corrupt(e.to_string()))?;
         // Format 33 is format 34 without the trailing weather shapes: append an empty list.
         if v == 33 { raw.extend_from_slice(&bincode::serialize(&Vec::<crate::weather::Shape>::new()).expect("empty list")); }
         // Formats 33 and 34 are format 35 without the trailing shapes (lot ED3 bis).

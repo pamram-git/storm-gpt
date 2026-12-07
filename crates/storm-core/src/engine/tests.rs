@@ -191,6 +191,21 @@ fn saves_record_the_equipment_base() {
 }
 
 #[test]
+fn an_oversized_image_size_is_refused_before_allocating() {
+    let mut b = world(3, 1).snapshot().to_bytes();
+    // The lz4 block starts with the announced image size (u32): claim 4 GiB - 1.
+    b[20..24].copy_from_slice(&u32::MAX.to_le_bytes());
+    match Snapshot::from_bytes(&b) {
+        Err(SaveError::Corrupt(m)) => assert!(m.contains("announced image"), "{m}"),
+        r => panic!("{r:?}"),
+    }
+    // Just above the bound, same answer; the real size is accepted.
+    b[20..24].copy_from_slice(&((crate::engine::save::MAX_IMAGE + 1) as u32).to_le_bytes());
+    assert!(matches!(Snapshot::from_bytes(&b), Err(SaveError::Corrupt(_))));
+    assert!(Snapshot::from_bytes(&b[..22]).is_err());
+}
+
+#[test]
 fn invalid_saves_are_refused_cleanly() {
     assert_eq!(Snapshot::from_bytes(b"hello world, not a save").unwrap_err(), SaveError::NotASave);
     let mut b = world(3, 1).snapshot().to_bytes();
