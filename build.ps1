@@ -173,7 +173,7 @@ $CounterHash = 'ca6f6e0f49ef884d'
 # End-of-lot demonstration of P11 (lot P11.10): scenario espace-baltique, space on and off (storm space-demo).
 $SpaceDemoHash = '37091f854a9c5c39'
 # End-of-lot demonstration of P12 (lot P12.8): scenario crise-baltique, 8 h, scripted blue against the AI (storm geo-demo).
-$GeoDemoHash = 'ab99d5531dc2687c'
+$GeoDemoHash = '10a97e1ff1e0000c'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 function Run($exe, [string[]]$arguments) {
