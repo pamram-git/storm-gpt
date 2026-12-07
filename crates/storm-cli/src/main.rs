@@ -111,6 +111,30 @@ fn tl_build(args: &[String]) -> Result<(), String> {
 /// Run to `end`, returning wall seconds.
 fn timed_run(e: &mut Engine, end: Tick) -> f64 { let t0 = now(); e.run_until(end); t0.elapsed().as_secs_f64() }
 
+/// Runs to `end` in 1 % slices and prints the progress on stderr (the fingerprint is unchanged:
+/// `run_until` is a plain tick loop, so slicing it changes nothing). `label` names the phase.
+fn run_with_progress(e: &mut Engine, end: Tick, label: &str) {
+    use std::io::Write;
+    let start = e.tick().0;
+    let span = end.0.saturating_sub(start).max(1);
+    let t0 = now();
+    let mut last = 0u64;
+    for k in 1..=100u64 {
+        e.run_until(Tick(start + span * k / 100));
+        let el = t0.elapsed().as_secs_f64();
+        let pct = k as f64;
+        // One line every 2 % (and the last), overwritten in place.
+        if k - last >= 2 || k == 100 {
+            last = k;
+            let eta = el * (100.0 - pct) / pct;
+            eprint!("\r   {label} : {pct:3.0} %  ({} / {} min simulated, {:.0} s elapsed, about {:.0} s left)   ",
+                (e.tick().seconds() / 60.0).round(), (end.seconds() / 60.0).round(), el, eta);
+            let _ = std::io::stderr().flush();
+        }
+    }
+    eprintln!();
+}
+
 /// Road networks of the theatre folder (`roads/*.bin`, lots P6.2 and P10.114), when present.
 fn load_roads(dir: &str) -> Result<Option<std::sync::Arc<storm_core::roads::RoadNet>>, String> {
     let t0 = now();
@@ -1063,13 +1087,15 @@ fn demo(args: &[String]) -> Result<(), String> {
     // 1. Continuous run.
     let mut a = scenario::build(&base, units, seed)?;
     let initial = a.snapshot();
-    let wall = timed_run(&mut a, end);
+    let t0 = now();
+    run_with_progress(&mut a, end, "step 1/3, continuous run");
+    let wall = t0.elapsed().as_secs_f64();
     let fa = a.fingerprint();
     println!("1. continuous run   : {wall:.2}s wall, compression {:.1}x, fingerprint {fa:016x}", minutes * 60.0 / wall);
 
     // 2. Run to mid-course, save (copy between two ticks + background-able serialisation/write), resume.
     let mut b = scenario::build(&base, units, seed)?;
-    b.run_until(mid);
+    run_with_progress(&mut b, mid, "step 2/3, run to the save");
     let t0 = now();
     let snap = b.snapshot();
     let pause = t0.elapsed().as_secs_f64();
@@ -1082,12 +1108,13 @@ fn demo(args: &[String]) -> Result<(), String> {
     let loaded = Snapshot::from_bytes(&std::fs::read(&path).map_err(|x| x.to_string())?).map_err(|x| x.to_string())?;
     let mut b = Engine::from_snapshot(&loaded)?;
     let load = t2.elapsed().as_secs_f64();
-    b.run_until(end);
+    run_with_progress(&mut b, end, "step 2/3, resumed run");
     let fb = b.fingerprint();
     println!("2. save at {:.0} min : game paused {:.1} ms, compress+write {:.1} ms ({} KiB), reload {:.1} ms; resumed fingerprint {fb:016x} {}",
         mid.seconds() / 60.0, pause * 1e3, write * 1e3, bytes.len() / 1024, load * 1e3, if fb == fa { "= continuous" } else { "DIFFERENT" });
 
     // 3. Replay from the initial image and the journal, with key frames.
+    eprintln!("   step 3/3, replay from the journal (no progress bar, about as long as step 1)...");
     let t3 = now();
     let (r, c) = storm_core::engine::save::Replay::build(initial, a.journal().to_vec(), end, a.land(), a.roads())?;
     let replay = t3.elapsed().as_secs_f64();
