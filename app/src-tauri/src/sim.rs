@@ -1063,7 +1063,7 @@ pub fn sim_debrief(sim: tauri::State<'_, Sim>, god: Option<bool>) -> Result<Debr
         }
         for u in e.units().into_iter().filter(|u| !u.alive && !killed.contains(&u.id) && shown(u.side)) {
             let name = names.get(&u.id.0).map(|n| crate::names::tx(n)).unwrap_or_else(|| pname(u.platform));
-            chronology.push(storm_scenario::log::Line { tick: u64::MAX, text: t("deb.lost_other", &[&name]), own: u.side == PLAYER_SIDE, kind: "perte" });
+            chronology.push(storm_scenario::log::Line { unit: None, tick: u64::MAX, text: t("deb.lost_other", &[&name]), own: u.side == PLAYER_SIDE, kind: "perte" });
         }
         let ai = e.decisions().iter().filter(|_| !hidden).map(|d| DebriefDecision {
             tick: d.tick.0, side: d.side,
@@ -1606,9 +1606,10 @@ pub struct NetView { links: Vec<NetLink>, roots: Vec<[f64; 2]>, isolated: Vec<[f
 /// Space (lot P11.3): satellites known to the player (or all in Ares), their positions, the
 /// tracks of the chosen families, the footprints of the selected one, the passes over the theatre.
 #[tauri::command(async)]
-pub fn sim_space(sim: tauri::State<'_, Sim>, god: bool, families: Vec<String>, tracks: bool, selected: Option<u32>) -> Result<storm_scenario::space_view::SpaceView, String> {
+pub fn sim_space(sim: tauri::State<'_, Sim>, god: bool, families: Vec<String>, tracks: bool, selected: Option<u32>, region: Option<usize>) -> Result<storm_scenario::space_view::SpaceView, String> {
     let base = sim.base.clone().ok_or("engine not running")?;
-    sim.inspect(move |e| storm_scenario::space_view::view(e, &base, if god { None } else { Some(PLAYER_SIDE) }, &families, tracks, selected))
+    // Registry 26.44: `region`, passes over a region of the theatre (Space window).
+    sim.inspect(move |e| storm_scenario::space_view::view_region(e, &base, if god { None } else { Some(PLAYER_SIDE) }, &families, tracks, selected, region))
 }
 
 /// Early warnings given to the player's side (lot P11.7), the last 200: munition, contact of the
@@ -2073,7 +2074,7 @@ pub fn sim_log(sim: tauri::State<'_, Sim>, god: bool, max: Option<usize>) -> Res
         links.extend(auto_lines(e, &names, if god { None } else { Some(PLAYER_SIDE) }));
         // Point 27.59: units cut off from the network, orders held for them.
         net_watch(e, &names);
-        if let Ok(w) = NET_WATCH.lock() { links.extend(w.lines.iter().map(|l| storm_scenario::log::Line { tick: l.tick, text: l.text.clone(), own: l.own, kind: l.kind })); }
+        if let Ok(w) = NET_WATCH.lock() { links.extend(w.lines.iter().map(|l| storm_scenario::log::Line { unit: None, tick: l.tick, text: l.text.clone(), own: l.own, kind: l.kind })); }
         if !links.is_empty() {
             out.extend(links);
             out.sort_by_key(|l| l.tick);
@@ -2109,11 +2110,17 @@ fn auto_text(text: &str, names: &BTreeMap<u32, String>) -> Option<String> {
     Some(storm_scenario::i18n::msg(lang(), &format!("@{}", parts.join("|"))))
 }
 
+/// Registry 26.42: the first unit named by an automatic decision (its journal line selects it).
+fn auto_unit(text: &str) -> Option<u32> {
+    let parts: Vec<&str> = text.strip_prefix('@')?.split('|').collect();
+    auto_units(parts.first()?)?.first().and_then(|&i| parts.get(i + 1)?.parse().ok())
+}
+
 /// The automatic decisions of the units of `viewer` (every side when `None`) as journal lines,
 /// the latest 300 (point 27.8).
 fn auto_lines(e: &Engine, names: &BTreeMap<u32, String>, viewer: Option<u8>) -> Vec<storm_scenario::log::Line> {
     let mut v: Vec<storm_scenario::log::Line> = e.decisions().iter().filter(|d| viewer.is_none_or(|s| d.side == s))
-        .filter_map(|d| auto_text(&d.text, names).map(|text| storm_scenario::log::Line { tick: d.tick.0, text, own: d.side == PLAYER_SIDE, kind: "auto" })).collect();
+        .filter_map(|d| auto_text(&d.text, names).map(|text| storm_scenario::log::Line { unit: auto_unit(&d.text), tick: d.tick.0, text, own: d.side == PLAYER_SIDE, kind: "auto" })).collect();
     let n = v.len();
     if n > 300 { v.drain(..n - 300); }
     v
@@ -2164,7 +2171,7 @@ fn net_watch(e: &Engine, names: &BTreeMap<u32, String>) {
     w.isolated = iso;
     w.held = held.into_keys().collect();
     for text in texts {
-        w.lines.push(storm_scenario::log::Line { tick: now, text: text.clone(), own: true, kind: "net" });
+        w.lines.push(storm_scenario::log::Line { unit: None, tick: now, text: text.clone(), own: true, kind: "net" });
         w.fresh.push(text);
     }
     let n = w.lines.len();
@@ -2194,7 +2201,7 @@ fn mission_link_lines(e: &Engine, viewer: Option<u8>) -> Vec<storm_scenario::log
             K::Started { by: None } => t("log.mission_started_free", &[&name(ev.mission)]),
             K::LinkedCancel { by } => t("log.mission_linked_cancel", &[&name(ev.mission), &name(by), &how(by)]),
         };
-        storm_scenario::log::Line { tick: ev.tick.0, text, own: true, kind: "mission" }
+        storm_scenario::log::Line { unit: None, tick: ev.tick.0, text, own: true, kind: "mission" }
     }).collect()
 }
 
@@ -3370,7 +3377,8 @@ fn strike_lines(e: &Engine, names: &BTreeMap<u32, String>, viewer: Option<u8>) -
             K::Late { by } => t("log.strike_late", &[&nm, &span(by.0)]),
             K::Fired { unit, contact, rounds, arrive } => t("log.strike_fired", &[&nm, &names.get(&unit.0).cloned().unwrap_or_else(|| format!("#{}", unit.0)), &rounds.to_string(), &contact.to_string(), &clock(arrive.0)]),
         };
-        storm_scenario::log::Line { tick: ev.tick.0, text, own: true, kind: if matches!(ev.kind, K::Fired { .. }) { "tir" } else { "mission" } }
+        let unit = if let K::Fired { unit, .. } = ev.kind { Some(unit.0) } else { None };
+        storm_scenario::log::Line { unit, tick: ev.tick.0, text, own: true, kind: if matches!(ev.kind, K::Fired { .. }) { "tir" } else { "mission" } }
     }).collect()
 }
 
@@ -3771,6 +3779,11 @@ pub struct BaseCard {
     runways: [u32; 2], fuel: [u32; 2], depots: [u32; 2], shelters: [u32; 2],
     stock: Vec<StockRow>,
     aircraft: Vec<BaseAircraft>,
+    /// Registry 26.42: fuel stock (kg) and how many full loads of the aircraft based there it
+    /// makes; none: the base keeps no fuel stock (free refuelling, or ten loads at the first).
+    fuel_kg: Option<u32>, fuel_loads: Option<f64>,
+    /// Registry 26.42: the ship carrying this base (flight deck), shown from its unit card.
+    ship: Option<u32>,
 }
 
 #[derive(serde::Serialize)]
@@ -3784,7 +3797,7 @@ fn bases_view(e: &Engine, base: &Base, names: &BTreeMap<u32, String>, god: bool)
     use storm_core::engine::damage::{Function as F, Status, BASE_RADIUS};
     let units = e.units();
     let near = |a: (f64, f64), b: (f64, f64)| storm_core::engine::motion::distance(a.0, a.1, b.0, b.1) <= BASE_RADIUS;
-    e.logistics().bases.iter().enumerate().filter_map(|(i, b)| {
+    let mut cards: Vec<BaseCard> = e.logistics().bases.iter().enumerate().filter_map(|(i, b)| {
         let at = (b.1, b.2);
         let count = |f: &dyn Fn(F) -> bool, side: &mut [u32; 2]| {
             let mut n = [0u32; 2];
@@ -3809,8 +3822,7 @@ fn bases_view(e: &Engine, base: &Base, names: &BTreeMap<u32, String>, god: bool)
         let own = held[PLAYER_SIDE as usize] + flying[PLAYER_SIDE as usize] > 0;
         let foe = held[1 - PLAYER_SIDE as usize] + flying[1 - PLAYER_SIDE as usize] > 0;
         if !god && !own && foe { return None; }
-        let stock = e.airbases().stocks.iter().find(|s| near((s.lat, s.lon), at)).map(|s| s.items.iter().filter(|(_, n)| **n > 0)
-            .map(|(w, n)| StockRow { weapon: *w, name: e.weapon_model(*w).map(|m| crate::names::tx(&m.name)).unwrap_or_default(), count: *n }).collect()).unwrap_or_default();
+        let (stock, fuel_kg, fuel_loads) = stock_rows(e, at, &based);
         let shelter = &e.airbases().shelter;
         let aircraft = based.iter().filter(|u| god || u.side == PLAYER_SIDE).map(|u| BaseAircraft {
             id: u.id.0, side: u.side,
@@ -3818,8 +3830,39 @@ fn bases_view(e: &Engine, base: &Base, names: &BTreeMap<u32, String>, god: bool)
             platform: base.platforms.get(u.platform as usize).map(|p| crate::names::tx(&p.name)).unwrap_or_default(),
             state: if !u.alive { "lost" } else if matches!(u.task, Task::Grounded { .. }) { if shelter.contains_key(&u.id) { "shelter" } else { "ground" } } else { "air" },
         }).collect();
-        Some(BaseCard { index: i as u16, name: crate::names::tx(&b.0), lat: b.1 / DEG, lon: b.2 / DEG, side, runways, fuel, depots, shelters, stock, aircraft })
-    }).collect()
+        Some(BaseCard { index: i as u16, name: crate::names::tx(&b.0), lat: b.1 / DEG, lon: b.2 / DEG, side, runways, fuel, depots, shelters, stock, aircraft, fuel_kg, fuel_loads, ship: None })
+    }).collect();
+    // Registry 26.42: the flight decks, after the bases of the scenario, as bases of their own.
+    let n = cards.len().max(e.logistics().bases.len());
+    for (k, (ship, d)) in e.decks().decks.iter().enumerate() {
+        if d.sunk || (!god && d.side != PLAYER_SIDE) { continue; }
+        let at = (d.lat, d.lon);
+        let based: Vec<&storm_core::engine::Unit> = units.iter().filter(|u| matches!(u.motion, Motion::Air(_)) && u.home.is_some_and(|h| near((h.0, h.1), at))).collect();
+        let (stock, fuel_kg, fuel_loads) = stock_rows(e, at, &based);
+        let shelter = &e.airbases().shelter;
+        let aircraft = based.iter().map(|u| BaseAircraft {
+            id: u.id.0, side: u.side,
+            name: names.get(&u.id.0).cloned().unwrap_or_else(|| format!("#{}", u.id.0)),
+            platform: base.platforms.get(u.platform as usize).map(|p| crate::names::tx(&p.name)).unwrap_or_default(),
+            state: if !u.alive { "lost" } else if matches!(u.task, Task::Grounded { .. }) { if shelter.contains_key(&u.id) { "shelter" } else { "ground" } } else { "air" },
+        }).collect();
+        cards.push(BaseCard { index: (n + k) as u16, name: crate::names::tx(&d.name), lat: d.lat / DEG, lon: d.lon / DEG, side: Some(d.side),
+            runways: [u32::from(d.open), 1], fuel: [0, 0], depots: [0, 0], shelters: [0, 0], stock, aircraft, fuel_kg, fuel_loads, ship: Some(ship.0) });
+    }
+    cards
+}
+
+/// Munition rows, fuel stock (kg) and full loads of the aircraft `based` it makes, of the stock at
+/// `at` (registry 26.42: the fuel kept apart from the munitions).
+fn stock_rows(e: &Engine, at: (f64, f64), based: &[&storm_core::engine::Unit]) -> (Vec<StockRow>, Option<u32>, Option<f64>) {
+    use storm_core::engine::damage::{BASE_RADIUS, FUEL_ITEM};
+    let near = |a: (f64, f64), b: (f64, f64)| storm_core::engine::motion::distance(a.0, a.1, b.0, b.1) <= BASE_RADIUS;
+    let Some(s) = e.airbases().stocks.iter().find(|s| near((s.lat, s.lon), at)) else { return (Vec::new(), None, None) };
+    let rows = s.items.iter().filter(|(w, n)| **n > 0 && **w != FUEL_ITEM)
+        .map(|(w, n)| StockRow { weapon: *w, name: e.weapon_model(*w).map(|m| crate::names::tx(&m.name)).unwrap_or_default(), count: *n }).collect();
+    let kg = s.items.get(&FUEL_ITEM).copied();
+    let load: f64 = based.iter().filter(|u| u.alive).filter_map(|u| match u.motion { Motion::Air(i) => e.air_model(i).map(|m| m.fuel_max), _ => None }).sum();
+    (rows, kg, kg.filter(|_| load > 0.0).map(|k| f64::from(k) / load))
 }
 
 /// Point 27.62: the air bases for the map and their cards.

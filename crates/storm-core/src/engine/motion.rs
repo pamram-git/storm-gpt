@@ -85,6 +85,11 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
         // Lot P10.92: no take-off while the base's runways are all out of action; no refuelling
         // while its fuel tanks are (it then leaves only with half its tanks or more).
         let (runway, fuel) = u.home.map_or((true, true), |(la, lo, _)| env.closures.at(u.side, (la, lo)));
+        // Registry 26.42: at a base with a fuel stock, the aircraft was refuelled during the
+        // turnaround from the stock (`damage::refuel`); with the stock dry, it waits there with
+        // less than half its tanks.
+        let stocked = u.home.is_some_and(|(la, lo, _)| env.closures.stocked((la, lo)));
+        let fuel = fuel && !stocked;
         if !runway || (!fuel && u.fuel < 0.5 * m.fuel_max) { return (n, ev); }
         // Lot M12: no take-off from a flight deck in too heavy a sea.
         if !env.decks.sea_allows(u, env.air, env.weather, env.tick) { return (n, ev); }

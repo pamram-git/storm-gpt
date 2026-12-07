@@ -347,6 +347,20 @@ impl Engine {
         sp.passes.iter().filter(|p| sp.sats[p.sat as usize].known_to(viewer)).copied().collect()
     }
 
+    /// Registry 26.44: passes over another point of the theatre (rad) within [t0, t1] (Unix s), of
+    /// the satellites known to `viewer` (as `known_passes`), in (entry, satellite) order. Computed
+    /// on demand for the views; not part of the simulated state (the passes kept by the engine are
+    /// those over the theatre's reference point).
+    pub fn passes_over(&self, lat: f64, lon: f64, viewer: Option<u8>, t0: f64, t1: f64) -> Vec<Pass> {
+        let sp = self.world.resource::<Space>();
+        let recs = &self.world.resource::<SpaceCache>().0;
+        let mut out: Vec<Pass> = recs.par_iter().enumerate()
+            .filter(|(i, _)| sp.sats.get(*i).is_some_and(|s| s.known_to(viewer)))
+            .flat_map_iter(|(i, r)| passes_of(r, i as u32, lat, lon, t0, t1)).collect();
+        out.sort_by(|a, b| a.aos.total_cmp(&b.aos).then(a.sat.cmp(&b.sat)));
+        out
+    }
+
     /// Passes of the satellites serving a side (or all, `None`) still to end, from now.
     pub fn passes_ahead(&self, side: Option<u8>) -> Vec<Pass> {
         let now = self.now_unix();

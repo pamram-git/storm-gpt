@@ -1541,7 +1541,7 @@ const BASES = { list: [], timer: null };
 const BASE_SIDC = ['10032000001208030000', '10062000001208030000', '10012000001208030000'];
 function drawBases(map) {
   if (!map || !map.getSource) return;
-  const fc = { type: 'FeatureCollection', features: BASES.list.map((b) => ({ type: 'Feature',
+  const fc = { type: 'FeatureCollection', features: BASES.list.filter((b) => b.ship == null).map((b) => ({ type: 'Feature',
     properties: { i: b.index, n: b.name, s: BASE_SIDC[b.side == null ? 2 : b.side === 0 ? 0 : 1] }, geometry: { type: 'Point', coordinates: [b.lon, b.lat] } })) };
   try {
     for (const k of BASE_SIDC) if (!map.hasImage(k)) { const c = new ms.Symbol(k, app6Opts(22)).asCanvas(); map.addImage(k, c.getContext('2d').getImageData(0, 0, c.width, c.height)); }

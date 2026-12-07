@@ -1059,7 +1059,10 @@ pub struct StepSpec {
 #[serde(deny_unknown_fields)]
 pub struct BaseSpec { pub name: String, pub lat: f64, pub lon: f64, #[serde(default)] pub elevation_m: f64,
     /// Munition stock of the base (lot P10.95): aircraft based there rearm from it.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")] pub stock: Vec<StockSpec> }
+    #[serde(default, skip_serializing_if = "Vec::is_empty")] pub stock: Vec<StockSpec>,
+    /// Registry 26.42: fuel stock of the base (kg); none: `DEFAULT_FUEL_LOADS` loads of its aircraft
+    /// when the base has a munition stock, free refuelling otherwise.
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub fuel_kg: Option<f64> }
 
 /// Rounds of one weapon in a base stock (lot P10.95).
 #[derive(Debug, Clone, Deserialize, serde::Serialize)]
@@ -1585,8 +1588,9 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         if let Some(m) = base.physics.get(&p.key).and_then(|ph| ph.payload_max.as_ref()) { e.set_cargo_capacity(uid, m.value); }
     }
     // Munition stocks of the bases (lot P10.95).
-    for b in f.base.iter().filter(|b| !b.stock.is_empty()) {
+    for b in f.base.iter().filter(|b| !b.stock.is_empty() || b.fuel_kg.is_some()) {
         let mut items = BTreeMap::new();
+        if let Some(kg) = b.fuel_kg { items.insert(storm_core::engine::damage::FUEL_ITEM, kg.max(0.0).round().min(f64::from(u32::MAX - 1)) as u32); }
         for st in &b.stock {
             let w = crate::arms::weapon_index(&mut e, base, &mut sensor_cache, &st.weapon).ok_or_else(|| format!("base {}: unknown weapon {:?}", b.name, st.weapon))?;
             *items.entry(w).or_insert(0) += st.count;

@@ -995,3 +995,31 @@ fn ai_counts_only_satellite_guided_weapons_for_a_jammed_strike() {
     assert!(v.gnss_armed(id("A")));
     assert!(!v.gnss_armed(id("B")));
 }
+
+/// Registry 26.44: the passes over a region of the theatre (an objective's zone), computed for the
+/// view: the same over the reference point as the engine's, others over a region far from it.
+#[test]
+fn the_passes_can_be_computed_over_a_region_of_the_theatre() {
+    let b = base();
+    let mut e = load_with(DUSK, &b, LoadOptions { space: true, geopolitics: true }).unwrap().engine;
+    let fams: Vec<String> = vec!["isr".into()];
+    let whole = storm_scenario::space_view::view(&e, &b, None, &fams, false, None);
+    assert!(whole.region.is_none());
+    // The reference point as an objective of its own, and a region 1 500 km away.
+    let sp = e.space().clone();
+    let zone = |lat: f64, lon: f64| storm_core::engine::missions::Zone { lat, lon, radius: 5_000.0 };
+    for (id, name, lat, lon) in [(901, "Ref", sp.lat, sp.lon), (902, "Loin", sp.lat - 0.25, sp.lon + 0.1)] {
+        e.add_objective(storm_core::engine::missions::Objective { id, side: 0, name: name.into(), kind: storm_core::engine::missions::ObjectiveKind::Hold { zone: zone(lat, lon) }, value: 1.0, phase: 0 }).unwrap();
+    }
+    let v = storm_scenario::space_view::view(&e, &b, None, &fams, false, None);
+    let at = |n: &str| v.regions.iter().position(|r| r.name == n).unwrap();
+    let r = storm_scenario::space_view::view_region(&e, &b, None, &fams, false, None, Some(at("Ref")));
+    assert_eq!(r.region, Some(at("Ref")));
+    let key = |p: &storm_scenario::space_view::PassView| (p.sat, (p.aos / 10.0).round() as i64);
+    let a: std::collections::BTreeSet<_> = whole.passes.iter().filter(|p| !p.open).map(key).collect();
+    let c: std::collections::BTreeSet<_> = r.passes.iter().filter(|p| !p.open).map(key).collect();
+    assert!(a.intersection(&c).count() * 10 >= a.len() * 9, "{} {}", a.len(), c.len());
+    let far = storm_scenario::space_view::view_region(&e, &b, None, &fams, false, None, Some(at("Loin")));
+    let f: std::collections::BTreeSet<_> = far.passes.iter().map(key).collect();
+    assert!(!f.is_empty() && f != a);
+}
