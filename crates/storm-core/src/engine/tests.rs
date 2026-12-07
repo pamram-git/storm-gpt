@@ -4040,7 +4040,7 @@ fn coordination_group_names_are_journaled() {
 
 // --- Unmanned underwater vehicles (lot P17, point 24.8) ------------------------------------------
 
-fn uuv_model(endurance: f64) -> crate::naval::SeaModel {
+pub(super) fn uuv_model(endurance: f64) -> crate::naval::SeaModel {
     let i = crate::uuv::UuvInputs { diameter: 0.19, v_max: 2.31, range: Some(67_000.0 * endurance / 36_000.0), endurance: Some(endurance), speed: None, energy: None };
     crate::uuv::UuvPlant::fit(&i).unwrap().sea_model(1.85, 100.0)
 }
@@ -4117,13 +4117,13 @@ fn a_uuv_with_a_flat_battery_floats_up_to_the_surface() {
 // --- Side-scan survey by UUVs (point 24.28) ------------------------------------------------------
 
 /// Sea of uniform depth for the side-scan tests.
-struct Floor(f64);
+pub(super) struct Floor(pub f64);
 impl crate::acoustic::OceanEnv for Floor {
     fn profile(&self, _lat: f64, _lon: f64, _month: u32) -> Vec<(f64, f64)> { vec![(0.0, 1450.0), (self.0, 1450.0)] }
     fn identity(&self) -> u64 { self.0 as u64 }
 }
 
-fn side_scan_model() -> SensorModel {
+pub(super) fn side_scan_model() -> SensorModel {
     SensorModel { accuracy_range: 0.1, accuracy_angle: crate::uuv::SideScan::HIGH_FREQUENCY.beamwidth, ..test_sensor(SensorKind::SideScan, 0, 50.0, 1.0) }
 }
 

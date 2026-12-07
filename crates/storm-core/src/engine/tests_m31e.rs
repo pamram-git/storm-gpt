@@ -69,3 +69,35 @@ fn a_ground_mission_changes_role_in_place() {
     assert_eq!(m.kind, MissionKind::GroundDefend { zone: z2 });
     assert_eq!(m.name, "DEF-5");
 }
+
+/// A UUV of side 1 at 10 m running 2 km north in 60 m of water over moored mines of side 0 laid
+/// 1 km north, 30 m east of its track, with their case at `case` metres.
+fn moored_scan(seed: u64, case: f64) -> bool {
+    use super::sense::Fit;
+    use super::tests::{side_scan_model, test_mine, uuv_model, Floor};
+    let mut e = Engine::new(seed);
+    e.set_ocean(std::sync::Arc::new(Floor(60.0)));
+    let m = e.add_sea_model(uuv_model(36_000.0));
+    let mine = e.add_weapon_model(test_mine());
+    let ss = e.add_sensor_model(side_scan_model());
+    e.spawn(UnitSpec { id: UnitId(7), side: 1, platform: 0, lat: 55.0 * DEG, lon: 18.0 * DEG, alt: -10.0, hdg: 0.0, max_speed: 2.31,
+                       motion: Motion::Sea(m), spd: 1.86, fuel: 0.0, home: None }).unwrap();
+    e.fit_sensors(UnitId(7), vec![Fit { model: ss, on: true }]).unwrap();
+    let (la, lo) = motion::destination(55.0 * DEG, 18.0 * DEG, 0.0, 1_000.0);
+    let (ml, mo) = motion::destination(la, lo, 0.5 * crate::math::PI, 30.0);
+    let id = e.world.resource_mut::<navalops::NavalOps>().add_mine(0, mine, ml, mo, 60.0, Tick(u64::MAX), UnitId(u32::MAX));
+    e.world.resource_mut::<navalops::MineSettings>().moored.insert(id, case);
+    let (gl, go) = motion::destination(55.0 * DEG, 18.0 * DEG, 0.0, 2_000.0);
+    e.submit(Command::Goto { unit: UnitId(7), lat: gl, lon: go, speed: 1.86 });
+    e.run_until(Tick(100 * 1500));
+    e.naval_ops().mines[&id].known & 2 != 0
+}
+
+#[test]
+fn a_side_scan_sonar_sees_a_moored_mine_below_it_in_its_swath() {
+    // Case at 25 m, sonar at 10 m: 15 m above it, 30 m abeam: seen on most passes.
+    let seen = (0..10).filter(|k| moored_scan(*k, 25.0)).count();
+    assert!(seen >= 8, "{seen} of 10");
+    // Case at 5 m, above the vehicle: never.
+    assert!((0..5).all(|k| !moored_scan(k, 5.0)));
+}

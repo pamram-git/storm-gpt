@@ -26,8 +26,9 @@
 //!   of the pass, from the height of the sonar above the mine (depth of the floor where the
 //!   mine lies, from the bathymetry, less the vehicle's depth), on a sand bottom
 //!   (`SIDE_SCAN_BED`: no seabed data yet). A mine seen is known to the side, as one found by a
-//!   minehunter, which may then neutralise it. Moored mines float above the floor and are left
-//!   to the minehunters.
+//!   minehunter, which may then neutralise it. Point 24.38 (rest): a moored mine is seen the same
+//!   way when it comes abeam within the swath at its depth: from the height of the sonar above
+//!   its case (case depth less the vehicle's depth), not when the case is above the vehicle (H).
 //! - A side knows its own mines; the others see a mine only once found, or when it fires.
 //!
 //! **Replenishment at sea (M12).** A ship ordered to replenish from a friendly ship carrying fuel
@@ -329,14 +330,18 @@ pub fn side_scan_pass(seed: u64, t: Tick, u: &Unit, sonar: &crate::uuv::SideScan
     let step = u.spd;
     let pass = t.0 * crate::time::TICK_MS / 1000;
     for m in mines.values() {
-        if m.side == u.side || m.known & (1 << u.side) != 0 || moored.contains_key(&m.id) { continue; }
+        if m.side == u.side || m.known & (1 << u.side) != 0 { continue; }
         let (d, brg) = super::motion::distance_bearing(u.lat, u.lon, m.lat, m.lon);
         if d > sonar.range + step { continue; }
         let rel = brg - u.hdg;
         let (along, offset) = (d * math::cos(rel), d * math::sin(rel));
         // Abeam this second: ahead (or abeam) one second ago, abeam or behind now.
         if !(along <= 0.0 && along + step > 0.0) { continue; }
-        let altitude = m.water + u.alt;
+        // Point 24.38 (rest): a moored case is imaged in the water column like an object on the
+        // floor, from the height of the sonar above it (case depth less the vehicle's depth); a
+        // case above the vehicle is out of the downward-looking beams (hypothesis H).
+        let altitude = match moored.get(&m.id) { Some(&case) => case + u.alt, None => m.water + u.alt };
+        if altitude <= 0.0 { continue; }
         if sonar.detects(seed, u64::from(u.id.0), u64::from(m.id), pass, offset, altitude, SIDE_SCAN_MINE_SIZE, SIDE_SCAN_BED) { found.push(m.id); }
     }
     found
