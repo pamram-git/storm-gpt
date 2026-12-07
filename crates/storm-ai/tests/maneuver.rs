@@ -283,6 +283,8 @@ fn the_operation_chains_its_phases_when_the_objective_is_taken() {
     assert!(w.has("@ai.reserve_exploit_taken|Arriere|Prendre la gare"), "{}", w.log());
     assert!(km_between(w.centre(30, 2), (55.38, 20.0)) < 3.0, "{:?}\n{}", w.centre(30, 2), w.log());
     assert!(km_between(w.centre(20, 2), (55.28, 20.0)) < 3.0, "the fixing group consolidates {:?}", w.centre(20, 2));
+    // Registry 26.35 (g): a formation changing role keeps its mission, changed in place.
+    assert!(w.has("@ai.mission_retasked|"), "{}", w.log());
     let mut off = phase_world(Some(|t| t.d.maneuver_phases = false));
     off.run_min(50);
     assert!(!off.has("@ai.phase_"), "{}", off.log());

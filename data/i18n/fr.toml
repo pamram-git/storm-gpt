@@ -25,6 +25,7 @@
 "ai.attack_deferred" = "Attaque de {0} différée : rapport de forces estimé {1} contre {2} exigé."
 "ai.attack_aborted" = "Attaque de {0} arrêtée : rapport de forces estimé {1}, sous le seuil de maintien {2}."
 "ai.mission_cancelled" = "Mission {0} annulée : elle ne sert plus le plan."
+"ai.mission_retasked" = "Mission {0} changée sur place en {1} : la formation change de rôle sans nouvelle mission."
 "ai.mission_failed" = "Mission {0} échouée."
 "ai.mission_done" = "Mission {0} terminée."
 "ai.mission_stopped" = "Mission {0} arrêtée."

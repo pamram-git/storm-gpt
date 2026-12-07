@@ -54,6 +54,10 @@ pub struct Thought {
     /// Point 25.3 (lot M22): channels the side declares through the minefields it lays, at the
     /// headquarters (no delay), before the orders are sent; a channel of another side is dropped.
     pub channels: Vec<super::navalops::Channel>,
+    /// Registry 26.35 (g): the side's ground missions given a new kind and zone in place (a
+    /// formation changing role keeps its mission), at the headquarters (no delay), after the
+    /// missions are defined: (mission id, new kind). A change refused is dropped.
+    pub retask: Vec<(u32, super::missions::MissionKind)>,
 }
 
 /// An AI commander for one side.
@@ -832,6 +836,9 @@ impl Engine {
             }
             for c in th.channels {
                 if c.side == side { let _ = self.add_mine_channel(side, c.points, c.width, c.known); }
+            }
+            for (id, kind) in th.retask {
+                if self.missions().get(&id).is_some_and(|m| m.side == side) && self.ai_mission(side, id) { let _ = self.retask_mission(id, kind); }
             }
             for id in th.cancel {
                 if self.missions().get(&id).is_some_and(|m| m.side == side) && self.ai_mission(side, id) { self.cancel_mission(id); }

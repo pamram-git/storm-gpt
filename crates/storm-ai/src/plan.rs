@@ -541,6 +541,26 @@ impl Staff {
         // (never unmanned, failed nor useless); one whose trigger can no longer fire is dead.
         let live = |m: &MissionRec| m.state == MissionState::Active || (m.state == MissionState::Waiting && view.link_can_fire(m.id));
         let keys: BTreeSet<String> = want.iter().map(|w| w.0.clone()).collect();
+        // Registry 26.35 (g): a ground mission no longer wanted under its key whose units are
+        // exactly those wanted for a new ground task (a formation changing role: fixing group to
+        // consolidation, main effort to the next objective, reserve committed) keeps its mission,
+        // given the new kind and zone in place, rather than being cancelled and replaced.
+        let ground = |k: &MissionKind| matches!(k, MissionKind::GroundAttack { .. } | MissionKind::GroundDefend { .. } | MissionKind::GroundDelay { .. });
+        let mut moved: BTreeSet<String> = BTreeSet::new();
+        let olds: Vec<(String, u32)> = self.tasks.iter().filter(|(k, _)| !keys.contains(*k)).map(|(k, v)| (k.clone(), *v)).collect();
+        for (k, mid) in olds {
+            let Some(m) = missions.get(&mid).copied().filter(|m| m.state == MissionState::Active && ground(&m.kind)) else { continue };
+            let units: BTreeSet<UnitId> = m.legs.keys().copied().filter(|u| own.contains_key(u)).collect();
+            if units.is_empty() { continue; }
+            let target = want.iter().find(|w| ground(&w.1) && !moved.contains(&w.0) && !w.2.is_empty() && w.2.iter().copied().collect::<BTreeSet<_>>() == units
+                && self.tasks.get(&w.0).and_then(|id| missions.get(id)).is_none_or(|x| !live(x)));
+            let Some((nk, kind, _, _)) = target else { continue };
+            th.retask.push((mid, *kind));
+            th.decisions.push((Level::Operational, msg("ai.mission_retasked", &[&m.name, &format!("~{}", kind.label())])));
+            moved.insert(nk.clone());
+            self.tasks.remove(&k);
+            self.tasks.insert(nk.clone(), mid);
+        }
         let stale: Vec<(String, u32)> = self.tasks.iter().filter(|(k, _)| !keys.contains(*k)).map(|(k, v)| (k.clone(), *v)).collect();
         for (k, mid) in stale {
             let active = missions.get(&mid).is_some_and(|m| live(m));
