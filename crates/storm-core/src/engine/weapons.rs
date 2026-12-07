@@ -858,6 +858,9 @@ pub enum Event {
     /// Lot M30a (point 27.13): where a mine of `side` burst under `target` (rad), logged with
     /// `MineFired` (appended last to keep the encoding of the other variants).
     MineBurst { t: Tick, mine: u32, side: u8, target: UnitId, lat: f64, lon: f64 },
+    /// Registry 26.18: a ship alongside a supply ship has received `rounds` rounds of `weapon`
+    /// into one of its launchers (replenishment of munitions at sea; appended last).
+    Rearmed { t: Tick, unit: UnitId, tanker: UnitId, weapon: u32, rounds: u32 },
 }
 
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

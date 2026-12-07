@@ -66,7 +66,10 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// Format 49 (registry 26.32): the journal may hold the delegation orders `Command::DelegateUnit`
 /// and `Command::Delegate` (appended last); registry 26.42: the fuel of a base's stock is kept
 /// among its items (`damage::FUEL_ITEM`). Same layout as format 48, which is read as it is.
-pub const SAVE_FORMAT: u32 = 49;
+/// Format 51 (registry 26.18, 26.35 (g)): the journal may hold `Command::DeclareChannel` and
+/// `Command::RetaskMission`, the engagement log `Event::Rearmed` (appended last). Same layout as
+/// format 49, which is read as it is (format 50 belongs to a parallel lot: to reconcile when merged).
+pub const SAVE_FORMAT: u32 = 51;
 /// Key frame period: 15 simulated minutes.
 pub const KEYFRAME_TICKS: u64 = 15 * 60 * 100;
 

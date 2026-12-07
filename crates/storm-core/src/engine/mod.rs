@@ -339,6 +339,14 @@ pub enum Command {
     /// side has none, and commands the components `domains` (bits, 0: all) of the units given by
     /// the `DelegateUnit` before it (all when none). Headquarters: no order delay. Appended last.
     Delegate { side: u8, on: bool, cfg: [u8; 3], domains: u8 },
+    /// Registry 26.18: `side` declares a channel (safe lane) through its own minefields, from `a`
+    /// to `b` (radians), `width` metres wide (50 to 5 000), known to its side only (point 25.3).
+    /// Headquarters: no order delay. Appended last.
+    DeclareChannel { side: u8, a: (f64, f64), b: (f64, f64), width: f64 },
+    /// Registry 26.35 (g): an active ground mission (attack, defence, delay) changes its kind and
+    /// zone in place, keeping its units (a change of role without cancelling it). Headquarters:
+    /// no order delay. Appended last.
+    RetaskMission { id: u32, kind: missions::MissionKind },
 }
 
 /// Kinds of jammers of `Command::SetJammer` (lot M30a, point 27.22).
@@ -376,7 +384,7 @@ impl Command {
             | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
             | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
             | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::EditFlightPlan { .. }
-            | Command::DelegateUnit { .. } | Command::Delegate { .. } => UnitId(u32::MAX),
+            | Command::DelegateUnit { .. } | Command::Delegate { .. } | Command::DeclareChannel { .. } | Command::RetaskMission { .. } => UnitId(u32::MAX),
             Command::SetWeaponDoctrine { unit, .. } | Command::SetAirTactic { unit, .. } | Command::SetSubReflex { unit, .. } => unit.unwrap_or(UnitId(u32::MAX)),
         }
     }
@@ -1771,7 +1779,9 @@ impl Engine {
         if let Command::Replenish { unit, tanker } = c {
             let side = self.unit(unit).filter(|u| u.alive && matches!(u.motion, Motion::Sea(_))).map(|u| u.side);
             let ok = side.is_some() && unit != tanker && self.unit(tanker).is_some_and(|k| k.alive && Some(k.side) == side)
-                && self.world.resource::<navalops::NavalOps>().cargo.get(&tanker).is_some_and(|c| *c > 0.0);
+                && (self.world.resource::<navalops::NavalOps>().cargo.get(&tanker).is_some_and(|c| *c > 0.0)
+                    // Registry 26.18: or munitions for the others.
+                    || self.world.resource::<logistics::Logistics>().freight.get(&tanker).is_some_and(|f| f.values().any(|n| *n > 0)));
             if ok {
                 let mut ops = self.world.resource_mut::<navalops::NavalOps>();
                 ops.lays.remove(&unit); ops.dips.remove(&unit);
@@ -1909,6 +1919,8 @@ impl Engine {
             return ok;
         }
         if let Command::Delegate { side, on, cfg, domains } = c { return self.delegate(side, on, cfg, domains); }
+        if let Command::DeclareChannel { side, a, b, width } = c { return self.add_mine_channel(side, vec![a, b], width, 0).is_ok(); }
+        if let Command::RetaskMission { id, kind } = c { return self.retask_mission(id, kind).is_ok(); }
         // Lot 123 ter: an aircraft waiting on a flight deck keeps its transit for its launch.
         let on_deck = self.world.resource::<decks::Decks>().hosted.contains_key(&c.unit());
         let ok = match self.index.get(&c.unit()).copied() {
@@ -2293,7 +2305,7 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
         | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetWeaponDoctrine { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
         | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::SetSubReflex { .. } | Command::EditFlightPlan { .. } | Command::DemolishBridge { .. }
-        | Command::DelegateUnit { .. } | Command::Delegate { .. } => {} // applied by `exec`
+        | Command::DelegateUnit { .. } | Command::Delegate { .. } | Command::DeclareChannel { .. } | Command::RetaskMission { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);
@@ -2331,3 +2343,5 @@ mod tests_m30a;
 mod tests_m31a;
 #[cfg(test)]
 mod tests_m31c;
+#[cfg(test)]
+mod tests_m31e;

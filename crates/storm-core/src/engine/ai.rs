@@ -590,6 +590,16 @@ impl<'a> SideView<'a> {
     }
     /// Fuel cargo of an own replenishment ship (kg left), lot M12.
     pub fn ras_cargo(&self, id: UnitId) -> Option<f64> { self.unit(id)?; self.e.naval_ops().cargo.get(&id).copied().filter(|c| *c > 0.0) }
+    /// Registry 26.18: whether an own ship carries munitions for the others.
+    pub fn ras_supply(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.logistics().freight.get(&id).is_some_and(|f| f.values().any(|n| *n > 0)) }
+    /// Registry 26.18: whether an own ship has an empty launcher of a weapon that the own supply
+    /// ship `tanker` carries.
+    pub fn ras_wants_stores(&self, id: UnitId, tanker: UnitId) -> bool {
+        if self.unit(id).is_none() || self.unit(tanker).is_none() { return false; }
+        let Some(f) = self.e.logistics().freight.get(&tanker) else { return false };
+        self.e.world.resource::<super::weapons::Arsenals>().0.get(&id).is_some_and(|a| a.launchers.iter()
+            .any(|l| l.capacity > 0 && l.ready == 0 && l.reserve == 0 && l.loading.is_none() && f.get(&l.weapon).is_some_and(|n| *n > 0)))
+    }
     /// Whether an own ship is replenishing (on its way or alongside).
     pub fn replenishing(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.naval_ops().ras.contains_key(&id) }
     /// Ships replenishing from an own tanker.

@@ -37,6 +37,13 @@
 //! than `RAS_UNDER_WAY` counts as stopped: the receiver steers on the station point itself,
 //! whether it comes from astern or from ahead (point 26.18: a receiver ahead of a stopped
 //! tanker used to stop short and wait for ever; the AI made its tankers steam on).
+//! Registry 26.18 (rest): a supply ship may also carry munitions for the others (scenario
+//! `supply`, `Engine::set_supply`, kept as its freight in `logistics::Logistics`). Alongside, a
+//! surface receiver takes them launcher by launcher for the launchers of the weapons carried
+//! (compatible ships: same weapon), up to each launcher's capacity: one launcher's load crosses
+//! in one go every `ras_load_s` seconds of the simulation clock (`RAS_STORES_RATE`, launch mass
+//! of the rounds), logged as `Event::Rearmed`. The replenishment ends when the fuel and the
+//! munitions are both done. Mounts' reserves and magazines are not refilled (no reference load).
 //!
 //! **Dipping sonar (M12).** A helicopter's dipping sonar works only while it hovers (slower than
 //! `DIP_SPEED`) low over the water (below `DIP_ALT_MAX`); a dip order sends the helicopter to a
@@ -102,6 +109,13 @@ pub const RAS_ASTERN: f64 = 800.0;
 /// Below this speed (m/s, H: 1 m/s, 2 kn) the tanker counts as stopped: the receiver steers on
 /// the station point itself (point 26.18).
 pub const RAS_UNDER_WAY: f64 = 1.0;
+/// Registry 26.18: munitions crossing from a supply ship to a ship alongside (kg/s, H: about
+/// 30 t/h through one heavy jackstay rig carrying loads of up to 2 t; to source).
+pub const RAS_STORES_RATE: f64 = 8.0;
+
+/// Registry 26.18: seconds for the load of one launcher (`n` rounds of `mass` kg) to cross.
+pub fn ras_load_s(mass: f64, n: u32) -> u64 { ((mass.max(1.0) * f64::from(n.max(1))) / RAS_STORES_RATE).ceil().max(1.0) as u64 }
+
 /// Dipping sonar: hover (m/s), top height of the hover (m), height of a dip order (m), distance at
 /// which a dip order stops the helicopter (m).
 pub const DIP_SPEED: f64 = 2.5;
@@ -335,7 +349,7 @@ pub fn dipping(u: &Unit) -> bool { u.alt > 0.0 && u.alt <= DIP_ALT_MAX && u.spd 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: ResMut<NavalOps>, mut arsenals: ResMut<Arsenals>, models: Res<WeaponModels>,
                         sea: Res<SeaModels>, (fits, smodels): (Res<Fits>, Res<SensorModels>), ac: Res<Acoustics>, epoch: Res<Epoch>,
-                        (mut pending, mut log, mut ms, mut risk): (ResMut<PendingEffects>, ResMut<EngageLog>, ResMut<MineSettings>, ResMut<MineRisk>), ch: Res<MineChannels>) {
+                        (mut pending, mut log, mut ms, mut risk): (ResMut<PendingEffects>, ResMut<EngageLog>, ResMut<MineSettings>, ResMut<MineRisk>), (ch, mut logi): (Res<MineChannels>, ResMut<super::logistics::Logistics>)) {
     if ops.quiet() { return; }
     let t = clock.tick;
     let seed = clock.seed;
@@ -557,7 +571,10 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
     }).collect();
     for (uid, mut r) in ras {
         let (Some(&i), Some(&k)) = (idx.get(&uid), idx.get(&r.tanker)) else { o.ras.remove(&uid); continue };
-        if !units[i].alive || !units[k].alive || o.cargo.get(&r.tanker).is_none_or(|c| *c <= 0.0) { o.ras.remove(&uid); continue; }
+        // Registry 26.18: a supply ship carries fuel, munitions (`Logistics::freight`), or both.
+        let fuel_aboard = o.cargo.get(&r.tanker).is_some_and(|c| *c > 0.0);
+        let stores_aboard = logi.freight.get(&r.tanker).is_some_and(|f| f.values().any(|n| *n > 0));
+        if !units[i].alive || !units[k].alive || (!fuel_aboard && !stores_aboard) { o.ras.remove(&uid); continue; }
         let (tl, tn, th, ts) = (units[k].lat, units[k].lon, units[k].hdg, units[k].spd);
         let fuel_max = match units[i].motion { Motion::Sea(m) => sea.0.get(m as usize).map(|s| s.fuel_max).unwrap_or(0.0), _ => 0.0 };
         let u = &mut units[i];
@@ -583,13 +600,36 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
         u.cmd_spd = speed;
         r.alongside = d <= RAS_DISTANCE && ts <= RAS_SPEED_MAX;
         if r.alongside {
-            let cargo = o.cargo.get_mut(&r.tanker).expect("checked");
-            let take = RAS_RATE.min(*cargo).min((fuel_max - u.fuel).max(0.0));
-            u.fuel += take;
-            *cargo -= take;
-            r.received += take;
-            if take <= 0.0 || u.fuel >= fuel_max - 1.0 {
-                log.push(Event::Replenished { t, unit: uid, tanker: r.tanker, kg: r.received });
+            let mut fuel_done = true;
+            if let Some(cargo) = o.cargo.get_mut(&r.tanker).filter(|c| **c > 0.0) {
+                let take = RAS_RATE.min(*cargo).min((fuel_max - u.fuel).max(0.0));
+                u.fuel += take;
+                *cargo -= take;
+                r.received += take;
+                fuel_done = take <= 0.0 || u.fuel >= fuel_max - 1.0;
+            }
+            // Registry 26.18: munitions, launcher by launcher, for the launchers of a weapon the
+            // supply ship carries (compatible ships: same weapon; surface receivers only).
+            let mut stores_done = true;
+            if stores_aboard && sense::domain_of(u) == SURFACE
+                && let Some(a) = arsenals.0.get_mut(&uid) && let Some(freight) = logi.freight.get(&r.tanker) {
+                let need = a.launchers.iter().enumerate().find(|(_, l)| l.capacity > l.ready && freight.get(&l.weapon).is_some_and(|n| *n > 0))
+                    .map(|(j, l)| (j, l.weapon, (l.capacity - l.ready).min(freight[&l.weapon])));
+                if let Some((j, w, n)) = need {
+                    stores_done = false;
+                    // The load of a launcher crosses in one go, every `ras_load_s` seconds of the
+                    // simulation clock (stateless: same schedule after a load).
+                    let mass = logi.masses.get(&w).copied().unwrap_or(super::logistics::UNKNOWN_MASS);
+                    let period = ras_load_s(mass, n);
+                    if (t.0 / 100).is_multiple_of(period) {
+                        a.launchers[j].ready += n;
+                        if let Some(c) = logi.freight.get_mut(&r.tanker).and_then(|f| f.get_mut(&w)) { *c -= n; }
+                        log.push(Event::Rearmed { t, unit: uid, tanker: r.tanker, weapon: w, rounds: n });
+                    }
+                }
+            }
+            if fuel_done && stores_done {
+                if r.received > 0.0 || !stores_aboard { log.push(Event::Replenished { t, unit: uid, tanker: r.tanker, kg: r.received }); }
                 o.ras.remove(&uid);
                 // Keeps the tanker's course and speed.
                 let (gl, gn) = super::motion::destination(u.lat, u.lon, th, 50_000.0);
@@ -632,6 +672,15 @@ impl super::Engine {
     pub fn set_cargo(&mut self, ship: UnitId, kg: f64) -> Result<(), String> {
         if self.unit(ship).is_none() { return Err(format!("unit {} unknown", ship.0)); }
         if kg > 0.0 { self.world.resource_mut::<NavalOps>().cargo.insert(ship, kg); }
+        Ok(())
+    }
+    /// Registry 26.18: munitions a supply ship carries for the others (weapon → rounds), handed
+    /// over by replenishment at sea; kept as its freight (`Logistics::freight`), lost if it sinks.
+    pub fn set_supply(&mut self, ship: UnitId, items: BTreeMap<u32, u32>) -> Result<(), String> {
+        let s = self.unit(ship).ok_or_else(|| format!("unit {} unknown", ship.0))?;
+        if !matches!(s.motion, Motion::Sea(_)) { return Err(format!("unit {} is not a ship", ship.0)); }
+        let items: BTreeMap<u32, u32> = items.into_iter().filter(|(_, n)| *n > 0).collect();
+        if !items.is_empty() { self.world.resource_mut::<super::logistics::Logistics>().freight.insert(ship, items); }
         Ok(())
     }
     /// Lay a minefield before the start (scenario, lot M11): `count` mines of weapon model `weapon`

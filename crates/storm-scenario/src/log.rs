@@ -223,6 +223,11 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                 if !mine(*unit) { continue; }
                 (*at, true, "logistique", t("log.replenished", &[&unit_name(*unit), &format!("{:.0}", kg / 1000.0), &unit_name(*tanker)]))
             }
+            // Registry 26.18: munitions received at sea.
+            Event::Rearmed { t: at, unit, tanker, weapon: w, rounds } => {
+                if !mine(*unit) { continue; }
+                (*at, true, "logistique", t("log.rearmed", &[&unit_name(*unit), &rounds.to_string(), &weapon(*w), &unit_name(*tanker)]))
+            }
             // Lot M30a: the burst point of a mine is told by `MineFired`.
             Event::Arrival { .. } | Event::LockLost { .. } | Event::MineBurst { .. } => continue,
         };
@@ -414,7 +419,7 @@ fn involved(ev: &Event, munition_of: &dyn Fn(u32) -> Option<(UnitId, u32)>) -> V
         Event::Intercept { munition, target, .. } => by(munition).into_iter().chain(by(target)).collect(),
         Event::DirectShot { shooter, target, .. } | Event::DirectResult { shooter, target, .. } => vec![*shooter, *target],
         Event::Rammed { unit, target, .. } => vec![*unit, *target],
-        Event::Replenished { unit, tanker, .. } => vec![*unit, *tanker],
+        Event::Replenished { unit, tanker, .. } | Event::Rearmed { unit, tanker, .. } => vec![*unit, *tanker],
         Event::MineFired { target, .. } | Event::MineBurst { target, .. } => vec![*target],
         Event::Decoy { unit, .. } | Event::SystemHit { unit, .. } | Event::Sunk { unit, .. } | Event::Refused { unit, .. } | Event::OutOfAction { unit, .. }
         | Event::BackInAction { unit, .. } | Event::MineLaid { unit, .. } | Event::MineCleared { unit, .. } | Event::MineDetected { unit, .. } | Event::OutOfEnvelope { unit, .. } => vec![*unit],

@@ -35,7 +35,8 @@
 //!   The area is then cleared (not searched again for `SUSPECT_S`).
 //! - **Replenishment at sea** (`replenish_at_sea`): a surface ship below `RAS_BELOW` = 40 % of its
 //!   fuel replenishes from the nearest friendly ship with fuel cargo within `RAS_RANGE` = 300 km
-//!   rather than go home; the engine moves fuel only (munitions at sea: register point). One tanker
+//!   rather than go home; registry 26.18: a ship with an empty launcher of a weapon that a supply
+//!   ship of the side carries (`Engine::set_supply`) replenishes its munitions from it the same way. One tanker
 //!   per active surface or anti-submarine patrol keeps station `RAS_STANDOFF` = 40 km from the
 //!   patrol's ships towards its own position (behind them), moved when more than `RAS_SLACK` =
 //!   15 km off and never while a ship replenishes from it. A tanker replenishes under way: stopped
@@ -314,20 +315,28 @@ impl NavalAi {
         let t = view.tick();
         // Ships replenished (or whose order failed) go back to the plan.
         self.ras.retain(|id, at| age(t, *at) < ORDER_GRACE_S || view.replenishing(*id));
-        let tankers: Vec<UnitId> = own.keys().copied().filter(|id| view.ras_cargo(*id).is_some()).collect();
+        let tankers: Vec<UnitId> = own.keys().copied().filter(|id| view.ras_cargo(*id).is_some() || view.ras_supply(*id)).collect();
         if tankers.is_empty() { self.stations.clear(); return; }
         let mut taken = self.reserved();
         for u in own.values() {
             if !matches!(u.motion, Motion::Sea(_)) || view.domain(u) != SURFACE || tankers.contains(&u.id) || self.ras.contains_key(&u.id) || view.replenishing(u.id) { continue; }
             // A unit on another naval task finishes it first.
             if taken.contains(&u.id) || !self.free(view, u.id, ours, &BTreeSet::new()) { continue; }
-            let Some(share) = view.fuel_share(u.id).filter(|s| *s < RAS_BELOW) else { continue };
-            let best = tankers.iter().map(|k| (dist(u.lat, u.lon, own[k].lat, own[k].lon), *k)).filter(|x| x.0 <= RAS_RANGE)
+            // Low on fuel (a tanker with fuel), or (registry 26.18) a launcher empty of a weapon
+            // that a supply ship carries.
+            let share = view.fuel_share(u.id).unwrap_or(1.0);
+            let fuel = share < RAS_BELOW;
+            let best = tankers.iter().filter(|k| (fuel && view.ras_cargo(**k).is_some()) || view.ras_wants_stores(u.id, **k))
+                .map(|k| (dist(u.lat, u.lon, own[k].lat, own[k].lon), *k)).filter(|x| x.0 <= RAS_RANGE)
                 .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
             let Some((d, k)) = best else { continue };
             Self::take(view, u.id, th);
             th.orders.push(Command::Replenish { unit: u.id, tanker: k });
-            th.decisions.push((Level::Operational, msg("ai.ras", &[&u.id.0, &format!("{:.0}", share * 100.0), &k.0, &format!("{:.0}", d / 1000.0)])));
+            if fuel && view.ras_cargo(k).is_some() {
+                th.decisions.push((Level::Operational, msg("ai.ras", &[&u.id.0, &format!("{:.0}", share * 100.0), &k.0, &format!("{:.0}", d / 1000.0)])));
+            } else {
+                th.decisions.push((Level::Operational, msg("ai.ras_stores", &[&u.id.0, &k.0, &format!("{:.0}", d / 1000.0)])));
+            }
             self.ras.insert(u.id, t);
             taken.insert(u.id);
         }

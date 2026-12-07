@@ -1114,6 +1114,10 @@ pub struct UnitFileSpec {
     /// Carrier (lot 123 ter): munitions of its magazine, from which its aircraft rearm.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub stock: Vec<StockSpec>,
+    /// Registry 26.18: munitions a supply ship carries for the others, handed over by
+    /// replenishment at sea to the ships with launchers of the same weapons.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub supply: Vec<StockSpec>,
     /// Direction the unit faces at the start (degrees; lot B5): a member of a formation faces the
     /// formation's heading; else toward its first destination, else north.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1373,7 +1377,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             specs.push(UnitFileSpec { name: format!("{} {:02} {}", fs.name, k + 1, pname), platform: key.clone(), side: fs.side.clone(), count: 1,
                 base: fs.base.clone(), patrol: None, route: None, alt_m: if air { fs.alt_m.or(if parked { None } else { Some(6000.0) }) } else { None },
                 depth_m: None, speed_kt: fs.speed_kt, lat, lon,
-                goto: None, delay_min: 0.0, emcon: fs.emcon.clone(), loadout: None, roe: fs.roe.clone(), stores: None, ship: fs.ship.clone(), stock: Vec::new(),
+                goto: None, delay_min: 0.0, emcon: fs.emcon.clone(), loadout: None, roe: fs.roe.clone(), stores: None, ship: fs.ship.clone(), stock: Vec::new(), supply: Vec::new(),
                 heading: Some(fs.heading), nation: vehicle_nation(base, fs, key, &mut warnings) });
         }
         if fs.base.is_some() { hold.extend(first..specs.len()); }
@@ -1627,6 +1631,16 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             *items.entry(w).or_insert(0) += st.count;
         }
         e.set_deck_stock(id, items).map_err(|m| format!("unit {}: {m}", u.name))?;
+    }
+    // Registry 26.18: munitions of the supply ships, for replenishment at sea.
+    for u in f.unit.iter().filter(|u| !u.supply.is_empty()) {
+        let id = by_name.get(u.name.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("unit {}: a supply needs a single unit", u.name))?;
+        let mut items = BTreeMap::new();
+        for st in &u.supply {
+            let w = crate::arms::weapon_index(&mut e, base, &mut sensor_cache, &st.weapon).ok_or_else(|| format!("unit {}: unknown weapon {:?}", u.name, st.weapon))?;
+            *items.entry(w).or_insert(0) += st.count;
+        }
+        e.set_supply(id, items).map_err(|m| format!("unit {}: {m}", u.name))?;
     }
     // Command posts and order delays (lot P7.6).
     // Point 27.41: one command post per side and one choice of order delays per scenario.
@@ -2385,7 +2399,7 @@ delay_min = 20
         assert_eq!(formation_nation(&b, &fs("dbs:formation:2")), None);
         let spec = |nation: Option<String>, count: u32| UnitFileSpec { name: "u".into(), platform: "dbs:aircraft:1".into(), side: "blue".into(), count,
             base: None, patrol: None, route: None, alt_m: None, depth_m: None, speed_kt: None, lat: Some(55.0), lon: Some(18.0), goto: None, delay_min: 0.0,
-            emcon: None, loadout: None, roe: None, stores: None, ship: None, stock: Vec::new(), heading: None, nation };
+            emcon: None, loadout: None, roe: None, stores: None, ship: None, stock: Vec::new(), supply: Vec::new(), heading: None, nation };
         // Five German units make DE the side's most present nation.
         let specs = vec![spec(Some("DE".into()), 5), spec(formation_nation(&b, &fs("dbs:formation:1")), 1), spec(formation_nation(&b, &fs("dbs:formation:2")), 1)];
         let w = nation_weights(&b, &specs);
@@ -2401,7 +2415,7 @@ delay_min = 20
         b.platforms[0].nations = vec!["DE".into(), "GB".into()];
         let spec = |side: &str, nation: Option<&str>, count: u32| UnitFileSpec { name: "u".into(), platform: "dbs:aircraft:1".into(), side: side.into(), count,
             base: None, patrol: None, route: None, alt_m: None, depth_m: None, speed_kt: None, lat: Some(55.0), lon: Some(18.0), goto: None, delay_min: 0.0,
-            emcon: None, loadout: None, roe: None, stores: None, ship: None, stock: Vec::new(), heading: None, nation: nation.map(String::from) };
+            emcon: None, loadout: None, roe: None, stores: None, ship: None, stock: Vec::new(), supply: Vec::new(), heading: None, nation: nation.map(String::from) };
         let specs = vec![spec("blue", Some("GB"), 3), spec("blue", None, 1), spec("red", None, 1)];
         let w = nation_weights(&b, &specs);
         let p = &b.platforms[0];
