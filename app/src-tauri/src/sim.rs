@@ -1528,6 +1528,8 @@ pub struct UnitCard {
     /// Lot M12: fuel cargo left for the other ships (t), when the unit carries some; whether it
     /// has a dipping sonar and, if so, whether it is lowered (hovering low).
     cargo_t: Option<f64>,
+    /// Registry 26.18 (rest): rounds a supply ship carries for the others (`supply`), when any.
+    stores: Option<u32>,
     dipping: Option<bool>,
     /// Lot M11: mines laid so far and left to lay by its laying order.
     laying: Option<u32>,
@@ -2048,6 +2050,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         reflexes: e.reflexes_on(u.side), auto_rtb: matches!(u.motion, Motion::Air(_)) && u.home.is_some(),
                         status: status_word(e.status(u.id)), out_min: out_minutes(e, u.id),
                         cargo_t: e.naval_ops().cargo.get(&u.id).map(|c| c / 1000.0),
+                        stores: if matches!(u.motion, Motion::Sea(_)) { e.logistics().freight.get(&u.id).map(|f| f.values().sum::<u32>()).filter(|n| *n > 0) } else { None },
                         dipping: e.fits(u.id).iter().any(|f| matches!(u.motion, Motion::Air(_)) && e.sensor_model(f.model).is_some_and(|m| m.sonar.is_some_and(|s| s.depth > 0.0)))
                             .then(|| storm_core::engine::navalops::dipping(&u)),
                         laying: e.naval_ops().lays.get(&u.id).map(|l| l.left),

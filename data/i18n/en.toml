@@ -1700,6 +1700,8 @@
 "rad.replenish_n" = "Replenish {0} ship(s) alongside"
 "replenish.sent" = "{0} ship(s) will replenish from {1}"
 "card.cargo" = "Fuel cargo"
+"card.stores" = "Munitions for others"
+"card.stores_n" = "{0} round(s)"
 "card.dipping" = "Dipping sonar"
 "card.laying" = "Mines to lay"
 "sensor.mine_hunting" = "mine-hunting sonar"
