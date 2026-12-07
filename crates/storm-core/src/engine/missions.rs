@@ -647,6 +647,26 @@ impl Engine {
         true
     }
 
+    /// Registry 26.35 (g): an active or waiting ground mission (attack, defence, delay) takes a
+    /// new ground kind and zone in place: same id and units, legs started again (the units are
+    /// sent to the new zone), polygon zone dropped, name code changed ("ATK-12" → "DEF-12").
+    pub fn retask_mission(&mut self, id: u32, kind: MissionKind) -> Result<(), String> {
+        let ground = |k: &MissionKind| matches!(k, MissionKind::GroundAttack { .. } | MissionKind::GroundDefend { .. } | MissionKind::GroundDelay { .. });
+        if !ground(&kind) { return Err("retask: a ground kind only".into()); }
+        let t = self.tick();
+        {
+            let mut p = self.world.resource_mut::<Plans>();
+            let m = p.missions.get_mut(&id).ok_or_else(|| format!("retask: no mission {id}"))?;
+            if !matches!(m.state, MissionState::Active | MissionState::Waiting) || !ground(&m.kind) { return Err(format!("retask: mission {id} is not an open ground mission")); }
+            let old = m.kind.code();
+            if let Some(rest) = m.name.strip_prefix(old).and_then(|r| r.strip_prefix('-')) { m.name = format!("{}-{rest}", kind.code()); }
+            m.kind = kind;
+            for l in m.legs.values_mut() { l.stage = 0; l.since = t; }
+        }
+        self.world.resource_mut::<super::shapes::Shapes>().missions.remove(&id);
+        Ok(())
+    }
+
     pub fn missions(&self) -> &BTreeMap<u32, MissionRec> { &self.world.resource::<Plans>().missions }
     pub fn objectives(&self) -> &[Objective] { &self.world.resource::<Plans>().objectives }
     pub fn phase(&self, side: u8) -> u32 { self.world.resource::<Plans>().phase(side) }
@@ -725,7 +745,7 @@ impl Engine {
     /// Referee's judgement of an objective (from the truth).
     pub fn objective_status(&self, o: &Objective) -> Status {
         let units = self.units();
-        let enemy = |u: &&Unit| u.alive && u.side != o.side;
+        let enemy = |u: &&Unit| u.alive && super::foes(u.side, o.side);
         // Lot ED3 bis: a zone drawn as a polygon is tested on the polygon (its circle encloses it).
         let poly = self.world.resource::<super::shapes::Shapes>().objectives.get(&o.id);
         let zin = |zone: &Zone, lat: f64, lon: f64| self.in_zone(poly, zone, lat, lon);
@@ -1004,6 +1024,9 @@ impl Engine {
                 let p = self.world.resource::<Plans>();
                 let lead_unit = p.missions.get(lead).and_then(|l| l.legs.keys().filter_map(|i| self.unit(*i)).find(|x| x.alive && x.task != Task::ReturnToBase));
                 if leg.stage == 0 { out.push(Command::SetRoe { unit: u.id, level: super::weapons::RoeLevel::Free }); leg.stage = 1; }
+                // Registry 26.24 (rest): in transit behind a package with a custom plan, the escort
+                // flies its own derived plan (offset route) rather than with the aircraft.
+                if air && lead_unit.is_some() && self.escort_follow(m.id, *lead, u, leg, out) { return; }
                 match lead_unit {
                     Some(l) => { go(out, l.lat, l.lon, u.max_speed * 0.9); out.push(Command::SetAltitude { unit: u.id, alt: l.alt + 1000.0 }); }
                     None if u.home.is_some() => { out.push(Command::ReturnToBase { unit: u.id }); leg.stage = 2; }
@@ -1074,7 +1097,7 @@ impl Engine {
                     // The enemy close by, as the side sees it: fall back.
                     let side = m.side;
                     let pics = self.world.resource::<super::sense::Pictures>();
-                    let close = pics.0.get(&side).is_some_and(|p| p.confirmed().any(|tr| (tr.domain == LAND || tr.sensed == LAND)
+                    let close = pics.0.get(&side).is_some_and(|p| p.confirmed().any(|tr| (tr.domain == LAND || tr.sensed == LAND) && !self.neutral_track(tr)
                         && units.iter().any(|u| super::motion::distance(u.lat, u.lon, tr.lat, tr.lon) < 3000.0)));
                     if close { send(out, fallback.0, fallback.1); set(legs, 3); }
                 }

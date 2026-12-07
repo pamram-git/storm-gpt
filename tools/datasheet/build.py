@@ -54,9 +54,9 @@ def coverage(dbs):
         m = re.match(r"\|\s*(\*\*Total\*\*|[a-z/]+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|", line)
         if not m:
             continue
-        key, p, c, e = m.group(1), int(m.group(2)), int(m.group(3)), int(m.group(4))
+        key, p, c, e, u = m.group(1), int(m.group(2)), int(m.group(3)), int(m.group(4)), int(m.group(5))
         if key == "**Total**":
-            total = (p, c, e)
+            total = (p, c, e, u)
         elif key not in rows:
             rows[key] = (p, c, e)
     if total is None:
@@ -124,13 +124,14 @@ def main():
     models = re.search(r"pub const MODELS: \[Model; (\d+)\]", (REPO / "crates/storm-tools/src/models.rs").read_text(encoding="utf-8")).group(1)
     scenarios = len(list((REPO / "data" / "scenarios").glob("*.toml")))
 
-    rows, (p, c, e) = coverage(dbs)
-    values = p + c + e
+    rows, (p, c, e, u) = coverage(dbs)
+    values = p + c + e + u  # unknown values count against the share
     count = lambda d: len(list((dbs / d).glob("*.toml")))
     plat = {k: count(f"platforms/{k}") for k, _ in PLATFORM_KINDS}
     folders = ["weapons", "munitions", "sensors", "comms", "engines", "orbats"]
     counts = {d: count(d) for d in folders}
     objects = sum(plat.values()) + sum(counts.values())
+    photos = sum(1 for f in (dbs / "platforms").glob("*/*.toml") if re.search(r"^\[image\]", f.read_text(encoding="utf-8"), re.M))
     register = (dbs / "sources" / "registre.toml").read_text(encoding="utf-8")
     sources = len(tomllib.loads(register).get("source", [])) or len(re.findall(r"^\[\[source\]\]", register, re.M))
 
@@ -141,7 +142,7 @@ def main():
         "p": num(p), "c": num(c), "e": str(e), "values": num(values),
         "pc_pct": f"{(p + c) / values * 100:.1f}", "e_pct": f"{e / values * 100:.1f}",
         "platforms": str(sum(plat.values())), "plat_detail": ", ".join(f"{plat[k]} {lbl}" for k, lbl in PLATFORM_KINDS),
-        "objects": str(objects), "sources": num(sources), "passes": str(npasses), "pass_systems": str(len(pdata)),
+        "objects": str(objects), "photos": str(photos), "sources": num(sources), "passes": str(npasses), "pass_systems": str(len(pdata)),
         "bench_units": facts["bench_units"], "bench_speed": facts["bench_speed"],
         **{k: str(v) for k, v in counts.items()},
     }
@@ -152,7 +153,7 @@ def main():
     out.write_text(html, encoding="utf-8")
     print(f"{out}: {len(html) // 1024} kB, version {version}, {values} values ({subs['pc_pct']} % P + C), {npasses} passes")
     heroes = {"light": ("__IMG_carrier_day__", "By day over the Baltic: a carrier group launches its combat air patrol and early warning aircraft, catapult by catapult."),
-              "dark": ("__IMG_tactical_night__", "At night over the Baltic, 2 × 1,000 units, AI against AI: what one side measured, with a bearing-only track, missiles in flight and missions.")}
+              "dark": ("__IMG_tactical_night__", "At night over the Baltic, 2 × 1,000 units, AI against AI: what NATO measured, with Russian aircraft identified over Kaliningrad, bearing-only tracks at sea, missions and GNSS jamming.")}
     for theme, (img, cap) in heroes.items():
         a4 = render("datasheet-a4.html", subs, pdata, cov, {"__THEME__": theme, "__IMG_HERO__": img, "__HERO_CAP__": cap})
         dest = out.with_name(out.stem + f"-a4-{'day' if theme == 'light' else 'night'}.html")

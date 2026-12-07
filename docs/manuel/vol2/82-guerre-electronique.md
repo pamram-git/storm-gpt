@@ -43,6 +43,8 @@ Un brouilleur de radar émet du bruit. Sa puissance utile est la **puissance app
 **Limites** : la direction du brouilleur compte, non son altitude ; un brouilleur sous l'horizon du radar ne le gêne pas.
 :::
 
+Une mission d'escorte peut aussi allumer et éteindre elle-même les brouilleurs de ses avions selon la position du dispositif escorté (« Brouillage d'accompagnement », 2.4.6).
+
 **Les missiles contre le brouilleur.** Un missile à autodirecteur radar (actif, semi-actif) qui vise une unité dont le brouilleur est allumé passe en **ralliement sur brouilleur** : il ne mesure plus que des angles et son bruit de guidage est doublé. Le brouillage gêne donc le missile, mais ne l'empêche pas d'arriver. Un brouilleur allumé n'attire pas les missiles antiradar, qui ne s'accrochent qu'aux radars.
 
 **Les munitions détectées.** Les radars brouillés voient aussi moins bien les munitions ennemies (5.1.8) : le même calcul s'applique.

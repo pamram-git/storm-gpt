@@ -346,10 +346,13 @@ impl Engine {
                 let v = transit(u);
                 let grounded = matches!(u.task, Task::Grounded { .. });
                 let ready = if grounded { s.held.get(&u.id).copied().or(match u.task { Task::Grounded { until } if until != super::decks::AWAITING => Some(until), _ => None }).unwrap_or(t).max(t) } else { t };
-                let dep = match chosen { Some(x) => Tick(x.0.saturating_sub(ticks(d / (DEPART_SHARE * v) + if grounded { TAKEOFF_S } else { 0.0 }))).max(ready), None => ready };
+                // Lot M31d (point 26.24): an aircraft on the ground with a custom plan, the plan's time.
+                let way = if grounded { self.plan_transit_s(m, u) } else { None };
+                let (go, go_dep) = way.map_or((d / v, d / (DEPART_SHARE * v)), |w| (w, w));
+                let dep = match chosen { Some(x) => Tick(x.0.saturating_sub(ticks(go_dep + if grounded { TAKEOFF_S } else { 0.0 }))).max(ready), None => ready };
                 let dep = left.map_or(dep, |x| x.min(t));
                 if left.is_none() && missing == 0 { depart = Some(depart.map_or(dep, |x| x.min(dep))); }
-                let arr = match chosen { Some(x) => Tick(x.0.max(t.0 + ticks(d / v))), None => Tick(dep.0.max(t.0) + ticks(d / v + if grounded { TAKEOFF_S } else { 0.0 })) };
+                let arr = match chosen { Some(x) => Tick(x.0.max(t.0 + ticks(go))), None => Tick(dep.0.max(t.0) + ticks(go + if grounded { TAKEOFF_S } else { 0.0 })) };
                 let arr = if missing > 0 && left.is_none() { None } else { Some(arr) };
                 if let Some(a) = arr {
                     arrive = Some(arrive.map_or(a, |x| x.max(a)));
@@ -459,7 +462,9 @@ impl Engine {
         let ready = |u: &Unit| !grounded(u) || held.get(&u.id).is_some_and(|r| *r <= t);
         let geom = |u: &Unit| zone.map_or((0.0, transit(u)), |z| ((z.dist(u.lat, u.lon) - z.radius).max(0.0), transit(u)));
         // Departure for the chosen time on target.
-        let dep = |u: &Unit| tot.map(|x| { let (d, v) = geom(u); Tick(x.0.saturating_sub(ticks(d / (DEPART_SHARE * v) + if grounded(u) { TAKEOFF_S } else { 0.0 }))) });
+        // Lot M31d (point 26.24): with a custom flight plan, the time of the plan from the base.
+        let way = |u: &Unit| self.plan_transit_s(&m, u).unwrap_or_else(|| { let (d, v) = geom(u); d / (DEPART_SHARE * v) });
+        let dep = |u: &Unit| tot.map(|x| Tick(x.0.saturating_sub(ticks(way(u) + if grounded(u) { TAKEOFF_S } else { 0.0 }))));
         let k = plan.flight_size as usize;
         if k > 0 {
             for u in &members {
@@ -514,7 +519,7 @@ impl Engine {
                 let v = transit(&u);
                 let start = if st.cleared.contains(uid) || l.stage == 1 { secs(t) }
                     else { let r = held.get(uid).copied().unwrap_or(t).max(t); secs(r.max(dep(&u).unwrap_or(t))) };
-                let est = start + d / v + if grounded(&u) { TAKEOFF_S } else { 0.0 };
+                let est = start + if grounded(&u) { way(&u) * if self.plan_transit_s(&m, &u).is_some() { 1.0 } else { DEPART_SHARE } + TAKEOFF_S } else { d / v };
                 worst = worst.max(est - secs(x));
             }
             if worst > LATE_TOLERANCE_S {
@@ -588,7 +593,7 @@ impl Engine {
         let poly = self.world.resource::<super::shapes::Shapes>().missions.get(&m.id).cloned();
         let targets: Vec<super::sense::Track> = self.world.resource::<super::sense::Pictures>().0.get(&side).map(|p| p.confirmed().filter(|tr| {
             let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
-            dom & domains != 0 && tr.solved && self.in_zone(poly.as_ref(), &zone, tr.lat, tr.lon)
+            dom & domains != 0 && tr.solved && !self.neutral_track(tr) && self.in_zone(poly.as_ref(), &zone, tr.lat, tr.lon)
         }).cloned().collect()).unwrap_or_default();
         let models = self.world.resource::<super::weapons::WeaponModels>().0.clone();
         let mut fires: BTreeMap<u32, FirePlan> = self.fire_plans(m.id).into_iter().collect();

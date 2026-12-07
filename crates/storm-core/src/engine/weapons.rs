@@ -858,6 +858,9 @@ pub enum Event {
     /// Lot M30a (point 27.13): where a mine of `side` burst under `target` (rad), logged with
     /// `MineFired` (appended last to keep the encoding of the other variants).
     MineBurst { t: Tick, mine: u32, side: u8, target: UnitId, lat: f64, lon: f64 },
+    /// Registry 26.18: a ship alongside a supply ship has received `rounds` rounds of `weapon`
+    /// into one of its launchers (replenishment of munitions at sea; appended last).
+    Rearmed { t: Tick, unit: UnitId, tanker: UnitId, weapon: u32, rounds: u32 },
 }
 
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -999,7 +1002,8 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
     let units: Vec<Unit> = world.query::<&Unit>().iter(world).copied().collect();
     let map: BTreeMap<UnitId, &Unit> = units.iter().map(|u| (u.id, u)).collect();
     let Some(shooter) = map.get(&unit).copied() else { return false };
-    if !shooter.alive || salvo == 0 { return false; }
+    // Point 26.33: neutral units do not fire.
+    if !shooter.alive || salvo == 0 || shooter.neutral() { return false; }
     let Some(arsenal) = world.resource::<Arsenals>().0.get(&unit) else { return false };
     let Some(l) = arsenal.launchers.get(launcher as usize).copied() else { return false };
     if arsenal.rounds(l.weapon) == 0 { return false; }
@@ -1038,7 +1042,7 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>,
                    sigs: Res<sense::Signatures>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>, air: Res<super::AirModels>,
-                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs, loiter, vehicles, hulls, (gjam, ggrid, gspace, seas), (geo, geogrid, plans)): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>, Res<Loiterers>, Res<super::combat::Vehicles>, Res<super::damage::Hulls>, (Res<super::gnss::GnssJam>, Res<super::gnss::GnssGrid>, Res<super::space::Space>, Res<super::SeaModels>), (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>)), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
+                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs, loiter, vehicles, hulls, (gjam, ggrid, gspace, seas), (geo, geogrid, plans, emp)): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>, Res<Loiterers>, Res<super::combat::Vehicles>, Res<super::damage::Hulls>, (Res<super::gnss::GnssJam>, Res<super::gnss::GnssGrid>, Res<super::space::Space>, Res<super::SeaModels>), (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::emplace::Emplacement>)), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
     let t = clock.tick;
     // Nothing to do (the usual case outside combat): no round in flight, no salvo, nothing to reload.
     let busy = !mun.live.is_empty() || !mun.decoys.is_empty() || arsenals.0.values().any(|a| a.launchers.iter().any(|l| l.salvo.is_some() || l.loading.is_some()
@@ -1086,6 +1090,8 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             // needing a higher level (a ground unit over the border) ends the salvo.
             if caps.ai_side(u.side) && !geo_launch_ok(&caps, u, sv.aim, &units, &pics, t) { a.launchers[li].salvo = None; continue; }
             let Some(m) = models.0.get(w as usize) else { a.launchers[li].salvo = None; continue };
+            // Lot M31d (point 26.22): field and rocket artillery fires standing and set up (the salvo waits).
+            if super::emplace::artillery_weapon(m) && matches!(u.motion, super::Motion::Ground(_)) && (!emp.ready(id) || u.spd > super::emplace::MOVING) { continue; }
             if m.needs_channel && !pools.free(id, a.channels) { continue; }
             let Some((la, lo, al, dom)) = aim_point(sv.aim, u.side, &units, &pics, t, &mpos, &threats) else { a.launchers[li].salvo = None; continue };
             let Some(d) = domain_for(dom, m) else { a.launchers[li].salvo = None; continue };
@@ -1382,7 +1388,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             let still = |u: &Unit| m.domain == 2 || u.spd <= STILL_SPEED;
             let near = |id: &UnitId| units.get(id).is_some_and(|u| u.alive && still(u) && super::motion::distance(m.lat, m.lon, u.lat, u.lon) <= LAND_STRIKE_RADIUS);
             pics.0.get(&m.side).and_then(|p| p.tracks.get(&c)).map(|tr| tr.src).filter(near).or_else(|| {
-                units.values().filter(|u| u.alive && u.side != m.side && sense::domain_of(u) & bit != 0 && still(u))
+                units.values().filter(|u| u.alive && super::foes(u.side, m.side) && sense::domain_of(u) & bit != 0 && still(u))
                     .map(|u| (super::motion::distance(m.lat, m.lon, u.lat, u.lon), u.id)).filter(|(d, _)| *d <= LAND_STRIKE_RADIUS)
                     .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1))).map(|(_, id)| id)
             })
@@ -1581,7 +1587,7 @@ fn loiter_step(m: &mut Munition, wm: &WeaponModel, zone: (f64, f64, f64), env: &
     if best.is_none() { m.lock = None; }
     let dlat = (radius + 3.0 * sk.range) / math::R_EARTH;
     for u in env.units.values() {
-        if !u.alive || u.side == m.side || sense::domain_of(u) & (SURFACE | LAND) == 0 || (u.lat - clat).abs() > dlat { continue; }
+        if !u.alive || u.side == m.side || u.neutral() || sense::domain_of(u) & (SURFACE | LAND) == 0 || (u.lat - clat).abs() > dlat { continue; }
         // Buildings and shelters are not loitering-munition targets: what stands in them is.
         if structs.rules.get(&u.id).is_some_and(|r| r.function != super::damage::Function::GroundSystem) { continue; }
         if super::motion::distance(u.lat, u.lon, clat, clon) > radius { continue; }
@@ -2037,7 +2043,8 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
     let ids: Vec<UnitId> = arsenals.0.keys().copied().collect();
     for id in ids {
         let Some(u) = units.get(&id).copied() else { continue };
-        if !u.alive { continue; }
+        // Point 26.33: neutral units do not fire, not even in self-defence (decision of P).
+        if !u.alive || u.neutral() { continue; }
         // Lot P9.5: rules by domain of the contact; open for at least one, or nothing on its own.
         // Point 27.19: "tight" means the same as in direct fire: the identified contacts (and the
         // air contacts held by radar that do not answer the IFF, as for a fire order) are engaged
@@ -2119,7 +2126,10 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
                 RoeLevel::Tight => !tr.planned() && (tr.class == sense::Class::Identified || sense::iff_hostile(tr, t)),
                 RoeLevel::Hold => false,
             }
-            && caps.auto_ok(u, units.get(&tr.src).copied(), tr.lat, tr.lon, t));
+            && caps.auto_ok(u, units.get(&tr.src).copied(), tr.lat, tr.lon, t)
+            // Point 26.33: a neutral is never engaged on the unit's own, only by an attack order
+            // (hypothesis H: its transponders and AIS tell it apart before any fire decision).
+            && units.get(&tr.src).is_none_or(|o| !o.neutral()));
         for tr in first.into_iter().chain(rest) {
             let forced = Some(tr.contact) == ordered;
             let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };

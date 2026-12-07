@@ -66,6 +66,34 @@ pub struct SpaceView {
     pub asats: Vec<AsatView>,
     pub orders: Vec<AsatOrderView>,
     pub destroyed: Vec<String>,
+    /// Registry 26.44: regions of the theatre the passes can be computed over (the viewer's
+    /// objectives, every side's for the arbiter), and the one the passes are over (none: the
+    /// theatre's reference point).
+    pub regions: Vec<RegionView>,
+    pub region: Option<usize>,
+}
+
+/// Registry 26.44: passes over a region kept for the views, by (region, viewer, 5-min slot,
+/// satellites): read only, not part of the simulation.
+type RegionKey = (u64, u64, Option<u8>, u64, usize);
+static REGION_CACHE: std::sync::Mutex<Option<(RegionKey, Vec<storm_core::engine::space::Pass>)>> = std::sync::Mutex::new(None);
+const REGION_SLOT_S: f64 = 300.0;
+
+/// A region of the theatre for the passes (registry 26.44): name, centre (degrees).
+#[derive(Clone, Debug, Serialize)]
+pub struct RegionView { pub name: String, pub lat: f64, pub lon: f64 }
+
+/// Registry 26.44: regions of the theatre: the zones of the objectives of `viewer` (all for the
+/// arbiter), in objective order, one per name.
+pub fn regions(e: &Engine, viewer: Option<u8>) -> Vec<RegionView> {
+    let mut out: Vec<RegionView> = Vec::new();
+    for o in e.objectives().iter().filter(|o| viewer.is_none_or(|v| o.side == v)) {
+        use storm_core::engine::missions::ObjectiveKind as K;
+        let z = match &o.kind { K::Hold { zone } | K::Take { zone } | K::Deny { zone, .. } | K::Destroy { zone, .. } => *zone, K::Protect { .. } | K::Endure { .. } => continue };
+        if out.iter().any(|r| r.name == o.name) { continue; }
+        out.push(RegionView { name: o.name.clone(), lat: z.lat / DEG, lon: z.lon / DEG });
+    }
+    out
 }
 
 /// An anti-satellite launcher of the viewer's side (lot P11.8).
@@ -116,11 +144,17 @@ pub fn horizon_angle(h: f64) -> f64 {
 /// families (`isr`, `warning`, `nav`, `comms`, `other`; the panel lists all, the map draws these),
 /// tracks when `tracks`, footprints of `selected`.
 pub fn view(e: &Engine, base: &Base, viewer: Option<u8>, families: &[String], tracks: bool, selected: Option<u32>) -> SpaceView {
+    view_region(e, base, viewer, families, tracks, selected, None)
+}
+
+/// Same, the passes over region `region` of `regions` (registry 26.44) when given.
+pub fn view_region(e: &Engine, base: &Base, viewer: Option<u8>, families: &[String], tracks: bool, selected: Option<u32>, region: Option<usize>) -> SpaceView {
     let sp = e.space();
     let (now, start) = (e.now_unix(), e.start());
     let mut v = SpaceView { enabled: sp.enabled, now, start, point: [sp.lon / DEG, sp.lat / DEG], elements_date: sp.elements_date.clone(),
         notes: sp.notes.clone(), sats: Vec::new(), passes: Vec::new(), upcoming: Vec::new(), horizon: Vec::new(), swath: Vec::new(),
-        roe: 0, viewer: viewer.map_or(-1, |x| x as i8), asats: Vec::new(), orders: Vec::new(), destroyed: Vec::new() };
+        roe: 0, viewer: viewer.map_or(-1, |x| x as i8), asats: Vec::new(), orders: Vec::new(), destroyed: Vec::new(),
+        regions: regions(e, viewer), region: None };
     if !sp.enabled { return v; }
     // Lot P11.8: counter-space of the viewer (the arbiter sees the red side's, which alone has it).
     {
@@ -192,6 +226,24 @@ pub fn view(e: &Engine, base: &Base, viewer: Option<u8>, families: &[String], tr
     let known = e.known_passes(viewer);
     v.passes = known.iter().filter(|p| p.los >= now - 3600.0 && p.aos <= now + 86_400.0)
         .map(|p| PassView { sat: p.sat, aos: p.aos, los: p.los, max_elev: p.max_elev / DEG, open: p.open }).collect();
+    // Registry 26.44: the passes over a region of the theatre instead, computed for the view.
+    if let Some(r) = region.and_then(|i| v.regions.get(i).map(|r| (i, r.lat, r.lon))) {
+        v.region = Some(r.0);
+        // Computed for a window of 5 min more and kept while the window holds (views poll often).
+        let slot = (now / REGION_SLOT_S).floor();
+        let key = (r.1.to_bits(), r.2.to_bits(), viewer, slot.to_bits(), sp.sats.len());
+        let mut cache = REGION_CACHE.lock().unwrap_or_else(|p| p.into_inner());
+        let list = match cache.as_ref().filter(|c| c.0 == key) {
+            Some(c) => c.1.clone(),
+            None => {
+                let l = e.passes_over(r.1 * DEG, r.2 * DEG, viewer, slot * REGION_SLOT_S - 3600.0, slot * REGION_SLOT_S + 86_400.0 + REGION_SLOT_S);
+                *cache = Some((key, l.clone()));
+                l
+            }
+        };
+        v.passes = list.into_iter().filter(|p| p.los >= now - 3600.0 && p.aos <= now + 86_400.0)
+            .map(|p| PassView { sat: p.sat, aos: p.aos, los: p.los, max_elev: p.max_elev / DEG, open: p.open }).collect();
+    }
     v.upcoming = known.iter().filter(|p| {
         let s = &sp.sats[p.sat as usize];
         s.family() == "isr" && s.side.is_some() && s.side != viewer && viewer.is_some()

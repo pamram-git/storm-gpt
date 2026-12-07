@@ -111,6 +111,11 @@ At the bottom, the **Orbital elements of … · notes** link expands the notes o
 Times in the Space window, in a satellite's card and in intelligence products are always given in Universal Time (UTC), even if you have chosen local time in the Options.
 :::
 
+
+:::conseil
+The **Passes over** menu of the Satellites tab computes the passes over the zone of one of your objectives instead of the theatre's reference point: useful on a large theatre, where a satellite may pass over one sector and not over another.
+:::
+
 ## 14.4 Space intelligence
 
 ### 14.4.1 The Intelligence tab

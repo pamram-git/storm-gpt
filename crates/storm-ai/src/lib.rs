@@ -126,6 +126,10 @@ impl Serialize for Brain {
     }
 }
 
+/// Commander saved with the manoeuvre's state of lot M27 (before registry 26.35), read and converted.
+#[derive(Deserialize)]
+struct BrainV7 { side: u8, cfg: Config, calls: u64, memory: situation::Memory, staff: plan::Staff, space: space::SpaceAi, geo: geo::GeoAi, noticed: BTreeMap<u32, Tick>, subs: subdepth::SubAi, naval: naval::NavalAi, maneuver: maneuver::ManeuverV1 }
+
 /// Commander saved before lot M27 (no manoeuvre state), with naval tasks, read and converted.
 #[derive(Deserialize)]
 struct BrainV6 { side: u8, cfg: Config, calls: u64, memory: situation::Memory, staff: plan::Staff, space: space::SpaceAi, geo: geo::GeoAi, noticed: BTreeMap<u32, Tick>, subs: subdepth::SubAi, naval: naval::NavalAi }
@@ -203,6 +207,19 @@ impl Commander for Brain {
                 if on == at::DEFAULTS[k] { continue; }
                 th.orders.push(storm_core::engine::Command::SetAirTactic { side: self.side, unit: None, tactic: k as u8, on: Some(on) });
                 th.decisions.push((Level::Theatre, msg("ai.air_tactic_off", &[&format!("~air.tactic.{}", at::NAMES[k])])));
+            }
+            // Lot M31d (point 26.22): shoot and scoot of the artillery, when the doctrine sets it
+            // otherwise than the engine (a setting already made for the side wins), for a side
+            // that has field or rocket artillery.
+            if !view.fire_units().is_empty() {
+                let on = tu.d.artillery_shoot_scoot;
+                let code = view.shoot_scoot_code();
+                if code != 0 {
+                    if (code == 1) != on { th.decisions.push((Level::Theatre, msg("ai.scenario_setting", &[&"~ai.shoot_scoot_name"]))); }
+                } else if on != storm_core::engine::emplace::DEFAULT {
+                    th.orders.push(storm_core::engine::Command::SetShootScoot { side: self.side, unit: None, on: Some(on) });
+                    th.decisions.push((Level::Theatre, msg(if on { "ai.shoot_scoot_on" } else { "ai.shoot_scoot_off" }, &[])));
+                }
             }
             // Point 7.4 (IA2.4): air logistics the doctrine sets otherwise than the engine.
             use storm_core::engine::airlog as al;
@@ -351,7 +368,8 @@ fn radar_comm_jammers(view: &SideView, th: &mut Thought) {
     let own = view.own();
     for u in &own {
         if !view.reachable(u.id) { continue; }
-        if let Some(on) = view.radar_jammer(u.id) {
+        // Lot M31d (point 26.10): a jammer run by its escort mission is left to it.
+        if let Some(on) = view.radar_jammer(u.id).filter(|_| !view.escort_jamming(u.id)) {
             let threat = contacts.iter().any(|c| c.domain & (AIR | SURFACE) != 0 && distance(u.lat, u.lon, c.lat, c.lon) <= RADAR_JAM_REACH);
             if threat != on {
                 th.orders.push(Command::SetJammer { unit: u.id, kind: storm_core::engine::JAM_RADAR, on: threat });
@@ -405,7 +423,8 @@ fn rebuild(side: u8, state: &[u8]) -> Result<Box<dyn Commander>, String> {
     let b: Brain = match bincode::deserialize::<Brain>(state) {
         Ok(b) => b,
         // States older than point 26.3 (no submarine depths) and 7.8 (what was remembered counts as noticed).
-        Err(e) => match bincode::deserialize::<BrainV6>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, memory: o.memory, staff: o.staff, space: o.space, geo: o.geo, noticed: o.noticed, subs: o.subs, naval: o.naval, maneuver: Default::default(), tune: None })
+        Err(e) => match bincode::deserialize::<BrainV7>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, memory: o.memory, staff: o.staff, space: o.space, geo: o.geo, noticed: o.noticed, subs: o.subs, naval: o.naval, maneuver: o.maneuver.into(), tune: None })
+            .or_else(|_| bincode::deserialize::<BrainV6>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, memory: o.memory, staff: o.staff, space: o.space, geo: o.geo, noticed: o.noticed, subs: o.subs, naval: o.naval, maneuver: Default::default(), tune: None }))
             .or_else(|_| bincode::deserialize::<BrainV5>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, memory: o.memory, staff: o.staff, space: o.space, geo: o.geo, noticed: o.noticed, subs: o.subs, naval: Default::default(), maneuver: Default::default(), tune: None }))
             .or_else(|_| bincode::deserialize::<BrainV4>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, memory: o.memory, staff: o.staff, space: o.space, geo: o.geo, noticed: o.noticed, subs: Default::default(), naval: Default::default(), maneuver: Default::default(), tune: None }))
             .or_else(|_| bincode::deserialize::<BrainV3>(state).map(|o| Brain { side: o.side, cfg: o.cfg, calls: o.calls, noticed: all_noticed(&o.memory), memory: o.memory, staff: o.staff, space: o.space, geo: o.geo, subs: Default::default(), naval: Default::default(), maneuver: Default::default(), tune: None }))
@@ -421,8 +440,28 @@ fn rebuild(side: u8, state: &[u8]) -> Result<Box<dyn Commander>, String> {
     Ok(Box::new(b))
 }
 
-/// Lets the engine rebuild the commanders of a save or a replay. Call once at start-up.
-pub fn install() { storm_core::engine::ai::install(rebuild); }
+/// Lets the engine rebuild the commanders of a save or a replay, and make those of a delegation
+/// (`Command::Delegate`, registry 26.32). Call once at start-up.
+pub fn install() { storm_core::engine::ai::install(rebuild); storm_core::engine::ai::install_maker(make); }
+
+impl Config {
+    /// Registry 26.32: the settings as `Command::Delegate` carries them (doctrine, profile,
+    /// difficulty, in the order of their enums).
+    pub fn code(&self) -> [u8; 3] { [self.doctrine as u8, self.profile as u8, self.difficulty as u8] }
+    /// Back from `code`; out-of-range numbers give NATO, methodical, veteran (the defaults).
+    pub fn from_code(c: [u8; 3]) -> Config {
+        Config {
+            doctrine: if c[0] == 1 { Doctrine::Russia } else { Doctrine::Nato },
+            profile: match c[1] { 0 => Profile::Aggressive, 1 => Profile::Cautious, 3 => Profile::Opportunist, _ => Profile::Methodical },
+            difficulty: match c[2] { 0 => Difficulty::Recruit, 2 => Difficulty::Expert, _ => Difficulty::Veteran },
+        }
+    }
+}
+
+/// The settings of a delegated commander by default (point 7.7): NATO, methodical, veteran.
+pub const DELEGATE_DEFAULT: Config = Config { doctrine: Doctrine::Nato, profile: Profile::Methodical, difficulty: Difficulty::Veteran };
+
+fn make(side: u8, cfg: [u8; 3]) -> Box<dyn Commander> { Box::new(Brain::new(side, Config::from_code(cfg))) }
 
 /// Give `side` of `engine` to a new commander.
 pub fn attach(engine: &mut storm_core::engine::Engine, side: u8, cfg: Config) { attach_with(engine, side, cfg, &[]); }

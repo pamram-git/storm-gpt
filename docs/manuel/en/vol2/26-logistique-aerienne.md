@@ -115,7 +115,7 @@ Example: a patrol of four Rafales 350 km from their base. Two hold the racetrack
 **Setting**: automatic.
 **AI**: identical.
 **Log**: “Aircraft {0}: refuelled from tanker {1} ({2} kg, now {3} kg), takes its mission up again.”; timeline “{0} ({1}) refuelling since {2}”.
-**Limits**: the tanker's turns are not taken into account in the interception calculation; all receivers are compatible with all tankers.
+**Limits**: in the interception calculation, each turn of the tanker at the end of its racetrack counts as a navigation half-turn (radius v²/(g·√(n²−1)), load factor 2.5) during which it is taken as staying at the turning point; all receivers are compatible with all tankers.
 :::
 
 Example: a Rafale (4,700 kg internal, database value) arrives in contact with 1,500 kg. Filling to 98 % makes 4,606 kg: it receives about 3,100 kg, i.e. a little over 3 min of transfer. A KC-135R carries 90,718 kg (database value); it keeps 1.25 times its bingo and gives the rest, which is enough to fill up about twenty fighters if it is close to its base.

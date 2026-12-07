@@ -186,6 +186,17 @@ A contact can also lose its identification: the symbol and the row in the list t
 
 The mention “hostile (no IFF reply)”, in the tooltip of a detected or classified contact, flags a contact that has not answered the identification friend or foe interrogation. It does not replace identification: the contact keeps its stage.
 
+## 7.4 bis Neutrals
+
+A scenario may place **neutral** units (merchant ships, a neutral country's forces; point 26.33). They form a passive third side:
+
+- your sensors see them as any other contact (fog of war included); once **identified**, the contact takes the neutral frame (green square, NTDS or APP-6) and the mention "(neutral)" in the Contacts window; the map legend has a "Neutral" entry;
+- no unit, yours or the AI's, engages them on its own, whatever the rules of engagement (hypothesis: neutrals announce themselves by transponder and AIS); the AI ignores them;
+- only an explicit order (Attack, Fire) fires at a neutral; with geopolitics on, that fire counts as a strike on a neutral country (an overstep at every level, chapter 15);
+- neutrals have no AI commander, follow the scenario's orders and never fire; their losses count for no side.
+
+A missile or a mine stays blind: a seeker locked on the wrong ship or a mine laid on a shipping lane can hit a neutral.
+
 ## 7.5 Acting on a contact
 
 Contacts are the targets of your attack orders. The interface gestures are described in chapter 6, section 6.6:

@@ -43,6 +43,8 @@ A radar jammer emits noise. Its useful power is the **effective radiated power t
 **Limits**: the jammer's direction counts, not its altitude; a jammer below the radar's horizon does not hamper it.
 :::
 
+An escort mission can also switch its aircraft's jammers on and off by itself according to where the escorted package is ("Escort jamming", 2.4.6).
+
 **Missiles against the jammer.** A missile with a radar seeker (active, semi-active) targeting a unit whose jammer is on switches to **home-on-jam**: it measures only angles and its guidance noise is doubled. Jamming therefore hampers the missile, but does not stop it arriving. A jammer switched on does not attract anti-radiation missiles, which lock only onto radars.
 
 **Detected munitions.** Jammed radars also see enemy munitions less well (5.1.8): the same computation applies.

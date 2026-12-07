@@ -144,7 +144,7 @@ pub struct Operation {
 pub struct Withdrawal { pub since: Tick, pub lat: f64, pub lon: f64 }
 
 /// The manoeuvre's state (saved with the commander, left out while empty).
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 pub struct ManeuverAi {
     pub op: Option<Operation>,
     pub withdrawn: BTreeMap<u32, Withdrawal>,
@@ -152,11 +152,68 @@ pub struct ManeuverAi {
     pub sizes: BTreeMap<u32, usize>,
     /// Centre of the side's ground formations when first seen (direction of the withdrawals).
     pub home: Option<(f64, f64)>,
+    /// Registry 26.35: reserves rebuilt and the standby reserve. Written only when not empty (the
+    /// states of lot M27 keep their bytes); a state without it is read as `ManeuverV1`.
+    #[serde(default)]
+    pub ext: ManeuverExt,
+}
+
+/// The manoeuvre's state of lot M27 (before registry 26.35), read and converted.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct ManeuverV1 {
+    pub op: Option<Operation>,
+    pub withdrawn: BTreeMap<u32, Withdrawal>,
+    pub sizes: BTreeMap<u32, usize>,
+    pub home: Option<(f64, f64)>,
+}
+
+impl From<ManeuverV1> for ManeuverAi {
+    fn from(o: ManeuverV1) -> ManeuverAi { ManeuverAi { op: o.op, withdrawn: o.withdrawn, sizes: o.sizes, home: o.home, ext: ManeuverExt::default() } }
+}
+
+impl Serialize for ManeuverAi {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeStruct;
+        let ext = !self.ext.is_empty();
+        let mut st = s.serialize_struct("ManeuverAi", 4 + usize::from(ext))?;
+        st.serialize_field("op", &self.op)?;
+        st.serialize_field("withdrawn", &self.withdrawn)?;
+        st.serialize_field("sizes", &self.sizes)?;
+        st.serialize_field("home", &self.home)?;
+        if ext { st.serialize_field("ext", &self.ext)?; } else { st.skip_field("ext")?; }
+        st.end()
+    }
+}
+
+/// Registry 26.35 (b, c): what the manoeuvre of lot M27 did not keep.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct ManeuverExt {
+    /// Reserves of the operation committed before its present one: (formations, commitment, sector).
+    pub spent: Vec<(Vec<u32>, u8, u32)>,
+    /// No formation was found for a new reserve since the last commitment (logged once).
+    pub rebuild_none: bool,
+    /// Standby (no ground operation): whether it is on, the formations held in reserve.
+    pub standby_on: bool,
+    pub standby: Vec<u32>,
+    /// Formations sent to plug a breach outside an operation, and the sector they hold (they stay).
+    pub plugs: BTreeMap<u32, u32>,
+}
+
+impl ManeuverExt {
+    pub fn is_empty(&self) -> bool { self.spent.is_empty() && !self.rebuild_none && !self.standby_on && self.standby.is_empty() && self.plugs.is_empty() }
 }
 
 impl ManeuverAi {
-    pub fn is_empty(&self) -> bool { self.op.is_none() && self.withdrawn.is_empty() && self.sizes.is_empty() && self.home.is_none() }
+    pub fn is_empty(&self) -> bool { self.op.is_none() && self.withdrawn.is_empty() && self.sizes.is_empty() && self.home.is_none() && self.ext.is_empty() }
+    /// Formations holding a breach outside an operation (out of the next operation).
+    pub fn plugged(&self) -> Vec<u32> { self.ext.plugs.keys().copied().collect() }
 }
+
+/// Registry 26.35 (b): a new reserve taken from the fixing group leaves at least this many
+/// formations fixing (H).
+pub const REBUILD_FIX_KEEP: usize = 2;
+/// Registry 26.35 (d): a formation within a defended land zone grown by this is a defender (m, H).
+pub const DEFENDER_MARGIN: f64 = 2_000.0;
 
 /// Whether the doctrine asks for any of the manoeuvre's behaviours.
 pub fn enabled(tu: &Tuning) -> bool {
@@ -226,12 +283,17 @@ impl ManeuverAi {
     }
 
     /// Withdrawals (behaviour 4): formations falling back and their rear zones.
-    pub fn withdrawals(&mut self, view: &SideView, sit: &Situation, tu: &Tuning, groups: &BTreeMap<u32, Group>, th: &mut Thought) -> BTreeMap<u32, Zone> {
+    pub fn withdrawals(&mut self, view: &SideView, sit: &Situation, tu: &Tuning, sectors: &[Sector], groups: &BTreeMap<u32, Group>, th: &mut Thought) -> BTreeMap<u32, Zone> {
         let t = view.tick();
-        let thr = tu.d.maneuver_withdraw_ratio;
+        let base = tu.d.maneuver_withdraw_ratio;
         self.withdrawn.retain(|f, _| groups.contains_key(f));
-        if thr <= 0.0 { self.withdrawn.clear(); return BTreeMap::new(); }
+        if base <= 0.0 { self.withdrawn.clear(); return BTreeMap::new(); }
         for g in groups.values() {
+            // Registry 26.35 (d): threshold of the doctrine, modulated by the profile and, in a
+            // defended zone, by the defender's bonus.
+            let defender = sectors.iter().any(|s| !s.offensive && s.domains & LAND != 0 && s.zone.dist(g.lat, g.lon) <= s.zone.radius + DEFENDER_MARGIN);
+            let fd = if defender { tu.d.maneuver_withdraw_defender } else { 1.0 };
+            let thr = base * tu.withdraw_profile * fd;
             let (theirs, ela, elo) = enemy_near(sit, g.lat, g.lon, LOCAL_RADIUS);
             let ours = own_near(sit, g.lat, g.lon, LOCAL_RADIUS).max(g.power);
             let ratio = if theirs > 0.0 { ours / theirs } else { f64::INFINITY };
@@ -254,6 +316,7 @@ impl ManeuverAi {
                     let (la, lo) = move_by(g.lat, g.lon, brg, d);
                     self.withdrawn.insert(g.id, Withdrawal { since: t, lat: la, lon: lo });
                     th.decisions.push((Level::Operational, msg("ai.withdraw", &[&g.name, &f2(ratio), &f2(thr), &km(d)])));
+                    if thr != base { th.decisions.push((Level::Operational, msg("ai.withdraw_mod", &[&g.name, &f2(thr), &f2(base), &f2(tu.withdraw_profile), &f2(fd)]))); }
                 }
                 _ => {}
             }
@@ -280,11 +343,57 @@ impl ManeuverAi {
             }
             let op = self.start(c, m, loose, reserve, th);
             self.op = Some(op);
+            self.ext.spent.clear();
+            self.ext.rebuild_none = false;
         }
-        let breach = if d.maneuver_reserve { self.breach(c) } else { None };
+        // The standby reserve ends with the operation's start (its plugs stay, out of `loose`).
+        self.ext.standby_on = false;
+        self.ext.standby.clear();
+        if !d.maneuver_reserve { self.ext.plugs.clear(); }
+        self.ext.plugs.retain(|f, _| c.groups.contains_key(f));
         let op = self.op.as_mut().expect("started above");
-        // Formations new to the plan (freed, back from a withdrawal) join the fixing group.
-        for f in loose { if !op.fix.contains(f) && !op.flank.contains(f) && !op.reserve.contains(f) { op.fix.push(*f); } }
+        let ext = &mut self.ext;
+        let in_spent = |f: &u32| ext.spent.iter().any(|x| x.0.contains(f));
+        // Formations new to the plan (freed, back from a withdrawal).
+        let mut fresh: Vec<u32> = loose.iter().copied().filter(|f| !op.fix.contains(f) && !op.flank.contains(f) && !op.reserve.contains(f) && !in_spent(f)).collect();
+        // Registry 26.35 (b): a committed reserve is replaced by a new one, from the formations new
+        // to the plan (the farthest first), else from the fixing group's rearmost.
+        if d.maneuver_reserve && d.maneuver_reserve_rebuild && op.commit != HELD && !op.reserve.is_empty() {
+            let need = op.reserve.len();
+            let mut new: Vec<u32> = Vec::new();
+            while new.len() < need && let Some(f) = fresh.pop() { new.push(f); }
+            let from_fix = op.phase == ASSAULT || op.phase == PAUSE;
+            while from_fix && new.len() < need && op.fix.len() > REBUILD_FIX_KEEP {
+                let far = op.fix.iter().filter_map(|f| c.groups.get(f).filter(|_| loose.contains(f)))
+                    .max_by(|a, b| m.zone.dist(a.lat, a.lon).total_cmp(&m.zone.dist(b.lat, b.lon)).then(b.id.cmp(&a.id))).map(|x| x.id);
+                let Some(f) = far else { break };
+                op.fix.retain(|x| *x != f);
+                op.power0 = (op.power0 - c.groups[&f].power).max(0.0);
+                new.push(f);
+            }
+            if new.is_empty() {
+                if !ext.rebuild_none { th.decisions.push((Level::Operational, msg("ai.reserve_rebuild_none", &[&m.name]))); }
+                ext.rebuild_none = true;
+            } else {
+                ext.rebuild_none = false;
+                ext.spent.push((std::mem::take(&mut op.reserve), op.commit, op.commit_to));
+                op.commit = HELD;
+                op.commit_to = 0;
+                let gs: Vec<&Group> = new.iter().filter_map(|f| c.groups.get(f)).collect();
+                if let Some((rla, rlo)) = centre(&gs) {
+                    let (dr, br) = distance_bearing(m.zone.lat, m.zone.lon, rla, rlo);
+                    op.reserve_point = Some(move_by(m.zone.lat, m.zone.lon, br, dr.min(m.zone.radius + d.maneuver_reserve_km * 1000.0)));
+                }
+                op.reserve = new;
+                let at = op.reserve_point.map_or(0.0, |(la, lo)| m.zone.dist(la, lo));
+                th.decisions.push((Level::Operational, msg("ai.reserve_rebuilt", &[&names(c.groups, &op.reserve), &m.name, &km(at)])));
+            }
+        }
+        // The other formations new to the plan join the fixing group.
+        op.fix.extend(fresh);
+        // Breaches, the zones already plugged by a reserve aside.
+        let plugged: Vec<u32> = ext.plugs.values().copied().chain(ext.spent.iter().filter(|x| x.1 == COMMIT_PLUG).map(|x| x.2)).collect();
+        let breach = if d.maneuver_reserve { breach(c, &self.sizes, &self.withdrawn, &plugged) } else { None };
         let g = |f: &u32| c.groups.get(f).filter(|_| loose.contains(f));
         let around = Zone { radius: m.zone.radius + 20_000.0, ..m.zone };
         let theirs_m = c.sit.forces(&around).1;
@@ -392,8 +501,60 @@ impl ManeuverAi {
                     },
                 }
             }
+            // Registry 26.35 (b): the reserves committed before keep their commitment.
+            for (fs, commit, to) in &ext.spent {
+                for f in fs {
+                    let Some(gr) = g(f) else { continue };
+                    if *commit == COMMIT_PLUG { let s = sector(*to); out.push((format!("plug:{to}:{f}"), MissionKind::GroundDefend { zone: Zone { radius: s.zone.radius.min(3_000.0), ..s.zone } }, gr.units.clone())); }
+                    else { out.push((format!("exp:{to}:{f}"), toward(sector(*to), gr), gr.units.clone())); }
+                }
+            }
         }
+        out.extend(plug_missions(c, &self.ext.plugs));
         out
+    }
+
+    /// Registry 26.35 (c), 26.44: no ground operation (`why`: main effort not ground, attack
+    /// deferred or called off). The doctrine's share of the free formations `loose` (the farthest
+    /// from the main effort) is held as a reserve where it stands, and committed to plug a breach
+    /// of a defended zone; the formations sent stay there. Returns their missions.
+    pub fn standby(&mut self, c: &Ctx, loose: &[u32], reserve: usize, why: &str, th: &mut Thought) -> Vec<(String, MissionKind, Vec<UnitId>)> {
+        self.op = None;
+        let d = &c.tu.d;
+        if !(d.maneuver_reserve && d.maneuver_reserve_standby) {
+            self.ext.standby_on = false;
+            self.ext.standby.clear();
+            if !d.maneuver_reserve { self.ext.plugs.clear(); }
+            self.ext.plugs.retain(|f, _| c.groups.contains_key(f));
+            return plug_missions(c, &self.ext.plugs);
+        }
+        self.ext.spent.clear();
+        self.ext.rebuild_none = false;
+        self.ext.plugs.retain(|f, _| c.groups.contains_key(f));
+        let free: Vec<u32> = loose.iter().copied().filter(|f| !self.ext.plugs.contains_key(f)).collect();
+        self.ext.standby.retain(|f| free.contains(f));
+        let pick = |n: usize, held: &[u32]| -> Vec<u32> { free.iter().rev().copied().filter(|f| !held.contains(f)).take(n.saturating_sub(held.len())).collect() };
+        if !self.ext.standby_on {
+            self.ext.standby_on = true;
+            let new = pick(reserve, &[]);
+            self.ext.standby = new;
+            if !self.ext.standby.is_empty() { th.decisions.push((Level::Operational, msg("ai.reserve_standby", &[&names(c.groups, &self.ext.standby), &why]))); }
+        }
+        let plugged: Vec<u32> = self.ext.plugs.values().copied().collect();
+        if !self.ext.standby.is_empty() && let Some((obj, reason)) = breach(c, &self.sizes, &self.withdrawn, &plugged) {
+            let s = c.sectors.iter().find(|s| s.objective == obj).map_or(String::new(), |s| s.name.clone());
+            th.decisions.push((Level::Operational, msg("ai.reserve_plug", &[&names(c.groups, &self.ext.standby), &s, &reason])));
+            for f in std::mem::take(&mut self.ext.standby) { self.ext.plugs.insert(f, obj); }
+            if d.maneuver_reserve_rebuild {
+                let free: Vec<u32> = free.iter().copied().filter(|f| !self.ext.plugs.contains_key(f)).collect();
+                let new: Vec<u32> = free.iter().rev().copied().take(reserve).collect();
+                if !new.is_empty() {
+                    self.ext.standby = new;
+                    th.decisions.push((Level::Operational, msg("ai.reserve_standby", &[&names(c.groups, &self.ext.standby), &"~ai.standby.rebuilt"])));
+                }
+            }
+        }
+        plug_missions(c, &self.ext.plugs)
     }
 
     /// A new operation on `m`: the split of the formations, the flank and the reserve's position.
@@ -414,7 +575,7 @@ impl ManeuverAi {
             th.decisions.push((Level::Operational, msg("ai.flank_pincer", &[&m.name, &format!("{:.0}", brgs.iter().flat_map(|a| brgs.iter().map(move |b| angle(*a, *b))).fold(0.0, f64::max) / PI * 180.0)])));
         } else if m.offensive && d.maneuver_outflank && committed.len() >= 2 && let Some((sla, slo)) = centre(&gs(&committed)) {
             match flank_point(c, m, (sla, slo)) {
-                Some(((wla, wlo), side, el, er)) => {
+                Some(((wla, wlo), side, el, er, why)) => {
                     let (_, b) = distance_bearing(sla, slo, m.zone.lat, m.zone.lon);
                     let lateral = |f: &u32| { let x = &c.groups[f]; let (dc, bc) = distance_bearing(sla, slo, x.lat, x.lon); dc * sin(bc - b) };
                     let mut order: Vec<(f64, u32)> = committed.iter().map(|f| (f64::from(side) * lateral(f), *f)).collect();
@@ -429,6 +590,12 @@ impl ManeuverAi {
                     op.side = side;
                     th.decisions.push((Level::Operational, msg("ai.flank", &[&m.name, &if side < 0 { "~ai.side.left" } else { "~ai.side.right" }, &km(m.zone.dist(wla, wlo)),
                         &f1(el), &f1(er), &names(c.groups, &op.flank), &names(c.groups, &op.fix)])));
+                    // Registry 26.35 (e): why this flank when the picture shows both alike.
+                    match why {
+                        FlankWhy::Going(gl, gr) => th.decisions.push((Level::Operational, msg("ai.flank_going", &[&m.name, &if side < 0 { "~ai.side.left" } else { "~ai.side.right" }, &f2(gl), &f2(gr)]))),
+                        FlankWhy::Default => th.decisions.push((Level::Operational, msg("ai.flank_default", &[&m.name]))),
+                        FlankWhy::Enemy => {}
+                    }
                 }
                 None => th.decisions.push((Level::Operational, msg("ai.flank_none", &[&m.name]))),
             }
@@ -450,29 +617,40 @@ impl ManeuverAi {
         op
     }
 
-    /// The first defended land zone of the phase (highest value) with a breach, and why.
-    fn breach(&self, c: &Ctx) -> Option<(u32, String)> {
-        let mut def: Vec<&Sector> = c.sectors.iter().filter(|s| !s.offensive && s.domains & LAND != 0).collect();
-        def.sort_by(|a, b| b.value.total_cmp(&a.value).then(a.objective.cmp(&b.objective)));
-        let alive: BTreeMap<u32, usize> = c.view.formations().into_iter().map(|(f, _, us)| (f, us.len())).collect();
-        for s in def {
-            if enemy_near(c.sit, s.zone.lat, s.zone.lon, s.zone.radius).0 > 0.0 { return Some((s.objective, "~ai.breach.penetration".into())); }
-            // Point 27.18: a threat before the breach: recent enemy land forces at the edge of the
-            // zone stronger than the side's land forces in it.
-            let theirs = enemy_near(c.sit, s.zone.lat, s.zone.lon, s.zone.radius + THREAT_MARGIN).0;
-            if theirs > 0.0 && theirs > THREAT_RATIO * own_near(c.sit, s.zone.lat, s.zone.lon, s.zone.radius) { return Some((s.objective, "~ai.breach.threat".into())); }
-            for (f, _) in c.garrison.iter().filter(|(_, o)| **o == s.objective) {
-                let size = self.sizes.get(f).copied().unwrap_or(0);
-                // A unit planned alone (point 27.23) is in no formation of the side.
-                let now = alive.get(f).copied().or_else(|| c.groups.get(f).map(|g| g.units.len())).unwrap_or(0);
-                if size > 0 && (now as f64) <= (1.0 - BREACH_LOSS) * size as f64 { return Some((s.objective, "~ai.breach.losses".into())); }
-                let fell = self.withdrawn.contains_key(f) || c.tasks.get(&format!("def:{}:{f}", s.objective)).and_then(|id| c.missions.get(id))
-                    .is_some_and(|x| x.state == MissionState::Active && matches!(x.kind, MissionKind::GroundDelay { .. }) && x.legs.values().any(|l| l.stage == 3));
-                if fell { return Some((s.objective, "~ai.breach.fallback".into())); }
-            }
+}
+
+/// The first defended land zone of the phase (highest value) with a breach, and why; the zones
+/// `plugged` already have their reserve. `sizes`, `withdrawn`: of the manoeuvre's state.
+fn breach(c: &Ctx, sizes: &BTreeMap<u32, usize>, withdrawn: &BTreeMap<u32, Withdrawal>, plugged: &[u32]) -> Option<(u32, String)> {
+    let mut def: Vec<&Sector> = c.sectors.iter().filter(|s| !s.offensive && s.domains & LAND != 0 && !plugged.contains(&s.objective)).collect();
+    def.sort_by(|a, b| b.value.total_cmp(&a.value).then(a.objective.cmp(&b.objective)));
+    let alive: BTreeMap<u32, usize> = c.view.formations().into_iter().map(|(f, _, us)| (f, us.len())).collect();
+    for s in def {
+        if enemy_near(c.sit, s.zone.lat, s.zone.lon, s.zone.radius).0 > 0.0 { return Some((s.objective, "~ai.breach.penetration".into())); }
+        // Point 27.18: a threat before the breach: recent enemy land forces at the edge of the
+        // zone stronger than the side's land forces in it.
+        let theirs = enemy_near(c.sit, s.zone.lat, s.zone.lon, s.zone.radius + THREAT_MARGIN).0;
+        if theirs > 0.0 && theirs > THREAT_RATIO * own_near(c.sit, s.zone.lat, s.zone.lon, s.zone.radius) { return Some((s.objective, "~ai.breach.threat".into())); }
+        for (f, _) in c.garrison.iter().filter(|(_, o)| **o == s.objective) {
+            let size = sizes.get(f).copied().unwrap_or(0);
+            // A unit planned alone (point 27.23) is in no formation of the side.
+            let now = alive.get(f).copied().or_else(|| c.groups.get(f).map(|g| g.units.len())).unwrap_or(0);
+            if size > 0 && (now as f64) <= (1.0 - BREACH_LOSS) * size as f64 { return Some((s.objective, "~ai.breach.losses".into())); }
+            let fell = withdrawn.contains_key(f) || c.tasks.get(&format!("def:{}:{f}", s.objective)).and_then(|id| c.missions.get(id))
+                .is_some_and(|x| x.state == MissionState::Active && matches!(x.kind, MissionKind::GroundDelay { .. }) && x.legs.values().any(|l| l.stage == 3));
+            if fell { return Some((s.objective, "~ai.breach.fallback".into())); }
         }
-        None
     }
+    None
+}
+
+/// Missions of the formations holding a breach outside an operation.
+fn plug_missions(c: &Ctx, plugs: &BTreeMap<u32, u32>) -> Vec<(String, MissionKind, Vec<UnitId>)> {
+    plugs.iter().filter_map(|(f, o)| {
+        let g = c.groups.get(f)?;
+        let s = c.sectors.iter().find(|s| s.objective == *o)?;
+        Some((format!("plug:{o}:{f}"), MissionKind::GroundDefend { zone: Zone { radius: s.zone.radius.min(3_000.0), ..s.zone } }, g.units.clone()))
+    }).collect()
 }
 
 /// Whether a point is at sea or on a lake: water on the land cover map, or no cover known and a
@@ -482,10 +660,33 @@ fn sea(view: &SideView, p: (f64, f64)) -> bool {
     match view.cover(p.0, p.1) { Cover::Water => true, Cover::Unknown => view.water_depth(p.0, p.1).is_some(), _ => false }
 }
 
+/// Why a flank was chosen: the weaker enemy, the better going (left, right) when the enemy is
+/// alike, by default (right).
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum FlankWhy { Enemy, Going(f64, f64), Default }
+
+/// Samples of the land cover along each leg of a flank's way (registry 26.35 (e), H).
+const GOING_SAMPLES: usize = 8;
+
+/// Mean share of the road speed kept off road (tracked) along s → w → objective, from the land
+/// cover (1 where unknown). Roads are not looked at (H).
+fn going(view: &SideView, s: (f64, f64), w: (f64, f64), o: (f64, f64)) -> f64 {
+    let mut sum = 0.0;
+    for (a, b) in [(s, w), (w, o)] {
+        for k in 0..GOING_SAMPLES {
+            let f = (k as f64 + 0.5) / GOING_SAMPLES as f64;
+            sum += view.cover(a.0 + f * (b.0 - a.0), a.1 + f * (b.1 - a.1)).factor(true);
+        }
+    }
+    sum / (2 * GOING_SAMPLES) as f64
+}
+
 /// The flank waypoint for an attack on `m` from `s`: (point, side, enemy on the left, enemy on the
-/// right), the side with the weaker enemy of the picture (right when alike); none at sea or when
-/// the force is already at the objective.
-fn flank_point(c: &Ctx, m: &Sector, s: (f64, f64)) -> Option<((f64, f64), i8, f64, f64)> {
+/// right, why), the side with the weaker enemy of the picture; when alike, the better going if
+/// the doctrine asks for it, else the right; none at sea or when the force is already at the
+/// objective.
+#[allow(clippy::type_complexity)]
+fn flank_point(c: &Ctx, m: &Sector, s: (f64, f64)) -> Option<((f64, f64), i8, f64, f64, FlankWhy)> {
     let (l, b) = distance_bearing(s.0, s.1, m.zone.lat, m.zone.lon);
     if l <= m.zone.radius + 1_000.0 { return None; }
     let lat_d = m.zone.radius + c.tu.d.maneuver_flank_km * 1000.0;
@@ -501,5 +702,19 @@ fn flank_point(c: &Ctx, m: &Sector, s: (f64, f64)) -> Option<((f64, f64), i8, f6
         opts.push((e, side, w));
     }
     opts.sort_by(|a, b| a.0.total_cmp(&b.0).then(b.1.cmp(&a.1)));
-    opts.first().map(|(_, side, w)| (*w, *side, enemy[0], enemy[1]))
+    let tie = opts.len() == 2 && opts[0].0 == opts[1].0;
+    if tie && c.tu.d.maneuver_flank_terrain {
+        let o = (m.zone.lat, m.zone.lon);
+        let gl = going(c.view, s, opts.iter().find(|x| x.1 < 0).expect("two sides").2, o);
+        let gr = going(c.view, s, opts.iter().find(|x| x.1 > 0).expect("two sides").2, o);
+        // Alike within 5 % (H): right, by default.
+        if (gl - gr).abs() > 0.05 * gl.max(gr) {
+            let side: i8 = if gl > gr { -1 } else { 1 };
+            let w = opts.iter().find(|x| x.1 == side).expect("two sides").2;
+            return Some((w, side, enemy[0], enemy[1], FlankWhy::Going(gl, gr)));
+        }
+        return opts.first().map(|(_, side, w)| (*w, *side, enemy[0], enemy[1], FlankWhy::Default));
+    }
+    let why = if tie { FlankWhy::Default } else { FlankWhy::Enemy };
+    opts.first().map(|(_, side, w)| (*w, *side, enemy[0], enemy[1], why))
 }

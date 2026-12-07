@@ -21,7 +21,7 @@ const CLASS_KEYS = ['cls.detected', 'cls.classified', 'cls.identified'];
 const SENSOR_KEYS = ['sensor.radar', 'sensor.esm', 'sensor.visual', 'sensor.ir', 'sensor.sonar_passive', 'sensor.sonar_active'];
 const DOMAIN_KEYS = { 1: 'dom.air', 2: 'dom.surface', 4: 'dom.subsurface', 8: 'dom.ground' };
 const cls = (c) => (CLASS_KEYS[c] ? t(CLASS_KEYS[c]) : '');
-const side = (n) => t(n === 1 ? 'side.red' : 'side.blue');
+const side = (n) => t(n === 1 ? 'side.red' : n >= 2 ? 'side.neutral' : 'side.blue');
 const n0 = (x) => fmtNum(x, 0);
 
 function report(what, e) { console.error(what, e); diagLog('error', `${what}: ${(e && (e.stack || e.message)) || e}`); document.title = `STORM · ${t('ui.error')} ${what}`; }
@@ -74,7 +74,7 @@ function usePoll(cmd, args, ms) {
 
 // ---- Engagement journal ---------------------------------------------------------------------
 // Lot P9.6: the journal filtered by what happened, the player's losses pinned at the top.
-const LOG_FILTERS = { all: null, losses: ['perte'], hits: ['touche', 'avarie', 'perte'], fire: ['tir', 'guidage', 'leurre', 'rate', 'refus', 'perdu'], space: ['espace'], geo: ['geopolitique', 'cyber'] };
+const LOG_FILTERS = { all: null, losses: ['perte'], hits: ['touche', 'avarie', 'perte'], fire: ['tir', 'guidage', 'leurre', 'rate', 'refus', 'perdu'], space: ['espace'], geo: ['geopolitique', 'cyber'], auto: ['auto'] };
 /** Lot P9.6: repeated messages folded into one line (same kind and wording, the miss distance
  *  and hit chance aside, less than two minutes apart): "×4" and the first and last times. */
 function foldLines(lines) {
@@ -87,10 +87,11 @@ function foldLines(lines) {
   }
   return out;
 }
-/** Point 27.62: a click on a journal line goes to what it names: the player's unit (the longest
- *  of its units' names found in the text: selected and centred), else the contact « C12 » (centred
- *  where its track is). */
-function journalGo(text) {
+/** Point 27.62: a click on a journal line goes to what it names: registry 26.42: the unit the line
+ *  carries (selected and centred); else the player's unit (the longest of its units' names found
+ *  in the text), else the contact « C12 » (centred where its track is). */
+function journalGo(text, unit) {
+  if (unit != null && ST.meta.has(unit)) { selectUnits([unit]); centre([unit]); return; }
   let best = null;
   for (const [id, m] of ST.meta) if (m.side === 0 && m.name && m.name.length > (best ? best[1].length : 2) && text.includes(m.name)) best = [id, m.name];
   if (best) { selectUnits([best[0]]); centre([best[0]]); return; }
@@ -112,8 +113,8 @@ function Journal() {
     <div class="tools"><span class="seg">${Object.keys(LOG_FILTERS).map((k) => html`<button class=${filter === k ? 'on' : ''} onClick=${() => setFilter(k)}>${t(`log.filter.${k}`)}</button>`)}</span>
       <label><input type="checkbox" checked=${mine} onChange=${(e) => setMine(e.target.checked)} /> ${t('log.mine')}</label>
       <label><input type="checkbox" checked=${fold} onChange=${(e) => setFold(e.target.checked)} /> ${t('log.fold')}</label></div>
-    ${pinned.length ? html`<div class="pinned">${pinned.map((l) => html`<div class=${`l ${l.kind} own`} onClick=${() => journalGo(l.text)}><span>${fmtClock(l.tick)}</span> ${l.text}</div>`)}</div>` : ''}
-    ${shown.length ? shown.slice().reverse().map((l) => html`<div class=${`l ${l.kind}${l.own ? ' own' : ''}`} title=${t('log.click_tip')} onClick=${() => journalGo(l.text)}><span>${l.n > 1 ? `${fmtClock(l.first)} → ${fmtClock(l.tick)}` : fmtClock(l.tick)}</span> ${l.text}${l.n > 1 ? html` <b class="times">×${l.n}</b>` : ''}</div>`)
+    ${pinned.length ? html`<div class="pinned">${pinned.map((l) => html`<div class=${`l ${l.kind} own`} onClick=${() => journalGo(l.text, l.unit)}><span>${fmtClock(l.tick)}</span> ${l.text}</div>`)}</div>` : ''}
+    ${shown.length ? shown.slice().reverse().map((l) => html`<div class=${`l ${l.kind}${l.own ? ' own' : ''}`} title=${t('log.click_tip')} onClick=${() => journalGo(l.text, l.unit)}><span>${l.n > 1 ? `${fmtClock(l.first)} → ${fmtClock(l.tick)}` : fmtClock(l.tick)}</span> ${l.text}${l.n > 1 ? html` <b class="times">×${l.n}</b>` : ''}</div>`)
       : html`<div class="empty">${t('log.none')}</div>`}</div>`;
 }
 
@@ -143,7 +144,7 @@ function Contacts() {
   const focus = (c) => tauri.event.emit('focus', { lon: c.lon, lat: c.lat });
   const cols = [
     { key: 'contact', label: t('col.number'), sort: (c) => c.contact, cell: (c) => `C${c.contact}` },
-    { key: 'type', label: t('col.type'), cell: (c) => c.platform || (c.cls > 0 && c.domain ? (DOMAIN_KEYS[c.domain] ? t(DOMAIN_KEYS[c.domain]) : '?') : t('contact.unknown')) },
+    { key: 'type', label: t('col.type'), cell: (c) => (c.platform || (c.cls > 0 && c.domain ? (DOMAIN_KEYS[c.domain] ? t(DOMAIN_KEYS[c.domain]) : '?') : t('contact.unknown'))) + (c.neutral ? ` (${t('side.neutral')})` : '') },
     { key: 'cls', label: t('col.class'), sort: (c) => -c.cls, cell: (c) => cls(c.cls) },
     { key: 'kin', label: t('col.speed_heading'), cell: (c) => (c.passive || c.spd < 0.5 ? '—' : `${fmtSpd(c.spd, c.domain === 8)} · ${String(Math.round(c.hdg) % 360).padStart(3, '0')}°`) },
     { key: 'error', label: t('col.error'), sort: (c) => c.error, cell: (c) => (c.passive ? t('contact.bearing_only') : fmtDist(c.error)) },
@@ -410,9 +411,12 @@ function AirLogEdit({ m }) {
  *  insert, delete) and back to the plan the engine generates. */
 const FP_THROTTLE = ['loiter', 'cruise', 'mil', 'ab'];
 let FP_EDITING = null;
-function FlightPlanEdit({ m }) {
+function FlightPlanEdit({ m, all }) {
   const p = m.fplan;
   const [msg, setMsg] = useState('');
+  // Lot M31d (point 26.24 b): tanker missions a refuelling point may name.
+  const tankers = (all || []).filter((x) => x.kind === 'mk.tanker' && (x.state === 'active' || x.state === 'waiting'));
+  const [tk, setTk] = useState(null);
   const [editing, setEditing] = useState(FP_EDITING);
   useEffect(() => {
     if (!tauri) return undefined;
@@ -429,7 +433,7 @@ function FlightPlanEdit({ m }) {
     <tbody>${p.wps.map((w, i) => {
       const last = w.kind === 'return';
       const dis = !p.editable || last;
-      return html`<tr class=${w.movable ? 'mv' : ''}><td>${i}</td><td>${t(`fp.k.${w.kind}`)}</td>
+      return html`<tr class=${w.movable ? 'mv' : ''}><td>${i}</td><td>${t(`fp.k.${w.kind}`)}${w.tanker ? html`<br /><small>${w.tanker[1]}</small>` : ''}</td>
         <td class="pos">${w.lat != null ? `${w.lat.toFixed(2)} ${w.lon.toFixed(2)}` : '—'}</td>
         <td>${last ? '—' : html`<input type="number" min="0" max="25000" step="100" disabled=${dis} placeholder=${t('fp.keep')} value=${w.alt == null ? '' : Math.round(w.alt)}
           onChange=${(e) => setLeg(w, i, e.target.value === '' ? null : Number(e.target.value), (w.speed || 0) * KT)} />`}</td>
@@ -440,9 +444,25 @@ function FlightPlanEdit({ m }) {
         <td class="leg">${w.leg_km != null && !last ? `${Math.round(w.leg_km)} km · ${fmtLate(Math.round((w.leg_s || 0) * 100))}` : '—'}</td></tr>`;
     })}</tbody></table>
     <div class="row"><span class="hint">${t('fp.total', fmtLate(Math.round(total * 100)))}</span></div>
+    ${p.timing ? (() => {
+      // Lot M31d (point 26.24 a): the time on target the edits keep, or by how much it moved.
+      const [planned, ref] = p.timing, shift = planned - ref;
+      return Math.abs(shift) <= 30
+        ? html`<div class="row"><span class="hint">${t('fp.timing_ok', fmtLate(Math.round(ref * 100)))}</span></div>`
+        : html`<div class="row"><span class="warn">${t('fp.timing_off', `${shift > 0 ? '+' : '−'}${fmtLate(Math.round(Math.abs(shift) * 100))}`, fmtLate(Math.round(planned * 100)), fmtLate(Math.round(ref * 100)))}</span></div>`;
+    })() : ''}
     ${p.editable ? html`<div class="row"><span class="seg"><button class=${on ? 'on' : ''} onClick=${toggle}>${t(on ? 'fp.edit_stop' : 'fp.edit_map')}</button>
       <button disabled=${!p.custom} onClick=${() => send({ op: 'reset' })}>${t('fp.reset')}</button></span></div>
-      <div class="row"><span class="hint">${t(on ? 'fp.edit_hint' : 'fp.hint')}</span></div>` : html`<div class="row"><span class="hint">${t('fp.escort')}</span></div>`}
+      <div class="row"><span class="hint">${t(on ? 'fp.edit_hint' : 'fp.hint')} ${t('fp.timing_hint')}</span></div>
+      ${p.refuel_at != null ? html`<div class="row">${tankers.length
+        ? html`<span class="cut"><button onClick=${() => send({ op: 'refuel', at: p.refuel_at, tanker: tk ?? tankers[0].id })}>${t('fp.refuel_add')}</button></span>
+          <span class="k">${t('fp.refuel_on')}</span><select value=${tk ?? tankers[0].id} onChange=${(e) => setTk(Number(e.target.value))}>${tankers.map((x) => html`<option value=${x.id}>${x.name}</option>`)}</select>`
+        : html`<span class="hint">${t('fp.refuel_none')}</span>`}</div>
+        ${tankers.length ? html`<div class="row"><span class="hint">${t('fp.refuel_hint')}</span></div>` : ''}` : ''}`
+    : html`<div class="row"><span class="hint">${t('fp.escort')}</span></div>`}
+    ${m.escort_jam != null ? html`<div class="row"><label title=${t('fp.escort_jam_hint')}><input type="checkbox" checked=${m.escort_jam}
+        onChange=${(e) => invoke('sim_escort_jam', { seq: 0, id: m.id, on: e.target.checked }).then(() => setMsg(t('fp.applied', m.name))).catch((x) => setMsg(String(x)))} /> ${t('fp.escort_jam')}</label></div>
+      <div class="row"><span class="hint">${t('fp.escort_jam_hint')}</span></div>` : ''}
     ${msg ? html`<div class="row"><span class="hint">${msg}</span></div>` : ''}</div>`;
 }
 
@@ -646,7 +666,7 @@ function Missions() {
           ${live(m) && m.strike && sel.some((id) => (v.launchers || []).includes(id)) ? html`<div class="row"><span class="hint">${t('sp.sel_launchers', sel.filter((id) => (v.launchers || []).includes(id)).length)}</span></div>` : ''}
           ${live(m) && m.plan && (m.strike || AIR_MK.test(m.kind)) ? html`<${StrikePlanEdit} key=${`sp${m.id}`} m=${m} v=${v} />` : ''}
           ${live(m) && m.airlog ? html`<${AirLogEdit} key=${`al${m.id}`} m=${m} />` : ''}
-          ${live(m) && m.fplan ? html`<${FlightPlanEdit} key=${`fp${m.id}`} m=${m} />` : ''}
+          ${live(m) && m.fplan ? html`<${FlightPlanEdit} key=${`fp${m.id}`} m=${m} all=${v.missions} />` : ''}
           ${live(m) ? html`<${LinkEdit} key=${`lk${m.id}`} m=${m} all=${v.missions} groups=${v.groups} />` : ''}
         </div>` : ''}</div>`)
       : html`<div class="empty">${t('mission.none')}</div>`}
@@ -740,6 +760,15 @@ function Doctrine() {
       <select value=${['inherit', 'on', 'off'][c]} onChange=${(e) => setSub(e.target.value)}>
         <option value="inherit">${t('tac.default_on')}</option><option value="on">${t('tac.on')}</option><option value="off">${t('tac.off')}</option></select></label>`;
   };
+  // Lot M31d (point 26.22): shoot and scoot of the side's artillery (default: off); a unit's own
+  // setting (unit card) wins.
+  const setScoot = (on) => invoke('sim_shoot_scoot', { seq: 0, scope: 'side', id: 0, on }).catch((e) => report('doctrine', e));
+  const scootrow = () => {
+    const c = v.shoot_scoot || 0;
+    return html`<label class=${c ? 'own' : ''} title=${t('art.scoot_hint')}><span>${t('art.scoot')}</span>
+      <select value=${['inherit', 'on', 'off'][c]} onChange=${(e) => setScoot(e.target.value)}>
+        <option value="inherit">${t('al.default_off')}</option><option value="on">${t('tac.on')}</option><option value="off">${t('tac.off')}</option></select></label>`;
+  };
   // Point 26.12: air logistics of the side (default: loadout and refuelling on, relief off); a
   // mission's own setting (Missions window) wins.
   const setAl = (option, on) => invoke('sim_air_logistics', { seq: 0, scope: 'side', id: 0, option, on }).catch((e) => report('doctrine', e));
@@ -766,6 +795,8 @@ function Doctrine() {
     <div class="ddom">${AIR_TACTICS.map(tacrow)}</div>
     <div class="lab sect">${t('sub.title')}</div>
     <div class="ddom">${subrow()}</div>
+    <div class="lab sect">${t('art.title')}</div>
+    <div class="ddom">${scootrow()}</div>
     <div class="lab sect">${t('al.title')}</div>
     <div class="note">${t('al.note')}</div>
     <div class="ddom">${AIR_LOG.map(alrow)}</div>
@@ -977,9 +1008,14 @@ function CounterSpace({ v }) {
     ${v.destroyed.length ? html`<div class="warn">${t('cs.destroyed', v.destroyed.join(', '))}</div>` : ''}</div>`;
 }
 
+/** Registry 26.44: region of the passes chosen in the Space window (read by its poll). */
+const SP_REGION = { i: null };
 function SatsTab() {
   useTick(2000);
-  const v = usePoll('sim_space', () => ({ god: ST.ui.ares, families: [], tracks: false, selected: null }), 2000);
+  // Registry 26.44: the passes over a region of the theatre (an objective's zone) or its reference point.
+  const [region, setRegionS] = useState(SP_REGION.i);
+  const setRegion = (i) => { SP_REGION.i = i; setRegionS(i); };
+  const v = usePoll('sim_space', () => ({ god: ST.ui.ares, families: [], tracks: false, selected: null, region: SP_REGION.i }), 2000);
   const [fams, setFams] = useState(spFams());
   const [sideF, setSideF] = useState('all');
   const [open, setOpen] = useState(false);
@@ -1026,6 +1062,9 @@ function SatsTab() {
     <div class="tools"><span class="seg">${SP_FAMS.map((f) => html`<button class=${fams.includes(f) ? 'on' : ''} onClick=${() => toggle(f)}>${t(`space.fam.${f}`)}</button>`)}</span>
       <span class="seg">${[['all', 'space.side_all'], ['0', 'side.blue'], ['1', 'side.red']].map(([k, l]) => html`<button class=${sideF === k ? 'on' : ''} onClick=${() => setSideF(k)}>${t(l)}</button>`)}</span>
       <label title=${t('space.onmap_tip')}><input type="checkbox" checked=${onMap} onChange=${(e) => setMapOnly(e.target.checked)} /> ${t('space.onmap')}</label>
+      ${v.regions && v.regions.length ? html`<label title=${t('space.region_tip')}>${t('space.region')} <select onChange=${(e) => setRegion(e.target.value === '' ? null : Number(e.target.value))}>
+        <option value="" selected=${region == null}>${t('space.region_theatre')}</option>
+        ${v.regions.map((r, i) => html`<option value=${i} selected=${region === i}>${r.name}</option>`)}</select></label>` : ''}
       <button class="mini" onClick=${help}>?</button></div>
     ${up ? html`<div class="warn">${t('space.upcoming', up)}</div>` : ''}
     <${CounterSpace} v=${v} />
@@ -1104,7 +1143,7 @@ function Briefing() {
 
 const DEB_TABS = [['result', 'deb.result'], ['losses', 'deb.losses'], ['chrono', 'deb.chrono'], ['ai', 'deb.ai']];
 function Debrief() {
-  const v = usePoll('sim_debrief', () => ({}), 5000);
+  const v = usePoll('sim_debrief', () => ({ god: ST.ui.ares }), 5000);
   const l = usePoll('sim_losses', () => ({}), 5000);
   const [tab, setTab] = useState('result');
   const [lvl, setLvl] = useState('all');
@@ -1125,21 +1164,24 @@ function Debrief() {
     const verdictText = e.winner == null ? t('end.verdict.draw') : t(e.decisive ? 'end.verdict.decisive' : 'end.verdict.win', sideName(e.winner));
     const planned = e.at != null ? t(e.safety ? 'end.planned_safety' : 'end.planned', fmtClock(e.at), fmtSpan(e.at)) : t('end.planned_none');
     const rules = e.rules.map(([k, val]) => t(k, k === 'end.rule.objectives' ? t(`end.rule.side_${val}`) : fmtNum(Number(val), Number(val) % 1 ? 1 : 0)));
-    const verdict = e.ended != null ? null : (v.objectives.length ? (b > r ? 'deb.blue_ahead' : b < r ? 'deb.red_ahead' : 'deb.even') : 'deb.no_score');
+    // Point 27.26: before the end without Ares mode, the enemy's side stays hidden (no verdict).
+    const verdict = e.ended != null || v.hidden ? null : (v.objectives.length ? (b > r ? 'deb.blue_ahead' : b < r ? 'deb.red_ahead' : 'deb.even') : 'deb.no_score');
+    const foeSum = (label, val, u) => (v.hidden ? html`<div class="sum foe"><span>${side(1)} · ${label}</span><b>—</b><small>${t('deb.foe_hidden')}</small></div>`
+      : html`<div class="sum foe"><span>${side(1)} · ${label}</span><b>${val}</b><small>${t('deb.alive', u[1], u[0])}</small></div>`);
     body = html`${e.ended != null
         ? html`<div class="endbox"><b>${t('end.title')}</b> · ${fmtClock(e.ended)} · ${e.side != null ? t(e.reason, sideName(e.side)) : t(e.reason)}<div class="vd">${verdictText}</div></div>`
         : html`<p class="small">${planned}${rules.length ? ` · ${t('end.rules')} ${rules.join(' ; ')}` : ''}</p>`}
       ${v.objectives.length ? html`<div class="sums">
         <div class="sum own"><span>${side(0)} · ${t('deb.score')}</span><b>${fmtNum(b)}</b><small>${t('deb.alive', v.units[0][1], v.units[0][0])}</small></div>
-        <div class="sum foe"><span>${side(1)} · ${t('deb.score')}</span><b>${fmtNum(r)}</b><small>${t('deb.alive', v.units[1][1], v.units[1][0])}</small></div></div>`
+        ${foeSum(t('deb.score'), fmtNum(r), v.units[1])}</div>`
       : html`<div class="sums">
         <div class="sum own"><span>${side(0)} · ${t('deb.loss_share')}</span><b>${lossPct(v.units[0])} %</b><small>${t('deb.alive', v.units[0][1], v.units[0][0])}</small></div>
-        <div class="sum foe"><span>${side(1)} · ${t('deb.loss_share')}</span><b>${lossPct(v.units[1])} %</b><small>${t('deb.alive', v.units[1][1], v.units[1][0])}</small></div></div>
+        ${foeSum(t('deb.loss_share'), `${lossPct(v.units[1])} %`, v.units[1])}</div>
         <p class="small">${t('deb.by_losses')}</p>`}
       ${verdict ? html`<p class="verdict">${t(verdict)}</p>` : null}
       ${e.political ? html`<p class="small">${t('deb.political', n0(e.political[0]), n0(e.political[1]))}</p>` : null}
       <div class="lab sect">${t('deb.obj_side', side(0))}</div>${objRows(0)}
-      <div class="lab sect">${t('deb.obj_side', side(1))}</div>${objRows(1)}`;
+      <div class="lab sect">${t('deb.obj_side', side(1))}</div>${v.hidden ? html`<div class="empty">${t('deb.foe_hidden')}</div>` : objRows(1)}`;
   } else if (tab === 'losses') {
     body = l ? html`<div class="sums">
         <div class="sum own"><span>${t('loss.received')}</span><b>${l.own_lost}</b><small>${t('loss.destroyed_n', l.own_lost)} · ${t('loss.damaged_n', l.own_damaged)}</small></div>
@@ -1157,12 +1199,12 @@ function Debrief() {
     const ds = v.ai.filter((d) => lvl === 'all' || d.level === lvl);
     body = html`<div class="tools"><span class="seg">${[['all', 'deb.lvl_all'], ['theatre', 'deb.lvl_theatre'], ['operational', 'deb.lvl_operational'], ['tactical', 'deb.lvl_tactical']]
         .map(([k, lab]) => html`<button class=${lvl === k ? 'on' : ''} onClick=${() => setLvl(k)}>${t(lab)}</button>`)}</span></div>
-      ${ds.length ? ds.map((d) => html`<div class=${`l ${d.level}`}><span>${fmtClock(d.tick)} ${side(d.side)}</span> ${d.text}</div>`) : html`<div class="empty">${t('deb.no_ai')}</div>`}`;
+      ${ds.length ? ds.map((d) => html`<div class=${`l ${d.level}`}><span>${fmtClock(d.tick)} ${side(d.side)}</span> ${d.text}</div>`) : html`<div class="empty">${t(v.hidden ? 'deb.ai_hidden' : 'deb.no_ai')}</div>`}`;
   }
   return html`<div class="pane" id="debrief"><div class="hd"><b>${t('panel.debrief')}</b><span>${v.title} · ${t('deb.elapsed', fmtSpan(v.tick))}</span></div>
     <div class="tools"><span class="seg">${DEB_TABS.map(([k, lab]) => html`<button class=${tab === k ? 'on' : ''} onClick=${() => setTab(k)}>${t(lab)}</button>`)}</span></div>
     <div class="debody">${body}</div>
-    <div class="foot">${t(tab === 'losses' ? 'deb.note_losses' : 'deb.note')}</div></div>`;
+    <div class="foot">${t(tab === 'losses' ? 'deb.note_losses' : v.hidden ? 'deb.hidden_note' : 'deb.note')}</div></div>`;
 }
 
 // ---- Plan of the missions (point 7.17, read only) -----------------------------------------------
@@ -1308,6 +1350,14 @@ function Plan() {
       }
       if (f.depart >= t0 && f.depart <= t1) out.push(html`<line class="pl-dep" x1=${x(f.depart)} x2=${x(f.depart)} y1=${yy - 6} y2=${yy + 6} />`);
     });
+    // Lot M31d (point 26.24 b): refuellings planned in the flight plans (square, dashed): this
+    // mission's on its first lane, a tanker mission's receivers to come on its first tanker's lane.
+    for (const pr of [...(m.planned_rdv || []).map((x) => ({ ...x, tip: t('pl.rdv_planned', x.name, x.tanker_name, fmtHm(x.at)) })),
+      ...(m.planned_in || []).map((x) => ({ ...x, tip: t('pl.rdv_planned_in', x.name, fmtHm(x.at)) }))]) {
+      if (pr.at == null || pr.at < t0 || pr.at > t1) continue;
+      const yy = lane(0);
+      out.push(html`<g class="pl-rdvp"><title>${pr.tip}</title><rect x=${x(pr.at) - 4} y=${yy - 4} width="8" height="8" /></g>`);
+    }
     if (m.launches.length) {
       const yy = lane(tankers.length || m.flights.length);
       lab.push(html`<text class="pl-lane" x=${PL_LABEL - 8} y=${yy + 4} text-anchor="end">${t('pl.launchers')} · ${new Set(m.launches.map((l) => l.unit)).size}</text>`);
@@ -1337,7 +1387,7 @@ function Plan() {
     return html`<path class="pl-chain" marker-end="url(#plArrow)" d=${`M${xa} ${ya} C${xa + 30} ${mid} ${xb - 30} ${mid} ${xb} ${yb}`}><title>${a.m.name} → ${r.m.name} (${t(`link.on.${r.m.after_on}`)})</title></path>`;
   });
   const drawn = rows.map(rowSvg);
-  const legend = [['pl-lg wait', 'pl.waiting'], ['pl-lg ground', 'pl.lg.ground'], ['pl-lg transit', 'pl.lg.transit'], ['pl-lg tot', 'pl.lg.tot'], ['pl-lg back', 'pl.lg.back'], ['pl-lg station', 'pl.lg.station'], ['pl-lg rdv', 'pl.lg.rdv'], ['pl-lg fire', 'pl.lg.fire'], ['pl-lg chain', 'pl.lg.chain'], ['pl-lg late', 'pl.lg.late'], ['pl-lg conflict', 'pl.lg.conflict']];
+  const legend = [['pl-lg wait', 'pl.waiting'], ['pl-lg ground', 'pl.lg.ground'], ['pl-lg transit', 'pl.lg.transit'], ['pl-lg tot', 'pl.lg.tot'], ['pl-lg back', 'pl.lg.back'], ['pl-lg station', 'pl.lg.station'], ['pl-lg rdv', 'pl.lg.rdv'], ['pl-lg rdvp', 'pl.lg.rdv_plan'], ['pl-lg fire', 'pl.lg.fire'], ['pl-lg chain', 'pl.lg.chain'], ['pl-lg late', 'pl.lg.late'], ['pl-lg conflict', 'pl.lg.conflict']];
   return html`<div class="pane" id="plan" ref=${box}>
     <div class="hd"><b>${t('panel.plan')}</b><span>${ST.ui.ares ? t('pl.ares') : t('pl.own')} · ${fmtDtg(now)}</span></div>
     <div class="tools"><span class="lab">${t('pl.span')}</span><span class="seg">${PL_SPANS.map((s) => html`<button class=${span === s ? 'on' : ''} onClick=${() => setSpan(s)}>${s} h</button>`)}</span>
@@ -1365,6 +1415,8 @@ function Plan() {
       ${v.conflicts.length ? v.conflicts.map((c) => html`<div class="plc">${t('pl.conflict', c.name, mname(c.a), mname(c.b), fmtHm(c.from), fmtHm(c.to))}</div>`) : html`<div class="hint">${t('pl.no_conflict')}</div>`}
       ${(() => { const rv = v.missions.flatMap((m) => (m.rendezvous || []).map((r) => ({ ...r, m: m.name }))); return html`<div class="lab">${t('pl.rdv_title')}</div>
         ${rv.length ? rv.map((r) => html`<div class="plc rdv">${t(r.contact ? 'pl.rdv_contact' : 'pl.rdv_go', r.name, r.mission || '—', fmtHm(r.since), fmtHm(r.meet))} · ${r.tanker_name} (${r.m})</div>`) : html`<div class="hint">${t('pl.rdv_none')}</div>`}`; })()}
+      ${(() => { const pv = v.missions.flatMap((m) => m.planned_rdv || []); return pv.length ? html`<div class="lab">${t('pl.rdv_planned_title')}</div>
+        ${pv.map((r) => html`<div class="plc rdv">${t('pl.rdv_planned', r.name, r.tanker_name, fmtHm(r.at))}</div>`)}` : ''; })()}
     </div></div>`;
 }
 
@@ -1854,7 +1906,12 @@ function Editor() {
   const [trialProf, setTrialProf] = useState(() => OPTS.read('ed_trial_ai_prof', 'prudent'));
   // Lot ED4: the assistant of a new scenario.
   const [wizard, setWizard] = useState(false);
+  // Registry 15.10: scenario templates of the editor's templates folder.
+  const [tpls, setTpls] = useState([]);
+  const refreshTpls = () => invoke('editor_template_list').then(setTpls).catch(() => setTpls([]));
+  useEffect(() => { refreshTpls(); }, []);
   const d = doc ? doc.data : null;
+  const fromTemplate = (id) => invoke('editor_template_open', { id }).then((x) => { delete EDAI_STASH[0]; delete EDAI_STASH[1]; setDoc(x); setDirty(true); setCheck(null); setOpen(null); setMsg(t('ed.from_template', x.file)); edHistReset(); setSel(new Set()); histTick((n) => n + 1); }).catch((e) => setMsg(`${t('ui.error')} ${e}`));
   const load = (id) => invoke('editor_open', { id: id || null }).then((x) => { delete EDAI_STASH[0]; delete EDAI_STASH[1]; setDoc(x); setDirty(false); setCheck(null); setOpen(null); setMsg(''); edHistReset(); setSel(new Set()); histTick((n) => n + 1); }).catch((e) => setMsg(`${t('ui.error')} ${e}`));
   // Every change of the data is kept for undo (lot ED2).
   const edit = (fn) => setDoc((x) => { const c = structuredClone(x); if (fn(c.data, x.data) === false) return x; edHistPush(x.data); return c; });
@@ -2474,6 +2531,7 @@ function Editor() {
           ${sel('ed.kind', m.kind, MIS_KINDS.map((k) => [k, t(`ed.mis_${k}`)]), (v) => change((x) => { x.mission[i].kind = v; }))}
           ${m.kind === 'ravitaillement' ? resupplyRows(m, i) : m.kind !== 'escorte' ? zoneBtns(`mission:${i}:zone`, m.zone) : sel('ed.lead', m.lead || '', [['', '—'], ...others], (v) => change((x) => { x.mission[i].lead = v; }))}
           ${m.kind !== 'escorte' && m.kind !== 'ravitaillement' ? radius(circleOf(m.zone), (v) => change((x) => { x.mission[i].zone.radius_km = v || 1; })) : null}
+          ${m.kind === 'escorte' ? html`<label class="ck" title=${t('fp.escort_jam_hint')}><input type="checkbox" checked=${!!m.escort_jam} onChange=${(e) => change((x) => { if (e.target.checked) x.mission[i].escort_jam = true; else delete x.mission[i].escort_jam; })} /> ${t('fp.escort_jam')}</label>` : null}
           ${MIS_AIR.includes(m.kind) ? nbr('ed.alt', m.alt, (v) => change((x) => { x.mission[i].alt = v; }), 100) : null}
           ${m.kind === 'frappe' ? html`<span class="f wide" title=${t('ed.strike_domains_hint')}><span>${t('ed.domains')}</span><span class="row">${DOMS.map((k) => html`<label class="ck"><input type="checkbox" checked=${(m.domains || []).includes(k)} onChange=${(e) => change((x) => { const l = new Set(x.mission[i].domains || []); if (e.target.checked) l.add(k); else l.delete(k); x.mission[i].domains = [...l]; })} />${t(`ed.dom_${k}`)}</label>`)}</span></span>` : null}
           ${MIS_AIR.includes(m.kind) || m.kind === 'reconnaissance' || (m.waypoints || []).length ? edWaypoints(m, i, change, pick) : null}
@@ -2556,6 +2614,7 @@ function Editor() {
       <p class="note">${scen ? t('home.folder', scen.folder) : ''}</p>
       <div class="tools"><button onClick=${() => invoke('editor_check', { data: d }).then(setCheck).catch((e) => setMsg(`${t('ui.error')} ${e}`))}>${t('ed.check')}</button>
         <button class="prim" onClick=${() => invoke('editor_save', { data: d, file: doc.file }).then((r) => { setDoc((x) => ({ ...x, id: r.id, file: r.file })); setCheck(r.check); setDirty(false); setMsg(t('ed.saved', r.file)); invoke('sim_scenarios').then(setScen).catch(() => {}); }).catch((e) => setMsg(`${t('ui.error')} ${e}`))}>${t('ed.save')}</button>
+        <button title=${t('ed.save_template_hint')} onClick=${() => invoke('editor_template_save', { data: d, file: doc.file.replace(/\.toml$/i, '') + '-modele.toml' }).then((r) => { setCheck(r.check); setMsg(t('ed.template_saved', r.file)); refreshTpls(); }).catch((e) => setMsg(`${t('ui.error')} ${e}`))}>${t('ed.save_template')}</button>
         <button disabled=${!doc.id || dirty || (check && !check.ok)} onClick=${() => tauri.event.emitTo('main', 'editor_test', doc.id).catch(() => {})}>${t('ed.test')}</button></div>
       ${check ? html`<p class=${check.ok ? 'ok' : 'bad'}>${check.ok ? t('ed.check_ok', check.units) : check.message}</p>` : null}
       ${check && check.homeless && check.homeless.length ? html`<p class="bad">${t('ed.homeless', check.homeless.join(', '))}</p>` : null}
@@ -2564,7 +2623,9 @@ function Editor() {
       <div class="tools"><button onClick=${() => { load(null); setWizard(true); }}>${t('wiz.open')}</button><button onClick=${() => load(null)}>${t('ed.new_blank')}</button>
         <select onChange=${(e) => { if (e.target.value) load(e.target.value); e.target.value = ''; }}><option value="">${t('ed.open_choose')}</option>
           ${scen ? scen.entries.filter((e) => e.builtin).map((e) => html`<option value=${e.id}>${t('ed.copy_of', e.summary ? e.summary.name : e.id)}</option>`) : null}
-          ${files.map((e) => html`<option value=${e.id}>${e.file}</option>`)}</select></div>
+          ${files.map((e) => html`<option value=${e.id}>${e.file}</option>`)}</select>
+        <select title=${t('ed.new_from_template_hint')} onChange=${(e) => { if (e.target.value) fromTemplate(e.target.value); e.target.value = ''; }}><option value="">${tpls.length ? t('ed.new_from_template') : t('ed.no_template')}</option>
+          ${tpls.map((x) => html`<option value=${x.id} title=${x.description}>${x.name} (${x.file})</option>`)}</select></div>
       <${EdSections} d=${d} change=${change} />`;
   }
   // Lot ED3: live checks (the editor's own, then the engine's), a badge per tab, the list on demand.
@@ -3040,8 +3101,9 @@ async function satCard(el, i) {
 
 /** Point 27.62: card of an air base, readable during the simulation: installations in action
  *  (runways, fuel tanks, ammunition depots, shelters and hangars), munition stock, aircraft based
- *  there (on the ground, in a shelter, in the air, lost), each one selectable. The engine keeps no
- *  fuel stock: refuelling works while a fuel tank of the base is in action (or the base has none). */
+ *  there (on the ground, in a shelter, in the air, lost), each one selectable. Registry 26.42: the
+ *  fuel stock of a base with a stock (kg, full loads of its aircraft), consumed by refuelling while
+ *  a fuel tank is in action; a carrier's flight deck has its card too (from the ship's card). */
 async function baseCard(el, i) {
   const list = await invoke('sim_bases', { god: !!ST.ui.ares });
   const b = list.find((x) => x.index === i);
@@ -3058,6 +3120,9 @@ async function baseCard(el, i) {
   row(t('base.shelters'), inst(b.shelters));
   const stock = b.stock.length ? `<ul class="sensors weapons">${b.stock.map((x) => `<li class="on">${esc(x.name)} <i>${n0(x.count)}</i></li>`).join('')}</ul>` : esc(t('base.no_stock'));
   row(t('base.stock'), stock);
+  row(t('base.fuel_stock'), b.fuel_kg == null ? esc(t('base.fuel_stock_none'))
+    : `<span class="${b.fuel_loads != null && b.fuel_loads < 1 ? 'warn' : ''}">${n0(b.fuel_kg)} kg${b.fuel_loads != null ? ` · ${esc(t('base.fuel_loads', fmtNum(b.fuel_loads, 1)))}` : ''}</span>`);
+  if (b.ship != null) row(t('base.ship'), `<button class="mini" data-selunit="${b.ship}">${esc(t('btn.select'))}</button>`);
   const order = { air: 0, ground: 1, shelter: 2, lost: 3 };
   const ac = b.aircraft.slice().sort((x, y) => order[x.state] - order[y.state] || x.name.localeCompare(y.name));
   const count = (k) => ac.filter((x) => x.state === k).length;
@@ -3147,6 +3212,11 @@ async function refreshCard() {
     row(t('col.type'), `${dbLink(u.category, u.platform_key)}${u.nations ? ' · ' + esc(u.nations) : ''}`);
     // Point 7.7: a unit given to the AI (delegation, allies).
     if (u.ai_cmd) row(t('deleg.card'), `<span class="warn">${esc(t('deleg.card_value'))}</span>`);
+    // Registry 26.42: a ship with a flight deck opens the card of its embarked air base.
+    if (u.kind === 'sea') {
+      const deck = (await invoke('sim_bases', { god: !!ST.ui.ares }).catch(() => [])).find((x) => x.ship === id);
+      if (deck) row(t('base.deck'), `<button class="mini" data-selbase="${deck.index}">${esc(t('base.open'))}</button> <i>${esc(t('base.ac_count', deck.aircraft.length))}${deck.fuel_kg != null ? ` · ${n0(deck.fuel_kg)} kg` : ''}</i>`);
+    }
     row(t('card.task'), esc(u.task));
     row(t('card.position'), `${fmtNum(u.lat, 3)}° N ${fmtNum(u.lon, 3)}° E`);
     if (u.kind === 'air') row(t('card.altitude'), `${fmtAlt(u.alt)} · FL${String(Math.max(0, Math.round(u.alt / 30.48))).padStart(3, '0')}${Math.abs(u.vs) > 1 ? ` · ${u.vs > 0 ? '↑' : '↓'} ${Math.round(Math.abs(u.vs) * 196.85)} ft/min` : ''}`);
@@ -3169,6 +3239,7 @@ async function refreshCard() {
     if (u.battery_max > 0) row(t('card.battery'), `${Math.round(100 * u.battery / u.battery_max)} % · ${fmtEnergy(u.battery, u.battery_max, false)} / ${fmtEnergy(u.battery_max)}`);
     // Lots M11-M12: fuel cargo, dipping sonar, minelaying.
     if (u.cargo_t != null) row(t('card.cargo'), `${n0(u.cargo_t)} t`);
+    if (u.stores != null) row(t('card.stores'), t('card.stores_n', u.stores));
     if (u.dipping != null) row(t('card.dipping'), t(u.dipping ? 'dip.lowered' : 'dip.raised'));
     if (u.laying != null) row(t('card.laying'), t('mines.count', u.laying));
     // Point 26.12: air logistics of an aircraft (refuelling, relief, reserve) and a tanker's offload.
@@ -3218,7 +3289,17 @@ async function refreshCard() {
       const opts = (code) => [['inherit', 'doc.inherit', 0], ['on', 'tac.on', 1], ['off', 'tac.off', 2]]
         .map(([k, l, c]) => `<option value="${k}" ${code === c ? 'selected' : ''}>${t(l)}</option>`).join('');
       roe += `<div class="lab">${t('sub.title')}</div><div class="domroe airtac"><label class="${u.sub_reflex_own ? 'own' : ''}" title="${esc(t('sub.reflex_hint'))}"><span>${t('sub.reflex')}</span><b>${t(u.sub_reflex ? 'tac.is_on' : 'tac.is_off')}</b>`
-        + `<select data-subreflex="1" aria-label="${t('sub.reflex')}">${opts(u.sub_reflex_own)}</select></label></div>`;
+        + `<select data-subreflex="1" aria-label="${t('sub.reflex')}">${opts(u.sub_reflex_own)}</select></label></div>`
+        // Point 27.8: off for this boat (a depth order switches it off): how to switch it back.
+        + (u.sub_reflex_own === 2 ? `<div class="small">${esc(t('sub.off_unit_hint'))}</div>` : '');
+    }
+    // Lot M31d (point 26.22): field or rocket artillery: set up or not, shoot and scoot (in force, own setting).
+    if (own && u.arty != null) {
+      const opts = (code) => [['inherit', 'doc.inherit', 0], ['on', 'tac.on', 1], ['off', 'tac.off', 2]]
+        .map(([k, l, c]) => `<option value="${k}" ${code === c ? 'selected' : ''}>${t(l)}</option>`).join('');
+      const st = u.arty === 'setup' && u.arty_until != null ? t('art.setup', fmtHm(u.arty_until)) : t(`art.${u.arty === 'ready' ? 'ready' : u.arty}`);
+      roe += `<div class="lab">${t('art.title')} · ${esc(st)}</div><div class="domroe airtac"><label class="${u.scoot_own ? 'own' : ''}" title="${esc(t('art.scoot_hint'))}"><span>${t('art.scoot')}</span><b>${t(u.scoot ? 'tac.is_on' : 'tac.is_off')}</b>`
+        + `<select data-scoot="1" aria-label="${t('art.scoot')}">${opts(u.scoot_own)}</select></label></div>`;
     }
     if (u.formation) row(t('card.formation'), `${esc(u.formation[1])} <button class="mini" data-selform="${u.formation[0]}">${t('btn.select')}</button>`);
     // Lot P9.3: the rest of the doctrine in force (mission, reflexes, automatic return).
@@ -3846,6 +3927,11 @@ function startCard() {
   });
   card.addEventListener('change', (ev) => {
     const r = ev.target;
+    if (r.matches('select[data-scoot]')) {
+      const id = ST.ui.selected[0];
+      if (id != null) invoke('sim_shoot_scoot', { seq: 0, scope: 'unit', id, on: r.value }).then(() => refreshCard()).catch((e) => report('tactics', e));
+      return;
+    }
     if (r.matches('select[data-subreflex]')) {
       const id = ST.ui.selected[0];
       if (id != null) invoke('sim_sub_reflex', { seq: 0, scope: 'unit', id, on: r.value }).then(() => refreshCard()).catch((e) => report('tactics', e));
@@ -3904,6 +3990,8 @@ function startCard() {
     if (gd) { ev.preventDefault(); groupDepth(Number(gd.dataset.gdepthp)); refreshCard(); return; }
     const su = b('button[data-selunit]');
     if (su) { const u = Number(su.dataset.selunit); selectUnits([u]); centre([u]); return; }
+    const sb = b('button[data-selbase]');
+    if (sb) { invoke('ui_select_base', { base: Number(sb.dataset.selbase) }).catch((err) => report('select', err)); return; }
     const sf = b('button[data-selform]');
     if (sf) {
       const fid = Number(sf.dataset.selform), fm = ST.formations.get(fid);

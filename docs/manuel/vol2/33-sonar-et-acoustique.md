@@ -106,7 +106,7 @@ L'antenne est toujours ramenée au-dessus du fond : dans 40 m d'eau, une antenne
 **IA** : l'IA suit les mêmes niveaux d'émission.
 **Journal** : aucune ligne.
 **Réverbération** (lot M30a) : l'écho est comparé au bruit **et** à la réverbération de la même impulsion sur le fond (fond à moins de 200 m) ou sur la surface : en mer peu profonde comme la Baltique, un sonar actif est limité par elle à longue distance, et une impulsion plus forte y gagne moins qu'en eau profonde.
-**Interception** (lot M30a) : les impulsions d'un sonar actif s'entendent bien plus loin que leur écho (perte sur un seul trajet) : tout sonar passif adverse à portée qui écoute la bande de l'impulsion (ou une bande voisine, avec 15 dB de perte) relève un gisement sur l'émetteur. Émettre au sonar actif, c'est se dévoiler.
+**Interception** (lot M30a) : les impulsions d'un sonar actif s'entendent bien plus loin que leur écho (perte sur un seul trajet) : tout sonar passif adverse à portée qui écoute la bande de l'impulsion (ou une bande voisine, avec 15 dB de perte) relève un gisement sur l'émetteur. Émettre au sonar actif, c'est se dévoiler. Il en va de même pour le sonar trempé d'un hélicoptère, tant qu'il est descendu (vol stationnaire bas) et émet : l'hélicoptère est alors relevé par l'impulsion de son transducteur, pas par son bruit (registre 26.44).
 **Limites** : un navire privé d'énergie éteint ses sonars actifs ; l'interception des impulsions d'un sonar trempé n'est pas modélisée.
 :::
 

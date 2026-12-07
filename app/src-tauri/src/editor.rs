@@ -303,6 +303,57 @@ pub fn editor_save(sim: tauri::State<'_, Sim>, data: serde_json::Value, file: St
     Ok(Saved { id: path.display().to_string(), file: name, check })
 }
 
+/// Registry 15.10: folder of the scenario templates (`modeles` in the scenarios folder: not
+/// listed among the scenarios to play).
+fn scenario_templates_dir() -> PathBuf { scenarios_dir().join("modeles") }
+
+/// Registry 15.10: saves the scenario as a template (flag `template` in `[scenario]`), in the
+/// templates folder. Returns its path.
+#[tauri::command(async)]
+pub fn editor_template_save(sim: tauri::State<'_, Sim>, mut data: serde_json::Value, file: String) -> Result<Saved, String> {
+    let mut name: String = file.trim().chars().map(|c| if c.is_alphanumeric() || c == '-' || c == '_' || c == '.' { c } else { '-' }).collect();
+    if name.is_empty() || name.starts_with('.') { return Err("invalid file name".into()); }
+    if !name.to_lowercase().ends_with(".toml") { name.push_str(".toml"); }
+    if let Some(h) = data.get_mut("scenario").and_then(|h| h.as_object_mut()) { h.insert("template".into(), serde_json::Value::Bool(true)); }
+    let (text, check) = checked(&sim, data)?;
+    let dir = scenario_templates_dir();
+    std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    let path = dir.join(&name);
+    std::fs::write(&path, format!("# STORM scenario template saved by the editor.\n\n{text}")).map_err(|e| format!("{}: {e}", path.display()))?;
+    Ok(Saved { id: path.display().to_string(), file: name, check })
+}
+
+/// Registry 15.10: a scenario template of the folder (id: its path).
+#[derive(serde::Serialize)]
+pub struct TemplateRow { id: String, file: String, name: String, description: String }
+
+/// Registry 15.10: the scenario templates of the folder, by file name (files that do not parse
+/// are left out).
+#[tauri::command(async)]
+pub fn editor_template_list() -> Result<Vec<TemplateRow>, String> {
+    let dir = scenario_templates_dir();
+    let Ok(rd) = std::fs::read_dir(&dir) else { return Ok(Vec::new()) };
+    let mut paths: Vec<PathBuf> = rd.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x.eq_ignore_ascii_case("toml"))).collect();
+    paths.sort();
+    Ok(paths.into_iter().filter_map(|p| {
+        let f = storm_scenario::file::parse(&std::fs::read_to_string(&p).ok()?).ok()?;
+        Some(TemplateRow { id: p.display().to_string(), file: p.file_name()?.to_string_lossy().into_owned(), name: f.scenario.name, description: f.scenario.description })
+    }).collect())
+}
+
+/// Registry 15.10: a new scenario from a template: its contents, unflagged, to be saved under a
+/// new file name (the template stays as it is).
+#[tauri::command(async)]
+pub fn editor_template_open(id: String) -> Result<EditorDoc, String> {
+    let p = PathBuf::from(&id);
+    if p.parent() != Some(scenario_templates_dir().as_path()) { return Err("template outside the templates folder".into()); }
+    let text = std::fs::read_to_string(&p).map_err(|e| format!("{id}: {e}"))?;
+    let mut f = storm_scenario::file::parse(&text)?;
+    f.scenario.template = false;
+    let stem = p.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "scenario".into());
+    Ok(EditorDoc { id: String::new(), file: format!("{stem}-scenario.toml"), data: serde_json::to_value(&f).map_err(|e| e.to_string())? })
+}
+
 /// Lot ED3: detection and weapon reach of a platform, for the range circles of the editor (km):
 /// the farthest sensor that locates (radar, sonar, sight, infrared; not the ESM, which only gives
 /// a bearing) and the farthest weapon (launchers, stores, direct fire; not the decoys).
@@ -515,7 +566,8 @@ fn trial(base: &storm_data::Base, data: serde_json::Value, minutes: Option<f64>,
     let name = |id: u32| l.names.get(&id).cloned().unwrap_or_else(|| format!("#{id}"));
     let start = e.units();
     let mut out = Trial::default();
-    for u in &start { out.units[u.side.min(1) as usize] += 1; }
+    // Point 26.33: the neutrals count on neither side.
+    for u in start.iter().filter(|u| !u.neutral()) { out.units[u.side as usize] += 1; }
     // Units sent somewhere at the start, to tell later which of them did not move.
     let moving: std::collections::BTreeSet<u32> = start.iter().filter(|u| matches!(u.task, Task::Goto { .. } | Task::Drive { .. }) && !matches!(u.motion, Motion::Air(_))).map(|u| u.id.0).collect();
     let mut tracks: std::collections::BTreeMap<u32, TrialTrack> = start.iter().map(|u| (u.id.0, TrialTrack { name: name(u.id.0), side: u.side, alive: u.alive, pts: vec![[u.lat / DEG, u.lon / DEG]] })).collect();
@@ -535,7 +587,7 @@ fn trial(base: &storm_data::Base, data: serde_json::Value, minutes: Option<f64>,
         }
     }
     out.minutes = e.tick().0 as f64 * TICK_S / 60.0;
-    for u in e.units() { if u.alive { out.alive[u.side.min(1) as usize] += 1; } }
+    for u in e.units() { if u.alive && !u.neutral() { out.alive[u.side as usize] += 1; } }
     for ev in e.engagements() {
         match ev {
             Event::Launch { shooter, .. } | Event::DirectShot { shooter, .. } => { if let Some(u) = e.unit(*shooter) { out.launches[u.side.min(1) as usize] += 1; } }

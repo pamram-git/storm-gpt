@@ -30,4 +30,4 @@ On Windows: `py tools\datasheet\build.py --dbs ..\storm-dbs --out ...`.
 | bench (units, compression) | `facts.toml`, by hand, from the reference machine |
 
 The texts are in `datasheet.html` and `datasheet-a4.html`; the screens of the application are in
-`assets/img/` (WebP, taken from the application at v0.0.118, English interface).
+`assets/img/` (WebP, taken from the application at v0.0.118, English interface; the night hero `tactical-night` at v0.0.191, 06/12/2026).

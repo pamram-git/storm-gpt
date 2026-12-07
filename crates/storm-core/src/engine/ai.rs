@@ -54,6 +54,10 @@ pub struct Thought {
     /// Point 25.3 (lot M22): channels the side declares through the minefields it lays, at the
     /// headquarters (no delay), before the orders are sent; a channel of another side is dropped.
     pub channels: Vec<super::navalops::Channel>,
+    /// Registry 26.35 (g): the side's ground missions given a new kind and zone in place (a
+    /// formation changing role keeps its mission), at the headquarters (no delay), after the
+    /// missions are defined: (mission id, new kind). A change refused is dropped.
+    pub retask: Vec<(u32, super::missions::MissionKind)>,
 }
 
 /// An AI commander for one side.
@@ -72,6 +76,20 @@ static FACTORY: OnceLock<Factory> = OnceLock::new();
 
 /// Installed once by the `storm-ai` crate, so that saves and replays rebuild their commanders.
 pub fn install(f: Factory) { let _ = FACTORY.set(f); }
+
+/// Registry 26.32: makes a new commander of a side from its settings (doctrine, profile,
+/// difficulty as `storm_ai` numbers them), for `Command::Delegate`.
+pub type Maker = fn(side: u8, cfg: [u8; 3]) -> Box<dyn Commander>;
+
+static MAKER: OnceLock<Maker> = OnceLock::new();
+
+/// Installed once by the `storm-ai` crate, with `install`.
+pub fn install_maker(f: Maker) { let _ = MAKER.set(f); }
+
+/// Registry 26.32: units given by `Command::DelegateUnit`, waiting for the `Command::Delegate`
+/// applied after them in the same tick (not saved: both are applied in one tick).
+#[derive(bevy_ecs::prelude::Resource, Clone, Debug, Default)]
+pub struct DelegationDraft(pub BTreeMap<u8, std::collections::BTreeSet<UnitId>>);
 
 /// Saved part of the AI: orders in transit, commanders' states, decision log (save format 9).
 #[derive(bevy_ecs::prelude::Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -202,11 +220,18 @@ impl<'a> SideView<'a> {
     fn covers(&self, u: &Unit) -> bool { self.e.world.resource::<AiScopes>().0.get(&self.side).is_none_or(|s| s.covers(u)) }
     /// Point 7.7: the commander commands only part of its side (delegation, allies).
     pub fn scoped(&self) -> bool { self.e.world.resource::<AiScopes>().0.contains_key(&self.side) }
+    /// Registry 26.32: the side's units alive that the commander does not command (kept by the
+    /// player, scoped commander only), in id order: friends it reckons with, never orders.
+    pub fn kept(&self) -> Vec<Unit> {
+        if !self.scoped() { return Vec::new(); }
+        self.e.index.values().filter_map(|&e| self.e.world.get::<Unit>(e)).filter(|u| u.side == self.side && u.alive && !self.covers(u)).copied().collect()
+    }
     /// Confirmed contacts of the side's picture, in contact order.
     pub fn contacts(&self) -> Vec<ContactView> {
         let pics = self.e.world.resource::<super::sense::Pictures>();
         let Some(p) = pics.0.get(&self.side) else { return Vec::new() };
-        p.confirmed().map(|t| ContactView {
+        // Point 26.33: the AI leaves the neutrals alone (they announce themselves, hypothesis H).
+        p.confirmed().filter(|t| !self.e.neutral_track(t)).map(|t| ContactView {
             contact: t.contact, lat: t.lat, lon: t.lon, alt: t.alt, hdg: t.hdg, spd: t.spd, error: t.error, class: t.class,
             domain: if t.domain != 0 { t.domain } else { t.sensed },
             platform: if t.class == super::sense::Class::Identified { self.e.unit(t.src).map(|u| u.platform) } else { None },
@@ -337,6 +362,10 @@ impl<'a> SideView<'a> {
         Some((v.iter().any(|j| j.on), v.iter().map(|j| j.range).fold(0.0, f64::max)))
     }
     /// Lot M30a (point 27.22): radar jammers of an own unit: whether one is on.
+    /// Lot M31d (point 26.10): whether an own unit's radar jammer is run by its escort mission.
+    pub fn escort_jamming(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.escort_jamming(id) }
+    /// Lot M31d (point 26.22): the side's own shoot-and-scoot setting (0 none, 1 on, 2 off).
+    pub fn shoot_scoot_code(&self) -> u8 { self.e.emplacement().sides.get(&self.side).copied().unwrap_or(0) }
     pub fn radar_jammer(&self, id: UnitId) -> Option<bool> {
         self.unit(id)?;
         let v = self.e.world.resource::<super::sense::Jammers>().0.get(&id)?;
@@ -416,7 +445,7 @@ impl<'a> SideView<'a> {
     pub fn geo_on(&self) -> bool { self.e.geopolitics_enabled() }
     /// Allowed level of the side and of the adversary.
     pub fn geo_allowed(&self) -> u8 { self.e.geopolitics().sides.get(self.side as usize).map_or(4, |s| s.allowed) }
-    pub fn geo_foe_allowed(&self) -> u8 { self.e.geopolitics().sides.get(1 - self.side.min(1) as usize).map_or(4, |s| s.allowed) }
+    pub fn geo_foe_allowed(&self) -> u8 { self.e.geopolitics().sides.get(usize::from(self.side == 0)).map_or(4, |s| s.allowed) }
     pub fn geo_request_pending(&self) -> bool { self.e.geopolitics().sides.get(self.side as usize).is_some_and(|s| s.request.is_some()) }
     /// Gauges (legitimacy, opinion, cohesion), their start, the legitimacy threshold.
     pub fn geo_gauges(&self) -> [f64; 3] { self.e.geopolitics().sides.get(self.side as usize).map_or([100.0; 3], |s| s.gauges) }
@@ -518,6 +547,12 @@ impl<'a> SideView<'a> {
     pub fn known_mines(&self) -> Vec<(u32, f64, f64)> {
         self.e.naval_ops().mines.values().filter(|m| m.side != self.side && m.known & (1 << self.side) != 0).map(|m| (m.id, m.lat, m.lon)).collect()
     }
+    /// Registry 26.18: whether a mine the side knows is a moored one (its case floats under the
+    /// surface: swept faster than hunted).
+    pub fn mine_moored(&self, mine: u32) -> bool {
+        self.e.naval_ops().mines.get(&mine).is_some_and(|m| m.side == self.side || m.known & (1 << self.side) != 0)
+            && self.e.mine_settings().moored.contains_key(&mine)
+    }
     /// Mines that fired at the side's ships since `since`: (tick, lat, lon of the burst). Lot
     /// M30a (point 27.13): the point of the burst (it was the ship's position when the AI looked,
     /// possibly kilometres on); the ship's position for a log saved before the bursts were logged.
@@ -569,6 +604,16 @@ impl<'a> SideView<'a> {
     }
     /// Fuel cargo of an own replenishment ship (kg left), lot M12.
     pub fn ras_cargo(&self, id: UnitId) -> Option<f64> { self.unit(id)?; self.e.naval_ops().cargo.get(&id).copied().filter(|c| *c > 0.0) }
+    /// Registry 26.18: whether an own ship carries munitions for the others.
+    pub fn ras_supply(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.logistics().freight.get(&id).is_some_and(|f| f.values().any(|n| *n > 0)) }
+    /// Registry 26.18: whether an own ship has an empty launcher of a weapon that the own supply
+    /// ship `tanker` carries.
+    pub fn ras_wants_stores(&self, id: UnitId, tanker: UnitId) -> bool {
+        if self.unit(id).is_none() || self.unit(tanker).is_none() { return false; }
+        let Some(f) = self.e.logistics().freight.get(&tanker) else { return false };
+        self.e.world.resource::<super::weapons::Arsenals>().0.get(&id).is_some_and(|a| a.launchers.iter()
+            .any(|l| l.capacity > 0 && l.ready == 0 && l.reserve == 0 && l.loading.is_none() && f.get(&l.weapon).is_some_and(|n| *n > 0)))
+    }
     /// Whether an own ship is replenishing (on its way or alongside).
     pub fn replenishing(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.naval_ops().ras.contains_key(&id) }
     /// Ships replenishing from an own tanker.
@@ -722,6 +767,18 @@ impl Engine {
 
     /// Point 7.7: the player takes a side back from its AI commander (its scope dropped; orders
     /// already on their way arrive; the missions it defined go on with their units).
+    /// Registry 26.32: `Command::Delegate` (see there). Refused without a maker installed.
+    pub(crate) fn delegate(&mut self, side: u8, on: bool, cfg: [u8; 3], domains: u8) -> bool {
+        let units = self.world.resource_mut::<DelegationDraft>().0.remove(&side).unwrap_or_default();
+        if !on { let had = self.commanders.iter().any(|c| c.side() == side); self.detach_commander(side); return had; }
+        if !self.commanders.iter().any(|c| c.side() == side) {
+            let Some(make) = MAKER.get() else { return false };
+            self.attach_commander(make(side, cfg));
+        }
+        self.set_ai_scope(side, (domains != 0 || !units.is_empty()).then(|| Scope { domains, units, missions: Default::default() }));
+        true
+    }
+
     pub fn detach_commander(&mut self, side: u8) {
         self.commanders.retain(|c| c.side() != side);
         self.world.resource_mut::<AiScopes>().0.remove(&side);
@@ -784,6 +841,9 @@ impl Engine {
             for c in th.channels {
                 if c.side == side { let _ = self.add_mine_channel(side, c.points, c.width, c.known); }
             }
+            for (id, kind) in th.retask {
+                if self.missions().get(&id).is_some_and(|m| m.side == side) && self.ai_mission(side, id) { let _ = self.retask_mission(id, kind); }
+            }
             for id in th.cancel {
                 if self.missions().get(&id).is_some_and(|m| m.side == side) && self.ai_mission(side, id) { self.cancel_mission(id); }
             }
@@ -817,6 +877,9 @@ impl Engine {
             Command::SetMissionLoadout { id, .. } | Command::EditFlightPlan { id, .. } => self.missions().get(&id).is_some_and(|m| m.side == side),
             // Point 26.14: the side's own depth reflex.
             Command::SetSubReflex { side: s, unit, .. } => s == side && unit.is_none_or(|id| self.unit(id).is_some_and(|u| u.side == side)),
+            // Lot M31d: the side's own shoot and scoot, and its escorts' jamming.
+            Command::SetShootScoot { side: s, unit, .. } => s == side && unit.is_none_or(|id| self.unit(id).is_some_and(|u| u.side == side)),
+            Command::SetEscortJam { id, .. } => self.missions().get(&id).is_some_and(|m| m.side == side),
             _ => self.unit(c.unit()).is_some_and(|u| u.side == side),
         };
         if !own { self.world.resource_mut::<AiData>().lost += 1; return; }
@@ -830,7 +893,8 @@ impl Engine {
                 Command::SetSideRoe { .. } | Command::SetLevelRoe { .. } | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. }
                 | Command::GeoDecision { .. } | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } => false,
                 Command::SetMissionLinks { id, .. } | Command::SetStrikePlan { id, .. } | Command::SetMissionLoadout { id, .. } | Command::EditFlightPlan { id, .. } => scope.missions.contains(&id),
-                Command::SetAirTactic { unit, .. } | Command::SetSubReflex { unit, .. } => unit.is_some_and(unit_ok),
+                Command::SetAirTactic { unit, .. } | Command::SetSubReflex { unit, .. } | Command::SetShootScoot { unit, .. } => unit.is_some_and(unit_ok),
+                Command::SetEscortJam { id, .. } => scope.missions.contains(&id),
                 Command::SetAirLogistics { mission, .. } => mission.is_some_and(|id| scope.missions.contains(&id)),
                 Command::AssignMission { unit, mission } => unit_ok(unit) && scope.missions.contains(&mission),
                 Command::SpaceRequest { .. } | Command::SetGroupTot { .. } => true,

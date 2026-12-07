@@ -7,7 +7,7 @@ This chapter brings together what makes a naval force last and what organises it
 A **tanker**, in STORM's sense, is any ship of your side that carries a **fuel cargo** (database value: the vessel's cargo bunkers). Its card shows “Fuel cargo: {0} t”.
 
 :::fiche Replenishment alongside
-**Trigger**: select the ships to be replenished, then right-click on the tanker: “Replenish {0} ship(s) alongside”. The notification confirms “{0} ship(s) will replenish from {1}”. Only the surface ships in the selection are sent.
+**Trigger**: select the ships to be replenished, then right-click on the tanker: “Replenish {0} ship(s) alongside”. The notification confirms “{0} ship(s) will replenish from {1}”. Only the surface ships in the selection are sent. The same order is offered on a supply ship carrying munitions only (registry 26.18); its card then shows “Munitions for others: {0} round(s)”.
 **What the unit does**:
 1. **Joining**: it aims for a station 60 m off the tanker's starboard beam (the second receiver to port; the next ones wait their turn in line 800 m astern, lot M30a). Far from the station (more than 1.5 km), or if the tanker is almost stopped (less than 2 kt), it steers straight for the station at full speed and slows down on approach. Near the station and with the tanker under way, it settles on the station line and matches its speed to the tanker's, more or less depending on whether it is ahead or astern.
 2. **Transfer**: as soon as it is within 120 m of the tanker and the tanker is making 15 kt at most, fuel passes at 70 kg/s (about 250 t/h, one replenishment station).
@@ -25,8 +25,9 @@ A **tanker**, in STORM's sense, is any ship of your side that carries a **fuel c
 Game values.
 **Setting**: radial menu on the tanker; the tanker itself keeps its orders (you can have it steam in a straight line at 12 kt during the transfer).
 **AI**: the AI replenishes its surface ships below 40 % fuel and keeps a tanker behind each patrol (3.6.2, 3.7).
+**Munitions** (registry 26.18): a supply ship may also carry munitions for the others (scenario: `supply = [{ weapon = "…", count = … }]` on the unit). Alongside, a surface receiver refills, launcher by launcher, those of a weapon the supply ship carries (compatible ships: same weapon), up to their capacity; one launcher's load crosses in one go every (mass of the rounds ÷ 8 kg/s) seconds (about 30 t/h, game value). A ship with no fuel to take replenishes munitions only; the replenishment ends when fuel and munitions are both done. Log: “{0} took {1} {2} from {3}”. The AI also sends alongside a ship with an empty launcher of a weapon a supply ship of its side carries.
 **Log**: “{0} took {1} t of fuel from {2}”.
-**Limits**: only fuel is transferred (no munitions or provisions); one station per side (two receivers at a time, the others waiting astern); no effect of sea state on the transfer. Replenishment stops if either ship is lost or if the receiving ship receives a movement order (including automatic torpedo evasion).
+**Limits**: no provisions, and mounts' reserves and magazines are not refilled (launchers only); one station per side (two receivers at a time, the others waiting astern); no effect of sea state on the transfer. Replenishment stops if either ship is lost or if the receiving ship receives a movement order (including automatic torpedo evasion).
 :::
 
 :::conseil
@@ -112,7 +113,7 @@ An aircraft carrier that has lost half its damage points closes its deck, even i
 
 ### 3.6.6 Limits
 
-- No replenishment of munitions at sea; no replenishment in port.
+- Munitions at sea: launchers only (not reserves or magazines); no replenishment in port.
 - No astern refuelling, nor refuelling by helicopter.
 - Patrols have neither an anti-submarine screen nor a zigzag.
 - Wind over the deck and the ship's heading during air operations are not modelled.

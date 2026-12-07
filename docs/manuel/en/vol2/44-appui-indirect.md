@@ -106,6 +106,16 @@ A **weapon-locating radar** (counter-battery radar) switched on sees shells, roc
 **Limits**: only ballistic missiles are seen; rockets, even guided, and shells are not. A launcher that moves after firing has left the point.
 :::
 
+:::fiche Setting up and "shoot and scoot"
+**Trigger**: any field artillery piece or rocket launcher (indirect-fire weapon reaching 100 km at most); "Shoot and scoot" option of the side or the unit.
+**What the unit does**: it does not fire on the move. After any move it sets up before firing: a salvo ordered meanwhile waits. A piece that has not moved since the start is set up. With "shoot and scoot", as soon as a fire mission is over (no salvo under way), or 2 min after its first round, the battery leaves its position for another 0.5 to 2 km away, in a direction turned away from its target, then sets up again. The enemy counter-battery radar locates it a few seconds after its first round (4.4.5): gone before the counter-fire arrives, it is no longer there.
+**Values**: setting up 1 min (self-propelled), 30 s (rocket launcher), 3 min planned for towed guns (not simulated yet); displacement 0.5 to 2 km; at most 2 min of fire from one position (game values). A rocket launcher is recognised by its launcher holding several rounds ready.
+**Setting**: Doctrine window › Artillery (side); unit card › Artillery (unit: inherit, on, off). Off by default.
+**AI**: the NATO doctrine switches "shoot and scoot" on, the Russian doctrine does not (massed fires from positions held).
+**Log**: "Battery {0}: shoot and scoot, moves to a new position ({1} km) after {2} s of fire."
+**Limits**: the move is cross-country, in a straight line; a move order of the player interrupts it; the attack order under way stays and resumes once the battery is set up again.
+:::
+
 ### 4.4.6 Defence against indirect fire
 
 **Unguided** shells and rockets are never intercepted: there is no counter-rocket, artillery and mortar defence. Guided indirect fire munitions, in particular ballistic missiles, can be engaged by surface-to-air defences like any missile (anti-missile systems fire on early warning before their radar sees the missile).
@@ -115,6 +125,5 @@ A **weapon-locating radar** (counter-battery radar) switched on sees shells, roc
 - No separate infantry mortars nor scheduled harassing or interdiction fire; no fire plan.
 - No forward observer nor adjustment of fire: each salvo is fired at the position the tactical picture gives the contact.
 - No special munitions (smoke, illumination, submunitions, mines, top-attack guided anti-tank munitions in indirect fire).
-- No emplacement nor set-up delay: a stationary piece fires as soon as it has a target and rounds ready.
-- No automatic displacement after firing (“shoot and scoot”): the piece stays where it fired.
+- Towed guns are not simulated: their setting-up time (3 min) is planned but not used yet.
 - Automatic indirect fire respects the authorised escalation level when geopolitics is active (9.0); an attack order does not.

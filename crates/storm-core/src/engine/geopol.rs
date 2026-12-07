@@ -79,7 +79,8 @@ pub fn decision_key(k: u8) -> &'static str { match k { 0 => "geo.statement", 1 =
 pub(crate) const GEO_PHASE: u64 = 650;
 /// Phase of the check of the acts, every second (ticks, modulo 100).
 pub(crate) const ACTS_PHASE: u64 = 65;
-/// Level a strike on a neutral country "needs": above every level.
+/// Level a strike on a neutral country, or on a unit of the neutral side (point 26.33), "needs":
+/// above every level.
 pub const NEUTRAL: u8 = 5;
 /// How long a unit that fired on a side may be fired back at in self-defence (s).
 pub const SELF_DEFENCE_S: f64 = 600.0;
@@ -567,7 +568,8 @@ impl Engine {
             let mut out = Vec::new();
             for (side, shooter, target, la, lo, tside) in acts {
                 let caps = Caps { g: &g, grid: grid.as_deref(), plans, st };
-                let need = caps.need(side, target, la, lo, t);
+                // Point 26.33: fire at a neutral unit counts as a strike on a neutral country.
+                let need = if tside.is_some_and(super::is_neutral) { NEUTRAL } else { caps.need(side, target, la, lo, t) };
                 // The shooter becomes an aggressor of the side it fired on.
                 if let Some(ts) = tside.filter(|x| *x < 2) { g.aggressors[ts as usize].insert(shooter, t); }
                 out.push((side, need, tside.map(|ts| (shooter, ts))));

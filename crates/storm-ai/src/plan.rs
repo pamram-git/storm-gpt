@@ -350,7 +350,7 @@ impl Staff {
         }).collect();
         let withdrawn = if maneuver {
             man.note(&groups);
-            man.withdrawals(view, sit, tu, &groups, th)
+            man.withdrawals(view, sit, tu, sectors, &groups, th)
         } else { BTreeMap::new() };
         for (fi, z) in &withdrawn {
             want.push((format!("wdr:{fi}"), MissionKind::GroundDefend { zone: *z }, groups[fi].units.clone(), groups[fi].units.len()));
@@ -377,6 +377,14 @@ impl Staff {
             }
         }
         loose.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+        // Registry 26.35 (c): formations holding a breach outside an operation stay there; the
+        // others (support formations aside) are the manoeuvre's.
+        let plugged = man.plugged();
+        let ids: Vec<u32> = loose.iter().map(|x| x.1).filter(|f| !groups[f].support && !plugged.contains(f)).collect();
+        let k = ids.len();
+        let man_reserve = if k >= 2 { ((k as f64) * tu.reserve).round().max(if tu.reserve >= 0.2 { 1.0 } else { 0.0 }) as usize } else { 0 };
+        let ctx = crate::maneuver::Ctx { view, sit, tu, sectors, groups: &groups, garrison: &garrison, missions: &missions, tasks: &self.tasks };
+        let mut standby: Option<&str> = None;
         if let Some(m) = main.filter(|m| m.domains & LAND != 0) {
             let n = loose.len();
             let reserve = if n >= 2 { ((n as f64) * tu.reserve).round().max(if tu.reserve >= 0.2 { 1.0 } else { 0.0 }) as usize } else { 0 };
@@ -393,11 +401,7 @@ impl Staff {
             if go && maneuver {
                 self.deferred.remove(&m.objective);
                 // Support formations stay where they are, out of the manoeuvre (and of its reserve).
-                let ids: Vec<u32> = loose.iter().map(|x| x.1).filter(|f| !groups[f].support).collect();
-                let k = ids.len();
-                let reserve = if k >= 2 { ((k as f64) * tu.reserve).round().max(if tu.reserve >= 0.2 { 1.0 } else { 0.0 }) as usize } else { 0 };
-                let ctx = crate::maneuver::Ctx { view, sit, tu, sectors, groups: &groups, garrison: &garrison, missions: &missions, tasks: &self.tasks };
-                for (key, kind, us) in man.ground(&ctx, m, &ids, reserve, th) { let n = us.len(); want.push((key, kind, us, n)); }
+                for (key, kind, us) in man.ground(&ctx, m, &ids, man_reserve, th) { let n = us.len(); want.push((key, kind, us, n)); }
             } else if go {
                 self.deferred.remove(&m.objective);
                 for (_, fi, us) in loose.iter().take(n - reserve) {
@@ -413,11 +417,20 @@ impl Staff {
                 man.end();
                 self.deferred.insert(m.objective);
                 th.decisions.push((Level::Operational, msg("ai.attack_aborted", &[&m.name, &format!("{ratio:.2}"), &format!("{need:.2}")])));
-            } else if self.deferred.insert(m.objective) {
-                th.decisions.push((Level::Operational, msg("ai.attack_deferred", &[&m.name, &format!("{ratio:.1}"), &format!("{:.1}", tu.attack_ratio)])));
+                standby = Some("~ai.standby.deferred");
+            } else {
+                if self.deferred.insert(m.objective) {
+                    th.decisions.push((Level::Operational, msg("ai.attack_deferred", &[&m.name, &format!("{ratio:.1}"), &format!("{:.1}", tu.attack_ratio)])));
+                }
+                standby = Some("~ai.standby.deferred");
             }
         } else {
             man.end();
+            standby = Some(if main.is_some() { "~ai.standby.not_ground" } else { "~ai.standby.no_effort" });
+        }
+        // Registry 26.35 (c), 26.44: a reserve held and breaches plugged without a ground operation.
+        if let Some(why) = standby.filter(|_| maneuver) {
+            for (key, kind, us) in man.standby(&ctx, &ids, man_reserve, why, th) { let n = us.len(); want.push((key, kind, us, n)); }
         }
 
         // ---- Air.
@@ -528,6 +541,26 @@ impl Staff {
         // (never unmanned, failed nor useless); one whose trigger can no longer fire is dead.
         let live = |m: &MissionRec| m.state == MissionState::Active || (m.state == MissionState::Waiting && view.link_can_fire(m.id));
         let keys: BTreeSet<String> = want.iter().map(|w| w.0.clone()).collect();
+        // Registry 26.35 (g): a ground mission no longer wanted under its key whose units are
+        // exactly those wanted for a new ground task (a formation changing role: fixing group to
+        // consolidation, main effort to the next objective, reserve committed) keeps its mission,
+        // given the new kind and zone in place, rather than being cancelled and replaced.
+        let ground = |k: &MissionKind| matches!(k, MissionKind::GroundAttack { .. } | MissionKind::GroundDefend { .. } | MissionKind::GroundDelay { .. });
+        let mut moved: BTreeSet<String> = BTreeSet::new();
+        let olds: Vec<(String, u32)> = self.tasks.iter().filter(|(k, _)| !keys.contains(*k)).map(|(k, v)| (k.clone(), *v)).collect();
+        for (k, mid) in olds {
+            let Some(m) = missions.get(&mid).copied().filter(|m| m.state == MissionState::Active && ground(&m.kind)) else { continue };
+            let units: BTreeSet<UnitId> = m.legs.keys().copied().filter(|u| own.contains_key(u)).collect();
+            if units.is_empty() { continue; }
+            let target = want.iter().find(|w| ground(&w.1) && !moved.contains(&w.0) && !w.2.is_empty() && w.2.iter().copied().collect::<BTreeSet<_>>() == units
+                && self.tasks.get(&w.0).and_then(|id| missions.get(id)).is_none_or(|x| !live(x)));
+            let Some((nk, kind, _, _)) = target else { continue };
+            th.retask.push((mid, *kind));
+            th.decisions.push((Level::Operational, msg("ai.mission_retasked", &[&m.name, &format!("~{}", kind.label())])));
+            moved.insert(nk.clone());
+            self.tasks.remove(&k);
+            self.tasks.insert(nk.clone(), mid);
+        }
         let stale: Vec<(String, u32)> = self.tasks.iter().filter(|(k, _)| !keys.contains(*k)).map(|(k, v)| (k.clone(), *v)).collect();
         for (k, mid) in stale {
             let active = missions.get(&mid).is_some_and(|m| live(m));

@@ -86,6 +86,35 @@ fn the_pings_of_an_active_sonar_are_heard_far_away() {
     assert!(f.picture(1).track_of(UnitId(1)).is_none(), "{:?}", f.picture(1));
 }
 
+/// Lot M31h (registry 26.44, rest): a helicopter hovering low with its dipping sonar lowered and
+/// pinging, 28 km from a submarine listening: the pings give it away; not pinging, it is not heard.
+fn dipper_and_listener(ping: bool) -> Engine {
+    let mut e = Engine::new(9);
+    e.set_ocean(std::sync::Arc::new(ShallowSea));
+    let heli = e.add_air_model(crate::flight::test_helicopter());
+    let mut dip = test_sensor(SensorKind::SonarActive, SURFACE | SUBSURFACE, 8_000.0, 5.0);
+    dip.sonar = Some(SonarPhys { di: 15.0, rd_passive: 6.0, rd_active: 12.0, sl_active: 220.0, bands: 0b0100, active_band: 2, depth: 20.0, self_noise: 40.0, hull: false });
+    let mut passive = test_sensor(SensorKind::SonarPassive, SURFACE | SUBSURFACE, 60_000.0, 5.0);
+    passive.sonar = Some(SonarPhys { di: 15.0, rd_passive: 10.0, rd_active: 0.0, sl_active: 0.0, bands: 0b0110, active_band: 0, depth: 0.0, self_noise: 40.0, hull: false });
+    let (a, p) = (e.add_sensor_model(dip), e.add_sensor_model(passive));
+    e.spawn(UnitSpec { id: UnitId(1), side: 0, platform: 0, lat: 55.0 * DEG, lon: 18.0 * DEG, alt: 15.0, hdg: 0.0, max_speed: 70.0,
+        motion: Motion::Air(heli), spd: 0.0, fuel: 2000.0, home: None }).unwrap();
+    e.fit_sensors(UnitId(1), vec![Fit { model: a, on: ping }]).unwrap();
+    sub_at(&mut e, 2, 1, 55.25, 25.0);
+    e.fit_sensors(UnitId(2), vec![Fit { model: p, on: true }]).unwrap();
+    e.run_until(Tick(100 * 120));
+    e
+}
+
+#[test]
+fn the_pings_of_a_dipping_sonar_are_heard_far_away() {
+    let e = dipper_and_listener(true);
+    assert!(super::navalops::dipping(&e.unit(UnitId(1)).unwrap()), "still lowered: {:?}", e.unit(UnitId(1)));
+    assert!(e.picture(1).track_of(UnitId(1)).is_some(), "{:?}", e.picture(1));
+    let f = dipper_and_listener(false);
+    assert!(f.picture(1).track_of(UnitId(1)).is_none(), "{:?}", f.picture(1));
+}
+
 /// Reverberation grows with the pulse and is stronger over a shallow floor.
 #[test]
 fn reverberation_is_stronger_in_shallow_water() {

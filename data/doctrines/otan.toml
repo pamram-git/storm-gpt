@@ -100,6 +100,11 @@ artillery_preparation = true
 artillery_prep_min = 10.0
 # Counter-battery on the enemy artillery located and identified (a priority of NATO fire support).
 artillery_counter_battery = true
+# Lot M31d (point 26.22, H to be validated by P): shoot and scoot. After each fire mission a battery
+# leaves its position for another 0.5 to 2 km away (survivability moves of the self-propelled
+# howitzers and rocket launchers under the threat of counter-battery radars, NATO practice with
+# M270/HIMARS, PzH 2000, CAESAR, Archer).
+artillery_shoot_scoot = true
 # Lot M25 (point 7.9, validated by P on 05/12/2026): an attack under way is kept while its force ratio
 # stays above this share of attack_ratio; an offensive is called off sooner (methodical).
 attack_hold_share = 0.6
@@ -124,3 +129,13 @@ maneuver_phase_losses = 0.3
 # force rather than be destroyed in place).
 maneuver_withdraw_ratio = 0.5
 maneuver_withdraw_km = 8.0
+# Registry 26.35 (H to be validated by P): a new reserve is formed once the first is committed; a
+# reserve is also held without a ground operation (main effort at sea or in the air, attack deferred)
+# to plug breaches; the withdrawal threshold follows the profile (cautious x1.4, aggressive x0.6) and
+# is multiplied by 0.7 in a defended zone (the defender holds); the flank is chosen by the going
+# when the picture shows both alike.
+maneuver_reserve_rebuild = true
+maneuver_reserve_standby = true
+maneuver_withdraw_profile = true
+maneuver_withdraw_defender = 0.7
+maneuver_flank_terrain = true

@@ -7,7 +7,7 @@ Ce chapitre réunit ce qui fait durer une force navale et ce qui l'organise : le
 Un **pétrolier**, au sens de STORM, est tout navire de votre camp qui porte une **cargaison de carburant** (donnée de la base : soutes de cargaison du bâtiment). Sa fiche affiche « Cargaison de carburant : {0} t ».
 
 :::fiche Ravitaillement à couple
-**Déclenchement** : sélectionnez les navires à ravitailler, puis clic droit sur le pétrolier : « Ravitailler {0} bâtiment(s) à couple ». La notification confirme « {0} bâtiment(s) vont se ravitailler sur {1} ». Seuls les navires de surface de la sélection sont envoyés.
+**Déclenchement** : sélectionnez les navires à ravitailler, puis clic droit sur le pétrolier : « Ravitailler {0} bâtiment(s) à couple ». La notification confirme « {0} bâtiment(s) vont se ravitailler sur {1} ». Seuls les navires de surface de la sélection sont envoyés. Le même ordre s'offre sur un ravitailleur qui ne porte que des munitions (registre 26.18) ; sa fiche affiche alors « Munitions à céder : {0} coup(s) ».
 **Ce que fait l'unité** :
 1. **Rejointe** : elle vise un poste à 60 m par le travers tribord du pétrolier (le deuxième receveur, bâbord ; les suivants attendent leur tour en file à 800 m sur l'arrière, lot M30a). Loin du poste (plus de 1,5 km), ou si le pétrolier est quasiment stoppé (moins de 2 kt), elle fait route droit sur le poste à pleine vitesse et ralentit à l'approche. Près du poste et le pétrolier faisant route, elle se cale sur la ligne du poste et règle sa vitesse sur celle du pétrolier, plus ou moins selon son avance ou son retard.
 2. **Transfert** : dès qu'elle est à moins de 120 m du pétrolier et que celui-ci file 15 kt au plus, le carburant passe à 70 kg/s (environ 250 t/h, un poste de ravitaillement).
@@ -25,8 +25,9 @@ Un **pétrolier**, au sens de STORM, est tout navire de votre camp qui porte une
 Valeurs de jeu.
 **Réglage** : menu radial sur le pétrolier ; le pétrolier, lui, garde ses ordres (vous pouvez le faire filer en ligne droite à 12 kt pendant le transfert).
 **IA** : l'IA ravitaille ses navires de surface sous 40 % de carburant et tient un pétrolier derrière chaque patrouille (3.6.2, 3.7).
+**Munitions** (registre 26.18) : un ravitailleur peut aussi porter des munitions pour les autres (scénario : `supply = [{ weapon = "…", count = … }]` sur l'unité). À couple, un receveur de surface remplit, lanceur par lanceur, ceux d'une arme que porte le ravitailleur (navires compatibles : même arme), jusqu'à leur capacité ; la charge d'un lanceur passe d'un coup toutes les (masse des coups ÷ 8 kg/s) secondes (environ 30 t/h, valeur de jeu). Un navire sans carburant à prendre se ravitaille alors en munitions seules ; le ravitaillement finit quand carburant et munitions sont faits. Journal : « {0} a reçu {1} {2} de {3} ». L'IA envoie aussi à couple un navire dont un lanceur est vide d'une arme portée par un ravitailleur du camp.
 **Journal** : « {0} a reçu {1} t de carburant de {2} ».
-**Limites** : seul le carburant passe (pas de munitions ni de vivres) ; un poste par bord (deux receveurs à la fois, les autres en attente sur l'arrière) ; pas d'effet de l'état de la mer sur le transfert. Le ravitaillement s'arrête si l'un des deux est perdu ou si le receveur reçoit un ordre de route (y compris l'esquive automatique d'une torpille).
+**Limites** : ni vivres ni réserves des affûts et soutes (seuls les lanceurs sont remplis) ; un poste par bord (deux receveurs à la fois, les autres en attente sur l'arrière) ; pas d'effet de l'état de la mer sur le transfert. Le ravitaillement s'arrête si l'un des deux est perdu ou si le receveur reçoit un ordre de route (y compris l'esquive automatique d'une torpille).
 :::
 
 :::conseil
@@ -112,7 +113,7 @@ Un porte-avions qui a perdu la moitié de ses points de dommage ferme son pont, 
 
 ### 3.6.6 Limites
 
-- Pas de ravitaillement en munitions à la mer ; pas de ravitaillement au port.
+- Munitions à la mer : lanceurs seulement (pas les réserves ni les soutes) ; pas de ravitaillement au port.
 - Pas de ravitaillement en flèche (par l'arrière) ni par hélicoptère.
 - Les patrouilles n'ont ni écran anti-sous-marin ni zigzag.
 - Le vent sur le pont et l'orientation du navire pendant les opérations aériennes ne sont pas modélisés.

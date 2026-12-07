@@ -27,6 +27,11 @@ La fenêtre **Fiche de la base** (menu Fenêtres, entrée **Recherche dans la ba
 
 Les bases, leurs stocks et leurs installations se définissent dans l'éditeur de scénario : voir le volume 4, sections 2.5.8, 5.4 et 5.5.
 
+
+### Stock de carburant
+
+Une base dotée d'un stock tient aussi un **stock de carburant** (en kg), affiché sur sa fiche (clic sur la base) avec le nombre de pleins qu'il représente pour ses appareils. Les aéronefs au sol y refont le plein pendant leur rotation, tant qu'une cuve de la base est en service ; à stock vide, un appareil à moins de la moitié de ses réservoirs reste au sol. Le scénario fixe ce stock (clé `fuel_kg` de la base) ; à défaut, il vaut dix pleins des appareils basés (hypothèse H). Une cuve détruite emporte sa part du carburant. Le carburant se transporte comme une munition par les missions de ravitaillement (1 kg par unité). Une base sans stock ravitaille librement, comme avant. Le pont d'envol d'un navire a sa propre fiche de base, ouverte depuis la fiche du navire (ligne **Base embarquée**).
+
 ## 11.2 Les installations
 
 ### 11.2.1 Sur la carte et dans l'ordre de bataille

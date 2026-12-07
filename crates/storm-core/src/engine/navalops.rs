@@ -24,10 +24,12 @@
 //!   before and is now abeam or behind), one draw on `Stream::SideScan` keyed by the vehicle, the
 //!   mine and the pass (the second of the pass) says whether it is seen, at the lateral offset
 //!   of the pass, from the height of the sonar above the mine (depth of the floor where the
-//!   mine lies, from the bathymetry, less the vehicle's depth), on a sand bottom
-//!   (`SIDE_SCAN_BED`: no seabed data yet). A mine seen is known to the side, as one found by a
-//!   minehunter, which may then neutralise it. Moored mines float above the floor and are left
-//!   to the minehunters.
+//!   mine lies, from the bathymetry, less the vehicle's depth), on the theatre's default bottom
+//!   (registry 24.38: `side_scan_bed`, Baltic mud or sand by depth, Black Sea mud, sand
+//!   elsewhere; no seabed data yet). A mine seen is known to the side, as one found by a
+//!   minehunter, which may then neutralise it. Point 24.38 (rest): a moored mine is seen the same
+//!   way when it comes abeam within the swath at its depth: from the height of the sonar above
+//!   its case (case depth less the vehicle's depth), not when the case is above the vehicle (H).
 //! - A side knows its own mines; the others see a mine only once found, or when it fires.
 //!
 //! **Replenishment at sea (M12).** A ship ordered to replenish from a friendly ship carrying fuel
@@ -37,6 +39,13 @@
 //! than `RAS_UNDER_WAY` counts as stopped: the receiver steers on the station point itself,
 //! whether it comes from astern or from ahead (point 26.18: a receiver ahead of a stopped
 //! tanker used to stop short and wait for ever; the AI made its tankers steam on).
+//! Registry 26.18 (rest): a supply ship may also carry munitions for the others (scenario
+//! `supply`, `Engine::set_supply`, kept as its freight in `logistics::Logistics`). Alongside, a
+//! surface receiver takes them launcher by launcher for the launchers of the weapons carried
+//! (compatible ships: same weapon), up to each launcher's capacity: one launcher's load crosses
+//! in one go every `ras_load_s` seconds of the simulation clock (`RAS_STORES_RATE`, launch mass
+//! of the rounds), logged as `Event::Rearmed`. The replenishment ends when the fuel and the
+//! munitions are both done. Mounts' reserves and magazines are not refilled (no reference load).
 //!
 //! **Dipping sonar (M12).** A helicopter's dipping sonar works only while it hovers (slower than
 //! `DIP_SPEED`) low over the water (below `DIP_ALT_MAX`); a dip order sends the helicopter to a
@@ -102,6 +111,13 @@ pub const RAS_ASTERN: f64 = 800.0;
 /// Below this speed (m/s, H: 1 m/s, 2 kn) the tanker counts as stopped: the receiver steers on
 /// the station point itself (point 26.18).
 pub const RAS_UNDER_WAY: f64 = 1.0;
+/// Registry 26.18: munitions crossing from a supply ship to a ship alongside (kg/s, H: about
+/// 30 t/h through one heavy jackstay rig carrying loads of up to 2 t; to source).
+pub const RAS_STORES_RATE: f64 = 8.0;
+
+/// Registry 26.18: seconds for the load of one launcher (`n` rounds of `mass` kg) to cross.
+pub fn ras_load_s(mass: f64, n: u32) -> u64 { ((mass.max(1.0) * f64::from(n.max(1))) / RAS_STORES_RATE).ceil().max(1.0) as u64 }
+
 /// Dipping sonar: hover (m/s), top height of the hover (m), height of a dip order (m), distance at
 /// which a dip order stops the helicopter (m).
 pub const DIP_SPEED: f64 = 2.5;
@@ -130,6 +146,22 @@ pub const SIDE_SCAN_MINE_SIZE: f64 = 1.5;
 /// Point 24.28: nature of the seabed under a side-scan sonar while the ocean data carries none
 /// (hypothesis H: sand, the clearest bottom; to replace by seabed data, register point).
 pub const SIDE_SCAN_BED: crate::uuv::Seabed = crate::uuv::Seabed::Sand;
+/// Registry 24.38 (rest): water depth (m) below which a Baltic floor counts as mud (H: the
+/// Baltic's deep basins are covered with soft mud, its coastal shelves mostly with sand).
+pub const BALTIC_MUD_DEPTH: f64 = 50.0;
+
+/// Registry 24.38 (rest): seabed under a side-scan sonar by theatre, while the ocean data carries
+/// no seabed (hypothesis H, broad defaults): Baltic (53–66° N, 9–31° E) mud deeper than
+/// `BALTIC_MUD_DEPTH`, sand shallower; Black Sea (40.5–47.5° N, 27–42° E) mud (its shelf and
+/// basin floors are mostly mud and silty mud); elsewhere `SIDE_SCAN_BED`. `water`: depth of the
+/// floor (m). Position in radians.
+pub fn side_scan_bed(lat: f64, lon: f64, water: f64) -> crate::uuv::Seabed {
+    use crate::uuv::Seabed;
+    let (la, lo) = (lat / math::DEG, lon / math::DEG);
+    if (53.0..=66.0).contains(&la) && (9.0..=31.0).contains(&lo) { return if water > BALTIC_MUD_DEPTH { Seabed::Mud } else { Seabed::Sand }; }
+    if (40.5..=47.5).contains(&la) && (27.0..=42.0).contains(&lo) { return Seabed::Mud; }
+    SIDE_SCAN_BED
+}
 
 /// Point 3.9: what scenario minefields add to their mines, kept apart from the mines (save format
 /// 37): ship counters (a mine fires at the n-th ship that actuates it) and moored mines (case at a
@@ -315,15 +347,22 @@ pub fn side_scan_pass(seed: u64, t: Tick, u: &Unit, sonar: &crate::uuv::SideScan
     let step = u.spd;
     let pass = t.0 * crate::time::TICK_MS / 1000;
     for m in mines.values() {
-        if m.side == u.side || m.known & (1 << u.side) != 0 || moored.contains_key(&m.id) { continue; }
+        if m.side == u.side || m.known & (1 << u.side) != 0 { continue; }
         let (d, brg) = super::motion::distance_bearing(u.lat, u.lon, m.lat, m.lon);
         if d > sonar.range + step { continue; }
         let rel = brg - u.hdg;
         let (along, offset) = (d * math::cos(rel), d * math::sin(rel));
         // Abeam this second: ahead (or abeam) one second ago, abeam or behind now.
         if !(along <= 0.0 && along + step > 0.0) { continue; }
-        let altitude = m.water + u.alt;
-        if sonar.detects(seed, u64::from(u.id.0), u64::from(m.id), pass, offset, altitude, SIDE_SCAN_MINE_SIZE, SIDE_SCAN_BED) { found.push(m.id); }
+        // Point 24.38 (rest): a moored case is imaged in the water column like an object on the
+        // floor, from the height of the sonar above it (case depth less the vehicle's depth); a
+        // case above the vehicle is out of the downward-looking beams (hypothesis H).
+        let altitude = match moored.get(&m.id) { Some(&case) => case + u.alt, None => m.water + u.alt };
+        if altitude <= 0.0 { continue; }
+        // Registry 24.38 (rest): the theatre's bottom under a ground mine; a moored case is seen
+        // against the water column (no burial nor bottom clutter: the clear bottom's factor, H).
+        let bed = if moored.contains_key(&m.id) { SIDE_SCAN_BED } else { side_scan_bed(m.lat, m.lon, m.water) };
+        if sonar.detects(seed, u64::from(u.id.0), u64::from(m.id), pass, offset, altitude, SIDE_SCAN_MINE_SIZE, bed) { found.push(m.id); }
     }
     found
 }
@@ -335,7 +374,7 @@ pub fn dipping(u: &Unit) -> bool { u.alt > 0.0 && u.alt <= DIP_ALT_MAX && u.spd 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: ResMut<NavalOps>, mut arsenals: ResMut<Arsenals>, models: Res<WeaponModels>,
                         sea: Res<SeaModels>, (fits, smodels): (Res<Fits>, Res<SensorModels>), ac: Res<Acoustics>, epoch: Res<Epoch>,
-                        (mut pending, mut log, mut ms, mut risk): (ResMut<PendingEffects>, ResMut<EngageLog>, ResMut<MineSettings>, ResMut<MineRisk>), ch: Res<MineChannels>) {
+                        (mut pending, mut log, mut ms, mut risk): (ResMut<PendingEffects>, ResMut<EngageLog>, ResMut<MineSettings>, ResMut<MineRisk>), (ch, mut logi): (Res<MineChannels>, ResMut<super::logistics::Logistics>)) {
     if ops.quiet() { return; }
     let t = clock.tick;
     let seed = clock.seed;
@@ -557,7 +596,10 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
     }).collect();
     for (uid, mut r) in ras {
         let (Some(&i), Some(&k)) = (idx.get(&uid), idx.get(&r.tanker)) else { o.ras.remove(&uid); continue };
-        if !units[i].alive || !units[k].alive || o.cargo.get(&r.tanker).is_none_or(|c| *c <= 0.0) { o.ras.remove(&uid); continue; }
+        // Registry 26.18: a supply ship carries fuel, munitions (`Logistics::freight`), or both.
+        let fuel_aboard = o.cargo.get(&r.tanker).is_some_and(|c| *c > 0.0);
+        let stores_aboard = logi.freight.get(&r.tanker).is_some_and(|f| f.values().any(|n| *n > 0));
+        if !units[i].alive || !units[k].alive || (!fuel_aboard && !stores_aboard) { o.ras.remove(&uid); continue; }
         let (tl, tn, th, ts) = (units[k].lat, units[k].lon, units[k].hdg, units[k].spd);
         let fuel_max = match units[i].motion { Motion::Sea(m) => sea.0.get(m as usize).map(|s| s.fuel_max).unwrap_or(0.0), _ => 0.0 };
         let u = &mut units[i];
@@ -583,13 +625,36 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
         u.cmd_spd = speed;
         r.alongside = d <= RAS_DISTANCE && ts <= RAS_SPEED_MAX;
         if r.alongside {
-            let cargo = o.cargo.get_mut(&r.tanker).expect("checked");
-            let take = RAS_RATE.min(*cargo).min((fuel_max - u.fuel).max(0.0));
-            u.fuel += take;
-            *cargo -= take;
-            r.received += take;
-            if take <= 0.0 || u.fuel >= fuel_max - 1.0 {
-                log.push(Event::Replenished { t, unit: uid, tanker: r.tanker, kg: r.received });
+            let mut fuel_done = true;
+            if let Some(cargo) = o.cargo.get_mut(&r.tanker).filter(|c| **c > 0.0) {
+                let take = RAS_RATE.min(*cargo).min((fuel_max - u.fuel).max(0.0));
+                u.fuel += take;
+                *cargo -= take;
+                r.received += take;
+                fuel_done = take <= 0.0 || u.fuel >= fuel_max - 1.0;
+            }
+            // Registry 26.18: munitions, launcher by launcher, for the launchers of a weapon the
+            // supply ship carries (compatible ships: same weapon; surface receivers only).
+            let mut stores_done = true;
+            if stores_aboard && sense::domain_of(u) == SURFACE
+                && let Some(a) = arsenals.0.get_mut(&uid) && let Some(freight) = logi.freight.get(&r.tanker) {
+                let need = a.launchers.iter().enumerate().find(|(_, l)| l.capacity > l.ready && freight.get(&l.weapon).is_some_and(|n| *n > 0))
+                    .map(|(j, l)| (j, l.weapon, (l.capacity - l.ready).min(freight[&l.weapon])));
+                if let Some((j, w, n)) = need {
+                    stores_done = false;
+                    // The load of a launcher crosses in one go, every `ras_load_s` seconds of the
+                    // simulation clock (stateless: same schedule after a load).
+                    let mass = logi.masses.get(&w).copied().unwrap_or(super::logistics::UNKNOWN_MASS);
+                    let period = ras_load_s(mass, n);
+                    if (t.0 / 100).is_multiple_of(period) {
+                        a.launchers[j].ready += n;
+                        if let Some(c) = logi.freight.get_mut(&r.tanker).and_then(|f| f.get_mut(&w)) { *c -= n; }
+                        log.push(Event::Rearmed { t, unit: uid, tanker: r.tanker, weapon: w, rounds: n });
+                    }
+                }
+            }
+            if fuel_done && stores_done {
+                if r.received > 0.0 || !stores_aboard { log.push(Event::Replenished { t, unit: uid, tanker: r.tanker, kg: r.received }); }
                 o.ras.remove(&uid);
                 // Keeps the tanker's course and speed.
                 let (gl, gn) = super::motion::destination(u.lat, u.lon, th, 50_000.0);
@@ -632,6 +697,15 @@ impl super::Engine {
     pub fn set_cargo(&mut self, ship: UnitId, kg: f64) -> Result<(), String> {
         if self.unit(ship).is_none() { return Err(format!("unit {} unknown", ship.0)); }
         if kg > 0.0 { self.world.resource_mut::<NavalOps>().cargo.insert(ship, kg); }
+        Ok(())
+    }
+    /// Registry 26.18: munitions a supply ship carries for the others (weapon → rounds), handed
+    /// over by replenishment at sea; kept as its freight (`Logistics::freight`), lost if it sinks.
+    pub fn set_supply(&mut self, ship: UnitId, items: BTreeMap<u32, u32>) -> Result<(), String> {
+        let s = self.unit(ship).ok_or_else(|| format!("unit {} unknown", ship.0))?;
+        if !matches!(s.motion, Motion::Sea(_)) { return Err(format!("unit {} is not a ship", ship.0)); }
+        let items: BTreeMap<u32, u32> = items.into_iter().filter(|(_, n)| *n > 0).collect();
+        if !items.is_empty() { self.world.resource_mut::<super::logistics::Logistics>().freight.insert(ship, items); }
         Ok(())
     }
     /// Lay a minefield before the start (scenario, lot M11): `count` mines of weapon model `weapon`

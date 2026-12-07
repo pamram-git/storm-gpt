@@ -122,10 +122,10 @@ Un **chenal** est un couloir à travers les champs d'un camp : une ligne brisée
 - aucune mine du camp n'est posée dans son chenal (champs du scénario et mouillages sur ordre) ;
 - une mine du camp n'explose pas sous une unité qui se trouve dans le chenal **si le camp de cette unité connaît le chenal**. Le camp poseur le connaît toujours ; les autres seulement s'ils sont dans `known_by`.
 **Valeurs** : largeur 50 à 5 000 m ; l'IA ouvre des chenaux de 600 m (valeur de jeu).
-**Réglage** : fichier du scénario ; pas d'édition dans l'interface.
+**Réglage** : fichier du scénario, ou en jeu (registre 26.18) : clic droit sur la carte, « Chenal : début ici », puis clic droit au point d'arrivée, « Chenal : fin ici » et une largeur (0,5, 1 ou 2 km). Le chenal est déclaré pour votre camp seul, par l'état-major, sans délai ; « Annuler le chenal » abandonne le point de départ. Les chenaux que votre camp connaît sont tracés en tirets sur la carte avec leur largeur.
 **IA** : ouvre un chenal dans ses champs défensifs, le long de la route de ses propres navires.
 **Journal** : pour l'IA, « Un chenal de {0} m de large est laissé à travers le champ de {2}, au relèvement {1}° (route maritime du camp). »
-**Limites** : un camp qui ne connaît pas le chenal reste exposé aux mines proches de ses bords ; rien ne signale le chenal sur la carte. Les mines posées avant la déclaration d'un chenal ne sont pas retirées.
+**Limites** : un camp qui ne connaît pas le chenal reste exposé aux mines proches de ses bords. Un chenal déclaré en jeu n'a que deux points (déclarez-en plusieurs à la suite pour un tracé brisé) et ne peut pas être retiré. Les mines posées avant la déclaration d'un chenal ne sont pas retirées.
 :::
 
 ### 3.5.6 Trouver et neutraliser : la chasse aux mines
@@ -162,7 +162,7 @@ Valeurs de jeu.
 Les mines concernées n'ont pas besoin d'être connues ; seules les mines armées d'autres camps sont draguées.
 **Valeurs** : vitesse 6 à 10 kt, demi-largeur 100 m, 50 %/s (orin), 30 %/s (influence), fonds ≤ 60 m. Valeurs de jeu.
 **Réglage** : vitesse du chasseur.
-**IA** : l'IA chasse plutôt qu'elle ne drague (elle approche ses chasseurs à 2,5 m/s, sous la vitesse de chasse).
+**IA** : l'IA chasse les mines de fond (elle approche ses chasseurs à 2,5 m/s, sous la vitesse de chasse) ; une mine à orin connue est draguée (registre 26.18) : le chasseur passe dessus à environ 8 kt, 1 km au-delà de chaque côté, jusqu'à ce que l'orin soit coupé. Journal : « L'unité {0} est envoyée draguer {2} mine(s) à orin connue(s) à {1} km… ».
 **Journal** : « {0} neutralise une mine ».
 **Limites** : à plus de 6 kt, le chasseur ne recherche plus et ne neutralise plus ; il reste exposé aux mines dont il déclenche lui-même l'influence (son rayon d'action croît avec la vitesse). Pas de drague acoustique ou magnétique distincte, pas de navire dragueur sans sonar.
 :::
@@ -175,7 +175,7 @@ Les mines concernées n'ont pas besoin d'être connues ; seules les mines armée
 
 :::fiche Levé au sonar latéral
 **Déclenchement** : un drone (ou toute unité) portant un sonar latéral, **en plongée** et en mouvement.
-**Ce que fait l'unité** : le sonar image le fond sur ses deux bords. Chaque fois qu'une mine de fond d'un autre camp, encore inconnue, passe par son travers (devant à la seconde précédente, au travers ou derrière maintenant), un tirage décide si elle est vue. Une mine vue est connue de tout le camp, comme une mine trouvée par un chasseur, qui peut ensuite la neutraliser.
+**Ce que fait l'unité** : le sonar image le fond sur ses deux bords. Chaque fois qu'une mine d'un autre camp, encore inconnue, passe par son travers (devant à la seconde précédente, au travers ou derrière maintenant), un tirage décide si elle est vue. Une mine vue est connue de tout le camp, comme une mine trouvée par un chasseur, qui peut ensuite la neutraliser.
 **Valeurs** :
 
 | Grandeur | Sonar haute fréquence | Sonar basse fréquence |
@@ -185,16 +185,17 @@ Les mines concernées n'ont pas besoin d'être connues ; seules les mines armée
 | Porteurs par défaut | drones de moins de 0,5 m de diamètre | drones de 0,5 m et plus |
 
 - **Trou sous le drone** : rien n'est vu à une distance latérale inférieure à la hauteur du sonar au-dessus du fond (hauteur = profondeur du fond à la mine − immersion du drone).
+- **Mines à orin** (registre 24.38) : vues de la même façon, la hauteur étant celle du sonar au-dessus du coffre (profondeur du coffre − immersion du drone) ; un coffre plus haut que le drone n'est pas vu (faisceaux tournés vers le bas, estimation).
 - **Au-delà de la portée** : rien.
 - **Résolution** : un objet doit couvrir au moins trois cellules de résolution le long de la route ; la cellule grandit avec la distance. Une mine est prise pour un objet de 1,5 m (estimation) : le sonar haute fréquence la résout sur toute sa portée, le sonar basse fréquence la perd au-delà d'environ 70 m de distance oblique.
 - **Bord de fauchée** : sur les 20 % extérieurs de la portée, la probabilité baisse jusqu'à la moitié au bord.
-- **Fond** : sable (meilleur contraste), probabilité de base 95 %.
+- **Fond** (registre 24.38, valeurs de jeu faute de données sur la nature des fonds) : selon le théâtre, sous une mine de fond — Baltique : vase au-delà de 50 m d'eau (bassins profonds), sable en deçà (plateaux côtiers) ; mer Noire : vase ; ailleurs : sable. Probabilité de base : sable 95 %, vase 80 % (la mine s'y enfonce en partie). Une mine à orin est vue sur fond d'eau, comme sur sable.
 
 Valeurs de jeu et estimations.
 **Réglage** : immersion et route du drone. Il n'y a pas d'ordre « lever » : tracez des routes parallèles au-dessus de la zone.
 **IA** : l'IA n'envoie pas de drone à sonar latéral déminer (il ne neutralise pas) : ses chasseurs de mines seulement (3.7).
 **Journal** : « {0} détecte une mine au sonar latéral ».
-**Limites** : les mines à orin ne sont pas vues (laissées aux chasseurs). Le fond est toujours traité comme du sable faute de données sur la nature des fonds : les fonds vaseux, de graviers ou rocheux (prévus par le modèle, respectivement 80 %, 70 % et 45 %) ne sont pas encore utilisés. Un drone en surface ne lève rien. Un drone ne neutralise pas les mines qu'il trouve.
+**Limites** : la nature du fond est une valeur par théâtre (ci-dessus), pas une carte des fonds : les fonds de graviers ou rocheux (prévus par le modèle, 70 % et 45 %) ne sont pas encore utilisés. Un drone en surface ne lève rien. Un drone ne neutralise pas les mines qu'il trouve.
 :::
 
 :::conseil
@@ -212,5 +213,5 @@ Un navire qui saute sur une mine révèle qu'il y a un champ. Le camp touché ne
 - Pas de mines dérivantes, de mines remontantes (à propulsion) ni de mines intelligentes à classification de cible.
 - Pas d'engins de neutralisation distincts (le temps de neutralisation résume l'opération).
 - Pas de fausses alarmes ni d'objets ressemblant à des mines sur le fond.
-- La nature du fond n'est pas encore utilisée (sable partout) ; la profondeur du fond vient d'une maille de 0,25°.
+- La nature du fond est une valeur par théâtre (Baltique vase ou sable selon la profondeur, mer Noire vase, sable ailleurs), pas une carte ; la profondeur du fond vient d'une maille de 0,25°.
 - Les options de compteur, d'orin, de risque pour son camp et les chenaux ne s'éditent pas dans l'interface.

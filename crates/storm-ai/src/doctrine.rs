@@ -145,6 +145,10 @@ pub struct DoctrineParams {
     /// Counter-battery on the enemy artillery the side has identified.
     #[serde(default = "yes")]
     pub artillery_counter_battery: bool,
+    /// Lot M31d (point 26.22): shoot and scoot of the side's field and rocket artillery (the
+    /// engine's `emplace`): after each fire mission a battery leaves its position for another.
+    #[serde(default)]
+    pub artillery_shoot_scoot: bool,
     /// Lot M25 (point 7.9): an offensive under way is kept while its force ratio stays above
     /// this share of `attack_ratio` (H); below it the attack is called off.
     #[serde(default = "hold_share")]
@@ -182,6 +186,26 @@ pub struct DoctrineParams {
     pub maneuver_withdraw_ratio: f64,
     #[serde(default = "withdraw_km")]
     pub maneuver_withdraw_km: f64,
+    /// Registry 26.35 (b): once the reserve is committed, a new one is formed from the formations
+    /// new to the operation, else from the fixing group's rearmost (at least two kept fixing).
+    #[serde(default)]
+    pub maneuver_reserve_rebuild: bool,
+    /// Registry 26.35 (c), 26.44: without a ground operation (main effort not ground, attack
+    /// deferred or called off) a reserve is still held among the free formations and committed to
+    /// plug a breach of a defended zone.
+    #[serde(default)]
+    pub maneuver_reserve_standby: bool,
+    /// Registry 26.35 (d): the withdrawal threshold is modulated by the profile
+    /// (`WITHDRAW_PROFILE`), and multiplied by `maneuver_withdraw_defender` (1: no bonus) for a
+    /// formation in a defended land zone (the defender holds at a worse ratio).
+    #[serde(default)]
+    pub maneuver_withdraw_profile: bool,
+    #[serde(default = "unit")]
+    pub maneuver_withdraw_defender: f64,
+    /// Registry 26.35 (e): when the picture shows both flanks alike, the flank of the better going
+    /// (land cover along the way) is taken; right when alike too (logged).
+    #[serde(default)]
+    pub maneuver_flank_terrain: bool,
 }
 
 fn flank_km() -> f64 { 5.0 }
@@ -190,6 +214,7 @@ fn exploit_share() -> f64 { 0.5 }
 fn phase_min() -> f64 { 120.0 }
 fn phase_losses() -> f64 { 0.3 }
 fn withdraw_km() -> f64 { 5.0 }
+fn unit() -> f64 { 1.0 }
 
 fn yes() -> bool { true }
 fn one() -> usize { 1 }
@@ -246,7 +271,14 @@ pub struct Tuning {
     pub surprise_s: f64,
     /// Point 7.8: packages coordinated (groups, time on target, chains, launch thresholds).
     pub coordinated: bool,
+    /// Registry 26.35 (d): factor of the profile on the withdrawal threshold (1 unless the doctrine
+    /// asks for it, `maneuver_withdraw_profile`).
+    pub withdraw_profile: f64,
 }
+
+/// Registry 26.35 (d): factors of the profiles on the withdrawal threshold (H, to be validated by
+/// P): aggressive, cautious, methodical, opportunist. A cautious commander falls back sooner.
+pub const WITHDRAW_PROFILE: [f64; 4] = [0.6, 1.4, 1.0, 0.8];
 
 pub fn tuning(cfg: &Config) -> Tuning {
     let d = params(cfg.doctrine);
@@ -267,7 +299,10 @@ pub fn tuning(cfg: &Config) -> Tuning {
         Difficulty::Veteran => (REACT_S[1], 300.0, true),
         Difficulty::Expert => (REACT_S[2], 120.0, true),
     };
-    Tuning { d, reserve: reserve.min(0.6), attack_ratio, inertia, offence, complete_plans, opportunities, options, theatre_s, ops_s, memory_s, react_s, surprise_s, coordinated }
+    let withdraw_profile = if d.maneuver_withdraw_profile {
+        WITHDRAW_PROFILE[match cfg.profile { Profile::Aggressive => 0, Profile::Cautious => 1, Profile::Methodical => 2, Profile::Opportunist => 3 }]
+    } else { 1.0 };
+    Tuning { d, reserve: reserve.min(0.6), attack_ratio, inertia, offence, complete_plans, opportunities, options, theatre_s, ops_s, memory_s, react_s, surprise_s, coordinated, withdraw_profile }
 }
 
 /// Point 7.8: mean reaction delays (s) of the recruit, veteran and expert (hypotheses H).

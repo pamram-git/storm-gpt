@@ -30,7 +30,7 @@ p{margin-bottom:1.6mm}
 .figs span{display:block;font-size:7pt;color:var(--muted);margin-top:.6mm;line-height:1.3}
 .shot{border:.6pt solid var(--line);position:relative}
 .shot img{display:block;width:100%;height:auto}
-.hero img{height:74mm;object-fit:cover;object-position:50% 40%}
+.hero img{height:62mm;object-fit:cover;object-position:50% 40%}
 .cap{font-size:7pt;color:var(--muted);margin-top:1.2mm}
 .corner::before,.corner::after{content:"";position:absolute;width:3mm;height:3mm}
 .corner::before{top:-.6pt;left:-.6pt;border-top:1.4pt solid var(--mark);border-left:1.4pt solid var(--mark)}
@@ -57,7 +57,7 @@ ul.spec{list-style:none;padding:0}
 ul.spec li{display:grid;grid-template-columns:23mm 1fr;gap:2mm;padding:1mm 0;border-bottom:.5pt solid var(--line);font-size:7.8pt}
 ul.spec b{color:var(--head)}
 ul.lim{list-style:none;padding:0;columns:2;column-gap:5mm}
-ul.lim li{font-size:7.6pt;padding:.8mm 0;border-bottom:.5pt solid var(--line);break-inside:avoid}
+ul.lim li{font-size:7.6pt;padding:.6mm 0;border-bottom:.5pt solid var(--line);break-inside:avoid}
 ul.lim b{color:var(--head)}
 .foot span:last-child{white-space:nowrap}
 .foot{margin-top:auto;border-top:.6pt solid var(--line);padding-top:2mm;font-size:6.6pt;color:var(--muted);display:flex;justify-content:space-between;gap:6mm}
@@ -99,12 +99,13 @@ ul.lim b{color:var(--head)}
 <table class="dom">
 <tr><td>Sensors</td><td>Swerling 1 radar with horizon, terrain, clutter, Doppler notch and jamming; ESM by one-way link budget; optics by lux and Johnson criteria; sonar by ray tracing in the real sea; tracks built in 4-sigma gates, alpha-beta filter, motion analysis</td></tr>
 <tr><td>Weapons</td><td>missile energy model calibrated on published range; mid-course on the side's track; seekers, proportional navigation; miss distance against lethal radius; decoys by relative signature; layered ship defense</td></tr>
-<tr><td>Land</td><td>armor on seven faces, kinetic and shaped charge apart, obliquity, reactive and active protection; physical hit probability; real relief, land cover and road network</td></tr>
-<tr><td>Naval</td><td>four slices × two levels: systems, fires, flooding, girder, power; Beall's staying power; mines by keel shock factor; carriers with deck cycles; replenishment at sea</td></tr>
+<tr><td>Land</td><td>armor on seven faces, kinetic and shaped charge apart, obliquity, reactive and active protection; physical hit probability; artillery and weapon-locating radars; real relief, land cover and road network</td></tr>
+<tr><td>Naval</td><td>four slices × two levels: systems, fires, flooding, girder, power; Beall's staying power; mines by keel shock factor, hunted and swept; carriers with deck cycles; replenishment at sea</td></tr>
 <tr><td>Air</td><td>energy model on source tables; fuel for thrust; bases that can be struck; evasion, crank, notch; aerial refueling</td></tr>
 <tr><td>Space</td><td>SGP4/SDP4 orbits from public elements; tasked imaging with NIIRS grading; ELINT; GNSS and satellite-link jamming; ballistic early warning; anti-satellite weapons</td></tr>
 <tr><td>Command and EW</td><td>networks recomputed every 5 s; relays, latency, error growth; echelon reaction times; emission control; radar and communications jamming</td></tr>
-<tr><td>AI</td><td>three levels reading only its side's view; doctrines as data; coordinated missions; air tactics, loadouts, tankers; submarine depth; difficulty sets reaction and coordination; decisions logged</td></tr>
+<tr><td>AI</td><td>three levels on its side's view only; doctrines as data; fix and outflank, reserve, phases; artillery, mining, air tactics, tankers; decisions logged</td></tr>
+<tr><td>Behaviors</td><td>crews act between orders, both sides alike: missile evasion, smoke, facing the threat, torpedo evasion, submarine depth, danger close</td></tr>
 <tr><td>Geopolitics</td><td>four-level escalation ladder capping fire; costly oversteps; legitimacy, opinion and alliance gauges; scripted events; abstract cyber operations with detection and attribution</td></tr>
 </table>
 </div>
@@ -160,11 +161,11 @@ ul.lim b{color:var(--head)}
 <li><b>Single player;</b> AI against AI for analysis</li>
 <li><b>Windows application;</b> macOS planned</li>
 <li><b>Two theaters:</b> Baltic, Black Sea</li>
-<li><b>European and Russian equipment</b></li>
-<li><b>Names in source language</b> until the multilingual release</li>
+<li><b>Equipment</b> of NATO, Europe, Russia, Ukraine, Turkey</li>
+<li><b>English and French:</b> interface, manual, equipment</li>
 <li><b>Replay viewer</b> to come; replay verified in the engine</li>
 <li><b>Space v1:</b> no debris, no co-orbital weapons, no launches</li>
-<li><b>Naval:</b> no capsizing; no mine sweeping</li>
+<li><b>Naval:</b> no capsizing; fuel only at sea</li>
 <li><b>Flight:</b> energy model, not six degrees of freedom</li>
 <li><b>Off road:</b> straight driving, no obstacle avoidance</li>
 <li><b>Weather</b> set by the scenario</li>

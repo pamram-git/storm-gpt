@@ -57,7 +57,7 @@
 //! [[unit]]
 //! name = "Sokol 1"
 //! platform = "dbs:aircraft:403"     # base key (or exact platform name)
-//! side = "red"                        # red | blue
+//! side = "red"                        # red | blue | neutral (point 26.33: passive, no AI, never engaged on anyone's own)
 //! count = 2                           # optional: several identical units in a group
 //! base = "Chkalovsk"                  # aircraft: home base; starts there unless lat/lon given
 //! ship = "Charles de Gaulle"          # aircraft: embarked on that carrier (unit named earlier), launched from its deck
@@ -767,6 +767,10 @@ pub struct MissionFileSpec {
     /// target (centre of the zone) and the return are the engine's.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub waypoints: Vec<WaypointFileSpec>,
+    /// Lot M31d (point 26.10): an escort's aircraft jam for their package inside the known air
+    /// defences (`brouillage` accepted).
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "brouillage")]
+    pub escort_jam: Option<bool>,
 }
 
 /// A waypoint of a flight plan (point 7.12): position (degrees), kind ("transit" by default,
@@ -842,7 +846,21 @@ fn is_zero(x: &f64) -> bool { *x == 0.0 }
 /// Point 27.27: every `side` of the file reads "blue" or "red" (preferred) and the French "bleu"
 /// or "rouge".
 fn side_of(s: &str, what: &str) -> Result<u8, String> {
-    match s { "blue" | "bleu" => Ok(0), "red" | "rouge" => Ok(1), x => Err(format!("{what}: unknown side {x:?} (blue or red; bleu, rouge)")) }
+    match s {
+        "blue" | "bleu" => Ok(0), "red" | "rouge" => Ok(1),
+        "neutral" | "neutre" => Err(format!("{what}: side {s:?}: the neutral side is only for units and formations (blue or red here)")),
+        x => Err(format!("{what}: unknown side {x:?} (blue or red; bleu, rouge)")),
+    }
+}
+
+/// Point 26.33: the side of a unit or a formation may also be neutral: "neutral" (preferred) or
+/// the French "neutre" (a passive third side, never engaged on anyone's own, without AI).
+fn unit_side_of(s: &str, what: &str) -> Result<u8, String> {
+    match s {
+        "neutral" | "neutre" => Ok(storm_core::engine::NEUTRAL_SIDE),
+        "blue" | "bleu" | "red" | "rouge" => side_of(s, what),
+        x => Err(format!("{what}: unknown side {x:?} (blue, red or neutral; bleu, rouge, neutre)")),
+    }
 }
 
 /// Point 27.35: an error of the engine about an element, prefixed with that element once (the
@@ -959,7 +977,11 @@ pub struct FormationFileSpec {
 
 #[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
-pub struct Header { pub name: String, pub start: String, #[serde(default)] pub seed: u64, #[serde(default)] pub description: String }
+pub struct Header { pub name: String, pub start: String, #[serde(default)] pub seed: u64, #[serde(default)] pub description: String,
+    /// Registry 15.10: a scenario template of the editor (folder `modeles` of the scenarios): a
+    /// starting point for new scenarios, not listed among the scenarios to play; its start time is
+    /// only a suggestion, set again in the new scenario.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")] pub template: bool }
 
 #[derive(Debug, Default, Clone, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
@@ -1045,7 +1067,10 @@ pub struct StepSpec {
 #[serde(deny_unknown_fields)]
 pub struct BaseSpec { pub name: String, pub lat: f64, pub lon: f64, #[serde(default)] pub elevation_m: f64,
     /// Munition stock of the base (lot P10.95): aircraft based there rearm from it.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")] pub stock: Vec<StockSpec> }
+    #[serde(default, skip_serializing_if = "Vec::is_empty")] pub stock: Vec<StockSpec>,
+    /// Registry 26.42: fuel stock of the base (kg); none: `DEFAULT_FUEL_LOADS` loads of its aircraft
+    /// when the base has a munition stock, free refuelling otherwise.
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub fuel_kg: Option<f64> }
 
 /// Rounds of one weapon in a base stock (lot P10.95).
 #[derive(Debug, Clone, Deserialize, serde::Serialize)]
@@ -1097,6 +1122,10 @@ pub struct UnitFileSpec {
     /// Carrier (lot 123 ter): munitions of its magazine, from which its aircraft rearm.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub stock: Vec<StockSpec>,
+    /// Registry 26.18: munitions a supply ship carries for the others, handed over by
+    /// replenishment at sea to the ships with launchers of the same weapons.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub supply: Vec<StockSpec>,
     /// Direction the unit faces at the start (degrees; lot B5): a member of a formation faces the
     /// formation's heading; else toward its first destination, else north.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1261,10 +1290,12 @@ pub struct Summary {
 pub fn summary(text: &str) -> Result<Summary, String> {
     let f: ScenarioFile = toml::from_str(text).map_err(|e| format!("scenario: {e}"))?;
     let side = |s: &str| side_of(s, "side").unwrap_or(0) as usize;
+    // Point 26.33: the neutrals count on neither side.
+    let belligerent = |s: &str| unit_side_of(s, "side").map_or(Some(0), |x| (x < 2).then_some(usize::from(x)));
     let mut units = [0u32; 2];
-    for u in &f.unit { units[side(&u.side).min(1)] += u.count.max(1); }
+    for u in &f.unit { if let Some(i) = belligerent(&u.side) { units[i] += u.count.max(1); } }
     let mut formations = [0u32; 2];
-    for fm in &f.formation { formations[side(&fm.side).min(1)] += 1; }
+    for fm in &f.formation { if let Some(i) = belligerent(&fm.side) { formations[i] += 1; } }
     Ok(Summary {
         name: f.scenario.name.clone(),
         description: f.scenario.description.clone(),
@@ -1354,7 +1385,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             specs.push(UnitFileSpec { name: format!("{} {:02} {}", fs.name, k + 1, pname), platform: key.clone(), side: fs.side.clone(), count: 1,
                 base: fs.base.clone(), patrol: None, route: None, alt_m: if air { fs.alt_m.or(if parked { None } else { Some(6000.0) }) } else { None },
                 depth_m: None, speed_kt: fs.speed_kt, lat, lon,
-                goto: None, delay_min: 0.0, emcon: fs.emcon.clone(), loadout: None, roe: fs.roe.clone(), stores: None, ship: fs.ship.clone(), stock: Vec::new(),
+                goto: None, delay_min: 0.0, emcon: fs.emcon.clone(), loadout: None, roe: fs.roe.clone(), stores: None, ship: fs.ship.clone(), stock: Vec::new(), supply: Vec::new(),
                 heading: Some(fs.heading), nation: vehicle_nation(base, fs, key, &mut warnings) });
         }
         if fs.base.is_some() { hold.extend(first..specs.len()); }
@@ -1369,7 +1400,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             .or_else(|| base.platforms.iter().position(|p| p.name == u.platform))
             .ok_or_else(|| format!("unit {}: no platform {:?} in the base", u.name, u.platform))?;
         let p = &base.platforms[idx];
-        let side = side_of(&u.side, &format!("unit {}", u.name))?;
+        let side = unit_side_of(&u.side, &format!("unit {}", u.name))?;
         // Points 27.41 and 27.42: keys that silently cancelled one another.
         if u.loadout.is_some() && u.stores.is_some() { return Err(format!("unit {}: give loadout or stores, not both", u.name)); }
         if u.patrol.is_some() && u.goto.is_some() { return Err(format!("unit {}: give patrol or goto, not both", u.name)); }
@@ -1569,8 +1600,9 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         if let Some(m) = base.physics.get(&p.key).and_then(|ph| ph.payload_max.as_ref()) { e.set_cargo_capacity(uid, m.value); }
     }
     // Munition stocks of the bases (lot P10.95).
-    for b in f.base.iter().filter(|b| !b.stock.is_empty()) {
+    for b in f.base.iter().filter(|b| !b.stock.is_empty() || b.fuel_kg.is_some()) {
         let mut items = BTreeMap::new();
+        if let Some(kg) = b.fuel_kg { items.insert(storm_core::engine::damage::FUEL_ITEM, kg.max(0.0).round().min(f64::from(u32::MAX - 1)) as u32); }
         for st in &b.stock {
             let w = crate::arms::weapon_index(&mut e, base, &mut sensor_cache, &st.weapon).ok_or_else(|| format!("base {}: unknown weapon {:?}", b.name, st.weapon))?;
             *items.entry(w).or_insert(0) += st.count;
@@ -1607,6 +1639,16 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             *items.entry(w).or_insert(0) += st.count;
         }
         e.set_deck_stock(id, items).map_err(|m| format!("unit {}: {m}", u.name))?;
+    }
+    // Registry 26.18: munitions of the supply ships, for replenishment at sea.
+    for u in f.unit.iter().filter(|u| !u.supply.is_empty()) {
+        let id = by_name.get(u.name.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("unit {}: a supply needs a single unit", u.name))?;
+        let mut items = BTreeMap::new();
+        for st in &u.supply {
+            let w = crate::arms::weapon_index(&mut e, base, &mut sensor_cache, &st.weapon).ok_or_else(|| format!("unit {}: unknown weapon {:?}", u.name, st.weapon))?;
+            *items.entry(w).or_insert(0) += st.count;
+        }
+        e.set_supply(id, items).map_err(|m| format!("unit {}: {m}", u.name))?;
     }
     // Command posts and order delays (lot P7.6).
     // Point 27.41: one command post per side and one choice of order delays per scenario.
@@ -1695,6 +1737,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
                 linked.push((id, m));
                 for n in &m.units {
                     let uid = by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("{what}: no unit named {n:?}"))?;
+                if e.unit(uid).is_some_and(|u| u.side != side) { return Err(format!("{what}: unit {n:?} is not of side {}", m.side)); }
                     e.submit(storm_core::engine::Command::AssignMission { unit: uid, mission: id });
                 }
                 continue;
@@ -1728,6 +1771,10 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             e.define_mission(id, side, &m.name, kind).map_err(|x| ctx(&what, x))?;
             if let Some(p) = m.zone.as_ref().and_then(|z| z.poly()) { e.set_mission_polygon(id, p); }
             if !m.waypoints.is_empty() { let p = scenario_flight_plan(&kind, &m.waypoints, &what)?; e.set_flight_plan(id, p).map_err(|x| ctx(&what, x))?; }
+            if let Some(on) = m.escort_jam {
+                if !matches!(kind, MissionKind::Escort { .. }) { return Err(format!("{what}: escort_jam is for escort missions")); }
+                if on { e.set_escort_jam(id, true); }
+            }
             ids.insert(m.name.as_str(), id);
             linked.push((id, m));
             // Point 7.4 (IA2.4): air logistics of the mission.
@@ -1751,6 +1798,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             }
             for n in &m.units {
                 let uid = by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("{what}: no unit named {n:?}"))?;
+                if e.unit(uid).is_some_and(|u| u.side != side) { return Err(format!("{what}: unit {n:?} is not of side {}", m.side)); }
                 let order = storm_core::engine::Command::AssignMission { unit: uid, mission: id };
                 if m.delay_min > 0.0 {
                     // An aircraft at its base waits there for its mission.
@@ -2013,7 +2061,8 @@ fn unit_nation(p: &storm_data::Platform, u: &UnitFileSpec, side: u8, weights: &[
         if !p.nations.is_empty() && !p.nations.contains(n) { return Err(format!("nation {n:?} does not use {} ({})", p.name, p.nations.join(", "))); }
         return Ok(Some(n.clone()));
     }
-    let w = &weights[usize::from(side.min(1))];
+    // Point 26.33: a neutral unit takes the first nation of its platform.
+    let Some(w) = weights.get(usize::from(side)) else { return Ok(p.nations.first().cloned()) };
     let mut best: Option<(&String, f64)> = None;
     for na in &p.nations {
         let v = w.get(na).copied().unwrap_or(0.0);
@@ -2362,7 +2411,7 @@ delay_min = 20
         assert_eq!(formation_nation(&b, &fs("dbs:formation:2")), None);
         let spec = |nation: Option<String>, count: u32| UnitFileSpec { name: "u".into(), platform: "dbs:aircraft:1".into(), side: "blue".into(), count,
             base: None, patrol: None, route: None, alt_m: None, depth_m: None, speed_kt: None, lat: Some(55.0), lon: Some(18.0), goto: None, delay_min: 0.0,
-            emcon: None, loadout: None, roe: None, stores: None, ship: None, stock: Vec::new(), heading: None, nation };
+            emcon: None, loadout: None, roe: None, stores: None, ship: None, stock: Vec::new(), supply: Vec::new(), heading: None, nation };
         // Five German units make DE the side's most present nation.
         let specs = vec![spec(Some("DE".into()), 5), spec(formation_nation(&b, &fs("dbs:formation:1")), 1), spec(formation_nation(&b, &fs("dbs:formation:2")), 1)];
         let w = nation_weights(&b, &specs);
@@ -2378,7 +2427,7 @@ delay_min = 20
         b.platforms[0].nations = vec!["DE".into(), "GB".into()];
         let spec = |side: &str, nation: Option<&str>, count: u32| UnitFileSpec { name: "u".into(), platform: "dbs:aircraft:1".into(), side: side.into(), count,
             base: None, patrol: None, route: None, alt_m: None, depth_m: None, speed_kt: None, lat: Some(55.0), lon: Some(18.0), goto: None, delay_min: 0.0,
-            emcon: None, loadout: None, roe: None, stores: None, ship: None, stock: Vec::new(), heading: None, nation: nation.map(String::from) };
+            emcon: None, loadout: None, roe: None, stores: None, ship: None, stock: Vec::new(), supply: Vec::new(), heading: None, nation: nation.map(String::from) };
         let specs = vec![spec("blue", Some("GB"), 3), spec("blue", None, 1), spec("red", None, 1)];
         let w = nation_weights(&b, &specs);
         let p = &b.platforms[0];
@@ -2428,6 +2477,25 @@ precip_mm_h = 6
         assert_eq!(w.at(Tick(0), 55.0 * DEG, 21.0 * DEG).precip, Precip::None);
         let bad: WeatherSpec = toml::from_str("[[front]]\nname = \"x\"\nkind = \"hot\"\nline = [[1.0, 1.0], [2.0, 2.0]]\nstep = []\n").unwrap();
         assert!(weather(&bad).unwrap_err().contains("kind"));
+    }
+
+    /// Point 26.33: a unit or a formation may be neutral ("neutral", or the French "neutre");
+    /// anything else neutral (an AI, a mission...) and unknown spellings are explicit errors.
+    #[test]
+    fn neutral_units_load_and_other_neutral_sides_are_refused() {
+        let unit = |side: &str| format!("{TEXT}[[unit]]\nname = \"Cargo\"\nplatform = \"dbs:aircraft:1\"\nside = \"{side}\"\nlat = 55.5\nlon = 18.0\n");
+        for side in ["neutral", "neutre"] {
+            let l = load(&unit(side), &base()).unwrap();
+            let id = l.names.iter().find(|(_, n)| n.as_str() == "Cargo").map(|(id, _)| *id).unwrap();
+            assert_eq!(l.engine.unit(UnitId(id)).unwrap().side, storm_core::engine::NEUTRAL_SIDE);
+            let s = summary(&unit(side)).unwrap();
+            assert_eq!(s.units, [0, 3], "the neutral counts on neither side");
+        }
+        let err = load(&unit("neutrals"), &base()).err().unwrap();
+        assert!(err.contains("unknown side") && err.contains("neutral"), "{err}");
+        let ai = format!("{TEXT}[[ai]]\nside = \"neutral\"\ndoctrine = \"russie\"\n");
+        let err = load(&ai, &base()).err().unwrap();
+        assert!(err.contains("only for units and formations"), "{err}");
     }
 
     #[test]

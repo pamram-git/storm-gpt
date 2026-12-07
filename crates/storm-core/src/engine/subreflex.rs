@@ -280,7 +280,7 @@ impl Engine {
         let (mut asw, mut surface) = (Vec::new(), Vec::new());
         let pics = self.world.resource::<sense::Pictures>();
         let Some(p) = pics.0.get(&side) else { return (asw, surface) };
-        for tr in p.confirmed().filter(|tr| tr.solved && tr.error <= MAX_FIX_ERROR) {
+        for tr in p.confirmed().filter(|tr| tr.solved && tr.error <= MAX_FIX_ERROR && !self.neutral_track(tr)) {
             let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
             let platform = (tr.class == sense::Class::Identified).then(|| self.unit(tr.src).map(|u| u.platform)).flatten();
             let reach = match platform {

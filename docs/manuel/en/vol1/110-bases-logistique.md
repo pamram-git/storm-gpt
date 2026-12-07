@@ -27,6 +27,11 @@ The **Base sheet** window (Windows menu, **Search the database (sheet)** entry, 
 
 Bases, their stocks and their facilities are defined in the scenario editor: see volume 4, sections 2.5.8, 5.4 and 5.5.
 
+
+### Fuel stock
+
+A base with a stock also keeps a **fuel stock** (kg), shown on its card (click on the base) with the number of full loads it makes for its aircraft. Aircraft on the ground refuel from it during their turnaround, while a fuel tank of the base is in action; with the stock dry, an aircraft with less than half its tanks stays on the ground. The scenario sets the stock (the base's `fuel_kg` key); otherwise it is ten full loads of the aircraft based there (hypothesis H). A fuel tank destroyed takes its share of the fuel. Fuel travels like a munition in resupply missions (1 kg a unit). A base without a stock refuels freely, as before. A ship's flight deck has its own base card, opened from the ship's card (**Embarked air base** line).
+
 ## 11.2 Facilities
 
 ### 11.2.1 On the map and in the order of battle
