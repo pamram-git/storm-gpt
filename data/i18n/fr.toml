@@ -1700,6 +1700,8 @@
 "rad.replenish_n" = "Ravitailler {0} bâtiment(s) à couple"
 "replenish.sent" = "{0} bâtiment(s) vont se ravitailler sur {1}"
 "card.cargo" = "Cargaison de carburant"
+"card.stores" = "Munitions à céder"
+"card.stores_n" = "{0} coup(s)"
 "card.dipping" = "Sonar trempé"
 "card.laying" = "Mines à mouiller"
 "sensor.mine_hunting" = "sonar de chasse aux mines"

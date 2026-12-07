@@ -189,13 +189,13 @@ The mines concerned do not need to be known; only armed mines of other sides are
 - **Beyond the range**: nothing.
 - **Resolution**: an object must cover at least three resolution cells along the track; the cell grows with distance. A mine is taken to be a 1.5 m object (estimate): the high-frequency sonar resolves it over its whole range, the low-frequency sonar loses it beyond about 70 m slant distance.
 - **Swath edge**: over the outer 20 % of the range, the probability falls to half at the edge.
-- **Bottom**: sand (best contrast), base probability 95 %.
+- **Bottom** (registry 24.38, game values for lack of seabed data): by theatre, under a ground mine — Baltic: mud beyond 50 m of water (deep basins), sand shallower (coastal shelves); Black Sea: mud; elsewhere: sand. Base probability: sand 95 %, mud 80 % (the mine sinks partly into it). A moored mine is seen against the water, as on sand.
 
 Game values and estimates.
 **Setting**: depth and route of the vehicle. There is no “survey” order: draw parallel routes above the zone.
 **AI**: the AI does not send side-scan sonar vehicles to clear mines (they do not neutralise): only its minehunters (3.7).
 **Log**: “{0} detects a mine with its side-scan sonar”.
-**Limits**: the bottom is always treated as sand for lack of data on seabed type: muddy, gravel or rocky bottoms (provided for by the model, 80 %, 70 % and 45 % respectively) are not yet used. A vehicle on the surface surveys nothing. A vehicle does not neutralise the mines it finds.
+**Limits**: the nature of the bottom is a value per theatre (above), not a seabed map: gravel or rocky bottoms (provided for by the model, 70 % and 45 %) are not yet used. A vehicle on the surface surveys nothing. A vehicle does not neutralise the mines it finds.
 :::
 
 :::conseil
@@ -213,5 +213,5 @@ A ship that strikes a mine reveals that there is a field. The side hit does not 
 - No drifting mines, rising (propelled) mines or smart mines with target classification.
 - No separate neutralisation vehicles (the neutralisation time sums up the operation).
 - No false alarms and no mine-like objects on the bottom.
-- The nature of the bottom is not yet used (sand everywhere); bottom depth comes from a 0.25° grid.
+- The nature of the bottom is a value per theatre (Baltic mud or sand by depth, Black Sea mud, sand elsewhere), not a map; bottom depth comes from a 0.25° grid.
 - The counter, mooring and own-side risk options cannot be edited in the interface; channels can be declared in play (two points each).

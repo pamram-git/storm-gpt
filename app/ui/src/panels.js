@@ -3239,6 +3239,7 @@ async function refreshCard() {
     if (u.battery_max > 0) row(t('card.battery'), `${Math.round(100 * u.battery / u.battery_max)} % · ${fmtEnergy(u.battery, u.battery_max, false)} / ${fmtEnergy(u.battery_max)}`);
     // Lots M11-M12: fuel cargo, dipping sonar, minelaying.
     if (u.cargo_t != null) row(t('card.cargo'), `${n0(u.cargo_t)} t`);
+    if (u.stores != null) row(t('card.stores'), t('card.stores_n', u.stores));
     if (u.dipping != null) row(t('card.dipping'), t(u.dipping ? 'dip.lowered' : 'dip.raised'));
     if (u.laying != null) row(t('card.laying'), t('mines.count', u.laying));
     // Point 26.12: air logistics of an aircraft (refuelling, relief, reserve) and a tanker's offload.

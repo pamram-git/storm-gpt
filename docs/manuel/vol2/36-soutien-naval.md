@@ -7,7 +7,7 @@ Ce chapitre réunit ce qui fait durer une force navale et ce qui l'organise : le
 Un **pétrolier**, au sens de STORM, est tout navire de votre camp qui porte une **cargaison de carburant** (donnée de la base : soutes de cargaison du bâtiment). Sa fiche affiche « Cargaison de carburant : {0} t ».
 
 :::fiche Ravitaillement à couple
-**Déclenchement** : sélectionnez les navires à ravitailler, puis clic droit sur le pétrolier : « Ravitailler {0} bâtiment(s) à couple ». La notification confirme « {0} bâtiment(s) vont se ravitailler sur {1} ». Seuls les navires de surface de la sélection sont envoyés.
+**Déclenchement** : sélectionnez les navires à ravitailler, puis clic droit sur le pétrolier : « Ravitailler {0} bâtiment(s) à couple ». La notification confirme « {0} bâtiment(s) vont se ravitailler sur {1} ». Seuls les navires de surface de la sélection sont envoyés. Le même ordre s'offre sur un ravitailleur qui ne porte que des munitions (registre 26.18) ; sa fiche affiche alors « Munitions à céder : {0} coup(s) ».
 **Ce que fait l'unité** :
 1. **Rejointe** : elle vise un poste à 60 m par le travers tribord du pétrolier (le deuxième receveur, bâbord ; les suivants attendent leur tour en file à 800 m sur l'arrière, lot M30a). Loin du poste (plus de 1,5 km), ou si le pétrolier est quasiment stoppé (moins de 2 kt), elle fait route droit sur le poste à pleine vitesse et ralentit à l'approche. Près du poste et le pétrolier faisant route, elle se cale sur la ligne du poste et règle sa vitesse sur celle du pétrolier, plus ou moins selon son avance ou son retard.
 2. **Transfert** : dès qu'elle est à moins de 120 m du pétrolier et que celui-ci file 15 kt au plus, le carburant passe à 70 kg/s (environ 250 t/h, un poste de ravitaillement).

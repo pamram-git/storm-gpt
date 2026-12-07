@@ -46,8 +46,14 @@
 //!   with no tanker there it flies on. The plan counts `REFUEL_S` for it. The chronology shows the
 //!   rendezvous planned (`Engine::planned_refuels`, `Engine::planned_receivers`).
 //! - **Escort plan** (c): an escort's plan is the route of the package it escorts, offset by
-//!   `ESCORT_OFFSET` to the right and `ESCORT_ABOVE` higher (shown; the escort flies with the
-//!   aircraft of the package, as before). Option `PlanExt::escort_jam` (point 26.10): the escort's
+//!   `ESCORT_OFFSET` to the right and `ESCORT_ABOVE` higher. Registry 26.24 (rest): when the
+//!   package has a custom plan, the escort flies this plan in transit (`Engine::escort_follow`:
+//!   its points in order, at the package's speeds and altitudes plus `ESCORT_ABOVE`, a refuelling
+//!   point flown over, H), until it reaches the target point or no aircraft of the package is
+//!   in transit any more; it then flies with the package's aircraft, as before. Behind a generated
+//!   plan it flies with the aircraft from the start (no change: same fingerprints). Its weapons
+//!   stay free all along (it engages the threats it meets, as before); the plan re-orders a leg
+//!   only at a waypoint or when the aircraft is idle, so that an engagement is not cut. Option `PlanExt::escort_jam` (point 26.10): the escort's
 //!   aircraft switch their radar jammers on while an aircraft of the package is within a known air
 //!   defence (reach and `airtactics::THREAT_MARGIN`), off once out of it.
 //!
@@ -584,6 +590,34 @@ impl Engine {
 }
 
 impl Engine {
+    /// Registry 26.24 (rest): one aircraft of escort mission `id` of mission `lead` (a live aircraft of the
+    /// package exists): while an aircraft of the package is in transit and the package has a
+    /// custom plan, fly the escort's derived plan up to its target point. `leg.wp`: 0 not started,
+    /// `k + 1` heading for point `k`, `u8::MAX` plan done (with the package from then on). Returns
+    /// whether the plan steered the aircraft.
+    pub(crate) fn escort_follow(&self, id: u32, lead: u32, u: &Unit, leg: &mut Leg, out: &mut Vec<Command>) -> bool {
+        if leg.wp == u8::MAX || self.custom_flight_plan(lead).is_none() { return false; }
+        let Some(l) = self.world.resource::<Plans>().missions.get(&lead) else { return false };
+        if matches!(l.kind, MissionKind::Escort { .. }) { return false; }
+        let transit = l.legs.iter().any(|(i, x)| x.stage == 0 && self.unit(*i).is_some_and(|v| v.alive && v.task != Task::ReturnToBase));
+        let Some(p) = self.generated_flight_plan(id).filter(|_| transit) else { leg.wp = u8::MAX; return false };
+        let Some(g) = p.goal() else { leg.wp = u8::MAX; return false };
+        if leg.wp == 0 {
+            let c = start_index(u, &p, g);
+            leg.wp = (c + 1) as u8;
+            fly(u, &p, c, out);
+            return true;
+        }
+        let c = leg.wp as usize - 1;
+        if c > g || c >= p.wps.len() { leg.wp = u8::MAX; return false; }
+        if near(u, &p.wps[c]) {
+            if c == g { leg.wp = u8::MAX; return false; }
+            leg.wp = (c + 2) as u8;
+            fly(u, &p, c + 1, out);
+        } else if u.task == Task::Idle { fly(u, &p, c, out); }
+        true
+    }
+
     /// `Command::SetEscortJam`: the jamming option of an escort mission (active or waiting).
     pub fn set_escort_jam(&mut self, id: u32, on: bool) -> bool {
         let ok = self.world.resource::<Plans>().missions.get(&id).is_some_and(|m| matches!(m.kind, MissionKind::Escort { .. })

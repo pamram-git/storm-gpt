@@ -189,13 +189,13 @@ Les mines concernées n'ont pas besoin d'être connues ; seules les mines armée
 - **Au-delà de la portée** : rien.
 - **Résolution** : un objet doit couvrir au moins trois cellules de résolution le long de la route ; la cellule grandit avec la distance. Une mine est prise pour un objet de 1,5 m (estimation) : le sonar haute fréquence la résout sur toute sa portée, le sonar basse fréquence la perd au-delà d'environ 70 m de distance oblique.
 - **Bord de fauchée** : sur les 20 % extérieurs de la portée, la probabilité baisse jusqu'à la moitié au bord.
-- **Fond** : sable (meilleur contraste), probabilité de base 95 %.
+- **Fond** (registre 24.38, valeurs de jeu faute de données sur la nature des fonds) : selon le théâtre, sous une mine de fond — Baltique : vase au-delà de 50 m d'eau (bassins profonds), sable en deçà (plateaux côtiers) ; mer Noire : vase ; ailleurs : sable. Probabilité de base : sable 95 %, vase 80 % (la mine s'y enfonce en partie). Une mine à orin est vue sur fond d'eau, comme sur sable.
 
 Valeurs de jeu et estimations.
 **Réglage** : immersion et route du drone. Il n'y a pas d'ordre « lever » : tracez des routes parallèles au-dessus de la zone.
 **IA** : l'IA n'envoie pas de drone à sonar latéral déminer (il ne neutralise pas) : ses chasseurs de mines seulement (3.7).
 **Journal** : « {0} détecte une mine au sonar latéral ».
-**Limites** : le fond est toujours traité comme du sable faute de données sur la nature des fonds : les fonds vaseux, de graviers ou rocheux (prévus par le modèle, respectivement 80 %, 70 % et 45 %) ne sont pas encore utilisés. Un drone en surface ne lève rien. Un drone ne neutralise pas les mines qu'il trouve.
+**Limites** : la nature du fond est une valeur par théâtre (ci-dessus), pas une carte des fonds : les fonds de graviers ou rocheux (prévus par le modèle, 70 % et 45 %) ne sont pas encore utilisés. Un drone en surface ne lève rien. Un drone ne neutralise pas les mines qu'il trouve.
 :::
 
 :::conseil
@@ -213,5 +213,5 @@ Un navire qui saute sur une mine révèle qu'il y a un champ. Le camp touché ne
 - Pas de mines dérivantes, de mines remontantes (à propulsion) ni de mines intelligentes à classification de cible.
 - Pas d'engins de neutralisation distincts (le temps de neutralisation résume l'opération).
 - Pas de fausses alarmes ni d'objets ressemblant à des mines sur le fond.
-- La nature du fond n'est pas encore utilisée (sable partout) ; la profondeur du fond vient d'une maille de 0,25°.
+- La nature du fond est une valeur par théâtre (Baltique vase ou sable selon la profondeur, mer Noire vase, sable ailleurs), pas une carte ; la profondeur du fond vient d'une maille de 0,25°.
 - Les options de compteur, d'orin, de risque pour son camp et les chenaux ne s'éditent pas dans l'interface.

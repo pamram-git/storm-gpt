@@ -3075,9 +3075,10 @@ async function orderModel(map, point, lngLat, hit) {
       ...(subs.length ? [[0, t('btn.surface')], [null, t('btn.periscope')], [100, '100 m'], [200, '200 m']].map(([d, l]) => ({ label: `${t('card.ordered_depth')} ${l}`, run: () => { const seq = ++SIM.seq; for (const r of subRows) tauri.core.invoke('sim_order', { seq, unit: r.id, kind: 'altitude', alt: -(d ?? periscopeDepth(r.snorkel)) }).catch(() => {}); } })) : []),
       ...(ground.length ? [{ label: `${t('card.route')} : ${t('btn.roads')}`, run: () => each(ground, { kind: 'roads', level: 'on' }) }, { label: `${t('card.route')} : ${t('btn.off_road')}`, run: () => each(ground, { kind: 'roads', level: 'off' }) }] : []),
     ];
-    // Lot M12: the other selected ships replenish from this one when it carries fuel cargo.
+    // Lot M12: the other selected ships replenish from this one when it carries fuel cargo;
+    // registry 26.18 (rest): or munitions only (`supply`).
     let cargo = null;
-    try { const card = await tauri.core.invoke('sim_unit', { id }); cargo = card && card.alive && card.cargo_t > 0 ? card.cargo_t : null; } catch { /* none */ }
+    try { const card = await tauri.core.invoke('sim_unit', { id }); cargo = card && card.alive && (card.cargo_t > 0 || card.stores > 0) ? (card.cargo_t || 0) : null; } catch { /* none */ }
     const receivers = rows.filter((r) => r.alive && r.id !== id && r.domain === 'Surface').map((r) => r.id);
     const sectors = [
       ...(cargo != null && m.side === 0 ? [{ icon: '⛽', label: t('rad.replenish_n', receivers.length), disabled: !receivers.length,
