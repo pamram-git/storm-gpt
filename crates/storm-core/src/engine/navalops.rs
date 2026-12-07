@@ -24,8 +24,9 @@
 //!   before and is now abeam or behind), one draw on `Stream::SideScan` keyed by the vehicle, the
 //!   mine and the pass (the second of the pass) says whether it is seen, at the lateral offset
 //!   of the pass, from the height of the sonar above the mine (depth of the floor where the
-//!   mine lies, from the bathymetry, less the vehicle's depth), on a sand bottom
-//!   (`SIDE_SCAN_BED`: no seabed data yet). A mine seen is known to the side, as one found by a
+//!   mine lies, from the bathymetry, less the vehicle's depth), on the theatre's default bottom
+//!   (registry 24.38: `side_scan_bed`, Baltic mud or sand by depth, Black Sea mud, sand
+//!   elsewhere; no seabed data yet). A mine seen is known to the side, as one found by a
 //!   minehunter, which may then neutralise it. Point 24.38 (rest): a moored mine is seen the same
 //!   way when it comes abeam within the swath at its depth: from the height of the sonar above
 //!   its case (case depth less the vehicle's depth), not when the case is above the vehicle (H).
@@ -145,6 +146,22 @@ pub const SIDE_SCAN_MINE_SIZE: f64 = 1.5;
 /// Point 24.28: nature of the seabed under a side-scan sonar while the ocean data carries none
 /// (hypothesis H: sand, the clearest bottom; to replace by seabed data, register point).
 pub const SIDE_SCAN_BED: crate::uuv::Seabed = crate::uuv::Seabed::Sand;
+/// Registry 24.38 (rest): water depth (m) below which a Baltic floor counts as mud (H: the
+/// Baltic's deep basins are covered with soft mud, its coastal shelves mostly with sand).
+pub const BALTIC_MUD_DEPTH: f64 = 50.0;
+
+/// Registry 24.38 (rest): seabed under a side-scan sonar by theatre, while the ocean data carries
+/// no seabed (hypothesis H, broad defaults): Baltic (53–66° N, 9–31° E) mud deeper than
+/// `BALTIC_MUD_DEPTH`, sand shallower; Black Sea (40.5–47.5° N, 27–42° E) mud (its shelf and
+/// basin floors are mostly mud and silty mud); elsewhere `SIDE_SCAN_BED`. `water`: depth of the
+/// floor (m). Position in radians.
+pub fn side_scan_bed(lat: f64, lon: f64, water: f64) -> crate::uuv::Seabed {
+    use crate::uuv::Seabed;
+    let (la, lo) = (lat / math::DEG, lon / math::DEG);
+    if (53.0..=66.0).contains(&la) && (9.0..=31.0).contains(&lo) { return if water > BALTIC_MUD_DEPTH { Seabed::Mud } else { Seabed::Sand }; }
+    if (40.5..=47.5).contains(&la) && (27.0..=42.0).contains(&lo) { return Seabed::Mud; }
+    SIDE_SCAN_BED
+}
 
 /// Point 3.9: what scenario minefields add to their mines, kept apart from the mines (save format
 /// 37): ship counters (a mine fires at the n-th ship that actuates it) and moored mines (case at a
@@ -342,7 +359,10 @@ pub fn side_scan_pass(seed: u64, t: Tick, u: &Unit, sonar: &crate::uuv::SideScan
         // case above the vehicle is out of the downward-looking beams (hypothesis H).
         let altitude = match moored.get(&m.id) { Some(&case) => case + u.alt, None => m.water + u.alt };
         if altitude <= 0.0 { continue; }
-        if sonar.detects(seed, u64::from(u.id.0), u64::from(m.id), pass, offset, altitude, SIDE_SCAN_MINE_SIZE, SIDE_SCAN_BED) { found.push(m.id); }
+        // Registry 24.38 (rest): the theatre's bottom under a ground mine; a moored case is seen
+        // against the water column (no burial nor bottom clutter: the clear bottom's factor, H).
+        let bed = if moored.contains_key(&m.id) { SIDE_SCAN_BED } else { side_scan_bed(m.lat, m.lon, m.water) };
+        if sonar.detects(seed, u64::from(u.id.0), u64::from(m.id), pass, offset, altitude, SIDE_SCAN_MINE_SIZE, bed) { found.push(m.id); }
     }
     found
 }

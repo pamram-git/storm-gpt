@@ -70,3 +70,20 @@ fn behind_a_generated_plan_the_escort_still_flies_with_the_package() {
     assert!(motion::distance(lat, lon, l.lat, l.lon) < 300.0, "goes to the strike aircraft");
     assert_eq!(e.missions()[&3].legs[&UnitId(5)].wp, 0);
 }
+
+/// Registry 24.38 (rest): the side-scan sonar's bottom by theatre (H defaults).
+#[test]
+fn the_side_scan_bottom_follows_the_theatre() {
+    use super::navalops::{side_scan_bed, BALTIC_MUD_DEPTH};
+    use crate::uuv::Seabed;
+    // Baltic: sand on the coastal shelf, mud in the deep basins (Gotland Deep).
+    assert_eq!(side_scan_bed(57.0 * DEG, 18.0 * DEG, 30.0), Seabed::Sand);
+    assert_eq!(side_scan_bed(57.3 * DEG, 20.0 * DEG, BALTIC_MUD_DEPTH + 100.0), Seabed::Mud);
+    // Black Sea: mud, shallow or deep.
+    assert_eq!(side_scan_bed(44.5 * DEG, 33.5 * DEG, 20.0), Seabed::Mud);
+    assert_eq!(side_scan_bed(43.0 * DEG, 35.0 * DEG, 2000.0), Seabed::Mud);
+    // Elsewhere (North Sea): the former sand default.
+    assert_eq!(side_scan_bed(56.0 * DEG, 3.0 * DEG, 60.0), super::navalops::SIDE_SCAN_BED);
+    // Mud partly buries a mine: a lower detection than on sand.
+    assert!(Seabed::Mud.factor() < Seabed::Sand.factor());
+}
