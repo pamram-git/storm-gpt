@@ -1797,6 +1797,13 @@
 "opt.maxhours" = "Maximum duration without a planned end"
 "opt.maxhours_note" = "For scenarios that set no end: stop after so many simulated hours (96 by default, 0: never). Applies to the next simulation."
 "alert.terrain" = "Terrain: corrupt file or tile ignored, the next coarser relief level is used instead ({0})."
+"opt.autosave" = "Automatic save"
+"opt.autosave_note" = "Every so many simulated minutes (15 by default, 0: never), in the save folder; the last three are kept (storm-auto-1 to 3)."
+"alert.autosaved" = "Automatic save: {0} ({1})."
+"alert.autosave_failed" = "Automatic save failed: {0}"
+"alert.engine_stopped" = "The engine stopped on an error at tick {0}: {1}. {2} Load a save or start a new game to go on."
+"alert.rescue_saved" = "Rescue save written: {0} (state at the time of the error, load with care)."
+"alert.rescue_failed" = "Rescue save impossible ({0}); the automatic saves are still available."
 "ed.end_no_time" = "no end time"
 "ed.end_set" = "Set an end time"
 # Themes in a loop, Ctrl + arrows (26/11/2026)

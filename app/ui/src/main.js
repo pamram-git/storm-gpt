@@ -3006,9 +3006,17 @@ function terrainHtml(ti, ll) {
 // ---- Orders menu, groups, similar units (lot P9.3) ----------------------------------------------
 
 /** Registry V0b: messages of the engine thread for the player (terrain fault, automatic save,
- * engine stop), read every two seconds. */
+ * engine stop), read every two seconds; the automatic save period is passed on with them. */
 function startAlerts() {
+  // The automatic save period of the options (registry V0b, 15 simulated minutes by default).
+  let sent = null;
+  const period = () => {
+    const m = Math.max(0, Math.round(Number(OPTS.read('autosave', '15')) || 0));
+    if (m !== sent) tauri.core.invoke('sim_autosave', { minutes: m }).then(() => { sent = m; }).catch((e) => report('autosave', e));
+  };
+  period();
   setInterval(() => {
+    period();
     tauri.core.invoke('sim_alerts').then((list) => {
       for (const a of list) {
         notice(a.text);

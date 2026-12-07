@@ -481,6 +481,10 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
     // Diagnostic log (P, 21/11/2026): AI decisions and losses as they come, a status a minute.
     let (mut seen_ai, mut seen_events) = (engine.decisions().len(), engine.engagements().len());
     let (mut last_diag, mut last_status) = (wall(), wall());
+    // Registry V0b: automatic save every AUTOSAVE_TICKS simulated, counted from this tick; the
+    // engine stopped on an error (no more steps until a save is loaded or a new game started).
+    let mut autosave_from = engine.tick().0;
+    let mut halted = false;
     loop {
         for c in rx.try_iter() {
             match c {
@@ -496,12 +500,16 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
                 Ctl::Save(reply) => {
                     let _ = reply.send((engine.snapshot().to_bytes(), engine.tick().0));
                 }
-                Ctl::Inspect(f) => f(&engine),
-                Ctl::Mutate(f) => { f(&mut engine); published_seq = u32::MAX; }
+                // Registry V0b: a failing view must not take the engine thread down with it (the
+                // caller then gets "engine did not answer").
+                Ctl::Inspect(f) => { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&engine))); }
+                Ctl::Mutate(f) => { if !halted { f(&mut engine); } published_seq = u32::MAX; }
                 Ctl::GodEyes(g) => { crate::diag::log("view", &format!("Ares {}", if g { "on" } else { "off" })); god = g; published_seq = u32::MAX; }
                 Ctl::Replace(e) => {
                     engine = *e;
                     tc.paused = true;
+                    halted = false;
+                    autosave_from = engine.tick().0;
                     published_seq = u32::MAX;      // publish the loaded state at once
                     (seen_ai, seen_events) = (engine.decisions().len(), engine.engagements().len());
                     crate::diag::log("world", &format!("new world: {} units, tick {}, fingerprint {:016x}", engine.unit_count(), engine.tick().0, engine.fingerprint()));
@@ -517,15 +525,46 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
         // Lot 131: the clock stops by itself on the tick the scenario ends (the map then says why
         // and opens the debriefing); once ended, "continue anyway" runs on without stopping again.
         let was_ended = engine.ended().is_some();
-        while done < n && t0.elapsed() < BUDGET {
-            engine.step();
-            done += 1;
-            if !was_ended && engine.ended().is_some() {
-                tc.paused = true;
-                crate::diag::log("time", &format!("end of the simulation at tick {}: {:?}", engine.tick().0, engine.ended().map(|r| r.reason)));
-                published_seq = u32::MAX;
-                break;
+        let stepped = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            while !halted && done < n && t0.elapsed() < BUDGET {
+                engine.step();
+                done += 1;
+                if !was_ended && engine.ended().is_some() {
+                    tc.paused = true;
+                    crate::diag::log("time", &format!("end of the simulation at tick {}: {:?}", engine.tick().0, engine.ended().map(|r| r.reason)));
+                    published_seq = u32::MAX;
+                    break;
+                }
             }
+        }));
+        if let Err(p) = stepped {
+            // Registry V0b: the engine failed inside a step. The thread stays alive (saves can
+            // still be loaded); a rescue save of the state as it was left is attempted.
+            halted = true;
+            tc.paused = true;
+            let why = p.downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| p.downcast_ref::<String>().cloned()).unwrap_or_else(|| "?".into());
+            let tick = engine.tick().0;
+            let rescue = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| engine.snapshot()))
+                .map_err(|_| "snapshot failed".to_string())
+                .and_then(|snap| write_save(&snap, &format!("storm-secours-{}", clock_stem(tick))));
+            let rescue = match rescue { Ok(name) => t("alert.rescue_saved", &[&name]), Err(e) => t("alert.rescue_failed", &[&e]) };
+            alert("engine", t("alert.engine_stopped", &[&tick.to_string(), &why, &rescue]));
+        }
+        // Registry V0b: automatic save, serialised and written on another thread (the copy of the
+        // world is taken here, between two ticks; the simulation itself is not touched).
+        let every = AUTOSAVE_TICKS.load(std::sync::atomic::Ordering::Relaxed);
+        if !halted && every > 0 && engine.tick().0 >= autosave_from + every && !AUTOSAVE_BUSY.swap(true, std::sync::atomic::Ordering::AcqRel) {
+            autosave_from = engine.tick().0;
+            let snap = engine.snapshot();
+            let tick = engine.tick().0;
+            let spawned = std::thread::Builder::new().name("storm-autosave".into()).spawn(move || {
+                match autosave(&snap) {
+                    Ok(name) => alert("autosave", t("alert.autosaved", &[&name, &clock_stem(tick)])),
+                    Err(e) => alert("save", t("alert.autosave_failed", &[&e])),
+                }
+                AUTOSAVE_BUSY.store(false, std::sync::atomic::Ordering::Release);
+            });
+            if spawned.is_err() { AUTOSAVE_BUSY.store(false, std::sync::atomic::Ordering::Release); }
         }
         step_ms = 0.9 * step_ms + 0.1 * (t0.elapsed().as_secs_f32() * 1000.0);
         if !tc.paused && tc.level() != Level::Max {
@@ -550,7 +589,7 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
             window_ticks = 0;
         }
         // Regular publication, or at once when a new order reached the engine (click → effect delay).
-        if (last_publish.elapsed() >= PUBLISH || last_seq != published_seq) && !subscribers.is_empty() {
+        if !halted && (last_publish.elapsed() >= PUBLISH || last_seq != published_seq) && !subscribers.is_empty() {
             published_seq = last_seq;
             last_publish = wall();
             frame_no = frame_no.wrapping_add(1);
@@ -730,8 +769,7 @@ pub fn sim_save(sim: tauri::State<'_, Sim>) -> Result<SaveEntry, String> {
     let (bytes, tick) = rx.recv_timeout(Duration::from_secs(10)).map_err(|_| "engine did not answer")?;
     let dir = saves_dir();
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-    let s = tick / 100;
-    let stem = format!("storm-J{}-{:02}{:02}{:02}", s / 86400, s / 3600 % 24, s / 60 % 60, s % 60);
+    let stem = format!("storm-{}", clock_stem(tick));
     let mut name = format!("{stem}.stormsav");
     let mut k = 2;
     while dir.join(&name).exists() {
@@ -741,6 +779,53 @@ pub fn sim_save(sim: tauri::State<'_, Sim>) -> Result<SaveEntry, String> {
     std::fs::write(dir.join(&name), &bytes).map_err(|e| { crate::diag::log("error", &format!("save {name}: {e}")); e.to_string() })?;
     crate::diag::log("save", &format!("{name} ({} KB)", bytes.len() / 1024));
     Ok(SaveEntry { name, bytes: bytes.len() as u64, modified: 0 })
+}
+
+/// Simulated clock of a tick for file names: `J<day>-<hhmmss>`.
+fn clock_stem(tick: u64) -> String {
+    let s = tick / 100;
+    format!("J{}-{:02}{:02}{:02}", s / 86400, s / 3600 % 24, s / 60 % 60, s % 60)
+}
+
+/// Automatic save period in ticks (registry V0b, decision of P): 15 simulated minutes by default,
+/// set from the options (`sim_autosave`); 0: no automatic save.
+static AUTOSAVE_TICKS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(15 * 60 * 100);
+/// An automatic save is being written (the next one waits for it).
+static AUTOSAVE_BUSY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// Automatic saves kept in rotation.
+const AUTOSAVE_FILES: usize = 3;
+
+/// Sets the automatic save period in simulated minutes (0: off), from the options.
+#[tauri::command]
+pub fn sim_autosave(minutes: u32) {
+    let ticks = u64::from(minutes.min(24 * 60)) * 60 * 100;
+    if AUTOSAVE_TICKS.swap(ticks, std::sync::atomic::Ordering::Relaxed) != ticks {
+        crate::diag::log("save", &format!("automatic save every {minutes} simulated minutes (0: off)"));
+    }
+}
+
+/// Writes a save under `<stem>.stormsav` in the save folder (through a temporary file, so that a
+/// save cut short never replaces a good one); returns the file name.
+fn write_save(snap: &storm_core::engine::save::Snapshot, stem: &str) -> Result<String, String> {
+    let dir = saves_dir();
+    std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    let name = format!("{stem}.stormsav");
+    let tmp = dir.join(format!("{stem}.stormsav.tmp"));
+    let bytes = snap.to_bytes();
+    std::fs::write(&tmp, &bytes).map_err(|e| format!("{}: {e}", tmp.display()))?;
+    std::fs::rename(&tmp, dir.join(&name)).map_err(|e| format!("{name}: {e}"))?;
+    crate::diag::log("save", &format!("{name} ({} KB)", bytes.len() / 1024));
+    Ok(name)
+}
+
+/// Automatic save in rotation: `storm-auto-1.stormsav` to `storm-auto-3.stormsav`, the missing or
+/// oldest file replaced.
+fn autosave(snap: &storm_core::engine::save::Snapshot) -> Result<String, String> {
+    let dir = saves_dir();
+    let slot = (1..=AUTOSAVE_FILES).min_by_key(|k| {
+        std::fs::metadata(dir.join(format!("storm-auto-{k}.stormsav"))).and_then(|m| m.modified()).ok()
+    }).unwrap_or(1);
+    write_save(snap, &format!("storm-auto-{slot}"))
 }
 
 /// Saves in the save folder, most recent first.
@@ -1150,7 +1235,7 @@ static ALERTS: Mutex<Vec<Alert>> = Mutex::new(Vec::new());
 
 #[derive(Clone, serde::Serialize)]
 pub struct Alert {
-    /// "terrain", "autosave", "engine".
+    /// "terrain", "autosave" (done), "save" (failed), "engine" (stopped on an error).
     kind: &'static str,
     text: String,
 }
