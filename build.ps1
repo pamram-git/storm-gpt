@@ -147,7 +147,7 @@ $Versions = 'P:\Mes projets\claude\STORM\versions'
 # Base recompiled with the Puma 6x6 (storm-dbs puma-6x6 fc99928, 07/12/2026): the new platform shifts the base
 # indices, so these changed: crepuscule-baltique, espace-baltique, ia-kaliningrad, raid-sebastopol, reseaux-baltique, suwalki-bataillon, test-ia-contre-ia, tempete-baltique, crise-baltique, space crepuscule-baltique, space espace-baltique, space tempete-baltique, space raid-sebastopol, intel, gnss, satcom, counter, spacedemo, geodemo. Bench unchanged; demo left to build.cmd -Check.
 $BenchHash = '212722c3450212c3'
-# 07/12/2026 (lot V1a): demo fingerprint confirmed by build.cmd -Check on P's PC (state of M31 with
+# 07/12/2026 (lot V0a): demo fingerprint confirmed by build.cmd -Check on P's PC (state of M31 with
 # the base recompiled from storm-dbs puma-6x6): a88612e858929e9f, continuous = resume = replay.
 # Same value after the auto_engage speed-up of the same day (the demo had fallen to 1.7x).
 $DemoHash = 'a88612e858929e9f'
