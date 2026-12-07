@@ -115,7 +115,8 @@ fn a_strike_flies_its_dogleg_at_the_planned_altitude_then_its_egress_point() {
         if e.missions()[&1].state != missions::MissionState::Active { break; }
     }
     assert!(egress < 4.0, "the aircraft went by its egress point ({egress:.1} km)");
-    assert_eq!(e.missions()[&1].state, missions::MissionState::Done);
+    // Registry 27.4: back without a shot, the strike has failed.
+    assert_eq!(e.missions()[&1].state, missions::MissionState::Failed);
     assert_eq!(e.unit(UnitId(1)).unwrap().task, Task::ReturnToBase);
 }
 

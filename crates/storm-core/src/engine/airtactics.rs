@@ -275,20 +275,21 @@ impl Engine {
     /// emission control and attack profiles.
     pub(crate) fn run_air_tactics(&mut self, t: Tick) {
         if t.0 % 10 != 5 { return; }
-        let off = self.world.resource::<super::missions::Plans>().reflexes.off.clone();
+        // Registry 27.2: the air tactics have their own settings (side, aircraft); switching the
+        // side's reflexes off no longer switches them off as well, without the interface saying so.
         let busy = !self.world.resource::<AirTactics>().is_empty();
         let live: Vec<Munition> = self.world.resource::<super::weapons::Munitions>().live.values().copied().collect();
         if !live.is_empty() || busy {
             let models = self.world.resource::<super::weapons::WeaponModels>().0.clone();
-            self.run_cranks(t, &live, &models, &off);
-            self.run_notches(t, &live, &models, &off);
+            self.run_cranks(t, &live, &models);
+            self.run_notches(t, &live, &models);
         }
         if t.0 % 100 == 85 {
             let air: Vec<Unit> = self.units().into_iter().filter(|u| u.alive && matches!(u.motion, Motion::Air(_)) && !matches!(u.task, Task::Grounded { .. })).collect();
             if air.is_empty() && !busy { return; }
             let mut threats: BTreeMap<u8, Threats> = BTreeMap::new();
-            self.run_emcon(t, &air, &off, &mut threats);
-            self.run_profiles(t, &air, &off, &mut threats);
+            self.run_emcon(t, &air, &mut threats);
+            self.run_profiles(t, &air, &mut threats);
         }
     }
 
@@ -312,7 +313,7 @@ impl Engine {
         self.fits(id).iter().any(|f| models.get(f.model as usize).is_some_and(|m| m.kind == sense::SensorKind::Radar && m.domains & AIR != 0))
     }
 
-    fn run_cranks(&mut self, t: Tick, live: &[Munition], models: &[WeaponModel], off: &BTreeSet<u8>) {
+    fn run_cranks(&mut self, t: Tick, live: &[Munition], models: &[WeaponModel]) {
         // The first missile (in munition order) of each shooter that still needs it.
         let mut want: BTreeMap<UnitId, (u32, f64)> = BTreeMap::new();
         for m in live {
@@ -320,7 +321,7 @@ impl Engine {
             let Some(w) = models.get(m.weapon as usize) else { continue };
             if !needs_support(w, m) { continue; }
             let Some(u) = self.unit(m.shooter).filter(|u| u.alive && matches!(u.motion, Motion::Air(_)) && !matches!(u.task, Task::Grounded { .. } | Task::ReturnToBase)) else { continue };
-            if off.contains(&u.side) || !self.world.resource::<AirTactics>().enabled(u.side, u.id, CRANK) { continue; }
+            if !self.world.resource::<AirTactics>().enabled(u.side, u.id, CRANK) { continue; }
             let Some((la, lo, _)) = self.aim_seen(u.side, m.aim) else { continue };
             let (_, brg) = super::motion::distance_bearing(u.lat, u.lon, la, lo);
             want.insert(u.id, (m.id, brg));
@@ -370,7 +371,7 @@ impl Engine {
         }
     }
 
-    fn run_notches(&mut self, t: Tick, live: &[Munition], models: &[WeaponModel], off: &BTreeSet<u8>) {
+    fn run_notches(&mut self, t: Tick, live: &[Munition], models: &[WeaponModel]) {
         // Range of the last-ditch evasion of lot P8.4 against radar missiles.
         const EVADE_RANGE: f64 = 25_000.0;
         let mut want: BTreeMap<UnitId, (u32, f64, Option<f64>)> = BTreeMap::new();
@@ -380,7 +381,7 @@ impl Engine {
             let Some(target) = self.homed(m) else { continue };
             if want.contains_key(&target) { continue; }
             let Some(u) = self.unit(target).filter(|u| u.alive && u.side != m.side && matches!(u.motion, Motion::Air(_)) && !matches!(u.task, Task::Grounded { .. } | Task::Evade { .. })) else { continue };
-            if off.contains(&u.side) || !self.world.resource::<AirTactics>().enabled(u.side, u.id, NOTCH) { continue; }
+            if !self.world.resource::<AirTactics>().enabled(u.side, u.id, NOTCH) { continue; }
             let d = super::motion::distance(u.lat, u.lon, m.lat, m.lon);
             if d <= EVADE_RANGE { continue; }
             // The radar the warning receiver hears guiding it: the shooter's while it needs it.
@@ -478,7 +479,7 @@ impl Engine {
         self.fits(u.id).iter().any(|f| models.get(f.model as usize).is_some_and(|m| m.kind == sense::SensorKind::Radar && m.range_max >= AEW_RANGE))
     }
 
-    fn run_emcon(&mut self, t: Tick, air: &[Unit], off: &BTreeSet<u8>, threats: &mut BTreeMap<u8, Threats>) {
+    fn run_emcon(&mut self, t: Tick, air: &[Unit], threats: &mut BTreeMap<u8, Threats>) {
         const KEYS: [&str; 3] = ["~air.why.air_defence", "~air.why.fighters", "~air.why.esm"];
         let mut types: Option<BTreeMap<u32, (f64, bool)>> = None;
         // Units silenced that are gone or on the ground: forgotten.
@@ -486,7 +487,7 @@ impl Engine {
         let stale: Vec<UnitId> = self.world.resource::<AirTactics>().silent.keys().copied().filter(|id| !alive.contains(id)).collect();
         for id in stale { self.world.resource_mut::<AirTactics>().silent.remove(&id); }
         for u in air {
-            let enabled = !off.contains(&u.side) && self.world.resource::<AirTactics>().enabled(u.side, u.id, EMCON);
+            let enabled = self.world.resource::<AirTactics>().enabled(u.side, u.id, EMCON);
             let state = self.world.resource::<AirTactics>().silent.get(&u.id).copied();
             if !enabled && state.is_none() { continue; }
             if !self.has_air_radar(u.id) { continue; }
@@ -539,12 +540,12 @@ impl Engine {
         }
     }
 
-    fn run_profiles(&mut self, t: Tick, air: &[Unit], off: &BTreeSet<u8>, threats: &mut BTreeMap<u8, Threats>) {
+    fn run_profiles(&mut self, t: Tick, air: &[Unit], threats: &mut BTreeMap<u8, Threats>) {
         let mut types: Option<BTreeMap<u32, (f64, bool)>> = None;
         let wmodels = self.world.resource::<super::weapons::WeaponModels>().0.clone();
         let mut keep: BTreeSet<UnitId> = BTreeSet::new();
         for u in air {
-            if off.contains(&u.side) || !self.world.resource::<AirTactics>().enabled(u.side, u.id, PROFILE) { continue; }
+            if !self.world.resource::<AirTactics>().enabled(u.side, u.id, PROFILE) { continue; }
             // An evasion is flown through: the profile is taken up again after it.
             if matches!(u.task, Task::Evade { .. }) { if self.world.resource::<AirTactics>().profiles.contains_key(&u.id) { keep.insert(u.id); } continue; }
             if u.task == Task::ReturnToBase { continue; }

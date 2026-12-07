@@ -82,6 +82,9 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
     // On the ground: wait for the end of the turnaround, then take off with full tanks.
     if let Task::Grounded { until } = u.task {
         if env.tick < until { return (n, ev); }
+        // Registry 27.3: an aircraft of a land base with nothing to fly (no patrol, no transit, no
+        // mission) stays on the ground once its turnaround is over, until an order sends it.
+        if u.mission == Mission::None && !env.assigned.contains_key(&u.id) && !env.decks.hosted.contains_key(&u.id) { return (n, ev); }
         // Lot P10.92: no take-off while the base's runways are all out of action; no refuelling
         // while its fuel tanks are (it then leaves only with half its tanks or more).
         let (runway, fuel) = u.home.map_or((true, true), |(la, lo, _)| env.closures.at(u.side, (la, lo)));
@@ -434,6 +437,8 @@ pub struct Env<'a> {
     pub tactics: &'a super::airtactics::AirTactics,
     /// Air logistics: aircraft refuelling from a tanker (point 7.4).
     pub airlog: &'a super::airlog::AirLogistics,
+    /// Units of the missions (registry 27.3: an aircraft of a mission takes off after its turnaround).
+    pub assigned: &'a std::collections::BTreeMap<super::UnitId, u32>,
 }
 
 /// Clearance a submarine keeps above the sea floor (m, hypothesis H): 15 % of its length, about
@@ -525,6 +530,7 @@ pub struct EnvRes<'w> {
     epoch: Res<'w, super::Epoch>,
     tactics: Res<'w, super::airtactics::AirTactics>,
     airlog: Res<'w, super::airlog::AirLogistics>,
+    plans: Res<'w, super::missions::Plans>,
 }
 
 pub fn move_fast(q: Query<(Entity, &mut Unit)>, stats: ResMut<Stats>, env: EnvRes) { move_units(false, q, stats, env); }
@@ -534,7 +540,7 @@ fn move_units(slow_rate: bool, mut q: Query<(Entity, &mut Unit)>, mut stats: Res
     // References, not copies (lot P10.78): the units are read in place, then written back.
     let mut before: Vec<(Entity, &Unit)> = q.iter().filter(|(_, u)| slow(u) == slow_rate).collect();
     before.sort_unstable_by_key(|(_, u)| u.id);
-    let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, drives: &r.drives, halts: &r.bf.halts, closures: &r.closures, decks: &r.decks, acoustics: &r.acoustics, epoch: &r.epoch, tactics: &r.tactics, airlog: &r.airlog };
+    let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, drives: &r.drives, halts: &r.bf.halts, closures: &r.closures, decks: &r.decks, acoustics: &r.acoustics, epoch: &r.epoch, tactics: &r.tactics, airlog: &r.airlog, assigned: &r.plans.assigned };
     let after: Vec<(Unit, Event)> = before.par_iter().map(|(_, u)| advance(u, &env)).collect();
     let ents: Vec<Entity> = before.into_iter().map(|(e, _)| e).collect();
     // Each write targets its own entity: the order of the writes cannot change the result.

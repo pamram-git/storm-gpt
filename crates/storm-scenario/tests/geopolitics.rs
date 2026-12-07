@@ -137,7 +137,11 @@ fn at_the_top_level_fire_is_as_without_geopolitics() {
     run(&mut free, 10 * 60 * 100);
     run(&mut top, 10 * 60 * 100);
     assert!(!shots(&free).is_empty());
-    assert_eq!(free.engagements(), top.engagements());
+    // Same fire; with geopolitics on, the log also tells the unit behind each contact fired at
+    // (`Event::Aimed`, bookkeeping of the escalation check).
+    let fire = |e: &Engine| e.engagements().iter().filter(|ev| !matches!(ev, storm_core::engine::weapons::Event::Aimed { .. })).copied().collect::<Vec<_>>();
+    assert!(top.engagements().len() > fire(&top).len(), "contacts fired at are told");
+    assert_eq!(fire(&free), fire(&top));
     assert_eq!(top.geopolitics().sides[0].oversteps + top.geopolitics().sides[1].oversteps, 0);
 }
 

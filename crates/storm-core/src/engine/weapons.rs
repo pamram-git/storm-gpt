@@ -861,6 +861,11 @@ pub enum Event {
     /// Registry 26.18: a ship alongside a supply ship has received `rounds` rounds of `weapon`
     /// into one of its launchers (replenishment of munitions at sea; appended last).
     Rearmed { t: Tick, unit: UnitId, tanker: UnitId, weapon: u32, rounds: u32 },
+    /// Lot P12.7 (registry 26.33 follow-up): the unit behind the contact a munition was launched
+    /// at, and where it was (rad), as the launch saw them; logged right after its `Launch`, with
+    /// geopolitics on only. The escalation check reads it rather than the contact's source a
+    /// second later, which the fusion may have moved to a neighbour (appended last).
+    Aimed { t: Tick, munition: u32, shooter: UnitId, target: UnitId, lat: f64, lon: f64 },
 }
 
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -989,6 +994,16 @@ fn geo_launch_ok(caps: &super::geopol::Caps, u: &Unit, aim: Aim, units: &BTreeMa
     caps.auto_ok(u, target, la, lo, t)
 }
 
+/// Lot P12.7: with geopolitics on, the unit behind the contact a munition is launched at and its
+/// position, as `geo_launch_ok` judged them, logged for the escalation check (`Event::Aimed`).
+fn geo_aimed(geo: &super::geopol::Geopolitics, t: Tick, munition: u32, u: &Unit, aim: Aim, units: &BTreeMap<UnitId, &Unit>, pics: &Pictures) -> Option<Event> {
+    let Aim::Contact(c) = aim else { return None };
+    if !geo.enabled { return None; }
+    let tr = pics.0.get(&u.side).and_then(|p| p.tracks.get(&c))?;
+    let x = units.get(&tr.src)?;
+    Some(Event::Aimed { t, munition, shooter: u.id, target: x.id, lat: x.lat, lon: x.lon })
+}
+
 fn in_arcs(arcs: u16, shooter: &Unit, brg: f64) -> bool {
     if arcs == u16::MAX { return true; }
     let rel = math::wrap_tau(brg - shooter.hdg);
@@ -1115,6 +1130,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                     channel: false, aim_point: (la, lo, al), gamma: theta, t_flight: 0.0, impulse: d0, los: None,
                     cruise: alt, lock: None, miss: None, decoy: None });
                 log.push(Event::Launch { t, munition: mid, shooter: id, weapon: w, aim: sv.aim });
+                if let Some(ev) = geo_aimed(&geo, t, mid, u, sv.aim, &units, &pics) { log.push(ev); }
                 let l = &mut a.launchers[li];
                 l.ready -= 1;
                 l.next = Tick(t.0 + l.cycle.max(1));
@@ -1146,6 +1162,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                 cruise: if loiters.is_some() { u.alt.max(0.0) + LOITER_ALT } else if m.profile.cruise_alt > 0.0 { m.profile.cruise_alt } else { alt }, lock: None, miss: None, decoy: None });
             if m.needs_channel { pools.take(id); }
             log.push(Event::Launch { t, munition: mid, shooter: id, weapon: w, aim: sv.aim });
+            if let Some(ev) = geo_aimed(&geo, t, mid, u, sv.aim, &units, &pics) { log.push(ev); }
             let l = &mut a.launchers[li];
             l.ready -= 1;
             l.next = Tick(t.0 + l.cycle.max(1));
@@ -2166,6 +2183,16 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
             // Point 26.33: a neutral is never engaged on the unit's own, only by an attack order
             // (hypothesis H: its transponders and AIS tell it apart before any fire decision).
             && units.get(&tr.src).is_none_or(|o| !o.neutral()));
+        // Registry 27.5: a unit of a SEAD mission takes the radars first (contacts heard by ESM,
+        // or identified with a radar), the others after, each group in contact order.
+        let sead = plans.assigned.get(&id).and_then(|m| plans.missions.get(m)).is_some_and(|m| matches!(m.kind, super::missions::MissionKind::Sead { .. }));
+        let rest: Box<dyn Iterator<Item = &sense::Track>> = if sead {
+            let radar = |tr: &sense::Track| tr.by & sense::SensorKind::Esm.bit() != 0
+                || (tr.class == sense::Class::Identified && fits.0.get(&tr.src).is_some_and(|v| v.iter().any(|f| smodels.0.get(f.model as usize).is_some_and(|m| m.kind == sense::SensorKind::Radar))));
+            let mut v: Vec<&sense::Track> = rest.collect();
+            v.sort_by_key(|tr| !radar(tr));
+            Box::new(v.into_iter())
+        } else { Box::new(rest) };
         for tr in first.into_iter().chain(rest) {
             let forced = Some(tr.contact) == ordered;
             let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };

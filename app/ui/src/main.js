@@ -3089,6 +3089,11 @@ async function orderModel(map, point, lngLat, hit) {
       { icon: '⇡', label: t('rad.conduct'), disabled: !alive.length, sub: conduct },
       { icon: '⚑', label: t('rad.mission'), disabled: !alive.length, sub: await missionItems(alive, rows) },
       { icon: '■', label: t('rad.stop'), disabled: !alive.length, run: () => each(alive, { kind: 'stop' }) },
+      // Registry 27.3: aircraft stay on the ground at their base, or take off (after their turnaround).
+      ...(air.length ? [{ icon: '⇵', label: t('rad.ground_air'), sub: [
+        { label: t('rad.stay_ground'), run: () => { each(air, { kind: 'stay_ground' }); notice(t('order.stay_ground_sent', air.length)); } },
+        { label: t('rad.take_off'), run: () => { each(air, { kind: 'take_off' }); notice(t('order.take_off_sent', air.length)); } },
+      ] }] : []),
       { icon: '✕', label: busy.length ? t('ctx.cancel_attack', busy.length) : t('rad.cancel_attack'), disabled: !busy.length, run: () => cancelAttacks(busy) },
     ];
     return { head: ids.length > 1 ? `${m.name} · ${t('card.group', ids.length)}` : m.name, sectors };

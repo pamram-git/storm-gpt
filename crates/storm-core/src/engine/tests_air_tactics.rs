@@ -103,6 +103,15 @@ fn a_shooter_cranks_while_its_missile_needs_it_then_takes_its_route_again() {
     assert!(!said(&plain, "@air.crank"));
 }
 
+/// Registry 27.2: the side's reflexes switched off leave the air tactics as they are set.
+#[test]
+fn reflexes_off_do_not_switch_the_air_tactics_off() {
+    let mut e = duel(71, ACTIVE, false, 50.0);
+    e.set_reflexes(0, false);
+    run_s(&mut e, 12);
+    assert!(e.air_tactics().cranks.contains_key(&UnitId(1)), "still cranking: {:?}", e.decisions());
+}
+
 #[test]
 fn a_semi_active_missile_needs_its_shooter_to_hold_the_target() {
     // The crank holds the target within the radar's limit: the seeker sees the illuminated target.

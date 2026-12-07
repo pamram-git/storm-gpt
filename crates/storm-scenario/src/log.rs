@@ -229,7 +229,8 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                 (*at, true, "logistique", t("log.rearmed", &[&unit_name(*unit), &rounds.to_string(), &weapon(*w), &unit_name(*tanker)]))
             }
             // Lot M30a: the burst point of a mine is told by `MineFired`.
-            Event::Arrival { .. } | Event::LockLost { .. } | Event::MineBurst { .. } => continue,
+            // Lot P12.7: `Aimed` is bookkeeping of the escalation check, told by its `Launch`.
+            Event::Arrival { .. } | Event::LockLost { .. } | Event::MineBurst { .. } | Event::Aimed { .. } => continue,
         };
         // Registry 26.42: the unit the line is about, among the viewer's own (any in Ares mode).
         let unit = { let us = involved(ev, &munition_of); us.into_iter().find(|u| mine(*u)).map(|u| u.0) };
@@ -418,7 +419,7 @@ fn involved(ev: &Event, munition_of: &dyn Fn(u32) -> Option<(UnitId, u32)>) -> V
         Event::Lost { munition, .. } | Event::LockLost { munition, .. } | Event::Seduced { munition, .. } => by(munition).into_iter().collect(),
         Event::Intercept { munition, target, .. } => by(munition).into_iter().chain(by(target)).collect(),
         Event::DirectShot { shooter, target, .. } | Event::DirectResult { shooter, target, .. } => vec![*shooter, *target],
-        Event::Rammed { unit, target, .. } => vec![*unit, *target],
+        Event::Rammed { unit, target, .. } | Event::Aimed { shooter: unit, target, .. } => vec![*unit, *target],
         Event::Replenished { unit, tanker, .. } | Event::Rearmed { unit, tanker, .. } => vec![*unit, *tanker],
         Event::MineFired { target, .. } | Event::MineBurst { target, .. } => vec![*target],
         Event::Decoy { unit, .. } | Event::SystemHit { unit, .. } | Event::Sunk { unit, .. } | Event::Refused { unit, .. } | Event::OutOfAction { unit, .. }

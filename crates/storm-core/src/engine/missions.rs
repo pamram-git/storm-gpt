@@ -721,6 +721,33 @@ impl Engine {
         true
     }
 
+    /// Registry 27.3, `Command::StayOnGround`: an aircraft with a base leaves its mission and drops
+    /// its patrol or transit; in the air it goes home, where it then stays (`motion::advance_air`).
+    pub(crate) fn stay_on_ground(&mut self, unit: UnitId) -> bool {
+        let Some(u) = self.unit(unit).filter(|u| u.alive && matches!(u.motion, Motion::Air(_)) && u.home.is_some()) else { return false };
+        if self.world.resource::<Plans>().assigned.contains_key(&unit) { self.assign(unit, None); }
+        let Some(&e) = self.index.get(&unit) else { return false };
+        let mut x = self.world.get_mut::<Unit>(e).expect("indexed");
+        x.mission = super::Mission::None;
+        if !matches!(u.task, Task::Grounded { .. }) { x.task = Task::ReturnToBase; }
+        true
+    }
+
+    /// Registry 27.3, `Command::TakeOff`: an aircraft on the ground takes off when its turnaround is
+    /// over and a runway of its base is in action, then circles over the base (a transit to it).
+    /// One kept on the ground for an order (flight deck, `decks::AWAITING`) goes now.
+    pub(crate) fn take_off(&mut self, unit: UnitId, t: Tick) -> bool {
+        let Some(u) = self.unit(unit).filter(|u| u.alive && matches!(u.motion, Motion::Air(_))) else { return false };
+        let (Task::Grounded { until }, Some((hl, hn, _))) = (u.task, u.home) else { return false };
+        let Some(&e) = self.index.get(&unit) else { return false };
+        let mut x = self.world.get_mut::<Unit>(e).expect("indexed");
+        let speed = AIR_PATROL.min(u.max_speed);
+        x.mission = super::Mission::Transit { lat: hl, lon: hn, speed };
+        x.cmd_spd = speed;
+        if until == super::decks::AWAITING { x.task = Task::Grounded { until: t }; }
+        true
+    }
+
     /// A unit leaves its mission: aircraft go home, the others stop.
     pub(crate) fn release_unit(&mut self, id: UnitId) { self.release(id) }
 
@@ -873,7 +900,11 @@ impl Engine {
             self.world.resource::<Plans>().missions.get(&lead).is_none_or(|l| l.state != MissionState::Active)
         } else { false };
         let state = if m.had > 0 && legs.is_empty() { Some(MissionState::Failed) }
-            else if lead_over || (m.kind.ends() && !legs.is_empty() && legs.values().all(|l| l.stage == 2)) { Some(MissionState::Done) }
+            else if lead_over || (m.kind.ends() && !legs.is_empty() && legs.values().all(|l| l.stage == 2)) {
+                // Registry 27.4: a strike (or SEAD) whose units came home without a shot at its
+                // targets has failed, not succeeded.
+                if !lead_over && self.strike_unfired(&m, &legs) { Some(MissionState::Failed) } else { Some(MissionState::Done) }
+            }
             else { None };
         let released: Vec<UnitId> = if state.is_some() { legs.keys().copied().collect() } else { Vec::new() };
         {
@@ -886,6 +917,29 @@ impl Engine {
             for u in gone { p.assigned.remove(&u); }
         }
         if lead_over { for u in released { self.release(u); } }
+    }
+
+    /// Registry 27.4: whether a strike or SEAD ends without one round fired at its targets by its
+    /// units since it started: a launch of a weapon able to hit the mission's domains (not a decoy).
+    fn strike_unfired(&self, m: &MissionRec, legs: &BTreeMap<UnitId, Leg>) -> bool {
+        let domains = match &m.kind {
+            MissionKind::Strike { domains, .. } => *domains,
+            MissionKind::Sead { .. } => SURFACE | LAND,
+            _ => return false,
+        };
+        let from = m.started.unwrap_or(m.created);
+        let models = &self.world.resource::<super::weapons::WeaponModels>().0;
+        let fits = |w: u32| models.get(w as usize).is_some_and(|wm| wm.decoy.is_none()
+            && [AIR, SURFACE, LAND, SUBSURFACE].iter().any(|&b| domains & b != 0 && wm.range_max[dom_index(b)] > 0.0));
+        let log = &self.world.resource::<super::weapons::EngageLog>().0;
+        // Once, when the mission ends: the whole log (no order of its ticks assumed).
+        for e in log.iter() {
+            let super::weapons::Event::Launch { t, shooter, weapon, .. } = e else { continue };
+            if *t < from { continue; }
+            if (legs.contains_key(shooter) || m.legs.contains_key(shooter)) && fits(*weapon) { return false; }
+        }
+        // A full log (it keeps the last `LOG_MAX` events) may have lost the launches: judged done, as before.
+        log.len() < super::weapons::LOG_MAX
     }
 
     /// Point 7.3 (03/12/2026): a strike (or SEAD) of several aircraft leaving together arrives
@@ -966,6 +1020,15 @@ impl Engine {
         match &m.kind {
             MissionKind::AirPatrol { zone, alt } | MissionKind::Sweep { zone, alt } | MissionKind::Aew { zone, alt } | MissionKind::Tanker { zone, alt } => {
                 if leg.stage == 0 { out.push(Command::SetAltitude { unit: u.id, alt: *alt }); }
+                // Registry 27.5: an early-warning aircraft radiates its radar (from its first order
+                // and again on station), and flies its racetrack at its own cruise speed (base data)
+                // rather than the patrol speed of the fighters.
+                let aew = matches!(m.kind, MissionKind::Aew { .. });
+                if aew && leg.stage == 0 && (leg.wp == 0 || zone.dist(u.lat, u.lon) <= zone.radius) { out.push(Command::SetEmission { unit: u.id, on: true }); }
+                let track_v = match u.motion {
+                    Motion::Air(i) if aew => self.world.resource::<super::AirModels>().0.get(i as usize).map_or(AIR_PATROL, |am| am.v_cruise(*alt)).min(u.max_speed),
+                    _ => AIR_PATROL.min(u.max_speed),
+                };
                 let sweep = matches!(m.kind, MissionKind::Sweep { .. });
                 if sweep && leg.stage == 0 { out.push(Command::SetRoe { unit: u.id, level: super::weapons::RoeLevel::Free }); }
                 if leg.stage == 0 && zone.dist(u.lat, u.lon) > zone.radius { if u.task == Task::Idle || leg.since == t || leg.wp == 0 { go(out, zone.lat, zone.lon, AIR_TRANSIT); leg.wp = 9; } return; }
@@ -990,7 +1053,7 @@ impl Engine {
                     if !near && !on_track { go(out, wl, wo, AIR_PATROL.min(u.max_speed)); return; }
                 }
                 if near { leg.wp = 1 - leg.wp.min(1); }
-                if near || u.task == Task::Idle || !matches!(u.task, Task::Goto { .. }) { let (wl, wo) = if leg.wp == 0 { a } else { b }; go(out, wl, wo, AIR_PATROL.min(u.max_speed)); }
+                if near || u.task == Task::Idle || !matches!(u.task, Task::Goto { .. }) { let (wl, wo) = if leg.wp == 0 { a } else { b }; go(out, wl, wo, track_v); }
             }
             MissionKind::Strike { .. } | MissionKind::Sead { .. } => {
                 let (zone, alt, domains) = match &m.kind {

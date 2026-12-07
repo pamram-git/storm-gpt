@@ -1245,6 +1245,9 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
         "radio" => Command::SetRadioSilence { unit: id, on: level.as_deref() == Some("on") },
         "goto" => Command::Goto { unit: id, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG, speed: speed.unwrap_or(f64::INFINITY) },
         "stop" => Command::Stop { unit: id },
+        // Registry 27.3: an aircraft stays on the ground at its base, or takes off (after its turnaround).
+        "stay_ground" => Command::StayOnGround { unit: id },
+        "take_off" => Command::TakeOff { unit: id },
         // Lot M11: lay mines of a launcher in a zone (centre in degrees, radius m, number `salvo`).
         "lay_mines" => Command::LayMines { unit: id, launcher: launcher.ok_or("launcher")?, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG,
             radius: radius.ok_or("radius")?, count: salvo.unwrap_or(u32::MAX).max(1) },
@@ -3832,7 +3835,7 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
             based(true) || !based(false)
         }).map(|(i, b)| {
             let stock = e.airbases().stocks.iter().find(|s| near((s.lat, s.lon), (b.1, b.2))).map(|s| s.items.iter().filter(|(_, n)| **n > 0)
-                .map(|(w, n)| StockRow { weapon: *w, name: e.weapon_model(*w).map(|m| crate::names::tx(&m.name)).unwrap_or_default(), count: *n }).collect()).unwrap_or_default();
+                .map(|(w, n)| StockRow { weapon: *w, name: stock_item_name(e, *w), count: *n }).collect()).unwrap_or_default();
             BaseView { index: i as u16, name: b.0.clone(), lat: b.1 / DEG, lon: b.2 / DEG, stock }
         }).collect();
         // Lot M11: mines known to the player's side, and the zones its units are mining.
@@ -3936,6 +3939,13 @@ fn bases_view(e: &Engine, base: &Base, names: &BTreeMap<u32, String>, god: bool)
             runways: [u32::from(d.open), 1], fuel: [0, 0], depots: [0, 0], shelters: [0, 0], stock, aircraft, fuel_kg, fuel_loads, ship: Some(ship.0) });
     }
     cards
+}
+
+/// Name of an item of a base's stock: its munition's, or for the fuel (registry 26.42, carried by
+/// the kg in the resupply missions) "Fuel stock (kg)", not a nameless row.
+fn stock_item_name(e: &Engine, w: u32) -> String {
+    if w == storm_core::engine::damage::FUEL_ITEM { return format!("{} (kg)", crate::ui::t("base.fuel_stock", &[])); }
+    e.weapon_model(w).map(|m| crate::names::tx(&m.name)).unwrap_or_default()
 }
 
 /// Munition rows, fuel stock (kg) and full loads of the aircraft `based` it makes, of the stock at
