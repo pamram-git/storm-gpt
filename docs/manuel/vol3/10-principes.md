@@ -167,7 +167,7 @@ L'IA de STORM est volontairement sobre : elle applique des méthodes de doctrine
 
 **Elle ne trompe pas.** Pas de feinte, pas de leurre délibéré, pas de fausse attaque, pas de mouvement de diversion.
 
-**Elle ne manœuvre pas finement au sol.** Ses formations vont au centre des zones ; ni débordement, ni enveloppement, ni choix de positions sur le terrain. Sa réserve n'est engagée qu'une fois (menace, percée ou exploitation) ; ses garnisons ne quittent jamais leur secteur (volume 2, 4.6).
+**Elle ne manœuvre pas finement au sol.** Elle fixe et déborde, tient une réserve qu'elle reconstitue, enchaîne des phases et se replie (chapitre 5, 5.4.1), mais ne choisit pas de positions sur le terrain : le point de débordement ignore le relief et les routes, et ses garnisons ne quittent jamais leur secteur (volume 2, 4.6).
 
 **Elle ne contourne pas les menaces en l'air.** Ses avions suivent le plan de vol que le moteur génère ; elle ne crée ni balayage ni itinéraire modifié, n'impose pas de configuration d'armement, et place son hippodrome de guet aérien sans tenir compte de vos défenses (volume 2, 2.7).
 

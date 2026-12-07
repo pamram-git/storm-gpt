@@ -87,8 +87,9 @@ enum Ctl {
     GodEyes(bool),
     /// Read the engine state between two ticks (unit card, environment).
     Inspect(Box<dyn FnOnce(&Engine) + Send>),
-    /// Point 7.7: change the engine between two ticks outside the order journal (delegation to
-    /// the AI); the state is published at once.
+    /// Point 7.7: change the engine between two ticks outside the order journal; the state is
+    /// published at once. Registry 26.32: the delegation is a journaled order now; kept unused.
+    #[allow(dead_code)]
     Mutate(Box<dyn FnOnce(&mut Engine) + Send>),
 }
 
@@ -435,7 +436,9 @@ impl Sim {
         g.as_ref().ok_or("engine not running")?.send(c).map_err(|_| "engine thread stopped".into())
     }
 
-    /// Runs `f` on the engine thread between two ticks and returns its result.
+    /// Runs `f` on the engine thread between two ticks and returns its result (kept unused,
+    /// registry 26.32).
+    #[allow(dead_code)]
     fn mutate<T: Send + 'static>(&self, f: impl FnOnce(&mut Engine) -> T + Send + 'static) -> Result<T, String> {
         let (tx, rx) = channel();
         self.send(Ctl::Mutate(Box::new(move |e| { let _ = tx.send(f(e)); })))?;
@@ -1063,7 +1066,7 @@ pub fn sim_debrief(sim: tauri::State<'_, Sim>, god: Option<bool>) -> Result<Debr
         }
         for u in e.units().into_iter().filter(|u| !u.alive && !killed.contains(&u.id) && shown(u.side)) {
             let name = names.get(&u.id.0).map(|n| crate::names::tx(n)).unwrap_or_else(|| pname(u.platform));
-            chronology.push(storm_scenario::log::Line { tick: u64::MAX, text: t("deb.lost_other", &[&name]), own: u.side == PLAYER_SIDE, kind: "perte" });
+            chronology.push(storm_scenario::log::Line { unit: None, tick: u64::MAX, text: t("deb.lost_other", &[&name]), own: u.side == PLAYER_SIDE, kind: "perte" });
         }
         let ai = e.decisions().iter().filter(|_| !hidden).map(|d| DebriefDecision {
             tick: d.tick.0, side: d.side,
@@ -1606,9 +1609,10 @@ pub struct NetView { links: Vec<NetLink>, roots: Vec<[f64; 2]>, isolated: Vec<[f
 /// Space (lot P11.3): satellites known to the player (or all in Ares), their positions, the
 /// tracks of the chosen families, the footprints of the selected one, the passes over the theatre.
 #[tauri::command(async)]
-pub fn sim_space(sim: tauri::State<'_, Sim>, god: bool, families: Vec<String>, tracks: bool, selected: Option<u32>) -> Result<storm_scenario::space_view::SpaceView, String> {
+pub fn sim_space(sim: tauri::State<'_, Sim>, god: bool, families: Vec<String>, tracks: bool, selected: Option<u32>, region: Option<usize>) -> Result<storm_scenario::space_view::SpaceView, String> {
     let base = sim.base.clone().ok_or("engine not running")?;
-    sim.inspect(move |e| storm_scenario::space_view::view(e, &base, if god { None } else { Some(PLAYER_SIDE) }, &families, tracks, selected))
+    // Registry 26.44: `region`, passes over a region of the theatre (Space window).
+    sim.inspect(move |e| storm_scenario::space_view::view_region(e, &base, if god { None } else { Some(PLAYER_SIDE) }, &families, tracks, selected, region))
 }
 
 /// Early warnings given to the player's side (lot P11.7), the last 200: munition, contact of the
@@ -2073,7 +2077,7 @@ pub fn sim_log(sim: tauri::State<'_, Sim>, god: bool, max: Option<usize>) -> Res
         links.extend(auto_lines(e, &names, if god { None } else { Some(PLAYER_SIDE) }));
         // Point 27.59: units cut off from the network, orders held for them.
         net_watch(e, &names);
-        if let Ok(w) = NET_WATCH.lock() { links.extend(w.lines.iter().map(|l| storm_scenario::log::Line { tick: l.tick, text: l.text.clone(), own: l.own, kind: l.kind })); }
+        if let Ok(w) = NET_WATCH.lock() { links.extend(w.lines.iter().map(|l| storm_scenario::log::Line { unit: None, tick: l.tick, text: l.text.clone(), own: l.own, kind: l.kind })); }
         if !links.is_empty() {
             out.extend(links);
             out.sort_by_key(|l| l.tick);
@@ -2109,11 +2113,17 @@ fn auto_text(text: &str, names: &BTreeMap<u32, String>) -> Option<String> {
     Some(storm_scenario::i18n::msg(lang(), &format!("@{}", parts.join("|"))))
 }
 
+/// Registry 26.42: the first unit named by an automatic decision (its journal line selects it).
+fn auto_unit(text: &str) -> Option<u32> {
+    let parts: Vec<&str> = text.strip_prefix('@')?.split('|').collect();
+    auto_units(parts.first()?)?.first().and_then(|&i| parts.get(i + 1)?.parse().ok())
+}
+
 /// The automatic decisions of the units of `viewer` (every side when `None`) as journal lines,
 /// the latest 300 (point 27.8).
 fn auto_lines(e: &Engine, names: &BTreeMap<u32, String>, viewer: Option<u8>) -> Vec<storm_scenario::log::Line> {
     let mut v: Vec<storm_scenario::log::Line> = e.decisions().iter().filter(|d| viewer.is_none_or(|s| d.side == s))
-        .filter_map(|d| auto_text(&d.text, names).map(|text| storm_scenario::log::Line { tick: d.tick.0, text, own: d.side == PLAYER_SIDE, kind: "auto" })).collect();
+        .filter_map(|d| auto_text(&d.text, names).map(|text| storm_scenario::log::Line { unit: auto_unit(&d.text), tick: d.tick.0, text, own: d.side == PLAYER_SIDE, kind: "auto" })).collect();
     let n = v.len();
     if n > 300 { v.drain(..n - 300); }
     v
@@ -2164,7 +2174,7 @@ fn net_watch(e: &Engine, names: &BTreeMap<u32, String>) {
     w.isolated = iso;
     w.held = held.into_keys().collect();
     for text in texts {
-        w.lines.push(storm_scenario::log::Line { tick: now, text: text.clone(), own: true, kind: "net" });
+        w.lines.push(storm_scenario::log::Line { unit: None, tick: now, text: text.clone(), own: true, kind: "net" });
         w.fresh.push(text);
     }
     let n = w.lines.len();
@@ -2194,7 +2204,7 @@ fn mission_link_lines(e: &Engine, viewer: Option<u8>) -> Vec<storm_scenario::log
             K::Started { by: None } => t("log.mission_started_free", &[&name(ev.mission)]),
             K::LinkedCancel { by } => t("log.mission_linked_cancel", &[&name(ev.mission), &name(by), &how(by)]),
         };
-        storm_scenario::log::Line { tick: ev.tick.0, text, own: true, kind: "mission" }
+        storm_scenario::log::Line { unit: None, tick: ev.tick.0, text, own: true, kind: "mission" }
     }).collect()
 }
 
@@ -2447,7 +2457,7 @@ pub fn sim_contact_card(sim: tauri::State<'_, Sim>, contact: u32) -> Result<Opti
 /// Point 7.7: delegation of the player's side to the AI, as the menu shows it: on or not, the
 /// components and nations given, the player's nations (with their unit count).
 #[derive(serde::Serialize)]
-pub struct DelegationView { on: bool, domains: Vec<&'static str>, nations: Vec<String>, available: Vec<(String, usize)> }
+pub struct DelegationView { on: bool, domains: Vec<&'static str>, nations: Vec<String>, available: Vec<(String, usize)>, cfg: [u8; 3] }
 
 /// Nation of each unit of the player's side: the scenario's, else the platform's first (a save).
 fn player_nations(e: &Engine, base: &Base, known: &BTreeMap<u32, String>) -> BTreeMap<u32, String> {
@@ -2469,28 +2479,38 @@ pub fn sim_delegation(sim: tauri::State<'_, Sim>) -> Result<DelegationView, Stri
         let d = scope.map_or(0, |s| s.domains);
         let domains = [(AIR, "air"), (SURFACE, "mer"), (LAND, "terre")].iter().filter(|(b, _)| d & b != 0).map(|(_, k)| *k).collect();
         let given: std::collections::BTreeSet<String> = scope.map(|s| s.units.iter().filter_map(|id| nations.get(&id.0).cloned()).collect()).unwrap_or_default();
-        DelegationView { on, domains, nations: given.into_iter().collect(), available: count.into_iter().collect() }
+        let cfg = DELEGATE_CFG.lock().map(|c| *c).unwrap_or(storm_ai::DELEGATE_DEFAULT.code());
+        DelegationView { on, domains, nations: given.into_iter().collect(), available: count.into_iter().collect(), cfg }
     })
 }
 
+/// Registry 26.32: the settings last chosen for the delegated commander (menu), NATO,
+/// methodical, veteran at first.
+static DELEGATE_CFG: Mutex<[u8; 3]> = Mutex::new([0, 2, 1]);
+
 /// Point 7.7: give the components `domains` ("air", "mer", "terre"; all when empty) of the
-/// units of `nations` (all when empty) of the player's side to an AI commander of the NATO
-/// doctrine (methodical, veteran); `off`: take them back.
+/// units of `nations` (all when empty) of the player's side to an AI commander of settings `cfg`
+/// (doctrine, profile, difficulty as `storm_ai::Config::code`; registry 26.32: chosen in the
+/// menu, NATO, methodical, veteran by default); `off`: take them back. Registry 26.32: sent as
+/// journaled orders (`Command::DelegateUnit`, `Command::Delegate`), so that a replay reproduces
+/// the delegation; a commander already in place keeps its settings (take back first to change).
 #[tauri::command(async)]
-pub fn sim_delegate(sim: tauri::State<'_, Sim>, domains: Vec<String>, nations: Vec<String>, off: bool) -> Result<(), String> {
+pub fn sim_delegate(sim: tauri::State<'_, Sim>, seq: u32, domains: Vec<String>, nations: Vec<String>, off: bool, cfg: Option<[u8; 3]>) -> Result<(), String> {
     let base = sim.base.clone().ok_or("engine not running")?;
     let known = sim.nations.lock().map_err(|_| "nations lock")?.clone();
-    crate::diag::log("order", &format!("delegation off {off} domains {domains:?} nations {nations:?}"));
-    sim.mutate(move |e| {
-        if off { e.detach_commander(PLAYER_SIDE); return Ok(()); }
+    let cfg = storm_ai::Config::from_code(cfg.unwrap_or(storm_ai::DELEGATE_DEFAULT.code())).code();
+    crate::diag::log("order", &format!("delegation off {off} domains {domains:?} nations {nations:?} cfg {cfg:?}"));
+    if off { return sim.send(Ctl::Order(seq, Command::Delegate { side: PLAYER_SIDE, on: false, cfg, domains: 0 })); }
+    if let Ok(mut c) = DELEGATE_CFG.lock() { *c = cfg; }
+    storm_ai::install();
+    let scope = sim.inspect(move |e| {
         let all = player_nations(e, &base, &known);
-        let scope = storm_scenario::file::ai_scope(e, PLAYER_SIDE, &domains, &nations, &all)?;
-        if !e.ai_sides().contains(&PLAYER_SIDE) {
-            storm_ai::attach(e, PLAYER_SIDE, storm_ai::Config { doctrine: storm_ai::Doctrine::Nato, profile: storm_ai::Profile::Methodical, difficulty: storm_ai::Difficulty::Veteran });
-        }
-        e.set_ai_scope(PLAYER_SIDE, (!domains.is_empty() || !nations.is_empty()).then_some(scope));
-        Ok(())
-    })?
+        storm_scenario::file::ai_scope(e, PLAYER_SIDE, &domains, &nations, &all)
+    })??;
+    let whole = scope.domains == 0 && scope.units.is_empty();
+    for u in &scope.units { sim.send(Ctl::Order(seq, Command::DelegateUnit { side: PLAYER_SIDE, unit: *u }))?; }
+    // A delegation of the whole side has no scope: domains 0 and no unit.
+    sim.send(Ctl::Order(seq, Command::Delegate { side: PLAYER_SIDE, on: true, cfg, domains: if whole { 0 } else { scope.domains } }))
 }
 
 /// Point 3.21 (Test 1 Naval, 02/12/2026): one of the player's units attacked in the last minute
@@ -3360,7 +3380,8 @@ fn strike_lines(e: &Engine, names: &BTreeMap<u32, String>, viewer: Option<u8>) -
             K::Late { by } => t("log.strike_late", &[&nm, &span(by.0)]),
             K::Fired { unit, contact, rounds, arrive } => t("log.strike_fired", &[&nm, &names.get(&unit.0).cloned().unwrap_or_else(|| format!("#{}", unit.0)), &rounds.to_string(), &contact.to_string(), &clock(arrive.0)]),
         };
-        storm_scenario::log::Line { tick: ev.tick.0, text, own: true, kind: if matches!(ev.kind, K::Fired { .. }) { "tir" } else { "mission" } }
+        let unit = if let K::Fired { unit, .. } = ev.kind { Some(unit.0) } else { None };
+        storm_scenario::log::Line { unit, tick: ev.tick.0, text, own: true, kind: if matches!(ev.kind, K::Fired { .. }) { "tir" } else { "mission" } }
     }).collect()
 }
 
@@ -3761,6 +3782,11 @@ pub struct BaseCard {
     runways: [u32; 2], fuel: [u32; 2], depots: [u32; 2], shelters: [u32; 2],
     stock: Vec<StockRow>,
     aircraft: Vec<BaseAircraft>,
+    /// Registry 26.42: fuel stock (kg) and how many full loads of the aircraft based there it
+    /// makes; none: the base keeps no fuel stock (free refuelling, or ten loads at the first).
+    fuel_kg: Option<u32>, fuel_loads: Option<f64>,
+    /// Registry 26.42: the ship carrying this base (flight deck), shown from its unit card.
+    ship: Option<u32>,
 }
 
 #[derive(serde::Serialize)]
@@ -3774,7 +3800,7 @@ fn bases_view(e: &Engine, base: &Base, names: &BTreeMap<u32, String>, god: bool)
     use storm_core::engine::damage::{Function as F, Status, BASE_RADIUS};
     let units = e.units();
     let near = |a: (f64, f64), b: (f64, f64)| storm_core::engine::motion::distance(a.0, a.1, b.0, b.1) <= BASE_RADIUS;
-    e.logistics().bases.iter().enumerate().filter_map(|(i, b)| {
+    let mut cards: Vec<BaseCard> = e.logistics().bases.iter().enumerate().filter_map(|(i, b)| {
         let at = (b.1, b.2);
         let count = |f: &dyn Fn(F) -> bool, side: &mut [u32; 2]| {
             let mut n = [0u32; 2];
@@ -3799,8 +3825,7 @@ fn bases_view(e: &Engine, base: &Base, names: &BTreeMap<u32, String>, god: bool)
         let own = held[PLAYER_SIDE as usize] + flying[PLAYER_SIDE as usize] > 0;
         let foe = held[1 - PLAYER_SIDE as usize] + flying[1 - PLAYER_SIDE as usize] > 0;
         if !god && !own && foe { return None; }
-        let stock = e.airbases().stocks.iter().find(|s| near((s.lat, s.lon), at)).map(|s| s.items.iter().filter(|(_, n)| **n > 0)
-            .map(|(w, n)| StockRow { weapon: *w, name: e.weapon_model(*w).map(|m| crate::names::tx(&m.name)).unwrap_or_default(), count: *n }).collect()).unwrap_or_default();
+        let (stock, fuel_kg, fuel_loads) = stock_rows(e, at, &based);
         let shelter = &e.airbases().shelter;
         let aircraft = based.iter().filter(|u| god || u.side == PLAYER_SIDE).map(|u| BaseAircraft {
             id: u.id.0, side: u.side,
@@ -3808,8 +3833,39 @@ fn bases_view(e: &Engine, base: &Base, names: &BTreeMap<u32, String>, god: bool)
             platform: base.platforms.get(u.platform as usize).map(|p| crate::names::tx(&p.name)).unwrap_or_default(),
             state: if !u.alive { "lost" } else if matches!(u.task, Task::Grounded { .. }) { if shelter.contains_key(&u.id) { "shelter" } else { "ground" } } else { "air" },
         }).collect();
-        Some(BaseCard { index: i as u16, name: crate::names::tx(&b.0), lat: b.1 / DEG, lon: b.2 / DEG, side, runways, fuel, depots, shelters, stock, aircraft })
-    }).collect()
+        Some(BaseCard { index: i as u16, name: crate::names::tx(&b.0), lat: b.1 / DEG, lon: b.2 / DEG, side, runways, fuel, depots, shelters, stock, aircraft, fuel_kg, fuel_loads, ship: None })
+    }).collect();
+    // Registry 26.42: the flight decks, after the bases of the scenario, as bases of their own.
+    let n = cards.len().max(e.logistics().bases.len());
+    for (k, (ship, d)) in e.decks().decks.iter().enumerate() {
+        if d.sunk || (!god && d.side != PLAYER_SIDE) { continue; }
+        let at = (d.lat, d.lon);
+        let based: Vec<&storm_core::engine::Unit> = units.iter().filter(|u| matches!(u.motion, Motion::Air(_)) && u.home.is_some_and(|h| near((h.0, h.1), at))).collect();
+        let (stock, fuel_kg, fuel_loads) = stock_rows(e, at, &based);
+        let shelter = &e.airbases().shelter;
+        let aircraft = based.iter().map(|u| BaseAircraft {
+            id: u.id.0, side: u.side,
+            name: names.get(&u.id.0).cloned().unwrap_or_else(|| format!("#{}", u.id.0)),
+            platform: base.platforms.get(u.platform as usize).map(|p| crate::names::tx(&p.name)).unwrap_or_default(),
+            state: if !u.alive { "lost" } else if matches!(u.task, Task::Grounded { .. }) { if shelter.contains_key(&u.id) { "shelter" } else { "ground" } } else { "air" },
+        }).collect();
+        cards.push(BaseCard { index: (n + k) as u16, name: crate::names::tx(&d.name), lat: d.lat / DEG, lon: d.lon / DEG, side: Some(d.side),
+            runways: [u32::from(d.open), 1], fuel: [0, 0], depots: [0, 0], shelters: [0, 0], stock, aircraft, fuel_kg, fuel_loads, ship: Some(ship.0) });
+    }
+    cards
+}
+
+/// Munition rows, fuel stock (kg) and full loads of the aircraft `based` it makes, of the stock at
+/// `at` (registry 26.42: the fuel kept apart from the munitions).
+fn stock_rows(e: &Engine, at: (f64, f64), based: &[&storm_core::engine::Unit]) -> (Vec<StockRow>, Option<u32>, Option<f64>) {
+    use storm_core::engine::damage::{BASE_RADIUS, FUEL_ITEM};
+    let near = |a: (f64, f64), b: (f64, f64)| storm_core::engine::motion::distance(a.0, a.1, b.0, b.1) <= BASE_RADIUS;
+    let Some(s) = e.airbases().stocks.iter().find(|s| near((s.lat, s.lon), at)) else { return (Vec::new(), None, None) };
+    let rows = s.items.iter().filter(|(w, n)| **n > 0 && **w != FUEL_ITEM)
+        .map(|(w, n)| StockRow { weapon: *w, name: e.weapon_model(*w).map(|m| crate::names::tx(&m.name)).unwrap_or_default(), count: *n }).collect();
+    let kg = s.items.get(&FUEL_ITEM).copied();
+    let load: f64 = based.iter().filter(|u| u.alive).filter_map(|u| match u.motion { Motion::Air(i) => e.air_model(i).map(|m| m.fuel_max), _ => None }).sum();
+    (rows, kg, kg.filter(|_| load > 0.0).map(|k| f64::from(k) / load))
 }
 
 /// Point 27.62: the air bases for the map and their cards.

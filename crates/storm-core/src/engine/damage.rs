@@ -464,7 +464,7 @@ pub const BASE_RADIUS: f64 = 3000.0;
 /// State of a base for its aircraft (lot P10.92): runways and fuel tanks of each side, and
 /// whether each is in action. Rebuilt every second; empty when there is none.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
-pub struct Closures(pub Vec<(u8, f64, f64, Function, bool)>);
+pub struct Closures(pub Vec<(u8, f64, f64, Function, bool)>, pub Vec<(f64, f64)>);
 
 impl Closures {
     /// (can take off and land, can refuel) at the base `home` of side `side`: a function is lost when
@@ -477,6 +477,9 @@ impl Closures {
         let open = |f: Function| { let mut it = near(f).peekable(); it.peek().is_none() || near(f).any(|c| c.4) };
         (open(Function::Runway), open(Function::FuelTank))
     }
+    /// Registry 26.42: whether the base `home` keeps a fuel stock (its aircraft are refuelled from
+    /// it during the turnaround, not topped up at take-off).
+    pub fn stocked(&self, home: (f64, f64)) -> bool { self.1.iter().any(|p| super::motion::distance(p.0, p.1, home.0, home.1) <= BASE_RADIUS) }
     /// Nearest runway of the side in action, other than within `BASE_RADIUS` of `home` (diversion).
     pub fn divert(&self, side: u8, home: (f64, f64), from: (f64, f64)) -> Option<(f64, f64)> {
         self.0.iter().filter(|c| c.0 == side && c.3 == Function::Runway && c.4 && super::motion::distance(c.1, c.2, home.0, home.1) > BASE_RADIUS)
@@ -517,12 +520,13 @@ pub fn structure_damage(damage: f64, miss: f64, radius: f64, explosive: f64) -> 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn repairs(mut q: Query<&mut Unit>, clock: Res<Clock>, mut st: ResMut<Structures>, mut hulls: ResMut<Hulls>, mut fits: ResMut<Fits>,
                       mut vehicles: ResMut<super::combat::Vehicles>, mut closures: ResMut<Closures>, mut log: ResMut<EngageLog>,
-                      (mut ab, mut arsenals, mut harms): (ResMut<Airbases>, ResMut<Arsenals>, ResMut<super::weapons::Harms>)) {
+                      (mut ab, mut arsenals, mut harms, air): (ResMut<Airbases>, ResMut<Arsenals>, ResMut<super::weapons::Harms>, Res<super::AirModels>)) {
     if st.rules.is_empty() && ab.is_empty() { return; }
     if !ab.is_empty() || st.rules.values().any(|r| matches!(r.function, Function::AircraftShelter | Function::Hangar | Function::Depot)) {
         let mut units: Vec<Mut<Unit>> = q.iter_mut().collect();
         units.sort_by_key(|u| u.id);
         airbases(&mut units, clock.tick, clock.seed, &st, &mut ab, &mut arsenals, &mut harms, &mut log);
+        refuel(&mut units, &st, &mut ab, &air);
     }
     let t = clock.tick;
     let due: Vec<UnitId> = st.out.iter().filter(|(_, o)| t >= o.until).map(|(id, _)| *id).collect();
@@ -536,13 +540,14 @@ pub(crate) fn repairs(mut q: Query<&mut Unit>, clock: Res<Clock>, mut st: ResMut
         log.push(Event::BackInAction { t, unit: id });
     }
     *closures = closures_of(q.iter(), &st);
+    closures.1 = ab.stocks.iter().filter(|s| s.items.contains_key(&FUEL_ITEM)).map(|s| (s.lat, s.lon)).collect();
 }
 
 /// Runways and fuel tanks of each side and whether each is in action, in unit order.
 pub(crate) fn closures_of<'a>(units: impl Iterator<Item = &'a Unit>, st: &Structures) -> Closures {
     let mut v: Vec<&Unit> = units.filter(|u| st.rules.get(&u.id).is_some_and(|r| matches!(r.function, Function::Runway | Function::FuelTank))).collect();
     v.sort_by_key(|u| u.id);
-    Closures(v.into_iter().map(|u| (u.side, u.lat, u.lon, st.rules[&u.id].function, u.alive && !st.out.contains_key(&u.id))).collect())
+    Closures(v.into_iter().map(|u| (u.side, u.lat, u.lon, st.rules[&u.id].function, u.alive && !st.out.contains_key(&u.id))).collect(), Vec::new())
 }
 
 /// Overall state of a unit (lot P10.92).
@@ -564,7 +569,15 @@ pub const HANGAR_PLACES: usize = 4;
 /// Time a damaged aircraft on the open parking is kept on the ground for repair (s), game template.
 pub const PARKED_REPAIR_S: f64 = 6.0 * 3600.0;
 
-/// Munition stock of a base (lot P10.95): weapon model index and rounds left.
+/// Registry 26.42: the fuel of a base's stock is kept among its items under this key, in kg (it
+/// travels in the resupply missions like a munition of 1 kg).
+pub const FUEL_ITEM: u32 = u32::MAX;
+/// Registry 26.42 (H, to be validated by P): fuel stock of a base whose scenario gives it a stock
+/// but no fuel: this many full loads of the aircraft based there when the first is refuelled.
+pub const DEFAULT_FUEL_LOADS: f64 = 10.0;
+
+/// Munition stock of a base (lot P10.95): weapon model index and rounds left; fuel (kg) under
+/// `FUEL_ITEM` (registry 26.42).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct BaseStock { pub name: String, pub lat: f64, pub lon: f64, pub items: BTreeMap<u32, u32>, pub depots_lost: BTreeSet<UnitId> }
 
@@ -590,6 +603,38 @@ impl Airbases {
 }
 
 fn near(a: (f64, f64), b: (f64, f64)) -> bool { super::motion::distance(a.0, a.1, b.0, b.1) <= BASE_RADIUS }
+
+/// Registry 26.42: aircraft on the ground at a base with a stock are refuelled from its fuel, once
+/// a second, while one of its fuel tanks is in action (any base without one refuels freely from
+/// its stock); a stock without fuel gets `DEFAULT_FUEL_LOADS` loads of the aircraft based there
+/// when the first is refuelled. Electric aircraft (a battery) are left out. Bases without a stock
+/// refuel freely at take-off, as before.
+fn refuel(units: &mut [Mut<Unit>], st: &Structures, ab: &mut Airbases, air: &super::AirModels) {
+    if ab.stocks.is_empty() { return; }
+    let tank = |u: &Unit| match u.motion { super::Motion::Air(i) => air.0.get(i as usize).filter(|m| m.store_mass != 0.0).map(|m| m.fuel_max), _ => None };
+    for i in 0..units.len() {
+        let u = &units[i];
+        if !(u.alive && matches!(u.task, super::Task::Grounded { .. })) { continue; }
+        let (Some((hl, hn, _)), Some(max)) = (u.home, tank(u)) else { continue };
+        if u.fuel >= max { continue; }
+        let Some(si) = ab.stocks.iter().position(|s| near((s.lat, s.lon), (hl, hn))) else { continue };
+        let side = u.side;
+        let tanks: Vec<bool> = units.iter().filter(|d| d.side == side && st.rules.get(&d.id).is_some_and(|r| r.function == Function::FuelTank) && near((d.lat, d.lon), (hl, hn)))
+            .map(|d| d.alive && !st.out.contains_key(&d.id)).collect();
+        if !tanks.is_empty() && !tanks.iter().any(|x| *x) { continue; }
+        if !ab.stocks[si].items.contains_key(&FUEL_ITEM) {
+            let (sl, sn) = (ab.stocks[si].lat, ab.stocks[si].lon);
+            let loads: f64 = units.iter().filter(|a| a.alive && a.home.is_some_and(|h| near((h.0, h.1), (sl, sn)))).filter_map(|a| tank(a)).sum();
+            ab.stocks[si].items.insert(FUEL_ITEM, (DEFAULT_FUEL_LOADS * loads).round().min(f64::from(u32::MAX - 1)) as u32);
+        }
+        let have = ab.stocks[si].items.get_mut(&FUEL_ITEM).expect("inserted above");
+        let take = (max - units[i].fuel).ceil().min(f64::from(*have));
+        if take <= 0.0 { continue; }
+        *have -= take as u32;
+        let u = &mut units[i];
+        u.fuel = (u.fuel + take).min(max);
+    }
+}
 
 /// Shelters, hangars, parking, rearming, once a second (called by `repairs`).
 #[allow(clippy::too_many_arguments)]
@@ -646,15 +691,17 @@ fn airbases(units: &mut [Mut<Unit>], t: Tick, seed: u64, st: &Structures, ab: &m
             }
         }
     }
-    // 4. Depots lost take their share of the stock.
+    // 4. Depots lost take their share of the munitions, fuel tanks lost of the fuel (registry 26.42).
     for stock in ab.stocks.iter_mut() {
-        let depots: Vec<&Mut<Unit>> = units.iter().filter(|u| st.rules.get(&u.id).is_some_and(|r| r.function == Function::Depot) && near((u.lat, u.lon), (stock.lat, stock.lon))).collect();
-        let standing = depots.iter().filter(|u| u.alive).count();
-        let newly: Vec<UnitId> = depots.iter().filter(|u| !u.alive && !stock.depots_lost.contains(&u.id)).map(|u| u.id).collect();
-        for id in newly {
-            let before = standing + 1;
-            for n in stock.items.values_mut() { *n -= *n / before as u32; }
-            stock.depots_lost.insert(id);
+        for (f, fuel) in [(Function::Depot, false), (Function::FuelTank, true)] {
+            let depots: Vec<&Mut<Unit>> = units.iter().filter(|u| st.rules.get(&u.id).is_some_and(|r| r.function == f) && near((u.lat, u.lon), (stock.lat, stock.lon))).collect();
+            let standing = depots.iter().filter(|u| u.alive).count();
+            let newly: Vec<UnitId> = depots.iter().filter(|u| !u.alive && !stock.depots_lost.contains(&u.id)).map(|u| u.id).collect();
+            for id in newly {
+                let before = standing + 1;
+                for (_, n) in stock.items.iter_mut().filter(|(w, _)| (**w == FUEL_ITEM) == fuel) { *n -= *n / before as u32; }
+                stock.depots_lost.insert(id);
+            }
         }
     }
     // 5. Rearming, once per turnaround.

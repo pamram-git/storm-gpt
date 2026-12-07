@@ -87,10 +87,11 @@ function foldLines(lines) {
   }
   return out;
 }
-/** Point 27.62: a click on a journal line goes to what it names: the player's unit (the longest
- *  of its units' names found in the text: selected and centred), else the contact « C12 » (centred
- *  where its track is). */
-function journalGo(text) {
+/** Point 27.62: a click on a journal line goes to what it names: registry 26.42: the unit the line
+ *  carries (selected and centred); else the player's unit (the longest of its units' names found
+ *  in the text), else the contact « C12 » (centred where its track is). */
+function journalGo(text, unit) {
+  if (unit != null && ST.meta.has(unit)) { selectUnits([unit]); centre([unit]); return; }
   let best = null;
   for (const [id, m] of ST.meta) if (m.side === 0 && m.name && m.name.length > (best ? best[1].length : 2) && text.includes(m.name)) best = [id, m.name];
   if (best) { selectUnits([best[0]]); centre([best[0]]); return; }
@@ -112,8 +113,8 @@ function Journal() {
     <div class="tools"><span class="seg">${Object.keys(LOG_FILTERS).map((k) => html`<button class=${filter === k ? 'on' : ''} onClick=${() => setFilter(k)}>${t(`log.filter.${k}`)}</button>`)}</span>
       <label><input type="checkbox" checked=${mine} onChange=${(e) => setMine(e.target.checked)} /> ${t('log.mine')}</label>
       <label><input type="checkbox" checked=${fold} onChange=${(e) => setFold(e.target.checked)} /> ${t('log.fold')}</label></div>
-    ${pinned.length ? html`<div class="pinned">${pinned.map((l) => html`<div class=${`l ${l.kind} own`} onClick=${() => journalGo(l.text)}><span>${fmtClock(l.tick)}</span> ${l.text}</div>`)}</div>` : ''}
-    ${shown.length ? shown.slice().reverse().map((l) => html`<div class=${`l ${l.kind}${l.own ? ' own' : ''}`} title=${t('log.click_tip')} onClick=${() => journalGo(l.text)}><span>${l.n > 1 ? `${fmtClock(l.first)} → ${fmtClock(l.tick)}` : fmtClock(l.tick)}</span> ${l.text}${l.n > 1 ? html` <b class="times">×${l.n}</b>` : ''}</div>`)
+    ${pinned.length ? html`<div class="pinned">${pinned.map((l) => html`<div class=${`l ${l.kind} own`} onClick=${() => journalGo(l.text, l.unit)}><span>${fmtClock(l.tick)}</span> ${l.text}</div>`)}</div>` : ''}
+    ${shown.length ? shown.slice().reverse().map((l) => html`<div class=${`l ${l.kind}${l.own ? ' own' : ''}`} title=${t('log.click_tip')} onClick=${() => journalGo(l.text, l.unit)}><span>${l.n > 1 ? `${fmtClock(l.first)} → ${fmtClock(l.tick)}` : fmtClock(l.tick)}</span> ${l.text}${l.n > 1 ? html` <b class="times">×${l.n}</b>` : ''}</div>`)
       : html`<div class="empty">${t('log.none')}</div>`}</div>`;
 }
 
@@ -977,9 +978,14 @@ function CounterSpace({ v }) {
     ${v.destroyed.length ? html`<div class="warn">${t('cs.destroyed', v.destroyed.join(', '))}</div>` : ''}</div>`;
 }
 
+/** Registry 26.44: region of the passes chosen in the Space window (read by its poll). */
+const SP_REGION = { i: null };
 function SatsTab() {
   useTick(2000);
-  const v = usePoll('sim_space', () => ({ god: ST.ui.ares, families: [], tracks: false, selected: null }), 2000);
+  // Registry 26.44: the passes over a region of the theatre (an objective's zone) or its reference point.
+  const [region, setRegionS] = useState(SP_REGION.i);
+  const setRegion = (i) => { SP_REGION.i = i; setRegionS(i); };
+  const v = usePoll('sim_space', () => ({ god: ST.ui.ares, families: [], tracks: false, selected: null, region: SP_REGION.i }), 2000);
   const [fams, setFams] = useState(spFams());
   const [sideF, setSideF] = useState('all');
   const [open, setOpen] = useState(false);
@@ -1026,6 +1032,9 @@ function SatsTab() {
     <div class="tools"><span class="seg">${SP_FAMS.map((f) => html`<button class=${fams.includes(f) ? 'on' : ''} onClick=${() => toggle(f)}>${t(`space.fam.${f}`)}</button>`)}</span>
       <span class="seg">${[['all', 'space.side_all'], ['0', 'side.blue'], ['1', 'side.red']].map(([k, l]) => html`<button class=${sideF === k ? 'on' : ''} onClick=${() => setSideF(k)}>${t(l)}</button>`)}</span>
       <label title=${t('space.onmap_tip')}><input type="checkbox" checked=${onMap} onChange=${(e) => setMapOnly(e.target.checked)} /> ${t('space.onmap')}</label>
+      ${v.regions && v.regions.length ? html`<label title=${t('space.region_tip')}>${t('space.region')} <select onChange=${(e) => setRegion(e.target.value === '' ? null : Number(e.target.value))}>
+        <option value="" selected=${region == null}>${t('space.region_theatre')}</option>
+        ${v.regions.map((r, i) => html`<option value=${i} selected=${region === i}>${r.name}</option>`)}</select></label>` : ''}
       <button class="mini" onClick=${help}>?</button></div>
     ${up ? html`<div class="warn">${t('space.upcoming', up)}</div>` : ''}
     <${CounterSpace} v=${v} />
@@ -3043,8 +3052,9 @@ async function satCard(el, i) {
 
 /** Point 27.62: card of an air base, readable during the simulation: installations in action
  *  (runways, fuel tanks, ammunition depots, shelters and hangars), munition stock, aircraft based
- *  there (on the ground, in a shelter, in the air, lost), each one selectable. The engine keeps no
- *  fuel stock: refuelling works while a fuel tank of the base is in action (or the base has none). */
+ *  there (on the ground, in a shelter, in the air, lost), each one selectable. Registry 26.42: the
+ *  fuel stock of a base with a stock (kg, full loads of its aircraft), consumed by refuelling while
+ *  a fuel tank is in action; a carrier's flight deck has its card too (from the ship's card). */
 async function baseCard(el, i) {
   const list = await invoke('sim_bases', { god: !!ST.ui.ares });
   const b = list.find((x) => x.index === i);
@@ -3061,6 +3071,9 @@ async function baseCard(el, i) {
   row(t('base.shelters'), inst(b.shelters));
   const stock = b.stock.length ? `<ul class="sensors weapons">${b.stock.map((x) => `<li class="on">${esc(x.name)} <i>${n0(x.count)}</i></li>`).join('')}</ul>` : esc(t('base.no_stock'));
   row(t('base.stock'), stock);
+  row(t('base.fuel_stock'), b.fuel_kg == null ? esc(t('base.fuel_stock_none'))
+    : `<span class="${b.fuel_loads != null && b.fuel_loads < 1 ? 'warn' : ''}">${n0(b.fuel_kg)} kg${b.fuel_loads != null ? ` · ${esc(t('base.fuel_loads', fmtNum(b.fuel_loads, 1)))}` : ''}</span>`);
+  if (b.ship != null) row(t('base.ship'), `<button class="mini" data-selunit="${b.ship}">${esc(t('btn.select'))}</button>`);
   const order = { air: 0, ground: 1, shelter: 2, lost: 3 };
   const ac = b.aircraft.slice().sort((x, y) => order[x.state] - order[y.state] || x.name.localeCompare(y.name));
   const count = (k) => ac.filter((x) => x.state === k).length;
@@ -3150,6 +3163,11 @@ async function refreshCard() {
     row(t('col.type'), `${dbLink(u.category, u.platform_key)}${u.nations ? ' · ' + esc(u.nations) : ''}`);
     // Point 7.7: a unit given to the AI (delegation, allies).
     if (u.ai_cmd) row(t('deleg.card'), `<span class="warn">${esc(t('deleg.card_value'))}</span>`);
+    // Registry 26.42: a ship with a flight deck opens the card of its embarked air base.
+    if (u.kind === 'sea') {
+      const deck = (await invoke('sim_bases', { god: !!ST.ui.ares }).catch(() => [])).find((x) => x.ship === id);
+      if (deck) row(t('base.deck'), `<button class="mini" data-selbase="${deck.index}">${esc(t('base.open'))}</button> <i>${esc(t('base.ac_count', deck.aircraft.length))}${deck.fuel_kg != null ? ` · ${n0(deck.fuel_kg)} kg` : ''}</i>`);
+    }
     row(t('card.task'), esc(u.task));
     row(t('card.position'), `${fmtNum(u.lat, 3)}° N ${fmtNum(u.lon, 3)}° E`);
     if (u.kind === 'air') row(t('card.altitude'), `${fmtAlt(u.alt)} · FL${String(Math.max(0, Math.round(u.alt / 30.48))).padStart(3, '0')}${Math.abs(u.vs) > 1 ? ` · ${u.vs > 0 ? '↑' : '↓'} ${Math.round(Math.abs(u.vs) * 196.85)} ft/min` : ''}`);
@@ -3909,6 +3927,8 @@ function startCard() {
     if (gd) { ev.preventDefault(); groupDepth(Number(gd.dataset.gdepthp)); refreshCard(); return; }
     const su = b('button[data-selunit]');
     if (su) { const u = Number(su.dataset.selunit); selectUnits([u]); centre([u]); return; }
+    const sb = b('button[data-selbase]');
+    if (sb) { invoke('ui_select_base', { base: Number(sb.dataset.selbase) }).catch((err) => report('select', err)); return; }
     const sf = b('button[data-selform]');
     if (sf) {
       const fid = Number(sf.dataset.selform), fm = ST.formations.get(fid);

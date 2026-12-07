@@ -124,3 +124,13 @@ maneuver_phase_losses = 0.3
 # force rather than be destroyed in place).
 maneuver_withdraw_ratio = 0.5
 maneuver_withdraw_km = 8.0
+# Registry 26.35 (H to be validated by P): a new reserve is formed once the first is committed; a
+# reserve is also held without a ground operation (main effort at sea or in the air, attack deferred)
+# to plug breaches; the withdrawal threshold follows the profile (cautious x1.4, aggressive x0.6) and
+# is multiplied by 0.7 in a defended zone (the defender holds); the flank is chosen by the going
+# when the picture shows both alike.
+maneuver_reserve_rebuild = true
+maneuver_reserve_standby = true
+maneuver_withdraw_profile = true
+maneuver_withdraw_defender = 0.7
+maneuver_flank_terrain = true

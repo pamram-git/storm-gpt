@@ -109,7 +109,8 @@ impl Engine {
             let mut ab = self.world.resource_mut::<Airbases>();
             let Some(stock) = ab.stocks.iter_mut().find(|s| near((s.lat, s.lon), at)) else { return };
             for (w, want) in manifest {
-                let m = masses.get(&w).copied().unwrap_or(UNKNOWN_MASS);
+                // Registry 26.42: fuel is carried by the kg.
+                let m = masses.get(&w).copied().unwrap_or(if w == super::damage::FUEL_ITEM { 1.0 } else { UNKNOWN_MASS });
                 let have = stock.items.get(&w).copied().unwrap_or(0);
                 let k = want.min(have).min((left / m).floor().max(0.0) as u32);
                 if k == 0 { continue; }

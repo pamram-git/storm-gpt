@@ -63,7 +63,10 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// Format 48 (lot M29, point 27.39): since when each "tenir" or "interdire" objective has been
 /// held and when each side entered its phase; format 47 and before are read with none (the
 /// objectives held at the load count from then).
-pub const SAVE_FORMAT: u32 = 48;
+/// Format 49 (registry 26.32): the journal may hold the delegation orders `Command::DelegateUnit`
+/// and `Command::Delegate` (appended last); registry 26.42: the fuel of a base's stock is kept
+/// among its items (`damage::FUEL_ITEM`). Same layout as format 48, which is read as it is.
+pub const SAVE_FORMAT: u32 = 49;
 /// Key frame period: 15 simulated minutes.
 pub const KEYFRAME_TICKS: u64 = 15 * 60 * 100;
 

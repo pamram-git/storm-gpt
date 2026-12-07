@@ -329,6 +329,16 @@ pub enum Command {
     /// (within `DEMOLITION_RANGE`): applied `DEMOLITION_S` after the order reaches it (charges
     /// placed), refused if it is no longer there. Appended last.
     DemolishBridge { unit: UnitId, section: u32 },
+    /// Registry 26.32: a unit of `side` given to its AI commander by the next `Delegate` of that
+    /// side applied in the same tick (the scope's units: allied nations). Headquarters: no order
+    /// delay. Appended last.
+    DelegateUnit { side: u8, unit: UnitId },
+    /// Registry 26.32 (point 7.7): delegation of part of `side` to an AI commander, journaled so
+    /// that a replay reproduces it. `on` false: the commander is taken back. On: a commander of
+    /// settings `cfg` (doctrine, profile, difficulty, as `storm_ai` numbers them) is attached if the
+    /// side has none, and commands the components `domains` (bits, 0: all) of the units given by
+    /// the `DelegateUnit` before it (all when none). Headquarters: no order delay. Appended last.
+    Delegate { side: u8, on: bool, cfg: [u8; 3], domains: u8 },
 }
 
 /// Kinds of jammers of `Command::SetJammer` (lot M30a, point 27.22).
@@ -365,7 +375,8 @@ impl Command {
             | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatCancel { .. }
             | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
             | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
-            | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::EditFlightPlan { .. } => UnitId(u32::MAX),
+            | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::EditFlightPlan { .. }
+            | Command::DelegateUnit { .. } | Command::Delegate { .. } => UnitId(u32::MAX),
             Command::SetWeaponDoctrine { unit, .. } | Command::SetAirTactic { unit, .. } | Command::SetSubReflex { unit, .. } => unit.unwrap_or(UnitId(u32::MAX)),
         }
     }
@@ -567,6 +578,7 @@ impl Engine {
         world.insert_resource(subreflex::SubHold::default());
         world.insert_resource(weaponloc::WeaponLocating::default());
         world.insert_resource(ai::AiScopes::default());
+        world.insert_resource(ai::DelegationDraft::default());
         world.insert_resource(damage::SensorPlaces::default());
         world.insert_resource(missions::ObjectiveHolds::default());
         world.insert_resource(ends::Ends::default());
@@ -1891,6 +1903,12 @@ impl Engine {
             let ok = self.bridge_in_reach(unit, section) && self.break_bridge(section);
             return ok;
         }
+        if let Command::DelegateUnit { side, unit } = c {
+            let ok = self.unit(unit).is_some_and(|u| u.side == side);
+            if ok { self.world.resource_mut::<ai::DelegationDraft>().0.entry(side).or_default().insert(unit); }
+            return ok;
+        }
+        if let Command::Delegate { side, on, cfg, domains } = c { return self.delegate(side, on, cfg, domains); }
         // Lot 123 ter: an aircraft waiting on a flight deck keeps its transit for its launch.
         let on_deck = self.world.resource::<decks::Decks>().hosted.contains_key(&c.unit());
         let ok = match self.index.get(&c.unit()).copied() {
@@ -2274,7 +2292,8 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatTarget { .. } | Command::AsatCancel { .. }
         | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
         | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetWeaponDoctrine { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
-        | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::SetSubReflex { .. } | Command::EditFlightPlan { .. } | Command::DemolishBridge { .. } => {} // applied by `exec`
+        | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::SetSubReflex { .. } | Command::EditFlightPlan { .. } | Command::DemolishBridge { .. }
+        | Command::DelegateUnit { .. } | Command::Delegate { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);
@@ -2310,3 +2329,5 @@ mod tests_m23b;
 mod tests_m30a;
 #[cfg(test)]
 mod tests_m31a;
+#[cfg(test)]
+mod tests_m31c;

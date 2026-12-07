@@ -1541,7 +1541,7 @@ const BASES = { list: [], timer: null };
 const BASE_SIDC = ['10032000001208030000', '10062000001208030000', '10012000001208030000'];
 function drawBases(map) {
   if (!map || !map.getSource) return;
-  const fc = { type: 'FeatureCollection', features: BASES.list.map((b) => ({ type: 'Feature',
+  const fc = { type: 'FeatureCollection', features: BASES.list.filter((b) => b.ship == null).map((b) => ({ type: 'Feature',
     properties: { i: b.index, n: b.name, s: BASE_SIDC[b.side == null ? 2 : b.side === 0 ? 0 : 1] }, geometry: { type: 'Point', coordinates: [b.lon, b.lat] } })) };
   try {
     for (const k of BASE_SIDC) if (!map.hasImage(k)) { const c = new ms.Symbol(k, app6Opts(22)).asCanvas(); map.addImage(k, c.getContext('2d').getImageData(0, 0, c.width, c.height)); }
@@ -3703,17 +3703,22 @@ function openUntil() {
   showMenu({ x: 260, y: 10 }, items);
 }
 /** Command > Delegate to the AI (point 7.7, lot M26): components (air, sea, land) and allied
- *  nations of the player's side given to an AI commander (NATO doctrine), or taken back. The
- *  units it commands carry « commanded by the AI » on their card; the rest stays the player's. */
+ *  nations of the player's side given to an AI commander, or taken back. Registry 26.32: its
+ *  doctrine, profile and difficulty are chosen here (NATO, methodical, veteran by default) and the
+ *  delegation is a journaled order (a replay reproduces it). The units it commands carry
+ *  « commanded by the AI » on their card; the rest stays the player's. */
 async function openDelegate() {
   let v;
   try { v = await tauri.core.invoke('sim_delegation'); } catch (e) { notice(String(e)); return; }
   let el = document.getElementById('delegate');
   if (!el) { el = document.createElement('div'); el.id = 'delegate'; document.body.appendChild(el); }
   const box = (name, val, on, label) => `<label><input type="checkbox" name="${name}" value="${esc(val)}"${on ? ' checked' : ''}> ${esc(label)}</label>`;
+  const cfg = v.cfg || [0, 2, 1];
+  const sel = (name, keys, cur) => `<select name="${name}"${v.on ? ' disabled' : ''}>${keys.map((k, i) => `<option value="${i}"${i === cur ? ' selected' : ''}>${esc(t(k))}</option>`).join('')}</select>`;
   el.innerHTML = `<div class="dh">${esc(t('deleg.title'))}<span>${esc(v.on ? t('deleg.on') : t('deleg.off'))}</span></div>
     <div class="dg"><b>${esc(t('deleg.domains'))}</b>${['air', 'mer', 'terre'].map((d) => box('d', d, v.domains.includes(d), t(`deleg.dom.${d}`))).join('')}</div>
     <div class="dg"><b>${esc(t('deleg.nations'))}</b>${v.available.map(([n, c]) => box('n', n, v.nations.includes(n), `${n} (${c})`)).join('') || `<i>${esc(t('deleg.no_nation'))}</i>`}</div>
+    <div class="dg"><b>${esc(t('deleg.cfg'))}</b>${sel('c0', ['ai.doctrine.nato', 'ai.doctrine.russia'], cfg[0])}${sel('c1', ['ai.profile.aggressive', 'ai.profile.cautious', 'ai.profile.methodical', 'ai.profile.opportunist'], cfg[1])}${sel('c2', ['ai.difficulty.recruit', 'ai.difficulty.veteran', 'ai.difficulty.expert'], cfg[2])}</div>
     <div class="note">${esc(t('deleg.note'))}</div>
     <div class="db"><button class="mini go">${esc(t('deleg.apply'))}</button>${v.on ? `<button class="mini back">${esc(t('deleg.take_back'))}</button>` : ''}<button class="mini x">✕</button></div>`;
   el.hidden = false;
@@ -3721,7 +3726,8 @@ async function openDelegate() {
   const send = async (off) => {
     const domains = picked('d'), nations = picked('n');
     if (!off && !domains.length && !nations.length) { notice(t('deleg.choose')); return; }
-    try { await tauri.core.invoke('sim_delegate', { domains, nations, off }); el.hidden = true; notice(off ? t('deleg.taken_back') : t('deleg.given')); }
+    const c = ['c0', 'c1', 'c2'].map((n) => Number(el.querySelector(`select[name="${n}"]`).value));
+    try { await tauri.core.invoke('sim_delegate', { seq: ++SIM.seq, domains, nations, off, cfg: c }); el.hidden = true; notice(off ? t('deleg.taken_back') : t('deleg.given')); }
     catch (e) { notice(String(e)); }
   };
   el.querySelector('.go').onclick = () => send(false);
