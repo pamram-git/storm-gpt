@@ -38,7 +38,7 @@ Rules for every translator of the manual. Consistency across the four volumes ma
 ## Value classes
 | French | English |
 |---|---|
-| valeur de jeu | game value |
+| hypothèse STORM | STORM assumption |
 | estimation | estimate |
 | donnée de la base | database value |
 

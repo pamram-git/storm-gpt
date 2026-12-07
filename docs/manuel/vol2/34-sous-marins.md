@@ -28,7 +28,7 @@ Le moteur prend la première installation utilisable dans l'ordre réacteur, car
 | 1 m/s (≈ 2 kt) | 0,5 m/s |
 | 2 m/s (≈ 4 kt) et plus | 1 m/s |
 
-À l'approche de l'immersion visée, le taux vaut 2 % de l'écart par seconde (approche en douceur). Valeurs de jeu.
+À l'approche de l'immersion visée, le taux vaut 2 % de l'écart par seconde (approche en douceur). Hypothèses STORM.
 **Réglage** : fiche d'unité, ligne « Immersion » : curseur par pas de 5 m et boutons « surface », « périscope » (immersion du schnorchel), 50 m, 100 m, 200 m, « max » ; menu radial « Conduite » : « Immersion surface », « Immersion périscope » (immersion du schnorchel de chaque sous-marin), « Immersion 100 m », « Immersion 200 m » ; vue formation : « Immersion (sous-marins) ». Dans une fiche de groupe, l'ordre ne s'adresse qu'aux sous-marins (« Immersion donnée aux {0} sous-marins du groupe seulement. »).
 **IA** : l'immersion des sous-marins de l'IA est choisie par l'immersion automatique (3.4.5), comme les vôtres.
 **Journal** : aucune ligne pour un ordre manuel ; voir 3.4.5 pour l'immersion automatique.
@@ -58,7 +58,7 @@ L'énergie de la batterie est une **estimation** : STORM la calcule pour que le 
 :::fiche Recharge au schnorchel
 **Déclenchement** : un sous-marin classique en surface ou à l'immersion du schnorchel, diesels en marche (carburant disponible).
 **Ce que fait l'unité** : elle avance sur ses diesels, consomme du carburant, et sa batterie se recharge au rythme d'une charge complète en six heures, quelle que soit sa vitesse.
-**Valeurs** : charge complète en 6 h (valeur de jeu) ; consommation des diesels : table calée sur la distance publiée au schnorchel (donnée de la base ou estimation par analogie avec des sous-marins comparables).
+**Valeurs** : charge complète en 6 h (hypothèse STORM) ; consommation des diesels : table calée sur la distance publiée au schnorchel (donnée de la base ou estimation par analogie avec des sous-marins comparables).
 **Réglage** : immersion ordonnée (bouton « périscope » de la fiche) ou immersion automatique.
 **IA** : l'immersion automatique déclenche le schnorchel sous 30 % de batterie (3.4.5).
 **Journal** : en immersion automatique, « Sous-marin {0} : immersion périscopique {1} m pour recharger au schnorchel (batterie {2} %). »
@@ -76,7 +76,7 @@ Le bruit rayonné dépend de l'installation qui tourne (3.3.5) : sur batterie, u
 :::fiche Limite du fond
 **Déclenchement** : permanent, pour tout sous-marin ou drone sous-marin, quand le théâtre a des données océaniques.
 **Ce que fait l'unité** : son immersion ordonnée est plafonnée par le fond de l'endroit où elle se trouve, moins une **garde**. Si le fond remonte sous elle, elle remonte avec lui.
-**Valeurs** : garde = 15 % de la longueur du bâtiment, entre 2 m et 20 m (valeur de jeu : environ un diamètre et demi de coque).
+**Valeurs** : garde = 15 % de la longueur du bâtiment, entre 2 m et 20 m (hypothèse STORM : environ un diamètre et demi de coque).
 
 | Bâtiment | Longueur | Garde | Immersion maximale par 60 m de fond |
 |---|---|---|---|
@@ -133,7 +133,7 @@ Toute immersion est ensuite ramenée au-dessus de 80 % de l'immersion opération
 | Vacation radio | 18 m, 10 min toutes les 2 h |
 | Immersion de patrouille par défaut | 50 m |
 
-Toutes ces valeurs sont des valeurs de jeu.
+Toutes ces valeurs sont des hypothèses STORM.
 **Réglage** :
 - pour le camp : fenêtre « Doctrine et ROE », section « Immersion des sous-marins », ligne « Immersion automatique » (« défaut (actif) », « actif », « inactif ») ;
 - pour un sous-marin : fiche d'unité, même section (« hériter », « actif », « inactif ») ; le réglage de l'unité l'emporte sur celui du camp ;

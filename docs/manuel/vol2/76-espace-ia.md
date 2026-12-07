@@ -31,7 +31,7 @@ L'IA de STORM se sert de l'espace avec les mêmes moyens et les mêmes informati
 2. coupe ses radars (émissions en silence) ;
 3. passe en silence radio.
 Elle reste ainsi jusqu'à 30 s après la fin du passage. Elle reprend plus tôt si elle reçoit une mission ou si un contact ennemi apparaît à moins de 15 km. Elle reprend alors sa route vers la même destination à la même vitesse (si elle n'a pas reçu de mission entre-temps) et retrouve ses réglages d'émission d'avant.
-**Valeurs** : préavis d'une minute ; contact à moins de 15 km ; reprise 30 s après la fin du passage (valeurs de jeu).
+**Valeurs** : préavis d'une minute ; contact à moins de 15 km ; reprise 30 s après la fin du passage (hypothèses STORM).
 **Réglage** : difficulté de l'IA.
 **IA** : sans objet.
 **Journal** (Décisions de l'IA, niveau opérationnel) :
@@ -51,7 +51,7 @@ En mode Ares, la ligne « … s'arrêtent et se taisent » vous dit que l'advers
 - au **début** de la simulation, une fois : sur la zone de chacun de ses objectifs (tenir, prendre, interdire, détruire) ;
 - puis **chaque minute** : sur chaque groupe ennemi de sa carte de situation qu'elle n'a pas revu depuis environ **6 h**, du plus ancien au plus récent.
 **Ce que fait l'unité** : l'IA envoie des demandes de priorité **Prioritaire**, sur un cercle de **10 km** de rayon, en sautant toute cible située à moins de 20 km d'une demande déjà en attente. Elle ne garde jamais plus de **4 demandes en attente**. Ses demandes sont ensuite planifiées et servies comme les vôtres (7.2.2).
-**Valeurs** : 6 h (moins deux minutes) sans nouvelle d'un groupe ; 10 km de rayon ; 4 demandes en attente au plus ; écart de 20 km entre deux demandes (valeurs de jeu).
+**Valeurs** : 6 h (moins deux minutes) sans nouvelle d'un groupe ; 10 km de rayon ; 4 demandes en attente au plus ; écart de 20 km entre deux demandes (hypothèses STORM).
 **Réglage** : automatique ; rien si le camp n'a pas de satellite d'imagerie.
 **IA** : sans objet.
 **Journal** (Décisions de l'IA, niveau opérationnel) : « {0} demandes de prises de vue aux satellites ».
@@ -75,7 +75,7 @@ En mode Ares, la ligne « … s'arrêtent et se taisent » vous dit que l'advers
 :::fiche Brouilleurs GNSS (IA)
 **Déclenchement** : à chaque réflexion de l'IA, pour chacune de ses unités portant un brouilleur GNSS que son réseau peut joindre.
 **Ce que fait l'unité** : l'IA allume le brouilleur dès qu'un **contact ennemi** connu, de n'importe quel milieu, est à moins de **1,5 fois** son rayon « en vol », et l'éteint quand il n'y en a plus (le brouilleur gênerait aussi ses propres forces). Elle le laisse éteint tant que ses propres **drones** dépendant du GNSS volent dans ce rayon, ou que ses propres **frappes** (frappe, suppression des défenses) visent une zone dans ce rayon, sauf si la menace est **aérienne** (un contact aérien à portée).
-**Valeurs** : 1,5 fois le rayon « en vol » du brouilleur (valeur de jeu).
+**Valeurs** : 1,5 fois le rayon « en vol » du brouilleur (hypothèse STORM).
 **Réglage** : automatique.
 **IA** : sans objet.
 **Journal** (Décisions de l'IA, niveau tactique), {0} étant 1,5 fois le rayon en kilomètres :
@@ -88,7 +88,7 @@ En mode Ares, la ligne « … s'arrêtent et se taisent » vous dit que l'advers
 :::fiche Brouilleurs de liaisons satellites (IA)
 **Déclenchement** : à chaque réflexion de l'IA, pour chacune de ses unités portant un brouilleur de liaisons satellites que son réseau peut joindre.
 **Ce que fait l'unité** : même règle que pour le GNSS, avec la portée du brouilleur : allumé quand un contact ennemi est à moins de 1,5 fois la portée, éteint quand il n'y en a plus, laissé éteint tant que ses propres **drones pilotés par satellite** sont à portée, sauf menace aérienne. Avec la géopolitique active, il reste éteint tant que le niveau d'escalade autorisé est inférieur à 2. Une unité qui porte les deux sortes de brouilleurs n'a qu'un seul interrupteur : c'est la règle GNSS qui la commande.
-**Valeurs** : 1,5 fois la portée (valeur de jeu).
+**Valeurs** : 1,5 fois la portée (hypothèse STORM).
 **Réglage** : automatique.
 **IA** : sans objet.
 **Journal** (Décisions de l'IA, niveau tactique) :
@@ -106,7 +106,7 @@ En mode Ares, la ligne « … s'arrêtent et se taisent » vous dit que l'advers
 - Brouillage d'au moins 0,5 (rayon « en vol ») : elle n'y envoie **pas de drone** dépendant du GNSS ; un avion piloté le remplace, ou la mission attend.
 - Frappe ou suppression des défenses dans une zone de **plein effet** (intensité 1), avec des avions qui portent des **armes guidées par satellite** : elle ajoute **un avion** à la mission, ces armes y étant moins précises.
 - Un drone dont la liaison satellite est coupée, ou qui rentre faute de liaison, n'est jamais choisi.
-**Valeurs** : seuils de 0,5 et de 1 ; un avion de plus (valeurs de jeu).
+**Valeurs** : seuils de 0,5 et de 1 ; un avion de plus (hypothèses STORM).
 **Réglage** : automatique.
 **IA** : sans objet.
 **Journal** (Décisions de l'IA, niveau opérationnel) :
@@ -132,7 +132,7 @@ En mode Ares, la ligne « … s'arrêtent et se taisent » vous dit que l'advers
 :::fiche Tir antisatellite (IA)
 **Déclenchement** : chaque minute, en difficulté **Expert** seulement, si le scénario donne au camp de l'IA la règle « armes spatiales » **Tout** (l'IA ne la relève jamais d'elle-même) et, avec la géopolitique active, si le niveau d'escalade autorisé est au moins **4**.
 **Ce que fait l'unité** : chaque lanceur antisatellite de l'IA qui a un missile, aucun ordre en cours et que son réseau peut joindre reçoit pour cible le satellite de **renseignement** adverse connu, non détruit, qui passera sous le plafond du missile dans les 6 heures et qui passe **le plus souvent** au-dessus du théâtre dans les 24 heures. Le tir suit ensuite les règles de 7.5.2.
-**Valeurs** : horizon de 6 h pour le plafond, de 24 h pour le compte des passages (valeurs de jeu).
+**Valeurs** : horizon de 6 h pour le plafond, de 24 h pour le compte des passages (hypothèses STORM).
 **Réglage** : difficulté Expert ; règle « Tout » dans le scénario.
 **IA** : sans objet.
 **Journal** (Décisions de l'IA, niveau théâtre) : « Tir antisatellite ordonné sur le satellite d'observation adverse le plus présent : {0} ».

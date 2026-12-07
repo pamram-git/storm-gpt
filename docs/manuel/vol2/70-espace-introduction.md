@@ -38,10 +38,10 @@ Par défaut, chaque camp reçoit les satellites des nations qui le composent et 
 Comme dans les autres chapitres, les grandeurs physiques sont calculées en unités du système international et converties à l'affichage. Les valeurs citées ont trois origines (voir 2.0.2) :
 
 - **donnée de la base** : une valeur publiée propre à un système (résolution au sol d'un satellite d'imagerie, largeur de sa fauchée, altitude maximale d'un missile antisatellite, rayon d'action d'un brouilleur) ;
-- **valeur de jeu** : une règle commune choisie pour la simulation, faute de donnée publiée (le nombre de vues par passage, le délai des produits, le temps de détection d'un tir balistique) ;
+- **hypothèse STORM** : une règle commune choisie pour la simulation, faute de donnée publiée (le nombre de vues par passage, le délai des produits, le temps de détection d'un tir balistique) ;
 - **estimation** : une valeur calculée par un modèle à partir de données publiées (ce qu'un satellite d'écoute entend d'un radar, selon la puissance, l'antenne et la fréquence de celui-ci).
 
-Le spatial est le domaine où les valeurs de jeu sont les plus nombreuses : les performances réelles des satellites militaires, de leurs récepteurs et de leurs chaînes de traitement ne sont pas publiées. Chaque fiche dit ce qui relève de quoi.
+Le spatial est le domaine où les hypothèses STORM sont les plus nombreuses : les performances réelles des satellites militaires, de leurs récepteurs et de leurs chaînes de traitement ne sont pas publiées. Chaque fiche dit ce qui relève de quoi.
 
 ### 7.0.4 Ce que sait chaque camp
 

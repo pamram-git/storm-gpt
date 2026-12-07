@@ -20,9 +20,9 @@ La demande se fait dans l'onglet **Renseignement** de la fenêtre Espace (**Fen�
 Une demande en attente peut être **annulée** (bouton Annuler de sa ligne) ; les autres demandes du camp sont alors replanifiées.
 **Valeurs** :
 - rayon de 0,5 à 50 km (comme le moteur), 5 km pour un clic seul ; l'IA demande 10 km ;
-- délai du produit après la prise de vue : 15 min (urgent), 1 h (prioritaire), 4 h (routine) (valeurs de jeu) ;
+- délai du produit après la prise de vue : 15 min (urgent), 1 h (prioritaire), 4 h (routine) (hypothèses STORM) ;
 - première prise de vue possible 2 min après la demande, le temps que le plan monte au satellite ;
-- durée de vie d'une demande : 24 h (valeurs de jeu).
+- durée de vie d'une demande : 24 h (hypothèses STORM).
 **Réglage** : onglet Renseignement de la fenêtre Espace. **Options › Réalisme › Délai des produits spatiaux** : « selon la priorité » (par défaut) ou « aucun » (le produit arrive dès la prise de vue, quelle que soit la priorité ; réglage pris à la prochaine simulation).
 **IA** : l'IA fait ses propres demandes, en priorité « Prioritaire » et sur 10 km de rayon (7.6.3).
 **Journal** :
@@ -42,7 +42,7 @@ Une demande en attente peut être **annulée** (bouton Annuler de sa ligne) ; le
 - de nuit, pour un satellite optique, possède une **voie infrarouge**.
 La vue est prise au **point culminant** du passage. Une demande urgente faite après une demande de routine peut donc lui prendre la dernière vue d'un passage : la demande de routine glisse au passage suivant.
 Si aucun satellite du camp ne peut voir la zone avant la fin de la vie de la demande, celle-ci est **refusée** aussitôt. Si des passages existent mais que toutes leurs vues sont prises, elle reste **en attente d'un satellite libre**, puis est abandonnée au bout de 24 h.
-**Valeurs** : **3 vues par passage** pour un satellite optique (un satellite agile pointe trois scènes), **2 vues** pour un satellite radar ; élévations minimales de 45° (optique, soit environ 40° de dépointage à 500-800 km d'altitude) et 35° (radar) (valeurs de jeu). La nuit commence quand le soleil passe sous l'horizon au centre de la zone.
+**Valeurs** : **3 vues par passage** pour un satellite optique (un satellite agile pointe trois scènes), **2 vues** pour un satellite radar ; élévations minimales de 45° (optique, soit environ 40° de dépointage à 500-800 km d'altitude) et 35° (radar) (hypothèses STORM). La nuit commence quand le soleil passe sous l'horizon au centre de la zone.
 **Réglage** : priorité de la demande.
 **IA** : les demandes de l'IA sont planifiées selon les mêmes règles, avec ses propres satellites.
 **Journal** : « Demande de prise de vue {0} refusée : aucun satellite du camp ne voit la zone sous 24 h » ; « Demande de prise de vue {0} abandonnée : pas servie en 24 h ».
@@ -62,7 +62,7 @@ Avec un seul satellite optique et beaucoup de demandes, les quotas se remplissen
 2. **Contre-espace** : un laser d'éblouissement ou un brouilleur adverse peut faire perdre la vue (7.5). La demande repart au passage suivant.
 3. **Stations sol** : si le camp n'a plus aucune station sol en état, la vue est prise mais perdue ; la demande est close.
 4. Sinon, la vue est prise : la **scène** est le cercle demandé, réduit au besoin à la demi-fauchée du satellite ; la **résolution** est celle du satellite de jour, ou celle de sa voie infrarouge de nuit.
-**Valeurs** : seuil de nuages de 50 % (valeur de jeu) ; résolution de jour et de nuit, fauchée : données de la base. Par exemple, d'après la base, un satellite CSO voit à 0,35 m de jour et à 2,2 m de nuit par sa voie infrarouge.
+**Valeurs** : seuil de nuages de 50 % (hypothèse STORM) ; résolution de jour et de nuit, fauchée : données de la base. Par exemple, d'après la base, un satellite CSO voit à 0,35 m de jour et à 2,2 m de nuit par sa voie infrarouge.
 **Réglage** : automatique.
 **IA** : mêmes règles.
 **Journal** :
@@ -89,7 +89,7 @@ Chaque objet est lu selon le nombre de pixels qui couvrent sa **dimension critiq
 | 3 à moins de 7 | **reconnu** | son genre (char, camion, navire…) |
 | 7 et plus | **identifié** | son type exact |
 
-Ces seuils sont calés sur l'échelle civile d'interprétabilité des images (NIIRS) : un véhicule est repéré à partir d'environ 3,5 m de résolution, un char se distingue d'un camion vers 1,2 m, son type est identifié vers 0,5 m (valeurs de jeu).
+Ces seuils sont calés sur l'échelle civile d'interprétabilité des images (NIIRS) : un véhicule est repéré à partir d'environ 3,5 m de résolution, un char se distingue d'un camion vers 1,2 m, son type est identifié vers 0,5 m (hypothèses STORM).
 
 | Résolution nécessaire | Véhicule (optique) | Véhicule (radar) | Navire, aéronef au sol (optique) | Navire, aéronef au sol (radar) |
 |---|---|---|---|---|
@@ -104,7 +104,7 @@ Ces seuils sont calés sur l'échelle civile d'interprétabilité des images (NI
 2. sur une image **radar**, un objet **en mouvement** (plus de 1 m/s) n'est que repéré, quelle que soit la résolution : son écho est étalé ;
 3. un véhicule **sous les arbres** échappe à l'image avec une chance de 80 % en optique de jour, de 50 % en infrarouge de nuit et au radar ;
 4. la position est donnée avec une erreur égale à 5 m plus 20 fois la résolution (rayon à environ deux écarts-types).
-**Valeurs** : dimensions critiques 3,5 m et 10 m ; seuils 1, 3 et 7 pixels ; facteur radar 1,5 ; seuil de mouvement 1 m/s ; chances de masquage 80 % et 50 % ; erreur de 5 m + 20 × résolution, soit environ 12 m pour une résolution de 0,35 m et 65 m pour 3 m (valeurs de jeu). Le couvert forestier vient de l'occupation du sol installée avec les données du théâtre.
+**Valeurs** : dimensions critiques 3,5 m et 10 m ; seuils 1, 3 et 7 pixels ; facteur radar 1,5 ; seuil de mouvement 1 m/s ; chances de masquage 80 % et 50 % ; erreur de 5 m + 20 × résolution, soit environ 12 m pour une résolution de 0,35 m et 65 m pour 3 m (hypothèses STORM). Le couvert forestier vient de l'occupation du sol installée avec les données du théâtre.
 **Réglage** : automatique.
 **IA** : l'IA lit ses produits comme vous (7.6.4).
 **Journal** : la fenêtre Produit spatial résume « {0} repéré(s), {1} reconnu(s), {2} identifié(s) » et liste chaque objet (niveau, position, erreur, « en mouvement »).
@@ -158,7 +158,7 @@ Le satellite de surveillance océanique (Pion-NKS dans la base, par exemple) éc
 **Ce que fait l'unité** :
 1. une écoute électronique, exactement comme en 7.2.6, avec son propre produit ;
 2. une recherche radar des **navires en surface** des autres camps situés à moins de **250 km** de la trace au sol du satellite pendant le passage (bande de 500 km de large), de jour comme de nuit et par tout temps. Chaque navire est trouvé avec une chance qui croît avec sa **surface équivalente radar** moyenne : nulle jusqu'à 1 m², une chance sur deux à 10 m², certaine à partir de 100 m². Il est localisé à **1 km** près et seulement repéré.
-**Valeurs** : bande de 500 km ; chances selon la surface équivalente radar (10 m² si la base n'en donne pas) ; erreur de 1 km (valeurs de jeu). Délai « prioritaire » (1 h).
+**Valeurs** : bande de 500 km ; chances selon la surface équivalente radar (10 m² si la base n'en donne pas) ; erreur de 1 km (hypothèses STORM). Délai « prioritaire » (1 h).
 **Réglage** : automatique.
 **IA** : mêmes règles pour les satellites de l'IA.
 **Journal** : « Surveillance océanique de {0} : {1} navire(s) repéré(s) au radar » ; la fenêtre Produit spatial donne « bande de {0} km le long de la trace du satellite » et « navires localisés à {0} m près ».

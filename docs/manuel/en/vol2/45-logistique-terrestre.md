@@ -7,7 +7,7 @@ STORM's land logistics come down to what each vehicle carries: its fuel and its 
 :::fiche Fuel consumption of a vehicle
 **Trigger**: every second, for a vehicle for which the database gives a consumption table, as long as its engine is running.
 **What the unit does**: it consumes according to its consumption table (flow as a function of speed), read at the **equivalent road speed**: its speed divided by the terrain mobility factor (4.1.1). When stopped with an order in progress, engine idling, it consumes 20 % of the flow of the first line of its table. When stopped without orders, it switches off its engine and consumes nothing; likewise a vehicle waiting its turn in a column or stopping to fire.
-**Values**: consumption table and tank capacity, database values (or estimates); idling at 20 % (game value).
+**Values**: consumption table and tank capacity, database values (or estimates); idling at 20 % (STORM assumption).
 **Setting**: automatic.
 **AI**: identical.
 **Log**: none; the remaining fuel appears on the unit card.

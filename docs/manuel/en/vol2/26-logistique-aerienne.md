@@ -21,7 +21,7 @@ Air logistics decisions are written in the AI decisions window (Ares mode) and a
 :::fiche Automatic loadout
 **Trigger**: an aircraft on the ground at a base (or on a deck) with a stock of weapons, assigned to a mission, whose platform has published loadouts (database value).
 **What the unit does**: from the published loadouts of its platform that the stock allows it to make up (counting what it already has on board), it takes the one that best suits the mission, if it is better than what it is carrying. What it is carrying goes back to the stock, the new loadout comes out of it. Changing loadout keeps it on the ground for at least 20 min. Decoys stay as they are.
-**Values**: order of preference (game values), compared criterion by criterion:
+**Values**: order of preference (STORM assumptions), compared criterion by criterion:
 
 | Mission | 1st criterion | 2nd criterion | 3rd criterion |
 |---|---|---|---|
@@ -56,7 +56,7 @@ Minimum time on the ground to change loadout: 20 min (included in a 45 min turna
 | Quantity | Value |
 |---|---|
 | Aircraft on station | half, rounded up (3 of 5, 2 of 4) |
-| Relief margin | 5 min before the bingo of the relieved aircraft (game value) |
+| Relief margin | 5 min before the bingo of the relieved aircraft (STORM assumption) |
 | Bingo taken into account | 1.05 times the bingo |
 
 **Setting**: “Continuous patrol”: “Half the aircraft hold the station, the others wait on the ground and take off in time to relieve each aircraft before its bingo fuel (patrol, early warning, tanker).”
@@ -102,7 +102,7 @@ Example: a patrol of four Rafales 350 km from their base. Two hold the racetrack
 **What the unit does**: it flies an interception route towards the point where the tanker will be when it gets there (the tanker flying back and forth on its racetrack), at 250 m/s; within 20 km, it closes at the tanker's speed plus a catch-up speed proportional to the gap (between 30 and 80 m/s). At 3 km, it is **in contact**: fuel flows. It then holds its position on the tanker's flank (left pod for the first receiver, right for the second), flying parallel to it and adjusting its speed to the gap. It keeps its position up to 15 km, but fuel flows only within 3 km. A tanker serves **two receivers at a time**; the others wait near it. With a receiver in contact, the tanker holds its heading instead of turning, up to 40 km beyond its zone.
 **Values**:
 
-| Quantity | Value (game values) |
+| Quantity | Value (STORM assumptions) |
 |---|---|
 | Transfer rate | 1,000 kg/min per receiver (of the order of a drogue; a boom is faster) |
 | Simultaneous receivers | 2 |
@@ -123,7 +123,7 @@ Example: a Rafale (4,700 kg internal, database value) arrives in contact with 1,
 :::fiche Abandoning the refuelling
 **Trigger**: the aircraft has left its mission, the tanker is lost or has gone home, the tanker has nothing left to give, or the rendezvous and refuelling last more than 45 min.
 **What the unit does**: if it is at bingo, if it has left its mission or if it was refuelling on the way home, it goes home; otherwise it resumes its mission with what it has received.
-**Values**: 45 min at most (game value).
+**Values**: 45 min at most (STORM assumption).
 **Setting**: automatic.
 **AI**: identical.
 **Log**: “Aircraft {0}: refuelling from tanker {1} stopped, {2} ({3} kg received).” with {2} = “it left its mission”, “the tanker is lost or gone home”, “the tanker has no fuel left to give”, “too long to join the tanker”.

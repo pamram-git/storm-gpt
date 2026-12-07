@@ -38,10 +38,10 @@ By default, each faction receives the satellites of the nations it comprises and
 As in other chapters, physical magnitudes are calculated in SI units and converted for display. Cited values have three origins (see 2.0.2):
 
 - **database data**: a system-specific unpublished value (ground resolution of an imagery satellite, swath width, maximum altitude of an ASAT missile, range of a jammer);
-- **game value**: a common rule chosen for gameplay when unpublished data is unavailable (number of views per pass, product delay, detection time of a ballistic launch);
+- **STORM assumption**: a common rule chosen for gameplay when unpublished data is unavailable (number of views per pass, product delay, detection time of a ballistic launch);
 - **estimate**: a value computed by a model from published data (what a SIGINT satellite hears from a radar, based on its power, antenna, and frequency).
 
-Space is the domain with the most game values: the actual performance of military satellites, their receivers, and processing chains is rarely published. Each data card specifies which category applies.
+Space is the domain with the most STORM assumptions: the actual performance of military satellites, their receivers, and processing chains is rarely published. Each data card specifies which category applies.
 
 ### 7.0.4 What Each Camp Knows
 

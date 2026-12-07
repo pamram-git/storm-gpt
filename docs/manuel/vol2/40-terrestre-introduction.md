@@ -27,7 +27,7 @@ Toutes les grandeurs physiques sont calculées en unités du système internatio
 On distingue trois origines pour les valeurs citées :
 
 - **donnée de la base** : une valeur publiée propre à un matériel (vitesse sur route, masse au combat, blindage d'une face, perforation d'une munition, portée d'un canon, type de télémètre…) ;
-- **valeur de jeu** : une règle commune choisie pour la simulation, faute de donnée publiée (par exemple, la part de la vitesse sur route conservée dans une forêt) ;
+- **hypothèse STORM** : une règle commune choisie pour la simulation, faute de donnée publiée (par exemple, la part de la vitesse sur route conservée dans une forêt) ;
 - **estimation** : une valeur calculée par un modèle à partir de données publiées (par exemple, le rayon dans lequel un obus de 155 mm met hors de combat un camion, tiré d'un modèle de souffle et d'éclats).
 
 ### 4.0.3 Comment lire les fiches

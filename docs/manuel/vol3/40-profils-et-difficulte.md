@@ -31,7 +31,7 @@ Aucun de ces réglages ne donne à l'IA plus d'unités, plus de munitions, de me
 | Armes libres à la prise de commandement | oui | non | oui | oui |
 | Demandes d'escalade | toutes les 30 min au plus, jusqu'au niveau 4 | jamais | toutes les 6 h au plus, jusqu'au niveau 3 | dès que l'adversaire est autorisé plus haut ; sinon toutes les 6 h au plus si sa légitimité atteint 60 |
 
-(valeurs de jeu)
+(hypothèses STORM)
 
 Appliqué aux deux doctrines, cela donne :
 
@@ -99,7 +99,7 @@ Légèrement offensif (poids 1,1), réserve et rapport de forces de la doctrine,
 | Opérations cyber | aucune | une en préparation à la fois | toutes ses équipes libres |
 | Posture cyber maximale (après deux intrusions en 6 h) | non | non | oui |
 
-(valeurs de jeu)
+(hypothèses STORM)
 
 La difficulté ne change **pas** : les unités, les capteurs, les armes, les munitions, les réflexes d'équipage, les tactiques aériennes, les délais de transmission, ce que voit le camp. Elle ne change pas non plus les tâches navales, la conduite de l'artillerie (en dehors du délai de réaction, qui s'applique aussi aux cibles), ni la planification des ravitailleurs.
 

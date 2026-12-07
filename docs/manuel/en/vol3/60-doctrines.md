@@ -4,7 +4,7 @@
 
 A doctrine says **how** a side commanded by the AI carries out a task: what share of its formations it keeps in reserve, from what force ratio it attacks, whether it suppresses air defences before striking, how many aircraft it puts in a patrol, how long its artillery prepares an attack, how many escorts it gives a transport. It does not say **what** to do: the scenario's objectives set the goal (chapter 3), and the profile and difficulty modulate the way decisions are taken (chapter 4).
 
-STORM ships two doctrines, **NATO** and **Russian**. Each is a set of named settings, presented key by key in this chapter. The values are **game values**: they translate into parameters principles drawn from open sources (allied joint doctrine for air and land operations for NATO; echelonment, strong reserves, massed fires and bastion defence for Russia), without claiming to reproduce any real regulation.
+STORM ships two doctrines, **NATO** and **Russian**. Each is a set of named settings, presented key by key in this chapter. The values are **STORM assumptions**: they translate into parameters principles drawn from open sources (allied joint doctrine for air and land operations for NATO; echelonment, strong reserves, massed fires and bastion defence for Russia), without claiming to reproduce any real regulation.
 
 ### 6.1.1 How the doctrine is applied
 

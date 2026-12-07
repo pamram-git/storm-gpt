@@ -90,7 +90,7 @@ Un brouilleur de liaisons satellites allumé en permanence à côté d'une posit
 - une partie détruite ou hors service : les produits arrivent **2 h** plus tard ;
 - toutes détruites ou hors service : le camp ne reçoit plus rien. Une prise de vue est perdue (« Pas de station : perdu ») et la demande est close ; l'écoute et la surveillance océanique ne produisent plus rien.
 Un camp sans station dans le scénario n'est pas concerné. Indépendamment des stations, une opération cyber adverse réussie contre les produits spatiaux d'un camp les retarde aussi de 2 h.
-**Valeurs** : retard de 2 h (valeur de jeu).
+**Valeurs** : retard de 2 h (hypothèse STORM).
 **Réglage** : automatique ; les stations sont des installations que l'on peut frapper.
 **IA** : l'IA n'a pas de comportement propre envers les stations sol.
 **Journal** : « Prise de vue de {0} perdue : plus aucune station sol pour la recevoir (demande {1}) » ; le produit indique « Plus aucune station sol du camp ne peut recevoir les images : le produit est perdu. »

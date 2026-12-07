@@ -148,7 +148,7 @@ A loss of L dB reduces the range in the ratio 10^(−L/40): 6 dB costs about 30 
 :::fiche Clutter and attenuation
 **Trigger**: permanent, at each sweep.
 **What the unit does**: the loss is added to the computation of the signal-to-noise ratio.
-**Values**: 1.5 dB per degree of sea state (game value); 10 dB of ground clutter (game value); rain attenuation according to the formula above (estimate); radar frequency: database value, otherwise X band for an airborne fire control radar, S band for the others.
+**Values**: 1.5 dB per degree of sea state (STORM assumption); 10 dB of ground clutter (STORM assumption); rain attenuation according to the formula above (estimate); radar frequency: database value, otherwise X band for an airborne fire control radar, S band for the others.
 **Setting**: none.
 **AI**: identical.
 **Log**: none.
@@ -177,7 +177,7 @@ Against ships, an airborne Doppler radar switches to its **sea-search mode**: no
 :::fiche Doppler notch
 **Trigger**: at each sweep of a radar with Doppler processing, against a surface or land target, or an air target when the radar is more than 300 m above it.
 **What the unit does**: if the target's radial velocity is below the threshold, the probability of detection is zero for this sweep (except for a mapping image against a vehicle).
-**Values**: 25 m/s (game value); 2 m/s for the “ground moving target” mode (estimate); height margin 300 m (game value); mapping: one image per 60 s, sector ±60°, 50 km, loss 10 dB (game values).
+**Values**: 25 m/s (STORM assumption); 2 m/s for the “ground moving target” mode (estimate); height margin 300 m (STORM assumption); mapping: one image per 60 s, sector ±60°, 50 km, loss 10 dB (STORM assumptions).
 **Setting**: by the relative altitude of your fighter (staying above the enemy exposes it to the notch, staying level or below avoids it).
 **AI**: identical; the AI's crews practise beaming like yours (2.5.5).
 **Log**: none.
@@ -195,7 +195,7 @@ Against ships, an airborne Doppler radar switches to its **sea-search mode**: no
 :::fiche Identification by radar
 **Trigger**: at each radar detection of an aircraft.
 **What the unit does**: NCTR: if both conditions are met, the contact becomes “identified”. IFF: the contact is judged hostile at every instant as long as its radar position is less than 10 s old.
-**Values**: half-angle 60° around the nose, half the detection range (game values); IFF freshness 10 s (game value).
+**Values**: half-angle 60° around the nose, half the detection range (STORM assumptions); IFF freshness 10 s (STORM assumption).
 **Setting**: none.
 **AI**: identical.
 **Log**: none; the tooltip and the Class column change.

@@ -64,7 +64,7 @@ La vitesse estimée est bornée par la vitesse maximale admise du milieu : une m
 :::fiche Fusion des contacts
 **Déclenchement** : chaque seconde, pour chaque camp.
 **Ce que fait l'unité** : rien : l'état-major du camp regroupe, associe, filtre et fusionne.
-**Valeurs** : porte d'association 4 écarts types ; confirmation à 3 détections ; abandon d'un contact naissant après 30 s ; fusion à 2 écarts types (4 pour un contact qui dérive) ; seuils de vitesse ci-dessus. Toutes sont des valeurs de jeu.
+**Valeurs** : porte d'association 4 écarts types ; confirmation à 3 détections ; abandon d'un contact naissant après 30 s ; fusion à 2 écarts types (4 pour un contact qui dérive) ; seuils de vitesse ci-dessus. Toutes sont des hypothèses STORM.
 **Réglage** : aucun.
 **IA** : identique : l'image de l'IA est fabriquée de la même façon.
 **Journal** : aucun ; un doublon fusionné disparaît de la fenêtre Contacts.
@@ -104,7 +104,7 @@ La fenêtre Contacts grise les contacts vus il y a plus de 60 s ; leur colonne �
 :::fiche Vieillissement des contacts
 **Déclenchement** : chaque seconde, pour chaque contact non vu.
 **Ce que fait l'unité** : rien : le contact est prédit, puis dérive, puis est abandonné.
-**Valeurs** : 30 s de prédiction pleine ; amortissement de 2 % par seconde ensuite ; abandon à 30 min ou 100 km d'erreur ; 30 s pour un contact naissant (valeurs de jeu).
+**Valeurs** : 30 s de prédiction pleine ; amortissement de 2 % par seconde ensuite ; abandon à 30 min ou 100 km d'erreur ; 30 s pour un contact naissant (hypothèses STORM).
 **Réglage** : aucun.
 **IA** : identique ; l'IA garde en outre sa propre mémoire des forces ennemies (30 min pour un aéronef, 6 h pour le reste) dans sa carte de situation, distincte de l'image.
 **Journal** : aucun.

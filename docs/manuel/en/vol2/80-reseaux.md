@@ -172,7 +172,7 @@ An attack order carries the contact with it: it overrides these conditions.
 :::fiche Passing detections up
 **Trigger**: each detection by a unit of a linked side.
 **What the unit does**: it transmits its detection along its path to the root (and becomes audible for 10 s), unless it is isolated or in radio silence; it keeps it for 30 s in local memory in all cases.
-**Values**: path delay; error widening according to the table; 1 km minimum by voice (game values).
+**Values**: path delay; error widening according to the table; 1 km minimum by voice (STORM assumptions).
 **Setting**: “Command networks”; radio silence.
 **AI**: identical.
 **Log**: none.

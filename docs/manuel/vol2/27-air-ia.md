@@ -93,7 +93,7 @@ Elle choisit les avions les plus proches de la zone selon leur rôle : avion d'a
 - **nombre** : ravitailleurs en station = besoin de l'hippodrome divisé par ce que donne un ravitailleur à pleins réservoirs (moyenne des ravitailleurs du camp), arrondi au-dessus, au moins un ; autant en réserve si l'hippodrome sert une patrouille et que la patrouille continue est demandée ; jamais plus que les ravitailleurs libres.
 **Valeurs** :
 
-| Paramètre | Valeur (valeurs de jeu) |
+| Paramètre | Valeur (hypothèses STORM) |
 |---|---|
 | Temps sur zone d'une patrouille | 1 h |
 | Combat d'une frappe | 15 min à 2,5 fois le débit d'attente |

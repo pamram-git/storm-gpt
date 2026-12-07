@@ -28,7 +28,7 @@ The engine takes the first usable plant in the order reactor, fuel, air-independ
 | 1 m/s (≈ 2 kt) | 0.5 m/s |
 | 2 m/s (≈ 4 kt) and more | 1 m/s |
 
-On approaching the target depth, the rate is 2 % of the difference per second (gentle approach). Game values.
+On approaching the target depth, the rate is 2 % of the difference per second (gentle approach). STORM assumptions.
 **Setting**: unit card, “Depth” line: slider in 5 m steps and buttons “surface”, “periscope” (snorkel depth), 50 m, 100 m, 200 m, “max”; “Conduct” radial menu: “Depth surface”, “Depth periscope” (each submarine's snorkel depth), “Depth 100 m”, “Depth 200 m”; formation view: “Depth (submarines)”. On a group card, the order is addressed only to submarines (“Depth given to the group's {0} submarines only.”).
 **AI**: the depth of AI submarines is chosen by automatic depth (3.4.5), like yours.
 **Log**: no line for a manual order; see 3.4.5 for automatic depth.
@@ -58,7 +58,7 @@ The battery energy is an **estimate**: STORM computes it so that the submarine h
 :::fiche Recharging at snorkel depth
 **Trigger**: a conventional submarine on the surface or at snorkel depth, diesels running (fuel available).
 **What the unit does**: it runs on its diesels, consumes fuel, and its battery recharges at the rate of a full charge in six hours, whatever its speed.
-**Values**: full charge in 6 h (game value); diesel consumption: table calibrated on the published snorkel range (database value or estimate by analogy with comparable submarines).
+**Values**: full charge in 6 h (STORM assumption); diesel consumption: table calibrated on the published snorkel range (database value or estimate by analogy with comparable submarines).
 **Setting**: ordered depth (“periscope” button on the card) or automatic depth.
 **AI**: automatic depth triggers snorkelling below 30 % battery (3.4.5).
 **Log**: with automatic depth, “Submarine {0}: periscope depth {1} m to snorkel and recharge (battery {2} %).”
@@ -76,7 +76,7 @@ Radiated noise depends on the plant that is running (3.3.5): on battery, a conve
 :::fiche Bottom limit
 **Trigger**: permanent, for any submarine or unmanned underwater vehicle, when the theatre has ocean data.
 **What the unit does**: its ordered depth is capped by the bottom where it is, minus a **clearance**. If the bottom rises beneath it, it rises with it.
-**Values**: clearance = 15 % of the vessel's length, between 2 m and 20 m (game value: about one and a half hull diameters).
+**Values**: clearance = 15 % of the vessel's length, between 2 m and 20 m (STORM assumption: about one and a half hull diameters).
 
 | Vessel | Length | Clearance | Maximum depth in 60 m of water |
 |---|---|---|---|
@@ -133,7 +133,7 @@ Any depth is then brought back above 80 % of operating depth and above the botto
 | Radio schedule | 18 m, 10 min every 2 h |
 | Default patrol depth | 50 m |
 
-All these values are game values.
+All these values are STORM assumptions.
 **Setting**:
 - for the side: “Doctrine and ROE” window, “Submarine depth” section, “Automatic depth” line (“default (on)”, “on”, “off”);
 - for a submarine: unit card, same section (“inherit”, “on”, “off”); the unit's setting overrides the side's;

@@ -13,7 +13,7 @@ Each side has **cyber teams**: 2 by default, a number set by the scenario (key `
 :::fiche Preparing a cyber operation
 **Trigger**: “Cyber operation” order on a contact in your tactical picture, with a free team.
 **What the unit does**: the team checks that the unit behind the contact suits the chosen operation (9.1.3), then prepares it. At the end of the preparation, if the target still exists, a draw decides success: if successful, the operation produces its effect for its duration; if it fails, it produces nothing. A target destroyed before the end of the preparation makes the operation void.
-**Values**: success **60 %**, minus **20 points** for each earlier operation by your side against the same target within 24 h (the opponent fixes its flaws), minus 15 or 30 points depending on the opponent's defensive posture (estimate and game values).
+**Values**: success **60 %**, minus **20 points** for each earlier operation by your side against the same target within 24 h (the opponent fixes its flaws), minus 15 or 30 points depending on the opponent's defensive posture (estimate and STORM assumptions).
 **Setting**: Geopolitics panel, Cyber tab (“Our operations”, chance shown as “chance {0} %”, “Cancel” button during preparation).
 **AI**: the AI launches its own operations (9.1.6).
 **Log**: “Cyber operation “{0}” prepared against {1}”; “… against {1}: success”; “… against {1}: failure”; “… against {1}: effect over”; “… against {1} cancelled”; “Cyber operation “{0}”: target {1} lost”.
@@ -31,7 +31,7 @@ Each side has **cyber teams**: 2 by default, a number set by the scenario (key `
 | Base paralysis | a runway, shelter, hangar, tank or depot of a base | 4 h | 2 h | 3 |
 | Satellite products | a space ground station of the opposing side | 3 h | 2 h | 2 |
 
-These durations and levels are game values.
+These durations and levels are STORM assumptions.
 
 :::fiche Reconnaissance
 **Trigger**: success of a reconnaissance operation.
@@ -98,7 +98,7 @@ These durations and levels are game values.
 :::fiche Detection and attribution
 **Trigger**: the end of an operation's preparation (successful or not).
 **What the unit does**: the victim **detects** the operation with a probability that depends on its result and on the victim's posture. A detected operation is **attributed** to its author 4 h later, or never. Only an attributed operation has political consequences: the author loses legitimacy (all the more as the operation's level is high) and cohesion, the victim gains legitimacy, and the operation counts as an **act of its level** for escalation: beyond the author's allowed level, it is an overstep (9.0.5), with reciprocity.
-**Values** (estimate and game values):
+**Values** (estimate and STORM assumptions):
 
 | Quantity | Value |
 |---|---|
@@ -121,7 +121,7 @@ Example: a base paralysis (level 3) launched while you are at level 2, detected 
 :::fiche Cyber defensive posture
 **Trigger**: choice of posture in the Cyber tab (“Defensive posture:”).
 **What the unit does**: the posture makes enemy operations less certain and more visible, at the cost of your own order delays.
-**Values** (game values):
+**Values** (STORM assumptions):
 
 | Posture | Enemy success | Detection | Your orders | Teams |
 |---|---|---|---|---|
@@ -140,7 +140,7 @@ Example: a base paralysis (level 3) launched while you are at level 2, detected 
 :::fiche Cyber operations (AI)
 **Trigger**: every 5 min, for a Veteran AI (one operation in preparation at most) or an Expert AI (all its free teams).
 **What the unit does**: it chooses its targets in this order, discarding any target already targeted within 24 h and any operation whose level exceeds its allowed level: neutralisation of the radars of air defences within 150 km of its strike or suppression areas; command jamming; base paralysis of an air base while it knows enemy aircraft; satellite products against an enemy ground station; network cut against an enemy within 100 km of its units; reconnaissance of enemies it has not seen for more than an hour.
-**Values**: those of the rule (game values).
+**Values**: those of the rule (STORM assumptions).
 **Setting**: difficulty.
 **AI**: this is the AI's behaviour; a Recruit launches no operation.
 **Log**: “Cyber operation “{0}” against contact {1}”.
@@ -150,7 +150,7 @@ Example: a base paralysis (level 3) launched while you are at level 2, detected 
 :::fiche Cyber posture (AI)
 **Trigger**: every 5 min, whatever the difficulty.
 **What the unit does**: it switches to the **Reinforced** posture after at least one intrusion detected within 6 h, **Maximum** (Expert only) after two, and returns to Normal after 12 h without intrusion.
-**Values**: 6 h, 12 h (game values).
+**Values**: 6 h, 12 h (STORM assumptions).
 **Setting**: difficulty.
 **AI**: this is the AI's behaviour.
 **Log**: “Cyber posture: {0}” (“Normal”, “Reinforced”, “Maximum”).

@@ -124,6 +124,8 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 **Hostile** — Affiliation d'un contact reconnu comme ennemi ; elle donne sa couleur au symbole. Section 5.3.2.
 
+**Hypothèse STORM** — Valeur retenue par STORM faute de donnée publiée (une règle commune, par exemple un seuil, un délai ou une probabilité), signalée comme telle dans le volume 2. Elle se distingue de la **donnée de la base** (valeur publiée propre à un matériel) et de l'**estimation** (valeur calculée par un modèle). Volume 2 ; volume 3, chapitre 1.
+
 #### I
 
 **Identifié** — Dernier stade de connaissance d'un contact : son type de matériel est connu. Chapitre 7.

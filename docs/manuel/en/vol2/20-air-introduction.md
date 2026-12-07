@@ -28,7 +28,7 @@ All physical quantities are computed in International System units (metres, seco
 Three origins are distinguished for the values quoted:
 
 - **database value**: a published value specific to an item of equipment (empty mass, internal fuel, maximum load factor, radar cross-section, catapult launch rate of an aircraft carrier…);
-- **game value**: a common rule chosen for the simulation, for lack of published data (for example, the distance at which a strike aircraft descends to very low altitude);
+- **STORM assumption**: a common rule chosen for the simulation, for lack of published data (for example, the distance at which a strike aircraft descends to very low altitude);
 - **estimate**: a value computed by a model from published data (for example, the performance tables of a jet engine reconstructed from its thrust and specific fuel consumption).
 
 ### 2.0.3 How to read the cards

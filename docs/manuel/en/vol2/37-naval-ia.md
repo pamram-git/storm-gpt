@@ -26,7 +26,7 @@ The depth of AI submarines is not a decision of the commander: it is the crews' 
 :::fiche Defensive mining (AI)
 **Trigger**: an objective of the current phase that requires **denying** a zone to the surface or subsurface domains (never a “protect” objective), whose centre is at sea with a known depth, with no field already ordered for it. With geopolitics active, the side must be authorised at least at level 2 (“limited conflict”).
 **What the AI does**: it chooses the nearest free naval unit carrying mines whose operating depths suit the depth at the centre of the zone, and orders it to lay a field: at most 20 mines (or its stock), within a radius equal to half that of the zone (between 500 m and 5 km). It declares a **channel** 600 m wide through the field, in the direction of its other ships (its sea route), extended by 2 km on either side.
-**Values**: 20 mines, half the zone radius (500 m to 5 km), 600 m channel, 2 km margin, escalation level 2 (game values).
+**Values**: 20 mines, half the zone radius (500 m to 5 km), 600 m channel, 2 km margin, escalation level 2 (STORM assumptions).
 **Setting**: doctrine (`defensive_mining`).
 **Log**:
 - “Sea zone to deny {1}: unit {0} lays a defensive field of {2} mines, radius {3} km.”
@@ -39,7 +39,7 @@ The depth of AI submarines is not a decision of the commander: it is the crews' 
 :::fiche Offensive mining (AI)
 **Trigger**: an offensive **destroy** objective whose zone is centred at sea (in the absence of port data, these are the enemy's sea approaches) and where the depth is known. With geopolitics active, the authorised level must be at least 3 (“open conflict”) and at least the level that the act requires at that location (a field in adversary territorial waters requires 3).
 **What the AI does**: as for defensive mining (nearest free minelayer, at most 20 mines, half the zone radius), but **without a channel**. If the escalation level does not allow it, the minelaying is put off and the refusal logged only once; the AI tries again every minute.
-**Values**: level 3 at least (game value).
+**Values**: level 3 at least (STORM assumption).
 **Setting**: doctrine (`offensive_mining`); authorised escalation level (“Geopolitics” window).
 **Log**:
 - “Enemy waters {1}: unit {0} lays an offensive field of {2} mines, radius {3} km (escalation level {4} allows it).”
@@ -61,7 +61,7 @@ If the scenario has geopolitics, watch the adversary's escalation level: its mov
 - on a known mine, it approaches and stops within 400 m: neutralisation then takes place by itself (15 min per mine, 3.5.6);
 - on a suspect zone with no known mine, it searches it in six legs on a circle of 900 m radius (60 % of a 1.5 km zone). Mines found on the way are then dealt with.
 The zone is declared cleared when there is no known mine left and the search is finished; a cleared suspect zone is not searched again for 6 hours.
-**Values**: 20 km margin, 6 h memory, approach to 3 km, 2.5 m/s, stop at 400 m, 1.5 km zone, six legs (game values).
+**Values**: 20 km margin, 6 h memory, approach to 3 km, 2.5 m/s, stop at 400 m, 1.5 km zone, six legs (STORM assumptions).
 **Setting**: doctrine (`mine_hunting`).
 **Log**:
 - “Unit {0} sent to clear {2} known mine(s) {1} km away, where the side's ships go.”
@@ -80,7 +80,7 @@ The zone is declared cleared when there is no known mine left and the search is 
 - it sends the ship to replenish from the nearest tanker (3.6.1) instead of sending it back to port;
 - it assigns a free tanker to each patrol and keeps it on station 40 km from the patrol's ships, on the side where it is (astern), repositioning it when it strays more than 15 km, never while a ship is replenishing from it;
 - a stopped tanker with ships coming alongside gets under way at 12 kt for 50 km on its heading, for an under-way replenishment.
-**Values**: threshold 40 %, radius 300 km, station at 40 km, tolerance 15 km, 12 kt, 50 km (game values).
+**Values**: threshold 40 %, radius 300 km, station at 40 km, tolerance 15 km, 12 kt, 50 km (STORM assumptions).
 **Setting**: doctrine (`replenish_at_sea`).
 **Log**:
 - “Ship {0} at {1} % of its fuel replenishes at sea from tanker {2} ({3} km) rather than going home.”
@@ -93,7 +93,7 @@ The zone is declared cleared when there is no known mine left and the search is 
 :::fiche Dipping sonar stations (AI)
 **Trigger**: an active AI anti-submarine patrol.
 **What the AI does**: up to two dipping-sonar helicopters without a mission, airborne with at least 60 % fuel or landed (deck, base) within 150 km, are assigned to the patrol. They dip on a 15 km ring around the centre of the ships, on six stations spaced 60° apart; the two aircraft start on opposite stations and move to the next station every 10 minutes (transit time included). Below 30 % fuel, or when the patrol ends, the helicopter returns.
-**Values**: 2 helicopters, 15 km ring, 6 stations, 10 min per station, return below 30 %, departure above 60 % (game values).
+**Values**: 2 helicopters, 15 km ring, 6 stations, 10 min per station, return below 30 %, departure above 60 % (STORM assumptions).
 **Setting**: doctrine (`dipping_sonar`).
 **Log**:
 - “Helicopter {0} dips its sonar on a ring of {2} km around the ships of mission {1}.”
@@ -106,7 +106,7 @@ The zone is declared cleared when there is no known mine left and the search is 
 :::fiche Convoy escort (AI)
 **Trigger**: an AI transport under way: an unarmed surface ship (no mines, no mine-hunting sonar) or one carrying a fuel cargo, without a mission, ordered to a point more than 5 km away and making more than 2 kt (excluding tankers on station and ships being replenished).
 **What the AI does**: it assigns it the number of escorts set by doctrine, from among its free armed surface ships within 150 km, taking anti-submarine vessels first if enemy submarines are known. The escorts take station 3 km ahead of the transport; several escorts spread across its bow (dead ahead, then at about ±30° and ±60°). Far from their station, they go there at full speed; close to it, at the transport's speed plus 2 kt. The escort ends when the transport arrives or is lost.
-**Values**: 1 (NATO) or 2 (Russia) escorts, search radius 150 km, station at 3 km, minimum journey 5 km (game values).
+**Values**: 1 (NATO) or 2 (Russia) escorts, search radius 150 km, station at 3 km, minimum journey 5 km (STORM assumptions).
 **Setting**: doctrine (`convoy_escorts`, 0 for no escort).
 **Log**:
 - “Unit {0} escorts transport {1} under way ({2} km away): anti-submarine escort (enemy submarines known).”

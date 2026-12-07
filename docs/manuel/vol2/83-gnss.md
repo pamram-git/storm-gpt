@@ -75,7 +75,7 @@ dégradation = max(intensité du brouillage, terme de qualité) × (1 − 0,25 �
 :::fiche Navigation inertielle d'un drone ou d'un navire
 **Déclenchement** : toutes les 10 s, pour chaque drone en vol et chaque navire de surface dont la dégradation atteint **0,5**.
 **Ce que fait l'unité** : elle navigue à l'inertie : elle est déplacée de 1 % de la distance parcourue pendant l'intervalle, multipliée par la dégradation, toujours dans la même direction (tirée une fois pour chaque unité). Elle s'écarte donc peu à peu de sa route sans le savoir. De retour sous les satellites, elle rejoint d'elle-même sa route.
-**Valeurs** : seuil 0,5 ; dérive 1 % de la distance parcourue (valeurs de jeu, génériques pour tous les drones et navires).
+**Valeurs** : seuil 0,5 ; dérive 1 % de la distance parcourue (hypothèses STORM, génériques pour tous les drones et navires).
 **Réglage** : aucun ; évitez les zones brouillées connues (calque « Brouillage (GNSS et satellites) »).
 **IA** : identique ; l'IA écarte ses drones des missions qui visent une zone qu'elle sait brouillée.
 **Journal** : « {unité} : plus de position satellite, navigation inertielle » ; « {unité} : position satellite retrouvée ». Fiche d'unité, ligne « GNSS » : « bon », « moyen (précision réduite) », « brouillé », « perdu : navigation inertielle ».
@@ -85,7 +85,7 @@ dégradation = max(intensité du brouillage, terme de qualité) × (1 − 0,25 �
 :::fiche Leurrage d'un drone ou d'un navire
 **Déclenchement** : toutes les 10 s, pour un drone en vol ou un navire de surface situé là où une source qui leurre atteint une intensité d'au moins 0,5.
 **Ce que fait l'unité** : tant que son équipage (ou son opérateur) ne s'en est pas aperçu, elle est **entraînée** dans une direction propre à la source, à 10 % de sa vitesse, jusqu'à concurrence du décalage de leurrage. À chaque contrôle, une chance de s'en apercevoir : 20 % par minute pour un drone, **50 % par minute pour un navire** (il dispose d'une seconde source de position, son radar de navigation). Une fois le leurrage repéré, l'unité navigue à l'inertie comme une unité brouillée.
-**Valeurs** : 10 % de la vitesse ; 20 % et 50 % par minute (valeurs de jeu).
+**Valeurs** : 10 % de la vitesse ; 20 % et 50 % par minute (hypothèses STORM).
 **Réglage** : aucun.
 **IA** : identique.
 **Journal** : « {unité} : position douteuse (leurrage GNSS repéré), navigation inertielle ». Fiche d'unité : « brouillé » tant que le leurrage n'est pas repéré (« leurré (non repéré) » seulement sur la fiche d'une unité adverse, en mode Ares), puis « position douteuse (leurrage repéré) ».
@@ -103,7 +103,7 @@ Tant que le leurrage n'est pas repéré, **votre** fiche d'unité ne le montre p
 :::fiche Brouilleur GNSS (IA)
 **Déclenchement** : chaque cycle du commandant de l'IA, pour chaque unité joignable portant un brouilleur GNSS.
 **Ce que fait l'unité** : l'IA l'allume tant qu'un contact ennemi est connu à moins de 1,5 fois son rayon « en vol » (avions, drones, munitions, ou forces qui pourraient appeler un tir guidé), et l'éteint quand il n'y en a plus. Comme le brouilleur gêne aussi son camp, elle le laisse éteint tant que ses propres drones volent dans ce rayon ou que ses propres frappes y opèrent, sauf si la menace est en l'air (un contact aérien dans le rayon de 1,5 fois).
-**Valeurs** : 1,5 fois le rayon en vol (valeur de jeu).
+**Valeurs** : 1,5 fois le rayon en vol (hypothèse STORM).
 **Réglage** : sans objet.
 **IA** : c'est un comportement de l'IA. Rappel : le bouton de brouillage étant commun, l'IA allume du même coup les autres brouilleurs de l'unité.
 **Journal** : fenêtre Décisions de l'IA : « Brouilleur GNSS allumé : contact ennemi à moins de {km} km. » ; « Brouilleur GNSS éteint : plus de contact ennemi à moins de {km} km (il gênerait aussi nos forces). » ; « Brouilleur GNSS éteint : nos drones ou nos frappes opèrent à moins de {km} km, sans menace aérienne. »

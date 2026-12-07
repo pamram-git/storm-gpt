@@ -26,7 +26,7 @@ Un brouilleur de radar émet du bruit. Sa puissance utile est la **puissance app
 :::fiche Brouillage d'autoprotection
 **Déclenchement** : brouilleur de radar allumé sur la cible elle-même.
 **Ce que fait l'unité** : chaque radar ennemi qui la regarde voit son rapport signal sur bruit remplacé par signal sur (bruit + brouillage), le brouillage entrant par le lobe principal. En se rapprochant, le radar finit par brûler le brouillage : le rapport brouillage sur signal décroît comme le carré de la distance.
-**Valeurs** : puissance, gain et largeur de bande du brouilleur (données de la base) ; bande du récepteur radar 1 MHz ; gain de traitement 30 dB (valeurs de jeu). Exemple de 5.1.9 : 10 W dans la bande ramènent la portée à 50 % d'un radar de 100 kW à environ 20 km contre une cible de 5 m².
+**Valeurs** : puissance, gain et largeur de bande du brouilleur (données de la base) ; bande du récepteur radar 1 MHz ; gain de traitement 30 dB (hypothèses STORM). Exemple de 5.1.9 : 10 W dans la bande ramènent la portée à 50 % d'un radar de 100 kW à environ 20 km contre une cible de 5 m².
 **Réglage** : bouton « Brouillage ».
 **IA** : l'IA n'allume pas d'elle-même ses brouilleurs de radar (sauf s'ils sont portés par une unité dont elle commande le brouilleur GNSS ou de liaisons satellite, puisque le bouton est commun).
 **Journal** : fiche d'unité : « Brouillage : en marche ».
@@ -36,7 +36,7 @@ Un brouilleur de radar émet du bruit. Sa puissance utile est la **puissance app
 :::fiche Brouillage d'escorte
 **Déclenchement** : brouilleur de radar allumé sur une unité autre que la cible, au-dessus de l'horizon du radar.
 **Ce que fait l'unité** : le brouillage entre par le lobe principal du radar si le brouilleur est à moins de 2° de la cible vue du radar, sinon par les lobes secondaires, 30 dB plus bas. Il protège toutes les unités amies regardées par ce radar, d'autant mieux que le brouilleur est proche de leur direction et du radar.
-**Valeurs** : demi-largeur du lobe principal 2°, lobes secondaires −30 dB (valeurs de jeu).
+**Valeurs** : demi-largeur du lobe principal 2°, lobes secondaires −30 dB (hypothèses STORM).
 **Réglage** : bouton « Brouillage » de l'avion ou du navire d'escorte ; placez-le dans l'axe entre le radar ennemi et vos avions d'attaque.
 **IA** : comme ci-dessus.
 **Journal** : aucun.
@@ -76,11 +76,11 @@ où P est la puissance de l'émetteur le plus faible des deux extrémités (50 W
 :::fiche Brouillage des communications
 **Déclenchement** : brouilleur de communications allumé ; effet à chaque recalcul du réseau (toutes les 5 s, ou dans la seconde après l'allumage).
 **Ce que fait l'unité** : les liaisons ennemies dans sa bande et sous son horizon sont dégradées ou coupées selon leur marge. Une liaison longue est plus fragile qu'une liaison courte (la marge croît comme le carré de la longueur).
-**Valeurs** : puissance apparente rayonnée et bande du brouilleur (données de la base ; sans bande publiée, toutes les bandes) ; hauteur d'antenne d'un brouilleur terrestre 15 m (mât télescopique) ; seuils 0,1 et 1 ; gain de 20 dB d'un moyen résistant (valeurs de jeu).
+**Valeurs** : puissance apparente rayonnée et bande du brouilleur (données de la base ; sans bande publiée, toutes les bandes) ; hauteur d'antenne d'un brouilleur terrestre 15 m (mât télescopique) ; seuils 0,1 et 1 ; gain de 20 dB d'un moyen résistant (hypothèses STORM).
 **Réglage** : bouton « Brouillage ». Le calque « Réseaux de communication » montre les brouilleurs connus et les liaisons qui tiennent.
 **IA** : l'IA n'allume pas d'elle-même ses brouilleurs de communications (même réserve que pour les brouilleurs de radar).
 **Journal** : aucun ; les liaisons coupées disparaissent du calque, les unités isolées sont signalées « isolé » sur leur fiche.
-**Limites** : la puissance des émetteurs est une valeur de jeu par type de moyen ; le brouillage ne tient pas compte du relief entre le brouilleur et l'unité ; pas de brouillage des liaisons d'armes.
+**Limites** : la puissance des émetteurs est une hypothèse STORM par type de moyen ; le brouillage ne tient pas compte du relief entre le brouilleur et l'unité ; pas de brouillage des liaisons d'armes.
 :::
 
 ### 8.2.4 Le brouillage des liaisons satellite
@@ -100,7 +100,7 @@ Avec la pleine intensité jusqu'au tiers du rayon et une coupure à 0,5, **un te
 :::fiche Drone piloté par satellite sans liaison
 **Déclenchement** : un drone piloté par satellite (Starlink ou satellite militaire) dont la liaison est coupée (brouillage, hors couverture, satellite neutralisé).
 **Ce que fait l'unité** : elle poursuit sa tâche pendant 2 minutes. Si la liaison ne revient pas, elle quitte sa mission et rentre à sa base (ou à son point de départ, faute de base). Si la liaison revient et tient 2 minutes, elle reprend sa tâche et sa mission. À la **seconde** coupure qui la fait rentrer, elle abandonne sa mission et poursuit son retour.
-**Valeurs** : 2 min de coupure avant le retour, 2 min de liaison avant la reprise (valeurs de jeu).
+**Valeurs** : 2 min de coupure avant le retour, 2 min de liaison avant la reprise (hypothèses STORM).
 **Réglage** : aucun ; tenez vos drones pilotés par satellite hors des zones de brouillage connues (calque « Brouillage (GNSS et satellites) » : contour violet, anneau violet autour d'une unité dont la liaison est coupée).
 **IA** : identique.
 **Journal** : « {drone} : liaison satellite coupée » ; « {drone} : liaison satellite coupée depuis 2 min, retour » ; « {drone} : liaison satellite rétablie » ; « {drone} : liaison rétablie, mais coupée deux fois : abandon de la mission, retour ». Fiche d'unité : « Liaison satellite : établie », « coupée (hors couverture ou brouillée) », « coupée, retour ».
@@ -110,7 +110,7 @@ Avec la pleine intensité jusqu'au tiers du rayon et une coupure à 0,5, **un te
 :::fiche Brouilleur de liaisons satellite (IA)
 **Déclenchement** : chaque cycle du commandant de l'IA, pour chaque unité joignable portant un brouilleur de liaisons satellite.
 **Ce que fait l'unité** : l'IA l'allume tant qu'un contact ennemi est connu à moins de 1,5 fois son rayon, et l'éteint quand il n'y en a plus. Elle le laisse éteint tant que ses propres drones pilotés par satellite opèrent dans son rayon, sauf menace aérienne. Avec le module de géopolitique, elle ne l'allume pas sous le niveau d'escalade 2. Une unité qui porte aussi un brouilleur GNSS suit la règle GNSS (8.3.5).
-**Valeurs** : 1,5 fois le rayon (valeur de jeu).
+**Valeurs** : 1,5 fois le rayon (hypothèse STORM).
 **Réglage** : sans objet.
 **IA** : c'est un comportement de l'IA.
 **Journal** : fenêtre Décisions de l'IA : « Brouilleur des liaisons satellite allumé : contact ennemi à moins de {km} km. » ; « … éteint : plus de contact ennemi à moins de {km} km (il gênerait aussi nos terminaux). » ; « … éteint : nos drones pilotés par satellite opèrent à moins de {km} km. »

@@ -28,7 +28,7 @@ L'arme nucléaire reste hors de la simulation. La défense contre une munition e
 :::fiche Niveau qu'exige un tir
 **Déclenchement** : chaque tir d'une unité de l'un des deux camps (départ d'une munition ou tir direct), chaque emploi d'une arme spatiale, chaque opération cyber attribuée (9.1).
 **Ce que fait l'unité** : le moteur détermine le niveau que l'acte exige, dans cet ordre : cible en pays neutre, hors échelle ; cible qui a tiré sur le camp depuis moins de 10 min, niveau 1 ; cible hors du territoire adverse, niveau 2 ; cible sur le territoire adverse, niveau 3 ; installation fixe sur le territoire adverse, niveau 4.
-**Valeurs** : fenêtre de légitime défense 10 min ; armes spatiales réversibles 2, tir antisatellite 4 (valeurs de jeu).
+**Valeurs** : fenêtre de légitime défense 10 min ; armes spatiales réversibles 2, tir antisatellite 4 (hypothèses STORM).
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : aucun pour un acte permis ; voir le dépassement (9.0.5).
@@ -70,7 +70,7 @@ Une frappe aérienne ou une attaque terrestre que vous lancez sur le territoire 
 :::fiche Dépassement
 **Déclenchement** : un acte d'un camp exige un niveau supérieur à son niveau autorisé, ou frappe un pays neutre (vérifié chaque seconde).
 **Ce que fait l'unité** : l'acte a lieu ; il est compté. Le camp perd de la légitimité et de la cohésion, d'autant plus que le niveau franchi est haut ; l'adversaire, victime, gagne sur ses trois jauges. Surtout, **l'adversaire est aussitôt autorisé** à monter jusqu'au niveau atteint, sans demande ni délai (ses règles d'engagement ne changent pas pour autant). Une frappe sur un pays neutre coûte ses propres pénalités, sans réciprocité.
-**Valeurs** (valeurs de jeu) :
+**Valeurs** (hypothèses STORM) :
 
 | Événement | Légitimité | Opinion | Cohésion |
 |---|---|---|---|
@@ -102,7 +102,7 @@ Exemple : vous êtes au niveau 2 ; une frappe que vous lancez touche une base a�
 | Dépassement, frappe neutre, victime | voir 9.0.5 | | |
 | Décisions, opérations cyber attribuées | voir 9.0.7 et 9.1 | | |
 
-**Valeurs** : départ 60, 60, 70 par défaut (le scénario les fixe par camp : `legitimacy`, `opinion`, `cohesion`) ; retour vers le départ de 1 point par heure (valeurs de jeu).
+**Valeurs** : départ 60, 60, 70 par défaut (le scénario les fixe par camp : `legitimacy`, `opinion`, `cohesion`) ; retour vers le départ de 1 point par heure (hypothèses STORM).
 **Réglage** : scénario.
 **IA** : identique.
 **Journal** : panneau Géopolitique, rubrique « Jauges », avec les repères des seuils ; arrêt automatique « Jauge critique » quand l'opinion passe sous 25 ou la cohésion sous 40.
@@ -116,7 +116,7 @@ Le **score politique** d'un camp est la moyenne de ses trois jauges ; il est aff
 :::fiche Décisions du menu
 **Déclenchement** : bouton « Prendre » d'une décision disponible, rubrique « Décisions » du panneau.
 **Ce que fait l'unité** : la décision agit sur les jauges, aussitôt ou au bout d'un délai, puis n'est plus disponible pendant son temps de recharge.
-**Valeurs** (valeurs de jeu) :
+**Valeurs** (hypothèses STORM) :
 
 | Décision | Effet | Délai | Recharge |
 |---|---|---|---|
@@ -135,7 +135,7 @@ Le **score politique** d'un camp est la moyenne de ses trois jauges ; il est aff
 :::fiche Défection des alliés
 **Déclenchement** : la cohésion des alliances d'un camp passe sous 30.
 **Ce que fait l'unité** : toutes les unités alliées du camp, c'est-à-dire celles d'une autre nation que sa nation principale, passent en **armes tenues**.
-**Valeurs** : seuil 30 (valeur de jeu).
+**Valeurs** : seuil 30 (hypothèse STORM).
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : « Cohésion de l'alliance trop basse : les unités alliées passent en armes tenues » ; arrêt automatique « Jauge critique » dès 40.
@@ -145,7 +145,7 @@ Le **score politique** d'un camp est la moyenne de ses trois jauges ; il est aff
 :::fiche Défaite politique
 **Déclenchement** : l'opinion nationale d'un camp passe sous 15.
 **Ce que fait l'unité** : le scénario prend fin, perdu par ce camp.
-**Valeurs** : seuil 15 (valeur de jeu).
+**Valeurs** : seuil 15 (hypothèse STORM).
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : « L'opinion nationale s'est effondrée : défaite politique » ; fin « le camp {0} a perdu le soutien de son opinion nationale ».
@@ -169,7 +169,7 @@ Le scénario peut prévoir des événements politiques, déclenchés chacun une 
 | Opportuniste | dès que l'adversaire est autorisé plus haut qu'elle ; sinon une demande toutes les 6 h au plus si sa légitimité atteint 60 |
 | Prudent | jamais (la réciprocité d'un dépassement adverse la fait monter quand même) |
 
-**Valeurs** : celles du tableau ; contact à 100 km (valeurs de jeu).
+**Valeurs** : celles du tableau ; contact à 100 km (hypothèses STORM).
 **Réglage** : profil de l'IA (scénario).
 **IA** : c'est le comportement de l'IA.
 **Journal** : « Demande à l'autorité politique de passer au niveau {0} ».
@@ -179,7 +179,7 @@ Le scénario peut prévoir des événements politiques, déclenchés chacun une 
 :::fiche Décisions (IA)
 **Déclenchement** : toutes les 10 min, pour une IA vétéran ou expert.
 **Ce que fait l'unité** : elle prend un **communiqué** si son opinion est à plus de 10 points sous son départ ; une **démarche diplomatique** si sa légitimité est à moins de 15 points du seuil ou sa cohésion sous 45 ; une **mesure civile** si son opinion est sous 35 ; chaque fois que la décision est disponible.
-**Valeurs** : celles de la règle (valeurs de jeu).
+**Valeurs** : celles de la règle (hypothèses STORM).
 **Réglage** : difficulté.
 **IA** : c'est le comportement de l'IA ; une recrue n'en prend aucune.
 **Journal** : « Communiqué pour soutenir l'opinion » ; « Démarche diplomatique pour la légitimité et la cohésion » ; « Mesure civile pour l'opinion ».

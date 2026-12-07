@@ -11,7 +11,7 @@ This chapter describes what STORM's surface ships, submarines, underwater drones
 **Three origins for each figure.** In this manual:
 - a **database value** comes from STORM's equipment database, reconstructed from open sources (maximum speed, published range, operational depth, charge of a mine, source level of a sonar…);
 - an **estimate** is an unpublished quantity that STORM computes from a physical model and database values (radiated noise of a submarine, energy of a battery, acoustic propagation loss);
-- a **game value** is a setting chosen so that the behaviour is plausible for lack of a source (battery threshold that triggers snorkelling, neutralisation time of a mine, fire coefficients). Game values are flagged as such; they may change.
+- a **STORM assumption** is a setting chosen so that the behaviour is plausible for lack of a source (battery threshold that triggers snorkelling, neutralisation time of a mine, fire coefficients). STORM assumptions are flagged as such; they may change.
 
 **Time.** The simulation advances in steps of 10 ms; ships and submarines are moved once per second, naval operations (mines, replenishment, dipping sonar) are processed once per second, damage once per second, submarine depth choice every 10 seconds, the AI's naval decisions once per minute.
 

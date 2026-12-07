@@ -172,7 +172,7 @@ Un ordre d'attaque porte le contact avec lui : il passe outre ces conditions.
 :::fiche Remontée des détections
 **Déclenchement** : chaque détection d'une unité d'un camp relié.
 **Ce que fait l'unité** : elle transmet sa détection par son chemin vers la racine (et devient audible 10 s), sauf si elle est isolée ou en silence radio ; elle la garde 30 s en mémoire locale dans tous les cas.
-**Valeurs** : délai du chemin ; élargissement de l'erreur selon le tableau ; 1 km minimum à la voix (valeurs de jeu).
+**Valeurs** : délai du chemin ; élargissement de l'erreur selon le tableau ; 1 km minimum à la voix (hypothèses STORM).
 **Réglage** : « Réseaux de commandement » ; silence radio.
 **IA** : identique.
 **Journal** : aucun.

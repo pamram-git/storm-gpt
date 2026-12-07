@@ -22,10 +22,10 @@ Un **pétrolier**, au sens de STORM, est tout navire de votre camp qui porte une
 | Pétrolier considéré stoppé | moins de 2 kt |
 | Débit | 70 kg/s |
 
-Valeurs de jeu.
+Hypothèses STORM.
 **Réglage** : menu radial sur le pétrolier ; le pétrolier, lui, garde ses ordres (vous pouvez le faire filer en ligne droite à 12 kt pendant le transfert).
 **IA** : l'IA ravitaille ses navires de surface sous 40 % de carburant et tient un pétrolier derrière chaque patrouille (3.6.2, 3.7).
-**Munitions** : un ravitailleur peut aussi porter des munitions pour les autres (scénario : `supply = [{ weapon = "…", count = … }]` sur l'unité). À couple, un receveur de surface remplit, lanceur par lanceur, ceux d'une arme que porte le ravitailleur (navires compatibles : même arme), jusqu'à leur capacité ; la charge d'un lanceur passe d'un coup toutes les (masse des coups ÷ 8 kg/s) secondes (environ 30 t/h, valeur de jeu). Un navire sans carburant à prendre se ravitaille alors en munitions seules ; le ravitaillement finit quand carburant et munitions sont faits. Journal : « {0} a reçu {1} {2} de {3} ». L'IA envoie aussi à couple un navire dont un lanceur est vide d'une arme portée par un ravitailleur du camp.
+**Munitions** : un ravitailleur peut aussi porter des munitions pour les autres (scénario : `supply = [{ weapon = "…", count = … }]` sur l'unité). À couple, un receveur de surface remplit, lanceur par lanceur, ceux d'une arme que porte le ravitailleur (navires compatibles : même arme), jusqu'à leur capacité ; la charge d'un lanceur passe d'un coup toutes les (masse des coups ÷ 8 kg/s) secondes (environ 30 t/h, hypothèse STORM). Un navire sans carburant à prendre se ravitaille alors en munitions seules ; le ravitaillement finit quand carburant et munitions sont faits. Journal : « {0} a reçu {1} {2} de {3} ». L'IA envoie aussi à couple un navire dont un lanceur est vide d'une arme portée par un ravitailleur du camp.
 **Journal** : « {0} a reçu {1} t de carburant de {2} ».
 **Limites** : ni vivres ni réserves des affûts et soutes (seuls les lanceurs sont remplis) ; un poste par bord (deux receveurs à la fois, les autres en attente sur l'arrière) ; pas d'effet de l'état de la mer sur le transfert. Le ravitaillement s'arrête si l'un des deux est perdu ou si le receveur reçoit un ordre de route (y compris l'esquive automatique d'une torpille).
 :::
@@ -52,7 +52,7 @@ Deux missions navales se créent dans la fenêtre « Missions » ou par clic dro
 | Patrouille de surface | 9 m/s (≈ 17,5 kt), au plus la vitesse maximale |
 | Patrouille anti-sous-marine | 5 m/s (≈ 9,7 kt), pour limiter le bruit propre des sonars de coque |
 
-Valeurs de jeu.
+Hypothèses STORM.
 **Réglage** : fenêtre « Missions » (zone, unités) ; règles d'engagement et émissions par la fenêtre « Doctrine et ROE » (une patrouille anti-sous-marine n'allume pas d'elle-même ses sonars actifs : passez-la en « tout actif » si vous le souhaitez).
 **IA** : l'IA crée ses propres patrouilles ; elle y ajoute un pétrolier en station et, pour les patrouilles anti-sous-marines, des hélicoptères à sonar trempé (3.7). Elle n'y affecte ni pétroliers ni navires sans armes.
 **Journal** : aucune ligne propre.
@@ -100,7 +100,7 @@ Un navire doté d'un pont d'envol décrit dans la base (porte-avions, porte-hél
 | Fermeture du pont | moitié des points de dommage perdus |
 | Mer maximale | 6 (avions), 5 (hélicoptères) |
 
-Valeurs de jeu sauf l'intervalle de lancement.
+Hypothèses STORM sauf l'intervalle de lancement.
 **Réglage** : automatique ; vitesse et cap du navire sont libres.
 **IA** : identique pour ses porte-aéronefs.
 **Journal** : voir le chapitre aérien.

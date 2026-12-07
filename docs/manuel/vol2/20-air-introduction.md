@@ -28,7 +28,7 @@ Toutes les grandeurs physiques sont calculées en unités du système internatio
 On distingue trois origines pour les valeurs citées :
 
 - **donnée de la base** : une valeur publiée propre à un matériel (masse à vide, carburant interne, facteur de charge maximal, surface équivalente radar, cadence de catapultage d'un porte-avions…) ;
-- **valeur de jeu** : une règle commune choisie pour la simulation, faute de donnée publiée (par exemple, la distance à laquelle un avion de frappe descend en très basse altitude) ;
+- **hypothèse STORM** : une règle commune choisie pour la simulation, faute de donnée publiée (par exemple, la distance à laquelle un avion de frappe descend en très basse altitude) ;
 - **estimation** : une valeur calculée par un modèle à partir de données publiées (par exemple, les tables de performance d'un réacteur reconstituées à partir de sa poussée et de sa consommation spécifique).
 
 ### 2.0.3 Comment lire les fiches

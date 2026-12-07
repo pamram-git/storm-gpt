@@ -93,7 +93,7 @@ It chooses the aircraft closest to the zone according to their role: attack airc
 - **number**: tankers on station = need of the racetrack divided by what one tanker gives with full tanks (average of the side's tankers), rounded up, at least one; as many in reserve if the racetrack serves a patrol and the continuous patrol is required; never more than the free tankers.
 **Values**:
 
-| Parameter | Value (game values) |
+| Parameter | Value (STORM assumptions) |
 |---|---|
 | Time in the zone for a patrol | 1 h |
 | Combat for a strike | 15 min at 2.5 times the loiter flow |

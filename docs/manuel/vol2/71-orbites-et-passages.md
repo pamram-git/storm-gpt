@@ -14,7 +14,7 @@ La position d'un satellite est une fonction pure de l'heure : rien n'est intégr
 :::fiche Orbite d'un satellite
 **Déclenchement** : automatique, au chargement du scénario.
 **Ce que fait l'unité** : le satellite suit son orbite sans jamais en changer. Si ses éléments publics datent de plus de 30 jours avant ou après la date du scénario, STORM le fait voler **sans freinage atmosphérique** : un satellite en service entretient son orbite, et un terme de freinage vieux d'un mois ne ferait que le faire redescendre à tort.
-**Valeurs** : écart de 30 jours au-delà duquel le freinage est ignoré (valeur de jeu) ; ellipsoïde terrestre WGS-84 pour les altitudes et les élévations.
+**Valeurs** : écart de 30 jours au-delà duquel le freinage est ignoré (hypothèse STORM) ; ellipsoïde terrestre WGS-84 pour les altitudes et les élévations.
 **Réglage** : automatique. L'auteur du scénario choisit les systèmes de chaque camp.
 **IA** : sans objet.
 **Journal** : aucun ; la fenêtre Espace affiche la date des éléments et des notes sur les orbites de référence.
@@ -28,7 +28,7 @@ Un satellite est **au-dessus du théâtre** quand il est à plus de **10°** au-
 :::fiche Calcul des passages
 **Déclenchement** : au début de la simulation, puis chaque heure de temps simulé.
 **Ce que fait l'unité** : STORM calcule, pour chaque satellite, les passages des **24 h à venir** : heure d'entrée au-dessus de 10°, heure de sortie (à 0,05 s près) et élévation maximale. Chaque heure, la fenêtre est prolongée pour garder toujours 24 h d'avance. Les passages terminés depuis plus de 48 h sont oubliés. Un satellite géostationnaire toujours visible a un passage « en permanence ».
-**Valeurs** : élévation minimale 10° ; horizon de 24 h ; prolongation chaque heure ; mémoire de 48 h (valeurs de jeu).
+**Valeurs** : élévation minimale 10° ; horizon de 24 h ; prolongation chaque heure ; mémoire de 48 h (hypothèses STORM).
 **Réglage** : automatique.
 **IA** : l'IA lit les mêmes passages, limités à ce que son camp connaît (7.0.4).
 **Journal** : aucun directement ; voir l'alerte de passage (7.1.5).
@@ -65,7 +65,7 @@ La **fiche d'un satellite** donne son système (nombre en service, nombre à él
 :::fiche Alerte de passage d'un satellite adverse
 **Déclenchement** : un passage au-dessus du théâtre d'un satellite de **renseignement** (optique, radar, écoute électronique ou surveillance océanique) d'un autre camp, connu de votre camp, commence dans 10 minutes.
 **Ce que fait l'unité** : rien par elle-même ; le journal l'annonce et, si vous l'avez demandé, la simulation se met en pause. Un passage qui commence moins de 10 minutes après le début de la simulation est annoncé dès le début.
-**Valeurs** : préavis de 10 minutes (valeur de jeu).
+**Valeurs** : préavis de 10 minutes (hypothèse STORM).
 **Réglage** : **Temps › Arrêts automatiques › Satellite adverse** met la simulation en pause à chaque alerte. Désactivé par défaut : il y a plusieurs dizaines de passages par jour.
 **IA** : l'IA se cache pendant ces mêmes passages, avec un préavis plus court (7.6.2).
 **Journal** :

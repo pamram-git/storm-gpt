@@ -148,7 +148,7 @@ Une perte de L dB réduit la portée dans le rapport 10^(−L/40) : 6 dB coûten
 :::fiche Fouillis et atténuation
 **Déclenchement** : permanent, à chaque balayage.
 **Ce que fait l'unité** : la perte s'ajoute au calcul du rapport signal sur bruit.
-**Valeurs** : 1,5 dB par degré d'état de la mer (valeur de jeu) ; 10 dB de fouillis de sol (valeur de jeu) ; atténuation par la pluie selon la formule ci-dessus (estimation) ; fréquence du radar : donnée de la base, sinon bande X pour un radar aéroporté de conduite de tir, bande S pour les autres.
+**Valeurs** : 1,5 dB par degré d'état de la mer (hypothèse STORM) ; 10 dB de fouillis de sol (hypothèse STORM) ; atténuation par la pluie selon la formule ci-dessus (estimation) ; fréquence du radar : donnée de la base, sinon bande X pour un radar aéroporté de conduite de tir, bande S pour les autres.
 **Réglage** : aucun.
 **IA** : identique.
 **Journal** : aucun.
@@ -177,7 +177,7 @@ Contre les navires, un radar Doppler aéroporté passe en **mode de recherche ma
 :::fiche Creux Doppler
 **Déclenchement** : à chaque balayage d'un radar à traitement Doppler, contre une cible de surface, terrestre, ou aérienne quand le radar est à plus de 300 m au-dessus d'elle.
 **Ce que fait l'unité** : si la vitesse radiale de la cible est sous le seuil, la probabilité de détection est nulle pour ce balayage (sauf image de cartographie contre un véhicule).
-**Valeurs** : 25 m/s (valeur de jeu) ; 2 m/s pour le mode « cibles mobiles au sol » (estimation) ; marge de hauteur 300 m (valeur de jeu) ; cartographie : une image par 60 s, secteur ±60°, 50 km, perte 10 dB (valeurs de jeu).
+**Valeurs** : 25 m/s (hypothèse STORM) ; 2 m/s pour le mode « cibles mobiles au sol » (estimation) ; marge de hauteur 300 m (hypothèse STORM) ; cartographie : une image par 60 s, secteur ±60°, 50 km, perte 10 dB (hypothèses STORM).
 **Réglage** : par l'altitude relative de votre chasseur (rester au-dessus de l'ennemi expose au creux, rester au niveau ou en dessous l'évite).
 **IA** : identique ; les équipages de l'IA pratiquent la mise en faisceau comme les vôtres (2.5.5).
 **Journal** : aucun.
@@ -195,7 +195,7 @@ Contre les navires, un radar Doppler aéroporté passe en **mode de recherche ma
 :::fiche Identification par le radar
 **Déclenchement** : à chaque détection radar d'un aéronef.
 **Ce que fait l'unité** : NCTR : si les deux conditions sont réunies, le contact passe « identifié ». IFF : le contact est jugé hostile à chaque instant tant que sa position radar a moins de 10 s.
-**Valeurs** : demi-angle 60° autour du nez, moitié de la portée de détection (valeurs de jeu) ; fraîcheur de l'IFF 10 s (valeur de jeu).
+**Valeurs** : demi-angle 60° autour du nez, moitié de la portée de détection (hypothèses STORM) ; fraîcheur de l'IFF 10 s (hypothèse STORM).
 **Réglage** : aucun.
 **IA** : identique.
 **Journal** : aucun ; l'infobulle et la colonne Classe changent.

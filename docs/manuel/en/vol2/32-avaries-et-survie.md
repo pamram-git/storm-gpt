@@ -6,7 +6,7 @@ This model applies to surface ships and to submarines. Land vehicles and install
 
 ### 3.2.1 Damage points and compartments
 
-**Damage points.** Each vessel has a capacity to absorb punishment, its damage points, based on Beall's law (estimate from the displacement, a database value). With no value in the database: 500 points for a surface ship, 400 for a submarine (game values). A weapon brings its own damage points, reduced if it explodes at a distance (mines, fragments).
+**Damage points.** Each vessel has a capacity to absorb punishment, its damage points, based on Beall's law (estimate from the displacement, a database value). With no value in the database: 500 points for a surface ship, 400 for a submarine (STORM assumptions). A weapon brings its own damage points, reduced if it explodes at a distance (mines, fragments).
 
 **Sections and zones.** The hull is cut into four sections along its length, each above and below the waterline, giving eight zones:
 
@@ -42,7 +42,7 @@ The level (above or below the waterline): torpedoes and mines strike below the w
 5. A torpedo or a mine that explodes under the keel with enough charge **breaks the ship's back**.
 6. A section that has lost its entire share is **destroyed**: all its systems are destroyed and its lower part floods.
 
-**Values** (game values, calibrated so that HMS Sheffield is out of combat after one Exocet and the Moskva is sunk by two Neptunes, within ±15 %):
+**Values** (STORM assumptions, calibrated so that HMS Sheffield is out of combat after one Exocet and the Moskva is sunk by two Neptunes, within ±15 %):
 
 | Effect | Rule |
 |---|---|
@@ -78,7 +78,7 @@ A system out of action comes back after **10 minutes**, provided that the vessel
 :::fiche Firefighting
 **Trigger**: a high zone on fire.
 **What the unit does**: the crew attacks all fires, its effort shared between them. Each second, a fire grows by 0.2 % of its intensity (plus a small constant term) and recedes by the crew's effort. A fire above half its intensity may spread to a neighbouring high zone. A fire eats away at the vessel's damage points and may put the systems in its zone out of action.
-**Values** (game values):
+**Values** (STORM assumptions):
 
 | Quantity | Value |
 |---|---|
@@ -104,7 +104,7 @@ A system out of action comes back after **10 minutes**, provided that the vessel
 :::fiche Leaks, flooding and sinking
 **Trigger**: a zone with an open leak.
 **What the engine and crew do**: water fills the zone at the leak rate (share of the zone per minute); the crew gradually plugs the breach. Water passes into the lower part of the neighbouring section through a breached bulkhead, and into the upper part of a section whose lower part is full when flooding is already serious. A full zone (95 %) drowns its systems.
-**Values** (game values):
+**Values** (STORM assumptions):
 
 | Quantity | Value |
 |---|---|
@@ -171,6 +171,6 @@ A mine is not a fired munition: an enemy ship damaged by one of your mines does 
 
 - No capsizing, list, trim or dynamic stability.
 - No exploding magazines, no specific effect of fuels.
-- The fire, leak, bulkhead and back-breaking coefficients are game values calibrated on two historical cases; they have no direct source.
+- The fire, leak, bulkhead and back-breaking coefficients are STORM assumptions calibrated on two historical cases; they have no direct source.
 - The distribution of systems among the sections follows a general rule by type, not the actual plans of each class.
 - A damaged submarine does not perform an emergency surface and does not settle on the bottom; it sinks through loss of buoyancy like a surface ship.

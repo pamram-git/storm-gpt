@@ -28,7 +28,7 @@ Nuclear weapons remain outside the simulation. Defence against a munition in fli
 :::fiche Level required by a shot
 **Trigger**: each shot by a unit of either side (launch of a munition or direct fire), each use of a space weapon, each attributed cyber operation (9.1).
 **What the unit does**: the engine determines the level the act requires, in this order: target in a neutral country, off the ladder; target that has fired on the side within the last 10 min, level 1; target outside enemy territory, level 2; target on enemy territory, level 3; fixed installation on enemy territory, level 4.
-**Values**: self-defence window 10 min; reversible space weapons 2, anti-satellite fire 4 (game values).
+**Values**: self-defence window 10 min; reversible space weapons 2, anti-satellite fire 4 (STORM assumptions).
 **Setting**: automatic.
 **AI**: identical.
 **Log**: none for an allowed act; see overstep (9.0.5).
@@ -70,7 +70,7 @@ An air strike or a ground attack that you launch on enemy territory while you ar
 :::fiche Overstep
 **Trigger**: an act by a side requires a level higher than its allowed level, or strikes a neutral country (checked every second).
 **What the unit does**: the act takes place; it is counted. The side loses legitimacy and cohesion, all the more as the level crossed is high; the opponent, as victim, gains on its three gauges. Above all, **the opponent is immediately allowed** to go up to the level reached, without request or delay (its rules of engagement do not change for all that). A strike on a neutral country carries its own penalties, without reciprocity.
-**Values** (game values):
+**Values** (STORM assumptions):
 
 | Event | Legitimacy | Opinion | Cohesion |
 |---|---|---|---|
@@ -102,7 +102,7 @@ Example: you are at level 2; a strike you launch hits an enemy air base (level 4
 | Overstep, neutral strike, victim | see 9.0.5 | | |
 | Decisions, attributed cyber operations | see 9.0.7 and 9.1 | | |
 
-**Values**: start 60, 60, 70 by default (the scenario sets them per side: `legitimacy`, `opinion`, `cohesion`); return towards the start of 1 point per hour (game values).
+**Values**: start 60, 60, 70 by default (the scenario sets them per side: `legitimacy`, `opinion`, `cohesion`); return towards the start of 1 point per hour (STORM assumptions).
 **Setting**: scenario.
 **AI**: identical.
 **Log**: Geopolitics panel, “Gauges” section, with the threshold marks; automatic stop “Critical gauge” when opinion falls below 25 or cohesion below 40.
@@ -116,7 +116,7 @@ A side's **political score** is the mean of its three gauges; it is shown in the
 :::fiche Menu decisions
 **Trigger**: “Take” button of an available decision, “Decisions” section of the panel.
 **What the unit does**: the decision acts on the gauges, at once or after a delay, then is no longer available during its recharge time.
-**Values** (game values):
+**Values** (STORM assumptions):
 
 | Decision | Effect | Delay | Recharge |
 |---|---|---|---|
@@ -135,7 +135,7 @@ A side's **political score** is the mean of its three gauges; it is shown in the
 :::fiche Defection of allies
 **Trigger**: a side's alliance cohesion falls below 30.
 **What the unit does**: all the side's allied units, that is those of a nation other than its main nation, switch to **weapons hold**.
-**Values**: threshold 30 (game value).
+**Values**: threshold 30 (STORM assumption).
 **Setting**: automatic.
 **AI**: identical.
 **Log**: “Alliance cohesion too low: the allied units hold their fire”; automatic stop “Critical gauge” from 40.
@@ -145,7 +145,7 @@ A side's **political score** is the mean of its three gauges; it is shown in the
 :::fiche Political defeat
 **Trigger**: a side's national opinion falls below 15.
 **What the unit does**: the scenario ends, lost by that side.
-**Values**: threshold 15 (game value).
+**Values**: threshold 15 (STORM assumption).
 **Setting**: automatic.
 **AI**: identical.
 **Log**: “National opinion has collapsed: political defeat”; end “side {0} lost the support of its national opinion”.
@@ -169,7 +169,7 @@ The scenario can provide political events, each triggered once when all their co
 | Opportunist | as soon as the opponent is allowed higher than it; otherwise one request every 6 h at most if its legitimacy reaches 60 |
 | Cautious | never (the reciprocity of an enemy overstep still makes it go up) |
 
-**Values**: those in the table; contact at 100 km (game values).
+**Values**: those in the table; contact at 100 km (STORM assumptions).
 **Setting**: AI profile (scenario).
 **AI**: this is the AI's behaviour.
 **Log**: “Asks the political authority for level {0}”.
@@ -179,7 +179,7 @@ The scenario can provide political events, each triggered once when all their co
 :::fiche Decisions (AI)
 **Trigger**: every 10 min, for a Veteran or Expert AI.
 **What the unit does**: it takes a **statement** if its opinion is more than 10 points below its start; a **diplomatic step** if its legitimacy is less than 15 points above the threshold or its cohesion below 45; a **civil measure** if its opinion is below 35; each time the decision is available.
-**Values**: those of the rule (game values).
+**Values**: those of the rule (STORM assumptions).
 **Setting**: difficulty.
 **AI**: this is the AI's behaviour; a Recruit takes none.
 **Log**: “Statement to support the opinion”; “Diplomatic step for legitimacy and cohesion”; “Civil measure for the opinion”.

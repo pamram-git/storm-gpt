@@ -64,7 +64,7 @@ The estimated speed is capped by the domain's maximum speed allowed: a wrong ass
 :::fiche Contact merging
 **Trigger**: every second, for each side.
 **What the unit does**: nothing: the side's staff groups, associates, filters and merges.
-**Values**: association gate 4 standard deviations; confirmation at 3 detections; a tentative contact dropped after 30 s; merging at 2 standard deviations (4 for a drifting contact); speed thresholds above. All are game values.
+**Values**: association gate 4 standard deviations; confirmation at 3 detections; a tentative contact dropped after 30 s; merging at 2 standard deviations (4 for a drifting contact); speed thresholds above. All are STORM assumptions.
 **Setting**: none.
 **AI**: identical: the AI's picture is built in the same way.
 **Log**: none; a merged duplicate disappears from the Contacts window.
@@ -104,7 +104,7 @@ The Contacts window greys out contacts seen more than 60 s ago; their Age column
 :::fiche Contact ageing
 **Trigger**: every second, for each contact not seen.
 **What the unit does**: nothing: the contact is predicted, then drifts, then is dropped.
-**Values**: 30 s of full prediction; decay of 2 % per second afterwards; dropped at 30 min or 100 km of error; 30 s for a tentative contact (game values).
+**Values**: 30 s of full prediction; decay of 2 % per second afterwards; dropped at 30 min or 100 km of error; 30 s for a tentative contact (STORM assumptions).
 **Setting**: none.
 **AI**: identical; the AI also keeps its own memory of enemy forces (30 min for an aircraft, 6 h for the rest) in its situation picture, distinct from the tactical picture.
 **Log**: none.

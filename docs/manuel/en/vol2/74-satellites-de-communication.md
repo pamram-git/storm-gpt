@@ -27,7 +27,7 @@ Military comms satellites in the database include WGS, Skynet 5, Sicral 2, and S
 - that satellite is not neutralized by enemy jamming (7.4.3);
 - the terminal itself is not within the effective radius of a jammer (7.4.1).
 Outside coverage, the unit loses this means but keeps others (radio).
-**Values**: Minimum elevation 10°; coverage recalculated every minute on a 2° grid around the theater reference point (game values).
+**Values**: Minimum elevation 10°; coverage recalculated every minute on a 2° grid around the theater reference point (STORM assumptions).
 **Adjustment**: Automatic. A faction **with no** military comms satellites in the scenario retains permanent coverage (its assets simply weren't included); nearby jammers still cut its terminals.
 **AI**: Same rules.
 **Log**: Unit data card shows **Satellite Link**: “established”, “cut off (out of coverage or jammed)” or “cut off, returning” (drone returning, 7.4.4).
@@ -54,7 +54,7 @@ Outside coverage, the unit loses this means but keeps others (radio).
 1. All military satellite terminals, and with Starlink option enabled, all Starlink terminals within the effective radius of the jammer or zone lose their link, **regardless of faction**;
 2. If its side's “space weapons” rule allows at least reversible weapons, each **unit-based** jammer (not a zone) additionally neutralizes **one satellite**: the highest military communications satellite from another faction in its sky, provided it's >10°. No further terminals use that satellite: those without another friendly satellite in view lose the link, **even far from the jammer**;
 3. Turned on during a hostile image capture scene, the same jammer can also spoil that view (7.5.4).
-**Values**: Radius: database data; curve and threshold from 7.4.1; one satellite neutralized per unit jammer (game values).
+**Values**: Radius: database data; curve and threshold from 7.4.1; one satellite neutralized per unit jammer (STORM assumptions).
 **Adjustment**: **Jamming** button on unit data card, controlling both satellite link jammer, GNSS jammer, and dazzler laser. Zones: `[[space.satcom_zone]]` block in scenario file (`name`, `center = [lat, lon]`, `radius_km`).
 **AI**: AI turns jammers on against threats and off for its own drones (7.6.5).
 **Log**: None for the jammer itself; drone cut-offs are logged (7.4.4).
@@ -74,7 +74,7 @@ A satellite link jammer turned on near your own ships or command post cuts their
 2. Link cut for **2 minutes**: it leaves its mission and returns to its base, or if none, to its starting point at max speed;
 3. Link restored **within 2 minutes** during return: it resumes its mission, or previous task;
 4. Cut a **second time**: upon new link restoration, it aborts and continues returning.
-**Values**: 2 min cutoff before return, 2 min link required to resume; abort on second cutoff (game values). Checks every 10 s.
+**Values**: 2 min cutoff before return, 2 min link required to resume; abort on second cutoff (STORM assumptions). Checks every 10 s.
 **Adjustment**: Automatic.
 **AI**: AI does not send drones on mission if deprived of link or returning due to link loss (7.6.6).
 **Log** (Space filter):
@@ -95,7 +95,7 @@ Each faction uses its own constellations: in Baltic scenarios, GPS and Galileo f
 - **good** with 6+ satellites;
 - **medium** with 4 or 5 (reduced accuracy);
 - **poor** with fewer than 4: no position, inertial navigation only.
-**Values**: Thresholds 6 and 4 satellites; 2° cells; 10° elevation; recalculation every minute (game values).
+**Values**: Thresholds 6 and 4 satellites; 2° cells; 10° elevation; recalculation every minute (STORM assumptions).
 **Adjustment**: Automatic.
 **AI**: Same rules.
 **Log**: Unit data card shows **GNSS** status for drones, ships, and units under jamming; jamming layer colors medium-quality cells orange for your faction, poor-quality cells red.
@@ -116,7 +116,7 @@ Each faction uses its own constellations: in Baltic scenarios, GPS and Galileo f
 **Trigger**: A satellite-guided weapon (JDAM, GMLRS, Excalibur…) flies toward a ground or sea target while its navigation is degraded.
 **What the unit does**: **Degradation**, from 0 to 1, is the higher of two values: jamming intensity at the aimed point (“in-flight” radius) and baseline quality effect (1 without position, 0.25 medium quality, 0 good quality). It is reduced by a quarter per point of weapon **resistance** (0–3; weapons with terrain-lookup have it). Weapon accuracy slides from published accuracy toward its INS accuracy, which deteriorates with flight duration: 30 m circular error probable for 100 s flight, proportionally, never better than published accuracy.
 Under **spoofing** (7.4.6), the weapon additionally targets a false point, offset by a random fraction of the spoofer's offset, also reduced by a quarter per resistance point.
-**Values**: 30 m for 100 s flight (public JDAM data card: 5 m with GPS, 30 m INS-only for flights <100 s); 5 m default for weapons not publishing accuracy; quarter reduction per resistance point (game values). Example: fully jammed JDAM after 60 s flight goes from 5 m to 18 m; half-jammed, 11.5 m.
+**Values**: 30 m for 100 s flight (public JDAM data card: 5 m with GPS, 30 m INS-only for flights <100 s); 5 m default for weapons not publishing accuracy; quarter reduction per resistance point (STORM assumptions). Example: fully jammed JDAM after 60 s flight goes from 5 m to 18 m; half-jammed, 11.5 m.
 **Adjustment**: Automatic.
 **AI**: AI reinforces with aircraft a strike in full-jamming zones if its aircraft carry such weapons (7.6.6).
 **Log**: None specific; hits and misses appear in Engagement Log.
@@ -126,7 +126,7 @@ Under **spoofing** (7.4.6), the weapon additionally targets a false point, offse
 :::fiche Drift of Positionless Drones and Ships
 **Trigger**: Degradation (jamming + baseline quality) at the location of a drone (“in-flight” radius) or surface ship (“ground” radius) reaches **0.5**.
 **What the unit does**: The unit switches to **inertial navigation** and drifts: every 10 s, it is moved by **1%** of distance traveled, always in the same direction (unique to each unit), proportional to degradation. Back under satellites, it resumes its route automatically.
-**Values**: Threshold 0.5; drift of 1% of distance traveled, identical for all drones/ships (game values).
+**Values**: Threshold 0.5; drift of 1% of distance traveled, identical for all drones/ships (STORM assumptions).
 **Adjustment**: Automatic.
 **AI**: Same rules; AI does not send drones on mission over known jammed areas (7.6.6).
 **Log** (Space filter): “{0}: no satellite position, inertial navigation”; “{0}: satellite position regained”. Map surrounds your positionless drones/ships with an orange ring.
@@ -138,7 +138,7 @@ Under **spoofing** (7.4.6), the weapon additionally targets a false point, offse
 :::fiche GNSS Spoofing
 **Trigger**: A drone or ship enters the effective radius (intensity ≥0.5) of a source that **spoofs** (Pole-21 in database, etc.).
 **What the unit does**: The unit believes its position is correct and is drawn off course at 10% of its speed, in a direction set once per source, up to the source's maximum offset. Every minute, its operator or crew can notice: the unit announces a **doubtful position** and switches to inertial navigation (7.4.5).
-**Values**: 10% speed; max offset: database data; chance to notice 20% per minute for drone, 50% for ship (which has a secondary position source: navigational radar) (game values).
+**Values**: 10% speed; max offset: database data; chance to notice 20% per minute for drone, 50% for ship (which has a secondary position source: navigational radar) (STORM assumptions).
 **Adjustment**: Automatic. Kaliningrad baseline jamming does not spoof.
 **AI**: Same rules.
 **Log** (Space filter): “{0}: doubtful position (GNSS spoofing detected), inertial navigation”. Map surrounds your units in doubtful position with a red ring.

@@ -39,7 +39,7 @@ and retains the strongest emitter. The **margin** is the difference between this
 :::fiche Intercepting a radar
 **Trigger**: at each sweep of an emission detector, against each enemy unit with a radar or radar jammer on, within the detector's maximum range and above the horizon.
 **What the unit does**: it computes the margin of the strongest emitter, draws at random, and obtains a **bearing** on the target if terrain does not mask it. If the detector identifies emitters precisely (database value), the target is **identified** (its type is known); otherwise it is **classified**.
-**Values**: sensitivity (database value, otherwise −60 dBm); certainty at +3 dB, nothing below −3 dB (game value); sidelobes −30 dB (game value); bearing accuracy: database value, at least 1°.
+**Values**: sensitivity (database value, otherwise −60 dBm); certainty at +3 dB, nothing below −3 dB (STORM assumption); sidelobes −30 dB (STORM assumption); bearing accuracy: database value, at least 1°.
 **Setting**: none. A passive detector is never switched off by the emission posture.
 **AI**: identical.
 **Log**: no line; the contact appears with “ESM” in the Sensors column, first as a bearing.
@@ -49,7 +49,7 @@ and retains the strongest emitter. The **margin** is the difference between this
 :::fiche Intercepting communications
 **Trigger**: at each sweep of a detector capable of intercepting communications, against each enemy unit that has transmitted on the radio in the **last 10 seconds**, or whose communications or GNSS jammer is on.
 **What the unit does**: it computes the margin of the best emitter whose band overlaps its own, draws at random and obtains a bearing. A radio is recognised as a radio: the contact stays at the “detected” level by this route (if the same unit is also heard on radar, the classification level comes from the radar).
-**Values**: assumed powers from the table above; 10 s transmission window (game value).
+**Values**: assumed powers from the table above; 10 s transmission window (STORM assumption).
 **Setting**: realism setting “Command networks”: only in “full” mode (8.0.7).
 **AI**: identical.
 **Log**: none.
@@ -94,7 +94,7 @@ Once the position is resolved, a single bearing **corrects** the position across
 :::fiche Passive target motion analysis
 **Trigger**: at each new bearing of a contact without a recent measured position.
 **What the unit does**: nothing: it is the side's staff that computes. The contact changes from “bearing only” to a position with an uncertainty area as soon as a solution is accepted; its speed and heading become visible.
-**Values**: see the two tables above (game values); a measured position held for 2 min (game value).
+**Values**: see the two tables above (STORM assumptions); a measured position held for 2 min (STORM assumption).
 **Setting**: through your manoeuvres. To fix an emitter with a single platform, make it leave its course: a change of heading of 30 to 60°, held for a few minutes, is generally enough.
 **AI**: identical: the AI's picture is computed in the same way, but its units do not manoeuvre on purpose to resolve a passive contact.
 **Log**: none.

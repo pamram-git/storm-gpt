@@ -4,7 +4,7 @@
 
 Une doctrine dit **comment** un camp commandé par l'IA exécute une tâche : quelle part de ses formations il garde en réserve, à partir de quel rapport de forces il attaque, s'il supprime les défenses aériennes avant de frapper, combien d'avions il met dans une patrouille, combien de temps son artillerie prépare une attaque, combien d'escorteurs il donne à un transport. Elle ne dit pas **quoi** faire : ce sont les objectifs du scénario qui fixent le but (chapitre 3), et le profil et la difficulté qui modulent la façon de décider (chapitre 4).
 
-STORM livre deux doctrines, **OTAN** et **Russie**. Chacune est un jeu de réglages nommés, présentés clé par clé dans ce chapitre. Les valeurs sont des **valeurs de jeu** : elles traduisent en paramètres des principes tirés de sources ouvertes (doctrine interalliée des opérations aériennes et terrestres pour l'OTAN ; échelonnement, réserves fortes, feux massifs et défense des bastions pour la Russie), sans prétendre reproduire un règlement réel.
+STORM livre deux doctrines, **OTAN** et **Russie**. Chacune est un jeu de réglages nommés, présentés clé par clé dans ce chapitre. Les valeurs sont des **hypothèses STORM** : elles traduisent en paramètres des principes tirés de sources ouvertes (doctrine interalliée des opérations aériennes et terrestres pour l'OTAN ; échelonnement, réserves fortes, feux massifs et défense des bastions pour la Russie), sans prétendre reproduire un règlement réel.
 
 ### 6.1.1 Comment la doctrine s'applique
 

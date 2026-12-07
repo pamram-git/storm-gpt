@@ -39,7 +39,7 @@ et retient l'émetteur le plus fort. La **marge** est la différence entre cette
 :::fiche Interception d'un radar
 **Déclenchement** : à chaque balayage d'un détecteur d'émissions, contre chaque unité ennemie dont un radar ou un brouilleur de radar est allumé, dans la portée maximale du détecteur et au-dessus de l'horizon.
 **Ce que fait l'unité** : elle calcule la marge de l'émetteur le plus fort, tire au sort, et obtient un **relèvement** de la cible si le relief ne la masque pas. Si le détecteur identifie précisément les émetteurs (donnée de la base), la cible est **identifiée** (son type est connu) ; sinon elle est **classée**.
-**Valeurs** : sensibilité (donnée de la base, sinon −60 dBm) ; certitude à +3 dB, rien sous −3 dB (valeur de jeu) ; lobes secondaires −30 dB (valeur de jeu) ; précision du relèvement : donnée de la base, au moins 1°.
+**Valeurs** : sensibilité (donnée de la base, sinon −60 dBm) ; certitude à +3 dB, rien sous −3 dB (hypothèse STORM) ; lobes secondaires −30 dB (hypothèse STORM) ; précision du relèvement : donnée de la base, au moins 1°.
 **Réglage** : aucun. Un détecteur passif n'est jamais coupé par la posture d'émission.
 **IA** : identique.
 **Journal** : aucune ligne ; le contact apparaît avec « ESM » dans la colonne Capteurs, d'abord sous forme de relèvement.
@@ -49,7 +49,7 @@ et retient l'émetteur le plus fort. La **marge** est la différence entre cette
 :::fiche Écoute des communications
 **Déclenchement** : à chaque balayage d'un détecteur capable d'écouter les communications, contre chaque unité ennemie qui a émis à la radio dans les **10 dernières secondes**, ou dont un brouilleur de communications ou GNSS est allumé.
 **Ce que fait l'unité** : elle calcule la marge du meilleur émetteur dont la bande recoupe la sienne, tire au sort et obtient un relèvement. Une radio est reconnue comme radio : le contact reste au niveau « détecté » par cette voie (si la même unité est aussi entendue au radar, le niveau de classement vient du radar).
-**Valeurs** : puissances supposées du tableau ci-dessus ; fenêtre d'émission de 10 s (valeur de jeu).
+**Valeurs** : puissances supposées du tableau ci-dessus ; fenêtre d'émission de 10 s (hypothèse STORM).
 **Réglage** : réglage de réalisme « Réseaux de commandement » : seulement en mode « complets » (8.0.7).
 **IA** : identique.
 **Journal** : aucun.
@@ -94,7 +94,7 @@ Une fois la position résolue, un relèvement seul **corrige** la position en tr
 :::fiche Trajectographie passive
 **Déclenchement** : à chaque nouveau relèvement d'un contact sans position mesurée récente.
 **Ce que fait l'unité** : rien : c'est l'état-major du camp qui calcule. Le contact passe de « relèvement » à une position avec une zone d'incertitude dès qu'une solution est acceptée ; sa vitesse et son cap deviennent visibles.
-**Valeurs** : voir les deux tableaux ci-dessus (valeurs de jeu) ; maintien d'une position mesurée 2 min (valeur de jeu).
+**Valeurs** : voir les deux tableaux ci-dessus (hypothèses STORM) ; maintien d'une position mesurée 2 min (hypothèse STORM).
 **Réglage** : par vos manœuvres. Pour fixer un émetteur avec un seul porteur, faites-lui quitter sa route : un changement de cap de 30 à 60°, tenu quelques minutes, suffit en général.
 **IA** : identique : l'image de l'IA est calculée de la même façon, mais ses unités ne manœuvrent pas exprès pour résoudre un contact passif.
 **Journal** : aucun.

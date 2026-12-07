@@ -27,7 +27,7 @@ Les satellites de télécommunications militaires de la base sont, par exemple, 
 - ce satellite n'est pas neutralisé par un brouilleur adverse (7.4.3) ;
 - le terminal lui-même n'est pas dans le rayon utile d'un brouilleur (7.4.1).
 Hors couverture, l'unité perd ce moyen et garde les autres (radio).
-**Valeurs** : élévation minimale 10° ; couverture recalculée chaque minute sur une grille de cases de 2° autour du point de référence du théâtre (valeurs de jeu).
+**Valeurs** : élévation minimale 10° ; couverture recalculée chaque minute sur une grille de cases de 2° autour du point de référence du théâtre (hypothèses STORM).
 **Réglage** : automatique. Un camp **sans aucun** satellite de télécommunications militaire dans le scénario garde une couverture permanente (ses moyens n'ont simplement pas été saisis) ; un brouilleur proche coupe pourtant ses terminaux.
 **IA** : mêmes règles.
 **Journal** : la fiche d'unité indique la **Liaison satellite** : « établie », « coupée (hors couverture ou brouillée) » ou « coupée, retour » (drone qui rentre, 7.4.4).
@@ -54,7 +54,7 @@ Hors couverture, l'unité perd ce moyen et garde les autres (radio).
 1. tous les terminaux satellites militaires, et avec l'option Starlink les terminaux Starlink, situés dans le rayon utile du brouilleur ou de la zone perdent leur liaison, **quel que soit leur camp** ;
 2. si la règle « armes spatiales » de son camp autorise au moins les armes réversibles, chaque brouilleur d'**unité** (pas une zone) neutralise en plus **un satellite** : le satellite de télécommunications militaire d'un autre camp le plus haut dans son ciel, s'il est à plus de 10°. Plus aucun terminal ne passe par ce satellite : ceux qui n'ont pas d'autre satellite de leur camp en vue perdent la liaison, **même loin du brouilleur** ;
 3. allumé dans la scène d'une prise de vue adverse, le même brouilleur peut aussi faire perdre cette vue (7.5.4).
-**Valeurs** : rayon : donnée de la base ; courbe et seuil de 7.4.1 ; un satellite neutralisé par brouilleur d'unité (valeurs de jeu).
+**Valeurs** : rayon : donnée de la base ; courbe et seuil de 7.4.1 ; un satellite neutralisé par brouilleur d'unité (hypothèses STORM).
 **Réglage** : bouton **Brouillage** de la fiche d'unité, qui commande à la fois le brouilleur de liaisons satellites, le brouilleur GNSS et le laser d'éblouissement de l'unité. Zones : bloc `[[space.satcom_zone]]` du fichier de scénario (`name`, `center = [lat, lon]`, `radius_km`).
 **IA** : l'IA allume ses brouilleurs face à une menace et les éteint pour ses propres drones (7.6.5).
 **Journal** : aucun pour le brouilleur ; les coupures des drones sont journalisées (7.4.4).
@@ -74,7 +74,7 @@ Un brouilleur de liaisons satellites allumé près de vos propres navires ou de 
 2. liaison coupée depuis **2 minutes** : il quitte sa mission et rentre à sa base, ou, s'il n'en a pas, à son point de départ à vitesse maximale ;
 3. liaison rétablie **depuis 2 minutes** pendant le retour : il reprend sa mission, ou sa tâche précédente ;
 4. coupé une **deuxième fois** : à la nouvelle reprise de liaison, il abandonne et continue de rentrer.
-**Valeurs** : 2 minutes de coupure avant le retour, 2 minutes de liaison avant la reprise ; abandon à la deuxième coupure (valeurs de jeu). Contrôle toutes les 10 s.
+**Valeurs** : 2 minutes de coupure avant le retour, 2 minutes de liaison avant la reprise ; abandon à la deuxième coupure (hypothèses STORM). Contrôle toutes les 10 s.
 **Réglage** : automatique.
 **IA** : l'IA n'envoie pas en mission un drone privé de liaison ou qui rentre faute de liaison (7.6.6).
 **Journal** (filtre Espace) :
@@ -95,7 +95,7 @@ Chaque camp utilise ses propres constellations : dans les scénarios baltes, GPS
 - **bonne** avec 6 satellites ou plus ;
 - **moyenne** avec 4 ou 5 (précision réduite) ;
 - **mauvaise** avec moins de 4 : pas de position, navigation inertielle seulement.
-**Valeurs** : seuils de 6 et 4 satellites ; cases de 2° ; élévation 10° ; recalcul chaque minute (valeurs de jeu).
+**Valeurs** : seuils de 6 et 4 satellites ; cases de 2° ; élévation 10° ; recalcul chaque minute (hypothèses STORM).
 **Réglage** : automatique.
 **IA** : mêmes règles.
 **Journal** : la fiche d'unité indique l'état **GNSS** des drones, des navires et des unités sous brouillage ; la couche de brouillage colore en orange les cases de qualité moyenne de votre camp, en rouge celles de qualité mauvaise.
@@ -116,7 +116,7 @@ Chaque camp utilise ses propres constellations : dans les scénarios baltes, GPS
 **Déclenchement** : une arme guidée par satellite (JDAM, GMLRS, Excalibur…) vole vers une cible au sol ou en mer alors que sa navigation est dégradée.
 **Ce que fait l'unité** : la **dégradation**, de 0 à 1, est la plus forte de deux valeurs : l'intensité du brouillage au point visé (rayon « en vol ») et l'effet de la qualité de fond (1 sans position, 0,25 en qualité moyenne, 0 en bonne qualité). Elle est réduite d'un quart par point de **résistance** de l'arme (0 à 3 ; les armes qui ont un recalage sur le terrain en ont). La précision de l'arme glisse alors de sa précision publiée vers celle de sa centrale inertielle, qui se détériore avec la durée du vol : 30 m d'écart circulaire probable pour 100 s de vol, en proportion, jamais mieux que la précision publiée.
 Sous **leurrage** (7.4.6), l'arme vise en plus un faux point, décalé d'une part tirée au hasard du décalage du leurreur, réduit lui aussi d'un quart par point de résistance.
-**Valeurs** : 30 m pour 100 s de vol (fiche publique de la JDAM : 5 m avec GPS, 30 m en inertiel seul pour des vols de moins de 100 s) ; 5 m par défaut pour une arme qui ne publie pas sa précision ; un quart par point de résistance (valeurs de jeu). Exemple : une JDAM entièrement brouillée après 60 s de vol passe de 5 m à 18 m ; à moitié brouillée, 11,5 m.
+**Valeurs** : 30 m pour 100 s de vol (fiche publique de la JDAM : 5 m avec GPS, 30 m en inertiel seul pour des vols de moins de 100 s) ; 5 m par défaut pour une arme qui ne publie pas sa précision ; un quart par point de résistance (hypothèses STORM). Exemple : une JDAM entièrement brouillée après 60 s de vol passe de 5 m à 18 m ; à moitié brouillée, 11,5 m.
 **Réglage** : automatique.
 **IA** : l'IA renforce d'un avion une frappe en zone de plein brouillage si ses avions portent de telles armes (7.6.6).
 **Journal** : aucun en propre ; les coups au but et les manqués paraissent dans le Journal des engagements.
@@ -126,7 +126,7 @@ Sous **leurrage** (7.4.6), l'arme vise en plus un faux point, décalé d'une par
 :::fiche Dérive des drones et des navires sans position
 **Déclenchement** : la dégradation (brouillage et qualité de fond) au point où se trouve un drone (rayon « en vol ») ou un navire en surface (rayon « au sol ») atteint **0,5**.
 **Ce que fait l'unité** : l'unité passe en **navigation inertielle** et dérive : toutes les 10 s, elle est déplacée de **1 %** de la distance parcourue, toujours dans la même direction (propre à chaque unité), proportionnellement à la dégradation. De retour sous les satellites, elle reprend sa route d'elle-même.
-**Valeurs** : seuil de 0,5 ; dérive de 1 % de la distance parcourue, la même pour tous les drones et navires (valeurs de jeu).
+**Valeurs** : seuil de 0,5 ; dérive de 1 % de la distance parcourue, la même pour tous les drones et navires (hypothèses STORM).
 **Réglage** : automatique.
 **IA** : mêmes règles ; l'IA n'envoie pas de drone en mission au-dessus d'une zone brouillée connue (7.6.6).
 **Journal** (filtre Espace) : « {0} : plus de position satellite, navigation inertielle » ; « {0} : position satellite retrouvée ». La carte entoure d'un anneau orange vos drones et navires sans position satellite.
@@ -138,7 +138,7 @@ Sous **leurrage** (7.4.6), l'arme vise en plus un faux point, décalé d'une par
 :::fiche Leurrage GNSS
 **Déclenchement** : un drone ou un navire entre dans le rayon utile (intensité 0,5 ou plus) d'une source qui **leurre** (Pole-21 dans la base, par exemple).
 **Ce que fait l'unité** : l'unité croit sa position bonne et se laisse entraîner hors de sa route, à 10 % de sa vitesse, dans une direction tirée une fois pour chaque source, jusqu'au décalage maximal de la source. Chaque minute, son opérateur ou son équipage peut s'en apercevoir : l'unité annonce alors une **position douteuse** et passe en navigation inertielle (7.4.5).
-**Valeurs** : 10 % de la vitesse ; décalage maximal : donnée de la base ; chance de s'en apercevoir de 20 % par minute pour un drone, 50 % pour un navire, qui dispose d'une seconde source de position (son radar de navigation) (valeurs de jeu).
+**Valeurs** : 10 % de la vitesse ; décalage maximal : donnée de la base ; chance de s'en apercevoir de 20 % par minute pour un drone, 50 % pour un navire, qui dispose d'une seconde source de position (son radar de navigation) (hypothèses STORM).
 **Réglage** : automatique. Le brouillage de fond de Kaliningrad ne leurre pas.
 **IA** : mêmes règles.
 **Journal** (filtre Espace) : « {0} : position douteuse (leurrage GNSS repéré), navigation inertielle ». La carte entoure d'un anneau rouge vos unités en position douteuse.

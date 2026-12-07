@@ -27,12 +27,12 @@ A unit does not just defend itself: it fires at **any** enemy munition its facti
 
 | Quantity | Value |
 |---|---|
-| Radar cross-section of munition | Body cross-section (database data), 0.1 m² default (game value) |
-| Ship antenna height | 15 m above sea level (game value) |
-| Ground unit antenna height | 3 m (game value) |
+| Radar cross-section of munition | Body cross-section (database data), 0.1 m² default (STORM assumption) |
+| Ship antenna height | 15 m above sea level (STORM assumption) |
+| Ground unit antenna height | 3 m (STORM assumption) |
 | Aircraft antenna height | Its altitude |
 | Radar horizon | 4.12 km × (√h₁ + √h₂), h in meters |
-| Threat memory | 3 s (game value) |
+| Threat memory | 3 s (STORM assumption) |
 
 **Adjustment**: Automatic; only turned-on radars matter (emission posture, 5.5).
 **AI**: Identical.
@@ -64,9 +64,9 @@ An airborne early warning aircraft or radar helicopter detects sea-skimming miss
 | Quantity | Value |
 |---|---|
 | Decision cycle | Once per second |
-| Interceptors per munition | Max 2 simultaneously faction-wide (game value) |
+| Interceptors per munition | Max 2 simultaneously faction-wide (STORM assumption) |
 | Interceptors fired per weapon per decision | 1 |
-| % of range used | 90% (40% vs ballistic missile), game values |
+| % of range used | 90% (40% vs ballistic missile), STORM assumptions |
 
 **Adjustment**: Automatic.
 **AI**: Identical.
@@ -89,7 +89,7 @@ The only exception to the faction-wide cap: a SAM battery whose command post is 
 - For missiles requiring fire control (semi-active or command-guided), a fire control channel is free (6.4.6).
 
 Among eligible weapons, it selects the one with the **longest** published range vs aircraft.
-**Values**: ranges, minimums, sectors: database data; 90% and 40%: game values.
+**Values**: ranges, minimums, sectors: database data; 90% and 40%: STORM assumptions.
 **Adjustment**: Automatic.
 **AI**: Identical.
 **Log**: None specific (see 6.4.3).
@@ -109,8 +109,8 @@ Example: A Horizon-class frigate carries, per database: 32 Aster 30 (range 120 k
 
 | Quantity | Value |
 |---|---|
-| Munition maneuver | 3 g (game value) |
-| Seeker error (std dev per axis) | active radar 4 m, semi-active 6 m, IR/optical 2 m, command-guided 8 m (or derived from published kill prob), direct hit 0.7 m (game values) |
+| Munition maneuver | 3 g (STORM assumption) |
+| Seeker error (std dev per axis) | active radar 4 m, semi-active 6 m, IR/optical 2 m, command-guided 8 m (or derived from published kill prob), direct hit 0.7 m (STORM assumptions) |
 | Lethal radius | 4 m × ∛(explosive mass in kg) (database data); 3 m for direct-hit interceptors |
 
 As long as the interceptor retains ≥9 g maneuver, munition evasive action adds ~3.3 m error (¼ for direct-hit). Below that, error grows as the square of (9 g / remaining g).
@@ -134,7 +134,7 @@ Two Aster 30s in flight against the same Exocet thus destroy it ~80% of the time
 :::fiche Gun Interception
 **Trigger**: A cannon round hits its closest pass to the munition.
 **What the unit does**: Fire follows the burst model (common aiming error, per-round dispersion, unexpected munition maneuver during flight time) against a target-sized projectile. Number of hits is rolled; each hit destroys the munition once every three times.
-**Values**: Munition presented area 0.5 m²; maneuver 3 g; 1/3 chance per hit (game values). Each shot at a munition is a single round, max one shot per second (6.4.3), regardless of published cyclic rate.
+**Values**: Munition presented area 0.5 m²; maneuver 3 g; 1/3 chance per hit (STORM assumptions). Each shot at a munition is a single round, max one shot per second (6.4.3), regardless of published cyclic rate.
 **Adjustment**: Automatic.
 **AI**: Identical.
 **Log**: Same as missile.
@@ -150,10 +150,10 @@ Two Aster 30s in flight against the same Exocet thus destroy it ~80% of the time
 
 | Quantity | Value |
 |---|---|
-| Deployment window | 30 s before impact (game value) |
+| Deployment window | 30 s before impact (STORM assumption) |
 | Expansion time | 10 s |
 | Duration | 240 s, weakening in second half |
-| Power | 3,000 m² RCS equivalent (absolute, game value) |
+| Power | 3,000 m² RCS equivalent (absolute, STORM assumption) |
 | Launcher cycle | Database rate, default 2 s |
 | Cartridges | Database data (24 on Horizon, Type 45, Admiral Gorshkov) |
 
@@ -171,7 +171,7 @@ Ground units follow identical rules to ships, with three differences.
 :::fiche SAM Battery Defense
 **Trigger**: A munition in range of a battery-linked launcher.
 **What the unit does**: Launchers, radars, and command post fight as a single entity. Command-guided/semi-active missiles share battery channels: sum of living members' channels as long as one keeps an AA radar on, else none. As long as CP lives (or if none exists), faction distributes munitions across all units (max 2 interceptors/munition); once CP destroyed, each battery acts independently and counts interceptors separately.
-**Values**: Channels: database data; 2 interceptors/munition (game value). vs ballistic missile, fire at 40% published/kinematic range (game value, see 7.3.2).
+**Values**: Channels: database data; 2 interceptors/munition (STORM assumption). vs ballistic missile, fire at 40% published/kinematic range (STORM assumption, see 7.3.2).
 **Adjustment**: Battery composition in scenario (Vol 4).
 **AI**: Identical.
 **Log**: Same as 6.4.3.
@@ -187,17 +187,17 @@ A defense is saturated when munitions arrive with no interceptors available to f
 | Limit | Effect | Origin |
 |---|---|---|
 | Horizon & Detection | Unseen munition not engaged; firing clock starts at detection | 6.4.2 |
-| One interceptor per weapon per second | Each weapon engages one munition per decision; a unit with two AA weapons engages max two new munitions/sec | Game value |
-| Launcher rate | Missile launchers fire at database rate, default 1 missile/2 s (per missile type, regardless of tube count) | Database, 2 s: game value |
-| Two interceptors per munition | Faction never doubles beyond; late missed interceptors don't get third chance | Game value |
-| Fire control channels | Semi-active/command missiles only fire if channel free, occupying it until end-of-flight; default 2/channel/unit | Database, 2: game value |
-| Closest first | Distant munitions wait while closest are serviced | Game value |
+| One interceptor per weapon per second | Each weapon engages one munition per decision; a unit with two AA weapons engages max two new munitions/sec | STORM assumption |
+| Launcher rate | Missile launchers fire at database rate, default 1 missile/2 s (per missile type, regardless of tube count) | Database, 2 s: STORM assumption |
+| Two interceptors per munition | Faction never doubles beyond; late missed interceptors don't get third chance | STORM assumption |
+| Fire control channels | Semi-active/command missiles only fire if channel free, occupying it until end-of-flight; default 2/channel/unit | Database, 2: STORM assumption |
+| Closest first | Distant munitions wait while closest are serviced | STORM assumption |
 | Minimum range | Below missile minimums, only guns fire | Database |
 | Ammo stock | Fired interceptor consumed; empty launcher stops firing | Database, Scenario |
 
 Hence, by default, a unit auto-firing at a ship sends a salvo of 4 munitions, vs 1 at a ground target (6.2.3, Doctrine & ROE window, “Weapon Employment” tab).
 
-Example, calculated per rules. An Admiral Gorshkov frigate doesn't publish FC channels: defaults to 2 (game value). Its 9M96s are semi-active: max two in flight regardless of incoming volume. vs four simultaneous missiles, two wait for an open FC channel; each shot kills target only ~30% of the time. A Horizon, with active-radar Asters, lacks this bottleneck: up to eight interceptors in flight against same salvo, but its two launchers fire only one missile every 2 s each. vs a P-800 Oniks salvo, sighted at 29 km, 39 s from impact, each launcher fires ~20 times total across salvo; last launches too late; max two interceptors per missile at any time.
+Example, calculated per rules. An Admiral Gorshkov frigate doesn't publish FC channels: defaults to 2 (STORM assumption). Its 9M96s are semi-active: max two in flight regardless of incoming volume. vs four simultaneous missiles, two wait for an open FC channel; each shot kills target only ~30% of the time. A Horizon, with active-radar Asters, lacks this bottleneck: up to eight interceptors in flight against same salvo, but its two launchers fire only one missile every 2 s each. vs a P-800 Oniks salvo, sighted at 29 km, 39 s from impact, each launcher fires ~20 times total across salvo; last launches too late; max two interceptors per missile at any time.
 
 :::attention
 Unit Reasoning warns “Its {1} fire control channels already guiding munitions ({0} in flight): next shot waits for channel release.” or “Its missiles require guidance (illumination) and no channel available (FC radar off/destroyed).” only when contacts are within weapon range, not for munitions. Thus, a FC-channel-saturated defense won't always report it: monitor the Engagement Log.

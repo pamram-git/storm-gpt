@@ -479,7 +479,7 @@ own_risk = true         # mines dangereuses aussi pour leur propre camp (désact
 | Chasse | Un chasseur de mines qui navigue à 6 nœuds au plus (3,1 m/s) détecte les mines et les neutralise une à une |
 | Dragage | Entre 6 et 10 nœuds, le chasseur file ses dragues : à moins de 100 m de sa route, il coupe les mines à orin (une chance sur deux par seconde) et fait partir les mines de fond dans moins de 60 m d'eau (trois chances sur dix par seconde), sans dommage pour lui |
 | Pose refusée | Un ordre de pose dans une zone dont le fond, au centre, ne convient pas à la mine est refusé |
-| Valeurs | Largeur, vitesses et chances du dragage sont des valeurs de jeu, à sourcer |
+| Valeurs | Largeur, vitesses et chances du dragage sont des hypothèses STORM, à sourcer |
 
 **Chenaux.** Un camp déclare des chenaux à travers ses champs : une ligne brisée et une largeur.
 

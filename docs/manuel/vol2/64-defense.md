@@ -27,12 +27,12 @@ Une unité ne défend pas seulement elle-même : elle tire sur **toute** munitio
 
 | Grandeur | Valeur |
 |---|---|
-| Surface équivalente radar d'une munition | section de son corps (donnée de la base), 0,1 m² à défaut (valeur de jeu) |
-| Hauteur de l'antenne d'un navire | 15 m au-dessus de la mer (valeur de jeu) |
-| Hauteur de l'antenne d'une unité terrestre | 3 m (valeur de jeu) |
+| Surface équivalente radar d'une munition | section de son corps (donnée de la base), 0,1 m² à défaut (hypothèse STORM) |
+| Hauteur de l'antenne d'un navire | 15 m au-dessus de la mer (hypothèse STORM) |
+| Hauteur de l'antenne d'une unité terrestre | 3 m (hypothèse STORM) |
 | Hauteur de l'antenne d'un aéronef | son altitude |
 | Horizon radar | 4,12 km × (√h₁ + √h₂), h en mètres |
-| Mémoire d'une menace | 3 s (valeur de jeu) |
+| Mémoire d'une menace | 3 s (hypothèse STORM) |
 
 **Réglage** : automatique ; seuls comptent les radars allumés (posture d'émission, 5.5).
 **IA** : identique.
@@ -64,9 +64,9 @@ Un avion de guet aérien ou un hélicoptère radar voit les missiles rasants bie
 | Grandeur | Valeur |
 |---|---|
 | Rythme de décision | une fois par seconde |
-| Intercepteurs par munition | 2 au plus à la fois, pour tout le camp (valeur de jeu) |
+| Intercepteurs par munition | 2 au plus à la fois, pour tout le camp (hypothèse STORM) |
 | Intercepteurs tirés par arme et par décision | 1 |
-| Part de la portée employée | 90 % (40 % contre un missile balistique), valeurs de jeu |
+| Part de la portée employée | 90 % (40 % contre un missile balistique), hypothèses STORM |
 
 **Réglage** : automatique.
 **IA** : identique.
@@ -89,7 +89,7 @@ Seule exception à la limite commune du camp : une batterie sol-air dont le post
 - pour un missile qui demande une conduite de tir (semi-actif ou guidé par commande), un canal de conduite de tir est libre (6.4.6).
 
 Parmi les armes qui conviennent, elle prend celle dont la portée publiée contre avions est **la plus longue**.
-**Valeurs** : portées, portées minimales, secteurs de tir : données de la base ; 90 % et 40 % : valeurs de jeu.
+**Valeurs** : portées, portées minimales, secteurs de tir : données de la base ; 90 % et 40 % : hypothèses STORM.
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : aucun propre (voir 6.4.3).
@@ -109,8 +109,8 @@ Exemple : une frégate Horizon emporte, selon la base, 32 Aster 30 (portée 120 
 
 | Grandeur | Valeur |
 |---|---|
-| Manœuvre de la munition | 3 g (valeur de jeu) |
-| Erreur propre à l'autodirecteur (écart type par axe) | radar actif 4 m, semi-actif 6 m, infrarouge ou optique 2 m, guidage par commande 8 m (ou déduit de la probabilité de destruction publiée), impact direct 0,7 m (valeurs de jeu) |
+| Manœuvre de la munition | 3 g (hypothèse STORM) |
+| Erreur propre à l'autodirecteur (écart type par axe) | radar actif 4 m, semi-actif 6 m, infrarouge ou optique 2 m, guidage par commande 8 m (ou déduit de la probabilité de destruction publiée), impact direct 0,7 m (hypothèses STORM) |
 | Rayon létal | 4 m × racine cubique de la masse d'explosif en kg (donnée de la base) ; 3 m pour un intercepteur à impact direct |
 
 Tant que l'intercepteur garde au moins 9 g de manœuvre, l'erreur due à la manœuvre de la munition ajoute environ 3,3 m (le quart pour un intercepteur à impact direct). En dessous, elle croît comme le carré de 9 g divisé par la manœuvre restante.
@@ -134,7 +134,7 @@ Deux Aster 30 en vol sur le même Exocet le détruisent donc environ huit fois s
 :::fiche Interception par canon
 **Déclenchement** : un coup de canon tiré sur une munition arrive à son plus court passage.
 **Ce que fait l'unité** : le tir suit le modèle des rafales (erreur de pointage commune, dispersion de chaque coup, manœuvre imprévue de la munition pendant le temps de vol) contre une cible de la taille d'un missile. Le nombre de coups au but est tiré au sort ; chaque coup au but détruit la munition une fois sur trois.
-**Valeurs** : surface présentée par la munition 0,5 m² ; manœuvre 3 g ; un coup au but détruit une fois sur trois (valeurs de jeu). Chaque tir sur une munition est un seul coup, au rythme d'un tir par seconde au plus (6.4.3), quelle que soit la cadence publiée du canon.
+**Valeurs** : surface présentée par la munition 0,5 m² ; manœuvre 3 g ; un coup au but détruit une fois sur trois (hypothèses STORM). Chaque tir sur une munition est un seul coup, au rythme d'un tir par seconde au plus (6.4.3), quelle que soit la cadence publiée du canon.
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : comme pour un missile.
@@ -150,10 +150,10 @@ Deux Aster 30 en vol sur le même Exocet le détruisent donc environ huit fois s
 
 | Grandeur | Valeur |
 |---|---|
-| Fenêtre de tir | 30 s avant l'impact (valeur de jeu) |
+| Fenêtre de tir | 30 s avant l'impact (hypothèse STORM) |
 | Épanouissement | 10 s |
 | Durée | 240 s, affaiblissement sur la seconde moitié |
-| Puissance | 3 000 m² de surface équivalente radar (valeur absolue, valeur de jeu) |
+| Puissance | 3 000 m² de surface équivalente radar (valeur absolue, hypothèse STORM) |
 | Cycle du lance-leurres | cadence de la base, à défaut 2 s |
 | Cartouches | donnée de la base (24 sur une Horizon, une Type 45 ou une Admiral Gorshkov) |
 
@@ -171,7 +171,7 @@ Les unités terrestres suivent les mêmes règles que les navires, avec trois di
 :::fiche Défense d'une batterie sol-air
 **Déclenchement** : une munition à engager, à portée d'un lanceur membre d'une batterie.
 **Ce que fait l'unité** : les lanceurs, radars et poste de commandement de la batterie combattent ensemble. Les missiles qui demandent une conduite de tir partagent les canaux de la batterie : la somme des canaux de ses membres vivants, tant que l'un d'eux garde un radar air allumé, sinon aucun. Tant que le poste de commandement vit (ou si la batterie n'en a pas), le camp répartit les munitions entre toutes ses unités (deux intercepteurs au plus par munition) ; une fois le poste détruit, chaque batterie choisit seule et compte ses intercepteurs à part.
-**Valeurs** : canaux : données de la base ; deux intercepteurs par munition (valeur de jeu). Contre un missile balistique, tir à 40 % de la portée publiée et de la portée cinématique (valeur de jeu, voir 7.3.2).
+**Valeurs** : canaux : données de la base ; deux intercepteurs par munition (hypothèse STORM). Contre un missile balistique, tir à 40 % de la portée publiée et de la portée cinématique (hypothèse STORM, voir 7.3.2).
 **Réglage** : composition des batteries dans le scénario (volume 4).
 **IA** : identique.
 **Journal** : comme en 6.4.3.
@@ -187,17 +187,17 @@ Une défense est saturée quand des munitions arrivent sans qu'aucun intercepteu
 | Limite | Effet | Origine |
 |---|---|---|
 | Horizon et détection | une munition non vue n'est pas engagée ; le temps de tir commence à la détection | 6.4.2 |
-| Un intercepteur par arme et par seconde | chaque arme de l'unité ne prend qu'une munition par décision ; une unité qui n'a que deux armes antiaériennes engage au plus deux munitions nouvelles par seconde | valeur de jeu |
-| Cadence du lanceur | un lanceur de missiles tire au rythme de la base, à défaut un missile toutes les 2 s (pour tous les missiles d'un même type, quel que soit le nombre de cellules) | donnée de la base, 2 s : valeur de jeu |
-| Deux intercepteurs par munition | le camp ne double jamais au-delà ; une munition manquée près de l'impact ne reçoit pas de troisième chance à temps | valeur de jeu |
-| Canaux de conduite de tir | un missile semi-actif ou guidé par commande ne part que si un canal est libre, et l'occupe jusqu'à la fin de son vol ; à défaut de donnée, 2 canaux par unité | donnée de la base, 2 : valeur de jeu |
-| Plus proche d'abord | les munitions lointaines attendent que les plus proches soient servies | valeur de jeu |
+| Un intercepteur par arme et par seconde | chaque arme de l'unité ne prend qu'une munition par décision ; une unité qui n'a que deux armes antiaériennes engage au plus deux munitions nouvelles par seconde | hypothèse STORM |
+| Cadence du lanceur | un lanceur de missiles tire au rythme de la base, à défaut un missile toutes les 2 s (pour tous les missiles d'un même type, quel que soit le nombre de cellules) | donnée de la base, 2 s : hypothèse STORM |
+| Deux intercepteurs par munition | le camp ne double jamais au-delà ; une munition manquée près de l'impact ne reçoit pas de troisième chance à temps | hypothèse STORM |
+| Canaux de conduite de tir | un missile semi-actif ou guidé par commande ne part que si un canal est libre, et l'occupe jusqu'à la fin de son vol ; à défaut de donnée, 2 canaux par unité | donnée de la base, 2 : hypothèse STORM |
+| Plus proche d'abord | les munitions lointaines attendent que les plus proches soient servies | hypothèse STORM |
 | Portée minimale | sous la portée minimale des missiles, seuls les canons tirent | donnée de la base |
 | Stock | un intercepteur tiré est consommé ; un lanceur vide ne tire plus | donnée de la base, scénario |
 
 C'est pourquoi, par défaut, une unité qui tire d'elle-même sur un navire lui envoie une salve de 4 munitions, contre 1 sur une cible terrestre (6.2.3, fenêtre Doctrine et ROE, rubrique « Emploi des armes »).
 
-Exemple, calculé selon ces règles. Une frégate Admiral Gorshkov ne publie pas de canaux de conduite de tir : elle en a 2 (valeur de jeu). Ses 9M96 sont semi-actifs : jamais plus de deux à la fois en vol, quel que soit le nombre de missiles qui arrivent. Contre quatre missiles arrivant ensemble, deux attendent leur premier intercepteur qu'un canal se libère, chaque tir ne détruisant sa cible qu'environ trois fois sur dix. Une frégate Horizon, dont les Aster sont à radar actif, n'a pas cette limite : elle peut avoir huit intercepteurs en vol contre la même salve, mais ses deux lanceurs ne tirent chacun qu'un missile toutes les 2 s. Contre une salve de P-800 Oniks, vue à 29 km et à 39 s de l'impact, chaque lanceur ne peut tirer qu'une vingtaine de fois pour toute la salve, les derniers départs trop tard pour intercepter, et jamais plus de deux intercepteurs à la fois sur un même missile.
+Exemple, calculé selon ces règles. Une frégate Admiral Gorshkov ne publie pas de canaux de conduite de tir : elle en a 2 (hypothèse STORM). Ses 9M96 sont semi-actifs : jamais plus de deux à la fois en vol, quel que soit le nombre de missiles qui arrivent. Contre quatre missiles arrivant ensemble, deux attendent leur premier intercepteur qu'un canal se libère, chaque tir ne détruisant sa cible qu'environ trois fois sur dix. Une frégate Horizon, dont les Aster sont à radar actif, n'a pas cette limite : elle peut avoir huit intercepteurs en vol contre la même salve, mais ses deux lanceurs ne tirent chacun qu'un missile toutes les 2 s. Contre une salve de P-800 Oniks, vue à 29 km et à 39 s de l'impact, chaque lanceur ne peut tirer qu'une vingtaine de fois pour toute la salve, les derniers départs trop tard pour intercepter, et jamais plus de deux intercepteurs à la fois sur un même missile.
 
 :::attention
 La fenêtre Raisonnement de l'unité signale « Ses {1} canaux de conduite de tir guident déjà des munitions ({0} en vol) : le tir suivant attend qu'un canal se libère. » ou « Ses missiles demandent une conduite de tir (illumination) et aucun canal n'est disponible (radar de conduite éteint ou détruit). » seulement quand des contacts sont à portée de ses armes, et non pour les munitions. Une défense saturée par ses canaux ne le dit donc pas toujours : surveillez le Journal des engagements.

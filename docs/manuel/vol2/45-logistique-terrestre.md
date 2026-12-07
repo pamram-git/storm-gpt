@@ -7,7 +7,7 @@ La logistique terrestre de STORM se réduit à ce que chaque véhicule emporte :
 :::fiche Consommation de carburant d'un véhicule
 **Déclenchement** : à chaque seconde, pour un véhicule dont la base donne une table de consommation, tant que son moteur tourne.
 **Ce que fait l'unité** : elle consomme selon sa table de consommation (débit en fonction de la vitesse), lue à la **vitesse équivalente sur route** : sa vitesse divisée par le facteur de mobilité du terrain (4.1.1). Arrêtée avec un ordre en cours, moteur au ralenti, elle consomme 20 % du débit de la première ligne de sa table. Arrêtée sans ordre, elle coupe son moteur et ne consomme rien ; de même un véhicule qui attend son tour dans une colonne ou s'arrête pour tirer.
-**Valeurs** : table de consommation et capacité du réservoir, données de la base (ou estimations) ; ralenti à 20 % (valeur de jeu).
+**Valeurs** : table de consommation et capacité du réservoir, données de la base (ou estimations) ; ralenti à 20 % (hypothèse STORM).
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : aucun ; le carburant restant figure sur la fiche d'unité.

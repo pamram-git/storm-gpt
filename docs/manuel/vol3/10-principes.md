@@ -14,7 +14,7 @@ Les cinq premiers chapitres forment un tout :
 
 Les chapitres de référence qui suivent détaillent les doctrines paramètre par paramètre, le journal des décisions et la façon de confier un camp à l'IA dans un scénario.
 
-Les valeurs citées suivent les conventions du volume 2 : **valeur de jeu** (règle choisie pour la simulation), **estimation** (valeur calculée par un modèle), **donnée de la base** (valeur publiée propre à un matériel).
+Les valeurs citées suivent les conventions du volume 2 : **hypothèse STORM** (règle choisie pour la simulation), **estimation** (valeur calculée par un modèle), **donnée de la base** (valeur publiée propre à un matériel).
 
 ## 1.1 Un commandant par camp
 

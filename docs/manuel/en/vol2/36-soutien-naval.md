@@ -22,10 +22,10 @@ A **tanker**, in STORM's sense, is any ship of your side that carries a **fuel c
 | Tanker considered stopped | less than 2 kt |
 | Rate | 70 kg/s |
 
-Game values.
+STORM assumptions.
 **Setting**: radial menu on the tanker; the tanker itself keeps its orders (you can have it steam in a straight line at 12 kt during the transfer).
 **AI**: the AI replenishes its surface ships below 40 % fuel and keeps a tanker behind each patrol (3.6.2, 3.7).
-**Munitions**: a supply ship may also carry munitions for the others (scenario: `supply = [{ weapon = "…", count = … }]` on the unit). Alongside, a surface receiver refills, launcher by launcher, those of a weapon the supply ship carries (compatible ships: same weapon), up to their capacity; one launcher's load crosses in one go every (mass of the rounds ÷ 8 kg/s) seconds (about 30 t/h, game value). A ship with no fuel to take replenishes munitions only; the replenishment ends when fuel and munitions are both done. Log: “{0} took {1} {2} from {3}”. The AI also sends alongside a ship with an empty launcher of a weapon a supply ship of its side carries.
+**Munitions**: a supply ship may also carry munitions for the others (scenario: `supply = [{ weapon = "…", count = … }]` on the unit). Alongside, a surface receiver refills, launcher by launcher, those of a weapon the supply ship carries (compatible ships: same weapon), up to their capacity; one launcher's load crosses in one go every (mass of the rounds ÷ 8 kg/s) seconds (about 30 t/h, STORM assumption). A ship with no fuel to take replenishes munitions only; the replenishment ends when fuel and munitions are both done. Log: “{0} took {1} {2} from {3}”. The AI also sends alongside a ship with an empty launcher of a weapon a supply ship of its side carries.
 **Log**: “{0} took {1} t of fuel from {2}”.
 **Limits**: no provisions, and mounts' reserves and magazines are not refilled (launchers only); one station per side (two receivers at a time, the others waiting astern); no effect of sea state on the transfer. Replenishment stops if either ship is lost or if the receiving ship receives a movement order (including automatic torpedo evasion).
 :::
@@ -52,7 +52,7 @@ Two naval missions are created in the “Missions” window or by right-clicking
 | Surface patrol | 9 m/s (≈ 17.5 kt), at most the maximum speed |
 | Anti-submarine patrol | 5 m/s (≈ 9.7 kt), to limit the self-noise of hull sonars |
 
-Game values.
+STORM assumptions.
 **Setting**: “Missions” window (zone, units); rules of engagement and emissions through the “Doctrine and ROE” window (an anti-submarine patrol does not switch on its active sonars by itself: set it to “all active” if you wish).
 **AI**: the AI creates its own patrols; it adds a tanker on station and, for anti-submarine patrols, dipping-sonar helicopters (3.7). It assigns neither tankers nor unarmed ships to them.
 **Log**: no line of its own.
@@ -100,7 +100,7 @@ A ship with a flight deck described in the database (aircraft carrier, amphibiou
 | Deck closure | half the damage points lost |
 | Maximum sea state | 6 (aircraft), 5 (helicopters) |
 
-Game values except the launch interval.
+STORM assumptions except the launch interval.
 **Setting**: automatic; the ship's speed and heading are free.
 **AI**: identical for its aircraft carriers.
 **Log**: see the air chapter.

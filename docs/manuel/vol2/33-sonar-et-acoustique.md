@@ -146,9 +146,9 @@ Les navires de surface gardent le bruit rayonné de leur fiche (estimation de la
 
 | Grandeur | Valeur |
 |---|---|
-| Distance d'arrêt sur le point | 300 m (valeur de jeu) |
-| Hauteur de trempage | 30 m (valeur de jeu) |
-| Conditions de fonctionnement | hauteur ≤ 150 m, vitesse < 2,5 m/s (valeurs de jeu) |
+| Distance d'arrêt sur le point | 300 m (hypothèse STORM) |
+| Hauteur de trempage | 30 m (hypothèse STORM) |
+| Conditions de fonctionnement | hauteur ≤ 150 m, vitesse < 2,5 m/s (hypothèses STORM) |
 | Immersion de l'antenne | donnée de la base (au plus 150 m), sinon 50 m |
 
 **Réglage** : ordre manuel ; la fiche affiche « Sonar trempé : en immersion » ou « relevé ». La partie active suit le contrôle des émissions (« tout actif »).

@@ -53,7 +53,7 @@ For an order to a formation, the transmission delay is that of the formation's f
 :::fiche Delay of an order
 **Trigger**: any order to a unit or formation of a linked side, with a setting other than “none”.
 **What the unit does**: it carries out the order when it reaches it: transmission delay, plus the echelon's time with the “realistic” setting, plus cyber delays (8.1.5).
-**Values**: see the tables above (game values for the echelon times).
+**Values**: see the tables above (STORM assumptions for the echelon times).
 **Setting**: Options › Realism › “Order delays”; key `delays` of the scenario's `[[command]]` table (`none`, `simplified`, `realistic`), with the side's command post (key `post`).
 **AI**: identical: the AI's orders are subject to the same delays.
 **Log**: the unit card shows “order sent: applied when time resumes if the simulation is paused”; the order is logged when it is applied.

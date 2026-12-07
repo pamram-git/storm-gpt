@@ -26,7 +26,7 @@ A formation is selected by clicking one of its vehicles (context menu “Select 
 **What the unit does**: the formation computes **a single route** from its head, for its most constraining vehicle: the lowest road speed of its members, the greatest mass (for bridges), and a tracked running gear only if all its vehicles are tracked.
 - If there is a road route faster than the straight line, the vehicles follow it **in column**: the one closest to the road sets off first, each following one sets off the time it takes to cover 50 m after the previous one, all at the speed of the slowest.
 - Otherwise, the formation advances **in line** across country: each vehicle receives its own arrival point, 100 m from its neighbour, on a line perpendicular to the direction of the objective and centred on it.
-**Values**: column interval 50 m, line interval 100 m (game values); speed of the slowest member, capped by the requested speed.
+**Values**: column interval 50 m, line interval 100 m (STORM assumptions); speed of the slowest member, capped by the requested speed.
 **Setting**: formation order; the formation's “roads” / “across country” choice (a single vehicle set to “across country” switches the whole formation to line).
 **AI**: identical; the AI's land missions move its formations with this same order.
 **Log**: unit card of each vehicle, “on road · {class}” or “under way · off road”.
@@ -48,7 +48,7 @@ A route or stop order given to a formation ends the attack orders of its vehicle
 :::fiche Order delay by echelon
 **Trigger**: an order given to a formation or to a land vehicle, with “realistic” order delays.
 **What the unit does**: on top of its transmission, the order waits for the echelon's execution time, counted from the number of vehicles in the formation.
-**Values**: single vehicle 1 min; formation of 1 to 5 vehicles 2 min; 6 to 20, 5 min; above 20, 15 min (game values).
+**Values**: single vehicle 1 min; formation of 1 to 5 vehicles 2 min; 6 to 20, 5 min; above 20, 15 min (STORM assumptions).
 **Setting**: Options › Realism › Order delays.
 **AI**: identical; the AI suffers the same delays, and cyber jamming of command lengthens them by 5 min (9.1).
 **Log**: Unit reasoning, “{0} order(s) waiting: unit out of reach of its network, sent as soon as the link is back.” when the link is missing.
@@ -102,7 +102,7 @@ A land mission is defined in the missions window, like an air mission: a type, a
 :::fiche Delaying mission
 **Trigger**: units assigned to a delaying mission (code DELAY), with a forward area and a fallback point.
 **What the unit does**: they go to the forward area, weapons free. As soon as your tactical picture shows a confirmed land contact less than 3 km from one of them, all fall back to the fallback point, and stay there.
-**Values**: fallback triggered at 3 km (game value).
+**Values**: fallback triggered at 3 km (STORM assumption).
 **Setting**: missions window.
 **AI**: Russian doctrine pushes a delaying action 10 km ahead of its defences (4.6).
 **Log**: unit card, mission “delaying action”.

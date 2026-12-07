@@ -25,7 +25,7 @@ Le calage est fait pour qu'un vol stabilisé reproduise exactement les tables : 
 | 11 000 m | 0,364 kg/m³ | 43 % |
 | 13 000 m | 0,265 kg/m³ | 34 % |
 
-Sans donnée de poussée (turbopropulseurs, moteurs à pistons), le moteur suppose un rapport poussée/poids de 0,3 à pleine charge (valeur de jeu).
+Sans donnée de poussée (turbopropulseurs, moteurs à pistons), le moteur suppose un rapport poussée/poids de 0,3 à pleine charge (hypothèse STORM).
 **Réglage** : automatique.
 **IA** : identique pour l'IA.
 **Journal** : aucun.
@@ -91,7 +91,7 @@ Taux de virage correspondants à 250 m/s : 5,1°/s à 2,5 g, 8,7°/s à 4 g, 20,
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : aucun.
-**Limites** : en esquive, le virage n'est pas limité à la poussée : l'avion perd de la vitesse comme un vrai chasseur en virage serré. Le facteur de charge structural, faute de donnée publiée, vaut 8 pour un chasseur, 7 pour un avion d'attaque ou d'entraînement, 3 pour un bombardier ou un hélicoptère, 2,5 pour les autres (valeurs de jeu).
+**Limites** : en esquive, le virage n'est pas limité à la poussée : l'avion perd de la vitesse comme un vrai chasseur en virage serré. Le facteur de charge structural, faute de donnée publiée, vaut 8 pour un chasseur, 7 pour un avion d'attaque ou d'entraînement, 3 pour un bombardier ou un hélicoptère, 2,5 pour les autres (hypothèses STORM).
 :::
 
 :::fiche Vent

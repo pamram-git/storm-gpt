@@ -13,7 +13,7 @@ Chaque camp dispose d'**équipes cyber** : 2 par défaut, nombre fixé par le sc
 :::fiche Préparer une opération cyber
 **Déclenchement** : ordre « Opération cyber » sur un contact de votre image tactique, avec une équipe libre.
 **Ce que fait l'unité** : l'équipe vérifie que l'unité derrière le contact convient à l'opération choisie (9.1.3), puis la prépare. À la fin de la préparation, si la cible existe encore, un tirage décide de la réussite : réussie, l'opération produit son effet pour sa durée ; échouée, elle ne produit rien. Une cible détruite avant la fin de la préparation rend l'opération caduque.
-**Valeurs** : réussite **60 %**, moins **20 points** pour chaque opération antérieure de votre camp contre la même cible dans les 24 h (l'adversaire corrige ses failles), moins 15 ou 30 points selon la posture défensive de l'adversaire (estimation et valeurs de jeu).
+**Valeurs** : réussite **60 %**, moins **20 points** pour chaque opération antérieure de votre camp contre la même cible dans les 24 h (l'adversaire corrige ses failles), moins 15 ou 30 points selon la posture défensive de l'adversaire (estimation et hypothèses STORM).
 **Réglage** : panneau Géopolitique, onglet Cyber (« Nos opérations », chance affichée « chance {0} % », bouton « Annuler » pendant la préparation).
 **IA** : l'IA lance ses propres opérations (9.1.6).
 **Journal** : « Opération cyber « {0} » en préparation contre {1} » ; « … contre {1} : réussite » ; « … contre {1} : échec » ; « … contre {1} : fin de l'effet » ; « … contre {1} annulée » ; « Opération cyber « {0} » : cible {1} perdue ».
@@ -31,7 +31,7 @@ Chaque camp dispose d'**équipes cyber** : 2 par défaut, nombre fixé par le sc
 | Paralysie d'une base | une piste, un abri, un hangar, un réservoir ou un dépôt d'une base | 4 h | 2 h | 3 |
 | Produits spatiaux | une station sol spatiale du camp adverse | 3 h | 2 h | 2 |
 
-Ces durées et niveaux sont des valeurs de jeu.
+Ces durées et niveaux sont des hypothèses STORM.
 
 :::fiche Reconnaissance
 **Déclenchement** : réussite d'une opération de reconnaissance.
@@ -98,7 +98,7 @@ Ces durées et niveaux sont des valeurs de jeu.
 :::fiche Détection et attribution
 **Déclenchement** : la fin de la préparation d'une opération (réussie ou non).
 **Ce que fait l'unité** : la victime **détecte** l'opération avec une probabilité qui dépend de son résultat et de sa posture. Une opération détectée est **attribuée** à son auteur 4 h plus tard, ou ne l'est jamais. Seule une opération attribuée a des conséquences politiques : l'auteur perd de la légitimité (d'autant plus que le niveau de l'opération est haut) et de la cohésion, la victime gagne de la légitimité, et l'opération compte comme un **acte de son niveau** pour l'escalade : au-delà du niveau autorisé de l'auteur, c'est un dépassement (9.0.5), avec la réciprocité.
-**Valeurs** (estimation et valeurs de jeu) :
+**Valeurs** (estimation et hypothèses STORM) :
 
 | Grandeur | Valeur |
 |---|---|
@@ -121,7 +121,7 @@ Exemple : une paralysie de base (niveau 3) lancée alors que vous êtes au nivea
 :::fiche Posture défensive cyber
 **Déclenchement** : choix de la posture dans l'onglet Cyber (« Posture défensive : »).
 **Ce que fait l'unité** : la posture rend les opérations adverses moins sûres et plus visibles, au prix de vos propres délais d'ordres.
-**Valeurs** (valeurs de jeu) :
+**Valeurs** (hypothèses STORM) :
 
 | Posture | Réussite adverse | Détection | Vos ordres | Équipes |
 |---|---|---|---|---|
@@ -140,7 +140,7 @@ Exemple : une paralysie de base (niveau 3) lancée alors que vous êtes au nivea
 :::fiche Opérations cyber (IA)
 **Déclenchement** : toutes les 5 min, pour une IA vétéran (une opération en préparation au plus) ou expert (toutes ses équipes libres).
 **Ce que fait l'unité** : elle choisit ses cibles dans cet ordre, en écartant toute cible déjà visée dans les 24 h et toute opération dont le niveau dépasse son niveau autorisé : neutralisation des radars des défenses aériennes à moins de 150 km de ses zones de frappe ou de suppression ; brouillage du commandement ; paralysie d'une base aérienne tant qu'elle connaît des aéronefs adverses ; produits spatiaux sur une station sol adverse ; coupure de réseau d'un ennemi à moins de 100 km de ses unités ; reconnaissance des ennemis qu'elle n'a pas vus depuis plus d'une heure.
-**Valeurs** : celles de la règle (valeurs de jeu).
+**Valeurs** : celles de la règle (hypothèses STORM).
 **Réglage** : difficulté.
 **IA** : c'est le comportement de l'IA ; une recrue ne lance aucune opération.
 **Journal** : « Opération cyber « {0} » contre le contact {1} ».
@@ -150,7 +150,7 @@ Exemple : une paralysie de base (niveau 3) lancée alors que vous êtes au nivea
 :::fiche Posture cyber (IA)
 **Déclenchement** : toutes les 5 min, quelle que soit la difficulté.
 **Ce que fait l'unité** : elle passe en posture **renforcée** après au moins une intrusion détectée dans les 6 h, **maximale** (expert seulement) après deux, et revient à la normale après 12 h sans intrusion.
-**Valeurs** : 6 h, 12 h (valeurs de jeu).
+**Valeurs** : 6 h, 12 h (hypothèses STORM).
 **Réglage** : difficulté.
 **IA** : c'est le comportement de l'IA.
 **Journal** : « Posture cyber : {0} » (« Normale », « Renforcée », « Maximale »).

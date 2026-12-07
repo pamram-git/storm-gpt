@@ -146,9 +146,9 @@ Surface ships keep the radiated noise of their database entry (database estimate
 
 | Quantity | Value |
 |---|---|
-| Stopping distance at the point | 300 m (game value) |
-| Dipping height | 30 m (game value) |
-| Operating conditions | height ≤ 150 m, speed < 2.5 m/s (game values) |
+| Stopping distance at the point | 300 m (STORM assumption) |
+| Dipping height | 30 m (STORM assumption) |
+| Operating conditions | height ≤ 150 m, speed < 2.5 m/s (STORM assumptions) |
 | Array depth | database value (at most 150 m), otherwise 50 m |
 
 **Setting**: manual order; the card shows “Dipping sonar: lowered” or “raised”. The active part follows emission control (“all active”).
