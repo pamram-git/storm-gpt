@@ -1796,6 +1796,7 @@
 "opt.end" = "Fin de simulation"
 "opt.maxhours" = "Durée maximale sans fin prévue"
 "opt.maxhours_note" = "Pour les scénarios qui ne fixent aucune fin : arrêt après tant d'heures simulées (96 par défaut, 0 : jamais). S'applique à la prochaine simulation."
+"alert.terrain" = "Relief : fichier ou tuile corrompu ignoré, le niveau de relief plus grossier est utilisé à sa place ({0})."
 "ed.end_no_time" = "aucune heure de fin"
 "ed.end_set" = "Fixer une heure de fin"
 # Themes in a loop, Ctrl + arrows (26/11/2026)

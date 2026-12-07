@@ -535,6 +535,8 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
         if last_diag.elapsed() >= Duration::from_secs(1) {
             last_diag = wall();
             diag_events(&engine, &mut seen_ai, &mut seen_events);
+            // Registry V0b: a corrupt terrain file is ignored (coarser level), and the player told.
+            for f in storm_geo::terrain::take_faults() { alert("terrain", t("alert.terrain", &[&f])); }
             if last_status.elapsed() >= Duration::from_secs(60) {
                 last_status = wall();
                 let alive = engine.units().iter().filter(|u| u.alive).count();
@@ -1140,6 +1142,31 @@ pub fn sim_end(sim: tauri::State<'_, Sim>) -> Result<EndView, String> { sim.insp
 #[tauri::command(async)]
 pub fn sim_subscribe(sim: tauri::State<'_, Sim>, channel: Channel<InvokeResponseBody>) -> Result<(), String> {
     sim.send(Ctl::Subscribe(channel))
+}
+
+/// Messages for the player that do not come from a command (registry V0b): terrain faults,
+/// automatic saves, engine stop. Taken by the main window (`sim_alerts`).
+static ALERTS: Mutex<Vec<Alert>> = Mutex::new(Vec::new());
+
+#[derive(Clone, serde::Serialize)]
+pub struct Alert {
+    /// "terrain", "autosave", "engine".
+    kind: &'static str,
+    text: String,
+}
+
+/// Queues a message for the player (and writes it to the diagnostic log).
+fn alert(kind: &'static str, text: String) {
+    crate::diag::log(if kind == "autosave" { "save" } else { "error" }, &text);
+    if let Ok(mut a) = ALERTS.lock() {
+        if a.len() < 50 { a.push(Alert { kind, text }); }
+    }
+}
+
+/// Messages for the player since the last call (registry V0b).
+#[tauri::command]
+pub fn sim_alerts() -> Vec<Alert> {
+    ALERTS.lock().map(|mut a| std::mem::take(&mut *a)).unwrap_or_default()
 }
 
 /// Clock as the engine thread last left it: paused, tick (for windows without the frame stream).

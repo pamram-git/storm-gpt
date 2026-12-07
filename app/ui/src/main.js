@@ -874,6 +874,7 @@ async function startSim(map) {
   const ch = new tauri.core.Channel();
   ch.onmessage = (buf) => { SIM.latest = buf; };
   await tauri.core.invoke('sim_subscribe', { channel: ch });
+  startAlerts();
   // The picture goes once the first image of the world is on the map (6 s at most).
   { const t0 = performance.now(); const gone = () => { if (SIM.frame || performance.now() - t0 > 6000) LOADER.finish(); else setTimeout(gone, 150); }; gone(); }
   const tick = () => {
@@ -3003,6 +3004,20 @@ function terrainHtml(ti, ll) {
 }
 
 // ---- Orders menu, groups, similar units (lot P9.3) ----------------------------------------------
+
+/** Registry V0b: messages of the engine thread for the player (terrain fault, automatic save,
+ * engine stop), read every two seconds. */
+function startAlerts() {
+  setInterval(() => {
+    tauri.core.invoke('sim_alerts').then((list) => {
+      for (const a of list) {
+        notice(a.text);
+        if (a.kind !== 'autosave') report(a.kind, a.text);
+        if (a.kind === 'engine') window.alert(a.text);
+      }
+    }).catch(() => {});
+  }, 2000);
+}
 
 /** Short message in the time bar for a few seconds. */
 function notice(text) {
