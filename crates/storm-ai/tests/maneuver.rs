@@ -61,6 +61,10 @@ impl World {
         let cfg = Config { doctrine, profile: Profile::Methodical, difficulty: Difficulty::Expert };
         match tune { Some(f) => attach_tuned(&mut self.e, 1, cfg, f), None => attach(&mut self.e, 1, cfg) }
     }
+    fn ai_profile(&mut self, doctrine: Doctrine, profile: Profile, tune: Option<fn(&mut Tuning)>) {
+        let cfg = Config { doctrine, profile, difficulty: Difficulty::Expert };
+        match tune { Some(f) => attach_tuned(&mut self.e, 1, cfg, f), None => attach(&mut self.e, 1, cfg) }
+    }
     fn run_min(&mut self, m: u64) { let t = self.e.tick().0; self.e.run_until(Tick(t + 6000 * m)); }
     fn has(&self, text: &str) -> bool { self.e.decisions().iter().any(|d| d.text.starts_with(text)) }
     fn log(&self) -> String { self.e.decisions().iter().map(|d| format!("{:>6} {}", d.tick.0 / 100, d.text)).collect::<Vec<_>>().join("\n") }
@@ -324,3 +328,168 @@ fn nato_falls_back_when_outnumbered_and_russia_holds() {
     assert!(km_between(off.centre(20, 3), (55.20, 20.003)) < 0.5);
 }
 
+
+// ---- Registry 26.35 ----
+
+/// NATO holds a zone with a garrison and four formations 11 km south; an enemy tank drives into
+/// the zone after 3 min: the reserve plugs the breach, then a new one is formed from the fixing
+/// group's rearmost (three fixing, two kept).
+fn rebuild_world(tune: Option<fn(&mut Tuning)>) -> World {
+    let mut w = World::new();
+    w.formation("Garnison", 20, 2, 55.30, 20.0);
+    w.formation("Appui", 30, 2, 55.20, 20.0);
+    w.formation("Soutien", 70, 2, 55.19, 19.98);
+    w.formation("Second", 80, 2, 55.17, 19.99);
+    w.formation("Reserve", 40, 2, 55.15, 20.02);
+    w.objective(1, "Tenir le pont", false, 55.30, 20.0, 3.0, 10.0);
+    w.tank(50, 0, 55.40, 20.02);
+    w.radar(55.25, 20.3, 150.0);
+    w.ai(Doctrine::Nato, tune);
+    w.e.schedule(Tick(18_000), Command::Goto { unit: UnitId(50), lat: 55.31 * DEG, lon: 20.02 * DEG, speed: 15.0 });
+    w
+}
+
+#[test]
+fn a_new_reserve_is_formed_once_the_first_is_committed() {
+    let mut w = rebuild_world(None);
+    w.run_min(30);
+    assert!(w.has("@ai.reserve_plug|Reserve|Tenir le pont|"), "{}", w.log());
+    assert!(w.has("@ai.reserve_rebuilt|"), "{}", w.log());
+    // The breach already has its reserve: the new one is not sent to it.
+    assert_eq!(w.e.decisions().iter().filter(|d| d.text.starts_with("@ai.reserve_plug|")).count(), 1, "{}", w.log());
+    let mut off = rebuild_world(Some(|t| t.d.maneuver_reserve_rebuild = false));
+    off.run_min(30);
+    assert!(off.has("@ai.reserve_plug|Reserve|Tenir le pont|"), "{}", off.log());
+    assert!(!off.has("@ai.reserve_rebuilt|"), "{}", off.log());
+}
+
+/// Russia: an objective to take held by twelve enemy tanks (the attack is deferred), a zone to
+/// hold with its garrison, two free formations; an enemy tank drives into the zone after 3 min.
+fn standby_world(tune: Option<fn(&mut Tuning)>) -> World {
+    let mut w = World::new();
+    w.formation("Garnison", 20, 2, 55.30, 20.0);
+    w.formation("Appui", 30, 2, 55.20, 20.0);
+    w.formation("Reserve", 40, 2, 55.15, 20.02);
+    w.objective(1, "Prendre la ville", true, 55.10, 20.4, 2.0, 100.0);
+    for k in 0..12 { w.tank(60 + k, 0, 55.10, 20.4 + 0.003 * f64::from(k)); }
+    w.objective(2, "Tenir le pont", false, 55.30, 20.0, 3.0, 1.0);
+    w.tank(50, 0, 55.40, 20.02);
+    w.radar(55.25, 20.3, 150.0);
+    w.ai(Doctrine::Russia, tune);
+    w.e.schedule(Tick(18_000), Command::Goto { unit: UnitId(50), lat: 55.31 * DEG, lon: 20.02 * DEG, speed: 15.0 });
+    w
+}
+
+#[test]
+fn a_reserve_is_held_and_plugs_a_breach_while_the_attack_is_deferred() {
+    let mut w = standby_world(None);
+    w.run_min(30);
+    assert!(w.has("@ai.attack_deferred|Prendre la ville|") || w.has("@ai.attack_aborted|Prendre la ville|"), "{}", w.log());
+    assert!(w.has("@ai.reserve_standby|"), "{}", w.log());
+    assert!(w.has("@ai.reserve_plug|"), "{}", w.log());
+    w.run_min(20);
+    assert!(km_between(w.centre(40, 2), (55.30, 20.0)) < 4.0 || km_between(w.centre(30, 2), (55.30, 20.0)) < 4.0, "{}", w.log());
+    let mut off = standby_world(Some(|t| t.d.maneuver_reserve_standby = false));
+    off.run_min(30);
+    assert!(!off.has("@ai.reserve_standby") && !off.has("@ai.reserve_plug"), "{}", off.log());
+}
+
+#[test]
+fn the_withdrawal_threshold_follows_the_profile_and_the_defender() {
+    // Russia (one to four) holds at one to three when methodical, falls back when cautious.
+    let mut w = World::new();
+    w.formation("Peloton", 20, 3, 55.20, 20.0);
+    for k in 0..9 { w.tank(50 + k, 0, 55.22, 19.99 + 0.003 * f64::from(k)); }
+    w.radar(55.25, 20.3, 150.0);
+    w.ai_profile(Doctrine::Russia, Profile::Cautious, None);
+    w.run_min(15);
+    assert!(w.has("@ai.withdraw|Peloton|0.33|0.35|"), "{}", w.log());
+    assert!(w.has("@ai.withdraw_mod|Peloton|0.35|0.25|1.40|1.00"), "{}", w.log());
+    // NATO (one to two) falls back at three to seven in the open, holds in a defended zone (x0.7).
+    let open = |hold: bool| {
+        let mut w = World::new();
+        w.formation("Peloton", 20, 3, 55.20, 20.0);
+        for k in 0..7 { w.tank(50 + k, 0, 55.22, 19.99 + 0.003 * f64::from(k)); }
+        if hold { w.objective(1, "Tenir le bourg", false, 55.20, 20.0, 2.0, 10.0); }
+        w.radar(55.25, 20.3, 150.0);
+        w.ai(Doctrine::Nato, None);
+        w.run_min(15);
+        w
+    };
+    let a = open(false);
+    assert!(a.has("@ai.withdraw|Peloton|0.43|0.50|"), "{}", a.log());
+    let b = open(true);
+    assert!(!b.has("@ai.withdraw|"), "{}", b.log());
+}
+
+/// Woods east of 20° E (slow going), grass west.
+struct WoodsEast;
+impl storm_core::ground::Land for WoodsEast {
+    fn elevation(&self, _lat: f64, _lon: f64) -> f64 { 0.0 }
+    fn cover(&self, _lat: f64, lon: f64) -> storm_core::ground::Cover {
+        if lon > 20.0 * DEG { storm_core::ground::Cover::Tree } else { storm_core::ground::Cover::Grass }
+    }
+}
+
+#[test]
+fn with_both_flanks_alike_the_going_chooses_the_flank() {
+    let mut w = World::new();
+    w.e.set_land(std::sync::Arc::new(WoodsEast));
+    w.formation("Avant", 20, 3, 55.20, 19.995);
+    w.formation("Centre", 30, 3, 55.20, 20.010);
+    w.formation("Arriere", 40, 3, 55.17, 20.0);
+    w.objective(1, "Prendre la crete", true, 55.30, 20.0, 2.0, 10.0);
+    w.tank(50, 0, 55.30, 20.0);
+    w.radar(55.25, 20.0, 10.5);
+    w.run_min(2);
+    w.ai(Doctrine::Russia, None);
+    w.run_min(1);
+    assert!(w.has("@ai.flank|Prendre la crete|~ai.side.left|"), "{}", w.log());
+    assert!(w.has("@ai.flank_going|Prendre la crete|~ai.side.left|"), "{}", w.log());
+    // Flat ground everywhere: right by default, logged.
+    let mut v = flank_world(false, false, None);
+    v.run_min(1);
+    assert!(v.has("@ai.flank_default|Prendre la crete"), "{}", v.log());
+}
+
+// ---- Registry 26.32: delegation ----
+
+/// The threat world of point 27.18 without a commander: the player keeps the garrison (eight
+/// tanks in the zone) and delegates "Appui" and "Reserve" by journaled orders (Russia, cautious,
+/// expert).
+fn delegation_world() -> (World, Snapshot) {
+    let mut w = World::new();
+    w.formation("Garnison", 20, 8, 55.30, 19.99);
+    w.formation("Appui", 30, 2, 55.20, 20.0);
+    w.formation("Reserve", 40, 2, 55.19, 20.02);
+    w.objective(1, "Tenir le pont", false, 55.30, 20.0, 3.0, 10.0);
+    for k in 0..6 { w.tank(50 + k, 0, 55.354, 19.99 + 0.004 * f64::from(k)); }
+    w.radar(55.25, 20.3, 150.0);
+    storm_ai::install();
+    let snap = Snapshot::from_bytes(&w.e.snapshot().to_bytes()).unwrap();
+    for id in [30, 31, 40, 41] { w.e.submit(Command::DelegateUnit { side: 1, unit: UnitId(id) }); }
+    let cfg = Config { doctrine: Doctrine::Russia, profile: Profile::Cautious, difficulty: Difficulty::Expert }.code();
+    w.e.submit(Command::Delegate { side: 1, on: true, cfg, domains: 0 });
+    (w, snap)
+}
+
+use storm_core::engine::save::Snapshot;
+
+#[test]
+fn a_delegation_is_a_journaled_order_replayed_and_counts_the_kept_units_as_friends() {
+    let (mut w, snap) = delegation_world();
+    w.run_min(10);
+    assert_eq!(w.e.ai_sides(), vec![1]);
+    assert!(w.has("@ai.take_command|4|~ai.doctrine.russia|~ai.profile.cautious|~ai.difficulty.expert"), "{}", w.log());
+    assert!(w.e.ai_commands(UnitId(30)) && !w.e.ai_commands(UnitId(20)));
+    // The garrison kept by the player stands in the zone: no threat, no reserve sent to it.
+    assert!(!w.has("@ai.reserve_plug"), "{}", w.log());
+    // The replay of the journal from before the delegation gives the same world.
+    let r = Engine::replay(&snap, w.e.journal(), w.e.tick(), &(std::sync::Arc::new(Flat) as std::sync::Arc<dyn storm_core::ground::Land>), None).unwrap();
+    assert_eq!(r.decisions(), w.e.decisions());
+    assert_eq!(r.fingerprint(), w.e.fingerprint());
+    // Taken back by an order.
+    w.e.submit(Command::Delegate { side: 1, on: false, cfg: [0; 3], domains: 0 });
+    w.run_min(1);
+    assert!(w.e.ai_sides().is_empty());
+}

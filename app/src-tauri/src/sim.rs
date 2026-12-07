@@ -2447,7 +2447,7 @@ pub fn sim_contact_card(sim: tauri::State<'_, Sim>, contact: u32) -> Result<Opti
 /// Point 7.7: delegation of the player's side to the AI, as the menu shows it: on or not, the
 /// components and nations given, the player's nations (with their unit count).
 #[derive(serde::Serialize)]
-pub struct DelegationView { on: bool, domains: Vec<&'static str>, nations: Vec<String>, available: Vec<(String, usize)> }
+pub struct DelegationView { on: bool, domains: Vec<&'static str>, nations: Vec<String>, available: Vec<(String, usize)>, cfg: [u8; 3] }
 
 /// Nation of each unit of the player's side: the scenario's, else the platform's first (a save).
 fn player_nations(e: &Engine, base: &Base, known: &BTreeMap<u32, String>) -> BTreeMap<u32, String> {
@@ -2469,28 +2469,38 @@ pub fn sim_delegation(sim: tauri::State<'_, Sim>) -> Result<DelegationView, Stri
         let d = scope.map_or(0, |s| s.domains);
         let domains = [(AIR, "air"), (SURFACE, "mer"), (LAND, "terre")].iter().filter(|(b, _)| d & b != 0).map(|(_, k)| *k).collect();
         let given: std::collections::BTreeSet<String> = scope.map(|s| s.units.iter().filter_map(|id| nations.get(&id.0).cloned()).collect()).unwrap_or_default();
-        DelegationView { on, domains, nations: given.into_iter().collect(), available: count.into_iter().collect() }
+        let cfg = DELEGATE_CFG.lock().map(|c| *c).unwrap_or(storm_ai::DELEGATE_DEFAULT.code());
+        DelegationView { on, domains, nations: given.into_iter().collect(), available: count.into_iter().collect(), cfg }
     })
 }
 
+/// Registry 26.32: the settings last chosen for the delegated commander (menu), NATO,
+/// methodical, veteran at first.
+static DELEGATE_CFG: Mutex<[u8; 3]> = Mutex::new([0, 2, 1]);
+
 /// Point 7.7: give the components `domains` ("air", "mer", "terre"; all when empty) of the
-/// units of `nations` (all when empty) of the player's side to an AI commander of the NATO
-/// doctrine (methodical, veteran); `off`: take them back.
+/// units of `nations` (all when empty) of the player's side to an AI commander of settings `cfg`
+/// (doctrine, profile, difficulty as `storm_ai::Config::code`; registry 26.32: chosen in the
+/// menu, NATO, methodical, veteran by default); `off`: take them back. Registry 26.32: sent as
+/// journaled orders (`Command::DelegateUnit`, `Command::Delegate`), so that a replay reproduces
+/// the delegation; a commander already in place keeps its settings (take back first to change).
 #[tauri::command(async)]
-pub fn sim_delegate(sim: tauri::State<'_, Sim>, domains: Vec<String>, nations: Vec<String>, off: bool) -> Result<(), String> {
+pub fn sim_delegate(sim: tauri::State<'_, Sim>, seq: u32, domains: Vec<String>, nations: Vec<String>, off: bool, cfg: Option<[u8; 3]>) -> Result<(), String> {
     let base = sim.base.clone().ok_or("engine not running")?;
     let known = sim.nations.lock().map_err(|_| "nations lock")?.clone();
-    crate::diag::log("order", &format!("delegation off {off} domains {domains:?} nations {nations:?}"));
-    sim.mutate(move |e| {
-        if off { e.detach_commander(PLAYER_SIDE); return Ok(()); }
+    let cfg = storm_ai::Config::from_code(cfg.unwrap_or(storm_ai::DELEGATE_DEFAULT.code())).code();
+    crate::diag::log("order", &format!("delegation off {off} domains {domains:?} nations {nations:?} cfg {cfg:?}"));
+    if off { return sim.send(Ctl::Order(seq, Command::Delegate { side: PLAYER_SIDE, on: false, cfg, domains: 0 })); }
+    if let Ok(mut c) = DELEGATE_CFG.lock() { *c = cfg; }
+    storm_ai::install();
+    let scope = sim.inspect(move |e| {
         let all = player_nations(e, &base, &known);
-        let scope = storm_scenario::file::ai_scope(e, PLAYER_SIDE, &domains, &nations, &all)?;
-        if !e.ai_sides().contains(&PLAYER_SIDE) {
-            storm_ai::attach(e, PLAYER_SIDE, storm_ai::Config { doctrine: storm_ai::Doctrine::Nato, profile: storm_ai::Profile::Methodical, difficulty: storm_ai::Difficulty::Veteran });
-        }
-        e.set_ai_scope(PLAYER_SIDE, (!domains.is_empty() || !nations.is_empty()).then_some(scope));
-        Ok(())
-    })?
+        storm_scenario::file::ai_scope(e, PLAYER_SIDE, &domains, &nations, &all)
+    })??;
+    let whole = scope.domains == 0 && scope.units.is_empty();
+    for u in &scope.units { sim.send(Ctl::Order(seq, Command::DelegateUnit { side: PLAYER_SIDE, unit: *u }))?; }
+    // A delegation of the whole side has no scope: domains 0 and no unit.
+    sim.send(Ctl::Order(seq, Command::Delegate { side: PLAYER_SIDE, on: true, cfg, domains: if whole { 0 } else { scope.domains } }))
 }
 
 /// Point 3.21 (Test 1 Naval, 02/12/2026): one of the player's units attacked in the last minute

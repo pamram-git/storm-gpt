@@ -115,6 +115,9 @@ fn estimate(c: &ContactView) -> Estimate {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Friend { pub id: UnitId, pub lat: f64, pub lon: f64, pub domain: u8, pub platform: u32, pub power: f64, pub reach: [f64; 4], pub busy: bool }
 
+/// Registry 26.32: a delegated commander reckons with the units the player kept (cover, support:
+/// the side's forces in a zone) after its own, as busy friends it never orders.
+
 /// The map at one moment.
 pub struct Situation {
     pub tick: Tick,
@@ -130,10 +133,11 @@ impl Situation {
         let t = view.tick();
         let mut reach_of: BTreeMap<u32, [f64; 4]> = BTreeMap::new();
         let mut type_reach = |p: u32| *reach_of.entry(p).or_insert_with(|| view.type_reach(p));
-        let friends: Vec<Friend> = view.own().iter().map(|u| {
+        let kept = view.kept();
+        let friends: Vec<Friend> = view.own().iter().map(|u| (u, false)).chain(kept.iter().map(|u| (u, true))).map(|(u, kept)| {
             let d = view.domain(u);
             let reach = type_reach(u.platform);
-            let busy = view.mission_of(u.id).is_some() || matches!(u.task, Task::Grounded { .. } | Task::ReturnToBase);
+            let busy = kept || view.mission_of(u.id).is_some() || matches!(u.task, Task::Grounded { .. } | Task::ReturnToBase);
             Friend { id: u.id, lat: u.lat, lon: u.lon, domain: d, platform: u.platform, power: power(d, reach), reach, busy }
         }).collect();
         let enemies = mem.enemies.values().map(|e| {

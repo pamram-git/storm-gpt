@@ -73,6 +73,20 @@ static FACTORY: OnceLock<Factory> = OnceLock::new();
 /// Installed once by the `storm-ai` crate, so that saves and replays rebuild their commanders.
 pub fn install(f: Factory) { let _ = FACTORY.set(f); }
 
+/// Registry 26.32: makes a new commander of a side from its settings (doctrine, profile,
+/// difficulty as `storm_ai` numbers them), for `Command::Delegate`.
+pub type Maker = fn(side: u8, cfg: [u8; 3]) -> Box<dyn Commander>;
+
+static MAKER: OnceLock<Maker> = OnceLock::new();
+
+/// Installed once by the `storm-ai` crate, with `install`.
+pub fn install_maker(f: Maker) { let _ = MAKER.set(f); }
+
+/// Registry 26.32: units given by `Command::DelegateUnit`, waiting for the `Command::Delegate`
+/// applied after them in the same tick (not saved: both are applied in one tick).
+#[derive(bevy_ecs::prelude::Resource, Clone, Debug, Default)]
+pub struct DelegationDraft(pub BTreeMap<u8, std::collections::BTreeSet<UnitId>>);
+
 /// Saved part of the AI: orders in transit, commanders' states, decision log (save format 9).
 #[derive(bevy_ecs::prelude::Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct AiData {
@@ -202,6 +216,12 @@ impl<'a> SideView<'a> {
     fn covers(&self, u: &Unit) -> bool { self.e.world.resource::<AiScopes>().0.get(&self.side).is_none_or(|s| s.covers(u)) }
     /// Point 7.7: the commander commands only part of its side (delegation, allies).
     pub fn scoped(&self) -> bool { self.e.world.resource::<AiScopes>().0.contains_key(&self.side) }
+    /// Registry 26.32: the side's units alive that the commander does not command (kept by the
+    /// player, scoped commander only), in id order: friends it reckons with, never orders.
+    pub fn kept(&self) -> Vec<Unit> {
+        if !self.scoped() { return Vec::new(); }
+        self.e.index.values().filter_map(|&e| self.e.world.get::<Unit>(e)).filter(|u| u.side == self.side && u.alive && !self.covers(u)).copied().collect()
+    }
     /// Confirmed contacts of the side's picture, in contact order.
     pub fn contacts(&self) -> Vec<ContactView> {
         let pics = self.e.world.resource::<super::sense::Pictures>();
@@ -723,6 +743,18 @@ impl Engine {
 
     /// Point 7.7: the player takes a side back from its AI commander (its scope dropped; orders
     /// already on their way arrive; the missions it defined go on with their units).
+    /// Registry 26.32: `Command::Delegate` (see there). Refused without a maker installed.
+    pub(crate) fn delegate(&mut self, side: u8, on: bool, cfg: [u8; 3], domains: u8) -> bool {
+        let units = self.world.resource_mut::<DelegationDraft>().0.remove(&side).unwrap_or_default();
+        if !on { let had = self.commanders.iter().any(|c| c.side() == side); self.detach_commander(side); return had; }
+        if !self.commanders.iter().any(|c| c.side() == side) {
+            let Some(make) = MAKER.get() else { return false };
+            self.attach_commander(make(side, cfg));
+        }
+        self.set_ai_scope(side, (domains != 0 || !units.is_empty()).then(|| Scope { domains, units, missions: Default::default() }));
+        true
+    }
+
     pub fn detach_commander(&mut self, side: u8) {
         self.commanders.retain(|c| c.side() != side);
         self.world.resource_mut::<AiScopes>().0.remove(&side);
