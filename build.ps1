@@ -144,31 +144,33 @@ $Versions = 'P:\Mes projets\claude\STORM\versions'
 # plans, escort jamming, artillery setting up, naval logistics, side-scan moored mines; base recompiled with draughts and
 # sensor places; save format 51): changed: espace-baltique, raid-sebastopol, test-ia-contre-ia, tempete-baltique, space espace-baltique, space tempete-baltique, space raid-sebastopol, spacedemo, geodemo. Bench unchanged. The demo fingerprint is left as it
 # was (2,000-unit demo not run in the container, rule of P of 06/12/2026): to be confirmed by build.cmd -Check.
+# Base recompiled with the Puma 6x6 (storm-dbs puma-6x6 fc99928, 07/12/2026): the new platform shifts the base
+# indices, so these changed: crepuscule-baltique, espace-baltique, ia-kaliningrad, raid-sebastopol, reseaux-baltique, suwalki-bataillon, test-ia-contre-ia, tempete-baltique, crise-baltique, space crepuscule-baltique, space espace-baltique, space tempete-baltique, space raid-sebastopol, intel, gnss, satcom, counter, spacedemo, geodemo. Bench unchanged; demo left to build.cmd -Check.
 $BenchHash = '212722c3450212c3'
 $DemoHash = 'cf50baa53891c828'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 $ScenarioHashes = [ordered]@{
-  'crepuscule-baltique' = 'ea4be539ab331a97'; 'espace-baltique' = 'f7e7a59bab08813b'; 'frappe-antinavire' = 'f80a525f4ba03889'; 'frappe-mixte' = 'b7786aa6348c1f61'
-  'groupe-aeronaval' = '19e11e77684ef0ef'; 'ia-kaliningrad' = '286f3407cfdb586e'; 'raid-baltique' = '3f3d3a17f5d3995e'
-  'raid-sebastopol' = '053813b1a3a64308'; 'reseaux-baltique' = 'aee217fa865bd61c'; 'suwalki-bataillon' = 'fbeaa737a07b9365'
-  'test-ia-contre-ia' = '19b32ff63dc13ea5'; 'tempete-baltique' = '7077a5aa8d99b922'; 'crise-baltique' = '97347a1cd06b807c'
+  'crepuscule-baltique' = 'c400284eaf3225bf'; 'espace-baltique' = '7c116400b987077f'; 'frappe-antinavire' = 'f80a525f4ba03889'; 'frappe-mixte' = 'b7786aa6348c1f61'
+  'groupe-aeronaval' = '19e11e77684ef0ef'; 'ia-kaliningrad' = '1795d24a36471c3c'; 'raid-baltique' = '3f3d3a17f5d3995e'
+  'raid-sebastopol' = '39501db63f3bcfc5'; 'reseaux-baltique' = 'dac1b99efa9d66ef'; 'suwalki-bataillon' = 'fef4f6d8df1a0294'
+  'test-ia-contre-ia' = 'd1ff1368d1e8d363'; 'tempete-baltique' = 'bd10a54da225dc5f'; 'crise-baltique' = 'd35712204b65704f'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '4575fc41ab8474f8'; 'espace-baltique' = 'e68cb3bc4f58ea3b'; 'tempete-baltique' = 'c7ff65fd61d3082d'; 'raid-sebastopol' = '2f40b0ac2ee619bd' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '0e37612c67d17400'; 'espace-baltique' = 'd9d9b46e4df2b77f'; 'tempete-baltique' = 'ac60cc3d6f24027a'; 'raid-sebastopol' = '2bffe26d768473f8' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
-$IntelHash = 'e62b8fced434c58e'
+$IntelHash = '57a2740505af1354'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).
-$GnssHash = '65d2c285d4200e97'
+$GnssHash = '77b2f03e5313b79e'
 # Satellite communications jamming (lot P11.6.i): MQ-9A and three Magura against a Tirada-2 (storm satcom-demo).
-$SatcomHash = 'a2059e0c9157d130'
+$SatcomHash = '865619ab0fd8dba3'
 # Early warning of ballistic launches (lot P11.7): Iskander against a Patriot battery, 4 seeds (storm warning-demo).
 $WarningHash = '80a8faf17789789b'
 # Counter-space (lot P11.8): Nudol, Peresvet and Tirada-2S against blue imaging requests, three rules (storm counterspace-demo).
-$CounterHash = 'a7c0bbd451068aa9'
+$CounterHash = 'ca6f6e0f49ef884d'
 # End-of-lot demonstration of P11 (lot P11.10): scenario espace-baltique, space on and off (storm space-demo).
-$SpaceDemoHash = '163c3d83135d4074'
+$SpaceDemoHash = '37091f854a9c5c39'
 # End-of-lot demonstration of P12 (lot P12.8): scenario crise-baltique, 8 h, scripted blue against the AI (storm geo-demo).
-$GeoDemoHash = 'e8a6fa53d5fb2678'
+$GeoDemoHash = 'ab99d5531dc2687c'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 function Run($exe, [string[]]$arguments) {
