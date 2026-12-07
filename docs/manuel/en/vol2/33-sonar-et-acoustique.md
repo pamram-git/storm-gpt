@@ -105,8 +105,8 @@ The array is always brought back above the bottom: in 40 m of water, a towed arr
 **Setting**: emission control of the unit, its formation, its mission or the side (“Doctrine and ROE” window, “Emissions” line of the card): “silent”, “navigation”, “radars”, “all active”. By default, ships are on “radars” (active sonar off) and submarines on “silent”.
 **AI**: the AI follows the same emission levels.
 **Log**: no line.
-**Reverberation** (lot M30a): the echo is compared with the noise **and** with the reverberation of the same pulse off the floor (floor shallower than 200 m) or the surface: in shallow water such as the Baltic an active sonar is limited by it at long range, and a stronger pulse gains less there than in deep water.
-**Interception** (lot M30a): the pings of an active sonar carry much farther than their echo (one-way loss): any enemy passive sonar in range that listens in the pulse's band (or a nearby band, with a 15 dB loss) takes a bearing on the emitter. Pinging gives you away. The same goes for a helicopter's dipping sonar while it is lowered (low hover) and pinging: the helicopter is then located by the pulse of its transducer, not by its noise (registry 26.44).
+**Reverberation**: the echo is compared with the noise **and** with the reverberation of the same pulse off the floor (floor shallower than 200 m) or the surface: in shallow water such as the Baltic an active sonar is limited by it at long range, and a stronger pulse gains less there than in deep water.
+**Interception**: the pings of an active sonar carry much farther than their echo (one-way loss): any enemy passive sonar in range that listens in the pulse's band (or a nearby band, with a 15 dB loss) takes a bearing on the emitter. Pinging gives you away. The same goes for a helicopter's dipping sonar while it is lowered (low hover) and pinging: the helicopter is then located by the pulse of its transducer, not by its noise.
 **Limits**: a ship deprived of power switches off its active sonars; the pings of a dipping sonar are not intercepted.
 :::
 
@@ -161,7 +161,7 @@ Surface ships keep the radiated noise of their database entry (database estimate
 
 ### 3.3.7 What other sensors see of a submarine
 
-A submarine at more than 2 m depth is an **underwater** object: radars, optics and infrared do not see it, even at periscope or snorkel depth. Only sonars detect it, with one exception: at 20 m or less (masts raised), a submarine **that transmits** (radar, radio) is heard by enemy radar warning receivers (lot M30a).
+A submarine at more than 2 m depth is an **underwater** object: radars, optics and infrared do not see it, even at periscope or snorkel depth. Only sonars detect it, with one exception: at 20 m or less (masts raised), a submarine **that transmits** (radar, radio) is heard by enemy radar warning receivers.
 
 Conversely, a submarine at 20 m or less uses its radars, its optics and its radar warning receivers (mast raised, 2 m above the water for the horizon). Deeper, it keeps only its sonars: no radar, no radar warning receiver, no radio.
 

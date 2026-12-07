@@ -356,7 +356,7 @@ Chaque camp possède un territoire : par défaut, les terres des pays de ses uni
 | `cohesion` | nombre | 0 à 100 | 70 | cohésion de l'alliance au départ |
 
 :::attention
-La clé `polygon` s'écrit en **[longitude, latitude]**, à l'inverse de toutes les autres positions du fichier, et le cadre `area` en [ouest, sud, est, nord]. Depuis le lot M29, préférez `territory`, en [latitude, longitude] comme le reste du fichier, et `bounds = { south, west, north, east }` ; les clés anciennes gardent leur sens (4.3.6).
+La clé `polygon` s'écrit en **[longitude, latitude]**, à l'inverse de toutes les autres positions du fichier, et le cadre `area` en [ouest, sud, est, nord]. Préférez `territory`, en [latitude, longitude] comme le reste du fichier, et `bounds = { south, west, north, east }` ; `polygon` et `area` restent acceptés (4.3.6).
 :::
 
 ```toml

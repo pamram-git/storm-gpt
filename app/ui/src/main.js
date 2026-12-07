@@ -2609,7 +2609,7 @@ const CREDITS = {
     ['World Ocean Atlas 2023', 'NOAA National Centers for Environmental Information', 'Public domain'],
     ['Marine Regions', 'Flanders Marine Institute (VLIZ)', 'CC BY 4.0'],
     ['Natural Earth', 'naturalearthdata.com', 'Public domain'],
-    ['CelesTrak GP element sets (orbits, lot P11.2)', 'CelesTrak (T. S. Kelso), from the 18th/19th Space Defense Squadron catalogue (space-track.org)', 'Public data, attribution'],
+    ['CelesTrak GP element sets (orbits)', 'CelesTrak (T. S. Kelso), from the 18th/19th Space Defense Squadron catalogue (space-track.org)', 'Public data, attribution'],
   ],
   soft: [
     ['MapLibre GL JS', 'MapLibre contributors', 'BSD-3-Clause'],

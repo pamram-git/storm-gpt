@@ -78,13 +78,13 @@ Un contact a l'un de trois niveaux, affichés dans la colonne Classe :
 | Niveau | Ce que le camp sait | Comment on l'atteint |
 |---|---|---|
 | **détecté** | qu'il y a quelque chose | toute détection |
-| **classé** | son milieu (aérien, surface, sous-marin, terrestre) | trois détections par n'importe quel capteur sur au moins 20 s (lot M30a), ou un regard optique au-delà de la portée de classement, ou un détecteur d'émissions non précis |
+| **classé** | son milieu (aérien, surface, sous-marin, terrestre) | trois détections par n'importe quel capteur sur au moins 20 s, ou un regard optique au-delà de la portée de classement, ou un détecteur d'émissions non précis |
 | **identifié** | son type exact (nom de la plateforme) | un regard optique dans la portée de classement, un détecteur d'émissions précis, un radar NCTR dans ses conditions (5.1.8) |
 
 Un contact ne redescend pas de niveau, sauf dans un cas : quand son objet est détruit et que le contact est repris par un autre objet d'un autre type (5.4.6).
 
 :::attention
-Un contact est montré après trois détections et classé quand ces détections couvrent au moins 20 s (lot M30a) : un contact nouveau reste donc « détecté » quelques secondes à quelques dizaines de secondes, selon la cadence de ses capteurs, sauf si un détecteur d'émissions ou un regard optique le classe d'emblée. La colonne Type affiche alors le milieu (« aérien », « surface »…) pour un contact classé, le nom de la plateforme pour un contact identifié, « inconnu » sinon.
+Un contact est montré après trois détections et classé quand ces détections couvrent au moins 20 s : un contact nouveau reste donc « détecté » quelques secondes à quelques dizaines de secondes, selon la cadence de ses capteurs, sauf si un détecteur d'émissions ou un regard optique le classe d'emblée. La colonne Type affiche alors le milieu (« aérien », « surface »…) pour un contact classé, le nom de la plateforme pour un contact identifié, « inconnu » sinon.
 :::
 
 **Règles d'engagement et classement.** En règles « restreintes », un tir automatique exige un contact **identifié**, ou un contact aérien jugé **hostile par l'IFF** (5.1.8). Un ordre d'attaque passe outre (voir le chapitre consacré aux armes et aux règles d'engagement).

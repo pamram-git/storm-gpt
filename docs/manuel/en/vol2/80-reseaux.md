@@ -176,7 +176,7 @@ An attack order carries the contact with it: it overrides these conditions.
 **Setting**: “Command networks”; radio silence.
 **AI**: identical.
 **Log**: none.
-**Limits**: you see the side's full picture, including what an isolated unit does not receive; a unit without any means of communication in a linked side receives its orders without delay and passes on its detections without delay, as outside the networks (lot M30a); no link saturation and no message priorities.
+**Limits**: you see the side's full picture, including what an isolated unit does not receive; a unit without any means of communication in a linked side receives its orders without delay and passes on its detections without delay, as outside the networks; no link saturation and no message priorities.
 :::
 
 ### 8.0.9 Jamming and cyber operations

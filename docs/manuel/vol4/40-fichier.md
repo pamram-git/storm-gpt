@@ -121,7 +121,7 @@ Une clé obligatoire absente fait échouer la lecture du fichier, avec un messag
 
 ### 4.3.3 Les camps
 
-Les deux camps s'appellent `blue` et `red`. Depuis le lot M29, **toutes** les clés de camp (`side` de chaque table, `known_by`, `[end] objectives`, les noms de camp de `[space] roe` et de `[geopolitics] cyber`) acceptent aussi `bleu` et `rouge`.
+Les deux camps s'appellent `blue` et `red`. **Toutes** les clés de camp (`side` de chaque table, `known_by`, `[end] objectives`, les noms de camp de `[space] roe` et de `[geopolitics] cyber`) acceptent aussi `bleu` et `rouge`.
 
 Écrivez de préférence `blue` et `red` : c'est ce qu'écrit l'éditeur.
 
@@ -133,7 +133,7 @@ Une table en cite souvent une autre par son nom : une unité cite sa base (`base
 
 Une référence introuvable fait échouer le chargement, avec un message qui nomme l'élément fautif et le nom cherché : `mission Frappe PC: no unit named "Fencer 3"`.
 
-Les noms sont uniques (lot M29) : deux lignes `[[unit]]`, une unité et une formation, ou deux missions du même nom sont refusées, de même qu'un nom d'unité qui reprend celui d'un membre de groupe (« Sokol 2 » à côté d'un groupe « Sokol » de deux) ou d'un véhicule de formation. Le chargeur gardait auparavant la dernière sans rien dire.
+Les noms sont uniques : deux lignes `[[unit]]`, une unité et une formation, ou deux missions du même nom sont refusées, de même qu'un nom d'unité qui reprend celui d'un membre de groupe (« Sokol 2 » à côté d'un groupe « Sokol » de deux) ou d'un véhicule de formation.
 
 ### 4.3.5 Les clés de la base de matériels
 
@@ -154,7 +154,7 @@ Le catalogue et les champs de recherche de l'éditeur affichent la clé de chaqu
 
 ### 4.3.6 Orthographes admises et formes préférées
 
-Quelques clés ont deux orthographes ; le chargeur lit les deux, sans jamais changer le sens d'un fichier existant (lot M29).
+Quelques clés ont deux orthographes ; le chargeur lit les deux, sans jamais changer le sens d'un fichier existant.
 
 | Sujet | Forme préférée | Aussi admis |
 |---|---|---|

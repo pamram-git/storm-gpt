@@ -212,7 +212,7 @@ units = ["Visby"]
 value = 10.0
 ```
 
-The built-in scenarios (`data/scenarios/` in the installation) are commented and show all the possibilities, including those the editor does not set.
+The built-in scenarios, supplied with STORM ("Start from a scenario…" opens a copy), are commented and show all the possibilities, including those the editor does not set.
 
 
 ## Air bases: shelters, ammunition stocks, command post

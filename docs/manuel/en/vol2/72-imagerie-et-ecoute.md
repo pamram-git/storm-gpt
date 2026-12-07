@@ -19,7 +19,7 @@ Requests are made in the **Intelligence** tab of the Space window (**Windows ›
 3. The request is sent immediately: STORM schedules it (7.2.2) and displays the expected satellite and time.
 A pending request can be **cancelled** (Cancel button on its line); other faction requests are then rescheduled.
 **Values**: 
-- radius from 0.5 to 50 km (as the engine, lot M30a), 5 km for a single click; the AI asks for 10 km;
+- radius from 0.5 to 50 km (as the engine), 5 km for a single click; the AI asks for 10 km;
 - product delay after capture: 15 min (urgent), 1 h (priority), 4 h (routine) (game values);
 - first possible capture 2 min after request, time for the task to upload to the satellite;
 - request lifespan: 24 h (game values).

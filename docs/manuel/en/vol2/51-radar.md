@@ -162,7 +162,7 @@ Radars with **Doppler processing** (airborne fire control and multimode radars, 
 | Situation | Rule |
 |---|---|
 | Doppler radar more than 300 m above an aircraft | the aircraft is invisible if its radial velocity is below **25 m/s** (≈ 49 kt) |
-| Doppler radar against a ship | no notch: sea-search mode, sea clutter and a 3 dB loss (lot M30a) |
+| Doppler radar against a ship | no notch: sea-search mode, sea clutter and a 3 dB loss |
 | Doppler radar with “ground moving target” mode, against a vehicle | invisible below **2 m/s** of radial velocity (walking pace) |
 | Doppler radar looking horizontally or upwards | no notch against an aircraft |
 
@@ -171,7 +171,7 @@ Radial velocity is the component of the target's velocity along the line of sigh
 **Synthetic aperture mapping.** A radar that has a published mapping mode makes an image of the ground **every 60 s**, ahead of the aircraft (in a sector of ±60° around its heading) and out to 50 km. Stationary vehicles in it are detected with a 10 dB loss. Outside these images, they remain in the notch.
 
 :::attention
-Against ships, an airborne Doppler radar switches to its **sea-search mode** (lot M30a): no notch, but the sea clutter of a radar without Doppler and a 3 dB loss. A fighter or an airborne early warning aircraft therefore sees ships, somewhat less well than a maritime patrol radar.
+Against ships, an airborne Doppler radar switches to its **sea-search mode**: no notch, but the sea clutter of a radar without Doppler and a 3 dB loss. A fighter or an airborne early warning aircraft therefore sees ships, somewhat less well than a maritime patrol radar.
 :::
 
 :::fiche Doppler notch

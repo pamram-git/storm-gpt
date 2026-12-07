@@ -118,7 +118,7 @@ polygon = [[54.5, 18.85], [54.85, 18.9], [54.85, 19.5], [54.5, 19.45]]
 ```
 
 :::attention
-Depuis le lot M29, le chargeur refuse une zone de rayon nul (ou oublié) et un polygone de moins de trois points, qu'il ignorait auparavant, ainsi qu'un point hors du globe. Seul le repli (`fallback`) d'un freinage peut être un simple point.
+Le chargeur refuse une zone de rayon nul (ou oublié) et un polygone de moins de trois points ainsi qu'un point hors du globe. Seul le repli (`fallback`) d'un freinage peut être un simple point.
 :::
 
 ## 6.3 Les missions aériennes

@@ -1,4 +1,4 @@
-# STORM — English texts (lot P9.2). Flat key "area.name" = "text"; {0}, {1}…: values.
+# STORM — English texts. Flat key "area.name" = "text"; {0}, {1}…: values.
 # Every key here must also be in fr.toml (test both_languages_have_the_same_keys).
 
 # --- AI (decision log)
@@ -830,7 +830,7 @@
 "time.held" = "held ×{0}"
 "time.engine" = "eng {0} ms/f"
 "card.vehicles_n" = "{0} vehicles"
-# Lot P9.3: order of battle, table view, To do, orders menu, groups
+# Order of battle, table view, To do, orders menu, groups
 "panel.oob" = "Order of battle"
 "panel.table" = "Formation view"
 "panel.todo" = "To do"
@@ -902,7 +902,7 @@
 "card.route" = "Route"
 "btn.roads" = "roads"
 "btn.off_road" = "across country"
-# Lot P9.3 ter: radial menu
+# Radial menu
 "rad.attack" = "Attack"
 "rad.attack_n" = "Attack ({0})"
 "rad.attack_with" = "Attack with…"
@@ -919,7 +919,7 @@
 "rad.go" = "Go here"
 "rad.go_n" = "Go here ({0})"
 "rad.point" = "Water or ground here"
-# Lot P9.4: missions and objectives of the player
+# Missions and objectives of the player
 "panel.missions" = "Missions and objectives"
 "mission.phase" = "phase {0}"
 "mission.new" = "New mission"
@@ -981,7 +981,7 @@
 "todo.mission_empty" = "mission without means: no unit assigned"
 "todo.mission_lost" = "mission without means: units lost"
 "todo.kind.nomeans" = "missions"
-# Lot P9.7: command palette, automatic stops
+# Command palette, automatic stops
 "pal.menu" = "Menus"
 "pal.orders" = "Orders to the selection ({0})"
 "pal.centre_selection" = "Centre on the selection"
@@ -1014,7 +1014,7 @@
 "until.running" = "Running fast until {0}"
 "until.reached" = "Time reached: paused"
 "until.cancel" = "Cancel the run"
-# Lot P9.6: why, journal filters
+# Why, journal filters
 "panel.why" = "Unit reasoning"
 "why.title" = "Unit reasoning"
 "why.select" = "Select one or more of your units"
@@ -1050,7 +1050,7 @@
 "log.filter.fire" = "shots"
 "log.mine" = "my units only"
 "log.fold" = "Fold repeats"
-# Lot P9.5: doctrine by level
+# Doctrine by level
 "panel.doctrine" = "Doctrine and ROE"
 "doc.inherit" = "inherit"
 "doc.inherit_hint" = "Drop its own setting and take its formation's, its mission's or its side's again"
@@ -1127,7 +1127,7 @@
 "doc.no_formation" = "No formation"
 "rad.new_mission" = "New mission here"
 "card.actual" = "now {0}"
-# Lot P9.6 bis: damage
+# Damage
 "state.title" = "State"
 "state.out" = "out of action"
 "state.out_for" = "out of action, back in {0} min"
@@ -1154,7 +1154,7 @@
 "sens.day" = "day sight"
 "sens.thermal" = "thermal camera gen. {0}"
 "sens.laser" = " (laser)"
-# Lot P9.6 bis step 2: losses
+# Losses
 "panel.losses" = "Losses summary"
 "menu.panel.losses" = "Losses summary"
 "loss.received" = "Received"
@@ -1671,7 +1671,7 @@
 "view.saved" = "View {0} kept (keypad {0} to go back to it)"
 "view.none" = "No view kept on key {0} (Ctrl + keypad {0} to keep one)"
 
-# Lot P10.96: loitering munitions.
+# Loitering munitions.
 "btn.loiter" = "Loiter"
 "hull.title" = "Compartments"
 "hull.fore" = "fore"
@@ -1719,7 +1719,7 @@
 "loiter.too_far" = "Zone beyond the link's reach ({0} km)"
 "loiter.label" = "loitering"
 
-# Lot P10.98: resupply.
+# Resupply.
 "mk.resupply" = "resupply"
 "mk.aew" = "airborne early warning"
 "mk.tanker" = "air-to-air refuelling"
@@ -1749,7 +1749,7 @@
 "stop.all_off" = "Automatic stops off: the clock no longer stops by itself"
 "stop.all_off_short" = "inactive"
 
-# End of the simulation (lot 131, 26/11/2026)
+# End of the simulation
 "end.title" = "End of the simulation"
 "end.debrief" = "Debriefing"
 "end.continue" = "Continue anyway"
@@ -1827,7 +1827,7 @@
 "load.unknown" = "Unknown"
 "load.theatre" = "THEATER {0}"
 
-# --- Espace (lot P11.3)
+# --- Espace
 "panel.space" = "Space"
 "menu.panel.space" = "Space (satellites)"
 "btn.space" = "Space"
@@ -1881,7 +1881,7 @@
 "menu.help.space" = "Space and satellites…"
 "menu.help.windows" = "The windows of STORM…"
 
-# Lot P11.5.g: GNSS
+# GNSS
 "log.gnss_lost" = "{0}: no satellite fix, inertial navigation"
 "log.gnss_regained" = "{0}: satellite fix regained"
 "log.gnss_doubtful" = "{0}: doubtful position (GNSS spoofing noticed), inertial navigation"
@@ -1957,7 +1957,7 @@
 "ai.gnss_strike" = "Mission {0}: full jamming zone, one more aircraft (satellite-guided weapons less precise)."
 "ai.gnss_no_drone" = "Mission {0}: jammed zone, drones kept out."
 
-# Lot P12.1 : géopolitique (échelle d'escalade, journal)
+# Géopolitique (échelle d'escalade, journal)
 "geo.crisis" = "crisis"
 "geo.limited" = "limited conflict"
 "geo.open" = "open conflict"
@@ -1969,7 +1969,7 @@
 "log.geo_overstep" = "Overstep: an act of level “{0}”, above the allowed level"
 "log.geo_neutral" = "Strike on a neutral country"
 "log.geo_reciprocal" = "The adversary crossed level “{0}”: you may go up to it at once"
-# Lot P12.3 : jauges, décisions, fins politiques
+# Jauges, décisions, fins politiques
 "geo.statement" = "statement"
 "geo.diplomacy" = "diplomatic step"
 "geo.civil" = "civil measure"
@@ -1978,7 +1978,7 @@
 "log.geo_political_defeat" = "National opinion has collapsed: political defeat"
 "end.why.political" = "side {0} lost the support of its national opinion"
 "end.why.event" = "an event of the scenario ended it"
-# Lot P12.4 : cyber
+# Cyber
 "cyber.recon" = "reconnaissance"
 "cyber.network" = "network cut"
 "cyber.command" = "command jamming"
@@ -1991,12 +1991,12 @@
 "log.cyber_ended" = "Cyber operation “{0}” against {1}: effect over"
 "log.cyber_cancelled" = "Cyber operation “{0}” against {1} cancelled"
 "log.cyber_void" = "Cyber operation “{0}”: target {1} lost"
-# Lot P12.5 : détection, attribution
+# Détection, attribution
 "log.cyber_detected_own" = "Our cyber operation “{0}” against {1} was detected"
 "log.cyber_attributed_own" = "Our cyber operation “{0}” against {1} was attributed to us"
 "log.cyber_intrusion" = "Intrusion detected: “{0}” on {1}"
 "log.cyber_attributed" = "Intrusion “{0}” on {1} attributed to the adversary"
-# Lot P12.6 : interface géopolitique et cyber
+# Interface géopolitique et cyber
 "panel.geo" = "Geopolitics"
 "menu.panel.geo" = "Geopolitics and cyber"
 "menu.layer.territories" = "Territories"
@@ -2076,7 +2076,7 @@
 "upd.installing" = "Downloading and installing the update…"
 "upd.error" = "Update failed: {0}"
 "upd.off" = "This build was not installed by the installer: install the new version over it."
-# Lot P12.7 : IA géopolitique
+# IA géopolitique
 "ai.geo_request" = "Asks the political authority for level {0}"
 "ai.geo_statement" = "Statement to support the opinion"
 "ai.geo_diplomacy" = "Diplomatic step for legitimacy and cohesion"
@@ -2084,7 +2084,7 @@
 "ai.cyber_op" = "Cyber operation “{0}” against contact {1}"
 "ai.cyber_posture" = "Cyber posture: {0}"
 
-# Geographic data packs (lot P13.3)
+# Geographic data packs
 "menu.opt.geo" = "Geographic data…"
 "home.geo" = "Geographic data"
 "pk.title" = "Geographic data — theatres of operations"
@@ -2147,7 +2147,7 @@
 "lg.ranges" = "Range circles of the selected unit: see the box at the bottom right."
 "lg.gnss_none" = "GNSS jamming: no jamming source in this scenario."
 
-# Weather on the map (lot P15)
+# Weather on the map
 "menu.view.weather" = "Weather layers"
 "menu.wx.precip" = "Precipitation"
 "menu.wx.cloud" = "Cloud and fog"
@@ -2170,7 +2170,7 @@
 "lg.wx_front_stationary" = "Stationary front"
 "lg.wx_front_next" = "Front in 3 h (forecast)"
 
-# Weather in the scenario editor (lot P15.3b)
+# Weather in the scenario editor
 "ed.wx_fronts" = "Weather fronts"
 "ed.wx_zones" = "Weather areas"
 "ed.wx_new_front" = "New front"
@@ -2201,7 +2201,7 @@
 "ed.pick_line_few" = "A front needs at least 2 points."
 "ed.pick_polygon_few" = "An area needs at least 3 corners."
 
-# Lot ML1.3: sources and justification of the platform values
+# Sources and justification of the platform values
 "card.sources" = "Sources and justification"
 "card.sources_none" = "No traced value for this platform."
 "card.sources_count" = "{0} values"
@@ -2391,7 +2391,7 @@
 "opt.click_move_note" = "Off: a click on the map gives no move order; use the « Go to » key (Insert by default) then a click, or the radial menu (left button held) « Go here »."
 "stop.kind.roe" = "unit attacked unable to answer (rules of engagement)"
 "stop.roe" = "{0} is under attack but cannot answer: rules of engagement \"{1}\""
-# Point 7.4: links between missions (chain, coordination, linked cancellation)
+# Links between missions (chain, coordination, linked cancellation)
 "mission.waiting" = "waiting"
 "mission.ended" = "ended"
 "log.mission_started" = "Mission {0} started ({1} {2})"
@@ -2445,7 +2445,7 @@
 "deb.loss_share" = "units lost"
 "deb.by_losses" = "No objective: the verdict compares the share of units each side lost (a draw within 10 points, decisive from 40)."
 
-# Series 1: strike planning (flights, launch threshold, time on target, launchers) and Plan window (point 7.17)
+# Strike planning (flights, launch threshold, time on target, launchers) and Plan window
 "menu.panel.plan" = "Mission plan (timeline)"
 "menu.cmd.plan" = "Mission plan…"
 "panel.plan" = "Mission plan"
@@ -2658,7 +2658,7 @@
 "ai.convoy.asw" = "anti-submarine escort (enemy submarines known)"
 "ai.convoy.surface" = "surface escort"
 "ai.convoy_done" = "Unit {0}: transport {1} arrived or lost, escort ended."
-# Lot M27 (point 7.6): operational manoeuvre of the AI.
+# Operational manoeuvre of the AI.
 "ai.op_start" = "Operation on {0}: {1} fixing formation(s), {2} outflanking, {3} in reserve."
 "ai.flank" = "Outflanking {0} by the {1} (waypoint {2} km from the objective): enemy estimated {3} on the left, {4} on the right. Main effort: {5}; fixing: {6}, attacking first."
 "ai.side.left" = "left"
@@ -2695,7 +2695,7 @@
 "ai.flank_going" = "Flank of {0} chosen by the going ({1}): the picture shows both flanks alike; going left {2}, right {3}."
 "ai.flank_default" = "Flank of {0}: right by default, the picture and the going show both flanks alike."
 
-# Lot M26 (point 26.25): top view of combat vehicles.
+# Top view of combat vehicles.
 "veh.title" = "Top view"
 "veh.front" = "front"
 "veh.out" = "out of action"
@@ -2717,7 +2717,7 @@
 "veh.family.mrl" = "rocket launcher"
 "veh.family.truck" = "light vehicle"
 
-# Point 7.7 (lot M26): delegation to the AI and allies commanded by the AI.
+# Delegation to the AI and allies commanded by the AI.
 "menu.cmd.delegate" = "Delegate to the AI…"
 "deleg.title" = "Delegation to the AI"
 "deleg.on" = "active"
@@ -2738,7 +2738,7 @@
 "deleg.card" = "Command"
 "deleg.card_value" = "commanded by the AI"
 
-# --- Lot M29 (06/12/2026): editor and interface
+# --- Editor and interface
 "ed.clear_pos" = "Clear"
 "ed.air_start_flight" = "Position given: the aircraft starts in flight at this point and returns to {0}; clear the position for it to start on the ground at its base."
 "ck.deny_no_domain" = "Objective {0}: « deny » with no domain ticked is always met; tick at least one domain."
@@ -2846,7 +2846,7 @@
 "base.note" = "Aircraft on the ground rearm from their base's stock while an ammunition depot is in action, and refuel from its fuel stock while a fuel tank is in action (ten full loads of the aircraft based there when the scenario gives none, hypothesis H); without fuel, an aircraft with less than half its tanks stays on the ground. A base without a stock refuels freely. The stocks are rebuilt by resupply missions."
 "log.click_tip" = "Click to go to the unit or contact named"
 
-# Lot M30a (06/12/2026): naval, mines, ocean, space, sensors, electronic warfare (points 27.10 to 27.22)
+# Naval, mines, ocean, space, sensors, electronic warfare
 "ocean.layer" = "sonic layer (where submarines hide) at about {0} m, in the season's profile ({1}) the sonars use"
 "ocean.no_layer" = "no usable sonic layer (season's profile: {0})"
 "jam.kind0" = "radar jammer"
@@ -2866,7 +2866,7 @@
 "cmd.posts_nopost" = "No command post designated: the engine picks the root of the network. Order delays: {0}."
 "cmd.posts_post" = "Command post: {0}. Order delays: {1}. Delays are set in Options › Realism (new game) or in the editor ([[command]])."
 "cmd.posts_lost" = "Command post {0} destroyed: the network reorganises around another node. Order delays: {1}."
-# Lot M30b (registry 27.16 to 27.25): AI, land, geopolitics and cyber
+# AI, land, geopolitics and cyber
 "ai.breach.threat" = "stronger enemy at the edge of the defended zone"
 "ai.scenario_setting" = "Scenario setting kept for the side: \"{0}\" (the doctrine sets it otherwise)."
 "ai.flights_free" = "Mission {0}: flights of {1} aircraft, each aircraft leaving as soon as it is ready."
@@ -2875,7 +2875,7 @@
 "cyber.sent_over" = "overstep (level {0} with {1} allowed): counted if attributed to us"
 "rad.demolish" = "Blow the bridge"
 "bridge.demolish_sent" = "Demolition ordered: the bridge blows in {0} min if the unit is then within {1} m"
-# Points 26.33, 27.8, 27.26 (lot M31a)
+# Automatic depth of submarines (reasons) and the automatic log filter
 "why.sub_launch" = "Automatic depth: {0} m, launch depth to fire its missiles."
 "why.sub_asw" = "Automatic depth: {0} m, deep and quiet under a known anti-submarine threat."
 "why.sub_snorkel" = "Automatic depth: {0} m, snorkelling to recharge the battery."
@@ -2889,7 +2889,7 @@
 "sub.off_unit_hint" = "Off for this submarine (depth order or choice): \"inherit\" or \"on\" switches it back."
 "log.filter.auto" = "automatic"
 
-# Lot M31d (points 26.24, 26.10, 26.22)
+# Shoot and scoot, escort jamming, air-to-air refuelling in flight plans, artillery
 "ai.shoot_scoot" = "Battery {0}: shoot and scoot, moves to a new position ({1} km) after {2} s of fire."
 "ai.shoot_scoot_on" = "Doctrine: the side's artillery shoots and scoots (new position after each fire mission)."
 "ai.shoot_scoot_off" = "Doctrine: the side's artillery stays in its firing positions."

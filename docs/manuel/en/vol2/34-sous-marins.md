@@ -40,7 +40,7 @@ On approaching the target depth, the rate is 2 % of the difference per second (g
 :::
 
 :::attention
-The “periscope” button gives everywhere (card, radial menu, formation view) each vessel's snorkel depth (10 m for the submarines in the database), where its diesels run; a submarine without diesels (nuclear, battery only) goes to 18 m (lot M30a).
+The “periscope” button gives everywhere (card, radial menu, formation view) each vessel's snorkel depth (10 m for the submarines in the database), where its diesels run; a submarine without diesels (nuclear, battery only) goes to 18 m.
 :::
 
 ### 3.4.2 The battery
@@ -153,7 +153,7 @@ All these values are game values.
 - “Submarine {0}: depth {1} m ordered, automatic depth off for it until switched back on.”
 
 {0} is the unit (its name in the engagement log, its number elsewhere).
-**Limits**: unmanned underwater vehicles are not concerned. Since point 27.8, the lines of your submarines can be read without Ares mode in the engagement log (filter “automatic”), with the unit's name; the “Unit reasoning” window shows the reason of the present depth; a depth order that switches automatic depth off is announced by a banner, and the submarine's card says how to switch it back (“inherit” or “on”). The engine imposes no depth for firing: launch depth is crew conduct, not a firing condition.
+**Limits**: unmanned underwater vehicles are not concerned. The lines of your submarines can be read without Ares mode in the engagement log (filter “automatic”), with the unit's name; the “Unit reasoning” window shows the reason of the present depth; a depth order that switches automatic depth off is announced by a banner, and the submarine's card says how to switch it back (“inherit” or “on”). The engine imposes no depth for firing: launch depth is crew conduct, not a firing condition.
 :::
 
 :::conseil
@@ -215,6 +215,6 @@ Unmanned underwater vehicles are not subject to automatic depth: they stay at th
 - Air-independent propulsion is provided for by the engine but absent from the database: air-independent submarines are diesel-electric boats there, which forces them to snorkel more often than in reality.
 - No crush depth, emergency blow, bottoming or silent drift on the layer.
 - No transient noise when a weapon is launched or a tube is opened.
-- A submarine at periscope depth is not visible to radar or to the eye; if it transmits (radar, radio), radar warning receivers hear it. Deeper than 20 m it loses the use of its radar warning receiver (3.3.7, lot M30a).
+- A submarine at periscope depth is not visible to radar or to the eye; if it transmits (radar, radio), radar warning receivers hear it. Deeper than 20 m it loses the use of its radar warning receiver (3.3.7).
 - No depth constraint is imposed for firing missiles or torpedoes.
 - No very low frequency communications and no buoy.

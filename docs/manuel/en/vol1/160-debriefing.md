@@ -30,7 +30,7 @@ Below the title, four buttons choose the tab displayed:
 A line at the bottom of the window recalls what the debriefing shows: “The debriefing shows the referee's truth, both sides included: losses, objectives and the AI's decisions.” This rule has one exception, the **Losses and munitions** tab, which shows your own view of the hits scored on the enemy (16.3).
 
 :::attention
-While the game runs and Ares mode is off, the debriefing shows only what your side knows: your objectives, your score, your units, the chronology as your side sees it. The opponent's score and objectives, its units, the provisional verdict, the political scores and the "AI intentions" tab stay hidden ("Revealed at the end of the game (or in Ares mode)."); the foot of the window says so: "Game in progress: the debriefing shows only what your side knows […]. The AI's intentions and the truth about the enemy are revealed at the end." At the end of the game, or in Ares mode, it shows the whole referee's truth as described below (point 27.26).
+While the game runs and Ares mode is off, the debriefing shows only what your side knows: your objectives, your score, your units, the chronology as your side sees it. The opponent's score and objectives, its units, the provisional verdict, the political scores and the "AI intentions" tab stay hidden ("Revealed at the end of the game (or in Ares mode)."); the foot of the window says so: "Game in progress: the debriefing shows only what your side knows […]. The AI's intentions and the truth about the enemy are revealed at the end." At the end of the game, or in Ares mode, it shows the whole referee's truth as described below.
 :::
 
 ## 16.2 The “Result” tab

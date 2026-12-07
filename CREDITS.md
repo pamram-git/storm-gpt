@@ -2,8 +2,6 @@
 
 STORM : Developed and Published by StormEngine ; auteur : totobimbo. © 2026 StormEngine, tous droits réservés (voir `LICENSE`). Les composants de tiers ci-dessous restent sous leur propre licence. Les mêmes mentions figurent dans l'écran « À propos de STORM » (menu Aide), attributions cartographiques comprises.
 
-Registre de référence : fiche E13 §5 (licences) et E8 §7 (attributions géographiques). À tenir à jour à chaque nouvelle source ou bibliothèque.
-
 ## Base de matériels (DBS)
 
 Base reconstruite à partir de sources ouvertes (dépôt `storm-dbs`, © 2026 StormEngine, tous droits réservés) : documents officiels et constructeurs, publications spécialisées, encyclopédies, presse de défense. Chaque valeur est publiée (classe P, source citée), calculée par un modèle STORM (C) ou estimée par analogie (E). Les sources sont inscrites au registre `storm-dbs/sources/registre.toml` ; leur récapitulatif et les crédits des photos sont générés dans `storm-dbs/reports/credits.md` (`storm-tools dbs-credits`). Aucune valeur reprise d'une base de jeu.
@@ -26,8 +24,8 @@ Photos libres de Wikimedia Commons, chacune sous la licence de son auteur (CC BY
 | ERA5 | Copernicus Climate Change Service (C3S) | Licence Copernicus |
 | World Ocean Atlas 2023 | NOAA National Centers for Environmental Information | Domaine public |
 | Marine Regions | Flanders Marine Institute (VLIZ) | CC BY 4.0 |
-| Natural Earth (dont frontières Admin 0 au 1/10 M, vue de facto, lot P12.1) | naturalearthdata.com | Domaine public |
-| CelesTrak, éléments orbitaux GP (lot P11.2) | CelesTrak (T. S. Kelso), d'après le catalogue de la 18th/19th Space Defense Squadron (space-track.org) | Données publiques, attribution ; redistribution à revoir avant toute diffusion |
+| Natural Earth (dont frontières Admin 0 au 1/10 M, vue de facto) | naturalearthdata.com | Domaine public |
+| CelesTrak, éléments orbitaux GP | CelesTrak (T. S. Kelso), d'après le catalogue de la 18th/19th Space Defense Squadron (space-track.org) | Données publiques, attribution ; redistribution à revoir avant toute diffusion |
 
 ## Logiciels
 

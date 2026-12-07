@@ -24,7 +24,7 @@ L'immersion des sous-marins de l'IA n'est pas une décision du commandant : c'es
 ### 3.7.2 Minage défensif
 
 :::fiche Minage défensif (IA)
-**Déclenchement** : un objectif de la phase en cours qui demande d'**interdire** une zone aux milieux surface ou sous-marin (jamais un objectif « protéger », lot M30a), dont le centre est en mer avec une profondeur connue, sans champ déjà ordonné pour lui. Avec la géopolitique active, le camp doit être autorisé au moins au niveau 2 (« conflit limité »).
+**Déclenchement** : un objectif de la phase en cours qui demande d'**interdire** une zone aux milieux surface ou sous-marin (jamais un objectif « protéger »), dont le centre est en mer avec une profondeur connue, sans champ déjà ordonné pour lui. Avec la géopolitique active, le camp doit être autorisé au moins au niveau 2 (« conflit limité »).
 **Ce que fait l'IA** : elle choisit l'unité navale libre la plus proche portant des mines dont les fonds d'emploi conviennent à la profondeur au centre de la zone, et lui ordonne de mouiller un champ : au plus 20 mines (ou son stock), dans un rayon égal à la moitié de celui de la zone (entre 500 m et 5 km). Elle déclare un **chenal** de 600 m de large à travers le champ, dans la direction de ses autres navires (sa route maritime), prolongé de 2 km de part et d'autre.
 **Valeurs** : 20 mines, demi-rayon de la zone (500 m à 5 km), chenal de 600 m, marge de 2 km, niveau d'escalade 2 (valeurs de jeu).
 **Réglage** : doctrine (`defensive_mining`).
@@ -57,7 +57,7 @@ Si le scénario a une géopolitique, surveillez le niveau d'escalade de l'advers
 **Déclenchement** :
 - une mine d'un autre camp **connue** de l'IA, à moins de 20 km de l'un de ses navires ou de l'une de ses zones maritimes ;
 - un navire de l'IA touché par une mine dans les 6 dernières heures : l'endroit devient **zone suspecte**.
-**Ce que fait l'IA** : elle envoie le bâtiment de lutte contre les mines libre le plus proche (sonar de chasse aux mines ; un drone à sonar latéral n'est jamais choisi, lot M30a). Il fait route à pleine vitesse jusqu'à 3 km de la zone, puis avance à 2,5 m/s (sous la vitesse de chasse de 6 kt) :
+**Ce que fait l'IA** : elle envoie le bâtiment de lutte contre les mines libre le plus proche (sonar de chasse aux mines ; un drone à sonar latéral n'est jamais choisi). Il fait route à pleine vitesse jusqu'à 3 km de la zone, puis avance à 2,5 m/s (sous la vitesse de chasse de 6 kt) :
 - sur une mine connue, il s'en approche et stoppe à moins de 400 m : la neutralisation se fait alors d'elle-même (15 min par mine, 3.5.6) ;
 - sur une zone suspecte sans mine connue, il la fouille en six branches sur un cercle de 900 m de rayon (60 % d'une zone de 1,5 km). Les mines trouvées en route sont ensuite traitées.
 La zone est déclarée déminée quand il n'y a plus de mine connue et que la fouille est finie ; une zone suspecte déminée n'est pas fouillée de nouveau pendant 6 heures.
@@ -67,7 +67,7 @@ La zone est déclarée déminée quand il n'y a plus de mine connue et que la fo
 - « L'unité {0} est envoyée neutraliser {2} mine(s) connue(s) à {1} km, sur le passage des navires du camp. »
 - « Un navire a sauté sur une mine : l'unité {0} est envoyée fouiller la zone, à {1} km. »
 - « Unité {0} : zone déminée, fin de la chasse aux mines. »
-**Limites** : l'IA ne drague pas. La zone suspecte est placée au point de l'explosion (lot M30a).
+**Limites** : l'IA ne drague pas. La zone suspecte est placée au point de l'explosion.
 :::
 
 ### 3.7.5 Ravitaillement à la mer et pétroliers
@@ -98,7 +98,7 @@ La zone est déclarée déminée quand il n'y a plus de mine connue et que la fo
 **Journal** :
 - « L'hélicoptère {0} trempe son sonar sur un cercle de {2} km autour des navires de la mission {1}. »
 - « L'hélicoptère {0}, à {1} % de son carburant, cesse ses stations de trempage et rentre. »
-**Limites** : un hélicoptère posé décolle à la fin de sa remise en œuvre (lot M30a). Le transit entre deux stations est pris sur les 10 minutes.
+**Limites** : un hélicoptère posé décolle à la fin de sa remise en œuvre. Le transit entre deux stations est pris sur les 10 minutes.
 :::
 
 ### 3.7.7 Escorte des transports

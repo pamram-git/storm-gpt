@@ -52,7 +52,7 @@ Outside coverage, the unit loses this means but keeps others (radio).
 **Trigger**: You turn on a unit's satellite link jammer (e.g., Russian Tirada-2S in the database, 25 km range), or the scenario places a **zone** of satellite jamming.
 **What the unit does**: 
 1. All military satellite terminals, and with Starlink option enabled, all Starlink terminals within the effective radius of the jammer or zone lose their link, **regardless of faction**;
-2. If its side's “space weapons” rule allows at least reversible weapons (lot M30a), each **unit-based** jammer (not a zone) additionally neutralizes **one satellite**: the highest military communications satellite from another faction in its sky, provided it's >10°. No further terminals use that satellite: those without another friendly satellite in view lose the link, **even far from the jammer**;
+2. If its side's “space weapons” rule allows at least reversible weapons, each **unit-based** jammer (not a zone) additionally neutralizes **one satellite**: the highest military communications satellite from another faction in its sky, provided it's >10°. No further terminals use that satellite: those without another friendly satellite in view lose the link, **even far from the jammer**;
 3. Turned on during a hostile image capture scene, the same jammer can also spoil that view (7.5.4).
 **Values**: Radius: database data; curve and threshold from 7.4.1; one satellite neutralized per unit jammer (game values).
 **Adjustment**: **Jamming** button on unit data card, controlling both satellite link jammer, GNSS jammer, and dazzler laser. Zones: `[[space.satcom_zone]]` block in scenario file (`name`, `center = [lat, lon]`, `radius_km`).

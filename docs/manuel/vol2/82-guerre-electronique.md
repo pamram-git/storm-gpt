@@ -128,5 +128,5 @@ Avec la pleine intensité jusqu'au tiers du rayon et une coupure à 0,5, **un te
 - Brouillage de bruit seulement : pas de déception radar, de fausses cibles, de répéteurs ni de leurres actifs autres que les leurres remorqués (2.5).
 - Un brouilleur de radar gêne tous les radars ennemis, quelle que soit leur bande ; il est entendu par les détecteurs comme un émetteur en bande X.
 - Pas de brouillage des liaisons de guidage des armes ni des liaisons des drones FPV par fibre.
-- L'IA allume d'elle-même chaque brouilleur selon sa règle (lot M30a) : radar face à un avion ou un navire ennemi à moins de 100 km, communications face à une force ennemie à moins de 30 km, GNSS et liaisons satellite comme en 8.3 et 7.4.
-- Une unité qui porte plusieurs brouilleurs a un bouton par brouilleur sur sa fiche, plus un bouton pour tous (lot M30a).
+- L'IA allume d'elle-même chaque brouilleur selon sa règle : radar face à un avion ou un navire ennemi à moins de 100 km, communications face à une force ennemie à moins de 30 km, GNSS et liaisons satellite comme en 8.3 et 7.4.
+- Une unité qui porte plusieurs brouilleurs a un bouton par brouilleur sur sa fiche, plus un bouton pour tous.

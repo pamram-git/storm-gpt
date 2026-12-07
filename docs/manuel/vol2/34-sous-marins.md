@@ -40,7 +40,7 @@ Le moteur prend la première installation utilisable dans l'ordre réacteur, car
 :::
 
 :::attention
-Le bouton « périscope » donne partout (fiche, menu radial, vue formation) l'immersion du schnorchel de chaque bâtiment (10 m pour les sous-marins de la base), où ses diesels tournent ; un sous-marin sans diesels (nucléaire, batterie seule) va à 18 m (lot M30a).
+Le bouton « périscope » donne partout (fiche, menu radial, vue formation) l'immersion du schnorchel de chaque bâtiment (10 m pour les sous-marins de la base), où ses diesels tournent ; un sous-marin sans diesels (nucléaire, batterie seule) va à 18 m.
 :::
 
 ### 3.4.2 La batterie
@@ -153,7 +153,7 @@ Toutes ces valeurs sont des valeurs de jeu.
 - « Sous-marin {0} : immersion {1} m ordonnée, immersion automatique désactivée pour lui jusqu'à sa remise en service. »
 
 {0} est l'unité (son nom dans le journal des engagements, son numéro ailleurs).
-**Limites** : les drones sous-marins ne sont pas concernés. Depuis le point 27.8, les lignes de vos sous-marins se lisent sans le mode Ares dans le journal des engagements (filtre « automatismes »), avec le nom de l'unité ; la fenêtre « Raisonnement de l'unité » affiche la raison de l'immersion en cours ; un ordre d'immersion qui coupe l'immersion automatique est signalé par un bandeau, et la fiche du sous-marin dit comment la rétablir (« hériter » ou « actif »). Le moteur n'impose aucune immersion pour tirer : l'immersion de lancement est une conduite d'équipage, pas une condition de tir.
+**Limites** : les drones sous-marins ne sont pas concernés. Les lignes de vos sous-marins se lisent sans le mode Ares dans le journal des engagements (filtre « automatismes »), avec le nom de l'unité ; la fenêtre « Raisonnement de l'unité » affiche la raison de l'immersion en cours ; un ordre d'immersion qui coupe l'immersion automatique est signalé par un bandeau, et la fiche du sous-marin dit comment la rétablir (« hériter » ou « actif »). Le moteur n'impose aucune immersion pour tirer : l'immersion de lancement est une conduite d'équipage, pas une condition de tir.
 :::
 
 :::conseil
@@ -215,6 +215,6 @@ Les drones sous-marins ne sont pas soumis à l'immersion automatique : ils reste
 - La propulsion anaérobie est prévue par le moteur mais absente de la base : les sous-marins anaérobies y sont des diesel-électriques, ce qui les oblige au schnorchel plus souvent que dans la réalité.
 - Pas d'immersion d'écrasement, de chasse rapide, de posé sur le fond, de dérive silencieuse sur la couche.
 - Pas de bruit transitoire au lancement d'une arme ou à l'ouverture d'un tube.
-- Un sous-marin au périscope n'est pas visible au radar ni à l'œil ; s'il émet (radar, radio), les détecteurs de radar l'entendent. Plus profond que 20 m, il perd l'usage de son détecteur de radar (3.3.7, lot M30a).
+- Un sous-marin au périscope n'est pas visible au radar ni à l'œil ; s'il émet (radar, radio), les détecteurs de radar l'entendent. Plus profond que 20 m, il perd l'usage de son détecteur de radar (3.3.7).
 - Aucune contrainte d'immersion n'est imposée pour tirer missiles ou torpilles.
 - Pas de communications très basse fréquence ni de bouée.
