@@ -15,8 +15,46 @@ seed = 20270615
 # Fin du scénario (lot 131) : première fin atteinte.
 [end]
 hours = 2
-attrition_pct = 70
-attrition_domains = ["terre"]
+# Lot V0b : fin quand le bleu a pris les champs et détruit la batterie Buk. La fin sur les pertes
+# (70 % des unités terrestres) est retirée : elle arrêtait la partie au milieu de l'assaut, avant
+# que les champs soient nettoyés, et le verdict sur objectifs donnait alors la victoire au rouge.
+objectives = "blue"
+
+# Objectifs (lot V0b, 07/12/2026). Bleu : prendre les champs tenus par le groupement russe
+# (phase 1), puis exploiter vers la batterie Buk à 5 km au nord (phase 2) ; garder les F-16 qui
+# traversent l'enveloppe Buk. Rouge : tenir les champs et garder sa batterie en réseau.
+[[objective]]
+side = "blue"
+name = "Prendre les champs au nord de Suwałki"
+kind = "prendre"
+zone = { lat = 54.208, lon = 22.933, radius_km = 3 }
+value = 10
+[[objective]]
+side = "blue"
+name = "Détruire la batterie Buk"
+kind = "detruire"
+zone = { lat = 54.249, lon = 22.953, radius_km = 1.5 }
+platforms = ["dbs:ground:buk-m1-2", "dbs:ground:9s18m1"]
+value = 4
+phase = 2
+[[objective]]
+side = "blue"
+name = "Protéger les F-16"
+kind = "proteger"
+units = ["Jastrząb 1", "Jastrząb 2"]
+value = 2
+[[objective]]
+side = "red"
+name = "Tenir les champs au nord de Suwałki"
+kind = "tenir"
+zone = { lat = 54.208, lon = 22.933, radius_km = 3 }
+value = 10
+[[objective]]
+side = "red"
+name = "Protéger la batterie Buk"
+kind = "proteger"
+units = ["Kupol", "Buk 1", "Buk 2"]
+value = 4
 
 [weather]
 wind_from = 240

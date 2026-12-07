@@ -14,6 +14,51 @@ seed = 20270215
 [end]
 hours = 4
 
+# Objectifs (lot V0b, 07/12/2026). Le scénario est né sans combat (lot P3) ; armes et capteurs
+# sont venus depuis. Rouge : pousser la colonne blindée jusqu'à Suwałki, garder le ciel de
+# Kaliningrad et ses bâtiments. Bleu : interdire la trouée (seuls les Eurofighter de Rostock-Laage
+# emportent des Brimstone), chasser les Su-35S de la Baltique centrale, garder le Visby.
+# Pas de fin sur objectifs : « tenir » et « interdire » se jugent à la fin des quatre heures.
+[[objective]]
+side = "blue"
+name = "Interdire la trouée de Suwałki"
+kind = "interdire"
+zone = { lat = 54.12, lon = 22.93, radius_km = 10 }
+domains = ["terre"]
+value = 3
+[[objective]]
+side = "blue"
+name = "Interdire le ciel de la Baltique centrale"
+kind = "interdire"
+zone = { lat = 55.90, lon = 18.85, radius_km = 50 }
+domains = ["air"]
+value = 4
+[[objective]]
+side = "blue"
+name = "Protéger la corvette Visby"
+kind = "proteger"
+units = ["Visby"]
+value = 2
+[[objective]]
+side = "red"
+name = "Prendre Suwałki"
+kind = "prendre"
+zone = { lat = 54.12, lon = 22.93, radius_km = 10 }
+value = 5
+[[objective]]
+side = "red"
+name = "Interdire le ciel de Kaliningrad"
+kind = "interdire"
+zone = { lat = 55.10, lon = 20.40, radius_km = 60 }
+domains = ["air"]
+value = 3
+[[objective]]
+side = "red"
+name = "Protéger les bâtiments de la flotte"
+kind = "proteger"
+units = ["Steregushchiy", "Uragan", "B-261"]
+value = 2
+
 [weather]
 wind_from = 240
 wind_kt = 12
