@@ -519,9 +519,21 @@ impl Engine {
         for i in from..to {
             let ev = self.world.resource::<EngageLog>().0[i as usize];
             let (shooter, target, point) = match ev {
-                Event::Launch { shooter, aim, .. } => match aim {
+                Event::Launch { shooter, aim, munition: launched, .. } => match aim {
                     Aim::Munition(_) => continue,
                     Aim::Contact(c) => {
+                        // The unit behind the contact and its place as the launch saw them, logged
+                        // right after it: the fusion may have given the contact another source since.
+                        let log = &self.world.resource::<EngageLog>().0;
+                        if let Some(&Event::Aimed { munition: m, target, lat, lon, .. }) = log.get(i as usize + 1)
+                            && m == launched {
+                            let Some(s) = self.unit(shooter) else { continue };
+                            if s.side > 1 { continue; }
+                            let tside = self.unit(target).map(|u| u.side);
+                            if tside == Some(s.side) { continue; }
+                            acts.push((s.side, shooter, Some(target), lat, lon, tside));
+                            continue;
+                        }
                         let Some(side) = self.unit(shooter).map(|u| u.side) else { continue };
                         let tr = self.world.resource::<super::sense::Pictures>().0.get(&side).and_then(|p| p.tracks.get(&c)).map(|tr| (tr.src, tr.lat, tr.lon));
                         let Some((src, la, lo)) = tr else { continue };

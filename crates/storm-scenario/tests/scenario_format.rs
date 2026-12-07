@@ -34,7 +34,15 @@ fn sides_read_in_french_everywhere() {
     assert!(load(&fm, &base()).unwrap().engine.units().iter().skip(2).all(|u| u.side == 1));
     let roe = format!("{}[space]\nroe = {{ rouge = \"tout\", bleu = \"reversibles\" }}\n", tanks("blue", "red"));
     load_with(&roe, &base(), LoadOptions { space: true, geopolitics: false }).expect("space roe with French sides");
-    assert!(err(&tanks("vert", "red")).contains("unknown side \"vert\" (blue or red; bleu, rouge)"));
+    // Point 26.33: units and formations also take the neutral side, and say so alike when refused.
+    assert!(err(&tanks("vert", "red")).contains("unit Leo: unknown side \"vert\" (blue, red or neutral; bleu, rouge, neutre)"));
+    assert!(err(&fm.replace("side = \"rouge\"", "side = \"vert\"")).contains("formation Cie: unknown side \"vert\" (blue, red or neutral; bleu, rouge, neutre)"));
+    let neutral = load(&fm.replace("side = \"rouge\"", "side = \"neutre\""), &base()).expect("neutral formation");
+    assert!(neutral.engine.units().iter().skip(2).all(|u| u.side == storm_core::engine::NEUTRAL_SIDE));
+    // Elsewhere only blue and red.
+    let ai = |s: &str| format!("{}[[ai]]\nside = \"{s}\"\ndoctrine = \"otan\"\n", tanks("blue", "red"));
+    assert!(err(&ai("vert")).contains("ai: unknown side \"vert\" (blue or red; bleu, rouge)"));
+    assert!(err(&ai("neutre")).contains("the neutral side is only for units and formations"));
 }
 
 /// Point 27.28: `terre` is a domain of the weapon doctrine as everywhere else.

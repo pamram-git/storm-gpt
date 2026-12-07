@@ -1361,6 +1361,9 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         for fs in &f.formation { if !seen.insert(fs.name.as_str()) { return Err(format!("formation {}: name given to another unit line or formation", fs.name)); } }
     }
     for fs in &f.formation {
+        // Point 26.33: a formation takes the same sides as a unit (neutral included), its error
+        // naming the formation rather than its first vehicle.
+        unit_side_of(&fs.side, &format!("formation {}", fs.name))?;
         let vehicles = formation_vehicles(base, fs)?;
         if vehicles.is_empty() { return Err(format!("formation {}: no vehicle of the base in it", fs.name)); }
         let first = specs.len();
