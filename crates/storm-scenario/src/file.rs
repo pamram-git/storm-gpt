@@ -973,7 +973,11 @@ pub struct FormationFileSpec {
 
 #[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
-pub struct Header { pub name: String, pub start: String, #[serde(default)] pub seed: u64, #[serde(default)] pub description: String }
+pub struct Header { pub name: String, pub start: String, #[serde(default)] pub seed: u64, #[serde(default)] pub description: String,
+    /// Registry 15.10: a scenario template of the editor (folder `modeles` of the scenarios): a
+    /// starting point for new scenarios, not listed among the scenarios to play; its start time is
+    /// only a suggestion, set again in the new scenario.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")] pub template: bool }
 
 #[derive(Debug, Default, Clone, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]

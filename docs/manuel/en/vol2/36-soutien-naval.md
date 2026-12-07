@@ -25,8 +25,9 @@ A **tanker**, in STORM's sense, is any ship of your side that carries a **fuel c
 Game values.
 **Setting**: radial menu on the tanker; the tanker itself keeps its orders (you can have it steam in a straight line at 12 kt during the transfer).
 **AI**: the AI replenishes its surface ships below 40 % fuel and keeps a tanker behind each patrol (3.6.2, 3.7).
+**Munitions** (registry 26.18): a supply ship may also carry munitions for the others (scenario: `supply = [{ weapon = "…", count = … }]` on the unit). Alongside, a surface receiver refills, launcher by launcher, those of a weapon the supply ship carries (compatible ships: same weapon), up to their capacity; one launcher's load crosses in one go every (mass of the rounds ÷ 8 kg/s) seconds (about 30 t/h, game value). A ship with no fuel to take replenishes munitions only; the replenishment ends when fuel and munitions are both done. Log: “{0} took {1} {2} from {3}”. The AI also sends alongside a ship with an empty launcher of a weapon a supply ship of its side carries.
 **Log**: “{0} took {1} t of fuel from {2}”.
-**Limits**: only fuel is transferred (no munitions or provisions); one station per side (two receivers at a time, the others waiting astern); no effect of sea state on the transfer. Replenishment stops if either ship is lost or if the receiving ship receives a movement order (including automatic torpedo evasion).
+**Limits**: no provisions, and mounts' reserves and magazines are not refilled (launchers only); one station per side (two receivers at a time, the others waiting astern); no effect of sea state on the transfer. Replenishment stops if either ship is lost or if the receiving ship receives a movement order (including automatic torpedo evasion).
 :::
 
 :::conseil
@@ -112,7 +113,7 @@ An aircraft carrier that has lost half its damage points closes its deck, even i
 
 ### 3.6.6 Limits
 
-- No replenishment of munitions at sea; no replenishment in port.
+- Munitions at sea: launchers only (not reserves or magazines); no replenishment in port.
 - No astern refuelling, nor refuelling by helicopter.
 - Patrols have neither an anti-submarine screen nor a zigzag.
 - Wind over the deck and the ship's heading during air operations are not modelled.
