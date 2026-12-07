@@ -50,6 +50,9 @@ pub enum Stream {
     Notch = 14,
     /// Weapon-locating radars: error of the located firing point (lot M26).
     WeaponLocating = 15,
+    /// Shoot and scoot of the artillery: distance and bearing of each displacement (lot M31d).
+    /// (17, not 16: left to a parallel lot.)
+    ShootScoot = 17,
 }
 
 /// Order-independent hash accumulator for state fingerprints.

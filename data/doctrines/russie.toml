@@ -92,6 +92,9 @@ artillery_preparation = true
 artillery_prep_min = 30.0
 # Counter-battery on the enemy artillery located and identified.
 artillery_counter_battery = true
+# Lot M31d (point 26.22, H to be validated by P): no shoot and scoot by default: massed fires of
+# battalions from positions held for the preparation (classic Russian artillery doctrine).
+artillery_shoot_scoot = false
 # Lot M25 (point 7.9): an attack under way is kept while its force ratio stays above this share of
 # attack_ratio; the offensive is pressed on with a lower ratio. 0.3 (point 26.30, decision of P of
 # 05/12/2026; 0.4 before: the red attack of test-ia-contre-ia stopped at even forces).

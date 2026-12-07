@@ -806,8 +806,11 @@ impl Engine {
     }
 
     /// Where tanker `k` will be in `dt` seconds (point 26.20): along its racetrack, back and forth
-    /// between its two turning points (turns not modelled, H), when it flies one; else straight on.
-    fn tanker_ahead(&self, k: &Unit, dt: f64) -> (f64, f64) {
+    /// between its two turning points, when it flies one; else straight on. Lot M31d (point
+    /// 26.24 d): each turn at a turning point costs the half circle of a navigation turn
+    /// (`flight::N_NAV`, radius v²/(g·√(n²−1))), during which the tanker is taken as staying at
+    /// the turning point.
+    pub(crate) fn tanker_ahead(&self, k: &Unit, dt: f64) -> (f64, f64) {
         let mut left = k.spd.max(1.0) * dt.max(0.0);
         let track = self.mission_of(k.id).and_then(|m| self.missions().get(&m)).and_then(|m| match m.kind {
             MissionKind::Tanker { zone, .. } => m.legs.get(&k.id).filter(|l| l.stage == 1).map(|l| (super::missions::racetrack(&zone), l.wp.min(1))),
@@ -816,6 +819,9 @@ impl Engine {
         let towing = self.world.resource::<AirLogistics>().towing(k.id);
         let Some(((a, b), wp)) = track.filter(|_| !towing) else { return super::motion::destination(k.lat, k.lon, k.hdg, left) };
         let (mut p, mut w) = ((k.lat, k.lon), wp);
+        let v = k.spd.max(1.0);
+        let n = crate::flight::N_NAV;
+        let turn = crate::math::PI * v * v / (crate::flight::G * crate::math::sqrt(n * n - 1.0));
         for _ in 0..16 {
             let to = if w == 0 { a } else { b };
             let (d, brg) = super::motion::distance_bearing(p.0, p.1, to.0, to.1);
@@ -823,6 +829,8 @@ impl Engine {
             left -= d;
             p = to;
             w = 1 - w;
+            if left <= turn { return p; }
+            left -= turn;
         }
         p
     }
@@ -838,6 +846,38 @@ impl Engine {
             dt = super::motion::distance(u.lat, u.lon, p.0, p.1) / v;
         }
         p
+    }
+
+    /// Lot M31d (point 26.24): the tanker of tanker mission `mission` an aircraft would refuel from:
+    /// on its racetrack, of the aircraft's side, able to give `AAR_MIN`, the nearest (then the lowest
+    /// number). None when the aircraft cannot take fuel (full, a tanker itself, already refuelling).
+    pub fn refuel_tanker(&self, u: &Unit, mission: u32) -> Option<UnitId> {
+        let Motion::Air(i) = u.motion else { return None };
+        if !u.alive || self.is_tanker(u.id) || self.world.resource::<AirLogistics>().refuel.contains_key(&u.id) { return None; }
+        let am = self.world.resource::<super::AirModels>().0.get(i as usize)?;
+        if u.fuel >= AAR_FULL * am.fuel_max { return None; }
+        let m = self.missions().get(&mission).filter(|m| m.side == u.side && m.state == MissionState::Active && matches!(m.kind, MissionKind::Tanker { .. }))?;
+        m.legs.iter().filter(|(_, l)| l.stage == 1).filter_map(|(k, _)| self.unit(*k))
+            .filter(|k| k.alive && self.is_tanker(k.id) && !matches!(k.task, Task::Grounded { .. } | Task::ReturnToBase) && self.transferable(k) >= AAR_MIN)
+            .map(|k| (super::motion::distance(u.lat, u.lon, k.lat, k.lon), k.id))
+            .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1))).map(|x| x.1)
+    }
+
+    /// `Command::AirRefuel`: the aircraft goes to refuel from the nearest tanker of the tanker
+    /// mission, then takes its mission up again (goes home when it was on its way home, or outside a
+    /// mission). The air logistics fly the join-up and the transfer.
+    pub(crate) fn air_refuel(&mut self, unit: UnitId, mission: u32, t: Tick) -> bool {
+        let Some(u) = self.unit(unit) else { return false };
+        let Some(kid) = self.refuel_tanker(&u, mission) else { return false };
+        let Some(k) = self.unit(kid) else { return false };
+        let back = if u.task == Task::ReturnToBase || u.home.is_none() { HOME } else { self.mission_of(unit).unwrap_or(HOME) };
+        self.world.resource_mut::<AirLogistics>().refuel.insert(unit, Refuel { tanker: kid, mission: back, contact: false, since: t, received: 0.0 });
+        self.exec(t, Command::Goto { unit, lat: k.lat, lon: k.lon, speed: AIR_TRANSIT.min(u.max_speed) });
+        self.exec(t, Command::SetAltitude { unit, alt: k.alt });
+        let d = super::motion::distance(u.lat, u.lon, k.lat, k.lon);
+        let mname = self.mission_name(mission);
+        self.note_log(t, u.side, msg("air.aar_planned", &[&unit.0, &kid.0, &mname, &format!("{:.0}", d / 1000.0), &format!("{:.0}", u.fuel)]));
+        true
     }
 
     /// After refuelling, the aircraft takes its mission up again at the mission's altitude.

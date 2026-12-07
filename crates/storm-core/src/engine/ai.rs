@@ -338,6 +338,10 @@ impl<'a> SideView<'a> {
         Some((v.iter().any(|j| j.on), v.iter().map(|j| j.range).fold(0.0, f64::max)))
     }
     /// Lot M30a (point 27.22): radar jammers of an own unit: whether one is on.
+    /// Lot M31d (point 26.10): whether an own unit's radar jammer is run by its escort mission.
+    pub fn escort_jamming(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.escort_jamming(id) }
+    /// Lot M31d (point 26.22): the side's own shoot-and-scoot setting (0 none, 1 on, 2 off).
+    pub fn shoot_scoot_code(&self) -> u8 { self.e.emplacement().sides.get(&self.side).copied().unwrap_or(0) }
     pub fn radar_jammer(&self, id: UnitId) -> Option<bool> {
         self.unit(id)?;
         let v = self.e.world.resource::<super::sense::Jammers>().0.get(&id)?;
@@ -818,6 +822,9 @@ impl Engine {
             Command::SetMissionLoadout { id, .. } | Command::EditFlightPlan { id, .. } => self.missions().get(&id).is_some_and(|m| m.side == side),
             // Point 26.14: the side's own depth reflex.
             Command::SetSubReflex { side: s, unit, .. } => s == side && unit.is_none_or(|id| self.unit(id).is_some_and(|u| u.side == side)),
+            // Lot M31d: the side's own shoot and scoot, and its escorts' jamming.
+            Command::SetShootScoot { side: s, unit, .. } => s == side && unit.is_none_or(|id| self.unit(id).is_some_and(|u| u.side == side)),
+            Command::SetEscortJam { id, .. } => self.missions().get(&id).is_some_and(|m| m.side == side),
             _ => self.unit(c.unit()).is_some_and(|u| u.side == side),
         };
         if !own { self.world.resource_mut::<AiData>().lost += 1; return; }
@@ -831,7 +838,8 @@ impl Engine {
                 Command::SetSideRoe { .. } | Command::SetLevelRoe { .. } | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. }
                 | Command::GeoDecision { .. } | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } => false,
                 Command::SetMissionLinks { id, .. } | Command::SetStrikePlan { id, .. } | Command::SetMissionLoadout { id, .. } | Command::EditFlightPlan { id, .. } => scope.missions.contains(&id),
-                Command::SetAirTactic { unit, .. } | Command::SetSubReflex { unit, .. } => unit.is_some_and(unit_ok),
+                Command::SetAirTactic { unit, .. } | Command::SetSubReflex { unit, .. } | Command::SetShootScoot { unit, .. } => unit.is_some_and(unit_ok),
+                Command::SetEscortJam { id, .. } => scope.missions.contains(&id),
                 Command::SetAirLogistics { mission, .. } => mission.is_some_and(|id| scope.missions.contains(&id)),
                 Command::AssignMission { unit, mission } => unit_ok(unit) && scope.missions.contains(&mission),
                 Command::SpaceRequest { .. } | Command::SetGroupTot { .. } => true,

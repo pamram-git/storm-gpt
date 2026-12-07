@@ -38,6 +38,7 @@ pub mod intel;
 pub mod gnss;
 pub mod satcom;
 pub mod early_warning;
+pub mod emplace;
 pub mod weaponloc;
 pub mod counterspace;
 pub mod geopol;
@@ -329,6 +330,17 @@ pub enum Command {
     /// (within `DEMOLITION_RANGE`): applied `DEMOLITION_S` after the order reaches it (charges
     /// placed), refused if it is no longer there. Appended last.
     DemolishBridge { unit: UnitId, section: u32 },
+    /// Lot M31d (point 26.22): shoot and scoot of the artillery on or off for a side or one of its
+    /// units, `None` back to inherited (`emplace`). Appended last.
+    SetShootScoot { side: u8, unit: Option<UnitId>, on: Option<bool> },
+    /// Lot M31d (point 26.10): the aircraft of an escort mission switch their radar jammers on
+    /// while the escorted package is in a known air-defence threat (`flightplan`). Planning at the
+    /// headquarters: no order delay. Appended last.
+    SetEscortJam { id: u32, on: bool },
+    /// Lot M31d (point 26.24): an aircraft goes to refuel from a tanker on station of the tanker
+    /// mission `mission` (refuelling point of a flight plan, or order), then takes its mission up
+    /// again. Appended last.
+    AirRefuel { unit: UnitId, mission: u32 },
 }
 
 /// Kinds of jammers of `Command::SetJammer` (lot M30a, point 27.22).
@@ -357,7 +369,7 @@ impl Command {
             | Command::ReturnToBase { unit } | Command::HoldOnGround { unit, .. } | Command::SetEmission { unit, .. } | Command::SetEmcon { unit, .. }
             | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } | Command::FireAt { unit, .. }
             | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } | Command::Attack { unit, .. } | Command::CancelAttack { unit } | Command::SetRoads { unit, .. } | Command::ClearRoe { unit }
-            | Command::LayMines { unit, .. } | Command::Replenish { unit, .. } | Command::Dip { unit, .. } | Command::AsatTarget { unit, .. } | Command::SetJammer { unit, .. } | Command::DemolishBridge { unit, .. } => unit,
+            | Command::LayMines { unit, .. } | Command::Replenish { unit, .. } | Command::Dip { unit, .. } | Command::AsatTarget { unit, .. } | Command::SetJammer { unit, .. } | Command::DemolishBridge { unit, .. } | Command::AirRefuel { unit, .. } => unit,
             Command::SetDomainRoe { level: weapons::Level::Unit, unit, .. } => unit,
             Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. } => UnitId(u32::MAX),
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. }
@@ -365,8 +377,8 @@ impl Command {
             | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatCancel { .. }
             | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
             | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
-            | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::EditFlightPlan { .. } => UnitId(u32::MAX),
-            Command::SetWeaponDoctrine { unit, .. } | Command::SetAirTactic { unit, .. } | Command::SetSubReflex { unit, .. } => unit.unwrap_or(UnitId(u32::MAX)),
+            | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::EditFlightPlan { .. } | Command::SetEscortJam { .. } => UnitId(u32::MAX),
+            Command::SetWeaponDoctrine { unit, .. } | Command::SetAirTactic { unit, .. } | Command::SetSubReflex { unit, .. } | Command::SetShootScoot { unit, .. } => unit.unwrap_or(UnitId(u32::MAX)),
         }
     }
 }
@@ -569,6 +581,8 @@ impl Engine {
         world.insert_resource(ai::AiScopes::default());
         world.insert_resource(damage::SensorPlaces::default());
         world.insert_resource(missions::ObjectiveHolds::default());
+        world.insert_resource(emplace::Emplacement::default());
+        world.insert_resource(flightplan::PlanExt::default());
         world.insert_resource(ends::Ends::default());
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(weapons::Attacks::default());
@@ -1168,12 +1182,16 @@ impl Engine {
         self.run_sub_reflex(t);
         // Point 7.2: crank, notch, emission control by threat, attack profiles.
         self.run_air_tactics(t);
+        // Lot M31d (point 26.10): escort jamming, every second.
+        self.run_escort_jam(t);
         self.run_attacks(t);
         self.run_rams(t);
         self.run_space(t);
         // Lot P11.7: early warning of ballistic missile launches, every second.
         self.run_early_warning(t);
         self.run_weapon_locating(t);
+        // Lot M31d (point 26.22): setting up and shoot and scoot of the artillery, every second.
+        self.run_emplacement(t);
         // Lot P12.1: answers of the escalation requests, every 10 s.
         self.run_geopolitics(t);
         // Lot P12.2: acts of the last second against the allowed levels.
@@ -1597,6 +1615,9 @@ impl Engine {
         if let Command::SetAirTactic { side, unit, tactic, on } = c { return self.set_air_tactic(side, unit, usize::from(tactic), on); }
         if let Command::SetAirLogistics { side, mission, option, on } = c { return self.set_air_logistics(side, mission, usize::from(option), on); }
         if let Command::SetSubReflex { side, unit, on } = c { return self.set_sub_reflex(side, unit, on); }
+        if let Command::SetShootScoot { side, unit, on } = c { return self.set_shoot_scoot(side, unit, on); }
+        if let Command::SetEscortJam { id, on } = c { return self.set_escort_jam(id, on); }
+        if let Command::AirRefuel { unit, mission } = c { return self.air_refuel(unit, mission, t); }
         if let Command::SetMissionLoadout { id, platform, loadout } = c { return self.set_mission_loadout(id, platform, loadout); }
         if let Command::EditFlightPlan { id, edit } = c { return self.edit_flight_plan(id, edit); }
         if let Command::SetWeaponDoctrine { side, unit, domain, rounds, range_pct } = c {
@@ -2157,6 +2178,24 @@ impl Engine {
                 f.add(u64::from_le_bytes(w) ^ 27 << 56);
             }
         }
+        // Lot M31d: artillery setting up and shoot and scoot (point 26.22), once there is some.
+        let em = self.world.resource::<emplace::Emplacement>();
+        if !em.is_empty() {
+            for b in bincode::serialize(em).expect("emplacement serialises").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w) ^ 31 << 56);
+            }
+        }
+        // Lot M31d: flight plan timing references and escort jamming (points 26.24, 26.10), once there is some.
+        let pe = self.world.resource::<flightplan::PlanExt>();
+        if !pe.is_empty() {
+            for b in bincode::serialize(pe).expect("plan ext serialises").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w) ^ 32 << 56);
+            }
+        }
         // What the AI commanders command (point 7.7), once a scope is set.
         let sc = self.world.resource::<ai::AiScopes>();
         if !sc.0.is_empty() {
@@ -2274,7 +2313,8 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatTarget { .. } | Command::AsatCancel { .. }
         | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
         | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetWeaponDoctrine { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
-        | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::SetSubReflex { .. } | Command::EditFlightPlan { .. } | Command::DemolishBridge { .. } => {} // applied by `exec`
+        | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::SetSubReflex { .. } | Command::EditFlightPlan { .. } | Command::DemolishBridge { .. }
+        | Command::SetShootScoot { .. } | Command::SetEscortJam { .. } | Command::AirRefuel { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);
@@ -2310,3 +2350,5 @@ mod tests_m23b;
 mod tests_m30a;
 #[cfg(test)]
 mod tests_m31a;
+#[cfg(test)]
+mod tests_m31d;

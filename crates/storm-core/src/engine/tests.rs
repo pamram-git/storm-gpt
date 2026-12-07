@@ -3688,6 +3688,8 @@ fn published_sensor_places_override_the_rule() {
     let mut raw = lz4_flex::decompress_size_prepended(&bytes[12..]).unwrap();
     let mut tail = bincode::serialize(&damage::SensorPlaces::default()).unwrap();
     tail.extend(bincode::serialize(&super::missions::ObjectiveHolds::default()).unwrap());
+    tail.extend(bincode::serialize(&super::emplace::Emplacement::default()).unwrap());
+    tail.extend(bincode::serialize(&super::flightplan::PlanExt::default()).unwrap());
     assert!(raw.ends_with(&tail));
     raw.truncate(raw.len() - tail.len());
     let mut old = bytes[..8].to_vec();
@@ -4361,6 +4363,98 @@ fn a_silent_or_distant_radar_locates_nothing_and_shells_are_seen_closer_than_roc
     rocket.run_until(Tick(100 * 15));
     assert_eq!(launches(&rocket).len(), 1);
     assert_eq!(rocket.located_batteries(1).len(), 1);
+}
+
+// ---- Lot M31d (point 26.22): setting up and shoot and scoot of the artillery ----
+
+#[test]
+fn a_howitzer_that_moved_fires_only_once_set_up() {
+    // After its first round it is sent 1 km north, then ordered to fire again: it does not fire on
+    // the move, nor before its setting-up time once stopped.
+    let mut e = locating_world(20.0, false, true);
+    e.world.resource_mut::<weapons::Arsenals>().0.get_mut(&UnitId(3)).unwrap().launchers[0].reserve = 5;
+    e.run_until(Tick(100 * 15));
+    let n0 = launches(&e).len();
+    assert!(n0 >= 1);
+    let u = e.unit(UnitId(3)).unwrap();
+    e.submit(Command::Goto { unit: UnitId(3), lat: u.lat + 1000.0 / 6_371_000.0, lon: u.lon, speed: 10.0 });
+    e.run_until(Tick(100 * 20));
+    assert!(e.unit(UnitId(3)).unwrap().spd > 1.0);
+    let aim = e.unit(UnitId(2)).unwrap();
+    e.submit(Command::Fire { unit: UnitId(3), launcher: 0, aim: Aim::Point { lat: aim.lat, lon: aim.lon, alt: 0.0 }, salvo: 1 });
+    assert_eq!(e.setup_time(UnitId(3)), Some(super::emplace::SETUP_GUN_S));
+    let mut moved = true;
+    let mut stop = None;
+    for s in 21..=400u64 {
+        e.run_until(Tick(100 * s));
+        let v = e.unit(UnitId(3)).unwrap().spd;
+        if v > super::emplace::MOVING { moved = true; } else if moved { stop = Some(s); break; }
+    }
+    let stop = stop.expect("it arrives");
+    let moving_from = 100 * 16;
+    assert!(launches(&e).iter().all(|l| l.0 < moving_from), "no round on the move");
+    e.run_until(Tick(100 * (stop + 120)));
+    let l = launches(&e);
+    let next = l.iter().find(|x| x.0 >= moving_from).expect("it fires again");
+    let waited = next.0 as f64 / 100.0 - stop as f64;
+    assert!((super::emplace::SETUP_GUN_S - 1.0..=super::emplace::SETUP_GUN_S + 2.0).contains(&waited), "fired {waited} s after stopping");
+    assert!(e.emplacement_of(UnitId(3)).is_none(), "set up");
+    // A rocket launcher (several rounds ready) sets up in 30 s.
+    let mut r = locating_world(20.0, true, true);
+    r.world.resource_mut::<weapons::Arsenals>().0.get_mut(&UnitId(3)).unwrap().launchers[0].capacity = 12;
+    assert_eq!(r.setup_time(UnitId(3)), Some(super::emplace::SETUP_ROCKET_S));
+    // Shoot and scoot off by default: the battery stays where it fired.
+    let mut f = locating_world(20.0, false, true);
+    let at = f.unit(UnitId(3)).unwrap();
+    f.run_until(Tick(100 * 200));
+    assert_eq!(launches(&f).len(), 1);
+    let now = f.unit(UnitId(3)).unwrap();
+    assert!(motion::distance(at.lat, at.lon, now.lat, now.lon) < 1.0 && f.emplacement().is_empty());
+}
+
+#[test]
+fn shoot_and_scoot_moves_the_battery_off_its_located_firing_point() {
+    let mut e = locating_world(20.0, false, true);
+    e.submit(Command::SetShootScoot { side: 0, unit: None, on: Some(true) });
+    let at = e.unit(UnitId(3)).unwrap();
+    e.run_until(Tick(100 * 15));
+    assert_eq!(launches(&e).len(), 1);
+    assert_eq!(e.located_batteries(1).len(), 1, "the red radar located it");
+    assert!(matches!(e.emplacement_of(UnitId(3)), Some(super::emplace::Emp::Scooting { .. })), "{:?}", e.emplacement_of(UnitId(3)));
+    assert!(e.decisions().iter().any(|d| d.side == 0 && d.text.starts_with("@ai.shoot_scoot|3|")));
+    // Within two minutes of the shot (the counter-battery's reaction) it is off its firing point
+    // by more than the dispersion of 155 mm shells at 20 km (CEP 128 m).
+    e.run_until(Tick(100 * 135));
+    let u = e.unit(UnitId(3)).unwrap();
+    let d = motion::distance(at.lat, at.lon, u.lat, u.lon);
+    assert!(d > 400.0, "{d} m");
+    // It arrives within 0.5 to 2 km, then sets up again and can fire anew.
+    e.run_until(Tick(100 * 600));
+    let u = e.unit(UnitId(3)).unwrap();
+    let d = motion::distance(at.lat, at.lon, u.lat, u.lon);
+    assert!((super::emplace::SCOOT_MIN - super::emplace::ARRIVED..=super::emplace::SCOOT_MAX + 1.0).contains(&d), "{d} m");
+    assert!(e.emplacement_of(UnitId(3)).is_none());
+    // Saved during a displacement: the same future.
+    let mut a = locating_world(20.0, false, true);
+    a.submit(Command::SetShootScoot { side: 0, unit: None, on: Some(true) });
+    a.run_until(Tick(100 * 30));
+    let mut b = Engine::from_snapshot(&super::save::Snapshot::from_bytes(&a.snapshot().to_bytes()).unwrap()).unwrap();
+    assert_eq!(b.emplacement(), a.emplacement());
+    assert_eq!(b.fingerprint(), a.fingerprint());
+    // (A moving ground vehicle's fuel already differs a little after a load, without this lot:
+    // the positions and the emplacement are compared rather than the fingerprints.)
+    a.run_until(Tick(100 * 200));
+    b.run_until(Tick(100 * 200));
+    assert_eq!(b.emplacement(), a.emplacement());
+    let (ua, ub) = (a.unit(UnitId(3)).unwrap(), b.unit(UnitId(3)).unwrap());
+    assert!(motion::distance(ua.lat, ua.lon, ub.lat, ub.lon) < 1.0);
+    // Switched off for the unit, it stays.
+    let mut c = locating_world(20.0, false, true);
+    c.submit(Command::SetShootScoot { side: 0, unit: None, on: Some(true) });
+    c.submit(Command::SetShootScoot { side: 0, unit: Some(UnitId(3)), on: Some(false) });
+    c.run_until(Tick(100 * 200));
+    let u = c.unit(UnitId(3)).unwrap();
+    assert!(motion::distance(at.lat, at.lon, u.lat, u.lon) < 1.0);
 }
 
 // ---- Lot M30b (registry 27.19 and 27.20) ----
