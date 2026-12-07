@@ -33,7 +33,7 @@
 //! Vehicles and installations only lose damage points (destroyed when they are gone, slowed past
 //! half; armour per face comes in P6).
 //!
-//! Lot P10.92, out of action (after CMO): an installation (runway, shelter, fuel tank…) is put out
+//! Lot P10.92, out of action: an installation (runway, shelter, fuel tank…) is put out
 //! of action when it has lost a share of its damage points, a soft ground system (radar, launcher,
 //! truck) when a burst harms it without destroying it. It stays a target but loses its function
 //! (sensors off, launchers blocked; a runway closes its base, a fuel tank stops the refuelling) and

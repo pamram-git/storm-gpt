@@ -34,9 +34,11 @@ Photos libres de Wikimedia Commons, chacune sous la licence de son auteur (CC BY
 | MapLibre GL JS | MapLibre contributors | BSD-3-Clause |
 | milsymbol | Måns Beckman | MIT |
 | pmtiles (JS, Python, go-pmtiles), @protomaps/basemaps | Protomaps | BSD-3-Clause |
-| Preact, htm | Jason Miller et contributeurs | MIT |
+| Preact | Jason Miller et contributeurs | MIT |
+| htm | Jason Miller et contributeurs | Apache-2.0 |
 | Tauri 2, tauri-plugin-window-state | Tauri Programme within the Commons Conservancy | MIT ou Apache-2.0 |
-| Rust et crates (bevy_ecs, rayon, libm, serde, rusqlite, Rhai, miniz_oxide…) | Projet Rust et auteurs des crates | MIT ou Apache-2.0 |
+| Rust et crates (bevy_ecs, rayon, libm, serde, rusqlite, miniz_oxide…) | Projet Rust et auteurs des crates | MIT ou Apache-2.0 pour la plupart ; quelques crates sous Zlib, BSD-3-Clause, ISC ou Unicode-3.0 (licence de chaque crate dans `Cargo.lock` et sur crates.io) |
+| cssparser, cssparser-macros, selectors, dtoa-short, option-ext (dépendances de Tauri : dom_query, dirs-sys) | Projet Servo et contributeurs ; auteurs des crates | MPL-2.0 (fichiers non modifiés ; code source sur crates.io) |
 | SGP4/SDP4 (propagation des orbites, `storm-core/src/sgp4.rs`) | D. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, « Revisiting Spacetrack Report #3 » (AIAA 2006-6753) ; portage d'après python-sgp4 de Brandon Rhodes ; jeu de vérification `SGP4-VER.TLE` / `tcppver.out` | Code de référence public ; python-sgp4 sous MIT |
 | GDAL, rasterio (chaîne de préparation, hors exécutable) | OSGeo, Mapbox | MIT / BSD-3-Clause |
 

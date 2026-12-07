@@ -1,8 +1,8 @@
-﻿[workspace]
+[workspace]
 resolver = "3"
 members = ["crates/*", "app/src-tauri"]
-# L'application Tauri n'est pas compilÃ©e par dÃ©faut (dÃ©pendances graphiques) :
-# `cargo build` / `cargo test` ne visent que le moteur et les outils.
+# The Tauri application is not built by default (graphical dependencies):
+# `cargo build` / `cargo test` only cover the engine and the tools.
 default-members = ["crates/*"]
 
 [workspace.package]

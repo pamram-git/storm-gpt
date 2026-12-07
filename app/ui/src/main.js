@@ -2615,9 +2615,11 @@ const CREDITS = {
     ['MapLibre GL JS', 'MapLibre contributors', 'BSD-3-Clause'],
     ['milsymbol', 'Måns Beckman', 'MIT'],
     ['pmtiles', 'Protomaps', 'BSD-3-Clause'],
-    ['Preact, htm', 'Jason Miller and contributors', 'MIT'],
+    ['Preact', 'Jason Miller and contributors', 'MIT'],
+    ['htm', 'Jason Miller and contributors', 'Apache-2.0'],
     ['Tauri, tauri-plugin-window-state', 'Tauri Programme within the Commons Conservancy', 'MIT / Apache-2.0'],
-    ['Rust, bevy_ecs, rayon, libm, serde, rusqlite, Rhai, miniz_oxide', 'Rust project and crate authors', 'MIT / Apache-2.0'],
+    ['Rust, bevy_ecs, rayon, libm, serde, rusqlite, miniz_oxide', 'Rust project and crate authors', 'MIT / Apache-2.0 (most); a few crates under Zlib, BSD-3-Clause, ISC or Unicode-3.0'],
+    ['cssparser, cssparser-macros, selectors, dtoa-short, option-ext', 'Servo project and contributors; crate authors', 'MPL-2.0 (unmodified; source code on crates.io)'],
     ['SGP4 (orbit propagation)', 'D. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, "Revisiting Spacetrack Report #3" (AIAA 2006-6753); port after python-sgp4 by Brandon Rhodes', 'Public reference code · MIT (python-sgp4)'],
   ],
   fonts: [
