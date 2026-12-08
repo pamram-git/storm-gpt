@@ -4002,9 +4002,18 @@ function checkStops(f) {
       GEO.alerts = keys;
     }).catch(() => {});
   }
+  // Requirement F-132: a declarative scenario event fired (its message, or its name).
+  if (now - EVENTS.check > 2000 && tauri) {
+    EVENTS.check = now;
+    tauri.core.invoke('sim_scenario_events', {}).then((xs) => {
+      if (EVENTS.seen !== null && xs.length > EVENTS.seen && !f.paused) stopNow({ k: 'geo_event', text: xs[xs.length - 1].text, at: null });
+      EVENTS.seen = xs.length;
+    }).catch(() => {});
+  }
   if (!f.paused) for (const h of hit) { if (stopNow(h)) break; }
 }
 const GEO = { on: false, alerts: null, check: 0, allowed: 0 };
+const EVENTS = { seen: null, check: 0 };
 
 /** Pause and say why, with a button that centres the map on it. */
 function stopNow(h) {

@@ -31,6 +31,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `[[command]]` | tableau | 5.8 | | `[[geopolitics.side]]` | sous-tableau | 11.4.2 |
 | `[[ai]]`, `[[ai.intel]]` | tableau | 8.1, 8.2 | | `[[geopolitics.event]]` | sous-tableau | 9.1 |
 | `[[objective]]` | tableau | 10.2 | | `[[weapon_doctrine]]`, `[[air_tactics]]` | tableau | 7.1, 7.2 |
+| `[[event]]`, `[[event.condition]]` | tableau | 9.5 | | | | |
 | `[objective.zone]` | sous-table | 6.2.3 | | `[[air_logistics]]`, `[[sub_reflex]]` | tableau | 7.3, 7.4 |
 
 ## A.3 Les clés de A à Z

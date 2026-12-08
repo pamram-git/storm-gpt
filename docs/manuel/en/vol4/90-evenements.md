@@ -2,7 +2,9 @@
 
 A scenario also lives through what happens during the simulation: an ultimatum at a fixed time, a second wave committed after three hours, a neutral country joining a side when the conflict spreads, a mediation that ends the crisis if a side loses all legitimacy. STORM writes these facts as **scenario events**: a trigger (a time, a political gauge, an escalation level) and effects (a message, modified gauges, an imposed level, reinforcements, a country changing side, an end).
 
-Events belong to the **geopolitics** module: they are written in `[[geopolitics.event]]` and only act if geopolitics is active, that is, if the scenario has a `[geopolitics]` section (which does not disable it with `enabled = false`) **and** if the player has enabled geopolitics in their Options. Chapter 11 (11.4) describes the rest of the section; this chapter describes events, then the other ways of scripting a simulation (9.5).
+STORM knows two kinds of events. **Scenario events** `[[event]]` (9.5) apply for every player: they fire on a time, losses, a zone reached or an objective decided, and send a message, activate or cancel missions, bring in reinforcements, change the rules of engagement of a side or end the simulation. **Geopolitics events** (9.1 to 9.4) act on the political gauges, escalation and countries.
+
+Geopolitics events belong to that module: they are written in `[[geopolitics.event]]` and only act if geopolitics is active, that is, if the scenario has a `[geopolitics]` section (which does not disable it with `enabled = false`) **and** if the player has enabled geopolitics in their Options. Chapter 11 (11.4) describes the rest of the section; this chapter describes these events, then scenario events (9.5) and the other ways of scripting a simulation (9.6).
 
 ## 9.1 The `[[geopolitics.event]]` table
 
@@ -168,9 +170,119 @@ message = "Les deux parties acceptent un cessez-le-feu sous l'égide de l'ONU"
 
 These errors only appear with geopolitics active: the editor's check does not see them, but the ten-minute test and the launch of the simulation do (2.11).
 
-## 9.5 Scripting without events
+## 9.5 Scenario events: `[[event]]`
 
-Many sequences can be written without geopolitics, and therefore apply for all players:
+The `[[event]]` table writes events that apply **for every player**, whether geopolitics is active or not: a trigger, optional conditions and actions, with no programming language. An event fires **only once**, at the first second when its trigger and all its conditions hold.
+
+:::fiche [[event]]
+**Role**: a scenario event: trigger → conditions → actions.
+**Required keys**: `name`, `trigger` (with its `type`) and at least one action.
+**Optional keys**: `condition` (one or more), `message`, `cancel`, `activate`, `reinforce`, `roe`, `end`.
+**Defaults**: no condition; no action that is not written.
+**Checks**: unique event names, known types and values, existing units, formations, missions and objectives, a mission activated by one event only, a unit brought in by one event only (9.5.4).
+**See also**: 9.1 (geopolitics events), 6.7 (mission sequencing), 10.4 (end).
+:::
+
+| Key | Type | Role |
+|---|---|---|
+| `name` | string | name of the event, shown in the log; unique in the file |
+| `trigger` | table | **trigger** (9.5.1) |
+| `[[event.condition]]` | array of tables | extra **conditions**, of the same form as the trigger, all required |
+| `message` | table `{ en, fr }` | **action**: message to the player, in English and French; a single language given serves for both |
+| `cancel` | list of names | **action**: missions cancelled |
+| `activate` | list of names | **action**: missions activated (9.5.2) |
+| `reinforce` | list of names | **action**: reinforcements entering the simulation (9.5.2) |
+| `roe` | table `{ side, level }` | **action**: rules of engagement of a side, `free`, `tight` or `hold` (`libres`, `restreintes`, `tenues`) |
+| `end` | string | **action**: end of the simulation, `blue` (`bleu`), `red` (`rouge`) or `draw` (`nul`) |
+
+### 9.5.1 Triggers and conditions
+
+The trigger and each condition have the same form: a `type` key and the keys of that type.
+
+| `type` | Keys | True when |
+|---|---|---|
+| `time` (`heure`) | `at` (UTC time) or `after_min` (minutes after the start) | the time is reached |
+| `units_lost` (`unites_perdues`) | `units` (names of unit lines, formations or units), `count` | at least `count` of the units listed are lost; all of them by default |
+| `side_losses` (`pertes`) | `side`, `count` (1 by default), `domains` | the side has lost at least `count` units of the domains listed (all by default) |
+| `zone_entered` (`zone`) | `side`, `zone`, `count` (1 by default), `domains` | at least `count` living units of the side, of the domains listed, are in the zone |
+| `objective` (`objectif`) | `objective`, `outcome`, `side` | the named objective is decided as asked |
+
+- The zone is written as everywhere else: a circle `{ lat, lon, radius_km }` or a polygon `{ polygon = [[lat, lon], …] }` of three points or more (6.2.3). The trigger looks at the units' positions every second: a unit already in the zone at the start fires it at the first second.
+- The domains are those of the objectives: `air`, `surface`, `subsurface` (`sous-marin`), `land` (`terre`).
+- `outcome` is `achieved` (`atteint`), `failed` (`echoue`) or `decided` (`tranche`, the default: either one). The objective is judged as during the game (10.4): a "take", "destroy" or "endure" objective is decided when achieved, a "protect" objective when lost; "hold" and "deny" are only decided at the end. If both sides have an objective of the same name, `side` says which.
+- A unit held as a reinforcement is not lost while it has not entered the simulation.
+
+### 9.5.2 The actions
+
+The actions of an event run in the order of the table: message, cancellations, activations, reinforcements, rules of engagement, end.
+
+- **Message**: it is written to the combat log, in the language of the interface, for the player whatever their side; the automatic stop "Scenario event" pauses the simulation and shows it. An event without a message is logged too ("Event … fired").
+- **Activated missions**: a mission listed in `activate` waits from the start; its units are held (aircraft on the ground at their base, ships and ground units stopped) until the event, which starts it. A mission that also has an `after` (6.7.1) starts at the first of the two.
+- **Cancelled missions**: the mission stops as if the player cancelled it; its units are released (aircraft return).
+- **Reinforcements**: the units listed (a `[[unit]]` line, a formation or a unit by its name) are held **outside the world** from the start: they do not move, do not see and are not seen. At the event, they enter where the scenario placed them, with the orders it gives them (route, destination, mission, delay); those whose time has passed are carried out at once.
+- **Rules of engagement**: the side takes the level given, and its units lose the rules of their own (a unit's `roe`, the player's orders); the other side does not change.
+- **End**: the simulation ends on the victory of the side given, or on a draw; an end already reached is not replaced.
+
+Events are evaluated once per simulated second, in the order of the file: an event that fires can make the next one true in the same second. Their state (events already fired, reinforcements still held) is saved with the game.
+
+### 9.5.3 Example
+
+```toml
+# Without its frigate, blue receives a reserve squadron and its missions change.
+[[event]]
+name = "Frigate lost"
+trigger = { type = "units_lost", units = ["Frigate Gdansk"] }
+message = { en = "The frigate is lost: the reserve squadron takes off.", fr = "La frégate est perdue : l'escadrille de réserve décolle." }
+reinforce = ["Reserve squadron"]
+activate = ["Replacement patrol"]
+cancel = ["Frigate escort"]
+
+# If two red armoured vehicles enter the Suwałki area after the first hour, blue goes weapons free.
+[[event]]
+name = "Breakthrough"
+trigger = { type = "zone_entered", side = "red", count = 2, domains = ["land"], zone = { polygon = [[54.0, 22.8], [54.3, 22.8], [54.3, 23.3], [54.0, 23.3]] } }
+roe = { side = "blue", level = "free" }
+message = { en = "Red breakthrough at Suwałki: weapons free.", fr = "Percée rouge à Suwałki : armes libres." }
+
+[[event.condition]]
+type = "time"
+after_min = 60
+
+# The blue objective "Protect the bridge" failed ends the simulation.
+[[event]]
+name = "Bridge lost"
+trigger = { type = "objective", objective = "Protect the bridge", outcome = "failed" }
+end = "red"
+```
+
+In the editor, the section is set as text in the File tab, **Advanced sections**, entry "Scenario events [[event]]"; the live checks verify the result.
+
+### 9.5.4 Error messages
+
+| Message | Cause |
+|---|---|
+| `event …: name given to another event` | two events with the same name |
+| `event …: trigger: unknown type "…"` | unknown trigger or condition type |
+| `event …: trigger: give at or after_min, not both` / `a time needs at or after_min` | time badly given |
+| `event …: trigger: … is before the start` | `at` time before the start |
+| `event …: trigger: no unit line, formation or unit named "…"` | unknown unit |
+| `event …: trigger: count … above the … units listed` | `count` larger than the list |
+| `event …: trigger: side needed` | `side_losses` or `zone_entered` without a side |
+| `event …: trigger: zone needed` | `zone_entered` without a zone, or invalid zone (6.2.3) |
+| `event …: trigger: no objective named "…"` / `names several objectives: give the side` | unknown or ambiguous objective |
+| `event …: no mission named "…"` | unknown mission in `cancel` or `activate` |
+| `event …: mission "…" is activated by another event` | mission activated by two events |
+| `event …: unit "…" is brought in by another event` | reinforcement listed by two events |
+| `event …: unit "…" is already held out of the world (geopolitics)` | reinforcement already held by a geopolitics event |
+| `event …: unknown roe "…"` | unknown rules of engagement level |
+| `event …: end "…" (blue, red or draw; bleu, rouge, nul)` | unknown end |
+| `event …: no action (…)` | event without an action |
+
+The word `trigger` becomes `condition` when the error concerns a condition.
+
+## 9.6 Scripting without geopolitics
+
+Besides scenario events (9.5), many sequences can be written without geopolitics, and therefore apply for all players:
 
 | Desired effect | Means | See |
 |---|---|---|
@@ -184,5 +296,6 @@ Many sequences can be written without geopolitics, and therefore apply for all p
 | changing weather | `[[weather.zone.step]]`, `[[weather.front.step]]` steps | 11.1.3 |
 | an objective that only counts later | objective phases | 10.3 |
 | an end on a result | `[end]`: decided objectives, score margin, losses, calm | 10.4 |
+| reinforcements, a message, missions, rules of engagement or an end on a fact of the game | `[[event]]` | 9.5 |
 
-Only reinforcements held outside the world, political gauges, escalation and countries changing side require geopolitics.
+Only political gauges, escalation and countries changing side require geopolitics.

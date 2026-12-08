@@ -482,7 +482,7 @@ impl Engine {
     }
 
     /// A waiting mission starts: its held aircraft may take off at once.
-    fn start_mission(&mut self, id: u32, t: Tick, by: Option<u32>) {
+    pub(crate) fn start_mission(&mut self, id: u32, t: Tick, by: Option<u32>) {
         let units: Vec<UnitId> = {
             let mut p = self.world.resource_mut::<Plans>();
             let Some(m) = p.missions.get_mut(&id) else { return };

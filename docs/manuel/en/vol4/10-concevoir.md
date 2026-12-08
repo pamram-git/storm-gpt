@@ -169,6 +169,7 @@ Other settings can only be written in the file. The editor **keeps** them when i
 | Weather changes over time | steps beyond the first, `cloud_top_m`, `cell_km` | 11 |
 | Satellites added or removed, reference point, space weapons | `[space]`: `side`, `area`, `roe` | 11 |
 | Geopolitics, events, cyber | `[geopolitics]` | 9, 11 |
+| Scenario events: trigger, conditions, actions | `[[event]]` | 9 |
 
 The safest method combines the two: build the scenario in the editor, save, add in the file what the editor does not set, then reopen it in the editor to check and test.
 

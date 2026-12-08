@@ -169,6 +169,7 @@ D'autres réglages ne s'écrivent que dans le fichier. L'éditeur les **conserve
 | Évolution de la météo dans le temps | étapes au-delà de la première, `cloud_top_m`, `cell_km` | 11 |
 | Satellites ajoutés ou retirés, point de référence, armes spatiales | `[space]` : `side`, `area`, `roe` | 11 |
 | Géopolitique, événements, cyber | `[geopolitics]` | 9, 11 |
+| Événements du scénario : déclencheur, conditions, actions | `[[event]]` | 9 |
 
 La méthode la plus sûre combine les deux : construisez le scénario dans l'éditeur, enregistrez, ajoutez dans le fichier ce que l'éditeur ne règle pas, puis rouvrez-le dans l'éditeur pour vérifier et tester.
 
