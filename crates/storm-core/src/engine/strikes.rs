@@ -712,7 +712,7 @@ mod tests {
         e.run_until(Tick(250));
         let snap = e.snapshot();
         let bytes = snap.to_bytes();
-        let mut raw = lz4_flex::decompress_size_prepended(&bytes[12..]).unwrap();
+        let mut raw = lz4_flex::decompress_size_prepended(&bytes[20..]).unwrap();
         let tail = bincode::serialize(&StrikePlans::default()).unwrap();
         assert!(raw.ends_with(&tail));
         raw.truncate(raw.len() - tail.len());

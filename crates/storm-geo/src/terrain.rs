@@ -22,12 +22,12 @@
 //! tile and cell boundaries. The result is a pure function of the files: the tile cache only
 //! changes speed, never values.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::io::{self, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, RwLock};
+use std::sync::{Arc, Mutex, RwLock};
 
 pub const MAGIC: &[u8; 8] = b"STORMTER";
 pub const FORMAT: u32 = 1;
@@ -65,6 +65,25 @@ fn bad(m: String) -> TerrainError {
     TerrainError::Format(m)
 }
 
+/// Faults met while reading cells (corrupt file or tile), not yet taken by the application.
+static FAULTS: Mutex<Vec<String>> = Mutex::new(Vec::new());
+const FAULTS_MAX: usize = 64;
+
+/// Records a read fault: printed on the error output and kept for [`take_faults`]. A corrupt cell
+/// or tile is then treated as absent (the next coarser level answers, else sea level): the
+/// simulation goes on, and the same files always give the same heights.
+fn fault(e: &TerrainError) {
+    eprintln!("{e} (ignored: the next coarser level is used)");
+    let mut f = FAULTS.lock().unwrap_or_else(|p| p.into_inner());
+    if f.len() < FAULTS_MAX { f.push(e.to_string()); }
+}
+
+/// Terrain read faults since the last call (corrupt cells or tiles, each now ignored), so that
+/// the application can tell the player.
+pub fn take_faults() -> Vec<String> {
+    std::mem::take(&mut *FAULTS.lock().unwrap_or_else(|p| p.into_inner()))
+}
+
 /// File name of a cell, from its south-west corner (whole degrees).
 pub fn cell_name(lat: i32, lon: i32) -> String {
     let ns = if lat >= 0 { format!("N{lat:02}") } else { format!("S{:02}", -lat) };
@@ -93,6 +112,8 @@ type TileKey = (u8, i32, i32, u32);
 struct Cache {
     cells: BTreeMap<CellKey, Option<Arc<Cell>>>,
     tiles: BTreeMap<TileKey, (Arc<AtomicU64>, Arc<[i16]>)>,
+    /// Tiles that could not be decoded (corrupt payload): absent from then on.
+    bad: BTreeSet<TileKey>,
     capacity: usize,
 }
 
@@ -128,7 +149,7 @@ impl Terrain {
         Ok(Terrain {
             root,
             levels,
-            cache: RwLock::new(Cache { cells: BTreeMap::new(), tiles: BTreeMap::new(), capacity: capacity.max(4) }),
+            cache: RwLock::new(Cache { cells: BTreeMap::new(), tiles: BTreeMap::new(), bad: BTreeSet::new(), capacity: capacity.max(4) }),
             clock: AtomicU64::new(0),
             id: NEXT_TERRAIN.fetch_add(1, Ordering::Relaxed),
         })
@@ -226,19 +247,25 @@ impl Terrain {
             }
             // A known missing cell: no tile, no write lock.
             if let Some(None) = c.cells.get(&(level, lat, lon)) { return None; }
+            if c.bad.contains(&key) { return None; }
         }
         let mut c = self.cache.write().unwrap_or_else(|p| p.into_inner());
         if let Some((stamp, data)) = c.tiles.get(&key) {
             stamp.store(now, Ordering::Relaxed);
             return Some(data.clone());
         }
+        if c.bad.contains(&key) { return None; }
         let cell = match c.cells.get(&(level, lat, lon)) {
             Some(cell) => cell.clone()?,
             None => {
                 let path = self.root.join(format!("L{level}")).join(cell_name(lat, lon));
                 let cell = if path.exists() {
-                    // A corrupt file is a preparation error: say it loudly rather than treat it as sea.
-                    Some(Arc::new(read_index(&path, level, lat, lon).unwrap_or_else(|e| panic!("{e}"))))
+                    // A corrupt file is a preparation error: reported, then treated as absent
+                    // (registry V0b: no panic in the engine thread).
+                    match read_index(&path, level, lat, lon) {
+                        Ok(cell) => Some(Arc::new(cell)),
+                        Err(e) => { fault(&e); None }
+                    }
                 } else {
                     None
                 };
@@ -249,8 +276,15 @@ impl Terrain {
         // Decompressed outside the lock, so that other threads keep reading meanwhile; two
         // threads may decode the same tile, the second insert keeps the first.
         drop(c);
-        let data: Arc<[i16]> = read_tile(&cell, t as usize).unwrap_or_else(|e| panic!("{e}")).into();
+        let read = read_tile(&cell, t as usize);
         let mut c = self.cache.write().unwrap_or_else(|p| p.into_inner());
+        let data: Arc<[i16]> = match read {
+            Ok(v) => v.into(),
+            Err(e) => {
+                if c.bad.insert(key) { fault(&e); }
+                return None;
+            }
+        };
         if let Some((stamp, data)) = c.tiles.get(&key) {
             stamp.store(now, Ordering::Relaxed);
             return Some(data.clone());
@@ -271,6 +305,13 @@ fn u32_at(b: &[u8], o: usize) -> u32 {
 }
 
 fn read_index(path: &Path, level: u8, lat: i32, lon: i32) -> Result<Cell, TerrainError> {
+    read_index_raw(path, level, lat, lon).map_err(|e| match e {
+        TerrainError::Io(e) => bad(format!("{}: {e}", path.display())),
+        e => e,
+    })
+}
+
+fn read_index_raw(path: &Path, level: u8, lat: i32, lon: i32) -> Result<Cell, TerrainError> {
     let mut f = File::open(path)?;
     let mut h = [0u8; HEADER];
     f.read_exact(&mut h)?;
@@ -305,16 +346,28 @@ fn read_index(path: &Path, level: u8, lat: i32, lon: i32) -> Result<Cell, Terrai
 }
 
 fn read_tile(cell: &Cell, t: usize) -> Result<Vec<i16>, TerrainError> {
+    read_tile_raw(cell, t).map_err(|e| match e {
+        TerrainError::Io(e) => bad(format!("{}: tile {t}: {e}", cell.path.display())),
+        e => e,
+    })
+}
+
+fn read_tile_raw(cell: &Cell, t: usize) -> Result<Vec<i16>, TerrainError> {
     let e = cell.entries[t];
     if e.len == 0 {
         return Ok(vec![e.constant; TILE * TILE]);
     }
     let mut f = File::open(&cell.path)?;
+    // A damaged index entry must not ask for more bytes than the file holds.
+    let size = f.metadata()?.len();
+    if e.offset.checked_add(u64::from(e.len)).is_none_or(|end| end > size) {
+        return Err(bad(format!("{}: tile {t}: {} bytes at {} beyond the end of the file ({size} bytes)", cell.path.display(), e.len, e.offset)));
+    }
     f.seek(SeekFrom::Start(e.offset))?;
     let mut z = vec![0u8; e.len as usize];
     f.read_exact(&mut z)?;
     let raw = miniz_oxide::inflate::decompress_to_vec_zlib(&z)
-        .map_err(|err| bad(format!("{}: tile {t}: {err:?}", cell.path.display())))?;
+        .map_err(|err| bad(format!("{}: tile {t}: zlib {:?}", cell.path.display(), err.status)))?;
     if raw.len() != TILE * TILE * 2 {
         return Err(bad(format!("{}: tile {t}: {} bytes", cell.path.display(), raw.len())));
     }
@@ -485,6 +538,41 @@ mod tests {
         // A constant 30 m cell is 225 index entries and no payload.
         let len = std::fs::metadata(d.join("L0").join(cell_name(54, 20))).unwrap().len();
         assert_eq!(len as usize, HEADER + 225 * ENTRY);
+        std::fs::remove_dir_all(d).unwrap();
+    }
+
+    #[test]
+    fn corrupt_cells_and_tiles_fall_back_without_panic() {
+        let d = tmp("corrupt");
+        for l in [1u8, 2] { std::fs::create_dir_all(d.join(format!("L{l}"))).unwrap(); }
+        for lon in [20, 21] {
+            write_cell(&d.join("L2").join(cell_name(54, lon)), 2, 54, lon, &vec![3i16; 240 * 240]).unwrap();
+        }
+        // Level 1, 54°N 20°E: a varied cell whose tile payloads are then overwritten with garbage.
+        let per = 1200usize;
+        let v: Vec<i16> = (0..per * per).map(|k| ((k * 7919) % 613) as i16).collect();
+        let p = d.join("L1").join(cell_name(54, 20));
+        write_cell(&p, 1, 54, 20, &v).unwrap();
+        let mut b = std::fs::read(&p).unwrap();
+        let start = HEADER + 25 * ENTRY;
+        for x in &mut b[start..] { *x = 0x5a; }
+        std::fs::write(&p, &b).unwrap();
+        // Level 1, 54°N 21°E: not a terrain cell at all.
+        std::fs::write(d.join("L1").join(cell_name(54, 21)), b"garbage").unwrap();
+        let t = Terrain::open(&d, 16).unwrap();
+        assert_eq!(t.height(54.5, 20.5), 3.0);
+        assert_eq!(t.height(54.5, 21.5), 3.0);
+        // Asked again: same answer, from the memory of the bad tile and cell.
+        assert_eq!(t.height(54.5, 20.5), 3.0);
+        let faults = take_faults();
+        assert!(faults.iter().any(|f| f.contains("N54_E020") && f.contains("tile")), "{faults:?}");
+        assert!(faults.iter().any(|f| f.contains("N54_E021")), "{faults:?}");
+        // An index entry pointing past the end of the file is refused before any allocation.
+        let mut b = std::fs::read(&p).unwrap();
+        b[HEADER + 8..HEADER + 12].copy_from_slice(&u32::MAX.to_le_bytes());
+        std::fs::write(&p, &b).unwrap();
+        let cell = read_index(&p, 1, 54, 20).unwrap();
+        assert!(read_tile(&cell, 0).is_err());
         std::fs::remove_dir_all(d).unwrap();
     }
 

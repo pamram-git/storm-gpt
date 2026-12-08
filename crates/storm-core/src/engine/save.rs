@@ -75,7 +75,15 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// Format 52 (lot P12.7 follow-up, registry 27.3): the engagement log may hold `Event::Aimed`, the
 /// journal `Command::StayOnGround` and `Command::TakeOff` (all appended last). Same layout as format
 /// 51, which is read as it is.
-pub const SAVE_FORMAT: u32 = 52;
+/// Format 53 (registry V0b): the header holds the fingerprint of the equipment base the save was
+/// made with (`base_fingerprint`, u64 after the format number, 0 when not recorded), so that a
+/// save made with another base is refused at loading. Same image as format 52, which is read as it
+/// is (without fingerprint).
+pub const SAVE_FORMAT: u32 = 53;
+/// Largest uncompressed image accepted at loading (1 GiB; a large theatre is a few tens of MB).
+pub const MAX_IMAGE: usize = 1 << 30;
+/// First format whose header holds the base fingerprint.
+const BASE_ID_FORMAT: u32 = 53;
 /// Key frame period: 15 simulated minutes.
 pub const KEYFRAME_TICKS: u64 = 15 * 60 * 100;
 
@@ -697,21 +705,62 @@ impl std::fmt::Display for SaveError {
 }
 impl std::error::Error for SaveError {}
 
+/// Fingerprint of an equipment base (FNV-1a 64 bits of its compiled bytes, never 0), written in
+/// the saves (format 53) to recognise the base they were made with.
+pub fn base_fingerprint(bytes: &[u8]) -> u64 {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for &b in bytes {
+        h ^= u64::from(b);
+        h = h.wrapping_mul(0x0100_0000_01b3);
+    }
+    h.max(1)
+}
+
 impl Snapshot {
+    /// Save bytes without a base fingerprint (0: not recorded).
     pub fn to_bytes(&self) -> Vec<u8> {
+        self.to_bytes_for(0)
+    }
+
+    /// Save bytes recording the fingerprint of the equipment base in use (`base_fingerprint`).
+    pub fn to_bytes_for(&self, base: u64) -> Vec<u8> {
         let raw = bincode::serialize(self).expect("snapshot serialisation cannot fail");
-        let mut out = Vec::with_capacity(raw.len() / 2 + 16);
+        let mut out = Vec::with_capacity(raw.len() / 2 + 24);
         out.extend_from_slice(MAGIC);
         out.extend_from_slice(&SAVE_FORMAT.to_le_bytes());
+        out.extend_from_slice(&base.to_le_bytes());
         out.extend_from_slice(&lz4_flex::compress_prepend_size(&raw));
         out
     }
 
-    pub fn from_bytes(b: &[u8]) -> Result<Snapshot, SaveError> {
+    /// Fingerprint of the equipment base recorded in a save's header, if any (format 53 and
+    /// later, not 0). Reads only the header.
+    pub fn base_of(b: &[u8]) -> Result<Option<u64>, SaveError> {
+        let (v, _) = Self::header(b)?;
+        if v < BASE_ID_FORMAT { return Ok(None); }
+        let id = u64::from_le_bytes(b[12..20].try_into().expect("8 bytes"));
+        Ok((id != 0).then_some(id))
+    }
+
+    /// Format number and start of the compressed image.
+    fn header(b: &[u8]) -> Result<(u32, usize), SaveError> {
         if b.len() < 12 || &b[..8] != MAGIC { return Err(SaveError::NotASave); }
         let v = u32::from_le_bytes([b[8], b[9], b[10], b[11]]);
         if !(2..=SAVE_FORMAT).contains(&v) { return Err(SaveError::Format(v)); }
-        let mut raw = lz4_flex::decompress_size_prepended(&b[12..]).map_err(|e| SaveError::Corrupt(e.to_string()))?;
+        let at = if v >= BASE_ID_FORMAT { 20 } else { 12 };
+        if b.len() < at { return Err(SaveError::Corrupt("header cut short".into())); }
+        Ok((v, at))
+    }
+
+    pub fn from_bytes(b: &[u8]) -> Result<Snapshot, SaveError> {
+        let (v, at) = Self::header(b)?;
+        // Registry V0b: the image size announced by the lz4 block is checked before anything is
+        // allocated, so that a damaged header cannot ask for gigabytes.
+        let body = &b[at..];
+        if body.len() < 4 { return Err(SaveError::Corrupt("image size missing".into())); }
+        let size = u32::from_le_bytes([body[0], body[1], body[2], body[3]]) as usize;
+        if size > MAX_IMAGE { return Err(SaveError::Corrupt(format!("announced image of {size} bytes, more than the {MAX_IMAGE} accepted"))); }
+        let mut raw = lz4_flex::decompress_size_prepended(body).map_err(|e| SaveError::Corrupt(e.to_string()))?;
         // Format 33 is format 34 without the trailing weather shapes: append an empty list.
         if v == 33 { raw.extend_from_slice(&bincode::serialize(&Vec::<crate::weather::Shape>::new()).expect("empty list")); }
         // Formats 33 and 34 are format 35 without the trailing shapes (lot ED3 bis).

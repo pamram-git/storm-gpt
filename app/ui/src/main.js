@@ -874,6 +874,7 @@ async function startSim(map) {
   const ch = new tauri.core.Channel();
   ch.onmessage = (buf) => { SIM.latest = buf; };
   await tauri.core.invoke('sim_subscribe', { channel: ch });
+  startAlerts();
   // The picture goes once the first image of the world is on the map (6 s at most).
   { const t0 = performance.now(); const gone = () => { if (SIM.frame || performance.now() - t0 > 6000) LOADER.finish(); else setTimeout(gone, 150); }; gone(); }
   const tick = () => {
@@ -985,7 +986,9 @@ async function startSim(map) {
           const info = await tauri.core.invoke('sim_load', { name: sv.name });
           applyWorld(info);
           flash(t('save.loaded', sv.name));
-        } catch (e) { report('load', e); }
+          // Registry V0b: an older save without the base fingerprint is loaded with a warning.
+          if (info.warnings && info.warnings.length) window.alert(info.warnings.join('\n'));
+        } catch (e) { report('load', e); window.alert(String(e)); }
       };
       panel.appendChild(b);
     }
@@ -3005,6 +3008,28 @@ function terrainHtml(ti, ll) {
 }
 
 // ---- Orders menu, groups, similar units (lot P9.3) ----------------------------------------------
+
+/** Registry V0b: messages of the engine thread for the player (terrain fault, automatic save,
+ * engine stop), read every two seconds; the automatic save period is passed on with them. */
+function startAlerts() {
+  // The automatic save period of the options (registry V0b, 15 simulated minutes by default).
+  let sent = null;
+  const period = () => {
+    const m = Math.max(0, Math.round(Number(OPTS.read('autosave', '15')) || 0));
+    if (m !== sent) tauri.core.invoke('sim_autosave', { minutes: m }).then(() => { sent = m; }).catch((e) => report('autosave', e));
+  };
+  period();
+  setInterval(() => {
+    period();
+    tauri.core.invoke('sim_alerts').then((list) => {
+      for (const a of list) {
+        notice(a.text);
+        if (a.kind !== 'autosave') report(a.kind, a.text);
+        if (a.kind === 'engine') window.alert(a.text);
+      }
+    }).catch(() => {});
+  }, 2000);
+}
 
 /** Short message in the time bar for a few seconds. */
 function notice(text) {

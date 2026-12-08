@@ -164,7 +164,7 @@ fn custom_plans_are_saved_and_replayed() {
     // A format 43 save (no flight plans) is still read.
     let plain = world(6).snapshot();
     let bytes = plain.to_bytes();
-    let mut raw = lz4_flex::decompress_size_prepended(&bytes[12..]).unwrap();
+    let mut raw = lz4_flex::decompress_size_prepended(&bytes[20..]).unwrap();
     raw.truncate(raw.len() - bincode::serialize(&plain.flight_plans).unwrap().len());
     let mut old = b"STORMSAV".to_vec();
     old.extend_from_slice(&43u32.to_le_bytes());

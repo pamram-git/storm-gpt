@@ -1487,6 +1487,7 @@ function Options() {
     })()}
     <div class="lab sect">${t('opt.end')}</div>
     ${row('opt.maxhours', html`<input type="number" min="0" max="2000" step="12" value=${OPTS.read('maxhours', '96')} onChange=${(e) => { const n = Math.max(0, Math.round(Number(e.target.value) || 0)); OPTS.write('maxhours', String(n)); redraw(); }} /><b class="num">h</b>`, t('opt.maxhours_note'))}
+    ${row('opt.autosave', html`<input type="number" min="0" max="1440" step="5" value=${OPTS.read('autosave', '15')} onChange=${(e) => { const n = Math.min(1440, Math.max(0, Math.round(Number(e.target.value) || 0))); OPTS.write('autosave', String(n)); redraw(); }} /><b class="num">min</b>`, t('opt.autosave_note'))}
     <div class="lab sect">${t('opt.units')}</div>
     ${row('opt.units_sys', seg('units', 'mixed', [['mixed', 'opt.units_mixed'], ['metric', 'opt.units_metric'], ['nautical', 'opt.units_nautical'], ['imperial', 'opt.units_imperial']]), sample)}
     ${row('opt.time', seg('time', 'zulu', [['zulu', 'opt.time_zulu'], ['local', 'opt.time_local']]), t('opt.time_note'))}
