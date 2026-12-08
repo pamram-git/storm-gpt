@@ -1589,6 +1589,12 @@ pub struct UnitCard {
     electric: bool,
     battery: f64,
     battery_max: f64,
+    /// Registry 27.9: air-independent store of a conventional submarine (J, 0 without AIP), and
+    /// what it still lasts (s) at the plant's top speed `aip_speed` (m/s).
+    aip: f64,
+    aip_max: f64,
+    aip_left: f64,
+    aip_speed: f64,
     task: String,
     /// Lot P5.10: rules of engagement, weapons, jammers, damage.
     roe: String,
@@ -2073,6 +2079,15 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             Motion::Kinematic => ("kinematic", 0.0, 0.0, 0.0),
         };
         let electric = electric(e, &u);
+        let (aip_max, aip_left, aip_speed) = match u.motion {
+            Motion::Sea(i) => e.sea_model(i).and_then(|m| {
+                let p = m.plants.iter().find(|p| p.store == storm_core::naval::Store::Aip).filter(|_| m.aip_max > 0.0)?;
+                let v = p.v_max(u.alt.min(-50.0));
+                let flow = p.flow(u.alt.min(-50.0), v);
+                Some((m.aip_max, if flow > 0.0 { u.aip.max(0.0) / flow } else { 0.0 }, v))
+            }).unwrap_or((0.0, 0.0, 0.0)),
+            _ => (0.0, 0.0, 0.0),
+        };
         let task = match u.task {
             _ if !u.alive => t("task.destroyed", &[]),
             Task::Idle => t("task.idle", &[]),
@@ -2157,7 +2172,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
         let ski_jump = ski_jump(&platform_key);
         let hull_profile = hull_profile(e, &base, u.id);
         Some(UnitCard { platform_key, category, nations, hull_kind, ski_jump, hull_profile, emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
-                        kind: kind.into(), fuel: u.fuel, fuel_max, bingo, electric, battery: u.battery, battery_max, task,
+                        kind: kind.into(), fuel: u.fuel, fuel_max, bingo, electric, battery: u.battery, battery_max, aip: u.aip, aip_max, aip_left, aip_speed, task,
                         roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(), weapons, jamming, jammers, damage,
                         vehicle: vehicle_view(e, u.id),
                         formation: e.formations().iter().enumerate().find(|(_, f)| f.units.contains(&u.id)).map(|(i, f)| (i as u32, crate::names::tx(&f.name))),

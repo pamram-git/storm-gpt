@@ -3238,6 +3238,13 @@ async function refreshCard() {
         + `<small class="${gc}">${Math.round(100 * f)} %${b > 0 ? ` · bingo ${qty(u.bingo)}` : ''}</small></div>`;
     }
     if (u.battery_max > 0) row(t('card.battery'), `${Math.round(100 * u.battery / u.battery_max)} % · ${fmtEnergy(u.battery, u.battery_max, false)} / ${fmtEnergy(u.battery_max)}`);
+    // Registry 27.9: air-independent reserve of a conventional submarine, and what it still lasts
+    // at the plant's top speed.
+    if (u.aip_max > 0) {
+      const days = (u.aip_left || 0) / 86400;
+      const left = days >= 1 ? t('card.aip_days', fmtNum(days, 1)) : t('card.aip_hours', fmtNum((u.aip_left || 0) / 3600, 1));
+      row(t('card.aip'), `${Math.round(100 * Math.max(0, u.aip) / u.aip_max)} % · ${fmtEnergy(Math.max(0, u.aip), u.aip_max, false)} / ${fmtEnergy(u.aip_max)} · ${t('card.aip_left', left, fmtSpd(u.aip_speed))}`);
+    }
     // Lots M11-M12: fuel cargo, dipping sonar, minelaying.
     if (u.cargo_t != null) row(t('card.cargo'), `${n0(u.cargo_t)} t`);
     if (u.stores != null) row(t('card.stores'), t('card.stores_n', u.stores));
