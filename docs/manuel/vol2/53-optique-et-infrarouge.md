@@ -13,8 +13,8 @@ Chaque cible porte, pour chacun des quatre aspects (face, flanc, arrière, dessu
 |---|---|---|---|
 | Matériel de la base reconstruite | hauteur ÷ 2 minutes d'arc (critère de Johnson : un cycle résolu sur la dimension critique, à l'acuité visuelle normale) | un quart de la détection | estimation |
 | Véhicule terrestre | 600 m par classe de taille | 30 % de la détection | estimation |
-| Aéronef sans donnée | 7 km de face et de l'arrière, 14 km de flanc, 18 km de dessus | 3 / 7 / 3 / 9 km | valeur de jeu |
-| Navire sans donnée | 15 km de face et de l'arrière, 25 km de flanc, 30 km de dessus | 6 / 10 / 6 / 11 km | valeur de jeu |
+| Aéronef sans donnée | 7 km de face et de l'arrière, 14 km de flanc, 18 km de dessus | 3 / 7 / 3 / 9 km | hypothèse STORM |
+| Navire sans donnée | 15 km de face et de l'arrière, 25 km de flanc, 30 km de dessus | 6 / 10 / 6 / 11 km | hypothèse STORM |
 
 Exemple du critère de Johnson : un hélicoptère de 4,5 m de haut est détectable à l'œil nu à environ 7,7 km, classé à environ 2 km ; un bâtiment de 30 m de haut, à environ 50 km (mais l'horizon intervient bien avant, 5.1.4). Les véhicules terrestres dotés d'une fiche de combat prennent la règle de la classe de taille (ligne suivante) à la place du critère de Johnson.
 
@@ -98,7 +98,7 @@ Quand la portée éclairée et la visibilité sont égales, la portée vaut 84 %
 :::fiche Visibilité et nuages
 **Déclenchement** : à chaque regard optique.
 **Ce que fait l'unité** : la portée est réduite par la visibilité du milieu du trajet ; la détection est impossible à travers une couche épaisse.
-**Valeurs** : air clair 40 km (valeur de jeu) ; ×1,5 pour l'infrarouge hors précipitations (valeur de jeu) ; couche épaisse : couverture ≥ 75 % (valeur de jeu).
+**Valeurs** : air clair 40 km (hypothèse STORM) ; ×1,5 pour l'infrarouge hors précipitations (hypothèse STORM) ; couche épaisse : couverture ≥ 75 % (hypothèse STORM).
 **Réglage** : météo du scénario (zones, étapes) ; consultez le calque « Nuages et brouillard » de la carte.
 **IA** : identique.
 **Journal** : aucun.
@@ -153,7 +153,7 @@ Quelques facteurs de portée qui en résultent :
 :::fiche Signature des cibles au sol
 **Déclenchement** : à chaque regard optique ou thermique sur un véhicule terrestre.
 **Ce que fait l'unité** : les portées sont multipliées par un facteur de signature : ×1,5 si la cible roule (plus de 1 m/s) ; ×0,6 si elle est à l'arrêt sous les arbres ou parmi les bâtiments ; ×2 si elle a tiré dans les 10 dernières secondes (cumulable).
-**Valeurs** : valeurs de jeu ci-dessus ; s'y ajoute, pour les caméras thermiques, le facteur de chaleur du moteur.
+**Valeurs** : hypothèses STORM ci-dessus ; s'y ajoute, pour les caméras thermiques, le facteur de chaleur du moteur.
 **Réglage** : par vos ordres : arrêtez vos véhicules dans les bois, limitez les tirs inutiles, employez les fumigènes (un écran de 60 m de rayon pendant 2 min, qui coupe la vue de toutes les unités au sol, thermique comprise).
 **IA** : identique.
 **Journal** : aucun.

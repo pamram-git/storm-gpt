@@ -330,9 +330,9 @@ delay_min = 30
 
 L'en-tête prend la date comme graine (`seed = 20270310`), habitude des scénarios intégrés : elle se retrouve facilement. La description tient en une ligne et annonce l'adversaire (« (IA) »).
 
-La fin est une simple durée, `hours = 3` : un raid nocturne se juge à l'aube. Aucune fin sur objectifs, car le camp rouge a un objectif « interdire » qui ne se tranche qu'à la fin (10.4) ; aucune fin sur pertes, qui arrêterait la partie au premier navire coulé si le seuil était bas.
+La fin est une simple durée, `hours = 3` : un raid nocturne se juge à l'aube. Aucune fin sur objectifs, car le camp rouge a un objectif « interdire » qui ne se tranche qu'à la fin (10.4) ; aucune fin sur pertes, qui arrêterait la simulation au premier navire coulé si le seuil était bas.
 
-La section `[space]` ne contient que `starlink = true` : avec l'espace actif, seuls les terminaux Starlink bleus fonctionnent, ce qui donne leur liaison aux Magura et les expose au brouillage. Sans l'espace (option du joueur), tous les terminaux fonctionnent : le scénario reste jouable.
+La section `[space]` ne contient que `starlink = true` : avec l'espace actif, seuls les terminaux Starlink bleus fonctionnent, ce qui donne leur liaison aux Magura et les expose au brouillage. Sans l'espace (option du joueur), tous les terminaux fonctionnent : le scénario reste utilisable.
 
 La météo est une nuit claire de mars : vent faible du nord-est, nébulosité 0,3, visibilité 15 km. La date et l'heure (00:30 UTC, soit 03:30 à l'heure de Moscou, en vigueur à Sébastopol) donnent la nuit : les caméras thermiques et les systèmes de vision nocturne décident de la détection des drones.
 

@@ -26,7 +26,7 @@ Dans le menu « Attaquer avec… » d'un contact, une arme qui ne peut pas le vi
 
 Un missile de STORM vole selon un modèle d'énergie : poussée pendant la combustion, puis traînée, plus forte en air dense et en virage. Ce modèle est calé pour que le missile retrouve sa portée publiée lors d'un **tir de référence**, propre à sa famille ; tiré dans d'autres conditions, il porte plus ou moins loin.
 
-| Famille | Tir de référence (valeurs de jeu de la base) |
+| Famille | Tir de référence (hypothèses STORM de la base) |
 |---|---|
 | Missile air-air | tir face à face à 10 000 m, tireur à 300 m/s, cible à 10 000 m arrivant à 300 m/s |
 | Missile sol-air | départ du sol (10 m), immobile, pente de 1,2 rad (environ 69°), cible fixe à 5 000 m |
@@ -35,7 +35,7 @@ Un missile de STORM vole selon un modèle d'énergie : poussée pendant la combu
 | Bombe planante | larguée en palier à 250 m/s, à son altitude maximale de largage (donnée de la base) ou, à défaut, à 10 000 m |
 | Bombe guidée à chute libre | larguée en palier à ses altitude et vitesse maximales de largage (données de la base) ou, à défaut, à 5 000 m et 300 m/s |
 
-Quand un missile de croisière ou antinavire ne publie pas ses altitudes de vol, la base lui donne un profil type (valeurs de jeu) : croisière à 50 m pour un missile d'attaque au sol, à 15 m pour un antinavire, puis phase terminale à 10 m au plus sur les 10 derniers kilomètres.
+Quand un missile de croisière ou antinavire ne publie pas ses altitudes de vol, la base lui donne un profil type (hypothèses STORM) : croisière à 50 m pour un missile d'attaque au sol, à 15 m pour un antinavire, puis phase terminale à 10 m au plus sur les 10 derniers kilomètres.
 
 :::fiche Portée cinématique
 **Déclenchement** : chaque fois qu'une unité envisage de tirer d'elle-même un missile, une bombe planante ou une autre munition dotée d'un modèle de vol.
@@ -51,7 +51,7 @@ Quand un missile de croisière ou antinavire ne publie pas ses altitudes de vol,
 Contre un avion, la portée cinématique est la distance que le missile parcourt à l'altitude de sa cible jusqu'à ne plus pouvoir manœuvrer, augmentée du chemin que la cible fait vers lui pendant ce temps (ou diminuée de celui qu'elle fait en s'éloignant). Contre un navire ou une cible terrestre, le missile suit son profil de vol (altitude de croisière, puis altitude terminale sur la dernière partie du trajet) ; la portée cinématique est la plus longue distance de tir à laquelle il arrive encore sur sa cible.
 **Valeurs** :
 
-| Grandeur | Valeur de jeu |
+| Grandeur | Hypothèse STORM |
 |---|---|
 | Lancement depuis la surface (navire, batterie, véhicule) | vitesse initiale nulle, montée à 0,6 rad (environ 34°) contre un avion, 0,3 rad (environ 17°) contre une cible de surface ou terrestre |
 | Lancement depuis un aéronef | à la vitesse de l'aéronef, en palier |
@@ -94,7 +94,7 @@ La portée publiée borne toujours le tir automatique : même si la portée cin�
 | Torpille sans fil | portée publiée × la plus petite valeur entre la distance de tir et 33 % |
 
 Elle ne tire jamais sous la portée minimale.
-**Valeurs** : distance de tir par défaut (valeur de jeu) : 85 % contre un aéronef (qui peut encore se dérober), 90 % contre un navire, une cible terrestre ou un sous-marin. Réglable de 30 à 100 %.
+**Valeurs** : distance de tir par défaut (hypothèse STORM) : 85 % contre un aéronef (qui peut encore se dérober), 90 % contre un navire, une cible terrestre ou un sous-marin. Réglable de 30 à 100 %.
 **Réglage** : fenêtre Doctrine et ROE, rubrique « Emploi des armes », ligne « Distance de tir (part de la portée) » par domaine de la cible ; table de scénario `[[weapon_doctrine]]` (clés `side`, `unit` facultative, `domain`, `rounds`, `range_pct`), le réglage d'une unité l'emportant sur celui du camp.
 **IA** : identique, avec les mêmes valeurs par défaut.
 **Journal** : fenêtre Raisonnement de l'unité, par exemple « Armes libres : engage les {0} contact(s) à portée. ».
@@ -108,7 +108,7 @@ Deux cas particuliers suivent leurs propres règles :
 :::fiche Défense contre les munitions
 **Déclenchement** : un navire ou une unité terrestre voit arriver une munition adverse qui vise une cible de surface ou terrestre.
 **Ce que fait l'unité** : elle engage la munition la plus proche avec un missile ou un canon. La distance est ici mesurée en trois dimensions (altitude de la munition comprise).
-**Valeurs** : limite de tir à 90 % de la portée (cinématique et publiée, comme ci-dessus), quelle que soit la doctrine. Contre un missile balistique : 40 % de la portée publiée et 40 % de la portée cinématique (valeurs de jeu), car un tir lointain sur une cible qui tombe à plusieurs kilomètres par seconde manque.
+**Valeurs** : limite de tir à 90 % de la portée (cinématique et publiée, comme ci-dessus), quelle que soit la doctrine. Contre un missile balistique : 40 % de la portée publiée et 40 % de la portée cinématique (hypothèses STORM), car un tir lointain sur une cible qui tombe à plusieurs kilomètres par seconde manque.
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : Journal des engagements (tir de l'unité, avec la munition visée).
@@ -157,7 +157,7 @@ Pour allonger la portée de vos missiles air-air, tirez de haut et vite, sur une
 | Pointillé fin, même couleur | portée pratique d'une arme de tir direct d'un véhicule, quand elle est plus courte que sa portée maximale | « {0} : tir {1} » |
 | Tirets | portée de chaque sorte de capteur allumé (radar, ESM, visuel, IR, sonars) | « (5 m², 50 %) » pour un radar qui a une portée de référence, « (max.) » sinon |
 
-**Valeurs** : les portées des armes sont les portées publiées (données de la base) ; la portée pratique est la distance la plus longue à laquelle un équipage arrêté ouvre de lui-même le feu sur un char vu de face avec au moins 15 % de chances de coup au but (valeur de jeu, voir 4.3). La portée d'un radar est celle de détection d'une cible de 5 m² avec 50 % de chances par balayage (voir 5.1).
+**Valeurs** : les portées des armes sont les portées publiées (données de la base) ; la portée pratique est la distance la plus longue à laquelle un équipage arrêté ouvre de lui-même le feu sur un char vu de face avec au moins 15 % de chances de coup au but (hypothèse STORM, voir 4.3). La portée d'un radar est celle de détection d'une cible de 5 m² avec 50 % de chances par balayage (voir 5.1).
 **Réglage** :
 - bouton « Portées » de la barre d'outils (« Portées des capteurs et des armes de l'unité sélectionnée »), ou menu Affichage › « Portées de l'unité sélectionnée » ; le choix est conservé d'une session à l'autre ;
 - Options › Affichage › « Portées affichées » : « armes et capteurs » (par défaut), « armes » ou « capteurs ».

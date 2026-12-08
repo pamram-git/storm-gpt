@@ -218,6 +218,8 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 
 **Step** — Compression level chosen: ×1, ×2, ×5, ×15, ×30, ×60 or **max**. Section 4.1.2.
 
+**STORM assumption** — Value chosen by STORM for lack of published data (a common rule, for example a threshold, a delay or a probability), flagged as such in volume 2. It differs from a **database value** (published value specific to a piece of equipment) and from an **estimate** (value calculated by a model). Volume 2; volume 3, chapter 1.
+
 **Stored view** — Map framing (centre, zoom, orientation, tilt) memorised under a digit of the numeric keypad. Section 5.1.2.
 
 #### T

@@ -37,8 +37,8 @@ Une poursuite à pleine vitesse coûte donc trois fois plus de carburant par mil
 |---|---|---|
 | Débit à la vitesse de référence | celui qui tient la distance publiée | donnée de la base |
 | Débit aux autres vitesses | loi en cube de la vitesse, interpolée entre 4 points | estimation |
-| Débit à l'arrêt | 20 % de la première ligne | valeur de jeu |
-| Seuil d'alerte « carburant au seuil » | 20 % de la réserve | valeur de jeu |
+| Débit à l'arrêt | 20 % de la première ligne | hypothèse STORM |
+| Seuil d'alerte « carburant au seuil » | 20 % de la réserve | hypothèse STORM |
 
 **Réglage** : aucun réglage propre ; vous agissez par la vitesse ordonnée (fiche d'unité, curseur « Vitesse », ou menu radial « Conduite » : ¼, ½, ¾, max). L'arrêt automatique du temps « carburant au seuil » se règle dans Options (Arrêts automatiques).
 **IA** : l'IA envoie au ravitaillement à la mer un navire de surface sous 40 % de carburant (3.6, 3.7).
@@ -84,7 +84,7 @@ Cette perte s'applique aux navires de surface et aux sous-marins à moins de 20 
 :::fiche Perte de vitesse par mer formée
 **Déclenchement** : automatique, état de la mer à la position de l'unité au-dessus du seuil de sa coque.
 **Ce que fait l'unité** : sa vitesse maximale est réduite ; une vitesse ordonnée plus haute est plafonnée sans message.
-**Valeurs** : seuil 3 + longueur/50 ; −15 % par degré au-delà ; plancher 30 % (valeurs de jeu). Longueur : donnée de la base (50 m si la base ne la donne pas).
+**Valeurs** : seuil 3 + longueur/50 ; −15 % par degré au-delà ; plancher 30 % (hypothèses STORM). Longueur : donnée de la base (50 m si la base ne la donne pas).
 **Réglage** : automatique. La météo du scénario (vent) fixe l'état de la mer.
 **IA** : subie de la même façon ; l'IA ne tient pas compte de la mer dans ses plans.
 **Journal** : aucune ligne.
@@ -104,7 +104,7 @@ Un ordre de route (« Aller ici », « Arrêter », patrouille, retour) met fin 
 :::fiche Esquive d'une torpille
 **Déclenchement** : une torpille ennemie guidée sur l'unité (navire de surface ou sous-marin) se trouve à moins de 6 km. Testé une fois par seconde.
 **Ce que fait l'unité** : elle part à pleine vitesse vers un point situé à 10 km à l'opposé de la torpille. Ses leurres acoustiques, s'il en a, sont largués automatiquement par ailleurs. Chaque torpille ne déclenche l'esquive qu'une fois.
-**Valeurs** : distance d'alerte 6 km ; course de fuite 10 km (valeurs de jeu).
+**Valeurs** : distance d'alerte 6 km ; course de fuite 10 km (hypothèses STORM).
 **Réglage** : réflexes du camp. La fiche d'unité affiche « Réflexes : actifs (esquive des missiles et torpilles, retour sans munitions, fumigènes) » ou « désactivés pour le camp ».
 **IA** : mêmes règles pour les unités de l'IA.
 **Journal** : le largage d'un leurre apparaît sous la forme « {0} largue un leurre acoustique ». La fuite elle-même n'est pas journalisée.

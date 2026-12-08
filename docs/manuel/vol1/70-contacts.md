@@ -188,7 +188,7 @@ La mention « hostile (IFF sans réponse) », dans l'infobulle d'un contact dét
 
 ## 7.4 bis Les neutres
 
-Un scénario peut placer des unités **neutres** (navires de commerce, forces d'un pays neutre ; point 26.33). Elles forment un troisième camp passif :
+Un scénario peut placer des unités **neutres** (navires de commerce, forces d'un pays neutre). Elles forment un troisième camp passif :
 
 - vos capteurs les voient comme n'importe quel contact (brouillard de guerre compris) ; une fois **identifié**, le contact prend le cadre neutre (carré vert, NTDS ou APP-6) et la mention « (neutre) » dans la fenêtre Contacts ; la légende de la carte porte une entrée « Neutre » ;
 - aucune unité, ni la vôtre ni celles de l'IA, ne les engage d'elle-même, quelles que soient les règles d'engagement (hypothèse : les neutres s'annoncent par transpondeur et AIS) ; l'IA les ignore ;

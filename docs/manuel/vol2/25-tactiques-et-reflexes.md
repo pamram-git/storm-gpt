@@ -48,7 +48,7 @@ Exemple : un F-16 à 6 000 m et 250 m/s, alerté d'un missile radar à 22 km, vi
 :::fiche Leurres automatiques
 **Déclenchement** : un missile à autodirecteur a accroché l'avion. Un autodirecteur radar est toujours entendu par le détecteur de radar ; un autodirecteur infrarouge n'est signalé qu'à 5 km.
 **Ce que fait l'unité** : il déploie son leurre remorqué dès l'accrochage par un radar (une fois), puis largue paillettes (contre un radar) ou leurres infrarouges (contre un autodirecteur infrarouge) quand le missile est à moins de 6 s, au rythme de son lance-leurres et tant qu'il en reste. Chaque leurre dans le champ de l'autodirecteur peut le séduire.
-**Valeurs** : leurres aériens (valeurs de jeu) :
+**Valeurs** : leurres aériens (hypothèses STORM) :
 
 | Leurre | Montée en puissance | Durée | Puissance |
 |---|---|---|---|
@@ -82,7 +82,7 @@ Deux règles physiques, communes à tous les camps, donnent leur sens au crank e
 :::fiche Soutien d'un missile par le radar du tireur
 **Déclenchement** : un avion a tiré un missile air-air qui a encore besoin de lui : semi-actif jusqu'à l'impact, actif jusqu'à l'accrochage de son autodirecteur, guidé par commande toujours.
 **Ce que fait l'unité** : le missile ne reçoit ses mises à jour (et un semi-actif son illumination) que tant que le radar air du tireur est allumé, garde la cible dans la limite de son antenne et dans sa portée, et — pour un radar Doppler qui regarde vers le bas — ne la perd pas dans le creux Doppler. Sinon, le missile vole vers le dernier point reçu et son autodirecteur cherche là.
-**Valeurs** : limite d'antenne ±60° de l'axe de l'avion (valeur de jeu).
+**Valeurs** : limite d'antenne ±60° de l'axe de l'avion (hypothèse STORM).
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : aucun propre ; voir crank.
@@ -186,7 +186,7 @@ N'ont jamais besoin de couper : patrouille aérienne, patrouille sur route, reco
 :::fiche Profil d'attaque : pénétration à basse altitude
 **Déclenchement** : même avion, à moins de 40 km du bord d'une bulle connue.
 **Ce que fait l'unité** : il descend à 100 m au-dessus du sol, en suivi de terrain (le relief est lu sous l'avion, à 2 km et à 5 km devant lui ; il vole au-dessus du plus haut). Il garde cette hauteur pendant un crank.
-**Valeurs** : 100 m sol (valeur de jeu, suivi de terrain automatique de 200 à 500 ft) ; 40 km avant la bulle.
+**Valeurs** : 100 m sol (hypothèse STORM, suivi de terrain automatique de 200 à 500 ft) ; 40 km avant la bulle.
 **Réglage** : comme ci-dessus.
 **IA** : actif.
 **Journal** : « Aéronef {0} : descente à {3} m du sol, défense sol-air connue (contact {1}) à {2} km. »

@@ -4,7 +4,7 @@
 
 A doctrine says **how** a side commanded by the AI carries out a task: what share of its formations it keeps in reserve, from what force ratio it attacks, whether it suppresses air defences before striking, how many aircraft it puts in a patrol, how long its artillery prepares an attack, how many escorts it gives a transport. It does not say **what** to do: the scenario's objectives set the goal (chapter 3), and the profile and difficulty modulate the way decisions are taken (chapter 4).
 
-STORM ships two doctrines, **NATO** and **Russian**. Each is a set of named settings, presented key by key in this chapter. The values are **game values**: they translate into parameters principles drawn from open sources (allied joint doctrine for air and land operations for NATO; echelonment, strong reserves, massed fires and bastion defence for Russia), without claiming to reproduce any real regulation.
+STORM ships two doctrines, **NATO** and **Russian**. Each is a set of named settings, presented key by key in this chapter. The values are **STORM assumptions**: they translate into parameters principles drawn from open sources (allied joint doctrine for air and land operations for NATO; echelonment, strong reserves, massed fires and bastion defence for Russia), without claiming to reproduce any real regulation.
 
 ### 6.1.1 How the doctrine is applied
 
@@ -275,4 +275,4 @@ All the settings of both doctrines are read by the AI, but several have, with th
 | `auto_loadout`, `air_refuel` | equal to the engine's default: no order is sent at the start | `air_refuel` keeps an effect: without it, no racetrack is planned; `auto_loadout` would act only if switched off |
 | `continuous_cap` | a single engine option (`relief`) for patrols, early warning and tanker racetracks; doubles the size of early warning missions | wider effect than the name, stated by the file's comment |
 
-Since lot M30 (registry 27.24-27.25): the `name` key no longer exists (a file that keeps it is refused); the four air tactics are written in both files; the scenario's names are accepted in the doctrines and the other way round; `cap_defended` reacts only to enemy aircraft and ships within 300 km of the zone; the scenario's initial settings for the side are no longer replaced by the doctrine.
+Reading rules: a file containing the `name` key is refused; the four air tactics are written in both files; the scenario's names are accepted in the doctrines and the other way round; `cap_defended` reacts only to enemy aircraft and ships within 300 km of the zone; the scenario's initial settings for the side are not replaced by the doctrine.

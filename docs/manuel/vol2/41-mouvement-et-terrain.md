@@ -7,7 +7,7 @@ Un véhicule terrestre de STORM roule sur le terrain réel du théâtre : relief
 :::fiche Lecture du terrain devant le véhicule
 **Déclenchement** : à chaque seconde, pour tout véhicule terrestre qui roule ou a reçu un ordre de mouvement.
 **Ce que fait l'unité** : elle lit le terrain **50 m devant elle**, dans la direction qu'elle suit et dans celle vers laquelle elle tourne ; la plus difficile des deux compte. Elle en tire un facteur de mobilité (entre 0 et 1) et vise une vitesse égale à la plus petite de trois valeurs : la vitesse ordonnée, sa vitesse maximale, et sa vitesse sur route multipliée par le facteur. Un facteur nul (eau, pente trop forte) l'arrête au bord de l'obstacle, qu'elle cherche alors à contourner (4.1.5).
-**Valeurs** : lecture à 50 m, plus que la distance d'arrêt depuis 60 km/h (environ 27 m à l'échelle d'une seconde) ; accélération d'au plus 1,5 m/s², adoucie à l'approche de la vitesse visée ; freinage à 4 m/s² (valeurs de jeu).
+**Valeurs** : lecture à 50 m, plus que la distance d'arrêt depuis 60 km/h (environ 27 m à l'échelle d'une seconde) ; accélération d'au plus 1,5 m/s², adoucie à l'approche de la vitesse visée ; freinage à 4 m/s² (hypothèses STORM).
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : fiche d'unité, tâche « en route · hors route » ou « sur route · {classe} ».
@@ -18,7 +18,7 @@ Le facteur conditionne aussi la **consommation** : le moteur travaille comme si 
 
 ### 4.1.2 Le tout-terrain : occupation du sol
 
-La carte d'occupation du sol distingue onze classes. Le facteur est la part de la vitesse sur route conservée (valeurs de jeu) :
+La carte d'occupation du sol distingue onze classes. Le facteur est la part de la vitesse sur route conservée (hypothèses STORM) :
 
 | Occupation du sol | Chenillés | Roues | Obstacle à la vue |
 |---|---|---|---|
@@ -51,7 +51,7 @@ Exemple : un char dont la vitesse sur route est de 60 km/h roule à 48 km/h en p
 | Facteur en montée | 1 − 0,8 × pente / limite (0,2 à la limite) | idem |
 | Facteur en descente | 1 jusqu'à la demi-limite, puis décroissant, plancher 0,4 | idem |
 
-Le facteur de pente se multiplie par celui de l'occupation du sol : un chenillé en prairie sur une pente de 30 % garde 0,8 × 0,6 = 0,48 de sa vitesse sur route (valeurs de jeu).
+Le facteur de pente se multiplie par celui de l'occupation du sol : un chenillé en prairie sur une pente de 30 % garde 0,8 × 0,6 = 0,48 de sa vitesse sur route (hypothèses STORM).
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : aucun ; la fenêtre Terrain (survol de la carte) affiche « pente {0} % vers le {1} » et « infranchissable » au-delà de la limite.
@@ -63,7 +63,7 @@ Le facteur de pente se multiplie par celui de l'occupation du sol : un chenillé
 :::fiche Franchissement de l'eau
 **Déclenchement** : le point lu 50 m devant le véhicule est de l'eau (lac, lagune, rivière de la carte d'occupation du sol).
 **Ce que fait l'unité** : si l'eau cesse dans les 50 m qui suivent, c'est un ruisseau ou un fossé : elle le passe à gué, à la vitesse d'une zone humide (facteur 0,20 chenillé, 0,05 roues). Plus large, l'eau est infranchissable : elle ne se traverse que par un **pont** du réseau routier. Un véhicule envoyé dans l'eau (lac, bras de mer) est dirigé vers la rive la plus proche, cherchée jusqu'à 3 km du point visé.
-**Valeurs** : gué d'au plus 50 m de large (valeur de jeu).
+**Valeurs** : gué d'au plus 50 m de large (hypothèse STORM).
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : aucun ; la fenêtre Terrain indique « eau (lac, lagune, rivière) : franchissable seulement par un pont ou un gué de moins de 50 m ».
@@ -73,7 +73,7 @@ Le facteur de pente se multiplie par celui de l'occupation du sol : un chenillé
 :::fiche Charge limite des ponts
 **Déclenchement** : le calcul d'un itinéraire routier (4.1.6) pour un véhicule dont la masse au combat est connue.
 **Ce que fait l'unité** : elle n'emprunte pas un pont dont la charge limite est inférieure à sa masse ; l'itinéraire en cherche un autre ou renonce à la route.
-**Valeurs** : la carte ne publie pas la charge des ponts ; elle est estimée d'après la classe de la route (valeurs de jeu) :
+**Valeurs** : la carte ne publie pas la charge des ponts ; elle est estimée d'après la classe de la route (hypothèses STORM) :
 
 | Route portée par le pont | Charge limite |
 |---|---|
@@ -104,7 +104,7 @@ Un char de 46 t passe donc les ponts des routes locales mais pas ceux des petite
 :::fiche Contournement
 **Déclenchement** : la direction de l'objectif est barrée (eau, pente infranchissable) et l'objectif lui-même n'est pas dans l'eau.
 **Ce que fait l'unité** : elle essaie des caps décalés par pas de 20° de part et d'autre de la direction de l'objectif, d'abord du côté vers lequel elle tourne déjà (pour longer l'obstacle sans changer de bord), jusqu'à 160° d'écart, et prend le premier cap praticable. En longeant une rive, elle tente à chaque seconde de revenir d'un pas vers l'objectif. Un véhicule déjà arrêté contre l'obstacle ne refait l'essai que toutes les 10 s.
-**Valeurs** : pas de 20°, huit pas de chaque côté (valeurs de jeu).
+**Valeurs** : pas de 20°, huit pas de chaque côté (hypothèses STORM).
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : aucun.
@@ -113,7 +113,7 @@ Un char de 46 t passe donc les ponts des routes locales mais pas ceux des petite
 
 ### 4.1.6 Le réseau routier et l'itinéraire
 
-Le réseau routier du théâtre comprend les autoroutes, voies express, routes principales, secondaires et locales, petites routes et pistes. Sur une route, ni l'occupation du sol ni la pente ne comptent ; seule la classe de la route fixe la part de la vitesse sur route conservée (valeurs de jeu : une colonne militaire roule bien en dessous des limites civiles, les petites routes sont étroites et sinueuses) :
+Le réseau routier du théâtre comprend les autoroutes, voies express, routes principales, secondaires et locales, petites routes et pistes. Sur une route, ni l'occupation du sol ni la pente ne comptent ; seule la classe de la route fixe la part de la vitesse sur route conservée (hypothèses STORM : une colonne militaire roule bien en dessous des limites civiles, les petites routes sont étroites et sinueuses) :
 
 | Classe de route | Chenillés | Roues |
 |---|---|---|
@@ -132,7 +132,7 @@ Le réseau routier du théâtre comprend les autoroutes, voies express, routes p
 | Distance maximale pour rejoindre la route | 3 km |
 | Vitesse en tout-terrain supposée pour comparer | 45 % de la vitesse sur route |
 
-La comparaison suppose 45 % de la vitesse sur route en tout-terrain ; une fois en route, la vitesse réelle hors route est celle du terrain traversé (valeurs de jeu).
+La comparaison suppose 45 % de la vitesse sur route en tout-terrain ; une fois en route, la vitesse réelle hors route est celle du terrain traversé (hypothèses STORM).
 **Réglage** : fiche d'unité, rubrique « Itinéraire » : boutons « routes » et « tout-terrain » ; même choix pour toute une formation. Un changement de choix en cours de route est pris en compte aussitôt.
 **IA** : identique ; l'IA laisse ses véhicules prendre les routes.
 **Journal** : fiche d'unité « sur route · {classe} » ou « en route · hors route ».
@@ -145,7 +145,7 @@ Pour une approche discrète ou à travers une zone que l'ennemi tient sous ses f
 
 ### 4.1.7 Giration et arrêt
 
-Un chenillé pivote sur place à 30°/s ; un véhicule à roues tourne sur un rayon de 10 m et doit donc rouler pour tourner (valeurs de jeu). Arrivé à destination, le véhicule ralentit sur la fin du trajet et s'arrête exactement au point ; il ne ralentit pas au point où commence la route. Un véhicule arrêté sans ordre coupe son moteur et ne consomme plus.
+Un chenillé pivote sur place à 30°/s ; un véhicule à roues tourne sur un rayon de 10 m et doit donc rouler pour tourner (hypothèses STORM). Arrivé à destination, le véhicule ralentit sur la fin du trajet et s'arrête exactement au point ; il ne ralentit pas au point où commence la route. Un véhicule arrêté sans ordre coupe son moteur et ne consomme plus.
 
 ### 4.1.8 Limites
 

@@ -48,7 +48,7 @@ Example: an F-16 at 6,000 m and 250 m/s, warned of a radar missile at 22 km, tur
 :::fiche Automatic decoys
 **Trigger**: a missile with a seeker has locked on to the aircraft. A radar seeker is always heard by the radar warning receiver; an infrared seeker is reported only at 5 km.
 **What the unit does**: it deploys its towed decoy as soon as a radar locks on (once), then releases chaff (against a radar) or flares (against an infrared seeker) when the missile is less than 6 s away, at the rate of its dispenser and as long as some remain. Each decoy in the seeker's field of view can seduce it.
-**Values**: air decoys (game values):
+**Values**: air decoys (STORM assumptions):
 
 | Decoy | Rise time | Duration | Strength |
 |---|---|---|---|
@@ -82,7 +82,7 @@ Two physical rules, common to all sides, give the crank and the notch their mean
 :::fiche Support of a missile by the shooter's radar
 **Trigger**: an aircraft has fired an air-to-air missile that still needs it: semi-active until impact, active until its seeker locks on, command-guided always.
 **What the unit does**: the missile receives its updates (and a semi-active missile its illumination) only as long as the shooter's air radar is on, keeps the target within its antenna limit and within its range, and — for a Doppler radar looking down — does not lose it in the Doppler notch. Otherwise, the missile flies towards the last point received and its seeker searches there.
-**Values**: antenna limit ±60° from the aircraft's axis (game value).
+**Values**: antenna limit ±60° from the aircraft's axis (STORM assumption).
 **Setting**: automatic.
 **AI**: identical.
 **Log**: none of its own; see crank.
@@ -186,7 +186,7 @@ Never need to switch off: combat air patrol, route patrol, reconnaissance, airbo
 :::fiche Attack profile: low-altitude penetration
 **Trigger**: same aircraft, less than 40 km from the edge of a known bubble.
 **What the unit does**: it descends to 100 m above the ground, terrain following (the terrain is read under the aircraft, 2 km and 5 km ahead of it; it flies above the highest). It keeps this height during a crank.
-**Values**: 100 m above ground (game value, automatic terrain following at 200 to 500 ft); 40 km before the bubble.
+**Values**: 100 m above ground (STORM assumption, automatic terrain following at 200 to 500 ft); 40 km before the bubble.
 **Setting**: as above.
 **AI**: on.
 **Log**: “Aircraft {0}: down to {3} m above the ground, known air defence (contact {1}) at {2} km.”

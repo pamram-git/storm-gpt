@@ -42,7 +42,7 @@ Its own units are known in full: position, environment, weapons and their range,
 | Veteran | 30 s | 15 to 45 s |
 | Expert | 5 s | 2.5 to 7.5 s |
 
-(game values; the draw is reproducible, specific to each side and each contact.)
+(STORM assumptions; the draw is reproducible, specific to each side and each contact.)
 **Setting**: AI difficulty in the scenario.
 **AI**: this is the AI's behaviour.
 **Log**: once per operational cycle, if there are any: “{0} new contact(s) taken into the situation (mean reaction delay {1} s, {2} level).”
@@ -66,7 +66,7 @@ When the side's picture loses a contact, the commander does not forget it: it ke
 | Land | 8 m/s (about 29 km/h) | 6 h |
 | Other | 10 m/s | 6 h |
 
-A recruit, moreover, does not use memories older than **30 min**, whatever the environment; a veteran and an expert use them for as long as they exist. (Game values.)
+A recruit, moreover, does not use memories older than **30 min**, whatever the environment; a veteran and an expert use them for as long as they exist. (STORM assumptions.)
 **Setting**: difficulty.
 **AI**: this is the AI's behaviour.
 **Log**: none.
@@ -94,7 +94,7 @@ The scenario can provide the commander with **estimated enemy groups**: a centre
 :::fiche Initial intelligence
 **Trigger**: start of the simulation, if the scenario provides it.
 **What the AI does**: each unit of a group becomes an enemy in the picture, placed at the centre of the group, seen at the start of the simulation, with the group's uncertainty, without a type. These enemies are taken into account immediately, without a reaction delay. When the side's picture confirms a contact of the same environment within the group's uncertainty plus 5 km, that contact **replaces** one of the group's estimates (one per contact). Estimates not replaced age like memories.
-**Values**: default uncertainty 10 km, one unit per group by default; replacement margin 5 km; erasure after 30 min for an air group, 6 h for the others; a recruit stops using them after 30 min (game values).
+**Values**: default uncertainty 10 km, one unit per group by default; replacement margin 5 km; erasure after 30 min for an air group, 6 h for the others; a recruit stops using them after 30 min (STORM assumptions).
 **Setting**: scenario (intelligence groups of the AI's side: position, environment, number, uncertainty).
 **AI**: this is the AI's behaviour.
 **Log**: none.
@@ -121,7 +121,7 @@ The **early warnings** of ballistic missile launches received by its side do not
 :::fiche Threat layer
 **Trigger**: when a decision requires it.
 **What the AI does**: for a point and a target environment (aircraft, ships, ground, submarines), it counts the enemies, seen or remembered, whose longest weapon against that environment reaches the point, adding their uncertainty to that range (at most 50 km). The range used is that of the **type** if the enemy is identified (the longest weapon carried by a unit of that type, public knowledge of equipment), otherwise a range **assumed** according to its environment.
-**Values**: assumed ranges of an unidentified enemy (game values):
+**Values**: assumed ranges of an unidentified enemy (STORM assumptions):
 
 | Unidentified enemy | against aircraft | against ships | against ground | against submarines |
 |---|---|---|---|---|
@@ -146,7 +146,7 @@ Two consequences are worth remembering:
 :::fiche Forces layer
 **Trigger**: when a decision requires it.
 **What the AI does**: for a zone, it adds up the **power** of its units located there, and that of the enemies seen or remembered located there, the zone being enlarged, for each enemy, by its uncertainty (at most 20 km).
-**Values**: power of a unit, friendly or enemy (game values):
+**Values**: power of a unit, friendly or enemy (STORM assumptions):
 
 | Environment | Power | Bonus |
 |---|---|---|

@@ -148,7 +148,7 @@ A loss of L dB reduces the range in the ratio 10^(−L/40): 6 dB costs about 30 
 :::fiche Clutter and attenuation
 **Trigger**: permanent, at each sweep.
 **What the unit does**: the loss is added to the computation of the signal-to-noise ratio.
-**Values**: 1.5 dB per degree of sea state (game value); 10 dB of ground clutter (game value); rain attenuation according to the formula above (estimate); radar frequency: database value, otherwise X band for an airborne fire control radar, S band for the others.
+**Values**: 1.5 dB per degree of sea state (STORM assumption); 10 dB of ground clutter (STORM assumption); rain attenuation according to the formula above (estimate); radar frequency: database value, otherwise X band for an airborne fire control radar, S band for the others.
 **Setting**: none.
 **AI**: identical.
 **Log**: none.
@@ -162,7 +162,7 @@ Radars with **Doppler processing** (airborne fire control and multimode radars, 
 | Situation | Rule |
 |---|---|
 | Doppler radar more than 300 m above an aircraft | the aircraft is invisible if its radial velocity is below **25 m/s** (≈ 49 kt) |
-| Doppler radar against a ship | no notch: sea-search mode, sea clutter and a 3 dB loss (lot M30a) |
+| Doppler radar against a ship | no notch: sea-search mode, sea clutter and a 3 dB loss |
 | Doppler radar with “ground moving target” mode, against a vehicle | invisible below **2 m/s** of radial velocity (walking pace) |
 | Doppler radar looking horizontally or upwards | no notch against an aircraft |
 
@@ -171,13 +171,13 @@ Radial velocity is the component of the target's velocity along the line of sigh
 **Synthetic aperture mapping.** A radar that has a published mapping mode makes an image of the ground **every 60 s**, ahead of the aircraft (in a sector of ±60° around its heading) and out to 50 km. Stationary vehicles in it are detected with a 10 dB loss. Outside these images, they remain in the notch.
 
 :::attention
-Against ships, an airborne Doppler radar switches to its **sea-search mode** (lot M30a): no notch, but the sea clutter of a radar without Doppler and a 3 dB loss. A fighter or an airborne early warning aircraft therefore sees ships, somewhat less well than a maritime patrol radar.
+Against ships, an airborne Doppler radar switches to its **sea-search mode**: no notch, but the sea clutter of a radar without Doppler and a 3 dB loss. A fighter or an airborne early warning aircraft therefore sees ships, somewhat less well than a maritime patrol radar.
 :::
 
 :::fiche Doppler notch
 **Trigger**: at each sweep of a radar with Doppler processing, against a surface or land target, or an air target when the radar is more than 300 m above it.
 **What the unit does**: if the target's radial velocity is below the threshold, the probability of detection is zero for this sweep (except for a mapping image against a vehicle).
-**Values**: 25 m/s (game value); 2 m/s for the “ground moving target” mode (estimate); height margin 300 m (game value); mapping: one image per 60 s, sector ±60°, 50 km, loss 10 dB (game values).
+**Values**: 25 m/s (STORM assumption); 2 m/s for the “ground moving target” mode (estimate); height margin 300 m (STORM assumption); mapping: one image per 60 s, sector ±60°, 50 km, loss 10 dB (STORM assumptions).
 **Setting**: by the relative altitude of your fighter (staying above the enemy exposes it to the notch, staying level or below avoids it).
 **AI**: identical; the AI's crews practise beaming like yours (2.5.5).
 **Log**: none.
@@ -195,7 +195,7 @@ Against ships, an airborne Doppler radar switches to its **sea-search mode** (lo
 :::fiche Identification by radar
 **Trigger**: at each radar detection of an aircraft.
 **What the unit does**: NCTR: if both conditions are met, the contact becomes “identified”. IFF: the contact is judged hostile at every instant as long as its radar position is less than 10 s old.
-**Values**: half-angle 60° around the nose, half the detection range (game values); IFF freshness 10 s (game value).
+**Values**: half-angle 60° around the nose, half the detection range (STORM assumptions); IFF freshness 10 s (STORM assumption).
 **Setting**: none.
 **AI**: identical.
 **Log**: none; the tooltip and the Class column change.

@@ -20,14 +20,14 @@ On taking command, it switches its side to **weapons free**, except with the cau
 
 **What it knows of the enemy.** A new contact only enters its situation after a **reaction delay** drawn between half and one and a half times a mean of 90 s (recruit), 30 s (veteran) or 5 s (expert). An enemy lost from sight stays in memory where it was seen, with an uncertainty that grows by 8 m/s for a land unit, for 30 min (recruit) or 6 h (veteran, expert). The scenario's initial intelligence counts as enemies seen at the start.
 
-**What it estimates.** The strength of a land unit, friendly or enemy, is 0.5, plus 0.5 if it carries an anti-aircraft weapon with more than 20 km range (game values). The forces of a sector are the sum of these strengths in the objective's area widened by 20 km.
+**What it estimates.** The strength of a land unit, friendly or enemy, is 0.5, plus 0.5 if it carries an anti-aircraft weapon with more than 20 km range (STORM assumptions). The forces of a sector are the sum of these strengths in the objective's area widened by 20 km.
 
 ### 4.6.2 The main effort
 
 :::fiche Choice of the main effort
 **Trigger**: theatre cycle, change of phase, or surprise (the enemy forces estimated in a sector have gained at least 1 and at least half of what they were worth when the plan was made).
 **What the unit does**: the commander scores the first objectives of the phase (2 for a recruit, 4 for a veteran, all for an expert). An **offensive** objective (take, destroy) is worth its value × the profile's offensive weight × (1 + friendly forces) / (1 + enemy forces); a **defensive** objective (hold, deny, protect) is worth its value × (enemy forces + 0.5) / (friendly forces + 1), divided by the offensive weight. The best becomes the main effort; it only replaces the current effort if it exceeds it by the profile's inertia.
-**Values**: offensive weight 1.4 (aggressive), 0.7 (cautious), 1.0 (methodical), 1.1 (opportunist); inertia 25 %, 50 %, 10 %, 15 %; minimum delay between two surprises 15, 5 or 2 min depending on difficulty (game values).
+**Values**: offensive weight 1.4 (aggressive), 0.7 (cautious), 1.0 (methodical), 1.1 (opportunist); inertia 25 %, 50 %, 10 %, 15 %; minimum delay between two surprises 15, 5 or 2 min depending on difficulty (STORM assumptions).
 **Setting**: scenario (AI doctrine, profile, difficulty; objectives, values and phases).
 **AI**: this is the AI's behaviour.
 **Log**: “Main effort: {0} ({1}; estimated forces {2} friendly against {3} enemy).”; “Change of main effort: {0} → {1}. …”; variants “(surprise: the enemy is reinforcing at {…})”; “Main effort kept on {0} despite {1} (score {2} against {3}, profile inertia).”
@@ -39,7 +39,7 @@ On taking command, it switches its side to **weapons free**, except with the cau
 :::fiche Garrisons
 **Trigger**: at the first operational cycle, then at each cycle.
 **What the unit does**: the commander classifies its formations once and for all: a formation whose centre lies, on taking command, within a defensive land sector (widened by 5 km) becomes its **garrison**. Each garrison receives a **defence** mission for its sector, within a radius of at most 3 km around its centre, whether or not it is the main effort. The other formations **manoeuvre** (4.6.5).
-**Values**: 5 km margin, defence radius capped at 3 km (game values).
+**Values**: 5 km margin, defence radius capped at 3 km (STORM assumptions).
 **Setting**: scenario (position of the formations at the start, objectives).
 **AI**: this is the AI's behaviour.
 **Log**: “Mission {0}: {1} unit(s) for {2}.”
@@ -51,7 +51,7 @@ On taking command, it switches its side to **weapons free**, except with the cau
 :::fiche Delaying action (AI)
 **Trigger**: the doctrine provides for a delaying action (non-zero distance), the sector has at least two garrisons, and the enemy is estimated to be present there.
 **What the unit does**: the **first** garrison of the sector does not defend: it receives a **delaying** mission in an area of 1.5 km radius, placed ahead of the sector centre towards the nearest known enemy land unit, at the doctrine's distance (at most halfway to that enemy). It moves there, weapons free, then falls back to the sector centre as soon as a confirmed land contact comes within 3 km (4.2.5). The other garrisons defend.
-**Values**: 10 km ahead (Russian doctrine; NATO does not do it); 1.5 km area (game values).
+**Values**: 10 km ahead (Russian doctrine; NATO does not do it); 1.5 km area (STORM assumptions).
 **Setting**: doctrine (`delay_ahead_km`).
 **AI**: this is the AI's behaviour.
 **Log**: “Mission {0}: {1} unit(s) for {2}.” (the mission is of type “delaying action”, code DELAY).
@@ -96,7 +96,7 @@ The AI conducts its field artillery and rocket launchers (indirect fire weapons 
 | Pieces per contact | one at a time; the engine's fire mission does the rest (4.4.2) |
 | Escalation | never beyond the authorised level |
 
-These are game values; only land contacts present in the picture (not memories) are engaged.
+These are STORM assumptions; only land contacts present in the picture (not memories) are engaged.
 
 :::fiche Support of units in contact (AI)
 **Trigger**: an enemy land contact is within the doctrine's support distance of a friendly land unit.
@@ -143,7 +143,7 @@ These are game values; only land contacts present in the picture (not memories) 
 :::fiche Concealment during a satellite pass (AI)
 **Trigger**: an enemy imaging or signals satellite known to the side is going to pass over the theatre within the minute (space active).
 **What the unit does**: land units without a mission and without an enemy contact within 15 km stop and fall silent (radars and radio); at the end of the pass, they resume their route and their emissions.
-**Values**: 60 s in advance, 15 km (game values); every pass for an expert, one in two for a veteran, never for a recruit.
+**Values**: 60 s in advance, 15 km (STORM assumptions); every pass for an expert, one in two for a veteran, never for a recruit.
 **Setting**: difficulty.
 **AI**: this is the AI's behaviour.
 **Log**: “Enemy imaging satellite passing: {0} ground units stop and fall silent (about {1} min)”; “Pass over: {0} units take their route and emissions back”.

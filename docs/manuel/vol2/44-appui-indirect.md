@@ -24,7 +24,7 @@ Un tir indirect part de trois façons :
 :::fiche Tir indirect automatique
 **Déclenchement** : à chaque seconde, une unité dotée d'une arme de tir indirect, en armes libres contre la terre (ou avec un ordre d'attaque), et un contact terrestre confirmé dans sa portée.
 **Ce que fait l'unité** : elle tire si le contact est au-delà de sa portée minimale, dans ses secteurs de tir, et à moins d'une part de sa portée maximale (90 % par défaut). Une arme **non guidée** tire une **salve de 6 coups** par contact ; une arme guidée tire le nombre de coups par cible de la doctrine d'emploi (1 contre la terre par défaut). Les coups déjà en vol ou commandés par le camp contre le même contact sont décomptés.
-**Valeurs** : salve de 6 coups, 90 % de la portée par défaut (valeurs de jeu).
+**Valeurs** : salve de 6 coups, 90 % de la portée par défaut (hypothèses STORM).
 **Réglage** : règles d'engagement contre la terre ; doctrine d'emploi des armes (coups par cible de 1 à 8, distance de tir de 30 à 100 % de la portée), par camp ou par unité, dans la fenêtre Doctrine et ROE.
 **IA** : identique ; l'IA conduit en plus son artillerie par des ordres d'attaque (4.6.5).
 **Journal** : Journal des engagements, départ des coups ; « {0} → {1} : {2} (éclatement à {3} m) » à l'arrivée.
@@ -34,7 +34,7 @@ Un tir indirect part de trois façons :
 :::fiche Mission de tir et évaluation des dégâts
 **Déclenchement** : tir **non guidé** d'un camp sur une même unité ennemie.
 **Ce que fait l'unité** : le camp tire au plus **18 coups** (trois salves) sur la même unité ennemie en 5 min ; ensuite les pièces attendent l'évaluation des dégâts, jusqu'à ce que le plus ancien de ces coups sorte de la fenêtre de 5 min. Une unité ennemie détruite ne reçoit plus d'obus : l'observateur le rend compte. Deux contacts de la même unité partagent la même mission.
-**Valeurs** : 18 coups en 300 s par camp et par unité ennemie (valeurs de jeu).
+**Valeurs** : 18 coups en 300 s par camp et par unité ennemie (hypothèses STORM).
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : aucun propre ; les départs et éclatements apparaissent au Journal des engagements.
@@ -99,7 +99,7 @@ Un **radar de localisation d'armes** (de contre-batterie) allumé voit les obus,
 :::fiche Point de lancement d'un missile balistique
 **Déclenchement** : un missile balistique (de type Iskander, ATACMS) est tiré alors que votre camp dispose d'un satellite d'alerte avancée au-dessus de l'horizon du point de lancement (espace actif).
 **Ce que fait l'unité** : 30 s après le départ, votre camp est alerté ; le point de lancement devient un **contact** de votre image, localisé avec une erreur d'environ 2 km, que vous pouvez frapper.
-**Valeurs** : alerte 30 s après le départ ; erreur de 1 km par axe (environ 2 km à deux écarts types) (valeurs de jeu).
+**Valeurs** : alerte 30 s après le départ ; erreur de 1 km par axe (environ 2 km à deux écarts types) (hypothèses STORM).
 **Réglage** : Options › Réalisme › Espace ; arrêt automatique « Tir balistique détecté ».
 **IA** : l'IA frappe ce point avec son unité terrestre libre la plus proche qui l'atteint (4.6.5).
 **Journal** : « Alerte avancée : tir de missile balistique, contact {0} ».
@@ -109,7 +109,7 @@ Un **radar de localisation d'armes** (de contre-batterie) allumé voit les obus,
 :::fiche Mise en batterie et « tirer et partir »
 **Déclenchement** : toute pièce d'artillerie de campagne ou lance-roquettes (arme de tir indirect portant à 100 km au plus) ; option « Tirer et partir » du camp ou de l'unité.
 **Ce que fait l'unité** : elle ne tire pas en roulant. Après tout déplacement, elle se met en batterie avant de tirer : une salve ordonnée pendant ce temps attend. Une pièce qui n'a pas bougé depuis le début est en batterie. Avec « tirer et partir », dès qu'une mission de tir est terminée (plus de salve en cours), ou 2 min après son premier coup, la batterie quitte sa position pour une autre, à 0,5 à 2 km, dans une direction qui s'écarte de sa cible, puis se remet en batterie. Le radar de contre-batterie ennemi la situe quelques secondes après son premier coup (4.4.5) : partie avant l'arrivée de la riposte, elle n'est plus là.
-**Valeurs** : mise en batterie 1 min (automoteur), 30 s (lance-roquettes), 3 min prévues pour les pièces tractées (pas encore simulées) ; déplacement de 0,5 à 2 km ; tir de 2 min au plus d'une même position (valeurs de jeu). Un lance-roquettes est reconnu à son lanceur qui porte plusieurs coups prêts.
+**Valeurs** : mise en batterie 1 min (automoteur), 30 s (lance-roquettes), 3 min pour les pièces tractées (non simulées) ; déplacement de 0,5 à 2 km ; tir de 2 min au plus d'une même position (hypothèses STORM). Un lance-roquettes est reconnu à son lanceur qui porte plusieurs coups prêts.
 **Réglage** : fenêtre Doctrine › Artillerie (camp) ; fiche de l'unité › Artillerie (unité : hériter, actif, inactif). Désactivé par défaut.
 **IA** : la doctrine OTAN active « tirer et partir », la doctrine russe non (tirs massés depuis des positions tenues).
 **Journal** : « Batterie {0} : tirer et partir, change de position ({1} km) après {2} s de tir. »
@@ -125,5 +125,5 @@ Les obus et roquettes **non guidés** ne sont jamais interceptés : il n'y a pas
 - Pas de mortiers d'infanterie distincts ni de tir de harcèlement ou d'interdiction programmé ; pas de plan de feux.
 - Pas d'observateur avancé ni de réglage du tir : chaque salve part sur la position que l'image tactique donne au contact.
 - Pas de munitions spéciales (fumigènes, éclairantes, sous-munitions, mines, antichars guidées par le haut en tir indirect).
-- Les pièces tractées ne sont pas simulées : leur mise en batterie (3 min) est prévue mais ne sert pas encore.
+- Les pièces tractées ne sont pas simulées : leur mise en batterie (3 min) figure dans le modèle mais n'est pas utilisée.
 - Le tir indirect automatique respecte le niveau d'escalade autorisé quand la géopolitique est active (9.0) ; un ordre d'attaque, non.

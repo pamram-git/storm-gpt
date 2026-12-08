@@ -24,9 +24,9 @@ L'immersion des sous-marins de l'IA n'est pas une décision du commandant : c'es
 ### 3.7.2 Minage défensif
 
 :::fiche Minage défensif (IA)
-**Déclenchement** : un objectif de la phase en cours qui demande d'**interdire** une zone aux milieux surface ou sous-marin (jamais un objectif « protéger », lot M30a), dont le centre est en mer avec une profondeur connue, sans champ déjà ordonné pour lui. Avec la géopolitique active, le camp doit être autorisé au moins au niveau 2 (« conflit limité »).
+**Déclenchement** : un objectif de la phase en cours qui demande d'**interdire** une zone aux milieux surface ou sous-marin (jamais un objectif « protéger »), dont le centre est en mer avec une profondeur connue, sans champ déjà ordonné pour lui. Avec la géopolitique active, le camp doit être autorisé au moins au niveau 2 (« conflit limité »).
 **Ce que fait l'IA** : elle choisit l'unité navale libre la plus proche portant des mines dont les fonds d'emploi conviennent à la profondeur au centre de la zone, et lui ordonne de mouiller un champ : au plus 20 mines (ou son stock), dans un rayon égal à la moitié de celui de la zone (entre 500 m et 5 km). Elle déclare un **chenal** de 600 m de large à travers le champ, dans la direction de ses autres navires (sa route maritime), prolongé de 2 km de part et d'autre.
-**Valeurs** : 20 mines, demi-rayon de la zone (500 m à 5 km), chenal de 600 m, marge de 2 km, niveau d'escalade 2 (valeurs de jeu).
+**Valeurs** : 20 mines, demi-rayon de la zone (500 m à 5 km), chenal de 600 m, marge de 2 km, niveau d'escalade 2 (hypothèses STORM).
 **Réglage** : doctrine (`defensive_mining`).
 **Journal** :
 - « Zone maritime à interdire {1} : l'unité {0} mouille un champ défensif de {2} mines, rayon {3} km. »
@@ -39,7 +39,7 @@ L'immersion des sous-marins de l'IA n'est pas une décision du commandant : c'es
 :::fiche Minage offensif (IA)
 **Déclenchement** : un objectif offensif de **destruction** dont la zone est centrée en mer (à défaut de données portuaires, ce sont les approches maritimes ennemies) et où la profondeur est connue. Avec la géopolitique active, le niveau autorisé doit être au moins 3 (« conflit ouvert ») et au moins le niveau que l'acte demande à cet endroit (un champ dans les eaux territoriales adverses demande 3).
 **Ce que fait l'IA** : comme pour le minage défensif (poseur libre le plus proche, 20 mines au plus, demi-rayon de la zone), mais **sans chenal**. Si le niveau d'escalade ne le permet pas, le mouillage est différé et le refus journalisé une seule fois ; l'IA réessaie chaque minute.
-**Valeurs** : niveau 3 au moins (valeur de jeu).
+**Valeurs** : niveau 3 au moins (hypothèse STORM).
 **Réglage** : doctrine (`offensive_mining`) ; niveau d'escalade autorisé (fenêtre « Géopolitique »).
 **Journal** :
 - « Eaux ennemies {1} : l'unité {0} mouille un champ offensif de {2} mines, rayon {3} km (le niveau d'escalade {4} le permet). »
@@ -57,17 +57,17 @@ Si le scénario a une géopolitique, surveillez le niveau d'escalade de l'advers
 **Déclenchement** :
 - une mine d'un autre camp **connue** de l'IA, à moins de 20 km de l'un de ses navires ou de l'une de ses zones maritimes ;
 - un navire de l'IA touché par une mine dans les 6 dernières heures : l'endroit devient **zone suspecte**.
-**Ce que fait l'IA** : elle envoie le bâtiment de lutte contre les mines libre le plus proche (sonar de chasse aux mines ; un drone à sonar latéral n'est jamais choisi, lot M30a). Il fait route à pleine vitesse jusqu'à 3 km de la zone, puis avance à 2,5 m/s (sous la vitesse de chasse de 6 kt) :
+**Ce que fait l'IA** : elle envoie le bâtiment de lutte contre les mines libre le plus proche (sonar de chasse aux mines ; un drone à sonar latéral n'est jamais choisi). Il fait route à pleine vitesse jusqu'à 3 km de la zone, puis avance à 2,5 m/s (sous la vitesse de chasse de 6 kt) :
 - sur une mine connue, il s'en approche et stoppe à moins de 400 m : la neutralisation se fait alors d'elle-même (15 min par mine, 3.5.6) ;
 - sur une zone suspecte sans mine connue, il la fouille en six branches sur un cercle de 900 m de rayon (60 % d'une zone de 1,5 km). Les mines trouvées en route sont ensuite traitées.
 La zone est déclarée déminée quand il n'y a plus de mine connue et que la fouille est finie ; une zone suspecte déminée n'est pas fouillée de nouveau pendant 6 heures.
-**Valeurs** : marge de 20 km, mémoire de 6 h, approche à 3 km, 2,5 m/s, arrêt à 400 m, zone de 1,5 km, six branches (valeurs de jeu).
+**Valeurs** : marge de 20 km, mémoire de 6 h, approche à 3 km, 2,5 m/s, arrêt à 400 m, zone de 1,5 km, six branches (hypothèses STORM).
 **Réglage** : doctrine (`mine_hunting`).
 **Journal** :
 - « L'unité {0} est envoyée neutraliser {2} mine(s) connue(s) à {1} km, sur le passage des navires du camp. »
 - « Un navire a sauté sur une mine : l'unité {0} est envoyée fouiller la zone, à {1} km. »
 - « Unité {0} : zone déminée, fin de la chasse aux mines. »
-**Limites** : l'IA ne drague pas. La zone suspecte est placée au point de l'explosion (lot M30a).
+**Limites** : l'IA ne drague pas. La zone suspecte est placée au point de l'explosion.
 :::
 
 ### 3.7.5 Ravitaillement à la mer et pétroliers
@@ -80,7 +80,7 @@ La zone est déclarée déminée quand il n'y a plus de mine connue et que la fo
 - elle envoie le navire se ravitailler sur le pétrolier le plus proche (3.6.1) au lieu de le renvoyer au port ;
 - elle affecte un pétrolier libre à chaque patrouille et le tient en station à 40 km des navires de la patrouille, du côté où il se trouve (en arrière), en le repositionnant quand il s'écarte de plus de 15 km, jamais pendant qu'un navire se ravitaille sur lui ;
 - un pétrolier stoppé avec des navires qui viennent à couple se met en route à 12 kt pour 50 km dans son cap, pour un ravitaillement en marche.
-**Valeurs** : seuil 40 %, rayon 300 km, station à 40 km, tolérance 15 km, 12 kt, 50 km (valeurs de jeu).
+**Valeurs** : seuil 40 %, rayon 300 km, station à 40 km, tolérance 15 km, 12 kt, 50 km (hypothèses STORM).
 **Réglage** : doctrine (`replenish_at_sea`).
 **Journal** :
 - « Le navire {0}, à {1} % de son combustible, se ravitaille à la mer auprès du pétrolier {2} ({3} km) au lieu de rentrer au port. »
@@ -93,12 +93,12 @@ La zone est déclarée déminée quand il n'y a plus de mine connue et que la fo
 :::fiche Stations de sonar trempé (IA)
 **Déclenchement** : une patrouille anti-sous-marine active de l'IA.
 **Ce que fait l'IA** : jusqu'à deux hélicoptères à sonar trempé sans mission, en vol avec au moins 60 % de carburant ou posés (pont, base) à 150 km au plus, sont affectés à la patrouille. Ils trempent sur un anneau de 15 km autour du centre des navires, sur six stations espacées de 60° ; les deux appareils commencent sur des stations opposées et passent à la station suivante toutes les 10 minutes (temps de transit compris). Sous 30 % de carburant, ou quand la patrouille prend fin, l'hélicoptère rentre.
-**Valeurs** : 2 hélicoptères, anneau de 15 km, 6 stations, 10 min par station, retour sous 30 %, départ au-dessus de 60 % (valeurs de jeu).
+**Valeurs** : 2 hélicoptères, anneau de 15 km, 6 stations, 10 min par station, retour sous 30 %, départ au-dessus de 60 % (hypothèses STORM).
 **Réglage** : doctrine (`dipping_sonar`).
 **Journal** :
 - « L'hélicoptère {0} trempe son sonar sur un cercle de {2} km autour des navires de la mission {1}. »
 - « L'hélicoptère {0}, à {1} % de son carburant, cesse ses stations de trempage et rentre. »
-**Limites** : un hélicoptère posé décolle à la fin de sa remise en œuvre (lot M30a). Le transit entre deux stations est pris sur les 10 minutes.
+**Limites** : un hélicoptère posé décolle à la fin de sa remise en œuvre. Le transit entre deux stations est pris sur les 10 minutes.
 :::
 
 ### 3.7.7 Escorte des transports
@@ -106,7 +106,7 @@ La zone est déclarée déminée quand il n'y a plus de mine connue et que la fo
 :::fiche Escorte de convoi (IA)
 **Déclenchement** : un transport de l'IA en route : navire de surface sans armes (ni mines, ni sonar de chasse) ou portant une cargaison de carburant, sans mission, ordonné vers un point à plus de 5 km et filant plus de 2 kt (hors pétroliers en station et navires en cours de ravitaillement).
 **Ce que fait l'IA** : elle lui affecte le nombre d'escorteurs de la doctrine, parmi ses navires de surface armés libres à moins de 150 km, en prenant d'abord des bâtiments anti-sous-marins si des sous-marins ennemis sont connus. Les escorteurs se placent à 3 km devant le transport ; plusieurs escorteurs s'étalent sur son avant (droit devant, puis à environ ±30° et ±60°). Loin de leur poste, ils y vont à pleine vitesse ; près de lui, à la vitesse du transport plus 2 kt. L'escorte cesse quand le transport arrive ou est perdu.
-**Valeurs** : 1 (OTAN) ou 2 (Russie) escorteurs, rayon de recherche 150 km, poste à 3 km, trajet minimal 5 km (valeurs de jeu).
+**Valeurs** : 1 (OTAN) ou 2 (Russie) escorteurs, rayon de recherche 150 km, poste à 3 km, trajet minimal 5 km (hypothèses STORM).
 **Réglage** : doctrine (`convoy_escorts`, 0 pour aucune escorte).
 **Journal** :
 - « L'unité {0} escorte le transport {1} en route ({2} km) : escorte anti-sous-marine (sous-marins ennemis connus). »

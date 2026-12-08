@@ -37,7 +37,7 @@ Comme dans les chapitres précédents, chaque chiffre cité a l'une de trois ori
 
 - **donnée de la base** : une valeur publiée propre à un matériel (portée d'un radar contre une cible donnée, puissance crête, période de rotation, précision d'un détecteur de radar, surface équivalente radar d'un avion…) ;
 - **estimation** : une grandeur non publiée que STORM calcule par un modèle à partir de données publiées (portée de détection visuelle d'un objet d'après sa hauteur, signature infrarouge d'un avion d'après sa poussée, gain d'antenne d'après son diamètre) ;
-- **valeur de jeu** : une règle commune choisie faute de source (largeur du creux Doppler, pertes de fouillis, seuils de fusion des contacts).
+- **hypothèse STORM** : une règle commune choisie faute de source (largeur du creux Doppler, pertes de fouillis, seuils de fusion des contacts).
 
 Quand la base ne publie pas une caractéristique d'un capteur, STORM emploie un **gabarit par type** (radar de conduite de tir aéroporté, radar de veille navale…) ; ces gabarits sont des estimations, signalées comme telles dans les sous-chapitres.
 

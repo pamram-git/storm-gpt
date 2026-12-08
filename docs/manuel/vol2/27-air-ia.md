@@ -93,7 +93,7 @@ Elle choisit les avions les plus proches de la zone selon leur rôle : avion d'a
 - **nombre** : ravitailleurs en station = besoin de l'hippodrome divisé par ce que donne un ravitailleur à pleins réservoirs (moyenne des ravitailleurs du camp), arrondi au-dessus, au moins un ; autant en réserve si l'hippodrome sert une patrouille et que la patrouille continue est demandée ; jamais plus que les ravitailleurs libres.
 **Valeurs** :
 
-| Paramètre | Valeur (valeurs de jeu) |
+| Paramètre | Valeur (hypothèses STORM) |
 |---|---|
 | Temps sur zone d'une patrouille | 1 h |
 | Combat d'une frappe | 15 min à 2,5 fois le débit d'attente |
@@ -156,7 +156,7 @@ Chaque délai de prise en compte est tiré entre la moitié et une fois et demie
 
 ### 2.7.5 Doctrines et logistique aérienne
 
-À sa première décision, l'IA règle les options de son camp selon sa doctrine. Les deux doctrines actuelles gardent les quatre tactiques aériennes actives et demandent la configuration automatique, la patrouille continue, le ravitaillement en vol et la relève par la base. Comme le moteur laisse inactives par défaut la patrouille continue et la relève par la base, le journal indique au début de partie :
+À sa première décision, l'IA règle les options de son camp selon sa doctrine. Les deux doctrines actuelles gardent les quatre tactiques aériennes actives et demandent la configuration automatique, la patrouille continue, le ravitaillement en vol et la relève par la base. Comme le moteur laisse inactives par défaut la patrouille continue et la relève par la base, le journal indique au début de la simulation :
 
 - « Doctrine du camp : logistique aérienne « patrouilles continues » activée. »
 - « Doctrine du camp : logistique aérienne « relève par les aéronefs de la base » activée. »
@@ -167,14 +167,14 @@ L'IA réapprovisionne aussi ses bases par avion de transport (2.3.2, fiche Trans
 
 ### 2.7.6 Lire le journal des décisions
 
-La fenêtre **Décisions de l'IA** (menu Fenêtres) ne montre rien en jeu normal : « Les intentions de l'IA ne se voient qu'en mode Ares (menu Affichage), puis au débriefing. » En mode Ares, elle affiche les 80 dernières décisions de tous les camps, horodatées, avec leur niveau (théâtre, opérationnel, tactique) :
+La fenêtre **Décisions de l'IA** (menu Fenêtres) ne montre rien en conduite normale : « Les intentions de l'IA ne se voient qu'en mode Ares (menu Affichage), puis au débriefing. » En mode Ares, elle affiche les 80 dernières décisions de tous les camps, horodatées, avec leur niveau (théâtre, opérationnel, tactique) :
 
 - **théâtre** : prise de commandement (« Prise de commandement : {0} unités ; doctrine {1}, profil {2}, difficulté {3}. »), effort principal et ses changements ;
 - **opérationnel** : création, fin et réparation des missions, liens, groupes, heures sur l'objectif, ravitailleurs, et les décisions de logistique aérienne (configurations, relèves, ravitaillements) — y compris celles de **vos** escadrons ;
 - **tactique** : tactiques aériennes (crank, notch, silence, profils), là encore pour tous les camps.
 
 :::conseil
-Pour comprendre une partie perdue, ouvrez le débriefing : toutes les décisions y sont, dans l'ordre. Une suite « Mission STRIKE-… : 4 unité(s) » suivie de « Mission … enchaînée après la suppression … » puis « Groupe ia:… : heure sur l'objectif dans 34 min » vous dit exactement quand le raid adverse a été décidé et quand il devait frapper. Le mode Ares en cours de partie révèle tout : réservez-le à l'apprentissage.
+Pour comprendre une simulation perdue, ouvrez le débriefing : toutes les décisions y sont, dans l'ordre. Une suite « Mission STRIKE-… : 4 unité(s) » suivie de « Mission … enchaînée après la suppression … » puis « Groupe ia:… : heure sur l'objectif dans 34 min » vous dit exactement quand le raid adverse a été décidé et quand il devait frapper. Le mode Ares en cours de simulation révèle tout : réservez-le à l'apprentissage.
 :::
 
 :::attention

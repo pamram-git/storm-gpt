@@ -25,7 +25,7 @@ Le calage est fait pour qu'un vol stabilisé reproduise exactement les tables : 
 | 11 000 m | 0,364 kg/m³ | 43 % |
 | 13 000 m | 0,265 kg/m³ | 34 % |
 
-Sans donnée de poussée (turbopropulseurs, moteurs à pistons), le moteur suppose un rapport poussée/poids de 0,3 à pleine charge (valeur de jeu).
+Sans donnée de poussée (turbopropulseurs, moteurs à pistons), le moteur suppose un rapport poussée/poids de 0,3 à pleine charge (hypothèse STORM).
 **Réglage** : automatique.
 **IA** : identique pour l'IA.
 **Journal** : aucun.
@@ -91,7 +91,7 @@ Taux de virage correspondants à 250 m/s : 5,1°/s à 2,5 g, 8,7°/s à 4 g, 20,
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : aucun.
-**Limites** : en esquive, le virage n'est pas limité à la poussée : l'avion perd de la vitesse comme un vrai chasseur en virage serré. Le facteur de charge structural, faute de donnée publiée, vaut 8 pour un chasseur, 7 pour un avion d'attaque ou d'entraînement, 3 pour un bombardier ou un hélicoptère, 2,5 pour les autres (valeurs de jeu).
+**Limites** : en esquive, le virage n'est pas limité à la poussée : l'avion perd de la vitesse comme un vrai chasseur en virage serré. Le facteur de charge structural, faute de donnée publiée, vaut 8 pour un chasseur, 7 pour un avion d'attaque ou d'entraînement, 3 pour un bombardier ou un hélicoptère, 2,5 pour les autres (hypothèses STORM).
 :::
 
 :::fiche Vent
@@ -112,7 +112,7 @@ Le débit instantané est interpolé dans les tables de la base selon la poussé
 **Déclenchement** : recalculé à chaque seconde pour tout avion qui a une base de rattachement.
 **Ce que fait l'unité** : dès que son carburant ne couvre plus que le trajet de retour, l'avion rentre à sa base, quoi qu'il fasse : patrouille, transit, attente au-dessus d'un objectif, ordre du joueur. Une esquive en cours est menée à son terme d'abord. Un avion qui rejoint un ravitailleur ou se ravitaille ne rentre pas à son bingo : c'est la logistique aérienne qui le renvoie si le ravitaillement échoue (2.6).
 **Valeurs** : bingo = carburant pour parcourir la distance orthodromique jusqu'à la base à la vitesse de croisière de l'altitude du moment, majoré de 15 % (vent, descente, approche), plus une réserve de 10 % des réservoirs. Un avion en mission est renvoyé un peu plus tôt, à 1,05 fois son bingo.
-**Réglage** : automatique. La fiche d'unité affiche le seuil : « Retour à la base : automatique au bingo ({0} kg) », ou « impossible : aucune base de rattachement ». L'arrêt automatique « carburant au seuil » (menu Temps › Arrêts automatiques) met la partie en pause : « {0} au seuil carburant ».
+**Réglage** : automatique. La fiche d'unité affiche le seuil : « Retour à la base : automatique au bingo ({0} kg) », ou « impossible : aucune base de rattachement ». L'arrêt automatique « carburant au seuil » (menu Temps › Arrêts automatiques) met la simulation en pause : « {0} au seuil carburant ».
 **IA** : identique.
 **Journal** : fenêtre Raisonnement de l'unité : « Rentre à sa base : carburant au seuil de retour (bingo). »
 **Limites** : le calcul se fait à l'altitude du moment ; un avion qui rentre de très basse altitude monte ensuite à son altitude de croisière (voir ci-dessous) et consomme alors moins que l'estimation, ce qui joue en sa faveur.

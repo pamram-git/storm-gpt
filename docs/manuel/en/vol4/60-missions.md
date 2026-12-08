@@ -118,7 +118,7 @@ polygon = [[54.5, 18.85], [54.85, 18.9], [54.85, 19.5], [54.5, 19.45]]
 ```
 
 :::attention
-Since lot M29, the loader refuses a zone of zero (or forgotten) radius and a polygon of fewer than three points, which it used to ignore, as well as a point off the globe. Only the fallback of a delaying action may be a plain point.
+The loader refuses a zone of zero (or forgotten) radius and a polygon of fewer than three points as well as a point off the globe. Only the fallback of a delaying action may be a plain point.
 :::
 
 ## 6.3 Air missions

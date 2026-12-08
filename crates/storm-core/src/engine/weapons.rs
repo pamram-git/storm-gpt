@@ -320,8 +320,8 @@ pub fn gun_burst(dist: f64, tof: f64, rounds: u32, n_target: f64, area: f64, exp
 /// A bomb or rocket at its target (lot P5.7): circular normal miss of the given CEP around the
 /// geometric miss; direct hit on a ship within `hit_radius`, on land within the lethal radius.
 /// Distance (m) from its arrival within which a munition sent at a land contact strikes the unit
-/// behind the contact (lot P10.90, game rule after CMO, where a strike needs a contact located well
-/// enough and then rolls its hit): the size of a company position.
+/// behind the contact (lot P10.90, simulation rule: a strike needs a contact located well enough
+/// and then rolls its hit): the size of a company position.
 pub const LAND_STRIKE_RADIUS: f64 = 300.0;
 /// Speed (m/s) under which a ship counts as stopped for a coordinate-seeking munition (lot P10.93).
 pub const STILL_SPEED: f64 = 1.0;
@@ -1391,7 +1391,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
         // lock) homes on nothing: its miss was measured to that point, not to the unit.
         let fresh = |id: &UnitId| units.get(id).is_some_and(|u| super::motion::distance(m.aim_point.0, m.aim_point.1, u.lat, u.lon) < 1.0);
         let homed = m.lock.or(match m.aim { Aim::Unit(id) if fresh(&id) => Some(id), _ => None }).filter(|id| units.get(id).is_some_and(|u| u.alive));
-        // Lot P10.90, strikes on land contacts (game rule after CMO): a munition sent at a land
+        // Lot P10.90, strikes on land contacts (simulation rule): a munition sent at a land
         // contact strikes the unit behind it when that unit is within LAND_STRIKE_RADIUS of where
         // the munition arrives; the impact is then drawn around it with the weapon's CEP.
         // A contact can stand for a group: when the unit behind it is gone or out of reach, the

@@ -1,6 +1,6 @@
 ## 8.3 Satellite navigation (GNSS)
 
-Satellite-guided weapons, drones and ships depend on GPS, GLONASS or Galileo. STORM simulates their background quality and their jamming with **deliberately simple game rules**: this is not a radio-electrical simulation of the signals, but an approximation that reproduces the observed effects (less precise weapons, drifting drones, spoofed positions).
+Satellite-guided weapons, drones and ships depend on GPS, GLONASS or Galileo. STORM simulates their background quality and their jamming with **deliberately simple simulation rules**: this is not a radio-electrical simulation of the signals, but an approximation that reproduces the observed effects (less precise weapons, drifting drones, spoofed positions).
 
 This whole subchapter assumes the **space domain is enabled** (Options › Realism › “Space (satellites)”, or the editor's General tab). With the space domain disabled, satellite navigation is perfect everywhere and GNSS jammers have no effect.
 
@@ -75,7 +75,7 @@ degradation = max(jamming intensity, quality term) × (1 − 0.25 × resistance)
 :::fiche Inertial navigation of a drone or ship
 **Trigger**: every 10 s, for each drone in flight and each surface ship whose degradation reaches **0.5**.
 **What the unit does**: it navigates on inertia: it is displaced by 1 % of the distance covered during the interval, multiplied by the degradation, always in the same direction (drawn once for each unit). It therefore drifts gradually off its route without knowing it. Once back under the satellites, it rejoins its route by itself.
-**Values**: threshold 0.5; drift 1 % of the distance covered (game values, generic for all drones and ships).
+**Values**: threshold 0.5; drift 1 % of the distance covered (STORM assumptions, generic for all drones and ships).
 **Setting**: none; avoid known jammed zones (“Jamming (GNSS and satellites)” layer).
 **AI**: identical; the AI keeps its drones out of missions targeting an area it knows to be jammed.
 **Log**: “{unit}: no satellite fix, inertial navigation”; “{unit}: satellite fix regained”. Unit card, “GNSS” line: “good”, “moderate (reduced accuracy)”, “jammed”, “lost: inertial navigation”.
@@ -85,7 +85,7 @@ degradation = max(jamming intensity, quality term) × (1 − 0.25 × resistance)
 :::fiche Spoofing of a drone or ship
 **Trigger**: every 10 s, for a drone in flight or a surface ship located where a spoofing source reaches an intensity of at least 0.5.
 **What the unit does**: as long as its crew (or its operator) has not noticed, it is **dragged** in a direction specific to the source, at 10 % of its speed, up to the spoofing offset. At each check, there is a chance of noticing: 20 % per minute for a drone, **50 % per minute for a ship** (it has a second source of position, its navigation radar). Once the spoofing is noticed, the unit navigates on inertia like a jammed unit.
-**Values**: 10 % of the speed; 20 % and 50 % per minute (game values).
+**Values**: 10 % of the speed; 20 % and 50 % per minute (STORM assumptions).
 **Setting**: none.
 **AI**: identical.
 **Log**: “{unit}: doubtful position (GNSS spoofing noticed), inertial navigation”. Unit card: “jammed” as long as the spoofing is not noticed (“spoofed (not noticed)” only on the card of an enemy unit, in Ares mode), then “doubtful position (spoofing noticed)”.
@@ -103,7 +103,7 @@ As long as the spoofing has not been noticed, **your** unit card does not show i
 :::fiche GNSS jammer (AI)
 **Trigger**: each AI commander cycle, for each reachable unit carrying a GNSS jammer.
 **What the unit does**: the AI switches it on as long as an enemy contact is known within 1.5 times its “airborne” radius (aircraft, drones, munitions, or forces that could call in guided fire), and switches it off when there is none left. As the jammer also hampers its own side, it leaves it off while its own drones are flying within that radius or its own strikes are operating there, unless the threat is airborne (an air contact within the 1.5-times radius).
-**Values**: 1.5 times the airborne radius (game value).
+**Values**: 1.5 times the airborne radius (STORM assumption).
 **Setting**: not applicable.
 **AI**: this is an AI behaviour. Reminder: as the jamming button is shared, the AI at the same time switches on the unit's other jammers.
 **Log**: AI decisions window: “GNSS jammer switched on: enemy contact within {km} km.”; “GNSS jammer switched off: no enemy contact within {km} km left (it would also hamper our forces).”; “GNSS jammer switched off: our drones or strikes operate within {km} km, with no airborne threat.”
@@ -125,7 +125,7 @@ As long as the spoofing has not been noticed, **your** unit card does not show i
 
 ### 8.3.7 Limits
 
-- A game approximation, not a simulation of the signals: no jamming-to-signal ratio, no received power, no terrain masking between the jammer and the receiver.
+- A simplified approximation, not a simulation of the signals: no jamming-to-signal ratio, no received power, no terrain masking between the jammer and the receiver.
 - “Moderate” quality affects only guided weapons; it does not change the position of units.
 - Only drones and surface ships drift; piloted aircraft and land vehicles navigate perfectly.
 - A single drift direction per unit and a single spoofing direction per source.

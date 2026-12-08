@@ -26,7 +26,7 @@ Les heures de début sont données en heure Zulu (UTC). L'écran d'accueil les a
 Le résumé de l'écran d'accueil compte vos forces en **unités** et en **formations**. Une formation (une compagnie de chars, une batterie d'artillerie…) compte pour une ligne, même si elle regroupe plusieurs véhicules. Les fiches ci-dessous reprennent ce décompte, milieu par milieu. Les forces du camp rouge ne sont jamais révélées par le résumé : il indique seulement « forces adverses scriptées » ou « commandé par l'IA, forces inconnues ». Cette annexe fait de même.
 
 :::conseil
-Pour débuter, choisissez **Raid sur la Baltique** : peu d'unités, un adversaire qui suit des ordres écrits à l'avance, trois heures de simulation. C'est le scénario du tutoriel du chapitre 2. **Bataillon près de Suwałki**, chargé en fond au démarrage, est aussi court et simple, mais il se joue surtout au sol.
+Pour débuter, choisissez **Raid sur la Baltique** : peu d'unités, un adversaire qui suit des ordres écrits à l'avance, trois heures de simulation. C'est le scénario du tutoriel du chapitre 2. **Bataillon près de Suwałki**, chargé en fond au démarrage, est aussi court et simple, mais il se déroule surtout au sol.
 :::
 
 ## B.2 Les scénarios un par un

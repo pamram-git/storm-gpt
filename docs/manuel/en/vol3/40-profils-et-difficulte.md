@@ -31,7 +31,7 @@ None of these settings gives the AI more units, more munitions, better sensors o
 | Weapons free at the taking of command | yes | no | yes | yes |
 | Escalation requests | at most every 30 min, up to level 4 | never | at most every 6 h, up to level 3 | as soon as the adversary is authorised higher; otherwise at most every 6 h if its legitimacy reaches 60 |
 
-(game values)
+(STORM assumptions)
 
 Applied to the two doctrines, this gives:
 
@@ -99,7 +99,7 @@ Slightly offensive (weight 1.1), with the doctrine's reserve and force ratio, it
 | Cyber operations | none | one in preparation at a time | all its free teams |
 | Highest cyber posture (after two intrusions in 6 h) | no | no | yes |
 
-(game values)
+(STORM assumptions)
 
 Difficulty does **not** change: units, sensors, weapons, munitions, crew reflexes, air tactics, transmission delays, what the side sees. Nor does it change naval tasks, the conduct of artillery (apart from the reaction delay, which also applies to targets), or tanker planning.
 

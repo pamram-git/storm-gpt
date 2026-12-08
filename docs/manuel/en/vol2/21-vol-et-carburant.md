@@ -25,7 +25,7 @@ The calibration is done so that steady flight reproduces the tables exactly: at 
 | 11,000 m | 0.364 kg/m³ | 43 % |
 | 13,000 m | 0.265 kg/m³ | 34 % |
 
-Without thrust data (turboprops, piston engines), the engine assumes a thrust-to-weight ratio of 0.3 at full load (game value).
+Without thrust data (turboprops, piston engines), the engine assumes a thrust-to-weight ratio of 0.3 at full load (STORM assumption).
 **Setting**: automatic.
 **AI**: identical for the AI.
 **Log**: none.
@@ -91,7 +91,7 @@ Corresponding turn rates at 250 m/s: 5.1°/s at 2.5 g, 8.7°/s at 4 g, 20.1°/s 
 **Setting**: automatic.
 **AI**: identical.
 **Log**: none.
-**Limits**: when evading, the turn is not limited to thrust: the aircraft loses speed like a real fighter in a hard turn. For lack of published data, the structural load factor is 8 for a fighter, 7 for an attack or training aircraft, 3 for a bomber or a helicopter, 2.5 for the others (game values).
+**Limits**: when evading, the turn is not limited to thrust: the aircraft loses speed like a real fighter in a hard turn. For lack of published data, the structural load factor is 8 for a fighter, 7 for an attack or training aircraft, 3 for a bomber or a helicopter, 2.5 for the others (STORM assumptions).
 :::
 
 :::fiche Wind

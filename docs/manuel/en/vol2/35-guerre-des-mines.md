@@ -25,8 +25,8 @@ A mine is an object laid on the bottom (ground mine) or held in mid-water by its
 
 | Quantity | Value |
 |---|---|
-| Mine spacing | 150 m (game value) |
-| Arming delay | 10 min (game value) |
+| Mine spacing | 150 m (STORM assumption) |
+| Arming delay | 10 min (STORM assumption) |
 | Zone radius accepted | 200 m to 50 km |
 | Laying speed | ship: published laying speed of the mine; submarine: its laying speed from a submarine; aircraft: no limit |
 | Bottom | within the mine's operating depths (database value) |
@@ -34,7 +34,7 @@ A mine is an object laid on the bottom (ground mine) or held in mid-water by its
 **Setting**: map radial menu. The card shows “Mines to lay: {0} mines”; the map draws the zone (“minelaying”). The notification confirms “{0} mines to lay within {1} km”.
 **AI**: the AI lays defensive and offensive fields (3.7).
 **Log**: “{0} lays a mine” for each mine laid.
-**Limits**: the order is refused if the bottom at the centre of the zone does not suit the mine. If the zone contains few places at the right depth, the unit may circle there for a long time without laying. No mine is laid in a channel of its own side (3.5.5). With geopolitics, minelaying counts as an act at the mine's place (level 2 outside the adversary's territory, 3 in its waters), once per layer and per second (lot M30a).
+**Limits**: the order is refused if the bottom at the centre of the zone does not suit the mine. If the zone contains few places at the right depth, the unit may circle there for a long time without laying. No mine is laid in a channel of its own side (3.5.5). With geopolitics, minelaying counts as an act at the mine's place (level 2 outside the adversary's territory, 3 in its waters), once per layer and per second.
 :::
 
 :::conseil
@@ -97,7 +97,7 @@ The keel of a surface ship is at 4.5 % of its length below the surface (5.9 m fo
 | Damage | none below a shock factor of 0.1, full at 1.0 |
 | Moored mine | horizontal range 8 m or 6 % of length |
 
-All these values are game values, except the charge and operating depths of the mine (database values).
+All these values are STORM assumptions, except the charge and operating depths of the mine (database values).
 **Setting**: field options in the scenario (counter, mooring, risk to own side).
 **AI**: the AI does not see undiscovered enemy mines: it reacts after the fact by sending a minehunter to the zone (3.7).
 **Log**: “A mine explodes under {0} ({1} m)”, {1} being the distance of the explosion. The line appears for your units, and for enemy units that your side was tracking.
@@ -121,11 +121,11 @@ A **channel** is a corridor through a side's fields: a polyline and a width. It 
 **What the engine does**:
 - no mine of the side is laid in its channel (scenario fields and minelaying on order);
 - a mine of the side does not explode under a unit that is in the channel **if that unit's side knows the channel**. The laying side always knows it; other sides only if they are in `known_by`.
-**Values**: width 50 to 5,000 m; the AI opens 600 m channels (game value).
-**Setting**: scenario file, or in play (registry 26.18): right-click on the map, “Channel: start here”, then right-click at the end point, “Channel: end here” and a width (0.5, 1 or 2 km). The channel is declared for your side only, by the headquarters, without delay; “Cancel the channel” drops the start point. The channels your side knows are drawn dashed on the map with their width.
+**Values**: width 50 to 5,000 m; the AI opens 600 m channels (STORM assumption).
+**Setting**: scenario file, or during the simulation: right-click on the map, “Channel: start here”, then right-click at the end point, “Channel: end here” and a width (0.5, 1 or 2 km). The channel is declared for your side only, by the headquarters, without delay; “Cancel the channel” drops the start point. The channels your side knows are drawn dashed on the map with their width.
 **AI**: opens a channel in its defensive fields, along the route of its own ships.
 **Log**: for the AI, “A channel {0} m wide is left through the field of {2}, bearing {1}° (the side's own sea route).”
-**Limits**: a side that does not know the channel remains exposed to mines near its edges; a channel declared in play has two points only (declare several in a row for a broken line) and cannot be removed. Mines laid before a channel is declared are not removed.
+**Limits**: a side that does not know the channel remains exposed to mines near its edges; a channel declared during the simulation has two points only (declare several in a row for a broken line) and cannot be removed. Mines laid before a channel is declared are not removed.
 :::
 
 ### 3.5.6 Finding and neutralising: mine hunting
@@ -147,7 +147,7 @@ For STORM, a **minehunter** is any vessel carrying a mine-hunting sonar. There i
 | Neutralisation distance | 1 km |
 | Time per mine | 15 min |
 
-Game values.
+STORM assumptions.
 **Setting**: minehunter speed (card, “Conduct” radial menu); bring it close to the mines and slow down.
 **AI**: the AI sends its minehunters to known mines and suspect zones (3.7).
 **Log**: “{0} neutralises a mine”.
@@ -160,9 +160,9 @@ Game values.
 - it cuts the mooring cables of moored mines (50 % chance per second);
 - it detonates, at a distance from itself, influence ground mines laid in 60 m of water or less (30 % chance per second). A mine with a counter counts the sweep as a ship.
 The mines concerned do not need to be known; only armed mines of other sides are swept.
-**Values**: speed 6 to 10 kt, half-width 100 m, 50 %/s (moored), 30 %/s (influence), depths ≤ 60 m. Game values.
+**Values**: speed 6 to 10 kt, half-width 100 m, 50 %/s (moored), 30 %/s (influence), depths ≤ 60 m. STORM assumptions.
 **Setting**: minehunter speed.
-**AI**: the AI hunts ground mines (it brings its minehunters in at 2.5 m/s, below the hunting speed); a known moored mine is swept (registry 26.18): the minehunter runs over it at about 8 kt, 1 km beyond it each way, until its cable is cut.
+**AI**: the AI hunts ground mines (it brings its minehunters in at 2.5 m/s, below the hunting speed); a known moored mine is swept: the minehunter runs over it at about 8 kt, 1 km beyond it each way, until its cable is cut.
 **Log**: “{0} neutralises a mine”.
 **Limits**: above 6 kt, the minehunter no longer searches or neutralises; it remains exposed to mines whose influence it triggers itself (its actuation radius grows with speed). No separate acoustic or magnetic sweep, no minesweeper without sonar.
 :::
@@ -185,17 +185,17 @@ The mines concerned do not need to be known; only armed mines of other sides are
 | Default carriers | vehicles less than 0.5 m in diameter | vehicles of 0.5 m and more |
 
 - **Gap under the vehicle**: nothing is seen at a lateral distance less than the sonar's height above the bottom (height = bottom depth at the mine − vehicle depth).
-- **Moored mines** (registry 24.38): seen the same way, the height being that of the sonar above the case (case depth − vehicle depth); a case higher than the vehicle is not seen (beams look downwards, estimate).
+- **Moored mines**: seen the same way, the height being that of the sonar above the case (case depth − vehicle depth); a case higher than the vehicle is not seen (beams look downwards, estimate).
 - **Beyond the range**: nothing.
 - **Resolution**: an object must cover at least three resolution cells along the track; the cell grows with distance. A mine is taken to be a 1.5 m object (estimate): the high-frequency sonar resolves it over its whole range, the low-frequency sonar loses it beyond about 70 m slant distance.
 - **Swath edge**: over the outer 20 % of the range, the probability falls to half at the edge.
-- **Bottom** (registry 24.38, game values for lack of seabed data): by theatre, under a ground mine — Baltic: mud beyond 50 m of water (deep basins), sand shallower (coastal shelves); Black Sea: mud; elsewhere: sand. Base probability: sand 95 %, mud 80 % (the mine sinks partly into it). A moored mine is seen against the water, as on sand.
+- **Bottom** (STORM assumptions for lack of seabed data): by theatre, under a ground mine — Baltic: mud beyond 50 m of water (deep basins), sand shallower (coastal shelves); Black Sea: mud; elsewhere: sand. Base probability: sand 95 %, mud 80 % (the mine sinks partly into it). A moored mine is seen against the water, as on sand.
 
-Game values and estimates.
+STORM assumptions and estimates.
 **Setting**: depth and route of the vehicle. There is no “survey” order: draw parallel routes above the zone.
 **AI**: the AI does not send side-scan sonar vehicles to clear mines (they do not neutralise): only its minehunters (3.7).
 **Log**: “{0} detects a mine with its side-scan sonar”.
-**Limits**: the nature of the bottom is a value per theatre (above), not a seabed map: gravel or rocky bottoms (provided for by the model, 70 % and 45 %) are not yet used. A vehicle on the surface surveys nothing. A vehicle does not neutralise the mines it finds.
+**Limits**: the nature of the bottom is a value per theatre (above), not a seabed map: gravel or rocky bottoms (70 % and 45 % in the model) are not represented. A vehicle on the surface surveys nothing. A vehicle does not neutralise the mines it finds.
 :::
 
 :::conseil
@@ -214,4 +214,4 @@ A ship that strikes a mine reveals that there is a field. The side hit does not 
 - No separate neutralisation vehicles (the neutralisation time sums up the operation).
 - No false alarms and no mine-like objects on the bottom.
 - The nature of the bottom is a value per theatre (Baltic mud or sand by depth, Black Sea mud, sand elsewhere), not a map; bottom depth comes from a 0.25° grid.
-- The counter, mooring and own-side risk options cannot be edited in the interface; channels can be declared in play (two points each).
+- The counter, mooring and own-side risk options cannot be edited in the interface; channels can be declared during the simulation (two points each).

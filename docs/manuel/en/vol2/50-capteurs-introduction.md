@@ -37,7 +37,7 @@ As in the previous chapters, each figure quoted has one of three origins:
 
 - **database value**: a published value specific to an item of equipment (range of a radar against a given target, peak power, rotation period, accuracy of a radar warning receiver, radar cross-section of an aircraft…);
 - **estimate**: an unpublished quantity that STORM computes with a model from published data (visual detection range of an object from its height, infrared signature of an aircraft from its thrust, antenna gain from its diameter);
-- **game value**: a common rule chosen for lack of a source (width of the Doppler notch, clutter losses, contact fusion thresholds).
+- **STORM assumption**: a common rule chosen for lack of a source (width of the Doppler notch, clutter losses, contact fusion thresholds).
 
 When the database does not publish a characteristic of a sensor, STORM uses a **template by type** (airborne fire control radar, naval surveillance radar…); these templates are estimates, flagged as such in the sub-chapters.
 

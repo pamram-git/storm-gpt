@@ -2816,7 +2816,7 @@ function DbSheet() {
 function Help() {
   const [text, setText] = useState(null);
   useEffect(() => {
-    const load = () => invoke('help_text', { topic: OPTS.read('helptopic', 'scenarios') }).then(setText).catch((e) => setText(`# ${t('ui.error')}\n\n${e}`));
+    const load = () => invoke('help_text', { topic: OPTS.read('helptopic', 'scenarios'), lang: I18N.lang }).then(setText).catch((e) => setText(`# ${t('ui.error')}\n\n${e}`));
     load();
     // Another help page asked from the menus while the window is open (lot P11.3 bis).
     const f = (e) => { if (e.key === 'storm.helptopic') load(); };

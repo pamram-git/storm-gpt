@@ -7,7 +7,7 @@ A STORM land vehicle drives over the real terrain of the theatre: digital elevat
 :::fiche Reading the terrain ahead of the vehicle
 **Trigger**: every second, for any land vehicle that is moving or has received a movement order.
 **What the unit does**: it reads the terrain **50 m ahead of it**, in the direction it is following and in the direction towards which it is turning; the more difficult of the two counts. From this it derives a mobility factor (between 0 and 1) and aims for a speed equal to the smallest of three values: the ordered speed, its maximum speed, and its road speed multiplied by the factor. A zero factor (water, slope too steep) stops it at the edge of the obstacle, which it then tries to bypass (4.1.5).
-**Values**: reading at 50 m, more than the stopping distance from 60 km/h (about 27 m on a one-second scale); acceleration of at most 1.5 m/s², softened when approaching the target speed; braking at 4 m/s² (game values).
+**Values**: reading at 50 m, more than the stopping distance from 60 km/h (about 27 m on a one-second scale); acceleration of at most 1.5 m/s², softened when approaching the target speed; braking at 4 m/s² (STORM assumptions).
 **Setting**: automatic.
 **AI**: identical.
 **Log**: unit card, task “under way · off road” or “on road · {class}”.
@@ -18,7 +18,7 @@ The factor also governs **consumption**: the engine works as if the vehicle were
 
 ### 4.1.2 Cross-country: land cover
 
-The land-cover map distinguishes eleven classes. The factor is the share of road speed kept (game values):
+The land-cover map distinguishes eleven classes. The factor is the share of road speed kept (STORM assumptions):
 
 | Land cover | Tracked | Wheeled | Line-of-sight obstacle |
 |---|---|---|---|
@@ -51,7 +51,7 @@ Example: a tank with a road speed of 60 km/h drives at 48 km/h on grassland, 42 
 | Uphill factor | 1 − 0.8 × slope / limit (0.2 at the limit) | same |
 | Downhill factor | 1 up to half the limit, then decreasing, floor 0.4 | same |
 
-The slope factor is multiplied by the land-cover factor: a tracked vehicle on grassland on a 30 % slope keeps 0.8 × 0.6 = 0.48 of its road speed (game values).
+The slope factor is multiplied by the land-cover factor: a tracked vehicle on grassland on a 30 % slope keeps 0.8 × 0.6 = 0.48 of its road speed (STORM assumptions).
 **Setting**: automatic.
 **AI**: identical.
 **Log**: none; the Terrain window (hovering over the map) shows “slope {0} % facing {1}” and “impassable” beyond the limit.
@@ -63,7 +63,7 @@ The slope factor is multiplied by the land-cover factor: a tracked vehicle on gr
 :::fiche Crossing water
 **Trigger**: the point read 50 m ahead of the vehicle is water (lake, lagoon, river on the land-cover map).
 **What the unit does**: if the water ends within the following 50 m, it is a stream or a ditch: the vehicle fords it, at the speed of a wetland (factor 0.20 tracked, 0.05 wheeled). Wider, the water is impassable: it can be crossed only by a **bridge** of the road network. A vehicle sent into water (lake, sea inlet) is directed to the nearest bank, searched for up to 3 km from the target point.
-**Values**: ford at most 50 m wide (game value).
+**Values**: ford at most 50 m wide (STORM assumption).
 **Setting**: automatic.
 **AI**: identical.
 **Log**: none; the Terrain window shows “water (lake, lagoon, river): crossed only by a bridge or a ford under 50 m”.
@@ -73,7 +73,7 @@ The slope factor is multiplied by the land-cover factor: a tracked vehicle on gr
 :::fiche Bridge load limits
 **Trigger**: the calculation of a road route (4.1.6) for a vehicle whose combat mass is known.
 **What the unit does**: it does not use a bridge whose load limit is less than its mass; the route looks for another one or gives up on the road.
-**Values**: the map does not publish bridge loads; they are estimated from the road class (game values):
+**Values**: the map does not publish bridge loads; they are estimated from the road class (STORM assumptions):
 
 | Road carried by the bridge | Load limit |
 |---|---|
@@ -104,7 +104,7 @@ A 46 t tank therefore crosses the bridges of local roads but not those of minor 
 :::fiche Bypassing
 **Trigger**: the direction of the objective is blocked (water, impassable slope) and the objective itself is not in the water.
 **What the unit does**: it tries headings offset in 20° steps on either side of the direction of the objective, first on the side towards which it is already turning (to follow the obstacle without changing sides), up to 160° off, and takes the first practicable heading. While following a bank, it tries every second to come back one step towards the objective. A vehicle already stopped against the obstacle repeats the attempt only every 10 s.
-**Values**: 20° steps, eight steps on each side (game values).
+**Values**: 20° steps, eight steps on each side (STORM assumptions).
 **Setting**: automatic.
 **AI**: identical.
 **Log**: none.
@@ -113,7 +113,7 @@ A 46 t tank therefore crosses the bridges of local roads but not those of minor 
 
 ### 4.1.6 The road network and the route
 
-The road network of the theatre comprises motorways, expressways, main, secondary and local roads, minor roads and tracks. On a road, neither land cover nor slope counts; only the road class sets the share of road speed kept (game values: a military column drives well below civilian limits, minor roads are narrow and winding):
+The road network of the theatre comprises motorways, expressways, main, secondary and local roads, minor roads and tracks. On a road, neither land cover nor slope counts; only the road class sets the share of road speed kept (STORM assumptions: a military column drives well below civilian limits, minor roads are narrow and winding):
 
 | Road class | Tracked | Wheeled |
 |---|---|---|
@@ -132,7 +132,7 @@ The road network of the theatre comprises motorways, expressways, main, secondar
 | Maximum distance to reach the road | 3 km |
 | Cross-country speed assumed for comparison | 45 % of road speed |
 
-The comparison assumes 45 % of road speed cross-country; once under way, the actual off-road speed is that of the terrain crossed (game values).
+The comparison assumes 45 % of road speed cross-country; once under way, the actual off-road speed is that of the terrain crossed (STORM assumptions).
 **Setting**: unit card, “Route” section: “roads” and “across country” buttons; the same choice for a whole formation. A change of choice while under way is taken into account immediately.
 **AI**: identical; the AI lets its vehicles use the roads.
 **Log**: unit card “on road · {class}” or “under way · off road”.
@@ -145,7 +145,7 @@ For a discreet approach or through an area that the enemy covers with fire along
 
 ### 4.1.7 Turning and stopping
 
-A tracked vehicle pivots on the spot at 30°/s; a wheeled vehicle turns on a 10 m radius and must therefore move in order to turn (game values). On reaching its destination, the vehicle slows down at the end of the journey and stops exactly at the point; it does not slow down at the point where the road begins. A vehicle stopped without orders switches off its engine and no longer consumes fuel.
+A tracked vehicle pivots on the spot at 30°/s; a wheeled vehicle turns on a 10 m radius and must therefore move in order to turn (STORM assumptions). On reaching its destination, the vehicle slows down at the end of the journey and stops exactly at the point; it does not slow down at the point where the road begins. A vehicle stopped without orders switches off its engine and no longer consumes fuel.
 
 ### 4.1.8 Limits
 

@@ -14,7 +14,7 @@ For a **strike**, the 6,000 m button offered by default actually creates a strik
 
 **Cancellation**: “Cancel the mission” sends its aircraft back to their base (those that were waiting on the ground stay there). “Leave its mission” does the same for a single aircraft.
 
-**Speeds used by missions** (game values, always capped at the maximum speed of the aircraft):
+**Speeds used by missions** (STORM assumptions, always capped at the maximum speed of the aircraft):
 
 | Phase | Speed |
 |---|---|
@@ -46,7 +46,7 @@ For a **strike**, the 6,000 m button offered by default actually creates a strik
 :::fiche Fighter sweep
 **Trigger**: aircraft assigned to a “fighter sweep” mission.
 **What the unit does**: it switches to **weapons free**, reaches the zone and flies the racetrack there for 20 min, then goes home.
-**Values**: 20 min in the zone (game value).
+**Values**: 20 min in the zone (STORM assumption).
 **Setting**: Missions window; key `kind = "balayage"`.
 **AI**: the AI does not create sweeps.
 **Log**: none of its own.
@@ -56,7 +56,7 @@ For a **strike**, the 6,000 m button offered by default actually creates a strik
 :::fiche Strike
 **Trigger**: aircraft assigned to a “strike” mission, with its targeted domains (surface, ground).
 **What the unit does**: it climbs to the mission altitude, switches to weapons free and flies towards the centre of the zone at 250 m/s. Aircraft that leave together arrive together (2.3.6). In the zone, automatic engagement fires at the targets of the targeted domains known to the side's picture. It goes home when it has no weapons left for these domains, or when it has fired nothing for 5 min over the zone. For lack of a task in the zone, it searches the zone at 70 % of its maximum speed. Attack profiles (routing around, low altitude, pop-up) apply from its departure towards the zone (2.5).
-**Values**: 5 min without firing in the zone (game value).
+**Values**: 5 min without firing in the zone (STORM assumption).
 **Setting**: Missions window (type, domains, altitude); key `kind = "frappe"`, `domains`.
 **AI**: strike of four aircraft on its main effort when targets are known there (2.7).
 **Log**: Engagement log for shots and their effects.
@@ -66,7 +66,7 @@ For a **strike**, the 6,000 m button offered by default actually creates a strik
 :::fiche Long-range launchers of a strike
 **Trigger**: a ship, a submarine or a land unit with a weapon reaching 50 km or more against the targeted domains is assigned to a strike or a suppression.
 **What the unit does**: it does not go to the zone: it fires from its position at the known targets in the zone, at the moment that makes its rounds arrive at the time on target of the mission or of its group (flight time computed by the missile model, recomputed every second). Without a time on target, it fires as soon as a target is known and in range, unless aircraft of the mission or of the group have not yet left: it then waits for the time they set. A submarine goes to its launch depth.
-**Values**: minimum range 50 km (game value: guided artillery rockets and beyond); a mission of launchers alone is done after 5 min with nothing to fire at.
+**Values**: minimum range 50 km (STORM assumption: guided artillery rockets and beyond); a mission of launchers alone is done after 5 min with nothing to fire at.
 **Setting**: assign the unit to the mission; Missions › Planning window, “Launchers (fire from where they are)” section.
 **AI**: integrates its launchers into its strikes (2.7).
 **Log**: “Mission {0}: {1} fires {2} round(s) at contact {3}, arriving at {4}”.
@@ -86,7 +86,7 @@ For a **strike**, the 6,000 m button offered by default actually creates a strik
 :::fiche Escort
 **Trigger**: aircraft assigned to an “escort” mission for another air mission.
 **What the unit does**: it switches to weapons free and follows the first aircraft of the escorted mission still on the mission, 1,000 m above it, at 90 % of its maximum speed. If no escorted aircraft is still on the mission, it goes home. The escort ends when the escorted mission is no longer active.
-**Values**: +1,000 m, 90 % of maximum speed (game values).
+**Values**: +1,000 m, 90 % of maximum speed (STORM assumptions).
 **Setting**: Missions window › “Escorted mission” › “Create the escort”; key `kind = "escorte"`, `lead`.
 **AI**: two fighters for each strike when the opponent has aircraft.
 **Log**: none of its own.
@@ -96,7 +96,7 @@ For a **strike**, the 6,000 m button offered by default actually creates a strik
 :::fiche Reconnaissance
 **Trigger**: units assigned to a “reconnaissance” mission.
 **What the unit does**: it reaches the zone at 250 m/s, covers it for 10 min at half its maximum speed, then goes home. Its sensors feed the side's picture; it keeps its radar on even under threat (2.5.6).
-**Values**: 10 min in the zone (game value).
+**Values**: 10 min in the zone (STORM assumption).
 **Setting**: Missions window; key `kind = "reconnaissance"`.
 **AI**: one reconnaissance aircraft per land sector, renewed continuously.
 **Log**: none of its own.
@@ -154,7 +154,7 @@ A **package** brings together missions that must act together: a suppression, th
 
 | Quantity | Value |
 |---|---|
-| Take-off and climb | 60 s (game value) |
+| Take-off and climb | 60 s (STORM assumption) |
 | Transit for the departure calculation | 90 % of the transit speed |
 | Tolerance before reporting lateness | 30 s |
 

@@ -2,7 +2,7 @@
 
 Ces recettes sont des exemples courts, prêts à copier dans un fichier de scénario puis à adapter. Les trois premières sont des scénarios complets, qui se chargent tels quels ; les autres sont des fragments à insérer dans un scénario existant, qui doit contenir les unités, bases et itinéraires qu'ils citent. Les coordonnées sont celles du théâtre de la Baltique ; changez-les pour le vôtre.
 
-## C.1 Le plus petit scénario jouable
+## C.1 Le plus petit scénario complet
 
 Un duel aérien : deux F-16 polonais contre deux Su-35S russes, une heure, au-dessus du golfe de Gdańsk. Chaque camp a une base, une patrouille et un objectif ; le rouge est scripté : il exécute sa mission.
 
@@ -511,7 +511,7 @@ spoof_km = 3
 
 ## C.14 Les deux camps à l'IA
 
-Deux commandants IA, pour regarder une démonstration ou comparer deux réglages. Gardez la même graine d'une partie à l'autre et changez un seul réglage à la fois.
+Deux commandants IA, pour regarder une démonstration ou comparer deux réglages. Gardez la même graine d'une simulation à l'autre et changez un seul réglage à la fois.
 
 ```toml
 # (extrait)
@@ -530,7 +530,7 @@ difficulty = "veteran"
 
 ## C.15 Une crise qui dégénère
 
-Deux camps en crise ; à 2 h, le rouge est autorisé au conflit limité ; si le bleu est autorisé au conflit ouvert, la Suède rejoint son camp ; si l'opinion rouge s'effondre, la partie s'arrête sur une victoire bleue.
+Deux camps en crise ; à 2 h, le rouge est autorisé au conflit limité ; si le bleu est autorisé au conflit ouvert, la Suède rejoint son camp ; si l'opinion rouge s'effondre, la simulation s'arrête sur une victoire bleue.
 
 ```toml
 # (extrait)
