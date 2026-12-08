@@ -329,7 +329,8 @@ Chaque mission a une rubrique **Liens avec les autres missions** :
 
 - **Après la mission** : la mission attend qu'une autre mission de son camp remplisse une **Condition** (accomplie, échouée, terminée), puis un **Délai après déclenchement (min)** ; ses unités sont tenues au sol ou sur place en attendant. La case **Reprendre les unités de la mission précédente** lui donne les unités que l'autre mission avait à sa fin ;
 - **Annulation liée** : la mission est annulée si la mission choisie échoue ou est annulée ;
-- **Groupe de coordination** : un nom libre ; les frappes et suppressions des défenses d'un même groupe partagent une heure sur l'objectif.
+- **Groupe de coordination** : un nom libre ; les frappes et suppressions des défenses d'un même groupe partagent une heure sur l'objectif ;
+- **Objectif** : **aucun**, ou un objectif du même camp auquel la mission concourt (clé `objective`, 6.7.3) ; une fois choisi, **Une fois tranché** propose **Continuer** ou **S'arrêter** (clé `on_objective`).
 
 Une mission citée qui n'existe plus dans le camp apparaît suivie d'un point d'interrogation. Le chapitre 6 décrit le fonctionnement de ces liens.
 

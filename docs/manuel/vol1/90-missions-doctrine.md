@@ -120,6 +120,17 @@ La partie **Liens**, dans le détail de toute mission en cours ou en attente, re
 
 **Appliquer les liens** transmet le tout ; **Retirer les liens** efface les trois liens. Pour une mission déjà en cours avec des unités, les quatre premiers champs sont grisés et une note le rappelle : seuls l'annulation liée et le groupe de coordination se modifient encore. Un message sous les boutons confirme l'envoi ou explique un refus.
 
+### 9.1.7 L'objectif d'une mission
+
+La rubrique **Objectif**, dans le détail de toute mission en cours ou en attente, rattache la mission à un objectif de votre camp (section 9.3) : choisissez-le dans la liste, ou **aucun** pour retirer le rattachement. Une fois un objectif choisi, la ligne **Une fois tranché** propose deux boutons :
+
+- **Continuer** (par défaut) : la mission se poursuit quand l'objectif est tranché ;
+- **S'arrêter** : la mission se termine dès que l'objectif est tranché, **accomplie** s'il est atteint, **annulée** s'il a échoué. Ses avions rentrent à leur base, ses autres unités s'arrêtent, et le journal l'indique (« Mission … terminée : objectif … atteint »).
+
+Un objectif **tenir** ou **interdire** est atteint après avoir tenu une heure sans interruption ; tout objectif d'une phase dépassée compte comme atteint ; un objectif **protéger** échoue à la perte d'une unité protégée et n'est atteint qu'au passage de sa phase. Une mission accomplie sur son objectif déclenche les missions enchaînées qui l'attendent (9.1.6).
+
+Dans la liste, une mission rattachée porte le nom de son objectif après le signe ◎, suivi de ⏹ si elle doit s'arrêter. Les missions que l'IA adverse crée se rattachent d'elles-mêmes à l'objectif de leur camp le plus proche de leur zone.
+
 ## 9.2 Le plan des missions
 
 La fenêtre **Plan des missions** place les missions sur une ligne de temps. Elle se consulte seulement : on n'y modifie rien. Son titre rappelle ce qu'elle montre, **votre camp** ou, en mode Ares, **toutes les forces (mode Ares)**, suivi du groupe date-heure.
@@ -141,6 +152,8 @@ Les entrées **Objectifs et phases** des menus Fenêtres et Commandement ouvrent
 ### 9.3.1 Lire les objectifs
 
 Chaque objectif tient sur une ligne : son **nom**, son **type**, sa **phase** et sa **valeur**, puis son état, **en cours**, **atteint** ou **manqué**. Un objectif d'une phase à venir est atténué. Un clic sur le nom d'un objectif de zone centre la carte sur cette zone. Les objectifs que vous avez créés portent un bouton **✕** qui les retire ; ceux du scénario ne se retirent pas. Sans objectif, la fenêtre indique « Aucun objectif dans ce scénario ».
+
+Sous un objectif, la ligne **Missions :** nomme les missions qui y concourent (section 9.1.7), suivies de ⏹ pour celles qui s'arrêteront une fois l'objectif tranché ; un clic sur l'une d'elles ouvre son détail.
 
 La phase en cours est rappelée dans le titre de la fenêtre. Les objectifs du scénario sont aussi présentés au briefing (chapitre 1) et jugés au débriefing (chapitre 16).
 

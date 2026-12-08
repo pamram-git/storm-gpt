@@ -736,6 +736,13 @@ pub struct MissionFileSpec {
     /// Coordination group (a name, per side): strikes and SEAD of one group share a time on target.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub coord: Option<String>,
+    /// Lot V0d (F-41): objective of the mission's side it works towards (its name), and what it
+    /// does once that objective is decided: "continue" (default) or "stop" (French "continuer",
+    /// "arreter"): done when the objective is achieved, cancelled when it failed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub objective: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub on_objective: Option<String>,
     /// Series 1 (point 7.16): aircraft per flight (0: no flights) and aircraft available before
     /// any takes off (0: no threshold).
     #[serde(default, skip_serializing_if = "is_zero_u8")]
@@ -1836,6 +1843,18 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
             let coord = m.coord.as_deref().map(|g| e.coord_group(side, g));
             let links = storm_core::engine::missions::MissionLinks { after, cancel_with, coord };
             if !links.is_empty() { e.set_mission_links(id, links).map_err(|x| ctx(&what, x))?; }
+            // Lot V0d (F-41): the objective the mission works towards.
+            if m.on_objective.is_some() && m.objective.is_none() { return Err(format!("{what}: on_objective needs objective")); }
+            if let Some(n) = &m.objective {
+                let stop = match m.on_objective.as_deref() {
+                    None | Some("continue" | "continuer") => false,
+                    Some("stop" | "arreter" | "arrêter") => true,
+                    Some(x) => return Err(format!("{what}: unknown on_objective {x:?} (continue, stop; continuer, arreter)")),
+                };
+                let o = e.objectives().iter().find(|o| o.side == side && o.name == *n).map(|o| o.id)
+                    .ok_or_else(|| format!("{what}: no objective named {n:?} of its side"))?;
+                e.set_mission_objective(id, Some(o), stop).map_err(|x| ctx(&what, x))?;
+            }
             // Series 1: flights, launch threshold, time on target.
             if let Some(x) = m.tot_min && x < 0.0 { return Err(format!("{what}: tot_min must not be negative")); }
             let plan = storm_core::engine::strikes::StrikePlanning { flight_size: m.flight_size, min_launch: m.min_launch, tot: m.tot_min.map(tick_of_min) };

@@ -2553,6 +2553,15 @@ function startCard() {
     else select(SIM.map, s.selected.length ? s.selected[0] : null);
   });
   tauri.event.listen('focus', (e) => SIM.map.flyTo({ center: [e.payload.lon, e.payload.lat], zoom: Math.max(SIM.map.getZoom(), 8), duration: 600 }));
+  // Lot V0d (F-24): a group formed, changed or dissolved: the formations are read again.
+  tauri.event.listen('formations', () => {
+    tauri.core.invoke('sim_formations').then((list) => {
+      setFormations({ formations: list });
+      if (SIM.selFormation != null && !SIM.formations.has(SIM.selFormation)) SIM.selFormation = null;
+      const src = SIM.map && SIM.map.getSource('formations');
+      if (src && SIM.frame) src.setData(formationFeatures(SIM.frame));
+    }).catch((e) => report('formations', e));
+  });
 }
 
 // ---- Panel windows and menu (lots P9.1 and P9.1 bis) ------------------------------------------

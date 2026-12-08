@@ -19,7 +19,7 @@ Trois règles comptent pour le concepteur :
 :::fiche [[mission]]
 **Rôle** : crée une mission d'un camp et y affecte des unités.
 **Clés obligatoires** : `side`, `name`, `kind` ; selon le type : `zone`, `lead`, `fallback`, `from`, `to`, `load`.
-**Clés facultatives** : `units`, `alt`, `domains`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `repeat`.
+**Clés facultatives** : `units`, `alt`, `domains`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `objective`, `on_objective`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `repeat`.
 **Défauts** : `alt = 6000` ; `domains` surface et terre pour une frappe ; aucun délai ; liens, planification et logistique : ceux du camp ou aucun.
 **Contrôles** : type connu, zone et clés propres au type présentes, unités et missions citées existantes et du même camp, valeurs positives (6.9).
 **Voir aussi** : 2.8 (onglet Missions), volume 2 (2.3, 2.4, 2.6, 3.6, 4.2), volume 3 (8.6).
@@ -43,6 +43,7 @@ Trois règles comptent pour le concepteur :
 | `after`, `after_on`, `after_delay_min`, `take_units` | 6.7 | — | — | enchaînement |
 | `cancel_with` | chaîne | — | — | annulation liée |
 | `coord` | chaîne | — | — | groupe de coordination |
+| `objective`, `on_objective` | 6.7.3 | — | — | objectif auquel la mission concourt |
 | `flight_size`, `min_launch`, `tot_min` | 6.3.3 | — | — | planification des départs |
 | `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout` | 6.8 | — | réglage du camp | logistique aérienne de la mission |
 | `waypoints` | tableau de points (6.4) | — | plan généré | plan de vol |
@@ -369,6 +370,29 @@ side = "blue"
 name = "Raid nord"
 tot_min = 75
 ```
+
+### 6.7.3 L'objectif d'une mission
+
+| Clé | Type | Défaut | Rôle |
+|---|---|---|---|
+| `objective` | chaîne | — | nom d'un objectif (`[[objective]]`, chapitre 10) du même camp auquel la mission concourt |
+| `on_objective` | chaîne | `continue` | ce que fait la mission une fois l'objectif tranché : `continue` (`continuer`) elle se poursuit ; `stop` (`arreter`, `arrêter`) elle s'arrête |
+
+Une mission rattachée figure sous son objectif dans la fenêtre Missions et objectifs. Avec `on_objective = "stop"`, elle se termine dès que l'objectif est tranché : **accomplie** s'il est atteint, **annulée** s'il a échoué ; ses avions rentrent, ses autres unités s'arrêtent, et le journal le note. Un objectif **tenir** ou **interdire** est atteint après avoir tenu une heure sans interruption ; tout objectif d'une phase dépassée compte comme atteint ; **protéger** n'échoue qu'à la perte d'une unité protégée et n'est atteint qu'au passage de sa phase. Une mission accomplie sur son objectif déclenche les enchaînements qui l'attendent (6.7.1).
+
+L'objectif est cherché par son nom parmi ceux du camp de la mission ; un nom inconnu, une valeur inconnue de `on_objective` ou `on_objective` sans `objective` font échouer le chargement.
+
+```toml
+[[mission]]
+side = "red"
+name = "Balayage du couloir"
+kind = "balayage"
+zone = { lat = 54.2, lon = 22.9, radius_km = 40 }
+objective = "Prendre le couloir de Suwałki"
+on_objective = "stop"
+```
+
+Les missions que l'IA crée en cours de simulation se rattachent d'elles-mêmes à l'objectif de leur camp le plus proche de leur zone (à moins de 30 km de son bord) et se poursuivent une fois l'objectif tranché.
 
 ## 6.8 La logistique aérienne d'une mission
 

@@ -820,8 +820,11 @@ impl Engine {
         self.commanders = cmds;
         for (side, th) in out {
             for (id, name, kind) in th.missions {
-                if id >> 24 == u32::from(side) && self.define_mission(id, side, &name, kind).is_ok()
-                    && let Some(s) = self.world.resource_mut::<AiScopes>().0.get_mut(&side) { s.missions.insert(id); }
+                if id >> 24 == u32::from(side) && self.define_mission(id, side, &name, kind).is_ok() {
+                    if let Some(s) = self.world.resource_mut::<AiScopes>().0.get_mut(&side) { s.missions.insert(id); }
+                    // Lot V0d (F-41): attached to the nearest objective of the side.
+                    self.ai_attach(side, id);
+                }
             }
             for (id, l) in th.links {
                 if self.missions().get(&id).is_some_and(|m| m.side == side) && self.ai_mission(side, id) { let _ = self.set_mission_links(id, l); }

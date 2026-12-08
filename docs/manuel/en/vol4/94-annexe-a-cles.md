@@ -262,7 +262,9 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 
 | Key | Table | Type | Unit (file → engine) | Default | Role | § |
 |---|---|---|---|---|---|---|
+| `objective` | `[[mission]]` | string | — | — | objective of the side the mission works towards | 6.7.3 |
 | `objectives` | `[end]` | string | — | — | end on decided objectives: `blue`, `red`, `any`, `both` | 10.4 |
+| `on_objective` | `[[mission]]` | string | — | `continue` | `continue` or `stop` once the objective is decided | 6.7.3 |
 | `opinion` | `[[geopolitics.side]]` | number 0–100 | points | 60 | opinion at the start | 11.4.2 |
 | `own_risk` | `[[minefield]]` | boolean | — | `false` | danger to the laying side itself | 7.5 |
 

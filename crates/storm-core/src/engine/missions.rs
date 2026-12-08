@@ -260,6 +260,9 @@ pub enum MissionEventKind {
     Started { by: Option<u32> },
     /// Cancelled because the mission `by` failed or was cancelled.
     LinkedCancel { by: u32 },
+    /// Lot V0d (F-41): ended because its objective was decided (achieved: done; failed:
+    /// cancelled). Appended last.
+    ObjectiveEnded { objective: u32, achieved: bool },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -853,6 +856,8 @@ impl Engine {
                 self.world.resource_mut::<ObjectiveHolds>().phase_start.insert(side, t);
             }
         }
+        // Lot V0d (F-41): missions attached to a decided objective.
+        self.run_objective_links(t);
         // Point 7.4: links (cancellations, chains), then the coordination groups.
         self.run_links(t);
         // Series 1: holds and releases of the planned missions' aircraft.

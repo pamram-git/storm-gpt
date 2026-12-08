@@ -262,7 +262,9 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 
 | Clé | Table | Type | Unité (fichier → moteur) | Défaut | Rôle | § |
 |---|---|---|---|---|---|---|
+| `objective` | `[[mission]]` | chaîne | — | — | objectif du camp auquel la mission concourt | 6.7.3 |
 | `objectives` | `[end]` | chaîne | — | — | fin sur objectifs tranchés : `blue`, `red`, `any`, `both` | 10.4 |
+| `on_objective` | `[[mission]]` | chaîne | — | `continue` | `continue` ou `stop` une fois l'objectif tranché | 6.7.3 |
 | `opinion` | `[[geopolitics.side]]` | nombre 0–100 | points | 60 | opinion au départ | 11.4.2 |
 | `own_risk` | `[[minefield]]` | booléen | — | `false` | danger pour le propre camp | 7.5 |
 
