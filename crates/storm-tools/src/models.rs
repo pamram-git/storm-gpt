@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 66] = [
+pub const MODELS: [Model; 67] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -526,6 +526,15 @@ pub const MODELS: [Model; 66] = [
               value): front 1, side 1.5, rear 1, top 1.5 (longer flat sides, roof seen by an airborne radar). \
               Factors are hypotheses H to be validated by P (order of magnitude of measured aspect patterns, \
               Skolnik, Introduction to Radar Systems, 3rd ed., 2001, section 2.7).",
+    },
+    Model {
+        id: "aip-reserve-v1",
+        doc: "Store of the air-independent plant of a conventional submarine (registry 27.9), in joules: the \
+              power drawn at the published AIP patrol speed times the published submerged endurance on AIP, \
+              E = P (v_aip / v_max)^3 x t_aip, P the propulsion power at the top submerged speed v_max (the \
+              Admiralty cube law of sea-perf-v1, the law the naval engine burns the store with). The published \
+              endurance at the published speed is thereby kept; the figure is a model store, not the energy of \
+              the oxygen and fuel carried (hotel load and plant efficiency are not modelled apart).",
     },
 ];
 
@@ -1306,6 +1315,18 @@ fn admiralty_power(t: &Table, ctx: &Context) -> Option<Computed> {
         note: format!("coefficient de l'Amirauté, moyenne géométrique des sous-marins {}", names.join(", ")) })
 }
 
+/// aip-reserve-v1 (registry 27.9): store of the air-independent plant.
+fn aip_reserve(t: &Table) -> Option<Computed> {
+    if !open_field(t, "aip_energy") || !t.contains_key("aip_type") { return None; }
+    let (p, vmax, va, te) = (num(t, "power")?, num(t, "speed_max_submerged")?, num(t, "aip_speed")?, num(t, "aip_endurance")?);
+    if p <= 0.0 || vmax <= 0.0 || va <= 0.0 || te <= 0.0 { return None; }
+    let w = p * math::pow(va / vmax, 3.0);
+    Some(Computed { text: None, field: "aip_energy", value: round_sig(w * te), unit: "J", model: MODELS[66].id,
+        inputs: vec!["power", "speed_max_submerged", "aip_speed", "aip_endurance"],
+        note: format!("puissance de propulsion à la vitesse sous AIP par la loi du cube ({:.0} kW) × endurance sous AIP ({} jours) ; réserve du modèle, pas l'énergie de l'oxygène et du combustible emportés",
+            w / 1000.0, format!("{:.1}", te / 86_400.0).replace('.', ",")) })
+}
+
 /// snorkel-range-v1.
 fn snorkel_range(t: &Table, ctx: &Context) -> Vec<Computed> {
     let mut out = Vec::new();
@@ -1750,7 +1771,7 @@ pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
             out.extend(rcs_ship(t, "displacement_surfaced"));
             // The typical-submarine target strength does not describe an unmanned underwater vehicle:
             // uuv-target-strength-v1 (cross-object) gives it; its battery comes from uuv-battery-v1.
-            if is_uuv(t) { out.extend(uuv_battery(t)); } else { out.extend(sonar_ts(t)); }
+            if is_uuv(t) { out.extend(uuv_battery(t)); } else { out.extend(sonar_ts(t)); out.extend(aip_reserve(t)); }
         }
         "platforms/space" => { out.extend(orbit_period(t)); out.extend(optical_swath(t)); out.extend(ir_night_resolution(t)); }
         _ => {}
@@ -2160,6 +2181,22 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn aip_reserve_keeps_the_published_endurance_at_the_published_speed() {
+        // Registry 27.9: 2.71 MW at 20 kn, 14 days at 5 kn on AIP -> 42.3 kW x 14 days.
+        let pv = |f: &str, v: f64| format!("[{f}]\nvalue = {v:?}\nunit = \"x\"\nclass = \"P\"\nsource = \"x\"\n");
+        let kt = 1852.0 / 3600.0;
+        let base = format!("key = \"g\"\ncategory = \"ssk\"\n{}{}{}{}", pv("speed_max_submerged", 20.0 * kt), pv("aip_speed", 5.0 * kt), pv("aip_endurance", 14.0 * 86400.0),
+            "[power]\nvalue = 2710000.0\nunit = \"W\"\nclass = \"C\"\nmodel = \"admiralty-power-v1\"\ninputs = []\n");
+        // No AIP type: nothing computed.
+        assert!(aip_reserve(&base.parse().unwrap()).is_none());
+        let t: Table = format!("{base}[aip_type]\nvalue = \"stirling\"\nclass = \"P\"\nsource = \"x\"\n").parse().unwrap();
+        let c = aip_reserve(&t).unwrap();
+        let e = 2.71e6 / 64.0 * 14.0 * 86400.0;
+        assert!(c.field == "aip_energy" && c.unit == "J" && (c.value / e - 1.0).abs() < 0.005, "{}", c.value);
+        assert!(c.note.contains("(42 kW)") && c.note.contains("14,0 jours"), "{}", c.note);
+    }
     use super::*;
 
     const IRBIS: &str = "key = \"irbis-e\"\nname = \"N035 Irbis-E\"\n\n[range_ref_rcs]\nvalue = 3.0\nunit = \"m2\"\nclass = \"P\"\nsource = \"x\"\n\n[range_max]\nvalue = 350000.0\nunit = \"m\"\nclass = \"P\"\nsource = \"x\"\n";

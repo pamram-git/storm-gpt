@@ -337,9 +337,16 @@ fn sea_propulsion(t: &Table, submarine: bool) -> Result<(Vec<Engine>, Vec<Tank>,
         let line = format!("réacteur nucléaire, {:.0} kW à {:.1} nœuds en plongée, endurance illimitée", power / 1000.0, vb / 0.514_444);
         return Ok((vec![eng("sea-perf:reactor", "propulsion nucléaire", EngineKind::Nuclear, rows)], vec![], line));
     }
-    let (rs, vs) = (val(t, "range_submerged").ok_or("distance en plongée")?, val(t, "range_submerged_speed").unwrap_or(1.54));
     let p = |v: f64| power * storm_core::math::pow(v / vb, 3.0);
     let depth = val(t, "depth_operational").or(val(t, "depth_max")).unwrap_or(240.0);
+    // Registry 27.9: an air-independent plant (aip-reserve-v1); its boat's published submerged
+    // range is then the AIP one, and the battery is sized on `range_battery`.
+    let aip = aip_plant(t, power, vb, depth)?;
+    let (rs, vs) = match &aip {
+        Some(_) => (val(t, "range_battery").ok_or("distance sur batterie (range_battery) d'un sous-marin anaérobie")?, val(t, "range_battery_speed").unwrap_or(1.54)),
+        None => (val(t, "range_battery").or(val(t, "range_submerged")).ok_or("distance en plongée")?,
+                 if t.contains_key("range_battery") { val(t, "range_battery_speed") } else { val(t, "range_submerged_speed") }.unwrap_or(1.54)),
+    };
     let battery = p(vs) * rs / vs;
     let brows = vec![row(-depth, 0.0, Throttle::Loiter, vs, p(vs)), row(-depth, 0.0, Throttle::Cruise, 2.0 * vs, p(2.0 * vs)),
         row(-depth, 0.0, Throttle::Full, 0.5 * (2.0 * vs + vb), p(0.5 * (2.0 * vs + vb))), row(-depth, 0.0, Throttle::Flank, vb, p(vb))];
@@ -348,9 +355,49 @@ fn sea_propulsion(t: &Table, submarine: bool) -> Result<(Vec<Engine>, Vec<Tank>,
     let flow = |v: f64| MARINE_SFC * p(v);
     let fuel = flow(vn) * rn / vn;
     let drows = vec![row(-SNORKEL_DEPTH, 0.0, Throttle::Cruise, vn, flow(vn)), row(-SNORKEL_DEPTH, 0.0, Throttle::Full, vsurf.max(vn * 1.01), flow(vsurf.max(vn * 1.01)))];
-    let line = format!("batterie {:.0} MJ ({:.0} milles à {:.1} nœuds), gazole {:.0} kg ({:.0} milles à {:.1} nœuds)", battery / 1e6, rs / 1852.0, vs / 0.514_444, fuel, rn / 1852.0, vn / 0.514_444);
-    Ok((vec![eng("sea-perf:battery", "propulsion électrique", EngineKind::Electric, brows), eng("sea-perf:diesel", "diesels", EngineKind::Diesel, drows)],
-        vec![Tank { kind: FuelKind::Battery, capacity: battery }, Tank { kind: FuelKind::Diesel, capacity: fuel }], line))
+    let mut line = format!("batterie {:.0} MJ ({:.0} milles à {:.1} nœuds), gazole {:.0} kg ({:.0} milles à {:.1} nœuds)", battery / 1e6, rs / 1852.0, vs / 0.514_444, fuel, rn / 1852.0, vn / 0.514_444);
+    let mut engines = vec![eng("sea-perf:battery", "propulsion électrique", EngineKind::Electric, brows), eng("sea-perf:diesel", "diesels", EngineKind::Diesel, drows)];
+    let mut tanks = vec![Tank { kind: FuelKind::Battery, capacity: battery }, Tank { kind: FuelKind::Diesel, capacity: fuel }];
+    if let Some((e, tank, l)) = aip {
+        engines.push(e);
+        tanks.push(tank);
+        line.push_str(&format!(", {l}"));
+    }
+    Ok((engines, tanks, line))
+}
+
+/// aip-reserve-v1 (registry 27.9): air-independent plant of a conventional submarine, read from
+/// `aip_type`, `aip_speed` (published patrol speed on the plant), `aip_energy` (store, J, computed
+/// by `dbs-compute`) and, when published, `aip_power`. Power follows the cube of speed as the other
+/// plants (sea-perf-v1); the plant's top speed is where that power meets the published AIP power
+/// (never below the patrol speed nor above the top submerged speed), else the patrol speed. Rows:
+/// half the patrol speed, the patrol speed, the top speed; one store burnt as the power drawn, so
+/// the published endurance is kept at the published speed. `None` for a boat without AIP data.
+fn aip_plant(t: &Table, power: f64, vb: f64, depth: f64) -> Result<Option<(Engine, Tank, String)>, String> {
+    let kind = t.get("aip_type").and_then(|q| q.get("value")).and_then(Value::as_str);
+    let (Some(kind), Some(va)) = (kind, val(t, "aip_speed")) else {
+        return if kind.is_some() { Err("vitesse sous propulsion anaérobie (aip_speed)".into()) } else { Ok(None) };
+    };
+    let energy = val(t, "aip_energy").ok_or("réserve anaérobie (aip_energy, modèle aip-reserve-v1 : lancer dbs-compute)")?;
+    if va <= 0.0 || energy <= 0.0 || vb <= 0.0 { return Err("propulsion anaérobie : vitesse ou réserve nulle".into()); }
+    let p = |v: f64| power * storm_core::math::pow(v / vb, 3.0);
+    let top = val(t, "aip_power").filter(|w| *w > 0.0).map(|w| (vb * storm_core::math::pow(w / power, 1.0 / 3.0)).clamp(va, vb)).unwrap_or(va);
+    let row = |throttle: Throttle, v: f64| Performance { alt_min: -depth, alt_max: 0.0, throttle, speed: v, consumption: p(v) };
+    let mut rows = vec![row(Throttle::Loiter, 0.5 * va), row(Throttle::Cruise, va)];
+    if top > va * 1.01 { rows.push(row(Throttle::Full, top)); }
+    let name = match kind {
+        "stirling" => "propulsion anaérobie (moteurs Stirling)",
+        "fuel-cell" => "propulsion anaérobie (piles à combustible)",
+        "reformer-fuel-cell" => "propulsion anaérobie (reformeur et pile à combustible)",
+        "mesma" => "propulsion anaérobie (turbine à vapeur MESMA)",
+        _ => "propulsion anaérobie",
+    };
+    let engine = Engine { key: format!("sea-perf:aip:{kind}"), name: name.into(), kind: EngineKind::AirIndependent, count: 1,
+        thrust_military: None, thrust_afterburner: None, sfc_military: None, sfc_afterburner: None, performance: rows };
+    let days = energy / p(va) / 86_400.0;
+    let line = format!("AIP {kind} {:.1} MWh ({:.0} jours à {:.1} nœuds, {:.0} kW ; vitesse maximale sous AIP {:.1} nœuds)",
+        energy / 3.6e9, days, va / 0.514_444, p(va) / 1000.0, top / 0.514_444);
+    Ok(Some((engine, Tank { kind: FuelKind::AirIndependent, capacity: energy }, line)))
 }
 
 /// uuv-battery-v1 (lot P17, point 24.8): battery plant of an unmanned underwater vehicle from
@@ -1985,6 +2032,51 @@ mod tests {
         let mut secs = 0.0_f64;
         while s.battery > 0.0 && secs < 72.0 * 3600.0 { s = storm_core::naval::step(&m, &s, &c, 0.0, 1.0); secs += 1.0; }
         assert!((secs - 36000.0).abs() < 120.0, "{secs}");
+    }
+
+    #[test]
+    fn an_aip_submarine_gets_an_air_independent_plant_and_a_battery_of_its_own() {
+        // Registry 27.9: a Gotland-like boat, 14 days at 5 kn on AIP, 400 nm at 4 kn on battery.
+        let f = |k: &str, v: f64| format!("[{k}]\nvalue = {v}\nunit = \"x\"\nclass = \"P\"\nsource = \"x\"\n");
+        let kt = 0.514_444;
+        let (power, vb, va, days) = (2.71e6, 20.0 * kt, 5.0 * kt, 14.0);
+        let energy = power * storm_core::math::pow(va / vb, 3.0) * days * 86_400.0;
+        let base = format!("key = \"g\"\ncategory = \"ssk\"\n{}{}{}{}{}{}{}{}{}",
+            f("power", power), f("speed_max_submerged", vb), f("depth_operational", 150.0), f("range_submerged", 3.1e6), f("range_submerged_speed", va),
+            f("range_snorkel", 1.0e7), f("range_snorkel_speed", 4.37), f("range_battery", 740_800.0), f("range_battery_speed", 4.0 * kt));
+        // Without AIP data: the battery from range_battery, no AIP plant.
+        let t: Table = base.parse().unwrap();
+        let (engines, _, _) = sea_propulsion(&t, true).unwrap();
+        assert!(!engines.iter().any(|e| e.kind == EngineKind::AirIndependent));
+        // AIP type without its store: refused until dbs-compute has run.
+        let typed = format!("{base}[aip_type]\nvalue = \"stirling\"\nclass = \"P\"\nsource = \"x\"\n{}", f("aip_speed", va));
+        assert!(sea_propulsion(&typed.parse().unwrap(), true).unwrap_err().contains("aip_energy"));
+        let t: Table = format!("{typed}{}", f("aip_energy", energy)).parse().unwrap();
+        let (engines, tanks, line) = sea_propulsion(&t, true).unwrap();
+        assert!(line.contains("AIP stirling"), "{line}");
+        let aip = engines.iter().find(|e| e.kind == EngineKind::AirIndependent).unwrap();
+        assert_eq!(aip.key, "sea-perf:aip:stirling");
+        assert_eq!(aip.performance.last().map(|r| r.speed), Some(va));
+        assert!(tanks.iter().any(|k| k.kind == FuelKind::AirIndependent && k.capacity == energy));
+        // Battery: 400 nm at 4 kn, not the AIP range.
+        let battery = tanks.iter().find(|k| k.kind == FuelKind::Battery).unwrap().capacity;
+        assert!((battery - power * storm_core::math::pow(4.0 / 20.0, 3.0) * 740_800.0 / (4.0 * kt)).abs() < 1.0);
+        // The naval model: 14 days at 5 kn on the AIP store, the battery untouched.
+        let mut p = platform("subsurface", Domain::Subsurface, &t);
+        p.propulsion = Some(Traced::new(engines, Source::Default, Confidence::Estimated));
+        p.fuel = Some(Traced::new(tanks, Source::Default, Confidence::Estimated));
+        let m = storm_scenario::models::sea_model(&p).unwrap();
+        assert!(m.aip_max == energy && m.battery_max == battery);
+        let mut s = storm_core::naval::SeaState { v: va, h: -100.0, hdg: 0.0, fuel: m.fuel_max, battery: m.battery_max, aip: m.aip_max, vs: 0.0 };
+        let c = storm_core::naval::SeaControl { speed: va, depth: -100.0, hdg: 0.0 };
+        let mut secs = 0.0_f64;
+        while s.aip > 0.0 && secs < 30.0 * 86_400.0 { s = storm_core::naval::step(&m, &s, &c, 0.0, 60.0); secs += 60.0; }
+        assert!((secs / 86_400.0 - days).abs() < 0.01 && s.battery == m.battery_max, "{} days", secs / 86_400.0);
+        // A published AIP power raises the plant's top speed (cube law), never above the boat's.
+        let t: Table = format!("{typed}{}{}", f("aip_energy", energy), f("aip_power", 150_000.0)).parse().unwrap();
+        let (engines, _, _) = sea_propulsion(&t, true).unwrap();
+        let top = engines.iter().find(|e| e.kind == EngineKind::AirIndependent).unwrap().performance.last().unwrap().speed;
+        assert!((top - vb * storm_core::math::pow(150_000.0 / power, 1.0 / 3.0)).abs() < 1e-9 && top > va && top < vb);
     }
 
     #[test]

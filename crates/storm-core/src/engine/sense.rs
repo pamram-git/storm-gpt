@@ -1007,6 +1007,10 @@ pub fn sub_noise_of(u: &Unit, sea: &[crate::naval::SeaModel], sig: Option<&Signa
     if sig.is_some_and(|s| s.noise.iter().flatten().any(|x| *x > 0.0)) { return None; }
     let st = crate::naval::SeaState { v: u.spd, h: u.alt, hdg: u.hdg, fuel: u.fuel, battery: u.battery, aip: u.aip, vs: u.vs };
     Some(match m.plant(&st)?.store {
+        // Registry 27.9: the air-independent plant (Stirling engines, fuel cells) keeps the battery
+        // floor, as sub-battery-noise-v1 states after Papangelopoulos ("the difference is minimal");
+        // hypothesis H: no separate level for a Stirling plant, whose combustion machinery is not
+        // quantified in the admitted sources.
         Store::Battery | Store::Aip => submarine_battery_noise(u.spd),
         Store::Fuel => submarine_noise(SUB_DIESEL_SL_1KHZ, u.spd),
         Store::Unlimited => submarine_noise(SUB_NUCLEAR_SL_1KHZ, u.spd),

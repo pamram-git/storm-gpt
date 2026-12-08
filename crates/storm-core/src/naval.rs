@@ -9,7 +9,8 @@
 //!   hotel load when stopped;
 //! - submarines choose their plant by depth: diesel at periscope/snorkel depth (recharging the
 //!   battery), air-independent plant or battery deeper; nuclear plants work at any depth and
-//!   use no store. Depth changes at a limited rate that needs headway.
+//!   use no store. The air-independent plant drives the boat at low speed only, while its store
+//!   lasts; faster, or once it is empty, the battery takes over (registry 27.9). Depth changes at a limited rate that needs headway.
 //!
 //! Every function is pure: the new state depends only on the previous one (ADR-03).
 
@@ -147,9 +148,24 @@ impl SeaModel {
     pub fn battery_only(&self) -> bool {
         self.submarine && self.fuel_max <= 0.0 && self.aip_max <= 0.0 && !self.plants.is_empty() && self.plants.iter().all(|p| p.store == Store::Battery)
     }
-    /// Plant in use at depth `h` with the stores of `s`: nuclear or surface plant within its bands,
-    /// then air-independent, then battery.
-    pub fn plant(&self, s: &SeaState) -> Option<&Plant> {
+    /// Plant in use at depth `h` with the stores of `s`, at the speed of `s`: see [`Self::plant_for`].
+    pub fn plant(&self, s: &SeaState) -> Option<&Plant> { self.plant_for(s, s.v) }
+
+    /// Plant driving the boat at `speed` (m/s) at depth `h` with the stores of `s`: nuclear or surface
+    /// plant within its bands, then air-independent, then battery. Registry 27.9: the
+    /// air-independent plant only drives the boat up to its own top speed (the published AIP patrol
+    /// speed, or the speed its published power reaches); asked to go faster, the submarine runs on
+    /// its battery while it holds charge, and falls back on the air-independent plant when it is flat.
+    pub fn plant_for(&self, s: &SeaState, speed: f64) -> Option<&Plant> {
+        let p = self.plant_by_store(s);
+        if let Some(a) = p && self.submarine && a.store == Store::Aip && speed > a.v_max(s.h) + 1e-6
+            && let Some(b) = self.plants.iter().find(|q| q.store == Store::Battery && s.battery > 0.0 && q.works_at(s.h)) {
+            return Some(b);
+        }
+        p
+    }
+
+    fn plant_by_store(&self, s: &SeaState) -> Option<&Plant> {
         let has = |p: &Plant| match p.store {
             Store::Fuel => s.fuel > 0.0, Store::Battery => s.battery > 0.0, Store::Aip => s.aip > 0.0, Store::Unlimited => true,
         };
@@ -167,7 +183,7 @@ impl SeaModel {
 
 /// One step of `dt` seconds; `ss` is the sea state (Douglas). A pure function of the previous state.
 pub fn step(m: &SeaModel, s: &SeaState, c: &SeaControl, ss: f64, dt: f64) -> SeaState {
-    let plant = m.plant(s);
+    let plant = m.plant_for(s, c.speed);
     // Surface (and periscope depth) speed is limited by the sea; deep submarines are not.
     let sea = if s.h > -20.0 { sea_speed_factor(ss, m.length) } else { 1.0 };
     let vmax = plant.map(|p| p.v_max(s.h)).unwrap_or(0.0) * sea;
@@ -205,6 +221,9 @@ pub fn step(m: &SeaModel, s: &SeaState, c: &SeaControl, ss: f64, dt: f64) -> Sea
                 let extra = if slowest > 0.0 && rate > slowest { math::pow(rate / slowest, k - 1.0) } else { 1.0 };
                 n.battery = (s.battery - used * extra).max(0.0);
             }
+            // Registry 27.9: the store burns as the power drawn (rows of the plant). Hypothesis H: the
+            // air-independent plant does not recharge the battery (published on some boats, never
+            // quantified in the admitted sources).
             Store::Aip => n.aip = (s.aip - used).max(0.0),
             Store::Unlimited => {}
         }
@@ -329,5 +348,32 @@ mod tests {
         assert!((up.h - (-50.0 + 100.0 * BUOYANT_ASCENT)).abs() < 0.01, "{}", up.h);
         let top = run(&m, up, c, 0.0, 600.0);
         assert!(top.h == 0.0 && top.v < 0.01, "{top:?}");
+    }
+
+    #[test]
+    fn an_aip_submarine_patrols_on_its_plant_then_on_battery() {
+        // Registry 27.9: a Gotland-like boat, AIP plant up to 5 kn, battery up to 20 kn.
+        let mut m = test_kilo();
+        m.plants.insert(1, Plant { store: Store::Aip, bands: vec![PlantBand { lo: -240.0, hi: 0.0,
+            rows: vec![(2.5 * KT, 0.2 / 60.0), (5.0 * KT, 1.6 / 60.0)] }] });
+        m.aip_max = 1000.0;
+        // Slow and deep: the AIP store burns, the battery holds.
+        let s = SeaState { v: 4.0 * KT, h: -100.0, ..rest(&m) };
+        let slow = run(&m, s, SeaControl { speed: 4.0 * KT, depth: -100.0, hdg: 0.0 }, 0.0, 600.0);
+        assert!(slow.aip < m.aip_max && slow.battery == m.battery_max, "{slow:?}");
+        assert_eq!(m.plant(&slow).map(|p| p.store), Some(Store::Aip));
+        // Faster than the AIP plant: on battery, the AIP store untouched.
+        let fast = run(&m, slow, SeaControl { speed: 12.0 * KT, depth: -100.0, hdg: 0.0 }, 0.0, 600.0);
+        assert!((fast.v - 12.0 * KT).abs() < 0.1 && fast.battery < m.battery_max && fast.aip == slow.aip, "{fast:?}");
+        assert_eq!(m.plant(&fast).map(|p| p.store), Some(Store::Battery));
+        // AIP store empty: back on battery at patrol speed.
+        let dry = run(&m, SeaState { aip: 0.0, ..slow }, SeaControl { speed: 4.0 * KT, depth: -100.0, hdg: 0.0 }, 0.0, 600.0);
+        assert!(dry.battery < m.battery_max && dry.aip == 0.0);
+        // Battery flat, AIP left: the AIP plant holds 5 kn at most.
+        let flat = run(&m, SeaState { battery: 0.0, ..slow }, SeaControl { speed: 12.0 * KT, depth: -100.0, hdg: 0.0 }, 0.0, 1200.0);
+        assert!((flat.v - 5.0 * KT).abs() < 0.05 && flat.aip < slow.aip, "{} kt", flat.v / KT);
+        // At snorkel depth the diesels still take over (and recharge the battery).
+        let up = SeaState { h: -10.0, battery: 4000.0, ..slow };
+        assert_eq!(m.plant_for(&up, 4.0 * KT).map(|p| p.store), Some(Store::Fuel));
     }
 }
